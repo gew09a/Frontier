@@ -1,4 +1,5 @@
 import { ENEMY_ABILITIES, countForPlayers, trueX, turnShare, type Act, type EnemyAbilityDef, type PanDef } from '@frontier/shared';
+import { beganCast } from '../../sim/ai/abilities.ts';
 import { requestState } from '../../sim/ai/types.ts';
 import { applyAura, removeAuras } from '../../sim/combat/auras.ts';
 import { snapshotAttacker } from '../../sim/combat/rules.ts';
@@ -181,7 +182,7 @@ export function forceCast(life: DungeonLife, e: EnemyEntity, def: EnemyAbilityDe
   const { zone } = life, start = zone.now, end = zone.now + ms;
   e.casting = { def, target: null, start, end, leapt: false };
   e.cast = { abil: def.id, start: round2(start), end: round2(end), target: null, interruptible: def.interruptible };
-  e.lastCastAt = start;
+  beganCast(zone, e, start);
   // Standing there and working is not being helpless.
   e.ai.usefulAt = end;
   emitAt(zone, { e: 'castStart', src: e.id, abil: def.id, target: null, start: e.cast.start, end: e.cast.end }, e.move.x, e.move.z);

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PAINTED, styleUniforms } from './look.ts';
+import { ranked } from './ranked.ts';
 import { GONE_FRAG, GONE_STEPS, INK_M } from './toon.ts';
 
 /**
@@ -20,7 +21,7 @@ const BODY = /* glsl */`
   mat4 st = getBoneMatrix( 0.0 );
   float hl = st[3].z;
   vGone = floor( st[2].w * 0.5 + 0.01 ) / ${GONE_STEPS}.0;
-  vec3 n = normalize( normalMatrix * ( skinMatrix * vec4( aSmooth, 0.0 ) ).xyz );
+  vec3 n = normalize( normalMatrix * TURNED( ( skinMatrix * vec4( aSmooth, 0.0 ) ).xyz ) );
   float depth = max( -mvPosition.z, 0.1 );
   float perScreen = depth / projectionMatrix[1][1];
   // Whoever can be fought (FOE in toon.ts) keeps a line one can see from far off; everybody else's grows thin.
@@ -39,7 +40,7 @@ function createOutlineMaterial(): THREE.MeshBasicMaterial {
   m.name = 'outline';
   m.onBeforeCompile = (s) => {
     s.uniforms.uBodies = styleUniforms.uBodies;
-    s.vertexShader = s.vertexShader
+    s.vertexShader = ranked(s.vertexShader)
       .replace('void main() {', `${PARS}\nvoid main() {`)
       // MeshBasicMaterial already builds skinMatrix when USE_SKINNING is defined.
       .replace('#include <project_vertex>', `#include <project_vertex>\n${BODY}`);
@@ -52,8 +53,9 @@ function createOutlineMaterial(): THREE.MeshBasicMaterial {
   return m;
 }
 
-let outline: THREE.MeshBasicMaterial | null = null;
+let outline: THREE.MeshBasicMaterial | null = null, rankOutline: THREE.MeshBasicMaterial | null = null;
 
-export function outlineMaterial(): THREE.MeshBasicMaterial {
-  return (outline ??= createOutlineMaterial());
+/** As toonCharacterMaterial. */
+export function outlineMaterial(for_: 'one' | 'ranks' = 'one'): THREE.MeshBasicMaterial {
+  return for_ === 'one' ? (outline ??= createOutlineMaterial()) : (rankOutline ??= createOutlineMaterial());
 }

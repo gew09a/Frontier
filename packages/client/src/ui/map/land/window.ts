@@ -153,7 +153,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     landLabour().ask({ k: 'chart', o: { x0: B.minX + PX / 2, z0: B.minZ + PX / 2, step: PX, n: N, whole: true } }, (c) => {
       chart = c; wait.hidden = true;
       paper.getContext('2d')?.putImageData(new ImageData(new Uint8ClampedArray(c.rgba), N, N), 0, 0);
-      settle(c); stale = true; if (c.region) front?.chart(c.region, REGION_N);
+      settle(c); stale = true; if (c.region) front?.chart(REGION_N);
     });
   };
   /** A region's name stands in the thick of it, wherever that is. */

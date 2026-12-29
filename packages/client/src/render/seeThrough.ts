@@ -131,9 +131,14 @@ export function patchSeeThrough(shader: { uniforms: Record<string, THREE.IUnifor
  * (a war tent in the way) go down to a stub like a house. Works for any material, lit or not.
  */
 const LENS_VERT = /* glsl */`
+#if defined( USE_INSTANCING ) && defined( USE_SKINNING )
+  vec2 lensAt = ( modelMatrix * instanceMatrix[3] ).xz;
+#else
+  vec2 lensAt = modelMatrix[3].xz;
+#endif
 vLensCut = 0.0;
-for ( int i = 0; i < ${BLOCKERS}; i ++ ) if ( distance( modelMatrix[3].xz, uSeeCut[i].xy ) < min( uSeeCut[i].z, 0.3 ) ) vLensCut = max( vLensCut, uSeeCut[i].w );
-vLensSelf = distance( modelMatrix[3].xz, uSeeSelf.xy ) < uSeeSelf.z ? uSeeSelf.w : 0.0;
+for ( int i = 0; i < ${BLOCKERS}; i ++ ) if ( distance( lensAt, uSeeCut[i].xy ) < min( uSeeCut[i].z, 0.3 ) ) vLensCut = max( vLensCut, uSeeCut[i].w );
+vLensSelf = distance( lensAt, uSeeSelf.xy ) < uSeeSelf.z ? uSeeSelf.w : 0.0;
 vLensRise = dot( mvPosition.xyz, uSeeUp.xyz ) - uSeeUp.w;
 `;
 const LENS = /* glsl */`

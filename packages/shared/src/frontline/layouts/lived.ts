@@ -16,7 +16,8 @@ const yard = (s: Desk, x: number, z: number, r: number, grade: number, when: Whe
 /** Beaten by feet and by no plan: from here to there, round whatever stands in between. */
 export function path(s: Desk, a: Pt, b: Pt, solid: readonly Box[], w = 1.2, when: When = () => true, grade = 0.35): void {
   const L = far(a, b); if (L < 3.5) return; const nx = (b.z - a.z) / L, nz = -(b.x - a.x) / L, on = (t: number, k: number): Pt => { const q = 4 * t * (1 - t) * k * L; return { x: a.x + (b.x - a.x) * t + nx * q, z: a.z + (b.z - a.z) * t + nz * q }; }, first = s.rng() < 0.5 ? 1 : -1;
-  let best = 0.1 * first, least = Infinity; for (const m of [0.08, -0.08, 0.17, -0.17, 0.28, -0.28, 0.42, -0.42]) { let cost = Math.abs(m) * 3; for (let t = 0.08; t < 0.95; t += 0.07) { const p = on(t, m * first); if (solid.some((q) => beyondBox(q, p.x, p.z) < 0.7)) cost += 2; if (depthAt(p.x, p.z) > 0.15) cost += 4; } if (cost < least) { least = cost; best = m * first; } }
+  /* Only what the widest of these bends could come near. */ const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, reach = L * 0.5 + L * 0.42 + 10, about = solid.filter((q) => Math.abs(q.x - mx) < reach && Math.abs(q.z - mz) < reach);
+  let best = 0.1 * first, least = Infinity; for (const m of [0.08, -0.08, 0.17, -0.17, 0.28, -0.28, 0.42, -0.42]) { let cost = Math.abs(m) * 3; for (let t = 0.08; t < 0.95; t += 0.07) { const p = on(t, m * first); if (about.some((q) => Math.abs(q.x - p.x) < 12 && Math.abs(q.z - p.z) < 12 && beyondBox(q, p.x, p.z) < 0.7)) cost += 2; if (depthAt(p.x, p.z) > 0.15) cost += 4; } if (cost < least) { least = cost; best = m * first; } }
   const n = Math.max(2, Math.round((L * (1 + best * best * 2)) / 1.7)); for (let i = 0; i <= n; i++) { const p = on(i / n, best); if (contRoadDistance(p.x, p.z) < -0.4 || depthAt(p.x, p.z) > 0.1) continue; yard(s, p.x + s.dice(-0.3, 0.3), p.z + s.dice(-0.3, 0.3), w * s.dice(0.78, 1.3), grade, when); }
 }
 /** Where many stand and few in the same place: a middle, and lobes toward wherever they come from. */
@@ -24,15 +25,15 @@ export function trampled(s: Desk, o: Pt, r: number, toward: readonly Pt[], grade
   yard(s, o.x, o.z, r * 0.62, grade, when); toward.forEach((t, i) => { const a = atan2(t.x - o.x, t.z - o.z) + s.dice(-0.25, 0.25), d = r * s.dice(0.55, 0.85), p = round(o, a, d), q = round(o, a + (i % 2 ? 0.5 : -0.5), r * s.dice(0.9, 1.25)); yard(s, p.x, p.z, r * s.dice(0.3, 0.46), grade - 0.03, when); yard(s, q.x, q.z, r * s.dice(0.12, 0.24), grade - 0.04, when); });
 }
 
-export function lived(s: Desk, ring: Ring, homes: readonly Lived[], o: { readonly spots: readonly Pt[]; readonly hearth: Pt | null; readonly solid: readonly Box[]; readonly there: (v: View) => boolean; readonly racks: number; readonly mast: number; readonly pens: number }): void {
+export function lived(s: Desk, ring: Ring, homes: readonly Lived[], o: { readonly spots: readonly Pt[]; readonly hearth: Pt | null; readonly solid: readonly Box[]; readonly there: (v: View) => boolean; /** Points of its lanes, if it has any. */ readonly lanes?: readonly Pt[]; readonly racks: number; readonly mast: number; readonly pens: number }): void {
   const n = s.node, b = n.banner, { spots, hearth, there } = o, gone: When = (v) => there(v);
   // Whoever stands or works somewhere keeps his ground, and so does every door.
-  const feet: Pt[] = [...s.foes.flatMap(({ it }) => [it, ...(it.route ?? [])]), ...s.people.map(({ it }) => it), ...homes.map((h) => h.door), ...homes.map((h) => by({ ...h.door, yaw: h.o.yaw }, 0, 1.6))], free = (q: Box): boolean => feet.every((p) => beyondBox(q, p.x, p.z) > 0.75);
+  const feet: Pt[] = [...s.foes.flatMap(({ it }) => [it, ...(it.route ?? [])]), ...s.people.map(({ it }) => it), ...homes.map((h) => h.door), ...homes.map((h) => by({ ...h.door, yaw: h.o.yaw }, 0, 1.6))], free = (q: Box): boolean => feet.every((p) => Math.abs(q.x - p.x) > 12 || Math.abs(q.z - p.z) > 12 || beyondBox(q, p.x, p.z) > 0.75);
   const put = (kind: StructureKind, at: Pt, yaw: number, when: When = gone, size = 1): boolean => { const f = sizeOf(kind, size); if (!free({ x: at.x, z: at.z, yaw, ...f })) return false; return s.put(kind, at, yaw, when, size) !== null; };
 
   // ── The ground ──
   s.part('trodden'); const ways = [...ring.gates].slice(0, 4); trampled(s, b, 9.5, [...ways, n.captain, n.yard, ...(hearth ? [hearth] : [])]);
-  const near = (p: Pt): Pt => { const c = [b, ...(hearth ? [hearth] : []), ...spots, ...ways]; return c.reduce((m, q) => (far(q, p) < far(m, p) ? q : m), b); };
+  const near = (p: Pt): Pt => { const c = [b, ...(hearth ? [hearth] : []), ...spots, ...ways, ...(o.lanes ?? [])]; return c.reduce((m, q) => (far(q, p) < far(m, p) ? q : m), b); };
   path(s, b, by(n.captain, 0, 4), o.solid, 1.6); path(s, b, n.yard, o.solid, 1.5); if (hearth) path(s, b, hearth, o.solid, 1.5); for (const g of ways) if (contRoadDistance(b.x, b.z) > 2) path(s, b, g, o.solid, 1.5);
   for (const p of n.plots) path(s, by(p, 0, p.d / 2), near(p), o.solid, 1.2); for (const c of n.camps) path(s, c, near(c), o.solid, 1.1);
   homes.forEach((h, i) => { path(s, h.door, near(h.door), o.solid); yard(s, h.door.x, h.door.z, 1.9, 0.36, () => true); if (i % 2 === 0) { const m = homes.filter((q) => q !== h).sort((p, q) => far(p.o, h.o) - far(q.o, h.o))[0]; if (m && far(m.o, h.o) < 30) path(s, h.door, m.door, o.solid, 0.95); } });

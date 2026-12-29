@@ -74,8 +74,9 @@ export function plateFade(distance: number, near = 22, far = 42): number {
  * be than usual so that only so many are left. It moves slowly: names fade at the edge of the crowd, they do not blink.
  */
 export interface Thinning { /** Share of the usual distances, 0..1. */ readonly share: number; /** There is more than there is room for. */ readonly crowded: boolean; begin(): void; count(distance: number): void; end(dt: number): void }
-const MOST_COUNTED = 256, THIN_PER_S = 1.6;
-export function createThinning(most: number, far: number): Thinning {
+const MOST_COUNTED = 1024, THIN_PER_S = 1.6;
+/** `least`: nearer than this share of the usual distance everybody has one, however many that are. */
+export function createThinning(most: number, far: number, least = 0.12): Thinning {
   const list = new Float32Array(MOST_COUNTED);
   let n = 0, share = 1;
   return {
@@ -85,7 +86,7 @@ export function createThinning(most: number, far: number): Thinning {
     end(dt) {
       let want = 1;
       // The one behind the last who gets a name: there it has faded away.
-      if (n > most) { const sorted = list.subarray(0, n).sort(); want = Math.max(0.12, sorted[most]! / far); }
+      if (n > most) { const sorted = list.subarray(0, n).sort(); want = Math.max(least, sorted[most]! / far); }
       const step = dt * THIN_PER_S;
       share += Math.max(-step, Math.min(step, want - share));
       // A step or two of somebody at the edge is no reason to change every name.

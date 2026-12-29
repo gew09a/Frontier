@@ -9,7 +9,7 @@ import { natureOf } from './natures.ts';
  * The way a great one walks: a round through its countries over ground its feet can take, past nobody's door. Worked out of the land, so that a land
  * drawn anew has them too: some seconds of work in all, done a bite of a millisecond or so at a time while the game goes on.
  */
-const STEP = 14, STEEP = 0.62, PLACE_M = 45, PORTAL_M = 260, ANCHORS = 7, APART = [190, 620] as const, MOST_STEPS = 9000, BITE = 60, STARTS = 6, ENOUGH = 4;
+const STEP = 14, STEEP = 0.62, PLACE_M = 45, PORTAL_M = 260, ANCHORS = 7, APART = [190, 620] as const, MOST_STEPS = 9000, STARTS = 6, ENOUGH = 4, ASKED = 14;
 type P = { readonly x: number; readonly z: number };
 function walks(x: number, z: number): boolean {
   if (regionAt(x, z) === null || contSlope(x, z, 3) > STEEP || (waterAt(x, z)?.depth ?? 0) > 0.7 || hypot(x - FRONT_PLAN.portal.x, z - FRONT_PLAN.portal.z) < PORTAL_M) return false;
@@ -20,11 +20,11 @@ const WAYS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -
 function* leg(a: P, b: P, known: Map<string, boolean>): Generator<void, P[] | null> {
   const ok = (i: number, j: number): boolean => { const k = `${i},${j}`; let v = known.get(k); if (v === undefined) known.set(k, v = walks(i * STEP, j * STEP)); return v; };
   const at = (p: P): [number, number] => [Math.round(p.x / STEP), Math.round(p.z / STEP)], [si, sj] = at(a), [ti, tj] = at(b), from = new Map<string, { i: number; j: number; g: number; by: string | null }>([[`${si},${sj}`, { i: si, j: sj, g: 0, by: null }]]);
-  const heap: { f: number; k: string }[] = [{ f: 0, k: `${si},${sj}` }], done = new Set<string>();
+  const heap: { f: number; k: string }[] = [{ f: 0, k: `${si},${sj}` }], done = new Set<string>(); let seen = known.size;
   const push = (e: { f: number; k: string }): void => { heap.push(e); let c = heap.length - 1; while (c > 0) { const q = (c - 1) >> 1; if (heap[q]!.f <= heap[c]!.f) break; [heap[q], heap[c]] = [heap[c]!, heap[q]!]; c = q; } };
   const pop = (): { f: number; k: string } => { const top = heap[0]!, last = heap.pop()!; if (heap.length) { heap[0] = last; let c = 0; for (;;) { const l = c * 2 + 1, r = l + 1; let m = c; if (l < heap.length && heap[l]!.f < heap[m]!.f) m = l; if (r < heap.length && heap[r]!.f < heap[m]!.f) m = r; if (m === c) break; [heap[m], heap[c]] = [heap[c]!, heap[m]!]; c = m; } } return top; };
   for (let n = 0; heap.length > 0 && n < MOST_STEPS; n++) {
-    if (n % BITE === BITE - 1) yield;
+    if (known.size - seen > ASKED || n % 60 === 59) { seen = known.size; yield; }
     const { k } = pop(); if (done.has(k)) continue; done.add(k);
     const o = from.get(k)!;
     if (Math.abs(o.i - ti) <= 1 && Math.abs(o.j - tj) <= 1) { const out: P[] = []; for (let q: typeof o | undefined = o; q; q = q.by === null ? undefined : from.get(q.by)) out.push({ x: q.i * STEP, z: q.j * STEP }); return out.reverse(); }
@@ -44,7 +44,7 @@ export function* layTrail(g: GreatOne): Generator<void, readonly P[] | null> {
   for (let k = 0; k < 9000 && spots.length < 260; k++) {
     const x = lo[0]! + rng() * (hi[0]! - lo[0]!), z = lo[1]! + rng() * (hi[1]! - lo[1]!), c = regionAt(x, z);
     if (c !== null && g.in.includes(natureOf(c, biomeAt(x, z))) && walks(x, z)) spots.push({ x, z });
-    if (k % 40 === 39) yield;
+    if (k % 12 === 11) yield;
   }
   if (spots.length < 4) return null;
   // From one to the next, each time a good way off; whatever cannot be reached is left out. Rock and water cut a land into rooms: where the
