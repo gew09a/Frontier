@@ -1,5 +1,5 @@
 /**
- * Lays out where the Far Shore's materials are taken: `WORLD=frontline npx tsx scripts/frontline/lay-materials.ts`. Run it again when the land has
+ * Lays out where the materials of the lands beyond the portal are taken: `WORLD=frontline npx tsx scripts/frontline/lay-materials.ts`. Run it again when the land has
  * changed: what one can still get to stays where it is, with its number. Like scripts/crafts/lay.ts, which does it for the Aldermark.
  */
 import { existsSync, writeFileSync } from 'node:fs';
@@ -33,7 +33,9 @@ const spots: { x: number; z: number; country: string }[] = [];
 for (let x = box.minX; x < box.maxX; x += STEP) for (let z = box.minZ; z < box.maxZ; z += STEP) { const px = tenth(x + luck(x, z) * STEP), pz = tenth(z + luck(z, x, 1) * STEP); if (free(px, pz)) spots.push({ x: px, z: pz, country: regionAt(px, pz)! as string }); }
 const MOST = [16, 18, 16, 5], APART = [48, 48, 48, 70], out: Record<string, Record<string, Row[]>> = {}, all: { x: number; z: number }[] = [], byStep = (id: string): number => FRONT_MATERIALS.findIndex((m) => m.id === id) % 4;
 for (const m of FRONT_MATERIALS) if (m.region) { const c = m.region as string, kept = (old[c]?.[m.id] ?? []).filter((r) => free(r[1], r[2]) && regionAt(r[1], r[2]) === c); (out[c] ??= {})[m.id] = kept.slice(); for (const r of kept) all.push({ x: r[1], z: r[2] }); }
-const want = FRONT_MATERIALS.filter((m) => m.region).map((m) => ({ m, step: byStep(m.id), used: Math.max(0, ...(old[m.region as string]?.[m.id] ?? []).map((r) => r[0])), spots: spots.filter((s) => s.country === (m.region as string)).map((s) => ({ ...s, v: likes(m.family, s.x, s.z) * (0.5 + 0.5 * luck(m.id, s.x, s.z)) })).filter((s) => s.v > 0).sort((a, b) => b.v - a.v) }));
+// The best of a land lies round its main place, and nowhere else.
+const BY_SEAT = 480, seats = FRONT_PLAN.nodes.filter((n) => n.ring === 4);
+const want = FRONT_MATERIALS.filter((m) => m.region).map((m) => ({ m, step: byStep(m.id), used: Math.max(0, ...(old[m.region as string]?.[m.id] ?? []).map((r) => r[0])), spots: spots.filter((s) => s.country === (m.region as string) && (byStep(m.id) < 3 || seats.some((n) => Math.hypot(n.x - s.x, n.z - s.z) < BY_SEAT))).map((s) => ({ ...s, v: likes(m.family, s.x, s.z) * (0.5 + 0.5 * luck(m.id, s.x, s.z)) })).filter((s) => s.v > 0).sort((a, b) => b.v - a.v) }));
 for (let more = true; more;) {
   more = false;
   for (const o of want) {

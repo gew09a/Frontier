@@ -1,6 +1,6 @@
 import { mulberry32, rollItem, type ClassId, type ItemInstance } from '@frontier/shared';
 import { NO_CRAFTS, OPEN_TRADES, cutsFor, madeItem, materialOf, patternOf, pointsFor, valeStations, type TradeId } from '@frontier/shared/crafts';
-import { crudeKit } from '@frontier/shared/frontline';
+import { FRONT_MATERIALS, crudeKit } from '@frontier/shared/frontline';
 import type { Fake } from './fake.ts';
 import type { Scene } from './scenes.ts';
 
@@ -27,5 +27,7 @@ export const FRONT_SCENES: Record<string, Scene> = {
   frontbag: { freeze: 1300, run(f, at, open) { begin(f); at(100, () => { open('KeyC'); open('KeyB'); }); } },
   /** What the war has to say, with a list of pages beside it. */
   frontnews: { freeze: 5800, run(f, at) { begin(f); (f.state as { world: unknown }).world = null; at(4800, () => f.bus.emit({ e: 'local:notice', kind: 'zone', text: q.get('text') ?? 'Our banner stands at Gull Stair. Hold it.' } as never)); } },
+  /** Everything there is to gather, of every land. */
+  frontstores: { freeze: 1300, run(f, at, open) { begin(f); f.state.inv = { ...f.state.inv!, goods: Object.fromEntries(FRONT_MATERIALS.map((m, i) => [m.id, 3 + i])) }; at(150, () => open('KeyK')); at(400, () => [...document.querySelectorAll<HTMLElement>('.craft__tabs .pick')].at(-1)?.click()); } },
   frontloot: { freeze: 1200, run(f, at) { begin(f); at(250, () => f.bus.emit({ e: 'loot', items: f.state.inv!.bag.slice(-3), coins: 0, goods: { strand_iron: 2 }, from: 'corpse' })); } },
 };

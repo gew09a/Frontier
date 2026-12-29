@@ -1,4 +1,4 @@
-import { FRONT_MATERIALS, STEP_RANKS, bestOf } from '@frontier/shared/frontline';
+import { FRONT_MATERIALS, STEP_RANKS, bestOf, knowsLand } from '@frontier/shared/frontline';
 import { AT_HOME, ITEM_BASES, PROFILES, REGIONS, REGION_IDS, TALES, goalOpen, worthOf, gearChange, swapFor, coinText, wearProblem, type ClassId, type Goods, type InventoryState, type ItemInstance, type Profile, type TaleGoal } from '@frontier/shared';
 import { FAR_MATERIALS, MATERIAL_LIST, PATTERN_LIST, TRADES, billOf, craftProblem, cutsFor, handIn, hideFrom, knowsPattern, lineName, madeItem, madeKey, materialOf, nextLevelAt, RECIPE_LIST, workshopFee, type CraftFail, type CraftState, type Family, type Line, type MaterialDef, type PatternDef, type TradeId } from '@frontier/shared/crafts';
 import type { TaleView } from '../../contracts.ts';
@@ -12,18 +12,20 @@ export const patternsOf = (t: TradeId, c: ClassId, goods: Goods = {}): PatternDe
 export const forMe = (p: PatternDef, c: ClassId): boolean => { const w = ITEM_BASES[p.base]!.classes; return !w || w.includes(c); };
 /** What it can be made of, plainest first. */
 export const stuffFor = (p: PatternDef): MaterialDef[] => MATERIAL_LIST.filter((m) => m.family === p.bill[0]![0]);
+/** The same, without what lies in a land of the second world of which I have not brought home a single piece. */
+const stuffKnown = (p: PatternDef, goods: Goods): MaterialDef[] => (AT_HOME ? stuffFor(p) : stuffFor(p).filter((m) => knowsLand(m, goods)));
 
 /** How many steps of the hand further back what I can work is still shown. */
 const BEHIND = 4;
 /** What to put before somebody who chooses: what he can work and what came just before it, the next one, whatever he carries, and what he has chosen. Not two dozen kinds of iron. */
 export const stuffNear = (p: PatternDef, hand: number, goods: Goods, chosen: MaterialDef): MaterialDef[] => {
-  const all = stuffFor(p), next = all.find((m) => m.needs > hand)?.needs ?? 0, last = all.findLast((m) => m.needs <= Math.max(1, hand))?.needs ?? 1;
+  const all = stuffKnown(p, goods), next = all.find((m) => m.needs > hand)?.needs ?? 0, last = all.findLast((m) => m.needs <= Math.max(1, hand))?.needs ?? 1;
   return all.filter((m) => m === chosen || (goods[m.id] ?? 0) > 0 || (m.needs >= last - BEHIND && m.needs <= Math.max(last, next)));
 };
 
 /** The best I can work and have enough of; else the best I can work; else the first. */
 export function likelyStuff(p: PatternDef, hand: number, goods: Goods): MaterialDef {
-  const all = stuffFor(p), can = all.filter((m) => m.needs <= Math.max(1, hand));
+  const all = stuffKnown(p, goods), can = all.filter((m) => m.needs <= Math.max(1, hand));
   return can.findLast((m) => billOf(p, m, goods).every((l) => l.have >= l.need)) ?? can.findLast((m) => (goods[m.id] ?? 0) > 0) ?? can.at(-1) ?? all[0]!;
 }
 /** The cuts, the one that would do me the most good first: against what I wear, or by their own worth. */

@@ -23,6 +23,10 @@ const landOf = (country: string | null | undefined): (typeof BY_LAND)[number] =>
 export const frontMaterial = (family: Family, step: number, country?: string | null): MaterialDef => landOf(country).list.filter((m) => m.family === family)[step]!;
 /** What stands below it in its own family and land, and itself: whatever is made of the better one has all that the plainer one gave (grown.ts). */
 export const ladderOf = (m: MaterialDef): readonly MaterialDef[] => BY_LAND.find((l) => l.list.includes(m))?.list.filter((x) => x.family === m.family && x.ilvl <= m.ilvl) ?? [m];
+/** Everything the land gives that this is from; of no land in particular: the first one's. */
+export const sameLand = (m?: MaterialDef): readonly MaterialDef[] => (BY_LAND.find((l) => m !== undefined && l.list.includes(m)) ?? BY_LAND[0]!).list;
+/** Whether somebody who has these goods has ever been in the land this is from. Everybody comes through the first one. */
+export const knowsLand = (m: MaterialDef, goods: Readonly<Record<string, number>>): boolean => { const l = sameLand(m); return l === BY_LAND[0]!.list || l.some((x) => (goods[x.id] ?? 0) > 0); };
 /** Where the fourth step of whatever land this is from comes from, in words. */
 export const bestOf = (id: string): string => BY_LAND.find((l) => l.list.some((m) => m.id === id))?.goods.best ?? '';
 
