@@ -30,11 +30,13 @@ export const countryIn = (book: LandBook, plan: FrontPlan, id: NodeId): string |
 
 /** Who lies before a node, who runs it, and what hangs on its board, for every node nobody has written about. */
 export function castOf(book: LandBook, nodes: readonly NodeDef[]): PersonRow[] {
-  const out: PersonRow[] = [];
+  const out: PersonRow[] = [], taken = new Set(book.people.map((p) => p.name));
+  /** Nobody is called like somebody else of his land. */
+  const called = (key: string): string => { let n = nameFor(key); for (let k = 2; taken.has(n); k++) n = nameFor(`${key} ${k}`); taken.add(n); return n; };
   for (const d of nodes) {
     const mine = book.people.filter((p) => p.node === d.id), key = `${book.land}:${numberOf(d.id)}`;
-    if (d.ring > 0 && !mine.some((p) => p.scout)) out.push({ id: `${book.land}:lookout${numberOf(d.id)}`, name: nameFor(`${key} lookout`), ...oneOf(LOOKOUTS, `${key} lookout`), node: d.id, at: 'banner', scout: true });
-    if (!mine.some((p) => p.leads)) out.push({ id: `${book.land}:steward${numberOf(d.id)}`, name: nameFor(`${key} steward`), ...oneOf(STEWARDS, `${key} steward`), node: d.id, at: 'board', leads: true });
+    if (d.ring > 0 && !mine.some((p) => p.scout)) out.push({ id: `${book.land}:lookout${numberOf(d.id)}`, name: called(`${key} lookout`), ...oneOf(LOOKOUTS, `${key} lookout`), node: d.id, at: 'banner', scout: true });
+    if (!mine.some((p) => p.leads)) out.push({ id: `${book.land}:steward${numberOf(d.id)}`, name: called(`${key} steward`), ...oneOf(STEWARDS, `${key} steward`), node: d.id, at: 'board', leads: true });
   }
   return out;
 }

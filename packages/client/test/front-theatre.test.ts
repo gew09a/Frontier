@@ -4,14 +4,14 @@ import { acrossWay, boxOf, frontLines, groundsOf, type Grid, type Side } from '.
 
 const grid: Grid = { n: 257, lo: -5120, step: 40 }, first = FRONT_PLAN.lands[0]!, second = FRONT_PLAN.lands[1]!;
 /** The first land lies south of the mountains, the second one north of them. */
-const owner = groundsOf(grid, (i) => (grid.lo + Math.floor(i / grid.n) * grid.step > -700 ? first.id : second.id));
+const owner = groundsOf(grid, (i) => (grid.lo + Math.floor(i / grid.n) * grid.step > -1200 ? first.id : second.id));
 const point = (x: number, z: number): number => Math.round((z - grid.lo) / grid.step) * grid.n + Math.round((x - grid.lo) / grid.step);
 
 describe('the front on the map', () => {
   it('gives every point to the nearest place of its own land, and what is far from all of them to nobody', () => {
     for (const [k, n] of FRONT_PLAN.nodes.entries()) expect(owner[point(n.x, n.z)], n.name).toBe(k);
     expect(owner[point(4000, 4000)]).toBe(-1);
-    for (let i = 0; i < owner.length; i += 7) if (owner[i]! >= 0) expect(landOf(FRONT_PLAN.nodes[owner[i]!]!.id)).toBe(grid.lo + Math.floor(i / grid.n) * grid.step > -700 ? first.id : second.id);
+    for (let i = 0; i < owner.length; i += 7) if (owner[i]! >= 0) expect(landOf(FRONT_PLAN.nodes[owner[i]!]!.id)).toBe(grid.lo + Math.floor(i / grid.n) * grid.step > -1200 ? first.id : second.id);
   });
   it('runs between ours and theirs, through a gate as well, and nowhere when all is one side\'s', () => {
     const line = (ours: (id: string) => boolean): (readonly [number, number])[][] => { const side = FRONT_PLAN.nodes.map((n): Side => (ours(n.id) ? 1 : 2)); return frontLines(grid, (i) => (owner[i]! < 0 ? 0 : side[owner[i]!]!)); };
