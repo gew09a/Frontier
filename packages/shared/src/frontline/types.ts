@@ -27,7 +27,7 @@ export interface NodeDef {
   /** What stood there before us (places/), and who commands there (foes.ts); left out: a village, or the town in the last ring, and somebody without a name. */ place?: PlaceKind; lord?: string; /** Of whoever holds it, where the list of its kind would say something else (gear/power.ts). */ power?: number;
   banner: Spot; captain: Spot; /** Outer camps, each cleared by itself. */ camps: readonly (Spot & { r: number })[];
   /** Where wagons are loaded and unloaded: 24 by 16 m, level, beside the road. */ yard: Spot;
-  plots: readonly PlotDef[];
+  plots: readonly PlotDef[]; /** Its level ground: lobes that run into each other, metres from its middle (east, south, radius). As much as its size wants (size.ts). */ ground?: readonly (readonly [dx: number, dz: number, r: number])[];
   /** What one knows it by from the next node. */ landmark: Spot & { kind: string };
 }
 /** A road between two nodes, from yard to yard. Wagons follow it point by point. Its ends may lie in two lands: then it is a gate. */
@@ -37,8 +37,8 @@ export interface WayDef { a: NodeId; b: NodeId; points: readonly (readonly [x: n
  * it is manned again. Whoever has it has the road. A land that does not say where they are gets them laid along its ways (pickets.ts).
  */
 export interface PicketDef extends Spot { /** `p_<n>`, for ever, as with a node. */ id: string; near: NodeId; /** The two ends of its road; left out: the road nearest to it. */ way?: readonly [NodeId, NodeId]; r: number }
-/** What lies between the nodes. */
-export interface WildDef extends Spot { id: string; kind: 'den' | 'cache' | 'ruin' | 'rift'; near: NodeId; r: number }
+/** What lies between the nodes. A `cave` is a mouth in the rock, and looks out of it; on `rift` ground the enemy raises his gates. */
+export interface WildDef extends Spot { id: string; kind: 'den' | 'cache' | 'ruin' | 'rift' | 'cave'; near: NodeId; r: number }
 /** What stands by a road from before the war, halfway between two nodes. `kind`: of the building kit. */
 export interface WaysideDef { a: NodeId; b: NodeId; kind: string; s?: number }
 /** A piece of a land with a light, a ground and growth of its own. Its id stands in land.json and in people's stores: never use one again for something else. */
