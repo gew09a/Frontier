@@ -294,7 +294,11 @@ export function createSession(d: SessionDeps): Session {
       case 'places': state.seen = new Set(m.seen); bus.emit({ e: 'local:places' }); break;
       case 'towns': { const changes = state.setTowns(m); townGround.set(state.towns.all.values()); holdGround.set(state.war.holds.values(), state.towns.all.values()); bus.emit({ e: 'local:towns', changes }); break; }
       case 'war': { const changes = state.setWar(m, performance.now()); holdGround.set(state.war.holds.values(), state.towns.all.values()); bus.emit({ e: 'local:war', changes }); break; }
+<<<<<<< HEAD
       case 'front': case 'convoys': case 'share': state.setFront(m, performance.now()); if (m.t === 'front') { frontGround.set(m.nodes); warYards.set(m.nodes, m.pickets); } bus.emit({ e: 'local:front', nodes: m.t === 'front' }); break;
+=======
+      case 'front': case 'convoys': state.setFront(m, performance.now()); if (m.t === 'front') { frontGround.set(m.nodes); lineGround.places((id) => state.front?.nodes.get(id)); } bus.emit({ e: 'local:front', nodes: m.t === 'front' }); break;
+>>>>>>> big
       case 'council': state.council = { list: m.list, at: performance.now() }; break;
       case 'line': lineGround.set(m.list); bus.emit({ e: 'local:front', nodes: true }); break;
       case 'trouble': tellOfTrouble(m.list); state.trouble = m.list; troubleGround.set(m.list); bus.emit({ e: 'local:trouble' }); break;
