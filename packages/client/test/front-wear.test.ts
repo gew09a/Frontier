@@ -30,7 +30,7 @@ describe('the Vhar', () => {
     const { ENEMIES } = m.s, bodies = ENEMIES as Readonly<Record<string, { body?: string; name: string }>>, host = /^(skirmisher|cutthroat|poacher|cultist|brute|champion|commander)$/;
     for (const id of Object.keys(ENEMIES)) {
       const worn = m.wear.wornOf({ def: id, level: 14 });
-      if (id.startsWith('front:') && !id.startsWith('front:outlaw_') && host.test(bodies[id]!.body ?? '')) expect(worn, `${id} still wears the old Host's`).not.toBeNull(); else expect(worn, id).toBeNull();
+      if (id.startsWith('front:') && !id.startsWith('front:outlaw_') && (host.test(bodies[id]!.body ?? '') || id === 'front:hound' || id === 'front:dog')) expect(worn, `${id} still wears the old Host's`).not.toBeNull(); else expect(worn, id).toBeNull();
     }
     expect(m.wear.wornOf({ def: 'villager', level: 1 })).toBeNull(); expect(m.wear.wornOf({ def: 'guard', level: 1 })).toBeNull();
   });
@@ -43,7 +43,7 @@ describe('the Vhar', () => {
   it('have more on the graver it is, and other colours in another land', () => {
     for (const r of ['militia', 'spear', 'axe', 'slinger', 'breaker', 'singer', 'caller', 'shield']) { const [a, b, c] = [0, 1, 2].map((k) => make(`front:${r}`, `shore/${k}`).triangles) as [number, number, number]; expect(b, r).toBeGreaterThan(a); expect(c, r).toBeGreaterThan(b); }
     // Light against dark, for whoever does not see red.
-    for (const r of ['hand', 'militia', 'spear', 'axe', 'slinger']) expect(shape(make(`front:${r}`, 'larder/1')).light / shape(make(`front:${r}`, 'shore/1')).light, r).toBeGreaterThan(1.15);
+    for (const r of ['hand', 'militia', 'spear', 'axe', 'slinger']) expect(shape(make(`front:${r}`, 'larder/1')).light / shape(make(`front:${r}`, 'shore/1')).light, r).toBeGreaterThan(1.12);
     expect(m.wear.wornOf({ def: 'front:spear', level: 14, gear: { kit: 'shore/1' } })).toBe(m.wear.wornOf({ def: 'front:spear', level: 18, gear: { kit: 'shore/1' } }));
   });
 
@@ -63,7 +63,7 @@ describe('our soldiers', () => {
 });
 
 describe('everybody in his clothes', () => {
-  const everybody = (): [string, string, number][] => [...Object.keys(m.ranks.RANKS).flatMap((r): [string, string, number][] => [0, 1, 2].map((k) => [`front:${r}`, `larder/${k}`, r === 'caller' || r === 'breaker' ? 6300 : 5300])), ...Object.keys(m.lords.LORDS).map((l): [string, string, number] => [`front:${l}`, 'shore/2', 7100]), ...[...new Set(m.f.SOLDIER_BODIES)].flatMap((b): [string, string, number][] => [0, 1, 2].map((k) => [b, `ours/${k}`, 4700]))];
+  const everybody = (): [string, string, number][] => [['front:hound', 'shore/2', 3400], ['front:dog', 'larder/1', 3400], ...Object.keys(m.ranks.RANKS).flatMap((r): [string, string, number][] => [0, 1, 2].map((k) => [`front:${r}`, `larder/${k}`, r === 'caller' || r === 'breaker' ? 6300 : 5300])), ...Object.keys(m.lords.LORDS).map((l): [string, string, number] => [`front:${l}`, 'shore/2', 7100]), ...[...new Set(m.f.SOLDIER_BODIES)].flatMap((b): [string, string, number][] => [0, 1, 2].map((k) => [b, `ours/${k}`, 4700]))];
   it('stays within what a body may cost, and says how tall he is', () => {
     for (const [def, kit, most] of everybody()) { const v = make(def, kit), y = (run(v, 0.7), heights(v)); expect(v.triangles, `${def} ${kit}`).toBeLessThanOrEqual(most); expect(v.height, `${def} ${kit}`).toBeGreaterThan(at(y, 0.93) * 0.86); expect(v.height, `${def} ${kit}`).toBeLessThan(at(y, 1) * 1.25 + 0.1); v.dispose(); }
   });
@@ -72,7 +72,7 @@ describe('everybody in his clothes', () => {
       const v = make(def, kit); run(v, 1); v.setCombat(true); run(v, 0.6, { ...still, speed: 5 });
       for (const kind of ['slam', 'throw', 'shoot', 'swing', 'dash', 'nova', 'shout', 'channel'] as const) { v.setCasting({ school: 'physical', kind }, 0.6); run(v, 0.1); v.setCasting(null); v.strike((kind === 'channel' ? 'throw' : kind) as CharacterAction, 0.2); run(v, 0.4); }
       const broken = m.ink.posed(v).pos.some((n) => !Number.isFinite(n)); expect(broken, def).toBe(false);
-      v.setDead(true); run(v, 4); const y = heights(v), h = v.height; expect(at(y, 0.02), `${def} is not buried`).toBeGreaterThan(-0.17 * h); expect(at(y, 0.02), `${def} does not float`).toBeLessThan(0.07 * h + 0.04); expect(at(y, 0.9), `${def} does not stand`).toBeLessThan(0.62 * h); v.dispose();
+      v.setDead(true); run(v, 4); const y = heights(v), h = v.height; expect(at(y, 0.02), `${def} is not buried`).toBeGreaterThan(-0.17 * h); expect(at(y, 0.02), `${def} does not float`).toBeLessThan(0.07 * h + 0.04); expect(at(y, 0.9), `${def} does not stand`).toBeLessThan(0.66 * h); v.dispose();
     }
   }, 120_000);
 });

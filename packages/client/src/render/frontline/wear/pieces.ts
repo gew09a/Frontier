@@ -76,7 +76,7 @@ export function stakes(b: Body, H: Hues, n = 7, h = 0.34): void {
 }
 /** The whole face of a wolf over one's own, ears up, and the rest of him down the back. */
 export function wolfHood(b: Body, H: Hues): void {
-  const fur = furOf(H);
+  const fur: Paint = { c: (f) => (Math.abs(f.x) < 0.045 && f.ny > -0.2 ? H.furDark : H.fur), v: 0.12, top: 0.12 };
   b.part('head', loft([{ y: 0.02, rx: 0.17, rz: 0.15, z: -0.06, open: 0.3 }, { y: 0.16, rx: 0.185, rz: 0.19, z: -0.02, open: 0.5 }, { y: 0.27, rx: 0.18, rz: 0.2, open: 0.42 }, { y: 0.37, rx: 0.12, rz: 0.15, z: 0.0, open: 0.12 }, { y: 0.41, rx: 0.03, rz: 0.05, z: -0.02, open: 0.03 }], { n: 10, arc: [0.8, 5.48], thick: 0.026 }), fur);
   b.part('head', xf(loft([{ y: -0.04, rx: 0.115, rz: 0.075 }, { y: 0.1, rx: 0.07, rz: 0.05 }, { y: 0.2, rx: 0.045, rz: 0.034 }], { n: 7 }), { p: [0, 0.36, 0.09], r: [1.75, 0, 0] }), fur); b.part('head', xf(rock(mulberry32(2), 0.03, { detail: 0, cuts: 0 }), { p: [0, 0.325, 0.295] }), flat('#1a1513', 0));
   b.part('head', join(...[-1, 1].map((s) => xf(loft([{ y: -0.02, rx: 0.058, rz: 0.03 }, { y: 0.08, rx: 0.046, rz: 0.022 }, { y: 0.2, r: 0.004 }], { n: 5 }), { p: [s * 0.105, 0.38, 0.0], r: [-0.1, s * 0.3, -s * 0.3], s: 1.3 }))), { c: H.furDark, v: 0.1 });
@@ -115,6 +115,8 @@ export function ox(at: V3, s: number, o: { yaw?: number; tilt?: number; horn?: n
 export const oxOn = (b: Body, bone: string, H: Hues, at: V3, s: number, o: Parameters<typeof ox>[2] = {}): void => { const q = ox(at, s, o); b.part(bone, q.bone, boneOf(H)); b.part(bone, q.dark, flat('#1d1714', 0)); };
 
 // ── On the chest, at the belt, on arms and legs ──
+/** The sign of the country between the shoulder blades: whoever runs behind him knows whom he follows, and whoever comes upon him from behind as well. */
+export const backSign = (b: Body, H: Hues, s = 0.3, z = -0.196): void => { b.part('chest', xf(sign(H, s), { p: [0, 0.09, z], r: [-0.06, Math.PI, 0] }), flat(H.paint)); };
 /** Boiled hide, laced in front. */
 export const jerkin = (b: Body, paint: Paint, g = 0): void => { b.part('chest', loft([{ y: -0.05, rx: 0.222 + g, rz: 0.178 + g }, { y: 0.11, rx: 0.256 + g, rz: 0.198 + g, z: 0.01 }, { y: 0.24, rx: 0.226 + g, rz: 0.168 + g }, { y: 0.3, rx: 0.14, rz: 0.13 }], { n: 10 }), paint); };
 /** Rows of bone sewn on it, each overlapping the one below. */
@@ -135,7 +137,8 @@ export function boneSkirt(b: Body, H: Hues, o: { a?: string; c?: string; len?: n
   b.part('hips', join(teethRing(12, 0.04, 0.13, 0.04, 0.21, 0.18, 0.04), teethRing(12, -0.06, 0.13 + (o.len ?? 0), 0.05, 0.24, 0.21, 0.05, 1)), { c: (f) => ((Math.floor(f.g / 2) * 7) % 5 < 2 ? c : a), v: 0.07, top: 0.12 }, (_x, y, z) => { const t = Math.min(1, Math.max(0, (0.02 - y) / 0.26)), f = Math.min(1, Math.max(0, 0.5 + z * 3.2)); return [[h, 1 - t], [F, t * f], [K, t * (1 - f)]]; });
 }
 export const teeth = (b: Body, H: Hues, n = 8, k = 1): void => { b.part('chest', rough(() => necklace(n, 0.13, 0.024 * k, { x: 0.17, y: 0.25, z: 0.215, long: 2 })), boneOf(H)); };
-/** Strips of hide from the belt, before and behind. */
+/** Strips of hide from the belt, before and behind; `tipped`: dipped in paint. */
+export const tipped = (H: Hues, len: number): Paint => ({ ...furOf(H), c: (f) => (f.y < -len * 0.55 ? H.paint : f.g % 4 === 0 ? H.furDark : H.fur) });
 export const strips = (b: Body, paint: Paint, o: { n?: number; len?: number; w?: number; /** Under a cloak nobody sees the others, and they would come through. */ front?: boolean } = {}): void => { const len = o.len ?? 0.36, w = o.w ?? 0.05, n = o.n ?? 5; b.part('skirtF', fringe(n, 0.02, [0.2, 0.05], len, w, { from: -1.1, to: 1.1, flare: 0.07, seed: 4 }), paint); if (!o.front) b.part('skirtB', fringe(n, 0.02, [0.2, 0.05], len + 0.04, w, { from: 2.04, to: 4.24, flare: 0.07, seed: 6 }), paint); };
 /** Hide wound round the shins. */
 export const wraps = (b: Body, c: string, n = 3): void => b.sides((_s, k) => b.part(`shin${k}`, join(...Array.from({ length: n }, (_, i) => loft([{ y: -0.27 + i * 0.09, r: 0.1, tx: i % 2 ? 0.3 : -0.3 }, { y: -0.225 + i * 0.09, r: 0.102, tx: i % 2 ? 0.3 : -0.3 }], { n: 7 }))), { c, v: 0.1 }));

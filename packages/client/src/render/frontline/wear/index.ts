@@ -1,6 +1,7 @@
 import { ENEMIES } from '@frontier/shared';
 import type { CharacterDesc } from '../../../contracts.ts';
 import type { CharacterDefinition } from '../../characters/body.ts';
+import { dog, hound } from './dogs.ts';
 import { huesOf } from './hues.ts';
 import { lord, lordOf, LORDS } from './lords.ts';
 import { SOLDIERS } from './ours.ts';
@@ -23,7 +24,7 @@ const made = new Map<string, CharacterDefinition>();
 const kept = (key: string, make: () => CharacterDefinition): CharacterDefinition => { let d = made.get(key); if (!d) made.set(key, d = make()); return d; };
 const muchOf = (s: string | undefined): Much => Math.max(0, Math.min(2, Math.floor(Number(s)) || 0)) as Much;
 const vhar = (who: string, land: string, much: Much, way: Parameters<typeof lordOf>[1] = 'axe'): CharacterDefinition =>
-  (Object.hasOwn(RANKS, who) ? kept(`${who}/${land}/${much}`, () => RANKS[who as RankId](huesOf(land), much)) : kept(`${who}/${land}`, () => lord(lordOf(who, way), huesOf(land))));
+  (who === 'hound' ? kept(`hound/${land}/${much}`, () => hound(huesOf(land), much)) : who === 'dog' ? kept(`dog/${land}`, () => dog(huesOf(land))) : Object.hasOwn(RANKS, who) ? kept(`${who}/${land}/${much}`, () => RANKS[who as RankId](huesOf(land), much)) : kept(`${who}/${land}`, () => lord(lordOf(who, way), huesOf(land))));
 
 /** What somebody is to be drawn in, or null: then he is drawn as in the old world. */
 export function wornOf(desc: Pick<CharacterDesc, 'def' | 'gear' | 'level'>): CharacterDefinition | null {
@@ -32,6 +33,7 @@ export function wornOf(desc: Pick<CharacterDesc, 'def' | 'gear' | 'level'>): Cha
   // `vhar.<rank or captain>.<land>.<how much>`: to look at one by himself.
   if (def.startsWith('vhar.')) { const [, who, land = 'shore', k] = def.split('.'); return vhar(who!, land, muchOf(k)); }
   if (!def.startsWith('front:')) return null;
+  if (def === 'front:hound' || def === 'front:dog') return vhar(def.slice(6), side || 'shore', muchOf(much));
   const who = def.slice(6), e = Object.hasOwn(ENEMIES, def) ? (ENEMIES as Readonly<Record<string, Def>>)[def]! : null, as = e?.body && Object.hasOwn(BY_BODY, e.body) ? BY_BODY[e.body]! : null;
   if (!as || NOT_THEIRS.test(who)) return null;
   // Where the server has not said it (in a hall), whoever is stronger has more on.
