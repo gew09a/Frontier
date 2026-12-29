@@ -39,7 +39,7 @@ They run by the code of the Aldermark (`server/src/world/vale/tales.ts`, `realm/
 |---|---|
 | One land: who has a name there, what they want, in their words | a folder like `shore/`, one `LandBook`, a line in `index.ts`. The ids of its nodes stand in `shore/nodes.ts` and nowhere else |
 | From theirs to ours, for every node of every land | `chain.ts`: somebody sends one there, camps, captain and banner, wagons, a wall, and what comes out when the army has gone. Words of a node's own in the book (`words`), else those for its kind of place (`common/places.ts`), else those for everywhere (`common/chain.ts`). Nobody written down: a lookout and a steward are made up |
-| War boards | `work.ts`: templates, and for each a reason why it hangs there just now (`REASON`); three at a time, others every hour. Words in `common/notices.ts` |
+| War boards | `work.ts`: templates (tears, dens and ruins beside a place among them, under the names of `incidents/names.ts`), and for each a reason why it hangs there just now (`REASON`); three at a time, others every hour. Words in `common/notices.ts` |
 | When a quest is told, what the land has done of it already, when it is over | `told.ts`, pure; it is handed how things stand (`view.ts`, the same on both sides of the wire) |
 
 Rules that hold for all of them, and are tested (`server/test/frontTales.test.ts` plays every one):
@@ -232,7 +232,9 @@ The plain master (`plain.ts`) is rules, no language model: he proposes when aske
 
 Whoever commands a place is as tough as those who have come for him (`lordScale` in `foes.ts`). Whoever is out for something (`FrontWar.foes`) is kept awake by the war itself.
 
-**Bots:** `WORLD=frontline npx tsx tests/bots/frontSolo.ts 6 warrior,mage,three,six 3` lets one after the other take a place, three runs each; `UNTIL=staging` stops when the banner has held. The same seed is not quite the same run: judge by several.
+**For one or two** (`server/.../war/people.ts`): while no more than that are about, a camp from the third ring on is taken pair by pair: no heavy one beside a shooter (`FEW` in `alert.ts`), and a pair minds its own business until somebody is within ten metres (`ear`); in a main place the lord has only his right hand beside him, the others stand apart. Alone one has to see to the halls first: with all three at work nobody of the bots took Windgate or the High Seat alone, with them quiet warrior, mage and ranger take both in 5 or 6 of 6. A hint and the map say which hall helps a place.
+
+**Bots** (whoever is alone takes care of himself as in `tests/bots/alone.ts`; `QUIET=1` with the halls seen to, `NEW=1` somebody on his first evening): `WORLD=frontline npx tsx tests/bots/frontSolo.ts 6 warrior,mage,three,six 3` lets one after the other take a place, three runs each; `UNTIL=staging` stops when the banner has held. The same seed is not quite the same run: judge by several.
 
 ## Not there
 

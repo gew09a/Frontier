@@ -54,8 +54,8 @@ describe('trouble in the world', () => {
   it('whoever lets go of a post has his breath back before it mends', () => {
     const g = game(), { h, zone, p } = g; m.war.act(h.f, { t: 'phase', node: h.f.plan.nodes[2]!.id, to: 'front' }); m.dev.runTroubleCommand(g.world, p, { k: 'trouble', do: 'open', id: 'rift' });
     const t = h.q.list[0]!, at = m.f.wildOf(h.f.plan, t.place)!; g.to(at.x + 4, at.z + 2); g.until(() => g.of(t.id).length === 7, 20_000); for (const e of g.of(t.id)) if (m.life.troubleSpawn(e.slot?.spawn)!.part === null) g.slay(e);
-    const post = g.posts(t.id)[0]!, pressed = () => h.live.get(t.id)!.pressed; post.hp -= post.stats.maxHp * 0.3; post.lastCombatAt = zone.now; post.threat.entries.set(p.id, 10); const hurt = post.hp;
-    expect(g.until(() => pressed().size >= 2, 7000)).toBe(true); for (const id of [...pressed()]) g.slay(zone.enemies.get(id)!);
+    g.step(2000); const post = g.posts(t.id)[0]!, pressed = () => h.live.get(t.id)!.pressed; post.hp -= post.stats.maxHp * 0.3; post.lastCombatAt = zone.now; post.threat.entries.set(p.id, 10); const hurt = post.hp;
+    expect(g.until(() => pressed().size >= 2, 7500)).toBe(true); for (const id of [...pressed()]) g.slay(zone.enemies.get(id)!);
     // The next ones would have come after 36 seconds.
     let came = 0; for (let i = 0; i < 26; i++) { g.step(1000); came = Math.max(came, pressed().size); } expect(came).toBe(0); expect(post.hp).toBe(hurt); expect(post.threat.entries.size).toBe(0); expect(p.self.combat).toBe(false);
     g.step(25_000); expect(post.hp).toBe(post.stats.maxHp);
