@@ -13,6 +13,7 @@ import { REGION_N, type Chart } from './chart.ts';
 import { drawHold, drawWar } from '../../windows/war.ts';
 import { createHoldsLayer } from './holds.ts';
 import { clearOfNodes, createFrontLayer, drawFront, drawNode, landNear, namedByNode } from '../../frontline/map.ts';
+import { createHallLayer, drawHalls } from '../../frontline/halls.ts';
 import { createTroubleLayer, drawTroubles } from '../../frontline/trouble.ts';
 import { createTownsLayer } from './settlements.ts';
 import { createFindsLayer } from './finds.ts';
@@ -72,7 +73,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
   let node: FrontNodeId | null = null;
   const front = AT_HOME ? null : createFrontLayer(ui, sheet, fog, pins, (id) => { node = id; shown = ''; }, (land) => { goLand(land); }, { w: VIEW_W, h: VIEW_H });
   const goLand = (land?: string): void => { if (!front) return; const v = front.whole(land); cx = v.x; cz = v.z; k = v.k; moved = true; shown = ''; };
-  const trouble = AT_HOME ? null : createTroubleLayer(ui, pins);
+  const trouble = AT_HOME ? null : createTroubleLayer(ui, pins), halls = AT_HOME ? null : createHallLayer(ui, pins);
   const goThere = (x: number, z: number): void => { cx = x; cz = z; k = Math.max(k, 0.3); moved = true; };
 
   const finds = createFindsLayer(ui, pins);
@@ -105,7 +106,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     towns.place(toX, toY, k, inside);
     war.place(toX, toY, k, inside, (r) => visited.has(r));
     finds.place(toX, toY, k, inside);
-    front?.place(toX, toY, k, inside); trouble?.place(toX, toY, inside);
+    front?.place(toX, toY, k, inside); trouble?.place(toX, toY, inside); halls?.place(toX, toY, inside);
   };
 
   const pointed = createPartyMarks(ui, view, div('land__layer', view), () => ({ w: VIEW_W, h: VIEW_H }), (x, z) => ({ x: toX(x), y: toY(z) }));
@@ -184,7 +185,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     band.textContent = r && AT_HOME ? `Levels ${r.levels[0]} to ${r.levels[1]}` : ''; band.className = `land__band ${r ? `con-${consider(r.levels[0], level)}` : ''}`;
     blurb.textContent = !r ? 'Nobody has charted it, and few who tried came back to say why.' : known ? r.blurb : 'You have not been there. The paper is blank, and whoever sold it to you was honest about that.';
     list.replaceChildren();
-    if (land) { title.textContent = land.name; band.textContent = hovered ? REGIONS[hovered].name : ''; band.className = 'land__band'; blurb.textContent = state.front?.lands.find((l) => l.id === land.id)?.mode === 'far' ? 'Whoever drew this part had not been there either.' : land.blurb; drawTroubles(ui, list, goThere); drawFront(ui, list, land.id, goThere, goLand); }
+    if (land) { title.textContent = land.name; band.textContent = hovered ? REGIONS[hovered].name : ''; band.className = 'land__band'; blurb.textContent = state.front?.lands.find((l) => l.id === land.id)?.mode === 'far' ? 'Whoever drew this part had not been there either.' : land.blurb; drawTroubles(ui, list, goThere); drawHalls(ui, list, land.id, goThere); drawFront(ui, list, land.id, goThere, goLand); }
     if (!r || !known) return;
     const here = towns.list(r.id);
     if (here.length) h('h3', 'mp__h', list, { text: 'Settlements' });

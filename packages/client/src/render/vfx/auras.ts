@@ -7,6 +7,7 @@ import { RAMP_ID } from './core/ramps.ts';
 import type { Stage } from './core/stage.ts';
 import { DRIPS as FIRST_DRIPS, type Drip } from './data/auras.ts';
 import { ORBITERS, SKILL_DRIPS, WALLS, type Orbiter, type Wall } from './data/skills/auras.ts';
+import { MARK_SIGNS, type MarkSign } from './data/skills/marks.ts';
 import type { Place } from './place.ts';
 
 /**
@@ -24,7 +25,7 @@ export function createAuraLoops(ctx: GameContext, fx: Stage, place: Place, rng: 
   const q = new THREE.Quaternion(), dir = new THREE.Vector3(), head = new THREE.Vector3(), basis = new THREE.Matrix4();
   /** Fractional particles owed, per entity and drip. Cleared when nobody has auras. */
   const owed = new Map<number, Float32Array>();
-  const first = new Map<string, number>();
+  const first = new Map<string, number>(), told = new Map<string, readonly MarkSign[]>();
   let drips = 0;
   for (const id of Object.keys(DRIPS)) { first.set(id, drips); drips += DRIPS[id]!.length; }
 
@@ -46,6 +47,13 @@ export function createAuraLoops(ctx: GameContext, fx: Stage, place: Place, rng: 
     }
   };
 
+  /** What is marked on his gear shows on him, whatever else goes on. */
+  const signs = (e: ClientEntity, marks: string, dt: number): void => {
+    let l = told.get(marks);
+    if (!l) told.set(marks, l = marks.split(' ').flatMap((m) => (MARK_SIGNS[m] ? [MARK_SIGNS[m]!] : [])));
+    // No more of them than there would be in a second; the dice are thrown for each, so nothing has to be remembered about anybody.
+    for (const s of l) if (rng() < s.rate * dt && place.anchor(e.id, s.at, head)) { const p = fx.aim(head.x, head.y, head.z); p.height = 1; p.radius = 0.35; p.scale = 1; fx.particles.burst(s.spec, p, rng); }
+  };
   /** How much of a binding stands: springs up, lets go at the end. */
   const grip = (a: WireAura, now: number): number => outBack(clamp01((a.dur > 0 ? now - (a.end - a.dur) : 1000) / 200)) * clamp01((a.end - now) / 260);
 
@@ -218,9 +226,11 @@ export function createAuraLoops(ctx: GameContext, fx: Stage, place: Place, rng: 
           if (affix === 'frenzied') for (const a of e.auras) if (a.id === 'frenzy') roused = true;
           e.view?.setAffix?.(affix, roused);
         }
-        if (e.auras.length === 0 || e.state === 'dead') continue;
+        const marks = e.kind === 'player' && e.state !== 'dead' ? e.net.gear?.marks : undefined;
+        if ((e.auras.length === 0 && !marks) || e.state === 'dead') continue;
         if (me && (e.x - me.x) ** 2 + (e.z - me.z) ** 2 > RANGE_SQ) continue;
-        any = true;
+        if (marks) signs(e, marks, dt);
+        if (e.auras.length > 0) any = true;
         for (const a of e.auras) {
           if (a.dur > 0 && a.end < now) continue;
           const w = WALLS[a.id], o = w ? undefined : ORBITERS[a.id];

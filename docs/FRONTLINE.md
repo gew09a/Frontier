@@ -70,6 +70,26 @@ What stood in the country before we came. A node names a kind (`place`) and whoe
 
 **Houses** stay whoever wins. About four in ten burn, some when their captain falls, more when our banner stands, the rest when we have it; they are mended at growth 2, looking like ours; the rest looks like theirs for ever. When they take a place back, what we had begun to build stands there burnt.
 
+## Halls
+
+The dungeons of the second world, and what they are to the war. Inside they run by the code of the Aldermark's (docs/party.md, docs/dungeon-ground.md): private copies, parties, waking places, strength by the number of people.
+
+| | where |
+|---|---|
+| Which there are: door, front over the door, what it gives and to which places, both its lives | `shared/src/frontline/halls/list.ts` |
+| What one is inside: a table for each life, made of a dungeon of the old world by `remake` | `tally.ts`, `hammer.ts`, `lamp.ts`; names of abilities in `names.ts`, because an ability has one name whoever uses it |
+| Every number | `tuning.ts` |
+| How it stands with them, pure | `rules.ts`; what one reads `words.ts`; what stands before the door `yard.ts` |
+| On the server | `server/src/world/frontline/halls/`: `part.ts` doors, clears, who has been about; `loot.ts`; `mend.ts` |
+
+**A gift.** While a hall is at work the places it serves have something of it (`gift`): `feeds` a third more men in every camp and on the march, `arms` the men of the next tier of alert, `mends` two in five of those who fall in a camp get up again, once. The war's rules only know `war.gifts` (`gifts.ts`).
+
+**A clear** stops the gift for three hours of the war's clock, whoever it was. It counts toward breaking the hall when at least half of those who fought had not been counted within the last 20 hours; as long as five people or fewer have been about this week, three hours will do. How many it takes is said with the first one: half of all who have been about within a week, at least 2, at most 40. Then it is broken for good, and its second life begins: other people, other words, the same door, nothing to do with the war. Whoever is inside at that moment finishes what he has begun.
+
+**`remake`** keeps some rooms of an old dungeon with everything in them, puts other people into the old ones' places at another strength, and changes every word. Whatever hangs on something that is not there falls away with it. A sentence, a thing one can use or an enemy the table says nothing about is a fault that stops the server, so nobody of the old world talks in this one. Halls are milder than the Aldermark's dungeons (`HALL.mild`); `WORLD=frontline npx tsx tests/bots/dungeon.ts --hall=hall_tally three 5 14 --ordinary` plays one.
+
+**A new hall:** a table like `lamp.ts`, a line in `pieces.ts`, an entry in `list.ts`. `WORLD=frontline npx tsx scripts/frontline/hall-doors.ts shore.2` finds ground for its door. War boards near it send people there by themselves (`tales/work.ts`: the gifts, and `quiet` for the second life).
+
 ## Trying it out
 
 `npm run dev:embedded`, choose The Crossing, make a character. In the chat (dev commands):
@@ -85,7 +105,10 @@ What stood in the country before we came. A node names a kind (`place`) and whoe
 | `/node pitch high_seat` | One more part of the war camp before a land's main place |
 | `/war fast 10` | The war's clock runs ten times as fast |
 | `/war alert 60`, `/war raid`, `/war wreck`, `/war attack 8 shore.1`, `/war goods 20`, `/war reset` | Alert of the land one stands in; raiders for a wagon; the wagon in sight is lost as soon as they are at it; a warband; goods; all from the beginning |
+| `/hall list`, `/hall goto`, `/hall in` | How it stands with the halls; before the door of the nearest one, or of `/hall goto lamp`; straight inside |
+| `/hall clear 2`, `/hall warm`, `/hall break`, `/hall mend` | As if two others had cleared it; at work again; broken; as on the first day |
 | `/rank 5`, `/kit`, `/arms` | A rank; the crude kit once more; a weapon off the battlefield lies before one |
+| `/marks 3` | Three of every rare thing, what it takes to fix them, and all there is to know of them |
 | `/speed 3`, `/fly`, `/god on`, `/heal` | As in the old world |
 
 How it goes without commands: the outer camps of a node fall, its captain comes out, he falls, F at the banner ground, three waves; then wagons are loaded in the nearest yard of ours, roll along the road, and unpack.
@@ -120,6 +143,22 @@ A map and a list, no code. The Larder, the second land, was made this way.
 5. **Look and test:** `npx vitest run packages/server/test/front`; the walk with `/war before <id>.0` and `/node goto <id>.0`; a party of three with `WORLD=frontline npx tsx tests/bots/frontSolo.ts <id>.0 three`.
 
 Never change the id of a land, a node or a country, or the order of a land's nodes: they stand in saved games.
+
+## Marks, and what land is good for
+
+Strength is gear and ends at 19. What people look for beyond that are **marks**: fifteen of them, one to a piece, in `shared/src/frontline/gear/marks/`.
+
+| | where |
+|---|---|
+| What each does and what it costs (a weapon says how one strikes, a chest how one is struck, boots how one moves; a lining is worn on three pieces and halves one kind of harm) | `list.ts`; a mark is data in the words of the talents (`TalentMod`), for each class |
+| The rare thing it is made of, what people say of it, and its one source: an old beast, captains who fight in one way, somebody who comes with a tear or out of a ruin, a cache | `stuff.ts`; which old beast has what stands in its line in `goods/<land>.ts` (`has`) |
+| Who that is in the lands there are, by name | `where.ts`; it follows from the lists, nobody writes a name down |
+| Putting one on and taking it off: any bench, one rare thing and three of the best stuff; off again only the rare thing comes back, also when the piece is worn through | `server/src/world/frontline/gear/marks.ts` |
+| What somebody knows of them: told by people who have no work for him, and by boards, from rank 3 on, one an hour each; or he has it in his hands | the same; saved beside his mastery as `mark:<id>` 1 or 2 |
+
+**None of them makes anybody stronger.** `WORLD=frontline npx tsx tests/bots/frontMarks.ts` lets somebody fight until he falls, with and without each: alone 0.95 to 1.03 of what he was, three together at most 1.05, five people 0.94 to 1.04. A lining is worth 1.1 to 1.26 where its harm is and 0.93 everywhere else. `packages/server/test/frontMarks.test.ts` holds them to it. **A further mark** is an entry in `list.ts` and one in `stuff.ts`, and a sign in `client/src/render/vfx/data/skills/marks.ts`.
+
+**What land is good for** (`gear/shares.ts`): every place of ours puts four pieces a day by for everybody, of what it lives on, taken at any bench (Trades, Stores). **What wears out:** a made piece lasts six hours of fighting. Measured (`tests/bots/frontUpkeep.ts`): of an hour in which people take a place, 7 to 12 minutes are fighting for each of them; the dead have 20 to 45 pieces an hour on them for him. With a quarter of the time in a fight, three places keep a person in everyday gear.
 
 ## Trouble behind the lines
 
@@ -167,4 +206,4 @@ Whoever commands a place is as tough as those who have come for him (`lordScale`
 
 ## Not there
 
-The tales, finds, towns, holds, waystones and traders of the Aldermark. Its enemies, items and trades are there, as material.
+The tales, finds, towns, holds, waystones, traders and dungeons of the Aldermark. Its enemies, items and trades are there, as material.

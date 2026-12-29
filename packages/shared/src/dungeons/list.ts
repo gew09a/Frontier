@@ -3,6 +3,9 @@ import type { EnemyDef } from '../data/enemies.ts';
 import { ABBEY } from './abbey/index.ts';
 import { MILL } from './sunken_mill/index.ts';
 import { GALE } from './stormglass_light/index.ts';
+import { hallPieces } from '../frontline/halls/pieces.ts';
+import type { HallZone } from '../frontline/halls/types.ts';
+import { AT_HOME } from '../which.ts';
 import type { DungeonDef } from './types.ts';
 
 /** What a dungeon brings along: itself, and who lives there with everything they can do. */
@@ -20,15 +23,18 @@ export interface DungeonPiece {
  *
  * Nothing in here may import data/ or dungeons/index.ts as anything but a type: those read this list.
  */
-export const BUILT = {
+const OF_THE_ALDERMARK = {
   drowned_abbey: ABBEY,
   sunken_mill: MILL,
   stormglass_light: GALE,
 } satisfies Record<string, DungeonPiece>;
+type Old = typeof OF_THE_ALDERMARK;
+/** The second world has halls of its own (frontline/halls/), made of these; the Aldermark never hears of them. */
+export const BUILT = (AT_HOME ? OF_THE_ALDERMARK : { ...OF_THE_ALDERMARK, ...hallPieces() }) as Old & Readonly<Record<HallZone, DungeonPiece>>;
 
-export type DungeonId = keyof typeof BUILT;
+export type DungeonId = keyof Old | HallZone;
 /** Whoever lives in any of them. */
-export type DungeonEnemyId = { [D in DungeonId]: keyof (typeof BUILT)[D]['enemies'] & string }[DungeonId];
+export type DungeonEnemyId = { [D in keyof Old]: keyof Old[D]['enemies'] & string }[keyof Old];
 
 export const DUNGEON_IDS = Object.keys(BUILT) as DungeonId[];
 export const PIECES_BUILT: readonly DungeonPiece[] = Object.values(BUILT);

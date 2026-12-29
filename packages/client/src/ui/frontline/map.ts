@@ -1,5 +1,5 @@
 import { CONTINENT_BOUNDS as B, REGION_IDS, regionAt, type RegionId } from '@frontier/shared';
-import { FRONT_PLAN, TIER_WORDS, isSeat, landAt, landOf, nodeOf, tierOf, type LandDef, type LandId, type NodeId } from '@frontier/shared/frontline';
+import { FRONT_PLAN, TIER_WORDS, isSeat, landAt, landOf, nodeOf, tierOf, type LandDef, type LandId, type NodeId, helpFor } from '@frontier/shared/frontline';
 import { div, h, keepFocusOut } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import type { FrontView, NodeNow } from '../../contracts.ts';
@@ -139,5 +139,7 @@ export function drawNode(ui: Ui, id: NodeId, title: HTMLElement, band: HTMLEleme
   if (!f || !n) return;
   band.textContent = `${PHASE_WORDS[n.keeping ? 'contested' : n.phase]}. Gives ${d.good}`;
   div('mp__blurb', list, `${boardOf(f, n, performance.now()).line.replace(/^(The front is next door|At peace)\. /, '')}.`);
+  // Why there are so many of them, or why they get up again.
+  const help = n.phase === 'enemy' ? helpFor(ui.g.state.halls.list, id) : null; if (help) div('mp__blurb', list, `${help}.`);
   const goods = Object.entries(n.goods); if (goods.length) div('mp__blurb', list, `In store: ${goods.map(([g, v]) => `${v} ${g}`).join(', ')}.`);
 }

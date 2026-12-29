@@ -1,10 +1,11 @@
-import { FRONT_PLAN, troubleBoard, type NodeDef, type WireConvoy, type WireTrouble } from '@frontier/shared/frontline';
+import { FRONT_PLAN, troubleBoard, type NodeDef, type WireConvoy, type WireHall, type WireTrouble } from '@frontier/shared/frontline';
 import { animate, div, flagOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import type { Announcer } from '../parts/announce.ts';
 import { SIGN_PX } from '../parts/sign.ts';
 import type { TopStack } from '../parts/topStack.ts';
 import type { Part, Ui } from '../ui.ts';
+import { boardNow, hallFace, hallHere } from './halls.ts';
 import { faceOf, troubleHere } from './trouble.ts';
 import { boardOf, convoyAt, convoyLine, convoyName, isOurs, nodeName } from './words.ts';
 
@@ -16,10 +17,10 @@ export function createFrontSign(ui: Ui, parent: HTMLElement, stack: TopStack, an
   const shown = shownOf(el), full = flagOf(el, 'is-full'), free = flagOf(el, 'is-free');
   div('sign__chain', el); div('sign__chain sign__chain--r', el);
   const board = div('sign__board', el), art = div('sign__art ic', board), text = div('sign__text', board), name = textOf(div('sign__name', div('sign__head', text))), line = textOf(div('sign__line', text)), bar = div('war__held', text), fill = div('war__fill', bar);
-  let at: NodeDef | null = null, cart: WireConvoy | null = null, ill: WireTrouble | null = null, key = '', until = 0, next = 0, on = false;
+  let at: NodeDef | null = null, cart: WireConvoy | null = null, ill: WireTrouble | null = null, hall: WireHall | null = null, key = '', until = 0, next = 0, on = false;
   const look = (now: number): void => {
     const me = state.me, f = state.front;
-    at = null; cart = null; ill = null;
+    at = null; cart = null; ill = null; hall = null;
     if (!me || !f || state.zone !== 'continent') return;
     // Whoever walks beside a wagon wants to know of the wagon, until it is there.
     let best = ROAD_M;
@@ -29,18 +30,20 @@ export function createFrontSign(ui: Ui, parent: HTMLElement, stack: TopStack, an
     if (at && !(cart as WireConvoy | null)?.beset) cart = null; else if (cart) at = null;
     // Trouble behind the lines goes before everything that is not a fight itself.
     const near = troubleHere(state.trouble, me.x, me.z); if (near && !cart?.beset && !(at && f.nodes.get(at.id)?.fight)) { ill = near; at = null; cart = null; }
+    // A door stands far enough from everything else that one looks at it alone.
+    const door = hallHere(state.halls, me.x, me.z); if (door && !ill && !cart && !at) hall = door;
   };
   return {
     get shown() { return on; },
     update(_dt, now) {
       if (now >= next) { next = now + LOOK_MS; look(now); }
       const f = state.front, n = at && f?.nodes.get(at.id);
-      if (!f || (!n && !cart && !ill)) { if (on) { on = false; key = ''; shown(false); stack.set('sign', SIGN_PX.none); } return; }
-      const said = ill ? troubleBoard(ill) : null, b = said ? { line: said.line, bar: said.bar > 0 ? said.bar : null, hot: true } : n ? boardOf(f, n, now) : { line: convoyLine(f, cart!, now), bar: cart!.beset ? 1 - (cart!.hurt ?? 0) : null, hot: cart!.beset === true }, k = ill ? `t${ill.id}.${ill.stage}.${ill.left}.${ill.keeper ?? ''}` : n ? `${n.id}${n.phase}${n.cap}${n.camps.join()}${n.fight?.wave ?? ''}${n.keeping ?? ''}` : `c${cart!.id}${cart!.beset ?? ''}`, mine = ill ? false : n ? isOurs(n) || n.phase === 'staging' : cart!.ours;
+      if (!f || (!n && !cart && !ill && !hall)) { if (on) { on = false; key = ''; shown(false); stack.set('sign', SIGN_PX.none); } return; }
+      const said = ill ? troubleBoard(ill) : hall ? boardNow(state.halls, hall, now) : null, b = said ? { line: said.line, bar: (said.bar ?? 0) > 0 ? said.bar : null, hot: true } : n ? boardOf(f, n, now) : { line: convoyLine(f, cart!, now), bar: cart!.beset ? 1 - (cart!.hurt ?? 0) : null, hot: cart!.beset === true }, k = hall ? `h${hall.id}.${hall.done}.${hall.broken ?? ''}` : ill ? `t${ill.id}.${ill.stage}.${ill.left}.${ill.keeper ?? ''}` : n ? `${n.id}${n.phase}${n.cap}${n.camps.join()}${n.fight?.wave ?? ''}${n.keeping ?? ''}` : `c${cart!.id}${cart!.beset ?? ''}`, mine = ill ? false : hall ? hall.broken === true : n ? isOurs(n) || n.phase === 'staging' : cart!.ours;
       if (k !== key) {
         if (!on && !ui.calm) animate(el, [{ translate: '0 -70px', opacity: 0 }, { translate: '0 5px', opacity: 1, offset: 0.7 }, { translate: '0 0' }], 320);
         key = k; on = true; until = Math.max(now, announcer.titleUntil) + FULL_MS;
-        art.className = `sign__art ${ill ? faceOf(ill) : n ? iconClass('mk', mine ? 'free_fort' : at!.ring === 4 ? 'host_stronghold' : 'host_fort') : iconClass('mk', cart!.ours ? 'wagon' : 'march')}`;
+        art.className = `sign__art ${ill ? faceOf(ill) : hall ? hallFace(hall) : n ? iconClass('mk', mine ? 'free_fort' : at!.ring === 4 ? 'host_stronghold' : 'host_fort') : iconClass('mk', cart!.ours ? 'wagon' : 'march')}`;
         name(said ? said.name : n ? nodeName(n.id) : convoyName(cart!)); free(mine);
         shown(true);
       }

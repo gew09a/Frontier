@@ -20,11 +20,13 @@ const BEST_FIRST: readonly Grade[] = GRADES.map(([, g]) => g).filter((g) => g !=
 const BEST_MORE = 0.45;
 const STRENGTH_OF = Object.fromEntries(GRADES.map(([from, g]) => [g, from])) as Readonly<Record<Grade, number>>;
 
+/** A soldier stands in his more than he runs about in it. */
+const ON_A_SOLDIER_MS = 2 * LASTS_MS;
 /** Hours one man can fight in it, if it were all he had: a chest is more of an outfit than a ring. */
 export function hoursIn(i: ItemInstance): number {
   if (isCrude(i)) return 0;
   const share = i.slot === 'finger' ? PLACE_SHARE.finger1 : i.slot === 'trinket' ? PLACE_SHARE.trinket1 : i.slot === 'twohand' ? PLACE_SHARE.mainhand + PLACE_SHARE.offhand : PLACE_SHARE[i.slot as GearSlot];
-  return (share * leftOf(i) * LASTS_MS) / 3_600_000;
+  return (share * leftOf(i) * ON_A_SOLDIER_MS) / 3_600_000;
 }
 /** Handed in. */
 export function lay(a: Armoury, i: ItemInstance): Armoury {

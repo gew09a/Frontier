@@ -599,6 +599,10 @@ export interface DungeonDef {
   party?: readonly [min: number, max: number];
   /** Where on the continent it is (Site.id), and where people stand after coming out, from the site. */
   site: string;
+  /** Where its door stands, for whoever has no site there; and which of the fronts stands over it (fronts.ts), when it is not its own. */
+  /** Milder or harsher than the one table for all dungeons says (scaling.ts), for one to five: health, how hard they hit, and what a mistake costs. Left out: as it says. */
+  mild?: Readonly<Record<'health' | 'power' | 'mistake', readonly [number, number, number, number, number]>>;
+  at?: { readonly x: number; readonly z: number; readonly yaw: number }; front?: string;
   rooms: readonly RoomDef[];
   floors: readonly FloorPiece[];
   lands?: readonly LandDef[];

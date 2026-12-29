@@ -20,7 +20,7 @@ describe('the second world', () => {
     expect(s.REGION_IDS).toEqual(f.FRONT_COUNTRIES.map((c) => c.id));
     expect(s.FIND_LIST).toEqual([]);
     expect(s.CAVES).toEqual([]);
-    expect(s.dungeonDoors()).toEqual([]);
+    expect(s.dungeonDoors().map((d) => d.id)).toEqual(f.HALLS.map((h) => h.lives[0]));
     expect(s.contSites().filter((q) => q.kind === 'founding')).toEqual([]);
     expect(s.waystoneSites()).toEqual([]);
     for (const b of s.BOOKS) expect(s.planOf(b.id)).toBeNull();

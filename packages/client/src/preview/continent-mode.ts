@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AT_HOME, giants, REGION_IDS, ZONES, caveFloor, contHeight, onSheet, underlandOf, contSites, installLand, liftAt, showStage, siteById, theLand, cellGround, type RegionId } from '@frontier/shared';
+import { AT_HOME, giants, REGION_IDS, ZONES, caveFloor, contHeight, onSheet, underlandOf, contSites, installLand, liftAt, showStage, doorPlace, isDungeon, siteById, theLand, cellGround, type RegionId } from '@frontier/shared';
 import { ensureLand } from '../net/land.ts';
 import { runSteps } from '../steps.ts';
 import { smokeEye } from '../render/env/frontier/puffs.ts';
@@ -70,7 +70,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     const hero = s.get('hero') ?? (h > 8 ? '0' : 'warrior');
     if (hero !== '0') { put(hero, x, z, yaw); updateSeeThrough(camera, x, y, z, 1); } else updateSeeThrough(camera, x, y, z, 0);
     if (hold && s.get('men') !== '0') for (const m of hold.men()) put(m.unit, m.x, m.z, m.yaw);
-    for (const id of (s.get('fronts') ?? '').split(',').filter(Boolean)) { const f = siteById(id); if (f) put(`door_${id}`, f.x, f.z, f.yaw); }
+    for (const id of (s.get('fronts') ?? '').split(',').filter(Boolean)) { const f = siteById(id) ?? (isDungeon(id) ? doorPlace(id) : undefined); if (f) put(`door_${id}`, f.x, f.z, f.yaw); }
     const off = (s.get('off') ?? '8,16,25').split(',').map(Number);
     if (s.has('foes')) s.get('foes')!.split(',').forEach((u, i) => put(u, x + dx * off[i % off.length]! + dz * (i % 3 - 1) * off[i % off.length]! * 0.22, z + dz * off[i % off.length]! - dx * (i % 3 - 1) * off[i % off.length]! * 0.22, yaw + Math.PI * (i % 2 ? 0.55 : 1.2)));
     focus.set(x, h > 20 ? camera.position.y - 2 : y, z);

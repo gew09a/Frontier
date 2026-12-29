@@ -25,8 +25,8 @@ export interface PackRun { def: PackDef; fight: Fight; alive: Set<number>; /** S
 
 /** Brings an enemy into line with the number of players, at the same share of health. */
 export function measure(life: DungeonLife, e: EnemyEntity, size = life.size): void {
-  const without = fightOf(life, e)?.without ?? 0, k = dungeonScale(size, e.def.rank, without), s = enemyStats(e.def, e.level), share = e.hp / e.stats.maxHp;
-  e.stats = { ...s, maxHp: Math.round(s.maxHp * k.health), power: s.power * k.power };
+  const without = fightOf(life, e)?.without ?? 0, k = dungeonScale(size, e.def.rank, without), { mild } = life.def, i = clampPlayers(size) - 1, s = enemyStats(e.def, e.level), share = e.hp / e.stats.maxHp;
+  e.stats = { ...s, maxHp: Math.round(s.maxHp * k.health * (mild?.health[i] ?? 1)), power: s.power * k.power * (mild?.power[i] ?? 1) };
   e.hp = share * e.stats.maxHp;
   e.measuredFor = size;
   e.without = without;
