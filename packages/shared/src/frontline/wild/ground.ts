@@ -1,5 +1,6 @@
 import { hypot } from '../../exact.ts';
 import { biomeAt, contRoadDistance, regionAt, waterAt, wildGround } from '../../continent/index.ts';
+import { inAHaunt } from '../haunts/list.ts';
 import { FRONT_PLAN } from '../plan.ts';
 import type { Ground } from './country.ts';
 import { natureOf, wildPower } from './natures.ts';
@@ -15,7 +16,7 @@ function oldStones(): readonly { x: number; z: number; r: number }[] {
 const clear = (x: number, z: number, o: { x: number; z: number; r?: number }, by: number): boolean => hypot(o.x - x, o.z - z) > (o.r ?? 0) + by;
 export const THE_GROUND: Ground = {
   free(x, z, mild) {
-    if (!wildGround(x, z) || contRoadDistance(x, z) < (mild ? KEEP.mild : KEEP.road) || !clear(x, z, FRONT_PLAN.portal, KEEP.portal)) return false;
+    if (!wildGround(x, z) || contRoadDistance(x, z) < (mild ? KEEP.mild : KEEP.road) || !clear(x, z, FRONT_PLAN.portal, KEEP.portal) || inAHaunt(x, z)) return false;
     return FRONT_PLAN.nodes.every((n) => clear(x, z, n, KEEP.node) && n.camps.every((c) => clear(x, z, c, KEEP.camp))) && FRONT_PLAN.wilds.every((w) => clear(x, z, w, KEEP.spot));
   },
   nature(x, z) { const c = regionAt(x, z); return c === null ? null : natureOf(c, biomeAt(x, z)); },

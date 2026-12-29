@@ -17,6 +17,7 @@ import { ON_HALL } from '../halls/state.ts';
 import { hadCache } from '../incidents/caches.ts';
 import { ON_TROUBLE } from '../incidents/state.ts';
 import { counterFor, counters } from './counters.ts';
+import { haunts } from './haunts.ts';
 import { hideouts, seekThieves } from './thieves.ts';
 import { runWatches } from './watch.ts';
 import { ON_DEED, act, type FrontDeed } from '../war/run.ts';
@@ -156,7 +157,7 @@ export const talesOfTheShore: FrontPart = {
     look(zone);
     addLife(zone, { id: 'front people', cell: people });
     addLife(zone, hideouts(zone));
-    addLife(zone, counters);
+    addLife(zone, counters); addLife(zone, haunts);
   },
   // What one sees there is built (layouts/ours.ts); this is only something to press F on.
   meta(_zone, p, e) { const d = e.person; return d?.board ? hangs(intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, prompt: 'Read what is posted' })) : null; },

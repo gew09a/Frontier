@@ -41,6 +41,12 @@ export const CAMP_LIFE: readonly PersonRow[] = [
       lost: ['One loses places, and one gets them back. The trick is to remember where one put them. {place} is that way.', 'They did not take {place}. We left the door open. It is always the door.'],
       won: ['That was number seven. I have never been on this side of one before. It is very quiet over here.', 'They want me to tell the young ones how one wins. I said, ask somebody who was there.'],
     }),
+  soul('wat', 'Wat Sorrel', 'Owned a Sawmill for Nine Days', 'folk_farmer', spot(30, -16),
+    ['One can hear them from here, when the wind is right. That is my saw. I would know it anywhere, it says *sss*, and then it says *k*.', 'Nine days. I had only just stopped being afraid of it.'], {
+      begun: ['{place} wants beams. Everybody wants beams. I tell them the length, and they tell me yesterday.', 'I hear they have a saw up at {place}. A big one. I am not going to ask. How big?'],
+      lost: ['They are burning it, at {place}. All of it was cut to length. I had written the numbers on.', 'One builds it, and then one comes and builds it again. I have kept the drawing.'],
+      won: ['Somebody has asked me whether I want to go back to my mill. I said, let me listen first. It is very quiet down there.', 'Now they all want tables. That is how one knows that it is over.'],
+    }),
   soul('kit', 'Kit Farrow', 'Six Horses, and One That Thinks So', 'folk_carter', spot(42, 32),
     ['That one bites. That one does not. That one has not made up his mind, so stand still.', 'They went through it backwards. It was the only way they would do it, and I must say I saw their point.'], {
       begun: ['They know the road to {place} by now. I could send them alone. Two of them have gone.', 'If you ride to {place}, get off before the last bend. He stops there. You will not.'],

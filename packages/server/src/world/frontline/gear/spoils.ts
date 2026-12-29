@@ -14,6 +14,7 @@ import { rareSpoils } from './marks.ts';
  * What he more often has is stuff: the straps, the iron, the shaft of his spear. The best stuff only their best people have.
  */
 type Rank = EnemyEntity['def']['rank'];
+const AT_WORK: Readonly<Partial<Record<string, Family>>> = { 'front:feller': 'timber', 'front:hauler': 'timber', 'front:barker': 'timber', 'front:kerf': 'timber' };
 const FINDS: Readonly<Record<Rank, { /** How much better than its owner a finished thing is. */ plus: number; /** Pieces of stuff of his own strength, least and most. */ stuff: readonly [number, number]; how: keyof typeof PACE.spoils; /** Of the fourth step. */ best: number }>> = {
   normal: { plus: 0, stuff: [1, 2], how: 'normal', best: 0 }, elite: { plus: 1, stuff: [2, 3], how: 'elite', best: 0 },
   champion: { plus: 2, stuff: [4, 6], how: 'lord', best: 3 }, boss: { plus: 2, stuff: [8, 12], how: 'lord', best: 10 },
@@ -31,7 +32,8 @@ export function frontSpoils(e: EnemyEntity, p: PlayerEntity, rng: Rng): { items:
   const own = greatSpoils(e, p, rng) ?? delveSpoils(e, p, rng); if (own) return own;
   const f = FINDS[e.def.rank], items: ItemInstance[] = [], goods: Record<string, number> = {}, give = (id: string, n: number): void => { if (n > 0) goods[id] = (goods[id] ?? 0) + n; };
   const between = ([a, b]: readonly [number, number]): number => a + Math.floor(rng() * (b - a + 1)), country = regionAt(e.move.x, e.move.z), spawn = frontSpawn(e.slot?.spawn), here = spawn ? FAMILY_OF[nodeOf(FRONT_PLAN, spawn.front).good] : null;
-  const family = (): Family => (here && rng() < OF_THE_PLACE ? here : rng() < 0.45 ? WEARS[p.classId] : HAVE[Math.floor(rng() * HAVE.length)]!);
+  /** Whoever works somewhere has on him what he works with. */
+  const family = (): Family => AT_WORK[e.def.id] ?? (here && rng() < OF_THE_PLACE ? here : rng() < 0.45 ? WEARS[p.classId] : HAVE[Math.floor(rng() * HAVE.length)]!);
   for (const [id, n] of Object.entries(rareSpoils(e, rng))) give(id, n);
   for (const [id, n] of Object.entries(wildSpoils(e, rng))) give(id, n);
   // Beasts have a hide on them already, and no pockets.

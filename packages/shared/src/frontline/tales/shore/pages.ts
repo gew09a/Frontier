@@ -7,9 +7,10 @@ import { ALWAYS, place, war, who, type Pen } from '../write.ts';
 import { COUNTRY, HILL, LAMP, THRESHOLD } from './nodes.ts';
 
 /**
- * The first evening: nine pages, one after the other, and nobody of theirs in it before the last. Whoever has come through has nothing, and so has everybody
- * else: supper, blankets, a weapon that was meant to be one, a lamp that must not go out, how much country there is, a second bed, two more things to wear. Only then
- * somebody of theirs, alone, and it is seen what all of that was for. About two hours; and then the captain has three roads to choose from (chain.ts).
+ * The first evening: nine pages, one after the other. Whoever has come through has nothing, and so has everybody else: supper first, and then straight in among
+ * those of theirs who are at work in the wood (haunts.ts, the third page), where nothing is won but beams; with those a weapon that was meant to be one, a lamp that
+ * must not go out, how much country there is, a second bed, two more things to wear. And then those who count us. About an hour; and then the captain has three roads
+ * to choose from (chain.ts).
  */
 const HIDES = frontHides(COUNTRY[THRESHOLD]).map(([, id]) => id), WOOD = ['wreck_oak'], IRON = ['strand_iron'], ROUND = place(THRESHOLD, '_round');
 export const pages = ({ quest }: Pen): readonly TaleDef[] => [
@@ -33,14 +34,14 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [{ t: 'gather', of: ['game_meat'], count: 8, label: 'Meat, off whatever has some', area: ROUND }],
   }),
   quest(THRESHOLD, 'blankets', {
-    page: 3, name: 'Eleven Blankets', giver: 'front:healer', after: ['pot'], open: ALWAYS, deeds: 60, goods: { potion: 2, [HIDES[0]!]: 2 }, takes: { of: HIDES, n: 10, good: 'hides' },
+    name: 'Eleven Blankets', giver: 'front:healer', after: ['pot'], open: ALWAYS, deeds: 60, goods: { potion: 2, [HIDES[0]!]: 2 }, takes: { of: HIDES, n: 10, good: 'hides' },
     text: 'Eleven blankets. I gave them to the ones who can\'t shout. The others sleep in rows, and turn round when somebody says turn.\n\nBring me ten hides, with the hair on. Nobody\'s died of the Vhar today. I\'d be ashamed to lose one to the weather.',
     wait: 'It comes off more easily while it\'s warm. I\'m talking about the hide.',
     done: 'That\'s ten people who\'ll wake up tomorrow and complain about the smell. I\'ve never looked forward to anything so much.\n\nKeep the next ones for yourself. I\'m short of beds as well.',
     goals: [{ t: 'gather', of: HIDES, count: 10, label: 'Hides, with the hair on', area: ROUND }],
   }),
   quest(THRESHOLD, 'first', {
-    page: 4, name: 'Something That Is Yours', giver: 'front:smith', after: ['blankets'], open: ALWAYS, deeds: 60, goods: { potion: 2, [IRON[0]!]: 4, [WOOD[0]!]: 4 },
+    page: 4, name: 'Something That Is Yours', giver: 'front:smith', after: ['felling'], open: ALWAYS, deeds: 60, goods: { potion: 2, [IRON[0]!]: 4, [WOOD[0]!]: 4 },
     text: 'You\'ve been hitting goats with that. Did they die of it, or of boredom?\n\nIt came out of a dead man\'s cupboard. One of theirs walks through it. There\'s oak from a wreck, and iron in the rocks. Bring both, and make something that\'s meant for it.',
     calls: 'If it moves, it isn\'t iron!',
     wait: 'Grey planks along the shore, grey lumps in the rock. What I\'ve asked for does for an axe, a bow or a wand. My bench opens at the right page, it\'s the only one I\'ve got.',
