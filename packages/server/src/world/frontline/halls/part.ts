@@ -6,6 +6,8 @@ import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';
 import { setSafe } from '../../../sim/safe.ts';
 import { addEntity, setOut, type Zone } from '../../../sim/zone.ts';
 import type { Copy } from '../../instances/copies.ts';
+import { runArms } from '../gear/arms.ts';
+import { runMarks } from '../gear/marks.ts';
 import { runWear } from '../gear/wear.ts';
 import { INSIDE } from '../playing.ts';
 import type { FrontPart } from '../settle.ts';
@@ -77,9 +79,9 @@ function insideFor(h: HallsHere, hall: HallDef, p: PlayerEntity): HallDef['lives
 function run(zone: Zone): void {
   const h = hallsIn(zone);
   if (!h) return;
-  // Whoever fights in there wears out his things as he does outside.
+  // What gear does outside it does in there: it wears out, a weapon off the field has so many blows and no more, and a rare thing tells what it is for.
   if (h.copies) for (const c of h.copies.all.values()) if (c.zone.players.size > 0) {
-    runWear(c.zone);
+    runArms(c.zone); runWear(c.zone); runMarks(c.zone);
     const hall = c.zone.dungeon?.endedAt == null || h.over.has(c) ? undefined : hallOf(c.dungeon);
     if (hall) { h.over.add(c); ended(h, c, hall); }
   }
