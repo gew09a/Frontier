@@ -28,7 +28,7 @@ export interface PlaceDef {
   /** One word for signs. */ readonly word: string;
   readonly homes: readonly Home[];
   /** Huts about the open middle, close together. Those who come after pull down every other one. */ readonly close: readonly Home[];
-  /** Hides hung up to dry and the like, about the houses; painted masts that one sees from the road. */ readonly racks: number; readonly masts: number;
+  /** Hides hung up to dry and the like, about the houses; painted masts that one sees from the road. */ readonly racks: number; readonly masts: number; /** Pens for beasts beside the roads that lead in. */ readonly pens: number;
   /** Whoever commands sits before this. */ readonly seat: Pick<Home, 'kind' | 's' | 'hurt'>;
   /** What stands on the ground of our plots before there is anything of ours, and what a fight leaves of it. */
   readonly plots: Readonly<Record<PlotKind, { readonly pieces: readonly Piece[]; readonly hurt: StructureKind | null }>>;
