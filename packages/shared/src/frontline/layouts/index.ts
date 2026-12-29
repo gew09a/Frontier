@@ -64,17 +64,17 @@ export const behindWall = (node: NodeDef, p: { x: number; z: number }): boolean 
 const staged = new WeakMap<readonly Desk[], readonly (readonly SquadGround[])[]>();
 function stagesOf(node: NodeDef): readonly (readonly SquadGround[])[] {
   const { ring, desks } = planOf(node); let out = staged.get(desks); if (out) return out;
-  const g = ring.gates[mainGate(node, ring.gates)] ?? node.banner, lobes = lobesOf(node), all = desks.flatMap((d) => d.squads).map((q) => ({ q, d: far(q, g) + (lobes[q.quarter]!.last ? 1000 : 0) })).sort((a, b) => a.d - b.d).map(({ q }) => q), whole = STREET.share.reduce((m, v) => m + v, 0); let from = 0, sum = 0;
+  const g = ring.gates[mainGate(node, ring.gates)] ?? node.banner, lobes = lobesOf(node), all = desks.flatMap((d) => d.squads).filter((q) => q.quarter >= 0).map((q) => ({ q, d: far(q, g) + (lobes[q.quarter]!.last ? 1000 : 0) })).sort((a, b) => a.d - b.d).map(({ q }) => q), whole = STREET.share.reduce((m, v) => m + v, 0); let from = 0, sum = 0;
   staged.set(desks, out = STREET.share.map((v) => { sum += v; const to = Math.round((sum / whole) * all.length), mine = all.slice(from, to); from = to; return mine; })); return out;
 }
 /**
  * Where the `men` of a quarter stand, squad by squad: exactly so many, always in the same order, whatever burns down round them. `key`: `q0`, `q1` … the quarters in
- * the order in which one comes to them, the middle last; `st0` to `st2` the stages of a place with streets. With an `officer` he is the first of all, on the ground
+ * the order in which one comes to them, the middle last; `st0` to `st2` the stages of a place with streets; `c0` … its camps outside. With an `officer` he is the first of all, on the ground
  * that lies deepest. Empty: nobody has drawn ground for this place.
  */
 export function squadsOf(node: NodeDef, key: string, men: number, officer = false): Squad[] {
-  const all = planOf(node).desks.flatMap((d) => d.squads), stage = key.startsWith('st'), at = Number(key.replace(/^[a-z]+/, '')), town = streetsOf(node) !== null; if (!/^(q|st)\d+$/.test(key) || stage !== town) return [];
-  const mine = stage ? stagesOf(node)[at] ?? [] : all.filter((g) => g.quarter === at), hard = mine.filter((g) => g.kind === 'hard').at(-1) ?? (stage ? mine.at(-1) : undefined), order = officer && hard ? [hard, ...mine.filter((g) => g !== hard)] : mine; if (!order.length || men < 1) return [];
+  const all = planOf(node).desks.flatMap((d) => d.squads), stage = key.startsWith('st'), at = Number(key.replace(/^[a-z]+/, '')), camp = key.startsWith('c'), town = streetsOf(node) !== null; if (!/^(q|st|c)\d+$/.test(key) || (!camp && stage !== town)) return [];
+  const mine = stage ? stagesOf(node)[at] ?? [] : all.filter((g) => (camp ? g.camp : g.quarter) === at), hard = mine.filter((g) => g.kind === 'hard').at(-1) ?? (stage ? mine.at(-1) : undefined), order = officer && hard ? [hard, ...mine.filter((g) => g !== hard)] : mine; if (!order.length || men < 1) return [];
   const want = sizesOf(men, PLACE_SIZE[placeOf(node)].squad).length, n = Math.min(want, order.length); let left = men;
   return order.slice(0, n).map((g, i): Squad => { const size = Math.ceil(left / (n - i)); left -= size; return { key: `${key}.${i}`, quarter: key, kind: officer && i === 0 ? 'hard' : g.kind, x: g.x, z: g.z, yaw: g.yaw, r: g.r, men: Array.from({ length: size }, (_, k) => g.slots[k % g.slots.length]!), door: g.door, ...(g.way ? { way: g.way } : {}) }; });
 }

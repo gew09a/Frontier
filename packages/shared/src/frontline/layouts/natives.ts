@@ -189,7 +189,7 @@ export function* natives(s: Desk, ring: Ring): Generator<void, Natives> {
       if (g.lane) return; walls.push({ x: g.x, z: g.z, hx: R * 0.7, hz: R * 0.7, yaw: g.yaw }); ground(g, R * 1.05, 0.37);
     });
     // Posts by the names the way through a town has for them (streets.ts), for whoever counts by those: with the squads of that stage.
-    if (streetsOf(n)) for (const k of [0, 1, 2] as const) { const all = s.squads.filter((g) => lobes[g.quarter]!.stage === k), had = new Set(s.foes.map(({ it }) => it.key)); if (all.length) for (let i = 0; i < CORNERS_OF; i++) for (let j = 0; j < POSTS_AT; j++) { const key = `st${k}.${i}.${j}`, g = all[i % all.length]!, p = g.slots[(j + POSTS_AT * Math.floor(i / all.length)) % g.slots.length]!; if (!had.has(key)) s.foes.push({ it: { key, camp: 'captain', role: 'foot', x: p.x, z: p.z, yaw: p.yaw, from: 0, roam: 1.2, stage: k }, when: enemys }); } }
+    if (streetsOf(n)) for (const k of [0, 1, 2] as const) { const all = s.squads.filter((g) => lobes[g.quarter]?.stage === k), had = new Set(s.foes.map(({ it }) => it.key)); if (all.length) for (let i = 0; i < CORNERS_OF; i++) for (let j = 0; j < POSTS_AT; j++) { const key = `st${k}.${i}.${j}`, g = all[i % all.length]!, p = g.slots[(j + POSTS_AT * Math.floor(i / all.length)) % g.slots.length]!; if (!had.has(key)) s.foes.push({ it: { key, camp: 'captain', role: 'foot', x: p.x, z: p.z, yaw: p.yaw, from: 0, roam: 1.2, stage: k }, when: enemys }); } }
     pens.forEach((p, i) => {
       s.part(`pen:${i}`); const beasts = ['front_ox', 'front_ox_dark'] as const, stood: When = (v) => (v.ours ? v.growth >= 1 : !v.dead || i % 2 === 0);
       // Eight lengths of fence, and the one by the lane left out: somebody has to get in.

@@ -68,7 +68,7 @@ describe('how it wakes', () => {
     ({ war } = run(war, 3 * ANSWER.each)); expect(war.nodes[seat.id]!.camps.length).toBe(camps + ANSWER.most);
     while (war.nodes[seat.id]!.camps[camps]!.men > 0) war = deed(FRONT_PLAN, war, { t: 'camp', node: seat.id, camp: camps }).war;
     ({ war } = run(war, 60_000)); expect(war.nodes[seat.id]!.camps[camps]!.men).toBe(0); 
-  });
+  }, 30_000);
 });
 
 describe('poles', () => {

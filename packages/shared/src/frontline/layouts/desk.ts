@@ -30,7 +30,7 @@ type Asked<T> = { readonly it: T; readonly when: When };
 export interface Pt { readonly x: number; readonly z: number }
 
 /** Where a squad of theirs is when nobody disturbs it: as many places as may ever be wanted, the first ones first. */
-export interface SquadGround extends Spot { readonly quarter: number; readonly n: number; readonly r: number; readonly kind: GroundKind; readonly slots: readonly SquadMan[]; readonly way?: readonly Pt[]; readonly door: Pt }
+export interface SquadGround extends Spot { /** -1: outside, in the camp of that number. */ readonly quarter: number; readonly camp?: number; readonly n: number; readonly r: number; readonly kind: GroundKind; readonly slots: readonly SquadMan[]; readonly way?: readonly Pt[]; readonly door: Pt }
 export interface Desk {
   readonly node: NodeDef; readonly rng: () => number;
   readonly items: Asked<Structure>[]; readonly things: Asked<FrontThing>[]; readonly people: Asked<FrontPerson>[]; readonly posts: Asked<FrontPost>[]; readonly foes: Asked<FrontFoe>[];

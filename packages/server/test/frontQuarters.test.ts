@@ -15,7 +15,7 @@ const HOUSES = new Set(['hide_hut', 'burrow_hut', 'byre', 'vhar_hall', 'vhar_sea
 describe('a place of theirs, quarter by quarter', () => {
   it('has as many houses as so many people need', () => {
     const want: Readonly<Record<string, readonly [number, number]>> = { post: [15, 40], works: [30, 60], village: [60, 100], warcamp: [80, 170], town: [115, 220] };
-    for (const n of first()) { const k = m.f.placeOf(n), c = m.f.layout(n, state(), { fallen: [] }).structures.filter((q) => HOUSES.has(q.kind)).length; expect([n.name, k, c, c >= want[k]![0] && c <= want[k]![1]]).toEqual([n.name, k, c, true]); }
+    for (const n of first()) { const k = m.f.placeOf(n), c = m.f.layout(n, state(), { fallen: [] }).structures.filter((q) => HOUSES.has(q.kind) && /* Not the tents of its camps outside. */ Math.hypot(q.x - n.x, q.z - n.z) < 128).length; expect([n.name, k, c, c >= want[k]![0] && c <= want[k]![1]]).toEqual([n.name, k, c, true]); }
   }, 60_000);
   it('is a town where it is one: houses cover a good part of the ground inside the wall, and few of them stand alone', () => {
     for (const n of drawn().filter((q) => m.f.placeOf(q) === 'town')) {
@@ -36,7 +36,13 @@ describe('a place of theirs, quarter by quarter', () => {
       expect(q[0]!.kind, `${n.name} ${key}`).toBe('hard');
       const all = q.flatMap((o) => o.men); expect(new Set(all.map((o) => `${o.x.toFixed(2)},${o.z.toFixed(2)}`)).size, `${n.name} ${key} ${count}: two on one spot`).toBe(count);
     }
-    expect(m.f.squadsOf(first()[0]!, 'q9', 10)).toEqual([]); expect(m.f.squadsOf(first()[0]!, 'c0', 10)).toEqual([]);
+    expect(m.f.squadsOf(first()[0]!, 'q9', 10)).toEqual([]);
+  }, 60_000);
+  it('has room for every squad of its camps outside, each round a fire of its own', () => {
+    for (const n of drawn()) n.camps.forEach((c, i) => {
+      const men = m.f.campMen(n), want = m.f.sizesOf(men, m.f.PLACE_SIZE[m.f.placeOf(n)].squad), q = m.f.squadsOf(n, `c${i}`, men), all = q.flatMap((o) => o.men); expect([n.name, i, q.map((o) => o.men.length)]).toEqual([n.name, i, [...want].sort((a, b) => b - a)]);
+      expect(new Set(all.map((o) => `${o.x.toFixed(2)},${o.z.toFixed(2)}`)).size).toBe(men); for (const o of q) expect(Math.hypot(o.x - c.x, o.z - c.z), `${n.name} c${i}`).toBeLessThan(45); q.forEach((a, k) => { for (const b of q.slice(0, k)) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(12); });
+    });
   }, 60_000);
   it('makes squads of about the size its group is made for, apart from each other', () => {
     for (const n of first()) { const [least, most] = m.f.PLACE_SIZE[m.f.placeOf(n)].squad, all = keysOf(n).flatMap(([key, men]) => m.f.squadsOf(n, key, men)); for (const q of all) { expect(q.men.length, `${n.name} ${q.key}`).toBeGreaterThanOrEqual(Math.min(3, least)); expect(q.men.length, `${n.name} ${q.key}`).toBeLessThanOrEqual(most + 4); } all.forEach((p, i) => { for (const q of all.slice(0, i)) expect(Math.hypot(p.x - q.x, p.z - q.z), `${n.name} ${p.key} and ${q.key}`).toBeGreaterThan(9.9); }); }
