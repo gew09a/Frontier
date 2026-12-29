@@ -75,8 +75,10 @@ const RUIN: readonly Piece[] = [
 ];
 /** What stands there is a way up (incidents/hoard.ts). */
 const HOARD: readonly Piece[] = [];
+/** The rock is there already; what is in front of its mouth says that something goes in and out (wild/ has the way in). */
+const MOUTH: readonly Piece[] = [['rubble', -5.4, 2.2, 0.4], ['rubble', 5.8, 1.4, 2.1], ['bone_pile', 3.6, 5.6, 0.8, 0.8], ['f_cairn', -4.6, 7.4]];
 const TORN: readonly Piece[] = [['ear_stone', -6, -5, 0.8], ['ear_stone', 6.4, -4, -0.9, 0.9], ['aunt_stone', 0.6, 7.4, 3.1], ['vhar_post', -7.6, 4.6, 1.8], ['rubble', 4.8, 4.6, 0.3]];
-const LOOK: Readonly<Record<(typeof FRONT_WILDS)[number]['kind'], readonly Piece[]>> = { den: DEN, ruin: RUIN, cache: HOARD, rift: TORN };
+const LOOK: Readonly<Record<(typeof FRONT_WILDS)[number]['kind'], readonly Piece[]>> = { den: DEN, ruin: RUIN, cache: HOARD, rift: TORN, cave: MOUTH };
 standing('wilds', () => ({
   structures: FRONT_WILDS.flatMap((w) => { const c = cos(w.yaw), s = sin(w.yaw); return LOOK[w.kind].map(([kind, x, z, yaw = 0, size = 1], i): Structure => ({ kind, x: w.x + x * c + z * s, z: w.z - x * s + z * c, yaw: w.yaw + yaw, s: size, seed: hashString(`${w.id} ${i}`) })); }),
   clears: FRONT_WILDS.map((w) => ({ x: w.x, z: w.z, r: w.r })),
