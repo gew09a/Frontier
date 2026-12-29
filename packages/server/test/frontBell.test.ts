@@ -26,3 +26,12 @@ it('people run indoors when the bell rings, militia come out of the doors, and n
   // Once more, with soldiers: they are at their posts after a while, and nobody has jumped.
   m.run.act(f, { t: 'wake', node: d.id, to: 2 }); step(25_000, true); expect(here(/^(lot|tower|round|gate)/).length).toBeGreaterThan(3); expect(leapt).toBe(0);
 }, 120_000);
+
+it('one blow between the houses, and the bell rings', () => {
+  const world = m.world.createWorld([m.s.CONTINENT], 5, 0, { start: 'continent' }), zone = world.startZone, f = m.st.warIn(zone)!, p = m.world.spawnPlayer(zone, 'Orla', 'warrior'), d = f.plan.nodes.find((n) => n.place === 'village')!;
+  p.god = true; let now = 0; const step = (ms: number): void => { for (let t = 0; t < ms; t += 50) { p.lastInputAt = now; m.world.tickWorld(world, now += 50); for (const q of zone.faults.splice(0)) throw new Error(q.what, { cause: q.err }); } };
+  m.tele.teleportPlayer(zone, p, d.banner.x + 3, d.banner.z + 12); step(12_000); expect(f.war.nodes[d.id].ready).toBe(0);
+  const one = [...zone.enemies.values()].find((e) => e.mild && m.people.frontSpawn(e.slot?.spawn)?.front === d.id)!; one.threat.entries.set(p.id, 5); step(1000); expect(f.war.nodes[d.id].ready).toBe(0);
+  for (let i = 0; i < 12 && f.war.nodes[d.id].ready === 0; i++) { one.threat.entries.set(p.id, 5); step(500); }
+  expect(f.war.nodes[d.id].ready).toBe(1);
+}, 120_000);

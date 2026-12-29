@@ -54,6 +54,16 @@ export function bellRings(f: FrontWar, s: Site): void {
   w.out.set(s, { until: zone.now + COMING_MS, seen });
 }
 
+/** Once a second: whoever sleeps wakes up when somebody fights between the houses, and that takes a breath or two. */
+const HEARS_MS = 3000, since = new WeakMap<Site, number>();
+export function fightIn(f: FrontWar, s: Site): boolean {
+  if (s.wire.phase !== 'enemy' || (s.wire.rdy ?? 0) > 0 || !s.layout) return false;
+  let loud = false; for (const e of f.zone.enemies.values()) if (e.threat.entries.size > 0 && e.state !== 'dead') { const q = frontSpawn(e.slot?.spawn); if (q?.front === s.id && q.camp_ === 'captain') { loud = true; break; } }
+  if (!loud) { since.delete(s); return false; }
+  const at = since.get(s); if (at === undefined) { since.set(s, f.zone.now); return false; }
+  return f.zone.now - at >= HEARS_MS;
+}
+
 /** Every tick, after the spawner. */
 export function tendBells(f: FrontWar, dt: number): void {
   const w = wakings.get(f); if (!w || (w.runs.length === 0 && w.out.size === 0)) return;
