@@ -11,3 +11,16 @@ export const LINE = {
   /** What is left of a line that is no longer needed is swept up after so long. */ ruin: 90 * MIN,
   /** The portal has more ground than its size: nothing of theirs stands within sight of the first camp. */ home: 260,
 } as const;
+
+/** Who is about on ground that is theirs, as [least, most] men, and how fast: enough that one meets or sees somebody every minute or so. `edge`: on the ground before their line, where people go in ones and twos. */
+export const BUSY = {
+  patrol: { men: [6, 10], edge: [2, 4], mps: 2.3 }, hunters: { men: [4, 5], edge: [2, 3], mps: 2.8 }, porters: { men: [6, 8], edge: [3, 4], mps: 1.7 }, runner: { men: [1, 1], edge: [1, 1], mps: 5 }, column: { men: [30, 44], edge: [0, 0], mps: 2 }, gang: { men: [6, 8], edge: [3, 5], mps: 1.4 },
+  /** All of them have fallen: others come after so long; whoever is missing from one that has got away is made up for after so long. */ again: 28 * MIN, mended: 12 * MIN,
+  /** A place is ours: for so long there are still some of theirs about who have not got away. */ strays: 25 * MIN,
+} as const satisfies Record<string, unknown>;
+/** Those who come after somebody who has been noticed behind the line. */
+export const HUNT = {
+  men: [3, 6], dogs: 2, mps: 5.1, /** From the first alarm until they are on their way, and until the next ones are. */ after: 55_000, next: 4 * MIN,
+  /** So far off they begin, and after so long without seeing anybody, or so far from him, they turn back. */ from: 105, tires: 2.5 * MIN, loses: 190,
+  /** Nobody has seen him for so long: they have forgotten him. */ forgets: 3 * MIN,
+} as const;

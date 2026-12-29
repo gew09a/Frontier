@@ -7,6 +7,9 @@ import { createNpc, type EnemyEntity, type NpcEntity, type PlayerEntity } from '
 import { addLife, stir, type CellFigure, type CellSpawn, type LifeSource } from '../../../sim/regions.ts';
 import type { SpawnSlot, Zone } from '../../../sim/zone.ts';
 import type { FrontPart } from '../settle.ts';
+import { COMING } from './coming.ts';
+import { tendHunt } from './hunt.ts';
+import { partyFell, tendTraffic } from './traffic.ts';
 import { lendHand, luckOf, warIn, type FrontWar } from '../war/state.ts';
 
 /**
@@ -77,7 +80,7 @@ function* standing(f: FrontWar, m: number): Generator<Stretch> {
 function step(f: FrontWar, m: Mine): void {
   const { zone, plan } = f, there = new Set<StretchId>(); for (const s of standing(f, THERE_M)) there.add(s.id);
   const line = tendLine(plan, phasesOf(f.war), f.war.line, f.war.now, there); if (line !== f.war.line) { for (const id of Object.keys(f.war.line?.stretches ?? {}) as StretchId[]) if (!line.stretches[id]) goIn(zone, id); f.war = { ...f.war, line }; }
-  letThrough(f, m); tell(f, m);
+  tendTraffic(f); tendHunt(f); letThrough(f, m); tell(f, m);
   for (const s of standing(f, BUILD_M)) {
     watchFire(f, m, s);
     const v = viewOf(f, s)!, l = f.war.line!, life = `${v.held}${viewKey(v)}${v.look === 'ruin' ? '' : tierAt(plan, f.war, v.held)}|${l.stretches[s.id]?.fallen.join() ?? ''}`;
@@ -95,8 +98,8 @@ function build(f: FrontWar, m: Mine): void {
 function perch(zone: Zone): void {
   for (const s of zone.slots) { const q = s.entityId === null ? null : lineSpawn(s.spawn); if (q?.up === undefined) continue; const e = zone.enemies.get(s.entityId!); if (!e || e.perch !== undefined || e.state === 'dead') continue; e.perch = zone.collision.height(q.x, q.z) + q.up; e.move.x = e.home.x = q.x; e.move.z = e.home.z = q.z; e.move.y = e.perch; }
 }
-function fell(zone: Zone, _e: EnemyEntity, slot: SpawnSlot | null, earners: readonly PlayerEntity[]): void {
-  const f = warIn(zone), q = lineSpawn(slot?.spawn), s = q && stretchOf(FRONT_PLAN, q.line); if (!f || !q || !s || !f.war.line) return;
+function fell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earners: readonly PlayerEntity[]): void {
+  const f = warIn(zone); if (f && partyFell(f, slot, e, earners)) return; const q = lineSpawn(slot?.spawn), s = q && stretchOf(FRONT_PLAN, q.line); if (!f || !q || !s || !f.war.line) return;
   lendHand(f, `line:${s.id}`, earners);
   const r = fallen(f.plan, f.war.line, q.line, q.man, f.war.now); f.war = { ...f.war, line: r.line };
   if (r.sally) comeOut(f, s);
@@ -114,8 +117,6 @@ function letThrough(f: FrontWar, m: Mine): void {
   for (const c of f.war.convoys) if (!c.ours && f.carts.has(c.id)) { const p = whereIs(f.plan, c); ask(p.x, p.z); for (const id of f.carts.get(c.id)!.men) { const e = f.zone.enemies.get(id); if (e && e.state !== 'dead' && e.threat.entries.size === 0) ask(e.move.x, e.move.z); } }
   for (const p of COMING) for (const q of p(f)) ask(q.x, q.z);
 }
-/** Others of theirs who are on their way somewhere (traffic.ts). */
-export const COMING: ((f: FrontWar) => Iterable<{ x: number; z: number }>)[] = [];
 
 /** Somebody has struck at a stretch, and one of those up on the wall still stands after so long: he lights the fire, and the next stretch sends whoever sits nearest. */
 const LIT_MS = 22_000, AGAIN_MS = 4 * 60_000, QUIET_MS = 15_000, HELP_RUN = 4.6;

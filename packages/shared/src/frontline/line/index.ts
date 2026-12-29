@@ -1,6 +1,7 @@
 export * from './types.ts';
-export { LINE } from './tuning.ts';
+export { BUSY, HUNT, LINE } from './tuning.ts';
 export { cutOff, cutOffBy, groundOf, groundsFor, holds, outside, phasesOf, whose, whoseIs, type Ground, type Phases } from './whose.ts';
 export { bordersOf, borderOf, stretchOf, stretchesIn, LINE_DEEP_M, TRACE_M, type Border, type Stretch, type TracePoint } from './borders.ts';
 export { worksOf, standsOf, worksBuilt, viewKey, squadOf, SQUADS, type LinePost, type LineView, type SquadId, type Works } from './works.ts';
 export { NO_LINE, burn, fallen, lineHolder, lineFrom, lineNear, stretchLook, stepAt, tendLine, viewAt, viewOfWire, wireLines } from './rules.ts';
+export { onRound, roundsOf, type Round, type RoundKind } from './rounds.ts';
