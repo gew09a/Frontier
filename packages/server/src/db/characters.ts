@@ -80,7 +80,7 @@ async function takeRow(sql: Sql, { id, lease, version, state, items, playedMs }:
 }
 
 async function putRest(sql: Sql, { id, state, items, quests, tales, claims }: CharacterSave): Promise<void> {
-  if (state.front) await writeFrontPerson(sql, id, state.front);
+  if (state.front) await writeFrontPerson(sql, id, state.front, state.inv.kept);
   if (items.put.length > 0) {
     await sql(
       `insert into character_items (character_id, uid, base, name, slot, rarity, ilvl, req, stats, look, bind, bound, unique_id, made, location, bag_pos, gear_place)
@@ -200,15 +200,16 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
         const tales = (await sql<TaleRow>('select tale_id, status, parts, again_at from character_tales where character_id = $1 order by changed_at, tale_id', [id])).rows, own = belongingsFrom(items.good);
         const rewards = sift((await sql<WaitingReward>('select id, payload from pending_rewards where character_id = $1 and claimed_at is null order by created_at, id', [id])).rows, (r) => earningsProblem(r.payload));
         await quarantine(sql, 'pending_rewards', rewards.bad.map((b) => ({ key: b.row.id, problem: b.problem })), id, log);
+        const person = WORLD_SCHEMA ? await readFrontPerson(sql, id) : null, goods = goodsFrom(c.goods), kept = Object.fromEntries(Object.entries(person?.kept ?? {}).flatMap(([g, n]) => (goods[g] ? [[g, Math.min(n, goods[g]!)]] : [])));
         const chosen = talentsFrom(c.talents, c.class_id, AT_HOME ? c.level : rankOf(c.xp));
         if (chosen.problem) log(`talents of ${c.name} (${id}) forgotten: ${chosen.problem}`);
         return {
           id, name: c.name, classId: c.class_id, lease, version: Number(c.save_version), rewards: rewards.good, gaps: hasGaps(items.good), forgot: chosen.problem !== null, awayMs: c.away_ms, playedMs: c.played_ms,
           state: {
             level: c.level, xp: c.xp, zone: c.zone, at: c.x === null ? null : { x: c.x, z: c.z!, yaw: c.yaw! },
-            hp: c.hp, resource: c.resource, bank: own.bank, inv: { ...own.inv, coins: coinsFrom(c.coins), goods: goodsFrom(c.goods) },
+            hp: c.hp, resource: c.resource, bank: own.bank, inv: { ...own.inv, coins: coinsFrom(c.coins), goods, ...(Object.keys(kept).length > 0 ? { kept } : {}) },
             quests: questLogFrom(quests.good), tales: taleLogFrom(tales), skills: skillsFrom(c.skills, c.class_id), seen: seenFrom(c.seen), ways: waysFrom(c.ways), finds: findsFrom(c.finds), crafts: craftsFrom(c.crafts),
-            talents: chosen.talents, bar: actionBarFrom(c.action_bar, c.class_id), claimed: [], ...(WORLD_SCHEMA ? { front: await readFrontPerson(sql, id) } : {}),
+            talents: chosen.talents, bar: actionBarFrom(c.action_bar, c.class_id), claimed: [], ...(person ? { front: person.front } : {}),
           },
         };
       });
