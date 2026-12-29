@@ -91,7 +91,7 @@ const SAID: Readonly<Record<string, Words>> = {
   // ── For whoever does it from further off ──
   poison_arrow: {
     name: 'That Is Not a Bean',
-    text: 'My beans are up. Something else is up between them, and it isn\'t a bean. A goat had some.\n\nI want to know what else has a taste for my field. Get one of each, and bring flax, for a fence. Then I\'ll show you what the goat had.',
+    text: 'My beans are up. Something else is up between them, and it isn\'t a bean. A goat had some.\n\nWhat else has a taste for my field? Get one of each, and bring flax, for a fence. Then I\'ll show you what the goat had.',
     wait: 'Anything with a mouth, but a different mouth each time. And red flax, I\'m tying it from peg to peg.',
     done: 'Nothing\'s been in since. I stood there all night with a spoon, to be sure.\n\nHere. Don\'t touch it. You rub the tip on the stalk, not on the leaf. And then you wash your hands, and you don\'t tell Sister Oda.',
   },
