@@ -74,7 +74,7 @@ export function plateFade(distance: number, near = 22, far = 42): number {
  * be than usual so that only so many are left. It moves slowly: names fade at the edge of the crowd, they do not blink.
  */
 export interface Thinning { /** Share of the usual distances, 0..1. */ readonly share: number; /** There is more than there is room for. */ readonly crowded: boolean; begin(): void; count(distance: number): void; end(dt: number): void }
-const MOST_COUNTED = 256, THIN_PER_S = 1.6;
+const MOST_COUNTED = 1024, THIN_PER_S = 1.6;
 export function createThinning(most: number, far: number): Thinning {
   const list = new Float32Array(MOST_COUNTED);
   let n = 0, share = 1;

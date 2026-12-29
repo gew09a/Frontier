@@ -17,7 +17,9 @@ import { thinned } from './thin.ts';
 export interface Member {
   /** Where he is: the object somebody moves about, straight in the scene. `scale`: of the body in it. */
   readonly at: THREE.Object3D; readonly scale: number;
-  readonly bones: { readonly boneMatrices: ArrayLike<number> | null; dirty: boolean };
+  readonly bones: { dirty: boolean };
+  /** Sixteen numbers for each of them, and no more. */
+  readonly numbers: Float32Array;
   /** For the edge of the picture: middle over the ground and how far he gets from there, scaled. */
   readonly middle: number; readonly reach: number;
   shown: boolean; ink: boolean; shade: boolean;
@@ -28,7 +30,7 @@ export interface Member {
 export interface Ranks {
   /** Belongs into the scene. */
   readonly object: THREE.Group;
-  enlist(geometry: THREE.BufferGeometry, bones: number, m: Pick<Member, 'at' | 'scale' | 'bones' | 'middle' | 'reach'>): Member;
+  enlist(geometry: THREE.BufferGeometry, bones: number, m: Pick<Member, 'at' | 'scale' | 'bones' | 'numbers' | 'middle' | 'reach'>): Member;
   /** Once for every picture, when everybody has his pose and the camera its place. `nearM`: up to there bodies are drawn as they were made. */
   muster(camera: THREE.PerspectiveCamera, nearM: number): void;
   /** Bodies in the picture, and in how many regiments. */
@@ -59,7 +61,7 @@ class Muster {
   get boneTexture(): THREE.DataTexture { return this.texture; }
   update(): void {}
   write(m: Member): void {
-    this.data.set(m.bones.boneMatrices as Float32Array, m.row * this.width * 4);
+    this.data.set(m.numbers, m.row * this.width * 4);
     if (m.row < this.first) this.first = m.row; if (m.row > this.last) this.last = m.row;
   }
   /** Just before the first of its meshes is drawn: only the lines in which somebody has moved. */

@@ -98,7 +98,6 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   object.name = `char:${desc.def}`;
   const model = new THREE.Group();
   model.scale.setScalar(scale);
-  object.add(model);
   // Whoever has not moved need not be asked again in every picture where he is, he and all that he is made of. (A rider moves with the saddle, though.)
   object.updateMatrixWorld = (force) => { if (force || object.matrixAutoUpdate || object.matrixWorldNeedsUpdate || object.children.length > 1) THREE.Object3D.prototype.updateMatrixWorld.call(object, force); };
   // Whoever asks in between where a hand is (sparks, stars round a head) gets the whole body moved, not the hand alone: else the body would count as done for this picture and stay behind.
@@ -107,10 +106,11 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   const mesh = new THREE.SkinnedMesh(geometry, toonCharacterMaterial());
   const ink = new THREE.SkinnedMesh(geometry, outlineMaterial());
   const bounds = new THREE.Sphere(new THREE.Vector3(0, def.height * 0.55, 0), Math.max(def.height * 1.5, (def.reach ?? 0) * 1.6));
-  let member: Member | null = ranks && body ? ranks.enlist(geometry, rig.names.length, { at: object, scale, bones: inst.skeleton as unknown as Member['bones'], middle: bounds.center.y * scale, reach: bounds.radius * scale }) : null;
+  let member: Member | null = ranks && body ? ranks.enlist(geometry, rig.names.length, { at: object, scale, bones: inst.skeleton, numbers: (inst.skeleton.boneMatrices as Float32Array).subarray(0, rig.names.length * 16), middle: bounds.center.y * scale, reach: bounds.radius * scale }) : null;
   /** Out of the ranks: from now on he has a mesh of his own. */
-  const alone = (): void => { if (!member) return; member.leave(); member = null; model.add(mesh, ink); inst.skeleton.dirty = true; };
-  if (!member) model.add(mesh, ink);
+  const alone = (): void => { if (!member) return; member.leave(); member = null; object.add(model); model.add(mesh, ink); inst.skeleton.dirty = true; };
+  // Where a hand of his is, is asked of `model`; but nothing of it is drawn, so nobody has to look into it for every picture.
+  if (member) model.parent = object; else { object.add(model); model.add(mesh, ink); }
   // The skeleton works in model space ('detached'), so a character that only moves needs no new matrices.
   const id = new THREE.Matrix4();
   const send = (gl: THREE.WebGLRenderer): void => inst.skeleton.send(gl);

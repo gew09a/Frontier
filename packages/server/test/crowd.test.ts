@@ -22,7 +22,9 @@ function tell(a: Arena, p: Page): SnapMsg {
 }
 const field = (foes: number, come: boolean): { a: Arena; page: Page; army: EnemyEntity[] } => {
   const a = createArena(emptyField([], 400), 5), s = a.join('warrior', 0, 0); s.p.god = true;
-  const army = callArmy(a.zone, { x: 0, z: 0, yaw: 0 }, foes, { come, foes: [s.p.id], ahead: 12 });
+  // Every other one is after somebody else, who stands a little behind him.
+  const friend = a.join('mage', 0, -6); friend.p.god = true;
+  const army = callArmy(a.zone, { x: 0, z: 0, yaw: 0 }, foes, { come, foes: [s.p.id, friend.p.id], ahead: 12 });
   return { a, page: open(s.p), army };
 };
 
@@ -45,11 +47,10 @@ test('of three hundred who run at him everything but their feet is known in the 
       const heard = page.heard.get(e.id)!; if (heard.beat > 1) coarse++;
       // Where he was at most so many steps ago.
       const late = [...t].reverse().findIndex((q) => q.x === x && q.z === z); expect(late, `${e.id} in tick ${m.tick}`).toBeGreaterThanOrEqual(0); worst = Math.max(worst, late);
-      if (heard.beat === 1) expect([x - rx, z - rz, yaw - ryaw].every((v) => v === 0)).toBe(true);
+      if (page.view.known.get(e.id)!.beat === 0) expect([x - rx, z - rz, yaw - ryaw].every((v) => v === 0)).toBe(true);
     }
   }
   expect(page.view.crowd).not.toBeNull(); expect(coarse).toBeGreaterThan(1000); expect(worst).toBeLessThan(8);
-  // Whoever is after me is one of a few, however many there are: here that is everybody.
   expect(most).toBeLessThan(9000);
 });
 
@@ -59,7 +60,8 @@ test('whoever is after me, or is my target, is told of in every step', () => {
   for (let i = 0; i < 200; i++) { for (const e of army) { e.roam = 6; e.awakeUntil = Infinity; } a.run(50); tell(a, page); }
   const { crowd, known } = page.view; expect(crowd).not.toBeNull();
   if (known.has(mine.id)) expect(known.get(mine.id)!.beat).toBe(0);
-  for (const e of army) if (e.target === page.me.id && known.has(e.id)) expect(known.get(e.id)!.beat).toBe(0);
+  const after = army.filter((e) => e.target === page.me.id && known.has(e.id)); expect(after.length).toBeGreaterThan(5);
+  for (const e of after) expect(known.get(e.id)!.beat).toBeLessThanOrEqual(Math.hypot(e.wire.x - page.me.wire.x, e.wire.z - page.me.wire.z) < 29 ? 0 : 1);
 });
 
 test('when they have gone, or stand still, everybody is where he is', () => {

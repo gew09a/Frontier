@@ -18,6 +18,8 @@ export const THRONG = { from: 90, until: 64 };
 const AIM = [56, 44, 40] as const, LEAST_M = [10, 16, 26] as const, MOST_M = 80;
 /** Of friends one hears in every step this far. */
 const FRIENDS_M = 24;
+/** Whoever is after me and could reach me is told of in every step, and in every second one until he is as near as that. */
+const AFTER_ME_M = 30;
 /** The spells of others are seen go off this far. */
 const FAR_CAST_M = 40;
 /** Further out than the edge by this share before one hears of him less often: nobody changes to and fro. */
@@ -27,9 +29,10 @@ export const throng = (known: number, is: boolean): boolean => known > (is ? THR
 export const openCrowd = (): Crowd => ({ r: [MOST_M, MOST_M, MOST_M], told: [0, 0, 0, 0] });
 
 export function beatOf(c: Crowd, me: PlayerEntity, e: Entity, d2: number, was: number): number {
-  if (e === me || e.target === me.id || me.target === e.id || (e.kind === 'player' && d2 < FRIENDS_M * FRIENDS_M)) return 0;
-  for (let i = 0; i < 3; i++) { const r = was <= i ? c.r[i]! * EDGE : c.r[i]!; if (d2 < r * r) return i; }
-  return 3;
+  const after = e.target === me.id;
+  if (e === me || (after && d2 < AFTER_ME_M * AFTER_ME_M) || me.target === e.id || (e.kind === 'player' && d2 < FRIENDS_M * FRIENDS_M)) return 0;
+  for (let i = 0; i < 3; i++) { const r = was <= i ? c.r[i]! * EDGE : c.r[i]!; if (d2 < r * r) return after ? Math.min(i, 1) : i; }
+  return after ? 1 : 3;
 }
 /** After a step: too many of one kind, and their circle draws in; room to spare, and it widens again. */
 export function closeRanks(c: Crowd): void {

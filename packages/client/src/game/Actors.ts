@@ -18,6 +18,13 @@ const COVERED_MS = 40;
 /** Seconds to come into sight: out of a door, out of the air, and at the edge of what one can see; and to go again. */
 const COMES_S = 0.45, COMES_AFAR_S = 1.4, GOES_S = 0.5;
 const FOOTSTEP_RANGE = 24;
+/**
+ * So many bodies may be posed in one picture; with more to do everybody but the nearest is posed less often. It never comes to that with twenty about,
+ * and where it does, whoever is after me at arm's length, whoever is about to strike me and my target are posed in every picture all the same.
+ */
+const POSES = 64, POSES_LEAST = 0.36, AT_ARMS_LENGTH_M = 6;
+/** Boots heard and seen in one picture, at most. */
+const STEPS = 4;
 /** Whoever fights this near is posed as often as for everybody, however weak the machine: one reads a blow before it lands. */
 const REACH_M = 20;
 /** Wings carry further than boots. */
@@ -76,6 +83,8 @@ export function createActors(d: ActorsDeps): Actors {
   const toClip = new THREE.Matrix4();
   const bounds = new THREE.Sphere(new THREE.Vector3(), 2);
   let frameNo = 0, seen = 0, counting = 0;
+  /** How much nearer than usual one has to be to be posed as often as usual, 0..1; bodies posed so far in this picture, and boots set down. */
+  let throng = 1, posed = 0, steps = 0;
   /** Seconds a picture lasts, smoothed. */
   let frameS = 1 / 60;
 
@@ -89,10 +98,11 @@ export function createActors(d: ActorsDeps): Actors {
       bounds.center.set(e.x, e.y + v.height * 0.5, e.z);
       bounds.radius = v.height;
       if (far2 > UNSEEN_MIN_M ** 2 && !frustum.intersectsSphere(bounds)) { counting--; due = !e.isAfar && unseenDue(e.poseDebt, frameNo, e.id); }
-      else due = (frameNo + e.id) % poseEvery(far2, e.state === 'idle' && e.speed < 0.2 && !e.cast && !(e.shownDoing && BEATS[e.shownDoing]), frameS, e.state === 'combat' && far2 < REACH_M * REACH_M ? 1 : rules().poses) === 0;
+      else due = (frameNo + e.id) % poseEvery(far2, e.state === 'idle' && e.speed < 0.2 && !e.cast && !(e.shownDoing && BEATS[e.shownDoing]), frameS, throng === 1 ? (e.state === 'combat' && far2 < REACH_M * REACH_M ? 1 : rules().poses) : e.target === state.selfId && (far2 < AT_ARMS_LENGTH_M ** 2 || e.cast !== null) ? 1 : Math.min(e.state === 'combat' && far2 < REACH_M * REACH_M ? 1 : rules().poses, throng)) === 0;
     }
     // The clothes of somebody who is being dressed are made here, too.
     if (!due && !v.dressing) return 0;
+    posed++;
     const step = Math.min(MAX_POSE_S, e.poseDebt);
     e.poseDebt = 0;
     return step;
@@ -220,7 +230,8 @@ export function createActors(d: ActorsDeps): Actors {
     e.footfalls = v.footfalls;
     const me = state.me;
     if (!e.grounded || e.mode || e.speed < 0.8 || e.state === 'dead') return;
-    if (me && (e.x - me.x) ** 2 + (e.z - me.z) ** 2 > FOOTSTEP_RANGE * FOOTSTEP_RANGE) return;
+    if (me && (e.x - me.x) ** 2 + (e.z - me.z) ** 2 > (FOOTSTEP_RANGE * throng) ** 2) return;
+    if (!e.isSelf && steps++ >= STEPS) return;
     bus.emit({ e: 'local:footstep', id: e.id, x: e.x, y: e.y, z: e.z });
   };
 
@@ -288,6 +299,9 @@ export function createActors(d: ActorsDeps): Actors {
       }
       letGo(dt);
       seen = counting; counting = 0;
+      // Towards as many as there is room for, slowly: nobody is to see it change.
+      if (posed > POSES) throng = Math.max(POSES_LEAST, throng * 0.98); else if (posed < POSES * 0.8 && throng < 1) throng = Math.min(1, throng * 1.01);
+      posed = steps = 0;
     },
     hitStop(ids, ms) {
       const until = performance.now() + ms;
