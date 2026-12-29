@@ -9,7 +9,7 @@ import { natureOf } from './natures.ts';
  * The way a great one walks: a round through its countries over ground its feet can take, past nobody's door. Worked out of the land, so that a land
  * drawn anew has them too: some seconds of work in all, done a bite of a millisecond or so at a time while the game goes on.
  */
-const STEP = 14, STEEP = 0.62, PLACE_M = 45, PORTAL_M = 260, ANCHORS = 7, APART = [190, 620] as const, MOST_STEPS = 9000, BITE = 60;
+const STEP = 14, STEEP = 0.62, PLACE_M = 45, PORTAL_M = 260, ANCHORS = 7, APART = [190, 620] as const, MOST_STEPS = 9000, BITE = 60, STARTS = 6, ENOUGH = 4;
 type P = { readonly x: number; readonly z: number };
 function walks(x: number, z: number): boolean {
   if (regionAt(x, z) === null || contSlope(x, z, 3) > STEEP || (waterAt(x, z)?.depth ?? 0) > 0.7 || hypot(x - FRONT_PLAN.portal.x, z - FRONT_PLAN.portal.z) < PORTAL_M) return false;
@@ -47,11 +47,16 @@ export function* layTrail(g: GreatOne): Generator<void, readonly P[] | null> {
     if (k % 40 === 39) yield;
   }
   if (spots.length < 4) return null;
-  // From one to the next, each time a good way off; whatever cannot be reached is left out.
-  const round: P[] = [spots[0]!], out: P[] = [];
-  for (let n = 1; n < ANCHORS; n++) {
-    const last = round.at(-1)!, far = spots.filter((s) => { const d = hypot(s.x - last.x, s.z - last.z); return d > APART[0] && d < APART[1] && round.every((r) => hypot(r.x - s.x, r.z - s.z) > APART[0] * 0.7); });
-    for (let t = 0; t < 4 && far.length > 0; t++) { const s = far[Math.floor(rng() * far.length)]!, way = yield* leg(last, s, known); if (way) { round.push(s); out.push(...way); break; } }
+  // From one to the next, each time a good way off; whatever cannot be reached is left out. Rock and water cut a land into rooms: where the
+  // first one leads nowhere, or only round a yard, it is tried from another.
+  let round: P[] = [], out: P[] = [];
+  for (let start = 0; start < STARTS && round.length < ENOUGH; start++) {
+    const r: P[] = [spots[Math.floor((start * spots.length) / STARTS)]!], o: P[] = [];
+    for (let n = 1; n < ANCHORS; n++) {
+      const last = r.at(-1)!, far = spots.filter((s) => { const d = hypot(s.x - last.x, s.z - last.z); return d > APART[0] && d < APART[1] && r.every((q) => hypot(q.x - s.x, q.z - s.z) > APART[0] * 0.7); });
+      for (let t = 0; t < 4 && far.length > 0; t++) { const s = far[Math.floor(rng() * far.length)]!, way = yield* leg(last, s, known); if (way) { r.push(s); o.push(...way); break; } }
+    }
+    if (r.length > round.length) { round = r; out = o; }
   }
   if (round.length < 2) return null;
   const home = yield* leg(round.at(-1)!, round[0]!, known);
