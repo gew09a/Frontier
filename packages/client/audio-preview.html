@@ -8,6 +8,7 @@
   <body>
     <div id="ui"></div>
     <canvas id="c"></canvas>
+    <script> { const w = new URLSearchParams(location.search).get('world'); if (w) globalThis.frontierWorld = w; } </script>
     <script type="module" src="/src/audio/preview/main.ts"></script>
   </body>
 </html>
