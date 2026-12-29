@@ -1,9 +1,9 @@
 import { FRONT_PLAN, hornAnswers, nodeOf, type NodeId } from '@frontier/shared/frontline';
 import type { FrontView, GameContext } from '../../contracts.ts';
 import { isOurs } from '../../ui/frontline/words.ts';
-import type { SoundName } from '../bank.ts';
+import { addSounds, type SoundName } from '../bank.ts';
 import type { Mixer } from '../mixer.ts';
-import { FRONT_SOUNDS } from './bank.ts';
+import { FRONT_BANK, FRONT_SOUNDS } from './bank.ts';
 import { CARRIES, SOUND_MPS, hearing, type Carry } from './far.ts';
 import { createHands } from './hands.ts';
 import { cuesOf, type Cue } from './news.ts';
@@ -11,6 +11,8 @@ import { createPlaces } from './places.ts';
 import { createRoad } from './road.ts';
 import { bellOf, downTheRoad } from './sites.ts';
 import { createTorn } from './torn.ts';
+
+addSounds(FRONT_BANK);
 
 /**
  * The war by ear (docs/FRONTLINE.md). One should know with one's eyes shut that a wagon is coming round the bend, that a village has

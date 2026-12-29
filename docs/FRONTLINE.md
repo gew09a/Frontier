@@ -96,6 +96,22 @@ The dungeons of the second world, and what they are to the war. Inside they run 
 
 **A new hall:** a table like `lamp.ts`, a line in `pieces.ts`, an entry in `list.ts`, and a rare thing with it as its source (a test asks for one). `WORLD=frontline npx tsx scripts/frontline/hall-doors.ts shore.2` finds ground for its door. War boards near it send people there by themselves (`tales/work.ts`: the gifts, and `quiet` for the second life).
 
+## What one hears
+
+`client/src/audio/frontline/`. The page is told nothing extra for it: everything is read off `state.front` and `state.trouble`, two looks one after the other (`news.ts`). Made by the program like every other sound, in the second world only, by a helper of its own (`frontline/render.worker.ts`, 22 kB): the one everybody fetches stays as it was.
+
+| | where |
+|---|---|
+| Every sound, its level and how many takes | `bank.ts`; how it is made in `war.recipes.ts` (horns, bell, banner, drums, wagons) and `place.recipes.ts` (hands, tears, portal, gate, people, the land). That helper reads both: import nothing there but `dsp.ts` and other recipes |
+| How far something carries | `CARRIES` in `far.ts`. A blow ends at 60 m; whoever is further off is played from near by in the same direction, duller and as quiet as is said there |
+| What has happened and what is heard of it | `news.ts`, `index.ts`: horn and answer, bell, banner, drums before a wave, a place taken, held or lost, a camp down, the ward in a gate |
+| What goes on | `road.ts` wagons, columns, thieves; `hands.ts` yards and plots; `torn.ts` tears and the portal; `places.ts` who lives there, by kind of place, by day and night, and the land by its biome |
+| Whoever swings a hammer | `work.ts`: at wood, stone, iron or a bell; in bouts when he is further off |
+
+Rules: what goes on is played in pieces that fade into each other, each where its source is by then, never as a loop. News of a far place is nearly silent. While somebody fights, villages say nothing and the rest steps back. A further land needs no word here: kinds of place and biomes say it all.
+
+**A further sound:** a recipe, a line in `bank.ts`, and `say(name, CARRIES.x, x, z)`. Then measure it: `/audio-preview.html?world=frontline&mode=war&scene=wave` plays a scene by the war's own rules through the real mixer (`bench.ts` has the scenes; `&fight=1` puts blows over it), `?mode=bank&names=war_horn` shows one alone. `packages/client/test/front-ears.test.ts` says what is heard when.
+
 ## Trying it out
 
 `npm run dev:embedded`, choose The Crossing, make a character. In the chat (dev commands):

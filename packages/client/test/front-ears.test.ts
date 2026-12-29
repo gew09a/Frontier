@@ -6,7 +6,7 @@ import type { Deed, NodeId, War, WireTrouble } from '@frontier/shared/frontline'
 
 /** The war by ear, played by the war's own rules: what is heard, when, from which side and how loud. The world has to be named before the first module of the game is loaded. */
 vi.hoisted(() => { (globalThis as { frontierWorld?: string }).frontierWorld = 'frontline'; });
-const load = async () => ({ f: await import('@frontier/shared/frontline'), a: await import('../src/audio/frontline/index.ts'), far: await import('../src/audio/frontline/far.ts'), sites: await import('../src/audio/frontline/sites.ts'), bank: await import('../src/audio/bank.ts'), front: await import('../src/audio/frontline/bank.ts'), space: await import('../src/audio/space.ts'), places: await import('../src/audio/frontline/places.ts'), hands: await import('../src/audio/frontline/hands.ts'), work: await import('../src/audio/frontline/work.ts') });
+const load = async () => ({ f: await import('@frontier/shared/frontline'), a: await import('../src/audio/frontline/index.ts'), far: await import('../src/audio/frontline/far.ts'), sites: await import('../src/audio/frontline/sites.ts'), bank: await import('../src/audio/bank.ts'), dsp: await import('../src/audio/dsp.ts'), front: await import('../src/audio/frontline/bank.ts'), space: await import('../src/audio/space.ts'), places: await import('../src/audio/frontline/places.ts'), hands: await import('../src/audio/frontline/hands.ts'), work: await import('../src/audio/frontline/work.ts') });
 let m: Awaited<ReturnType<typeof load>>;
 beforeAll(async () => { m = await load(); }, 60_000);
 
@@ -31,6 +31,22 @@ function stand(at: { x: number; z: number }) {
 const near = () => m.f.FRONT_PLAN.nodes.filter((n) => n.ring === 1)[1]!;
 
 describe('the war by ear', () => {
+  it('renders every sound clean: finite, centred, at its level, without a click in front or behind', () => {
+    for (const n of m.front.FRONT_SOUNDS) for (let i = 0; i < m.bank.soundDef(n).takes; i++) {
+      const d = m.bank.renderTake(n, i), q = m.dsp.measure(d), def = m.bank.soundDef(n), top = 10 ** (def.peak / 20), who = `${n} ${i}`;
+      expect(d.every(Number.isFinite), who).toBe(true); expect(Math.abs(q.dc), who).toBeLessThan(0.002); expect(q.peakDb, who).toBeLessThanOrEqual(Math.min(-10, def.peak + 0.1)); expect(q.peakDb, who).toBeGreaterThan(def.peak - 3.5);
+      expect(Math.abs(d.at(-1)!), who).toBeLessThan(0.0005); expect(Math.abs(d[0]!), who).toBeLessThan(top * 0.05);
+      // What goes on is laid over itself: it has to begin and end in nothing.
+      if (n in { march: 1, wagon_roll: 1, tear_hum: 1, portal_air: 1, pass_moan: 1 }) { let edge = 0; for (let k = 0; k < 2000; k++) edge = Math.max(edge, Math.abs(d[k]!), Math.abs(d[d.length - 1 - k]!)); expect(edge, who).toBeLessThan(top * 0.05); }
+      // Same name, same take, same samples; and no two takes alike.
+      if (i) expect(d.length === m.bank.renderTake(n, 0).length && d.every((v, k) => v === m.bank.renderTake(n, 0)[k]), who).toBe(false);
+    }
+    const loud = (n: SoundName): number => m.dsp.measure(m.bank.renderTake(n, 0)).loudDb;
+    // Never above the greatest blows of the game by more than a little, and what goes on far below them.
+    for (const n of m.front.FRONT_SOUNDS) expect(loud(n), n).toBeLessThan(loud('slam') + 1);
+    for (const n of ['wagon_roll', 'march', 'tear_hum', 'portal_air', 'pass_moan', 'talk', 'children', 'flag'] as const) expect(loud(n), n).toBeLessThan(loud('hit_flesh') - 3);
+  }, 120_000);
+
   it('has everything made that it will need, and is silent while nothing happens', () => {
     const q = stand({ x: 1e5, z: 1e5 }); q.pass(5);
     expect(q.warmed).toEqual(m.front.FRONT_SOUNDS); expect(q.notes).toEqual([]);
@@ -114,7 +130,7 @@ describe('the war by ear', () => {
     const n = near(), set = (v: { day: readonly (readonly [string, number])[]; night: readonly (readonly [string, number])[] }): string[] => [...v.day, ...v.night].map((c) => c[0]), node = (o: object) => ({ phase: 'enemy', gro: 0, ...o }) as never;
     const asleep = m.places.voicesOf(n, node({})), awake = m.places.voicesOf(n, node({ rdy: 1 })), ours = m.places.voicesOf(n, node({ phase: 'front', gro: 1 })), peace = m.places.voicesOf(n, node({ phase: 'pacified', gro: 3 }));
     expect(set(asleep)).toContain('children'); expect(set(awake)).not.toContain('children'); expect(set(peace)).toContain('children');
-    for (const p of m.f.FRONT_PLAN.nodes) for (const v of [node({}), node({ rdy: 2 }), node({ phase: 'staging' }), node({ phase: 'front', gro: 1 }), node({ phase: 'front', gro: 2 }), node({ phase: 'front', gro: 3 }), node({ phase: 'pacified' })]) for (const name of set(m.places.voicesOf(p, v))) expect(name in m.bank.BANK, name).toBe(true);
+    for (const p of m.f.FRONT_PLAN.nodes) for (const v of [node({}), node({ rdy: 2 }), node({ phase: 'staging' }), node({ phase: 'front', gro: 1 }), node({ phase: 'front', gro: 2 }), node({ phase: 'front', gro: 3 }), node({ phase: 'pacified' })]) for (const name of set(m.places.voicesOf(p, v))) expect(m.bank.soundDef(name as SoundName), name).toBeDefined();
     expect(new Set([asleep, awake, ours, peace].map((v) => JSON.stringify(v))).size).toBe(4);
     const q = stand({ x: n.banner.x + 30, z: n.banner.z }); q.pass(120); const said = q.notes.length; expect(said).toBeGreaterThan(5); expect(said).toBeLessThan(40);
     // Whoever fights hears the fight.

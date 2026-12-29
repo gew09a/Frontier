@@ -1,4 +1,4 @@
-import { renderTake, SOUND_NAMES, soundDef, type SoundName } from './bank.ts';
+import { isMore, renderTake, SOUND_NAMES, soundDef, type SoundName } from './bank.ts';
 import { SR } from './dsp.ts';
 
 /** Holds the rendered takes. Sounds that are not ready yet are simply not played: silence beats a late clang. */
@@ -41,12 +41,19 @@ export function createLibrary(ctx: BaseAudioContext): Library {
   };
 
   /** What is only heard in one place, once somebody is there: a worker of its own, that goes when it is done. */
-  const asked = new Set<SoundName>(); let latecomers: SoundName[] = [], slow: Worker | null = null;
+  const asked = new Set<SoundName>(); let latecomers: SoundName[] = []; const slow = new Set<Worker>();
   const fetchLate = (name: SoundName): void => {
     if (asked.has(name) || !soundDef(name).late) return; asked.add(name); latecomers.push(name);
     if (latecomers.length === 1) window.setTimeout(() => {
-      const list = latecomers.flatMap((n) => Array.from({ length: soundDef(n).takes }, (_, i) => ({ name: n, take: i }))).sort((a, b) => a.take - b.take); latecomers = []; if (disposed) return;
-      try { const w = slow = new Worker(new URL('./render.worker.ts', import.meta.url), { type: 'module' }); let left = list.length; w.onmessage = (e: MessageEvent<{ name: SoundName; take: number; data: Float32Array }>) => { put(e.data.name, e.data.take, e.data.data); if (--left === 0) w.terminate(); }; w.postMessage(list); } catch { jobs.push(...list); renderHere(); }
+      const all = latecomers; latecomers = []; if (disposed) return;
+      // What only the second world has is made by a helper of its own (frontline/).
+      for (const own of [false, true]) {
+        const list = all.filter((n) => isMore(n) === own).flatMap((n) => Array.from({ length: soundDef(n).takes }, (_, i) => ({ name: n, take: i }))).sort((x, y) => x.take - y.take); if (!list.length) continue;
+        try {
+          const w = own ? new Worker(new URL('./frontline/render.worker.ts', import.meta.url), { type: 'module' }) : new Worker(new URL('./render.worker.ts', import.meta.url), { type: 'module' }); let left = list.length; slow.add(w);
+          w.onmessage = (e: MessageEvent<{ name: SoundName; take: number; data: Float32Array }>) => { put(e.data.name, e.data.take, e.data.data); if (--left === 0) { slow.delete(w); w.terminate(); } }; w.postMessage(list);
+        } catch { jobs.push(...list); renderHere(); }
+      }
     }, 400);
   };
 
@@ -74,6 +81,6 @@ export function createLibrary(ctx: BaseAudioContext): Library {
     },
     get ready() { return ready; },
     total,
-    dispose() { disposed = true; worker?.terminate(); clearTimeout(timer); store.clear(); },
+    dispose() { disposed = true; worker?.terminate(); for (const w of slow) w.terminate(); clearTimeout(timer); store.clear(); },
   };
 }
