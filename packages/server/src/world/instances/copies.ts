@@ -4,6 +4,7 @@ import type { World } from '../../sim/world.ts';
 import { createZone, type Zone } from '../../sim/zone.ts';
 import { whoIs, type Party } from '../party/parties.ts';
 import { createLife } from './life.ts';
+import { shareOf } from './share.ts';
 
 /**
  * Private copies of zones. Whoever walks into a dungeon gets one of their own, shared with their party;
@@ -23,7 +24,19 @@ export interface Copy {
   /** Not of the party any more, and until when they may stay. */
   strangers: Map<string, number>;
 }
-export interface Copies { all: Map<string, Copy>; made: number; max: number }
+export interface Copies {
+  all: Map<string, Copy>; made: number; max: number;
+  /** Whose it is, his or his party's. */ belongs(c: Copy, p: PlayerEntity): boolean;
+  /** Who has won it: those still in there who did their share of the last fight, and everybody who had a hand in it, by whoIs. Asked of a copy that has come to its end (frontline/halls/). */
+  winners(c: Copy): { crew: PlayerEntity[]; who: string[] };
+}
+const belongs = (c: Copy, p: PlayerEntity): boolean => (c.party ? c.party === p.party : c.owner === whoIs(p));
+function winners(c: Copy): { crew: PlayerEntity[]; who: string[] } {
+  const life = c.zone.dungeon, last = life?.def.bosses.find((b) => b.last), fight = last && life!.bosses.get(last.id)?.fight, inside = [...c.zone.players.values()];
+  // Where it was never fought (dev commands clear rooms) it belongs to whoever is there.
+  const crew = fight && fight.work.size > 0 ? inside.filter((p) => shareOf(fight, p) !== null) : inside;
+  return { crew, who: [...new Set([...(fight?.work.keys() ?? []), ...crew.map(whoIs)])] };
+}
 
 export const MAX_COPIES = 40;
 export const KEEP_COPY_MS = 10 * 60_000;
@@ -31,7 +44,7 @@ export const KEEP_COPY_MS = 10 * 60_000;
 const FREEZE_AFTER_MS = 10_000;
 const STRANGER_MS = 30_000;
 
-export const createCopies = (max = MAX_COPIES): Copies => ({ all: new Map(), made: 0, max });
+export const createCopies = (max = MAX_COPIES): Copies => ({ all: new Map(), made: 0, max, belongs, winners });
 export const copyOf = (w: World, zone: Zone): Copy | undefined => w.copies.all.get(zone.key);
 
 const note = (p: PlayerEntity, text: string, kind: 'info' | 'error' = 'error'): void => { p.outbox.push({ t: 'notice', text, kind }); };

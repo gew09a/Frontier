@@ -5,8 +5,6 @@ import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';
 import { setSafe } from '../../../sim/safe.ts';
 import { addEntity, setOut, type Zone } from '../../../sim/zone.ts';
 import type { Copy } from '../../instances/copies.ts';
-import { shareOf } from '../../instances/share.ts';
-import { whoIs } from '../../party/parties.ts';
 import { runWear } from '../gear/wear.ts';
 import type { FrontPart } from '../settle.ts';
 import { act } from '../war/run.ts';
@@ -55,9 +53,8 @@ function giveGifts(h: HallsHere): void {
 
 /** Whoever has fought for it to the end: those who did their share of the last fight, and are still there. */
 function ended(h: HallsHere, c: Copy, hall: HallDef): void {
-  const life = c.zone.dungeon!, last = life.def.bosses.find((b) => b.last), fight = last && life.bosses.get(last.id)?.fight, inside = [...c.zone.players.values()];
-  const crew = fight && fight.work.size > 0 ? inside.filter((p) => shareOf(fight, p) !== null) : inside, who = new Set([...(fight?.work.keys() ?? []), ...crew.map(whoIs)]);
-  finishHall(h, hall, hall.lives.indexOf(life.def.id as HallDef['lives'][0]) === 1 ? 1 : 0, [...who], crew, c.zone);
+  const { crew, who } = h.copies!.winners(c);
+  finishHall(h, hall, c.dungeon === hall.lives[1] ? 1 : 0, who, crew, c.zone);
 }
 /** `crew`: who gets something for it. */
 export function finishHall(h: HallsHere, hall: HallDef, life: 0 | 1, who: readonly string[], crew: readonly PlayerEntity[], where: Zone): void {
@@ -68,8 +65,8 @@ export function finishHall(h: HallsHere, hall: HallDef, life: 0 | 1, who: readon
 
 /** Where its door leads this one to: the place as it is now, or, for whoever is still at it, the one he has begun. */
 function insideFor(h: HallsHere, hall: HallDef, p: PlayerEntity): HallDef['lives'][0] {
-  const life = lifeOf(h.q[hall.id]!), me = whoIs(p);
-  if (life === 1 && h.copies) for (const c of h.copies.all.values()) if (c.dungeon === hall.lives[0] && c.zone.dungeon?.endedAt === null && (c.party ? c.party === p.party : c.owner === me)) return hall.lives[0];
+  const life = lifeOf(h.q[hall.id]!);
+  if (life === 1 && h.copies) for (const c of h.copies.all.values()) if (c.dungeon === hall.lives[0] && c.zone.dungeon?.endedAt === null && h.copies.belongs(c, p)) return hall.lives[0];
   return hall.lives[life];
 }
 

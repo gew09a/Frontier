@@ -61,7 +61,7 @@ export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void 
     if (!s.has('late')) (env.object.userData.close as (() => void) | undefined)?.();
     // Never from within the rock: it stops where there is no more air.
     const air = env.closed?.(x, z)?.air, gap = { lo: 0, hi: 0 };
-    if (air && !s.has('orbit') && h < 20) for (let b = 0; b <= d; b += 0.2) { air({} as CollisionWorld, x - dx * b, z - dz * b, 0.25, gap); if (gap.lo > gap.hi) { const back = Math.max(0.6, b - 0.3); camera.position.set(x - dx * back, y + h, z - dz * back); break; } camera.position.y = Math.max(gap.lo, Math.min(gap.hi, y + h)); }
+    if (air && !s.has('orbit') && h < 20) for (let b = 0; b <= d; b += 0.2) { air({ height: g.height, query: () => [] } as unknown as CollisionWorld, x - dx * b, z - dz * b, 0.25, gap); if (gap.lo > gap.hi) { const back = Math.max(0.6, b - 0.3); camera.position.set(x - dx * back, y + h, z - dz * back); break; } camera.position.y = Math.max(gap.lo, Math.min(gap.hi, y + h)); }
     camera.updateMatrixWorld();
     fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.fog; renderer.toneMappingExposure = env.mood.exposure;
     // &orbit: through the game's own camera, after a few steps on the spot. &was: through the one of before. `pitch` in radians then.

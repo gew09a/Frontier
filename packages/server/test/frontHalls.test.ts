@@ -73,6 +73,7 @@ describe('what they are inside', () => {
       const hs: number[] = []; for (let a = -8; a <= 18; a += 2) for (let b = -18; b <= 12; b += 2) { const x = at.x + a * Math.cos(at.yaw) + b * Math.sin(at.yaw), z = at.z - a * Math.sin(at.yaw) + b * Math.cos(at.yaw); expect(m.s.waterAt(x, z), id).toBeNull(); hs.push(m.s.contHeight(x, z)); }
       expect(Math.max(...hs) - Math.min(...hs), id).toBeLessThan(3);
       for (const n of m.f.FRONT_PLAN.nodes) { expect(Math.hypot(n.x - at.x, n.z - at.z), `${id} ${n.id}`).toBeGreaterThan(n.r + 20); for (const c of n.camps) expect(Math.hypot(c.x - at.x, c.z - at.z)).toBeGreaterThan(c.r + 40); }
+      for (let cx = -2; cx <= 2; cx++) for (let cz = -2; cz <= 2; cz++) for (const c of m.f.frontCell(Math.floor(at.x / 64) + cx, Math.floor(at.z / 64) + cz).clears) expect(Math.hypot(c.x - at.x, c.z - at.z), `${id} and what stands there`).toBeGreaterThan(c.r + 30);
     }
   });
 });

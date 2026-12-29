@@ -4,7 +4,7 @@ import type { HallDef, HallZone } from './types.ts';
 export const HALLS: readonly HallDef[] = [
   {
     id: 'tally', name: 'The Tally House', blurb: ['Every sack they eat goes over a scale in there first. Whoever empties it need not fight so many fat men.', 'We broke their scales. Now somebody is working in there again, at night, and he is not paid by anybody.'],
-    near: 'shore.2', gift: 'feeds', serves: ['shore.3', 'shore.4', 'shore.5'], at: { x: -568, z: 303, yaw: -0.23 }, front: 'sunken_mill', lives: ['hall_tally', 'hall_tally_after'], face: ['front:ondreg', 'front:shift_master'],
+    near: 'shore.2', gift: 'feeds', serves: ['shore.3', 'shore.4', 'shore.5'], at: { x: -562, z: 393, yaw: 2.89 }, front: 'sunken_mill', lives: ['hall_tally', 'hall_tally_after'], face: ['front:ondreg', 'front:shift_master'],
   },
 ];
 const byZone = new Map<string, HallDef>(HALLS.flatMap((h) => h.lives.map((z) => [z, h] as const))), byId = new Map(HALLS.map((h) => [h.id, h]));
