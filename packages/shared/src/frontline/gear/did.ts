@@ -39,13 +39,14 @@ export const isMet = (d: DidLog | undefined, a: Ask): boolean => haveOf(d, a) >=
 
 /**
  * How long one of these takes somebody who goes out for nothing else, in hours: the way there, the fight, the breath after it, and a share of
- * the times it goes wrong. Nobody has measured them in this land yet. They are guesses from what has been: two fights a minute for a party in
- * the thick of it and a third of that for one alone who has to look for the next one (tests/bots/frontGear.ts, frontSolo.ts), an old beast
- * that is somewhere else every fifty minutes, an hour and more to get a party into a hall and through it, places that take days to fall. Both
- * reckonings below (firsts.ts, learning.ts) stand on this one table: whoever has seen somebody play changes it here.
+ * the times it goes wrong. MEASURED is only `beast`: whoever takes what is nearest kills two hundred and more an hour in crude things
+ * (tests/bots/frontHunt.ts), which is why nobody asks for a number of them, and how long it takes to find different ones (KIND_HOURS). All others
+ * are guesses: a third of an hour in a fight for every hour one goes out for one, an old beast that is somewhere else every fifty minutes, an
+ * hour and more to get a party into a hall and through it, places that take days to fall. Both reckonings (firsts.ts, learning.ts) stand on
+ * this one table: whoever has seen somebody play changes it here.
  */
 export const TAKES: Readonly<Record<Did, number>> = {
-  beast: 1 / 40, old: 1, great: 3, country: 0.2, cave: 0.75, hall: 1.5, cache: 0.6, own_camp: 1.2, night_out: 0.8,
+  beast: 1 / 200, old: 1, great: 3, country: 0.2, cave: 0.75, hall: 1.5, cache: 0.6, own_camp: 1.2, night_out: 0.8,
   vhar: 1 / 100, fought: 1 / 18, hound: 1 / 12, singer: 1 / 12, mailed: 1 / 10, picket: 2, camp: 3, captain: 8, warlord: 40, ward: 8, banner: 9, defended: 3, raid: 1.5, gate: 1, wide_gate: 5, den: 2, ruin: 4,
   made: 0.3, masterpiece: 2.5, marked: 10, load: 1 / 250, build: 1 / 250, gave: 0.25, spare: 0.5, wagon: 0.75, helped: 0.3, horn: 0.5, mastered: 20,
 };
@@ -53,6 +54,6 @@ export const TAKES: Readonly<Record<Did, number>> = {
  * How long it takes whoever is after it to find one more kind of beast, for the first ten, the next ten and so on: measured with tests/bots/frontHunt.ts
  * (KINDS=1), who goes further out as what he wears gets better.
  */
-export const KIND_HOURS: readonly number[] = [0.05, 0.1, 0.2, 0.3, 0.4, 0.5];
+export const KIND_HOURS: readonly number[] = [0.04, 0.12, 0.28, 0.3, 0.32, 0.35];
 /** What nobody does alone, whatever he wears. */
 export const TOGETHER: ReadonlySet<Did> = new Set<Did>(['great', 'picket', 'camp', 'captain', 'warlord', 'ward', 'banner', 'defended', 'wide_gate']);
