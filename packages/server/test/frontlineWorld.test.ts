@@ -19,7 +19,8 @@ describe('the second world', () => {
     expect(s.WORLD.id).toBe('frontline');
     expect(s.REGION_IDS).toEqual(f.FRONT_COUNTRIES.map((c) => c.id));
     expect(s.FIND_LIST).toEqual([]);
-    expect(s.CAVES).toEqual([]);
+    // Its own caves, by rule out of its places of the wild, and none of the other land's.
+    expect(s.CAVES.map((c) => c.id)).toEqual(f.FRONT_PLAN.wilds.filter((w) => w.kind === 'cave').map((w) => w.id));
     expect(s.dungeonDoors().map((d) => d.id)).toEqual(f.HALLS.map((h) => h.lives[0]));
     expect(s.contSites().filter((q) => q.kind === 'founding')).toEqual([]);
     expect(s.waystoneSites()).toEqual([]);

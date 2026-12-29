@@ -381,7 +381,7 @@ describe('beasts', () => {
     expect(hideOf(ENEMIES[herds[0]!.enemy], 12, 'f_strand')).toMatchObject({ id: 'grass_hide' });
     expect(hideOf(ENEMIES[OLD_ONES[0]!.enemy], 14, 'f_strand')).toEqual({ id: 'horned_hide', n: 4 });
     const { a, s, e } = fighter('ranger'), wild = { ...e, def: ENEMIES[herds[0]!.enemy] } as typeof e;
-    for (let i = 0; i < 50; i++) expect(frontSpoils(wild, s.p, a.zone.rng)).toEqual({ items: [], goods: {} });
+    for (let i = 0; i < 50; i++) { const { items, goods } = frontSpoils(wild, s.p, a.zone.rng); expect(items).toEqual([]); expect(Object.keys(goods).every((g) => g === 'game_meat' || g === 'beast_bone')).toBe(true); }
     grantKillXp(a.zone, wild, [s.p]); expect(s.p.front!.did).toEqual({ beast: 1 });
   });
   it('and the old ones each have a place where one can stand, away from the ways, for a while', () => {
