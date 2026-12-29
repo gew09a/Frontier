@@ -38,6 +38,11 @@
 .is-front .lvup { margin-top: 22px; padding-top: 26px; } .is-front .lvup__title { left: -160px; right: -160px; top: -32px; font-size: 44px; white-space: nowrap; }
 /* The horn's plate lies where that line would run through it. */
 .is-front .horn:not([hidden]) ~ .err, .is-front .err:has(~ .horn:not([hidden])) { bottom: 212px; }
+/* The front on the round map, and what one is told behind it. */
+.mini__front path { stroke-dasharray: none; } .mini__front .is-ink { stroke: #4a0f08; stroke-width: 4.6px; opacity: .9; } .mini__front .is-dots { stroke: #f0762e; stroke-width: 1.9px; }
+.behind { position: absolute; left: 50%; top: 112px; translate: -50% 0; max-width: 460px; padding: 5px 20px 7px; text-align: center; color: #ffe2cf; border: 9px solid transparent; border-image: var(--frame-slate) 18 fill / 9px; pointer-events: none; }
+.behind[hidden] { display: none; } .behind__head { font: 700 19px/1.2 var(--sans); color: #ff9a6a; } .behind__sub { font: 500 max(13px, var(--least))/1.3 var(--sans); }
+.behind.is-back .behind__head { color: #7fd6cd; } .behind.is-small { top: 74px; padding: 0 12px 1px; opacity: .92; } .behind.is-small .behind__head { font-size: 14px; } .behind.is-small .behind__sub { display: none; }
 
 /* What one learns: a lesson among the rewards, and the page of what is worth a point (ui/frontline/firsts.ts). */
 .lesson { display: flex; align-items: center; gap: 8px; }

@@ -37,17 +37,19 @@ NODES = [
     ('deafwater', 110, -960, 134, 200, lobes('post', 0)),
 ]
 SIZE_OF = dict(threshold='camp', gullstair='post', redmeadow='village', bellows='works', underbough='works', longbridge='village', windgate='post', coldlantern='village', highseat='town', saltteeth='post', tanpits='works', drumfield='warcamp', stepfield='village', deafwater='post')
+# These have two outer camps, all others three.
+TWO_CAMPS = ('gullstair', 'saltteeth', 'deafwater')
 LINKS = [
     ('threshold', 'gullstair'), ('threshold', 'redmeadow'), ('threshold', 'saltteeth'), ('gullstair', 'redmeadow'), ('gullstair', 'bellows'), ('redmeadow', 'saltteeth'), ('redmeadow', 'longbridge'), ('redmeadow', 'tanpits'),
     ('saltteeth', 'tanpits'), ('bellows', 'deafwater'), ('bellows', 'longbridge'), ('deafwater', 'windgate'), ('longbridge', 'coldlantern'), ('longbridge', 'tanpits'), ('longbridge', 'underbough'), ('tanpits', 'underbough'),
     ('underbough', 'coldlantern'), ('underbough', 'stepfield'), ('windgate', 'coldlantern'), ('windgate', 'highseat'), ('coldlantern', 'highseat'), ('coldlantern', 'drumfield'), ('stepfield', 'drumfield'), ('drumfield', 'highseat'),
 ]
 VIA = {
-    ('threshold', 'gullstair'): [(-1815, 75), (-1800, -110)], ('threshold', 'redmeadow'): [(-1625, 535)], ('threshold', 'saltteeth'): [(-2060, 1040), (-1830, 1210)], ('gullstair', 'redmeadow'): [(-1250, -180)], ('gullstair', 'bellows'): [(-1125, -520)],
+    ('threshold', 'gullstair'): [(-2020, 512), (-1815, 75), (-1800, -110)], ('threshold', 'redmeadow'): [(-2020, 512), (-1980, 512), (-1625, 535)], ('threshold', 'saltteeth'): [(-2020, 512), (-1980, 512), (-1950, 580), (-2015, 1042), (-1850, 1190)], ('gullstair', 'redmeadow'): [(-1290, -165)], ('gullstair', 'bellows'): [(-1125, -520)],
     ('redmeadow', 'saltteeth'): [(-1310, 1055)], ('redmeadow', 'longbridge'): [(-640, 515)], ('redmeadow', 'tanpits'): [(-920, 975)], ('saltteeth', 'tanpits'): [(-1240, 1340)], ('bellows', 'deafwater'): [(-298, -760)],
     ('bellows', 'longbridge'): [(-430, -120)], ('deafwater', 'windgate'): [(520, -835)], ('longbridge', 'coldlantern'): [(-108, 330), (200, 262), (470, 330)], ('longbridge', 'tanpits'): [(-450, 900)], ('longbridge', 'underbough'): [(-108, 330), (65, 640)],
-    ('tanpits', 'underbough'): [(-240, 1165)], ('underbough', 'coldlantern'): [(615, 680)], ('underbough', 'stepfield'): [(888, 1340)], ('windgate', 'coldlantern'): [(675, -180)], ('windgate', 'highseat'): [(1170, -460)],
-    ('coldlantern', 'highseat'): [(1205, 195)], ('coldlantern', 'drumfield'): [(1235, 420)], ('stepfield', 'drumfield'): [(1480, 1200)], ('drumfield', 'highseat'): [(1710, 360)], ('highseat', 'cutting'): [(1645, -497), (1760, -770), (1735, -990)],
+    ('tanpits', 'underbough'): [(-240, 1165)], ('underbough', 'coldlantern'): [(615, 680)], ('underbough', 'stepfield'): [(888, 1340)], ('windgate', 'coldlantern'): [(675, -180)], ('windgate', 'highseat'): [(1170, -460), (1520, -330)],
+    ('coldlantern', 'highseat'): [(1205, 195), (1470, -10), (1600, -140)], ('coldlantern', 'drumfield'): [(1235, 420)], ('stepfield', 'drumfield'): [(1480, 1200)], ('drumfield', 'highseat'): [(1710, 360), (1800, -40), (1765, -170)], ('highseat', 'cutting'): [(1725, -500), (1760, -770), (1735, -990)],
 }
 PAVED = {('windgate', 'highseat'), ('coldlantern', 'highseat'), ('drumfield', 'highseat'), ('coldlantern', 'drumfield')}
 
@@ -80,7 +82,7 @@ WILDS = {
     'cave_sea': (-2280, 210, 12), 'cave_anvil': (-860, 100, 12), 'cave_slag': (-540, -1010, 12), 'cave_falls': (190, -1160, 12), 'cave_roots': (560, 1140, 12), 'cave_gorge': (270, 20, 12), 'cave_steps': (1040, 1700, 12), 'cave_drums': (1180, 860, 12),
     'ruin': (560, 880, 22), 'ruin_strand': (-1960, -780, 22), 'ruin_grass': (-1400, 800, 22), 'ruin_fen': (-1080, 1760, 20), 'ruin_shoulder': (960, -700, 22), 'ruin_drums': (1850, 620, 22),
     'rift_strand': (-1780, 800, 15), 'rift_grass': (-900, 720, 15), 'rift_bough': (0, 1420, 15), 'rift_salt': (-1420, 1230, 15), 'rift_fen': (-290, 1440, 15), 'rift_slag': (-460, -780, 15), 'rift_shoulder': (520, 520, 15), 'rift_steps': (1080, 1330, 15),
-    'cache': (-1020, -1010, 10), 'cache_teeth': (-2320, 930, 10), 'cache_anvil': (-1090, 200, 10), 'cache_falls': (200, -640, 10),
+    'cache': (-1020, -1010, 20), 'cache_teeth': (-2320, 930, 20), 'cache_anvil': (-1090, 200, 20), 'cache_falls': (200, -640, 20),
 }
 
 # Hills off the roads on which some of theirs sit and look: x, z, whose they are.
@@ -91,7 +93,11 @@ MARKS = {
     'gullstair': (8, 84, 150, 165), 'redmeadow': (14, 132, 210, None), 'bellows': (9, 114, 190, 50), 'underbough': (30, 146, 240, 10), 'longbridge': (7, 124, 200, 70), 'windgate': (13, 92, 170, 150), 'coldlantern': (8, 126, 200, 40), 'highseat': (17, 226, 330, 90),
     'saltteeth': (10, 86, 170, None), 'tanpits': (9, 114, 190, None), 'drumfield': (14, 142, 230, None), 'stepfield': (10, 130, 210, None), 'deafwater': (9, 86, 170, None),
 }
-HOLLOWS = []
+# The camp at the portal is laid out by hand (shared/src/frontline/camp.ts), and so is what is built there: east and south of the middle, and which way it looks.
+CAMP = dict(banner=(-27.3, 23.7, 2.28), captain=(-57.3, 14.7, 1.82), yard=(-9.3, 8.7, 2.32), barracks=(-33.3, -3.3, 0.22), workshop=(2.7, 29.7, -1.77), palisade=(38.7, 17.7, 1.4), shrine=(14.7, 8.7, -1.23), board=(-6.3, -9.3, -0.57))
+HOLLOWS = [(-948, -160, 34), (-595, -943, 24), (-1487, -713, 20), (-560, -1042, 18), (-944, 250, 20), (-974, -223, 20), (-1050, -237, 20), (-985, -238, 14), (-1098, -222, 14), (-1012, -261, 14), (-1001, 18, 14), (1136, 817, 16), (1150, 797, 14), (-2349, -695, 14)]
+# Where the rock goes straight down into deep water, and no strand runs along its foot: x, z, metres. Everywhere under the mountains it does.
+SHEER = [(2480, -1050, 260), (2440, -700, 260), (2380, -400, 240), (2400, -100, 240), (2330, 180, 220), (2150, 430, 230), (2300, 640, 120)]
 
 # Rock: points (x, z, half its width, how high its crest stands over the ground beside it), how steep its walls are, how torn its outline.
 # The first of them are the borders of the countries: each runs from the mountains, the sea or another one to the next, and is open only where a road goes through (NARROWS).
@@ -184,7 +190,7 @@ RIVERS = [
     dict(name='Doorwater', pts=[(-1160, 130), (-1300, 190), (-1450, 300), (-1560, 420), (-1680, 520), (-1800, 650), (-1950, 710), (-2090, 740), (-2300, 770)], levels=[(0, 42), (160, 34), (420, 26), (620, 15), (800, 8), (1000, 3), (1200, 0)], half=(1.4, 3.2), falls=0),
     dict(name='The Wick', pts=[(470, 150), (360, 200), (250, 190), (150, 160), (40, 190), (-50, 240), (-106, 270)], levels=[(0, 111), (120, 98), (240, 70), (350, 44), (470, 28), (620, 20)], half=(2.2, 3.3), falls=7, gorge=[(200, 180, 150)]),
     dict(name='The Slow Ditch', pts=[(-1130, 1130), (-1050, 1190), (-960, 1230), (-880, 1290), (-850, 1400), (-910, 1520), (-960, 1640), (-920, 1790), (-960, 1990)], levels=[(0, 11), (160, 7), (360, 4.4), (600, 2.5), (800, 0.8), (930, 0)], half=(1.6, 4.2), falls=0),
-    dict(name='Rootwater', pts=[(790, 1230), (660, 1230), (500, 1290), (350, 1300), (200, 1290), (40, 1240), (-130, 1230), (-240, 1190), (-342, 1200)], levels=[(0, 92), (160, 74), (320, 56), (480, 44), (640, 30), (820, 17), (1160, 9)], half=(1.5, 3.2), falls=4),
+    dict(name='Rootwater', pts=[(790, 1230), (660, 1230), (500, 1290), (350, 1300), (200, 1290), (40, 1240), (-130, 1230), (-240, 1190), (-342, 1200)], levels=[(0, 92), (160, 74), (320, 56), (480, 44), (640, 30), (820, 17), (1160, 9)], half=(1.5, 3.2), falls=4, calm=[(688, 1227)]),
     dict(name='Basket Burn', pts=[(1590, 1320), (1510, 1350), (1440, 1410), (1420, 1530), (1390, 1630), (1310, 1690), (1230, 1740), (1210, 1880)], levels=[(0, 116), (100, 94), (200, 74), (340, 56), (480, 24), (580, 3), (640, 0)], half=(1.6, 3.0), falls=8),
 ]
 # Standing water: name, kind, level, middle, half its length and its width, which way it lies (degrees).

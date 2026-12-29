@@ -8,6 +8,7 @@ import { FOG_FROM, FOG_TO, graphicsNow, PLAIN, rules, sightFrom, type Graphics }
 import { MODELS } from './materials/kitPage.ts';
 import { createFinish, type Finish } from './finish.ts';
 import { createGpuClock, type GpuClock } from './gpuClock.ts';
+import { SHADE_LAYER } from './characters/ranks.ts';
 import { createPrimer, type Primer } from './priming.ts';
 import { breathe } from '../steps.ts';
 import { nearestFirst, paintFrom } from './order.ts';
@@ -252,7 +253,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   const mood = (e: EnvironmentView) => {
     const shadows = shadowed();
     backend.setShadows(shadows);
-    e.sun.castShadow = shadows;
+    e.sun.castShadow = shadows; e.sun.shadow.camera.layers.enable(SHADE_LAYER);
     backend.setFinish(finished());
     backend.setSmooth(!smoothCanvas && quality !== 'low' && rules().smooth);
     // Asked for by name it is all there; found out by itself, as much as the machine bears, and never more than two thirds without the finish.

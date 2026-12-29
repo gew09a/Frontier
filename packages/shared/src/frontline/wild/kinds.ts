@@ -13,15 +13,15 @@ export const WILD_ROWS: readonly WildRow[] = [
   // ── Herds: what everybody else lives on ──
   row('tide_goat', ['strand', 'grass', 'salt'], 'herd', [6, 11], { name: 'Tide Goat', kind: 'swift', body: 'goat', tint: ['#8a8f8c', 0.3], abilities: ['e_trample'] }),
   row('ember_stag', ['grass', 'wood'], 'herd', [5, 9], { name: 'Ember Stag', kind: 'swift', body: 'stag', scale: 1.05, tint: ['#b5502e', 0.4], abilities: ['e_trample', 'e_lunge'] }),
-  row('thatchback', ['grass'], 'herd', [4, 7], { name: 'Thatchback', kind: 'brute', body: 'mammoth', scale: 0.52, tint: ['#b08a48', 0.45], abilities: ['e_trample'] }, { from: 104 }),
+  row('thatchback', ['grass'], 'herd', [4, 7], { name: 'Thatchback', kind: 'brute', body: 'march_cow', scale: 1.2, tint: ['#b08a48', 0.45], abilities: ['e_trample'] }, { from: 104 }),
   row('soot_hog', ['fire'], 'herd', [5, 8], { name: 'Soot Hog', kind: 'brute', body: 'boar', scale: 1.1, tint: ['#2e2a2a', 0.55], abilities: ['e_boar_charge'] }),
   row('clinkerhorn', ['fire', 'strand'], 'herd', [5, 9], { name: 'Clinkerhorn', kind: 'brute', body: 'ram', scale: 0.95, tint: ['#3a3438', 0.6], abilities: ['e_trample'] }, { from: 102 }),
   row('moss_hind', ['wood', 'fen', 'falls'], 'herd', [6, 10], { name: 'Moss Hind', kind: 'swift', body: 'stag', scale: 0.88, tint: ['#5a6a3c', 0.42], abilities: ['e_trample'] }),
   row('mast_hog', ['wood'], 'herd', [5, 8], { name: 'Mast Hog', kind: 'brute', body: 'boar', scale: 0.95, tint: ['#6a4a30', 0.35], abilities: ['e_boar_charge'] }, { often: 0.7 }),
   row('ledge_ram', ['high', 'seat', 'falls'], 'herd', [6, 11], { name: 'Ledge Ram', kind: 'brute', body: 'ram', scale: 1.1, tint: ['#7d8796', 0.35], abilities: ['e_trample'] }),
-  row('pass_ox', ['high'], 'herd', [4, 7], { name: 'Pass Ox', kind: 'brute', body: 'mammoth', scale: 0.58, tint: ['#cfc8bc', 0.4], abilities: ['e_trample', 'e_ground_slam'] }),
+  row('pass_ox', ['high'], 'herd', [4, 7], { name: 'Pass Ox', kind: 'brute', body: 'march_cow', scale: 1.3, tint: ['#cfc8bc', 0.4], abilities: ['e_trample', 'e_ground_slam'] }),
   row('crown_hind', ['seat', 'drums'], 'herd', [5, 8], { name: 'Crown Hind', kind: 'swift', body: 'elder_stag', scale: 0.92, tint: ['#8c4a3a', 0.4], abilities: ['e_trample', 'e_lunge'] }),
-  row('table_ox', ['seat'], 'herd', [4, 7], { name: 'Table Ox', kind: 'brute', body: 'mammoth', scale: 0.7, tint: ['#4a3430', 0.5], abilities: ['e_trample', 'e_ground_slam'] }),
+  row('table_ox', ['seat'], 'herd', [4, 7], { name: 'Table Ox', title: 'Its Rider Fell Off. Nobody Has Told It', kind: 'brute', body: 'mammoth', scale: 0.7, tint: ['#4a3430', 0.5], abilities: ['e_trample', 'e_ground_slam'] }),
   row('butter_ram', ['field'], 'herd', [6, 11], { name: 'Butter Ram', kind: 'brute', body: 'ram', scale: 1.05, tint: ['#e8d9a8', 0.5], abilities: ['e_trample'] }),
   row('stubble_stag', ['field', 'steps'], 'herd', [5, 9], { name: 'Stubble Stag', kind: 'swift', body: 'stag', tint: ['#c9a55a', 0.45], abilities: ['e_trample', 'e_lunge'] }),
   row('orchard_hog', ['field', 'steps'], 'herd', [5, 8], { name: 'Orchard Hog', kind: 'brute', body: 'boar', scale: 1.15, tint: ['#8a4a3a', 0.45], abilities: ['e_boar_charge'] }),
@@ -128,7 +128,7 @@ export const WILD_ROWS: readonly WildRow[] = [
   row('block', ['salt'], 'giant', [1, 1], { name: 'Block', title: 'They Stopped Cutting When It Moved', kind: 'brute', rank: 'elite', body: 'stone_golem', scale: 0.66, tint: ['#e6e2d2', 0.6], abilities: ['e_ground_slam', 'e_heavy_blow', 'e_rockfall'], hide: 'stone' }),
   row('cured', ['salt'], 'pack', [3, 5], { name: 'Cured', title: 'Kept Very Well', kind: 'fighter', body: 'embalmed', tint: ['#d8d0b8', 0.45], abilities: ['e_heavy_blow'], hide: 'bare' }, night),
 
-  row('sedge_ox', ['fen'], 'herd', [4, 7], { name: 'Sedge Ox', kind: 'brute', body: 'mammoth', scale: 0.52, tint: ['#4a5236', 0.5], abilities: ['e_trample'] }),
+  row('sedge_ox', ['fen'], 'herd', [4, 7], { name: 'Sedge Ox', kind: 'brute', body: 'march_cow', scale: 1.15, tint: ['#4a5236', 0.5], abilities: ['e_trample'] }),
   row('sump_hound', ['fen'], 'pack', [3, 5], { name: 'Sump Hound', kind: 'swift', body: 'hyena', scale: 0.95, tint: ['#4f5a3a', 0.5], abilities: ['e_hamstring', 'e_leap_at'] }),
   row('leechling', ['fen'], 'swarm', [4, 6], { name: 'Leechling', kind: 'swarm', body: 'ooze', scale: 0.42, tint: ['#5a2a30', 0.6], abilities: [], school: 'nature', hide: 'bare' }),
   row('peat_aunt', ['fen'], 'lone', [1, 1], { name: 'Peat Aunt', title: 'The Kettle Is On. It Has Been On for Years', kind: 'caster', body: 'fen_hag', scale: 1.05, tint: ['#77727a', 0.4], abilities: ['e_shadow_bolt', 'e_drag_down', 'e_mend'], school: 'shadow' }),
@@ -153,4 +153,12 @@ export const WILD_ROWS: readonly WildRow[] = [
   row('dust_roll', ['drums'], 'lone', [1, 2], { name: 'Dust Roll', title: 'They Drummed It Up and It Stayed', kind: 'caster', body: 'storm_elemental', scale: 0.82, tint: ['#c09a58', 0.7], abilities: ['e_spark', 'e_thunderclap'], school: 'arcane' }),
   row('beats_time', ['drums'], 'giant', [1, 1], { name: 'Beats Time', title: 'It Hits Back', kind: 'brute', rank: 'elite', body: 'ogre_shaman', scale: 1.35, tint: ['#9a5a3c', 0.4], abilities: ['e_thunderclap', 'e_rockfall', 'e_ground_slam'] }),
   row('still_marching', ['drums'], 'pack', [4, 6], { name: 'Still Marching', title: 'The Order to Halt Never Came', kind: 'fighter', body: 'skeleton', scale: 1.08, tint: ['#8a3a30', 0.4], abilities: ['e_bone_cleave', 'e_lunge'], hide: 'bare' }, night),
+
+  // ── Had gone when the armies came. Seen again on ground that is ours, and worth going there for ──
+  row('unhunted', ['grass', 'wood', 'fen', 'falls', 'steps', 'field'], 'back', [1, 2], { name: 'Unhunted', title: 'Has Not Learned to Run Yet', kind: 'swift', body: 'elder_stag', scale: 1.1, tint: ['#e8e4da', 0.7], abilities: ['e_trample', 'e_lunge'] }),
+  row('purse_crab', ['strand', 'salt'], 'back', [1, 1], { name: 'Purse Crab', title: 'It Has Been Shopping', kind: 'brute', body: 'boat_crab', scale: 0.8, tint: ['#c9a23a', 0.45], abilities: ['e_sweep_round', 'e_drag_down'], hide: 'mail' }),
+  row('nugget', ['fire', 'high', 'seat', 'drums', 'salt'], 'back', [1, 1], { name: 'Nugget', title: 'Would Rather Not Be Melted', kind: 'brute', body: 'stone_elemental', scale: 0.72, tint: ['#d8a83c', 0.65], abilities: ['e_ground_slam', 'e_rockfall'], hide: 'stone' }),
+  row('good_wood', ['wood', 'falls', 'fen', 'grass', 'field'], 'back', [1, 1], { name: 'Good Wood', title: 'And Knows It', kind: 'brute', body: 'treant', scale: 0.66, tint: ['#c98a3a', 0.5], abilities: ['e_grave_grasp', 'e_ground_slam'], hide: 'stone' }),
+  row('loom_spinner', ['wood', 'high', 'steps', 'seat', 'drums', 'fire'], 'back', [1, 1], { name: 'Loom Spinner', title: 'Works Nights', kind: 'brute', body: 'silkmother', scale: 0.62, tint: ['#c8d8e8', 0.6], abilities: ['e_web_shot', 'e_venom_bite'], school: 'nature' }),
+  row('painted_owl', ['high', 'steps', 'falls', 'strand'], 'back', [1, 2], { name: 'Painted Owl', title: 'Came Back for the Quiet', kind: 'swift', body: 'marchwing', scale: 0.8, tint: ['#b08a5a', 0.5], abilities: ['e_dive', 'e_maul_swipe'] }),
 ];

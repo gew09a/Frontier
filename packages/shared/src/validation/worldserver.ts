@@ -13,5 +13,6 @@ export const worldDevSchemas = [
   z.strictObject({ k: z.literal('page'), n: z.number().int().min(1).max(40), land: z.string().trim().min(1).max(40).optional() }),
   z.strictObject({ k: z.literal('event'), name: z.string().min(1).max(30).regex(/^[a-z]+$/).optional() }),
   z.strictObject({ k: z.literal('xp'), factor: z.number().min(1).max(100) }),
+  z.strictObject({ k: z.literal('army'), n: z.number().int().min(0).max(1000), how: z.enum(['stand', 'come', 'away']).optional() }),
   z.strictObject({ k: z.literal('speed'), factor: z.number().min(0.1).max(10) }),
 ] as const;

@@ -3,6 +3,7 @@ import { ABILITIES, AURAS, DIVING, DUNGEONS, ENEMIES, ENEMY_ABILITIES, FLYING, S
 import type { CharacterDesc, EventBus } from '../contracts.ts';
 import { cover } from '../render/characters/covers.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
+import type { Ranks } from '../render/characters/ranks.ts';
 import { mountUp, type Mounted } from '../render/characters/mounted.ts';
 import { BEATS } from '../render/characters/clips/pastimes.ts';
 import { angleDelta } from '../input/steering.ts';
@@ -14,9 +15,20 @@ import type { GameEntity, GameState } from './State.ts';
 const VIEWS_PER_FRAME = 2;
 /** Behind a cover there is no picture to be late for: ms of building people in each. */
 const COVERED_MS = 40;
+/** And otherwise a share of the time, not only so many a picture: a whole company that comes over the hill has to have bodies before it is there. */
+const BUILDING = 0.15, BUILDING_MOST_MS = 8;
 /** Seconds to come into sight: out of a door, out of the air, and at the edge of what one can see; and to go again. */
 const COMES_S = 0.45, COMES_AFAR_S = 1.4, GOES_S = 0.5;
 const FOOTSTEP_RANGE = 24;
+/** The square of how much further off somebody has to be who gives up his body for somebody nearer. */
+const GIVES_WAY = 1.25;
+/**
+ * So many bodies may be posed in one picture; with more to do everybody but the nearest is posed less often. It never comes to that with twenty about,
+ * and where it does, whoever is after me at arm's length, whoever is about to strike me and my target are posed in every picture all the same.
+ */
+const POSES = 64, POSES_LEAST = 0.36, AT_ARMS_LENGTH_M = 6;
+/** Boots heard and seen in one picture, at most. */
+const STEPS = 4;
 /** Whoever fights this near is posed as often as for everybody, however weak the machine: one reads a blow before it lands. */
 const REACH_M = 20;
 /** Wings carry further than boots. */
@@ -55,7 +67,9 @@ export interface ActorsDeps {
   camera: THREE.PerspectiveCamera;
   state: GameState;
   bus: EventBus;
-  createCharacter(desc: CharacterDesc): FrontierCharacter;
+  createCharacter(desc: CharacterDesc, ranks?: Ranks | null): FrontierCharacter;
+  /** Whoever is not dressed piece by piece is drawn with all who look like him. */
+  ranks?: Ranks | null;
   /** Hits on this entity have not been shown yet, so it must not react to them either. */
   isHeld(id: number): boolean;
   /** Can somebody at this place be seen from where one is? In a dungeon whole rooms cannot, and are not drawn. */
@@ -73,6 +87,8 @@ export function createActors(d: ActorsDeps): Actors {
   const toClip = new THREE.Matrix4();
   const bounds = new THREE.Sphere(new THREE.Vector3(), 2);
   let frameNo = 0, seen = 0, counting = 0;
+  /** How much nearer than usual one has to be to be posed as often as usual, 0..1; bodies posed so far in this picture, and boots set down. */
+  let throng = 1, posed = 0, steps = 0;
   /** Seconds a picture lasts, smoothed. */
   let frameS = 1 / 60;
 
@@ -86,10 +102,11 @@ export function createActors(d: ActorsDeps): Actors {
       bounds.center.set(e.x, e.y + v.height * 0.5, e.z);
       bounds.radius = v.height;
       if (far2 > UNSEEN_MIN_M ** 2 && !frustum.intersectsSphere(bounds)) { counting--; due = !e.isAfar && unseenDue(e.poseDebt, frameNo, e.id); }
-      else due = (frameNo + e.id) % poseEvery(far2, e.state === 'idle' && e.speed < 0.2 && !e.cast && !(e.shownDoing && BEATS[e.shownDoing]), frameS, e.state === 'combat' && far2 < REACH_M * REACH_M ? 1 : rules().poses) === 0;
+      else due = (frameNo + e.id) % poseEvery(far2, e.state === 'idle' && e.speed < 0.2 && !e.cast && !(e.shownDoing && BEATS[e.shownDoing]), frameS, throng === 1 ? (e.state === 'combat' && far2 < REACH_M * REACH_M ? 1 : rules().poses) : e.target === state.selfId && (far2 < AT_ARMS_LENGTH_M ** 2 || e.cast !== null) ? 1 : Math.min(e.state === 'combat' && far2 < REACH_M * REACH_M ? 1 : rules().poses, throng)) === 0;
     }
     // The clothes of somebody who is being dressed are made here, too.
     if (!due && !v.dressing) return 0;
+    posed++;
     const step = Math.min(MAX_POSE_S, e.poseDebt);
     e.poseDebt = 0;
     return step;
@@ -101,7 +118,7 @@ export function createActors(d: ActorsDeps): Actors {
       // Players keep their look across sessions; enemies vary per instance.
       const seed = hashString(e.kind === 'player' ? e.name : `${e.def}:${e.id}`);
       // My own clothes are made at once: the first thing I see must not be an empty meadow. Everybody else's in slices.
-      const view = d.createCharacter({ kind: e.kind, def: e.def, seed, scale: e.scale, level: e.level, ...(e.kind === 'player' ? { gear: e.net.gear ?? null, later: !e.isSelf } : e.net.gear ? { gear: e.net.gear } : {}) });
+      const view = d.createCharacter({ kind: e.kind, def: e.def, seed, scale: e.scale, level: e.level, ...(e.kind === 'player' ? { gear: e.net.gear ?? null, later: !e.isSelf } : e.net.gear ? { gear: e.net.gear } : {}) }, e.kind === 'enemy' || e.kind === 'npc' ? d.ranks : null);
       e.shownGear = e.net.gear;
       view.object.position.set(e.x, e.y, e.z);
       view.object.rotation.y = e.yaw;
@@ -127,6 +144,7 @@ export function createActors(d: ActorsDeps): Actors {
     e.seatedOn = e.mount; e.moved = true;
     // Whoever sits goes where the saddle goes.
     v.object.matrixAutoUpdate = true;
+    v.alone();
     if (e.mount !== null) v = mountUp(v, e.def, d.createCharacter({ kind: 'enemy', def: e.mount, seed: hashString(`${e.mount} of ${e.name}`), scale: 1, level: 1 }));
     return (e.view = v);
   };
@@ -216,7 +234,8 @@ export function createActors(d: ActorsDeps): Actors {
     e.footfalls = v.footfalls;
     const me = state.me;
     if (!e.grounded || e.mode || e.speed < 0.8 || e.state === 'dead') return;
-    if (me && (e.x - me.x) ** 2 + (e.z - me.z) ** 2 > FOOTSTEP_RANGE * FOOTSTEP_RANGE) return;
+    if (me && (e.x - me.x) ** 2 + (e.z - me.z) ** 2 > (FOOTSTEP_RANGE * throng) ** 2) return;
+    if (!e.isSelf && steps++ >= STEPS) return;
     bus.emit({ e: 'local:footstep', id: e.id, x: e.x, y: e.y, z: e.z });
   };
 
@@ -228,6 +247,17 @@ export function createActors(d: ActorsDeps): Actors {
     o.position.set(x, e.y, z); o.rotation.y = e.yaw;
     e.moved = false;
     if (!o.matrixAutoUpdate) { o.updateMatrix(); o.matrixWorldNeedsUpdate = true; }
+  };
+  /** Whoever is nearest of those far off who have no body yet; on a weak machine only so many have one, and then somebody further off has to give his up first. */
+  const nextAfar = (meX: number, meZ: number): GameEntity | null => {
+    let next: GameEntity | null = null, best = Infinity, last: GameEntity | null = null, most = 0, n = 0;
+    for (const e of state.afar.values()) {
+      if (e.viewFailed) continue;
+      const d2 = (e.x - meX) ** 2 + (e.z - meZ) ** 2;
+      if (e.view) { n++; if (d2 > most) { most = d2; last = e; } } else if (d2 < best) { best = d2; next = e; }
+    }
+    if (next && n >= rules().afar) { if (!last || most < best * GIVES_WAY) return null; drop(last, true); }
+    return next;
   };
   /** One body in one picture. */
   const show = (e: GameEntity, dt: number, serverNow: number, meX: number, meZ: number, covered: boolean): void => {
@@ -267,23 +297,23 @@ export function createActors(d: ActorsDeps): Actors {
     get complete() { for (const e of state.entities.values()) if (e.view ? e.view.dressing : !e.viewFailed) return false; return true; },
     update(dt, covered = false) {
       let budget = VIEWS_PER_FRAME;
-      const until = covered ? performance.now() + COVERED_MS : 0, serverNow = state.serverNow();
+      const until = performance.now() + (covered ? COVERED_MS : Math.min(BUILDING_MOST_MS, dt * 1000 * BUILDING)), serverNow = state.serverNow();
       const meX = state.me?.x ?? 0, meZ = state.me?.z ?? 0;
       frameNo++;
       frameS += (dt - frameS) * 0.05;
       frustum.setFromProjectionMatrix(toClip.multiplyMatrices(d.camera.projectionMatrix, d.camera.matrixWorldInverse));
       for (const e of state.entities.values()) {
-        if (!e.view && !e.viewFailed && (e.isSelf || budget-- > 0 || (covered && performance.now() < until))) e.view = build(e);
+        if (!e.view && !e.viewFailed && (e.isSelf || budget-- > 0 || performance.now() < until)) e.view = build(e);
         show(e, dt, serverNow, meX, meZ, covered);
       }
-      // Those far off when everybody near has a body: one at a time, nobody is waiting for them.
-      let spare = covered ? performance.now() < until : budget >= VIEWS_PER_FRAME;
-      for (const e of state.afar.values()) {
-        if (!e.view && !e.viewFailed && spare) { e.view = build(e); spare = covered && performance.now() < until; }
-        show(e, dt, serverNow, meX, meZ, covered);
-      }
+      // Those far off when everybody near has a body, and of them whoever is nearest.
+      for (let spare = budget >= VIEWS_PER_FRAME; spare; spare = performance.now() < until) { const e = nextAfar(meX, meZ); if (!e) break; e.view = build(e); }
+      for (const e of state.afar.values()) show(e, dt, serverNow, meX, meZ, covered);
       letGo(dt);
       seen = counting; counting = 0;
+      // Towards as many as there is room for, slowly: nobody is to see it change.
+      if (posed > POSES) throng = Math.max(POSES_LEAST, throng * 0.98); else if (posed < POSES * 0.8 && throng < 1) throng = Math.min(1, throng * 1.01);
+      posed = steps = 0;
     },
     hitStop(ids, ms) {
       const until = performance.now() + ms;

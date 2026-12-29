@@ -27,5 +27,5 @@ HOME = NODES[0]
 # How far out the level ground of a place reaches.
 ROOM = {n[0]: max((l[0] ** 2 + l[1] ** 2) ** 0.5 + l[2] for l in n[5]) for n in NODES}
 # Of each place so many outer camps.
-CAMPS = {n[0]: 0 if n is HOME else 2 if LAND_OF[n[0]] == 'shore' and S.SIZE_OF[n[0]] == 'post' or n[0] in [b for _a, b in GATES] else 3 for n in NODES}
+CAMPS = {n[0]: 0 if n is HOME else 2 if n[0] in S.TWO_CAMPS or n[0] in [b for _a, b in GATES] else 3 for n in NODES}
 assert set(PLACE) == set(MARKS) | {HOME[0]}

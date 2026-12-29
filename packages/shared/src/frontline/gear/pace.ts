@@ -10,10 +10,11 @@
 type BySteps = readonly [number, number, number, number];
 export const PACE = {
   /** Of what a pattern says, so many times: more of it the better it is. */
-  bill: [2.6, 5.4, 12, 3.5] as BySteps,
+  bill: [2.4, 4.5, 9.5, 3.5] as BySteps,
   /** Of the third step on nothing holds without a few pieces of the rarest there is: from captains, halls and the old beasts, so one needs friends. For a small thing, and for a large one. */
   rare: { small: 1, large: 2, /** Of the stuff itself in the pattern; from so many on it is a large thing. */ largeFrom: 6 },
   /** What a vein, a trunk or a patch gives at once. */ gives: [2, 1, 1, 1] as BySteps,
+  /** How often a beast that has fallen has a hide on it worth taking, by its step; one of those who had a part in it finds it. Old ones and great ones always have one, for everybody. */ hide: [0.5, 0.3, 0.35] as readonly [number, number, number],
   /** When it is there again for whoever has taken it. With less one walks in a circle and never has to look any further. */ restMs: 25 * 60_000,
   /** Hours of fighting a made thing lasts. What takes longer to make lasts longer: a quarter of what one gathers goes into keeping what one has, at every step. */ lastsH: [8, 14, 24, 40] as BySteps,
   /** A day's share of a place of ours (shares.ts). */ share: 8,

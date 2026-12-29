@@ -87,7 +87,7 @@ def mountains(within):
     wall = 120 * smooth(0, 60, n) + np.maximum(n - 40, 0) * (0.26 + 0.42 * ridge) + 60 * smooth(0, 200, n) * ridge
     # Round a later land they come down in one great wall, and no higher right behind it than one can take in from below.
     wall = np.minimum(wall, 150 + 0.75 * np.maximum(-within, 0) * (0.6 + 0.8 * ridge))
-    return wall * smooth(6, -46, within)
+    return wall * smooth(6, -46, within), smooth(60, 150, n) * smooth(-60, -120, within)
 
 
 def countries(rivers):
@@ -289,7 +289,7 @@ def filled(h, rise, wet, inland, keep):
     return (h + (blur(full, 5, CELL) - h) * k).astype(np.float32)
 
 
-def no_traps(h):
+def no_traps(h):  # also after the crests have been closed (frontroads.py)
     """Hollows behind a crest and clefts into which one falls and never gets out again: raised to the lower of their rims."""
     for x, z, r in P.HOLLOWS:
         k = int(np.ceil(r / CELL)) * 2 + 1
@@ -350,7 +350,11 @@ def make():
     who = countries(rivers)
     g, within = beyond(ground())
     core = np.zeros_like(g)
-    rise = np.maximum(rock(np.zeros_like(g), core=core), mountains(within))
+    wall, sheer = mountains(within)
+    rise = np.maximum(rock(np.zeros_like(g), core=core), wall)
+    for x, z, r in S.SHEER:
+        win = box(x, z, r)
+        sheer[win] = np.maximum(sheer[win], smooth(r, r - 60, np.hypot(xs[win] - x, zs[win] - z)))
     # A stack is what is left of a cliff.
     stack = smooth(0, 4, isles) * (coast < isles)
     top = g + rise
@@ -358,7 +362,7 @@ def make():
     say('rock')
     # The sea: a strand where the land is low, a wall where it is high.
     under = np.where(inland > 0, 0.5 + 0.02 * inland, np.maximum(0.16 * inland, -9 + 0.045 * inland)) + 0.8 * w.noise(20, 60, 3) * smooth(4, -20, inland)
-    under = np.maximum(under, -34)
+    under = np.maximum(under - 7 * sheer * smooth(46, 14, inland), -34)
     reach = np.where(top < 9, 80, 9 + top / 2.1)
     reach = np.where(isles > coast, 7, reach)
     lip = 3 + 9 * smooth(-0.3, 0.3, w.noise(21, 130, 2))

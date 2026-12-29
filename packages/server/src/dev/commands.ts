@@ -1,3 +1,4 @@
+import { armyCommand } from './army.ts';
 import { craftCommand } from '../world/crafts/dev.ts';
 import { findCommand } from '../world/finds/dev.ts';
 import { GOODS, isUnder, type DevCommand, type OwnerDevCommand } from '@frontier/shared';
@@ -24,6 +25,7 @@ import { toPage } from './pageCommand.ts';
 import { runTownCommand } from './townCommands.ts';
 import { runWarCommand } from './warCommands.ts';
 import { runFrontCommand } from './frontCommands.ts';
+import { runLineCommand } from './lineCommands.ts';
 import { runHallCommand } from './hallCommands.ts';
 import { runMasterCommand, runTroubleCommand } from './troubleCommands.ts';
 import { frontGear } from '../world/frontline/gear/dev.ts';
@@ -54,11 +56,13 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: PlainDevComman
     case 'master': { const r = runMasterCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'trouble': { const r = runTroubleCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'hall': { const r = runHallCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
+    case 'line': { const r = runLineCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'node': case 'war': { const r = runFrontCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'ready': { const text = makeReady(world, p, cmd.level, cmd.tree, cmd.stay); restore(zoneOf(world, p), p); return note(p, text); }
     case 'page': { const r = toPage(world, p, cmd.n, cmd.land); if (r.ok) restore(zoneOf(world, p), p); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'event': return note(p, tryWayside(zoneOf(world, p), p, cmd.name) ?? tryPiece(zoneOf(world, p), p, cmd.name));
     case 'xp': setXpRate(p, cmd.factor); return note(p, `${cmd.factor} times the experience, until you leave.`);
+    case 'army': return note(p, armyCommand(zone, p, cmd.n, cmd.how));
     case 'speed': return note(p, hurry(p, cmd.factor).text);
     // Handled where it waits for its step: net/intents.ts.
     case 'fly': return;
