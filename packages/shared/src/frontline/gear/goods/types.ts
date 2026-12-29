@@ -14,5 +14,6 @@ export interface LandGoods {
   /** Whatever happens in one of these is this land's. */ readonly countries: readonly string[];
   /** Where the fourth step comes from, in words. */ readonly best: string;
   readonly beasts: readonly BeastRow[]; readonly old: readonly OldOne[];
+  /** What lies about in a country besides what is at home there: by country, ids out of `rows`, never the fourth step. */ readonly also?: Readonly<Record<string, readonly string[]>>;
   readonly rows: Readonly<Record<LandFamily, readonly [GoodRow, GoodRow, GoodRow, GoodRow]>>;
 }

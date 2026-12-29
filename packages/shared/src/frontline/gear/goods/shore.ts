@@ -2,7 +2,8 @@ import type { LandGoods } from './types.ts';
 
 /** What the Far Shore gives. Ids are saved with people's stores: never rename one. */
 export const SHORE_GOODS: LandGoods = {
-  land: 'shore', countries: ['f_strand', 'f_longgrass', 'f_bellows', 'f_underbough', 'f_shoulder', 'f_seat'],
+  land: 'shore', countries: ['f_strand', 'f_longgrass', 'f_bellows', 'f_underbough', 'f_shoulder', 'f_seat', 'f_teeth', 'f_fen', 'f_falls', 'f_drums', 'f_steps'],
+  also: { f_teeth: ['strand_iron', 'wreck_oak'], f_fen: ['red_flax', 'wreck_oak'], f_falls: ['bellows_iron', 'bough_wood', 'gale_pine'], f_drums: ['gate_iron', 'lantern_silk'], f_steps: ['gale_pine', 'lantern_silk', 'bark_cotton'], f_longgrass: ['strand_iron'] },
   best: 'On their captains and warlords, on beasts nobody comes home from, and a little of it round the High Seat',
   beasts: [
     { id: 'tide_goat', in: ['f_strand', 'f_longgrass'], herd: [3, 5], mild: true, draft: { name: 'Tide Goat', kind: 'swift', body: 'goat', tint: ['#8a8f8c', 0.3], abilities: ['e_trample'] } },
