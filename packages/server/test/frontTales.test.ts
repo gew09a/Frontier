@@ -136,6 +136,10 @@ function play(g: Game, t: TaleDef): void {
 }
 
 describe('every quest there is', () => {
+  it('leads to nothing that lies under a wall', () => {
+    const g = game(), col = g.zone.collision, bad = m.craft.CRAFT_NODES.filter((q) => q.zone === 'continent' && !Array.from({ length: 16 }, (_, i) => (i / 8) * Math.PI).some((a) => !m.s.lineOfSightBlocked(col, q.x + Math.sin(a) * 1.5, q.z + Math.cos(a) * 1.5, q.x, q.z)));
+    expect(bad.map((q) => `${q.id} at ${q.x}, ${q.z}`)).toEqual([]);
+  });
   it('leads whoever wants something rare to the camps before a captain, and to him when they are gone', () => {
     const g = game(), goal = m.s.TALES['tale:shore:keepsake' as keyof typeof m.s.TALES]!.goals[0]! as Parameters<typeof m.f.placeOfWar>[0], lead = () => m.f.placeOfWar(goal, m.f.frontNow(), g.f.plan.portal)!;
     const near = [...g.f.plan.nodes].filter((n) => n.lord).sort((a, b) => Math.hypot(a.captain.x - g.f.plan.portal.x, a.captain.z - g.f.plan.portal.z) - Math.hypot(b.captain.x - g.f.plan.portal.x, b.captain.z - g.f.plan.portal.z))[0]!;

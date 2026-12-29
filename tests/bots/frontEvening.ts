@@ -36,7 +36,7 @@ const BEGAN = Date.now(); let gone = 0, runs = 0;
 Date.now = () => BEGAN + runs * 86_400_000 + gone;
 
 function evening(times: string[]): { errand(by: Errand): boolean; done(): boolean } {
-  let busy = 0, over = false, prey: number | null = null, foot = 0;
+  let busy = 0, over = false, prey: number | null = null, foot = 0, at = '', tries = 0;
   return {
     done: () => over,
     errand({ a, lead, go, mark }) {
@@ -63,9 +63,9 @@ function evening(times: string[]): { errand(by: Errand): boolean; done(): boolea
       };
       const arrow = (): { x: number; z: number } | undefined => { const m = lead.messages.filter((q) => q.t === 'tales').at(-1); return m?.t === 'tales' ? m.log.find((o) => o.id === page.id)?.goals.find((o) => o.g === i) : undefined; };
       const dig = (id: string): boolean => {
-        const n = CRAFT_NODES.filter((q) => q.material.id === id && isGrown(p.crafts, q.id, Date.now()) && !p.crafts.taken?.[q.id]).sort((x, y) => far(x) - far(y))[0]; if (!n) { lead.halt(); return true; }
+        const to = arrow(), n = CRAFT_NODES.filter((q) => q.material.id === id && isGrown(p.crafts, q.id, Date.now()) && (!to || Math.hypot(q.x - to.x, q.z - to.z) < 6)).sort((x, y) => far(x) - far(y))[0]; if (process.env.TRACE && n && n.id !== at) { at = n.id; tries = 0; console.log(`      ${(now / 60000).toFixed(1)} for ${id}: ${n.id} ${Math.round(far(n))} m off, has ${p.inv.goods[id] ?? 0}`); } if (!n) { lead.halt(); return true; }
         if (far(n) > 1.7) { go(lead, n); return true; }
-        if (!stand()) return true; const e = [...zone.npcs.values()].find((q) => q.craft?.node?.id === n.id); if (e) interact(zone, p, e.id, now); return wait(500);
+        if (!stand()) return true; const e = [...zone.npcs.values()].find((q) => q.craft?.node?.id === n.id); if (e) interact(zone, p, e.id, now); if (process.env.TRACE && ++tries === 12) console.log(`      ${n.id}: ${e ? `there, ${far(e.move).toFixed(1)} m` : 'NOT THERE'}, ${JSON.stringify(lead.messages.filter((m) => m.t === 'notice').slice(-2))}`); return wait(500);
       };
       const goats = (): boolean => hunt((e) => e.mild, arrow() ?? { x: HOME.x + 260, z: HOME.z + 90 });
       const make = (pattern: string, family: Family): boolean => {
@@ -91,6 +91,6 @@ function evening(times: string[]): { errand(by: Errand): boolean; done(): boolea
   };
 }
 for (const cls of classes.split(',')) for (let seed = 1; seed <= Number(seeds); seed++) {
-  runs++; gone = 0; const times: string[] = [], e = evening(times), t = takeNode('1', { classes: [cls as ClassId], horns: 0 }, seed, { trace: !!process.env.TRACE, longestMin: 240, ...e, every: Number(process.env.EVERY ?? 30_000) }), p = t.arena.players[0]!.p;
+  runs++; gone = 0; const times: string[] = [], e = evening(times), t = takeNode('1', { classes: [cls as ClassId], horns: 0 }, seed, { trace: !!process.env.TRACE, longestMin: Number(process.env.MOST ?? 240), ...e, every: Number(process.env.EVERY ?? 30_000) }), p = t.arena.players[0]!.p;
   console.log(`${cls} seed ${seed}: ${e.done() ? 'all nine' : `stuck at "${PAGES[times.length]?.name}"`} after ${t.minutes.toFixed(1)} min, ${t.deaths} deaths, power ${finePowerOf(p.inv.gear)}, lowest ${Math.round(t.lowest * 100)}%\n   ${t.marks.join('\n   ')}`);
 }

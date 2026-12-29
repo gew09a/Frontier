@@ -333,7 +333,9 @@ function nowOf(zone: Zone, g: TaleGoal, from: { x: number; z: number }, p: Playe
 /** Where what somebody was sent to gather grows, or what has it on. Beyond a walk the place the quest names. */
 const WALK_M = 240, FLOCK_M = 90;
 const ANY_HIDE: readonly string[] = FRONT_MATERIALS.filter((m) => m.family === 'hide').map((m) => m.id);
-function growing(zone: Zone, p: PlayerEntity, g: Extract<TaleGoal, { t: 'gather' }>): Place[] {
+/** `home`: whoever wants it. In the second world what lies on the way back to him comes first: from one to the next nearest a newcomer would dig himself into the country of the Vhar. */
+const HOMEWARD = 0.7;
+function growing(zone: Zone, p: PlayerEntity, g: Extract<TaleGoal, { t: 'gather' }>, home: { x: number; z: number }): Place[] {
   const { x, z } = p.move, d = (o: { x: number; z: number }): number => Math.hypot(o.x - x, o.z - z), now = Date.now();
   // Meat is on whatever has a hide; and in the second world he is led to herds, not to what hunts them.
   const of = g.of.includes('game_meat') ? ANY_HIDE : g.of;
@@ -343,8 +345,9 @@ function growing(zone: Zone, p: PlayerEntity, g: Extract<TaleGoal, { t: 'gather'
     if (best) return [{ x: Math.round(best.home.x), z: Math.round(best.home.z), r: OF_THEM_M }];
     for (const f of HERD_AT) { const at = f(zone, of, x, z, FLOCK_M); if (at) return [at]; }
   } else {
-    const near = nodesNear(zone.def.id, x, z, WALK_M).filter((n) => g.of.includes(n.material.id) && isGrown(p.crafts, n.id, now)), all = near.length ? near : CRAFT_NODES.filter((n) => n.zone === zone.def.id && g.of.includes(n.material.id) && isGrown(p.crafts, n.id, now));
-    if (all.length) return [...all].sort((a, b) => d(a) - d(b)).slice(0, 3).map((n) => ({ x: round(n.x), z: round(n.z), r: 2.5 }));
+    const near = nodesNear(zone.def.id, x, z, WALK_M).filter((n) => g.of.includes(n.material.id) && isGrown(p.crafts, n.id, now)), all = near.length && !zone.front ? near : CRAFT_NODES.filter((n) => n.zone === zone.def.id && g.of.includes(n.material.id) && isGrown(p.crafts, n.id, now));
+    const far = zone.front ? (o: { x: number; z: number }): number => d(o) + HOMEWARD * Math.hypot(o.x - home.x, o.z - home.z) : d;
+    if (all.length) return [...all].sort((a, b) => far(a) - far(b)).slice(0, zone.front ? 1 : 3).map((n) => ({ x: round(n.x), z: round(n.z), r: 2.5 }));
   }
   const a = PLACES[g.area];
   return a ? [{ x: Math.round(a.x), z: Math.round(a.z), r: Math.round(a.r * 0.85) }] : [];
@@ -369,7 +372,7 @@ function placesOf(zone: Zone, p: PlayerEntity, t: TaleEntry): Place[] {
       for (const x of thingsOf(def, g.thing)) if (!gone.some((o) => Math.abs(o.x - x.x) < 0.3 && Math.abs(o.z - x.z) < 0.3)) out.push({ ...x, r: 2.5, g: i });
     } else if (g.t === 'make') { for (const s of zone.vale ? valeStations() : []) if (g.patterns.some((k) => patternOf(k)?.trade === s.trade)) out.push({ x: round(s.x), z: round(s.z), r: 2.5, g: i }); }
     else if (g.t === 'war') { const at = nowOf(zone, g, p.move, p) ?? placeOfWar(g, frontNow(), p.move, (id) => begunAt(p, id)); if (at) out.push({ ...at, g: i }); }
-    else if (g.t === 'gather') out.push(...growing(zone, p, g).map((o) => ({ ...o, g: i })));
+    else if (g.t === 'gather') out.push(...growing(zone, p, g, PEOPLE[enderOf(def, p.classId)]).map((o) => ({ ...o, g: i })));
     else { const at = placeOfGoal(def, g); if (at) out.push({ ...(nowOf(zone, g, p.move, p) ?? nextOfThem(zone, p, def, g, at) ?? at), g: i }); }
   });
   return out.sort((a, b) => d(a) - d(b)).slice(0, PLACES_MOST);
