@@ -1,0 +1,29 @@
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+
+/** Whoever is sent out on his first evening and does nothing but walk where the arrow points gets there on his own feet: over the real ground, between the real walls. */
+vi.hoisted(() => { (globalThis as { frontierWorld?: string }).frontierWorld = 'frontline'; });
+const load = async () => ({ s: await import('@frontier/shared'), c: await import('@frontier/shared/crafts'), f: await import('@frontier/shared/frontline'), g: await import('../src/ui/logic/route/guide.ts'), at: await import('../src/ui/logic/route/grounds.ts') });
+let m: Awaited<ReturnType<typeof load>>;
+interface P { x: number; z: number }
+beforeAll(async () => { m = await load(); (await import(/* @vite-ignore */ new URL('../../server/src/world/land.ts', import.meta.url).href) as { installRealLand(): void }).installRealLand(); }, 120_000);
+
+/** Metres he has walked; Infinity: he never gets there. As soon as he sees it the arrow points at the thing itself, and no longer along the way. */
+const SEEN_M = 80;
+function follow(from: P, to: P, near = 2.4): number {
+  const guide = m.g.createGuide(m.at.aldermarkGround()), world = m.s.collisionForZone(m.s.ZONES.continent), me = m.s.createMoveState(from.x, from.z, 0, world); let now = 1000, gone = 0, held = 0;
+  for (let i = 0; i < 9000; i++, now += m.s.INPUT_DT * 1000) {
+    const off = Math.hypot(to.x - me.x, to.z - me.z); if (off < near) return Math.round(gone);
+    let l: P = to; if (off > SEEN_M) { guide.work(50, now); l = guide.lead('t', me as never, 1, to, now); if (!guide.way('t')) continue; }
+    const dx = l.x - me.x, dz = l.z - me.z, d = Math.hypot(dx, dz) || 1, { x, z } = me;
+    m.s.stepMovement(me, { seq: i, mx: dx / d, mz: dz / d, yaw: Math.atan2(dx, dz), jump: held > 20 && i % 20 === 0, ability: null, target: null, dtMs: 50 } as never, m.s.PLAYER_SPEED, world);
+    const step = Math.hypot(me.x - x, me.z - z); gone += step; held = step < 0.05 ? held + 1 : 0;
+  }
+  return Infinity;
+}
+describe('the way the arrow leads', () => {
+  it('leads from the camp to everything a newcomer is sent for', () => {
+    const home = m.f.FRONT_PLAN.start, near = m.c.CRAFT_NODES.filter((n) => /wreck_oak|strand_iron/.test(n.id) && Math.hypot(n.x - home.x, n.z - home.z) < 520), rise = m.s.PLACES['front:shore.0_hill' as keyof typeof m.s.PLACES]!;
+    const all = [...near, { id: 'the rise', x: rise.x, z: rise.z }, ...m.f.COUNTERS.map((c, i) => ({ id: `counter ${i}`, x: c.x, z: c.z }))].map((n) => ({ id: n.id, air: Math.round(Math.hypot(n.x - home.x, n.z - home.z)), led: follow(home, n) }));
+    expect(all.length).toBeGreaterThan(18); expect(all.filter((o) => o.led > o.air * 1.6 + 60).map((o) => `${o.id}: ${o.led} m for ${o.air}`)).toEqual([]);
+  }, 240_000);
+});

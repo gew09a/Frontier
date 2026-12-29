@@ -18,5 +18,5 @@ export const SPOTS: readonly SpotRow[] = [
   { node: THRESHOLD, part: '_lamp', name: 'The Outermost Lamp', blurb: 'It goes out. Rufus says it is the wind.', ...LAMP, r: 10 },
   { node: THRESHOLD, part: '_round', name: 'Round the Portal', blurb: 'As far as one would go to look for a goat.', x: -2010, z: 560, r: 340 },
 ];
-/** Where three of theirs sit and look down at us: north, east and south. */
-export const COUNTERS: readonly { readonly x: number; readonly z: number }[] = [{ x: -1999, z: 215 }, { x: -1700, z: 650 }, { x: -2087, z: 864 }];
+/** Where three of theirs sit and look down at us: north, east and south. Everybody gets there on foot (client/test/front-way.test.ts), and nobody else sits beside them. */
+export const COUNTERS: readonly { readonly x: number; readonly z: number }[] = [{ x: -2071, z: 248 }, { x: -1759, z: 344 }, { x: -2263, z: 884 }];
