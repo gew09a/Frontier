@@ -178,7 +178,7 @@ def write(m, say):
         A[or_ // 2:or_ // 2 + N // 2 + 1, oc // 2:oc // 2 + N // 2 + 1] = q[::2, ::2]
         return A
 
-    sea = (m['inland'] < 70) & (h < 1.6) & (m['lake'] == 0)
+    sea = cv2.dilate(((m['inland'] < 110) & (h < np.where(m['inland'] < 45, 1.6, -0.2))).astype(np.uint8), np.ones((5, 5), np.uint8)) * (m['lake'] == 0) > 0
     sand = BIOMES.index('beach')
     maps = dict(crag=big(crag, 0), biomeA=big(a, sand), biomeB=big(b, sand), biomeW=big(wa, 255), region=big(np.where(m['inland'] > -30, who, 0), 0), lake=big(np.where(sea, 255, m['lake']), 255), calm=big(np.clip(235 * m['calm'], 0, 255), 0))
     sites = []

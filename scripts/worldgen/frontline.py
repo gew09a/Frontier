@@ -336,7 +336,7 @@ def ramps(h):
         x, z = Dr.curve(x, z, 4)
         s, y = H.along(x, z), at(h, x[[0, -1]], z[[0, -1]])
         win, d, _side, (lv,) = Dr.lie(w, x, z, [np.interp(s, [0, 14, s[-1] - 14, s[-1]], [y[0], y[0], y[1], y[1]])], 40)
-        h[win] += (lv - h[win]) * smooth(half + 7, half, d)
+        h[win] += (lv - h[win]) * smooth(half + 15, half, d)
         say(f'way up at {pts[1]}: {y[0]:.0f} to {y[1]:.0f} in {s[-1]:.0f} m')
     return h
 
