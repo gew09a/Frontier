@@ -1,5 +1,6 @@
 import { TIER_SHEET, onSheet } from '../caves/under.ts';
 import { WALL, type Collider } from '../world.ts';
+import { AT_HOME } from '../which.ts';
 import type { ZoneDef } from '../zones.ts';
 import { solidOf } from './fixtures.ts';
 import { buildGround, gateCollider, placed, sheetOfTier, type DungeonGround } from './ground.ts';
@@ -55,7 +56,7 @@ export const partyOf = (id: DungeonId): readonly [min: number, max: number] => D
 const NUMBER = ['none', 'one', 'two', 'three', 'four', 'five'] as const;
 export function meantFor(id: DungeonId): string {
   const [few, many] = partyOf(id), [low, high] = DUNGEONS[id].levels;
-  return `Levels ${low} to ${high}, for ${NUMBER[few]}${many > few ? ` to ${NUMBER[many]}` : ''}`;
+  return `${AT_HOME ? 'Levels' : 'Strength'} ${low} to ${high}, for ${NUMBER[few]}${many > few ? ` to ${NUMBER[many]}` : ''}`;
 }
 
 const grounds = new WeakMap<DungeonDef, DungeonGround>();

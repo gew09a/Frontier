@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { DUNGEONS, isDungeon } from '@frontier/shared';
 import { block, join, tube, xf, type V3 } from '../../../materials/geo/index.ts';
 import { toonBatchMaterial } from '../../../materials/index.ts';
 import { iron, stone, timber, type Detail } from '../carpentry.ts';
@@ -28,7 +29,9 @@ function plainFront(_v = 0, _d: Detail = 0): Prop {
     part(join(...[-1, 1].map((s) => xf(block(0.2, 2.9, 0.24, { y0: 0 }), { p: [s * 1.45, 0, 0.1] }))), timber), part(xf(block(3.1, 0.12, 0.2), { p: [0, 2.7, 0.2] }), iron),
   ];
 }
-export const frontDrawn = (id: string, d: Detail = 0): Prop => (FRONTS_DRAWN[id] ?? plainFront)(0, d);
+/** A hall of the second world stands behind the front of another. */
+const likeWhich = (id: string): string => (isDungeon(id) ? DUNGEONS[id].front ?? id : id);
+export const frontDrawn = (id: string, d: Detail = 0): Prop => (FRONTS_DRAWN[likeWhich(id)] ?? plainFront)(0, d);
 
 const made = new Map<string, THREE.BufferGeometry>();
 const shape = (id: string, d: Detail): THREE.BufferGeometry => { const key = `${id}:${d}`; let g = made.get(key); if (!g) made.set(key, g = loosened(propGeometry(frontDrawn(id, d)))); return g; };

@@ -3,6 +3,7 @@ import { forget, stirUp, tierAt } from './alert.ts';
 import { between, roll } from './dice.ts';
 import type { ItemInstance } from '../items/types.ts';
 import { NO_ARMOURY, lay, used } from './gear/armoury.ts';
+import { plentyAt, type Gifts } from './halls/gifts.ts';
 import type { News } from './news.ts';
 import { leftToGo, linkBetween, linksOf, roadsFrom, route } from './paths.ts';
 import { ROUSE, cameIn, rouse, type Rousing } from './places/alarm.ts';
@@ -94,7 +95,7 @@ function theirs(s: Step, id: NodeId, n: NodeWar): void {
   // Behind the last land we know of there is more of their country; everywhere else whoever comes has to march (reinforce).
   else if (seatAt(s, id) && aheadOf(s.plan, landOf(id)).length === 0) w.budget[id] = Math.min(WAR.troops.most[ring]!, have + (WAR.troops.perHour * dt) / 3_600_000);
   // People go in groups: half of those who are on are thought to come here.
-  const quiet = now - n.stirredAt > WAR.camp.rallyAfter, full = Math.round(campMen(ring, tierAt(s.plan, w, id), 1 + (Math.max(1, w.online) - 1) / 2) * fedBy(s.plan, w, id));
+  const quiet = now - n.stirredAt > WAR.camp.rallyAfter, full = Math.round(campMen(ring, tierAt(s.plan, w, id), 1 + (Math.max(1, w.online) - 1) / 2) * fedBy(s.plan, w, id) * plentyAt(w, id));
   callOut(s, id, n);
   const stands = n.captain === 'hidden' && ring >= 2 && stillStand(s.plan, w, id) > 0;
   for (const [i, c] of n.camps.entries()) {
@@ -407,7 +408,7 @@ function attack(s: Step): void {
     if (!from) continue;
     const tier = tierNow(from);
     if (roll(w) >= WAR.attack.perMinute[tier] * (night ? 0.5 : 1)) continue;
-    const people = Math.max(1, w.online), men = Math.min(Math.floor(w.budget[from]! * WAR.attack.share * force(w)), Math.round(WAR.attack.men[tier] * (0.75 + Math.min(12, people) * WAR.attack.perPerson)));
+    const people = Math.max(1, w.online), men = Math.min(Math.floor(w.budget[from]! * WAR.attack.share * force(w)), Math.round(WAR.attack.men[tier] * (0.75 + Math.min(12, people) * WAR.attack.perPerson) * plentyAt(w, from)));
     if (men < 3) continue;
     launch(s, from, to, men);
     return;
@@ -437,6 +438,7 @@ export type Deed =
   /** Somebody in the place itself, and not in a camp before it, is fighting or has fallen: they ring the bell. */ | { t: 'bell'; node: NodeId }
   /** Trouble behind the lines (incidents/): so many come at a banner of ours out of a place of the wild; so much of what lies there is gone; and which places have such a door at their back. */
   | { t: 'breach'; node: NodeId; men: number; by: string } | { t: 'robbed'; node: NodeId; n: number } | { t: 'behind'; nodes: readonly NodeId[] }
+  /** What the halls give them just now (halls/). */ | { t: 'gifts'; gifts: Gifts }
   | { t: 'wake'; node: NodeId; to: NodeWar['ready'] } /** A column has come to the main place of a land, or so it seems. */ | { t: 'pitch'; node: NodeId }
   | { t: 'phase'; node: NodeId; to: NodeWar['phase'] } | { t: 'attack'; to: NodeId; men?: number } | { t: 'alert'; n: number; /** Everywhere, if none is named. */ land?: LandId } | { t: 'raid'; convoy?: number };
 
@@ -511,6 +513,7 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
     case 'raid': { const c = d.convoy === undefined ? w.convoys.find((o) => o.ours && !o.ambush) : w.convoys.find((o) => o.id === d.convoy); if (c?.ours) c.ambush = { at: Math.min(c.length - 20, c.at + 25), men: 3, from: c.via[0]!, out: false }; break; }
     case 'breach': { const n = w.nodes[d.node]; if (!isOurs(n) || n.phase === 'contested' || ringOf(s, d.node) === 0 || d.men < 1) break; Object.assign(n, { phase: 'contested', since: now, until: null, contest: { why: 'keeping', planted: true, wave: 1, of: 1, left: Math.round(d.men), nextAt: now + WAR.waves.every, hold: 1, from: [], by: d.by } } satisfies Partial<NodeWar>); news.push({ t: 'planted', node: d.node, why: 'keeping' }); break; }
     case 'robbed': { const n = w.nodes[d.node]; spend(n.goods, Math.min(total(n.goods), d.n)); break; }
+    case 'gifts': w.gifts = d.gifts; break;
     case 'behind': if (d.nodes.length) w.behind = [...d.nodes]; else delete w.behind; break;
     case 'pitch': { const n = w.nodes[d.node]; if (n.phase === 'enemy' && seatAt(s, d.node)) { n.answer = { nextAt: now + 60_000, column: -1 }; cameToCamp(s, d.node, -1); } break; }
     case 'bell': { const n = w.nodes[d.node]; if (n.phase !== 'enemy') break; n.alert = Math.max(n.alert, ROUSE.warnAt); stirUp(plan, w, d.node, WAR.alert.man, now); rouse(rousing(s), d.node, n); break; }

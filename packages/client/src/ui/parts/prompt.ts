@@ -1,6 +1,7 @@
 import { div, shownOf, textOf } from '../dom.ts';
 import { openTools } from '../../game/tools.ts';
 import { meantFor, spoilsWords } from '@frontier/shared';
+import { hallAtDoor } from '../frontline/halls.ts';
 import { promptText } from '../logic/quests.ts';
 import { doorOf, goingIn } from '../logic/dungeonDoor.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -30,7 +31,7 @@ export function createPrompt(ui: Ui): Part {
       text(tool ? tool.goal.doing : promptText(e));
       const door = doorOf(e.def);
       subShown(door !== null);
-      if (door) sub(`${meantFor(door)}\n${spoilsWords(goingIn(state.party, door, e))}`);
+      if (door) sub(`${hallAtDoor(state.halls, door, now) ?? meantFor(door)}\n${spoilsWords(goingIn(state.party, door, e))}`);
     },
   };
 }

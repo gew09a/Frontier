@@ -39,6 +39,7 @@ export function readSlash(line: string): Slash | null {
     case 'town': return readTown(words);
     case 'hold': return readHold(words);
     case 'trouble': return AT_HOME ? bad('There is such trouble only in The Crossing.') : readTrouble(words);
+    case 'hall': return AT_HOME ? bad('There are such halls only in The Crossing.') : readHall(words);
     case 'node': case 'war': return AT_HOME ? bad('There is such a war only in The Crossing.') : name.toLowerCase() === 'node' ? readNode(words) : readFront(words);
     default: return readGearSlash(name.toLowerCase(), words) ?? bad(`There is no /${name}. /help lists what there is.`);
   }
@@ -68,6 +69,13 @@ function readTrouble(words: readonly string[]): Slash {
   const what = TROUBLE_DEEDS.find((d) => d === (words[0]?.toLowerCase() ?? 'list')), id = words[1]?.toLowerCase().replace(/[^a-z0-9_:.-]/g, '-').slice(0, 64), n = Number(words[2]);
   if (!what || (what === 'open' && !id)) return bad('/trouble takes list, open rift|den|ruin [stage 0 to 2], goto, grow, breach, end [number], or soon');
   return { t: 'dev', cmd: { k: 'trouble', do: what, ...(id ? { id } : {}), ...(words[2] !== undefined && n >= 0 && n <= 9 ? { n: Math.round(n) } : {}) } };
+}
+const HALL_DEEDS = ['list', 'goto', 'in', 'clear', 'warm', 'break', 'mend'] as const;
+/** `/hall goto`, `/hall in`, `/hall clear 3`: the nearest one, or the one named. */
+function readHall(words: readonly string[]): Slash {
+  const what = HALL_DEEDS.find((d) => d === (words[0]?.toLowerCase() ?? 'list')), n = words.map(Number).find((v) => v >= 1 && v <= 99), id = words.slice(1).find((w) => !Number.isFinite(Number(w)))?.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 64);
+  if (!what) return bad('/hall takes list, goto, in, clear [how often], warm, break or mend, and the name of one if it is not the nearest');
+  return { t: 'dev', cmd: { k: 'hall', do: what, ...(id ? { id } : {}), ...(n ? { n: Math.round(n) } : {}) } };
 }
 /** `/war alert 60`, `/war fast 10`, `/war raid`, `/war attack 8 Gull Stair`, `/war goods 20`, `/war reset`. */
 function readFront(words: readonly string[]): Slash {

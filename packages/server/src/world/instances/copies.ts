@@ -1,4 +1,4 @@
-import { DOORSTEP_M, DUNGEONS, ZONES, playedOf, isDungeon, mulberry32, siteById, type DungeonId, type ZoneId } from '@frontier/shared';
+import { DOORSTEP_M, DUNGEONS, ZONES, doorPlace, playedOf, isDungeon, mulberry32, type DungeonId, type ZoneId } from '@frontier/shared';
 import type { PlayerEntity } from '../../sim/entities.ts';
 import type { World } from '../../sim/world.ts';
 import { createZone, type Zone } from '../../sim/zone.ts';
@@ -92,7 +92,7 @@ export function doorTo(w: World, p: PlayerEntity, dungeon: DungeonId): { zone: Z
 
 /** In front of the entrance on the continent; where that is not loaded, wherever they came from. */
 export function doorstep(w: World, dungeon: DungeonId, p: PlayerEntity): NonNullable<PlayerEntity['outside']> {
-  const site = w.zones.has('continent') ? siteById(DUNGEONS[dungeon].site) : undefined;
+  const site = w.zones.has('continent') ? doorPlace(dungeon) : undefined;
   if (site && p.zoneId === 'continent') return { zone: 'continent', x: site.x + Math.sin(site.yaw) * DOORSTEP_M, z: site.z + Math.cos(site.yaw) * DOORSTEP_M, yaw: site.yaw };
   return { zone: p.zoneId, x: p.move.x, z: p.move.z, yaw: p.move.yaw };
 }
