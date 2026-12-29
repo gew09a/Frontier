@@ -132,7 +132,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
   // ── The whole of them ───────────────────────────────────────────────────────
   let deaths = 0, wipes = 0, lowest = 1, kills = 0, phase = '', resting = false, prey: EnemyEntity | null = null, said = 0, wagonM = 0, besideS = 0, last: { x: number; z: number } | null = null, slain = new Set<number>(), cap = '', nearly = 0, called = 0;
   /** Together, and not on top of each other: whoever goes first is followed at a few steps. */
-  const follow = (lead: SimPlayer, near = 4): void => { up().filter((s) => s !== lead).forEach((s, i) => { const at = { x: lead.p.move.x + Math.sin(i * 2.4) * 2.4, z: lead.p.move.z + Math.cos(i * 2.4) * 2.4 }; if (between(s.p.move, lead.p.move) > 60 && byRoad(s, id, 60)) return; if (between(s.p.move, at) > near) go(s, at); else s.halt(); }); };
+  const follow = (lead: SimPlayer, near = 4): void => { up().filter((s) => s !== lead).forEach((s, i) => { const at = { x: lead.p.move.x + Math.sin(i * 2.4) * 2.4, z: lead.p.move.z + Math.cos(i * 2.4) * 2.4 }; if (between(s.p.move, lead.p.move) > 60) { if (byRoad(s, id, 60)) return; /* He has woken up far away and is on his way back: they wait for him, instead of looking for a way to him through a mountain. */ if (between(s.p.move, d) < between(lead.p.move, d)) { s.halt(); return; } } if (between(s.p.move, at) > near) go(s, at); else s.halt(); }); };
   const together = (): boolean => { const l = up()[0]; return !!l && up().every((s) => between(s.p.move, l.p.move) < 26); };
   const horns = crew.horns ?? (team.length <= 2 ? 1 : 0);
   /** Before a fight they call for help, and whoever has fallen for them is not left lying. True: busy with that. */
