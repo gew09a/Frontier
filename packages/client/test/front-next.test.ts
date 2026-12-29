@@ -1,0 +1,26 @@
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+
+/** Whom the arrow leads to when nobody has asked for anything yet. The world has to be named before the first module of the game is loaded. */
+vi.hoisted(() => { (globalThis as { frontierWorld?: string }).frontierWorld = 'frontline'; });
+const load = async () => ({ next: (await import('../src/ui/frontline/next.ts')).nextOnTheShore, f: await import('@frontier/shared/frontline'), s: await import('@frontier/shared') });
+let m: Awaited<ReturnType<typeof load>>;
+beforeAll(async () => { m = await load(); }, 60_000);
+const none = { log: [], done: new Set<string>() }, at = (id: string) => m.s.PEOPLE[id as keyof typeof m.s.PEOPLE]!;
+
+describe('whom the arrow leads to on the Far Shore', () => {
+  it('is the captain first, and page after page from there', () => {
+    const pages = m.f.FRONT_TALES.filter((t) => t.page !== undefined).sort((a, b) => a.page! - b.page!), start = m.f.FRONT_PLAN.start;
+    expect(m.next(none, 'mage', start.x, start.z)?.id).toBe(pages[0]!.id);
+    expect(m.next({ log: [], done: new Set(pages.slice(0, 3).map((t) => t.id)) }, 'mage', start.x, start.z)?.id).toBe(pages[3]!.id);
+  });
+  it('then whoever sends one to the next place, not the lookout who lies before it, and never a board', () => {
+    const done = new Set(m.f.FRONT_TALES.filter((t) => t.page !== undefined).map((t) => t.id)), wil = at('shore:wil'), t = m.next({ log: [], done }, 'warrior', wil.x, wil.z)!;
+    expect(t.giver).toBe('front:captain'); expect(t.front!.board).toBeUndefined(); expect(t.goals.every((g) => g.t === 'talk')).toBe(true);
+    // Once one has been sent, or has found him by oneself, he is the next.
+    expect(m.next({ log: [], done: new Set([...done, t.id]) }, 'warrior', wil.x, wil.z)?.giver).toBe('shore:wil');
+  });
+  it('is nobody while there is something in hand', () => {
+    const done = new Set(m.f.FRONT_TALES.filter((t) => t.page !== undefined).map((t) => t.id));
+    expect(m.next({ log: [{ id: 'tale:shore:camps_2', status: 'active', parts: [0], goals: [] }], done }, 'warrior', 0, 0)).toBeNull();
+  });
+});

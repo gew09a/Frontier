@@ -103,7 +103,7 @@ const merge = (older: Pending, newer: Pending): Pending => ({
   contributions: newest(older.contributions, newer.contributions), modifiers: newer.modifiers ?? older.modifiers, rewards: newest(older.rewards, newer.rewards), history: newest(older.history, newer.history), audits: newest(older.audits, newer.audits),
   decisions: newest(older.decisions, newer.decisions), towns: newest(older.towns, newer.towns), gone: new Set([...older.gone, ...newer.gone]), deeds: newest(older.deeds, newer.deeds), folk: newest(older.folk, newer.folk), holds: newest(older.holds, newer.holds), marches: newer.marches ?? older.marches,
   // Both hands full: the newest of every node, the newest list of the road, and all that has happened.
-  front: older.front && newer.front ? { ...older.front, ...newer.front, nodes: { ...older.front.nodes, ...newer.front.nodes }, history: [...older.front.history ?? [], ...newer.front.history ?? []], ...(newer.front.convoys ?? older.front.convoys ? { convoys: newer.front.convoys ?? older.front.convoys! } : {}) } : newer.front ?? older.front,
+  front: older.front && newer.front ? { ...older.front, ...newer.front, nodes: { ...older.front.nodes, ...newer.front.nodes }, history: [...older.front.history ?? [], ...newer.front.history ?? []], ...(older.front.caches ? { caches: [...older.front.caches, ...newer.front.caches ?? []] } : {}), ...(newer.front.convoys ?? older.front.convoys ? { convoys: newer.front.convoys ?? older.front.convoys! } : {}) } : newer.front ?? older.front,
 });
 
 export function createWorldSaver({ db, rows, saver, world, log, flushCountersMs = FLUSH_COUNTERS_MS }: WorldSaverOptions): WorldSaver {

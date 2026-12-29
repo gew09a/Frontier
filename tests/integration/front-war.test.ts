@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { WireNode } from '@frontier/shared/frontline';
 import { createBot } from '../bots/client.ts';
 import { cleanup, createDatabase, ready, spawnServer, sql, until } from './support.ts';
+import { FRONT_PLAN, idsOf, type WireNode, type WireTrouble } from '@frontier/shared/frontline';
+
+const ALL = idsOf(FRONT_PLAN).length;
 
 /** The war for the Far Shore outlives the server: who has what, wagons on the road, and what has happened. */
 const both = { SECOND_WORLD: '1', START_ZONE: 'sandbox', DEV_COMMANDS: '1' };
@@ -17,13 +19,18 @@ describe('the war for the Far Shore', () => {
       return { bot, node: (id) => nodes().get(id), known: () => nodes().size, roads: () => bot.messages.filter((m) => m.t === 'convoys').at(-1)?.list.map((c) => c.kind) ?? [] };
     };
     const one = await join(http);
-    await until('the nine of them', () => one.known() === 9);
+    await until('all of them', () => one.known() === ALL);
     expect(one.node('shore.0')!.phase).toBe('front'); expect(one.node('shore.1')!.phase).toBe('enemy');
     one.bot.send({ t: 'dev', cmd: { k: 'node', do: 'phase', to: 'front', id: 'shore.1' } });
     one.bot.send({ t: 'dev', cmd: { k: 'war', do: 'attack', id: 'shore.1', n: 7 } });
     await until('them to march', () => one.node('shore.1')!.phase === 'front' && one.roads().includes('warband'));
     await until('it to be written down', async () => (await sql(db, "select state ->> 'phase' as phase from frontline.front_nodes where id = 'shore.1'"))[0]?.phase === 'front' && (await sql(db, 'select id from frontline.front_convoys')).length === 1, 30_000);
     expect((await sql(db, "select text from frontline.front_history where kind = 'front'")).length).toBe(1);
+    // Trouble behind the lines is written down with it.
+    const ills = (m: readonly { t: string }[]): readonly WireTrouble[] => (m.filter((o) => o.t === 'trouble').at(-1) as { list?: WireTrouble[] } | undefined)?.list ?? [];
+    one.bot.send({ t: 'dev', cmd: { k: 'trouble', do: 'open', id: 'rift', n: 1 } });
+    await until('a tear to be there', () => ills(one.bot.messages).length === 1);
+    await until('the tear to be written down', async () => (await sql(db, "select jsonb_array_length(state -> 'list') as n from frontline.front_trouble"))[0]?.n === 1, 30_000);
     // Somebody has been asked for something, and has said yes.
     const log = (m: readonly { t: string }[]): string => JSON.stringify((m.filter((o) => o.t === 'tales').at(-1) as { log?: { id: string }[] } | undefined)?.log?.map((o) => o.id) ?? []);
     one.bot.send({ t: 'dev', cmd: { k: 'tale', id: 'tale:shore:muster', state: 'active' } });
@@ -33,8 +40,9 @@ describe('the war for the Far Shore', () => {
     const b = await ready(spawnServer({ DATABASE_URL: db, ...both }));
     await until('the second world to answer again', () => fetch(`${b.http}/frontline/api/config`).then((r) => r.status === 200, () => false), 90_000);
     const two = await join(b.http);
-    await until('the nine of them again', () => two.known() === 9);
+    await until('all of them again', () => two.known() === ALL);
     expect(two.node('shore.1')).toMatchObject({ phase: 'front', gro: 1 }); expect(two.roads()).toContain('warband');
+    await until('the tear to be there still', () => ills(two.bot.messages).length === 1); expect(ills(two.bot.messages)[0]).toMatchObject({ kind: 'rift', stage: 1 });
     await until('the quest to be there still', () => log(two.bot.messages).includes('tale:shore:muster'));
     expect((await sql(db, "select count(*)::int as n from frontline.quarantine"))[0]!.n).toBe(0);
   }, 240_000);
