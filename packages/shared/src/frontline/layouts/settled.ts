@@ -65,7 +65,16 @@ export function settled(s: Desk, ring: Ring, first: boolean): void {
   }
   // Round it, a few steps back, never one like the next, and closer on one side than on the other.
   const about = (list: readonly Heap[], when: When, a0: number, near: number, most: number): void => { let k = 0; for (let i = 0; i < 40 && k < most; i++) { const a = a0 + i * 0.41 + s.dice(-0.12, 0.12), p = round(b, a, near + s.dice(0, 1) ** 1.5 * 7), yaw = a + Math.PI + s.dice(-0.2, 0.2), had = s.items.length; if (!free({ ...p, yaw, hx: 1.3, hz: 1 }, 0.5, 1.1)) continue; lay(list[k % list.length]!, { ...p, yaw }, when); if (s.items.length > had) k++; } };
-  about(SQUARE, from(2), b.yaw + 0.9, 10.5, first ? 5 : 3); about(LANDED, first ? from(1) : (v) => v.ours && v.growth >= 1 && v.growth < 3, b.yaw + 2.4, first ? 11 : 9.8, first ? 9 : 4); if (!first) about(LANDED.slice(3), only(3), b.yaw - 1.4, 12, 3);
+  about(SQUARE, from(2), b.yaw + 0.9, 10.5, first ? 5 : 3); if (!first) watch(); const early: When = (v) => v.ours && v.growth >= 1 && v.growth < 3; about(LANDED, first ? from(1) : early, b.yaw + 2.4, first ? 11 : 9.8, first ? 9 : 5); if (!first) { about([...DROPPED.slice(1, 4), ...LANDED.slice(3)], only(1), b.yaw + 4, 10.5, 5); about(LANDED.slice(3), only(3), b.yaw - 1.4, 12, 3); }
+  /** The first evening: whoever held the banner sits down where he can see it. */
+  function watch(): void {
+    for (let i = 0; i < 40; i++) {
+      const a = b.yaw + 0.6 + i * 2.4, o = round(b, a, 10.5 + i * 0.16), yaw = atan2(b.x - o.x, b.z - o.z), q: Box = { ...o, yaw, hx: 2.7, hz: 2.7 }; if (!free(q, 0.3, 1)) continue; const at = { ...o, yaw }; s.boxes.push(q);
+      s.set('campfire', o, 0, from(1)); s.things.push({ it: { key: 'hearth.watch', kind: 'fire', of: 'us', x: o.x, z: o.z, yaw: 0 }, when: from(1) }); for (const k of [-1, 1]) s.set('bench', by(at, k * 2, -0.2), yaw - k * 1.45, from(1)); s.set('log_pile', by(at, 0.2, -2.3), yaw + 0.1, from(1), 0.7);
+      (['folk_corporal', 'folk_farmer', 'folk_huntress'] as const).forEach((look, k) => { const p = by(at, [-1.15, 1.2, 0.3][k]!, [0.9, 0.7, 1.75][k]!); s.people.push({ it: { key: `watch.fire.${k}`, look, x: p.x, z: p.z, yaw: atan2(o.x - p.x, o.z - p.z), doing: k === 2 ? 'warm' : 'sit' }, when: from(1) }); });
+      s.yards.push({ it: { x: o.x, z: o.z, r: 3.4, grade: 0.38 }, when: from(1) }); return;
+    }
+  }
   // Light, where people walk after dark: by the gates and about the middle.
   s.part('lamps'); let lit = 0; for (let i = 0; i < 24 && lit < (first ? 5 : 4); i++) { const p = round(b, b.yaw + 0.5 + i * 1.32, 9.2 + (i % 3) * 1.3), q: Box = { ...p, yaw: 0, hx: 0.3, hz: 0.3 }; if (free(q, 0.7, 0.9)) { s.set('lamp_post', p, atan2(b.x - p.x, b.z - p.z), from(first ? 1 : 2)); s.boxes.push(q); lit++; } }
 }
