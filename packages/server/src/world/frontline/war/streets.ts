@@ -52,6 +52,8 @@ function flee(f: FrontWar, e: EnemyEntity, node: NodeId, stage: Stage | null, wa
   const had = f.foes.get(e.id); f.foes.set(e.id, { t: 'flee', node, stage, to: way.at(-1)!, since: had?.t === 'flee' ? had.since : zone.now });
 }
 const byKey = (f: FrontWar, id: NodeId, keys: ReadonlySet<string>): EnemyEntity[] => [...f.zone.enemies.values()].filter((e) => { const q = e.state === 'dead' ? null : frontSpawn(e.slot?.spawn); return q !== null && q.front === id && keys.has(q.key); });
+/** A quarter has broken: whoever still stood in it runs to him who commands, and is not seen again. */
+export function giveWay(f: FrontWar, s: Site, keys: readonly string[]): void { const c = nodeOf(f.plan, s.id).captain; for (const e of byKey(f, s.id, new Set(keys))) flee(f, e, s.id, null, wayTo(f, e.move, c)); }
 /** The last ones of a camp before the walls (people.ts, roster). */
 export function runForTheGate(f: FrontWar, s: Site, keys: readonly string[]): void { if (f.war.nodes[s.id].phase === 'enemy') for (const e of byKey(f, s.id, new Set(keys))) flee(f, e, s.id, Math.min(2, f.war.nodes[s.id].siege?.won ?? 0) as Stage, wayTo(f, e.move, gateOf(f, s.id, -2))); }
 
@@ -59,7 +61,7 @@ export function runForTheGate(f: FrontWar, s: Site, keys: readonly string[]): vo
 export function streetRoster(f: FrontWar, s: Site): string {
   const n = f.war.nodes[s.id], q = n.phase === 'enemy' ? n.siege : undefined;
   if (!q) { s.streets.length = 0; return ''; }
-  const t = townOf(s), seen = s.layout !== null && nearestTo(f.zone, nodeOf(f.plan, s.id).banner.x, nodeOf(f.plan, s.id).banner.z) < SEEN_M;
+  const t = townOf(s), seen = s.layout !== null && [nodeOf(f.plan, s.id).banner, ...s.layout.stages].some((o) => nearestTo(f.zone, o.x, o.z) < SEEN_M);
   q.stages.forEach((c, k) => {
     const men = Math.ceil(c.men), list = s.streets[k];
     if (!list || (!seen && !isBegun(q))) { s.streets[k] = Array.from({ length: men }, () => true); return; }
@@ -110,7 +112,7 @@ export function tendPush(f: FrontWar, s: Site): void {
   for (const [id, r] of f.foes) if (r.t === 'push' && r.node === s.id) { const e = zone.enemies.get(id); if (!e) { f.foes.delete(id); continue; } if (e.state === 'dead') continue; if (!push || push.until === null) { f.foes.delete(id); leaveHim(f, e); } else men.push(e); }
   if (!push || push.until === null || !s.layout) return;
   const to = s.layout.stages[push.stage], c = nodeOf(plan, s.id).captain, next = s.layout.stages[push.stage + 1] ?? { x: c.x - Math.sin(c.yaw) * 11, z: c.z - Math.cos(c.yaw) * 11 }; if (!to || nearestTo(zone, to.x, to.z) > SEEN_M) return;
-  const tier = tierAt(plan, f.war, s.id), level = levelOf(plan, s.id, tier), want = Math.ceil(push.men), kinds: readonly Parameters<typeof foeFor>[0][] = f.war.online <= 2 ? ['foot'] : muster(tier, Math.max(2, want), false), door = nearestTo(zone, next.x, next.z) > 16 ? next : doorNear(f, s, next) ?? next; let way: Pt[] | null = null;
+  const tier = tierAt(plan, f.war, s.id), level = levelOf(plan, s.id, tier), want = Math.ceil(push.men), kinds = muster(tier, Math.max(2, want), false), door = nearestTo(zone, next.x, next.z) > 16 ? next : doorNear(f, s, next) ?? next; let way: Pt[] | null = null;
   for (let i = men.length; i < want; i++) {
     const a = Math.atan2(to.x - door.x, to.z - door.z), r = ((i % 3) - 1) * 1.8, b = Math.floor(i / 3) * 1.9, x = door.x + Math.cos(a) * r - Math.sin(a) * b, z = door.z - Math.sin(a) * r - Math.cos(a) * b;
     const e = createEnemy(zone.nextId(), ENEMIES[foeFor(kinds[i % kinds.length]!, level, luckOf(`${s.id}:push${push.stage}:${i}`)) as EnemyId], level, x, z, a, 0, null, zone.collision);

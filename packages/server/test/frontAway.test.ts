@@ -35,7 +35,7 @@ describe('what somebody reads who has been away', () => {
     const w = newWar(FRONT_PLAN, 0, 1);
     expect(frontRuns(FRONT_PLAN, w)).toBe('The front runs at Threshold.');
     for (const id of ['shore.1', 'shore.2'] as const) w.nodes[id].phase = 'front';
-    expect(frontRuns(FRONT_PLAN, w)).toBe('The front runs at Gull Stair and Red Meadow.');
+    expect(frontRuns(FRONT_PLAN, w)).toBe('The front runs at Threshold, Gull Stair and Red Meadow.');
   });
 });
 describe('what is called out when the head of a place falls', () => {

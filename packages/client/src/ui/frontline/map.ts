@@ -6,6 +6,7 @@ import type { FrontView, NodeNow } from '../../contracts.ts';
 import { powerTag } from '../parts/rating.ts';
 import type { Ui } from '../ui.ts';
 import { boxOf, frontRuns, groundsOf, type Grid, type Side } from './theatre.ts';
+import { createOutposts } from './outposts.ts';
 import { PHASE_WORDS, boardOf, convoyAt, convoyLine, convoyName, isOurs, nodeName } from './words.ts';
 
 /** The war on the map: who has what, where the front runs, what is being loaded, and everybody on the road where he is by now. */
@@ -38,6 +39,7 @@ export function createFrontLayer(ui: Ui, sheet: HTMLElement, before: Element, pi
     return { d, el, art, sub, key: '' };
   });
   const parties = new Map<number, HTMLElement>(), known = (id: LandId): boolean => state.front?.lands.find((l) => l.id === id)?.mode !== 'far';
+  const outposts = createOutposts(ui, pins, known);
   // From afar: each land by its name, whose it is, and how much of it.
   const lands = FRONT_PLAN.lands.map((l) => {
     const el = h('button', 'land__mark land__whole', pins, { type: 'button', tabindex: '-1', 'aria-label': l.name }), name = div('land__name', el, l.name), sub = div('land__now', el), box = boxOf([l.id]);
@@ -65,6 +67,7 @@ export function createFrontLayer(ui: Ui, sheet: HTMLElement, before: Element, pi
     refresh() {
       const f = state.front;
       if (!f) return;
+      outposts.refresh();
       for (const m of marks) {
         const n = f.nodes.get(m.d.id); if (!n) continue;
         const ours = isOurs(n), word = n.fight ? (n.keeping ? 'under attack' : n.fight.planted ? 'banner under attack' : 'no banner yet') : n.phase === 'staging' ? (n.load?.convoy == null ? 'wagons loading' : 'wagons on the road') : n.phase === 'enemy' && n.cap === 'out' ? 'captain out' : n.phase === 'enemy' && n.street?.won ? `${n.street.won} of 3 streets ours` : '', key = `${ours}${n.phase}${word}`;
@@ -81,6 +84,7 @@ export function createFrontLayer(ui: Ui, sheet: HTMLElement, before: Element, pi
       const f = state.front, now = performance.now(), afar = k < far;
       for (const q of lands) { const x = toX(q.x), y = toY(q.z); q.el.hidden = !f || !inside(x, y) || !(afar || !known(q.l.id)); q.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }
       for (const m of marks) { const x = toX(m.d.x), y = toY(m.d.z); m.el.hidden = !f || !inside(x, y) || !known(landOf(m.d.id)); m.el.classList.toggle('is-small', afar); m.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
+      outposts.place(toX, toY, !f || afar, inside);
       const there = new Set<number>();
       for (const c of f?.convoys ?? []) {
         there.add(c.id);

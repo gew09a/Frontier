@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FRONT_PLAN, TROUBLES, TROUBLE_PACE, advance, advanceTrouble, breached, deed, foesAt, newWar, noTrouble, openings, sayTrouble, stageNow, troubleDeed, troubleFrom, wildOf, type NodeId, type TroubleKind, type TroubleNews, type Troubles, type War } from '@frontier/shared/frontline';
+import { FRONT_PLAN, TROUBLES, TROUBLE_PACE, WAR, advance, advanceTrouble, breached, deed, foesAt, newWar, noTrouble, openings, sayTrouble, stageNow, troubleDeed, troubleFrom, wildOf, type NodeId, type TroubleKind, type TroubleNews, type Troubles, type War } from '@frontier/shared/frontline';
 
 /** Trouble behind the lines, by rules alone. */
 const MIN = 60_000, HOUR = 60 * MIN, plan = FRONT_PLAN, home = plan.nodes.find((n) => n.ring === 0)!.id;
@@ -58,7 +58,7 @@ describe('a war gate', () => {
     let peace = ours(9); for (const id of Object.keys(peace.nodes) as NodeId[]) peace = deed(plan, peace, { t: 'phase', node: id, to: 'pacified' }).war;
     const at = plan.nodes[2]!.id, step = (x: War, ms: number): War => advance(plan, x, { now: x.now + ms, online: 1, near: { [at]: 1 } }).war;
     let x = step(deed(plan, peace, { t: 'behind', nodes: [at] }).war, 10_000); expect(x.nodes[at].phase).toBe('front'); expect(x.nodes[plan.nodes[1]!.id].phase).toBe('pacified');
-    x = step(deed(plan, x, { t: 'behind', nodes: [] }).war, 5 * MIN); expect(x.nodes[at].phase).toBe('pacified');
+    x = step(deed(plan, x, { t: 'behind', nodes: [] }).war, WAR.calm + MIN); expect(x.nodes[at].phase).toBe('pacified');
   });
   it('does not grow while somebody is there, and mends when he has gone', () => {
     let q = opened(w, 'rift'); const id = q.list[0]!.id;

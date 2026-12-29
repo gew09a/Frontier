@@ -10,7 +10,7 @@ import type { CollisionWorld, Ability, ActionBar, Build, Talents, MobAffix, Plac
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, BarterCommand, WireBarter, FriendCommand, FriendServerMsg, WirePerson, PartyCommand, WireDungeon,
   FeedbackKind, FindServerMsg, FindState, FrameTimes, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch, WireMateTale,
 } from '@frontier/shared';
-import type { NodeId as FrontNodeId, WireConvoy, WireLand, WireNode as WireFrontNode, WireSquad, WireHall, WireTrouble, WireWarning } from '@frontier/shared/frontline';
+import type { NodeId as FrontNodeId, WireConvoy, WirePicket, WireLand, WireNode as WireFrontNode, WireSquad, WireHall, WireTrouble, WireWarning } from '@frontier/shared/frontline';
 import type { AccountQuestion, DevAccounts, DevHealth, DevLetter, DevPerson, OwnerServerMsg } from '@frontier/shared';
 import type { InviteView, PartyView, PingView } from './game/party/partyState.ts';
 
@@ -90,7 +90,7 @@ export interface WarView { readonly holds: ReadonlyMap<string, HoldNow>; readonl
 
 /** The war for the Far Shore (docs/FRONTLINE.md): every node of every land, each land as a whole, and everybody on the road. */
 export interface NodeNow extends WireFrontNode { /** Client ms at which its times were true. */ at: number }
-export interface FrontView { readonly nodes: ReadonlyMap<FrontNodeId, NodeNow>; readonly lands: readonly WireLand[]; readonly convoys: readonly WireConvoy[]; /** Client ms of the last word about them. */ readonly convoysAt: number }
+export interface FrontView { readonly nodes: ReadonlyMap<FrontNodeId, NodeNow>; readonly lands: readonly WireLand[]; readonly convoys: readonly WireConvoy[]; /** Client ms of the last word about them. */ readonly convoysAt: number; /** The pickets by the roads, by id. */ readonly pickets: ReadonlyMap<string, WirePicket>; /** What I have done for a place of theirs since we came to it. */ readonly mine: ReadonlyMap<FrontNodeId, { readonly men: number; readonly goods: number }> }
 
 /** Those who march with me, and until when I cannot blow the horn again; `at`: client ms at which its times were true. */
 export interface SquadView { readonly squad: WireSquad; readonly again: number; readonly at: number }

@@ -12,14 +12,16 @@ export type FrontClientMsg =
   | { t: 'front'; do: 'spare'; npc: number; uid: string };
 /** `/node`: about the one with this number or name, or the one I stand at. `/war`: the whole of it; `n`: how much, how fast, how many. */
 export type FrontDevCommand =
-  | { k: 'node'; do: 'list' | 'goto' | 'phase' | 'camps' | 'captain' | 'wake' | 'pitch' | 'street'; id?: string; to?: Phase; /** `wake`: how awake, 0 to 3; `street`: so many stages of a town are ours. */ n?: number }
+  | { k: 'node'; do: 'list' | 'goto' | 'phase' | 'camps' | 'captain' | 'wake' | 'pitch' | 'street' | 'siege' | 'quarter'; id?: string; to?: Phase; /** `wake`: how awake, 0 to 3; `street`: so many stages of a town are ours; `siege`: our camp before it, from marked out (0) to standing with its rams (3); `quarter`: so many of its quarters have fallen. */ n?: number }
+  /** A picket: the nearest one, or the one with this id. */
+  | { k: 'picket'; do: 'goto' | 'them' | 'ours' | 'none' | 'attack'; id?: string }
   /** Trouble behind the lines: `id` a kind or the number of one, `n` its stage. */
   | { k: 'trouble'; do: 'list' | 'open' | 'goto' | 'grow' | 'end' | 'soon' | 'breach'; id?: string; n?: number }
   /** The game master, for whoever has no desk at hand: he proposes; `yes` and `no` to the one that waits longest, or the one with this number. */
   | { k: 'master'; do: 'list' | 'propose' | 'yes' | 'no'; n?: number }
   /** The halls: `id` one of them, or the nearest. `in`: straight inside. `clear`: as if somebody had cleared it, `n` times by others. */
   | { k: 'hall'; do: 'list' | 'goto' | 'in' | 'clear' | 'warm' | 'break' | 'mend'; id?: string; n?: number }
-  /** The line of the Vhar: `goto` before the gate nearest to me, or number `n` of those there are; `open`, `burn`, `shut` the one I stand at. */
-  | { k: 'line'; do: 'list' | 'goto' | 'open' | 'burn' | 'shut'; n?: number }
+  /** The line of the Vhar: `goto` before the gate nearest to me, or number `n` of those there are; `open`, `burn`, `shut` the one I stand at; `ours`: before the nearest thing of our own along the border, or number `n`. */
+  | { k: 'line'; do: 'list' | 'goto' | 'open' | 'burn' | 'shut' | 'ours'; n?: number }
   | { k: 'war'; do: 'alert' | 'fast' | 'reset' | 'raid' | 'wreck' | 'attack' | 'goods' | 'before' | 'away'; id?: string; n?: number };
 export type { NodeId };
