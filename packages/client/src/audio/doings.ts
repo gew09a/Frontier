@@ -1,10 +1,11 @@
-import { AREAS, PEOPLE, dayShare, kindOfBody, nightAt, partOfDay, ENEMIES, type Doing, type EnemyId } from '@frontier/shared';
+import { AREAS, AT_HOME, PEOPLE, dayShare, kindOfBody, nightAt, partOfDay, ENEMIES, type Doing, type EnemyId } from '@frontier/shared';
 import type { ClientEntity, GameContext } from '../contracts.ts';
 import { wallNow } from '../wallClock.ts';
 import type { SoundName } from './bank.ts';
 import type { Mixer, Playing } from './mixer.ts';
 import { barkOf } from './table.ts';
 import { workHere } from './abbeyValley.ts';
+import { workThere } from './frontline/work.ts';
 
 /**
  * What everybody is busy with, by ear: the smith, the axe, wolves a wood away. Whoever is in view says himself when the
@@ -43,7 +44,7 @@ export function createDoingSounds(ctx: GameContext, mix: Mixer, wall: () => numb
     const name = doing === 'chop' && enemy && kindOfBody(enemy) === 'digger' ? STONE : w.sound ?? (enemy ? barkOf(e.def) : null);
     if (!name) return;
     spot.x = e.x; spot.y = e.y + 1; spot.z = e.z;
-    const own = state.zone === 'drowned_abbey' ? workHere(doing, e.x, e.z, e.sheet ?? 0) : null;
+    const own = state.zone === 'drowned_abbey' ? workHere(doing, e.x, e.z, e.sheet ?? 0) : AT_HOME ? null : workThere(state.front, doing, e.x, e.z);
     if (own) { if (clock - (lately.get(own.name) ?? -9) < own.gap) return; lately.set(own.name, clock); mix.play(own.name, { at: spot, gain: own.gain, rate: own.rate, prio: 0 }); return; }
     mix.play(name, { at: spot, gain: w.gain, prio: 0 });
   };

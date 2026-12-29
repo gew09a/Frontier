@@ -14,7 +14,7 @@ import { blowHorn } from './horn.ts';
 import { ON_DEED, act, type FrontDeed } from './run.ts';
 import { getUp } from './soldiers.ts';
 import { salvage } from './wreck.ts';
-import { lendHand, roleOf, warIn, type FrontWar, type Role } from './state.ts';
+import { lendHand, roleOf, together, warIn, type FrontWar, type Role } from './state.ts';
 
 /** What F does in this war: plant a banner, load and build by hand, get a soldier on his feet, bring something for the stores and the soldiers, hear what somebody thinks of it all. */
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
@@ -98,7 +98,7 @@ export function askedOf(zone: Zone, p: PlayerEntity, msg: FrontClientMsg): boole
     const got = takeSpare(p, msg.uid);
     if (!got.item) { refuse(p, got.why); return true; }
     const h = hoursIn(got.item);
-    act(f, { t: 'spare', node: r.node, item: got.item }); dressSoldiers(f, r.node);
+    act(f, { t: 'spare', node: r.node, item: got.item }); together(f, [p]); dressSoldiers(f, r.node);
     p.outbox.push({ t: 'notice', kind: 'info', text: `${got.item.name}: somebody at ${name} will fight in it for ${HOURS(h)}.` });
     thank(f, p, 'spare', r.node, Math.round(8 + h * 12));
     return true;
@@ -107,7 +107,7 @@ export function askedOf(zone: Zone, p: PlayerEntity, msg: FrontClientMsg): boole
   if (!as) { refuse(p, 'Nobody here knows what to do with that.'); return true; }
   if (units < 1) { refuse(p, room < 1 ? `They have more ${as.good} here than they can stack.` : `It takes ${as.pieces} of those to be worth carrying in.`); return true; }
   p.inv = changePurse(p.inv, 0, { [msg.id]: -units * as.pieces }); sendInventory(p);
-  lendHand(f, `yard:${r.node}`, [p]); act(f, { t: 'give', node: r.node, good: as.good, n: units });
+  lendHand(f, `yard:${r.node}`, [p]); act(f, { t: 'give', node: r.node, good: as.good, n: units }); together(f, [p]);
   p.outbox.push({ t: 'notice', kind: 'info', text: `${name} has ${units} more ${as.good}.` });
   thank(f, p, 'give', r.node, units * DEEDS.load);
   return true;

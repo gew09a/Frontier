@@ -34,6 +34,8 @@ export function markAt(zone: Zone, p: PlayerEntity, w: Wish, place: NpcEntity | 
   wishes.set(p, w);
   if (!begin(zone, p, WORLD_ABILITIES.use_craft_smith, place.id, at)) wishes.delete(p);
 }
+/** He has begun something else: what he wanted marked before, and walked away from, is not done with it. */
+export const forgetMark = (p: PlayerEntity): void => { wishes.delete(p); };
 /** The work is done. Null: it was other work. */
 export function finishMark(zone: Zone, p: PlayerEntity, place: NpcEntity | null): boolean | null {
   const w = wishes.get(p);

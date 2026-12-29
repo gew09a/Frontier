@@ -24,7 +24,7 @@ const AGAIN_MS = 3000, AGAIN_MOST_MS = 60_000, PATIENCE_MS = 15_000;
 
 export function startSecondWorld(world: string, log: (line: string) => void): SecondWorld {
   let child: ChildProcess | null = null, port: number | null = null, wait = AGAIN_MS, stopping = false, timer: NodeJS.Timeout | undefined, asked = 0;
-  const waiting = new Map<number, (r: CouncilAnswer) => void>();
+  const waiting = new Map<number, (r: CouncilAnswer) => void>(), gone: CouncilAnswer = { ok: false, reason: 'The other world is not there right now. Try again in a moment.' };
   const start = (): void => {
     const c = child = fork(process.argv[1]!, process.argv.slice(2), {
       // It is behind us: nobody else reaches it, it believes what we say about whom it talks to, and what belongs to this server alone stays here.
@@ -35,19 +35,23 @@ export function startSecondWorld(world: string, log: (line: string) => void): Se
       if (typeof m?.listening === 'number') { port = m.listening; wait = AGAIN_MS; }
       if (typeof m?.answer === 'number' && m.council) { waiting.get(m.answer)?.(m.council); waiting.delete(m.answer); }
     });
-    c.once('error', (err) => log(`the second world could not be started: ${err.message}`));
-    c.once('exit', (code, signal) => {
-      if (child === c) { child = null; port = null; }
+    const over = (why: string): void => {
+      if (child !== c) return;
+      child = null; port = null;
+      for (const answer of waiting.values()) answer(gone); waiting.clear();
       if (stopping) return;
-      log(`the second world has ended (${signal ?? `exit code ${code}`}); starting it again in ${Math.round(wait / 1000)} s. The first one goes on.`);
+      log(`${why}; starting it again in ${Math.round(wait / 1000)} s. The first one goes on.`);
       timer = setTimeout(start, wait); timer.unref(); wait = Math.min(AGAIN_MOST_MS, wait * 2);
-    });
+    };
+    // One that could not be started never ends either.
+    c.on('error', (err) => { if (c.pid === undefined) over(`the second world could not be started: ${err.message}`); else log(`the second world: ${err.message}`); });
+    c.once('exit', (code, signal) => over(`the second world has ended (${signal ?? `exit code ${code}`})`));
   };
   start();
   return {
     world, port: () => port,
     ask: (council) => new Promise((resolve) => {
-      const c = child, id = ++asked, gone: CouncilAnswer = { ok: false, reason: 'The other world is not there right now. Try again in a moment.' };
+      const c = child, id = ++asked;
       if (!c?.connected || port === null) { resolve(gone); return; }
       const late = setTimeout(() => { waiting.delete(id); resolve(gone); }, ANSWER_MS);
       waiting.set(id, (r) => { clearTimeout(late); resolve(r); });

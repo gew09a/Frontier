@@ -10,7 +10,7 @@ import { inReach } from '../questGiver.ts';
 import { taxSale } from '../settlements/counter.ts';
 import { advance, openGoals } from '../vale/tales.ts';
 import { takeShares } from '../frontline/gear/shares.ts';
-import { finishMark, markAt } from '../frontline/gear/marks.ts';
+import { finishMark, forgetMark, markAt } from '../frontline/gear/marks.ts';
 import { begin } from './gather.ts';
 import { setCrafts } from './state.ts';
 
@@ -76,6 +76,7 @@ export function craftAction(zone: Zone, p: PlayerEntity, msg: Msg, at: number): 
   if (p.casting) return;
   const no = against(p, msg, trade, place.craft?.station?.plain);
   if (no) return refuse(p, no);
+  if (!AT_HOME) forgetMark(p);
   wishes.set(p, msg);
   if (!begin(zone, p, WORLD_ABILITIES[`use_craft_${trade}`], place.id, at)) wishes.delete(p);
 }
