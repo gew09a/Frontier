@@ -4,6 +4,8 @@ import type { StructureKind } from '../../frontier/layout.ts';
 import { beyondBox, sizeOf, touch, type Box } from '../../realm/boxes.ts';
 import { depthAt, unevenness } from '../../realm/ground.ts';
 import { linksOf, pointsFrom } from '../paths.ts';
+import { QUARTERS, lobesOf } from '../places/grounds.ts';
+import { placeOf } from '../places/types.ts';
 import { FRONT_PLAN } from '../plan.ts';
 import { streetsOf, type Stage, type ThingKey } from '../places/streets.ts';
 import { depthOf, isNode } from '../theatre.ts';
@@ -54,7 +56,9 @@ export function streets(s: Desk, ring: Ring): Laid {
   /** One more lot, as far as may be from those there are: whoever comes alone takes one after the other, and nobody else hears it. */
   const apart = (from: readonly Pt[], ground: readonly Pt[], or: Pt): Pt => { const room = (p: Pt): number => Math.min(...from.map((q) => far(p, q))), all = ground.filter((p) => good(p, 1.6)); return all.length ? all.reduce((a, p) => (room(p) > room(a) + 0.01 ? p : a)) : near(or, 1.6, 7); };
   const about = (o: Pt, from: number, ds: readonly number[], wide: number): Pt[] => ds.flatMap((d) => Array.from({ length: 25 }, (_, i) => round(o, from + ((i - 12) / 12) * wide, d)));
+  /** Where squads have ground of their own (quarters.ts) only those on a deck are put up here; the others stand with them (natives.ts). */ const own = lobesOf(n).length > 0;
   const posts = (k: Stage, corners: readonly At[], up: ReadonlyMap<number, At> = new Map()): void => corners.forEach((o, i) => {
+    if (own) { const high = up.get(i); if (high) s.foes.push({ it: { key: `st${k}.${i}.0`, camp: 'captain', role: 'foot', x: high.x, z: high.z, yaw: high.yaw, from: 0, roam: 0, stage: k, up: DECK_M } satisfies FrontFoe, when: theirs }); return; }
     SLOTS.forEach(([r, a], j) => { const high = j === 0 ? up.get(i) : undefined, p = high ?? near(by(o, r, a), 0.75, 5); if (!high) { feet.push(p); s.keep(p.x, p.z, 0.7); } s.foes.push({ it: { key: `st${k}.${i}.${j}`, camp: 'captain', role: 'foot', x: p.x, z: p.z, yaw: (high ?? o).yaw, from: 0, roam: high ? 0 : 1.2, stage: k, ...(high ? { up: DECK_M } : {}) } satisfies FrontFoe, when: theirs }); });
     s.keep(o.x, o.z, 2.8);
   });
@@ -89,7 +93,8 @@ export function streets(s: Desk, ring: Ring): Laid {
 
   // ── The last ring, before whoever sits there ──
   s.part('ring'); const to = c.yaw, arc = (a: number, d: number): At => ({ ...round(c, to + a, d), yaw: to + a });
-  for (const a of [-0.95, -0.5, 0, 0.5, 0.95]) { const p = arc(a, a ? 25 : 27); if (contRoadDistance(p.x, p.z) > 2) set(a ? 'spike_wall' : 'barricade', p, p.yaw, upTo(2, 'host_palisade_burnt', theirs)); }
+  // Where he has a wall of his own round him (quarters.ts) that is the last ring.
+  if (!QUARTERS[placeOf(n)].inner || !lobesOf(n).length) for (const a of [-0.95, -0.5, 0, 0.5, 0.95]) { const p = arc(a, a ? 25 : 27); if (contRoadDistance(p.x, p.z) > 2) set(a ? 'spike_wall' : 'barricade', p, p.yaw, upTo(2, 'host_palisade_burnt', theirs)); }
   const last_: Pt[] = [near(arc(0.1, 22), 1.6, 6)]; while (last_.length < CORNERS_OF) last_.push(apart(last_, about(c, to, [19, 22, 25], 1.45).filter((p) => far(p, b) > 27), arc(last_.length % 2 ? -0.8 : 0.9, 21)));
   posts(2, last_.map((p) => ({ ...p, yaw: to })));
   // A length of the wall has come down behind it. Nobody has got round to it: a side way for a few.

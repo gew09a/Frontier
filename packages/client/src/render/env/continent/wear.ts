@@ -32,7 +32,7 @@ interface Trace {
 const TRACES: readonly (readonly [RegExp, Trace])[] = [
   [/house|cottage|lodge|inn$|^inn|store|smithy|chapel|hall|armory|barn|byre|hut$|yurt|keep|minster|tower$/, { front: [2.6, 1.5, 1], leads: true, lee: 0.8 }],
   [/^(barn|byre|stables|tithe_barn|pig_sty|hen_house)$/, { front: [4.4, 2.8, 0.95], leads: true, lee: 0.8 }],
-  [/tent|hide_hut|free_shelter|carpet_roof|^vhar_(hall|seat)$/, { front: [2.6, 1.3, 1], round: [0.7, 0.55], camp: true, lee: 0.5 }],
+  [/tent|hide_hut|free_shelter|carpet_roof|^vhar_(hall|seat|great|loft|row)$/, { front: [2.6, 1.3, 1], round: [0.7, 0.55], camp: true, lee: 0.5 }],
   [/^(campfire|watch_kettle|host_hearth|host_hearth_out|ember_brazier|clamp|drawn_clamp)$/, { fire: true, soot: [1.3, 1] }],
   [/^(well|pump|trough|cistern|spring_head|fountain)$/, { round: [1.8, 0.95], leads: true }],
   [/^(market|awning|produce|tithe_desk|worksite|cider_press|sluice|war_table|notice_board|host_board|ferry_post)$/, { front: [2.4, 1.6, 0.9], round: [0.7, 0.6] }],

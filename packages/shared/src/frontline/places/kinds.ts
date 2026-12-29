@@ -7,6 +7,8 @@ import type { Corner, Home, PlaceDef, PlaceKind } from './types.ts';
  */
 /** Bent tusks and laced hides: what one takes along when the herd moves. */
 export const HUT: Home = { kind: 'hide_hut', r: 3.9, door: 3, s: 1.3, hurt: 'bone_pile', mended: 'cottage' }, HUT_LOW: Home = { ...HUT, r: 3.5, door: 2.6, s: 1.1, mended: 'tent' }, /** With room for the beasts. */ WIDE: Home = { ...HUT, r: 4.5, door: 3.6, s: 1.55, hurt: 'rubble' };
+/** Of a town, where they stand wall to wall: `flush` means that the row they are in has measured them already. */
+export const LOFT: Home = { kind: 'vhar_loft', r: 3.6, door: 3.6, hurt: 'burnt_house', mended: 'townhouse', flush: true }, ROW: Home = { kind: 'vhar_row', r: 4.8, door: 3.9, hurt: 'burnt_house', mended: 'lodge', flush: true }, GREAT: Home = { kind: 'vhar_great', r: 9.4, door: 9.8, hurt: 'burnt_barn', mended: 'mead_hall', flush: true };
 export const HIDE: Home = { kind: 'burrow_hut', r: 3.6, door: 2.2, s: 1.15, hurt: 'bone_pile', mended: 'tent' };
 export const BYRE: Home = { kind: 'byre', r: 5, door: 2.3, hurt: 'burnt_house', mended: 'byre' };
 /** Where a whole kin lives, its dogs and its dead king included. */

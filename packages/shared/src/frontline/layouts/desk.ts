@@ -5,7 +5,7 @@ import { beyondBox, sizeOf, touch, type Box } from '../../realm/boxes.ts';
 import { depthAt, unevenness } from '../../realm/ground.ts';
 import { hashString, mulberry32 } from '../../rng.ts';
 import { inside } from '../../war/layoutGround.ts';
-import { outline, type GroundKind, type SquadMan } from '../places/grounds.ts';
+import { QUARTERS, outline, type GroundKind, type SquadMan } from '../places/grounds.ts';
 import { placeOf, type Ready } from '../places/types.ts';
 import type { NodeDef, PlotKind, Spot } from '../types.ts';
 import type { FrontFoe, FrontPerson, FrontPost, FrontThing } from './types.ts';
@@ -116,7 +116,8 @@ export function ringOf(n: NodeDef, half = 2.5, gate = 3.7): Ring {
   // What of it lies in water, or far down a slope, comes in.
   const h0 = contHeight(n.banner.x, n.banner.z), safe = (drawn.length ? drawn : pts).map((p) => { let k = 1; while (k > 0.45 && (depthAt(mid.x + (p.x - mid.x) * k, mid.z + (p.z - mid.z) * k) > 0.2 || (!drawn.length && Math.abs(contHeight(mid.x + (p.x - mid.x) * k, mid.z + (p.z - mid.z) * k) - h0) > 7))) k -= 0.06; return { ...('fixed' in p && k === 1 ? { fixed: true } : {}), x: mid.x + (p.x - mid.x) * k, z: mid.z + (p.z - mid.z) * k }; }); if (!drawn.length) safe.sort((a, b) => a.x - b.x || a.z - b.z);
   const cross = (o: Pt, a: Pt, b: Pt): number => (a.x - o.x) * (b.z - o.z) - (a.z - o.z) * (b.x - o.x), half_ = (l: readonly Pt[]): Pt[] => { const out: Pt[] = []; for (const p of l) { while (out.length > 1 && cross(out[out.length - 2]!, out[out.length - 1]!, p) <= 0) out.pop(); out.push(p); } out.pop(); return out; };
-  let line = drawn.length ? safe : [...half_(safe), ...half_([...safe].reverse())];
+  // Round a place that is built close together the wall goes the shortest way.
+  const tight = drawn.length > 0 && QUARTERS[placeOf(n)].core !== undefined, sorted = tight ? [...safe].sort((a, b) => a.x - b.x || a.z - b.z) : safe; let line = drawn.length && !tight ? safe : [...half_(sorted), ...half_([...sorted].reverse())];
   // Corners close together become one.
   for (let i = 0; i < line.length && line.length > 4;) { const a = line[i]!, b = line[(i + 1) % line.length]!; if (far(a, b) < 13) { const m = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }; line = line.filter((_, k) => k !== (i + 1) % line.length).map((p) => (p === a ? m : p)); i = 0; } else i++; }
   if (drawn.length) line = squared(line);
