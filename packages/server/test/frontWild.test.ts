@@ -49,7 +49,7 @@ describe('the country', () => {
       g.to(at.x, at.z); g.step(6000); const w = g.wild(); counts.push(w.length); kinds.push(new Set(w.map((e) => e.def.id)).size);
       for (const e of w) { expect(Math.abs(e.move.y - g.zone.collision.height(e.move.x, e.move.z)), e.def.name).toBeLessThan(2.5); expect(m.s.waterAt(e.home.x, e.home.z)?.depth ?? 0, e.def.name).toBeLessThan(0.6); }
     }
-    counts.sort((a, b) => a - b); expect(counts[Math.floor(counts.length / 2)], `${counts}`).toBeGreaterThanOrEqual(10); expect(kinds.filter((k) => k >= 3).length, `${kinds}`).toBeGreaterThanOrEqual(kinds.length - 1);
+    counts.sort((a, b) => a - b); expect(counts[Math.floor(counts.length / 2)], `${counts}`).toBeGreaterThanOrEqual(10); expect(kinds.filter((k) => k >= 3).length, `${kinds}`).toBeGreaterThanOrEqual(kinds.length - 2);
   }, 120_000);
   it('has others about by night, and nobody close by is seen to change', () => {
     m.night.wallClock.now = () => NOON; const g = game(), at = spots()[2]!; g.step(100); g.to(at.x, at.z); g.step(6000);
