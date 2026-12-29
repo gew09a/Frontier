@@ -19,7 +19,7 @@ import { atTheBanner, fightsOnTheRoad, rollOn, tendRoad, tendStragglers } from '
 import { runSoldiers } from './soldiers.ts';
 import { ON_NEWS, lendHand, note, setWar, warIn, type FrontWar, type Site } from './state.ts';
 import { changeOf, warFrom } from './save.ts';
-import { tendFlight, tendPitch, tendPush, tendStreetPeople } from './streets.ts';
+import { tendEngines, tendFlight, tendPitch, tendPush, tendStreetPeople } from './streets.ts';
 import { tendWard } from './ward.ts';
 import { caught, tendWrecks, turnedBack, wreck } from './wreck.ts';
 import { sayNews, tellAll, tellNews } from './tell.ts';
@@ -108,7 +108,7 @@ function step(f: FrontWar, ms: number): void {
   for (const s of f.sites.values()) if (s.layout || f.gates.has(s.id)) tendWard(f, s);
   // Whoever is out for something stays awake: after a chase he would lie down where he stands, and a wagon he has stopped would stand there for good.
   for (const id of f.foes.keys()) { const e = zone.enemies.get(id); if (e && e.awakeUntil !== Infinity) { rouse(zone, e); e.awakeUntil = Infinity; } }
-  tendFlight(f); for (const s of f.sites.values()) if (f.war.nodes[s.id].siege) { tendPitch(f, s); tendPush(f, s); }
+  tendFlight(f); for (const s of f.sites.values()) if (f.war.nodes[s.id].siege) { tendPitch(f, s); tendEngines(f, s); tendPush(f, s); }
   tendRoad(f); tendStragglers(f); tendWrecks(f); tendLords(f); tendBarracks(f, Math.min(ms, 2000));
   for (const c of f.war.convoys) if (c.ours && f.carts.has(c.id)) { const at = whereIs(plan, c); lendHand(f, `convoy:${c.id}`, [...zone.players.values()].filter((p) => p.state !== 'dead' && isActive(zone, p) && Math.hypot(p.move.x - at.x, p.move.z - at.z) < WITH_M)); }
   if (zone.now >= f.sweepAt) { f.sweepAt = zone.now + SWEEP_MS; sweep(f); }

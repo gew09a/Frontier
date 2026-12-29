@@ -1,4 +1,4 @@
-import { FRONT_PLAN, INSIDE, PLACES, READY_WORDS, STREET, isSeat, leftToGo, linkBetween, nodeOf, placeOf, streetsOf, whereIs, type NodeId, type PlotKind, type WireConvoy, type WireNode } from '@frontier/shared/frontline';
+import { FRONT_PLAN, INSIDE, PLACES, READY_WORDS, STREET, isSeat, leftToGo, linkBetween, nodeOf, partMen, placeOf, streetsOf, whereIs, type NodeId, type PlotKind, type WireConvoy, type WireNode } from '@frontier/shared/frontline';
 import type { FrontView, NodeNow } from '../../contracts.ts';
 
 /** The war for the Far Shore in the words of the HUD. */
@@ -51,7 +51,7 @@ export function boardOf(f: FrontView, n: NodeNow, now: number): Board {
   if (n.phase === 'enemy') {
     const way = wayThrough(n); if (way) return way;
     if (n.cap === 'out') return { line: `Their ${isSeat(nodeOf(FRONT_PLAN, n.id)) ? 'lord' : 'captain'} has come out. Bring him down`, bar: 1, hot: true };
-    const men = n.camps.reduce((a, b) => a + b, 0), left = n.camps.filter((m) => m > 0).length, all = n.full * n.camps.length;
+    const men = n.camps.reduce((a, b) => a + b, 0), left = n.camps.filter((m) => m > 0).length, all = n.full * (n.camps.length - (n.parts ?? 0)) + partMen(n.full) * (n.parts ?? 0);
     const more = n.stand ? `, and more behind them. ${n.stand} have to fall in the camps before ${isSeat(nodeOf(FRONT_PLAN, n.id)) ? 'their lord' : 'their captain'} shows himself` : '';
     return { line: left ? `${PLACES[placeOf(nodeOf(FRONT_PLAN, n.id))].word}, ${READY_WORDS[n.rdy ?? 0].toLowerCase()}. ${many(left, 'camp', 'camps')} still ${left === 1 ? 'stands' : 'stand'}, ${many(men, 'man', 'men')}${more}` : INSIDE[n.inside ?? 'men'], bar: all && men < all ? 1 - men / all : null, hot: all > 0 && men < all };
   }

@@ -15,13 +15,17 @@ export const ANSWER = {
   /** Alert of the land at which the first column sets out. */ mark: 30,
   /** One in so long, by how many of us are on (up to two, four, eight, more), and with nobody on. */ each: [25 * MIN, 25 * MIN, 18 * MIN, 9 * MIN], night: 90 * MIN,
   party: 8, /** So many must be left where they come from. */ keeps: 12,
-  /** Parts, by the same. */ most: [1, 3, 4, 6],
+  /** Parts, by the same. */ most: [1, 3, 4, 6], /** Men in one, of what an outer camp has: they are there to guard something. */ size: 0.65,
+  /** Every other one has an engine, and as long as its people stand it throws at whoever is before the gate or in the first street: one in so long, from so far. */ engineMs: 15_000, engineM: 26,
 } as const;
 export interface Answer { /** From when on the next column may set out, and the one that is on the road. */ nextAt: number; column: number | null }
 const crowd = (online: number): 0 | 1 | 2 | 3 => (online <= 2 ? 0 : online <= 4 ? 1 : online <= 8 ? 2 : 3);
 export const mostParts = (online: number): number => ANSWER.most[crowd(online)];
 export const partsOf = (plan: FrontPlan, id: NodeId, n: Pick<NodeWar, 'camps'>): number => Math.max(0, n.camps.length - nodeOf(plan, id).camps.length);
 
+export const partMen = (camp: number): number => Math.max(3, Math.round(camp * ANSWER.size));
+/** Part `i` (from 0) has an engine: the layout puts it there (layouts/natives.ts). */
+export const hasEngine = (i: number): boolean => i % 2 === 1;
 /** Once a step. Writes to `w`. */
 export function answer(s: Rousing, id: NodeId, n: NodeWar): void {
   const { plan, w, now } = s, d = nodeOf(plan, id), land = landOf(id), q = w.lands[land]!;
@@ -45,7 +49,7 @@ export function answer(s: Rousing, id: NodeId, n: NodeWar): void {
 }
 /** One more part stands, or one that has fallen stands again. */
 function pitch(s: Pick<Rousing, 'plan' | 'w' | 'now' | 'news'>, id: NodeId, n: NodeWar): void {
-  const d = nodeOf(s.plan, id), full = n.camps[0]?.full ?? campMen(d.ring, 0, 1), at = n.camps.findIndex((c, i) => i >= d.camps.length && c.men === 0), fresh = { men: full, full, hitAt: s.now };
+  const d = nodeOf(s.plan, id), full = partMen(n.camps[0]?.full ?? campMen(d.ring, 0, 1)), at = n.camps.findIndex((c, i) => i >= d.camps.length && c.men === 0), fresh = { men: full, full, hitAt: s.now };
   if (at >= 0) n.camps[at] = fresh; else n.camps.push(fresh);
   s.news.push({ t: 'camped', node: id, parts: partsOf(s.plan, id, n) });
 }

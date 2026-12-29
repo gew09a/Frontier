@@ -7,7 +7,7 @@ import { plentyAt, type Gifts } from './halls/gifts.ts';
 import type { News } from './news.ts';
 import { leftToGo, linkBetween, linksOf, roadsFrom, route } from './paths.ts';
 import { ROUSE, cameIn, rouse, type Rousing } from './places/alarm.ts';
-import { answer, cameToCamp } from './places/answer.ts';
+import { answer, cameToCamp, partMen } from './places/answer.ts';
 import { pusherFell, runForTheGate, sayFell, streetFell, tendStreets, thingDone, type Storm } from './places/storm.ts';
 import { STREET, streetsOf, type Stage, type ThingKey } from './places/streets.ts';
 import { MASTER } from './master/limits.ts';
@@ -102,12 +102,13 @@ function theirs(s: Step, id: NodeId, n: NodeWar): void {
   else if (seatAt(s, id) && aheadOf(s.plan, landOf(id)).length === 0) w.budget[id] = Math.min(WAR.troops.most[ring]!, have + (WAR.troops.perHour * dt) / 3_600_000);
   const town = streetsOf(nodeOf(s.plan, id)) !== null; if (town && w.lands[landOf(id)]!.mode === 'war') tendStreets(storm(s), id, n, people);
   // People go in groups: half of those who are on are thought to come here.
-  const quiet = now - n.stirredAt > WAR.camp.rallyAfter, full = Math.round(campMen(ring, tierAt(s.plan, w, id), 1 + (Math.max(1, w.online) - 1) / 2) * fedBy(s.plan, w, id) * plentyAt(w, id));
+  const quiet = now - n.stirredAt > WAR.camp.rallyAfter, whole = Math.round(campMen(ring, tierAt(s.plan, w, id), 1 + (Math.max(1, w.online) - 1) / 2) * fedBy(s.plan, w, id) * plentyAt(w, id)), outer = nodeOf(s.plan, id).camps.length;
   callOut(s, id, n);
   const stands = n.captain === 'hidden' && ring >= 2 && stillStand(s.plan, w, id) > 0, hit = n.camps.map((c) => c.hitAt), next = stands && n.camps.every((c) => c.men === 0) && now - Math.max(...hit) >= WAR.troops.nextOnes ? hit.indexOf(Math.min(...hit)) : -1;
   for (const [i, c] of n.camps.entries()) {
+    const full = i < outer ? whole : partMen(whole);
     // A part of their war camp that has fallen waits for the next column (places/answer.ts).
-    if (c.men === 0 && i >= nodeOf(s.plan, id).camps.length) continue;
+    if (c.men === 0 && i >= outer) continue;
     // Before a town what has fallen stays down as long as somebody of ours is about, and a while longer.
     if (c.men === 0 && n.siege && now - n.siege.aboutAt < STREET.holds) continue;
     // How many it is meant to have changes. More of them stand there one day when somebody comes, never under his eyes; whoever is no longer fed goes home, one after the other, and may be seen to (server war/bell.ts).

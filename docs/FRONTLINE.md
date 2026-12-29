@@ -74,6 +74,22 @@ What stood in the country before we came. A node names a kind (`place`) and whoe
 
 **The answer.** From alert 30 on columns set out for the main place of a land out of the land ahead, by the road through the gate; each pitches a part of a war camp before its walls. Where no land lies ahead they simply come. Parts are camps like the others, numbered after those of the plan: whoever goes over `war.nodes[id].camps` must not look every one of them up in the plan.
 
+**The way through a town.** A `town` and a `warcamp` have three stages between the gate and whoever commands, each won in its own way. Which, what they are called, who stands there and what decides them is a list: `places/streets.ts` (every number in `STREET`); how it goes by rules `places/storm.ts`; where it stands `layouts/streets.ts`, measured out from gate, banner and captain, so a further town needs nothing; who runs, comes and falls `server/.../war/streets.ts`.
+
+| Stage | What stands there | What decides it (F) |
+|---|---|---|
+| Barricaded street | two barricades, slingers on decks (`up`, `EnemyEntity.perch`) | a pitch kettle: they pour it on whoever stands before it; tipped over it burns them |
+| Beacon yard | the open middle | a beacon that calls more; as long as it burns the stage does not break |
+| Last ring | a ring round the command | a bell that calls more; a store: set on fire, a third of them runs to save it |
+
+- **Order.** Camps, ward, streets, then three who have the say (`STREET.say`); all three have to fall. A stage breaks with a quarter of its men left; those run to the next one and are counted there. Then they come once for what they have lost (`push`), against four and more a second time.
+- **In a town nobody has to fall twice.** Its troops stand in the streets and no longer come back into the camps outside (`stillStand` is 0). The last quarter of a camp runs for the gate. A camp left standing sends its men in behind whoever is in the street.
+- **War camp.** A part has two thirds of a camp's men; every other one has an engine that throws at whoever fights before the gate or in the first street.
+- **What is won stays won** while somebody of ours is within reach of the place, and 20 minutes longer: stages, camps, things seen to. Whoever falls wakes in the last stage that is ours, before that at the camp nearest to the gate. Two of our soldiers hold each stage, and with each one taken the horn may be blown again.
+- **Side ways.** The other gate leads past the first street; near the store a length of the wall has come down. Store and bell can be seen to at any time.
+- **The end.** With the last of the three the land falls: whoever lives there runs down the road into the next land, our banner is up, and wagons that have been waiting 210 m off roll in; it is `staging` until they have unpacked.
+- Bots: `PARTS=4 ALERT=60 npx tsx tests/bots/frontSolo.ts 8 six`, `CLEVER=1` by the side ways.
+
 **Houses** stay whoever wins. About four in ten burn, some when their captain falls, more when our banner stands, the rest when we have it; they are mended at growth 2, looking like ours; the rest looks like theirs for ever. When they take a place back, what we had begun to build stands there burnt.
 
 **Ours, between the fixed buildings:** `layouts/settled.ts`. The first evening a fire and what came off the wagons; with a palisade cottages, a well, stalls, lamps; with stone a street of narrow fronts beside the way, sheds behind them, paving where carts turn. At the portal the way of those who came through, with what they dropped. Nothing stands between a gate and the banner.
@@ -252,7 +268,7 @@ The plain master (`plain.ts`) is rules, no language model: he proposes when aske
 | A soldier's fight | An enemy of the common sort to whom a soldier gets has his hands full with him until one of them is down | `server/src/sim/ai/scuffle.ts`, `war/soldiers.ts` |
 | By hand (`F`) | Load at the stores, build at the plot they are at, get a fallen soldier up. It goes on until one moves | `war/hands.ts` |
 | Brought along | Yard master, stores, barracks: material becomes a good of the place and shortens the loading further than hands can; spare gear goes onto the soldiers' backs and is worn out there | `shared/frontline/lend.ts`, `gear/armoury.ts`, `war/barracks.ts` |
-| Ward in the gate | A main place has one, any other when it is ready for a siege. While it hangs, whoever commands stays inside. Several voices speak it down, soldiers who march along among them, and they come out at whoever speaks | `shared/frontline/ward.ts`, `war/ward.ts`, `gear/chorus.ts` |
+| Ward in the gate | A town has one, any other when it is ready for a siege. While it hangs, whoever commands stays inside. Several voices speak it down, soldiers who march along among them, and they come out at whoever speaks | `shared/frontline/ward.ts`, `war/ward.ts`, `gear/chorus.ts` |
 | A lost wagon | Lies there with part of its load; raiders run home with the rest, and whoever catches one has it back | `war/wreck.ts` |
 
 Whoever commands a place is as tough as those who have come for him (`lordScale` in `foes.ts`). Whoever is out for something (`FrontWar.foes`) is kept awake by the war itself.

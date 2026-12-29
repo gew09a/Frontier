@@ -97,7 +97,7 @@ function sort(f: FrontWar, s: Site): Sorted {
   });
   for (const q of l.foes) {
     if (q.stage !== undefined) continue;
-    if (siege && (q.steps ? !q.mild && !(before && AT_THE_GATE.test(q.key)) : q.camp === 'captain' && (s.wire.cap !== 'out' || siege.down.includes(q.key)))) continue;
+    if (siege && (q.steps ? !q.mild && !(before && (f.war.online <= 2 ? ONE_AT_THE_GATE : AT_THE_GATE).test(q.key)) : q.camp === 'captain' && (s.wire.cap !== 'out' || siege.down.includes(q.key)))) continue;
     if (q.camp !== 'captain') { const m = byCamp.get(q.camp); if (m) m.push(q); else byCamp.set(q.camp, [q]); continue; }
     // The first two nodes are for one person: whoever commands there has no better men about him until the land is awake.
     // The place itself: who lives there and who has marched in, by how awake it is (places/).
@@ -147,7 +147,7 @@ function sort(f: FrontWar, s: Site): Sorted {
   return out;
 }
 /** Of a town: whoever stands before its gates and on the roads, until the first of its streets is ours. */
-const AT_THE_GATE = /^(watch|gate|round|militia)\./;
+const AT_THE_GATE = /^(watch|gate|round|militia)\./, /** One alone has enough with whoever comes out at him while he speaks. */ ONE_AT_THE_GATE = /^watch\.\d$/;
 /** What pulls a cart has no surname. */
 const BEASTS: Readonly<Record<string, string>> = { front_ox: 'Ox', front_ox_dark: 'Ox', mount_horse_brown: 'Horse', mount_horse_grey: 'Horse' };
 /** Who moves in at a former camp. */

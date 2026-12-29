@@ -219,7 +219,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
       // Through the streets: whatever calls more of them is seen to as soon as there is a breath for it.
       const siege = n().siege, town = streetsOf(d); if (siege && town && siege.won !== stage) { stage = siege.won; if (stage) mark(`stage ${stage} ours`); }
       // They come for what we have just taken: hold it.
-      if (siege?.push && !men.some((e) => between(e.move, lead.p.move) < 16)) { const spot = f.sites.get(id)!.layout?.stages[siege.push.stage]; if (spot) { const come = alive.filter((e) => f.foes.get(e.id)?.t === 'push' && between(e.move, lead.p.move) < 45); if (!attack(come)) { if (between(lead.p.move, spot) > 5) go(lead, spot); follow(lead); } return false; } }
+      if (siege?.push && siege.push.stage < 2 && !men.some((e) => between(e.move, lead.p.move) < 16)) { const spot = f.sites.get(id)!.layout?.stages[siege.push.stage]; if (spot) { const come = alive.filter((e) => f.foes.get(e.id)?.t === 'push' && between(e.move, lead.p.move) < 45); if (!attack(come)) { if (between(lead.p.move, spot) > 5) go(lead, spot); follow(lead); } return false; } }
       if (siege && town && siege.won < 3 && whyInside(f.plan, f.war, id) === 'streets' && between(lead.p.move, d) < d.r + 40) {
         const k = siege.won as 0 | 1 | 2, c = siege.stages[k]!, t = calledBy(town, siege, k), side = crew.clever ? (['store', 'bell'] as const).find((q) => !siege.done.includes(q)) : undefined;
         if (side && use(lead, 'street', id, `street.${side}`)) { follow(lead); return false; }

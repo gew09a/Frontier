@@ -8,6 +8,7 @@ import { FRONT_PLAN } from '../plan.ts';
 import { streetsOf, type Stage, type ThingKey } from '../places/streets.ts';
 import { depthOf, isNode } from '../theatre.ts';
 import type { NodeDef } from '../types.ts';
+import { inside } from '../../war/layoutGround.ts';
 import { by, far, isTown, keepAt, round, spot, type Crossing, type Desk, type Pt, type Ring, type View, type When } from './desk.ts';
 import type { FrontFoe } from './types.ts';
 
@@ -49,8 +50,11 @@ export function streets(s: Desk, ring: Ring): Laid {
   const set = (kind: StructureKind, at: Pt, yaw: number, when: When, size = 1): boolean => { const box: Box = { x: at.x, z: at.z, yaw, ...sizeOf(kind, size) }; if (solid.some((q) => touch(q, box, 0.15)) || depthAt(at.x, at.z) > 0.3 || !open(box) || feet.some((q) => beyondBox(box, q.x, q.z) < 0.8)) return false; s.set(kind, at, yaw, when, size); solid.push(box); s.boxes.push(box); return true; };
   /** Somewhere about there, and if need be anywhere: the fight hangs on it. */
   const must = (kind: StructureKind, at: Pt, r: number, yaw: (p: Pt) => number, when: When, size = 1): At => { for (let i = 0; i < 160; i++) { const p = i ? round(at, i * 2.399963, 24 * Math.sqrt(i / 160)) : at; if (good(p, r) && ring.gates.every((o) => far(o, p) > 11) && set(kind, p, yaw(p), when, size)) return { ...p, yaw: yaw(p) }; } s.set(kind, at, yaw(at), when, size); return { ...at, yaw: yaw(at) }; };
+  /** One more lot, as far as may be from those there are: whoever comes alone takes one after the other, and nobody else hears it. */
+  const apart = (from: readonly Pt[], ground: readonly Pt[], or: Pt): Pt => { const room = (p: Pt): number => Math.min(...from.map((q) => far(p, q))), all = ground.filter((p) => good(p, 1.6) && inside(ring.line, p.x, p.z)); return all.length ? all.reduce((a, p) => (room(p) > room(a) + 0.01 ? p : a)) : near(or, 1.6, 7); };
+  const about = (o: Pt, from: number, ds: readonly number[], wide: number): Pt[] => ds.flatMap((d) => Array.from({ length: 25 }, (_, i) => round(o, from + ((i - 12) / 12) * wide, d)));
   const posts = (k: Stage, corners: readonly At[], up: ReadonlyMap<number, At> = new Map()): void => corners.forEach((o, i) => {
-    SLOTS.forEach(([r, a], j) => { const high = j === 0 ? up.get(i) : undefined, p = high ?? near(by(o, r, a), 0.75, 5); if (!high) feet.push(p); s.foes.push({ it: { key: `st${k}.${i}.${j}`, camp: 'captain', role: 'foot', x: p.x, z: p.z, yaw: (high ?? o).yaw, from: 0, roam: high ? 0 : 1.2, stage: k, ...(high ? { up: DECK_M } : {}) } satisfies FrontFoe, when: theirs }); });
+    SLOTS.forEach(([r, a], j) => { const high = j === 0 ? up.get(i) : undefined, p = high ?? near(by(o, r, a), 0.75, 5); if (!high) { feet.push(p); s.keep(p.x, p.z, 0.7); } s.foes.push({ it: { key: `st${k}.${i}.${j}`, camp: 'captain', role: 'foot', x: p.x, z: p.z, yaw: (high ?? o).yaw, from: 0, roam: high ? 0 : 1.2, stage: k, ...(high ? { up: DECK_M } : {}) } satisfies FrontFoe, when: theirs }); });
     s.keep(o.x, o.z, 2.8);
   });
   /** One does something with it from where one can stand: `out` from the middle of what stands there, on the side that is free. */
@@ -58,9 +62,10 @@ export function streets(s: Desk, ring: Ring): Laid {
   const doneOr = (key: ThingKey, left: StructureKind | null): When => (v) => (v.ours && v.growth >= 1 ? false : v.done.has(key) || v.ours || v.won > def.things.find((t) => t.key === key)!.stage ? left ?? false : theirs(v));
 
   // ── The street: along the road from the gate to the middle, and on to the banner ──
-  s.part('street'); const inside = roadIn(n).filter((p) => far(p, n) < far(g, n) - 2).reverse(), line: Pt[] = [g, ...inside, b], cum = [0]; for (let i = 1; i < line.length; i++) cum.push(cum[i - 1]! + far(line[i - 1]!, line[i]!));
+  s.part('street'); const road = roadIn(n).filter((p) => far(p, n) < far(g, n) - 2).reverse(), line: Pt[] = [g, ...road, b], cum = [0]; for (let i = 1; i < line.length; i++) cum.push(cum[i - 1]! + far(line[i - 1]!, line[i]!));
   const on = (m: number): At => { let i = 0; while (i < line.length - 2 && cum[i + 1]! < m) i++; const p = line[i]!, q = line[i + 1]!, t = (m - cum[i]!) / Math.max(0.1, cum[i + 1]! - cum[i]!); return { x: p.x + (q.x - p.x) * t, z: p.z + (q.z - p.z) * t, yaw: atan2(p.x - q.x, p.z - q.z) }; };
-  const L = cum.at(-1)!, first = 13, last = Math.min(37, L - 27), corners = [on(first), on((first + last) / 2), on(last), on(Math.min(last + 11, L - 17))];
+  const L = cum.at(-1)!, first = 13, last = Math.min(37, L - 27), corners = [on(first), on((first + last) / 2), on(last)];
+  { const o = on((first + last) / 2), p = apart(corners, about(o, o.yaw, [10, 12, 14, 16], Math.PI), on(Math.min(last + 11, L - 17))); corners.push({ ...p, yaw: atan2(on(first).x - p.x, on(first).z - p.z) }); }
   const high = new Map<number, At>();
   for (const [i, m] of [[0, first], [2, last]] as const) {
     const o = on(m), front = on(m - 5); for (const k of [-1, 1]) { set('barricade', by(front, k * 4.4, 0), front.yaw + k * 0.22, upTo(0, 'host_palisade_burnt')); set(k > 0 === (i === 0) ? 'cart' : 'shield_rail', by(front, k * 8.4, -1), front.yaw + k * 0.5, upTo(0)); set('host_stakes', by(front, k * 5, 3.4), front.yaw + k * 0.2, upTo(0, null, (v) => theirs(v) && v.ready >= 2)); }
@@ -84,7 +89,8 @@ export function streets(s: Desk, ring: Ring): Laid {
   // ── The last ring, before whoever sits there ──
   s.part('ring'); const to = c.yaw, arc = (a: number, d: number): At => ({ ...round(c, to + a, d), yaw: to + a });
   for (const a of [-0.95, -0.5, 0, 0.5, 0.95]) { const p = arc(a, a ? 25 : 27); if (contRoadDistance(p.x, p.z) > 2) set(a ? 'spike_wall' : 'barricade', p, p.yaw, upTo(2, 'host_palisade_burnt', theirs)); }
-  posts(2, [arc(-0.25, 20), arc(0.3, 20), arc(-0.85, 20), arc(0.9, 20)].map((p) => ({ ...near(p, 1.6, 6), yaw: p.yaw })));
+  const last_: Pt[] = [near(arc(0.1, 22), 1.6, 6)]; while (last_.length < CORNERS_OF) last_.push(apart(last_, about(c, to, [19, 22, 25], 1.45).filter((p) => far(p, b) > 27), arc(last_.length % 2 ? -0.8 : 0.9, 21)));
+  posts(2, last_.map((p) => ({ ...p, yaw: to })));
   // A length of the wall has come down behind it. Nobody has got round to it: a side way for a few.
   let breach: number | null = null, best = Infinity;
   ring.pieces.forEach((q, i) => {

@@ -2,6 +2,7 @@ import { atan2, cos, sin } from '../../exact.ts';
 import { contRoadDistance } from '../../continent/index.ts';
 import type { StructureKind } from '../../frontier/layout.ts';
 import { beyondBox, sizeOf, type Box } from '../../realm/boxes.ts';
+import { hasEngine } from '../places/answer.ts';
 import { CORNERS, ODDS, PLACES } from '../places/kinds.ts';
 import { placeOf, type Corner, type Home, type PlaceDef, type Ready } from '../places/types.ts';
 import type { PlotKind } from '../types.ts';
@@ -41,7 +42,7 @@ function part(s: Desk, k: number, i: number, ring: Ring): void {
   const yaw = atan2(o.x - ring.mid.x, o.z - ring.mid.z), at = { ...o, yaw }, here = (v: View): boolean => !swept(v) && v.parts > i && !v.fallen.has(k), was = (burnt: StructureKind | null): When => (v) => (swept(v) || v.parts <= i ? false : v.fallen.has(k) ? burnt ?? false : true);
   s.set('campfire', o, 0, was('char_ring'), 1.15); s.things.push({ it: { key: `camp.${k}`, kind: 'fire', of: 'them', ...at }, when: here });
   for (let t = 0; t < 4; t++) { const b = yaw + Math.PI + (t - 1.5) * 0.78, q = round(o, b, 6.6); s.set(t % 2 ? 'war_tent' : 'host_tent', q, b + Math.PI, was('host_tent_burnt'), t % 2 ? 1.05 : 0.92); }
-  for (const e of [-1, 0, 1]) s.set(i % 2 ? 'spike_wall' : 'host_stakes', by(at, e * 5.6, 9.2 - Math.abs(e) * 1.4), yaw + e * 0.3, was(e ? null : 'host_palisade_burnt')); s.set(i % 2 ? 'host_engine' : 'host_tower', by(at, 6.6, 3), yaw, was(i % 2 ? 'host_engine_burnt' : 'host_tower_burnt'), 0.95);
+  for (const e of [-1, 0, 1]) s.set(i % 2 ? 'spike_wall' : 'host_stakes', by(at, e * 5.6, 9.2 - Math.abs(e) * 1.4), yaw + e * 0.3, was(e ? null : 'host_palisade_burnt')); s.set(hasEngine(i) ? 'host_engine' : 'host_tower', by(at, 6.6, 3), yaw, was(hasEngine(i) ? 'host_engine_burnt' : 'host_tower_burnt'), 0.95);
   s.set('war_banner', by(at, -3.6, 5.4), yaw, was(null), 1.2); s.set(i % 3 ? 'host_rack' : 'host_dump', by(at, -7.2, 1.6), yaw + 1.3, was(null)); s.clears.push({ it: { ...o, r: 12 }, when: (v) => v.parts > i }); s.yards.push({ it: { ...o, r: 8.5, grade: 0.4 }, when: (v) => v.parts > i });
 }
 

@@ -75,7 +75,7 @@ function sally(f: FrontWar, id: NodeId, g: Gate): void {
   g.nextAt = zone.now + WARD.everyMs;
   // Those who are out already are enough, as long as most of them stand: whoever is sent back twice does not meet everybody at once the third time.
   let out = 0; for (const [k, r] of f.foes) if (r.t === 'gate' && r.node === id && zone.enemies.get(k)?.state !== 'dead') out++;
-  if (men < 1 || out >= Math.max(3, men * 2)) return;
+  if (men < 1 || out >= Math.max(3, Math.round(men * 1.6))) return;
   act(f, { t: 'sally', node: id, men });
   const tier = tierAt(plan, f.war, id), level = levelOf(plan, id, tier), kinds = muster(tier, men, false), yaw = Math.atan2(g.x - g.inside.x, g.z - g.inside.z);
   for (let i = 0; i < men; i++) {

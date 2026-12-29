@@ -28,10 +28,11 @@ export interface StreetsDef { readonly stages: readonly [StreetStage, StreetStag
 const MIN = 60_000;
 export const STREET = {
   /** Men of a stage for one or two people, by ring of the place, and so many more in each; one more at the highest alert; and so much of it again for everybody beyond the second. */
-  men: [0, 4, 5, 6, 7], more: [0, 1, 1], perPerson: 0.34, crowd: 0.2, most: 40,
+  men: [0, 4, 5, 6, 7], more: [0, 1, 1], perPerson: 0.46, crowd: 0.2, most: 44,
   /** With so little of it left a stage breaks, and whoever still stands runs back to the next: there so long after. */ breaks: 0.26, runMs: 11_000,
   /** Whoever has taken a stage has to hold it once: so long after they come for it, so much of the next one's men, and whoever is alone meets no more than two. They have had enough after so long. */ push: 0.5, pushMs: 20_000, pushFor: 4 * MIN,
-  /** The same for a camp before the walls of such a place, if it was so large: the last ones run for the gate. */ campBreaks: 0.26, campLeast: 7,
+  /** Against four and more they come a second time, so long after the first of them are beaten; and out of the keep, when those who have the say are out. */ again: 4, againMs: 12_000,
+  /** The same for a camp before the walls of such a place, if it was so large: the last ones run for the gate. */ campBreaks: 0.26, campLeast: 7, /** No more than so many times its men in a stage that way. */ crammed: 1.25,
   /** What is ours stays ours as long as somebody is about, and so long after. */ holds: 20 * MIN,
   /** To one alone, and to two, they are called less often: so much longer in between. */ callsFew: [2.4, 1.5],
   /** A fight counts as going on for so long after the last of them has fallen. */ fresh: 45_000,
@@ -80,7 +81,7 @@ export interface Siege {
   /** Stages that are ours, from the gate on. */ won: 0 | 1 | 2 | 3; stages: StageState[];
   /** Last time somebody of ours was there. */ aboutAt: number; /** What has been seen to, by its key. */ done: ThingKey[]; /** Who of those who have the say has fallen. */ down: string[];
   /** When the next ones are called, and when the next ones come in from outside. */ callAt: number; sendAt: number;
-  /** They come for the stage we have just taken: when, how many are still on their feet, and until when, once they are out. */ push?: { stage: Stage; men: number; at: number; until: number | null };
+  /** They come for the stage we have just taken: when, how many are still on their feet, and until when, once they are out. */ push?: { stage: Stage; men: number; at: number; until: number | null; /** So many more times after this one. */ more: number };
 }
 export const stageMen = (ring: number, k: Stage, tier: number, people: number): number => Math.min(STREET.most, Math.round((STREET.men[ring]! + STREET.more[k] + (tier >= 3 ? 1 : 0)) * moreFor(people, STREET)));
 export function newSiege(ring: number, tier: number, people: number, now: number): Siege {

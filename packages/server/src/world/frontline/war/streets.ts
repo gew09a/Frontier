@@ -1,5 +1,5 @@
 import { ENEMIES, ENEMY_ABILITIES, FOOTPRINTS, clearThreat, type EnemyId } from '@frontier/shared';
-import { aheadOf, foeFor, idsOf, isBegun, landOf, levelOf, linkBetween, linksOf, mainGate, muster, nodeOf, pointsFrom, ringAt, streetsOf, tierAt, wornBy, type News, type NodeId, type Stage, type ThingKey } from '@frontier/shared/frontline';
+import { ANSWER, aheadOf, foeFor, hasEngine, idsOf, isBegun, landOf, levelOf, linkBetween, linksOf, mainGate, muster, nodeOf, pointsFrom, ringAt, streetsOf, tierAt, wornBy, type News, type NodeId, type Stage, type ThingKey } from '@frontier/shared/frontline';
 import { requestState } from '../../../sim/ai/types.ts';
 import { damage } from '../../../sim/combat/damage.ts';
 import { snapshotAttacker } from '../../../sim/combat/rules.ts';
@@ -21,9 +21,9 @@ import { ON_NEWS, lendHand, nearestTo, luckOf, selfOf, type FrontWar, type Site 
  */
 interface Pt { x: number; z: number }
 interface Come { from: Pt; until: number }
-interface Town { /** Whoever is new, by the key of his place, and where he comes from. */ comers: Map<string, Come>; /** Where the next ones for each stage come from; without one, out of the nearest door. */ from: (Come | null)[]; pitchAt: number; won: number; out: boolean }
+interface Town { /** Whoever is new, by the key of his place, and where he comes from. */ comers: Map<string, Come>; /** Where the next ones for each stage come from; without one, out of the nearest door. */ from: (Come | null)[]; pitchAt: number; engineAt: number; /** They have been told what comes out of the sky. */ found: boolean; out: boolean }
 const towns = new WeakMap<Site, Town>();
-const townOf = (s: Site): Town => { let t = towns.get(s); if (!t) towns.set(s, t = { comers: new Map(), from: [null, null, null], pitchAt: 0, won: 0, out: false }); return t; };
+const townOf = (s: Site): Town => { let t = towns.get(s); if (!t) towns.set(s, t = { comers: new Map(), from: [null, null, null], pitchAt: 0, engineAt: 0, found: false, out: false }); return t; };
 const SEEN_M = 160, RUN = 5.4, COMING_MS = 6000, ORIGIN_MS = 16_000;
 export const stageKey = (k: number, i: number): string => `st${k}.${i}`;
 
@@ -92,7 +92,7 @@ export function tendStreetPeople(f: FrontWar, s: Site): void {
 
 const PITCH = { everyMs: 24_000, firstMs: 7000, reachM: 13, burnsM: 11, share: 0.62 } as const;
 /** While the ward hangs those behind the first barricade leave whoever speaks before the gate to those who come out at him. */
-const BEHIND_WARD_M = 11;
+const BEHIND_WARD_M = 7;
 /** Once a second: the kettle over the street, as long as somebody is there to tip it. */
 export function tendPitch(f: FrontWar, s: Site): void {
   const warded = f.gates.has(s.id); for (const e of f.zone.enemies.values()) { const p = frontSpawn(e.slot?.spawn); if (p?.front === s.id && p.stage === 0) { p.own ??= p.ear ?? null; if (warded) p.ear = BEHIND_WARD_M; else if (p.own === null) delete p.ear; else p.ear = p.own; } }
@@ -109,7 +109,7 @@ export function tendPush(f: FrontWar, s: Site): void {
   const { zone, plan } = f, q = f.war.nodes[s.id], push = q.phase === 'enemy' ? q.siege?.push : undefined, men: EnemyEntity[] = [];
   for (const [id, r] of f.foes) if (r.t === 'push' && r.node === s.id) { const e = zone.enemies.get(id); if (!e) { f.foes.delete(id); continue; } if (e.state === 'dead') continue; if (!push || push.until === null) { f.foes.delete(id); leaveHim(f, e); } else men.push(e); }
   if (!push || push.until === null || !s.layout) return;
-  const to = s.layout.stages[push.stage], next = s.layout.stages[push.stage + 1]; if (!to || !next || nearestTo(zone, to.x, to.z) > SEEN_M) return;
+  const to = s.layout.stages[push.stage], c = nodeOf(plan, s.id).captain, next = s.layout.stages[push.stage + 1] ?? { x: c.x - Math.sin(c.yaw) * 11, z: c.z - Math.cos(c.yaw) * 11 }; if (!to || nearestTo(zone, to.x, to.z) > SEEN_M) return;
   const tier = tierAt(plan, f.war, s.id), level = levelOf(plan, s.id, tier), want = Math.ceil(push.men), kinds = muster(tier, Math.max(2, want), false, f.war.online <= 2), door = nearestTo(zone, next.x, next.z) > 16 ? next : doorNear(f, s, next) ?? next; let way: Pt[] | null = null;
   for (let i = men.length; i < want; i++) {
     const a = Math.atan2(to.x - door.x, to.z - door.z), r = ((i % 3) - 1) * 1.8, b = Math.floor(i / 3) * 1.9, x = door.x + Math.cos(a) * r - Math.sin(a) * b, z = door.z - Math.sin(a) * r - Math.cos(a) * b;
@@ -118,6 +118,15 @@ export function tendPush(f: FrontWar, s: Site): void {
     e.worn = wornBy(plan, landOf(s.id), e.def.id, tier); e.awakeUntil = Infinity; e.march = { path: [{ x, z }, ...way], next: 1, aside: r * 0.6, arrived: false, siege: `push:${s.id}`, patrol: false, run: 4.6, gate: 0, yard: { x: to.x, z: to.z, from: 1.5, to: 8 }, prowlAt: 0 }; requestState(e, 'march'); addEntity(zone, e);
     f.foes.set(e.id, { t: 'push', node: s.id });
   }
+}
+/** Once a second: the engines of a war camp before the walls find whoever is before the gate or in the first street, as long as their people stand. */
+export function tendEngines(f: FrontWar, s: Site): void {
+  const n = f.war.nodes[s.id], t = townOf(s), { zone } = f, first = nodeOf(f.plan, s.id).camps.length; if (n.phase !== 'enemy' || !s.layout || zone.now < t.engineAt || (n.siege?.won ?? 0) > 0) return;
+  const parts = new Set(n.camps.flatMap((c, i) => (i >= first && hasEngine(i - first) && c.men >= 1 ? [i] : []))); if (!parts.size) return;
+  const g = gateOf(f, s.id, 9), o = s.layout.stages[0] ?? g, there = [...zone.players.values()].filter((p) => p.state !== 'dead' && Math.min(Math.hypot(p.move.x - g.x, p.move.z - g.z), Math.hypot(p.move.x - o.x, p.move.z - o.z)) < ANSWER.engineM * 0.6 && (zone.now - p.lastCombatAt < 8000 || p.casting !== null)); if (!there.length) return;
+  const by = [...zone.enemies.values()].find((e) => { const q = e.state === 'dead' ? null : frontSpawn(e.slot?.spawn); return q?.front === s.id && typeof q.camp_ === 'number' && parts.has(q.camp_); }); if (!by) return;
+  t.engineAt = zone.now + ANSWER.engineMs; for (let i = 0; i < parts.size; i++) { const p = there[Math.floor(zone.rng() * there.length)]!, a = zone.rng() * 6.28, r = i ? 3.5 : 0; warnAt(zone, by, ENEMY_ABILITIES.e_cinderfall!, p.move.x + Math.sin(a) * r, p.move.z + Math.cos(a) * r); }
+  if (!t.found) { t.found = true; for (const p of there) p.outbox.push({ t: 'notice', kind: 'siege', text: 'An engine of theirs has found you. It throws as long as its camp before the walls stands.' }); }
 }
 /** Somebody has seen to one of the things there. */
 export function seeTo(f: FrontWar, id: NodeId, key: ThingKey, p: PlayerEntity): void {
@@ -143,7 +152,7 @@ function townFalls(f: FrontWar, id: NodeId): void {
   const { zone, plan } = f, s = f.sites.get(id), d = nodeOf(plan, id); if (!s?.layout || nearestTo(zone, d.x, d.z) > d.r + 60) return;
   const road = roadOut(f, id); if (!road.length) return;
   const way = (p: Pt): Pt[] => { let k = 0, best = Infinity; road.slice(0, 12).forEach((q, i) => { const l = Math.hypot(q.x - p.x, q.z - p.z); if (l < best) { best = l; k = i; } }); return [...wayTo(f, p, road[k]!), ...road.slice(k + 1)]; };
-  for (const e of [...zone.enemies.values()]) if (e.state !== 'dead' && frontSpawn(e.slot?.spawn)?.front === id && Math.hypot(e.move.x - d.x, e.move.z - d.z) < d.r) flee(f, e, id, null, way(e.move), 5 + (e.id % 4) * 0.3);
+  for (const e of [...zone.enemies.values()]) if (e.state !== 'dead' && (frontSpawn(e.slot?.spawn)?.front === id || f.foes.get(e.id)?.t === 'push') && Math.hypot(e.move.x - d.x, e.move.z - d.z) < d.r) flee(f, e, id, null, way(e.move), 5 + (e.id % 4) * 0.3);
   const doors = s.layout.structures.filter((q) => HOUSES.has(q.kind) && Math.hypot(q.x - d.x, q.z - d.z) < 95), level = levelOf(plan, id, 0), tier = tierAt(plan, f.war, id);
   for (let i = 0; i < FLEES && doors.length; i++) {
     const h = doors[(i * 5) % doors.length]!, b = FOOTPRINTS[h.kind], out = (b.k === 'box' ? b.hz : b.k === 'circle' ? b.r : 0) * h.s + 1 + (i % 2) * 0.8, x = h.x + Math.sin(h.yaw) * out, z = h.z + Math.cos(h.yaw) * out, kind = FOLK[i % FOLK.length]!;
