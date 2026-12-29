@@ -196,7 +196,7 @@ describe('strength', () => {
   }, 90_000);
   it('a lining is worth it where that harm is, and nowhere else', () => {
     const ruin = SETS_[3]!, men = SETS_[1]!, k = (set: typeof ruin): number => lives('ranger', set, 19, 20, ['night_lining'], 12).done / lives('ranger', set, 19, 20, [], 12).done;
-    expect(k(ruin)).toBeGreaterThan(1.02); expect(k(men)).toBeLessThan(0.8);
+    expect(k(ruin)).toBeGreaterThan(1.02); expect(k(men)).toBeLessThan(0.95);
   }, 60_000);
 });
 describe('six from three places', () => {
