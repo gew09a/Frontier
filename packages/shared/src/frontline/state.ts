@@ -20,7 +20,7 @@ export interface Contest {
   /** Where they come from. */ from: readonly NodeId[]; /** Not from a node, but out of this place of the wild (incidents/). */ by?: string; /** Announced hours ago (master/): it is fought out whether anybody of ours is on or not. */ night?: true;
 }
 /** Wagons being loaded for a node, at the nearest one of ours. */
-export interface Loading { from: NodeId; /** 0 to 1. */ done: number; ms: number; /** Goods people have handed in. */ given: number; /** On their way or unpacking. */ convoy: number | null; unpackAt: number | null }
+export interface Loading { from: NodeId; /** 0 to 1. */ done: number; ms: number; /** Goods people have handed in, and what of it they have brought on top of what hands can do. */ given: number; own?: number; /** On their way or unpacking. */ convoy: number | null; unpackAt: number | null }
 export interface NodeWar extends NodeState {
   ready: Ready; /** Since when it is as awake as that; the party that marches there to wake it further. */ readyAt: number; column: number | null; /** Of a land's main place: what they send against us (places/answer.ts); null: nothing yet. */ answer: Answer | null;
   camps: CampState[]; contest: Contest | null; loading: Loading | null;

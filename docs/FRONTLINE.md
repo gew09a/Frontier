@@ -172,6 +172,21 @@ A **night attack** is the only thing that can take a place while nobody is on: a
 
 The plain master (`plain.ts`) is rules, no language model: he proposes when asked, and by himself every six hours of the war's clock while somebody plays. A language model would come in where `advise` is called, with `snapshotOf` as its only sight and `orderSchema` as its only voice. In a sandbox, where nothing is saved and there is no desk: `/master propose`, `/master yes`, `/master no`, `/master list`. Where there is a desk, `yes` and `no` are said there and nowhere else.
 
+## What people do besides fighting
+
+| What | How it goes | Where |
+|---|---|---|
+| War horn (`U`) | 2 to 4 of the nearest garrison run to whoever blows it, march and fight at his side for ten minutes and go home; whoever falls and is not helped up is gone. While they are out their place has so many fewer | `shared/frontline/horn.ts`, `server/.../war/horn.ts` |
+| A soldier's fight | An enemy of the common sort to whom a soldier gets has his hands full with him until one of them is down | `server/src/sim/ai/scuffle.ts`, `war/soldiers.ts` |
+| By hand (`F`) | Load at the stores, build at the plot they are at, get a fallen soldier up. It goes on until one moves | `war/hands.ts` |
+| Brought along | Yard master, stores, barracks: material becomes a good of the place and shortens the loading further than hands can; spare gear goes onto the soldiers' backs and is worn out there | `shared/frontline/lend.ts`, `gear/armoury.ts`, `war/barracks.ts` |
+| Ward in the gate | A main place has one, any other when it is ready for a siege. While it hangs, whoever commands stays inside. Several voices speak it down, soldiers who march along among them, and they come out at whoever speaks | `shared/frontline/ward.ts`, `war/ward.ts`, `gear/chorus.ts` |
+| A lost wagon | Lies there with part of its load; raiders run home with the rest, and whoever catches one has it back | `war/wreck.ts` |
+
+Whoever commands a place is as tough as those who have come for him (`lordScale` in `foes.ts`). Whoever is out for something (`FrontWar.foes`) is kept awake by the war itself.
+
+**Bots:** `WORLD=frontline npx tsx tests/bots/frontSolo.ts 6 warrior,mage,three,six 3` lets one after the other take a place, three runs each; `UNTIL=staging` stops when the banner has held. The same seed is not quite the same run: judge by several.
+
 ## Not there
 
 The tales, finds, towns, holds, waystones, traders and dungeons of the Aldermark. Its enemies, items and trades are there, as material.

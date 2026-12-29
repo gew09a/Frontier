@@ -520,7 +520,7 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
       break;
     }
     case 'there': { const c = w.convoys.find((o) => o.id === d.convoy); if (c && !c.ours && c.hostile && w.nodes[c.via.at(-1)!].phase !== 'contested') arrive(s, c, c.via.at(-1)!); break; }
-    case 'give': { const n = w.nodes[d.node]; n.goods[d.good] = Math.min(WAR.goods.most * 2, (n.goods[d.good] ?? 0) + d.n); hurry(s, d.node, d.n); break; }
+    case 'give': { const n = w.nodes[d.node]; n.goods[d.good] = Math.min(WAR.goods.most * 2, (n.goods[d.good] ?? 0) + d.n); hurry(s, d.node, d.n, true); break; }
     case 'load': hurry(s, d.node, d.n); break;
     case 'build': { const n = w.nodes[d.node]; if (isOurs(n)) build(s, d.node, n, d.ms); break; }
     case 'alert': for (const l of plan.lands) if (d.land === undefined || d.land === l.id) { const to = w.lands[l.id]!.alert = Math.max(0, Math.min(100, d.n)); for (const n of l.nodes) w.nodes[n.id].alert = Math.min(w.nodes[n.id].alert, to); } break;
@@ -548,12 +548,16 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
   return { war: w, news };
 }
 /** Whoever lends a hand in a yard: `WAR.loading.goods` of it, and only a third of the waiting is left. */
-function hurry(s: Step, yard: NodeId, much: number): void {
+function hurry(s: Step, yard: NodeId, much: number, own = false): void {
   for (const id of idsOf(s.plan)) {
     const l = s.w.nodes[id].loading, least = WAR.loading.least[ringOf(s, id)]!;
     if (!l || l.from !== yard || l.convoy !== null) continue;
     const counts = Math.min(much, Math.max(0, WAR.loading.goods - l.given));
     l.given += much; l.done = Math.min(1, l.done + (counts / WAR.loading.goods) * (1 - least));
+    // Hands can do no more than that. What somebody has brought himself need not be fetched: with as much of it again only `brought` of the time is left.
+    if (!own || much <= counts) continue;
+    const more = Math.min(much - counts, Math.max(0, WAR.loading.goods - (l.own ?? 0)));
+    l.own = (l.own ?? 0) + more; l.done = Math.min(1, l.done + (more / WAR.loading.goods) * Math.max(0, least - WAR.loading.brought));
   }
 }
 /** Whatever it was: from now on it is this. */
