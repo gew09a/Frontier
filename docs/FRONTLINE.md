@@ -55,7 +55,7 @@ Rules that hold for all of them, and are tested (`server/test/frontTales.test.ts
 - Nothing hangs on a board for whoever has not done the land's `first`.
 - What only he himself can have done (`horn`, `cache`, `rare`, `mark`) is read off him once a second (`hisOwn` in `part.ts`), so it counts however he came by it. `made` with a `plot` counts only at the bench of that place.
 - `leads`: the arrow has him do first what there is within 300 m, then this. `aside`: never the arrow. Whatever is `hard` in `firsts.ts` is `aside`.
-- Whoever stands at the portal stands on free ground however far it has grown, and nobody within reach of him answers F in his place.
+- Whoever stands at the portal stands on free ground however far it has grown, and nobody else with a name within 5 m of him, or F picks the wrong one.
 - No levels in a text, no compass word without a look at the map, at most 48 words to a `text`.
 
 **A new land** needs nothing: it has a lookout, a steward, six quests and a board at every node as soon as it is in the list of lands (a test plays one with an empty book). Whoever wants to write about it makes a folder like `larder/`, the smaller of the two, and puts its book into `WRITTEN` in `index.ts`. The step by which one comes into a land may be written out in its book (`own`, `go_0`), so that the road there is part of it.
