@@ -1,7 +1,8 @@
-import { CONTINENT_BOUNDS as B, REGION_IDS } from '@frontier/shared';
+import { CONTINENT_BOUNDS as B, REGION_IDS, regionAt, type RegionId } from '@frontier/shared';
 import { FRONT_PLAN, TIER_WORDS, isSeat, landAt, landOf, nodeOf, tierOf, type LandDef, type LandId, type NodeId } from '@frontier/shared/frontline';
 import { div, h, keepFocusOut } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
+import type { FrontView, NodeNow } from '../../contracts.ts';
 import type { Ui } from '../ui.ts';
 import { acrossWay, boxOf, frontLines, groundsOf, type Grid, type Side } from './theatre.ts';
 import { PHASE_WORDS, boardOf, convoyAt, convoyLine, convoyName, isOurs, nodeName } from './words.ts';
@@ -93,6 +94,15 @@ export function createFrontLayer(ui: Ui, sheet: HTMLElement, before: Element, pi
   };
 }
 
+/** Metres a name of a country keeps from the name of a node, across and down. */
+const NAME_X = 560, NAME_Z = 95;
+/** Where the name of a country is written: in the middle of it, or as little above or below as it takes to leave the names of the nodes readable. */
+export function clearOfNodes(id: RegionId, x: number, z: number): number {
+  const free = (at: number): boolean => regionAt(x, at) === id && FRONT_PLAN.nodes.every((n) => Math.abs(n.x - x) > NAME_X || Math.abs(n.z - at) > NAME_Z);
+  for (let by = 0; by <= 420; by += 30) for (const at of [z - by, z + by]) if (free(at)) return at;
+  return z;
+}
+
 const MODE_WORDS = { far: 'Nobody of ours has been there', war: 'At war', rest: 'Ours, and quiet' } as const;
 /** Beside the map: the land one looks at, how awake they are there and how each place stands; who is on the road in it; then the other lands, a line each. */
 export function drawFront(ui: Ui, into: HTMLElement, at: LandId, look: (x: number, z: number) => void, goTo: (land: LandId) => void): void {
@@ -110,12 +120,14 @@ export function drawFront(ui: Ui, into: HTMLElement, at: LandId, look: (x: numbe
   for (const c of parties) { const p = convoyAt(f, c, now); row(`war__row ${c.ours ? 'is-free' : 'war__march'}`, iconClass('mk', c.ours ? 'wagon' : 'march'), convoyName(c), convoyLine(f, c, now), () => { look(p.x, p.z); }); }
   if (s.mode !== 'far') {
     h('h3', 'mp__h', into, { text: 'Its places' });
-    for (const d of l.nodes) { const n = f.nodes.get(d.id); if (n) row(`war__row ${isOurs(n) ? 'is-free' : ''}`, icon(d.id, isOurs(n), n.phase === 'staging', !!n.fight), d.name, `${PHASE_WORDS[n.keeping ? 'contested' : n.phase]}. ${boardOf(f, n, now).line}`, () => { look(d.x, d.z); }); }
+    for (const d of l.nodes) { const n = f.nodes.get(d.id); if (n) row(`war__row ${isOurs(n) ? 'is-free' : ''}`, icon(d.id, isOurs(n), n.phase === 'staging', !!n.fight), d.name, standing(f, n, now), () => { look(d.x, d.z); }); }
   }
   const more = FRONT_PLAN.lands.filter((o) => o !== l);
   if (more.length) h('h3', 'mp__h', into, { text: 'Other lands' });
   for (const o of more) { const q = f.lands.find((e) => e.id === o.id); if (!q) continue; const ours = o.nodes.filter((d) => { const n = f.nodes.get(d.id); return n && isOurs(n); }).length; row(`war__row ${q.mode === 'rest' ? 'is-free' : ''}`, iconClass('mk', q.mode === 'rest' ? 'free_fort' : q.mode === 'war' ? 'march' : 'host_stronghold'), o.name, q.mode === 'war' ? `At war. ${ours} of ${o.nodes.length} places ours` : MODE_WORDS[q.mode], () => { goTo(o.id); }); }
 }
+/** Whose it is, and what is left to do there; what the first says already the second need not say again. */
+const standing = (f: FrontView, n: NodeNow, now: number): string => `${PHASE_WORDS[n.keeping ? 'contested' : n.phase]}. ${boardOf(f, n, now).line.replace(/^(The front is next door|At peace)\. /, '')}`;
 /** The land one looks at: the one whose places are nearest. */
 export function landNear(x: number, z: number): LandDef { return landAt(FRONT_PLAN, FRONT_PLAN.nodes.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a)).id); }
 /** One node, under the pointer. */
@@ -124,6 +136,6 @@ export function drawNode(ui: Ui, id: NodeId, title: HTMLElement, band: HTMLEleme
   title.textContent = nodeName(id); band.className = 'land__band'; blurb.textContent = d.blurb; list.replaceChildren();
   if (!f || !n) return;
   band.textContent = `${PHASE_WORDS[n.keeping ? 'contested' : n.phase]}. Gives ${d.good}`;
-  div('mp__blurb', list, `${boardOf(f, n, performance.now()).line}.`);
+  div('mp__blurb', list, `${boardOf(f, n, performance.now()).line.replace(/^(The front is next door|At peace)\. /, '')}.`);
   const goods = Object.entries(n.goods); if (goods.length) div('mp__blurb', list, `In store: ${goods.map(([g, v]) => `${v} ${g}`).join(', ')}.`);
 }

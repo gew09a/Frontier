@@ -2,6 +2,7 @@ import { BARTER_ASK_MS, BARTER_PLACES, CLASSES, GOODS, NOTHING, purse, shown, ty
 import { animate, div, flagOf, h, keepFocusOut, oneOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { changeOf, countOf, noRoom, present, putGood, putItem, stateOf, stepOf, takeOut } from '../logic/barter.ts';
+import { whatOf } from '../logic/friends.ts';
 import { goodLine, KIND_NAMES } from '../logic/goods.ts';
 import { coinRow } from '../parts/coins.ts';
 import { tipText } from '../parts/tooltip.ts';
@@ -167,7 +168,7 @@ export function createBarterWindow(ui: Ui, drag: Drag): BarterWindow {
     wordText(words.text); wordBad(words.bad);
     again.hidden = !b.mine.locked;
   };
-  const face = (x: Half, name: string, classId: keyof typeof CLASSES, level: number, what: string): void => { x.name(name); x.what(what); x.art.className = `deal__art ${iconClass('cl', classId)}`; x.art.title = `Level ${level} ${CLASSES[classId].name.toLowerCase()}`; };
+  const face = (x: Half, name: string, classId: keyof typeof CLASSES, level: number, what: string): void => { x.name(name); x.what(what); x.art.className = `deal__art ${iconClass('cl', classId)}`; x.art.title = whatOf({ classId, level }); };
 
   // ── The question whether one wants to ──
   const ask = div('wants', ui.layers.windows), askText = textOf(div('asked__text', ask)), askShown = shownOf(ask);
@@ -203,7 +204,7 @@ export function createBarterWindow(ui: Ui, drag: Drag): BarterWindow {
           draft = NOTHING; sent = b.n; said = null; base = null; marks = { things: new Set(), coins: false }; bothAt = 0; typedAt = 0; version++;
           win.setTitle(`Trade with ${b.name}`);
           face(mine, 'You give', state.classId ?? 'warrior', state.me?.level ?? 1, state.me?.name ?? '');
-          face(theirs, b.name, b.classId, b.level, `Level ${b.level} ${CLASSES[b.classId].name.toLowerCase()}`);
+          face(theirs, b.name, b.classId, b.level, whatOf(b));
           for (const f of fields) f.value = '';
           mineBag = !ui.windows.isOpen('bag');
           ui.windows.toggle('friends', false);

@@ -9,5 +9,7 @@
 .worlds .worlds__name { font-size: 18px; font-weight: 600; letter-spacing: 0.02em; }
 .worlds .worlds__line { margin-top: 3px; font-size: 12.5px; line-height: 1.35; opacity: 0.86; }
 .worlds.is-going { opacity: 0.6; pointer-events: none; }
+/* The form for a new character is the longest: on a screen that is not high its button stays in sight. */
+@media (max-height: 1000px) { .acct__side:has(.class-card) .worlds__line { display: none; } }
 .entry .worlds .worlds__one:hover { background: linear-gradient(#352c3cee, #221c28ee); }
 .entry .worlds .worlds__one--frontline:hover { background: linear-gradient(#40291fee, #251819ee); }
