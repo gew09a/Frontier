@@ -10,7 +10,7 @@ import { createHallWater, type Water } from '../dungeon/water.ts';
 import { worldUniforms } from '../../materials/index.ts';
 import { noRoof, roofUniforms } from '../showers.ts';
 import { closedCave } from './closed.ts';
-import { BARE, DRESS, type Dress, type Stood } from './dress.ts';
+import { dressFor, type Dress, type Stood } from './dress.ts';
 import { paintSteps } from './paint.ts';
 import { cutSteps, shellSteps, type Cut } from './shell.ts';
 
@@ -81,7 +81,7 @@ function placeOf(c: Cave, s: Stood): { x: number; y: number; z: number; yaw: num
 }
 
 function* raise(cave: Cave, land: (x: number, z: number) => number): Steps<Raised> {
-  const dress = DRESS[cave.def.id] ?? BARE, group = new THREE.Group(), lamps: Lamp[] = [], out = cave.mouths.filter((m) => m.from === 0), spots = dress.things.map((s) => placeOf(cave, s)), lit: Lit = { bounds: boundsOf(cave), inside: (x, z) => roomy(cave, x, z) > 0.4 };
+  const dress = dressFor(cave.def), group = new THREE.Group(), lamps: Lamp[] = [], out = cave.mouths.filter((m) => m.from === 0), spots = dress.things.map((s) => placeOf(cave, s)), lit: Lit = { bounds: boundsOf(cave), inside: (x, z) => roomy(cave, x, z) > 0.4 };
   group.name = `cave:${cave.def.id}`;
   for (const [i, s] of dress.things.entries()) if (s.glim) {
     const { x, y, z, yaw } = spots[i]!, [a, b, c] = s.glim.at, k = s.glim.k;
@@ -129,7 +129,7 @@ export function createCaves(land: (x: number, z: number) => number, known: () =>
   const caves = (x: number, z: number): readonly Cave[] => (all ??= sheet > 0 || doors.some((m) => Math.hypot(m.x - x, m.z - z) < DROP_M) ? known() : null) ?? [];
   const far = (c: Cave, x: number, z: number): number => { if (sheet > 0) { const b = boundsOf(c); return Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ)); } return Math.min(...c.mouths.filter((m) => m.from === 0).map((m) => Math.hypot(m.x - x, m.z - z))); };
   const drop = (r: Raised): void => { up.delete(r.cave); r.group.removeFromParent(); for (const m of [...r.rock, ...(r.things ? [r.things] : [])]) m.geometry.dispose(); r.water.dispose(); r.air.dispose(); for (const c of r.cuts.values()) c.map.dispose(); if (here === r) { here = null; caveUniforms.uCaveBox.value.w = 0; } };
-  const closedOf = (c: Cave): Closed => { let k = closed.get(c); if (!k) closed.set(c, k = closedCave(c, DRESS[c.def.id] ?? BARE, land)); return k; };
+  const closedOf = (c: Cave): Closed => { let k = closed.get(c); if (!k) closed.set(c, k = closedCave(c, dressFor(c.def), land)); return k; };
 
   // One of everything, never seen: shaders are made while a cover hides the picture, not in a mouth.
   { const flat = { inside: () => true, height: () => 0, roomAt: () => ({ id: ROOM }) as never }, dim: Raised['light'] = (_x, _y, _z, _a, _b, _c, _r, o) => { o.fill(0.1); }, speck = new THREE.BufferGeometry();
