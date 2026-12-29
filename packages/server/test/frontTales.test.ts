@@ -267,7 +267,7 @@ describe('the first forty minutes', () => {
 
   it('whoever has walked the wagons there waits for those on them to get down, and is not paid off before', () => {
     const g = game(), page = m.f.FRONT_TALES.find((t) => t.page === 6)!, id = page.front!.node;
-    node(g, id, 'phase', 'staging'); m.tales.setTale(g.p, page.id, 'active', [3, 0]); g.step(1200);
+    node(g, id, 'phase', 'staging'); m.tales.setTale(g.p, page.id, 'active', [5, 0]); g.step(1200);
     for (const fn of m.run.ON_DEED) fn(g.zone, g.p, 'escort', id);
     g.step(3000); expect(m.f.isThere(page.ender as string, m.f.frontNow())).toBe(false); expect(m.tales.isReady(m.tales.findTale(g.p, page.id)!)).toBe(true);
     node(g, id, 'phase', 'front'); meet(g, page.ender as string); m.talk.taleAction(g.zone, g.p, 'turnin', page.id); expect(g.p.tales.done).toContain(page.id);

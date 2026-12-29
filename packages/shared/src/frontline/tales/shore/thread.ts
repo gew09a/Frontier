@@ -21,7 +21,7 @@ export const thread = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   quest(MEADOW, 'three_smokes', {
     name: 'Three Smokes', giver: 'shore:wil', ender: 'front:captain', after: ['first'], open: OURS, theirs: MIDDLE, leads: true, deeds: 150, goods: { potion: 4, stew: 4 },
-    text: 'For once it\'s good for something, being up here. I can see three smokes. The black one\'s iron. The blue one\'s timber. The third one smells of bread.\n\nWe can\'t go to all three at once. Pick one. When our tents are standing there, tell the captain which.',
+    text: 'For once it\'s good for something, being up here. I can see three smokes. The black one\'s iron. The blue one\'s timber. The third one smells of bread.\n\nPick one. There\'s no wrong one, we\'ll need all three. When our tents are standing there, tell the captain which.',
     calls: 'I\'d take the bread! But I\'m always hungry, it\'s the length!',
     wait: 'The Bellows, Underbough or Longbridge. Whichever you take, there\'s one of ours lying in the grass in front of it.',
     done: 'So that\'s where the line goes. I\'d drawn it somewhere else, in pencil. I always draw in pencil.\n\nTwo smokes left. They won\'t go out by themselves.',
