@@ -375,6 +375,8 @@ export interface SnapMsg {
   self?: Partial<SelfState>;
   enter?: EntityFull[];
   upd?: EntityDelta[];
+  /** Only in a crowd: where those are who have moved, eighteen letters each (poses.ts). One string for each of BEATS: those one hears of in every step, in every second, fourth and eighth. Then `upd` says nothing of anybody's place. */
+  mv?: readonly string[];
   leave?: number[];
   /** Only in every few snapshots. Somebody who comes near is in `enter` and thereby no longer in here. */
   afar?: AfarNews;

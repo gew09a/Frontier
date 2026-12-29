@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { PLAIN } from '../graphics.ts';
 import { LATE, paintLate } from '../order.ts';
 import { PAINTED, styleUniforms } from './look.ts';
+import { ranked } from './ranked.ts';
 import { aroundUniforms, patchContact } from './contact.ts';
 import { patchSeeThrough } from '../seeThrough.ts';
 import { SHARE_GLSL } from './share.ts';
@@ -124,7 +125,7 @@ const SKIN_BODY = /* glsl */`
   vCast = st[0]; vRim = st[1]; vTint = st[2]; vState = st[3];
   float gone = floor( vTint.w * 0.5 + 0.01 ); vTint.w -= gone * 2.0; vGone = gone / GONE_STEPS;
   vFx = aFx;
-  vSmooth = normalize( normalMatrix * ( skinMatrix * vec4( aSmooth, 0.0 ) ).xyz );
+  vSmooth = normalize( normalMatrix * TURNED( ( skinMatrix * vec4( aSmooth, 0.0 ) ).xyz ) );
 }
 `;
 
@@ -443,7 +444,7 @@ function createCharacterMaterial(): THREE.MeshToonMaterial {
   m.onBeforeCompile = (s) => {
     s.uniforms.uSunk = worldUniforms.uSunk; Object.assign(s.uniforms, giantShade, { uShade: worldUniforms.uShade });
     if (PAINTED) { s.uniforms.uBodies = styleUniforms.uBodies; s.uniforms.uAround = aroundUniforms.uAround; }
-    s.vertexShader = s.vertexShader
+    s.vertexShader = ranked(s.vertexShader)
       .replace('void main() {', `${SKIN_PARS}\nvoid main() {`)
       .replace('#include <fog_vertex>', `#include <fog_vertex>\n${SKIN_BODY}`);
     s.fragmentShader = patchRamp(s.fragmentShader, false)
@@ -660,9 +661,11 @@ let batchMaterial: THREE.MeshToonMaterial | null = null;
 let structureDepth: THREE.MeshDepthMaterial | null = null;
 
 /** The one material every character shares. Never clone or dispose it per instance. */
-export function toonCharacterMaterial(): THREE.MeshToonMaterial {
-  return (characterMaterial ??= createCharacterMaterial());
+/** `for_`: a second one of the same, for those who are drawn many at once (characters/ranks.ts). */
+export function toonCharacterMaterial(for_: 'one' | 'ranks' = 'one'): THREE.MeshToonMaterial {
+  return for_ === 'one' ? (characterMaterial ??= createCharacterMaterial()) : (rankMaterial ??= createCharacterMaterial());
 }
+let rankMaterial: THREE.MeshToonMaterial | null = null;
 
 let ghostMaterial: THREE.MeshToonMaterial | null = null;
 /**

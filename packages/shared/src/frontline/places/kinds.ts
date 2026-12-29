@@ -6,12 +6,12 @@ import type { Corner, Home, PlaceDef, PlaceKind } from './types.ts';
  * takes them for ours. A kind is a list; layouts/natives.ts puts it on the ground, wherever there is room beside a road.
  */
 /** Bent tusks and laced hides: what one takes along when the herd moves. */
-const HUT: Home = { kind: 'hide_hut', r: 3.9, door: 3, s: 1.3, hurt: 'bone_pile', mended: 'cottage' }, HUT_LOW: Home = { ...HUT, r: 3.5, door: 2.6, s: 1.1, mended: 'tent' }, /** With room for the beasts. */ WIDE: Home = { ...HUT, r: 4.5, door: 3.6, s: 1.55, hurt: 'rubble' };
-const HIDE: Home = { kind: 'burrow_hut', r: 3.6, door: 2.2, s: 1.15, hurt: 'bone_pile', mended: 'tent' };
-const BYRE: Home = { kind: 'byre', r: 5, door: 2.3, hurt: 'burnt_house', mended: 'byre' };
+export const HUT: Home = { kind: 'hide_hut', r: 3.9, door: 3, s: 1.3, hurt: 'bone_pile', mended: 'cottage' }, HUT_LOW: Home = { ...HUT, r: 3.5, door: 2.6, s: 1.1, mended: 'tent' }, /** With room for the beasts. */ WIDE: Home = { ...HUT, r: 4.5, door: 3.6, s: 1.55, hurt: 'rubble' };
+export const HIDE: Home = { kind: 'burrow_hut', r: 3.6, door: 2.2, s: 1.15, hurt: 'bone_pile', mended: 'tent' };
+export const BYRE: Home = { kind: 'byre', r: 5, door: 2.3, hurt: 'burnt_house', mended: 'byre' };
 /** Where a whole kin lives, its dogs and its dead king included. */
-const LODGE: Home = { kind: 'vhar_hall', r: 6.3, door: 6.2, hurt: 'burnt_house', mended: 'lodge' }, HALL: Home = { ...LODGE, r: 6.6, hurt: 'burnt_barn', mended: 'longhouse' };
-const TENT: Home = { kind: 'war_tent', r: 3.4, door: 2.4, s: 1.05, hurt: 'host_tent_burnt', mended: 'tent' };
+export const LODGE: Home = { kind: 'vhar_hall', r: 6.3, door: 6.2, hurt: 'burnt_house', mended: 'lodge' }, HALL: Home = { ...LODGE, r: 6.6, hurt: 'burnt_barn', mended: 'longhouse' };
+export const TENT: Home = { kind: 'war_tent', r: 3.4, door: 2.4, s: 1.05, hurt: 'host_tent_burnt', mended: 'tent' };
 
 /** Bones round a light: they talk to somebody there, and nobody knows whether he answers. */
 const BONES = [['vhar_post', -2.9, -1.4, 0.5], ['vhar_post', 2.8, -1.8, -0.5], ['carved_post', 0, -2.9, 0, 1.1], ['ember_brazier', 0, 0]] as const;
