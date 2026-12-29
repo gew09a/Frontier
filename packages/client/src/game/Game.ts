@@ -369,7 +369,7 @@ export function createGame(o: GameOptions) {
       if (me.mode === DIVING) orbit.setDiving(zone.under?.water(me.x, me.z)?.level ?? null); else orbit.setDiving(null);
       watchProps();
       env?.setSheet?.(at.sheet ?? 0);
-      firstLook?.update(dt, input.forward !== 0 || input.right !== 0 || input.turn !== 0 || input.mouselook || input.freeLook);
+      firstLook?.update(now, input.forward !== 0 || input.right !== 0 || input.turn !== 0 || input.mouselook || input.freeLook);
       orbit.update(dt, at.x, at.y, at.z);
       const heard = env?.said?.(); if (heard) bus.emit({ e: 'local:notice', text: heard, kind: 'heard' });
       updateSeeThrough(camera, at.x, at.y, at.z, 1, orbit.blockers, orbit.closed, orbit.faded);
