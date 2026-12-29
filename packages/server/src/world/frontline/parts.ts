@@ -6,6 +6,7 @@ import { troubleOfTheShore } from './incidents/run.ts';
 import { masterOfTheShore } from './master/run.ts';
 import type { FrontPart } from './settle.ts';
 import { talesOfTheShore } from './tales/part.ts';
+import { newsForTheReturned } from './war/away.ts';
 import { bookOfTheWar, warOfTheShore } from './war/run.ts';
 
 /** What the second world is made of on the server, in the order in which it is settled and runs. One line each. */
@@ -18,6 +19,7 @@ export const PARTS: readonly FrontPart[] = [
   hallsOfTheShore,
   masterOfTheShore,
   talesOfTheShore,
+  newsForTheReturned,
   // Last: whatever has happened in a step is written down as one.
   bookOfTheWar,
 ];

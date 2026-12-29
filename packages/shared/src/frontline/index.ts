@@ -5,6 +5,7 @@ export * from './paths.ts';
 export * from './state.ts';
 export * from './alert.ts';
 export * from './news.ts';
+export * from './away.ts';
 export * from './rules.ts';
 export * from './foes.ts';
 export * from './wire.ts';

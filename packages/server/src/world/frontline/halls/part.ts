@@ -12,7 +12,7 @@ import { runWear } from '../gear/wear.ts';
 import { INSIDE } from '../playing.ts';
 import type { FrontPart } from '../settle.ts';
 import { STAYS_UP, act, manFell } from '../war/run.ts';
-import { warIn } from '../war/state.ts';
+import { note, warIn } from '../war/state.ts';
 import { runMending, staysUp } from './mend.ts';
 import { ON_HALL, hallsIn, setHalls, type HallsHere } from './state.ts';
 
@@ -45,7 +45,7 @@ export function takeHalls(h: HallsHere, q: HallsHere['q'], news: readonly HallNe
     const s = f && sayHall(f.plan, n), hall = hallById(n.hall);
     if (!s || !hall) continue;
     for (const p of everybody(h)) p.outbox.push({ t: 'notice', kind: s.bad ? 'siege' : 'zone', text: s.text });
-    if (f.save) f.history.push({ node: hall.near, kind: `hall.${n.t}`, text: s.text });
+    note(f, { node: hall.near, kind: `hall.${n.t}`, text: s.text });
   }
   giveGifts(h); tellHalls(h);
   if (f) f.saveAt = Math.min(f.saveAt, h.zone.now + 500);

@@ -364,6 +364,8 @@ export type ClientEvent =
   | { e: 'local:halls' }
   /** Somebody at a node of ours takes what I have brought. */
   | { e: 'local:depot'; npc: number; node: string }
+  /** I have been away, and this has happened in the war meanwhile. */
+  | { e: 'local:away'; ms: number; lines: readonly { readonly text: string; readonly ago: number; readonly bad?: true }[]; front: string }
   /** state.war.marches has been replaced. */
   | { e: 'local:marches' }
   /** state.towns.book has been replaced. `page`: I have asked for it, so open it there. */

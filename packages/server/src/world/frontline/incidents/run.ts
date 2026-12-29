@@ -12,7 +12,7 @@ import { emitAt, removeEntity, type SpawnSlot, type Zone } from '../../../sim/zo
 import { changePurse } from '../../purse.ts';
 import type { FrontPart } from '../settle.ts';
 import { act } from '../war/run.ts';
-import { together, warIn } from '../war/state.ts';
+import { note, together, warIn } from '../war/state.ts';
 import { tendFight } from './fight.ts';
 import { roomOf, troubleLife, troubleSpawn } from './life.ts';
 import { ON_TROUBLE, ON_TROUBLE_NEWS, setTrouble, troubleIn, type Live, type TroubleHere } from './state.ts';
@@ -44,7 +44,7 @@ function tell(h: TroubleHere, n: TroubleNews, t: Trouble): void {
   if (!s) return;
   const p = wildOf(h.f.plan, t.place)!, d = nodeOf(h.f.plan, t.node), reach = roomOf(p, t) + 20;
   for (const o of h.zone.players.values()) if (s.loud !== 'near' || Math.hypot(o.move.x - p.x, o.move.z - p.z) < reach || (n.t === 'does' && Math.hypot(o.move.x - d.x, o.move.z - d.z) < d.r + 70)) o.outbox.push({ t: 'notice', kind: s.bad ? 'siege' : s.loud === 'near' ? 'info' : 'zone', text: s.text });
-  if (h.f.save && s.loud !== 'near') h.f.history.push({ node: t.node, kind: `trouble.${n.t}`, text: s.text });
+  if (s.loud !== 'near') note(h.f, { node: t.node, kind: `trouble.${n.t}`, text: s.text });
 }
 /** Cells are asked again wherever something has begun, changed or gone. */
 function settleLife(h: TroubleHere, was: Troubles): void {

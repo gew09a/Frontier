@@ -1,4 +1,4 @@
-import type { Convoy, Council, Halls, NodeId, NodeState, OrderRecord, Troubles, WarState } from '@frontier/shared/frontline';
+import type { BookLine, Convoy, Council, Halls, NodeId, NodeState, OrderRecord, Troubles, WarState } from '@frontier/shared/frontline';
 
 /** What the second world's war hands to the database: the nodes that have changed, everybody on the road (left out: nothing has changed there), and every land as a whole. `more`: whatever the war wants to remember besides, small. */
 export interface FrontChange extends Pick<WarState, 'lands' | 'budget' | 'now' | 'next'> {
@@ -12,7 +12,7 @@ export interface FrontChange extends Pick<WarState, 'lands' | 'budget' | 'now' |
   history?: readonly { node: NodeId | null; kind: string; text: string }[];
 }
 /** What was there when the server last ran. A node or a land that is missing had never changed, could not be read, or did not exist yet. */
-export interface FrontSaved extends Pick<WarState, 'budget' | 'now' | 'next' | 'convoys'> { lands: Partial<WarState['lands']>; nodes: Partial<Record<NodeId, NodeState>>; more: Record<string, unknown>; /** As it was written: whoever reads it checks it. */ trouble?: unknown; /** The halls, as they were written, and who has been here this week. */ halls?: unknown; about?: readonly FrontSeen[]; /** Of this week and the one before. */ caches?: readonly FrontCacheTaken[]; /** The last ones, as they were written. */ orders?: readonly unknown[] }
+export interface FrontSaved extends Pick<WarState, 'budget' | 'now' | 'next' | 'convoys'> { lands: Partial<WarState['lands']>; nodes: Partial<Record<NodeId, NodeState>>; more: Record<string, unknown>; /** As it was written: whoever reads it checks it. */ trouble?: unknown; /** The halls, as they were written, and who has been here this week. */ halls?: unknown; about?: readonly FrontSeen[]; /** Of this week and the one before. */ caches?: readonly FrontCacheTaken[]; /** The last ones, as they were written. */ orders?: readonly unknown[]; /** The last pages of the book, oldest first. */ book?: readonly BookLine[] }
 /** Somebody was here on that day, counted from 1970. */
 export interface FrontSeen { character: string; day: number }
 /** An ancient cache (incidents/caches.ts): who, which one, and in which week. */
