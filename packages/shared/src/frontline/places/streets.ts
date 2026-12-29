@@ -30,12 +30,13 @@ export const STREET = {
   /** Men of a stage for one or two people, by ring of the place, and so many more in each; one more at the highest alert; and so much of it again for everybody beyond the second. */
   men: [0, 4, 5, 6, 7], more: [0, 1, 1], perPerson: 0.46, crowd: 0.2, most: 44,
   /** With so little of it left a stage breaks, and whoever still stands runs back to the next: there so long after. */ breaks: 0.26, runMs: 11_000,
-  /** Whoever has taken a stage has to hold it once: so long after they come for it, so much of the next one's men, and whoever is alone meets no more than two. They have had enough after so long. */ push: 0.5, pushMs: 20_000, pushFor: 4 * MIN,
+  /** Whoever has taken a stage has to hold it once: so long after they come for it, so much of the next one's men, and whoever is alone meets no more than two. They have had enough after so long. */ push: 0.5, pushMs: 20_000, /** To one or two: when they have had time to sit down. */ pushMsFew: 32_000, breathMs: 15_000, pushFor: 4 * MIN,
   /** Against four and more they come a second time, so long after the first of them are beaten; and out of the keep, when those who have the say are out. */ again: 4, againMs: 12_000,
-  /** The same for a camp before the walls of such a place, if it was so large: the last ones run for the gate. */ campBreaks: 0.26, campLeast: 7, /** No more than so many times its men in a stage that way. */ crammed: 1.25,
+  /** The same for a camp before the walls of such a place, if it was so large: the last ones run for the gate. */ campBreaks: 0.26, campLeast: 7, /** No more than so many times its men in a stage by those who have run there; against one or two no more than it has room for. */ crammed: 1.25,
   /** What is ours stays ours as long as somebody is about, and so long after. */ holds: 20 * MIN,
   /** To one alone, and to two, they are called less often: so much longer in between. */ callsFew: [2.4, 1.5],
   /** A fight counts as going on for so long after the last of them has fallen. */ fresh: 45_000,
+  /** With so few of them left, and nobody of theirs fallen for so long although we are there, the rest go back by themselves. */ weary: 0.5, wearyMs: 3 * MIN,
   /** Who still stands in a camp outside comes in at our back: so many in so long. */ sends: 2, sendsMs: 40_000,
   /** Who has the say there. All of them have to fall. */ say: ['captain', 'guard.0', 'guard.1'],
   /** Once it has fallen: so far down the road our wagons have been waiting, metres. */ wagonsM: 210,
@@ -43,9 +44,9 @@ export const STREET = {
 
 const THINGS = {
   pitch: { key: 'pitch', stage: 0, name: 'Pitch Cauldron', prompt: 'Tip it over', said: 'The pitch runs down their own street, and it burns.' },
-  beacon: { key: 'beacon', stage: 1, name: 'War Beacon', prompt: 'Put it out', calls: { share: 0.16, everyMs: 26_000 }, holds: true, said: 'The beacon is out. Nobody comes to it any more.' },
+  beacon: { key: 'beacon', stage: 1, name: 'War Beacon', prompt: 'Put it out', calls: { share: 0.12, everyMs: 26_000 }, holds: true, said: 'The beacon is out. Nobody comes to it any more.' },
   store: { key: 'store', stage: 2, name: 'Winter Store', prompt: 'Set fire to it', thins: 0.34, said: 'Their winter is burning. Some of them run to save it.' },
-  bell: { key: 'bell', stage: 2, name: 'Alarm Bell', prompt: 'Cut the rope', calls: { share: 0.14, everyMs: 30_000 }, said: 'The bell is down. Nobody else will come.' },
+  bell: { key: 'bell', stage: 2, name: 'Alarm Bell', prompt: 'Cut the rope', calls: { share: 0.12, everyMs: 30_000 }, said: 'The bell is down. Nobody else will come.' },
 } as const satisfies Record<ThingKey, StreetThing>;
 /** A heavy one and somebody who shoots are never a pair for one alone (as in alert.ts). */
 const FEW: readonly [readonly Kind[], readonly Kind[], readonly Kind[]] = [

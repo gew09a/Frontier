@@ -22,7 +22,8 @@ describe('what stands in the streets', () => {
       const def = m.f.streetsOf(n)!, l = m.f.layout(n, state(), { fallen: [] }), w = m.s.createCollisionWorld({ minX: n.x - 400, maxX: n.x + 400, minZ: n.z - 400, maxZ: n.z + 400 }, m.f.layoutBuilt(l).colliders, () => 0), free = (x: number, z: number): boolean => { const c = m.s.resolveCollisions(w, x, z, 0.4); return Math.hypot(c.x - x, c.z - z) < 0.02; };
       expect(l.stages, n.name).toHaveLength(3); for (const o of l.stages) expect(free(o.x, o.z), n.name).toBe(true);
       for (const k of [0, 1, 2]) for (const few of [true, false]) for (let i = 0; i < m.f.STREET.most; i++) expect(l.foes.some((q) => q.key === `st${k}.${m.f.postOf(i, few)}`), `${n.name} ${k} ${i}`).toBe(true);
-      expect(l.foes.filter((q) => q.up !== undefined).length, `${n.name}: slingers up there`).toBeGreaterThan(0);
+      // In the narrow ring of a watch there is no room for a deck; the towns there are have one.
+      if (n.id !== 'shore.99') expect(l.foes.filter((q) => q.up !== undefined).length, `${n.name}: slingers up there`).toBeGreaterThan(0);
       for (const t of def.things) {
         const at = l.things.find((q) => q.key === `street.${t.key}`)!; expect(at, `${n.name} ${t.key}`).toBeDefined();
         let best = Infinity; for (let r = 0; r < 3; r += 0.25) for (let a = 0; a < 6.28; a += 0.3) if (free(at.x + Math.sin(a) * r, at.z + Math.cos(a) * r)) best = Math.min(best, r); expect(best, `${n.name}: feet before the ${t.key}`).toBeLessThan(1.7);
@@ -31,6 +32,19 @@ describe('what stands in the streets', () => {
       }
       // One stage after the other, each further from the gate than the last.
       const g = m.f.ringAt(n).gates[m.f.mainGate(n, m.f.ringAt(n).gates)]!, off = l.stages.map((o) => Math.hypot(o.x - g.x, o.z - g.z)); expect(off[0]!).toBeLessThan(off[1]!); expect(off[1]!).toBeLessThan(off[2]! + 5);
+    }
+  });
+  it('can be walked to from the gate, every post and every thing of it, behind the wall', () => {
+    for (const n of towns()) for (const [parts, ready] of [[0, 1], [4, 3]] as const) {
+      const l = m.f.layout(n, state({ ready }), { fallen: [], parts }), ring = m.f.ringAt(n), g = ring.gates[m.f.mainGate(n, ring.gates)]!, R = 130, w = m.s.createCollisionWorld({ minX: n.x - 400, maxX: n.x + 400, minZ: n.z - 400, maxZ: n.z + 400 }, m.f.layoutBuilt(l).colliders, m.s.contHeight);
+      // Metre by metre from the gate, with the feet of a player: no wall, no water, no cliff. Nobody leaves the town on his way.
+      const key = (x: number, z: number): number => (x + 512) * 1024 + z + 512, seen = new Set<number>(), open: [number, number][] = [], d = Math.hypot(g.x - n.x, g.z - n.z), start: [number, number] = [Math.round(g.x - ((g.x - n.x) / d) * 3 - n.x), Math.round(g.z - ((g.z - n.z) / d) * 3 - n.z)];
+      const free = (x: number, z: number): boolean => { const X = n.x + x, Z = n.z + z, c = m.s.resolveCollisions(w, X, Z, 0.4); return Math.hypot(c.x - X, c.z - Z) < 0.02 && (m.s.waterAt(X, Z)?.depth ?? 0) < 0.8; }, inTown = (x: number, z: number): boolean => { let odd = false; const q = ring.line, X = n.x + x, Z = n.z + z; for (let i = 0, k = q.length - 1; i < q.length; k = i++) { const a = q[i]!, b = q[k]!; if (a.z > Z !== b.z > Z && X < ((b.x - a.x) * (Z - a.z)) / (b.z - a.z) + a.x) odd = !odd; } return odd; };
+      open.push(start); seen.add(key(...start)); for (const [x, z] of open) for (const [i, k] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) { const X = x + i, Z = z + k; if (Math.abs(X) > R || Math.abs(Z) > R || seen.has(key(X, Z)) || !inTown(X, Z) || !free(X, Z) || Math.abs(m.s.contHeight(n.x + X, n.z + Z) - m.s.contHeight(n.x + x, n.z + z)) > m.s.CONTINENT_CLIMB) continue; seen.add(key(X, Z)); open.push([X, Z]); }
+      const off = (q: { x: number; z: number }): number => { let best = Infinity; for (let i = -4; i <= 4; i++) for (let k = -4; k <= 4; k++) { const x = Math.round(q.x - n.x) + i, z = Math.round(q.z - n.z) + k; if (seen.has(key(x, z))) best = Math.min(best, Math.hypot(n.x + x - q.x, n.z + z - q.z)); } return best; };
+      expect(open.length, n.name).toBeGreaterThan(1500);
+      const lost = [...l.foes.filter((q) => q.stage !== undefined).map((q) => ({ what: q.key, d: off(q), most: q.up === undefined ? 1.2 : 3 })), ...l.things.filter((q) => q.kind === 'street').map((q) => ({ what: q.key, d: off(q), most: 2.3 })), ...l.stages.map((q, i) => ({ what: `stage ${i}`, d: off(q), most: 1.2 })), { what: 'captain', d: off(n.captain), most: 2 }].filter((q) => q.d > q.most);
+      expect(lost.map((q) => `${n.name}, parts ${parts}: ${q.what} ${q.d.toFixed(1)}`)).toEqual([]);
     }
   });
   it('is gone when the place is ours, but for what the fight has left', () => { for (const n of towns()) { const l = m.f.layout(n, state({ phase: 'front', growth: 1 })); expect(l.things.some((q) => q.kind === 'street')).toBe(false); expect(l.foes.some((q) => q.stage !== undefined)).toBe(false); expect(l.structures.some((q) => q.kind === 'scaffold' || q.kind === 'host_beacon')).toBe(false); } });
@@ -44,11 +58,11 @@ describe('the way through by rules alone', () => {
     g.war.nodes[id].camps.forEach((c, camp) => g.do({ t: 'camp', node: id, camp, worth: c.men })); expect(m.f.whyInside(m.field.FIELD, g.war, id)).toBe('ward'); g.do({ t: 'ward', node: id }); return g;
   };
   const q = (g: ReturnType<typeof before>) => g.war.nodes[id].siege!, fell = (g: ReturnType<typeof before>, stage: 0 | 1 | 2, n = 99): void => { for (let i = 0; i < n && q(g).won === stage && q(g).stages[stage]!.men > 0; i++) g.do({ t: 'street', node: id, stage }); };
-  const push = (g: ReturnType<typeof before>, online = 1): void => { g.pass(m.f.STREET.pushMs + 2000, { online, near: { [id]: online } }); expect(m.crowd.said(g, 'push').length).toBeGreaterThan(0); while (q(g).push) { g.do({ t: 'push', node: id }); if (q(g).push?.until === null) g.pass(m.f.STREET.againMs + 1000, { online, near: { [id]: online } }); } };
+  const push = (g: ReturnType<typeof before>, online = 1): void => { g.pass(m.f.STREET.pushMsFew + 2000, { online, near: { [id]: online } }); expect(m.crowd.said(g, 'push').length).toBeGreaterThan(0); while (q(g).push) { g.do({ t: 'push', node: id }); if (q(g).push?.until === null) g.pass(m.f.STREET.againMs + 1000, { online, near: { [id]: online } }); } };
   it('goes from stage to stage: whoever is left runs to the next, and they come once for what they have lost', () => {
     const g = before(), here = { online: 1, near: { [id]: 1 } }; expect(q(g).won).toBe(0); const next = q(g).stages[1]!.men;
-    fell(g, 0); expect(q(g).won).toBe(1); const s = m.crowd.said(g, 'street')[0]!; expect(s).toMatchObject({ stage: 0 }); const left = s.t === 'street' ? s.left : 0; expect(left).toBeGreaterThan(0);
-    g.pass(m.f.STREET.runMs + 2000, here); expect(q(g).stages[1]!.men).toBe(next + left);
+    fell(g, 0); expect(q(g).won).toBe(1); const s = m.crowd.said(g, 'street')[0]!; expect(s).toMatchObject({ stage: 0 }); expect(s.t === 'street' && s.left > 0).toBe(true);
+    g.pass(m.f.STREET.runMs + 2000, here); expect(q(g).stages[1]!.men).toBe(next);
     // Until they have been beaten off nothing goes further.
     push(g); fell(g, 1); expect(q(g).won).toBe(1);
     // The beacon burns: they keep coming. Out: it is done.
@@ -64,6 +78,14 @@ describe('the way through by rules alone', () => {
   it('what is ours stays ours for twenty minutes without anybody, and as long as somebody is about', () => {
     const g = before(); fell(g, 0); push(g); g.pass(60 * MIN, { online: 1, near: { [id]: 1 } }, 5000); expect(q(g).won).toBe(1); expect(g.war.nodes[id].camps.every((c) => c.men === 0)).toBe(true);
     g.pass(m.f.STREET.holds - MIN, { online: 1 }, 5000); expect(q(g).won).toBe(1); g.pass(2 * MIN, { online: 1 }, 5000); expect(q(g).won).toBe(0); expect(q(g).stages.every((c) => c.men === c.full)).toBe(true); expect(m.crowd.said(g, 'streetsLost')).toHaveLength(1);
+  });
+  it('half a stage that nobody can get at does not keep everybody waiting for ever', () => {
+    const g = before(), full = q(g).stages[0]!.full; while (q(g).stages[0]!.men > full * 0.5) g.do({ t: 'street', node: id, stage: 0 }); expect(q(g).won).toBe(0); g.pass(m.f.STREET.wearyMs + 5000, { online: 1, near: { [id]: 1 } }); expect(q(g).won).toBe(1);
+  });
+  it('nothing of it is lost at night: with nobody of ours on at all the time stands still, and nobody hangs the ward again', () => {
+    const g = before(); fell(g, 0); push(g); g.pass(9 * 60 * MIN, { online: 0 }, 30_000); expect(q(g).won).toBe(1); expect(m.f.whyInside(m.field.FIELD, g.war, id)).toBe('streets');
+    // Somebody is back, and goes somewhere else.
+    g.pass(m.f.STREET.holds + 2 * MIN, { online: 1 }, 5000); expect(q(g).won).toBe(0);
   });
   it('whoever leaves a camp standing before the walls has its men at his back', () => {
     const g = before(); g.war.nodes[id].camps[0]!.men = 6; const men = q(g).stages[0]!.men; g.do({ t: 'street', node: id, stage: 0 }); for (let i = 0; i < 4; i++) { g.pass(30_000, { online: 1, near: { [id]: 1 } }); q(g).stages[0]!.hitAt = g.war.now; }
@@ -106,9 +128,9 @@ describe('the way through while somebody is there', () => {
     const due = g.siege().stages[1]!.due; g.step(1100); expect(g.out('flee').length).toBeGreaterThanOrEqual(Math.min(1, due)); const o = g.site().layout!.stages[0]!; g.to(o.x, o.z);
     // Whoever falls now wakes up in the street that is ours, and two of ours hold it.
     expect(m.hands.wakeAt(g.zone, o.x + 30, o.z)).toMatchObject({ x: o.x, z: o.z }); expect(g.until(() => [...g.zone.npcs.values()].filter((e) => m.st.roleOf(e)?.key.startsWith('holds.0')).length === 2, 5000)).toBe(true);
-    expect(g.until(() => g.out('push').length > 0, 30_000)).toBe(true); expect(g.out('push')).toHaveLength(Math.ceil(g.siege().push!.men)); for (const e of g.out('push')) g.kill(e); g.step(1500); expect(g.siege().push).toBeUndefined();
+    expect(g.until(() => g.out('push').length > 0, 70_000)).toBe(true); expect(g.out('push')).toHaveLength(Math.ceil(g.siege().push!.men)); for (const e of g.out('push')) g.kill(e); g.step(1500); expect(g.siege().push).toBeUndefined();
     g.use('beacon'); for (let i = 0; i < 60 && g.siege().won === 1; i++) { const e = g.men(1)[0]; if (e) g.kill(e); g.step(250); } expect(g.siege().won).toBe(2);
-    expect(g.until(() => g.out('push').length > 0, 30_000)).toBe(true); for (const e of g.out('push')) g.kill(e); g.step(1500);
+    expect(g.until(() => g.out('push').length > 0, 70_000)).toBe(true); for (const e of g.out('push')) g.kill(e); g.step(1500);
     g.use('bell'); for (let i = 0; i < 60 && g.siege().won === 2; i++) { const e = g.men(2)[0]; if (e) g.kill(e); g.step(250); } expect(g.siege().won).toBe(3); expect(g.node().captain).toBe('out');
     const c = g.seat.captain; g.to(c.x + Math.sin(c.yaw) * 12, c.z + Math.cos(c.yaw) * 12);
     const say = (): EnemyEntity[] => [...g.zone.enemies.values()].filter((e) => { const q = e.state === 'dead' ? null : m.people.frontSpawn(e.slot?.spawn); return q?.front === g.id && m.f.STREET.say.some((k) => k === q.key); });

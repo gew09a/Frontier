@@ -14,4 +14,4 @@ export const WARD = {
   /** How many at once: so many for one voice, and more for each further player there. */ men: 1.4, perPerson: 0.6, most: 6,
   /** The circle stands so far before the gate. */ outM: 9,
 } as const;
-export const wardStands = (plan: FrontPlan, w: War, id: NodeId): boolean => { const n = w.nodes[id]; return n.phase === 'enemy' && n.captain === 'hidden' && (n.ready >= 3 || streetsOf(nodeOf(plan, id)) !== null) && w.now - (n.wardDown ?? -Infinity) > WARD.againMs; };
+export const wardStands = (plan: FrontPlan, w: War, id: NodeId): boolean => { const n = w.nodes[id]; return n.phase === 'enemy' && n.captain === 'hidden' && /* With a foot of ours in the streets nobody hangs it again. */ !n.siege?.won && (n.ready >= 3 || streetsOf(nodeOf(plan, id)) !== null) && w.now - (n.wardDown ?? -Infinity) > WARD.againMs; };

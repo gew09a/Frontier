@@ -49,7 +49,7 @@ function flee(f: FrontWar, e: EnemyEntity, node: NodeId, stage: Stage | null, wa
   clearThreat(e.threat); e.target = null; if (e.duel) e.duel.until = zone.now; if (e.slot) e.slot.entityId = null;
   delete e.perch; e.mild = true; e.ai.doing = null; e.state = 'idle';
   e.march = { path: [{ x: e.move.x, z: e.move.z }, ...way], next: 1, aside: ((e.id % 3) - 1) * 1.3, arrived: false, siege: 'flee', patrol: false, run, gate: 0, yard: null, prowlAt: 0 }; requestState(e, 'march');
-  f.foes.set(e.id, { t: 'flee', node, stage, to: way.at(-1)! });
+  const had = f.foes.get(e.id); f.foes.set(e.id, { t: 'flee', node, stage, to: way.at(-1)!, since: had?.t === 'flee' ? had.since : zone.now });
 }
 const byKey = (f: FrontWar, id: NodeId, keys: ReadonlySet<string>): EnemyEntity[] => [...f.zone.enemies.values()].filter((e) => { const q = e.state === 'dead' ? null : frontSpawn(e.slot?.spawn); return q !== null && q.front === id && keys.has(q.key); });
 /** The last ones of a camp before the walls (people.ts, roster). */
@@ -110,7 +110,7 @@ export function tendPush(f: FrontWar, s: Site): void {
   for (const [id, r] of f.foes) if (r.t === 'push' && r.node === s.id) { const e = zone.enemies.get(id); if (!e) { f.foes.delete(id); continue; } if (e.state === 'dead') continue; if (!push || push.until === null) { f.foes.delete(id); leaveHim(f, e); } else men.push(e); }
   if (!push || push.until === null || !s.layout) return;
   const to = s.layout.stages[push.stage], c = nodeOf(plan, s.id).captain, next = s.layout.stages[push.stage + 1] ?? { x: c.x - Math.sin(c.yaw) * 11, z: c.z - Math.cos(c.yaw) * 11 }; if (!to || nearestTo(zone, to.x, to.z) > SEEN_M) return;
-  const tier = tierAt(plan, f.war, s.id), level = levelOf(plan, s.id, tier), want = Math.ceil(push.men), kinds = muster(tier, Math.max(2, want), false, f.war.online <= 2), door = nearestTo(zone, next.x, next.z) > 16 ? next : doorNear(f, s, next) ?? next; let way: Pt[] | null = null;
+  const tier = tierAt(plan, f.war, s.id), level = levelOf(plan, s.id, tier), want = Math.ceil(push.men), kinds: readonly Parameters<typeof foeFor>[0][] = f.war.online <= 2 ? ['foot'] : muster(tier, Math.max(2, want), false), door = nearestTo(zone, next.x, next.z) > 16 ? next : doorNear(f, s, next) ?? next; let way: Pt[] | null = null;
   for (let i = men.length; i < want; i++) {
     const a = Math.atan2(to.x - door.x, to.z - door.z), r = ((i % 3) - 1) * 1.8, b = Math.floor(i / 3) * 1.9, x = door.x + Math.cos(a) * r - Math.sin(a) * b, z = door.z - Math.sin(a) * r - Math.cos(a) * b;
     const e = createEnemy(zone.nextId(), ENEMIES[foeFor(kinds[i % kinds.length]!, level, luckOf(`${s.id}:push${push.stage}:${i}`)) as EnemyId], level, x, z, a, 0, null, zone.collision);
@@ -146,7 +146,7 @@ function roadOut(f: FrontWar, id: NodeId): Pt[] {
   const { plan } = f, ahead = new Set(aheadOf(plan, landOf(id)).map((l) => l.id)), l = [...linksOf(plan, id)].sort((a, b) => Number(ahead.has(landOf(b.to))) - Number(ahead.has(landOf(a.to))) || Number(f.war.nodes[b.to].phase === 'enemy') - Number(f.war.nodes[a.to].phase === 'enemy') || b.length - a.length)[0];
   return l ? pointsFrom(plan, linkBetween(plan, id, l.to)!.way, id).slice(0, 60).filter((_, i) => i % 2 === 1).map(([x, z]) => ({ x, z })) : [];
 }
-const STUCK_MS = 5000, FLEES = 14, FOLK = ['front:hand', 'front:elder', 'front:hand', 'front:militia', 'front:hand', 'front:dog'] as const;
+const STUCK_MS = 5000, LONGEST_MS = 40_000, FLEES = 14, FOLK = ['front:hand', 'front:elder', 'front:hand', 'front:militia', 'front:hand', 'front:dog'] as const;
 /** The land has fallen: whoever is still on his feet runs, and out of the houses come those who live there. */
 function townFalls(f: FrontWar, id: NodeId): void {
   const { zone, plan } = f, s = f.sites.get(id), d = nodeOf(plan, id); if (!s?.layout || nearestTo(zone, d.x, d.z) > d.r + 60) return;
@@ -164,6 +164,8 @@ export function tendFlight(f: FrontWar): void {
   for (const [id, r] of f.foes) {
     if (r.t !== 'flee') continue;
     const e = f.zone.enemies.get(id); if (!e) { f.foes.delete(id); continue; } if (e.state === 'dead') continue;
+    // Held up by a soldier, or by somebody who has long lost sight of him: nobody stands about in a town that has fallen.
+    if (f.zone.now - r.since > LONGEST_MS && nearestTo(f.zone, e.move.x, e.move.z) > (r.stage === null ? 9 : 25)) { f.foes.delete(id); removeEntity(f.zone, id); continue; }
     if (e.threat.entries.size > 0) continue;
     if (Math.hypot(e.move.x - r.to.x, e.move.z - r.to.z) < 4 || (r.stage === null && nearestTo(f.zone, e.move.x, e.move.z) > 85)) { f.foes.delete(id); removeEntity(f.zone, id); continue; }
     // Wedged behind somebody's woodpile: another way, and if that does not help either he has hidden in it.

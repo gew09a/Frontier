@@ -136,7 +136,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
       if (ready(a, s, 'defensive_stance') && !p.queued && !p.activeAuras.some((x) => x.def.id === 'defensive_stance') && a.now % 500 === 0) { s.cast('defensive_stance'); return; }
       if (loose && ready(a, s, 'taunt') && a.now % 250 === 0) s.cast('taunt', loose.id);
     }
-    if (gap(s, e) > range && !p.casting) { if (p.classId === 'warrior' && gap(s, e) < 9) s.walkTo(e.move.x, e.move.z); else go(s, e.move); s.face(e.id); } else s.halt();
+    if (gap(s, e) > range && !p.casting) { if (p.classId === 'warrior' && gap(s, e) < 9 && walkable(p.move, e.move)) s.walkTo(e.move.x, e.move.z); else go(s, e.move); s.face(e.id); } else s.halt();
     playGreedy(a, s, e, all.filter((o) => between(o.move, e.move) < 5).length, EVERYDAY);
   };
 
@@ -175,8 +175,8 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
   a.run((o.longestMin ?? 75) * 60_000, () => {
     o.onTick?.(a, f);
     if (a.log.length > 4000) a.log.splice(0, a.log.length - 1500);
-    if (n().phase !== phase) { phase = n().phase; mark(phase); }
-    if (n().captain !== cap) { cap = n().captain; if (cap === 'out') mark(`captain out${n().camps.some((c) => c.men > 0) ? '' : ', camps down'}`); }
+    if (n().phase !== phase) { phase = n().phase; mark(phase); if (o.trace) console.log(`     KILLS ${((a.now - from0) / 60_000).toFixed(2)} ${phase} ${kills}`); }
+    if (n().captain !== cap) { cap = n().captain; if (cap === 'out' && o.trace) console.log(`     KILLS ${((a.now - from0) / 60_000).toFixed(2)} out ${kills}`); if (cap === 'out') mark(`captain out${n().camps.some((c) => c.men > 0) ? '' : ', camps down'}`); }
     if (o.done ? o.done() : n().phase === (o.until ?? 'front') || n().phase === 'front' || n().phase === 'pacified') return true;
     if (o.trace && a.now - said > (o.every ?? 15_000)) { said = a.now; const c = n().contest, l = n().loading; if (process.env.WHERE) console.log(`     ${team.map((s) => `${s.p.classId[0]} ${s.p.move.x.toFixed(0)},${s.p.move.z.toFixed(0)},${s.p.move.y.toFixed(0)}`).join('  ')} prey ${prey ? `${prey.def.id} ${prey.state} ${prey.move.x.toFixed(0)},${prey.move.z.toFixed(0)},${prey.move.y.toFixed(0)}` : '-'} resting ${resting}`); console.log(`     ${angry().map((e) => `${e.def.id.slice(6)} ${Math.round((100 * e.hp) / e.stats.maxHp)}%`).join(',')} | ${team.map((s) => `${s.p.classId[0]}${Math.round((100 * s.p.hp) / s.p.stats.maxHp)}`).join(' ')} at ${Math.round(team[0]!.p.move.x)},${Math.round(team[0]!.p.move.z)}, ${Math.round(between(team[0]!.p.move, d))} m off; camps ${n().camps.map((q) => q.men).join('/')}${n().siege ? ` streets ${n().siege!.won} ${n().siege!.stages.map((q) => `${q.men}${q.due ? `+${q.due}` : ''}/${q.full}`).join(' ')} ${n().siege!.done.join('.')}` : ''} troops ${Math.round(f.war.budget[id] ?? 0)} captain ${n().captain}${c ? ` wave ${c.wave} left ${c.left} banner ${c.hold.toFixed(2)}` : ''}${l ? ` load ${l.done.toFixed(2)} from ${l.from}` : ''}${f.war.convoys.length ? ` road ${f.war.convoys.map((q) => `${q.kind}@${Math.round(q.at)}${q.halted ? '!' : ''}`).join(' ')}` : ''} foes ${f.foes.size}`); }
     for (const c of f.war.convoys) if (c.kind === 'pioneers') { const w = f.carts.get(c.id)?.wagons[0], e = w === undefined ? undefined : zone.npcs.get(w); if (e) { if (last) wagonM += between(e.move, last); last = { x: e.move.x, z: e.move.z }; if (team.some((s) => between(s.p.move, e.move) < 25)) besideS += 0.05; } }
@@ -184,7 +184,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
     const on = angry();
     for (const s of team) if (s.p.state === 'dead') {
       const q = feet.get(s)!;
-      if (q.deadAt === 0) { q.deadAt = a.now; deaths++; mark(`${s.p.classId} falls`); if (up().length === 0) { wipes++; mark('nobody left'); } }
+      if (q.deadAt === 0) { q.deadAt = a.now; deaths++; mark(`${s.p.classId} falls`); if (o.trace) console.log(`     DOWN ${n().siege ? `stage ${n().siege!.won}` : ''} inside ${whyInside(f.plan, f.war, id)} captain ${n().captain} at ${Math.round(s.p.move.x - d.x)},${Math.round(s.p.move.z - d.z)}: ${[...zone.enemies.values()].filter((e) => e.state !== 'dead' && between(e.move, s.p.move) < 30).map((e) => `${e.def.id.slice(6)}${frontSpawn(e.slot?.spawn)?.stage !== undefined ? `/s${frontSpawn(e.slot?.spawn)!.stage}` : f.foes.has(e.id) ? `/${f.foes.get(e.id)!.t}` : `/${frontSpawn(e.slot?.spawn)?.key ?? '-'}`}${e.threat.entries.has(s.p.id) ? '!' : ''}${e.target === s.p.id ? '*' : ''} ${Math.round((100 * e.hp) / e.stats.maxHp)}% ${Math.round(between(e.move, s.p.move))}m`).join(', ')}`); if (up().length === 0) { wipes++; mark('nobody left'); } }
       else if (a.now - q.deadAt > 4000 && (on.length === 0 || up().length === 0 || a.now - q.deadAt > 12_000)) { s.do({ t: 'respawn' }); s.halt(); q.deadAt = 0; q.way = []; q.roadTo = null; }
     }
     if (wipes > 5) return true;
@@ -217,7 +217,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
     if (n().phase === 'enemy') {
       const men = alive.filter((e) => { const q = frontSpawn(e.slot?.spawn); return q?.front === id && (n().captain === 'out' ? q.captain || (n().siege !== undefined && STREET.say.some((k) => k === q.key)) : whyInside(f.plan, f.war, id) === 'streets' ? q.stage === n().siege!.won : q.camp_ !== 'captain'); });
       // Through the streets: whatever calls more of them is seen to as soon as there is a breath for it.
-      const siege = n().siege, town = streetsOf(d); if (siege && town && siege.won !== stage) { stage = siege.won; if (stage) mark(`stage ${stage} ours`); }
+      const siege = n().siege, town = streetsOf(d); if (siege && town && siege.won !== stage) { stage = siege.won; if (stage) mark(`stage ${stage} ours`); if (o.trace) console.log(`     KILLS ${((a.now - from0) / 60_000).toFixed(2)} stage ${stage} ${kills}`); }
       // They come for what we have just taken: hold it.
       if (siege?.push && siege.push.stage < 2 && !men.some((e) => between(e.move, lead.p.move) < 16)) { const spot = f.sites.get(id)!.layout?.stages[siege.push.stage]; if (spot) { const come = alive.filter((e) => f.foes.get(e.id)?.t === 'push' && between(e.move, lead.p.move) < 45); if (!attack(come)) { if (between(lead.p.move, spot) > 5) go(lead, spot); follow(lead); } return false; } }
       if (siege && town && siege.won < 3 && whyInside(f.plan, f.war, id) === 'streets' && between(lead.p.move, d) < d.r + 40) {
