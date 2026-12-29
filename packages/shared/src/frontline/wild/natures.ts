@@ -15,7 +15,9 @@ const OF_BIOME: Readonly<Record<BiomeId, Nature>> = {
 };
 /** A patch of these is what it is, in any country. */
 const STRONG: ReadonlySet<BiomeId> = new Set<BiomeId>(['oldgrowth', 'jungle', 'ashland', 'lavafield', 'marsh', 'snowpeak', 'glacier']);
-export const natureOf = (country: string, biome: BiomeId): Nature => (STRONG.has(biome) ? OF_BIOME[biome] : OF_COUNTRY[country] ?? OF_BIOME[biome]);
+/** Where everybody begins and on the plains behind it, wood is wood: wolves and hinds under the trees, goats and flax outside of them. */
+const WOODS_IN: ReadonlySet<string> = new Set(['f_strand', 'f_longgrass']), WOODS: ReadonlySet<BiomeId> = new Set<BiomeId>(['conifer', 'broadleaf']);
+export const natureOf = (country: string, biome: BiomeId): Nature => (STRONG.has(biome) || (WOODS_IN.has(country) && WOODS.has(biome)) ? OF_BIOME[biome] : OF_COUNTRY[country] ?? OF_BIOME[biome]);
 /** Those of a country who come in packs, for whoever sends some (incidents/). */
 export function packsOf(country: string | null): readonly WildKind[] {
   const packs = WILD_KINDS.filter((k) => k.way === 'pack' && k.when !== 'night'), n = country === null ? undefined : OF_COUNTRY[country], here = n ? packs.filter((k) => k.in.includes(n)) : [];

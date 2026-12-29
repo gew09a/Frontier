@@ -223,8 +223,10 @@ HEARTS = [
 ]
 # How much of what grows in each: biome, how much, by (as in frontlands.py; inland=(from, to): only so far from the sea). And the biome of its walls.
 GROWS = dict(
-    f_strand=[('heath', 0.55, dict(sway=1.6)), ('steppe', 0.45, dict(sway=-1.5)), ('seacliff', 1.5, dict(shore=(85, 25), low=(12, 26)))],
-    f_longgrass=[('savanna', 0.75, dict(sway=1.1)), ('steppe', 0.35, dict(sway=-2.3)), ('meadow', 0.9, dict(wet=True, patches=(-0.2, 0.3)))],
+    # Where everybody begins: a dark wood of firs under the mountains, with clearings of heath in it. It gives timber and leather, its rock gives ore.
+    f_strand=[('conifer', 0.8, dict(sway=0.7)), ('heath', 0.68, dict(sway=-1.1)), ('steppe', 1.0, dict(patches=(0.04, 0.26))), ('seacliff', 1.5, dict(shore=(85, 25), low=(12, 26)))],
+    # The plains, where the flax grows, and groves in them.
+    f_longgrass=[('savanna', 0.75, dict(sway=1.1)), ('steppe', 0.35, dict(sway=-2.3)), ('broadleaf', 0.95, dict(patches=(0.06, 0.3))), ('meadow', 0.9, dict(wet=True, patches=(-0.2, 0.3)))],
     f_bellows=[('badlands', 0.6, dict(fine=1.5)), ('ashland', 0.66, dict(fine=-1.5))],
     f_underbough=[('oldgrowth', 1.3, {}), ('meadow', 0.5, dict(spots=(0.15, 0.4)))],
     f_shoulder=[('alpine', 0.8, dict(sway=0.9)), ('tundra', 0.7, dict(low=(110, 150), sway=-0.9)), ('conifer', 1.1, dict(patches=(0.05, 0.3)))],

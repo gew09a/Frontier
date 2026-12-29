@@ -137,6 +137,9 @@ const GROWTH_IN: Partial<Record<RegionId, Partial<Record<BiomeId, BiomeGrowth>>>
 };
 /** The second world's countries (frontline/lands/): where there is forest it is a wall of trees, and one sees the next clearing only when one stands in it. */
 const FRONT_GROWTH: Readonly<Record<string, Partial<Record<BiomeId, BiomeGrowth>>>> = {
+  // Where everybody begins: trunks to lose sight between, and light enough under them to see who stands there.
+  f_strand: { conifer: b(46, 0.55, 46, [['spruce', 0.42, 0.7, 1.25], ['fir', 0.24, 0.65, 1.1], ['larch', 0.08, 0.85, 1.1], ['snag', 0.06, 0.8, 1.1], ['stump', 0.05, 0.6, 1], ['log', 0.05, 0.7, 1.1], ['boulder', 0.1, 0.8, 1.9]]) },
+  f_longgrass: { broadleaf: b(40, 0.4, 52, [['mossoak', 0.4, 0.6, 1], ['beech', 0.36, 0.7, 1.05], ['stump', 0.06, 0.5, 0.9], ['log', 0.08, 0.7, 1.1], ['boulder', 0.1, 0.6, 1.4]]) },
   f_underbough: { oldgrowth: b(64, 0.22, 74, [['redwood', 0.27, 0.8, 1.3], ['mossoak', 0.22, 0.8, 1.25], ['fir', 0.2, 0.55, 1], ['beech', 0.12, 0.7, 1.05], ['stump', 0.06, 0.8, 1.3], ['log', 0.07, 0.9, 1.5], ['boulder', 0.06, 0.9, 1.7]]) },
   f_falls: { conifer: b(78, 0.34, 66, [['spruce', 0.6, 0.7, 1.35], ['fir', 0.18, 0.7, 1.1], ['larch', 0.07, 0.9, 1.15], ['snag', 0.03, 0.8, 1.1], ['log', 0.05, 0.7, 1.1], ['boulder', 0.07, 0.9, 1.8]]), oldgrowth: b(52, 0.25, 60, [['mossoak', 0.4, 0.8, 1.2], ['fir', 0.36, 0.7, 1.1], ['log', 0.12, 0.9, 1.4], ['boulder', 0.12, 1, 1.7]]) },
   f_shoulder: { conifer: b(66, 0.4, 60, [['spruce', 0.5, 0.75, 1.25], ['fir', 0.14, 0.8, 1.1], ['larch', 0.22, 0.85, 1.15], ['snag', 0.05, 0.8, 1.1], ['boulder', 0.09, 0.9, 1.8]]) },

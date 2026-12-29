@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT, CACHE = os.path.join(HERE, '..', '..', 'packages', 'shared'), os.environ.get('WORLDGEN_CACHE', '/tmp/worldgen-cache')
 NAMES = json.load(open(os.path.join(HERE, 'frontline.names.json')))
 
-BIOMES = ['meadow', 'oldgrowth', 'beach', 'seacliff', 'heath', 'alpine', 'scree', 'tundra', 'snowpeak', 'steppe', 'savanna', 'badlands', 'ashland', 'stormrock', 'conifer', 'marsh', 'blight']
+BIOMES = ['meadow', 'oldgrowth', 'beach', 'seacliff', 'heath', 'alpine', 'scree', 'tundra', 'snowpeak', 'steppe', 'savanna', 'badlands', 'ashland', 'stormrock', 'conifer', 'marsh', 'blight', 'broadleaf']
 
 
 def grown(m):

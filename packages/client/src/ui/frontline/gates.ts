@@ -41,7 +41,8 @@ export function byGate(nodes: { get(id: NodeDef['id']): WireNode | undefined } |
   // The road over the land runs right through the camp: whoever follows it again behind the first corner is led back in by it, and round and round. So as long
   // as the wall stands between him and where he is going it is the wall that counts, and the road only where it keeps to his side of it.
   if (mine && its) return over ? null : goal;
-  if (!mine && !its && !shut(w, me, goal)) return over || shut(w, me, via) ? goal : null;
+  // Nor back to where the wall stands before him again: one was led to and fro between two corners.
+  if (!mine && !its && !shut(w, me, goal)) return over || shut(w, me, via) || shut(w, via, goal) ? goal : null;
   const mx = Math.round(me.x * 2), mz = Math.round(me.z * 2), tx = Math.round(goal.x * 2), tz = Math.round(goal.z * 2); if (was && was.mx === mx && was.mz === mz && was.tx === tx && was.tz === tz) return was.to;
   was = { mx, mz, tx, tz, to: find(w, mine, its, me, goal) }; return was.to;
 }
