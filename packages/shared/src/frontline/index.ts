@@ -34,3 +34,4 @@ export { PLACES } from './places/kinds.ts';
 export * from './incidents/index.ts';
 export * from './master/index.ts';
 export * from './halls/index.ts';
+export * from './line/index.ts';
