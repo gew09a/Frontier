@@ -47,6 +47,17 @@ export const FRONT_ENEMIES = Object.fromEntries(Object.entries(drafts).map(([k, 
 /** Where the plan names nobody, or somebody unknown, whoever shouts loudest commands. */
 export const captainOf = (n: Pick<NodeDef, 'lord'>): FrontFoeId => (n.lord !== undefined && Object.hasOwn(CAPTAINS, n.lord) ? `front:${n.lord}` : 'front:caller');
 
+/** Whoever commands is as tough as those who have come for him: what he is made for is three people, or one at the first two places. */
+const LORDS: Readonly<Record<EnemyDef['rank'], readonly (readonly [people: number, health: number, power: number])[]>> = {
+  normal: [[1, 1, 1]], elite: [[1, 1, 1], [2, 1.25, 1], [6, 2.2, 1.1]], champion: [[1, 0.55, 0.68], [2, 0.8, 0.85], [3, 1, 1], [6, 1.7, 1.1]], boss: [[1, 0.4, 0.55], [2, 0.65, 0.75], [3, 0.85, 0.9], [6, 1.6, 1.1]],
+};
+export function lordScale(rank: EnemyDef['rank'], people: number): { health: number; power: number } {
+  const l = LORDS[rank], i = l.findIndex(([n]) => n >= people);
+  if (i <= 0) { const q = i < 0 ? l.at(-1)! : l[0]!; return { health: q[1], power: q[2] }; }
+  const a = l[i - 1]!, b = l[i]!, t = (people - a[0]) / (b[0] - a[0]);
+  return { health: a[1] + (b[1] - a[1]) * t, power: a[2] + (b[2] - a[2]) * t };
+}
+
 /** What layouts and musters call them. `luck`: 0 to 1, the same man for the same place. */
 export type FoeRole = 'foot' | 'shot' | 'hound' | 'beast' | 'fire' | 'caster' | 'heavy' | 'lead' | 'captain' | 'folk' | 'levy' | 'dog';
 export function foeFor(role: FoeRole, level: number, luck: number): FrontFoeId {

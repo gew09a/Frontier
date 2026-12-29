@@ -137,6 +137,9 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
   /** Before a fight they call for help, and whoever has fallen for them is not left lying. True: busy with that. */
   const callAndHelp = (who: readonly SimPlayer[]): boolean => {
     for (const s of who.slice(0, horns)) if (!f.squads.has(s.p.id) && (f.hornAt.get(s.p.id) ?? 0) <= a.now && between(s.p.move, d) < d.r + 260) { askedOf(zone, s.p, { t: 'front', do: 'horn' }); const q = f.squads.get(s.p.id); if (q) { called += q.of; mark(`${q.of} from ${nodeOf(f.plan, q.from).name}`); } }
+    // Whoever is alone keeps the big things for when he has somebody: the captain, the gate, the banner. A few minutes by the fire are nothing.
+    const big = n().phase === 'contested' ? !n().contest!.planted && n().contest!.nextAt - f.war.now > 60_000 : n().phase === 'enemy' && (n().captain === 'out' || whyInside(f.plan, f.war, id) === 'ward') && n().camps.every((c) => c.men === 0);
+    if (horns > 0 && who.length === 1 && team.length <= 2 && big && !f.squads.has(who[0]!.p.id) && (f.hornAt.get(who[0]!.p.id) ?? 0) - a.now < 9 * 60_000 && between(who[0]!.p.move, d) < d.r + 260) return true;
     const s = who[0]!, down = [...f.soldiers.keys()].map((id) => zone.npcs.get(id)!).filter((e) => e?.state === 'dead' && f.soldiers.get(e.id)!.squad !== null && between(e.move, s.p.move) < 40).sort((x, y) => between(x.move, s.p.move) - between(y.move, s.p.move))[0];
     if (!down) return false;
     const q = feet.get(s)!;
