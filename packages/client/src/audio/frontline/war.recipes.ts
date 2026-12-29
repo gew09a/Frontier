@@ -38,13 +38,13 @@ function blow(t: Track, o: Blown): void {
   t.noise({ at: o.at, dur: 0.11, f: 620, q: 1.1, amp: (x) => 0.3 * o.amp * perc(0.006, 0.07)(x) });
 }
 /** Several throats, none of them on time. */
-function crowd(t: Track, o: { n: number; at: number; spread: number; dur: number; f: number; wide: number; amp: number; up?: number; formants: Formants; rough: number }): void {
+export function crowd(t: Track, o: { n: number; at: number; spread: number; dur: number; f: number; wide: number; amp: number; up?: number; formants: Formants; rough: number }): void {
   for (let i = 0; i < o.n; i++) {
     const at = o.at + o.spread * t.rng(), d = t.vary(o.dur, 0.2), f0 = t.vary(o.f, o.wide), up = o.up ?? 0.2, fm = o.formants.map(([f, q, g]) => [t.vary(f, 0.1), q, g] as const);
     t.voice({ at, dur: d, f: (x) => f0 * (1 + up * bell(d, 0.3, 0.8)(x) - 0.12 * (x / d)), amp: (x) => o.amp * (0.6 + 0.4 * t.rng()) * bell(d, 0.18, 0.75)(x), formants: fm, rough: o.rough, breath: 0.28 });
   }
 }
-const AH: Formants = [[640, 4, 1], [1080, 5, 0.75], [2450, 6, 0.28]], OH: Formants = [[470, 4.5, 1], [820, 5, 0.7], [2350, 7, 0.16]], GROWL: Formants = [[420, 3.5, 1], [980, 4, 0.7], [1900, 5, 0.3]];
+export const AH: Formants = [[640, 4, 1], [1080, 5, 0.75], [2450, 6, 0.28]], OH: Formants = [[470, 4.5, 1], [820, 5, 0.7], [2350, 7, 0.16]], GROWL: Formants = [[420, 3.5, 1], [980, 4, 0.7], [1900, 5, 0.3]];
 
 // ── Horns ───────────────────────────────────────────────────────────────────────
 /** G and its overtones: what a horn as long as a man can play, and nothing else. */
@@ -87,7 +87,7 @@ export const villageBell = (t: Track): void => {
   t.tone({ dur: 0.16, f: glide(150, 96, 0.05), amp: (x) => 0.4 * perc(0.001, 0.1)(x) });
   t.drive(1.6); letGo(t, 1.7);
 };
-const cloth = (t: Track, at: number, d: number, amp: number): void => {
+export const cloth = (t: Track, at: number, d: number, amp: number): void => {
   t.noise({ at, dur: d, type: 'lp', f: (x) => 320 + 1500 * bell(d, 0.22, 1.3)(x), amp: (x) => amp * bell(d, 0.2, 1.2)(x) });
   t.noise({ at: at + d * 0.16, dur: 0.05, f: 1500, q: 0.8, amp: (x) => 0.8 * amp * perc(0.001, 0.028)(x) });
 };

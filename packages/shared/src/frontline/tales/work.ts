@@ -57,7 +57,7 @@ const REASON: Readonly<Record<Work, (t: TaleDef, on: NodeId, v: FrontNow) => boo
 const AT_ONCE: ReadonlySet<Work> = new Set<Work>(['load', 'raid', 'column', 'feeds', 'arms', 'mends', 'rift', 'den', 'ruin']);
 const MOST = 3;
 /** What there is to be done there, in one line. */
-const TODO: Readonly<Record<TroubleKind, string>> = { rift: 'Close {what} near {here}', den: 'Empty {what} near {here}', ruin: 'Quieten {what} near {here}' };
+const TODO: Readonly<Record<TroubleKind, string>> = { rift: 'Bring down {what} near {here}', den: 'Empty {what} near {here}', ruin: 'Quieten {what} near {here}' };
 
 const boards = new Map<string, TaleDef[]>();
 let hung: { v: FrontNow | null; ids: Map<string, ReadonlySet<string>> } = { v: null, ids: new Map() };
@@ -100,7 +100,7 @@ export function workOf(book: LandBook, plan: FrontPlan, d: NodeDef, pen: Pen): T
   if (d.ring > 0) hang('raid', d, '', { open: AT_FRONT, keep: OURS, deeds: 90 + 20 * d.ring, goals: [{ t: 'war', act: 'raid', count: 1, label: `Stop them on the road to ${the(d)}`, area: place(on) }] });
   for (const s of STUFF) { const of = [0, 1, 2].map((k) => frontMaterial(FAMILY_OF[s.good], k, countryIn(book, plan, on)).id), n = 6; hang('stuff', d, `_${s.good}`, { open: OURS, keep: OURS, takes: { of, n, good: s.good }, goals: [{ t: 'gather', of, count: n, label: `${s.word[0]!.toUpperCase()}${s.word.slice(1)} for the stores of ${the(d)}`, area: place(on) }] }, { stuff: s.word, n: NUMBER[n]! }); }
   if (d.camps.length) hang('hunt', d, '', { open: AT_PEACE, keep: AT_PEACE, goals: [{ t: 'kill', enemies: STRAYS, count: 6, label: `Whatever prowls round ${the(d)}`, area: place(on, '_camp0') }] });
-  for (const w of plan.wilds) if (w.near === on && w.kind !== 'cache') {
+  for (const w of plan.wilds) if (w.near === on && w.kind !== 'cache' && w.kind !== 'cave') {
     const kind = w.kind, what = calledHere(w, plan.wilds), pay = { rift: 130, den: 90, ruin: 110 }[kind];
     hang(kind, d, `_${w.id}`, { /* The dead only knock where the army has gone. */ open: kind === 'ruin' ? AT_PEACE : OURS, deeds: pay + 15 * d.ring, board: { work: kind, on, wild: w.id }, goals: [war('trouble', on, fill(TODO[kind], { what, here: the(d) }), 1, { wild: w.id })] }, { what });
   }

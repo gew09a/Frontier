@@ -10,7 +10,8 @@ import { advance, creditPlaces, findTale, isReady, openGoals, payTale, taleMark 
 import { HERD_AT, NOW_AT } from '../../vale/whereNow.ts';
 import type { FrontPart } from '../settle.ts';
 import { ON_DID } from '../gear/heard.ts';
-import { herdFor, whereOld } from '../gear/wild.ts';
+import { whereOld } from '../gear/wild.ts';
+import { herdFor } from '../wild/life.ts';
 import { ON_HALL } from '../halls/state.ts';
 import { hadCache } from '../incidents/caches.ts';
 import { ON_TROUBLE } from '../incidents/state.ts';
@@ -60,7 +61,7 @@ ON_DEED.push((_zone, p, deed, node) => {
 });
 // Whoever has cleared a hall is still inside, and hears of it there.
 ON_HALL.push((_zone, p, hall) => { for (const { tale, i, goal } of openGoals(p, 'war')) if (goal.act === 'hall' && goal.hall === hall) advance(p, tale.id, i); });
-// A tear is shut, a den empty: whoever had a hand in it and has been asked for it.
+// A war gate is down, a den empty: whoever had a hand in it and has been asked for it.
 ON_TROUBLE.push((_zone, p, _kind, _stage, place) => { for (const { tale, i, goal } of openGoals(p, 'war')) if (goal.act === 'trouble' && goal.wild === place) advance(p, tale.id, i); });
 // Whatever is counted of what he does: whoever teaches something asks for so much of it.
 ON_DID.push((_zone, p, what, _which, times) => { for (const { tale, i, goal } of openGoals(p, 'war')) if (goal.act === 'did' && goal.what === what) for (let n = 0; n < times; n++) advance(p, tale.id, i); });

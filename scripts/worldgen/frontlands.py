@@ -2,6 +2,7 @@
 in the lands before it. A new one is one more dict at the end of LATER (docs/FRONTLINE.md, "How to add a land"). Metres on the map, x to the east, z to the south.
 
 id       its name in the code, the same as in shared/src/frontline/lands/
+at       everything of it is moved by so much, x and z (tens of metres): so a drawing stays as it is when the land before it grows
 nodes    id, x, z where its roads meet, height, which way its gate looks (0 south, 90 east), level ground as lobes (dx, dz, radius). Their order is their number, for ever
 roads    pairs of ids; the first one is the gate: from a node of a land that is there. 350 to 900 m each, the gate up to 1100. Two lead to every node
 via      where a road has to pass, if it would go another way by itself; paved: which of them are
@@ -18,7 +19,7 @@ country  its id; hearts: where it lies; grows: (biome, how much, by), rock: the 
 LATER = [
     # Behind the High Seat: through a pass, and down into a green country by an eastern sea.
     dict(
-        id='larder',
+        id='larder', at=(960, -300),
         nodes=[
             ('cutting', 750, -1080, 192, 0, [(0, 0, 38), (6, 34, 34), (-14, -34, 32)]), ('sourmill', 320, -1570, 108, 120, [(0, 0, 42), (34, -18, 38), (-30, -20, 32)]), ('tallowgreen', 935, -1535, 86, 250, [(0, 0, 42), (-10, 36, 38), (34, 10, 34)]),
             ('eelweir', 985, -1985, 25, -70, [(0, 0, 40), (32, -20, 38), (-14, -36, 32)]), ('longtable', 325, -2140, 77, 60, [(0, 0, 46), (-44, -14, 50), (-8, -48, 42), (10, 44, 40)]),
@@ -49,3 +50,17 @@ LATER = [
         grows=[('meadow', 1.0, dict(sway=0.5)), ('marsh', 1.5, dict(wet=True, low=(70, 30))), ('conifer', 1.6, dict(patches=(0.02, 0.3), low=(60, 100)))], rock='scree',
     ),
 ]
+
+
+def moved(L):
+    """The drawing where it lies on the map."""
+    ax, az = L.get('at', (0, 0))
+    p = lambda q: (q[0] + ax, q[1] + az, *q[2:])
+    ps = lambda l: [p(q) for q in l]
+    out = dict(L, nodes=[(n[0], n[1] + ax, n[2] + az, *n[3:]) for n in L['nodes']], via={k: ps(v) for k, v in L.get('via', {}).items()}, begin=tuple(ps(L['begin'])), passes=[ps(l) for l in L['passes']], open=ps(L['open']), coast=[ps(l) for l in L.get('coast', [])],
+               ground=ps(L['ground']), masses=[(ps(m[0]), *m[1:]) for m in L.get('masses', [])], edges=[dict(e, pts=ps(e['pts'])) for e in L.get('edges', [])], rivers=[dict(r, pts=ps(r['pts'])) for r in L.get('rivers', [])], hollows=ps(L.get('hollows', [])),
+               wilds={k: p(v) for k, v in L['wilds'].items()}, hearts=ps(L['hearts']))
+    return out
+
+
+LATER = [moved(L) for L in LATER]

@@ -28,7 +28,7 @@ function average(c: ClassId, ilvl: number, two = false): WornGear {
   averages.set(key, worn);
   return worn;
 }
-function wear(p: PlayerEntity, d: Dressed): void {
+export function wear(p: PlayerEntity, d: Dressed): void {
   p.skills = taughtBy(p.classId, d.level);
   if (AT_HOME) { p.inv = { ...p.inv, gear: { ...average(p.classId, d.level) } }; p.talents = fillTree(TREES[p.classId][0]!, talentPoints(d.level)); return; }
   p.inv = { ...p.inv, gear: d.level === 12 && !d.two ? crudeKit(p.classId, () => 'x').gear : { ...average(p.classId, d.level, d.two) } };

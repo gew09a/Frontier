@@ -8,4 +8,4 @@ export const COUNTRY: Readonly<Partial<Record<NodeId, string>>> = { [THRESHOLD]:
 /** The way out of it, behind the chair. */
 export const NEXT_LAND = nodeId('larder', 0);
 /** Places of the wild that somebody asks about by name (lands/shore.ts). */
-export const CACHE = 'w_cache', TEAR = 'w_rift_strand';
+export const CACHE = 'w_cache', WARGATE = 'w_rift_strand';
