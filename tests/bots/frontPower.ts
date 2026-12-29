@@ -1,6 +1,6 @@
 import { pathToFileURL } from 'node:url';
-import { CLASS_IDS, ENEMIES, TREES, enemyStats, fillTree, fullSet, hashString, mulberry32, talentPoints, taughtBy, treeOf, type ClassId, type EnemyId, type TreeId } from '@frontier/shared';
-import { school } from './school.ts';
+import { CLASS_IDS, ENEMIES, TREES, enemyStats, fillTree, fullSet, hashString, mulberry32, taughtBy, treeOf, type ClassId, type EnemyId, type TreeId } from '@frontier/shared';
+import { pointsAt, school } from './school.ts';
 import { crudeKit, lordScale, powerOf, strengthFor } from '@frontier/shared/frontline';
 import { recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
@@ -26,7 +26,7 @@ function dress(s: SimPlayer, w: Who, seed: number, tree: TreeId = SOLO[s.p.class
     const rng = mulberry32(hashString(`${c}${w.power}${seed}`)), lo = Math.floor(strengthFor(w.power)), part = strengthFor(w.power) - lo, uid = (q: string): string => `${q}${seed}`, a = fullSet(c, lo, 'uncommon', mulberry32(seed), uid, { role }), b = part > 0 ? fullSet(c, lo + 1, 'uncommon', mulberry32(seed), uid, { role }) : a, hands = rng() < part;
     p.inv = { ...p.inv, gear: Object.fromEntries(Object.keys(a).map((k) => [k, (k === 'mainhand' || k === 'offhand' ? hands : rng() < part) ? b[k as keyof typeof b] : a[k as keyof typeof a]])) as never };
   } else p.inv = { ...p.inv, gear: crudeKit(c, () => 'x').gear };
-  school(p, w.rank); p.talents = fillTree(TREES[c].find((t) => t.id === tree)!, talentPoints(w.rank));
+  school(p, w.rank); p.talents = fillTree(TREES[c].find((t) => t.id === tree)!, pointsAt(w.rank));
   refreshBuild(p); recalcStats(p); p.hp = p.stats.maxHp;
 }
 /** As in front.ts: what one does who has nobody. */
