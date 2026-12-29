@@ -11,7 +11,7 @@ export interface AwayLine { text: string; node: NodeId | null; /** How long ago,
 export type AwayServerMsg = { t: 'away'; /** How long he has been away. */ ms: number; lines: AwayLine[]; /** Where the front runs. */ front: string };
 
 /** What is worth a line of its own, and how much; everything else has passed by. What becomes of a place itself is told by `fate`. */
-const WORTH: Readonly<Record<string, number>> = { won: 10, land: 7, 'hall.broken': 6, answer: 5, 'trouble.does': 5, 'trouble.grown': 3, 'master.lieutenant': 4, 'master.rumour': 2, grown: 2 };
+const WORTH: Readonly<Record<string, number>> = { won: 10, land: 7, 'hall.broken': 6, answer: 5, 'trouble.does': 5, 'trouble.grown': 3, 'master.lieutenant': 4, 'master.rumour': 2, 'great.fell': 4, grown: 2 };
 const BAD: ReadonlySet<string> = new Set(['land', 'answer', 'trouble.does', 'trouble.grown', 'master.lieutenant']);
 /** Kinds of the book: a place that has become ours, one that is lost, one that was ours and has held. */
 const TAKEN = 'front', LOST = 'lost', KEPT = 'kept', FATE: ReadonlySet<string> = new Set([TAKEN, LOST, KEPT]);
