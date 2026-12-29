@@ -5,7 +5,7 @@ import { readLand } from '../src/world/land.ts';
 
 /** The places of the natives (shared/src/frontline/places, layouts/natives.ts) on the real land, in every state there is. */
 installLand(readLand(new URL('../../shared/assets/frontline/', import.meta.url)));
-const theirs = FRONT_PLAN.nodes.filter((n) => n.ring > 0), MIN = 60_000, STEPS = [0, 1, 2, 3] as const;
+const real = FRONT_PLAN.nodes.filter((n) => n.ring > 0), /** A war camp stands in no land yet: as if one did, on the ground of a watch. */ theirs: readonly NodeDef[] = [...real, { ...real.find((n) => n.place === 'post' && n.ring === 3)!, id: 'shore.99', name: 'a war camp', place: 'warcamp' }], MIN = 60_000, STEPS = [0, 1, 2, 3] as const;
 const state = (o: Partial<NodeState>): NodeState => ({ phase: 'enemy', since: 0, until: null, weak: 0, captain: 'hidden', alert: 0, garrison: 0, growth: 0, goods: {}, plots: {}, ...o });
 const PLOTS = { palisade: 1, barracks: 1, workshop: 1, shrine: 1, board: 1 };
 const cases = (n: NodeDef): [string, NodeState, LayoutMore][] => [...STEPS.map((ready): [string, NodeState, LayoutMore] => [`ready ${ready}`, state({ ready }), isSeat(n) ? { parts: ready * 2, fallen: [] } : { fallen: [] }]),
@@ -14,13 +14,13 @@ const cases = (n: NodeDef): [string, NodeState, LayoutMore][] => [...STEPS.map((
 const clear = (l: NodeLayout, x: number, z: number): { d: number; what: string } => { let d = Infinity, what = ''; for (const c of layoutBuilt(l).colliders) { /* A roof on four posts: one lies under it. */ if (c.tag === 'free_shelter') continue; const dx = x - c.x, dz = z - c.z, q = c.k === 'circle' ? Math.hypot(dx, dz) - c.r : Math.hypot(Math.max(0, Math.abs(dx * Math.cos(c.yaw) - dz * Math.sin(c.yaw)) - c.hx), Math.max(0, Math.abs(dx * Math.sin(c.yaw) + dz * Math.cos(c.yaw)) - c.hz)) - 0.001; if (q < d) { d = q; what = String(c.tag); } } return { d, what }; };
 
 describe('a place of theirs', () => {
-  it('is of a kind, and the first land has all but the war camp', () => { expect(new Set(theirs.map(placeOf))).toEqual(new Set(['post', 'village', 'works', 'town'])); for (const n of theirs) expect(PLACES[placeOf(n)]).toBeDefined(); });
+  it('is of a kind, and the lands have all but the war camp', () => { expect(new Set(real.map(placeOf))).toEqual(new Set(['post', 'village', 'works', 'town'])); for (const n of theirs) expect(PLACES[placeOf(n)]).toBeDefined(); });
   it('has houses that stay where they are whoever has it, and nobody stands in a wall', () => {
     const wrong: string[] = [];
     for (const n of theirs) {
-      const houses = (l: NodeLayout): string[] => l.structures.filter((q) => ['sod_hut', 'lodge', 'byre', 'burrow_hut'].includes(q.kind)).map((q) => `${q.x},${q.z}`), before = new Set(houses(layout(n, state({}), { fallen: [] })));
+      const houses = (l: NodeLayout): string[] => l.structures.filter((q) => (placeOf(n) === 'warcamp' ? ['war_tent'] : ['sod_hut', 'lodge', 'byre', 'burrow_hut']).includes(q.kind)).map((q) => `${q.x},${q.z}`), before = new Set(houses(layout(n, state({}), { fallen: [] })));
       expect(before.size, n.name).toBeGreaterThan(2);
-      const after = houses(layout(n, state({ phase: 'front', growth: 1 }))); expect(after.length, n.name).toBeGreaterThan(before.size * 0.3); for (const h of after) expect(before.has(h), `${n.name} ${h}`).toBe(true);
+      const after = houses(layout(n, state({ phase: 'front', growth: 1 }))); /* In a war camp most tents are those of soldiers, and go with them. */ expect(after.length, n.name).toBeGreaterThan(placeOf(n) === 'warcamp' ? 2 : before.size * 0.3); for (const h of after) expect(before.has(h), `${n.name} ${h}`).toBe(true);
       for (const [name, s, more] of cases(n)) {
         const l = layout(n, s, more), here = l.foes.filter((f) => (f.steps ? s.ready !== undefined && s.ready >= f.steps[0] && s.ready <= f.steps[1] : f.camp === 'captain'));
         for (const list of [l.foes, l.people, l.things]) expect(new Set(list.map((q) => q.key)).size, `${n.name} ${name}`).toBe(list.length);

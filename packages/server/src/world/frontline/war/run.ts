@@ -8,6 +8,7 @@ import type { SpawnSlot, Zone } from '../../../sim/zone.ts';
 import type { FrontContext, FrontPart } from '../settle.ts';
 import type { FrontChange } from '../types.ts';
 import { tendBanner } from './banner.ts';
+import { fightIn, tendBells } from './bell.ts';
 import { tendBarracks } from './barracks.ts';
 import { askedOf, finishFrontWork, frontThingMeta, goOnWorking, useFrontThing, wakeAt } from './hands.ts';
 import { squadsHome, tellSquad, tendSquads } from './horn.ts';
@@ -64,6 +65,7 @@ export function runWarOfTheShore(zone: Zone): void {
     f.stepAt = zone.now + STEP_MS;
     step(f, ms * f.fast);
   }
+  tendBells(f, dt);
   let laid = false;
   for (const s of f.sites.values()) if (inReach(f, s)) laid = tendSite(f, s, !laid) || laid;
   if (!laid && f.ahead.length && zone.now >= f.aheadAt) { f.aheadAt = zone.now + AHEAD_MS; layOne(f, f.ahead.shift()!); }
@@ -80,6 +82,7 @@ function step(f: FrontWar, ms: number): void {
   for (const p of zone.players.values()) { if (!isActive(zone, p)) continue; online++; for (const d of plan.nodes) if (Math.hypot(p.move.x - d.x, p.move.z - d.z) < d.r + THERE_M) near[d.id] = (near[d.id] ?? 0) + 1; }
   for (const id of idsOf(plan)) { const a = tendBanner(f, id); if (a) acted[id] = a; }
   for (const id of atTheBanner(f)) act(f, { t: 'there', convoy: id });
+  for (const q of f.sites.values()) if (fightIn(f, q)) act(f, { t: 'bell', node: q.id });
   const { wagons, held } = fightsOnTheRoad(f), r = advance(plan, f.war, { now: f.war.now + ms, online, near, acted, wagons, held });
   take(f, r.war, r.news);
   tendRoad(f); tendStragglers(f); tendBarracks(f, Math.min(ms, 2000));
@@ -104,7 +107,8 @@ export function foeFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earn
   // Wolves are nobody's soldiers.
   if (f.war.nodes[s.front].phase === 'pacified') return;
   if (s.captain) act(f, { t: 'captain', node: s.front });
-  else if (s.camp_ !== 'captain') { const list = f.sites.get(s.front)!.roster[s.camp_]; if (list) list[s.man] = false; act(f, { t: 'camp', node: s.front, camp: s.camp_ }); }
+  else if (s.camp_ === 'captain') act(f, { t: 'bell', node: s.front });
+  else { const list = f.sites.get(s.front)!.roster[s.camp_]; if (list) list[s.man] = false; act(f, { t: 'camp', node: s.front, camp: s.camp_ }); }
 }
 
 /** Everybody who has done something for it lately gets something for what has come of it. gear and frame hang ranks on this. */

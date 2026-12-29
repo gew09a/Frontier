@@ -3,7 +3,7 @@ import { ENEMIES, type EnemyId } from '@frontier/shared';
 import { showFront, type FrontFeed } from '../render/frontline/feed.ts';
 
 /**
- * A node of the second world as it is in a state: ?mode=continent&world=frontline&node=shore.1,front,2[&plots=1|0.5|palisade:1,shrine:0.4][&weak=0.5][&captain=dead][&load=0.6][&alert=2][&ready=0..3][&parts=0..6: of the war camp before a town][&fallen=0,3: camps by number]
+ * A node of the second world as it is in a state: ?mode=continent&world=frontline&node=shore.1,front,2[&plots=1|0.5|palisade:1,shrine:0.4][&weak=0.5][&captain=dead][&load=0.6][&alert=2][&ready=0..3][&place=warcamp: as if it were of that kind][&parts=0..6: of the war camp before a town][&fallen=0,3: camps by number]
  * [&of=banner|yard|captain|camp0|portal][&right=0&ahead=30&yaw=0][&men=0]. Every other node is still theirs. Stands so many metres right of and before what `of` names, looking at it.
  */
 const PLOTS: readonly PlotKind[] = ['palisade', 'barracks', 'workshop', 'shrine', 'board'];
@@ -12,6 +12,8 @@ const enemy: NodeState = { phase: 'enemy', since: 0, until: null, weak: 0, capta
 export function placeFront(s: URLSearchParams): { view(s: URLSearchParams): { x: number; z: number; yaw: number }; men(): { unit: string; x: number; z: number; yaw: number }[] } | null {
   const want = s.get('node'); if (!want) return null;
   const [id = homeOf(plan).id, phase = 'front', growth = '1'] = want.split(','), node = plan.nodes.find((n) => n.id === id)!, said = s.get('plots') ?? '', all = Number(said), plots = Object.fromEntries(Number.isFinite(all) && said ? PLOTS.map((k) => [k, all]) : said.split(',').filter(Boolean).map((p) => p.split(':')).map(([k, v]) => [k!, Number(v)]));
+  // As if another kind of place stood there: `&place=warcamp`.
+  if (s.has('place')) Object.assign(node, { place: s.get('place') });
   now = { id, state: { ...enemy, phase: phase as Phase, growth: Number(growth) as Growth, weak: Number(s.get('weak') ?? 0), captain: (s.get('captain') ?? 'out') as 'out', ready: Number(s.get('ready') ?? 0) as 0, until: s.has('waves') ? 1 : null, plots }, more: { ...(s.has('load') ? { loading: Number(s.get('load')) } : {}), ...(s.has('parts') ? { parts: Number(s.get('parts')), fallen: (s.get('fallen') ?? '').split(',').filter(Boolean).map(Number) } : {}) } };
   feed ??= showFront(plan, (n) => (n === now!.id ? now! : { state: enemy })); feed.changed();
   const l = layout(node, now.state, now.more), of = s.get('of') ?? 'banner', about: Spot = of === 'portal' ? plan.portal : of === 'yard' ? node.yard : of === 'captain' ? node.captain : of.startsWith('camp') ? node.camps[Number(of.slice(4))]! : of.startsWith('plot') ? node.plots[Number(of.slice(4))]! : node.banner;

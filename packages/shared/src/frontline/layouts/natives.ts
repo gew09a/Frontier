@@ -66,8 +66,8 @@ export function natives(s: Desk, ring: Ring): Natives {
     s.part(`home:${i}`); const near = spots.length ? spots[(i * 3) % Math.max(1, Math.min(spots.length, Math.ceil(def.homes.length * 0.7)))]! : ring.mid, put = (behind ? s.room(near, h.r, { within: 30, from: h.r, steep: 0.24, in: ring.line }) ?? s.room(ring.mid, h.r, { steep: 0.3, in: ring.line }) : null) ?? s.room(near, h.r, { within: 19, from: h.r, steep: 0.24 }) ?? s.room(ring.mid, h.r, { within: n.r * 0.55, from: 12, steep: 0.3 }); if (!put) return [];
     // The door to the road, more or less.
     let yaw = atan2(near.x - put.x, near.z - put.z), least = Infinity; for (let k = 0; k < 16; k++) { const a = k * 0.3927, d = contRoadDistance(put.x + sin(a) * 7, put.z + cos(a) * 7); if (d < least - 0.05) { least = d; yaw = a; } } yaw += s.dice(-0.3, 0.3);
-    const o = { ...put, yaw }, burnt = s.rng() < 0.42, f = sizeOf(h.kind, h.s ?? 1); stands.push({ x: o.x, z: o.z, yaw, hx: f.hx + 0.8, hz: f.hz + 0.8 });
-    s.set(h.kind, at(o, 0, -h.r * 0.22, yaw), yaw, (v) => (!v.dead || !burnt ? true : v.ours && v.growth >= 2 ? h.mended : h.hurt), h.s ?? 1);
+    const o = { ...put, yaw }, luck = s.rng(), burnt = luck < 0.42, by_ = luck < 0.14 ? 1 : luck < 0.28 ? 2 : 3, f = sizeOf(h.kind, h.s ?? 1); stands.push({ x: o.x, z: o.z, yaw, hx: f.hx + 0.8, hz: f.hz + 0.8 });
+    s.set(h.kind, at(o, 0, -h.r * 0.22, yaw), yaw, (v) => (!burnt || v.fire < by_ ? true : v.ours && v.growth >= 2 ? h.mended : h.hurt), h.s ?? 1);
     if (burnt) s.set('log_pile', at(o, h.r * 0.75, -h.r * 0.75, yaw), yaw + 0.4, (v) => v.ours && v.growth === 1);
     const side = s.rng() < 0.5 ? 1 : -1, odd = ODDS[Math.floor(s.rng() * ODDS.length)]!; s.set(odd, at(o, side * h.r * 0.8, h.r * 0.2, yaw), yaw + side * 1.3, (v) => !v.dead || v.ours, 0.9);
     if (i % 2) s.set('wattle', at(o, -side * h.r * 0.95, -0.3, yaw), yaw + 1.57, () => true); ground(o, h.r, 0.35); return [{ o, h, i }];
