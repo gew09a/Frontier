@@ -12,6 +12,7 @@ import { noRoof, roofUniforms } from '../showers.ts';
 import { closedCave } from './closed.ts';
 import { dressFor, type Dress, type Stood } from './dress.ts';
 import { paintSteps } from './paint.ts';
+import { CHALK } from './rock.ts';
 import { cutSteps, shellSteps, type Cut } from './shell.ts';
 
 /**
@@ -29,13 +30,12 @@ const OUT_M = 15;
 const NEARLY = 1.4;
 /** Light on people turns from that of the land to that of the cave over so many metres behind the line. */
 const INTO_M = 9;
-/** The air a cave has, and seconds until one's eyes have got used to it. */
-const HAZE = new THREE.Color('#131518'), NEAR = 10, FAR = 74, USED_S = 0.7;
-/** Without any lamp: what chalk gives back of nothing much. */
-const DUSK: readonly [number, number, number] = [0.082, 0.087, 0.097], NONE: readonly [number, number, number] = [0, 0, 0];
+/** The air a cave has (its colour: rock.ts), and seconds until one's eyes have got used to it. */
+const HAZE = new THREE.Color(), NEAR = 10, FAR = 74, USED_S = 0.7;
+const NONE: readonly [number, number, number] = [0, 0, 0];
 /** Nobody is darker than this in there, and nobody much brighter than that. */
 const LEAST = 0.40, PLENTY = 0.62;
-const WAX = [1.0, 0.70, 0.40] as const, ROOM = 'cave';
+const ROOM = 'cave';
 
 export interface CavesView {
   readonly object: THREE.Group;
@@ -84,13 +84,13 @@ function* raise(cave: Cave, land: (x: number, z: number) => number): Steps<Raise
   const dress = dressFor(cave.def), group = new THREE.Group(), lamps: Lamp[] = [], out = cave.mouths.filter((m) => m.from === 0), spots = dress.things.map((s) => placeOf(cave, s)), lit: Lit = { bounds: boundsOf(cave), inside: (x, z) => roomy(cave, x, z) > 0.4 };
   group.name = `cave:${cave.def.id}`;
   for (const [i, s] of dress.things.entries()) if (s.glim) {
-    const { x, y, z, yaw } = spots[i]!, [a, b, c] = s.glim.at, k = s.glim.k;
+    const { x, y, z, yaw } = spots[i]!, [a, b, c] = s.glim.at, k = s.glim.k, WAX = dress.rock.wax;
     lamps.push({ x: x + a * Math.cos(yaw) + c * Math.sin(yaw), y: y + b, z: z - a * Math.sin(yaw) + c * Math.cos(yaw), r: WAX[0] * k, g: WAX[1] * k, b: WAX[2] * k, reach: s.glim.reach, flame: 0.6, room: ROOM });
   }
   // Daylight stands before every mouth and falls through every crack.
   const suns: Lamp[] = [...out.map((m) => ({ x: m.x - Math.sin(m.yaw) * 4.5, y: caveFloor(cave.sheet, m.x, m.z) + 3.4, z: m.z - Math.cos(m.yaw) * 4.5, r: 2.7, g: 2.7, b: 2.7, reach: 26, flame: 0, room: ROOM })), ...dress.rays.map((r) => ({ x: r.x, y: caveFloor(cave.sheet, r.x, r.z) + 2.2, z: r.z, r: 2.5, g: 2.6, b: 2.75, reach: 19, flame: 0, room: ROOM }))];
-  const light = yield* lightOver(lit, lamps, () => DUSK), day = yield* lightOver(lit, suns, () => NONE);
-  const skins = yield* shellSteps(cave, light, day, cave.mouths, land), rock = skins.map((geo) => { const m = new THREE.Mesh(geo, caveMaterial()); m.name = 'cave:rock'; m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); return m; });
+  const light = yield* lightOver(lit, lamps, () => dress.rock.dusk), day = yield* lightOver(lit, suns, () => NONE);
+  const skins = yield* shellSteps(cave, light, day, cave.mouths, land, dress.rock), rock = skins.map((geo) => { const m = new THREE.Mesh(geo, caveMaterial()); m.name = 'cave:rock'; m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); return m; });
   const done: THREE.BufferGeometry[] = [], M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), ONE = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0);
   for (const [i, s] of dress.things.entries()) { const { x, y, z, yaw } = spots[i]!, next = propGeometrySliced(s.make()); let geo = next(); while (!geo) { yield 0.9; geo = next(); } yield 0.9; done.push(yield* paintSteps(geo, M.compose(P.set(x, y, z), Q.setFromAxisAngle(UP, yaw), ONE).clone(), light, day)); geo.dispose(); yield 0.9; }
   let things: THREE.Mesh | null = null;
@@ -224,7 +224,7 @@ export function createCaves(land: (x: number, z: number) => number, known: () =>
         worldUniforms.uShade.value.x *= 1 - deep;
       } else skin.setRGB(0.4, 0.4, 0.4);
       if (used > 0) {
-        mood.fog.lerp(HAZE, used); mood.sky.lerp(HAZE, used); mood.fogNear += (NEAR - mood.fogNear) * used; mood.fogFar += (FAR - mood.fogFar) * used;
+        const haze = HAZE.set(here?.dress.rock.haze ?? CHALK.haze); mood.fog.lerp(haze, used); mood.sky.lerp(haze, used); mood.fogNear += (NEAR - mood.fogNear) * used; mood.fogFar += (FAR - mood.fogFar) * used;
         const h = worldUniforms.uHaze.value; if (shut) h.set(0, 0, 0, 0); else h.x += (0.022 - h.x) * used; h.y *= 1 - used; worldUniforms.uHazeSun.value.w *= 1 - used;
       }
       if (shade < 0) shade = sun.shadow.intensity;

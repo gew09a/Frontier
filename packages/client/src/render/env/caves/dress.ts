@@ -1,7 +1,8 @@
 import { AT_HOME, HEART, POOL, contHeight, type CaveDef } from '@frontier/shared';
-import { delveLong, type DelveDef } from '@frontier/shared/frontline';
+import { delveById, delveLong, type DelveDef } from '@frontier/shared/frontline';
 import type { Prop } from '../kit/prop.ts';
 import { bench, cups, flintHeap, frame, hurdle, litter, picks, roots, rubble, rush, rushWall, scythe, trough } from './pieces.ts';
+import { CHALK, ROCKS, type Rock } from './rock.ts';
 
 /**
  * What stands in the caves and what shines there. Only a flame gives light, and it stands where somebody goes on: whoever follows the
@@ -10,6 +11,8 @@ import { bench, cups, flintHeap, frame, hurdle, litter, picks, roots, rubble, ru
 export interface Stood { make(): Prop; x: number; z: number; yaw?: number; /** Hangs on the wall one meets going that way from there, so high. */ wall?: number; /** Leans against the nearest wall. */ aside?: true; /** Hangs from the roof. */ hang?: true; /** What shines: where in its own measure, and how strong. */ glim?: { at: readonly [number, number, number]; k: number; reach: number } }
 export interface Dress {
   things: readonly Stood[];
+  /** What the hill is made of. */
+  rock: Rock;
   /** Daylight that comes down through a crack. */
   rays: readonly { x: number; z: number; s: number }[];
   /** Standing water: `under` the middle of the first mouth. */
@@ -24,6 +27,7 @@ const pinned = (x: number, z: number, dir: number, v = 0): Stood => ({ make: () 
 const low = (x: number, z: number, v = 0): Stood => ({ make: () => cups(v), x, z, glim: { at: [0, 0.25, 0], k: 1.0, reach: 8 } });
 
 const UNDERFOLD: Dress = {
+  rock: CHALK,
   things: [
     { make: () => frame(1.65, 3.15, 0), x: -3792, z: 2292.2, yaw: 0 }, { make: () => frame(1.55, 3.1, 1), x: -3791.7, z: 2296.4, yaw: 0.1 }, { make: () => roots(0), x: -3792.5, z: 2292.9, hang: true }, { make: () => roots(1), x: -3791.2, z: 2293.8, hang: true }, { make: () => rubble(0), x: -3789.9, z: 2294.4 },
     lit(-3794.5, 2308, 1), pinned(-3805.5, 2315, 0.51, 1), pinned(-3817.5, 2322.6, 0.55, 15), { make: () => rubble(1), x: -3790.6, z: 2303.5, aside: true }, { make: () => picks(2), x: -3799.4, z: 2309.4, yaw: 0.4 },
@@ -48,7 +52,7 @@ const UNDERFOLD: Dress = {
   beams: [{ x: -3792, z: 2292.2, yaw: 0, half: 1.9, h: 3 }, { x: -3791.7, z: 2296.4, yaw: 0.1, half: 1.8, h: 2.95 }],
 };
 export const DRESS: Readonly<Record<string, Dress>> = { underfold: UNDERFOLD };
-export const BARE: Dress = { things: [], rays: [], pools: [], beams: [] };
+export const BARE: Dress = { rock: CHALK, things: [], rays: [], pools: [], beams: [] };
 
 /**
  * One of the second world, which nobody has laid by hand (shared/src/frontline/wild/caves.ts): a light wherever the way goes on and none in the blind
@@ -69,7 +73,7 @@ function dressOf(d: DelveDef): Dress {
   }
   const { heart, side, second } = rooms;
   things.push({ make: () => flintHeap(seed), x: heart.x + s * heart.r * 0.55, z: heart.z + c * heart.r * 0.55 }, { make: () => flintHeap(seed + 1), x: heart.x + s * heart.r * 0.5 + c * 1.5, z: heart.z + c * heart.r * 0.5 - s * 1.5 }, low(heart.x + s * heart.r * 0.35 - c, heart.z + c * heart.r * 0.35 + s, seed), low(heart.x + s * heart.r * 0.35 + c * 2.2, heart.z + c * heart.r * 0.35 - s * 2.2, seed + 1), { make: () => picks(seed), x: side.x, z: side.z, yaw: seed }, { make: () => rubble(seed + 7), x: side.x + 1, z: side.z + 1.2, aside: true });
-  return { things, rays: [{ x: second.x, z: second.z, s: 1.05 }], pools: p.pool ? [{ id: 'still', x: p.pool.x, z: p.pool.z, r: p.pool.r + 2.4, under: p.pool.under }] : [], beams: [] };
+  return { rock: ROCKS[delveById(d.id)?.nature ?? 'field'], things, rays: [{ x: second.x, z: second.z, s: 1.05 }], pools: p.pool ? [{ id: 'still', x: p.pool.x, z: p.pool.z, r: p.pool.r + 2.4, under: p.pool.under }] : [], beams: [] };
 }
 const laid = new WeakMap<CaveDef, Dress>();
 export function dressFor(d: CaveDef): Dress {
