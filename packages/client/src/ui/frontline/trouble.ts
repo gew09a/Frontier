@@ -1,7 +1,7 @@
 import { ENEMIES, regionAt } from '@frontier/shared';
 import { FRONT_PLAN, TROUBLES, nodeOf, stageNow, troubleBoard, troubleSpot, whoIn, type WireTrouble } from '@frontier/shared/frontline';
 import { div, h, keepFocusOut } from '../dom.ts';
-import { foeIcon } from '../icons/index.ts';
+import { foeIcon, iconClass } from '../icons/index.ts';
 import type { Ui } from '../ui.ts';
 
 /** Trouble behind the lines on the map, beside it, and on the board over the place (frontline/sign.ts). */
@@ -9,6 +9,7 @@ export const faceOf = (t: WireTrouble): string => { const p = troubleSpot(FRONT_
 /** The one I stand at. */
 export function troubleHere(list: readonly WireTrouble[], x: number, z: number): WireTrouble | null { return list.find((t) => { const p = troubleSpot(FRONT_PLAN, t); return Math.hypot(p.x - x, p.z - z) < p.r + stageNow(t).far + 24; }) ?? null; }
 const SIZE = 25;
+const inWords = (ms: number): string => { const m = Math.round(ms / 60_000); return m < 90 ? `${m} minutes` : `${Math.round(m / 60)} hours`; };
 export interface TroubleLayer { place(toX: (x: number) => number, toY: (z: number) => number, inside: (x: number, y: number) => boolean): void }
 export function createTroubleLayer(ui: Ui, pins: HTMLElement): TroubleLayer {
   const marks = new Map<number, { el: HTMLElement; art: HTMLElement; sub: HTMLElement; key: string }>();
@@ -27,12 +28,14 @@ export function createTroubleLayer(ui: Ui, pins: HTMLElement): TroubleLayer {
   };
 }
 export function drawTroubles(ui: Ui, into: HTMLElement, look: (x: number, z: number) => void): void {
-  const list = ui.g.state.trouble;
+  const list = ui.g.state.trouble, { council } = ui.g.state, now = performance.now(), row = (art: string, head: string, sub: string, x: number, z: number): void => { const b = h('button', 'mp__row land__row war__row', into, { type: 'button' }); keepFocusOut(b); div(`mp__icon ${art}`, b); const text = div('', b); div('mp__name', text, head); div('mp__sub', text, sub); b.addEventListener('click', () => { look(x, z); }); };
+  // What is announced comes first: one has to be there in time.
+  if (council.list.length) h('h3', 'mp__h', into, { text: 'Word has it' });
+  for (const w of council.list) { const n = nodeOf(FRONT_PLAN, w.node), left = w.ms - (now - council.at); row(iconClass('mk', w.kind === 'night' ? 'march' : 'wagon'), w.kind === 'night' ? `Tonight: ${n.name}` : `A bounty at ${n.name}`, `${w.text}${left > 60_000 ? `, ${w.kind === 'night' ? 'in' : 'for'} ${inWords(left)}` : w.kind === 'night' ? '. They are on their way' : ''}.`, n.x, n.z); }
   if (!list.length) return;
   h('h3', 'mp__h', into, { text: 'Behind the lines' });
   for (const t of list) {
-    const s = troubleBoard(t), p = troubleSpot(FRONT_PLAN, t), b = h('button', 'mp__row land__row war__row', into, { type: 'button' }); keepFocusOut(b);
-    div(`mp__icon ${faceOf(t)}`, b); const text = div('', b); div('mp__name', text, s.name); div('mp__sub', text, `Near ${nodeOf(FRONT_PLAN, t.node).name}. ${s.line}`);
-    b.addEventListener('click', () => { look(p.x, p.z); });
+    const s = troubleBoard(t), p = troubleSpot(FRONT_PLAN, t);
+    row(faceOf(t), s.name, `Near ${nodeOf(FRONT_PLAN, t.node).name}. ${s.line}`, p.x, p.z);
   }
 }

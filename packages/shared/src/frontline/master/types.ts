@@ -44,3 +44,10 @@ export interface WarSnapshot {
 /** For everybody on the page: what is announced, and what is paid for. */
 export interface WireWarning { node: NodeId; kind: 'night' | 'bounty'; text: string; /** ms until it begins, or is over. */ ms: number }
 export type CouncilServerMsg = { t: 'council'; list: WireWarning[] };
+/** An order as the owner's desk shows it: what it says, what speaks against it now, and where it is. */
+export interface CouncilRow extends OrderRecord { said: string; objections: string[]; place: string | null }
+/** Everything on the desk of this world. What there is to choose from: who could send how many, places of ours, grounds for a tear, names. */
+export interface CouncilView {
+  snapshot: WarSnapshot; orders: CouncilRow[];
+  means: { id: NodeId; name: string; can: number }[]; ours: { id: NodeId; name: string }[]; grounds: { id: string; near: string }[]; lieutenants: { id: string; name: string }[];
+}

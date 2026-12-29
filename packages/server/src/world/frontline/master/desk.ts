@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { LIEUTENANTS, MASTER, advise, meansAt, nodeOf, objections, openings, placeOfOrder, saidOf, snapshotOf, type Order, type OrderRecord, type WarSnapshot } from '@frontier/shared/frontline';
+import { LIEUTENANTS, MASTER, advise, meansAt, nodeOf, objections, openings, placeOfOrder, saidOf, snapshotOf, type CouncilRow, type CouncilView, type Order, type OrderRecord } from '@frontier/shared/frontline';
 import type { CouncilAsk } from '@frontier/shared/frontline/orders';
 import { begin, set, tableOf } from './carry.ts';
 import { recordOf, type Cabinet } from './state.ts';
@@ -8,11 +8,7 @@ import { recordOf, type Cabinet } from './state.ts';
  * What the owner's desk asks the second world, and what it is told (admin/front.ts, over http or from the first server). A proposal is only paper:
  * `yes` is the one way from here into the war, it wants the very order the person has seen, and it checks once more.
  */
-export interface CouncilRow extends OrderRecord { said: string; objections: string[]; place: string | null }
-export interface CouncilView {
-  snapshot: WarSnapshot; orders: CouncilRow[];
-  /** What there is to choose from: who could send how many, grounds for a tear, names. */ means: { id: string; name: string; can: number }[]; ours: { id: string; name: string }[]; grounds: { id: string; near: string }[]; lieutenants: { id: string; name: string }[];
-}
+export type { CouncilRow, CouncilView };
 export type CouncilAnswer = { ok: true; view: CouncilView; id?: string } | { ok: false; reason: string };
 const SHOWN = 40, WAITING = 6;
 
