@@ -31,7 +31,7 @@ const likes = (family: string, x: number, z: number): number => {
 const xs = roads.map((p) => p.x), zs = roads.map((p) => p.z), box = { minX: Math.min(...xs) - 120, maxX: Math.max(...xs) + 120, minZ: Math.min(...zs) - 120, maxZ: Math.max(...zs) + 120 }, STEP = 14;
 const spots: { x: number; z: number; country: string }[] = [];
 for (let x = box.minX; x < box.maxX; x += STEP) for (let z = box.minZ; z < box.maxZ; z += STEP) { const px = tenth(x + luck(x, z) * STEP), pz = tenth(z + luck(z, x, 1) * STEP); if (free(px, pz)) spots.push({ x: px, z: pz, country: regionAt(px, pz)! as string }); }
-const MOST = [16, 18, 16, 5], APART = [48, 48, 48, 70], out: Record<string, Record<string, Row[]>> = {}, all: { x: number; z: number }[] = [], byStep = (id: string): number => FRONT_MATERIALS.findIndex((m) => m.id === id) % 4;
+const MOST = [34, 32, 30, 8], APART = [48, 48, 48, 70], out: Record<string, Record<string, Row[]>> = {}, all: { x: number; z: number }[] = [], byStep = (id: string): number => FRONT_MATERIALS.findIndex((m) => m.id === id) % 4;
 for (const m of FRONT_MATERIALS) if (m.region) { const c = m.region as string, kept = (old[c]?.[m.id] ?? []).filter((r) => free(r[1], r[2]) && regionAt(r[1], r[2]) === c); (out[c] ??= {})[m.id] = kept.slice(); for (const r of kept) all.push({ x: r[1], z: r[2] }); }
 // The best of a land lies round its main place, and nowhere else.
 const BY_SEAT = 480, seats = FRONT_PLAN.nodes.filter((n) => n.ring === 4);

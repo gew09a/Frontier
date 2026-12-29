@@ -10,7 +10,7 @@
 type BySteps = readonly [number, number, number, number];
 export const PACE = {
   /** Of what a pattern says, so many times: more of it the better it is. */
-  bill: [1.7, 3.6, 8.5, 3] as BySteps,
+  bill: [2.6, 5.4, 12, 3.5] as BySteps,
   /** Of the third step on nothing holds without a few pieces of the rarest there is: from captains, halls and the old beasts, so one needs friends. For a small thing, and for a large one. */
   rare: { small: 1, large: 2, /** Of the stuff itself in the pattern; from so many on it is a large thing. */ largeFrom: 6 },
   /** What a vein, a trunk or a patch gives at once. */ gives: [2, 1, 1, 1] as BySteps,

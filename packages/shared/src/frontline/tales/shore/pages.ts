@@ -1,3 +1,4 @@
+import { costAt } from '../../gear/pace.ts';
 import type { TaleDef } from '../../../realm/tale.ts';
 import { ALWAYS, THEIRS, UNTIL_OURS, place, war, who, type Pen } from '../write.ts';
 import { STAIR, THRESHOLD } from './nodes.ts';
@@ -15,15 +16,16 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
       { t: 'talk', label: 'See Berrit Holt, the smith' },
     ],
   }),
+  // As much as the hungriest of the four takes: a crossbow, seven of oak and four of iron before the pace of gear has its say (gear/pace.ts).
   quest(THRESHOLD, 'first', {
     page: 2, name: 'Something That Is Yours', giver: 'front:smith', after: ['muster'], open: ALWAYS, deeds: 60, goods: { potion: 2, strand_iron: 6, wreck_oak: 6 },
     text: 'What you\'ve got there will do for a goat. For one of theirs it won\'t. You\'d hit him, and he\'d look at you.\n\nSo we make you a weapon. There\'s iron in the cliff, and oak from a wreck. Bring me both.',
     calls: 'If it moves, it isn\'t iron!',
-    wait: 'Grey lumps in the rock, grey planks beside the road. Twelve of oak, seven of iron. Axe, wand, bow or crossbow, that does for any of them. Then here, to my bench.',
+    wait: 'Grey lumps in the rock, grey planks beside the road. Axe, wand, bow or crossbow, what I\'ve asked for does for any of them. Then here, to my bench.',
     done: 'It\'s crooked. But it\'s the first thing in this whole country that\'s yours.\n\nIt\'ll wear out. Come back when it does, and bring more iron.',
     cheers: 'Tell them who made it! No, wait! Tell them you did!',
     goals: [
-      { t: 'gather', of: ['wreck_oak'], count: 12, label: 'Oak from the wreck, for the haft', area: place(THRESHOLD) }, { t: 'gather', of: ['strand_iron'], count: 7, label: 'Iron out of the cliff, for the rest', area: place(THRESHOLD) },
+      { t: 'gather', of: ['wreck_oak'], count: costAt(7, 0), label: 'Oak from the wreck, for the haft', area: place(THRESHOLD) }, { t: 'gather', of: ['strand_iron'], count: costAt(4, 0), label: 'Iron out of the cliff, for the rest', area: place(THRESHOLD) },
       { t: 'war', act: 'made', count: 1, label: 'Make a weapon of it at the field bench', area: place(THRESHOLD), stage: 1 },
     ],
   }),
