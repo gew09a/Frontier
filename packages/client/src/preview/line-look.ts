@@ -16,6 +16,6 @@ export function placeLine(s: URLSearchParams): { view(s: URLSearchParams): { x: 
   const w = worksOf(st, held), g = w.gate, by = [plan.nodes.findIndex((n) => n.id === held)];
   return {
     view(q) { const c = Math.cos(g.yaw), n = Math.sin(g.yaw), right = Number(q.get('right') ?? 0), ahead = Number(q.get('ahead') ?? 34); return { x: g.x + c * right + n * ahead, z: g.z - n * right + c * ahead, yaw: g.yaw + Math.PI + (Number(q.get('yaw') ?? 0) * Math.PI) / 180 }; },
-    men: () => (how === 'ruin' ? [] : bordersOf(plan).find((b) => b.id === st.border)!.stretches.filter((q) => Math.abs(q.n - st.n) < 2).flatMap((q) => worksOf(q, held).posts).filter((p) => p.from <= step)).map((p, i) => ({ unit: ENEMIES[foeFor(p.squad === 'wall' || p.man % 5 === 3 ? 'shot' : p.man === 15 ? 'lead' : p.man === 16 || p.man === 0 ? 'heavy' : p.man === 4 ? 'beast' : 'foot', 12 + by.length, (i * 0.37) % 1) as EnemyId]!.id, x: p.x, z: p.z, yaw: p.yaw, ...(p.up !== undefined ? { up: p.up } : {}) })),
+    men: () => (how === 'ruin' ? [] : bordersOf(plan).find((b) => b.id === st.border)!.stretches.filter((q) => Math.abs(q.n - st.n) < 2).flatMap((q) => worksOf(q, held).posts).filter((p) => p.from <= step && step <= (p.to ?? 4))).map((p, i) => ({ unit: ENEMIES[foeFor(p.squad === 'wall' || p.man % 5 === 3 ? 'shot' : p.man === 15 ? 'lead' : p.man === 16 || p.man === 0 ? 'heavy' : p.man === 4 ? 'beast' : 'foot', 12 + by.length, (i * 0.37) % 1) as EnemyId]!.id, x: p.x, z: p.z, yaw: p.yaw, ...(p.up !== undefined ? { up: p.up } : {}) })),
   };
 }

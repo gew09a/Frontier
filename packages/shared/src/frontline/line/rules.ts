@@ -7,7 +7,7 @@ import { worksOf, type LineView, type SquadId } from './works.ts';
 
 /** How it goes with the line, by numbers. Pure: what comes back is a new state, or the same one if nothing has happened. */
 export const NO_LINE: LineState = { fronts: {}, stretches: {}, ruins: {} };
-const EVER = LINE.dug.at(-1)!;
+const NONE: ReadonlySet<StretchId> = new Set(), EVER = LINE.dug.at(-1)!;
 /** Which of the two holds it against us; null: no line of theirs runs here. */
 export function lineHolder(out: (id: NodeId) => boolean, a: NodeId, b: NodeId): NodeId | null { const x = out(a), y = out(b); return x === y ? null : x ? b : a; }
 
@@ -19,8 +19,8 @@ export function lineFrom(plan: FrontPlan, v: unknown): LineState {
   return { fronts: kept<FrontState>(s.fronts, (id, q) => known(id, q.held) && isN(q.at)), stretches: kept<StretchState>(s.stretches, (id, q) => stretchOf(plan, id as StretchId) !== undefined && Array.isArray(q.fallen) && isN(q.hitAt) && (q.openUntil === null || isN(q.openUntil))), ruins: kept(s.ruins, (id, q: { held: NodeId; until: number }) => known(id, q.held) && isN(q.until)) } as LineState;
 }
 
-/** Once a second. `fresh`: nothing was ever written down of it: the war begins, or it is older than the line, and what runs there has always stood there. `there`: stretches at which somebody of ours is. */
-export function tendLine(plan: FrontPlan, of: Phases, was: LineState | undefined, now: number, there: ReadonlySet<StretchId>): LineState {
+/** Once a second. `fresh`: nothing was ever written down of it: the war begins, or it is older than the line, and what runs there has always stood there. `there`: stretches at which somebody of ours is. `kept`: roads that lead to a camp of ours before one of their places: once open they stay so as long as the camp does, and the usual time after it. */
+export function tendLine(plan: FrontPlan, of: Phases, was: LineState | undefined, now: number, there: ReadonlySet<StretchId>, kept: ReadonlySet<StretchId> = NONE): LineState {
   const s = was ?? NO_LINE, fronts: Record<BorderId, FrontState> = {}, ruins = { ...s.ruins }; let moved = false, stretches = s.stretches; const out = outside(plan, of);
   const drop = (id: BorderId): void => { const keep = Object.entries(stretches).filter(([k]) => !k.startsWith(`${id}/`)); if (keep.length < Object.keys(stretches).length) stretches = Object.fromEntries(keep); };
   for (const b of bordersOf(plan)) {
@@ -33,7 +33,8 @@ export function tendLine(plan: FrontPlan, of: Phases, was: LineState | undefined
   }
   for (const [id, r] of Object.entries(ruins) as [BorderId, { until: number }][]) if (r.until <= now) { delete ruins[id]; moved = true; }
   let next: Record<StretchId, StretchState> | null = null;
-  for (const [id, q] of Object.entries(stretches) as [StretchId, StretchState][]) if (!there.has(id) && now >= (q.openUntil ?? q.hitAt + LINE.calm)) { next ??= { ...stretches }; delete next[id]; }
+  for (const id of kept) { const q = stretches[id]; if (q?.openUntil != null && q.openUntil < now + LINE.open / 2) { next ??= { ...stretches }; next[id] = { ...q, openUntil: now + LINE.open }; } }
+  for (const [id, q] of Object.entries(next ?? stretches) as [StretchId, StretchState][]) if (!there.has(id) && now >= (q.openUntil ?? q.hitAt + LINE.calm)) { next ??= { ...stretches }; delete next[id]; }
   return was && !moved && !next ? was : { fronts, ruins, stretches: next ?? stretches };
 }
 export const stepAt = (f: FrontState, now: number): number => { let k = 0; while (k < LINE.dug.length - 1 && now - f.at >= LINE.dug[k + 1]!) k++; return k; };
@@ -50,7 +51,7 @@ export const stretchLook = (q: StretchState | undefined): StretchLook => (!q ? '
 export function fallen(plan: FrontPlan, s: LineState, id: StretchId, man: number, now: number): { line: LineState; sally: boolean; through: boolean } {
   const nothing = { line: s, sally: false, through: false }, st = stretchOf(plan, id), f = st && s.fronts[st.border]; if (!st || !f) return nothing;
   const q = s.stretches[id] ?? { fallen: [], hitAt: now, openUntil: null }; if (q.fallen.includes(man)) return nothing;
-  const list = [...q.fallen, man], step = stepAt(f, now), { posts } = worksOf(st, f.held), gone = (squad: SquadId): boolean => posts.every((p) => p.squad !== squad || p.from > step || list.includes(p.man));
+  const list = [...q.fallen, man], step = stepAt(f, now), { posts } = worksOf(st, f.held), gone = (squad: SquadId): boolean => posts.every((p) => p.squad !== squad || p.from > step || step > (p.to ?? 4) || list.includes(p.man));
   const shut = q.openUntil === null, sally = shut && q.out === undefined && gone('gate'), through = shut && (sally || q.out !== undefined) && gone('back');
   return { line: { ...s, stretches: { ...s.stretches, [id]: { ...q, fallen: list, hitAt: now, openUntil: through ? now + LINE.open : q.openUntil, ...(sally ? { out: now } : {}) } } }, sally: sally && !through, through };
 }
@@ -62,6 +63,9 @@ export function wireLines(plan: FrontPlan, s: LineState, now: number): WireLine[
   for (const [id, q] of Object.entries(s.stretches) as [StretchId, StretchState][]) { const look = stretchLook(q); if (look === 'whole' || look === 'ruin') continue; const i = id.lastIndexOf('/'), b = id.slice(0, i), l = open.get(b); if (l) l.push([Number(id.slice(i + 1)), look]); else open.set(b, [[Number(id.slice(i + 1)), look]]); }
   return [...(Object.entries(s.fronts) as [BorderId, FrontState][]).map(([id, f]): WireLine => ({ id, held: f.held, step: stepAt(f, now), ...(open.has(id) ? { open: open.get(id)! } : {}) })), ...(Object.entries(s.ruins) as [BorderId, { held: NodeId }][]).filter(([id]) => !s.fronts[id]).map(([id, r]): WireLine => ({ id, held: r.held, step: 4, ruin: true }))];
 }
+/** The stretch with the road between two places, if a line can stand there; and whether one gets through on it, because nobody holds it or somebody has broken it. */
+export const roadStretch = (plan: FrontPlan, a: NodeId, b: NodeId): Stretch | undefined => (borderOf(plan, `${a}|${b}`) ?? borderOf(plan, `${b}|${a}`))?.stretches.find((s) => s.road);
+export function wayOpen(plan: FrontPlan, s: LineState | undefined, a: NodeId, b: NodeId): boolean { const st = roadStretch(plan, a, b); if (!s || !st || !s.fronts[st.border]) return true; const look = stretchLook(s.stretches[st.id]); return look === 'open' || look === 'burnt'; }
 /** What the page makes of that, for one stretch. */
 export const viewOfWire = (l: WireLine, n: number): LineView => ({ step: l.step, look: l.ruin ? 'ruin' : l.open?.find(([k]) => k === n)?.[1] ?? 'whole' });
 

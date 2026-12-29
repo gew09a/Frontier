@@ -2,7 +2,7 @@ import { atan2, cos, hypot, sin } from '../../exact.ts';
 import { contRoadDistance, theLand } from '../../continent/index.ts';
 import { hashString, mulberry32 } from '../../rng.ts';
 import { linksOf, pointsFrom } from '../paths.ts';
-import { homeOf, nodeOf } from '../theatre.ts';
+import { depthOf, homeOf, nodeOf } from '../theatre.ts';
 import type { FrontPlan, NodeId } from '../types.ts';
 import { bordersOf } from './borders.ts';
 import { groundOf } from './whose.ts';
@@ -42,11 +42,12 @@ function work(plan: FrontPlan, id: NodeId): Round[] {
   const turn = rng() * 6.28;
   for (const [n, from, to] of [[0, 40, 150], [1, 170, 330], [2, 330, 560]] as const) { const p = ring(from, to, turn + n * 2.1, 6.28, 13), loop = p.length > 4 && open(p[p.length - 1]!, p[0]!); if (p.length >= 4) add('patrol', n, p, loop); }
   for (const n of [0, 1]) { const p = ring(120, 480, turn + 1 + n * 3.1, 3.4, 8); if (p.length >= 3) add('hunters', n, p, false); }
-  // Along the roads: each belongs to the one of its two ends that comes first, so that it is walked once.
-  linksOf(plan, id).forEach((l, i) => {
-    if (l.to === homeOf(plan).id) return; const all = pointsFrom(plan, l.way, id).map(([x, z]) => ({ x, z })).filter((_, k, q) => k % 2 === 0 || k === q.length - 1), mine = all.filter((p) => hypot(p.x - d.x, p.z - d.z) > d.r * 0.55);
-    add('porters', i, mine, false, l.to); if (id < l.to) add('runner', i, mine, false, l.to); add('patrol', 10 + i, mine.filter((p) => groundOf(plan, p.x, p.z) === id && !walls.some((w) => hypot(w.x - p.x, w.z - p.z) < 30)), false);
-    if (d.ring >= 3) add('column', i, mine, false, l.to);
+  // Along the roads, on each of them one thing or another: porters, or a patrol up to the border and back. One column a place, on the road that leads deepest into their country.
+  const roads = linksOf(plan, id).filter((l) => l.to !== homeOf(plan).id), deep = [...roads].sort((a, b) => depthOf(plan, b.to) - depthOf(plan, a.to) || a.length - b.length)[0];
+  roads.forEach((l, i) => {
+    const all = pointsFrom(plan, l.way, id).map(([x, z]) => ({ x, z })).filter((_, k, q) => k % 2 === 0 || k === q.length - 1), mine = all.filter((p) => hypot(p.x - d.x, p.z - d.z) > d.r * 0.55);
+    if (i % 2 === 0) add('patrol', 10 + i, mine.filter((p) => groundOf(plan, p.x, p.z) === id && !walls.some((w) => hypot(w.x - p.x, w.z - p.z) < 30)), false); else add('porters', i, mine, false, l.to);
+    if (id < l.to && i % 2 === 0) add('runner', i, mine, false, l.to); if (l === deep && d.ring >= 2) add('column', i, mine, false, l.to);
   });
   // Where timber stands, or simply where there is room: felling, digging, carrying.
   for (let n = 0, k = 0; n < 3 && k < 90; k++) { const a = rng() * 6.28, r = d.r + 60 + rng() * 420, p = { x: Math.round(d.x + sin(a) * r), z: Math.round(d.z + cos(a) * r) }; if (!good(p) || contRoadDistance(p.x, p.z) < 14 || out.some((q) => q.kind === 'gang' && hypot(q.path[0]!.x - p.x, q.path[0]!.z - p.z) < 170)) continue; const b = rng() * 6.28, q = { x: p.x + sin(b) * 26, z: p.z + cos(b) * 26 }; if (!open(p, q)) continue; add('gang', n++, [p, q], false); }
