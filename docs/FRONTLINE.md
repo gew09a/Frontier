@@ -49,6 +49,24 @@ Rules that hold for all of them, and are tested (`server/test/frontTales.test.ts
 
 **A new land** needs a folder with `nodes.ts` and `index.ts` (land, thread, country of each node; people and tales may be empty), and it has a scout, a steward, six quests and a board at every node. The rest is writing.
 
+## The places of the natives
+
+What stood in the country before we came. A node names a kind (`place`) and whoever commands there (`lord`, a name in `foes.ts`); everything else follows from lists, so a further land needs no code.
+
+| | where |
+|---|---|
+| Kinds: `village`, `works`, `post`, `town`, `warcamp`. Houses, walls, towers, tents, work, by step of alarm | `shared/src/frontline/places/kinds.ts` |
+| How a kind is put on the ground, burnt, mended and lived in by us | `layouts/natives.ts`; the outer camps and the seat of whoever commands in `layouts/theirs.ts` |
+| Four steps of alarm, `ready` 0 to 3: asleep, warned, held, besieged | `places/alarm.ts`, every number in `ROUSE` |
+| The war camp before the main place of a land, part by part | `places/answer.ts`, every number in `ANSWER` |
+| People run indoors, militia come out of the doors | `server/src/world/frontline/war/bell.ts` |
+
+**Alarm.** The first step a place takes by itself: a camp of it has fallen, or a neighbour is ours. For the next two a party has to march there along the roads; stopped on its way, it changes nothing. Left alone for an hour and a half a place goes back a step. The step says what stands there and who lives there; how good the men in the camps are is still said by the alert (`tierAt`).
+
+**The answer.** From alert 30 on columns set out for the main place of a land out of the land ahead, by the road through the gate; each pitches a part of a war camp before its walls. Where no land lies ahead they simply come. Parts are camps like the others, numbered after those of the plan: whoever goes over `war.nodes[id].camps` must not look every one of them up in the plan.
+
+**Houses** stay whoever wins. About four in ten burn in the fight and are mended at growth 2, looking like ours; the rest looks like theirs for ever. When they take a place back, what we had begun to build stands there burnt.
+
 ## Trying it out
 
 `npm run dev:embedded`, choose The Crossing, make a character. In the chat (dev commands):
@@ -59,6 +77,8 @@ Rules that hold for all of them, and are tested (`server/test/frontTales.test.ts
 | `/node goto 1`, `/node goto shore.1` | Before that node; a number alone means the land one stands in, `shore.0` is the camp at the portal |
 | `/node camps`, `/node captain` | Its outer camps fall; its captain comes out, or falls |
 | `/node phase front 1` | A node is at once `enemy`, `contested`, `staging`, `front` or `pacified` |
+| `/node wake 2 red_meadow` | How awake a place of theirs is, 0 to 3 |
+| `/node pitch high_seat` | One more part of the war camp before a land's main place |
 | `/war fast 10` | The war's clock runs ten times as fast |
 | `/war alert 60`, `/war raid`, `/war attack 8 shore.1`, `/war goods 20`, `/war reset` | Alert of the land one stands in; raiders for a wagon; a warband; goods; all from the beginning |
 | `/rank 5`, `/kit`, `/arms` | A rank; the crude kit once more; a weapon off the battlefield lies before one |
