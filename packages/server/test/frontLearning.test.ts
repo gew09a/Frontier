@@ -2,7 +2,7 @@ import { vi } from 'vitest';
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ABILITIES, PEOPLE, TALES, abilitiesForClass, talentPoints, type ClassId } from '@frontier/shared';
-import { CAMP_FOLK, FIRSTS, FRONT_PEOPLE, FRONT_PLAN, FRONT_TALES, KITS, LESSON_LIST, MARK_LIST, MOST_POINTS, RARES, START, TOGETHER, allOf, foundNow, homeOfPerson, kitKnown, knownBy, lessonsFor, nodeOf, pointsOf, reckon, taleOfLesson, wayTo, whereFound, type DidLog, type NodeId } from '@frontier/shared/frontline';
+import { CAMP_FOLK, FIRSTS, FRONT_PEOPLE, FRONT_PLAN, FRONT_TALES, KITS, LESSON_LIST, MARK_LIST, MOST_POINTS, RARES, START, TOGETHER, allOf, foundNow, homeOfPerson, isDone, kitKnown, knownBy, lessonsFor, nodeOf, pointsOf, reckon, taleOfLesson, wayTo, whereFound, type DidLog, type NodeId } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { did, learn } from '../src/world/frontline/gear/did.ts';
 import { toldOfLearning } from '../src/world/frontline/gear/before.ts';
@@ -45,6 +45,8 @@ describe('what there is to learn', () => {
     for (const c of CLASSES3) for (const company of [false, true]) {
       const r = reckon(c, company), at = r.lessons.map(([, t]) => t);
       expect([c, company, at.length]).toEqual([c, company, lessonsFor(c).length]);
+      // Bots and the lab of power take them from the top of the list.
+      if (!company) expect(r.lessons.map(([abil]) => abil), c).toEqual(lessonsFor(c).map((l) => l.abil));
       expect(at[0], c).toBeGreaterThan(2.5); expect(at[0], c).toBeLessThan(4.5);
       expect(at.at(-1), c).toBeGreaterThan(40); expect(at.at(-1), c).toBeLessThan(50);
       // Never two in one go, and nobody waits for the next one longer than two evenings and a half.
@@ -79,6 +81,16 @@ describe('learning', () => {
   });
   it('is for whoever it is for, and once', () => {
     const { a, p } = somebody('mage'); expect(learn(a.zone, p, 'put_down')).toBe(false); expect(learn(a.zone, p, 'meteor')).toBe(true); expect(learn(a.zone, p, 'meteor')).toBe(false); expect(p.build.known.meteor).toBeDefined();
+  });
+  it('hears of a picket, a place that has held and a ward from the war, and tells one picket from another', async () => {
+    await import('../src/world/frontline/settle.ts');
+    const { ON_DEED } = await import('../src/world/frontline/war/run.ts'), { a, p } = somebody('ranger'), point = (id: string): boolean => FIRSTS.some((f) => f.id === id && isDone(f, p.front!.did));
+    const tell = (deed: string, at: string): void => { for (const fn of ON_DEED) fn(a.zone, p, deed as never, at as never); };
+    tell('defended', 'shore.1'); tell('ward', 'shore.1'); for (let i = 0; i < 6; i++) tell('picket', 'shore.p1'); a.run(50);
+    expect(p.front!.did).toMatchObject({ defended: 1, ward: 1, picket: 6 }); expect(['defended', 'ward', 'picket', 'pickets'].map(point)).toEqual([true, true, true, false]);
+    // Five of them are one way to what a ranger finds on a hide with chalk on it.
+    expect(p.front!.learned).toContain('mark_prey');
+    for (let i = 2; i < 7; i++) tell('picket', `shore.p${i}`); expect(point('pickets')).toBe(true);
   });
   it('goes with the weapon: the other one has its own two, as far as one has learned them, and what lies on the field asks nobody', () => {
     const { a, p } = somebody('warrior'), axe = () => p.inv.bag.find((i) => i.base === 'greataxe')!;

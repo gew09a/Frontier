@@ -35,4 +35,7 @@ export * from './mood.ts';
 export * from './people.ts';
 export * from './places.ts';
 export * from './told.ts';
+export * from './size.ts';
+export { COUNTER } from './outlaws.ts';
+export { COUNTERS } from './shore/nodes.ts';
 export type { LandBook } from './book.ts';

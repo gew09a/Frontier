@@ -42,7 +42,8 @@ export function readSlash(line: string): Slash | null {
     case 'master': { const what = (['list', 'propose', 'yes', 'no'] as const).find((d) => d === (words[0]?.toLowerCase() ?? 'list')), n = Number(words[1]); return AT_HOME ? bad('He sits in The Crossing.') : !what ? bad('/master takes list, propose, yes [number] or no [number]') : { t: 'dev', cmd: { k: 'master', do: what, ...(n >= 1 && n <= 99 ? { n: Math.round(n) } : {}) } }; }
     case 'trouble': return AT_HOME ? bad('There is such trouble only in The Crossing.') : readTrouble(words);
     case 'hall': return AT_HOME ? bad('There are such halls only in The Crossing.') : readHall(words);
-    case 'line': { const what = (['list', 'goto', 'open', 'burn', 'shut', 'ours'] as const).find((d) => d === (words[0]?.toLowerCase() ?? 'list')), n = Number(words[1]); return AT_HOME ? bad('There is such a line only in The Crossing.') : !what ? bad('/line takes list, goto [number], open, burn, shut or ours [number]') : { t: 'dev', cmd: { k: 'line', do: what, ...(n >= 0 && n <= 99 ? { n: Math.round(n) } : {}) } }; }
+    case 'picket': return AT_HOME ? bad('There are pickets only in The Crossing.') : readPicket(words);
+    case 'line': { const what = (['list', 'goto', 'open', 'burn', 'shut', 'ours', 'meet'] as const).find((d) => d === (words[0]?.toLowerCase() ?? 'list')), n = Number(words[1]); return AT_HOME ? bad('There is such a line only in The Crossing.') : !what ? bad('/line takes list, goto [number], open, burn, shut, ours [number] or meet [number]') : { t: 'dev', cmd: { k: 'line', do: what, ...(n >= 0 && n <= 99 ? { n: Math.round(n) } : {}) } }; }
     case 'node': case 'war': return AT_HOME ? bad('There is such a war only in The Crossing.') : name.toLowerCase() === 'node' ? readNode(words) : readFront(words);
     default: return readGearSlash(name.toLowerCase(), words) ?? bad(`There is no /${name}. /help lists what there is.`);
   }
@@ -57,14 +58,19 @@ function readTown(words: readonly string[]): Slash {
   return { t: 'dev', cmd: { k: 'town', do: what, ...(counted ? { n } : {}), ...(id ? { id } : {}) } };
 }
 
-const NODE_DEEDS = ['list', 'goto', 'phase', 'camps', 'captain', 'wake', 'pitch', 'street'] as const, PHASES = ['enemy', 'contested', 'staging', 'front', 'pacified'] as const, WAR_DEEDS = ['alert', 'fast', 'reset', 'raid', 'wreck', 'attack', 'goods', 'before', 'away'] as const;
+const NODE_DEEDS = ['list', 'goto', 'phase', 'camps', 'captain', 'wake', 'pitch', 'street', 'siege', 'quarter'] as const, POST_DEEDS = ['goto', 'them', 'ours', 'none', 'attack'] as const, PHASES = ['enemy', 'contested', 'staging', 'front', 'pacified'] as const, WAR_DEEDS = ['alert', 'fast', 'reset', 'raid', 'wreck', 'attack', 'goods', 'before', 'away'] as const;
 /** `/node goto 1`, `/node phase front 2`, `/node camps`: about the one named or numbered, or the one I stand at. */
 function readNode(words: readonly string[]): Slash {
   const what = NODE_DEEDS.find((d) => d === words[0]?.toLowerCase()), to = what === 'phase' ? PHASES.find((d) => d === words[1]?.toLowerCase()) : undefined;
-  const n = what === 'wake' ? Number(words[1]) : what === 'street' ? Number(words[1] ?? 1) : undefined;
-  if (!what || (what === 'phase' && !to) || (n !== undefined && !(n >= 0 && n <= 3))) return bad(`/node takes list [land], goto <node>, camps, captain, wake 0|1|2|3 <node>, pitch <node>, street 0|1|2|3 <node>, or phase ${PHASES.join('|')} <node>`);
+  const n = what === 'wake' ? Number(words[1]) : what === 'street' || what === 'quarter' ? Number(words[1] ?? 1) : what === 'siege' ? Number(words[1] ?? 3) : undefined;
+  if (!what || (what === 'phase' && !to) || (n !== undefined && !(n >= 0 && n <= (what === 'quarter' ? 9 : 3)))) return bad(`/node takes list [land], goto <node>, camps, captain, wake 0|1|2|3 <node>, pitch <node>, street 0|1|2|3 <node>, siege 0|1|2|3 <node>, quarter 0 to 9 <node>, or phase ${PHASES.join('|')} <node>`);
   const id = words.slice(to || n !== undefined ? 2 : 1).join('_').replace(/['’]/g, '').replace(/[^A-Za-z0-9_:.-]/g, '-').slice(0, 64);
   return { t: 'dev', cmd: { k: 'node', do: what, ...(to ? { to } : {}), ...(n !== undefined ? { n: Math.round(n) } : {}), ...(id ? { id } : {}) } };
+}
+/** `/picket goto`, `/picket ours`, `/picket attack`: the nearest one, or the one with this id. */
+function readPicket(words: readonly string[]): Slash {
+  const what = POST_DEEDS.find((d) => d === words[0]?.toLowerCase()), id = words[1]?.toLowerCase().replace(/[^a-z0-9_:.-]/g, '-').slice(0, 64);
+  return what ? { t: 'dev', cmd: { k: 'picket', do: what, ...(id ? { id } : {}) } } : bad('/picket takes goto, them, ours, none or attack, and the id of one if it is not the nearest');
 }
 const TROUBLE_DEEDS = ['list', 'open', 'goto', 'grow', 'end', 'soon', 'breach'] as const;
 /** `/trouble open rift`, `/trouble open rift 2`, `/trouble goto`, `/trouble grow`: the nearest one, or the one with this number. */

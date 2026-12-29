@@ -57,4 +57,4 @@ export const TAKES: Readonly<Record<Did, number>> = {
  */
 export const KIND_HOURS: readonly number[] = [0.05, 0.07, 0.42, 0.55, 0.6, 0.65];
 /** What nobody does alone, whatever he wears. */
-export const TOGETHER: ReadonlySet<Did> = new Set<Did>(['great', 'picket', 'camp', 'captain', 'warlord', 'ward', 'banner', 'defended', 'wide_gate']);
+export const TOGETHER: ReadonlySet<Did> = new Set<Did>(['great', 'picket', 'camp', 'captain', 'warlord', 'ward', 'banner', 'defended', 'gate', 'wide_gate']);

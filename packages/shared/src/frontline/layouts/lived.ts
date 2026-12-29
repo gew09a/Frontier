@@ -25,7 +25,7 @@ export function trampled(s: Desk, o: Pt, r: number, toward: readonly Pt[], grade
   yard(s, o.x, o.z, r * 0.62, grade, when); toward.forEach((t, i) => { const a = atan2(t.x - o.x, t.z - o.z) + s.dice(-0.25, 0.25), d = r * s.dice(0.55, 0.85), p = round(o, a, d), q = round(o, a + (i % 2 ? 0.5 : -0.5), r * s.dice(0.9, 1.25)); yard(s, p.x, p.z, r * s.dice(0.3, 0.46), grade - 0.03, when); yard(s, q.x, q.z, r * s.dice(0.12, 0.24), grade - 0.04, when); });
 }
 
-export function lived(s: Desk, ring: Ring, homes: readonly Lived[], o: { readonly spots: readonly Pt[]; readonly hearth: Pt | null; readonly solid: readonly Box[]; readonly there: (v: View) => boolean; /** Points of its lanes, if it has any. */ readonly lanes?: readonly Pt[]; readonly racks: number; readonly mast: number; readonly pens: number }): void {
+export function lived(s: Desk, ring: Ring, homes: readonly Lived[], o: { readonly spots: readonly Pt[]; readonly hearth: Pt | null; readonly solid: readonly Box[]; readonly there: (v: View) => boolean; /** Points of its lanes, if it has any. */ readonly lanes?: readonly Pt[]; /** They stand wall to wall: nobody has room for a fence, and every door is on a lane. */ readonly tight?: boolean; readonly racks: number; readonly mast: number; readonly pens: number }): void {
   const n = s.node, b = n.banner, { spots, hearth, there } = o, gone: When = (v) => there(v);
   // Whoever stands or works somewhere keeps his ground, and so does every door.
   const feet: Pt[] = [...s.foes.flatMap(({ it }) => [it, ...(it.route ?? [])]), ...s.people.map(({ it }) => it), ...homes.map((h) => h.door), ...homes.map((h) => by({ ...h.door, yaw: h.o.yaw }, 0, 1.6))], free = (q: Box): boolean => feet.every((p) => Math.abs(q.x - p.x) > 12 || Math.abs(q.z - p.z) > 12 || beyondBox(q, p.x, p.z) > 0.75);
@@ -36,17 +36,17 @@ export function lived(s: Desk, ring: Ring, homes: readonly Lived[], o: { readonl
   const near = (p: Pt): Pt => { const c = [b, ...(hearth ? [hearth] : []), ...spots, ...ways, ...(o.lanes ?? [])]; return c.reduce((m, q) => (far(q, p) < far(m, p) ? q : m), b); };
   path(s, b, by(n.captain, 0, 4), o.solid, 1.6); path(s, b, n.yard, o.solid, 1.5); if (hearth) path(s, b, hearth, o.solid, 1.5); for (const g of ways) if (contRoadDistance(b.x, b.z) > 2) path(s, b, g, o.solid, 1.5);
   for (const p of n.plots) path(s, by(p, 0, p.d / 2), near(p), o.solid, 1.2); for (const c of n.camps) path(s, c, near(c), o.solid, 1.1);
-  homes.forEach((h, i) => { path(s, h.door, near(h.door), o.solid); yard(s, h.door.x, h.door.z, 1.9, 0.36, () => true); if (i % 2 === 0) { const m = homes.filter((q) => q !== h).sort((p, q) => far(p.o, h.o) - far(q.o, h.o))[0]; if (m && far(m.o, h.o) < 30) path(s, h.door, m.door, o.solid, 0.95); } });
+  if (!o.tight) homes.forEach((h, i) => { path(s, h.door, near(h.door), o.solid); yard(s, h.door.x, h.door.z, 1.9, 0.36, () => true); if (i % 2 === 0) { const m = homes.filter((q) => q !== h).sort((p, q) => far(p.o, h.o) - far(q.o, h.o))[0]; if (m && far(m.o, h.o) < 30) path(s, h.door, m.door, o.solid, 0.95); } });
 
   // ── From house to house ──
   s.part('fences'); const tied = new Set<string>();
-  homes.forEach((h, i) => {
+  if (!o.tight) homes.forEach((h, i) => {
     const m = homes.map((q, k) => ({ q, k, d: far(q.o, h.o) })).filter(({ k, d }) => k !== i && d < 27 && d > h.r + 3 && !tied.has(`${Math.min(i, k)}.${Math.max(i, k)}`)).sort((p, q) => p.d - q.d)[0]; if (!m) return; tied.add(`${Math.min(i, m.k)}.${Math.max(i, m.k)}`);
     // Between their backs and not between their doors.
     const A = by(h.o, 0, -h.r * 0.35), B = by(m.q.o, 0, -m.q.r * 0.35), L = far(A, B), a = atan2(B.x - A.x, B.z - A.z), from = h.r * 0.62, to = L - m.q.r * 0.62, count = Math.floor((to - from) / 3.95), gap = count > 1 ? Math.floor(s.rng() * count) : -1; for (let k = 0; k < count; k++) if (k !== gap) put('vhar_fence', round(A, a, from + (k + 0.5) * ((to - from) / count)), a + Math.PI / 2 + s.dice(-0.07, 0.07));
   });
   // A corner behind every other house for whatever must not get out at night.
-  homes.forEach((h, i) => { if (i % 2) return; const e = s.rng() < 0.5 ? 1 : -1, d = h.r + 1.6; put('vhar_fence', by(h.o, e * d, -h.r * 0.5), h.o.yaw + Math.PI / 2 + s.dice(-0.1, 0.1)); put('vhar_fence', by(h.o, e * (d - 2.2), -h.r * 0.5 - 2.6), h.o.yaw + s.dice(-0.12, 0.12)); put((['bone_pile', 'dung_heap', 'haystack', 'trough'] as const)[i % 4]!, by(h.o, e * (d - 2.4), -h.r * 0.5 - 0.6), s.rng() * 6, gone, 0.85); });
+  if (!o.tight) homes.forEach((h, i) => { if (i % 2) return; const e = s.rng() < 0.5 ? 1 : -1, d = h.r + 1.6; put('vhar_fence', by(h.o, e * d, -h.r * 0.5), h.o.yaw + Math.PI / 2 + s.dice(-0.1, 0.1)); put('vhar_fence', by(h.o, e * (d - 2.2), -h.r * 0.5 - 2.6), h.o.yaw + s.dice(-0.12, 0.12)); put((['bone_pile', 'dung_heap', 'haystack', 'trough'] as const)[i % 4]!, by(h.o, e * (d - 2.4), -h.r * 0.5 - 0.6), s.rng() * 6, gone, 0.85); });
 
   // ── What one sees of it from afar, and by the road ──
   s.part('signs'); for (let i = 0; i < o.mast; i++) { const at = i ? homes[(i * 5) % Math.max(1, homes.length)]?.o ?? b : hearth ?? b; for (let k = 0; k < 40; k++) { const p = round(at, s.rng() * 6.28, (i ? 5.5 : 5) + k * 0.22); if (far(p, b) > 8.5 && contRoadDistance(p.x, p.z) > 2.2 && put('vhar_mast', p, atan2(b.x - p.x, b.z - p.z) + (contRoadDistance(b.x, b.z) > 0 ? 0.3 : 0), (v) => there(v) && v.flag !== 'us')) break; } }

@@ -24,11 +24,13 @@ const toWay = (x: number, z: number): number => {
   return d;
 };
 /** Where it is in this stretch of time: level, quiet, and a walk from the next way. Tried out beside the ways of its country until one is right, so a dozen lands cost no more than one. */
+/** Whoever has just come through is out for goats with a crate lid on his arm: none of them within so many metres of the portal. */
+const FAR_FROM_HOME_M = 480;
 function lairFor(id: string, country: string, span: number): Lair | null {
   const rng = mulberry32(hashString(`${id} ${span}`)), beside = besides(country);
   for (let k = 0; k < 240 && beside.length > 0; k++) {
     const [px, pz] = beside[Math.floor(rng() * beside.length)]!, a = rng() * 6.28, d = 70 + rng() * 150, x = px + Math.sin(a) * d, z = pz + Math.cos(a) * d, here = regionAt(x, z);
-    if (here !== country || toWay(x, z) < 60 || !THE_GROUND.free(x, z, false)) continue;
+    if (here !== country || toWay(x, z) < 60 || Math.hypot(x - FRONT_PLAN.portal.x, z - FRONT_PLAN.portal.z) < FAR_FROM_HOME_M || !THE_GROUND.free(x, z, false)) continue;
     return { x: Math.round(x), z: Math.round(z), level: Math.min(TOP_STRENGTH, wildStrength(x, z, here) + 1) };
   }
   return null;

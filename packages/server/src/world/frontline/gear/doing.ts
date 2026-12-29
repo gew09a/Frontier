@@ -1,5 +1,5 @@
 import { dayShare, nightAt, regionAt } from '@frontier/shared';
-import { FRONT_PLAN, everDid, isOurs, isSeat, isWild, nodeOf, type Did } from '@frontier/shared/frontline';
+import { FRONT_PLAN, everDid, isOurs, isSeat, isWild, nodeOf, type Did, type NodeId } from '@frontier/shared/frontline';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import { ON_MADE } from '../../crafts/make.ts';
@@ -21,7 +21,7 @@ ON_DEED.push((zone, p, deed, node) => {
   const what = OF_DEED[deed];
   if (!what) return;
   did(zone, p, what, node && NAMED.has(what) ? node : undefined);
-  if (what === 'captain' && node && isSeat(nodeOf(FRONT_PLAN, node))) did(zone, p, 'warlord', node);
+  if (what === 'captain' && node && isSeat(nodeOf(FRONT_PLAN, node as NodeId))) did(zone, p, 'warlord', node);
 });
 ON_HALL.push((zone, p, hall) => { did(zone, p, 'hall', hall); });
 /** From this stage on nobody has seen to it for too long. */

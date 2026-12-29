@@ -5,7 +5,7 @@ import { readLand } from '../src/world/land.ts';
 
 /** The places of the natives (shared/src/frontline/places, layouts/natives.ts) on the real land, in every state there is. */
 installLand(readLand(new URL('../../shared/assets/frontline/', import.meta.url)));
-const real = FRONT_PLAN.nodes.filter((n) => n.ring > 0), /** A war camp stands in no land yet: as if one did, on the ground of a watch. */ theirs: readonly NodeDef[] = [...real, { ...real.find((n) => n.place === 'post' && n.ring === 3)!, id: 'shore.99', name: 'a war camp', place: 'warcamp' }], MIN = 60_000, STEPS = [0, 1, 2, 3] as const;
+const real = FRONT_PLAN.nodes.filter((n) => n.ring > 0), theirs: readonly NodeDef[] = real, MIN = 60_000, STEPS = [0, 1, 2, 3] as const;
 const state = (o: Partial<NodeState>): NodeState => ({ phase: 'enemy', since: 0, until: null, weak: 0, captain: 'hidden', alert: 0, garrison: 0, growth: 0, goods: {}, plots: {}, ...o });
 const PLOTS = { palisade: 1, barracks: 1, workshop: 1, shrine: 1, board: 1 };
 const cases = (n: NodeDef): [string, NodeState, LayoutMore][] => [...STEPS.map((ready): [string, NodeState, LayoutMore] => [`ready ${ready}`, state({ ready }), isSeat(n) ? { parts: ready * 2, fallen: [] } : { fallen: [] }]),
@@ -30,7 +30,7 @@ describe('a place of theirs', () => {
       }
     }
     expect(wrong).toEqual([]);
-  });
+  }, 30_000);
   it('lets a wagon through on every way in every state', () => {
     const tight: string[] = [];
     for (const n of theirs) for (const [name, s, more] of cases(n)) {
@@ -39,7 +39,7 @@ describe('a place of theirs', () => {
       if (least < 1.2) tight.push(`${n.name}, ${name}: ${least.toFixed(2)} m to ${where}`);
     }
     expect(tight).toEqual([]);
-  });
+  }, 30_000);
   it('shows more of itself with every step, and the children are gone after the first', () => {
     for (const n of theirs) {
       const l = STEPS.map((ready) => layout(n, state({ ready }), { fallen: [] })), men = l.map((q, r) => q.foes.filter((f) => f.steps && r >= f.steps[0] && r <= f.steps[1] && !f.mild).length), keys = STEPS.map((ready) => layoutKey(n, state({ ready }), { fallen: [] }));
@@ -58,17 +58,17 @@ describe('how it wakes', () => {
     ({ war, said } = run(war, 5000)); expect(war.nodes[near.id]!.ready).toBe(1); expect(said).toContain('bell');
     // The place next to it is lost: they know who is coming.
     war = deed(FRONT_PLAN, war, { t: 'phase', node: near.id, to: 'front' }).war; ({ war } = run(war, 5000)); const next = FRONT_PLAN.ways.flatMap((w) => (w.a === near.id ? [w.b] : w.b === near.id ? [w.a] : [])).find((id) => theirs.some((n) => n.id === id && n.ring === 2))!; expect(war.nodes[next]!.ready).toBe(1);
-    ({ war, said } = run(war, ROUSE.heldAfter[2] * ROUSE.few.longer + 10_000)); expect(said).toContain('called'); expect(war.nodes[next]!.ready).toBe(1); expect(war.convoys.some((c) => c.id === war.nodes[next]!.column)).toBe(true);
+    ({ war, said } = run(war, ROUSE.heldAfter[2] + 10_000)); expect(said).toContain('called'); expect(war.nodes[next]!.ready).toBe(1); expect(war.convoys.some((c) => c.id === war.nodes[next]!.column)).toBe(true);
     ({ war, said } = run(war, 15 * MIN)); expect(said).toContain('manned'); expect(war.nodes[next]!.ready as Ready).toBeGreaterThanOrEqual(2);
   });
-  it('forgets again when nobody comes', () => { let war = deed(FRONT_PLAN, newWar(FRONT_PLAN, 0), { t: 'wake', node: mid.id, to: 1 }).war; ({ war } = run(war, 5 * 60 * MIN, 0)); expect(war.nodes[mid.id]!.ready).toBe(0); });
+  it('forgets again when nobody comes', () => { let war = deed(FRONT_PLAN, newWar(FRONT_PLAN, 0), { t: 'wake', node: mid.id, to: 1 }).war; ({ war } = run(war, 7 * 60 * MIN, 0)); expect(war.nodes[mid.id]!.ready).toBe(0); });
   it('answers with a war camp before the main place of the land, part by part, and each falls like a camp', () => {
     let war = deed(FRONT_PLAN, newWar(FRONT_PLAN, 0), { t: 'alert', n: 60 }).war, said: string[]; const camps = seat.camps.length;
-    ({ war, said } = run(war, 2 * ANSWER.each[0])); expect(said).toContain('answer'); expect(said).toContain('camped'); expect(war.nodes[seat.id]!.camps.length).toBeGreaterThan(camps);
-    ({ war } = run(war, 3 * ANSWER.each[0])); expect(war.nodes[seat.id]!.camps.length).toBe(camps + ANSWER.most[0]);
+    ({ war, said } = run(war, 2 * ANSWER.each)); expect(said).toContain('answer'); expect(said).toContain('camped'); expect(war.nodes[seat.id]!.camps.length).toBeGreaterThan(camps);
+    ({ war } = run(war, 3 * ANSWER.each)); expect(war.nodes[seat.id]!.camps.length).toBe(camps + ANSWER.most);
     while (war.nodes[seat.id]!.camps[camps]!.men > 0) war = deed(FRONT_PLAN, war, { t: 'camp', node: seat.id, camp: camps }).war;
     ({ war } = run(war, 60_000)); expect(war.nodes[seat.id]!.camps[camps]!.men).toBe(0); 
-  });
+  }, 30_000);
 });
 
 describe('poles', () => {

@@ -1,7 +1,9 @@
-import { FRONT_PLAN as plan, SOLDIER_BODIES, TROUBLES, captainOf, foeFor, foesAt, homeOf, layout, lobesOf, placeOf, squadsOf, streetsOf, PLACE_SIZE, type Growth, type LayoutMore, type NodeState, type Phase, type PlotKind, type Spot } from '@frontier/shared/frontline';
+import { FRONT_PLAN as plan, SOLDIER_BODIES, TROUBLES, captainOf, foeFor, foesAt, homeOf, layout, linksOf, lobesOf, nodeOf, placeOf, siegeSpot, squadsOf, streetsOf, PLACE_SIZE, type Growth, type LayoutMore, type NodeState, type Phase, type PlotKind, type Spot, type WireNode } from '@frontier/shared/frontline';
 import { ENEMIES, type EnemyId } from '@frontier/shared';
 import { troubleGround } from '../game/troubleGround.ts';
 import { showFront, type FrontFeed } from '../render/frontline/feed.ts';
+import { warYards } from '../game/warYards.ts';
+import { showHalls } from '../render/frontline/halls.ts';
 import { showWargates } from '../render/frontline/wargates.ts';
 
 /**
@@ -28,6 +30,17 @@ export function placeFront(s: URLSearchParams): { view(s: URLSearchParams): { x:
     view(q) { const c = Math.cos(about.yaw), n = Math.sin(about.yaw), right = Number(q.get('right') ?? 0), ahead = Number(q.get('ahead') ?? 30); return { x: about.x + c * right + n * ahead, z: about.z - n * right + c * ahead, yaw: about.yaw + Math.PI + (Number(q.get('yaw') ?? 0) * Math.PI) / 180 }; },
     men: () => [...(now!.state.phase === 'enemy' && !s.has('nosquads') ? crowd(node) : []), ...l.people.map((p) => ({ unit: p.look, x: p.x, z: p.z, yaw: p.yaw })), ...l.posts.slice(0, 8).map((p, i) => ({ unit: `${SOLDIER_BODIES[i % SOLDIER_BODIES.length]}(ours/${Number(s.get('arms') ?? i % 3)})`, x: p.x, z: p.z, yaw: p.yaw })), ...l.foes.filter((f) => (f.stage !== undefined ? f.stage >= Number(s.get('won') ?? 0) && Number(f.key.split('.')[2]) < 2 : f.steps ? now!.state.ready! >= f.steps[0] && now!.state.ready! <= f.steps[1] : f.from <= Number(s.get('alert') ?? 0))).map((f) => { const e = ENEMIES[(f.up !== undefined ? 'front:slinger' : f.role === 'captain' ? captainOf(node) : foeFor(f.role, 12, Math.abs(f.x * 7.3) % 1)) as EnemyId]!; return { unit: e.id, x: f.x, z: f.z, yaw: f.yaw }; })],
   };
+}
+
+let yards = false;
+/** A picket, or our siege camp before a place: ?mode=continent&world=frontline&yard=<its id, or its number>,them|ours|none or &yard=shore.2,0..1[,rams] (how far it is built) [&right=0&ahead=26&yaw=0]. */
+export function placeYard(s: URLSearchParams): ReturnType<typeof placeFront> {
+  const want = s.get('yard'); if (!want) return null;
+  const [which = '0', how = 'them', rams = '0'] = want.split(','), n = plan.nodes.find((q) => q.id === which), p = plan.pickets.find((q) => q.id === which) ?? plan.pickets[Number(which)] ?? plan.pickets[0]!, from = n && linksOf(plan, n.id).map((l) => nodeOf(plan, l.to)).sort((a, b) => a.ring - b.ring)[0]!.id;
+  if (!yards) { yards = true; showHalls(warYards, 'front yards'); }
+  if (n) warYards.set([{ id: n.id, phase: 'enemy', siege: { goods: 99, need: 99, built: Number(how), rams: Number(rams), of: 4, next: 0, from: from! } } as unknown as WireNode]); else warYards.set([], [{ id: p.id, by: how as 'them', men: 0 }]);
+  const at = n ? siegeSpot(plan, n.id, from!)! : p, men = n || how === 'ours' ? [0, 1, 2, 3].map((i) => ({ unit: `${SOLDIER_BODIES[i % SOLDIER_BODIES.length]}(ours/${i % 3})`, x: at.x + Math.sin(at.yaw + (i - 1.5) * 1.1) * 4.2, z: at.z + Math.cos(at.yaw + (i - 1.5) * 1.1) * 4.2, yaw: at.yaw + (i - 1.5) * 1.1 })) : [];
+  return { view(q) { const c = Math.cos(at.yaw), k = Math.sin(at.yaw), right = Number(q.get('right') ?? 0), ahead = Number(q.get('ahead') ?? 26); return { x: at.x + c * right + k * ahead, z: at.z - k * right + c * ahead, yaw: at.yaw + Math.PI + (Number(q.get('yaw') ?? 0) * Math.PI) / 180 }; }, men: () => men };
 }
 
 let gates = false;

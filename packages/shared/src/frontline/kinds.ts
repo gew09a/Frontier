@@ -7,12 +7,14 @@ import type { Footprint } from '../frontier/layout.ts';
  * `front_drum`: a round of cut stone, as wide at the top as at the foot and level up there: what one jumps up by to an old cache (incidents/hoard.ts).
  * `vhar_…`: what the natives build (client render/frontline/nativeKit.ts). The wall, gate, tower and seat of a town stand on the ground of obsidian_wall, _gate, _tower and dark_keep,
  * the furnace on that of lava_forge. A fence and a hide in its frame are lower than the eye: one shoots over them.
+ * `vhar_loft`, `_row`, `_great`: three storeys, a row of three dwellings, the hall of a clan: what a town is full of (layouts/rows.ts). `vhar_stakes`: ditch and stakes before a wall.
  * `vhar_wargate`, `_high`, `_great`: what their singers raise behind our lines (incidents/gate.ts), by how long nobody has come; one walks through the middle.
  */
-export type NativeStructureKind = 'vhar_hall' | 'vhar_mast' | 'vhar_post' | 'vhar_fence' | 'vhar_hide' | 'vhar_furnace' | 'vhar_wall' | 'vhar_gate' | 'vhar_tower' | 'vhar_seat' | 'vhar_wargate' | 'vhar_wargate_high' | 'vhar_wargate_great';
+export type NativeStructureKind = 'vhar_hall' | 'vhar_mast' | 'vhar_post' | 'vhar_fence' | 'vhar_hide' | 'vhar_furnace' | 'vhar_wall' | 'vhar_gate' | 'vhar_tower' | 'vhar_seat' | 'vhar_loft' | 'vhar_row' | 'vhar_great' | 'vhar_stakes' | 'vhar_wargate' | 'vhar_wargate_high' | 'vhar_wargate_great';
 export type FrontStructureKind = 'front_wagon' | 'front_portal' | 'front_drum' | NativeStructureKind;
 export const FRONT_FOOTPRINTS: Readonly<Record<FrontStructureKind, Footprint>> = { front_wagon: { k: 'box', hx: 1.2, hz: 2.3, h: 1.5 }, front_portal: { k: 'gate', open: 4.3, hx: 7.6, hz: 1.5, h: 9 }, front_drum: { k: 'circle', r: 1.35, h: 1.8 },
   vhar_hall: { k: 'box', hx: 3.5, hz: 5, h: 6.2 }, vhar_mast: { k: 'circle', r: 0.6, h: 1.5 }, vhar_post: { k: 'circle', r: 0.3, h: 1.5 }, vhar_fence: { k: 'box', hx: 2, hz: 0.16, h: 1.4 }, vhar_hide: { k: 'box', hx: 1.5, hz: 0.25, h: 1.5 }, vhar_furnace: { k: 'box', hx: 3.6, hz: 3, h: 5 },
   vhar_wall: { k: 'box', hx: 2.5, hz: 1, h: 5 }, vhar_gate: { k: 'gate', open: 3.4, hx: 5.4, hz: 1.7, h: 10 }, vhar_tower: { k: 'circle', r: 2.4, h: 12 }, vhar_seat: { k: 'box', hx: 6.5, hz: 6, h: 18 },
+  vhar_loft: { k: 'box', hx: 3.45, hz: 3.2, h: 12 }, vhar_row: { k: 'box', hx: 4.7, hz: 3.5, h: 8 }, vhar_great: { k: 'box', hx: 5.8, hz: 9.2, h: 14 }, vhar_stakes: { k: 'box', hx: 2.6, hz: 0.9, h: 1.4 },
   vhar_wargate: { k: 'gate', open: 1.9, hx: 4.4, hz: 0.9, h: 6 }, vhar_wargate_high: { k: 'gate', open: 2.5, hx: 6.1, hz: 1.1, h: 9 }, vhar_wargate_great: { k: 'gate', open: 3.2, hx: 8.2, hz: 1.3, h: 12 },
 };

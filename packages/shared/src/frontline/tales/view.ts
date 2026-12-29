@@ -6,8 +6,10 @@ import { linksOf } from '../paths.ts';
 import type { WireTrouble } from '../incidents/wire.ts';
 import { newWar } from '../state.ts';
 import { WAR } from '../tuning.ts';
-import { wireNode, type WireConvoy, type WireNode } from '../wire.ts';
-import type { NodeId } from '../types.ts';
+import type { WireLine } from '../line/types.ts';
+import { picketsRound } from '../pickets.ts';
+import { wireNode, type WireConvoy, type WireNode, type WirePicket } from '../wire.ts';
+import type { NodeId, PicketDef } from '../types.ts';
 import type { Stand } from './terms.ts';
 
 /**
@@ -15,10 +17,10 @@ import type { Stand } from './terms.ts';
  * come to the same answer about who is there and what he has to say. A process plays one land, so there is one of these; the rules
  * (told.ts) are handed it and never ask for it themselves.
  */
-export interface FrontNow { readonly nodes: Readonly<Record<NodeId, WireNode>>; readonly convoys: readonly WireConvoy[]; /** The halls (halls/). */ readonly halls: readonly WireHall[]; /** Trouble behind the lines (incidents/). */ readonly trouble: readonly WireTrouble[]; /** Of the real clock: boards change with it. */ readonly hour: number }
+export interface FrontNow { readonly nodes: Readonly<Record<NodeId, WireNode>>; readonly convoys: readonly WireConvoy[]; /** The halls (halls/). */ readonly halls: readonly WireHall[]; /** Trouble behind the lines (incidents/). */ readonly trouble: readonly WireTrouble[]; /** Whose each picket is; one nobody has said anything about is theirs. */ readonly pickets: Readonly<Record<string, WirePicket['by']>>; /** Lines that stand (line/). */ readonly lines: readonly WireLine[]; /** Of the real clock: boards change with it. */ readonly hour: number }
 
 /** Until somebody has said something it is the first morning. */
-const dawn = (): FrontNow => { const w = newWar(FRONT_PLAN, 0, 1); return { nodes: Object.fromEntries(FRONT_PLAN.nodes.map(({ id }) => [id, wireNode(FRONT_PLAN, w, id)])) as Record<NodeId, WireNode>, convoys: [], halls: wireHalls(newHalls(HALLS), 1, 0), trouble: [], hour: hourNow() }; };
+const dawn = (): FrontNow => { const w = newWar(FRONT_PLAN, 0, 1); return { nodes: Object.fromEntries(FRONT_PLAN.nodes.map(({ id }) => [id, wireNode(FRONT_PLAN, w, id)])) as Record<NodeId, WireNode>, convoys: [], halls: wireHalls(newHalls(HALLS), 1, 0), trouble: [], pickets: {}, lines: [], hour: hourNow() }; };
 const hourNow = (): number => Math.floor(Date.now() / 3_600_000);
 let now: FrontNow | null = null;
 export const frontNow = (): FrontNow => (now ??= dawn());
@@ -26,6 +28,9 @@ export const frontNow = (): FrontNow => (now ??= dawn());
 export function tellOfHalls(halls: readonly WireHall[]): void { now = { ...frontNow(), halls }; }
 /** And of whatever has begun behind the lines. */
 export function tellOfTrouble(trouble: readonly WireTrouble[]): void { now = { ...frontNow(), trouble }; }
+/** Pickets that have changed hands; and all lines there are. */
+export function tellPickets(list: readonly WirePicket[]): void { if (list.length) now = { ...frontNow(), pickets: { ...frontNow().pickets, ...Object.fromEntries(list.map((p) => [p.id, p.by])) } }; }
+export function tellLines(lines: readonly WireLine[]): void { now = { ...frontNow(), lines }; }
 export function tellFront(nodes: Iterable<WireNode>, convoys: readonly WireConvoy[] = frontNow().convoys): void { now = { ...frontNow(), nodes: { ...frontNow().nodes, ...Object.fromEntries([...nodes].map((n) => [n.id, n])) }, convoys, hour: hourNow() }; }
 
 export function standOf(n: Pick<WireNode, 'phase' | 'keeping'>): Stand {
@@ -38,3 +43,8 @@ export const soldiersFor = (v: FrontNow, id: NodeId): WireConvoy | undefined => 
 /** One of ours is next door from which wagons would set out for it. */
 export function hasYard(v: FrontNow, id: NodeId): boolean { const least = (FRONT_PLAN.nodes.find((n) => n.id === id)?.ring ?? 0) >= WAR.loading.walls ? 2 : 1; return linksOf(FRONT_PLAN, id).some((l) => isHeld(v, l.to) && v.nodes[l.to].gro >= least); }
 export const isNear = (v: FrontNow, id: NodeId): boolean => linksOf(FRONT_PLAN, id).some((l) => isHeld(v, l.to));
+
+/** Pickets of theirs on the roads round a place. */
+export const picketsBy = (v: FrontNow, id: NodeId): readonly PicketDef[] => picketsRound(FRONT_PLAN, id).filter((p) => (v.pickets[p.id] ?? 'them') === 'them');
+/** The line they hold for this place against one of ours: on which side of it we stand, and whether there is a way through just now. */
+export const lineBefore = (v: FrontNow, id: NodeId): readonly { from: NodeId; open: boolean }[] => v.lines.flatMap((l) => { const [a, b] = l.id.split('|') as [NodeId, NodeId], from = a === id ? b : a; return l.held === id && !l.ruin && isHeld(v, from) ? [{ from, open: l.open?.some(([, look]) => look !== 'sally') ?? false }] : []; });

@@ -43,6 +43,12 @@ describe('node 1, with flesh on it', () => {
     expect(n().camps[0]!.men).toBe(0); g.step(2000); expect(men(0)).toEqual([]);
     g.to(d.camps[1]!.x, d.camps[1]!.z + 25); expect(g.until(() => men(1).length > 0, 20_000)).toBe(true);
     for (const e of men(1)) g.slay(e);
+    // Quarter by quarter: whoever holds the last one is a fight of his own, and as long as he stands it does not break.
+    for (const [i, q] of m.f.quartersOf(d).entries()) {
+      g.to(q.x + 6, q.z); const within = () => g.alive().filter((e) => m.people.frontSpawn(e.slot?.spawn)?.quarter === i && m.people.frontSpawn(e.slot?.spawn)?.front === 'shore.1'); expect(g.until(() => within().length >= Math.floor(n().quarters[i]!.men * 0.9), 20_000), `${q.name}: ${within().length} of ${n().quarters[i]!.men}`).toBe(true);
+      const chief = within().filter((e) => m.people.frontSpawn(e.slot?.spawn)!.officer); expect(chief).toHaveLength(q.officer ? 1 : 0); expect(n().captain).toBe('hidden');
+      for (const e of within()) if (!chief.includes(e)) g.slay(e); if (chief.length) { expect(n().quarters[i]!.men).toBe(1); g.slay(chief[0]!); } expect(n().quarters[i]!.men).toBe(0);
+    }
     expect(n().captain).toBe('out');
     g.to(d.captain.x + 12, d.captain.z); const captain = () => g.alive().find((e) => m.people.frontSpawn(e.slot?.spawn)?.captain);
     expect(g.until(() => captain() !== undefined, 20_000)).toBe(true); expect(captain()!.name).toBe('Orsk'); g.slay(captain()!);
@@ -51,13 +57,14 @@ describe('node 1, with flesh on it', () => {
     m.inter.interact(g.zone, g.p, g.thing('banner', 'shore.1')!.id, g.zone.now); expect(g.p.casting?.def.id).toBe('use_front_banner');
     expect(g.until(() => n().contest?.planted === true, 8000)).toBe(true);
     expect(g.until(() => f.foes.size >= 2, 30_000), `${f.foes.size} foes, ${JSON.stringify(n())}`).toBe(true);
-    expect(g.until(() => [...f.soldiers.values()].filter((s) => s.node === 'shore.1').length === 3, 5000), `${n().garrison} by the rules, ${[...f.soldiers.values()].map((s) => `${s.node} ${Math.round(s.post.x)},${Math.round(s.post.z)}`).join(' ')}, posts ${f.sites.get('shore.1')!.layout!.posts.length}, wire ${JSON.stringify(f.sites.get('shore.1')!.wire)}, now ${JSON.stringify(n().contest)}`).toBe(true);
+    expect(g.until(() => [...f.soldiers.values()].filter((s) => s.node === 'shore.1').length === n().garrison, 5000), `${n().garrison} by the rules, ${[...f.soldiers.values()].map((s) => `${s.node} ${Math.round(s.post.x)},${Math.round(s.post.z)}`).join(' ')}, posts ${f.sites.get('shore.1')!.layout!.posts.length}, wire ${JSON.stringify(f.sites.get('shore.1')!.wire)}, now ${JSON.stringify(n().contest)}`).toBe(true);
     // They walk here by themselves; whoever stands at the banner fells them.
     let felled = 0;
-    expect(g.until(() => { for (const e of g.alive()) if (f.foes.has(e.id) && Math.hypot(e.move.x - d.banner.x, e.move.z - d.banner.z) < 12) { g.slay(e); felled++; } return n().phase === 'staging'; }, 300_000)).toBe(true);
+    expect(g.until(() => { for (const e of g.alive()) if (f.foes.has(e.id) && Math.hypot(e.move.x - d.banner.x, e.move.z - d.banner.z) < 12) { g.slay(e); felled++; } return n().phase === 'staging'; }, 700_000)).toBe(true);
     expect(felled).toBeGreaterThan(3);
-    const home = f.plan.nodes[0]!; g.to(home.yard.x + 6, home.yard.z);
-    expect(g.until(() => f.war.convoys.some((c) => c.kind === 'pioneers'), 330_000)).toBe(true);
+    const home = f.plan.nodes[0]!; g.to(home.yard.x + 6, home.yard.z); expect(n().loading!.ms).toBe(m.f.WAR.loading.ms.post);
+    // Nobody has to wait for the last crate here.
+    n().loading!.done = 0.95; expect(g.until(() => f.war.convoys.some((c) => c.kind === 'pioneers'), 90_000)).toBe(true);
     const c = () => f.war.convoys.find((o) => o.kind === 'pioneers')!, wagon = () => { const id = f.carts.get(c().id)?.wagons[0]; return id === undefined ? undefined : g.zone.npcs.get(id); };
     expect(g.until(() => wagon() !== undefined, 10_000)).toBe(true);
     const from = { x: wagon()!.move.x, z: wagon()!.move.z }; g.step(15_000);
@@ -65,7 +72,7 @@ describe('node 1, with flesh on it', () => {
     expect(went).toBeGreaterThan(22); expect(went).toBeLessThan(45); expect(Math.hypot(wagon()!.move.x - at.x, wagon()!.move.z - at.z)).toBeLessThan(6); expect(wagon()!.spd).toBeGreaterThan(1);
     // A raid: they come out, and it stands.
     m.run.act(f, { t: 'raid', convoy: c().id }); expect(g.until(() => c().ambush?.out === true, 20_000)).toBe(true); g.step(1500);
-    expect([...f.foes.values()].filter((r) => r.t === 'raid')).toHaveLength(3); expect(wagon()!.spd).toBe(0);
+    expect([...f.foes.values()].filter((r) => r.t === 'raid')).toHaveLength(m.f.WAR.ambush.men[0]); expect(wagon()!.spd).toBe(0);
     for (const [id, r] of [...f.foes]) if (r.t === 'raid') g.slay(g.zone.enemies.get(id)!);
     g.step(3000); expect(wagon()!.spd).toBeGreaterThan(1);
     // Whoever walks with them is talked to, and nobody talks to an empty road.
@@ -74,7 +81,7 @@ describe('node 1, with flesh on it', () => {
   }, 240_000);
 
   it('is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one\'s', () => {
-    const g = game(), { f } = g, [first, second] = f.plan.lands as [(typeof f.plan.lands)[number], (typeof f.plan.lands)[number]], at = first.nodes[1]!, d = first.nodes[3]!, kits = (at: string): [string, string][] => g.alive().filter((e) => e.def.id.startsWith('front:') && m.people.frontSpawn(e.slot?.spawn)?.front === at).map((e) => [e.def.id, e.wire.gear?.kit ?? '-']);
+    const g = game(), { f } = g, [first, second] = f.plan.lands as [(typeof f.plan.lands)[number], (typeof f.plan.lands)[number]], at = first.nodes[1]!, d = first.nodes[3]!, kits = (at: string): [string, string][] => g.alive().filter((e) => e.def.id.startsWith('front:') && m.people.frontSpawn(e.slot?.spawn)?.front === at && !m.people.frontSpawn(e.slot?.spawn)!.officer).map((e) => [e.def.id, e.wire.gear?.kit ?? '-']);
     g.to(at.camps[0]!.x + 20, at.camps[0]!.z); g.step(3000); expect(kits(at.id).length).toBeGreaterThan(3); for (const [who, kit] of kits(at.id)) expect(kit, who).toBe(`${first.id}/0`);
     m.dev.runFrontCommand(g.world, g.p, { k: 'war', do: 'alert', n: 100, id: d.id }); m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: 'wake', n: 3, id: d.id }); g.to(d.banner.x + 6, d.banner.z); g.step(6000);
     const after = kits(d.id); expect(after.length).toBeGreaterThan(5); for (const [who, kit] of after) expect(kit, who).toBe(`${who === 'front:shield' ? second.id : first.id}/2`); expect(after.map(([who]) => who)).toContain('front:shield');

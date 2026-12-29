@@ -3,6 +3,8 @@ import { SQUADS, borderOf, burn, fallen, groundOf, nodeOf, ourWorks, oursAt, pha
 import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
 import { setOut } from '../sim/zone.ts';
+import { ourPartiesNear } from '../world/frontline/line/ours.ts';
+import { partiesNear } from '../world/frontline/line/traffic.ts';
 import { warIn } from '../world/frontline/war/state.ts';
 
 /** `/line …`: before the line of the Vhar, and through it, without the fight. The caller has checked that dev commands are enabled. */
@@ -14,6 +16,10 @@ export function runLineCommand(world: World, p: PlayerEntity, cmd: Extract<Front
   if (cmd.do === 'ours') {
     const list = oursAt(f.plan, phasesOf(f.war)).filter((w) => w.stretch.road), w = cmd.n !== undefined ? list[cmd.n] : [...list].sort((a, b) => far(a.stretch) - far(b.stretch))[0]; if (!w) return { ok: false, text: 'There is nothing of ours along any border.' };
     const o = ourWorks(w).posts[0]!, d = 22; setOut(zone, { player: p, to: zone.def.id, at: { x: o.x + Math.sin(o.yaw) * d, z: o.z + Math.cos(o.yaw) * d, yaw: o.yaw + Math.PI } }); return { ok: true, text: `Before our ${w.kind === 'post' ? 'post' : 'line'} between ${name(w.stretch)}, ${list.length} in all.` };
+  }
+  if (cmd.do === 'meet') {
+    const { x, z } = p.move, all = [...partiesNear(f, x, z, 4000), ...ourPartiesNear(f, x, z, 4000)].sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z)), q = cmd.n !== undefined ? all[cmd.n] : all.find((o) => o.id.includes('/gang')) ?? all[0]; if (!q) return { ok: false, text: 'Nobody is about there. Whoever is far from everybody is not even counted.' };
+    setOut(zone, { player: p, to: zone.def.id, at: { x: q.x + 26, z: q.z + 12, yaw: Math.atan2(-26, -12) } }); return { ok: true, text: `Beside ${q.id}, one of ${all.length}.` };
   }
   const s = cmd.do === 'goto' && cmd.n !== undefined ? roads[cmd.n] : [...(cmd.do === 'goto' ? roads : all)].sort((a, b) => far(a) - far(b))[0]; if (!s) return { ok: false, text: 'There is no such stretch.' };
   const held = l.fronts[s.border]!.held, g = worksOf(s, held).gate;

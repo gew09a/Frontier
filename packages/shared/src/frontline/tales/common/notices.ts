@@ -8,6 +8,18 @@ export const NOTICES: Readonly<Record<Work, readonly Notice[]>> = {
     { name: 'Practice', text: 'Wanted: somebody who has already done it once, to do it eight more times before {place}.\n\nThose who have never done it may also apply. There is plenty to go round.', wait: 'Eight Vhar. They count from both ends of the axe.', done: 'Paid. The word "wanted" has been crossed out, and somebody has written "much liked".' },
     { name: 'To Whom It May Concern', text: 'It concerns the Vhar before {place}. There were eight of them behind the latrine this morning, laughing.\n\nIt doesn\'t have to be the same eight.', wait: 'Eight. If they\'re laughing, so much the better.', done: 'Paid. Nobody is laughing now. Somebody has complained that it\'s got very quiet behind the latrine.' },
   ],
+  picket: [
+    { name: 'One to Three, Quietly', text: 'There\'s a picket of theirs on a road to {place}. It\'s behind their line. Whoever goes there is alone with it.\n\nThat\'s how we want it. No crowds. One to three, soft shoes.', wait: 'Round the end of their line, or through the gate behind one of their carts.', done: 'Paid. Under it somebody has drawn a shoe, and has crossed it out again.' },
+    { name: 'Whoever Can Sit Still', text: 'Wanted: somebody who can lie in the grass until a gate goes up, and can run afterwards.\n\nThere\'s a picket on a road to {place}. It would be nice if there weren\'t. For one, two or three.', wait: 'Squad by squad. They change the watch at dusk.', done: 'Paid. The word "sit" has been underlined twice.' },
+  ],
+  breach: [
+    { name: 'Five, for the Gate', text: 'Their line before {place} is shut again. Five people wanted who aren\'t doing anything this evening.\n\nBring something for the towers. Bring something to drink.', wait: 'The gate where our road goes through. Those before it, then those behind it.', done: 'Paid. Somebody has written: THREE OF US WERE ENOUGH. Somebody else has written: NO THEY WEREN\'T.' },
+    { name: 'Open It Again', text: 'We had a hole in their line before {place}. They\'ve mended it. They mend it every time, one could nearly be touched.\n\nFive of us, once more.', wait: 'It opens where the gate is. If their fire burns, more of them come from next door.', done: 'Paid. "Once more" has been crossed out, and somebody has written "every time".' },
+  ],
+  bring: [
+    { name: 'For the Camp before {place}', text: 'Our siege camp before {place} needs everything. Iron, wood, hides, meat. If you\'ve got something and don\'t know what it is, they need that as well.\n\nNobody has to fight for this one.', wait: 'Down our road, just before {place}, where the smoke is ours.', done: 'Paid. Somebody has added: MY SPOON WAS IN THAT SACK.' },
+    { name: 'Alone Will Do', text: 'You don\'t need four friends to carry a sack. Our camp before {place} is living on nothing, and it\'s beginning to look like it.\n\nTake something there.', wait: 'Into its stores. They\'ll tell you what counts for how much.', done: 'Paid. There\'s a grease spot on the note now. It smells of supper.' },
+  ],
   fire: [
     { name: 'Put That Light Out', text: 'There\'s a camp before {place} that one can see from here all night. People have complained about the light.\n\nBreak it. Any of them will do, they all shine.', wait: 'One of their camps before {place}, down to the last man.', done: 'Paid. It\'s dark now. Somebody has complained about the dark.' },
     { name: 'Early to Bed', text: 'Before {place} they sing until past midnight, and we know all the words by now, and none of the meaning.\n\nOne camp fewer would halve the choir.', wait: 'One camp before {place}. The tenors, if there\'s a choice.', done: 'Paid. People slept. Two of them now hum it at work, and are being spoken to.' },

@@ -19,7 +19,7 @@ function stand(at: { x: number; z: number }) {
     const p = o.at ? { x: o.at.x - me.x, z: o.at.z - me.z } : { x: 0, z: 0 }, seat = { level: 1, pan: 0, cutoff: 0 }; if (o.at) m.space.placeSound(p.x, 0, p.z, 1, 0, m.bank.soundDef(name).reach ?? 11, seat);
     notes.push({ s: g.ms / 1000, name, d: Math.hypot(p.x, p.z), x: p.x, z: p.z, level: seat.level * (o.gain ?? 1) }); return null;
   } };
-  const tell = (): void => { const w = g.war; state.front = { nodes: new Map(f.idsOf(plan).map((id) => { const n = f.wireNode(plan, w, id), old = state.front?.nodes.get(id); return [id, old && f.gist(old) === f.gist({ ...n, at: old.at } as never) ? old : { ...n, at: g.ms }] as const; })), lands: f.wireLands(w), convoys: f.wireConvoys(w), convoysAt: g.ms }; };
+  const tell = (): void => { const w = g.war; state.front = { nodes: new Map(f.idsOf(plan).map((id) => { const n = f.wireNode(plan, w, id), old = state.front?.nodes.get(id); return [id, old && f.gist(old) === f.gist({ ...n, at: old.at } as never) ? old : { ...n, at: g.ms }] as const; })), lands: f.wireLands(w), convoys: f.wireConvoys(w), convoysAt: g.ms, pickets: new Map(), mine: new Map() }; };
   const ctx = { state, bus: { on: (e: string, fn: (ev: unknown) => void) => { on.set(e, fn); return () => {}; } }, groundHeight: () => 0 } as unknown as GameContext;
   const warmed: string[] = [], audio = m.a.createFrontAudio(ctx, mix, { warm: (n) => { warmed.push(n); }, duck() {}, random: () => (dice = (dice * 16807) % 2147483647) / 2147483647, wall: () => g.ms });
   /** `fights`: who stands at which banner. */
@@ -28,7 +28,7 @@ function stand(at: { x: number; z: number }) {
   tell(); audio.update(0.001);
   return { g, me, state, notes, on, warmed, pass, doIt, heard: (n: SoundName) => notes.filter((q) => q.name === n) };
 }
-const near = () => m.f.FRONT_PLAN.nodes.filter((n) => n.ring === 1)[1]!;
+const near = () => m.f.FRONT_PLAN.nodes.filter((n) => n.ring === 1)[1]!, post = () => m.f.FRONT_PLAN.nodes.find((n) => n.ring === 1 && n.place === 'post')!;
 
 describe('the war by ear', () => {
   it('renders every sound clean: finite, centred, at its level, without a click in front or behind', () => {
@@ -69,18 +69,19 @@ describe('the war by ear', () => {
   });
 
   it('brings a banner up, drums before every wave from where it will come, and horns when the place is ours', () => {
-    const n = near(), q = stand({ x: n.banner.x + 6, z: n.banner.z }), id = n.id as NodeId;
+    const n = post(), q = stand({ x: n.banner.x + 6, z: n.banner.z }), id = n.id as NodeId;
     n.camps.forEach((_, camp) => { while (q.g.war.nodes[id].camps[camp]!.men > 0) q.doIt({ t: 'camp', node: id, camp }); });
-    expect(q.heard('camp_down')).toHaveLength(n.camps.length); expect(q.heard('their_horn')).toHaveLength(1);
+    expect(q.heard('camp_down')).toHaveLength(n.camps.length); expect(q.heard('their_horn')).toHaveLength(0);
+    q.g.war.nodes[id].quarters.forEach((c, quarter) => { if (c.officer) q.doIt({ t: 'quarter', node: id, quarter, officer: true }); q.doIt({ t: 'quarter', node: id, quarter, worth: 999 }); }); expect(q.heard('their_horn')).toHaveLength(1);
     q.doIt({ t: 'captain', node: id }); q.doIt({ t: 'plant', node: id });
     expect(q.heard('banner_up')).toHaveLength(1); expect(q.heard('banner_up')[0]!.level).toBeGreaterThan(0.9);
-    const marks = q.notes.length; q.pass(13); const d = q.notes.slice(marks).filter((v) => v.name === 'war_drum');
+    const marks = q.notes.length; q.pass(24); const d = q.notes.slice(marks).filter((v) => v.name === 'war_drum');
     expect(d.length).toBeGreaterThan(8); expect(d.at(-1)!.level).toBeGreaterThan(d[0]!.level * 1.3);
     // From the road of a neighbour of theirs.
     const p = m.sites.downTheRoad(q.state.front!, id, 1, 150), l = Math.hypot(p.x - q.me.x, p.z - q.me.z), v = d[2]!; expect((v.x * (p.x - q.me.x) + v.z * (p.z - q.me.z)) / (l * v.d)).toBeGreaterThan(0.7);
-    for (let i = 0; i < 400 && q.g.war.nodes[id].phase === 'contested'; i++) { q.pass(1, { [id]: { foes: 0, friends: 2 } }); if (i % 6 === 0 && (q.g.war.nodes[id].contest?.left ?? 0) > 0) q.doIt({ t: 'wave', node: id } as never); }
+    for (let i = 0; i < 400 && q.g.war.nodes[id].phase === 'contested'; i++) { q.pass(1, { [id]: { foes: 0, friends: 2 } }); if (i % 6 === 0 && (q.g.war.nodes[id].contest?.left ?? 0) > 0) q.doIt({ t: 'foe', node: id, worth: 99 }); }
     expect(q.g.war.nodes[id].phase).toBe('staging');
-    expect(q.heard('war_shout')).toHaveLength(m.f.WAR.waves.n[1]!); expect(q.heard('their_horn')).toHaveLength(2);
+    expect(q.heard('war_shout')).toHaveLength(m.f.WAR.waves.men.post.length); expect(q.heard('their_horn')).toHaveLength(2);
     q.pass(12); expect(q.heard('place_taken')).toHaveLength(1); expect(q.heard('horn_answer').length).toBeGreaterThan(0);
     expect(q.heard('horn_answer')[0]!.s).toBeGreaterThan(q.heard('place_taken')[0]!.s + 3);
     // Quiet again: no drum without a wave.
@@ -90,7 +91,7 @@ describe('the war by ear', () => {
   it('lets one hear a wagon before one sees it, going by, and gone', () => {
     const n = near(), id = n.id as NodeId, plan = m.f.FRONT_PLAN, q = stand({ x: 1e5, z: 1e5 });
     q.doIt({ t: 'phase', node: id, to: 'staging' });
-    for (let i = 0; i < 900 && !q.g.war.convoys.some((c) => c.kind === 'pioneers'); i++) q.pass(1);
+    for (let i = 0; i < 1260 && !q.g.war.convoys.some((c) => c.kind === 'pioneers'); i++) q.pass(1);
     const c = q.g.war.convoys.find((o) => o.kind === 'pioneers')!; expect(c).toBeDefined();
     const p = m.f.pointOn(plan, c.way, c.from, 120); q.me.x = p.x + 4; q.me.z = p.z;
     q.notes.length = 0; q.pass(110); const w = q.heard('wagon_roll');
@@ -149,7 +150,7 @@ describe('the war by ear', () => {
     const n = near(), q = stand({ x: 0, z: 0 }), bell = m.sites.bellOf(n.id), shop = n.plots.find((p) => p.kind === 'workshop')!, f = q.state.front!;
     expect(m.work.workThere(f, 'hammer', bell.x, bell.z + 2, 0, 30)).toMatchObject({ name: 'village_bell' });
     q.doIt({ t: 'phase', node: n.id as NodeId, to: 'front' });
-    expect(m.work.workThere(q.state.front, 'hammer', bell.x, bell.z + 2, 0, 3)).toMatchObject({ name: 'mallet' }); expect(m.work.workThere(q.state.front, 'hammer', shop.x, shop.z, 0, 3)).toBeNull();
+    expect(m.work.workThere(q.state.front, 'hammer', n.banner.x, n.banner.z, 0, 3)).toMatchObject({ name: 'mallet' }); expect(m.work.workThere(q.state.front, 'hammer', shop.x, shop.z, 0, 3)).toBeNull();
     // A few houses away they are heard in bouts, and beside one always.
     const heard = (away: number): number => { let c = 0; for (let t = 0; t < 310; t++) if (m.work.workThere(q.state.front, 'chop', bell.x, bell.z, t, away) !== 'hush') c++; return c / 310; };
     expect(heard(3)).toBe(1); expect(heard(30)).toBeGreaterThan(0.2); expect(heard(30)).toBeLessThan(0.4);
