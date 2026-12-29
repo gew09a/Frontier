@@ -9,7 +9,7 @@ import { cameIn, rouse, type Rousing } from './places/alarm.ts';
 import { answer, cameToCamp } from './places/answer.ts';
 import { alertIn, campMen, copyWar, isOurs, isWon, type ConvoyWar, type NodeWar, type War } from './state.ts';
 import { aheadOf, idsOf, isSeat, landDef, nodeOf } from './theatre.ts';
-import { WAR, growthOf } from './tuning.ts';
+import { WAR, growthOf, moreFor } from './tuning.ts';
 import { wardStands } from './ward.ts';
 import { landOf, type FrontPlan, type Good, type LandDef, type LandId, type LandMode, type NodeId, type PlotKind } from './types.ts';
 
@@ -84,7 +84,7 @@ const ringOf = (s: { plan: FrontPlan }, id: NodeId): number => nodeOf(s.plan, id
 const weigh = (n: NodeWar): void => { const full = n.camps.reduce((m, c) => m + c.full, 0); n.weak = full ? 1 - n.camps.reduce((m, c) => m + c.men, 0) / full : 1; };
 
 /** How many of his men one of his numbers stands for: he fights more people with more, and never with harder ones. */
-const force = (w: War): number => 1 + Math.max(0, w.online - 2) * WAR.troops.perPerson;
+const force = (w: War): number => moreFor(w.online, WAR.troops);
 /** Those who have to fall before whoever commands there shows himself; 0: he would come. */
 export function stillStand(plan: FrontPlan, w: War, id: NodeId): number { const ring = nodeOf(plan, id).ring; return Math.max(0, Math.ceil(((w.budget[id] ?? 0) - WAR.troops.most[ring]! * WAR.troops.stand[ring]!) * force(w) - 1e-6)); }
 /** While nobody bothers them they come back, as long as there is anybody left who could. */

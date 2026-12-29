@@ -1,5 +1,5 @@
 import { hashString, type ServerMsg } from '@frontier/shared';
-import type { FrontPlan, NodeId, NodeLayout, War, WireNode } from '@frontier/shared/frontline';
+import type { FrontPlan, Good, NodeId, NodeLayout, War, WireNode } from '@frontier/shared/frontline';
 import type { NpcEntity } from '../../../sim/entities.ts';
 import type { Zone } from '../../../sim/zone.ts';
 
@@ -17,6 +17,8 @@ export interface FrontWar {
   /** Without orders, until nobody sees them go. */ stragglers: Set<number>;
   /** Who marches with whom, by the player's entity id, and when each may blow the horn again. */ squads: Map<number, Squad>; hornAt: Map<number, number>;
   gates: Map<NodeId, Gate>;
+  /** What is left of lost wagons, by entity id: what is still in it, and for whom. */ wrecks: Map<number, { good: Good; n: number; to: NodeId; until: number }>;
+  /** When each player was last told of something far away, by entity id. */ farAt: Map<number, number>;
   /** Whoever works at something goes on by himself until he moves: what he has just finished, by the player's entity id. */ busy: Map<number, number>;
   toldConvoys: string;
   /** Zone time at which somebody last did something for a node or a wagon, by entity id: they get something for it. */
@@ -31,7 +33,7 @@ export interface Site {
   /** Who of each outer camp is alive, by his number. */ roster: boolean[][];
   /** What lives there, as text: when it changes the cells round it are asked again. */ life: string;
 }
-export type Errand = { t: 'banner'; node: NodeId } | { t: 'raid'; convoy: number } | { t: 'march'; convoy: number } | /** Out of a gate, at whoever speaks before it. `gripped`: he has picked one; `idle`: since when nobody has been there to fight, `back`: on his way in again. */ { t: 'gate'; node: NodeId; gripped?: true; idle?: number; back?: true };
+export type Errand = { t: 'banner'; node: NodeId } | { t: 'raid'; convoy: number } | { t: 'march'; convoy: number } | /** Out of a gate, at whoever speaks before it. `gripped`: he has picked one; `idle`: since when nobody has been there to fight, `back`: on his way in again. */ { t: 'gate'; node: NodeId; gripped?: true; idle?: number; back?: true } | /** For home, with so much of a robbed wagon on his back, that was meant for another place. */ { t: 'loot'; node: NodeId; for: NodeId; good: Good; n: number };
 /** What hangs in a gate of theirs, by entity ids: the ward, the circle before it. `inside`: where they come out. */
 export interface Gate { ward: number; circle: number; x: number; z: number; inside: { x: number; z: number }; spokenAt: number | null; nextAt: number; sallies: number }
 export interface Soldier {
@@ -54,7 +56,7 @@ export interface Squad {
 export interface Cart { wagons: number[]; guards: number[]; men: Set<number>; /** Metres along the way as it is shown: smoother than the rules, which count in seconds. */ at: number }
 
 /** What somebody or something is there for, for F. */
-export type Role = { job: 'banner' | 'soldier' | 'folk' | 'stores' | 'wagon' | 'shrine' | 'board' | 'yard' | 'barracks' | 'plot'; node: NodeId; key: string; convoy?: number };
+export type Role = { job: 'banner' | 'soldier' | 'folk' | 'stores' | 'wagon' | 'shrine' | 'board' | 'yard' | 'barracks' | 'plot' | 'wreck'; node: NodeId; key: string; convoy?: number };
 const roles = new WeakMap<NpcEntity, Role>();
 export const roleOf = (e: NpcEntity): Role | undefined => roles.get(e);
 export const giveRole = (e: NpcEntity, r: Role): NpcEntity => { roles.set(e, r); return e; };

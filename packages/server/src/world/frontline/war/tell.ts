@@ -1,4 +1,4 @@
-import { gist, nodeOf, say, wireConvoys, wireLands, wireNode, type News, type WireNode } from '@frontier/shared/frontline';
+import { gist, nodeOf, say, whereIs, wireConvoys, wireLands, wireNode, type News, type War, type WireNode } from '@frontier/shared/frontline';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { FrontWar } from './state.ts';
 
@@ -18,11 +18,22 @@ export function tellNews(f: FrontWar): void {
   f.tell({ t: 'convoys', list });
 }
 const NEAR_M = 70;
-export function sayNews(f: FrontWar, news: readonly News[]): void {
+/** Nearer than this to the edge of a place, or to a wagon, one is told in big letters. Whoever is further off reads it in small ones, one line in so long; what he misses stands on the map and in the book. */
+const HERE_M = 260, WAGON_M = 180, FAR_EVERY_MS = 25_000;
+export function sayNews(f: FrontWar, news: readonly News[], was: War): void {
+  const { zone, plan } = f;
   for (const n of news) {
-    const s = say(f.plan, n);
+    const s = say(plan, n);
     if (!s) continue;
-    const at = s.place ? nodeOf(f.plan, s.place) : null;
-    for (const p of f.zone.players.values()) if (s.loud !== 'near' || !at || Math.hypot(p.move.x - at.x, p.move.z - at.z) < at.r + NEAR_M) p.outbox.push({ t: 'notice', kind: s.bad ? 'siege' : s.loud === 'near' ? 'info' : 'zone', text: s.text });
+    const node = s.place ? nodeOf(plan, s.place) : null, c = 'convoy' in n ? was.convoys.find((o) => o.id === n.convoy) ?? f.war.convoys.find((o) => o.id === n.convoy) : undefined, road = c ? whereIs(plan, c) : null, goal = 'to' in n && n.t !== 'wagonLost' && n.t !== 'ambush' ? nodeOf(plan, n.to) : null;
+    for (const p of zone.players.values()) {
+      const near = (at: { x: number; z: number } | null, m: number): boolean => at !== null && Math.hypot(p.move.x - at.x, p.move.z - at.z) < m;
+      if (s.loud === 'near') { if (!node || near(node, node.r + NEAR_M)) p.outbox.push({ t: 'notice', kind: s.bad ? 'siege' : 'info', text: s.text }); continue; }
+      const here = near(node, (node?.r ?? 0) + HERE_M) || near(road, WAGON_M) || near(goal, (goal?.r ?? 0) + HERE_M) || (!node && !road && !goal);
+      if (here) { p.outbox.push({ t: 'notice', kind: s.bad ? 'siege' : 'zone', text: s.text }); continue; }
+      // Of everything that happens far away only what matters to everybody comes at once.
+      if (s.loud !== 'all' && zone.now - (f.farAt.get(p.id) ?? -Infinity) < FAR_EVERY_MS) continue;
+      f.farAt.set(p.id, zone.now); p.outbox.push({ t: 'notice', kind: 'info', text: s.text });
+    }
   }
 }

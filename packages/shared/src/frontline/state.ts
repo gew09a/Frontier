@@ -4,7 +4,7 @@ import { linksOf } from './paths.ts';
 import type { Answer } from './places/answer.ts';
 import type { Ready } from './places/types.ts';
 import { homeOf } from './theatre.ts';
-import { WAR } from './tuning.ts';
+import { WAR, moreFor } from './tuning.ts';
 import { landOf, type Convoy, type FrontPlan, type LandId, type LandState, type NodeId, type NodeState, type WarState } from './types.ts';
 
 /** What the rules keep in mind on top of what everybody shares (types.ts). All of it is plain JSON and is saved as it is. */
@@ -46,7 +46,7 @@ export const isOurs = (s: Pick<NodeWar, 'phase' | 'contest'>): boolean => s.phas
 export const alertIn = (w: Pick<War, 'lands'>, id: NodeId): number => w.lands[landOf(id)]!.alert;
 export const isWon = (w: Pick<War, 'lands'>, land: LandId): boolean => w.lands[land]!.wonAt !== null;
 
-export const campMen = (ring: number, tier: number, people: number): number => Math.min(WAR.camp.most, Math.round((WAR.camp.men[ring]! + tier) * (1 + Math.max(0, people - 2) * WAR.camp.perPerson)));
+export const campMen = (ring: number, tier: number, people: number): number => Math.min(WAR.camp.most, Math.round((WAR.camp.men[ring]! + tier) * moreFor(people, WAR.camp)));
 
 /** The first morning: the portal is ours, everything else is theirs, and nobody there knows yet what has landed. */
 export function newWar(plan: FrontPlan, now: number, seed = 1): War {

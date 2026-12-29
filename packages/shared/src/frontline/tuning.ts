@@ -1,12 +1,18 @@
 import type { Growth, PlotKind } from './types.ts';
 
+/**
+ * How much more there is for so many people than for two: `perPerson` for each up to the sixth, so that a party gets on better than
+ * one alone, and `crowd` for each beyond, so that twenty do not walk through a land in an evening.
+ */
+export const moreFor = (people: number, k: { readonly perPerson: number; readonly crowd: number }): number => 1 + Math.max(0, Math.min(6, people) - 2) * k.perPerson + Math.max(0, people - 6) * k.crowd;
+
 /** Every number of the war, in one place (docs/FRONTLINE.md). Times are milliseconds of the world's clock, lists go by ring (0 the portal, 4 the stronghold) or by tier of alert (scouts, militia, warbands, siege). */
 const S = 1000, MIN = 60 * S, HOUR = 60 * MIN;
 export const WAR = {
   // ── Taking a node ─────────────────────────────────────────────────────────────
   camp: {
     /** Men of an outer camp for one or two people, by ring; one more for every tier, and so much of it again for everybody beyond the second. */
-    men: [0, 4, 6, 8, 10], perPerson: 0.13, most: 36,
+    men: [0, 4, 6, 8, 10], perPerson: 0.13, crowd: 0.22, most: 36,
     /** Nobody has touched it for so long: they come back, one in so long. A camp that has fallen stays empty longer, so that one player can clear three. */
     rallyAfter: 8 * MIN, rallyEach: 90 * S, fallenFor: 25 * MIN,
   },
@@ -54,7 +60,7 @@ export const WAR = {
     /** From the middle of the land on whoever commands a node stays behind his men while more than this share of them is left, and an empty camp is manned again after so long. */
     stand: [1, 1, 0.45, 0.35, 0.3], refill: [0, 0, 4 * MIN, 4 * MIN, 3 * MIN],
     /** Once their main place is ours, whoever still sits somewhere in that land hears nothing any more, and half of them run in so long. */ runs: 2 * HOUR, /** Where the war has not come yet, all who are missing are back in so long. */ mends: 24 * HOUR,
-    /** Numbers count for one or two people. For everybody more he has so much more to send, and one fallen man is worth so much less. */ perPerson: 0.13,
+    /** Numbers count for one or two people. For everybody more he has so much more to send, and one fallen man is worth so much less (`moreFor`). */ perPerson: 0.13, crowd: 0.25,
   },
   /** To take a node back: chance in a minute by tier for each front node, how many, and what each defender more makes of it. */
   attack: {

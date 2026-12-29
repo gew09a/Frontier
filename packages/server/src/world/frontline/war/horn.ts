@@ -49,7 +49,7 @@ export function blowHorn(f: FrontWar, p: PlayerEntity): void {
   const wait = (f.hornAt.get(p.id) ?? -Infinity) - now;
   if (wait > 0) return say(p, `Not again so soon: ${Math.ceil(wait / 1000)} seconds.`, 'error');
   if (had) return say(p, 'Yours are still on their way home.', 'error');
-  const answer = hornAnswers(f.plan, (id) => { const n = f.war.nodes[id]; return { phase: n.phase, gar: Math.ceil(n.garrison - 1e-6), ring: nodeOf(f.plan, id).ring }; }, p.move.x, p.move.z);
+  const answer = hornAnswers(f.plan, (id) => { const n = f.war.nodes[id]; return { phase: n.phase, gar: Math.ceil(n.garrison - 1e-6), plots: n.plots, ring: nodeOf(f.plan, id).ring }; }, p.move.x, p.move.z);
   if (!answer) return say(p, 'Nobody hears it who could be spared.', 'error');
   const home = nodeOf(f.plan, answer.node), trail = roadTo(f, answer.node, p.move), s: Squad = { from: answer.node, of: answer.men, men: new Set(), until: now + HORN.forMs, home: false, trail, gone: 0, aloneAt: null, told: '' };
   act(f, { t: 'muster', node: answer.node, n: answer.men });

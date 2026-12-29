@@ -28,7 +28,7 @@ export function play(people: number, hours: readonly [number, number], days: num
       const near = (id: NodeId): number => (id === q.at ? 0 : linksOf(plan, q.at).some((l) => l.to === id) ? 1.5 : 4) * MIN;
       const go = (id: NodeId): boolean => { if (q.at === id) return false; q.until = g.war.now + near(id); q.at = id; return true; };
       /** Before a fight, wherever it is. */
-      const horn = (): void => { if (q.men || g.war.now < q.hornAt) return; const d = nodeOf(plan, q.at), a = hornAnswers(plan, (id) => ({ phase: g.war.nodes[id].phase, gar: g.war.nodes[id].garrison, ring: nodeOf(plan, id).ring }), d.x, d.z); if (!a) return; g.do({ t: 'muster', node: a.node, n: a.men }); q.men = { node: a.node, n: a.men, until: g.war.now + HORN.forMs }; q.hornAt = g.war.now + HORN.againMs; };
+      const horn = (): void => { if (q.men || g.war.now < q.hornAt) return; const d = nodeOf(plan, q.at), a = hornAnswers(plan, (id) => ({ phase: g.war.nodes[id].phase, gar: g.war.nodes[id].garrison, plots: g.war.nodes[id].plots, ring: nodeOf(plan, id).ring }), d.x, d.z); if (!a) return; g.do({ t: 'muster', node: a.node, n: a.men }); q.men = { node: a.node, n: a.men, until: g.war.now + HORN.forMs }; q.hornAt = g.war.now + HORN.againMs; };
       const beset = ids.find((id) => g.war.nodes[id].contest?.planted);
       if (beset) { if (go(beset)) continue; if (g.war.nodes[beset].contest!.left >= 1) for (let k = 0; k < size / 2 + 0.5; k++) g.do({ t: 'foe', node: beset }); q.until = g.war.now + 11_000; continue; }
       const plant = ids.find((id) => g.war.nodes[id].phase === 'contested' && whyNotPlant(plan, g.war, id) === null);
@@ -47,7 +47,8 @@ export function play(people: number, hours: readonly [number, number], days: num
       if (camp < 0 && whyInside(plan, g.war, target) === 'ward') { g.do({ t: 'ward', node: target }); q.until = g.war.now + 45_000; continue; }
       // A fight with one or two of them, and the breath after it.
       if (camp >= 0) g.do({ t: 'camp', node: target, camp });
-      q.until = g.war.now + 8000 + 18_000 / size;
+      // Deep in the land whoever is alone takes one after the other and sits down after each; three do not notice. As the bots of tests/bots/frontSolo.ts have it.
+      q.until = g.war.now + (8000 + 18_000 / size) * (alone < 2 ? [1, 1, 1.1, 1.9, 2.6][nodeOf(plan, target).ring]! : 1);
     }
     const near: Partial<Record<NodeId, number>> = {}; if (on) for (const q of groups) near[q.at] = (near[q.at] ?? 0) + alone;
     const acted: NonNullable<Around['acted']> = {}; for (const id of ids) { const c = g.war.nodes[id].contest; if (c?.planted && near[id]) acted[id] = { foes: Math.min(near[id]! * 2, Math.ceil(c.left)), friends: near[id]! }; }
