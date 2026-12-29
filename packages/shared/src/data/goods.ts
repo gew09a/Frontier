@@ -3,14 +3,16 @@ import { RECIPE_GOODS } from '../crafts/recipes.ts';
 import { FIND_SPOILS } from '../finds/beasts.ts';
 import { FIND_GOODS } from '../finds/goods.ts';
 import { BOOKS } from '../realm/books.ts';
+import { RARES } from '../frontline/gear/marks/stuff.ts';
 import { RIDE, STEEDS } from '../riding.ts';
 import type { Rng } from '../rng.ts';
+import { AT_HOME } from '../which.ts';
 
 /**
  * Everything that is carried by the handful: food, draughts, and what merchants pay a few coins for.
  * Goods stack and take no room in the bag. Money is counted in copper: 100 make a silver, 100 silver a gold.
  */
-export type GoodKind = 'food' | 'potion' | 'junk' | /** What things are made of: kept in the stores, see crafts/. */ 'material' | /** One of each is enough, and it is never used up. */ 'horse' | /** The same for a pattern nobody teaches: crafts/recipes.ts. */ 'recipe';
+export type GoodKind = 'food' | 'potion' | 'junk' | /** What things are made of: kept in the stores, see crafts/. */ 'material' | /** One of each is enough, and it is never used up. */ 'horse' | /** The same for a pattern nobody teaches: crafts/recipes.ts. */ 'recipe' | /** The second world: what a mark is made of (frontline/gear/marks). */ 'rare';
 export type GoodEffect =
   /** Over the length of the aura 'eating', as a share of full health. */
   | { t: 'eat'; share: number }
@@ -51,6 +53,7 @@ const list: GoodDef[] = [
   good('bone', 'Old Bone', 'junk', 'Nobody asks whose.', 0, 14), good('coinage', 'Dead King\'s Penny', 'junk', 'The face on it is gone.', 0, 28), good('ashrag', 'Scorched Rag', 'junk', 'It was a banner once.', 0, 10),
   ...STEEDS.map((h) => good(h.good, h.name, 'horse', h.desc, h.price, 0, { t: 'ride', body: h.body }, RIDE.level)),
   ...BOOKS.flatMap((b) => Object.values(b.goods)), ...FIND_GOODS, ...MATERIAL_GOODS, ...RECIPE_GOODS,
+  ...(AT_HOME ? [] : RARES.map((r) => good(r.id, r.name, 'rare', r.desc, 0, 90))),
 ];
 export const GOODS: Readonly<Record<string, GoodDef>> = Object.fromEntries(list.map((g) => [g.id, g]));
 export const GOOD_IDS = list.map((g) => g.id);

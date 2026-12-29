@@ -88,6 +88,8 @@ describe('a wagon that is lost', () => {
     expect(g.until(() => g.f.carts.has(id), 60_000)).toBe(true); m.run.act(g.f, { t: 'raid', convoy: id }); expect(g.until(() => c().ambush?.out === true, 40_000)).toBe(true); g.step(1500);
     // Without its guard: a last blow of theirs, still in the air, would fell one of those who are to be counted.
     c().guard = 0; for (const [k, s] of [...g.f.soldiers]) if (s.convoy === id) { g.f.soldiers.delete(k); m.z.removeEntity(g.zone, k); } g.step(1500);
+    // Somebody is fighting them, and they run all the same.
+    for (const [k, r] of g.f.foes) if (r.t === 'raid') m.threat.addThreatTo(g.zone, g.zone.enemies.get(k)!, g.p.id, 5);
     c().hurt = 0.999; expect(g.until(() => !g.f.war.convoys.some((o) => o.id === id), 60_000)).toBe(true);
     const thieves = () => [...g.f.foes].filter(([, r]) => r.t === 'loot'), lying = [...g.f.wrecks][0]!; expect(lying[1].n).toBeGreaterThan(0); expect(thieves().length).toBeGreaterThan(0);
     const carried = thieves().reduce((n, [, r]) => n + (r.t === 'loot' ? r.n : 0), 0); expect(carried + lying[1].n).toBe(m.f.WAR.supply.load);

@@ -1,13 +1,15 @@
-import { LASTS_MS, MASTER_MS, deedsFor, isCrude, kitKnown, titleOf, TOP_RANK } from '@frontier/shared/frontline';
+import { BEST_STUFF, LASTS_MS, MARK_LIST, RARES, MASTER_MS, deedsFor, isCrude, kitKnown, titleOf, TOP_RANK } from '@frontier/shared/frontline';
 import { ENEMIES, THINGS, type GearDevCommand, type ThingId } from '@frontier/shared';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { setDeeds } from '../../../sim/combat/progression.ts';
 import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity, type Zone } from '../../../sim/zone.ts';
 import { setOut } from '../../../sim/zone.ts';
+import { changePurse } from '../../purse.ts';
 import { layArms } from './arms.ts';
 import { openChorus } from './chorus.ts';
 import { dressForTheWar } from './kit.ts';
+import { learnMark } from './marks.ts';
 import { setMastery } from './mastery.ts';
 import { writeWear } from './wear.ts';
 import { oldOnesNow } from './wild.ts';
@@ -30,6 +32,13 @@ export function frontGear(zone: Zone, p: PlayerEntity, c: Extract<GearDevCommand
     case 'arms': layArms(zone, 'brutes_maul', p.move.x + Math.sin(p.move.yaw) * 2, p.move.z + Math.cos(p.move.yaw) * 2, p.move.yaw); return 'Somebody big has just lost it.';
     case 'old': { const l = oldOnesNow(zone), o = l[Math.max(0, (c.n ?? 1) - 1) % Math.max(1, l.length)]; if (!o) return 'There is none.'; setOut(zone, { player: p, to: zone.def.id, at: { x: o.x + 24, z: o.z, yaw: -Math.PI / 2 } }); return `${ENEMIES[o.enemy].name}, ${o.level}: 24 m from here.`; }
     case 'chorus': return tryChorus(zone, p, Math.min(4, c.n ?? 1));
+    case 'marks': {
+      const n = Math.max(1, c.n ?? 3);
+      p.inv = changePurse(p.inv, 0, { ...Object.fromEntries(RARES.map((r) => [r.id, n])), ...Object.fromEntries(BEST_STUFF.map((id) => [id, 10 * n])) });
+      for (const m of MARK_LIST) learnMark(p, m, 2);
+      sendInventory(p);
+      return `${n} of every rare thing there is, and what it takes to fix them.`;
+    }
     case 'mastery': return setMastery(zone, p, kitKnown(p.classId, p.build.known), (c.n ?? 100) / 100, MASTER_MS);
     case 'wear': {
       const left = Math.max(0, Math.min(100, c.n ?? 11)), gear = Object.fromEntries(Object.entries(p.inv.gear).map(([k, i]) => [k, i && !isCrude(i) ? { ...i, worn: Math.round(LASTS_MS * (1 - left / 100)) } : i])) as typeof p.inv.gear;

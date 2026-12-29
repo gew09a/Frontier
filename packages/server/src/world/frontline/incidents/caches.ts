@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { CELL_M, INVENTORY_SIZE, WORLD_ABILITIES, basesFor, regionAt, rollItem, type InteractMeta, type ItemInstance } from '@frontier/shared';
 import type { Family } from '@frontier/shared/crafts';
-import { DEEDS, FRONT_WILDS, TOP_STRENGTH, frontMaterial, hoardOf, levelOf, rarityAt, weekOf, type Hoard, type WildDef } from '@frontier/shared/frontline';
+import { cacheRares, DEEDS, FRONT_WILDS, TOP_STRENGTH, frontMaterial, hoardOf, levelOf, rarityAt, weekOf, type Hoard, type WildDef } from '@frontier/shared/frontline';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
 import { grantXp } from '../../../sim/combat/progression.ts';
@@ -71,6 +71,7 @@ function open(zone: Zone, c: Caches, p: PlayerEntity, w: WildDef): void {
   if (p.characterId) c.fresh.push({ character: p.characterId, place: w.id, week });
   goods[frontMaterial(own, 3, country).id] = GIVES.own;
   for (const k of others) if (k !== others[left]) goods[frontMaterial(k, 3, country).id] = GIVES.other;
+  for (const r of cacheRares()) if (zone.rng() < r.chance) goods[r.id] = 1;
   const strength = Math.min(TOP_STRENGTH, (f ? levelOf(f.plan, w.near, 0) : 14) + 2), kinds = basesFor(p.classId), items: ItemInstance[] = [rollItem(kinds[Math.floor(zone.rng() * kinds.length)]!.id, strength, rarityAt(strength), zone.rng, randomUUID(), { classId: p.classId })];
   p.inv = changePurse({ ...p.inv, bag: [...p.inv.bag, ...items] }, 0, goods);
   emitAt(zone, { e: 'loot', items, goods, from: 'quest' }, p.move.x, p.move.z, p.id); sendInventory(p);

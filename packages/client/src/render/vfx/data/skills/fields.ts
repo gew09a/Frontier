@@ -45,6 +45,17 @@ export const FIELD_FX: Readonly<Record<string, FieldFx>> = {
     open: [shock('frost', 0.6, 6.2, 460, { width: 0.8, ease: 'out', grow: 0.6 }), star('frost', 1.4, 3.4, 220, { y: 2.6 })],
     beat: [star('frost', 0.6, 1.5, 140, { y: 2.6, flash: false }), shock('frost', 0.8, 5.8, 420, { width: 0.35, ease: 'out', alpha: 0.6 })],
     close: [star('frost', 2.4, 6, 260, { y: 0.8 }), shock('frost', 0.8, 6.2, 520, { width: 2, ease: 'outQ' }), { k: 'burst', shape: 'shard', n: 44, ramp: 'frost', stage: [0, 2], glow: 0.5, life: [480, 900], size: [0.1, 0.26], long: 1.9, from: { k: 'disc', r: 3.2, y: 0.4 }, out: [1.5, 5], up: [3, 7.5], gravity: 17, bounce: 0.25, align: 'tumble', spin: [8, 16] }, { k: 'shake', amount: 0.3 }],
+  } satisfies FieldFx,
+  // Marks on gear (shared/src/frontline/gear/marks). Boots that leave ice behind, and a nail through somebody's tongue.
+  mark_ice: {
+    ramp: 'frost', mark: { style: 'ice', stage: 1.1, p1: 0, alpha: 0.8 }, edge: { ramp: 'frost', stage: 0.4 },
+    stir: [{ rate: 5, spec: { shape: 'puff', n: 1, ramp: 'frost', stage: [0.4, 1.8], glow: 0.3, life: [700, 1200], size: [0.2, 0.45], curve: 'puff', from: { k: 'disc', r: 0.9, y: 0.1 }, out: [0.1, 0.5], up: [0.1, 0.4], drag: 1 } }],
+    open: [shock('frost', 0.4, 4.6, 320, { width: 1, ease: 'out', grow: 0.6 })],
+    close: [{ k: 'burst', shape: 'shard', n: 16, ramp: 'frost', stage: [0, 2], glow: 0.35, life: [320, 560], size: [0.06, 0.12], long: 1.7, from: { k: 'disc', r: 3.8, y: 0.2 }, out: [0.4, 1.4], up: [1, 2.6], gravity: 15, bounce: 0.25, align: 'tumble', spin: [8, 16] }],
+  } satisfies FieldFx,
+  mark_silence: {
+    ramp: 'arcane', mark: { style: 'shock', stage: 0.6, p1: 0, alpha: 0.7 }, stir: [],
+    open: [star('arcane', 0.8, 2.6, 160, { y: 1.8 }), shock('arcane', 0.4, 6.1, 300, { width: 1.4, ease: 'out', grow: 0.7 }), { k: 'shake', amount: 0.14 }], close: [],
   } satisfies FieldFx }),
   pyre: {
     ramp: 'fire', mark: { style: 'scorch', stage: 1.9, p1: 0, alpha: 0.95 }, edge: { ramp: 'fire', stage: 0.7 },

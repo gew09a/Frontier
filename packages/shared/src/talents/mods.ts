@@ -1,6 +1,7 @@
 import { ABILITIES } from '../data/abilities.ts';
 import { AURAS } from '../data/auras.ts';
 import type { Effect, PlayerAbilityDef, TargetState } from '../data/types.ts';
+import { MARK_TALENTS } from '../frontline/gear/marks/talents.ts';
 import { KNACKS } from '../frontline/gear/mastery.ts';
 import { TALENTS } from './trees/index.ts';
 import type { AbilityFilter, AbilityMods, AuraShifts, PetMods, Proc, SelfMods, Talents } from './types.ts';
@@ -27,7 +28,7 @@ export interface AbilityShape {
   readonly by: readonly string[];
 }
 
-const SELF: SelfMods = { done: 0, taken: 0, takenPhysical: 0, takenMagic: 0, takenWeak: 0, threat: 0, speed: 0, autoDamage: 0, autoHaste: 0, autoGain: 0, regen: 0, maxResource: 0, gainWhenHurt: 0, block: 0, dodge: 0 };
+const SELF: SelfMods = { done: 0, taken: 0, takenPhysical: 0, takenMagic: 0, takenWeak: 0, takenFire: 0, takenShadow: 0, threat: 0, speed: 0, autoDamage: 0, autoHaste: 0, autoGain: 0, regen: 0, maxResource: 0, gainWhenHurt: 0, block: 0, dodge: 0 };
 const PET: PetMods = { damage: 0, haste: 0, crit: 0, critDamage: 0 };
 const ABILITY: AbilityMods = { might: 0, crit: 0, critDamage: 0, threat: 0, castMs: 0, cooldownMs: 0, cost: 0, range: 0, radius: 0, targets: 0, times: 0, fieldMs: 0 };
 const AURA: AuraShifts = { ms: 0, might: 0, taken: 0, takenPhysical: 0, done: 0, threat: 0, speed: 0, haste: 0, petHaste: 0, regen: 0, crit: 0, stacks: 0 };
@@ -56,12 +57,12 @@ function addUp(talents: Talents): TalentMods {
     return d;
   };
   for (const [id, rank] of Object.entries(talents)) {
-    // What a weapon has taught somebody works like a talent, but is in no tree and costs no point.
-    const def = TALENTS[id], knack = def ? undefined : KNACKS[id], classId = def?.tree.classId ?? knack?.classId;
+    // What a weapon has taught somebody, and what is marked on his gear, works like a talent, but is in no tree and costs no point.
+    const def = TALENTS[id], mark = def ? undefined : MARK_TALENTS[id], knack = def || mark ? undefined : KNACKS[id], classId = def?.tree.classId ?? mark?.classId ?? knack?.classId;
     if (!classId || rank < 1) continue;
     const mine = Object.values(ABILITIES).filter((a) => a.classId === classId);
-    const each = (of: AbilityFilter, fn: (d: Draft) => void): void => { for (const a of mine) if (matches(of, a)) fn(shape(a.id, id)); };
-    for (const m of def ? def.mods(rank) : knack!.mods) {
+    const each = (of: AbilityFilter, fn: (d: Draft) => void): void => { for (const a of mine) if (matches(of, a) || (a.standsFor !== undefined && matches(of, ABILITIES[a.standsFor]!))) fn(shape(a.id, id)); };
+    for (const m of def ? def.mods(rank) : mark ? mark.mods(rank) : knack!.mods) {
       switch (m.t) {
         case 'stats': { const { t: _, ...rest } = m; add(stats, rest); break; }
         case 'self': add(self, m.mod); break;
@@ -69,7 +70,7 @@ function addUp(talents: Talents): TalentMods {
         case 'grant': grants.push(m.abil); break;
         case 'proc': procs.push({ ...m.proc, id }); break;
         case 'ability': each(m.of, (d) => add(d.mods, m.mod)); break;
-        case 'also': shape(m.of, id).also.push(...m.effects); break;
+        case 'also': for (const a of mine) if (a.id === m.of || a.standsFor === m.of) shape(a.id, id).also.push(...m.effects); break;
         case 'vs': if (m.of) each(m.of, (d) => { d.vs[m.state] = (d.vs[m.state] ?? 0) + m.share; }); else vs.set(m.state, (vs.get(m.state) ?? 0) + m.share); break;
         case 'aura': for (const a of m.of) { let x = auras.get(a); if (!x) auras.set(a, x = { ...AURA }); add(x, m.mod); } break;
       }

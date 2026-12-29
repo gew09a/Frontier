@@ -7,6 +7,9 @@ export type CraftClientMsg =
   | { t: 'craft'; do: 'make'; npc: number; pattern: string; of: string; cut: string; tale?: string }
   | { t: 'craft'; do: 'take'; npc: number; trade: TradeId }
   | { t: 'craft'; do: 'leave'; trade: TradeId }
+  /** The second world: a mark onto a thing of mine, by its uid, or the one that is on it off again (frontline/gear/marks). */
+  | { t: 'craft'; do: 'mark'; npc: number; uid: string; mark: string }
+  | { t: 'craft'; do: 'unmark'; npc: number; uid: string }
   /** The hide of a beast one has beaten. */
   | { t: 'skin'; id: number };
 
@@ -18,6 +21,7 @@ export type CraftServerMsg =
 
 export type CraftEvent =
   /** For the one who made it. `tale`: it has gone to whoever wanted it. */
+  | { e: 'marked'; item: ItemInstance; /** Off again. */ off?: true }
   | { e: 'crafted'; item: ItemInstance; trade: TradeId; first: boolean; points: number; hand: number; up: boolean; tale?: string };
 
 export type CraftDevCommand =

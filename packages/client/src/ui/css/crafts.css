@@ -104,3 +104,31 @@
 .mini__dot.is-metal { --stuff: #e0713f; }
 .mini__dot.is-timber { --stuff: #c79a62; }
 .mini__dot.is-fibre { --stuff: #8fbf5a; }
+
+/* Marks (windows/marks.ts), the second world. */
+.marks__left { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--parch-lo) transparent; padding-right: 5px; }
+.marks { height: 520px; }
+.marks__part { margin-bottom: 7px; }
+.marks__part .craft__h { margin-top: 3px; }
+.hud .marks__row { display: flex; align-items: center; gap: 8px; width: 100%; margin-bottom: 3px; padding: 3px 7px 3px 3px; border: 2.5px solid transparent; border-left: 6px solid var(--mark); background: rgb(74 51 34 / .1); text-align: left; color: var(--on-parch); font-family: var(--sans); cursor: pointer; }
+.hud .marks__row:hover { background: rgb(255 243 216 / .4); }
+.hud .marks__row.is-chosen { background: var(--pick); border-color: var(--ink); border-left-color: var(--mark); }
+.hud .marks__row.is-dark { border-left-color: rgb(74 51 34 / .35); opacity: .72; }
+.marks__pic { flex: none; width: 34px; height: 34px; background-size: contain; background-repeat: no-repeat; background-position: center; font: 700 22px/34px var(--serif); text-align: center; }
+.marks__name { font: 700 14.5px/1.15 var(--serif); }
+.marks__row.is-ready .craft__rowSub, .marks__row.is-worn .craft__rowSub { color: var(--ink-good, #3f6b2a); font-weight: 700; }
+.marks__up, .marks__down { position: relative; margin: 5px 0; padding: 6px 9px 6px 26px; font-size: 14.5px; line-height: 1.32; background: rgb(74 51 34 / .1); }
+.marks__up::before, .marks__down::before { position: absolute; left: 9px; font-weight: 700; }
+.marks__up::before { content: '+'; color: var(--ink-good, #3f6b2a); } .marks__down::before { content: '\2212'; color: var(--ink-bad, #a3281f); }
+.marks__say { margin: 6px 0; padding-left: 10px; border-left: 4px solid var(--mark); font: italic 400 15px/1.35 var(--serif); }
+.marks__where { font-weight: 700; }
+.marks__things { display: grid; grid-template-columns: repeat(auto-fill, 52px); gap: 6px; padding: 3px 3px 9px; max-height: 176px; overflow-y: auto; flex: none; }
+.marks__things .cell { width: 52px; height: 52px; position: relative; }
+.marks__thing { font: 700 17px/1.2 var(--serif); }
+.marks__on { margin: 6px 0; padding-left: 8px; border-left: 5px solid var(--mark); font-weight: 700; }
+.marks__what :is(.marks__up, .marks__down) { background: rgb(255 255 255 / .06); } .marks__what .marks__up::before { color: #9fdc7c; } .marks__what .marks__down::before { color: #ff9a86; }
+.marks__loss { margin-top: 7px; font-size: 13px; line-height: 1.35; }
+.cell__sign { position: absolute; right: 2px; top: 2px; width: 11px; height: 11px; rotate: 45deg; border: 2px solid #14101a; background: var(--mark); box-shadow: 0 0 6px var(--mark); pointer-events: none; }
+.tip__mark { margin: 6px 0; padding-left: 8px; border-left: 4px solid var(--mark); }
+.tip__markname { font: 700 15px/1.3 var(--serif); color: var(--mark); }
+@media (max-width: 900px) { .marks { height: auto; } }

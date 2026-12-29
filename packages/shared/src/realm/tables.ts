@@ -51,9 +51,9 @@ type Is = (id: string) => boolean;
  * creatures"). What is meant for somebody two levels below is still there for whoever asks; nobody calls it after him.
  * On the continent likewise: whoever comes out of Briarvale at ten is not sent back to eight. Two things never grow old
  * there: an errand, which costs nobody a blow and shows the way, and the rest of a story he is in the middle of.
- * `has`: done, or under way.
+ * `has`: done, or under way. In the second world the number beside a name is what somebody wears, and nobody has outgrown anything by being handed a good coat.
  */
-export const isPast = (t: TaleDef, level: number, has: Is): boolean => (t.page !== undefined ? isTurned(t, level, has) : isOutgrown(t, level) && (t.region === null || !isWord(t) && !isBegun(t, has)));
+export const isPast = (t: TaleDef, level: number, has: Is): boolean => AT_HOME && (t.page !== undefined ? isTurned(t, level, has) : isOutgrown(t, level) && (t.region === null || !isWord(t) && !isBegun(t, has)));
 /**
  * Out in the world one begins on the page for one's level. The first is where one hears what it is about, and the last where it ends:
  * those two are for everybody, but for whoever has outgrown the whole of it and never begun.

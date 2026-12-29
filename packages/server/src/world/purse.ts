@@ -24,7 +24,7 @@ export function changePurse(inv: InventoryState, coins: number, goods: Goods = {
 /** Eat or drink. Checked here in full; the client only knows when the button would do nothing. */
 export function consumeGood(zone: Zone, p: PlayerEntity, id: string, at: number): void {
   const def = Object.hasOwn(GOODS, id) ? GOODS[id]! : null;
-  if (!def?.effect || p.state === 'dead' || def.kind === 'junk' || def.kind === 'material' || def.kind === 'recipe') return;
+  if (!def?.effect || p.state === 'dead' || def.kind === 'junk' || def.kind === 'material' || def.kind === 'recipe' || def.kind === 'rare') return;
   if (def.kind === 'horse') return callHorse(zone, p, def, at);
   if (goodsOf(p.inv, id) < 1) return refuse(p, `You have no ${def.name} left.`);
   if (p.level < def.minLevel) return refuse(p, `You need to be level ${def.minLevel} for that.`);

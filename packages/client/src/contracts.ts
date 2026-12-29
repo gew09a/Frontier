@@ -247,6 +247,8 @@ export interface Intents {
   /** At an anvil or bench: have this made of that. `tale`: for whoever asks for it in a quest. */
   craft(what: { npc: number; trade: TradeId; pattern: string; of: string; cut: string; tale?: string }): void;
   takeTrade(npc: number, trade: TradeId): void;
+  /** The second world: a mark onto a thing of mine at this bench; null: the one that is on it comes off. */
+  mark(npc: number, uid: string, mark: string | null): void;
   leaveTrade(trade: TradeId): void;
   /** At a find: do the nth thing one may do there. The answer is 'local:meet'. */
   find(npc: number, pick: number): void;
@@ -385,6 +387,8 @@ export type ClientEvent =
   | { e: 'local:crafts' }
   /** I stand at an anvil, or have asked whoever it belongs to. */
   | { e: 'local:workshop'; npc: number; trade: TradeId }
+  /** Look at this mark (the second world, windows/marks.ts). */
+  | { e: 'local:mark'; id: string }
   /** Somebody's work has landed a blow: the nth of three. `node`: on what lies there to be taken. */
   | { e: 'local:beat'; id: number; abil: string; n: number; x: number; y: number; z: number; node?: string }
   | { e: 'local:notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' | 'heard' }
