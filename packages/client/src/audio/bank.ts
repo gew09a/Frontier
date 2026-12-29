@@ -1,8 +1,9 @@
 import { ABBEY_BANK } from './abbeyBank.ts';
 import { BEAST_BANK } from './beasts.ts';
 import { MONSTER_BANK } from './bestiary.ts';
-import { finish, seamless, track, type Track } from './dsp.ts';
-import { FRONT_BANK } from './frontline/bank.ts';
+import type { Track } from './dsp.ts';
+import type { FrontSound } from './frontline/bank.ts';
+import { takeOf } from './take.ts';
 import * as B from './recipes/bow.ts';
 import * as E from './recipes/enemy.ts';
 import * as I from './recipes/hall.ts';
@@ -113,19 +114,16 @@ export const BANK = {
   wind: def(W.windLoop, 9, -30, 1, { takes: 1, loop: 1.2, bus: 'ambience' }), volcano: def(W.volcanoLoop, 11, -25, 1, { takes: 1, loop: 1.5, bus: 'ambience' }),
   ...BEAST_BANK,
   ...MONSTER_BANK,
-  ...ABBEY_BANK, ...WEATHER_BANK, ...FRONT_BANK,
+  ...ABBEY_BANK, ...WEATHER_BANK,
 } as const satisfies Record<string, SoundDef>;
 
-export type SoundName = keyof typeof BANK;
-export const SOUND_NAMES = Object.keys(BANK) as SoundName[];
-export const soundDef = (n: SoundName): SoundDef => BANK[n];
+export type SoundName = keyof typeof BANK | FrontSound;
+/** Those of every world. What only the second one has is brought along by whoever plays it, and made by a helper of its own (frontline/), so that nobody else fetches a line of it. */
+export const SOUND_NAMES = Object.keys(BANK) as (keyof typeof BANK)[];
+const MORE: Record<string, SoundDef> = {};
+export const addSounds = (more: Readonly<Record<string, SoundDef>>): void => { Object.assign(MORE, more); };
+export const isMore = (n: SoundName): boolean => !(n in BANK);
+export const soundDef = (n: SoundName): SoundDef => (BANK as Readonly<Record<string, SoundDef>>)[n] ?? MORE[n]!;
 
 /** Render one take. Pure: the same name and take give the same samples everywhere. */
-export function renderTake(name: SoundName, take: number): Float32Array {
-  const d = soundDef(name);
-  let seed = 2166136261;
-  for (let i = 0; i < name.length; i++) seed = Math.imul(seed ^ name.charCodeAt(i), 16777619);
-  const t = track(d.len, (seed ^ (take * 7919)) >>> 0);
-  d.make(t);
-  return finish(d.loop ? seamless(t.data, d.loop) : t.data, d.peak, d.loop !== undefined);
-}
+export const renderTake = (name: SoundName, take: number): Float32Array => takeOf(name, soundDef(name), take);
