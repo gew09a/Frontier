@@ -102,6 +102,8 @@ describe('the great ones', () => {
   }, 60_000);
   it('walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there', async () => {
     const { greatNow, wakeGreat, greatSpoils } = await import('../src/world/frontline/wild/great.ts'), { die } = await import('../src/sim/combat/death.ts');
+    // At an hour at which the first of them is not about by itself: called, it comes all the same, and stays.
+    let away = Date.now(); while (m.f.greatAbout(m.f.GREAT_ONES[0]!, away).about) away += 600_000; const clock = vi.spyOn(Date, 'now').mockImplementation(() => away);
     const g = game(); let i = -1; for (let k = 0; k < 400 && i < 0; k++) { g.step(2000); i = greatNow(g.zone).findIndex((o) => o.laid); } expect(i).toBeGreaterThanOrEqual(0);
     const at = wakeGreat(g.zone, i)!; g.to(at.x + 45, at.z); g.step(6000);
     const e = [...g.zone.enemies.values()].find((o) => o.def.id.startsWith('front:great_'))!; expect(e, at.name).toBeDefined(); expect(e.def.rank).toBe('boss'); expect(e.def.crowd).toBeUndefined();
@@ -109,7 +111,7 @@ describe('the great ones', () => {
     expect(g.p.outbox.some((o) => o.t === 'great' && o.list.length > 0)).toBe(true);
     const { items, goods } = greatSpoils(e, g.p, () => 0)!; expect(items[0]!.name).toBe(m.f.greatOf(e.def.id)!.keeps.warrior[1]); expect(items[0]!.rarity).toBe('legendary'); expect(Object.keys(goods).length).toBeGreaterThanOrEqual(3);
     e.credit.add(g.p.id); die(g.zone, e, g.p.id); g.step(3000);
-    expect(g.p.outbox.some((o) => o.t === 'notice' && /has fallen in .* to Orla/.test(o.text))).toBe(true); expect(greatNow(g.zone)[i]!.about).toBe(false); expect([...g.zone.enemies.values()].some((o) => o.def.id === e.def.id && o.state !== 'dead')).toBe(false);
+    clock.mockRestore(); expect(g.p.outbox.some((o) => o.t === 'notice' && /has fallen in .* to Orla/.test(o.text))).toBe(true); expect(greatNow(g.zone)[i]!.about).toBe(false); expect([...g.zone.enemies.values()].some((o) => o.def.id === e.def.id && o.state !== 'dead')).toBe(false);
   }, 120_000);
 });
 
