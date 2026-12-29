@@ -491,7 +491,8 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
     case 'spare': { const n = w.nodes[d.node]; if (isOurs(n)) n.armoury = lay(n.armoury ?? NO_ARMOURY, d.item); break; }
     case 'worn': { const n = w.nodes[d.node]; if (n.armoury) n.armoury = used(n.armoury, d.men, d.ms); break; }
     case 'ward': { const n = w.nodes[d.node]; if (!wardStands(plan, w, d.node)) break; n.wardDown = now; stirUp(plan, w, d.node, WAR.alert.captain, now); news.push({ t: 'wardDown', node: d.node }); callOut(s, d.node, n); break; }
-    case 'sally': w.budget[d.node] = Math.max(0, (w.budget[d.node] ?? 0) - d.men / force(w)); break;
+    // Fewer than none: they are in again. What belongs to nobody of theirs has no troops.
+    case 'sally': if (w.nodes[d.node].phase === 'enemy') w.budget[d.node] = Math.max(0, (w.budget[d.node] ?? 0) - d.men / force(w)); break;
     case 'raider': { const c = w.convoys.find((o) => o.id === d.convoy); if (c?.ambush) c.ambush.men = Math.max(0, c.ambush.men - 1); break; }
     case 'guard': { const c = w.convoys.find((o) => o.id === d.convoy); if (c) c.guard = Math.max(0, c.guard - 1); break; }
     case 'marcher': {

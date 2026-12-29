@@ -1,4 +1,4 @@
-import { type Good, type NodeId, FAMILY_OF, frontMaterial, linkBetween, linksOf, nodeOf, pointsFrom, route, whereIs, DEEDS, type ConvoyWar } from '@frontier/shared/frontline';
+import { type Good, type NodeId, FAMILY_OF, frontMaterial, linkBetween, nodeOf, pointsFrom, route, whereIs, DEEDS, type ConvoyWar } from '@frontier/shared/frontline';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { grantXp } from '../../../sim/combat/progression.ts';
 import { requestState } from '../../../sim/ai/types.ts';
@@ -28,12 +28,20 @@ export function wreck(f: FrontWar, c: ConvoyWar): void {
   e.kind = 'object'; e.wire.k = 'object';
   addEntity(zone, giveRole(e, { job: 'wreck', node: to, key: `wreck.${c.id}` }));
   f.wrecks.set(e.id, { good, n: kept, to, until: zone.now + LIES_MS });
-  const men = [...cart.men].map((id) => zone.enemies.get(id)).filter((m): m is EnemyEntity => !!m && m.state !== 'dead'), from = c.ambush?.from ?? linksOf(plan, to)[0]!.to;
+  const men = [...cart.men].map((id) => zone.enemies.get(id)).filter((m): m is EnemyEntity => !!m && m.state !== 'dead'), from = homeFor(f, c, at);
+  // Nowhere left to run to: they stay and fight.
+  if (from === null) return;
   men.forEach((m, i) => {
     const has = Math.floor(taken / men.length) + (i < taken % men.length ? 1 : 0);
     f.foes.set(m.id, { t: 'loot', node: from, for: to, good, n: has });
     runHome(f, m, c, from);
   });
+}
+/** Where they came from, or if that is not theirs any more, the nearest place that is. */
+function homeFor(f: FrontWar, c: ConvoyWar, at: { x: number; z: number }): NodeId | null {
+  const theirs = (id: NodeId): boolean => f.war.nodes[id].phase === 'enemy';
+  if (c.ambush && theirs(c.ambush.from)) return c.ambush.from;
+  return f.plan.nodes.filter((n) => theirs(n.id)).sort((a, b) => Math.hypot(a.x - at.x, a.z - at.z) - Math.hypot(b.x - at.x, b.z - at.z))[0]?.id ?? null;
 }
 /** Along the road, to where they came from. */
 function runHome(f: FrontWar, m: EnemyEntity, c: ConvoyWar, from: NodeId): void {
