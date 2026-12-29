@@ -416,6 +416,9 @@ def make():
     hold = wet | (calm > 0.5) | (inland < 4)
     was = h.astype(np.float32)
     h, _low, stands = M.crisp(w, was, hold, calm)
+    # At the rim of a very high cliff it would throw up a crest that was never there.
+    round_ = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
+    h = np.clip(h, cv2.erode(was, round_) - 0.5, cv2.dilate(was, round_) + 0.5)
     h = closed(h, was)
     h = M.crumbs(h, hold)
     h = filled(h, rise, wet, inland, keep)
