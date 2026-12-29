@@ -19,6 +19,7 @@ import { GOOD, INTERRUPT, answers, dodge, gap, mine, open, ready } from './rotat
 /**
  * People who take a node on the real Far Shore, one of them or a party that keeps together: camp after camp, captain, banner, waves, a hand with
  * the loading, the walk beside the wagons. Everything the war does meanwhile happens to them. Used by frontSolo.ts and by tests.
+ * The same seed does not give quite the same run (some of the server goes by the clock of the machine): judge by several, never by one.
  */
 export interface Crew { classes: readonly ClassId[]; /** How many of them blow the horn; left out: the first of them. */ horns?: number; /** Of what they wear, 12 to 19, and their rank; left out: what people have by then. */ strength?: number; rank?: number }
 export interface Taken { ours: boolean; minutes: number; deaths: number; /** Times when nobody was left standing. */ wipes: number; /** Lowest share of health of whoever was alive. */ lowest: number; kills: number; /** Soldiers who came for the horn. */ called: number; wagonM: number; besideS: number; marks: string[]; f: FrontWar; arena: Arena }
@@ -67,7 +68,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
   const go = (s: SimPlayer, to: { x: number; z: number }): void => {
     const q = feet.get(s)!, { p } = s, goal = q.way.at(-1);
     const l = between(p.move, to);
-    // The whole way at once, round cliffs as well. Never by the clock of this machine: the same run comes out the same.
+    // The whole way at once, round cliffs as well.
     if (q.way.length === 0 || a.now - q.at > (l < 40 ? 6000 : 45_000) || (goal && between(goal, to) > Math.max(3, l * 0.15))) {
       const k = Math.min(1, 220 / Math.max(1, l)), near = { x: p.move.x + (to.x - p.move.x) * k, z: p.move.z + (to.z - p.move.z) * k }, here = { x: p.move.x, z: p.move.z };
       let found = searchWay(zone.collision, here, near).advance(60_000);
