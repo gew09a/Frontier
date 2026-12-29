@@ -6,21 +6,25 @@ afterAll(() => { if (before === undefined) delete process.env.WORLD; else proces
 
 import { ABILITIES, AURAS, ENEMIES, FIELDS, GOODS, TALES, isPast, resolveAbility, talentMods, type ClassId, type EnemyDef, type ItemInstance } from '@frontier/shared';
 import { clientMsgSchema } from '@frontier/shared/validation';
-import { BEST_STUFF, FRONT_PLAN, LASTS_MS, MARKS, MARK_LIST, MARK_TAKES, OLD_ONES, PART_SLOTS, RARE, RARES, crudeKit, isCrude, loreOf, markKey, marksWorn, raresOn, whereRare, whoHas, withMark } from '@frontier/shared/frontline';
+import { CRAFT_NODES, materialOf } from '@frontier/shared/crafts';
+import { SHARE, shareKey, sharesOf } from '@frontier/shared/frontline';
+import { suitCost } from '../../../tests/bots/suits.ts';
+import { BEST_STUFF, FRONT_PLAN, LASTS_MS, MARKS, MARK_LIST, MARK_TAKES, OLD_ONES, PART_SLOTS, RARE, RARES, crudeKit, deedsFor, isCrude, loreOf, markKey, marksWorn, raresOn, whereRare, whoHas, withMark } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
+import { SETS_, lives } from '../../../tests/bots/frontMarks.ts';
 import { sample } from '../../../tests/bots/realmBalance.ts';
 import { belongingsFrom, captureState, diffItems } from '../src/db/state.ts';
 import { itemProblem } from '../src/db/rows.ts';
 import { giveSet } from '../src/dev/gearCommands.ts';
 import { damage } from '../src/sim/combat/damage.ts';
 import { snapshotAttacker } from '../src/sim/combat/rules.ts';
-import { recalcStats } from '../src/sim/combat/progression.ts';
+import { recalcStats, setDeeds } from '../src/sim/combat/progression.ts';
 import { createNpc, type PlayerEntity } from '../src/sim/entities.ts';
 import { addEntity } from '../src/sim/zone.ts';
 import { craftAction } from '../src/world/crafts/make.ts';
 import { frontSpoils } from '../src/world/frontline/gear/spoils.ts';
 import { dressForTheWar } from '../src/world/frontline/gear/kit.ts';
-import { runMarks, tellOfMark } from '../src/world/frontline/gear/marks.ts';
+import { hearsay, runMarks, tellOfMark } from '../src/world/frontline/gear/marks.ts';
 import { writeWear } from '../src/world/frontline/gear/wear.ts';
 
 const CLASSES3: readonly ClassId[] = ['warrior', 'mage', 'ranger'];
@@ -141,8 +145,8 @@ describe('what a mark does', () => {
   });
   it('is meant for the other weapon as well', () => {
     const { s } = field('warrior'), of = (id: string): number => resolveAbility(id, s.p.build)!.skill, was = [of('fell'), of('shield_slam'), of('cleave')]; wear(s.p, 'one_blow');
-    // Everything else, and the rest of what he does, is a tenth less; these two come out 40 % ahead of that.
-    expect(of('fell') / was[0]! * 0.9).toBeCloseTo(1.4, 1); expect(of('shield_slam') / was[1]! * 0.9).toBeCloseTo(1.4, 1); expect(of('cleave')).toBe(was[2]);
+    // Everything he does is weaker; these two come out 45 % ahead of what they were.
+    const done = 1 + talentMods(s.p.build.talents).self.done; expect(of('fell') / was[0]! * done).toBeCloseTo(1.45, 1); expect(of('shield_slam') / was[1]! * done).toBeCloseTo(1.45, 1); expect(of('cleave')).toBe(was[2]);
   });
 });
 
@@ -158,6 +162,48 @@ describe('what is known of them', () => {
   });
 });
 
+describe('hearsay', () => {
+  it('is told by people and boards, one an hour each, to whoever is no longer quite new', () => {
+    const { a, s } = field('mage'), marn = { id: 'shore:marn' } as never, board = { id: 'shore:board', board: true } as never;
+    expect(hearsay(s.p, marn, a.now)).toBeNull(); setDeeds(a.zone, s.p, deedsFor(3));
+    const first = hearsay(s.p, marn, a.now, 'shore')!; expect(first).toMatch(/for a mark/); expect(hearsay(s.p, marn, a.now + 60_000)).toBeNull();
+    expect(hearsay(s.p, board, a.now)).toMatch(/^Below the notices/); expect(Object.keys(s.p.front!.mastery).filter((k) => k.startsWith('mark:')).length).toBe(2);
+    expect(hearsay(s.p, marn, a.now + 3_700_000)).not.toBeNull();
+  });
+});
+describe('strength', () => {
+  // Everything a person does to them until he falls, against the same person without the mark (tests/bots/frontMarks.ts; that one prints it, with many more lives).
+  it('does not come of a mark: whoever wears one is worth what he was, give or take little', () => {
+    const [big, men] = SETS_, root = (c: ClassId, marks: string[]): number => (Math.sqrt(lives(c, big!, 19, 20, marks, 10).done / base[c][0]) + Math.sqrt(lives(c, men!, 19, 20, marks, 10).done / base[c][1])) / 2;
+    const base = Object.fromEntries(CLASSES3.map((c) => [c, [lives(c, big!, 19, 20, [], 10).done, lives(c, men!, 19, 20, [], 10).done]])) as Record<ClassId, [number, number]>;
+    for (const c of CLASSES3) for (const m of MARK_LIST) { const k = root(c, [m.id]); expect([c, m.id, k > 0.88 && k < 1.1, k]).toEqual([c, m.id, true, k]); }
+  }, 60_000);
+  it('a lining is worth it where that harm is, and nowhere else', () => {
+    const tear = SETS_[3]!, men = SETS_[1]!, k = (set: typeof tear): number => lives('ranger', set, 19, 20, ['night_lining'], 12).done / lives('ranger', set, 19, 20, [], 12).done;
+    expect(k(tear)).toBeGreaterThan(1.25); expect(k(men)).toBeLessThan(0.95);
+  }, 60_000);
+});
+describe('six from three places', () => {
+  /** 28 hours a week, a quarter of them in a fight (frontUpkeep.ts: 10 to 20 minutes of an hour while a place is taken, more for whoever hunts). */
+  const WEEK = { hours: 28, fights: 0.25 };
+  it('feed themselves with everyday gear, without picking up a thing', () => {
+    const near = FRONT_PLAN.nodes.filter((n) => n.ring > 0).slice(0, 3).map((n) => n.id), need = CLASSES3.reduce((n, c) => n + suitCost(c), 0) / 3 * ((WEEK.hours * WEEK.fights * 3_600_000) / LASTS_MS);
+    // Seven evenings, each time everything that has been put by since the last one.
+    let mine: Record<string, number> = {}, got = 0; const kinds = new Set<string>();
+    for (let day = 0; day < 7; day++) { const now = day * 24 * 3_600_000; for (const s of sharesOf((n) => near.includes(n), mine)) if (s.at <= now) { got += s.n; kinds.add(materialOf(s.id)!.family); mine = { ...mine, [shareKey(s.node)]: now }; } }
+    expect(got).toBe(7 * 3 * SHARE.each); expect(got / need).toBeGreaterThan(0.9); expect(got / need).toBeLessThan(1.6);
+    // One place is not enough for that, and what they do not give lies in the countries round them.
+    expect(got / 3 / need).toBeLessThan(0.6);
+    for (const f of ['metal', 'timber', 'fibre', 'hide']) if (!kinds.has(f)) expect([f, CRAFT_NODES.some((n) => n.material.family === f && ['f_strand', 'f_longgrass', 'f_bellows', 'f_underbough'].includes(n.material.region ?? ''))]).toEqual([f, true]);
+  });
+  it('and is there once a day, at any bench, as long as the place is ours', () => {
+    const none = sharesOf(() => false, {}); expect(none).toEqual([]);
+    const all = sharesOf(() => true, {}); expect(all.length).toBe(FRONT_PLAN.nodes.filter((n) => n.ring > 0).length);
+    // Better stuff from farther away, and never the best.
+    for (const s of all) expect(materialOf(s.id)!.needs).toBeLessThan(13);
+    expect(materialOf(all.find((s) => s.node === 'shore.8')!.id)!.ilvl).toBeGreaterThan(materialOf(all.find((s) => s.node === 'shore.1')!.id)!.ilvl);
+  });
+});
 describe('good gear', () => {
   it('takes no quest away: nobody has outgrown anything over there by being handed a good coat', () => {
     const { s } = field('warrior'); giveSet(s.p, () => 0.5, { k: 'giveSet', ilvl: 19, rarity: 'epic' }); expect(s.p.level).toBe(19);

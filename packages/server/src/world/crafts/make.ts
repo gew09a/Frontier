@@ -9,6 +9,7 @@ import { changePurse } from '../purse.ts';
 import { inReach } from '../questGiver.ts';
 import { taxSale } from '../settlements/counter.ts';
 import { advance, openGoals } from '../vale/tales.ts';
+import { takeShares } from '../frontline/gear/shares.ts';
 import { finishMark, markAt } from '../frontline/gear/marks.ts';
 import { begin } from './gather.ts';
 import { setCrafts } from './state.ts';
@@ -55,6 +56,7 @@ function against(p: PlayerEntity, w: Wish, trade: TradeId, plain = false): strin
 
 export function craftAction(zone: Zone, p: PlayerEntity, msg: Msg, at: number): void {
   if (p.state === 'dead') return;
+  if (msg.do === 'share') { if (!AT_HOME) takeShares(zone, p, atWork(zone, p, msg.npc)); return; }
   if (msg.do === 'mark' || msg.do === 'unmark') { if (!AT_HOME) markAt(zone, p, msg, atWork(zone, p, msg.npc), at); return; }
   if (!AT_HOME && msg.do !== 'make') return;
   if (msg.do === 'leave') { if (p.crafts.now.includes(msg.trade) && !p.casting) setCrafts(p, layDown(p.crafts, msg.trade)); return; }

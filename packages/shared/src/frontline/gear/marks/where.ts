@@ -1,4 +1,5 @@
 import { ENEMIES } from '../../../data/enemies.ts';
+import { REGIONS } from '../../../continent/regions.ts';
 import { CAPTAIN_KINDS } from '../../foes.ts';
 import { LIEUTENANT_KINDS } from '../../incidents/foes.ts';
 import { FRONT_PLAN } from '../../plan.ts';
@@ -35,7 +36,7 @@ export function whoHas(r: RareDef, land?: string): string {
 export function whereRare(r: RareDef, land?: string): string {
   const who = whoHas(r, land);
   switch (r.from.k) {
-    case 'old': return `${who} has it. One of a kind, and every hour somewhere else in its country`;
+    case 'old': return `${who} has it. There is one of him, in ${list(OLD_ONES.filter((o) => o.has === r.id).map((o) => (REGIONS[o.in as keyof typeof REGIONS]?.name ?? 'a country nobody has named').replace(/^The /, 'the ')))}, and every hour he is somewhere else in it`;
     case 'foe': return `${who}: ${r.from.met}`;
     case 'cache': return `${who}: on the last stone of the way up, once a week`;
     case 'captain': return `On captains who fight like that: ${who || 'nobody one has heard of'}. Whoever is sent after them has it, too`;

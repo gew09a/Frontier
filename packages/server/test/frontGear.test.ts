@@ -291,8 +291,8 @@ describe('making', () => {
     const { a, s, e } = fighter('mage');
     let stuff = 0, gear = 0;
     for (let i = 0; i < 400; i++) { const d = frontSpoils({ ...e, def: { ...e.def, rank: 'normal', body: 'skirmisher' } } as typeof e, s.p, a.zone.rng); stuff += Object.values(d.goods).reduce((x, y) => x + y, 0); gear += d.items.length; for (const id of Object.keys(d.goods)) expect(materialOf(id)!.needs).toBeLessThan(STEP_RANKS[3]); for (const it of d.items) { expect(it.ilvl).toBeLessThanOrEqual(19); expect(it.req).toBe(1); } }
-    expect(stuff / 400).toBeGreaterThan(0.5); expect(stuff / 400).toBeLessThan(1);
-    expect(gear / 400).toBeGreaterThan(0.02); expect(gear / 400).toBeLessThan(0.09);
+    expect(stuff / 400).toBeGreaterThan(0.2); expect(stuff / 400).toBeLessThan(0.5);
+    expect(gear / 400).toBeLessThan(0.04);
     expect(frontSpoils({ ...e, def: { ...e.def, rank: 'champion', body: 'champion' } } as typeof e, s.p, a.zone.rng).goods.banner_thread).toBeGreaterThanOrEqual(3);
   });
 });
@@ -322,7 +322,7 @@ describe('spare gear', () => {
 });
 
 describe('wear', () => {
-  it('takes twelve hours of fighting, warns twice, never in a fight, and gives a third back', () => {
+  it('takes six hours of fighting, warns twice, never in a fight, and gives a third back', () => {
     const { a, s } = fighter('warrior');
     giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 16, rarity: 'rare' });
     const told = (): string[] => { const t = s.p.outbox.flatMap((m) => (m.t === 'notice' ? [m.text] : [])); s.p.outbox.length = 0; return t; }, chest = s.p.inv.gear.chest!;

@@ -16,3 +16,4 @@ export * from './armoury.ts';
 export * from './beasts.ts';
 export * from './wild.ts';
 export * from './marks/index.ts';
+export * from './shares.ts';
