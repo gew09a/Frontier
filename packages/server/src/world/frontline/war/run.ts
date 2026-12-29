@@ -6,6 +6,7 @@ import { addLife } from '../../../sim/regions.ts';
 import { setSafe } from '../../../sim/safe.ts';
 import type { SpawnSlot, Zone } from '../../../sim/zone.ts';
 import type { FrontContext, FrontPart } from '../settle.ts';
+import type { FrontChange } from '../types.ts';
 import { tendBanner } from './banner.ts';
 import { tendBarracks } from './barracks.ts';
 import { askedOf, finishFrontWork, frontThingMeta, goOnWorking, useFrontThing, wakeAt } from './hands.ts';
@@ -143,7 +144,7 @@ export const warOfTheShore: FrontPart = {
   settle(zone, o: FrontContext) {
     const saved = o.snapshot?.front, war = saved ? warFrom(FRONT_PLAN, saved) : null;
     let was = war;
-    const f = beginWar(zone, { plan: FRONT_PLAN, war, tell: o.tell, save: o.store?.saveFront ? (w) => { o.store!.saveFront!({ ...changeOf(w, was, f.history.splice(0)), ...Object.assign({}, ...f.also.map((q) => q())) as object }); was = w; } : null });
+    const f = beginWar(zone, { plan: FRONT_PLAN, war, tell: o.tell, save: o.store?.saveFront ? (w) => { const change: FrontChange = Object.assign(changeOf(w, was, f.history.splice(0)), ...f.also.map((q) => q())); o.store!.saveFront!(change, change.caches?.map((k) => k.character)); was = w; } : null });
     layAhead(f, true);
   },
   run: runWarOfTheShore,

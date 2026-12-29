@@ -5,12 +5,14 @@ export interface FrontChange extends Pick<WarState, 'lands' | 'budget' | 'now' |
   nodes?: Partial<Record<NodeId, NodeState>>;
   convoys?: readonly Convoy[];
   more?: Record<string, unknown>;
-  /** Trouble behind the lines (incidents/); left out: as it was. */ trouble?: Troubles;
+  /** Trouble behind the lines (incidents/); left out: as it was. */ trouble?: Troubles; /** Who has just emptied an ancient cache. */ caches?: readonly FrontCacheTaken[];
   /** Only ever added to: what people can read the next day. */
   history?: readonly { node: NodeId | null; kind: string; text: string }[];
 }
 /** What was there when the server last ran. A node or a land that is missing had never changed, could not be read, or did not exist yet. */
-export interface FrontSaved extends Pick<WarState, 'budget' | 'now' | 'next' | 'convoys'> { lands: Partial<WarState['lands']>; nodes: Partial<Record<NodeId, NodeState>>; more: Record<string, unknown>; /** As it was written: whoever reads it checks it. */ trouble?: unknown }
+export interface FrontSaved extends Pick<WarState, 'budget' | 'now' | 'next' | 'convoys'> { lands: Partial<WarState['lands']>; nodes: Partial<Record<NodeId, NodeState>>; more: Record<string, unknown>; /** As it was written: whoever reads it checks it. */ trouble?: unknown; /** Of this week and the one before. */ caches?: readonly FrontCacheTaken[] }
+/** An ancient cache (incidents/caches.ts): who, which one, and in which week. */
+export interface FrontCacheTaken { character: string; place: string; week: number }
 
 /** Of a character, in this world only. Replaced as a whole, never changed: that is how the saver sees that there is something to save. */
 export interface FrontPerson { readonly deeds: number; /** By the id of an effect or a kind of weapon: how far he has come. */ readonly mastery: Readonly<Record<string, number>> }

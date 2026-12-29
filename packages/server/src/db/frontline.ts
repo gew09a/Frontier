@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { weekOf } from '@frontier/shared/frontline';
 import type { Convoy, LandState, NodeId, NodeState, WarState } from '@frontier/shared/frontline';
 import type { FrontChange, FrontPerson, FrontSaved } from '../world/frontline/types.ts';
 import type { Sql } from './database.ts';
@@ -26,7 +27,8 @@ export async function readFront(sql: Sql, log: (line: string) => void): Promise<
   const lands = sift((await sql<{ id: string; state: unknown }>('select id, state from front_lands order by id')).rows, (r) => why(landState.safeParse(r.state)));
   await quarantine(sql, 'front_lands', lands.bad.map((b) => ({ key: b.row.id, problem: b.problem })), null, log);
   const trouble = (await sql<{ state: unknown }>('select state from front_trouble')).rows[0]?.state;
-  return { ...(trouble ? { trouble } : {}), lands: Object.fromEntries(lands.good.map((r) => [r.id, r.state as LandState])), nodes: Object.fromEntries(nodes.good.map((r) => [r.id, r.state as NodeState])), convoys: convoys.good.map((r) => r.state as Convoy), budget: land.budget, now: land.now, next: land.next, more: land.more };
+  const caches = (await sql<{ character: string; place: string; week: number }>('select character_id as character, place, week from front_caches where week >= $1', [weekOf(Date.now()) - 1])).rows;
+  return { ...(trouble ? { trouble } : {}), caches, lands: Object.fromEntries(lands.good.map((r) => [r.id, r.state as LandState])), nodes: Object.fromEntries(nodes.good.map((r) => [r.id, r.state as NodeState])), convoys: convoys.good.map((r) => r.state as Convoy), budget: land.budget, now: land.now, next: land.next, more: land.more };
 }
 
 /** Runs inside the transaction that also stores the world. */
@@ -42,6 +44,8 @@ export async function writeFront(sql: Sql, c: FrontChange): Promise<void> {
      on conflict (id) do update set budget = excluded.budget, now = excluded.now, next = excluded.next, more = excluded.more`, [JSON.stringify(c.budget), c.now, c.next, JSON.stringify(c.more ?? {})]);
   await sql('insert into front_lands (id, state) select id, state from jsonb_to_recordset($1::jsonb) as l(id text, state jsonb) on conflict (id) do update set state = excluded.state', [JSON.stringify(Object.entries(c.lands).map(([id, state]) => ({ id, state })))]);
   if (c.trouble) await sql('insert into front_trouble (state) values ($1) on conflict (id) do update set state = excluded.state', [JSON.stringify(c.trouble)]);
+  // Written without the character: one who has been deleted meanwhile must not hold up the war.
+  if (c.caches?.length) await sql('insert into front_caches (character_id, place, week) select k.character_id, k.place, k.week from jsonb_to_recordset($1::jsonb) as k(character_id uuid, place text, week integer) join characters c on c.id = k.character_id on conflict (character_id, place) do update set week = excluded.week', [JSON.stringify(c.caches.map((k) => ({ character_id: k.character, place: k.place, week: k.week })))]);
   if (c.history?.length) await sql('insert into front_history (node, kind, text) select node, kind, text from jsonb_to_recordset($1::jsonb) as h(node text, kind text, text text)', [JSON.stringify(c.history)]);
 }
 
