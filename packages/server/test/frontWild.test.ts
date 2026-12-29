@@ -31,7 +31,7 @@ describe('the list of what lives there', () => {
     for (const n of sorts) {
       const here = WILD_KINDS.filter((k) => k.in.includes(n)), byDay = here.filter((k) => k.when !== 'night');
       expect(byDay.length, n).toBeGreaterThanOrEqual(6); expect(here.length - byDay.length, `${n} by night`).toBeGreaterThanOrEqual(2);
-      for (const way of ['herd', 'pack', 'swarm', 'flock', 'lone', 'ambush', 'water', 'stones', 'giant'] as const) expect(byDay.some((k) => k.way === way), `${n}: ${way}`).toBe(true);
+      for (const way of ['herd', 'pack', 'swarm', 'flock', 'lone', 'ambush', 'water', 'stones', 'giant', 'back'] as const) expect(byDay.some((k) => k.way === way), `${n}: ${way}`).toBe(true);
     }
     for (const k of WILD_KINDS) { const d = m.s.ENEMIES[k.enemy as never] as import('@frontier/shared').EnemyDef; expect(d, k.id).toBeDefined(); for (const a of d.abilities) expect(m.s.ENEMY_ABILITIES[a], `${k.id}: ${a}`).toBeDefined(); expect(k.mild).toBe(k.way === 'herd' || k.way === 'flock'); }
   });
@@ -66,6 +66,18 @@ describe('the country', () => {
     for (const s of spots()) { g.to(s.x, s.z); g.step(5000); const pack = g.wild(110).find((e) => m.f.WILD_KINDS.some((k) => k.way === 'pack' && k.enemy === e.def.id)); if (!pack) continue; g.to(pack.home.x + 38, pack.home.z); for (let i = 0; i < 90 && hunts === 0; i++) { g.step(1000); if ([...g.zone.enemies.values()].some((e) => e.ai.state === 'hunt')) hunts++; } if (hunts) break; }
     expect(hunts).toBe(1); m.night.wallClock.now = () => Date.now();
   }, 180_000);
+  it('fills up again where no army is any more, with some that are seen nowhere else', () => {
+    const { WILD_KINDS, wildTile, THE_GROUND } = m.f, back = new Set(WILD_KINDS.filter((k) => k.way === 'back').map((k) => k.id)); let theirs = 0, ours = 0, rare = 0;
+    for (let i = -14; i < 14; i++) for (let j = -12; j < 8; j++) { const a = wildTile(i, j, false, THE_GROUND), b = wildTile(i, j, false, THE_GROUND, true); expect(b.slice(0, a.length).map((g) => g.id)).toEqual(a.map((g) => g.id)); theirs += a.reduce((s, g) => s + g.ones.length, 0); ours += b.reduce((s, g) => s + g.ones.length, 0); rare += b.filter((g) => back.has(g.kind.id)).length; expect(a.some((g) => back.has(g.kind.id))).toBe(false); }
+    expect(ours).toBeGreaterThan(theirs * 1.25); expect(rare).toBeGreaterThan(10);
+  });
+  it('has meat, bones and what it is made of on it, thinly, and the stores take it', async () => {
+    const { wildSpoils } = await import('../src/world/frontline/wild/spoils.ts'), { mulberry32, ENEMIES } = m.s, rng = mulberry32(3);
+    const of = (id: string, level = 14): Record<string, number> => { const sum: Record<string, number> = {}; for (let i = 0; i < 400; i++) for (const [g, n] of Object.entries(wildSpoils({ def: ENEMIES[`front:wild_${id}` as never], level, credit: new Set([1]), move: { x: -800, z: 200 } } as never, rng))) sum[g] = (sum[g] ?? 0) + n / 400; return sum; };
+    const goat = of('tide_goat'); expect(goat.game_meat).toBeGreaterThan(0.4); expect(goat.game_meat).toBeLessThan(1.2); expect(goat.beast_bone).toBeGreaterThan(0.1);
+    expect(Object.keys(of('grass_widow'))).toEqual([m.f.frontMaterial('fibre', 1, 'f_longgrass').id]); expect(of('good_wood')[m.f.frontMaterial('timber', 1, 'f_longgrass').id]).toBeGreaterThan(2.5);
+    expect(m.f.asGood('game_meat', undefined)).toEqual({ good: 'grain', pieces: 3 }); expect(m.f.asGood('camp_roast', undefined)).toBeNull();
+  });
   it('tells whoever wants hides where the next herd is, and that herd is there', () => {
     m.night.wallClock.now = () => NOON; const g = game(), { x, z } = m.f.FRONT_PLAN.portal, hide = m.f.frontMaterial('hide', 0, m.s.regionAt(x, z)).id, at = m.life.herdFor([hide], x, z, 60)!; expect(at).not.toBeNull();
     g.step(100); g.to(at.x, at.z); g.step(4000); expect(g.wild(40).filter((e) => m.crafts.hideOf(e.def, e.level, m.s.regionAt(at.x, at.z))?.id === hide).length).toBeGreaterThanOrEqual(3); m.night.wallClock.now = () => Date.now();

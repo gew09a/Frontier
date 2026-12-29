@@ -4,6 +4,7 @@ import { FIND_SPOILS } from '../finds/beasts.ts';
 import { FIND_GOODS } from '../finds/goods.ts';
 import { BOOKS } from '../realm/books.ts';
 import { RARES } from '../frontline/gear/marks/stuff.ts';
+import { FIELD_GOODS } from '../frontline/wild/takings.ts';
 import { RIDE, STEEDS } from '../riding.ts';
 import type { Rng } from '../rng.ts';
 import { AT_HOME } from '../which.ts';
@@ -54,6 +55,7 @@ const list: GoodDef[] = [
   ...STEEDS.map((h) => good(h.good, h.name, 'horse', h.desc, h.price, 0, { t: 'ride', body: h.body }, RIDE.level)),
   ...BOOKS.flatMap((b) => Object.values(b.goods)), ...FIND_GOODS, ...MATERIAL_GOODS, ...RECIPE_GOODS,
   ...(AT_HOME ? [] : RARES.map((r) => good(r.id, r.name, 'rare', r.desc, 0, 90))),
+  ...(AT_HOME ? [] : FIELD_GOODS.map((g) => good(g.id, g.name, g.kind, g.desc, 0, 3, g.eat ? { t: 'eat', share: g.eat } : undefined))),
 ];
 export const GOODS: Readonly<Record<string, GoodDef>> = Object.fromEntries(list.map((g) => [g.id, g]));
 export const GOOD_IDS = list.map((g) => g.id);

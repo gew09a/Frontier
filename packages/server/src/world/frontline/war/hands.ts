@@ -1,6 +1,6 @@
 import { WORLD_ABILITIES, type AbilityDef, type FrontClientMsg, type InteractMeta } from '@frontier/shared';
 import { MATERIALS } from '@frontier/shared/crafts';
-import { BUILD_MS, DEEDS, WAR, goodFrom, hoursIn, isOurs, mainGate, nextPlot, nodeOf, ringAt, total, whyNotPlant, type NodeDef, type NodeId, type PlotKind } from '@frontier/shared/frontline';
+import { BUILD_MS, DEEDS, WAR, asGood, hoursIn, isOurs, mainGate, nextPlot, nodeOf, ringAt, total, whyNotPlant, type NodeDef, type NodeId, type PlotKind } from '@frontier/shared/frontline';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { grantXp } from '../../../sim/combat/progression.ts';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
@@ -108,7 +108,7 @@ export function askedOf(zone: Zone, p: PlayerEntity, msg: FrontClientMsg): boole
     thank(f, p, 'spare', r.node, Math.round(8 + h * 12));
     return true;
   }
-  const m = MATERIALS[msg.id], as = m && goodFrom(m), have = p.inv.goods[msg.id] ?? 0, room = as ? Math.floor(WAR.goods.most * 2 - (n.goods[as.good] ?? 0)) : 0, units = as ? Math.min(Math.floor(Math.min(msg.n, have) / as.pieces), room) : 0;
+  const as = asGood(msg.id, MATERIALS[msg.id]), have = p.inv.goods[msg.id] ?? 0, room = as ? Math.floor(WAR.goods.most * 2 - (n.goods[as.good] ?? 0)) : 0, units = as ? Math.min(Math.floor(Math.min(msg.n, have) / as.pieces), room) : 0;
   if (!as) { refuse(p, 'Nobody here knows what to do with that.'); return true; }
   if (units < 1) { refuse(p, room < 1 ? `They have more ${as.good} here than they can stack.` : `It takes ${as.pieces} of those to be worth carrying in.`); return true; }
   p.inv = changePurse(p.inv, 0, { [msg.id]: -units * as.pieces }); sendInventory(p);

@@ -13,21 +13,23 @@ export interface WildKind extends WildRow {
   /** Lies in the ground, and is not seen before it gets up. */ readonly buried: boolean;
 }
 /**
- * How much one of a group is of what one alone would be: all of them come together, so three of them are one and a half, and five not quite two.
- * Somebody whose gear is as good as they are beats one, sweats against a pack, and is glad of company for more.
+ * Everything out here is made for a number of people, as the war is: single beasts, what is small and what lies in wait for one, a pack for two, a
+ * giant for two or three. (Great ones for 5 to 10 and caves for one to three: great.ts, caves.) Of a group all come together, so one of them is so
+ * much less than one alone would be.
  */
-const ONE = { tough: 1.02, fierce: 0.92 }, MANY = { tough: 0.62, fierce: 0.72 };
+export const MADE_FOR: Readonly<Record<WildRow['way'], number>> = { herd: 1, flock: 1, swarm: 1, lone: 1, ambush: 1, water: 1, stones: 1.4, back: 1.4, pack: 2, giant: 2.5 };
+const ONE = { tough: 1.02, fierce: 0.92 }, MANY = { tough: 0.62, fierce: 0.72 }, /** Two people do twice as much, but only one of them is bitten at a time. */ PEOPLE = { tough: 0.9, fierce: 0.6 };
 const shareOf = (r: WildRow): { tough: number; fierce: number } => {
   if (r.way === 'herd' || r.way === 'flock') return { tough: r.way === 'flock' ? 0.5 : 0.78, fierce: 0.62 };
-  if (r.way === 'giant') return { tough: 1.25, fierce: 0.95 };
-  const n = (r.n[0] + r.n[1]) / 2;
-  // What is small is made small by its kind already (archetypes.ts).
+  const n = (r.n[0] + r.n[1]) / 2, people = MADE_FOR[r.way] * (r.way === 'pack' && n < 2 ? 0.75 : 1), more = { tough: people ** PEOPLE.tough, fierce: people ** PEOPLE.fierce };
+  // Its rank has made a giant large already (archetypes.ts), and what is small is made small by its kind.
+  if (r.way === 'giant') return { tough: more.tough * 0.55, fierce: more.fierce * 0.62 };
   if (r.draft.kind === 'swarm') return { tough: 0.85, fierce: Math.min(1, 3 / n) };
-  return { tough: ONE.tough / n ** MANY.tough, fierce: ONE.fierce / n ** MANY.fierce };
+  return { tough: (more.tough * ONE.tough) / n ** MANY.tough, fierce: (more.fierce * ONE.fierce) / n ** MANY.fierce };
 };
 export const WILD_KINDS: readonly WildKind[] = WILD_ROWS.map((r) => {
   const life = kindOfBody({ id: 'boar', body: r.draft.body });
-  return { ...r, enemy: `front:wild_${r.id}` as const, mild: r.way === 'herd' || r.way === 'flock', more: r.way === 'giant' ? 8 : r.when === 'night' ? 8 : 0, buried: r.way === 'ambush' && (life === 'worm' || life === 'dead') };
+  return { ...r, enemy: `front:wild_${r.id}` as const, mild: r.way === 'herd' || r.way === 'flock', more: r.way === 'giant' || r.way === 'back' ? 8 : r.when === 'night' ? 8 : 0, buried: r.way === 'ambush' && (life === 'worm' || life === 'dead') };
 });
 export const WILD_FOES = Object.fromEntries(WILD_KINDS.map((k) => {
   const s = shareOf(k);

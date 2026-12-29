@@ -28,7 +28,7 @@ const PARTS: readonly (readonly Part[])[] = (() => { const out: Part[][] = [], g
 /** Under this much power somebody has only just come through: herds, small things and the odd stray, and nothing that comes in a pack. */
 const GENTLE = 97;
 /** How far apart they stand, how far they stray, by the way they live. */
-const HOW: Readonly<Record<WildWay, readonly [apart: number, roam: number]>> = { herd: [3.3, 12], pack: [2.6, 11], swarm: [1.9, 6], flock: [2.6, 5], lone: [4, 14], ambush: [8, 2], water: [4.5, 5], stones: [3, 5], giant: [0, 16] };
+const HOW: Readonly<Record<WildWay, readonly [apart: number, roam: number]>> = { herd: [3.3, 12], pack: [2.6, 11], swarm: [1.9, 6], flock: [2.6, 5], lone: [4, 14], ambush: [8, 2], water: [4.5, 5], stones: [3, 5], giant: [0, 16], back: [4, 13] };
 /** A pack lies so far from its herd: near enough to go for it, and far enough that whoever takes a goat has only the goat. */
 const HUNTS_M = [25, 30] as const;
 
@@ -58,8 +58,13 @@ function gather(id: string, kind: WildKind, at: { x: number; z: number }, share:
   return ones.length > 0 ? { id, x: at.x, z: at.z, kind, ones } : null;
 }
 
-/** Who lives in this tile, by day or by night. The names of whoever is there at both times are the same, so nobody is born again at dusk. */
-export function wildTile(i: number, j: number, night: boolean, g: Ground): readonly WildGroup[] {
+/** Where no army is any more, the country fills up: so often one more herd or swarm in a tile, and so often somebody who had gone for good. */
+const AGAIN = { more: 0.45, back: 0.3 } as const;
+/**
+ * Who lives in this tile, by day or by night. The names of whoever is there at both times are the same, so nobody is born again at dusk.
+ * `ours`: the place it belongs to is secured; then there are more of them, and some that are seen nowhere else.
+ */
+export function wildTile(i: number, j: number, night: boolean, g: Ground, ours = false): readonly WildGroup[] {
   const bi = Math.floor(i / 2), bj = Math.floor(j / 2), order = PARTS[hashString(`square ${bi} ${bj}`) % PARTS.length]!, part = order[(i - bi * 2) + (j - bj * 2) * 2]!, out: WildGroup[] = [];
   const rng = mulberry32(hashString(`wild ${i} ${j}`)), dark = mulberry32(hashString(`wild ${i} ${j} ${night ? 'night' : 'day'}`));
   const put = (tag: string, ways: readonly WildWay[], from: () => number, o: { share?: number; near?: { x: number; z: number }; ok?: (x: number, z: number) => boolean } = {}): WildGroup | null => {
@@ -85,6 +90,11 @@ export function wildTile(i: number, j: number, night: boolean, g: Ground): reado
     const wet = (x: number, z: number): boolean => { for (let q = 0; q < 8; q++) if (g.wet(x + sin(q * 0.785) * 11, z + cos(q * 0.785) * 11)) return true; return false; };
     const pond = put('wet', ['water'], dark, { ok: wet });
     if (!pond) { put('deep', ['ambush'], dark); const more = rng(); if (more < 0.7) put('some', more < 0.25 ? ['flock'] : ['swarm'], rng); } else if (rng() < 0.3) put('some', ['flock'], rng);
+  }
+  if (ours) {
+    const again = mulberry32(hashString(`wild ${i} ${j} ours`));
+    if (again() < AGAIN.more) put('more', again() < 0.6 ? ['herd'] : ['swarm'], again, { share: 0.7 });
+    if (again() < AGAIN.back) put('back', ['back'], again, { ok: (x, z) => g.power(x, z) >= GENTLE });
   }
   return out;
 }
