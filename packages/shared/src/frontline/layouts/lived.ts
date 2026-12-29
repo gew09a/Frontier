@@ -14,10 +14,10 @@ export interface Lived { readonly o: Pt & { yaw: number }; /** Room it has. */ r
 const yard = (s: Desk, x: number, z: number, r: number, grade: number, when: When): void => { s.yards.push({ it: { x, z, r, grade }, when }); };
 
 /** Beaten by feet and by no plan: from here to there, round whatever stands in between. */
-export function path(s: Desk, a: Pt, b: Pt, solid: readonly Box[], w = 1.2, when: When = () => true): void {
+export function path(s: Desk, a: Pt, b: Pt, solid: readonly Box[], w = 1.2, when: When = () => true, grade = 0.35): void {
   const L = far(a, b); if (L < 3.5) return; const nx = (b.z - a.z) / L, nz = -(b.x - a.x) / L, on = (t: number, k: number): Pt => { const q = 4 * t * (1 - t) * k * L; return { x: a.x + (b.x - a.x) * t + nx * q, z: a.z + (b.z - a.z) * t + nz * q }; }, first = s.rng() < 0.5 ? 1 : -1;
   let best = 0.1 * first, least = Infinity; for (const m of [0.08, -0.08, 0.17, -0.17, 0.28, -0.28, 0.42, -0.42]) { let cost = Math.abs(m) * 3; for (let t = 0.08; t < 0.95; t += 0.07) { const p = on(t, m * first); if (solid.some((q) => beyondBox(q, p.x, p.z) < 0.7)) cost += 2; if (depthAt(p.x, p.z) > 0.15) cost += 4; } if (cost < least) { least = cost; best = m * first; } }
-  const n = Math.max(2, Math.round((L * (1 + best * best * 2)) / 1.7)); for (let i = 0; i <= n; i++) { const p = on(i / n, best); if (contRoadDistance(p.x, p.z) < -0.4 || depthAt(p.x, p.z) > 0.1) continue; yard(s, p.x + s.dice(-0.3, 0.3), p.z + s.dice(-0.3, 0.3), w * s.dice(0.78, 1.3), 0.35, when); }
+  const n = Math.max(2, Math.round((L * (1 + best * best * 2)) / 1.7)); for (let i = 0; i <= n; i++) { const p = on(i / n, best); if (contRoadDistance(p.x, p.z) < -0.4 || depthAt(p.x, p.z) > 0.1) continue; yard(s, p.x + s.dice(-0.3, 0.3), p.z + s.dice(-0.3, 0.3), w * s.dice(0.78, 1.3), grade, when); }
 }
 /** Where many stand and few in the same place: a middle, and lobes toward wherever they come from. */
 export function trampled(s: Desk, o: Pt, r: number, toward: readonly Pt[], grade = 0.38, when: When = () => true): void {
