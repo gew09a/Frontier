@@ -1,5 +1,5 @@
-import { ABILITIES, RANK_NAMES, ranksOf } from '@frontier/shared';
-import { KITS, KNACKS } from '@frontier/shared/frontline';
+import { ABILITIES, AT_HOME, RANK_NAMES, ranksOf } from '@frontier/shared';
+import { KITS, KNACKS, lessonOf, plainOf } from '@frontier/shared/frontline';
 import { animate, div, shownOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { describe, myView } from '../logic/abilityText.ts';
@@ -43,13 +43,15 @@ export function createFeats(ui: Ui, top: HTMLElement, /** In the second world a 
     const many = queue.length > 2 ? queue.splice(0) : null, next = many ? many.at(-1)! : queue.shift()!, knack = KNACKS[next.abil], def = ABILITIES[knack ? KITS[knack.kit].pair[1] : next.abil];
     if (!def) return;
     const better = !many && next.rank > 1;
+    // The second world: what nobody has taught me I have come upon, and that is what it looks like.
+    const found = AT_HOME || many || knack ? undefined : lessonOf(plainOf(def.classId, def.id))?.found?.text;
     now_ = { ...next, since: now, until: now + (better || many || knack ? RANK_MS : news ? FRONT_MS : MOST_MS), done: false };
     foot = '';
     plate.el.classList.remove('is-done');
     plate.art.className = `feat__art ${iconClass('ab', def.id)}`;
-    plate.tag.textContent = many ? `${many.length} new abilities` : knack ? `You know it now: ${KITS[knack.kit].name}` : better ? 'You have got better at it' : 'New ability';
+    plate.tag.textContent = many ? `${many.length} new abilities` : knack ? `You know it now: ${KITS[knack.kit].name}` : better ? 'You have got better at it' : found ? 'You have come upon something' : 'New ability';
     plate.name.textContent = many ? 'More than one can count' : knack ? knack.name : better && ranksOf(def) > 1 ? `${def.name} ${RANK_NAMES[next.rank]}` : def.name;
-    plate.text.textContent = many ? 'They wait in your book of abilities.' : knack ? knack.text : describe(def, myView(state));
+    plate.text.textContent = many ? 'They wait in your book of abilities.' : knack ? knack.text : found ?? describe(def, myView(state));
     shown(true);
     animate(plate.el, ui.calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, translate: '0 -26px', scale: 0.94 }, { opacity: 1, translate: '0 4px', scale: 1.01, offset: 0.7 }, { opacity: 1, translate: '0 0', scale: 1 }], 300, 'ease-out');
     if (!ui.calm) animate(plate.art, [{ filter: 'brightness(2.4)' }, { filter: 'none' }], 900);

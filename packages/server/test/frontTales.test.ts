@@ -87,7 +87,7 @@ function reach(g: Game, t: TaleDef, goal: TaleGoal, i: number): void {
     }
     case 'war': {
       const id = goal.node ?? t.front!.node, helped = () => { m.st.lendHand(g.f, id, [g.p]); };
-      if (goal.act === 'did') { m.did.did(g.zone, g.p, goal.what!, undefined, goal.count); break; }
+      if (goal.act === 'did') { if (goal.kinds) for (let n = 0; n < goal.count; n++) m.did.did(g.zone, g.p, goal.what!, `kind${n}`); else m.did.did(g.zone, g.p, goal.what!, undefined, goal.count); break; }
       if (goal.act === 'hall') { for (const fn of m.halls.ON_HALL) fn(g.zone, g.p, goal.hall!, 0); break; }
       if (goal.act === 'trouble') { const h = m.trouble.troubleIn(g.zone)!, o = h.q.list.find((x) => x.place === goal.wild)!; for (const fn of m.trouble.ON_TROUBLE) fn(g.zone, g.p, o.kind, o.stage, o.place); m.begin.doTrouble(h, { t: 'end', id: o.id }); break; }
       if (goal.act === 'horn') { const n = g.f.war.nodes[m.f.FRONT_HOME.id]; n.garrison = 9; g.to(m.f.FRONT_HOME.banner.x + 6, m.f.FRONT_HOME.banner.z + 6); g.f.hornAt.clear(); m.horn.blowHorn(g.f, g.p); g.step(1200); break; }
