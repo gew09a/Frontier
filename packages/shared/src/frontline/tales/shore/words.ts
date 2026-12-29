@@ -49,8 +49,8 @@ export const WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
     },
     camps: {
       name: 'What the Grass Is For', calls: 'If the grass moves and there\'s no wind, hit it!',
-      text: 'They don\'t guard the meadow. They lie in it, and wait until you\'ve gone past. Two camps, eight men.\n\nBreak both of them. Look where you tread. It might be looking back.',
-      wait: 'One camp by the road, one up behind. I can see both. That\'s my whole trouble.',
+      text: 'They don\'t guard the meadow. They lie in it, and wait until you\'ve gone past. {n} camps, and I only ever see the smoke.\n\nBreak all {n} of them. Look where you tread. It might be looking back.',
+      wait: 'One by the road, and the others further in. I can see all of them. That\'s my whole trouble.',
       done: 'It\'s quiet. You can hear the grass. I\'d forgotten that it does that.',
     },
     captain: {

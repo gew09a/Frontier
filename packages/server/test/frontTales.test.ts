@@ -136,6 +136,10 @@ function play(g: Game, t: TaleDef): void {
 }
 
 describe('every quest there is', () => {
+  it('counts no other camps in words than there are', () => {
+    const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six'], bad = m.f.FRONT_TALES.flatMap((t) => { const g = t.goals.find((q) => q.t === 'war' && q.act === 'camp'); if (!g || !/:camps_/.test(t.id)) return []; const n = m.f.nodeOf(m.f.FRONT_PLAN, t.front!.node).camps.length, said = [...`${t.text} ${t.wait}`.toLowerCase().matchAll(/\b(one|two|three|four|five|six|both) (?:of the |of their )?camps?\b/g)].map((x) => (x[1] === 'both' ? 2 : words.indexOf(x[1]!))).filter((k) => k > 1); return said.some((k) => k !== n) ? [`${t.id} says ${said.join()}, there are ${n}`] : []; });
+    expect(bad).toEqual([]);
+  });
   it('leads to nothing that lies under a wall', () => {
     const g = game(), col = g.zone.collision, bad = m.stuff.CRAFT_NODES.filter((q) => q.zone === 'continent' && !Array.from({ length: 16 }, (_, i) => (i / 8) * Math.PI).some((a) => !m.s.lineOfSightBlocked(col, q.x + Math.sin(a) * 1.5, q.z + Math.cos(a) * 1.5, q.x, q.z)));
     expect(bad.map((q) => `${q.id} at ${q.x}, ${q.z}`)).toEqual([]);
