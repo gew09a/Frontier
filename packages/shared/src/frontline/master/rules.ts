@@ -49,9 +49,8 @@ export function placeOfOrder(plan: FrontPlan, o: Order): NodeId | null { switch 
 
 // ── What he may do ──────────────────────────────────────────────────────────────
 
-const force = (w: War): number => 1 + Math.max(0, w.online - 2) * WAR.troops.perPerson;
 /** Men who could set out from there, with those left at home who always stay. */
-export const meansAt = (w: War, id: NodeId): number => (w.nodes[id].phase === 'enemy' ? Math.max(0, Math.floor(((w.budget[id] ?? 0) - MASTER.home) * force(w) + 1e-6)) : 0);
+export const meansAt = (w: War, id: NodeId): number => (w.nodes[id].phase === 'enemy' ? Math.max(0, Math.floor((w.budget[id] ?? 0) - MASTER.home + 1e-6)) : 0);
 export const mostMen = (w: War): number => lastThatFits(MASTER.men, w.online).most;
 const HEAVY: ReadonlySet<Order['type']> = new Set(['lieutenant', 'siege', 'night', 'raid', 'rift', 'aim']);
 /** Everything that speaks against it, in sentences for whoever decides. Empty: it can be done. `beginning`: it has been said yes to and is about to begin. */

@@ -31,6 +31,11 @@ export interface NodeDef {
 }
 /** A road between two nodes, from yard to yard. Wagons follow it point by point. Its ends may lie in two lands: then it is a gate. */
 export interface WayDef { a: NodeId; b: NodeId; points: readonly (readonly [x: number, z: number])[] }
+/**
+ * A picket: a few tents beside a road between two places, about 25 in a land. No place of its own: nobody builds there, and it belongs to the place it is `near`, out of which
+ * it is manned again. Whoever has it has the road. A land that does not say where they are gets them laid along its ways (pickets.ts).
+ */
+export interface PicketDef extends Spot { /** `p_<n>`, for ever, as with a node. */ id: string; near: NodeId; /** The two ends of its road; left out: the road nearest to it. */ way?: readonly [NodeId, NodeId]; r: number }
 /** What lies between the nodes. */
 export interface WildDef extends Spot { id: string; kind: 'den' | 'cache' | 'ruin' | 'rift'; near: NodeId; r: number }
 /** What stands by a road from before the war, halfway between two nodes. `kind`: of the building kit. */
@@ -45,9 +50,10 @@ export interface LandDef {
   countries: readonly CountryDef[];
   nodes: readonly NodeDef[]; /** Between its own nodes. */ ways: readonly WayDef[]; wilds: readonly WildDef[]; wayside: readonly WaysideDef[];
   /** Ways out of it: `a` is a node of this land, `b` one of another. Told once, by the land that lies nearer to the portal. */ gates: readonly WayDef[];
+  /** Left out: laid along its ways by rule. */ pickets?: readonly PicketDef[];
 }
-/** The theatre: every land there is, in the order in which one comes to them, and all of their nodes, ways (with the gates) and wilds in one list each. Made by `theatre`. */
-export interface FrontPlan { lands: readonly LandDef[]; nodes: readonly NodeDef[]; ways: readonly WayDef[]; wilds: readonly WildDef[]; /** Where whoever is new stands. */ start: Spot; portal: Spot }
+/** The theatre: every land there is, in the order in which one comes to them, and all of their nodes, ways (with the gates), wilds and pickets in one list each. Made by `theatre`. */
+export interface FrontPlan { lands: readonly LandDef[]; nodes: readonly NodeDef[]; ways: readonly WayDef[]; wilds: readonly WildDef[]; pickets: readonly PicketDef[]; /** Where whoever is new stands. */ start: Spot; portal: Spot }
 
 export type Phase = 'enemy' | 'contested' | 'staging' | 'front' | 'pacified';
 /** Of friendly ground: tents, a palisade, stone. 0 where there is nothing yet. */
@@ -68,6 +74,6 @@ export type LandMode = 'far' | 'war' | 'rest';
 export interface LandState {
   /** 0 to 100: how much they have understood there. */ alert: number; /** Since when its main place is ours. */ wonAt: number | null;
   mode: LandMode; /** Since when it has been so. */ since: number;
-  /** When it was last reckoned: lands without a front are looked at once a minute. */ tendedAt: number; /** From when on the next column may come to it out of the land ahead. */ columnAt: number;
+  /** When it was last reckoned: lands without a front are looked at once a minute. */ tendedAt: number; /** Men who have gathered to take back what is lost (WAR.press), and until when none of them sets out. */ wrath: number; restUntil: number;
 }
-export interface WarState { nodes: Record<NodeId, NodeState>; lands: Record<LandId, LandState>; convoys: Convoy[]; /** Troops left to the enemy, by node. */ budget: Partial<Record<NodeId, number>>; now: number; next: number }
+export interface WarState { nodes: Record<NodeId, NodeState>; lands: Record<LandId, LandState>; convoys: Convoy[]; /** What is left of their force, by node (size.ts): it goes down with every man who falls. */ budget: Partial<Record<NodeId, number>>; now: number; next: number }

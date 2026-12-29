@@ -1,8 +1,11 @@
+import { layPickets } from './pickets.ts';
+import { placeOf } from './places/types.ts';
+import { PLACE_SIZE, type SizeOf } from './size.ts';
 import { landOf, type FrontPlan, type LandDef, type LandId, type NodeDef, type NodeId, type Spot } from './types.ts';
 
 /** Many lands as one plan, and whatever one may ask of it. Nobody else needs to know how many there are, or which. */
 export function theatre(lands: readonly LandDef[], start: Spot, portal: Spot): FrontPlan {
-  return { lands, start, portal, nodes: lands.flatMap((l) => l.nodes), ways: [...lands.flatMap((l) => l.ways), ...lands.flatMap((l) => l.gates)], wilds: lands.flatMap((l) => l.wilds) };
+  return { lands, start, portal, nodes: lands.flatMap((l) => l.nodes), ways: [...lands.flatMap((l) => l.ways), ...lands.flatMap((l) => l.gates)], wilds: lands.flatMap((l) => l.wilds), pickets: lands.flatMap((l) => l.pickets ?? layPickets(l, lands)) };
 }
 interface Table { nodes: Map<NodeId, NodeDef>; lands: Map<LandId, LandDef>; ids: readonly NodeId[]; steps: Map<LandId, number>; ahead: Map<LandId, LandDef[]> }
 const tables = new WeakMap<FrontPlan, Table>();
@@ -31,5 +34,7 @@ export const aheadOf = (plan: FrontPlan, land: LandId): readonly LandDef[] => ta
 export const depthOf = (plan: FrontPlan, id: NodeId): number => stepOf(plan, landOf(id)) * 4 + nodeOf(plan, id).ring;
 /** Where the portal stands. */
 export const homeOf = (plan: FrontPlan): NodeDef => plan.nodes.find((n) => n.ring === 0)!;
+/** How large a place is, in numbers that never change (size.ts). */
+export const placeSize = (n: Pick<NodeDef, 'place' | 'ring'>): SizeOf => PLACE_SIZE[placeOf(n)];
 /** The main place of a land: with it the land falls. */
 export const isSeat = (n: Pick<NodeDef, 'ring'>): boolean => n.ring === 4;
