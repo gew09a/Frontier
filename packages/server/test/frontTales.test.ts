@@ -117,6 +117,13 @@ function play(g: Game, t: TaleDef): void {
 }
 
 describe('every quest there is', () => {
+  it('leads whoever wants something rare to the camps before a captain, and to him when they are gone', () => {
+    const g = game(), goal = m.s.TALES['tale:shore:keepsake' as keyof typeof m.s.TALES]!.goals[0]! as Parameters<typeof m.f.placeOfWar>[0], lead = () => m.f.placeOfWar(goal, m.f.frontNow(), g.f.plan.portal)!;
+    const near = [...g.f.plan.nodes].filter((n) => n.lord).sort((a, b) => Math.hypot(a.captain.x - g.f.plan.portal.x, a.captain.z - g.f.plan.portal.z) - Math.hypot(b.captain.x - g.f.plan.portal.x, b.captain.z - g.f.plan.portal.z))[0]!;
+    expect(near.camps.some((c) => Math.hypot(c.x - lead().x, c.z - lead().z) < 2)).toBe(true);
+    node(g, near.id, 'camps'); expect(Math.hypot(near.captain.x - lead().x, near.captain.z - lead().z)).toBeLessThan(2);
+  });
+
   it('says what it wants, short enough to be read', () => {
     const words = (t: string) => t.split(/\s+/).length, bad: string[] = [];
     for (const t of m.f.FRONT_TALES) {

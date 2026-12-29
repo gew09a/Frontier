@@ -103,8 +103,11 @@ export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }):
     // Where there is somebody to be fought: that is what one blows it for. Without anybody left, at the nearest banner of ours.
     case 'horn': { const camps = NODES.flatMap((o) => (isHeld(v, o.id) ? [] : o.camps.filter((_, i) => v.nodes[o.id].camps[i]! > 0))), near = nearest(camps); return near ? at(near, 40) : at(nearest(NODES.filter((o) => isHeld(v, o.id)).map((o) => o.banner))!, 20); }
     case 'cache': { const w = FRONT_PLAN.wilds.find((o) => o.id === g.wild); return w ? at(w, w.r) : null; }
-    // Whoever commands somewhere keeps one. When nobody of theirs is left, there are the caches.
-    case 'rare': { const at0 = nearest(NODES.filter((o) => o.lord && !isHeld(v, o.id) && v.nodes[o.id].cap !== 'dead').map((o) => o.captain)) ?? nearest(FRONT_PLAN.wilds.filter((o) => o.kind === 'cache')); return at0 ? at(at0, 16) : null; }
+    // Whoever commands somewhere keeps one, and he comes out when his camps are gone: to them first. When nobody of theirs is left, there are the caches.
+    case 'rare': {
+      const boss = NODES.filter((o) => o.lord && !isHeld(v, o.id) && v.nodes[o.id].cap !== 'dead').reduce<NodeDef | undefined>((a, b) => (a && far(a.captain) <= far(b.captain) ? a : b), undefined); if (boss) return placeOfWar({ ...g, node: boss.id, act: 'captain' }, v, from);
+      const chest = nearest(FRONT_PLAN.wilds.filter((o) => o.kind === 'cache')); return chest ? at(chest, 16) : null;
+    }
     case 'trouble': { const w = FRONT_PLAN.wilds.find((o) => o.id === g.wild); return w && v.trouble.some((o) => o.place === w.id) ? at(w, w.r) : null; }
     // Its door. Once it has been gone through, whatever is behind it knows the way.
     case 'hall': { const h = hallById(g.hall!); return h ? at(h.at, 5) : null; }
