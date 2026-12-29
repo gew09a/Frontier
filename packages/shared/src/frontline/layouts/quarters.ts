@@ -131,7 +131,11 @@ export function* quarters(s: Desk, ring: Ring): Generator<void, Quarters | null>
   lobes.forEach((o, quarter) => {
     s.part(`odds:${quarter}`); const theme: Theme = THEMES[o.theme]; for (let i = 0, k = 0; i < 70 && k < Math.round(o.r / (core ? 4 : 5)); i++) { const p = round(o, s.rng() * TAU, Math.sqrt(s.rng()) * o.r * 0.92), yaw = s.rng() * TAU; if (laneAt(p.x, p.z).edge < 1.3 || contRoadDistance(p.x, p.z) < 3.4 || lobeAt(lobes, p.x, p.z) !== quarter || !inside(ring.line, p.x, p.z) || !free(p.x, p.z, 1.5) || depthAt(p.x, p.z) > 0.05) continue; odds.push({ ...p, yaw, kind: theme.odds[k % theme.odds.length]! as StructureKind }); s.keep(p.x, p.z, 1.3); k++; }
   });
-  // ── Fields, outside, where the ground is still theirs. ──
-  s.part('fields'); const fields: (Pt & { yaw: number })[] = [], out = core ? core.R + 10 : reach * 0.8; for (let i = 0; i < 200 && fields.length < want.fields; i++) { const p = round(heart, s.rng() * TAU, out * s.dice(1, 1.45)), yaw = s.rng() * TAU; if (inside(ring.line, p.x, p.z) || toLine(ring.line, p.x, p.z) < 12 || contRoadDistance(p.x, p.z) < 9 || !free(p.x, p.z, 7) || !dry(p.x, p.z, 6)) continue; fields.push({ ...p, yaw }); s.keep(p.x, p.z, 6.6); }
+  // ── Fields, round it and beyond the wall, where the ground is still theirs: strips side by side, as they were given out. ──
+  s.part('fields'); const fields: (Pt & { yaw: number })[] = [], out = core ? core.R * core.rows + 9 : reach * 0.8, most = core ? core.R * 1.5 : reach * 1.16;
+  for (let i = 0; i < 260 && fields.length < want.fields; i++) {
+    const last = fields.at(-1), next = last && i % 4 ? { ...by(last, i % 2 ? 11.8 : -11.8, 0), yaw: last.yaw } : { ...round(heart, s.rng() * TAU, s.dice(out, most)), yaw: s.rng() * TAU }, d = far(next, heart);
+    if (d < out || d > most + 12 || toLine(ring.line, next.x, next.z) < 10 || contRoadDistance(next.x, next.z) < 8 || laneAt(next.x, next.z).edge < 6.5 || !free(next.x, next.z, 5.6) || !dry(next.x, next.z, 5.5)) continue; fields.push(next); s.keep(next.x, next.z, 5.6, 5.2, next.yaw);
+  }
   return { lobes, lanes, grounds, lots: [...lots, ...great], borders, towers, pens, odds, fields };
 }
