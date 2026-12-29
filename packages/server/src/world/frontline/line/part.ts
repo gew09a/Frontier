@@ -40,9 +40,10 @@ const reachOf = (s: Stretch): number => s.r + 46;
 
 /** The same number for the same squad: whoever is struck calls these, and nobody else (sim/combat/threat.ts). */
 const campNo = (s: Stretch, squad: SquadId): number => (s.x * 7919 + s.z * 104_729 | 0) * 8 + SQUAD_NO[squad];
+/** As strong as halfway between those who sit in the place behind it and those who are out on its roads. */
 function spawnsIn(f: FrontWar, s: Stretch, cx: number, cz: number, out: CellSpawn[]): void {
   const v = viewOf(f, s); if (!v || v.look === 'ruin') return;
-  const down = f.war.line!.stretches[s.id]?.fallen, tier: Tier = tierAt(f.plan, f.war, v.held), level = levelOf(f.plan, v.held, tier);
+  const down = f.war.line!.stretches[s.id]?.fallen, tier: Tier = tierAt(f.plan, f.war, v.held), level = (levelOf(f.plan, v.held, tier) + levelOf(f.plan, v.held, tier, 'scout')) / 2;
   for (const p of worksOf(s, v.held).posts) {
     if (p.from > v.step || Math.floor(p.x / CELL_M) !== cx || Math.floor(p.z / CELL_M) !== cz || down?.includes(p.man) || (p.squad === 'wall' && v.look !== 'whole' && v.look !== 'sally')) continue;
     const role = WHO[p.squad][p.man - FIRST[p.squad]]![tier > 0 ? 1 : 0], key = `${s.id}.${p.man}`, enemy = foeFor(role, level, luckOf(key)) as EnemyId;

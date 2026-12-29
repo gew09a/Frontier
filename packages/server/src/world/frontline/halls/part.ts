@@ -1,7 +1,6 @@
 import { DOORSTEP_M, DUNGEONS, dungeonDoors, isDungeon } from '@frontier/shared';
 import { HALL, HALLS, builtOf, hallYard, hallYardKey, lookOf, clearHall, dayOf, giftsNow, hallById, hallOf, hallsFrom, hallsGist, lifeOf, sayHall, tellOfHalls, tendHalls, wireHalls, type HallDef, type HallNews } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
-import { grantXp } from '../../../sim/combat/progression.ts';
 import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';
 import { setSafe } from '../../../sim/safe.ts';
 import { addEntity, setOut, type Zone } from '../../../sim/zone.ts';
@@ -60,13 +59,13 @@ function giveGifts(h: HallsHere): void {
 /** Whoever has fought for it to the end: those who did their share of the last fight, and are still there. */
 function ended(h: HallsHere, c: Copy, hall: HallDef): void {
   const { crew, who } = h.copies!.winners(c);
-  finishHall(h, hall, c.dungeon === hall.lives[1] ? 1 : 0, who, crew, c.zone);
+  finishHall(h, hall, c.dungeon === hall.lives[1] ? 1 : 0, who, crew);
 }
 /** `crew`: who gets something for it. */
-export function finishHall(h: HallsHere, hall: HallDef, life: 0 | 1, who: readonly string[], crew: readonly PlayerEntity[], where: Zone): void {
-  const r = clearHall(h.q, hall.id, { who, active: aboutIn(h), now: clockOf(h), life }), worth = r.news.some((n) => n.t === 'broken') ? HALL.deeds.broken : r.news.some((n) => n.t === 'quiet') ? HALL.deeds.quiet : r.news.some((n) => n.t === 'cleared' && n.counted) ? HALL.deeds.counted : HALL.deeds.again;
+export function finishHall(h: HallsHere, hall: HallDef, life: 0 | 1, who: readonly string[], crew: readonly PlayerEntity[]): void {
+  const r = clearHall(h.q, hall.id, { who, active: aboutIn(h), now: clockOf(h), life });
   takeHalls(h, r.halls, r.news);
-  for (const p of crew) { grantXp(where, p, worth, 'objective'); for (const tell of ON_HALL) tell(h.zone, p, hall.id, life); }
+  for (const p of crew) for (const tell of ON_HALL) tell(h.zone, p, hall.id, life);
 }
 
 /** Where its door leads this one to: the place as it is now, or, for whoever is still at it, the one he has begun. */

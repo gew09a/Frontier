@@ -1,4 +1,5 @@
-import { KITS, KIT_OF_ABILITY, KNACKS, MARK_TALENTS } from '@frontier/shared/frontline';
+import { KITS, KIT_OF_ABILITY, KNACKS, MARK_TALENTS, plainOf } from '@frontier/shared/frontline';
+import { whence } from '../frontline/whence.ts';
 import { schooling } from '../logic/schooling.ts';
 import { AT_HOME, ABILITIES, RANK_NAMES, TALENTS, ranksOf, type Ability, type PlayerAbilityDef } from '@frontier/shared';
 import { selfKeyOfEntry } from '../logic/barKeys.ts';
@@ -31,11 +32,11 @@ export function abilityTip(into: HTMLElement, ui: Ui, id: string, hint = '', vie
   if (by.length > 0) tipText(into, `Shaped by ${by.map((t) => TALENTS[t]?.name ?? KNACKS[t]?.name ?? MARK_TALENTS[t]?.name ?? t).join(', ')}`, 'is-gold');
   const kit = AT_HOME ? undefined : KIT_OF_ABILITY[id];
   if (kit) tipText(into, `${KITS[kit].name}: belongs to what you hold`, 'is-gold');
-  if (rank === 0 && !base.talent && !AT_HOME) { if (!kit) tipText(into, `Comes with rank ${base.levelReq}`, 'is-dim'); }
+  if (rank === 0 && !base.talent && !AT_HOME) { const w = whence(plainOf(base.classId, id), state); if (w) { tipText(into, w.where, 'is-gold'); if (w.wants) tipText(into, w.wants, 'is-dim'); } }
   else if (rank === 0 && !base.talent) {
     const lesson = slotLesson(base.classId, known, id, level);
     tipText(into, lesson?.t === 'now' ? 'Your trainer can teach you this now' : `Learn from your trainer at level ${lesson?.level ?? base.levelReq}`, lesson?.t === 'now' ? 'is-gold' : 'is-warn');
-  } else if (rank > 0 && base.talent) tipText(into, 'From your talents. It grows as you do', 'is-dim');
+  } else if (rank > 0 && base.talent) tipText(into, AT_HOME ? 'From your talents. It grows as you do' : 'From your talents', 'is-dim');
   else if (rank > 0) {
     const next = nextRank(base.classId, known, id);
     if (next) tipText(into, next.level <= level ? `Your trainer can teach you rank ${RANK_NAMES[next.rank]} now` : `Rank ${RANK_NAMES[next.rank]} from level ${next.level}`, next.level <= level ? 'is-gold' : 'is-dim');

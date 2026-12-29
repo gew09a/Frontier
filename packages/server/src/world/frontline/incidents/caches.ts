@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { CELL_M, INVENTORY_SIZE, WORLD_ABILITIES, basesFor, regionAt, rollItem, type InteractMeta, type ItemInstance } from '@frontier/shared';
 import type { Family } from '@frontier/shared/crafts';
-import { cacheRares, DEEDS, FRONT_WILDS, TOP_STRENGTH, frontMaterial, hoardOf, levelOf, rarityAt, weekOf, type Hoard, type WildDef } from '@frontier/shared/frontline';
+import { cacheRares, FRONT_WILDS, TOP_STRENGTH, frontMaterial, hoardOf, levelOf, rarityAt, weekOf, type Hoard, type WildDef } from '@frontier/shared/frontline';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
-import { grantXp } from '../../../sim/combat/progression.ts';
+import { did } from '../gear/did.ts';
 import { createNpc, type NpcEntity, type PlayerEntity } from '../../../sim/entities.ts';
 import { addLife, type CellFigure } from '../../../sim/regions.ts';
 import { emitAt, type Zone } from '../../../sim/zone.ts';
@@ -80,7 +80,7 @@ function open(zone: Zone, c: Caches, p: PlayerEntity, w: WildDef): void {
   p.inv = changePurse({ ...p.inv, bag: [...p.inv.bag, ...items] }, 0, goods);
   emitAt(zone, { e: 'loot', items, goods, from: 'quest' }, p.move.x, p.move.z, p.id); sendInventory(p);
   p.outbox.push({ t: 'notice', kind: 'info', text: 'Whoever put it up here never came back for it. You were quicker than he was, by some hundred years.' });
-  grantXp(zone, p, DEEDS.captain, 'discovery');
+  did(zone, p, 'cache', w.id);
   // What he has now is his only if the week is written down with it.
   if (f) together(f, [p]);
 }

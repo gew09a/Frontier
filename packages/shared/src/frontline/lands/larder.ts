@@ -3,8 +3,8 @@ import { land } from './laying.ts';
 
 /** The Larder: behind the High Seat, through a pass and down to an eastern sea. Green, fat, and all of it under the plough. */
 export const LARDER: LandDef = land({
-  id: 'larder', name: 'The Larder', blurb: 'So this is what the High Seat was sitting in front of. They have butter.', people: 'the Vhar', levels: [12, 16, 17, 18, 18], least: 1,
-  countries: [{ id: 'f_larder', name: 'The Larder', levels: [16, 19], blurb: 'Green down to the water, and somebody has mown it. One had almost forgotten that people do that.' }],
+  id: 'larder', name: 'The Larder', blurb: 'So this is what the High Seat was sitting in front of. They have butter.', people: 'the Vhar', power: { picket: [135, 145], post: [145, 150], works: [150, 160], village: [150, 160], warcamp: [160, 165], town: [165, 170] }, least: 1,
+  countries: [{ id: 'f_larder', name: 'The Larder', power: [140, 170], blurb: 'Green down to the water, and somebody has mown it. One had almost forgotten that people do that.' }],
   nodes: [
     { name: 'The Cutting', blurb: 'They cut a road through a mountain to get their cheese up. Think about that before you call them savages.', ring: 1, good: 'stone', mark: 'north_stones', place: 'post', lord: 'brannoch' },
     { name: 'Sour Mill', blurb: 'It grinds day and night. The miller has not noticed the war yet, or he has, and it is good for business.', ring: 2, good: 'grain', mark: 'stacked_hearths', place: 'works', lord: 'miller' },

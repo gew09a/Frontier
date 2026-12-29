@@ -9,6 +9,7 @@ import type { FrontPart } from './settle.ts';
 import { talesOfTheShore } from './tales/part.ts';
 import { newsForTheReturned } from './war/away.ts';
 import { bookOfTheWar, warOfTheShore } from './war/run.ts';
+import { wildOfTheShore } from './wild/part.ts';
 
 /** What the second world is made of on the server, in the order in which it is settled and runs. One line each. */
 export const PARTS: readonly FrontPart[] = [
@@ -16,6 +17,7 @@ export const PARTS: readonly FrontPart[] = [
   warOfTheShore,
   lineOfTheShore,
   gearOfTheShore,
+  wildOfTheShore,
   troubleOfTheShore,
   cachesOfTheShore,
   hallsOfTheShore,

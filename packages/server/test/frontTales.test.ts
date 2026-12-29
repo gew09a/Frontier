@@ -10,7 +10,7 @@ import type { FrontWar } from '../src/world/frontline/war/state.ts';
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
 const load = async () => ({
   s: await import('@frontier/shared'), f: await import('@frontier/shared/frontline'), land: await import('../src/world/land.ts'), world: await import('../src/sim/world.ts'), tele: await import('../src/sim/teleport.ts'), death: await import('../src/sim/combat/death.ts'),
-  inter: await import('../src/world/interact.ts'), talk: await import('../src/world/vale/talk.ts'), tales: await import('../src/world/vale/tales.ts'), gather: await import('../src/world/crafts/gather.ts'), halls: await import('../src/world/frontline/halls/state.ts'), part: await import('../src/world/frontline/halls/part.ts'), st: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), dev: await import('../src/dev/frontCommands.ts'), made: await import('../src/world/crafts/make.ts'), horn: await import('../src/world/frontline/war/horn.ts'), hands: await import('../src/world/frontline/war/hands.ts'), wild: await import('../src/world/frontline/gear/wild.ts'), caches: await import('../src/world/frontline/incidents/caches.ts'), boxes: await import('../../shared/src/realm/boxes.ts'), trouble: await import('../src/world/frontline/incidents/state.ts'), begin: await import('../src/world/frontline/incidents/run.ts'), ent: await import('../src/sim/entities.ts'), zone: await import('../src/sim/zone.ts'),
+  inter: await import('../src/world/interact.ts'), talk: await import('../src/world/vale/talk.ts'), tales: await import('../src/world/vale/tales.ts'), gather: await import('../src/world/crafts/gather.ts'), halls: await import('../src/world/frontline/halls/state.ts'), part: await import('../src/world/frontline/halls/part.ts'), st: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), dev: await import('../src/dev/frontCommands.ts'), made: await import('../src/world/crafts/make.ts'), did: await import('../src/world/frontline/gear/did.ts'), horn: await import('../src/world/frontline/war/horn.ts'), hands: await import('../src/world/frontline/war/hands.ts'), wild: await import('../src/world/frontline/gear/wild.ts'), caches: await import('../src/world/frontline/incidents/caches.ts'), boxes: await import('../../shared/src/realm/boxes.ts'), trouble: await import('../src/world/frontline/incidents/state.ts'), begin: await import('../src/world/frontline/incidents/run.ts'), ent: await import('../src/sim/entities.ts'), zone: await import('../src/sim/zone.ts'),
 });
 let m: Awaited<ReturnType<typeof load>>;
 beforeAll(async () => { m = await load(); m.land.installRealLand(); }, 120_000);
@@ -71,7 +71,8 @@ function reach(g: Game, t: TaleDef, goal: TaleGoal, i: number): void {
   // What he has with him already counts by itself.
   if (!open()) return;
   const at = g.wire(t.id)?.goals.find((o) => o.g === i);
-  if (goal.t !== 'use') expect(at, `${t.id}: the arrow has nowhere to go for "${goal.label}"`).toBeDefined();
+  // A night outside is wherever one likes.
+  if (goal.t !== 'use' && !(goal.t === 'war' && goal.what === 'night_out')) expect(at, `${t.id}: the arrow has nowhere to go for "${goal.label}"`).toBeDefined();
   if (at) expect(g.f.plan.nodes.some((n) => Math.hypot(n.x - at.x, n.z - at.z) < 700), `${t.id}: ${JSON.stringify(at)}`).toBe(true);
   switch (goal.t) {
     case 'talk': meet(g, goal.who!); if (goal.say) { const e = [...g.zone.npcs.values()].find((q) => q.person?.id === goal.who)!; m.talk.answer(g.zone, g.p, e.id, t.id, i); g.step(100); } break;
@@ -84,13 +85,14 @@ function reach(g: Game, t: TaleDef, goal: TaleGoal, i: number): void {
     }
     case 'war': {
       const id = goal.node ?? t.front!.node, helped = () => { m.st.lendHand(g.f, id, [g.p]); };
+      if (goal.act === 'did') { m.did.did(g.zone, g.p, goal.what!, undefined, goal.count); break; }
       if (goal.act === 'hall') { for (const fn of m.halls.ON_HALL) fn(g.zone, g.p, goal.hall!, 0); break; }
       if (goal.act === 'trouble') { const h = m.trouble.troubleIn(g.zone)!, o = h.q.list.find((x) => x.place === goal.wild)!; for (const fn of m.trouble.ON_TROUBLE) fn(g.zone, g.p, o.kind, o.stage, o.place); m.begin.doTrouble(h, { t: 'end', id: o.id }); break; }
       if (goal.act === 'horn') { const n = g.f.war.nodes[m.f.FRONT_HOME.id]; n.garrison = 9; g.to(m.f.FRONT_HOME.banner.x + 6, m.f.FRONT_HOME.banner.z + 6); g.f.hornAt.clear(); m.horn.blowHorn(g.f, g.p); g.step(1200); break; }
       if (goal.act === 'cache') { const at0 = m.f.hoardOf(g.f.plan.wilds.find((w) => w.id === goal.wild)!).chest; g.to(at0.x + 0.6, at0.z); g.p.move.y = at0.y; g.p.inv = { ...g.p.inv, bag: [] }; const chest = (): NpcEntity | undefined => [...g.zone.npcs.values()].find((e) => m.caches.isCache(g.zone, e)); g.until(() => chest() !== undefined, 5000); g.p.move.y = at0.y; expect(m.caches.cachesOfTheShore.finish!(g.zone, g.p, chest()!)).toBe(true); break; }
       if (goal.act === 'rare') { g.p.inv = { ...g.p.inv, goods: { ...g.p.inv.goods, [m.f.RARES[0]!.id]: 1 } }; break; }
       if (goal.act === 'mark') { g.p.inv = { ...g.p.inv, gear: { ...g.p.inv.gear, mainhand: { ...g.p.inv.gear.mainhand!, mark: m.f.MARK_LIST[0]!.id } } }; break; }
-      if (goal.act === 'made') { if (goal.plot) { g.to(m.f.nodeOf(g.f.plan, id).banner.x + 3, m.f.nodeOf(g.f.plan, id).banner.z); for (const fn of m.made.ON_MADE) fn(g.zone, g.p); expect(open(), `${t.id}: something made elsewhere counts`).toBe(true); g.to(at!.x, at!.z); } for (const fn of m.made.ON_MADE) fn(g.zone, g.p); break; }
+      if (goal.act === 'made') { if (goal.plot) { g.to(m.f.nodeOf(g.f.plan, id).banner.x + 3, m.f.nodeOf(g.f.plan, id).banner.z); for (const fn of m.made.ON_MADE) fn(g.zone, g.p, false); expect(open(), `${t.id}: something made elsewhere counts`).toBe(true); g.to(at!.x, at!.z); } for (const fn of m.made.ON_MADE) fn(g.zone, g.p, false); break; }
       if (goal.act === 'load') { for (let n = 0; n < goal.count; n++) for (const fn of m.run.ON_DEED) fn(g.zone, g.p, 'load', g.f.war.nodes[id].loading?.from ?? null); break; }
       helped();
       if (goal.act === 'camp') { if (goal.fresh) for (const fn of m.run.ON_DEED) fn(g.zone, g.p, 'camp', id); else node(g, id, 'camps'); } else if (goal.act === 'captain') node(g, id, 'captain'); else if (goal.act === 'held') node(g, id, 'phase', 'staging'); else if (goal.act === 'walk' && !goal.node) for (const fn of m.run.ON_DEED) fn(g.zone, g.p, 'escort', id); else if (goal.act === 'walk' || goal.act === 'ours') node(g, id, 'phase', 'front'); else if (goal.act === 'build' || goal.act === 'give' || goal.act === 'spare') { for (let n = 0; n < goal.count; n++) for (const fn of m.run.ON_DEED) fn(g.zone, g.p, goal.act, id); } else if (goal.act === 'plot') { g.f.war.nodes[id].plots[goal.plot!] = 1; g.step(2000); } else for (const fn of m.run.ON_DEED) fn(g.zone, g.p, goal.act === 'stop' ? 'stopped' : 'beaten', goal.act === 'stop' ? id : null);
@@ -110,10 +112,13 @@ function play(g: Game, t: TaleDef): void {
   const end = m.s.enderOf(t, g.p.classId);
   expect(g.until(() => m.f.isThere(end, m.f.frontNow()), 3000), `${end} has not come`).toBe(true);
   meet(g, end);
-  const deeds = g.p.front!.deeds;
+  // Nobody can carry more than so many suppers, and by now he has them.
+  g.p.inv = { ...g.p.inv, goods: { ...g.p.inv.goods, stew: 0, potion: 0 } };
+  const had = JSON.stringify([g.p.inv.goods, g.p.inv.bag.map((i) => i.uid), g.p.front!.learned]);
   m.talk.taleAction(g.zone, g.p, 'turnin', t.id); g.step(200);
   if (t.repeat) expect(g.p.tales.resting?.[t.id], `${t.id} cannot be handed in`).toBeDefined(); else expect(g.p.tales.done, `${t.id} cannot be handed in`).toContain(t.id);
-  expect(g.p.front!.deeds).toBeGreaterThan(deeds);
+  // Something comes of every one of them: a thing, stuff, supper, or something one can do.
+  expect(JSON.stringify([g.p.inv.goods, g.p.inv.bag.map((i) => i.uid), g.p.front!.learned]), t.id).not.toBe(had);
 }
 
 describe('every quest there is', () => {
@@ -162,7 +167,7 @@ describe('every quest there is', () => {
     g.f.war.nodes['shore.3'].plots = { board: 1 }; stands('shore.3', 'enemy'); expect(said(who)).toContain('for the Bellows'); expect(said('front:captain')).toContain('We have lost the Bellows'); heard.add(said(who));
     expect(heard.size).toBe(5);
     // Whoever has seen something of the land is told of rare things as well, but not before he has heard the news.
-    g.p.self.xp = m.f.deedsFor(8); const d = m.s.PEOPLE[who as keyof typeof m.s.PEOPLE]!; g.to(d.x + 1.2, d.z + 0.8); const her = () => [...g.zone.npcs.values()].find((e) => e.person?.id === who); expect(g.until(() => her() !== undefined, 15_000)).toBe(true);
+    m.did.did(g.zone, g.p, 'made'); const d = m.s.PEOPLE[who as keyof typeof m.s.PEOPLE]!; g.to(d.x + 1.2, d.z + 0.8); const her = () => [...g.zone.npcs.values()].find((e) => e.person?.id === who); expect(g.until(() => her() !== undefined, 15_000)).toBe(true);
     const ask = (): string => { g.p.outbox.length = 0; m.inter.interact(g.zone, g.p, her()!.id, g.zone.now); const o = g.p.outbox.find((q) => q.t === 'talk'); return o?.t === 'talk' ? o.text : ''; };
     expect(d.lines).toContain(ask()); expect(d.lines).not.toContain(ask()); expect(d.lines).toContain(ask());
     for (const p of m.f.FRONT_PEOPLE) for (const l of p.lines) expect(l, p.name).not.toMatch(/[{}]/);
@@ -171,8 +176,9 @@ describe('every quest there is', () => {
   it('can be had, done and handed in, as written and as made for every node', () => {
     const all = m.f.FRONT_TALES.filter((t) => t.page === undefined && !t.front!.board), left: string[] = [];
     let g = game();
-    m.tales.setTale(g.p, 'tale:shore:first', 'done');
-    for (const t of all) { for (const a of t.after) m.tales.setTale(g.p, a, 'done'); try { play(g, t); } catch (e) { left.push(`${t.id}: ${(e as Error).message.split('\n')[0]}`); g = game(); m.tales.setTale(g.p, 'tale:shore:first', 'done'); } }
+    const anew = (c: 'warrior' | 'mage' | 'ranger' = 'warrior'): void => { g = game(c); m.tales.setTale(g.p, 'tale:shore:first', 'done'); };
+    anew();
+    for (const t of all) { if ((t.classId ?? 'warrior') !== g.p.classId) anew(t.classId); for (const a of t.after) m.tales.setTale(g.p, a, 'done'); try { play(g, t); } catch (e) { left.push(`${t.id}: ${(e as Error).message.split('\n')[0]}`); anew(t.classId); } }
     expect(left).toEqual([]);
   }, 900_000);
 
@@ -228,10 +234,10 @@ describe('every quest there is', () => {
     const all = (to: 'enemy' | 'front' | 'pacified') => { g.f.war.convoys = []; for (const id of ids) { m.run.act(g.f, { t: 'phase', node: id, to: to === 'enemy' ? 'enemy' : 'front' }); if (to === 'pacified') { g.f.war.nodes[id].phase = 'pacified'; g.f.war.nodes[id].calmSince = -1e9; } } g.step(1100); };
     const byHand = (t: TaleDef) => { const mine = m.tales.findTale(g.p, t.id)!; return t.goals.some((q, i) => m.s.goalOpen(t, mine.parts, i) && q.t !== 'war' && !m.s.isLastWord(q)); };
     for (const t of m.f.FRONT_TALES) {
-      const deeds = g.p.front!.deeds, has = () => m.tales.findTale(g.p, t.id);
+      const has = () => m.tales.findTale(g.p, t.id);
       g.p.tales = { done: [], active: [{ id: t.id, parts: t.goals.map(() => 0) }] };
-      const paid = (): boolean => { if (has()) return false; if (g.p.front!.deeds < deeds + t.rewards.xp) stranded.push(`${t.id}: gone, and not paid`); return true; };
-      const doable = (): boolean => { const v = m.f.frontNow(), mine = has()!; return m.tales.isReady(mine) ? m.f.isThere(m.s.enderOf(t, 'warrior'), v) : byHand(t) || t.goals.some((q, i) => q.t === 'war' && m.s.goalOpen(t, mine.parts, i) && m.f.placeOfWar(q, v, g.p.move) !== null); };
+      const paid = (): boolean => { if (has()) return false; if (!t.repeat && !g.p.tales.done.includes(t.id)) stranded.push(`${t.id}: gone, and not paid`); return true; };
+      const doable = (): boolean => { const v = m.f.frontNow(), mine = has()!; return m.tales.isReady(mine) ? m.f.isThere(m.s.enderOf(t, 'warrior'), v) : byHand(t) || t.goals.some((q, i) => q.t === 'war' && m.s.goalOpen(t, mine.parts, i) && (q.act === 'did' || m.f.placeOfWar(q, v, g.p.move) !== null)); };
       for (const to of ['enemy', 'front', 'pacified', 'enemy'] as const) { all(to); if (paid()) break; if (!doable()) { stranded.push(`${t.id}: with everything ${to}, ${JSON.stringify(has())}`); break; } }
       g.p.inv = { ...g.p.inv, bag: [] };
     }

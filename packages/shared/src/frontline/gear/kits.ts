@@ -1,7 +1,7 @@
 import type { Known } from '../../data/training.ts';
 import type { ClassId } from '../../data/types.ts';
 import type { ItemInstance } from '../../items/types.ts';
-import { LEARNED_AT, SKILL_RANK } from './ranks.ts';
+import { SKILL_RANK, START, allOf } from './learning.ts';
 
 /**
  * The weapon in somebody's hands decides two of his abilities. The first of a class is how it has always fought; the other
@@ -35,17 +35,19 @@ export function kitFor(c: ClassId, hands: { mainhand: Pick<ItemInstance, 'base'>
   return KITS[OTHER[c]].weapons.some((w) => held.includes(w)) ? OTHER[c] : PLAIN[c];
 }
 
-/** What somebody of this rank can do with this in his hands. */
-export function knownAt(c: ClassId, rank: number, kit: KitId = PLAIN[c]): Known {
-  const mine = KITS[PLAIN[c]].pair, now = KITS[kit].pair;
-  return Object.fromEntries(Object.entries(LEARNED_AT[c]).filter(([, r]) => r <= rank).map(([id]) => { const i = mine.indexOf(id); return [i < 0 ? id : now[i]!, SKILL_RANK]; }));
+/** What somebody can do who has learned this, with this in his hands. A weapon off the battlefield asks nobody what he has learned: it brings both of its own. */
+export function knownBy(c: ClassId, learned: readonly string[], kit: KitId = PLAIN[c]): Known {
+  const mine = KITS[PLAIN[c]].pair, now = KITS[kit].pair, any = KITS[kit].classId === null, all: readonly string[] = [...START[c], ...learned.filter((id) => allOf(c).includes(id))];
+  return Object.fromEntries([...all.filter((id) => !(any && mine.includes(id))).map((id) => { const i = mine.indexOf(id); return i < 0 ? id : now[i]!; }), ...(any ? now : [])].map((id) => [id, SKILL_RANK]));
 }
+/** The same ability as the plain weapon of its class has it: that is the name a lesson goes by. */
+export const plainOf = (c: ClassId, abil: string): string => { const k = Object.values(KITS).find((o) => o.classId === c && o.pair.includes(abil)); return k ? KITS[PLAIN[c]].pair[k.pair.indexOf(abil)]! : abil; };
 /** What takes the place of what on the bar, when hands change. */
 export function swapsBetween(from: KitId, to: KitId): Readonly<Record<string, string>> {
   const a = KITS[from].pair, b = KITS[to].pair;
   return Object.fromEntries(a.map((id, i) => [id, b[i]!] as const).filter(([x, y]) => x !== y));
 }
 /** Which kit somebody has, by what he knows. */
-export const kitKnown = (c: ClassId, known: Known): KitId => (Object.values(KITS).find((k) => (k.classId === c || k.classId === null) && known[k.pair[0]] !== undefined && known[k.pair[1]] !== undefined && k.id !== PLAIN[c])?.id ?? PLAIN[c]);
+export const kitKnown = (c: ClassId, known: Known): KitId => (Object.values(KITS).find((k) => (k.classId === c || k.classId === null) && (known[k.pair[0]] !== undefined || known[k.pair[1]] !== undefined) && k.id !== PLAIN[c])?.id ?? PLAIN[c]);
 /** For tooltips: whose this ability is, if it comes from what one holds. */
 export const KIT_OF_ABILITY: Readonly<Record<string, KitId>> = Object.fromEntries(Object.values(KITS).reverse().flatMap((k) => k.pair.map((id) => [id, k.id])));

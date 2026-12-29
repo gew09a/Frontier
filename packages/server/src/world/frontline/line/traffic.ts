@@ -36,7 +36,7 @@ function ahead(r: Round, at: number): { x: number; z: number }[] {
 function nearestAt(r: Round, x: number, z: number, about: number): number { let best = about, d = Infinity; for (let m = about - 90; m <= about + 90; m += 6) { const q = onRound(r, m, spot), e = Math.hypot(q.x - x, q.z - z); if (e < d) { d = e; best = m; } } return best; }
 
 export function manOf(f: FrontWar, of: NodeId, enemy: EnemyId, tier: Tier, x: number, z: number, yaw: number, spawn: { party: string; camp: number } & Partial<CellSpawn>): EnemyEntity {
-  const { zone, plan } = f, level = levelOf(plan, of, tier), worn = wornBy(plan, landOf(of), enemy, tier), slot = createSlot({ key: spawn.party, enemy, x, z, level, roam: 3, respawnMs: 0, worn, stage: 0, ...spawn } as PartySpawn);
+  const { zone, plan } = f, level = levelOf(plan, of, tier, 'scout'), worn = wornBy(plan, landOf(of), enemy, tier), slot = createSlot({ key: spawn.party, enemy, x, z, level, roam: 3, respawnMs: 0, worn, stage: 0, ...spawn } as PartySpawn);
   const e = createEnemy(zone.nextId(), ENEMIES[enemy], level, x, z, yaw, 3, slot, zone.collision); slot.entityId = e.id; addEntity(zone, e); return e;
 }
 const walkOn = (e: EnemyEntity, path: { x: number; z: number }[], aside: number, run: number, tag: string): void => { e.march = { path: [{ x: e.move.x, z: e.move.z }, ...path], next: 1, aside, arrived: false, siege: tag, patrol: false, run, gate: 0, yard: null, prowlAt: 0 }; e.awakeUntil = Infinity; requestState(e, 'march'); };
@@ -44,7 +44,7 @@ const walkOn = (e: EnemyEntity, path: { x: number; z: number }[], aside: number,
 function appear(f: FrontWar, p: Party): void {
   const { r } = p, tier = tierAt(f.plan, f.war, r.of), camp = Math.floor(luckOf(r.id) * 1000) * 1009 + r.path.length * 7 + 5_000_000, wide = r.kind === 'column' ? 4 : 2; p.men = new Map();
   for (let i = 0; i < p.n; i++) {
-    if (p.down.has(i)) continue; const luck = luckOf(`${r.id}:${i}`), role = r.kind === 'column' && i > 0 ? WHO.column[1 + (i % (WHO.column.length - 1))]! : WHO[r.kind][i % WHO[r.kind].length]!, enemy = foeFor(tier === 0 && (role === 'heavy' || role === 'caster') ? 'foot' : role, levelOf(f.plan, r.of, tier), luck) as EnemyId;
+    if (p.down.has(i)) continue; const luck = luckOf(`${r.id}:${i}`), role = r.kind === 'column' && i > 0 ? WHO.column[1 + (i % (WHO.column.length - 1))]! : WHO[r.kind][i % WHO[r.kind].length]!, enemy = foeFor(tier === 0 && (role === 'heavy' || role === 'caster') ? 'foot' : role, levelOf(f.plan, r.of, tier, 'scout'), luck) as EnemyId;
     // Whoever fells timber stands about the tree; two of them carry.
     const works = r.kind === 'gang' && i !== 1 && i !== 3, a = i * 1.7, aside = p.n === 1 ? 0 : ((i % wide) - (wide - 1) / 2) * 1.7, q = onRound(r, works ? 0 : p.at - Math.floor(i / wide) * FILE_M, { ...spot }), x = works ? q.x + Math.cos(a) * 3.4 : q.x + Math.cos(q.yaw) * aside, z = works ? q.z + Math.sin(a) * 3.4 : q.z - Math.sin(q.yaw) * aside;
     const e = manOf(f, r.of, enemy, tier, x, z, q.yaw, { party: r.id, camp, ...(works ? { habit: { doing: role === 'folk' ? 'chop' : 'watch', x: q.x, z: q.z }, roam: 0 } : {}) }); p.men.set(e.id, i);

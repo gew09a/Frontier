@@ -24,6 +24,7 @@ export * from './lend.ts';
 export * from './ward.ts';
 export * from './wayside.ts';
 export * from './gear/index.ts';
+export * from './wild/index.ts';
 export * from './tales/index.ts';
 export * from './places/types.ts';
 export * from './places/alarm.ts';

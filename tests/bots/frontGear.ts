@@ -1,6 +1,7 @@
+import { school } from './school.ts';
 import { pathToFileURL } from 'node:url';
 import { AT_HOME, CLASS_IDS, ENEMIES, STAT_IDS, TREES, addStats, emptyGear, fillTree, fullSet, gearStats, hashString, mulberry32, talentPoints, taughtBy, type ClassId, type EnemyDef, type ItemStats, type WornGear } from '@frontier/shared';
-import { deedsFor, crudeKit, strengthOf } from '@frontier/shared/frontline';
+import { crudeKit, strengthOf } from '@frontier/shared/frontline';
 import { recalcStats, setLevel } from '../../packages/server/src/sim/combat/progression.ts';
 import type { PlayerEntity } from '../../packages/server/src/sim/entities.ts';
 import { refreshBuild } from '../../packages/server/src/world/talents.ts';
@@ -36,7 +37,7 @@ export function wear(p: PlayerEntity, d: Dressed): void {
   if (d.off) g.offhand = { ...p.inv.gear.mainhand!, base: d.off, slot: 'offhand', stats: {} } as never;
   else if (p.classId === 'mage') { g.mainhand = { ...p.inv.gear.mainhand!, base: 'staff', slot: 'twohand' } as never; g.offhand = null; } else if (p.classId === 'ranger' && !d.main) g.mainhand = { ...p.inv.gear.mainhand!, base: 'bow' } as never;
   p.inv = { ...p.inv, gear: g as never };
-  p.self.xp = deedsFor(d.rank ?? 1);
+  school(p, d.rank ?? 1);
   p.talents = fillTree(TREES[p.classId][0]!, talentPoints(d.rank ?? 1));
   refreshBuild(p); recalcStats(p); p.hp = p.stats.maxHp;
 }

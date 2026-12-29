@@ -1,9 +1,11 @@
-import { BOUNTY_WORDS, MASTER, advise, councilFrom, hourOf, nodeOf, type BountyFor, type OrderRecord, type WireWarning } from '@frontier/shared/frontline';
+import { regionAt } from '@frontier/shared';
+import { BOUNTY_WORDS, MASTER, advise, councilFrom, frontMaterial, hourOf, nodeOf, type BountyFor, type OrderRecord, type WireWarning } from '@frontier/shared/frontline';
 import { orderRecordSchema } from '@frontier/shared/frontline/orders';
 import { isActive } from '../../../sim/activity.ts';
-import { grantXp } from '../../../sim/combat/progression.ts';
+import { sendInventory } from '../../../sim/combat/loot.ts';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { Zone } from '../../../sim/zone.ts';
+import { changePurse } from '../../purse.ts';
 import { ON_TROUBLE, ON_TROUBLE_NEWS } from '../incidents/state.ts';
 import { playing } from '../playing.ts';
 import type { FrontPart } from '../settle.ts';
@@ -33,7 +35,7 @@ function warnings(k: Cabinet): WireWarning[] {
   return k.c.orders.flatMap((r): WireWarning[] => {
     const o = r.order;
     if (o.type === 'night' && (r.status === 'approved' || r.status === 'running')) return [{ node: o.to, kind: 'night', text: `They have said they will come for ${nodeOf(k.f.plan, o.to).name}`, ms: Math.max(0, (r.dueAt ?? now) - now) }];
-    if (o.type === 'rumour' && o.bounty && r.status === 'running') return [{ node: o.node, kind: 'bounty', text: `${o.bounty.deeds} deeds, once, for ${BOUNTY_WORDS[o.bounty.for]}`, ms: Math.max(0, r.until! - now) }];
+    if (o.type === 'rumour' && o.bounty && r.status === 'running') return [{ node: o.node, kind: 'bounty', text: `${o.bounty.pieces} pieces of good stuff, once, for ${BOUNTY_WORDS[o.bounty.for]}`, ms: Math.max(0, r.until! - now) }];
     return [];
   });
 }
@@ -44,15 +46,17 @@ function tell(k: Cabinet, only?: PlayerEntity): void {
   k.told = word; k.tellAt = k.zone.now + TELL_MS;
   for (const p of k.zone.players.values()) p.outbox.push({ t: 'council', list });
 }
+/** What each class wears most of. */
+const OWN = { warrior: 'metal', mage: 'fibre', ranger: 'hide' } as const;
 /** Once for each of them, whatever they do how often. */
 function bounty(zone: Zone, p: PlayerEntity, what: BountyFor): void {
   const k = cabinetIn(zone);
   for (const r of k?.c.orders ?? []) {
     const o = r.order; if (r.status !== 'running' || o.type !== 'rumour' || o.bounty?.for !== what) continue;
     const key = p.characterId ?? p.name, had = r.paid ?? []; if (had.includes(key)) continue;
-    // His deeds and the note that he has had them are written down together, or a restart would pay him again.
-    r.paid = [...had, key]; k!.changed.add(r.id); grantXp(zone, p, o.bounty.deeds, 'objective'); together(k!.f, [p]);
-    p.outbox.push({ t: 'notice', kind: 'info', text: `Somebody has kept his word: ${o.bounty.deeds} deeds, as promised.` });
+    // What he gets and the note that he has had them are written down together, or a restart would pay him again.
+    r.paid = [...had, key]; k!.changed.add(r.id); const m = frontMaterial(OWN[p.classId], 1, regionAt(p.move.x, p.move.z)); p.inv = changePurse(p.inv, 0, { [m.id]: o.bounty.pieces }); sendInventory(p); together(k!.f, [p]);
+    p.outbox.push({ t: 'notice', kind: 'info', text: `Somebody has kept his word: ${o.bounty.pieces} pieces of ${m.name}, as promised.` });
   }
 }
 ON_DEED.push((zone, p, deed) => { const what = deed === 'held' ? 'hold' : deed === 'escort' || deed === 'camp' ? deed : null; if (what) bounty(zone, p, what); });

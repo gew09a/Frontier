@@ -159,10 +159,10 @@ describe('one of them in the land', () => {
     const g = game(['Orla', 'Wim', 'Tess']), { p, d, h, team, land } = g, f = m.war.warIn(land)!; g.step(1500); expect(f.war.gifts?.[d.gift]).toEqual(expect.arrayContaining([...d.serves]));
     for (const q of team.slice(1)) { m.party.partyCommand(g.world, p, { k: 'invite', id: q.id }); m.party.partyCommand(g.world, q, { k: 'accept' }); }
     const men = () => d.serves.map((id) => f.war.nodes[id].camps.reduce((n, c) => n + c.men, 0)), fed = men();
-    expect(g.enter()).toBe(true); expect(g.enter(team[1]!)).toBe(true); expect(g.zone(team[1]!)).toBe(g.zone()); const xp = p.self.xp;
+    expect(g.enter()).toBe(true); expect(g.enter(team[1]!)).toBe(true); expect(g.zone(team[1]!)).toBe(g.zone());
     g.slay('weigher'); const body = g.slay('hoistman'); expect(g.zone().dungeon!.endedAt).not.toBeNull(); g.step(1500);
     expect(h.q[d.id]).toMatchObject({ done: 1, ever: 1 }); expect(f.war.gifts?.[d.gift] ?? []).not.toContain(d.serves[0]); expect(g.said().some((s) => /has been cleared/.test(s))).toBe(true); expect(g.said(team[2]!).some((s) => /has been cleared/.test(s))).toBe(true);
-    expect(p.self.xp).toBeGreaterThan(xp + m.f.HALL.deeds.counted); const w = g.halls()!.list.find((o) => o.id === d.id)!; expect(w).toMatchObject({ done: 1 }); expect(w.cold).toBeGreaterThan(2 * HOUR);
+    expect(p.front!.did).toMatchObject({ hall: 1, [`hall:${d.id}`]: 1 }); const w = g.halls()!.list.find((o) => o.id === d.id)!; expect(w).toMatchObject({ done: 1 }); expect(w.cold).toBeGreaterThan(2 * HOUR);
     const mine = body.loot?.get(p.id); expect(mine).toBeDefined(); expect(mine!.coins).toBe(0); expect(Object.keys(mine!.goods).length).toBeGreaterThan(0); for (const id of Object.keys(mine!.goods)) expect(m.s.GOODS[id], id).toBeDefined();
     // Twice is twice only for others.
     g.step(500); expect(h.q[d.id]!.done).toBe(1);
