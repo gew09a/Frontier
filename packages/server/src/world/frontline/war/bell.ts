@@ -15,7 +15,7 @@ interface Waking { runs: Run[]; /** Until when newcomers come out of a door or u
 const wakings = new WeakMap<FrontWar, Waking>(), wasAt = new WeakMap<Site, number>();
 const of = (f: FrontWar): Waking => { let w = wakings.get(f); if (!w) wakings.set(f, w = { runs: [], out: new Map() }); return w; };
 const SEEN_M = 140, RUN = 4.8, LONGEST_MS = 20_000, COMING_MS = 2500, MARCHED_M = 110;
-const HOUSES: ReadonlySet<string> = new Set(['sod_hut', 'burrow_hut', 'byre', 'lodge', 'host_barracks', 'war_tent']);
+const HOUSES: ReadonlySet<string> = new Set(['sod_hut', 'hide_hut', 'burrow_hut', 'byre', 'lodge', 'vhar_hall', 'host_barracks', 'war_tent']);
 
 function doorBy(l: NodeLayout, x: number, z: number, least = 0): { x: number; z: number } | null {
   let best: { x: number; z: number } | null = null, near = 60;

@@ -1,9 +1,10 @@
 import type { StructureKind } from '../../frontier/layout.ts';
-import type { Box } from '../../realm/boxes.ts';
+import { sizeOf, type Box } from '../../realm/boxes.ts';
 import { PLACES } from '../places/kinds.ts';
 import { placeOf } from '../places/types.ts';
 import type { Spot } from '../types.ts';
 import { by, desk, isTown, round, spot, type Desk, type Pt, type Ring, type View, type When } from './desk.ts';
+import { trampled } from './lived.ts';
 import { natives } from './natives.ts';
 import type { FrontFoe } from './types.ts';
 
@@ -31,19 +32,19 @@ function camp(s: Desk, i: number, o: Spot & { r: number }): void {
 function seat(s: Desk): void {
   const n = s.node, o = n.captain, dead = (v: View): boolean => v.dead || v.ours, only = until(dead), left = until(() => false), here = (v: View): boolean => !dead(v), { kind, s: size = 1, hurt } = PLACES[placeOf(n)].seat, tent = kind === 'war_tent', town = isTown(n);
   // Whatever he sits before; before it fires, and what he has taken.
-  s.set(kind, by(o, 0, tent ? -4.4 : -5.8), o.yaw, until(dead, hurt), size); s.keep(o.x, o.z, 5.6, 9, o.yaw);
+  const deep = sizeOf(kind).hz; s.set(kind, by(o, 0, tent ? -4.4 : -2.9 - deep), o.yaw, until(dead, hurt), size); s.keep(o.x, o.z, 5.6, 9, o.yaw); if (!tent) { const q = by(o, 0, -2.9 - deep); s.keep(q.x, q.z, sizeOf(kind, size).hx + 0.6, deep + 0.6, o.yaw); }
   for (const k of [-1, 1]) { s.put('ember_brazier', by(o, k * 5.6, 4.5), o.yaw, only, 1.15); s.put('bone_totem', by(o, k * 6.4, -1), o.yaw + k * 0.3, only, 1.2); s.put('war_banner', by(o, k * 5.7, 7.4), o.yaw, only, 1.1); if (tent) s.put('spike_wall', by(o, k * 6.8, -6.8), o.yaw + Math.PI - k * 1.1, left); }
   if (tent) { s.put('spike_wall', by(o, -2.6, -9.8), o.yaw + Math.PI, left); s.put('spike_wall', by(o, 2.6, -9.8), o.yaw + Math.PI, left); } s.put('loot_pile', by(o, 7.8, 2), o.yaw - 1.2, only, 1.2); s.put('cage', by(o, -8.2, 2.4), o.yaw + 0.6, left); s.put('cage', by(o, -8.4, -1), o.yaw + 1, left); s.put('gibbet', by(o, 8.4, 5.4), o.yaw - 0.6, left);
   s.things.push({ it: { key: 'captain', kind: 'cage', of: 'them', ...spot(by(o, -7, 3.4), o.yaw + 1.6) }, when: left });
   foe(s, 'captain', 'captain', 'captain', by(o, 0, 1), o.yaw, 0, 1, (v) => !dead(v)); /* In the main place of a land it is not one man but three who have the say. */ foe(s, 'guard.0', 'captain', town ? 'lead' : 'heavy', by(o, 2.8, 4), o.yaw, 0, 1, here); foe(s, 'guard.1', 'captain', town ? 'lead' : 'foot', by(o, -2.8, 4), o.yaw, 0, 1.5, here); foe(s, 'guard.2', 'captain', 'shot', by(o, -4.2, 0.4), o.yaw, 1, 1.5, here); foe(s, 'guard.3', 'captain', 'caster', by(o, 4, 0.2), o.yaw, 2, 1.5, here); foe(s, 'guard.4', 'captain', 'heavy', by(o, 0, 7), o.yaw, 3, 1.5, here);
-  s.clears.push({ it: { x: o.x, z: o.z, r: 12 }, when: () => true }); s.yards.push({ it: { x: o.x, z: o.z, r: 9, grade: 0.4 }, when: () => true });
+  s.clears.push({ it: { x: o.x, z: o.z, r: 12 }, when: () => true }); trampled(s, o, 8.5, [by(o, 0, 9), by(o, 7, 3), by(o, -7, 3)], 0.4);
 }
 
 /** `stands`: what of it stays when we move in, so that ours is put up round it. */
 export function theirs(node: Desk['node'], ring: Ring): { desk: Desk; stands: readonly Box[] } {
   const s = desk(node, 'theirs'); if (node.ring === 0) return { desk: s, stands: [] };
   const b = node.banner, held = until((v) => v.ours || v.flag !== 'them'); s.keep(b.x, b.z, 7);
-  s.part('banner'); s.set('war_banner', b, b.yaw, (v) => v.flag === 'them', 1.5); for (const k of [0, 1, 2]) s.put('bone_totem', round(b, b.yaw + k * 2.1 + 1, 3.6), b.yaw + k * 2.1 + 1, held); s.things.push({ it: { key: 'banner', kind: 'banner', of: 'them', ...b }, when: (v) => v.flag === 'them' }); s.yards.push({ it: { x: b.x, z: b.z, r: 8, grade: 0.38 }, when: () => true }); s.clears.push({ it: { x: b.x, z: b.z, r: 10 }, when: () => true });
+  s.part('banner'); s.set('war_banner', b, b.yaw, (v) => v.flag === 'them', 1.5); for (const k of [0, 1, 2]) s.put('bone_totem', round(b, b.yaw + k * 2.1 + 1, 3.6), b.yaw + k * 2.1 + 1, held); s.things.push({ it: { key: 'banner', kind: 'banner', of: 'them', ...b }, when: (v) => v.flag === 'them' }); s.clears.push({ it: { x: b.x, z: b.z, r: 10 }, when: () => true });
   s.part('seat'); seat(s); node.camps.forEach((c, i) => { s.part(`camp:${i}`); camp(s, i, c); });
   return { desk: s, ...natives(s, ring) };
 }
