@@ -86,7 +86,9 @@ describe('a wagon that is lost', () => {
     const g = game(); g.ours('shore.1', { goods: { stone: 30 }, supplyAt: 0 }); g.ours('shore.0', { goods: {} }); const w = g.f.plan.ways.find((q) => q.a === 'shore.0' && q.b === 'shore.1')!, mid = w.points[Math.floor(w.points.length * 0.8)]!; g.to(mid[0], mid[1]);
     expect(g.until(() => g.f.war.convoys.some((c) => c.kind === 'supply'), 20_000)).toBe(true); const c = () => g.f.war.convoys.find((o) => o.kind === 'supply')!, id = c().id, good = Object.keys(c().load)[0] as 'stone';
     expect(g.until(() => g.f.carts.has(id), 60_000)).toBe(true); m.run.act(g.f, { t: 'raid', convoy: id }); expect(g.until(() => c().ambush?.out === true, 40_000)).toBe(true); g.step(1500);
-    c().guard = 0; c().hurt = 0.999; expect(g.until(() => !g.f.war.convoys.some((o) => o.id === id), 60_000)).toBe(true);
+    // Without its guard: a last blow of theirs, still in the air, would fell one of those who are to be counted.
+    c().guard = 0; for (const [k, s] of [...g.f.soldiers]) if (s.convoy === id) { g.f.soldiers.delete(k); m.z.removeEntity(g.zone, k); } g.step(1500);
+    c().hurt = 0.999; expect(g.until(() => !g.f.war.convoys.some((o) => o.id === id), 60_000)).toBe(true);
     const thieves = () => [...g.f.foes].filter(([, r]) => r.t === 'loot'), lying = [...g.f.wrecks][0]!; expect(lying[1].n).toBeGreaterThan(0); expect(thieves().length).toBeGreaterThan(0);
     const carried = thieves().reduce((n, [, r]) => n + (r.t === 'loot' ? r.n : 0), 0); expect(carried + lying[1].n).toBe(m.f.WAR.supply.load);
     const [tid, loot] = thieves().find(([, r]) => r.t === 'loot' && r.n > 0)!, thief = g.zone.enemies.get(tid)!, from = { ...thief.move }; if (loot.t !== 'loot') throw new Error();
