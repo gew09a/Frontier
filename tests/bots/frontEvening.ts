@@ -73,7 +73,8 @@ function evening(times: string[]): { errand(by: Errand): boolean; done(): boolea
       switch (g.t) {
         case 'talk': { if (visit(g.who!)) return true; const e = [...zone.npcs.values()].find((o) => o.person?.id === g.who); if (e) talkTo(zone, p, e); return wait(READ_MS(g.says ?? '')); }
         case 'gather': return /iron|oak|flax/.test(g.of[0]!) ? dig(g.of[0]!) : goats();
-        case 'explore': { const to = arrow(); if (to) go(lead, to); return true; }
+        case 'explore': { const to = arrow(); if (to) { // The hill has a steep side and a less steep one.
+        const by = p.move.z < 985 ? { x: -2277, z: 972 } : to; go(lead, far(by) < 5 && by !== to ? to : by); } return true; }
         case 'kill': { const to = arrow(); return hunt((e) => e.def.id === COUNTER, to ?? COUNTERS[0]); }
         case 'war':
           if (g.act === 'watch') { if (far(g.at!) > 3) go(lead, { x: g.at!.x + 1.5, z: g.at!.z }); else lead.halt(); return true; }

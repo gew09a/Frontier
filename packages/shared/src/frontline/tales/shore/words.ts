@@ -20,7 +20,7 @@ export const WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
     },
     captain: {
       name: 'He Has the Hides Counted', calls: 'Beside him, not in front of him! He only has the one idea!',
-      text: 'Behind the camps there are yards, and at the back sits {captain}. He decides who eats. Empty the yards, and he has to come out himself.\n\nThen plant our banner and stay with it. They\'ll come up the road and want it back. Three times, by the look of them.',
+      text: 'Behind the camps there are yards, and at the back sits {captain}. He decides who eats. Empty the yards, and he has to come out.\n\nThen plant our banner and stay with it. They\'ll come up the road and want it back. Three times, I think.',
       late: 'The big one was {captain}. He decided who eats. I watched him fall over from here, and now nobody up there knows whose turn it is.\n\nThat leaves the banner. It has to stand until they\'ve come up the road three times and gone home twice.',
       over: '{captain} is dead, and our banner is up, and it\'s stayed up. That\'s this page, and the next one, and I hadn\'t even sharpened the pencil.\n\nSay something, so I can write down who it was.',
       wait: 'The yards first, then {captain}, then the banner. Stand next to it, not behind it. It\'s cloth.',
