@@ -26,6 +26,6 @@ export const PACE = {
   /** Of the finished things that lay in a hall before: so many are left. */ hallGear: 0.5,
 } as const;
 /** Of a thing's strength, 13 to 19. Whatever is weaker counts as the first. */
-export const stepAt = (strength: number): 0 | 1 | 2 | 3 => (strength >= 19 ? 3 : strength >= 17 ? 2 : strength >= 15 ? 1 : 0);
+export const stepOfStrength = (strength: number): 0 | 1 | 2 | 3 => (strength >= 19 ? 3 : strength >= 17 ? 2 : strength >= 15 ? 1 : 0);
 /** What it takes instead of what the pattern says. */
 export const costAt = (n: number, step: number): number => Math.ceil(n * (PACE.bill[step] ?? 1));

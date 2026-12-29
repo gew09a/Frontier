@@ -1,6 +1,6 @@
 import { emptyGear, GEAR_SLOTS, type GearSlot, type ItemInstance, type WornGear } from '../../items/types.ts';
 import { isCrude } from './crude.ts';
-import { PACE, stepAt } from './pace.ts';
+import { PACE, stepOfStrength } from './pace.ts';
 
 /**
  * Gear wears out, and is made again: that is why iron is worth a road. Only fighting wears it, eight hours of it for the plainest and more the
@@ -9,7 +9,7 @@ import { PACE, stepAt } from './pace.ts';
  */
 /** Of the plainest made thing, and of this one. */
 export const LASTS_MS = PACE.lastsH[0] * 3_600_000;
-export const lastsMs = (i: Pick<ItemInstance, 'ilvl'>): number => PACE.lastsH[stepAt(i.ilvl)] * 3_600_000;
+export const lastsMs = (i: Pick<ItemInstance, 'ilvl'>): number => PACE.lastsH[stepOfStrength(i.ilvl)] * 3_600_000;
 /** What is left of it, 1 to 0. `worn`: milliseconds of fighting it has seen. */
 export const leftOf = (i: Pick<ItemInstance, 'worn' | 'rarity' | 'ilvl' | 'made'>): number => (isCrude(i) ? 1 : Math.max(0, 1 - (i.worn ?? 0) / lastsMs(i)));
 /** Below these somebody is told. */
