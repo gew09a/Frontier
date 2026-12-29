@@ -12,7 +12,7 @@ import type { Part, Ui } from '../../ui.ts';
 import { REGION_N, type Chart } from './chart.ts';
 import { drawHold, drawWar } from '../../windows/war.ts';
 import { createHoldsLayer } from './holds.ts';
-import { clearOfNodes, createFrontLayer, drawFront, drawNode, landNear } from '../../frontline/map.ts';
+import { clearOfNodes, createFrontLayer, drawFront, drawNode, landNear, namedByNode } from '../../frontline/map.ts';
 import { createTroubleLayer, drawTroubles } from '../../frontline/trouble.ts';
 import { createTownsLayer } from './settlements.ts';
 import { createFindsLayer } from './finds.ts';
@@ -137,6 +137,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
       const el = h('button', 'land__region', names, { type: 'button', 'data-region': id });
       keepFocusOut(el);
       labels.push({ id, el, x: 0, z: 0, name: div('land__name', el, REGIONS[id].name), band: div('land__levels', el) });
+      if (!AT_HOME && namedByNode(REGIONS[id].name)) el.style.display = 'none';
     }
     for (const s of contSites()) {
       const how = MARKS[s.kind];
@@ -189,7 +190,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     if (here.length) h('h3', 'mp__h', list, { text: 'Settlements' });
     for (const t of here) { const b = h('button', 'mp__row land__row', list, { type: 'button' }); keepFocusOut(b); div(`mp__icon ${iconClass('nd', stageIcon(t.stage))}`, b); div('mp__name', b, t.name); b.addEventListener('click', () => { cx = t.x; cz = t.z; k = Math.max(k, 0.3); moved = true; }); }
     doings.quests(list, id!);
-    drawWar(ui, list, r.id, goThere);
+    if (AT_HOME) drawWar(ui, list, r.id, goThere);
     for (const [kind, head] of [['capital', 'Towns'], ['town', !contSites().some((s) => s.region === id && s.kind === 'capital') ? 'Towns' : ''], ['harbour', ''], ['village', 'Villages'], ['dungeon', 'Places people do not come back from'], ['landmark', 'Worth the walk']] as const) {
       const all = contSites().filter((s) => s.region === id && s.kind === kind);
       if (!all.length) continue;

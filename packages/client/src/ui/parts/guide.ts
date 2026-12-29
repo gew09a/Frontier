@@ -122,7 +122,8 @@ export function createGuide(ui: Ui): Part {
   };
 
   /** The same for the second world. */
-  const f: FrontGuideView = { walked: 0, tales: 0, told: 0, talked: false, kills: 0, looted: false, took: false, rode: false, blown: false, foeNear: false, lootNear: false, vein: null, hornHeard: false };
+  const f: FrontGuideView = { walked: 0, tales: 0, told: 0, talked: false, kills: 0, looted: false, took: false, rode: false, blown: false, foeNear: false, lootNear: false, vein: null, hornHeard: false, tired: new Set() };
+  const stood = new Map<FrontStepId, number>(), tired = f.tired as Set<FrontStepId>;
   const first = AT_HOME ? '' : PEOPLE[FRONT_TALES.find((t) => t.page === 1)!.giver].name;
   const seeFront = (): void => {
     const me = state.me!;
@@ -162,6 +163,7 @@ export function createGuide(ui: Ui): Part {
       const on = step !== null && me.state !== 'dead' && !COVERS.some((id) => ui.windows.isOpen(id));
       shown(on);
       if (on && (step === 'trainer' || step === 'junk')) up[step] += 200;
+      if (on && zone === 'continent' && step !== 'walk' && step !== 'talk' && step !== 'accept' && step !== 'follow') { const s = step as FrontStepId, t = (stood.get(s) ?? 0) + 200; stood.set(s, t); if (t > HORSE_MS) tired.add(s); }
       if (next === step) { changeAt = 0; return; }
       if (changeAt === 0) { changeAt = now + (step === null ? 300 : CALM_MS); return; }
       if (now < changeAt) return;

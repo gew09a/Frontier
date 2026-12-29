@@ -9,6 +9,7 @@ export interface FrontGuideView {
   foeNear: boolean; lootNear: boolean;
   /** Something to take lies before me: what it is called. */ vein: string | null;
   /** A place of theirs is near, and somebody would come if I called. */ hornHeard: boolean;
+  /** Said for long enough: what is no work of the moment does not stand in the corner for ever. */ tired: ReadonlySet<FrontStepId>;
 }
 
 const over = (s: FrontStepId, v: FrontGuideView): boolean => {
@@ -29,7 +30,7 @@ const RIDE_AFTER = 2;
 /** The hint to show now, or null for none. `done` collects what is behind us; it never comes back. */
 export function nextFrontStep(v: FrontGuideView, done: Set<FrontStepId>): FrontStepId | null {
   for (const s of FRONT_GUIDE) if (over(s, v)) done.add(s);
-  const open = (s: FrontStepId, can: boolean): boolean => can && !done.has(s);
+  const open = (s: FrontStepId, can: boolean): boolean => can && !done.has(s) && !v.tired.has(s);
   for (const s of ['walk', 'talk', 'accept', 'follow'] as const) if (!done.has(s)) return s;
   if (open('loot', v.lootNear)) return 'loot';
   if (open('horn', v.hornHeard)) return 'horn';
