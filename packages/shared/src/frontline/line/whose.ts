@@ -74,11 +74,11 @@ export function groundOf(plan: FrontPlan, x: number, z: number): NodeId | null {
   const k = g.owner[r * g.n + c]!; return k < 0 ? null : plan.nodes[k]!.id;
 }
 /** All that is asked of the war here: the server has it, and the page has it off the wire. */
-export type Phases = (id: NodeId) => { readonly phase: Phase; readonly keeping?: boolean } | undefined;
+export type Phases = (id: NodeId) => { readonly phase: Phase; readonly keeping?: boolean; /** Our siege camp before it (war/yards.ts). */ readonly before?: unknown } | undefined;
 /** For the line a place is ours as soon as wagons are on their way to it; while a banner is fought for the old line still stands. */
 export const holds = (p: { readonly phase: Phase; readonly keeping?: boolean } | undefined): boolean => p !== undefined && (p.phase === 'staging' || p.phase === 'front' || p.phase === 'pacified' || (p.phase === 'contested' && p.keeping === true));
-type WarLike = { readonly nodes: Readonly<Record<NodeId, { readonly phase: Phase; readonly contest?: { readonly why: 'taking' | 'keeping' } | null }>> };
-export const phasesOf = (w: WarLike): Phases => (id) => { const n = w.nodes[id]; return n && { phase: n.phase, keeping: n.contest?.why === 'keeping' }; };
+type WarLike = { readonly nodes: Readonly<Record<NodeId, { readonly phase: Phase; readonly contest?: { readonly why: 'taking' | 'keeping' } | null; readonly before?: unknown }>> };
+export const phasesOf = (w: WarLike): Phases => (id) => { const n = w.nodes[id]; return n && { phase: n.phase, keeping: n.contest?.why === 'keeping', before: n.before }; };
 export const whoseIs = (plan: FrontPlan, of: Phases, x: number, z: number): 'ours' | 'theirs' | 'nobody' => { const id = groundOf(plan, x, z); return id === null ? 'nobody' : holds(of(id)) ? 'ours' : 'theirs'; };
 export const whose = (plan: FrontPlan, w: WarLike, x: number, z: number): 'ours' | 'theirs' | 'nobody' => whoseIs(plan, phasesOf(w), x, z);
 /**
@@ -86,7 +86,9 @@ export const whose = (plan: FrontPlan, w: WarLike, x: number, z: number): 'ours'
  * the wild country; the first line of the Vhar runs behind them (the maker of the land, 29 December: "theirs begin one narrow further in").
  */
 export function outside(plan: FrontPlan, of: Phases): (id: NodeId) => boolean { const home = homeOf(plan).id, first = new Set(linksOf(plan, home).map((l) => l.to)); return (id) => id === home || first.has(id) || holds(of(id)); }
+/** Where we have a foot on their ground all the same, and for how many metres round it: a siege camp. Whoever builds such a thing says where (war/yards.ts). */
+export const FOOTHOLDS: ((plan: FrontPlan, of: Phases) => Iterable<{ readonly x: number; readonly z: number; readonly r: number }>)[] = [];
 /** Behind their line: nobody of ours wakes up there, no wagon comes, no horn is heard. */
-export const cutOffBy = (plan: FrontPlan, of: Phases, x: number, z: number): boolean => { const id = groundOf(plan, x, z); return id !== null && !outside(plan, of)(id); };
+export const cutOffBy = (plan: FrontPlan, of: Phases, x: number, z: number): boolean => { const id = groundOf(plan, x, z); if (id === null || outside(plan, of)(id)) return false; for (const f of FOOTHOLDS) for (const q of f(plan, of)) if (hypot(q.x - x, q.z - z) < q.r) return false; return true; };
 export const cutOff = (plan: FrontPlan, w: WarLike, x: number, z: number): boolean => cutOffBy(plan, phasesOf(w), x, z);
 export const distance = (a: { x: number; z: number }, b: { x: number; z: number }): number => hypot(a.x - b.x, a.z - b.z);
