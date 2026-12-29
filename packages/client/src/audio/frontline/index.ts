@@ -5,9 +5,12 @@ import type { SoundName } from '../bank.ts';
 import type { Mixer } from '../mixer.ts';
 import { FRONT_SOUNDS } from './bank.ts';
 import { CARRIES, SOUND_MPS, hearing, type Carry } from './far.ts';
+import { createHands } from './hands.ts';
 import { cuesOf, type Cue } from './news.ts';
+import { createPlaces } from './places.ts';
 import { createRoad } from './road.ts';
 import { bellOf, downTheRoad } from './sites.ts';
+import { createTorn } from './torn.ts';
 
 /**
  * The war by ear (docs/FRONTLINE.md). One should know with one's eyes shut that a wagon is coming round the bend, that a village has
@@ -43,6 +46,8 @@ export function createFrontAudio(ctx: GameContext, mix: Mixer, o: { /** Have it 
   const ears = { x: 0, y: 0, z: 0 }, waveAt = new Map<NodeId, number>();
   /** The drums of whoever comes for a banner: which one, and the next beat. */
   let beat = 0, beatAt = 0, drummed: NodeId | null = null, rungUntil = 0;
+  /** Where a ward hangs that I have seen: when it falls it is gone, and one still wants to hear where it was. */
+  let ward: { x: number; z: number } | null = null, wardLook = 0;
 
   const stage: Stage = {
     ctx, mix, random, wall,
@@ -57,7 +62,7 @@ export function createFrontAudio(ctx: GameContext, mix: Mixer, o: { /** Have it 
       return true;
     },
   };
-  const { say, later } = stage, road = createRoad(stage);
+  const { say, later } = stage, road = createRoad(stage), hands = createHands(stage), torn = createTorn(stage), places = createPlaces(stage);
 
   /** From the nearest of our places round about, each when the sound has got there and back. */
   const answered = (x: number, z: number, n: number, but: NodeId | null, wait: number): void => {
@@ -100,6 +105,7 @@ export function createFrontAudio(ctx: GameContext, mix: Mixer, o: { /** Have it 
       case 'lost': say('place_lost', CARRIES.place, b.x, b.z, { least: 0.13, up: 4 }); break;
       case 'campDown': { const q = n.camps[c.camp!] ?? n.captain; say('camp_down', CARRIES.wreck, q.x, q.z); break; }
       case 'captainOut': say('their_horn', CARRIES.drum, n.captain.x, n.captain.z, { up: 3 }); break;
+      case 'wardDown': { const g = ward ?? n.captain; say('gate_breaks', CARRIES.gate, g.x, g.z, { least: 0.07, up: 3 }); o.duck(0.5, 2.6); ward = null; break; }
       default: break;
     }
   };
@@ -144,14 +150,19 @@ export function createFrontAudio(ctx: GameContext, mix: Mixer, o: { /** Have it 
     update(dt) {
       clock += dt;
       const { me, front: f } = state;
-      if (!me || !f) { was = null; queue = []; drummed = null; return; }
+      // Under the ground, in a hall, nobody hears a word of it.
+      if (!me || !f || state.zone !== 'continent') { was = null; ward = null; queue = []; drummed = null; return; }
       if (!warmed) { warmed = true; for (const n of FRONT_SOUNDS) o.warm(n); }
       ears.x = me.x; ears.y = me.y + 1; ears.z = me.z;
       if (f !== was) { if (was) for (const c of cuesOf(was, f)) heard(c, was, f); was = f; }
       if (queue.length) { const due = queue.filter((q) => q.at <= clock); if (due.length) { queue = queue.filter((q) => q.at > clock); for (const q of due) q.run(); } }
+      if (clock >= wardLook) { wardLook = clock + 1; for (const e of state.entities.values()) if (e.def === 'hung_ward') { ward = { x: e.x, z: e.z }; break; } }
       const t = wall();
       drums(f, t);
       road.update(f, t);
+      hands.update(f);
+      torn.update(state.trouble);
+      places.update(f);
     },
     dispose() { for (const off of offs) off(); queue = []; },
   };

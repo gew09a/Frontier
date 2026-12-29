@@ -25,15 +25,15 @@ const over = (s: FrontStepId, v: FrontGuideView): boolean => {
     case 'loot': return v.looted;
   }
 };
-/** Two pages at the portal; with the third one goes out, and that is a long way on foot. */
-const RIDE_AFTER = 2;
+/** Whoever has shown his hands is sent out for iron, and that is a long way on foot. The horn is for later: nobody blows it for a piece of oak. */
+const RIDE_AFTER = 1, HORN_AFTER = 2;
 /** The hint to show now, or null for none. `done` collects what is behind us; it never comes back. */
 export function nextFrontStep(v: FrontGuideView, done: Set<FrontStepId>): FrontStepId | null {
   for (const s of FRONT_GUIDE) if (over(s, v)) done.add(s);
   const open = (s: FrontStepId, can: boolean): boolean => can && !done.has(s) && !v.tired.has(s);
   for (const s of ['walk', 'talk', 'accept', 'follow'] as const) if (!done.has(s)) return s;
   if (open('loot', v.lootNear)) return 'loot';
-  if (open('horn', v.hornHeard)) return 'horn';
+  if (open('horn', v.hornHeard && v.told >= HORN_AFTER)) return 'horn';
   if (open('fight', v.foeNear)) return 'fight';
   if (open('take', v.vein !== null)) return 'take';
   if (open('ride', v.told >= RIDE_AFTER && !v.foeNear)) return 'ride';
