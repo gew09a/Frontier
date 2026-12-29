@@ -41,9 +41,9 @@ export function tendStreets(s: Storm, id: NodeId, n: NodeWar, people: number): v
     else if (q.push.men <= 0 || now >= q.push.until) { s.news.push({ t: 'pushed', node: id, stage: q.push.stage }); delete q.push; }
   }
   if (q.won === 3 || !s.open(id)) return;
-  const k = q.won as Stage, c = q.stages[k]!, hot = people > 0 && now - c.hitAt < STREET.fresh, call = calledBy(def, q, k)?.calls;
-  if (!hot) { q.callAt = Math.max(q.callAt, now + (call ? call.everyMs * 0.6 : 0)); q.sendAt = Math.max(q.sendAt, now + STREET.sendsMs); }
-  if (call && now >= q.callAt) { q.callAt = now + call.everyMs; send(c, Math.min(Math.max(1, Math.round(c.full * call.share)), Math.ceil(c.full - c.men - c.due)), now + 1000); }
+  const k = q.won as Stage, c = q.stages[k]!, hot = people > 0 && now - c.hitAt < STREET.fresh, call = calledBy(def, q, k)?.calls, each = (call?.everyMs ?? 0) * (STREET.callsFew[Math.ceil(many) - 1] ?? 1);
+  if (!hot) { q.callAt = Math.max(q.callAt, now + each * 0.6); q.sendAt = Math.max(q.sendAt, now + STREET.sendsMs); }
+  if (call && now >= q.callAt) { q.callAt = now + each; send(c, Math.min(Math.max(1, Math.round(c.full * call.share)), Math.ceil(c.full - c.men - c.due)), now + 1000); }
   if (now >= q.sendAt) {
     q.sendAt = now + STREET.sendsMs;
     const from = n.camps.reduce((a, o) => (o.men > (a?.men ?? 0) ? o : a), null as NodeWar['camps'][number] | null);

@@ -24,7 +24,7 @@ describe('a place of theirs', () => {
       for (const [name, s, more] of cases(n)) {
         const l = layout(n, s, more), here = l.foes.filter((f) => (f.steps ? s.ready !== undefined && s.ready >= f.steps[0] && s.ready <= f.steps[1] : f.camp === 'captain'));
         for (const list of [l.foes, l.people, l.things]) expect(new Set(list.map((q) => q.key)).size, `${n.name} ${name}`).toBe(list.length);
-        for (const q of [...here, ...l.people]) { const { d, what } = clear(l, q.x, q.z); if (d < 0.05) wrong.push(`${n.name}, ${name}: ${q.key} in ${what}`); }
+        for (const q of [...here.filter((f) => /* He stands on it. */ f.up === undefined), ...l.people]) { const { d, what } = clear(l, q.x, q.z); if (d < 0.05) wrong.push(`${n.name}, ${name}: ${q.key} in ${what}`); }
       }
     }
     expect(wrong).toEqual([]);

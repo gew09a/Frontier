@@ -86,9 +86,9 @@ export function fightIn(f: FrontWar, s: Site): boolean {
 }
 
 /** Somebody new does not stand there all at once: he comes from there, at a run, to what is his place. */
-export function comeFrom(f: FrontWar, e: EnemyEntity, from: { x: number; z: number }): void {
+export function comeFrom(f: FrontWar, e: EnemyEntity, from: { x: number; z: number }, way?: readonly { x: number; z: number }[]): void {
   const home = { x: e.move.x, z: e.move.z }; e.home.x = home.x; e.home.z = home.z; e.move.x = from.x; e.move.z = from.z; e.move.y = f.zone.collision.height(from.x, from.z); e.move.yaw = e.ai.lookYaw = Math.atan2(home.x - from.x, home.z - from.z); e.ai.doing = null;
-  send(e, home); of(f).runs.push({ id: e.id, ...home, until: f.zone.now + LONGEST_MS, stays: true });
+  send(e, home); if (way && e.march) e.march.path = [{ x: from.x, z: from.z }, ...way]; of(f).runs.push({ id: e.id, ...home, until: f.zone.now + LONGEST_MS, stays: true });
 }
 /** Every tick, after the spawner. */
 export function tendBells(f: FrontWar, dt: number): void {

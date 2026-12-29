@@ -154,6 +154,7 @@ Rules: what goes on is played in pieces that fade into each other, each where it
 | `/node phase front 1` | A node is at once `enemy`, `contested`, `staging`, `front` or `pacified` |
 | `/node wake 2 red_meadow` | How awake a place of theirs is, 0 to 3 |
 | `/node pitch high_seat` | One more part of the war camp before a land's main place |
+| `/node street 1 high_seat` | Its camps are down, so is the ward, and so many of its three streets are ours (0 to 3) |
 | `/war fast 10` | The war's clock runs ten times as fast |
 | `/war alert 60`, `/war raid`, `/war wreck`, `/war attack 8 shore.1`, `/war goods 20`, `/war reset` | Alert of the land one stands in; raiders for a wagon; the wagon in sight is lost as soon as they are at it; a warband; goods; all from the beginning |
 | `/hall list`, `/hall goto`, `/hall in` | How it stands with the halls; before the door of the nearest one, or of `/hall goto lamp`; straight inside |

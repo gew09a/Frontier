@@ -69,7 +69,7 @@ export function createFrontLayer(ui: Ui, sheet: HTMLElement, before: Element, pi
       if (!f) return;
       for (const m of marks) {
         const n = f.nodes.get(m.d.id); if (!n) continue;
-        const ours = isOurs(n), word = n.fight ? (n.keeping ? 'under attack' : n.fight.planted ? 'banner under attack' : 'no banner yet') : n.phase === 'staging' ? (n.load?.convoy == null ? 'wagons loading' : 'wagons on the road') : n.phase === 'enemy' && n.cap === 'out' ? 'captain out' : '', key = `${ours}${n.phase}${word}`;
+        const ours = isOurs(n), word = n.fight ? (n.keeping ? 'under attack' : n.fight.planted ? 'banner under attack' : 'no banner yet') : n.phase === 'staging' ? (n.load?.convoy == null ? 'wagons loading' : 'wagons on the road') : n.phase === 'enemy' && n.cap === 'out' ? 'captain out' : n.phase === 'enemy' && n.street?.won ? `${n.street.won} of 3 streets ours` : '', key = `${ours}${n.phase}${word}`;
         if (key === m.key) continue;
         m.key = key; m.art.className = `land__art ${icon(m.d.id, ours, n.phase === 'staging', !!n.fight)}`; m.sub.textContent = word;
         m.el.classList.toggle('is-ours', ours || n.phase === 'staging'); m.el.classList.toggle('is-hot', !!n.fight);

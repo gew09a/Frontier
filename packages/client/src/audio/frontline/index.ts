@@ -111,6 +111,8 @@ export function createFrontAudio(ctx: GameContext, mix: Mixer, o: { /** Have it 
       case 'held': say('place_taken', CARRIES.place, b.x, b.z, { gain: 0.75, least: 0.08, up: 4 }); break;
       case 'lost': say('place_lost', CARRIES.place, b.x, b.z, { least: 0.13, up: 4 }); break;
       case 'campDown': { const q = n.camps[c.camp!] ?? n.captain; say('camp_down', CARRIES.wreck, q.x, q.z); break; }
+      case 'street': say('place_taken', CARRIES.place, b.x, b.z, { gain: 0.6, least: 0.06, up: 4 }); break;
+      case 'push': say('their_horn', CARRIES.drum, n.captain.x, n.captain.z, { up: 3 }); say('war_shout', CARRIES.shout, b.x, b.z); break;
       case 'captainOut': say('their_horn', CARRIES.drum, n.captain.x, n.captain.z, { up: 3 }); break;
       case 'wardDown': { const g = ward ?? n.captain; say('gate_breaks', CARRIES.gate, g.x, g.z, { least: 0.07, up: 3 }); o.duck(0.5, 2.6); ward = null; break; }
       default: break;

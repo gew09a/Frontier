@@ -33,6 +33,7 @@ export const STREET = {
   /** Whoever has taken a stage has to hold it once: so long after they come for it, so much of the next one's men, and whoever is alone meets no more than two. They have had enough after so long. */ push: 0.5, pushMs: 20_000, pushFor: 4 * MIN,
   /** The same for a camp before the walls of such a place, if it was so large: the last ones run for the gate. */ campBreaks: 0.26, campLeast: 7,
   /** What is ours stays ours as long as somebody is about, and so long after. */ holds: 20 * MIN,
+  /** To one alone, and to two, they are called less often: so much longer in between. */ callsFew: [2.4, 1.5],
   /** A fight counts as going on for so long after the last of them has fallen. */ fresh: 45_000,
   /** Who still stands in a camp outside comes in at our back: so many in so long. */ sends: 2, sendsMs: 40_000,
   /** Who has the say there. All of them have to fall. */ say: ['captain', 'guard.0', 'guard.1'],

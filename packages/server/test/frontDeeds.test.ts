@@ -123,7 +123,8 @@ describe('the ward in the gate of a main place', () => {
     m.inter.interact(g.zone, g.p, gate.circle, g.zone.now); g.step(12_000); expect(g.f.war.nodes[seat.id].wardDown).toBeUndefined();
     m.inter.interact(g.zone, q, gate.circle, g.zone.now); expect(g.until(() => [...g.f.foes.values()].some((r) => r.t === 'gate'), 20_000)).toBe(true); expect(g.f.war.budget[seat.id]).toBeLessThan(6);
     expect(g.until(() => { for (const [k, r] of [...g.f.foes]) if (r.t === 'gate') { const e = g.zone.enemies.get(k); if (e && e.state !== 'dead') m.death.die(g.zone, e, g.p.id); } return g.f.war.nodes[seat.id].wardDown !== undefined; }, 60_000)).toBe(true);
-    expect(g.f.war.nodes[seat.id].captain).toBe('out'); g.step(1500); expect(g.f.gates.has(seat.id)).toBe(false);
+    // Behind the gate the streets begin (frontStreets.test.ts); their lord sits at the far end of them.
+    expect(m.f.whyInside(g.f.plan, g.f.war, seat.id)).toBe('streets'); expect(g.f.war.nodes[seat.id].captain).toBe('hidden'); g.step(1500); expect(g.f.gates.has(seat.id)).toBe(false);
   }, 120_000);
 });
 

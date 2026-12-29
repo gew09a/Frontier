@@ -7,6 +7,7 @@ import { stopCasting } from '../../../sim/combat/stopCasting.ts';
 import { cancelTelegraphs, warnAt } from '../../../sim/combat/telegraphs.ts';
 import { createEnemy, type EnemyEntity, type PlayerEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity } from '../../../sim/zone.ts';
+import { searchWay } from '../../realm/path.ts';
 import { comeFrom } from './bell.ts';
 import { leaveHim } from './road.ts';
 import { frontSpawn } from './people.ts';
@@ -36,6 +37,11 @@ function doorNear(f: FrontWar, s: Site, p: Pt): Pt | null {
   return best;
 }
 
+/** Between the houses, and not through them: a man who runs knows his own town. */
+function wayTo(f: FrontWar, a: Pt, b: Pt): Pt[] { const w = searchWay(f.zone.collision, { x: a.x, z: a.z }, { x: b.x, z: b.z }).advance(SEARCH); return w && w.length > 1 ? [...w.slice(1), { x: b.x, z: b.z }] : [{ x: b.x, z: b.z }]; }
+/** Milliseconds he may think about it; then he runs straight on. */
+const SEARCH = 4;
+
 /** He breaks off and runs there; nobody he passes is his business. Whoever hits him once more has him. */
 function flee(f: FrontWar, e: EnemyEntity, node: NodeId, stage: Stage | null, way: readonly Pt[], run = RUN): void {
   const { zone } = f;
@@ -47,7 +53,7 @@ function flee(f: FrontWar, e: EnemyEntity, node: NodeId, stage: Stage | null, wa
 }
 const byKey = (f: FrontWar, id: NodeId, keys: ReadonlySet<string>): EnemyEntity[] => [...f.zone.enemies.values()].filter((e) => { const q = e.state === 'dead' ? null : frontSpawn(e.slot?.spawn); return q !== null && q.front === id && keys.has(q.key); });
 /** The last ones of a camp before the walls (people.ts, roster). */
-export function runForTheGate(f: FrontWar, s: Site, keys: readonly string[]): void { if (f.war.nodes[s.id].phase === 'enemy') for (const e of byKey(f, s.id, new Set(keys))) flee(f, e, s.id, Math.min(2, f.war.nodes[s.id].siege?.won ?? 0) as Stage, [gateOf(f, s.id, -2)]); }
+export function runForTheGate(f: FrontWar, s: Site, keys: readonly string[]): void { if (f.war.nodes[s.id].phase === 'enemy') for (const e of byKey(f, s.id, new Set(keys))) flee(f, e, s.id, Math.min(2, f.war.nodes[s.id].siege?.won ?? 0) as Stage, wayTo(f, e.move, gateOf(f, s.id, -2))); }
 
 /** As many men in each stage as the rules say. Who has fallen in a fight is known already; whoever is added gets a number nobody has had, for a dead man still lies in his. */
 export function streetRoster(f: FrontWar, s: Site): string {
@@ -60,7 +66,7 @@ export function streetRoster(f: FrontWar, s: Site): string {
     let alive = list.filter(Boolean).length; const gone: string[] = [];
     for (let i = list.length - 1; i >= 0 && alive > men; i--) if (list[i]) { list[i] = false; alive--; gone.push(stageKey(k, i)); }
     // The stage has broken: back to the next one. Otherwise something burns that they want to save.
-    if (gone.length && seen) { const broke = q.won > k, store = s.layout!.things.find((o) => o.key === 'street.store'), to = broke ? s.layout!.stages[k + 1] ?? nodeOf(f.plan, s.id).captain : store ?? nodeOf(f.plan, s.id).captain; for (const e of byKey(f, s.id, new Set(gone))) flee(f, e, s.id, broke && k < 2 ? (k + 1) as Stage : null, [to]); }
+    if (gone.length && seen) { const broke = q.won > k, store = s.layout!.things.find((o) => o.key === 'street.store'), to = broke ? s.layout!.stages[k + 1] ?? nodeOf(f.plan, s.id).captain : store ?? nodeOf(f.plan, s.id).captain; for (const e of byKey(f, s.id, new Set(gone))) flee(f, e, s.id, broke && k < 2 ? (k + 1) as Stage : null, wayTo(f, e.move, to)); }
     for (; alive < men; alive++) { list.push(true); if (seen) { const o = t.from[k], at = o && o.until > f.zone.now ? o.from : null; t.comers.set(stageKey(k, list.length - 1), { from: at ?? { x: NaN, z: NaN }, until: f.zone.now + COMING_MS }); } }
   });
   return `${q.won}${q.down.join('')}${s.streets.map((l) => l.map(Number).join('')).join('.')}`;
@@ -77,7 +83,7 @@ export function tendStreetPeople(f: FrontWar, s: Site): void {
     if (t.comers.size === 0) continue;
     const c = t.comers.get(p.key); if (!c) continue; t.comers.delete(p.key);
     if (p.up !== undefined || e.threat.entries.size > 0 || c.until < f.zone.now) continue;
-    const from = Number.isNaN(c.from.x) ? doorNear(f, s, e.move) : c.from; if (from) comeFrom(f, e, from);
+    const from = Number.isNaN(c.from.x) ? doorNear(f, s, e.move) : c.from; if (from) comeFrom(f, e, from, wayTo(f, from, e.move));
   }
   for (const [key, c] of t.comers) if (c.until < f.zone.now) t.comers.delete(key);
 }
@@ -104,11 +110,12 @@ export function tendPush(f: FrontWar, s: Site): void {
   for (const [id, r] of f.foes) if (r.t === 'push' && r.node === s.id) { const e = zone.enemies.get(id); if (!e) { f.foes.delete(id); continue; } if (e.state === 'dead') continue; if (!push || push.until === null) { f.foes.delete(id); leaveHim(f, e); } else men.push(e); }
   if (!push || push.until === null || !s.layout) return;
   const to = s.layout.stages[push.stage], next = s.layout.stages[push.stage + 1]; if (!to || !next || nearestTo(zone, to.x, to.z) > SEEN_M) return;
-  const tier = tierAt(plan, f.war, s.id), level = levelOf(plan, s.id, tier), want = Math.ceil(push.men), kinds = muster(tier, Math.max(2, want), false, f.war.online <= 2), door = nearestTo(zone, next.x, next.z) > 16 ? next : doorNear(f, s, next) ?? next;
+  const tier = tierAt(plan, f.war, s.id), level = levelOf(plan, s.id, tier), want = Math.ceil(push.men), kinds = muster(tier, Math.max(2, want), false, f.war.online <= 2), door = nearestTo(zone, next.x, next.z) > 16 ? next : doorNear(f, s, next) ?? next; let way: Pt[] | null = null;
   for (let i = men.length; i < want; i++) {
     const a = Math.atan2(to.x - door.x, to.z - door.z), r = ((i % 3) - 1) * 1.8, b = Math.floor(i / 3) * 1.9, x = door.x + Math.cos(a) * r - Math.sin(a) * b, z = door.z - Math.sin(a) * r - Math.cos(a) * b;
     const e = createEnemy(zone.nextId(), ENEMIES[foeFor(kinds[i % kinds.length]!, level, luckOf(`${s.id}:push${push.stage}:${i}`)) as EnemyId], level, x, z, a, 0, null, zone.collision);
-    e.worn = wornBy(plan, landOf(s.id), e.def.id, tier); e.awakeUntil = Infinity; e.march = { path: [{ x, z }, { x: to.x, z: to.z }], next: 1, aside: r * 0.6, arrived: false, siege: `push:${s.id}`, patrol: false, run: 4.6, gate: 0, yard: { x: to.x, z: to.z, from: 1.5, to: 8 }, prowlAt: 0 }; requestState(e, 'march'); addEntity(zone, e);
+    way ??= wayTo(f, door, to);
+    e.worn = wornBy(plan, landOf(s.id), e.def.id, tier); e.awakeUntil = Infinity; e.march = { path: [{ x, z }, ...way], next: 1, aside: r * 0.6, arrived: false, siege: `push:${s.id}`, patrol: false, run: 4.6, gate: 0, yard: { x: to.x, z: to.z, from: 1.5, to: 8 }, prowlAt: 0 }; requestState(e, 'march'); addEntity(zone, e);
     f.foes.set(e.id, { t: 'push', node: s.id });
   }
 }
@@ -130,12 +137,12 @@ function roadOut(f: FrontWar, id: NodeId): Pt[] {
   const { plan } = f, ahead = new Set(aheadOf(plan, landOf(id)).map((l) => l.id)), l = [...linksOf(plan, id)].sort((a, b) => Number(ahead.has(landOf(b.to))) - Number(ahead.has(landOf(a.to))) || Number(f.war.nodes[b.to].phase === 'enemy') - Number(f.war.nodes[a.to].phase === 'enemy') || b.length - a.length)[0];
   return l ? pointsFrom(plan, linkBetween(plan, id, l.to)!.way, id).slice(0, 60).filter((_, i) => i % 2 === 1).map(([x, z]) => ({ x, z })) : [];
 }
-const FLEES = 14, FOLK = ['front:hand', 'front:elder', 'front:hand', 'front:militia', 'front:hand', 'front:dog'] as const;
+const STUCK_MS = 5000, FLEES = 14, FOLK = ['front:hand', 'front:elder', 'front:hand', 'front:militia', 'front:hand', 'front:dog'] as const;
 /** The land has fallen: whoever is still on his feet runs, and out of the houses come those who live there. */
 function townFalls(f: FrontWar, id: NodeId): void {
   const { zone, plan } = f, s = f.sites.get(id), d = nodeOf(plan, id); if (!s?.layout || nearestTo(zone, d.x, d.z) > d.r + 60) return;
   const road = roadOut(f, id); if (!road.length) return;
-  const way = (p: Pt): Pt[] => { let k = 0, best = Infinity; road.slice(0, 12).forEach((q, i) => { const l = Math.hypot(q.x - p.x, q.z - p.z); if (l < best) { best = l; k = i; } }); return road.slice(k); };
+  const way = (p: Pt): Pt[] => { let k = 0, best = Infinity; road.slice(0, 12).forEach((q, i) => { const l = Math.hypot(q.x - p.x, q.z - p.z); if (l < best) { best = l; k = i; } }); return [...wayTo(f, p, road[k]!), ...road.slice(k + 1)]; };
   for (const e of [...zone.enemies.values()]) if (e.state !== 'dead' && frontSpawn(e.slot?.spawn)?.front === id && Math.hypot(e.move.x - d.x, e.move.z - d.z) < d.r) flee(f, e, id, null, way(e.move), 5 + (e.id % 4) * 0.3);
   const doors = s.layout.structures.filter((q) => HOUSES.has(q.kind) && Math.hypot(q.x - d.x, q.z - d.z) < 95), level = levelOf(plan, id, 0), tier = tierAt(plan, f.war, id);
   for (let i = 0; i < FLEES && doors.length; i++) {
@@ -150,7 +157,10 @@ export function tendFlight(f: FrontWar): void {
     const e = f.zone.enemies.get(id); if (!e) { f.foes.delete(id); continue; } if (e.state === 'dead') continue;
     if (e.threat.entries.size > 0) continue;
     if (Math.hypot(e.move.x - r.to.x, e.move.z - r.to.z) < 4 || (r.stage === null && nearestTo(f.zone, e.move.x, e.move.z) > 85)) { f.foes.delete(id); removeEntity(f.zone, id); continue; }
-    if (e.state === 'idle' && e.march === null) flee(f, e, r.node, r.stage, [r.to]); else if (e.march?.arrived) { f.foes.delete(id); removeEntity(f.zone, id); }
+    // Wedged behind somebody's woodpile: another way, and if that does not help either he has hidden in it.
+    const was = r.was ??= { x: e.move.x, z: e.move.z, at: f.zone.now, tries: 0 };
+    if (f.zone.now - was.at > STUCK_MS) { if (Math.hypot(e.move.x - was.x, e.move.z - was.z) > 4) Object.assign(was, { x: e.move.x, z: e.move.z, at: f.zone.now, tries: 0 }); else if (was.tries > 1 && nearestTo(f.zone, e.move.x, e.move.z) > 14) { f.foes.delete(id); removeEntity(f.zone, id); continue; } else { was.at = f.zone.now; was.tries++; const a = was.tries * 2.4 + e.id, by = { x: e.move.x + Math.sin(a) * 6, z: e.move.z + Math.cos(a) * 6 }; if (e.march) e.march = { ...e.march, path: [{ x: e.move.x, z: e.move.z }, by, ...wayTo(f, by, r.to)], next: 1 }; } }
+    if (e.state === 'idle' && e.march === null) flee(f, e, r.node, r.stage, wayTo(f, e.move, r.to)); else if (e.march?.arrived) { f.foes.delete(id); removeEntity(f.zone, id); }
   }
 }
 ON_NEWS.push((f, news: readonly News[]) => {
