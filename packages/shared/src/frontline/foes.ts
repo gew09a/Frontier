@@ -58,9 +58,13 @@ export const FRONT_ENEMIES = Object.fromEntries(Object.entries(drafts).map(([k, 
 /** Where the plan names nobody, or somebody unknown, whoever shouts loudest commands. */
 export const captainOf = (n: Pick<NodeDef, 'lord'>): FrontFoeId => (n.lord !== undefined && Object.hasOwn(CAPTAINS, n.lord) ? `front:${n.lord}` : 'front:caller');
 
-/** Whoever commands is as tough as those who have come for him: what he is made for is three people, or one at the first two places. */
+/**
+ * Whoever commands is made for the group his place is made for (size.ts), between SLIGHTLY's two numbers by who is there: so many times the health of one of
+ * his kind and so many times his blows. His blows grow more slowly: two shields and two who mend share what falls on one of them. Measured with
+ * tests/bots/frontPower.ts: a fight of a minute and a half for five, of three for twenty.
+ */
 const LORDS: Readonly<Record<EnemyDef['rank'], readonly (readonly [people: number, health: number, power: number])[]>> = {
-  normal: [[1, 1, 1]], elite: [[1, 1, 1], [2, 1.25, 1], [6, 2.2, 1.1]], champion: [[1, 0.55, 0.68], [2, 0.8, 0.85], [3, 1, 1], [6, 1.7, 1.1]], boss: [[1, 0.4, 0.55], [2, 0.65, 0.75], [3, 0.85, 0.9], [6, 1.6, 1.1]],
+  normal: [[1, 1, 1]], elite: [[1, 1, 1], [2, 2, 1.1], [5, 6.5, 1.3], [10, 14, 1.6], [20, 28, 2]], champion: [[1, 0.6, 0.6], [2, 1.2, 0.8], [5, 4, 1], [10, 9, 1.3], [15, 14.5, 1.5], [20, 20, 1.7]], boss: [[1, 0.4, 0.55], [2, 0.65, 0.75], [5, 1.4, 1], [10, 2.6, 1.2], [20, 5, 1.5]],
 };
 export function lordScale(rank: EnemyDef['rank'], people: number): { health: number; power: number } {
   const l = LORDS[rank], i = l.findIndex(([n]) => n >= people);

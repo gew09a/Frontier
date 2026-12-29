@@ -8,6 +8,7 @@ import { CLASS_IDS, ENEMIES, REGIONS, REGION_IDS, type EnemyId } from '@frontier
 import { FRONT_PLAN, GAP, STANDS, crudeKit, finePowerOf, gapMult, landAt, levelOf, nodeOf, powerAt, powerOf, standsTo, strengthFor, strengthOf } from '@frontier/shared/frontline';
 import { createEnemy } from '../src/sim/entities.ts';
 import { damage, heal } from '../src/sim/combat/damage.ts';
+import { recalcStats } from '../src/sim/combat/progression.ts';
 import { snapshotAttacker } from '../src/sim/combat/rules.ts';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { fight, party, type Foe } from '../../../tests/bots/frontPower.ts';
@@ -37,6 +38,7 @@ describe('what lies between two', () => {
   it('counts between a player and an enemy, both ways, and between nobody else; and never for healing', () => {
     const mean = (n: number, f: () => number): number => { let s = 0; for (let i = 0; i < n; i++) s += f(); return s / n; };
     const a = createArena(emptyField([]), 1), s = a.join('warrior', 0, 0), o = a.join('mage', 4, 0), foe = (power: number) => { const e = createEnemy(a.zone.nextId(), ENEMIES['front:spear' as EnemyId], strengthFor(power), 2, 2, 0, 0, null, a.zone.collision); e.stats = { ...e.stats, maxHp: 1e9, armor: 0 }; e.hp = 1e9; a.zone.entities.set(e.id, e); a.zone.enemies.set(e.id, e); return e; };
+    s.p.inv = { ...s.p.inv, gear: crudeKit('warrior', () => 'x').gear }; recalcStats(s.p); expect(s.p.level).toBe(12);
     const weak = foe(100), strong = foe(130), spec = { base: 100, coeff: 0, school: 'fire' as const, abil: null, kind: 'dot' as const };
     const deal = (e: ReturnType<typeof foe>): number => mean(400, () => damage(a.zone, snapshotAttacker(s.p), e, spec)), take = (e: ReturnType<typeof foe>): number => mean(400, () => { s.p.hp = s.p.stats.maxHp = 1e6; return damage(a.zone, snapshotAttacker(e), s.p, spec); });
     expect(deal(strong) / deal(weak)).toBeCloseTo(1 - 3 * GAP.per10, 1); expect(take(strong) / take(weak)).toBeCloseTo(1 + 3 * GAP.per10, 1);

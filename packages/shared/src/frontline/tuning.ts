@@ -18,8 +18,11 @@ export const WAR = {
     /** With no more than that left of it a quarter breaks as soon as its officer is down, and whoever still stands runs. */ breaks: 0.15,
     /** Once their main place is ours, whoever still sits somewhere in that land hears nothing any more, and half of them run in so long. */ runs: 2 * HOUR, /** Where the war has not come yet, all who are missing are back in so long. */ far: DAY,
   },
-  /** What a man is worth where a larger group is meant (gear/power.ts makes him an equal of one of us): his health and his blows; and an officer and whoever commands, against what their table says (foes.ts). By the group (size.ts): one to three, five, ten, fifteen, twenty. */
-  men: { by: [3, 5, 10, 15, 20], tough: [1, 1.1, 1.7, 2.1, 2.5], fierce: [1, 1, 1.12, 1.2, 1.28], officer: [1, 1.2, 2.2, 3, 3.8], captain: [1, 1.7, 3.4, 5, 7], hits: [1, 1.05, 1.25, 1.35, 1.45] },
+  /**
+   * What a man is worth where a larger group is meant (gear/power.ts makes him an equal of one of us): his health and his blows, by the group (size.ts): one to three, five, ten, fifteen, twenty.
+   * Whoever commands goes by `lordScale` (foes.ts); an officer has so much of that.
+   */
+  men: { by: [3, 5, 10, 15, 20], tough: [1, 1.15, 2.2, 2.8, 3.4], fierce: [1, 1, 1.25, 1.4, 1.5], officer: { health: 0.45, power: 0.85 } },
   /** Who is missing comes on the road: a column of so many, one in so long, out of a place that has more than `keeps` of its own; out of the land ahead for its main place. A road on which we hold a picket is no road for them: so whoever holds the roads finds the next evening what he has left. `again`: nobody could be spared, or no road is open: they look again. */
   column: { men: 40, each: 2.5 * HOUR, first: 90 * MIN, keeps: 0.6, again: 20 * MIN },
   /** The captain stays out for so long; nobody planted a banner for so long: they are back. */

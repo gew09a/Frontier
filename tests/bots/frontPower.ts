@@ -1,6 +1,6 @@
 import { pathToFileURL } from 'node:url';
-import { CLASS_IDS, ENEMIES, TREES, fillTree, fullSet, hashString, mulberry32, talentPoints, taughtBy, treeOf, type ClassId, type EnemyId, type TreeId } from '@frontier/shared';
-import { crudeKit, deedsFor, powerOf, strengthFor } from '@frontier/shared/frontline';
+import { CLASS_IDS, ENEMIES, TREES, enemyStats, fillTree, fullSet, hashString, mulberry32, talentPoints, taughtBy, treeOf, type ClassId, type EnemyId, type TreeId } from '@frontier/shared';
+import { crudeKit, deedsFor, lordScale, powerOf, strengthFor } from '@frontier/shared/frontline';
 import { recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { refreshBuild } from '../../packages/server/src/world/talents.ts';
@@ -40,7 +40,7 @@ function strike(a: Arena, s: SimPlayer, e: EnemyEntity, all: readonly EnemyEntit
   if (gap(s, e) > range && !p.casting) { s.walkTo(e.move.x, e.move.z); s.face(e.id); } else s.halt();
   playGreedy(a, s, e, all.filter((o) => Math.hypot(o.move.x - e.move.x, o.move.z - e.move.z) < 5).length, EVERYDAY);
 }
-export interface Foe { id: string; power: number }
+export interface Foe { id: string; power: number; /** Commands there, and is made for so many. */ for?: number }
 export interface Result { wins: number; seconds: number; left: number; lasts: number }
 const mean = (v: readonly number[]): number => (v.length ? v.reduce((x, y) => x + y, 0) / v.length : NaN);
 /** People as they are: one plays well, one is on his first evenings, one never steps aside. */
@@ -57,21 +57,25 @@ export function fight(c: ClassId, w: Who, foes: (seed: number) => readonly Foe[]
   return { wins: won / runs, seconds: mean(secs), left: mean(left), lasts: mean(lasts) };
 }
 
-/** Several who keep together: a shield, somebody who mends, the rest strike whom the shield has. */
+/** Of every five one holds a shield, one mends, and the others strike whom the shields have. */
+export const groupOf = (n: number): ClassId[] => Array.from({ length: n }, (_, i) => (['warrior', 'mage', 'ranger', 'mage', 'ranger'] as const)[i % 5]!);
+/** Several who keep together. */
 export function party(who: readonly ClassId[], w: Who, foes: readonly Foe[], runs: number, one?: Skill): Result & { down: number } {
   const secs: number[] = [], left: number[] = [], lasts: number[] = [], down: number[] = []; let won = 0;
   for (let seed = 1; seed <= runs; seed++) {
     const skill = one ?? PEOPLE[seed % PEOPLE.length]!, a = createArena(emptyField(foes.map((f, i) => ({ enemy: f.id as EnemyId, x: (i % 4) * 2.6 - 4, z: Math.floor(i / 4) * -2.4, roam: 0, respawnMs: 1e9, level: strengthFor(f.power) }))), seed);
-    const team = who.map((c, i) => { const s = a.join(c, (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 2.2, i === 0 ? 14 : 20); dress(s, w, seed + i, i === 0 && c === 'warrior' ? 'bulwark' : c === 'mage' && who.indexOf('mage') === i ? 'hearthkeeper' : SOLO[c]); return s; });
-    const alive = (): EnemyEntity[] => [...a.zone.enemies.values()].filter((e) => e.state !== 'dead' && e.hp > 0), up = (): SimPlayer[] => team.filter((s) => s.p.state !== 'dead'), at = a.now, tank = team[0]!, healer = team.find((s) => s.p.classId === 'mage');
-    a.run(180_000, () => {
+    const shield = (i: number): boolean => i % 5 === 0 && who[i] === 'warrior', mends = (i: number): boolean => who[i] === 'mage' && i % 5 === 1;
+    const team = who.map((c, i) => { const s = a.join(c, ((i % 5) - 2) * 3.2, (shield(i) ? 14 : 20) + Math.floor(i / 5) * 2.6); dress(s, w, seed + i, shield(i) ? 'bulwark' : mends(i) ? 'hearthkeeper' : SOLO[c]); return s; });
+    for (const f of foes) if (f.for) for (const e of a.zone.enemies.values()) if (e.def.id === f.id) { const k = lordScale(e.def.rank, f.for), q = enemyStats(e.def, e.level); e.stats = { ...q, maxHp: Math.round(q.maxHp * k.health), power: q.power * k.power }; e.hp = e.stats.maxHp; }
+    const alive = (): EnemyEntity[] => [...a.zone.enemies.values()].filter((e) => e.state !== 'dead' && e.hp > 0), up = (): SimPlayer[] => team.filter((s) => s.p.state !== 'dead'), at = a.now, tanks = team.filter((_, i) => shield(i)), healers = team.filter((_, i) => mends(i)), tankOf = new Map(team.map((s, i) => [s, tanks[Math.floor(i / 5) % Math.max(1, tanks.length)] ?? team[0]!] as const));
+    a.run(240_000, () => {
       const all = alive(); if (all.length === 0 || up().length === 0) return true;
-      const one = tank.p.state !== 'dead' ? [...all].sort((x, y) => gap(tank, x) + x.hp * 0.004 - gap(tank, y) - y.hp * 0.004)[0]! : null;
+      const standing = tanks.filter((t) => t.p.state !== 'dead'), prey = new Map(standing.map((t, k) => [t, [...all].sort((x, y) => gap(t, x) + x.hp * 0.004 - gap(t, y) - y.hp * 0.004)[Math.min(k, all.length - 1)]!] as const));
       for (const s of up()) {
-        if (s !== tank && a.now - at < 2200) continue;
-        const { p } = s, e = one ?? [...all].sort((x, y) => gap(s, x) - gap(s, y))[0]!, shield = s === tank && p.classId === 'warrior';
-        if (s === healer && mine(s, 'arcane_mend') && open(a, s) && ready(a, s, 'arcane_mend')) { const hurt = up().filter((o) => o.p.hp < o.p.stats.maxHp * (o === tank ? 0.78 : 0.62)).sort((x, y) => x.p.hp / x.p.stats.maxHp - y.p.hp / y.p.stats.maxHp)[0]; if (hurt) { s.halt(); s.cast('arcane_mend', hurt.p.id); continue; } if (p.self.res < p.self.mres * 0.3) { s.halt(); continue; } }
-        if (shield) { const loose = all.find((o) => o.target !== null && o.target !== p.id && gap(s, o) < 18); if (ready(a, s, 'defensive_stance') && !p.queued && !p.activeAuras.some((x) => x.def.id === 'defensive_stance') && a.now % 500 === 0) { s.cast('defensive_stance'); continue; } if (loose && ready(a, s, 'taunt') && a.now % 250 === 0) s.cast('taunt', loose.id); }
+        const { p } = s, tank = tankOf.get(s)!, isTank = s === tank && p.classId === 'warrior'; if (!isTank && a.now - at < 2200) continue;
+        const e = prey.get(tank) ?? (standing[0] && prey.get(standing[0])) ?? [...all].sort((x, y) => gap(s, x) - gap(s, y))[0]!;
+        if (healers.includes(s) && mine(s, 'arcane_mend') && open(a, s) && ready(a, s, 'arcane_mend')) { const hurt = up().filter((o) => o.p.hp < o.p.stats.maxHp * (tanks.includes(o) ? 0.78 : 0.62)).sort((x, y) => x.p.hp / x.p.stats.maxHp - y.p.hp / y.p.stats.maxHp)[0]; if (hurt) { s.halt(); s.cast('arcane_mend', hurt.p.id); continue; } if (p.self.res < p.self.mres * 0.3) { s.halt(); continue; } }
+        if (isTank) { const loose = all.find((o) => o.target !== null && o.target !== p.id && gap(s, o) < 18); if (ready(a, s, 'defensive_stance') && !p.queued && !p.activeAuras.some((x) => x.def.id === 'defensive_stance') && a.now % 500 === 0) { s.cast('defensive_stance'); continue; } if (loose && ready(a, s, 'taunt') && a.now % 250 === 0) s.cast('taunt', loose.id); }
         strike(a, s, e, all, skill, true);
       }
       return false;
@@ -104,9 +108,16 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     row(`own power ${p}: one ${powerOf(strengthFor(p))}`, p, some(FOOT, 1, p)); row(`own power ${p}: two`, p, some(FOOT, 2, p)); row(`own power ${p}: a squad of five`, p, squad(5, p)); row(`own power ${p}: a breaker, elite`, p, some(['front:breaker'], 1, p));
   }
   if (only === 'all' || only === 'party') {
-    const of = (n: number): ClassId[] => (['warrior', 'mage', 'ranger', 'mage', 'ranger', 'warrior'] as const).slice(0, n), say = (n: number, mine: number, men: number, p: number): void => { const r = party(of(n), { power: mine, rank: rankFor(mine) }, squad(men, p)(), Math.ceil(runs / 2), skill); console.log(`${n} people at ${mine} against ${men} at ${p}`.padEnd(44) + show(r) + `${r.down.toFixed(1)} of them down`); };
-    const lord = (id: string, p: number, men: number): Foe[] => [{ id, power: p + 10 }, ...squad(men, p)()], led = (n: number, mine: number, id: string, men: number, p: number): void => { const r = party(of(n), { power: mine, rank: rankFor(mine) }, lord(id, p, men), Math.ceil(runs / 2), skill); console.log(`${n} people at ${mine}: ${ENEMIES[id as EnemyId]!.name} and ${men}, ${p}`.padEnd(44) + show(r) + `${r.down.toFixed(1)} of them down`); };
-    led(3, 130, 'front:orsk', 0, 130); led(3, 130, 'front:ghent', 0, 130); led(5, 130, 'front:ghent', 0, 130); led(5, 130, 'front:ghent', 4, 130); led(5, 160, 'front:maugrim', 0, 160); led(1, 130, 'front:old_grandfather_salt', 0, 90); led(2, 130, 'front:old_nobodys_bear', 0, 120);
-    for (const p of [130, 160]) { say(2, p, 3, p); say(3, p, 5, p); say(5, p, 5, p); say(5, p, 8, p); say(6, p, 10, p); say(3, p - 30, 5, p); say(5, p - 30, 5, p); }
+    const men = (n: number, elites: number, p: number): Foe[] => Array.from({ length: n }, (_, k) => ({ id: k < elites ? (k % 2 ? 'front:caller' : 'front:breaker') : SQUAD[k % SQUAD.length]!, power: p }));
+    // For each size of group a squad made for it, a harder one with officers in it, and whoever commands there with some of his men (size.ts).
+    const FIGHTS: readonly (readonly [what: string, people: number, power: number, foes: (p: number) => Foe[]])[] = [
+      ['picket: three', 2, 120, (p) => men(3, 0, p)], ['post: a squad of 5', 5, 130, (p) => men(5, 0, p)], ['post: 6, an officer', 5, 130, (p) => men(6, 1, p)], ['post: two squads at once', 5, 130, (p) => men(10, 1, p)], ['post: Orsk and 4', 5, 130, (p) => [{ id: 'front:orsk', power: p + 10, for: 5 }, ...men(4, 0, p)]],
+      ['village: a squad of 8', 10, 140, (p) => men(8, 1, p)], ['village: 9, two officers', 10, 140, (p) => men(9, 2, p)], ['village: two squads at once', 10, 140, (p) => men(16, 3, p)], ['village: Ghent Toll and 6', 10, 140, (p) => [{ id: 'front:ghent', power: p + 10, for: 10 }, ...men(6, 1, p)]],
+      ['works: Varruk alone', 10, 140, (p) => [{ id: 'front:varruk', power: p + 10, for: 10 }]], ['warcamp: Urda and 6', 15, 155, (p) => [{ id: 'front:urda', power: p + 15, for: 15 }, ...men(6, 2, p)]],
+      ['warcamp: 12, three officers', 15, 155, (p) => men(12, 3, p)], ['town: 14, four officers', 20, 165, (p) => men(14, 4, p)], ['town: two squads at once', 20, 165, (p) => men(28, 8, p)], ['town: Maugrim and 8', 20, 165, (p) => [{ id: 'front:maugrim', power: p + 15, for: 20 }, ...men(8, 2, p)]],
+    ];
+    const n = Math.max(3, Math.ceil(runs / 2)), want = process.env.WHAT;
+    console.log(`\n${'groups: gear against theirs'.padEnd(44)}${['20 below', 'equal', '20 above'].map((q) => q.padEnd(40)).join('')}`);
+    for (const [what, people, p, foes] of FIGHTS) if (!want || what.includes(want)) console.log(`${people} people at ${p}, ${what}`.padEnd(44) + [-20, 0, 20].map((by) => { const power = Math.max(100, Math.min(170, p + by)), r = party(groupOf(people), { power, rank: rankFor(power) }, foes(p), n, skill); return `${show(r).trimEnd()}, ${r.down.toFixed(1)} down`.padEnd(40); }).join(''));
   }
 }

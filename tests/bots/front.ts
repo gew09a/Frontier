@@ -1,5 +1,5 @@
 import { AT_HOME, CONTINENT, CONTINENT_CLIMB, TREES, fillTree, fullSet, mulberry32, resolveCollisions, talentPoints, taughtBy, treeOf, type ClassId, type TreeId } from '@frontier/shared';
-import { STREET, calledBy, deedsFor, landOf, linksOf, nodeOf, pointsFrom, route, streetsOf, whereIs, whyInside, type NodeDef, type NodeId } from '@frontier/shared/frontline';
+import { STREET, calledBy, deedsFor, landOf, linksOf, nodeOf, picketsRound, pointsFrom, quartersOf, route, streetsOf, whereIs, whyInside, type NodeDef, type NodeId } from '@frontier/shared/frontline';
 import { recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { teleportPlayer } from '../../packages/server/src/sim/teleport.ts';
@@ -31,7 +31,7 @@ export interface Taken { ours: boolean; minutes: number; deaths: number; /** Tim
 /** What people wear and what they have done by the time they get to that ring. */
 const DRESSED: readonly (readonly [strength: number, rank: number])[] = [[12, 1], [12, 1], [14, 6], [16, 10], [17.5, 13]];
 const SOLO: Readonly<Record<ClassId, TreeId>> = { warrior: 'red_harvest', mage: 'cinderwright', ranger: 'deadeye' };
-const treeFor = (c: ClassId, place: number, all: readonly ClassId[]): TreeId => (all.length < 3 ? (process.env.SHIELD && c === 'warrior' ? 'bulwark' : SOLO[c]) : c === 'warrior' && all.indexOf('warrior') === place ? 'bulwark' : c === 'mage' && all.indexOf('mage') === place ? 'hearthkeeper' : SOLO[c]);
+const treeFor = (c: ClassId, place: number, all: readonly ClassId[]): TreeId => (all.length < 3 ? (process.env.SHIELD && c === 'warrior' ? 'bulwark' : SOLO[c]) : c === 'warrior' && all.slice(0, place).filter((q) => q === c).length < Math.max(1, Math.round(all.length / 7)) ? 'bulwark' : c === 'mage' && all.slice(0, place).filter((q) => q === c).length < Math.max(1, Math.round(all.length / 5)) ? 'hearthkeeper' : SOLO[c]);
 /** What somebody has put together by then: every piece about as good, and points for his rank. The crude kit stays what it is. */
 function dress(s: SimPlayer, strength: number, rank: number, seed: number, tree: TreeId): void {
   const { p } = s;
@@ -48,7 +48,7 @@ function readyFor(f: FrontWar, d: NodeDef): void {
   const lands = f.plan.lands.map((l) => l.id), here = lands.indexOf(landOf(d.id)), mineBy = f.plan.nodes.filter((n) => n.ring > 0 && (lands.indexOf(landOf(n.id)) < here || (landOf(n.id) === landOf(d.id) && n.ring < d.ring)));
   for (const n of mineBy) act(f, { t: 'phase', node: n.id, to: 'front' });
   // Not all their wagons in the same minute.
-  mineBy.forEach((n, i) => Object.assign(f.war.nodes[n.id], { growth: 2, garrison: 10, plots: { board: 1, shrine: 1, palisade: 1, barracks: 1, workshop: 1 }, goods: { ...f.war.nodes[n.id].goods, timber: 20, [n.good]: 25 }, supplyAt: f.war.now + (2 + i * 2.5) * 60_000 }));
+  mineBy.forEach((n, i) => Object.assign(f.war.nodes[n.id], { growth: 2, garrison: 24, plots: { board: 1, shrine: 1, palisade: 1, barracks: 1, workshop: 1 }, goods: { ...f.war.nodes[n.id].goods, timber: 20, [n.good]: 25 }, supplyAt: f.war.now + (2 + i * 2.5) * 60_000 }));
   f.war.lands[landOf(d.id)]!.alert = mineBy.filter((n) => landOf(n.id) === landOf(d.id)).length * 5 + d.ring * 3;
 }
 
@@ -59,6 +59,9 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
   const a = createArena(CONTINENT, seed, { start: 'continent' }), { zone } = a, f = warIn(zone)!, d = nodeNamed(f.plan.nodes, name), id = d.id, from0 = a.now, marks: string[] = [], n = (): (typeof f.war.nodes)[NodeId] => f.war.nodes[id];
   readyFor(f, d);
   if (crew.alert !== undefined) { act(f, { t: 'alert', n: crew.alert, land: landOf(id) }); f.war.nodes[id].alert = crew.alert; } for (let i = 0; i < (crew.parts ?? 0); i++) act(f, { t: 'pitch', node: id });
+  // What has to happen before the assault has happened: the picket on the road is burnt, our siege camp stands with its rams, and whoever feeds a main place is ours.
+  for (const q of picketsRound(f.plan, id)) f.war.pickets[q.id] = { ...f.war.pickets[q.id]!, by: 'none', men: 0, since: f.war.now };
+  f.war.nodes[id].before = { from: [...linksOf(f.plan, id)].find((l) => f.war.nodes[l.to].phase !== 'enemy')!.to, given: 99, need: 99, built: 1, engines: 9, rolling: 0, making: 0, wagonAt: 1e15 };
   if (crew.quiet) { const h = hallsIn(zone)!; takeHalls(h, Object.fromEntries(Object.entries(h.q).map(([k, q]) => [k, { ...q, coldUntil: 1e15 }])), []); }
   const start = [...linksOf(f.plan, id)].filter((l) => f.war.nodes[l.to].phase !== 'enemy').sort((x, y) => x.length - y.length)[0]!.to, home = nodeOf(f.plan, start), [strength, rank] = DRESSED[d.ring]!;
   const team = crew.classes.map((c, i) => { const s = a.join(c); if (d.ring > 1 || crew.strength || crew.rank || crew.classes.length > 2) dress(s, crew.strength ?? strength, crew.rank ?? rank, seed * 10 + i, treeFor(c, i, crew.classes)); if (d.ring > 1) teleportPlayer(zone, s.p, home.yard.x + 4 + (i % 3) * 2, home.yard.z + 4 + Math.floor(i / 3) * 2); return s; });
@@ -115,7 +118,8 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
   };
 
   // ── Hands ───────────────────────────────────────────────────────────────────
-  const healer = team.length > 1 ? team.find((s) => s.p.classId === 'mage') : undefined, tank = team.length > 2 ? team.find((s) => s.p.classId === 'warrior') : undefined;
+  // Of ten two hold and two mend, of twenty three and four.
+  const pick = (c: ClassId, n: number): SimPlayer[] => team.filter((s) => s.p.classId === c).slice(0, n), healers = team.length > 1 ? pick('mage', Math.max(1, Math.round(team.length / 5))) : [], tanks = team.length > 2 ? pick('warrior', Math.max(1, Math.round(team.length / 7))) : [], tank = tanks[0];
   const skill = crew.skill ?? GOOD;
   const strike = (s: SimPlayer, e: EnemyEntity, all: readonly EnemyEntity[]): void => {
     const { p } = s, range = p.classId === 'warrior' ? 2.4 : 22;
@@ -127,11 +131,11 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
     if (team.length === 1 && !process.env.BARE && saveSelf(a, s, e, all, walkable)) return;
     const mend = mine(s, 'arcane_mend');
     if (mend && open(a, s) && ready(a, s, 'arcane_mend')) {
-      const hurt = up().filter((o) => o.p.hp < o.p.stats.maxHp * (o === tank ? 0.75 : 0.62) && between(o.p.move, p.move) < 32).sort((x, y) => x.p.hp / x.p.stats.maxHp - y.p.hp / y.p.stats.maxHp)[0];
+      const hurt = up().filter((o) => o.p.hp < o.p.stats.maxHp * (tanks.includes(o) ? 0.75 : 0.62) && between(o.p.move, p.move) < 32).sort((x, y) => x.p.hp / x.p.stats.maxHp - y.p.hp / y.p.stats.maxHp)[0];
       if (hurt) { s.halt(); s.cast('arcane_mend', hurt.p.id); return; }
-      if (s === healer && p.self.res < p.self.mres * 0.35) { s.halt(); return; }
+      if (healers.includes(s) && p.self.res < p.self.mres * 0.35) { s.halt(); return; }
     }
-    if (s === tank) {
+    if (tanks.includes(s)) {
       const loose = all.find((o) => o.target !== null && o.target !== p.id && gap(s, o) < 18);
       if (ready(a, s, 'defensive_stance') && !p.queued && !p.activeAuras.some((x) => x.def.id === 'defensive_stance') && a.now % 500 === 0) { s.cast('defensive_stance'); return; }
       if (loose && ready(a, s, 'taunt') && a.now % 250 === 0) s.cast('taunt', loose.id);
@@ -197,7 +201,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
       const target = [...on].sort((x, y) => between(x.move, lead.p.move) + (x.hp / x.stats.maxHp) * 6 + (x.def.rank === 'normal' ? 0 : 5) - (between(y.move, lead.p.move) + (y.hp / y.stats.maxHp) * 6 + (y.def.rank === 'normal' ? 0 : 5)))[0]!;
       for (const s of who) {
         if (speak(s)) continue;
-        const near = who.length === 1 ? (on.filter((x) => !x.activeAuras.some((q) => q.def.id === 'lulled')).length ? on.filter((x) => !x.activeAuras.some((q) => q.def.id === 'lulled')) : on.slice()).sort((x, y) => firstFor(x, s) - firstFor(y, s))[0]! : s === tank ? on.find((e) => e.target !== null && e.target !== s.p.id && between(e.move, s.p.move) < 12) ?? target : target;
+        const near = who.length === 1 ? (on.filter((x) => !x.activeAuras.some((q) => q.def.id === 'lulled')).length ? on.filter((x) => !x.activeAuras.some((q) => q.def.id === 'lulled')) : on.slice()).sort((x, y) => firstFor(x, s) - firstFor(y, s))[0]! : tanks.includes(s) ? on.find((e) => e.target !== null && e.target !== s.p.id && between(e.move, s.p.move) < 12) ?? target : target;
         if (between(s.p.move, near.move) > 70) { if (!byRoad(s, id, 60)) go(s, near.move); } else strike(s, near, on);
       }
       return false;
@@ -215,7 +219,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
     const alive = [...zone.enemies.values()].filter((e) => e.state !== 'dead');
     if (n().phase !== 'staging' && callAndHelp(who)) return false;
     if (n().phase === 'enemy') {
-      const men = alive.filter((e) => { const q = frontSpawn(e.slot?.spawn); return q?.front === id && (n().captain === 'out' ? q.captain || (n().siege !== undefined && STREET.say.some((k) => k === q.key)) : whyInside(f.plan, f.war, id) === 'streets' ? q.stage === n().siege!.won : q.camp_ !== 'captain'); });
+      const men = alive.filter((e) => { const q = frontSpawn(e.slot?.spawn); return q?.front === id && (n().captain === 'out' ? q.captain || (n().siege !== undefined && STREET.say.some((k) => k === q.key)) : whyInside(f.plan, f.war, id) === 'streets' ? q.stage === n().siege!.won : q.camp_ !== 'captain' || q.quarter !== undefined); });
       // Through the streets: whatever calls more of them is seen to as soon as there is a breath for it.
       const siege = n().siege, town = streetsOf(d); if (siege && town && siege.won !== stage) { stage = siege.won; if (stage) mark(`stage ${stage} ours`); if (o.trace) console.log(`     KILLS ${((a.now - from0) / 60_000).toFixed(2)} stage ${stage} ${kills}`); }
       // They come for what we have just taken: hold it.
@@ -228,7 +232,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
       if (n().captain === 'hidden' && who.map(speak).some(Boolean)) { const g = f.gates.get(id)!; if (tank && who.includes(tank) && between(tank.p.move, g) > 5) go(tank, g); return false; }
       if (between(lead.p.move, d) < d.r + 40 && attack(men)) return false;
       if (byRoad(lead, id, d.r + 30)) { follow(lead); return false; }
-      const part = n().camps.findIndex((q, i) => i >= d.camps.length && q.men > 0), at = part < 0 ? undefined : f.sites.get(id)!.layout?.things.find((q) => q.key === `camp.${part}`), c = d.camps.find((_, i) => n().camps[i]!.men > 0) ?? at ?? /* Nobody waits for his breath between their houses while a ward hangs in the gate. */ (town && f.gates.get(id) ? f.gates.get(id) : undefined) ?? (siege && siege.won < 3 && whyInside(f.plan, f.war, id) === 'streets' ? f.sites.get(id)!.layout?.stages[siege.won] : undefined) ?? d.captain;
+      const part = n().camps.findIndex((q, i) => i >= d.camps.length && q.men > 0), at = part < 0 ? undefined : f.sites.get(id)!.layout?.things.find((q) => q.key === `camp.${part}`), c = d.camps.find((_, i) => n().camps[i]!.men > 0) ?? at ?? (siege ? undefined : quartersOf(d).find((_, i) => (n().quarters[i]?.men ?? 0) > 0)) ?? /* Nobody waits for his breath between their houses while a ward hangs in the gate. */ (town && f.gates.get(id) ? f.gates.get(id) : undefined) ?? (siege && siege.won < 3 && whyInside(f.plan, f.war, id) === 'streets' ? f.sites.get(id)!.layout?.stages[siege.won] : undefined) ?? d.captain;
       if (between(lead.p.move, c) > 12) go(lead, c); follow(lead); return false;
     }
     if (n().phase === 'contested') {
