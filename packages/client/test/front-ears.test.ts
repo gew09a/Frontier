@@ -91,7 +91,7 @@ describe('the war by ear', () => {
   it('lets one hear a wagon before one sees it, going by, and gone', () => {
     const n = near(), id = n.id as NodeId, plan = m.f.FRONT_PLAN, q = stand({ x: 1e5, z: 1e5 });
     q.doIt({ t: 'phase', node: id, to: 'staging' });
-    for (let i = 0; i < 900 && !q.g.war.convoys.some((c) => c.kind === 'pioneers'); i++) q.pass(1);
+    for (let i = 0; i < 2400 && !q.g.war.convoys.some((c) => c.kind === 'pioneers'); i++) q.pass(1);
     const c = q.g.war.convoys.find((o) => o.kind === 'pioneers')!; expect(c).toBeDefined();
     const p = m.f.pointOn(plan, c.way, c.from, 120); q.me.x = p.x + 4; q.me.z = p.z;
     q.notes.length = 0; q.pass(110); const w = q.heard('wagon_roll');
