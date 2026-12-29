@@ -1,12 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { createBot } from '../bots/client.ts';
 import { cleanup, createDatabase, ready, spawnServer, sql, until } from './support.ts';
-import { FRONT_PLAN, idsOf, type WireNode, type WireTrouble } from '@frontier/shared/frontline';
+import { FRONT_PLAN, idsOf, settleFrontline, type WireNode, type WireTrouble } from '@frontier/shared/frontline';
 
 const ALL = idsOf(FRONT_PLAN).length;
 
 /** The war for the Far Shore outlives the server: who has what, wagons on the road, and what has happened. */
-const both = { SECOND_WORLD: '1', START_ZONE: 'sandbox', DEV_COMMANDS: '1' };
+// The bot walks about in this process, so it has to be told which land it is on: else it would plant all of the Aldermark first, a quarter of a minute in which it hears nothing. The first server is still that one.
+vi.hoisted(() => { process.env.WORLD = 'frontline'; });
+const both = { WORLD: '', SECOND_WORLD: '1', START_ZONE: 'sandbox', DEV_COMMANDS: '1' };
+beforeAll(async () => { (await import('../../packages/server/src/world/land.ts')).installRealLand(); settleFrontline(); });
 describe('the war for the Far Shore', () => {
   it('is as it was when the server comes back', async () => {
     const db = await createDatabase('frontwar'), a = spawnServer({ DATABASE_URL: db, ...both }), { http, api } = await ready(a), door = `${http}/frontline`;

@@ -82,7 +82,7 @@ const BOLD_MOODS: Readonly<Partial<Record<RegionId, Partial<Mood>>>> = {
 };
 const OURS: Readonly<Record<RegionId | 'sea', Mood>> = PAINTED ? Object.fromEntries(Object.entries(PLAIN_MOODS).map(([id, v]) => [id, { ...v, ...BOLD_MOODS[id as RegionId] }])) as unknown as typeof PLAIN_MOODS : PLAIN_MOODS;
 /** With those of the other world, where that is played. */
-export const MOODS: typeof OURS = WORLD.countries ? { ...OURS, ...Object.fromEntries(Object.entries(FRONT_MOODS).map(([id, v]) => [id, m(v)])) } : OURS;
+export const MOODS: typeof OURS = WORLD.countries ? { ...OURS, ...Object.fromEntries(WORLD.countries.map(({ id }) => [id, m(FRONT_MOODS[id] ?? {})])) } : OURS;
 
 /** A place that has a light of its own within its country: `region:area`. The rest it has from the country. */
 const down = (over: Partial<Mood>): Mood => ({ ...MOODS.hollowdown, ...over }), fen = (over: Partial<Mood>): Mood => ({ ...MOODS.sallowfen, ...over });

@@ -25,7 +25,7 @@ import { runTownCommand } from './townCommands.ts';
 import { runWarCommand } from './warCommands.ts';
 import { runFrontCommand } from './frontCommands.ts';
 import { runHallCommand } from './hallCommands.ts';
-import { runTroubleCommand } from './troubleCommands.ts';
+import { runMasterCommand, runTroubleCommand } from './troubleCommands.ts';
 import { frontGear } from '../world/frontline/gear/dev.ts';
 import { giveItem, giveSet } from './gearCommands.ts';
 import { enterScene, runWorldCommand } from './worldCommands.ts';
@@ -51,6 +51,7 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: PlainDevComman
     case 'goto': { const r = goTo(world, p, cmd.to); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'town': { const r = runTownCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'hold': { const r = runWarCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
+    case 'master': { const r = runMasterCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'trouble': { const r = runTroubleCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'hall': { const r = runHallCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'node': case 'war': { const r = runFrontCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }

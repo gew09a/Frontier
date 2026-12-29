@@ -1,7 +1,8 @@
 import { CELL_M, contRoadDistance, hashString, mulberry32, regionAt, wildGround, wildLevel, type EnemyId, type RegionId } from '@frontier/shared';
-import { FRONT_PLAN, OLD_ONES, TOP_STRENGTH, herdAt, spanOf } from '@frontier/shared/frontline';
+import { FRONT_PLAN, OLD_ONES, TOP_STRENGTH, herdAt, spanOf, stageNow, whoIn, wildOf } from '@frontier/shared/frontline';
 import { addLife, stir, type CellSpawn } from '../../../sim/regions.ts';
 import type { Zone } from '../../../sim/zone.ts';
+import { troubleIn } from '../incidents/state.ts';
 
 /**
  * The beasts of every land (shared/src/frontline/gear/beasts.ts), brought into the cells like everybody else who lives there. They keep away
@@ -55,18 +56,25 @@ export function settleWild(zone: Zone): void {
     return spawns.length > 0 ? { spawns } : null;
   } });
 }
+/** Whom the dens that are awake have called home (incidents/). */
+function atHome(zone: Zone): string[] {
+  const t = troubleIn(zone);
+  return t ? t.q.list.flatMap((q) => { const at = stageNow(q).parts.who === '@old' ? wildOf(t.f.plan, q.place) : null; return at ? [whoIn('@old', regionAt(at.x, at.z), 0)] : []; }) : [];
+}
 /** Now and then: has one of the old ones moved on? Whoever is fighting it is not left standing there: a cell only lets go of what is quiet. */
 export function runWild(zone: Zone): void {
   const w = olds.get(zone);
   if (!w || zone.now < w.lookAt) return;
   w.lookAt = zone.now + LOOK_MS;
-  const span = spanOf(Date.now());
+  const span = spanOf(Date.now()), dens = atHome(zone);
   for (const o of w.all) {
-    if (o.span === span) continue;
+    // There is one of it. Once a den has it, its lair stays empty until it would have moved on anyway, whether it still lives or not.
+    const home = dens.includes(o.enemy);
+    if (o.span === span && !(home && o.lair)) continue;
     const was = o.lair;
-    o.span = span; o.lair = lairFor(o.enemy, o.country, span);
+    o.span = span; o.lair = home ? null : lairFor(o.enemy, o.country, span);
     for (const l of [was, o.lair]) if (l) stir(zone, l.x, l.z, 1);
   }
 }
-/** Dev: where it is now. */
+/** Dev: where it is now, if not in a den. */
 export const oldOnesNow = (zone: Zone): { enemy: EnemyId; x: number; z: number; level: number }[] => (olds.get(zone)?.all ?? []).flatMap((o) => { const l = o.lair; return l ? [{ enemy: o.enemy, ...l }] : []; });

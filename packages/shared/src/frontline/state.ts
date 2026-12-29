@@ -4,6 +4,7 @@ import type { Gifts } from './halls/gifts.ts';
 import { linksOf } from './paths.ts';
 import type { Answer } from './places/answer.ts';
 import type { Ready } from './places/types.ts';
+import type { Will } from './master/types.ts';
 import { homeOf } from './theatre.ts';
 import { WAR } from './tuning.ts';
 import { landOf, type Convoy, type FrontPlan, type LandId, type LandState, type NodeId, type NodeState, type WarState } from './types.ts';
@@ -16,7 +17,7 @@ export interface Contest {
   /** Which wave it is, from 1; 0 before the first. How many there are, how many are left of all that have come, and when the next comes. */
   wave: number; of: number; left: number; nextAt: number;
   /** 1: the banner stands firm. 0: it is down. */ hold: number;
-  /** Where they come from. */ from: readonly NodeId[]; /** Not from a node, but out of this place of the wild (incidents/). */ by?: string;
+  /** Where they come from. */ from: readonly NodeId[]; /** Not from a node, but out of this place of the wild (incidents/). */ by?: string; /** Announced hours ago (master/): it is fought out whether anybody of ours is on or not. */ night?: true;
 }
 /** Wagons being loaded for a node, at the nearest one of ours. */
 export interface Loading { from: NodeId; /** 0 to 1. */ done: number; ms: number; /** Goods people have handed in. */ given: number; /** On their way or unpacking. */ convoy: number | null; unpackAt: number | null }
@@ -33,12 +34,14 @@ export interface ConvoyWar extends Convoy {
   ours: boolean; /** The way it is on, by its place in the plan, and how long that is. */ way: number; length: number;
   guard: number; ambush: Ambush | null; /** 1: the wagon is lost. */ hurt: number;
   /** Theirs: whether they come to fight, or only to their own people. */ hostile: boolean;
+  /** Sent by the game master (master/): who leads them, by his enemy id; and that they do not wait outside until somebody has come. */ lead?: string; night?: true;
 }
 export interface War extends WarState {
   nodes: Record<NodeId, NodeWar>; convoys: ConvoyWar[];
   dice: number; ids: number;
   /** Places of ours that something comes at from behind (incidents/): the war is next door to them, whatever lies round them. Not saved: whoever knows of it says so again. */ behind?: readonly NodeId[];
   /** What the halls that stand give to whom (halls/). Not saved either. */ gifts?: Gifts;
+  /** What the game master has them want (master/), until when. Not saved either. */ will?: Will;
   /** Attacks rest until then, wherever people are; how many have been on, and since when. */ restUntil: number; online: number; onlineSince: number;
 }
 

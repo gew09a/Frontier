@@ -16,11 +16,14 @@ export function showFront(plan: FrontPlan, stateOf: (id: NodeId) => NodeView | n
   for (const n of plan.nodes) for (let j = cellOf(n.z - reach(n)); j <= cellOf(n.z + reach(n)); j++) for (let i = cellOf(n.x - reach(n)); i <= cellOf(n.x + reach(n)); i++) { const k = cellKey(i, j), l = near.get(k); if (l) l.push(n); else near.set(k, [n]); }
   const of = (n: NodeDef): NodeLayout | null => { const s = stateOf(n.id); if (!s) return null; return layout(n, s.state, s.more); };
   const cells = (l: NodeLayout): Map<number, Structure[]> => { let m = sorted.get(l.key); if (!m) { m = new Map(); for (const q of l.structures) { const k = cellKey(cellOf(q.x), cellOf(q.z)), a = m.get(k); if (a) a.push(q); else m.set(k, [q]); } if (sorted.size > 40) sorted.delete(sorted.keys().next().value!); sorted.set(l.key, m); } return m; };
+  // Laying a node out takes a tenth of a second. Those of a land we have a foot in are laid while the loading screen shows; all others when somebody first comes near enough to see their ground, one by one, or a dozen lands would be a quarter of a minute.
+  const met = new Set<NodeId>(plan.lands.filter((l) => l.nodes.some((n) => { const s = stateOf(n.id); return s !== null && s.state.growth > 0; })).flatMap((l) => l.nodes.map((n) => n.id)));
+  const at = (cx: number, cz: number): readonly NodeDef[] => { const l = near.get(cellKey(cx, cz)) ?? []; for (const n of l) if (!met.has(n.id)) { met.add(n.id); structureFeed.trodden++; } return l; };
   structureFeed.add({
     id: 'front',
-    structures: (cx, cz) => near.get(cellKey(cx, cz))?.flatMap((n) => { const l = of(n); return l ? cells(l).get(cellKey(cx, cz)) ?? [] : []; }) ?? [],
-    clears: (cx, cz) => { const x = (cx + 0.5) * CELL_M, z = (cz + 0.5) * CELL_M; return near.get(cellKey(cx, cz))?.flatMap((n) => of(n)?.scatterCleared.filter((c) => Math.abs(c.x - x) < CELL_M / 2 + c.r && Math.abs(c.z - z) < CELL_M / 2 + c.r) ?? []) ?? []; },
-    yards: () => plan.nodes.flatMap((n) => of(n)?.yards ?? []),
+    structures: (cx, cz) => at(cx, cz).flatMap((n) => { const l = of(n); return l ? cells(l).get(cellKey(cx, cz)) ?? [] : []; }),
+    clears: (cx, cz) => { const x = (cx + 0.5) * CELL_M, z = (cz + 0.5) * CELL_M; return at(cx, cz).flatMap((n) => of(n)?.scatterCleared.filter((c) => Math.abs(c.x - x) < CELL_M / 2 + c.r && Math.abs(c.z - z) < CELL_M / 2 + c.r) ?? []); },
+    yards: () => plan.nodes.flatMap((n) => (met.has(n.id) ? of(n)?.yards ?? [] : [])),
   });
   marvels.add(createPortal(plan.portal, levelSeat({ kind: 'front_portal', ...plan.portal, s: 1 }, contHeight).y));
   // By what the scenery was last told, never by what somebody has asked for: the ground of all nodes is asked for each time one of them changes, and then the next one would count as done.

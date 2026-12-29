@@ -38,6 +38,7 @@ export function readSlash(line: string): Slash | null {
     case 'god': return { t: 'dev', cmd: { k: 'god', on: rest !== 'off' } };
     case 'town': return readTown(words);
     case 'hold': return readHold(words);
+    case 'master': { const what = (['list', 'propose', 'yes', 'no'] as const).find((d) => d === (words[0]?.toLowerCase() ?? 'list')), n = Number(words[1]); return AT_HOME ? bad('He sits in The Crossing.') : !what ? bad('/master takes list, propose, yes [number] or no [number]') : { t: 'dev', cmd: { k: 'master', do: what, ...(n >= 1 && n <= 99 ? { n: Math.round(n) } : {}) } }; }
     case 'trouble': return AT_HOME ? bad('There is such trouble only in The Crossing.') : readTrouble(words);
     case 'hall': return AT_HOME ? bad('There are such halls only in The Crossing.') : readHall(words);
     case 'node': case 'war': return AT_HOME ? bad('There is such a war only in The Crossing.') : name.toLowerCase() === 'node' ? readNode(words) : readFront(words);
@@ -54,7 +55,7 @@ function readTown(words: readonly string[]): Slash {
   return { t: 'dev', cmd: { k: 'town', do: what, ...(counted ? { n } : {}), ...(id ? { id } : {}) } };
 }
 
-const NODE_DEEDS = ['list', 'goto', 'phase', 'camps', 'captain', 'wake', 'pitch'] as const, PHASES = ['enemy', 'contested', 'staging', 'front', 'pacified'] as const, WAR_DEEDS = ['alert', 'fast', 'reset', 'raid', 'attack', 'goods'] as const;
+const NODE_DEEDS = ['list', 'goto', 'phase', 'camps', 'captain', 'wake', 'pitch'] as const, PHASES = ['enemy', 'contested', 'staging', 'front', 'pacified'] as const, WAR_DEEDS = ['alert', 'fast', 'reset', 'raid', 'attack', 'goods', 'before'] as const;
 /** `/node goto 1`, `/node phase front 2`, `/node camps`: about the one named or numbered, or the one I stand at. */
 function readNode(words: readonly string[]): Slash {
   const what = NODE_DEEDS.find((d) => d === words[0]?.toLowerCase()), to = what === 'phase' ? PHASES.find((d) => d === words[1]?.toLowerCase()) : undefined;
@@ -77,10 +78,10 @@ function readHall(words: readonly string[]): Slash {
   if (!what) return bad('/hall takes list, goto, in, clear [how often], warm, break or mend, and the name of one if it is not the nearest');
   return { t: 'dev', cmd: { k: 'hall', do: what, ...(id ? { id } : {}), ...(n ? { n: Math.round(n) } : {}) } };
 }
-/** `/war alert 60`, `/war fast 10`, `/war raid`, `/war attack 8 Gull Stair`, `/war goods 20`, `/war reset`. */
+/** `/war alert 60`, `/war fast 10`, `/war raid`, `/war attack 8 Gull Stair`, `/war goods 20`, `/war before larder.0`, `/war reset`. */
 function readFront(words: readonly string[]): Slash {
   const what = WAR_DEEDS.find((d) => d === words[0]?.toLowerCase());
-  if (!what) return bad('/war takes alert <0 to 100>, fast <1 to 60>, raid, attack <how many> <node>, goods <how many>, or reset');
+  if (!what) return bad('/war takes alert <0 to 100>, fast <1 to 60>, raid, attack <how many> <node>, goods <how many>, before <node>, or reset');
   const rest = words.slice(1), n = Number(rest[0]), counted = rest.length > 0 && Number.isFinite(n) && n >= 0 && n <= 1000, id = (counted ? rest.slice(1) : rest).join('_').replace(/['’]/g, '').replace(/[^A-Za-z0-9_:.-]/g, '-').slice(0, 64);
   return { t: 'dev', cmd: { k: 'war', do: what, ...(counted ? { n } : {}), ...(id ? { id } : {}) } };
 }

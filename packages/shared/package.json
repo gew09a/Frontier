@@ -13,7 +13,8 @@
     "./settlements": "./src/settlements/index.ts",
     "./crafts": "./src/crafts/index.ts",
     "./town": "./src/town/index.ts",
-    "./frontline": "./src/frontline/index.ts"
+    "./frontline": "./src/frontline/index.ts",
+    "./frontline/orders": "./src/frontline/master/schema.ts"
   },
   "scripts": { "typecheck": "tsc -p tsconfig.json" },
   "dependencies": { "zod": "^4.6.7" }

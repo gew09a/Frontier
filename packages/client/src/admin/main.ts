@@ -4,7 +4,9 @@ import './css/admin.css';
 import './css/inbox.css';
 import './css/editor.css';
 import './css/world.css';
+import './css/front.css';
 import { createDesk, type Desk } from './desk.ts';
+import { createFrontTab } from './front.ts';
 import { createInbox } from './inbox.ts';
 import { button, div, h, icon, labelled, p } from './kit.ts';
 import { createAuditTab, createFeedbackTab, createHistoryTab, createTelemetryTab, createTradesTab } from './records.ts';
@@ -65,7 +67,7 @@ function waiting(f: ApiFailure, again: () => void): void {
   button('Try again', 'b--go', el, again).focus();
 }
 
-const TABS = [['inbox', 'Inbox'], ['world', 'World'], ['history', 'History'], ['telemetry', 'Telemetry'], ['feedback', 'Feedback'], ['trades', 'Trades'], ['audit', 'Audit log']] as const;
+const TABS = [['inbox', 'Inbox'], ['world', 'World'], ['front', 'The Crossing'], ['history', 'History'], ['telemetry', 'Telemetry'], ['feedback', 'Feedback'], ['trades', 'Trades'], ['audit', 'Audit log']] as const;
 type TabId = (typeof TABS)[number][0];
 
 function shell(desk: Desk): void {
@@ -83,7 +85,7 @@ function shell(desk: Desk): void {
   const panes = Object.fromEntries(TABS.map(([id]) => { const el = div(`pane pane--${id}`, main); el.hidden = true; return [id, el]; })) as unknown as Record<TabId, HTMLElement>;
 
   const inbox = createInbox(desk, panes.inbox), world = createWorldTab(desk, panes.world);
-  const records = { history: createHistoryTab(desk, panes.history), telemetry: createTelemetryTab(desk, panes.telemetry), feedback: createFeedbackTab(desk, panes.feedback), trades: createTradesTab(desk, panes.trades), audit: createAuditTab(desk, panes.audit) };
+  const records = { history: createHistoryTab(desk, panes.history), telemetry: createTelemetryTab(desk, panes.telemetry), feedback: createFeedbackTab(desk, panes.feedback), trades: createTradesTab(desk, panes.trades), audit: createAuditTab(desk, panes.audit), front: createFrontTab(desk, panes.front) };
   let at: TabId = 'inbox';
   const show = (id: TabId) => {
     at = id;

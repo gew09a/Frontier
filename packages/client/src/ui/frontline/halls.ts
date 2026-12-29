@@ -1,5 +1,5 @@
 import { ENEMIES, meantFor } from '@frontier/shared';
-import { FRONT_PLAN, hallBoard, hallById, hallOf, lifeNow, nodeOf, type HallDef, type WireHall } from '@frontier/shared/frontline';
+import { FRONT_PLAN, hallBoard, hallById, hallOf, landOf, lifeNow, nodeOf, type HallDef, type WireHall } from '@frontier/shared/frontline';
 import { div, h, keepFocusOut } from '../dom.ts';
 import { foeIcon } from '../icons/index.ts';
 import type { Ui } from '../ui.ts';
@@ -37,11 +37,12 @@ export function createHallLayer(ui: Ui, pins: HTMLElement): HallLayer {
     },
   };
 }
-export function drawHalls(ui: Ui, into: HTMLElement, look: (x: number, z: number) => void): void {
-  const all = ui.g.state.halls, now = performance.now();
-  if (!all.list.length) return;
+/** Those of one land. */
+export function drawHalls(ui: Ui, into: HTMLElement, land: string, look: (x: number, z: number) => void): void {
+  const all = ui.g.state.halls, now = performance.now(), list = all.list.filter((w) => { const d = hallById(w.id); return d && landOf(d.near) === land; });
+  if (!list.length) return;
   h('h3', 'mp__h', into, { text: 'Halls' });
-  for (const w of all.list) {
+  for (const w of list) {
     const d = hallById(w.id); if (!d) continue;
     const b = h('button', 'mp__row land__row war__row', into, { type: 'button' }), s = boardNow(all, w, now); keepFocusOut(b);
     div(`mp__icon ${hallFace(w)}`, b); const text = div('', b); div('mp__name', text, s.name); div('mp__sub', text, `Near ${nodeOf(FRONT_PLAN, d.near).name}. ${s.line}`);
