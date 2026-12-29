@@ -84,7 +84,7 @@ const SAID: Readonly<Record<string, Words>> = {
   },
   frost_nova: {
     name: 'The Year It Came All at Once',
-    text: 'One year the frost came in a single night. All of it, at once. I went out in the morning, and the cows were standing there as if somebody had told them to wait.\n\nI\'d like to know how it did that. You only find out by being there. Stay out at night, away from the fires.',
+    text: 'One year the frost came in a single night, all of it. In the morning the cows stood there as if somebody had told them to wait.\n\nI\'d like to know how it did that. Stay out at night, away from the fires, and be there when it comes.',
     wait: 'Not by the fire. Out there, from when it gets dark until it gets light. Take something warm.',
     done: 'It comes out of the ground, doesn\'t it? Not down from anywhere. I always thought so. She said I was making it up.\n\nPut your foot down. Not hard. As if you\'d just thought of something. And everybody round you waits, like the cows.',
   },
@@ -97,8 +97,8 @@ const SAID: Readonly<Record<string, Words>> = {
   },
   volley: {
     name: 'You Aim',
-    text: 'You aim. It\'s very nice to watch. And while you\'re aiming at one, nine of them are walking.\n\nCut yourself a load of oak and shoot it at them. At some point you\'ll stop aiming. That\'s when you come back.',
-    wait: 'Any of theirs, and as many arrows as there\'s oak for. Rook does the feathers. He says they\'re from a gull.',
+    text: 'You aim. It\'s very nice to watch. And while you\'re aiming at one, nine of them are walking.\n\nCut yourself some oak and shoot it at whatever there is out there, one of each. At some point you\'ll stop aiming. That\'s when you come back.',
+    wait: 'Something else each time, and as many arrows as there\'s oak for. Rook does the feathers. He says they\'re from a gull.',
     done: 'You looked at the ground and not at them. That\'s the whole secret.\n\nUp, all of it, and let them walk into it. They always do. I\'ve drawn it for Rook, and he wants to know which one of them one is aiming at.',
   },
   rattling_shot: {

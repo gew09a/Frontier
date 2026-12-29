@@ -72,7 +72,7 @@ export const MORE_ABILITY_ICONS: Readonly<Record<string, string>> = {
 const same = (id: string): string => MORE_ABILITY_ICONS[id]!;
 /** What they leave on people. Where it is the ability itself, it wears the same picture. */
 export const MORE_AURA_ICONS: Readonly<Record<string, string>> = {
-  ...Object.fromEntries(['rouse:roused', 'split_plate', 'grit', 'hobble:hobbled', 'brace:braced', 'last_stone', 'gut:gutted', 'red_work', 'blood_up', 'eye_of_storm', 'ember_brand', 'glass_ward', 'clear_mind', 'hoarfrost:chilled', 'lull:lulled', 'stoke:stoked', 'stillness', 'hollow_star:dragged', 'banked_embers', 'hearthward', 'last_lantern:lantern_light', 'rime_lance:rimed',
+  ...Object.fromEntries(['rouse:roused', 'split_plate', 'grit', 'hobble:hobbled', 'brace:braced', 'last_stone', 'gut:gutted', 'red_work', 'blood_up', 'eye_of_storm', 'ember_brand', 'glass_ward', 'clear_mind', 'hoarfrost:chilled', 'hoarfrost:needled', 'lull:lulled', 'stoke:stoked', 'stillness', 'hollow_star:dragged', 'banked_embers', 'hearthward', 'last_lantern:lantern_light', 'rime_lance:rimed',
     'pinning_shot:pinned', 'mark_prey:marked', 'jaw_trap:jawed', 'field_dressing', 'smoke_pot:smoked', 'held_breath', 'thornbed:thorned', 'knife_dance', 'sic_em:hound_bite', 'worry_heels:worried', 'both_of_us'].map((x) => { const [a, b = a] = x.split(':') as [string, string?]; return [b, same(a)]; })),
   blessed: same('hearthward'), blessed_long: same('hearthward'), at_home: same('hearthward'),
   bowled_over: ground('#6b5f9c', '#9689c9', '#453c6d') + inked(line('#ffe27a', 5, 'M8 40C8 28 20 22 32 22C46 22 56 28 56 38C56 48 44 53 32 52'), 6) + inked(star(GOLD, 20, 22, 5, 15, 6.5) + star('#fff3b0', 46, 44, 5, 13, 6), 5),
