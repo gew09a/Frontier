@@ -40,15 +40,20 @@ function inPosition(zone: Zone, e: EnemyEntity, foe: PlayerEntity, slack: number
   return isRanged(e) ? d <= castReach(e) + slack && canSee(zone, e, foe) : d <= e.def.preferredRange + slack;
 }
 
-/** Who stands about somebody who is being fought, and at which bearing from him: looked up once in a step for all who go for him. Nobody has moved until all have thought. */
+/**
+ * Who stands about somebody who is being fought, and at which bearing from him: looked up once in a step for all who go for him. Nobody has moved until
+ * all have thought. In a war only those who are after him: thirty friends side by side have hundreds about them, and a thirtieth of those is his.
+ */
 interface Round { tick: number; r: number; who: EnemyEntity[]; yaw: number[]; d2: number[] }
 const rounds = new WeakMap<PlayerEntity, Round>(), near: Entity[] = [];
 function roundOf(zone: Zone, foe: PlayerEntity, r: number): Round {
   let q = rounds.get(foe);
   if (q && q.tick === zone.tick && q.r >= r) return q;
   if (!q) rounds.set(foe, (q = { tick: -1, r: 0, who: [], yaw: [], d2: [] }));
+  // All in one look: those in the rows are asked for a moment later anyhow.
+  if (zone.front) r = Math.max(r, ROWS_M);
   q.tick = zone.tick; q.r = r; q.who.length = q.yaw.length = q.d2.length = 0;
-  for (const o of zone.grid.query(foe.move.x, foe.move.z, r, near)) if (o.kind === 'enemy') { q.who.push(o); q.yaw.push(yawTo(foe, o)); q.d2.push((o.move.x - foe.move.x) ** 2 + (o.move.z - foe.move.z) ** 2); }
+  for (const o of zone.grid.query(foe.move.x, foe.move.z, r, near)) if (o.kind === 'enemy' && (!zone.front || (o.target === foe.id && o.state !== 'dead'))) { q.who.push(o); q.yaw.push(yawTo(foe, o)); q.d2.push((o.move.x - foe.move.x) ** 2 + (o.move.z - foe.move.z) ** 2); }
   return q;
 }
 
