@@ -41,7 +41,7 @@ describe('two worlds', () => {
     expect(bot.me.lvl).toBe(12);
     await bot.close();
     await until('him to be saved', async () => (await sql(db, 'select level, x from frontline.characters')).some((r) => r.level === 12 && r.x < -1000), 20_000);
-    expect(await sql(db, 'select deeds from frontline.front_people')).toEqual([{ deeds: 0 }]);
+    expect(await sql(db, 'select learned from frontline.front_people')).toEqual([{ learned: [] }]);
     // Nothing of it in the old world's tables, and what the second one keeps of accounts are the old one's.
     expect(await sql(db, 'select name, zone from public.characters')).toEqual([{ name: 'Halda', zone: 'sandbox' }]);
     expect(await sql(db, "select tablename from pg_tables where schemaname = 'public' and tablename like 'front\\_%'")).toEqual([]);
