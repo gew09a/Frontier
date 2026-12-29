@@ -3,6 +3,7 @@ import { FRONT_PLAN } from '../plan.ts';
 import { levelOf } from '../alert.ts';
 import type { NodeId } from '../types.ts';
 import { FAMILY_OF, frontMaterial, stepFor } from './materials.ts';
+import { PACE } from './pace.ts';
 
 /**
  * What land is good for: every place of ours has something put by for everybody who does something for it, of whatever the place lives on, as good as the place is far.
@@ -10,7 +11,7 @@ import { FAMILY_OF, frontMaterial, stepFor } from './materials.ts';
  * It is to make things of: it can be neither handed over nor sold (InventoryState.kept, barter.ts `freeOf`); what is made of it can. A place that is lost puts nothing by. Three places are enough to keep a person in everyday gear
  * without his picking up a thing (test: frontMarks.test.ts, "six from three places"; measured with tests/bots/frontUpkeep.ts).
  */
-export const SHARE = { each: 4, /** A little less than a day, so that somebody who always comes in the evening finds it there. */ everyMs: 20 * 3_600_000, /** So long a deed there counts. */ deedMs: 7 * 24 * 3_600_000 } as const;
+export const SHARE = { each: PACE.share, /** A little less than a day, so that somebody who always comes in the evening finds it there. */ everyMs: 20 * 3_600_000, /** So long a deed there counts. */ deedMs: 7 * 24 * 3_600_000 } as const;
 /** Kept where his mastery is kept: when he last took from this place, as a date. */
 export const shareKey = (node: NodeId): string => `share:${node}`;
 /** The same: when he last did something for it. */

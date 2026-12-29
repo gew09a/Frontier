@@ -1,5 +1,5 @@
-import { school } from './school.ts';
-import { AT_HOME, CONTINENT, CONTINENT_CLIMB, TREES, fillTree, fullSet, mulberry32, resolveCollisions, talentPoints, taughtBy, treeOf, type ClassId, type TreeId } from '@frontier/shared';
+import { pointsAt, school } from './school.ts';
+import { AT_HOME, CONTINENT, CONTINENT_CLIMB, TREES, fillTree, fullSet, mulberry32, resolveCollisions, taughtBy, treeOf, type ClassId, type TreeId } from '@frontier/shared';
 import { STREET, calledBy, landOf, linksOf, nodeOf, picketsRound, pointOn, pointsFrom, quartersOf, route, streetsOf, whereIs, whyInside, type NodeDef, type NodeId } from '@frontier/shared/frontline';
 import { recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
@@ -38,7 +38,7 @@ function dress(s: SimPlayer, strength: number, rank: number, seed: number, tree:
   const { p } = s;
   school(p, rank);
   if (strength > 12) p.inv = { ...p.inv, gear: fullSet(p.classId, strength, 'uncommon', mulberry32(seed), (q) => `${q}${seed}`, { role: treeOf(tree).role === 'tank' ? 'tank' : 'damage' }) };
-  p.skills = taughtBy(p.classId, 12); p.talents = fillTree(TREES[p.classId].find((t) => t.id === tree)!, talentPoints(rank));
+  p.skills = taughtBy(p.classId, 12); p.talents = fillTree(TREES[p.classId].find((t) => t.id === tree)!, pointsAt(rank));
   refreshBuild(p); recalcStats(p); p.hp = p.stats.maxHp;
 }
 /** By its id, its name, or its number in the first land. */

@@ -1,10 +1,10 @@
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, AT_HOME, DUNGEONS, TREES, fillTree, talentPoints, taughtBy, LESSONS, SANDBOX, buildNav, cellAt, fullSet, groundOf, inConvex, insideShape, lineOfSightBlocked, mulberry32, navField, startingKnown, treeOf, wayLength, wayPoint,
+  ABILITIES, AT_HOME, DUNGEONS, TREES, fillTree, taughtBy, LESSONS, SANDBOX, buildNav, cellAt, fullSet, groundOf, inConvex, insideShape, lineOfSightBlocked, mulberry32, navField, startingKnown, treeOf, wayLength, wayPoint,
   isPhase, isWide, onSheet, sheetOfTier, trueDx, xFor,
   type ClassId, type ClockPhase, type DungeonId, type NavField, type NavGrid, type TreeId,
 } from '@frontier/shared';
-import { school } from './school.ts';
+import { pointsAt, school } from './school.ts';
 import { setLevel, recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
 import { getMoveSpeed, type EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { removeEntity } from '../../packages/server/src/sim/zone.ts';
@@ -49,7 +49,7 @@ function dressForTheWar(s: SimPlayer, strength: number, seed: number, tree: Tree
   school(p, rank);
   if (strength > 12) p.inv = { ...p.inv, gear: fullSet(p.classId, strength, 'uncommon', mulberry32(seed), (q) => `${q}${seed}`, { role: treeOf(tree).role === 'tank' ? 'tank' : 'damage' }) }; else dressCrude(p);
   p.inv = { ...p.inv, goods: { potion: 8 } };
-  p.skills = taughtBy(p.classId, 12); p.talents = fillTree(TREES[p.classId].find((t) => t.id === tree)!, talentPoints(rank));
+  p.skills = taughtBy(p.classId, 12); p.talents = fillTree(TREES[p.classId].find((t) => t.id === tree)!, pointsAt(rank));
   refreshBuild(p); recalcStats(p); p.hp = p.stats.maxHp; byKeys(s);
 }
 /** Gear of that level in every place, all lessons, all points. */

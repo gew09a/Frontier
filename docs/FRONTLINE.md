@@ -62,6 +62,34 @@ Rules that hold for all of them, and are tested (`server/test/frontTales.test.ts
 
 `tests/bots/frontPages.ts` plays the captain's orders, or the quests of any node of the shore, with real fights, and says how long it took.
 
+## The war, by size of group
+
+Every fight in it is made for a size of group, as dungeons and raids are, and nothing goes by how many are online. The sizes and how many of them stand there are in `size.ts`, every other number in `tuning.ts` (`WAR`).
+
+| | for | stand there | in squads of |
+|---|---|---|---|
+| picket on a road | 1 to 3 | 20 | 2 to 4 |
+| post, a stretch of the line | 5 | 70, 24 | 4 to 6 |
+| works, village | 10 | 110, 140 | 6 to 9 |
+| war camp | 15 | 180 | 8 to 12 |
+| town, the raid that wins the land | 20 | 300 | 10 to 14 |
+
+| Step | What one does | Where |
+|---|---|---|
+| The road | A picket of theirs keeps every wagon back; burnt it stays burnt for six hours, and with four of ours in it (F, goods of the place next door) no column of theirs gets through either | `pickets.ts`, `war/pickets.ts` |
+| Before it | Places for ten and more: a siege camp on our side (F on the ground marked out for it), goods by hand and by wagon, hands, then rams out of the workshop behind it. It is where one wakes up, and while it stands the breach in their line stays open. A post needs none; a town besides that every place that feeds it ours or besieged as well | `war/before.ts`; the spot and what stands there `war/yards.ts` |
+| The assault | The camps before it, then quarter by quarter, one for each lobe of its ground, the middle last. In the last ones an officer: a fight of his own, with something to do for whoever holds, mends or shoots. His quarter does not break before he has fallen. Towns and war camps have streets instead | `places/quarters.ts`, `officers.ts`, `places/streets.ts` |
+| Who has the say | He comes when nothing is left between him and us; then the banner, three or four waves, wagons | `war/theirs.ts`, `war/contest.ts`, `war/wagons.ts` |
+| Holding it | They come back one party after the other, made for five or for ten, in three lots; nobody marches out of a place that is besieged. Where nobody of ours is, soldiers, walls and stores hold out for hours, never for ever | `war/press.ts`, `war/ours.ts` |
+
+- **What has fallen stays down** as long as somebody of ours is about and half an hour longer (`WAR.place.holds`). After that whoever is left spreads out again, a squad after the other, and officers come back to quarters that are nearly whole. Those who are missing come on the road: a column of forty in two and a half hours, out of a place that can spare them, and not over a road on which we hold a picket. So a group that gives up finds next evening what the war has made of it.
+- **`war.budget`** is how many of them live at a place. Whoever stands in a camp, a quarter or a street is one of them.
+- **Slightly scaled**: a man is worth what `WAR.men` says for that size, and between four fifths and one and a quarter of it by who is within 75 m (`server/.../war/measure.ts`). More people than it is made for make it easier.
+- **With nobody on** nothing falls and nobody marches, but by a night attack that has been announced.
+- **By rules** (`rules.ts`: `advance` lets time pass, `deed` is what somebody has done) everything goes on where nobody looks; where somebody does, men of flesh fight it out and report. They stand in squads on the ground the layout gives them (`squadsOf`), asleep, drilling or on a round until somebody has woken them; a squad is one pack and comes together (`server/.../war/squads.ts`, `people.ts`).
+- **The board** over a place says what is wanted next (`theirs()` in `client/src/ui/frontline/words.ts`), and the arrow of a quest leads there. What somebody has done for a place, men and goods, he reads on it himself.
+- **Bots**: `NEAR=1 STRENGTH=15 TRIES=2 UNTIL=staging npx tsx tests/bots/frontSolo.ts 1 five` (`eight`, `ten`, `twelve`, `fifteen`, `twenty`): what has to happen before the assault has happened. The same seed is not quite the same run: judge by several.
+
 ## The places of the natives
 
 What stood in the country before we came. A node names a kind (`place`) and whoever commands there (`lord`, a name in `foes.ts`); everything else follows from lists, so a further land needs no code.
@@ -72,13 +100,13 @@ What stood in the country before we came. A node names a kind (`place`) and whoe
 | How a kind is put on the ground, burnt, mended and lived in by us | `layouts/natives.ts`; the outer camps and the seat of whoever commands in `layouts/theirs.ts` |
 | Four steps of alarm, `ready` 0 to 3: asleep, warned, held, besieged | `places/alarm.ts`, every number in `ROUSE` |
 | The war camp before the main place of a land, part by part | `places/answer.ts`, every number in `ANSWER` |
-| People run indoors, militia come out of the doors | `server/src/world/frontline/war/bell.ts` |
+| People run indoors, squads leave what they were at | `server/src/world/frontline/war/bell.ts` |
 
 **What it looks like.** What the Vhar build stands in `client/src/render/frontline/nativeKit.ts` (`vhar_hall`, `_mast`, `_post`, `_fence`, `_hide`, `_furnace`, and for a main place `_wall`, `_gate`, `_tower`, `_seat`): whole trunks, laced hides, tusks, ochre, chalk and soot. Kinds and footprints in `kinds.ts`, their lights in `nativeLit.ts`; huts are the north's `hide_hut`. Nothing with the Host's white hand belongs there. What makes a village of the houses (trodden ground, fences, posts, hides hung up) is `layouts/lived.ts`; it comes last and keeps off every door, gate, road and pair of feet. Of the huts about the middle (`close`) every other one goes when our wagons come.
 
 **Alarm.** The first step a place takes by itself: a camp of it has fallen, a neighbour is ours, or somebody fights between its houses. For the next two a party has to march there along the roads; stopped on its way, it changes nothing. Left alone for an hour and a half a place goes back a step. The step says what stands there and who lives there; how good the men in the camps are is still said by the alert (`tierAt`).
 
-**The answer.** From alert 30 on columns set out for the main place of a land out of the land ahead, by the road through the gate; each pitches a part of a war camp before its walls. Where no land lies ahead they simply come. Parts are camps like the others, numbered after those of the plan: whoever goes over `war.nodes[id].camps` must not look every one of them up in the plan.
+**The answer.** From alert 30 on a column sets out for the main place of a land out of the land ahead, by the road through the gate, one in five hours; each pitches a part of a war camp before its walls, two at most. Where no land lies ahead they simply come. Parts are camps like the others, numbered after those of the plan: whoever goes over `war.nodes[id].camps` must not look every one of them up in the plan.
 
 **The way through a town.** A `town` and a `warcamp` have three stages between the gate and whoever commands, each won in its own way. Which, what they are called, who stands there and what decides them is a list: `places/streets.ts` (every number in `STREET`); how it goes by rules `places/storm.ts`; where it stands `layouts/streets.ts`, measured out from gate, banner and captain, so a further town needs nothing; who runs, comes and falls `server/.../war/streets.ts`.
 
@@ -88,13 +116,12 @@ What stood in the country before we came. A node names a kind (`place`) and whoe
 | Beacon yard | the open middle | a beacon that calls more; as long as it burns the stage does not break |
 | Last ring | a ring round the command | a bell that calls more; a store: set on fire, a third of them runs to save it |
 
-- **Order.** Camps, ward, streets, then three who have the say (`STREET.say`); all three have to fall. A stage breaks with a quarter of its men left; those run to the next one and are counted there. Then they come once for what they have lost (`push`), against four and more a second time.
-- **In a town nobody has to fall twice.** Its troops stand in the streets and no longer come back into the camps outside (`stillStand` is 0). The last quarter of a camp runs for the gate. A camp left standing sends its men in behind whoever is in the street.
+- **Order.** Camps, ward, streets, then three who have the say (`STREET.say`); all three have to fall. A stage breaks when its officer is down and hardly anybody is left; those run to the next one and are counted there. Then they come once for what they have lost (`push`). The squads of a stage stand in the order in which one comes to them from the gate (`stagesOf` in `layouts/index.ts`), the first of them at what decides it.
+- **In a town nobody has to fall twice.** The last quarter of a camp runs for the gate. A camp left standing sends its men in behind whoever is in the street.
 - **War camp.** A part has two thirds of a camp's men; every other one has an engine that throws at whoever fights before the gate or in the first street.
-- **What is won stays won** while somebody of ours is within reach of the place, and 20 minutes longer (with nobody on at all the time stands still, as everywhere at night): stages, camps, things seen to. Whoever falls wakes in the last stage that is ours, before that at the camp nearest to the gate. Two of our soldiers hold each stage, and with each one taken the horn may be blown again.
+- **What is won stays won** while somebody of ours is within reach of the place, and half an hour longer (with nobody on at all the time stands still, as everywhere at night): stages, camps, things seen to. Whoever falls wakes one stage behind the last that is ours, before that in our siege camp. Two of our soldiers hold each stage, and with each one taken the horn may be blown again.
 - **Side ways.** The other gate leads past the first street; near the store a length of the wall has come down. Store and bell can be seen to at any time.
 - **The end.** With the last of the three the land falls: whoever lives there runs down the road into the next land, our banner is up, and wagons that have been waiting 210 m off roll in; it is `staging` until they have unpacked.
-- Bots: `PARTS=4 ALERT=60 npx tsx tests/bots/frontSolo.ts 8 six`, `CLEVER=1` by the side ways.
 
 **Houses** stay whoever wins. About four in ten burn, some when their captain falls, more when our banner stands, the rest when we have it; they are mended at growth 2, looking like ours; the rest looks like theirs for ever. When they take a place back, what we had begun to build stands there burnt.
 
@@ -135,7 +162,7 @@ The dungeons of the second world, and what they are to the war. Inside they run 
 | How it stands with them, pure | `rules.ts`; what one reads `words.ts`; what stands before the door `yard.ts` |
 | On the server | `server/src/world/frontline/halls/`: `part.ts` doors, clears, who has been about; `loot.ts`; `mend.ts` |
 
-**A gift.** While a hall is at work the places it serves have something of it (`gift`): `feeds` a third more men in every camp and on the march, `arms` the men of the next tier of alert, `mends` two in five of those who fall in a camp get up again, once. The war's rules only know `war.gifts` (`gifts.ts`).
+**A gift.** While a hall is at work the places it serves have something of it (`gift`): `feeds` a third more men in every camp before them, `arms` the men of the next tier of alert, `mends` two in five of those who fall in a camp get up again, once. The war's rules only know `war.gifts` (`gifts.ts`).
 
 **A clear** stops the gift for three hours of the war's clock, whoever it was. It counts toward breaking the hall when at least half of those who fought had not been counted within the last 20 hours; as long as five people or fewer have been about this week, three hours will do. How many it takes is said with the first one: half of all who have been about within a week, at least 2, at most 40. Then it is broken for good, and its second life begins: other people, other words, the same door, nothing to do with the war. Whoever is inside at that moment finishes what he has begun.
 
@@ -143,7 +170,7 @@ The dungeons of the second world, and what they are to the war. Inside they run 
 
 **Whoever is inside has not gone.** The war, the troubles and the game master count him (`server/src/world/frontline/playing.ts`; a window left open for five minutes counts nowhere), and soldiers he has called wait before the door until their time is up. What the war does for whoever stands somewhere (a banner, a wagon) it does not do for him. What gear does by the tick (`gear/`: picked-up weapons, wear, rare things) `halls/part.ts` runs for every hall with somebody in it: whoever adds something there that belongs to the player adds it to that line as well.
 
-**What lies there** is `loot.ts` on the server: stuff, the land's rarest, now and then a finished thing, better for more people; and at the last of them the rare thing whose source is this hall (`gear/marks/stuff.ts`, `{ k: 'hall' }`), for five twice as often as for one. No patterns: those come with rank.
+**What lies there** is `loot.ts` on the server: stuff, the land's rarest, now and then a finished thing, better for more people; and at the last of them the rare thing whose source is this hall (`gear/marks/stuff.ts`, `{ k: 'hall' }`), for five twice as often as for one. No patterns: there are none to be had, whoever has the stuff may work it.
 
 **A new hall:** a table like `lamp.ts`, a line in `pieces.ts`, an entry in `list.ts`, and a rare thing with it as its source (a test asks for one). `WORLD=frontline npx tsx scripts/frontline/hall-doors.ts shore.2` finds ground for its door. War boards near it send people there by themselves (`tales/work.ts`: the gifts, and `quiet` for the second life).
 
@@ -163,6 +190,40 @@ Rules: what goes on is played in pieces that fade into each other, each where it
 
 **A further sound:** a recipe, a line in `bank.ts`, and `say(name, CARRIES.x, x, z)`. Then measure it: `/audio-preview.html?world=frontline&mode=war&scene=wave` plays a scene by the war's own rules through the real mixer (`bench.ts` has the scenes; `&fight=1` puts blows over it), `?mode=bank&names=war_horn` shows one alone. `packages/client/test/front-ears.test.ts` says what is heard when.
 
+## What one learns
+
+There is no level, no rank and no experience here, not in the rules, not on the page, not in a text (a test reads every text for the words). What somebody has done is counted by kind, and that is all there is: `shared/src/frontline/gear/did.ts`.
+
+| | where |
+|---|---|
+| The count, and the one call that adds to it: `did(zone, p, what, which?)`, once for everybody who had a part in it | `gear/did.ts` in shared and on the server; who calls it for the war, the halls, the bench and the country: `server/.../gear/doing.ts` |
+| Four abilities to begin with, and every other one of a class as a lesson: from a teacher, or come upon | `gear/learning.ts`: who, what he wants, how much of it; or the ways to it, any of which will do |
+| What the teachers say | `tales/shore/lessons.ts`; the quests are made of that list. Goals of theirs count through `act: 'did'` |
+| Points for talents: thirty-three things one tells of when one has done them for the first time, any fifteen of them | `gear/firsts.ts` |
+| How long it takes, reckoned, not measured | `gear/reckon.ts`, on `TAKES` in `did.ts`; `WORLD=frontline npx tsx scripts/frontline/learning.ts` prints it |
+| Whoever was here while there were ranks | migration 505 and `server/.../gear/before.ts`: he begins with the four, and what can still be read off him counts |
+| On the page | the book of abilities (P: who has it, where, how far one is), the page behind the talents (N), `client/src/ui/frontline/{whence,firsts,lesson}.ts` |
+
+Reckoned for one who goes for whatever is nearest: the first ability after 3.1 to 3.4 hours, all of them after 40 to 48, fifteen points after 46 to 50, about one in three hours and never more than ten without one. Nobody has played that yet.
+
+**A teacher never asks for a number of dead.** `tests/bots/frontHunt.ts` measured why: in crude things, with the four abilities and alone, any class kills about two hundred beasts an hour, and twenty of us together a thousand of theirs. So a lesson asks for one of these:
+
+| | counts | how long, and how we know |
+|---|---|---|
+| different kinds of beasts (`kinds: true`) | over a whole life, whoever asks | measured, five runs: 10 after half an hour, 20 after 1.0 to 1.4, 25 after 3.3 to 3.8. Then the bot, which does not go over into the next country, needs until 11 to 13 for its thirtieth; for somebody who does it is a guess |
+| minutes in a fight with them (`fought`) | second by second while one of them is his target, or that of whom he keeps standing (`server/.../gear/doing.ts`) | guess: 18 minutes in an hour |
+| dogs, singers, people in mail (`hound`, `singer`, `mailed`) | only for whoever strikes the last blow | guess: 10 to 12 an hour |
+| stuff | brought in one go | reckoned with the pace of gear: 62 pieces of the first step an hour, 29 of the second |
+| whole nights outside, old beasts, halls, caves | each by itself | guess; caves come back after eight hours |
+
+Whoever changes an amount prints the reckoning again. Whoever measures one of the guesses puts it into `TAKES`.
+
+Rules, held by `server/test/frontLearning.test.ts`: every ability of a class is one of the four or one lesson; every teacher lives at the portal; of the ways to what one comes upon one can always be gone alone; none of it needs a land that is won; no lists of single places, only kinds of things, so that a further land has all of it.
+
+**Something new that is worth telling:** a word in `Did`, how long it takes in `TAKES`, what one wears for it in `WEARS`, the call where it happens, and if it is to be a point a line in `FIRSTS`.
+
+**At the bench** nobody asks for a hand: whoever has the stuff may work it (the better half of it in a workshop only). Whoever has made three different things of a stuff knows it, and everything he makes of it from then on is one strength better (`KNOWS_STUFF`, `handFor` in `shared/src/crafts/make.ts`).
+
 ## Trying it out
 
 `npm run dev:embedded`, choose The Crossing, make a character. In the chat (dev commands):
@@ -172,7 +233,9 @@ Rules: what goes on is played in pieces that fade into each other, each where it
 | `/node list`, `/node list shore` | The nodes of the land one stands in, or of the one named, and how each one stands |
 | `/node goto 1`, `/node goto shore.1` | Before that node; a number alone means the land one stands in, `shore.0` is the camp at the portal |
 | `/war before larder.0`, then `/node goto larder.0` | Everything nearer to the portal than that node is ours, with walls and workshops: so one gets to the second land |
-| `/node camps`, `/node captain` | Its outer camps fall; its captain comes out, or falls |
+| `/node camps`, `/node quarter 2`, `/node captain` | Its outer camps fall; so do so many of its quarters, with their officers; its captain falls |
+| `/node siege 3` | Our siege camp before it: 0 marked out, 1 all goods there, 2 it stands, 3 with its rams |
+| `/picket goto`, `/picket ours`, `/picket attack` | Before the nearest picket; it is `ours`, `them` or `none`; they come for it |
 | `/node phase front 1` | A node is at once `enemy`, `contested`, `staging`, `front` or `pacified` |
 | `/node wake 2 red_meadow` | How awake a place of theirs is, 0 to 3 |
 | `/node pitch high_seat` | One more part of the war camp before a land's main place |
@@ -181,16 +244,35 @@ Rules: what goes on is played in pieces that fade into each other, each where it
 | `/war alert 60`, `/war raid`, `/war wreck`, `/war attack 8 shore.1`, `/war goods 20`, `/war reset` | Alert of the land one stands in; raiders for a wagon; the wagon in sight is lost as soon as they are at it; a warband; goods; all from the beginning |
 | `/hall list`, `/hall goto`, `/hall in` | How it stands with the halls; before the door of the nearest one, or of `/hall goto lamp`; straight inside |
 | `/hall clear 2`, `/hall warm`, `/hall break`, `/hall mend` | As if two others had cleared it; at work again; broken; as on the first day |
-| `/rank 5`, `/kit`, `/arms` | A rank; the crude kit once more; a weapon off the battlefield lies before one |
+| `/learn 3`, `/firsts 5` | So many of one's lessons, 0 for none; so many things done for the first time, and a point for each. Without a number: all lessons |
+| `/kit`, `/arms` | The crude kit once more; a weapon off the battlefield lies before one |
 | `/marks 3` | Three of every rare thing, what it takes to fix them, and all there is to know of them |
 | `/war away 24` | What somebody reads who has been gone for so many hours |
 | `/speed 3`, `/fly`, `/god on`, `/heal` | As in the old world |
 
-How it goes without commands: the outer camps of a node fall, its captain comes out, he falls, F at the banner ground, three waves; then wagons are loaded in the nearest yard of ours, roll along the road, and unpack.
+How it goes without commands: a post's outer camps fall, then quarter by quarter, its captain comes out, he falls, F at the banner ground, three waves; then wagons are loaded in the nearest yard of ours, roll along the road, and unpack.
 
-**What a thing holds** (`gear/grown.ts`): every thing begins as the crude one the camp hands out for its place, which holds power and health and nothing else, and each strength above that only adds, by its cut and by the stuff on the way up (`ladderOf`). So nothing made or found takes a number away from whoever wore the crude one, nor from whoever wore the same thing of plainer stuff; `frontGear.test.ts` holds every pattern, cut and stuff to it. What the page says of a thing comes in this order (`gear/gain.ts`, `ui/logic/gain.ts`): "Strength 14, was 12", what one would notice in a fight, and the small numbers last. Things from before are brought up to it when their owner comes in (`gearOfToday`). Look at the windows without a server: `/ui-preview.html?world=frontline&scene=frontbench&pick=smith:ring`, `frontbag`, `frontloot`.
+**What a thing holds** (`gear/grown.ts`): every thing begins as the crude one the camp hands out for its place, which holds power and health and nothing else, and each strength above that only adds, by its cut and by the stuff on the way up (`ladderOf`). So nothing made or found takes a number away from whoever wore the crude one, nor from whoever wore the same thing of plainer stuff; `frontGear.test.ts` holds every pattern, cut and stuff to it. What the page says of a thing comes in this order (`gear/gain.ts`, `ui/logic/gain.ts`): "Power 120, was 100", what one would notice in a fight, and the small numbers last. Things from before are brought up to it when their owner comes in (`gearOfToday`). Look at the windows without a server: `/ui-preview.html?world=frontline&scene=frontbench&pick=smith:ring`, `frontbag`, `frontloot`.
 
-Strength comes from gear, not from experience: everybody has the same body, and the number beside a name (12 to 19) is what he wears. Deeds bring ranks, and ranks bring abilities.
+## Power, and what it takes to have some
+
+There is no level, rank or experience here. **Power** is what somebody wears, all sixteen places together: 100 the camp's crude kit, 170 the best there is. Inside the engine it is still a strength of 12 to 19 (`powerOf`, `strengthFor` in `size.ts`); `p.level` and a spawn's `level` are that strength, to a tenth. No text and no window shows it: whatever stands beside a name goes through `shownLevel` on the page. What the old world calls Power, the stat, is called Force here.
+
+| | where |
+|---|---|
+| Who has how much, by kind of place and how deep in the land; whoever commands has more | `POWER_AT`, `LORD_MORE`, `powerAt` in `gear/power.ts`. A land may say otherwise (`LandDef.power`), a place too (`NodeDef.power`), a country says it of whatever lives there (`CountryDef.power`) |
+| What lies between two | `GAP`: for every 10 of power 11 % less done and 11 % more taken, no more than 45. Only between people and whoever fights them, worked out in `sim/combat/damage.ts`; soldiers and healing know nothing of it |
+| How somebody stands to me: seven steps, each with a colour and a sign (arrows, a skull) | `STANDS`, `standsTo`; drawn by `ui/parts/rating.ts`, `css/power.css`. Look: `/ui-preview.html?world=frontline&scene=frontpower&target=5` |
+| What everybody who fights us is worth on top of how he was drawn up | `worth.ts`, one place for all tables of enemies (`data/enemies.ts` applies it). Nobody grows any more with each one who strikes him |
+| Whoever commands is made for a size of group | `lordScale` in `foes.ts` |
+
+**What gear can do and what it cannot** says `WORLD=frontline npx tsx tests/bots/frontPower.ts 24` (`crude`, `own`, `party`); `server/test/frontPower.test.ts` holds it. Crude: a beast is prey, a scout is close, a soldier of a post is a loss. In gear of their own power one is a fight, two are what one is a match for at best, a squad never. A group in gear 20 below loses where one 20 above hardly notices.
+
+**The pace of gear** stands in `gear/pace.ts`, all of it: how many times a pattern's bill it takes at each step, a little of the rarest from the third step on, what a vein gives and when it is there again, how often a beast's hide is whole, what theirs have on them, how long a thing lasts. Finished things are found about once in ten hours; what one wears is made. `WORLD=frontline npx tsx tests/bots/frontPace.ts` reckons the hours: a first weapon in about half an hour, a plain outfit (118) in 6, 130 in 15, 150 in 40; a tenth to a fifth of what comes in goes into keeping what one has.
+
+*What that stands on.* Counted: the bills, the veins as they lie (`gear/spots.ts`), the drops. Measured with bots: 200 to 240 beasts an hour in the new country. **Taken for granted, and played by nobody:** what an hour is spent on (40 % gathering, 15 % hunting, 15 % fighting theirs, the rest roads and talk), 80 of theirs an hour, two and a half pieces of the rarest an hour, how much of the time among the veins something bites. All of these are in `HOUR` in that file. After a new land, or once somebody has been seen playing: change them there, run it, set `pace.ts` by it.
+
+**The first thing to make** is a weapon of oak and iron, for every class: the smith's quest asks for as much as the hungriest of them takes, both lie round the portal, and the bench opens at whatever does one the most good of what one has. What one is short of says there where it lies.
 
 ## Lands, and one front through all of them
 
@@ -203,9 +285,9 @@ A **land** has nodes, ways, wilds, a people, countries, and gates: ways whose ot
 | `rest` | all of it is ours, and so is whatever lies next to it | once a minute; no wagons on the road while nobody is there, its goods wander toward the front as numbers and cross the last gate as a wagon |
 
 - **How far the war is** is counted in roads, through gates as through anything else. Two roads away a place comes to peace; if somebody breaks through next door, its land is at war again.
-- **From the land ahead** come a column of ten in about twenty-five minutes for the main place we fight for, on the road, where one can meet it; and word: what happens before a gate is heard behind it. If the first place behind the gate is ours, nobody comes through any more. Behind the last land there is more of their country, and it sends as many without being seen.
+- **From the land ahead** come columns of forty for the main place we fight for, on the road, where one can meet them; and word: what happens before a gate is heard behind it. If the first place behind the gate is ours, nobody comes through any more. Behind the last land there is more of their country, and it sends as many without being seen.
 - **A land is won** when its main place (ring 4) falls. Nobody leads those who still sit in it: they march nowhere, and half of them run in two hours. If the main place is lost again, so is the land.
-- Numbers: `tuning.ts` (`lands`, `troops`). How the front goes with 0, 1, 6 and 20 people through three lands in a row: `packages/server/test/frontRules.test.ts`.
+- Numbers: `tuning.ts` (`lands`, `column`). The rules one by one: `packages/server/test/frontRules.test.ts`; an assault with flesh on it: `frontAssault.test.ts`.
 - The server looks after what stands at a node only while somebody is within 330 m of it, and lays out the next land's nodes one by one before anybody gets there.
 - The map (M): from afar each land with its name and how much of it is ours, close by its places; whose ground is whose, and the front as a line (`client/src/ui/frontline/theatre.ts`). A land nobody has stood before shows its name and nothing else.
 
@@ -248,7 +330,7 @@ Never change the id of a land, a node or a country, or the order of a land's nod
 
 ## Marks, and what land is good for
 
-Strength is gear and ends at 19. What people look for beyond that are **marks**: seventeen of them, one to a piece, in `shared/src/frontline/gear/marks/`.
+Power is gear and ends at 170. What people look for beyond that are **marks**: seventeen of them, one to a piece, in `shared/src/frontline/gear/marks/`.
 
 | | where |
 |---|---|
@@ -256,11 +338,11 @@ Strength is gear and ends at 19. What people look for beyond that are **marks**:
 | The rare thing it is made of, what people say of it, and its one source: an old beast, captains who fight in one way, somebody who comes out of a war gate or a ruin, a cache, a hall (`hallRares`; who gets it is the halls' affair) | `stuff.ts`; which old beast has what stands in its line in `goods/<land>.ts` (`has`) |
 | Who that is in the lands there are, by name | `where.ts`; it follows from the lists, nobody writes a name down |
 | Putting one on and taking it off: any bench, one rare thing and three of the best stuff; off again only the rare thing comes back, also when the piece is worn through | `server/src/world/frontline/gear/marks.ts` |
-| What somebody knows of them: told by people who have no work for him, and by boards, from rank 3 on, one an hour each; or he has it in his hands | the same; saved beside his mastery as `mark:<id>` 1 or 2 |
+| What somebody knows of them: told by people who have no work for him, and by boards, as soon as he has made something himself, one an hour each; or he has it in his hands | the same; saved beside his mastery as `mark:<id>` 1 or 2 |
 
 **None of them makes anybody stronger**, for the band of 40 to 50 % is for everything together. `WORLD=frontline npx tsx tests/bots/frontMarks.ts` lets somebody fight until he falls, with and without each, in four different fights. Best gear is 1.445 of the crude kit; with the strongest three marks (of all 105 trios, each class) at most 1.48 on average and 1.59 in the fight they suit. A lining halves one kind of harm for a third less harm done: in a fight of nothing else it is worth 1.05 to 1.07 alone, 0.8 everywhere else, so one changes into it; it is made for whoever holds a shield or heals. `packages/server/test/frontMarks.test.ts` holds them to it. **A further mark** is an entry in `list.ts` and one in `stuff.ts`, and a sign in `client/src/render/vfx/data/skills/marks.ts`.
 
-**What land is good for** (`gear/shares.ts`): every place of ours puts four pieces a day by, of what it lives on, for whoever has done something for it within the week (`gear/worked.ts`: a deed of the war there, a quest of its people, trouble or a hall beside it), taken at any bench (Trades, Stores). A share is to make things of: it can be neither handed over nor sold (`InventoryState.kept`; whoever builds another way of giving asks `freeOf` in `shared/src/barter.ts`); what is made of it can. **What wears out:** a made piece lasts six hours of fighting. Measured (`tests/bots/frontUpkeep.ts`): of an hour in which people take a place, 7 to 12 minutes are fighting for each of them; the dead have 20 to 45 pieces an hour on them for him. With a quarter of the time in a fight, three places keep a person in everyday gear.
+**What land is good for** (`gear/shares.ts`): every place of ours puts eight pieces a day by (`PACE.share`), of what it lives on, for whoever has done something for it within the week (`gear/worked.ts`: a deed of the war there, a quest of its people, trouble or a hall beside it), taken at any bench (Trades, Stores). A share is to make things of: it can be neither handed over nor sold (`InventoryState.kept`; whoever builds another way of giving asks `freeOf` in `shared/src/barter.ts`); what is made of it can. **What wears out:** a made piece lasts 8 hours of fighting at the first step, 14, 24 and 40 at the next ones (`PACE.lastsH`). Measured (`tests/bots/frontUpkeep.ts`): of an hour in which people take a place, 7 to 12 minutes are fighting for each of them; the dead have 20 to 45 pieces an hour on them for him. With a quarter of the time in a fight, three places keep a person in everyday gear.
 
 ## Trouble behind the lines
 
@@ -296,15 +378,15 @@ Whatever lives between the places and belongs to nobody. Nothing of it is set do
 | **Where** | `country.ts`: squares of 116 m, four of them for herd and hunters, many small ones, few large ones, and something odd. The same square has the same life for everybody; by night it is asked again, with other kinds. `ground.ts` keeps it off places, roads, the portal and steep or deep ground |
 | **How strong** | `wildPower`: by the way from the portal between the least and the most the country itself allows, a little up and down from one stretch to the next. Below 97 there are no packs and no large ones: whoever has just arrived hunts there |
 | **For how many** | A single one is for one, a pack for two or three, a great one for five to ten |
-| **Secured ground** | Belongs to the beasts again: in nearly half of the squares a herd or a swarm more, and in a third something of the way `back`, that was gone while there was war and carries more |
+| **Secured ground** | Whatever lies on our side of the line (`whose`) belongs to the beasts again: in nearly half of the squares a herd or a swarm more, and in a third something of the way `back`, that was gone while there was war and carries more |
 
 It costs a server what the cells near people cost (`sim/regions.ts`), 0.6 ms for a cell asked once. A cell changes its look (night, whose ground) only while nobody is within 78 m of it. `scripts/frontline/wild-count.ts` counts what one would see within 120 m from so many points of a land: **10 to 20 nearly everywhere is the measure**; on 29 December 21 in the middle, ten or more at 94 of 100 points, by day and by night.
 
-**The great ones** (`great.ts`): six, each with a body nobody else has, a way round of two to four kilometres through its countries that is worked out of the land when a server starts (`trails.ts`, a bite at a time; `scripts/frontline/trails.ts` says whether each has one), two hours about and then an hour gone. Everybody hears when one comes up and when one has fallen, and the map says roughly where. Whoever had a part in it gets the best stuff there is, and one in seven a thing with a name that comes from nowhere else.
+**The great ones** (`great.ts`): six, each with a body nobody else has, a way round of two to four kilometres through its countries that is worked out of the land when a server starts (`trails.ts`, a bite at a time; `scripts/frontline/trails.ts` says whether each has one), two hours about and then an hour gone. Everybody hears when one comes up and when one has fallen, and the map says roughly where. It is as tough as the group that has come, for five at least and twelve at most (`lordScale`, as with whoever commands a place). Measured with `tests/bots/frontWild.ts` in gear as good as it is: five who play well have it down in three minutes, ten in two and a half; a group of beginners, or one that never steps aside, does not. Whoever had a part in it gets the best stuff there is, and one in seven a thing with a name that comes from nowhere else.
 
-**Caves** (`caves.ts`, `delves.ts`): every `wilds` entry of kind `cave` is one. Its mouth is looked for from that spot into the rock, up to 48 m on and 32 m aside, facing it: where one walks up on the level and the ground then goes up by three metres within two. Behind it lie three or four rooms in one of four plans, some hundred metres, and at the end somebody who is made for one, two or three, by the power of the country. What he sits on is there again after eight hours, for each person. They lie on the sheet under the land (docs/CAVES.md): one walks in, there is no door and no loading. `scripts/frontline/cave-check.ts` says where each mouth has come to lie and which bank is too low; `frontWild.test.ts` walks into every one with the keys.
+**Caves** (`caves.ts`, `delves.ts`): every `wilds` entry of kind `cave` is one. Its mouth is looked for from that spot into the rock, up to 48 m on and 32 m aside, facing it: where one walks up on the level and the ground then goes up by three metres within two. Behind it lie three or four rooms in one of four plans, some hundred metres, and at the end somebody who is made for one, two or three, by the power of the country. What he sits on is there again after eight hours, for each person. Rock, light and air go by the country over it, and so does what grows, hangs and stands about in it (`client/src/render/env/caves/rock.ts`, `nature.ts`). They lie on the sheet under the land (docs/CAVES.md): one walks in, there is no door and no loading. `scripts/frontline/cave-check.ts` says where each mouth has come to lie and which bank is too low; `frontWild.test.ts` walks into every one with the keys.
 
-**A camp of one's own** (`camp.ts`): everybody has the kit in his bag from the first minute; six hides and four pieces of timber each time, anywhere away from places, roads and the portal. F at the fire roasts meat, or puts it out; one has one's breath back beside it, one wakes there after falling nearby. The light keeps small things off and by night, more often than not, brings a large one. Four hours, one for each person; a server that starts again has forgotten it.
+**A camp of one's own** (`camp.ts`): everybody has the kit in his bag from the first minute; six hides and four pieces of timber each time, anywhere away from places, roads and the portal, but not behind their line, where nobody wakes up either. F at the fire roasts meat, or puts it out; one has one's breath back beside it, one wakes there after falling nearby. The light keeps small things off and by night, more often than not, brings a large one. Four hours, one for each person; a server that starts again has forgotten it.
 
 **What they carry** (`takings.ts`): hides by step of the country (what everybody makes gear of), meat and bone. Meat is food at a fire, and food for the stores of a place; bone makes horns there.
 
@@ -338,11 +420,9 @@ The plain master (`plain.ts`) is rules, no language model: he proposes when aske
 | Ward in the gate | A town has one, any other when it is ready for a siege. While it hangs, whoever commands stays inside. Several voices speak it down, soldiers who march along among them, and they come out at whoever speaks | `shared/frontline/ward.ts`, `war/ward.ts`, `gear/chorus.ts` |
 | A lost wagon | Lies there with part of its load; raiders run home with the rest, and whoever catches one has it back | `war/wreck.ts` |
 
-Whoever commands a place is as tough as those who have come for him (`lordScale` in `foes.ts`). Whoever is out for something (`FrontWar.foes`) is kept awake by the war itself.
+Whoever commands a place, and every officer, is as tough as the group his place is made for (`lordScale` in `foes.ts`, `WAR.men.officer`). Whoever is out for something (`FrontWar.foes`) is kept awake by the war itself.
 
-**For one or two** (`server/.../war/people.ts`): while no more than that are about, a camp from the third ring on is taken pair by pair: no heavy one beside a shooter (`FEW` in `alert.ts`), and a pair minds its own business until somebody is within ten metres (`ear`); in a main place the lord has only his right hand beside him, the others stand apart. Alone one has to see to the halls first: with all three at work nobody of the bots took Windgate or the High Seat alone, with them quiet warrior, mage and ranger take both in 5 or 6 of 6. A hint and the map say which hall helps a place.
-
-**Bots** (whoever is alone takes care of himself as in `tests/bots/alone.ts`; `QUIET=1` with the halls seen to, `NEW=1` somebody on his first evening): `WORLD=frontline npx tsx tests/bots/frontSolo.ts 6 warrior,mage,three,six 3` lets one after the other take a place, three runs each; `UNTIL=staging` stops when the banner has held. The same seed is not quite the same run: judge by several.
+**One or two alone** can do pickets, scouts and patrols, hurt a place from its edges, bring goods to a siege camp, clear halls, and everything that is not the war. A place they do not get.
 
 ## Not there
 

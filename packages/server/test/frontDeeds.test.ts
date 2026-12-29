@@ -142,3 +142,23 @@ describe('a column on its way to a captain who has fallen', () => {
     g.step(40_000); expect(back.filter((e) => g.zone.enemies.has(e.id) && e.threat.entries.size === 0 && Math.hypot(e.move.x - d.banner.x, e.move.z - d.banner.z) < 40)).toEqual([]); expect(g.f.war.budget[from]).toBeLessThanOrEqual(had + 12);
   }, 60_000);
 });
+
+describe('our siege camp before a place of theirs', () => {
+  it('is marked out, fed and built by hand, gets its rams from the workshop behind it, and is where one wakes up', () => {
+    const g = game(), id = 'shore.2' as NodeId, from = 'shore.1' as NodeId, n = () => g.node(id).before!, { f } = g; g.ours(from, { goods: { timber: 60 }, supplyAt: 1e15 });
+    // A picket of theirs on the road keeps every wagon back.
+    const road = m.f.linkBetween(f.plan, from, id)!, theirs = m.f.picketsOn(f.plan, road.way); for (const q of m.f.linksOf(f.plan, id)) if (q.to !== from) for (const p of m.f.picketsOn(f.plan, q.way)) f.war.pickets[p.id]!.by = 'them';
+    const spot = m.f.siegeHands(m.f.siegeSpot(f.plan, id, from)!); f.war.nodes['shore.0' as NodeId].phase = 'front';
+    for (const p of theirs) f.war.pickets[p.id] = { ...f.war.pickets[p.id]!, by: 'none', men: 0, since: f.war.now };
+    g.to(spot.x + 1, spot.z); expect(g.until(() => !!g.thing('siege', id), 8000)).toBe(true); expect(m.f.whyNotCamp(f.plan, f.war, id)).toBeNull();
+    const press = (e: NpcEntity, done: () => boolean): void => { g.to(e.move.x + 1, e.move.z); g.step(200); m.inter.interact(g.zone, g.p, e.id, g.zone.now); expect(g.p.casting?.def.id).toMatch(/^use_front_/); expect(g.until(done, 12_000)).toBe(true); };
+    press(g.thing('siege', id)!, () => g.node(id).before !== undefined); expect(n().from).toBe(from); g.step(1500);
+    const oak = m.f.FRONT_MATERIALS.find((q) => m.f.goodFrom(q)?.good === 'timber' && q.needs === 1)!.id; g.p.inv = m.purse.changePurse(g.p.inv, 0, { [oak]: 400 }); m.hands.askedOf(g.zone, g.p, { t: 'front', do: 'give', npc: g.thing('siege', id)!.id, id: oak, n: 400 }); expect(n().given).toBe(n().need); expect(g.node(id).shares![m.st.selfOf(g.p)]![1]).toBeGreaterThan(20);
+    n().built = 0.97; press(g.thing('siege', id)!, () => n().built >= 1); g.step(1500);
+    // It stands there, for feet as well: the crates are in the way.
+    const yard = m.f.siegeYard(f.plan, { id, phase: 'enemy', siege: { goods: 99, need: 36, built: 1, rams: 0, of: 1, next: 0, from } })!, crates = yard.structures.find((q) => q.kind === 'crates')!, c = m.s.resolveCollisions(g.zone.collision, crates.x, crates.z, 0.4); expect(Math.hypot(c.x - crates.x, c.z - crates.z)).toBeGreaterThan(0.3);
+    expect(m.f.whyInside(f.plan, f.war, id)).toBe('rams'); expect(m.hands.wakeAt(g.zone, g.d(id).x, g.d(id).z)).toMatchObject({ x: spot.x, z: spot.z });
+    n().making = 0.97; g.to(g.d(from).yard.x, g.d(from).yard.z); expect(g.until(() => !!g.thing('stores', from), 8000)).toBe(true); if (n().rolling === 0) press(g.thing('stores', from)!, () => n().rolling === 1); const ram = f.war.convoys.find((o) => o.engines === 1)!; ram.at = ram.stopAt! - 6;
+    expect(g.until(() => n().engines === 1, 20_000)).toBe(true); expect(m.f.whyInside(f.plan, f.war, id)).toBe('men');
+  }, 120_000);
+});

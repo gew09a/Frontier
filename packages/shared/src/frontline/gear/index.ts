@@ -2,6 +2,7 @@
 export * from './scale.ts';
 export * from './strength.ts';
 export * from './power.ts';
+export * from './pace.ts';
 export * from './did.ts';
 export * from './learning.ts';
 export * from './firsts.ts';

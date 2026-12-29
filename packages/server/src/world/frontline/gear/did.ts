@@ -44,10 +44,12 @@ export function learn(zone: Zone, p: PlayerEntity, abil: string): boolean {
 /** What he can do, with what he has in his hands. */
 export const canDo = (p: PlayerEntity): Known => knownBy(p.classId, p.front?.learned ?? [], armsIn(p.activeAuras.map((a) => a.def))?.id ?? kitFor(p.classId, p.inv.gear));
 
-/** Somebody has fallen, and these had a part in it. Whoever lives in a hall belongs to the hall: that counts when all of it is done. */
-export function killed(zone: Zone, e: EnemyEntity, earners: readonly PlayerEntity[]): void {
+/** Somebody has fallen, and these had a part in it. Whoever lives in a hall belongs to the hall: that counts when all of it is done. Of certain sorts of theirs only his own counts for whoever struck the last blow: twenty of us would else have seen to fifty singers in ten minutes. */
+export function killed(zone: Zone, e: EnemyEntity, earners: readonly PlayerEntity[], by: number | null): void {
   if (zone.dungeon) return;
-  // What comes in swarms is not worth counting, and thieves are ours.
-  const { id } = e.def, kinds: readonly (readonly [Did, string?])[] = isOldOne(id) ? [['beast'], ['old', id]] : id.startsWith('front:great_') ? [['beast'], ['great', id]] : isWild(id) || id.startsWith('front:cave_') ? (e.def.small ? [] : [['beast']]) : !id.startsWith('front:') || id.startsWith('front:outlaw_') ? [] : [['vhar'], ...sortsOf(id).map((s) => [s] as const)];
+  // Thieves are ours.
+  const { id } = e.def, kinds: readonly (readonly [Did, string?])[] = isOldOne(id) ? [['beast', id], ['old', id]] : id.startsWith('front:great_') ? [['beast', id], ['great', id]] : isWild(id) || id.startsWith('front:cave_') ? [['beast', id]] : !id.startsWith('front:') || id.startsWith('front:outlaw_') ? [] : [['vhar']];
   for (const p of earners) for (const [what, which] of kinds) did(zone, p, what, which);
+  const his = kinds[0]?.[0] === 'vhar' ? earners.find((p) => p.id === by) : undefined;
+  if (his) for (const sort of sortsOf(id)) did(zone, his, sort);
 }

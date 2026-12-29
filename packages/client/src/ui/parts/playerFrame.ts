@@ -24,7 +24,7 @@ function watchPower(ui: Ui, number: HTMLElement, gained: HTMLElement): (inv: Inv
     was = is;
     if (by === 0) return;
     gained.classList.toggle('is-less', by < 0); say(`${by > 0 ? '+' : '−'}${Math.abs(by)} power`);
-    animate(gained, ui.calm ? [{ opacity: 1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }] : [{ opacity: 0, translate: '-50% 8px' }, { opacity: 1, translate: '-50% -4px', offset: 0.1 }, { opacity: 1, translate: '-50% -4px', offset: 0.8 }, { opacity: 0, translate: '-50% -16px' }], 2600);
+    animate(gained, ui.calm ? [{ opacity: 1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }] : [{ opacity: 0, translate: '-50% 8px' }, { opacity: 1, translate: '-50% -4px', offset: 0.1 }, { opacity: 1, translate: '-50% -4px', offset: 0.8 }, { opacity: 0, translate: '-50% -16px' }], 3600);
     if (by > 0 && !ui.calm) animate(number, [{ scale: 1 }, { scale: 1.45, offset: 0.25 }, { scale: 1 }], 420);
   };
 }
