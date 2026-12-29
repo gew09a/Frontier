@@ -70,7 +70,7 @@ def lay(h, extra, rivers):
             lines.append(l)
             chain += list(zip(l['x'], l['z']))
         cx, cz = np.array(chain, float).T
-        keep = np.r_[True, np.hypot(np.diff(cx), np.diff(cz)) > 0.5]
+        keep = np.r_[True, np.hypot(np.diff(cx), np.diff(cz)) > 2]
         cx, cz = H.resample([cx[keep], cz[keep]], 6)
         X, Z = H.ease(cx, 1.2), H.ease(cz, 1.2)
         X[[0, -1]], Z[[0, -1]] = cx[[0, -1]], cz[[0, -1]]
@@ -187,6 +187,29 @@ def gaps(h, core):
     return out
 
 
+def doors(h, posts, d_road, dry, outside, marks, free, lines):
+    """Level ground for the doors of the halls (shared/src/frontline/halls): a stone's throw from a road, which they look at, and in nobody's way."""
+    out = {}
+    gz, gx = np.gradient(blur(h, 6, CELL), CELL)
+    steep = blur(np.hypot(gx, gz).astype(np.float32), 13, CELL)
+    px, pz = np.concatenate([l['x'] for l in lines]), np.concatenate([l['z'] for l in lines])
+    for id_, (x, z) in S.DOORS.items():
+        win = box(x, z, 160)
+        X, Z = xs[win], zs[win]
+        ok = free[win] & (d_road[win] > 32) & (d_road[win] < 52) & (dry[win] > 40)
+        for a, b, r in [(q['x'], q['z'], 26) for q in posts] + [(a, b, ALL_WILDS[k][2] if k in ALL_WILDS else 14) for k, l in outside.items() for a, b in l] + [(m_[0], m_[1], P.MARKS[k][0]) for k, m_ in marks.items()] + [(n[1], n[2], P.ROOM[n[0]]) for n in NODES] + [(np.mean([n[1][0], n[2][0]]), np.mean([n[1][1], n[2][1]]), 130) for n in S.NARROWS]:
+            ok &= np.hypot(X - a, Z - b) > r + 40
+        assert ok.any(), id_
+        cost = np.where(ok, np.hypot(X - x, Z - z) + 320 * steep[win], 1e9)
+        r, c = np.unravel_index(int(np.argmin(cost)), cost.shape)
+        a, b = float(X[r, c]), float(Z[r, c])
+        i = int(np.argmin(np.hypot(px - a, pz - b)))
+        d = np.hypot(X - a, Z - b)
+        h[win] += (float(np.median(h[win][d < 22])) - h[win]) * smooth(38, 22, d) * smooth(2, 9, d_road[win])
+        out[id_] = (a, b, round(float(np.arctan2(px[i] - a, pz[i] - b)), 2))
+    return out
+
+
 def roads(m, say):
     h, inland, calm, rivers, wet, outside = [m[k] for k in ('h', 'inland', 'calm', 'rivers', 'wet', 'outside')]
     extra = np.zeros(h.shape, np.float32)
@@ -254,9 +277,10 @@ def roads(m, say):
         d = np.hypot(xs[win] - q['x'], zs[win] - q['z']) - 26
         h[win] += (float(np.median(h[win][d < 0])) - h[win]) * smooth(18, 1, d) * smooth(2, 9, d_road[win])
     say(len(posts), 'pickets')
+    gates = doors(h, posts, d_road, np.minimum(dry, 1e3), outside, marks, feet & (calm < 0.3), lines)
     h = spine(h, m['core'], d_road, inland)
     h = no_traps(h)
     narrows = gaps(h, m['core'])
     for n in narrows:
         print(f"  narrow {n['id']}: {n['long']:.0f} m")
-    return dict(m, h=h.astype(np.float32), roads=lines, ways=ways, marks=marks, pickets=posts, narrows=narrows, feet=feet, cross=CROSS)
+    return dict(m, h=h.astype(np.float32), roads=lines, ways=ways, marks=marks, pickets=posts, doors=gates, narrows=narrows, feet=feet, cross=CROSS)

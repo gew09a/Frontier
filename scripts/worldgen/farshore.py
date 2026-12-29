@@ -85,6 +85,9 @@ WILDS = {
     'cache': (-1020, -1010, 20), 'cache_teeth': (-2320, 930, 20), 'cache_anvil': (-1090, 200, 20), 'cache_falls': (200, -640, 20),
 }
 
+# Doors of the halls (shared/src/frontline/halls/list.ts): about where.
+DOORS = {'tally': (-900, 470), 'hammer': (-930, -470), 'lamp': (1030, 366)}
+
 # Hills off the roads on which some of theirs sit and look: x, z, whose they are.
 HILLS = [(-1480, -260, 'gullstair'), (-380, 480, 'longbridge'), (960, 160, 'coldlantern'), (1360, 980, 'drumfield')]
 
