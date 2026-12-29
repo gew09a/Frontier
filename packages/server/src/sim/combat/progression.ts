@@ -45,8 +45,8 @@ export function setLevel(zone: Zone, p: PlayerEntity, level: number): void {
   if (up) emitAt(zone, { e: 'level', id: p.id, lvl: level }, p.move.x, p.move.z);
 }
 
-export function grantKillXp(zone: Zone, e: EnemyEntity, earners: readonly PlayerEntity[]): void {
-  if (!AT_HOME) return killed(zone, e, earners);
+export function grantKillXp(zone: Zone, e: EnemyEntity, earners: readonly PlayerEntity[], /** Whose the last blow was. */ by: number | null = null): void {
+  if (!AT_HOME) return killed(zone, e, earners, by);
   const lore = earners.length > 0 ? boonsAt(zone, e.move.x, e.move.z).xp : 1;
   for (const p of earners) {
     const rested = p.activeAuras.reduce((k, a) => k * (a.def.xpMult ?? 1), 1);

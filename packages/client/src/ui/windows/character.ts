@@ -84,7 +84,7 @@ export function createCharacterWindow(ui: Ui, drag: Drag): Part {
   const total = (k: StatId): number => Math.round(state.inv?.total[k] ?? 0);
   const fromGear = (k: StatId) => (): string => {
     const n = total(k);
-    return n === 0 ? 'None of it comes from your gear.' : isRating(k) ? `Your gear has ${n}. The higher your level, the more it takes for the same share. No more than ${share(STAT_CAP[k])} counts.` : `${amount(n)} of it comes from your gear.`;
+    return n === 0 ? 'None of it comes from your gear.' : isRating(k) ? `Your gear has ${n}. ${AT_HOME ? 'The higher your level' : 'The more power you have'}, the more it takes for the same share. No more than ${share(STAT_CAP[k])} counts.` : `${amount(n)} of it comes from your gear.`;
   };
   const group = (text: string): HTMLElement => div('stats__h', stats, text);
   group('To stand');

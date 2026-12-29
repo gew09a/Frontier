@@ -1,4 +1,4 @@
-import { type ClassId, type TaleDef } from '@frontier/shared';
+import { AT_HOME, type ClassId, type TaleDef } from '@frontier/shared';
 import { forHowMany } from '@frontier/shared/frontline';
 import { div } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
@@ -21,7 +21,8 @@ export function drawGoals(into: HTMLElement, d: TaleDef, parts: readonly number[
     const w = div('talk__warn', row), words = div('', w), many = d.front ? forHowMany(d.group) : null;
     w.prepend(div(`offers__icon ${iconClass('gl', many ? 'combat' : 'skull')}`));
     div('', words, many ?? (d.group ? `Meant for ${d.group} together` : 'Better with a friend'));
-    if (level < d.level) div('talk__or', words, `or at level ${d.level + (d.group ? 3 : 0)}`);
+    // Nobody has a level in the second world, and there it is friends that help.
+    if (AT_HOME && level < d.level) div('talk__or', words, `or at level ${d.level + (d.group ? 3 : 0)}`);
   });
   if (lines.some((l) => l.later)) div('talk__later', into, 'What comes after that, one will see then.');
 }

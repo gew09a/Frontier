@@ -264,7 +264,7 @@ describe('making', () => {
     const f = fighter('warrior', 0, 40), { a, s } = f, station = { id: 'front:test', zone: 'continent' as const, trade: 'smith' as const, name: 'Bench', verb: 'Work', x: s.p.move.x, z: s.p.move.z + 1, yaw: 0, ...(plain ? { plain: true as const } : {}) };
     const e = createNpc(a.zone.nextId(), 'station', 'Bench', null, station.x, station.z, 0, a.zone.collision, { craft: { station } });
     addEntity(a.zone, e);
-    s.p.inv = { ...s.p.inv, goods: Object.fromEntries(FRONT_MATERIALS.map((m) => [m.id, 40])) };
+    s.p.inv = { ...s.p.inv, goods: Object.fromEntries(FRONT_MATERIALS.map((m) => [m.id, 60])) };
     const make = (pattern: string, of: string): string => { s.messages.length = 0; craftAction(a.zone, s.p, { t: 'craft', do: 'make', npc: e.id, trade: 'smith', pattern, of, cut: 'quarry' } as never, a.now); a.run(4000); return s.messages.flatMap((m) => (m.t === 'notice' && m.kind === 'error' ? [m.text] : [])).join(); };
     return { ...f, e, make };
   };
@@ -274,9 +274,10 @@ describe('making', () => {
     expect(make('smith:greataxe', 'bellows_iron')).toBe('');
     const axe = s.p.inv.bag.at(-1)!;
     expect([axe.base, axe.ilvl, axe.rarity, axe.req, axe.made?.of]).toEqual(['greataxe', 15, 'rare', 1, 'bellows_iron']);
-    expect(s.p.inv.goods.bellows_iron).toBe(40 - costAt(patternOf('smith:greataxe')!.bill[0]![1], 1));
-    // What is left of the wood after the haft is a piece short, and it says so.
-    expect(make('woodwright:bow', 'bough_wood')).toMatch(/short of Boughwood: 25 of 26/); s.p.inv = { ...s.p.inv, goods: { ...s.p.inv.goods, bough_wood: 40 } };
+    expect(s.p.inv.goods.bellows_iron).toBe(60 - costAt(patternOf('smith:greataxe')!.bill[0]![1], 1));
+    // One piece too few is too few, and it says so.
+    const wood = costAt(patternOf('woodwright:bow')!.bill[0]![1], 1), hold = (n: number): void => { s.p.inv = { ...s.p.inv, goods: { ...s.p.inv.goods, bough_wood: n } }; };
+    hold(wood - 1); expect(make('woodwright:bow', 'bough_wood')).toMatch(new RegExp(`short of Boughwood: ${wood - 1} of ${wood}`)); hold(wood);
     expect(make('woodwright:bow', 'bough_wood')).toBe('');
     expect(s.p.inv.bag.at(-1)!.base).toBe('bow');
     // Not yet, and not here.
