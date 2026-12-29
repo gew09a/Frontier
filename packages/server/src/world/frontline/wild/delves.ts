@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { CELL_M, basesFor, isUnder, onSheet, regionAt, rollItem, type EnemyId, type ItemInstance, type Rng, type Underland } from '@frontier/shared';
 import { DELVE, FOR_SO_MANY, TOP_STRENGTH, WILD_KINDS, delveById, dwellerId, frontMaterial, lastId, rarityAt, stepFor, strengthFor, theDelves, type Delve } from '@frontier/shared/frontline';
 import type { Family } from '@frontier/shared/crafts';
-import { knowCave } from '../../../sim/ai/caveWay.ts';
+import { knowCaves } from '../../../sim/ai/caveWay.ts';
 import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
 import { addLife, type CellSpawn } from '../../../sim/regions.ts';
 import type { Zone } from '../../../sim/zone.ts';
@@ -46,10 +46,9 @@ function cells(u: Underland): Map<string, DelveSpawn[]> {
 export function settleDelves(zone: Zone): void {
   if (!zone.life || !zone.underland) return;
   addLife(zone, { id: 'front-caves', below: true, cell: (cx, cz) => { const spawns = cells(zone.underland!).get(`${cx},${cz}`); return spawns ? { spawns } : null; }, owns: (x) => isUnder(x) });
-  warm.set(zone, 0);
+  // Rock, floors and ways of a cave are a tenth of a second's work, two ticks for everybody: all of it while the server starts, as at home (world/caves.ts).
+  knowCaves(zone); cells(zone.underland);
 }
-/** The ways through a cave are a tenth of a second's work: one after the other in the first half minute, and not when the first of its beasts runs after somebody. */
-const warm = new WeakMap<Zone, number>(), WARM_TICKS = 60;
 /** Kept with the person (`taken` of the crafts, as with a vein he has emptied): when the hoard is there for him again. */
 const hoardKey = (id: string): string => `cave:${id}`;
 const againIn = (p: PlayerEntity, id: string): number => (p.crafts.taken[hoardKey(id)] ?? 0) - Date.now();
@@ -58,7 +57,6 @@ const againIn = (p: PlayerEntity, id: string): number => (p.crafts.taken[hoardKe
 
 const inside = new WeakMap<PlayerEntity, string>(), hoursOf = (ms: number): string => { const h = ms / 3_600_000; return h < 1 ? 'within the hour' : `in ${Math.round(h)} hour${Math.round(h) === 1 ? '' : 's'}`; };
 export function runDelves(zone: Zone): void {
-  const n = warm.get(zone); if (n !== undefined && zone.players.size > 0 && zone.tick % WARM_TICKS === 11) { const { caves } = zone.underland!; if (n < caves.length) { knowCave(zone, caves[n]!); warm.set(zone, n + 1); } else warm.delete(zone); }
   if (zone.tick % 20 !== 9 || !zone.underland) return;
   for (const p of zone.players.values()) {
     const id = isUnder(p.move.x) ? zone.underland.caveAt(p.move.x, p.move.z)?.def.id : undefined, was = inside.get(p); if (id === was) continue;
