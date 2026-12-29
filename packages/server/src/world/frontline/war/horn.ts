@@ -1,4 +1,4 @@
-import { HORN, SOLDIER_BODIES, hornAnswers, linksOf, nodeOf, pointsFrom, route, wornIn, type NodeId, type WireSquad } from '@frontier/shared/frontline';
+import { cutOff, HORN, SOLDIER_BODIES, hornAnswers, linksOf, nodeOf, pointsFrom, route, wornIn, type NodeId, type WireSquad } from '@frontier/shared/frontline';
 import { createNpc, type NpcEntity, type PlayerEntity } from '../../../sim/entities.ts';
 import { addEntity, emitAt, removeEntity } from '../../../sim/zone.ts';
 import { nameOfPerson } from '../../settlements/people.ts';
@@ -49,6 +49,7 @@ export function blowHorn(f: FrontWar, p: PlayerEntity): void {
   const wait = (f.hornAt.get(selfOf(p)) ?? -Infinity) - now;
   if (wait > 0) return say(p, `Not again so soon: ${Math.ceil(wait / 1000)} seconds.`, 'error');
   if (had) return say(p, 'Yours are still on their way home.', 'error');
+  if (cutOff(f.plan, f.war, p.move.x, p.move.z)) return say(p, 'Behind their line nobody hears it but them.', 'error');
   const answer = hornAnswers(f.plan, (id) => { const n = f.war.nodes[id]; return { phase: n.phase, gar: Math.ceil(n.garrison - 1e-6), plots: n.plots, ring: nodeOf(f.plan, id).ring }; }, p.move.x, p.move.z);
   if (!answer) return say(p, 'Nobody hears it who could be spared.', 'error');
   const home = nodeOf(f.plan, answer.node), trail = roadTo(f, answer.node, p.move), s: Squad = { from: answer.node, of: answer.men, men: new Set(), until: now + HORN.forMs, home: false, trail, gone: 0, aloneAt: null, told: '' };

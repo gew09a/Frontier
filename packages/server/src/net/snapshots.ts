@@ -1,9 +1,10 @@
-import { AOI_ENTER, AOI_LEAVE, FLYING, ON_FOOT, joined, packFeet, trueDx, type EntityFull, type SelfMove, type SelfState } from '@frontier/shared';
+import { AOI_ENTER, AOI_LEAVE, BEATS, FLYING, ON_FOOT, joined, packFeet, trueDx, type EntityFull, type SelfMove, type SelfState } from '@frontier/shared';
 import { canSkin } from '../world/crafts/gather.ts';
 import { canLoot } from '../sim/combat/loot.ts';
 import { acrossFrom } from '../sim/combat/rules.ts';
 import { isVeiled, round2, type Entity, type NpcEntity, type PlayerEntity } from '../sim/entities.ts';
 import type { Zone } from '../sim/zone.ts';
+import { beatOf, closeRanks, feetOf, hears, newsBesides, openCrowd, throng, type Crowd } from './crowd.ts';
 import { inSightAfar, newsFromAfar, type AfarView } from './afar.ts';
 import { interactMeta } from '../world/interact.ts';
 import { isThereFor } from '../world/vale/tales.ts';
@@ -17,8 +18,11 @@ import { isThereFor } from '../world/vale/tales.ts';
  * what was sent to whom.
  */
 interface Known {
+  e: Entity;
   /** Tick it was last in range and sent; anything older has left. */
   seen: number;
+  /** Which of BEATS: how often it is told where this one is. */
+  beat: number;
   /** Loot rights are personal, so this one field is tracked per viewer. */
   loot: boolean;
   hide?: boolean;
@@ -33,15 +37,17 @@ export interface ClientView {
   events: string[];
   /** Those too far away for all that, but still in sight. */
   afar: AfarView;
+  /** There are so many around that he hears less often of those further off (crowd.ts). Null: everything about everybody, as ever. */
+  crowd: Crowd | null;
 }
 
 export function createView(): ClientView {
-  return { known: new Map(), self: null, events: [], afar: new Map() };
+  return { known: new Map(), self: null, events: [], afar: new Map(), crowd: null };
 }
 
 /** Prime the view with what `welcome` already told the client. */
 export function primeView(view: ClientView, me: PlayerEntity): void {
-  view.known.set(me.id, { seen: -1, loot: false, meta: undefined });
+  view.known.set(me.id, { e: me, seen: -1, beat: 0, loot: false, meta: undefined });
   view.self = { ...me.self };
 }
 
@@ -50,6 +56,7 @@ export function resetView(view: ClientView): void {
   view.known.clear();
   view.afar.clear();
   view.self = null;
+  view.crowd = null;
 }
 
 /** 1e-5: rounding must stay far below the 1 cm at which the client counts a correction. */
@@ -82,13 +89,19 @@ const farther = (me: PlayerEntity): number => (me.move.mode === FLYING ? Math.mi
 const isBig = (e: Entity): boolean => e.kind === 'player' || (e.kind === 'enemy' ? e.def.rank !== 'normal' : e.role === 'waystone');
 /** What an elder has for someone takes a look through all quests, and nobody sees a mark appear within a quarter of a second. */
 const ELDER_EVERY_TICKS = 5;
+/** Steps between two looks round for newcomers, in a crowd. */
+const LOOKS_ROUND = 4;
 const isNpc = (e: Entity): e is NpcEntity => e.kind === 'npc' || e.kind === 'object';
 
 /** Call every tick for every client, even when its snapshot is going to be skipped. */
 /** `eye`: through whose eyes `me` looks, if not through his own (dev/desk.ts). `zone` is the one that is in. */
 export function collectEvents(view: ClientView, zone: Zone, me: PlayerEntity, eye: PlayerEntity = me): void {
   for (const e of zone.events) {
-    if (e.to !== null ? e.to !== me.id : !joined(eye.move.x, eye.move.z, e.x, e.z) || Math.hypot(trueDx(eye.move.x, e.x), e.z - eye.move.z) > AOI_LEAVE) continue;
+    if (e.to !== null) { if (e.to !== me.id) continue; } else {
+      if (!joined(eye.move.x, eye.move.z, e.x, e.z)) continue;
+      const d = Math.hypot(trueDx(eye.move.x, e.x), e.z - eye.move.z);
+      if (d > AOI_LEAVE || (view.crowd !== null && !hears(view.crowd, me, e.ev, d, zone.tick))) continue;
+    }
     if (e.not?.has(me.id)) continue;
     // Said once, heard by many.
     view.events.push(e.text ??= JSON.stringify(e.ev));
@@ -112,7 +125,46 @@ function ownNews(d: Partial<EntityFull>, id: number): string | null {
 export function buildSnapshot(view: ClientView, zone: Zone, me: PlayerEntity, eye: PlayerEntity = me): string {
   const { tick } = zone;
   let met = 0, enter = '', upd = '', leave = '', keep = '';
+  const mv = ['', '', '', ''];
   const { x: mx, z: mz } = eye.move, far = farther(eye), leave2 = far > 0 ? (AOI_LEAVE + far) ** 2 : LEAVE_2, enter2 = far > 0 ? (AOI_ENTER + far) ** 2 : ENTER_2;
+  const crowd = view.crowd = throng(view.known.size, view.crowd !== null) ? view.crowd ?? openCrowd() : null;
+  /** Somebody he knows already, and what is new about him. */
+  const about = (known: Known, e: Entity, d2: number): void => {
+    met++;
+    const upToDate = known.seen === tick - 1, { news } = e;
+    known.seen = tick;
+    if (!upToDate) { upd += `,${e === me ? ownNews(e.wire, e.id) ?? '' : whole(e)}`; known.beat = 0; }
+    else if (crowd !== null || known.beat !== 0) {
+      // One of many, or one of those who were many a moment ago: his feet apart from everything else.
+      const feet = e === me ? '' : feetOf(e), was = known.beat, beat = known.beat = crowd !== null && feet !== null ? beatOf(crowd, me, e, d2, was) : 0;
+      if (feet === null) { if (was !== 0) upd += `,${whole(e)}`; else if (news.tick === tick && news.delta) upd += `,${news.text ??= JSON.stringify({ id: e.id, ...news.delta })}`; } else {
+        if (feet && (beat !== was ? news.moved > tick - BEATS[was]! : (tick + e.id) % BEATS[beat]! === 0 && news.moved > tick - BEATS[beat]!)) { mv[beat] += feet; if (crowd) crowd.told[beat]!++; }
+        const text = news.tick !== tick || !news.delta ? null : e === me ? ownNews(news.delta, e.id) : newsBesides(e);
+        if (text) upd += `,${text}`;
+      }
+    } else if (news.tick === tick && news.delta) {
+      const text = e === me ? ownNews(news.delta, e.id) : news.text ??= JSON.stringify({ id: e.id, ...news.delta });
+      if (text) upd += `,${text}`;
+    }
+    const loot = e.kind === 'enemy' && canLoot(e, me.id);
+    if (loot !== known.loot) { known.loot = loot; upd += `,{"id":${e.id},"loot":${loot}}`; }
+    const hide = e.kind === 'enemy' && canSkin(e, me.id);
+    if (hide !== (known.hide ?? false)) { known.hide = hide; upd += `,{"id":${e.id},"hide":${hide}}`; }
+    if (!isNpc(e) || ((e.role === 'elder' || e.role === 'person') && (tick + me.id) % ELDER_EVERY_TICKS !== 0)) return;
+    const meta = interactMeta(zone, me, e);
+    if (meta !== known.meta) { known.meta = meta; upd += `,{"id":${e.id},"meta":${JSON.stringify(meta)}}`; }
+  };
+  // In a crowd one looks round for newcomers in every fourth step, and at once where somebody has come out of nowhere; in between only at those one knows.
+  if (crowd !== null && far === 0 && (tick + me.id) % LOOKS_ROUND !== 0 && zone.cameAt < tick) {
+    for (const known of view.known.values()) {
+      const { e } = known;
+      if (e.kind === 'enemy' ? e.cell === -1 : zone.entities.get(e.id) !== e) continue;
+      if (zone.underland && !joined(mx, mz, e.move.x, e.move.z)) continue;
+      const dx = trueDx(mx, e.move.x), dz = e.move.z - mz, d2 = dx * dx + dz * dz;
+      if (d2 > LEAVE_2 || (isNpc(e) && e.person?.seen && !isThereFor(me, e.person)) || (e.kind !== 'enemy' && isVeiled(e, me, zone.players))) continue;
+      about(known, e, d2);
+    }
+  } else
   // Everyone, not the grid, while there are few: a circle this wide covers more cells than there are entities.
   for (const e of zone.life && zone.entities.size > CROWD ? nearby(zone, mx, mz, AOI_LEAVE + far) : zone.roster ??= [...zone.entities.values()]) {
     // Whoever stands on the other side of a mouth is seen through it, and stands where he truly stands.
@@ -123,32 +175,16 @@ export function buildSnapshot(view: ClientView, zone: Zone, me: PlayerEntity, ey
     if (isNpc(e) && e.person?.seen && !isThereFor(me, e.person)) continue;
     if (isVeiled(e, me, zone.players)) continue;
     const known = view.known.get(e.id);
-    if (known) {
-      met++;
-      const upToDate = known.seen === tick - 1, { news } = e;
-      known.seen = tick;
-      if (!upToDate) upd += `,${e === me ? ownNews(e.wire, e.id) ?? '' : whole(e)}`;
-      else if (news.tick === tick && news.delta) {
-        const text = e === me ? ownNews(news.delta, e.id) : news.text ??= JSON.stringify({ id: e.id, ...news.delta });
-        if (text) upd += `,${text}`;
-      }
-      const loot = e.kind === 'enemy' && canLoot(e, me.id);
-      if (loot !== known.loot) { known.loot = loot; upd += `,{"id":${e.id},"loot":${loot}}`; }
-      const hide = e.kind === 'enemy' && canSkin(e, me.id);
-      if (hide !== (known.hide ?? false)) { known.hide = hide; upd += `,{"id":${e.id},"hide":${hide}}`; }
-      if (!isNpc(e) || ((e.role === 'elder' || e.role === 'person') && (tick + me.id) % ELDER_EVERY_TICKS !== 0)) continue;
-      const meta = interactMeta(zone, me, e);
-      if (meta !== known.meta) { known.meta = meta; upd += `,{"id":${e.id},"meta":${JSON.stringify(meta)}}`; }
-      continue;
-    }
+    if (known) { about(known, e, d2); continue; }
     // Between the two radii only already-known entities stay visible, so edges do not flicker.
     if (d2 > enter2 || (far > 0 && d2 > ENTER_2 && !isBig(e))) continue;
     const loot = e.kind === 'enemy' && canLoot(e, me.id), meta = isNpc(e) ? interactMeta(zone, me, e) : undefined;
     met++;
-    view.known.set(e.id, { seen: tick, loot, meta });
+    view.known.set(e.id, { e, seen: tick, beat: 0, loot, meta });
     view.afar.delete(e.id);
     enter += `,${JSON.stringify(loot ? { ...e.wire, loot } : meta ? { ...e.wire, meta } : e.wire)}`;
   }
+  if (crowd) closeRanks(crowd);
   // Usually everyone is still there, and then there is no need to look for who is missing.
   if (met < view.known.size) for (const [id, known] of view.known) {
     if (known.seen === tick) continue;
@@ -161,6 +197,7 @@ export function buildSnapshot(view: ClientView, zone: Zone, me: PlayerEntity, ey
   // Every list starts with a comma of its own.
   if (enter) text += `,"enter":[${enter.slice(1)}]`;
   if (upd) text += `,"upd":[${upd.slice(1)}]`;
+  if (mv[0] || mv[1] || mv[2] || mv[3]) text += `,"mv":["${mv.join('","')}"]`;
   if (leave) text += `,"leave":[${leave.slice(1)}]`;
   const afar = newsFromAfar(view.afar, view.known, zone, me, keep, eye);
   if (afar) text += `,"afar":${afar}`;

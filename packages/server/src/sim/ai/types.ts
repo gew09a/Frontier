@@ -53,6 +53,8 @@ export interface EnemyAi {
   pastimes: number;
   /** What it does as soon as it stands still, whatever the dice say. */
   errand: { doing: Doing; until: number; yaw: number } | null;
+  /** Which row it stands in while there are too many of them round one person, 0 the first (fight.ts). */
+  row: number;
   /** Why it is about to give up (senses.ts), for whoever sees it turn round. */
   quits: EvadeWhy | null;
 }
@@ -89,7 +91,7 @@ export function createEnemyAi(yaw: number): EnemyAi {
   return {
     state: 'idle', since: -1, until: 0, goalX: 0, goalZ: 0, wishX: 0, wishZ: 0, wishPace: 0, pace: 0,
     lookYaw: yaw, nextLookAt: 0, rush: 0, reachedAt: 0, side: 0, bestDist: 0, bestAt: 0,
-    reactAt: 0, usefulAt: 0, provokedAt: 0, drift: 0, nextDriftAt: 0, nextRetreatAt: 0, doing: null, pastimes: 0, errand: null, quits: null,
+    reactAt: 0, usefulAt: 0, provokedAt: 0, drift: 0, nextDriftAt: 0, nextRetreatAt: 0, doing: null, pastimes: 0, errand: null, row: 0, quits: null,
   };
 }
 

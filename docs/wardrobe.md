@@ -56,6 +56,12 @@ How somebody rides follows from the same grip: `RIDING` in `clips/ride.ts`, hand
 
 Thirty strangers in thirty different outfits (`?mode=wear&crowd=30`): one mesh and one material each, about 6,300 triangles, 16.5 MB together, 0.4 ms per picture to pose them all. Dressing one of them the first time takes about 23 ms of processor time, in parts of which 99 of 100 are shorter than 2.5 ms.
 
+**Whoever is not dressed piece by piece** (enemies, soldiers, townsfolk) has no mesh of his own: all who have the same body are drawn in one go, `render/characters/ranks.ts`. Each keeps his pose, his state and his line of bones; `Member` is what the ranks know of him. Three bands by distance, the second and third with fewer triangles (`thin.ts`), in each one draw for bodies, one for ink and one for shadows, so a battle of three hundred is about forty calls. Whoever becomes unlike the others (a ghost, somebody in the saddle) calls `alone()` and has a mesh again. A shader for bodies has to go through `materials/ranked.ts`, or it draws one and not many.
+
+With many about, the nearest are posed in every picture and the others less often (`POSES` in `game/Actors.ts`), names are given to my target, to whoever is about to strike me and to the nearest of the rest (`ui/parts/nameplates.ts`), and on Potato only the nearest of those far off have a body (`afar` in `render/graphics.ts`). What the server tells of a crowd: `server/src/net/crowd.ts`.
+
+To try it: `/army 300`, `/army 300 come`, `/army away`; `?mode=army&world=frontline&n=300` and `?mode=army&world=frontline&side=1` in the preview. To measure: `WORLD=frontline npx tsx tests/bots/battle.ts` (server and wire), `npx tsx tests/bots/battlePage.ts` (page).
+
 ## Preview
 
 `/preview.html?mode=wear` and

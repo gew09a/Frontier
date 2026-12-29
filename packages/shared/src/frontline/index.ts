@@ -36,3 +36,4 @@ export { groundR, lobesOf, sizesOf, type GroundKind, type Lobe, type Squad, type
 export * from './incidents/index.ts';
 export * from './master/index.ts';
 export * from './halls/index.ts';
+export * from './line/index.ts';

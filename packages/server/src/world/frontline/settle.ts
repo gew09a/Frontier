@@ -39,7 +39,7 @@ export interface FrontPart {
   /** One of theirs has fallen; `earners`: whoever has a share in it. */
   fell?(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earners: readonly PlayerEntity[]): void;
   /** Where somebody wakes up who has fallen here. The first one who knows. */
-  wake?(zone: Zone, x: number, z: number): { x: number; z: number; yaw: number } | null;
+  wake?(zone: Zone, x: number, z: number, p: PlayerEntity | null): { x: number; z: number; yaw: number } | null;
 }
 
 export function settleFront(zone: Zone, o: Omit<FrontContext, 'tell'>): void {
@@ -74,4 +74,7 @@ export function frontFinish(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean 
 export function frontMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<string, string | number | boolean | null> | null { for (const q of PARTS) { const m = q.meta?.(zone, p, e); if (m) return m; } return null; }
 export function frontAsk(zone: Zone, p: PlayerEntity, msg: FrontClientMsg): void { if (zone.front) PARTS.some((q) => q.ask?.(zone, p, msg) ?? false); }
 export function frontFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earners: readonly PlayerEntity[]): void { for (const q of PARTS) q.fell?.(zone, e, slot, earners); }
-export function frontWake(zone: Zone, x: number, z: number): { x: number; z: number; yaw: number } | null { for (const q of PARTS) { const at = q.wake?.(zone, x, z); if (at) return at; } return null; }
+/** The nearest bed of all that somebody has for him here. */
+export function frontWake(zone: Zone, x: number, z: number, p: PlayerEntity | null = null): { x: number; z: number; yaw: number } | null {
+  let best: { x: number; z: number; yaw: number } | null = null; for (const q of PARTS) { const at = q.wake?.(zone, x, z, p); if (at && (!best || Math.hypot(at.x - x, at.z - z) < Math.hypot(best.x - x, best.z - z))) best = at; } return best;
+}
