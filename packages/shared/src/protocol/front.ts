@@ -13,7 +13,11 @@ export type FrontDevCommand =
   | { k: 'node'; do: 'list' | 'goto' | 'phase' | 'camps' | 'captain' | 'wake' | 'pitch'; id?: string; to?: Phase; /** `wake`: how awake, 0 to 3. */ n?: number }
   /** Trouble behind the lines: `id` a kind or the number of one, `n` its stage. */
   | { k: 'trouble'; do: 'list' | 'open' | 'goto' | 'grow' | 'end' | 'soon' | 'breach'; id?: string; n?: number }
+<<<<<<< HEAD
   /** The game master, for whoever has no desk at hand: he proposes; `yes` and `no` to the one that waits longest, or the one with this number. */
   | { k: 'master'; do: 'list' | 'propose' | 'yes' | 'no'; n?: number }
   | { k: 'war'; do: 'alert' | 'fast' | 'reset' | 'raid' | 'attack' | 'goods' | 'before'; id?: string; n?: number };
+=======
+  | { k: 'war'; do: 'alert' | 'fast' | 'reset' | 'raid' | 'wreck' | 'attack' | 'goods'; id?: string; n?: number };
+>>>>>>> pdeeds
 export type { NodeId };
