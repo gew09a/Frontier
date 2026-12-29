@@ -11,6 +11,7 @@
 .hud .land__whole { pointer-events: auto; background: none; border: 0; padding: 0; cursor: pointer; z-index: 3; text-align: center; white-space: nowrap; }
 .land__whole .land__name { font-size: 25px; } .land__whole.is-war .land__name { color: #7a1408; } .land__whole.is-rest .land__name { color: #0f4a44; } .land__whole.is-far .land__name { color: rgb(58 36 24 / .62); font-style: italic; }
 .land__whole .land__now { position: static; margin-top: 4px; font: 600 max(12.5px, var(--least))/1 var(--sans); color: #3a2418; -webkit-text-stroke: 3px rgb(226 208 164 / .85); paint-order: stroke fill; } .hud .land__whole:hover .land__name { text-decoration: underline; }
+.hud .land__post { width: 17px; height: 17px; margin: -8.5px; pointer-events: auto; z-index: 1; filter: drop-shadow(0 1px 1px rgb(27 19 34 / .5)); } .land__post.is-none { filter: grayscale(1); opacity: .5; } .land__post.is-camp { width: 21px; height: 21px; margin: -10.5px; } .land__post.is-hot { animation: war-march 1.1s ease-in-out infinite; }
 .land__node.is-small .land__site, .land__node.is-small .land__now { display: none; } .land__node.is-small .land__art { scale: .62; }
 .land__convoy { width: 22px; height: 22px; left: -11px; top: -11px; } .land__convoy.is-ours { animation: none; } .land__convoy.is-beset { animation: war-march .7s ease-in-out infinite; }
 .sign--front .sign__text { min-width: 250px; } .sign--front.is-free .war__held .war__fill { background: #2f9d96; box-shadow: inset 0 2px 0 #7fd6cd; }

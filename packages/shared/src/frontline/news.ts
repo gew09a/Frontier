@@ -1,4 +1,6 @@
 import { STREETS, streetsOf, type Stage, type ThingKey } from './places/streets.ts';
+import { wayOf } from './pickets.ts';
+import { quartersOf } from './places/quarters.ts';
 import { aheadOf, isSeat, landDef, nodeOf } from './theatre.ts';
 import type { FrontPlan, LandId, LandMode, NodeId, PlotKind } from './types.ts';
 
@@ -10,6 +12,11 @@ export type News =
   | { t: 'loading'; node: NodeId; from: NodeId; ms: number } | { t: 'rolling'; node: NodeId; from: NodeId; convoy: number } | { t: 'arrived'; node: NodeId; convoy: number } | { t: 'front'; node: NodeId; fresh: boolean } | { t: 'pacified'; node: NodeId }
   | { t: 'ambush'; convoy: number; from: NodeId; to: NodeId; men: number; what: 'pioneers' | 'supply' } | { t: 'saved'; convoy: number; what: 'pioneers' | 'supply' } | { t: 'wagonLost'; convoy: number; what: 'pioneers' | 'supply'; to: NodeId } | { t: 'supplied'; node: NodeId; from: NodeId; convoy: number }
   | { t: 'marching'; from: NodeId; to: NodeId; men: number; convoy: number } | { t: 'waiting'; to: NodeId; men: number } | { t: 'beaten'; to: NodeId; convoy: number } | /** Soldiers who were on their way to a place of their own. */ { t: 'stopped'; to: NodeId; convoy: number } | { t: 'lost'; node: NodeId } | { t: 'built'; node: NodeId; plot: PlotKind } | { t: 'grown'; node: NodeId; growth: number }
+  /** Within a place of theirs: a quarter has broken, and `ran` of them with it; its officer has fallen. Our camp before it, its rams and ladders; and who of theirs has got away. */
+  | { t: 'quarter'; node: NodeId; quarter: number; ran: number } | { t: 'officer'; node: NodeId; quarter: number } | { t: 'campBegun'; node: NodeId; from: NodeId } | { t: 'campUp'; node: NodeId } | { t: 'campLost'; node: NodeId } | { t: 'engine'; node: NodeId; from: NodeId; convoy: number } | { t: 'fled'; node: NodeId; men: number }
+  /** Men of theirs have come to a place that was short of them. A place of ours has nothing left to eat. */ | { t: 'sends'; node: NodeId; from: NodeId; men: number } | { t: 'joined'; node: NodeId; from: NodeId; men: number; convoy: number } | { t: 'hungry'; node: NodeId }
+  /** Pickets (war/pickets.ts): whose it is now; they set out for one of ours, are at it, and have not got it. */
+  | { t: 'picket'; picket: string; node: NodeId; by: 'them' | 'ours' | 'none' } | { t: 'picketMarch'; picket: string; node: NodeId; from: NodeId; men: number; convoy: number } | { t: 'picketAsked'; picket: string; node: NodeId; men: number } | { t: 'picketHeld'; picket: string; node: NodeId }
   /** A place of theirs wakes up; it has sent for soldiers; they are there. */
   /** The way through a town (places/streets.ts): a stage is ours, `left` of them have run to the next; something there has been seen to; men of a camp outside come in; one of those who have the say is down; all of it is theirs again. */
   | { t: 'street'; node: NodeId; stage: Stage; left: number } | { t: 'thing'; node: NodeId; key: ThingKey } | { t: 'sent'; node: NodeId; men: number } | { t: 'sayFell'; node: NodeId; left: number } | { t: 'streetsLost'; node: NodeId } | /** They come for a stage we have just taken; they have not got it. */ { t: 'push'; node: NodeId; stage: Stage; men: number } | { t: 'pushed'; node: NodeId; stage: Stage }
@@ -22,10 +29,27 @@ export type News =
 export type Loud = 'all' | 'land' | 'near';
 const PLOT: Readonly<Record<PlotKind, string>> = { palisade: 'a palisade', barracks: 'barracks', workshop: 'a workshop', shrine: 'a shrine', board: 'a war board' };
 
-/** One line each. Null: nobody needs to be told. `place`: where those have to be who only hear it nearby. */
-export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?: true; place?: NodeId } | null {
+/** The road a picket stands by, in words. */
+export function picketName(plan: FrontPlan, id: string): string { const w = plan.ways[wayOf(plan, id)]; return w ? `the picket on the road from ${nodeOf(plan, w.a).name} to ${nodeOf(plan, w.b).name}` : 'the picket'; }
+const Cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
+/** One line each. Null: nobody needs to be told. `place`: where those have to be who only hear it nearby; `picket`: the same, at one of these. */
+export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?: true; place?: NodeId; picket?: string } | null {
   const name = (id: NodeId): string => nodeOf(plan, id).name, head = (id: NodeId): string => (isSeat(nodeOf(plan, id)) ? 'lord' : 'captain');
   switch (n.t) {
+    case 'quarter': { const at = quartersOf(nodeOf(plan, n.node)), left = at.length - 1, q = at[n.quarter]?.name ?? 'yard'; return { text: n.ran > 1 ? `The ${q} is ours. The last ${n.ran} of them have run.` : left > 0 ? `The ${q} is ours.` : 'The yard is ours.', loud: 'near', place: n.node }; }
+    case 'officer': return { text: 'Their officer has fallen. Without him they will not stand long.', loud: 'near', place: n.node };
+    case 'campBegun': return { text: `Our siege camp before ${name(n.node)} is marked out. It wants goods, by hand or by wagon from ${name(n.from)}.`, loud: 'land', place: n.node };
+    case 'campUp': return { text: `Our siege camp before ${name(n.node)} stands.`, loud: 'land', place: n.node };
+    case 'campLost': return { text: `Our siege camp before ${name(n.node)} is given up. Nobody could feed it any more.`, loud: 'land', bad: true, place: n.node };
+    case 'engine': return { text: `Rams and ladders for ${name(n.node)} have left the workshop of ${name(n.from)}. See that they get there.`, loud: 'land', place: n.from };
+    case 'fled': return { text: `${n.men} of them have got away from ${name(n.node)}. We will see them again.`, loud: 'near', place: n.node };
+    case 'sends': return { text: `${n.men} men have left ${name(n.from)} to fill the gaps at ${name(n.node)}. They are on the road.`, loud: 'land', bad: true, place: n.node };
+    case 'joined': return { text: `${n.men} men from ${name(n.from)} have marched into ${name(n.node)}.`, loud: 'near', bad: true, place: n.node };
+    case 'hungry': return { text: `The stores of ${name(n.node)} are empty. People there have begun to go home.`, loud: 'all', bad: true, place: n.node };
+    case 'picket': return n.by === 'ours' ? { text: `Ours hold ${picketName(plan, n.picket)}. No column of theirs gets through there.`, loud: 'land', picket: n.picket } : n.by === 'none' ? { text: `${Cap(picketName(plan, n.picket))} is burnt out. Unless some of ours stay, they will be back.`, loud: 'near', picket: n.picket } : { text: `They stand by the road again: ${picketName(plan, n.picket)}.`, loud: 'land', bad: true, picket: n.picket };
+    case 'picketMarch': return { text: `${n.men} of them have left ${name(n.from)} for ${picketName(plan, n.picket)}.`, loud: 'land', bad: true, picket: n.picket };
+    case 'picketAsked': return { text: `${n.men} of them are at ${picketName(plan, n.picket)}. Ours cannot hold it for long.`, loud: 'land', bad: true, picket: n.picket };
+    case 'picketHeld': return { text: `${Cap(picketName(plan, n.picket))} has held.`, loud: 'land', picket: n.picket };
     case 'campFell': return { text: `One camp less before ${name(n.node)}.`, loud: 'near', place: n.node };
     case 'captainOut': return { text: `Their ${head(n.node)} has come out at ${name(n.node)}.`, loud: 'near', place: n.node };
     case 'turned': return { text: `${n.men} of them were on the road to ${name(n.node)}. They have heard, and turn round.`, loud: 'land', place: n.node };

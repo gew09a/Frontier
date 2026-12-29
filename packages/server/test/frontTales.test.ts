@@ -30,6 +30,8 @@ function game(cls: 'warrior' | 'mage' | 'ranger' = 'warrior'): Game {
   g.step(1500);
   return g;
 }
+/** Everything before their captain: our siege camp stands where one is needed, and every quarter has fallen. */
+const cleared = (g: Game, id: NodeId): void => { for (const [what, n] of [['siege', 3], ['quarter', 9]] as const) m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: what, id, n }); g.step(1200); };
 const node = (g: Game, id: NodeId, what: 'camps' | 'captain' | 'phase', to?: string): void => { m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: what, id, ...(to ? { to } : {}) } as never); g.step(1200); };
 /** Whatever stands between the war and this quest is done by somebody else. */
 function setStage(g: Game, t: TaleDef): void {
@@ -261,7 +263,7 @@ describe('the first forty minutes', () => {
 
   it('Rook gets up when the last camp has fallen: he waits before the place, not behind whoever comes from there', () => {
     const g = game(), id = 'shore.1' as NodeId, d = m.f.nodeOf(g.f.plan, id), at = () => { const e = m.s.PEOPLE['shore:rook' as keyof typeof m.s.PEOPLE]!; return { far: Math.hypot(e.x - d.x, e.z - d.z), captain: Math.hypot(e.x - d.captain.x, e.z - d.captain.z) }; }, was = at();
-    node(g, id, 'camps'); expect(g.f.war.nodes[id].captain).toBe('out'); expect(at().captain).toBeLessThan(was.captain - 80); expect(at().far).toBeGreaterThan(90); meet(g, 'shore:rook');
+    cleared(g, id); expect(g.f.war.nodes[id].captain).toBe('out'); expect(at().captain).toBeLessThan(was.captain - 80); expect(at().far).toBeGreaterThan(90); meet(g, 'shore:rook');
     for (const n of g.f.plan.nodes) if (n.ring > 0) { const u = m.f.gotUp(n.id); expect(Math.hypot(u.x - n.x, u.z - n.z), n.name).toBeGreaterThan(90); expect(m.s.waterAt(u.x, u.z), n.name).toBeFalsy(); }
   }, 60_000);
   it('whoever comes when the first place is ours already begins with the same two, and is not asked to break its camps', () => {
@@ -322,7 +324,7 @@ describe('what one really does', () => {
     const g = game(), id = 'shore.5' as NodeId, d = m.f.nodeOf(g.f.plan, id), smokes = 'tale:shore:three_smokes', at = () => g.wire(smokes)!.goals.find((o) => o.g === 2)!, far = (o: { x: number; z: number }) => Math.hypot(at().x - o.x, at().z - o.z);
     ours(g, 'shore.1', { growth: 2 }); ours(g, 'shore.2', { growth: 2 }); m.tales.setTale(g.p, smokes, 'active'); g.to(d.camps[0]!.x + 60, d.camps[0]!.z); g.step(1500);
     expect(far(m.f.lookout(id))).toBeLessThan(2); m.tales.setTale(g.p, 'tale:shore:camps_5', 'active'); g.step(1500); expect(d.camps.some((c) => far(c) < 2)).toBe(true);
-    expect(g.until(() => { if (g.f.war.nodes[id].captain !== 'out') node(g, id, 'camps'); return g.f.war.nodes[id].captain === 'out'; }, 60_000)).toBe(true); g.step(1500); expect(far(d.captain)).toBeLessThan(2);
+    expect(g.until(() => { if (g.f.war.nodes[id].captain !== 'out') cleared(g, id); return g.f.war.nodes[id].captain === 'out'; }, 60_000)).toBe(true); g.step(1500); expect(far(d.captain)).toBeLessThan(2);
     node(g, id, 'captain'); g.step(1500); expect(far(d.banner)).toBeLessThan(2); node(g, id, 'phase', 'staging'); g.step(1500); expect(far(m.f.nodeOf(g.f.plan, g.f.war.nodes[id].loading!.from).yard)).toBeLessThan(2);
   }, 120_000);
 

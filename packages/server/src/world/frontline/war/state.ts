@@ -24,7 +24,7 @@ export interface FrontWar {
   /** What is left of lost wagons, by entity id: what is still in it, and for whom. */ wrecks: Map<number, { good: Good; n: number; to: NodeId; until: number }>;
   /** When each player was last told of something far away, by entity id. */ farAt: Map<number, number>;
   /** Whoever works at something goes on by himself until he moves: what he has just finished, by the player's entity id. */ busy: Map<number, number>;
-  toldConvoys: string; toldLands: string;
+  toldConvoys: string; toldLands: string; toldPickets: Map<string, string>;
   /** Zone time at which somebody last did something for a node or a wagon, by entity id: they get something for it. */
   hands: Map<string, Map<number, number>>;
   /** Nodes to be laid out before anybody gets there, and when the next one is. */ ahead: NodeId[]; aheadAt: number;
@@ -34,17 +34,17 @@ export interface FrontWar {
 export interface Site {
   id: NodeId; wire: WireNode; gist: string;
   /** What is built from it, and under which name; null: nobody has been near yet. */ layout: NodeLayout | null; built: string;
-  /** Who of each outer camp is alive, by his number. */ roster: boolean[][]; /** The same of each stage of a town (streets.ts). */ streets: boolean[][];
+  /** Who of each outer camp is alive, by his number. */ roster: boolean[][]; /** The same of each quarter within. */ quarters: boolean[][]; /** The same of each stage of a town (streets.ts). */ streets: boolean[][];
   /** What lives there, as text: when it changes the cells round it are asked again. */ life: string;
 }
-export type Errand = { t: 'banner'; node: NodeId } | /** He has had enough and runs there: to the next stage of his town, in which he counts, or away for good (streets.ts). */ { t: 'flee'; node: NodeId; stage: 0 | 1 | 2 | null; to: { x: number; z: number }; /** Since when he runs. */ since: number; /** Where he was when somebody last looked, and when that was: whoever has not got on since tries another way. */ was?: { x: number; z: number; at: number; tries: number } } | /** For a stage of his town that we have just taken. */ { t: 'push'; node: NodeId } | { t: 'raid'; convoy: number } | { t: 'march'; convoy: number } | /** Out of a gate, at whoever speaks before it. `gripped`: he has picked one; `idle`: since when nobody has been there to fight, `back`: on his way in again. */ { t: 'gate'; node: NodeId; gripped?: true; idle?: number; back?: true } | /** For home, with so much of a robbed wagon on his back, that was meant for another place. */ { t: 'loot'; node: NodeId; for: NodeId; good: Good; n: number; /** He carries nothing, and is counted as home already. */ home?: true; /** He has not broken off the fight yet to run with it. */ fresh?: true };
+export type Errand = { t: 'banner'; node: NodeId } | /** He has come for a picket of ours. */ { t: 'picket'; picket: string } | /** He has had enough and runs there: to the next stage of his town, in which he counts, or away for good (streets.ts). */ { t: 'flee'; node: NodeId; stage: 0 | 1 | 2 | null; to: { x: number; z: number }; /** Since when he runs. */ since: number; /** Where he was when somebody last looked, and when that was: whoever has not got on since tries another way. */ was?: { x: number; z: number; at: number; tries: number } } | /** For a stage of his town that we have just taken. */ { t: 'push'; node: NodeId } | { t: 'raid'; convoy: number } | { t: 'march'; convoy: number } | /** Out of a gate, at whoever speaks before it. `gripped`: he has picked one; `idle`: since when nobody has been there to fight, `back`: on his way in again. */ { t: 'gate'; node: NodeId; gripped?: true; idle?: number; back?: true } | /** For home, with so much of a robbed wagon on his back, that was meant for another place. */ { t: 'loot'; node: NodeId; for: NodeId; good: Good; n: number; /** He carries nothing, and is counted as home already. */ home?: true; /** He has not broken off the fight yet to run with it. */ fresh?: true };
 /** What hangs in a gate of theirs, by entity ids: the ward, the circle before it. `inside`: where they come out. */
 export interface Gate { ward: number; circle: number; x: number; z: number; inside: { x: number; z: number }; spokenAt: number | null; nextAt: number; sallies: number }
 export interface Soldier {
   /** Where he belongs, and which way he looks there; those with a wagon walk beside it. */
   post: { x: number; z: number; yaw: number }; route: readonly { x: number; z: number }[] | null; leg: number; rest: number;
   node: NodeId | null; convoy: number | null; aside: number; behind: number;
-  /** Marches with this player, by entity id (horn.ts). */ squad: number | null;
+  /** Marches with this player, by entity id (horn.ts). */ squad: number | null; /** Holds this picket. */ picket?: string;
   /** So much better than the camp's own is what he wears: health and blows alike. */ strong: number;
   /** He is speaking (ward.ts), and fights nobody who does not hold him. */ speaks?: boolean;
   foe: number | null; lookAt: number; strikeAt: number; side: number;
@@ -60,7 +60,7 @@ export interface Squad {
 export interface Cart { wagons: number[]; guards: number[]; men: Set<number>; /** Metres along the way as it is shown: smoother than the rules, which count in seconds. */ at: number; /** When one of the guards says something again, and how much has been said. */ talk?: { at: number; n: number } }
 
 /** What somebody or something is there for, for F. */
-export type Role = { job: 'banner' | 'soldier' | 'folk' | 'stores' | 'wagon' | 'shrine' | 'board' | 'yard' | 'barracks' | 'plot' | 'wreck' | 'street'; node: NodeId; key: string; convoy?: number };
+export type Role = { job: 'banner' | 'soldier' | 'folk' | 'stores' | 'wagon' | 'shrine' | 'board' | 'yard' | 'barracks' | 'plot' | 'wreck' | 'street' | /** A burnt picket; our siege camp, or the ground for it. */ 'picket' | 'siege'; node: NodeId; key: string; convoy?: number };
 const roles = new WeakMap<NpcEntity, Role>();
 export const roleOf = (e: NpcEntity): Role | undefined => roles.get(e);
 export const giveRole = (e: NpcEntity, r: Role): NpcEntity => { roles.set(e, r); return e; };

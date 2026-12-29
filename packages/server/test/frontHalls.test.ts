@@ -173,8 +173,8 @@ describe('one of them in the land', () => {
   it('and whoever stands in the camp then sees them get up and go, one after the other', () => {
     const g = game(), { p, d, h } = g, f = m.war.warIn(g.land)!, id = d.serves[0]!, camp = f.plan.nodes.find((n) => n.id === id)!.camps[0]!, near = () => [...g.world.startZone.enemies.values()].filter((e) => e.state !== 'dead' && Math.hypot(e.move.x - camp.x, e.move.z - camp.z) < 30);
     g.step(3000); m.tele.teleportPlayer(g.land, p, camp.x + 34, camp.z); g.step(6000); const was = f.war.nodes[id].camps[0]!.men, stood = near().length; expect(stood).toBeGreaterThan(3);
-    m.dev.runHallCommand(g.world, p, { k: 'hall', do: 'clear', n: 1 });
-    let gone = 0; for (let i = 0; i < 200 && f.war.nodes[id].camps[0]!.men === was; i++) g.step(500); expect(f.war.nodes[id].camps[0]!.men).toBe(was - 1);
+    m.dev.runHallCommand(g.world, p, { k: 'hall', do: 'clear', id: d.id, n: 1 });
+    let gone = 0; for (let i = 0; i < 200 && f.war.nodes[id].camps[0]!.men === was; i++) g.step(500); expect(f.war.nodes[id].camps[0]!).toMatchObject({ men: was - 1 });
     // He is still there, on his feet, and on his way.
     g.step(2000); const going = [...g.world.startZone.enemies.values()].filter((e) => e.march?.siege === 'bell'); expect(going.length).toBe(1); const from = { ...going[0]!.move }; g.step(5000); expect(Math.hypot(going[0]!.move.x - from.x, going[0]!.move.z - from.z)).toBeGreaterThan(8);
     for (let i = 0; i < 120 && g.world.startZone.enemies.has(going[0]!.id); i++) { g.step(500); gone++; } expect(gone).toBeLessThan(80);

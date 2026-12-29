@@ -6,14 +6,15 @@ import type { Collider } from '../../world.ts';
 import { restOf } from '../../sense/lean.ts';
 import type { NodeDef, NodeState, PlotKind } from '../types.ts';
 import { inside } from '../../war/layoutGround.ts';
-import { ringOf, type Desk, type Ring, type View, type When } from './desk.ts';
+import { far, ringOf, type Desk, type Ring, type SquadGround, type View, type When } from './desk.ts';
+import { mainGate } from './streets.ts';
 import { ours } from './ours.ts';
 import { theirs } from './theirs.ts';
 import type { LayoutMore, NodeLayout } from './types.ts';
-import { sizesOf, type Squad } from '../places/grounds.ts';
+import { lobesOf, sizesOf, type Squad } from '../places/grounds.ts';
 import { placeOf } from '../places/types.ts';
 import { PLACE_SIZE } from '../size.ts';
-import { streetsOf } from '../places/streets.ts';
+import { STREET, streetsOf } from '../places/streets.ts';
 
 export { mainGate, postOf } from './streets.ts';
 
@@ -36,30 +37,46 @@ const nameOf = (n: NodeDef, v: View): string => `${n.id}|${v.ours ? 1 : 0}${v.gr
 export const layoutKey = (node: NodeDef, state: NodeState, more: LayoutMore = {}): string => nameOf(node, viewOf(node, state, more));
 
 /** Theirs first: what stood there before us is in the way of what we put up, not the other way round. */
-const desksOf = (n: NodeDef, ring: Ring): readonly Desk[] => { const t = theirs(n, ring); return [ours(n, ring, t.stands), t.desk]; };
+function* desksOf(n: NodeDef, ring: Ring): Generator<void, readonly Desk[]> { const t = yield* theirs(n, ring); yield; return [yield* ours(n, ring, t.stands), t.desk]; }
 /** By the land that is installed: with another one everything is laid out anew. */
-let land: unknown = null; const plans = new Map<NodeDef, { ring: Ring; desks: readonly Desk[] }>(), made = new Map<string, NodeLayout>();
-function planOf(n: NodeDef): { ring: Ring; desks: readonly Desk[] } {
-  if (land !== contSites()) { land = contSites(); plans.clear(); made.clear(); }
-  let p = plans.get(n); if (!p) { const ring = ringOf(n); plans.set(n, (p = { ring, desks: desksOf(n, ring) })); } return p;
+type Plan = { ring: Ring; desks: readonly Desk[] };
+let land: unknown = null; const plans = new Map<NodeDef, Plan>(), begun = new Map<NodeDef, Generator<void, Plan>>(), made = new Map<string, NodeLayout>();
+function* planning(n: NodeDef): Generator<void, Plan> { const ring = ringOf(n); yield; return { ring, desks: yield* desksOf(n, ring) }; }
+const sameLand = (): void => { if (land !== contSites()) { land = contSites(); plans.clear(); begun.clear(); made.clear(); } };
+function planOf(n: NodeDef): Plan {
+  sameLand(); let p = plans.get(n); if (p) return p;
+  const g = begun.get(n) ?? planning(n); for (;;) { const r = g.next(); if (r.done) { p = r.value; break; } } plans.set(n, p); begun.delete(n); return p;
 }
+/**
+ * The next piece of laying a place out: a town is a tenth of a second and more, and nobody who plays may have to wait for that. Whoever has a picture to draw, or a
+ * step of the world to take, calls it ahead of time until it says true; from then on `layout`, `ringAt` and `squadsOf` have their answer at once. Whoever asks earlier waits.
+ */
+export function layAhead(n: NodeDef): boolean {
+  sameLand(); if (plans.has(n)) return true; let g = begun.get(n); if (!g) begun.set(n, (g = planning(n))); const r = g.next(); if (!r.done) return false; plans.set(n, r.value); begun.delete(n); return true;
+}
+export const isLaid = (n: NodeDef): boolean => land === contSites() && plans.has(n);
 /** The line of the wall and the gates in it, whether anything of it stands or not: where enemies come in, where soldiers look. */
 export const ringAt = (node: NodeDef): Ring => planOf(node).ring;
 /** Behind the wall of a place, and not merely near it. */
 export const behindWall = (node: NodeDef, p: { x: number; z: number }): boolean => inside(ringAt(node).line, p.x, p.z);
 
-/** Which quarters are one stage of a place with streets: the first of those one comes to, those in between, and the middle. */
-const stageOf = (quarter: number, all: number): 0 | 1 | 2 => (quarter === all - 1 ? 2 : quarter < Math.ceil((all - 1) / 2) ? 0 : 1);
+/** Which grounds are one stage of a place with streets: in the order in which one comes to them from the gate the road goes through, as many as the stage has men for. So each lies round what decides it (streets.ts); the ground of whoever commands, behind a wall of its own, comes last wherever it lies. */
+const staged = new WeakMap<readonly Desk[], readonly (readonly SquadGround[])[]>();
+function stagesOf(node: NodeDef): readonly (readonly SquadGround[])[] {
+  const { ring, desks } = planOf(node); let out = staged.get(desks); if (out) return out;
+  const g = ring.gates[mainGate(node, ring.gates)] ?? node.banner, lobes = lobesOf(node), all = desks.flatMap((d) => d.squads).map((q) => ({ q, d: far(q, g) + (lobes[q.quarter]!.last ? 1000 : 0) })).sort((a, b) => a.d - b.d).map(({ q }) => q), whole = STREET.share.reduce((m, v) => m + v, 0); let from = 0, sum = 0;
+  staged.set(desks, out = STREET.share.map((v) => { sum += v; const to = Math.round((sum / whole) * all.length), mine = all.slice(from, to); from = to; return mine; })); return out;
+}
 /**
  * Where the `men` of a quarter stand, squad by squad: exactly so many, always in the same order, whatever burns down round them. `key`: `q0`, `q1` … the quarters in
  * the order in which one comes to them, the middle last; `st0` to `st2` the stages of a place with streets. With an `officer` he is the first of all, on the ground
  * that lies deepest. Empty: nobody has drawn ground for this place.
  */
 export function squadsOf(node: NodeDef, key: string, men: number, officer = false): Squad[] {
-  const all = planOf(node).desks.flatMap((d) => d.squads), count = all.reduce((m, g) => Math.max(m, g.quarter + 1), 0), stage = key.startsWith('st'), at = Number(key.replace(/^[a-z]+/, '')), town = streetsOf(node) !== null; if (!/^(q|st)\d+$/.test(key) || stage !== town) return [];
-  const mine = all.filter((g) => (stage ? stageOf(g.quarter, count) === at : g.quarter === at)), hard = mine.filter((g) => g.kind === 'hard').at(-1), order = officer && hard ? [hard, ...mine.filter((g) => g !== hard)] : mine; if (!order.length || men < 1) return [];
+  const all = planOf(node).desks.flatMap((d) => d.squads), stage = key.startsWith('st'), at = Number(key.replace(/^[a-z]+/, '')), town = streetsOf(node) !== null; if (!/^(q|st)\d+$/.test(key) || stage !== town) return [];
+  const mine = stage ? stagesOf(node)[at] ?? [] : all.filter((g) => g.quarter === at), hard = mine.filter((g) => g.kind === 'hard').at(-1) ?? (stage ? mine.at(-1) : undefined), order = officer && hard ? [hard, ...mine.filter((g) => g !== hard)] : mine; if (!order.length || men < 1) return [];
   const want = sizesOf(men, PLACE_SIZE[placeOf(node)].squad).length, n = Math.min(want, order.length); let left = men;
-  return order.slice(0, n).map((g, i): Squad => { const size = Math.ceil(left / (n - i)); left -= size; return { key: `${key}.${i}`, quarter: key, kind: g.kind, x: g.x, z: g.z, yaw: g.yaw, r: g.r, men: Array.from({ length: size }, (_, k) => g.slots[k % g.slots.length]!), door: g.door, ...(g.way ? { way: g.way } : {}) }; });
+  return order.slice(0, n).map((g, i): Squad => { const size = Math.ceil(left / (n - i)); left -= size; return { key: `${key}.${i}`, quarter: key, kind: officer && i === 0 ? 'hard' : g.kind, x: g.x, z: g.z, yaw: g.yaw, r: g.r, men: Array.from({ length: size }, (_, k) => g.slots[k % g.slots.length]!), door: g.door, ...(g.way ? { way: g.way } : {}) }; });
 }
 
 export function layout(node: NodeDef, state: NodeState, more: LayoutMore = {}): NodeLayout {

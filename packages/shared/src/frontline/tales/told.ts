@@ -2,7 +2,9 @@ import { benchSpot, forgeSpot } from '../gear/bench.ts';
 import { hallById } from '../halls/list.ts';
 import { isPosted } from './work.ts';
 import { FRONT_PLAN } from '../plan.ts';
-import { whereIs } from '../paths.ts';
+import { linksOf, whereIs } from '../paths.ts';
+import { quartersOf } from '../places/quarters.ts';
+import { siegeSpot } from '../war/yards.ts';
 import type { NodeDef, NodeId } from '../types.ts';
 import type { TaleDef, TaleGoal } from '../../realm/tale.ts';
 import { enderOf, goalCountOf } from '../../realm/tale.ts';
@@ -86,7 +88,10 @@ export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }, 
     case 'captain': {
       // In a town: to the gate while a ward hangs in it, then to the stage that is fought over.
       if (n!.street && n!.cap !== 'out' && !n!.camps.some((m) => m > 0)) { if (n!.inside === 'ward') { const r = ringAt(d!), g = r.gates[mainGate(d!, r.gates)]; if (g) return at(g, 16); } if (n!.inside === 'streets') { const { state, more } = seenOf(n!), o = layout(d!, state, more).stages[Math.min(2, n!.street.won)]; if (o) return at(o, 15); } }
-      return n!.cap === 'out' || !n!.camps.some((m) => m > 0) ? at(d!.captain, 14) : placeOfWar({ ...g, act: 'camp' }, v, from);
+      if (n!.cap === 'out') return at(d!.captain, 14); if (n!.camps.some((m) => m > 0)) return placeOfWar({ ...g, act: 'camp' }, v, from);
+      // Our siege camp first, then quarter by quarter: the next one that still stands.
+      const by = n!.inside === 'camp' ? n!.siege?.from ?? linksOf(FRONT_PLAN, d!.id).find((l) => isHeld(v, l.to))?.to : undefined, camp = by && siegeSpot(FRONT_PLAN, d!.id, by); if (camp) return at(camp, 14);
+      const q = quartersOf(d!)[(n!.quarters ?? []).findIndex((m) => m > 0)]; return q ? at(q, 20) : at(d!.captain, 14);
     }
     case 'held': return standOf(n!) === 'theirs' ? placeOfWar({ ...g, act: 'captain' }, v, from) : at(d!.banner, 6);
     case 'load': { const yard = n?.load?.from ?? null; return yard ? at(thingOf(nodeDef(yard), v, 'wagon') ?? storesOf(nodeDef(yard), v), 4) : standOf(n!) === 'theirs' ? placeOfWar({ ...g, act: 'captain' }, v, from) : at(d!.banner, 8); }

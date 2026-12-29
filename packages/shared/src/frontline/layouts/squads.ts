@@ -14,6 +14,8 @@ const half = (r: number, n: number, wide: number, what: readonly (Doing | undefi
 /** What they are about, as places on their ground: metres right of its middle and toward the lane, and where each of them looks. */
 function plan(g: Ground): readonly Slot[] {
   const R = g.r;
+  // In the lane itself: a column on its round, or pairs one behind the other, of which the first looks where one comes from.
+  if (g.lane) { const cols = g.lane > 2.5 ? [-1.55, 1.55, 0] : [-0.85, 0.85], many = Math.ceil(MOST / cols.length); return Array.from({ length: many }, (_, i) => i).flatMap((i) => cols.map((x, k): Slot => { const z = 5 - i * (g.kind === 'patrol' ? 1.35 : 1.5), talk = g.kind === 'guard' && i % 3 === 1; return [x + (i % 2 ? 0.12 : -0.12), z - (k === 2 ? 0.6 : 0), talk ? -x : x, talk ? z : 60, talk ? 'talk' : g.kind === 'guard' && i % 3 === 2 && k === 0 ? 'watch' : undefined]; })); }
   switch (g.kind) {
     case 'fire': return [...ringed(1.95, 6, 0.4, ['sit', 'warm', 'sit', 'talk']), ...ringed(R * 0.68, 9, 0.2, ['talk', 'sit', undefined])];
     // One of them shouts, the others do what he says, in rows.
@@ -28,7 +30,7 @@ function plan(g: Ground): readonly Slot[] {
 }
 /** Everybody's place on a ground, the most important first. Nobody stands in what stands there, and nobody on somebody else. */
 export function slotsOn(g: Ground, own: readonly Box[]): SquadMan[] {
-  const out: SquadMan[] = [], more: Slot[] = Array.from({ length: 90 }, (_, i): Slot => { const a = i * 2.399963, r = (g.r - 0.5) * Math.sqrt((i + 1) / 90); return [sin(a) * r, cos(a) * r, 0, 60]; });
+  const out: SquadMan[] = [], more: Slot[] = g.lane ? [] : Array.from({ length: 90 }, (_, i): Slot => { const a = i * 2.399963, r = (g.r - 0.5) * Math.sqrt((i + 1) / 90); return [sin(a) * r, cos(a) * r, 0, 60]; });
   for (const [r, a, tr, ta, doing] of [...plan(g), ...more]) {
     if (out.length >= MOST) break; const p = by(g, r, a), to = by(g, tr, ta); if (own.some((b) => beyondBox(b, p.x, p.z) < FEET) || out.some((q) => (q.x - p.x) ** 2 + (q.z - p.z) ** 2 < 1.1)) continue;
     out.push({ x: p.x, z: p.z, yaw: atan2(to.x - p.x, to.z - p.z), ...(doing ? { habit: { doing, x: to.x, z: to.z } } : {}) });
