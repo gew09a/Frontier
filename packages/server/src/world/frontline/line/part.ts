@@ -11,7 +11,7 @@ import { COMING } from './coming.ts';
 import { tendHunt } from './hunt.ts';
 import { beginOurs, tendOurs } from './ours.ts';
 import { tendRaids } from './raids.ts';
-import { partyFell, tendTraffic } from './traffic.ts';
+import { partyFell, rollCarts, tendTraffic } from './traffic.ts';
 import { lendHand, luckOf, warIn, type FrontWar } from '../war/state.ts';
 
 /**
@@ -174,7 +174,7 @@ export const lineOfTheShore: FrontPart = {
     mine.set(zone, { stepAt: 0, told: '', built: new Map(), lives: new Map(), passing: new Map(), sallies: new Map(), fights: new Map() }); f.war = { ...f.war, line: tendLine(f.plan, phasesOf(f.war), f.war.line, f.war.now, new Set()) };
     addLife(zone, lineLife(f)); beginOurs(f);
   },
-  run(zone) { const f = warIn(zone), m = mine.get(zone); if (!f || !m) return; if (zone.now >= m.stepAt) { m.stepAt = zone.now + STEP_MS; step(f, m); } build(f, m); if (zone.tick % 3 === 0) perch(zone); tendOurs(f); if (zone.tick % 7 === 2) settleDown(zone); },
+  run(zone) { const f = warIn(zone), m = mine.get(zone); if (!f || !m) return; if (zone.now >= m.stepAt) { m.stepAt = zone.now + STEP_MS; step(f, m); } build(f, m); if (zone.tick % 3 === 0) perch(zone); rollCarts(f); tendOurs(f); if (zone.tick % 7 === 2) settleDown(zone); },
   arrived(zone, p) { const f = warIn(zone); if (f?.war.line) p.outbox.push({ t: 'line', list: linesOf(f) }); },
   fell,
   use(zone, p, e, at) { const id = fires.get(e); if (!id) return false; if (!p.casting && !p.mods.stunned && !p.control.moving) startWork(zone, p, WORLD_ABILITIES.use_front_burn, e.id, at); return true; },
