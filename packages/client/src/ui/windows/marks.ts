@@ -70,6 +70,8 @@ export function createMarksPage(ui: Ui, parent: Element, bench: () => number | n
       const bill = div('craft__bill', mid); line(bill, r.id, r.name, goods[r.id] ?? 0, 1);
       const use = bestBill(goods, BEST_STUFF), had = BEST_STUFF.reduce((n, id) => n + (goods[id] ?? 0), 0), first = Object.keys(use ?? {})[0] ?? BEST_STUFF.find((id) => goods[id]) ?? BEST_STUFF[0]!;
       line(bill, first, use ? Object.entries(use).map(([id, n]) => `${n} ${materialOf(id)!.name}`).join(', ') : 'Of the best stuff of any land, whatever kind', had, MARK_TAKES);
+      // Holt says that the page says where the rest is to be found, and it said so of the rare thing only.
+      if (!use) div('craft__said marks__where', mid, 'That lies near the main place of a land, and up in the ancient caches.');
       div('craft__h', mid, r.name);
       div('craft__said', mid, r.desc);
       div('marks__say', mid, `"${r.said}"`); div('craft__said marks__where', mid, `${whereRare(r, landOf())}.`);
