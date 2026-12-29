@@ -10,7 +10,7 @@ import { linksOf } from '../paths.ts';
 import { placeOf } from '../places/types.ts';
 import { depthOf, isSeat } from '../theatre.ts';
 import type { LandBook } from './book.ts';
-import { EVERYWHERE, LATE, LOOKOUTS, STEWARDS } from './common/chain.ts';
+import { EVERYWHERE, LATE, OVER, LOOKOUTS, STEWARDS } from './common/chain.ts';
 import { nameFor, oneOf } from './common/names.ts';
 import { BY_KIND } from './common/places.ts';
 import type { PersonRow } from './people.ts';
@@ -46,7 +46,7 @@ export function chainOf(book: LandBook, plan: FrontPlan, d: NodeDef, people: rea
   const no = String(numberOf(d.id)), key = `${book.land}:${no}`, own = book.own?.[d.id] ?? [], from = before(plan, d), ring = d.ring, out: TaleDef[] = [];
   const scout = people.find((p) => p.node === d.id && p.scout)!.id, lead = people.find((p) => p.node === d.id && p.leads)!.id, sends = people.find((p) => p.node === from.id && p.leads)!.id;
   const here = d.name.replace(/^The /, 'the '), captain = d.lord ? FRONT_ENEMIES[captainOf(d)]!.name.replace(/^The /, 'the ') : 'their captain';
-  const say = (step: Step): Words => { const w = book.words?.[d.id]?.[step] ?? BY_KIND[placeOf(d)]?.[step] ?? EVERYWHERE[step][(Number(no) + STEPS.indexOf(step)) % EVERYWHERE[step].length]!, o = { place: here, captain, n: NUMBER[d.camps.length] ?? String(d.camps.length) }; return Object.fromEntries(Object.entries(LATE[step] ? { late: LATE[step], ...w } : w).map(([k, v]) => [k, fill(v as string, o)])) as unknown as Words; };
+  const say = (step: Step): Words => { const w = book.words?.[d.id]?.[step] ?? BY_KIND[placeOf(d)]?.[step] ?? EVERYWHERE[step][(Number(no) + STEPS.indexOf(step)) % EVERYWHERE[step].length]!, o = { place: here, captain, n: NUMBER[d.camps.length] ?? String(d.camps.length) }; return Object.fromEntries(Object.entries({ ...(LATE[step] ? { late: LATE[step] } : {}), ...(OVER[step] ? { over: OVER[step] } : {}), ...w }).map(([k, v]) => [k, fill(v as string, o)])) as unknown as Words; };
   const add = (step: Step, q: Omit<Draft, keyof Words>): void => { if (!own.includes(step)) out.push(pen.quest(d.id, `${step}_${no}`, { ...say(step), ...q })); };
   const country = book.country[d.id], stuff = (step: number): string => frontMaterial(['metal', 'timber', 'fibre', 'hide'][Number(no) % 4] as 'metal', step, country).id, level = levelOf(plan, d.id, 0), strength = Math.min(18, level + 1), step = stepFor(level);
   // Whoever has come here by himself is not sent here any more.

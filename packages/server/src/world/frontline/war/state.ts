@@ -1,4 +1,5 @@
 import { hashString, type ServerMsg } from '@frontier/shared';
+import { AWAY, READ_AGAIN, type BookLine } from '@frontier/shared/frontline';
 import type { FrontPlan, Good, News, NodeId, NodeLayout, War, WireNode } from '@frontier/shared/frontline';
 import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
 import type { FrontChange } from '../types.ts';
@@ -27,7 +28,7 @@ export interface FrontWar {
   /** Zone time at which somebody last did something for a node or a wagon, by entity id: they get something for it. */
   hands: Map<string, Map<number, number>>;
   /** Nodes to be laid out before anybody gets there, and when the next one is. */ ahead: NodeId[]; aheadAt: number;
-  /** What has happened and is not in the book yet. */ history: { node: NodeId | null; kind: string; text: string }[];
+  /** The last pages of the book: what is read again (shared/src/frontline/away.ts). */ book: BookLine[]; /** What has happened and is not in the book yet. */ history: { node: NodeId | null; kind: string; text: string }[];
 }
 /** One node as it stands there. */
 export interface Site {
@@ -71,6 +72,11 @@ const wars = new WeakMap<Zone, FrontWar>();
 export const warIn = (zone: Zone): FrontWar | undefined => wars.get(zone);
 export const setWar = (zone: Zone, f: FrontWar): void => { wars.set(zone, f); };
 
+/** Into the book: what whoever comes back tomorrow can read. Where nothing is saved it is kept at hand all the same. */
+export function note(f: FrontWar, l: { node: NodeId | null; kind: string; text: string }): void {
+  if (READ_AGAIN.includes(l.kind)) { f.book.push({ ...l, at: Date.now() }); if (f.book.length > AWAY.keep * 1.25) f.book.splice(0, f.book.length - AWAY.keep); }
+  if (f.save) f.history.push(l);
+}
 /** The same man, whether he has been away in between or not. (As whoIs of the parties, which nothing here may load: they are asked for by the step itself, and it would begin before its parts are there.) */
 export const selfOf = (p: Pick<PlayerEntity, 'characterId' | 'id'>): string => p.characterId ?? `#${p.id}`;
 export const luckOf = (key: string): number => (hashString(key) % 1000) / 1000;

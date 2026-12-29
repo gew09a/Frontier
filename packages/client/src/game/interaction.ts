@@ -56,13 +56,15 @@ export function findInteractable(state: GameState, facing: number, /** Is there 
     if (!tool && (reach > INTERACT_RANGE || (e.kind === 'enemy' && !e.lootable && !e.hide))) continue;
     const use = tool ? 'tool' : useOf(e, state);
     if (!use || (use === 'travel' && reach > TRAVEL_RANGE)) continue;
-    if (use === 'talk' && !e.meta.who && !e.meta.mark && (awaited || reach > NOBODY_RANGE || (e.x - me.x) * fx + (e.z - me.z) * fz < 0)) continue;
+    // The stores, the yard master and the barracks of the second world have something to ask for, and say so: they are not nobody.
+    const nobody = !e.meta.who && !e.meta.mark && (AT_HOME || !e.meta.prompt);
+    if (use === 'talk' && nobody && (awaited || reach > NOBODY_RANGE || (e.x - me.x) * fx + (e.z - me.z) * fz < 0)) continue;
     const dx = e.x - me.x, dz = e.z - me.z, len = Math.hypot(dx, dz) || 1;
     // Work is done with the hands: one stands before it, and on the same side of the wall.
     if ((use === 'gather' || use === 'craft') && (len > (use === 'craft' ? WORK_NEAR : NODE_REACH) || (use === 'gather' && walled(e.x, e.z)))) continue;
     let score = reach - ((dx * fx + dz * fz) / len) * FACING_M * 0.5;
     score -= WORTH_M[use] ?? WORTH_QUEST_M;
-    if (use === 'talk') score += e.meta.mark ? -MARK_M : e.meta.who ? 0 : NOBODY_M;
+    if (use === 'talk') score += e.meta.mark ? -MARK_M : nobody ? NOBODY_M : 0;
     if (e.id === state.interactId) score -= STICKY_M;
     if (e.id === state.targetId) score -= TARGET_M;
     if (score < bestScore) { best = e.id; bestScore = score; }

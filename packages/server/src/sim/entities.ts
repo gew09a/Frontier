@@ -70,6 +70,7 @@ export interface PlayerEntity extends EntityBase {
   classId: ClassId;
   /** Database id, or null in the sandbox. */
   characterId: string | null;
+  /** How long he had been away when he came in, until he has been told what has happened meanwhile (world/frontline/war/away.ts). */ awayMs?: number;
   /**
    * Set by a system to have the character saved right after this tick (quest progress, for example).
    * Inventory and level changes are noticed without it. Cleared by the saver.

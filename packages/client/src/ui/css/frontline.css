@@ -24,6 +24,9 @@
 .horn.is-low .horn__sub { color: #ffb48a; }
 /* What one has brought to a place of ours. */
 .win--depot { width: 430px; } .depot { display: grid; grid-template-columns: repeat(8, 45px); gap: 2.4px; justify-content: center; margin: 6px 0; } .depot .cell[hidden] { display: none; }
+.win--away { width: 430px; } .away__since { font: 500 13.5px/1.35 var(--sans); opacity: .75; margin: 2px 4px 6px; } .away__list { display: flex; flex-direction: column; gap: 5px; }
+.away__row { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; padding: 4px 6px; background: rgb(0 0 0 / .22); border-left: 3px solid #6f9a58; } .away__row.is-bad { border-left-color: #b9512f; } .away__art { width: 26px; height: 26px; background-size: contain; } .away__text { font: 500 14px/1.35 var(--sans); } .away__when { font: 500 12px/1.2 var(--sans); opacity: .7; white-space: nowrap; }
+.away__front { font: 600 14px/1.4 var(--sans); margin: 9px 4px 7px; } .away__go { display: block; margin: 0 auto 4px; }
 .depot__say { font: 500 13.5px/1.35 var(--sans); margin: 2px 4px; } .depot__say:empty { display: none; }
 .depot .is-sure { outline: 2px solid #e0862a; outline-offset: -2px; animation: war-march .7s ease-in-out infinite; }
 /* A rank and what comes with it, the war's own news and the bell of a village come in the same breath here: each has its line, one under the other. */

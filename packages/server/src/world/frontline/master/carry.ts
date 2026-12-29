@@ -2,6 +2,7 @@ import { LIEUTENANTS, MASTER, linkBetween, meansAt, nodeOf, objections, route, w
 import { doTrouble } from '../incidents/run.ts';
 import { troubleIn } from '../incidents/state.ts';
 import { act } from '../war/run.ts';
+import { note } from '../war/state.ts';
 import type { Cabinet } from './state.ts';
 
 /**
@@ -17,7 +18,7 @@ export function resay(k: Cabinet): void { act(k.f, { t: 'will', will: willOf(k.c
 /** Everybody hears it, and it is in the book for whoever comes tomorrow. */
 export function cry(k: Cabinet, node: NodeId | null, kind: string, text: string, bad = false): void {
   for (const p of k.zone.players.values()) p.outbox.push({ t: 'notice', kind: bad ? 'siege' : 'zone', text });
-  if (k.f.save) k.f.history.push({ node, kind: `master.${kind}`, text });
+  note(k.f, { node, kind: `master.${kind}`, text });
 }
 /** Metres and time to there, by the road they would take now. */
 function onTheRoad(k: Cabinet, from: NodeId, to: NodeId, mps: number): number {

@@ -3,6 +3,7 @@ import type { FrontDevCommand as AnyFrontCommand } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
 import { setOut } from '../sim/zone.ts';
+import { tellReturned } from '../world/frontline/war/away.ts';
 import { act } from '../world/frontline/war/run.ts';
 import { lendHand, warIn, type FrontWar } from '../world/frontline/war/state.ts';
 
@@ -48,7 +49,7 @@ export function runFrontCommand(world: World, p: PlayerEntity, cmd: FrontDevComm
       }
       case 'phase': if (!cmd.to) return no('Which? enemy, contested, staging, front or pacified.'); act(f, { t: 'phase', node: id, to: cmd.to }); break;
       case 'wake': act(f, { t: 'wake', node: id, to: Math.max(0, Math.min(3, Math.round(cmd.n ?? 1))) as 0 | 1 | 2 | 3 }); return yes(`${d.name}: ${READY_WORDS[f.war.nodes[id].ready]}.`);
-      case 'pitch': if (!isSeat(d)) return no('They pitch their war camp only before the main place of a land.'); act(f, { t: 'pitch', node: id }); return yes(`${d.name}: ${f.war.nodes[id].camps.length - d.camps.length} parts of a war camp stand.`);
+      case 'pitch': if (!isSeat(d)) return no('They pitch their war camp only before the main place of a land.'); act(f, { t: 'pitch', node: id }); return yes(`${d.name}: ${f.war.nodes[id].camps.length - d.camps.length} part${f.war.nodes[id].camps.length - d.camps.length === 1 ? "" : "s"} of a war camp stand.`);
       case 'camps': n.camps.forEach((c, camp) => { act(f, { t: 'camp', node: id, camp, worth: Math.ceil(c.men) }); }); break;
       case 'captain': lendHand(f, id, [p]); n.camps.forEach((c, camp) => { if (c.men > 0) act(f, { t: 'camp', node: id, camp, worth: Math.ceil(c.men) }); }); act(f, { t: 'captain', node: id }); break;
     }
@@ -70,6 +71,7 @@ export function runFrontCommand(world: World, p: PlayerEntity, cmd: FrontDevComm
     case 'wreck': { const near = [...f.war.convoys].filter((o) => o.ours && f.carts.has(o.id)).sort((a, b) => { const q = whereIs(f.plan, a), r = whereIs(f.plan, b); return Math.hypot(q.x - p.move.x, q.z - p.move.z) - Math.hypot(r.x - p.move.x, r.z - p.move.z); })[0]; if (!near) return no('No wagon is in sight.'); near.ambush = { at: near.at, men: Math.max(3, near.ambush?.men ?? 0), from: near.ambush?.from ?? near.via[0]!, out: true }; near.hurt = 0.9999; near.guard = 0; return yes('That one is done for.'); }
     case 'raid': { const c = f.war.convoys.find((o) => o.ours && !o.ambush); if (!c) return no('No wagon is on the road.'); act(f, { t: 'raid', convoy: c.id }); return yes(`They are waiting for the ${c.kind === 'pioneers' ? 'pioneers' : 'wagon'} to ${nodeOf(f.plan, c.to).name}, twenty-five metres on.`); }
     case 'attack': { const id = which(f, p, cmd.id); if (!id) return no('There is no such node.'); const had = f.war.convoys.length; act(f, { t: 'attack', to: id, men: Math.max(1, Math.min(40, Math.round(cmd.n ?? 6))) }); return f.war.convoys.length > had ? yes(`They have set out for ${nodeOf(f.plan, id).name}.`) : no(`Nobody next to ${nodeOf(f.plan, id).name} could, or it is not ours.`); }
+    case 'away': return tellReturned(zone, p, Math.max(1, cmd.n ?? 24) * 3_600_000) ? yes('As if you had been away.') : no('Nothing has happened since that anybody would have to read.');
     case 'goods': { const id = which(f, p, undefined)!; act(f, { t: 'give', node: id, good: nodeOf(f.plan, id).good, n: Math.round(cmd.n ?? 20) }); return yes(describe(f, id)); }
   }
 }

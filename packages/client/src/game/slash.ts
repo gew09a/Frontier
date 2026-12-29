@@ -55,7 +55,7 @@ function readTown(words: readonly string[]): Slash {
   return { t: 'dev', cmd: { k: 'town', do: what, ...(counted ? { n } : {}), ...(id ? { id } : {}) } };
 }
 
-const NODE_DEEDS = ['list', 'goto', 'phase', 'camps', 'captain', 'wake', 'pitch'] as const, PHASES = ['enemy', 'contested', 'staging', 'front', 'pacified'] as const, WAR_DEEDS = ['alert', 'fast', 'reset', 'raid', 'wreck', 'attack', 'goods', 'before'] as const;
+const NODE_DEEDS = ['list', 'goto', 'phase', 'camps', 'captain', 'wake', 'pitch'] as const, PHASES = ['enemy', 'contested', 'staging', 'front', 'pacified'] as const, WAR_DEEDS = ['alert', 'fast', 'reset', 'raid', 'wreck', 'attack', 'goods', 'before', 'away'] as const;
 /** `/node goto 1`, `/node phase front 2`, `/node camps`: about the one named or numbered, or the one I stand at. */
 function readNode(words: readonly string[]): Slash {
   const what = NODE_DEEDS.find((d) => d === words[0]?.toLowerCase()), to = what === 'phase' ? PHASES.find((d) => d === words[1]?.toLowerCase()) : undefined;

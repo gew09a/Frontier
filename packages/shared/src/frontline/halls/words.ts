@@ -18,7 +18,7 @@ const list = (l: readonly string[]): string => (l.length < 2 ? l[0] ?? 'nobody' 
 const the = (name: string): string => name.replace(/^The /, 'the ');
 export const servedBy = (plan: FrontPlan, h: HallDef): string => list(h.serves.filter((id) => isNode(plan, id)).map((id) => the(nodeOf(plan, id).name)));
 /** Hours and minutes, or minutes. */
-export function forHow(ms: number): string { const m = Math.max(1, Math.ceil(ms / 60_000)); return m < 60 ? `${m} ${m === 1 ? 'minute' : 'minutes'}` : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} hours`; }
+export function forHow(ms: number): string { const m = Math.max(1, Math.ceil(ms / 60_000)); return m < 60 ? `${m} ${m === 1 ? 'minute' : 'minutes'}` : m % 60 === 0 ? `${m / 60} ${m === 60 ? 'hour' : 'hours'}` : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} hours`; }
 
 export const lifeNow = (w: Pick<WireHall, 'broken'>): 0 | 1 => (w.broken ? 1 : 0);
 /** `left`: what is left of the cold, reckoned by whoever shows it. `bar`: how near it is to being broken. */

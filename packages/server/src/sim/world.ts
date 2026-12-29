@@ -296,6 +296,7 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   const { level, xp } = !AT_HOME ? { level: Math.max(1, state.level), xp: state.xp } : applyXp(Math.min(state.level, MAX_LEVEL), state.xp, 0);
   const p = createPlayer(zone.nextId(), c.name, c.classId, level, at.x, at.z, at.yaw, zone.collision);
   p.characterId = c.id;
+  if (c.awayMs) p.awayMs = c.awayMs;
   p.lastInputAt = zone.now;
   p.self.xp = xp;
   p.self.xpNext = xpToNext(level);

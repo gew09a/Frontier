@@ -48,6 +48,7 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
     page: 5, name: 'He Has the Hides Counted', giver: 'shore:rook', after: ['camps'], open: UNTIL_OURS, deeds: 150, gear: { slot: 'weapon', ilvl: 13, rarity: 'uncommon' },
     text: 'The big one is Orsk. He decides who eats. Kill him, and nobody up there knows whose turn it is.\n\nThen plant our banner and stay with it. They\'ll come up the road and want it back. Three times, by the look of them.',
     late: 'The big one was Orsk. He decided who eats. I watched him fall over from here, and now nobody up there knows whose turn it is.\n\nThat leaves the banner. It has to stand until they\'ve come up the road three times and gone home twice.',
+    over: 'Orsk is dead, and our banner is up, and it\'s stayed up. That\'s this page, and the next one, and I hadn\'t even sharpened the pencil.\n\nSay something, so I can write down who it was.',
     calls: 'Beside him, not in front of him! He only has the one idea!',
     wait: 'First Orsk, then the banner. Stand next to it, not behind it. It\'s cloth.',
     done: 'Still standing, both of you. I\'d have bet against it.\n\nI did bet against it. I owe Tamsin a spoon.',

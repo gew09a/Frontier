@@ -1,6 +1,6 @@
 import type { Goods } from '@frontier/shared';
 import { z } from 'zod';
-import { HALL, dayOf, weekOf } from '@frontier/shared/frontline';
+import { AWAY, HALL, READ_AGAIN, dayOf, weekOf } from '@frontier/shared/frontline';
 import type { Convoy, LandState, NodeId, NodeState, WarState } from '@frontier/shared/frontline';
 import type { FrontChange, FrontPerson, FrontSaved } from '../world/frontline/types.ts';
 import type { Sql } from './database.ts';
@@ -32,7 +32,8 @@ export async function readFront(sql: Sql, log: (line: string) => void): Promise<
   const orders = (await sql<{ state: unknown }>('select state from front_orders order by at desc limit 100')).rows.map((r) => r.state);
   const halls = (await sql<{ state: unknown }>('select state from front_halls')).rows[0]?.state;
   const about = (await sql<{ character: string; day: number }>('select character_id as character, day from front_about where day > $1', [dayOf(Date.now()) - HALL.days])).rows;
-  return { ...(trouble ? { trouble } : {}), ...(halls ? { halls } : {}), about, caches, orders, lands: Object.fromEntries(lands.good.map((r) => [r.id, r.state as LandState])), nodes: Object.fromEntries(nodes.good.map((r) => [r.id, r.state as NodeState])), convoys: convoys.good.map((r) => r.state as Convoy), budget: land.budget, now: land.now, next: land.next, more: land.more };
+  const book = (await sql<{ at: number; node: NodeId | null; kind: string; text: string }>("select extract(epoch from at)::float8 * 1000 as at, node, kind, text from front_history where kind = any($1::text[]) and at > now() - make_interval(days => $2) order by id desc limit $3", [READ_AGAIN, AWAY.days, AWAY.keep])).rows.reverse();
+  return { book, ...(trouble ? { trouble } : {}), ...(halls ? { halls } : {}), about, caches, orders, lands: Object.fromEntries(lands.good.map((r) => [r.id, r.state as LandState])), nodes: Object.fromEntries(nodes.good.map((r) => [r.id, r.state as NodeState])), convoys: convoys.good.map((r) => r.state as Convoy), budget: land.budget, now: land.now, next: land.next, more: land.more };
 }
 
 /** Runs inside the transaction that also stores the world. */

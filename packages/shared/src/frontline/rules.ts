@@ -100,14 +100,14 @@ function theirs(s: Step, id: NodeId, n: NodeWar): void {
   // People go in groups: half of those who are on are thought to come here.
   const quiet = now - n.stirredAt > WAR.camp.rallyAfter, full = Math.round(campMen(ring, tierAt(s.plan, w, id), 1 + (Math.max(1, w.online) - 1) / 2) * fedBy(s.plan, w, id) * plentyAt(w, id));
   callOut(s, id, n);
-  const stands = n.captain === 'hidden' && ring >= 2 && stillStand(s.plan, w, id) > 0;
+  const stands = n.captain === 'hidden' && ring >= 2 && stillStand(s.plan, w, id) > 0, hit = n.camps.map((c) => c.hitAt), next = stands && n.camps.every((c) => c.men === 0) && now - Math.max(...hit) >= WAR.troops.nextOnes ? hit.indexOf(Math.min(...hit)) : -1;
   for (const [i, c] of n.camps.entries()) {
     // A part of their war camp that has fallen waits for the next column (places/answer.ts).
     if (c.men === 0 && i >= nodeOf(s.plan, id).camps.length) continue;
     // How many it is meant to have changes. More of them stand there one day when somebody comes, never under his eyes; whoever is no longer fed goes home, one after the other, and may be seen to (server war/bell.ts).
     if (c.men === c.full && people === 0) c.men = c.full = full;
     else if (c.men === c.full && c.full > full && now - c.hitAt >= WAR.camp.leaveEach) { c.men--; c.full--; c.hitAt = now; }
-    if (c.men >= c.full || now - c.hitAt < (c.men === 0 ? (stands ? WAR.troops.refill[ring]! : WAR.camp.fallenFor) : WAR.camp.rallyAfter)) continue;
+    if (c.men >= c.full || now - c.hitAt < (c.men === 0 ? (i === next ? 0 : stands ? WAR.troops.refill[ring]! : WAR.camp.fallenFor) : WAR.camp.rallyAfter)) continue;
     if (n.camps.reduce((m, o) => m + o.men, 0) + 1 > have * force(w)) continue;
     // Deeper in the land the next ones stand ready.
     if (stands && c.men === 0) c.men = Math.min(c.full, Math.max(2, Math.floor(have * force(w)))); else c.men++;
@@ -453,7 +453,7 @@ export type Deed =
   | { t: 'wake'; node: NodeId; to: NodeWar['ready'] } /** A column has come to the main place of a land, or so it seems. */ | { t: 'pitch'; node: NodeId }
   | { t: 'phase'; node: NodeId; to: NodeWar['phase'] } | { t: 'attack'; to: NodeId; men?: number } | { t: 'alert'; n: number; /** Everywhere, if none is named. */ land?: LandId } | { t: 'raid'; convoy?: number };
 
-export const INSIDE = { fed: 'He sits behind his walls as long as a road still feeds him.', rams: 'His gate wants rams. Both places before it need a workshop.', men: 'He still has men to send. They will be here in a moment.', ward: 'A ward hangs in his gate, and he stays behind it. It takes more than one voice to speak it down.' } as const;
+export const INSIDE = { fed: 'He sits behind his walls as long as a road still feeds him.', rams: 'His gate wants rams. Both places before it need a workshop.', men: 'He still has men. In a moment they are in the camps again.', ward: 'A ward hangs in his gate, and he stays behind it. It takes more than one voice to speak it down.' } as const;
 /** Why nobody can plant a banner there; null: go on. */
 export function whyNotPlant(plan: FrontPlan, w: War, id: NodeId): string | null {
   const n = w.nodes[id];

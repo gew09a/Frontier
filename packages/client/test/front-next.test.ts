@@ -14,10 +14,11 @@ describe('whom the arrow leads to on the Far Shore', () => {
     expect(m.next({ log: [], done: new Set(pages.slice(0, 3).map((t) => t.id)) }, 'mage', start.x, start.z)?.id).toBe(pages[3]!.id);
   });
   it('then whoever sends one to the next place, not the lookout who lies before it, and never a board', () => {
-    const done = new Set(m.f.FRONT_TALES.filter((t) => t.page !== undefined).map((t) => t.id)), wil = at('shore:wil'), t = m.next({ log: [], done }, 'warrior', wil.x, wil.z)!;
+    const done = new Set(m.f.FRONT_TALES.filter((t) => t.page !== undefined).map((t) => t.id)), wil = at('shore:wil'), start = m.f.FRONT_PLAN.start, t = m.next({ log: [], done }, 'warrior', start.x, start.z)!;
     expect(t.giver).toBe('front:captain'); expect(t.front!.board).toBeUndefined(); expect(t.goals.every((g) => g.t === 'talk')).toBe(true);
-    // Once one has been sent, or has found him by oneself, he is the next.
+    // Once one has been sent he is the next; and whoever has found him by himself is not led back to be sent to him.
     expect(m.next({ log: [], done: new Set([...done, t.id]) }, 'warrior', wil.x, wil.z)?.giver).toBe('shore:wil');
+    expect(m.next({ log: [], done }, 'warrior', wil.x, wil.z)?.giver).toBe('shore:wil');
   });
   it('is nobody while there is something in hand', () => {
     const done = new Set(m.f.FRONT_TALES.filter((t) => t.page !== undefined).map((t) => t.id));

@@ -29,6 +29,8 @@ Measured on 28 December (sources through tsx, no players): the Aldermark's serve
 
 **What passes between somebody and the war is one thing.** Goods he hands in, gear for the soldiers, what lay in a wreck or a cache, what he gets for ending trouble: whoever changes both calls `together(f, people)` (`war/state.ts`) in the same step, and both are stored in one transaction. Without it a server that falls between the two saves has the goods twice, or not at all.
 
+**Whoever comes back** after an hour or more reads what has become of the places meanwhile, what is announced, and where the front runs (`shared/src/frontline/away.ts`, `war/away.ts` on the server, `ui/frontline/away.ts`). It comes out of the war's book (`front_history`); whoever has something that people should read the next day calls `note` (`war/state.ts`) and gives its kind a weight in `WORTH`. `/war away 24` shows it as if one had been gone for so many hours.
+
 **On the page** the choice stands at the top of the start screen (`client/src/game/worlds.ts`). Another world means the page is loaded anew. The tab remembers its world and comes back to it after a reload or an update; the browser remembers the last one for the next visit. `?world=frontline` in the address wins over both.
 
 ## People and quests
@@ -158,6 +160,7 @@ Rules: what goes on is played in pieces that fade into each other, each where it
 | `/hall clear 2`, `/hall warm`, `/hall break`, `/hall mend` | As if two others had cleared it; at work again; broken; as on the first day |
 | `/rank 5`, `/kit`, `/arms` | A rank; the crude kit once more; a weapon off the battlefield lies before one |
 | `/marks 3` | Three of every rare thing, what it takes to fix them, and all there is to know of them |
+| `/war away 24` | What somebody reads who has been gone for so many hours |
 | `/speed 3`, `/fly`, `/god on`, `/heal` | As in the old world |
 
 How it goes without commands: the outer camps of a node fall, its captain comes out, he falls, F at the banner ground, three waves; then wagons are loaded in the nearest yard of ours, roll along the road, and unpack.

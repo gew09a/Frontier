@@ -34,6 +34,7 @@ export interface FrontTerms {
   /** Hangs on a war board, when there is a reason to: which kind of work it is, and where (work.ts). */
   board?: BoardTerms;
   /** Said instead of what is usually said when the war has already done the first thing it asks for: nobody is sent to kill somebody who lies there dead. */ late?: string;
+  /** And when it has done all of it: whoever comes to a banner that has held is not told to plant it. */ over?: string;
   /** Nobody is led there by the arrow, but whoever comes by is asked. */
   aside?: true;
 }

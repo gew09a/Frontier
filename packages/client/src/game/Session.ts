@@ -295,6 +295,7 @@ export function createSession(d: SessionDeps): Session {
       case 'trouble': tellOfTrouble(m.list); state.trouble = m.list; troubleGround.set(m.list); bus.emit({ e: 'local:trouble' }); break;
       case 'halls': tellOfHalls(m.list); hallGround.set(m.list); state.halls = { list: m.list, at: performance.now() }; bus.emit({ e: 'local:halls' }); break;
       case 'squad': state.squad = { squad: m.squad, again: m.again, at: performance.now() }; break;
+      case 'away': bus.emit({ e: 'local:away', ms: m.ms, lines: m.lines, front: m.front }); break;
       case 'depot': bus.emit({ e: 'local:depot', npc: m.npc, node: m.node }); break;
       case 'marches': state.war = { ...state.war, marches: m.list, marchesAt: performance.now() }; bus.emit({ e: 'local:marches' }); break;
       case 'townbook': state.towns = { ...state.towns, book: m.book }; bus.emit({ e: 'local:townbook', page: m.page ?? null }); break;

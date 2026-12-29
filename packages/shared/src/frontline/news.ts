@@ -37,7 +37,8 @@ export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?:
     case 'rolling': return { text: `The wagons for ${name(n.node)} are rolling.`, loud: 'all', place: n.from };
     case 'arrived': return { text: `The wagons are at ${name(n.node)}. They are unpacking.`, loud: 'land', place: n.node };
     case 'front': return n.fresh ? { text: `${name(n.node)} is ours. The first tents are up.`, loud: 'all', place: n.node } : { text: `The enemy is next door to ${name(n.node)} again.`, loud: 'land', bad: true, place: n.node };
-    case 'pacified': return { text: `The war has moved on from ${name(n.node)}. What is left there now bites, steals or haunts.`, loud: 'land', place: n.node };
+    // Round the portal nobody has moved in: there was no camp of theirs.
+    case 'pacified': return { text: nodeOf(plan, n.node).camps.length ? `The war has moved on from ${name(n.node)}. What is left there now bites, steals or haunts.` : `The war has moved on from ${name(n.node)}. People there have begun to hang out washing.`, loud: 'land', place: n.node };
     case 'ambush': return { text: `They have come out of the bushes at the ${n.what === 'pioneers' ? 'pioneers' : 'wagon'} between ${name(n.from)} and ${name(n.to)}.`, loud: 'land', bad: true };
     case 'saved': return { text: n.what === 'pioneers' ? 'The pioneers roll on.' : 'The wagon rolls on.', loud: 'land' };
     case 'wagonLost': return { text: n.what === 'pioneers' ? `The wagons for ${name(n.to)} are lost. They are loading again.` : `The wagon for ${name(n.to)} is lost, and what was on it.`, loud: 'land', bad: true };
