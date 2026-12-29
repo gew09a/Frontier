@@ -109,8 +109,8 @@ export function nearestGoal(goals: readonly Goal[], x: number, z: number): Goal 
 export const shortName = (name: string): string => name.replace(/^Once Round: /, '');
 
 /** What comes after what I have just done: whatever is nearest, so that nobody is sent across the country while there is work next door. */
-export function nextAfter<T extends { readonly ready: boolean; /** The next page of a country's thread, in hand: it goes on there, and what lies a little nearer by another way can wait. */ readonly leads?: boolean; readonly goals: readonly Goal[] }>(tasks: readonly T[], x: number, z: number, /** Metres one has to walk there, if somebody knows; else as the crow flies. */ walk: (t: T) => number | null = () => null): T | null {
-  const far = (t: T): number => { const g = nearestGoal(t.goals, x, z); return g ? (walk(t) ?? Math.max(0, Math.hypot(g.x - x, g.z - z) - g.r)) * (t.leads ? 0.4 : t.ready ? 0.75 : 1) : 1e6; };
+export function nextAfter<T extends { readonly ready: boolean; /** The next page of a country's thread, in hand: it goes on there, and what lies a little nearer by another way can wait. */ readonly leads?: boolean; /** A page of the first evening, in the second world: nothing that happens to lie nearer comes between it and him. */ readonly first?: boolean; readonly goals: readonly Goal[] }>(tasks: readonly T[], x: number, z: number, /** Metres one has to walk there, if somebody knows; else as the crow flies. */ walk: (t: T) => number | null = () => null): T | null {
+  const far = (t: T): number => { const g = nearestGoal(t.goals, x, z); return g ? (walk(t) ?? Math.max(0, Math.hypot(g.x - x, g.z - z) - g.r)) * (t.first ? 0.05 : t.leads ? 0.4 : t.ready ? 0.75 : 1) : 1e6; };
   return tasks.reduce<T | null>((a, b) => (a === null || far(b) < far(a) ? b : a), null);
 }
 
