@@ -453,7 +453,7 @@ export type Deed =
   | { t: 'wake'; node: NodeId; to: NodeWar['ready'] } /** A column has come to the main place of a land, or so it seems. */ | { t: 'pitch'; node: NodeId }
   | { t: 'phase'; node: NodeId; to: NodeWar['phase'] } | { t: 'attack'; to: NodeId; men?: number } | { t: 'alert'; n: number; /** Everywhere, if none is named. */ land?: LandId } | { t: 'raid'; convoy?: number };
 
-export const INSIDE = { fed: 'He sits behind his walls as long as a road still feeds him.', rams: 'His gate wants rams. Both places before it need a workshop.', men: 'He still has men to send. They will be here in a moment.', ward: 'A ward hangs in his gate, and he stays behind it. It takes more than one voice to speak it down.' } as const;
+export const INSIDE = { fed: 'He sits behind his walls as long as a road still feeds him.', rams: 'His gate wants rams. Both places before it need a workshop.', men: 'He still has men. In a moment they are in the camps again.', ward: 'A ward hangs in his gate, and he stays behind it. It takes more than one voice to speak it down.' } as const;
 /** Why nobody can plant a banner there; null: go on. */
 export function whyNotPlant(plan: FrontPlan, w: War, id: NodeId): string | null {
   const n = w.nodes[id];

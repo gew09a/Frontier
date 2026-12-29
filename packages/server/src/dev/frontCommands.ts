@@ -49,7 +49,7 @@ export function runFrontCommand(world: World, p: PlayerEntity, cmd: FrontDevComm
       }
       case 'phase': if (!cmd.to) return no('Which? enemy, contested, staging, front or pacified.'); act(f, { t: 'phase', node: id, to: cmd.to }); break;
       case 'wake': act(f, { t: 'wake', node: id, to: Math.max(0, Math.min(3, Math.round(cmd.n ?? 1))) as 0 | 1 | 2 | 3 }); return yes(`${d.name}: ${READY_WORDS[f.war.nodes[id].ready]}.`);
-      case 'pitch': if (!isSeat(d)) return no('They pitch their war camp only before the main place of a land.'); act(f, { t: 'pitch', node: id }); return yes(`${d.name}: ${f.war.nodes[id].camps.length - d.camps.length} parts of a war camp stand.`);
+      case 'pitch': if (!isSeat(d)) return no('They pitch their war camp only before the main place of a land.'); act(f, { t: 'pitch', node: id }); return yes(`${d.name}: ${f.war.nodes[id].camps.length - d.camps.length} part${f.war.nodes[id].camps.length - d.camps.length === 1 ? "" : "s"} of a war camp stand.`);
       case 'camps': n.camps.forEach((c, camp) => { act(f, { t: 'camp', node: id, camp, worth: Math.ceil(c.men) }); }); break;
       case 'captain': lendHand(f, id, [p]); n.camps.forEach((c, camp) => { if (c.men > 0) act(f, { t: 'camp', node: id, camp, worth: Math.ceil(c.men) }); }); act(f, { t: 'captain', node: id }); break;
     }
