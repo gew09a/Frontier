@@ -287,7 +287,7 @@ def picture(m, say):
     for k in P.PLACE:
         for x, z in m['outside'].get(k, []):
             cv2.circle(im, q(x, z), 4, (30, 30, 200), -1, cv2.LINE_AA)
-    for n in S.NARROWS:
+    for n in P.NARROWS:
         cv2.line(im, q(*n[1]), q(*n[2]), (0, 0, 0), 5, cv2.LINE_AA)
         cv2.line(im, q(*n[1]), q(*n[2]), (255, 60, 255), 2, cv2.LINE_AA)
     for p in m.get('pickets', []):

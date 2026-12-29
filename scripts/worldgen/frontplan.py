@@ -3,8 +3,10 @@ for a later land moves nothing in those before it."""
 import farshore as S
 from frontlands import LATER
 
-ALL = [dict(id='shore', nodes=S.NODES, roads=S.LINKS, via=S.VIA, paved=S.PAVED, wilds=S.WILDS, marks=S.MARKS, masses=S.MASSES, edges=S.EDGES, rivers=S.RIVERS, hollows=S.HOLLOWS), *LATER]
+ALL = [dict(id='shore', borders=[], narrows=S.NARROWS, tors=S.TORS, lakes=S.LAKES, ramps=S.RAMPS, hills=S.HILLS, doors=S.DOORS, stands=S.STANDS, nodes=S.NODES, roads=S.LINKS, via=S.VIA, paved=S.PAVED, wilds=S.WILDS, marks=S.MARKS, masses=S.MASSES, edges=S.EDGES, rivers=S.RIVERS, hollows=S.HOLLOWS), *LATER]
 NODES, LINKS, VIA, PAVED, MARKS, MASSES, EDGES, RIVERS, HOLLOWS, LANDS, WILDS_OF = [], [], {}, set(), {}, [], [], [], [], {}, {}
+# Rock between two countries, and where it is open; which of MASSES are such borders, by their number.
+BORDERS, NARROWS, TORS, LAKES, RAMPS, HILLS, DOORS, STANDS, IS_BORDER = list(S.BORDERS), [], [], [], [], [], {}, {}, set(range(len(S.BORDERS)))
 for L in ALL:
     NODES += L['nodes']
     LINKS += L['roads']
@@ -12,10 +14,21 @@ for L in ALL:
     VIA.update(L.get('via', {}))
     PAVED |= set(L.get('paved', []))
     MARKS.update(L['marks'])
-    MASSES += L.get('masses', [])
+    IS_BORDER |= set(range(len(MASSES), len(MASSES) + len(L.get('borders', []))))
+    MASSES += L.get('borders', []) + L.get('masses', [])
+    BORDERS += L.get('borders', [])
+    NARROWS += L.get('narrows', [])
+    TORS += L.get('tors', [])
+    LAKES += L.get('lakes', [])
+    RAMPS += L.get('ramps', [])
+    HILLS += L.get('hills', [])
+    DOORS.update(L.get('doors', {}))
+    STANDS.update(L.get('stands', {}))
     EDGES += L.get('edges', [])
     RIVERS += L.get('rivers', [])
     HOLLOWS += L.get('hollows', [])
+# Lands whose borders are drawn: they get pickets on their roads.
+SHUT = {L['id'] for L in ALL if L.get('narrows')}
 COUNTRIES = [*S.COUNTRIES, *(L['country'] for L in LATER)]
 HEARTS = [*S.HEARTS, *((L['country'], x, z) for L in LATER for x, z in L['hearts'])]
 GROWS = {**S.GROWS, **{L['country']: L['grows'] for L in LATER}}

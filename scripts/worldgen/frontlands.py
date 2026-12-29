@@ -11,6 +11,8 @@ passes   lines of (x, z, half the width) cut through the mountains; open: outlin
 coast    outlines that are land besides what is land already
 ground   (x, z, height): what the ground goes by, besides the nodes
 masses   rock: points (x, z, half its width, height over the ground), how steep, how torn; edges, rivers: as in frontline.py; hollows: what frontline_feet.py finds
+borders  rock like `masses`, between two countries or places: closed all along, open only where a road goes through; narrows: those openings, (name, from, to, the road's two ends or
+         None). A land that has them gets pickets on its roads. tors, hills, doors, lakes, ramps, stands: as in farshore.py. All of these may be left out
 wilds    off the roads: name: (x, z, metres of room)
 marks    what one knows a node by: metres it takes, from and to how far off, which way (None: wherever it is highest)
 country  its id; hearts: where it lies; grows: (biome, how much, by), rock: the biome of its walls. `by`: patches=(lo, hi) of a noise, low=(from, to) metres of height
@@ -58,7 +60,8 @@ def moved(L):
     p = lambda q: (q[0] + ax, q[1] + az, *q[2:])
     ps = lambda l: [p(q) for q in l]
     out = dict(L, nodes=[(n[0], n[1] + ax, n[2] + az, *n[3:]) for n in L['nodes']], via={k: ps(v) for k, v in L.get('via', {}).items()}, begin=tuple(ps(L['begin'])), passes=[ps(l) for l in L['passes']], open=ps(L['open']), coast=[ps(l) for l in L.get('coast', [])],
-               ground=ps(L['ground']), masses=[(ps(m[0]), *m[1:]) for m in L.get('masses', [])], edges=[dict(e, pts=ps(e['pts'])) for e in L.get('edges', [])], rivers=[dict(r, pts=ps(r['pts'])) for r in L.get('rivers', [])], hollows=ps(L.get('hollows', [])),
+               ground=ps(L['ground']), masses=[(ps(m[0]), *m[1:]) for m in L.get('masses', [])], borders=[(ps(m[0]), *m[1:]) for m in L.get('borders', [])], narrows=[(n[0], p(n[1]), p(n[2]), n[3]) for n in L.get('narrows', [])], tors=ps(L.get('tors', [])), hills=ps(L.get('hills', [])), doors={k: p(v) for k, v in L.get('doors', {}).items()},
+               lakes=[(*l[:3], l[3] + ax, l[4] + az, *l[5:]) for l in L.get('lakes', [])], ramps=[(ps(r[0]), r[1]) for r in L.get('ramps', [])], edges=[dict(e, pts=ps(e['pts'])) for e in L.get('edges', [])], rivers=[dict(r, pts=ps(r['pts'])) for r in L.get('rivers', [])], hollows=ps(L.get('hollows', [])),
                wilds={k: p(v) for k, v in L['wilds'].items()}, hearts=ps(L['hearts']))
     return out
 
