@@ -5,6 +5,7 @@ import { chromium, type Page } from '@playwright/test';
 import { build, preview } from 'vite';
 import type { GameDebug } from '../../packages/client/src/debug/types.ts';
 import { layers, listen, longest } from './longest.ts';
+import { yard } from './yard.ts';
 
 /**
  * What a great battle costs a page: one player in the second world (--world=aldermark: in Briarvale), hundreds of soldiers before him, all of them moving. Times are those of our own
@@ -53,8 +54,7 @@ try {
     await wait(Number(arg('settle', '30')) * 1000);
     if (has('bare')) await page.addStyleTag({ content: '#ui, #ui * { visibility: hidden !important }' });
     // How quick this machine is today: the same small piece of work, the best of nine. Times of two runs are only to be compared through this.
-    const yard = await page.evaluate(() => { let best = Infinity; for (let r = 0; r < 9; r++) { const t = performance.now(), m = new Map<number, number>(); let s = 0; for (let i = 0; i < 60_000; i++) { m.set(i % 977, i); s += Math.atan2(i, s + 1) * (m.get((i * 7) % 977) ?? 1); } best = Math.min(best, performance.now() - t + (s === 0.5 ? 1 : 0)); } return best; });
-    console.log(`yard ${yard.toFixed(2)} ms`);
+    console.log(`yard ${(await page.evaluate<number>(`(${yard.toString()})()`)).toFixed(2)} ms`);
     const cdp = await page.context().newCDPSession(page); await cdp.send('Performance.enable');
     for (const how of arg('how', 'stand,come').split(',')) for (const foes of [0, ...arg('foes', '100,200,300').split(',').map(Number)]) {
       if (foes === 0 && how !== arg('how', 'stand,come').split(',')[0]) continue;
