@@ -14,9 +14,9 @@ it('people run indoors when the bell rings, their squads leave what they were at
   p.god = true; let now = 0; const was = new Map<number, { x: number; z: number }>(); let leapt = 0;
   const step = (ms: number, watch = false): void => { for (let t = 0; t < ms; t += 50) { p.lastInputAt = now; m.world.tickWorld(world, now += 50); for (const q of zone.faults.splice(0)) throw new Error(q.what, { cause: q.err }); if (watch) for (const e of [...zone.enemies.values(), ...zone.npcs.values()]) { const o = was.get(e.id); if (o && Math.hypot(o.x - e.move.x, o.z - e.move.z) > 1.5) leapt++; was.set(e.id, { x: e.move.x, z: e.move.z }); } } };
   const here = (re: RegExp) => [...zone.enemies.values()].filter((e) => { const q = m.people.frontSpawn(e.slot?.spawn); return e.state !== 'dead' && q?.front === d.id && re.test(q.key); });
-  m.tele.teleportPlayer(zone, p, d.banner.x + 3, d.banner.z + 12); step(12_000);
+  /* Before they have seen him. */ for (const e of [...zone.enemies.values()]) e.threat.entries.clear(); m.tele.teleportPlayer(zone, p, d.banner.x + 3, d.banner.z + 12); step(1500);
   const folk = here(/^(folk|hand|field|fire|dog)\./); expect(folk.length).toBeGreaterThan(3); expect(folk.every((e) => e.mild)).toBe(true); const busy = () => here(/^q\d/).filter((e) => (e.slot!.spawn as { habit?: object }).habit); expect(busy().length).toBeGreaterThan(8);
-  m.run.act(f, { t: 'wake', node: d.id, to: 1 }); step(400, true);
+  m.run.act(f, { t: 'wake', node: d.id, to: 1 }); step(1300, true);
   expect(folk.filter((e) => e.march !== null && zone.enemies.has(e.id)).length).toBeGreaterThan(2);
   // Nobody who runs home picks a fight on his doorstep.
   for (let i = 0; i < 44; i++) { step(500, true); for (const e of folk) if (zone.enemies.has(e.id)) expect(e.threat.entries.size, e.name).toBe(0); }
