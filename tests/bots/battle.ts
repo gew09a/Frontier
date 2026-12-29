@@ -36,7 +36,7 @@ export function openGround(r = 110): { x: number; z: number } {
   return best;
 }
 
-export interface Battle { how: How; foes: number; players: number; step: { mean: number; p50: number; p95: number; max: number }; world: number; telling: number; parts: [string, number][]; kbs: { mean: number; most: number }; known: number; afar: number; awake: number; fighting: number; kills: number; casts: number }
+export interface Battle { how: How; foes: number; players: number; step: { mean: number; p50: number; p95: number; max: number }; world: number; telling: number; parts: [string, number][]; made: [string, number][]; kbs: { mean: number; most: number }; known: number; afar: number; awake: number; fighting: number; kills: number; casts: number }
 
 export function battle(how: How, foes: number, seed = 1): Battle {
   const a = createArena(CONTINENT, seed, { start: 'continent' }), zone: Zone = a.zone, mid = openGround(), team: SimPlayer[] = [], views = new Map<SimPlayer, ClientView>();
@@ -71,9 +71,11 @@ export function battle(how: How, foes: number, seed = 1): Battle {
     if (step % 10 === 0) { const have = armyOf(zone).length; if (have < foes - 3) { kills += foes - have; const k = Math.floor(zone.rng() * 4); callArmy(zone, { x: mid.x, z: mid.z, yaw: (k * Math.PI) / 2 }, foes - have, { come, foes: team.map((s) => s.p.id), ahead: how === 'camp' ? 22 : 46, tier: 2 }); } if (come) for (const e of armyOf(zone)) if (e.state === 'idle') sendAt(zone, e, team[e.id % team.length]!.p.id); }
   };
   const parts = new Map<string, number>(), worlds: number[] = [], tells: number[] = [], steps: number[] = [], bytes = new Map<SimPlayer, number>(), known: number[] = [], afar: number[] = [], awake: number[] = [], fighting: number[] = [], total = Math.round((SECONDS * 1000) / 50);
+  /** What the bytes of one of them are made of. */
+  const kinds = new Map<string, number>(), weigh = (text: string): void => { const m = JSON.parse(text) as Record<string, unknown>; for (const [k, v] of Object.entries(m)) { if (k === 'ev') for (const e of v as { e: string }[]) kinds.set(`ev ${e.e}`, (kinds.get(`ev ${e.e}`) ?? 0) + JSON.stringify(e).length); else if (k === 'upd') for (const u of v as Record<string, unknown>[]) { let rest = 0; for (const [f, w] of Object.entries(u)) { const n = f.length + 4 + JSON.stringify(w).length; if (['id', 'x', 'z', 'yaw', 'h', 'spd'].includes(f)) kinds.set('feet', (kinds.get('feet') ?? 0) + n); else { rest += n; kinds.set(`upd ${f}`, (kinds.get(`upd ${f}`) ?? 0) + n); } } void rest; } else kinds.set(k, (kinds.get(k) ?? 0) + JSON.stringify(v).length); } };
   const tell = (count: boolean): number => {
     const t = performance.now();
-    for (const [s, v] of views) { collectEvents(v, zone, s.p); const text = buildSnapshot(v, zone, s.p); if (count) bytes.set(s, (bytes.get(s) ?? 0) + text.length); }
+    for (const [s, v] of views) { collectEvents(v, zone, s.p); const text = buildSnapshot(v, zone, s.p); if (count) { bytes.set(s, (bytes.get(s) ?? 0) + text.length); if (s === team[4]) weigh(text); } }
     return performance.now() - t;
   };
   /** A step in the order in which a server does it: what people have sent, the world, then everybody is told. */
@@ -93,7 +95,7 @@ export function battle(how: How, foes: number, seed = 1): Battle {
   run((WARM_S * 1000) / 50, false); kills = 0; casts = 0; run(total, true);
   const sorted = [...steps].sort((x, y) => x - y), rates = [...bytes.values()].map((b) => b / 1024 / SECONDS);
   for (const e of [...zone.enemies.values()]) removeEntity(zone, e.id);
-  return { how, foes, players: PLAYERS, step: { mean: r2(mean(steps)), p50: r2(at(sorted, 0.5)), p95: r2(at(sorted, 0.95)), max: r2(at(sorted, 1)) }, world: r2(mean(worlds)), telling: r2(mean(tells)), parts: [...parts].map(([k, v]) => [k, r2(v / total)] as [string, number]).sort((x, y) => y[1] - x[1]).slice(0, 9), kbs: { mean: Math.round(mean(rates)), most: Math.round(Math.max(...rates)) }, known: Math.round(mean(known)), afar: Math.round(mean(afar)), awake: Math.round(mean(awake)), fighting: Math.round(mean(fighting)), kills, casts };
+  return { how, foes, players: PLAYERS, step: { mean: r2(mean(steps)), p50: r2(at(sorted, 0.5)), p95: r2(at(sorted, 0.95)), max: r2(at(sorted, 1)) }, world: r2(mean(worlds)), telling: r2(mean(tells)), parts: [...parts].map(([k, v]) => [k, r2(v / total)] as [string, number]).sort((x, y) => y[1] - x[1]).slice(0, 9), made: [...kinds].map(([k, v]) => [k, r2(v / 1024 / SECONDS)] as [string, number]).sort((x, y) => y[1] - x[1]).slice(0, 12), kbs: { mean: Math.round(mean(rates)), most: Math.round(Math.max(...rates)) }, known: Math.round(mean(known)), afar: Math.round(mean(afar)), awake: Math.round(mean(awake)), fighting: Math.round(mean(fighting)), kills, casts };
 }
 
 if (process.argv[1]?.endsWith('battle.ts')) {
@@ -102,7 +104,7 @@ if (process.argv[1]?.endsWith('battle.ts')) {
   const g = openGround(); console.log(`open ground at ${Math.round(g.x)}, ${Math.round(g.z)}`);
   for (const how of arg('how', 'throng,camp').split(',') as How[]) for (const n of arg('foes', '300,600,1000').split(',').map(Number)) {
     const b = battle(how, n);
-    console.log(process.argv.includes('--json') ? JSON.stringify(b) : `${how} ${n} with ${b.players}: step ${b.step.mean} ms (median ${b.step.p50}, p95 ${b.step.p95}, most ${b.step.max}) = world ${b.world} + telling ${b.telling}; ${b.kbs.mean} kB/s each (most ${b.kbs.most}); near ${b.known}, afar ${b.afar}, awake ${b.awake}, fighting ${b.fighting}, fallen ${b.kills}\n   ${b.parts.map(([k, v]) => `${k} ${v}`).join(', ')}`);
+    console.log(process.argv.includes('--json') ? JSON.stringify(b) : `${how} ${n} with ${b.players}: step ${b.step.mean} ms (median ${b.step.p50}, p95 ${b.step.p95}, most ${b.step.max}) = world ${b.world} + telling ${b.telling}; ${b.kbs.mean} kB/s each (most ${b.kbs.most}); near ${b.known}, afar ${b.afar}, awake ${b.awake}, fighting ${b.fighting}, fallen ${b.kills}\n   ${b.parts.map(([k, v]) => `${k} ${v}`).join(', ')}\n   kB/s of one: ${b.made.map(([k, v]) => `${k} ${v}`).join(', ')}`);
   }
   process.exit(0);
 }

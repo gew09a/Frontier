@@ -40,7 +40,17 @@ function inPosition(zone: Zone, e: EnemyEntity, foe: PlayerEntity, slack: number
   return isRanged(e) ? d <= castReach(e) + slack && canSee(zone, e, foe) : d <= e.def.preferredRange + slack;
 }
 
-const near: Entity[] = [];
+/** Who stands about somebody who is being fought, and at which bearing from him: looked up once in a step for all who go for him. Nobody has moved until all have thought. */
+interface Round { tick: number; r: number; who: EnemyEntity[]; yaw: number[]; d2: number[] }
+const rounds = new WeakMap<PlayerEntity, Round>(), near: Entity[] = [];
+function roundOf(zone: Zone, foe: PlayerEntity, r: number): Round {
+  let q = rounds.get(foe);
+  if (q && q.tick === zone.tick && q.r >= r) return q;
+  if (!q) rounds.set(foe, (q = { tick: -1, r: 0, who: [], yaw: [], d2: [] }));
+  q.tick = zone.tick; q.r = r; q.who.length = q.yaw.length = q.d2.length = 0;
+  for (const o of zone.grid.query(foe.move.x, foe.move.z, r, near)) if (o.kind === 'enemy') { q.who.push(o); q.yaw.push(yawTo(foe, o)); q.d2.push((o.move.x - foe.move.x) ** 2 + (o.move.z - foe.move.z) ** 2); }
+  return q;
+}
 
 /**
  * Where on the ring around the target this enemy wants to stand: straight ahead, shifted away
@@ -49,10 +59,14 @@ const near: Entity[] = [];
 function ringBearing(zone: Zone, e: EnemyEntity, foe: PlayerEntity, ring: number): number {
   const mine = yawTo(foe, e);
   let shift = 0;
-  for (const o of zone.grid.query(foe.move.x, foe.move.z, ring + 3, near)) {
-    if (o === e || o.kind !== 'enemy' || o.target !== foe.id || o.state === 'dead') continue;
+  const { who, yaw, d2 } = roundOf(zone, foe, ring + 3), r2 = (ring + 3) ** 2;
+  for (let i = 0; i < who.length; i++) {
+    const o = who[i]!;
+    if (o === e || o.target !== foe.id || o.state === 'dead' || d2[i]! > r2) continue;
     const need = (e.radius + o.radius + ELBOW_ROOM) / Math.max(1, ring);
-    let diff = mine - yawTo(foe, o);
+    let diff = mine - yaw[i]!;
+    // Most of a throng is on another side of him: seen without working it out.
+    const far = Math.abs(diff); if (far > need + 1e-6 && far < Math.PI * 2 - need - 1e-6) continue;
     diff = Math.atan2(Math.sin(diff), Math.cos(diff));
     if (Math.abs(diff) >= need) continue;
     // Ties break by id, so two enemies in line step to opposite sides.

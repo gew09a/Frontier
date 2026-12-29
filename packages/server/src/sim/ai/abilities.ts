@@ -3,7 +3,7 @@ import { emitFire, fireAbility, leapAt, runSelfEffects } from '../combat/effects
 import { onLevel, canSee, edgeDistance, livingPlayer, snapshotAttacker } from '../combat/rules.ts';
 import { stopCasting } from '../combat/stopCasting.ts';
 import { commitTelegraphs, startTelegraphs } from '../combat/telegraphs.ts';
-import { round2, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
+import { round2, type EnemyEntity, type PlayerEntity } from '../entities.ts';
 import { forEach } from '../faults.ts';
 import { emitAt, type Zone } from '../zone.ts';
 
@@ -42,15 +42,28 @@ function choose(zone: Zone, e: EnemyEntity, foe: PlayerEntity): EnemyAbilityDef 
   return null;
 }
 
-const near: Entity[] = [];
-const othersCasting = (zone: Zone, e: EnemyEntity): boolean =>
-  zone.grid.query(e.move.x, e.move.z, SAME_FIGHT_M, near).some((o) => o.kind === 'enemy' && o !== e && zone.now - o.lastCastAt < CAST_STAGGER_MS);
+/** Those who have begun a cast a moment ago: a handful, however many are fighting. Looking for them among everybody within 25 m is what a throng of hundreds would choke on. */
+const begun = new WeakMap<Zone, EnemyEntity[]>();
+/** The only way to begin one, for scripts as well. */
+export function beganCast(zone: Zone, e: EnemyEntity, at: number): void {
+  e.lastCastAt = at;
+  const l = begun.get(zone); if (!l) begun.set(zone, [e]); else if (!l.includes(e)) l.push(e);
+}
+function othersCasting(zone: Zone, e: EnemyEntity): boolean {
+  const l = begun.get(zone); if (!l) return false;
+  for (let i = l.length - 1; i >= 0; i--) {
+    const o = l[i]!;
+    if (zone.now - o.lastCastAt >= CAST_STAGGER_MS || zone.enemies.get(o.id) !== o) { l[i] = l[l.length - 1]!; l.pop(); continue; }
+    if (o !== e && (o.move.x - e.move.x) ** 2 + (o.move.z - e.move.z) ** 2 <= SAME_FIGHT_M ** 2) return true;
+  }
+  return false;
+}
 
 /** Start an ability if one fits. Returns 'cast' when the enemy is now casting. */
 export function tryAbility(zone: Zone, e: EnemyEntity, foe: PlayerEntity): 'cast' | null {
   const def = choose(zone, e, foe);
   if (!def || othersCasting(zone, e)) return null;
-  e.lastCastAt = zone.now;
+  beganCast(zone, e, zone.now);
   e.ai.usefulAt = zone.now;
   // Face the victim, and stay that way: a cone must point where its warning points.
   const yaw = Math.atan2(xFor(e.move.x, foe.move.x) - e.move.x, foe.move.z - e.move.z);
