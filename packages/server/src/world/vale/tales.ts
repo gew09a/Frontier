@@ -334,7 +334,7 @@ function nowOf(zone: Zone, g: TaleGoal, from: { x: number; z: number }, p: Playe
 const WALK_M = 240, FLOCK_M = 90;
 const ANY_HIDE: readonly string[] = FRONT_MATERIALS.filter((m) => m.family === 'hide').map((m) => m.id);
 /** `home`: whoever wants it. In the second world what lies on the way back to him comes first: from one to the next nearest a newcomer would dig himself into the country of the Vhar. */
-const HOMEWARD = 0.7;
+export const HOMEWARD = 1.5;
 function growing(zone: Zone, p: PlayerEntity, g: Extract<TaleGoal, { t: 'gather' }>, home: { x: number; z: number }): Place[] {
   const { x, z } = p.move, d = (o: { x: number; z: number }): number => Math.hypot(o.x - x, o.z - z), now = Date.now();
   // Meat is on whatever has a hide; and in the second world he is led to herds, not to what hunts them.

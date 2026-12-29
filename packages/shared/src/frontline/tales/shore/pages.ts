@@ -80,10 +80,10 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   quest(THRESHOLD, 'three', {
     page: 8, name: 'Count the Rest of You', giver: 'front:smith', after: ['bed'], open: ALWAYS, deeds: 90, goods: { potion: 3, [IRON[0]!]: 6, [HIDES[0]!]: 4 },
-    text: 'That\'s one thing. Now count the rest of you. Head, chest, legs, two feet, all of it out of somebody\'s cupboard.\n\nMake three more, and begin with whatever covers the most of you. I can\'t make you any better. Iron, hide and flax can.',
-    wait: 'Flax is the red stuff, east, where the long grass begins. What a thing wants stands beside it on the page. And a big thing first, not three rings.',
+    text: 'That\'s one thing. Now count the rest of you. Head, chest, legs, two feet, all of it out of somebody\'s cupboard.\n\nMake two more, and begin with whatever covers the most of you. I can\'t make you any better. Iron, hide and flax can.',
+    wait: 'Flax is the red stuff, in the sand between here and the first grass. What a thing wants stands beside it on the page. And a big thing first, not three rings.',
     done: 'Turn round. Yes. You still look like a bad day, but like one somebody has got ready for.\n\nNow go and see whether it holds. I don\'t want to be told about it. I want to see the dents.',
-    goals: [war('made', THRESHOLD, 'Make three more things to wear', 3)],
+    goals: [war('made', THRESHOLD, 'Make two more things to wear', 2)],
   }),
   quest(THRESHOLD, 'counted', {
     page: 9, name: 'They Count Us', giver: 'front:scout', ender: 'front:captain', after: ['three'], open: ALWAYS, deeds: 100, goods: { potion: 4 }, gear: { slot: 'hands', ilvl: 13, rarity: 'uncommon' },
