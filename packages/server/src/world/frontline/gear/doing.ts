@@ -14,9 +14,9 @@ import { did } from './did.ts';
  * Where the war, the halls, the bench and the country tell of what somebody has done, and what is read off him because nobody else would
  * tell: which country he stands in, whose horn has been answered, who has stayed out for a whole night. Everything ends in `did` (did.ts).
  */
-const OF_DEED: Readonly<Partial<Record<FrontDeed, Did>>> = { camp: 'camp', captain: 'captain', held: 'banner', escort: 'wagon', beaten: 'raid', load: 'load', build: 'build', give: 'gave', spare: 'spare', help: 'helped' };
+const OF_DEED: Readonly<Partial<Record<FrontDeed | 'picket' | 'defended' | 'ward', Did>>> = { camp: 'camp', captain: 'captain', held: 'banner', escort: 'wagon', beaten: 'raid', load: 'load', build: 'build', give: 'gave', spare: 'spare', help: 'helped', picket: 'picket', defended: 'defended', ward: 'ward' };
 /** Of what there are few of, which one it was. */
-const NAMED: ReadonlySet<Did> = new Set<Did>(['captain', 'banner']);
+const NAMED: ReadonlySet<Did> = new Set<Did>(['captain', 'banner', 'picket']);
 ON_DEED.push((zone, p, deed, node) => {
   const what = OF_DEED[deed];
   if (!what) return;
