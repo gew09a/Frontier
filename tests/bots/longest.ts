@@ -27,3 +27,27 @@ export async function longest(browser: Browser, n: number): Promise<string[]> {
     return `${((w.to - w.from) / 1000).toFixed(0)} ms, ${((w.from - began) / 1e6).toFixed(1)} s in  | ${said.join(' | ') || 'nobody at work'}`;
   });
 }
+
+interface Layer { layerId: string; backendNodeId?: number; width: number; height: number; drawsContent: boolean; invisible?: boolean }
+
+/** What the browser puts over the picture, in whole windows of it: a small graphics chip pays for every one of them again and again. The greatest first, by what they belong to. */
+export async function layers(page: Page, seconds: number, n: number): Promise<string[]> {
+  const cdp = await page.context().newCDPSession(page), size = page.viewportSize() ?? { width: 1, height: 1 }, whole = size.width * size.height, sum = new Map<number, { area: number; most: number; n: number }>();
+  let now: Layer[] = [], looks = 0;
+  cdp.on('LayerTree.layerTreeDidChange', (e: { layers?: Layer[] }) => { if (e.layers) now = e.layers; });
+  await cdp.send('DOM.enable'); await cdp.send('DOM.getDocument', { depth: 0 }); await cdp.send('LayerTree.enable');
+  for (let i = 0; i < seconds * 4; i++) {
+    await page.waitForTimeout(250); looks++;
+    const here = new Map<number, { area: number; n: number }>();
+    for (const l of now) if (l.drawsContent && !l.invisible) { const x = here.get(l.backendNodeId ?? 0) ?? { area: 0, n: 0 }; x.area += (l.width * l.height) / whole; x.n++; here.set(l.backendNodeId ?? 0, x); }
+    for (const [k, x] of here) { const s = sum.get(k) ?? { area: 0, most: 0, n: 0 }; s.area += x.area; s.most = Math.max(s.most, x.area); s.n++; sum.set(k, s); }
+  }
+  const names = new Map<string, { area: number; most: number; n: number }>();
+  for (const [id, s] of sum) {
+    const name = id === 0 ? 'nobody' : await cdp.send('DOM.describeNode', { backendNodeId: id }).then(({ node }) => { const at = node.attributes ?? [], c = at.indexOf('class'); return `${node.localName}.${c >= 0 ? at[c + 1] : ''}`; }, () => 'gone'), x = names.get(name) ?? { area: 0, most: 0, n: 0 };
+    x.area += s.area; x.most = Math.max(x.most, s.most); x.n += s.n; names.set(name, x);
+  }
+  await cdp.detach();
+  const all = [...names].sort((a, b) => b[1].area - a[1].area), total = all.reduce((a, [, s]) => a + s.area, 0) / looks;
+  return [`layers over each other: ${total.toFixed(1)} windows`, ...all.slice(0, n).map(([k, s]) => `${(s.area / looks).toFixed(2)} windows (one at most ${s.most.toFixed(2)}), ${(s.n / looks).toFixed(1)} at a time  ${k}`)];
+}
