@@ -16,7 +16,7 @@ export const WAR = {
     /** What has fallen stays down as long as somebody of ours is about, and so long after: then the assault is given up. */ holds: 30 * MIN,
     /** After that those who are left spread out again, a squad in so long; and who is missing comes back by himself in so long, if no column brings him (column). */ spreadMs: 40 * S, mends: 60 * HOUR,
     /** With no more than that left of it a quarter breaks as soon as its officer is down, and whoever still stands runs. */ breaks: 0.15,
-    /** Once their main place is ours, whoever still sits somewhere in that land hears nothing any more, and half of them run in so long. */ runs: 2 * HOUR, /** Where the war has not come yet, all who are missing are back in so long. */ far: DAY,
+    /** Once their main place is ours, whoever still sits somewhere in that land hears nothing any more, and half of them run in so long. */ runs: 2 * HOUR, /** With nobody to feed them any more one leaves each camp in so long. */ starves: 20 * S, /** Where the war has not come yet, all who are missing are back in so long. */ far: DAY,
   },
   /**
    * What a man is worth where a larger group is meant (gear/power.ts makes him an equal of one of us): his health and his blows, by the group (size.ts): one to three, five, ten, fifteen, twenty.

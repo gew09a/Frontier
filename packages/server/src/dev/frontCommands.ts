@@ -1,4 +1,4 @@
-import { INSIDE, READY_WORDS, WAR, TIER_WORDS, campFrom, campNeeds, depthOf, enginesFor, etaOf, freshPicket, oursBeside, picketsOn, linkBetween, homeOf, isNode, isOurs, isSeat, landDef, heldBy, landOf, newWar, nodeId, nodeOf, roadsTo, streetsOf, tierOf, whereIs, whyInside, whyNotCamp, type LandDef, type NodeId } from '@frontier/shared/frontline';
+import { INSIDE, READY_WORDS, SQUADS, WAR, fallen, roadStretch, wayOpen, TIER_WORDS, campFrom, campNeeds, depthOf, enginesFor, etaOf, freshPicket, oursBeside, picketsOn, linkBetween, homeOf, isNode, isOurs, isSeat, landDef, heldBy, landOf, newWar, nodeId, nodeOf, roadsTo, streetsOf, tierOf, whereIs, whyInside, whyNotCamp, type LandDef, type NodeId } from '@frontier/shared/frontline';
 import type { FrontDevCommand as AnyFrontCommand } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
@@ -67,6 +67,7 @@ export function runFrontCommand(world: World, p: PlayerEntity, cmd: FrontDevComm
         const from = oursBeside(f.plan, f.war, id)[0]?.to; if (!from) return no('No place of ours is next door: /war before it first.');
         // The roads to it, as if somebody had been there: theirs on them keep every wagon back.
         for (const q of picketsOn(f.plan, linkBetween(f.plan, from, id)!.way)) if (f.war.pickets[q.id]!.by === 'them') Object.assign(f.war.pickets[q.id]!, freshPicket(f.war.now), { by: 'none', men: 0 });
+        const st = roadStretch(f.plan, from, id); if (st && f.war.line && !wayOpen(f.plan, f.war.line, from, id)) { let line = f.war.line; for (const man of [...SQUADS.gate, ...SQUADS.back]) line = fallen(f.plan, line, st.id, man, f.war.now).line; f.war = { ...f.war, line }; }
         if (!f.war.nodes[id].before) { if (!campFrom(f.plan, f.war, id)) return no(whyNotCamp(f.plan, f.war, id) ?? 'Nobody can.'); act(f, { t: 'dig', node: id }); }
         const to = Math.round(cmd.n ?? 3), b = f.war.nodes[id].before; if (b && to >= 1) b.given = b.need; if (b && to >= 2) { if (to >= 3) b.engines = enginesFor(f.plan, id); act(f, { t: 'raise', node: id, ms: WAR.siege.ms }); }
         return yes(describe(f, id));

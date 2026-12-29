@@ -17,8 +17,8 @@ export const hoursLeft = (n: NodeWar, men: number): number => (men < 1 ? Infinit
 export function contest(s: Step, id: NodeId, n: NodeWar): void {
   const { w, now, dt } = s, c = n.contest!, seen = s.a.acted?.[id], sec = dt / 1000;
   if (!c.planted) { if (w.online === 0) c.nextAt += dt; else if (now >= c.nextAt) { backToThem(s, id, 0.6); s.news.push({ t: 'rallied', node: id }); } return; }
-  // Nobody of ours is left in the whole land: they do not take in the night what nobody defends, they wait outside.
-  if (w.online === 0 && !c.night) return;
+  // Nobody of ours is left in the whole land: they do not take in the night what nobody defends. They wait; but whoever has come at it from behind goes as he came.
+  if (w.online === 0 && !c.night) { if (c.why === 'keeping' && c.by !== undefined) { for (const o of c.from) if (w.nodes[o].phase === 'enemy') w.budget[o] = Math.min(wholeAt(s.plan, o), menAt(w, o) + c.left / c.from.length); keep(s, n); } return; }
   if (c.why === 'taking' && c.wave < c.of && (now >= c.nextAt || (c.left < 0.5 && c.wave > 0 && now >= c.nextAt - WAR.waves.every + WAR.waves.breath))) {
     // From the neighbours who still belong to them; and a few always come out of the hills: a banner nobody shakes at would be no deed.
     const men = WAR.waves.men[kindAt(s.plan, id)][c.wave]!, from = linksOf(s.plan, id).map((l) => l.to).filter((o) => w.nodes[o].phase === 'enemy').sort((a, b) => menAt(w, b) - menAt(w, a)).slice(0, 2);
