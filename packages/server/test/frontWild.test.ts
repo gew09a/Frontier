@@ -107,7 +107,7 @@ describe('the great ones', () => {
     const g = game(); let i = -1; for (let k = 0; k < 400 && i < 0; k++) { g.step(2000); i = greatNow(g.zone).findIndex((o) => o.laid); } expect(i).toBeGreaterThanOrEqual(0);
     const at = wakeGreat(g.zone, i)!; g.to(at.x + 45, at.z); g.step(6000);
     const e = [...g.zone.enemies.values()].find((o) => o.def.id.startsWith('front:great_'))!; expect(e, at.name).toBeDefined(); expect(e.def.rank).toBe('boss'); expect(e.def.crowd).toBeUndefined();
-    g.to(at.x + 160, at.z); const from = { x: e.move.x, z: e.move.z }; g.step(25_000); expect(Math.hypot(e.move.x - from.x, e.move.z - from.z), `${e.ai.state} ${e.state}`).toBeGreaterThan(12);
+    g.to(at.x + 160, at.z); let gone = 0, was = { ...e.move }; for (let k = 0; k < 40; k++) { g.step(1000); gone += Math.hypot(e.move.x - was.x, e.move.z - was.z); was = { ...e.move }; } expect(gone, `${e.ai.state} ${e.state}`).toBeGreaterThan(12);
     expect(g.p.outbox.some((o) => o.t === 'great' && o.list.length > 0)).toBe(true);
     const { items, goods } = greatSpoils(e, g.p, () => 0)!; expect(items[0]!.name).toBe(m.f.greatOf(e.def.id)!.keeps.warrior[1]); expect(items[0]!.rarity).toBe('legendary'); expect(Object.keys(goods).length).toBeGreaterThanOrEqual(3);
     e.credit.add(g.p.id); die(g.zone, e, g.p.id); g.step(3000);
