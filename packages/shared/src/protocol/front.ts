@@ -21,7 +21,7 @@ export type FrontDevCommand =
   | { k: 'master'; do: 'list' | 'propose' | 'yes' | 'no'; n?: number }
   /** The halls: `id` one of them, or the nearest. `in`: straight inside. `clear`: as if somebody had cleared it, `n` times by others. */
   | { k: 'hall'; do: 'list' | 'goto' | 'in' | 'clear' | 'warm' | 'break' | 'mend'; id?: string; n?: number }
-  /** The line of the Vhar: `goto` before the gate nearest to me, or number `n` of those there are; `open`, `burn`, `shut` the one I stand at. */
-  | { k: 'line'; do: 'list' | 'goto' | 'open' | 'burn' | 'shut'; n?: number }
+  /** The line of the Vhar: `goto` before the gate nearest to me, or number `n` of those there are; `open`, `burn`, `shut` the one I stand at; `ours`: before the nearest thing of our own along the border, or number `n`. */
+  | { k: 'line'; do: 'list' | 'goto' | 'open' | 'burn' | 'shut' | 'ours'; n?: number }
   | { k: 'war'; do: 'alert' | 'fast' | 'reset' | 'raid' | 'wreck' | 'attack' | 'goods' | 'before' | 'away'; id?: string; n?: number };
 export type { NodeId };

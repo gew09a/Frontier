@@ -5,3 +5,4 @@ export { bordersOf, borderOf, stretchOf, stretchesIn, LINE_DEEP_M, TRACE_M, type
 export { worksOf, standsOf, worksBuilt, viewKey, squadOf, SQUADS, type LinePost, type LineView, type SquadId, type Works } from './works.ts';
 export { NO_LINE, burn, fallen, lineHolder, lineFrom, lineNear, roadStretch, stretchLook, stepAt, tendLine, viewAt, viewOfWire, wayOpen, wireLines } from './rules.ts';
 export { onRound, roundsOf, type Round, type RoundKind } from './rounds.ts';
+export { ourWorks, oursAt, type OurPost, type OurWork, type OurWorks } from './ours.ts';

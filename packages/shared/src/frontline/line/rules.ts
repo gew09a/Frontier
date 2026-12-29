@@ -51,7 +51,7 @@ export const stretchLook = (q: StretchState | undefined): StretchLook => (!q ? '
 export function fallen(plan: FrontPlan, s: LineState, id: StretchId, man: number, now: number): { line: LineState; sally: boolean; through: boolean } {
   const nothing = { line: s, sally: false, through: false }, st = stretchOf(plan, id), f = st && s.fronts[st.border]; if (!st || !f) return nothing;
   const q = s.stretches[id] ?? { fallen: [], hitAt: now, openUntil: null }; if (q.fallen.includes(man)) return nothing;
-  const list = [...q.fallen, man], step = stepAt(f, now), { posts } = worksOf(st, f.held), gone = (squad: SquadId): boolean => posts.every((p) => p.squad !== squad || p.from > step || list.includes(p.man));
+  const list = [...q.fallen, man], step = stepAt(f, now), { posts } = worksOf(st, f.held), gone = (squad: SquadId): boolean => posts.every((p) => p.squad !== squad || p.from > step || step > (p.to ?? 4) || list.includes(p.man));
   const shut = q.openUntil === null, sally = shut && q.out === undefined && gone('gate'), through = shut && (sally || q.out !== undefined) && gone('back');
   return { line: { ...s, stretches: { ...s.stretches, [id]: { ...q, fallen: list, hitAt: now, openUntil: through ? now + LINE.open : q.openUntil, ...(sally ? { out: now } : {}) } } }, sally: sally && !through, through };
 }
