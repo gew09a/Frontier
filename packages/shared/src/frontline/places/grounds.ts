@@ -3,7 +3,7 @@ import type { Doing } from '../../data/pastimes.ts';
 import type { StructureKind } from '../../frontier/layout.ts';
 import { PLACE_SIZE } from '../size.ts';
 import type { NodeDef } from '../types.ts';
-import { BYRE, GREAT, HALL, HIDE, HUT, HUT_LOW, LODGE, LOFT, ROW, TENT, WIDE } from './kinds.ts';
+import { BYRE, HALL, HIDE, HUT, HUT_LOW, LODGE, LOFT, ROW, TENT, WIDE } from './kinds.ts';
 import { placeOf, type Home, type PlaceKind } from './types.ts';
 
 /**
@@ -15,13 +15,13 @@ export type GroundKind = 'guard' | 'fire' | 'drill' | 'sleep' | 'work' | 'patrol
 export interface Theme { /** In a sentence, behind "the". */ readonly name: string; readonly homes: readonly Home[]; /** What stands wall to wall along its lanes, where a place is built that way. */ readonly rows?: readonly Home[]; /** Its squads, whoever one meets first at the front; round and round if there are more. */ readonly squads: readonly GroundKind[]; /** Pens with beasts in them. */ readonly pens: number; /** What lies about between the houses. */ readonly odds: readonly string[] }
 export const THEMES = {
   kin: { name: 'kin houses', rows: [ROW, LODGE, ROW, HUT, LOFT, ROW, WIDE], homes: [LODGE, HUT, HUT_LOW, WIDE, HUT, HIDE, HUT_LOW, LODGE, HUT, WIDE], squads: ['guard', 'fire', 'patrol', 'fire', 'sleep'], pens: 1, odds: ['vhar_hide', 'chop_block', 'log_pile', 'pelt_rack'] },
-  kraal: { name: 'cattle yard', rows: [BYRE, ROW, WIDE, BYRE, LODGE], homes: [BYRE, WIDE, HUT_LOW, BYRE, HIDE, HUT, BYRE, WIDE], squads: ['guard', 'work', 'fire', 'patrol', 'sleep'], pens: 4, odds: ['haystack', 'dung_heap', 'trough', 'hand_cart'] },
+  kraal: { name: 'cattle yard', rows: [ROW, BYRE, LODGE, WIDE, LOFT, BYRE], homes: [BYRE, WIDE, HUT_LOW, BYRE, HIDE, HUT, BYRE, WIDE], squads: ['guard', 'work', 'fire', 'patrol', 'sleep'], pens: 4, odds: ['haystack', 'dung_heap', 'trough', 'hand_cart'] },
   drill: { name: 'drill ground', homes: [LODGE, TENT, HUT, TENT, HUT_LOW, TENT, TENT, HUT], squads: ['guard', 'drill', 'sleep', 'drill', 'fire', 'patrol'], pens: 0, odds: ['weapon_rack', 'log_pile', 'vhar_post', 'sack_heap'] },
   craft: { name: 'work yards', rows: [ROW, WIDE, LOFT, ROW, LODGE], homes: [WIDE, HUT, LODGE, HUT_LOW, HIDE, WIDE, HUT_LOW], squads: ['guard', 'work', 'work', 'patrol', 'fire'], pens: 1, odds: ['vhar_hide', 'coal_sacks', 'log_pile', 'cut_stones'] },
   stores: { name: 'store houses', rows: [LODGE, ROW, LOFT, BYRE, ROW], homes: [LODGE, BYRE, WIDE, HUT_LOW, LODGE, BYRE, HUT], squads: ['guard', 'sleep', 'work', 'fire', 'patrol'], pens: 1, odds: ['sack_heap', 'barrels', 'hand_cart', 'cart'] },
   great: { name: 'great halls', homes: [HALL, LODGE, WIDE, HALL, HUT, LODGE, HALL, WIDE, HUT_LOW], squads: ['guard', 'fire', 'drill', 'patrol', 'sleep'], pens: 0, odds: ['vhar_post', 'vhar_hide', 'log_pile', 'pelt_rack'] },
   market: { name: 'market', homes: [HUT_LOW, HIDE], rows: [LOFT, ROW, LODGE, LOFT, ROW], squads: ['guard', 'fire', 'patrol'], pens: 0, odds: ['barrels', 'sack_heap', 'basket_heap', 'hand_cart', 'vhar_hide', 'crates'] },
-  lords: { name: 'lords\' ground', homes: [LODGE, HUT], rows: [GREAT, LOFT, HALL, GREAT, LOFT, HALL], squads: ['guard', 'drill', 'guard', 'sleep'], pens: 0, odds: ['vhar_post', 'war_banner', 'weapon_rack', 'vhar_post'] },
+  lords: { name: 'lords\' ground', homes: [LODGE, HUT], rows: [LOFT, HALL, ROW, LOFT, HALL], squads: ['guard', 'drill', 'guard', 'sleep'], pens: 0, odds: ['vhar_post', 'war_banner', 'weapon_rack', 'vhar_post'] },
   chief: { name: 'chief\'s yard', homes: [HUT, LODGE, HUT_LOW], rows: [HALL, LODGE, LOFT, HUT], squads: ['guard', 'fire', 'drill', 'sleep'], pens: 0, odds: ['vhar_post', 'vhar_hide', 'weapon_rack', 'pelt_rack'] },
   tents: { name: 'tent rows', homes: [TENT, HUT_LOW], rows: [TENT, TENT, TENT, HUT, TENT, TENT, LODGE], squads: ['guard', 'drill', 'fire', 'patrol', 'sleep'], pens: 1, odds: ['weapon_rack', 'sack_heap', 'log_pile', 'barrels'] },
   middle: { name: 'middle', homes: [LODGE, HUT, WIDE, HUT_LOW, HUT, HIDE, LODGE], squads: ['guard', 'fire', 'drill', 'guard', 'sleep'], pens: 0, odds: ['vhar_post', 'vhar_hide', 'carved_post', 'pelt_rack'] },
@@ -37,9 +37,9 @@ export interface Core { readonly R: number; readonly rows: number; readonly lord
 export const QUARTERS: Readonly<Record<PlaceKind, { readonly themes: readonly ThemeId[]; readonly homes: number; readonly middle: number; readonly officers: number; readonly fields: number; /** What runs round the ground of whoever commands, and what between two other quarters. */ readonly inner?: StructureKind; readonly between?: StructureKind; readonly core?: Core }>> = {
   post: { themes: ['drill', 'stores', 'kraal'], homes: 3, middle: 3, officers: 1, fields: 0 },
   works: { themes: ['craft', 'kin', 'craft', 'stores'], homes: 8, middle: 6, officers: 2, fields: 0, between: 'vhar_fence' },
-  village: { themes: ['kraal', 'kin', 'craft', 'kin'], homes: 6, middle: 3, officers: 2, fields: 9, core: { R: 80, rows: 0.66, lords: 25, hub: 'market', seat: 'chief', most: 62, gap: [0.5, 2.6] } },
+  village: { themes: ['kraal', 'kin', 'craft', 'kin'], homes: 6, middle: 3, officers: 2, fields: 9, core: { R: 80, rows: 0.66, lords: 25, hub: 'market', seat: 'chief', most: 80, gap: [0.2, 1.1] } },
   warcamp: { themes: ['tents', 'tents', 'stores', 'kraal'], homes: 4, middle: 3, officers: 3, fields: 0, inner: 'spike_wall', core: { R: 82, rows: 0.92, lords: 28, hub: 'drill', seat: 'chief', most: 110, gap: [0.3, 1.6] } },
-  town: { themes: ['stores', 'kraal', 'craft', 'kin'], homes: 9, middle: 4, officers: 3, fields: 5, inner: 'vhar_wall', between: 'spike_wall', core: { R: 84, rows: 0.9, lords: 35, hub: 'market', seat: 'lords', most: 175, gap: [0.15, 0.7] } },
+  town: { themes: ['stores', 'kraal', 'craft', 'kin'], homes: 9, middle: 4, officers: 3, fields: 5, inner: 'vhar_wall', between: 'spike_wall', core: { R: 84, rows: 0.97, lords: 35, hub: 'market', seat: 'lords', most: 175, gap: [0.1, 0.4] } },
 };
 export interface Lobe { readonly x: number; readonly z: number; readonly r: number; readonly theme: ThemeId; readonly last: boolean; /** Of a place with streets: the stage it belongs to. */ readonly stage: 0 | 1 | 2 }
 const made = new WeakMap<NodeDef, readonly Lobe[]>();

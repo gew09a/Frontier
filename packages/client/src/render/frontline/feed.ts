@@ -10,7 +10,7 @@ import { createPortal } from './portal.ts';
  */
 export interface NodeView { state: NodeState; more?: LayoutMore }
 export interface FrontFeed { changed(id?: NodeId): void; dispose(): void }
-export function showFront(plan: FrontPlan, stateOf: (id: NodeId) => NodeView | null): FrontFeed {
+export function showFront(plan: FrontPlan, stateOf: (id: NodeId) => NodeView | null, /** Whether a place is to be left out for now, because laying it out would hold up a picture; `changed` says when it can be seen. Left out: never. */ wait: (id: NodeId) => boolean = () => false): FrontFeed {
   // A layout keeps within the reach of its node and of its camps.
   const reach = (n: NodeDef): number => Math.max(n.r + 46, ...n.camps.map((c) => Math.hypot(c.x - n.x, c.z - n.z) + c.r + 8)), near = new Map<number, NodeDef[]>(), shown = new Map<NodeId, string>(), sorted = new Map<string, Map<number, Structure[]>>();
   for (const n of plan.nodes) for (let j = cellOf(n.z - reach(n)); j <= cellOf(n.z + reach(n)); j++) for (let i = cellOf(n.x - reach(n)); i <= cellOf(n.x + reach(n)); i++) { const k = cellKey(i, j), l = near.get(k); if (l) l.push(n); else near.set(k, [n]); }
@@ -18,7 +18,8 @@ export function showFront(plan: FrontPlan, stateOf: (id: NodeId) => NodeView | n
   const cells = (l: NodeLayout): Map<number, Structure[]> => { let m = sorted.get(l.key); if (!m) { m = new Map(); for (const q of l.structures) { const k = cellKey(cellOf(q.x), cellOf(q.z)), a = m.get(k); if (a) a.push(q); else m.set(k, [q]); } if (sorted.size > 40) sorted.delete(sorted.keys().next().value!); sorted.set(l.key, m); } return m; };
   // Laying a node out takes a tenth of a second. Those of a land we have a foot in are laid while the loading screen shows; all others when somebody first comes near enough to see their ground, one by one, or a dozen lands would be a quarter of a minute.
   const met = new Set<NodeId>(plan.lands.filter((l) => l.nodes.some((n) => { const s = stateOf(n.id); return s !== null && s.state.growth > 0; })).flatMap((l) => l.nodes.map((n) => n.id)));
-  const at = (cx: number, cz: number): readonly NodeDef[] => { const l = near.get(cellKey(cx, cz)) ?? []; for (const n of l) if (!met.has(n.id)) { met.add(n.id); structureFeed.trodden++; } return l; };
+  const late = new Set<NodeId>(), meet = (n: NodeDef): void => { met.add(n.id); structureFeed.trodden++; };
+  const at = (cx: number, cz: number): readonly NodeDef[] => (near.get(cellKey(cx, cz)) ?? []).filter((n) => { if (met.has(n.id)) return true; if (wait(n.id)) { late.add(n.id); return false; } meet(n); return true; });
   structureFeed.add({
     id: 'front',
     structures: (cx, cz) => at(cx, cz).flatMap((n) => { const l = of(n); return l ? cells(l).get(cellKey(cx, cz)) ?? [] : []; }),
@@ -28,6 +29,6 @@ export function showFront(plan: FrontPlan, stateOf: (id: NodeId) => NodeView | n
   marvels.add(createPortal(plan.portal, levelSeat({ kind: 'front_portal', ...plan.portal, s: 1 }, contHeight).y));
   // By what the scenery was last told, never by what somebody has asked for: the ground of all nodes is asked for each time one of them changes, and then the next one would count as done.
   const wordOf = (n: NodeDef): string => { const s = stateOf(n.id); return s ? layoutKey(n, s.state, s.more) : ''; }; for (const n of plan.nodes) shown.set(n.id, wordOf(n));
-  const look = (n: NodeDef): void => { const word = wordOf(n); if (shown.get(n.id) === word) return; shown.set(n.id, word); structureFeed.invalidateAround(n.x, n.z, reach(n)); };
+  const look = (n: NodeDef): void => { const word = wordOf(n), now = late.has(n.id) && !wait(n.id); if (now) { late.delete(n.id); meet(n); } if (shown.get(n.id) === word && !now) return; shown.set(n.id, word); structureFeed.invalidateAround(n.x, n.z, reach(n)); };
   return { changed(id) { for (const n of plan.nodes) if (id === undefined || n.id === id) look(n); }, dispose() { structureFeed.remove('front'); marvels.remove('portal'); } };
 }

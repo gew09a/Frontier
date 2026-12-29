@@ -70,14 +70,17 @@ export function desk(node: NodeDef, name: string): Desk {
       const it: Structure = { kind, x: cm(at.x), z: cm(at.z), yaw, s, seed: Math.floor(seed * 1e9) }; self.items.push({ it, when }); if (FOOTPRINTS[kind].k !== 'none') boxes.push(b); return it;
     },
     room(near, r, o = {}) {
-      const within = o.within ?? node.r, from = o.from ?? 0, n = 150;
-      for (const steep of [o.steep ?? 0.2, 0.34, 0.5]) for (let i = 0; i < n; i++) {
+      const within = o.within ?? node.r, from = o.from ?? 0, n = 150, steep = [o.steep ?? 0.2, 0.34, 0.5], about = boxes.filter((b) => close(b, near.x, near.z, within + r + 0.6)), level: { x: number; z: number; u: number }[] = [];
+      const take = ({ x, z }: Pt): Pt => { boxes.push({ x, z, hx: r, hz: r, yaw: 0 }); return { x, z }; };
+      // What is cheap to ask comes first. Whoever finds nothing level enough makes do with the first that is a little steeper.
+      for (let i = 0; i < n; i++) {
         const d = from + (within - from) * Math.sqrt(i / n), a = i * GOLDEN, x = near.x + sin(a) * d, z = near.z + cos(a) * d;
-        if (depthAt(x, z) > 0.1 || contRoadDistance(x, z) < r * 0.86 || boxes.some((b) => close(b, x, z, r + 0.6) && beyondBox(b, x, z) < r + 0.6)) continue;
+        if (about.some((b) => close(b, x, z, r + 0.6) && beyondBox(b, x, z) < r + 0.6) || contRoadDistance(x, z) < r * 0.86 || depthAt(x, z) > 0.1) continue;
         const rim = Array.from({ length: 8 }, (_, k): Pt => ({ x: x + sin(k * 0.7854) * r, z: z + cos(k * 0.7854) * r }));
-        if (rim.some((q) => depthAt(q.x, q.z) > 0.15) || (o.in && rim.some((q) => !inside(o.in!, q.x, q.z))) || (o.out && rim.some((q) => inside(o.out!, q.x, q.z))) || unevenness(x, z, r) > r * 2 * steep) continue;
-        boxes.push({ x, z, hx: r, hz: r, yaw: 0 }); return { x, z };
+        if ((o.in && rim.some((q) => !inside(o.in!, q.x, q.z))) || (o.out && rim.some((q) => inside(o.out!, q.x, q.z))) || rim.some((q) => depthAt(q.x, q.z) > 0.15)) continue;
+        const u = unevenness(x, z, r); if (u <= r * 2 * steep[0]!) return take({ x, z }); level.push({ x, z, u });
       }
+      for (const k of steep.slice(1)) { const q = level.find(({ u }) => u <= r * 2 * k); if (q) return take(q); }
       return null;
     },
   };

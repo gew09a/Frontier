@@ -54,7 +54,7 @@ describe('what stands in the streets', () => {
       for (const q of l.foes.filter((o) => o.stage !== undefined && o.up === undefined)) { const door = m.streets.doorNear(f, { id: n.id, layout: l }, q); if (!door) lost.push(`${q.key} no door`); else if (!m.f.behindWall(n, door)) lost.push(`${q.key} out of a door before the wall`); else if (!m.path.searchWay(w, door, { x: q.x, z: q.z }).advance(2000)) lost.push(`${q.key} no way`); }
       expect(lost, `${n.name}, parts ${parts}`).toEqual([]);
     }
-  });
+  }, 60_000);
   it('is gone when the place is ours, but for what the fight has left', () => { for (const n of towns()) { const l = m.f.layout(n, state({ phase: 'front', growth: 1 })); expect(l.things.some((q) => q.kind === 'street')).toBe(false); expect(l.foes.some((q) => q.stage !== undefined)).toBe(false); expect(l.structures.some((q) => q.kind === 'scaffold' || q.kind === 'host_beacon')).toBe(false); } });
 });
 

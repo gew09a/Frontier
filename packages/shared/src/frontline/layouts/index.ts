@@ -36,7 +36,7 @@ const nameOf = (n: NodeDef, v: View): string => `${n.id}|${v.ours ? 1 : 0}${v.gr
 export const layoutKey = (node: NodeDef, state: NodeState, more: LayoutMore = {}): string => nameOf(node, viewOf(node, state, more));
 
 /** Theirs first: what stood there before us is in the way of what we put up, not the other way round. */
-function* desksOf(n: NodeDef, ring: Ring): Generator<void, readonly Desk[]> { const t = yield* theirs(n, ring); yield; return [ours(n, ring, t.stands), t.desk]; }
+function* desksOf(n: NodeDef, ring: Ring): Generator<void, readonly Desk[]> { const t = yield* theirs(n, ring); yield; return [yield* ours(n, ring, t.stands), t.desk]; }
 /** By the land that is installed: with another one everything is laid out anew. */
 type Plan = { ring: Ring; desks: readonly Desk[] };
 let land: unknown = null; const plans = new Map<NodeDef, Plan>(), begun = new Map<NodeDef, Generator<void, Plan>>(), made = new Map<string, NodeLayout>();
