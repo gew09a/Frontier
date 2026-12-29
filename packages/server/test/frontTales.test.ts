@@ -71,7 +71,8 @@ function reach(g: Game, t: TaleDef, goal: TaleGoal, i: number): void {
   // What he has with him already counts by itself.
   if (!open()) return;
   const at = g.wire(t.id)?.goals.find((o) => o.g === i);
-  if (goal.t !== 'use') expect(at, `${t.id}: the arrow has nowhere to go for "${goal.label}"`).toBeDefined();
+  // A night outside is wherever one likes.
+  if (goal.t !== 'use' && !(goal.t === 'war' && goal.what === 'night_out')) expect(at, `${t.id}: the arrow has nowhere to go for "${goal.label}"`).toBeDefined();
   if (at) expect(g.f.plan.nodes.some((n) => Math.hypot(n.x - at.x, n.z - at.z) < 700), `${t.id}: ${JSON.stringify(at)}`).toBe(true);
   switch (goal.t) {
     case 'talk': meet(g, goal.who!); if (goal.say) { const e = [...g.zone.npcs.values()].find((q) => q.person?.id === goal.who)!; m.talk.answer(g.zone, g.p, e.id, t.id, i); g.step(100); } break;
@@ -111,6 +112,8 @@ function play(g: Game, t: TaleDef): void {
   const end = m.s.enderOf(t, g.p.classId);
   expect(g.until(() => m.f.isThere(end, m.f.frontNow()), 3000), `${end} has not come`).toBe(true);
   meet(g, end);
+  // Nobody can carry more than so many suppers, and by now he has them.
+  g.p.inv = { ...g.p.inv, goods: { ...g.p.inv.goods, stew: 0, potion: 0 } };
   const had = JSON.stringify([g.p.inv.goods, g.p.inv.bag.map((i) => i.uid), g.p.front!.learned]);
   m.talk.taleAction(g.zone, g.p, 'turnin', t.id); g.step(200);
   if (t.repeat) expect(g.p.tales.resting?.[t.id], `${t.id} cannot be handed in`).toBeDefined(); else expect(g.p.tales.done, `${t.id} cannot be handed in`).toContain(t.id);
@@ -173,8 +176,9 @@ describe('every quest there is', () => {
   it('can be had, done and handed in, as written and as made for every node', () => {
     const all = m.f.FRONT_TALES.filter((t) => t.page === undefined && !t.front!.board), left: string[] = [];
     let g = game();
-    m.tales.setTale(g.p, 'tale:shore:first', 'done');
-    for (const t of all) { for (const a of t.after) m.tales.setTale(g.p, a, 'done'); try { play(g, t); } catch (e) { left.push(`${t.id}: ${(e as Error).message.split('\n')[0]}`); g = game(); m.tales.setTale(g.p, 'tale:shore:first', 'done'); } }
+    const anew = (c: 'warrior' | 'mage' | 'ranger' = 'warrior'): void => { g = game(c); m.tales.setTale(g.p, 'tale:shore:first', 'done'); };
+    anew();
+    for (const t of all) { if ((t.classId ?? 'warrior') !== g.p.classId) anew(t.classId); for (const a of t.after) m.tales.setTale(g.p, a, 'done'); try { play(g, t); } catch (e) { left.push(`${t.id}: ${(e as Error).message.split('\n')[0]}`); anew(t.classId); } }
     expect(left).toEqual([]);
   }, 900_000);
 
@@ -233,7 +237,7 @@ describe('every quest there is', () => {
       const has = () => m.tales.findTale(g.p, t.id);
       g.p.tales = { done: [], active: [{ id: t.id, parts: t.goals.map(() => 0) }] };
       const paid = (): boolean => { if (has()) return false; if (!t.repeat && !g.p.tales.done.includes(t.id)) stranded.push(`${t.id}: gone, and not paid`); return true; };
-      const doable = (): boolean => { const v = m.f.frontNow(), mine = has()!; return m.tales.isReady(mine) ? m.f.isThere(m.s.enderOf(t, 'warrior'), v) : byHand(t) || t.goals.some((q, i) => q.t === 'war' && m.s.goalOpen(t, mine.parts, i) && m.f.placeOfWar(q, v, g.p.move) !== null); };
+      const doable = (): boolean => { const v = m.f.frontNow(), mine = has()!; return m.tales.isReady(mine) ? m.f.isThere(m.s.enderOf(t, 'warrior'), v) : byHand(t) || t.goals.some((q, i) => q.t === 'war' && m.s.goalOpen(t, mine.parts, i) && (q.act === 'did' || m.f.placeOfWar(q, v, g.p.move) !== null)); };
       for (const to of ['enemy', 'front', 'pacified', 'enemy'] as const) { all(to); if (paid()) break; if (!doable()) { stranded.push(`${t.id}: with everything ${to}, ${JSON.stringify(has())}`); break; } }
       g.p.inv = { ...g.p.inv, bag: [] };
     }

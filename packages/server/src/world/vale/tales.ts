@@ -312,8 +312,8 @@ function nextOfThem(zone: Zone, p: PlayerEntity, t: TaleDef, g: TaleGoal, at: Pl
 }
 
 /** Whoever is being walked home is where they are, and not where they set out from: there it said "Right here" all the way. In steps of three metres, or that would be news every second. */
-function nowOf(zone: Zone, g: TaleGoal): Place | null {
-  for (const f of NOW_AT) { const at = f(zone, g); if (at) return at; }
+function nowOf(zone: Zone, g: TaleGoal, from: { x: number; z: number }): Place | null {
+  for (const f of NOW_AT) { const at = f(zone, g, from); if (at) return at; }
   if (g.t !== 'escort') return null;
   const w = zone.realm?.scenes.find((s) => s.goneAt === null && s.walker?.who === g.who)?.walker, e = w && zone.npcs.get(w.npc);
   return e ? { x: Math.round(e.move.x / 3) * 3, z: Math.round(e.move.z / 3) * 3, r: 6 } : null;
@@ -353,9 +353,9 @@ function placesOf(zone: Zone, p: PlayerEntity, t: TaleEntry): Place[] {
       if (gone.length === 0) for (const e of zone.npcs.values()) if (e.thing && e.state === 'dead') gone.push(e.move);
       for (const x of thingsOf(def, g.thing)) if (!gone.some((o) => Math.abs(o.x - x.x) < 0.3 && Math.abs(o.z - x.z) < 0.3)) out.push({ ...x, r: 2.5, g: i });
     } else if (g.t === 'make') { for (const s of zone.vale ? valeStations() : []) if (g.patterns.some((k) => patternOf(k)?.trade === s.trade)) out.push({ x: round(s.x), z: round(s.z), r: 2.5, g: i }); }
-    else if (g.t === 'war') { const at = placeOfWar(g, frontNow(), p.move, (id) => begunAt(p, id)); if (at) out.push({ ...at, g: i }); }
+    else if (g.t === 'war') { const at = nowOf(zone, g, p.move) ?? placeOfWar(g, frontNow(), p.move, (id) => begunAt(p, id)); if (at) out.push({ ...at, g: i }); }
     else if (g.t === 'gather') out.push(...growing(zone, p, g).map((o) => ({ ...o, g: i })));
-    else { const at = placeOfGoal(def, g); if (at) out.push({ ...(nowOf(zone, g) ?? nextOfThem(zone, p, def, g, at) ?? at), g: i }); }
+    else { const at = placeOfGoal(def, g); if (at) out.push({ ...(nowOf(zone, g, p.move) ?? nextOfThem(zone, p, def, g, at) ?? at), g: i }); }
   });
   return out.sort((a, b) => d(a) - d(b)).slice(0, PLACES_MOST);
 }

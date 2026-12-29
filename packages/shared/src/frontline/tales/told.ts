@@ -64,10 +64,11 @@ export function isOver(t: TaleDef, ready: boolean, v: FrontNow, c: ClassId): boo
   if (f.keep !== undefined && !f.keep.includes(standOf(v.nodes[f.node]))) return true;
   return beyond(t, v);
 }
+const OF_THEM: ReadonlySet<string | undefined> = new Set(['vhar', 'hound', 'singer', 'mailed']);
 /** It is about them, and nobody of theirs is left in any land, or on any road. */
 function beyond(t: TaleDef, v: FrontNow): boolean {
   const gone = !IDS.some((id) => !isHeld(v, id)), beaten = !v.convoys.some((o) => o.hostile || o.beset);
-  return t.goals.some((g) => (g.t === 'war' && (g.act === 'trouble' ? !v.trouble.some((o) => o.place === g.wild) : g.act === 'raid' ? beaten : g.act === 'stop' && !soldiersFor(v, g.node!))) || (gone && ((g.t === 'kill' && g.enemies.every(isTheirs)) || (g.t === 'collect' && g.from.every(isTheirs)))));
+  return t.goals.some((g) => (g.t === 'war' && (g.act === 'trouble' ? !v.trouble.some((o) => o.place === g.wild) : g.act === 'raid' ? beaten : g.act === 'stop' && !soldiersFor(v, g.node!))) || (gone && ((g.t === 'war' && g.act === 'did' && OF_THEM.has(g.what)) || (g.t === 'kill' && g.enemies.every(isTheirs)) || (g.t === 'collect' && g.from.every(isTheirs)))));
 }
 
 /** The stores of a node of ours as they stand there now: that is where things are handed in. F loads there and at the wagons themselves. */
@@ -77,6 +78,8 @@ const storesOf = (d: NodeDef, v: FrontNow): { x: number; z: number } => thingOf(
 export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }, /** He has been told by whoever watches this place for us what is to be done there. */ asked?: (id: NodeId) => boolean): { x: number; z: number; r: number } | null {
   const at = (p: { x: number; z: number }, r: number): { x: number; z: number; r: number } => ({ x: Math.round(p.x), z: Math.round(p.z), r }), far = (p: { x: number; z: number }): number => Math.hypot(p.x - from.x, p.z - from.z);
   const nearest = <T extends { x: number; z: number }>(l: readonly T[]): T | undefined => l.reduce<T | undefined>((a, b) => (a && far(a) <= far(b) ? a : b), undefined);
+  /** The nearest camp of theirs that still stands. */
+  const theirs = (): { x: number; z: number; r: number } | null => { const near = nearest(NODES.flatMap((o) => (isHeld(v, o.id) ? [] : o.camps.filter((_, i) => v.nodes[o.id].camps[i]! > 0)))); return near ? at(near, 40) : null; };
   const id = g.node, d = id ? nodeDef(id) : null, n = id ? v.nodes[id] : null;
   switch (g.act) {
     case 'camp': { const up = d!.camps.filter((_, i) => n!.camps[i]! > 0); const c = (up.length ? up : d!.camps).reduce((a, b) => (far(b) < far(a) ? b : a)); return at(c, 26); }
@@ -104,9 +107,9 @@ export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }, 
       return s === 'theirs' && !asked?.(id!) ? at(watcherAt(v, id!), 6) : placeOfWar({ ...g, act: s === 'theirs' ? 'held' : 'walk' }, v, from);
     }
     // Where there is somebody to be fought: that is what one blows it for. Without anybody left, at the nearest banner of ours.
-    case 'horn': { const camps = NODES.flatMap((o) => (isHeld(v, o.id) ? [] : o.camps.filter((_, i) => v.nodes[o.id].camps[i]! > 0))), near = nearest(camps); return near ? at(near, 40) : at(nearest(NODES.filter((o) => isHeld(v, o.id)).map((o) => o.banner))!, 20); }
-    // Wherever one likes: there is no arrow to it.
-    case 'did': return null;
+    case 'horn': return theirs() ?? at(nearest(NODES.filter((o) => isHeld(v, o.id)).map((o) => o.banner))!, 20);
+    // Whoever is after some of theirs finds them where they camp. Where beasts are the server knows (server world/frontline/tales); a night outside is anywhere.
+    case 'did': return g.what === 'horn' ? placeOfWar({ ...g, act: 'horn' }, v, from) : OF_THEM.has(g.what) ? theirs() : null;
     case 'cache': { const w = FRONT_PLAN.wilds.find((o) => o.id === g.wild); return w ? at(w, w.r) : null; }
     // Whoever commands somewhere keeps one, and he comes out when his camps are gone: to them first. When nobody of theirs is left, there are the caches.
     case 'rare': {

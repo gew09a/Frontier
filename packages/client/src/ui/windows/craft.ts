@@ -130,7 +130,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
       ui.tips.attach(b, (into) => { materialTip(into, x, n); return true; }, 'top');
       return b;
     }));
-    said(`${m.name}. ${m.good}${plan.next !== null ? (AT_HOME ? ` One item level more from hand ${plan.next}.` : ` You have made ${workedOf(state.crafts, m)} different things of it. After ${KNOWS_STUFF} you know it, and whatever you make of it is one strength better.`) : ''}`);
+    said(`${m.name}. ${m.good}${plan.next !== null ? (AT_HOME ? ` One item level more from hand ${plan.next}.` : ` You have made ${workedOf(state.crafts, m) || 'none'} of it so far. ${KNOWS_STUFF} different things, and you know the stuff: from then on whatever you make of it is one strength better.`) : ''}`);
     // What for: by what one wants to do with it.
     const usable = cutsFor(p, forMe(p, cls) ? cls : null), roles = [...new Set(usable.map((x) => x.role))], take = (id: string): void => { chosen[t] = { ...chosen[t], pattern: p.id, of: m.id, cut: id }; dirty = true; };
     aims.hidden = roles.length < 2;

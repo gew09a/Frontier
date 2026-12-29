@@ -5,6 +5,7 @@ import { emitAt, type Zone } from '../../../sim/zone.ts';
 import { refreshBuild } from '../../talents.ts';
 import { insideOf } from '../playing.ts';
 import { NOBODY_YET } from '../types.ts';
+import { ON_DID } from './heard.ts';
 
 /**
  * Somebody has done something one tells of (shared/src/frontline/gear/did.ts). This is the only count there is of a life over here: points for talents
@@ -13,8 +14,6 @@ import { NOBODY_YET } from '../types.ts';
  */
 /** Whoever has cleared a hall hears of it in there, and not on the land before its door. */
 const whereHeIs = (zone: Zone, p: PlayerEntity): Zone => (zone.players.get(p.id) === p ? zone : insideOf(zone, p.id)?.zone ?? zone);
-/** Quests that count this kind of thing (tales/lessons.ts). They hang themselves in here, because they load in a circle with this. */
-export const ON_DID: ((zone: Zone, p: PlayerEntity, what: Did, which: string | undefined, n: number) => void)[] = [];
 
 export function did(zone: Zone, p: PlayerEntity, what: Did, which?: string, n = 1): void {
   if (AT_HOME) return;
