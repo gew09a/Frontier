@@ -44,6 +44,11 @@ function even(p: readonly (readonly [number, number])[]): (readonly [number, num
   for (let k = 0; k < 4; k++) q = q.map((c, i) => { const a = q[i - 1], b = q[i + 1]; return a && b ? [(a[0] + 2 * c[0] + b[0]) / 4, (a[1] + 2 * c[1] + b[1]) / 4] as const : c; });
   return q;
 }
+/** A bar across the middle of a road, so many metres to each side. */
+export function acrossWay(p: readonly (readonly [number, number])[], half = 130): (readonly [number, number])[] {
+  const i = Math.max(1, p.length >> 1), a = p[Math.max(0, i - 6)]!, b = p[Math.min(p.length - 1, i + 6)]!, m = p[i]!, l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;
+  return [[m[0] - nx * half, m[1] - nz * half], m, [m[0] + nx * half, m[1] + nz * half]];
+}
 /** The square round a land's nodes, for whoever wants to see all of it. */
 export function boxOf(lands: readonly LandId[]): { x: number; z: number; w: number; h: number } {
   const all = lands.flatMap((id) => landDef(FRONT_PLAN, id).nodes), xs = all.flatMap((n) => [n.x - n.r, n.x + n.r]), zs = all.flatMap((n) => [n.z - n.r, n.z + n.r]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);

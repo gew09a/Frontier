@@ -3,23 +3,24 @@ import { FRONT_PLAN, TIER_WORDS, isSeat, landAt, landOf, nodeOf, tierOf, type La
 import { div, h, keepFocusOut } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import type { Ui } from '../ui.ts';
-import { boxOf, frontLines, groundsOf, type Grid, type Side } from './theatre.ts';
+import { acrossWay, boxOf, frontLines, groundsOf, type Grid, type Side } from './theatre.ts';
 import { PHASE_WORDS, boardOf, convoyAt, convoyLine, convoyName, isOurs, nodeName } from './words.ts';
 
 /** The war on the map: who has what, where the front runs, what is being loaded, and everybody on the road where he is by now. */
 export interface FrontLayer {
   refresh(now: number): void;
   /** Which country each point of the land belongs to (chart.ts): from then on one sees whose ground is whose, and where the front runs. */ chart(region: Uint8Array, n: number): void;
-  /** Everything at once, or one land: the middle and px per metre at which it fills a view of w by h. */ whole(w: number, h: number, land?: LandId): { x: number; z: number; k: number };
+  /** Everything at once, or one land: the middle and px per metre at which it fills the view. */ whole(land?: LandId): { x: number; z: number; k: number };
+  /** From so far off one sees lands, not places: always from very far, and with more than one land known also where all of them are in sight at once. */ afar(k: number): boolean;
   place(toX: (x: number) => number, toY: (z: number) => number, k: number, inside: (x: number, y: number) => boolean): void;
 }
-/** Px per metre below which one sees lands, and above which one sees places. */
-export const AFAR = 0.18;
+/** Px per metre below which one sees lands, however many there are. */
+const AFAR = 0.135;
 const NS = 'http://www.w3.org/2000/svg';
 const SIZE: readonly number[] = [30, 24, 25, 26, 34];
 const icon = (id: NodeId, ours: boolean, staging: boolean, fight: boolean): string => iconClass('mk', fight ? 'march' : ours ? 'free_fort' : staging ? 'grow' : isSeat(nodeOf(FRONT_PLAN, id)) ? 'host_stronghold' : 'host_fort');
 
-export function createFrontLayer(ui: Ui, sheet: HTMLElement, before: Element, pins: HTMLElement, tell: (id: NodeId | null) => void, goTo: (land: LandId) => void): FrontLayer {
+export function createFrontLayer(ui: Ui, sheet: HTMLElement, before: Element, pins: HTMLElement, tell: (id: NodeId | null) => void, goTo: (land: LandId) => void, view: { w: number; h: number }): FrontLayer {
   const { state } = ui.g, svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', `${B.minX} ${B.minZ} ${B.maxX - B.minX} ${B.maxZ - B.minZ}`); svg.setAttribute('class', 'land__lines land__front');
   sheet.insertBefore(svg, before);
@@ -47,17 +48,18 @@ export function createFrontLayer(ui: Ui, sheet: HTMLElement, before: Element, pi
     const side = FRONT_PLAN.nodes.map((d): Side => { const n = f.nodes.get(d.id); return !n || !known(landOf(d.id)) ? 0 : isOurs(n) ? 1 : 2; }), at = (i: number): Side => (owner![i]! < 0 ? 0 : side[owner![i]!]!), img = g.createImageData(grid.n, grid.n);
     for (let i = 0; i < owner.length; i++) { const s = at(i); if (s) img.data.set(s === 1 ? [24, 128, 116, 74] : [150, 38, 22, 62], i * 4); }
     g.putImageData(img, 0, 0);
-    const d = frontLines(grid, at).map((l) => `M${l.map(([x, z]) => `${Math.round(x)} ${Math.round(z)}`).join('L')}`).join(''); line.setAttribute('d', d); teeth.setAttribute('d', d);
+    // Through a gate the two grounds often do not touch: there a bar lies across the road.
+    const sideOf = (id: NodeId): Side => side[FRONT_PLAN.nodes.indexOf(nodeOf(FRONT_PLAN, id))]!, bars = FRONT_PLAN.lands.flatMap((l) => l.gates).filter((w) => sideOf(w.a) && sideOf(w.b) && sideOf(w.a) !== sideOf(w.b)).map((w) => acrossWay(w.points));
+    const d = [...frontLines(grid, at), ...bars].map((l) => `M${l.map(([x, z]) => `${Math.round(x)} ${Math.round(z)}`).join('L')}`).join(''); line.setAttribute('d', d); teeth.setAttribute('d', d);
   };
-  let seen: unknown = null;
+  const whole = (land?: LandId): { x: number; z: number; k: number } => { const there = land ? [land] : FRONT_PLAN.lands.map((l) => l.id).filter(known), b = boxOf(there); return { x: b.x, z: b.z, k: Math.min(view.w / (b.w + 260), view.h / (b.h + 260)) }; };
+  let seen: unknown = null, far = AFAR;
   return {
+    whole, afar: (k) => k < far,
     chart(region, n) {
       grid = { n, lo: B.minX, step: (B.maxX - B.minX) / (n - 1) }; ground.width = ground.height = n;
       const landOfCountry = new Map(FRONT_PLAN.lands.flatMap((l) => l.countries.map((c) => [REGION_IDS.indexOf(c.id as (typeof REGION_IDS)[number]) + 1, l.id] as const)));
       owner = groundsOf(grid, (i) => landOfCountry.get(region[i]!) ?? null); drawGround();
-    },
-    whole(w, hh, land) {
-      const there = land ? [land] : FRONT_PLAN.lands.map((l) => l.id).filter(known), b = boxOf(there); return { x: b.x, z: b.z, k: Math.min(w / (b.w + 260), hh / (b.h + 260)) };
     },
     refresh() {
       const f = state.front;
@@ -70,12 +72,12 @@ export function createFrontLayer(ui: Ui, sheet: HTMLElement, before: Element, pi
         m.el.classList.toggle('is-ours', ours || n.phase === 'staging'); m.el.classList.toggle('is-hot', !!n.fight);
       }
       if (seen === f.nodes) return;
-      seen = f.nodes; drawGround();
-      for (const q of lands) { const s = f.lands.find((o) => o.id === q.l.id), n = q.l.nodes.filter((d) => { const o = f.nodes.get(d.id); return o && isOurs(o); }).length, key = `${s?.mode}${n}`; if (key === q.key) continue; q.key = key; q.sub.textContent = !s || s.mode === 'far' ? 'Nobody of ours has been there' : s.mode === 'rest' ? 'Ours, and quiet' : `${n} of ${q.l.nodes.length} places ours`; q.el.className = `land__mark land__whole is-${s?.mode ?? 'far'}`; }
+      seen = f.nodes; drawGround(); far = FRONT_PLAN.lands.filter((l) => known(l.id)).length > 1 ? Math.max(AFAR, whole().k * 1.1) : AFAR;
+      for (const q of lands) { const s = f.lands.find((o) => o.id === q.l.id), n = q.l.nodes.filter((d) => { const o = f.nodes.get(d.id); return o && isOurs(o); }).length, key = `${s?.mode}${n}`; if (key === q.key) continue; q.key = key; q.sub.textContent = !s || s.mode === 'far' ? 'Nobody of ours has been there' : s.mode === 'rest' ? 'Ours, and quiet' : `${n} of ${q.l.nodes.length} places ours`; q.el.className = `land__mark land__whole is-${n === q.l.nodes.length ? 'rest' : s?.mode ?? 'far'}`; }
       for (const r of roads) { const a = f.nodes.get(r.w.a), b = f.nodes.get(r.w.b), n = (a && isOurs(a) ? 1 : 0) + (b && isOurs(b) ? 1 : 0), cls = `land__way ${n === 2 ? 'is-ours' : n === 1 ? 'is-front' : 'is-theirs'}`; if (cls !== r.cls) r.e.setAttribute('class', r.cls = cls); }
     },
     place(toX, toY, k, inside) {
-      const f = state.front, now = performance.now(), afar = k < AFAR;
+      const f = state.front, now = performance.now(), afar = k < far;
       for (const q of lands) { const x = toX(q.x), y = toY(q.z); q.el.hidden = !f || !inside(x, y) || !(afar || !known(q.l.id)); q.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }
       for (const m of marks) { const x = toX(m.d.x), y = toY(m.d.z); m.el.hidden = !f || !inside(x, y) || !known(landOf(m.d.id)); m.el.classList.toggle('is-small', afar); m.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
       const there = new Set<number>();

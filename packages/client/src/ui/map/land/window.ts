@@ -12,7 +12,7 @@ import type { Part, Ui } from '../../ui.ts';
 import { REGION_N, type Chart } from './chart.ts';
 import { drawHold, drawWar } from '../../windows/war.ts';
 import { createHoldsLayer } from './holds.ts';
-import { AFAR, createFrontLayer, drawFront, drawNode, landNear } from '../../frontline/map.ts';
+import { createFrontLayer, drawFront, drawNode, landNear } from '../../frontline/map.ts';
 import { createTownsLayer } from './settlements.ts';
 import { createFindsLayer } from './finds.ts';
 import { createDoings } from './doings.ts';
@@ -69,8 +69,8 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
   const towns = createTownsLayer(ui, sheet, fog, pins, (t) => { over = t; shown = ''; });
   const war = createHoldsLayer(ui, sheet, fog, pins, (d) => { hold = d; shown = ''; });
   let node: FrontNodeId | null = null;
-  const front = AT_HOME ? null : createFrontLayer(ui, sheet, fog, pins, (id) => { node = id; shown = ''; }, (land) => { goLand(land); });
-  const goLand = (land?: string): void => { if (!front) return; const v = front.whole(VIEW_W, VIEW_H, land); cx = v.x; cz = v.z; k = v.k; moved = true; shown = ''; };
+  const front = AT_HOME ? null : createFrontLayer(ui, sheet, fog, pins, (id) => { node = id; shown = ''; }, (land) => { goLand(land); }, { w: VIEW_W, h: VIEW_H });
+  const goLand = (land?: string): void => { if (!front) return; const v = front.whole(land); cx = v.x; cz = v.z; k = v.k; moved = true; shown = ''; };
   const goThere = (x: number, z: number): void => { cx = x; cz = z; k = Math.max(k, 0.3); moved = true; };
 
   const finds = createFindsLayer(ui, pins);
@@ -90,7 +90,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     doings.place(k, toX, toY);
     sheet.style.transform = `translate(${toX(B.minX).toFixed(1)}px,${toY(B.minZ).toFixed(1)}px) scale(${(k * PX).toFixed(5)})`;
     const inside = (x: number, y: number): boolean => x > -60 && y > -40 && x < VIEW_W + 60 && y < VIEW_H + 40;
-    for (const l of labels) { const x = toX(l.x), y = toY(l.z); l.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${Math.min(1.7, 0.78 + k * 2.4).toFixed(2)})`; l.el.classList.toggle('is-out', !inside(x, y)); l.el.style.opacity = front && k < AFAR ? '0' : k > 0.36 ? '0.35' : ''; }
+    for (const l of labels) { const x = toX(l.x), y = toY(l.z); l.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${Math.min(1.7, 0.78 + k * 2.4).toFixed(2)})`; l.el.classList.toggle('is-out', !inside(x, y)); l.el.style.opacity = front?.afar(k) ? '0' : k > 0.36 ? '0.35' : ''; }
     for (const m of marks) {
       const x = toX(m.x), y = toY(m.z), on = k >= m.from && visited.has(m.s.region) && inside(x, y);
       m.el.hidden = !on;
@@ -138,7 +138,8 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     }
     for (const s of contSites()) {
       const how = MARKS[s.kind];
-      if (!how) continue;
+      // The places of the second world are there already, by the war's own marks.
+      if (!how || (front && s.kind === 'camp')) continue;
       const el = div(`land__mark is-${s.kind}`, pins), art = div(`land__art ${how[1]}`, el), w = waystoneAt(s), p = s.kind === 'waystone' ? w : s;
       art.style.cssText = `width:${how[2]}px;height:${how[2]}px;margin:${-how[2] / 2}px`; el.hidden = true;
       marks.push({ s, el, name: s.kind === 'waystone' || s.kind === 'founding' ? null : div('land__site', el, siteName(s)), from: how[0], x: p.x, z: p.z });
@@ -179,7 +180,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     band.textContent = r ? `Levels ${r.levels[0]} to ${r.levels[1]}` : ''; band.className = `land__band ${r ? `con-${consider(r.levels[0], level)}` : ''}`;
     blurb.textContent = !r ? 'Nobody has charted it, and few who tried came back to say why.' : known ? r.blurb : 'You have not been there. The paper is blank, and whoever sold it to you was honest about that.';
     list.replaceChildren();
-    if (land) { title.textContent = land.name; band.textContent = r ? r.name : ''; band.className = 'land__band'; blurb.textContent = state.front?.lands.find((l) => l.id === land.id)?.mode === 'far' ? 'Whoever drew this part had not been there either.' : land.blurb; drawFront(ui, list, land.id, goThere, goLand); }
+    if (land) { title.textContent = land.name; band.textContent = hovered ? REGIONS[hovered].name : ''; band.className = 'land__band'; blurb.textContent = state.front?.lands.find((l) => l.id === land.id)?.mode === 'far' ? 'Whoever drew this part had not been there either.' : land.blurb; drawFront(ui, list, land.id, goThere, goLand); }
     if (!r || !known) return;
     const here = towns.list(r.id);
     if (here.length) h('h3', 'mp__h', list, { text: 'Settlements' });

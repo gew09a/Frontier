@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FRONT_PLAN, landOf } from '@frontier/shared/frontline';
-import { boxOf, frontLines, groundsOf, type Grid, type Side } from '../src/ui/frontline/theatre.ts';
+import { acrossWay, boxOf, frontLines, groundsOf, type Grid, type Side } from '../src/ui/frontline/theatre.ts';
 
 const grid: Grid = { n: 257, lo: -5120, step: 40 }, first = FRONT_PLAN.lands[0]!, second = FRONT_PLAN.lands[1]!;
 /** The first land lies south of the mountains, the second one north of them. */
@@ -20,5 +20,6 @@ describe('the front on the map', () => {
     // Every point of it is about as far from the one side as from the other.
     for (const [x, z] of lone.flat()) { const d = (ours: boolean): number => Math.min(...first.nodes.filter((n) => (n === first.nodes[0]) === ours).map((n) => Math.hypot(n.x - x, n.z - z))); expect(Math.abs(d(true) - d(false))).toBeLessThan(90); }
   });
+  it('lies across a gate where the two grounds do not touch', () => { const [a, m, b] = acrossWay(first.gates[0]!.points) as [readonly [number, number], readonly [number, number], readonly [number, number]]; expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeCloseTo(260, 0); expect(first.gates[0]!.points).toContainEqual(m); });
   it('knows how much room a land takes', () => { const b = boxOf([second.id]); for (const n of second.nodes) expect(Math.abs(n.x - b.x) <= b.w / 2 && Math.abs(n.z - b.z) <= b.h / 2).toBe(true); expect(boxOf([first.id, second.id]).h).toBeGreaterThan(b.h + 1000); });
 });
