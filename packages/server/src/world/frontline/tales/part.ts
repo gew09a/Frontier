@@ -59,7 +59,7 @@ ON_DEED.push((_zone, p, deed, node) => {
 });
 // Whoever has cleared a hall is still inside, and hears of it there.
 ON_HALL.push((_zone, p, hall) => { for (const { tale, i, goal } of openGoals(p, 'war')) if (goal.act === 'hall' && goal.hall === hall) advance(p, tale.id, i); });
-// A tear is shut, a den empty: whoever had a hand in it and has been asked for it.
+// A war gate is down, a den empty: whoever had a hand in it and has been asked for it.
 ON_TROUBLE.push((_zone, p, _kind, _stage, place) => { for (const { tale, i, goal } of openGoals(p, 'war')) if (goal.act === 'trouble' && goal.wild === place) advance(p, tale.id, i); });
 /** Metres from a bench at which one is still at work there. */
 const AT_BENCH_M = 6;

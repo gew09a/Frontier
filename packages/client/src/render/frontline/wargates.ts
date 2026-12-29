@@ -68,7 +68,7 @@ export function gateSmoke(place: string, size: number, held: number): Marvel | n
 export interface GateGround { watch(fn: (list: readonly WireTrouble[]) => void): void; cell(cx: number, cz: number): { structures: ReturnType<StructureSource['structures']>; clears: readonly { x: number; z: number; r: number }[] } }
 /** So long after a gate has begun to rise its smoke comes, ms: not before there is something for it to hang in. */
 const RISES_MS = 1500;
-export function showWargates(ground: GateGround): void {
+export function showWargates(ground: GateGround, risesMs = RISES_MS): void {
   const up = new Map<string, { look: number; held: number; soon: ReturnType<typeof setTimeout> | null }>(); let first = true;
   structureFeed.add({ id: 'war gates', reach: 900, structures: (cx, cz) => ground.cell(cx, cz).structures, clears: (cx, cz) => ground.cell(cx, cz).clears });
   ground.watch((list) => {
@@ -80,7 +80,7 @@ export function showWargates(ground: GateGround): void {
       const fresh = !u || u.look !== look; if (u?.soon) clearTimeout(u.soon);
       const show = (): void => { const m = gateSmoke(place, look, held); if (m) marvels.add(m); const h = up.get(place); if (h) h.soon = null; };
       if (fresh) { stir(place); if (u) marvels.remove(`wargate:${place}`); }
-      up.set(place, { look, held, soon: fresh && !first ? setTimeout(show, RISES_MS) : null }); if (!fresh || first) show();
+      up.set(place, { look, held, soon: fresh && !first ? setTimeout(show, risesMs) : null }); if (!fresh || first) show();
     }
     first = false;
   });

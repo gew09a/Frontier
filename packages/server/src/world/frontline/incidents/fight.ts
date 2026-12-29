@@ -1,5 +1,5 @@
 import { ENEMIES, enemyStats, regionAt, resolveCollisions, type EnemyId } from '@frontier/shared';
-import { levelOf, spotAt, stageNow, thickOf, whoIn, wildOf, type Trouble, type WildDef } from '@frontier/shared/frontline';
+import { forThem, levelOf, spotAt, stageNow, thickOf, whoIn, wildOf, type Trouble, type WildDef } from '@frontier/shared/frontline';
 import { requestState } from '../../../sim/ai/types.ts';
 import { createEnemy, type EnemyEntity, type PlayerEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity } from '../../../sim/zone.ts';
@@ -15,7 +15,7 @@ export function tendFight(h: TroubleHere, t: Trouble, l: Live, there: readonly P
   for (const e of zone.enemies.values()) {
     const mine = troubleSpawn(e.slot?.spawn);
     if (!mine || mine.trouble !== t.id || mine.part === null || e.state === 'dead') continue;
-    if (e.def.still) measure(e, s.people);
+    if (e.def.still) measure(e, s, there.length);
     if (e.hp >= e.stats.maxHp - 0.5) {
       l.hit.delete(e.id);
       // A whole post bears nobody a grudge: whoever has only grazed it is not kept out of breath by it.
@@ -35,16 +35,17 @@ export function tendFight(h: TroubleHere, t: Trouble, l: Live, there: readonly P
   if (!at) { l.pressAt = Math.max(l.pressAt, zone.now + FIRST_MS); return; }
   if (zone.now < l.pressAt) return;
   // A squad comes together or not at all: no more of them than there is room for, and never one by himself while the others wait.
-  const room = s.press.most - l.pressed.size, men = room >= Math.ceil(s.press.men / 2) ? Math.min(room, s.press.men) : 0;
+  const k = forThem(s, there.length), squad = Math.round(s.press.men * k), room = Math.round(s.press.most * k) - l.pressed.size, men = room >= Math.ceil(squad / 2) ? Math.min(room, squad) : 0;
   l.pressAt = zone.now + (men > 0 ? s.press.every : 4000);
   const at0 = Math.floor(luckOf(`${t.id}:${l.pressAt}`) * there.length);
   for (let i = 0; i < men; i++) comeOut(h, t, l, p, there[(at0 + Math.floor(i / 4)) % there.length]!, i);
 }
-/** What only stands there is as thick as the stage says, whoever comes. */
-function measure(e: EnemyEntity, people: number): void {
-  if (e.measuredFor === people) return;
-  const stats = enemyStats(e.def, e.level), maxHp = Math.round(stats.maxHp * thickOf({ people }));
-  e.stats = { ...stats, maxHp }; e.hp = maxHp; e.measuredFor = people;
+/** What only stands there is as thick as its stage wants, a little more for many; whoever comes later finds it as it is once somebody has begun. */
+function measure(e: EnemyEntity, s: { readonly people: number }, there: number): void {
+  const k = forThem(s, there), n = Math.round(k * 100);
+  if (e.measuredFor === n || (e.measuredFor > 0 && (e.hp < e.stats.maxHp || there === 0))) return;
+  const stats = enemyStats(e.def, e.level), maxHp = Math.round(stats.maxHp * thickOf(s) * k);
+  e.stats = { ...stats, maxHp }; e.hp = maxHp; e.measuredFor = n;
 }
 /** Out of the gate in rows of three, or up out of the middle where there is none, and at whoever is at work. */
 function comeOut(h: TroubleHere, t: Trouble, l: Live, p: WildDef, at: PlayerEntity, i: number): void {

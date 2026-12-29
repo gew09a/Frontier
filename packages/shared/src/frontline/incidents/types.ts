@@ -10,7 +10,7 @@ export type Harm = 'breach' | 'rob' | 'haunt';
 export interface TroublePay { deeds: number; best: number; other: number; stuff: number }
 export interface StageDef {
   /** On the map and on the board over the place, and what is to be done there. */ name: string; todo: string;
-  /** So many people it is made for: fixed, like every number of men in it. */ people: number;
+  /** The size of group it is made for. */ people: number;
   /** What has to go: each by itself. Metres right of the middle and ahead of it, and which way it looks. */ parts: { who: Who; at: readonly (readonly [x: number, z: number, yaw: number])[] };
   /** Who is about, in groups that fight together, and so far from the middle. */ guards: readonly (readonly Who[])[]; far: number;
   /** Who comes while somebody is at it: so many together, at most so many at once, and how often. */ press: { who: readonly Who[]; men: number; most: number; every: number; /** They go on coming between one part and the next: no breath before it is over. */ on?: true } | null;

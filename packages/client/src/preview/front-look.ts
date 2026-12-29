@@ -30,7 +30,7 @@ let gates = false;
 export function placeGate(s: URLSearchParams): ReturnType<typeof placeFront> {
   const want = s.get('wargate'); if (!want) return null;
   const [which = '0', stage = '0', left = '3'] = want.split(','), all = plan.wilds.filter((w) => w.kind === 'rift'), p = all.find((w) => w.id === which) ?? all[Number(which)] ?? all[0]!, look = Number(stage), n = Number(left);
-  troubleGround.set([{ id: 1, kind: 'rift', place: p.id, node: p.near, stage: look, left: n, of: 3 }]); if (!gates) { gates = true; showWargates(troubleGround); }
+  troubleGround.set([{ id: 1, kind: 'rift', place: p.id, node: p.near, stage: look, left: n, of: 3 }]); if (!gates) { gates = true; showWargates(troubleGround, 0); }
   const foes = foesAt(p, { id: 1, kind: 'rift', place: p.id, node: p.near, stage: look, alone: 0, parts: [0, 1, 2].map((i) => (i < n ? 1 : 0)), keeper: TROUBLES.rift.stages[look]!.keeper && n < 2 ? 'out' : 'none', touchedAt: null, doesAt: 0, turn: 0, by: 'land' });
   return {
     view(q) { const c = Math.cos(p.yaw), k = Math.sin(p.yaw), right = Number(q.get('right') ?? 0), ahead = Number(q.get('ahead') ?? 26); return { x: p.x + c * right + k * ahead, z: p.z - k * right + c * ahead, yaw: p.yaw + Math.PI + (Number(q.get('yaw') ?? 0) * Math.PI) / 180 }; },

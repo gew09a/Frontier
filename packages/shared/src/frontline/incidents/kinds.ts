@@ -1,8 +1,9 @@
+import { SLIGHTLY } from '../size.ts';
 import type { TroubleDef, TroubleKind } from './types.ts';
 
 /**
  * The kinds of trouble there are. A further kind is an entry here and, if somebody new is in it, a draft in foes.ts. Times are hours of play: nothing grows
- * while everybody sleeps. Numbers of men are what they are, whoever is on or stands there: a stage says for how many people it is made (`people`).
+ * while everybody sleeps. A stage is made for a group of so many (`people`), like a dungeon: who is there moves its numbers only a little (`forThem`).
  */
 const S = 1000, MIN = 60 * S, HOUR = 60 * MIN;
 /** Where the drums of a war gate stand: to its right, behind it, to its left, and which way they are beaten. */
@@ -14,7 +15,7 @@ export const TROUBLES: Readonly<Record<TroubleKind, TroubleDef>> = {
     stages: [
       { name: 'A War Gate', todo: 'Break the drums that hold it open', people: 3, parts: { who: 'front:war_drum', at: DRUMS }, guards: [['front:spear', 'front:axe', 'front:spear', 'front:slinger'], ['front:axe', 'front:spear', 'front:singer', 'front:hound']], far: 19,
         press: { who: ['front:spear', 'front:axe', 'front:hound', 'front:slinger', 'front:spear'], men: 4, most: 6, every: 40 * S }, keeper: null, does: null, until: HOUR, pays: { deeds: 160, best: 2, other: 0, stuff: 6 } },
-      { name: 'A Loud War Gate', todo: 'Break the drums, and stop whoever sings to them', people: 6, parts: { who: 'front:war_drum', at: DRUMS }, guards: [['front:spear', 'front:axe', 'front:spear', 'front:slinger', 'front:slinger'], ['front:axe', 'front:spear', 'front:singer', 'front:hound', 'front:hound'], ['front:spear', 'front:spear', 'front:axe', 'front:slinger', 'front:singer']], far: 21,
+      { name: 'A Loud War Gate', todo: 'Break the drums, and stop whoever sings to them', people: 5, parts: { who: 'front:war_drum', at: DRUMS }, guards: [['front:spear', 'front:axe', 'front:spear', 'front:slinger', 'front:slinger'], ['front:axe', 'front:spear', 'front:singer', 'front:hound', 'front:hound'], ['front:spear', 'front:spear', 'front:axe', 'front:slinger', 'front:singer']], far: 21,
         press: { who: ['front:spear', 'front:axe', 'front:spear', 'front:slinger', 'front:hound', 'front:singer'], men: 6, most: 11, every: 34 * S }, keeper: { who: 'front:gate_singer', left: 1 }, does: { harm: 'haunt', n: 1, every: 12 * MIN }, until: 35 * MIN, pays: { deeds: 280, best: 3, other: 1, stuff: 8 } },
       { name: 'A Road Through the Gate', todo: 'Break the drums, and bring down whoever leads them', friends: true, people: 10, parts: { who: 'front:war_drum', at: DRUMS }, guards: [['front:spear', 'front:axe', 'front:spear', 'front:spear', 'front:slinger', 'front:slinger'], ['front:axe', 'front:axe', 'front:spear', 'front:singer', 'front:hound', 'front:hound'], ['front:spear', 'front:spear', 'front:axe', 'front:slinger', 'front:slinger', 'front:singer'], ['front:breaker', 'front:spear', 'front:spear', 'front:axe', 'front:singer']], far: 23,
         press: { who: ['front:spear', 'front:spear', 'front:axe', 'front:slinger', 'front:axe', 'front:singer', 'front:hound', 'front:hound'], men: 8, most: 18, every: 32 * S, on: true }, keeper: { who: 'front:road_chief', left: 1 }, does: { harm: 'breach', n: 18, every: 30 * MIN }, until: null, pays: { deeds: 450, best: 5, other: 3, stuff: 12 } },
@@ -45,5 +46,7 @@ export const TROUBLE_PACE = {
   /** So many places of ours besides the one at the portal, before anything of this begins. */ nodes: 1,
 } as const;
 export const stageNow = (t: { kind: TroubleKind; stage: number }): (typeof TROUBLES)[TroubleKind]['stages'][number] => { const s = TROUBLES[t.kind].stages; return s[Math.min(t.stage, s.length - 1)]!; };
-/** So much thicker than for one person is what holds it, a drum above all: by the people the stage is made for, never by how many are there. */
+/** Of what a stage is made for, with so many people there: a little less for few, a little more for many. */
+export const forThem = (s: { readonly people: number }, there: number): number => Math.max(SLIGHTLY[0], Math.min(SLIGHTLY[1], Math.max(1, there) / s.people));
+/** So much thicker than for one person is what holds it, a drum above all. */
 export const thickOf = (s: { readonly people: number }): number => 1 + (s.people - 1) * 0.8;

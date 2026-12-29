@@ -3,7 +3,7 @@ import type { WildDef } from '../types.ts';
 
 /** What people of ours call the places of the wild, once something has begun there: on the boards, and in what one is asked to do. By the id, so that a place keeps its name. */
 const CALLED: Readonly<Partial<Record<WildDef['kind'], readonly string[]>>> = {
-  rift: ['the Drum Yard', 'the Smoking Door', 'the Short Way', 'Somebody Else\'s Gate', 'the Hide Gate', 'the Back Stairs', 'the Loud Corner', 'Where the Goats Listen'],
+  rift: ['the Drum Yard', 'the Smoking Door', 'the Short Way', 'Somebody Else\'s Gate', 'the Hide Gate', 'the Back Stairs', 'the Loud Corner', 'the Wrong Drums'],
   den: ['the Bone Room', 'the Warm Hole', 'Where the Goats Went', 'the Cellar with Teeth'],
   ruin: ['the Knocking House', 'Nine Cellars', 'the Toll of the Dead', 'the Cold Pews'],
 };

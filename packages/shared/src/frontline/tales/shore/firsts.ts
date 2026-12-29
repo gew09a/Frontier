@@ -2,7 +2,7 @@ import type { EnemyId } from '../../../data/enemies.ts';
 import type { TaleDef } from '../../../realm/tale.ts';
 import { frontMaterial } from '../../gear/materials.ts';
 import { ALWAYS, OURS, own, place, war, type Pen } from '../write.ts';
-import { BELLOWS, CACHE, COUNTRY, MEADOW, STAIR, TEAR, THRESHOLD } from './nodes.ts';
+import { BELLOWS, CACHE, COUNTRY, MEADOW, STAIR, WARGATE, THRESHOLD } from './nodes.ts';
 
 /** One for each thing one can do here besides fighting, or would walk past: whoever has done it once knows that it is there. */
 const stuff = (family: 'metal' | 'timber' | 'fibre' | 'hide', step: number, at: string): string => frontMaterial(family, step, COUNTRY[at as keyof typeof COUNTRY]).id;
@@ -79,11 +79,11 @@ export const firsts = ({ quest }: Pen): readonly TaleDef[] => [
   // ── The portal again, for whoever comes back to it ──
   quest(THRESHOLD, 'smaller_one', {
     name: 'A Smaller One', giver: 'shore:hollis', after: ['first'], open: ALWAYS, deeds: 100, goods: { potion: 4 },
-    text: 'Do you hear that? Drums. Behind us. They\'ve put up a gate, a few hundred paces from here, and it\'s only small. Ours was only small too, for about an hour.\n\nBreak the three drums. Take two friends. They come out by the squad, so count them for me.',
+    text: 'Do you hear that? Drums. Behind us. They\'ve put up a gate, not far from here. It\'s only small. So was ours, for about an hour.\n\nBreak the three drums. Take two friends. They come out by the squad, so count them for me.',
     calls: 'If one of them can play anything else, bring him here!',
     wait: 'Step back when you\'re out of breath. They wait for you. It\'s the only polite thing about them.',
     done: 'Down? Properly down? So they can do it too, only with goats and singing. Nobody sang when ours opened.\n\nThere\'ll be more of them. I\'ve started a list. Everybody here has a list.',
-    goals: [war('trouble', THRESHOLD, 'Bring down the war gate near the portal', 1, { wild: TEAR })],
+    goals: [war('trouble', THRESHOLD, 'Bring down the war gate near the portal', 1, { wild: WARGATE })],
   }),
   quest(THRESHOLD, 'keepsake', {
     name: 'Their Captains Keep Things', giver: 'front:smith', after: ['wagon'], open: ALWAYS, aside: true, deeds: 150, hard: true, goods: { [stuff('metal', 0, THRESHOLD)]: 10, potion: 3 },
