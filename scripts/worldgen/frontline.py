@@ -63,9 +63,9 @@ def beyond(g):
     return g, within
 
 
-def rock(rise):
+def rock(rise, masses=P.MASSES, core=None):
     """Rock between the places, each piece torn in its own way."""
-    for k, (line, steep, rag) in enumerate(P.MASSES):
+    for k, (line, steep, rag) in enumerate(masses):
         win, d, half, high = ridge_of(line, ((rag, 170, 100 + 9 * k), (0.5 * rag, 60, 103 + 9 * k), (0.22 * rag, 23, 106 + 9 * k)))
         p = part(win)
         crest = 1 + 0.42 * p.noise(200 + k, 110, 3) + 0.16 * p.noise(230 + k, 38, 2)
@@ -74,6 +74,8 @@ def rock(rise):
         r = 0.62 * high * (0.75 + 0.25 * crest) * smooth(half + 0.5 * wide, half - 0.5 * wide, d) + 0.46 * high * crest * np.clip(1 - d / np.maximum(half, 1), 0, 1) ** 0.8
         foot = 0.05 * high * smooth(half + 1.7 * wide + 30, half + 0.4 * wide, d) * smooth(250, 180, d - half)
         rise[win] = np.maximum(rise[win], np.maximum(r, 0) + foot)
+        if core is not None and k < len(S.BORDERS):
+            core[win] = np.maximum(core[win], np.clip(1 - d / np.maximum(half, 1), 0, 1))
     return rise
 
 
@@ -88,15 +90,22 @@ def mountains(within):
     return wall * smooth(6, -46, within)
 
 
-def countries():
-    """Whose ground is whose: the number of its country, by a ragged border."""
-    X, Z = warp(xs, zs, SEED + 400, 34, 130, 4)
-    near, who = np.full(xs.shape, 1e9, np.float32), np.zeros(xs.shape, np.uint8)
+def countries(rivers):
+    """Whose ground is whose: every country spreads from its hearts until it stands before rock, a great water or a narrow, and only there it meets the next one."""
+    from native import claim
+    walls = rock(np.zeros(xs.shape, np.float32), S.BORDERS)
+    cost = 1 + 40 * smooth(4, 14, walls)
+    for x, z in [np.array(n[1:3], float).T for n in S.NARROWS]:
+        win, d, _s, _c = Dr.lie(w, x, z, [x], 60)
+        cost[win] += 60 * smooth(14, 6, d)
+    win, d, _s, (hf,) = Dr.lie(w, rivers[0]['x'], rivers[0]['z'], [rivers[0]['half']], 60)
+    cost[win] += 6 * (d < hf + 6)
+    seeds = np.zeros(xs.shape, np.int32)
     for c, x, z in P.HEARTS:
-        d = np.hypot(X - x, Z - z)
-        k = d < near
-        near, who = np.where(k, d, near), np.where(k, P.COUNTRIES.index(c) + 1, who).astype(np.uint8)
-    return who
+        seeds[int(round((z - Z0) / CELL)), int(round((x - X0) / CELL))] = P.COUNTRIES.index(c) + 1
+    who, _d = claim(seeds, cost.astype(np.float32))
+    X, Z = warp(xs, zs, SEED + 400, 9, 90, 3)
+    return cv2.remap(who.astype(np.uint8), f32((X - X0) / CELL), f32((Z - Z0) / CELL), cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE)
 
 
 # ---------------------------------------------------------------- water
@@ -260,6 +269,17 @@ def outer(h, inland, calm, wet):
 
 # ---------------------------------------------------------------- what is made good again
 
+def closed(h, was):
+    """A wall gets gaps where one can walk up, so that the land is no maze. In the rock between two countries there is none: there it keeps the face it was drawn with."""
+    slope = lambda a: np.hypot(*np.gradient(blur(a, 5, CELL), CELL))
+    core = np.zeros(h.shape, np.float32)
+    for line, _steep, _rag in S.BORDERS:
+        win, d, half, high = ridge_of(line, ())
+        core[win] = np.maximum(core[win], smooth(half + 26, half + 10, d) * smooth(14, 24, high))
+    k = blur(core * smooth(0.95, 0.7, slope(h)) * smooth(0.95, 1.2, slope(was)), 9, CELL)
+    return h + (was - h) * np.clip(2.2 * k, 0, 1)
+
+
 def filled(h, rise, wet, inland, keep):
     """No ditch at the foot of a wall: whoever fell into one would never get out."""
     disc = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))
@@ -326,9 +346,11 @@ def make():
         win, d = lobed(x, z, [(0, 0, r), (0.7 * r * np.sin(q * 1.7), 0.7 * r * np.cos(q * 1.7), 0.6 * r)], 960 + q)
         isles[win] = np.maximum(isles[win], np.where(d < 0, -d, -7 * d))
     inland = np.maximum(coast, isles)
-    who = countries()
+    rivers = rivers_()
+    who = countries(rivers)
     g, within = beyond(ground())
-    rise = np.maximum(rock(np.zeros_like(g)), mountains(within))
+    core = np.zeros_like(g)
+    rise = np.maximum(rock(np.zeros_like(g), core=core), mountains(within))
     # A stack is what is left of a cliff.
     stack = smooth(0, 4, isles) * (coast < isles)
     top = g + rise
@@ -345,7 +367,6 @@ def make():
     for k, e in enumerate(P.EDGES):
         h = Dr.edge(w, h, dict(e, gather=0, rag=10, wild=10, sink=0.3, hang=2.5), 20 + k)
     say('coast and steps')
-    rivers = rivers_()
     clear = np.full(h.shape, 170, np.float32)
     for q, n in enumerate(NODES):
         win, d = lobed(n[1], n[2], n[5], 300 + q, 180)
@@ -358,12 +379,19 @@ def make():
     for x, z, r in [v for v in ALL_WILDS.values()] + [(l[3], l[4], l[5]) for l in S.LAKES]:
         win = box(x, z, r + 180)
         clear[win] = np.minimum(clear[win], np.hypot(xs[win] - x, zs[win] - z) - r - 16)
+    narrow = np.full(h.shape, 1e3, np.float32)
+    for x, z in [np.array(n[1:3], float).T for n in S.NARROWS]:
+        # A line of works will stand here: the ground is even, a stone's throw before and behind it.
+        win, d, _s, _c = Dr.lie(w, x, z, [x], 90)
+        narrow[win] = np.minimum(narrow[win], d)
+    clear = np.minimum(clear, narrow - 50)
     near = np.zeros(h.shape, bool)
     for r in rivers:
         win, d, _s, (hf,) = Dr.lie(w, r['x'], r['z'], [r['half']], 60)
         near[win] |= d < hf + 14
     h, keep = strewn(h, who, inland, near, clear)
     say('strewn')
+    h += (blur(h, 26, CELL) - h) * smooth(60, 30, narrow) * smooth(9, 2, rise)
     # Places: level, and nobody sees where it stops.
     calm = np.zeros_like(h)
     for q, (_id, x, z, y, _yaw, lobes) in enumerate(NODES):
@@ -382,12 +410,14 @@ def make():
     h, calm, outside, yaws = outer(h, inland, calm, wet)
     say('camps and the wild')
     hold = wet | (calm > 0.5) | (inland < 4)
-    h, _low, stands = M.crisp(w, h.astype(np.float32), hold, calm)
+    was = h.astype(np.float32)
+    h, _low, stands = M.crisp(w, was, hold, calm)
+    h = closed(h, was)
     h = M.crumbs(h, hold)
     h = filled(h, rise, wet, inland, keep)
     h = ramps(no_traps(h))
     say('walls and slopes')
-    return dict(h=h.astype(np.float32), inland=inland, calm=calm, rivers=rivers, outside=outside, yaws=yaws, wet=wet, stands=stands, rise=rise, who=who, lake=lake, lakes=lake_list)
+    return dict(h=h.astype(np.float32), inland=inland, calm=calm, rivers=rivers, outside=outside, yaws=yaws, wet=wet, stands=stands, rise=rise, core=core, who=who, lake=lake, lakes=lake_list)
 
 
 def main():

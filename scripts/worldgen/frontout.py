@@ -191,7 +191,7 @@ def write(m, say):
     pack.write(H5, maps, m['rivers'], m['roads'], sites, m['lakes'], dict(biomes=BIOMES, regions=COUNTRIES))
     write_ts(laid, m)
     feet = m['feet']
-    np.savez_compressed(os.path.join(CACHE, 'frontline.npz'), h=h, who=who, a=a, steep=steep, inland=m['inland'], feet=feet, lake=m['lake'])
+    np.savez_compressed(os.path.join(CACHE, 'frontline.npz'), h=h, who=who, a=a, steep=steep, inland=m['inland'], feet=feet, lake=m['lake'], core=m['core'])
     for r in m['ways']:
         lv = at(h, r['x'], r['z'])
         s = np.abs(np.diff(lv)) / np.maximum(np.diff(H.along(r['x'], r['z'])), 0.1)
@@ -211,6 +211,17 @@ def write(m, say):
     print(f"  land south of the mountains {(land & there).sum() * 25 / 1e6:.2f} km2, reached on foot {(walk_ & there).sum() * 25 / 1e6:.2f} km2; all lands {walk_.sum() * 25 / 1e6:.2f}; between walkable and wall (0.6 to 1.2): {100 * ((steep > 0.6) & (steep < 1.2) & land & there).sum() / (land & there).sum():.1f} %")
 
 
+def narrows(m):
+    out = []
+    for n in m['narrows']:
+        id_, a, b, way = n['id'], np.round(n['a'], 1).tolist(), np.round(n['b'], 1).tolist(), n['way']
+        l = np.hypot(b[0] - a[0], b[1] - a[1])
+        nx, nz = (b[1] - a[1]) / l * 45, -(b[0] - a[0]) / l * 45
+        side = [COUNTRIES[int(np.bincount([int(m['who'][int(round((a[1] + (b[1] - a[1]) * t + k * nz - Z0) / CELL)), int(round((a[0] + (b[0] - a[0]) * t + k * nx - X0) / CELL))]) for t in (0.3, 0.5, 0.7)]).argmax()) - 1] for k in (1, -1)]
+        out.append(f"  {{ id: '{id_}', a: [{a[0]}, {a[1]}], b: [{b[0]}, {b[1]}], between: ['{side[0]}', '{side[1]}']" + (f", way: ['{way[0]}', '{way[1]}']" if way else '') + ' },')
+    return out
+
+
 def write_ts(laid, m):
     """packages/shared/src/frontline/laid.ts: what plan.ts gives names to."""
     j = lambda v: json.dumps(v, separators=(', ', ': ')).replace('"', "'")
@@ -225,6 +236,7 @@ def write_ts(laid, m):
             + "export interface LaidWay { a: keyof typeof LAID; b: keyof typeof LAID; long: number; paved: boolean; points: readonly (readonly [x: number, z: number])[] }\nexport const LAID_WAYS: readonly LaidWay[] = [\n" + "\n".join(rows2) + "\n];\n\n"
             + "/** Which places each land has, in the order of the numbers of its nodes. A way whose ends lie in two of them is a gate. */\nexport const LAID_LANDS = { " + ", ".join(f"{l}: {j(ids)}" for l, ids in LANDS.items()) + " } as const satisfies Record<string, readonly (keyof typeof LAID)[]>;\n\n"
             + "/** Guards between the places: whose they are, and beside which road, or on a hill. */\nexport interface LaidPicket { x: number; z: number; yaw: number; r: number; near: keyof typeof LAID; way?: readonly [keyof typeof LAID, keyof typeof LAID] }\nexport const LAID_PICKETS: readonly LaidPicket[] = [\n" + "\n".join(posts) + "\n];\n\n"
+            + "/** Where the border between two countries is open: a line across the gap from rock to rock, and the road that goes through it. Beside it nobody gets into the next country on foot. */\nexport interface LaidNarrow { id: string; a: readonly [x: number, z: number]; b: readonly [x: number, z: number]; way?: readonly [keyof typeof LAID, keyof typeof LAID]; between: readonly [country: string, country: string] }\nexport const LAID_NARROWS: readonly LaidNarrow[] = [\n" + "\n".join(narrows(m)) + "\n];\n\n"
             + "/** Middle, metres of level ground round it, and for the mouth of a cave which way it looks. */\nexport const LAID_SPOTS = {\n" + "\n".join(f"  {k}: {j(p)}," for k, p in spots.items()) + "\n} as const satisfies Record<string, readonly [x: number, z: number, r: number, yaw?: number]>;\n")
     with open(os.path.join(OUT, 'src', 'frontline', 'laid.ts'), 'w') as f:
         f.write(text)
@@ -270,6 +282,9 @@ def picture(m, say):
     for k in P.PLACE:
         for x, z in m['outside'].get(k, []):
             cv2.circle(im, q(x, z), 4, (30, 30, 200), -1, cv2.LINE_AA)
+    for n in S.NARROWS:
+        cv2.line(im, q(*n[1]), q(*n[2]), (0, 0, 0), 5, cv2.LINE_AA)
+        cv2.line(im, q(*n[1]), q(*n[2]), (255, 60, 255), 2, cv2.LINE_AA)
     for p in m.get('pickets', []):
         cv2.circle(im, q(p['x'], p['z']), 6, (0, 140, 255), -1, cv2.LINE_AA)
         cv2.circle(im, q(p['x'], p['z']), 6, (0, 0, 0), 1, cv2.LINE_AA)
