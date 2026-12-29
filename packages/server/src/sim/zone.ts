@@ -157,10 +157,10 @@ export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: nu
 export const walks = (zone: Zone, x: number): CollisionWorld => (isUnder(x) ? zone.collision : zone.scramble);
 
 /** Indoors the ways are found for a slim body (shared/dungeons/nav.ts), and whoever is wider would hang at the first pillar. So they brush against things. */
-const DOORWAY_R = 0.5;
+const DOORWAY_R = 0.5, /** And between the trunks of the second world, where something the size of a house goes round its country. */ TRUNKS_R = 0.8;
 /** The ground as this one goes over it: with wings over everything, and in a cave everybody by its passages. */
 export const terrain = (zone: Zone, e: EnemyEntity): CollisionWorld => (zone.dungeon !== null || isUnder(e.move.x) ? zone.collision : zone.def.storey === undefined && hasWings(e.def) ? zone.wings : zone.scramble);
-export const girth = (zone: Zone, e: Entity): number => (zone.dungeon && e.radius > DOORWAY_R ? DOORWAY_R : e.radius);
+export const girth = (zone: Zone, e: Entity): number => (zone.dungeon && e.radius > DOORWAY_R ? DOORWAY_R : zone.front && e.radius > TRUNKS_R ? TRUNKS_R : e.radius);
 
 const over: Entity[] = [];
 /** Everybody within `r` on the map, on whichever floor of a dungeon he is. Whoever asks for a distance next asks `distance`: that one knows of heights. */

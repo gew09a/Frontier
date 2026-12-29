@@ -15,10 +15,13 @@ function walks(x: number, z: number): boolean {
   if (regionAt(x, z) === null || contSlope(x, z, 3) > STEEP || (waterAt(x, z)?.depth ?? 0) > 0.7 || hypot(x - FRONT_PLAN.portal.x, z - FRONT_PLAN.portal.z) < PORTAL_M) return false;
   return FRONT_PLAN.nodes.every((n) => hypot(n.x - x, n.z - z) > n.r + PLACE_M);
 }
+/** Something of that size goes round a wood where it can: between the trunks it gets stuck. 0: no way at all. */
+const WOOD = 5, isWood = /conifer|broadleaf|oldgrowth/;
+const dear = (x: number, z: number): number => (!walks(x, z) ? 0 : isWood.test(biomeAt(x, z)) ? WOOD : 1);
 const WAYS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]] as const;
 /** From here to there on a net of steps; null: there is no way, or a very long one. */
-function* leg(a: P, b: P, known: Map<string, boolean>): Generator<void, P[] | null> {
-  const ok = (i: number, j: number): boolean => { const k = `${i},${j}`; let v = known.get(k); if (v === undefined) known.set(k, v = walks(i * STEP, j * STEP)); return v; };
+function* leg(a: P, b: P, known: Map<string, number>): Generator<void, P[] | null> {
+  const ok = (i: number, j: number): number => { const k = `${i},${j}`; let v = known.get(k); if (v === undefined) known.set(k, v = dear(i * STEP, j * STEP)); return v; };
   const at = (p: P): [number, number] => [Math.round(p.x / STEP), Math.round(p.z / STEP)], [si, sj] = at(a), [ti, tj] = at(b), from = new Map<string, { i: number; j: number; g: number; by: string | null }>([[`${si},${sj}`, { i: si, j: sj, g: 0, by: null }]]);
   const heap: { f: number; k: string }[] = [{ f: 0, k: `${si},${sj}` }], done = new Set<string>(); let seen = known.size;
   const push = (e: { f: number; k: string }): void => { heap.push(e); let c = heap.length - 1; while (c > 0) { const q = (c - 1) >> 1; if (heap[q]!.f <= heap[c]!.f) break; [heap[q], heap[c]] = [heap[c]!, heap[q]!]; c = q; } };
@@ -29,8 +32,8 @@ function* leg(a: P, b: P, known: Map<string, boolean>): Generator<void, P[] | nu
     const o = from.get(k)!;
     if (Math.abs(o.i - ti) <= 1 && Math.abs(o.j - tj) <= 1) { const out: P[] = []; for (let q: typeof o | undefined = o; q; q = q.by === null ? undefined : from.get(q.by)) out.push({ x: q.i * STEP, z: q.j * STEP }); return out.reverse(); }
     for (const [dx, dz, c] of WAYS) {
-      const i = o.i + dx, j = o.j + dz, kk = `${i},${j}`; if (done.has(kk) || !ok(i, j)) continue;
-      const g = o.g + c, had = from.get(kk); if (had && had.g <= g) continue;
+      const i = o.i + dx, j = o.j + dz, kk = `${i},${j}`; if (done.has(kk)) continue; const by = ok(i, j); if (!by) continue;
+      const g = o.g + c * by, had = from.get(kk); if (had && had.g <= g) continue;
       from.set(kk, { i, j, g, by: k }); push({ f: g + hypot(ti - i, tj - j), k: kk });
     }
   }
@@ -38,7 +41,7 @@ function* leg(a: P, b: P, known: Map<string, boolean>): Generator<void, P[] | nu
 }
 /** Bite by bite: call it until it says it is done. Closed: the last point leads back to the first. Null when its countries have no room for one. */
 export function* layTrail(g: GreatOne): Generator<void, readonly P[] | null> {
-  const rng = mulberry32(hashString(`trail ${g.id}`)), known = new Map<string, boolean>(), spots: P[] = [];
+  const rng = mulberry32(hashString(`trail ${g.id}`)), known = new Map<string, number>(), spots: P[] = [];
   let lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
   for (const n of FRONT_PLAN.nodes) { lo = [Math.min(lo[0]!, n.x - 700), Math.min(lo[1]!, n.z - 700)]; hi = [Math.max(hi[0]!, n.x + 700), Math.max(hi[1]!, n.z + 700)]; }
   for (let k = 0; k < 9000 && spots.length < 260; k++) {

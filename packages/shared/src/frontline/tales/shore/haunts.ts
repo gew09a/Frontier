@@ -20,21 +20,21 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [{ t: 'kill', enemies: YARD, count: 8, label: 'Vhar at the sawmill', area: FELLING }],
   }),
   quest(THRESHOLD, 'saws', {
-    name: 'With the Teeth Still In', giver: 'shore:sorrel', after: ['pot'], open: ALWAYS, deeds: 50, goods: { potion: 1, [WOOD]: 4 },
+    aside: true, name: 'With the Teeth Still In', giver: 'shore:sorrel', after: ['pot'], open: ALWAYS, deeds: 50, goods: { potion: 1, [WOOD]: 4 },
     text: 'And they\'ve got my saws. Six blades. I had them made for me. They\'ve taken them out of the frames and carry them about, I don\'t want to know what for.\n\nIf you\'re in among them anyway, have a look at their belts.',
     wait: 'As long as your arm, and blue along the back. If there\'s hair in it, wipe it off. I don\'t need to know.',
     done: 'Four, five, six. That one\'s had its teeth turned round. Who does that? Who sits down of an evening and does that?\n\nNever mind. It still cuts. It only cuts angrily.',
     goals: [{ t: 'collect', from: YARD, chance: 0.6, count: 6, label: 'Silas\'s saw blades', area: FELLING }],
   }),
   quest(THRESHOLD, 'yard_hounds', {
-    name: 'Good Dogs, Bad Company', giver: 'shore:hamo', after: ['felling'], open: ALWAYS, deeds: 40, goods: { potion: 2, [HIDE]: 3 },
+    aside: true, name: 'Good Dogs, Bad Company', giver: 'shore:hamo', after: ['felling'], open: ALWAYS, deeds: 40, goods: { potion: 2, [HIDE]: 3 },
     text: 'We can\'t get a man near that yard at night. They\'ve got dogs there. They sleep all day, and they hear a boot being laced.\n\nI like dogs. I\'ve had three. I\'m asking you because I can\'t.',
     wait: 'They lie at the edges, asleep. If you go past them on your way to somebody else, they won\'t be.',
     done: 'Thank you. Don\'t tell me about it.\n\nTonight we go down and bring back what we can carry. If I hear barking I\'ll think it\'s one of mine.',
     goals: [{ t: 'kill', enemies: foe('yard_hound'), count: 4, label: 'Yard Hounds', area: FELLING }],
   }),
   quest(THRESHOLD, 'kerf', {
-    name: 'Takes a Little More Each Time', giver: 'shore:sorrel', after: ['felling'], open: ALWAYS, deeds: 90, goods: { potion: 2, [WOOD]: 6 }, gear: { slot: 'waist', ilvl: 12, rarity: 'uncommon' }, hard: true,
+    aside: true, name: 'Takes a Little More Each Time', giver: 'shore:sorrel', after: ['felling'], open: ALWAYS, deeds: 90, goods: { potion: 2, [WOOD]: 6 }, gear: { slot: 'waist', ilvl: 12, rarity: 'uncommon' }, hard: true,
     text: 'There\'s one who runs it. Kerf. That\'s what one calls the bit of wood that\'s gone after the saw\'s been through. Nobody gets it. It\'s just gone.\n\nHe asked me where I was from, very politely. My brother answered him. Go and be rude to him for me.',
     calls: 'He\'s got two before him, at the tents! See to those first!',
     wait: 'By the tents, at the back. He stands there and looks at everybody who\'s stopped working.',
@@ -43,7 +43,7 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [{ t: 'kill', enemies: foe('kerf'), count: 1, label: 'Kerf, who runs the yard', area: FELLING }],
   }),
   quest(THRESHOLD, 'followers', {
-    name: 'What Comes After the Horses', giver: 'shore:kit', after: ['muster'], open: ALWAYS, deeds: 50, goods: { potion: 2, [HIDE]: 4 },
+    aside: true, name: 'What Comes After the Horses', giver: 'shore:kit', after: ['muster'], open: ALWAYS, deeds: 50, goods: { potion: 2, [HIDE]: 4 },
     text: 'Six horses, and since we got here they all sleep standing in the middle, with their tails together. They know something.\n\nIt goes round us, every night a bit closer. Hounds, wolves, cats, I don\'t mind what you call them. Eight fewer.',
     wait: 'Anything out there with paws that looks at you first. In the wood they\'re grey, and along the shore they\'re the colour of the shore.',
     done: 'Two of them have lain down. Look at that. That one\'s snoring.\n\nThe skins are yours. I don\'t want them in here, he\'d only start again.',

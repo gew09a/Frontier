@@ -34,7 +34,7 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [{ t: 'gather', of: ['game_meat'], count: 8, label: 'Meat, off whatever has some', area: ROUND }],
   }),
   quest(THRESHOLD, 'blankets', {
-    name: 'Eleven Blankets', giver: 'front:healer', after: ['pot'], open: ALWAYS, deeds: 60, goods: { potion: 2, [HIDES[0]!]: 2 }, takes: { of: HIDES, n: 10, good: 'hides' },
+    aside: true, name: 'Eleven Blankets', giver: 'front:healer', after: ['pot'], open: ALWAYS, deeds: 60, goods: { potion: 2, [HIDES[0]!]: 2 }, takes: { of: HIDES, n: 10, good: 'hides' },
     text: 'Eleven blankets. I gave them to the ones who can\'t shout. The others sleep in rows, and turn round when somebody says turn.\n\nBring me ten hides, with the hair on. Nobody\'s died of the Vhar today. I\'d be ashamed to lose one to the weather.',
     wait: 'It comes off more easily while it\'s warm. I\'m talking about the hide.',
     done: 'That\'s ten people who\'ll wake up tomorrow and complain about the smell. I\'ve never looked forward to anything so much.\n\nKeep the next ones for yourself. I\'m short of beds as well.',
