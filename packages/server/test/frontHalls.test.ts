@@ -8,7 +8,7 @@ import type { HallsHere } from '../src/world/frontline/halls/state.ts';
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
 const load = async () => ({
   s: await import('@frontier/shared'), list: await import('../../shared/src/dungeons/list.ts'), f: await import('@frontier/shared/frontline'), check: await import('../../shared/src/dungeons/check.ts'), land: await import('../src/world/land.ts'), world: await import('../src/sim/world.ts'), tele: await import('../src/sim/teleport.ts'), death: await import('../src/sim/combat/death.ts'),
-  st: await import('../src/world/frontline/halls/state.ts'), loot: await import('../src/world/frontline/halls/loot.ts'), war: await import('../src/world/frontline/war/state.ts'), people: await import('../src/world/frontline/war/people.ts'), run: await import('../src/world/frontline/war/run.ts'), dev: await import('../src/dev/hallCommands.ts'), act: await import('../src/world/interact.ts'), party: await import('../src/world/party/parties.ts'), corpse: await import('../src/sim/combat/loot.ts'),
+  st: await import('../src/world/frontline/halls/state.ts'), loot: await import('../src/world/frontline/halls/loot.ts'), play: await import('../src/world/frontline/playing.ts'), horn: await import('../src/world/frontline/war/horn.ts'), war: await import('../src/world/frontline/war/state.ts'), people: await import('../src/world/frontline/war/people.ts'), run: await import('../src/world/frontline/war/run.ts'), dev: await import('../src/dev/hallCommands.ts'), act: await import('../src/world/interact.ts'), party: await import('../src/world/party/parties.ts'), corpse: await import('../src/sim/combat/loot.ts'),
 });
 let m: Awaited<ReturnType<typeof load>>;
 beforeAll(async () => { m = await load(); m.land.installRealLand(); }, 120_000);
@@ -126,6 +126,18 @@ describe('one of them in the land', () => {
     m.world.leaveCopy(g.world, p); expect(p.zoneId).toBe('continent'); expect(Math.hypot(p.move.x - d.at.x, p.move.z - d.at.z)).toBeLessThan(m.s.DOORSTEP_M + 1); g.step(300); expect(g.halls()).toBeDefined();
     // It is the same one behind the door as before.
     expect(g.enter()).toBe(true); expect(g.zone().dungeon).toBe(life);
+  }, 60_000);
+
+  it('whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time', () => {
+    const g = game(), { land, p, d } = g, f = m.war.warIn(land)!, at = m.f.nodeOf(f.plan, d.near); m.run.act(f, { t: 'phase', node: d.near, to: 'front' }); Object.assign(f.war.nodes[d.near], { garrison: 10 });
+    m.tele.teleportPlayer(land, p, at.yard.x, at.yard.z); g.step(3000); expect(f.war.online).toBe(1); m.horn.blowHorn(f, p); const squad = f.squads.get(p.id)!, men = squad.men.size; expect(men).toBeGreaterThan(0);
+    expect(g.enter()).toBe(true); g.step(40_000); expect(land.players.size).toBe(0); expect(f.war.online).toBe(1); expect([...m.play.playing(land)]).toEqual([{ zone: g.zone(), p }]);
+    expect(f.squads.get(p.id)).toBe(squad); expect(squad).toMatchObject({ home: false }); expect(squad.men.size).toBe(men);
+    // A window left open in there is nobody, as it is out here.
+    p.lastInputAt = -1e9; expect([...m.play.playing(land)]).toEqual([]);
+    p.outbox.length = 0; m.world.leaveCopy(g.world, p); g.step(500); expect(p.outbox.some((o) => o.t === 'squad' && o.squad?.up === men)).toBe(true); expect(squad.home).toBe(false);
+    // Their time runs on in there as well.
+    expect(g.enter()).toBe(true); squad.until = land.now + 1000; g.step(2500); expect(squad.home).toBe(true); expect(g.said().some((s) => /Their time is up/.test(s))).toBe(true);
   }, 60_000);
 
   it('to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left', () => {

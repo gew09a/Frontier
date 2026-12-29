@@ -1,5 +1,6 @@
 import { DEEDS, FRONT_PLAN, advance, aheadOf, deed, homeOf, idsOf, layout, newWar, nodeOf, say, seenOf, whereIs, wireNode, gist, type Deed, type FrontPlan, type LandDef, type News, type NodeId, type War } from '@frontier/shared/frontline';
 import { isActive } from '../../../sim/activity.ts';
+import { insideOf, playing } from '../playing.ts';
 import { grantXp } from '../../../sim/combat/progression.ts';
 import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
 import { addLife } from '../../../sim/regions.ts';
@@ -84,7 +85,7 @@ const THERE_M = 20, /** And within this of a wagon as walking with it. */ WITH_M
 function step(f: FrontWar, ms: number): void {
   const { zone, plan } = f, near: Partial<Record<NodeId, number>> = {}, acted: Partial<Record<NodeId, { foes: number; friends: number }>> = {};
   let online = 0;
-  for (const p of zone.players.values()) { if (!isActive(zone, p)) continue; online++; for (const d of plan.nodes) if (Math.hypot(p.move.x - d.x, p.move.z - d.z) < d.r + THERE_M) near[d.id] = (near[d.id] ?? 0) + 1; }
+  for (const q of playing(zone)) { online++; if (q.zone !== zone) continue; const { p } = q; for (const d of plan.nodes) if (Math.hypot(p.move.x - d.x, p.move.z - d.z) < d.r + THERE_M) near[d.id] = (near[d.id] ?? 0) + 1; }
   for (const id of idsOf(plan)) { const a = tendBanner(f, id); if (a) acted[id] = a; }
   for (const id of atTheBanner(f)) act(f, { t: 'there', convoy: id });
   for (const q of f.sites.values()) if (fightIn(f, q)) act(f, { t: 'bell', node: q.id });
@@ -134,7 +135,7 @@ const WORTH: Readonly<Record<FrontDeed, keyof typeof DEEDS>> = { camp: 'camp', c
 const LATELY_MS = 12 * 60_000;
 function reward(f: FrontWar, n: News): void {
   const give = (key: string, what: FrontDeed, node: NodeId | null, share: number): void => {
-    for (const [id, at] of f.hands.get(key) ?? []) { const p = f.zone.players.get(id); if (!p || f.zone.now - at > LATELY_MS) continue; if (share > 0) grantXp(f.zone, p, DEEDS[WORTH[what]], 'objective'); for (const tell of ON_DEED) tell(f.zone, p, what, node); }
+    for (const [id, at] of f.hands.get(key) ?? []) { const here = f.zone.players.get(id), q = here ? { zone: f.zone, p: here } : insideOf(f.zone, id); if (!q || f.zone.now - at > LATELY_MS) continue; if (share > 0) grantXp(q.zone, q.p, DEEDS[WORTH[what]], 'objective'); for (const tell of ON_DEED) tell(f.zone, q.p, what, node); }
   };
   switch (n.t) {
     case 'campFell': return give(n.node, 'camp', n.node, 0.5);

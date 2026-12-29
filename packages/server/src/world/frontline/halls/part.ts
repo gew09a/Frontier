@@ -7,6 +7,7 @@ import { setSafe } from '../../../sim/safe.ts';
 import { addEntity, setOut, type Zone } from '../../../sim/zone.ts';
 import type { Copy } from '../../instances/copies.ts';
 import { runWear } from '../gear/wear.ts';
+import { INSIDE } from '../playing.ts';
 import type { FrontPart } from '../settle.ts';
 import { STAYS_UP, act, manFell } from '../war/run.ts';
 import { warIn } from '../war/state.ts';
@@ -90,6 +91,7 @@ function run(zone: Zone): void {
 }
 
 STAYS_UP.push(staysUp);
+INSIDE.push(function* (land) { const h = hallsIn(land); if (h?.copies) for (const c of h.copies.all.values()) for (const p of c.zone.players.values()) yield { zone: c.zone, p }; });
 
 export const hallsOfTheShore: FrontPart = {
   id: 'halls',
