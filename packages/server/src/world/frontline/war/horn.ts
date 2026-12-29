@@ -4,7 +4,7 @@ import { addEntity, emitAt, removeEntity } from '../../../sim/zone.ts';
 import { nameOfPerson } from '../../settlements/people.ts';
 import { act } from './run.ts';
 import { freshSoldier, walk } from './soldiers.ts';
-import { giveRole, nearestTo, type FrontWar, type Soldier, type Squad } from './state.ts';
+import { giveRole, nearestTo, selfOf, type FrontWar, type Soldier, type Squad } from './state.ts';
 
 /**
  * The war horn (shared/src/frontline/horn.ts): some of the garrison of the nearest place of ours run to whoever has blown it, march
@@ -46,7 +46,7 @@ export function blowHorn(f: FrontWar, p: PlayerEntity): void {
   const { zone } = f, now = zone.now, had = f.squads.get(p.id);
   if (p.state === 'dead' || p.mods.stunned) return;
   if (had && !had.home) { had.home = true; had.until = now; say(p, 'They turn back.'); return; }
-  const wait = (f.hornAt.get(p.id) ?? -Infinity) - now;
+  const wait = (f.hornAt.get(selfOf(p)) ?? -Infinity) - now;
   if (wait > 0) return say(p, `Not again so soon: ${Math.ceil(wait / 1000)} seconds.`, 'error');
   if (had) return say(p, 'Yours are still on their way home.', 'error');
   const answer = hornAnswers(f.plan, (id) => { const n = f.war.nodes[id]; return { phase: n.phase, gar: Math.ceil(n.garrison - 1e-6), plots: n.plots, ring: nodeOf(f.plan, id).ring }; }, p.move.x, p.move.z);
@@ -61,7 +61,7 @@ export function blowHorn(f: FrontWar, p: PlayerEntity): void {
     f.soldiers.set(e.id, freshSoldier({ post: { x: q.x, z: q.z, yaw: q.yaw }, node: null, convoy: null, squad: p.id, aside, behind }));
     s.men.add(e.id);
   }
-  f.squads.set(p.id, s); f.hornAt.set(p.id, now + HORN.againMs);
+  f.squads.set(p.id, s); f.hornAt.set(selfOf(p), now + HORN.againMs);
   emitAt(zone, { e: 'horn', id: p.id }, p.move.x, p.move.z);
   say(p, `${answer.men} from ${home.name} have heard you.`);
 }
@@ -95,7 +95,7 @@ const shown = (f: FrontWar, s: Squad): WireSquad => { let up = 0, down = 0; for 
 export function tellSquad(f: FrontWar, p: PlayerEntity, s: Squad | null): void {
   const squad = s && shown(f, s), key = squad ? `${squad.up}/${squad.down}/${squad.home ?? ''}` : '';
   if (s) { if (s.told === key) return; s.told = key; }
-  p.outbox.push({ t: 'squad', squad, again: Math.max(0, Math.round((f.hornAt.get(p.id) ?? 0) - f.zone.now)) });
+  p.outbox.push({ t: 'squad', squad, again: Math.max(0, Math.round((f.hornAt.get(selfOf(p)) ?? 0) - f.zone.now)) });
 }
 
 /** One of them, with nobody to fight: at his man's side, or after him. */

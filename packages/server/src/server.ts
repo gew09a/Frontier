@@ -27,6 +27,7 @@ import { serveStatic } from './http/static.ts';
 import { WHOLE_WORLD, verdict, watchSlowness } from './net/slowness.ts';
 import { createGateway } from './net/gateway.ts';
 import { clientAddress } from './net/validate.ts';
+import { describeFault } from './sim/faults.ts';
 import { createLoop, type LoopStats } from './sim/loop.ts';
 import { saveAll } from './world/living.ts';
 import { openDelves } from './world/instances/entrances.ts';
@@ -265,7 +266,9 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     sendJson(res, h.ok ? 200 : 503, { ...h, interval: { mean, p95 }, machine: { work: r(m.now), best: r(m.best), times: r(m.times), kept: r(m.kept), collector: r(m.collector) } });
   });
   addFrameLog(router, { file: config.frameLog, trustProxy: config.trustProxy, server: () => { const h = health(); return { tick: h.tickMs, online: h.players }; } });
-  const council = (question: unknown): CouncilAnswer => { const ask = councilAskSchema.safeParse(question), k = cabinetIn(world.startZone); return !k ? { ok: false, reason: 'Nobody makes war in this world.' } : !ask.success ? { ok: false, reason: ask.error.issues[0]?.message ?? 'That is no question.' } : askCouncil(k, ask.data); };
+  const council = (question: unknown): CouncilAnswer => { const ask = councilAskSchema.safeParse(question), k = cabinetIn(world.startZone); return !k ? { ok: false, reason: 'Nobody makes war in this world.' } : !ask.success ? { ok: false, reason: ask.error.issues[0]?.message ?? 'That is no question.' } : answered(() => askCouncil(k, ask.data)); };
+  /** Asked from another process, where nobody catches anything (main.ts): a mistake in an answer is no reason to end a world. */
+  const answered = (ask: () => CouncilAnswer): CouncilAnswer => { try { return ask(); } catch (err) { log(`the game master could not answer: ${reason(err)}`); return { ok: false, reason: 'He cannot answer that. It stands in the server\'s log.' }; } };
   addAdminRoutes(router, {
     council: AT_HOME ? opts.neighbour?.ask ? (q) => opts.neighbour!.ask!(q) : null : (q) => Promise.resolve(council(q)),
     token: usableAdminToken(config, log), persistence, control: createWorldControl({ world, dayMs: config.dayMs, health }), dm,
@@ -287,7 +290,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     if (towns) saveTowns(towns, true);
     const war = world.zones.get('continent')?.war;
     if (war) saveWar(war, true);
-    for (const z of world.zones.values()) leaveFront(z);
+    for (const z of world.zones.values()) if (z.front) { leaveFront(z); for (const q of z.faults.splice(0)) log(describeFault(q)); }
     // Beside the saver, and never in its way: a database in trouble has more important things to store.
     await Promise.race([persistence?.parties.keep(partiesNow(world), KEEP_PLACE_MS).catch((err: unknown) => log(`parties not kept: ${reason(err)}`)), new Promise((r) => { setTimeout(r, PARTIES_MS).unref(); })]);
     const unsaved = await persistence?.close(DRAIN_MS) ?? [];

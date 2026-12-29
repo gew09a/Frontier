@@ -10,7 +10,7 @@ import { UNAVAILABLE } from '../http/errors.ts';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { describeFault, type Fault } from '../sim/faults.ts';
 import { abandonPlayer, hasUnfinished, reclaimPlayer } from '../sim/reclaim.ts';
-import { despawnPlayer, makeReady, partWith, spawnCharacter, spawnPlayer, uniqueName, zoneOf, type World } from '../sim/world.ts';
+import { despawnPlayer, lastWords, makeReady, partWith, spawnCharacter, spawnPlayer, uniqueName, zoneOf, type World } from '../sim/world.ts';
 import { forgetParty, isMuted } from '../world/party/parties.ts';
 import type { Zone } from '../sim/zone.ts';
 import { wholeWorld } from '../world/living.ts';
@@ -191,8 +191,8 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
   const depart = (player: PlayerEntity): void => {
     if (player.characterId !== null) lingering.delete(player.characterId);
     const zone = zoneOf(world, player);
-    // Someone with damaged data may not even be storable. They leave all the same.
-    try { persistence?.saver.detach(player); } catch (err) { opts.log(`the last state of ${player.name} could not be saved: ${err instanceof Error ? err.stack : String(err)}`); }
+    // Someone with damaged data may not even be storable. They leave all the same. What he has fought in is worn before it is written down for the last time (second world).
+    try { lastWords(world, player); persistence?.saver.detach(player); } catch (err) { opts.log(`the last state of ${player.name} could not be saved: ${err instanceof Error ? err.stack : String(err)}`); }
     partWith(world, player);
     despawnPlayer(zone, player);
     zone.broken.delete(player.id);

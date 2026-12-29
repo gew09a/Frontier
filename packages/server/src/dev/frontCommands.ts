@@ -46,7 +46,7 @@ export function runFrontCommand(world: World, p: PlayerEntity, cmd: FrontDevComm
         setOut(zone, { player: p, to: zone.def.id, at: { x: at[0], z: at[1], yaw: Math.atan2(d.x - at[0], d.z - at[1]) } });
         return yes(describe(f, id));
       }
-      case 'phase': act(f, { t: 'phase', node: id, to: cmd.to! }); break;
+      case 'phase': if (!cmd.to) return no('Which? enemy, contested, staging, front or pacified.'); act(f, { t: 'phase', node: id, to: cmd.to }); break;
       case 'wake': act(f, { t: 'wake', node: id, to: Math.max(0, Math.min(3, Math.round(cmd.n ?? 1))) as 0 | 1 | 2 | 3 }); return yes(`${d.name}: ${READY_WORDS[f.war.nodes[id].ready]}.`);
       case 'pitch': if (!isSeat(d)) return no('They pitch their war camp only before the main place of a land.'); act(f, { t: 'pitch', node: id }); return yes(`${d.name}: ${f.war.nodes[id].camps.length - d.camps.length} parts of a war camp stand.`);
       case 'camps': n.camps.forEach((c, camp) => { act(f, { t: 'camp', node: id, camp, worth: Math.ceil(c.men) }); }); break;

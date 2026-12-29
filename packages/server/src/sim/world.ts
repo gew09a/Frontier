@@ -217,11 +217,13 @@ export function leaveCopy(world: World, p: PlayerEntity): boolean {
   return movePlayer(world, p, to, at);
 }
 
+/** Before he is written down for the last time: what is counted beside him and not yet on him (second world: how long he has fought in his gear). */
+export function lastWords(world: World, p: PlayerEntity): void { if (!AT_HOME) wearOnLeaving(zoneOf(world, p), p); }
+
 /** Somebody leaves the world, for now or for good. Before `despawnPlayer`. */
 export function partWith(world: World, p: PlayerEntity): void {
   const zone = zoneOf(world, p);
   if (zone.dungeon) { rememberPlace(world, zone, p); zone.dungeon.left(p); }
-  if (!AT_HOME) wearOnLeaving(zone, p);
   leaveWorldParty(world, p);
 }
 

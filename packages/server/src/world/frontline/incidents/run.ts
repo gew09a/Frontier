@@ -12,7 +12,7 @@ import { emitAt, removeEntity, type SpawnSlot, type Zone } from '../../../sim/zo
 import { changePurse } from '../../purse.ts';
 import type { FrontPart } from '../settle.ts';
 import { act } from '../war/run.ts';
-import { warIn } from '../war/state.ts';
+import { together, warIn } from '../war/state.ts';
 import { tendFight } from './fight.ts';
 import { roomOf, troubleLife, troubleSpawn } from './life.ts';
 import { ON_TROUBLE, ON_TROUBLE_NEWS, setTrouble, troubleIn, type Live, type TroubleHere } from './state.ts';
@@ -79,6 +79,8 @@ function pay(h: TroubleHere, t: Trouble): void {
     o.inv = changePurse({ ...o.inv, bag: [...o.inv.bag, ...items] }, 0, goods);
     emitAt(zone, { e: 'loot', items, goods, from: 'quest' }, o.move.x, o.move.z, o.id); sendInventory(o);
     grantXp(zone, o, w.deeds, 'objective');
+    // That it is over and what he has for it are one thing: else a server that falls at the wrong moment lets him have it twice.
+    together(h.f, [o]);
     for (const tell of ON_TROUBLE) tell(zone, o, t.kind, t.stage, t.place);
   }
 }
