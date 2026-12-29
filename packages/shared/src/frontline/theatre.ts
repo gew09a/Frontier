@@ -2,7 +2,7 @@ import { landOf, type FrontPlan, type LandDef, type LandId, type NodeDef, type N
 
 /** Many lands as one plan, and whatever one may ask of it. Nobody else needs to know how many there are, or which. */
 export function theatre(lands: readonly LandDef[], start: Spot, portal: Spot): FrontPlan {
-  return { lands, start, portal, nodes: lands.flatMap((l) => l.nodes), ways: [...lands.flatMap((l) => l.ways), ...lands.flatMap((l) => l.gates)], wilds: lands.flatMap((l) => l.wilds) };
+  return { lands, start, portal, nodes: lands.flatMap((l) => l.nodes), ways: [...lands.flatMap((l) => l.ways), ...lands.flatMap((l) => l.gates)], wilds: lands.flatMap((l) => l.wilds), pickets: lands.flatMap((l) => l.pickets ?? []) };
 }
 interface Table { nodes: Map<NodeId, NodeDef>; lands: Map<LandId, LandDef>; ids: readonly NodeId[]; steps: Map<LandId, number>; ahead: Map<LandId, LandDef[]> }
 const tables = new WeakMap<FrontPlan, Table>();
