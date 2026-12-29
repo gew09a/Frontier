@@ -19,7 +19,7 @@ import { CARELESS, GOOD, INTERRUPT, answers, dodge, gap, mine, open, ready, type
  */
 const SOLO: Readonly<Record<ClassId, TreeId>> = { warrior: 'red_harvest', mage: 'cinderwright', ranger: 'deadeye' };
 export interface Who { power: number; rank: number }
-function dress(s: SimPlayer, w: Who, seed: number, tree: TreeId = SOLO[s.p.classId]): void {
+export function dress(s: SimPlayer, w: Who, seed: number, tree: TreeId = SOLO[s.p.classId]): void {
   const { p } = s, c = p.classId, role = treeOf(tree).role === 'tank' ? 'tank' as const : 'damage' as const;
   school(p, w.rank);
   // Pieces go by tens: whoever is between two of them wears some of each.
@@ -31,7 +31,7 @@ function dress(s: SimPlayer, w: Who, seed: number, tree: TreeId = SOLO[s.p.class
   refreshBuild(p); recalcStats(p); p.hp = p.stats.maxHp;
 }
 /** As in front.ts: what one does who has nobody. */
-function strike(a: Arena, s: SimPlayer, e: EnemyEntity, all: readonly EnemyEntity[], skill: Skill, friends = false): void {
+export function strike(a: Arena, s: SimPlayer, e: EnemyEntity, all: readonly EnemyEntity[], skill: Skill, friends = false): void {
   const { p } = s, range = p.classId === 'warrior' ? 2.4 : 22;
   s.face(e.id);
   if (dodge(a, s, skill)) return;
