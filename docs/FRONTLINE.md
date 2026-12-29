@@ -78,6 +78,27 @@ What stood in the country before we came. A node names a kind (`place`) and whoe
 
 **Along the roads** something small every hundred metres or so (`SIGNS` in `wayside.ts`): posts, a cairn, graves, a broken cart. A further land has them by itself.
 
+## What people wear
+
+Whoever fights here is drawn in things of his own, on the bodies there were already: `client/src/render/frontline/wear/`. The tables (`foes.ts`, the halls) still name the old Host's body, and voice, blood and icon go by that; `wear/index.ts` finds what he is drawn in, by his id, his body and his rank.
+
+| | where |
+|---|---|
+| Whose colours, light against dark first: shore, Larder, the land beyond, ours | `hues.ts` |
+| Every single piece: hides, tusks, shields, paint, weapons | `pieces.ts` |
+| The ranks, each with one thing in his outline nobody else has; captains; dogs; our soldiers | `vhar.ts`, `lords.ts`, `dogs.ts`, `ours.ts` |
+| What the server has a say in: `kit`, `<land>/<0 to 2>` or `ours/<0 to 2>`, sent where a player's clothes go (`EntityFull.gear`) | `shared/src/frontline/worn.ts` |
+
+**How much** somebody has on (0 to 2) goes by the alert and the alarm of his place when he appears; whoever is there already keeps on what he has. The Oathshield wears the colours of the land ahead, because he has marched in from there. A column wears those of the land it comes from. **Ours** go by what has been handed in at their barracks (`barracks.ts`): the camp's own; plain or good; fine or better. It is seen within a second, and wears out where one sees it.
+
+**A further land or captain needs no line here.** A land without colours in `hues.ts` gets mixed ones, a captain without an entry in `LORDS` gets his things out of the same chests by his name. Whoever wants to choose adds an entry.
+
+Rules, held by `client/test/front-wear.test.ts`: no two ranks cover more than four fifths of the same outline; ours are cold and theirs warm, on the axis that is left to whoever sees red and green alike; round hats, straight shields and the white strip are ours, horns, fur and round shields theirs; no regalia of a real people. A common soldier stays under 5300 triangles, a captain under 7100, one draw call each as for every body.
+
+In the second world whoever shoots has a sling: the old Host's quarrel is called Slingstone here and flies as a stone, with the same numbers (`FRONT_ABILITY_NAMES`).
+
+To look at them: `/preview.html?mode=continent&world=frontline&node=shore.1,enemy,0&men=0&right=-60&ahead=40&d=6&hero=0&row=front:spear(larder/2),ours.sword(ours/1)&far=8&gap=1.75&t=0.84`.
+
 ## Halls
 
 The dungeons of the second world, and what they are to the war. Inside they run by the code of the Aldermark's (docs/party.md, docs/dungeon-ground.md): private copies, parties, waking places, strength by the number of people.
