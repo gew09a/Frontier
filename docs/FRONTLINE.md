@@ -66,11 +66,17 @@ What stood in the country before we came. A node names a kind (`place`) and whoe
 | The war camp before the main place of a land, part by part | `places/answer.ts`, every number in `ANSWER` |
 | People run indoors, militia come out of the doors | `server/src/world/frontline/war/bell.ts` |
 
+**What it looks like.** What the Vhar build stands in `client/src/render/frontline/nativeKit.ts` (`vhar_hall`, `_mast`, `_post`, `_fence`, `_hide`, `_furnace`, and for a main place `_wall`, `_gate`, `_tower`, `_seat`): whole trunks, laced hides, tusks, ochre, chalk and soot. Kinds and footprints in `kinds.ts`, their lights in `nativeLit.ts`; huts are the north's `hide_hut`. Nothing with the Host's white hand belongs there. What makes a village of the houses (trodden ground, fences, posts, hides hung up) is `layouts/lived.ts`; it comes last and keeps off every door, gate, road and pair of feet. Of the huts about the middle (`close`) every other one goes when our wagons come.
+
 **Alarm.** The first step a place takes by itself: a camp of it has fallen, a neighbour is ours, or somebody fights between its houses. For the next two a party has to march there along the roads; stopped on its way, it changes nothing. Left alone for an hour and a half a place goes back a step. The step says what stands there and who lives there; how good the men in the camps are is still said by the alert (`tierAt`).
 
 **The answer.** From alert 30 on columns set out for the main place of a land out of the land ahead, by the road through the gate; each pitches a part of a war camp before its walls. Where no land lies ahead they simply come. Parts are camps like the others, numbered after those of the plan: whoever goes over `war.nodes[id].camps` must not look every one of them up in the plan.
 
 **Houses** stay whoever wins. About four in ten burn, some when their captain falls, more when our banner stands, the rest when we have it; they are mended at growth 2, looking like ours; the rest looks like theirs for ever. When they take a place back, what we had begun to build stands there burnt.
+
+**Ours, between the fixed buildings:** `layouts/settled.ts`. The first evening a fire and what came off the wagons; with a palisade cottages, a well, stalls, lamps; with stone a street of narrow fronts beside the way, sheds behind them, paving where carts turn. At the portal the way of those who came through, with what they dropped. Nothing stands between a gate and the banner.
+
+**Along the roads** something small every hundred metres or so (`SIGNS` in `wayside.ts`): posts, a cairn, graves, a broken cart. A further land has them by itself.
 
 ## Halls
 
