@@ -1,0 +1,2 @@
+/** A leaf: hands.ts, soldiers.ts and horn.ts ask each other in a circle, and words that are read while they load must not lie in it. */
+export const SOLDIERS_SAY: readonly string[] = ['I was a baker. Ask me about bread, I still know about bread.', 'They are taller than us. So were the doors at home, and we got through those.', 'If I fall over, give me half a minute. It is a system.', 'Nobody told me the banner would be this heavy.', 'We do not go back. There is no back. It makes the planning easier.'];

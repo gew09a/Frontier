@@ -7,6 +7,7 @@ import { snapshotAttacker } from '../../../sim/combat/rules.ts';
 import type { EnemyEntity, Entity, NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
 import { emitAt, removeEntity, type Zone } from '../../../sim/zone.ts';
 import { marchAlong } from './horn.ts';
+import { SOLDIERS_SAY } from './sayings.ts';
 import type { FrontWar, Soldier } from './state.ts';
 
 /**
@@ -57,7 +58,6 @@ export function walk(zone: Zone, e: NpcEntity, s: { side: number }, x: number, z
 const turn = (e: NpcEntity, yaw: number, most: number): void => { const t = Math.atan2(Math.sin(yaw - e.move.yaw), Math.cos(yaw - e.move.yaw)); e.move.yaw += Math.max(-most, Math.min(most, t)); };
 
 /** What a soldier on watch says to whoever comes by, now and then and one at a time. Nobody has to press anything for it. */
-export const SOLDIERS_SAY = ['I was a baker. Ask me about bread, I still know about bread.', 'They are taller than us. So were the doors at home, and we got through those.', 'If I fall over, give me half a minute. It is a system.', 'Nobody told me the banner would be this heavy.', 'We do not go back. There is no back. It makes the planning easier.'] as const;
 const HEARS_M = 5, FIRST_WORD_MS = 12_000, NEXT_WORD_MS = 50_000;
 const said = new WeakMap<Zone, { at: number; n: number }>();
 function remark(zone: Zone, e: NpcEntity): void {

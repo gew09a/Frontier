@@ -12,7 +12,8 @@ import { takeSpare } from '../gear/spare.ts';
 import { dressSoldiers } from './barracks.ts';
 import { blowHorn } from './horn.ts';
 import { ON_DEED, act, type FrontDeed } from './run.ts';
-import { SOLDIERS_SAY, getUp } from './soldiers.ts';
+import { SOLDIERS_SAY } from './sayings.ts';
+import { getUp } from './soldiers.ts';
 import { salvage } from './wreck.ts';
 import { lendHand, roleOf, together, warIn, type FrontWar, type Role } from './state.ts';
 
