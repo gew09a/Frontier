@@ -1,6 +1,7 @@
 import type { EnemyId } from '../../../data/enemies.ts';
 import type { TaleDef } from '../../../realm/tale.ts';
 import { frontHides } from '../../gear/materials.ts';
+import { costAt } from '../../gear/pace.ts';
 import { COUNTER } from '../outlaws.ts';
 import { ALWAYS, place, war, who, type Pen } from '../write.ts';
 import { COUNTRY, HILL, LAMP, THRESHOLD } from './nodes.ts';
@@ -42,11 +43,11 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
     page: 4, name: 'Something That Is Yours', giver: 'front:smith', after: ['blankets'], open: ALWAYS, deeds: 60, goods: { potion: 2, [IRON[0]!]: 4, [WOOD[0]!]: 4 },
     text: 'You\'ve been hitting goats with that. Did they die of it, or of boredom?\n\nIt came out of a dead man\'s cupboard. One of theirs walks through it. There\'s oak from a wreck, and iron in the rocks. Bring both, and make something that\'s meant for it.',
     calls: 'If it moves, it isn\'t iron!',
-    wait: 'Grey planks along the shore, grey lumps in the rock. Twelve and eight will do for an axe, a bow or a wand. My bench opens at the right page, it\'s the only one I\'ve got.',
+    wait: 'Grey planks along the shore, grey lumps in the rock. What I\'ve asked for does for an axe, a bow or a wand. My bench opens at the right page, it\'s the only one I\'ve got.',
     done: 'It\'s crooked. But it\'s the first thing in this whole country that\'s yours, and there\'s more in it than in everything else you\'ve got on.\n\nIt\'ll wear out. Come back when it does, and bring more iron.',
     cheers: 'Tell them who made it! No, wait! Tell them you did!',
     goals: [
-      { t: 'gather', of: WOOD, count: 12, label: 'Oak from the wreck', area: ROUND }, { t: 'gather', of: IRON, count: 8, label: 'Iron out of the rock', area: ROUND },
+      { t: 'gather', of: WOOD, count: costAt(8, 0), label: 'Oak from the wreck', area: ROUND }, { t: 'gather', of: IRON, count: costAt(4, 0), label: 'Iron out of the rock', area: ROUND },
       war('made', THRESHOLD, 'Make a weapon at the bench', 1, { stage: 1, only: 'weapon' }),
     ],
   }),

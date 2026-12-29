@@ -1,4 +1,5 @@
-import { regionAt, WORLD_ABILITIES, type AbilityDef } from '@frontier/shared';
+import { AT_HOME, regionAt, WORLD_ABILITIES, type AbilityDef } from '@frontier/shared';
+import { PACE, isOldOne, stepFor } from '@frontier/shared/frontline';
 import { NODE_REACH, givesAt, REACH_SLACK, hideOf, isGrown, takeNode, type CraftNode } from '@frontier/shared/crafts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
 import { startWork } from '../../sim/combat/playerCasts.ts';
@@ -54,8 +55,10 @@ export function finishGather(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean
 const HIDE_WAITS_MS = 25_000, BARE_MS = 2500;
 /** It has fallen: whoever had a share in it, and has shown an interest in such things, may have a hide. */
 export function leaveHides(zone: Zone, e: EnemyEntity, earners: readonly PlayerEntity[]): void {
-  if (zone.dungeon || !hideOf(e.def, e.level)) return;
-  const who = earners.filter(wantsHides).map((p) => p.id);
+  const h = zone.dungeon ? null : hideOf(e.def, e.level); if (!h) return;
+  const all = earners.filter(wantsHides), rare = AT_HOME || isOldOne(e.def.id) || e.def.rank === 'champion' || e.def.rank === 'boss';
+  // Beyond the portal two hundred of them fall in an hour, and most have been torn to rags doing it: now and then one is worth taking, for one of those who had a part in it (frontline/gear/pace.ts).
+  const who = (rare ? all : all.filter(() => zone.rng() < PACE.hide[stepFor(e.level)] / all.length)).map((p) => p.id);
   if (who.length) e.hides = new Set(who);
 }
 /** After the loot, or both would want the same key. */

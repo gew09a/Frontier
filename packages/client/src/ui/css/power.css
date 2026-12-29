@@ -19,7 +19,7 @@
 .uf--target .uf__level.pw { bottom: 4px; height: 25px; font-size: 16px; line-height: 21px; }
 .uf--target .uf__level.pw .pw__sign { width: 13px; height: 16px; }
 /* What I have just put on has made me stronger by so much. */
-.uf__gained { position: absolute; left: 50%; bottom: 24px; translate: -50% 0; padding: 2px 8px; font: 700 15px/18px var(--sans); white-space: nowrap; color: #d8ffb8; background: #2f4a1e; border: 2.5px solid var(--ink); pointer-events: none; z-index: 2; }
+.uf__gained { position: absolute; left: 50%; bottom: 34px; translate: -50% 0; padding: 2px 8px; font: 700 15px/18px var(--sans); white-space: nowrap; color: #d8ffb8; background: #2f4a1e; border: 2.5px solid var(--ink); pointer-events: none; z-index: 2; }
 .uf__gained.is-less { color: #ffd9c8; background: #5b2a22; }
 
 /* On paper, in a map or a list. */

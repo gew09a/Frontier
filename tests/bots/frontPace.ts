@@ -1,7 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { AT_HOME, CLASS_IDS, type ClassId } from '@frontier/shared';
 import { CRAFT_NODES, KNOWS_STUFF, PATTERN_LIST, billOf, givesAt, levelOf, restsMs, type MaterialDef } from '@frontier/shared/crafts';
-import { FRONT_PLAN, PACE, crudeKit, finePowerOf, frontMaterial, powerOf, stepOfStuff } from '@frontier/shared/frontline';
+import { FRONT_MATERIALS, FRONT_PLAN, LEAVES, PACE, crudeKit, finePowerOf, frontMaterial, powerOf, stepOfStuff } from '@frontier/shared/frontline';
 import { suitOf } from './suits.ts';
 
 /**
@@ -17,17 +17,19 @@ export const HOUR = {
   gathers: 0.4, hunts: 0.15, fights: 0.15,
   /** On foot, m/s, and how much longer a way is than it looks. */ run: 7, round: 1.3, /** Bending down, and looking for the next one. */ stoopS: 4,
   /** Of the time among the veins something with teeth or an axe takes so much. In the country of the second step more of it, in that of the third most, and one does not go there alone. */ bitten: [0.25, 0.35, 0.45],
-  /** Beasts with a hide on them, and men of theirs, in an hour of nothing else, for one alone or for each of a group. */ beasts: 90, men: 80,
+  /** Beasts and men of theirs in an hour of nothing else, for one alone or for each of a group: a bot in crude gear hunts 200 to 240 beasts (tests of the maker of learning in the new wild country). Two in three have a hide on them. */ beasts: 220, hides: 0.66, /** One in four is made of something himself and leaves some of it (wild/takings.ts). */ made: 0.25, men: 80,
   /** Pieces of the rarest there is, in an hour of everything: old beasts, halls, captains. Four to six on each, one of them in an hour or two (gear/did.ts TAKES). */ rarest: 2.5,
   /** So much of what comes in is of a kind one can use just then; the rest is given away or lies there. */ useful: 0.8,
 } as const;
 
 /** The countries of the first land: that is where people are for these forty hours. */
 const FIRST: ReadonlySet<string> = new Set(FRONT_PLAN.lands[0]!.countries.map((c) => c.id));
-/** Taken by somebody who does nothing else for an hour and always goes to the nearest one that is there: pieces, on average over the countries it lies in. */
+/** Where stuff of this step is at home, and lies thickest: whoever wants some goes there, and takes on the way whatever else of the step there is. */
+const HOMES = [0, 1, 2, 3].map((s) => new Set(FRONT_MATERIALS.filter((m) => m.region && FIRST.has(m.region) && stepOfStuff(m) === s).map((m) => m.region as string)));
+/** Taken by somebody who does nothing else for an hour and always goes to the nearest one that is there: pieces, on average over those countries. */
 export function walked(step: number, hours = 1): number {
   const by = new Map<string, typeof CRAFT_NODES[number][]>();
-  for (const n of CRAFT_NODES) if (stepOfStuff(n.material) === step && FIRST.has(n.country)) { const l = by.get(n.country); if (l) l.push(n); else by.set(n.country, [n]); }
+  for (const n of CRAFT_NODES) if (stepOfStuff(n.material) === step && HOMES[step]!.has(n.country)) { const l = by.get(n.country); if (l) l.push(n); else by.set(n.country, [n]); }
   let sum = 0;
   for (const l of by.values()) {
     const back = new Map<string, number>(); let t = 0, p = l[0]!;
@@ -43,7 +45,7 @@ export function walked(step: number, hours = 1): number {
 export interface Income { gathered: number; hides: number; spoils: number; all: number }
 /** Pieces of this step in an hour as people spend it. */
 export function income(step: 0 | 1 | 2): Income {
-  const gathered = HOUR.gathers * (1 - HOUR.bitten[step]) * walked(step, 3), hides = HOUR.hunts * HOUR.beasts, spoils = HOUR.fights * HOUR.men * PACE.spoils.normal.stuff * 1.5;
+  const gathered = HOUR.gathers * (1 - HOUR.bitten[step]) * walked(step, 3), hides = HOUR.hunts * HOUR.beasts * (HOUR.hides * PACE.hide[step] + HOUR.made * LEAVES.one), spoils = HOUR.fights * HOUR.men * PACE.spoils.normal.stuff * 1.5;
   return { gathered, hides, spoils, all: HOUR.useful * (gathered + hides + spoils) };
 }
 export interface Mark { hour: number; power: number; what: string }

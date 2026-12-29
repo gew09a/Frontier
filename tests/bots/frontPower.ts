@@ -65,6 +65,8 @@ export function party(who: readonly ClassId[], w: Who, foes: readonly Foe[], run
   const secs: number[] = [], left: number[] = [], lasts: number[] = [], down: number[] = []; let won = 0;
   for (let seed = 1; seed <= runs; seed++) {
     const skill = one ?? PEOPLE[seed % PEOPLE.length]!, a = createArena(emptyField(foes.map((f, i) => ({ enemy: f.id as EnemyId, x: (i % 4) * 2.6 - 4, z: Math.floor(i / 4) * -2.4, roam: 0, respawnMs: 1e9, level: strengthFor(f.power) }))), seed);
+    // Of more than seven at one person the others wait in rows, as they do over there (server sim/ai/fight.ts).
+    a.zone.front = { here: new Set() };
     const shield = (i: number): boolean => i % 5 === 0 && who[i] === 'warrior', mends = (i: number): boolean => who[i] === 'mage' && i % 5 === 1;
     const team = who.map((c, i) => { const s = a.join(c, ((i % 5) - 2) * 3.2, (shield(i) ? 14 : 20) + Math.floor(i / 5) * 2.6); dress(s, w, seed + i, shield(i) ? 'bulwark' : mends(i) ? 'hearthkeeper' : SOLO[c]); return s; });
     for (const f of foes) if (f.for) for (const e of a.zone.enemies.values()) if (e.def.id === f.id) { const k = lordScale(e.def.rank, f.for), q = enemyStats(e.def, e.level); e.stats = { ...q, maxHp: Math.round(q.maxHp * k.health), power: q.power * k.power }; e.hp = e.stats.maxHp; }

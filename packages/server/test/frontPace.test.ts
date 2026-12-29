@@ -47,7 +47,7 @@ describe('what a thing takes', () => {
   });
   it('the first weapon of every class takes oak and iron and nothing else, and what the smith asks for is enough for any of them', () => {
     const have = Object.fromEntries(TALES['tale:shore:first']!.goals.flatMap((g) => (g.t === 'gather' ? [[g.of[0]!, g.count] as const] : [])));
-    for (const id of ['woodwright:axe', 'woodwright:wand', 'woodwright:bow', 'woodwright:crossbow']) { const p = PATTERN_LIST.find((x) => x.id === id)!; expect([id, billOf(p, materialOf('wreck_oak')!, have).every((l) => l.have >= l.need)]).toEqual([id, true]); }
+    for (const id of ['woodwright:axe', 'woodwright:staff', 'woodwright:wand', 'woodwright:bow', 'woodwright:crossbow']) { const p = PATTERN_LIST.find((x) => x.id === id)!; expect([id, billOf(p, materialOf('wreck_oak')!, have).every((l) => l.have >= l.need)]).toEqual([id, true]); }
   });
 });
 
