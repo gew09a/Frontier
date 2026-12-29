@@ -8,6 +8,7 @@ import { addEntity, emitAt, removeEntity, type Zone } from '../../../sim/zone.ts
 import { ON_PITCH, changePurse, spendOn } from '../../purse.ts';
 import { isDark } from '../../vale/night.ts';
 import { did } from '../gear/did.ts';
+import { isCutOff } from '../line/part.ts';
 import { selfOf } from '../war/state.ts';
 
 /** Camps of people's own (shared/src/frontline/wild/camp.ts). They are kept in mind only: a server that starts again has forgotten them, and the way to a new one is short. */
@@ -29,7 +30,7 @@ export function pitchCamp(zone: Zone, p: PlayerEntity): void {
   const all = camps.get(zone); if (!zone.front || !all) return refuse(p, 'Not in here.');
   if (p.self.combat) return refuse(p, 'Not with that on your heels.');
   if (p.mount !== null) return refuse(p, 'Get off first.');
-  const { x, y, z } = p.move, mine = selfOf(p), why = whyNoCamp(x, z, all.filter((c) => c.owner !== mine)); if (why) return refuse(p, why);
+  const { x, y, z } = p.move, mine = selfOf(p), why = isCutOff(zone, p.move) ? 'Not behind their line. One fire, and they would be here before the water boils.' : whyNoCamp(x, z, all.filter((c) => c.owner !== mine)); if (why) return refuse(p, why);
   const bill = billOf(p); if (!bill) return refuse(p, `It takes ${OWN_CAMP.bill.hide} hides and ${OWN_CAMP.bill.timber} pieces of timber, of whatever kind.`);
   let at: ReturnType<typeof campSpots> | null = null;
   for (let i = 0; i < 12 && !at; i++) { const q = campSpots(x, z, p.move.yaw + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.52); if (levelHere(zone, q.fire.x, q.fire.z, y) && levelHere(zone, q.bed.x, q.bed.z, y)) at = q; }
@@ -92,7 +93,8 @@ export function campMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<stri
 /** In his own bed, if it is not too far; the war's own beds are asked first when they are nearer. */
 export function campWake(zone: Zone, x: number, z: number, p: PlayerEntity | null): { x: number; z: number; yaw: number } | null {
   const mine = p && camps.get(zone)?.find((c) => c.owner === selfOf(p));
-  return mine && Math.hypot(mine.x - x, mine.z - z) < OWN_CAMP.wake ? mine.wake : null;
+  // One that has come to lie behind their line still stands, but nobody wakes up in it.
+  return mine && Math.hypot(mine.x - x, mine.z - z) < OWN_CAMP.wake && !isCutOff(zone, mine) ? mine.wake : null;
 }
 
 // ── What goes on there ──────────────────────────────────────────────────────────

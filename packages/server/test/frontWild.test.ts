@@ -115,14 +115,17 @@ describe('the great ones', () => {
 
 describe('a camp of one\'s own', () => {
   const pitched = async () => {
+    const { isCutOff } = await import('../src/world/frontline/line/part.ts');
     const { consumeGood, changePurse } = await import('../src/world/purse.ts'), g = game(), { frontMaterial, whyNoCamp } = m.f; m.night.wallClock.now = () => NOON; g.step(200);
-    const at = spots().find((s) => whyNoCamp(s.x, s.z, []) === null && m.s.contSlope(s.x, s.z, 3) < 0.2)!; g.to(at.x, at.z); g.step(3000);
+    const good = spots().filter((s) => whyNoCamp(s.x, s.z, []) === null && m.s.contSlope(s.x, s.z, 3) < 0.2), at = good.find((s) => !isCutOff(g.zone, s))!, deep = good.find((s) => isCutOff(g.zone, s))!; g.to(at.x, at.z); g.step(3000);
     const say = () => { const t = g.p.outbox.flatMap((o) => (o.t === 'notice' ? [o.text] : [])); g.p.outbox.length = 0; return t; };
-    return { ...g, at, say, kit: () => consumeGood(g.zone, g.p, 'camp_kit', g.zone.now), give: (goods: Record<string, number>) => { g.p.inv = changePurse(g.p.inv, 0, goods); }, hide: frontMaterial('hide', 0, 'f_strand').id, wood: frontMaterial('timber', 0, 'f_strand').id };
+    return { ...g, at, deep, say, kit: () => consumeGood(g.zone, g.p, 'camp_kit', g.zone.now), give: (goods: Record<string, number>) => { g.p.inv = changePurse(g.p.inv, 0, goods); }, hide: frontMaterial('hide', 0, 'f_strand').id, wood: frontMaterial('timber', 0, 'f_strand').id };
   };
   it('takes hides and timber, stands outside the places, and there is one for each', async () => {
     const g = await pitched(); expect(g.p.inv.goods.camp_kit).toBe(1); g.say();
     g.kit(); expect(g.say().join()).toMatch(/It takes 6 hides and 4 pieces of timber/);
+    // Behind their line there is none to be had, whatever one has in the bag.
+    g.to(g.deep.x, g.deep.z); g.step(1500); g.say(); g.kit(); expect(g.say().join()).toMatch(/Not behind their line/); g.to(g.at.x, g.at.z); g.step(1500); g.say();
     g.give({ [g.hide]: 14, [g.wood]: 9 }); g.kit(); expect(g.p.inv.goods[g.hide]).toBe(8); expect(g.p.inv.goods[g.wood]).toBe(5); expect(g.p.inv.goods.camp_kit).toBe(1);
     const beds = () => [...g.zone.npcs.values()].filter((e) => e.wire.d === 'own_camp'); expect(beds().length).toBe(1); expect(g.p.outbox.some((o) => o.t === 'own_camp' && o.camp !== null)).toBe(true);
     g.kit(); expect(beds().length).toBe(1); expect(g.p.inv.goods[g.hide]).toBe(2);
