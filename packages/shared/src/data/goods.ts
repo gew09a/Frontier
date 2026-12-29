@@ -13,7 +13,7 @@ import { AT_HOME } from '../which.ts';
  * Everything that is carried by the handful: food, draughts, and what merchants pay a few coins for.
  * Goods stack and take no room in the bag. Money is counted in copper: 100 make a silver, 100 silver a gold.
  */
-export type GoodKind = 'food' | 'potion' | 'junk' | /** What things are made of: kept in the stores, see crafts/. */ 'material' | /** One of each is enough, and it is never used up. */ 'horse' | /** The same for a pattern nobody teaches: crafts/recipes.ts. */ 'recipe' | /** The second world: what a mark is made of (frontline/gear/marks). */ 'rare';
+export type GoodKind = /** Once one has it, one has it for good: a camp is made of other things (frontline/wild/camp.ts). */ 'camp' | 'food' | 'potion' | 'junk' | /** What things are made of: kept in the stores, see crafts/. */ 'material' | /** One of each is enough, and it is never used up. */ 'horse' | /** The same for a pattern nobody teaches: crafts/recipes.ts. */ 'recipe' | /** The second world: what a mark is made of (frontline/gear/marks). */ 'rare';
 export type GoodEffect =
   /** Over the length of the aura 'eating', as a share of full health. */
   | { t: 'eat'; share: number }
@@ -21,7 +21,9 @@ export type GoodEffect =
   | { t: 'heal'; share: number; flat: number }
   | { t: 'aura'; aura: string }
   /** Up on it, or down from it. */
-  | { t: 'ride'; body: string };
+  | { t: 'ride'; body: string }
+  /** Set up where one stands. */
+  | { t: 'pitch' };
 export interface GoodDef {
   id: string;
   name: string;
@@ -56,6 +58,7 @@ const list: GoodDef[] = [
   ...BOOKS.flatMap((b) => Object.values(b.goods)), ...FIND_GOODS, ...MATERIAL_GOODS, ...RECIPE_GOODS,
   ...(AT_HOME ? [] : RARES.map((r) => good(r.id, r.name, 'rare', r.desc, 0, 90))),
   ...(AT_HOME ? [] : FIELD_GOODS.map((g) => good(g.id, g.name, g.kind, g.desc, 0, 3, g.eat ? { t: 'eat', share: g.eat } : undefined))),
+  ...(AT_HOME ? [] : [good('camp_kit', 'Camp Kit', 'camp', 'Pegs, a pot, a flint and somebody\'s old rope. With 6 hides and 4 pieces of timber it makes a camp wherever you stand, outside the places: a fire, a bed under a hide. You rest there, cook there, and wake up there if it goes wrong nearby.', 0, 0, { t: 'pitch' })]),
 ];
 export const GOODS: Readonly<Record<string, GoodDef>> = Object.fromEntries(list.map((g) => [g.id, g]));
 export const GOOD_IDS = list.map((g) => g.id);

@@ -6,13 +6,17 @@ import type { Ui } from '../ui.ts';
 import type { TroubleLayer } from './trouble.ts';
 
 /** The great ones that are about, on the map and beside it: where people say they have seen them, not where they are to the metre. */
-const SIZE = 34;
+const SIZE = 34, BED = 24;
 const defOf = (id: string): (typeof ENEMIES)[keyof typeof ENEMIES] | undefined => ENEMIES[greatId({ id }) as keyof typeof ENEMIES];
 export function createGreatLayer(ui: Ui, pins: HTMLElement): TroubleLayer {
-  const marks = new Map<string, HTMLElement>();
+  const marks = new Map<string, HTMLElement>(); let bed: HTMLElement | null = null;
   return {
     place(toX, toY, inside) {
-      const list = ui.g.state.great;
+      const list = ui.g.state.great, mine = ui.g.state.ownCamp;
+      if (!mine) { bed?.remove(); bed = null; } else {
+        if (!bed) { bed = div('land__mark land__node land__trouble', pins); const art = div(`land__art ${iconClass('go', 'camp_kit')}`, bed), sub = div('land__now', bed); art.style.cssText = `width:${BED}px;height:${BED}px;margin:${-BED / 2}px`; sub.style.left = `${BED / 2 + 2}px`; sub.textContent = 'Your camp'; }
+        const x = toX(mine.x), y = toY(mine.z); bed.hidden = !inside(x, y); bed.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+      }
       for (const [id, el] of marks) if (!list.some((g) => g.id === id)) { el.remove(); marks.delete(id); }
       for (const g of list) {
         let el = marks.get(g.id);

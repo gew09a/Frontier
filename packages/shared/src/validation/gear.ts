@@ -17,7 +17,7 @@ export const gearMsgs = [
 ] as const;
 
 export const gearDev = [
-  z.strictObject({ k: z.literal('front'), do: z.enum(['rank', 'kit', 'arms', 'wear', 'mastery', 'chorus', 'old', 'marks', 'hour', 'great']), n: z.number().int().min(0).max(100).optional() }),
+  z.strictObject({ k: z.literal('front'), do: z.enum(['rank', 'kit', 'arms', 'wear', 'mastery', 'chorus', 'old', 'marks', 'hour', 'great', 'camp']), n: z.number().int().min(0).max(100).optional() }),
   z.strictObject({ k: z.literal('giveItem'), base: key, ilvl: z.number().int().min(1).max(60), rarity: rarity.optional() }),
   z.strictObject({ k: z.literal('giveSet'), ilvl: z.number().int().min(1).max(60), rarity, role: z.enum(['damage', 'tank', 'heal']).optional(), armor: z.enum(ARMOR_CLASSES as [ArmorClass, ...ArmorClass[]]).optional(), set: key.optional() }),
 ] as const;

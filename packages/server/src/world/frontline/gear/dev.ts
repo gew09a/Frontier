@@ -1,4 +1,4 @@
-import { BEST_STUFF, LASTS_MS, MARK_LIST, RARES, MASTER_MS, deedsFor, isCrude, kitKnown, titleOf, TOP_RANK } from '@frontier/shared/frontline';
+import { BEST_STUFF, LASTS_MS, MARK_LIST, RARES, MASTER_MS, frontMaterial, deedsFor, isCrude, kitKnown, titleOf, TOP_RANK } from '@frontier/shared/frontline';
 import { AT_HOME, ENEMIES, THINGS, type GearDevCommand, type ThingId } from '@frontier/shared';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { setDeeds } from '../../../sim/combat/progression.ts';
@@ -13,6 +13,7 @@ import { learnMark } from './marks.ts';
 import { setMastery } from './mastery.ts';
 import { writeWear } from './wear.ts';
 import { oldOnesNow } from './wild.ts';
+import { drawGuest, pitchCamp } from '../wild/camp.ts';
 import { greatNow, wakeGreat } from '../wild/great.ts';
 import { setHour, skyMsg } from '../../../dev/sky.ts';
 
@@ -25,7 +26,7 @@ function tryChorus(zone: Zone, p: PlayerEntity, helpers: number): string {
   openChorus(zone, { ...c, yaw, aim: ward.id, helpers: () => ours.map((e) => e.id), broken: () => { removeEntity(zone, ward.id); for (const e of ours) removeEntity(zone, e.id); } });
   return `Something to break, and ${helpers} who will speak along.`;
 }
-/** `/rank 5`, `/kit`, `/arms`, `/wear 20`, `/mastery 100`, `/chorus 2`, `/old 1` to 6, `/hour 23`, `/great`, `/great 1` to 6. */
+/** `/rank 5`, `/kit`, `/arms`, `/wear 20`, `/mastery 100`, `/chorus 2`, `/old 1` to 6, `/hour 23`, `/great`, `/great 1` to 6, `/camp`, `/camp 1`. */
 export function frontGear(zone: Zone, p: PlayerEntity, c: Extract<GearDevCommand, { k: 'front' }>): string {
   if (AT_HOME) return 'Only in the second world.';
   // Inside a hall there is no war and no open land, but there is somebody with a bag.
@@ -41,6 +42,8 @@ export function frontGear(zone: Zone, p: PlayerEntity, c: Extract<GearDevCommand
       const at = wakeGreat(zone, c.n - 1); if (!at) return 'It has no way yet. Wait a moment, and ask again.';
       setOut(zone, { player: p, to: zone.def.id, at: { x: at.x + 34, z: at.z, yaw: -Math.PI / 2 } }); return `${at.name}: 34 m from here.`;
     }
+    // With what it takes; `/camp 1`: and whoever would come to see the fire tonight comes now.
+    case 'camp': { if (c.n) return drawGuest(zone, p) ? 'Something has seen it.' : 'You have no camp.'; p.inv = changePurse(p.inv, 0, { [frontMaterial('hide', 0).id]: 6, [frontMaterial('timber', 0).id]: 4, game_meat: 4 }); pitchCamp(zone, p); sendInventory(p); return 'With the compliments of the house.'; }
     case 'chorus': return tryChorus(zone, p, Math.min(4, c.n ?? 1));
     case 'marks': {
       const n = Math.max(1, c.n ?? 3);

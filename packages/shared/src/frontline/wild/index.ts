@@ -4,6 +4,7 @@ export { MADE_FOR, WILD_KINDS, type WildKind } from './beasts.ts';
 export { WILD_POWER, natureOf, packsOf, wildPower, wildStrength } from './natures.ts';
 export { TILE_M, wildTile, type Ground, type WildGroup, type WildOne } from './country.ts';
 export * from './takings.ts';
+export { OWN_CAMP, campSpots, whyNoCamp, type WireOwnCamp } from './camp.ts';
 export { THE_GROUND } from './ground.ts';
 export { GREAT_ONES, GREAT_SPAN_MS, greatAbout, greatId, greatOf, type GreatOne, type WireGreat } from './great.ts';
 export { layTrail } from './trails.ts';

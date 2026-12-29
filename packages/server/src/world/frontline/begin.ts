@@ -9,6 +9,6 @@ export function beginOnTheShore(zone: Zone, p: PlayerEntity): void {
   p.skills = null;
   setDeeds(zone, p, 0);
   dressForTheWar(p);
-  p.inv = changePurse(p.inv, 0, { potion: 5, stew: 5, horse_brown: 1 });
+  p.inv = changePurse(p.inv, 0, { potion: 5, stew: 5, horse_brown: 1, camp_kit: 1 });
   p.hp = p.stats.maxHp;
 }

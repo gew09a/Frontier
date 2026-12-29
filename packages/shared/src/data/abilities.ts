@@ -48,7 +48,7 @@ const FIND_WORK = Object.fromEntries(FIND_KIND_IDS.map((k) => [`use_find_${k}`, 
 const HOW: Readonly<Record<Family, AbilityDef['fx']['cast']>> = { metal: 'mine', timber: 'hew', hide: 'flay', fibre: 'reap', herb: 'reap' };
 /** Taking materials, by family, and working at a station, by trade (crafts/). */
 const CRAFT_WORK = Object.fromEntries([...Object.entries(GATHER).map(([f, g]) => work(`use_gather_${f}`, g.doing, GATHER_MS, HOW[f as Family])), ...Object.values(TRADES).map((t) => work(`use_craft_${t.id}`, t.doing, t.ms, t.id === 'smith' ? 'forge' : 'stitch'))].map((a) => [a.id, a])) as Record<`use_gather_${Family}` | `use_craft_${TradeId}`, AbilityDef>;
-export const WORLD_ABILITIES: Readonly<Record<`use_gather_${Family}` | `use_craft_${TradeId}` | 'mount_up' | 'use_crate' | 'use_engine' | 'use_fixture' | 'use_host_fire' | 'use_host_wagon' | 'use_front_banner' | 'use_front_load' | 'use_front_help' | 'use_front_build' | 'use_front_tip' | 'use_front_burn' | 'use_front_cut' | `use_find_${FindKindId}` | `use_${ThingId}`, AbilityDef>> = {
+export const WORLD_ABILITIES: Readonly<Record<`use_gather_${Family}` | `use_craft_${TradeId}` | 'mount_up' | 'use_crate' | 'use_engine' | 'use_fixture' | 'use_host_fire' | 'use_host_wagon' | 'use_front_banner' | 'use_front_load' | 'use_front_help' | 'use_front_build' | 'use_front_tip' | 'use_front_burn' | 'use_front_cut' | 'use_camp_cook' | 'use_camp_fire' | 'use_camp_pack' | `use_find_${FindKindId}` | `use_${ThingId}`, AbilityDef>> = {
   ...THING_WORK, ...CRAFT_WORK,
   mount_up: work('mount_up', 'Getting on', RIDE.climbMs),
   /** In the holds of the Host (server/src/world/war/hands.ts). A blow in between, and it burns on. */
@@ -57,6 +57,8 @@ export const WORLD_ABILITIES: Readonly<Record<`use_gather_${Family}` | `use_craf
   use_front_banner: work('use_front_banner', 'Planting the banner', 5000), use_front_load: work('use_front_load', 'Loading', 3000), use_front_help: work('use_front_help', 'Getting him on his feet', 2500), use_front_build: work('use_front_build', 'Building', 3000),
   /** In the streets of a town of theirs (shared/src/frontline/places/streets.ts). */
   use_front_tip: work('use_front_tip', 'Tipping it over', 3000), use_front_burn: work('use_front_burn', 'Setting fire to it', 4000), use_front_cut: work('use_front_cut', 'Cutting the rope', 4000),
+  /** At a camp of one's own (server/src/world/frontline/wild/camp.ts). */
+  use_camp_cook: work('use_camp_cook', 'Turning the spit', 3500), use_camp_fire: work('use_camp_fire', 'Seeing to the fire', 1800), use_camp_pack: work('use_camp_pack', 'Packing up', 3000),
   /** Levers, wheels and chests in dungeons: how long it takes stands in the FixtureDef. */
   use_fixture: {
     id: 'use_fixture', name: 'Using', desc: '', school: 'physical', target: 'none', area: { k: 'single' }, range: 0, castMs: 2000, cooldownMs: 0, gcd: false, cost: 0,

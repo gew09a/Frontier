@@ -18,7 +18,7 @@ export type GearDevCommand =
   /** `base`: what it is (ITEM_BASES), or the id of something made by hand (UNIQUES); then the rest is ignored. */
   | { k: 'giveItem'; base: string; ilvl: number; rarity?: Rarity }
   /** The second world: a rank, the crude kit again, something to pick up in front of one's feet, wear on everything (0 to 100 percent left), or how well the weapon in hand is known (percent), or the spell of many voices with so many helpers, or to the rare beast of that number. */
-  | { k: 'front'; do: 'rank' | 'kit' | 'arms' | 'wear' | 'mastery' | 'chorus' | 'old' | 'marks' | 'hour' | 'great'; n?: number }
+  | { k: 'front'; do: 'rank' | 'kit' | 'arms' | 'wear' | 'mastery' | 'chorus' | 'old' | 'marks' | 'hour' | 'great' | 'camp'; n?: number }
   /** A whole outfit of one level and rarity, put on at once. What was worn goes into the bag, or is gone if that is full. `set`: a matching suit from SETS instead. */
   | { k: 'giveSet'; ilvl: number; rarity: Rarity; role?: GearRole; armor?: ArmorClass; set?: string };
 
