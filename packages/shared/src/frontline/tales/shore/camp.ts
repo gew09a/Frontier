@@ -41,7 +41,7 @@ export const CAMP_LIFE: readonly PersonRow[] = [
       lost: ['One loses places, and one gets them back. The trick is to remember where one put them. {place} is that way.', 'They did not take {place}. We left the door open. It is always the door.'],
       won: ['That was number seven. I have never been on this side of one before. It is very quiet over here.', 'They want me to tell the young ones how one wins. I said, ask somebody who was there.'],
     }),
-  soul('wat', 'Wat Sorrel', 'Owned a Sawmill for Nine Days', 'folk_farmer', spot(30, -16),
+  soul('sorrel', 'Silas Sorrel', 'Owned a Sawmill for Nine Days', 'folk_farmer', spot(30, -16),
     ['One can hear them from here, when the wind is right. That is my saw. I would know it anywhere, it says *sss*, and then it says *k*.', 'Nine days. I had only just stopped being afraid of it.'], {
       begun: ['{place} wants beams. Everybody wants beams. I tell them the length, and they tell me yesterday.', 'I hear they have a saw up at {place}. A big one. I am not going to ask. How big?'],
       lost: ['They are burning it, at {place}. All of it was cut to length. I had written the numbers on.', 'One builds it, and then one comes and builds it again. I have kept the drawing.'],

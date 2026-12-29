@@ -25,8 +25,8 @@ export const HAUNTS: readonly Haunt[] = [
     id: 'felling', node: 'shore.0' as NodeId, name: 'The Felling', blurb: 'A wood, until Tuesday. They want beams, and they are not asking what for.', x: -2048, z: 824, yaw: -2.915, r: 62, power: 97,
     clears: [[0, 0, 34], [-29, 14, 25], [31, 8, 25], [0, -33, 27], [2, 40, 21], [-37, -15, 20], [36, -19, 20]],
     things: [
-      ['campfire', 0, 0], ['log_pile', -14, 5, 0.1], ['log_pile', -14, 9.5, 0], ['log_pile', -19.5, 7.5, 0.05], ['log_pile', 15, 10, 1.5], ['log_pile', 19.5, 10.5, 1.55], ['log_pile', 27, 4, 1.4], ['log_pile', -33, 21, 0.7], ['log_pile', 30, 24, -0.6],
-      ['cord_wood', -9, -12, 0], ['cord_wood', -5.4, -12.2, 0.05], ['cord_wood', 11, -14, 0.2], ['cord_wood', 34, -20, 1.2], ['host_wagon', 3, 27, 0.35], ['host_wagon', -29, -1, 1.9], ['host_scaffold', -34, 4, 0.4],
+      ['campfire', 0, 0], ['log_pile', -14, 5, 0.1, 1.4], ['log_pile', -14, 9.5, 0, 1.4], ['log_pile', -19.5, 7.5, 0.05, 1.4], ['log_pile', 15, 10, 1.5, 1.4], ['log_pile', 19.5, 10.5, 1.55, 1.4], ['log_pile', 27, 4, 1.4, 1.4], ['log_pile', -33, 21, 0.7, 1.4], ['log_pile', 30, 24, -0.6, 1.4],
+      ['log_pile', -27, 27, 0.3, 1.5], ['log_pile', 12, 33, 1.2, 1.5], ['log_pile', 40, 8, 0.2, 1.4], ['log_pile', -41, -8, 1.3, 1.5], ['log_pile', -9, 41, 0.9, 1.3], ['log_pile', 25, -9, 0.8, 1.4], ['cord_wood', 41, 20, 0.5], ['cord_wood', -36, 26, 1], ['cord_wood', -9, -12, 0], ['cord_wood', -5.4, -12.2, 0.05], ['cord_wood', 11, -14, 0.2], ['cord_wood', 34, -20, 1.2], ['host_wagon', 3, 27, 0.35], ['host_wagon', -29, -1, 1.9], ['host_scaffold', -34, 4, 0.4],
       ...BLOCKS.map(([r, a], i) => ['chop_block', r, a, i * 1.3] as const),
       ['war_tent', -13, -31, 0.45], ['war_tent', 0, -36, 0], ['war_tent', 13, -31, -0.45], ['war_tent', -28, -25, 0.9], ['vhar_mast', 0, -24], ['vhar_hide', 25, -27, -0.9], ['host_rack', -7, -25, 0.3], ['host_pots', 5, -22], ['crates', 20, -19, 0.4], ['barrels', 22.5, -16.5],
       ['spike_wall', -13, 47, 0.15], ['spike_wall', 15, 46, -0.15], ['spike_wall', -38, 33, 0.7], ['spike_wall', 41, 29, -0.8], ['vhar_post', 1, 50], ['host_slag', -44, 4],

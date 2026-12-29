@@ -12,5 +12,6 @@ import { WORDS } from './words.ts';
 
 export const SHORE_BOOK: LandBook = {
   land: 'shore', thread: 'The first evening', country: COUNTRY, people: [...SHORE_PEOPLE, ...FIVE_PEOPLE], words: { ...WORDS, ...FIVE_WORDS }, first: 'first', ready: 'counted',
-  tales: (pen) => [...pages(pen), ...haunts(pen), ...thread(pen), ...firsts(pen), ...lessons(pen), ...life(pen), ...fiveLife(pen)],
+  /** The pages first, in their order, wherever they are written down. */
+  tales: (pen) => [...[...pages(pen), ...haunts(pen)].sort((a, b) => (a.page ?? 99) - (b.page ?? 99)), ...thread(pen), ...firsts(pen), ...lessons(pen), ...life(pen), ...fiveLife(pen)],
 };
