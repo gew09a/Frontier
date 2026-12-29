@@ -334,7 +334,15 @@ Measured on one machine without a graphics card, processor slowed down six times
 - One launcher, one account, two worlds, characters apart. The second world is a second process of the same program with other data (`WORLD=frontline`), its tables in a schema of their own. `npm run dev`, `dev:embedded` and `sandbox` start both (`--one-world` for one); `npm start` and the Windows package only with `SECOND_WORLD=1`.
 - The Far Shore: about 3 by 2 km, nine nodes, 14 roads. Camps, captain, banner, three waves, wagons loaded, on the road and unpacked, outposts that grow, supply, raids, nodes lost again.
 - Strength comes from gear (as today's level 12 with a crude kit to today's 19 with the best), ranks 1 to 20 bring abilities; making, wear, two weapons for each class, weapons off the battlefield.
-- **Known:** nobody has played nodes 3 to 8 with real fights; no quests yet; dens, cache, ruin and rifts are places without a purpose; no war horn, no orders of the game master; never seen on a real graphics card or under Windows.
+
+**The Crossing, second evening and night (2026-12-28 to 29).** Everything the war stands on is built once and laid out as data for each land; docs/FRONTLINE.md has all of it, "How to add a land" too.
+- Two lands (The Far Shore, nine places; The Larder, five) in one war with one front. The land behind the first is written, with people and quests of its own, but nobody has fought through it.
+- Places are villages, crossings, watch posts and a town that were there before: natives with houses, pens and paths, sleeping and waking, soldiers in ten ranks. A town is taken street by street: three stages behind the gate, then the three who command it.
+- What one does besides fighting: horn and squads, wards, wagons, building by hand, giving gear to the garrison, three halls that feed the enemy as long as nobody clears them, tears behind the lines, caches, dens, bounties, notices.
+- Gear is strength (12 to 19): made of what lies in the land, it wears out, a third comes back. Two weapons a class with abilities of their own, marks, a share of the goods of every place one has done something for.
+- The master of the game proposes, on the page /admin, and a person decides. Nothing it says reaches the war before that.
+- "While you were away" tells whoever comes back what was lost and won.
+- **Known:** measured with bots and watched by scripts; no person but the owner has played it, and he only its first form. Nobody has built what happens when all land is won. Everybody of one rank looks the same. A second account at the same time, a night with real losses, and the Larder have been seen by tests only.
 
 **A second Claude may help (2026-12-26, evening).** `CLAUDE.md` sends whoever comes to the right page: `GUEST.md` for somebody who builds one closed piece in a private repository of its own (a dungeon first), `HANDOFF.md` for whoever goes on with the whole. `scripts/guest/check.mjs` sends back every change outside the piece, here and on GitHub (`.github/workflows/guest.yml`, on pull requests against `source`; it only reads). The dungeon bots play other dungeons too (`--hall=<id>`). Nothing in the game itself has changed.
 
