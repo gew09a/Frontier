@@ -2,7 +2,7 @@ import { benchSpot, forgeSpot } from '../gear/bench.ts';
 import { hallById } from '../halls/list.ts';
 import { isPosted } from './work.ts';
 import { FRONT_PLAN } from '../plan.ts';
-import { whereIs } from '../paths.ts';
+import { linksOf, whereIs } from '../paths.ts';
 import type { NodeDef, NodeId } from '../types.ts';
 import type { TaleDef, TaleGoal } from '../../realm/tale.ts';
 import { enderOf, goalCountOf } from '../../realm/tale.ts';
@@ -11,8 +11,12 @@ import { layout, mainGate, ringAt } from '../layouts/index.ts';
 import { nextPlot } from '../lend.ts';
 import { seenOf } from '../wire.ts';
 import type { FrontTerms, WarGoal } from './terms.ts';
-import { homeOfPerson, isThere, watcherAt } from './people.ts';
-import { hasYard, isHeld, soldiersFor, standOf, type FrontNow } from './view.ts';
+import { borderOf } from '../line/index.ts';
+import { quartersOf } from '../places/quarters.ts';
+import { campNeeds } from '../war/before.ts';
+import { siegeHands, siegeSpot } from '../war/yards.ts';
+import { homeOfPerson, isThere, lookout, watcherAt } from './people.ts';
+import { hasYard, isHeld, lineBefore, picketsBy, soldiersFor, standOf, type FrontNow } from './view.ts';
 
 /** What the war has to do with quests: when one is told, what the land itself has already done of it, and when it is over. Pure: it is told how things stand. */
 type Is = (id: string) => boolean;
@@ -29,7 +33,19 @@ export function isOpen(t: TaleDef, v: FrontNow): boolean {
 /** The building it is about stands, and the war has come as far as it says and no further. */
 const hasItsTime = (f: FrontTerms, v: FrontNow): boolean => (!f.stands || (v.nodes[f.node].plots[f.stands] ?? 0) >= 1) && (!f.ours || f.ours.filter((id) => isHeld(v, id)).length >= (f.least ?? 1)) && !(f.theirs?.some((id) => isHeld(v, id)) ?? false);
 /** Whoever one is to see on the way is there, and what one is to lend a hand with is not finished. */
-const hasSense = (g: TaleGoal, v: FrontNow): boolean => (g.t === 'talk' ? g.who === undefined || isThere(g.who, v) : !(g.t === 'war' && g.act === 'build' && shownBy(g, v) > 0));
+function hasSense(g: TaleGoal, v: FrontNow): boolean {
+  if (g.t === 'talk') return g.who === undefined || isThere(g.who, v);
+  if (g.t !== 'war') return true;
+  switch (g.act) {
+    case 'build': return shownBy(g, v) === 0;
+    case 'picket': return picketsBy(v, g.node!).length > 0;
+    // Their line stands before it, and nobody has broken it just now.
+    case 'breach': { const l = lineBefore(v, g.node!); return l.length > 0 && !l.some((o) => o.open); }
+    // Our camp is marked out, or somebody could get there to do it.
+    case 'bring': { const { siege } = v.nodes[g.node!]; const l = lineBefore(v, g.node!); return siege ? siege.built < 1 : campNeeds(FRONT_PLAN, g.node!) > 0 && (l.length === 0 || l.some((o) => o.open)); }
+    default: return true;
+  }
+}
 /** Its turn has come. What came before it is behind him, or the war has gone on without it: nobody is asked to break a camp in the middle of our tents. */
 export function isTold(t: TaleDef, v: FrontNow, find: (id: string) => TaleDef | undefined, done: Is, has: Is): boolean {
   const behind = (id: string): boolean => { const a = find(id); return !a || done(id) || (!has(id) && !isOpen(a, v) && a.after.every(behind)); };
@@ -48,6 +64,9 @@ export function shownBy(g: War, v: FrontNow): number {
     case 'load': return s === 'front' || s === 'peace' || (n.load !== undefined && n.load.convoy !== null) ? all : 0;
     case 'walk': case 'ours': return s === 'front' || s === 'peace' ? all : 0;
     case 'plot': return g.plot && (n.plots[g.plot] ?? 0) >= 1 ? all : 0;
+    case 'picket': return picketsBy(v, n.id).length ? 0 : all;
+    case 'breach': return s !== 'theirs' || lineBefore(v, n.id).some((o) => o.open) ? all : 0;
+    case 'bring': return s !== 'theirs' || (n.siege?.built ?? 0) >= 1 ? all : 0;
     // Everything there has been built, by whoever's hands.
     case 'build': return isHeld(v, n.id) && nextPlot(n.plots) === null ? all : 0;
     default: return 0;
@@ -71,6 +90,11 @@ function beyond(t: TaleDef, v: FrontNow): boolean {
   return t.goals.some((g) => (g.t === 'war' && (g.act === 'trouble' ? !v.trouble.some((o) => o.place === g.wild) : g.act === 'raid' ? beaten : g.act === 'stop' && !soldiersFor(v, g.node!))) || (gone && ((g.t === 'war' && g.act === 'did' && OF_THEM.has(g.what)) || (g.t === 'kill' && g.enemies.every(isTheirs)) || (g.t === 'collect' && g.from.every(isTheirs)))));
 }
 
+/** Where the road goes through the line before a place: the way in that is open, or else the nearest to its lookout. */
+function gapTo(v: FrontNow, id: NodeId): { x: number; z: number } {
+  const l = lineBefore(v, id), from = (l.find((o) => o.open) ?? l[0])?.from, s = from && (borderOf(FRONT_PLAN, `${from}|${id}`) ?? borderOf(FRONT_PLAN, `${id}|${from}`))?.stretches.filter((q) => q.gate >= 0).sort((a, b) => Number(b.road) - Number(a.road))[0];
+  return s ? s.points[s.gate]! : lookout(id);
+}
 /** The stores of a node of ours as they stand there now: that is where things are handed in. F loads there and at the wagons themselves. */
 function thingOf(d: NodeDef, v: FrontNow, kind: 'stores' | 'wagon'): { x: number; z: number } | undefined { const { state, more } = seenOf(v.nodes[d.id]); return layout(d, state, more).things.find((q) => q.kind === kind); }
 const storesOf = (d: NodeDef, v: FrontNow): { x: number; z: number } => thingOf(d, v, 'stores') ?? d.yard;
@@ -86,6 +110,11 @@ export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }, 
     case 'captain': {
       // In a town: to the gate while a ward hangs in it, then to the stage that is fought over.
       if (n!.street && n!.cap !== 'out' && !n!.camps.some((m) => m > 0)) { if (n!.inside === 'ward') { const r = ringAt(d!), g = r.gates[mainGate(d!, r.gates)]; if (g) return at(g, 16); } if (n!.inside === 'streets') { const { state, more } = seenOf(n!), o = layout(d!, state, more).stages[Math.min(2, n!.street.won)]; if (o) return at(o, 15); } }
+      // Nobody comes out before our siege camp stands, and its rams: that is what there is to do first.
+      if (n!.inside === 'camp') return placeOfWar({ ...g, act: 'bring' }, v, from);
+      if (n!.inside === 'rams' && n!.siege) { const y = nodeDef(n!.siege.from).plots.find((p) => p.kind === 'workshop'); if (y) return at(forgeSpot(y), 5); }
+      // In any other place: quarter by quarter, the nearest that still stands.
+      if (n!.cap !== 'out' && !n!.camps.some((m) => m > 0)) { const q = nearest(quartersOf(d!).filter((_, i) => (n!.quarters?.[i] ?? 0) > 0)); if (q) return at(q, 18); }
       return n!.cap === 'out' || !n!.camps.some((m) => m > 0) ? at(d!.captain, 14) : placeOfWar({ ...g, act: 'camp' }, v, from);
     }
     case 'held': return standOf(n!) === 'theirs' ? placeOfWar({ ...g, act: 'captain' }, v, from) : at(d!.banner, 6);
@@ -99,6 +128,10 @@ export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }, 
     case 'raid': { const theirs = v.convoys.filter((c) => c.hostile || c.beset); if (!theirs.length) return null; const p = theirs.map((c) => whereIs(FRONT_PLAN, c)).reduce((a, b) => (far(b) < far(a) ? b : a)); return { x: Math.round(p.x / 4) * 4, z: Math.round(p.z / 4) * 4, r: 14 }; }
     case 'stop': { const c = soldiersFor(v, id!); if (!c) return null; const p = whereIs(FRONT_PLAN, c); return { x: Math.round(p.x / 4) * 4, z: Math.round(p.z / 4) * 4, r: 14 }; }
     case 'watch': return at(g.at!, 7);
+    case 'picket': { const p = nearest(picketsBy(v, id!)); return p ? at(p, 26) : null; }
+    case 'breach': return at(gapTo(v, id!), 24);
+    case 'bring': { const from = n!.siege?.from ?? lineBefore(v, id!).find((o) => o.open)?.from ?? lineBefore(v, id!)[0]?.from ?? linksOf(FRONT_PLAN, id!).find((o) => isHeld(v, o.to))?.to, q = from && siegeSpot(FRONT_PLAN, id!, from); return q ? at(siegeHands(q), 5) : at(gapTo(v, id!), 24); }
+    case 'defend': return at(d!.banner, 14);
     case 'spare': return at(d!.plots.find((p) => p.kind === 'barracks') ?? d!, 7);
     case 'plot': case 'build': return at(d!.plots.find((p) => p.kind === (g.plot ?? nextPlot(n!.plots))) ?? d!, 9);
     case 'give': return at(storesOf(d!, v), 6);

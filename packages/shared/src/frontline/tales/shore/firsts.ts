@@ -1,6 +1,7 @@
 import type { EnemyId } from '../../../data/enemies.ts';
 import type { TaleDef } from '../../../realm/tale.ts';
 import { frontMaterial } from '../../gear/materials.ts';
+import { FEW } from '../size.ts';
 import { ALWAYS, OURS, own, place, war, type Pen } from '../write.ts';
 import { BELLOWS, CACHE, COUNTRY, MEADOW, STAIR, WARGATE, THRESHOLD } from './nodes.ts';
 
@@ -78,7 +79,7 @@ export const firsts = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   // ── The portal again, for whoever comes back to it ──
   quest(THRESHOLD, 'smaller_one', {
-    name: 'A Smaller One', giver: 'shore:hollis', after: ['counted'], open: ALWAYS, deeds: 100, goods: { potion: 4 },
+    name: 'A Smaller One', giver: 'shore:hollis', after: ['counted'], open: ALWAYS, group: FEW, deeds: 100, goods: { potion: 4 },
     text: 'Do you hear that? Drums. Behind us. They\'ve put up a gate, not far from here. It\'s only small. So was ours, for about an hour.\n\nBreak the three drums. Take two friends. They come out by the squad, so count them for me.',
     calls: 'If one of them can play anything else, bring him here!',
     wait: 'Step back when you\'re out of breath. They wait for you. It\'s the only polite thing about them.',

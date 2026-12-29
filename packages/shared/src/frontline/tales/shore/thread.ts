@@ -20,7 +20,7 @@ export const thread = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [{ t: 'talk', label: 'Have Captain Merrow put Gull Stair on the map' }],
   }),
   quest(MEADOW, 'three_smokes', {
-    name: 'Three Smokes', giver: 'shore:wil', ender: 'front:captain', after: ['counted'], open: OURS, theirs: MIDDLE, leads: true, deeds: 150, goods: { potion: 4, stew: 4 },
+    name: 'Three Smokes', giver: 'shore:wil', ender: 'front:captain', after: ['counted'], open: OURS, theirs: MIDDLE, leads: true, group: 10, deeds: 150, goods: { potion: 4, stew: 4 },
     text: 'For once it\'s good for something, being up here. I can see three smokes. The black one\'s iron. The blue one\'s timber. The third one smells of bread.\n\nPick one. There\'s no wrong one, we\'ll need all three. When our tents are standing there, tell the captain which.',
     calls: 'I\'d take the bread! But I\'m always hungry, it\'s the length!',
     wait: 'The Bellows, Underbough or Longbridge. Whichever you take, there\'s one of ours lying in the grass in front of it.',
@@ -33,7 +33,7 @@ export const thread = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [either('smoke', 'iron', BELLOWS, 'Take the Bellows, for iron'), either('smoke', 'timber', BOUGH, 'Take Underbough, for timber'), either('smoke', 'bread', BRIDGE, 'Take Longbridge, for bread')],
   }),
   quest(THRESHOLD, 'two_gates', {
-    name: 'Two Gates in One Mountain', giver: 'front:captain', after: ['counted', 'three_smokes'], open: ALWAYS, ours: MIDDLE, least: 2, theirs: GATES, leads: true, deeds: 200, hard: true, goods: { potion: 5, stew: 5 },
+    name: 'Two Gates in One Mountain', giver: 'front:captain', after: ['counted', 'three_smokes'], open: ALWAYS, ours: MIDDLE, least: 2, theirs: GATES, leads: true, group: 5, deeds: 200, goods: { potion: 5, stew: 5 },
     text: 'I\'ve got as far as the mountain. After that the sheet\'s white again. Very white.\n\nThere are two gates in it. Windgate\'s the upper one, and it blows. Cold Lantern\'s the lower one. There\'s a light in it, and nobody lights it. One will do.',
     calls: 'If you see who lights it, don\'t wave!',
     wait: 'One of the two. When it\'s ours, come and tell me which. I\'ll keep the pen wet.',
@@ -45,8 +45,8 @@ export const thread = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [either('gate', 'wind', WINDGATE, 'Take Windgate, the upper gate'), either('gate', 'light', LANTERN, 'Take Cold Lantern, the lower gate')],
   }),
   quest(SEAT, 'one_chair', {
-    name: 'Eight Men and One Chair', giver: 'front:captain', after: ['counted', 'two_gates'], open: UNTIL_OURS, ours: GATES, least: 2, leads: true, deeds: 300, hard: true, goods: { potion: 6, stew: 6 },
-    text: 'Eight warlords and one chair. I thought it was a joke, until I saw the chair. You can see it from the pass.\n\nTake the High Seat. Not alone. Take everybody who can stand, and then everybody who says he can. I\'ll be here with the pen.',
+    name: 'Eight Men and One Chair', giver: 'front:captain', after: ['counted', 'two_gates'], open: UNTIL_OURS, ours: GATES, least: 2, leads: true, group: 20, deeds: 300, goods: { potion: 6, stew: 6 },
+    text: 'Eight warlords and one chair. I thought it was a joke, until I saw the chair.\n\nTake the High Seat. Not alone: twenty of you. Take everybody who can stand, and then everybody who says he can. I\'ll be here with the pen.',
     calls: 'And don\'t sit in it! Everybody who sits in it stays!',
     wait: 'Its camps, its gate, its three streets, and then whoever\'s in the chair. In that order. I\'ve heard of people trying another one.',
     done: 'It\'s done? It\'s done. I had a speech for this. It was a good one, it had the word DAWN in it.\n\nNever mind. Orla Ashdown is up there with a broom, and says she\'s found something. Go and see what.',

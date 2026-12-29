@@ -1,5 +1,5 @@
 import { CELL_M, INVENTORY_SIZE, PEOPLE, TALES, contSlope, enderOf, goalCountOf, resolveCollisions, taleGifts, wildGround } from '@frontier/shared';
-import { CAMP_FOLK, COUNTER, FRONT_MATERIALS, FRONT_PEOPLE, FRONT_PLAN, OLD_ONES, RARES, forgeSpot, frontNow, isOver, isThere, nodeOf, shownBy, spotOf, tellFront, whyNoCamp, wireConvoys, type NodeId } from '@frontier/shared/frontline';
+import { CAMP_FOLK, COUNTER, FRONT_MATERIALS, FRONT_PEOPLE, FRONT_PLAN, OLD_ONES, RARES, forgeSpot, frontNow, isOver, isThere, nodeOf, shownBy, spotOf, tellFront, tellLines, tellPickets, whyNoCamp, wireConvoys, wireLines, wirePickets, picketsBy, picketsRound, type NodeId } from '@frontier/shared/frontline';
 import { CRAFT_NODES, isGrown, nextToMake, shortOf } from '@frontier/shared/crafts';
 import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';
 import { addLife, stir, type CellFigure } from '../../../sim/regions.ts';
@@ -53,13 +53,15 @@ function tendPeople(zone: Zone, t: Told): void {
 }
 
 // ── What counts ─────────────────────────────────────────────────────────────────
-const COUNTS: Readonly<Record<FrontDeed, readonly string[]>> = { camp: ['camp'], captain: ['captain'], held: ['held'], escort: ['walk'], front: ['ours'], beaten: ['raid'], stopped: ['stop'], load: ['load'], build: ['build'], give: ['give'], spare: ['spare'], help: [], picket: [], defended: [], ward: [] };
+const COUNTS: Readonly<Record<FrontDeed, readonly string[]>> = { camp: ['camp'], captain: ['captain'], held: ['held'], escort: ['walk'], front: ['ours'], beaten: ['raid'], stopped: ['stop'], load: ['load'], build: ['build'], give: ['give', 'bring'], spare: ['spare'], help: [], picket: ['picket'], defended: ['defend'], ward: [], breach: ['breach'] };
 function credit(p: PlayerEntity, acts: readonly string[], here: (node: NodeId | undefined) => boolean): void {
   for (const { tale, i, goal } of openGoals(p, 'war')) if (acts.includes(goal.act) && here(goal.node)) advance(p, tale.id, i);
 }
 ON_DEED.push((_zone, p, deed, node) => {
   // Wagons are loaded in one place for another.
   if (deed === 'load') { const v = frontNow(); return credit(p, COUNTS.load, (g) => g === undefined || v.nodes[g].load?.from === node); }
+  // A picket belongs to the places at both ends of its road.
+  if (deed === 'picket') return credit(p, COUNTS.picket, (g) => g === undefined || picketsRound(FRONT_PLAN, g).some((q) => q.id === node));
   credit(p, COUNTS[deed], (g) => g === undefined || g === node);
 });
 // Whoever has cleared a hall is still inside, and hears of it there.
@@ -92,6 +94,12 @@ const isMarked = (p: PlayerEntity): boolean => p.inv.bag.some((o) => o.mark) || 
 // The old beasts are somewhere else every hour, and whoever is sent after one is told where.
 NOW_AT.push((zone, g) => { const at = zone.front && g.t === 'kill' && g.enemies.length === 1 ? whereOld(zone, g.enemies[0]!) : null; return at && { x: at.x, z: at.z, r: LAIR_M }; });
 const LAIR_M = 24;
+// Of theirs, whoever they are: first where a few of them sit beside a road, and only then where many do.
+NOW_AT.push((zone, g, from) => {
+  if (!zone.front || g.t !== 'kill' || !g.enemies.includes('front:spear' as never)) return null;
+  const id = FRONT_PLAN.nodes.find((n) => g.area.startsWith(`front:${n.id}_`))?.id, l = id ? [...picketsBy(frontNow(), id)] : []; if (!l.length) return null;
+  const far = (o: { x: number; z: number }): number => Math.hypot(o.x - from.x, o.z - from.z), p = l.reduce((a, b) => (far(b) < far(a) ? b : a)); return { x: Math.round(p.x), z: Math.round(p.z), r: 26 };
+});
 // Whoever is to make something and is short of the stuff: to where it lies, and not to a bench that can do nothing for him.
 NOW_AT.push((zone, g, from, p) => {
   if (!zone.front || g.t !== 'war' || g.act !== 'made' || g.plot || !p) return null;
@@ -164,4 +172,4 @@ type Meta = Record<string, string | number | boolean | null>;
 const ghosts = new WeakMap<Meta, Meta>();
 /** The same object for the same answer, because snapshots compare by reference. */
 const hangs = (m: Meta): Meta => { let g = ghosts.get(m); if (!g) ghosts.set(m, g = { ...m, ghost: true }); return g; };
-function look(zone: Zone): void { const f = warIn(zone); if (f) tellFront([...f.sites.values()].map((s) => s.wire), wireConvoys(f.war)); }
+function look(zone: Zone): void { const f = warIn(zone); if (!f) return; tellPickets(wirePickets(f.plan, f.war)); tellLines(f.war.line ? wireLines(f.plan, f.war.line, f.war.now) : []); tellFront([...f.sites.values()].map((s) => s.wire), wireConvoys(f.war)); }

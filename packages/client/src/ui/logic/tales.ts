@@ -4,7 +4,7 @@ import {
   type ClassId, type InventoryState, type PersonId, type PlaceId, type RegionId, type TaleDef, type TaleGoal, type TaleOffer, type WireTale,
 } from '@frontier/shared';
 import { nextToMake, shortOf } from '@frontier/shared/crafts';
-import { frontNow, isThere } from '@frontier/shared/frontline';
+import { frontNow, isForUs, isThere } from '@frontier/shared/frontline';
 import type { Goal } from './quests.ts';
 
 export type TaleStatus = TaleOffer['status'];
@@ -114,7 +114,7 @@ export const isOverMyHead = (t: { readonly d: Pick<TaleDef, 'level'>; readonly r
 /** So many levels above it somebody alone can do what is meant for two and more; and a camp of the Host, with ten men and a captain in it, or a dungeon. */
 const ABOVE = 2, ABOVE_HOST = 4;
 /** Better with a friend, and I am alone: it waits in the log like what is over my head. Whoever wants to go all the same says so, and the arrow goes with him. A page of the thread is never put off for being hard: the story leads there. In the second world the war does: only what is told by the way waits. */
-export const waitsForFriends = (t: { readonly d: Pick<TaleDef, 'level' | 'goals' | 'group' | 'hard' | 'page' | 'front'>; readonly ready: boolean }, level: number, alone: boolean): boolean => alone && !t.ready && (!t.d.front || t.d.front.aside === true) && level < t.d.level + (t.d.goals.some((g) => g.t === 'hold' || ('inside' in g && g.inside !== undefined)) ? ABOVE_HOST : (t.d.group ?? 1) > 1 || (t.d.hard && !t.d.page) ? ABOVE : -Infinity);
+export const waitsForFriends = (t: { readonly d: Pick<TaleDef, 'level' | 'goals' | 'group' | 'hard' | 'page' | 'front'>; readonly ready: boolean }, level: number, alone: boolean, /** So many are with me, myself included: the second world says for how many a thing is. */ us = alone ? 1 : 2): boolean => (t.d.front && !t.ready && !isForUs(t.d.group, us)) || alone && !t.ready && (!t.d.front || t.d.front.aside === true) && level < t.d.level + (t.d.goals.some((g) => g.t === 'hold' || ('inside' in g && g.inside !== undefined)) ? ABOVE_HOST : (t.d.group ?? 1) > 1 || (t.d.hard && !t.d.page) ? ABOVE : -Infinity);
 /** The page of the bounds, or of the thread of this country, that somebody has ready for me, and who that is. Null: I have it already, or there is work to be done first. */
 export function openPage(me: TaleLog, level: number, country: RegionId | null = null): TaleDef | null {
   const pages = pagesOf(country); if (pages.length === 0) return null;

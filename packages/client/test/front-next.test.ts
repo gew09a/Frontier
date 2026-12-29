@@ -22,7 +22,10 @@ describe('whom the arrow leads to on the Far Shore', () => {
   });
   it('is nobody while there is something in hand', () => {
     const done = new Set(m.f.FRONT_TALES.filter((t) => t.page !== undefined).map((t) => t.id));
-    expect(m.next({ log: [{ id: 'tale:shore:camps_2', status: 'active', parts: [0], goals: [] }], done }, 'warrior', 0, 0)).toBeNull();
+    const log = [{ id: 'tale:shore:camps_2', status: 'active' as const, parts: [0], goals: [] }];
+    // What is made for ten can wait until there are some of us: whoever is alone is led to something else meanwhile.
+    expect(m.next({ log, done }, 'warrior', 0, 0, 5)).toBeNull(); const alone = m.next({ log, done }, 'warrior', 0, 0)!; expect(m.f.isForUs(alone.group, 1)).toBe(true);
+    expect(m.next({ log: [{ ...log[0]!, id: 'tale:shore:picket_2' }], done }, 'warrior', 0, 0)).toBeNull();
   });
   it('says that whoever is to hear of it is still getting down from the wagon, and whoever has nothing more to do with it names him', () => {
     const d = m.s.TALES['tale:shore:wagon_1' as keyof typeof m.s.TALES]!, w = { id: d.id, status: 'ready' as const, parts: [5, 1], goals: [] }, plan = m.f.FRONT_PLAN, id = 'shore.1' as const, wire = m.f.frontNow().nodes[id];
@@ -35,9 +38,14 @@ describe('whom the arrow leads to on the Far Shore', () => {
     const d = m.s.TALES['tale:shore:three_smokes' as keyof typeof m.s.TALES]!, w = { id: d.id, status: 'active' as const, parts: [0, 0, 0], goals: [] }, said = m.t.taleTask(w, d, 'ranger', 2);
     expect(said).toBe('Whichever you like: take Longbridge, for bread, or take the Bellows, for iron, or take Underbough, for timber');
   });
-  it('puts off for friends only what is told by the way: whoever has broken the camps alone is led to their captain', () => {
+  it('puts off what is made for more than there are of us, and what is told by the way; a full party is led to anything', () => {
     const of = (id: string) => ({ d: m.s.TALES[id as keyof typeof m.s.TALES]!, ready: false });
-    for (const id of ['tale:shore:captain_5', 'tale:shore:two_gates', 'tale:shore:one_chair']) { expect(of(id).d.hard, id).toBe(true); expect(m.t.waitsForFriends(of(id), 13, true), id).toBe(false); }
+    for (const [id, n] of [['tale:shore:camps_1', 5], ['tale:shore:captain_5', 10], ['tale:shore:two_gates', 5], ['tale:shore:one_chair', 20]] as const) { expect(of(id).d.group, id).toBe(n); expect(m.t.waitsForFriends(of(id), 13, true), id).toBe(true); expect(m.t.waitsForFriends(of(id), 13, false, 5), id).toBe(false); expect(m.t.waitsForFriends({ ...of(id), ready: true }, 13, true), id).toBe(false); }
+    expect(m.t.waitsForFriends(of('tale:shore:picket_1'), 13, true)).toBe(false); expect(m.f.forHowMany(of('tale:shore:picket_1').d.group)).toBe('For one to three'); expect(m.f.forHowMany(of('tale:shore:one_chair').d.group)).toMatch(/raid.*twenty/i);
     expect(m.t.waitsForFriends(of('tale:shore:scales'), 13, true)).toBe(true); expect(m.t.waitsForFriends(of('tale:shore:scales'), 13, false)).toBe(false);
+  });
+  it('leads whoever has nothing left to do to a board, and not for work that is made for more than there are of us', () => {
+    const start = m.f.FRONT_PLAN.start, t = m.next({ log: [], done: new Set(m.f.FRONT_TALES.filter((q) => !q.front!.board).map((q) => q.id)) }, 'mage', start.x, start.z)!;
+    expect(t.front!.board).toBeDefined(); expect(m.f.isForUs(t.group, 1)).toBe(true);
   });
 });

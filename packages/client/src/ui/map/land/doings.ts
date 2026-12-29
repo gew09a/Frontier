@@ -1,3 +1,4 @@
+import { forHowMany } from '@frontier/shared/frontline';
 import { AT_HOME, trueX, contSites, CONTINENT_BOUNDS as B, edgeAt, PEOPLE, placeAt, PLACE_IDS, PLACES, planOf, type PersonId, type PlaceId, type RegionId } from '@frontier/shared';
 import { div, h, keepFocusOut } from '../../dom.ts';
 import { iconClass } from '../../icons/index.ts';
@@ -105,7 +106,7 @@ export function createDoings(ui: Ui, tracking: Tracking, sheet: HTMLElement, bef
         div(`mp__icon ${iconClass('mk', t.ready ? 'ready' : 'goal')}`, b);
         const x = div('', b);
         div('mp__name', x, t.name);
-        div('mp__sub', x, [taleTask(t.t, t.d, state.classId ?? 'warrior'), t.ready ? '' : countText(openLine(t.t, t.d))].filter(Boolean).join(' '));
+        div('mp__sub', x, [taleTask(t.t, t.d, state.classId ?? 'warrior'), t.ready ? '' : countText(openLine(t.t, t.d)), t.ready || !t.d.front || !t.d.group ? '' : `(${forHowMany(t.d.group)!.toLowerCase()})`].filter(Boolean).join(' '));
         b.addEventListener('click', () => { tracking.follow(t.id); const g = t.t.goals[0]; if (g) look(g.x, g.z); });
       }
       return mine.length > 0;

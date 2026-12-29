@@ -105,12 +105,12 @@ export function createTracking(ui: Ui): Tracking {
   const gaveUp = new Set<string>();
 
   /** Over my head, or meant for two while I am alone: it can wait, and no arrow goes there by itself. */
-  const isLater = (x: Task): boolean => x.kind === 'tale' && (isOverMyHead(x, level) || waitsForFriends(x, level, !state.party));
+  const isLater = (x: Task): boolean => x.kind === 'tale' && (isOverMyHead(x, level) || waitsForFriends(x, level, !state.party, state.party?.members.length ?? 1));
   /** Who the arrow goes to when nobody has asked me for anything I could do: the next page of the thread, then whoever has something for me, and at the end of Briarvale the coach. */
   const whoNext = (mine: readonly Task[]): TaleDef | null => {
     const me = state.me, vale = zone === 'briarvale', c = state.classId ?? 'warrior';
     if (!me || (!vale && zone !== 'continent')) return null;
-    if (!AT_HOME) return nextOnTheShore(tales, c, me.x, me.z);
+    if (!AT_HOME) return nextOnTheShore(tales, c, me.x, me.z, state.party?.members.length ?? 1);
     // The first one of all is Alda, whoever happens to stand half a step nearer.
     if (vale && tales.done.size === 0 && tales.log.length === 0) return TALES['tale:welcome']!;
     const country = vale ? null : regionAt(me.x, me.z), page = vale || country ? openPage(tales, level, country) : null;
