@@ -1,8 +1,9 @@
 import { CONTINENT_BOUNDS as B, REGION_IDS, regionAt, type RegionId } from '@frontier/shared';
-import { FRONT_PLAN, HALLS, TIER_WORDS, isSeat, landAt, landOf, nodeOf, tierOf, type LandDef, type LandId, type NodeId, helpFor } from '@frontier/shared/frontline';
+import { FRONT_PLAN, HALLS, TIER_WORDS, isSeat, landAt, landOf, levelOf, nodeOf, powerOf, tierOf, type LandDef, type LandId, type NodeId, helpFor } from '@frontier/shared/frontline';
 import { div, h, keepFocusOut } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import type { FrontView, NodeNow } from '../../contracts.ts';
+import { powerTag } from '../parts/rating.ts';
 import type { Ui } from '../ui.ts';
 import { acrossWay, boxOf, frontLines, groundsOf, type Grid, type Side } from './theatre.ts';
 import { PHASE_WORDS, boardOf, convoyAt, convoyLine, convoyName, isOurs, nodeName } from './words.ts';
@@ -143,6 +144,7 @@ export function drawNode(ui: Ui, id: NodeId, title: HTMLElement, band: HTMLEleme
   title.textContent = nodeName(id); band.className = 'land__band'; blurb.textContent = d.blurb; list.replaceChildren();
   if (!f || !n) return;
   band.textContent = `${PHASE_WORDS[n.keeping ? 'contested' : n.phase]}. Gives ${d.good}`;
+  if (!isOurs(n) && d.ring > 0) powerTag(list, powerOf(levelOf(FRONT_PLAN, id, n.tier)), powerOf(ui.g.state.me?.level ?? 12));
   div('mp__blurb', list, `${boardOf(f, n, performance.now()).line.replace(/^(The front is next door|At peace)\. /, '')}.`);
   // Why there are so many of them, or why they get up again.
   const help = n.phase === 'enemy' ? helpFor(ui.g.state.halls.list, id) : null; if (help) div('mp__blurb', list, `${help}.`);

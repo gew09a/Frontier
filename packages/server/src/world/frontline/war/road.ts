@@ -72,7 +72,7 @@ const living = (f: FrontWar, cart: Cart): EnemyEntity[] => { const out: EnemyEnt
 
 /** Out of the bushes on both sides, a little ahead. */
 function raider(f: FrontWar, c: ConvoyWar, cart: Cart, i: number, of: number): void {
-  const { zone, plan } = f, p = whereIs(plan, c, -9, spot), tier = tierAt(plan, f.war, c.ambush!.from), level = levelOf(plan, c.to, tier), side = i % 2 ? 1 : -1, off = 19 + (i % 3) * 2.5, along = (Math.floor(i / 2) - of / 4) * 3;
+  const { zone, plan } = f, p = whereIs(plan, c, -9, spot), tier = tierAt(plan, f.war, c.ambush!.from), level = levelOf(plan, c.to, tier, tier < 2 ? 'scout' : undefined), side = i % 2 ? 1 : -1, off = 19 + (i % 3) * 2.5, along = (Math.floor(i / 2) - of / 4) * 3;
   const x = p.x + Math.cos(p.yaw) * side * off + Math.sin(p.yaw) * along, z = p.z - Math.sin(p.yaw) * side * off + Math.cos(p.yaw) * along, id = foeFor(muster(tier, Math.max(2, Math.ceil(of)))[i % Math.max(2, Math.ceil(of))]!, level, luckOf(`${c.id}:${i}`)), here = whereIs(plan, c, 2, { x: 0, z: 0, yaw: 0 });
   const e = createEnemy(zone.nextId(), ENEMIES[id as EnemyId], level, x, z, Math.atan2(here.x - x, here.z - z), 0, null, zone.collision);
   e.march = { path: [{ x, z }, { x: here.x + (x - here.x) * 0.12, z: here.z + (z - here.z) * 0.12 }], next: 1, aside: 0, arrived: false, siege: `raid:${c.id}`, patrol: false, run: 5.2, gate: 0, yard: { x: here.x, z: here.z, from: 2.4, to: 7 }, prowlAt: 0 };

@@ -70,7 +70,8 @@ async function takeRow(sql: Sql, { id, lease, version, state, items, playedMs }:
   const row = await sql(
     `update characters set save_version = $3, level = $4, xp = $5, zone = $6, x = $7, z = $8, yaw = $9, hp = $10, resource = $11, coins = $12, goods = $13, skills = $14, seen = $15, talents = $16, action_bar = $17, ways = $18, finds = $19, crafts = $20, played_ms = coalesce($21, played_ms), last_played_at = now()
      where id = $1 and lease = $2 and save_version < $3 and deleted_at is null`,
-    [id, lease, version, state.level, state.xp, state.zone, state.at?.x ?? null, state.at?.z ?? null, state.at?.yaw ?? null, state.hp, state.resource, state.inv.coins, JSON.stringify(state.inv.goods), state.skills === null ? null : JSON.stringify(state.skills), [...state.seen],
+    // Over there it goes by tenths and follows from what is worn, so what is kept is for lists only.
+    [id, lease, version, Math.round(state.level), state.xp, state.zone, state.at?.x ?? null, state.at?.z ?? null, state.at?.yaw ?? null, state.hp, state.resource, state.inv.coins, JSON.stringify(state.inv.goods), state.skills === null ? null : JSON.stringify(state.skills), [...state.seen],
       JSON.stringify(state.talents), state.bar === null ? null : JSON.stringify(state.bar), [...state.ways], JSON.stringify(state.finds), JSON.stringify(state.crafts), playedMs ?? null],
   );
   if (row.count !== 1) return false;

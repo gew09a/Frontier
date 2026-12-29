@@ -1,16 +1,19 @@
-import { CLASSES, MELEE_RANGE, type ClassId } from '@frontier/shared';
+import { AT_HOME, CLASSES, MELEE_RANGE, type ClassId } from '@frontier/shared';
+import { gapWords, powerOf, standsTo } from '@frontier/shared/frontline';
 import type { ClientEntity } from '../../contracts.ts';
 import { animate, div, flagOf, numberOf, oneOf, shownOf, textOf } from '../dom.ts';
 import { foeIcon, iconClass } from '../icons/index.ts';
 import { hasCompany } from '../logic/contested.ts';
 import { amount } from '../logic/format.ts';
-import { affixOf, affixWord, consider, enemyDef, RANK_NAMES, rankOf } from '../logic/levels.ts';
+import { affixOf, affixWord, enemyDef, RANK_NAMES, rankOf } from '../logic/levels.ts';
 import { threatView, type ThreatInput, type ThreatView } from '../logic/threat.ts';
 import type { Part, Ui } from '../ui.ts';
 import { createAuraBar } from './auras.ts';
 import { createEnemyCast } from './enemyCast.ts';
 import { createGauge } from './gauge.ts';
 import type { InterruptWatch } from './interrupt.ts';
+import { createRating } from './rating.ts';
+import { tipText, tipTitle } from './tooltip.ts';
 
 /** `framed`: whoever has a bar of his own across the top. Only what that bar lacks is shown for him. */
 export function createTargetFrame(ui: Ui, interrupt: InterruptWatch, framed: () => number): Part {
@@ -27,8 +30,14 @@ export function createTargetFrame(ui: Ui, interrupt: InterruptWatch, framed: () 
   const cast = createEnemyCast(plate, 'ec--frame');
   const medal = div('uf__medal', root);
   const emblem = div('uf__emblem ic', medal);
-  const levelEl = div('uf__level', medal);
-  const level = numberOf(levelEl, String), con = oneOf(levelEl, 'con-');
+  const rating = createRating('uf__level', medal);
+  if (!AT_HOME) ui.tips.attach(rating.el, (into) => {
+    const t = state.target, me = state.me; if (!t || !me) return false;
+    const his = powerOf(t.level), mine = powerOf(me.level), gap = t.hostile ? gapWords(his, mine) : '';
+    tipTitle(into, `Power ${his}`); if (t.hostile) tipText(into, `${standsTo(his, mine).word}. You have ${mine}.`);
+    if (gap) tipText(into, `${gap}. Better gear brings you closer.`, 'is-dim');
+    return true;
+  });
 
   // What it is doing to whom: the tab above the frame.
   const tabs = div('uf__tabs', root);
@@ -106,8 +115,8 @@ export function createTargetFrame(ui: Ui, interrupt: InterruptWatch, framed: () 
       if (t.hp < lastHp && (lastHp - t.hp) / t.maxHp > 0.01 && !ui.g.settings.reduceFlashing) hp.flash(170);
       lastHp = t.hp;
       name(t.name);
-      level(t.level);
-      con(t.hostile ? consider(t.level, me.level) : '');
+      rating.level(t.level);
+      rating.against(t.level, t.hostile ? me.level : null);
       hostile(t.hostile);
       dead(t.state === 'dead');
       hp.update(f, dt);
@@ -116,7 +125,7 @@ export function createTargetFrame(ui: Ui, interrupt: InterruptWatch, framed: () 
       cast.update(t.state === 'dead' ? null : t.cast, srv, interrupt.key, interrupt.far);
       casting(cast.visible);
       footText(cast.visible ? '' : t.state === 'dead' ? (t.lootable ? `Dead. Press ${ui.key('interact')} to loot` : 'Dead')
-        : t.state === 'evade' ? 'Returning home, immune' : t.kind === 'player' ? CLASSES[t.def as ClassId]?.role ?? '' : t.kind === 'npc' ? 'Friendly' : t.state === 'combat' ? '' : 'Not fighting');
+        : t.state === 'evade' ? 'Returning home, immune' : t.kind === 'player' ? CLASSES[t.def as ClassId]?.role ?? '' : t.kind === 'npc' ? 'Friendly' : AT_HOME || !t.hostile ? (t.state === 'combat' ? '' : 'Not fighting') : standsTo(powerOf(t.level), powerOf(me.level)).word);
       if (t.state === 'dead') { threatShown(false); totShown(false); lastTone = ''; } else updateThreat(t);
       auras.update(t.auras, srv);
     },
