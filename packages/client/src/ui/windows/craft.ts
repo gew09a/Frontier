@@ -4,6 +4,7 @@ import { OPEN_TRADES, MOST_TRADES, TEACHES, TRADES, firstTeaches, WORK_REACH, cu
 import { animate, div, h, keepFocusOut, textOf } from '../dom.ts';
 import { goodIcon, iconClass, itemIcon } from '../icons/index.ts';
 import { PURPOSE, WHERE, cutName, cutPoints, forMe, likelyCut, likelyStuff, ordersFor, patternsOf, planOf, rankCuts, stuffSeen, recipesOf, storesOf, stuffFor, stuffNear, type Order } from '../logic/crafts.ts';
+import { gainFor } from '../logic/gain.ts';
 import { coinRow } from '../parts/coins.ts';
 import { tipFacts, tipText, tipTitle } from '../parts/tooltip.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -61,6 +62,21 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
     const p = better.find((x) => planOf(x, likelyStuff(x, hand, goods), cutsFor(x)[0]!, { crafts: state.crafts, inv: state.inv ?? null, name: '', near: true, room: 1 }, false).why === null) ?? better[0] ?? all[0]!;
     chosen[t] = { ...chosen[t], pattern: p.id };
     return p;
+  };
+  /** The second world has one bench for every trade, and it opens at whatever can be made here and now and does me the most good. With nothing to hand, at a weapon that takes only what lies nearest: that is where everybody begins. */
+  const openAt = (t: TradeId): TradeId => {
+    const cls = state.classId, inv = state.inv; if (AT_HOME || !cls || !inv) return t;
+    let best: { t: TradeId; p: string; by: number } | null = null, arm: { t: TradeId; p: string; short: number } | null = null;
+    for (const o of OPEN_TRADES) for (const x of patternsOf(o, cls, inv.goods)) {
+      if (!forMe(x, cls)) continue;
+      const m = likelyStuff(x, ANY_STUFF, inv.goods), hand = Math.max(m.needs, handFor(state.crafts, o, m)), cut = likelyCut(x, m, hand, inv, cls), item = madeItem(x, m, cut.id, hand, ''), g = gainFor(item, inv, cls), by = g.then - g.mine;
+      if (by <= 0) continue;
+      const bill = planOf(x, m, cut, { crafts: state.crafts, inv, name: '', near: true, room: 1 }, false).bill, short = bill.reduce((n, l) => n + Math.max(0, l.need - l.have), 0) + (bill.some((l) => l.family === 'hide' || l.family === 'fibre') ? 20 : 0);
+      if (short === 0 && by > (best?.by ?? 0)) best = { t: o, p: x.id, by };
+      if ((item.slot === 'mainhand' || item.slot === 'twohand') && short < (arm?.short ?? Infinity)) arm = { t: o, p: x.id, short };
+    }
+    const to = best ?? (Object.values(chosen).some((x) => x?.pattern) ? null : arm); if (!to) return t;
+    chosen[to.t] = { pattern: to.p }; return to.t;
   };
   const pickOf = (t: TradeId): { p: PatternDef; m: MaterialDef; cut: Profile; order: Order | undefined } => {
     const cls = state.classId ?? 'warrior', hand = AT_HOME ? handIn(state.crafts, t) : ANY_STUFF, all = patternsOf(t, cls, state.inv?.goods), had = chosen[t] ?? {}, wanted = ordersFor(state.tales, t).find((o) => o.tale === forOrder), p = (wanted && !wanted.goal.patterns.includes(had.pattern ?? '') ? patternOf(wanted.goal.patterns[0]!) : had.pattern ? patternOf(had.pattern) : undefined) ?? worthIt(t, all, hand);
@@ -139,7 +155,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
     const some = usable.filter((x) => x.role === cut.role), rank = new Map(rankCuts(p, m, some, Math.max(1, on(m)), state.inv ?? null, cls).map((x, i) => [x.id, i])), few = all_ ? some : some.filter((x) => rank.get(x.id)! < FEW_CUTS || x === cut);
     more.hidden = all_ || few.length === some.length; more.textContent = `${some.length - few.length} more ways to cut it`;
     cuts.replaceChildren(...few.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!).map((x) => { const b = h('button', `craft__cut ${x.id === cut.id ? 'is-chosen' : ''}`, null, { type: 'button', tabindex: '-1' }); keepFocusOut(b); const n = div('craft__cutName', b, cutName(x.id).replace(/^of (the )?/, '')); if (rank.get(x.id) === 0 && forMe(p, cls)) div('craft__best', n, 'suits you'); div('craft__cutSub', b, cutPoints(p, m, x, on(m))); b.addEventListener('click', () => take(x.id)); return b; }));
-    bill.replaceChildren(...plan.bill.map((l, i) => { const id = l.of[0]?.[0] ?? '', r = div(`craft__line ${l.have < l.need ? 'is-short' : ''}`); div(`craft__pic ${goodIcon(id || (i === 0 ? m.id : idOf(lineName(l, m, i))))}`, r); div('craft__lineName', r, l.of.length > 1 ? l.of.map(([x, n]) => `${n} ${materialOf(x)!.name}`).join(', ') : materialOf(id)?.name ?? lineName(l, m, i)); div('craft__have', r, `${Math.min(l.of.length === 1 && l.have >= l.need ? goods[id] ?? 0 : l.have, 999)} / ${l.need}`); return r; }));
+    bill.replaceChildren(...plan.bill.map((l, i) => { const id = l.of[0]?.[0] ?? '', r = div(`craft__line ${l.have < l.need ? 'is-short' : ''}`); div(`craft__pic ${goodIcon(id || l.rare?.id || (i === 0 ? m.id : idOf(lineName(l, m, i))))}`, r); const what_ = div('craft__lineName', r, l.of.length > 1 ? l.of.map(([x, n]) => `${n} ${materialOf(x)!.name}`).join(', ') : materialOf(id)?.name ?? lineName(l, m, i)); if (!AT_HOME && l.have < l.need) { const w = WHERE[l.rare?.id ?? (i === 0 ? m.id : idOf(lineName(l, m, i)))]; if (w) div('craft__where', what_, w); } div('craft__have', r, `${Math.min(l.of.length === 1 && l.have >= l.need ? goods[id] ?? 0 : l.have, 999)} / ${l.need}`); return r; }));
     if (plan.fee > 0) { const r = div(`craft__line ${plan.why === 'coins' ? 'is-short' : ''}`, bill); div('craft__pic ic', r); div('craft__lineName', r, 'Coal, thread, and the place'); coinRow(r, plan.fee); }
     // The thing.
     shown.replaceChildren(); const pic = div('craft__big', shown); div(`craft__art ${itemIcon(plan.item)}`, pic); itemTip(shown, ui, plan.item, false, '');
@@ -185,7 +201,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
   const worthOf = (m: MaterialDef): number => GOODS[m.id]!.worth;
 
   const open = (p: Page, npc: number | null): void => { page = p; at = npc; dirty = true; ui.windows.toggle('craft', true); };
-  ui.on('local:workshop', ({ npc, trade }) => { const o = ordersFor(state.tales, trade)[0]; forOrder = o && state.crafts.now.includes(trade) ? o.tale : null; open(trade, npc); });
+  ui.on('local:workshop', ({ npc, trade }) => { const o = ordersFor(state.tales, trade)[0]; forOrder = o && state.crafts.now.includes(trade) ? o.tale : null; open(forOrder ? trade : openAt(trade), npc); });
   for (const e of ['local:crafts', 'local:inventory', 'local:tales', 'level'] as const) ui.on(e, () => { dirty = true; });
   ui.on('local:crafts', () => { const o = isTrade(page) && forOrder === null && state.crafts.now.includes(page) && state.crafts.trades[page] === 0 ? ordersFor(state.tales, page)[0] : undefined; if (o) forOrder = o.tale; });
   ui.on('marked', () => { begun = -1e9; dirty = true; });

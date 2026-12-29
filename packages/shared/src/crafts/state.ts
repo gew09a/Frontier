@@ -1,6 +1,6 @@
 import { materialOf } from './materials.ts';
 import { madeKey } from './make.ts';
-import { NODE_REST_MS, type CraftNode } from './nodes.ts';
+import { restsMs, type CraftNode } from './nodes.ts';
 import { patternOf } from './patterns.ts';
 import { MOST_TRADES, OPEN_TRADES, TEACHES, TRADE_IDS, firstTeaches, handOf } from './trades.ts';
 import type { CraftState, MaterialDef, PatternDef, TradeId } from './types.ts';
@@ -11,7 +11,7 @@ export const isGrown = (s: CraftState, node: string, now: number): boolean => (s
 /** What has grown again is forgotten on the way: the list never gets longer than a quarter of an hour. */
 export function takeNode(s: CraftState, n: CraftNode, now: number): CraftState {
   const taken = Object.fromEntries(Object.entries(s.taken).filter(([, until]) => until > now));
-  return { ...s, taken: { ...taken, [n.id]: now + NODE_REST_MS } };
+  return { ...s, taken: { ...taken, [n.id]: now + restsMs } };
 }
 export type TradeFail = 'closed' | 'have' | 'most';
 export const tradeProblem = (s: CraftState, t: TradeId): TradeFail | null => (!OPEN_TRADES.includes(t) ? 'closed' : s.now.includes(t) ? 'have' : s.now.length >= MOST_TRADES ? 'most' : null);

@@ -4,6 +4,8 @@ import { MATERIALS } from './materials.ts';
 import { NODE_SPOTS } from './spots.ts';
 import type { Family, MaterialDef } from './types.ts';
 import { FRONT_SPOTS } from '../frontline/gear/spots.ts';
+import { stepOfStuff } from '../frontline/gear/materials.ts';
+import { PACE } from '../frontline/gear/pace.ts';
 import { AT_HOME, isHere } from '../which.ts';
 
 /** Where materials are taken: a vein, a trunk the wind has thrown, a bed of nettles. Laid by scripts/crafts/lay.ts; an id is for good. */
@@ -13,6 +15,8 @@ export interface CraftNode { id: string; material: MaterialDef; country: NodeCou
 
 /** What one takes at once, and when it is there again for whoever took it. */
 export const NODE_GIVES = 2, NODE_REST_MS = 14 * 60_000;
+/** The second world has its own numbers for both (frontline/gear/pace.ts). */
+export const givesAt = (m: MaterialDef): number => (AT_HOME ? NODE_GIVES : PACE.gives[stepOfStuff(m)]!), restsMs = AT_HOME ? NODE_REST_MS : PACE.restMs;
 /** One stands before it, not across the road from it: metres from its middle. The server allows for the line. */
 export const NODE_REACH = 2.5, REACH_SLACK = 1.3;
 /** How long the hands are busy: three beats, at these shares of it. */

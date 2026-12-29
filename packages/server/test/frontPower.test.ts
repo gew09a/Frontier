@@ -65,7 +65,7 @@ describe('what gear can do and what it cannot', () => {
   it('crude: small beasts yes, a scout is close, a soldier of a post is a loss', () => {
     for (const c of CLASS_IDS) {
       const w = { power: 100, rank: 1 }, beast = fight(c, w, one('front:wild_tide_goat', 90), 9), scout = fight(c, w, foot(120), 18), post = fight(c, w, foot(130), 18);
-      expect([c, beast.wins, beast.left > 0.6]).toEqual([c, 1, true]); expect([c, scout.wins > 0.6, scout.left < 0.45]).toEqual([c, true, true]); expect([c, post.wins <= 0.5, post.wins]).toEqual([c, true, post.wins]);
+      expect([c, beast.wins, beast.left > 0.6]).toEqual([c, 1, true]); expect([c, scout.wins > 0.6, scout.left < 0.45]).toEqual([c, true, true]); expect([c, post.wins <= 0.34, post.wins]).toEqual([c, true, post.wins]);
     }
   }, 60_000);
   it('of their own power: one is a fight, a squad never; and three people who keep together have that squad', () => {
