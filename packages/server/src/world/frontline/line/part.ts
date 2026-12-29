@@ -5,7 +5,7 @@ import { requestState } from '../../../sim/ai/types.ts';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
 import { createNpc, type EnemyEntity, type NpcEntity, type PlayerEntity } from '../../../sim/entities.ts';
 import { addLife, stir, type CellFigure, type CellSpawn, type LifeSource } from '../../../sim/regions.ts';
-import type { SpawnSlot, Zone } from '../../../sim/zone.ts';
+import { rouse, type SpawnSlot, type Zone } from '../../../sim/zone.ts';
 import type { FrontPart } from '../settle.ts';
 import { COMING } from './coming.ts';
 import { tendHunt } from './hunt.ts';
@@ -30,9 +30,9 @@ const BUILD_M = 210, THERE_M = 170, GONE_M = 420;
 const WHO: Readonly<Record<SquadId, readonly (readonly [calm: FoeRole, awake: FoeRole])[]>> = {
   gate: [['foot', 'heavy'], ['foot', 'foot'], ['foot', 'foot'], ['shot', 'shot'], ['beast', 'beast']],
   left: [['foot', 'foot'], ['shot', 'shot'], ['foot', 'caster'], ['foot', 'foot'], ['foot', 'foot']], right: [['foot', 'foot'], ['foot', 'foot'], ['shot', 'shot'], ['beast', 'heavy'], ['foot', 'foot']],
-  back: [['lead', 'lead'], ['heavy', 'heavy'], ['foot', 'foot'], ['shot', 'shot'], ['foot', 'caster'], ['foot', 'foot']], wall: [['shot', 'shot'], ['shot', 'shot'], ['shot', 'shot']],
+  back: [['lead', 'lead'], ['heavy', 'heavy'], ['foot', 'foot'], ['shot', 'shot'], ['foot', 'caster'], ['foot', 'foot']], wall: [['shot', 'shot'], ['shot', 'shot'], ['shot', 'shot']], dig: [['folk', 'folk'], ['folk', 'folk'], ['folk', 'folk'], ['folk', 'folk'], ['folk', 'folk']],
 };
-const FIRST: Readonly<Record<SquadId, number>> = { gate: 0, left: 5, right: 10, back: 15, wall: 21 }, SQUAD_NO: Readonly<Record<SquadId, number>> = { gate: 0, left: 1, right: 2, back: 3, wall: 4 };
+const FIRST: Readonly<Record<SquadId, number>> = { gate: 0, left: 5, right: 10, back: 15, wall: 21, dig: 24 }, SQUAD_NO: Readonly<Record<SquadId, number>> = { gate: 0, left: 1, right: 2, back: 3, wall: 4, dig: 5 };
 export const stateOf = (f: FrontWar): LineState | undefined => f.war.line;
 const viewOf = (f: FrontWar, s: Stretch): (LineView & { held: NodeId }) | null => { const v = f.war.line ? viewAt(f.war.line, s, f.war.now) : null; return v?.look === 'whole' && mine.get(f.zone)?.passing.has(s.id) ? { ...v, look: 'sally' } : v; };
 /** As the page is told: with the gates that stand open for their own people. */
@@ -46,9 +46,9 @@ function spawnsIn(f: FrontWar, s: Stretch, cx: number, cz: number, out: CellSpaw
   const v = viewOf(f, s); if (!v || v.look === 'ruin') return;
   const down = f.war.line!.stretches[s.id]?.fallen, tier: Tier = tierAt(f.plan, f.war, v.held), level = (levelOf(f.plan, v.held, tier) + levelOf(f.plan, v.held, tier, 'scout')) / 2;
   for (const p of worksOf(s, v.held).posts) {
-    if (p.from > v.step || Math.floor(p.x / CELL_M) !== cx || Math.floor(p.z / CELL_M) !== cz || down?.includes(p.man) || (p.squad === 'wall' && v.look !== 'whole' && v.look !== 'sally')) continue;
+    if (p.from > v.step || v.step > (p.to ?? 4) || Math.floor(p.x / CELL_M) !== cx || Math.floor(p.z / CELL_M) !== cz || down?.includes(p.man) || (p.squad === 'wall' && v.look !== 'whole' && v.look !== 'sally')) continue;
     const role = WHO[p.squad][p.man - FIRST[p.squad]]![tier > 0 ? 1 : 0], key = `${s.id}.${p.man}`, enemy = foeFor(role, level, luckOf(key)) as EnemyId;
-    out.push({ key, line: s.id, man: p.man, squad: p.squad, stage: 0, enemy, worn: wornBy(f.plan, landOf(v.held), enemy, tier), x: p.x, z: p.z, level, roam: p.roam, respawnMs: NEVER_MS, ...({ camp: campNo(s, p.squad) }), ...(p.up !== undefined ? { up: p.up } : {}), ...(p.route ? { route: p.route } : {}), ...(p.fire ? { habit: { doing: 'sit', ...p.fire } } : {}) } as LineSpawn);
+    out.push({ key, line: s.id, man: p.man, squad: p.squad, stage: 0, enemy, worn: wornBy(f.plan, landOf(v.held), enemy, tier), x: p.x, z: p.z, level, roam: p.roam, respawnMs: NEVER_MS, ...({ camp: campNo(s, p.squad) }), ...(p.up !== undefined ? { up: p.up } : {}), ...(p.route ? { route: p.route } : {}), ...(p.fire ? { habit: { doing: p.squad === 'dig' ? (p.man % 2 ? 'hammer' : 'dig') : 'sit', ...p.fire } } : {}) } as LineSpawn);
   }
 }
 const lineLife = (f: FrontWar): LifeSource => ({
@@ -131,11 +131,13 @@ function watchFire(f: FrontWar, m: Mine, s: Stretch): void {
   q.litAt = now; const at = on[0]!.move, next = [s.n - 1, s.n + 1].flatMap((n) => { const o = borderOf(f.plan, s.border)!.stretches[n]; return o ? (['left', 'right'] as const).map((k) => ofStretch(zone, o.id, k).filter((e) => e.threat.entries.size === 0)) : []; }).filter((l) => l.length > 1).sort((a, b) => Math.hypot(a[0]!.move.x - at.x, a[0]!.move.z - at.z) - Math.hypot(b[0]!.move.x - at.x, b[0]!.move.z - at.z))[0];
   hearNear(zone, s, next ? 'Their watch fire burns. Some of the next ones are on their way.' : 'Their watch fire burns, and nobody is left to come.');
   const g = s.points[s.gate] ?? s, to = { x: at.x + (g.x - at.x) * 0.2, z: at.z + (g.z - at.z) * 0.2 };
-  next?.forEach((e, i) => { q!.helpers.add(e.id); e.march = { path: [{ x: e.move.x, z: e.move.z }, to], next: 1, aside: ((i % 3) - 1) * 1.2, arrived: false, siege: `line:${s.id}`, patrol: false, run: HELP_RUN + (i % 3) * 0.2, gate: 0, yard: { x: to.x, z: to.z, from: 2, to: 10 }, prowlAt: 0 }; e.ai.doing = null; e.awakeUntil = Infinity; requestState(e, 'march'); });
+  next?.forEach((e, i) => { q!.helpers.add(e.id); e.march = { path: [{ x: e.move.x, z: e.move.z }, to], next: 1, aside: ((i % 3) - 1) * 1.2, arrived: false, siege: `line:${s.id}`, patrol: false, run: HELP_RUN + (i % 3) * 0.2, gate: 0, yard: { x: to.x, z: to.z, from: 2, to: 10 }, prowlAt: 0 }; setOff(f.zone, e); });
 }
 const hearNear = (zone: Zone, s: Stretch, text: string): void => { for (const p of zone.players.values()) if (Math.hypot(p.move.x - s.x, p.move.z - s.z) < s.r + 70) p.outbox.push({ t: 'notice', kind: 'siege', text }); };
 /** He goes back to where he belongs, and is there again. */
-function sendHome(zone: Zone, e: EnemyEntity): void { const p = e.slot?.spawn; if (!p) return; e.march = { path: [{ x: e.move.x, z: e.move.z }, { x: p.x, z: p.z }], next: 1, aside: 0, arrived: false, siege: 'line:home', patrol: false, run: 2.6, gate: 0, yard: null, prowlAt: 0 }; requestState(e, 'march'); }
+function sendHome(zone: Zone, e: EnemyEntity): void { const p = e.slot?.spawn; if (!p) return; e.march = { path: [{ x: e.move.x, z: e.move.z }, { x: p.x, z: p.z }], next: 1, aside: 0, arrived: false, siege: 'line:home', patrol: false, run: 2.6, gate: 0, yard: null, prowlAt: 0 }; setOff(zone, e); }
+/** Up on his feet, wherever nobody was near enough to have woken him. */
+function setOff(zone: Zone, e: EnemyEntity): void { e.ai.doing = null; rouse(zone, e); e.awakeUntil = Infinity; requestState(e, 'march'); }
 
 /** The gate goes up, and whoever sat behind it comes out through it, at whoever is before it. */
 const RUN = 4.8;
@@ -143,7 +145,7 @@ function comeOut(f: FrontWar, s: Stretch): void {
   const v = viewOf(f, s); if (!v) return; const { gate: g } = worksOf(s, v.held), sx = Math.sin(g.yaw), sz = Math.cos(g.yaw), at = (ahead: number): { x: number; z: number } => ({ x: g.x + sx * ahead, z: g.z + sz * ahead });
   ofStretch(f.zone, s.id, 'back').forEach((e, i) => {
     if (e.threat.entries.size > 0) return; const to = at(9);
-    e.march = { path: [{ x: e.move.x, z: e.move.z }, at(-5), at(2.5), to], next: 1, aside: ((i % 3) - 1) * 0.7, arrived: false, siege: `line:${s.id}`, patrol: false, run: RUN + (i % 3) * 0.25, gate: 0, yard: { x: to.x, z: to.z, from: 1.5, to: 9 }, prowlAt: 0 }; e.ai.doing = null; e.awakeUntil = Infinity; requestState(e, 'march');
+    e.march = { path: [{ x: e.move.x, z: e.move.z }, at(-5), at(2.5), to], next: 1, aside: ((i % 3) - 1) * 0.7, arrived: false, siege: `line:${s.id}`, patrol: false, run: RUN + (i % 3) * 0.25, gate: 0, yard: { x: to.x, z: to.z, from: 1.5, to: 9 }, prowlAt: 0 }; setOff(f.zone, e);
   });
   hearNear(f.zone, s, 'The gate goes up. They are coming out.');
 }
@@ -161,7 +163,7 @@ export const lineOfTheShore: FrontPart = {
     mine.set(zone, { stepAt: 0, told: '', built: new Map(), lives: new Map(), passing: new Map(), fights: new Map() }); f.war = { ...f.war, line: tendLine(f.plan, phasesOf(f.war), f.war.line, f.war.now, new Set()) };
     addLife(zone, lineLife(f)); beginOurs(f);
   },
-  run(zone) { const f = warIn(zone), m = mine.get(zone); if (!f || !m) return; if (zone.now >= m.stepAt) { m.stepAt = zone.now + STEP_MS; step(f, m); } build(f, m); perch(zone); tendOurs(f); if (zone.tick % 7 === 2) settleDown(zone); },
+  run(zone) { const f = warIn(zone), m = mine.get(zone); if (!f || !m) return; if (zone.now >= m.stepAt) { m.stepAt = zone.now + STEP_MS; step(f, m); } build(f, m); if (zone.tick % 3 === 0) perch(zone); tendOurs(f); if (zone.tick % 7 === 2) settleDown(zone); },
   arrived(zone, p) { const f = warIn(zone); if (f?.war.line) p.outbox.push({ t: 'line', list: linesOf(f) }); },
   fell,
   use(zone, p, e, at) { const id = fires.get(e); if (!id) return false; if (!p.casting && !p.mods.stunned && !p.control.moving) startWork(zone, p, WORLD_ABILITIES.use_front_burn, e.id, at); return true; },
