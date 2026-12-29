@@ -1,5 +1,5 @@
 import { CELL_M, WORLD_ABILITIES, type EnemyId, type InteractMeta } from '@frontier/shared';
-import { FRONT_PLAN, LINE, borderOf, burn, cutOff, fallen, foeFor, idsOf, landOf, levelOf, lineFrom, nodeOf, phasesOf, roadStretch, stretchesIn, stretchOf, tendLine, tierAt, viewAt, viewKey, whereIs, wireLines, worksBuilt, worksOf, wornBy, type BorderId, type FoeRole, type LineState, type LineView, type NodeId, type SquadId, type Stretch, type StretchId, type Tier, type WireLine } from '@frontier/shared/frontline';
+import { LINE, borderOf, burn, cutOff, fallen, foeFor, idsOf, landOf, levelOf, lineFrom, nodeOf, phasesOf, roadStretch, stretchesIn, stretchOf, tendLine, tierAt, viewAt, viewKey, whereIs, wireLines, worksBuilt, worksOf, wornBy, type BorderId, type FoeRole, type LineState, type LineView, type NodeId, type SquadId, type Stretch, type StretchId, type Tier, type WireLine } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
 import { requestState } from '../../../sim/ai/types.ts';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
@@ -9,6 +9,7 @@ import type { SpawnSlot, Zone } from '../../../sim/zone.ts';
 import type { FrontPart } from '../settle.ts';
 import { COMING } from './coming.ts';
 import { tendHunt } from './hunt.ts';
+import { beginOurs, tendOurs } from './ours.ts';
 import { partyFell, tendTraffic } from './traffic.ts';
 import { lendHand, luckOf, warIn, type FrontWar } from '../war/state.ts';
 
@@ -101,7 +102,7 @@ function perch(zone: Zone): void {
   for (const s of zone.slots) { const q = s.entityId === null ? null : lineSpawn(s.spawn); if (q?.up === undefined) continue; const e = zone.enemies.get(s.entityId!); if (!e || e.perch !== undefined || e.state === 'dead') continue; e.perch = zone.collision.height(q.x, q.z) + q.up; e.move.x = e.home.x = q.x; e.move.z = e.home.z = q.z; e.move.y = e.perch; }
 }
 function fell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earners: readonly PlayerEntity[]): void {
-  const f = warIn(zone); if (f && partyFell(f, slot, e, earners)) return; const q = lineSpawn(slot?.spawn), s = q && stretchOf(FRONT_PLAN, q.line); if (!f || !q || !s || !f.war.line) return;
+  const f = warIn(zone); if (f && partyFell(f, slot, e, earners)) return; const q = lineSpawn(slot?.spawn), s = f && q && stretchOf(f.plan, q.line); if (!f || !q || !s || !f.war.line) return;
   lendHand(f, `line:${s.id}`, earners);
   const r = fallen(f.plan, f.war.line, q.line, q.man, f.war.now); f.war = { ...f.war, line: r.line };
   if (r.sally) comeOut(f, s);
@@ -158,9 +159,9 @@ export const lineOfTheShore: FrontPart = {
     const f = warIn(zone); if (!f) return;
     if (f.war.line) f.war = { ...f.war, line: lineFrom(f.plan, f.war.line) };
     mine.set(zone, { stepAt: 0, told: '', built: new Map(), lives: new Map(), passing: new Map(), fights: new Map() }); f.war = { ...f.war, line: tendLine(f.plan, phasesOf(f.war), f.war.line, f.war.now, new Set()) };
-    addLife(zone, lineLife(f));
+    addLife(zone, lineLife(f)); beginOurs(f);
   },
-  run(zone) { const f = warIn(zone), m = mine.get(zone); if (!f || !m) return; if (zone.now >= m.stepAt) { m.stepAt = zone.now + STEP_MS; step(f, m); } build(f, m); perch(zone); if (zone.tick % 7 === 2) settleDown(zone); },
+  run(zone) { const f = warIn(zone), m = mine.get(zone); if (!f || !m) return; if (zone.now >= m.stepAt) { m.stepAt = zone.now + STEP_MS; step(f, m); } build(f, m); perch(zone); tendOurs(f); if (zone.tick % 7 === 2) settleDown(zone); },
   arrived(zone, p) { const f = warIn(zone); if (f?.war.line) p.outbox.push({ t: 'line', list: linesOf(f) }); },
   fell,
   use(zone, p, e, at) { const id = fires.get(e); if (!id) return false; if (!p.casting && !p.mods.stunned && !p.control.moving) startWork(zone, p, WORLD_ABILITIES.use_front_burn, e.id, at); return true; },
