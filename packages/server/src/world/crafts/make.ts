@@ -5,7 +5,7 @@ import { TRADES, WORK_REACH, billOf, craftProblem, handIn, layDown, learnBy, lin
 import type { NpcEntity, PlayerEntity } from '../../sim/entities.ts';
 import { sendInventory } from '../../sim/combat/loot.ts';
 import { emitAt, type Zone } from '../../sim/zone.ts';
-import { changePurse } from '../purse.ts';
+import { spendOn } from '../purse.ts';
 import { inReach } from '../questGiver.ts';
 import { taxSale } from '../settlements/counter.ts';
 import { advance, openGoals } from '../vale/tales.ts';
@@ -92,8 +92,8 @@ export function finishCraft(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean 
   const no = against(p, w, trade, e.craft?.station?.plain);
   if (no) { refuse(p, no); return false; }
   const pat = patternOf(w.pattern)!, m = materialOf(w.of)!, item = madeItem(pat, m, w.cut as ProfileId, handIn(p.crafts, trade), p.name, randomUUID()), order = askedBy(p, w), fee = order ? 0 : workshopFee(item);
-  const cost = Object.fromEntries(Object.entries(stuffOf(billOf(pat, m, p.inv.goods))).map(([id, n]) => [id, -n])), l = learnBy(p.crafts, pat, m, order !== null);
-  p.inv = changePurse({ ...p.inv, bag: order ? p.inv.bag : [...p.inv.bag, item] }, -fee, cost);
+  const cost = stuffOf(billOf(pat, m, p.inv.goods)), l = learnBy(p.crafts, pat, m, order !== null);
+  p.inv = spendOn({ ...p.inv, bag: order ? p.inv.bag : [...p.inv.bag, item] }, -fee, cost);
   // Over there the hand is the rank, and the work of it teaches nothing more.
   if (AT_HOME) setCrafts(p, l.state);
   if (order) advance(p, order.id, order.i); else taxSale(zone, e.id, p, fee);

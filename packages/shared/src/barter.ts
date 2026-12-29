@@ -26,10 +26,20 @@ export const keepsGood = (id: string): string | null => {
 };
 
 const have = (goods: Goods, id: string): number => (Object.hasOwn(goods, id) ? goods[id]! : 0);
+/** So many of this somebody may give away, whatever way there is to do it: to another player, to a merchant, into anything that is posted. What came out of a share stays with him (InventoryState.kept). */
+export const freeOf = (inv: Pick<InventoryState, 'goods' | 'kept'>, id: string): number => Math.max(0, have(inv.goods, id) - have(inv.kept ?? {}, id));
+/** Why not more of them. */
+export const keptWords = (inv: Pick<InventoryState, 'goods' | 'kept'>, id: string): string => { const n = have(inv.kept ?? {}, id); return `${n} of your ${GOODS[id]!.name} came out of your share: to make things of, not to give away.`; };
+/** After `used` has gone into something he makes: what came out of a share goes in first. */
+export function useKept(kept: Goods | undefined, used: Goods): Goods | undefined {
+  if (!kept) return undefined;
+  const left = Object.fromEntries(Object.entries(kept).flatMap(([id, n]) => { const m = n - Math.max(0, have(used, id)); return m > 0 ? [[id, m]] : []; }));
+  return Object.keys(left).length > 0 ? left : undefined;
+}
 const whole = (n: number, least: number): boolean => Number.isSafeInteger(n) && n >= least;
 
 /** Why this cannot be offered by whoever has this. Null: it can. Trusts nothing, neither the numbers nor the names. */
-export function offerProblem(inv: Pick<InventoryState, 'bag' | 'goods' | 'coins'>, { things, coins }: Offer): string | null {
+export function offerProblem(inv: Pick<InventoryState, 'bag' | 'goods' | 'coins' | 'kept'>, { things, coins }: Offer): string | null {
   if (things.length > BARTER_PLACES) return `There is room for ${BARTER_PLACES} things.`;
   if (!whole(coins, 0)) return 'That is not an amount of money.';
   if (coins > inv.coins) return 'You do not have that much money.';
@@ -48,17 +58,18 @@ export function offerProblem(inv: Pick<InventoryState, 'bag' | 'goods' | 'coins'
       if (kept) return kept;
       if (!whole(t.n, 1)) return 'That is not an amount.';
       if (t.n > have(inv.goods, t.good)) return `You do not have that many of ${GOODS[t.good]!.name}.`;
+      if (t.n > freeOf(inv, t.good)) return keptWords(inv, t.good);
     }
   }
   return null;
 }
 
 /** What is left of an offer after things have gone another way: sold, worn, eaten. The same object if nothing has. */
-export function stillThere(inv: Pick<InventoryState, 'bag' | 'goods' | 'coins'>, offer: Offer): Offer {
+export function stillThere(inv: Pick<InventoryState, 'bag' | 'goods' | 'coins' | 'kept'>, offer: Offer): Offer {
   if (offerProblem(inv, offer) === null) return offer;
   const things = offer.things.flatMap((t): Offered[] => {
     if ('uid' in t) return inv.bag.some((i) => i.uid === t.uid && !keepsItem(i)) ? [t] : [];
-    const n = Math.min(t.n, have(inv.goods, t.good));
+    const n = Math.min(t.n, freeOf(inv, t.good));
     return n >= 1 ? [n === t.n ? t : { good: t.good, n }] : [];
   });
   return { things, coins: Math.max(0, Math.min(offer.coins, inv.coins)) };

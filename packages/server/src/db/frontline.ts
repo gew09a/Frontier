@@ -1,3 +1,4 @@
+import type { Goods } from '@frontier/shared';
 import { z } from 'zod';
 import { HALL, dayOf, weekOf } from '@frontier/shared/frontline';
 import type { Convoy, LandState, NodeId, NodeState, WarState } from '@frontier/shared/frontline';
@@ -61,10 +62,13 @@ export async function writeFront(sql: Sql, c: FrontChange): Promise<void> {
 
 /** What a character is in this war: deeds and what he has woken. Read and written with him, in his own transaction. */
 const mastery = z.record(z.string().max(80), num);
-export async function readFrontPerson(sql: Sql, characterId: string): Promise<FrontPerson> {
+/** What came out of a share lies beside what he knows, under this and its name: his goods have no room to say so (InventoryState.kept). */
+const KEPT = 'kept:';
+export async function readFrontPerson(sql: Sql, characterId: string): Promise<{ front: FrontPerson; kept: Record<string, number> }> {
   const r = (await sql<{ deeds: number; mastery: unknown }>('select deeds, mastery from front_people where character_id = $1', [characterId])).rows[0], m = mastery.safeParse(r?.mastery ?? {});
-  return { deeds: r?.deeds ?? 0, mastery: m.success ? m.data : {} };
+  const all = Object.entries(m.success ? m.data : {});
+  return { front: { deeds: r?.deeds ?? 0, mastery: Object.fromEntries(all.filter(([k]) => !k.startsWith(KEPT))) }, kept: Object.fromEntries(all.flatMap(([k, n]) => (k.startsWith(KEPT) && Number.isSafeInteger(n) && n > 0 ? [[k.slice(KEPT.length), n]] : []))) };
 }
-export async function writeFrontPerson(sql: Sql, characterId: string, p: FrontPerson): Promise<void> {
-  await sql('insert into front_people (character_id, deeds, mastery) values ($1, $2, $3) on conflict (character_id) do update set deeds = excluded.deeds, mastery = excluded.mastery', [characterId, p.deeds, JSON.stringify(p.mastery)]);
+export async function writeFrontPerson(sql: Sql, characterId: string, p: FrontPerson, kept: Goods = {}): Promise<void> {
+  await sql('insert into front_people (character_id, deeds, mastery) values ($1, $2, $3) on conflict (character_id) do update set deeds = excluded.deeds, mastery = excluded.mastery', [characterId, p.deeds, JSON.stringify({ ...p.mastery, ...Object.fromEntries(Object.entries(kept).map(([id, n]) => [KEPT + id, n])) })]);
 }

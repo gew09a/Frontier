@@ -5,6 +5,7 @@ import { runArms } from './arms.ts';
 import { runBenches, settleBenches } from './bench.ts';
 import { runChorus } from './chorus.ts';
 import { runMarks } from './marks.ts';
+import './worked.ts';
 import { runWear } from './wear.ts';
 import { runWild, settleWild } from './wild.ts';
 
