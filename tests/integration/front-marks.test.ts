@@ -20,9 +20,9 @@ describe('marks in the database', () => {
       had = (await store.open(account, id))!;
     };
     const plainOne = rollItem('sword', 15, 'rare', () => 0.4, randomUUID()), made = { ...rollItem('plate', 16, 'rare', () => 0.6, randomUUID()), made: { by: 'Hale', of: 'gate_iron', cut: 'quarry' as never }, worn: 5000 };
-    await save([withMark(plainOne, 'spill'), withMark(made, 'give_back')], { front: { deeds: 900, mastery: { greataxe: 1234, [loreKey('spill')]: 2, [shareKey('shore.1')]: 1_798_500_000_000 } } });
+    await save([withMark(plainOne, 'spill'), withMark(made, 'give_back')], { front: { did: { old: 2, 'old:front:old_slagtooth': 1 }, learned: ['put_down'], mastery: { greataxe: 1234, [loreKey('spill')]: 2, [shareKey('shore.1')]: 1_798_500_000_000 } } });
     expect(had.state.inv.bag).toEqual([withMark(plainOne, 'spill'), withMark(made, 'give_back')]);
-    expect(had.state.front).toEqual({ deeds: 900, mastery: { greataxe: 1234, 'mark:spill': 2, 'share:shore.1': 1_798_500_000_000 } });
+    expect(had.state.front).toEqual({ did: { old: 2, 'old:front:old_slagtooth': 1 }, learned: ['put_down'], mastery: { greataxe: 1234, 'mark:spill': 2, 'share:shore.1': 1_798_500_000_000 } });
     // Only the mark has changed: that alone is worth a write.
     await save([withoutMark(withMark(plainOne, 'spill')), withMark(made, 'last_candle')]);
     expect(had.state.inv.bag).toEqual([plainOne, withMark(made, 'last_candle')]);
