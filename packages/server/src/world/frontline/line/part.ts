@@ -1,4 +1,4 @@
-import { CELL_M, WORLD_ABILITIES, type EnemyId, type InteractMeta } from '@frontier/shared';
+import { CELL_M, WORLD_ABILITIES, clearThreat, type EnemyId, type InteractMeta } from '@frontier/shared';
 import { LINE, borderOf, burn, cutOff, fallen, foeFor, idsOf, landOf, levelOf, lineFrom, nodeOf, phasesOf, roadStretch, stretchesIn, stretchOf, tendLine, tierAt, viewAt, viewKey, whereIs, wireLines, worksBuilt, worksOf, wornBy, type BorderId, type FoeRole, type LineState, type LineView, type NodeId, type SquadId, type Stretch, type StretchId, type Tier, type WireLine } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
 import { requestState } from '../../../sim/ai/types.ts';
@@ -110,6 +110,7 @@ function fell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earners: reado
   if (r.sally) { mine.get(zone)!.sallies.set(s.id, zone.now + ARMING_MS); hearNear(zone, s, 'The guard is down. Behind the gate somebody shouts, and they are getting up.'); }
   if (r.sally || r.through) mine.get(zone)!.stepAt = 0;
   if (!r.through) return;
+  runOff(f, s);
   f.saveAt = Math.min(f.saveAt, zone.now + 500);
   const v = viewOf(f, s); for (const p of zone.players.values()) if (Math.hypot(p.move.x - s.x, p.move.z - s.z) < s.r + 130) p.outbox.push({ t: 'notice', kind: 'zone', text: `Their line is broken before ${nodeOf(f.plan, v!.held).name}. It will not stay so for long.` });
 }
@@ -124,16 +125,16 @@ function letThrough(f: FrontWar, m: Mine): void {
 }
 
 /** Somebody has struck at a stretch, and one of those up on the wall still stands after so long: he lights the fire, and the next stretch sends whoever sits nearest. */
-const LIT_MS = 22_000, AGAIN_MS = 4 * 60_000, QUIET_MS = 15_000, HELP_RUN = 4.6;
+const LIT_MS = 40_000, HELPERS = 3, AGAIN_MS = 4 * 60_000, QUIET_MS = 15_000, HELP_RUN = 4.6;
 function watchFire(f: FrontWar, m: Mine, s: Stretch): void {
   const { zone } = f, now = zone.now, men = ofStretch(zone, s.id), on = men.filter((e) => e.threat.entries.size > 0); let q = m.fights.get(s.id);
   if (!on.length) { if (q && now - q.seen > QUIET_MS) { for (const id of q.helpers) { const e = zone.enemies.get(id); if (e && e.state !== 'dead' && e.threat.entries.size === 0) sendHome(zone, e); } if (now - q.litAt > AGAIN_MS) m.fights.delete(s.id); else { q.since = Infinity; q.helpers.clear(); } } return; }
   if (!q || q.since === Infinity) m.fights.set(s.id, q = { since: now, seen: now, litAt: q?.litAt ?? -Infinity, helpers: q?.helpers ?? new Set() }); q.seen = now;
-  if (now - q.since < LIT_MS || now - q.litAt < AGAIN_MS || !men.some((e) => lineSpawn(e.slot?.spawn)!.squad === 'wall')) return;
+  if (now - q.since < LIT_MS || now - q.litAt < AGAIN_MS || f.war.line!.stretches[s.id]?.out !== undefined || !men.some((e) => lineSpawn(e.slot?.spawn)!.squad === 'wall')) return;
   q.litAt = now; const at = on[0]!.move, next = [s.n - 1, s.n + 1].flatMap((n) => { const o = borderOf(f.plan, s.border)!.stretches[n]; return o ? (['left', 'right'] as const).map((k) => ofStretch(zone, o.id, k).filter((e) => e.threat.entries.size === 0)) : []; }).filter((l) => l.length > 1).sort((a, b) => Math.hypot(a[0]!.move.x - at.x, a[0]!.move.z - at.z) - Math.hypot(b[0]!.move.x - at.x, b[0]!.move.z - at.z))[0];
   hearNear(zone, s, next ? 'Their watch fire burns. Some of the next ones are on their way.' : 'Their watch fire burns, and nobody is left to come.');
   const g = s.points[s.gate] ?? s, to = { x: at.x + (g.x - at.x) * 0.2, z: at.z + (g.z - at.z) * 0.2 };
-  next?.forEach((e, i) => { q!.helpers.add(e.id); e.march = { path: [{ x: e.move.x, z: e.move.z }, to], next: 1, aside: ((i % 3) - 1) * 1.2, arrived: false, siege: `line:${s.id}`, patrol: false, run: HELP_RUN + (i % 3) * 0.2, gate: 0, yard: { x: to.x, z: to.z, from: 2, to: 10 }, prowlAt: 0 }; setOff(f.zone, e); });
+  next?.slice(0, HELPERS).forEach((e, i) => { q!.helpers.add(e.id); e.march = { path: [{ x: e.move.x, z: e.move.z }, to], next: 1, aside: ((i % 3) - 1) * 1.2, arrived: false, siege: `line:${s.id}`, patrol: false, run: HELP_RUN + (i % 3) * 0.2, gate: 0, yard: { x: to.x, z: to.z, from: 2, to: 10 }, prowlAt: 0 }; setOff(f.zone, e); });
 }
 const hearNear = (zone: Zone, s: Stretch, text: string): void => { for (const p of zone.players.values()) if (Math.hypot(p.move.x - s.x, p.move.z - s.z) < s.r + 70) p.outbox.push({ t: 'notice', kind: 'siege', text }); };
 /** He goes back to where he belongs, and is there again. */
@@ -150,6 +151,14 @@ function comeOut(f: FrontWar, s: Stretch): void {
     e.march = { path: [{ x: e.move.x, z: e.move.z }, at(-5), at(2.5), to], next: 1, aside: ((i % 3) - 1) * 0.7, arrived: false, siege: `line:${s.id}`, patrol: false, run: RUN + (i % 3) * 0.25, gate: 0, yard: { x: to.x, z: to.z, from: 1.5, to: 9 }, prowlAt: 0 }; setOff(f.zone, e);
   });
   hearNear(f.zone, s, 'The gate goes up. They are coming out.');
+}
+/** The way is open: whoever still stands up on the wall climbs down on the far side and is gone. */
+function runOff(f: FrontWar, s: Stretch): void {
+  const v = viewOf(f, s); if (!v) return; const { gate: g } = worksOf(s, v.held), x = Math.sin(g.yaw), z = Math.cos(g.yaw);
+  for (const e of ofStretch(f.zone, s.id, 'wall')) {
+    clearThreat(e.threat); e.target = null; if (e.slot) e.slot.entityId = null; e.slot = null; delete e.perch; e.mild = true; const at = { x: e.move.x - x * 4, z: e.move.z - z * 4 }; e.move.x = at.x; e.move.z = at.z; e.move.y = f.zone.collision.height(at.x, at.z);
+    e.march = { path: [at, { x: at.x - x * 90, z: at.z - z * 90 }], next: 1, aside: 0, arrived: false, siege: 'line:gone', patrol: false, run: 5, gate: 0, yard: null, prowlAt: 0 }; setOff(f.zone, e); f.stragglers.add(e.id);
+  }
 }
 /** It is quiet again before a stretch: whoever is still out there goes back to where he belongs. */
 function goIn(zone: Zone, id: StretchId): void { for (const e of ofStretch(zone, id)) if (e.march && e.threat.entries.size === 0) sendHome(zone, e); }

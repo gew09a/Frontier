@@ -227,8 +227,8 @@ A **land** has nodes, ways, wilds, a people, countries, and gates: ways whose ot
 
 - **Where it runs.** Behind the places next to the portal, whoever has them (`outside`), and from then on behind every place we take. Theirs against what is ours; nobody has to hold rock and water.
 - **It moves** when wagons are on their way to a place (`holds`): the old one is dropped and lies in ruins for an hour and a half, the new one is dug in five steps over 55 minutes, by people with spades.
-- **A stretch is a fight for five.** Two outposts by their fires, a guard before the gate, three up on decks, six behind. When the guard is down the gate goes up and those behind come out (`sally`); when they are down one gets through for 20 minutes, for 60 if somebody sets fire to it (F beside the gate). It is manned again when nobody of ours has been near.
-- **Watch fire.** If one of those up on the wall still stands after 22 seconds of fighting, the nearest outpost of the next stretch comes. Shoot them first.
+- **A stretch is a fight for five.** Two outposts by their fires, a guard before the gate, three up on decks, six behind. When the guard is down the gate goes up, and nine seconds later those behind come out (`sally`); when they are down one gets through for 20 minutes, for 60 if somebody sets fire to it (F beside the gate). It is manned again when nobody of ours has been near.
+- **Watch fire.** If one of those up on the wall still stands after 40 seconds of fighting without a break, three from the nearest outpost of the next stretch come. Shoot them first, or step back in between. Once those behind the gate are out nobody lights it any more.
 - **Cut off** is whoever stands on ground behind their line: no waking up, no horn, no wagons, and after 55 seconds in a fight dogs. `FOOTHOLDS` are the exceptions (a siege camp).
 - **Their own go through.** The gate opens for columns of the war and for whoever says so in `COMING` (`coming.ts`).
 - **Numbers until somebody is near.** Parties walk on as a number of metres; men are made at the edge of sight and put away behind it. Killing them costs the war no troops.
