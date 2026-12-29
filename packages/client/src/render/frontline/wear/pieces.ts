@@ -79,7 +79,7 @@ export function wolfHood(b: Body, H: Hues): void {
   const fur = furOf(H);
   b.part('head', loft([{ y: 0.02, rx: 0.17, rz: 0.15, z: -0.06, open: 0.3 }, { y: 0.16, rx: 0.185, rz: 0.19, z: -0.02, open: 0.5 }, { y: 0.27, rx: 0.18, rz: 0.2, open: 0.42 }, { y: 0.37, rx: 0.12, rz: 0.15, z: 0.0, open: 0.12 }, { y: 0.41, rx: 0.03, rz: 0.05, z: -0.02, open: 0.03 }], { n: 10, arc: [0.8, 5.48], thick: 0.026 }), fur);
   b.part('head', xf(loft([{ y: -0.04, rx: 0.115, rz: 0.075 }, { y: 0.1, rx: 0.07, rz: 0.05 }, { y: 0.2, rx: 0.045, rz: 0.034 }], { n: 7 }), { p: [0, 0.36, 0.09], r: [1.75, 0, 0] }), fur); b.part('head', xf(rock(mulberry32(2), 0.03, { detail: 0, cuts: 0 }), { p: [0, 0.325, 0.295] }), flat('#1a1513', 0));
-  b.part('head', join(...[-1, 1].map((s) => xf(loft([{ y: -0.02, rx: 0.058, rz: 0.03 }, { y: 0.08, rx: 0.046, rz: 0.022 }, { y: 0.2, r: 0.004 }], { n: 5 }), { p: [s * 0.1, 0.38, 0.0], r: [-0.1, s * 0.3, -s * 0.22] }))), { c: H.furDark, v: 0.1 });
+  b.part('head', join(...[-1, 1].map((s) => xf(loft([{ y: -0.02, rx: 0.058, rz: 0.03 }, { y: 0.08, rx: 0.046, rz: 0.022 }, { y: 0.2, r: 0.004 }], { n: 5 }), { p: [s * 0.105, 0.38, 0.0], r: [-0.1, s * 0.3, -s * 0.3], s: 1.3 }))), { c: H.furDark, v: 0.1 });
   b.part('head', join(...[-1, 1].flatMap((s) => [0, 1].map((i) => horn([[s * (0.05 - i * 0.012), 0.3, 0.2 + i * 0.06], [s * (0.052 - i * 0.012), 0.27, 0.205 + i * 0.06], [s * (0.046 - i * 0.012), 0.24, 0.2 + i * 0.06]], 0.012, 4)))), { c: H.bone, v: 0.04 });
 }
 
@@ -173,7 +173,7 @@ export function greatAxe(b: Body, H: Hues, o: { s?: number; twin?: boolean; tuft
   if (o.tuft !== false) grip(b, 'handR', xf(tassel(0.5, 0.2), { s }), { c: H.paint, v: 0.12 });
 }
 /** Tall and narrow at the foot; it was the back of an ox. */
-const TALL: readonly (readonly [number, number])[] = [[0, -0.58], [0.15, -0.46], [0.25, -0.2], [0.28, 0.12], [0.23, 0.36], [0.1, 0.47], [-0.1, 0.47], [-0.23, 0.36], [-0.28, 0.12], [-0.25, -0.2], [-0.15, -0.46]];
+const TALL: readonly (readonly [number, number])[] = [[0, -0.68], [0.16, -0.52], [0.27, -0.22], [0.31, 0.14], [0.26, 0.41], [0.11, 0.54], [-0.11, 0.54], [-0.26, 0.41], [-0.31, 0.14], [-0.27, -0.22], [-0.16, -0.52]];
 const TOWER: readonly (readonly [number, number])[] = [[-0.24, -0.62], [0.24, -0.62], [0.3, -0.2], [0.3, 0.38], [0.16, 0.54], [-0.16, 0.54], [-0.3, 0.38], [-0.3, -0.2]];
 const round = (r: number, n = 10): [number, number][] => Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.283 - Math.PI / 2 + Math.PI / n; return [Math.cos(a) * r, Math.sin(a) * r]; });
 export function shield(b: Body, H: Hues, kind: 'round' | 'tall' | 'tower', o: { sign?: boolean; half?: boolean; tusks?: boolean; field?: string; mark?: string } = {}): void {
@@ -182,7 +182,7 @@ export function shield(b: Body, H: Hues, kind: 'round' | 'tall' | 'tower', o: { 
   // Half of it in the colour of the land; from far off it is a flag.
   if (o.half) b.part('handL', xf(dome(line.map(([x, y]): [number, number] => [Math.max(0.0, x) * 0.84, y * 0.84]).filter((p, i, l) => i === 0 || Math.hypot(p[0] - l[i - 1]![0], p[1] - l[i - 1]![1]) > 0.01), [{ s: 1, z: 0 }, { s: 0.99, z: 0.012 }], 0.005), { p: [at[0], at[1], at[2] + 0.044] }), flat(H.paint));
   if (o.sign) b.part('handL', xf(sign(H, s), { p: [at[0], kind === 'round' ? 0 : -0.03, at[2] + 0.055] }), flat(o.mark ?? H.paint));
-  if (o.tusks) b.part('handL', join(...[-1, 1].map((k) => horn([[0.02 + k * 0.16, line === TOWER ? 0.5 : 0.36, 0.1], [0.02 + k * 0.22, 0.6, 0.12], [0.02 + k * 0.15, 0.74, 0.12]], 0.036, 5))), boneOf(H));
+  if (o.tusks) b.part('handL', join(...[-1, 1].map((k) => horn([[0.02 + k * 0.16, line === TOWER ? 0.5 : 0.44, 0.1], [0.02 + k * 0.22, 0.6, 0.12], [0.02 + k * 0.15, 0.74, 0.12]], 0.036, 5))), boneOf(H));
 }
 export function knife(b: Body, H: Hues, bone: string, len = 0.6): void {
   grip(b, bone, blade([{ y: 0.05, l: 0.03, r: 0.03, t: 0.016 }, { y: len * 0.35, l: 0.06, r: 0.026, t: 0.016 }, { y: len * 0.78, l: 0.075, r: 0.0, t: 0.012 }, { y: len, l: 0.02, r: 0.03, t: 0.002 }]), { c: (f) => (isBladeEdge(f.g) ? H.edge : H.iron), v: 0.07, top: 0.1 });

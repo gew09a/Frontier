@@ -70,6 +70,13 @@ describe('node 1, with flesh on it', () => {
     g.step(3000); expect(wagon()!.spd).toBeGreaterThan(1);
   }, 240_000);
 
+  it('is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one\'s', () => {
+    const g = game(), { f } = g, [first, second] = f.plan.lands as [(typeof f.plan.lands)[number], (typeof f.plan.lands)[number]], at = first.nodes[1]!, d = first.nodes[3]!, kits = (at: string): [string, string][] => g.alive().filter((e) => e.def.id.startsWith('front:') && m.people.frontSpawn(e.slot?.spawn)?.front === at).map((e) => [e.def.id, e.wire.gear?.kit ?? '-']);
+    g.to(at.camps[0]!.x + 20, at.camps[0]!.z); g.step(3000); expect(kits(at.id).length).toBeGreaterThan(3); for (const [who, kit] of kits(at.id)) expect(kit, who).toBe(`${first.id}/0`);
+    m.dev.runFrontCommand(g.world, g.p, { k: 'war', do: 'alert', n: 100, id: d.id }); m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: 'wake', n: 3, id: d.id }); g.to(d.banner.x + 6, d.banner.z); g.step(6000);
+    const after = kits(d.id); expect(after.length).toBeGreaterThan(5); for (const [who, kit] of after) expect(kit, who).toBe(`${who === 'front:shield' ? second.id : first.id}/2`); expect(after.map(([who]) => who)).toContain('front:shield');
+  }, 120_000);
+
   it('at peace has wolves and thieves where the camps were, and no soldier of theirs', () => {
     const g = game(), { f } = g, d = m.f.nodeOf(f.plan, 'shore.1');
     m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: 'phase', to: 'front', id: 'shore.1' }); m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: 'phase', to: 'front', id: 'shore.2' }); m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: 'phase', to: 'pacified', id: 'shore.0' });

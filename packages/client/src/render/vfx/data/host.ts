@@ -1,4 +1,4 @@
-import { HOST_ABILITIES, type EnemyAbilityDef } from '@frontier/shared';
+import { AT_HOME, HOST_ABILITIES, type EnemyAbilityDef } from '@frontier/shared';
 import type { RampName } from '../core/ramps.ts';
 import type { BurstLayer, Seq } from '../core/stage.ts';
 import { ENEMY_FX } from './enemy.ts';
@@ -49,10 +49,12 @@ const THROWN: Readonly<Record<string, AbilityFx['thrown']>> = {
   h_fire_pot: { what: 'keg', ms: 460, arc: 0.16 }, h_pot_rain: { what: 'keg', ms: 460, arc: 0.2 }, h_wet_clay: { what: 'rock', ms: 460, arc: 0.16 }, h_boulders: { what: 'rock', ms: 480, arc: 0.2 }, h_flue: { what: 'meteor', ms: 560, arc: 0 }, h_kiln_day: { what: 'meteor', ms: 560, arc: 0 },
 };
 const V = VALE_FX as Readonly<Record<string, AbilityFx>>, E = ENEMY_FX as Readonly<Record<string, AbilityFx>>;
+/** In the second world whoever shoots has a sling (frontline/wear): the same shot, a stone. */
+const SLUNG: AbilityFx = { ...V.e_rock_toss!, bolt: { ...V.e_rock_toss!.bolt!, size: 0.17, lob: 0.04 } };
 function made(d: EnemyAbilityDef): AbilityFx {
   // Whistles, bolts and quarrels are the same whoever they work for.
   if (d.id.startsWith('h_call_')) return V.e_call_sashes!;
-  if (d.id === 'h_quarrel') return V.e_loose!;
+  if (d.id === 'h_quarrel') return AT_HOME ? V.e_loose! : SLUNG;
   const s = stuffOf(d), ramp = RAMP[s], k = d.fx.tier === 'large' ? 1.35 : d.fx.tier === 'medium' ? 1 : 0.8, hot = HOT.has(s), out: AbilityFx = {};
   if (d.projectileSpeed > 0) { out.bolt = { head: 'prism', ramp, size: 0.28, spin: 4, streak: [2.4, 0.3], halo: hot ? 0.9 : 0 }; out.release = E.e_ash_bolt!.release ?? []; }
   if (d.castMs > 0) out.cast = {

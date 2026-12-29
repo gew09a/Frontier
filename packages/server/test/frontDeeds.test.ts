@@ -69,7 +69,10 @@ describe('a hand lent', () => {
     m.hands.askedOf(g.zone, g.p, { t: 'front', do: 'give', npc: yard.id, id: iron, n: 3 }); expect(g.p.inv.goods[iron]).toBe(3);
     const piece = m.s.rollItem('sword', 17, 'epic', m.s.mulberry32(4), 'spare1'); g.p.inv = { ...g.p.inv, bag: [...g.p.inv.bag, piece] };
     m.hands.askedOf(g.zone, g.p, { t: 'front', do: 'spare', npc: yard.id, uid: 'spare1' }); expect(g.p.inv.bag.some((i) => i.uid === 'spare1')).toBe(false); expect(Object.values(g.node('shore.1').armoury ?? {}).reduce((a, b) => a + b!, 0)).toBeGreaterThan(0.5);
+    const kits = (): string[] => [...g.f.soldiers].filter(([, s]) => s.node === 'shore.1').map(([id]) => g.zone.npcs.get(id)!.wire.gear?.kit ?? '-'); expect(new Set(kits())).toEqual(new Set(['ours/0']));
     g.step(2000); expect(Math.max(...[...g.f.soldiers.values()].filter((s) => s.node === 'shore.1').map((s) => s.strong))).toBeGreaterThan(1.1);
+    // And one sees it on them.
+    expect(kits()).toContain('ours/2');
     // With the place it is gone.
     m.run.act(g.f, { t: 'phase', node: 'shore.1', to: 'enemy' }); expect(g.node('shore.1').armoury).toBeUndefined();
   }, 60_000);

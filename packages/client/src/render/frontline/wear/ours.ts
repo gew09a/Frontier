@@ -53,12 +53,14 @@ function dressed(b: Body, k: Much, o: { lamp?: boolean; cape?: boolean } = {}): 
 function lamp(b: Body, bone: string, at: V3, k: number): void {
   const p = { p: at, s: k }; b.part(bone, xf(join(tube([[0, 0.02, 0], [0, -0.06, 0]], [0.008, 0.008], 4), loft([{ y: -0.12, r: 0.075 }, { y: -0.05, r: 0.022 }], { n: 7 }), loft([{ y: -0.3, r: 0.07 }, { y: -0.265, r: 0.074 }], { n: 7 }), ...[0, 1, 2, 3].map((i) => xf(block(0.012, 0.16, 0.012), { p: [Math.sin(i * 1.571 + 0.78) * 0.062, -0.19, Math.cos(i * 1.571 + 0.78) * 0.062] }))), p), { c: '#3d4148', v: 0.08, top: 0.24 }); b.part(bone, xf(rock(mulberry32(2), 0.055, { detail: 0, cuts: 0, squash: [0.95, 1.3, 0.95] }), { p: [at[0], at[1] - 0.19 * k, at[2]], s: k }), { c: C.lamp, glow: 1, line: 0, v: 0, top: 0 });
 }
-/** Heater, straight across the top; on it the lamp they came by. */
-const HEATER: readonly (readonly [number, number])[] = [[0, -0.5], [0.16, -0.32], [0.27, -0.04], [0.29, 0.36], [-0.29, 0.36], [-0.27, -0.04], [-0.16, -0.32]], TARGE: readonly (readonly [number, number])[] = Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * 6.283 - 1.309; return [Math.cos(a) * 0.31, Math.sin(a) * 0.31]; });
+/** Heater, straight across the top; painted like his coat. */
+const HEATER: readonly (readonly [number, number])[] = [[0, -0.5], [0.16, -0.32], [0.27, -0.04], [0.29, 0.36], [-0.29, 0.36], [-0.27, -0.04], [-0.16, -0.32]], /** Half of a wagon's tailboard. Round ones are theirs. */ BOARD: readonly (readonly [number, number])[] = [[-0.22, -0.4], [0.22, -0.4], [0.27, -0.34], [0.27, 0.3], [0.22, 0.36], [-0.22, 0.36], [-0.27, 0.3], [-0.27, -0.34]];
 function shield(b: Body, k: Much): void {
-  const line = k === 0 ? TARGE : HEATER, at: V3 = [0.02, 0.02, 0.1], n = line.length;
-  b.part('handL', xf(dome(line, [{ s: 0.97, z: -0.02 }, { s: 1, z: 0.018 }, { s: 0.9, z: 0.042 }, { s: 0.88, z: 0.038 }], 0.02), { p: at }), { c: (f) => (f.g < n * 3 && Math.hypot(f.x - 0.02, f.y - 0.02) > 0.2 ? (k > 1 ? C.brass : k > 0 ? C.steel : C.hide) : f.x < 0.02 ? C.coat : C.coatLight), v: 0.07, top: 0.08 });
-  b.part('handL', xf(join(dome([[0, -0.17], [0.09, -0.05], [0.07, 0.08], [0, 0.2], [-0.07, 0.08], [-0.09, -0.05]], [{ s: 1, z: 0 }, { s: 0.96, z: 0.012 }], 0.004), xf(block(0.24, 0.04, 0.012), { p: [0, -0.21, 0.004] })), { p: [at[0], at[1] + (k ? 0.04 : 0.01), at[2] + 0.045], s: k ? 1.1 : 0.95 }), { ...WHITE, line: 0 }); if (k === 0) b.part('handL', xf(block(0.05, 0.34, 0.014), { p: [0.16, 0.0, 0.15], r: [0, 0, 0.2] }), { c: C.steel, v: 0.08 });
+  const line = k === 0 ? BOARD : HEATER, at: V3 = [0.02, 0.02, 0.1], n = line.length;
+  b.part('handL', xf(dome(line, [{ s: 0.97, z: -0.02 }, { s: 1, z: 0.018 }, { s: 0.9, z: 0.042 }, { s: 0.88, z: 0.038 }], 0.02), { p: at }), { c: (f) => (f.g < n * 3 && Math.max(Math.abs(f.x - 0.02) / 0.26, Math.abs(f.y - 0.02) / 0.38) > 0.8 ? (k > 1 ? C.brass : k > 0 ? C.steel : C.hide) : f.x < 0.02 ? C.coat : C.coatLight), v: 0.07, top: 0.08 });
+  // The strip once more, for whoever comes at them from the front, and on it the lamp.
+  const hi = 0.29, lo = k ? -0.36 : -0.32; b.part('handL', xf(block(0.19, hi - lo, 0.014, { tx: k ? 1.35 : 1 }), { p: [at[0], at[1] + (hi + lo) / 2, at[2] + 0.046] }), WHITE); b.part('handL', xf(join(dome([[0, -0.15], [0.07, -0.05], [0.055, 0.06], [0, 0.17], [-0.055, 0.06], [-0.07, -0.05]], [{ s: 1, z: 0 }, { s: 0.96, z: 0.01 }], 0.004), xf(block(0.13, 0.03, 0.01), { p: [0, -0.19, 0.004] })), { p: [at[0], at[1] + 0.03, at[2] + 0.055], s: k ? 1 : 0.95 }), flat(C.coatDark));
+ if (k === 0) b.part('handL', xf(block(0.05, 0.34, 0.014), { p: [0.16, 0.0, 0.15], r: [0, 0, 0.2] }), { c: C.steel, v: 0.08 });
 }
 
 const SPEAR = personRig([LAMP]), SWORD = personRig([LAMP]), BILL = personRig([LAMP], { shoulderX: 0.27 });

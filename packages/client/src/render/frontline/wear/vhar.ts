@@ -51,7 +51,7 @@ const LINE = withPosture(WIDE, spearAnims(WIDE, { shield: true, hunch: 0.1, crou
 /** Who stands in the first row. */
 const spear: Rank = (H, k) => ({ ...FOE, rig: WIDE, height: 2.08, muzzle: { bone: 'handR', at: [0, 0, 1.3] }, anim: LINE, build(b) {
   W.person(b, H, { tunic: H.dark, long: 0.24, paint: k > 0 ? 2 : 1 }); W.jerkin(b, W.hideOf(H), 0.006); W.strips(b, W.hideOf(H), { n: 5, len: 0.36 }); W.bracers(b, W.darkOf(H));
-  W.helmet(b, H); W.crest(b, H.second, H.paint, 0.24 + k * 0.05);
+  W.helmet(b, H); W.crest(b, H.second, H.paint, 0.3 + k * 0.04);
   if (k > 0) { W.boneRows(b, H, { rows: 2 }); W.shoulder(b, H, 'R', { tusks: 2 }); W.greaves(b, W.darkOf(H)); }
   if (k > 1) { W.pelt(b, H, { len: 0.72, w: 0.6, sign: true }); W.trophies(b, H, { skulls: 1 }); }
   W.spear(b, H, k); W.shield(b, H, 'tall', { half: true, sign: true, mark: H.second === H.paint ? H.dark : H.second, tusks: k > 1 });
@@ -71,7 +71,7 @@ const SLING = personRig([{ name: 'stone', parent: 'handR', pos: [-0.25, 0.86, 0.
 const HURL = withPosture(SLING, slingAnims(SLING), { prop: 1, hdRz: 0.05 }, { prop: 1, spRx: 0.12, hipY: -0.08 });
 /** Hunts by himself, and in company he stands behind it. */
 const slinger: Rank = (H, k) => ({ ...FOE, rig: SLING, height: 2.02, anim: HURL, build(b) {
-  W.person(b, H, { tunic: H.light, legs: H.hide, long: 0.28, bald: true, paint: 1 }); W.wolfHood(b, H); W.pelt(b, H, { len: 0.9, w: 0.5 }); b.part('chest', loft([{ y: 0.14, rx: 0.285, rz: 0.215 }, { y: 0.25, rx: 0.24, rz: 0.18 }, { y: 0.33, rx: 0.15, rz: 0.145 }], { n: 10 }), W.furOf(H));
+  W.person(b, H, { tunic: H.light, legs: H.hide, long: 0.28, bald: true, paint: 1 }); W.wolfHood(b, H); W.pelt(b, H, { len: 1.0, w: 0.86 }); b.part('cape1', tube([[0, -0.36, -0.04], [0.03, -0.55, -0.1], [0.01, -0.74, -0.08], [0, -0.84, -0.03]], [0.035, 0.07, 0.065, 0.01], 6), { c: H.furDark, v: 0.12 }); b.part('chest', loft([{ y: 0.14, rx: 0.285, rz: 0.215 }, { y: 0.25, rx: 0.24, rz: 0.18 }, { y: 0.33, rx: 0.15, rz: 0.145 }], { n: 10 }), W.furOf(H));
   // The bag with the round ones, across the breast; the bad ones are left for the children.
   b.part('chest', tube([[-0.2, 0.25, 0.08], [-0.02, 0.07, 0.215], [0.16, -0.12, 0.19], [0.22, -0.22, 0.06]], [0.024, 0.03, 0.03, 0.024], 4, 0.5), W.flat(H.paint)); b.part('hips', xf(loft([{ y: -0.2, r: 0.05 }, { y: -0.12, r: 0.11 }, { y: 0.0, r: 0.09 }, { y: 0.06, r: 0.05 }], { n: 8 }), { p: [0.24, 0.0, 0.05] }), W.hideOf(H)); W.wraps(b, H.dark, 2);
   if (k > 0) { W.teeth(b, H, 7); W.bracers(b, W.hideOf(H), W.furOf(H)); }
