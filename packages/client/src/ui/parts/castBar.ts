@@ -1,7 +1,7 @@
 import { ABILITIES, SLIDE_CAST_MS, WORLD_ABILITIES, type AbilityDef } from '@frontier/shared';
 import { animate, div, oneOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
-import { castText } from '../logic/format.ts';
+import { ENDLESS_MS, castText } from '../logic/format.ts';
 import type { Part, Ui } from '../ui.ts';
 
 type Phase = 'off' | 'casting' | 'done' | 'cancelled' | 'interrupted';
@@ -52,7 +52,7 @@ export function createCastBar(ui: Ui): Part {
       if (c && (phase !== 'casting' || c.abil !== abil || c.start !== start)) {
         abil = c.abil; start = c.start; progress = 0; last = -1;
         const work = (WORLD_ABILITIES as Readonly<Record<string, AbilityDef>>)[abil], def = work ?? ABILITIES[abil];
-        name(def?.name ?? 'Working');
+        name(`${def?.name ?? 'Working'}${c.end - c.start > ENDLESS_MS ? ', alone' : ''}`);
         art.className = `cb__icon ${work ? iconClass('mk', abil === 'use_crate' ? 'crate' : abil === 'use_engine' || abil === 'use_standard' ? 'fire' : 'hand') : iconClass('ab', abil)}`;
         el.dataset.school = def?.school ?? 'physical';
         // Work with your hands ends with the first step, up to the last moment.

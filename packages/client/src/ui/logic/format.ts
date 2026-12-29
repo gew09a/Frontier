@@ -26,7 +26,9 @@ export function auraText(ms: number): string {
   return (Math.ceil(ms / 100) / 10).toFixed(1);
 }
 
-export const castText = (ms: number): string => (Math.max(0, ms) / 1000).toFixed(1);
+/** Something that would take longer than this is not running at all: the word of many voices, while only one is speaking. */
+export const ENDLESS_MS = 1_800_000;
+export const castText = (ms: number): string => (ms > ENDLESS_MS ? '' : (Math.max(0, ms) / 1000).toFixed(1));
 
 export function seconds(ms: number): string {
   const s = ms / 1000;
