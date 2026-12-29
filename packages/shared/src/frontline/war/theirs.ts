@@ -49,6 +49,9 @@ export const onFeet = (n: NodeWar): number => [...n.camps, ...n.quarters].reduce
 /** Somebody of ours is about, or was until just now. */
 export const isAssault = (n: Pick<NodeWar, 'aboutAt'>, now: number): boolean => now - n.aboutAt < WAR.place.holds;
 
+/** With us before the walls nobody is sent out: neither against us elsewhere nor to help the neighbours. */
+export const isBesieged = (n: NodeWar, now: number): boolean => (n.before?.built ?? 0) >= 1 || isAssault(n, now);
+
 export function theirs(s: Step, id: NodeId, n: NodeWar): void {
   const { w, now, dt, plan } = s, d = nodeOf(plan, id), whole = wholeAt(plan, id), people = s.a.near?.[id] ?? 0, land = w.lands[landOf(id)]!, have = menAt(w, id), won = isWon(w, landOf(id));
   if (people > 0) n.aboutAt = now;
@@ -78,7 +81,7 @@ function fetch(s: Step, id: NodeId, n: NodeWar): void {
   if (menAt(w, id) > wholeAt(plan, id) - men * 0.5 || now < Math.max(n.sentAt, n.aboutAt + WAR.column.first)) return;
   if (w.convoys.some((c) => !c.ours && !c.hostile && c.via.at(-1) === id)) return;
   n.sentAt = now + WAR.column.again;
-  const theirs_ = (o: NodeId): boolean => w.nodes[o].phase === 'enemy' && !isWon(w, landOf(o)), open = (way: number): boolean => !isCut(plan, w, way), spare = (o: NodeId): boolean => menAt(w, o) - men >= wholeAt(plan, o) * WAR.column.keeps;
+  const theirs_ = (o: NodeId): boolean => w.nodes[o].phase === 'enemy' && !isWon(w, landOf(o)), open = (way: number): boolean => !isCut(plan, w, way), spare = (o: NodeId): boolean => !isBesieged(w.nodes[o], now) && menAt(w, o) - men >= wholeAt(plan, o) * WAR.column.keeps;
   const seat = seatAt(s, id), deep = depthOf(plan, id), ahead = aheadOf(plan, land), from = (seat ? ahead.flatMap((l) => l.nodes) : landDef(plan, land).nodes).filter((o) => o.id !== id && theirs_(o.id) && spare(o.id) && (seat || depthOf(plan, o.id) >= deep));
   const best = from.map((o) => ({ id: o.id, way: route(plan, o.id, id, theirs_, open) })).filter((o) => o.way).sort((a, b) => a.way!.length - b.way!.length || menAt(w, b.id) - menAt(w, a.id))[0];
   if (best) { w.budget[best.id]! -= men; n.sentAt = now + WAR.column.each; send(s, { kind: 'warband', ours: false, from: best.id, via: best.way!, count: men, guard: 0, load: {}, hostile: false }); s.news.push({ t: 'sends', node: id, from: best.id, men }); return; }

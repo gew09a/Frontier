@@ -19,7 +19,7 @@ function madeFor(f: FrontWar, e: EnemyEntity): { people: number; what: 'man' | '
   if (!r) return null;
   if (r.t === 'picket') return { people: PLACE_SIZE.picket.people, what: 'man' };
   if (r.t === 'raid') return { people: 3, what: 'man' };
-  if (r.t === 'march') { const c = f.war.convoys.find((o) => o.id === r.convoy); return { people: c && c.count >= WAR.press.ten * 0.6 ? 10 : 5, what: 'man' }; }
+  if (r.t === 'march') { const c = f.war.convoys.find((o) => o.id === r.convoy); return { people: c && c.count >= WAR.press.ten * 0.8 ? 10 : 5, what: 'man' }; }
   if (r.t === 'banner') { const c = f.war.nodes[r.node].contest; return { people: c?.why === 'keeping' ? (c.came ?? 0) >= WAR.press.ten ? 10 : 5 : size(r.node), what: 'man' }; }
   return r.t === 'loot' ? null : { people: nodeOf(f.plan, r.node).ring ? size(r.node) : 5, what: 'man' };
 }

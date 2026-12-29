@@ -7,7 +7,7 @@ import { WAR } from '../tuning.ts';
 import { landOf, type FrontPlan, type LandDef, type NodeId } from '../types.ts';
 import { endsOf, goFor } from './pickets.ts';
 import { isCut, send, type Step } from './step.ts';
-import { kindAt, menAt, wholeAt } from './theirs.ts';
+import { isBesieged, kindAt, menAt, wholeAt } from './theirs.ts';
 import { lastsAt } from './wagons.ts';
 
 /** What comes back. Every attack is made for a group: five of us where a small place sends it, ten where a large one does. The more of the land is ours, the sooner the next one follows. */
@@ -21,7 +21,7 @@ export function attack(s: Step, l: LandDef): void {
   const { w, plan, now } = s, q = w.lands[l.id]!, mine = (id: NodeId): boolean => landOf(id) === l.id; if (w.online === 0 || q.mode !== 'war' || q.wonAt !== null || now < q.restUntil || now - w.onlineSince < WAR.press.welcome) return;
   const about = w.convoys.filter((c) => c.hostile && c.picket === undefined && mine(c.via.at(-1)!)).length + l.nodes.filter((n) => w.nodes[n.id].contest?.why === 'keeping').length;
   if (about >= WAR.press.atOnce + Math.floor(lostBy(w, l) / WAR.press.more)) return;
-  const from = (to: NodeId): NodeId | undefined => linksOf(plan, to).filter((k) => w.nodes[k.to].phase === 'enemy' && !isWon(w, landOf(k.to)) && menAt(w, k.to) > wholeAt(plan, k.to) * 0.3 && !isCut(plan, w, k.way)).sort((a, b) => menAt(w, b.to) - menAt(w, a.to))[0]?.to;
+  const from = (to: NodeId): NodeId | undefined => linksOf(plan, to).filter((k) => w.nodes[k.to].phase === 'enemy' && !isWon(w, landOf(k.to)) && menAt(w, k.to) > wholeAt(plan, k.to) * 0.3 && !isBesieged(w.nodes[k.to], now) && !isCut(plan, w, k.way)).sort((a, b) => menAt(w, b.to) - menAt(w, a.to))[0]?.to;
   const aims = (w.will?.aims ?? []).filter((o) => o.until > now), list: { weight: number; go: () => ConvoyWar | null }[] = [];
   for (const n of l.nodes) {
     const o = w.nodes[n.id]; if (n.ring === 0 || o.phase !== 'front' || now - o.ownSince < WAR.press.grace) continue;
@@ -32,7 +32,7 @@ export function attack(s: Step, l: LandDef): void {
   }
   for (const p of plan.pickets) {
     const o = w.pickets[p.id]!; if (!mine(p.near) || o.by !== 'ours' || o.fight || now - o.since < WAR.press.grace) continue;
-    const by = endsOf(plan, p.id).find((e) => w.nodes[e].phase === 'enemy' && !isWon(w, landOf(e))), men = WAR.press.picket; if (!by || w.convoys.some((c) => c.picket === p.id)) continue;
+    const by = endsOf(plan, p.id).find((e) => w.nodes[e].phase === 'enemy' && !isWon(w, landOf(e)) && !isBesieged(w.nodes[e], now)), men = WAR.press.picket; if (!by || w.convoys.some((c) => c.picket === p.id)) continue;
     list.push({ weight: WAR.press.pickets, go: () => { const c = goFor(s, p.id, by, men); if (c) s.news.push({ t: 'picketMarch', picket: p.id, node: p.near, from: by, men, convoy: c.id }); return c; } });
   }
   if (!list.length) return;

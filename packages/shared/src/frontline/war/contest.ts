@@ -26,6 +26,10 @@ export function contest(s: Step, id: NodeId, n: NodeWar): void {
     c.wave++; c.left += men; c.from = from; c.nextAt = now + WAR.waves.every;
     s.news.push({ t: 'wave', node: id, wave: c.wave, of: c.of, men, from });
   }
+  // Behind the first lot of those who want it back there are more of them.
+  if (c.why === 'keeping' && c.wave < c.of && (now >= c.nextAt || (c.left < 0.5 && now >= c.nextAt - WAR.waves.every + WAR.waves.breath))) {
+    const men = Math.round((c.came ?? WAR.press.five) * WAR.press.grows ** c.wave); c.wave++; c.left += men; c.nextAt = now + WAR.waves.every; s.news.push({ t: 'wave', node: id, wave: c.wave, of: c.of, men, from: c.from });
+  }
   if (seen) n.until = Math.max(now + (c.of - c.wave) * WAR.waves.every, now + 1000);
   if (seen) c.hold = shaken(c.hold, seen, sec);
   else if (c.left > 0) {

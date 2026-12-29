@@ -10,6 +10,7 @@ import { changePurse } from '../../purse.ts';
 import { inReach } from '../../questGiver.ts';
 import { takeSpare } from '../gear/spare.ts';
 import { dressSoldiers } from './barracks.ts';
+import { campSpot } from './before.ts';
 import { blowHorn } from './horn.ts';
 import { picketWhy } from './pickets.ts';
 import { ON_DEED, act, share, type FrontDeed } from './run.ts';
@@ -156,6 +157,8 @@ export function wakeAt(zone: Zone, x: number, z: number): { x: number; z: number
   // Before that where the last of its camps outside has stood, on the side of the gate.
   for (const s of f.sites.values()) { const { siege: q, camps } = f.war.nodes[s.id], n = nodeOf(f.plan, s.id), at = !q ? undefined : q.won > 0 ? s.layout?.stages[q.won - 1] : n.camps.every((_, i) => (camps[i]?.men ?? 0) < 1) ? campBefore(n) : undefined; if (at && f.war.nodes[s.id].phase === 'enemy' && Math.hypot(n.x - x, n.z - z) < n.r + 40) return { x: at.x, z: at.z, yaw: at.yaw }; }
   let best: { x: number; z: number; yaw: number } | null = null, d = Infinity;
+  // Our siege camp before a place, as soon as it stands: whoever falls in the assault wakes up there.
+  for (const n of f.plan.nodes) { const at = (f.war.nodes[n.id].before?.built ?? 0) >= 1 && f.war.nodes[n.id].phase === 'enemy' ? campSpot(f, n.id) : null, q = at ? Math.hypot(n.x - x, n.z - z) : Infinity; if (at && q < Math.min(d, n.r + 260)) { best = { x: at.x, z: at.z, yaw: at.yaw }; d = 0; } }
   for (const n of f.plan.nodes) {
     const s = f.war.nodes[n.id], q = Math.hypot(n.x - x, n.z - z);
     if (!isOurs(s) || s.phase === 'contested' || (n.ring > 0 && (s.plots.shrine ?? 0) < 1) || q >= d) continue;

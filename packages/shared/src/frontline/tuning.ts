@@ -48,8 +48,8 @@ export const WAR = {
   },
   /** The banner: seconds until it is down with ten of them at it and nobody of ours, and until it stands firm again. Each of ours there keeps so many of them from it. */
   banner: { downS: 90, by: 10, keeps: 2, mendS: 120 },
-  /** Where nobody of ours is, people behind walls hold out: hours against thirty of them, and what every soldier and his wall adds; what a soldier takes with him in an hour, what a wall makes of it, how many of theirs it takes to kill one in an hour, and how many arrows he needs. */
-  besieged: { hours: 0.5, against: 30, perMan: 0.03, kills: 0.3, palisade: 0.5, stone: 0.5, workshop: 0.15, hurts: 0.08, shots: 4 },
+  /** Where nobody of ours is, people behind walls hold out: hours against fifteen of them, and what every soldier and his wall adds; what a soldier takes with him in an hour, what a wall makes of it, how many of theirs it takes to kill one in an hour, and how many arrows he needs. */
+  besieged: { hours: 0.5, against: 15, perMan: 0.03, kills: 0.15, palisade: 0.5, stone: 0.5, workshop: 0.15, hurts: 0.08, shots: 4 },
   // ── Wagons ────────────────────────────────────────────────────────────────────
   /** How long the pioneers load; goods and hands take it down. */
   loading: {
@@ -79,9 +79,9 @@ export const WAR = {
   /** So long two roads away from any enemy until it is an ordinary place. */
   calm: 20 * MIN,
   // ── What comes back ───────────────────────────────────────────────────────────
-  /** They want back what they have lost. Each attack is made for a group, five where a small place sends it, ten where a large one does; one after the other, and only while somebody is on. */
+  /** They want back what they have lost. Each attack is made for a group, five where a small place sends it, ten where a large one does: so many march up, and as many again and a few more come after them, in so many lots. One after the other, and only while somebody is on. */
   press: {
-    five: 24, ten: 48, /** Before a picket of ours: for one to three. */ picket: 8,
+    five: 10, ten: 18, lots: 3, grows: 1.2, /** Before a picket of ours: for one to three. */ picket: 7,
     /** So long between two of them in a land, and so much less for every place we have there; never less than `least`. */ rest: 50 * MIN, sooner: 2 * MIN, least: 26 * MIN, /** At most so many at once, and one more from so many places of ours on. */ atOnce: 1, more: 8,
     /** What has just become ours is left alone for so long. */ grace: 45 * MIN, /** A picket of ours is as good an aim as so much of a place. */ pickets: 0.5,
     /** Whoever comes back finds nobody at the gates yet; those who are on their way wait so far off. */ welcome: 10 * MIN, waitM: 120,

@@ -63,6 +63,6 @@ export function arrive(s: Step, c: ConvoyWar, id: NodeId): void {
     return;
   }
   const party = Math.round(c.count);
-  Object.assign(n, { phase: 'contested', since: now, until: null, contest: { why: 'keeping', planted: true, wave: 1, of: 1, left: party, came: party, nextAt: now, hold: 1, from: [c.from], ...(c.night ? { night: true as const } : {}) } } satisfies Partial<NodeWar>);
+  Object.assign(n, { phase: 'contested', since: now, until: null, contest: { why: 'keeping', planted: true, wave: 1, of: WAR.press.lots, left: party, came: party, nextAt: now + WAR.waves.every, hold: 1, from: [c.from], ...(c.night ? { night: true as const } : {}) } } satisfies Partial<NodeWar>);
   s.news.push({ t: 'planted', node: id, why: 'keeping' });
 }
