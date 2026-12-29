@@ -1,4 +1,4 @@
-import { aheadOf, landDef, nodeOf } from './theatre.ts';
+import { aheadOf, isSeat, landDef, nodeOf } from './theatre.ts';
 import type { FrontPlan, LandId, LandMode, NodeId, PlotKind } from './types.ts';
 
 /** What has happened, for whoever has to act on it or say it. */
@@ -21,14 +21,15 @@ const PLOT: Readonly<Record<PlotKind, string>> = { palisade: 'a palisade', barra
 
 /** One line each. Null: nobody needs to be told. `place`: where those have to be who only hear it nearby. */
 export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?: true; place?: NodeId } | null {
-  const name = (id: NodeId): string => nodeOf(plan, id).name;
+  const name = (id: NodeId): string => nodeOf(plan, id).name, head = (id: NodeId): string => (isSeat(nodeOf(plan, id)) ? 'lord' : 'captain');
   switch (n.t) {
     case 'campFell': return { text: `One camp less before ${name(n.node)}.`, loud: 'near', place: n.node };
-    case 'captainOut': return { text: `Their captain has come out at ${name(n.node)}.`, loud: 'near', place: n.node };
+    case 'captainOut': return { text: `Their ${head(n.node)} has come out at ${name(n.node)}.`, loud: 'near', place: n.node };
     case 'turned': return { text: `${n.men} of them were on the road to ${name(n.node)}. They have heard, and turn round.`, loud: 'land', place: n.node };
     case 'wardDown': return { text: `The ward in the gate of ${name(n.node)} is down.`, loud: 'land', place: n.node };
-    case 'captainDead': return { text: `The captain of ${name(n.node)} is dead. Plant the banner before they find another.`, loud: 'near', place: n.node };
-    case 'rallied': return { text: `${name(n.node)} has a new captain.`, loud: 'near', place: n.node };
+    // With the lord of a main place its land falls: nobody has to plant anything, and that it is ours comes in the same breath.
+    case 'captainDead': return { text: isSeat(nodeOf(plan, n.node)) ? `The lord of ${name(n.node)} is dead.` : `The captain of ${name(n.node)} is dead. Plant the banner before they find another.`, loud: 'near', place: n.node };
+    case 'rallied': return { text: `${name(n.node)} has a new ${head(n.node)}.`, loud: 'near', place: n.node };
     case 'planted': return n.why === 'taking' ? { text: `Our banner stands at ${name(n.node)}. Hold it.`, loud: 'land', place: n.node } : { text: `They are at the gates of ${name(n.node)}. Hold the banner.`, loud: 'all', bad: true, place: n.node };
     case 'wave': return { text: n.wave === n.of ? `The last of them. ${n.men}, on the road from ${n.from.map(name).join(' and ') || 'the hills'}.` : `${n.men} more on the road from ${n.from.map(name).join(' and ') || 'the hills'}.`, loud: 'near', bad: true, place: n.node };
     case 'bannerDown': return { text: `The banner is down. ${name(n.node)} is theirs, and they have paid for it.`, loud: 'land', bad: true, place: n.node };

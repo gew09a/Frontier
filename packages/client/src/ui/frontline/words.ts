@@ -40,7 +40,7 @@ export function boardOf(f: FrontView, n: NodeNow, now: number): Board {
     return { line: c ? (c.beset ? 'The wagons are being attacked on the road' : `The wagons are on the road, here in ${clock(convoyEta(f, c, now))}`) : 'They are unpacking', bar: null, hot: c?.beset === true };
   }
   if (n.phase === 'enemy') {
-    if (n.cap === 'out') return { line: 'Their captain has come out. Bring him down', bar: 1, hot: true };
+    if (n.cap === 'out') return { line: `Their ${isSeat(nodeOf(FRONT_PLAN, n.id)) ? 'lord' : 'captain'} has come out. Bring him down`, bar: 1, hot: true };
     const men = n.camps.reduce((a, b) => a + b, 0), left = n.camps.filter((m) => m > 0).length, all = n.full * n.camps.length;
     const more = n.stand ? `, and more behind them. ${n.stand} have to fall in the camps before ${isSeat(nodeOf(FRONT_PLAN, n.id)) ? 'their lord' : 'their captain'} shows himself` : '';
     return { line: left ? `${PLACES[placeOf(nodeOf(FRONT_PLAN, n.id))].word}, ${READY_WORDS[n.rdy ?? 0].toLowerCase()}. ${many(left, 'camp', 'camps')} still ${left === 1 ? 'stands' : 'stand'}, ${many(men, 'man', 'men')}${more}` : INSIDE[n.inside ?? 'men'], bar: all && men < all ? 1 - men / all : null, hot: all > 0 && men < all };

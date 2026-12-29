@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
-import { AWAY, FRONT_PLAN, frontRuns, newWar, whileAway, type BookLine } from '@frontier/shared/frontline';
+import { AWAY, FRONT_PLAN, frontRuns, newWar, whileAway, type BookLine, say } from '@frontier/shared/frontline';
 
 const HOUR = 3_600_000, NOW = 1_800_000_000_000;
 const line = (hoursAgo: number, kind: string, node: string | null = null, text = kind): BookLine => ({ at: NOW - hoursAgo * HOUR, kind, node: node as BookLine['node'], text });
@@ -36,5 +36,13 @@ describe('what somebody reads who has been away', () => {
     expect(frontRuns(FRONT_PLAN, w)).toBe('The front runs at Threshold.');
     for (const id of ['shore.1', 'shore.2'] as const) w.nodes[id].phase = 'front';
     expect(frontRuns(FRONT_PLAN, w)).toBe('The front runs at Gull Stair and Red Meadow.');
+  });
+});
+describe('what is called out when the head of a place falls', () => {
+  it('sends nobody to plant a banner where the whole land falls with its lord', () => {
+    const dead = (node: 'shore.2' | 'shore.8'): string => say(FRONT_PLAN, { t: 'captainDead', node })!.text;
+    expect(dead('shore.2')).toBe('The captain of Red Meadow is dead. Plant the banner before they find another.');
+    expect(dead('shore.8')).toBe('The lord of The High Seat is dead.');
+    expect(say(FRONT_PLAN, { t: 'captainOut', node: 'shore.8' })!.text).toBe('Their lord has come out at The High Seat.');
   });
 });
