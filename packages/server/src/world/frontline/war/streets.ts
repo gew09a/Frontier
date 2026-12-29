@@ -1,5 +1,5 @@
 import { ENEMIES, ENEMY_ABILITIES, FOOTPRINTS, clearThreat, type EnemyId } from '@frontier/shared';
-import { ANSWER, aheadOf, foeFor, hasEngine, idsOf, isBegun, landOf, levelOf, linkBetween, linksOf, mainGate, muster, nodeOf, pointsFrom, ringAt, streetsOf, tierAt, wornBy, type News, type NodeId, type Stage, type ThingKey } from '@frontier/shared/frontline';
+import { ANSWER, aheadOf, behindWall, foeFor, hasEngine, idsOf, isBegun, landOf, levelOf, linkBetween, linksOf, mainGate, muster, nodeOf, pointsFrom, ringAt, streetsOf, tierAt, wornBy, type News, type NodeId, type Stage, type ThingKey } from '@frontier/shared/frontline';
 import { requestState } from '../../../sim/ai/types.ts';
 import { damage } from '../../../sim/combat/damage.ts';
 import { snapshotAttacker } from '../../../sim/combat/rules.ts';
@@ -29,11 +29,11 @@ export const stageKey = (k: number, i: number): string => `st${k}.${i}`;
 
 /** Out in the road before the gate through which one comes to it. */
 function gateOf(f: FrontWar, id: NodeId, out = 5): Pt { const d = nodeOf(f.plan, id), r = ringAt(d), g = r.gates[mainGate(d, r.gates)] ?? d.banner, l = Math.hypot(g.x - d.x, g.z - d.z) || 1; return { x: g.x + ((g.x - d.x) / l) * out, z: g.z + ((g.z - d.z) / l) * out }; }
-/** The nearest door that is not under somebody's nose. */
+/** The nearest door that is not under somebody's nose. Behind the wall: whoever came out of a hut before it would stand there for good, and nobody in the town could get at him. */
 const HOUSES: ReadonlySet<string> = new Set(['hide_hut', 'burrow_hut', 'byre', 'vhar_hall', 'war_tent', 'host_tent']);
-function doorNear(f: FrontWar, s: Site, p: Pt): Pt | null {
-  let best: Pt | null = null, d = 60;
-  for (const q of s.layout!.structures) if (HOUSES.has(q.kind)) { const b = FOOTPRINTS[q.kind], out = (b.k === 'box' ? b.hz : b.k === 'circle' ? b.r : 0) * q.s + 1, o = { x: q.x + Math.sin(q.yaw) * out, z: q.z + Math.cos(q.yaw) * out }, l = Math.hypot(o.x - p.x, o.z - p.z); if (l < d && l > 5 && nearestTo(f.zone, o.x, o.z) > 11) { d = l; best = o; } }
+export function doorNear(f: FrontWar, s: Pick<Site, 'id' | 'layout'>, p: Pt): Pt | null {
+  const at = nodeOf(f.plan, s.id); let best: Pt | null = null, d = 60;
+  for (const q of s.layout!.structures) if (HOUSES.has(q.kind)) { const b = FOOTPRINTS[q.kind], out = (b.k === 'box' ? b.hz : b.k === 'circle' ? b.r : 0) * q.s + 1, o = { x: q.x + Math.sin(q.yaw) * out, z: q.z + Math.cos(q.yaw) * out }, l = Math.hypot(o.x - p.x, o.z - p.z); if (l < d && l > 5 && behindWall(at, o) && nearestTo(f.zone, o.x, o.z) > 11) { d = l; best = o; } }
   return best;
 }
 
