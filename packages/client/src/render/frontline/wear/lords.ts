@@ -19,7 +19,7 @@ import { bigDef, bigMan, FOE, robes, standard } from './vhar.ts';
  * his own, by which one tells the story afterwards. A lord nobody has written down here gets his things out of the same chests, by his name.
  */
 type Head = 'bull' | 'antlers' | 'stakes' | 'skull' | 'wolf' | 'bare' | 'crown' | 'iron';
-type Back = 'standard' | 'hides' | 'quills' | 'millstone' | 'candles' | 'tusks' | 'branches' | 'weir' | 'none';
+type Back = 'standard' | 'hides' | 'quills' | 'millstone' | 'candles' | 'tusks' | 'branches' | 'weir' | 'drum' | 'none';
 interface Lord { /** How he fights: decides the clips. */ way: 'axe' | 'knives' | 'staff' | 'sling' | 'big'; head: Head; back: Back; belly?: number; top?: 'ox' | 'hoop' | 'lamp' | 'branch'; twin?: boolean; hump?: 'tusks' | 'stones'; club?: 'ox' | 'stone' | 'iron' }
 
 export const LORDS: Readonly<Record<string, Lord>> = {
@@ -30,6 +30,11 @@ export const LORDS: Readonly<Record<string, Lord>> = {
   ghent: { way: 'axe', head: 'stakes', back: 'standard' },
   urda: { way: 'sling', head: 'bull', back: 'quills' },
   lampwright: { way: 'staff', head: 'skull', back: 'candles', top: 'lamp' },
+  yrsa: { way: 'knives', head: 'bare', back: 'weir' },
+  murk: { way: 'big', head: 'bare', back: 'none', hump: 'stones', club: 'iron' },
+  harrak: { way: 'axe', head: 'antlers', back: 'drum', belly: 0.04 },
+  ilsk: { way: 'sling', head: 'stakes', back: 'hides', belly: 0.05 },
+  hush: { way: 'knives', head: 'skull', back: 'quills' },
   maugrim: { way: 'axe', head: 'crown', back: 'standard', twin: true },
   brannoch: { way: 'big', head: 'skull', back: 'none', hump: 'stones', club: 'stone' },
   miller: { way: 'axe', head: 'bare', back: 'millstone', belly: 0.05 },
@@ -70,6 +75,7 @@ function back(b: Body, H: Hues, o: Lord): void {
   if (o.back === 'millstone') { b.part('chest', xf(loft([{ y: -0.075, r: 0.45 }, { y: -0.05, r: 0.475 }, { y: 0.05, r: 0.475 }, { y: 0.075, r: 0.45 }], { n: 16 }), { p: [0, 0.12, z - 0.06], r: [Math.PI / 2 - 0.08, 0, 0] }), { c: (f) => (f.g % 5 === 0 ? '#8d877d' : '#a8a196'), v: 0.1, top: 0.14 }); b.part('chest', join(...Array.from({ length: 6 }, (_, i) => { const a = i * 1.047; return xf(block(0.03, 0.3, 0.012), { p: [Math.sin(a) * 0.28, 0.12 + Math.cos(a) * 0.28, z - 0.145 - Math.cos(a) * 0.022], r: [0, 0, -a] }); })), W.flat('#6d675e')); b.part('chest', join(tube([[-0.28, 0.3, z + 0.06], [-0.16, 0.36, 0.02], [-0.14, 0.18, 0.24], [-0.2, -0.05, 0.2]], [0.035], 5, 0.5), tube([[0.28, 0.3, z + 0.06], [0.16, 0.36, 0.02], [0.14, 0.18, 0.24], [0.2, -0.05, 0.2]], [0.035], 5, 0.5)), W.darkOf(H)); }
   if (o.back === 'candles') { const c = candles([[-0.34, 0.26, -0.02], [-0.27, 0.3, -0.13], [-0.36, 0.22, 0.1], [0.34, 0.26, -0.02], [0.27, 0.3, -0.13], [0.36, 0.22, 0.1], [0, 0.32, -0.2], [-0.13, 0.32, -0.19], [0.13, 0.32, -0.19]], 0.032); b.part('chest', c.wax, WAX); b.part('chest', c.fire, FIRE); }
   if (o.back === 'branches') { const r = mulberry32(17), tips: V3[] = [[-0.5, 0.9, z - 0.1], [-0.2, 1.1, z - 0.2], [0.24, 1.05, z - 0.2], [0.52, 0.82, z - 0.08], [0, 0.8, z - 0.24]]; b.part('chest', join(...tips.map((t) => horn([[t[0] * 0.2, 0.0, z + 0.08], [t[0] * 0.5, t[1] * 0.55, z - 0.08], t], 0.045, 5))), W.WOOD); b.part('chest', join(...tips.flatMap((t) => [0, 1].map((i) => xf(rock(r, 0.13 - i * 0.03, { detail: 0, cuts: 0, rough: 0.2, squash: [1.2, 0.75, 1] }), { p: [t[0] * (1 - i * 0.35), t[1] * (1 - i * 0.25), t[2] + i * 0.04], r: [r() * 3, r() * 3, 0] })))), { c: (f) => (f.ny > 0.2 ? '#7d8448' : '#525b34'), v: 0.14 }); }
+  if (o.back === 'drum') { const at = { p: [0, 0.16, z - 0.2] as V3, r: [Math.PI / 2 - 0.08, 0, 0] as V3 }; b.part('chest', xf(loft([{ y: -0.2, r: 0.36 }, { y: 0, r: 0.42 }, { y: 0.2, r: 0.36 }], { n: 14 }), at), { c: '#6b4a30', v: 0.08 }); b.part('chest', xf(loft([{ y: -0.215, r: 0.37 }, { y: -0.17, r: 0.385 }], { n: 14 }), at), { c: '#d8c6a0', v: 0.05 }); }
   if (o.back === 'weir') { b.part('chest', loft([{ y: -0.3, rx: 0.12, rz: 0.1, z: z - 0.04 }, { y: 0.1, rx: 0.2, rz: 0.15, z: z - 0.06 }, { y: 0.55, rx: 0.27, rz: 0.2, z: z - 0.06 }, { y: 0.57, rx: 0.22, rz: 0.15, z: z - 0.06 }, { y: 0.4, rx: 0.2, rz: 0.13, z: z - 0.06 }], { n: 11 }), { c: (f) => (f.g % 2 ? '#9a8455' : '#6d5a39'), v: 0.12 }); b.part('chest', join(...[[-0.1, 0.62, 0.2], [0.09, 0.66, -0.25], [0.0, 0.6, 0.05]].map(([x, y, r]) => xf(join(tube([[0, -0.22, 0], [0, 0, 0], [0, 0.14, 0]], [0.02, 0.055, 0.02], 6, 0.5), tube([[0, 0.12, 0], [0, 0.24, 0]], [0.012, 0.07], 4, 0.16)), { p: [x!, y!, z - 0.06], r: [0, 0, r!] }))), { c: (f) => (f.g % 5 === 0 ? '#54636a' : '#8f9ea2'), v: 0.08, top: 0.26 }); }
 }
 function head(b: Body, H: Hues, o: Lord): void {
