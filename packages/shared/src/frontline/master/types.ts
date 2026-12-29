@@ -5,7 +5,7 @@ import type { NodeId } from '../types.ts';
  * yes. What an order may do is written in rules.ts of this folder; what it does is done by the war's own rules, out of the enemy's own troops.
  */
 export type BountyFor = 'hold' | 'escort' | 'camp' | 'trouble';
-export interface Bounty { for: BountyFor; deeds: number; hours: number }
+export interface Bounty { for: BountyFor; pieces: number; hours: number }
 export type Order =
   /** Whoever commands at `from` has set his mind on `at`. */ | { type: 'aim'; from: NodeId; at: NodeId; hours: number }
   /** Somebody with a name, and men out of the place he sets out from. */ | { type: 'lieutenant'; who: string; from: NodeId; to: NodeId; men: number }

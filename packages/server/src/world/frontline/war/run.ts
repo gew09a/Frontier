@@ -1,7 +1,6 @@
-import { DEEDS, FRONT_PLAN, STREET, advance, aheadOf, deed, homeOf, idsOf, layout, newWar, nodeOf, say, seenOf, whereIs, wireNode, gist, type BookLine, type Deed, type FrontPlan, type LandDef, type News, type NodeId, type War } from '@frontier/shared/frontline';
+import { FRONT_PLAN, STREET, advance, aheadOf, deed, homeOf, idsOf, layout, newWar, nodeOf, say, seenOf, whereIs, wireNode, gist, type BookLine, type Deed, type FrontPlan, type LandDef, type News, type NodeId, type War } from '@frontier/shared/frontline';
 import { isActive } from '../../../sim/activity.ts';
 import { insideOf, playing } from '../playing.ts';
-import { grantXp } from '../../../sim/combat/progression.ts';
 import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
 import { addLife } from '../../../sim/regions.ts';
 import { setSafe } from '../../../sim/safe.ts';
@@ -147,26 +146,24 @@ export function foeFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earn
   else manFell(f, s);
 }
 
-/** Everybody who has done something for it lately gets something for what has come of it. gear and frame hang ranks on this. */
+/** Everybody who has done something for it lately hears of what has come of it. What it is good for hangs on this (gear/doing.ts, tales/part.ts). */
 export type FrontDeed = 'camp' | 'captain' | 'held' | 'escort' | 'front' | 'beaten' | /** Soldiers of theirs stopped on their way to that place. */ 'stopped' | /** A hand lent there: with the loading, the building, goods or gear brought, a soldier got on his feet. */ 'load' | 'build' | 'give' | 'spare' | 'help';
 export const ON_DEED: ((zone: Zone, p: PlayerEntity, deed: FrontDeed, node: NodeId | null) => void)[] = [];
-/** What each is worth toward a rank (gear/ranks.ts). */
-const WORTH: Readonly<Record<FrontDeed, keyof typeof DEEDS>> = { camp: 'camp', captain: 'captain', held: 'banner', escort: 'wagon', front: 'wagon', beaten: 'raid', stopped: 'raid', load: 'load', build: 'load', give: 'load', spare: 'load', help: 'load' };
 const LATELY_MS = 12 * 60_000;
 function reward(f: FrontWar, n: News): void {
-  const give = (key: string, what: FrontDeed, node: NodeId | null, share: number): void => {
-    for (const [id, at] of f.hands.get(key) ?? []) { const here = f.zone.players.get(id), q = here ? { zone: f.zone, p: here } : insideOf(f.zone, id); if (!q || f.zone.now - at > LATELY_MS) continue; if (share > 0) grantXp(q.zone, q.p, DEEDS[WORTH[what]], 'objective'); for (const tell of ON_DEED) tell(f.zone, q.p, what, node); }
+  const give = (key: string, what: FrontDeed, node: NodeId | null): void => {
+    for (const [id, at] of f.hands.get(key) ?? []) { const here = f.zone.players.get(id), q = here ? { zone: f.zone, p: here } : insideOf(f.zone, id); if (!q || f.zone.now - at > LATELY_MS) continue; for (const tell of ON_DEED) tell(f.zone, q.p, what, node); }
   };
   switch (n.t) {
-    case 'campFell': return give(n.node, 'camp', n.node, 0.5);
-    case 'captainDead': return give(n.node, 'captain', n.node, 1);
-    case 'held': return give(n.node, 'held', n.node, 2);
-    case 'saved': return give(`convoy:${n.convoy}`, 'beaten', null, 1);
+    case 'campFell': return give(n.node, 'camp', n.node);
+    case 'captainDead': return give(n.node, 'captain', n.node);
+    case 'held': return give(n.node, 'held', n.node);
+    case 'saved': return give(`convoy:${n.convoy}`, 'beaten', null);
     // Whoever has walked beside it to the end.
-    case 'arrived': case 'supplied': give(`convoy:${n.convoy}`, 'escort', n.node, 1); f.hands.delete(`convoy:${n.convoy}`); return;
-    case 'beaten': return give(`convoy:${n.convoy}`, 'beaten', null, 1);
-    case 'stopped': return give(`convoy:${n.convoy}`, 'stopped', n.to, 1);
-    case 'front': if (n.fresh) { give(n.node, 'front', n.node, 2); f.hands.delete(n.node); } return;
+    case 'arrived': case 'supplied': give(`convoy:${n.convoy}`, 'escort', n.node); f.hands.delete(`convoy:${n.convoy}`); return;
+    case 'beaten': return give(`convoy:${n.convoy}`, 'beaten', null);
+    case 'stopped': return give(`convoy:${n.convoy}`, 'stopped', n.to);
+    case 'front': if (n.fresh) { give(n.node, 'front', n.node); f.hands.delete(n.node); } return;
     default: return;
   }
 }

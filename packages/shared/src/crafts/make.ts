@@ -12,7 +12,7 @@ import { AT_HOME } from '../which.ts';
 import { MATERIAL_LIST, materialOf } from './materials.ts';
 import { PATTERN_LIST, knowsPattern, patternOf } from './patterns.ts';
 import { handIn } from './trades.ts';
-import type { CraftState, Family, MaterialDef, PatternDef } from './types.ts';
+import type { CraftState, Family, MaterialDef, PatternDef, TradeId } from './types.ts';
 
 /**
  * Making a thing: the same on both sides, to the last point. No dice anywhere: what the window shows is what one gets.
@@ -28,6 +28,12 @@ const STEP = AT_HOME ? 3 : FRONT_STEP, MORE = AT_HOME ? 2 : 1;
 export const levelOf = (m: MaterialDef, hand: number): number => Math.min(AT_HOME ? Infinity : TOP_STRENGTH, m.ilvl + Math.max(0, Math.min(MORE, Math.floor((hand - m.needs) / STEP))));
 /** The second world shows by its colour how good a made thing is. */
 const rarityOf = (ilvl: number): Rarity => (AT_HOME ? MADE_RARITY : rarityAt(ilvl));
+/** The second world: whoever has made so many different things of a stuff makes everything of it one strength better from then on. */
+export const KNOWS_STUFF = 3;
+/** So many different things he has made of this stuff, no more than it takes. */
+export const workedOf = (s: CraftState, m: MaterialDef): number => Math.min(KNOWS_STUFF, s.made.filter((k) => k.endsWith(`/${m.id}`)).length);
+/** How good his hand is at this: what he has learned of the trade, and over there what he has made of this very stuff. Whoever has it in his hands there may work it. */
+export const handFor = (s: CraftState, t: TradeId, m: MaterialDef): number => (AT_HOME ? handIn(s, t) : m.needs + (workedOf(s, m) >= KNOWS_STUFF ? FRONT_STEP : 0));
 /** At which hand the next one comes, or null. */
 export const nextLevelAt = (m: MaterialDef, hand: number): number | null => { const n = Math.floor((hand - m.needs) / STEP); return hand < m.needs || n >= MORE || levelOf(m, 99) === levelOf(m, hand) ? null : m.needs + (n + 1) * STEP; };
 
@@ -112,7 +118,7 @@ export function craftProblem(o: { pattern: string; of: string; cut: string; craf
   if (!p || !m || p.bill[0]![0] !== m.family) return 'unknown';
   if (!o.crafts.now.includes(p.trade)) return 'trade';
   if (!knowsPattern(p, o.goods)) return 'recipe';
-  const hand = handIn(o.crafts, p.trade);
+  const hand = handFor(o.crafts, p.trade, m);
   if (hand < m.needs) return 'hand';
   if (!cutsFor(p).some((c) => c.id === o.cut)) return 'cut';
   if (billOf(p, m, o.goods).some((l) => l.have < l.need)) return 'short';

@@ -21,7 +21,7 @@ export function advise(t: Table, luck: { dice: number }): Advice | null {
   const add = (order: Order, why: string): void => { ideas.push({ order, why }); };
   if (s.people.deathsPerHour > MASTER.struggling * 0.7) {
     // Something to be proud of, and no new worry.
-    const n = busy[0]; if (n) add({ type: 'rumour', node: n.id, text: `They say the Vhar at the edge of ${n.name} have stopped singing in the evening. They are tired, too.`, bounty: { for: 'escort', deeds: 80, hours: 12 } }, `People die ${s.people.deathsPerHour} times in an hour of play. A breath, and something easy that pays.`);
+    const n = busy[0]; if (n) add({ type: 'rumour', node: n.id, text: `They say the Vhar at the edge of ${n.name} have stopped singing in the evening. They are tired, too.`, bounty: { for: 'escort', pieces: 12, hours: 12 } }, `People die ${s.people.deathsPerHour} times in an hour of play. A breath, and something easy that pays.`);
     return first(t, ideas);
   }
   const eager = s.week.taken > s.week.lost + 1, robbed = s.week.wagons ? s.week.robbed / s.week.wagons : 0;
@@ -31,7 +31,7 @@ export function advise(t: Table, luck: { dice: number }): Advice | null {
   if (robbed < 0.1 && s.week.wagons > 6) { const n = pick(busy.filter((o) => o.goods > 25)); if (n) add({ type: 'raid', node: n.id, hours: 2 }, `Of ${s.week.wagons} wagons this week ${s.week.robbed} were robbed. Two hours in which it is worth walking beside one.`); }
   if (s.people.minutes.h24 > 120 && s.people.most24 >= 3) for (const n of front.filter((o) => o.growth >= 2)) { const a = against(n.id), men = a ? Math.min(a.can, MASTER.night.most, Math.max(6, Math.round(n.garrison * 1.1))) : 0; if (a && men >= 6) add({ type: 'night', from: a.from, to: n.id, men, inHours: 8 }, `${n.name} has walls and ${n.garrison} soldiers. Something can happen tonight that one reads about tomorrow; it may well hold.`); }
   for (const n of front) { const a = against(n.id); if (a && a.can > 8) add({ type: 'aim', from: a.from, at: n.id, hours: 6 }, `${nodeOf(plan, a.from).name} has ${a.can} men and no plan. Now it has one.`); }
-  const quiet = busy.at(-1); if (quiet) add({ type: 'rumour', node: quiet.id, text: `Somebody has seen lights near ${quiet.name}. Nobody has seen who was carrying them.`, bounty: { for: 'trouble', deeds: 60, hours: 12 } }, `Hardly anybody goes to ${quiet.name}.`);
+  const quiet = busy.at(-1); if (quiet) add({ type: 'rumour', node: quiet.id, text: `Somebody has seen lights near ${quiet.name}. Nobody has seen who was carrying them.`, bounty: { for: 'trouble', pieces: 10, hours: 12 } }, `Hardly anybody goes to ${quiet.name}.`);
   // Not the same thing twice.
   return first(t, [...ideas.filter((i) => i.order.type !== last?.type), ...ideas]);
 }
