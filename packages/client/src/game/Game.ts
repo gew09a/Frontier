@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { onSheet, BAR_SLOTS, DUNGEONS, ENEMIES, dungeonDoors, DIVING, FLYING, SANDBOX, ZONES, abilitiesForClass, isDungeon, isOfCountry, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { AT_HOME, onSheet, BAR_SLOTS, DUNGEONS, ENEMIES, dungeonDoors, DIVING, FLYING, SANDBOX, ZONES, abilitiesForClass, isDungeon, isOfCountry, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, FeedbackNote, GameContext } from '../contracts.ts';
 import { createFrameMeter } from '../debug/frameLog.ts';
 import { isHud, isMate, storedBindings, type ActionId } from '../input/bindings.ts';
@@ -8,6 +8,8 @@ import { ensureLand } from '../net/land.ts';
 import { socketPath } from './worlds.ts';
 import { defaultSocketUrl, type ConnectionStatus } from '../net/Connection.ts';
 import { createOrbitCamera } from '../render/camera.ts';
+import { FRONT_PLAN } from '@frontier/shared/frontline';
+import { createFirstLook } from './firstLook.ts';
 import { lensWorld } from '../render/lensWorld.ts';
 import { createCharacter, hurryTailors } from '../render/characters/index.ts';
 import { allowWeather, spareWeather } from '../render/env/showers.ts';
@@ -80,7 +82,7 @@ export function createGame(o: GameOptions) {
   const renderer = createRenderer(o.canvas, { quality: o.params.quality, settings, prime: o.params.prime });
   const { scene, camera } = renderer;
   allowWeather(() => settings.weather && rules().air); spareWeather(() => (state.me?.level ?? 1) < FAIR_UNTIL_LEVEL);
-  const orbit = createOrbitCamera(camera, settings);
+  const orbit = createOrbitCamera(camera, settings), firstLook = AT_HOME ? null : createFirstLook(orbit);
   // A war standard or a raider behind my back must not fill the screen.
   clearLens(toonCharacterMaterial());
   clearLens(outlineMaterial());
@@ -240,6 +242,11 @@ export function createGame(o: GameOptions) {
     renderer.warm();
   };
   /** Pictures left to draw before the loading screen may go; since when it is there, and how many have been drawn behind it. */
+  /** Somebody who has done nothing over there yet and stands before the portal has just come out of it. */
+  const lookBack = (me: { x: number; z: number }): void => {
+    const { portal } = FRONT_PLAN, dx = portal.x - me.x, dz = portal.z - me.z;
+    if ((state.self?.xp ?? 0) === 0 && state.tales.done.size === 0 && state.tales.log.length === 0 && Math.hypot(dx, dz) < 24) firstLook!.begin(Math.atan2(dx, dz));
+  };
   let arriving = 0, coveredAt = 0, covered = 0;
   const cover = (on: boolean): void => { if (on && arriving === 0) { coveredAt = performance.now(); covered = 0; } arriving = on ? COVERED_PICTURES : 0; };
   const larder = createLarder(() => (state.me && state.zone ? { zone: state.zone, x: state.me.x, z: state.me.z } : null), (kind) => createCharacter({ kind: 'enemy', def: kind, seed: 1, scale: ENEMIES[kind].scale, level: 1 }).dispose());
@@ -362,6 +369,7 @@ export function createGame(o: GameOptions) {
       if (me.mode === DIVING) orbit.setDiving(zone.under?.water(me.x, me.z)?.level ?? null); else orbit.setDiving(null);
       watchProps();
       env?.setSheet?.(at.sheet ?? 0);
+      firstLook?.update(dt, input.forward !== 0 || input.right !== 0 || input.turn !== 0 || input.mouselook || input.freeLook);
       orbit.update(dt, at.x, at.y, at.z);
       const heard = env?.said?.(); if (heard) bus.emit({ e: 'local:notice', text: heard, kind: 'heard' });
       updateSeeThrough(camera, at.x, at.y, at.z, 1, orbit.blockers, orbit.closed, orbit.faded);
@@ -384,7 +392,7 @@ export function createGame(o: GameOptions) {
     if (me && (env?.arrived ?? 1) < 1) { o.onTravel(zone, env!.arrived!); cover(true); coveredAt = performance.now(); }
     // One picture that takes its time says that there was still something to send: then there will be another.
     if (arriving === 1 && ++covered < COVER_MOST_PICTURES && renderer.ahead && performance.now() - drawing > QUICK_MS) return;
-    if (arriving > 0 && state.me && --arriving === 0) { o.onEntered(); bus.emit({ e: 'local:arrived' }); }
+    if (arriving > 0 && state.me && --arriving === 0) { o.onEntered(); bus.emit({ e: 'local:arrived' }); if (firstLook && !settings.reduceFlashing) lookBack(state.me); }
     if (freezeNext) { frozen = true; freezeNext = false; session.hold(true); }
   };
 

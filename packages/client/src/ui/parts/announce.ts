@@ -77,8 +77,10 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
   const zoneName = textOf(div('zone__name', zoneEl)), zoneSub = textOf(div('zone__sub', zoneEl)), zoneShown = shownOf(zoneEl);
   zoneShown(false);
   let zoneUntil = 0, lvUntil = 0;
+  /** The second world: a rank comes with the banner that has been held, and what happened to the banner is still to be said. */
+  let after: { text: string; sub: string; kind: string; at: number } | null = null;
   const card = (text: string, sub = '', kind = '') => {
-    if (performance.now() < lvUntil) return;
+    if (performance.now() < lvUntil) { if (!AT_HOME) after = { text, sub, kind, at: performance.now() }; return; }
     zoneEl.dataset.kind = kind;
     zoneName(text);
     zoneSub(sub);
@@ -173,7 +175,7 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
     if (AT_HOME && HORSES && ev.lvl === RIDE.level && !STEEDS.some((s) => state.inv?.goods[s.good])) news(STEEDS[0]!.good, 'You can have a horse', `${PEOPLE.hettie.name} in Larkwell sells them, from ${STEEDS[0]!.price / 100} silver`, 'gd');
     if (ev.lvl === FIRST_TALENT_LEVEL) news('talents', 'Your first talent point', `Press ${ui.key('talents')} to decide what becomes of you`, 'gl');
     lvShown(true);
-    zoneUntil = 0;
+    if (AT_HOME) zoneUntil = 0;
     const ms = state.self?.combat ? LEVEL_FIGHT_MS : LEVEL_MS;
     lvUntil = performance.now() + ms;
     animate(lvEl, ui.calm ? [{ opacity: 0 }, { opacity: 1, offset: 0.06 }, { opacity: 1, offset: 0.9 }, { opacity: 0 }]
@@ -192,6 +194,7 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
       if (now > noteUntil) noteShown(false);
       if (now > zoneUntil) zoneShown(false);
       if (now > lvUntil) lvShown(false);
+      if (after && now > lvUntil) { const a = after; after = null; if (now - a.at < STALE_MS) card(a.text, a.sub, a.kind); }
     },
   };
 }

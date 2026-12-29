@@ -96,6 +96,8 @@ export function createFrontLayer(ui: Ui, sheet: HTMLElement, before: Element, pi
 
 /** Metres a name of a country keeps from the name of a node, across and down. */
 const NAME_X = 560, NAME_Z = 95;
+/** A country that is called like its main place is named by that. */
+export const namedByNode = (name: string): boolean => FRONT_PLAN.nodes.some((n) => n.name === name);
 /** Where the name of a country is written: in the middle of it, or as little above or below as it takes to leave the names of the nodes readable. */
 export function clearOfNodes(id: RegionId, x: number, z: number): number {
   const free = (at: number): boolean => regionAt(x, at) === id && FRONT_PLAN.nodes.every((n) => Math.abs(n.x - x) > NAME_X || Math.abs(n.z - at) > NAME_Z);

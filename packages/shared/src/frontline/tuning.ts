@@ -39,7 +39,7 @@ export const WAR = {
   /** Supply wagons: one from every node in so long while somebody is on, with so much. */
   supply: { least: 10 * MIN, most: 15 * MIN, load: 8 },
   /** Somebody lies in wait: how likely at no alert and at full, how many, and between which parts of the way. A wagon at which nobody fights is lost after `lostS` seconds. */
-  ambush: { least: 0.12, most: 0.5, men: [2, 3, 4, 6], perPerson: 0.12, from: 0.3, to: 0.7, lostS: 50 },
+  ambush: { least: 0.12, most: 0.5, /** Whoever moves in somewhere is worth lying in wait for: people walk beside them for four minutes, and mostly something should happen. */ pioneers: 0.7, men: [2, 3, 4, 6], perPerson: 0.12, from: 0.3, to: 0.7, lostS: 50 },
   // ── A node of ours ────────────────────────────────────────────────────────────
   /** Its own good: one in so long, up to so many; and what those who live there use up, one of anything in so long. */
   goods: { each: 110 * S, most: 40, eat: 10 * MIN },

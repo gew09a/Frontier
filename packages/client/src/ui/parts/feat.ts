@@ -7,7 +7,7 @@ import { keyOfEntry } from '../logic/barKeys.ts';
 import type { Part, Ui } from '../ui.ts';
 
 /** Read at a glance, and there as long as it is of use: at least so long, and at most so long. */
-const LEAST_MS = 5000, MOST_MS = 26_000, RANK_MS = 6000, DONE_MS = 1100, FIGHT_MS = 5200;
+const LEAST_MS = 5000, MOST_MS = 26_000, RANK_MS = 6000, DONE_MS = 1100, FIGHT_MS = 5200, FRONT_MS = 9000;
 /** Somebody to try it on is this close. */
 const STRAW_M = 45;
 
@@ -23,7 +23,7 @@ export const withKeys = (into: HTMLElement, text: string): void => {
 };
 
 /** A new ability: what it does, where it lies, and somebody to try it on. Gone as soon as I have pressed it. */
-export function createFeats(ui: Ui, top: HTMLElement): Part {
+export function createFeats(ui: Ui, top: HTMLElement, /** In the second world a rank comes in the middle of a war: the card waits for the big words, and does not stand there for half a minute. */ news: { readonly busyUntil: number } | null = null): Part {
   const { state } = ui.g, plate = createPlate(top, 'feat--ability'), shown = shownOf(plate.el);
   shown(false);
   const queue: { abil: string; rank: number }[] = [];
@@ -43,7 +43,7 @@ export function createFeats(ui: Ui, top: HTMLElement): Part {
     const many = queue.length > 2 ? queue.splice(0) : null, next = many ? many.at(-1)! : queue.shift()!, knack = KNACKS[next.abil], def = ABILITIES[knack ? KITS[knack.kit].pair[1] : next.abil];
     if (!def) return;
     const better = !many && next.rank > 1;
-    now_ = { ...next, since: now, until: now + (better || many || knack ? RANK_MS : MOST_MS), done: false };
+    now_ = { ...next, since: now, until: now + (better || many || knack ? RANK_MS : news ? FRONT_MS : MOST_MS), done: false };
     foot = '';
     plate.el.classList.remove('is-done');
     plate.art.className = `feat__art ${iconClass('ab', def.id)}`;
@@ -75,7 +75,7 @@ export function createFeats(ui: Ui, top: HTMLElement): Part {
       }
       if (now < look || !state.me) return;
       look = now + 150;
-      if (!now_ && queue.length > 0 && state.me.state !== 'dead') show(now);
+      if (!now_ && queue.length > 0 && state.me.state !== 'dead' && !(news && now < news.busyUntil)) show(now);
       if (!now_ || now_.done) return;
       const words = advice();
       if (words !== foot) withKeys(plate.foot, foot = words);
