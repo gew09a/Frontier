@@ -14,7 +14,7 @@ export interface WireNode {
   id: NodeId; phase: Phase; cap: 'hidden' | 'out' | 'dead';
   /** Of theirs in each outer camp, and how many there are when it is whole. */ camps: readonly number[]; full: number;
   /** How many of these, the last ones, are parts of a war camp that has been pitched there since. */ parts?: number;
-  /** Why whoever commands there would not come out although his camps were down, and how many would still have to fall. */ inside?: 'fed' | 'rams' | 'men'; stand?: number;
+  /** Why whoever commands there would not come out although his camps were down, and how many would still have to fall. */ inside?: 'fed' | 'rams' | 'men' | 'ward'; stand?: number;
   tier: Tier; /** While it is theirs: how awake (places/types.ts). */ rdy?: Ready; gar: number; gro: Growth; goods: Partial<Record<Good, number>>; /** Spare gear in store for its soldiers, in tenths of an hour. */ arm?: Armoury; plots: Partial<Record<PlotKind, number>>;
   /** Ours, and somebody has come for it. */ keeping?: true;
   /** Round the banner: which wave, how many of theirs are left, how firm it stands (in twentieths), and ms until the next wave. */ fight?: { planted: boolean; wave: number; of: number; men: number; hold: number; next: number };

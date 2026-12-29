@@ -12,11 +12,14 @@ import { fightIn, tendBells } from './bell.ts';
 import { tendBarracks } from './barracks.ts';
 import { askedOf, finishFrontWork, frontThingMeta, goOnWorking, useFrontThing, wakeAt } from './hands.ts';
 import { squadsHome, tellSquad, tendSquads } from './horn.ts';
+import { tendLords } from './lord.ts';
 import { frontLife, frontSpawn, tendSite } from './people.ts';
 import { atTheBanner, fightsOnTheRoad, rollOn, tendRoad, tendStragglers } from './road.ts';
 import { runSoldiers } from './soldiers.ts';
 import { ON_NEWS, lendHand, setWar, warIn, type FrontWar, type Site } from './state.ts';
 import { changeOf, warFrom } from './save.ts';
+import { tendWard } from './ward.ts';
+import { caught, tendWrecks, turnedBack, wreck } from './wreck.ts';
 import { sayNews, tellAll, tellNews } from './tell.ts';
 
 /**
@@ -28,7 +31,11 @@ const STEP_MS = 1000, SAVE_MS = 5000;
 export function beginWar(zone: Zone, o: { plan: FrontPlan; war?: War | null; tell: FrontWar['tell']; save?: FrontWar['save'] }): FrontWar {
   const war = o.war ?? newWar(o.plan, 0, zone.tick + 1), sites = new Map<NodeId, Site>();
   for (const id of idsOf(o.plan)) { const wire = wireNode(o.plan, war, id); sites.set(id, { id, wire, gist: gist(wire), layout: null, built: '', roster: [], life: '' }); }
+<<<<<<< HEAD
   const f: FrontWar = { zone, plan: o.plan, war, tell: o.tell, save: o.save ?? null, fast: 1, lastAt: zone.now, stepAt: 0, saveAt: zone.now + SAVE_MS, sendAt: 0, sites, foes: new Map(), soldiers: new Map(), carts: new Map(), stragglers: new Set(), squads: new Map(), hornAt: new Map(), busy: new Map(), toldConvoys: '[]', toldLands: '', hands: new Map(), history: [], also: [], ahead: [], aheadAt: zone.now };
+=======
+  const f: FrontWar = { zone, plan: o.plan, war, tell: o.tell, save: o.save ?? null, fast: 1, lastAt: zone.now, stepAt: 0, saveAt: zone.now + SAVE_MS, sendAt: 0, sites, foes: new Map(), soldiers: new Map(), carts: new Map(), stragglers: new Set(), squads: new Map(), gates: new Map(), wrecks: new Map(), farAt: new Map(), hornAt: new Map(), busy: new Map(), toldConvoys: '[]', hands: new Map(), history: [], also: [], ahead: [], aheadAt: zone.now };
+>>>>>>> pdeeds
   setWar(zone, f);
   const home = homeOf(o.plan);
   setSafe(zone, null, { node: null, x: home.x, z: home.z, r: home.r * 0.8, town: true });
@@ -43,10 +50,16 @@ export function act(f: FrontWar, d: Deed): News[] {
   return r.news;
 }
 function take(f: FrontWar, war: War, news: readonly News[]): void {
+  const was = f.war;
   f.war = war;
   if (!news.length) return;
+<<<<<<< HEAD
   sayNews(f, news);
   for (const hear of ON_NEWS) hear(f, news);
+=======
+  for (const n of news) if (n.t === 'wagonLost') { const c = was.convoys.find((o) => o.id === n.convoy); if (c) wreck(f, c); } else if (n.t === 'turned') { const c = was.convoys.find((o) => o.id === n.convoy); if (c) turnedBack(f, c); }
+  sayNews(f, news, was);
+>>>>>>> pdeeds
   if (news.some((n) => n.t === 'land')) layAhead(f, false);
   for (const n of news) { reward(f, n); const line = f.save ? say(f.plan, n) : null; if (line && line.loud !== 'near') f.history.push({ node: 'node' in n ? n.node : null, kind: n.t, text: line.text }); }
   f.saveAt = Math.min(f.saveAt, f.zone.now + 500);
@@ -85,7 +98,8 @@ function step(f: FrontWar, ms: number): void {
   for (const q of f.sites.values()) if (fightIn(f, q)) act(f, { t: 'bell', node: q.id });
   const { wagons, held } = fightsOnTheRoad(f), r = advance(plan, f.war, { now: f.war.now + ms, online, near, acted, wagons, held });
   take(f, r.war, r.news);
-  tendRoad(f); tendStragglers(f); tendBarracks(f, Math.min(ms, 2000));
+  for (const s of f.sites.values()) if (s.layout || f.gates.has(s.id)) tendWard(f, s);
+  tendRoad(f); tendStragglers(f); tendWrecks(f); tendLords(f); tendBarracks(f, Math.min(ms, 2000));
   for (const c of f.war.convoys) if (c.ours && f.carts.has(c.id)) { const at = whereIs(plan, c); lendHand(f, `convoy:${c.id}`, [...zone.players.values()].filter((p) => p.state !== 'dead' && isActive(zone, p) && Math.hypot(p.move.x - at.x, p.move.z - at.z) < WITH_M)); }
   tellNews(f);
 }
@@ -98,6 +112,8 @@ export function foeFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earn
   if (errand) {
     f.foes.delete(e.id);
     if (errand.t === 'banner') { lendHand(f, errand.node, earners); act(f, { t: 'foe', node: errand.node }); }
+    else if (errand.t === 'gate') lendHand(f, errand.node, earners);
+    else if (errand.t === 'loot') caught(f, errand, earners);
     else if (errand.t === 'raid') { lendHand(f, `convoy:${errand.convoy}`, earners); act(f, { t: 'raider', convoy: errand.convoy }); }
     else { lendHand(f, `convoy:${errand.convoy}`, earners); act(f, { t: 'marcher', convoy: errand.convoy }); }
     return;
