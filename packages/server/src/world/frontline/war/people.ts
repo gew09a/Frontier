@@ -4,6 +4,7 @@ import { buildOn } from '../../../sim/building.ts';
 import { createNpc } from '../../../sim/entities.ts';
 import { stir, type CellFigure, type CellSpawn, type LifeSource } from '../../../sim/regions.ts';
 import { nameOfPerson } from '../../settlements/people.ts';
+import { bellRings } from './bell.ts';
 import { freshSoldier } from './soldiers.ts';
 import { giveRole, luckOf, type FrontWar, type Role, type Site } from './state.ts';
 
@@ -30,7 +31,7 @@ export function tendSite(f: FrontWar, s: Site, mayLay: boolean): boolean {
   if (s.layout === null) return laid;
   roster(f, s);
   const life = `${s.built}|${s.wire.gar}|${s.wire.cap}|${s.wire.tier}|${s.wire.rdy ?? 0}|${s.roster.map((c) => c.map(Number).join('')).join('.')}`;
-  if (life !== s.life) { s.life = life; sorted.delete(s); stir(zone, d.x, d.z, reachOf(d.r)); }
+  if (life !== s.life) { s.life = life; sorted.delete(s); bellRings(f, s); stir(zone, d.x, d.z, reachOf(d.r)); }
   return laid;
 }
 const reachOf = (r: number): number => r + 60;
