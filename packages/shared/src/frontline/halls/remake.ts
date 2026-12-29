@@ -1,5 +1,6 @@
 import type { EnemyDef } from '../../data/enemies.ts';
 import type { DungeonPiece } from '../../dungeons/list.ts';
+import { EFFECTS, NAMES } from './names.ts';
 import { inShape } from './shape.ts';
 import type { DungeonDef, DungeonLoot, FixtureDef, PackDef, PropDef, Pt, Rule } from '../../dungeons/types.ts';
 import type { FrontFoeId } from '../foes.ts';
@@ -20,7 +21,7 @@ export interface Remake {
   /** Which of its fights ends it. */ last: string;
   /** Word for word: what is said, written on the wall, or told. */ words: Readonly<Record<string, string>>;
   /** What one can use: another name for what there was, and what there was not. */ fixtures?: Readonly<Record<string, Partial<FixtureDef>>>; more?: readonly FixtureDef[];
-  /** What abilities are called here, where the old name would not do. */ calls?: Readonly<Record<string, string>>;
+  /** Of what one could use there, and of its doors: these are not here. */ omits?: readonly string[];
   /** Taken away, by where it stands: metres. */ without?: readonly PropDef['kind'][];
   rules?: readonly Rule[];
 }
@@ -41,13 +42,13 @@ export function remake(old: DungeonPiece, r: Remake): DungeonPiece {
   const was: DungeonDef = old.def, has = (room: string): boolean => Object.hasOwn(r.rooms, room), missing = (what: string): never => { throw new Error(`${r.id}: ${what}`); };
   const floors = was.floors.filter((f) => has(f.room)), on = (x: number, z: number, by = 0): boolean => floors.some((f) => inShape(f.shape, x, z, by));
   const who = (id: string): string => (Object.hasOwn(r.who, id) ? r.who[id]!.id : missing(`nobody does what ${id} did`));
-  const packs = was.packs.filter((p) => has(p.room)), bosses = was.bosses.filter((b) => has(b.room)), gates = was.gates.filter((g) => on(g.x, g.z)), checkpoints = was.checkpoints.filter((c) => on(c.x, c.z));
-  const pools = was.pools.map((p) => ({ ...p, shapes: p.shapes.filter((s) => on(...middle(s))) })).filter((p) => p.shapes.length > 0), marks = Object.fromEntries(Object.entries(was.marks).filter(([, m]) => on(m.x, m.z)));
+  const packs = was.packs.filter((p) => has(p.room)), bosses = was.bosses.filter((b) => has(b.room)), gates = was.gates.filter((g) => on(g.x, g.z) && !r.omits?.includes(g.id)), checkpoints = was.checkpoints.filter((c) => on(c.x, c.z));
+  const pools = was.pools.map((p) => ({ ...p, shapes: p.shapes.filter((s) => on(...middle(s))) })).filter((p) => p.shapes.length > 0), named = JSON.stringify([bosses, r.rules ?? []]), marks = Object.fromEntries(Object.entries(was.marks).filter(([k, m]) => on(m.x, m.z) || named.includes(`"${k}"`)));
   const ids = (l: readonly { id: string }[]): ReadonlySet<string> => new Set(l.map((o) => o.id)), of = { boss: ids(bosses), pack: ids(packs), gate: ids(gates), pool: ids(pools), point: ids(checkpoints), enter: new Set(Object.keys(r.rooms)) };
   /** Does what this waits for happen here? */
   const happens = (word: string, use: ReadonlySet<string>): boolean => word.split('+').every((w) => { const [k, id] = w.split(':') as [string, string]; return k === 'boss' ? of.boss.has(id) : k === 'pack' ? of.pack.has(id) : k === 'pool' ? of.pool.has(id) : k === 'use' ? use.has(id) : k === 'enter' ? of.enter.has(id) : k === 'adds' ? Object.hasOwn(r.who, id) : true; });
   // What waits for something that waits for something: until nothing more falls away.
-  let kept: readonly FixtureDef[] = [...was.fixtures.filter((f) => on(f.x, f.z)), ...r.more ?? []];
+  let kept: readonly FixtureDef[] = [...was.fixtures.filter((f) => on(f.x, f.z) && !r.omits?.includes(f.id)), ...r.more ?? []];
   for (let n = -1; n !== kept.length;) { n = kept.length; const use = ids(kept); kept = kept.filter((f) => [f.needs, f.waits, f.until, f.mine].every((w) => w === undefined || happens(w, use))); }
   const use = ids(kept), rules = [...was.rules.filter((q) => happens(q.on, use)).map((q): Rule => ({ ...q, do: q.do.filter((a) => (a.t === 'gate' ? of.gate.has(a.id) : a.t === 'checkpoint' ? of.point.has(a.id) : a.t === 'water' ? of.pool.has(a.pool) : a.t === 'pack' ? of.pack.has(a.id) : true)) })).filter((q) => q.do.length > 0), ...r.rules ?? []];
   const fresh: ReadonlySet<string> = new Set((JSON.stringify([r.more ?? [], r.rules ?? [], r.fixtures ?? {}]).match(/"(?:[^"\\]|\\.)*"/g) ?? []).map((s) => JSON.parse(s) as string));
@@ -67,14 +68,14 @@ export function remake(old: DungeonPiece, r: Remake): DungeonPiece {
     fixtures: kept.map((f) => { const o = r.fixtures?.[f.id], q = { ...f, ...o }; if (was.fixtures.includes(f) && !o?.name) missing(`${f.id} has no name of its own`); return told(q); }),
     packs: told(packs) as readonly PackDef[], traps: was.traps.filter((t) => on(t.x, t.z) && (!t.until || happens(t.until, use))),
     bosses: told(bosses).map(({ last: _last, optional, ...b }) => ({ ...b, ...(b.id === r.last ? { last: true } : optional ? { optional } : {}) })),
-    hazards: was.hazards.filter((h) => hurts.has(`"hazard":"${h.id}"`)).map((h) => ({ ...h, name: r.calls?.[h.id] ?? h.name })), rules: told(rules),
+    hazards: was.hazards.filter((h) => hurts.has(`"hazard":"${h.id}"`)).map((h) => ({ ...h, name: NAMES[h.id] ?? h.name })), rules: told(rules),
     checkpoints: checkpoints.map((c) => ({ ...c, name: r.words[c.name] ?? missing(`the waking place ${c.id} has no name`) })), loot,
   };
   const enemies = Object.fromEntries(Object.entries(r.who).map(([id, { level, tint, scale, title, ...s }]): [string, EnemyDef] => {
     const { title: _title, tint: _tint, ...e } = atStrength(old.enemies[id] ?? missing(`there never was a ${id}`), level);
     return [s.id, { ...e, ...s, spoils: 'none', loot: e.loot === 'dungeon_trash' ? e.loot : 'none', ...(title ? { title } : {}), ...(tint ? { tint } : {}), scale: scale ?? e.scale } as EnemyDef];
   }));
-  const does = new Set(Object.values(enemies).flatMap((e) => e.abilities)), named = JSON.stringify(def.bosses);
-  return { def, enemies, auras: old.auras, abilities: old.abilities.filter((a) => does.has(a.id) || named.includes(`"${a.id}"`)).map((a) => ({ ...a, name: r.calls?.[a.id] ?? a.name })) };
+  const does = new Set(Object.values(enemies).flatMap((e) => e.abilities)), cast = JSON.stringify(def.bosses);
+  return { def, enemies, auras: old.auras.map((a) => ({ ...a, ...EFFECTS[a.id] })), abilities: old.abilities.filter((a) => does.has(a.id) || cast.includes(`"${a.id}"`)).map((a) => ({ ...a, name: NAMES[a.id] ?? a.name })) };
 }
 const middle = (s: readonly Pt[]): [number, number] => [s.reduce((m, p) => m + p[0], 0) / s.length, s.reduce((m, p) => m + p[1], 0) / s.length];

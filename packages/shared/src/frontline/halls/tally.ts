@@ -29,8 +29,6 @@ const THEIRS: Remake = {
     hoistman: { id: 'front:harl', name: 'Harl', title: 'The Upper End of the Rope', body: 'champion', tint: [SOOT, 0.4], scale: 1.3, level: 14 },
     sackman: { id: 'front:dunn', name: 'Dunn', title: 'The Lower End', body: 'champion', tint: [HIDE, 0.5], scale: 1.36, level: 14 },
   },
-  // An ability has one name, whoever uses it: these have to do for both lives.
-  calls: { e_mill_entry: 'Struck Off the List', e_mill_sweep: 'Out of the Way', e_mill_let_go: 'From Above', e_mill_carry: 'Coming Through', e_short_measure: 'Kept Back', e_sack_row: 'A Row of Sacks', e_drop_in: 'Down With Me' },
   words: {
     'The Loft Door': 'The Loading Door', 'The Sack Stair': 'The Sack Stair',
     'East pan. Light, I find.': 'East pan. Not worth feeding.', 'West pan. Light, I find.': 'West pan. Not worth feeding.', 'Somebody is leaning on this.': 'Somebody has his foot on this. Somebody always has.',

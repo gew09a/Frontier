@@ -8,7 +8,7 @@ import type { HallsHere } from '../src/world/frontline/halls/state.ts';
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
 const load = async () => ({
   s: await import('@frontier/shared'), list: await import('../../shared/src/dungeons/list.ts'), f: await import('@frontier/shared/frontline'), check: await import('../../shared/src/dungeons/check.ts'), land: await import('../src/world/land.ts'), world: await import('../src/sim/world.ts'), tele: await import('../src/sim/teleport.ts'), death: await import('../src/sim/combat/death.ts'),
-  st: await import('../src/world/frontline/halls/state.ts'), loot: await import('../src/world/frontline/halls/loot.ts'), war: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), dev: await import('../src/dev/hallCommands.ts'), act: await import('../src/world/interact.ts'), party: await import('../src/world/party/parties.ts'), corpse: await import('../src/sim/combat/loot.ts'),
+  st: await import('../src/world/frontline/halls/state.ts'), loot: await import('../src/world/frontline/halls/loot.ts'), war: await import('../src/world/frontline/war/state.ts'), people: await import('../src/world/frontline/war/people.ts'), run: await import('../src/world/frontline/war/run.ts'), dev: await import('../src/dev/hallCommands.ts'), act: await import('../src/world/interact.ts'), party: await import('../src/world/party/parties.ts'), corpse: await import('../src/sim/combat/loot.ts'),
 });
 let m: Awaited<ReturnType<typeof load>>;
 beforeAll(async () => { m = await load(); m.land.installRealLand(); }, 120_000);
@@ -96,6 +96,20 @@ function game(names: readonly string[] = ['Orla']) {
   };
   return g;
 }
+
+describe('a shrine', () => {
+  it('while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down', () => {
+    const g = game(), { land, p } = g, f = m.war.warIn(land)!, h = m.f.HALLS.find((o) => o.gift === 'mends')!, id = h.serves[0]!, d = m.f.nodeOf(f.plan, id), c = d.camps[0]!;
+    m.tele.teleportPlayer(land, p, c.x, c.z + 6); const men = () => [...land.enemies.values()].filter((e) => e.state !== 'dead' && m.people.frontSpawn(e.slot?.spawn)?.camp_ === 0 && m.people.frontSpawn(e.slot?.spawn)?.front === id), count = () => Math.ceil(f.war.nodes[id].camps[0]!.men);
+    expect(g.until(() => men().length >= 6, 20_000), `${men().length}`).toBe(true); const all = count(); expect(all).toBe(men().length); expect(f.war.gifts?.mends).toContain(id);
+    const roll = vi.spyOn(land, 'rng').mockReturnValue(0.1), one = men()[0]!, slay = (e: typeof one) => { e.credit.add(p.id); m.death.die(land, e, p.id); }; slay(one); g.step(300);
+    expect(count()).toBe(all); expect(one.loot).toBeNull(); expect(men()).toHaveLength(all - 1);
+    g.step(m.f.HALL.mends.after + 500); const again = men().find((e) => e.activeAuras.some((a) => a.def.id === 'mended'))!; expect(again).toBeDefined(); expect(Math.hypot(again.move.x - one.move.x, again.move.z - one.move.z)).toBeLessThan(3); expect(again.hp).toBeLessThan(again.stats.maxHp * 0.7); expect(land.enemies.has(one.id)).toBe(false);
+    slay(again); g.step(300); expect(count()).toBe(all - 1);
+    // Once somebody has cleared it, whoever falls stays down.
+    m.dev.runHallCommand(g.world, p, { k: 'hall', do: 'clear', id: h.id }); g.step(1200); slay(men()[0]!); g.step(300); expect(count()).toBe(all - 2); roll.mockRestore();
+  }, 60_000);
+});
 
 describe('one of them in the land', () => {
   it('a door one goes through, a fight, and out again before it', () => {

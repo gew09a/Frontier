@@ -7,8 +7,9 @@ import { addEntity, setOut, type Zone } from '../../../sim/zone.ts';
 import type { Copy } from '../../instances/copies.ts';
 import { runWear } from '../gear/wear.ts';
 import type { FrontPart } from '../settle.ts';
-import { act } from '../war/run.ts';
+import { STAYS_UP, act, manFell } from '../war/run.ts';
 import { warIn } from '../war/state.ts';
+import { runMending, staysUp } from './mend.ts';
 import { ON_HALL, hallsIn, setHalls, type HallsHere } from './state.ts';
 
 /**
@@ -79,11 +80,14 @@ function run(zone: Zone): void {
     const hall = c.zone.dungeon?.endedAt == null || h.over.has(c) ? undefined : hallOf(c.dungeon);
     if (hall) { h.over.add(c); ended(h, c, hall); }
   }
+  runMending(zone, (s) => { const f = warIn(zone); if (f) manFell(f, s); });
   if (zone.now < h.stepAt) return;
   h.stepAt = zone.now + STEP_MS;
   const r = tendHalls(h.q, clockOf(h));
   if (r.halls !== h.q) takeHalls(h, r.halls, r.news); else { giveGifts(h); tellHalls(h); }
 }
+
+STAYS_UP.push(staysUp);
 
 export const hallsOfTheShore: FrontPart = {
   id: 'halls',
