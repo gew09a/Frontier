@@ -190,7 +190,7 @@ Something begins at a place of the wild beside a place of ours, does something w
 
 | Kind | Where, when | Left alone | How it ends |
 |---|---|---|---|
-| `rift`, a tear | rift ground beside a place of ours | after an hour as high as a house, and the watch gets fewer; 35 minutes later an open door: it comes at the banner beside it from behind every half hour, and that place counts as the front | three posts hold it open; whoever hits one has company until it is down or he lets go of it. Breath between two posts, none at the open door |
+| `rift`, a tear | rift ground beside a place of ours | after an hour as high as a house, and the watch gets fewer; 35 minutes later an open door: it comes at the banner beside it from behind every half hour, and that place counts as the front | three posts hold it open; whoever hits one has company until it is down or he lets go of it: eight seconds after the last blow nobody else comes and he gets his breath back, for forty the post stays as it is. Breath between two posts, none at the open door |
 | `den` | a den beside a place of ours | eats from the stores, goes by itself after 100 minutes | the old beast of the country is down |
 | `ruin` | a ruin beside a place at peace | after 70 minutes the dead walk and take the watch, never the last two | the sleepers are down, later whoever woke them, too |
 

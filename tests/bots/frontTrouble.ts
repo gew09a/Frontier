@@ -12,6 +12,7 @@ import { partyCommand } from '../../packages/server/src/world/party/parties.ts';
 import { searchWay } from '../../packages/server/src/world/realm/path.ts';
 import { refreshBuild } from '../../packages/server/src/world/talents.ts';
 import { createArena, type SimPlayer } from './arena.ts';
+import { firstFor, saveSelf } from './alone.ts';
 import { EVERYDAY, playGreedy } from './greedy.ts';
 import { GOOD, INTERRUPT, answers, dodge, gap, mine, open, ready } from './rotations.ts';
 
@@ -61,12 +62,15 @@ function shut(classes: readonly ClassId[], seed: number): string {
     if (dodge(a, s, GOOD)) return;
     const c = e.casting, stop = INTERRUPT[p.classId];
     if (c?.def.interruptible && a.now - c.start >= answers(GOOD, c.start) && mine(s, stop) && ready(a, s, stop) && gap(s, e) < (p.classId === 'warrior' ? 3.5 : 24)) { if (p.casting) s.do({ t: 'stopCast' }); s.cast(stop, e.id); return; }
+    if (team.length === 1 && !process.env.BARE && saveSelf(a, s, e, all)) return;
     if (mine(s, 'arcane_mend') && open(a, s) && ready(a, s, 'arcane_mend')) { const hurt = team.filter((o) => o.p.state !== 'dead' && o.p.hp < o.p.stats.maxHp * 0.65 && between(o.p.move, p.move) < 32).sort((x, y) => x.p.hp / x.p.stats.maxHp - y.p.hp / y.p.stats.maxHp)[0]; if (hurt) { s.halt(); s.cast('arcane_mend', hurt.p.id); return; } if (s === healer && p.self.res < p.self.mres * 0.3) { s.halt(); return; } }
     if (s === tank) { const loose = all.find((o) => o.target !== null && o.target !== p.id && gap(s, o) < 18); if (loose && ready(a, s, 'taunt') && a.now % 250 === 0) s.cast('taunt', loose.id); }
     if (gap(s, e) > range && !p.casting) { go(s, e.move); s.face(e.id); } else s.halt();
     playGreedy(a, s, e, all.filter((o) => between(o.move, e.move) < 5).length, EVERYDAY);
   };
   let deaths = 0, lowest = 1, kills = 0, wipes = 0, rest = false, said = 0, guardsAt = 0, firstAt = 0; const slain = new Set<number>(), deadAt = new Map<SimPlayer, number>(), from = a.now;
+  /** Whoever is alone lets go of a post for as long as it stays as it is, and draws breath: half a minute, as the place allows (incidents/fight.ts). */
+  let struckAt = 0;
   a.run(3000);
   a.run(40 * 60_000, () => {
     if (a.log.length > 4000) a.log.splice(0, a.log.length - 1500);
@@ -78,16 +82,17 @@ function shut(classes: readonly ClassId[], seed: number): string {
     for (const s of who) { s.halt(); lowest = Math.min(lowest, s.p.hp / s.p.stats.maxHp); }
     const lead = who[0]!;
     if (process.env.TRACE && a.now - said > 10_000) { said = a.now; console.log(`   ${((a.now - from) / 60_000).toFixed(1)} ${on.map((e) => `${e.def.id.slice(6)} ${Math.round((100 * e.hp) / e.stats.maxHp)}%`).join(', ')} | ${who.map((s) => `${s.p.classId[0]}${Math.round((100 * s.p.hp) / s.p.stats.maxHp)}`).join(' ')} | posts ${t.parts.join('')} ${all.filter((e) => troubleSpawn(e.slot?.spawn)?.part != null).map((e) => Math.round((100 * e.hp) / e.stats.maxHp)).join(' ')} keeper ${t.keeper}, at ${Math.round(between(lead.p.move, place))} m`); }
-    if (on.length) { const at = [...on].sort((x, y) => between(x.move, lead.p.move) + (x.hp / x.stats.maxHp) * 6 - between(y.move, lead.p.move) - (y.hp / y.stats.maxHp) * 6)[0]!; for (const s of who) strike(s, s === tank ? on.find((e) => e.target !== s.p.id && between(e.move, s.p.move) < 12) ?? at : at, on); return false; }
+    if (on.length) { const at = team.length === 1 ? [...on].sort((x, y) => firstFor(x, lead) - firstFor(y, lead))[0]! : [...on].sort((x, y) => between(x.move, lead.p.move) + (x.hp / x.stats.maxHp) * 6 - between(y.move, lead.p.move) - (y.hp / y.stats.maxHp) * 6)[0]!; for (const s of who) strike(s, s === tank ? on.find((e) => e.target !== s.p.id && between(e.move, s.p.move) < 12) ?? at : at, on); return false; }
     // Out of breath: a few steps out of it, if nobody has touched a post yet; otherwise the next ones come soon enough.
-    const hot = all.some((e) => e.def.still && e.hp < e.stats.maxHp - 1) || (Number(stage) > 1 && t.parts.includes(0)), least = hot ? 0 : 0.85;
-    if (who.some((s) => s.p.hp < s.p.stats.maxHp * least || (s.p.classId === 'mage' && s.p.self.res < s.p.self.mres * (hot ? 0.25 : 0.8)))) rest = true; else if (hot || who.every((s) => s.p.hp > s.p.stats.maxHp * 0.92)) rest = false;
+    const hot = all.some((e) => e.def.still && e.hp < e.stats.maxHp - 1) || (Number(stage) > 1 && t.parts.includes(0)), least = hot ? (team.length === 1 && !process.env.BARE && a.now - struckAt < 27_000 ? 0.55 : 0) : 0.85;
+    if (who.some((s) => s.p.hp < s.p.stats.maxHp * least || (s.p.classId === 'mage' && s.p.self.res < s.p.self.mres * (hot ? 0.25 : 0.8)))) rest = true; else if ((hot && least === 0) || who.every((s) => s.p.hp > s.p.stats.maxHp * 0.92)) rest = false;
     // Not in the middle of it.
     if (rest) { if (!hot && between(lead.p.move, place) < 26) for (const s of who) go(s, camp); return false; }
     const of = all.filter((e) => troubleSpawn(e.slot?.spawn)?.trouble === id), guards = of.filter((e) => troubleSpawn(e.slot!.spawn)!.part === null), far = (e: EnemyEntity): number => between(e.move, lead.p.move) - (e.def.still && e.hp < e.stats.maxHp ? 100 : 0), next = (guards.length && !hot ? guards : of).sort((x, y) => far(x) - far(y))[0];
     if (!guards.length && of.length && !guardsAt) guardsAt = a.now;
     if (!next) { go(lead, place); return false; }
     if (next.def.still && gap(lead, next) < 24) firstAt ||= a.now;
+    if (next.def.still) struckAt = a.now;
     for (const s of who) strike(s, next, [next]);
     return false;
   });
