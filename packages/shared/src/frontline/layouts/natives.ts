@@ -7,6 +7,7 @@ import { placeOf, type Corner, type Home, type PlaceDef, type Ready } from '../p
 import type { PlotKind } from '../types.ts';
 import { by, far, isTown, keepAt, round, spot, type Desk, type Pt, type Ring, type View, type When } from './desk.ts';
 import { lived, type Lived } from './lived.ts';
+import { streets } from './streets.ts';
 import type { FrontFoe } from './types.ts';
 
 /**
@@ -51,7 +52,9 @@ export function natives(s: Desk, ring: Ring): Natives {
   const aside = (p: Pt): Pt => { for (let i = 0; i < 24; i++) { const q = i ? round(p, i * 2.4, 0.35 * Math.sqrt(i) * 1.6) : p; if (!line.some((w) => beyondBox(w, q.x, q.z) < 0.35)) return q; } return p; };
   const foe = (key: string, role: FrontFoe['role'], at_: Pt, yaw: number, o: Foe): void => { const p = aside(at_); s.foes.push({ it: { key, camp: 'captain', role, x: p.x, z: p.z, yaw, from: 0, ...o }, when: enemys }); };
   const ground = (o: Pt, r: number, grade: number, when: When = () => true): void => { s.clears.push({ it: { x: o.x, z: o.z, r: r + 1 }, when }); s.yards.push({ it: { x: o.x, z: o.z, r: r * 0.85, grade }, when }); };
-  s.keep(n.yard.x, n.yard.z, 12, 8.5, n.yard.yaw); for (const p of n.plots) s.keep(p.x, p.z, Math.max(p.w / 2, 4), Math.max(p.d / 2, 4), p.yaw); for (const g of ring.gates) s.keep(g.x, g.z, 5.4, 7, g.yaw); for (const c of n.camps) s.keep(c.x, c.z, c.r + 2);
+  for (const p of n.plots) s.keep(p.x, p.z, Math.max(p.w / 2, 4), Math.max(p.d / 2, 4), p.yaw);
+  // The way through a town comes first, and everything else makes room for it. Wagons and people stand in the yard as well.
+  const { breach } = streets(s, ring); s.keep(n.yard.x, n.yard.z, 12, 8.5, n.yard.yaw); for (const g of ring.gates) s.keep(g.x, g.z, 5.4, 7, g.yaw); for (const c of n.camps) s.keep(c.x, c.z, c.r + 2);
 
   // On the ground of our plots. Burnt by the fight, gone as soon as somebody of ours begins to build; and what is left of ours when they are back.
   for (const p of n.plots) {
@@ -114,7 +117,7 @@ export function natives(s: Desk, ring: Ring): Natives {
   if (town) for (let i = 0; i < PARTS; i++) part(s, n.camps.length + i, i, ring);
 
   s.part('wall'); const { wall } = def, share = (v: View): number => wall.share[v.ready], put = town || wall.share[0] >= 0.4 ? 'set' : 'put';
-  for (const q of ring.pieces) s[put](wall.kind, q, q.yaw, wall.stays ? (v) => !v.ours || v.wall === 0 || q.rank >= v.wall / 8 : (v) => !swept(v) && q.rank < share(v) && (!v.dead || (q.rank * 7) % 1 < 0.6), q.s);
+  for (const [i, q] of ring.pieces.entries()) if (i !== breach) s[put](wall.kind, q, q.yaw, wall.stays ? (v) => !v.ours || v.wall === 0 || q.rank >= v.wall / 8 : (v) => !swept(v) && q.rank < share(v) && (!v.dead || (q.rank * 7) % 1 < 0.6), q.s);
   ring.gates.forEach((g, i) => { const on: When = wall.stays ? (v) => !v.ours || v.wall === 0 : till((v) => v.ready >= wall.gates); s.set(wall.gate, g, g.yaw, on); s.things.push({ it: { key: `foe-gate.${i}`, kind: 'gate', of: 'them', ...spot(g, g.yaw) }, when: (v) => !v.ours && on(v) !== false }); });
   // Towers behind the corners, a step inside, those next to a gate first.
   const corners = ring.line.map((q) => ({ q, d: Math.min(99, ...ring.gates.map((g) => far(g, q))) })).filter((q) => q.d >= 9).sort((p, q) => p.d - q.d), stood: Pt[] = [];

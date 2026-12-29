@@ -14,6 +14,7 @@ import { blowHorn } from './horn.ts';
 import { ON_DEED, act, type FrontDeed } from './run.ts';
 import { SOLDIERS_SAY } from './sayings.ts';
 import { getUp } from './soldiers.ts';
+import { seeTo, thingOf } from './streets.ts';
 import { salvage } from './wreck.ts';
 import { lendHand, roleOf, together, warIn, type FrontWar, type Role } from './state.ts';
 
@@ -30,10 +31,12 @@ function workAt(f: FrontWar, e: NpcEntity, r: Role): { why: string | null; def: 
     case 'stores': case 'yard': return loadsHere(f, r.node) ? { why: null, def: WORLD_ABILITIES.use_front_load, prompt: 'Load the wagons' } : null;
     case 'plot': { const k = nextPlot(n.plots); return { why: k === null ? 'Everything stands already.' : WAR.plots[k].goods > 0 && total(n.goods) < 1 ? 'There is nothing left to build with. Bring something, or wait for a wagon.' : null, def: WORLD_ABILITIES.use_front_build, prompt: k ? `Lend a hand with ${PLOT_WORDS[k]}` : '' }; }
     case 'soldier': return e.state === 'dead' ? { why: null, def: WORLD_ABILITIES.use_front_help, prompt: 'Get him on his feet' } : null;
+    case 'street': { const t = thingOf(f, r.node, r.key); return t ? { why: null, def: WORLD_ABILITIES[THING_WORK[t.key]], prompt: t.prompt } : null; }
     case 'wreck': return { why: (f.wrecks.get(e.id)?.n ?? 0) > 0 ? null : 'There is nothing left in it.', def: WORLD_ABILITIES.use_front_load, prompt: 'Save what is left' };
     default: return null;
   }
 }
+const THING_WORK = { pitch: 'use_front_tip', beacon: 'use_host_fire', bell: 'use_front_cut', store: 'use_front_burn' } as const;
 /** Whom one brings things to: the yard master, the stores and the barracks of a place of ours that nobody is fighting for. */
 const takesThings = (f: FrontWar, r: Role): boolean => (r.job === 'yard' || r.job === 'stores' || r.job === 'barracks') && isOurs(f.war.nodes[r.node]) && f.war.nodes[r.node].phase !== 'contested';
 
@@ -65,6 +68,7 @@ export function finishFrontWork(zone: Zone, p: PlayerEntity, e: NpcEntity): bool
     case 'stores': lendHand(f, `yard:${r.node}`, [p]); act(f, { t: 'load', node: r.node, n: 1 }); thank(f, p, 'load', r.node, DEEDS.load); break;
     case 'plot': lendHand(f, `plot:${r.node}`, [p]); act(f, { t: 'build', node: r.node, ms: BUILD_MS }); thank(f, p, 'build', r.node, DEEDS.load); break;
     case 'wreck': if (!salvage(f, p, e)) return false; break;
+    case 'street': { const t = thingOf(f, r.node, r.key); if (!t) return false; seeTo(f, r.node, t.key, p); thank(f, p, 'help', r.node, DEEDS.load); return true; }
     case 'soldier': if (!getUp(f, e)) return false; thank(f, p, 'help', r.node, DEEDS.load); return true;
     default: return null;
   }
@@ -140,6 +144,8 @@ const LINES: Readonly<Partial<Record<Role['job'], readonly string[]>>> = {
 export function wakeAt(zone: Zone, x: number, z: number): { x: number; z: number; yaw: number } | null {
   const f = warIn(zone);
   if (!f) return null;
+  // In a town of theirs, as long as we have a foot in it: in the last of its streets that is ours.
+  for (const s of f.sites.values()) { const q = f.war.nodes[s.id].siege, n = nodeOf(f.plan, s.id), at = q && q.won > 0 ? s.layout?.stages[q.won - 1] : undefined; if (at && f.war.nodes[s.id].phase === 'enemy' && Math.hypot(n.x - x, n.z - z) < n.r + 40) return { x: at.x, z: at.z, yaw: at.yaw }; }
   let best: { x: number; z: number; yaw: number } | null = null, d = Infinity;
   for (const n of f.plan.nodes) {
     const s = f.war.nodes[n.id], q = Math.hypot(n.x - x, n.z - z);

@@ -44,7 +44,7 @@ export function lookForPrey(zone: Zone, e: EnemyEntity): void {
   if (e.nearest > most + NOBODY_NEAR_M) return;
   // On and beside a road (realm/quiet.ts) nobody looks for trouble who has not been sent: a patrol that crosses it looks ahead, and whoever has run after a boar as far as this has the boar in his head.
   // Briarvale has the same numbers for its places as some other piece of the continent, and nothing to do with the roads there. (Asking about them where there is no continent lays all of it out first, seconds of work for the first enemy that looks up.)
-  if (zone.realm && !zone.vale && !asPlaced && (!e.march || e.march.patrol) && !(e.slot && 'hold' in e.slot.spawn) && isQuiet(e.move.x, e.move.z)) return;
+  if (zone.realm && !zone.vale && !asPlaced && (!e.march || e.march.patrol) && !(e.slot && ('hold' in e.slot.spawn || 'stage' in e.slot.spawn)) && isQuiet(e.move.x, e.move.z)) return;
   // Tollmen take money. Whoever stays on the road is let through a hold; whoever steps off it, or strikes, is not.
   const garrison = zone.realm !== null && e.slot !== null && 'hold' in e.slot.spawn;
   const ear = Math.min(e.slot?.spawn.ear ?? Infinity, !asPlaced && !e.march && Math.hypot(trueDx(e.home.x, e.move.x), e.move.z - e.home.z) > e.roam + ASTRAY_M ? 0 : Infinity);

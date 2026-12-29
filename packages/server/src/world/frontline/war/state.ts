@@ -34,10 +34,10 @@ export interface FrontWar {
 export interface Site {
   id: NodeId; wire: WireNode; gist: string;
   /** What is built from it, and under which name; null: nobody has been near yet. */ layout: NodeLayout | null; built: string;
-  /** Who of each outer camp is alive, by his number. */ roster: boolean[][];
+  /** Who of each outer camp is alive, by his number. */ roster: boolean[][]; /** The same of each stage of a town (streets.ts). */ streets: boolean[][];
   /** What lives there, as text: when it changes the cells round it are asked again. */ life: string;
 }
-export type Errand = { t: 'banner'; node: NodeId } | { t: 'raid'; convoy: number } | { t: 'march'; convoy: number } | /** Out of a gate, at whoever speaks before it. `gripped`: he has picked one; `idle`: since when nobody has been there to fight, `back`: on his way in again. */ { t: 'gate'; node: NodeId; gripped?: true; idle?: number; back?: true } | /** For home, with so much of a robbed wagon on his back, that was meant for another place. */ { t: 'loot'; node: NodeId; for: NodeId; good: Good; n: number; /** He carries nothing, and is counted as home already. */ home?: true; /** He has not broken off the fight yet to run with it. */ fresh?: true };
+export type Errand = { t: 'banner'; node: NodeId } | /** He has had enough and runs there: to the next stage of his town, in which he counts, or away for good (streets.ts). */ { t: 'flee'; node: NodeId; stage: 0 | 1 | 2 | null; to: { x: number; z: number } } | /** For a stage of his town that we have just taken. */ { t: 'push'; node: NodeId } | { t: 'raid'; convoy: number } | { t: 'march'; convoy: number } | /** Out of a gate, at whoever speaks before it. `gripped`: he has picked one; `idle`: since when nobody has been there to fight, `back`: on his way in again. */ { t: 'gate'; node: NodeId; gripped?: true; idle?: number; back?: true } | /** For home, with so much of a robbed wagon on his back, that was meant for another place. */ { t: 'loot'; node: NodeId; for: NodeId; good: Good; n: number; /** He carries nothing, and is counted as home already. */ home?: true; /** He has not broken off the fight yet to run with it. */ fresh?: true };
 /** What hangs in a gate of theirs, by entity ids: the ward, the circle before it. `inside`: where they come out. */
 export interface Gate { ward: number; circle: number; x: number; z: number; inside: { x: number; z: number }; spokenAt: number | null; nextAt: number; sallies: number }
 export interface Soldier {
@@ -60,7 +60,7 @@ export interface Squad {
 export interface Cart { wagons: number[]; guards: number[]; men: Set<number>; /** Metres along the way as it is shown: smoother than the rules, which count in seconds. */ at: number }
 
 /** What somebody or something is there for, for F. */
-export type Role = { job: 'banner' | 'soldier' | 'folk' | 'stores' | 'wagon' | 'shrine' | 'board' | 'yard' | 'barracks' | 'plot' | 'wreck'; node: NodeId; key: string; convoy?: number };
+export type Role = { job: 'banner' | 'soldier' | 'folk' | 'stores' | 'wagon' | 'shrine' | 'board' | 'yard' | 'barracks' | 'plot' | 'wreck' | 'street'; node: NodeId; key: string; convoy?: number };
 const roles = new WeakMap<NpcEntity, Role>();
 export const roleOf = (e: NpcEntity): Role | undefined => roles.get(e);
 export const giveRole = (e: NpcEntity, r: Role): NpcEntity => { roles.set(e, r); return e; };

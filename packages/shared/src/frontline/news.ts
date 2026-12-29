@@ -1,3 +1,4 @@
+import { STREETS, streetsOf, type Stage, type ThingKey } from './places/streets.ts';
 import { aheadOf, isSeat, landDef, nodeOf } from './theatre.ts';
 import type { FrontPlan, LandId, LandMode, NodeId, PlotKind } from './types.ts';
 
@@ -10,6 +11,8 @@ export type News =
   | { t: 'ambush'; convoy: number; from: NodeId; to: NodeId; men: number; what: 'pioneers' | 'supply' } | { t: 'saved'; convoy: number; what: 'pioneers' | 'supply' } | { t: 'wagonLost'; convoy: number; what: 'pioneers' | 'supply'; to: NodeId } | { t: 'supplied'; node: NodeId; from: NodeId; convoy: number }
   | { t: 'marching'; from: NodeId; to: NodeId; men: number; convoy: number } | { t: 'waiting'; to: NodeId; men: number } | { t: 'beaten'; to: NodeId; convoy: number } | /** Soldiers who were on their way to a place of their own. */ { t: 'stopped'; to: NodeId; convoy: number } | { t: 'lost'; node: NodeId } | { t: 'built'; node: NodeId; plot: PlotKind } | { t: 'grown'; node: NodeId; growth: number }
   /** A place of theirs wakes up; it has sent for soldiers; they are there. */
+  /** The way through a town (places/streets.ts): a stage is ours, `left` of them have run to the next; something there has been seen to; men of a camp outside come in; one of those who have the say is down; all of it is theirs again. */
+  | { t: 'street'; node: NodeId; stage: Stage; left: number } | { t: 'thing'; node: NodeId; key: ThingKey } | { t: 'sent'; node: NodeId; men: number } | { t: 'sayFell'; node: NodeId; left: number } | { t: 'streetsLost'; node: NodeId } | /** They come for a stage we have just taken; they have not got it. */ { t: 'push'; node: NodeId; stage: Stage; men: number } | { t: 'pushed'; node: NodeId; stage: Stage }
   | { t: 'wardDown'; node: NodeId } | { t: 'turned'; node: NodeId; from: NodeId; men: number; convoy: number }
   | { t: 'answer'; node: NodeId } | { t: 'column'; node: NodeId; from: NodeId; men: number; convoy: number } | { t: 'camped'; node: NodeId; parts: number }
   | { t: 'bell'; node: NodeId } | { t: 'called'; node: NodeId; from: NodeId; men: number; convoy: number } | { t: 'manned'; node: NodeId; ready: number }
@@ -26,6 +29,13 @@ export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?:
     case 'campFell': return { text: `One camp less before ${name(n.node)}.`, loud: 'near', place: n.node };
     case 'captainOut': return { text: `Their ${head(n.node)} has come out at ${name(n.node)}.`, loud: 'near', place: n.node };
     case 'turned': return { text: `${n.men} of them were on the road to ${name(n.node)}. They have heard, and turn round.`, loud: 'land', place: n.node };
+    case 'street': { const st = (streetsOf(nodeOf(plan, n.node)) ?? STREETS.town!).stages[n.stage]; return { text: st.said, loud: 'land', place: n.node }; }
+    case 'thing': { const t = (streetsOf(nodeOf(plan, n.node)) ?? STREETS.town!).things.find((o) => o.key === n.key); return t ? { text: t.said, loud: 'near', place: n.node } : null; }
+    case 'push': return { text: `They want the ${(streetsOf(nodeOf(plan, n.node)) ?? STREETS.town!).stages[n.stage].name} back. ${n.men} of them.`, loud: 'near', bad: true, place: n.node };
+    case 'pushed': return { text: `The ${(streetsOf(nodeOf(plan, n.node)) ?? STREETS.town!).stages[n.stage].name} has held.`, loud: 'near', place: n.node };
+    case 'sent': return { text: 'A camp of theirs outside still stands. Some of them come in through the gate behind you.', loud: 'near', bad: true, place: n.node };
+    case 'sayFell': return { text: n.left === 1 ? 'One of those who have the say still stands.' : `${n.left} of those who have the say still stand.`, loud: 'near', place: n.node };
+    case 'streetsLost': return { text: `They are back in the streets of ${name(n.node)}.`, loud: 'land', bad: true, place: n.node };
     case 'wardDown': return { text: `The ward in the gate of ${name(n.node)} is down.`, loud: 'land', place: n.node };
     // With the lord of a main place its land falls: nobody has to plant anything, and that it is ours comes in the same breath.
     case 'captainDead': return { text: isSeat(nodeOf(plan, n.node)) ? `The lord of ${name(n.node)} is dead.` : `The captain of ${name(n.node)} is dead. Plant the banner before they find another.`, loud: 'near', place: n.node };

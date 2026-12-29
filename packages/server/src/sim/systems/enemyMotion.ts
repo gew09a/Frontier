@@ -76,6 +76,9 @@ function moveEnemy(zone: Zone, e: EnemyEntity): void {
   // Turning is free while standing in the open, but not for the stunned, nor against a drawn warning.
   if (e.state !== 'dead' && !e.mods.stunned) move.yaw = turnToward(move.yaw, ai.lookYaw, !calm ? TURN_MAX_COMBAT : walking ? TURN_MAX_WALK : TURN_MAX_IDLE);
 
+  // Whoever stands on a deck does not come down for anybody.
+  if (e.perch !== undefined && e.state !== 'dead') { move.y = e.perch; move.vx = move.vz = 0; e.spd = 0; ai.pace = 0; return; }
+
   // Bodies turn before they stroll. In a fight they also step sideways and backwards at will.
   const facing = walking && calm ? Math.max(0.1, Math.sin(move.yaw) * ai.wishX + Math.cos(move.yaw) * ai.wishZ) : 1;
   const wantPace = ai.wishPace * facing;

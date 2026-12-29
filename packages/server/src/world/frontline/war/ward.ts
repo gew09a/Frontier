@@ -1,5 +1,5 @@
 import { ENEMIES, THINGS, type EnemyId, type ThingId } from '@frontier/shared';
-import { WARD, foeFor, isOurs, landOf, levelOf, linksOf, muster, nodeOf, pointsFrom, tierAt, wardStands, wornBy, type NodeId } from '@frontier/shared/frontline';
+import { WARD, foeFor, isOurs, landOf, levelOf, linksOf, mainGate, muster, nodeOf, pointsFrom, ringAt, streetsOf, tierAt, wardStands, wornBy, type NodeId } from '@frontier/shared/frontline';
 import { requestState } from '../../../sim/ai/types.ts';
 import { tauntEnemy } from '../../../sim/combat/threat.ts';
 import { createEnemy, createNpc } from '../../../sim/entities.ts';
@@ -30,8 +30,8 @@ function takeDown(f: FrontWar, id: NodeId, g: Gate): void {
 function hang(f: FrontWar, s: Site): Gate | null {
   const { zone, plan } = f, d = nodeOf(plan, s.id), gates = s.layout!.things.filter((t) => t.kind === 'gate' && t.of === 'them');
   if (!gates.length) return null;
-  const from = [...linksOf(plan, s.id)].sort((a, b) => Number(isOurs(f.war.nodes[b.to])) - Number(isOurs(f.war.nodes[a.to])) || a.length - b.length)[0]!, road = pointsFrom(plan, from.way, s.id);
-  const far = (g: { x: number; z: number }): number => Math.min(...road.map(([x, z]) => Math.hypot(x - g.x, z - g.z))), g = [...gates].sort((a, b) => far(a) - far(b))[0]!;
+  const r = ringAt(d), main = r.gates[mainGate(d, r.gates)], town = main && streetsOf(d) ? [...gates].sort((a, b) => Math.hypot(a.x - main.x, a.z - main.z) - Math.hypot(b.x - main.x, b.z - main.z))[0] : undefined, from = [...linksOf(plan, s.id)].sort((a, b) => Number(isOurs(f.war.nodes[b.to])) - Number(isOurs(f.war.nodes[a.to])) || a.length - b.length)[0]!, road = pointsFrom(plan, from.way, s.id);
+  const far = (g: { x: number; z: number }): number => Math.min(...road.map(([x, z]) => Math.hypot(x - g.x, z - g.z))), g = town ?? [...gates].sort((a, b) => far(a) - far(b))[0]!;
   const l = Math.hypot(g.x - d.x, g.z - d.z) || 1, ox = (g.x - d.x) / l, oz = (g.z - d.z) / l;
   // Before the gate, on the road that leads to it.
   const at = road.map(([x, z]) => ({ x, z })).filter((q) => Math.hypot(q.x - d.x, q.z - d.z) > l).sort((a, b) => Math.abs(Math.hypot(a.x - g.x, a.z - g.z) - WARD.outM) - Math.abs(Math.hypot(b.x - g.x, b.z - g.z) - WARD.outM))[0] ?? { x: g.x + ox * WARD.outM, z: g.z + oz * WARD.outM };
@@ -73,7 +73,9 @@ function sally(f: FrontWar, id: NodeId, g: Gate): void {
   let people = 0; for (const p of zone.players.values()) if (p.state !== 'dead' && Math.hypot(p.move.x - g.x, p.move.z - g.z) < 45) people++;
   const men = Math.min(WARD.most, Math.round(WARD.men + Math.max(0, people - 1) * WARD.perPerson), Math.floor(f.war.budget[id] ?? 0));
   g.nextAt = zone.now + WARD.everyMs;
-  if (men < 1) return;
+  // Those who are out already are enough, as long as most of them stand: whoever is sent back twice does not meet everybody at once the third time.
+  let out = 0; for (const [k, r] of f.foes) if (r.t === 'gate' && r.node === id && zone.enemies.get(k)?.state !== 'dead') out++;
+  if (men < 1 || out >= Math.max(3, men * 2)) return;
   act(f, { t: 'sally', node: id, men });
   const tier = tierAt(plan, f.war, id), level = levelOf(plan, id, tier), kinds = muster(tier, men, false), yaw = Math.atan2(g.x - g.inside.x, g.z - g.inside.z);
   for (let i = 0; i < men; i++) {

@@ -21,6 +21,7 @@ export interface View {
   /** How much of it burns: 1 their captain is down, 2 a banner of ours stands in it, 3 we have it. */ readonly fire: 0 | 1 | 2 | 3;
   /** Parts of a war camp that have been pitched. */ readonly parts: number;
   /** While it is theirs: how awake (places/types.ts). */ readonly ready: Ready;
+  /** Of a town: stages that are ours, and what there has been seen to (places/streets.ts). */ readonly won: number; readonly done: ReadonlySet<string>;
 }
 /** False: not there. A kind: this stands there instead, on the same ground. */
 export type When = (v: View) => boolean | StructureKind;
@@ -31,7 +32,7 @@ export interface Desk {
   readonly node: NodeDef; readonly rng: () => number;
   readonly items: Asked<Structure>[]; readonly things: Asked<FrontThing>[]; readonly people: Asked<FrontPerson>[]; readonly posts: Asked<FrontPost>[]; readonly foes: Asked<FrontFoe>[];
   readonly clears: Asked<{ x: number; z: number; r: number }>[]; readonly yards: Asked<{ x: number; z: number; r: number; grade: number }>[];
-  readonly boxes: Box[];
+  readonly boxes: Box[]; /** Of a town: a clear spot in each of its stages (streets.ts). */ readonly stages: Spot[];
   /** From here on the dice are those of this name: what comes before does not change them. */
   part(name: string): void;
   dice(a: number, b: number): number;
@@ -52,7 +53,7 @@ const cm = (v: number): number => Math.round(v * 100) / 100, GOLDEN = 2.399963;
 export function desk(node: NodeDef, name: string): Desk {
   let cur = mulberry32(hashString(`${node.seed}:${name}`)); const rng = (): number => cur(), boxes: Box[] = [];
   const self: Desk = {
-    node, rng, boxes, items: [], things: [], people: [], posts: [], foes: [], clears: [], yards: [],
+    node, rng, boxes, items: [], things: [], people: [], posts: [], foes: [], clears: [], yards: [], stages: [],
     part(p) { cur = mulberry32(hashString(`${node.seed}:${name}:${p}`)); },
     dice: (a, b) => a + (b - a) * rng(),
     keep(x, z, hx, hz = hx, yaw = 0) { boxes.push({ x, z, hx, hz, yaw }); },
