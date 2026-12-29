@@ -1,10 +1,10 @@
 import { CELL_M, resolveCollisions, type EnemyId } from '@frontier/shared';
-import { WAR, foeFor, captainOf, layout, layoutBuilt, layoutKey, levelOf, muster, nextPlot, nodeOf, seenOf, type FrontFoe, type NodeLayout, type NodeId } from '@frontier/shared/frontline';
+import { WAR, campMen, foeFor, captainOf, layout, layoutBuilt, layoutKey, levelOf, muster, nextPlot, nodeOf, seenOf, type FrontFoe, type NodeLayout, type NodeId } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
 import { createNpc } from '../../../sim/entities.ts';
 import { stir, type CellFigure, type CellSpawn, type LifeSource } from '../../../sim/regions.ts';
 import { nameOfPerson } from '../../settlements/people.ts';
-import { bellRings } from './bell.ts';
+import { bellRings, goesHome } from './bell.ts';
 import { freshSoldier } from './soldiers.ts';
 import { giveRole, luckOf, type FrontWar, type Role, type Site } from './state.ts';
 
@@ -42,13 +42,17 @@ function roster(f: FrontWar, s: Site): void {
   camps.forEach((c, i) => {
     const men = Math.ceil(c.men), list = s.roster[i] ??= [];
     while (list.length < c.full) list.push(false);
-    list.length = Math.max(c.full, men);
     let alive = list.filter(Boolean).length;
-    for (let k = 0; k < list.length && alive < men; k++) if (!list[k]) { list[k] = true; alive++; }
+    // Whoever leaves is seen to go, if anybody is there to see it; otherwise the last of them has never been.
+    if (alive === men + 1 && s.built) { const key = goesHome(f, s, list.flatMap((up, k) => (up ? [`c${i}.${k}`] : [])).reverse()); if (key) { list[Number(key.split('.')[1])] = false; alive--; } }
     for (let k = list.length - 1; k >= 0 && alive > men; k--) if (list[k]) { list[k] = false; alive--; }
+    list.length = Math.max(c.full, men, list.lastIndexOf(true) + 1); for (let k = 0; k < list.length && alive < men; k++) if (!list[k]) { list[k] = true; alive++; }
   });
   s.roster.length = camps.length;
 }
+
+/** As large as for one or two people, also where a hall feeds them (halls/tuning.ts): then nobody stands beside somebody whom one person cannot take together with him. */
+const FEW = 1.36;
 
 // ── Cell by cell ────────────────────────────────────────────────────────────────
 
@@ -76,7 +80,7 @@ function sort(f: FrontWar, s: Site): Sorted {
   }
   // In twos, and out of earshot of each other: two watch the way in, two sit by the fire, the others are about. One careful player takes a camp pair by pair.
   if (s.wire.phase === 'enemy') s.roster.forEach((men, i) => {
-    const at = byCamp.get(i) ?? [], c = d.camps[i] ?? partAt(l, i); if (!c) return; const kinds = muster(tier, men.length, false), r = Math.max(10, c.r);
+    const at = byCamp.get(i) ?? [], c = d.camps[i] ?? partAt(l, i); if (!c) return; const kinds = muster(tier, men.length, false, men.length <= Math.round(campMen(d.ring, tier, 2) * FEW)), r = Math.max(10, c.r);
     men.forEach((alive, k) => {
       if (!alive) return;
       const pair = k >> 1, side = k % 2 ? 1.4 : -1.4, a = c.yaw + PAIRS[pair % PAIRS.length]!, out = pair === 1 ? 2.4 : r * (1.18 + 0.12 * Math.floor(pair / PAIRS.length)), x = c.x + Math.sin(a) * out + Math.cos(a) * side, z = c.z + Math.cos(a) * out - Math.sin(a) * side;

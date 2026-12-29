@@ -104,8 +104,9 @@ function theirs(s: Step, id: NodeId, n: NodeWar): void {
   for (const [i, c] of n.camps.entries()) {
     // A part of their war camp that has fallen waits for the next column (places/answer.ts).
     if (c.men === 0 && i >= nodeOf(s.plan, id).camps.length) continue;
-    // How many it is meant to have changes, but never under somebody's eyes.
+    // How many it is meant to have changes. More of them stand there one day when somebody comes, never under his eyes; whoever is no longer fed goes home, one after the other, and may be seen to (server war/bell.ts).
     if (c.men === c.full && people === 0) c.men = c.full = full;
+    else if (c.men === c.full && c.full > full && now - c.hitAt >= WAR.camp.leaveEach) { c.men--; c.full--; c.hitAt = now; }
     if (c.men >= c.full || now - c.hitAt < (c.men === 0 ? (stands ? WAR.troops.refill[ring]! : WAR.camp.fallenFor) : WAR.camp.rallyAfter)) continue;
     if (n.camps.reduce((m, o) => m + o.men, 0) + 1 > have * force(w)) continue;
     // Deeper in the land the next ones stand ready.

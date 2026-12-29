@@ -10,7 +10,7 @@ import { nearestTo, roleOf, type FrontWar, type Site } from './state.ts';
  * A place wakes up, and somebody is there to see it (shared/src/frontline/places/alarm.ts). Whoever was at work runs for the nearest door, the
  * children first; whoever has an axe comes out of one; and soldiers are those who have just marched in, not others who stand there all at once.
  */
-interface Run { id: number; x: number; z: number; until: number; /** He stays there: it is his post. */ stays?: true }
+interface Run { id: number; x: number; z: number; until: number; /** He stays there: it is his post. */ stays?: true; /** He has had enough and goes, but not while somebody is at him. */ leaves?: true }
 interface Waking { runs: Run[]; /** Until when newcomers come out of a door or up the road, and from which step on. */ out: Map<Site, { until: number; seen: Set<number> }> }
 const wakings = new WeakMap<FrontWar, Waking>(), wasAt = new WeakMap<Site, number>();
 const of = (f: FrontWar): Waking => { let w = wakings.get(f); if (!w) wakings.set(f, w = { runs: [], out: new Map() }); return w; };
@@ -54,6 +54,27 @@ export function bellRings(f: FrontWar, s: Site): void {
   w.out.set(s, { until: zone.now + COMING_MS, seen });
 }
 
+/**
+ * One man fewer in a camp, and somebody looks on: he gets up and walks off, away from whoever is there, and is gone when he is far enough.
+ * `keys`: who could go, the last to come first. Returns the one who does; null: nobody sees it, or all of them have their hands full.
+ */
+const LEAVES_M = 62, LEAVING = 3.1;
+export function goesHome(f: FrontWar, s: Site, keys: readonly string[]): string | null {
+  const { zone } = f, all = new Map<string, EnemyEntity>();
+  for (const e of zone.enemies.values()) { const q = frontSpawn(e.slot?.spawn); if (q?.front === s.id && e.state !== 'dead' && e.threat.entries.size === 0) all.set(q.key, e); }
+  for (const key of keys) {
+    const e = all.get(key); if (!e || nearestTo(zone, e.move.x, e.move.z) > SEEN_M) continue;
+    const by = [...zone.players.values()].reduce((a, b) => (Math.hypot(b.move.x - e.move.x, b.move.z - e.move.z) < Math.hypot(a.move.x - e.move.x, a.move.z - e.move.z) ? b : a)), a = Math.atan2(e.move.x - by.move.x, e.move.z - by.move.z);
+    // Where he can put his feet: straight away from them, or as near to that as the hill lets him.
+    const to = [0, 0.5, -0.5, 1, -1, 1.6, -1.6].map((t) => ({ x: e.move.x + Math.sin(a + t) * LEAVES_M, z: e.move.z + Math.cos(a + t) * LEAVES_M })).find((p) => Math.abs(zone.collision.height(p.x, p.z) - e.move.y) < 14) ?? { x: e.move.x + Math.sin(a) * LEAVES_M, z: e.move.z + Math.cos(a) * LEAVES_M };
+    if (e.slot) e.slot.entityId = null;
+    e.ai.doing = null; send(e, to); if (e.march) e.march.run = LEAVING;
+    of(f).runs.push({ id: e.id, ...to, until: zone.now + LONGEST_MS + 4000, leaves: true });
+    return key;
+  }
+  return null;
+}
+
 /** Once a second: whoever sleeps wakes up when somebody fights between the houses, and that takes a breath or two. */
 const HEARS_MS = 3000, since = new WeakMap<Site, number>();
 export function fightIn(f: FrontWar, s: Site): boolean {
@@ -72,6 +93,7 @@ export function tendBells(f: FrontWar, dt: number): void {
     const c = zone.npcs.get(r.id), e = c ?? zone.enemies.get(r.id); if (!e || e.state === 'dead') return false;
     const dx = r.x - e.move.x, dz = r.z - e.move.z, d = Math.hypot(dx, dz);
     if (c && d > 0) { const go = Math.min(d, (RUN * dt) / 1000); c.move.x += (dx / d) * go; c.move.z += (dz / d) * go; c.move.y = zone.collision.height(c.move.x, c.move.z); c.move.yaw = Math.atan2(dx, dz); c.spd = RUN; }
+    if (r.leaves && (e as EnemyEntity).threat.entries.size > 0) { r.until = zone.now + LONGEST_MS; return true; }
     if (!c && (e as EnemyEntity).threat.entries.size > 0) { if (r.stays) (e as EnemyEntity).march = null; return !r.stays && zone.now < r.until; }
     // Two metres from its end a march is over (sim/ai/march.ts), and whoever stands about after it looks for a quarrel.
     if (d > (c ? 0.6 : r.stays ? 2.3 : 2.6) && zone.now < r.until) return true;

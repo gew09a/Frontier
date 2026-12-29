@@ -4,6 +4,8 @@ import { recalcStats } from '../../packages/server/src/sim/combat/progression.ts
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { teleportPlayer } from '../../packages/server/src/sim/teleport.ts';
 import { castersOf } from '../../packages/server/src/world/frontline/gear/chorus.ts';
+import { takeHalls } from '../../packages/server/src/world/frontline/halls/part.ts';
+import { hallsIn } from '../../packages/server/src/world/frontline/halls/state.ts';
 import { frontSpawn } from '../../packages/server/src/world/frontline/war/people.ts';
 import { askedOf } from '../../packages/server/src/world/frontline/war/hands.ts';
 import { act } from '../../packages/server/src/world/frontline/war/run.ts';
@@ -14,14 +16,16 @@ import { searchWay } from '../../packages/server/src/world/realm/path.ts';
 import { refreshBuild } from '../../packages/server/src/world/talents.ts';
 import { createArena, type Arena, type SimPlayer } from './arena.ts';
 import { EVERYDAY, playGreedy } from './greedy.ts';
-import { GOOD, INTERRUPT, answers, dodge, gap, mine, open, ready } from './rotations.ts';
+import { GOOD, INTERRUPT, answers, dodge, gap, mine, open, ready, type Skill } from './rotations.ts';
 
 /**
  * People who take a node on the real Far Shore, one of them or a party that keeps together: camp after camp, captain, banner, waves, a hand with
  * the loading, the walk beside the wagons. Everything the war does meanwhile happens to them. Used by frontSolo.ts and by tests.
  * The same seed does not give quite the same run (some of the server goes by the clock of the machine): judge by several, never by one.
  */
-export interface Crew { classes: readonly ClassId[]; /** How many of them blow the horn; left out: the first of them. */ horns?: number; /** Of what they wear, 12 to 19, and their rank; left out: what people have by then. */ strength?: number; rank?: number }
+export interface Crew { classes: readonly ClassId[]; /** How many of them blow the horn; left out: the first of them. */ horns?: number; /** Of what they wear, 12 to 19, and their rank; left out: what people have by then. */ strength?: number; rank?: number; /** How well they answer a warning; left out: as well as anybody can. */ skill?: Skill; /** Somebody has seen to the halls first, and none of them gives theirs anything (halls/). Alone that is how one has to do it. */ quiet?: boolean }
+/** Somebody on his first evening: he needs a second, now and then two, and of every four warnings he sees one too late or not at all. */
+export const NEWCOMER: Skill = { dodge: true, interrupt: true, reactionMs: 650, waverMs: 700, misses: (what) => [...what].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % 4 === 0 };
 export interface Taken { ours: boolean; minutes: number; deaths: number; /** Times when nobody was left standing. */ wipes: number; /** Lowest share of health of whoever was alive. */ lowest: number; kills: number; /** Soldiers who came for the horn. */ called: number; wagonM: number; besideS: number; marks: string[]; f: FrontWar; arena: Arena }
 /** What people wear and what they have done by the time they get to that ring. */
 const DRESSED: readonly (readonly [strength: number, rank: number])[] = [[12, 1], [12, 1], [14, 6], [16, 10], [17.5, 13]];
@@ -53,6 +57,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
   if (AT_HOME) throw new Error('WORLD=frontline, or there is nothing to take');
   const a = createArena(CONTINENT, seed, { start: 'continent' }), { zone } = a, f = warIn(zone)!, d = nodeNamed(f.plan.nodes, name), id = d.id, from0 = a.now, marks: string[] = [], n = (): (typeof f.war.nodes)[NodeId] => f.war.nodes[id];
   readyFor(f, d);
+  if (crew.quiet) { const h = hallsIn(zone)!; takeHalls(h, Object.fromEntries(Object.entries(h.q).map(([k, q]) => [k, { ...q, coldUntil: 1e15 }])), []); }
   const start = [...linksOf(f.plan, id)].filter((l) => f.war.nodes[l.to].phase !== 'enemy').sort((x, y) => x.length - y.length)[0]!.to, home = nodeOf(f.plan, start), [strength, rank] = DRESSED[d.ring]!;
   const team = crew.classes.map((c, i) => { const s = a.join(c); if (d.ring > 1 || crew.strength || crew.rank || crew.classes.length > 2) dress(s, crew.strength ?? strength, crew.rank ?? rank, seed * 10 + i, treeFor(c, i, crew.classes)); if (d.ring > 1) teleportPlayer(zone, s.p, home.yard.x + 4 + (i % 3) * 2, home.yard.z + 4 + Math.floor(i / 3) * 2); return s; });
   for (const s of team.slice(1)) { partyCommand(a.world, team[0]!.p, { k: 'invite', id: s.p.id }); partyCommand(a.world, s.p, { k: 'accept' }); }
@@ -109,13 +114,46 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
 
   // ── Hands ───────────────────────────────────────────────────────────────────
   const healer = team.length > 1 ? team.find((s) => s.p.classId === 'mage') : undefined, tank = team.length > 2 ? team.find((s) => s.p.classId === 'warrior') : undefined;
+  const skill = crew.skill ?? GOOD;
+  /** Whom one goes for who is alone: whoever is near; but first of all whoever shoots or sings, because he falls fast and nobody else will see to him. */
+  const first = (e: EnemyEntity, s: SimPlayer): number => between(e.move, s.p.move) + e.hp * 0.002 - (!process.env.BARE && (e.def.id === 'front:slinger' || e.def.id === 'front:singer') ? 14 : 0);
+  /**
+   * What somebody does who has nobody to hold them off: a ward before it breaks him, cold round his feet and then a few steps back, the biggest one
+   * put to sleep, teeth together, a bandage. True: that is what he is at in this moment. Without it a bot stands in the middle of four spears and casts.
+   */
+  const saveSelf = (s: SimPlayer, e: EnemyEntity, all: readonly EnemyEntity[]): boolean => {
+    const { p } = s, hp = p.hp / p.stats.maxHp, mineNow = all.filter((o) => o.target === p.id && o.state !== 'dead'), close = mineNow.filter((o) => gap(s, o) < 6 && !o.mods.stunned), has = (id: string): boolean => p.activeAuras.some((x) => x.def.id === id), can = (id: string): boolean => !!p.build.known[id] && ready(a, s, id) && !p.queued;
+    if (p.classId === 'warrior') {
+      const hard = mineNow.length >= 3 || hp < 0.5;
+      if (can('defensive_stance') && has('defensive_stance') !== hard && a.now % 500 === 0) s.cast('defensive_stance');
+      if (hp < 0.55 && mineNow.length > 0 && can('grit')) s.cast('grit');
+      return false;
+    }
+    if (p.classId === 'ranger') {
+      if (hp < 0.6 && can('field_dressing') && open(a, s)) { s.cast('field_dressing'); return true; }
+      if (close.length > 0 && gap(s, close[0]!) < 3 && can('disengage') && !p.casting) { s.face(close[0]!.id); s.cast('disengage'); return true; }
+      return false;
+    }
+    if (mineNow.length > 0 && hp < 0.92 && !has('glass_ward') && can('glass_ward') && open(a, s) && !p.casting) { s.cast('glass_ward'); return true; }
+    if (close.length > 0 && (close.length > 1 || hp < 0.8) && can('frost_nova') && open(a, s) && !p.casting) { s.cast('frost_nova'); return true; }
+    const rest = all.filter((o) => o !== e && !o.mods.stunned && gap(s, o) < 24 && o.def.rank !== 'boss' && o.def.rank !== 'champion').sort((x, y) => y.hp - x.hp)[0];
+    if (rest && all.length > 1 && can('lull') && open(a, s) && !p.casting && close.length === 0) { s.halt(); s.cast('lull', rest.id); return true; }
+    // Whoever is slowed is left standing, as far as there is ground behind one.
+    const slow = close.filter((o) => gap(s, o) < 5.5 && o.activeAuras.some((x) => (x.def.id === 'frost_nova' || x.def.id === 'chilled' || x.def.id === 'rimed') && x.end > a.now + 600));
+    if (slow.length > 0 && slow.length === close.length && !p.casting) {
+      const cx = slow.reduce((v, o) => v + o.move.x, 0) / slow.length, cz = slow.reduce((v, o) => v + o.move.z, 0) / slow.length, away = Math.atan2(p.move.x - cx, p.move.z - cz);
+      for (const t of [0, 0.5, -0.5, 1, -1]) { const to = { x: p.move.x + Math.sin(away + t) * 4, z: p.move.z + Math.cos(away + t) * 4 }; if (!walkable(p.move, to)) continue; s.walkTo(to.x, to.z); s.face(e.id); if (open(a, s)) for (const id of ['arcane_blast', 'cold_needles', 'ember_brand']) if (can(id) && gap(s, e) < 23 && !(id === 'ember_brand' && e.activeAuras.some((x) => x.def.id === id))) { s.cast(id, e.id); break; } return true; }
+    }
+    return false;
+  };
   const strike = (s: SimPlayer, e: EnemyEntity, all: readonly EnemyEntity[]): void => {
     const { p } = s, range = p.classId === 'warrior' ? 2.4 : 22;
     s.face(e.id);
-    if (p.hp < p.stats.maxHp * 0.4 && (p.inv.goods.potion ?? 0) > 0) s.do({ t: 'useGood', id: 'potion' });
-    if (dodge(a, s, GOOD)) return;
+    if (p.hp < p.stats.maxHp * 0.4 && (p.inv.goods.potion ?? 0) > 0 && !process.env.DRY) s.do({ t: 'useGood', id: 'potion' });
+    if (dodge(a, s, skill)) return;
     const c = e.casting, stop = INTERRUPT[p.classId];
-    if (c?.def.interruptible && a.now - c.start >= answers(GOOD, c.start) && mine(s, stop) && ready(a, s, stop) && gap(s, e) < (p.classId === 'warrior' ? 3.5 : 24)) { if (p.casting) s.do({ t: 'stopCast' }); s.cast(stop, e.id); return; }
+    if (c?.def.interruptible && a.now - c.start >= answers(skill, c.start) && !skill.misses?.(`hush${c.start}`) && mine(s, stop) && ready(a, s, stop) && gap(s, e) < (p.classId === 'warrior' ? 3.5 : 24)) { if (p.casting) s.do({ t: 'stopCast' }); s.cast(stop, e.id); return; }
+    if (team.length === 1 && !process.env.BARE && saveSelf(s, e, all)) return;
     const mend = mine(s, 'arcane_mend');
     if (mend && open(a, s) && ready(a, s, 'arcane_mend')) {
       const hurt = up().filter((o) => o.p.hp < o.p.stats.maxHp * (o === tank ? 0.75 : 0.62) && between(o.p.move, p.move) < 32).sort((x, y) => x.p.hp / x.p.stats.maxHp - y.p.hp / y.p.stats.maxHp)[0];
@@ -188,7 +226,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
       const target = [...on].sort((x, y) => between(x.move, lead.p.move) + (x.hp / x.stats.maxHp) * 6 + (x.def.rank === 'normal' ? 0 : 5) - (between(y.move, lead.p.move) + (y.hp / y.stats.maxHp) * 6 + (y.def.rank === 'normal' ? 0 : 5)))[0]!;
       for (const s of who) {
         if (speak(s)) continue;
-        const near = who.length === 1 ? on.slice().sort((x, y) => between(x.move, s.p.move) - between(y.move, s.p.move) + (x.hp - y.hp) * 0.002)[0]! : s === tank ? on.find((e) => e.target !== null && e.target !== s.p.id && between(e.move, s.p.move) < 12) ?? target : target;
+        const near = who.length === 1 ? (on.filter((x) => !x.activeAuras.some((q) => q.def.id === 'lulled')).length ? on.filter((x) => !x.activeAuras.some((q) => q.def.id === 'lulled')) : on.slice()).sort((x, y) => first(x, s) - first(y, s))[0]! : s === tank ? on.find((e) => e.target !== null && e.target !== s.p.id && between(e.move, s.p.move) < 12) ?? target : target;
         if (between(s.p.move, near.move) > 70) { if (!byRoad(s, id, 60)) go(s, near.move); } else strike(s, near, on);
       }
       return false;
