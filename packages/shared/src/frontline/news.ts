@@ -10,7 +10,7 @@ export type News =
   | { t: 'ambush'; convoy: number; from: NodeId; to: NodeId; men: number; what: 'pioneers' | 'supply' } | { t: 'saved'; convoy: number; what: 'pioneers' | 'supply' } | { t: 'wagonLost'; convoy: number; what: 'pioneers' | 'supply'; to: NodeId } | { t: 'supplied'; node: NodeId; from: NodeId; convoy: number }
   | { t: 'marching'; from: NodeId; to: NodeId; men: number; convoy: number } | { t: 'waiting'; to: NodeId; men: number } | { t: 'beaten'; to: NodeId; convoy: number } | /** Soldiers who were on their way to a place of their own. */ { t: 'stopped'; to: NodeId; convoy: number } | { t: 'lost'; node: NodeId } | { t: 'built'; node: NodeId; plot: PlotKind } | { t: 'grown'; node: NodeId; growth: number }
   /** A place of theirs wakes up; it has sent for soldiers; they are there. */
-  | { t: 'wardDown'; node: NodeId }
+  | { t: 'wardDown'; node: NodeId } | { t: 'turned'; node: NodeId; from: NodeId; men: number; convoy: number }
   | { t: 'answer'; node: NodeId } | { t: 'column'; node: NodeId; from: NodeId; men: number; convoy: number } | { t: 'camped'; node: NodeId; parts: number }
   | { t: 'bell'; node: NodeId } | { t: 'called'; node: NodeId; from: NodeId; men: number; convoy: number } | { t: 'manned'; node: NodeId; ready: number }
   | { t: 'won'; land: LandId } /** What a land is from now on (LandMode). */ | { t: 'land'; land: LandId; mode: LandMode; was: LandMode };
@@ -25,6 +25,7 @@ export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?:
   switch (n.t) {
     case 'campFell': return { text: `One camp less before ${name(n.node)}.`, loud: 'near', place: n.node };
     case 'captainOut': return { text: `Their captain has come out at ${name(n.node)}.`, loud: 'near', place: n.node };
+    case 'turned': return { text: `${n.men} of them were on the road to ${name(n.node)}. They have heard, and turn round.`, loud: 'land', place: n.node };
     case 'wardDown': return { text: `The ward in the gate of ${name(n.node)} is down.`, loud: 'land', place: n.node };
     case 'captainDead': return { text: `The captain of ${name(n.node)} is dead. Plant the banner before they find another.`, loud: 'near', place: n.node };
     case 'rallied': return { text: `${name(n.node)} has a new captain.`, loud: 'near', place: n.node };

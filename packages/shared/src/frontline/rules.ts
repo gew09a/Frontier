@@ -475,6 +475,8 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
       Object.assign(n, { phase: 'contested', since: now, until: null, captain: 'dead', contest: { why: 'taking', planted: false, wave: 0, of: WAR.waves.n[ringOf(s, d.node)]!, left: 0, nextAt: now + WAR.captain.plantWithin, hold: 1, from: [] } } satisfies Partial<NodeWar>);
       stirUp(plan, w, d.node, WAR.alert.captain, now);
       news.push({ t: 'captainDead', node: d.node });
+      // Whoever was on his way to him turns round: those who come now come for the banner (draw), and nobody comes twice.
+      for (const c of w.convoys.filter((o) => !o.ours && !o.hostile && o.via.at(-1) === d.node)) { gone(w, c); w.budget[c.from] = Math.min(WAR.troops.most[ringOf(s, c.from)]!, (w.budget[c.from] ?? 0) + c.count); news.push({ t: 'turned', node: d.node, from: c.from, men: Math.round(c.count), convoy: c.id }); }
       // The last one: with him their land falls apart.
       if (seatAt(s, d.node)) { const land = landOf(d.node); w.lands[land]!.wonAt = now; w.convoys = w.convoys.filter((c) => c.ours || landOf(c.from) !== land); settle(s, d.node, n); news.push({ t: 'won', land }); }
       break;

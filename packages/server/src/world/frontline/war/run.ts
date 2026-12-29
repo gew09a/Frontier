@@ -18,7 +18,7 @@ import { runSoldiers } from './soldiers.ts';
 import { lendHand, setWar, warIn, type FrontWar, type Site } from './state.ts';
 import { changeOf, warFrom } from './save.ts';
 import { tendWard } from './ward.ts';
-import { caught, tendWrecks, wreck } from './wreck.ts';
+import { caught, tendWrecks, turnedBack, wreck } from './wreck.ts';
 import { sayNews, tellAll, tellNews } from './tell.ts';
 
 /**
@@ -48,7 +48,7 @@ function take(f: FrontWar, war: War, news: readonly News[]): void {
   const was = f.war;
   f.war = war;
   if (!news.length) return;
-  for (const n of news) if (n.t === 'wagonLost') { const c = was.convoys.find((o) => o.id === n.convoy); if (c) wreck(f, c); }
+  for (const n of news) if (n.t === 'wagonLost') { const c = was.convoys.find((o) => o.id === n.convoy); if (c) wreck(f, c); } else if (n.t === 'turned') { const c = was.convoys.find((o) => o.id === n.convoy); if (c) turnedBack(f, c); }
   sayNews(f, news, was);
   if (news.some((n) => n.t === 'land')) layAhead(f, false);
   for (const n of news) { reward(f, n); const line = f.save ? say(f.plan, n) : null; if (line && line.loud !== 'near') f.history.push({ node: 'node' in n ? n.node : null, kind: n.t, text: line.text }); }

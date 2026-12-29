@@ -35,7 +35,7 @@ export interface Site {
   /** Who of each outer camp is alive, by his number. */ roster: boolean[][];
   /** What lives there, as text: when it changes the cells round it are asked again. */ life: string;
 }
-export type Errand = { t: 'banner'; node: NodeId } | { t: 'raid'; convoy: number } | { t: 'march'; convoy: number } | /** Out of a gate, at whoever speaks before it. `gripped`: he has picked one; `idle`: since when nobody has been there to fight, `back`: on his way in again. */ { t: 'gate'; node: NodeId; gripped?: true; idle?: number; back?: true } | /** For home, with so much of a robbed wagon on his back, that was meant for another place. */ { t: 'loot'; node: NodeId; for: NodeId; good: Good; n: number };
+export type Errand = { t: 'banner'; node: NodeId } | { t: 'raid'; convoy: number } | { t: 'march'; convoy: number } | /** Out of a gate, at whoever speaks before it. `gripped`: he has picked one; `idle`: since when nobody has been there to fight, `back`: on his way in again. */ { t: 'gate'; node: NodeId; gripped?: true; idle?: number; back?: true } | /** For home, with so much of a robbed wagon on his back, that was meant for another place. */ { t: 'loot'; node: NodeId; for: NodeId; good: Good; n: number; /** He carries nothing, and is counted as home already. */ home?: true };
 /** What hangs in a gate of theirs, by entity ids: the ward, the circle before it. `inside`: where they come out. */
 export interface Gate { ward: number; circle: number; x: number; z: number; inside: { x: number; z: number }; spokenAt: number | null; nextAt: number; sallies: number }
 export interface Soldier {

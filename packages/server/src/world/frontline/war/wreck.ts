@@ -43,6 +43,12 @@ function homeFor(f: FrontWar, c: ConvoyWar, at: { x: number; z: number }): NodeI
   if (c.ambush && theirs(c.ambush.from)) return c.ambush.from;
   return f.plan.nodes.filter((n) => theirs(n.id)).sort((a, b) => Math.hypot(a.x - at.x, a.z - at.z) - Math.hypot(b.x - at.x, b.z - at.z))[0]?.id ?? null;
 }
+/** A column that has turned round: back along the road it came by. */
+export function turnedBack(f: FrontWar, c: ConvoyWar): void {
+  const cart = f.carts.get(c.id); if (!cart || f.war.nodes[c.from].phase !== 'enemy') return;
+  // The rules have counted them as home already: `n` is nothing, and nobody is sent back in twice.
+  for (const id of cart.men) { const m = f.zone.enemies.get(id); if (!m || m.state === 'dead') continue; f.foes.set(id, { t: 'loot', node: c.from, for: c.from, good: 'stone', n: 0, home: true }); runHome(f, m, c, c.from); }
+}
 /** Along the road, to where they came from. */
 function runHome(f: FrontWar, m: EnemyEntity, c: ConvoyWar, from: NodeId): void {
   const { plan } = f, home = nodeOf(plan, from), path = [{ x: m.move.x, z: m.move.z }];
@@ -66,7 +72,7 @@ export function tendWrecks(f: FrontWar): void {
     const e = zone.enemies.get(id), d = nodeOf(plan, r.node);
     if (!e || e.state === 'dead') { if (!e) f.foes.delete(id); continue; }
     if (e.threat.entries.size > 0 || (nearestTo(zone, e.move.x, e.move.z) < GONE_M && Math.hypot(e.move.x - d.x, e.move.z - d.z) > d.r * 0.6)) continue;
-    f.foes.delete(id); removeEntity(zone, id); act(f, { t: 'sally', node: r.node, men: -1 });
+    f.foes.delete(id); removeEntity(zone, id); if (!r.home) act(f, { t: 'sally', node: r.node, men: -1 });
   }
 }
 /** One of them has been caught: what he had on his back goes to where it was meant to go, and whoever has caught him keeps a little of it. */

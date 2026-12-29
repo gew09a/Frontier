@@ -113,3 +113,17 @@ describe('the ward in the gate of a main place', () => {
     expect(g.f.war.nodes[seat.id].captain).toBe('out'); g.step(1500); expect(g.f.gates.has(seat.id)).toBe(false);
   }, 120_000);
 });
+
+describe('a column on its way to a captain who has fallen', () => {
+  it('turns round, is home again by the rules, and does not come on top of the waves', () => {
+    const g = game(); g.ours('shore.1'); g.ours('shore.2'); g.ours('shore.3'); const id = 'shore.6' as NodeId, from = 'shore.8' as NodeId, d = g.d(id), l = m.f.linkBetween(g.f.plan, from, id)!;
+    g.to(d.captain.x + 12, d.captain.z); g.step(1000);
+    for (const [camp, c] of g.node(id).camps.entries()) m.run.act(g.f, { t: 'camp', node: id, camp, worth: c.men }); g.f.war.budget[id] = 10; g.step(1500); expect(g.node(id).captain).toBe('out');
+    const had = g.f.war.budget[from] = 60; g.f.war.convoys.push({ id: 900, kind: 'warband', ours: false, hostile: false, from, via: [id], to: id, at: l.length - 60, mps: 2.2, count: 8, load: {}, halted: false, way: l.way, length: l.length, guard: 0, ambush: null, hurt: 0 });
+    expect(g.until(() => (g.f.carts.get(900)?.men.size ?? 0) === 8, 10_000)).toBe(true);
+    m.run.act(g.f, { t: 'captain', node: id }); expect(g.f.war.convoys.some((c) => c.id === 900)).toBe(false); expect(g.f.war.budget[from]).toBe(had + 8);
+    const back = [...g.f.foes].filter(([, r]) => r.t === 'loot').map(([k]) => g.zone.enemies.get(k)!); expect(back).toHaveLength(8);
+    // Whoever has somebody on his heels stays and fights him; the others are gone from the banner.
+    g.step(40_000); expect(back.filter((e) => g.zone.enemies.has(e.id) && e.threat.entries.size === 0 && Math.hypot(e.move.x - d.banner.x, e.move.z - d.banner.z) < 40)).toEqual([]); expect(g.f.war.budget[from]).toBeLessThanOrEqual(had + 8.5);
+  }, 60_000);
+});
