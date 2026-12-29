@@ -31,7 +31,7 @@ function plainFront(_v = 0, _d: Detail = 0): Prop {
 }
 /** A hall of the second world stands behind the front of another. */
 const likeWhich = (id: string): string => (isDungeon(id) ? DUNGEONS[id].front ?? id : id);
-export const frontDrawn = (id: string, d: Detail = 0): Prop => (FRONTS_DRAWN[likeWhich(id)] ?? plainFront)(0, d);
+export const frontDrawn = (id: string, d: Detail = 0): Prop => { const like = likeWhich(id); return (FRONTS_DRAWN[like] ?? plainFront)(like === id ? 0 : 1, d); };
 
 const made = new Map<string, THREE.BufferGeometry>();
 const shape = (id: string, d: Detail): THREE.BufferGeometry => { const key = `${id}:${d}`; let g = made.get(key); if (!g) made.set(key, g = loosened(propGeometry(frontDrawn(id, d)))); return g; };
