@@ -7,7 +7,7 @@ afterAll(() => { if (before === undefined) delete process.env.WORLD; else proces
 import { ABILITIES, AURAS, ENEMIES, FIELDS, GOODS, TALES, isPast, resolveAbility, talentMods, type ClassId, type EnemyDef, type ItemInstance } from '@frontier/shared';
 import { clientMsgSchema } from '@frontier/shared/validation';
 import { CRAFT_NODES, materialOf } from '@frontier/shared/crafts';
-import { SHARE, shareKey, sharesOf } from '@frontier/shared/frontline';
+import { HALLS, SHARE, hallById, hallRares, shareKey, sharesOf } from '@frontier/shared/frontline';
 import { suitCost } from '../../../tests/bots/suits.ts';
 import { BEST_STUFF, FRONT_PLAN, LASTS_MS, MARKS, MARK_LIST, MARK_TAKES, OLD_ONES, PART_SLOTS, RARE, RARES, crudeKit, deedsFor, isCrude, loreOf, markKey, marksWorn, raresOn, whereRare, whoHas, withMark } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
@@ -62,6 +62,9 @@ describe('the list of marks', () => {
   it('is found with somebody in this land, by name', () => {
     for (const r of RARES) { expect(whoHas(r, 'shore')).not.toBe(''); expect(whereRare(r, 'shore')).not.toMatch(/undefined|nobody one/); }
     for (const o of OLD_ONES) expect(raresOn(o.enemy).map((r) => r.id)).toEqual([o.has]);
+    // Every hall is good for one, and no hall is meant that is not there.
+    for (const h of HALLS) expect([h.id, hallRares(h.id).length > 0]).toEqual([h.id, true]);
+    for (const r of RARES) if (r.from.k === 'hall') expect(hallById(r.from.hall)).toBeDefined();
     // Whoever holds the first place already has one, or nobody would ever hear of this.
     const first = FRONT_PLAN.nodes.find((n) => n.ring === 1 && n.lord)!;
     expect(raresOn(`front:${first.lord}`).length).toBe(1);

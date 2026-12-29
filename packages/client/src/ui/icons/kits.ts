@@ -20,7 +20,7 @@ const maul = (tf: string): string => at(tf, inked(MAUL) + p('#aba397', 'M16 -5C2
 KIT_MORE.maul_crush = ground('#5d4a34', '#8f7450', '#382b1d') + inked(poly(CREAM, '32 66L24 50L4 58L16 44L-2 36L20 36L32 24L44 36L66 36L48 44L60 58L40 50')) + maul('translate(2 -2) rotate(168 32 32) scale(.72)');
 KIT_MORE.maul_hurl = ground('#4a5668', '#75869c', '#2c3441') + inked(line(CREAM, 5, 'M4 50C12 58 26 60 36 56M2 36C6 42 12 46 18 47')) + maul('translate(8 0) rotate(52 32 32) scale(.74)');
 export const KIT_AURA_ICONS: Readonly<Record<string, string>> = {
-  moonstruck: KIT_MORE.slow_moon!, mark_struck_dumb: KIT_MORE.slow_moon!,
+  moonstruck: KIT_MORE.slow_moon!, mark_struck_dumb: KIT_MORE.slow_moon!, mark_heavy: KIT_MORE.fell!,
   arms_brutes_maul: ground('#5d4a34', '#8f7450', '#382b1d') + maul('translate(2 6) rotate(28 32 32) scale(.8)'),
   hauled: ground('#4a5a56', '#748a84', '#2c3835') + inked(line(GOLD, 6, 'M56 32H16M28 20L15 32L28 44')),
   mended: ground('#c9a45a', '#ecd9a0', '#7d5f2c') + inked(poly(CREAM, '8 48H56V56H8') + poly('#5c3d1c', '26 44V26H16L32 8L48 26H38V44z')),

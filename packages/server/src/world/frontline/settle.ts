@@ -60,11 +60,13 @@ export function settleFront(zone: Zone, o: Omit<FrontContext, 'tell'>): void {
 export function runFront(zone: Zone): void {
   const f = zone.front;
   if (!f) return;
-  for (const p of zone.players.values()) if (!f.here.has(p.id)) { f.here.add(p.id); for (const part of PARTS) part.arrived?.(zone, p); }
+  for (const p of zone.players.values()) if (!f.here.has(p.id)) { f.here.add(p.id); for (const part of PARTS) try { part.arrived?.(zone, p); } catch (err) { broke(zone, part, err); } }
   if (f.here.size > zone.players.size) for (const id of f.here) if (!zone.players.has(id)) f.here.delete(id);
-  for (const part of PARTS) part.run?.(zone);
+  for (const part of PARTS) try { part.run?.(zone); } catch (err) { broke(zone, part, err); }
 }
-export const leaveFront = (zone: Zone): void => { if (zone.front) for (const part of PARTS) part.leave?.(zone); };
+export function leaveFront(zone: Zone): void { if (zone.front) for (const part of PARTS) try { part.leave?.(zone); } catch (err) { broke(zone, part, err); } }
+/** One part with a mistake in it takes neither the others along nor what is saved: it is told like any other fault (sim/faults.ts). */
+const broke = (zone: Zone, part: FrontPart, err: unknown): void => { zone.faults.push({ what: `the ${part.id} of the second world`, e: null, err }); };
 
 // ── What the rest of the game asks ──────────────────────────────────────────────
 export const frontUse = (zone: Zone, p: PlayerEntity, e: NpcEntity, at: number): boolean => PARTS.some((q) => q.use?.(zone, p, e, at) ?? false);

@@ -1,6 +1,6 @@
 import { hashString, type ServerMsg } from '@frontier/shared';
 import type { FrontPlan, Good, News, NodeId, NodeLayout, War, WireNode } from '@frontier/shared/frontline';
-import type { NpcEntity } from '../../../sim/entities.ts';
+import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
 import type { FrontChange } from '../types.ts';
 import type { Zone } from '../../../sim/zone.ts';
 
@@ -8,16 +8,17 @@ import type { Zone } from '../../../sim/zone.ts';
 export interface FrontWar {
   zone: Zone; plan: FrontPlan; war: War;
   tell(msg: ServerMsg): void; save: ((w: War) => void) | null;
+  /** Characters who have given it something in this step, or taken something out of it: they are stored together with it or not at all (together). */ bound: Set<string>;
   /** What other parts want to have saved with it. */ also: (() => Pick<FrontChange, 'trouble' | 'caches' | 'halls' | 'about' | 'council' | 'orders'>)[];
   /** Dev: the war's clock runs so many times as fast. */ fast: number;
-  lastAt: number; stepAt: number; saveAt: number; sendAt: number;
+  lastAt: number; stepAt: number; saveAt: number; sendAt: number; sweepAt: number;
   sites: Map<NodeId, Site>;
   /** Who of theirs is out for what: at a banner, at a wagon, or on the march. */
   foes: Map<number, Errand>;
   soldiers: Map<number, Soldier>;
   carts: Map<number, Cart>;
   /** Without orders, until nobody sees them go. */ stragglers: Set<number>;
-  /** Who marches with whom, by the player's entity id, and when each may blow the horn again. */ squads: Map<number, Squad>; hornAt: Map<number, number>;
+  /** Who marches with whom, by the player's entity id, and when each may blow the horn again, by selfOf: whoever goes and comes back is the same man. */ squads: Map<number, Squad>; hornAt: Map<string, number>;
   gates: Map<NodeId, Gate>;
   /** What is left of lost wagons, by entity id: what is still in it, and for whom. */ wrecks: Map<number, { good: Good; n: number; to: NodeId; until: number }>;
   /** When each player was last told of something far away, by entity id. */ farAt: Map<number, number>;
@@ -70,7 +71,11 @@ const wars = new WeakMap<Zone, FrontWar>();
 export const warIn = (zone: Zone): FrontWar | undefined => wars.get(zone);
 export const setWar = (zone: Zone, f: FrontWar): void => { wars.set(zone, f); };
 
+/** The same man, whether he has been away in between or not. (As whoIs of the parties, which nothing here may load: they are asked for by the step itself, and it would begin before its parts are there.) */
+export const selfOf = (p: Pick<PlayerEntity, 'characterId' | 'id'>): string => p.characterId ?? `#${p.id}`;
 export const luckOf = (key: string): number => (hashString(key) % 1000) / 1000;
 /** Metres from somewhere to the nearest player who is up. */
 export function nearestTo(zone: Zone, x: number, z: number): number { let d = Infinity; for (const p of zone.players.values()) d = Math.min(d, Math.hypot(p.move.x - x, p.move.z - z)); return d; }
+/** Something has passed between these and the war, now: goods for a place, gear for its soldiers, what lay in a cache. It is written down in this very step (run.ts), for both. */
+export function together(f: FrontWar, who: Iterable<Pick<PlayerEntity, 'characterId'>>): void { for (const p of who) if (p.characterId !== null) f.bound.add(p.characterId); f.saveAt = Math.min(f.saveAt, f.zone.now); }
 export function lendHand(f: FrontWar, key: string, who: Iterable<{ id: number }>): void { let m = f.hands.get(key); if (!m) f.hands.set(key, m = new Map()); for (const p of who) m.set(p.id, f.zone.now); }

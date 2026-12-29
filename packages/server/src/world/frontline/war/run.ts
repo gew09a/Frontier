@@ -1,5 +1,6 @@
 import { DEEDS, FRONT_PLAN, advance, aheadOf, deed, homeOf, idsOf, layout, newWar, nodeOf, say, seenOf, whereIs, wireNode, gist, type Deed, type FrontPlan, type LandDef, type News, type NodeId, type War } from '@frontier/shared/frontline';
 import { isActive } from '../../../sim/activity.ts';
+import { insideOf, playing } from '../playing.ts';
 import { grantXp } from '../../../sim/combat/progression.ts';
 import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
 import { addLife } from '../../../sim/regions.ts';
@@ -31,7 +32,7 @@ const STEP_MS = 1000, SAVE_MS = 5000;
 export function beginWar(zone: Zone, o: { plan: FrontPlan; war?: War | null; tell: FrontWar['tell']; save?: FrontWar['save'] }): FrontWar {
   const war = o.war ?? newWar(o.plan, 0, zone.tick + 1), sites = new Map<NodeId, Site>();
   for (const id of idsOf(o.plan)) { const wire = wireNode(o.plan, war, id); sites.set(id, { id, wire, gist: gist(wire), layout: null, built: '', roster: [], life: '' }); }
-  const f: FrontWar = { zone, plan: o.plan, war, tell: o.tell, save: o.save ?? null, fast: 1, lastAt: zone.now, stepAt: 0, saveAt: zone.now + SAVE_MS, sendAt: 0, sites, foes: new Map(), soldiers: new Map(), carts: new Map(), stragglers: new Set(), squads: new Map(), gates: new Map(), wrecks: new Map(), farAt: new Map(), hornAt: new Map(), busy: new Map(), toldConvoys: '[]', toldLands: '', hands: new Map(), history: [], also: [], ahead: [], aheadAt: zone.now };
+  const f: FrontWar = { zone, plan: o.plan, war, tell: o.tell, save: o.save ?? null, fast: 1, lastAt: zone.now, stepAt: 0, saveAt: zone.now + SAVE_MS, sendAt: 0, sweepAt: 0, sites, foes: new Map(), soldiers: new Map(), carts: new Map(), stragglers: new Set(), squads: new Map(), gates: new Map(), wrecks: new Map(), farAt: new Map(), hornAt: new Map(), busy: new Map(), toldConvoys: '[]', toldLands: '', hands: new Map(), history: [], bound: new Set(), also: [], ahead: [], aheadAt: zone.now };
   setWar(zone, f);
   const home = homeOf(o.plan);
   setSafe(zone, null, { node: null, x: home.x, z: home.z, r: home.r * 0.8, town: true });
@@ -74,17 +75,27 @@ export function runWarOfTheShore(zone: Zone): void {
   let laid = false;
   for (const s of f.sites.values()) if (inReach(f, s)) laid = tendSite(f, s, !laid) || laid;
   if (!laid && f.ahead.length && zone.now >= f.aheadAt) { f.aheadAt = zone.now + AHEAD_MS; layOne(f, f.ahead.shift()!); }
-  if (zone.now >= f.saveAt) { f.saveAt = zone.now + SAVE_MS; f.save?.(f.war); }
 }
+/** At the end of the step. */
+function writeDown(f: FrontWar): void { f.saveAt = f.zone.now + SAVE_MS; f.save?.(f.war); f.bound.clear(); }
+export const bookOfTheWar: FrontPart = { id: 'book', run(zone) { const f = warIn(zone); if (f && zone.now >= f.saveAt) writeDown(f); }, leave(zone) { const f = warIn(zone); if (f) writeDown(f); } };
 /** What stands at a node is nobody's business while nobody is near it: with many lands on one map most of them lie far away. A little more than from where one is laid out (people.ts), so that nothing is late. */
 const REACH_M = 330;
 function inReach(f: FrontWar, s: Site): boolean { const d = nodeOf(f.plan, s.id); for (const p of f.zone.players.values()) if (Math.hypot(p.move.x - d.x, p.move.z - d.z) < d.r + REACH_M) return true; return false; }
 /** Whoever is within this much of a node's edge counts as being there. */
 const THERE_M = 20, /** And within this of a wagon as walking with it. */ WITH_M = 32;
+/** What nobody asks for any more. A server runs for weeks. */
+const SWEEP_MS = 60_000;
+function sweep(f: FrontWar): void {
+  const { zone } = f, { now } = zone;
+  for (const [key, who] of f.hands) { for (const [id, at] of who) if (now - at > LATELY_MS) who.delete(id); if (who.size === 0) f.hands.delete(key); }
+  for (const id of f.farAt.keys()) if (!zone.players.has(id)) f.farAt.delete(id);
+  for (const [who, until] of f.hornAt) if (until <= now) f.hornAt.delete(who);
+}
 function step(f: FrontWar, ms: number): void {
   const { zone, plan } = f, near: Partial<Record<NodeId, number>> = {}, acted: Partial<Record<NodeId, { foes: number; friends: number }>> = {};
   let online = 0;
-  for (const p of zone.players.values()) { if (!isActive(zone, p)) continue; online++; for (const d of plan.nodes) if (Math.hypot(p.move.x - d.x, p.move.z - d.z) < d.r + THERE_M) near[d.id] = (near[d.id] ?? 0) + 1; }
+  for (const q of playing(zone)) { online++; if (q.zone !== zone) continue; const { p } = q; for (const d of plan.nodes) if (Math.hypot(p.move.x - d.x, p.move.z - d.z) < d.r + THERE_M) near[d.id] = (near[d.id] ?? 0) + 1; }
   for (const id of idsOf(plan)) { const a = tendBanner(f, id); if (a) acted[id] = a; }
   for (const id of atTheBanner(f)) act(f, { t: 'there', convoy: id });
   for (const q of f.sites.values()) if (fightIn(f, q)) act(f, { t: 'bell', node: q.id });
@@ -95,6 +106,7 @@ function step(f: FrontWar, ms: number): void {
   for (const id of f.foes.keys()) { const e = zone.enemies.get(id); if (e && e.awakeUntil !== Infinity) { rouse(zone, e); e.awakeUntil = Infinity; } }
   tendRoad(f); tendStragglers(f); tendWrecks(f); tendLords(f); tendBarracks(f, Math.min(ms, 2000));
   for (const c of f.war.convoys) if (c.ours && f.carts.has(c.id)) { const at = whereIs(plan, c); lendHand(f, `convoy:${c.id}`, [...zone.players.values()].filter((p) => p.state !== 'dead' && isActive(zone, p) && Math.hypot(p.move.x - at.x, p.move.z - at.z) < WITH_M)); }
+  if (zone.now >= f.sweepAt) { f.sweepAt = zone.now + SWEEP_MS; sweep(f); }
   tellNews(f);
 }
 
@@ -134,7 +146,7 @@ const WORTH: Readonly<Record<FrontDeed, keyof typeof DEEDS>> = { camp: 'camp', c
 const LATELY_MS = 12 * 60_000;
 function reward(f: FrontWar, n: News): void {
   const give = (key: string, what: FrontDeed, node: NodeId | null, share: number): void => {
-    for (const [id, at] of f.hands.get(key) ?? []) { const p = f.zone.players.get(id); if (!p || f.zone.now - at > LATELY_MS) continue; if (share > 0) grantXp(f.zone, p, DEEDS[WORTH[what]], 'objective'); for (const tell of ON_DEED) tell(f.zone, p, what, node); }
+    for (const [id, at] of f.hands.get(key) ?? []) { const here = f.zone.players.get(id), q = here ? { zone: f.zone, p: here } : insideOf(f.zone, id); if (!q || f.zone.now - at > LATELY_MS) continue; if (share > 0) grantXp(q.zone, q.p, DEEDS[WORTH[what]], 'objective'); for (const tell of ON_DEED) tell(f.zone, q.p, what, node); }
   };
   switch (n.t) {
     case 'campFell': return give(n.node, 'camp', n.node, 0.5);
@@ -164,11 +176,11 @@ export const warOfTheShore: FrontPart = {
   settle(zone, o: FrontContext) {
     const saved = o.snapshot?.front, war = saved ? warFrom(FRONT_PLAN, saved) : null;
     let was = war;
-    const f = beginWar(zone, { plan: FRONT_PLAN, war, tell: o.tell, save: o.store?.saveFront ? (w) => { const change: FrontChange = Object.assign(changeOf(w, was, f.history.splice(0)), ...f.also.map((q) => q())); o.store!.saveFront!(change, change.caches?.map((k) => k.character)); was = w; } : null });
+    const f = beginWar(zone, { plan: FRONT_PLAN, war, tell: o.tell, save: o.store?.saveFront ? (w) => { const change: FrontChange = Object.assign(changeOf(w, was, f.history.splice(0)), ...f.also.map((q) => q())); o.store!.saveFront!(change, [...f.bound]); was = w; } : null });
     layAhead(f, true);
   },
   run: runWarOfTheShore,
   arrived(zone, p) { const f = warIn(zone); if (f) { tellAll(f, p); const s = f.squads.get(p.id) ?? null; if (s) s.told = ''; tellSquad(f, p, s); } },
-  leave(zone) { const f = warIn(zone); if (!f) return; squadsHome(f); f.save?.(f.war); },
+  leave(zone) { const f = warIn(zone); if (f) squadsHome(f); },
   use: useFrontThing, finish: finishFrontWork, meta: frontThingMeta, ask: askedOf, fell: foeFell, wake: wakeAt,
 };

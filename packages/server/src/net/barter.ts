@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import {
-  BARTER_ASK_MS, BARTER_M, BARTER_PAUSE_MS, GOODS, NOTHING, coinText, exchange, offerProblem, sameOffer, shown, stillThere, trueDx, worthOfHalf,
+  BARTER_ASK_MS, BARTER_M, BARTER_PAUSE_MS, GOODS, NOTHING, coinText, exchange, offerProblem, otherwise, sameOffer, shown, stillThere, trueDx, worthOfHalf,
   type BarterCommand, type InventoryState, type Offer, type WireHalf, type WireThing,
 } from '@frontier/shared';
 import type { TradedHalf } from '@frontier/shared/admin';
@@ -294,9 +294,10 @@ export function createBarter({ world, saver, log, scale }: BarterOptions): Barte
         let news = false;
         for (const s of t.sides) {
           if (s.inv === s.p.inv) continue;
+          const other = otherwise(s.inv, s.p.inv, s.offer);
           s.inv = s.p.inv;
           const left = stillThere(s.inv, s.offer);
-          if (left === s.offer) continue;
+          if (left === s.offer && !other) continue;
           s.offer = left;
           s.locked = false;
           news = true;

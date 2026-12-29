@@ -16,7 +16,7 @@ import { createArena, type Arena, type SimPlayer } from './arena.ts';
 import { dressForTheWar as dressCrude } from '../../packages/server/src/world/frontline/gear/kit.ts';
 import { escape } from './evade.ts';
 import { holds, quietFrom, safest, ways, type Danger, type Spot } from './nimble.ts';
-import { INTERRUPT, PLAY, answers, ready, type Skill } from './rotations.ts';
+import { INTERRUPT, PLAY, answers, byKeys, ready, type Skill } from './rotations.ts';
 import { BEFORE, ROUTES } from './routes.ts';
 
 /**
@@ -50,7 +50,7 @@ function dressForTheWar(s: SimPlayer, strength: number, seed: number, tree: Tree
   if (strength > 12) p.inv = { ...p.inv, gear: fullSet(p.classId, strength, 'uncommon', mulberry32(seed), (q) => `${q}${seed}`, { role: treeOf(tree).role === 'tank' ? 'tank' : 'damage' }) }; else dressCrude(p);
   p.inv = { ...p.inv, goods: { potion: 8 } };
   p.skills = taughtBy(p.classId, 12); p.talents = fillTree(TREES[p.classId].find((t) => t.id === tree)!, talentPoints(rank));
-  refreshBuild(p); recalcStats(p); p.hp = p.stats.maxHp;
+  refreshBuild(p); recalcStats(p); p.hp = p.stats.maxHp; byKeys(s);
 }
 /** Gear of that level in every place, all lessons, all points. */
 export function dress(a: Arena, s: SimPlayer, level: number, rarity: 'common' | 'uncommon' | 'rare', seed: number, tree: TreeId = SOLO_TREE[s.p.classId]): void {

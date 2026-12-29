@@ -11,7 +11,7 @@ import { emitAt, type Zone } from '../../../sim/zone.ts';
 import { changePurse } from '../../purse.ts';
 import type { FrontPart } from '../settle.ts';
 import type { FrontCacheTaken } from '../types.ts';
-import { warIn } from '../war/state.ts';
+import { together, warIn } from '../war/state.ts';
 
 /**
  * The ancient caches (shared/src/frontline/incidents/hoard.ts): what lies on the last stone is there for everybody once a week. Up there, not
@@ -67,6 +67,8 @@ export const cachesOfTheShore: FrontPart = {
 };
 function open(zone: Zone, c: Caches, p: PlayerEntity, w: WildDef): void {
   const week = weekOf(c.clock()), own = WEARS[p.classId], country = regionAt(w.x, w.z), f = warIn(zone), others = FAMILIES.filter((k) => k !== own), left = Math.floor(zone.rng() * others.length), goods: Record<string, number> = {};
+  // What was taken in weeks gone by nobody asks for.
+  for (const [key, was] of c.taken) if (was !== week) c.taken.delete(key);
   c.taken.set(keyOf(p, w.id), week);
   if (p.characterId) c.fresh.push({ character: p.characterId, place: w.id, week });
   goods[frontMaterial(own, 3, country).id] = GIVES.own;
@@ -78,7 +80,7 @@ function open(zone: Zone, c: Caches, p: PlayerEntity, w: WildDef): void {
   p.outbox.push({ t: 'notice', kind: 'info', text: 'Whoever put it up here never came back for it. You were quicker than he was, by some hundred years.' });
   grantXp(zone, p, DEEDS.captain, 'discovery');
   // What he has now is his only if the week is written down with it.
-  p.saveNow = true; if (f) f.saveAt = Math.min(f.saveAt, zone.now + 200);
+  if (f) together(f, [p]);
 }
 export const cacheIn = (zone: Zone): Pick<Caches, 'clock'> | undefined => all.get(zone);
 export const isCache = (zone: Zone, e: NpcEntity): boolean => all.get(zone)?.of.has(e.id) === true;

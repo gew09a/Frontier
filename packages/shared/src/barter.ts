@@ -63,6 +63,12 @@ export function stillThere(inv: Pick<InventoryState, 'bag' | 'goods' | 'coins'>,
   });
   return { things, coins: Math.max(0, Math.min(offer.coins, inv.coins)) };
 }
+/** Has anything on the table become another thing while it lay there? Only in the second world: a mark comes off it, or it has been fought in. The name of a thing stays the same, so nobody would see it by that. */
+export const otherwise = (before: Pick<InventoryState, 'bag'>, now: Pick<InventoryState, 'bag'>, offer: Offer): boolean => offer.things.some((t) => {
+  if (!('uid' in t)) return false;
+  const a = before.bag.find((i) => i.uid === t.uid), b = now.bag.find((i) => i.uid === t.uid);
+  return a !== b && (a?.mark !== b?.mark || (a?.worn ?? 0) !== (b?.worn ?? 0));
+});
 export const sameOffer = (a: Offer, b: Offer): boolean => a.coins === b.coins && a.things.length === b.things.length
   && a.things.every((t, i) => { const o = b.things[i]!; return 'uid' in t ? 'uid' in o && o.uid === t.uid : 'good' in o && o.good === t.good && o.n === t.n; });
 

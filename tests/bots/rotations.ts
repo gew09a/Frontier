@@ -60,13 +60,23 @@ export function dodge(a: Arena, s: SimPlayer, skill: Skill): boolean {
   return other !== null;
 }
 
+/** In the second world what is in the hands brings its own two attacks, and they lie where these were. In the first one everybody has what is asked for, or nothing does. */
+export function inHand(s: SimPlayer, abil: string): string {
+  const { known } = s.p.build;
+  return known[abil] ? abil : Object.keys(known).find((id) => known[id] && ABILITIES[id]?.standsFor === abil) ?? abil;
+}
+/** Somebody who presses the key and not the name: whatever lies there now. */
+export function byKeys(s: SimPlayer): void { const press = s.cast.bind(s); s.cast = (abil, target) => press(inHand(s, abil), target); }
+
 /** An ability as this player has it, or null while they do not. */
-export function mine(s: SimPlayer, abil: string): Ability | null {
+export function mine(s: SimPlayer, asked: string): Ability | null {
+  const abil = inHand(s, asked);
   const def = ABILITIES[abil]!;
   if (!s.p.build.known[abil] && (def.talent || s.p.skills !== null || s.p.level < def.levelReq)) return null;
   return resolveAbility(abil, s.p.build);
 }
-export function ready(a: Arena, s: SimPlayer, abil: string): boolean {
+export function ready(a: Arena, s: SimPlayer, asked: string): boolean {
+  const abil = inHand(s, asked);
   const def = mine(s, abil);
   return def !== null && !(s.p.casting?.def.id === abil && def.cooldownMs > 0) && (s.p.self.cds[abil] ?? 0) <= a.now + 350 && s.p.self.res >= def.cost;
 }
