@@ -8,6 +8,8 @@ import { isAbout } from '../halls/rules.ts';
 import type { Gift } from '../halls/types.ts';
 import type { WireHall } from '../halls/wire.ts';
 import { servedBy } from '../halls/words.ts';
+import { calledHere } from '../incidents/names.ts';
+import type { TroubleKind } from '../incidents/types.ts';
 import { nextPlot } from '../lend.ts';
 import { linksOf } from '../paths.ts';
 import { FRONT_HOME } from '../plan.ts';
@@ -28,13 +30,14 @@ import { AT_FRONT, AT_PEACE, OURS, THEIRS, THEM, place, war, type Draft, type Pe
  * is what there is a reason for just now (`REASON`), and of that only so much, another choice every hour. Nothing is hung up that cannot be done,
  * and what the war has made impossible is paid and taken down (told.ts). A new kind of work is a template, a reason, and a few words.
  */
-export type Work = 'thin' | 'fire' | 'load' | 'walk' | 'raid' | 'stuff' | 'hunt' | 'thief' | 'column' | /** A hall that gives them something: which it is; and one that has been broken, with somebody else in it. */ Gift | 'quiet';
-export interface BoardTerms { work: Work; /** Where it hangs. */ on: NodeId; /** The other end of the road it is about. */ to?: NodeId }
+export type Work = 'thin' | 'fire' | 'load' | 'walk' | 'raid' | 'stuff' | 'hunt' | 'thief' | 'column' | /** A hall that gives them something: which it is; and one that has been broken, with somebody else in it. */ Gift | 'quiet' | /** Something has begun at a place of the wild beside it (incidents/). */ TroubleKind;
+export interface BoardTerms { work: Work; /** Where it hangs. */ on: NodeId; /** The other end of the road it is about. */ to?: NodeId; /** The place of the wild. */ wild?: string }
 
 /** The hall it is about. At the portal nobody is sent into one before the place beside it is ours: whoever has just come has enough before him. */
 const hallIn = (t: TaleDef, on: NodeId, v: FrontNow): WireHall | undefined => { const g = t.goals[0]!; return g.t === 'war' && (on !== FRONT_HOME.id || isHeld(v, g.node!)) ? v.halls.find((h) => h.id === g.hall) : undefined; };
 /** It is at work: whoever clears it now takes something away from them. */
 const atWork = (t: TaleDef, on: NodeId, v: FrontNow): boolean => { const w = hallIn(t, on, v); return w !== undefined && !w.broken && w.cold === undefined; };
+const begun = (t: TaleDef, _on: NodeId, v: FrontNow): boolean => { const b = t.front!.board!; return v.trouble.some((o) => o.kind === b.work && o.place === b.wild); };
 const REASON: Readonly<Record<Work, (t: TaleDef, on: NodeId, v: FrontNow) => boolean>> = {
   thin: (t, _on, v) => v.nodes[t.front!.node].camps.some((m) => m > 0),
   fire: (t, _on, v) => v.nodes[t.front!.node].camps.some((m) => m > 0),
@@ -48,10 +51,13 @@ const REASON: Readonly<Record<Work, (t: TaleDef, on: NodeId, v: FrontNow) => boo
   thief: (t, _on, v) => isHeld(v, t.front!.board!.to!),
   feeds: atWork, arms: atWork, mends: atWork,
   quiet: (t, on, v) => hallIn(t, on, v)?.broken === true,
+  rift: begun, den: begun, ruin: begun,
 };
 /** What cannot wait hangs there as long as it lasts, and does not take the place of anything else. */
-const AT_ONCE: ReadonlySet<Work> = new Set<Work>(['load', 'raid', 'column', 'feeds', 'arms', 'mends']);
+const AT_ONCE: ReadonlySet<Work> = new Set<Work>(['load', 'raid', 'column', 'feeds', 'arms', 'mends', 'rift', 'den', 'ruin']);
 const MOST = 3;
+/** What there is to be done there, in one line. */
+const TODO: Readonly<Record<TroubleKind, string>> = { rift: 'Close {what} near {here}', den: 'Empty {what} near {here}', ruin: 'Quieten {what} near {here}' };
 
 const boards = new Map<string, TaleDef[]>();
 let hung: { v: FrontNow | null; ids: Map<string, ReadonlySet<string>> } = { v: null, ids: new Map() };
@@ -94,6 +100,10 @@ export function workOf(book: LandBook, plan: FrontPlan, d: NodeDef, pen: Pen): T
   if (d.ring > 0) hang('raid', d, '', { open: AT_FRONT, keep: OURS, deeds: 90 + 20 * d.ring, goals: [{ t: 'war', act: 'raid', count: 1, label: `Stop them on the road to ${the(d)}`, area: place(on) }] });
   for (const s of STUFF) { const of = [0, 1, 2].map((k) => frontMaterial(FAMILY_OF[s.good], k, book.country[on]).id), n = 6; hang('stuff', d, `_${s.good}`, { open: OURS, keep: OURS, takes: { of, n, good: s.good }, goals: [{ t: 'gather', of, count: n, label: `${s.word[0]!.toUpperCase()}${s.word.slice(1)} for the stores of ${the(d)}`, area: place(on) }] }, { stuff: s.word, n: NUMBER[n]! }); }
   if (d.camps.length) hang('hunt', d, '', { open: AT_PEACE, keep: AT_PEACE, goals: [{ t: 'kill', enemies: STRAYS, count: 6, label: `Whatever prowls round ${the(d)}`, area: place(on, '_camp0') }] });
+  for (const w of plan.wilds) if (w.near === on && w.kind !== 'cache') {
+    const kind = w.kind, what = calledHere(w, plan.wilds), pay = { rift: 130, den: 90, ruin: 110 }[kind];
+    hang(kind, d, `_${w.id}`, { /* The dead only knock where the army has gone. */ open: kind === 'ruin' ? AT_PEACE : OURS, deeds: pay + 15 * d.ring, board: { work: kind, on, wild: w.id }, goals: [war('trouble', on, fill(TODO[kind], { what, here: the(d) }), 1, { wild: w.id })] }, { what });
+  }
   for (const h of HALLS) if (isAbout(plan, h, on)) {
     const goals = [war('hall', h.near, `Clear ${the(h)}`, 1, { hall: h.id })], words = { hall: the(h), place: the(nodeAt(h.near)), whom: servedBy(plan, h) }, tail = `_${h.id}`;
     hang(h.gift, d, tail, { open: OURS, deeds: 220, hard: true, goals }, words); hang('quiet', d, tail, { open: OURS, deeds: 140, hard: true, goals }, words);

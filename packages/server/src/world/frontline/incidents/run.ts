@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { INVENTORY_SIZE, basesFor, regionAt, rollItem, type ItemInstance } from '@frontier/shared';
-import { TOP_STRENGTH, advanceTrouble, breached, frontMaterial, levelOf, nodeOf, rarityAt, sayTrouble, stageNow, stepFor, troubleDeed, troubleFrom, wildOf, wireTroubles, type Trouble, type TroubleDeed, type TroubleNews, type Troubles } from '@frontier/shared/frontline';
+import { TOP_STRENGTH, advanceTrouble, breached, frontMaterial, levelOf, nodeOf, rarityAt, sayTrouble, stageNow, tellOfTrouble, stepFor, troubleDeed, troubleFrom, wildOf, wireTroubles, type Trouble, type TroubleDeed, type TroubleNews, type Troubles } from '@frontier/shared/frontline';
 import type { Family } from '@frontier/shared/crafts';
 import { isActive } from '../../../sim/activity.ts';
 import { sendInventory } from '../../../sim/combat/loot.ts';
@@ -60,7 +60,7 @@ function tellTroubles(h: TroubleHere, only?: PlayerEntity): void {
   const list = wireTroubles(h.q), text = JSON.stringify(list);
   if (only) { only.outbox.push({ t: 'trouble', list }); return; }
   if (text === h.told) return;
-  h.told = text;
+  h.told = text; tellOfTrouble(list);
   for (const p of h.zone.players.values()) p.outbox.push({ t: 'trouble', list });
 }
 

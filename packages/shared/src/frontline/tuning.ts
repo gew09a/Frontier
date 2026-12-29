@@ -15,6 +15,7 @@ export const WAR = {
     men: [0, 4, 6, 8, 10], perPerson: 0.13, crowd: 0.22, most: 36,
     /** Nobody has touched it for so long: they come back, one in so long. A camp that has fallen stays empty longer, so that one player can clear three. */
     rallyAfter: 8 * MIN, rallyEach: 90 * S, fallenFor: 25 * MIN,
+    /** What fed them is gone, or there are fewer to fight against: one of them leaves in so long, also while somebody looks on. */ leaveEach: 25 * S,
   },
   /** The captain stays out for so long; nobody planted a banner for so long: they are back. */
   captain: { outFor: 20 * MIN, plantWithin: 10 * MIN },

@@ -38,6 +38,6 @@ type Area = Extract<TaleGoal, { t: 'explore' }>['area'];
 export const place = (node: NodeId, part = ''): Area => placeId(node, part) as Area;
 /** Something of the war, at a node. */
 type War = Extract<TaleGoal, { t: 'war' }>;
-export const war = (act: War['act'], node: NodeId, label: string, count = 1, more: { stage?: number; plot?: War['plot']; hall?: string } = {}): TaleGoal => ({ t: 'war', act, node, count, label, area: place(node), ...more });
+export const war = (act: War['act'], node: NodeId, label: string, count = 1, more: { stage?: number; plot?: War['plot']; hall?: string; wild?: string } = {}): TaleGoal => ({ t: 'war', act, node, count, label, area: place(node), ...more });
 /** Whoever fights for them and is nobody in particular, villagers with axes included. */
 export const THEM = Object.values(FRONT_ENEMIES).filter((e) => (e.rank === 'normal' || e.rank === 'elite') && !/wolf|hound/.test(e.body ?? '')).map((e) => e.id);

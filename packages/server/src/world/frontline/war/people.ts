@@ -1,10 +1,10 @@
-import { CELL_M, resolveCollisions, type EnemyId } from '@frontier/shared';
-import { WAR, foeFor, captainOf, layout, layoutBuilt, layoutKey, levelOf, muster, nextPlot, nodeOf, seenOf, type FrontFoe, type NodeLayout, type NodeId } from '@frontier/shared/frontline';
+import { waterAt, contSlope, CELL_M, resolveCollisions, type EnemyId } from '@frontier/shared';
+import { isSeat, WAR, campMen, foeFor, captainOf, layout, layoutBuilt, layoutKey, levelOf, muster, nextPlot, nodeOf, seenOf, type FrontFoe, type NodeLayout, type NodeId } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
 import { createNpc } from '../../../sim/entities.ts';
 import { stir, type CellFigure, type CellSpawn, type LifeSource } from '../../../sim/regions.ts';
 import { nameOfPerson } from '../../settlements/people.ts';
-import { bellRings } from './bell.ts';
+import { bellRings, goesHome } from './bell.ts';
 import { freshSoldier } from './soldiers.ts';
 import { giveRole, luckOf, type FrontWar, type Role, type Site } from './state.ts';
 
@@ -42,12 +42,32 @@ function roster(f: FrontWar, s: Site): void {
   camps.forEach((c, i) => {
     const men = Math.ceil(c.men), list = s.roster[i] ??= [];
     while (list.length < c.full) list.push(false);
-    list.length = Math.max(c.full, men);
     let alive = list.filter(Boolean).length;
-    for (let k = 0; k < list.length && alive < men; k++) if (!list[k]) { list[k] = true; alive++; }
+    // Whoever leaves is seen to go, if anybody is there to see it; otherwise the last of them has never been.
+    if (alive === men + 1 && s.built) { const key = goesHome(f, s, list.flatMap((up, k) => (up ? [`c${i}.${k}`] : [])).reverse()); if (key) { list[Number(key.split('.')[1])] = false; alive--; } }
     for (let k = list.length - 1; k >= 0 && alive > men; k--) if (list[k]) { list[k] = false; alive--; }
+    list.length = Math.max(c.full, men, list.lastIndexOf(true) + 1); for (let k = 0; k < list.length && alive < men; k++) if (!list[k]) { list[k] = true; alive++; }
   });
   s.roster.length = camps.length;
+}
+
+/** As large as for one or two people, also where a hall feeds them (halls/tuning.ts): then nobody stands beside somebody whom one person cannot take together with him. */
+const FEW = 1.36;
+/**
+ * Deeper in the land a camp for one has a dozen men and more, sixteen metres apart in pairs, and in the open somebody of theirs notices one from eighteen:
+ * whoever has to get close, a warrior before all, had three pairs on him within three seconds. In a camp for one a pair minds its own business until
+ * somebody is this near, or strikes; a party meets the whole camp, as ever.
+ */
+const SMALL = 6, EAR_M = 10, WIDE = [19, 17, 15] as const;
+/** In a main place three have the say, with two more behind them. To one or two people they do not come all at once: his right hand stays beside him, the others stand to his left and to his right, each two for themselves. */
+function apart(f: FrontWar, c: { x: number; z: number; yaw: number }, q: FrontFoe): { x: number; z: number } {
+  const n = /^guard\.([1-9])$/.exec(q.key)?.[1]; if (!n) return q;
+  const a = c.yaw + (Number(n) % 4 < 2 ? 1.75 : -1.75) - (Number(n) > 3 ? 0.12 : 0), out = farOut(f, c, a, 0), side = Number(n) % 2 ? 1.2 : -1.2;
+  return out === 0 ? q : { x: c.x + Math.sin(a) * out + Math.cos(a) * side, z: c.z + Math.cos(a) * out - Math.sin(a) * side };
+}
+function farOut(f: FrontWar, c: { x: number; z: number }, a: number, near: number): number {
+  const world = f.zone.collision, h = world.height(c.x, c.z);
+  return WIDE.find((out) => { const x = c.x + Math.sin(a) * out, z = c.z + Math.cos(a) * out, at = resolveCollisions(world, x, z, 0.9); return out > near && Math.abs(world.height(x, z) - h) < 4.5 && contSlope(x, z, 3) < 0.42 && !waterAt(x, z) && Math.hypot(at.x - x, at.z - z) < 0.4; }) ?? near;
 }
 
 // ── Cell by cell ────────────────────────────────────────────────────────────────
@@ -65,22 +85,23 @@ function sort(f: FrontWar, s: Site): Sorted {
     const captain = role === 'captain';
     into(out.spawns, x, z, { key, front: s.id, camp_: camp, man, enemy: (captain ? captainOf(d) : foeFor(role, level, luckOf(`${d.seed}${key}`))) as EnemyId, x, z, level: captain ? level + 1 : level, roam, respawnMs: role === 'folk' || role === 'dog' ? FOLK_BACK_MS : camp === 'captain' && !captain ? GUARD_BACK_MS : NEVER_MS, ...more, ...({ camp: pair }), ...(captain ? { captain: true as const } : {}) });
   };
-  const byCamp = new Map<number, FrontFoe[]>();
+  const byCamp = new Map<number, FrontFoe[]>(), alone = isSeat(d) && (s.roster[0]?.length ?? Infinity) <= Math.round(campMen(d.ring, tier, 2) * FEW);
   for (const q of l.foes) {
     if (q.camp !== 'captain') { const m = byCamp.get(q.camp); if (m) m.push(q); else byCamp.set(q.camp, [q]); continue; }
     // The first two nodes are for one person: whoever commands there has no better men about him until the land is awake.
     // The place itself: who lives there and who has marched in, by how awake it is (places/).
     if (q.steps) { const ready = s.wire.rdy ?? 0; if (s.wire.phase === 'enemy' && ready >= q.steps[0] && ready <= q.steps[1]) foe(q.key, 'captain', 0, q.role, q.x, q.z, q.roam, 1000 + (q.pair ?? 0), { ...(q.mild ? { mild: true } : {}), ...(q.habit ? { habit: q.habit } : {}), ...(q.route ? { route: q.route } : {}) }); continue; }
     if (q.from > tier || (d.ring === 1 && tier < 2 && q.key.startsWith('guard.'))) continue;
-    if (q.role === 'captain' ? s.wire.cap === 'out' : s.wire.phase === 'enemy') foe(q.key, 'captain', 0, q.role, q.x, q.z, q.roam);
+    if (q.role === 'captain' ? s.wire.cap !== 'out' : s.wire.phase !== 'enemy') continue;
+    const by = alone ? apart(f, d.captain, q) : q; foe(q.key, 'captain', 0, q.role, by.x, by.z, q.roam, 0, alone && q.key !== 'guard.0' && q.role !== 'captain' ? { ear: EAR_M } : {});
   }
   // In twos, and out of earshot of each other: two watch the way in, two sit by the fire, the others are about. One careful player takes a camp pair by pair.
   if (s.wire.phase === 'enemy') s.roster.forEach((men, i) => {
-    const at = byCamp.get(i) ?? [], c = d.camps[i] ?? partAt(l, i); if (!c) return; const kinds = muster(tier, men.length, false), r = Math.max(10, c.r);
+    const at = byCamp.get(i) ?? [], c = d.camps[i] ?? partAt(l, i); if (!c) return; const few = men.length <= Math.round(campMen(d.ring, tier, 2) * FEW), kinds = muster(tier, men.length, false, few), r = Math.max(10, c.r);
     men.forEach((alive, k) => {
       if (!alive) return;
       const pair = k >> 1, side = k % 2 ? 1.4 : -1.4, a = c.yaw + PAIRS[pair % PAIRS.length]!, out = pair === 1 ? 2.4 : r * (1.18 + 0.12 * Math.floor(pair / PAIRS.length)), x = c.x + Math.sin(a) * out + Math.cos(a) * side, z = c.z + Math.cos(a) * out - Math.sin(a) * side;
-      foe(`c${i}.${k}`, i, k, k < 4 && at[k] && tier === 0 ? (k === 1 ? 'shot' : 'foot') : kinds[k]!, x, z, pair === 1 ? 1.5 : 2.5, i * 100 + pair + 1);
+      foe(`c${i}.${k}`, i, k, k < 4 && at[k] && tier === 0 ? (k === 1 ? 'shot' : 'foot') : kinds[k]!, x, z, pair === 1 ? 1.5 : 2.5, i * 100 + pair + 1, few && men.length > SMALL ? { ear: EAR_M } : {});
     });
   });
 

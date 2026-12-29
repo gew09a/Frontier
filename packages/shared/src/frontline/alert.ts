@@ -40,5 +40,10 @@ export type Kind = 'foot' | 'shot' | 'hound' | 'fire' | 'heavy' | 'lead';
 const RANKS: Readonly<Record<Tier, readonly Kind[]>> = {
   0: ['foot', 'hound', 'shot'], 1: ['foot', 'foot', 'shot', 'hound', 'foot', 'fire'], 2: ['foot', 'shot', 'foot', 'heavy', 'foot', 'fire', 'hound'], 3: ['foot', 'heavy', 'shot', 'foot', 'fire', 'foot', 'heavy', 'shot'],
 };
+/**
+ * The same for a camp that is only as large as for one or two people. They stand there in twos, and one takes them pair by pair: a heavy one and
+ * somebody who shoots are never such a pair. Whoever hits the one is shot by the other for as long as it takes, and alone that is no fight but a sum.
+ */
+const FEW: Readonly<Record<Tier, readonly Kind[]>> = { ...RANKS, 2: ['foot', 'shot', 'foot', 'heavy', 'foot', 'fire', 'hound', 'foot'], 3: ['foot', 'heavy', 'shot', 'foot', 'fire', 'foot', 'foot', 'heavy', 'hound', 'shot'] };
 /** A party of `n`. From militia on somebody leads it, if it is worth it. */
-export function muster(tier: Tier, n: number, led = tier > 0): Kind[] { const l = RANKS[tier]; return Array.from({ length: n }, (_, i) => (led && i === n - 1 && n >= 4 ? 'lead' : l[i % l.length]!)); }
+export function muster(tier: Tier, n: number, led = tier > 0, few = false): Kind[] { const l = (few ? FEW : RANKS)[tier]; return Array.from({ length: n }, (_, i) => (led && i === n - 1 && n >= 4 ? 'lead' : l[i % l.length]!)); }
