@@ -79,7 +79,7 @@ export function newWar(plan: FrontPlan, now: number, seed = 1): War {
   for (const d of plan.nodes) {
     const { id } = d, ours = d.ring === 0, men = campMen(d);
     nodes[id] = {
-      phase: ours ? 'front' : 'enemy', since: now, until: null, weak: 0, captain: 'hidden', alert: 0, garrison: ours ? WAR.garrison.portal : 0, growth: ours ? 1 : 0, goods: ours ? { [d.good]: 40, timber: 40 } : {},
+      phase: ours ? 'front' : 'enemy', since: now, until: null, weak: 0, captain: 'hidden', alert: 0, garrison: ours ? WAR.garrison.portal : 0, growth: ours ? 1 : 0, goods: ours ? { [d.good]: 10, timber: 8 } : {}, /* What is built there is built of what people bring. */
       plots: ours ? { board: 1, shrine: 1 } : {}, camps: d.camps.map(() => ({ men, full: men, hitAt: now - WAR.place.holds })), quarters: ours ? [] : freshQuarters(d, now - WAR.place.holds), fillAt: now, aboutAt: now - WAR.place.holds, sentAt: now,
       ready: 0, readyAt: now, column: null, answer: null, contest: null, loading: null, ownSince: now, stirredAt: now, supplyAt: now + WAR.supply.least, calmSince: null,
     };

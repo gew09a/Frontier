@@ -1,4 +1,5 @@
 import { CELL_M, WORLD_ABILITIES, clearThreat, type EnemyId, type InteractMeta } from '@frontier/shared';
+import { ON_DEED } from '../war/run.ts';
 import { LINE, borderOf, burn, cutOff, fallen, foeFor, idsOf, landOf, levelOf, lineFrom, nodeOf, phasesOf, roadStretch, stretchesIn, stretchOf, tendLine, tierAt, viewAt, viewKey, whereIs, wireLines, worksBuilt, worksOf, wornBy, type BorderId, type FoeRole, type LineState, type LineView, type NodeId, type SquadId, type Stretch, type StretchId, type Tier, type WireLine } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
 import { requestState } from '../../../sim/ai/types.ts';
@@ -112,7 +113,8 @@ function fell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earners: reado
   if (!r.through) return;
   runOff(f, s);
   f.saveAt = Math.min(f.saveAt, zone.now + 500);
-  const v = viewOf(f, s); for (const p of zone.players.values()) if (Math.hypot(p.move.x - s.x, p.move.z - s.z) < s.r + 130) p.outbox.push({ t: 'notice', kind: 'zone', text: `Their line is broken before ${nodeOf(f.plan, v!.held).name}. It will not stay so for long.` });
+  const v = viewOf(f, s); for (const id of f.hands.get(`line:${s.id}`)?.keys() ?? []) { const p = zone.players.get(id); if (p && v) for (const say of ON_DEED) say(zone, p, 'breach', v.held); }
+  for (const p of zone.players.values()) if (Math.hypot(p.move.x - s.x, p.move.z - s.z) < s.r + 130) p.outbox.push({ t: 'notice', kind: 'zone', text: `Their line is broken before ${nodeOf(f.plan, v!.held).name}. It will not stay so for long.` });
 }
 const ofStretch = (zone: Zone, id: StretchId, squad?: SquadId): EnemyEntity[] => { const out: EnemyEntity[] = []; for (const q of zone.slots) { const p = q.entityId === null ? null : lineSpawn(q.spawn); if (!p || p.line !== id || (squad && p.squad !== squad)) continue; const e = zone.enemies.get(q.entityId!); if (e && e.state !== 'dead') out.push(e); } return out; };
 /** A column or a cart of theirs comes to the line: somebody opens for them, and shuts behind the last. For whoever lies in the grass that is a moment to slip in. */

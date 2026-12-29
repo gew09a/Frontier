@@ -54,7 +54,9 @@ describe('a picket', () => {
   it('has the road: theirs keep our pioneers from it, ours their columns, and burnt it is manned again', () => {
     const g = game(5), p = picketsRound(FIELD, POST).find((q) => q.way!.includes('field.0' as NodeId))!, q = (): War['pickets'][string] => g.war.pickets[p.id]!; expect(q().men).toBe(PLACE_SIZE.picket.stands); expect(whyNotMan(FIELD, g.war, p.id)).toMatch(/theirs/);
     g.do({ t: 'picket', picket: p.id, worth: 5 }); g.pass(20 * MIN, { online: 1, round: { [p.id]: 1 } }); expect(q().men).toBe(PLACE_SIZE.picket.stands - 5); g.pass(HOUR); expect(q().men).toBe(PLACE_SIZE.picket.stands);
-    g.do({ t: 'picket', picket: p.id, worth: 99 }); expect(q().by).toBe('none'); g.do({ t: 'man', picket: p.id }); expect(q()).toMatchObject({ by: 'ours', guard: 4 }); const way = linksOf(FIELD, POST).find((l) => l.to === 'field.0')!.way; expect(isCut(FIELD, g.war, way)).toBe(true);
+    g.do({ t: 'picket', picket: p.id, worth: 99 }); expect(q().by).toBe('none');
+    // The camp at the portal has built with what it had: whoever is to stay out there needs something in the stores.
+    expect(whyNotMan(FIELD, g.war, p.id)).toMatch(/empty/); g.do({ t: 'give', node: 'field.0' as NodeId, good: 'grain', n: 12 }); g.do({ t: 'man', picket: p.id }); expect(q()).toMatchObject({ by: 'ours', guard: 4 }); const way = linksOf(FIELD, POST).find((l) => l.to === 'field.0')!.way; expect(isCut(FIELD, g.war, way)).toBe(true);
     const h = game(5); h.do({ t: 'picket', picket: p.id, worth: 99 }); h.pass(WAR.picket.mannedAfter + MIN, { online: 0 }, 60_000); expect(h.war.pickets[p.id]!.by).toBe('them');
   });
   it('of ours is lost when nobody comes, and held when somebody does; never while nobody is on', () => {

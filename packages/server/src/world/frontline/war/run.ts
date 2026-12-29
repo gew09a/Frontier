@@ -159,7 +159,7 @@ export function foeFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earn
 }
 
 /** Everybody who has done something for it lately hears of what has come of it. What it is good for hangs on this (gear/doing.ts, tales/part.ts). */
-export type FrontDeed = 'camp' | 'captain' | 'held' | 'escort' | 'front' | 'beaten' | /** Soldiers of theirs stopped on their way to that place. */ 'stopped' | /** A hand lent there: with the loading, the building, goods or gear brought, a soldier got on his feet. */ 'load' | 'build' | 'give' | 'spare' | 'help' | /** A picket of theirs has fallen (`node` is its id); a place of ours has held; the ward in a gate is spoken down. */ 'picket' | 'defended' | 'ward';
+export type FrontDeed = 'camp' | 'captain' | 'held' | 'escort' | 'front' | 'beaten' | /** Soldiers of theirs stopped on their way to that place. */ 'stopped' | /** A hand lent there: with the loading, the building, goods or gear brought, a soldier got on his feet. */ 'load' | 'build' | 'give' | 'spare' | 'help' | /** A picket of theirs has fallen (`node` is its id); a place of ours has held; the ward in a gate is spoken down; their line before that place is broken (line/part.ts). */ 'picket' | 'defended' | 'ward' | 'breach';
 /** `node`: which place, or which picket. */
 export const ON_DEED: ((zone: Zone, p: PlayerEntity, deed: FrontDeed, node: string | null) => void)[] = [];
 const LATELY_MS = 12 * 60_000;

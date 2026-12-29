@@ -10,7 +10,7 @@ export { VALE_ENEMIES };
 import { HOST_ABILITIES, HOST_ENEMIES, type HostId } from '../war/people.ts';
 import { FRONT_ABILITY_NAMES, FRONT_ENEMIES, type FrontFoeId } from '../frontline/foes.ts';
 import { FRONT_OFFICERS, OFFICER_ABILITIES } from '../frontline/officers.ts';
-import { FRONT_OUTLAWS } from '../frontline/tales/outlaws.ts';
+import { FRONT_COUNTER, FRONT_OUTLAWS } from '../frontline/tales/outlaws.ts';
 import { FRONT_BEASTS } from '../frontline/gear/beasts.ts';
 import { GREAT_ABILITIES } from '../frontline/wild/abilities.ts';
 import { TROUBLE_FOES } from '../frontline/incidents/foes.ts';
@@ -157,6 +157,6 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDef>> = {
   ...Object.assign({}, ...PIECES_BUILT.map((d) => d.enemies)) as Record<DungeonEnemyId, EnemyDef>,
   ...Object.assign({}, ...BOOKS.map((b) => b.enemies)) as Record<RealmId, EnemyDef>,
   ...HOST_ENEMIES,
-  ...FRONT_ENEMIES, ...FRONT_OUTLAWS, ...(AT_HOME ? {} : allOverHere(FRONT_BEASTS, true)), ...(AT_HOME ? {} : allOverHere(TROUBLE_FOES)), ...(AT_HOME ? {} : allOverHere(FRONT_OFFICERS)),
+  ...FRONT_ENEMIES, ...FRONT_OUTLAWS, ...FRONT_COUNTER, ...(AT_HOME ? {} : allOverHere(FRONT_BEASTS, true)), ...(AT_HOME ? {} : allOverHere(TROUBLE_FOES)), ...(AT_HOME ? {} : allOverHere(FRONT_OFFICERS)),
   ...Object.fromEntries(FIND_ENEMIES.map((e) => [e.id, e])) as Record<RealmId, EnemyDef>,
 };

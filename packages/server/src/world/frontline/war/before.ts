@@ -15,7 +15,7 @@ export function campSpot(f: FrontWar, id: NodeId): { x: number; z: number; yaw: 
 export function tendYards(f: FrontWar): void {
   const { zone, plan, war } = f; if (!zone.land) return; let m = yards.get(f); if (!m) yards.set(f, m = new Map());
   const want = new Map<string, WarYard>(); for (const p of plan.pickets) { const y = picketYard(p, war.pickets[p.id]!.by === 'them' && inLine(plan, war, p.id) ? 'line' : war.pickets[p.id]!.by); want.set(y.id, y); }
-  for (const d of plan.nodes) { const n = war.nodes[d.id], y = n.before && n.phase === 'enemy' ? siegeYard(plan, { id: d.id, phase: n.phase, siege: wireSiege(plan, d.id, n.before) }) : null; if (y) want.set(y.id, y); }
+  for (const d of plan.nodes) { const n = war.nodes[d.id], y = n.before ? siegeYard(plan, { id: d.id, phase: n.phase, siege: wireSiege(plan, d.id, n.before) }) : null; if (y) want.set(y.id, y); }
   for (const id of m.keys()) if (!want.has(id)) { m.delete(id); buildOn(zone, id, null); }
   for (const [id, y] of want) if (m.get(id) !== y.look) { m.set(id, y.look); buildOn(zone, id, builtOf(y.structures, y.clears)); }
 }

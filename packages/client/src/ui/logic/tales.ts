@@ -1,9 +1,10 @@
 import {
   ABILITIES, AT_HOME, closedDungeon,
   coinText, enderOf, FINDS, goalClosed, goalCountOf, goalOpen, GOODS, holdDef, holdOfGoal, isBehind, isLastWord, isNext, isPast, pagesOf, PEOPLE, PLACES, regionOf, stageOf, talesOf, TALES,
-  type ClassId, type PersonId, type PlaceId, type RegionId, type TaleDef, type TaleGoal, type TaleOffer, type WireTale,
+  type ClassId, type InventoryState, type PersonId, type PlaceId, type RegionId, type TaleDef, type TaleGoal, type TaleOffer, type WireTale,
 } from '@frontier/shared';
-import { frontNow, isThere } from '@frontier/shared/frontline';
+import { nextToMake, shortOf } from '@frontier/shared/crafts';
+import { frontNow, isForUs, isThere } from '@frontier/shared/frontline';
 import type { Goal } from './quests.ts';
 
 export type TaleStatus = TaleOffer['status'];
@@ -38,6 +39,15 @@ export function taleTask(t: WireTale, d: TaleDef, c: ClassId, at?: number): stri
   if (t.status === 'ready') return isErrand(d) ? labelFor(d, d.goals[0]!.label, c) : lastWay(d, c);
   return openLine(t, d, at).label;
 }
+/** Somebody who is to make something, and has not got the stuff for it: what to begin with, and how far he is. Nothing where the quest names a bench of its own. */
+export function makeHint(t: WireTale, d: TaleDef, c: ClassId, inv: InventoryState | null, at?: number): string {
+  if (AT_HOME || t.status === 'ready' || !inv) return '';
+  const g = d.goals.find((q, i) => (at === undefined || i === at) && q.t === 'war' && q.act === 'made' && !q.plot && goalOpen(d, t.parts, i)), n = g?.t === 'war' ? nextToMake(c, inv.gear, inv.bag, inv.goods, g.only) : null;
+  if (!n) return '';
+  const word = n.slot === 'weapon' ? 'A weapon' : SLOT_WORDS[n.slot] ?? n.slot;
+  return shortOf(n) ? `${word} next: ${n.stuff.filter((s) => s.have < s.need).map((s) => `${s.have} of ${s.need} ${s.name}`).join(', ')}` : `${word} next: you have all it takes, and the bench is waiting`;
+}
+const SLOT_WORDS: Readonly<Record<string, string>> = { chest: 'Something for the chest', legs: 'Something for the legs', head: 'Something for the head', shoulders: 'Something for the shoulders', feet: 'Something for the feet', hands: 'Something for the hands', waist: 'Something for the waist', wrists: 'Something for the wrists' };
 /** Whoever is to be walked home waits until one says the word: without it the line said where to, and nothing happened. Null: nobody waits. */
 export function waitsForWord(t: WireTale, d: TaleDef): string | null {
   const g = t.status === 'ready' ? undefined : d.goals.find((q, i) => q.t === 'escort' && goalOpen(d, t.parts, i));
@@ -104,7 +114,7 @@ export const isOverMyHead = (t: { readonly d: Pick<TaleDef, 'level'>; readonly r
 /** So many levels above it somebody alone can do what is meant for two and more; and a camp of the Host, with ten men and a captain in it, or a dungeon. */
 const ABOVE = 2, ABOVE_HOST = 4;
 /** Better with a friend, and I am alone: it waits in the log like what is over my head. Whoever wants to go all the same says so, and the arrow goes with him. A page of the thread is never put off for being hard: the story leads there. In the second world the war does: only what is told by the way waits. */
-export const waitsForFriends = (t: { readonly d: Pick<TaleDef, 'level' | 'goals' | 'group' | 'hard' | 'page' | 'front'>; readonly ready: boolean }, level: number, alone: boolean): boolean => alone && !t.ready && (!t.d.front || t.d.front.aside === true) && level < t.d.level + (t.d.goals.some((g) => g.t === 'hold' || ('inside' in g && g.inside !== undefined)) ? ABOVE_HOST : (t.d.group ?? 1) > 1 || (t.d.hard && !t.d.page) ? ABOVE : -Infinity);
+export const waitsForFriends = (t: { readonly d: Pick<TaleDef, 'level' | 'goals' | 'group' | 'hard' | 'page' | 'front'>; readonly ready: boolean }, level: number, alone: boolean, /** So many are with me, myself included: the second world says for how many a thing is. */ us = alone ? 1 : 2): boolean => (t.d.front && !t.ready && !isForUs(t.d.group, us)) || alone && !t.ready && (!t.d.front || t.d.front.aside === true) && level < t.d.level + (t.d.goals.some((g) => g.t === 'hold' || ('inside' in g && g.inside !== undefined)) ? ABOVE_HOST : (t.d.group ?? 1) > 1 || (t.d.hard && !t.d.page) ? ABOVE : -Infinity);
 /** The page of the bounds, or of the thread of this country, that somebody has ready for me, and who that is. Null: I have it already, or there is work to be done first. */
 export function openPage(me: TaleLog, level: number, country: RegionId | null = null): TaleDef | null {
   const pages = pagesOf(country); if (pages.length === 0) return null;
