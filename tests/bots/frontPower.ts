@@ -10,7 +10,6 @@ import { createArena, emptyField, type Arena, type SimPlayer } from './arena.ts'
 import { NEWCOMER } from './front.ts';
 import { EVERYDAY, playGreedy } from './greedy.ts';
 import { CARELESS, GOOD, INTERRUPT, answers, dodge, gap, mine, open, ready, type Skill } from './rotations.ts';
-import { school } from './school.ts';
 
 /**
  * What somebody in gear of this power can do alone in the second world, and what he cannot: the table of DESIGN-3, section 2.
