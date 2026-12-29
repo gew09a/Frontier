@@ -1,0 +1,6 @@
+import type { Lit } from '../env/kit/wonders/lit.ts';
+
+/** What shines about the places of the natives: fires behind doors, mouths of furnaces, coals on a tower. */
+export const NATIVE_LIT: Readonly<Record<string, Lit>> = {
+  vhar_hall: { at: [0, 1.4, 5.6], size: 1.1, warm: 1, k: 0.6, reach: 8 }, vhar_furnace: { at: [-1.4, 0.9, 1.4], size: 1.6, warm: 1, k: 1, reach: 10 }, vhar_tower: { at: [0, 8.9, 0], size: 1.5, warm: 1, k: 0.9, reach: 0 }, vhar_seat: { at: [0, 2.6, 6.2], size: 2.4, warm: 1, k: 0.9, reach: 14 }, hide_hut: { at: [0, 1.1, 2], size: 0.8, warm: 1, k: 0.5, reach: 5.5 },
+};

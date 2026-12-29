@@ -4,6 +4,7 @@ import type { FrontPerson } from './types.ts';
 import type { Good, PlotDef } from '../types.ts';
 import type { Box } from '../../realm/boxes.ts';
 import { by, desk, far, isTown, keepAt, round, spot, type Desk, type Pt, type Ring, type View, type When } from './desk.ts';
+import { settled } from './settled.ts';
 
 /** What the people of the crossing put up: on the first evening tents and whatever came through on the wagons, later a palisade and houses, at last stone. */
 const TAU = Math.PI * 2;
@@ -20,7 +21,7 @@ const folk = (s: Desk): string => FOLK[Math.floor(s.rng() * FOLK.length)]!;
 function hearth(s: Desk, i: number, o: Pt, tents: number, g: number): void {
   const open = atan2(s.node.banner.x - o.x, s.node.banner.z - o.z), on = from(g); s.set('campfire', o, 0, on); s.things.push({ it: { key: `hearth.${i}`, kind: 'fire', of: 'us', ...spot(o) }, when: on });
   for (let k = 0; k < tents; k++) {
-    const a = open + ((k + 1) / (tents + 1)) * TAU + s.dice(-0.12, 0.12), d = s.dice(5, 5.6); s.set('tent', round(o, a, d), a + Math.PI + s.dice(-0.2, 0.2), tentTill(g, k === Math.floor(tents / 2) ? 'cottage' : null), s.dice(0.95, 1.08));
+    const a = open + ((k + 1) / (tents + 1)) * TAU + s.dice(-0.12, 0.12), d = s.dice(5, 5.6); s.set('tent', round(o, a, d), a + Math.PI + s.dice(-0.2, 0.2), tentTill(g, k === Math.floor(tents / 2) ? 'cottage' : (['shed', 'cord_wood', 'veg_bed', 'pig_sty'] as const)[(i + k) % 4]!), s.dice(0.95, 1.08));
     // Between two tents lies what did not fit into either.
     if (k + 1 < tents) { const b = a + (TAU / (tents + 1)) * 0.5; s.set((['crates', 'barrels', 'sack_heap', 'hand_cart', 'chop_block'] as const)[Math.floor(s.rng() * 5)]!, round(o, b, 5.4), s.rng() * 6, tentTill(g, null), 0.92); }
   }
@@ -110,8 +111,8 @@ export function ours(node: Desk['node'], ring: Ring, stands: readonly Box[] = []
   const s = desk(node, 'ours'), first = node.ring === 0, b = node.banner, to = (o: Pt): Pt & { yaw: number } => ({ ...o, yaw: atan2(b.x - o.x, b.z - o.z) });
   s.keep(b.x, b.z, 7.5); s.keep(node.yard.x, node.yard.z, 12, 8.5, node.yard.yaw); for (const p of node.plots) s.keep(p.x, p.z, Math.max(p.w / 2, 4), Math.max(p.d / 2, 4), p.yaw); if (node.landmark.kind === 'portal') { s.keep(node.landmark.x, node.landmark.z, 12); const m = { x: (node.landmark.x + b.x) / 2, z: (node.landmark.z + b.z) / 2 }; s.keep(m.x, m.z, 3.2, far(node.landmark, b) / 2, atan2(b.x - node.landmark.x, b.z - node.landmark.z)); }
   for (const g of ring.gates) s.keep(g.x, g.z, 5, 6, g.yaw); s.boxes.push(...stands, ...ring.pieces.map((q): Box => ({ x: q.x, z: q.z, hx: 2.6 * q.s, hz: 0.8, yaw: q.yaw }))); if (isTown(node)) { const k = keepAt(node); s.keep(k.x, k.z, 9, 9, k.yaw); }
-  if (node.landmark.kind === 'portal') { const p = node.landmark, on: When = () => true; s.part('portal'); s.set('front_portal', p, p.yaw, on); s.things.push({ it: { key: 'portal', kind: 'portal', of: 'us', ...spot(by(p, 0, 5), p.yaw) }, when: on }); s.clears.push({ it: { x: p.x, z: p.z, r: 21 }, when: on }); s.yards.push({ it: { ...by(p, 0, 3), r: 11, grade: 0.42 }, when: on }); }
-  s.part('banner'); s.set('banner', b, b.yaw, (v) => v.flag === 'us', 1.35).seed = 2; s.things.push({ it: { key: 'banner', kind: 'banner', of: 'us', ...b }, when: (v) => v.flag === 'us' }); s.yards.push({ it: { x: b.x, z: b.z, r: 9, grade: 0.38 }, when: () => true }); s.clears.push({ it: { x: b.x, z: b.z, r: 11 }, when: () => true });
+  if (node.landmark.kind === 'portal') { const p = node.landmark, on: When = () => true; s.part('portal'); s.set('front_portal', p, p.yaw, on); s.things.push({ it: { key: 'portal', kind: 'portal', of: 'us', ...spot(by(p, 0, 5), p.yaw) }, when: on }); s.clears.push({ it: { x: p.x, z: p.z, r: 21 }, when: on }); s.yards.push({ it: { ...by(p, 0, 3), r: 11, grade: 0.4 }, when: on }); }
+  s.part('banner'); s.set('banner', b, b.yaw, (v) => v.flag === 'us', 1.35).seed = 2; s.things.push({ it: { key: 'banner', kind: 'banner', of: 'us', ...b }, when: (v) => v.flag === 'us' }); s.yards.push({ it: { x: b.x, z: b.z, r: first ? 9 : 5, grade: 0.38 }, when: () => true }); s.clears.push({ it: { x: b.x, z: b.z, r: 11 }, when: () => true });
   // Thrown up in the first hour, on the sides from which they will come: carts on their side, stakes.
   s.part('hurry'); for (const [i, g] of ring.gates.entries()) for (const k of [-1, 1]) { s.put('barricade', by(g, k * 5.4, -9), g.yaw + k * 0.3, (v) => v.flag === 'us' && !v.peace && v.wall < 3); s.put('host_stakes', by(g, k * (4.8 + i % 2), 7.5), g.yaw + k * 0.25, (v) => v.flag === 'us' && !v.peace && v.growth < 3); s.put('host_stakes', by(g, k * 9.6, 5), g.yaw + k * 0.45, (v) => v.ours && !v.peace); }
   s.part('yard'); yard(s); for (const p of node.plots) { s.part(`plot:${p.kind}`); plot(s, p); }
@@ -126,5 +127,6 @@ export function ours(node: Desk['node'], ring: Ring, stands: readonly Box[] = []
   s.part('posts');
   const post = (key: string, at: Pt, yaw: number, where: 'gate' | 'banner' | 'tower' | 'fire' | 'yard' | 'round', route?: readonly Pt[]): void => { s.posts.push({ it: { key, at: where, x: at.x, z: at.z, yaw, ...(route ? { route: route.map((p) => ({ x: p.x, z: p.z })) } : {}) }, when: (v) => v.flag === 'us' }); };
   post('banner.0', by(b, 1.8, 1.2), b.yaw, 'banner'); ring.gates.forEach((g, i) => post(`gate.${i}.0`, by(g, 1.9, -2.6), g.yaw, 'gate')); post('banner.1', by(b, -1.8, 1.2), b.yaw, 'banner'); ring.gates.forEach((g, i) => post(`gate.${i}.1`, by(g, -1.9, -2.6), g.yaw, 'gate')); post('yard.0', by(node.yard, 10.4, 5), node.yard.yaw, 'yard'); if (ring.gates.length > 1) ring.gates.forEach((g, i) => { const n = ring.gates[(i + 1) % ring.gates.length]!; post(`round.${i}`, by(g, 0, -6), g.yaw, 'round', [by(g, 0, -6), by(b, 4, 4), by(n, 0, -6)]); }); for (const [i, k] of [0, 1, 2, 3].entries()) post(`banner.${i + 2}`, round(b, k * 1.57 + 0.78, 5), k * 1.57 + 0.78, 'banner');
+  settled(s, ring, first);
   return s;
 }

@@ -7,6 +7,7 @@ import { wonderLights } from '../kit/wonders/index.ts';
 import type { Lit } from '../kit/wonders/lit.ts';
 import { HOST_LIT } from '../kit/host/lit.ts';
 import { lights } from '../kit/ways/things.ts';
+import { NATIVE_LIT } from '../../frontline/nativeLit.ts';
 import { lightUniforms } from './light.ts';
 import type { Thing } from './models.ts';
 import type { Lamp } from './ways.ts';
@@ -16,7 +17,7 @@ const LIT: Readonly<Record<string, Lit>> = lights<Lit>({
   crook_light: { at: [0, 1.96, 0.36], size: 0.75, warm: 1, k: 0.9, reach: 7.5 }, corner_front: { at: [0, 1.9, 0.5], size: 0.6, warm: 1, k: 0.4, reach: 5.5 },
   lamp_post: { at: [0, 2.95, 0], size: 0.95, warm: 1, k: 0.9, reach: 8 }, candle_cluster: { at: [0, 0.75, 0], size: 1.25, warm: 1, k: 1, reach: 7.5 }, campfire: { at: [0, 0.7, 0], size: 1.3, warm: 1, k: 1, reach: 9 }, ember_brazier: { at: [0, 1.7, 0], size: 1.1, warm: 1, k: 0.9, reach: 8 },
   mage_tower: { at: [0.35, 10.4, 3.2], size: 2.1, warm: 0, k: 0.9, reach: 0 }, waystone: { at: [0, 2.4, 0], size: 1.4, warm: 0, k: 0.6, reach: 7 }, mine_entrance: { at: [2.1, 3, 1.2], size: 0.7, warm: 1, k: 1, reach: 6 }, burrow_hut: { at: [0, 0.9, 1.5], size: 0.9, warm: 1, k: 0.8, reach: 5 },
-  crypt: { at: [0, 1.4, 3.5], size: 1, warm: 0, k: 0.7, reach: 5 }, throne_ruin: { at: [0, 3.9, 0.4], size: 1.6, warm: 0, k: 0.8, reach: 8 }, lava_forge: { at: [0, 2, 1], size: 1.4, warm: 1, k: 1, reach: 8 }, smithy: { at: [0, 1.4, 1.8], size: 0.9, warm: 1, k: 0.8, reach: 7 },
+  crypt: { at: [0, 1.4, 3.5], size: 1, warm: 0, k: 0.7, reach: 5 }, throne_ruin: { at: [0, 3.9, 0.4], size: 1.6, warm: 0, k: 0.8, reach: 8 }, lava_forge: { at: [0, 2, 1], size: 1.4, warm: 1, k: 1, reach: 8 }, ...NATIVE_LIT, smithy: { at: [0, 1.4, 1.8], size: 0.9, warm: 1, k: 0.8, reach: 7 },
   // Windows: no lamp of their own, but light falls out of them. In a town it is what one walks by.
   gable_house: { at: [0, 1.8, 4.7], size: 0.9, warm: 1, k: 0.32, reach: 7 }, high_house: { at: [0, 1.9, 4.8], size: 0.95, warm: 1, k: 0.34, reach: 7.5 }, merchant_house: { at: [0, 1.9, 4.9], size: 1.1, warm: 1, k: 0.4, reach: 8.5 }, fine_house: { at: [0, 2, 3], size: 1, warm: 1, k: 0.36, reach: 7.5 }, tolbooth: { at: [0, 2.6, 0], size: 1.1, warm: 1, k: 0.5, reach: 8.5 }, town_hall: { at: [0, 2.6, 0], size: 1.2, warm: 1, k: 0.6, reach: 9.5 }, armory: { at: [0, 2, 3.2], size: 0.9, warm: 1, k: 0.35, reach: 7 }, storehouse: { at: [0, 2, 3.2], size: 0.8, warm: 1, k: 0.3, reach: 6.5 }, watch_house: { at: [0, 2, 3.4], size: 1, warm: 1, k: 0.45, reach: 8 }, market: { at: [0, 1.9, 0.6], size: 0.6, warm: 1, k: 0.5, reach: 5.5 },
   minster: { at: [0, 3, 10.4], size: 1.8, warm: 1, k: 0.4, reach: 12 }, great_tower: { at: [0, 2.6, 4.2], size: 1.2, warm: 1, k: 0.4, reach: 8 }, great_gate: { at: [0, 3.75, 0], size: 1.1, warm: 1, k: 0.9, reach: 9.5 },
