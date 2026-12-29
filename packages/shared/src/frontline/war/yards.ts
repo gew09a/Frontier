@@ -3,6 +3,8 @@ import { contRoadDistance, contSlope } from '../../continent/index.ts';
 import type { Structure, StructureKind } from '../../frontier/layout.ts';
 import { hashString } from '../../rng.ts';
 import { linkBetween, pointOn } from '../paths.ts';
+import { FRONT_PLAN } from '../plan.ts';
+import { standing } from '../install.ts';
 import { nodeOf } from '../theatre.ts';
 import { WAR } from '../tuning.ts';
 import type { FrontPlan, NodeId, PicketDef } from '../types.ts';
@@ -15,13 +17,18 @@ import type { WireNode, WirePicket } from '../wire.ts';
 type Thing = readonly [kind: StructureKind, right: number, ahead: number, yaw?: number, s?: number];
 export interface WarYard { readonly id: string; readonly look: string; readonly x: number; readonly z: number; readonly structures: readonly Structure[]; readonly clears: readonly { x: number; z: number; r: number }[] }
 export const YARD_REACH = 30;
+/** Where one lends a hand in our siege camp and wakes up there: beside the fire, before the flag. */
+export const siegeHands = (at: { x: number; z: number; yaw: number }): { x: number; z: number; yaw: number } => ({ x: at.x + sin(at.yaw) * 3.2, z: at.z + cos(at.yaw) * 3.2, yaw: at.yaw });
 const put = (id: string, at: { x: number; z: number; yaw: number }, list: readonly Thing[]): Structure[] => { const s = sin(at.yaw), c = cos(at.yaw); return list.map(([kind, dx, dz, turn = 0, size = 1], i) => ({ kind, x: at.x + dx * c + dz * s, z: at.z - dx * s + dz * c, yaw: at.yaw + turn, s: size, seed: hashString(`${id} ${i} ${kind}`) })).filter((q) => contRoadDistance(q.x, q.z) > 1.6 && contSlope(q.x, q.z, 2) < 0.5); };
 
 // ── Pickets. They look along the road by which we come ──────────────────────────
 const THEIRS: readonly Thing[] = [['campfire', 0, 0], ['war_tent', -6.4, -5.2, 0.9], ['war_tent', 0.4, -8.2, 0], ['war_tent', 6.8, -5, -0.9], ['vhar_mast', -3.2, 4.4], ['vhar_hide', 7.8, 2.4, -1.2], ['bone_pile', -7.4, 1.6], ['spike_wall', -8, 11.6, 0.25], ['spike_wall', 0, 13.2], ['spike_wall', 8, 11.6, -0.25], ['host_tower', 10.6, -10.6, -0.7, 0.9]];
 const OURS: readonly Thing[] = [['campfire', 0, 0], ['tent', -5.6, -4.8, 0.8], ['tent', 5.6, -4.8, -0.8], ['banner', 0, 3.4], ['crates', -6.6, 1.8, 0.4], ['weapon_rack', 6.4, 1.2, -1], ['barricade', -7, 10.6, 0.2], ['barricade', 0, 12], ['barricade', 7, 10.6, -0.2]];
 const BURNT: readonly Thing[] = [['char_ring', 0, 0], ['host_tent_burnt', -6.4, -5.2, 0.9], ['host_tent_burnt', 6.8, -5, -0.9], ['bone_pile', -7.4, 1.6], ['host_tower_burnt', 10.6, -10.6, -0.7, 0.9]];
-export const picketYard = (p: PicketDef, by: WirePicket['by']): WarYard => ({ id: `picket:${p.id}`, look: by, x: p.x, z: p.z, structures: put(p.id, p, by === 'them' ? THEIRS : by === 'ours' ? OURS : BURNT), clears: [{ x: p.x, z: p.z, r: 15 }] });
+export const picketYard = (p: PicketDef, by: WirePicket['by']): WarYard => ({ id: `picket:${p.id}`, look: by, x: p.x, z: p.z, structures: put(p.id, p, by === 'them' ? THEIRS : by === 'ours' ? OURS : BURNT), clears: [] });
+
+// Nothing grows on such a spot, whoever holds it.
+standing('front pickets', () => ({ structures: [], clears: FRONT_PLAN.pickets.map((p) => ({ x: p.x, z: p.z, r: 15 })) }));
 
 // ── Our siege camp, down the road from the place it is meant for ────────────────
 /** Beside the road from `from`, on the more level side of it, looking at the place. */

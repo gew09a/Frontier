@@ -15,6 +15,7 @@ import { holdGround } from './holdGround.ts';
 import { frontGround } from './frontGround.ts';
 import { troubleGround } from './troubleGround.ts';
 import { hallGround } from './hallGround.ts';
+import { warYards } from './warYards.ts';
 import { townGround } from './townGround.ts';
 import { createLocalPlayer } from './LocalPlayer.ts';
 import { placeEntities } from './placement.ts';

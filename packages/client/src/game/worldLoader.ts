@@ -13,6 +13,7 @@ import { holdGround } from './holdGround.ts';
 import { FRONT_PLAN } from '@frontier/shared/frontline';
 import { frontGround } from './frontGround.ts';
 import { hallGround } from './hallGround.ts';
+import { warYards } from './warYards.ts';
 import { troubleGround } from './troubleGround.ts';
 import type { FrontFeed, showFront } from '../render/frontline/feed.ts';
 import { townGround } from './townGround.ts';
@@ -115,7 +116,7 @@ const SCENERY: Readonly<Partial<Record<ZoneId, () => Promise<(zone: ZoneDef) => 
       standing.showStanding();
       showNodes(nodes.showFront);
       wargates.showWargates(troubleGround);
-      halls.showHalls(hallGround);
+      halls.showHalls(hallGround); halls.showHalls(warYards, 'front yards');
     }
     return steps;
   },

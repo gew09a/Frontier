@@ -1,17 +1,23 @@
-import { resolveCollisions } from '@frontier/shared';
-import { WAR, campNeeds, linkBetween, nodeOf, oursBeside, pointOn, whyNotCamp, type NodeId } from '@frontier/shared/frontline';
+import { builtOf, campNeeds, nodeOf, oursBeside, picketYard, siegeHands, siegeSpot, siegeYard, whyNotCamp, wireSiege, type NodeId, type WarYard } from '@frontier/shared/frontline';
+import { buildOn } from '../../../sim/building.ts';
 import { createNpc, type NpcEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity } from '../../../sim/zone.ts';
 import { giveRole, nearestTo, type FrontWar } from './state.ts';
 
-/** Our siege camp before a place of theirs while somebody can see it (shared/src/frontline/war/before.ts): the spot where it is marked out, and what stands there. */
+/** Our siege camp before a place of theirs while somebody can see it (shared/src/frontline/war/before.ts): the spot where it is marked out, and what stands there; and the yards of the pickets (war/yards.ts). */
 const SEEN_M = 200;
-const shown = new WeakMap<FrontWar, Map<NodeId, { key: string; ids: number[] }>>();
-/** Beside the road from the nearest of ours, just out of their reach. */
+const shown = new WeakMap<FrontWar, Map<NodeId, { key: string; ids: number[] }>>(), yards = new WeakMap<FrontWar, Map<string, string>>();
+/** Where one has to stand to dig, to bring something, and to wake up: beside its fire, or where that would be. */
 export function campSpot(f: FrontWar, id: NodeId): { x: number; z: number; yaw: number } | null {
-  const { plan, war } = f, d = nodeOf(plan, id), from = war.nodes[id].before?.from ?? oursBeside(plan, war, id)[0]?.to, l = from ? linkBetween(plan, from, id) : null; if (!from || !l) return null;
-  const p = pointOn(plan, l.way, from, Math.max(l.length * 0.5, l.length - d.r - WAR.siege.outM)), side = { x: Math.cos(p.yaw) * 11, z: -Math.sin(p.yaw) * 11 }, off = (q: { x: number; z: number }): number => { const c = resolveCollisions(f.zone.collision, q.x, q.z, 3); return Math.hypot(c.x - q.x, c.z - q.z); };
-  const at = [1, -1].map((k) => ({ x: p.x + side.x * k, z: p.z + side.z * k })).sort((a, b) => off(a) - off(b))[0]!; return { ...at, yaw: p.yaw };
+  const from = f.war.nodes[id].before?.from ?? oursBeside(f.plan, f.war, id)[0]?.to, at = from ? siegeSpot(f.plan, id, from) : null; return at && siegeHands(at);
+}
+/** Once a second: whatever looks different from the last time is built anew, wherever it is. The page does the same when it hears of it (client game/warYards.ts). */
+export function tendYards(f: FrontWar): void {
+  const { zone, plan, war } = f; if (!zone.land) return; let m = yards.get(f); if (!m) yards.set(f, m = new Map());
+  const want = new Map<string, WarYard>(); for (const p of plan.pickets) { const y = picketYard(p, war.pickets[p.id]!.by); want.set(y.id, y); }
+  for (const d of plan.nodes) { const n = war.nodes[d.id], y = n.before && n.phase === 'enemy' ? siegeYard(plan, { id: d.id, phase: n.phase, siege: wireSiege(plan, d.id, n.before) }) : null; if (y) want.set(y.id, y); }
+  for (const id of m.keys()) if (!want.has(id)) { m.delete(id); buildOn(zone, id, null); }
+  for (const [id, y] of want) if (m.get(id) !== y.look) { m.set(id, y.look); buildOn(zone, id, builtOf(y.structures, y.clears)); }
 }
 /** Once a second. */
 export function tendSiegeCamps(f: FrontWar): void {

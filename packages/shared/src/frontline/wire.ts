@@ -7,7 +7,7 @@ import type { Armoury } from './gear/armoury.ts';
 import type { WireSquad } from './horn.ts';
 import { enginesFor, isAssault, lastsAt, whyInside, type Why } from './rules.ts';
 import { WAR } from './tuning.ts';
-import { isOurs, type War } from './state.ts';
+import { isOurs, type SiegeCamp, type War } from './state.ts';
 import { idsOf } from './theatre.ts';
 import type { ConvoyKind, FrontPlan, Good, Growth, LandId, LandMode, NodeId, NodeState, Phase, PlotKind } from './types.ts';
 
@@ -46,13 +46,16 @@ const at = (v: number, step: number): number => Math.round(Math.round(v / step) 
 const part = (v: number): number => Math.floor(v * 50 + 1e-6) / 50;
 const whole = <K extends string>(m: Partial<Record<K, number>>, f: (v: number) => number): Partial<Record<K, number>> => Object.fromEntries(Object.entries(m).flatMap(([k, v]) => { const n = f(v as number); return n > 0 ? [[k, n]] : []; })) as Partial<Record<K, number>>;
 
+/** Its own function, because the server puts up what stands there by it (war/yards.ts). */
+export const wireSiege = (plan: FrontPlan, id: NodeId, b: SiegeCamp): NonNullable<WireNode['siege']> => ({ goods: Math.floor(b.given), need: b.need, built: at(b.built, 0.05), rams: b.engines, of: enginesFor(plan, id), next: at(b.making, 0.1), from: b.from });
+
 export function wireNode(plan: FrontPlan, w: War, id: NodeId): WireNode {
   const n = w.nodes[id], c = n.contest, l = n.loading, inside = n.phase === 'enemy' && n.captain === 'hidden' ? whyInside(plan, w, id) : null, b = n.phase === 'enemy' ? n.before : undefined, yard = Math.max(-1, ...idsOf(plan).map((o) => { const q = w.nodes[o].loading; return q && q.from === id && q.convoy === null ? part(q.done) : -1; }));
   return {
     id, phase: n.phase, cap: n.captain, camps: n.camps.map((q) => Math.ceil(q.men)), full: n.camps[0]?.full ?? 0, ...(partsOf(plan, id, n) ? { parts: partsOf(plan, id, n) } : {}), tier: tierAt(plan, w, id), ...(n.ready ? { rdy: n.ready } : {}), gar: Math.ceil(n.garrison - 1e-6), gro: n.growth, goods: whole(n.goods, Math.floor), plots: whole(n.plots, part),
     ...(n.armoury && Object.values(n.armoury).some((h) => h! >= 0.1) ? { arm: whole(n.armoury, (h) => Math.floor(h * 10) / 10) } : {}),
     ...(n.phase === 'enemy' && n.siege ? { street: wireStreet(n)! } : {}), ...(inside ? { inside } : {}), ...(n.phase === 'enemy' && n.quarters.length ? { quarters: n.quarters.map((q) => Math.ceil(q.men)), boss: n.quarters.map((q) => q.officer === true) } : {}), ...(n.phase === 'enemy' && isAssault(n, w.now) && w.now > WAR.place.holds ? { hot: true as const } : {}),
-    ...(b ? { siege: { goods: Math.floor(b.given), need: b.need, built: at(b.built, 0.05), rams: b.engines, of: enginesFor(plan, id), next: at(b.making, 0.1), from: b.from } } : {}), ...(isOurs(n) && lastsAt(plan, n, id) < WAR.goods.low ? { low: true as const } : {}),
+    ...(b ? { siege: wireSiege(plan, id, b) } : {}), ...(isOurs(n) && lastsAt(plan, n, id) < WAR.goods.low ? { low: true as const } : {}),
     ...(c?.why === 'keeping' ? { keeping: true as const } : {}),
     ...(c ? { fight: { planted: c.planted, wave: c.wave, of: c.of, men: Math.ceil(c.left), hold: at(c.hold, 0.05), next: Math.max(0, Math.round(c.nextAt - w.now)) } } : {}),
     ...(l ? { load: { from: l.from, done: part(l.done), ms: n.until === null ? 0 : Math.max(0, Math.round(n.until - w.now)), convoy: l.convoy } } : {}),
