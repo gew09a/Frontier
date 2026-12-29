@@ -187,6 +187,8 @@ export function createTracking(ui: Ui): Tracking {
   ui.on('local:tales', settle);
   // Who has something for me hangs on how the war goes.
   ui.on('local:front', (ev) => { if (ev.nodes) settle(); });
+  // Halls and trouble behind the lines hang on the boards as well.
+  ui.on('local:halls', () => settle()); ui.on('local:trouble', () => settle());
   ui.on('local:zone', () => { prey.clear(); settle(); });
 
   /** Who the arrow points at, per task. Up close it stays on them until they are down, or it would swing about in every camp. */

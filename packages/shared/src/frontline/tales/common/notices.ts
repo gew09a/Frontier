@@ -55,4 +55,16 @@ export const NOTICES: Readonly<Record<Work, readonly Notice[]>> = {
     { name: 'Something Took the Washing', text: 'Something comes out of the old camps round {place} at night and takes things. Washing, a hen, the end of a rope with a goat on it.\n\nWe\'d like six fewer of whatever it is.', wait: 'Round the old camps. Anything that isn\'t one of us, and some of those who say they are.', done: 'Paid. The washing has come back. It\'s cleaner than before, and nobody wants to put it on.' },
     { name: 'Not a Dog', text: 'It has been said that what sits outside {place} in the evening is a dog. It is not a dog. We\'ve asked everybody who owns a dog.\n\nSix fewer of them, please, whatever they are.', wait: 'If it comes when you call it, bring it back and we\'ll all say sorry.', done: 'Paid. The notice about the missing dog has been taken down as well. We didn\'t like to ask.' },
   ],
+  rift: [
+    { name: 'There Is a Draught', text: 'The air has torn near {here}. We call it {what}, because one has to call it something.\n\nThree posts hold it open. Whoever breaks one has visitors until the next one is down. Left alone, it grows.', wait: 'Three posts. One at a time, and a breath between them.', done: 'Paid. The draught has stopped. Somebody has hung a coat where it was.' },
+    { name: 'Not Another One', text: 'We came out of a hole like that ourselves, so nobody here can say it leads nowhere.\n\n{what}, near {here}. Shut it before it is as high as a house. They come at our banner from behind when it is.', wait: 'Break what holds it open. It closes by itself then, and not kindly.', done: 'Paid. It is shut. Two of us had thrown a letter in.' },
+  ],
+  den: [
+    { name: 'Count Your Goats', text: 'We have counted them. We have counted them again, with the gate shut.\n\nWhat has them lives in {what}, near {here}, and it has brought its family. The old one has to go. The rest follow it.', wait: 'The big one. It is no use being polite to the small ones first.', done: 'Paid, in goats we now get to keep.' },
+    { name: 'Something Has Come Home', text: 'It lived in {what}, near {here}, before there was a {here}. It has come back, and it eats out of our stores at night.\n\nWe are sorry about it. Take somebody along.', wait: 'One hears it breathe from the road. Then one is near enough.', done: 'Paid. The stores are shut at night all the same.' },
+  ],
+  ruin: [
+    { name: 'They Are Knocking', text: 'Under the stones near {here} somebody knocks at night. It is not one of ours. We have asked all of ours.\n\nWe call it {what}. Go and see to it that they lie still, before they find the stairs.', wait: 'As many as knock. Listen first, it is easier to count them.', done: 'Paid. It was quiet last night. Nobody slept for listening.' },
+    { name: 'Let Them Lie', text: 'Somebody has woken the dead in {what}, near {here}. If they get up, they take our watch, one a night, and he is never the one who snores.\n\nPut them back.', wait: 'If somebody is awake among them who ought to know better, him as well.', done: 'Paid. One of them left a shoe. We have buried it separately.' },
+  ],
 };

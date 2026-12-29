@@ -1,10 +1,10 @@
 import type { ActionId } from '../../input/bindings.ts';
 import { nodesNear } from '@frontier/shared/crafts';
 import { craftStore } from '../../game/craftStore.ts';
-import { AREAS, AT_HOME, HORSES, HORSE_DEALERS, PEOPLE, STEEDS, TALES, isSteed, trainerOf } from '@frontier/shared';
+import { ABILITIES, AREAS, AT_HOME, HORSES, HORSE_DEALERS, PEOPLE, STEEDS, TALES, isSteed, trainerOf, type ClassId } from '@frontier/shared';
 import { animate, div, h, keepFocusOut, shownOf } from '../dom.ts';
 import { GUIDE, HINTS, nextStep, type GuideView, type StepId } from '../logic/guide.ts';
-import { FRONT_TALES } from '@frontier/shared/frontline';
+import { FRONT_PLAN, FRONT_TALES, helpFor } from '@frontier/shared/frontline';
 import { horseHint, nextHorseStep, nextValeStep, VALE_GUIDE, valeHint, type HorseStepId, type ValeStepId, type ValeView } from '../logic/guideVale.ts';
 import { lessonRows } from '../logic/lessons.ts';
 import { junkOf } from '../logic/money.ts';
@@ -32,6 +32,9 @@ function load<S extends string>(key: string, all: readonly S[]): Set<S> {
 }
 const save = (key: string, done: ReadonlySet<string>): void => { try { localStorage.setItem(key, JSON.stringify([...done])); } catch { /* private window: the hints come again */ } };
 
+/** What a caster and an archer have from the first day to get somebody off them. A warrior wants him there. */
+const ROOM: Readonly<Partial<Record<ClassId, string>>> = { mage: 'frost_nova', ranger: 'disengage' };
+const AT_ME_M = 4.5, PLACE_M = 60;
 /** A note in the corner that says what a new player could do next. In Briarvale and in the frontier, each in its own words. */
 export function createGuide(ui: Ui): Part {
   const { state } = ui.g;
@@ -70,6 +73,7 @@ export function createGuide(ui: Ui): Part {
   const keys: Readonly<Record<string, () => string[]>> = {
     walk: () => (['forward', 'strafeLeft', 'back', 'strafeRight'] as ActionId[]).map((a) => ui.key(a)),
     turn: () => [ui.key('turnLeft', true), ui.key('turnRight', true)],
+    room: () => { const k = ROOM[state.classId ?? 'warrior'], i = k ? state.bar.indexOf(k) : -1; return i < 0 ? [] : [ui.key(`slot${i + 1}` as ActionId)]; },
     interact: () => [ui.key('interact')], targetNext: () => [ui.key('targetNext')],
     ride: () => [ui.key('ride')], slots: () => [ui.key('slot1'), ui.key('slot2')], book: () => [ui.key('spellbook')], talents: () => [ui.key('talents')], map: () => [ui.key('map')], horn: () => [ui.key('town')], stores: () => [ui.key('stores')], enter: () => [ui.key('chat')],
   };
@@ -122,7 +126,7 @@ export function createGuide(ui: Ui): Part {
   };
 
   /** The same for the second world. */
-  const f: FrontGuideView = { walked: 0, tales: 0, told: 0, talked: false, kills: 0, looted: false, took: false, rode: false, blown: false, foeNear: false, lootNear: false, vein: null, hornHeard: false, tired: new Set() };
+  const f: FrontGuideView = { walked: 0, tales: 0, told: 0, talked: false, kills: 0, looted: false, took: false, rode: false, blown: false, foeNear: false, lootNear: false, vein: null, hornHeard: false, room: null, madeRoom: false, helped: null, hallDone: false, tired: new Set() };
   const stood = new Map<FrontStepId, number>(), tired = f.tired as Set<FrontStepId>;
   const first = AT_HOME ? '' : PEOPLE[FRONT_TALES.find((t) => t.page === 1)!.giver].name;
   const seeFront = (): void => {
@@ -132,6 +136,12 @@ export function createGuide(ui: Ui): Part {
     f.took ||= Object.keys(craftStore.state.taken).length > 0; f.rode = rode ||= isSteed(me.mount); f.blown ||= state.squad.squad !== null;
     f.vein = null; let near = VEIN_M;
     if (!f.took) for (const e of state.entities.values()) if (e.def === 'node') { const d = Math.hypot(e.x - me.x, e.z - me.z); if (d < near) { near = d; f.vein = e.name; } }
+    const own = ROOM[state.classId ?? 'warrior'];
+    f.madeRoom ||= own !== undefined && state.cooldownEnd(own) > 0;
+    f.room = own && state.self?.known[own] && state.bar.includes(own) && me.hp < me.maxHp * 0.75 && [...state.entities.values()].some((e) => e.hostile && e.state !== 'dead' && e.target === me.id && Math.hypot(e.x - me.x, e.z - me.z) < AT_ME_M) ? ABILITIES[own]!.name : null;
+    const place = FRONT_PLAN.nodes.find((n) => state.front?.nodes.get(n.id)?.phase === 'enemy' && Math.hypot(n.x - me.x, n.z - me.z) < n.r + PLACE_M);
+    f.hallDone ||= state.halls.list.some((h) => h.done > 0 || h.cold !== undefined || h.broken);
+    f.helped = place && !state.self?.combat ? helpFor(state.halls.list, place.id) : null;
     f.hornHeard = !f.blown && document.querySelector('.horn:not([hidden])') !== null && state.squad.squad === null;
   };
 
@@ -170,7 +180,7 @@ export function createGuide(ui: Ui): Part {
       changeAt = 0;
       step = next;
       if (!step) { shown(false); return; }
-      write(zone === 'continent' ? frontHint(step as FrontStepId, first, f.vein ?? 'Strand Iron', horseHint('ride')) : zone === 'frontier' ? HINTS[step as StepId] : valeHint(step as ValeStepId, state.classId ?? 'warrior', w.vein ?? undefined));
+      write(zone === 'continent' ? frontHint(step as FrontStepId, first, f.vein ?? 'Strand Iron', horseHint('ride'), f) : zone === 'frontier' ? HINTS[step as StepId] : valeHint(step as ValeStepId, state.classId ?? 'warrior', w.vein ?? undefined));
       animate(card, ui.calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, translate: '-24px 0' }, { opacity: 1, translate: '0 0' }], 260);
     },
   };
