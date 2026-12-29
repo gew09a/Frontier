@@ -37,9 +37,13 @@ let was: { mx: number; mz: number; tx: number; tz: number; to: Point | null } | 
 export function byGate(nodes: { get(id: NodeDef['id']): WireNode | undefined } | undefined, me: Point, goal: Point, via: Point = goal): Point | null {
   if (!nodes) return null;
   const d = FRONT_PLAN.nodes.find((n) => len(me, n) < n.r + NEAR_M); if (!d || !walled(nodes.get(d.id))) return null;
-  const to = behindWall(d, goal) || behindWall(d, via) ? goal : via;
-  const mx = Math.round(me.x * 2), mz = Math.round(me.z * 2), tx = Math.round(to.x * 2), tz = Math.round(to.z * 2); if (was && was.mx === mx && was.mz === mz && was.tx === tx && was.tz === tz) return was.to;
-  was = { mx, mz, tx, tz, to: find(wallOf(d), behindWall(d, me), behindWall(d, to), me, to) }; return was.to;
+  const w = wallOf(d), mine = behindWall(d, me), its = behindWall(d, goal), over = behindWall(d, via);
+  // The road over the land runs right through the camp: whoever follows it again behind the first corner is led back in by it, and round and round. So as long
+  // as the wall stands between him and where he is going it is the wall that counts, and the road only where it keeps to his side of it.
+  if (mine && its) return over ? null : goal;
+  if (!mine && !its && !shut(w, me, goal)) return over || shut(w, me, via) ? goal : null;
+  const mx = Math.round(me.x * 2), mz = Math.round(me.z * 2), tx = Math.round(goal.x * 2), tz = Math.round(goal.z * 2); if (was && was.mx === mx && was.mz === mz && was.tx === tx && was.tz === tz) return was.to;
+  was = { mx, mz, tx, tz, to: find(w, mine, its, me, goal) }; return was.to;
 }
 function find(w: Wall, within: boolean, goal: boolean, me: Point, to: Point): Point | null {
   if (within === goal) { if (within || !shut(w, me, to)) return null; return round(w, me, to).first; }

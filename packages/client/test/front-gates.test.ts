@@ -1,8 +1,10 @@
 import { expect, it, vi } from 'vitest';
 vi.hoisted(() => { (globalThis as { frontierWorld?: string }).frontierWorld = 'frontline'; });
-import { installLand, PEOPLE, type Land } from '@frontier/shared';
+import { installLand, PEOPLE, PLACES, type Land } from '@frontier/shared';
 import { FRONT_HOME, FRONT_PLAN, behindWall, frontNow, ringAt } from '@frontier/shared/frontline';
 import { byGate } from '../src/ui/frontline/gates.ts';
+import { aldermarkGround } from '../src/ui/logic/route/grounds.ts';
+import { createGuide } from '../src/ui/logic/route/guide.ts';
 
 /** Whoever goes where the arrow points comes home through a gate, and out again, and stands before no palisade. */
 /** The files are read by server code, which the client must not be compiled against. */
@@ -28,3 +30,18 @@ it('goes straight on where no wall stands, and between two who are both within',
   const [a, b] = [P('shore:hanna'), P('front:healer')], out = { x: FRONT_HOME.x, z: FRONT_HOME.z + 170 };
   expect(byGate(nodes, a, b)).toBeNull(); expect(byGate(new Map([[FRONT_HOME.id, { ...node, plots: {} }]]), out, a)).toBeNull(); expect(byGate(nodes, { x: FRONT_PLAN.nodes[5]!.x, z: FRONT_PLAN.nodes[5]!.z }, a)).toBeNull();
 });
+
+/** As the page does it (ui/tracking.ts): the way over the land knows no palisade, and its road runs right through the camp. */
+function led(from: { x: number; z: number }, to: { x: number; z: number }): { gone: number; through: number; left: number } {
+  const guide = createGuide(aldermarkGround()), me = { x: from.x, z: from.z, mode: 0 }; let now = 1000, gone = 0, through = 0;
+  for (let k = 0; k < 6000 && Math.hypot(to.x - me.x, to.z - me.z) > 3; k++) {
+    now += 80; guide.work(50, now); const l = guide.lead('t', me as never, 1, to, now); if (!guide.way('t')) continue; const g = byGate(nodes, me, to, l) ?? l, d = Math.hypot(g.x - me.x, g.z - me.z) || 1, was = behindWall(FRONT_HOME, me), step = Math.min(0.6, d);
+    me.x += ((g.x - me.x) / d) * step; me.z += ((g.z - me.z) / d) * step; gone += step; if (behindWall(FRONT_HOME, me) !== was) through++;
+  }
+  return { gone: Math.round(gone), through, left: Math.round(Math.hypot(to.x - me.x, to.z - me.z)) };
+}
+it('does not lead in circles round the camp, whatever the road says', () => {
+  const rise = PLACES['front:shore.0_hill' as keyof typeof PLACES]!, homes = ['front:scout', 'shore:hamo', 'front:smith', 'shore:rufus'].map(P), all = [rise, { x: -2177, z: 669 }, { x: -1915, z: 534 }, { x: -2114, z: 180 }, { x: -2031, z: 610 }, { x: -2273, z: 798 }], bad: string[] = [];
+  for (const h of homes) for (const o of all) for (const [a, b] of [[h, o], [o, h]] as const) { const r = led(a, b), air = Math.hypot(a.x - b.x, a.z - b.z); if (r.left > 3 || r.through > 1 || r.gone > air * 1.5 + /* once along the wall to the gate */ 160) bad.push(`${Math.round(a.x)},${Math.round(a.z)} to ${Math.round(b.x)},${Math.round(b.z)}: ${r.gone} m for ${Math.round(air)}, ${r.through} times through the wall, ${r.left} left`); }
+  expect(bad).toEqual([]);
+}, 200_000);
