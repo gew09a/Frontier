@@ -12,10 +12,10 @@ export { powerOf, strengthFor } from '../size.ts';
 export type PowerList = Readonly<Partial<Record<PlaceSize, readonly [near: number, far: number]>>>;
 export const POWER_AT: Readonly<Record<PlaceSize, readonly [near: number, far: number]>> = {
   /** Scouts and whoever is out on the roads as well. */
-  picket: [115, 125], post: [130, 130], works: [135, 145], village: [135, 145], warcamp: [150, 160], town: [150, 165],
+  picket: [115, 125], /** The line they have dug in along: whoever is on it is as good as those who hold the next place behind it. */ line: [125, 155], post: [130, 130], works: [135, 145], village: [135, 145], warcamp: [150, 160], town: [150, 165],
 };
 /** Whoever commands has so much more than his men. */
-export const LORD_MORE: Readonly<Record<PlaceSize, number>> = { picket: 5, post: 10, works: 10, village: 10, warcamp: 20, town: 20 };
+export const LORD_MORE: Readonly<Record<PlaceSize, number>> = { picket: 5, line: 5, post: 10, works: 10, village: 10, warcamp: 20, town: 20 };
 /** The whole land awake: those who come then are the better ones. */
 export const AWAKE_MORE = 5;
 export const MOST_POWER = 180;

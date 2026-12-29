@@ -15,5 +15,6 @@ export const BEAST: Worth = { tough: 1.15, fierce: 1.7 };
 /** Gear gives over here what levels give there, and talents not quite as much: so they grow a little slower, and an equal is an equal at 170 as at 100. */
 const GROWS = 0.9;
 
-export const overHere = (e: EnemyDef, w: Worth = e.small ? SMALL : WORTH[e.rank]): EnemyDef => (e.still ? e : { ...e, hp: Math.round(e.hp * w.tough), hpPerLevel: e.hpPerLevel * w.tough * GROWS, power: e.power * w.fierce, powerPerLevel: e.powerPerLevel * w.fierce * GROWS });
+/** Nobody over here grows with every single one who strikes him (`crowd`): whoever commands is made for a size of group (foes.ts `lordScale`). */
+export const overHere = ({ crowd: _crowd, ...e }: EnemyDef, w: Worth = e.small ? SMALL : WORTH[e.rank]): EnemyDef => (e.still ? e : { ...e, hp: Math.round(e.hp * w.tough), hpPerLevel: e.hpPerLevel * w.tough * GROWS, power: e.power * w.fierce, powerPerLevel: e.powerPerLevel * w.fierce * GROWS });
 export const allOverHere = <K extends string>(all: Readonly<Record<K, EnemyDef>>, beasts = false): Readonly<Record<K, EnemyDef>> => Object.fromEntries((Object.entries(all) as [K, EnemyDef][]).map(([k, e]) => [k, overHere(e, beasts && e.rank === 'normal' && !e.small ? BEAST : undefined)])) as Readonly<Record<K, EnemyDef>>;
