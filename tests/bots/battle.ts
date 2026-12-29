@@ -11,6 +11,7 @@ import { recalcStats } from '../../packages/server/src/sim/combat/progression.ts
 import { refreshBuild } from '../../packages/server/src/world/talents.ts';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { createArena, type SimPlayer } from './arena.ts';
+import { yard } from './yard.ts';
 
 /**
  * A great battle in the real simulation, without sockets: thirty people in one place and hundreds of soldiers who are all awake. Says what a step
@@ -103,7 +104,7 @@ export function battle(how: How, foes: number, seed = 1): Battle {
 if (process.argv[1]?.endsWith('battle.ts')) {
   if (AT_HOME) throw new Error('WORLD=frontline, or there is no army');
   installRealLand();
-  const g = openGround(); console.log(`open ground at ${Math.round(g.x)}, ${Math.round(g.z)}`);
+  const g = openGround(); console.log(`open ground at ${Math.round(g.x)}, ${Math.round(g.z)}; yard ${yard().toFixed(2)} ms`);
   for (const how of arg('how', 'throng,camp').split(',') as How[]) for (const n of arg('foes', '300,600,1000').split(',').map(Number)) {
     const b = battle(how, n);
     console.log(process.argv.includes('--json') ? JSON.stringify(b) : `${how} ${n} with ${b.players}: step ${b.step.mean} ms (median ${b.step.p50}, p95 ${b.step.p95}, most ${b.step.max}) = world ${b.world} + telling ${b.telling}; ${b.kbs.mean} kB/s each (most ${b.kbs.most}); near ${b.known}, afar ${b.afar}, awake ${b.awake}, fighting ${b.fighting}, fallen ${b.kills}\n   ${b.parts.map(([k, v]) => `${k} ${v}`).join(', ')}\n   kB/s of one: ${b.made.map(([k, v]) => `${k} ${v}`).join(', ')}`);
