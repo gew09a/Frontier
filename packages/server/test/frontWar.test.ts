@@ -8,7 +8,7 @@ import type { FrontWar } from '../src/world/frontline/war/state.ts';
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
 const load = async () => ({
   s: await import('@frontier/shared'), f: await import('@frontier/shared/frontline'), land: await import('../src/world/land.ts'), world: await import('../src/sim/world.ts'), tele: await import('../src/sim/teleport.ts'), death: await import('../src/sim/combat/death.ts'),
-  inter: await import('../src/world/interact.ts'), st: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), people: await import('../src/world/frontline/war/people.ts'), dev: await import('../src/dev/frontCommands.ts'),
+  inter: await import('../src/world/interact.ts'), st: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), hands: await import('../src/world/frontline/war/hands.ts'), people: await import('../src/world/frontline/war/people.ts'), dev: await import('../src/dev/frontCommands.ts'),
 });
 let m: Awaited<ReturnType<typeof load>>;
 beforeAll(async () => { m = await load(); m.land.installRealLand(); }, 120_000);
@@ -105,6 +105,8 @@ describe('node 1, with flesh on it', () => {
     // Almost there.
     const c = f.war.convoys.find((o) => o.hostile)!; c.at = c.length - 60;
     expect(g.until(() => f.war.nodes['shore.1'].contest?.why === 'keeping', 60_000)).toBe(true);
+    // Whoever falls for it wakes up down our road and runs back.
+    const up = m.hands.wakeAt(g.zone, d.banner.x, d.banner.z)!, far = Math.hypot(up.x - d.x, up.z - d.z); expect(far).toBeGreaterThan(d.r); expect(far).toBeLessThan(d.r + 60);
     expect(f.war.convoys.filter((o) => o.hostile)).toEqual([]); g.step(1500);
     const men = [...f.foes.values()].filter((r) => r.t === 'banner').length; expect(men).toBeGreaterThan(2); expect(men).toBeLessThanOrEqual(5);
     expect(g.until(() => { for (const e of g.alive()) if (f.foes.has(e.id)) g.slay(e); return f.war.nodes['shore.1'].phase === 'front'; }, 60_000)).toBe(true);

@@ -335,6 +335,15 @@ Measured on one machine without a graphics card, processor slowed down six times
 - The Far Shore: about 3 by 2 km, nine nodes, 14 roads. Camps, captain, banner, three waves, wagons loaded, on the road and unpacked, outposts that grow, supply, raids, nodes lost again.
 - Strength comes from gear (as today's level 12 with a crude kit to today's 19 with the best), ranks 1 to 20 bring abilities; making, wear, two weapons for each class, weapons off the battlefield.
 
+**The Crossing, part three (2026-12-29): an MMO, not an evening.** The owner played the first form for forty minutes and turned it round. docs/FRONTLINE.md has how each piece works.
+- **The land is five times as large:** 14 places, 11 countries, 27 pickets, eight caves, borders of rock and water with one narrow on every road. About a hundred kinds of beasts and monsters by rule of country; around 20 living things within 120 m where there were 4; six great ones that roam.
+- **Fights are made for a size of group:** picket 1 to 3, a stretch of the line and a post 5, village and works 10, war camp 15, the town a raid of 20. Scaled only 0.8 to 1.25 by who is there, never by who is online.
+- **The front is a line one can see,** dug in at the narrows and manned; behind it one is cut off. Their ground is busy; secured ground belongs to beasts and to our own people.
+- **No levels, ranks or experience.** Power is gear (100 to 170), a gap counts 11 % for every 10 points. Four abilities at the start, the rest one by one from teachers and finds, talent points from firsts.
+- **The first evening** is nature and need: nine pages before anybody speaks of the war.
+- **Hundreds in one battle:** 300 fighting in sight cost the page 9.2 ms where they cost 19.2, 1000 in one throng the server about 20 ms.
+- **Known:** all of it measured with bots only (tables in the handover pages); the raid by twenty takes them about an hour. The hours of gear and learning are reckoned, not played. The three halls have not been measured since the rules of fighting changed. The second land still has places of the old size.
+
 **The Crossing, second evening and night (2026-12-28 to 29).** Everything the war stands on is built once and laid out as data for each land; docs/FRONTLINE.md has all of it, "How to add a land" too.
 - Two lands (The Far Shore, nine places; The Larder, five) in one war with one front. The land behind the first is written, with people and quests of its own, but nobody has fought through it.
 - Places are villages, crossings, watch posts and a town that were there before: natives with houses, pens and paths, sleeping and waking, soldiers in ten ranks. A town is taken street by street: three stages behind the gate, then the three who command it.
