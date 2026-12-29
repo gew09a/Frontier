@@ -11,8 +11,6 @@ export const LASTS_MS = 6 * 3_600_000;
 export const leftOf = (i: Pick<ItemInstance, 'worn' | 'rarity' | 'ilvl' | 'made'>): number => (isCrude(i) ? 1 : Math.max(0, 1 - (i.worn ?? 0) / LASTS_MS));
 /** Below these somebody is told. */
 export const WARN_AT = [0.25, 0.1] as const;
-/** Of its stuff, what comes back when it goes. */
-export const GIVES_BACK = 1 / 3;
 
 export interface Worn { gear: WornGear; /** Fallen below a line somebody ought to know about. */ warn: readonly { item: ItemInstance; at: number }[]; /** Come apart. */ gone: readonly { place: GearSlot; item: ItemInstance }[] }
 /** So much more fighting. `whole`: no fight is on, and what has nothing left in it may come apart now. */

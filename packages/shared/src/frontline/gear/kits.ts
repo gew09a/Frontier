@@ -28,7 +28,6 @@ export const KITS: Readonly<Record<KitId, KitDef>> = {
 };
 const PLAIN: Readonly<Record<ClassId, KitId>> = { warrior: 'shield', mage: 'ember', ranger: 'longbow' };
 const OTHER: Readonly<Record<ClassId, KitId>> = { warrior: 'greataxe', mage: 'orb', ranger: 'crossbow' };
-export const plainKit = (c: ClassId): KitId => PLAIN[c];
 
 /** By what is in the hands: the other way of the class as soon as something of its kind is held. */
 export function kitFor(c: ClassId, hands: { mainhand: Pick<ItemInstance, 'base'> | null; offhand: Pick<ItemInstance, 'base'> | null }): KitId {

@@ -15,10 +15,10 @@ Measured on 28 December (sources through tsx, no players): the Aldermark's serve
 | Its land | `shared/assets/frontline/land.{bin,json}`, the old format, made by `scripts/worldgen/frontline.py`; zone id `continent`, because the big land's code asks for that name |
 | The lands: nodes, ways, what lies between | `shared/src/frontline/lands/`, a file for each; one plan of them all in `plan.ts`, questions to it in `theatre.ts` |
 | What stands there and never changes | `standing(id, make)` in `shared/src/frontline/install.ts` |
-| What runs on the server | `server/src/world/frontline/parts.ts`: a line for each part (`settle`, `run`, `arrived`, `leave`) |
+| What runs on the server | `server/src/world/frontline/parts.ts`: a line for each part (`settle`, `run`, `arrived`, `leave`). One that breaks is a fault in the log and takes no other along. The last one, `book`, writes down what has happened in the step |
 | Its light | `client/src/render/frontline/moods.ts` |
 
-**One door.** The first server starts the second (`server/src/neighbour.ts`) when `SECOND_WORLD=1`, starts it again if it ends, and takes it along when it goes. It listens on this machine only; players reach it through the first, under `/frontline/api` and `/frontline/ws` (`http/neighbour.ts`). So one address, one port, one program to start.
+**One door.** The first server starts the second (`server/src/neighbour.ts`) when `SECOND_WORLD=1`, starts it again if it ends, and takes it along when it goes. It listens on this machine only; players reach it through the first, under `/frontline/api` and `/frontline/ws` (`http/neighbour.ts`). So one address, one port, one program to start. The door gives its own answer when nobody is behind it, when it takes longer than 20 seconds, and to whatever is asked there that does not exist; it says who somebody is, whatever he says himself.
 
 | How the game is started | Second world |
 |---|---|
@@ -26,6 +26,8 @@ Measured on 28 December (sources through tsx, no players): the Aldermark's serve
 | `npm start`, the Windows package | off, until `SECOND_WORLD=1` is set |
 
 **One database, one account.** The second world has a schema of its own, `frontline`, with the same tables as `public`, brought up to date by the same migrations and by those in `migrations/frontline` (numbered from 501), so every query and every rule about saving holds there without a word changed. Accounts and logins are `public`'s (`db/worldSchema.ts` says how). Characters, their things, their place, friends and feedback are kept apart.
+
+**What passes between somebody and the war is one thing.** Goods he hands in, gear for the soldiers, what lay in a wreck or a cache, what he gets for ending trouble: whoever changes both calls `together(f, people)` (`war/state.ts`) in the same step, and both are stored in one transaction. Without it a server that falls between the two saves has the goods twice, or not at all.
 
 **On the page** the choice stands at the top of the start screen (`client/src/game/worlds.ts`). Another world means the page is loaded anew. The tab remembers its world and comes back to it after a reload or an update; the browser remembers the last one for the next visit. `?world=frontline` in the address wins over both.
 
@@ -113,7 +115,7 @@ The dungeons of the second world, and what they are to the war. Inside they run 
 
 How it goes without commands: the outer camps of a node fall, its captain comes out, he falls, F at the banner ground, three waves; then wagons are loaded in the nearest yard of ours, roll along the road, and unpack.
 
-Strength comes from gear, not from experience: everybody stands at level 12 and stays there. Deeds bring ranks, and ranks bring abilities.
+Strength comes from gear, not from experience: everybody has the same body, and the number beside a name (12 to 19) is what he wears. Deeds bring ranks, and ranks bring abilities.
 
 ## Lands, and one front through all of them
 

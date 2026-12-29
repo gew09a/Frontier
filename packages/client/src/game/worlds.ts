@@ -25,20 +25,29 @@ export function goTo(id: WorldId): void {
   reload();
 }
 
-/** Whether there is a second world behind this server. Asked of the first one, also from a page of the second. */
+/** Whether there is a second world behind this server. Asked of the first one, also from a page of the second, and asked again until it answers: a page may be there before its server is. */
 let there: Promise<boolean> | null = null;
-export const hasSecond = (): Promise<boolean> => (there ??= fetch('/api/config', { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then(async (r) => r.ok && ((await r.json()) as { worlds?: unknown[] }).worlds?.some((w) => w !== 'aldermark' && isWorldId(w)) === true).catch(() => { there = null; return !AT_HOME; }));
+const AGAIN_MS = 2000;
+export const hasSecond = (): Promise<boolean> => (there ??= (async () => {
+  for (;;) {
+    try {
+      const r = await fetch('/api/config', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+      if (r.ok) return ((await r.json()) as { worlds?: unknown[] }).worlds?.some((w) => w !== 'aldermark' && isWorldId(w)) === true;
+    } catch { /* not there yet */ }
+    await new Promise((done) => { setTimeout(done, AGAIN_MS); });
+  }
+})());
 
 const LINE: Readonly<Record<WorldId, string>> = { aldermark: WORLDS.aldermark.blurb, frontline: WORLDS.frontline.blurb };
-/** Two clear choices, for the top of the start screen. Nothing at all where there is only one world. */
+/** Two clear choices, for the top of the start screen. Nothing at all where there is only one world; but a page of the second one always shows them, or whoever comes back to a server without it would never find the way home. */
 export function createWorldChoice(parent: Element): HTMLElement {
   document.documentElement.dataset.world = WORLD.id;
-  const el = div('worlds', parent); el.setAttribute('role', 'radiogroup'); el.setAttribute('aria-label', 'Which world'); el.hidden = true;
+  const el = div('worlds', parent); el.setAttribute('role', 'radiogroup'); el.setAttribute('aria-label', 'Which world'); el.hidden = AT_HOME;
   for (const id of Object.keys(WORLDS) as WorldId[]) {
     const on = id === WORLD.id, b = h('button', `worlds__one worlds__one--${id} ${on ? 'is-on' : ''}`, el, { type: 'button', role: 'radio', 'aria-checked': String(on) });
     div('worlds__name', b, WORLDS[id].name); div('worlds__line', b, LINE[id]);
     b.addEventListener('click', () => { if (on) return; el.classList.add('is-going'); b.classList.add('is-on'); goTo(id); });
   }
-  void hasSecond().then((yes) => { el.hidden = !yes; });
+  void hasSecond().then((yes) => { el.hidden = !yes && AT_HOME; });
   return el;
 }
