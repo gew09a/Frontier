@@ -5,6 +5,7 @@ import { beyondBox, sizeOf, touch, type Box } from '../../realm/boxes.ts';
 import { depthAt, unevenness } from '../../realm/ground.ts';
 import { hashString, mulberry32 } from '../../rng.ts';
 import { inside } from '../../war/layoutGround.ts';
+import { outline, type GroundKind, type SquadMan } from '../places/grounds.ts';
 import { placeOf, type Ready } from '../places/types.ts';
 import type { NodeDef, PlotKind, Spot } from '../types.ts';
 import type { FrontFoe, FrontPerson, FrontPost, FrontThing } from './types.ts';
@@ -28,10 +29,13 @@ export type When = (v: View) => boolean | StructureKind;
 type Asked<T> = { readonly it: T; readonly when: When };
 export interface Pt { readonly x: number; readonly z: number }
 
+/** Where a squad of theirs is when nobody disturbs it: as many places as may ever be wanted, the first ones first. */
+export interface SquadGround extends Spot { readonly quarter: number; readonly n: number; readonly r: number; readonly kind: GroundKind; readonly slots: readonly SquadMan[]; readonly way?: readonly Pt[]; readonly door: Pt }
 export interface Desk {
   readonly node: NodeDef; readonly rng: () => number;
   readonly items: Asked<Structure>[]; readonly things: Asked<FrontThing>[]; readonly people: Asked<FrontPerson>[]; readonly posts: Asked<FrontPost>[]; readonly foes: Asked<FrontFoe>[];
   readonly clears: Asked<{ x: number; z: number; r: number }>[]; readonly yards: Asked<{ x: number; z: number; r: number; grade: number }>[];
+  /** Grounds of the squads of theirs, quarter by quarter (quarters.ts). */ readonly squads: SquadGround[];
   readonly boxes: Box[]; /** Of a town: a clear spot in each of its stages (streets.ts). */ readonly stages: Spot[];
   /** From here on the dice are those of this name: what comes before does not change them. */
   part(name: string): void;
@@ -48,26 +52,28 @@ export const by = (o: Pt & { yaw?: number }, right: number, ahead: number): Pt =
 export const round = (o: Pt, a: number, d: number): Pt => ({ x: o.x + sin(a) * d, z: o.z + cos(a) * d });
 export const far = (a: Pt, b: Pt): number => hypot(a.x - b.x, a.z - b.z);
 export const spot = (p: Pt, yaw = 0): Spot => ({ x: p.x, z: p.z, yaw });
+/** Not worth measuring otherwise: no corner of it is within `r` of there. */
+const close = (b: Box, x: number, z: number, r: number): boolean => { const m = b.hx + b.hz + r * 1.45; return Math.abs(b.x - x) < m && Math.abs(b.z - z) < m; };
 const cm = (v: number): number => Math.round(v * 100) / 100, GOLDEN = 2.399963;
 
 export function desk(node: NodeDef, name: string): Desk {
   let cur = mulberry32(hashString(`${node.seed}:${name}`)); const rng = (): number => cur(), boxes: Box[] = [];
   const self: Desk = {
-    node, rng, boxes, items: [], things: [], people: [], posts: [], foes: [], clears: [], yards: [], stages: [],
+    node, rng, boxes, items: [], things: [], people: [], posts: [], foes: [], clears: [], yards: [], stages: [], squads: [],
     part(p) { cur = mulberry32(hashString(`${node.seed}:${name}:${p}`)); },
     dice: (a, b) => a + (b - a) * rng(),
     keep(x, z, hx, hz = hx, yaw = 0) { boxes.push({ x, z, hx, hz, yaw }); },
     set(kind, at, yaw, when, s = 1) { const it: Structure = { kind, x: cm(at.x), z: cm(at.z), yaw, s, seed: Math.floor(rng() * 1e9) }; self.items.push({ it, when }); return it; },
     put(kind, at, yaw, when, s = 1) {
       const f = sizeOf(kind, s), b: Box = { x: at.x, z: at.z, yaw, ...f }, big = Math.max(f.hx, f.hz), seed = rng();
-      if (depthAt(at.x, at.z) > 0.25 || contRoadDistance(at.x, at.z) < Math.min(f.hx, f.hz) + 0.5 || unevenness(at.x, at.z, Math.max(1.4, big)) > 1 + big * 0.45 || (FOOTPRINTS[kind].k !== 'none' && boxes.some((q) => touch(q, b, 0.3)))) return null;
+      if (depthAt(at.x, at.z) > 0.25 || contRoadDistance(at.x, at.z) < Math.min(f.hx, f.hz) + 0.5 || unevenness(at.x, at.z, Math.max(1.4, big)) > 1 + big * 0.45 || (FOOTPRINTS[kind].k !== 'none' && boxes.some((q) => close(q, at.x, at.z, big + 0.3) && touch(q, b, 0.3)))) return null;
       const it: Structure = { kind, x: cm(at.x), z: cm(at.z), yaw, s, seed: Math.floor(seed * 1e9) }; self.items.push({ it, when }); if (FOOTPRINTS[kind].k !== 'none') boxes.push(b); return it;
     },
     room(near, r, o = {}) {
       const within = o.within ?? node.r, from = o.from ?? 0, n = 150;
       for (const steep of [o.steep ?? 0.2, 0.34, 0.5]) for (let i = 0; i < n; i++) {
         const d = from + (within - from) * Math.sqrt(i / n), a = i * GOLDEN, x = near.x + sin(a) * d, z = near.z + cos(a) * d;
-        if (depthAt(x, z) > 0.1 || contRoadDistance(x, z) < r * 0.86 || boxes.some((b) => beyondBox(b, x, z) < r + 0.6)) continue;
+        if (depthAt(x, z) > 0.1 || contRoadDistance(x, z) < r * 0.86 || boxes.some((b) => close(b, x, z, r + 0.6) && beyondBox(b, x, z) < r + 0.6)) continue;
         const rim = Array.from({ length: 8 }, (_, k): Pt => ({ x: x + sin(k * 0.7854) * r, z: z + cos(k * 0.7854) * r }));
         if (rim.some((q) => depthAt(q.x, q.z) > 0.15) || (o.in && rim.some((q) => !inside(o.in!, q.x, q.z))) || (o.out && rim.some((q) => inside(o.out!, q.x, q.z))) || unevenness(x, z, r) > r * 2 * steep) continue;
         boxes.push({ x, z, hx: r, hz: r, yaw: 0 }); return { x, z };
@@ -86,17 +92,34 @@ function facingRoad(p: Pt, wall: number): number { let best = wall, least = Infi
 export const isTown = (n: NodeDef): boolean => placeOf(n) === 'town';
 /** Behind the chair of whoever has the main settlement: there his keep stands, and the wall goes round it. */
 export const keepAt = (n: NodeDef): Spot => { const p = by(n.captain, 0, -21); return { ...p, yaw: n.captain.yaw }; };
-/** Round everything that has a fixed place, a few steps outside of it, with a gate where a road comes through. `half`: of a piece; `gate`: of the gate. */
+/** Where a road goes through an outline the wall stands across it, so that a gate has room for it: the piece there is turned square to the road, and corners too near to it go. */
+function squared(line: readonly Pt[]): Pt[] {
+  const H = 9, CLEAR = 13, at: { edge: number; t: number; a: Pt; b: Pt }[] = [];
+  line.forEach((p, edge) => {
+    const q = line[(edge + 1) % line.length]!, L = far(p, q), dx = (q.x - p.x) / L, dz = (q.z - p.z) / L; let from = -1, best = 0, deep = Infinity;
+    for (let t = 0; t <= L + 0.5; t += 0.5) {
+      const r = contRoadDistance(p.x + dx * t, p.z + dz * t); if (r < 0.5 && t <= L) { if (from < 0) from = t; if (r < deep) { deep = r; best = t; } continue; } if (from < 0) continue;
+      const o = { x: p.x + dx * best, z: p.z + dz * best }; from = -1; deep = Infinity; if (at.some((k) => far({ x: (k.a.x + k.b.x) / 2, z: (k.a.z + k.b.z) / 2 }, o) < H * 2 + 4)) continue;
+      // Which way the road runs there: to its nearest point a little way out, from its nearest point a little way in.
+      const side = (sign: number): Pt => { let m = o, least = Infinity; for (let i = -11; i <= 11; i++) { const a = atan2(dz * sign, -dx * sign) + i * 0.13, k = round(o, a, 9), w = contRoadDistance(k.x, k.z) + Math.abs(i) * 0.01; if (w < least) { least = w; m = k; } } return m; }, u = side(1), v = side(-1), l = far(u, v) || 1; let nx = (u.z - v.z) / l, nz = -(u.x - v.x) / l; if (nx * dx + nz * dz < 0) { nx = -nx; nz = -nz; }
+      // Never turned so far that it lies along the wall it is part of.
+      if (nx * dx + nz * dz < 0.35) continue; at.push({ edge, t: best, a: { x: o.x - nx * H, z: o.z - nz * H }, b: { x: o.x + nx * H, z: o.z + nz * H } });
+    }
+  });
+  const out: Pt[] = []; line.forEach((p, edge) => { const room = 'fixed' in p ? 6 : CLEAR; if (!at.some((k) => far(k.a, p) < room || far(k.b, p) < room)) out.push(p); for (const k of at.filter((q) => q.edge === edge).sort((q, r) => q.t - r.t)) out.push(k.a, k.b); }); return out;
+}
+/** Round its level ground where the map has drawn some, else round everything that has a fixed place, a few steps outside of it, with a gate where a road comes through. `half`: of a piece; `gate`: of the gate. */
 export function ringOf(n: NodeDef, half = 2.5, gate = 3.7): Ring {
   const pts: Pt[] = [], add = (o: Pt & { yaw?: number }, hx: number, hz: number): void => { for (const a of [-1, 1]) for (const b of [-1, 1]) pts.push(by(o, a * (hx + 4.5), b * (hz + 4.5))); };
   add(n.yard, 12, 8); add(n.banner, 9, 9); add({ ...by(n.captain, 0, -2), yaw: n.captain.yaw }, 8, 9); if (isTown(n)) add(keepAt(n), 8, 8); for (const p of n.plots) add(p, p.w / 2, p.d / 2);
-  const mid = { x: pts.reduce((s, p) => s + p.x, 0) / pts.length, z: pts.reduce((s, p) => s + p.z, 0) / pts.length };
+  const drawn = outline(n), mid = drawn.length ? { x: n.x, z: n.z } : { x: pts.reduce((s, p) => s + p.x, 0) / pts.length, z: pts.reduce((s, p) => s + p.z, 0) / pts.length };
   // What of it lies in water, or far down a slope, comes in.
-  const h0 = contHeight(n.banner.x, n.banner.z), safe = pts.map((p) => { let k = 1; while (k > 0.45 && (depthAt(mid.x + (p.x - mid.x) * k, mid.z + (p.z - mid.z) * k) > 0.2 || Math.abs(contHeight(mid.x + (p.x - mid.x) * k, mid.z + (p.z - mid.z) * k) - h0) > 7)) k -= 0.06; return { x: mid.x + (p.x - mid.x) * k, z: mid.z + (p.z - mid.z) * k }; }).sort((a, b) => a.x - b.x || a.z - b.z);
+  const h0 = contHeight(n.banner.x, n.banner.z), safe = (drawn.length ? drawn : pts).map((p) => { let k = 1; while (k > 0.45 && (depthAt(mid.x + (p.x - mid.x) * k, mid.z + (p.z - mid.z) * k) > 0.2 || (!drawn.length && Math.abs(contHeight(mid.x + (p.x - mid.x) * k, mid.z + (p.z - mid.z) * k) - h0) > 7))) k -= 0.06; return { ...('fixed' in p && k === 1 ? { fixed: true } : {}), x: mid.x + (p.x - mid.x) * k, z: mid.z + (p.z - mid.z) * k }; }); if (!drawn.length) safe.sort((a, b) => a.x - b.x || a.z - b.z);
   const cross = (o: Pt, a: Pt, b: Pt): number => (a.x - o.x) * (b.z - o.z) - (a.z - o.z) * (b.x - o.x), half_ = (l: readonly Pt[]): Pt[] => { const out: Pt[] = []; for (const p of l) { while (out.length > 1 && cross(out[out.length - 2]!, out[out.length - 1]!, p) <= 0) out.pop(); out.push(p); } out.pop(); return out; };
-  let line = [...half_(safe), ...half_([...safe].reverse())];
+  let line = drawn.length ? safe : [...half_(safe), ...half_([...safe].reverse())];
   // Corners close together become one.
   for (let i = 0; i < line.length && line.length > 4;) { const a = line[i]!, b = line[(i + 1) % line.length]!; if (far(a, b) < 13) { const m = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }; line = line.filter((_, k) => k !== (i + 1) % line.length).map((p) => (p === a ? m : p)); i = 0; } else i++; }
+  if (drawn.length) line = squared(line);
   // A road that comes at a slant lies along the wall for a while: there the wall stands in its verge, and one goes through the gate. Only where a road has no gate of its own does it stay open.
   const gates: Crossing[] = [], pieces: (Spot & { s: number; rank: number })[] = [];
   line.forEach((a, edge) => {
