@@ -1,5 +1,5 @@
 import { ENEMIES, OUT_OF_SIGHT_M, type EnemyId } from '@frontier/shared';
-import { foeFor, levelOf, linkBetween, muster, nodeOf, pointsFrom, tierAt, whereIs, type ConvoyWar } from '@frontier/shared/frontline';
+import { SOLDIER_BODIES, foeFor, landOf, levelOf, linkBetween, muster, nodeOf, pointsFrom, tierAt, whereIs, wornBy, wornIn, type ConvoyWar } from '@frontier/shared/frontline';
 import { requestState } from '../../../sim/ai/types.ts';
 import { createEnemy, createNpc, type EnemyEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity } from '../../../sim/zone.ts';
@@ -42,7 +42,8 @@ function refill(f: FrontWar, c: ConvoyWar, cart: Cart): void {
   if (c.ours) {
     cart.guards = cart.guards.filter((id) => f.zone.npcs.has(id));
     for (let i = cart.guards.length; i < Math.ceil(c.guard); i++) {
-      const [aside, behind] = FILES[i % FILES.length]!, p = whereIs(f.plan, c, behind, spot), x = p.x + Math.cos(p.yaw) * aside, z = p.z - Math.sin(p.yaw) * aside, e = createNpc(f.zone.nextId(), 'guard', nameOfPerson(`convoy${c.id}`, `${i}`), null, x, z, p.yaw, f.zone.collision, { body: i % 2 ? 'folk_warden' : 'folk_corporal' });
+      const [aside, behind] = FILES[i % FILES.length]!, p = whereIs(f.plan, c, behind, spot), x = p.x + Math.cos(p.yaw) * aside, z = p.z - Math.sin(p.yaw) * aside, e = createNpc(f.zone.nextId(), 'guard', nameOfPerson(`convoy${c.id}`, `${i}`), null, x, z, p.yaw, f.zone.collision, { body: SOLDIER_BODIES[(i + 1) % SOLDIER_BODIES.length]! });
+      e.worn = wornIn('crude');
       e.awakeUntil = Infinity;
       addEntity(f.zone, giveRole(e, { job: 'soldier', node: c.to, key: `guard.${i}`, convoy: c.id }));
       f.soldiers.set(e.id, freshSoldier({ post: { x, z, yaw: p.yaw }, node: null, convoy: c.id, aside, behind }));
@@ -62,7 +63,7 @@ function raider(f: FrontWar, c: ConvoyWar, cart: Cart, i: number, of: number): v
   const x = p.x + Math.cos(p.yaw) * side * off + Math.sin(p.yaw) * along, z = p.z - Math.sin(p.yaw) * side * off + Math.cos(p.yaw) * along, id = foeFor(muster(tier, Math.max(2, Math.ceil(of)))[i % Math.max(2, Math.ceil(of))]!, level, luckOf(`${c.id}:${i}`)), here = whereIs(plan, c, 2, { x: 0, z: 0, yaw: 0 });
   const e = createEnemy(zone.nextId(), ENEMIES[id as EnemyId], level, x, z, Math.atan2(here.x - x, here.z - z), 0, null, zone.collision);
   e.march = { path: [{ x, z }, { x: here.x + (x - here.x) * 0.12, z: here.z + (z - here.z) * 0.12 }], next: 1, aside: 0, arrived: false, siege: `raid:${c.id}`, patrol: false, run: 5.2, gate: 0, yard: { x: here.x, z: here.z, from: 2.4, to: 7 }, prowlAt: 0 };
-  e.awakeUntil = Infinity; requestState(e, 'march'); addEntity(zone, e);
+  e.worn = wornBy(plan, landOf(c.ambush!.from), id, tier); e.awakeUntil = Infinity; requestState(e, 'march'); addEntity(zone, e);
   cart.men.add(e.id); f.foes.set(e.id, { t: 'raid', convoy: c.id });
 }
 /** A party on its way: two by two, along what is left of the road and in through the gate. */
@@ -78,7 +79,7 @@ function marchers(f: FrontWar, c: ConvoyWar, cart: Cart, n: number): void {
     const p = whereIs(plan, c, Math.floor(i / 2) * 2.4, spot), aside = n === 1 ? 0 : i % 2 ? 1.3 : -1.3, x = p.x + Math.cos(p.yaw) * aside, z = p.z - Math.sin(p.yaw) * aside;
     const e = createEnemy(zone.nextId(), ENEMIES[(i === 0 && c.lead ? c.lead : foeFor(kinds[i]!, level, luckOf(`${c.id}:${i}`))) as EnemyId], level, x, z, p.yaw, 0, null, zone.collision);
     e.march = { path: path.map((q) => ({ ...q })), next: 1, aside, arrived: false, siege: `front:${c.id}`, patrol: false, run: c.mps, gate: 0, yard: c.hostile ? { x: to.banner.x, z: to.banner.z, from: 2.5, to: 8 } : null, prowlAt: 0 };
-    e.awakeUntil = Infinity; requestState(e, 'march'); addEntity(zone, e);
+    e.worn = wornBy(plan, landOf(c.from), e.def.id, tier); e.awakeUntil = Infinity; requestState(e, 'march'); addEntity(zone, e);
     cart.men.add(e.id); f.foes.set(e.id, { t: 'march', convoy: c.id });
   }
 }

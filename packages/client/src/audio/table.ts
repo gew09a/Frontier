@@ -29,7 +29,7 @@ export interface AbilitySound {
 }
 
 export const ABILITY_SOUNDS: Readonly<Record<string, AbilitySound>> = {
-  ...HOST_SOUNDS,
+  ...HOST_SOUNDS, ...(AT_HOME ? {} : { h_quarrel: { castOnce: 'swing_light', release: 'swing_light', hit: 'rock_hit' } satisfies AbilitySound }),
   // Weapons of the second world, and its spell of many voices.
   use_speaking_circle: { castLoop: 'heal_cast' }, chorus_word: { release: 'arcane_release' }, chorus_last: { release: 'meteor_hit' },
   cold_needles: { release: 'arcane_release', hit: 'ice_hit' }, slow_moon: { release: 'arcane_release', hit: 'ice_hit' }, crank_bolt: { castOnce: 'bow_draw', release: 'bow_heavy', hit: 'arrow_heavy', material: true }, through_the_lot: { castOnce: 'bow_draw', swing: 'through_shot', hit: 'arrow_heavy', material: true },

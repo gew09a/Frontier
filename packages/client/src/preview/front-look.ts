@@ -1,10 +1,10 @@
-import { FRONT_PLAN as plan, captainOf, foeFor, homeOf, layout, type Growth, type LayoutMore, type NodeState, type Phase, type PlotKind, type Spot } from '@frontier/shared/frontline';
+import { FRONT_PLAN as plan, SOLDIER_BODIES, captainOf, foeFor, homeOf, layout, type Growth, type LayoutMore, type NodeState, type Phase, type PlotKind, type Spot } from '@frontier/shared/frontline';
 import { ENEMIES, type EnemyId } from '@frontier/shared';
 import { showFront, type FrontFeed } from '../render/frontline/feed.ts';
 
 /**
  * A node of the second world as it is in a state: ?mode=continent&world=frontline&node=shore.1,front,2[&plots=1|0.5|palisade:1,shrine:0.4][&weak=0.5][&captain=dead][&load=0.6][&alert=2][&ready=0..3][&place=warcamp: as if it were of that kind][&parts=0..6: of the war camp before a town][&fallen=0,3: camps by number]
- * [&of=banner|yard|captain|camp0|portal][&right=0&ahead=30&yaw=0][&men=0]. Every other node is still theirs. Stands so many metres right of and before what `of` names, looking at it.
+ * [&of=banner|yard|captain|camp0|portal][&right=0&ahead=30&yaw=0][&men=0][&arms=0..2: what our soldiers have on]. Every other node is still theirs. Stands so many metres right of and before what `of` names, looking at it.
  */
 const PLOTS: readonly PlotKind[] = ['palisade', 'barracks', 'workshop', 'shrine', 'board'];
 let feed: FrontFeed | null = null, now: { id: string; state: NodeState; more: LayoutMore } | null = null;
@@ -19,6 +19,6 @@ export function placeFront(s: URLSearchParams): { view(s: URLSearchParams): { x:
   const l = layout(node, now.state, now.more), of = s.get('of') ?? 'banner', about: Spot = of === 'portal' ? plan.portal : of === 'yard' ? node.yard : of === 'captain' ? node.captain : of.startsWith('camp') ? node.camps[Number(of.slice(4))]! : of.startsWith('plot') ? node.plots[Number(of.slice(4))]! : node.banner;
   return {
     view(q) { const c = Math.cos(about.yaw), n = Math.sin(about.yaw), right = Number(q.get('right') ?? 0), ahead = Number(q.get('ahead') ?? 30); return { x: about.x + c * right + n * ahead, z: about.z - n * right + c * ahead, yaw: about.yaw + Math.PI + (Number(q.get('yaw') ?? 0) * Math.PI) / 180 }; },
-    men: () => [...l.people.map((p) => ({ unit: p.look, x: p.x, z: p.z, yaw: p.yaw })), ...l.posts.slice(0, 8).map((p) => ({ unit: 'guard', x: p.x, z: p.z, yaw: p.yaw })), ...l.foes.filter((f) => (f.steps ? now!.state.ready! >= f.steps[0] && now!.state.ready! <= f.steps[1] : f.from <= Number(s.get('alert') ?? 0))).map((f) => { const e = ENEMIES[(f.role === 'captain' ? captainOf(node) : foeFor(f.role, 12, Math.abs(f.x * 7.3) % 1)) as EnemyId]!; return { unit: e.id, x: f.x, z: f.z, yaw: f.yaw }; })],
+    men: () => [...l.people.map((p) => ({ unit: p.look, x: p.x, z: p.z, yaw: p.yaw })), ...l.posts.slice(0, 8).map((p, i) => ({ unit: `${SOLDIER_BODIES[i % SOLDIER_BODIES.length]}(ours/${Number(s.get('arms') ?? i % 3)})`, x: p.x, z: p.z, yaw: p.yaw })), ...l.foes.filter((f) => (f.steps ? now!.state.ready! >= f.steps[0] && now!.state.ready! <= f.steps[1] : f.from <= Number(s.get('alert') ?? 0))).map((f) => { const e = ENEMIES[(f.role === 'captain' ? captainOf(node) : foeFor(f.role, 12, Math.abs(f.x * 7.3) % 1)) as EnemyId]!; return { unit: e.id, x: f.x, z: f.z, yaw: f.yaw }; })],
   };
 }

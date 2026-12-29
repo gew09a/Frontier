@@ -8,7 +8,7 @@ import type { RealmId } from '../realm/ids.ts';
 import { VALE_ENEMIES, VALE_ENEMY_ABILITIES, type ValeEnemyId } from './valeEnemies.ts';
 export { VALE_ENEMIES };
 import { HOST_ABILITIES, HOST_ENEMIES, type HostId } from '../war/people.ts';
-import { FRONT_ENEMIES, type FrontFoeId } from '../frontline/foes.ts';
+import { FRONT_ABILITY_NAMES, FRONT_ENEMIES, type FrontFoeId } from '../frontline/foes.ts';
 import { FRONT_OUTLAWS } from '../frontline/tales/outlaws.ts';
 import { FRONT_BEASTS } from '../frontline/gear/beasts.ts';
 import { TROUBLE_FOES } from '../frontline/incidents/foes.ts';
@@ -112,7 +112,7 @@ const abilityList: EnemyAbilityDef[] = [
 export const ENEMY_ABILITIES: Readonly<Record<string, EnemyAbilityDef>> = Object.fromEntries([
   ...abilityList, ...VALE_ENEMY_ABILITIES, ...PIECES_BUILT.flatMap((d) => d.abilities), ...Object.entries(REALM_ABILITIES).map(([id, a]): EnemyAbilityDef => ({ ...a, id, desc: '' })), ...BOOKS.flatMap((b) => Object.values(b.abilities)),
   ...HOST_ABILITIES, ...CALL_ABILITIES,
-].map((a) => [a.id, a]));
+].map((a) => [a.id, !AT_HOME && Object.hasOwn(FRONT_ABILITY_NAMES, a.id) ? { ...a, name: FRONT_ABILITY_NAMES[a.id]! } : a]));
 
 export const ENEMIES: Readonly<Record<EnemyId, EnemyDef>> = {
   skirmisher: {

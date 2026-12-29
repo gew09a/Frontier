@@ -106,4 +106,11 @@ describe('what people wear', () => {
     expect(other!.looks).toEqual([old, now]);
     expect(me!.looks).toHaveLength(1);
   });
+  it('makes whoever does not dress piece by piece anew in what he has been given, and nobody else', () => {
+    const { actors, state, dressed } = stage([]), someone = (id: number, gear?: Record<string, string>): EntityFull => ({ id, k: 'npc', d: 'ours.spear', n: 'Wat', lvl: 1, x: id - 7, z: -6, h: 0, yaw: 0, hp: 1, mhp: 1, st: 'idle', tgt: null, cast: null, auras: [], spd: 0, ...(gear ? { gear } : {}) });
+    state.enter(someone(7, { kit: 'ours/0' }), 0, 0); state.enter(someone(8), 0, 0); for (let i = 0; i < 6; i++) actors.update(DT);
+    const was = state.entities.get(7)!.view, other = state.entities.get(8)!.view, made = dressed.length; expect(dressed.some((d) => (d.looks[0] as { kit?: string } | undefined)?.kit === 'ours/0')).toBe(true); expect(was).toBeTruthy();
+    state.entities.get(7)!.net.gear = { kit: 'ours/2' }; for (let i = 0; i < 4; i++) actors.update(DT);
+    expect(dressed).toHaveLength(made + 1); expect(dressed.at(-1)!.looks).toEqual([{ kit: 'ours/2' }]); expect(state.entities.get(7)!.view).not.toBe(was); expect(state.entities.get(8)!.view).toBe(other);
+  });
 });

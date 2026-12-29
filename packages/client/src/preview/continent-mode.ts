@@ -21,7 +21,7 @@ import { simulate, spawnUnit } from './simulate.ts';
 
 /**
  * The continent, seen as in the game or from the air.
- *   ?mode=continent&x=&z=[&at=<region or site>][&yaw=deg][&d=8][&h=3.3][&pitch=-9][&t=0.5][&fov=58][&hero=warrior|0][&fronts=silkfall,…: the door of a dungeon at its site, built or not][&foes=wolf,…[&off=8,16,25][&alike=1]][&land=practice][&alone=1][&detail=112][&slow=1][&low=1][&level=0..3][&rain=1,1,1]
+ *   ?mode=continent&x=&z=[&at=<region or site>][&yaw=deg][&d=8][&h=3.3][&pitch=-9][&t=0.5][&fov=58][&hero=warrior|0][&fronts=silkfall,…: the door of a dungeon at its site, built or not][&foes=wolf,…[&off=8,16,25][&alike=1]][&row=ours.spear(ours/1),…: side by side, `gap` metres apart, `far` metres before the hero][&row2=…][&land=practice][&alone=1][&detail=112][&slow=1][&low=1][&level=0..3][&rain=1,1,1]
  * &city=<x>,<z>,<stage>: a settlement, and the view relative to its square; see city-mode.ts
  * &hold=<kind>[,free|host[,strength]]: a hold of the Host's at &at or &x=&z=, and the view relative to it; see hold-look.ts
  * &node=n0,front,1: a node of the second world (with &world=frontline), and the view relative to its banner; see front-look.ts
@@ -71,6 +71,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     if (hero !== '0') { put(hero, x, z, yaw); updateSeeThrough(camera, x, y, z, 1); } else updateSeeThrough(camera, x, y, z, 0);
     if (hold && s.get('men') !== '0') for (const m of hold.men()) put(m.unit, m.x, m.z, m.yaw);
     for (const id of (s.get('fronts') ?? '').split(',').filter(Boolean)) { const f = siteById(id) ?? (isDungeon(id) ? doorPlace(id) : undefined); if (f) put(`door_${id}`, f.x, f.z, f.yaw); }
+    for (const [q, far, up] of [['row', 'far', 0], ['row2', 'far2', 0]] as const) if (s.has(q)) { const l = s.get(q)!.split(','), gap = Number(s.get('gap') ?? 1.7) * (q === 'row2' ? Number(s.get('wide') ?? 1) : 1), d0 = Number(s.get(far) ?? 8) + up; l.forEach((u, i) => { const a = (i - (l.length - 1) / 2) * gap; put(u, x + dx * d0 + dz * a, z + dz * d0 - dx * a, yaw + Math.PI + 0.35); }); }
     const off = (s.get('off') ?? '8,16,25').split(',').map(Number);
     if (s.has('foes')) s.get('foes')!.split(',').forEach((u, i) => put(u, x + dx * off[i % off.length]! + dz * (i % 3 - 1) * off[i % off.length]! * 0.22, z + dz * off[i % off.length]! - dx * (i % 3 - 1) * off[i % off.length]! * 0.22, yaw + Math.PI * (i % 2 ? 0.55 : 1.2)));
     focus.set(x, h > 20 ? camera.position.y - 2 : y, z);

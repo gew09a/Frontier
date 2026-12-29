@@ -1,4 +1,4 @@
-import { NO_ARMOURY, betterIn, dressed, type NodeId } from '@frontier/shared/frontline';
+import { NO_ARMOURY, betterIn, dressed, wornIn, type NodeId } from '@frontier/shared/frontline';
 import { act } from './run.ts';
 import type { FrontWar, Soldier } from './state.ts';
 
@@ -8,6 +8,8 @@ const FROM = (f: FrontWar, s: Soldier): NodeId | null => s.node ?? (s.squad === 
 export function dressSoldiers(f: FrontWar, node: NodeId): void {
   const men = [...f.soldiers.values()].filter((s) => FROM(f, s) === node).sort((a, b) => Number(a.squad === null) - Number(b.squad === null)), grades = dressed(f.war.nodes[node].armoury ?? NO_ARMOURY, men.length);
   men.forEach((s, i) => { s.strong = betterIn(grades[i]!); });
+  // And one sees it on them.
+  let i = 0; const on = new Map(men.map((s) => [s, wornIn(grades[i++]!)])); for (const [id, s] of f.soldiers) { const w = on.get(s), e = w && f.zone.npcs.get(id); if (e && e.worn !== w) e.worn = w; }
 }
 /** Written down in pieces: every one of them is a save. */
 const EVERY_MS = 30_000;

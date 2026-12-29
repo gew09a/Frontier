@@ -11,6 +11,9 @@ import type { NodeDef } from './types.ts';
 export type FrontFoeId = `front:${string}`;
 const HIDE = '#7a4f34', BONE = '#cfc4a8', RED = '#7d2a20', SOOT = '#2e2a2a';
 
+/** What they have learned from nobody: blows of the old Host by the names they have over here, where whoever shoots has a sling. */
+export const FRONT_ABILITY_NAMES: Readonly<Record<string, string>> = { h_quarrel: 'Slingstone' };
+
 const RANKS: Readonly<Record<string, EnemyDraft>> = {
   spear: { name: 'Vhar Spear', kind: 'fighter', level: 12, body: 'skirmisher', scale: 1.08, tint: [HIDE, 0.35], abilities: ['e_lunge'], hide: 'leather', carries: 'raider' },
   axe: { name: 'Vhar Axe', kind: 'fighter', level: 12, body: 'skirmisher', scale: 1.14, tint: [RED, 0.3], abilities: ['e_sweeping_blade'], hide: 'leather', carries: 'raider' },
