@@ -25,7 +25,9 @@ export interface PersonRow {
   /** What he says instead, `after` included, as the war goes (mood.ts). */ says?: Moods;
 }
 interface Home { node: NodeId; in: Spot; out: Spot | null; board: boolean }
-const homes = new Map<string, Home>();
+const homes = new Map<string, Home>(), ofWar = new Set<string>();
+/** What he says changes with the war (mood.ts): whoever comes back wants to hear that first. */
+export const speaksOfWar = (id: string): boolean => ofWar.has(id);
 const nodeDef = (id: NodeId): NodeDef => FRONT_PLAN.nodes.find((n) => n.id === id)!;
 
 /** `right` and `ahead` of a spot, in metres, for somebody who looks the way it does. */
@@ -47,6 +49,7 @@ export function lookout(id: NodeId): Spot {
 export function settleIn(rows: readonly PersonRow[]): PersonDef[] {
   return rows.map(({ node, at, shift, scout, leads: _leads, says, ...r }) => {
     const d = nodeDef(node), spot = (): Spot => spotOf(r.id, frontNow());
+    if (says) ofWar.add(r.id);
     const inside = typeof at === 'string' ? CORNERS[at](d) : at;
     homes.set(r.id, { node, in: shift ? by(inside, shift[0], shift[1]) : inside, out: scout ? lookout(node) : null, board: r.board ?? false });
     return Object.defineProperties({ ...r, area: placeId(node) } as unknown as PersonDef, { x: { get: () => spot().x, enumerable: true }, z: { get: () => spot().z, enumerable: true }, yaw: { get: () => spot().yaw, enumerable: true },

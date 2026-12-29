@@ -42,6 +42,9 @@ They run by the code of the Aldermark (`server/src/world/vale/tales.ts`, `realm/
 | One land: who has a name there, what they want, in their words | a folder like `shore/`, one `LandBook`, a line in `index.ts`. The ids of its nodes stand in `shore/nodes.ts` and nowhere else |
 | From theirs to ours, for every node of every land | `chain.ts`: somebody sends one there, camps, captain and banner, wagons, a wall, and what comes out when the army has gone. Words of a node's own in the book (`words`), else those for its kind of place (`common/places.ts`), else those for everywhere (`common/chain.ts`). Nobody written down: a lookout and a steward are made up |
 | War boards | `work.ts`: templates (tears, dens and ruins beside a place among them, under the names of `incidents/names.ts`), and for each a reason why it hangs there just now (`REASON`); three at a time, others every hour. Words in `common/notices.ts` |
+| One quest for each thing one can do besides fighting, or would walk past: horn, goods, building, spare gear, workshop, hall, tear, cache, old beast, mark | `shore/firsts.ts`. A new thing to do in the game wants one there |
+| What leads on after the sixth page: the captain's white map | `shore/thread.ts`. No numbers, nobody has to; each piece asks only how the war stands (`ours`, `least`, `theirs`), and where there is a choice any of them will do (`or`, `mark`, `ends`) |
+| How the war goes, in what people say when nobody wants anything of them | `mood.ts`: `lost`, `won`, `far`, `begun`, read off the land alone; whoever has `says` in his row speaks of it, with the name of the place, once before anything else. The camp at the portal is `shore/camp.ts` |
 | When a quest is told, what the land has done of it already, when it is over | `told.ts`, pure; it is handed how things stand (`view.ts`, the same on both sides of the wire) |
 
 Rules that hold for all of them, and are tested (`server/test/frontTales.test.ts` plays every one):
@@ -50,9 +53,12 @@ Rules that hold for all of them, and are tested (`server/test/frontTales.test.ts
 - What somebody else has done counts: a camp that lies in ashes is broken. `fresh: true` where it should not.
 - What came before a quest need not be done if the war has made it impossible: whoever comes late begins with the first two pages and goes on where the front is.
 - Nothing hangs on a board for whoever has not done the land's `first`.
+- What only he himself can have done (`horn`, `cache`, `rare`, `mark`) is read off him once a second (`hisOwn` in `part.ts`), so it counts however he came by it. `made` with a `plot` counts only at the bench of that place.
+- `leads`: the arrow has him do first what there is within 300 m, then this. `aside`: never the arrow. Whatever is `hard` in `firsts.ts` is `aside`.
+- Whoever stands at the portal stands on free ground however far it has grown, and nobody within reach of him answers F in his place.
 - No levels in a text, no compass word without a look at the map, at most 48 words to a `text`.
 
-**A new land** needs nothing: it has a lookout, a steward, six quests and a board at every node as soon as it is in the list of lands (The Larder has 29 quests and 100 pieces of work that way). Whoever wants to write about it makes a folder like `shore/` and puts its book into `WRITTEN` in `index.ts`.
+**A new land** needs nothing: it has a lookout, a steward, six quests and a board at every node as soon as it is in the list of lands (a test plays one with an empty book). Whoever wants to write about it makes a folder like `larder/`, the smaller of the two, and puts its book into `WRITTEN` in `index.ts`. The step by which one comes into a land may be written out in its book (`own`, `go_0`), so that the road there is part of it.
 
 `tests/bots/frontPages.ts` plays the captain's orders, or the quests of any node of the shore, with real fights, and says how long it took.
 

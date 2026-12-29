@@ -165,8 +165,8 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [{ t: 'explore', area: place(SEAT, '_mark'), r: 14, label: 'Look at the chair' }],
   }),
   quest(SEAT, 'under_it', {
-    name: 'The Ones Who Do Not Look Up', giver: 'shore:cyril', open: AT_PEACE, keep: AT_PEACE, deeds: 120, goods: { [frontMaterial('metal', 3, COUNTRY[SEAT]).id]: 2 },
-    text: 'I have to stand still for a long time and look up. It\'s the only way to measure it. Now the wolves in the old camp have noticed that there\'s a man here who stands still and looks up.\n\nFour of them. I\'d do it myself, but I\'d lose my place.',
+    name: 'The Ones Who Do Not Look Up', giver: 'shore:cyril', open: AT_PEACE, keep: AT_PEACE, deeds: 120, goods: { [frontMaterial('metal', 2, COUNTRY[SEAT]).id]: 6 },
+    text: 'I have to stand still for a long time and look up. How else would one measure it? Now the wolves in the old camp have noticed that somebody here stands still and looks up.\n\nFour of them. I\'d do it myself, but I\'d lose my place.',
     wait: 'They sneak up when I\'ve got my eye to the glass. I can hear them being quiet.',
     done: 'Thank you. I\'ve finished, too. It\'s nine hundred paces long, and it weighs nothing at all.\n\nOne of those can\'t be right. I\'d so hoped that it\'d be the first.',
     goals: [{ t: 'kill', enemies: WOLVES, count: 4, label: 'Wolves that watch Cyril Bunce', area: place(SEAT, '_camp0') }],

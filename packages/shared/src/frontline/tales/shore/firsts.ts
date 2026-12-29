@@ -24,7 +24,7 @@ export const firsts = ({ quest }: Pen): readonly TaleDef[] => [
     text: 'They\'ll load whatever\'s there, and there isn\'t much there. Two wagons, and one of them I could fill with lists.\n\nIron, oak, hides, whatever you\'ve picked up. Bring it to the stores. The more there is, the sooner they\'re off.',
     wait: 'It takes four of the simple stuff to be worth carrying in. Of the good stuff, fewer. I weigh it in my head.',
     done: 'I\'ve crossed out NONE and written SOME. That\'s the first time one of my lists has got better.\n\nIt won\'t last. But I\'ve seen it.',
-    goals: [war('give', THRESHOLD, 'Bring something for the stores at the portal', 2)],
+    goals: [war('give', THRESHOLD, 'Bring something for the stores at the portal')],
   }),
   // ── Gull Stair, as it grows ──
   quest(STAIR, 'hammer', {

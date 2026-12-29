@@ -10,7 +10,7 @@ import type { FrontWar } from '../src/world/frontline/war/state.ts';
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
 const load = async () => ({
   s: await import('@frontier/shared'), f: await import('@frontier/shared/frontline'), land: await import('../src/world/land.ts'), world: await import('../src/sim/world.ts'), tele: await import('../src/sim/teleport.ts'), death: await import('../src/sim/combat/death.ts'),
-  inter: await import('../src/world/interact.ts'), talk: await import('../src/world/vale/talk.ts'), tales: await import('../src/world/vale/tales.ts'), gather: await import('../src/world/crafts/gather.ts'), halls: await import('../src/world/frontline/halls/state.ts'), part: await import('../src/world/frontline/halls/part.ts'), st: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), dev: await import('../src/dev/frontCommands.ts'), made: await import('../src/world/crafts/make.ts'), horn: await import('../src/world/frontline/war/horn.ts'), caches: await import('../src/world/frontline/incidents/caches.ts'), boxes: await import('../../shared/src/realm/boxes.ts'), trouble: await import('../src/world/frontline/incidents/state.ts'), begin: await import('../src/world/frontline/incidents/run.ts'), ent: await import('../src/sim/entities.ts'), zone: await import('../src/sim/zone.ts'),
+  inter: await import('../src/world/interact.ts'), talk: await import('../src/world/vale/talk.ts'), tales: await import('../src/world/vale/tales.ts'), gather: await import('../src/world/crafts/gather.ts'), halls: await import('../src/world/frontline/halls/state.ts'), part: await import('../src/world/frontline/halls/part.ts'), st: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), dev: await import('../src/dev/frontCommands.ts'), made: await import('../src/world/crafts/make.ts'), horn: await import('../src/world/frontline/war/horn.ts'), hands: await import('../src/world/frontline/war/hands.ts'), wild: await import('../src/world/frontline/gear/wild.ts'), caches: await import('../src/world/frontline/incidents/caches.ts'), boxes: await import('../../shared/src/realm/boxes.ts'), trouble: await import('../src/world/frontline/incidents/state.ts'), begin: await import('../src/world/frontline/incidents/run.ts'), ent: await import('../src/sim/entities.ts'), zone: await import('../src/sim/zone.ts'),
 });
 let m: Awaited<ReturnType<typeof load>>;
 beforeAll(async () => { m = await load(); m.land.installRealLand(); }, 120_000);
@@ -147,13 +147,17 @@ describe('every quest there is', () => {
   });
 
   it('speaks of the war as it stands: nothing yet, a place of ours, one further in, the High Seat, and one that is lost', () => {
-    const g = game(), said = (id: string): string => m.s.PEOPLE[id as keyof typeof m.s.PEOPLE]!.lines[0]!, who = 'shore:hanna', first = said(who), heard = new Set([first]);
+    const g = game(), said = (id: string): string => m.s.PEOPLE[id as keyof typeof m.s.PEOPLE]!.lines[0]!, who: string = 'shore:hanna', first = said(who), heard = new Set([first]);
     const stands = (id: string, to: string): void => { node(g, id as NodeId, 'phase', to); g.step(1200); };
     stands('shore.1', 'front'); expect(said(who)).toContain('Gull Stair'); heard.add(said(who));
     stands('shore.3', 'front'); expect(said(who)).toContain('The Bellows'); heard.add(said(who));
     stands('shore.8', 'front'); expect(said('front:captain')).toContain('that road behind it'); heard.add(said(who));
     g.f.war.nodes['shore.3'].plots = { board: 1 }; stands('shore.3', 'enemy'); expect(said(who)).toContain('for the Bellows'); expect(said('front:captain')).toContain('We have lost the Bellows'); heard.add(said(who));
     expect(heard.size).toBe(5);
+    // Whoever has seen something of the land is told of rare things as well, but not before he has heard the news.
+    g.p.self.xp = m.f.deedsFor(8); const d = m.s.PEOPLE[who as keyof typeof m.s.PEOPLE]!; g.to(d.x + 1.2, d.z + 0.8); const her = () => [...g.zone.npcs.values()].find((e) => e.person?.id === who); expect(g.until(() => her() !== undefined, 15_000)).toBe(true);
+    const ask = (): string => { g.p.outbox.length = 0; m.inter.interact(g.zone, g.p, her()!.id, g.zone.now); const o = g.p.outbox.find((q) => q.t === 'talk'); return o?.t === 'talk' ? o.text : ''; };
+    expect(d.lines).toContain(ask()); expect(d.lines).not.toContain(ask()); expect(d.lines).toContain(ask());
     for (const p of m.f.FRONT_PEOPLE) for (const l of p.lines) expect(l, p.name).not.toMatch(/[{}]/);
   });
 
@@ -273,5 +277,33 @@ describe('the first forty minutes', () => {
     expect(m.tales.isReady(m.tales.findTale(g.p, camps.id)!)).toBe(true);
     // Rook has got up and stands beside the banner; that is where one hands it in.
     meet(g, camps.ender as string); m.talk.taleAction(g.zone, g.p, 'turnin', camps.id); expect(g.p.tales.done).toContain(camps.id);
+  }, 240_000);
+});
+
+describe('what one really does', () => {
+  const thing = (g: Game, job: string, id: string): NpcEntity => { const find = (): NpcEntity | undefined => [...g.zone.npcs.values()].find((e) => { const r = m.st.roleOf(e); return r?.job === job && r.node === id; }); expect(g.until(() => find() !== undefined, 10_000), `${job} of ${id}`).toBe(true); return find()!; };
+  const beside = (g: Game, e: NpcEntity): void => { g.to(e.move.x, e.move.z + 0.8); g.step(300); }, ready = (g: Game, id: string): boolean => m.tales.isReady(m.tales.findTale(g.p, id)!);
+  const ours = (g: Game, id: string, more: object): void => { node(g, id as NodeId, 'phase', 'front'); Object.assign(g.f.war.nodes[id as NodeId], { growth: 2, garrison: 9 }, more); g.step(1200); };
+
+  it('counts: goods, a hammer, spare gear, the horn', () => {
+    const g = game(), home = m.f.FRONT_HOME, stair = 'shore.1', d = m.f.nodeOf(g.f.plan, stair as NodeId);
+    m.tales.setTale(g.p, 'tale:shore:crates', 'active'); g.to(home.yard.x, home.yard.z); beside(g, thing(g, 'yard', home.id));
+    g.p.inv = { ...g.p.inv, goods: { ...g.p.inv.goods, strand_iron: 9 } }; m.hands.askedOf(g.zone, g.p, { t: 'front', do: 'give', npc: thing(g, 'yard', home.id).id, id: 'strand_iron', n: 9 }); g.step(200); expect(ready(g, 'tale:shore:crates')).toBe(true);
+    ours(g, stair, { growth: 1, plots: { board: 1, shrine: 1 }, goods: { timber: 30 } }); m.tales.setTale(g.p, 'tale:shore:hammer', 'active'); g.step(1200);
+    const at = g.wire('tale:shore:hammer')!.goals[0]!; g.to(at.x, at.z); const plot = thing(g, 'plot', stair); expect(Math.hypot(plot.move.x - at.x, plot.move.z - at.z)).toBeLessThan(8);
+    beside(g, plot); m.inter.interact(g.zone, g.p, plot.id, g.zone.now); expect(g.until(() => ready(g, 'tale:shore:hammer'), 90_000)).toBe(true);
+    ours(g, stair, { plots: { board: 1, shrine: 1, palisade: 1, barracks: 1 } }); m.tales.setTale(g.p, 'tale:shore:spare', 'active'); g.to(d.banner.x, d.banner.z); g.step(1500);
+    const to = g.wire('tale:shore:spare')!.goals[0]!; g.to(to.x, to.z); const men = thing(g, 'barracks', stair); expect(Math.hypot(men.move.x - to.x, men.move.z - to.z)).toBeLessThan(9);
+    beside(g, men); g.p.inv = { ...g.p.inv, bag: [m.s.rollItem('sword', 13, 'uncommon', m.s.mulberry32(4), 'old_one')] }; m.hands.askedOf(g.zone, g.p, { t: 'front', do: 'spare', npc: men.id, uid: 'old_one' }); g.step(200); expect(ready(g, 'tale:shore:spare')).toBe(true);
+    m.tales.setTale(g.p, 'tale:shore:horn', 'active'); g.step(1200); expect(ready(g, 'tale:shore:horn')).toBe(false); m.hands.askedOf(g.zone, g.p, { t: 'front', do: 'horn' } as never); g.step(1200); expect(ready(g, 'tale:shore:horn')).toBe(true);
+  }, 240_000);
+
+  it('leads to the old beast wherever it is this hour, and into its den when it has gone home', () => {
+    const g = game(), id = 'tale:shore:red_crown', who = 'front:old_red_crown', lair = (): { x: number; z: number } | null => m.wild.whereOld(g.zone, who), at = () => g.wire(id)!.goals[0]!;
+    m.tales.setTale(g.p, id, 'active'); g.step(1500); expect(lair()).not.toBeNull(); expect(Math.hypot(at().x - lair()!.x, at().z - lair()!.z)).toBeLessThan(2);
+    g.to(lair()!.x + 9, lair()!.z); const him = () => [...g.zone.enemies.values()].find((e) => e.def.id === who && e.state !== 'dead'); expect(g.until(() => him() !== undefined, 12_000)).toBe(true);
+    node(g, 'shore.5' as NodeId, 'phase', 'front'); m.begin.doTrouble(m.trouble.troubleIn(g.zone)!, { t: 'open', kind: 'den', place: 'w_den_grass', stage: 0, by: 'master' }); g.step(7000);
+    const den = g.f.plan.wilds.find((w) => w.id === 'w_den_grass')!; expect(Math.hypot(at().x - den.x, at().z - den.z)).toBeLessThan(2);
+    const e = him()!; e.credit.add(g.p.id); m.death.die(g.zone, e, g.p.id); g.step(200); expect(ready(g, id)).toBe(true);
   }, 240_000);
 });

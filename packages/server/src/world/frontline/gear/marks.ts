@@ -1,5 +1,5 @@
-import { WORLD_ABILITIES, hashString, type ClientMsg, type PersonDef, type Rng } from '@frontier/shared';
-import { BEST_STUFF, MARKS, MARK_FAILS, RARES, bestBill, loreKey, loreOf, markOfStuff, markProblem, rankOf, raresOn, whereRare, withMark, withoutMark, type MarkDef } from '@frontier/shared/frontline';
+import { PEOPLE, WORLD_ABILITIES, hashString, type ClientMsg, type PersonDef, type Rng } from '@frontier/shared';
+import { BEST_STUFF, MARKS, MARK_FAILS, RARES, bestBill, loreKey, loreOf, markOfStuff, markProblem, rankOf, raresOn, speaksOfWar, whereRare, withMark, withoutMark, type MarkDef } from '@frontier/shared/frontline';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { recalcStats } from '../../../sim/combat/progression.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
@@ -85,9 +85,13 @@ export function runMarks(zone: Zone): void {
 /** From this rank on people talk to him of more than what is to be done today. */
 const HEARS_FROM = 3, HOUR_MS = 3_600_000;
 const heard = new WeakMap<PlayerEntity, Map<string, number>>();
+/** What each of them has last told him of the war. */
+const heardOfWar = new WeakMap<PlayerEntity, Map<string, string>>();
 /** What somebody says who has nothing for him to do, or what is scratched into a board: now and then it is about a rare thing. Each of them knows one an hour. Null: small talk. */
 export function hearsay(p: PlayerEntity, d: Pick<PersonDef, 'id' | 'board'>, now: number, land?: string): string | null {
   if (!p.front || rankOf(p.self.xp) < HEARS_FROM) return null;
+  // First how the war goes, if he has not heard that from this one yet; the next time he asks, where rare things are.
+  if (speaksOfWar(d.id)) { let last = heardOfWar.get(p); if (!last) heardOfWar.set(p, last = new Map()); const news = PEOPLE[d.id].lines[0]!; if (last.get(d.id) !== news) { last.set(d.id, news); return null; } }
   let mine = heard.get(p);
   if (!mine) heard.set(p, mine = new Map());
   if (now - (mine.get(d.id) ?? -Infinity) < HOUR_MS) return null;
