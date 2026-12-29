@@ -9,7 +9,7 @@ import type { GameDebug } from '../../packages/client/src/debug/types.ts';
  * What a great battle costs a page: one player in the second world, hundreds of soldiers before him, all of them moving. Times are those of our own
  * code on this machine's processor (nothing is painted but the pictures that are kept, see e2e/eyesShut.js); calls and triangles are what a graphics
  * card would be asked for.
- *   npx tsx tests/bots/battlePage.ts [--foes=100,200,300] [--how=stand,come] [--graphics=auto,potato] [--size=1280x720] [--profile] [--out=/tmp/battle] [--port=5480] [--keep]
+ *   npx tsx tests/bots/battlePage.ts [--foes=100,200,300] [--how=stand,come] [--graphics=auto,potato] [--size=1280x720] [--settle=30] [--profile] [--shots: pictures; they take the painter seconds and what is measured after one of them is worth nothing] [--out=/tmp/battle] [--port=5480] [--keep]
  */
 const arg = (name: string, or: string): string => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? or, has = (name: string): boolean => process.argv.includes(`--${name}`);
 const ROOT = fileURLToPath(new URL('../..', import.meta.url)), OUT = arg('out', '/tmp/battle'), PORT = Number(arg('port', '5480')), GAME = PORT + 1, DIST = `${OUT}/dist`, [W = 1280, H = 720] = arg('size', '1280x720').split('x').map(Number), wait = (ms: number): Promise<void> => new Promise((r) => { setTimeout(r, ms); });
@@ -46,7 +46,8 @@ try {
     await dev(page, { k: 'god', on: true }); await dev(page, { k: 'teleport', x: at[0]!, z: at[1]! }); await wait(6000);
     await page.evaluate(() => { (window as unknown as { __blind(on: boolean): void }).__blind(true); window.__GAME_DEBUG__!.look(Math.PI, 0.2); });
     await page.waitForFunction(() => !document.querySelector('.cover:not([hidden])'), null, { timeout: 60_000 });
-    await wait(9000);
+    // Until everybody who lives here has been made beforehand (game/larder.ts): nobody measures that.
+    await wait(Number(arg('settle', '30')) * 1000);
     // How quick this machine is today: the same small piece of work, the best of nine. Times of two runs are only to be compared through this.
     const yard = await page.evaluate(() => { let best = Infinity; for (let r = 0; r < 9; r++) { const t = performance.now(), m = new Map<number, number>(); let s = 0; for (let i = 0; i < 60_000; i++) { m.set(i % 977, i); s += Math.atan2(i, s + 1) * (m.get((i * 7) % 977) ?? 1); } best = Math.min(best, performance.now() - t + (s === 0.5 ? 1 : 0)); } return best; });
     console.log(`yard ${yard.toFixed(2)} ms`);

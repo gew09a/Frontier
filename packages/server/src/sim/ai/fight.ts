@@ -59,10 +59,10 @@ function roundOf(zone: Zone, foe: PlayerEntity, r: number): Round {
 function ringBearing(zone: Zone, e: EnemyEntity, foe: PlayerEntity, ring: number): number {
   const mine = yawTo(foe, e);
   let shift = 0;
-  const { who, yaw, d2 } = roundOf(zone, foe, ring + 3), r2 = (ring + 3) ** 2;
+  const { who, yaw, d2 } = roundOf(zone, foe, ring + 3), r2 = (ring + 3) ** 2, /** Where they stand in rows only those of his own mind him. */ rows = zone.front !== null && who.length > FIRST_ROW;
   for (let i = 0; i < who.length; i++) {
     const o = who[i]!;
-    if (o === e || o.target !== foe.id || o.state === 'dead' || d2[i]! > r2) continue;
+    if (o === e || o.target !== foe.id || o.state === 'dead' || d2[i]! > r2 || (rows && Math.abs(Math.sqrt(d2[i]!) - ring) > ROW_M * 0.6)) continue;
     const need = (e.radius + o.radius + ELBOW_ROOM) / Math.max(1, ring);
     let diff = mine - yaw[i]!;
     // Most of a throng is on another side of him: seen without working it out.
@@ -74,6 +74,28 @@ function ringBearing(zone: Zone, e: EnemyEntity, foe: PlayerEntity, ring: number
     shift += side * (need - Math.abs(diff));
   }
   return mine + Math.max(-0.9, Math.min(0.9, shift));
+}
+
+/**
+ * In a war there are more of them than there is room round one person. So many stand in the first row and strike; the others wait behind them, row
+ * after row, look at him and step up when somebody falls. Without it a hundred stood in one another's boots, and all hundred struck. Fewer than that
+ * on one never happens to notice it. Only for whoever fights hand to hand, and only in the second world.
+ */
+const FIRST_ROW = 7, ROW_M = 1.9, ROWS_M = 13, SHOULDERS_M = 1.8;
+const rowAt = (ring: number, row: number): number => ring + 0.5 + row * ROW_M;
+const strikes = (e: EnemyEntity): boolean => e.ai.state === 'attack' || e.ai.state === 'cast';
+function rowOf(ring: number, before: number): number { let row = 0; for (let room = FIRST_ROW; before >= room; room = Math.floor((2 * Math.PI * rowAt(ring, row)) / SHOULDERS_M)) { before -= room; row++; } return row; }
+/** How far from him somebody has to wait, or null: it is his turn. */
+function waitsAt(zone: Zone, e: EnemyEntity, foe: PlayerEntity, ring: number): number | null {
+  if (!zone.front) return null;
+  const { who, d2 } = roundOf(zone, foe, ROWS_M), mine = (e.move.x - foe.move.x) ** 2 + (e.move.z - foe.move.z) ** 2;
+  if (who.length <= FIRST_ROW || mine > ROWS_M * ROWS_M) { e.ai.row = 0; return null; }
+  // Whoever is at it stays at it, and of the others the nearest is the next: nobody is pushed out of his place by somebody who has come up beside him.
+  let before = 0; const at = strikes(e);
+  for (let i = 0; i < who.length; i++) { const o = who[i]!; if (o === e || o.target !== foe.id || o.state === 'dead' || isRanged(o)) continue; const his = strikes(o); if (his !== at ? his : d2[i]! < mine || (d2[i]! === mine && o.id < e.id)) before++; }
+  // He steps up as soon as there is room, and back only when there are two too many: or the rows would never come to rest.
+  const { ai } = e, now = rowOf(ring, before); ai.row = now > ai.row ? Math.max(ai.row, rowOf(ring, before - 2)) : now;
+  return ai.row === 0 ? null : rowAt(ring, ai.row);
 }
 
 function walkTo(zone: Zone, e: EnemyEntity, x: number, z: number, pace: number): void {
@@ -171,7 +193,7 @@ export const chaseState: AiState = {
   tick(zone, e) {
     const foe = act(zone, e);
     if (typeof foe === 'string') return foe;
-    const reached = inPosition(zone, e, foe, STOP_SLACK);
+    const reached = inPosition(zone, e, foe, STOP_SLACK) && (isRanged(e) || waitsAt(zone, e, foe, e.def.preferredRange) === null);
     workUp(zone, e, foe, reached);
     if (reached) return 'attack';
     const { ai } = e;
@@ -181,7 +203,8 @@ export const chaseState: AiState = {
     else if (isRanged(e)) walkTo(zone, e, foe.move.x, foe.move.z, 1);
     else {
       // Far away run straight at the target; pick a place on the ring only when it matters.
-      const ring = e.def.preferredRange;
+      const ring = e.def.preferredRange, out = waitsAt(zone, e, foe, ring);
+      if (out !== null) { inRow(zone, e, foe, out); return null; }
       const b = distance(e, foe) < ring + 4 ? ringBearing(zone, e, foe, ring) : yawTo(foe, e);
       walkTo(zone, e, foe.move.x + Math.sin(b) * ring * 0.9, foe.move.z + Math.cos(b) * ring * 0.9, 1);
     }
@@ -189,6 +212,16 @@ export const chaseState: AiState = {
     return null;
   },
 };
+
+/** Behind those who are fighting him: he keeps his distance, makes room for the others of his row, and is not helpless while he waits. */
+function inRow(zone: Zone, e: EnemyEntity, foe: PlayerEntity, out: number): void {
+  const { ai } = e, d = distance(e, foe), mine = yawTo(foe, e), b = ringBearing(zone, e, foe, out);
+  ai.usefulAt = ai.reachedAt = zone.now;
+  if (d > out - 0.9 && d < out + 0.7 && Math.abs(b - mine) * out < 0.8) stopMoving(ai);
+  // Nobody goes through the row before him; he only draws back when it comes at him.
+  else walkTo(zone, e, foe.move.x + Math.sin(b) * out, foe.move.z + Math.cos(b) * out, d > out + 2 ? 1 : 0.45);
+  ai.lookYaw = ai.wishPace > 0.6 ? Math.atan2(ai.wishX, ai.wishZ) : yawTo(e, foe);
+}
 
 export const attackState: AiState = {
   enter(zone, e) {
@@ -199,7 +232,7 @@ export const attackState: AiState = {
   tick(zone, e) {
     const foe = act(zone, e);
     if (typeof foe === 'string') return foe;
-    if (!inPosition(zone, e, foe, GO_SLACK)) return 'chase';
+    if (!inPosition(zone, e, foe, GO_SLACK) || (!isRanged(e) && waitsAt(zone, e, foe, e.def.preferredRange) !== null)) return 'chase';
     workUp(zone, e, foe, true);
     if (isRanged(e) && !inTown(zone, foe.move.x, foe.move.z)) e.ai.usefulAt = zone.now;
     e.ai.lookYaw = yawTo(e, foe);

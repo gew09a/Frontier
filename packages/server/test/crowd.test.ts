@@ -78,3 +78,17 @@ test('when they have gone, or stand still, everybody is where he is', () => {
   expect(page.view.crowd).toBeNull(); expect(THRONG.until).toBeLessThan(THRONG.from);
   for (const e of armyOf(a.zone)) { const k = page.known.get(e.id)!; expect([k.x + 0, k.z + 0, k.yaw + 0]).toEqual([e.wire.x + 0, e.wire.z + 0, e.wire.yaw + 0]); }
 });
+
+test('in a war a hundred round one person stand in rows, and those behind wait their turn', () => {
+  const { a, page, army } = field(100, true); a.zone.front = { here: new Set() };
+  for (const e of army) { e.threat.entries.clear(); e.threat.target = null; e.threat.entries.set(page.me.id, 1); }
+  a.run(16_000); a.log.length = 0; a.run(6000);
+  const melee = army.filter((e) => e.def.preferredRange < 6), by = new Set(a.events('fire').filter((f) => f.target === page.me.id).map((f) => f.src)), apart = (p: { move: { x: number; z: number } }, q: { move: { x: number; z: number } }): number => Math.hypot(p.move.x - q.move.x, p.move.z - q.move.z);
+  expect(melee.length).toBeGreaterThan(50);
+  expect(melee.filter((e) => by.has(e.id)).length).toBeLessThan(24);
+  expect(melee.filter((e) => by.has(e.id)).length).toBeGreaterThan(5);
+  expect(melee.filter((e) => apart(e, page.me) < 3).length).toBeLessThan(16);
+  // And nobody stands in another's boots.
+  let pairs = 0; for (const e of melee) for (const o of melee) if (o.id > e.id && apart(e, o) < (e.radius + o.radius) * 0.6) pairs++;
+  expect(pairs).toBeLessThan(melee.length * 0.3);
+});
