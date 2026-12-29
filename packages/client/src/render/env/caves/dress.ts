@@ -13,6 +13,8 @@ export interface Dress {
   things: readonly Stood[];
   /** What the hill is made of. */
   rock: Rock;
+  /** The day before its mouth: how bright, and how far it comes in. Left out: as in the Underfold, whose porch goes round a bend at once. */
+  sun?: readonly [bright: number, reach: number];
   /** Daylight that comes down through a crack. */
   rays: readonly { x: number; z: number; s: number }[];
   /** Standing water: `under` the middle of the first mouth. */
@@ -73,7 +75,7 @@ function dressOf(d: DelveDef): Dress {
   }
   const { heart, side, second } = rooms;
   things.push({ make: () => flintHeap(seed), x: heart.x + s * heart.r * 0.55, z: heart.z + c * heart.r * 0.55 }, { make: () => flintHeap(seed + 1), x: heart.x + s * heart.r * 0.5 + c * 1.5, z: heart.z + c * heart.r * 0.5 - s * 1.5 }, low(heart.x + s * heart.r * 0.35 - c, heart.z + c * heart.r * 0.35 + s, seed), low(heart.x + s * heart.r * 0.35 + c * 2.2, heart.z + c * heart.r * 0.35 - s * 2.2, seed + 1), { make: () => picks(seed), x: side.x, z: side.z, yaw: seed }, { make: () => rubble(seed + 7), x: side.x + 1, z: side.z + 1.2, aside: true });
-  return { rock: ROCKS[delveById(d.id)?.nature ?? 'field'], things, rays: [{ x: second.x, z: second.z, s: 1.05 }], pools: p.pool ? [{ id: 'still', x: p.pool.x, z: p.pool.z, r: p.pool.r + 2.4, under: p.pool.under }] : [], beams: [] };
+  return { rock: ROCKS[delveById(d.id)?.nature ?? 'field'], sun: [1.35, 13], things, rays: [{ x: second.x, z: second.z, s: 1.05 }], pools: p.pool ? [{ id: 'still', x: p.pool.x, z: p.pool.z, r: p.pool.r + 2.4, under: p.pool.under }] : [], beams: [] };
 }
 const laid = new WeakMap<CaveDef, Dress>();
 export function dressFor(d: CaveDef): Dress {

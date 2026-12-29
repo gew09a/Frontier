@@ -88,7 +88,7 @@ function* raise(cave: Cave, land: (x: number, z: number) => number): Steps<Raise
     lamps.push({ x: x + a * Math.cos(yaw) + c * Math.sin(yaw), y: y + b, z: z - a * Math.sin(yaw) + c * Math.cos(yaw), r: WAX[0] * k, g: WAX[1] * k, b: WAX[2] * k, reach: s.glim.reach, flame: 0.6, room: ROOM });
   }
   // Daylight stands before every mouth and falls through every crack.
-  const suns: Lamp[] = [...out.map((m) => ({ x: m.x - Math.sin(m.yaw) * 4.5, y: caveFloor(cave.sheet, m.x, m.z) + 3.4, z: m.z - Math.cos(m.yaw) * 4.5, r: 2.7, g: 2.7, b: 2.7, reach: 26, flame: 0, room: ROOM })), ...dress.rays.map((r) => ({ x: r.x, y: caveFloor(cave.sheet, r.x, r.z) + 2.2, z: r.z, r: 2.5, g: 2.6, b: 2.75, reach: 19, flame: 0, room: ROOM }))];
+  const [bright, reach] = dress.sun ?? [2.7, 26], suns: Lamp[] = [...out.map((m) => ({ x: m.x - Math.sin(m.yaw) * 4.5, y: caveFloor(cave.sheet, m.x, m.z) + 3.4, z: m.z - Math.cos(m.yaw) * 4.5, r: bright, g: bright, b: bright, reach, flame: 0, room: ROOM })), ...dress.rays.map((r) => ({ x: r.x, y: caveFloor(cave.sheet, r.x, r.z) + 2.2, z: r.z, r: 2.5, g: 2.6, b: 2.75, reach: 19, flame: 0, room: ROOM }))];
   const light = yield* lightOver(lit, lamps, () => dress.rock.dusk), day = yield* lightOver(lit, suns, () => NONE);
   const skins = yield* shellSteps(cave, light, day, cave.mouths, land, dress.rock), rock = skins.map((geo) => { const m = new THREE.Mesh(geo, caveMaterial()); m.name = 'cave:rock'; m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); return m; });
   const done: THREE.BufferGeometry[] = [], M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), ONE = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0);
