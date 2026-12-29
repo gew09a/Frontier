@@ -117,7 +117,9 @@ const metas = new Map<string, Meta>();
 export function frontThingMeta(zone: Zone, _p: PlayerEntity, e: NpcEntity): Meta | null {
   const f = warIn(zone), r = roleOf(e);
   if (!f || !r) return null;
-  const work = r.job === 'yard' ? null : workAt(f, e, r), does = work && work.why === null, takes = !does && takesThings(f, r), talk = e.kind === 'npc' && e.state !== 'dead', key = `${r.job}|${does ? work.prompt : ''}|${takes}|${talk}|${e.kind}`;
+  // Whoever marches with somebody walks at his elbow the whole time: F is for what they have come for.
+  const marching = f.soldiers.get(e.id)?.squad != null;
+  const work = r.job === 'yard' ? null : workAt(f, e, r), does = work && work.why === null, takes = !does && takesThings(f, r), talk = e.kind === 'npc' && e.state !== 'dead' && !marching, key = `${r.job}|${does ? work.prompt : ''}|${takes}|${talk}|${e.kind}`;
   let m = metas.get(key);
   if (!m) {
     const use: InteractMeta['use'] = does ? 'work' : takes || talk ? 'talk' : null, meta: InteractMeta = { use, usable: use !== null, ms: does ? work.def.castMs : 0, quest: null, mark: null, ...(does ? { prompt: work.prompt } : takes ? { prompt: BRING[r.job] ?? 'Hand something in' } : {}), ...(e.kind === 'npc' ? { title: TITLES[r.job] ?? '' } : {}) };

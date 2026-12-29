@@ -24,3 +24,6 @@
 .win--depot { width: 430px; } .depot { display: grid; grid-template-columns: repeat(8, 45px); gap: 2.4px; justify-content: center; margin: 6px 0; } .depot .cell[hidden] { display: none; }
 .depot__say { font: 500 13.5px/1.35 var(--sans); margin: 2px 4px; } .depot__say:empty { display: none; }
 .depot .is-sure { outline: 2px solid #e0862a; outline-offset: -2px; animation: war-march .7s ease-in-out infinite; }
+/* A rank and what comes with it, the war's own news and the bell of a village come in the same breath here: each has its line, one under the other. */
+.is-front .top > .zone { position: static; }
+.is-front .lvup { margin-top: 22px; padding-top: 26px; } .is-front .lvup__title { left: -160px; right: -160px; top: -32px; font-size: 44px; white-space: nowrap; }
