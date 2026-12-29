@@ -11,7 +11,7 @@ export interface WorldDef {
   id: WorldId;
   /** On the start screen, and one line under it. */
   name: string; blurb: string;
-  /** What its land is called. */
+  /** What all of its land together is called: on the way from one place to another, and on the map. */
   land: string;
   /** Where people arrive: at the first of these sites of the land that is there, or on a spot of its own. */
   start: readonly string[]; at?: { readonly x: number; readonly z: number; readonly yaw: number };
@@ -23,5 +23,5 @@ export interface WorldDef {
 export const FRONT_COUNTRIES: readonly RegionDef[] = LANDS.flatMap((l) => l.countries).map((c) => ({ ...c, id: c.id as RegionId }));
 
 export const FRONTLINE: WorldDef = {
-  id: 'frontline', name: 'The Crossing', blurb: 'Our world is lost. This one is taken. Begins at the portal.', land: 'The Far Shore', start: [], at: FRONT_PLAN.start, countries: FRONT_COUNTRIES,
+  id: 'frontline', name: 'The Crossing', blurb: 'Our world is lost. This one is taken. Begins at the portal.', land: 'The Crossing', start: [], at: FRONT_PLAN.start, countries: FRONT_COUNTRIES,
 };
