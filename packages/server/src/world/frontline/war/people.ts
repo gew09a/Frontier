@@ -1,12 +1,12 @@
 import { CELL_M, hashString, resolveCollisions, type EnemyId } from '@frontier/shared';
-import { SOLDIER_BODIES, STREET, officerFor, quartersOf, streetsOf, foeFor, captainOf, landOf, layout, layoutBuilt, layoutKey, levelOf, muster, nextPlot, nodeOf, placeSize, seenOf, wornBy, wornIn, type NodeLayout, type NodeId } from '@frontier/shared/frontline';
+import { SOLDIER_BODIES, STREET, officerFor, quartersOf, streetsOf, foeFor, captainOf, landOf, layout, layoutBuilt, layoutKey, levelOf, muster, nextPlot, nodeOf, placeSize, seenOf, sizesOf, squadsOf, wornBy, wornIn, type NodeLayout, type NodeId } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
 import { createNpc } from '../../../sim/entities.ts';
 import { stir, type CellFigure, type CellSpawn, type LifeSource } from '../../../sim/regions.ts';
 import { nameOfPerson } from '../../settlements/people.ts';
 import { bellRings, goesHome } from './bell.ts';
 import { freshSoldier } from './soldiers.ts';
-import { inSquad, placeIn, squadSpots, squadsOf, type SquadSpot } from './squads.ts';
+import { inSquad, placeIn, squadSpots, type SquadSpot } from './squads.ts';
 import { giveWay, runForTheGate, stageKey, streetRoster } from './streets.ts';
 import { giveRole, luckOf, type FrontWar, type Role, type Site } from './state.ts';
 
@@ -88,24 +88,39 @@ function sort(f: FrontWar, s: Site): Sorted {
     into(out.spawns, x, z, { key, front: s.id, camp_: camp, man, enemy, worn: wornBy(f.plan, landOf(s.id), enemy, tier, s.wire.rdy ?? 0), x, z, level: captain ? levelOf(f.plan, s.id, tier, 'lord') : level, roam, respawnMs: role === 'folk' || role === 'dog' ? FOLK_BACK_MS : camp === 'captain' && !captain ? GUARD_BACK_MS : NEVER_MS, ...more, ...({ camp: pair }), ...(captain ? { captain: true as const } : {}) });
   };
   const size = placeSize(d), theirs = s.wire.phase === 'enemy', seed = hashString(d.seed);
-  /** A camp, a quarter or a stage: squads, each of them one pack, somewhere on its ground. Whoever has no room is not there to be seen. */
-  const squads = (men: readonly boolean[], at: readonly SquadSpot[], sizes: readonly number[], pack: number, put: (k: number, x: number, z: number, kind: ReturnType<typeof muster>[number], group: number, yaw: number) => void): void => men.forEach((alive, k) => {
-    if (!alive) return; const { squad, at: i } = inSquad(sizes, k), q = at[squad % Math.max(1, at.length)]; if (!q) return; const p = placeIn(q, i, sizes[squad]!); put(k, p.x, p.z, muster(tier, sizes[squad]!, false)[(i + squad) % sizes[squad]!]!, pack + squad, q.yaw);
+  /**
+   * A camp, a quarter or a stage: squads, each of them one pack. Within a place the layout has ground for every squad, with what it is about there (shared layouts/quarters.ts): they
+   * sleep, drill and work until somebody has woken them, and some walk a round. Where nobody has drawn any they find room for themselves.
+   */
+  interface Stands { x: number; z: number; yaw: number; habit?: FrontSpawn['habit']; route?: FrontSpawn['route'] }
+  interface Ground { sizes: readonly number[]; at(squad: number, i: number): Stands | null }
+  const calm = (s.wire.rdy ?? 0) === 0, ground = (key: string, men: number, led: boolean, c: { x: number; z: number; r: number }, hollow: number): Ground => {
+    const drawn = squadsOf(d, key, men, led);
+    if (drawn.length) return { sizes: drawn.map((q) => q.men.length), at: (squad, i) => {
+      const q = drawn[squad]!, m = q.men[i % q.men.length]!, dx = (m.x - q.x) * 0.7, dz = (m.z - q.z) * 0.7;
+      return { x: m.x, z: m.z, yaw: m.yaw, ...(q.way ? { route: q.way.map((p) => ({ x: p.x + dx, z: p.z + dz })) } : m.habit && calm ? { habit: m.habit } : {}) };
+    } };
+    const sizes = sizesOf(men, size.squad), spots_ = spotsOf(f, s, key, c, sizes.length, hollow);
+    return { sizes, at: (squad, i) => { const q = spots_[squad % Math.max(1, spots_.length)]; return q ? { ...placeIn(q, i, sizes[squad]!), yaw: q.yaw } : null; } };
+  };
+  const squads = (men: readonly boolean[], g: Ground, pack: number, put: (k: number, p: Stands, kind: ReturnType<typeof muster>[number], group: number) => void): void => men.forEach((alive, k) => {
+    if (!alive) return; const { squad, at: i } = inSquad(g.sizes, k), p = g.at(squad, i); if (p) put(k, p, muster(tier, g.sizes[squad]!, false)[(i + squad) % g.sizes[squad]!]!, pack + squad);
   });
+  const about = (p: Stands): Partial<FrontSpawn> => ({ ...(p.habit ? { habit: p.habit } : {}), ...(p.route ? { route: p.route } : {}) });
   // Of a town: whoever stands in its streets, stage by stage, and who commands there only when all of them are ours.
   const town = streetsOf(d), siege = theirs ? s.wire.street : undefined;
   if (town && siege) s.streets.forEach((men, k) => {
-    const st = k as 0 | 1 | 2, o = l.stages[st]; if (st < siege.won || !o) return; const sizes = squadsOf(siege.full[k]!, size.squad), at = spotsOf(f, s, `st${k}`, { x: o.x, z: o.z, r: 42 }, sizes.length, 2);
-    squads(men.map((up, i) => up && !(i === 0 && siege.boss[k])), at, sizes, 2000 + k * 100, (i, x, z, kind, group) => foe(stageKey(k, i), 'captain', i, kind, x, z, 2.5, group, { stage: st }));
-    if (siege.boss[k] && men[0]) officer(stageKey(k, 0), at[0] ?? { x: o.x, z: o.z, yaw: o.yaw }, k, 2000 + k * 100, { stage: st });
+    const st = k as 0 | 1 | 2, o = l.stages[st]; if (st < siege.won || !o) return; const g = ground(`st${k}`, siege.full[k]!, true, { x: o.x, z: o.z, r: 42 }, 2);
+    squads(men.map((up, i) => up && !(i === 0 && siege.boss[k])), g, 2000 + k * 100, (i, p, kind, group) => foe(stageKey(k, i), 'captain', i, kind, p.x, p.z, 2.5, group, { stage: st, ...about(p) }));
+    if (siege.boss[k] && men[0]) officer(stageKey(k, 0), g.at(0, 0) ?? { x: o.x, z: o.z, yaw: o.yaw }, k, 2000 + k * 100, { stage: st });
   });
   if (theirs) s.quarters.forEach((men, i) => {
-    const q = quartersOf(d)[i]; if (!q) return; const sizes = squadsOf(q.men, size.squad), at = spotsOf(f, s, q.key, q, sizes.length, 3);
-    squads(men.map((up, k) => up && !(k === 0 && q.officer)), at, sizes, 1000 + i * 100, (k, x, z, kind, group) => foe(quarterKey(i, k), 'captain', k, kind, x, z, 2.5, group, { quarter: i }));
-    if (q.officer && men[0]) officer(quarterKey(i, 0), at[0] ?? { x: q.x, z: q.z, yaw: d.captain.yaw }, i, 1000 + i * 100, { quarter: i });
+    const q = quartersOf(d)[i]; if (!q) return; const g = ground(q.key, q.men, q.officer, q, 3);
+    squads(men.map((up, k) => up && !(k === 0 && q.officer)), g, 1000 + i * 100, (k, p, kind, group) => foe(quarterKey(i, k), 'captain', k, kind, p.x, p.z, 2.5, group, { quarter: i, ...about(p) }));
+    if (q.officer && men[0]) officer(quarterKey(i, 0), g.at(0, 0) ?? { x: q.x, z: q.z, yaw: d.captain.yaw }, i, 1000 + i * 100, { quarter: i });
   });
   function officer(key: string, at: SquadSpot, i: number, pack: number, more: Partial<FrontSpawn>): void {
-    const enemy = officerFor(seed, i) as EnemyId, x = at.x + Math.sin(at.yaw) * 2.4, z = at.z + Math.cos(at.yaw) * 2.4;
+    const enemy = officerFor(seed, i) as EnemyId, { x, z } = at;
     into(out.spawns, x, z, { key, front: s.id, camp_: 'captain', man: 0, enemy, worn: wornBy(f.plan, landOf(s.id), enemy, tier, 2), x, z, level: levelOf(f.plan, s.id, tier), roam: 1.5, respawnMs: NEVER_MS, officer: true, ...more, ...({ camp: pack }) });
   }
   // Who lives there, as long as nobody has woken them; and whoever commands, with two at his side, when nothing is left between him and us.
@@ -116,8 +131,8 @@ function sort(f: FrontWar, s: Site): Sorted {
     foe(q.key, 'captain', 0, q.role, q.x, q.z, q.roam, 0);
   }
   if (theirs) s.roster.forEach((men, i) => {
-    const c = d.camps[i] ?? partAt(l, i); if (!c) return; const sizes = squadsOf(men.length, size.squad);
-    squads(men, spotsOf(f, s, `c${i}`, { x: c.x, z: c.z, r: Math.max(20, c.r * 1.9) }, sizes.length, 2.5), sizes, i * 100 + 1, (k, x, z, kind, group) => foe(`c${i}.${k}`, i, k, kind, x, z, 2.5, group));
+    const c = d.camps[i] ?? partAt(l, i); if (!c) return;
+    squads(men, ground(`c${i}`, men.length, false, { x: c.x, z: c.z, r: Math.max(20, c.r * 1.9) }, 2.5), i * 100 + 1, (k, p, kind, group) => foe(`c${i}.${k}`, i, k, kind, p.x, p.z, 2.5, group, about(p)));
   });
 
   // Where their camps were, others move in as soon as the army has gone: what bites, what steals, and in the old stones what will not lie still.

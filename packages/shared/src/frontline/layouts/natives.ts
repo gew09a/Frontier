@@ -2,12 +2,15 @@ import { atan2, cos, sin } from '../../exact.ts';
 import { contRoadDistance } from '../../continent/index.ts';
 import type { StructureKind } from '../../frontier/layout.ts';
 import { beyondBox, sizeOf, type Box } from '../../realm/boxes.ts';
+import { hashString } from '../../rng.ts';
 import { hasEngine } from '../places/answer.ts';
 import { CORNERS, ODDS, PLACES } from '../places/kinds.ts';
 import { placeOf, type Corner, type Home, type PlaceDef, type Ready } from '../places/types.ts';
 import type { PlotKind } from '../types.ts';
 import { by, far, isTown, keepAt, round, spot, type Desk, type Pt, type Ring, type View, type When } from './desk.ts';
 import { lived, type Lived } from './lived.ts';
+import { quarters, type Ground } from './quarters.ts';
+import { slotsOn } from './squads.ts';
 import { streets } from './streets.ts';
 import type { FrontFoe } from './types.ts';
 
@@ -67,20 +70,21 @@ export function natives(s: Desk, ring: Ring): Natives {
   // Houses, along the roads where there is room, with whatever people leave lying beside them. Where the wall stands from the first day they stand behind it; nowhere in it.
   const behind = def.wall.share[0] >= 0.4; s.boxes.push(...line);
   const spots = street(n), stands: Box[] = [], walls: Box[] = [];
-  const home = (h: Home, i: number, put: Pt, near: Pt, stay: boolean): { o: Pt & { yaw: number }; h: Home; i: number } => {
+  const home = (h: Home, i: number, put: Pt, near: Pt, stay: boolean, lane = false): { o: Pt & { yaw: number }; h: Home; i: number } => {
     // The door to the road, more or less.
-    let yaw = atan2(near.x - put.x, near.z - put.z), least = Infinity; for (let k = 0; k < 16; k++) { const a = k * 0.3927, d = contRoadDistance(put.x + sin(a) * 7, put.z + cos(a) * 7); if (d < least - 0.05) { least = d; yaw = a; } } yaw += s.dice(-0.3, 0.3);
-    const o = { ...put, yaw }, luck = s.rng(), /* What we keep of those in the middle was not worth a torch. */ burnt = luck < 0.42 && !(stay && i >= 100), by_ = luck < 0.14 ? 1 : luck < 0.28 ? 2 : 3, f = sizeOf(h.kind, h.s ?? 1); const box = { x: o.x, z: o.z, yaw, hx: f.hx + 0.8, hz: f.hz + 0.8 }; walls.push(box); if (stay) stands.push(box); const there: When = (v) => stay || !swept(v);
+    let yaw = atan2(near.x - put.x, near.z - put.z), least = Infinity; for (let k = 0; k < (lane ? 0 : 16); k++) { const a = k * 0.3927, d = contRoadDistance(put.x + sin(a) * 7, put.z + cos(a) * 7); if (d < least - 0.05) { least = d; yaw = a; } } yaw += s.dice(-0.3, 0.3);
+    const o = { ...put, yaw }, /* In a large place it is spread evenly over all of it. */ luck = lane ? (i * 0.618034 + hashString(n.seed) * 1e-4) % 1 : s.rng(), /* What we keep of those in the middle was not worth a torch. */ burnt = luck < 0.42 && !(stay && i >= 100), by_ = luck < 0.14 ? 1 : luck < 0.28 ? 2 : 3, f = sizeOf(h.kind, h.s ?? 1); const box = { x: o.x, z: o.z, yaw, hx: f.hx + 0.8, hz: f.hz + 0.8 }; walls.push(box); if (stay) stands.push(box); const there: When = (v) => stay || !swept(v);
     const it = s.set(h.kind, at(o, 0, -h.r * 0.22, yaw), yaw, (v) => (there(v) === false ? false : !burnt || v.fire < by_ ? true : v.ours && v.growth >= 2 ? h.mended : h.hurt), h.s ?? 1); /* The third look of a hide hut has the north's snow on it. */ if (h.kind === 'hide_hut') it.seed -= it.seed % 3 === 2 ? 1 : 0;
     if (burnt && stay) s.set('log_pile', at(o, h.r * 0.75, -h.r * 0.75, yaw), yaw + 0.4, (v) => v.ours && v.growth === 1);
-    const side = s.rng() < 0.5 ? 1 : -1, odd = ODDS[Math.floor(s.rng() * ODDS.length)]!; s.set(odd, at(o, side * h.r * 0.8, h.r * 0.2, yaw), yaw + side * 1.3, (v) => there(v) !== false && (!v.dead || v.ours), 0.9);
+    const side = s.rng() < 0.5 ? 1 : -1, odd = ODDS[Math.floor(s.rng() * ODDS.length)]!, by_side = at(o, side * h.r * 0.8, h.r * 0.2, yaw); if (contRoadDistance(by_side.x, by_side.z) > 3) s.set(odd, by_side, yaw + side * 1.3, (v) => there(v) !== false && (!v.dead || v.ours), 0.9);
     s.clears.push({ it: { x: o.x, z: o.z, r: h.r + 1 }, when: () => true }); s.yards.push({ it: { x: put.x + s.dice(-0.8, 0.8), z: put.z + s.dice(-0.8, 0.8), r: h.r * 0.72, grade: 0.35 }, when: () => true }); return { o, h, i };
   };
-  const homes = def.homes.flatMap((h, i) => {
+  // Where the map has drawn ground for it, a place is as large as it is: quarters, lanes, grounds for the squads and houses along the lanes.
+  const Q = quarters(s, ring), homes = Q ? Q.lots.map((l, i) => { s.part(`home:${i}`); return home(l.h, i, l.at, l.near, true, true); }) : def.homes.flatMap((h, i) => {
     s.part(`home:${i}`); const near = spots.length ? spots[(i * 3) % Math.max(1, Math.min(spots.length, Math.ceil(def.homes.length * 0.7)))]! : ring.mid, put = (behind ? s.room(near, h.r, { within: 30, from: h.r, steep: 0.24, in: ring.line }) ?? s.room(ring.mid, h.r, { steep: 0.3, in: ring.line }) : null) ?? s.room(near, h.r, { within: 19, from: h.r, steep: 0.24 }) ?? s.room(ring.mid, h.r, { within: n.r * 0.55, from: 12, steep: 0.3 }); return put ? [home(h, i, put, near, true)] : [];
   });
   // And close about the middle, where one hears what is said at the fire. Whoever comes after them pulls down every other one.
-  const huts = def.close.flatMap((h, i) => { s.part(`close:${i}`); const put = s.room(b, h.r, { within: 36, from: 15, steep: 0.24 }); return put ? [home(h, 100 + i, put, b, i % 2 === 0)] : []; });
+  const huts = Q ? [] : def.close.flatMap((h, i) => { s.part(`close:${i}`); const put = s.room(b, h.r, { within: 36, from: 15, steep: 0.24 }); return put ? [home(h, 100 + i, put, b, i % 2 === 0)] : []; });
   // People at work, and those who come back to the same doors when it is ours.
   homes.slice(0, def.folk).forEach(({ o, h, i }) => { const p = at(o, i % 2 ? 1.5 : -1.5, h.door + 0.9 - h.r * 0.22, o.yaw), doing = (['sit', 'sweep', 'chop', 'talk', 'dig', 'hammer'] as const)[i % 6]!, to = at(p, doing === 'sit' || doing === 'talk' ? 0.4 : 1.2, doing === 'sit' || doing === 'talk' ? 3 : -0.6, o.yaw); foe(`folk.${i}`, 'folk', p, atan2(to.x - p.x, to.z - p.z), { roam: i % 3 ? 0 : 3.5, steps: [0, 0], mild: true, habit: { doing, x: to.x, z: to.z } }); });
   homes.slice(0, 4).forEach(({ o, h, i }) => s.people.push({ it: { key: `moved.${i}`, look: (['folk_farmwife', 'folk_farmer', 'folk_child', 'folk_carter'] as const)[i % 4]!, ...spot(at(o, 1.4, h.door + 0.9 - h.r * 0.22, o.yaw), o.yaw), doing: i % 4 === 2 ? 'play' : i % 2 ? 'hammer' : 'talk' }, when: (v) => v.ours && v.growth >= (i % 2 ? 1 : 2) }));
@@ -97,7 +101,8 @@ export function natives(s: Desk, ring: Ring): Natives {
     walls.push({ x: o.x, z: o.z, hx: c.r * 0.7, hz: c.r * 0.7, yaw: o.yaw }); ground(o, c.r, 0.37);
   };
   const list = CORNERS[n.good]; for (let i = 0; i < def.corners; i++) corner(list[i % list.length]!, i);
-  for (let i = 0; i < def.fields; i++) { s.part(`field:${i}`); const put = s.room(ring.mid, 6, { within: n.r * 0.62, from: 26, out: ring.line, steep: 0.16 }); if (!put) continue; const yaw = s.dice(0, 6.2); s.set('field', put, yaw, () => true); s.set('wattle', at(put, 0, 5.2, yaw), yaw, (v) => !v.dead || v.ours); s.set('wattle', at(put, 3.2, 5.2, yaw), yaw, (v) => !v.dead); stands.push({ x: put.x, z: put.z, hx: 5.4, hz: 5.4, yaw }); foe(`field.${i}`, 'folk', at(put, 1, 1, yaw), yaw, { roam: 0, steps: [0, 0], mild: true, habit: { doing: 'dig', ...at(put, 1, 3, yaw) } }); s.clears.push({ it: { ...put, r: 6.4 }, when: () => true }); }
+  for (let i = 0; i < (Q ? 0 : def.fields); i++) { s.part(`field:${i}`); const put = s.room(ring.mid, 6, { within: n.r * 0.62, from: 26, out: ring.line, steep: 0.16 }); if (!put) continue; const yaw = s.dice(0, 6.2); s.set('field', put, yaw, () => true); s.set('wattle', at(put, 0, 5.2, yaw), yaw, (v) => !v.dead || v.ours); s.set('wattle', at(put, 3.2, 5.2, yaw), yaw, (v) => !v.dead); stands.push({ x: put.x, z: put.z, hx: 5.4, hz: 5.4, yaw }); foe(`field.${i}`, 'folk', at(put, 1, 1, yaw), yaw, { roam: 0, steps: [0, 0], mild: true, habit: { doing: 'dig', ...at(put, 1, 3, yaw) } }); s.clears.push({ it: { ...put, r: 6.4 }, when: () => true }); }
+  if (Q) settle(Q.grounds);
   // One fire in the middle of it, where they sit in the evening.
   s.part('fire'); const hearth = s.room(b, 3.2, { within: 26, from: 9 }); if (hearth) { s.set('campfire', hearth, 0, enemys); s.things.push({ it: { key: 'their-fire', kind: 'fire', of: 'them', ...spot(hearth) }, when: enemys }); [0.4, 2.5, 4.4].forEach((a, k) => { const p = round(hearth, a, 1.9); foe(`fire.${k}`, 'folk', p, a + Math.PI, { roam: 0, steps: [0, 0], mild: true, habit: { doing: k ? 'sit' : 'warm', x: hearth.x, z: hearth.z } }); }); ground(hearth, 3.4, 0.38, enemys); }
 
@@ -131,6 +136,33 @@ export function natives(s: Desk, ring: Ring): Natives {
     s.set(i % 2 ? 'campfire' : 'ember_brazier', o, open, lit); for (const k of [-1, 0, 1]) s.set('war_tent', round(o, open + Math.PI + k * 1.25, 4.3), open + k * 1.25, on, s.dice(0.9, 1.05)); s.set((['host_rack', 'sack_heap', 'loot_pile', 'host_dump', 'weapon_rack'] as const satisfies readonly StructureKind[])[i % 5]!, by({ ...o, yaw: open }, 4.4, 2.6), open + 0.4, lit);
     foe(`lot${i}.0`, 'foot', round(o, open, 2.6), open, { roam: 2.5, steps: [first, 3], pair: 60 + i }); foe(`lot${i}.1`, i % 3 === 2 ? 'caster' : 'shot', round(o, open - 1, 3), open, { roam: 3, steps: [first, 3], pair: 60 + i }); ground(o, 6.4, 0.36, (v) => on(v) !== false);
   }
-  s.boxes.push(...line); lived(s, ring, [...homes, ...huts].map(({ o, h }): Lived => ({ o, r: h.r, door: at(o, 0, h.door + 1.1 - h.r * 0.22, o.yaw) })), { spots, hearth, solid: [...walls, ...n.plots.filter((p) => p.kind === 'barracks' || p.kind === 'workshop').map((p): Box => ({ x: p.x, z: p.z, hx: 3.8, hz: 4, yaw: p.yaw }))], there: (v) => !swept(v), racks: def.racks, mast: def.masts, pens: def.pens }); for (const q of line) s.boxes.splice(s.boxes.indexOf(q), 1);
+  s.boxes.push(...line); lived(s, ring, [...homes, ...huts].map(({ o, h }): Lived => ({ o, r: h.r, door: at(o, 0, h.door + 1.1 - h.r * 0.22, o.yaw) })), { spots, hearth, lanes: Q ? Q.lanes.flat() : [], solid: [...walls, ...n.plots.filter((p) => p.kind === 'barracks' || p.kind === 'workshop').map((p): Box => ({ x: p.x, z: p.z, hx: 3.8, hz: 4, yaw: p.yaw }))], there: (v) => !swept(v), racks: Q ? def.racks * 3 : def.racks, mast: Q ? Q.lobes.length : def.masts, pens: Q ? 0 : def.pens }); for (const q of line) s.boxes.splice(s.boxes.indexOf(q), 1);
   return { stands };
+
+  /** What is on the ground of each squad, its beasts' pens, fields, and the lanes between all that. */
+  function settle(grounds: readonly Ground[]): void {
+    const { lanes, pens, odds, fields, lots, lobes } = Q!, here = from(0), list = CORNERS[n.good];
+    lanes.forEach((l, i) => { s.part(`lane:${i}`); l.forEach((p, k) => { const wide = i % 3 === 2 ? 1.5 : 2; if (contRoadDistance(p.x, p.z) > 0.4) s.yards.push({ it: { x: p.x + s.dice(-0.4, 0.4), z: p.z + s.dice(-0.4, 0.4), r: wide * s.dice(0.8, 1.2), grade: 0.36 }, when: () => true }); if (k % 2 === 0) s.clears.push({ it: { x: p.x, z: p.z, r: 3.4 }, when: () => true }); }); });
+    grounds.forEach((g, i) => {
+      s.part(`ground:${i}`); const own: Box[] = [], add = (kind: StructureKind, r: number, a: number, y = 0, size = 1, when: When = here): void => { const p = by(g, r, a), f = sizeOf(kind, size); if (contRoadDistance(p.x, p.z) < Math.max(f.hx, f.hz) + 1.7) return; s.set(kind, p, g.yaw + y, when, size); own.push({ x: p.x, z: p.z, yaw: g.yaw + y, ...f }); }, R = g.r;
+      if (g.kind === 'fire') { add('campfire', 0, 0, 0, 1.1); add('log_pile', 0, -R * 0.86, 0.1); add(i % 2 ? 'vhar_hide' : 'loot_pile', R * 0.8, -R * 0.45, 0.9); }
+      else if (g.kind === 'drill') { add('weapon_rack', -R * 0.82, -R * 0.4, 1.3); add('vhar_post', R * 0.86, R * 0.36); add('vhar_post', R * 0.86, -R * 0.4); }
+      else if (g.kind === 'sleep') { for (const k of [-1, 0, 1]) add('war_tent', k * R * 0.72, -R * (k ? 0.5 : 0.8), k * -0.7, 0.92); add('campfire', 0, R * 0.2, 0, 0.9); }
+      else if (g.kind === 'work') { stands.push({ x: g.x, z: g.z, hx: R, hz: R, yaw: g.yaw }); const c = list[i % list.length]!, k = Math.min(1, (R + 0.6) / c.r); for (const [kind, r, a, y = 0, size = 1] of c.pieces) add(kind, r * k, a * k - 0.9, y, size, (v) => (v.ours ? v.growth >= 1 || i % 2 === 0 : true)); c.hands.forEach(([doing, r, a, tr, ta], h) => { const p = by(g, r * k, a * k - 0.9), to = by(g, tr * k, ta * k - 0.9); foe(`toil.${i}.${h}`, 'folk', p, atan2(to.x - p.x, to.z - p.z), { roam: 0, steps: [0, 0], mild: true, habit: { doing, x: to.x, z: to.z } }); }); }
+      else if (g.kind === 'guard') { add('ember_brazier', R * 0.7, -R * 0.3); add('shield_rail', -R * 0.5, R * 0.86, 0.1); add('vhar_post', -R * 0.85, -R * 0.2); }
+      else if (g.kind === 'hard') { add('vhar_mast', 0, -R * 0.9); for (const k of [-1, 1]) add('ember_brazier', k * R * 0.86, -R * 0.3); add('war_banner', R * 0.5, -R * 0.84, 0.2, 1.1); }
+      else add('vhar_post', R * 0.8, -R * 0.5);
+      const near = lots.filter((l) => l.quarter === g.quarter).sort((p, q) => far(p.at, g) - far(q.at, g))[0], door = near ? round(near.at, atan2(near.near.x - near.at.x, near.near.z - near.at.z), near.h.door + 1.4) : by(g, 0, R), way = g.kind === 'patrol' ? [...(lanes[g.quarter * 2] ?? []), ...(lanes[g.quarter * 2 + 1] ?? [])].filter((p, k) => k % 3 === 0 && far(p, lobes[g.quarter]!) < lobes[g.quarter]!.r) : [];
+      s.squads.push({ x: g.x, z: g.z, yaw: g.yaw, r: g.r, quarter: g.quarter, n: g.n, kind: g.kind, slots: slotsOn(g, own), door, ...(way.length > 2 ? { way } : {}) });
+      walls.push({ x: g.x, z: g.z, hx: R * 0.7, hz: R * 0.7, yaw: g.yaw }); ground(g, R * 1.05, 0.37);
+    });
+    pens.forEach((p, i) => {
+      s.part(`pen:${i}`); const beasts = ['front_ox', 'front_ox_dark'] as const, stood: When = (v) => (v.ours ? v.growth >= 1 : !v.dead || i % 2 === 0);
+      // Eight lengths of fence, and the one by the lane left out: somebody has to get in.
+      for (let k = 0; k < 9; k++) { if (k === 0) continue; const a = p.yaw + k * 0.6981, o = round(p, a, 5.5); s.set('vhar_fence', o, a, stood); } s.set(i % 2 ? 'trough' : 'haystack', round(p, p.yaw + 2.4, 3), p.yaw, stood); s.set('dung_heap', round(p, p.yaw - 2.2, 3.4), 0, stood, 0.8);
+      for (let k = 0; k < 3; k++) s.people.push({ it: { key: `herd.${i}.${k}`, look: beasts[(i + k) % 2]!, ...spot(round(p, p.yaw + k * 2.1 + 1, 2.1), p.yaw + k * 2.3), doing: k === 1 ? 'stand' : 'graze' }, when: (v) => (v.ours ? v.growth >= 1 : !v.dead && v.ready < 3) }); stands.push({ x: p.x, z: p.z, hx: 6.2, hz: 6.2, yaw: 0 }); ground(p, 6, 0.33);
+    });
+    for (const o of odds) s.set(o.kind, o, o.yaw, (v) => !swept(v) && (!v.dead || v.ours), 0.95);
+    fields.forEach((p, i) => { s.set('field', p, p.yaw, () => true); for (const k of [-1, 1]) s.set('wattle', at(p, k * 1.7, 5.2, p.yaw), p.yaw, (v) => !v.dead || v.ours); stands.push({ x: p.x, z: p.z, hx: 5.4, hz: 5.4, yaw: p.yaw }); foe(`field.${i}`, 'folk', at(p, 1, 1, p.yaw), p.yaw, { roam: 0, steps: [0, 0], mild: true, habit: { doing: 'dig', ...at(p, 1, 3, p.yaw) } }); s.clears.push({ it: { x: p.x, z: p.z, r: 6.4 }, when: () => true }); });
+  }
 }

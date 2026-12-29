@@ -1,5 +1,5 @@
 import { CELL_M, ENEMIES, type EnemyId } from '@frontier/shared';
-import { PLACE_SIZE, SOLDIER_BODIES, foeFor, inLine, landOf, levelOf, muster, nodeOf, picketOf, tierAt, whyNotMan, wornBy, wornIn, type PicketDef } from '@frontier/shared/frontline';
+import { PLACE_SIZE, SOLDIER_BODIES, foeFor, inLine, landOf, levelOf, muster, nodeOf, picketOf, sizesOf, tierAt, whyNotMan, wornBy, wornIn, type PicketDef } from '@frontier/shared/frontline';
 import { requestState } from '../../../sim/ai/types.ts';
 import { createEnemy, createNpc, type EnemyEntity } from '../../../sim/entities.ts';
 import { stir, type CellFigure, type CellSpawn, type LifeSource } from '../../../sim/regions.ts';
@@ -8,7 +8,7 @@ import { nameOfPerson } from '../../settlements/people.ts';
 import type { FrontSpawn } from './people.ts';
 import { leaveHim } from './road.ts';
 import { freshSoldier } from './soldiers.ts';
-import { inSquad, placeIn, squadSpots, squadsOf, type SquadSpot } from './squads.ts';
+import { inSquad, placeIn, squadSpots, type SquadSpot } from './squads.ts';
 import { giveRole, luckOf, nearestTo, type FrontWar } from './state.ts';
 
 /** The pickets while somebody can see them (the rules are in shared/src/frontline/war/pickets.ts): theirs in squads for one to three of us, ours round a fire, or nobody and ash. */
@@ -16,7 +16,7 @@ const SEEN_M = 170, UNSEEN_M = 215, ABOUT_M = 55, FROM_M = 70, AT_M = 11, Z = PL
 interface Post { alive: boolean[]; spots: readonly SquadSpot[] | null; life: string }
 const posts = new WeakMap<FrontWar, Map<string, Post>>();
 const postOf = (f: FrontWar, id: string): Post => { let m = posts.get(f); if (!m) posts.set(f, m = new Map()); let p = m.get(id); if (!p) m.set(id, p = { alive: [], spots: null, life: '' }); return p; };
-const sizes = squadsOf(Z.stands, Z.squad);
+const sizes = sizesOf(Z.stands, Z.squad);
 
 /** So many people at each. */
 export function aboutPickets(f: FrontWar): Record<string, number> { const out: Record<string, number> = {}; for (const p of f.zone.players.values()) for (const q of f.plan.pickets) if (Math.hypot(q.x - p.move.x, q.z - p.move.z) < q.r + ABOUT_M) out[q.id] = (out[q.id] ?? 0) + 1; return out; }
