@@ -23,7 +23,7 @@ export function runHallCommand(world: World, p: PlayerEntity, cmd: Extract<Front
     case 'goto': { if (zone !== land) return no('First go outside.'); const out = DOORSTEP_M + 9; setOut(zone, { player: p, to: zone.def.id, at: { x: d.at.x + Math.sin(d.at.yaw) * out, z: d.at.z + Math.cos(d.at.yaw) * out, yaw: d.at.yaw + Math.PI } }); break; }
     case 'in': if (zone !== land) return no('You are in one already.'); setOut(zone, { player: p, to: d.lives[lifeOf(s)], at: null }); break;
     // By people nobody has seen before, one after the other.
-    case 'clear': for (let i = 0; i < (cmd.n ?? 1); i++) finishHall(h, d, lifeOf(h.q[d.id]!), [`dev ${now} ${h.q[d.id]!.ever}`], [], land); break;
+    case 'clear': for (let i = 0; i < (cmd.n ?? 1); i++) finishHall(h, d, lifeOf(h.q[d.id]!), [`dev ${now} ${h.q[d.id]!.ever}`], []); break;
     case 'warm': takeHalls(h, { ...h.q, [d.id]: { ...s, coldUntil: Math.min(s.coldUntil, now) } }, []); break;
     case 'break': takeHalls(h, { ...h.q, [d.id]: { ...s, brokenAt: now, coldUntil: 0 } }, [{ t: 'broken', hall: d.id }]); break;
     case 'mend': takeHalls(h, { ...h.q, [d.id]: newHalls([d])[d.id]! }, []); break;

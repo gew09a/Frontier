@@ -37,7 +37,7 @@ export interface CharacterState {
   bar: ActionBar | null;
   /** Rewards from the time away that have been paid since entering the world. Replaced as a whole. */
   claimed: readonly string[];
-  /** Second world only: deeds and what he has woken (world/frontline/types.ts). Shared and replaced as a whole. */
+  /** Second world only: what he has done, learned and woken (world/frontline/types.ts). Shared and replaced as a whole. */
   front?: FrontPerson | null;
 }
 

@@ -51,8 +51,9 @@ let edge: { of: unknown; spawns: CellSpawn[] } | null = null;
 function atTheEdge(): readonly CellSpawn[] {
   if (edge?.of !== FRONT_PLAN) {
     const h = FRONT_PLAN.nodes.find((n) => n.ring === 0)!, nature = THE_GROUND.nature(h.x, h.z), who = WILD_KINDS.filter((k) => k.way === 'pack' && k.when !== 'night' && nature !== null && k.in.includes(nature) && kindOfBody(ENEMIES[k.enemy as EnemyId]) === 'pack'), spawns: CellSpawn[] = [], dice = mulberry32(hashString(`edge ${h.id}`));
-    for (let i = 0; i < EDGE.n && who.length > 0; i++) for (let k = 0; k < 14; k++) {
-      const a = ((i + dice() * 0.8) / EDGE.n) * Math.PI * 2, d = h.r + EDGE.from + dice() * (EDGE.to - EDGE.from), x = h.x + Math.sin(a) * d, z = h.z + Math.cos(a) * d; if (!wildGround(x, z) || Math.hypot(x - FRONT_PLAN.portal.x, z - FRONT_PLAN.portal.z) < 45) continue;
+    for (let i = 0; i < EDGE.n && who.length > 0; i++) for (let k = 0; k < 24; k++) {
+      // Where its own piece of the ring is sea or wall, anywhere else on it.
+      const a = ((k < 8 ? i + dice() * 0.8 : dice() * EDGE.n) / EDGE.n) * Math.PI * 2, d = h.r + EDGE.from + dice() * (EDGE.to - EDGE.from), x = h.x + Math.sin(a) * d, z = h.z + Math.cos(a) * d; if (!wildGround(x, z) || Math.hypot(x - FRONT_PLAN.portal.x, z - FRONT_PLAN.portal.z) < 45 || spawns.some((o) => Math.hypot(o.x - x, o.z - z) < 14)) continue;
       spawns.push({ key: `edge.${i}`, enemy: who[i % who.length]!.enemy as EnemyId, x, z, roam: 1, level: 11, respawnMs: BACK_MS, ear: EDGE.ear, habit: { doing: 'watch', x: h.banner.x, z: h.banner.z }, ...({ camp: 900_000 + i }) }); break;
     }
     edge = { of: FRONT_PLAN, spawns };

@@ -83,7 +83,6 @@ export function greatArrived(zone: Zone, p: PlayerEntity): void { const h = grea
 export function greatFell(zone: Zone, e: EnemyEntity, earners: readonly PlayerEntity[]): void {
   const w = greats.get(zone)?.all.find((o) => o.entity === e.id); if (!w) return;
   w.fallenIn = greatAbout(w.g, Date.now()).span; w.entity = null; w.about = false;
-  // did: great (greatId(w.g)), for every one of the earners
   const [first] = earners, others = earners.length - 1;
   news(zone, `${w.g.draft.name} has fallen in ${countryOf(w)}${first ? `, to ${first.name}${others > 0 ? ` and ${others} other${others > 1 ? 's' : ''}` : ''}` : ''}.`, 'great.fell');
 }

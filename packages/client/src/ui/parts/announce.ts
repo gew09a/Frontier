@@ -1,4 +1,3 @@
-import { titleOf } from '@frontier/shared/frontline';
 import { givesPoint, schooling } from '../logic/schooling.ts';
 import { AT_HOME, FINDS, NOOKS, setOf, ABILITIES, abilitiesForClass, CLASSES, DUNGEONS, FIRST_TALENT_LEVEL, HORSES, PEOPLE, PLACES, RIDE, STEEDS, type NodeId, type PlaceId } from '@frontier/shared';
 import { tallyOf } from '../logic/finds.ts';
@@ -77,10 +76,8 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
   const zoneName = textOf(div('zone__name', zoneEl)), zoneSub = textOf(div('zone__sub', zoneEl)), zoneShown = shownOf(zoneEl);
   zoneShown(false);
   let zoneUntil = 0, lvUntil = 0;
-  /** The second world: a rank comes with the banner that has been held, and what happened to the banner is still to be said. */
-  let after: { text: string; sub: string; kind: string; at: number } | null = null;
   const card = (text: string, sub = '', kind = '') => {
-    if (performance.now() < lvUntil) { if (!AT_HOME) after = { text, sub, kind, at: performance.now() }; return; }
+    if (performance.now() < lvUntil) return;
     zoneEl.dataset.kind = kind;
     zoneName(text);
     if (!AT_HOME) zoneEl.classList.toggle('is-long', text.length > LONG_NAME);
@@ -156,11 +153,12 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
   const gains = div('lvup__gains', lvEl);
   ui.on('level', (ev) => {
     const cls = state.classId;
-    if (ev.id !== state.me?.id || !cls) return;
+    // Nobody has a level in the second world.
+    if (!AT_HOME || ev.id !== state.me?.id || !cls) return;
     const c = CLASSES[cls];
-    lvTitle(AT_HOME ? `Level ${ev.lvl}` : `Rank ${ev.lvl}: ${titleOf(ev.lvl)}`);
+    lvTitle(`Level ${ev.lvl}`);
     gains.replaceChildren();
-    if (AT_HOME) for (const [n, what] of [[c.hp.perLevel, 'Health'], [c.power.perLevel, 'Power'], [c.armor.perLevel, 'Armor']] as const) h('span', 'lvup__gain', gains, { text: `+${Math.round(n)} ${what}` });
+    for (const [n, what] of [[c.hp.perLevel, 'Health'], [c.power.perLevel, 'Power'], [c.armor.perLevel, 'Armor']] as const) h('span', 'lvup__gain', gains, { text: `+${Math.round(n)} ${what}` });
     if (givesPoint(ev.lvl)) h('span', 'lvup__gain', gains, { text: '+1 Talent point' });
     const news = (icon: string, what: string, how: string, family: 'ab' | 'gl' | 'gd' = 'ab') => {
       const row = div('lvup__new', gains);
@@ -172,11 +170,11 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
     const known = state.self?.known ?? {}, lessons = newLessons(cls, known, ev.lvl);
     // Where nobody teaches, a level brings its ability with it.
     for (const a of abilitiesForClass(cls)) if (a.levelReq === ev.lvl && known[a.id] && ev.lvl > 1) news(a.id, a.name, `Press ${keyOfEntry(state.bar, a.id, ui.key)}`);
-    if (AT_HOME && lessons[0]) news(lessons[0].abil, lessons.length > 1 ? `${lessons.length} new lessons` : lessonName(lessons[0]), lessons.length > 1 ? `${lessons.map(lessonName).join(', ')}. See your trainer` : 'Your trainer will teach you now');
-    if (AT_HOME && HORSES && ev.lvl === RIDE.level && !STEEDS.some((s) => state.inv?.goods[s.good])) news(STEEDS[0]!.good, 'You can have a horse', `${PEOPLE.hettie.name} in Larkwell sells them, from ${STEEDS[0]!.price / 100} silver`, 'gd');
+    if (lessons[0]) news(lessons[0].abil, lessons.length > 1 ? `${lessons.length} new lessons` : lessonName(lessons[0]), lessons.length > 1 ? `${lessons.map(lessonName).join(', ')}. See your trainer` : 'Your trainer will teach you now');
+    if (HORSES && ev.lvl === RIDE.level && !STEEDS.some((s) => state.inv?.goods[s.good])) news(STEEDS[0]!.good, 'You can have a horse', `${PEOPLE.hettie.name} in Larkwell sells them, from ${STEEDS[0]!.price / 100} silver`, 'gd');
     if (ev.lvl === FIRST_TALENT_LEVEL) news('talents', 'Your first talent point', `Press ${ui.key('talents')} to decide what becomes of you`, 'gl');
     lvShown(true);
-    if (AT_HOME) zoneUntil = 0;
+    zoneUntil = 0;
     const ms = state.self?.combat ? LEVEL_FIGHT_MS : LEVEL_MS;
     lvUntil = performance.now() + ms;
     animate(lvEl, ui.calm ? [{ opacity: 0 }, { opacity: 1, offset: 0.06 }, { opacity: 1, offset: 0.9 }, { opacity: 0 }]
@@ -195,7 +193,6 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
       if (now > noteUntil) noteShown(false);
       if (now > zoneUntil) zoneShown(false);
       if (now > lvUntil) lvShown(false);
-      if (after && now > lvUntil) { const a = after; after = null; if (now - a.at < STALE_MS) card(a.text, a.sub, a.kind); }
     },
   };
 }

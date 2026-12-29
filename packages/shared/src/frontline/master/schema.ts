@@ -12,7 +12,7 @@ export const orderSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('rift'), place: z.string().max(64).regex(/^[a-z0-9_.]+$/) }),
   z.strictObject({ type: z.literal('siege'), from: node, to: node, men }),
   z.strictObject({ type: z.literal('night'), from: node, to: node, men, inHours: hours }),
-  z.strictObject({ type: z.literal('rumour'), node, text: z.string().trim().min(1).max(MASTER.words), bounty: z.strictObject({ for: z.enum(['hold', 'escort', 'camp', 'trouble']), deeds: z.number().int().min(1).max(1000), hours }).nullable() }),
+  z.strictObject({ type: z.literal('rumour'), node, text: z.string().trim().min(1).max(MASTER.words), bounty: z.strictObject({ for: z.enum(['hold', 'escort', 'camp', 'trouble']), pieces: z.number().int().min(1).max(200), hours }).nullable() }),
 ]) satisfies z.ZodType<Order>;
 const num = z.number().finite().nullable();
 export const orderRecordSchema = z.object({

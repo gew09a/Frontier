@@ -2,7 +2,7 @@ import { sendInventory } from '../../../sim/combat/loot.ts';
 import { changePurse } from '../../purse.ts';
 import type { FrontPart } from '../settle.ts';
 import { campMeta, campWake, finishCamp, runCamps, settleCamps, told, useCamp } from './camp.ts';
-import { runDelves, settleDelves } from './delves.ts';
+import { delveFell, runDelves, settleDelves } from './delves.ts';
 import { greatArrived, greatFell, runGreat, settleGreat } from './great.ts';
 import { runLife, settleLife } from './life.ts';
 
@@ -12,4 +12,4 @@ export const wildOfTheShore: FrontPart = { id: 'wild', settle(zone) { settleLife
     // Whoever came before there was such a thing has not got one.
     if (p.front && !p.inv.goods.camp_kit) { p.inv = changePurse(p.inv, 0, { camp_kit: 1 }); sendInventory(p); }
   },
-  use: useCamp, finish: finishCamp, meta: campMeta, wake: campWake, fell(zone, e, _slot, earners) { greatFell(zone, e, earners); } };
+  use: useCamp, finish: finishCamp, meta: campMeta, wake: campWake, fell(zone, e, _slot, earners) { greatFell(zone, e, earners); delveFell(zone, e, earners); } };

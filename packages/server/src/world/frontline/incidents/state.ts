@@ -7,6 +7,7 @@ import type { FrontWar } from '../war/state.ts';
 export interface TroubleHere {
   zone: Zone; f: FrontWar; q: Troubles; stepAt: number; told: string;
   live: Map<number, Live>;
+  /** War gates that stand there now, by their place: which of the three. */ gates: Map<string, number>;
 }
 /** One of them, for as long as it lasts. */
 export interface Live {

@@ -16,6 +16,7 @@ import { emitAt, type Zone } from '../../sim/zone.ts';
 import { changePurse } from '../purse.ts';
 import { hasWord } from '../finds/meet.ts';
 import { teachFirst } from './training.ts';
+import { learn as learnThere } from '../frontline/gear/did.ts';
 import { reportActivity } from '../realm/activity.ts';
 
 /** The quests of Briarvale and of all regions: who offers what to whom, what counts, and what it pays. Every rule is checked here, whatever the client shows. */
@@ -134,7 +135,7 @@ export function talesAt(p: PlayerEntity, who: PersonId): TaleOffer[] {
       else if (t.giver === who || enderOf(t, p.classId) === who) active.push({ id, status: 'active' });
       continue;
     }
-    if (t.giver !== who || (t.classId && t.classId !== p.classId) || done(id) || !isNext(t, done, p.level, has) || closedDungeon(t)) continue;
+    if (t.giver !== who || (t.classId && t.classId !== p.classId) || done(id) || !isNext(t, done, p.level, has) || closedDungeon(t) || (t.rewards.learns && p.front?.learned?.includes(t.rewards.learns))) continue;
     const rest = t.repeat ? restsFor(p, id) : 0;
     if (rest > 0) later.push({ id, status: 'resting', waitSec: rest });
     else if (isPast(t, p.level, has) || isBehind(t, has, p.level)) past.push({ id, status: noRoom(t) ? 'full' : 'past' });
@@ -225,6 +226,7 @@ export function payTale(zone: Zone, p: PlayerEntity, t: TaleDef, mine: TaleEntry
   sendInventory(p);
   grantXp(zone, p, xp, 'quest');
   if (t.rewards.lesson) teachFirst(zone, p);
+  if (t.rewards.learns) learnThere(zone, p, t.rewards.learns);
   if (t.opens) expectAt(p, t.opens);
   reportActivity(zone, p, t);
   return true;
@@ -310,8 +312,8 @@ function nextOfThem(zone: Zone, p: PlayerEntity, t: TaleDef, g: TaleGoal, at: Pl
 }
 
 /** Whoever is being walked home is where they are, and not where they set out from: there it said "Right here" all the way. In steps of three metres, or that would be news every second. */
-function nowOf(zone: Zone, g: TaleGoal): Place | null {
-  for (const f of NOW_AT) { const at = f(zone, g); if (at) return at; }
+function nowOf(zone: Zone, g: TaleGoal, from: { x: number; z: number }): Place | null {
+  for (const f of NOW_AT) { const at = f(zone, g, from); if (at) return at; }
   if (g.t !== 'escort') return null;
   const w = zone.realm?.scenes.find((s) => s.goneAt === null && s.walker?.who === g.who)?.walker, e = w && zone.npcs.get(w.npc);
   return e ? { x: Math.round(e.move.x / 3) * 3, z: Math.round(e.move.z / 3) * 3, r: 6 } : null;
@@ -351,9 +353,9 @@ function placesOf(zone: Zone, p: PlayerEntity, t: TaleEntry): Place[] {
       if (gone.length === 0) for (const e of zone.npcs.values()) if (e.thing && e.state === 'dead') gone.push(e.move);
       for (const x of thingsOf(def, g.thing)) if (!gone.some((o) => Math.abs(o.x - x.x) < 0.3 && Math.abs(o.z - x.z) < 0.3)) out.push({ ...x, r: 2.5, g: i });
     } else if (g.t === 'make') { for (const s of zone.vale ? valeStations() : []) if (g.patterns.some((k) => patternOf(k)?.trade === s.trade)) out.push({ x: round(s.x), z: round(s.z), r: 2.5, g: i }); }
-    else if (g.t === 'war') { const at = placeOfWar(g, frontNow(), p.move, (id) => begunAt(p, id)); if (at) out.push({ ...at, g: i }); }
+    else if (g.t === 'war') { const at = nowOf(zone, g, p.move) ?? placeOfWar(g, frontNow(), p.move, (id) => begunAt(p, id)); if (at) out.push({ ...at, g: i }); }
     else if (g.t === 'gather') out.push(...growing(zone, p, g).map((o) => ({ ...o, g: i })));
-    else { const at = placeOfGoal(def, g); if (at) out.push({ ...(nowOf(zone, g) ?? nextOfThem(zone, p, def, g, at) ?? at), g: i }); }
+    else { const at = placeOfGoal(def, g); if (at) out.push({ ...(nowOf(zone, g, p.move) ?? nextOfThem(zone, p, def, g, at) ?? at), g: i }); }
   });
   return out.sort((a, b) => d(a) - d(b)).slice(0, PLACES_MOST);
 }

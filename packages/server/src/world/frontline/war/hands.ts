@@ -1,8 +1,7 @@
 import { WORLD_ABILITIES, type AbilityDef, type FrontClientMsg, type InteractMeta } from '@frontier/shared';
 import { MATERIALS } from '@frontier/shared/crafts';
-import { BUILD_MS, DEEDS, WAR, asGood, hoursIn, isOurs, mainGate, nextPlot, nodeOf, ringAt, total, whyNotPlant, type NodeDef, type NodeId, type PlotKind } from '@frontier/shared/frontline';
+import { BUILD_MS, WAR, asGood, hoursIn, isOurs, mainGate, nextPlot, nodeOf, ringAt, total, whyNotPlant, type NodeDef, type NodeId, type PlotKind } from '@frontier/shared/frontline';
 import { sendInventory } from '../../../sim/combat/loot.ts';
-import { grantXp } from '../../../sim/combat/progression.ts';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
 import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
 import { emitAt, type Zone } from '../../../sim/zone.ts';
@@ -55,8 +54,8 @@ export function useFrontThing(zone: Zone, p: PlayerEntity, e: NpcEntity, at: num
   if (e.kind === 'npc') { if (e.state === 'dead') return true; e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z); const l = LINES[r.job] ?? LINES.folk!; emitAt(zone, { e: 'say', id: e.id, text: l[(e.id + Math.floor(zone.now / 5000)) % l.length]! }, e.move.x, e.move.z, p.id); }
   return true;
 }
-/** Everybody is told what he gets for a hand he has lent, and so is whoever counts deeds. */
-function thank(f: FrontWar, p: PlayerEntity, what: FrontDeed, node: NodeId, worth: number): void { grantXp(f.zone, p, worth, 'objective'); for (const tell of ON_DEED) tell(f.zone, p, what, node); }
+/** Whoever counts what people do hears of a hand somebody has lent (gear/doing.ts, tales/part.ts). */
+function thank(f: FrontWar, p: PlayerEntity, what: FrontDeed, node: NodeId): void { for (const tell of ON_DEED) tell(f.zone, p, what, node); }
 export function finishFrontWork(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean | null {
   const f = warIn(zone), r = roleOf(e);
   if (!f || !r) return null;
@@ -65,11 +64,11 @@ export function finishFrontWork(zone: Zone, p: PlayerEntity, e: NpcEntity): bool
   if (work.why !== null) return false;
   switch (r.job) {
     case 'banner': lendHand(f, r.node, [p]); act(f, { t: 'plant', node: r.node }); return true;
-    case 'stores': lendHand(f, `yard:${r.node}`, [p]); act(f, { t: 'load', node: r.node, n: 1 }); thank(f, p, 'load', r.node, DEEDS.load); break;
-    case 'plot': lendHand(f, `plot:${r.node}`, [p]); act(f, { t: 'build', node: r.node, ms: BUILD_MS }); thank(f, p, 'build', r.node, DEEDS.load); break;
+    case 'stores': lendHand(f, `yard:${r.node}`, [p]); act(f, { t: 'load', node: r.node, n: 1 }); thank(f, p, 'load', r.node); break;
+    case 'plot': lendHand(f, `plot:${r.node}`, [p]); act(f, { t: 'build', node: r.node, ms: BUILD_MS }); thank(f, p, 'build', r.node); break;
     case 'wreck': if (!salvage(f, p, e)) return false; break;
-    case 'street': { const t = thingOf(f, r.node, r.key); if (!t) return false; seeTo(f, r.node, t.key, p); thank(f, p, 'help', r.node, DEEDS.load); return true; }
-    case 'soldier': if (!getUp(f, e)) return false; thank(f, p, 'help', r.node, DEEDS.load); return true;
+    case 'street': { const t = thingOf(f, r.node, r.key); if (!t) return false; seeTo(f, r.node, t.key, p); thank(f, p, 'help', r.node); return true; }
+    case 'soldier': if (!getUp(f, e)) return false; thank(f, p, 'help', r.node); return true;
     default: return null;
   }
   f.busy.set(p.id, e.id);
@@ -105,7 +104,7 @@ export function askedOf(zone: Zone, p: PlayerEntity, msg: FrontClientMsg): boole
     const h = hoursIn(got.item);
     act(f, { t: 'spare', node: r.node, item: got.item }); together(f, [p]); dressSoldiers(f, r.node);
     p.outbox.push({ t: 'notice', kind: 'info', text: `${got.item.name}: somebody at ${name} will fight in it for ${HOURS(h)}.` });
-    thank(f, p, 'spare', r.node, Math.round(8 + h * 12));
+    thank(f, p, 'spare', r.node);
     return true;
   }
   const as = asGood(msg.id, MATERIALS[msg.id]), have = p.inv.goods[msg.id] ?? 0, room = as ? Math.floor(WAR.goods.most * 2 - (n.goods[as.good] ?? 0)) : 0, units = as ? Math.min(Math.floor(Math.min(msg.n, have) / as.pieces), room) : 0;
@@ -114,7 +113,7 @@ export function askedOf(zone: Zone, p: PlayerEntity, msg: FrontClientMsg): boole
   p.inv = changePurse(p.inv, 0, { [msg.id]: -units * as.pieces }); sendInventory(p);
   lendHand(f, `yard:${r.node}`, [p]); act(f, { t: 'give', node: r.node, good: as.good, n: units }); together(f, [p]);
   p.outbox.push({ t: 'notice', kind: 'info', text: `${name} has ${units} more ${as.good}.` });
-  thank(f, p, 'give', r.node, units * DEEDS.load);
+  thank(f, p, 'give', r.node);
   return true;
 }
 type Meta = Record<string, string | number | boolean | null>;

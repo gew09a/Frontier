@@ -7,6 +7,7 @@ import { createEnemy, createNpc, type NpcEntity, type PlayerEntity } from '../..
 import { addEntity, emitAt, removeEntity, type Zone } from '../../../sim/zone.ts';
 import { ON_PITCH, changePurse, spendOn } from '../../purse.ts';
 import { isDark } from '../../vale/night.ts';
+import { did } from '../gear/did.ts';
 import { selfOf } from '../war/state.ts';
 
 /** Camps of people's own (shared/src/frontline/wild/camp.ts). They are kept in mind only: a server that starts again has forgotten them, and the way to a new one is short. */
@@ -40,7 +41,7 @@ export function pitchCamp(zone: Zone, p: PlayerEntity): void {
   const c: Camp = { owner: mine, name: p.name, x: at.fire.x, z: at.fire.z, wake: at.wake, fire: 0, bed: bed.id, until: zone.now + OWN_CAMP.lastsMs, lit: true, seenAt: null, night: false, guest: null };
   all.push(c); light(zone, c, true); told(zone, p);
   tell(p, 'It holds. Whoever sits at the fire has his breath back sooner, and you wake up here if it goes wrong nearby.');
-  // did: own_camp (p)
+  did(zone, p, 'own_camp');
 }
 ON_PITCH.push(pitchCamp);
 /** The fire, burning or out. */

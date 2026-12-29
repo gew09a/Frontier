@@ -7,6 +7,7 @@ import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
 import { addLife, type CellSpawn } from '../../../sim/regions.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import { setCrafts } from '../../crafts/state.ts';
+import { did } from '../gear/did.ts';
 
 /** Who lives in the caves over here (shared/src/frontline/wild/caves.ts, delves.ts), and what lies at the end of them. Open to whoever comes in; made for one, two or three. */
 interface DelveSpawn extends CellSpawn { delve: string; last?: true }
@@ -80,11 +81,15 @@ export function delveSpoils(e: EnemyEntity, p: PlayerEntity, rng: Rng): { items:
   if (!s.last) { if (rng() < SCRAPS / Math.sqrt(Math.max(1, e.credit.size))) give(frontMaterial(rng() < 0.6 ? d.kind.hoard : WEARS[p.classId], step, country).id, 1); if (rng() < 0.2) give('beast_bone', 1); return { items: [], goods }; }
   if (againIn(p, d.def.id) > 0) { give(frontMaterial(d.kind.hoard, step, country).id, 1 + Math.floor(rng() * 2)); return { items: [], goods }; }
   setCrafts(p, { ...p.crafts, taken: { ...p.crafts.taken, [hoardKey(d.def.id)]: Date.now() + DELVE.againMs } });
-  // did: cave (d.def.id), for p
   const i = d.people - 1; give(frontMaterial(WEARS[p.classId], 3, country).id, HOARD.best[i]!); give(frontMaterial(d.kind.hoard, step, country).id, HOARD.own[i]! + Math.floor(rng() * 3));
   const items: ItemInstance[] = [];
   if (rng() < HOARD.thing[i]!) { const ilvl = Math.min(TOP_STRENGTH, Math.round(e.level + rng() * 0.8)), all = basesFor(p.classId); items.push(rollItem(all[Math.min(all.length - 1, Math.floor(rng() * all.length))]!.id, ilvl, rarityAt(ilvl), rng, randomUUID(), { classId: p.classId })); }
   return { items, goods };
+}
+/** Whoever sat at the end has fallen: a cave done, for everybody who had a part in it and had not had what lies there already. */
+export function delveFell(zone: Zone, e: EnemyEntity, earners: readonly PlayerEntity[]): void {
+  const s = delveSpawn(e.slot?.spawn); if (!s?.last) return;
+  for (const p of earners) { const left = againIn(p, s.delve); if (left <= 0 || left > DELVE.againMs - 5000) did(zone, p, 'cave', s.delve); }
 }
 /** Dev: before the nearest one, or before that number. */
 export function delveAt(i: number): { x: number; z: number; yaw: number; name: string } | null { const d = theDelves()[i]; if (!d) return null; const m = d.plan.mouths[0]!; return { x: m.x - Math.sin(m.yaw) * 7, z: m.z - Math.cos(m.yaw) * 7, yaw: m.yaw, name: `${d.kind.name}, ${FOR_SO_MANY[d.people]}, ${d.power}` }; }

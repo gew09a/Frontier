@@ -146,15 +146,16 @@ describe('a camp of one\'s own', () => {
 describe('the caves', () => {
   it('can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once', async () => {
     const all = m.f.theDelves(); if (all.length === 0) { console.log('no caves in this land'); return; }
-    const { enqueueCommands } = await import('../src/sim/control.ts'), { delveSpoils } = await import('../src/world/frontline/wild/delves.ts'), g = game(), { zone, p } = g, { trueX, isUnder, sheetOf, onSheet } = m.s; g.step(200);
+    const { enqueueCommands } = await import('../src/sim/control.ts'), { delveFell, delveSpoils } = await import('../src/world/frontline/wild/delves.ts'), g = game(), { zone, p } = g, { trueX, isUnder, sheetOf, onSheet } = m.s; g.step(200);
     const calm = (): void => { for (const e of zone.enemies.values()) if (isUnder(e.move.x)) { e.stats.maxHp = e.hp = 1e9; e.def = { ...e.def, aggroRadius: 0 } as never; e.mild = true; } };
     const walk = (way: readonly (readonly [number, number])[]): string | null => { for (const [tx, tz] of way) { let left = 500; while (Math.hypot(tx - trueX(p.move.x), tz - p.move.z) > 0.9) { if (left-- === 0) return `${trueX(p.move.x).toFixed(1)}, ${p.move.z.toFixed(1)} on the way to ${tx.toFixed(1)}, ${tz.toFixed(1)}`; const dx = tx - trueX(p.move.x), dz = tz - p.move.z, d = Math.hypot(dx, dz); enqueueCommands(p.control, [1, 2, 3].map((k) => [p.control.receivedSeq + k, dx / d, dz / d, Math.atan2(dx, dz), 0]) as never, zone.now); calm(); g.step(50); p.outbox.length = 0; } } return null; };
+    let done = 0;
     for (const d of all) {
       const q = d.plan.mouths[0]!, s = Math.sin(q.yaw), c = Math.cos(q.yaw); g.to(q.x - s * 9, q.z - c * 9); g.step(2500); calm();
       expect(sheetOf(p.move.x), d.def.id).toBe(0); expect(walk([[q.x - s * 3, q.z - c * 3], [q.x + s * 3, q.z + c * 3], ...d.plan.line.slice(1, -1), [d.plan.rooms.heart.x + (d.plan.line.at(-2)![0] - d.plan.rooms.heart.x) * 0.25, d.plan.rooms.heart.z + (d.plan.line.at(-2)![1] - d.plan.rooms.heart.z) * 0.25]]), d.def.id).toBeNull(); expect(sheetOf(p.move.x), d.def.id).toBe(1); g.step(3000);
       const here = [...zone.enemies.values()].filter((e) => isUnder(e.move.x)); expect(here.length, d.def.id).toBeGreaterThan(4 + d.people); for (const e of here) expect(zone.underland!.open(e.home.x, e.home.z) && !zone.underland!.rock(e.home.x, e.home.z), `${d.def.id}: ${e.def.name}`).toBe(true);
       const last = here.find((e) => e.def.id === m.f.lastId(d.nature, d.people))!; expect(last, d.def.id).toBeDefined();
-      const one = delveSpoils(last, p, () => 0)!, two = delveSpoils(last, p, () => 0)!, sum = (o: typeof one) => Object.values(o.goods).reduce((a, v) => a + v, 0); expect(sum(one), d.def.id).toBeGreaterThanOrEqual(5); expect(one.items.length).toBe(1); expect(sum(two)).toBe(1); expect(two.items).toEqual([]);
+      delveFell(zone, last, [p]); expect(p.front!.did!.cave, d.def.id).toBe(++done); const one = delveSpoils(last, p, () => 0)!, two = delveSpoils(last, p, () => 0)!, sum = (o: typeof one) => Object.values(o.goods).reduce((a, v) => a + v, 0); expect(sum(one), d.def.id).toBeGreaterThanOrEqual(5); expect(one.items.length).toBe(1); expect(sum(two)).toBe(1); expect(two.items).toEqual([]);
       g.to(onSheet(d.plan.rooms.side.x, 1), d.plan.rooms.side.z); g.step(200); expect(zone.underland!.rock(p.move.x, p.move.z), `${d.def.id}: side`).toBe(false);
     }
   }, 280_000);

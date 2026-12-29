@@ -5,7 +5,7 @@ import { AT_HOME, ARMOR_CLASSES, ITEM_BASES, RARITIES, SETS, UNIQUES, type Armor
  * for trying it out. Called by slash.ts for words it does not know. Null: not one of mine either.
  */
 export type GearSlash = { t: 'dev'; cmd: GearDevCommand } | { t: 'say'; text: string; error: boolean };
-export const GEAR_HELP = '/gear <level> [common|uncommon|rare|epic] [damage|tank|heal] [cloth|leather|mail]: a whole outfit. /gear <set>: a matching suit. /item <what> [level] [rarity].' + (AT_HOME ? '' : ' /rank <1 to 20>. /kit: the crude kit again. /arms: a brute\'s maul before your feet. /wear <percent>: so much left of everything you wear. /marks <n>: n of everything a mark is made of, and all there is to know of them.');
+export const GEAR_HELP = '/gear <level> [common|uncommon|rare|epic] [damage|tank|heal] [cloth|leather|mail]: a whole outfit. /gear <set>: a matching suit. /item <what> [level] [rarity].' + (AT_HOME ? '' : ' /learn <n>: so many of your lessons, 0 for none. /firsts <n>: so many things done for the first time. /kit: the crude kit again. /arms: a brute\'s maul before your feet. /wear <percent>: so much left of everything you wear. /marks <n>: n of everything a mark is made of, and all there is to know of them.');
 
 const ROLES: Readonly<Record<string, GearRole>> = { damage: 'damage', dps: 'damage', tank: 'tank', guard: 'tank', heal: 'heal', healer: 'heal' };
 const HIGHEST = 60;
@@ -22,7 +22,7 @@ export function readGearSlash(name: string, given: readonly string[]): GearSlash
     if (ilvl === undefined) return bad(`Which level? /gear 20 epic, or a set: ${Object.keys(SETS).join(', ')}`);
     return { t: 'dev', cmd: { k: 'giveSet', ilvl, rarity: rarity ?? 'uncommon', ...(role ? { role } : {}), ...(armor ? { armor } : {}) } };
   }
-  if (!AT_HOME && ['rank', 'kit', 'arms', 'wear', 'mastery', 'chorus', 'old', 'marks', 'hour', 'great', 'camp', 'cave'].includes(name)) { const n = /^\d{1,3}$/.test(words[0] ?? '') ? Math.min(100, Number(words[0])) : undefined; return name === 'rank' && n === undefined ? bad('Which rank? /rank 1 to 20') : { t: 'dev', cmd: { k: 'front', do: name as 'rank', ...(n === undefined ? {} : { n }) } }; }
+  if (!AT_HOME && ['learn', 'firsts', 'kit', 'arms', 'wear', 'mastery', 'chorus', 'old', 'marks', 'hour', 'great', 'camp', 'cave'].includes(name)) { const n = /^\d{1,3}$/.test(words[0] ?? '') ? Math.min(100, Number(words[0])) : undefined; return { t: 'dev', cmd: { k: 'front', do: name as 'learn', ...(n === undefined ? {} : { n }) } }; }
   if (name === 'item') {
     const base = words[0];
     if (!base) return bad('Which one? /item greatsword 30 rare, or /item nobodys_oath');

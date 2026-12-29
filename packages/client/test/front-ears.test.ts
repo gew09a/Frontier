@@ -37,14 +37,14 @@ describe('the war by ear', () => {
       expect(d.every(Number.isFinite), who).toBe(true); expect(Math.abs(q.dc), who).toBeLessThan(0.002); expect(q.peakDb, who).toBeLessThanOrEqual(Math.min(-10, def.peak + 0.1)); expect(q.peakDb, who).toBeGreaterThan(def.peak - 3.5);
       expect(Math.abs(d.at(-1)!), who).toBeLessThan(0.0005); expect(Math.abs(d[0]!), who).toBeLessThan(top * 0.05);
       // What goes on is laid over itself: it has to begin and end in nothing.
-      if (n in { march: 1, wagon_roll: 1, tear_hum: 1, portal_air: 1, pass_moan: 1 }) { let edge = 0; for (let k = 0; k < 2000; k++) edge = Math.max(edge, Math.abs(d[k]!), Math.abs(d[d.length - 1 - k]!)); expect(edge, who).toBeLessThan(top * 0.05); }
+      if (n in { march: 1, wagon_roll: 1, gate_song: 1, portal_air: 1, pass_moan: 1 }) { let edge = 0; for (let k = 0; k < 2000; k++) edge = Math.max(edge, Math.abs(d[k]!), Math.abs(d[d.length - 1 - k]!)); expect(edge, who).toBeLessThan(top * 0.05); }
       // Same name, same take, same samples; and no two takes alike.
       if (i) expect(d.length === m.bank.renderTake(n, 0).length && d.every((v, k) => v === m.bank.renderTake(n, 0)[k]), who).toBe(false);
     }
     const loud = (n: SoundName): number => m.dsp.measure(m.bank.renderTake(n, 0)).loudDb;
     // Never above the greatest blows of the game by more than a little, and what goes on far below them.
     for (const n of m.front.FRONT_SOUNDS) expect(loud(n), n).toBeLessThan(loud('slam') + 1);
-    for (const n of ['wagon_roll', 'march', 'tear_hum', 'portal_air', 'pass_moan', 'talk', 'children', 'flag'] as const) expect(loud(n), n).toBeLessThan(loud('hit_flesh') - 3);
+    for (const n of ['wagon_roll', 'march', 'gate_song', 'portal_air', 'pass_moan', 'talk', 'children', 'flag'] as const) expect(loud(n), n).toBeLessThan(loud('hit_flesh') - 3);
   }, 120_000);
 
   it('has everything made that it will need, and is silent while nothing happens', () => {
@@ -107,13 +107,21 @@ describe('the war by ear', () => {
     const [h, a] = [q.heard('war_horn')[0]!, q.heard('horn_answer')[0]!]; expect(a.s - h.s).toBeGreaterThan(3); expect(a.s - h.s).toBeLessThan(6); expect(a.x).toBeLessThan(0); expect(a.level).toBeLessThan(h.level);
   });
 
-  it('hums where the air has torn, louder and lower the longer nobody comes, and says when it is over', () => {
-    const p = m.f.FRONT_PLAN.wilds.find((w) => w.kind === 'rift')!, q = stand({ x: p.x + 60, z: p.z }), tear = (stage: number | null, left = 3): void => { q.state.trouble = stage === null ? [] : [{ id: 4, kind: 'rift', place: p.id, node: p.near, stage, left, of: 3 }]; };
-    tear(0); q.pass(1); tear(null); q.pass(4); expect(q.notes.filter((v) => /open|shut/.test(v.name))).toEqual([]); const levels: number[] = [];
-    for (const stage of [0, 1, 2]) { tear(stage); q.notes.length = 0; q.pass(25); expect(q.heard('tear_open')).toHaveLength(1); const h = q.heard('tear_hum'); expect(h.length).toBeGreaterThan(4); levels.push(h.at(-1)!.level); }
-    expect(levels[1]).toBeGreaterThan(levels[0]! * 1.4); expect(levels[2]).toBeGreaterThan(levels[1]! * 1.2);
-    tear(2, 2); q.pass(1); tear(null); q.pass(1); expect(q.heard('tear_shut')).toHaveLength(1);
-    const n = q.notes.length; q.pass(20); expect(q.notes.slice(n).filter((v) => v.name.startsWith('tear'))).toEqual([]);
+  it('drums where a war gate stands, a blow for each drum that is left, louder and lower the longer nobody comes, and says when it is down', () => {
+    const p = m.f.FRONT_PLAN.wilds.find((w) => w.kind === 'rift')!, q = stand({ x: p.x + 60, z: p.z }), gate = (stage: number | null, left = 3): void => { q.state.trouble = stage === null ? [] : [{ id: 4, kind: 'rift', place: p.id, node: p.near, stage, left, of: 3 }]; };
+    // Whoever has only just come in is told nothing of what is there already.
+    gate(0); q.pass(1); gate(null); q.pass(4); expect(q.notes.filter((v) => /gate_up|gate_down/.test(v.name))).toEqual([]); const levels: number[] = [];
+    for (const stage of [0, 1, 2]) { gate(stage); q.notes.length = 0; q.pass(25); expect(q.heard('gate_up')).toHaveLength(1); const h = q.heard('gate_drum'); expect(h.length).toBeGreaterThan(50); expect(h.length).toBeLessThan(70); expect(q.heard('gate_song').length).toBeGreaterThan(4); levels.push(Math.max(...h.map((v) => v.level))); }
+    expect(levels[1]).toBeGreaterThan(levels[0]! * 1.2); expect(levels[2]).toBeGreaterThan(levels[1]! * 1.2);
+    // Two drums less: one blow to a bar.
+    gate(2, 1); q.pass(2); expect(q.heard('drum_burst')).toHaveLength(1); q.notes.length = 0; q.pass(24); expect(q.heard('gate_drum').length).toBeGreaterThan(17); expect(q.heard('gate_drum').length).toBeLessThan(23);
+    gate(null); q.pass(2); expect(q.heard('gate_down')).toHaveLength(1);
+    const n = q.notes.length; q.pass(20); expect(q.notes.slice(n).filter((v) => /gate_(song|drum|up|down)|drum_burst/.test(v.name))).toEqual([]);
+  });
+  it('is heard from the next hill, now and then, and not beyond that', () => {
+    const p = m.f.FRONT_PLAN.wilds.find((w) => w.kind === 'rift')!, q = stand({ x: p.x + 250, z: p.z }); q.pass(1); q.state.trouble = [{ id: 4, kind: 'rift', place: p.id, node: p.near, stage: 0, left: 3, of: 3 }];
+    q.pass(120); const h = q.heard('gate_drum'); expect(h.length).toBeGreaterThan(30); expect(h.length).toBeLessThan(170); expect(Math.max(...h.map((v) => v.level))).toBeLessThan(0.3); expect(q.heard('gate_song')).toEqual([]);
+    q.me.x = p.x + 460; q.notes.length = 0; q.pass(60); expect(q.heard('gate_drum')).toEqual([]);
   });
 
   it('works where wagons are loaded and walls go up, with rests, and nowhere else', () => {
