@@ -59,7 +59,7 @@ export const WAR = {
   troops: {
     most: [0, 30, 48, 66, 130], perHour: 24, party: 10, low: 0.6, every: 9 * MIN,
     /** From the middle of the land on whoever commands a node stays behind his men while more than this share of them is left, and an empty camp is manned again after so long. */
-    stand: [1, 1, 0.45, 0.35, 0.3], refill: [0, 0, 4 * MIN, 4 * MIN, 3 * MIN],
+    stand: [1, 1, 0.45, 0.35, 0.3], refill: [0, 0, 4 * MIN, 4 * MIN, 3 * MIN], /** With nobody left standing in any of them it does not take that long: whoever has been quick is not left to look at ashes. */ nextOnes: 45 * S,
     /** Once their main place is ours, whoever still sits somewhere in that land hears nothing any more, and half of them run in so long. */ runs: 2 * HOUR, /** Where the war has not come yet, all who are missing are back in so long. */ mends: 24 * HOUR,
     /** Numbers count for one or two people. For everybody more he has so much more to send, and one fallen man is worth so much less (`moreFor`). */ perPerson: 0.13, crowd: 0.25,
   },

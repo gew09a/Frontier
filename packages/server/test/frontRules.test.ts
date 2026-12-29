@@ -36,6 +36,15 @@ describe('a node', () => {
     expect(n().plots.shrine).toBe(1); expect(n().plots.board).toBe(1); expect(n().garrison).toBeGreaterThan(2);
   });
 
+  it('sends its next men soon when nobody is left standing in any of its camps', () => {
+    const g = game(), id = idsOf(FIELD).find((o) => FIELD.nodes.find((q) => q.id === o)!.ring === 2)!, n = (): War['nodes'][NodeId] => g.war.nodes[id], up = (): number => n().camps.reduce((m, c) => m + c.men, 0), here = { online: 1, near: { [id]: 1 } };
+    g.pass(MIN); const first = n().camps[0]!.men; for (let i = 0; i < first; i++) g.do({ t: 'camp', node: id, camp: 0 });
+    // One camp of several: that takes its time.
+    g.pass(2 * MIN, here); expect(n().camps[0]!.men).toBe(0);
+    clear(g, id); expect(whyInside(FIELD, g.war, id)).toBe('men');
+    g.pass(WAR.troops.nextOnes - 5000, here); expect(up()).toBe(0);
+    g.pass(10_000, here); expect(up()).toBeGreaterThan(1); expect(n().camps.filter((c) => c.men > 0)).toHaveLength(1);
+  });
   it('is theirs again when nobody holds the banner, and they are the weaker for it', () => {
     const g = game(); g.pass(MIN); clear(g, 'field.2'); g.do({ t: 'captain', node: 'field.2' }); g.do({ t: 'plant', node: 'field.2' });
     g.pass(5 * MIN, { online: 1 });
