@@ -1,4 +1,5 @@
-import { CLASSES, THREAT_PER_HEAL, WEAK_BELOW, rollDamage, rollHeal, talentMods, type School } from '@frontier/shared';
+import { AT_HOME, CLASSES, THREAT_PER_HEAL, WEAK_BELOW, rollDamage, rollHeal, talentMods, type School } from '@frontier/shared';
+import { gapMult } from '@frontier/shared/frontline';
 import { strikeMult } from '../../world/modifiers.ts';
 import { shaken } from '../../world/riding.ts';
 import { traitsOf, type Entity, type PlayerEntity } from '../entities.ts';
@@ -45,6 +46,16 @@ function hardened(p: PlayerEntity, school: School): number {
   return Math.max(0.2, 1 + t.taken + (school === 'physical' ? t.takenPhysical : t.takenMagic) + (school === 'fire' ? t.takenFire : school === 'shadow' ? t.takenShadow : 0) + (p.hp < p.stats.maxHp * WEAK_BELOW ? t.takenWeak : 0));
 }
 
+/** Whose side of a fight somebody is on whom gear makes what he is: a player, or a beast of his. */
+const ofPlayers = (zone: Zone, owner: number, kind: Entity['kind'] | Attacker['kind']): boolean => kind !== 'enemy' && zone.players.has(owner);
+const ownerOf = (e: Entity): number => (e.kind === 'npc' && e.pack ? e.pack.owner : e.id);
+/** The second world: what lies between the power of the two (frontline/gear/power.ts). Between people and whoever fights them, and between nobody else: soldiers have their own rules. */
+function apart(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec): number {
+  if (AT_HOME || spec.sure || by.id === 0) return 1;
+  const mine = ofPlayers(zone, by.owner, by.kind), his = ofPlayers(zone, ownerOf(dst), dst.kind);
+  return (mine && dst.kind === 'enemy') || (his && by.kind === 'enemy') ? gapMult(by.level, dst.level) : 1;
+}
+
 /** The only place hit points go down. Returns what the blow did, what a ward swallowed included. */
 export function damage(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec): number {
   if (dst.state === 'dead' || !isHostile(by, dst)) return 0;
@@ -64,7 +75,7 @@ export function damage(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec):
   const blocked = !!guard && spec.school === 'physical' && guard.block > 0 && zone.rng() < guard.block;
   const rolled = rollDamage({
     base: spec.base, coeff: spec.coeff, school: spec.school,
-    attacker: { power: by.power, crit: by.crit, level: spec.sure ? dst.level : by.level, doneMult: by.done * strikeMult(zone, by, dst) * sharpened(by, dst), critMult: by.critMult },
+    attacker: { power: by.power, crit: by.crit, level: spec.sure ? dst.level : by.level, doneMult: by.done * strikeMult(zone, by, dst) * sharpened(by, dst) * apart(zone, by, dst, spec), critMult: by.critMult },
     defender: {
       armor: spec.sure ? 0 : dst.stats.armor, level: dst.level,
       takenMult: ((dst.mods.taken * (1 - dst.stats.guard)) / crowdFactor(dst, 1)) * (spec.school === 'physical' ? dst.mods.takenPhysical : 1) * (dst.kind === 'player' ? hardened(dst, spec.school) : 1) * (blocked ? 1 - BLOCKED : 1),

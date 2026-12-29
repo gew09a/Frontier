@@ -1,5 +1,5 @@
 import {
-  ARMOR_NAMES, CLASSES, CLASS_ROLES, ITEM_BASES, SETS, UNIQUES, compare, emptyGear, gearChange, isRating, ratingShare, setCounts, swapFor, wearProblem, WEAPON_NAMES,
+  AT_HOME, ARMOR_NAMES, CLASSES, CLASS_ROLES, ITEM_BASES, SETS, UNIQUES, compare, emptyGear, gearChange, isRating, ratingShare, setCounts, swapFor, wearProblem, WEAPON_NAMES,
   type ClassId, type Comparison, type GearRole, type GearSlot, type InventoryState, type ItemInstance, type ItemSlot, type ItemStats, type StatId, type WornGear,
 } from '@frontier/shared';
 
@@ -18,7 +18,7 @@ export function kindName(i: Pick<ItemInstance, 'base'>): string {
 }
 
 export const STAT_ORDER: readonly StatId[] = ['armor', 'power', 'hp', 'crit', 'haste', 'guard', 'spirit'];
-export const STAT_NAMES: Readonly<Record<StatId, string>> = { power: 'Power', armor: 'Armor', hp: 'Health', crit: 'Critical', haste: 'Haste', guard: 'Guard', spirit: 'Spirit' };
+export const STAT_NAMES: Readonly<Record<StatId, string>> = { /** Over there power is what somebody has all told. */ power: AT_HOME ? 'Power' : 'Force', armor: 'Armor', hp: 'Health', crit: 'Critical', haste: 'Haste', guard: 'Guard', spirit: 'Spirit' };
 export const STAT_WHY: Readonly<Record<StatId, string>> = {
   power: 'Raises all damage and healing you do.', armor: 'Takes the edge off physical hits. Less so against enemies of a higher level.', hp: 'How much you can take.',
   crit: 'How often a hit or a heal lands critically. Critical hits deal 75% more damage, critical heals mend half as much again.',

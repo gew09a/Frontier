@@ -6,12 +6,12 @@ export const SHORE: LandDef = land({
   id: 'shore', name: 'The Far Shore', blurb: 'Somebody else\'s country, and we came through the wall of it.', people: 'the Vhar',
   // Six countries on one piece of land, each with a light, a ground and growth of its own.
   countries: [
-    { id: 'f_strand', name: 'The Black Strand', levels: [12, 13], blurb: 'Where we came ashore, if one can call a hole in the air a shore.' },
-    { id: 'f_longgrass', name: 'The Long Grass', levels: [12, 15], blurb: 'Grass to the shoulder, red in the evening. Something walks in it that is not the wind.' },
-    { id: 'f_bellows', name: 'The Bellows', levels: [14, 16], blurb: 'The ground breathes here, and they have built their forges on its breath.' },
-    { id: 'f_underbough', name: 'Underbough', levels: [14, 16], blurb: 'Trees one would have to walk around, if there were time to walk around them.' },
-    { id: 'f_shoulder', name: 'The Shoulder', levels: [16, 18], blurb: 'Two gates in one mountain. They hold both.' },
-    { id: 'f_seat', name: 'The High Seat', levels: [18, 19], blurb: 'Their warlords sit here, under a mountain that has forgotten how to fall.' },
+    { id: 'f_strand', name: 'The Black Strand', power: [85, 105], blurb: 'Where we came ashore, if one can call a hole in the air a shore.' },
+    { id: 'f_longgrass', name: 'The Long Grass', power: [100, 120], blurb: 'Grass to the shoulder, red in the evening. Something walks in it that is not the wind.' },
+    { id: 'f_bellows', name: 'The Bellows', power: [115, 135], blurb: 'The ground breathes here, and they have built their forges on its breath.' },
+    { id: 'f_underbough', name: 'Underbough', power: [115, 135], blurb: 'Trees one would have to walk around, if there were time to walk around them.' },
+    { id: 'f_shoulder', name: 'The Shoulder', power: [135, 155], blurb: 'Two gates in one mountain. They hold both.' },
+    { id: 'f_seat', name: 'The High Seat', power: [155, 170], blurb: 'Their warlords sit here, under a mountain that has forgotten how to fall.' },
   ],
   nodes: [
     { name: 'Threshold', blurb: 'There is a hole in the air here, and our whole world is on the wrong side of it.', ring: 0, good: 'salt', mark: 'portal' },

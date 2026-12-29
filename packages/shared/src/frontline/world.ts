@@ -1,6 +1,7 @@
 import type { RegionDef, RegionId } from '../continent/api.ts';
 import { LANDS } from './lands/index.ts';
 import { FRONT_PLAN } from './plan.ts';
+import { powerOfCountry, strengthFor } from './gear/power.ts';
 
 /**
  * The second world as the game sees it before anything of it has been loaded: what it is called, and its countries.
@@ -20,7 +21,7 @@ export interface WorldDef {
 }
 
 /** The land's own words are for sixteen countries; these are told apart by their first letters. */
-export const FRONT_COUNTRIES: readonly RegionDef[] = LANDS.flatMap((l) => l.countries).map((c) => ({ ...c, id: c.id as RegionId }));
+export const FRONT_COUNTRIES: readonly RegionDef[] = LANDS.flatMap((l) => l.countries).map((c) => ({ id: c.id as RegionId, name: c.name, blurb: c.blurb, levels: powerOfCountry(c).map(strengthFor) as unknown as readonly [number, number] }));
 
 export const FRONTLINE: WorldDef = {
   id: 'frontline', name: 'The Crossing', blurb: 'Our world is lost. This one is taken. Begins at the portal.', land: 'The Crossing', start: [], at: FRONT_PLAN.start, countries: FRONT_COUNTRIES,
