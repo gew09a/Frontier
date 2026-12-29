@@ -64,7 +64,7 @@ export function isOver(t: TaleDef, ready: boolean, v: FrontNow, c: ClassId): boo
   if (f.keep !== undefined && !f.keep.includes(standOf(v.nodes[f.node]))) return true;
   return beyond(t, v);
 }
-const OF_THEM: ReadonlySet<string | undefined> = new Set(['vhar', 'hound', 'singer', 'mailed']);
+const OF_THEM: ReadonlySet<string | undefined> = new Set(['vhar', 'fought', 'hound', 'singer', 'mailed']);
 /** It is about them, and nobody of theirs is left in any land, or on any road. */
 function beyond(t: TaleDef, v: FrontNow): boolean {
   const gone = !IDS.some((id) => !isHeld(v, id)), beaten = !v.convoys.some((o) => o.hostile || o.beset);

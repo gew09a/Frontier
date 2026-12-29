@@ -13,7 +13,7 @@ export type Did =
   /** A cave or a small dungeon, to its end. */ | 'cave' /** A big one: a hall. */ | 'hall'
   | 'cache' /** A camp of one's own, a fire and a bedroll. */ | 'own_camp' /** From dusk till dawn outside of every camp of ours. */ | 'night_out'
   // Against them.
-  | 'vhar' /** One who bites and barks. */ | 'hound' /** One of their singers. */ | 'singer' /** One in mail. */ | 'mailed'
+  | 'vhar' /** A minute in a fight with them. */ | 'fought' /** By one's own hand: one who bites and barks, one of their singers, one in mail. */ | 'hound' | 'singer' | 'mailed'
   | 'picket' | 'camp' /** Whoever commands a place. */ | 'captain' /** Whoever commands a land. */ | 'warlord' | 'ward'
   | 'banner' /** Held against those who came to have it back. */ | 'defended' | 'raid' /** A gate of theirs behind our lines, shut. */ | 'gate' /** One that had been left alone until it stood wide open. */ | 'wide_gate' | 'den' | 'ruin'
   // With one's hands, and for the others.
@@ -45,9 +45,14 @@ export const isMet = (d: DidLog | undefined, a: Ask): boolean => haveOf(d, a) >=
  * reckonings below (firsts.ts, learning.ts) stand on this one table: whoever has seen somebody play changes it here.
  */
 export const TAKES: Readonly<Record<Did, number>> = {
-  beast: 1 / 40, old: 1, great: 3, country: 0.6, cave: 0.75, hall: 1.5, cache: 0.75, own_camp: 1.2, night_out: 0.8,
-  vhar: 1 / 30, hound: 1 / 15, singer: 1 / 10, mailed: 1 / 10, picket: 2, camp: 3, captain: 8, warlord: 40, ward: 8, banner: 9, defended: 3, raid: 1.5, gate: 1, wide_gate: 5, den: 2, ruin: 4,
-  made: 0.3, masterpiece: 2.5, marked: 10, load: 0.05, build: 0.05, gave: 0.25, spare: 0.5, wagon: 0.75, helped: 0.3, horn: 0.5, mastered: 20,
+  beast: 1 / 40, old: 1, great: 3, country: 0.2, cave: 0.75, hall: 1.5, cache: 0.6, own_camp: 1.2, night_out: 0.8,
+  vhar: 1 / 100, fought: 1 / 18, hound: 1 / 12, singer: 1 / 12, mailed: 1 / 10, picket: 2, camp: 3, captain: 8, warlord: 40, ward: 8, banner: 9, defended: 3, raid: 1.5, gate: 1, wide_gate: 5, den: 2, ruin: 4,
+  made: 0.3, masterpiece: 2.5, marked: 10, load: 1 / 250, build: 1 / 250, gave: 0.25, spare: 0.5, wagon: 0.75, helped: 0.3, horn: 0.5, mastered: 20,
 };
+/**
+ * How long it takes whoever is after it to find one more kind of beast, for the first ten, the next ten and so on: measured with tests/bots/frontHunt.ts
+ * (KINDS=1), who goes further out as what he wears gets better.
+ */
+export const KIND_HOURS: readonly number[] = [0.05, 0.1, 0.2, 0.3, 0.4, 0.5];
 /** What nobody does alone, whatever he wears. */
 export const TOGETHER: ReadonlySet<Did> = new Set<Did>(['great', 'picket', 'camp', 'captain', 'warlord', 'ward', 'banner', 'defended', 'wide_gate']);

@@ -1,5 +1,5 @@
 import { CELL_M, INVENTORY_SIZE, PEOPLE, TALES, enderOf, goalCountOf, resolveCollisions, taleGifts } from '@frontier/shared';
-import { CAMP_FOLK, FRONT_MATERIALS, FRONT_PEOPLE, FRONT_PLAN, OLD_ONES, RARES, forgeSpot, frontNow, isOver, isThere, nodeOf, shownBy, spotOf, tellFront, wireConvoys, type NodeId } from '@frontier/shared/frontline';
+import { CAMP_FOLK, FRONT_MATERIALS, FRONT_PEOPLE, FRONT_PLAN, OLD_ONES, RARES, forgeSpot, frontNow, isOver, isThere, kindsDid, type Did, nodeOf, shownBy, spotOf, tellFront, wireConvoys, type NodeId } from '@frontier/shared/frontline';
 import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';
 import { addLife, stir, type CellFigure } from '../../../sim/regions.ts';
 import type { Zone } from '../../../sim/zone.ts';
@@ -64,7 +64,7 @@ ON_HALL.push((_zone, p, hall) => { for (const { tale, i, goal } of openGoals(p, 
 // A tear is shut, a den empty: whoever had a hand in it and has been asked for it.
 ON_TROUBLE.push((_zone, p, _kind, _stage, place) => { for (const { tale, i, goal } of openGoals(p, 'war')) if (goal.act === 'trouble' && goal.wild === place) advance(p, tale.id, i); });
 // Whatever is counted of what he does: whoever teaches something asks for so much of it.
-ON_DID.push((_zone, p, what, _which, times) => { for (const { tale, i, goal } of openGoals(p, 'war')) if (goal.act === 'did' && goal.what === what) for (let n = 0; n < times; n++) advance(p, tale.id, i); });
+ON_DID.push((_zone, p, what, _which, times) => { for (const { tale, i, goal } of openGoals(p, 'war')) if (goal.act === 'did' && goal.what === what && !goal.kinds) for (let n = 0; n < times; n++) advance(p, tale.id, i); });
 /** Metres from a bench at which one is still at work there. */
 const AT_BENCH_M = 6;
 ON_MADE.push((zone, p) => {
@@ -76,8 +76,9 @@ ON_MADE.push((zone, p) => {
   }
 });
 /** What only he himself can have done, read off him: soldiers who have come to his horn march with him, a cache he has opened stays empty for the week, and whatever is rare lies in his bag or has become a mark on something. */
-function hisOwn(zone: Zone, p: PlayerEntity, goal: { act: string; wild?: string }): number {
+function hisOwn(zone: Zone, p: PlayerEntity, goal: { act: string; wild?: string; what?: Did; kinds?: true }): number {
   switch (goal.act) {
+    case 'did': return goal.kinds ? kindsDid(p.front?.did, goal.what!) : 0;
     case 'horn': { const s = warIn(zone)?.squads.get(p.id); return s && !s.home ? 1 : 0; }
     case 'cache': return hadCache(zone, p, goal.wild!) ? 1 : 0;
     case 'mark': return isMarked(p) ? 1 : 0;
