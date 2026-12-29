@@ -11,6 +11,8 @@ import { LAND_GOODS, type LandFamily, type LandGoods } from './goods/index.ts';
  */
 export const STEP_RANKS = [1, 5, 9, 13] as const;
 const STRENGTH = [13, 15, 17, 19] as const;
+/** Which step a stuff is, 0 to 3. */
+export const stepOfStuff = (m: Pick<MaterialDef, 'needs'>): number => Math.max(0, STEP_RANKS.indexOf(m.needs as (typeof STEP_RANKS)[number]));
 /** So far above what a stuff needs is the hand that makes it one strength better; the best is the best. */
 export const FRONT_STEP = 3;
 const FAMILIES: readonly LandFamily[] = ['metal', 'timber', 'fibre', 'hide'];
@@ -30,14 +32,16 @@ export const knowsLand = (m: MaterialDef, goods: Readonly<Record<string, number>
 /** Where the fourth step of whatever land this is from comes from, in words. */
 export const bestOf = (id: string): string => BY_LAND.find((l) => l.list.some((m) => m.id === id))?.goods.best ?? '';
 
+/** From this strength of whoever has it on him it is this step: whoever is of 125 has what makes things of 110 and 120, from 126 on it is good for 130 and 140, from 146 on for 150 and 160. So nobody is dressed out of what he is a match for already. */
+const STUFF_FROM: readonly number[] = [1, 14.6, 16.6];
 /** From this strength of a beast on it wears this step of its land's hides. */
-export const HIDE_FROM: readonly number[] = [1, 14, 17];
+export const HIDE_FROM: readonly number[] = STUFF_FROM;
 export const frontHides = (country?: string | null): readonly (readonly [number, string])[] => HIDE_FROM.map((from, i) => [from, frontMaterial('hide', i, country).id] as const);
 /** What a made thing shows of how good it is. */
 export const rarityAt = (strength: number): Rarity => (strength <= 12 ? 'common' : strength <= 14 ? 'uncommon' : strength <= 16 ? 'rare' : strength <= 18 ? 'epic' : 'legendary');
 /** At a bench in a tent only so much can be done. For more somebody has to build a workshop (a node's plot). */
 export const BENCH_NEEDS = STEP_RANKS[1];
 /** The step of a family that belongs to somebody or something this strong: 0 to 2. Never the fourth: that is not found by the way. */
-export const stepFor = (strength: number): 0 | 1 | 2 => (strength < 14 ? 0 : strength < 17 ? 1 : 2);
+export const stepFor = (strength: number): 0 | 1 | 2 => (strength < STUFF_FROM[1]! ? 0 : strength < STUFF_FROM[2]! ? 1 : 2);
 /** What a place lives on, as stuff to make things of: whoever holds a mine has iron on him, whoever holds a mill has cloth. */
 export const FAMILY_OF: Readonly<Record<Good, LandFamily>> = { iron: 'metal', stone: 'metal', timber: 'timber', herbs: 'fibre', grain: 'fibre', hides: 'hide', salt: 'hide', horn: 'hide' };

@@ -4,6 +4,7 @@ import { sendInventory } from '../sim/combat/loot.ts';
 import { snapshotAttacker } from '../sim/combat/rules.ts';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { emitAt, type Zone } from '../sim/zone.ts';
+import { ON_PITCH } from './pitch.ts';
 import { callHorse } from './riding.ts';
 
 /** Money, and things that are carried by the handful. Part of `inv`, which is replaced and never mutated. */
@@ -33,8 +34,6 @@ export function spendOn(inv: InventoryState, coins: number, bill: Goods): Invent
   return changePurse(kept ? { ...rest, kept } : rest, coins, Object.fromEntries(Object.entries(bill).map(([id, n]) => [id, -n])));
 }
 
-/** Setting up a camp with the kit: whoever does it says so here (frontline/wild/camp.ts), since every part of the game asks this file. */
-export const ON_PITCH: ((zone: Zone, p: PlayerEntity) => void)[] = [];
 /** Eat or drink. Checked here in full; the client only knows when the button would do nothing. */
 export function consumeGood(zone: Zone, p: PlayerEntity, id: string, at: number): void {
   const def = Object.hasOwn(GOODS, id) ? GOODS[id]! : null;

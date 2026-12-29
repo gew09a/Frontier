@@ -1,3 +1,4 @@
+import { powerOf } from '@frontier/shared/frontline';
 import { AT_HOME, CLASSES } from '@frontier/shared';
 import { div, h } from '../../ui/dom.ts';
 import { iconClass } from '../../ui/icons/index.ts';
@@ -18,8 +19,8 @@ export interface RosterOptions {
 }
 export interface RosterScreen extends Screen { busy(on: boolean): void; /** How much of the world is ready, 0..1. */ progress(share: number): void; fail(text: string): void }
 
-/** Nobody has a level in the second world. */
-const describe = (c: Character): string => (AT_HOME ? `Level ${c.level} ${CLASSES[c.classId].name}` : CLASSES[c.classId].name);
+/** Nobody has a level in the second world. What stands there is his power, and whoever has never been in has what the camp hands out. */
+const describe = (c: Character): string => (AT_HOME ? `Level ${c.level} ${CLASSES[c.classId].name}` : `${CLASSES[c.classId].name}, power ${Math.max(100, powerOf(c.level))}`);
 
 /** "Log out" and whose account this is, in the panel's title bar. */
 export function accountCorner(username: string, onLogout: () => void): HTMLElement {

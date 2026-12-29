@@ -5,9 +5,11 @@ import { startWork } from '../../../sim/combat/playerCasts.ts';
 import { requestState } from '../../../sim/ai/types.ts';
 import { createEnemy, createNpc, type NpcEntity, type PlayerEntity } from '../../../sim/entities.ts';
 import { addEntity, emitAt, removeEntity, type Zone } from '../../../sim/zone.ts';
-import { ON_PITCH, changePurse, spendOn } from '../../purse.ts';
+import { ON_PITCH } from '../../pitch.ts';
+import { changePurse, spendOn } from '../../purse.ts';
 import { isDark } from '../../vale/night.ts';
 import { did } from '../gear/did.ts';
+import { isCutOff } from '../line/part.ts';
 import { selfOf } from '../war/state.ts';
 
 /** Camps of people's own (shared/src/frontline/wild/camp.ts). They are kept in mind only: a server that starts again has forgotten them, and the way to a new one is short. */
@@ -29,7 +31,7 @@ export function pitchCamp(zone: Zone, p: PlayerEntity): void {
   const all = camps.get(zone); if (!zone.front || !all) return refuse(p, 'Not in here.');
   if (p.self.combat) return refuse(p, 'Not with that on your heels.');
   if (p.mount !== null) return refuse(p, 'Get off first.');
-  const { x, y, z } = p.move, mine = selfOf(p), why = whyNoCamp(x, z, all.filter((c) => c.owner !== mine)); if (why) return refuse(p, why);
+  const { x, y, z } = p.move, mine = selfOf(p), why = isCutOff(zone, p.move) ? 'Not behind their line. One fire, and they would be here before the water boils.' : whyNoCamp(x, z, all.filter((c) => c.owner !== mine)); if (why) return refuse(p, why);
   const bill = billOf(p); if (!bill) return refuse(p, `It takes ${OWN_CAMP.bill.hide} hides and ${OWN_CAMP.bill.timber} pieces of timber, of whatever kind.`);
   let at: ReturnType<typeof campSpots> | null = null;
   for (let i = 0; i < 12 && !at; i++) { const q = campSpots(x, z, p.move.yaw + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.52); if (levelHere(zone, q.fire.x, q.fire.z, y) && levelHere(zone, q.bed.x, q.bed.z, y)) at = q; }
@@ -92,7 +94,8 @@ export function campMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<stri
 /** In his own bed, if it is not too far; the war's own beds are asked first when they are nearer. */
 export function campWake(zone: Zone, x: number, z: number, p: PlayerEntity | null): { x: number; z: number; yaw: number } | null {
   const mine = p && camps.get(zone)?.find((c) => c.owner === selfOf(p));
-  return mine && Math.hypot(mine.x - x, mine.z - z) < OWN_CAMP.wake ? mine.wake : null;
+  // One that has come to lie behind their line still stands, but nobody wakes up in it.
+  return mine && Math.hypot(mine.x - x, mine.z - z) < OWN_CAMP.wake && !isCutOff(zone, mine) ? mine.wake : null;
 }
 
 // ── What goes on there ──────────────────────────────────────────────────────────
@@ -109,6 +112,8 @@ export function runCamps(zone: Zone): void {
     const about = [...zone.players.values()].filter((p) => p.state !== 'dead' && near(p, c, OWN_CAMP.light));
     if (zone.now > c.until && about.length === 0) { strike(zone, c); for (const p of zone.players.values()) if (selfOf(p) === c.owner) { told(zone, p); tell(p, 'The wind has had your camp.'); } continue; }
     if (c.guest !== null && !zone.enemies.has(c.guest)) c.guest = null;
+    // Held up by a tree on the way it would stand there and rage: once more, from where it is.
+    const held = c.guest === null ? undefined : zone.enemies.get(c.guest); if (held?.march?.arrived && held.threat.entries.size === 0 && Math.hypot(held.move.x - c.x, held.move.z - c.z) > 14) { const { x, z } = held.move; held.state = 'idle'; held.march = { ...held.march, path: [{ x, z }, { x: c.x + (x - c.x) * 0.05, z: c.z + (z - c.z) * 0.05 }], next: 1, arrived: false }; }
     if (!c.lit) continue;
     for (const p of about) if (near(p, c, OWN_CAMP.rest) && !p.self.combat && p.hp < p.stats.maxHp) p.hp = Math.min(p.stats.maxHp, p.hp + Math.round(p.stats.maxHp * OWN_CAMP.breath * EVERY_TICKS * 0.05));
     // What is small does not come into the light, unless somebody has begun with it.
@@ -116,14 +121,22 @@ export function runCamps(zone: Zone): void {
     nightAt(zone, c, dark, about);
   }
 }
+/** From out there to the fire on foot, without a rock, a bank or a pond in the way: it walks straight on, and would stand before them all night. */
+function straightTo(zone: Zone, c: Camp, a: number, wide: number): boolean {
+  for (let d = OWN_CAMP.comes; d > 4; d -= 3) {
+    const x = c.x + Math.sin(a) * d, z = c.z + Math.cos(a) * d, at = resolveCollisions(zone.collision, x, z, wide);
+    if (contSlope(x, z) > 0.55 || (waterAt(x, z)?.depth ?? 0) > 0.7 || Math.hypot(at.x - x, at.z - z) > 0.5) return false;
+  }
+  return true;
+}
 /** Once a night, now and then, something large comes to see whose fire it is. Whoever puts it out in time has not been seen. */
 function nightAt(zone: Zone, c: Camp, dark: boolean, about: readonly PlayerEntity[]): void {
   if (dark !== c.night) { c.night = dark; const luck = mulberry32(hashString(`${c.owner} ${Math.floor(Date.now() / 1_000_000)}`)), [a, b] = OWN_CAMP.seenAfterMs; c.seenAt = dark && luck() < OWN_CAMP.seen ? zone.now + a + luck() * (b - a) : null; }
   if (c.seenAt === null || zone.now < c.seenAt || about.length === 0) return;
   c.seenAt = null;
   const nature = THE_GROUND.nature(c.x, c.z), country = regionAt(c.x, c.z), kinds = WILD_KINDS.filter((k) => k.way === 'giant' && nature !== null && k.in.includes(nature)), k = kinds[Math.floor(zone.rng() * kinds.length)]; if (!k || country === null) return;
-  for (let i = 0; i < 24; i++) {
-    const a = zone.rng() * Math.PI * 2, x = c.x + Math.sin(a) * OWN_CAMP.comes, z = c.z + Math.cos(a) * OWN_CAMP.comes; if (!THE_GROUND.free(x, z, true)) continue;
+  for (let i = 0; i < 40; i++) {
+    const a = zone.rng() * Math.PI * 2, x = c.x + Math.sin(a) * OWN_CAMP.comes, z = c.z + Math.cos(a) * OWN_CAMP.comes; if (!THE_GROUND.free(x, z, true) || (i < 30 && !straightTo(zone, c, a, ENEMIES[k.enemy as EnemyId].radius + 0.4))) continue;
     const e = createEnemy(zone.nextId(), ENEMIES[k.enemy as EnemyId], wildStrength(c.x, c.z, country) + 0.8, x, z, a + Math.PI, 8, null, zone.collision);
     e.march = { path: [{ x, z }, { x: c.x + Math.sin(a) * 3, z: c.z + Math.cos(a) * 3 }], next: 1, aside: 0, arrived: false, siege: null, patrol: false, run: 2.2, gate: 0, yard: null, prowlAt: 0 };
     requestState(e, 'march'); addEntity(zone, e); c.guest = e.id;

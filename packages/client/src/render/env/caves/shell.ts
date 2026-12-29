@@ -5,6 +5,7 @@ import { chance, drift } from '../dungeon/mesh.ts';
 import type { LightAt } from '../dungeon/light.ts';
 import { tone } from '../../materials/index.ts';
 import { surfaceId } from '../../materials/surfaces.ts';
+import type { Rock } from './rock.ts';
 
 /**
  * The rock of a cave: the same sheet of floor and roof heights that feet and lens go by, as one skin. Where the two meet is the foot of the wall,
@@ -13,7 +14,6 @@ import { surfaceId } from '../../materials/surfaces.ts';
 const FINE = 0.25;
 /** How rough the skin is, metres. The lens keeps further away than that, and at the foot of the wall it is nothing. */
 const ROUGH = 0.09;
-const CHALK = [tone('#c9c3b2').clone(), tone('#b3ac9b').clone(), tone('#dcd7c9').clone()] as const, TRODDEN = tone('#8d8573').clone(), DAMP = tone('#6f6a5e').clone(), SOIL = tone('#5b4f3a').clone();
 const lump = (x: number, y: number, z: number): number => Math.sin(x * 2.3 + y * 1.1) * 0.4 + Math.sin(z * 2.9 - y * 1.7 + x * 0.6) * 0.35 + Math.sin((x - z) * 4.3 + y * 2.2) * 0.25;
 
 /** The sheet has a point every half metre, and between them it goes straight on: good for feet, but a wall that runs across it would come out in steps. So it is drawn rounded off between its points. */
@@ -25,7 +25,8 @@ function rounded(c: CaveSheet, h: Float32Array, x: number, z: number): number {
 export const drawnFloor = (c: CaveSheet, x: number, z: number): number => rounded(c, c.floor, x, z), drawnRoof = (c: CaveSheet, x: number, z: number): number => rounded(c, c.roof, x, z);
 
 /** `light`: what is painted on. `day`: what daylight gives on top of it while it is day. */
-export function* shellSteps(cave: Cave, light: LightAt, day: LightAt, mouths: readonly Mouth[], land: (x: number, z: number) => number): Steps<THREE.BufferGeometry[]> {
+export function* shellSteps(cave: Cave, light: LightAt, day: LightAt, mouths: readonly Mouth[], land: (x: number, z: number) => number, of: Rock): Steps<THREE.BufferGeometry[]> {
+  const CHALK = of.stone.map((c) => tone(c).clone()) as [THREE.Color, THREE.Color, THREE.Color], TRODDEN = tone(of.trodden).clone(), DAMP = tone(of.damp).clone(), SOIL = tone(of.soil).clone();
   const { sheet: c } = cave, wide = (c.cols - 1) / 2, deep = (c.rows - 1) / 2, cols = Math.round(wide / FINE) + 1, rows = Math.round(deep / FINE) + 1, out: THREE.BufferGeometry[] = [];
   const gap = (x: number, z: number): number => drawnRoof(c, x, z) - drawnFloor(c, x, z);
   /** So far in it that rounding off changes nothing. */

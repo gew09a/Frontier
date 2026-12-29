@@ -25,7 +25,7 @@ export const stuffNear = (p: PatternDef, hand: number, goods: Goods, chosen: Mat
 
 /** The second world: what I have had in my hands, the plainest, and what comes after the best of those. Of the rest one has only heard. */
 export const stuffSeen = (p: PatternDef, goods: Goods, crafts: CraftState, chosen: MaterialDef): MaterialDef[] => {
-  const all = stuffKnown(p, goods), had = (m: MaterialDef): boolean => (goods[m.id] ?? 0) > 0 || crafts.made.some((k) => k.endsWith(`/${m.id}`)), best = Math.max(0, ...all.filter(had).map((m) => m.needs)), next = all.find((m) => m.needs > best)?.needs ?? best;
+  const all = stuffKnown(p, goods), had = (m: MaterialDef): boolean => (goods[m.id] ?? 0) > 0 || crafts.made.some((k) => k.endsWith(`/${m.id}`)), best = Math.max(1, ...all.filter(had).map((m) => m.needs)), next = all.find((m) => m.needs > best)?.needs ?? best;
   return all.filter((m) => m === chosen || had(m) || m.needs <= 1 || m.needs === next);
 };
 /** The best I can work and have enough of; else the best I can work; else the first. */

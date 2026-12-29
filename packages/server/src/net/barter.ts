@@ -199,7 +199,7 @@ export function createBarter({ world, saver, log, scale }: BarterOptions): Barte
   const half = (s: Side): TradedHalf => {
     const things = shown(s.p.inv, s.offer);
     return {
-      character: s.p.characterId ?? '', name: s.p.name, level: s.p.level, coins: s.offer.coins, worth: worthOfHalf({ things, coins: s.offer.coins }),
+      character: s.p.characterId ?? '', name: s.p.name, level: Math.round(s.p.level), coins: s.offer.coins, worth: worthOfHalf({ things, coins: s.offer.coins }),
       items: things.flatMap((x) => ('item' in x ? [{ uid: x.item.uid, name: x.item.name, rarity: x.item.rarity, ilvl: x.item.ilvl }] : [])),
       goods: Object.fromEntries(things.flatMap((x) => ('good' in x ? [[x.good, x.n]] : []))),
     };
