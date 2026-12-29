@@ -13,11 +13,12 @@ import { lessonsFor, type Bring, type Lesson, type Way } from './learning.ts';
 /** Power (100 to 170) in which one goes for it. */
 const WEARS: Readonly<Record<Did, number>> = {
   beast: 100, old: 128, great: 130, country: 104, cave: 116, hall: 126, cache: 108, own_camp: 102, night_out: 110,
-  vhar: 118, hound: 116, singer: 122, mailed: 128, picket: 120, camp: 126, captain: 132, warlord: 150, ward: 132, banner: 128, defended: 126, raid: 120, gate: 118, wide_gate: 130, den: 124, ruin: 130,
+  vhar: 118, fought: 118, hound: 116, singer: 122, mailed: 128, picket: 120, camp: 126, captain: 132, warlord: 150, ward: 132, banner: 128, defended: 126, raid: 120, gate: 118, wide_gate: 130, den: 124, ruin: 130,
   made: 100, masterpiece: 112, marked: 135, load: 100, build: 100, gave: 100, spare: 112, wagon: 112, helped: 118, horn: 110, mastered: 100,
 };
 const PACE: readonly (readonly [hours: number, power: number])[] = [[0, 100], [0.7, 108], [5, 120], [15, 130], [40, 150], [100, 170]];
-const powerAfter = (t: number): number => { const i = PACE.findIndex(([h]) => h > t); if (i < 0) return PACE.at(-1)![1]; const [a, p] = PACE[i - 1]!, [b, q] = PACE[i]!; return p + ((q - p) * (t - a)) / (b - a); };
+/** What somebody wears after so many hours, as far as anybody can say today. */
+export const powerAfter = (t: number): number => { const i = PACE.findIndex(([h]) => h > t); if (i < 0) return PACE.at(-1)![1]; const [a, p] = PACE[i - 1]!, [b, q] = PACE[i]!; return p + ((q - p) * (t - a)) / (b - a); };
 /** Hours for one piece of stuff, by its step, and what one has to wear to fetch it. */
 const PIECE = [1 / 45, 1 / 25, 1 / 12, 1 / 3] as const, FETCH = [100, 118, 135, 150] as const;
 /** Of an hour of play so much goes into getting somewhere with a lesson, and so much into something one has not done before. The rest is talk, bench and bag. */

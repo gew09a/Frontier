@@ -1,5 +1,5 @@
 import { dayShare, nightAt, regionAt } from '@frontier/shared';
-import { FRONT_PLAN, everDid, isOurs, isSeat, nodeOf, type Did } from '@frontier/shared/frontline';
+import { FRONT_PLAN, everDid, isOurs, isSeat, isWild, nodeOf, type Did } from '@frontier/shared/frontline';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import { ON_MADE } from '../../crafts/make.ts';
@@ -39,6 +39,23 @@ const lookAt = new WeakMap<Zone, number>();
 /** Since when he has been out there in the dark. Whoever comes in to the fire, or falls, has not been out all night. */
 const out = new WeakMap<PlayerEntity, number>();
 const blown = new WeakSet<object>();
+/** How long each has fought with them and it has not been counted yet, and when he last had one of them before him: between two of them a fight goes on. */
+const fights = new WeakMap<PlayerEntity, { ms: number; at: number }>();
+const GOES_ON_MS = 6000, MINUTE = 60_000;
+/** Whoever keeps others standing fights whom they fight. */
+function facesThem(zone: Zone, p: PlayerEntity): boolean {
+  const friend = p.target === null ? undefined : zone.players.get(p.target), e = zone.enemies.get((friend ? friend.target : p.target) ?? -1);
+  return e !== undefined && e.state === 'combat' && e.def.id.startsWith('front:') && !isWild(e.def.id) && !e.def.id.startsWith('front:great_') && !e.def.id.startsWith('front:cave_');
+}
+function fighting(zone: Zone, p: PlayerEntity): void {
+  let t = fights.get(p);
+  if (!p.self.combat) return;
+  if (!t) fights.set(p, t = { ms: 0, at: -Infinity });
+  if (facesThem(zone, p)) t.at = zone.now;
+  if (zone.now - t.at > GOES_ON_MS) return;
+  t.ms += LOOK_MS;
+  if (t.ms >= MINUTE) { t.ms -= MINUTE; did(zone, p, 'fought'); }
+}
 export function runDoing(zone: Zone): void {
   if (zone.now < (lookAt.get(zone) ?? 0)) return;
   lookAt.set(zone, zone.now + LOOK_MS);
@@ -47,6 +64,7 @@ export function runDoing(zone: Zone): void {
     const squad = f?.squads.get(p.id);
     if (squad && !blown.has(squad)) { blown.add(squad); did(zone, p, 'horn'); }
     if (p.state === 'dead') { out.delete(p); continue; }
+    fighting(zone, p);
     const country = regionAt(p.move.x, p.move.z);
     if (country !== null && !everDid(p.front?.did, 'country', country)) did(zone, p, 'country', country);
     if (!f) continue;

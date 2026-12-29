@@ -31,7 +31,7 @@ export function die(zone: Zone, e: Entity, by: number | null): void {
   e.mods = NEUTRAL_MODS;
   emitAt(zone, { e: 'death', id: e.id, by }, e.move.x, e.move.z);
   if (e.kind === 'player') playerDied(zone, e); else if (e.kind === 'enemy') {
-    enemyDied(zone, e);
+    enemyDied(zone, e, by);
     if (last) warnAt(zone, e, ENEMY_ABILITIES[last]!, e.move.x, e.move.z);
   }
 }
@@ -47,7 +47,7 @@ function playerDied(zone: Zone, p: PlayerEntity): void {
   onPlayerDied(zone, p);
 }
 
-function enemyDied(zone: Zone, e: EnemyEntity): void {
+function enemyDied(zone: Zone, e: EnemyEntity, by: number | null): void {
   cancelTelegraphs(zone, e.id, true);
   e.target = null;
   e.threat.entries.clear();
@@ -67,7 +67,7 @@ function enemyDied(zone: Zone, e: EnemyEntity): void {
   // Leading a pack to the town guards is a rescue, not a harvest.
   const earned = e.guardDamage < e.stats.maxHp / 2;
   const earners = earned ? withParty(e, [...e.credit].map((id) => zone.players.get(id)).filter((p): p is PlayerEntity => !!p)) : [];
-  grantKillXp(zone, e, earners);
+  grantKillXp(zone, e, earners, by);
   leaveHides(zone, e, earners);
   rollDrops(zone, e, earners);
   if (zone.front) leaveArms(zone, e);
