@@ -40,4 +40,6 @@ const seen = (id: string, name: string, more: Partial<PlayerAbilityDef>): Player
 export const CHORUS_ABILITIES: readonly PlayerAbilityDef[] = [
   seen('chorus_word', 'A Word', { projectileSpeed: 40 }),
   seen('chorus_last', 'The Last Word', { projectileSpeed: 0, fx: { cast: 'throw', tier: 'large' } }),
+  // A drum of a war gate has had enough (incidents/).
+  seen('drum_burst', 'The Drum Bursts', { school: 'physical', projectileSpeed: 0, fx: { cast: 'throw', tier: 'large' } }),
 ];

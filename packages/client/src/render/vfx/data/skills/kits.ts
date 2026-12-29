@@ -68,6 +68,15 @@ export const KIT_FX: Readonly<Record<string, AbilityFx>> = {
     ],
     ground: [shock('arcane', 1, 9, 760, { width: 2.4 }), shock('dust', 0.8, 7, 900, { width: 2 }), { k: 'burst', shape: 'puff', n: 34, ramp: 'dust', stage: [0.8, 2.8], life: [700, 1400], size: [0.5, 1.2], curve: 'puff', from: { k: 'rim', r: 1.4, jitter: 0.5 }, out: [2.5, 9], up: [0.6, 3], drag: 2.4 }],
   },
+  // A skin gives way, and half a tree with it: staves, lacing, chalk out of the seams, and the fire that stood behind it.
+  drum_burst: {
+    release: [
+      star('fire', 1.2, 4.2, 260, { y: 1.7 }), { k: 'burst', shape: 'chunk', n: 26, ramp: 'leaf', stage: [1.6, 3.4], life: [900, 1700], size: [0.1, 0.34], from: { k: 'ball', r: 1.1 }, out: [3, 9], up: [4, 10], gravity: 18, bounce: 0.34, align: 'tumble', spin: [6, 18] },
+      { k: 'burst', shape: 'puff', n: 26, ramp: 'dust', stage: [0.2, 2.6], life: [800, 1700], size: [0.4, 1.1], curve: 'puff', from: { k: 'ball', r: 1 }, out: [1.6, 6], up: [0.8, 3.4], drag: 2.2 }, { k: 'burst', shape: 'shard', n: 22, ramp: 'ember', stage: [0, 2.6], glow: 1, life: [500, 1100], size: [0.04, 0.1], long: 2, from: { k: 'ball', r: 1.1 }, out: [3, 10], up: [2, 8], gravity: 9, drag: 1 },
+      { k: 'shake', amount: 0.45 },
+    ],
+    ground: [shock('dust', 0.8, 6, 700, { width: 1.8 }), { k: 'burst', shape: 'puff', n: 18, ramp: 'dust', stage: [0.8, 2.8], life: [700, 1300], size: [0.5, 1.1], curve: 'puff', from: { k: 'rim', r: 1.2, jitter: 0.5 }, out: [2, 7], up: [0.4, 2], drag: 2.4 }],
+  },
   // It goes up slowly, and there is no stopping it on the way down.
   maul_crush: {
     ground: [footing(10, 1.6)],

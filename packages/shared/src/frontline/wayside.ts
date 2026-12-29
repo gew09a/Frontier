@@ -11,7 +11,7 @@ import type { WaysideDef } from './types.ts';
 
 /**
  * What lies between the nodes. Halfway along every road stands one thing from before the war that one remembers the road by (which one: lands/), and off the roads the
- * places of the wild look like what they are: a den, a ruin, a hoard, ground on which the sky has torn before. All of it is out of the kit.
+ * places of the wild look like what they are: a den, a ruin, a hoard, a ring of stones their singers have chalked. All of it is out of the kit.
  */
 const reachOf = (kind: StructureKind, s = 1): number => { const f = FOOTPRINTS[kind]; return f.k === 'circle' ? f.r * s : f.k === 'box' || f.k === 'gate' ? hypot(f.hx, f.hz) : 4; };
 /** Dry, off the road, on ground that is level enough for it, and in nobody's camp. Null: not here. */
@@ -77,8 +77,9 @@ const RUIN: readonly Piece[] = [
 const HOARD: readonly Piece[] = [];
 /** The rock is there already; what is in front of its mouth says that something goes in and out (wild/ has the way in). */
 const MOUTH: readonly Piece[] = [['rubble', -5.4, 2.2, 0.4], ['rubble', 5.8, 1.4, 2.1], ['bone_pile', 3.6, 5.6, 0.8, 0.8], ['f_cairn', -4.6, 7.4]];
-const TORN: readonly Piece[] = [['ear_stone', -6, -5, 0.8], ['ear_stone', 6.4, -4, -0.9, 0.9], ['aunt_stone', 0.6, 7.4, 3.1], ['vhar_post', -7.6, 4.6, 1.8], ['rubble', 4.8, 4.6, 0.3]];
-const LOOK: Readonly<Record<(typeof FRONT_WILDS)[number]['kind'], readonly Piece[]>> = { den: DEN, ruin: RUIN, cache: HOARD, rift: TORN, cave: MOUTH };
+/** Where a war gate can be raised (incidents/gate.ts): they keep to the edge, for whatever comes to stand in the middle. */
+const SUNG: readonly Piece[] = [['ear_stone', -6.2, -10.4, 0.7, 0.9], ['ear_stone', 6.6, -10.2, -0.8, 0.8], ['vhar_post', -12.4, 6.2, 1.8], ['vhar_post', 12.8, 2.6, -1.4]];
+const LOOK: Readonly<Record<(typeof FRONT_WILDS)[number]['kind'], readonly Piece[]>> = { den: DEN, ruin: RUIN, cache: HOARD, rift: SUNG, cave: MOUTH };
 standing('wilds', () => ({
   structures: FRONT_WILDS.flatMap((w) => { const c = cos(w.yaw), s = sin(w.yaw); return LOOK[w.kind].map(([kind, x, z, yaw = 0, size = 1], i): Structure => ({ kind, x: w.x + x * c + z * s, z: w.z - x * s + z * c, yaw: w.yaw + yaw, s: size, seed: hashString(`${w.id} ${i}`) })); }),
   clears: FRONT_WILDS.map((w) => ({ x: w.x, z: w.z, r: w.r })),

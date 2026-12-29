@@ -15,7 +15,7 @@ export type WarAct =
   /** A hand with the loading, a wagon walked home, raiders or a warband beaten, soldiers stopped who were to hold a place of theirs. */ | 'load' | 'walk' | 'raid' | 'stop'
   /** The first tents stand; that building stands. */ | 'ours' | 'plot'
   /** A hall cleared to its end (halls/): `hall` says which. */ | 'hall'
-  /** Trouble behind the lines ended, a tear, a den, a ruin (incidents/): `wild` says where. */ | 'trouble'
+  /** Trouble behind the lines ended, a war gate, a den, a ruin (incidents/): `wild` says where. */ | 'trouble'
   /** Something made at a bench, and kept. */ | 'made'
   /** By hand at a building ground there; something brought for its stores; gear handed in for its soldiers. */ | 'build' | 'give' | 'spare'
   /** What only he himself has done, wherever: soldiers have come to his horn, a cache is open (`wild`), he has something rare in his hands, there is a mark on something of his. */ | 'horn' | 'cache' | 'rare' | 'mark'

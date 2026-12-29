@@ -38,9 +38,9 @@ describe('when something begins', () => {
   });
 });
 
-describe('a tear', () => {
+describe('a war gate', () => {
   const w = ours(3);
-  it('left alone it grows in an hour, opens like a door, and comes at the place beside it from behind', () => {
+  it('left alone it grows in an hour, has a road through it in the end, and comes at the place beside it from behind', () => {
     let q = opened(w, 'rift'); const id = q.list[0]!.id;
     let r = until(w, q, 59 * MIN, { online: 1 }); expect(r.q.list.find((t) => t.id === id)!.stage).toBe(0);
     r = until(w, r.q, 2 * MIN, { online: 1 }); expect(r.q.list.find((t) => t.id === id)!.stage).toBe(1); expect(breached(plan, w, r.q)).toEqual([]);
@@ -66,7 +66,7 @@ describe('a tear', () => {
     q = troubleDeed(plan, q, { t: 'part', id, i: 1 }).q; expect(q.list.find((t) => t.id === id)!.parts).toEqual([1, 0, 1]);
     const r = until(w, q, TROUBLE_PACE.mends + MIN, { online: 1 }); expect(r.news).toContainEqual({ t: 'mended', id }); expect(r.q.list.find((t) => t.id === id)!.parts).toEqual([1, 1, 1]);
   });
-  it('closes post by post; a great one only when whoever holds the door is down, too', () => {
+  it('comes down drum by drum; a great one only when whoever leads them is down, too', () => {
     const w2 = ours(3); let q = opened(w2, 'rift'); let id = q.list[0]!.id; const place = q.list[0]!.place;
     for (const i of [0, 1]) q = troubleDeed(plan, q, { t: 'part', id, i }).q; expect(q.list).toHaveLength(1);
     let r = troubleDeed(plan, q, { t: 'part', id, i: 2 }); expect(r.q.list).toEqual([]); expect(r.news.at(-1)).toMatchObject({ t: 'ended', how: 'done' }); expect(r.q.rest[place]).toBeGreaterThan(r.q.played);
@@ -98,6 +98,10 @@ describe('the data', () => {
       const foes = foesAt(p, t); expect(new Set(foes.map((f) => f.key)).size).toBe(foes.length); expect(foes.length).toBe(s.parts.at.length + s.guards.flat().length);
       for (const f of foes) expect(Math.hypot(f.x - p.x, f.z - p.z)).toBeLessThan(p.r + s.far);
     });
+  });
+  it('nothing of it goes by how many are on, and a gate has no word of what we ran from', () => {
+    const w = ours(3), q = opened(w, 'rift', 2), one = until(w, q, 40 * MIN, { online: 1 }), forty = until(w, q, 40 * MIN, { online: 40 }), men = (r: typeof one): number[] => r.deeds.flatMap((d) => (d.t === 'breach' ? [d.men] : [])); expect(men(one)).toEqual(men(forty)); expect(men(one)[0]).toBeGreaterThan(12);
+    for (const s of TROUBLES.rift.stages) { expect(s.guards.every((g) => g.length >= 4 && g.length <= 7)).toBe(true); expect(s.press!.men).toBeGreaterThanOrEqual(4); expect(`${s.name} ${s.todo}`).not.toMatch(/tear|rift|void|hole|door/i); }
   });
   it('comes back as it was, and leaves out what is not there any more', () => {
     const w = ours(3), q = until(w, opened(w, 'rift'), 61 * MIN, { online: 1 }).q, saved = JSON.parse(JSON.stringify(q)) as Troubles;
