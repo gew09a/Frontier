@@ -1,4 +1,4 @@
-import { builtOf, campNeeds, inLine, nodeOf, oursBeside, picketYard, siegeHands, siegeSpot, siegeYard, whyNotCamp, wireSiege, type NodeId, type WarYard } from '@frontier/shared/frontline';
+import { builtOf, campFrom, campNeeds, inLine, nodeOf, oursBeside, picketYard, siegeHands, siegeSpot, siegeYard, whyNotCamp, wireSiege, type NodeId, type WarYard } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
 import { createNpc, type NpcEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity } from '../../../sim/zone.ts';
@@ -9,7 +9,7 @@ const SEEN_M = 200;
 const shown = new WeakMap<FrontWar, Map<NodeId, { key: string; ids: number[] }>>(), yards = new WeakMap<FrontWar, Map<string, string>>();
 /** Where one has to stand to dig, to bring something, and to wake up: beside its fire, or where that would be. */
 export function campSpot(f: FrontWar, id: NodeId): { x: number; z: number; yaw: number } | null {
-  const from = f.war.nodes[id].before?.from ?? oursBeside(f.plan, f.war, id)[0]?.to, at = from ? siegeSpot(f.plan, id, from) : null; return at && siegeHands(at);
+  const from = f.war.nodes[id].before?.from ?? campFrom(f.plan, f.war, id) ?? oursBeside(f.plan, f.war, id)[0]?.to, at = from ? siegeSpot(f.plan, id, from) : null; return at && siegeHands(at);
 }
 /** Once a second: whatever looks different from the last time is built anew, wherever it is. The page does the same when it hears of it (client game/warYards.ts). */
 export function tendYards(f: FrontWar): void {
