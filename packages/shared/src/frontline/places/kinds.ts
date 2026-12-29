@@ -55,7 +55,7 @@ export const PLACES: Readonly<Record<PlaceKind, PlaceDef>> = {
       barracks: { pieces: [['vhar_hall', 0, -0.6]], hurt: 'burnt_barn' }, workshop: { pieces: [['vhar_furnace', 0, 0]], hurt: 'burnt_house' },
       palisade: { pieces: [['host_dump', -3.6, 0], ['host_rack', 0.4, 0.2], ['host_dump', 4, 0, 0.3]], hurt: 'rubble' }, shrine: { pieces: BONES, hurt: 'bone_pile' }, board: { pieces: BELL, hurt: null },
     },
-    wall: { kind: 'vhar_wall', gate: 'vhar_gate', share: [1, 1, 1, 1], gates: 0, tower: 'vhar_tower', towers: [9, 9, 9, 9], stays: true },
+    wall: { kind: 'vhar_wall', gate: 'vhar_gate', share: [1, 1, 1, 1], gates: 0, tower: 'vhar_tower', towers: [16, 16, 16, 16], stays: true },
     lots: [1, 2, 3, 4], corners: 2, fields: 2, folk: 8, dogs: 2, children: 4,
   },
   warcamp: {

@@ -141,8 +141,10 @@ export function natives(s: Desk, ring: Ring): Natives {
 
   /** What is on the ground of each squad, its beasts' pens, fields, and the lanes between all that. */
   function settle(grounds: readonly Ground[]): void {
-    const { lanes, pens, odds, fields, lots, lobes } = Q!, here = from(0), list = CORNERS[n.good];
+    const { lanes, pens, odds, fields, lots, lobes, borders, towers } = Q!, here = from(0), list = CORNERS[n.good];
     lanes.forEach((l, i) => { s.part(`lane:${i}`); l.forEach((p, k) => { const wide = i % 3 === 2 ? 1.5 : 2; if (contRoadDistance(p.x, p.z) > 0.4) s.yards.push({ it: { x: p.x + s.dice(-0.4, 0.4), z: p.z + s.dice(-0.4, 0.4), r: wide * s.dice(0.8, 1.2), grade: 0.36 }, when: () => true }); if (k % 2 === 0) s.clears.push({ it: { x: p.x, z: p.z, r: 3.4 }, when: () => true }); }); });
+    // Between the quarters. Our wagons take it along for firewood; until then it stands, but where it has burnt.
+    s.part('borders'); borders.forEach((q, i) => s.set(q.kind === 'vhar_fence' && i % 7 === 3 ? 'vhar_hide' : q.kind, q, q.yaw, (v) => !swept(v) && (v.fire < 2 || i % 3 > 0), q.s)); towers.forEach((q, i) => s.set(town ? 'vhar_tower' : 'host_tower', q, q.yaw, till(() => true, i % 2 ? 'host_tower_burnt' : null)));
     grounds.forEach((g, i) => {
       s.part(`ground:${i}`); const own: Box[] = [], add = (kind: StructureKind, r: number, a: number, y = 0, size = 1, when: When = here): void => { const p = by(g, r, a), f = sizeOf(kind, size); if (contRoadDistance(p.x, p.z) < Math.max(f.hx, f.hz) + 1.7) return; s.set(kind, p, g.yaw + y, when, size); own.push({ x: p.x, z: p.z, yaw: g.yaw + y, ...f }); }, R = g.r;
       if (g.kind === 'fire') { add('campfire', 0, 0, 0, 1.1); add('log_pile', 0, -R * 0.86, 0.1); add(i % 2 ? 'vhar_hide' : 'loot_pile', R * 0.8, -R * 0.45, 0.9); }

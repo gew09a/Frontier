@@ -1,5 +1,6 @@
 import { atan2, cos, hypot, sin } from '../../exact.ts';
 import type { Doing } from '../../data/pastimes.ts';
+import type { StructureKind } from '../../frontier/layout.ts';
 import { PLACE_SIZE } from '../size.ts';
 import type { NodeDef } from '../types.ts';
 import { BYRE, HALL, HIDE, HUT, HUT_LOW, LODGE, TENT, WIDE } from './kinds.ts';
@@ -23,12 +24,12 @@ export const THEMES = {
 } as const satisfies Readonly<Record<string, Theme>>;
 export type ThemeId = keyof typeof THEMES;
 /** By kind of place: what the lobes are, the one farthest from the middle first; how many houses in each of them, and in the middle; and how many have an officer: the last ones. */
-export const QUARTERS: Readonly<Record<PlaceKind, { readonly themes: readonly ThemeId[]; readonly homes: number; readonly middle: number; readonly officers: number; readonly fields: number }>> = {
+export const QUARTERS: Readonly<Record<PlaceKind, { readonly themes: readonly ThemeId[]; readonly homes: number; readonly middle: number; readonly officers: number; readonly fields: number; /** What runs round the middle, at least so far from it, and what between two other quarters. */ readonly inner?: { readonly kind: StructureKind; readonly least: number }; readonly between?: StructureKind }>> = {
   post: { themes: ['drill', 'stores', 'kraal'], homes: 3, middle: 3, officers: 1, fields: 0 },
-  works: { themes: ['craft', 'kin', 'craft', 'stores'], homes: 8, middle: 6, officers: 2, fields: 0 },
-  village: { themes: ['kraal', 'kin', 'craft', 'kin'], homes: 13, middle: 9, officers: 2, fields: 7 },
-  warcamp: { themes: ['drill', 'stores', 'drill', 'kraal'], homes: 17, middle: 8, officers: 3, fields: 0 },
-  town: { themes: ['kraal', 'kin', 'craft', 'stores', 'great'], homes: 30, middle: 18, officers: 3, fields: 6 },
+  works: { themes: ['craft', 'kin', 'craft', 'stores'], homes: 8, middle: 6, officers: 2, fields: 0, between: 'vhar_fence' },
+  village: { themes: ['kraal', 'kin', 'craft', 'kin'], homes: 13, middle: 9, officers: 2, fields: 7, between: 'vhar_fence' },
+  warcamp: { themes: ['drill', 'stores', 'drill', 'kraal'], homes: 17, middle: 8, officers: 3, fields: 0, inner: { kind: 'spike_wall', least: 30 }, between: 'vhar_fence' },
+  town: { themes: ['kraal', 'kin', 'craft', 'stores', 'great'], homes: 30, middle: 18, officers: 3, fields: 6, inner: { kind: 'vhar_wall', least: 48 }, between: 'spike_wall' },
 };
 export interface Lobe { readonly x: number; readonly z: number; readonly r: number; readonly theme: ThemeId; readonly last: boolean }
 const made = new WeakMap<NodeDef, readonly Lobe[]>();
