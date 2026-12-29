@@ -39,7 +39,7 @@ export function school(p: PlayerEntity, lessons: number, points: number): void {
   p.front = { ...p.front ?? NOBODY_YET, did: d, learned: lessonsFor(p.classId).slice(0, lessons).map((l) => l.abil) };
   refreshBuild(p); recalcStats(p);
 }
-/** `/learn 3`, `/firsts 5`, `/kit`, `/arms`, `/wear 20`, `/mastery 100`, `/chorus 2`, `/old 1` to 6, `/hour 23`, `/great`, `/great 1` to 6, `/camp`, `/camp 1`, `/cave`, `/cave 1`. */
+/** `/learn 3`, `/firsts 5`, `/kit`, `/arms`, `/wear 20`, `/mastery 100`, `/chorus 2`, `/old 1` to 11, `/hour 23`, `/great`, `/great 1` to 6, `/camp`, `/camp 1`, `/cave`, `/cave 1`. */
 export function frontGear(zone: Zone, p: PlayerEntity, c: Extract<GearDevCommand, { k: 'front' }>): string {
   if (AT_HOME) return 'Only in the second world.';
   // Inside a hall there is no war and no open land, but there is somebody with a bag.
