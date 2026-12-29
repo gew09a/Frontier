@@ -72,6 +72,8 @@ export interface Run { legs: Leg[]; minutes: number; deaths: number; finished: b
 
 export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { seed?: number; optional?: boolean; from?: string; only?: readonly string[]; /** Nobody there but the bosses, and the packs in `only`. */ quiet?: boolean; /** Stop at the first death of everybody. */ once?: boolean; /** Another way through than the usual one: see routes.ts. */ route?: readonly string[]; /** Nobody sits down before he is really hurt. */ hurry?: boolean; maxMinutes?: number; onTick?: (a: Arena) => void } = {}): Run {
   const seed = o.seed ?? 1, a = createArena({ ...SANDBOX, spawns: [] }, seed), rng = mulberry32(seed * 77 + 5), def = DUNGEONS[id], ground = groundOf(id);
+  // MILD='{"health":[…five…],"power":[…],"mistake":[…]}': the same place with these numbers, to find the right ones.
+  if (process.env.MILD) Object.assign(def, { mild: JSON.parse(process.env.MILD) as unknown });
   const team = crew.classes.map((c, i) => { const s = a.join(c); dress(a, s, crew.level, crew.rarity ?? 'uncommon', seed * 10 + i, crew.trees?.[i] ?? treeFor(c, i, crew.classes.length)); return s; });
   for (const s of team.slice(1)) { partyCommand(a.world, team[0]!.p, { k: 'invite', id: s.p.id }); partyCommand(a.world, s.p, { k: 'accept' }); }
   a.enter(id);
