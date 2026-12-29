@@ -13,16 +13,17 @@ export type AwayServerMsg = { t: 'away'; /** How long he has been away. */ ms: n
 /** What is worth a line of its own, and how much; everything else has passed by. What becomes of a place itself is told by `fate`. */
 const WORTH: Readonly<Record<string, number>> = { won: 10, land: 7, 'hall.broken': 6, answer: 5, 'trouble.does': 5, 'trouble.grown': 3, 'master.lieutenant': 4, 'master.rumour': 2, grown: 2 };
 const BAD: ReadonlySet<string> = new Set(['land', 'answer', 'trouble.does', 'trouble.grown', 'master.lieutenant']);
-const FATE: ReadonlySet<string> = new Set(['taken', 'lost', 'kept']);
+/** Kinds of the book: a place that has become ours, one that is lost, one that was ours and has held. */
+const TAKEN = 'front', LOST = 'lost', KEPT = 'kept', FATE: ReadonlySet<string> = new Set([TAKEN, LOST, KEPT]);
 /** What of the book is ever read again. */
 export const READ_AGAIN: readonly string[] = [...Object.keys(WORTH), ...FATE, 'wagonLost'];
 /** A place that has changed hands five times gets one line, not five. */
 function fate(name: string, kinds: readonly string[]): { text: string; bad?: true } {
-  const last = kinds.filter((k) => k !== 'kept').at(-1), before = kinds.slice(0, kinds.lastIndexOf(last ?? ''));
-  if (last === 'lost') return { text: before.includes('taken') ? `${name} was taken, and is lost again.` : `${name} is lost.`, bad: true };
+  const last = kinds.filter((k) => k !== KEPT).at(-1), before = kinds.slice(0, kinds.lastIndexOf(last ?? ''));
+  if (last === LOST) return { text: before.includes(TAKEN) ? `${name} was taken, and is lost again.` : `${name} is lost.`, bad: true };
   // Taken, and they have come for it since: whoever reads only that it is ours takes the last night for the day it was won.
-  const n = kinds.length - 1 - kinds.lastIndexOf('taken'), often = n < 2 ? '' : n === 2 ? ' twice' : ` ${n} times`;
-  if (last === 'taken') return { text: before.includes('lost') ? (n ? `${name} was lost, is ours again, and has held${often} since.` : `${name} was lost, and is ours again.`) : n ? `${name} is ours, and has held against them${often}.` : `${name} is ours.` };
+  const n = kinds.length - 1 - kinds.lastIndexOf(TAKEN), often = n < 2 ? '' : n === 2 ? ' twice' : ` ${n} times`;
+  if (last === TAKEN) return { text: before.includes(LOST) ? (n ? `${name} was lost, is ours again, and has held${often} since.` : `${name} was lost, and is ours again.`) : n ? `${name} is ours, and has held against them${often}.` : `${name} is ours.` };
   return { text: n > 1 ? `They came for ${name} ${n === 2 ? 'twice' : `${n} times`}. It has held.` : `They came for ${name}. It has held.` };
 }
 const inARow = (l: readonly string[]): string => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);
@@ -41,7 +42,7 @@ export function whileAway(plan: FrontPlan, book: readonly BookLine[], ms: number
       if (seen.has(l.node)) continue;
       seen.add(l.node);
       const kinds = since.filter((o) => o.node === l.node && FATE.has(o.kind)).map((o) => o.kind), f = fate(nodeOf(plan, l.node).name, kinds);
-      out.push({ ...f, node: l.node, ago, worth: f.bad ? 9 : kinds.includes('taken') ? 8 : 6 });
+      out.push({ ...f, node: l.node, ago, worth: f.bad ? 9 : kinds.includes(TAKEN) ? 8 : 6 });
     } else if (WORTH[l.kind] !== undefined) {
       // Of a trouble that has grown, and of the same sentence twice, the last word is enough.
       const key = `${l.kind.split('.')[0]}:${l.node}:${l.kind.startsWith('trouble') ? '' : l.text}`; if (seen.has(key)) continue;

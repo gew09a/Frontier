@@ -46,8 +46,8 @@ export function act(f: FrontWar, d: Deed): News[] {
   take(f, r.war, r.news);
   return r.news;
 }
-/** A place that is ours now, and one that is only back in the war; one we have taken, and one we have kept. */
-const kindOf = (n: News): string => (n.t === 'front' ? (n.fresh ? 'taken' : 'again') : n.t === 'held' && n.why === 'keeping' ? 'kept' : n.t);
+/** How it stands in the book. A place that is ours now is `front`, as ever; one that is only back in the war is `again`, and one that was ours and has held is `kept`. */
+const kindOf = (n: News): string => (n.t === 'front' && !n.fresh ? 'again' : n.t === 'held' && n.why === 'keeping' ? 'kept' : n.t);
 function take(f: FrontWar, war: War, news: readonly News[]): void {
   const was = f.war;
   f.war = war;

@@ -8,7 +8,7 @@ import { createItemCell, type ItemCell } from '../windows/items.ts';
 import { PLOT, nodeName } from './words.ts';
 
 /** So many of a good go across with one click; so long a piece of gear waits for the second one. */
-const AT_ONCE = 5, SURE_MS = 3000, AWAY_M = 9;
+const AT_ONCE = 5, SURE_MS = 8000, AWAY_M = 9;
 /** What somebody has brought to a place of ours: material for its stores, spare gear for its soldiers. */
 export function createDepotWindow(ui: Ui): Part {
   const { state, intents } = ui.g, win = ui.windows.create({ id: 'depot', title: 'The stores', group: 'left' });
