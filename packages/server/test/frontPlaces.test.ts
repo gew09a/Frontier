@@ -16,7 +16,7 @@ const walls = new WeakMap<NodeLayout, ReturnType<typeof layoutBuilt>['colliders'
 const clear = (l: NodeLayout, x: number, z: number): { d: number; what: string } => { let d = Infinity, what = ''; for (const c of wallsOf(l)) { if (Math.abs(c.x - x) > 22 || Math.abs(c.z - z) > 22) continue; /* A roof on four posts: one lies under it. */ if (c.tag === 'free_shelter') continue; const dx = x - c.x, dz = z - c.z, q = c.k === 'circle' ? Math.hypot(dx, dz) - c.r : Math.hypot(Math.max(0, Math.abs(dx * Math.cos(c.yaw) - dz * Math.sin(c.yaw)) - c.hx), Math.max(0, Math.abs(dx * Math.sin(c.yaw) + dz * Math.cos(c.yaw)) - c.hz)) - 0.001; if (q < d) { d = q; what = String(c.tag); } } return { d, what }; };
 
 describe('a place of theirs', () => {
-  it('is of a kind, and the lands have all of them', () => { expect(new Set(real.map(placeOf))).toEqual(new Set(['post', 'village', 'works', 'town', 'warcamp'])); for (const n of theirs) expect(PLACES[placeOf(n)]).toBeDefined(); });
+  it('is of a kind, and the lands have every kind there is', () => { expect(new Set(real.map(placeOf))).toEqual(new Set(['post', 'village', 'works', 'warcamp', 'town'])); for (const n of theirs) expect(PLACES[placeOf(n)]).toBeDefined(); });
   it('has houses that stay where they are whoever has it, and nobody stands in a wall', () => {
     const wrong: string[] = [];
     for (const n of theirs) {

@@ -140,13 +140,16 @@ def places(m):
                 return
             raise AssertionError((id_, what))
 
-        put('yard', np.abs(away_ - 9.5) * 2 + 0.25 * np.hypot(gx - x, gz - z) + 3 * dice, 8.5, None)
-        put('banner', middle + 4 * dice, 12.5, (x, z))
-        put('captain', 0.6 * ahead + 0.25 * middle + 4 * dice, 12, (x, z))
-        b = out['banner'][:2]
-        put('palisade', -0.8 * ahead + np.abs(away_ - 9) + 2 * dice, 6, None)
-        for k, what in enumerate(('barracks', 'workshop', 'shrine', 'board')):
-            put(what, 0.4 * np.abs(np.hypot(gx - b[0], gz - b[1]) - 27) + 0.35 * np.hypot(gx - x, gz - z) + 7 * fbm(gx, gz, SEED + 520 + 9 * q + k, 34, 2), 4, b)
+        if id_ == HOME[0]:
+            out = {k: (round(x + v[0], 1), round(z + v[1], 1), v[2]) for k, v in S.CAMP.items()}
+        else:
+            put('yard', np.abs(away_ - 9.5) * 2 + 0.25 * np.hypot(gx - x, gz - z) + 3 * dice, 8.5, None)
+            put('banner', middle + 4 * dice, 12.5, (x, z))
+            put('captain', 0.6 * ahead + 0.25 * middle + 4 * dice, 12, (x, z))
+            b = out['banner'][:2]
+            put('palisade', -0.8 * ahead + np.abs(away_ - 9) + 2 * dice, 6, None)
+            for k, what in enumerate(('barracks', 'workshop', 'shrine', 'board')):
+                put(what, 0.4 * np.abs(np.hypot(gx - b[0], gz - b[1]) - 27) + 0.35 * np.hypot(gx - x, gz - z) + 7 * fbm(gx, gz, SEED + 520 + 9 * q + k, 34, 2), 4, b)
         camps = []
         for k, (px, pz) in enumerate(m['outside'].get(id_, [])):
             camps.append((round(px, 1), round(pz, 1), round(float(np.arctan2(X[nearest(px, pz)] - px, Z[nearest(px, pz)] - pz)), 2), 14))
@@ -175,7 +178,7 @@ def write(m, say):
         A[or_ // 2:or_ // 2 + N // 2 + 1, oc // 2:oc // 2 + N // 2 + 1] = q[::2, ::2]
         return A
 
-    sea = (m['inland'] < 45) & (h < 1.6) & (m['lake'] == 0)
+    sea = (m['inland'] < 70) & (h < 1.6) & (m['lake'] == 0)
     sand = BIOMES.index('beach')
     maps = dict(crag=big(crag, 0), biomeA=big(a, sand), biomeB=big(b, sand), biomeW=big(wa, 255), region=big(np.where(m['inland'] > -30, who, 0), 0), lake=big(np.where(sea, 255, m['lake']), 255), calm=big(np.clip(235 * m['calm'], 0, 255), 0))
     sites = []
@@ -237,6 +240,7 @@ def write_ts(laid, m):
             + "/** Which places each land has, in the order of the numbers of its nodes. A way whose ends lie in two of them is a gate. */\nexport const LAID_LANDS = { " + ", ".join(f"{l}: {j(ids)}" for l, ids in LANDS.items()) + " } as const satisfies Record<string, readonly (keyof typeof LAID)[]>;\n\n"
             + "/** Guards between the places: whose they are, and beside which road, or on a hill. */\nexport interface LaidPicket { x: number; z: number; yaw: number; r: number; near: keyof typeof LAID; way?: readonly [keyof typeof LAID, keyof typeof LAID] }\nexport const LAID_PICKETS: readonly LaidPicket[] = [\n" + "\n".join(posts) + "\n];\n\n"
             + "/** Where the border between two countries is open: a line across the gap from rock to rock, and the road that goes through it. Beside it nobody gets into the next country on foot. */\nexport interface LaidNarrow { id: string; a: readonly [x: number, z: number]; b: readonly [x: number, z: number]; way?: readonly [keyof typeof LAID, keyof typeof LAID]; between: readonly [country: string, country: string] }\nexport const LAID_NARROWS: readonly LaidNarrow[] = [\n" + "\n".join(narrows(m)) + "\n];\n\n"
+            + "/** Where a road goes over water on trunks or stone: its middle, and how far it reaches to either side. */\nexport const LAID_BRIDGES: readonly (readonly [x: number, z: number, reach: number])[] = " + json.dumps([[round(c['x'], 1), round(c['z'], 1), round(c['reach'], 1)] for c in m['cross'] if c['bridge']]) + ";\n\n"
             + "/** Middle, metres of level ground round it, and for the mouth of a cave which way it looks. */\nexport const LAID_SPOTS = {\n" + "\n".join(f"  {k}: {j(p)}," for k, p in spots.items()) + "\n} as const satisfies Record<string, readonly [x: number, z: number, r: number, yaw?: number]>;\n")
     with open(os.path.join(OUT, 'src', 'frontline', 'laid.ts'), 'w') as f:
         f.write(text)
