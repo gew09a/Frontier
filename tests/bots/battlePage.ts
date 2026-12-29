@@ -4,12 +4,13 @@ import { fileURLToPath } from 'node:url';
 import { chromium, type Page } from '@playwright/test';
 import { build, preview } from 'vite';
 import type { GameDebug } from '../../packages/client/src/debug/types.ts';
+import { listen, longest } from './longest.ts';
 
 /**
  * What a great battle costs a page: one player in the second world (--world=aldermark: in Briarvale), hundreds of soldiers before him, all of them moving. Times are those of our own
  * code on this machine's processor (nothing is painted but the pictures that are kept, see e2e/eyesShut.js); calls and triangles are what a graphics
  * card would be asked for.
- *   npx tsx tests/bots/battlePage.ts [--foes=100,200,300] [--how=stand,come] [--graphics=auto,potato] [--size=1280x720] [--settle=30] [--profile] [--shots: pictures; they take the painter seconds and what is measured after one of them is worth nothing] [--out=/tmp/battle] [--port=5480] [--keep]
+ *   npx tsx tests/bots/battlePage.ts [--foes=100,200,300] [--how=stand,come] [--graphics=auto,potato] [--size=1280x720] [--settle=30] [--profile] [--trace: what lay in the longest waits] [--shots: pictures; they take the painter seconds and what is measured after one of them is worth nothing] [--out=/tmp/battle] [--port=5480] [--keep]
  */
 const arg = (name: string, or: string): string => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? or, has = (name: string): boolean => process.argv.includes(`--${name}`);
 const ROOT = fileURLToPath(new URL('../..', import.meta.url)), OUT = arg('out', '/tmp/battle'), PORT = Number(arg('port', '5480')), GAME = PORT + 1, DIST = `${OUT}/dist`, [W = 1280, H = 720] = arg('size', '1280x720').split('x').map(Number), WORLD = arg('world', 'frontline'), wait = (ms: number): Promise<void> => new Promise((r) => { setTimeout(r, ms); });
@@ -66,11 +67,13 @@ try {
       const all = await page.waitForFunction((n) => { const d = window.__GAME_DEBUG__!, b = d.bodies.filter((q) => q.kind === 'enemy' && q.there === 1); return b.length >= n * 0.9; }, foes, { timeout: 60_000 }).then(() => ((Date.now() - t1) / 1000).toFixed(1), () => 'never');
       await wait(3000);
       if (has('profile')) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await cdp.send('Profiler.start'); }
+      if (has('trace')) await listen(browser, page);
       await ask(page, (d) => { d.frames(); });
       const heap = async (): Promise<number> => ((await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'JSHeapUsedSize')?.value ?? 0) / 2 ** 20, bytes = await ask(page, (d) => d.net.bytesIn), t0 = Date.now(); let garbage = 0, last = await heap();
       while (Date.now() - t0 < Number(arg('seconds', '8')) * 1000) { await wait(400); const h = await heap(); if (h > last) garbage += h - last; last = h; }
       const s = (Date.now() - t0) / 1000, f = (await ask(page, (d) => d.frames())) ?? { own: {}, median: NaN, worst: NaN, longest: NaN }, kb = ((await ask(page, (d) => d.net.bytesIn)) - bytes) / 1024 / s, q = await ask(page, (d) => ({ calls: d.drawCalls, tris: d.triangles, at: [Math.round(d.player!.x), Math.round(d.player!.z)], hp: d.player!.hp, near: d.entities.length, bodies: d.bodies.length, on: d.bodies.filter((b) => b.onScreen).length, plates: document.querySelectorAll('.np:not([hidden])').length, fight: d.entities.filter((e) => e.state === 'combat').length }));
       console.log(`${graphics} ${how} ${foes}: own ${Object.values(f.own).reduce((a, b) => a + b, 0).toFixed(1)} ms a picture (${Object.entries(f.own).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', ')}), median ${f.median} worst ${f.worst} longest ${f.longest} (${(f as { hitchIn?: string }).hitchIn} ${(f as { hitchPart?: number }).hitchPart}); ${q.calls} calls, ${(q.tris / 1000).toFixed(0)}k triangles, ${(garbage / s).toFixed(1)} MB/s garbage, ${kb.toFixed(0)} kB/s; ${q.near} near, ${q.bodies} bodies, ${q.on} on screen, ${q.plates} names, ${q.fight} fighting; at ${q.at.join(', ')}, health ${q.hp}; all there after ${all} s`);
+      if (has('trace')) for (const l of await longest(browser, 8)) console.log(`   ${l}`);
       if (has('profile')) { const { profile } = await cdp.send('Profiler.stop'); for (const l of dearest(profile as never, Number(arg('lines', '45')))) console.log(`   ${l}`); }
       if (has('shots')) { await page.evaluate(() => { const w = window as unknown as { __blind(on: boolean): void; __eyes(on: boolean): void }; w.__blind(false); w.__eyes(true); }); await wait(4000); await page.screenshot({ path: `${OUT}/${arg('tag', 'battle')}-${graphics}-${how}-${foes}.jpg`, quality: 82, type: 'jpeg', timeout: 120_000 }); await page.evaluate(() => { const w = window as unknown as { __blind(on: boolean): void; __eyes(on: boolean): void }; w.__blind(true); w.__eyes(false); }); }
     }
