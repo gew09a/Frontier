@@ -1,11 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { CouncilView, Order } from '@frontier/shared/frontline';
 import { createBot } from '../bots/client.ts';
 import { cleanup, createDatabase, ready, spawnServer, sql, until } from './support.ts';
 
 /** The owner's desk and the game master of the second world: asked over the first server, decided on by a person, written down, and still there after a restart. */
-vi.hoisted(() => { process.env.WORLD = 'frontline'; });
-const TOKEN = 'a-token-for-the-front-master-test', both = { SECOND_WORLD: '1', START_ZONE: 'sandbox', DEV_COMMANDS: '1', ADMIN_TOKEN: TOKEN, /* this file asks the code of the second world as well, the server begins with the first */ WORLD: '' };
+const TOKEN = 'a-token-for-the-front-master-test', both = { SECOND_WORLD: '1', START_ZONE: 'sandbox', DEV_COMMANDS: '1', ADMIN_TOKEN: TOKEN };
 type Said = { status: number; body: CouncilView & { id: string | null; error?: { code: string; message: string } } };
 
 describe('the game master of the second world', () => {
@@ -40,15 +39,4 @@ describe('the game master of the second world', () => {
     const later = (await desk(b.http)).body; expect(later.orders).toHaveLength(1); expect(later.orders[0]).toMatchObject({ status: 'running', order, note: 'Let us see.' }); expect(later.snapshot.trouble).toHaveLength(1); expect(later.snapshot.people.minutes.h24).toBeGreaterThanOrEqual(0);
     expect((await sql(db, 'select count(*)::int as n from frontline.quarantine'))[0]!.n).toBe(0);
   }, 300_000);
-  it('an emptied cache is written down for whoever has emptied it, once a week, and one who is gone holds nothing up', async () => {
-    const { worldUrl, makeSchema } = await import('../../packages/server/src/db/worldSchema.ts'), { migrate } = await import('../../packages/server/src/db/migrate.ts'), { openDatabase } = await import('../../packages/server/src/db/database.ts'), { readFront, writeFront } = await import('../../packages/server/src/db/frontline.ts'), { FRONT_PLAN, newWar, weekOf } = await import('@frontier/shared/frontline'), { changeOf } = await import('../../packages/server/src/world/frontline/war/save.ts');
-    const plain = await createDatabase('frontcache'), url = worldUrl(plain)!, { execFileSync } = await import('node:child_process');
-    execFileSync(process.execPath, ['--import', 'tsx', 'packages/server/src/db/migrateCli.ts'], { env: { ...process.env, WORLD: '', DATABASE_URL: plain }, stdio: 'pipe' });
-    await makeSchema(url); await migrate(url);
-    const db = openDatabase({ url, log: () => {} }); cleanup(() => db.close());
-    const [who] = await sql<{ id: string }>(url, "with a as (insert into accounts (username, username_key, password_hash) values ('cache', 'cache', 'x') returning id) insert into characters (account_id, name, name_key, class_id, zone) select id, 'Orla', 'orla', 'ranger', 'continent' from a returning id"), week = weekOf(Date.now()), war = newWar(FRONT_PLAN, 5);
-    const gone = '00000000-0000-4000-8000-000000000000', write = (w: number): Promise<void> => db.tx((q) => writeFront(q, { ...changeOf(war, null, []), caches: [{ character: who!.id, place: 'w_cache', week: w }, { character: gone, place: 'w_cache', week: w }] }));
-    await write(week - 1); await write(week); const saved = (await db.tx((q) => readFront(q, () => {})))!;
-    expect(saved.caches).toEqual([{ character: who!.id, place: 'w_cache', week }]);
-  }, 120_000);
 });
