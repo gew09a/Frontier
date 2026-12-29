@@ -1,4 +1,4 @@
-import { FRONT_PLAN, GRADE_NAMES, TOP_STRENGTH, frontNow, gradeOf, nodeOf, sharesOf } from '@frontier/shared/frontline';
+import { FRONT_PLAN, GRADE_NAMES, TOP_STRENGTH, frontNow, gradeOf, nodeOf, powerOf, sharesOf } from '@frontier/shared/frontline';
 import { AT_HOME, GOODS, INVENTORY_SIZE, type Profile } from '@frontier/shared';
 import { OPEN_TRADES, MOST_TRADES, TEACHES, TRADES, firstTeaches, WORK_REACH, cutsFor, handFor, handIn, handOf, workedOf, KNOWS_STUFF, lineName, madeItem, madeKey, materialOf, patternOf, type MaterialDef, type PatternDef, type TradeId } from '@frontier/shared/crafts';
 import { animate, div, h, keepFocusOut, textOf } from '../dom.ts';
@@ -121,7 +121,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
     lay.dataset.sure = ''; lay.textContent = 'Lay this trade down';
     // Over there everybody has every trade, and how well he does a thing goes by what he has made of that stuff.
     if (!AT_HOME) { lay.hidden = true; bar.hidden = true; doneLine(''); foundLine(''); }
-    name(plan.item.name); what(!AT_HOME ? `${GRADE_NAMES[gradeOf(plan.item.ilvl)]}, strength ${plan.item.ilvl} of ${TOP_STRENGTH}` : plan.first ? `New to you: teaches ${firstTeaches(m.needs) + (o ? TEACHES.order : 0)}` : o ? `Teaches ${TEACHES.order + TEACHES.again}, because somebody asked` : 'You have made this before. It teaches next to nothing');
+    name(plan.item.name); what(!AT_HOME ? `${GRADE_NAMES[gradeOf(plan.item.ilvl)]}, power ${powerOf(plan.item.ilvl)}` : plan.first ? `New to you: teaches ${firstTeaches(m.needs) + (o ? TEACHES.order : 0)}` : o ? `Teaches ${TEACHES.order + TEACHES.again}, because somebody asked` : 'You have made this before. It teaches next to nothing');
     // Of what.
     stuff.replaceChildren(...(AT_HOME ? stuffNear(p, hand.hand, goods, m) : stuffSeen(p, goods, state.crafts, m)).map((x) => {
       const n = goods[x.id] ?? 0, shut = x.needs > hand.hand, b = h('button', `cell cell--good craft__m ${x === m ? 'is-chosen' : ''} ${shut ? 'is-shut' : ''}`, null, { type: 'button', tabindex: '-1', 'aria-label': x.name });
@@ -130,7 +130,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
       ui.tips.attach(b, (into) => { materialTip(into, x, n); return true; }, 'top');
       return b;
     }));
-    said(`${m.name}. ${m.good}${plan.next !== null ? (AT_HOME ? ` One item level more from hand ${plan.next}.` : ` You have made ${workedOf(state.crafts, m) || 'none'} of it so far. ${KNOWS_STUFF} different things, and you know the stuff: from then on whatever you make of it is one strength better.`) : ''}`);
+    said(`${m.name}. ${m.good}${plan.next !== null ? (AT_HOME ? ` One item level more from hand ${plan.next}.` : ` You have made ${workedOf(state.crafts, m) || 'none'} of it so far. ${KNOWS_STUFF} different things, and you know the stuff: from then on whatever you make of it has ten power more.`) : ''}`);
     // What for: by what one wants to do with it.
     const usable = cutsFor(p, forMe(p, cls) ? cls : null), roles = [...new Set(usable.map((x) => x.role))], take = (id: string): void => { chosen[t] = { ...chosen[t], pattern: p.id, of: m.id, cut: id }; dirty = true; };
     aims.hidden = roles.length < 2;
@@ -155,7 +155,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
   const idOf = (n: string): string => storeIds.find((x) => materialOf(x)!.name === n) ?? '';
   // Only what this world has: WHERE names the stuff of both.
   const storeIds = Object.keys(WHERE).filter((id) => materialOf(id) !== undefined);
-  function materialTip(into: HTMLElement, m: MaterialDef, n: number): void { delete into.dataset.rarity; tipTitle(into, m.name); tipFacts(into, [AT_HOME ? `Item level ${m.ilvl} to ${m.ilvl + 2}` : `Strength ${m.ilvl}${m.ilvl < TOP_STRENGTH ? ` to ${m.ilvl + 1}` : ''}`, ...(AT_HOME ? [`from hand ${m.needs}`] : []), ...(n ? [`${n} of them`] : [])]); tipText(into, m.desc); tipText(into, m.good); tipText(into, WHERE[m.id] ?? '', 'is-dim'); }
+  function materialTip(into: HTMLElement, m: MaterialDef, n: number): void { delete into.dataset.rarity; tipTitle(into, m.name); tipFacts(into, [AT_HOME ? `Item level ${m.ilvl} to ${m.ilvl + 2}` : `Power ${powerOf(m.ilvl)}${m.ilvl < TOP_STRENGTH ? ` to ${powerOf(m.ilvl + 1)}` : ''}`, ...(AT_HOME ? [`from hand ${m.needs}`] : []), ...(n ? [`${n} of them`] : [])]); tipText(into, m.desc); tipText(into, m.good); tipText(into, WHERE[m.id] ?? '', 'is-dim'); }
   /** The second world: what every place of ours has put by for me, and whether I can take it here and now. */
   const drawShares = (): void => {
     const v = frontNow(), all = sharesOf((n) => { const s = v.nodes[n]; return s?.phase === 'front' || s?.phase === 'pacified'; }, state.self?.mastery, Date.now()), now = Date.now(), mine = all.filter((s) => s.earned), idle = all.length - mine.length, due = mine.filter((s) => s.at <= now), here = near('smith');

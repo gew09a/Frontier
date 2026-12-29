@@ -1,4 +1,4 @@
-import { FRONT_MATERIALS, STEP_RANKS, bestOf, knowsLand } from '@frontier/shared/frontline';
+import { FRONT_MATERIALS, STEP_RANKS, bestOf, knowsLand, powerOf } from '@frontier/shared/frontline';
 import { AT_HOME, ITEM_BASES, PROFILES, REGIONS, REGION_IDS, TALES, goalOpen, worthOf, gearChange, swapFor, coinText, wearProblem, type ClassId, type Goods, type InventoryState, type ItemInstance, type Profile, type TaleGoal } from '@frontier/shared';
 import { FAR_MATERIALS, MATERIAL_LIST, PATTERN_LIST, TRADES, billOf, craftProblem, cutsFor, handFor, hideFrom, knowsPattern, lineName, madeItem, madeKey, materialOf, nextLevelAt, RECIPE_LIST, workshopFee, type CraftFail, type CraftState, type Family, type Line, type MaterialDef, type PatternDef, type TradeId } from '@frontier/shared/crafts';
 import type { TaleView } from '../../contracts.ts';
@@ -80,7 +80,7 @@ export const WHERE: Readonly<Record<string, string>> = {
   bloom: 'In the banks of the Lark and round Stillmere, in Briarvale', lark_ash: 'Fallen, in the low woods of Briarvale', nettle: 'Along walls, by barns and burnt houses, in Briarvale', thin_hide: 'On beasts up to level 5',
   candle_iron: 'In rock and old workings of the vale\'s upland, and in the west of Hollowdown', ridge_fir: 'Thrown by the wind, in the fir woods of the north', heath_flax: 'On the open moor, and on fields nobody works', sound_hide: 'On beasts from level 6',
   ewe_iron: 'In the chalk of Hollowdown\'s slopes', hedge_elm: 'In and under the old hedges of Hollowdown', down_wool: 'On thorns, wherever sheep have been, in Hollowdown', heavy_hide: 'On beasts from level 11',
-  ...Object.fromEntries(FRONT_MATERIALS.map((m) => [m.id, m.needs >= STEP_RANKS[3] ? bestOf(m.id) : m.region ? `${LIES[m.family]} ${FAR_IN[m.region] ?? 'the far country'}, and on whoever holds it` : `On beasts of strength ${hideFrom(m.id)} and up`])),
+  ...Object.fromEntries(FRONT_MATERIALS.map((m) => [m.id, m.needs >= STEP_RANKS[3] ? bestOf(m.id) : m.region ? `${LIES[m.family]} ${FAR_IN[m.region] ?? 'the far country'}, and on whoever holds it` : `On beasts of power ${powerOf(hideFrom(m.id))} and up`])),
   ...Object.fromEntries(FAR_MATERIALS.map((m) => [m.id, m.region ? `${LIES[m.family]} ${FAR_IN[m.region] ?? 'far off'}` : `On beasts from level ${hideFrom(m.id)}`])),
 };
 export { materialOf };

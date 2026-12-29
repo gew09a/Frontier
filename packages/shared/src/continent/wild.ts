@@ -1,6 +1,7 @@
 import { cos, sin, sq } from '../exact.ts';
 import type { EnemyId } from '../data/enemies.ts';
 import { hashString, mulberry32 } from '../rng.ts';
+import { AT_HOME } from '../which.ts';
 import type { EnemySpawn } from '../zones.ts';
 import { CELL_M, CONTINENT_BOUNDS, type BiomeId, type RegionId } from './api.ts';
 import { biomeAt, contRoadDistance, contSites, contSlope, regionAt, waterAt } from './index.ts';
@@ -40,7 +41,9 @@ export function wildLevel(x: number, z: number, region: RegionId): number {
   const u = x / LEVEL_GRID, v = z / LEVEL_GRID, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
   const t = (corner(i, j) * (1 - a) + corner(i + 1, j) * a) * (1 - b) + (corner(i, j + 1) * (1 - a) + corner(i + 1, j + 1) * a) * b, [lo, hi] = REGIONS[region].levels;
   // Blending pulls towards the middle; stretched, so that both ends of the range are met.
-  return Math.round(lo + (hi - lo) * Math.max(0, Math.min(1, (t - 0.5) * 1.7 + 0.5)));
+  const l = lo + (hi - lo) * Math.max(0, Math.min(1, (t - 0.5) * 1.7 + 0.5));
+  // Over there it is power, and that has ten steps for one of these.
+  return AT_HOME ? Math.round(l) : Math.round(l * 10) / 10;
 }
 
 /** Nobody makes camp on a slope steeper than this. */

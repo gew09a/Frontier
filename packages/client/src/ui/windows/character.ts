@@ -1,4 +1,5 @@
 import { callOf } from '../logic/schooling.ts';
+import { GAP, finePowerOf } from '@frontier/shared/frontline';
 import { AT_HOME, armorMitigation, CLASSES, CLASS_ROLES, GEAR_SLOTS, STAT_CAP, hashString, isRating, placesOf, swapPlaces, visibleGear, wearProblem, type GearRole, type GearSlot, type StatId } from '@frontier/shared';
 import type { Portrait } from '../../render/portrait.ts';
 import { div, h, keepFocusOut, textOf, type Writer } from '../dom.ts';
@@ -26,8 +27,8 @@ export function createCharacterWindow(ui: Ui, drag: Drag): Part {
   div('', wish, 'I look for');
   const roles = div('stats__roles', wish);
   const ilvl = div('who__ilvl', who), ilvlText = textOf(div('who__ilvln', ilvl));
-  div('', ilvl, AT_HOME ? 'item level' : 'strength');
-  ui.tips.attach(ilvl, (into) => { tipTitle(into, AT_HOME ? 'Average item level' : 'Strength of your gear'); tipText(into, AT_HOME ? 'Over all sixteen places. An empty one counts as nothing.' : 'It is all the strength you have: 12 is what the camp hands out, 19 the best there is. Ranks add none.'); return true; }, 'right');
+  div('', ilvl, AT_HOME ? 'item level' : 'power');
+  ui.tips.attach(ilvl, (into) => { tipTitle(into, AT_HOME ? 'Average item level' : 'Your power'); tipText(into, AT_HOME ? 'Over all sixteen places. An empty one counts as nothing.' : `It is what you wear, all sixteen places together: 100 is what the camp hands out, 170 the best there is. For every 10 of power an enemy has more than you, you do ${GAP.per10 * 100}% less to him and he does ${GAP.per10 * 100}% more to you. Make better gear at the bench.`); return true; }, 'right');
 
   // ── The figure, with everything it wears around it ──
   const main = div('sheet', win.body), doll = div('doll', main);
@@ -142,7 +143,7 @@ export function createCharacterWindow(ui: Ui, drag: Drag): Part {
       drawRoles();
       const gear = state.inv?.gear;
       if (!gear) return;
-      ilvlText(String(averageLevel(gear)));
+      ilvlText(String(AT_HOME ? averageLevel(gear) : finePowerOf(gear)));
       for (const slot of GEAR_SLOTS) cells[slot].set(gear[slot]);
       cells.offhand.el.classList.toggle('is-taken', gear.mainhand?.slot === 'twohand');
       if (portrait && drawnGear !== gear) {

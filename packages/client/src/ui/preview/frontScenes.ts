@@ -1,6 +1,6 @@
-import { TALES, mulberry32, rollItem, type ClassId, type ItemInstance } from '@frontier/shared';
+import { TALES, mulberry32, rollItem, type ClassId, type EnemyId, type ItemInstance } from '@frontier/shared';
 import { NO_CRAFTS, OPEN_TRADES, cutsFor, madeItem, materialOf, patternOf, valeStations, type TradeId } from '@frontier/shared/crafts';
-import { FIRSTS, FRONT_MATERIALS, add, crudeKit, knownBy, lessonsFor, taleOfLesson, type DidLog } from '@frontier/shared/frontline';
+import { FIRSTS, FRONT_MATERIALS, add, crudeKit, knownBy, lessonsFor, powerOf, strengthFor, strengthOf, taleOfLesson, type DidLog } from '@frontier/shared/frontline';
 import type { Fake } from './fake.ts';
 import type { Scene } from './scenes.ts';
 
@@ -39,6 +39,15 @@ export const FRONT_SCENES: Record<string, Scene> = {
   } },
   /** The bag, and the card of a thing in it: &tip=[data-uid=b1] */
   frontbag: { freeze: 1300, run(f, at, open) { begin(f); at(100, () => { open('KeyC'); open('KeyB'); }); } },
+  /** How whoever is out there stands to me: seven of them, from no danger to hopeless. &target=0 to 6, &has=<strength of what I wear> */
+  frontpower: { freeze: 1500, run(f, at) {
+    begin(f); const mine = Number(q.get('has') ?? 12), who = ['front:wild_tide_goat', 'front:wild_low_wolf', 'front:dog', 'front:slinger', 'front:spear', 'front:axe', 'front:breaker'] as const;
+    f.state.me!.level = mine;
+    const foes = who.map((d, i) => f.enemy(d as EnemyId, f.state.me!.x + (i - 3) * 2.7, f.state.me!.z - 7 - (i % 2) * 2.4, { level: strengthFor([60, 80, 100, 110, 120, 130, 150][i]! + (powerOf(mine) - 100)) }));
+    at(200, () => { f.state.targetId = foes[Number(q.get('target') ?? 5)]!.id; });
+    if (q.has('puton')) at(1250, () => { const g = { ...f.state.inv!.gear }, b = f.state.inv!.bag.find((i) => i.uid === 'b2')!; g.mainhand = b; f.dress(f.state.inv!.bag, g); f.state.me!.level = strengthOf(g); });
+    if (q.has('sheet')) at(400, () => document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyC' })));
+  } },
   /** What the war has to say, with a list of pages beside it. */
   frontnews: { freeze: 5800, run(f, at) { begin(f); (f.state as { world: unknown }).world = null; at(4800, () => f.bus.emit({ e: 'local:notice', kind: 'zone', text: q.get('text') ?? 'Our banner stands at Gull Stair. Hold it.' } as never)); } },
   /** Everything there is to gather, of every land. */
