@@ -36,6 +36,7 @@ export const STREET = {
   /** What is ours stays ours as long as somebody is about, and so long after. */ holds: 20 * MIN,
   /** To one alone, and to two, they are called less often: so much longer in between. */ callsFew: [2.4, 1.5],
   /** A fight counts as going on for so long after the last of them has fallen. */ fresh: 45_000,
+  /** With so few of them left, and nobody of theirs fallen for so long although we are there, the rest go back by themselves. */ weary: 0.5, wearyMs: 3 * MIN,
   /** Who still stands in a camp outside comes in at our back: so many in so long. */ sends: 2, sendsMs: 40_000,
   /** Who has the say there. All of them have to fall. */ say: ['captain', 'guard.0', 'guard.1'],
   /** Once it has fallen: so far down the road our wagons have been waiting, metres. */ wagonsM: 210,

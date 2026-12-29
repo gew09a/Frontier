@@ -136,7 +136,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
       if (ready(a, s, 'defensive_stance') && !p.queued && !p.activeAuras.some((x) => x.def.id === 'defensive_stance') && a.now % 500 === 0) { s.cast('defensive_stance'); return; }
       if (loose && ready(a, s, 'taunt') && a.now % 250 === 0) s.cast('taunt', loose.id);
     }
-    if (gap(s, e) > range && !p.casting) { if (p.classId === 'warrior' && gap(s, e) < 9) s.walkTo(e.move.x, e.move.z); else go(s, e.move); s.face(e.id); } else s.halt();
+    if (gap(s, e) > range && !p.casting) { if (p.classId === 'warrior' && gap(s, e) < 9 && walkable(p.move, e.move)) s.walkTo(e.move.x, e.move.z); else go(s, e.move); s.face(e.id); } else s.halt();
     playGreedy(a, s, e, all.filter((o) => between(o.move, e.move) < 5).length, EVERYDAY);
   };
 

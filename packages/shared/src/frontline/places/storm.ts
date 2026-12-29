@@ -52,7 +52,7 @@ export function tendStreets(s: Storm, id: NodeId, n: NodeWar, people: number): v
     const from = n.camps.reduce((a, o) => (o.men > (a?.men ?? 0) ? o : a), null as NodeWar['camps'][number] | null);
     if (from) { const men = Math.min(STREET.sends, from.men); from.men -= men; from.hitAt = now; send(c, men, now + STREET.runMs); s.news.push({ t: 'sent', node: id, men }); }
   }
-  breaks(s, id, n);
+  breaks(s, id, n, people > 0 && c.men <= c.full * STREET.weary && now - c.hitAt > STREET.wearyMs);
 }
 
 /** They have not got it. Against more of us there is one more lot of them behind. */
@@ -61,11 +61,12 @@ function beatenOff(s: Storm, id: NodeId, q: Siege): void {
   s.news.push({ t: 'pushed', node: id, stage: p.stage }); delete q.push;
 }
 /** A stage with hardly anybody left in it breaks, and whoever is left runs back to the next. */
-function breaks(s: Storm, id: NodeId, n: NodeWar): void {
+function breaks(s: Storm, id: NodeId, n: NodeWar, weary = false): void {
   const q = n.siege, d = nodeOf(s.plan, id), def = streetsOf(d); if (!q || !def) return;
   while (q.won < 3 && s.open(id)) {
     const k = q.won as Stage, c = q.stages[k]!, left = c.men + c.due;
-    if (left > c.full * STREET.breaks || heldBy(def, q, k) || q.push) return;
+    if ((left > c.full * STREET.breaks && !weary) || heldBy(def, q, k) || q.push) return;
+    weary = false;
     c.men = 0; c.due = 0; q.won++; q.callAt = q.sendAt = 0;
     const next = q.stages[k + 1] ?? c, party = s.w.online >= STREET.again; const come = k < 2 ? Math.min(left, roomIn(s.w, next)) : 0; send(next, come, s.now + STREET.runMs);
     if (k < 2 || party) q.push = { stage: k, men: s.w.online <= 1 ? 2 : Math.max(3, Math.round(next.full * STREET.push)), at: s.now + (s.w.online <= 2 ? STREET.pushMsFew : STREET.pushMs), until: null, more: party && k < 2 ? 1 : 0 };
