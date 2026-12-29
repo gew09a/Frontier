@@ -1,0 +1,29 @@
+import { mulberry32, rollItem, type ClassId, type ItemInstance } from '@frontier/shared';
+import { NO_CRAFTS, OPEN_TRADES, cutsFor, madeItem, materialOf, patternOf, pointsFor, valeStations, type TradeId } from '@frontier/shared/crafts';
+import { crudeKit } from '@frontier/shared/frontline';
+import type { Fake } from './fake.ts';
+import type { Scene } from './scenes.ts';
+
+/** Windows as somebody sees them in his first hour of the second world: /ui-preview.html?world=frontline&scene=frontbench&class=mage&rank=2 */
+const q = new URLSearchParams(location.search), cls = (q.get('class') as ClassId | null) ?? 'warrior', rank = Number(q.get('rank') ?? 2);
+const GOODS = { strand_iron: 14, wreck_oak: 9, red_flax: 11, grass_hide: 8, bellows_iron: 6, bough_wood: 5, bark_cotton: 7, hound_hide: 7 };
+const made = (pattern: string, of: string, uid: string, cut?: string): ItemInstance => { const p = patternOf(pattern)!, m = materialOf(of)!; return madeItem(p, m, (cutsFor(p, cls).find((x) => x.id === cut) ?? cutsFor(p, cls)[0]!).id, m.needs, 'Isolde', uid); };
+/** In crude things, with a few better ones in the bag. */
+function begin(f: Fake): void {
+  const kit = crudeKit(cls, (() => { let n = 0; return () => `k${n++}`; })()), s = valeStations()[0]!;
+  f.player(cls, 12); f.vale(s.x, s.z + 2, { goods: GOODS }); f.state.self.combat = false;
+  f.state.crafts = { ...NO_CRAFTS, now: OPEN_TRADES, trades: Object.fromEntries(OPEN_TRADES.map((t) => [t, pointsFor(rank)])) };
+  const arm = { warrior: 'smith:sword', mage: 'woodwright:staff', ranger: 'woodwright:bow' }[cls], chest = { warrior: ['smith:plate', 'strand_iron'], mage: ['weaver:robe', 'red_flax'], ranger: ['leatherworker:leather', 'grass_hide'] }[cls] as [string, string];
+  const some = [() => made('smith:ring', 'strand_iron', 'b1'), () => made(arm, cls === 'warrior' ? 'bellows_iron' : 'bough_wood', 'b2'), () => made(chest[0], chest[1], 'b3'), () => rollItem('cloak', 14, 'uncommon', mulberry32(3), 'b4', { classId: cls }), () => rollItem('amulet', 13, 'uncommon', mulberry32(9), 'b5', { classId: cls }), () => rollItem('staff', 14, 'uncommon', mulberry32(5), 'b6')].flatMap((make) => { try { return [make()]; } catch { return []; } });
+  f.dress([...kit.bag, ...some], kit.gear);
+}
+export const FRONT_SCENES: Record<string, Scene> = {
+  /** &trade=woodwright, &pick=<pattern> */
+  frontbench: { freeze: 1300, run(f, at) {
+    begin(f); const trade = (q.get('trade') as TradeId | null) ?? 'smith', npc = f.person('object', 'station', 'Field bench', 0, -2, { station: trade }).id;
+    at(150, () => f.bus.emit({ e: 'local:workshop', npc, trade })); at(500, () => document.querySelector<HTMLElement>(`.craft__list [data-pattern="${q.get('pick') ?? ''}"]`)?.click());
+  } },
+  /** The bag, and the card of a thing in it: &tip=[data-uid=b1] */
+  frontbag: { freeze: 1300, run(f, at, open) { begin(f); at(100, () => { open('KeyC'); open('KeyB'); }); } },
+  frontloot: { freeze: 1200, run(f, at) { begin(f); at(250, () => f.bus.emit({ e: 'loot', items: f.state.inv!.bag.slice(-3), coins: 0, goods: { strand_iron: 2 }, from: 'corpse' })); } },
+};

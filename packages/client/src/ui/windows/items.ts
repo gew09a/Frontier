@@ -1,8 +1,9 @@
-import { GRADE_NAMES, KITS, MASTER_MS, WARN_AT, gradeOf, MARKS, holdsFor, isAwake, kitFor, knackOf, leftOf } from '@frontier/shared/frontline';
-import { AT_HOME, emptyGear, itemWorth, RARITY, wearProblem, type ClassId, type GearSlot, type ItemInstance } from '@frontier/shared';
+import { GRADE_NAMES, KITS, TOP_STRENGTH, MASTER_MS, WARN_AT, gradeOf, MARKS, holdsFor, isAwake, kitFor, knackOf, leftOf } from '@frontier/shared/frontline';
+import { AT_HOME, emptyGear, itemWorth, RARITY, wearProblem, type ClassId, type GearSlot, type ItemInstance, type ItemStats } from '@frontier/shared';
 import { div, h, keepFocusOut } from '../dom.ts';
 import { iconClass, itemIcon } from '../icons/index.ts';
-import { PLACE_NAMES, STAT_NAMES, STAT_ORDER, amounts, comparison, diffsOf, kindName, lineOf, otherPlace, setOf, signed, slotName, storyOf, verdictOf, type StatDiff, type Verdict } from '../logic/gear.ts';
+import { gainFor, leadOf, leadTone, playOf, restOf } from '../logic/gain.ts';
+import { roleOf, PLACE_NAMES, STAT_NAMES, STAT_ORDER, amounts, comparison, diffsOf, kindName, lineOf, otherPlace, setOf, signed, slotName, storyOf, verdictOf, type StatDiff, type Verdict } from '../logic/gear.ts';
 import { tipText, tipTitle } from '../parts/tooltip.ts';
 import type { Ui } from '../ui.ts';
 import { tipCoins } from './goods.ts';
@@ -10,16 +11,32 @@ import { tipCoins } from './goods.ts';
 const myLevel = (ui: Ui): number => ui.g.state.me?.level ?? 1;
 export const verdictFor = (ui: Ui, item: ItemInstance): Verdict => verdictOf(item, ui.g.state.inv, ui.g.state.classId, myLevel(ui));
 
-/** "+4 Power, −2 Armor", or why not. */
+/** "+4 Power, −2 Armor", or why not. In the second world "Strength 14, was 12": that is what counts there. */
 export function diffLine(ui: Ui, item: ItemInstance): string {
   const c = ui.g.state.classId, why = c ? wearProblem(item, c, myLevel(ui)) : null;
-  return why === 'class' ? 'Not for your class' : why === 'level' ? `From level ${item.req}` : lineOf(comparison(item, ui.g.state.inv, c).change);
+  return why === 'class' ? 'Not for your class' : why === 'level' ? `From level ${item.req}` : !AT_HOME && c ? leadOf(gainFor(item, ui.g.state.inv, c)) : lineOf(comparison(item, ui.g.state.inv, c).change);
 }
 /** The same with its colour, for a list. */
 export function drawDiff(el: HTMLElement, ui: Ui, item: ItemInstance): void {
   const v = verdictFor(ui, item);
   el.className = `loot__diff is-${v === 'no' ? 'worse' : v}`;
   el.textContent = diffLine(ui, item) || 'Same as what you wear';
+  const c = ui.g.state.classId, play = !AT_HOME && c && v !== 'no' ? playOf(gainFor(item, ui.g.state.inv, c), roleOf(c)) : '';
+  if (play) div('loot__play', el, play);
+}
+/** The second world: what decides, in a line, and what one would notice of it. The small numbers come after it. */
+function gainLines(into: HTMLElement, ui: Ui, item: ItemInstance, classId: ClassId): void {
+  const g = gainFor(item, ui.g.state.inv, classId), play = playOf(g, roleOf(classId)), v = verdictFor(ui, item);
+  // An axe for sword and shield is another way to fight, and not a worse one.
+  const box = div(`tip__gain is-${v === 'worse' && g.from !== g.to ? 'even' : v}`, into);
+  div(`tip__lead is-${v === 'worse' && leadTone(g) === 'up' ? 'even' : leadTone(g)}`, box, leadOf(g));
+  if (play) div('tip__play', box, play);
+  for (const x of restOf(g)) div('is-dim', box, x);
+  // The small numbers, last, and what they are measured by.
+  const small = (words: string, change: ItemStats): void => { const row = div('tip__stats tip__stats--small', box); for (const { k, d } of diffsOf(change)) div(d > 0 ? 'is-up' : 'is-down', row, `${signed(d)} ${STAT_NAMES[k]}`); if (words) div('is-dim', box, words); };
+  const c = comparison(item, ui.g.state.inv, classId), other = otherPlace(item, ui.g.state.inv?.gear ?? emptyGear(), classId);
+  small(c.off.length ? `instead of ${c.off.map((i) => i.name).join(' and ')}` : '', c.change);
+  if (other && JSON.stringify(other.change) !== JSON.stringify(c.change)) small(`instead of ${other.off.name}, strength ${other.off.ilvl}`, other.change);
 }
 
 /** What a weapon has in it for whoever knows its kind, and how far I have come with it. */
@@ -47,9 +64,11 @@ export function itemTip(into: HTMLElement, ui: Ui, item: ItemInstance, worn: boo
   const what = div('tip__pair', into);
   h('span', '', what, { text: slotName(item.slot) });
   h('span', why === 'class' ? 'is-warn' : '', what, { text: kindName(item) });
-  div('tip__ilvl', into, AT_HOME ? `${RARITY[item.rarity].name}, item level ${item.ilvl}` : `${GRADE_NAMES[gradeOf(item.ilvl)]}, strength ${item.ilvl}`);
+  div('tip__ilvl', into, AT_HOME ? `${RARITY[item.rarity].name}, item level ${item.ilvl}` : `${GRADE_NAMES[gradeOf(item.ilvl)]}, strength ${item.ilvl} of ${TOP_STRENGTH}`);
+  const compared = !AT_HOME && !worn && classId !== null && why !== 'class';
+  if (compared) gainLines(into, ui, item, classId);
 
-  const list = div('tip__stats', into);
+  const list = div(`tip__stats ${AT_HOME ? '' : 'tip__stats--small'}`, into);
   for (const k of STAT_ORDER) {
     const v = item.stats[k];
     if (!v) continue;
@@ -74,7 +93,7 @@ export function itemTip(into: HTMLElement, ui: Ui, item: ItemInstance, worn: boo
   const story = storyOf(item);
   if (story) tipText(into, story, 'tip__story');
 
-  if (!worn && why !== 'class') {
+  if (AT_HOME && !worn && why !== 'class') {
     const c = comparison(item, inv, classId), other = otherPlace(item, inv?.gear ?? emptyGear(), classId);
     changes(into, c.off.length ? `Instead of ${c.off.map((i) => i.name).join(' and ')}` : 'You have nothing there yet', diffsOf(c.change));
     if (other) changes(into, `Instead of ${other.off.name}`, diffsOf(other.change));
