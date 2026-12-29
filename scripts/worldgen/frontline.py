@@ -48,7 +48,7 @@ LINKS = [('threshold', 'gullstair'), ('threshold', 'redmeadow'), ('gullstair', '
          ('bellows', 'longbridge'), ('bellows', 'windgate'), ('underbough', 'longbridge'), ('underbough', 'coldlantern'), ('longbridge', 'coldlantern'),
          ('windgate', 'coldlantern'), ('windgate', 'highseat'), ('coldlantern', 'highseat')]
 # Where a road has to pass, or it would borrow another one's way.
-VIA = {('coldlantern', 'highseat'): [(440, 190), (552, 138)], ('gullstair', 'redmeadow'): [(-930, 60)], ('longbridge', 'coldlantern'): [(-214, 140), (40, 180)], ('underbough', 'longbridge'): [(-120, 330), (-214, 140)], ('underbough', 'coldlantern'): [(70, 455)], ('bellows', 'windgate'): [(66, -405)], ('windgate', 'coldlantern'): [(128, -20)]}
+VIA = {('gullstair', 'bellows'): [(-525, -362), (-490, -390)], ('bellows', 'longbridge'): [(-490, -390), (-525, -362)], ('coldlantern', 'highseat'): [(440, 190), (552, 138)], ('gullstair', 'redmeadow'): [(-930, 60)], ('longbridge', 'coldlantern'): [(-214, 140), (40, 180)], ('underbough', 'longbridge'): [(-120, 330), (-214, 140)], ('underbough', 'coldlantern'): [(70, 455)], ('bellows', 'windgate'): [(66, -405)], ('windgate', 'coldlantern'): [(128, -20)]}
 PAVED = {('windgate', 'highseat'), ('coldlantern', 'highseat'), ('windgate', 'coldlantern')}
 
 COAST = [(-1690, -1150), (-1650, -760), (-1770, -470), (-1650, -190), (-1690, 30), (-1560, 170), (-1455, 300), (-1440, 440), (-1520, 590), (-1450, 800), (-1190, 900), (-960, 985), (-740, 960), (-600, 1010),
@@ -104,7 +104,7 @@ NORTH = [(-1900, -1060), (-1300, -960), (-1000, -950), (-700, -1100), (-300, -10
 # name, points (x, z), level at the head and at the mouth (None: the sea), half its width there and here
 RIVERS = [
     dict(name='The Long Water', pts=[(30, -560), (75, -440), (40, -300), (-40, -170), (-20, -60), (-105, 20), (-205, 90), (-235, 210), (-330, 330), (-470, 420), (-525, 560), (-630, 690), (-670, 850), (-690, 985), (-700, 1090)], levels=[(0, 137), (120, 126), (400, 80), (560, 42), (700, 25), (780, 20.5), (1200, 11), (1600, 3), (1900, 0)], half=(3.2, 11), falls=9),
-    dict(name='The Rust', pts=[(-600, -700), (-560, -600), (-545, -480), (-520, -350), (-430, -230), (-370, -90), (-290, 10), (-222, 62)], levels=[(0, 82), (150, 70), (330, 60), (560, 43), (760, 26), (820, 20.9)], half=(1.6, 3.4), falls=5),
+    dict(name='The Rust', pts=[(-600, -700), (-560, -600), (-545, -480), (-520, -350), (-430, -230), (-370, -90), (-290, 10), (-222, 62)], levels=[(0, 82), (150, 70), (330, 60), (560, 43), (760, 26), (820, 20.9)], half=(1.6, 3.4), falls=5, calm=[(-525, -362)]),
     dict(name='Doorwater', pts=[(-905, -60), (-985, 60), (-1090, 200), (-1160, 370), (-1225, 520), (-1350, 610), (-1500, 640), (-1600, 660)], levels=[(0, 41), (150, 31), (420, 18), (640, 9), (800, 3), (900, 0)], half=(1.3, 3.0), falls=0),
 ]
 
@@ -281,7 +281,9 @@ def river(r, k):
     s = H.along(x, z)
     q = np.array(r['levels'], float)
     lv = np.interp(s / s[-1], q[:, 0] / q[-1, 0], q[:, 1])
-    line = Dr.bed(dict(x=x, z=z, level=lv, half=np.interp(s / s[-1], [0, 1], r['half']), kind='river', name=r['name'], young=1, head='spring', mouth='sea' if lv[-1] < 0.05 else 'river'), 40 + k, 0.8, r['falls'])
+    # Where a road goes through (`calm`: x, z) it does not fall in steps.
+    over = dict(fast=np.max([smooth(75, 35, np.hypot(x - a, z - b)) for a, b in r['calm']], 0)) if 'calm' in r else {}
+    line = Dr.bed(dict(x=x, z=z, level=lv, half=np.interp(s / s[-1], [0, 1], r['half']), kind='river', name=r['name'], young=1, head='spring', mouth='sea' if lv[-1] < 0.05 else 'river', **over), 40 + k, 0.8, r['falls'])
     return line
 
 
