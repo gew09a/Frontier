@@ -1,0 +1,73 @@
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import type { EnemyEntity, PlayerEntity } from '../src/sim/entities.ts';
+import type { World } from '../src/sim/world.ts';
+import type { Zone } from '../src/sim/zone.ts';
+
+/** The country itself: what lives there and belongs to nobody. The world has to be named before the first module of the game is loaded. */
+vi.hoisted(() => { process.env.WORLD = 'frontline'; });
+const load = async () => ({ s: await import('@frontier/shared'), f: await import('@frontier/shared/frontline'), crafts: await import('@frontier/shared/crafts'), land: await import('../src/world/land.ts'), world: await import('../src/sim/world.ts'), tele: await import('../src/sim/teleport.ts'), night: await import('../src/world/vale/night.ts'), life: await import('../src/world/frontline/wild/life.ts') });
+let m: Awaited<ReturnType<typeof load>>;
+beforeAll(async () => { m = await load(); m.land.installRealLand(); }, 120_000);
+const NOON = 24 * 60_000, MIDNIGHT = 0;
+
+function game() {
+  const world: World = m.world.createWorld([m.s.CONTINENT], 3, 0, { start: 'continent' }), zone: Zone = world.startZone, p: PlayerEntity = m.world.spawnPlayer(zone, 'Orla', 'warrior'); p.god = true;
+  let now = 0;
+  const g = {
+    zone, p,
+    step(ms: number) { for (let t = 0; t < ms; t += 50) { p.lastInputAt = now; m.world.tickWorld(world, now += 50); for (const q of zone.faults.splice(0)) throw new Error(q.what, { cause: q.err }); } },
+    to(x: number, z: number) { m.tele.teleportPlayer(zone, p, x, z); },
+    wild: (r = 120): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state !== 'dead' && m.f.isWild(e.def.id) && Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z) < r),
+  };
+  return g;
+}
+/** Somewhere in the open, away from places: halfway along each road of the first land, and a walk to the side of it. */
+const spots = (): { x: number; z: number }[] => m.f.FRONT_PLAN.lands[0]!.ways.flatMap((w) => { const i = Math.floor(w.points.length / 2), [ax, az] = w.points[i]!, [bx, bz] = w.points[i + 1]!, l = Math.hypot(bx - ax, bz - az) || 1; for (const q of [70, 95, 120, -70, -95, -120]) { const x = ax + ((bz - az) / l) * q, z = az - ((bx - ax) / l) * q; if (m.f.THE_GROUND.free(x, z, true) && m.f.FRONT_PLAN.nodes.every((n) => Math.hypot(n.x - x, n.z - z) > n.r + 60)) return [{ x, z }]; } return []; });
+
+describe('the list of what lives there', () => {
+  it('has six kinds and more for every sort of country by day, others by night, and a name for everybody', () => {
+    const { WILD_KINDS } = m.f, sorts = new Set(WILD_KINDS.flatMap((k) => k.in));
+    expect(new Set(WILD_KINDS.map((k) => k.id)).size).toBe(WILD_KINDS.length); expect(new Set(WILD_KINDS.map((k) => k.draft.name)).size).toBe(WILD_KINDS.length);
+    for (const n of sorts) {
+      const here = WILD_KINDS.filter((k) => k.in.includes(n)), byDay = here.filter((k) => k.when !== 'night');
+      expect(byDay.length, n).toBeGreaterThanOrEqual(6); expect(here.length - byDay.length, `${n} by night`).toBeGreaterThanOrEqual(2);
+      for (const way of ['herd', 'pack', 'swarm', 'flock', 'lone', 'ambush', 'water', 'stones', 'giant'] as const) expect(byDay.some((k) => k.way === way), `${n}: ${way}`).toBe(true);
+    }
+    for (const k of WILD_KINDS) { const d = m.s.ENEMIES[k.enemy as never] as import('@frontier/shared').EnemyDef; expect(d, k.id).toBeDefined(); for (const a of d.abilities) expect(m.s.ENEMY_ABILITIES[a], `${k.id}: ${a}`).toBeDefined(); expect(k.mild).toBe(k.way === 'herd' || k.way === 'flock'); }
+  });
+  it('grows stronger with the way from the portal, and beside it is weaker than whoever has just come through', () => {
+    const { x, z } = m.f.FRONT_PLAN.portal, c = m.s.regionAt(x, z)!, at = (d: number): number => { let s = 0; for (let i = 0; i < 12; i++) s += m.f.wildPower(x + Math.sin(i * 0.52) * d, z + Math.cos(i * 0.52) * d, c) / 12; return s; };
+    expect(at(100)).toBeLessThan(100); for (const [a, b] of [[100, 500], [500, 1000]] as const) expect(at(b)).toBeGreaterThanOrEqual(at(a));
+    const seat = m.f.FRONT_PLAN.lands[0]!.nodes.find((n) => n.ring === 4)!; expect(m.f.wildPower(seat.x, seat.z + 200, m.s.regionAt(seat.x, seat.z)!)).toBeGreaterThan(148);
+  });
+});
+
+describe('the country', () => {
+  it('has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea', () => {
+    m.night.wallClock.now = () => NOON; const g = game(), counts: number[] = [], kinds: number[] = []; g.step(100);
+    for (const at of spots().slice(0, 8)) {
+      g.to(at.x, at.z); g.step(6000); const w = g.wild(); counts.push(w.length); kinds.push(new Set(w.map((e) => e.def.id)).size);
+      for (const e of w) { expect(Math.abs(e.move.y - g.zone.collision.height(e.move.x, e.move.z)), e.def.name).toBeLessThan(2.5); expect(m.s.waterAt(e.home.x, e.home.z)?.depth ?? 0, e.def.name).toBeLessThan(0.6); }
+    }
+    counts.sort((a, b) => a - b); expect(counts[Math.floor(counts.length / 2)], `${counts}`).toBeGreaterThanOrEqual(10); expect(kinds.filter((k) => k >= 3).length, `${kinds}`).toBeGreaterThanOrEqual(kinds.length - 1);
+  }, 120_000);
+  it('has others about by night, and nobody close by is seen to change', () => {
+    m.night.wallClock.now = () => NOON; const g = game(), at = spots()[2]!; g.step(100); g.to(at.x, at.z); g.step(6000);
+    const near = g.wild(60).map((e) => e.id), dayKinds = new Set(g.wild().map((e) => e.def.id)), byNight = new Set(m.f.WILD_KINDS.filter((k) => k.when === 'night').map((k) => k.enemy as string));
+    expect([...dayKinds].some((k) => byNight.has(k))).toBe(false);
+    m.night.wallClock.now = () => MIDNIGHT; g.step(12_000);
+    for (const id of near) expect(g.zone.enemies.has(id)).toBe(true);
+    // Whoever goes away and comes back in the dark meets the others.
+    let met = 0; for (const s of spots().slice(3, 9)) { g.to(s.x, s.z); g.step(5000); met += g.wild().filter((e) => byNight.has(e.def.id)).length; } expect(met).toBeGreaterThan(6);
+    m.night.wallClock.now = () => Date.now();
+  }, 120_000);
+  it('goes after its own: a pack beside a herd does not wait for a player to be there to eat', () => {
+    m.night.wallClock.now = () => NOON; const g = game(); g.step(100); let hunts = 0;
+    for (const s of spots()) { g.to(s.x, s.z); g.step(5000); const pack = g.wild(110).find((e) => m.f.WILD_KINDS.some((k) => k.way === 'pack' && k.enemy === e.def.id)); if (!pack) continue; g.to(pack.home.x + 38, pack.home.z); for (let i = 0; i < 90 && hunts === 0; i++) { g.step(1000); if ([...g.zone.enemies.values()].some((e) => e.ai.state === 'hunt')) hunts++; } if (hunts) break; }
+    expect(hunts).toBe(1); m.night.wallClock.now = () => Date.now();
+  }, 180_000);
+  it('tells whoever wants hides where the next herd is, and that herd is there', () => {
+    m.night.wallClock.now = () => NOON; const g = game(), { x, z } = m.f.FRONT_PLAN.portal, hide = m.f.frontMaterial('hide', 0, m.s.regionAt(x, z)).id, at = m.life.herdFor([hide], x, z, 60)!; expect(at).not.toBeNull();
+    g.step(100); g.to(at.x, at.z); g.step(4000); expect(g.wild(40).filter((e) => m.crafts.hideOf(e.def, e.level, m.s.regionAt(at.x, at.z))?.id === hide).length).toBeGreaterThanOrEqual(3); m.night.wallClock.now = () => Date.now();
+  }, 60_000);
+});

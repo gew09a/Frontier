@@ -1,6 +1,7 @@
 import { cos, sin } from '../../exact.ts';
-import { FRONT_HERDS, OLD_ONES } from '../gear/beasts.ts';
+import { OLD_ONES } from '../gear/beasts.ts';
 import type { FrontPlan, WildDef } from '../types.ts';
+import { packsOf } from '../wild/natures.ts';
 import { TROUBLES, stageNow } from './kinds.ts';
 import type { Trouble, Who } from './types.ts';
 
@@ -19,7 +20,7 @@ export function foesAt(p: WildDef, t: Trouble): TroubleFoe[] {
 export function whoIn(who: Who, country: string | null, luck: number): string {
   if (who === '@old') return (OLD_ONES.find((o) => o.in === country) ?? OLD_ONES[0]!).enemy;
   if (who !== '@pack') return who;
-  const wild = FRONT_HERDS.filter((b) => !b.mild), here = wild.filter((b) => country !== null && b.in.includes(country)), of = here.length ? here : wild;
+  const of = packsOf(country);
   return of[Math.floor(luck * of.length)]!.enemy;
 }
 /** Who comes at a banner out of this place of the wild, one after the other; null: it is nobody of ours (incidents), let the war send its own. */

@@ -6,7 +6,7 @@ afterAll(() => { if (before === undefined) delete process.env.WORLD; else proces
 
 import { CRAFT_NODES, OPEN_TRADES, PATTERN_LIST, cutsFor, hideOf, madeItem, scrapsOf, materialOf, patternOf, type MaterialDef, type PatternDef } from '@frontier/shared/crafts';
 import { ENEMIES, REGION_IDS, WORLD, addStats, compare, mulberry32, playerStats, regionAt, resolveAbility, resolveField, rollItem, wildGround, type ClassId, type EnemyDef, type ItemStats } from '@frontier/shared';
-import { FAMILY_OF, FRONT_HERDS, LAIR_MS, OLD_ONES, spanOf, whoIn, NO_ARMOURY, armouryText, betterIn, dressed, hoursIn, lay, used, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, gainOf, knowsLand, frontMaterial, kitFor, materialsOf, strengthOf } from '@frontier/shared/frontline';
+import { FAMILY_OF, WILD_KINDS, LAIR_MS, OLD_ONES, spanOf, whoIn, NO_ARMOURY, armouryText, betterIn, dressed, hoursIn, lay, used, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, gainOf, knowsLand, frontMaterial, kitFor, materialsOf, strengthOf } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { sample } from '../../../tests/bots/realmBalance.ts';
 import { layArms, runArms, takeUp } from '../src/world/frontline/gear/arms.ts';
@@ -375,11 +375,12 @@ describe('wear', () => {
 
 describe('beasts', () => {
   it('stand in every land as its list says, wear its hides, and are no deed of war', () => {
-    for (const b of [...FRONT_HERDS, ...OLD_ONES]) { const d = ENEMIES[b.enemy]; expect(d, b.enemy).toBeDefined(); expect(hideOf(d, 15), b.enemy).not.toBeNull(); expect(armsOf(d), b.enemy).toBeNull(); }
-    for (const g of LAND_GOODS) for (const c of g.countries) { expect(g.beasts.some((b) => b.in.includes(c)), c).toBe(true); expect(g.old.some((o) => o.in === c), c).toBe(true); }
-    expect(hideOf(ENEMIES[FRONT_HERDS[0]!.enemy], 12, 'f_strand')).toMatchObject({ id: 'grass_hide' });
+    const herds = WILD_KINDS.filter((k) => k.way === 'herd');
+    for (const b of [...herds, ...OLD_ONES]) { const d = ENEMIES[b.enemy]; expect(d, b.enemy).toBeDefined(); expect(hideOf(d, 15), b.enemy).not.toBeNull(); expect(armsOf(d), b.enemy).toBeNull(); }
+    for (const g of LAND_GOODS) for (const c of g.countries) { expect(g.old.some((o) => o.in === c), c).toBe(true); }
+    expect(hideOf(ENEMIES[herds[0]!.enemy], 12, 'f_strand')).toMatchObject({ id: 'grass_hide' });
     expect(hideOf(ENEMIES[OLD_ONES[0]!.enemy], 14, 'f_strand')).toEqual({ id: 'horned_hide', n: 4 });
-    const { a, s, e } = fighter('ranger'), wild = { ...e, def: ENEMIES[FRONT_HERDS[0]!.enemy] } as typeof e;
+    const { a, s, e } = fighter('ranger'), wild = { ...e, def: ENEMIES[herds[0]!.enemy] } as typeof e;
     for (let i = 0; i < 50; i++) expect(frontSpoils(wild, s.p, a.zone.rng)).toEqual({ items: [], goods: {} });
     grantKillXp(a.zone, wild, [s.p]); expect(s.p.front!.did).toEqual({ beast: 1 });
   });

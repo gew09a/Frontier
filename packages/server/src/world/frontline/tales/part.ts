@@ -10,7 +10,8 @@ import { advance, creditPlaces, findTale, isReady, openGoals, payTale, taleMark 
 import { HERD_AT, NOW_AT } from '../../vale/whereNow.ts';
 import type { FrontPart } from '../settle.ts';
 import { ON_DID } from '../gear/heard.ts';
-import { herdFor, whereOld } from '../gear/wild.ts';
+import { whereOld } from '../gear/wild.ts';
+import { herdFor } from '../wild/life.ts';
 import { ON_HALL } from '../halls/state.ts';
 import { hadCache } from '../incidents/caches.ts';
 import { ON_TROUBLE } from '../incidents/state.ts';
