@@ -22,7 +22,7 @@ export const WAR = {
    * What a man is worth where a larger group is meant (gear/power.ts makes him an equal of one of us): his health and his blows, by the group (size.ts): one to three, five, ten, fifteen, twenty.
    * Whoever commands goes by `lordScale` (foes.ts); an officer has so much of that.
    */
-  men: { by: [3, 5, 10, 15, 20], tough: [1, 1.15, 2.2, 2.8, 3.4], fierce: [1, 1, 1.25, 1.4, 1.5], officer: { health: 0.45, power: 0.85 } },
+  men: { by: [3, 5, 10, 15, 20], tough: [1, 1.15, 2.2, 2.8, 3.4], fierce: [1, 1, 1.2, 1.3, 1.38], officer: { health: 0.5, power: 0.95 } },
   /** Who is missing comes on the road: a column of so many, one in so long, out of a place that has more than `keeps` of its own; out of the land ahead for its main place. A road on which we hold a picket is no road for them: so whoever holds the roads finds the next evening what he has left. `again`: nobody could be spared, or no road is open: they look again. */
   column: { men: 40, each: 2.5 * HOUR, first: 90 * MIN, keeps: 0.6, again: 20 * MIN },
   /** The captain stays out for so long; nobody planted a banner for so long: they are back. */

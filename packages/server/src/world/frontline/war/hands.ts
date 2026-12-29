@@ -1,6 +1,6 @@
 import { WORLD_ABILITIES, type AbilityDef, type FrontClientMsg, type InteractMeta } from '@frontier/shared';
 import { MATERIALS } from '@frontier/shared/crafts';
-import { BUILD_MS, WAR, goodFrom, roomAt, whyNotCamp, hoursIn, isOurs, mainGate, nextPlot, nodeOf, ringAt, total, whyNotPlant, type NodeDef, type NodeId, type PlotKind } from '@frontier/shared/frontline';
+import { BUILD_MS, WAR, goodFrom, roomAt, whyNotCamp, hoursIn, isOurs, nextPlot, nodeOf, total, whyNotPlant, type NodeId, type PlotKind } from '@frontier/shared/frontline';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
 import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
@@ -146,15 +146,12 @@ const LINES: Readonly<Partial<Record<Role['job'], readonly string[]>>> = {
   yard: ['Three wagons, six oxen, and every one of them has an opinion. The wagons too.', 'If it is not tied down, it is a present for them.', 'Lend a hand or stand out of the way. Both help.'],
   folk: ['We had a house. Now we have a crate. It is a good crate.', 'My girl asks when we are going home. I say: look, a new kind of bird.', 'Do not look into it too long. It looks the same from both sides, and one of them is worse.', 'They want it back, of course. I would want it back.', 'I sleep in my boots. Everybody does. You should smell it.'],
 };
-/** Of the camps before a town the one nearest to its gate, seen from there. */
-function campBefore(n: NodeDef): { x: number; z: number; yaw: number } | undefined { const r = ringAt(n), g = r.gates[mainGate(n, r.gates)] ?? n, c = [...n.camps].sort((a, b) => Math.hypot(a.x - g.x, a.z - g.z) - Math.hypot(b.x - g.x, b.z - g.z))[0]; if (!c) return undefined; const yaw = Math.atan2(g.x - c.x, g.z - c.z); return { x: c.x + Math.sin(yaw) * 5, z: c.z + Math.cos(yaw) * 5, yaw }; }
 /** Where somebody of ours wakes up: the nearest place that is not being fought over and has a shrine, else where we came ashore. */
 export function wakeAt(zone: Zone, x: number, z: number): { x: number; z: number; yaw: number } | null {
   const f = warIn(zone);
   if (!f) return null;
-  // In a town of theirs, as long as we have a foot in it: in the last of its streets that is ours.
-  // Before that where the last of its camps outside has stood, on the side of the gate.
-  for (const s of f.sites.values()) { const { siege: q, camps } = f.war.nodes[s.id], n = nodeOf(f.plan, s.id), at = !q ? undefined : q.won > 0 ? s.layout?.stages[q.won - 1] : n.camps.every((_, i) => (camps[i]?.men ?? 0) < 1) ? campBefore(n) : undefined; if (at && f.war.nodes[s.id].phase === 'enemy' && Math.hypot(n.x - x, n.z - z) < n.r + 40) return { x: at.x, z: at.z, yaw: at.yaw }; }
+  // In a town of theirs one street behind the last that is ours, never beside those who hold the next one: whoever falls has a way to come back, and comes back with the others.
+  for (const s of f.sites.values()) { const { siege: q } = f.war.nodes[s.id], n = nodeOf(f.plan, s.id), at = q && q.won > 1 ? s.layout?.stages[q.won - 2] : undefined; if (at && f.war.nodes[s.id].phase === 'enemy' && Math.hypot(n.x - x, n.z - z) < n.r + 40) return { x: at.x, z: at.z, yaw: at.yaw }; }
   let best: { x: number; z: number; yaw: number } | null = null, d = Infinity;
   // Our siege camp before a place, as soon as it stands: whoever falls in the assault wakes up there.
   for (const n of f.plan.nodes) { const at = (f.war.nodes[n.id].before?.built ?? 0) >= 1 && f.war.nodes[n.id].phase === 'enemy' ? campSpot(f, n.id) : null, q = at ? Math.hypot(n.x - x, n.z - z) : Infinity; if (at && q < Math.min(d, n.r + 260)) { best = { x: at.x, z: at.z, yaw: at.yaw }; d = 0; } }
