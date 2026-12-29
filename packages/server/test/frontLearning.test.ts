@@ -45,6 +45,8 @@ describe('what there is to learn', () => {
     for (const c of CLASSES3) for (const company of [false, true]) {
       const r = reckon(c, company), at = r.lessons.map(([, t]) => t);
       expect([c, company, at.length]).toEqual([c, company, lessonsFor(c).length]);
+      // Bots and the lab of power take them from the top of the list.
+      if (!company) expect(r.lessons.map(([abil]) => abil), c).toEqual(lessonsFor(c).map((l) => l.abil));
       expect(at[0], c).toBeGreaterThan(2.5); expect(at[0], c).toBeLessThan(4.5);
       expect(at.at(-1), c).toBeGreaterThan(40); expect(at.at(-1), c).toBeLessThan(50);
       // Never two in one go, and nobody waits for the next one longer than two evenings and a half.
