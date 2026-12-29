@@ -6,7 +6,7 @@ import { recalcStats } from '../../packages/server/src/sim/combat/progression.ts
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { refreshBuild } from '../../packages/server/src/world/talents.ts';
 import { firstFor, saveSelf } from './alone.ts';
-import { lone } from './lone.ts';
+import { lone, wakeful, wouldWake } from './lone.ts';
 import { createArena, emptyField, type Arena, type SimPlayer } from './arena.ts';
 import { NEWCOMER } from './front.ts';
 import { EVERYDAY, playGreedy } from './greedy.ts';
@@ -38,9 +38,10 @@ export function strike(a: Arena, s: SimPlayer, e: EnemyEntity, all: readonly Ene
   if (dodge(a, s, skill)) return;
   const c = e.casting, stop = INTERRUPT[p.classId];
   if (c?.def.interruptible && a.now - c.start >= answers(skill, c.start) && !skill.misses?.(`hush${c.start}`) && mine(s, stop) && ready(a, s, stop) && gap(s, e) < (p.classId === 'warrior' ? 3.5 : 24)) { if (p.casting) s.do({ t: 'stopCast' }); s.cast(stop, e.id); return; }
-  if (!friends && (process.env.STANDS ? saveSelf(a, s, e, all) : lone(a, s, e, all, skill))) return;
-  if (gap(s, e) > range && !p.casting) { s.walkTo(e.move.x, e.move.z); s.face(e.id); } else s.halt();
-  playGreedy(a, s, e, all.filter((o) => Math.hypot(o.move.x - e.move.x, o.move.z - e.move.z) < 5).length, EVERYDAY);
+  const alone = friends ? false : process.env.STANDS ? saveSelf(a, s, e, all) : lone(a, s, e, all, skill);
+  if (alone === true) return;
+  if (alone === 'steps') s.face(e.id); else if (gap(s, e) > range && !p.casting) { s.walkTo(e.move.x, e.move.z); s.face(e.id); } else s.halt();
+  playGreedy(a, s, e, all.filter((o) => Math.hypot(o.move.x - e.move.x, o.move.z - e.move.z) < 5).length, friends ? EVERYDAY : { ...EVERYDAY, /* Against two he thinks of what he has only once a minute. */ spendMs: all.length > 1 ? 120_000 : EVERYDAY.spendMs, leaves: wouldWake(a, s, e, all), enough: true });
 }
 export interface Foe { id: string; power: number; /** Commands there, and is made for so many. */ for?: number }
 export interface Result { wins: number; seconds: number; left: number; lasts: number }
@@ -53,7 +54,7 @@ export function fight(c: ClassId, w: Who, foes: (seed: number) => readonly Foe[]
     const skill = one ?? PEOPLE[seed % PEOPLE.length]!, l = foes(seed), a = createArena(emptyField(l.map((f, i) => ({ enemy: f.id as EnemyId, x: (i % 3) * 2.6 - 2, z: Math.floor(i / 3) * 2.4, roam: 0, respawnMs: 1e9, level: strengthFor(f.power) }))), seed), s = a.join(c, 0, c === 'warrior' ? 14 : 20);
     dress(s, w, seed);
     const alive = (): EnemyEntity[] => [...a.zone.enemies.values()].filter((e) => e.state !== 'dead' && e.hp > 0), at = a.now;
-    a.run(150_000, () => { const all = alive(), e = all.sort((x, y) => firstFor(x, s) - firstFor(y, s))[0]; if (!e || s.p.state === 'dead') return true; strike(a, s, e, all, skill); return false; });
+    a.run(150_000, () => { const all = alive(), e = [...wakeful(all)].sort((x, y) => firstFor(x, s) - firstFor(y, s))[0]; if (!e || s.p.state === 'dead') return true; strike(a, s, e, all, skill); return false; });
     if (alive().length === 0 && s.p.state !== 'dead') { won++; secs.push((a.now - at) / 1000); left.push(s.p.hp / s.p.stats.maxHp); } else lasts.push((a.now - at) / 1000);
   }
   return { wins: won / runs, seconds: mean(secs), left: mean(left), lasts: mean(lasts) };

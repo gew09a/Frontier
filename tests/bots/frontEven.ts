@@ -1,12 +1,13 @@
 import { pathToFileURL } from 'node:url';
 import { ABILITIES, AURAS, CLASS_IDS, ENEMIES, FIELDS, TREES, fillTree, fullSet, hashString, mulberry32, type ClassId, type EnemyId } from '@frontier/shared';
-import { KITS, START, crudeKit, foeFor, kitFor, powerAfter, reckon, strengthFor, type FoeRole, type KitId } from '@frontier/shared/frontline';
+import { KITS, LESSON_LIST, START, crudeKit, foeFor, kitFor, powerAfter, reckon, strengthFor, type FoeRole, type KitId, type Lesson } from '@frontier/shared/frontline';
 import { recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { refreshBuild } from '../../packages/server/src/world/talents.ts';
 import { firstFor } from './alone.ts';
 import { createArena, emptyField, type SimPlayer } from './arena.ts';
 import { NEWCOMER } from './front.ts';
+import { wakeful } from './lone.ts';
 import { dress, party, strike, type Foe } from './frontPower.ts';
 import { CARELESS, GOOD, type Skill } from './rotations.ts';
 import { school } from './school.ts';
@@ -33,14 +34,21 @@ for (const [path, to] of listOf(process.env.TUNE)) {
   let o = all[id!] = structuredClone(all[id!]) as never as Record<string, unknown>; for (const k of keys.slice(0, -1)) o = o[k] as Record<string, unknown>;
   o[keys.at(-1)!] = JSON.parse(to);
 }
-for (const [c, l] of listOf(process.env.FOUR)) (START as Record<string, readonly string[]>)[c] = l.split(',');
+for (const [c, l] of listOf(process.env.FOUR)) {
+  // Whatever nobody begins with any more is a lesson, or nobody could have it at all.
+  const now = l.split(','), out = START[c as ClassId].filter((a) => !now.includes(a)), up = now.filter((a) => !START[c as ClassId].includes(a));
+  out.forEach((abil, i) => { const k = LESSON_LIST.findIndex((q) => q.abil === up[i]); (LESSON_LIST as Lesson[])[k] = { ...LESSON_LIST[k]!, abil }; });
+  (START as Record<string, readonly string[]>)[c] = l.split(',');
+}
+/** FIERCE='slinger=0.75': his blows only so hard. */
+for (const [k, v] of listOf(process.env.FIERCE)) { const e = ENEMIES[`front:${k}` as EnemyId] as { power: number; powerPerLevel: number }; e.power *= Number(v); e.powerPerLevel *= Number(v); }
 const FIRST = new Map(listOf(process.env.LEARN).map(([c, l]) => [c, l.split(',')]));
 
 /** When somebody wears that, as far as anybody can say today, and what he has learned by then. */
 const HOURS = Array.from({ length: 1201 }, (_, i) => i / 10);
 export const hourOf = (power: number): number => HOURS.find((h) => powerAfter(h) >= power) ?? 120;
 const known = new Map<string, { learned: string[]; points: number }>();
-export function learnedBy(c: ClassId, power: number): { learned: string[]; points: number } { const was = known.get(`${c}${power}`); if (was) return was; const r = reckon(c, false), h = power <= 100 ? 0 : hourOf(power); const order = [...(FIRST.get(c) ?? []), ...r.lessons.map(([a]) => a).filter((a) => !FIRST.get(c)?.includes(a))].filter((a) => !START[c].includes(a)), now = { learned: order.slice(0, r.lessons.filter(([, t]) => t <= h).length), points: r.points.filter((t) => t <= h).length }; known.set(`${c}${power}`, now); return now; }
+export function learnedBy(c: ClassId, power: number): { learned: string[]; points: number } { const was = known.get(`${c}${power}`); if (was) return was; const r = reckon(c, false), /* The hour is a guess: nobody is judged by the lesson he would have had five minutes later. */ h = power <= 100 ? 0 : hourOf(power) * 1.1; const order = [...(FIRST.get(c) ?? []), ...r.lessons.map(([a]) => a).filter((a) => !FIRST.get(c)?.includes(a))].filter((a) => !START[c].includes(a)), now = { learned: order.slice(0, r.lessons.filter(([, t]) => t <= h).length), points: r.points.filter((t) => t <= h).length }; known.set(`${c}${power}`, now); return now; }
 
 export function clothe(s: SimPlayer, power: number, seed: number, o: { learned?: readonly string[]; points?: number; kit?: KitId } = {}): void {
   const { p } = s, by = learnedBy(p.classId, power), points = o.points ?? by.points;
@@ -69,7 +77,7 @@ export function bout(c: ClassId, power: number, foes: readonly Foe[], skill: Ski
       seen = a.log.length;
       if (a.now - said >= 1000) { said = a.now; console.log(`${t} me ${Math.round(s.p.hp)} at ${s.p.move.x.toFixed(0)},${s.p.move.z.toFixed(0)} res ${Math.round(s.p.self.res)} ${s.p.casting ? `casting ${s.p.casting.def.id}` : ''} | ${alive().map((e) => `${names.get(e.id)} ${Math.round(e.hp)} ${Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z).toFixed(1)}m${e.casting ? ` casts ${e.casting.def.id}` : ''}${e.mods.stunned ? ' STUNNED' : e.mods.speed < 1 ? ` x${e.mods.speed.toFixed(2)}` : ''}`).join(', ')}`); }
     }
-    const all = alive(), e = [...all].sort((x, y) => firstFor(x, s) - firstFor(y, s))[0]; if (!e || s.p.state === 'dead') return true; strike(a, s, e, all, skill); return false;
+    const all = alive(), e = [...wakeful(all)].sort((x, y) => firstFor(x, s) - firstFor(y, s))[0]; if (!e || s.p.state === 'dead') return true; strike(a, s, e, all, skill); return false;
   });
   const won = alive().length === 0 && s.p.state !== 'dead', seconds = (a.now - at) / 1000, left = s.p.hp / s.p.stats.maxHp, over = a.now;
   if (won) { s.halt(); s.do({ t: 'auto', on: false }); a.run(90_000, () => s.p.hp >= s.p.stats.maxHp * 0.9 && (c === 'warrior' || s.p.self.res >= s.p.self.mres * 0.8)); }
