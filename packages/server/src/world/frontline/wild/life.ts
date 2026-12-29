@@ -1,6 +1,6 @@
 import { CELL_M, ENEMIES, hashString, kindOfBody, mulberry32, regionAt, wildGround, type Doing, type EnemyId } from '@frontier/shared';
 import { hideOf } from '@frontier/shared/crafts';
-import { FRONT_PLAN, THE_GROUND, TILE_M, WILD_KINDS, isOurs, wildTile, type NodeId, type WildGroup, type WildKind } from '@frontier/shared/frontline';
+import { FRONT_PLAN, THE_GROUND, TILE_M, WILD_KINDS, whose, wildTile, type WildGroup, type WildKind } from '@frontier/shared/frontline';
 import { addCellHook, addLife, stir, type CellSpawn } from '../../../sim/regions.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import { isDark } from '../../vale/night.ts';
@@ -63,13 +63,8 @@ function atTheEdge(): readonly CellSpawn[] {
 
 // ── Day and night, theirs and ours ──────────────────────────────────────────────
 
-/** Whose ground this is: the nearest place's. Secured, it belongs to beasts and monsters again, and there are more of them. */
-export function securedAt(zone: Zone, x: number, z: number): boolean {
-  const f = warIn(zone); if (!f) return false;
-  let id: NodeId | null = null, least = Infinity;
-  for (const n of f.plan.nodes) { const d = Math.hypot(n.x - x, n.z - z) - n.r; if (d < least) { least = d; id = n.id; } }
-  return id !== null && isOurs(f.war.nodes[id]) && f.war.nodes[id].phase !== 'contested';
-}
+/** Ours and behind our line (line/whose.ts): it belongs to beasts and monsters again, and there are more of them. */
+export function securedAt(zone: Zone, x: number, z: number): boolean { const f = warIn(zone); return f !== undefined && whose(f.plan, f.war, x, z) === 'ours'; }
 /** What each cell that is alive looks like. It keeps that look until there is nobody close enough to see it change. */
 const shown = new WeakMap<Zone, { lookAt: number; cells: Map<string, Look> }>();
 const lookOf = (zone: Zone, cx: number, cz: number): Look => ({ dark: isDark(), ours: securedAt(zone, (cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M) });
