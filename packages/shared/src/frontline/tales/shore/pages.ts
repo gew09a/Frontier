@@ -61,11 +61,11 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   quest(THRESHOLD, 'hill', {
     page: 6, name: 'How Much of It There Is', giver: 'front:scout', after: ['lamp'], open: ALWAYS, deeds: 60, goods: { potion: 2, stew: 2 },
-    text: 'Everybody here talks about this country as if they\'d seen it. They\'ve seen a beach.\n\nThere\'s a bare rise to the east, where the grass begins. Go up and count the smoke. I know what I counted. I\'d like somebody else to get the same.',
+    text: 'Everybody here talks about this country as if they\'d seen it. They\'ve seen a beach.\n\nThere\'s a bare rise to the south, along the coast. Go up and count the smoke. I know what I counted. I\'d like somebody else to get the same.',
     calls: 'And if something up there is counting as well, come back down!',
-    wait: 'East, uphill, until there\'s nothing higher. Take your time up there. It\'s the only thing we\'ve got plenty of to look at.',
-    done: 'North on the cliff, and east in the grass. There\'s a third in the south, where they scrape the salt. That one I only smelled.\n\nI was hoping I\'d got it wrong. And in between? Miles of it, none of it theirs, and all of it\'s got teeth.',
-    goals: [{ t: 'explore', area: place(THRESHOLD, HILL), r: 16, label: 'Climb the bare rise, and count the smoke' }],
+    wait: 'South, along the coast, and up, until there\'s smoke on three sides. Take your time up there. It\'s the only thing we\'ve got plenty of to look at.',
+    done: 'Three. North on the cliff, east in the grass, and south where they scrape the salt. That\'s what I got. I was hoping I\'d got it wrong.\n\nAnd in between, did you see? Miles of it, and none of it theirs. It\'s all got teeth.',
+    goals: [{ t: 'explore', area: place(THRESHOLD, HILL), r: 14, label: 'Climb the bare rise, and count the smoke' }],
   }),
   quest(THRESHOLD, 'bed', {
     page: 7, name: 'Only One Bed', giver: 'shore:hamo', after: ['hill'], open: ALWAYS, deeds: 60, goods: { game_meat: 4, potion: 2 },

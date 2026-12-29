@@ -14,7 +14,7 @@ export const CACHE = 'w_cache', WARGATE = 'w_rift_strand';
 /** Round the portal: a hill from which one sees the smoke of all three places that lie next, and the outermost lamp of the camp (server/test/frontTales.test.ts goes and looks). */
 export const HILL = '_hill', LAMP = { x: -2094, z: 640 } as const;
 export const SPOTS: readonly SpotRow[] = [
-  { node: THRESHOLD, part: HILL, name: 'The Bare Rise', blurb: 'Nothing on it but wind, and everything there is to be seen from it.', x: -1833, z: 434, r: 16 },
+  { node: THRESHOLD, part: HILL, name: 'The Bare Rise', blurb: 'Nothing on it but wind, and everything there is to be seen from it.', x: -2317, z: 924, r: 14 },
   { node: THRESHOLD, part: '_lamp', name: 'The Outermost Lamp', blurb: 'It goes out. Rufus says it is the wind.', ...LAMP, r: 10 },
   { node: THRESHOLD, part: '_round', name: 'Round the Portal', blurb: 'As far as one would go to look for a goat.', x: -2010, z: 560, r: 340 },
 ];
