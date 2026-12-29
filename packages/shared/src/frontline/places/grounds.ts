@@ -1,4 +1,4 @@
-import { cos, hypot, sin } from '../../exact.ts';
+import { atan2, cos, hypot, sin } from '../../exact.ts';
 import type { Doing } from '../../data/pastimes.ts';
 import { PLACE_SIZE } from '../size.ts';
 import type { NodeDef } from '../types.ts';
@@ -39,9 +39,11 @@ export function lobesOf(d: NodeDef): readonly Lobe[] {
   made.set(d, out); return out;
 }
 /** The outline of the ground, and of everything that has a fixed place on it, whoever commands above all: a point every so many metres, out to the farthest. No place is a circle, and a wall round one is not either. */
-export function outline(d: NodeDef): { x: number; z: number }[] {
+export function outline(d: NodeDef): { x: number; z: number; /** A corner that something with a fixed place needs. */ fixed?: true }[] {
   const lobes = lobesOf(d); if (!lobes.length) return []; const l = [...lobes, { ...d.banner, r: 14 }, { ...d.captain, r: 17 }, { ...d.yard, r: 17 }, ...d.plots.map((p) => ({ x: p.x, z: p.z, r: Math.max(p.w, p.d) / 2 + 6 }))], R = Math.max(...l.map((o) => hypot(o.x - d.x, o.z - d.z) + o.r)), n = Math.max(12, Math.min(36, Math.round((6.2832 * R) / 27)));
-  return Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.283185, sx = sin(a), sz = cos(a); let t = 0; for (const o of l) { const px = o.x - d.x, pz = o.z - d.z, along = px * sx + pz * sz, off = px * px + pz * pz - along * along; if (off < o.r * o.r) t = Math.max(t, along + Math.sqrt(o.r * o.r - off)); } return { x: d.x + sx * t * 0.97, z: d.z + sz * t * 0.97 }; });
+  // Something at the rim would lie outside of a line from one point to the next: there the nearest point moves to where it is.
+  const corners: { a: number; fixed?: true }[] = Array.from({ length: n }, (_, i) => ({ a: (i / n) * 6.283185 })); for (const p of l.slice(lobes.length)) { const a = (atan2(p.x - d.x, p.z - d.z) + 6.283185) % 6.283185, k = Math.round((a / 6.283185) * n) % n; if (hypot(p.x - d.x, p.z - d.z) > 40 && !corners[k]!.fixed) corners[k] = { a: k === 0 && a > 3 ? a - 6.283185 : a, fixed: true }; }
+  return corners.map(({ a, fixed }) => { const sx = sin(a), sz = cos(a); let t = 0; for (const o of l) { const px = o.x - d.x, pz = o.z - d.z, along = px * sx + pz * sz, off = px * px + pz * pz - along * along; if (off < o.r * o.r) t = Math.max(t, along + Math.sqrt(o.r * o.r - off)); } return { x: d.x + sx * t * 0.97, z: d.z + sz * t * 0.97, ...(fixed ? { fixed } : {}) }; });
 }
 /** Sizes of the squads that so many men make: as even as it goes. The rules count in the same way (server war/squads.ts). */
 export function sizesOf(men: number, [least, most]: readonly [number, number]): number[] { if (men < 1) return []; const n = Math.max(1, Math.round(men / ((least + most) / 2))); return Array.from({ length: n }, (_, i) => Math.floor(men / n) + (i < men % n ? 1 : 0)); }

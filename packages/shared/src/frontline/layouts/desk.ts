@@ -106,7 +106,7 @@ function squared(line: readonly Pt[]): Pt[] {
       if (nx * dx + nz * dz < 0.35) continue; at.push({ edge, t: best, a: { x: o.x - nx * H, z: o.z - nz * H }, b: { x: o.x + nx * H, z: o.z + nz * H } });
     }
   });
-  const out: Pt[] = []; line.forEach((p, edge) => { if (!at.some((k) => far(k.a, p) < CLEAR || far(k.b, p) < CLEAR)) out.push(p); for (const k of at.filter((q) => q.edge === edge).sort((q, r) => q.t - r.t)) out.push(k.a, k.b); }); return out;
+  const out: Pt[] = []; line.forEach((p, edge) => { const room = 'fixed' in p ? 6 : CLEAR; if (!at.some((k) => far(k.a, p) < room || far(k.b, p) < room)) out.push(p); for (const k of at.filter((q) => q.edge === edge).sort((q, r) => q.t - r.t)) out.push(k.a, k.b); }); return out;
 }
 /** Round its level ground where the map has drawn some, else round everything that has a fixed place, a few steps outside of it, with a gate where a road comes through. `half`: of a piece; `gate`: of the gate. */
 export function ringOf(n: NodeDef, half = 2.5, gate = 3.7): Ring {
@@ -114,7 +114,7 @@ export function ringOf(n: NodeDef, half = 2.5, gate = 3.7): Ring {
   add(n.yard, 12, 8); add(n.banner, 9, 9); add({ ...by(n.captain, 0, -2), yaw: n.captain.yaw }, 8, 9); if (isTown(n)) add(keepAt(n), 8, 8); for (const p of n.plots) add(p, p.w / 2, p.d / 2);
   const drawn = outline(n), mid = drawn.length ? { x: n.x, z: n.z } : { x: pts.reduce((s, p) => s + p.x, 0) / pts.length, z: pts.reduce((s, p) => s + p.z, 0) / pts.length };
   // What of it lies in water, or far down a slope, comes in.
-  const h0 = contHeight(n.banner.x, n.banner.z), safe = (drawn.length ? drawn : pts).map((p) => { let k = 1; while (k > 0.45 && (depthAt(mid.x + (p.x - mid.x) * k, mid.z + (p.z - mid.z) * k) > 0.2 || Math.abs(contHeight(mid.x + (p.x - mid.x) * k, mid.z + (p.z - mid.z) * k) - h0) > 7)) k -= 0.06; return { x: mid.x + (p.x - mid.x) * k, z: mid.z + (p.z - mid.z) * k }; }); if (!drawn.length) safe.sort((a, b) => a.x - b.x || a.z - b.z);
+  const h0 = contHeight(n.banner.x, n.banner.z), safe = (drawn.length ? drawn : pts).map((p) => { let k = 1; while (k > 0.45 && (depthAt(mid.x + (p.x - mid.x) * k, mid.z + (p.z - mid.z) * k) > 0.2 || (!drawn.length && Math.abs(contHeight(mid.x + (p.x - mid.x) * k, mid.z + (p.z - mid.z) * k) - h0) > 7))) k -= 0.06; return { ...('fixed' in p && k === 1 ? { fixed: true } : {}), x: mid.x + (p.x - mid.x) * k, z: mid.z + (p.z - mid.z) * k }; }); if (!drawn.length) safe.sort((a, b) => a.x - b.x || a.z - b.z);
   const cross = (o: Pt, a: Pt, b: Pt): number => (a.x - o.x) * (b.z - o.z) - (a.z - o.z) * (b.x - o.x), half_ = (l: readonly Pt[]): Pt[] => { const out: Pt[] = []; for (const p of l) { while (out.length > 1 && cross(out[out.length - 2]!, out[out.length - 1]!, p) <= 0) out.pop(); out.push(p); } out.pop(); return out; };
   let line = drawn.length ? safe : [...half_(safe), ...half_([...safe].reverse())];
   // Corners close together become one.

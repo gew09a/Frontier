@@ -20,7 +20,7 @@ describe('a place of theirs', () => {
   it('has houses that stay where they are whoever has it, and nobody stands in a wall', () => {
     const wrong: string[] = [];
     for (const n of theirs) {
-      const houses = (l: NodeLayout): string[] => l.structures.filter((q) => (placeOf(n) === 'warcamp' ? ['war_tent'] : ['sod_hut', 'lodge', 'byre', 'burrow_hut', 'hide_hut', 'vhar_hall']).includes(q.kind)).map((q) => `${q.x},${q.z}`), before = new Set(houses(layout(n, state({}), { fallen: [] })));
+      const houses = (l: NodeLayout): string[] => l.structures.filter((q) => ['sod_hut', 'lodge', 'byre', 'burrow_hut', 'hide_hut', 'vhar_hall', ...(placeOf(n) === 'warcamp' ? ['war_tent'] : [])].includes(q.kind)).map((q) => `${q.x},${q.z}`), before = new Set(houses(layout(n, state({}), { fallen: [] })));
       expect(before.size, n.name).toBeGreaterThan(2);
       const after = houses(layout(n, state({ phase: 'front', growth: 1 }))); /* In a war camp most tents are those of soldiers, and go with them. */ expect(after.length, n.name).toBeGreaterThan(placeOf(n) === 'warcamp' ? 2 : before.size * 0.3); for (const h of after) expect(before.has(h), `${n.name} ${h}`).toBe(true);
       for (const [name, s, more] of cases(n)) {
