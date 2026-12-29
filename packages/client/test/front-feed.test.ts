@@ -19,4 +19,11 @@ describe('nodes in the picture', () => {
   it('draws one again although somebody has asked for its ground in between', () => { const { state, asked, middle } = setUp(); state.set('shore.1', ours); structureFeed.yards(); const b = FRONT_PLAN.nodes[1]!.banner; for (const s of structureFeed.all()) s.clears?.(cellOf(b.x), cellOf(b.z)); feed!.changed('shore.1'); expect(asked.has(middle('shore.1'))).toBe(true); });
   it('leaves everything alone when nothing one could see has changed', () => { const { state, asked } = setUp(); state.set('shore.1', { ...enemy, alert: 60, garrison: 7 }); feed!.changed(); expect(asked.size).toBe(0); });
   it('hands out what the layout says', () => { const { state } = setUp(); state.set('shore.1', ours); feed!.changed('shore.1'); const b = FRONT_PLAN.nodes[1]!.banner, there = [...structureFeed.all()].flatMap((s) => s.structures(cellOf(b.x), cellOf(b.z))).filter((q) => /banner/.test(q.kind)); expect(there.map((q) => q.kind)).toEqual(layout(FRONT_PLAN.nodes[1]!, ours).structures.filter((q) => /banner/.test(q.kind) && cellOf(q.x) === cellOf(b.x) && cellOf(q.z) === cellOf(b.z)).map((q) => q.kind)); });
+  it('lays out the land we have a foot in, and of the others only what somebody comes near to', () => {
+    const state = new Map<NodeId, NodeState>(FRONT_PLAN.nodes.map((n) => [n.id, n.ring === 0 ? ours : enemy])); feed = showFront(FRONT_PLAN, (id) => ({ state: state.get(id)! }));
+    const [first, second] = FRONT_PLAN.lands as [(typeof FRONT_PLAN.lands)[number], (typeof FRONT_PLAN.lands)[number]], near = (land: typeof first): number => structureFeed.yards().filter((y) => land.nodes.some((n) => Math.hypot(n.x - y.x, n.z - y.z) < n.r + 60)).length;
+    expect(near(first)).toBeGreaterThan(20); expect(near(second)).toBe(0);
+    const was = structureFeed.trodden, b = second.nodes[1]!.banner; for (const s of structureFeed.all()) s.structures(cellOf(b.x), cellOf(b.z));
+    expect(structureFeed.trodden).toBe(was + 1); expect(near(second)).toBeGreaterThan(3);
+  });
 });
