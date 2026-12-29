@@ -4,7 +4,7 @@ import type { LandFamily } from '../gear/goods/types.ts';
 import { FRONT_PLAN } from '../plan.ts';
 
 /**
- * A camp of one's own: a fire and a bed under a hide, anywhere outside the places. One rests there, cooks what one has shot, and wakes up there. Its light
+ * A camp of one's own: a fire and a bed under a hide, anywhere outside the places. One rests there, cooks what one has shot, works at a bench as good as the one at the portal, and wakes up there. Its light
  * keeps what is small away, and by night something large may come to see whose it is.
  */
 export const OWN_CAMP = {
@@ -28,9 +28,9 @@ export function whyNoCamp(x: number, z: number, others: readonly { x: number; z:
   if (others.some((o) => hypot(o.x - x, o.z - z) < OWN_CAMP.other)) return 'Somebody else sleeps here already. There is room at his fire.';
   return null;
 }
-/** The fire a step before him, the bed behind it, its open side to the fire. */
-export const campSpots = (x: number, z: number, yaw: number): { fire: { x: number; z: number }; bed: { x: number; z: number; yaw: number }; wake: { x: number; z: number; yaw: number } } => {
+/** The fire a step before him, the bed behind it, its open side to the fire, and the bench beside both. */
+export const campSpots = (x: number, z: number, yaw: number): { fire: { x: number; z: number }; bed: { x: number; z: number; yaw: number }; bench: { x: number; z: number; yaw: number }; wake: { x: number; z: number; yaw: number } } => {
   const at = (d: number, a = 0): { x: number; z: number } => ({ x: x + sin(yaw) * d + cos(yaw) * a, z: z + cos(yaw) * d - sin(yaw) * a });
-  return { fire: at(2.6), bed: { ...at(5.9), yaw: yaw + Math.PI }, wake: { ...at(2.9, 2.3), yaw: yaw + Math.PI } };
+  return { fire: at(2.6), bed: { ...at(5.9), yaw: yaw + Math.PI }, /** Beside the fire, on the other side from where one wakes. */ bench: { ...at(3.4, -3.2), yaw: yaw + Math.PI }, wake: { ...at(2.9, 2.3), yaw: yaw + Math.PI } };
 };
 export interface WireOwnCamp { readonly x: number; readonly z: number; /** Milliseconds it still stands. */ readonly ms: number; readonly lit: boolean }

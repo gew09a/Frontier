@@ -1,4 +1,5 @@
 import { ENEMIES, WORLD_ABILITIES, contSlope, hashString, mulberry32, regionAt, resolveCollisions, waterAt, type AbilityDef, type EnemyId } from '@frontier/shared';
+import type { Station } from '@frontier/shared/crafts';
 import { FRONT_MATERIALS, OWN_CAMP, THE_GROUND, WILD_KINDS, campSpots, whyNoCamp, wildStrength, type WireOwnCamp } from '@frontier/shared/frontline';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
@@ -13,9 +14,9 @@ import { isCutOff } from '../line/part.ts';
 import { selfOf } from '../war/state.ts';
 
 /** Camps of people's own (shared/src/frontline/wild/camp.ts). They are kept in mind only: a server that starts again has forgotten them, and the way to a new one is short. */
-interface Camp { owner: string; name: string; x: number; z: number; wake: { x: number; z: number; yaw: number }; fire: number; bed: number; until: number; lit: boolean; /** When something large has seen the fire, if it does; null: not tonight. */ seenAt: number | null; night: boolean; guest: number | null }
+interface Camp { owner: string; name: string; x: number; z: number; wake: { x: number; z: number; yaw: number }; fire: number; bed: number; bench: number; until: number; lit: boolean; /** When something large has seen the fire, if it does; null: not tonight. */ seenAt: number | null; night: boolean; guest: number | null }
 const camps = new WeakMap<Zone, Camp[]>();
-const EVERY_TICKS = 10;
+const EVERY_TICKS = 10, CLEAR_MS = 45_000;
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); }, tell = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'info' }); };
 const near = (p: PlayerEntity, c: { x: number; z: number }, r: number): boolean => Math.hypot(p.move.x - c.x, p.move.z - c.z) < r;
 
@@ -34,15 +35,18 @@ export function pitchCamp(zone: Zone, p: PlayerEntity): void {
   const { x, y, z } = p.move, mine = selfOf(p), why = isCutOff(zone, p.move) ? 'Not behind their line. One fire, and they would be here before the water boils.' : whyNoCamp(x, z, all.filter((c) => c.owner !== mine)); if (why) return refuse(p, why);
   const bill = billOf(p); if (!bill) return refuse(p, `It takes ${OWN_CAMP.bill.hide} hides and ${OWN_CAMP.bill.timber} pieces of timber, of whatever kind.`);
   let at: ReturnType<typeof campSpots> | null = null;
-  for (let i = 0; i < 12 && !at; i++) { const q = campSpots(x, z, p.move.yaw + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.52); if (levelHere(zone, q.fire.x, q.fire.z, y) && levelHere(zone, q.bed.x, q.bed.z, y)) at = q; }
-  if (!at) return refuse(p, 'There is not enough level ground here for a bed and a fire.');
+  for (let i = 0; i < 12 && !at; i++) { const q = campSpots(x, z, p.move.yaw + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.52); if ([q.fire, q.bed, q.bench].every((s) => levelHere(zone, s.x, s.z, y))) at = q; }
+  if (!at) return refuse(p, 'There is not enough level ground here for a bed, a bench and a fire.');
   p.inv = spendOn(p.inv, 0, bill); sendInventory(p);
   for (const c of all.filter((o) => o.owner === mine)) strike(zone, c);
   const bed = createNpc(zone.nextId(), 'thing', `${p.name}'s Camp`, null, at.bed.x, at.bed.z, at.bed.yaw, zone.collision, { body: 'own_camp' });
   bed.kind = 'object'; bed.wire.k = 'object'; addEntity(zone, bed);
-  const c: Camp = { owner: mine, name: p.name, x: at.fire.x, z: at.fire.z, wake: at.wake, fire: 0, bed: bed.id, until: zone.now + OWN_CAMP.lastsMs, lit: true, seenAt: null, night: false, guest: null };
+  // Good for what the bench at the portal is good for: whoever has filled his bag out here need not go back for it.
+  const station: Station = { id: `camp:${bed.id}`, zone: 'continent', trade: 'smith', name: 'Camp Bench', verb: 'Work at the bench', ...at.bench, plain: true };
+  const bench = createNpc(zone.nextId(), 'station', station.name, null, at.bench.x, at.bench.z, at.bench.yaw, zone.collision, { craft: { station } }); addEntity(zone, bench);
+  const c: Camp = { owner: mine, name: p.name, x: at.fire.x, z: at.fire.z, wake: at.wake, fire: 0, bed: bed.id, bench: bench.id, until: zone.now + OWN_CAMP.lastsMs, lit: true, seenAt: null, night: false, guest: null };
   all.push(c); light(zone, c, true); told(zone, p);
-  tell(p, 'It holds. Whoever sits at the fire has his breath back sooner, and you wake up here if it goes wrong nearby.');
+  tell(p, 'It holds. Whoever sits at the fire has his breath back sooner, there is a bench to work at, and you wake up here if it goes wrong nearby.');
   did(zone, p, 'own_camp');
 }
 ON_PITCH.push(pitchCamp);
@@ -52,7 +56,7 @@ function light(zone: Zone, c: Camp, on: boolean): void {
   const e = createNpc(zone.nextId(), 'thing', on ? 'Campfire' : 'Cold Fire', null, c.x, c.z, 0, zone.collision, { body: on ? 'heath_fire' : 'cook_pot' });
   e.kind = 'object'; e.wire.k = 'object'; addEntity(zone, e); c.fire = e.id; c.lit = on;
 }
-function strike(zone: Zone, c: Camp): void { for (const id of [c.fire, c.bed]) if (zone.npcs.has(id)) removeEntity(zone, id); camps.set(zone, camps.get(zone)!.filter((o) => o !== c)); }
+function strike(zone: Zone, c: Camp): void { for (const id of [c.fire, c.bed, c.bench]) if (zone.npcs.has(id)) removeEntity(zone, id); camps.set(zone, camps.get(zone)!.filter((o) => o !== c)); }
 
 // ── F at the fire and at the bed ────────────────────────────────────────────────
 
@@ -115,6 +119,8 @@ export function runCamps(zone: Zone): void {
     // Held up by a tree on the way it would stand there and rage: once more, from where it is.
     const held = c.guest === null ? undefined : zone.enemies.get(c.guest); if (held?.march?.arrived && held.threat.entries.size === 0 && Math.hypot(held.move.x - c.x, held.move.z - c.z) > 14) { const { x, z } = held.move; held.state = 'idle'; held.march = { ...held.march, path: [{ x, z }, { x: c.x + (x - c.x) * 0.05, z: c.z + (z - c.z) * 0.05 }], next: 1, arrived: false }; }
     if (!c.lit) continue;
+    // Whoever has cleared the ground he sleeps on has it cleared for as long as he sits there: nobody comes back beside the fire.
+    if (about.length > 0) for (const slot of zone.slots) if (slot.entityId === null && slot.respawnAt < zone.now + CLEAR_MS && Math.hypot(slot.spawn.x - c.x, slot.spawn.z - c.z) < OWN_CAMP.light + 9) slot.respawnAt = zone.now + CLEAR_MS;
     for (const p of about) if (near(p, c, OWN_CAMP.rest) && !p.self.combat && p.hp < p.stats.maxHp) p.hp = Math.min(p.stats.maxHp, p.hp + Math.round(p.stats.maxHp * OWN_CAMP.breath * EVERY_TICKS * 0.05));
     // What is small does not come into the light, unless somebody has begun with it.
     if (about.length > 0) for (const e of zone.awake.values()) if (e.def.small && e.state !== 'dead' && e.state !== 'evade' && e.id !== c.guest && Math.hypot(e.move.x - c.x, e.move.z - c.z) < OWN_CAMP.light && e.hp >= e.stats.maxHp && e.threat.entries.size > 0 && [...e.threat.entries.values()].every((v) => v <= 1)) { e.threat.entries.clear(); e.target = null; requestState(e, 'evade'); }

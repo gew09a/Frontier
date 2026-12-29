@@ -7,6 +7,8 @@ import type { MaterialId } from './types.ts';
 
 /** What has hair on it, and what has scales. How many skins there are on one of them. */
 const HAIR: Readonly<Partial<Record<LifeKind, number>>> = { grazer: 1, rooter: 1, pack: 1, loner: 2, ape: 2 }, SCALES: Readonly<Partial<Record<LifeKind, number>>> = { lurker: 1, coils: 1, drake: 2 };
+/** Over there everybody makes his own gear, and every beast that has a skin has this much more of it: hunting is how one comes by it, not looking for the right herd. */
+const MORE = AT_HOME ? 1 : 2;
 /** Before that nobody skins a frog: in Briarvale it is hair or nothing. */
 const SCALES_FROM = 11;
 /** From this level on a beast has this one on. */
@@ -22,7 +24,7 @@ export function hideOf(def: Pick<EnemyDef, 'id' | 'body' | 'rank' | 'still'>, le
   // One of the old ones: nothing else has that on.
   if (!AT_HOME && isOldOne(def.id)) return { id: frontMaterial('hide', 3, country).id, n: 4 };
   const list = here(country);
-  return { id: list.findLast(([from]) => level >= from)?.[1] ?? list[0]![1], n: n + (def.rank === 'champion' || def.rank === 'boss' ? 1 : 0) };
+  return { id: list.findLast(([from]) => level >= from)?.[1] ?? list[0]![1], n: n * MORE + (def.rank === 'champion' || def.rank === 'boss' ? 1 : 0) };
 }
 /** From which level on it is this one, for telling somebody who looks for it. */
 export const hideFrom = (id: MaterialId): number => (AT_HOME ? BY_LEVEL.find(([, m]) => m === id)?.[0] : HIDE_FROM[STEP_RANKS.findIndex((r) => r === FRONT_MATERIALS.find((m) => m.id === id)?.needs)]) ?? 1;

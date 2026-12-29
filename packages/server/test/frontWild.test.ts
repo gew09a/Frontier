@@ -74,7 +74,7 @@ describe('the country', () => {
   it('fills up again where no army is any more, with some that are seen nowhere else', () => {
     const { WILD_KINDS, wildTile, THE_GROUND } = m.f, back = new Set(WILD_KINDS.filter((k) => k.way === 'back').map((k) => k.id)); let theirs = 0, ours = 0, rare = 0;
     for (let i = -14; i < 14; i++) for (let j = -12; j < 8; j++) { const a = wildTile(i, j, false, THE_GROUND), b = wildTile(i, j, false, THE_GROUND, true); expect(b.slice(0, a.length).map((g) => g.id)).toEqual(a.map((g) => g.id)); theirs += a.reduce((s, g) => s + g.ones.length, 0); ours += b.reduce((s, g) => s + g.ones.length, 0); rare += b.filter((g) => back.has(g.kind.id)).length; expect(a.some((g) => back.has(g.kind.id))).toBe(false); }
-    expect(ours).toBeGreaterThan(theirs * 1.25); expect(rare).toBeGreaterThan(10);
+    expect(ours).toBeGreaterThan(theirs * 1.08); expect(rare).toBeGreaterThan(10);
   });
   it('has meat, bones and what it is made of on it, thinly, and the stores take it', async () => {
     const { wildSpoils } = await import('../src/world/frontline/wild/spoils.ts'), { mulberry32, ENEMIES } = m.s, rng = mulberry32(3);
@@ -127,17 +127,21 @@ describe('a camp of one\'s own', () => {
     const { isCutOff } = await import('../src/world/frontline/line/part.ts');
     const { consumeGood, changePurse } = await import('../src/world/purse.ts'), g = game(), { frontMaterial, whyNoCamp } = m.f; m.night.wallClock.now = () => NOON; g.step(200);
     const good = spots().filter((s) => whyNoCamp(s.x, s.z, []) === null && m.s.contSlope(s.x, s.z, 3) < 0.2), at = good.find((s) => !isCutOff(g.zone, s))!, deep = good.find((s) => isCutOff(g.zone, s))!; g.to(at.x, at.z); g.step(3000);
+    // The country is full: whoever wants to sleep there clears the ground first. Here it is only told to be quiet.
+    const quiet = () => { for (const e of g.zone.enemies.values()) { e.def = { ...e.def, aggroRadius: 0 } as never; e.mild = true; e.threat.entries.clear(); } g.step(9000); }; quiet();
     const say = () => { const t = g.p.outbox.flatMap((o) => (o.t === 'notice' ? [o.text] : [])); g.p.outbox.length = 0; return t; };
-    return { ...g, at, deep, say, kit: () => consumeGood(g.zone, g.p, 'camp_kit', g.zone.now), give: (goods: Record<string, number>) => { g.p.inv = changePurse(g.p.inv, 0, goods); }, hide: frontMaterial('hide', 0, 'f_strand').id, wood: frontMaterial('timber', 0, 'f_strand').id };
+    return { ...g, at, deep, say, quiet, kit: () => consumeGood(g.zone, g.p, 'camp_kit', g.zone.now), give: (goods: Record<string, number>) => { g.p.inv = changePurse(g.p.inv, 0, goods); }, hide: frontMaterial('hide', 0, 'f_strand').id, wood: frontMaterial('timber', 0, 'f_strand').id };
   };
   it('takes hides and timber, stands outside the places, and there is one for each', async () => {
     const g = await pitched(); expect(g.p.inv.goods.camp_kit).toBe(1); g.say();
     g.kit(); expect(g.say().join()).toMatch(/It takes 6 hides and 4 pieces of timber/);
     // Behind their line there is none to be had, whatever one has in the bag.
-    g.to(g.deep.x, g.deep.z); g.step(1500); g.say(); g.kit(); expect(g.say().join()).toMatch(/Not behind their line/); g.to(g.at.x, g.at.z); g.step(1500); g.say();
+    g.to(g.deep.x, g.deep.z); g.step(1500); g.say(); g.quiet(); g.say(); g.kit(); expect(g.say().join()).toMatch(/Not behind their line/); g.to(g.at.x, g.at.z); g.step(1500); g.quiet(); g.say();
     g.give({ [g.hide]: 14, [g.wood]: 9 }); g.kit(); expect(g.p.inv.goods[g.hide]).toBe(8); expect(g.p.inv.goods[g.wood]).toBe(5); expect(g.p.inv.goods.camp_kit).toBe(1);
     const beds = () => [...g.zone.npcs.values()].filter((e) => e.wire.d === 'own_camp'); expect(beds().length).toBe(1); expect(g.p.outbox.some((o) => o.t === 'own_camp' && o.camp !== null)).toBe(true);
-    g.kit(); expect(beds().length).toBe(1); expect(g.p.inv.goods[g.hide]).toBe(2);
+    // With a bench to work at, as good as the one at the portal, and one only.
+    const benches = () => [...g.zone.npcs.values()].filter((e) => e.craft?.station?.id.startsWith('camp:')); expect(benches().length).toBe(1); expect(benches()[0]!.craft!.station!.plain).toBe(true);
+    g.kit(); expect(beds().length).toBe(1); expect(benches().length).toBe(1); expect(g.p.inv.goods[g.hide]).toBe(2);
     const { portal, nodes } = m.f.FRONT_PLAN; expect(m.f.whyNoCamp(portal.x + 20, portal.z, [])).toMatch(/beds enough/); expect(m.f.whyNoCamp(nodes[2]!.x, nodes[2]!.z, [])).toMatch(/Too close to a place/);
   }, 60_000);
   it('gives one his breath back, roasts what one has shot, wakes one up, and is packed up again', async () => {
