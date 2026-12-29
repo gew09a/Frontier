@@ -28,6 +28,18 @@ Then read, in this order and nothing more to begin with: AGENTS.md (hard rules),
 
 **Say that it is yours:** open the pull request as a draft on the first day, `gh pr create --base source --draft`, title `guest: sunken_mill`. Look at the open ones first: `gh pr list`.
 
+## The Crossing: what guests work on now
+
+Since the end of December everything goes into the second world, The Crossing (`WORLD=frontline`, chosen at the top of the start screen). The Aldermark stays as it is; its dungeons are the quarry for the halls over there. What you need to know, in this order: `docs/FRONTLINE.md` down to "The places of the natives", then its parts "Halls", "Power", "The war, by size of group"; then `docs/DUNGEON_WORLDS.md`, which holds there as well.
+
+- **No levels, ranks or experience.** Power is what somebody wears: 100 the crude kit, 170 the best. No text and no window says level.
+- **Fights are made for a size of group.** Halls: one to five, scaled by who is inside. The war outside has its own sizes (1 to 3, 5, 10, 15, 20).
+- **The people of the land are the Vhar** (`shared/src/frontline/foes.ts`), their building style is in `client/src/render/frontline/nativeKit.ts`, what they wear in `client/src/render/frontline/wear/`. Bodies: those there are. The void and its violet belong to the world we have lost, never to them.
+- **A hall is part of the war:** while it is at work it gives the enemy something, a clear stops that for some hours, enough clears break it for good, and then somebody else lives there. So every hall has two lives.
+- To try it: `npm run dev:embedded`, choose The Crossing; `/hall list`, `/hall goto`, `/hall in`, `/hall clear 2`. Bots: `WORLD=frontline npx tsx tests/bots/dungeon.ts --hall=hall_tally three 5 14 --ordinary`.
+
+What is yours in it stands in issue 1 of the workshop. The five rules above hold unchanged.
+
 ## What there is to do
 
 ### Dungeons: the right piece to start with
