@@ -1,0 +1,37 @@
+import { TROUBLES, openings, partsLeft, sayTrouble, stageNow, troubleSpot, type Trouble, type TroubleKind } from '@frontier/shared/frontline';
+import type { FrontDevCommand } from '@frontier/shared';
+import type { PlayerEntity } from '../sim/entities.ts';
+import { zoneOf, type World } from '../sim/world.ts';
+import { setOut } from '../sim/zone.ts';
+import { doTrouble } from '../world/frontline/incidents/run.ts';
+import { troubleIn, type TroubleHere } from '../world/frontline/incidents/state.ts';
+
+/** `/trouble …`: something behind the lines at once, without the hour it takes. The caller has checked that dev commands are enabled. */
+type Answer = { ok: boolean; text: string };
+const no = (text: string): Answer => ({ ok: false, text }), yes = (text: string): Answer => ({ ok: true, text });
+const describe = (h: TroubleHere, t: Trouble): string => `${t.id}: ${stageNow(t).name} (${t.kind}, stage ${t.stage}) near ${h.f.plan.nodes.find((n) => n.id === t.node)!.name}, ${partsLeft(t)} of ${t.parts.length} left${t.keeper === 'none' ? '' : `, keeper ${t.keeper}`}, alone for ${Math.round(t.alone / 60_000)} min`;
+
+export function runTroubleCommand(world: World, p: PlayerEntity, cmd: Extract<FrontDevCommand, { k: 'trouble' }>): Answer {
+  const zone = zoneOf(world, p), h = troubleIn(zone);
+  if (!h) return no('There is no such trouble here. It is in the other world: The Crossing.');
+  const far = (t: Pick<Trouble, 'place'>): number => { const s = troubleSpot(h.f.plan, t); return Math.hypot(s.x - p.move.x, s.z - p.move.z); };
+  if (cmd.do === 'list') return yes(h.q.list.length ? h.q.list.map((t) => describe(h, t)).join('. ') : `All quiet. The next in ${Math.round(Math.max(0, h.q.nextAt - h.q.played) / 60_000)} min of play.`);
+  if (cmd.do === 'soon') { h.q = { ...h.q, nextAt: h.q.played }; return yes(openings(h.f.plan, h.f.war, h.q).length ? 'Any moment now.' : 'It would, but nothing could begin anywhere: it needs a place of ours beside it.'); }
+  if (cmd.do === 'open') {
+    const kind = cmd.id as TroubleKind;
+    if (!Object.hasOwn(TROUBLES, kind)) return no(`Which kind? ${Object.keys(TROUBLES).join(', ')}`);
+    // The nearest ground for it, whoever has the land round it.
+    const place = h.f.plan.wilds.filter((w) => w.kind === TROUBLES[kind].where && !h.q.list.some((t) => t.place === w.id)).sort((a, b) => far({ place: a.id }) - far({ place: b.id }))[0];
+    if (!place) return no('There is no ground for one of those, or it is taken.');
+    doTrouble(h, { t: 'open', kind, place: place.id, stage: cmd.n ?? 0, by: 'master' });
+    return yes(`${describe(h, h.q.list.at(-1)!)}, ${Math.round(far({ place: place.id }))} m from here. /trouble goto`);
+  }
+  const t = h.q.list.find((o) => String(o.id) === cmd.id) ?? [...h.q.list].sort((a, b) => far(a) - far(b))[0];
+  if (!t) return no('All quiet. /trouble open rift');
+  switch (cmd.do) {
+    case 'goto': { const s = troubleSpot(h.f.plan, t), n = h.f.plan.nodes.find((o) => o.id === t.node)!, a = Math.atan2(n.x - s.x, n.z - s.z), d = s.r + stageNow(t).far + 16, x = s.x + Math.sin(a) * d, z = s.z + Math.cos(a) * d; setOut(zone, { player: p, to: zone.def.id, at: { x, z, yaw: Math.atan2(s.x - x, s.z - z) } }); return yes(describe(h, t)); }
+    case 'grow': doTrouble(h, { t: 'grow', id: t.id }); return yes(describe(h, h.q.list.find((o) => o.id === t.id) ?? t));
+    case 'end': doTrouble(h, { t: 'end', id: t.id }); return yes('Gone.');
+    case 'breach': h.q = { ...h.q, list: h.q.list.map((o) => (o === t ? { ...o, doesAt: 0 } : o)) }; return yes(stageNow(t).does ? `${sayTrouble(h.f.plan, { t: 'does', id: t.id, harm: stageNow(t).does!.harm }, t)?.text ?? 'Now.'} (Not while somebody stands there.)` : 'It does nothing yet: /trouble grow');
+  }
+}

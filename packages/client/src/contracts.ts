@@ -10,7 +10,7 @@ import type { CollisionWorld, Ability, ActionBar, Build, Talents, MobAffix, Plac
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, BarterCommand, WireBarter, FriendCommand, FriendServerMsg, WirePerson, PartyCommand, WireDungeon,
   FeedbackKind, FindServerMsg, FindState, FrameTimes, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch, WireMateTale,
 } from '@frontier/shared';
-import type { NodeId as FrontNodeId, WireConvoy, WireLand, WireNode as WireFrontNode, WireSquad } from '@frontier/shared/frontline';
+import type { NodeId as FrontNodeId, WireConvoy, WireLand, WireNode as WireFrontNode, WireSquad, WireTrouble } from '@frontier/shared/frontline';
 import type { AccountQuestion, DevAccounts, DevHealth, DevLetter, DevPerson, OwnerServerMsg } from '@frontier/shared';
 import type { InviteView, PartyView, PingView } from './game/party/partyState.ts';
 
@@ -152,6 +152,8 @@ export interface ClientState {
   /** Null anywhere but on the Far Shore. */
   readonly front: FrontView | null;
   readonly squad: SquadView;
+  /** What goes on behind the lines over there; elsewhere nothing. */
+  readonly trouble: readonly WireTrouble[];
   /** Id of the settlement I am in: between its houses, not only in its country. Sticky at the edge. */
   readonly town: string | null;
   /** null while no merchant is serving me. */
@@ -348,6 +350,8 @@ export type ClientEvent =
   | { e: 'local:war'; changes: readonly { id: string; from: 'host' | 'free'; to: 'host' | 'free' }[] }
   /** state.front has been replaced: nodes, or who is on the road. */
   | { e: 'local:front'; nodes: boolean }
+  /** state.trouble has been replaced. */
+  | { e: 'local:trouble' }
   /** Somebody at a node of ours takes what I have brought. */
   | { e: 'local:depot'; npc: number; node: string }
   /** state.war.marches has been replaced. */

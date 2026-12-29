@@ -6,6 +6,7 @@ import { addLife } from '../../../sim/regions.ts';
 import { setSafe } from '../../../sim/safe.ts';
 import type { SpawnSlot, Zone } from '../../../sim/zone.ts';
 import type { FrontContext, FrontPart } from '../settle.ts';
+import type { FrontChange } from '../types.ts';
 import { tendBanner } from './banner.ts';
 import { fightIn, tendBells } from './bell.ts';
 import { tendBarracks } from './barracks.ts';
@@ -27,7 +28,7 @@ const STEP_MS = 1000, SAVE_MS = 5000;
 export function beginWar(zone: Zone, o: { plan: FrontPlan; war?: War | null; tell: FrontWar['tell']; save?: FrontWar['save'] }): FrontWar {
   const war = o.war ?? newWar(o.plan, 0, zone.tick + 1), sites = new Map<NodeId, Site>();
   for (const id of idsOf(o.plan)) { const wire = wireNode(o.plan, war, id); sites.set(id, { id, wire, gist: gist(wire), layout: null, built: '', roster: [], life: '' }); }
-  const f: FrontWar = { zone, plan: o.plan, war, tell: o.tell, save: o.save ?? null, fast: 1, lastAt: zone.now, stepAt: 0, saveAt: zone.now + SAVE_MS, sendAt: 0, sites, foes: new Map(), soldiers: new Map(), carts: new Map(), stragglers: new Set(), squads: new Map(), hornAt: new Map(), busy: new Map(), toldConvoys: '[]', hands: new Map(), history: [], ahead: [], aheadAt: zone.now };
+  const f: FrontWar = { zone, plan: o.plan, war, tell: o.tell, save: o.save ?? null, fast: 1, lastAt: zone.now, stepAt: 0, saveAt: zone.now + SAVE_MS, sendAt: 0, sites, foes: new Map(), soldiers: new Map(), carts: new Map(), stragglers: new Set(), squads: new Map(), hornAt: new Map(), busy: new Map(), toldConvoys: '[]', hands: new Map(), history: [], also: [], ahead: [], aheadAt: zone.now };
   setWar(zone, f);
   const home = homeOf(o.plan);
   setSafe(zone, null, { node: null, x: home.x, z: home.z, r: home.r * 0.8, town: true });
@@ -147,7 +148,7 @@ export const warOfTheShore: FrontPart = {
   settle(zone, o: FrontContext) {
     const saved = o.snapshot?.front, war = saved ? warFrom(FRONT_PLAN, saved) : null;
     let was = war;
-    const f = beginWar(zone, { plan: FRONT_PLAN, war, tell: o.tell, save: o.store?.saveFront ? (w) => { o.store!.saveFront!(changeOf(w, was, f.history.splice(0))); was = w; } : null });
+    const f = beginWar(zone, { plan: FRONT_PLAN, war, tell: o.tell, save: o.store?.saveFront ? (w) => { const change: FrontChange = Object.assign(changeOf(w, was, f.history.splice(0)), ...f.also.map((q) => q())); o.store!.saveFront!(change, change.caches?.map((k) => k.character)); was = w; } : null });
     layAhead(f, true);
   },
   run: runWarOfTheShore,
