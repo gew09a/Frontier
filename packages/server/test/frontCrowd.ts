@@ -1,4 +1,4 @@
-import { HORN, advance, deed, depthOf, homeOf, hornAnswers, idsOf, isOurs, linksOf, newWar, nodeOf, whyInside, whyNotPlant, type Around, type Deed, type News, type NodeId, type War } from '@frontier/shared/frontline';
+import { HORN, STREET, advance, heldBy, streetsOf, deed, depthOf, homeOf, hornAnswers, idsOf, isOurs, linksOf, newWar, nodeOf, whyInside, whyNotPlant, type Around, type Deed, type News, type NodeId, type War } from '@frontier/shared/frontline';
 import type { FrontPlan } from '@frontier/shared/frontline';
 import { FIELD } from './frontField.ts';
 
@@ -45,6 +45,8 @@ export function play(people: number, hours: readonly [number, number], days: num
       if (n.captain === 'out') { q.duel = target; q.until = g.war.now + 30_000 + 120_000 / size; continue; }
       // The ward in the gate is spoken down as soon as nothing else keeps him inside.
       if (camp < 0 && whyInside(plan, g.war, target) === 'ward') { g.do({ t: 'ward', node: target }); q.until = g.war.now + 45_000; continue; }
+      // Through the streets, stage by stage; whatever keeps one from breaking is seen to first.
+      if (camp < 0 && whyInside(plan, g.war, target) === 'streets') { const s = n.siege!, k = s.won as 0 | 1 | 2, c = s.stages[k]!, t = heldBy(streetsOf(nodeOf(plan, target))!, s, k); if (s.push?.until) { for (let i = 0; i < size / 2 + 0.5; i++) g.do({ t: 'push', node: target }); q.until = g.war.now + 11_000; continue; } if (t && c.men <= c.full * 0.5) { g.do({ t: 'thing', node: target, key: t.key }); q.until = g.war.now + 12_000; continue; } if (c.men >= 1) g.do({ t: 'street', node: target, stage: k }); }
       // A fight with one or two of them, and the breath after it.
       if (camp >= 0) g.do({ t: 'camp', node: target, camp });
       // Deep in the land whoever is alone takes one after the other and sits down after each; three do not notice. As the bots of tests/bots/frontSolo.ts have it.

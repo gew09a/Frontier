@@ -1,17 +1,18 @@
 import { waterAt, contSlope, CELL_M, resolveCollisions, type EnemyId } from '@frontier/shared';
-import { SOLDIER_BODIES, isSeat, WAR, campMen, foeFor, captainOf, landOf, layout, layoutBuilt, layoutKey, levelOf, muster, nextPlot, nodeOf, seenOf, wornBy, wornIn, type FrontFoe, type NodeLayout, type NodeId } from '@frontier/shared/frontline';
+import { SOLDIER_BODIES, isSeat, postOf, stageMen, streetsOf, WAR, campMen, foeFor, captainOf, landOf, layout, layoutBuilt, layoutKey, levelOf, muster, nextPlot, nodeOf, seenOf, wornBy, wornIn, type FrontFoe, type NodeLayout, type NodeId } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
 import { createNpc } from '../../../sim/entities.ts';
 import { stir, type CellFigure, type CellSpawn, type LifeSource } from '../../../sim/regions.ts';
 import { nameOfPerson } from '../../settlements/people.ts';
 import { bellRings, goesHome } from './bell.ts';
 import { freshSoldier } from './soldiers.ts';
+import { runForTheGate, stageKey, streetRoster } from './streets.ts';
 import { giveRole, luckOf, type FrontWar, type Role, type Site } from './state.ts';
 
 /** What stands at the nodes and who is there, out of the layouts both sides have in common (shared/src/frontline/layouts). */
 
 /** A spawn that knows what it is for (run.ts asks when it has fallen). */
-export interface FrontSpawn extends CellSpawn { front: NodeId; /** Number of the outer camp, or the captain's people. */ camp_: number | 'captain'; man: number; captain?: true }
+export interface FrontSpawn extends CellSpawn { front: NodeId; /** Number of the outer camp, or the captain's people. */ camp_: number | 'captain'; man: number; captain?: true; /** Of a town: the stage he stands in, and how high above the ground; from how far he notices somebody when no ward hangs in the gate (null: as anybody does). */ stage?: 0 | 1 | 2; up?: number; own?: number | null }
 export const frontSpawn = (s: object | null | undefined): FrontSpawn | null => (s && 'front' in s ? (s as FrontSpawn) : null);
 
 /** Laid out when somebody comes this near to its edge: some milliseconds each. */
@@ -30,7 +31,7 @@ export function tendSite(f: FrontWar, s: Site, mayLay: boolean): boolean {
   }
   if (s.layout === null) return laid;
   roster(f, s);
-  const life = `${s.built}|${s.wire.gar}|${s.wire.cap}|${s.wire.tier}|${s.wire.rdy ?? 0}|${s.roster.map((c) => c.map(Number).join('')).join('.')}`;
+  const life = `${streetRoster(f, s)}|${s.built}|${s.wire.gar}|${s.wire.cap}|${s.wire.tier}|${s.wire.rdy ?? 0}|${s.roster.map((c) => c.map(Number).join('')).join('.')}`;
   if (life !== s.life) { s.life = life; sorted.delete(s); bellRings(f, s); stir(zone, d.x, d.z, reachOf(d.r)); }
   return laid;
 }
@@ -45,6 +46,8 @@ function roster(f: FrontWar, s: Site): void {
     let alive = list.filter(Boolean).length;
     // Whoever leaves is seen to go, if anybody is there to see it; otherwise the last of them has never been.
     if (alive === men + 1 && s.built) { const key = goesHome(f, s, list.flatMap((up, k) => (up ? [`c${i}.${k}`] : [])).reverse()); if (key) { list[Number(key.split('.')[1])] = false; alive--; } }
+    // Before a town the last ones run for the gate.
+    if (men === 0 && alive > 0 && f.war.nodes[s.id].siege && s.built) runForTheGate(f, s, list.flatMap((up, k) => (up ? [`c${i}.${k}`] : [])));
     for (let k = list.length - 1; k >= 0 && alive > men; k--) if (list[k]) { list[k] = false; alive--; }
     list.length = Math.max(c.full, men, list.lastIndexOf(true) + 1); for (let k = 0; k < list.length && alive < men; k++) if (!list[k]) { list[k] = true; alive++; }
   });
@@ -86,7 +89,15 @@ function sort(f: FrontWar, s: Site): Sorted {
     into(out.spawns, x, z, { key, front: s.id, camp_: camp, man, enemy, worn: wornBy(f.plan, landOf(s.id), enemy, tier, s.wire.rdy ?? 0), x, z, level: captain ? level + 1 : level, roam, respawnMs: role === 'folk' || role === 'dog' ? FOLK_BACK_MS : camp === 'captain' && !captain ? GUARD_BACK_MS : NEVER_MS, ...more, ...({ camp: pair }), ...(captain ? { captain: true as const } : {}) });
   };
   const byCamp = new Map<number, FrontFoe[]>(), alone = isSeat(d) && f.war.online <= 2 && (s.roster[0]?.length ?? Infinity) <= Math.round(campMen(d.ring, tier, 2) * FEW);
+  // Of a town: whoever stands in its streets, stage by stage, and who commands there only when all of them are ours.
+  const town = streetsOf(d), siege = s.wire.phase === 'enemy' ? s.wire.street : undefined, before = siege?.won === 0;
+  if (town && siege && ((s.wire.rdy ?? 0) > 0 || siege.won > 0)) s.streets.forEach((men, k) => {
+    const st = k as 0 | 1 | 2; if (st < siege.won) return; const full = siege.full[k]!, few = f.war.online <= 2 && full <= Math.round(stageMen(d.ring, st, tier, 2) * 1.2), kinds = few ? town.stages[st].few : town.stages[st].many, places = new Map(l.foes.flatMap((q) => (q.stage === st ? [[q.key, q] as const] : [])));
+    men.forEach((alive, i) => { if (!alive) return; const kind = kinds[i % kinds.length]!, post = postOf(i, few); let q = places.get(`st${k}.${post}`); if (q?.up !== undefined && kind !== 'shot') q = places.get(`st${k}.${post.split('.')[0]}.5`); if (!q) return; foe(stageKey(k, i), 'captain', i, kind, q.x, q.z, q.roam, 2000 + k * 200 + (few ? i >> 1 : i >> 2), { ...(few ? { ear: EAR_M } : {}), ...({ stage: st, ...(q.up !== undefined ? { up: q.up } : {}) }) }); });
+  });
   for (const q of l.foes) {
+    if (q.stage !== undefined) continue;
+    if (siege && (q.steps ? !q.mild && !(before && (f.war.online <= 2 ? ONE_AT_THE_GATE : AT_THE_GATE).test(q.key)) : q.camp === 'captain' && (s.wire.cap !== 'out' || siege.down.includes(q.key)))) continue;
     if (q.camp !== 'captain') { const m = byCamp.get(q.camp); if (m) m.push(q); else byCamp.set(q.camp, [q]); continue; }
     // The first two nodes are for one person: whoever commands there has no better men about him until the land is awake.
     // The place itself: who lives there and who has marched in, by how awake it is (places/).
@@ -119,6 +130,12 @@ function sort(f: FrontWar, s: Site): Sorted {
   // What one can do something with: the banner of whoever has it, the stores, the shrine. A thing of the layout stands there already; this is only what F finds.
   // The board is somebody one reads (../tales/part.ts).
   for (const q of l.things) if (q.kind === 'banner' || q.kind === 'stores' || q.kind === 'shrine') thing(q.key, q.kind, q.x, q.z, q.yaw); else if (q.kind === 'wagon') thing(q.key, 'stores', q.x, q.z, q.yaw, 'A Wagon to Be Loaded');
+  // Of a town: what decides a stage of it, and who of ours holds those we have.
+  if (town && siege) {
+    for (const q of l.things) if (q.kind === 'street') { const t = town.things.find((o) => `street.${o.key}` === q.key); if (t) thing(q.key, 'street', q.x, q.z, q.yaw, t.name); }
+    const gate = l.things.find((q) => q.key === 'foe-gate.0');
+    for (let k = 0; k < siege.won; k++) for (const i of [0, 1]) { const o = l.stages[k]!, was = l.stages[k - 1] ?? gate ?? o, side = i ? 1.6 : -1.6, x = o.x + Math.cos(o.yaw) * side, z = o.z - Math.sin(o.yaw) * side; figure(`holds.${k}.${i}`, x, z, o.yaw, nameOfPerson(d.seed, `holds.${k}.${i}`), SOLDIER_BODIES[(k + i) % SOLDIER_BODIES.length]!, { job: 'soldier', node: s.id, key: `holds.${k}.${i}` }, (e) => { e.worn = wornIn('crude'); f.soldiers.set(e.id, freshSoldier({ post: { x: e.move.x, z: e.move.z, yaw: o.yaw }, node: s.id, convoy: null })); const at = resolveCollisions(f.zone.collision, was.x + side, was.z, 0.4); e.move.x = at.x; e.move.z = at.z; e.move.y = f.zone.collision.height(at.x, at.z); }); }
+  }
   // Where somebody could lend a hand: the plot they are at, and the barracks, for whoever has gear to spare.
   const mine = s.wire.phase === 'front' || s.wire.phase === 'pacified', next = mine ? nextPlot(s.wire.plots) : null;
   for (const p of d.plots) if (p.kind === next || (p.kind === 'barracks' && mine && s.wire.plots.barracks === 1)) { const out = Math.min(p.d, 8) / 2 + 0.8; thing(`plot.${p.kind}.${p.kind === next ? 'raw' : 'done'}`, p.kind === next ? 'plot' : 'barracks', p.x + Math.sin(p.yaw) * out, p.z + Math.cos(p.yaw) * out, p.yaw); }
@@ -129,6 +146,8 @@ function sort(f: FrontWar, s: Site): Sorted {
   sorted.set(s, out);
   return out;
 }
+/** Of a town: whoever stands before its gates and on the roads, until the first of its streets is ours. */
+const AT_THE_GATE = /^(watch|gate|round|militia)\./, /** One alone has enough with whoever comes out at him while he speaks. */ ONE_AT_THE_GATE = /^watch\.\d$/;
 /** What pulls a cart has no surname. */
 const BEASTS: Readonly<Record<string, string>> = { front_ox: 'Ox', front_ox_dark: 'Ox', mount_horse_brown: 'Horse', mount_horse_grey: 'Horse' };
 /** Who moves in at a former camp. */
@@ -136,7 +155,7 @@ const AFTER: readonly (readonly EnemyId[])[] = [['wolf', 'wolf', 'wolf', 'wolf']
 const CALM_BACK_MS = 4 * 60_000;
 /** Which way from the fire each pair is, seen from the mouth of the camp. */
 const PAIRS = [0, 0, 2.2, -2.2, 1.2, -1.2, Math.PI] as const;
-const NAMES: Readonly<Record<'banner' | 'stores' | 'shrine' | 'board' | 'plot' | 'barracks', (node: string) => string>> = { plot: () => 'Building Ground', barracks: (n) => `Barracks of ${n}`, banner: (n) => `Banner of ${n}`, stores: (n) => `Stores of ${n}`, shrine: () => 'Shrine of the Crossing', board: () => 'War Board' };
+const NAMES: Readonly<Record<'banner' | 'stores' | 'shrine' | 'board' | 'plot' | 'barracks' | 'street', (node: string) => string>> = { street: () => '', plot: () => 'Building Ground', barracks: (n) => `Barracks of ${n}`, banner: (n) => `Banner of ${n}`, stores: (n) => `Stores of ${n}`, shrine: () => 'Shrine of the Crossing', board: () => 'War Board' };
 
 /** The middle of a part of their war camp: it is no camp of the plan, so its fire says where it is. */
 const partAt = (l: NodeLayout, i: number): { x: number; z: number; yaw: number; r: number } | null => { const q = l.things.find((o) => o.key === `camp.${i}`); return q ? { x: q.x, z: q.z, yaw: q.yaw, r: 11 } : null; };

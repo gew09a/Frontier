@@ -134,7 +134,7 @@ describe('several lands in a row', () => {
     // And it is woken again by whoever breaks through.
     g.do({ t: 'phase', node: second.nodes[0]!.id, to: 'enemy' }); g.pass(5000); expect(mode(g, first)).toBe('war'); expect(said(g, 'land').at(-1)).toMatchObject({ land: first.id, mode: 'war', was: 'rest' });
     // Before a main place lie the places of its own land; what is behind its gate does not keep its lord inside.
-    expect(whyInside(ROW, g.war, seat(second))).toBe('fed'); const h = game(1, ROW); all(h, first, 'front'); h.do({ t: 'phase', node: seat(first), to: 'enemy' }); for (const n of first.nodes) h.war.nodes[n.id].plots.workshop = 1; expect(whyInside(ROW, h.war, seat(first))).toBe('men');
+    expect(whyInside(ROW, g.war, seat(second))).toBe('fed'); const h = game(1, ROW); all(h, first, 'front'); h.do({ t: 'phase', node: seat(first), to: 'enemy' }); for (const n of first.nodes) h.war.nodes[n.id].plots.workshop = 1; expect(whyInside(ROW, h.war, seat(first))).toBe('ward');
   });
   it('the next one feeds the main place of the one we fight in, by columns one can meet on the road', () => {
     const g = game(2, ROW), at = seat(first), sum = (): number => second.nodes.reduce((m, n) => m + g.war.budget[n.id]!, 0), was = sum();

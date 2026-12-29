@@ -7,7 +7,7 @@ import type { NodeDef, NodeId } from '../types.ts';
 import type { TaleDef, TaleGoal } from '../../realm/tale.ts';
 import { enderOf, goalCountOf } from '../../realm/tale.ts';
 import type { ClassId } from '../../data/types.ts';
-import { layout } from '../layouts/index.ts';
+import { layout, mainGate, ringAt } from '../layouts/index.ts';
 import { nextPlot } from '../lend.ts';
 import { seenOf } from '../wire.ts';
 import type { FrontTerms, WarGoal } from './terms.ts';
@@ -80,7 +80,11 @@ export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }):
   const id = g.node, d = id ? nodeDef(id) : null, n = id ? v.nodes[id] : null;
   switch (g.act) {
     case 'camp': { const up = d!.camps.filter((_, i) => n!.camps[i]! > 0); const c = (up.length ? up : d!.camps).reduce((a, b) => (far(b) < far(a) ? b : a)); return at(c, 26); }
-    case 'captain': return n!.cap === 'out' || !n!.camps.some((m) => m > 0) ? at(d!.captain, 14) : placeOfWar({ ...g, act: 'camp' }, v, from);
+    case 'captain': {
+      // In a town: to the gate while a ward hangs in it, then to the stage that is fought over.
+      if (n!.street && n!.cap !== 'out' && !n!.camps.some((m) => m > 0)) { if (n!.inside === 'ward') { const r = ringAt(d!), g = r.gates[mainGate(d!, r.gates)]; if (g) return at(g, 16); } if (n!.inside === 'streets') { const { state, more } = seenOf(n!), o = layout(d!, state, more).stages[Math.min(2, n!.street.won)]; if (o) return at(o, 15); } }
+      return n!.cap === 'out' || !n!.camps.some((m) => m > 0) ? at(d!.captain, 14) : placeOfWar({ ...g, act: 'camp' }, v, from);
+    }
     case 'held': return standOf(n!) === 'theirs' ? placeOfWar({ ...g, act: 'captain' }, v, from) : at(d!.banner, 6);
     case 'load': { const yard = n?.load?.from ?? null; return yard ? at(thingOf(nodeDef(yard), v, 'wagon') ?? storesOf(nodeDef(yard), v), 4) : standOf(n!) === 'theirs' ? placeOfWar({ ...g, act: 'captain' }, v, from) : at(d!.banner, 8); }
     case 'walk': {

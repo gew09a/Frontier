@@ -3,6 +3,7 @@ import type { Armoury } from './gear/armoury.ts';
 import type { Gifts } from './halls/gifts.ts';
 import { linksOf } from './paths.ts';
 import type { Answer } from './places/answer.ts';
+import { copySiege, type Siege } from './places/streets.ts';
 import type { Ready } from './places/types.ts';
 import type { Will } from './master/types.ts';
 import { homeOf } from './theatre.ts';
@@ -23,7 +24,7 @@ export interface Contest {
 export interface Loading { from: NodeId; /** 0 to 1. */ done: number; ms: number; /** Goods people have handed in, and what of it they have brought on top of what hands can do. */ given: number; own?: number; /** On their way or unpacking. */ convoy: number | null; unpackAt: number | null }
 export interface NodeWar extends NodeState {
   ready: Ready; /** Since when it is as awake as that; the party that marches there to wake it further. */ readyAt: number; column: number | null; /** Of a land's main place: what they send against us (places/answer.ts); null: nothing yet. */ answer: Answer | null;
-  camps: CampState[]; contest: Contest | null; loading: Loading | null;
+  camps: CampState[]; /** Of a town of theirs: how far we have come through its streets (places/streets.ts); left out: the war has not come there. */ siege?: Siege; contest: Contest | null; loading: Loading | null;
   /** Since when it has been ours, or theirs; last time anything happened there. */ ownSince: number; stirredAt: number;
   /** Next wagon with its good. */ supplyAt: number;
   /** Spare gear people have handed in for its soldiers (gear/armoury.ts); left out: none. */ armoury?: Armoury;
@@ -76,6 +77,6 @@ export function newWar(plan: FrontPlan, now: number, seed = 1): War {
 /** A copy that may be written to: rules never touch what they are given. */
 export function copyWar(w: War): War {
   const nodes = {} as Record<NodeId, NodeWar>;
-  for (const id of Object.keys(w.nodes) as NodeId[]) { const n = w.nodes[id]; nodes[id] = { ...n, goods: { ...n.goods }, plots: { ...n.plots }, camps: n.camps.map((c) => ({ ...c })), contest: n.contest && { ...n.contest }, answer: n.answer && { ...n.answer }, loading: n.loading && { ...n.loading } }; }
+  for (const id of Object.keys(w.nodes) as NodeId[]) { const n = w.nodes[id]; nodes[id] = { ...n, goods: { ...n.goods }, plots: { ...n.plots }, camps: n.camps.map((c) => ({ ...c })), contest: n.contest && { ...n.contest }, answer: n.answer && { ...n.answer }, ...(n.siege ? { siege: copySiege(n.siege) } : {}), loading: n.loading && { ...n.loading } }; }
   return { ...w, nodes, lands: Object.fromEntries(Object.entries(w.lands).map(([id, l]) => [id, { ...l }])), convoys: w.convoys.map((c) => ({ ...c, load: { ...c.load }, ambush: c.ambush && { ...c.ambush } })), budget: { ...w.budget } };
 }

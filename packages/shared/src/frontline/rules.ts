@@ -7,7 +7,9 @@ import { plentyAt, type Gifts } from './halls/gifts.ts';
 import type { News } from './news.ts';
 import { leftToGo, linkBetween, linksOf, roadsFrom, route } from './paths.ts';
 import { ROUSE, cameIn, rouse, type Rousing } from './places/alarm.ts';
-import { answer, cameToCamp } from './places/answer.ts';
+import { answer, cameToCamp, partMen } from './places/answer.ts';
+import { pusherFell, runForTheGate, sayFell, streetFell, tendStreets, thingDone, type Storm } from './places/storm.ts';
+import { STREET, streetsOf, type Stage, type ThingKey } from './places/streets.ts';
 import { MASTER } from './master/limits.ts';
 import type { Will } from './master/types.ts';
 import { alertIn, campMen, copyWar, isOurs, isWon, type ConvoyWar, type NodeWar, type War } from './state.ts';
@@ -89,7 +91,8 @@ const weigh = (n: NodeWar): void => { const full = n.camps.reduce((m, c) => m + 
 /** How many of his men one of his numbers stands for: he fights more people with more, and never with harder ones. */
 const force = (w: War): number => moreFor(w.online, WAR.troops);
 /** Those who have to fall before whoever commands there shows himself; 0: he would come. */
-export function stillStand(plan: FrontPlan, w: War, id: NodeId): number { const ring = nodeOf(plan, id).ring; return Math.max(0, Math.ceil(((w.budget[id] ?? 0) - WAR.troops.most[ring]! * WAR.troops.stand[ring]!) * force(w) - 1e-6)); }
+/** In a town they stand in its streets, and no longer in the camps before it. */
+export function stillStand(plan: FrontPlan, w: War, id: NodeId): number { const d = nodeOf(plan, id), { ring } = d; return streetsOf(d) ? 0 : Math.max(0, Math.ceil(((w.budget[id] ?? 0) - WAR.troops.most[ring]! * WAR.troops.stand[ring]!) * force(w) - 1e-6)); }
 /** While nobody bothers them they come back, as long as there is anybody left who could. */
 function theirs(s: Step, id: NodeId, n: NodeWar): void {
   const { w, now, dt } = s, ring = ringOf(s, id), people = s.a.near?.[id] ?? 0, have = w.budget[id] ?? 0;
@@ -97,13 +100,17 @@ function theirs(s: Step, id: NodeId, n: NodeWar): void {
   else if (w.lands[landOf(id)]!.mode === 'far') w.budget[id] = Math.min(WAR.troops.most[ring]!, have + (WAR.troops.most[ring]! * dt) / WAR.troops.mends);
   // Behind the last land we know of there is more of their country; everywhere else whoever comes has to march (reinforce).
   else if (seatAt(s, id) && aheadOf(s.plan, landOf(id)).length === 0) w.budget[id] = Math.min(WAR.troops.most[ring]!, have + (WAR.troops.perHour * dt) / 3_600_000);
+  const town = streetsOf(nodeOf(s.plan, id)) !== null; if (town && w.lands[landOf(id)]!.mode === 'war') tendStreets(storm(s), id, n, people);
   // People go in groups: half of those who are on are thought to come here.
-  const quiet = now - n.stirredAt > WAR.camp.rallyAfter, full = Math.round(campMen(ring, tierAt(s.plan, w, id), 1 + (Math.max(1, w.online) - 1) / 2) * fedBy(s.plan, w, id) * plentyAt(w, id));
+  const quiet = now - n.stirredAt > WAR.camp.rallyAfter, whole = Math.round(campMen(ring, tierAt(s.plan, w, id), 1 + (Math.max(1, w.online) - 1) / 2) * fedBy(s.plan, w, id) * plentyAt(w, id)), outer = nodeOf(s.plan, id).camps.length;
   callOut(s, id, n);
   const stands = n.captain === 'hidden' && ring >= 2 && stillStand(s.plan, w, id) > 0, hit = n.camps.map((c) => c.hitAt), next = stands && n.camps.every((c) => c.men === 0) && now - Math.max(...hit) >= WAR.troops.nextOnes ? hit.indexOf(Math.min(...hit)) : -1;
   for (const [i, c] of n.camps.entries()) {
+    const full = i < outer ? whole : partMen(whole);
     // A part of their war camp that has fallen waits for the next column (places/answer.ts).
-    if (c.men === 0 && i >= nodeOf(s.plan, id).camps.length) continue;
+    if (c.men === 0 && i >= outer) continue;
+    // Before a town what has fallen stays down as long as somebody of ours is about, and a while longer.
+    if (c.men === 0 && n.siege && now - n.siege.aboutAt < STREET.holds) continue;
     // How many it is meant to have changes. More of them stand there one day when somebody comes, never under his eyes; whoever is no longer fed goes home, one after the other, and may be seen to (server war/bell.ts).
     if (c.men === c.full && people === 0) c.men = c.full = full;
     else if (c.men === c.full && c.full > full && now - c.hitAt >= WAR.camp.leaveEach) { c.men--; c.full--; c.hitAt = now; }
@@ -114,28 +121,31 @@ function theirs(s: Step, id: NodeId, n: NodeWar): void {
     c.hitAt = now - (WAR.camp.rallyAfter - WAR.camp.rallyEach);
   }
   weigh(n);
-  if (n.captain === 'out' && ((n.until !== null && now >= n.until) || (quiet && n.weak < 0.6 && people === 0))) { n.captain = 'hidden'; n.until = null; for (const c of n.camps) c.men = Math.max(c.men, Math.ceil(c.full / 2)); weigh(n); s.news.push({ t: 'rallied', node: id }); }
+  if (n.captain === 'out' && !town && ((n.until !== null && now >= n.until) || (quiet && n.weak < 0.6 && people === 0))) { n.captain = 'hidden'; n.until = null; for (const c of n.camps) c.men = Math.max(c.men, Math.ceil(c.full / 2)); weigh(n); s.news.push({ t: 'rallied', node: id }); }
 }
 /** The places before a main place: those of its own land one has to go through. */
 const doors = (plan: FrontPlan, id: NodeId): NodeId[] => linksOf(plan, id).map((l) => l.to).filter((o) => landOf(o) === landOf(id));
 const fedBy = (plan: FrontPlan, w: War, id: NodeId): number => (isSeat(nodeOf(plan, id)) ? 1 + doors(plan, id).filter((o) => !isOurs(w.nodes[o])).length * WAR.keep.fed : 1);
 /** Why he stays inside although his camps are down; null: he comes. */
-export function whyInside(plan: FrontPlan, w: War, id: NodeId): 'fed' | 'rams' | 'men' | 'ward' | null {
+export function whyInside(plan: FrontPlan, w: War, id: NodeId): 'fed' | 'rams' | 'men' | 'ward' | 'streets' | null {
   if (isSeat(nodeOf(plan, id))) { if (doors(plan, id).some((o) => !isOurs(w.nodes[o]))) return 'fed'; if (doors(plan, id).some((o) => (w.nodes[o].plots.workshop ?? 0) < 1)) return 'rams'; }
-  return stillStand(plan, w, id) > 0 ? 'men' : wardStands(plan, w, id) ? 'ward' : null;
+  return stillStand(plan, w, id) > 0 ? 'men' : wardStands(plan, w, id) ? 'ward' : streetsOf(nodeOf(plan, id)) && (w.nodes[id].siege?.won ?? 0) < 3 ? 'streets' : null;
 }
 /** All camps down: whoever commands there shows himself. */
 function callOut(s: Step, id: NodeId, n: NodeWar): void {
-  if (n.captain !== 'hidden' || n.camps.some((c) => c.men > 0) || whyInside(s.plan, s.w, id) !== null) return;
-  n.captain = 'out'; n.until = s.now + WAR.captain.outFor;
+  const town = streetsOf(nodeOf(s.plan, id)) !== null;
+  if (n.captain !== 'hidden' || (!town && n.camps.some((c) => c.men > 0)) || whyInside(s.plan, s.w, id) !== null) return;
+  // Whoever sits at the end of his streets stays out until they are his again.
+  n.captain = 'out'; n.until = town ? null : s.now + WAR.captain.outFor;
   s.news.push({ t: 'captainOut', node: id });
 }
+const storm = (s: Step): Storm => ({ plan: s.plan, w: s.w, now: s.now, news: s.news, open: (id) => whyInside(s.plan, s.w, id) === 'streets', out: (id, n) => callOut(s, id, n) });
 /** Theirs again, or still. `strong`: 0 to 1, how much of the camps stands. */
 function backToThem(s: Step, id: NodeId, strong: number): void {
   const { w, now } = s, n = w.nodes[id], ring = ringOf(s, id), full = campMen(ring, tierAt(s.plan, w, id), 1);
   Object.assign(n, { phase: 'enemy', since: now, until: null, captain: 'hidden', contest: null, loading: null, garrison: 0, growth: 0, ownSince: now, calmSince: null, /* Those who have taken it back are still there; and nobody goes to sleep after a fight. */ ready: strong >= 1 ? 0 : strong > 0.6 ? 2 : (Math.max(1, n.ready) as NodeWar['ready']), readyAt: now, column: null, answer: null } satisfies Partial<NodeWar>);
   // What lay in store for our soldiers now lies in theirs.
-  delete n.armoury;
+  delete n.armoury; delete n.siege;
   n.camps = nodeOf(s.plan, id).camps.map(() => ({ full, men: Math.max(1, Math.round(full * strong)), hitAt: now }));
   weigh(n);
 }
@@ -227,6 +237,15 @@ function loading(s: Step, id: NodeId, n: NodeWar): void {
   l.convoy = c.id; n.until = null;
   layAmbush(s, c, ringOf(s, id) === 1 ? 1 : 1.3);
   s.news.push({ t: 'rolling', node: id, from: l.from, convoy: c.id });
+}
+/** A main place has fallen, with its whole land: nobody loads anything first. Our wagons have been waiting down the road, out of sight, and roll in through the gate. */
+function moveIn(s: Step, id: NodeId, n: NodeWar): void {
+  const { w, now } = s, from = yardFor(s.plan, w, id) ?? linksOf(s.plan, id).filter((l) => isOurs(w.nodes[l.to])).sort((a, b) => a.length - b.length)[0]?.to;
+  delete n.siege; if (!from) return settle(s, id, n);
+  const c = send(s, { kind: 'pioneers', ours: true, from, via: [id], count: 3, guard: WAR.guard.pioneers + WAR.guard.walls, load: { timber: 12 }, hostile: false }); c.at = Math.max(0, c.length - STREET.wagonsM);
+  Object.assign(n, { phase: 'staging', since: now, until: null, contest: null, captain: 'dead', garrison: WAR.garrison.perGrowth, ownSince: now, loading: { from, done: 1, ms: WAR.loading.again, given: 0, convoy: c.id, unpackAt: null } } satisfies Partial<NodeWar>);
+  w.budget[id] = 0; w.restUntil = Math.max(w.restUntil, now + WAR.attack.rest);
+  s.news.push({ t: 'rolling', node: id, from, convoy: c.id });
 }
 /** The first tents: it is ours. */
 function settle(s: Step, id: NodeId, n: NodeWar): void {
@@ -434,7 +453,9 @@ function launch(s: Step, from: NodeId, to: NodeId, men: number): void {
 
 export type Deed =
   /** One of a camp's men has fallen, `worth` more than one if he was somebody. */
-  | { t: 'camp'; node: NodeId; camp: number; worth?: number } | { t: 'captain'; node: NodeId } | { t: 'plant'; node: NodeId }
+  | { t: 'camp'; node: NodeId; camp: number; worth?: number } | { t: 'captain'; node: NodeId; /** In a town: which of those who have the say, by his key; left out: all of them. */ who?: string } | { t: 'plant'; node: NodeId }
+  /** In a town of theirs: one of a stage has fallen; something there has been seen to. */
+  | { t: 'street'; node: NodeId; stage: Stage; worth?: number; /** He was still on his way there. */ runs?: true } | /** One of those who come for a stage of ours. */ { t: 'push'; node: NodeId } | { t: 'thing'; node: NodeId; key: ThingKey }
   /** One of those who come for a banner; one of ours who holds it; one of those at a wagon, one of its guard; one of those who march. */
   | { t: 'foe'; node: NodeId } | { t: 'soldier'; node: NodeId } | { t: 'raider'; convoy: number } | { t: 'guard'; convoy: number } | { t: 'marcher'; convoy: number }
   /** The first of a party stands at the banner it has come for, whatever the clock says. */ | { t: 'there'; convoy: number }
@@ -453,7 +474,7 @@ export type Deed =
   | { t: 'wake'; node: NodeId; to: NodeWar['ready'] } /** A column has come to the main place of a land, or so it seems. */ | { t: 'pitch'; node: NodeId }
   | { t: 'phase'; node: NodeId; to: NodeWar['phase'] } | { t: 'attack'; to: NodeId; men?: number } | { t: 'alert'; n: number; /** Everywhere, if none is named. */ land?: LandId } | { t: 'raid'; convoy?: number };
 
-export const INSIDE = { fed: 'He sits behind his walls as long as a road still feeds him.', rams: 'His gate wants rams. Both places before it need a workshop.', men: 'He still has men. In a moment they are in the camps again.', ward: 'A ward hangs in his gate, and he stays behind it. It takes more than one voice to speak it down.' } as const;
+export const INSIDE = { fed: 'He sits behind his walls as long as a road still feeds him.', rams: 'His gate wants rams. Both places before it need a workshop.', men: 'He still has men. In a moment they are in the camps again.', ward: 'A ward hangs in his gate, and he stays behind it. It takes more than one voice to speak it down.', streets: 'He sits at the far end of the streets. Whoever wants him has to come through them.' } as const;
 /** Why nobody can plant a banner there; null: go on. */
 export function whyNotPlant(plan: FrontPlan, w: War, id: NodeId): string | null {
   const n = w.nodes[id];
@@ -474,6 +495,8 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
       c.men = Math.max(0, c.men - (d.worth ?? 1)); c.hitAt = now;
       // Whoever has come with a column is not one of those who are here anyway.
       if (d.camp < nodeOf(plan, d.node).camps.length) w.budget[d.node] = Math.max(0, (w.budget[d.node] ?? 0) - (d.worth ?? 1) / force(w));
+      // Before a town the last few of a camp do not wait for it: they run for the gate.
+      if (n.siege && c.men > 0 && c.full >= STREET.campLeast && c.men <= c.full * STREET.campBreaks) { runForTheGate(s, n, Math.ceil(c.men)); c.men = 0; }
       weigh(n);
       if (c.men > 0) break;
       stirUp(plan, w, d.node, WAR.alert.camp, now);
@@ -483,16 +506,19 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
     }
     case 'captain': {
       const n = w.nodes[d.node];
-      if (n.phase !== 'enemy') break;
+      if (n.phase !== 'enemy' || (d.who !== undefined && !sayFell(storm(s), d.node, n, d.who))) break;
       Object.assign(n, { phase: 'contested', since: now, until: null, captain: 'dead', contest: { why: 'taking', planted: false, wave: 0, of: WAR.waves.n[ringOf(s, d.node)]!, left: 0, nextAt: now + WAR.captain.plantWithin, hold: 1, from: [] } } satisfies Partial<NodeWar>);
       stirUp(plan, w, d.node, WAR.alert.captain, now);
       news.push({ t: 'captainDead', node: d.node });
       // Whoever was on his way to him turns round: those who come now come for the banner (draw), and nobody comes twice.
       for (const c of w.convoys.filter((o) => !o.ours && !o.hostile && o.via.at(-1) === d.node)) { gone(w, c); w.budget[c.from] = Math.min(WAR.troops.most[ringOf(s, c.from)]!, (w.budget[c.from] ?? 0) + c.count); news.push({ t: 'turned', node: d.node, from: c.from, men: Math.round(c.count), convoy: c.id }); }
       // The last one: with him their land falls apart.
-      if (seatAt(s, d.node)) { const land = landOf(d.node); w.lands[land]!.wonAt = now; w.convoys = w.convoys.filter((c) => c.ours || landOf(c.from) !== land); settle(s, d.node, n); news.push({ t: 'won', land }); }
+      if (seatAt(s, d.node)) { const land = landOf(d.node); w.lands[land]!.wonAt = now; w.convoys = w.convoys.filter((c) => c.ours || landOf(c.from) !== land); news.push({ t: 'won', land }); moveIn(s, d.node, n); }
       break;
     }
+    case 'street': { const n = w.nodes[d.node]; stirUp(plan, w, d.node, WAR.alert.man, now); if (n.phase !== 'enemy') break; w.budget[d.node] = Math.max(0, (w.budget[d.node] ?? 0) - (d.worth ?? 1) / force(w)); streetFell(storm(s), d.node, n, d.stage, d.worth ?? 1, d.runs); break; }
+    case 'push': { const n = w.nodes[d.node]; stirUp(plan, w, d.node, WAR.alert.man, now); if (n.phase === 'enemy') pusherFell(storm(s), d.node, n); break; }
+    case 'thing': { const n = w.nodes[d.node]; if (n.phase === 'enemy') thingDone(storm(s), d.node, n, d.key); break; }
     case 'plant': {
       const n = w.nodes[d.node];
       if (whyNotPlant(plan, w, d.node) !== null) break;

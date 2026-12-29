@@ -208,6 +208,8 @@ export interface EnemyEntity extends EntityBase {
   pushX: number; pushZ: number;
   /** On its way to a besieged town (see world/siegeWaves.ts). */
   march: March | null;
+  /** Stands on something and stays there: how high his feet are, whatever the ground does (world/frontline/war/streets.ts). */
+  perch?: number;
   /** The soldier who holds him up, or has done so last, and until when (ai/scuffle.ts). */
   duel?: { by: number; until: number };
   /** Dungeons: the pack or the boss it is, or the boss who called it up (see world/instances/). */

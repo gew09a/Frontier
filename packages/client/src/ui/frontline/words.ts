@@ -1,4 +1,4 @@
-import { FRONT_PLAN, INSIDE, PLACES, READY_WORDS, isSeat, leftToGo, linkBetween, nodeOf, placeOf, whereIs, type NodeId, type PlotKind, type WireConvoy, type WireNode } from '@frontier/shared/frontline';
+import { FRONT_PLAN, INSIDE, PLACES, READY_WORDS, STREET, isSeat, leftToGo, linkBetween, nodeOf, partMen, placeOf, streetsOf, whereIs, type NodeId, type PlotKind, type WireConvoy, type WireNode } from '@frontier/shared/frontline';
 import type { FrontView, NodeNow } from '../../contracts.ts';
 
 /** The war for the Far Shore in the words of the HUD. */
@@ -25,6 +25,15 @@ export function convoyLine(f: FrontView, c: WireConvoy, now: number): string {
   return `${c.ours || c.hostile ? 'To' : 'On their way to'} ${to}, there in ${clock(convoyEta(f, c, now))}`;
 }
 
+/** Through a town of theirs, stage by stage (shared places/streets.ts). Null: not there yet. */
+function wayThrough(n: NodeNow): Board | null {
+  const q = n.street, def = streetsOf(nodeOf(FRONT_PLAN, n.id)); if (!q || !def) return null;
+  if (n.cap === 'out') { const left = STREET.say.length - q.down.length; return { line: left === STREET.say.length ? `${left} have the say here, and all of them have come out. Bring them down` : `${left === 1 ? 'One of those who have the say still stands' : `${left} of those who have the say still stand`}`, bar: left / STREET.say.length, hot: true }; }
+  if (q.push) { const name = def.stages[Math.max(0, q.won - 1)]!.name; return { line: q.push.out ? `They want the ${name} back. ${many(q.push.men, 'of them', 'of them')} left` : `The ${name} is ours. They gather to take it back`, bar: null, hot: true }; }
+  const k = q.won; if (n.inside !== 'streets' || k === 3) return null;
+  const all = q.full[k]!, men = q.men[k]!; return { line: `${k + 1} of 3: ${def.stages[k]!.line}. ${many(men, 'man', 'men')}`, bar: all ? Math.max(0, Math.min(1, 1 - men / all)) : null, hot: true };
+}
+
 export interface Board { line: string; /** 0 to 1, or null: nothing to measure. */ bar: number | null; /** It matters now. */ hot: boolean }
 /** What is left to do for somebody who stands there. */
 export function boardOf(f: FrontView, n: NodeNow, now: number): Board {
@@ -40,8 +49,9 @@ export function boardOf(f: FrontView, n: NodeNow, now: number): Board {
     return { line: c ? (c.beset ? 'The wagons are being attacked on the road' : `The wagons are on the road, here in ${clock(convoyEta(f, c, now))}`) : 'They are unpacking', bar: null, hot: c?.beset === true };
   }
   if (n.phase === 'enemy') {
+    const way = wayThrough(n); if (way) return way;
     if (n.cap === 'out') return { line: `Their ${isSeat(nodeOf(FRONT_PLAN, n.id)) ? 'lord' : 'captain'} has come out. Bring him down`, bar: 1, hot: true };
-    const men = n.camps.reduce((a, b) => a + b, 0), left = n.camps.filter((m) => m > 0).length, all = n.full * n.camps.length;
+    const men = n.camps.reduce((a, b) => a + b, 0), left = n.camps.filter((m) => m > 0).length, all = n.full * (n.camps.length - (n.parts ?? 0)) + partMen(n.full) * (n.parts ?? 0);
     const more = n.stand ? `, and more behind them. ${n.stand} have to fall in the camps before ${isSeat(nodeOf(FRONT_PLAN, n.id)) ? 'their lord' : 'their captain'} shows himself` : '';
     return { line: left ? `${PLACES[placeOf(nodeOf(FRONT_PLAN, n.id))].word}, ${READY_WORDS[n.rdy ?? 0].toLowerCase()}. ${many(left, 'camp', 'camps')} still ${left === 1 ? 'stands' : 'stand'}, ${many(men, 'man', 'men')}${more}` : INSIDE[n.inside ?? 'men'], bar: all && men < all ? 1 - men / all : null, hot: all > 0 && men < all };
   }

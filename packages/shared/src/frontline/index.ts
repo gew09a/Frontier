@@ -28,6 +28,7 @@ export * from './tales/index.ts';
 export * from './places/types.ts';
 export * from './places/alarm.ts';
 export * from './places/answer.ts';
+export * from './places/streets.ts';
 export { PLACES } from './places/kinds.ts';
 export * from './incidents/index.ts';
 export * from './master/index.ts';

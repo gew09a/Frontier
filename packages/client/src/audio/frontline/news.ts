@@ -8,6 +8,7 @@ import { isOurs } from '../../ui/frontline/words.ts';
  */
 export type Cue =
   | { t: 'bell' | 'planted' | 'bannerDown' | 'taken' | 'held' | 'lost' | 'campDown' | 'captainOut' | 'captainDead' | 'settled' | 'wardDown'; node: NodeId; camp?: number }
+  /** In a town of theirs: a stage of it is ours; they come to take it back. */ | { t: 'street' | 'push'; node: NodeId; stage: number }
   | { t: 'wave'; node: NodeId; wave: number; of: number }
   | { t: 'won'; land: string }
   /** The wagon has been taken; `id` is that of the convoy that is no more. */ | { t: 'robbed'; id: number } | { t: 'beset'; id: number };
@@ -26,9 +27,11 @@ function ofNode(a: NodeNow, b: NodeNow, out: Cue[]): void {
     if ((a.rdy ?? 0) === 0 && (b.rdy ?? 0) > 0) out.push({ t: 'bell', node });
     if (a.cap === 'hidden' && b.cap === 'out') out.push({ t: 'captainOut', node });
     if (a.inside === 'ward' && b.inside !== 'ward') out.push({ t: 'wardDown', node });
+    const won = b.street?.won ?? 0; if (won > (a.street?.won ?? 0)) out.push({ t: 'street', node, stage: won - 1 });
+    if (b.street?.push?.out && !a.street?.push?.out) out.push({ t: 'push', node, stage: Math.max(0, won - 1) });
     b.camps.forEach((men, camp) => { if (men <= 0 && (a.camps[camp] ?? 0) > 0) out.push({ t: 'campDown', node, camp }); });
   }
-  if (a.phase === 'enemy' && a.cap !== 'dead' && b.phase === 'contested' && b.cap === 'dead') out.push({ t: 'captainDead', node });
+  if (a.phase === 'enemy' && a.cap !== 'dead' && (b.phase === 'contested' || b.phase === 'staging') && b.cap === 'dead') { out.push({ t: 'captainDead', node }); /* Over a main place ours goes up at once. */ if (b.phase === 'staging') out.push({ t: 'planted', node }); }
 }
 
 /** `was`: the look before, null when somebody has only just come in: then nothing is news. */

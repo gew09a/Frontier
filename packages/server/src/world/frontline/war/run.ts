@@ -1,4 +1,4 @@
-import { DEEDS, FRONT_PLAN, advance, aheadOf, deed, homeOf, idsOf, layout, newWar, nodeOf, say, seenOf, whereIs, wireNode, gist, type BookLine, type Deed, type FrontPlan, type LandDef, type News, type NodeId, type War } from '@frontier/shared/frontline';
+import { DEEDS, FRONT_PLAN, STREET, advance, aheadOf, deed, homeOf, idsOf, layout, newWar, nodeOf, say, seenOf, whereIs, wireNode, gist, type BookLine, type Deed, type FrontPlan, type LandDef, type News, type NodeId, type War } from '@frontier/shared/frontline';
 import { isActive } from '../../../sim/activity.ts';
 import { insideOf, playing } from '../playing.ts';
 import { grantXp } from '../../../sim/combat/progression.ts';
@@ -19,6 +19,7 @@ import { atTheBanner, fightsOnTheRoad, rollOn, tendRoad, tendStragglers } from '
 import { runSoldiers } from './soldiers.ts';
 import { ON_NEWS, lendHand, note, setWar, warIn, type FrontWar, type Site } from './state.ts';
 import { changeOf, warFrom } from './save.ts';
+import { tendEngines, tendFlight, tendPitch, tendPush, tendStreetPeople } from './streets.ts';
 import { tendWard } from './ward.ts';
 import { caught, tendWrecks, turnedBack, wreck } from './wreck.ts';
 import { sayNews, tellAll, tellNews } from './tell.ts';
@@ -31,7 +32,7 @@ const STEP_MS = 1000, SAVE_MS = 5000;
 
 export function beginWar(zone: Zone, o: { plan: FrontPlan; war?: War | null; tell: FrontWar['tell']; save?: FrontWar['save']; book?: readonly BookLine[] }): FrontWar {
   const war = o.war ?? newWar(o.plan, 0, zone.tick + 1), sites = new Map<NodeId, Site>();
-  for (const id of idsOf(o.plan)) { const wire = wireNode(o.plan, war, id); sites.set(id, { id, wire, gist: gist(wire), layout: null, built: '', roster: [], life: '' }); }
+  for (const id of idsOf(o.plan)) { const wire = wireNode(o.plan, war, id); sites.set(id, { id, wire, gist: gist(wire), layout: null, built: '', roster: [], streets: [], life: '' }); }
   const f: FrontWar = { zone, plan: o.plan, war, tell: o.tell, save: o.save ?? null, fast: 1, lastAt: zone.now, stepAt: 0, saveAt: zone.now + SAVE_MS, sendAt: 0, sweepAt: 0, sites, foes: new Map(), soldiers: new Map(), carts: new Map(), stragglers: new Set(), squads: new Map(), gates: new Map(), wrecks: new Map(), farAt: new Map(), hornAt: new Map(), busy: new Map(), toldConvoys: '[]', toldLands: '', hands: new Map(), book: [...(o.book ?? [])], history: [], bound: new Set(), also: [], ahead: [], aheadAt: zone.now };
   setWar(zone, f);
   const home = homeOf(o.plan);
@@ -74,6 +75,7 @@ export function runWarOfTheShore(zone: Zone): void {
     step(f, ms * f.fast);
   }
   tendBells(f, dt);
+  for (const s of f.sites.values()) if (f.war.nodes[s.id].siege) tendStreetPeople(f, s);
   let laid = false;
   for (const s of f.sites.values()) if (inReach(f, s)) laid = tendSite(f, s, !laid) || laid;
   if (!laid && f.ahead.length && zone.now >= f.aheadAt) { f.aheadAt = zone.now + AHEAD_MS; layOne(f, f.ahead.shift()!); }
@@ -106,6 +108,7 @@ function step(f: FrontWar, ms: number): void {
   for (const s of f.sites.values()) if (s.layout || f.gates.has(s.id)) tendWard(f, s);
   // Whoever is out for something stays awake: after a chase he would lie down where he stands, and a wagon he has stopped would stand there for good.
   for (const id of f.foes.keys()) { const e = zone.enemies.get(id); if (e && e.awakeUntil !== Infinity) { rouse(zone, e); e.awakeUntil = Infinity; } }
+  tendFlight(f); for (const s of f.sites.values()) if (f.war.nodes[s.id].siege) { tendPitch(f, s); tendEngines(f, s); tendPush(f, s); }
   tendRoad(f); tendStragglers(f); tendWrecks(f); tendLords(f); tendBarracks(f, Math.min(ms, 2000));
   for (const c of f.war.convoys) if (c.ours && f.carts.has(c.id)) { const at = whereIs(plan, c); lendHand(f, `convoy:${c.id}`, [...zone.players.values()].filter((p) => p.state !== 'dead' && isActive(zone, p) && Math.hypot(p.move.x - at.x, p.move.z - at.z) < WITH_M)); }
   if (zone.now >= f.sweepAt) { f.sweepAt = zone.now + SWEEP_MS; sweep(f); }
@@ -124,6 +127,8 @@ export function foeFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earn
   if (errand) {
     f.foes.delete(e.id);
     if (errand.t === 'banner') { lendHand(f, errand.node, earners); act(f, { t: 'foe', node: errand.node }); }
+    else if (errand.t === 'push') { lendHand(f, errand.node, earners); act(f, { t: 'push', node: errand.node }); }
+    else if (errand.t === 'flee') { lendHand(f, errand.node, earners); if (errand.stage !== null) act(f, { t: 'street', node: errand.node, stage: errand.stage, runs: true }); }
     else if (errand.t === 'gate') lendHand(f, errand.node, earners);
     else if (errand.t === 'loot') caught(f, errand, earners);
     else if (errand.t === 'raid') { lendHand(f, `convoy:${errand.convoy}`, earners); act(f, { t: 'raider', convoy: errand.convoy }); }
@@ -134,7 +139,9 @@ export function foeFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earn
   lendHand(f, s.front, earners);
   // Wolves are nobody's soldiers.
   if (f.war.nodes[s.front].phase === 'pacified') return;
-  if (s.captain) act(f, { t: 'captain', node: s.front });
+  if (s.stage !== undefined) { const list = f.sites.get(s.front)!.streets[s.stage]; if (list) list[s.man] = false; act(f, { t: 'street', node: s.front, stage: s.stage }); return; }
+  const town = f.war.nodes[s.front].siege !== undefined;
+  if (s.captain || (town && STREET.say.some((k) => k === s.key))) act(f, { t: 'captain', node: s.front, ...(town ? { who: s.key } : {}) });
   else if (s.camp_ === 'captain') act(f, { t: 'bell', node: s.front });
   else if (STAYS_UP.some((ask) => ask(f, e, slot, s))) return;
   else manFell(f, s);

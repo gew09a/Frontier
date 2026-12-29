@@ -85,6 +85,11 @@ export function fightIn(f: FrontWar, s: Site): boolean {
   return f.zone.now - at >= HEARS_MS;
 }
 
+/** Somebody new does not stand there all at once: he comes from there, at a run, to what is his place. */
+export function comeFrom(f: FrontWar, e: EnemyEntity, from: { x: number; z: number }, way?: readonly { x: number; z: number }[]): void {
+  const home = { x: e.move.x, z: e.move.z }; e.home.x = home.x; e.home.z = home.z; e.move.x = from.x; e.move.z = from.z; e.move.y = f.zone.collision.height(from.x, from.z); e.move.yaw = e.ai.lookYaw = Math.atan2(home.x - from.x, home.z - from.z); e.ai.doing = null;
+  send(e, home); if (way && e.march) e.march.path = [{ x: from.x, z: from.z }, ...way]; of(f).runs.push({ id: e.id, ...home, until: f.zone.now + LONGEST_MS, stays: true });
+}
 /** Every tick, after the spawner. */
 export function tendBells(f: FrontWar, dt: number): void {
   const w = wakings.get(f); if (!w || (w.runs.length === 0 && w.out.size === 0)) return;
@@ -110,7 +115,7 @@ export function tendBells(f: FrontWar, dt: number): void {
       for (const id of f.stragglers) { const m = zone.enemies.get(id); if (m && m.state !== 'dead' && m.threat.entries.size === 0 && Math.hypot(m.move.x - e.move.x, m.move.z - e.move.z) < MARCHED_M) { from = { x: m.move.x, z: m.move.z }; man = id; break; } }
       if (man !== null) { f.stragglers.delete(man); removeEntity(zone, man); }
       from ??= doorBy(s.layout, e.move.x, e.move.z, 4); if (!from) continue;
-      const home = { x: e.move.x, z: e.move.z }; e.home.x = home.x; e.home.z = home.z; e.move.x = from.x; e.move.z = from.z; e.move.y = zone.collision.height(from.x, from.z); e.move.yaw = e.ai.lookYaw = Math.atan2(home.x - from.x, home.z - from.z); e.ai.doing = null; send(e, home); w.runs.push({ id: e.id, ...home, until: zone.now + LONGEST_MS, stays: true });
+      comeFrom(f, e, from);
     }
   }
 }

@@ -10,6 +10,8 @@ import { ours } from './ours.ts';
 import { theirs } from './theirs.ts';
 import type { LayoutMore, NodeLayout } from './types.ts';
 
+export { mainGate, postOf } from './streets.ts';
+
 export type { FrontFoe, FrontPerson, FrontPost, FrontThing, FrontThingKind, LayoutMore, NodeLayout } from './types.ts';
 
 /**
@@ -22,9 +24,9 @@ export type { FrontFoe, FrontPerson, FrontPost, FrontThing, FrontThingKind, Layo
 const step = (v: number | undefined): 0 | 1 | 2 | 3 => (!v || v <= 0 ? 0 : v < 0.35 ? 1 : v < 1 ? 2 : 3);
 function viewOf(n: NodeDef, s: NodeState, more: LayoutMore): View {
   const ours_ = s.phase === 'staging' || s.phase === 'front' || s.phase === 'pacified', p = (k: PlotKind): number | undefined => s.plots[k], fallen = new Set(more.fallen ?? n.camps.map((_, i) => i).filter((i) => i < Math.floor(s.weak * n.camps.length + 1e-6)));
-  return { ours: ours_, growth: ours_ ? s.growth : 0, peace: s.phase === 'pacified', flag: ours_ || (s.phase === 'contested' && s.until !== null) ? 'us' : s.phase === 'enemy' ? 'them' : 'none', plots: { palisade: step(p('palisade')), barracks: step(p('barracks')), workshop: step(p('workshop')), shrine: step(p('shrine')), board: step(p('board')) }, fire: ours_ ? 3 : s.phase === 'contested' ? (s.until !== null ? 2 : 1) : 0, parts: ours_ && s.growth >= 1 ? 0 : more.parts ?? 0, ready: ours_ && s.growth >= 1 ? 0 : s.ready ?? 0, wall: Math.floor(Math.max(0, Math.min(1, p('palisade') ?? 0)) * 8 + 1e-6), fallen, dead: s.captain === 'dead' || s.phase !== 'enemy', load: more.loading == null ? null : Math.floor(Math.max(0, Math.min(1, more.loading)) * 4 + 1e-6) };
+  return { ours: ours_, growth: ours_ ? s.growth : 0, peace: s.phase === 'pacified', flag: ours_ || (s.phase === 'contested' && s.until !== null) ? 'us' : s.phase === 'enemy' ? 'them' : 'none', plots: { palisade: step(p('palisade')), barracks: step(p('barracks')), workshop: step(p('workshop')), shrine: step(p('shrine')), board: step(p('board')) }, fire: ours_ ? 3 : s.phase === 'contested' ? (s.until !== null ? 2 : 1) : 0, parts: ours_ && s.growth >= 1 ? 0 : more.parts ?? 0, ready: ours_ && s.growth >= 1 ? 0 : s.ready ?? 0, won: ours_ ? 0 : more.street?.won ?? 0, done: new Set(ours_ ? [] : more.street?.done ?? []), wall: Math.floor(Math.max(0, Math.min(1, p('palisade') ?? 0)) * 8 + 1e-6), fallen, dead: s.captain === 'dead' || s.phase !== 'enemy', load: more.loading == null ? null : Math.floor(Math.max(0, Math.min(1, more.loading)) * 4 + 1e-6) };
 }
-const nameOf = (n: NodeDef, v: View): string => `${n.id}|${v.ours ? 1 : 0}${v.growth}${v.peace ? 1 : 0}${v.flag}|${Object.values(v.plots).join('')}|${v.wall}|${[...v.fallen].sort().join('.')}|${v.dead ? 1 : 0}|${v.load ?? '-'}|${v.ready}|${v.parts}|${v.fire}`;
+const nameOf = (n: NodeDef, v: View): string => `${n.id}|${v.ours ? 1 : 0}${v.growth}${v.peace ? 1 : 0}${v.flag}|${Object.values(v.plots).join('')}|${v.wall}|${[...v.fallen].sort().join('.')}|${v.dead ? 1 : 0}|${v.load ?? '-'}|${v.ready}|${v.parts}|${v.fire}|${v.won}${[...v.done].sort().join('.')}`;
 /** Another word when, and only when, something stands there that did not, or has gone. Cheap: ask it whenever the state changes. */
 export const layoutKey = (node: NodeDef, state: NodeState, more: LayoutMore = {}): string => nameOf(node, viewOf(node, state, more));
 
@@ -43,7 +45,7 @@ export function layout(node: NodeDef, state: NodeState, more: LayoutMore = {}): 
   const { desks } = planOf(node), v = viewOf(node, state, more), key = nameOf(node, v), known = made.get(key); if (known && planOf(node)) return known;
   const pick = <T>(of: (d: Desk) => readonly { it: T; when: When }[]): T[] => desks.flatMap((d) => of(d).filter((q) => q.when(v)).map((q) => q.it));
   const structures = desks.flatMap((d) => d.items.flatMap(({ it, when }): Structure[] => { const w = when(v); return w === false ? [] : w === true ? [it] : [{ ...it, kind: w }]; }));
-  const out: NodeLayout = { key, structures, scatterCleared: pick((d) => d.clears), yards: pick((d) => d.yards), things: pick((d) => d.things), people: pick((d) => d.people), posts: pick((d) => d.posts), foes: pick((d) => d.foes) };
+  const out: NodeLayout = { key, structures, scatterCleared: pick((d) => d.clears), yards: pick((d) => d.yards), things: pick((d) => d.things), people: pick((d) => d.people), posts: pick((d) => d.posts), foes: pick((d) => d.foes), stages: desks.flatMap((d) => d.stages) };
   if (made.size > 200) made.delete(made.keys().next().value!); made.set(key, out); return out;
 }
 /** What is lower than that stops nobody's shot (world.ts, lineOfSightBlocked). */
