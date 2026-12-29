@@ -95,12 +95,12 @@ describe('a week of it', () => {
     expect(g.ours.every((n) => n === 1)).toBe(true); expect(said(g, 'lost')).toEqual([]); expect(g.war.convoys.filter((c) => c.hostile).length).toBeLessThanOrEqual(WAR.attack.waiting);
     expect(g.war.budget['field.8']).toBe(WAR.troops.most[4]);
   });
-  for (const [people, hours, least, most] of [[1, [19, 21], 2, 8], [6, [19, 22], 3, 9], [20, [18, 23], 3, 9]] as const) it(`with ${people} of them neither falls asleep nor falls over`, () => {
+  for (const [people, hours, least, most] of [[1, [19, 21], 2, 9], [6, [19, 22], 3, 9], [20, [18, 23], 3, 9]] as const) it(`with ${people} of them neither falls asleep nor falls over`, () => {
     for (const seed of [1, 2, 3]) {
       const g = play(people, hours, 7, seed), won = g.war.lands.field!.wonAt, evening = (d: number): number => g.ours[Math.min(g.ours.length - 1, d * 24 + 23)]!, played = won === null ? Infinity : Math.floor(won / HOUR / 24) * (hours[1] - hours[0]) + ((won / HOUR) % 24) - hours[0];
       expect(evening(0)).toBeGreaterThanOrEqual(3); expect(evening(6)).toBeGreaterThanOrEqual(least); expect(evening(6)).toBeLessThanOrEqual(most);
-      // One alone does not win a war, six need two or three evenings, twenty at least two. And something comes for them on the way.
-      expect(played).toBeGreaterThan(people === 1 ? 1000 : hours[1] - hours[0]); expect(won === null ? 0 : won / HOUR / 24).toBeLessThan(people === 1 ? 1 : 4); expect(said(g, 'marching').length + said(g, 'ambush').length + said(g, 'bannerDown').length).toBeGreaterThan(1);
+      // Since there is a horn to blow one alone can win a land, and not in two evenings; six need two or three, twenty at least two. And something comes for them on the way.
+      expect(played).toBeGreaterThan(people === 1 ? 5 : hours[1] - hours[0]); expect(won === null ? 0 : won / HOUR / 24).toBeLessThan(people === 1 ? 7 : 4); expect(said(g, 'marching').length + said(g, 'ambush').length + said(g, 'bannerDown').length).toBeGreaterThan(1);
       // Nothing is lost at night.
       for (const n of said(g, 'lost')) { const c = (n.at / HOUR) % 24; expect(c >= hours[0] && c <= hours[1] + 0.01).toBe(true); }
     }
