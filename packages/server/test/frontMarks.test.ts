@@ -138,7 +138,7 @@ describe('what a mark does', () => {
     const takes = (school: 'fire' | 'shadow' | 'physical'): number => { let n = 0; for (let i = 0; i < 60; i++) { s.p.hp = s.p.stats.maxHp; n += damage(a.zone, { ...by, crit: 0 }, s.p, { base: 40, coeff: 0, school, abil: null, kind: 'dot' }); } return n / 60; };
     const was = [takes('fire'), takes('shadow'), takes('physical')]; wear(s.p, 'ash_lining');
     expect(takes('fire') / was[0]!).toBeCloseTo(0.5, 1); expect(takes('shadow') / was[1]!).toBeCloseTo(1, 1); expect(takes('physical') / was[2]!).toBeCloseTo(1, 1);
-    expect(talentMods(s.p.build.talents).self.done).toBeCloseTo(-0.12, 5);
+    expect(talentMods(s.p.build.talents).self.done).toBeCloseTo(-0.33, 5);
   });
   it('lights a candle for whoever is nearly down, once a minute', () => {
     const { a, s, foes } = field('mage'); wear(s.p, 'last_candle'); const by = snapshotAttacker(foes[0]!);
@@ -184,11 +184,18 @@ describe('strength', () => {
   it('does not come of a mark: whoever wears one is worth what he was, give or take little', () => {
     const [big, men] = SETS_, root = (c: ClassId, marks: string[]): number => (Math.sqrt(lives(c, big!, 19, 20, marks, 10).done / base[c][0]) + Math.sqrt(lives(c, men!, 19, 20, marks, 10).done / base[c][1])) / 2;
     const base = Object.fromEntries(CLASSES3.map((c) => [c, [lives(c, big!, 19, 20, [], 10).done, lives(c, men!, 19, 20, [], 10).done]])) as Record<ClassId, [number, number]>;
-    for (const c of CLASSES3) for (const m of MARK_LIST) { const k = root(c, [m.id]); expect([c, m.id, k > 0.88 && k < 1.1, k]).toEqual([c, m.id, true, k]); }
+    for (const c of CLASSES3) for (const m of MARK_LIST) { const k = root(c, [m.id]); expect([c, m.id, k > (m.part === 'lining' ? 0.75 : 0.88) && k < 1.1, k]).toEqual([c, m.id, true, k]); }
   }, 60_000);
+  // The owner's band is 40 to 50 % for everything together. Best gear makes 1.46 of the crude kit (frontGear.ts), so there is hardly room for more. The strongest of all 105 trios, by class.
+  it('nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6', () => {
+    const GEAR = 1.46, TOP: Readonly<Record<ClassId, readonly string[][]>> = { warrior: [['counterweight', 'blood_price', 'cold_feet'], ['bread', 'blood_price', 'cold_feet'], ['spill', 'give_back', 'not_there']], mage: [['tongue', 'give_back', 'not_there'], ['mercy', 'give_back', 'not_there'], ['tongue', 'blood_price', 'cold_feet']], ranger: [['bread', 'blood_price', 'not_there'], ['mercy', 'give_back', 'not_there'], ['spill', 'give_back', 'not_there']] };
+    for (const c of CLASSES3) { const base = SETS_.map((q) => lives(c, q, 19, 20, [], 24).done); for (const t of TOP[c]) { const k = SETS_.map((q, i) => GEAR * Math.sqrt(lives(c, q, 19, 20, t, 24).done / base[i]!)), all = k.reduce((x, y) => x + y, 0) / k.length; expect([c, t.join('+'), all < 1.485, Math.max(...k) < 1.6, all, k]).toEqual([c, t.join('+'), true, true, all, k]); } }
+    // With a lining on top of it, in the very fight it is made for.
+    for (const c of CLASSES3) { const q = SETS_[3]!, k = GEAR * Math.sqrt(lives(c, q, 19, 20, [...TOP[c][0]!, 'night_lining'], 24).done / lives(c, q, 19, 20, [], 24).done); expect([c, k < 1.6, k]).toEqual([c, true, k]); }
+  }, 90_000);
   it('a lining is worth it where that harm is, and nowhere else', () => {
     const tear = SETS_[3]!, men = SETS_[1]!, k = (set: typeof tear): number => lives('ranger', set, 19, 20, ['night_lining'], 12).done / lives('ranger', set, 19, 20, [], 12).done;
-    expect(k(tear)).toBeGreaterThan(1.25); expect(k(men)).toBeLessThan(0.95);
+    expect(k(tear)).toBeGreaterThan(1.02); expect(k(men)).toBeLessThan(0.8);
   }, 60_000);
 });
 describe('six from three places', () => {
