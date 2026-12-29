@@ -1,8 +1,8 @@
 import { contSlope, resolveCollisions, waterAt } from '@frontier/shared';
 import type { Zone } from '../../../sim/zone.ts';
 
-/** They stand in squads, and a squad is what a group of ours takes at once: so many metres between two of them that the next one minds its own business. */
-const APART_M = 15, NEARER_M = 11.5, FLAT = 0.42;
+/** They stand in squads, and a squad is what a group of ours takes at once: so many metres between two of them that the next one minds its own business, more for larger ones. */
+const APART_M = 13, PER_MAN_M = 0.6, FLAT = 0.42;
 export interface SquadSpot { x: number; z: number; yaw: number }
 /** Sizes of the squads that `men` make: as even as it goes, never fewer than the least. */
 export function squadsOf(men: number, [least, most]: readonly [number, number]): number[] { if (men < 1) return []; const n = Math.max(1, Math.round(men / ((least + most) / 2))), out = Array.from({ length: n }, (_, i) => Math.floor(men / n) + (i < men % n ? 1 : 0)); return out; }
@@ -11,10 +11,11 @@ export function inSquad(sizes: readonly number[], k: number): { squad: number; a
 
 const stands = (zone: Zone, x: number, z: number, h: number): boolean => { const at = resolveCollisions(zone.collision, x, z, 0.9); return Math.hypot(at.x - x, at.z - z) < 0.4 && contSlope(x, z, 3) < FLAT && !waterAt(x, z) && Math.abs(zone.collision.height(x, z) - h) < 9; };
 /** Room for `n` squads round there, out from the middle in a spiral and apart from each other and from `taken`; the last resort is a little closer together. They look at `from`, where we come from. */
-export function squadSpots(zone: Zone, c: { x: number; z: number; r: number }, n: number, from: { x: number; z: number }, taken: SquadSpot[] = [], hollow = 0): SquadSpot[] {
-  const out: SquadSpot[] = [], h = zone.collision.height(c.x, c.z);
-  for (const apart of [APART_M, NEARER_M, 8]) for (let i = 0; i < 170 && out.length < n; i++) {
-    const d = hollow + Math.sqrt(i / 170) * (c.r * (apart === APART_M ? 1 : 1.25) - hollow), a = i * 2.399963, x = c.x + Math.sin(a) * d, z = c.z + Math.cos(a) * d;
+export function squadSpots(zone: Zone, c: { x: number; z: number; r: number }, n: number, from: { x: number; z: number }, taken: SquadSpot[] = [], hollow = 0, men = 5): SquadSpot[] {
+  const out: SquadSpot[] = [], h = zone.collision.height(c.x, c.z), wide = APART_M + men * PER_MAN_M;
+  // First where they belong, then a little further out, and only then closer together.
+  for (const [apart, reach] of [[wide, 1], [wide, 1.5], [wide * 0.75, 1.3], [8, 1.3]] as const) for (let i = 0; i < 190 && out.length < n; i++) {
+    const d = hollow + Math.sqrt(i / 190) * (c.r * reach - hollow), a = i * 2.399963, x = c.x + Math.sin(a) * d, z = c.z + Math.cos(a) * d;
     if ([...out, ...taken].some((q) => Math.hypot(q.x - x, q.z - z) < apart) || !stands(zone, x, z, h)) continue;
     out.push({ x, z, yaw: Math.atan2(from.x - x, from.z - z) });
   }

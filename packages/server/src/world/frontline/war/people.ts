@@ -69,7 +69,7 @@ export const quarterKey = (quarter: number, k: number): string => `q${quarter}.$
 const spots = new WeakMap<Site, Map<string, readonly SquadSpot[]>>();
 function spotsOf(f: FrontWar, s: Site, key: string, c: { x: number; z: number; r: number }, n: number, hollow = 0): readonly SquadSpot[] {
   let m = spots.get(s); if (!m) spots.set(s, m = new Map()); const had = m.get(key); if (had && had.length >= n) return had;
-  const d = nodeOf(f.plan, s.id), from = d.camps[0] ?? d.banner, out = squadSpots(f.zone, c, n, from, [...m.entries()].flatMap(([k, l]) => (k === key ? [] : l)), hollow); m.set(key, out); return out;
+  const d = nodeOf(f.plan, s.id), from = d.camps[0] ?? d.banner, out = squadSpots(f.zone, c, n, from, [...m.entries()].flatMap(([k, l]) => (k === key ? [] : l)), hollow, placeSize(d).squad[1]); m.set(key, out); return out;
 }
 
 // ── Cell by cell ────────────────────────────────────────────────────────────────
@@ -95,7 +95,7 @@ function sort(f: FrontWar, s: Site): Sorted {
   // Of a town: whoever stands in its streets, stage by stage, and who commands there only when all of them are ours.
   const town = streetsOf(d), siege = theirs ? s.wire.street : undefined;
   if (town && siege) s.streets.forEach((men, k) => {
-    const st = k as 0 | 1 | 2, o = l.stages[st]; if (st < siege.won || !o) return; const sizes = squadsOf(siege.full[k]!, size.squad), at = spotsOf(f, s, `st${k}`, { x: o.x, z: o.z, r: 34 }, sizes.length, 2);
+    const st = k as 0 | 1 | 2, o = l.stages[st]; if (st < siege.won || !o) return; const sizes = squadsOf(siege.full[k]!, size.squad), at = spotsOf(f, s, `st${k}`, { x: o.x, z: o.z, r: 42 }, sizes.length, 2);
     squads(men.map((up, i) => up && !(i === 0 && siege.boss[k])), at, sizes, 2000 + k * 100, (i, x, z, kind, group) => foe(stageKey(k, i), 'captain', i, kind, x, z, 2.5, group, { stage: st }));
     if (siege.boss[k] && men[0]) officer(stageKey(k, 0), at[0] ?? { x: o.x, z: o.z, yaw: o.yaw }, k, 2000 + k * 100, { stage: st });
   });
