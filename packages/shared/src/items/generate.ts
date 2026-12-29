@@ -1,4 +1,5 @@
-import { BODY_HEALTH, bodyShare } from '../frontline/gear/scale.ts';
+import { grownStats } from '../frontline/gear/grown.ts';
+import { BASE_LEVEL } from '../frontline/gear/scale.ts';
 import { AT_HOME } from '../which.ts';
 import type { ClassId } from '../data/types.ts';
 import type { Rng } from '../rng.ts';
@@ -47,7 +48,8 @@ const plainShares = (base: ItemBase, c?: ClassId): Shares => PLAIN_SHARES[c ?? (
  * one has a point. Always rounding the same way would take nearly all power off low-level gear and turn it into health.
  */
 export function statsOf(base: ItemBase, ilvl: number, rarity: Rarity, shares: Shares, quality = 1, crumb = 0.5): ItemStats {
-  const points = itemPoints(base.slot, ilvl, rarity) * quality, out: ItemStats = {}, s: Record<string, number> = AT_HOME ? { ...shares } : withBody(base, ilvl, shares);
+  if (!AT_HOME) return overThere(base, ilvl, rarity, shares, quality, crumb);
+  const points = itemPoints(base.slot, ilvl, rarity) * quality, out: ItemStats = {}, s: Record<string, number> = { ...shares };
   if (isArm(base.slot) && (s.power ?? 0) < WEAPON_POWER) {
     const rest = 1 - (s.power ?? 0), k = (1 - WEAPON_POWER) / rest;
     for (const id of Object.keys(s)) s[id] = s[id]! * k;
@@ -70,12 +72,11 @@ export function statsOf(base: ItemBase, ilvl: number, rarity: Rarity, shares: Sh
   return out;
 }
 
-/** The second world: the part of it that stands for levels nobody has there. */
-function withBody(b: ItemBase, ilvl: number, shares: Shares): Record<string, number> {
-  const k = bodyShare(ilvl), hp = BODY_HEALTH[b.armor ?? (b.classes?.length === 1 ? ({ warrior: 'mail', ranger: 'leather', mage: 'cloth' } as const)[b.classes[0]!] : 'any')], out: Record<string, number> = {};
-  for (const [id, v] of Object.entries(shares)) out[id] = v * (1 - k);
-  out.power = (out.power ?? 0) + k * (1 - hp); out.hp = (out.hp ?? 0) + k * hp;
-  return out;
+/** The second world: every thing begins as the crude one and only ever gains (frontline/gear/grown.ts). Below that there is nothing but rags. */
+export function overThere(base: ItemBase, ilvl: number, rarity: Rarity, shares: Shares | ((strength: number) => Shares), quality = 1, crumb = 0.5): ItemStats {
+  const armor = armorOf(base, ilvl, rarity) * (ilvl > BASE_LEVEL ? quality : 1), out = grownStats(base, ilvl, shares, quality, crumb), rags = ilvl < BASE_LEVEL ? itemPoints(base.slot, ilvl, rarity) / itemPoints(base.slot, BASE_LEVEL, rarity) : 1;
+  if (rags < 1) for (const k of ['power', 'hp'] as const) out[k] = Math.round(out[k]! * rags);
+  return armor > 0 ? { armor: Math.max(1, Math.round(armor)), ...out } : out;
 }
 
 function armorOf(b: ItemBase, ilvl: number, rarity: Rarity): number {

@@ -21,6 +21,8 @@ export const FRONT_MATERIALS: readonly MaterialDef[] = BY_LAND.flatMap((l) => l.
 const landOf = (country: string | null | undefined): (typeof BY_LAND)[number] => BY_LAND.find((l) => country && l.goods.countries.includes(country)) ?? BY_LAND[0]!;
 /** The material of this family and step (0 to 3) in the land this country belongs to. */
 export const frontMaterial = (family: Family, step: number, country?: string | null): MaterialDef => landOf(country).list.filter((m) => m.family === family)[step]!;
+/** What stands below it in its own family and land, and itself: whatever is made of the better one has all that the plainer one gave (grown.ts). */
+export const ladderOf = (m: MaterialDef): readonly MaterialDef[] => BY_LAND.find((l) => l.list.includes(m))?.list.filter((x) => x.family === m.family && x.ilvl <= m.ilvl) ?? [m];
 /** Where the fourth step of whatever land this is from comes from, in words. */
 export const bestOf = (id: string): string => BY_LAND.find((l) => l.list.some((m) => m.id === id))?.goods.best ?? '';
 

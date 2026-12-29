@@ -22,6 +22,8 @@ export function strengthIn(worn: Iterable<Piece>): number {
 }
 /** The number beside his name: as a level would stand there. */
 export const strengthOf = (gear: WornGear): number => Math.max(1, Math.min(TOP_STRENGTH, Math.round(strengthIn(GEAR_SLOTS.map((s) => gear[s])))));
+/** Stronger or not, all told: by the whole outfit, so that a wand alone is no better than a staff. */
+export const strongerBy = (gear: WornGear, item: ItemInstance, off: readonly ItemInstance[]): number => { const now = GEAR_SLOTS.map((s) => gear[s]).filter((i) => i !== null); return strengthIn([...now.filter((i) => !off.includes(i)), item]) - strengthIn(now); };
 export { BASE_LEVEL, TOP_STRENGTH };
 
 /** How good a thing is, in a word, by its strength. */

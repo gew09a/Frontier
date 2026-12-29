@@ -1,4 +1,6 @@
 import type { ClassId } from '../data/types.ts';
+import { strongerBy } from '../frontline/gear/strength.ts';
+import { AT_HOME } from '../which.ts';
 import { ITEM_BASES } from './bases.ts';
 import { gearChange, worthOf } from './stats.ts';
 import { ITEM_SLOTS, RARITIES, type GearRole, type GearSlot, type ItemInstance, type ItemSlot, type ItemStats, type WornGear } from './types.ts';
@@ -104,5 +106,7 @@ export interface Comparison {
 const EVEN = 0.25;
 export function compare(gear: WornGear, item: ItemInstance, classId: ClassId | null, role: GearRole = 'damage', wanted?: GearSlot): Comparison {
   const { place, off } = swapFor(gear, item, wanted, role), gone = off.map((p) => gear[p]!), change = gearChange(Object.values(gear), item, gone), v = worthOf(change, role, classId);
-  return { place, off: gone, change, verdict: v > EVEN ? 'better' : v < -EVEN ? 'worse' : 'even' };
+  // In the second world strength decides, unless the numbers say the very opposite: a cloth hood is no gain to whoever wears mail.
+  const more = AT_HOME ? 0 : strongerBy(gear, item, gone), w = more > 0.001 ? Math.max(v, v < -EVEN ? v : 1) : more < -0.001 ? Math.min(v, v > EVEN ? v : -1) : v;
+  return { place, off: gone, change, verdict: w > EVEN ? 'better' : w < -EVEN ? 'worse' : 'even' };
 }

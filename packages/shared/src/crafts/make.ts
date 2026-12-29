@@ -1,12 +1,12 @@
 import type { Goods } from '../data/goods.ts';
 import { ITEM_BASES } from '../items/bases.ts';
 import { ARMOR_WORTH, PER_POINT, itemPoints, itemWorth, levelNeeded, statPoints } from '../items/budget.ts';
-import { statsOf } from '../items/generate.ts';
+import { overThere, statsOf } from '../items/generate.ts';
 import { bandOf, weaponStyle, familiesOf, lookKey } from '../items/looks.ts';
 import { PROFILES, makerOf, profilesFor, sharesFor, type Profile, type ProfileId, type Shares } from '../items/profiles.ts';
 import type { ItemBase, ItemInstance, ItemStats, Rarity } from '../items/types.ts';
 import type { ClassId } from '../data/types.ts';
-import { FRONT_STEP, rarityAt } from '../frontline/gear/materials.ts';
+import { FRONT_STEP, ladderOf, rarityAt } from '../frontline/gear/materials.ts';
 import { TOP_STRENGTH } from '../frontline/gear/scale.ts';
 import { AT_HOME } from '../which.ts';
 import { MATERIAL_LIST, materialOf } from './materials.ts';
@@ -60,13 +60,26 @@ function statsFor(base: ItemBase, ilvl: number, shares: Shares, quality: number)
   return hp > 0 ? { ...stats, hp: (stats.hp ?? 0) + hp } : stats;
 }
 
+/** The second world: as strong as the stuff makes it, and with all that the plainer stuff below it gave. */
+function statsThere(base: ItemBase, m: MaterialDef, ilvl: number, shares: Shares, quality: number): ItemStats {
+  const steps = ladderOf(m).map((x) => [x.ilvl, leaning(shares, x.lean)] as const);
+  return overThere(base, ilvl, MADE_RARITY, (s) => (steps.findLast(([from]) => from <= s) ?? steps[0]!)[1], quality);
+}
 /** The thing itself. `hand`: of whoever makes it. The `uid` is only a name until somebody has really made it. */
 export function madeItem(p: PatternDef, m: MaterialDef, cut: ProfileId, hand: number, by: string, uid = 'made'): ItemInstance {
   const base = ITEM_BASES[p.base]!, profile = PROFILES[cut], ilvl = levelOf(m, hand);
   return {
     uid, base: p.base, name: `${m.word} ${p.name ?? base.name} ${profile.suffix}`, slot: base.slot, rarity: rarityOf(ilvl), ilvl, req: levelNeeded(ilvl, MADE_RARITY),
-    stats: statsFor(base, ilvl, leaning(sharesFor(profile, makerOf(base)), m.lean), p.quality ?? 1), look: lookOf(base, m, ilvl), bind: 'equip', made: { by, of: m.id, cut },
+    stats: AT_HOME ? statsFor(base, ilvl, leaning(sharesFor(profile, makerOf(base)), m.lean), p.quality ?? 1) : statsThere(base, m, ilvl, sharesFor(profile, makerOf(base)), p.quality ?? 1), look: lookOf(base, m, ilvl), bind: 'equip', made: { by, of: m.id, cut },
   };
+}
+
+/** The second world: what was made before a rule about numbers changed holds what it would hold if it were made today. */
+export function asMadeToday(i: ItemInstance): ItemInstance {
+  const m = AT_HOME || !i.made ? undefined : materialOf(i.made.of), p = m && PATTERN_LIST.find((x) => x.base === i.base && x.bill[0]![0] === m.family), cut = i.made && PROFILES[i.made.cut as ProfileId];
+  if (!m || !p || !cut) return i;
+  const b = ITEM_BASES[i.base]!, stats = statsThere(b, m, i.ilvl, sharesFor(cut, makerOf(b)), p.quality ?? 1);
+  return JSON.stringify(stats) === JSON.stringify(i.stats) ? i : { ...i, stats };
 }
 
 // ── What it takes ───────────────────────────────────────────────────────────────

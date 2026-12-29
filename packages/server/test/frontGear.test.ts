@@ -4,9 +4,9 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 const before = vi.hoisted(() => { const was = process.env.WORLD; process.env.WORLD = 'frontline'; return was; });
 afterAll(() => { if (before === undefined) delete process.env.WORLD; else process.env.WORLD = before; });
 
-import { CRAFT_NODES, OPEN_TRADES, hideOf, materialOf, patternOf } from '@frontier/shared/crafts';
-import { ENEMIES, REGION_IDS, WORLD, playerStats, regionAt, resolveAbility, resolveField, wildGround, type ClassId, type EnemyDef } from '@frontier/shared';
-import { FAMILY_OF, FRONT_HERDS, LAIR_MS, OLD_ONES, spanOf, whoIn, NO_ARMOURY, armouryText, betterIn, dressed, hoursIn, lay, used, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, deedsFor, frontMaterial, kitFor, knownAt, materialsOf, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
+import { CRAFT_NODES, OPEN_TRADES, PATTERN_LIST, cutsFor, hideOf, madeItem, materialOf, patternOf, type MaterialDef, type PatternDef } from '@frontier/shared/crafts';
+import { ENEMIES, REGION_IDS, WORLD, addStats, compare, mulberry32, playerStats, regionAt, resolveAbility, resolveField, rollItem, wildGround, type ClassId, type EnemyDef, type ItemStats } from '@frontier/shared';
+import { FAMILY_OF, FRONT_HERDS, LAIR_MS, OLD_ONES, spanOf, whoIn, NO_ARMOURY, armouryText, betterIn, dressed, hoursIn, lay, used, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, deedsFor, gainOf, frontMaterial, kitFor, knownAt, materialsOf, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { sample } from '../../../tests/bots/realmBalance.ts';
 import { layArms, runArms, takeUp } from '../src/world/frontline/gear/arms.ts';
@@ -27,7 +27,7 @@ import { frontSpoils } from '../src/world/frontline/gear/spoils.ts';
 import { createNpc } from '../src/sim/entities.ts';
 import { addEntity } from '../src/sim/zone.ts';
 import { giveSet } from '../src/dev/gearCommands.ts';
-import { dressForTheWar } from '../src/world/frontline/gear/kit.ts';
+import { dressForTheWar, gearOfToday } from '../src/world/frontline/gear/kit.ts';
 import { gearAction } from '../src/sim/combat/gear.ts';
 import { grantKillXp, grantXp, recalcStats, setDeeds } from '../src/sim/combat/progression.ts';
 
@@ -41,17 +41,18 @@ const field = (kind = 'brute', level = 15, x = 0, z = 0) => {
 const fighter = (c: ClassId, x = 0, z = 6) => { const f = field(), s = f.a.join(c, x, z); dressForTheWar(s.p); s.p.hp = s.p.stats.maxHp; return { ...f, s }; };
 
 describe('strength', () => {
-  it('comes from gear alone: the best is 41 to 50 % above the crude kit, in health and in power', () => {
+  it('comes from gear alone: the best is 41 to 50 % above the crude kit, in what one does and in what one stands', () => {
     expect(WORLD.id).toBe('frontline');
     for (const c of CLASSES3) {
-      const { a, s } = fighter(c), crude = { ...s.p.stats };
+      // Crude things hold power and health and nothing else, better ones critical hits and haste besides: so it is what one hits for that is measured, not the power alone.
+      const { a, s } = fighter(c), hits = (x: typeof s.p.stats): number => x.power * (1 + 0.75 * x.crit) * (1 + x.haste), crude = { ...s.p.stats };
       expect(strengthOf(s.p.inv.gear)).toBe(12);
       expect(s.p.level).toBe(12);
       let hp = 0, power = 0;
-      for (let i = 0; i < 40; i++) { giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 19, rarity: 'epic' }); hp += s.p.stats.maxHp / 40; power += s.p.stats.power / 40; }
+      for (let i = 0; i < 40; i++) { giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 19, rarity: 'epic' }); hp += s.p.stats.maxHp / 40; power += hits(s.p.stats) / 40; }
       expect(s.p.level).toBe(19);
       // One outfit is a little more of this and less of that; both together are what counts.
-      const both = Math.sqrt((hp / crude.maxHp) * (power / crude.power));
+      const both = Math.sqrt((hp / crude.maxHp) * (power / hits(crude)));
       expect([c, both > 1.41 && both < 1.51, both]).toEqual([c, true, both]);
     }
   });
@@ -61,6 +62,38 @@ describe('strength', () => {
     const { a, s } = fighter('ranger'), was = { ...s.p.stats };
     setDeeds(a.zone, s.p, deedsFor(20));
     expect(s.p.stats).toEqual(was);
+  });
+});
+
+describe('what one makes', () => {
+  const minus = (x: ItemStats): boolean => Object.values(x).some((v) => v < 0), plus = (x: ItemStats): boolean => Object.values(x).some((v) => v > 0), less = (a: ItemStats, b: ItemStats): ItemStats => addStats({ ...a }, b, -1);
+  const front = (p: PatternDef): readonly MaterialDef[] => FRONT_MATERIALS.filter((m) => m.family === p.bill[0]![0]);
+  it('is more in every number than what the camp hands out, whatever it is made of and cut for', () => {
+    for (const c of CLASSES3) {
+      const { gear, bag } = crudeKit(c, () => 'c'), crude = [...Object.values(gear), ...bag];
+      for (const p of PATTERN_LIST) { const old = crude.find((i) => i?.base === p.base); if (!old) continue; for (const m of front(p)) for (const cut of cutsFor(p, c)) for (const hand of [m.needs, m.needs + 3]) { const it = madeItem(p, m, cut.id, hand, 'x'), d = less(it.stats, old.stats); expect([it.name, it.ilvl, d, minus(d), plus(d)]).toEqual([it.name, it.ilvl, d, false, true]); } }
+    }
+  });
+  it('is never less in anything than the same thing of plainer stuff', () => {
+    for (const p of PATTERN_LIST) for (const cut of cutsFor(p)) { const all = LAND_GOODS.map((g) => materialsOf(g).filter((m) => m.family === p.bill[0]![0])); for (const steps of all) steps.slice(1).forEach((m, i) => { for (const [a, b] of [[0, 0], [3, 0], [0, 3]] as const) { const was = steps[i]!, d = less(madeItem(p, materialOf(m.id)!, cut.id, m.needs + b, 'x').stats, madeItem(p, materialOf(was.id)!, cut.id, was.needs + a, 'x').stats); expect([p.id, cut.id, m.id, d, minus(d)]).toEqual([p.id, cut.id, m.id, d, false]); } }); }
+  });
+  it('and neither is what one finds', () => {
+    let seed = 1;
+    for (const c of CLASSES3) { const { gear, bag } = crudeKit(c, () => 'c'); for (const old of [...Object.values(gear), ...bag]) if (old) for (let s = 13; s <= 19; s++) for (let i = 0; i < 6; i++) { const it = rollItem(old.base, s, 'rare', mulberry32(seed++), 'x', { classId: c }), d = less(it.stats, old.stats); expect([it.name, s, d, minus(d), plus(d)]).toEqual([it.name, s, d, false, true]); } }
+  });
+  it('a stronger thing of one\'s own kind gets the arrow, and strength is said against what is there', () => {
+    const { gear } = crudeKit('ranger', () => 'c'), ring = madeItem(patternOf('smith:ring')!, materialOf('strand_iron')!, 'whetstone', 1, 'x'), g = gainOf('ranger', gear, ring);
+    expect(compare(gear, ring, 'ranger').verdict).toBe('better');
+    expect([g.strength, g.was, g.hit > 0, g.stand > 0, g.from === g.to, g.bare]).toEqual([13, 12, true, true, true, false]);
+    const wand = madeItem(patternOf('woodwright:wand')!, materialOf('wreck_oak')!, 'kiln', 1, 'x'), mage = crudeKit('mage', () => 'c').gear, w = gainOf('mage', mage, wand);
+    expect([w.bare, compare(mage, wand, 'mage').verdict]).toEqual([true, 'worse']);
+  });
+  it('things from before the numbers changed are brought up to today when somebody comes in', () => {
+    const { s } = fighter('warrior'), i = s.p.inv.gear.finger1!, own = madeItem(patternOf('smith:ring')!, materialOf('strand_iron')!, 'kiln', 1, 'x', 'own');
+    const hp = s.p.stats.maxHp; s.p.inv = { ...s.p.inv, gear: { ...s.p.inv.gear, finger1: { ...i, stats: { power: 1, crit: 9 } } }, bag: [{ ...own, stats: { power: 2 } }] }; recalcStats(s.p);
+    expect(s.p.stats.maxHp).toBeLessThan(hp);
+    gearOfToday(s.p); expect(s.p.inv.gear.finger1).toEqual(i); expect(s.p.inv.bag[0]).toEqual(own); expect(s.p.stats.maxHp).toBe(hp);
+    const was = s.p.inv; gearOfToday(s.p); expect(s.p.inv).toBe(was);
   });
 });
 
