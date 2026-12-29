@@ -11,7 +11,7 @@ import { haveOf, isMet, type Ask, type DidLog } from './did.ts';
 export const SKILL_RANK = 4;
 export const START: Readonly<Record<ClassId, readonly [string, string, string, string]>> = {
   warrior: ['savage_strike', 'cleave', 'rush', 'shield_bash'],
-  mage: ['firebolt', 'arcane_blast', 'blink', 'frost_nova'],
+  mage: ['firebolt', 'arcane_blast', 'blink', 'lull'],
   ranger: ['quick_shot', 'aimed_shot', 'disengage', 'pinning_shot'],
 };
 
@@ -51,7 +51,7 @@ export const LESSON_LIST: readonly Lesson[] = [
   found('warrior', 'reaping_wheel', 'Cut into the haft of an axe, all the way round: one man, a great many others, and a line that goes through all of them. It only makes sense if one turns it.', [of('captain')], [of('old', 8)]),
 
   taught('mage', 'ember_brand', 'shore:rufus', [sorts('beast', 21)], { brings: { family: 'fibre', step: 0, n: 12 } }),
-  taught('mage', 'lull', 'front:widower', [of('night_out', 3)], { after: 'ember_brand' }),
+  taught('mage', 'frost_nova', 'front:widower', [of('night_out', 3)], { after: 'ember_brand' }),
   found('mage', 'glass_ward', 'A pane of glass, wrapped in a page. The page says to stand behind it, and not to lean on it.', [of('cache'), of('cave', 3)], [of('hall', 3)]),
   taught('mage', 'hush', 'shore:edwin', [of('singer', 25)]),
   taught('mage', 'rime_lance', 'shore:dorcas', [of('fought', 55)], { brings: { family: 'fibre', step: 1, n: 20 } }),

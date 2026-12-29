@@ -82,11 +82,11 @@ const SAID: Readonly<Record<string, Words>> = {
     wait: 'Soft, and a lot of it. And the beasts. If you come in here on a blanket yourself, I\'ll be cross.',
     done: 'Sit down. Look at the tent pole. Now don\'t think of anything. You\'re thinking of the pole. Stop it.\n\nThere. That was four breaths. You\'ll want it when you\'ve got nothing left, and out there one never has anything left.',
   },
-  lull: {
-    name: 'All but the End',
-    text: 'She sang something, when it was dark and the cows wouldn\'t settle. I\'ve got all of it but the end.\n\nI think it\'s still out there, at night. Stay out, away from the fires. If you hear how it ends, come and hum it to me.',
+  frost_nova: {
+    name: 'The Year It Came All at Once',
+    text: 'One year the frost came in a single night. All of it, at once. I went out in the morning, and the cows were standing there as if somebody had told them to wait.\n\nI\'d like to know how it did that. You only find out by being there. Stay out at night, away from the fires.',
     wait: 'Not by the fire. Out there, from when it gets dark until it gets light. Take something warm.',
-    done: 'Yes. And then it goes down. That\'s it. That\'s how it goes.\n\nIt worked on everything. The cows, the boys. Me. You don\'t have to sing it well. She never did.',
+    done: 'It comes out of the ground, doesn\'t it? Not down from anywhere. I always thought so. She said I was making it up.\n\nPut your foot down. Not hard. As if you\'d just thought of something. And everybody round you waits, like the cows.',
   },
   // ── For whoever does it from further off ──
   poison_arrow: {

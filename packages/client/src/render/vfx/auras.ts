@@ -247,7 +247,7 @@ export function createAuraLoops(ctx: GameContext, fx: Stage, place: Place, rng: 
           else if (a.id === 'brute_daze') pips(e, a, time, now, false);
           else if (a.id === 'defensive_stance') stance(e, time);
           else if (a.id === 'spawn_shield') safeguard(e, a, time, now);
-          else if (a.id === 'frost_nova' || a.id === 'rimed' || a.id === 'chilled') frostFeet(e, a, now);
+          else if (a.id === 'frost_nova' || a.id === 'rimed' || a.id === 'chilled' || a.id === 'needled') frostFeet(e, a, now);
           else if (a.id === 'webbed') webFeet(e, a, now);
           else if (a.id === 'grasped') deadHands(e, a, time, now);
           else if (a.id === 'barkskin') bark(e, time);
