@@ -21,6 +21,8 @@ const LANDED: readonly Heap[] = [
   [['crates', -1.2, 0, 0.2, 1.1], ['chest_stack', 0.9, -0.5, 0.1, 0.75], ['sack_heap', 0.2, 1.2, 1]], [['cart', -0.6, 0, 0.5], ['barrels', 1.6, 0.4], ['crates', 1.2, -1.4, 0.7, 0.85]], [['weapon_rack', 0, -0.4], ['training_dummy', -1.9, 0.8], ['training_dummy', 1.9, 1]],
   [['log_pile', 0, -0.6, 0.1], ['chop_block', -1.4, 0.9], ['hand_cart', 1.9, 0.3, 0.6]], [['free_shelter', 0, -0.4, 0.05, 1.05], ['sack_heap', 1.9, 0.9], ['barrels', -2.1, 0.8, 0, 0.8]], [['bench', -0.9, 0.7, 2.6], ['bench', 0.9, 0.7, -2.6], ['war_table', 0, -0.9, 0, 0.9]], [['cord_wood', 0, -0.4], ['sack_heap', -1.8, 0.8, 0, 0.9], ['crates', 1.9, 0.6, 0.4, 0.8]],
 ];
+/** Who had no time to look for a better spot. */
+const CAMPED: readonly Heap[] = [[['tent', -2, 0, 0.12], ['tent', 1.9, 0.3, -0.15, 1.05], ['sack_heap', 0, 2.1, 1]], [['front_wagon', -1.7, 0, 0.06], ['front_wagon', 1.7, 0.4, -0.05], ['crates', 0, 3.4, 0.4, 0.8]], [['free_shelter', 0, 0, 0.05, 1.25], ['bench', 0.2, 2.1, 0.1], ['barrels', -2.9, 0.6]], [['tent', 0, 0, 0.3, 1.1], ['hand_cart', 2.9, 0.8, 0.8], ['chest_stack', -3.2, 0.2, 1.4, 0.75]]];
 /** What fell off, was put down for a moment, or could be carried no further. */
 const DROPPED: readonly Heap[] = [
   [['cart', 0, 0, 0.7], ['crates', 2.5, 1.2, 0.9, 0.9], ['sack_heap', -2.4, 1, 0.4]], [['chest_stack', 0, 0, 0.3, 0.8], ['bench', 0.3, 1.7, 0.2], ['barrels', 2, -0.4, 0, 0.85]], [['hand_cart', 0, 0, 1.9], ['sack_heap', 1.5, 0.5]], [['front_wagon', 0, 0, 0.4], ['trough', 2.3, 0.8, 1.5], ['barrels', -2.2, -0.6]],
@@ -65,7 +67,7 @@ export function settled(s: Desk, ring: Ring, first: boolean): void {
   }
   // Round it, a few steps back, never one like the next, and closer on one side than on the other.
   const about = (list: readonly Heap[], when: When, a0: number, near: number, most: number): void => { let k = 0; for (let i = 0; i < 40 && k < most; i++) { const a = a0 + i * 0.41 + s.dice(-0.12, 0.12), p = round(b, a, near + s.dice(0, 1) ** 1.5 * 7), yaw = a + Math.PI + s.dice(-0.2, 0.2), had = s.items.length; if (!free({ ...p, yaw, hx: 1.3, hz: 1 }, 0.5, 1.1)) continue; lay(list[k % list.length]!, { ...p, yaw }, when); if (s.items.length > had) k++; } };
-  about(SQUARE, from(2), b.yaw + 0.9, 10.5, first ? 5 : 3); if (!first) watch(); const early: When = (v) => v.ours && v.growth >= 1 && v.growth < 3; about(LANDED, first ? from(1) : early, b.yaw + 2.4, first ? 11 : 9.8, first ? 9 : 5); if (!first) { about([...DROPPED.slice(1, 4), ...LANDED.slice(3)], only(1), b.yaw + 4, 10.5, 5); about(LANDED.slice(3), only(3), b.yaw - 1.4, 12, 3); }
+  if (first) about(CAMPED, (v) => v.ours && v.growth >= 1 && v.growth < 3, b.yaw + 1.7, 13.5, 7); about(SQUARE, from(2), b.yaw + 0.9, 10.5, first ? 5 : 3); if (!first) watch(); const early: When = (v) => v.ours && v.growth >= 1 && v.growth < 3; about(LANDED, first ? from(1) : early, b.yaw + 2.4, first ? 11 : 9.8, first ? 9 : 5); if (!first) { about([...DROPPED.slice(1, 4), ...LANDED.slice(3)], only(1), b.yaw + 4, 10.5, 5); about(LANDED.slice(3), only(3), b.yaw - 1.4, 12, 3); }
   /** The first evening: whoever held the banner sits down where he can see it. */
   function watch(): void {
     for (let i = 0; i < 40; i++) {
