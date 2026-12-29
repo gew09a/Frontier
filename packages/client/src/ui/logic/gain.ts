@@ -1,0 +1,31 @@
+import { KITS, gainOf, type Gain } from '@frontier/shared/frontline';
+import { ABILITIES, emptyGear, type ClassId, type GearRole, type GearSlot, type InventoryState, type ItemInstance } from '@frontier/shared';
+import { roleOf } from './gear.ts';
+
+/** The second world: what is said first of a thing one might wear. How strong it is against what is there, then what one would notice, and only then the small numbers. */
+export const gainFor = (item: ItemInstance, inv: InventoryState | null, c: ClassId, place?: GearSlot): Gain => gainOf(c, inv?.gear ?? emptyGear(), item, roleOf(c), place);
+
+/** "Strength 14, was 12". */
+export const leadOf = (g: Pick<Gain, 'strength' | 'was'>): string => (g.was === null ? `Strength ${g.strength}, and nothing there yet` : g.was === g.strength ? `Strength ${g.strength}, as now` : `Strength ${g.strength}, was ${g.was}`);
+export const leadTone = (g: Pick<Gain, 'strength' | 'was'>): 'up' | 'down' | 'even' => (g.was === null || g.strength > g.was ? 'up' : g.strength < g.was ? 'down' : 'even');
+
+/** Under this nobody would notice, and nobody is told. */
+const NOTHING = 0.001;
+const much = (v: number): string => (Math.abs(v) < 0.0095 ? 'a little' : `${Math.round(Math.abs(v) * 100)}%`);
+/** "You hit 3% harder and stand 2% longer". Empty where it makes no difference. */
+export function playOf(g: Gain, role: GearRole = 'damage'): string {
+  const parts: string[] = [];
+  if (role === 'heal') { if (Math.abs(g.mend) > NOTHING) parts.push(`mend ${much(g.mend)} ${g.mend > 0 ? 'more' : 'less'}`); } else if (Math.abs(g.hit) > NOTHING) parts.push(`hit ${much(g.hit)} ${g.hit > 0 ? 'harder' : 'softer'}`);
+  if (Math.abs(g.stand) > NOTHING) parts.push(g.stand > 0 ? `stand ${much(g.stand)} longer` : `fall ${much(g.stand)} sooner`);
+  // One gain and one loss is a choice, and says so.
+  const but = parts.length === 2 && (role === 'heal' ? g.mend : g.hit) > 0 !== g.stand > 0;
+  return parts.length ? `You ${parts.join(but ? ', but ' : ' and ')}` : '';
+}
+/** Whatever else changes with it: the abilities a weapon brings, a hand left empty, the number beside my name. */
+export function restOf(g: Gain): string[] {
+  const name = (id: string): string => ABILITIES[id]?.name ?? id, both = (k: Gain['to']): string => KITS[k].pair.map(name).join(' and '), out: string[] = [];
+  if (g.from !== g.to) out.push(`Brings ${both(g.to)}, for ${both(g.from)}`);
+  if (g.bare) out.push('Your other hand is empty with it');
+  if (g.then !== g.mine) out.push(`You are ${g.mine} now, and ${g.then} with it`);
+  return out;
+}

@@ -3,6 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <title>Frontier HUD preview</title>
+    <!-- &world=frontline: the other world (shared/which.ts), said before the first module is loaded. -->
+    <script>window.frontierWorld = new URLSearchParams(location.search).get('world') || undefined;</script>
     <link rel="stylesheet" href="/src/styles.css" />
     <style>
       /* Metric twins of the Windows fonts, so a Linux screenshot shows what most players will see. */

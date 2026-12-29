@@ -38,7 +38,7 @@ export function likelyCut(p: PatternDef, m: MaterialDef, hand: number, inv: Inve
   return rankCuts(p, m, some.length ? some : every, hand, inv, c)[0]!;
 }
 /** What it would be, in numbers: "4 power, 8 health". */
-export const cutPoints = (p: PatternDef, m: MaterialDef, x: Profile, hand: number): string => Object.entries(madeItem(p, m, x.id, Math.max(hand, m.needs), '').stats).filter(([k, v]) => k !== 'armor' && v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} ${STAT_NAMES[k as keyof typeof STAT_NAMES].toLowerCase()}`).join(', ');
+export const cutPoints = (p: PatternDef, m: MaterialDef, x: Profile, hand: number): string => Object.entries(madeItem(p, m, x.id, Math.max(hand, m.needs), '').stats).filter(([k, v]) => k !== 'armor' && v > 0).sort((a, b) => (AT_HOME ? 0 : Number(b[0] === 'power') - Number(a[0] === 'power')) || b[1] - a[1]).map(([k, v]) => `${v} ${STAT_NAMES[k as keyof typeof STAT_NAMES].toLowerCase()}`).join(', ');
 export const PURPOSE: Readonly<Record<Profile['role'], string>> = { damage: 'To hurt things', tank: 'To stand in front', heal: 'To keep others standing' };
 export const cutName = (id: string): string => PROFILES[id as keyof typeof PROFILES]?.suffix ?? '';
 

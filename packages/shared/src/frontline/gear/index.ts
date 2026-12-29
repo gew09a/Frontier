@@ -5,6 +5,8 @@ export * from './ranks.ts';
 export * from './kits.ts';
 export * from './abilities.ts';
 export * from './crude.ts';
+export * from './grown.ts';
+export * from './gain.ts';
 export * from './arms.ts';
 export * from './wear.ts';
 export * from './goods/index.ts';

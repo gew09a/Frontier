@@ -1,4 +1,4 @@
-import { BARTER_ASK_MS, BARTER_PLACES, CLASSES, GOODS, NOTHING, freeOf, keptWords, purse, shown, type GoodDef, type ItemInstance, type Offer, type WireBarter, type WireHalf, type WireThing } from '@frontier/shared';
+import { AT_HOME, BARTER_ASK_MS, BARTER_PLACES, CLASSES, GOODS, NOTHING, freeOf, keptWords, purse, shown, type GoodDef, type ItemInstance, type Offer, type WireBarter, type WireHalf, type WireThing } from '@frontier/shared';
 import { animate, div, flagOf, h, keepFocusOut, oneOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { changeOf, countOf, noRoom, present, putGood, putItem, stateOf, stepOf, takeOut } from '../logic/barter.ts';
@@ -80,7 +80,7 @@ export function createBarterWindow(ui: Ui, drag: Drag): BarterWindow {
         if (t && 'item' in t) el.dataset.rarity = t.item.rarity; else delete el.dataset.rarity;
         name(t ? 'item' in t ? t.item.name : def?.name ?? '' : '');
         const why = t && 'item' in t ? diffLine(ui, t.item) : '';
-        sub(!t ? '' : 'item' in t ? (!own && why.startsWith('Not for') ? why : `Item level ${t.item.ilvl}, needs ${t.item.req}`) : !def ? '' : def.effect ? goodLine(def) : KIND_NAMES[def.kind]);
+        sub(!t ? '' : 'item' in t ? (!own && (!AT_HOME || why.startsWith('Not for')) ? why : AT_HOME ? `Item level ${t.item.ilvl}, needs ${t.item.req}` : `Strength ${t.item.ilvl}`) : !def ? '' : def.effect ? goodLine(def) : KIND_NAMES[def.kind]);
         foreign(!own && !!t && ('item' in t ? why.startsWith('Not for') || why.startsWith('From level') : (def?.minLevel ?? 1) > (state.me?.level ?? 1)));
         many.hidden = n === 0;
         if (many instanceof HTMLInputElement) { if (document.activeElement !== many) many.value = String(n); } else many.textContent = n > 1 ? `× ${n}` : '';
