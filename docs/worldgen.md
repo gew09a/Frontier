@@ -56,10 +56,22 @@ The Aldermark is made offline by `scripts/worldgen/` and read by `packages/share
 - `measure.py <tree> <country> --map <folder>` says how it plays (seconds from place to place, ways into each) and draws it; `rings.py` finds steps that a round brush has left.
 
 ## The lands of the second world
-All of them lie in one map, `shared/assets/frontline/land.*`, made by `frontline.py` (run it in `scripts/worldgen`; a minute and a half). It uses the tools above and touches nothing of the Aldermark. It writes `shared/src/frontline/laid.ts` too: where things are. What they are called and give is said in `shared/src/frontline/lands/`.
-- The first land is drawn at the top of `frontline.py`: `NODES` (lobes of level ground), `LINKS` and `VIA` (roads, and where they must pass), `MASSES` (ridges, each with a foot in the mountains, the sea or another ridge), `EDGES` (steps), `RIVERS`, `WILDS`, `MARKS`. Banner, captain, yard and plots look for their own place on a node's level ground.
-- Every later land is a list in `frontlands.py`, with a word for each field at its head. The mountains in the north are open where a list says so, and a land's roads, camps and rock are laid after those of the lands before it, so these stay where they are.
-- After every change, in this order: `python3 frontline_feet.py` (what feet reach, where one gets in and never out; add such a hollow to `hollows`), `WORLD=frontline npx tsx scripts/frontline/lay-materials.ts`, `packages/server/test/frontlinePlan.test.ts` and `frontline-layouts.test.ts`.
+All of them lie in one map, `shared/assets/frontline/land.*`, made by `frontline.py` (run it in `scripts/worldgen`; a minute). It uses the tools above and touches nothing of the Aldermark. It writes `shared/src/frontline/laid.ts` too: where things are. What they are called and give is said in `shared/src/frontline/lands/`.
+
+| File | What |
+|---|---|
+| `farshore.py` | the first land, a drawing: places and their level ground, roads and where they must pass, coast, heights, rock, borders and narrows, rivers, lakes, the wild, what grows and what stands about |
+| `frontlands.py` | every later land, a list each, with a word for each field at its head; `at` moves the whole of it |
+| `frontplan.py` | all of them as one, in their order |
+| `frontbase.py` | the window (6.4 km at 5 m, out of the format's 10.24 km) and the pencils |
+| `frontline.py` | from the drawing to the ground: hills, rock, sea, steps, rivers, lakes, places, camps, walls and slopes |
+| `frontroads.py` | roads, fords, bridges (from edge to edge where a brook lies deep), closed crests, pickets, the halls' doors |
+| `frontout.py` | what grows, banner and plots, the files, the picture |
+| `frontline_feet.py`, `frontline_round.py` | what feet can do on it; who gets round the narrows |
+
+- **A border is shut by rule:** its crest is at least 9 m higher than the ground beside it and has no ramp against it (`spine`); `forms.crisp`, which gives every wall gaps, leaves it alone (`closed`). A country spreads from its hearts until it stands before rock, a great water or a narrow, so borders lie where one sees them.
+- What stands about on open ground (`STANDS`: tables, heaps of blocks, backs of rock, hollows) keeps off places, roads, narrows, water and the wild.
+- After every change, in this order: `python3 frontline_feet.py`, `python3 frontline_round.py`, `WORLD=frontline npx tsx scripts/frontline/lay-materials.ts` and `cave-check.ts`, `packages/server/test/frontlinePlan.test.ts` and `frontline-layouts.test.ts`.
 - What stands for good is `landmarks.ts`, `wayside.ts` and `giants.ts` in `shared/src/frontline`; the mountain in the air is `client/src/render/frontline/aloft.ts` and has no walls, because nobody gets there.
 
 ## Moving something

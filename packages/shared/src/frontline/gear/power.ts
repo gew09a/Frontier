@@ -34,10 +34,10 @@ export const isPlaceSize = (k: string): k is PlaceSize => Object.hasOwn(PLACE_SI
 // ── What lies between two ───────────────────────────────────────────────────────
 
 /**
- * For every 10 of power between them the weaker one does so much less, and takes so much more; and no more than so much. A tenth, not a twelfth: with
- * 8 % somebody in crude gear still won every third fight against a soldier of a post, whom he has to lose against (tests/bots/frontPower.ts).
+ * For every 10 of power between them the weaker one does so much less, and takes so much more; and no more than so much. With 8 % somebody in
+ * crude gear still won every third fight against a soldier of a post, whom he has to lose against; with 11 % one in nine (tests/bots/frontPower.ts).
  */
-export const GAP = { per10: 0.1, most: 0.45 } as const;
+export const GAP = { per10: 0.11, most: 0.45 } as const;
 /** What a blow is worth of what it would be between equals. By strength, as the engine has it. */
 export const gapMult = (striker: number, struck: number): number => 1 + Math.max(-GAP.most, Math.min(GAP.most, ((powerOf(striker) - powerOf(struck)) / 10) * GAP.per10));
 

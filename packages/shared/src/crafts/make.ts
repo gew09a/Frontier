@@ -6,7 +6,8 @@ import { bandOf, weaponStyle, familiesOf, lookKey } from '../items/looks.ts';
 import { PROFILES, makerOf, profilesFor, sharesFor, type Profile, type ProfileId, type Shares } from '../items/profiles.ts';
 import type { ItemBase, ItemInstance, ItemStats, Rarity } from '../items/types.ts';
 import type { ClassId } from '../data/types.ts';
-import { FRONT_STEP, ladderOf, rarityAt, sameLand } from '../frontline/gear/materials.ts';
+import { FRONT_STEP, STEP_RANKS, ladderOf, rarityAt, sameLand, stepOfStuff } from '../frontline/gear/materials.ts';
+import { PACE, costAt } from '../frontline/gear/pace.ts';
 import { TOP_STRENGTH } from '../frontline/gear/scale.ts';
 import { AT_HOME } from '../which.ts';
 import { MATERIAL_LIST, materialOf } from './materials.ts';
@@ -97,19 +98,28 @@ export const workshopFee = (i: Pick<ItemInstance, 'ilvl' | 'rarity' | 'slot'>): 
 /** Which materials of a family are as high as this one: for what holds a thing together, any of its own height or above will do. */
 const sidesOf = (family: Family, m: MaterialDef): MaterialDef[] => MATERIAL_LIST.filter((x) => x.family === family && x.needs >= m.needs).sort((a, b) => a.needs - b.needs);
 
-export interface Line { family: Family; need: number; have: number; /** What is taken, and how many of each. */ of: readonly (readonly [string, number])[] }
+export interface Line { family: Family; need: number; have: number; /** What is taken, and how many of each. */ of: readonly (readonly [string, number])[]; /** The second world: any of the rarest its land has, of whatever kind; this one stands for them in a picture. */ rare?: MaterialDef }
+/** How much of it this pattern takes, made of this stuff. */
+const muchOf = (n: number, m: MaterialDef): number => (AT_HOME ? n : costAt(n, stepOfStuff(m)));
 /** The bill for this material, against what somebody has: the lowest that will do first, so that nobody sews with his best thread. */
 export function billOf(p: PatternDef, m: MaterialDef, have: Goods): Line[] {
-  return p.bill.map(([family, need], i) => {
-    const from = i === 0 ? [m] : sidesOf(family, m), of: [string, number][] = [];
+  const gone: Record<string, number> = {};
+  const line = (family: Family, need: number, from: readonly MaterialDef[]): Line => {
+    const of: [string, number][] = [];
     let left = need, all = 0;
-    for (const x of from) { const n = have[x.id] ?? 0; all += n; const take = Math.min(n, left); if (take > 0) { of.push([x.id, take]); left -= take; } }
+    for (const x of from) { const n = Math.max(0, (have[x.id] ?? 0) - (gone[x.id] ?? 0)); all += n; const take = Math.min(n, left); if (take > 0) { of.push([x.id, take]); left -= take; gone[x.id] = (gone[x.id] ?? 0) + take; } }
     return { family, need, have: all, of };
-  });
+  };
+  const bill = p.bill.map(([family, need], i) => line(family, muchOf(need, m), i === 0 ? [m] : sidesOf(family, m)));
+  if (AT_HOME || stepOfStuff(m) !== 2) return bill;
+  // Whatever one has most of goes first: one kind of beast must not be all there is to hunt.
+  const best = sameLand(m).filter((x) => x.needs === STEP_RANKS[3]), like = best.find((x) => x.family === m.family) ?? best[0]!;
+  bill.push({ ...line(m.family, p.bill[0]![1] >= PACE.rare.largeFrom ? PACE.rare.large : PACE.rare.small, [...best].sort((a, b) => (have[b.id] ?? 0) - (have[a.id] ?? 0))), rare: like });
+  return bill;
 }
 export const stuffOf = (bill: readonly Line[]): Record<string, number> => { const out: Record<string, number> = {}; for (const l of bill) for (const [id, n] of l.of) out[id] = (out[id] ?? 0) + n; return out; };
 /** What would do for the line, for telling somebody who has none. */
-export const lineName = (l: Line, m: MaterialDef, i: number): string => (i === 0 ? m.name : sidesOf(l.family, m)[0]?.name ?? l.family);
+export const lineName = (l: Line, m: MaterialDef, i: number): string => (l.rare ? `${l.rare.name}, or anything as rare` : i === 0 ? m.name : sidesOf(l.family, m)[0]?.name ?? l.family);
 
 export type CraftFail = 'unknown' | 'trade' | 'recipe' | 'hand' | 'cut' | 'short' | 'coins' | 'full';
 /** Why this cannot be made now, or null. The server asks this very question again. */
@@ -132,7 +142,7 @@ export function scrapsOf(i: ItemInstance): Record<string, number> {
   const p = PATTERN_LIST.find((x) => x.base === i.base && (!i.made || materialOf(i.made.of)?.family === x.bill[0]![0])), out: Record<string, number> = {};
   if (!p) return out;
   for (const [n, [family, need]] of p.bill.entries()) {
-    const own = n === 0 && i.made ? materialOf(i.made.of) : undefined, m = own ?? sameLand(i.made && materialOf(i.made.of)).filter((x) => x.family === family && x.ilvl <= i.ilvl).at(-1), back = n === 0 ? Math.max(1, Math.round(need / 3)) : Math.floor(need / 3);
+    const own = n === 0 && i.made ? materialOf(i.made.of) : undefined, m = own ?? sameLand(i.made && materialOf(i.made.of)).filter((x) => x.family === family && x.ilvl <= i.ilvl).at(-1), cost = m ? muchOf(need, m) : need, back = n === 0 ? Math.max(1, Math.round(cost / 3)) : Math.floor(cost / 3);
     if (m && back > 0) out[m.id] = (out[m.id] ?? 0) + back;
   }
   return out;

@@ -1,6 +1,6 @@
 import { CLASS_IDS } from '@frontier/shared';
 import { ENEMIES, type EnemyId } from '@frontier/shared';
-import { GREAT_ONES, WILD_KINDS, greatId } from '@frontier/shared/frontline';
+import { GREAT_FOR, GREAT_ONES, WILD_KINDS, greatId } from '@frontier/shared/frontline';
 import { fight, groupOf, party, type Foe, type Result } from './frontPower.ts';
 
 /**
@@ -15,7 +15,7 @@ const rankFor = (power: number): number => (power <= 110 ? 1 : power <= 125 ? 3 
 const show = (r: Result & { down?: number }): string => (r.wins === 0 ? `falls after ${r.lasts.toFixed(0)} s` : `${Math.round(r.wins * 100)}% ${r.seconds.toFixed(0)} s, ${Math.round(r.left * 100)}% left${r.down ? `, ${r.down.toFixed(1)} down` : ''}`).padEnd(24);
 for (const k of only.length ? [...WILD_KINDS, ...own, ...great] : WILD_KINDS) {
   if (only.length && !only.includes(k.id) && !only.includes(k.way)) continue;
-  const n = k.mild ? 1 : Math.round((k.n[0] + k.n[1]) / 2), foes = (power: number): Foe[] => Array.from({ length: n }, () => ({ id: k.enemy as EnemyId, power })); let line = `${k.way.padEnd(7)}${ENEMIES[k.enemy as EnemyId].name.padEnd(22)}x${n} `;
+  const n = k.mild ? 1 : Math.round((k.n[0] + k.n[1]) / 2), foes = (power: number): Foe[] => Array.from({ length: n }, () => ({ id: k.enemy as EnemyId, power, ...(k.way === 'great' ? { for: Math.max(GREAT_FOR[0], Math.min(GREAT_FOR[1], people)) } : {}) })); let line = `${k.way.padEnd(7)}${ENEMIES[k.enemy as EnemyId].name.padEnd(22)}x${n} `;
   for (const power of powers) { const w = { power, rank: rankFor(power) }; line += people === 1 ? CLASS_IDS.map((c) => `${c.slice(0, 3)} ${show(fight(c, w, () => foes(power), runs))}`).join('') : show(party(groupOf(people), w, foes(power), runs)); }
   console.log(line);
 }

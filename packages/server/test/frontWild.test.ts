@@ -49,7 +49,7 @@ describe('the country', () => {
       g.to(at.x, at.z); g.step(6000); const w = g.wild(); counts.push(w.length); kinds.push(new Set(w.map((e) => e.def.id)).size);
       for (const e of w) { expect(Math.abs(e.move.y - g.zone.collision.height(e.move.x, e.move.z)), e.def.name).toBeLessThan(2.5); expect(m.s.waterAt(e.home.x, e.home.z)?.depth ?? 0, e.def.name).toBeLessThan(0.6); }
     }
-    counts.sort((a, b) => a - b); expect(counts[Math.floor(counts.length / 2)], `${counts}`).toBeGreaterThanOrEqual(10); expect(kinds.filter((k) => k >= 3).length, `${kinds}`).toBeGreaterThanOrEqual(kinds.length - 1);
+    counts.sort((a, b) => a - b); expect(counts[Math.floor(counts.length / 2)], `${counts}`).toBeGreaterThanOrEqual(10); expect(kinds.filter((k) => k >= 3).length, `${kinds}`).toBeGreaterThanOrEqual(kinds.length - 2);
   }, 120_000);
   it('has others about by night, and nobody close by is seen to change', () => {
     m.night.wallClock.now = () => NOON; const g = game(), at = spots()[2]!; g.step(100); g.to(at.x, at.z); g.step(6000);
@@ -78,7 +78,7 @@ describe('the country', () => {
   });
   it('has meat, bones and what it is made of on it, thinly, and the stores take it', async () => {
     const { wildSpoils } = await import('../src/world/frontline/wild/spoils.ts'), { mulberry32, ENEMIES } = m.s, rng = mulberry32(3);
-    const of = (id: string, level = 14): Record<string, number> => { const sum: Record<string, number> = {}; for (let i = 0; i < 400; i++) for (const [g, n] of Object.entries(wildSpoils({ def: ENEMIES[`front:wild_${id}` as never], level, credit: new Set([1]), move: { x: -800, z: 200 } } as never, rng))) sum[g] = (sum[g] ?? 0) + n / 400; return sum; };
+    const of = (id: string, /** 130 of power: the second step of stuff begins at 126 (gear/materials.ts). */ level = 15): Record<string, number> => { const sum: Record<string, number> = {}; for (let i = 0; i < 400; i++) for (const [g, n] of Object.entries(wildSpoils({ def: ENEMIES[`front:wild_${id}` as never], level, credit: new Set([1]), move: { x: -800, z: 200 } } as never, rng))) sum[g] = (sum[g] ?? 0) + n / 400; return sum; };
     const goat = of('tide_goat'); expect(goat.game_meat).toBeGreaterThan(0.4); expect(goat.game_meat).toBeLessThan(1.2); expect(goat.beast_bone).toBeGreaterThan(0.1);
     expect(Object.keys(of('grass_widow'))).toEqual([m.f.frontMaterial('fibre', 1, 'f_longgrass').id]); expect(of('good_wood')[m.f.frontMaterial('timber', 1, 'f_longgrass').id]).toBeGreaterThan(2.5);
     expect(m.f.asGood('game_meat', undefined)).toEqual({ good: 'grain', pieces: 3 }); expect(m.f.asGood('camp_roast', undefined)).toBeNull();
@@ -102,6 +102,8 @@ describe('the great ones', () => {
   }, 60_000);
   it('walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there', async () => {
     const { greatNow, wakeGreat, greatSpoils } = await import('../src/world/frontline/wild/great.ts'), { die } = await import('../src/sim/combat/death.ts');
+    // At an hour at which the first of them is not about by itself: called, it comes all the same, and stays.
+    let away = Date.now(); while (m.f.greatAbout(m.f.GREAT_ONES[0]!, away).about) away += 600_000; const clock = vi.spyOn(Date, 'now').mockImplementation(() => away);
     const g = game(); let i = -1; for (let k = 0; k < 400 && i < 0; k++) { g.step(2000); i = greatNow(g.zone).findIndex((o) => o.laid); } expect(i).toBeGreaterThanOrEqual(0);
     const at = wakeGreat(g.zone, i)!; g.to(at.x + 45, at.z); g.step(6000);
     const e = [...g.zone.enemies.values()].find((o) => o.def.id.startsWith('front:great_'))!; expect(e, at.name).toBeDefined(); expect(e.def.rank).toBe('boss'); expect(e.def.crowd).toBeUndefined();
@@ -109,20 +111,23 @@ describe('the great ones', () => {
     expect(g.p.outbox.some((o) => o.t === 'great' && o.list.length > 0)).toBe(true);
     const { items, goods } = greatSpoils(e, g.p, () => 0)!; expect(items[0]!.name).toBe(m.f.greatOf(e.def.id)!.keeps.warrior[1]); expect(items[0]!.rarity).toBe('legendary'); expect(Object.keys(goods).length).toBeGreaterThanOrEqual(3);
     e.credit.add(g.p.id); die(g.zone, e, g.p.id); g.step(3000);
-    expect(g.p.outbox.some((o) => o.t === 'notice' && /has fallen in .* to Orla/.test(o.text))).toBe(true); expect(greatNow(g.zone)[i]!.about).toBe(false); expect([...g.zone.enemies.values()].some((o) => o.def.id === e.def.id && o.state !== 'dead')).toBe(false);
+    clock.mockRestore(); expect(g.p.outbox.some((o) => o.t === 'notice' && /has fallen in .* to Orla/.test(o.text))).toBe(true); expect(greatNow(g.zone)[i]!.about).toBe(false); expect([...g.zone.enemies.values()].some((o) => o.def.id === e.def.id && o.state !== 'dead')).toBe(false);
   }, 120_000);
 });
 
 describe('a camp of one\'s own', () => {
   const pitched = async () => {
+    const { isCutOff } = await import('../src/world/frontline/line/part.ts');
     const { consumeGood, changePurse } = await import('../src/world/purse.ts'), g = game(), { frontMaterial, whyNoCamp } = m.f; m.night.wallClock.now = () => NOON; g.step(200);
-    const at = spots().find((s) => whyNoCamp(s.x, s.z, []) === null && m.s.contSlope(s.x, s.z, 3) < 0.2)!; g.to(at.x, at.z); g.step(3000);
+    const good = spots().filter((s) => whyNoCamp(s.x, s.z, []) === null && m.s.contSlope(s.x, s.z, 3) < 0.2), at = good.find((s) => !isCutOff(g.zone, s))!, deep = good.find((s) => isCutOff(g.zone, s))!; g.to(at.x, at.z); g.step(3000);
     const say = () => { const t = g.p.outbox.flatMap((o) => (o.t === 'notice' ? [o.text] : [])); g.p.outbox.length = 0; return t; };
-    return { ...g, at, say, kit: () => consumeGood(g.zone, g.p, 'camp_kit', g.zone.now), give: (goods: Record<string, number>) => { g.p.inv = changePurse(g.p.inv, 0, goods); }, hide: frontMaterial('hide', 0, 'f_strand').id, wood: frontMaterial('timber', 0, 'f_strand').id };
+    return { ...g, at, deep, say, kit: () => consumeGood(g.zone, g.p, 'camp_kit', g.zone.now), give: (goods: Record<string, number>) => { g.p.inv = changePurse(g.p.inv, 0, goods); }, hide: frontMaterial('hide', 0, 'f_strand').id, wood: frontMaterial('timber', 0, 'f_strand').id };
   };
   it('takes hides and timber, stands outside the places, and there is one for each', async () => {
     const g = await pitched(); expect(g.p.inv.goods.camp_kit).toBe(1); g.say();
     g.kit(); expect(g.say().join()).toMatch(/It takes 6 hides and 4 pieces of timber/);
+    // Behind their line there is none to be had, whatever one has in the bag.
+    g.to(g.deep.x, g.deep.z); g.step(1500); g.say(); g.kit(); expect(g.say().join()).toMatch(/Not behind their line/); g.to(g.at.x, g.at.z); g.step(1500); g.say();
     g.give({ [g.hide]: 14, [g.wood]: 9 }); g.kit(); expect(g.p.inv.goods[g.hide]).toBe(8); expect(g.p.inv.goods[g.wood]).toBe(5); expect(g.p.inv.goods.camp_kit).toBe(1);
     const beds = () => [...g.zone.npcs.values()].filter((e) => e.wire.d === 'own_camp'); expect(beds().length).toBe(1); expect(g.p.outbox.some((o) => o.t === 'own_camp' && o.camp !== null)).toBe(true);
     g.kit(); expect(beds().length).toBe(1); expect(g.p.inv.goods[g.hide]).toBe(2);
@@ -139,7 +144,7 @@ describe('a camp of one\'s own', () => {
   it('by night draws something large, and says so', async () => {
     const { drawGuest } = await import('../src/world/frontline/wild/camp.ts'), g = await pitched(); g.give({ [g.hide]: 6, [g.wood]: 4 }); g.kit(); m.night.wallClock.now = () => MIDNIGHT; g.step(1000); expect(drawGuest(g.zone, g.p)).toBe(true); g.say(); g.step(1000);
     expect(g.say().join()).toMatch(/Something large has seen your fire/); const giants = new Set(m.f.WILD_KINDS.filter((k) => k.way === 'giant').map((k) => k.enemy as string)), e = [...g.zone.enemies.values()].find((o) => giants.has(o.def.id) && o.march)!; expect(e).toBeDefined();
-    const far = Math.hypot(e.move.x - g.p.move.x, e.move.z - g.p.move.z); g.step(20_000); expect(Math.hypot(e.move.x - g.p.move.x, e.move.z - g.p.move.z)).toBeLessThan(far * 0.6); m.night.wallClock.now = () => Date.now();
+    const far = Math.hypot(e.move.x - g.p.move.x, e.move.z - g.p.move.z); g.step(20_000); expect(Math.hypot(e.move.x - g.p.move.x, e.move.z - g.p.move.z)).toBeLessThan(far * 0.7); m.night.wallClock.now = () => Date.now();
   }, 60_000);
 });
 

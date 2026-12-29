@@ -74,7 +74,7 @@ def rock(rise, masses=P.MASSES, core=None):
         r = 0.62 * high * (0.75 + 0.25 * crest) * smooth(half + 0.5 * wide, half - 0.5 * wide, d) + 0.46 * high * crest * np.clip(1 - d / np.maximum(half, 1), 0, 1) ** 0.8
         foot = 0.05 * high * smooth(half + 1.7 * wide + 30, half + 0.4 * wide, d) * smooth(250, 180, d - half)
         rise[win] = np.maximum(rise[win], np.maximum(r, 0) + foot)
-        if core is not None and k < len(S.BORDERS):
+        if core is not None and k in P.IS_BORDER:
             core[win] = np.maximum(core[win], np.clip(1 - d / np.maximum(half, 1), 0, 1))
     return rise
 
@@ -85,17 +85,19 @@ def mountains(within):
     n = np.where(zs < line, 1, -1) * away([(-3400, S.NORTH[0][1]), *S.NORTH, (3400, S.NORTH[-1][1])], ((60, 420, 60), (24, 140, 61))) + 300
     ridge = fbm(*warp(xs, zs, SEED + 70, 60, 400, 3), SEED + 71, 620, 6, mode='ridged')
     wall = 120 * smooth(0, 60, n) + np.maximum(n - 40, 0) * (0.26 + 0.42 * ridge) + 60 * smooth(0, 200, n) * ridge
+    # Horns and clefts, so that no summit is a dome.
+    wall *= 1 + (0.62 * fbm(*warp(xs, zs, SEED + 74, 24, 160, 3), SEED + 75, 230, 5, mode='ridged') - 0.24) * smooth(60, 200, n)
     # Round a later land they come down in one great wall, and no higher right behind it than one can take in from below.
-    wall = np.minimum(wall, 150 + 0.75 * np.maximum(-within, 0) * (0.6 + 0.8 * ridge))
+    wall = np.minimum(wall, 128 + 90 * fbm(xs, zs, SEED + 76, 190, 4, mode='ridged') + 0.75 * np.maximum(-within, 0) * (0.6 + 0.8 * ridge))
     return wall * smooth(6, -46, within), smooth(60, 150, n) * smooth(-60, -120, within)
 
 
 def countries(rivers):
     """Whose ground is whose: every country spreads from its hearts until it stands before rock, a great water or a narrow, and only there it meets the next one."""
     from native import claim
-    walls = rock(np.zeros(xs.shape, np.float32), S.BORDERS)
+    walls = rock(np.zeros(xs.shape, np.float32), P.BORDERS)
     cost = 1 + 40 * smooth(4, 14, walls)
-    for x, z in [np.array(n[1:3], float).T for n in S.NARROWS]:
+    for x, z in [np.array(n[1:3], float).T for n in P.NARROWS]:
         win, d, _s, _c = Dr.lie(w, x, z, [x], 60)
         cost[win] += 60 * smooth(14, 6, d)
     win, d, _s, (hf,) = Dr.lie(w, rivers[0]['x'], rivers[0]['z'], [rivers[0]['half']], 60)
@@ -155,7 +157,7 @@ def valley(h, r):
 def lakes(h, rivers):
     """Standing water in a bed of its own, its shore a hand's breadth over it. Where a river runs through, it stands as high as the river."""
     of, wet, out = np.zeros(h.shape, np.uint8), np.zeros(h.shape, bool), []
-    for q, (name, kind, level, x, z, a, b, turn) in enumerate(S.LAKES):
+    for q, (name, kind, level, x, z, a, b, turn) in enumerate(P.LAKES):
         win = box(x, z, a + 90)
         X, Z = warp(xs[win], zs[win], SEED + 900 + 7 * q, 0.24 * b, 1.7 * b, 3)
         c, s = np.cos(np.radians(turn)), np.sin(np.radians(turn))
@@ -238,7 +240,7 @@ class Spots:
 def outer(h, inland, calm, wet):
     """Outer camps on the ways a place's neighbours come by, and the places of the wild. Chosen on the land as it lies, then made level. Land after land, so that a new one moves nothing in those before it."""
     find, spots, yaws, k = Spots(h, inland, wet, HOME), {}, {}, 0
-    for l in S.LAKES:
+    for l in P.LAKES:
         find.taken.append((l[3], l[4], l[5] + 6))
     for land, ids in P.LANDS.items():
         for id_ in ids:
@@ -273,7 +275,7 @@ def closed(h, was):
     """A wall gets gaps where one can walk up, so that the land is no maze. In the rock between two countries there is none: there it keeps the face it was drawn with."""
     slope = lambda a: np.hypot(*np.gradient(blur(a, 5, CELL), CELL))
     core = np.zeros(h.shape, np.float32)
-    for line, _steep, _rag in S.BORDERS:
+    for line, _steep, _rag in P.BORDERS:
         win, d, half, high = ridge_of(line, ())
         core[win] = np.maximum(core[win], smooth(half + 26, half + 10, d) * smooth(14, 24, high))
     k = blur(core * smooth(0.95, 0.7, slope(h)) * smooth(0.95, 1.2, slope(was)), 9, CELL)
@@ -306,12 +308,14 @@ def strewn(h, who, inland, wet, clear):
     clear = np.minimum.reduce([clear, inland - 40, d_wet - 14])
     gz, gx = np.gradient(blur(h, 14, CELL), CELL)
     clear = np.minimum(clear, 1.2 * far_from(np.hypot(gx, gz) > 0.40)).astype(np.float32)
-    for c, kinds in S.STANDS.items():
+    for c, kinds in P.STANDS.items():
+        # The first land's countries run up into the mountains, and up there nobody goes.
         mine = who == P.COUNTRIES.index(c) + 1
-        r, q = np.nonzero(mine & (inland > 30) & (zs > -1300))
+        there = mine & (inland > 30) & ((zs > -1300) | (c not in S.COUNTRIES))
+        r, q = np.nonzero(there)
         win = np.s_[max(r.min() - 40, 0):r.max() + 40, max(q.min() - 40, 0):q.max() + 40]
         p, free = part(win), np.minimum(clear[win], far_from(~mine[win]) - 6)
-        area, own, n = float((mine & (inland > 30) & (zs > -1300)).sum()) * 25 / 1e6, h[win].copy(), []
+        area, own, n = float(there.sum()) * 25 / 1e6, h[win].copy(), []
         for k, s in enumerate(kinds):
             some = spots(p, free, s, area, 11 * P.COUNTRIES.index(c) + k)
             for o in some:
@@ -327,12 +331,12 @@ def strewn(h, who, inland, wet, clear):
 
 
 def ramps(h):
-    for pts, half in S.RAMPS:
+    for pts, half in P.RAMPS:
         x, z = np.array(pts, float).T
         x, z = Dr.curve(x, z, 4)
         s, y = H.along(x, z), at(h, x[[0, -1]], z[[0, -1]])
         win, d, _side, (lv,) = Dr.lie(w, x, z, [np.interp(s, [0, 14, s[-1] - 14, s[-1]], [y[0], y[0], y[1], y[1]])], 40)
-        h[win] += (lv - h[win]) * smooth(half + 7, half, d)
+        h[win] += (lv - h[win]) * smooth(half + 15, half, d)
         say(f'way up at {pts[1]}: {y[0]:.0f} to {y[1]:.0f} in {s[-1]:.0f} m')
     return h
 
@@ -380,11 +384,11 @@ def make():
         x, z = np.array([PLACE[l[0]][1:3], *P.VIA.get(l, []), PLACE[l[1]][1:3]], float).T
         win, d, _s, _c = Dr.lie(w, x, z, [x], 60)
         clear[win] = np.minimum(clear[win], d - 16)
-    for x, z, r in [v for v in ALL_WILDS.values()] + [(l[3], l[4], l[5]) for l in S.LAKES]:
+    for x, z, r in [v for v in ALL_WILDS.values()] + [(l[3], l[4], l[5]) for l in P.LAKES]:
         win = box(x, z, r + 180)
         clear[win] = np.minimum(clear[win], np.hypot(xs[win] - x, zs[win] - z) - r - 16)
     narrow = np.full(h.shape, 1e3, np.float32)
-    for x, z in [np.array(n[1:3], float).T for n in S.NARROWS]:
+    for x, z in [np.array(n[1:3], float).T for n in P.NARROWS]:
         # A line of works will stand here: the ground is even, a stone's throw before and behind it.
         win, d, _s, _c = Dr.lie(w, x, z, [x], 90)
         narrow[win] = np.minimum(narrow[win], d)
@@ -416,6 +420,9 @@ def make():
     hold = wet | (calm > 0.5) | (inland < 4)
     was = h.astype(np.float32)
     h, _low, stands = M.crisp(w, was, hold, calm)
+    # At the rim of a very high cliff it would throw up a crest that was never there.
+    round_ = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
+    h = np.clip(h, cv2.erode(was, round_) - 0.5, cv2.dilate(was, round_) + 0.5)
     h = closed(h, was)
     h = M.crumbs(h, hold)
     h = filled(h, rise, wet, inland, keep)

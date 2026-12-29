@@ -1,4 +1,4 @@
-import { BEST_STUFF, FIRSTS, LASTS_MS, MARK_LIST, MASTER_MS, MOST_POINTS, RARES, add, pointsOf, type Ask, type DidLog, firstsDone, frontMaterial, isCrude, kitKnown, lessonsFor } from '@frontier/shared/frontline';
+import { BEST_STUFF, FIRSTS, lastsMs, MARK_LIST, MASTER_MS, MOST_POINTS, RARES, add, pointsOf, type Ask, type DidLog, firstsDone, frontMaterial, isCrude, kitKnown, lessonsFor } from '@frontier/shared/frontline';
 import { AT_HOME, ENEMIES, THINGS, type GearDevCommand, type ThingId } from '@frontier/shared';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';
@@ -39,7 +39,7 @@ export function school(p: PlayerEntity, lessons: number, points: number): void {
   p.front = { ...p.front ?? NOBODY_YET, did: d, learned: lessonsFor(p.classId).slice(0, lessons).map((l) => l.abil) };
   refreshBuild(p); recalcStats(p);
 }
-/** `/learn 3`, `/firsts 5`, `/kit`, `/arms`, `/wear 20`, `/mastery 100`, `/chorus 2`, `/old 1` to 6, `/hour 23`, `/great`, `/great 1` to 6, `/camp`, `/camp 1`, `/cave`, `/cave 1`. */
+/** `/learn 3`, `/firsts 5`, `/kit`, `/arms`, `/wear 20`, `/mastery 100`, `/chorus 2`, `/old 1` to 11, `/hour 23`, `/great`, `/great 1` to 6, `/camp`, `/camp 1`, `/cave`, `/cave 1`. */
 export function frontGear(zone: Zone, p: PlayerEntity, c: Extract<GearDevCommand, { k: 'front' }>): string {
   if (AT_HOME) return 'Only in the second world.';
   // Inside a hall there is no war and no open land, but there is somebody with a bag.
@@ -80,10 +80,10 @@ export function frontGear(zone: Zone, p: PlayerEntity, c: Extract<GearDevCommand
     }
     case 'mastery': return setMastery(zone, p, kitKnown(p.classId, p.build.known), (c.n ?? 100) / 100, MASTER_MS);
     case 'wear': {
-      const left = Math.max(0, Math.min(100, c.n ?? 11)), gear = Object.fromEntries(Object.entries(p.inv.gear).map(([k, i]) => [k, i && !isCrude(i) ? { ...i, worn: Math.round(LASTS_MS * (1 - left / 100)) } : i])) as typeof p.inv.gear;
+      const left = Math.max(0, Math.min(100, c.n ?? 11)), gear = Object.fromEntries(Object.entries(p.inv.gear).map(([k, i]) => [k, i && !isCrude(i) ? { ...i, worn: Math.round(lastsMs(i) * (1 - left / 100)) } : i])) as typeof p.inv.gear;
       p.inv = { ...p.inv, gear };
       writeWear(p, 1, true);
-      return `What you wear is good for another ${((left / 100) * LASTS_MS / 3_600_000).toFixed(1)} hours of fighting. The camp\'s own never wears out.`;
+      return `What you wear has ${left}% of its time left. The camp\'s own never wears out.`;
     }
   }
 }
