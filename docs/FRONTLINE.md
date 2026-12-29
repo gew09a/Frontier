@@ -79,7 +79,7 @@ Every fight in it is made for a size of group, as dungeons and raids are, and no
 | The road | A picket of theirs keeps every wagon back; burnt it stays burnt for six hours, and with four of ours in it (F, goods of the place next door) no column of theirs gets through either | `pickets.ts`, `war/pickets.ts` |
 | Before it | Places for ten and more: a siege camp on our side (F on the ground marked out for it), goods by hand and by wagon, hands, then rams out of the workshop behind it. It is where one wakes up, and while it stands the breach in their line stays open. A post needs none; a town besides that every place that feeds it ours or besieged as well | `war/before.ts`; the spot and what stands there `war/yards.ts` |
 | The assault | The camps before it, then quarter by quarter, one for each lobe of its ground, the middle last. In the last ones an officer: a fight of his own, with something to do for whoever holds, mends or shoots. His quarter does not break before he has fallen. Towns and war camps have streets instead | `places/quarters.ts`, `officers.ts`, `places/streets.ts` |
-| Who has the say | He comes when nothing is left between him and us; then the banner, three or four waves, wagons | `war/theirs.ts`, `war/contest.ts`, `war/wagons.ts` |
+| Who has the say | He comes when nothing is left between him and us; then the banner, three or four waves, wagons. What people bring shortens the loading; with empty stores they set out after twenty minutes all the same | `war/theirs.ts`, `war/contest.ts`, `war/wagons.ts` |
 | Holding it | They come back one party after the other, made for five or for ten, in three lots; nobody marches out of a place that is besieged. Where nobody of ours is, soldiers, walls and stores hold out for hours, never for ever | `war/press.ts`, `war/ours.ts` |
 
 - **What has fallen stays down** as long as somebody of ours is about and half an hour longer (`WAR.place.holds`). After that whoever is left spreads out again, a squad after the other, and officers come back to quarters that are nearly whole. Those who are missing come on the road: a column of forty in two and a half hours, out of a place that can spare them, and not over a road on which we hold a picket. So a group that gives up finds next evening what the war has made of it.
@@ -88,7 +88,7 @@ Every fight in it is made for a size of group, as dungeons and raids are, and no
 - **With nobody on** nothing falls and nobody marches, but by a night attack that has been announced.
 - **By rules** (`rules.ts`: `advance` lets time pass, `deed` is what somebody has done) everything goes on where nobody looks; where somebody does, men of flesh fight it out and report. They stand in squads on the ground the layout gives them (`squadsOf`), asleep, drilling or on a round until somebody has woken them; a squad is one pack and comes together (`server/.../war/squads.ts`, `people.ts`).
 - **The board** over a place says what is wanted next (`theirs()` in `client/src/ui/frontline/words.ts`), and the arrow of a quest leads there. What somebody has done for a place, men and goods, he reads on it himself.
-- **Bots**: `NEAR=1 STRENGTH=15 TRIES=2 UNTIL=staging npx tsx tests/bots/frontSolo.ts 1 five` (`eight`, `ten`, `twelve`, `fifteen`, `twenty`): what has to happen before the assault has happened. The same seed is not quite the same run: judge by several.
+- **Bots**: `frontPicket.ts warrior 14 p_1` one to three at a picket, `frontHold.ts shore.1 5 15 8` so many at a banner of ours that is wanted back. `NEAR=1 STRENGTH=15 TRIES=2 UNTIL=staging npx tsx tests/bots/frontSolo.ts 1 five` (`eight`, `ten`, `twelve`, `fifteen`, `twenty`): what has to happen before the assault has happened. The same seed is not quite the same run: judge by several.
 
 ## The places of the natives
 
@@ -121,7 +121,7 @@ What stood in the country before we came. A node names a kind (`place`) and whoe
 | Stage | What stands there | What decides it (F) |
 |---|---|---|
 | Barricaded street | two barricades, slingers on decks (`up`, `EnemyEntity.perch`) | a pitch kettle: they pour it on whoever stands before it; tipped over it burns them |
-| Beacon yard | the open middle | a beacon that calls more; as long as it burns the stage does not break |
+| Beacon yard | the open middle | a beacon that calls more, up to four in ten of a full stage (`STREET.called`): they have lived there; as long as it burns the stage does not break |
 | Last ring | a ring round the command | a bell that calls more; a store: set on fire, a third of them runs to save it |
 
 - **Order.** Camps, ward, streets, then three who have the say (`STREET.say`); all three have to fall. A stage breaks when its officer is down and hardly anybody is left; those run to the next one and are counted there. Then they come once for what they have lost (`push`). The squads of a stage stand in the order in which one comes to them from the gate (`stagesOf` in `layouts/index.ts`), the first of them at what decides it.
