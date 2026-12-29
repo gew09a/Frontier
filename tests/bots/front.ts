@@ -226,7 +226,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
     const alive = [...zone.enemies.values()].filter((e) => e.state !== 'dead');
     if (n().phase !== 'staging' && callAndHelp(who)) return false;
     if (n().phase === 'enemy') {
-      const men = alive.filter((e) => { const q = frontSpawn(e.slot?.spawn); return q?.front === id && (n().captain === 'out' ? q.captain || (n().siege !== undefined && STREET.say.some((k) => k === q.key)) : whyInside(f.plan, f.war, id) === 'streets' ? q.stage === n().siege!.won : q.camp_ !== 'captain' || q.quarter !== undefined); });
+      const men = alive.filter((e) => { const q = frontSpawn(e.slot?.spawn); return q?.front === id && (n().captain === 'out' ? q.captain || (n().siege !== undefined && STREET.say.some((k) => k === q.key)) : whyInside(f.plan, f.war, id) === 'streets' ? q.stage === n().siege?.won : q.camp_ !== 'captain' || q.quarter !== undefined); });
       // Through the streets: whatever calls more of them is seen to as soon as there is a breath for it.
       const siege = n().siege, town = streetsOf(d); if (siege && town && siege.won !== stage) { stage = siege.won; if (stage) mark(`stage ${stage} ours`); if (o.trace) console.log(`     KILLS ${((a.now - from0) / 60_000).toFixed(2)} stage ${stage} ${kills}`); }
       // They come for what we have just taken: hold it.
