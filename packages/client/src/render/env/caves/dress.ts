@@ -82,7 +82,7 @@ function dressOf(d: DelveDef): Dress {
     if (k < 5) things.push({ make: () => hang(v), x: r.x + Math.sin(b) * r.r * 0.52, z: r.z + Math.cos(b) * r.r * 0.52, yaw: b, hang: true });
   }
   things.push({ make: () => flintHeap(seed), x: heart.x + s * heart.r * 0.55, z: heart.z + c * heart.r * 0.55 }, { make: () => flintHeap(seed + 1), x: heart.x + s * heart.r * 0.5 + c * 1.5, z: heart.z + c * heart.r * 0.5 - s * 1.5 }, low(heart.x + s * heart.r * 0.35 - c, heart.z + c * heart.r * 0.35 + s, seed), low(heart.x + s * heart.r * 0.35 + c * 2.2, heart.z + c * heart.r * 0.35 - s * 2.2, seed + 1), { make: () => picks(seed), x: side.x, z: side.z, yaw: seed }, { make: () => rubble(seed + 7), x: side.x + 1, z: side.z + 1.2, aside: true });
-  return { rock: ROCKS[nature], sun: [1.35, 13], things, rays: [{ x: second.x, z: second.z, s: 1.05 }], pools: p.pool ? [{ id: 'still', x: p.pool.x, z: p.pool.z, r: p.pool.r + 2.4, under: p.pool.under }] : [], beams: [] };
+  return { rock: ROCKS[nature], sun: ROCKS[nature].sun, things, rays: [{ x: second.x, z: second.z, s: 1.05 }], pools: p.pool ? [{ id: 'still', x: p.pool.x, z: p.pool.z, r: p.pool.r + 2.4, under: p.pool.under }] : [], beams: [] };
 }
 const laid = new WeakMap<CaveDef, Dress>();
 export function dressFor(d: CaveDef): Dress {
