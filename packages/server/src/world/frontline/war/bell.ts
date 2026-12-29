@@ -63,7 +63,8 @@ export function tendBells(f: FrontWar, dt: number): void {
     const dx = r.x - e.move.x, dz = r.z - e.move.z, d = Math.hypot(dx, dz);
     if (c && d > 0) { const go = Math.min(d, (RUN * dt) / 1000); c.move.x += (dx / d) * go; c.move.z += (dz / d) * go; c.move.y = zone.collision.height(c.move.x, c.move.z); c.move.yaw = Math.atan2(dx, dz); c.spd = RUN; }
     if (!c && (e as EnemyEntity).threat.entries.size > 0) { if (r.stays) (e as EnemyEntity).march = null; return !r.stays && zone.now < r.until; }
-    if (d > 1.3 && zone.now < r.until) return true;
+    // Two metres from its end a march is over (sim/ai/march.ts), and whoever stands about after it looks for a quarrel.
+    if (d > (c ? 0.6 : r.stays ? 2.3 : 2.6) && zone.now < r.until) return true;
     if (r.stays) { const q = e as EnemyEntity; q.march = null; if (q.state !== 'idle') requestState(q, 'idle'); return false; }
     removeEntity(zone, r.id); return false;
   });

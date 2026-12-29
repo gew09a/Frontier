@@ -19,7 +19,8 @@ it('people run indoors when the bell rings, militia come out of the doors, and n
   m.run.act(f, { t: 'wake', node: d.id, to: 1 }); step(400, true);
   expect(folk.filter((e) => e.march !== null && zone.enemies.has(e.id)).length).toBeGreaterThan(4);
   const militia = here(/^(militia|bell)/); expect(militia.length).toBeGreaterThan(1);
-  step(22_000, true);
+  // Nobody who runs home picks a fight on his doorstep.
+  for (let i = 0; i < 44; i++) { step(500, true); for (const e of folk) if (zone.enemies.has(e.id)) expect(e.threat.entries.size, e.name).toBe(0); }
   expect(here(/^(folk|hand|field|fire|dog)\./)).toEqual([]); expect(leapt).toBe(0);
   for (const e of here(/^(militia|bell)/)) expect(Math.hypot(e.move.x - e.home.x, e.move.z - e.home.z), m.people.frontSpawn(e.slot?.spawn)!.key).toBeLessThan(6);
   // Once more, with soldiers: they are at their posts after a while, and nobody has jumped.
