@@ -1,15 +1,15 @@
 import { ENEMIES } from '@frontier/shared';
-import { greatId } from '@frontier/shared/frontline';
+import { FOR_SO_MANY, greatId, lastId, theDelves } from '@frontier/shared/frontline';
 import { div, h, keepFocusOut } from '../dom.ts';
 import { foeIcon, goodIcon } from '../icons/index.ts';
 import type { Ui } from '../ui.ts';
 import type { TroubleLayer } from './trouble.ts';
 
-/** The great ones that are about, on the map and beside it: where people say they have seen them, not where they are to the metre. */
-const SIZE = 34, BED = 24;
+/** On the map: the great ones that are about, where people say they have seen them and not where they are to the metre; caves, and for how many each is; one's own camp. */
+const SIZE = 34, BED = 24, HOLE = 20;
 const defOf = (id: string): (typeof ENEMIES)[keyof typeof ENEMIES] | undefined => ENEMIES[greatId({ id }) as keyof typeof ENEMIES];
 export function createGreatLayer(ui: Ui, pins: HTMLElement): TroubleLayer {
-  const marks = new Map<string, HTMLElement>(); let bed: HTMLElement | null = null;
+  const marks = new Map<string, HTMLElement>(); let bed: HTMLElement | null = null, holes: { el: HTMLElement; x: number; z: number }[] | null = null;
   return {
     place(toX, toY, inside) {
       const list = ui.g.state.great, mine = ui.g.state.ownCamp;
@@ -17,6 +17,8 @@ export function createGreatLayer(ui: Ui, pins: HTMLElement): TroubleLayer {
         if (!bed) { bed = div('land__mark land__node land__trouble', pins); const art = div(`land__art ${goodIcon('camp_kit')}`, bed), sub = div('land__now', bed); art.style.cssText = `width:${BED}px;height:${BED}px;margin:${-BED / 2}px`; sub.style.left = `${BED / 2 + 2}px`; sub.textContent = 'Your camp'; }
         const x = toX(mine.x), y = toY(mine.z); bed.hidden = !inside(x, y); bed.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
       }
+      if (!holes) { holes = theDelves().map((d) => { const el = div('land__mark land__node', pins), art = div(`land__art ${foeIcon(ENEMIES[lastId(d.nature, d.people) as keyof typeof ENEMIES].id)}`, el), sub = div('land__now', el); art.style.cssText = `width:${HOLE}px;height:${HOLE}px;margin:${-HOLE / 2}px`; sub.style.left = `${HOLE / 2 + 2}px`; sub.textContent = `${d.kind.name}, ${FOR_SO_MANY[d.people]}`; return { el, x: d.plan.mouths[0]!.x, z: d.plan.mouths[0]!.z }; }); }
+      for (const o of holes) { const x = toX(o.x), y = toY(o.z); o.el.hidden = !inside(x, y); o.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
       for (const [id, el] of marks) if (!list.some((g) => g.id === id)) { el.remove(); marks.delete(id); }
       for (const g of list) {
         let el = marks.get(g.id);

@@ -1,6 +1,6 @@
-import { CELL_M, ENEMIES, hashString, kindOfBody, regionAt, type Doing, type EnemyId } from '@frontier/shared';
+import { CELL_M, ENEMIES, hashString, kindOfBody, mulberry32, regionAt, wildGround, type Doing, type EnemyId } from '@frontier/shared';
 import { hideOf } from '@frontier/shared/crafts';
-import { THE_GROUND, TILE_M, isOurs, wildTile, type NodeId, type WildGroup, type WildKind } from '@frontier/shared/frontline';
+import { FRONT_PLAN, THE_GROUND, TILE_M, WILD_KINDS, isOurs, wildTile, type NodeId, type WildGroup, type WildKind } from '@frontier/shared/frontline';
 import { addCellHook, addLife, stir, type CellSpawn } from '../../../sim/regions.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import { isDark } from '../../vale/night.ts';
@@ -42,6 +42,24 @@ function spawnsOf(g: WildGroup): CellSpawn[] {
   }));
 }
 
+/**
+ * At the edge of the firelight: after dark some of what hunts by the portal sits just outside the first camp and looks in. They wait, and go for
+ * nobody who does not come out to them.
+ */
+const EDGE = { from: 16, to: 30, n: 7, ear: 9 } as const;
+let edge: { of: unknown; spawns: CellSpawn[] } | null = null;
+function atTheEdge(): readonly CellSpawn[] {
+  if (edge?.of !== FRONT_PLAN) {
+    const h = FRONT_PLAN.nodes.find((n) => n.ring === 0)!, nature = THE_GROUND.nature(h.x, h.z), who = WILD_KINDS.filter((k) => k.way === 'pack' && k.when !== 'night' && nature !== null && k.in.includes(nature) && kindOfBody(ENEMIES[k.enemy as EnemyId]) === 'pack'), spawns: CellSpawn[] = [], dice = mulberry32(hashString(`edge ${h.id}`));
+    for (let i = 0; i < EDGE.n && who.length > 0; i++) for (let k = 0; k < 14; k++) {
+      const a = ((i + dice() * 0.8) / EDGE.n) * Math.PI * 2, d = h.r + EDGE.from + dice() * (EDGE.to - EDGE.from), x = h.x + Math.sin(a) * d, z = h.z + Math.cos(a) * d; if (!wildGround(x, z) || Math.hypot(x - FRONT_PLAN.portal.x, z - FRONT_PLAN.portal.z) < 45) continue;
+      spawns.push({ key: `edge.${i}`, enemy: who[i % who.length]!.enemy as EnemyId, x, z, roam: 1, level: 11, respawnMs: BACK_MS, ear: EDGE.ear, habit: { doing: 'watch', x: h.banner.x, z: h.banner.z }, ...({ camp: 900_000 + i }) }); break;
+    }
+    edge = { of: FRONT_PLAN, spawns };
+  }
+  return edge.spawns;
+}
+
 // ── Day and night, theirs and ours ──────────────────────────────────────────────
 
 /** Whose ground this is: the nearest place's. Secured, it belongs to beasts and monsters again, and there are more of them. */
@@ -65,7 +83,8 @@ export function settleLife(zone: Zone): void {
   addLife(zone, { id: 'front-wild', cell(cx, cz) {
     const key = `${cx},${cz}`, look = cells.get(key) ?? lookOf(zone, cx, cz), all = groupsIn(cx, cz, look);
     if (zone.players.size > 0) cells.set(key, look);
-    return all.length > 0 ? { spawns: all.flatMap(spawnsOf) } : null;
+    const sitting = look.dark ? atTheEdge().filter((s) => Math.floor(s.x / CELL_M) === cx && Math.floor(s.z / CELL_M) === cz) : [];
+    return all.length + sitting.length > 0 ? { spawns: [...all.flatMap(spawnsOf), ...sitting] } : null;
   } });
   addCellHook(zone, { id: 'front-wild', settle() { /* it has been asked already */ }, leave(_zone, cx, cz) { cells.delete(`${cx},${cz}`); } });
 }

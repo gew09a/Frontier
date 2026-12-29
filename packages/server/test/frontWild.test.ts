@@ -61,6 +61,11 @@ describe('the country', () => {
     let met = 0; for (const s of spots().slice(3, 9)) { g.to(s.x, s.z); g.step(5000); met += g.wild().filter((e) => byNight.has(e.def.id)).length; } expect(met).toBeGreaterThan(6);
     m.night.wallClock.now = () => Date.now();
   }, 120_000);
+  it('sits at the edge of the firelight after dark, and looks in', () => {
+    m.night.wallClock.now = () => MIDNIGHT; const g = game(), h = m.f.FRONT_PLAN.nodes.find((n) => n.ring === 0)!; g.step(6000);
+    const eyes = g.wild(260).filter((e) => { const d = Math.hypot(e.home.x - h.x, e.home.z - h.z); return d > h.r + 10 && d < h.r + 34 && e.slot?.spawn.habit?.doing === 'watch'; }); expect(eyes.length).toBeGreaterThanOrEqual(3); g.step(20_000); for (const e of eyes) expect(e.state, e.def.name).toBe('idle');
+    m.night.wallClock.now = () => NOON; const day = game(); day.step(6000); expect(day.wild(260).some((e) => e.slot?.spawn.habit?.doing === 'watch')).toBe(false); m.night.wallClock.now = () => Date.now();
+  }, 60_000);
   it('goes after its own: a pack beside a herd does not wait for a player to be there to eat', () => {
     m.night.wallClock.now = () => NOON; const g = game(); g.step(100); let hunts = 0;
     for (const s of spots()) { g.to(s.x, s.z); g.step(5000); const pack = g.wild(110).find((e) => m.f.WILD_KINDS.some((k) => k.way === 'pack' && k.enemy === e.def.id)); if (!pack) continue; g.to(pack.home.x + 38, pack.home.z); for (let i = 0; i < 90 && hunts === 0; i++) { g.step(1000); if ([...g.zone.enemies.values()].some((e) => e.ai.state === 'hunt')) hunts++; } if (hunts) break; }
