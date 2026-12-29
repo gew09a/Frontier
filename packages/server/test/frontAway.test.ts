@@ -24,6 +24,11 @@ describe('what somebody reads who has been away', () => {
     expect(l).toHaveLength(AWAY.lines); expect(l[0]).toBe('The Far Shore is ours.'); expect(l.at(-1)).toBe('Underbough is lost.');
     expect(said([line(2, 'wagonLost'), line(1, 'wagonLost')])).toEqual(['2 wagons were lost on the road.']);
   });
+  it('says who stands before the gate now', () => {
+    const w = newWar(FRONT_PLAN, 0, 1); w.nodes['shore.1'].phase = 'front';
+    w.convoys.push({ ...({} as (typeof w.convoys)[number]), id: 1, kind: 'warband', ours: false, hostile: true, halted: true, from: 'shore.3', via: ['shore.1'], count: 6 });
+    expect(whileAway(FRONT_PLAN, [], HOUR, NOW, w)).toEqual([{ text: '6 of them have lit their fires within sight of Gull Stair, and wait.', node: 'shore.1', ago: 0, bad: true }]);
+  });
   it('knows where the front runs', () => {
     const w = newWar(FRONT_PLAN, 0, 1);
     expect(frontRuns(FRONT_PLAN, w)).toBe('The front runs at Threshold.');

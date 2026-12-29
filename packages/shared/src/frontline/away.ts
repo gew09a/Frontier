@@ -31,8 +31,8 @@ export function frontRuns(plan: FrontPlan, w: War): string {
   if (!at.length) return 'There is nobody left to fight next to anything of ours.';
   return at.length > 4 ? `The front runs at ${at.length} places, from ${at[0]} to ${at.at(-1)}.` : `The front runs at ${inARow(at)}.`;
 }
-/** Oldest first. Empty: nothing has happened that he would have to know. */
-export function whileAway(plan: FrontPlan, book: readonly BookLine[], ms: number, now: number): AwayLine[] {
+/** Oldest first, and last whoever has marched up and waits for somebody to be there (WAR.attack.welcome). Empty: nothing has happened that he would have to know. */
+export function whileAway(plan: FrontPlan, book: readonly BookLine[], ms: number, now: number, w?: War): AwayLine[] {
   const since = book.filter((l) => l.at > now - ms && l.at > now - AWAY.days * 86_400_000), out: (AwayLine & { worth: number })[] = [], seen = new Set<string>();
   for (const l of [...since].reverse()) {
     const ago = Math.max(0, now - l.at);
@@ -49,5 +49,6 @@ export function whileAway(plan: FrontPlan, book: readonly BookLine[], ms: number
   }
   const lost = since.filter((l) => l.kind === 'wagonLost');
   if (lost.length) out.push({ text: lost.length === 1 ? 'A wagon was lost on the road.' : `${lost.length} wagons were lost on the road.`, node: null, ago: now - lost.at(-1)!.at, worth: 1, bad: true });
+  for (const c of w?.convoys ?? []) if (c.hostile && c.halted) { const to = c.via.at(-1)!; out.push({ text: `${Math.ceil(c.count)} of them have lit their fires within sight of ${nodeOf(plan, to).name}, and wait.`, node: to, ago: 0, worth: 8, bad: true }); }
   return out.sort((a, b) => b.worth - a.worth || a.ago - b.ago).slice(0, AWAY.lines).sort((a, b) => b.ago - a.ago).map(({ worth: _, ...l }) => l);
 }
