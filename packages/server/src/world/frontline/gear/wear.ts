@@ -11,7 +11,7 @@ import { rareBack } from './marks.ts';
 import { writeMastery } from './mastery.ts';
 
 /**
- * Twelve hours of fighting, and a thing is done (shared/src/frontline/gear/wear.ts). What somebody has fought is counted here
+ * Six hours of fighting, and a thing is done (shared/src/frontline/gear/wear.ts). What somebody has fought is counted here
  * and written onto his gear now and then: every write is a save. Nothing ever comes apart in a fight.
  */
 interface Tally { ms: number; fought: boolean; /** The same time by what was in his hands. */ by: Map<KitId, number> }
@@ -45,13 +45,14 @@ export function runWear(zone: Zone): void {
   for (const p of zone.players.values()) {
     let t = tallies.get(p);
     if (!t) tallies.set(p, t = { ms: 0, fought: true, by: new Map() });
-    if (p.engaged && p.state !== 'dead') {
+    // Not only whoever is being chased: whoever shoots from behind the shield wears his things out as well.
+    if (p.self.combat && p.state !== 'dead') {
       const kit = kitKnown(p.classId, p.build.known);
       t.ms += dt; t.fought = true; t.by.set(kit, (t.by.get(kit) ?? 0) + dt);
       if (t.ms >= WRITE_MS) { writeWear(p, t.ms, false); t.ms = 0; known(zone, p, t); }
       continue;
     }
-    if (!t.fought || p.self.combat || p.state === 'dead') continue;
+    if (!t.fought || p.state === 'dead') continue;
     t.fought = false;
     const due = t.ms >= WORTH_MS;
     if (due || GEAR_SLOTS.some((s) => { const i = p.inv.gear[s]; return i !== null && leftOf(i) <= 0; })) { writeWear(p, due ? t.ms : 0, true); if (due) { t.ms = 0; known(zone, p, t); } }

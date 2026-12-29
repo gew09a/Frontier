@@ -10,6 +10,8 @@ export type CraftClientMsg =
   /** The second world: a mark onto a thing of mine, by its uid, or the one that is on it off again (frontline/gear/marks). */
   | { t: 'craft'; do: 'mark'; npc: number; uid: string; mark: string }
   | { t: 'craft'; do: 'unmark'; npc: number; uid: string }
+  /** The second world: what the places of ours have put by for me (frontline/gear/shares.ts), at a bench. */
+  | { t: 'craft'; do: 'share'; npc: number }
   /** The hide of a beast one has beaten. */
   | { t: 'skin'; id: number };
 

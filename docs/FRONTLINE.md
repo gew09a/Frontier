@@ -86,6 +86,7 @@ What stood in the country before we came. A node names a kind (`place`) and whoe
 | `/war fast 10` | The war's clock runs ten times as fast |
 | `/war alert 60`, `/war raid`, `/war wreck`, `/war attack 8 shore.1`, `/war goods 20`, `/war reset` | Alert of the land one stands in; raiders for a wagon; the wagon in sight is lost as soon as they are at it; a warband; goods; all from the beginning |
 | `/rank 5`, `/kit`, `/arms` | A rank; the crude kit once more; a weapon off the battlefield lies before one |
+| `/marks 3` | Three of every rare thing, what it takes to fix them, and all there is to know of them |
 | `/speed 3`, `/fly`, `/god on`, `/heal` | As in the old world |
 
 How it goes without commands: the outer camps of a node fall, its captain comes out, he falls, F at the banner ground, three waves; then wagons are loaded in the nearest yard of ours, roll along the road, and unpack.
@@ -120,6 +121,22 @@ A map and a list, no code. The Larder, the second land, was made this way.
 5. **Look and test:** `npx vitest run packages/server/test/front`; the walk with `/war before <id>.0` and `/node goto <id>.0`; a party of three with `WORLD=frontline npx tsx tests/bots/frontSolo.ts <id>.0 three`.
 
 Never change the id of a land, a node or a country, or the order of a land's nodes: they stand in saved games.
+
+## Marks, and what land is good for
+
+Strength is gear and ends at 19. What people look for beyond that are **marks**: fifteen of them, one to a piece, in `shared/src/frontline/gear/marks/`.
+
+| | where |
+|---|---|
+| What each does and what it costs (a weapon says how one strikes, a chest how one is struck, boots how one moves; a lining is worn on three pieces and halves one kind of harm) | `list.ts`; a mark is data in the words of the talents (`TalentMod`), for each class |
+| The rare thing it is made of, what people say of it, and its one source: an old beast, captains who fight in one way, somebody who comes with a tear or out of a ruin, a cache | `stuff.ts`; which old beast has what stands in its line in `goods/<land>.ts` (`has`) |
+| Who that is in the lands there are, by name | `where.ts`; it follows from the lists, nobody writes a name down |
+| Putting one on and taking it off: any bench, one rare thing and three of the best stuff; off again only the rare thing comes back, also when the piece is worn through | `server/src/world/frontline/gear/marks.ts` |
+| What somebody knows of them: told by people who have no work for him, and by boards, from rank 3 on, one an hour each; or he has it in his hands | the same; saved beside his mastery as `mark:<id>` 1 or 2 |
+
+**None of them makes anybody stronger.** `WORLD=frontline npx tsx tests/bots/frontMarks.ts` lets somebody fight until he falls, with and without each: alone 0.95 to 1.03 of what he was, three together at most 1.05, five people 0.94 to 1.04. A lining is worth 1.1 to 1.26 where its harm is and 0.93 everywhere else. `packages/server/test/frontMarks.test.ts` holds them to it. **A further mark** is an entry in `list.ts` and one in `stuff.ts`, and a sign in `client/src/render/vfx/data/skills/marks.ts`.
+
+**What land is good for** (`gear/shares.ts`): every place of ours puts four pieces a day by for everybody, of what it lives on, taken at any bench (Trades, Stores). **What wears out:** a made piece lasts six hours of fighting. Measured (`tests/bots/frontUpkeep.ts`): of an hour in which people take a place, 7 to 12 minutes are fighting for each of them; the dead have 20 to 45 pieces an hour on them for him. With a quarter of the time in a fight, three places keep a person in everyday gear.
 
 ## Trouble behind the lines
 

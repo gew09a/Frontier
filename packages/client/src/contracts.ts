@@ -245,6 +245,8 @@ export interface Intents {
   /** At an anvil or bench: have this made of that. `tale`: for whoever asks for it in a quest. */
   craft(what: { npc: number; trade: TradeId; pattern: string; of: string; cut: string; tale?: string }): void;
   takeTrade(npc: number, trade: TradeId): void;
+  /** The second world: what our places have put by for me, at this bench. */
+  takeShares(npc: number): void;
   /** The second world: a mark onto a thing of mine at this bench; null: the one that is on it comes off. */
   mark(npc: number, uid: string, mark: string | null): void;
   leaveTrade(trade: TradeId): void;

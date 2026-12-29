@@ -6,6 +6,9 @@ afterAll(() => { if (before === undefined) delete process.env.WORLD; else proces
 
 import { ABILITIES, AURAS, ENEMIES, FIELDS, GOODS, TALES, isPast, resolveAbility, talentMods, type ClassId, type EnemyDef, type ItemInstance } from '@frontier/shared';
 import { clientMsgSchema } from '@frontier/shared/validation';
+import { CRAFT_NODES, materialOf } from '@frontier/shared/crafts';
+import { SHARE, shareKey, sharesOf } from '@frontier/shared/frontline';
+import { suitCost } from '../../../tests/bots/suits.ts';
 import { BEST_STUFF, FRONT_PLAN, LASTS_MS, MARKS, MARK_LIST, MARK_TAKES, OLD_ONES, PART_SLOTS, RARE, RARES, crudeKit, deedsFor, isCrude, loreOf, markKey, marksWorn, raresOn, whereRare, whoHas, withMark } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { SETS_, lives } from '../../../tests/bots/frontMarks.ts';
@@ -179,6 +182,27 @@ describe('strength', () => {
     const tear = SETS_[3]!, men = SETS_[1]!, k = (set: typeof tear): number => lives('ranger', set, 19, 20, ['night_lining'], 12).done / lives('ranger', set, 19, 20, [], 12).done;
     expect(k(tear)).toBeGreaterThan(1.25); expect(k(men)).toBeLessThan(0.95);
   }, 60_000);
+});
+describe('six from three places', () => {
+  /** 28 hours a week, a quarter of them in a fight (frontUpkeep.ts: 10 to 20 minutes of an hour while a place is taken, more for whoever hunts). */
+  const WEEK = { hours: 28, fights: 0.25 };
+  it('feed themselves with everyday gear, without picking up a thing', () => {
+    const near = FRONT_PLAN.nodes.filter((n) => n.ring > 0).slice(0, 3).map((n) => n.id), need = CLASSES3.reduce((n, c) => n + suitCost(c), 0) / 3 * ((WEEK.hours * WEEK.fights * 3_600_000) / LASTS_MS);
+    // Seven evenings, each time everything that has been put by since the last one.
+    let mine: Record<string, number> = {}, got = 0; const kinds = new Set<string>();
+    for (let day = 0; day < 7; day++) { const now = day * 24 * 3_600_000; for (const s of sharesOf((n) => near.includes(n), mine)) if (s.at <= now) { got += s.n; kinds.add(materialOf(s.id)!.family); mine = { ...mine, [shareKey(s.node)]: now }; } }
+    expect(got).toBe(7 * 3 * SHARE.each); expect(got / need).toBeGreaterThan(0.9); expect(got / need).toBeLessThan(1.6);
+    // One place is not enough for that, and what they do not give lies in the countries round them.
+    expect(got / 3 / need).toBeLessThan(0.6);
+    for (const f of ['metal', 'timber', 'fibre', 'hide']) if (!kinds.has(f)) expect([f, CRAFT_NODES.some((n) => n.material.family === f && ['f_strand', 'f_longgrass', 'f_bellows', 'f_underbough'].includes(n.material.region ?? ''))]).toEqual([f, true]);
+  });
+  it('and is there once a day, at any bench, as long as the place is ours', () => {
+    const none = sharesOf(() => false, {}); expect(none).toEqual([]);
+    const all = sharesOf(() => true, {}); expect(all.length).toBe(FRONT_PLAN.nodes.filter((n) => n.ring > 0).length);
+    // Better stuff from farther away, and never the best.
+    for (const s of all) expect(materialOf(s.id)!.needs).toBeLessThan(13);
+    expect(materialOf(all.find((s) => s.node === 'shore.8')!.id)!.ilvl).toBeGreaterThan(materialOf(all.find((s) => s.node === 'shore.1')!.id)!.ilvl);
+  });
 });
 describe('good gear', () => {
   it('takes no quest away: nobody has outgrown anything over there by being handed a good coat', () => {

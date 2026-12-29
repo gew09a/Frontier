@@ -133,3 +133,4 @@
 .tip__markname { font: 700 15px/1.3 var(--serif); color: var(--mark); }
 @media (max-width: 900px) { .marks { height: auto; } }
 .tip__mark .is-down { color: #ff9a86; }
+.craft__share { margin-bottom: 9px; }

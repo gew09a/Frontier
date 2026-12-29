@@ -2,10 +2,11 @@ import { emptyGear, GEAR_SLOTS, type GearSlot, type ItemInstance, type WornGear 
 import { isCrude } from './crude.ts';
 
 /**
- * Gear wears out, and is made again: that is why iron is worth a road. Only fighting wears it, twelve hours of it; the camp's
+ * Gear wears out, and is made again: that is why iron is worth a road. Only fighting wears it, six hours of it: a week or more of evenings, for
+ * whoever loads wagons, walks and talks is not fighting (measured: ten to twenty minutes of an hour, tests/bots/frontUpkeep.ts). The camp's
  * crude kit never. It never comes apart in a fight, says so long before, and gives a third of its stuff back.
  */
-export const LASTS_MS = 12 * 3_600_000;
+export const LASTS_MS = 6 * 3_600_000;
 /** What is left of it, 1 to 0. `worn`: milliseconds of fighting it has seen. */
 export const leftOf = (i: Pick<ItemInstance, 'worn' | 'rarity' | 'ilvl' | 'made'>): number => (isCrude(i) ? 1 : Math.max(0, 1 - (i.worn ?? 0) / LASTS_MS));
 /** Below these somebody is told. */
