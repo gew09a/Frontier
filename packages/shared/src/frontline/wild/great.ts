@@ -36,7 +36,7 @@ export const GREAT_ONES: readonly GreatOne[] = [
     draft: { name: 'The Ninth Guest', title: 'They Always Lay a Place for Her', kind: 'brute', body: 'wyrm', scale: 0.8, tint: ['#6a1f1c', 0.75], abilities: ['g_breath', 'g_front', 'g_fire_rain', 'g_ring', 'g_long_breath', 'g_call_drakes'], school: 'fire', hide: 'stone' } },
 ];
 /** For 5 to 10 people whose gear is as good as it is: four to six minutes. Nothing about it goes by how many there are (`crowd` is taken off). */
-const GREAT = { tough: 11, fierce: 1.35, leash: 70, back: 24 * 3_600_000 };
+const GREAT = { tough: 5.6, fierce: 0.54, leash: 70, back: 24 * 3_600_000 };
 export const greatId = (g: Pick<GreatOne, 'id'>): FrontFoeId => `front:great_${g.id}`;
 export const GREAT_FOES = Object.fromEntries(GREAT_ONES.map((g) => {
   const { crowd: _, ...e } = enemyFrom('cinderlands', greatId(g), { ...g.draft, rank: 'boss', level: 12, carries: 'none', tough: GREAT.tough, fierce: GREAT.fierce }); void _;
