@@ -100,7 +100,7 @@ kbd { font: inherit; font-size: .86em; padding: .05em .45em; border: 1px solid r
 .gfx select:focus-visible { outline: 2px solid var(--brass); }
 .gfx p { margin: .3rem 0 0; font-size: .8rem; }
 /* In a small window the Play button stands where the note would be: then the choice alone, in the corner. */
-@media (max-width: 1250px) { body:has(.stage__play) .gfx { max-width: 170px; } body:has(.stage__play) .gfx p { display: none; } }
+@media (max-width: 1420px) { body:has(.stage__play) .gfx { max-width: 170px; } body:has(.stage__play) .gfx p { display: none; } }
 .rescue {
   position: absolute; left: 50%; top: 4.2rem; translate: -50% 0; z-index: 60; width: min(31rem, 90vw); padding: .8rem 1rem; pointer-events: auto;
   font: 500 .95rem/1.4 var(--text); color: var(--cream); background: rgb(20 14 10 / .92); border-left: 3px solid var(--brass); border-radius: 3px;
