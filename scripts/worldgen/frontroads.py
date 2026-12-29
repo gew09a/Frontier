@@ -245,6 +245,7 @@ def roads(m, say):
         k = np.hypot(X - mx, Z - mz) - room
         h[win] += (float(np.median(H_[k < 0])) - H_) * smooth(14, 0, k) * smooth(1, 6, d_road[win])
         marks[id_] = (mx, mz, round(float(np.arctan2(x - mx, z - mz)), 2))
+    from frontline import no_traps
     from native import reach as walk
     feet = walk(h, inland < 2, CELL, (int((HOME[1] - X0) / CELL), int((HOME[2] - Z0) / CELL)), 0.7) > 0
     posts = pickets(h, lines, ways, d_road, np.minimum(dry, 1e3), outside, marks, feet & (calm < 0.3))
@@ -254,6 +255,7 @@ def roads(m, say):
         h[win] += (float(np.median(h[win][d < 0])) - h[win]) * smooth(18, 1, d) * smooth(2, 9, d_road[win])
     say(len(posts), 'pickets')
     h = spine(h, m['core'], d_road, inland)
+    h = no_traps(h)
     narrows = gaps(h, m['core'])
     for n in narrows:
         print(f"  narrow {n['id']}: {n['long']:.0f} m")

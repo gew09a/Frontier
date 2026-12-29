@@ -24,7 +24,7 @@ beforeEach(() => { setGraphics('auto'); });
 describe('how much of the picture a machine is asked for', () => {
   it('is everything unless somebody has chosen: Auto limits nothing', () => {
     expect([OPENED, graphicsNow(), PLAIN]).toEqual(['auto', 'auto', false]);
-    expect(GRAPHICS.auto).toEqual({ sharp: Infinity, smooth: true, shadows: true, finish: true, detail: 3, blades: 1, sight: Infinity, air: true, fps: 0, poses: 1, hudMs: 0 });
+    expect(GRAPHICS.auto).toEqual({ sharp: Infinity, smooth: true, shadows: true, finish: true, detail: 3, blades: 1, sight: Infinity, air: true, fps: 0, poses: 1, afar: Infinity, hudMs: 0 });
     for (const high of [0, 40, 900]) expect(sightFrom(GRAPHICS.auto, high)).toBe(Infinity);
     // The four steps adaptive.ts chooses from are the ones there were.
     expect(FINESSE.map((f) => [f.cards, f.groves, f.reach, f.trees[1]])).toEqual([[430, 1700, 64, 1], [590, 2300, 74, 1], [760, 3000, 88, 1], [1800, 4400, 192, 2]]);
@@ -32,7 +32,7 @@ describe('how much of the picture a machine is asked for', () => {
   it('gets less from step to step, never more', () => {
     const { auto, low, potato } = GRAPHICS;
     for (const [more, less] of [[auto, low], [low, potato]] as const) {
-      expect(less.sharp).toBeLessThan(more.sharp); expect(less.detail).toBeLessThanOrEqual(more.detail); expect(less.blades).toBeLessThan(more.blades); expect(less.sight).toBeLessThanOrEqual(more.sight); expect(less.poses).toBeLessThan(more.poses);
+      expect(less.sharp).toBeLessThan(more.sharp); expect(less.detail).toBeLessThanOrEqual(more.detail); expect(less.blades).toBeLessThan(more.blades); expect(less.sight).toBeLessThanOrEqual(more.sight); expect(less.poses).toBeLessThan(more.poses); expect(less.afar).toBeLessThan(more.afar);
       for (const k of ['smooth', 'shadows', 'finish', 'air'] as const) if (!more[k]) expect(less[k], k).toBe(false);
     }
     expect([potato.shadows, potato.finish, potato.air, potato.smooth, potato.blades, potato.fps]).toEqual([false, false, false, false, 0, 30]);

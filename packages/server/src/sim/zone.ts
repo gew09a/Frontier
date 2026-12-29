@@ -82,6 +82,8 @@ export interface Zone {
   grid: EntityGrid;
   /** `entities` as a plain list, for those who look at everyone. Null after someone came or went. */
   roster: Entity[] | null;
+  /** The step in which somebody last came into it. */
+  cameAt: number;
   slots: SpawnSlot[];
   events: ZoneEvent[];
   /** Projectiles in flight and blows being wound up. */
@@ -145,7 +147,7 @@ export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: nu
   return {
     // Indoors nobody scrambles anywhere: enemies take the stairs like everybody else.
     key, def, collision, scramble: def.storey !== undefined || def.floors ? collision : { ...collision, climb: Infinity }, wings: withoutWalls(collision), entities, players: new Map(), enemies, npcs: new Map(), awake: big ? new Map() : enemies, lively: big ? new Map() : entities,
-    grid: createEntityGrid(def.makeCollision ? LAND_GRID : undefined), roster: null, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [], fields: [], companions: new Set(),
+    grid: createEntityGrid(def.makeCollision ? LAND_GRID : undefined), roster: null, cameAt: 0, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [], fields: [], companions: new Set(),
     safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, dungeon: null, realm: null, finds: null, life: null, towns: null, war: null, front: null, land: def.makeCollision ? collision as LandCollision : null, underland: def.underland?.() ?? null, coach: null, delves: false, sleeps: false, departures: [], faults: [], broken: new Set(),
     rng, nextId, tick: 0, now, lateMs: 0,
   };
@@ -170,7 +172,7 @@ export function around(zone: Zone, x: number, z: number, r: number, out: Entity[
 }
 
 export function addEntity(zone: Zone, e: Entity): void {
-  zone.roster = null;
+  zone.roster = null; zone.cameAt = zone.tick;
   zone.entities.set(e.id, e);
   if (e.kind === 'player') { zone.players.set(e.id, e); e.zoneId = zone.def.id; e.zoneKey = zone.key; }
   else if (e.kind === 'enemy') { zone.enemies.set(e.id, e); bornWith(zone, e); }

@@ -8,7 +8,7 @@ import type { Marvel } from '../env/continent/marvels.ts';
  * there: something to look at from the first evening on. A torn root of rock below, a shelf with a little grass on it, a crest with snow, and
  * what broke off and did not fall either. One mesh, drawn once; it wears the land's own air.
  */
-export const ALOFT = { x: 1420, z: -210, /** How high the shelf lies. */ y: 470, r: 215 } as const;
+export const ALOFT = { x: 2520, z: -340, /** How high the shelf lies. */ y: 770, r: 215, /** So many times as large as it was modelled: it has to be seen from the portal, five kilometres off. */ grow: 1.75 } as const;
 const AROUND = 168, RINGS = 46;
 
 const cell = (x: number, y: number, z: number): number => { let h = Math.imul(x, 0x9e3779b1) ^ Math.imul(y, 0x2c1b3c6d) ^ Math.imul(z, 0x85ebca77); h = Math.imul(h ^ (h >>> 15), 0x297a2d39); h = Math.imul(h ^ (h >>> 12), 0x2c1b3c6d); return ((h ^ (h >>> 15)) >>> 0) / 2147483648 - 1; };
@@ -58,6 +58,6 @@ export function createAloft(): Marvel {
   }
   ball.dispose();
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(paint, 3)); g.setIndex(index); g.computeVertexNormals(); g.computeBoundingSphere();
-  const m = createWorldMaterial({ key: 'aloft', surfaced: false }), mesh = new THREE.Mesh(g, m); mesh.name = 'aloft'; mesh.position.set(ALOFT.x, ALOFT.y, ALOFT.z); mesh.updateMatrix(); mesh.matrixAutoUpdate = false;
+  const m = createWorldMaterial({ key: 'aloft', surfaced: false }), mesh = new THREE.Mesh(g, m); mesh.name = 'aloft'; mesh.position.set(ALOFT.x, ALOFT.y, ALOFT.z); mesh.scale.setScalar(ALOFT.grow); mesh.updateMatrix(); mesh.matrixAutoUpdate = false;
   return { id: 'aloft', object: mesh, dispose() { g.dispose(); m.dispose(); } };
 }

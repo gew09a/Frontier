@@ -24,6 +24,8 @@ const STILL_NEAR_M = 13, STILL_FAR_M = 17;
 const SPEECH_MS = 4200;
 /** So many names of people, and of enemies nobody is fighting, can be told apart on a screen: with more of them only the nearest have one. */
 const MOST_FRIENDS = 14, MOST_FOES = 18;
+/** And so many of those who are after me: from the second dozen on only the nearest, or one sees names instead of enemies. */
+const MOST_AFTER_ME = 12;
 const FRIEND_NEAR_M = 22, FRIEND_FAR_M = 42;
 /** Effects worth a mark over the head: they change what the enemy can do, or are mine to refresh. */
 const MARKS = 3;
@@ -88,7 +90,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
   /** With friends around, "it is after me" deserves a mark. Alone, everything is after me. */
   const company = flagOf(layer, 'has-company');
   let frame = 0;
-  const friends = createThinning(MOST_FRIENDS, FRIEND_FAR_M), foes = createThinning(MOST_FOES, FOE_FAR_M);
+  const friends = createThinning(MOST_FRIENDS, FRIEND_FAR_M), foes = createThinning(MOST_FOES, FOE_FAR_M), after = createThinning(MOST_AFTER_ME, FOE_FAR_M, 0.02);
   const inParty = (id: number): boolean => state.party?.members.some((m) => m.id === id) ?? false;
 
   const make = (): Plate => {
@@ -278,7 +280,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
       if (me) {
         company(hasCompany(state));
         findBoss();
-        friends.begin(); foes.begin();
+        friends.begin(); foes.begin(); after.begin();
         for (const e of state.entities.values()) {
           if (!wanted(e)) continue;
           const dist = Math.hypot(e.x - me.x, e.z - me.z);
@@ -286,8 +288,11 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
           // Whoever is after me or mine, or whom I have in mind, is not thinned out, and not counted.
           const kept = isTarget || state.hoverId === e.id || (e.hostile ? e.target !== null && (e.target === me.id || inParty(e.target)) : inParty(e.id));
           if (!kept && e.state !== 'dead' && (e.hostile || e.kind === 'player')) (e.hostile ? foes : friends).count(dist);
+          // Whoever is about to strike me keeps his name whatever comes; of the others who are after me or mine the nearest do.
+          const many = kept && !isTarget && state.hoverId !== e.id && e.hostile && e.state !== 'dead' && !(e.cast !== null && e.cast.target === me.id);
+          if (many) after.count(dist);
           // What I came for shows from across the town.
-          const sign = signOf(e), fade = isTarget ? 1 : kept && (e.hostile || e.kind === 'player') ? plateFade(dist, FOE_NEAR_M, FOE_FAR_M) : sign && sign !== 'bank' && sign !== 'hand' ? plateFade(dist, 45, 65) : e.hostile && e.state !== 'dead' ? (ENEMIES[e.def as EnemyId]?.still ? plateFade(dist, STILL_NEAR_M, STILL_FAR_M) : plateFade(dist, FOE_NEAR_M * foes.share, FOE_FAR_M * foes.share)) : e.kind === 'player' ? plateFade(dist, FRIEND_NEAR_M * friends.share, FRIEND_FAR_M * friends.share) : plateFade(dist);
+          const sign = signOf(e), fade = isTarget ? 1 : kept && (e.hostile || e.kind === 'player') ? plateFade(dist, FOE_NEAR_M * (many ? after.share : 1), FOE_FAR_M * (many ? after.share : 1)) : sign && sign !== 'bank' && sign !== 'hand' ? plateFade(dist, 45, 65) : e.hostile && e.state !== 'dead' ? (ENEMIES[e.def as EnemyId]?.still ? plateFade(dist, STILL_NEAR_M, STILL_FAR_M) : plateFade(dist, FOE_NEAR_M * foes.share, FOE_FAR_M * foes.share)) : e.kind === 'player' ? plateFade(dist, FRIEND_NEAR_M * friends.share, FRIEND_FAR_M * friends.share) : plateFade(dist);
           if (fade <= 0 || !sight(e)) continue;
           const dead = e.state === 'dead';
           if (!ui.g.project(e.x, e.y + (dead ? 0.9 : (e.view?.height ?? 1.9) + HEADROOM), e.z, at)) continue;
@@ -307,7 +312,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
           p.alpha((Math.round(fade * 20) / 20).toString());
         }
       }
-      friends.end(dt); foes.end(dt);
+      friends.end(dt); foes.end(dt); after.end(dt);
       for (const [id, p] of live) if (p.seen !== frame) drop(id, p);
       sortPlates(order);
       stackPlates(order);

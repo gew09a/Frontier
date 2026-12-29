@@ -33,11 +33,14 @@ export function spendOn(inv: InventoryState, coins: number, bill: Goods): Invent
   return changePurse(kept ? { ...rest, kept } : rest, coins, Object.fromEntries(Object.entries(bill).map(([id, n]) => [id, -n])));
 }
 
+/** Setting up a camp with the kit: whoever does it says so here (frontline/wild/camp.ts), since every part of the game asks this file. */
+export const ON_PITCH: ((zone: Zone, p: PlayerEntity) => void)[] = [];
 /** Eat or drink. Checked here in full; the client only knows when the button would do nothing. */
 export function consumeGood(zone: Zone, p: PlayerEntity, id: string, at: number): void {
   const def = Object.hasOwn(GOODS, id) ? GOODS[id]! : null;
   if (!def?.effect || p.state === 'dead' || def.kind === 'junk' || def.kind === 'material' || def.kind === 'recipe' || def.kind === 'rare') return;
   if (def.kind === 'horse') return callHorse(zone, p, def, at);
+  if (def.kind === 'camp') { if (goodsOf(p.inv, id) > 0) for (const pitch of ON_PITCH) pitch(zone, p); return; }
   if (goodsOf(p.inv, id) < 1) return refuse(p, `You have no ${def.name} left.`);
   if (p.level < def.minLevel) return refuse(p, `You need to be level ${def.minLevel} for that.`);
   const wait = GOOD_COOLDOWN[def.kind];

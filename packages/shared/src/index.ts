@@ -9,6 +9,7 @@ export * from './walk.ts';
 export * from './flight.ts';
 export * from './diving.ts';
 export * from './pace.ts';
+export * from './poses.ts';
 export * from './zones.ts';
 export * from './combat.ts';
 export { xpToNext } from './ladder.ts';
