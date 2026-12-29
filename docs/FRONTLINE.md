@@ -204,7 +204,7 @@ There is no level, no rank and no experience here, not in the rules, not on the 
 | Whoever was here while there were ranks | migration 505 and `server/.../gear/before.ts`: he begins with the four, and what can still be read off him counts |
 | On the page | the book of abilities (P: who has it, where, how far one is), the page behind the talents (N), `client/src/ui/frontline/{whence,firsts,lesson}.ts` |
 
-Reckoned for one who goes for whatever is nearest: the first ability after 3.1 to 3.4 hours, all of them after 40 to 48, fifteen points after 46 to 50, about one in three hours and never more than ten without one. Nobody has played that yet.
+Reckoned for one who goes for whatever is nearest: the first ability after 3.1 to 3.4 hours, all of them after 40 to 48, fifteen points after 47 to 50, about one in three hours and never more than ten without one. Nobody has played that yet.
 
 **A teacher never asks for a number of dead.** `tests/bots/frontHunt.ts` measured why: in crude things, with the four abilities and alone, any class kills about two hundred beasts an hour, and twenty of us together a thousand of theirs. So a lesson asks for one of these:
 
