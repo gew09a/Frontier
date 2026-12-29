@@ -20,6 +20,7 @@ export interface Eater { /** Sits on a horse already. */ riding?: boolean; level
 /** Why this cannot be eaten or drunk now. The server has the last word; this one is quicker. */
 export function useRefusal(d: GoodDef, me: Eater): string | null {
   if (d.kind === 'recipe') return 'You know it by heart. Make it where your trade is worked';
+  if (d.kind === 'rare') return 'A mark is made of it, at any bench';
   if (!d.effect) return 'Nobody eats that. Merchants pay for it';
   if (me.level < d.minLevel) return `${d.name} is for level ${d.minLevel} and up`;
   if (d.kind === 'horse') return me.combat && !me.riding ? 'Not with that on your heels' : null;
@@ -35,4 +36,4 @@ export function goodLine(d: GoodDef): string {
   return e?.t === 'ride' ? `${Math.round((RIDE.pace - 1) * 100)}% faster than on foot` : e?.t === 'heal' ? `Heals ${Math.round(e.share * 100)}% at once` : e?.t === 'eat' ? `Heals ${Math.round(e.share * 100)}% over ${Math.round(AURAS.eating!.durationMs / 1000)} sec` : d.desc.replace(/\.$/, '');
 }
 
-export const KIND_NAMES = { horse: 'Horse', food: 'Food', potion: 'Draught', junk: 'Odds and ends', material: 'Material', recipe: 'Recipe' } as const;
+export const KIND_NAMES = { horse: 'Horse', food: 'Food', potion: 'Draught', junk: 'Odds and ends', material: 'Material', recipe: 'Recipe', rare: 'Rare thing, for a mark' } as const;

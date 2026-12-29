@@ -7,6 +7,7 @@ import { recalcStats } from '../../../sim/combat/progression.ts';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import { changePurse } from '../../purse.ts';
+import { rareBack } from './marks.ts';
 import { writeMastery } from './mastery.ts';
 
 /**
@@ -26,7 +27,7 @@ export function writeWear(p: PlayerEntity, ms: number, whole: boolean): void {
   if (ms <= 0 && gone.length === 0) return;
   const back: Record<string, number> = {};
   for (const g of gone) {
-    for (const [id, n] of Object.entries(scrapsOf(g.item))) back[id] = (back[id] ?? 0) + n;
+    for (const [id, n] of [...Object.entries(scrapsOf(g.item)), ...(g.item.mark ? Object.entries(rareBack(g.item.mark)) : [])]) back[id] = (back[id] ?? 0) + n;
     // Nobody stands there with empty hands: the camp's own is never far.
     if (!(g.place === 'offhand' && gear.mainhand?.slot === 'twohand')) gear[g.place] = crudeFor(p.classId, g.place, randomUUID);
   }

@@ -10,13 +10,15 @@ import type { Part, Ui } from '../ui.ts';
 import type { Dialog } from './dialog.ts';
 import { tipCoins } from './goods.ts';
 import { createItemCell, itemTip, verdictFor, type ItemCell } from './items.ts';
+import { createMarksPage } from './marks.ts';
 
 /**
  * The window of a trade: on the left what can be made, in the middle of what and to what purpose, on the right the thing itself, as
  * it will be, against what one wears. Opened at an anvil or a bench; with K anywhere, to think it over. The second page is the stores.
  */
 export interface CraftWindow extends Part, Dialog { toggle(): void; /** The stores, from the bag. */ stores(): void }
-type Page = TradeId | 'stores';
+type Page = TradeId | 'stores' | 'marks';
+const isTrade = (p: Page): p is TradeId => p !== 'stores' && p !== 'marks';
 const HAND = AT_HOME ? 'hand' : 'rank';
 const FEW_CUTS = 3, MADE_MS = 9000;
 
@@ -50,7 +52,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
 
   const near = (t: TradeId): number | null => { const me = state.me; if (!me) return null; for (const e of state.entities.values()) if ((AT_HOME ? e.meta.station === t : e.meta.station !== undefined) && Math.hypot(e.x - me.x, e.z - me.z) <= WORK_REACH + 0.3) return e.id; return null; };
   const cells: ItemCell[] = [];
-  const cell = (i: number): ItemCell => cells[i] ??= ((): ItemCell => { const c = createItemCell(ui, list, null, 'right', () => 'Click to look at it'); c.el.addEventListener('click', () => { if (page !== 'stores' && c.el.dataset.pattern) { chosen[page] = { ...chosen[page], pattern: c.el.dataset.pattern }; delete chosen[page]!.cut; dirty = true; } }); return c; })();
+  const cell = (i: number): ItemCell => cells[i] ??= ((): ItemCell => { const c = createItemCell(ui, list, null, 'right', () => 'Click to look at it'); c.el.addEventListener('click', () => { if (isTrade(page) && c.el.dataset.pattern) { chosen[page] = { ...chosen[page], pattern: c.el.dataset.pattern }; delete chosen[page]!.cut; dirty = true; } }); return c; })();
 
   /** Nobody has pointed at anything yet: the first thing I could make here and now that beats what I wear, else that would. */
   const worthIt = (t: TradeId, all: readonly PatternDef[], hand: number): PatternDef => {
@@ -65,7 +67,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
     return { p, m, cut: usable.find((x) => x.id === had.cut) ?? likelyCut(p, m, Math.max(1, hand), state.inv ?? null, cls), order: wanted };
   };
   const doIt = (): void => {
-    if (page === 'stores' || performance.now() - sent < 400) return;
+    if (!isTrade(page) || performance.now() - sent < 400) return;
     const t = page, { p, m, cut, order: o } = pickOf(t), here = near(t), plan = planFor(t);
     if (plan.why || here === null) { ui.g.bus.emit({ e: 'local:notice', text: plan.words || `Step up to ${TRADES[t].place}`, kind: 'error' }); return; }
     sent = begun = performance.now(); waits = o ? o.goal.who.split(',')[0]! : null; last = null; dirty = true; ui.tips.hide();
@@ -73,12 +75,14 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
   };
   make.addEventListener('click', doIt);
   const planFor = (t: TradeId) => { const { p, m, cut, order: o } = pickOf(t); return planOf(p, m, cut, { crafts: state.crafts, inv: state.inv ?? null, name: state.me?.name ?? '', near: near(t) !== null, room: INVENTORY_SIZE - (state.inv?.bag.length ?? 0) }, !!o); };
-  lay.addEventListener('click', () => { if (page === 'stores') return; if (lay.dataset.sure !== 'yes') { lay.dataset.sure = 'yes'; lay.textContent = 'Nothing you know is lost. Lay it down?'; return; } intents.leaveTrade(page); });
+  lay.addEventListener('click', () => { if (!isTrade(page)) return; if (lay.dataset.sure !== 'yes') { lay.dataset.sure = 'yes'; lay.textContent = 'Nothing you know is lost. Lay it down?'; return; } intents.leaveTrade(page); });
 
   // ── Pages ──
+  /** The second world: what is marked on gear. One bench does for that as for every trade. */
+  const marks = AT_HOME ? null : createMarksPage(ui, win.body, () => near('smith'), atWork, () => { sent = begun = performance.now(); dirty = true; });
   const drawTabs = (): void => {
-    const mine = state.crafts.now, all: Page[] = [...new Set<Page>([...mine, ...(page === 'stores' ? [] : [page]), 'stores'])];
-    tabs.replaceChildren(...all.map((x) => { const b = h('button', `pick ${x === page ? 'is-on' : ''}`, null, { type: 'button', tabindex: '-1', text: x === 'stores' ? 'Stores' : `${TRADES[x].name}${mine.includes(x) && AT_HOME ? `, ${handIn(state.crafts, x)}` : ''}` }); keepFocusOut(b); b.addEventListener('click', () => { page = x; dirty = true; }); return b; }));
+    const mine = state.crafts.now, all: Page[] = [...new Set<Page>([...mine, ...(isTrade(page) ? [page] : []), ...(AT_HOME ? [] : ['marks' as const]), 'stores'])];
+    tabs.replaceChildren(...all.map((x) => { const b = h('button', `pick ${x === page ? 'is-on' : ''}`, null, { type: 'button', tabindex: '-1', text: x === 'stores' ? 'Stores' : x === 'marks' ? 'Marks' : `${TRADES[x].name}${mine.includes(x) && AT_HOME ? `, ${handIn(state.crafts, x)}` : ''}` }); keepFocusOut(b); b.addEventListener('click', () => { page = x; dirty = true; }); return b; }));
   };
   const drawOrder = (t: TradeId): void => {
     const open = ordersFor(state.tales, t), o = open[0];
@@ -169,14 +173,16 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
   const open = (p: Page, npc: number | null): void => { page = p; at = npc; dirty = true; ui.windows.toggle('craft', true); };
   ui.on('local:workshop', ({ npc, trade }) => { const o = ordersFor(state.tales, trade)[0]; forOrder = o && state.crafts.now.includes(trade) ? o.tale : null; open(trade, npc); });
   for (const e of ['local:crafts', 'local:inventory', 'local:tales', 'level'] as const) ui.on(e, () => { dirty = true; });
-  ui.on('local:crafts', () => { const o = page !== 'stores' && forOrder === null && state.crafts.now.includes(page) && state.crafts.trades[page] === 0 ? ordersFor(state.tales, page)[0] : undefined; if (o) forOrder = o.tale; });
+  ui.on('local:crafts', () => { const o = isTrade(page) && forOrder === null && state.crafts.now.includes(page) && state.crafts.trades[page] === 0 ? ordersFor(state.tales, page)[0] : undefined; if (o) forOrder = o.tale; });
+  ui.on('marked', () => { begun = -1e9; dirty = true; });
+  ui.on('local:mark', ({ id }) => { marks?.show(id); open('marks', null); });
   ui.on('crafted', (ev) => { begun = -1e9; last = { uid: ev.item.uid, to: ev.tale === undefined ? null : waits ?? 'them', until: performance.now() + MADE_MS }; dirty = true; if (ev.tale) forOrder = null; if (win.open && !ui.calm) animate(shown, [{ filter: 'brightness(1.8)' }, { filter: 'none' }], 520); });
 
   let stood = false, busy = false, ran = false;
   return {
     get open() { return win.open; },
     pick() { return false; },
-    act() { if (page !== 'stores' && state.crafts.now.includes(page)) doIt(); else if (page !== 'stores' && at !== null && !learn.hidden) learn.querySelector('button')?.click(); },
+    act() { if (page === 'marks') marks?.act(); else if (isTrade(page) && state.crafts.now.includes(page)) doIt(); else if (isTrade(page) && at !== null && !learn.hidden) learn.querySelector('button')?.click(); },
     toggle() { if (win.open) { ui.windows.toggle('craft', false); return; } open(state.crafts.now.find((t) => near(t) !== null) ?? state.crafts.now[0] ?? 'stores', null); },
     stores() { open('stores', null); },
     update() {
@@ -184,14 +190,14 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
       // Walked away from whoever let me in: the page stays, the leave to begin does not.
       if (at !== null) { const e = state.entities.get(at), me = state.me; if (!e || !me || Math.hypot(e.x - me.x, e.z - me.z) > 8) { ui.windows.toggle('craft', false); return; } }
       if (state.self?.combat && state.me?.state === 'combat') { ui.windows.toggle('craft', false); return; }
-      if (page !== 'stores') { const here = near(page) !== null, b = atWork(), c = state.cast !== null; if (c !== ran) { ran = c; dirty = true; } if (here !== stood || b !== busy) { stood = here; busy = b; dirty = true; } }
+      if (page !== 'stores') { const here = near(isTrade(page) ? page : 'smith') !== null, b = atWork(), c = state.cast !== null; if (c !== ran) { ran = c; dirty = true; } if (here !== stood || b !== busy) { stood = here; busy = b; dirty = true; } }
       if (last && performance.now() > last.until) { last = null; dirty = true; }
       if (!dirty) return;
       dirty = false;
-      const t = page === 'stores' ? null : page, mine = t !== null && state.crafts.now.includes(t);
-      win.setTitle(t ? TRADES[t].name : 'Stores');
-      drawTabs(); order.hidden = true; learn.hidden = t === null || mine; work.hidden = !mine; store.hidden = t !== null;
-      if (t === null) drawStore(); else { drawOrder(t); if (mine) drawWork(t); else drawLearn(t); }
+      const t = isTrade(page) ? page : null, mine = t !== null && state.crafts.now.includes(t);
+      win.setTitle(t ? TRADES[t].name : page === 'marks' ? 'Marks' : 'Stores');
+      drawTabs(); order.hidden = true; learn.hidden = t === null || mine; work.hidden = !mine; store.hidden = page !== 'stores'; if (marks) marks.el.hidden = page !== 'marks';
+      if (page === 'marks') marks?.draw(); else if (t === null) drawStore(); else { drawOrder(t); if (mine) drawWork(t); else drawLearn(t); }
     },
   };
 }

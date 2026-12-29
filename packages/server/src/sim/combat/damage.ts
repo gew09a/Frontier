@@ -1,7 +1,7 @@
 import { CLASSES, THREAT_PER_HEAL, WEAK_BELOW, rollDamage, rollHeal, talentMods, type School } from '@frontier/shared';
 import { strikeMult } from '../../world/modifiers.ts';
 import { shaken } from '../../world/riding.ts';
-import type { Entity, PlayerEntity } from '../entities.ts';
+import { traitsOf, type Entity, type PlayerEntity } from '../entities.ts';
 import { emitAt, type Zone } from '../zone.ts';
 import { absorb, applyAura, removeAuras } from './auras.ts';
 import { die } from './death.ts';
@@ -41,8 +41,8 @@ function sharpened(by: Attacker, dst: Entity): number {
 
 /** What the victim's talents make of it: a factor on what arrives. */
 function hardened(p: PlayerEntity, school: School): number {
-  const t = talentMods(p.talents).self;
-  return Math.max(0.2, 1 + t.taken + (school === 'physical' ? t.takenPhysical : t.takenMagic) + (p.hp < p.stats.maxHp * WEAK_BELOW ? t.takenWeak : 0));
+  const t = talentMods(traitsOf(p)).self;
+  return Math.max(0.2, 1 + t.taken + (school === 'physical' ? t.takenPhysical : t.takenMagic) + (school === 'fire' ? t.takenFire : school === 'shadow' ? t.takenShadow : 0) + (p.hp < p.stats.maxHp * WEAK_BELOW ? t.takenWeak : 0));
 }
 
 /** The only place hit points go down. Returns what the blow did, what a ward swallowed included. */
@@ -54,7 +54,7 @@ export function damage(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec):
     emitAt(zone, { ...event, amt: 0, crit: false, immune: true }, x, z);
     return 0;
   }
-  const guard = dst.kind === 'player' && spec.kind !== 'dot' ? talentMods(dst.talents).self : null;
+  const guard = dst.kind === 'player' && spec.kind !== 'dot' ? talentMods(traitsOf(dst)).self : null;
   if (guard && spec.kind === 'auto' && guard.dodge > 0 && zone.rng() < guard.dodge) {
     dst.lastCombatAt = zone.now;
     emitAt(zone, { ...event, amt: 0, crit: false, how: 'dodge' }, x, z);
@@ -93,7 +93,7 @@ export function damage(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec):
     if (dst.casting?.def.breaksOnDamage) stopCasting(zone, dst, 'interrupted', by.id);
     if (dst.mount !== null && amount > 0) shaken(zone, dst, spec.kind !== 'dot');
     const own = CLASSES[dst.classId].resource.fromDamageTaken;
-    if (own) gainResource(dst, ((own + talentMods(dst.talents).self.gainWhenHurt) * Math.min(rolled.amount, dst.stats.maxHp)) / dst.stats.maxHp);
+    if (own) gainResource(dst, ((own + talentMods(traitsOf(dst)).self.gainWhenHurt) * Math.min(rolled.amount, dst.stats.maxHp)) / dst.stats.maxHp);
   }
   // Some in a dungeon go down on their knees first.
   if (dst.hp <= 0 && !(dst.kind === 'enemy' && zone.dungeon?.holdsOn(dst))) die(zone, dst, by.id); else feelHurt(zone, dst);

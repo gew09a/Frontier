@@ -1,5 +1,5 @@
 import { MOUTH_REACH, UNDER_M, joined, sheetOf, theMouths, trueDx, trueX, CLASSES, DIVING, INTERP_DELAY_MS, LEVEL_M, RANGE_TOLERANCE, SWIM_DEPTH, WEAK_BELOW, apart, lineOfSightBlocked, talentMods, type TargetState } from '@frontier/shared';
-import { isAloft, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
+import { isAloft, traitsOf, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
 import { around, type Zone } from '../zone.ts';
 import { PLAIN_ATTACKER, type Attacker } from './model.ts';
 
@@ -64,7 +64,7 @@ export function hadInSight(zone: Zone, p: PlayerEntity, target: Entity): boolean
 export const crowdFactor = (e: Entity, share: number): number => (e.kind === 'enemy' && e.def.crowd !== undefined ? 1 + e.def.crowd * share * Math.max(0, e.credit.size - 1) : 1);
 
 export function snapshotAttacker(e: Entity): Attacker {
-  const talents = e.kind === 'player' ? talentMods(e.talents).self : null;
+  const talents = e.kind === 'player' ? talentMods(traitsOf(e)).self : null;
   return {
     ...PLAIN_ATTACKER, owner: e.id, build: e.kind === 'player' ? e.build : null,
     // Guards fight on the players' side.
