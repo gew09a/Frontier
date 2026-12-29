@@ -12,6 +12,11 @@ export const SHORE_GOODS: LandGoods = {
     { id: 'nobodys_bear', in: 'f_underbough', has: 'bread_paw', draft: { name: 'Nobody\'s Bear', title: 'They Leave Bread Out for It', kind: 'brute', rank: 'elite', body: 'bear', scale: 1.45, tint: ['#3f4a34', 0.5], abilities: ['e_maul_swipe', 'e_ground_slam'] } },
     { id: 'last_ledge', in: 'f_shoulder', has: 'ledge_claw', draft: { name: 'Last Ledge', title: 'There Were Two of Them', kind: 'swift', rank: 'elite', body: 'gloam_stalker', scale: 1.4, tint: ['#c4ccd6', 0.5], abilities: ['e_pounce', 'e_rend', 'e_maul_swipe'] } },
     { id: 'ninth_hound', in: 'f_seat', has: 'ninth_ear', draft: { name: 'The Ninth Hound', title: 'It Did Not Come When Called', kind: 'swift', rank: 'elite', body: 'greymaw', scale: 1.4, tint: ['#6b1f1c', 0.45], abilities: ['e_pounce', 'e_maul_swipe', 'e_hamstring'] } },
+    { id: 'fullstop', in: 'f_teeth', has: 'split_tusk', draft: { name: 'Fullstop', title: 'Nobody Has Finished Telling It', kind: 'brute', rank: 'elite', body: 'boar', scale: 1.6, tint: ['#e4ddd2', 0.6], abilities: ['e_boar_charge', 'e_heavy_blow'] } },
+    { id: 'sunk_cost', in: 'f_fen', has: 'bread_paw', draft: { name: 'Sunk Cost', title: 'Has Come Up Again', kind: 'brute', rank: 'elite', body: 'bear', scale: 1.5, tint: ['#5a6238', 0.6], abilities: ['e_maul_swipe', 'e_ground_slam'] } },
+    { id: 'wet_crown', in: 'f_falls', has: 'crown_point', draft: { name: 'Wet Crown', title: 'Drinks Where It Falls', kind: 'swift', rank: 'elite', body: 'elder_stag', scale: 1.35, tint: ['#5f8a98', 0.5], abilities: ['e_trample', 'e_lunge'] } },
+    { id: 'offbeat', in: 'f_drums', has: 'ninth_ear', draft: { name: 'Offbeat', title: 'They Have Stopped Drumming for Him', kind: 'swift', rank: 'elite', body: 'greymaw', scale: 1.45, tint: ['#8a4a34', 0.5], abilities: ['e_pounce', 'e_rend', 'e_hamstring'] } },
+    { id: 'rent_day', in: 'f_steps', has: 'ledge_claw', draft: { name: 'Rent Day', title: 'Comes Round Every Terrace Once', kind: 'swift', rank: 'elite', body: 'gloam_stalker', scale: 1.4, tint: ['#9a9248', 0.5], abilities: ['e_pounce', 'e_rend', 'e_maul_swipe'] } },
   ],
   rows: {
     metal: [

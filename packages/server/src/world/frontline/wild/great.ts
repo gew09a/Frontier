@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
-import { ENEMIES, REGIONS, regionAt, rollItem, type EnemyId, type ItemInstance, type Rng, type ServerMsg } from '@frontier/shared';
+import { ENEMIES, REGIONS, enemyStats, regionAt, rollItem, type EnemyId, type ItemInstance, type Rng, type ServerMsg } from '@frontier/shared';
 import type { Family } from '@frontier/shared/crafts';
-import { GREAT_ONES, TOP_STRENGTH, frontMaterial, greatAbout, greatId, greatOf, layTrail, type GreatOne, type WireGreat } from '@frontier/shared/frontline';
+import { GREAT_FOR, GREAT_ONES, GREAT_SPAN_MS, TOP_STRENGTH, frontMaterial, greatAbout, greatId, greatOf, layTrail, lordScale, type GreatOne, type WireGreat } from '@frontier/shared/frontline';
 import { requestState } from '../../../sim/ai/types.ts';
 import { createEnemy, type EnemyEntity, type PlayerEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity, rouse, type Zone } from '../../../sim/zone.ts';
@@ -15,12 +15,12 @@ import { note, nearestTo, warIn } from '../war/state.ts';
 /** Seen from as far as anything is (net/afar.ts): it has to be there before. */
 const APPEAR_M = 245, VANISH_M = 300, EVERY_TICKS = 20, TELL_MS = 15_000, /** Of a tick, for laying out their ways after the server has started. */ LAY_MS = 2, /** What the map says is what people have heard, not what they have measured. */ ROUGH_M = 40;
 type P = { readonly x: number; readonly z: number };
-interface Walker { g: GreatOne; laying: Generator<void, readonly P[] | null> | null; trail: readonly P[]; /** Number of the point it walks to, and metres it still has to go there. */ next: number; left: number; x: number; z: number; about: boolean; span: number; fallenIn: number | null; entity: number | null }
+interface Walker { g: GreatOne; laying: Generator<void, readonly P[] | null> | null; trail: readonly P[]; /** Number of the point it walks to, and metres it still has to go there. */ next: number; left: number; x: number; z: number; about: boolean; span: number; fallenIn: number | null; /** Dev: called, and about till then whatever its own hours are. */ calledTill: number; entity: number | null }
 interface Great { all: Walker[]; tellAt: number; told: string }
 const greats = new WeakMap<Zone, Great>();
 
 export function settleGreat(zone: Zone): void {
-  greats.set(zone, { tellAt: 0, told: '', all: GREAT_ONES.map((g) => ({ g, laying: layTrail(g), trail: [], next: 0, left: 0, x: 0, z: 0, about: false, span: -1, fallenIn: null, entity: null })) });
+  greats.set(zone, { tellAt: 0, told: '', all: GREAT_ONES.map((g) => ({ g, laying: layTrail(g), trail: [], next: 0, left: 0, x: 0, z: 0, about: false, span: -1, fallenIn: null, calledTill: 0, entity: null })) });
 }
 const toAll = (zone: Zone, msg: ServerMsg): void => { for (const p of zone.players.values()) p.outbox.push(msg); };
 const countryOf = (w: Walker): string => { const c = regionAt(w.x, w.z); return c === null ? 'the land' : REGIONS[c].name; };
@@ -45,6 +45,16 @@ function appear(zone: Zone, w: Walker): void {
   const to = w.trail[w.next]!, e = createEnemy(zone.nextId(), ENEMIES[greatId(w.g) as EnemyId], Math.min(TOP_STRENGTH + 1, Math.round((w.g.power + 20) / 10)), w.x, w.z, Math.atan2(to.x - w.x, to.z - w.z), 0, null, zone.collision);
   e.awakeUntil = Infinity; setOff(w, e); addEntity(zone, e); w.entity = e.id;
 }
+/** Metres round it within which somebody is its business. */
+const CROWD_M = 70;
+/** Made for five to ten: as tough as those who have come for it, and no less than for the fewest. As with whoever commands a place (war/lord.ts): who falls or leaves does not make it weaker. */
+function measure(zone: Zone, e: EnemyEntity): void {
+  let there = 0; for (const p of zone.players.values()) if (p.state !== 'dead' && Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z) < CROWD_M) there++;
+  const calm = e.threat.entries.size === 0, people = Math.max(GREAT_FOR[0], Math.min(GREAT_FOR[1], there));
+  if (e.measuredFor === people || (!calm && people < e.measuredFor)) return;
+  const k = lordScale(e.def.rank, people), s = enemyStats(e.def, e.level), share = calm ? 1 : e.hp / e.stats.maxHp;
+  e.stats = { ...s, maxHp: Math.round(s.maxHp * k.health), power: s.power * k.power }; e.hp = Math.max(1, share * e.stats.maxHp); e.measuredFor = people;
+}
 /** Once a second. */
 export function runGreat(zone: Zone): void {
   const h = greats.get(zone);
@@ -56,9 +66,10 @@ export function runGreat(zone: Zone): void {
   if (zone.tick % EVERY_TICKS !== 3) return;
   for (const w of h.all) {
     if (w.trail.length < 2) continue;
-    const t = greatAbout(w.g, now), e = w.entity === null ? undefined : zone.enemies.get(w.entity);
+    const own = greatAbout(w.g, now), t = { span: own.span, about: own.about || now < w.calledTill }, e = w.entity === null ? undefined : zone.enemies.get(w.entity);
     if (e && e.state !== 'dead') {
       // Whoever has been near it and gone would leave it standing asleep.
+      measure(zone, e);
       if (e.awakeUntil !== Infinity) { if (e.awakeUntil < zone.now) rouse(zone, e); e.awakeUntil = Infinity; }
       // Where it is counts, not where it ought to be: a fight has led it off its way.
       w.x = e.move.x; w.z = e.move.z; if (e.march) { const done = Math.max(0, e.march.next - 1); if (done > 0) { w.next = (w.next + done) % w.trail.length; e.march.path = [e.march.path[done]!, ...e.march.path.slice(done + 1)]; e.march.next = 1; } if (e.march.arrived || e.march.path.length < 4) setOff(w, e); }
@@ -82,7 +93,7 @@ export function greatArrived(zone: Zone, p: PlayerEntity): void { const h = grea
 /** It has fallen: everybody hears of it, and whoever was there keeps something. */
 export function greatFell(zone: Zone, e: EnemyEntity, earners: readonly PlayerEntity[]): void {
   const w = greats.get(zone)?.all.find((o) => o.entity === e.id); if (!w) return;
-  w.fallenIn = greatAbout(w.g, Date.now()).span; w.entity = null; w.about = false;
+  w.fallenIn = greatAbout(w.g, Date.now()).span; w.calledTill = 0; w.entity = null; w.about = false;
   const [first] = earners, others = earners.length - 1;
   news(zone, `${w.g.draft.name} has fallen in ${countryOf(w)}${first ? `, to ${first.name}${others > 0 ? ` and ${others} other${others > 1 ? 's' : ''}` : ''}` : ''}.`, 'great.fell');
 }
@@ -99,4 +110,4 @@ export function greatSpoils(e: EnemyEntity, p: PlayerEntity, rng: Rng): { items:
 /** Dev: where they are. */
 export const greatNow = (zone: Zone): { g: GreatOne; x: number; z: number; about: boolean; laid: boolean }[] => (greats.get(zone)?.all ?? []).map((w) => ({ g: w.g, x: w.x, z: w.z, about: w.about, laid: w.trail.length > 1 }));
 /** Dev: it is about, whatever the clock says, and whoever has killed it has not. */
-export function wakeGreat(zone: Zone, i: number): { x: number; z: number; name: string } | null { const w = greats.get(zone)?.all[i]; if (!w || w.trail.length < 2) return null; w.fallenIn = null; w.about = true; return { x: w.x, z: w.z, name: w.g.draft.name! }; }
+export function wakeGreat(zone: Zone, i: number): { x: number; z: number; name: string } | null { const w = greats.get(zone)?.all[i]; if (!w || w.trail.length < 2) return null; w.fallenIn = null; w.about = true; w.calledTill = Date.now() + GREAT_SPAN_MS; return { x: w.x, z: w.z, name: w.g.draft.name! }; }

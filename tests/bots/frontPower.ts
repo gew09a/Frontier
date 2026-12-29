@@ -14,7 +14,11 @@ import { CARELESS, GOOD, INTERRUPT, answers, dodge, gap, mine, open, ready, type
 /**
  * What somebody in gear of this power can do alone in the second world, and what he cannot: the table of DESIGN-3, section 2.
  *   WORLD=frontline npx tsx tests/bots/frontPower.ts [seeds 24] [only: crude, own, all]
+<<<<<<< HEAD
  *   SKILL=new somebody on his first evenings, SKILL=good somebody who can play, left out: people as they are; RANK=n somebody who has got so far (school.ts); left out: as far as people are by the time they wear that (one ability or point in about three hours)
+=======
+ *   SKILL=new somebody on his first evenings, SKILL=good somebody who can play, left out: people as they are; RANK=n with what somebody has learned who has got that far (school.ts; left out: what he has by the time he wears that, frontline/gear/reckon.ts)
+>>>>>>> big
  *   TRY=1.3,1.2 theirs so much tougher and so much fiercer (OF=front:breaker only he)
  */
 const SOLO: Readonly<Record<ClassId, TreeId>> = { warrior: 'red_harvest', mage: 'cinderwright', ranger: 'deadeye' };
@@ -96,7 +100,11 @@ export const footOf = (n: number, power: number) => some(FOOT, n, power);
 const some = (l: readonly string[], n: number, power: number) => (seed: number): Foe[] => Array.from({ length: n }, (_, k) => ({ id: pick(l, seed, k), power }));
 const squad = (n: number, power: number) => (): Foe[] => Array.from({ length: n }, (_, k) => ({ id: SQUAD[k % SQUAD.length]!, power }));
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+<<<<<<< HEAD
   const runs = Number(process.argv[2] ?? 24), only = process.argv[3] ?? 'all', skill = process.env.SKILL === 'new' ? NEWCOMER : process.env.SKILL === 'good' ? GOOD : undefined, rankFor = (power: number): number => Number(process.env.RANK ?? 0) || (power <= 110 ? 1 : power <= 125 ? 2 : power <= 135 ? 5 : power <= 145 ? 7 : power <= 155 ? 10 : 15);
+=======
+  const runs = Number(process.argv[2] ?? 24), only = process.argv[3] ?? 'all', skill = process.env.SKILL === 'new' ? NEWCOMER : process.env.SKILL === 'good' ? GOOD : undefined, rankFor = (power: number): number => Number(process.env.RANK ?? 0) || (power <= 110 ? 1 : power <= 125 ? 2 : power <= 135 ? 4 : power <= 145 ? 7 : power <= 155 ? 9 : 15);
+>>>>>>> big
   const [tough = 1, fierce = 1] = (process.env.TRY ?? '').split(',').filter(Boolean).map(Number);
   for (const id of new Set((process.env.OF ?? [...FOOT, ...SQUAD].join()).split(',').filter(() => process.env.TRY))) { const e = ENEMIES[id as EnemyId] as { hp: number; hpPerLevel: number; power: number; powerPerLevel: number }; e.hp *= tough; e.hpPerLevel *= tough; e.power *= fierce; e.powerPerLevel *= fierce; }
   for (const id of [...SMALL, ...FOOT, ...SQUAD]) if (!ENEMIES[id as EnemyId]) throw new Error(`nobody is called ${id}`);
