@@ -1,4 +1,4 @@
-import { BUYBACK_SIZE, GOODS, GOOD_STACK, INVENTORY_SIZE, askedAt, coinText, itemPrice, itemWorth, vendorGear, vendorGood, type ItemInstance, type VendorId } from '@frontier/shared';
+import { BUYBACK_SIZE, GOODS, GOOD_STACK, INVENTORY_SIZE, askedAt, coinText, freeOf, keptWords, itemPrice, itemWorth, vendorGear, vendorGood, type ItemInstance, type VendorId } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
 import { sendInventory } from '../../sim/combat/loot.ts';
 import type { PlayerEntity } from '../../sim/entities.ts';
@@ -84,8 +84,8 @@ function buyBack(p: PlayerEntity, shop: OpenShop, uid: string): void {
 function sellGoods(p: PlayerEntity, id: string, n: number): void {
   if (GOODS[id]!.kind === 'horse') return refuse(p, 'Nobody here buys a friend.');
   if (GOODS[id]!.kind === 'recipe') return refuse(p, 'Nobody here could read it.');
-  const count = Math.min(n, goodsOf(p.inv, id));
-  if (count < 1) return;
+  const count = Math.min(n, freeOf(p.inv, id));
+  if (count < 1) return goodsOf(p.inv, id) > 0 ? refuse(p, keptWords(p.inv, id)) : undefined;
   p.inv = changePurse(p.inv, GOODS[id]!.worth * count, { [id]: -count });
   sendInventory(p);
 }

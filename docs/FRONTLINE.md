@@ -15,10 +15,10 @@ Measured on 28 December (sources through tsx, no players): the Aldermark's serve
 | Its land | `shared/assets/frontline/land.{bin,json}`, the old format, made by `scripts/worldgen/frontline.py`; zone id `continent`, because the big land's code asks for that name |
 | The lands: nodes, ways, what lies between | `shared/src/frontline/lands/`, a file for each; one plan of them all in `plan.ts`, questions to it in `theatre.ts` |
 | What stands there and never changes | `standing(id, make)` in `shared/src/frontline/install.ts` |
-| What runs on the server | `server/src/world/frontline/parts.ts`: a line for each part (`settle`, `run`, `arrived`, `leave`) |
+| What runs on the server | `server/src/world/frontline/parts.ts`: a line for each part (`settle`, `run`, `arrived`, `leave`). One that breaks is a fault in the log and takes no other along. The last one, `book`, writes down what has happened in the step |
 | Its light | `client/src/render/frontline/moods.ts` |
 
-**One door.** The first server starts the second (`server/src/neighbour.ts`) when `SECOND_WORLD=1`, starts it again if it ends, and takes it along when it goes. It listens on this machine only; players reach it through the first, under `/frontline/api` and `/frontline/ws` (`http/neighbour.ts`). So one address, one port, one program to start.
+**One door.** The first server starts the second (`server/src/neighbour.ts`) when `SECOND_WORLD=1`, starts it again if it ends, and takes it along when it goes. It listens on this machine only; players reach it through the first, under `/frontline/api` and `/frontline/ws` (`http/neighbour.ts`). So one address, one port, one program to start. The door gives its own answer when nobody is behind it, when it takes longer than 20 seconds, and to whatever is asked there that does not exist; it says who somebody is, whatever he says himself.
 
 | How the game is started | Second world |
 |---|---|
@@ -26,6 +26,8 @@ Measured on 28 December (sources through tsx, no players): the Aldermark's serve
 | `npm start`, the Windows package | off, until `SECOND_WORLD=1` is set |
 
 **One database, one account.** The second world has a schema of its own, `frontline`, with the same tables as `public`, brought up to date by the same migrations and by those in `migrations/frontline` (numbered from 501), so every query and every rule about saving holds there without a word changed. Accounts and logins are `public`'s (`db/worldSchema.ts` says how). Characters, their things, their place, friends and feedback are kept apart.
+
+**What passes between somebody and the war is one thing.** Goods he hands in, gear for the soldiers, what lay in a wreck or a cache, what he gets for ending trouble: whoever changes both calls `together(f, people)` (`war/state.ts`) in the same step, and both are stored in one transaction. Without it a server that falls between the two saves has the goods twice, or not at all.
 
 **On the page** the choice stands at the top of the start screen (`client/src/game/worlds.ts`). Another world means the page is loaded anew. The tab remembers its world and comes back to it after a reload or an update; the browser remembers the last one for the next visit. `?world=frontline` in the address wins over both.
 
@@ -133,7 +135,7 @@ Rules: what goes on is played in pieces that fade into each other, each where it
 
 How it goes without commands: the outer camps of a node fall, its captain comes out, he falls, F at the banner ground, three waves; then wagons are loaded in the nearest yard of ours, roll along the road, and unpack.
 
-Strength comes from gear, not from experience: everybody stands at level 12 and stays there. Deeds bring ranks, and ranks bring abilities.
+Strength comes from gear, not from experience: everybody has the same body, and the number beside a name (12 to 19) is what he wears. Deeds bring ranks, and ranks bring abilities.
 
 ## Lands, and one front through all of them
 
@@ -176,9 +178,9 @@ Strength is gear and ends at 19. What people look for beyond that are **marks**:
 | Putting one on and taking it off: any bench, one rare thing and three of the best stuff; off again only the rare thing comes back, also when the piece is worn through | `server/src/world/frontline/gear/marks.ts` |
 | What somebody knows of them: told by people who have no work for him, and by boards, from rank 3 on, one an hour each; or he has it in his hands | the same; saved beside his mastery as `mark:<id>` 1 or 2 |
 
-**None of them makes anybody stronger.** `WORLD=frontline npx tsx tests/bots/frontMarks.ts` lets somebody fight until he falls, with and without each: alone 0.95 to 1.03 of what he was over four different fights, the best three together 1.06 (in the one fight they are best for, up to 1.16), a party of five 0.93 to 1.04. A lining is worth up to 1.26 where its harm is and 0.93 everywhere else. `packages/server/test/frontMarks.test.ts` holds them to it. **A further mark** is an entry in `list.ts` and one in `stuff.ts`, and a sign in `client/src/render/vfx/data/skills/marks.ts`.
+**None of them makes anybody stronger**, for the band of 40 to 50 % is for everything together. `WORLD=frontline npx tsx tests/bots/frontMarks.ts` lets somebody fight until he falls, with and without each, in four different fights. Best gear is 1.46 of the crude kit; with the strongest three marks (of all 105 trios, each class) at most 1.48 on average and 1.59 in the fight they suit. A lining halves one kind of harm for a third less harm done: in a fight of nothing else it is worth 1.05 to 1.07 alone, 0.8 everywhere else, so one changes into it; it is made for whoever holds a shield or heals. `packages/server/test/frontMarks.test.ts` holds them to it. **A further mark** is an entry in `list.ts` and one in `stuff.ts`, and a sign in `client/src/render/vfx/data/skills/marks.ts`.
 
-**What land is good for** (`gear/shares.ts`): every place of ours puts four pieces a day by for everybody, of what it lives on, taken at any bench (Trades, Stores). **What wears out:** a made piece lasts six hours of fighting. Measured (`tests/bots/frontUpkeep.ts`): of an hour in which people take a place, 7 to 12 minutes are fighting for each of them; the dead have 20 to 45 pieces an hour on them for him. With a quarter of the time in a fight, three places keep a person in everyday gear.
+**What land is good for** (`gear/shares.ts`): every place of ours puts four pieces a day by, of what it lives on, for whoever has done something for it within the week (`gear/worked.ts`: a deed of the war there, a quest of its people, trouble or a hall beside it), taken at any bench (Trades, Stores). A share is to make things of: it can be neither handed over nor sold (`InventoryState.kept`; whoever builds another way of giving asks `freeOf` in `shared/src/barter.ts`); what is made of it can. **What wears out:** a made piece lasts six hours of fighting. Measured (`tests/bots/frontUpkeep.ts`): of an hour in which people take a place, 7 to 12 minutes are fighting for each of them; the dead have 20 to 45 pieces an hour on them for him. With a quarter of the time in a fight, three places keep a person in everyday gear.
 
 ## Trouble behind the lines
 

@@ -1,4 +1,4 @@
-import { GOODS, GOOD_COOLDOWN, stackOf, MAX_COINS, type GoodDef, type Goods, type InventoryState } from '@frontier/shared';
+import { GOODS, GOOD_COOLDOWN, stackOf, useKept, MAX_COINS, type GoodDef, type Goods, type InventoryState } from '@frontier/shared';
 import { applyAura, removeAuras } from '../sim/combat/auras.ts';
 import { sendInventory } from '../sim/combat/loot.ts';
 import { snapshotAttacker } from '../sim/combat/rules.ts';
@@ -18,7 +18,19 @@ export function changePurse(inv: InventoryState, coins: number, goods: Goods = {
     const have = Math.min(stackOf(id), Math.max(0, (next[id] ?? 0) + n));
     if (have === 0) delete next[id]; else next[id] = have;
   }
-  return { ...inv, coins: Math.max(0, Math.min(MAX_COINS, inv.coins + coins)), goods: next };
+  const now = { ...inv, coins: Math.max(0, Math.min(MAX_COINS, inv.coins + coins)), goods: next };
+  if (!inv.kept) return now;
+  // Never more kept than there is. What goes otherwise than into a thing of his own takes nothing off it: else one could sell one's own and give away the share.
+  const kept = Object.fromEntries(Object.entries(inv.kept).flatMap(([id, n]) => { const m = Math.min(n, next[id] ?? 0); return m > 0 ? [[id, m]] : []; }));
+  if (Object.keys(kept).length > 0) return { ...now, kept };
+  const { kept: _, ...free } = now;
+  return free;
+}
+
+/** The same for what goes into something he makes himself: out of his share first. */
+export function spendOn(inv: InventoryState, coins: number, bill: Goods): InventoryState {
+  const { kept: had, ...rest } = inv, kept = useKept(had, bill);
+  return changePurse(kept ? { ...rest, kept } : rest, coins, Object.fromEntries(Object.entries(bill).map(([id, n]) => [id, -n])));
 }
 
 /** Eat or drink. Checked here in full; the client only knows when the button would do nothing. */

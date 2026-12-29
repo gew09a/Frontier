@@ -162,13 +162,13 @@ function reward(f: FrontWar, n: News): void {
   }
 }
 
-/** Laying a node out for the first time takes a tenth of a second and more; what follows is remembered. So the server does it before anybody is there: for the lands with a front at once, for those behind their gates one after the other while it runs. */
+/** Laying a node out for the first time takes a tenth of a second and more; what follows is remembered. So the server does it before anybody is there: when it starts, for the lands with a front and those behind their gates, half a second more or less, rather than five steps of a tenth of a second each when everybody has just come back. For a land that comes nearer later, one place after the other while it runs. */
 const AHEAD_MS = 4000;
 const layOne = (f: FrontWar, id: NodeId): void => { const { state, more } = seenOf(f.sites.get(id)!.wire); layout(nodeOf(f.plan, id), state, more); };
 function layAhead(f: FrontWar, now: boolean): void {
   const at = f.plan.lands.filter((l) => f.war.lands[l.id]!.mode === 'war'), next = at.flatMap((l) => aheadOf(f.plan, l.id)).filter((l) => !at.includes(l)), ids = (l: readonly LandDef[]): NodeId[] => l.flatMap((q) => q.nodes.map((n) => n.id));
-  if (now) for (const id of ids(at)) layOne(f, id);
-  f.ahead = ids(now ? next : [...at, ...next]);
+  if (now) for (const id of ids([...at, ...next])) layOne(f, id);
+  f.ahead = now ? [] : ids([...at, ...next]);
 }
 
 export const warOfTheShore: FrontPart = {

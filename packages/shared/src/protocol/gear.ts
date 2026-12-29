@@ -22,4 +22,5 @@ export type GearDevCommand =
   /** A whole outfit of one level and rarity, put on at once. What was worn goes into the bag, or is gone if that is full. `set`: a matching suit from SETS instead. */
   | { k: 'giveSet'; ilvl: number; rarity: Rarity; role?: GearRole; armor?: ArmorClass; set?: string };
 
-export interface InventoryState { bag: ItemInstance[]; gear: Record<GearSlot, ItemInstance | null>; /** What all of it gives together, sets included. Ratings, not shares. */ total: ItemStats; /** Copper. */ coins: number; /** Good → how many. Never zero. */ goods: Goods }
+export interface InventoryState { bag: ItemInstance[]; gear: Record<GearSlot, ItemInstance | null>; /** What all of it gives together, sets included. Ratings, not shares. */ total: ItemStats; /** Copper. */ coins: number; /** Good → how many. Never zero. */ goods: Goods;
+  /** The second world: so many of these came out of a share, and are his to use and not to give away (frontline/gear/shares.ts). Never more than there are. */ kept?: Goods }

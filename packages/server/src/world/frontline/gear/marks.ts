@@ -5,7 +5,7 @@ import { recalcStats } from '../../../sim/combat/progression.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
 import { emitAt, type Zone } from '../../../sim/zone.ts';
 import { begin } from '../../crafts/gather.ts';
-import { changePurse } from '../../purse.ts';
+import { changePurse, spendOn } from '../../purse.ts';
 import { refreshBuild } from '../../talents.ts';
 
 /**
@@ -46,8 +46,8 @@ export function finishMark(zone: Zone, p: PlayerEntity, place: NpcEntity | null)
   if (no) { refuse(p, no); return false; }
   const was = itemOf(p, w.uid)!, now = w.do === 'mark' ? withMark(was, w.mark) : withoutMark(was);
   // Off again: the rare thing comes back, what it was fixed with does not. That is the loss.
-  const cost = w.do === 'mark' ? { ...Object.fromEntries(Object.entries(bestBill(p.inv.goods, BEST_STUFF)!).map(([id, n]) => [id, -n])), [MARKS[w.mark]!.of]: -1 } : rareBack(was.mark!);
-  p.inv = changePurse({ ...p.inv, bag: p.inv.bag.map((i) => (i === was ? now : i)), gear: Object.fromEntries(Object.entries(p.inv.gear).map(([k, i]) => [k, i === was ? now : i])) as typeof p.inv.gear }, 0, cost);
+  const thing = { ...p.inv, bag: p.inv.bag.map((i) => (i === was ? now : i)), gear: Object.fromEntries(Object.entries(p.inv.gear).map(([k, i]) => [k, i === was ? now : i])) as typeof p.inv.gear };
+  p.inv = w.do === 'mark' ? spendOn(thing, 0, { ...bestBill(p.inv.goods, BEST_STUFF)!, [MARKS[w.mark]!.of]: 1 }) : changePurse(thing, 0, rareBack(was.mark!));
   recalcStats(p);
   emitAt(zone, { e: 'marked', item: now, ...(w.do === 'mark' ? {} : { off: true as const }) }, p.move.x, p.move.z, p.id);
   sendInventory(p);

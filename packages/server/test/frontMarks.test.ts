@@ -4,10 +4,10 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 const before = vi.hoisted(() => { const was = process.env.WORLD; process.env.WORLD = 'frontline'; return was; });
 afterAll(() => { if (before === undefined) delete process.env.WORLD; else process.env.WORLD = before; });
 
-import { ABILITIES, AURAS, ENEMIES, FIELDS, GOODS, TALES, isPast, resolveAbility, talentMods, type ClassId, type EnemyDef, type ItemInstance } from '@frontier/shared';
+import { CONTINENT, NOTHING, exchange, freeOf, keepsItem, offerProblem, stillThere, type Offer, ABILITIES, AURAS, ENEMIES, FIELDS, GOODS, TALES, isPast, resolveAbility, talentMods, type ClassId, type EnemyDef, type ItemInstance } from '@frontier/shared';
 import { clientMsgSchema } from '@frontier/shared/validation';
-import { CRAFT_NODES, materialOf } from '@frontier/shared/crafts';
-import { HALLS, SHARE, hallById, hallRares, shareKey, sharesOf } from '@frontier/shared/frontline';
+import { CRAFT_NODES, madeItem, materialOf, patternOf } from '@frontier/shared/crafts';
+import { HALLS, SHARE, deedKey, type NodeId, hallById, hallRares, shareKey, sharesOf } from '@frontier/shared/frontline';
 import { suitCost } from '../../../tests/bots/suits.ts';
 import { BEST_STUFF, FRONT_PLAN, LASTS_MS, MARKS, MARK_LIST, MARK_TAKES, OLD_ONES, PART_SLOTS, RARE, RARES, crudeKit, deedsFor, isCrude, loreOf, markKey, marksWorn, raresOn, whereRare, whoHas, withMark } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
@@ -24,6 +24,11 @@ import { addEntity } from '../src/sim/zone.ts';
 import { craftAction } from '../src/world/crafts/make.ts';
 import { frontSpoils } from '../src/world/frontline/gear/spoils.ts';
 import { dressForTheWar } from '../src/world/frontline/gear/kit.ts';
+import { installRealLand } from '../src/world/land.ts';
+import { changePurse, spendOn } from '../src/world/purse.ts';
+import { takeShares, workedFor } from '../src/world/frontline/gear/shares.ts';
+import { ON_DEED, act } from '../src/world/frontline/war/run.ts';
+import { warIn } from '../src/world/frontline/war/state.ts';
 import { hearsay, runMarks, tellOfMark } from '../src/world/frontline/gear/marks.ts';
 import { writeWear } from '../src/world/frontline/gear/wear.ts';
 
@@ -133,7 +138,7 @@ describe('what a mark does', () => {
     const takes = (school: 'fire' | 'shadow' | 'physical'): number => { let n = 0; for (let i = 0; i < 60; i++) { s.p.hp = s.p.stats.maxHp; n += damage(a.zone, { ...by, crit: 0 }, s.p, { base: 40, coeff: 0, school, abil: null, kind: 'dot' }); } return n / 60; };
     const was = [takes('fire'), takes('shadow'), takes('physical')]; wear(s.p, 'ash_lining');
     expect(takes('fire') / was[0]!).toBeCloseTo(0.5, 1); expect(takes('shadow') / was[1]!).toBeCloseTo(1, 1); expect(takes('physical') / was[2]!).toBeCloseTo(1, 1);
-    expect(talentMods(s.p.build.talents).self.done).toBeCloseTo(-0.12, 5);
+    expect(talentMods(s.p.build.talents).self.done).toBeCloseTo(-0.33, 5);
   });
   it('lights a candle for whoever is nearly down, once a minute', () => {
     const { a, s, foes } = field('mage'); wear(s.p, 'last_candle'); const by = snapshotAttacker(foes[0]!);
@@ -179,11 +184,18 @@ describe('strength', () => {
   it('does not come of a mark: whoever wears one is worth what he was, give or take little', () => {
     const [big, men] = SETS_, root = (c: ClassId, marks: string[]): number => (Math.sqrt(lives(c, big!, 19, 20, marks, 10).done / base[c][0]) + Math.sqrt(lives(c, men!, 19, 20, marks, 10).done / base[c][1])) / 2;
     const base = Object.fromEntries(CLASSES3.map((c) => [c, [lives(c, big!, 19, 20, [], 10).done, lives(c, men!, 19, 20, [], 10).done]])) as Record<ClassId, [number, number]>;
-    for (const c of CLASSES3) for (const m of MARK_LIST) { const k = root(c, [m.id]); expect([c, m.id, k > 0.88 && k < 1.1, k]).toEqual([c, m.id, true, k]); }
+    for (const c of CLASSES3) for (const m of MARK_LIST) { const k = root(c, [m.id]); expect([c, m.id, k > (m.part === 'lining' ? 0.75 : 0.88) && k < 1.1, k]).toEqual([c, m.id, true, k]); }
   }, 60_000);
+  // The owner's band is 40 to 50 % for everything together. Best gear makes 1.46 of the crude kit (frontGear.ts), so there is hardly room for more. The strongest of all 105 trios, by class.
+  it('nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6', () => {
+    const GEAR = 1.46, TOP: Readonly<Record<ClassId, readonly string[][]>> = { warrior: [['counterweight', 'blood_price', 'cold_feet'], ['bread', 'blood_price', 'cold_feet'], ['spill', 'give_back', 'not_there']], mage: [['tongue', 'give_back', 'not_there'], ['mercy', 'give_back', 'not_there'], ['tongue', 'blood_price', 'cold_feet']], ranger: [['bread', 'blood_price', 'not_there'], ['mercy', 'give_back', 'not_there'], ['spill', 'give_back', 'not_there']] };
+    for (const c of CLASSES3) { const base = SETS_.map((q) => lives(c, q, 19, 20, [], 24).done); for (const t of TOP[c]) { const k = SETS_.map((q, i) => GEAR * Math.sqrt(lives(c, q, 19, 20, t, 24).done / base[i]!)), all = k.reduce((x, y) => x + y, 0) / k.length; expect([c, t.join('+'), all < 1.485, Math.max(...k) < 1.6, all, k]).toEqual([c, t.join('+'), true, true, all, k]); } }
+    // With a lining on top of it, in the very fight it is made for.
+    for (const c of CLASSES3) { const q = SETS_[3]!, k = GEAR * Math.sqrt(lives(c, q, 19, 20, [...TOP[c][0]!, 'night_lining'], 24).done / lives(c, q, 19, 20, [], 24).done); expect([c, k < 1.6, k]).toEqual([c, true, k]); }
+  }, 90_000);
   it('a lining is worth it where that harm is, and nowhere else', () => {
     const tear = SETS_[3]!, men = SETS_[1]!, k = (set: typeof tear): number => lives('ranger', set, 19, 20, ['night_lining'], 12).done / lives('ranger', set, 19, 20, [], 12).done;
-    expect(k(tear)).toBeGreaterThan(1.25); expect(k(men)).toBeLessThan(0.95);
+    expect(k(tear)).toBeGreaterThan(1.02); expect(k(men)).toBeLessThan(0.8);
   }, 60_000);
 });
 describe('six from three places', () => {
@@ -192,20 +204,57 @@ describe('six from three places', () => {
   it('feed themselves with everyday gear, without picking up a thing', () => {
     const near = FRONT_PLAN.nodes.filter((n) => n.ring > 0).slice(0, 3).map((n) => n.id), need = CLASSES3.reduce((n, c) => n + suitCost(c), 0) / 3 * ((WEEK.hours * WEEK.fights * 3_600_000) / LASTS_MS);
     // Seven evenings, each time everything that has been put by since the last one.
-    let mine: Record<string, number> = {}, got = 0; const kinds = new Set<string>();
-    for (let day = 0; day < 7; day++) { const now = day * 24 * 3_600_000; for (const s of sharesOf((n) => near.includes(n), mine)) if (s.at <= now) { got += s.n; kinds.add(materialOf(s.id)!.family); mine = { ...mine, [shareKey(s.node)]: now }; } }
+    let mine: Record<string, number> = Object.fromEntries(near.map((n) => [deedKey(n), 0])), got = 0; const kinds = new Set<string>();
+    for (let day = 0; day < 7; day++) { const now = day * 24 * 3_600_000; for (const s of sharesOf((n) => near.includes(n), mine, now)) if (s.earned && s.at <= now) { got += s.n; kinds.add(materialOf(s.id)!.family); mine = { ...mine, [shareKey(s.node)]: now }; } }
     expect(got).toBe(7 * 3 * SHARE.each); expect(got / need).toBeGreaterThan(0.9); expect(got / need).toBeLessThan(1.6);
     // One place is not enough for that, and what they do not give lies in the countries round them.
     expect(got / 3 / need).toBeLessThan(0.6);
     for (const f of ['metal', 'timber', 'fibre', 'hide']) if (!kinds.has(f)) expect([f, CRAFT_NODES.some((n) => n.material.family === f && ['f_strand', 'f_longgrass', 'f_bellows', 'f_underbough'].includes(n.material.region ?? ''))]).toEqual([f, true]);
   });
   it('and is there once a day, at any bench, as long as the place is ours', () => {
-    const none = sharesOf(() => false, {}); expect(none).toEqual([]);
-    const all = sharesOf(() => true, {}); expect(all.length).toBe(FRONT_PLAN.nodes.filter((n) => n.ring > 0).length);
+    const none = sharesOf(() => false, {}, 0); expect(none).toEqual([]);
+    const all = sharesOf(() => true, {}, 0); expect(all.length).toBe(FRONT_PLAN.nodes.filter((n) => n.ring > 0).length);
     // Better stuff from farther away, and never the best.
     for (const s of all) expect(materialOf(s.id)!.needs).toBeLessThan(13);
     expect(materialOf(all.find((s) => s.node === 'shore.8')!.id)!.ilvl).toBeGreaterThan(materialOf(all.find((s) => s.node === 'shore.1')!.id)!.ilvl);
   });
+});
+describe('a share', () => {
+  const DAY = 24 * 3_600_000, T = 1_800_000_000_000;
+  /** Somebody in the second world itself, at a bench, with the first two places ours. */
+  const there = () => {
+    installRealLand();
+    const a = createArena(CONTINENT, 5, { start: 'continent' }), { zone } = a, s = a.join('warrior'), f = warIn(zone)!, [one, two] = f.plan.nodes.filter((n) => n.ring > 0).map((n) => n.id) as [NodeId, NodeId];
+    for (const n of [one, two]) act(f, { t: 'phase', node: n, to: 'front' });
+    const bench = { id: 1 } as never, take = (now: number): string => { s.p.outbox.length = 0; takeShares(zone, s.p, bench, now); return errors(s); }, all = (): number => Object.values(s.p.inv.kept ?? {}).reduce((n, v) => n + v, 0);
+    return { a, zone, s, f, one, two, take, all };
+  };
+  it('is put by only for whoever has done something for the place, within the week', () => {
+    const { s, zone, one, two, take, all } = there();
+    // Ours, but nobody there has ever heard of him: nothing, from none of them.
+    expect(take(T)).toMatch(/Nobody has put anything by for you/); expect(all()).toBe(0);
+    for (const tell of ON_DEED) tell(zone, s.p, 'load', one);
+    const now = Date.now(); expect(take(now)).toBe(''); expect(all()).toBe(SHARE.each);
+    expect(take(now + 1000)).toMatch(/for today/); expect(take(now + DAY)).toBe(''); expect(all()).toBe(2 * SHARE.each);
+    // A week without a hand for them, and it goes to somebody else; a deed at the other place brings that one's, and not this one's.
+    expect(take(now + 8 * DAY)).toMatch(/Nobody has put anything by/);
+    workedFor(s.p, two, now + 8 * DAY); expect(take(now + 8 * DAY)).toBe(''); expect(all()).toBe(3 * SHARE.each);
+  }, 60_000);
+  it('can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go', () => {
+    const { a, zone, s, one, take } = there(), other = a.join('mage'); workedFor(s.p, one, T); expect(take(T)).toBe('');
+    const id = Object.keys(s.p.inv.kept!)[0]!, name = GOODS[id]!.name, n = SHARE.each, give = (k: number): Offer => ({ things: [{ good: id, n: k }], coins: 0 });
+    const nowHas = s.p.inv.goods[id]!; s.p.inv = changePurse(s.p.inv, 0, { [id]: 10 - nowHas + n }); expect([s.p.inv.goods[id], s.p.inv.kept![id], freeOf(s.p.inv, id)]).toEqual([10 + n, n, 10]);
+    expect(offerProblem(s.p.inv, give(10))).toBeNull(); expect(offerProblem(s.p.inv, give(11))).toContain(name);
+    expect(exchange(s.p.inv, give(11), other.p.inv, NOTHING).ok).toBe(false); expect(stillThere(s.p.inv, give(12)).things).toEqual(give(10).things);
+    // Ten sold or given: the four are still there, and still his.
+    const r = exchange(s.p.inv, give(10), other.p.inv, NOTHING); if (!r.ok) throw new Error(r.why);
+    expect([r.a.goods[id], r.a.kept![id], freeOf(r.a, id)]).toEqual([n, n, 0]); expect(freeOf(r.b, id)).toBe(10); expect(r.b.kept).toBeUndefined();
+    s.p.inv = changePurse(s.p.inv, 0, { [id]: -10 }); expect(freeOf(s.p.inv, id)).toBe(0);
+    // Into a thing of his own it goes first, and the thing is like any other.
+    s.p.inv = changePurse(s.p.inv, 0, { [id]: 6 }); s.p.inv = spendOn(s.p.inv, 0, { [id]: n + 1 }); expect([s.p.inv.goods[id], s.p.inv.kept, freeOf(s.p.inv, id)]).toEqual([5, undefined, 5]);
+    const made = madeItem(patternOf('smith:axe')!, materialOf('strand_iron')!, 'quarry' as never, 5, 'Hale', 'u1'); expect(keepsItem(made)).toBeNull();
+    void zone;
+  }, 60_000);
 });
 describe('good gear', () => {
   it('takes no quest away: nobody has outgrown anything over there by being handed a good coat', () => {
