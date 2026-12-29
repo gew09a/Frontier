@@ -1,7 +1,7 @@
 import { CAMP_FOLK } from '../../camp.ts';
 import type { PersonRow } from '../people.ts';
 import { CAMP_LIFE, CAMP_SAYS } from './camp.ts';
-import { BELLOWS, BOUGH, BRIDGE, MEADOW, SEAT, STAIR, THRESHOLD } from './nodes.ts';
+import { BELLOWS, BOUGH, BRIDGE, LANTERN, MEADOW, SEAT, STAIR, THRESHOLD, WINDGATE } from './nodes.ts';
 
 /** Who has a name on the Far Shore. Those before the portal stand in camp.ts; here is what they say later on, and everybody who comes after them. */
 const LATER: Readonly<Record<string, PersonRow['after']>> = {
@@ -68,8 +68,27 @@ export const SHORE_PEOPLE: readonly PersonRow[] = [
     after: [{ tale: 'tale:shore:goat', lines: ['He is asleep in the chair. The goat is asleep on him. I have stopped talking so as not to wake them. It is very hard.', 'All that time I kept that chair. He sat down in it and said it was a bit low.'] }] },
   { id: 'shore:harbin', name: 'Old Harbin', title: 'Has a Cushion', look: 'folk_farmer', node: BRIDGE, at: 'yard', shift: [1.8, 0.6], seen: { by: ['tale:shore:goat'] },
     lines: ['It hums here as well, if you put your ear to the bridge. But it is only the river.', 'She has not stopped since I got here. I have not heard a word of it. It is very nice.'] },
+  // ── Windgate ──
+  { id: 'shore:lookout6', name: 'Bess Barrow', title: 'Tied to a Stone', look: 'folk_warden', node: WINDGATE, at: 'banner', scout: true,
+    lines: ['HOLD ON TO SOMETHING. Not to me. I am holding on to something.', 'I had a notebook. Somebody in the next valley has a notebook.'],
+    after: [{ tale: 'tale:shore:captain_6', lines: ['I still lean when I am indoors. People move their cups away.', 'They untied me. I walked about for a bit, and then I went back to the stone. One gets attached.'] }] },
+  { id: 'shore:steward6', name: 'Alder Garth', title: 'Holds the Door', look: 'folk_reeve', node: WINDGATE, at: 'board', leads: true,
+    lines: ['Three men hold it, and I am the one in the middle. If I scratch my nose, we lose a chicken.', 'Everything that is not nailed down has gone on ahead. We shall find it when we take the next place.'] },
+  { id: 'shore:enoch', name: 'Enoch Starling', title: 'Listens at the Gate', look: 'folk_monk', node: WINDGATE, at: 'shrine',
+    lines: ['It has two notes. The low one is the gate, and the high one is whoever is standing in it.', 'They cut slots in the rock so that it plays. It is one tune, and it lasts from here until spring.'] },
+  // ── Cold Lantern ──
+  { id: 'shore:lookout7', name: 'Yorick Inkpen', title: 'Is on Page Forty-One', look: 'folk_warden', node: LANTERN, at: 'banner', scout: true,
+    lines: ['It went on at seven minutes past, and nobody was near it. I was not near it either. I have two witnesses, and one of them is me.', 'Do not stand between me and it. I do not like it when it is behind somebody.'] },
+  { id: 'shore:steward7', name: 'Lotte Hythe', title: 'Has Hung Up Curtains', look: 'folk_corporal', node: LANTERN, at: 'board', leads: true,
+    lines: ['We save a good deal on candles. Nobody says it, but we do.', 'I sleep very well. I sleep with my face to the wall, and very well.'] },
+  { id: 'shore:marigold', name: 'Marigold Tansey', title: 'Picks What Grows Under It', look: 'folk_farmwife', node: LANTERN, at: 'workshop',
+    lines: ['Everything grows on the side away from it. That is the wrong way round, for a plant. I have told them so.', 'This one is for sleeping, and this one is for staying awake. They look just the same, and I have stopped selling them after dark.'] },
   // ── The High Seat ──
   { id: 'shore:steward8', name: 'Orla Ashdown', title: 'Dusts the Chair', look: 'folk_reeve', node: SEAT, at: 'board', leads: true,
     lines: ['Nobody has sat in it. Everybody has a reason. I dust it, and I do not turn my back to it.', 'Eight bedrooms, and one spoon with a crest on it. I should have liked to be there for breakfast.'],
     says: { far: ['They all come up here to look back at the sea. Hardly anybody goes round behind and looks the other way.', '{place}, I hear. I have stopped being surprised at what people carry past me in crates. Mostly it is cheese.'] } },
+  { id: 'shore:lookout8', name: 'Dessa Yarrow', title: 'Counts Boots under a Chair', look: 'folk_trapper', node: SEAT, at: 'banner', scout: true,
+    lines: ['Eight of them. I know them by their boots. The third one has had his mended, and he hopes that nobody has noticed.', 'That mountain behind it is hanging in the air. I looked at it for a whole day, to see whether it would mind.'] },
+  { id: 'shore:cyril', name: 'Cyril Bunce', title: 'Measures the Mountain', look: 'folk_magister', node: SEAT, at: 'shrine',
+    lines: ['It is up there, and there is nothing under it. I have been under it, to make sure. I did not take long over that part.', 'They swore their oaths by it. Whatever does not fall, they said. I should have sworn by something with less of an if in it.'] },
 ];

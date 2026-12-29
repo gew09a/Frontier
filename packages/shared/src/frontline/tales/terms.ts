@@ -28,7 +28,7 @@ export interface FrontTerms {
   /** Whoever has it keeps it while the node stands like this. When that ends it is paid, done or not. Left out: always. */
   keep?: readonly Stand[];
   /** Told only when that building of the node stands. */ stands?: PlotKind;
-  /** Told only when one of these is ours, and only as long as none of those is. */ ours?: readonly NodeId[]; theirs?: readonly NodeId[];
+  /** Told only when one of these is ours (`least`: so many of them), and only as long as none of those is. */ ours?: readonly NodeId[]; least?: number; theirs?: readonly NodeId[];
   /** Told only when wagons could set out for it: far out they come from a place with walls. */ yard?: true;
   /** Not told any more once he has, or has done, one of these. */
   not?: readonly string[];
@@ -38,6 +38,7 @@ export interface FrontTerms {
   board?: BoardTerms;
   /** Said instead of what is usually said when the war has already done the first thing it asks for: nobody is sent to kill somebody who lies there dead. */ late?: string;
   /** And when it has done all of it: whoever comes to a banner that has held is not told to plant it. */ over?: string;
+  /** It leads on through the land: the arrow has him do what there is to do here first, and then this, before anything further off. */ leads?: true;
   /** Nobody is led there by the arrow, but whoever comes by is asked. */
   aside?: true;
 }

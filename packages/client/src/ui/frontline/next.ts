@@ -6,6 +6,8 @@ import type { TaleLog } from '../logic/tales.ts';
  * Whom the arrow leads to on the Far Shore when nobody has asked me for anything yet: whoever has the next page, and after the last of them the
  * nearest who has something for me. What is posted on a board, and small things by the way (`aside`), send nobody across the land.
  */
+/** What there is to do within so many metres comes before what leads on. */
+const LEADS_M = 300;
 const OURS: readonly TaleDef[] = Object.values(TALES).filter((t) => t.front && !t.front.board && !t.front.aside);
 export function nextOnTheShore(me: TaleLog, c: ClassId, x: number, z: number): TaleDef | null {
   const has = (id: string): boolean => me.done.has(id) || me.log.some((t) => t.id === id), busy = me.log.some((t) => { const f = TALES[t.id]?.front; return f && !f.board && !f.aside; });
@@ -17,7 +19,7 @@ export function nextOnTheShore(me: TaleLog, c: ClassId, x: number, z: number): T
     if (sentBy(t)) continue;
     if (t.page === undefined && busy) continue;
     // First what there is to do here; then the next place, and of two places the one nearer to the portal.
-    const sent = t.goals.every((g) => g.t === 'talk'), ring = depthOf(FRONT_PLAN, t.front!.node), far = t.page === undefined ? 1e6 + away(t) + (sent ? ring * 1500 : 0) : t.page;
+    const sent = t.goals.every((g) => g.t === 'talk'), ring = depthOf(FRONT_PLAN, t.front!.node), far = t.page === undefined ? 1e6 + away(t) + (t.front!.leads ? LEADS_M : sent ? ring * 1500 : 0) : t.page;
     if (far < least) { least = far; best = t; }
   }
   return best;

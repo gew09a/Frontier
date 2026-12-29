@@ -27,7 +27,7 @@ export function isOpen(t: TaleDef, v: FrontNow): boolean {
   return stands(t, v) && isThere(t.giver, v) && !(t.front!.yard && !hasYard(v, t.front!.node)) && hasItsTime(t.front!, v) && t.goals.every((g) => hasSense(g, v)) && !beyond(t, v) && (t.front!.board === undefined || isPosted(t, v, (o) => stands(o, v)));
 }
 /** The building it is about stands, and the war has come as far as it says and no further. */
-const hasItsTime = (f: FrontTerms, v: FrontNow): boolean => (!f.stands || (v.nodes[f.node].plots[f.stands] ?? 0) >= 1) && (!f.ours || f.ours.some((id) => isHeld(v, id))) && !(f.theirs?.some((id) => isHeld(v, id)) ?? false);
+const hasItsTime = (f: FrontTerms, v: FrontNow): boolean => (!f.stands || (v.nodes[f.node].plots[f.stands] ?? 0) >= 1) && (!f.ours || f.ours.filter((id) => isHeld(v, id)).length >= (f.least ?? 1)) && !(f.theirs?.some((id) => isHeld(v, id)) ?? false);
 /** Whoever one is to see on the way is there, and what one is to lend a hand with is not finished. */
 const hasSense = (g: TaleGoal, v: FrontNow): boolean => (g.t === 'talk' ? g.who === undefined || isThere(g.who, v) : !(g.t === 'war' && g.act === 'build' && shownBy(g, v) > 0));
 /** Its turn has come. What came before it is behind him, or the war has gone on without it: nobody is asked to break a camp in the middle of our tents. */

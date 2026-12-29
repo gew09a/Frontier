@@ -52,6 +52,7 @@ export function goalWhere(g: TaleGoal, d: TaleDef, c: ClassId): { name: string; 
   // Who comes for it is as strong as the quest, whatever else lives there.
   if (g.t === 'defend') return { name: PLACES[g.area].name, band: levelBand([g.level, g.level]) };
   if (g.t === 'find' && FINDS[g.id]) { const f = FINDS[g.id]!; return { name: f.name, band: levelBand([f.level, Math.min(50, f.level + 1)]) }; }
+  if (g.t === 'war' && (g.act === 'horn' || g.act === 'rare' || g.act === 'mark')) return { name: 'Anywhere', band: '' };
   const at: PlaceId = g.t === 'talk' ? PEOPLE[g.who ?? enderOf(d, c)].area : g.t === 'escort' ? g.to : 'area' in g ? g.area : PEOPLE[d.giver].area;
   return { name: PLACES[at].name, band: areaBand(at) };
 }

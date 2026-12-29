@@ -2,7 +2,7 @@ import type { EnemyId } from '../../../data/enemies.ts';
 import type { TaleDef } from '../../../realm/tale.ts';
 import { frontHides, frontMaterial } from '../../gear/materials.ts';
 import { AT_PEACE, OURS, THEM, place, type Pen } from '../write.ts';
-import { BELLOWS, BOUGH, BRIDGE, COUNTRY, MEADOW, STAIR, THRESHOLD } from './nodes.ts';
+import { BELLOWS, BOUGH, BRIDGE, COUNTRY, LANTERN, MEADOW, SEAT, STAIR, THRESHOLD, WINDGATE } from './nodes.ts';
 
 /** What those who live there want when a place is ours: small things, and what the war has left lying about. */
 const hides = (at: string): string[] => frontHides(COUNTRY[at as keyof typeof COUNTRY]).map(([, id]) => id), BOARS: readonly EnemyId[] = ['boar', 'bear'], DEAD: readonly EnemyId[] = ['skeleton', 'wight'], THIEVES: readonly EnemyId[] = ['cutthroat', 'poacher'], WOLVES: readonly EnemyId[] = ['wolf'];
@@ -125,6 +125,51 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
     wait: 'They gave the last man a receipt. It was rather well done. I\'ve kept it.',
     done: 'The sign says NO TOLL. Somebody stood in front of it all morning and then asked me how much that was.',
     goals: [{ t: 'kill', enemies: THIEVES, count: 5, label: 'Whoever collects before the bridge', area: place(BRIDGE, '_camp1') }],
+  }),
+  // ── Windgate ──
+  quest(WINDGATE, 'tune', {
+    name: 'The Third Note', giver: 'shore:enoch', open: OURS, keep: OURS, deeds: 80, goods: { potion: 3 },
+    text: 'The gate plays two notes, day and night. One gets used to that. But since yesterday there\'s been a third one, and it comes from the standing stones, and it\'s wrong.\n\nGo over and listen, would you? If I go, I\'ll only want to tune it.',
+    wait: 'Over by the standing stones. Put your ear to each of them. One of them will know what I mean.',
+    done: 'A chicken? In a crack? Alive?\n\nThat\'ll be Alder\'s. It was an F. Do you know, now that I know what it is, I rather think it was right.',
+    goals: [{ t: 'explore', area: place(WINDGATE, '_mark'), r: 14, label: 'Listen to the standing stones' }],
+  }),
+  quest(WINDGATE, 'blown_in', {
+    name: 'They Say It Blew Away', giver: 'shore:steward6', open: AT_PEACE, keep: AT_PEACE, deeds: 110, goods: { [frontMaterial('timber', 2, COUNTRY[WINDGATE]).id]: 5 },
+    text: 'Things go missing here. That\'s the wind, and nobody asks. But a barrel doesn\'t blow uphill, and a side of bacon doesn\'t blow round a corner and shut the door behind it.\n\nThey\'re from home, and they\'re in the furthest camp. Five of them.',
+    wait: 'If they say it blew in through the window, ask them which window. They live in a tent.',
+    done: 'The bacon, the barrel, and my other boot. I\'d written a poem about that boot.\n\nIt was a good poem. I shall have to change the ending.',
+    goals: [{ t: 'kill', enemies: THIEVES, count: 5, label: 'Whoever blames it on the wind', area: place(WINDGATE, '_camp2') }],
+  }),
+  // ── Cold Lantern ──
+  quest(LANTERN, 'who_coughs', {
+    name: 'Nobody Lights It', giver: 'shore:steward7', open: OURS, keep: OURS, deeds: 80, goods: { stew: 4 },
+    text: 'I\'ve sat up for three nights now. It\'s dark, and then somebody coughs, and when I look round, it\'s lit. It\'s never me who coughs.\n\nGo up there by yourself and stand next to it for a while. Then we\'d know that it isn\'t one of us.',
+    wait: 'Right next to it. If you have to cough, tell me afterwards. I\'d want to know.',
+    done: 'You stood there the whole time, and it was burning, and you couldn\'t say since when.\n\nOh, good. I mean, it\'s dreadful. But I\'m so glad that it isn\'t only me.',
+    goals: [{ t: 'explore', area: place(LANTERN, '_mark'), r: 14, label: 'Stand next to the light' }],
+  }),
+  quest(LANTERN, 'dug_up', {
+    name: 'Something Is at the Roots', giver: 'shore:marigold', open: AT_PEACE, keep: AT_PEACE, deeds: 110, goods: { potion: 5 },
+    text: 'I had two beds. One for sleeping, and one for staying awake. Now the boars have been in both. Half of them lie in the old camp and snore, and the other half haven\'t shut an eye for a week.\n\nFour of them. Begin with the awake ones.',
+    wait: 'If it\'s asleep, wake it first. I don\'t know why. It just seems right.',
+    done: 'I\'ve planted both beds again. I\'ve put up a little sign, too. I don\'t suppose they can read. But I\'d like to be able to say that they\'d been told.',
+    goals: [{ t: 'kill', enemies: BOARS, count: 4, label: 'Boars, asleep and awake', area: place(LANTERN, '_camp1') }],
+  }),
+  // ── The High Seat ──
+  quest(SEAT, 'who_sat', {
+    name: 'Crumbs on the Chair', giver: 'shore:steward8', open: OURS, keep: OURS, deeds: 90, goods: { stew: 4 },
+    text: 'I dust it every evening. This morning there were crumbs on it. So somebody\'s been sitting in it, and I\'ve got forty people who all say that it wasn\'t them before I\'ve even asked.\n\nGo up and have a look. See whether it\'s warm.',
+    wait: 'Up at the chair. Don\'t sit in it. I\'d know.',
+    done: 'Feathers? And a fishbone? It was a GULL?\n\nEleven years they fought over that thing. Well, long may he reign. I\'ll dust round him.',
+    goals: [{ t: 'explore', area: place(SEAT, '_mark'), r: 14, label: 'Look at the chair' }],
+  }),
+  quest(SEAT, 'under_it', {
+    name: 'The Ones Who Do Not Look Up', giver: 'shore:cyril', open: AT_PEACE, keep: AT_PEACE, deeds: 120, goods: { [frontMaterial('metal', 3, COUNTRY[SEAT]).id]: 2 },
+    text: 'I have to stand still for a long time and look up. It\'s the only way to measure it. Now the wolves in the old camp have noticed that there\'s a man here who stands still and looks up.\n\nFour of them. I\'d do it myself, but I\'d lose my place.',
+    wait: 'They sneak up when I\'ve got my eye to the glass. I can hear them being quiet.',
+    done: 'Thank you. I\'ve finished, too. It\'s nine hundred paces long, and it weighs nothing at all.\n\nOne of those can\'t be right. I\'d so hoped that it\'d be the first.',
+    goals: [{ t: 'kill', enemies: WOLVES, count: 4, label: 'Wolves that watch Cyril Bunce', area: place(SEAT, '_camp0') }],
   }),
   // ── Somebody is keeping him a place: from the portal to the bridge, as far as the land is ours ──
   quest(STAIR, 'harbin', {

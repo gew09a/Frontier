@@ -21,7 +21,7 @@ export const CAMP_LIFE: readonly PersonRow[] = [
       lost: ['They come back from {place} by this way, and I count them as well. That is the other list.', 'I had twelve down for {place}. Nine have been to see me. I am staying up.'],
       won: ['I have shut the book. Then I opened it again. One never knows.', 'A man came out of there an hour ago and asked who is winning. I told him to sit down first.'],
     }),
-  soul('hanna', 'Hanna Cobb', 'Bakes What There Is', 'folk_innkeeper', spot(4, 12),
+  soul('hanna', 'Hanna Cobb', 'Bakes What There Is', 'folk_innkeeper', spot(-16, 8),
     ['It is not bread. It is flat, and it is warm, and nobody has asked twice.', 'I had a shop. It had a bell on the door. I still look up when a cow goes by.'], {
       begun: ['Forty of them went up to {place}, and I gave each of them a loaf. Three came back for a second one. They had not left yet.', 'I bake for {place} as well now. It gets there as a roof tile, but they say it is a good roof tile.'],
       far: ['{place}. By the time a loaf gets there one can build with it. They write that they do.', 'I had salt today. Real salt. I put it on everything, and then I put it on the salt.'],

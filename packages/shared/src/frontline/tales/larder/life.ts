@@ -11,7 +11,7 @@ const BOARS: readonly EnemyId[] = ['boar', 'bear'], DEAD: readonly EnemyId[] = [
 export const life = ({ quest }: Pen): readonly TaleDef[] => [
   // ── From the shore: the first step of the first place, with a road before it that somebody has to find ──
   quest(CUTTING, 'go_0', {
-    name: 'There Is a Road behind It', giver: SENDS, ender: 'larder:teague', after: ['tale:shore:first'], open: THEIRS, yard: true, not: ['camps_0', 'captain_0'], deeds: 60, goods: { stew: 4 },
+    name: 'There Is a Road behind It', giver: SENDS, ender: 'larder:teague', after: ['tale:shore:first'], open: THEIRS, yard: true, leads: true, not: ['camps_0', 'captain_0'], deeds: 60, goods: { stew: 4 },
     text: 'We went round the back of the chair to sweep. Nobody had ever swept there. There\'s a road. It goes north, into the mountain, and there are cart tracks in it. Fresh ones.\n\nNobody builds a road to nowhere. Go and look where they get their butter.',
     calls: 'And bring some back! For the paperwork!',
     wait: 'North, and on. Teague Marl went ahead with a lamp and a good appetite.',
@@ -92,12 +92,12 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
     done: 'Smell that. No, not yet. Tomorrow.\n\nPeople have gone to war over less than this. I think these ones did.',
     goals: [{ t: 'gather', of: [stuff('timber', 0)], count: 8, label: 'Cider wood for the smokehouse', area: place(WEIR) }],
   }),
-  quest(WEIR, 'who_lights_it', {
-    name: 'Somebody Trims It', giver: 'larder:edith', open: OURS, keep: OURS, deeds: 70, goods: { potion: 3 },
-    text: 'Their boats went out when we came, and they haven\'t come back. But the light\'s still burning, up on the cape. Somebody trims it. It isn\'t one of ours, I\'ve asked everybody twice.\n\nGo out and see who it is. Don\'t frighten them.',
-    wait: 'Up at the light. Knock first. I know there\'s no door.',
-    done: 'Nobody. Only a barrel of eel oil, and a wick as long as a street.\n\nSo it doesn\'t know. It\'ll go on until the oil runs out. I think I\'ll take a barrel up there now and then.',
-    goals: [{ t: 'explore', area: place(WEIR, '_mark'), r: 14, label: 'See who minds the light' }],
+  quest(WEIR, 'their_boats', {
+    name: 'They Do Not Come In', giver: 'larder:edith', open: OURS, keep: OURS, deeds: 70, goods: { potion: 3 },
+    text: 'Their boats went out on the day we came, and they\'re still out there. One sees them in the evening. They don\'t come in, and they don\'t go away. They look at the light on the cape.\n\nGo up to it, and see what they can see.',
+    wait: 'Up at the light. Then turn round, and look where it looks.',
+    done: 'Our washing. So that\'s what they\'re looking at. Our washing, and Harriet.\n\nI\'d stay out there as well. But we\'ll leave the light on. One doesn\'t put out a light that somebody steers by, whoever he is.',
+    goals: [{ t: 'explore', area: place(WEIR, '_mark'), r: 14, label: 'Look out from the light on the cape' }],
   }),
   quest(WEIR, 'free_boats', {
     name: 'Boats for Hire', giver: 'larder:harriet', open: AT_PEACE, keep: AT_PEACE, deeds: 110, goods: { [stuff('timber', 2)]: 4 },
@@ -118,7 +118,7 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
     },
     goals: [
       { t: 'talk', who: who('larder:bertram'), or: 'end', mark: 'carved', label: 'Tell Bertram Lyle: carve their own name there', say: 'Carve the Vhar in there. They have been beaten now as well.', says: 'I shall have to take my hat off to eat, then. But it\'s only fair. They kept the list for all those years, and nobody ever thought of putting them on it.\n\nTell him: tidy letters. And no bigger than the others.' },
-      { t: 'talk', who: who('larder:bertram'), or: 'end', mark: 'empty', label: 'Or tell him: leave it empty', say: 'Leave it empty. Let them see that they had left room for us.', says: 'Empty. Yes. Then everybody who drops his spoon will see it, and come up again a bit quieter.\n\nTell him he can put the chisel away. He\'ll be upset, he\'d sharpened it.' },
+      { t: 'talk', who: who('larder:bertram'), or: 'end', mark: 'empty', label: 'Tell him: leave it empty', say: 'Leave it empty. Let them see that they had left room for us.', says: 'Empty. Yes. Then everybody who drops his spoon will see it, and come up again a bit quieter.\n\nTell him he can put the chisel away. He\'ll be upset, he\'d sharpened it.' },
     ],
   }),
   quest(TABLE, 'gravy', {
