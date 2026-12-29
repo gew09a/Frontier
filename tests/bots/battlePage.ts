@@ -36,7 +36,9 @@ function dearest(p: { nodes: Node[]; samples?: number[] }, n: number): string[] 
 }
 
 try {
-  const at = arg('at', WORLD === 'aldermark' ? '2,70' : '-1230,-510').split(',').map(Number);
+  // The nearest open ground there is in the land as it is drawn today.
+  let at = arg('at', '2,70').split(',').map(Number);
+  if (WORLD !== 'aldermark' && !arg('at', '')) { process.env.WORLD = WORLD; (await import('../../packages/server/src/world/land.ts')).installRealLand(); const g = (await import('./battle.ts')).openGround(); at = [g.x, g.z]; console.log(`open ground at ${at.join(', ')}`); }
   for (const graphics of arg('graphics', 'auto').split(',')) {
     const page = await browser.newPage({ viewport: { width: W, height: H } });
     page.on('pageerror', (e) => console.log('[pageerror]', e.message, e.stack?.split('\n')[1] ?? ''));

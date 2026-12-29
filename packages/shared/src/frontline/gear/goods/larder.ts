@@ -4,13 +4,6 @@ import type { LandGoods } from './types.ts';
 export const LARDER_GOODS: LandGoods = {
   land: 'larder', countries: ['f_larder'],
   best: 'On their captains and lords, on the two in the Larder that nobody has ever carved, and a little of it round the Long Table',
-  beasts: [
-    { id: 'butter_ram', in: ['f_larder'], herd: [3, 5], mild: true, draft: { name: 'Butter Ram', kind: 'brute', body: 'ram', scale: 1.05, tint: ['#e8d9a8', 0.5], abilities: ['e_trample'] } },
-    { id: 'stubble_stag', in: ['f_larder'], herd: [2, 4], mild: true, draft: { name: 'Stubble Stag', kind: 'swift', body: 'stag', tint: ['#c9a55a', 0.45], abilities: ['e_trample', 'e_lunge'] } },
-    { id: 'orchard_hog', in: ['f_larder'], herd: [2, 3], draft: { name: 'Orchard Hog', kind: 'brute', body: 'boar', scale: 1.15, tint: ['#8a4a3a', 0.45], abilities: ['e_boar_charge'] } },
-    { id: 'dyke_wolf', in: ['f_larder'], herd: [2, 3], draft: { name: 'Dyke Wolf', kind: 'swift', body: 'wolf', scale: 1.05, tint: ['#5f7466', 0.4], abilities: ['e_hamstring', 'e_leap_at'] } },
-    { id: 'reed_cat', in: ['f_larder'], herd: [1, 2], draft: { name: 'Reed Cat', kind: 'swift', body: 'gloam_stalker', scale: 0.9, tint: ['#9aa06a', 0.5], abilities: ['e_pounce'] } },
-  ],
   old: [
     { id: 'mother_of_hams', in: 'f_larder', has: 'split_tusk', draft: { name: 'Mother of Hams', title: 'She Has Outlived Four Butchers', kind: 'brute', rank: 'elite', body: 'boar', scale: 1.8, tint: ['#c98a78', 0.5], abilities: ['e_boar_charge', 'e_ground_slam'] } },
     { id: 'last_sheaf', in: 'f_larder', has: 'crown_point', draft: { name: 'The Last Sheaf', title: 'They Stop Mowing When It Stands There', kind: 'swift', rank: 'elite', body: 'elder_stag', scale: 1.35, tint: ['#e0b84a', 0.5], abilities: ['e_trample', 'e_lunge', 'e_hamstring'] } },

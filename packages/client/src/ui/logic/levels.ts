@@ -1,9 +1,13 @@
-import { AFFIXES, AURAS, ENEMIES, type EnemyId, type MobAffix } from '@frontier/shared';
+import { AFFIXES, AT_HOME, AURAS, ENEMIES, type EnemyId, type MobAffix } from '@frontier/shared';
+import { powerOf, standsTo, type Stands } from '@frontier/shared/frontline';
 import type { ClientEntity } from '../../contracts.ts';
 
 /** How dangerous an enemy's level is to me; the colour of its level number. */
-export type Con = 'trivial' | 'easy' | 'even' | 'hard' | 'deadly';
+export type Con = 'trivial' | 'easy' | 'even' | 'hard' | 'deadly' | Stands;
+/** What stands beside a name: a level, or in the second world somebody's power (frontline/gear/power.ts). */
+export const shownLevel = (level: number): number => (AT_HOME ? level : powerOf(level));
 export function consider(enemyLevel: number, myLevel: number): Con {
+  if (!AT_HOME) return standsTo(powerOf(enemyLevel), powerOf(myLevel)).id;
   const d = enemyLevel - myLevel;
   if (d <= -7) return 'trivial';
   if (d <= -3) return 'easy';
@@ -18,7 +22,8 @@ export function consider(enemyLevel: number, myLevel: number): Con {
 export type Temper = 'foe' | 'mild' | 'low';
 export function temperOf(e: Pick<ClientEntity, 'kind' | 'def' | 'level' | 'state' | 'meta'>, myLevel: number): Temper {
   if (e.state === 'combat') return 'foe';
-  if (consider(e.level, myLevel) === 'trivial') return 'low';
+  const con = consider(e.level, myLevel);
+  if (con === 'trivial' || con === 'grey') return 'low';
   return e.meta.mild === true || enemyDef(e)?.aggroRadius === 0 ? 'mild' : 'foe';
 }
 

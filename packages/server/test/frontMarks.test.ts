@@ -9,7 +9,7 @@ import { clientMsgSchema } from '@frontier/shared/validation';
 import { CRAFT_NODES, madeItem, materialOf, patternOf } from '@frontier/shared/crafts';
 import { HALLS, SHARE, deedKey, type NodeId, hallById, hallRares, shareKey, sharesOf } from '@frontier/shared/frontline';
 import { suitCost } from '../../../tests/bots/suits.ts';
-import { BEST_STUFF, FRONT_PLAN, LASTS_MS, MARKS, MARK_LIST, MARK_TAKES, OLD_ONES, PART_SLOTS, RARE, RARES, crudeKit, deedsFor, isCrude, loreOf, markKey, marksWorn, raresOn, whereRare, whoHas, withMark } from '@frontier/shared/frontline';
+import { BEST_STUFF, FRONT_PLAN, LASTS_MS, MARKS, MARK_LIST, MARK_TAKES, OLD_ONES, PART_SLOTS, RARE, RARES, crudeKit, isCrude, loreOf, markKey, marksWorn, raresOn, whereRare, whoHas, withMark } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { SETS_, lives } from '../../../tests/bots/frontMarks.ts';
 import { sample } from '../../../tests/bots/realmBalance.ts';
@@ -18,7 +18,8 @@ import { itemProblem } from '../src/db/rows.ts';
 import { giveSet } from '../src/dev/gearCommands.ts';
 import { damage } from '../src/sim/combat/damage.ts';
 import { snapshotAttacker } from '../src/sim/combat/rules.ts';
-import { recalcStats, setDeeds } from '../src/sim/combat/progression.ts';
+import { recalcStats } from '../src/sim/combat/progression.ts';
+import { did } from '../src/world/frontline/gear/did.ts';
 import { createNpc, type PlayerEntity } from '../src/sim/entities.ts';
 import { addEntity } from '../src/sim/zone.ts';
 import { craftAction } from '../src/world/crafts/make.ts';
@@ -173,7 +174,7 @@ describe('what is known of them', () => {
 describe('hearsay', () => {
   it('is told by people and boards, one an hour each, to whoever is no longer quite new', () => {
     const { a, s } = field('mage'), marn = { id: 'shore:marn' } as never, board = { id: 'shore:board', board: true } as never;
-    expect(hearsay(s.p, marn, a.now)).toBeNull(); setDeeds(a.zone, s.p, deedsFor(3));
+    expect(hearsay(s.p, marn, a.now)).toBeNull(); did(a.zone, s.p, 'made');
     const first = hearsay(s.p, marn, a.now, 'shore')!; expect(first).toMatch(/for a mark/); expect(hearsay(s.p, marn, a.now + 60_000)).toBeNull();
     expect(hearsay(s.p, board, a.now)).toMatch(/^Below the notices/); expect(Object.keys(s.p.front!.mastery).filter((k) => k.startsWith('mark:')).length).toBe(2);
     expect(hearsay(s.p, marn, a.now + 3_700_000)).not.toBeNull();
@@ -194,8 +195,8 @@ describe('strength', () => {
     for (const c of CLASSES3) { const q = SETS_[3]!, k = GEAR[c] * Math.sqrt(lives(c, q, 19, 20, [...TOP[c][0]!, 'night_lining'], 24).done / lives(c, q, 19, 20, [], 24).done); expect([c, k < 1.6, k]).toEqual([c, true, k]); }
   }, 90_000);
   it('a lining is worth it where that harm is, and nowhere else', () => {
-    const tear = SETS_[3]!, men = SETS_[1]!, k = (set: typeof tear): number => lives('ranger', set, 19, 20, ['night_lining'], 12).done / lives('ranger', set, 19, 20, [], 12).done;
-    expect(k(tear)).toBeGreaterThan(1.02); expect(k(men)).toBeLessThan(0.8);
+    const ruin = SETS_[3]!, men = SETS_[1]!, k = (set: typeof ruin): number => lives('ranger', set, 19, 20, ['night_lining'], 12).done / lives('ranger', set, 19, 20, [], 12).done;
+    expect(k(ruin)).toBeGreaterThan(1.02); expect(k(men)).toBeLessThan(0.8);
   }, 60_000);
 });
 describe('six from three places', () => {

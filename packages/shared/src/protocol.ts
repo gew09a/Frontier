@@ -230,6 +230,8 @@ export type GameEvent =
   | { e: 'consume'; id: number; good: string }
   /** Learned from a trainer. For the one who learned it. */
   | { e: 'learned'; abil: string; rank: number }
+  /** The second world: something done for the first time that one tells of (frontline/gear/firsts.ts). `point`: it is worth a point for talents. */
+  | { e: 'first'; id: string; point: boolean }
   /** First time in a place. */
   | { e: 'discovered'; area: PlaceId }
   /** First time inside, or on top of, something of the vale (vale/nooks.ts). */

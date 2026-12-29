@@ -3,7 +3,6 @@ import type { FieldDef } from '../../data/fields.ts';
 import type { AuraDef, PlayerAbilityDef } from '../../data/types.ts';
 import { CHORUS_ABILITIES } from './chorus.ts';
 import { MARK_AURAS, MARK_FIELDS } from './marks/list.ts';
-import { LEARNED_AT } from './ranks.ts';
 
 /** What a weapon can do that another cannot (kits.ts). Only the second world knows these. */
 export const KIT_ABILITIES: readonly PlayerAbilityDef[] = [
@@ -84,5 +83,5 @@ export const KIT_FIELDS: readonly FieldDef[] = [
   ...MARK_FIELDS,
 ];
 
-/** The abilities of the old world as they are here: learned by rank, and asked for by no level. */
-export const schooled = (all: readonly PlayerAbilityDef[]): PlayerAbilityDef[] => all.map((a) => ({ ...a, levelReq: a.talent ? 1 : LEARNED_AT[a.classId][a.id] ?? 1 }));
+/** The abilities of the old world as they are here: learned one by one (learning.ts), and asked for by no level. */
+export const schooled = (all: readonly PlayerAbilityDef[]): PlayerAbilityDef[] => all.map((a) => ({ ...a, levelReq: 1 }));

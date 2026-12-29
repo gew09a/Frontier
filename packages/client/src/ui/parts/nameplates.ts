@@ -4,7 +4,7 @@ import { div, flagOf, numberOf, oneOf, placeOf, shownOf, styleOf, textOf } from 
 import { iconClass, shopIcon } from '../icons/index.ts';
 import { hasCompany } from '../logic/contested.ts';
 import { amount } from '../logic/format.ts';
-import { affixOf, consider, rankOf, temperOf } from '../logic/levels.ts';
+import { affixOf, rankOf, temperOf } from '../logic/levels.ts';
 import { markOf, servicesOf } from '../logic/quests.ts';
 import { createThinning, plateFade, sortPlates, stackPlates, type PlateBox } from '../logic/plates.ts';
 import { aggroCue } from '../logic/threat.ts';
@@ -13,6 +13,7 @@ import type { Part, Ui } from '../ui.ts';
 import { createEnemyCast, type EnemyCast } from './enemyCast.ts';
 import { createGauge, type Gauge } from './gauge.ts';
 import type { InterruptWatch } from './interrupt.ts';
+import { createRating, type Rating } from './rating.ts';
 
 /** Gap between the top of the head and the plate, in metres. */
 const HEADROOM = 0.32;
@@ -42,14 +43,13 @@ interface Plate extends PlateBox {
   place(x: number, y: number): void;
   alpha(v: string): void;
   name(t: string): void;
-  level(v: number): void;
+  rating: Rating;
   hpText(v: number): void;
   gauge: Gauge;
   cast: EnemyCast;
   kind(v: string): void;
   rank(v: string): void;
   aggro(v: string): void;
-  con(v: string): void;
   target(v: boolean): void;
   hover(v: boolean): void;
   speaks(v: boolean): void;
@@ -113,7 +113,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     const bar = div('np__bar', el);
     const gauge = createGauge('np__hp', bar);
     const hpText = div('np__num', gauge.el);
-    const level = div('np__level', bar);
+    const rating = createRating('np__level', bar);
     div('np__loot ic ic-gl-loot', el);
     const sign = div('np__sign ic', el);
     let signed = '';
@@ -124,8 +124,8 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     const p: Plate = {
       el, owner: -1, seen: 0, debt: 0, speaking: false, drawn: 0, said: '', sells: '', isSmall: false, x: 0, y: 0, w: 0, h: 0, foot: 0, pinned: false, lift: 0,
       place: placeOf(el), alpha: styleOf(el, 'opacity'),
-      name: textOf(name), level: numberOf(level, String), hpText: numberOf(hpText, amount), gauge, cast,
-      kind: oneOf(el, 'np--'), rank: oneOf(el, 'rank-'), aggro: oneOf(el, 'aggro-'), con: oneOf(level, 'con-'),
+      name: textOf(name), rating, hpText: numberOf(hpText, amount), gauge, cast,
+      kind: oneOf(el, 'np--'), rank: oneOf(el, 'rank-'), aggro: oneOf(el, 'aggro-'),
       target: flagOf(el, 'is-target'), hover: flagOf(el, 'is-hover'), speaks: flagOf(el, 'is-speaking'), slim: flagOf(el, 'is-slim'), over: flagOf(el, 'is-over'), bare: flagOf(el, 'is-bare'), mute: flagOf(el, 'is-mute'), loot: flagOf(el, 'is-loot'),
       sign(v) { if (v === signed) return; signed = v; sign.className = v ? `np__sign is-${v} ${iconClass('mk', v)}` : 'np__sign ic'; },
       trade(v) { if (v === traded) return; traded = v; boardShown(v !== ''); if (v) wares.className = v in VENDORS ? shopIcon(v as VendorId) : iconClass('sv', v); },
@@ -203,8 +203,8 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     p.slim(slim);
     p.bare(bare);
     p.isSmall = slim || bare;
-    if (e.hostile) p.con(consider(e.level, me.level));
-    p.level(e.level);
+    if (e.hostile) p.rating.against(e.level, me.level);
+    p.rating.level(e.level);
     p.aggro(e.hostile && !dead ? aggroCue(fighting && e.target !== null, e.target === me.id, state.classId === 'warrior') : 'idle');
     p.gauge.update(e.maxHp > 0 ? e.hp / e.maxHp : 0, dt);
     if (isTarget) p.hpText(e.hp);

@@ -9,6 +9,7 @@ import { spotOfMate } from '../map/mates.ts';
 import { spotOfPerson, strangers } from '../map/crowd.ts';
 import { createLiveSheet, type LiveSheet } from '../map/land/sheet.ts';
 import { mapPaper } from '../map/paper.ts';
+import { frontNear, runsNow } from '../frontline/behind.ts';
 import { HALL_K, hallSheet } from '../map/hallPaper.ts';
 import { hallPages, pageWith } from '../map/widePaper.ts';
 import { createMarks, pointOut } from '../map/marks.ts';
@@ -56,7 +57,7 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
   const shown = shownOf(el), out = flagOf(el, 'is-out');
   shown(false);
   const hole = div('mini__hole', el), land = div('mini__land', hole), slide = placeOf(land);
-  const goalRings = div('mini__layer', land), trail = drawnOn(div('mini__layer', land)), dotsAt = div('mini__layer', land), pinsAt = div('mini__layer', land), matesAt = div('mini__layer', land), marks = createMarks(state, div('mini__layer', land));
+  const frontLine = drawnOn(div('mini__layer mini__front', land)), goalRings = div('mini__layer', land), trail = drawnOn(div('mini__layer', land)), dotsAt = div('mini__layer', land), pinsAt = div('mini__layer', land), matesAt = div('mini__layer', land), marks = createMarks(state, div('mini__layer', land));
   const arrow = div(`mini__me ${iconClass('mk', 'arrow')}`, hole);
   div('mini__rim', el);
   div('mini__n', el, 'N');
@@ -169,6 +170,13 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
     for (const e of trail) e.setAttribute('d', d);
   };
 
+  /** The front, where it comes near: whoever sees it here knows how far he may go. */
+  let frontSaid = '';
+  const drawFront = (s: Sheet): void => {
+    const me = state.me!, f = state.front, d = f && zone === 'continent' ? frontNear(runsNow(f.nodes), me.x, me.z, HALF / K + 20).map((r) => `M${r.map(([x, z]) => { const p = s.to(x, z); return `${(p.x * K).toFixed(1)} ${(p.y * K).toFixed(1)}`; }).join('L')}`).join('') : '';
+    if (d !== frontSaid) { frontSaid = d; for (const e of frontLine) e.setAttribute('d', d); }
+  };
+
   /** What my party points at. Beyond the rim it lies at the rim, in its direction. */
   const atRim = (x: number, z: number) => { const me = state.me!, s = sheet!, far = (HALF / K / (s.per ?? 1)) * 0.84, dx = x - me.x, dz = z - me.z, l = Math.hypot(dx, dz) || 1, f = Math.min(1, far / l), p = s.to(me.x + dx * f, me.z + dz * f); return { x: p.x * K, y: p.y * K, far: f < 1 }; };
   /** Only pings here: a double click would open the map and close it again. */
@@ -205,7 +213,7 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
         pointAtGoal();
         marks.update(zone, atRim, now);
       }
-      if (now >= nextDots) { nextDots = now + DOTS_MS; populate(sheet); dotTheWay(sheet); }
+      if (now >= nextDots) { nextDots = now + DOTS_MS; populate(sheet); dotTheWay(sheet); drawFront(sheet); }
     },
   };
 }

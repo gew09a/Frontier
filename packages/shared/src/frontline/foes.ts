@@ -2,6 +2,7 @@ import type { EnemyDef } from '../data/enemies.ts';
 import { enemyFrom } from '../realm/archetypes.ts';
 import type { EnemyDraft } from '../realm/draft.ts';
 import type { NodeDef } from './types.ts';
+import { overHere } from './worth.ts';
 
 /**
  * The people whose land this is: the Vhar. Tall, many, and at war with somebody for as long as they can count; they were at it
@@ -48,18 +49,24 @@ const CAPTAINS: Readonly<Record<string, EnemyDraft>> = {
 /** How each of them fights, by name: what he keeps goes by that (gear/marks). */
 export const CAPTAIN_KINDS: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(CAPTAINS).map(([k, d]) => [k, d.kind]));
 const drafts: Readonly<Record<string, EnemyDraft>> = { ...RANKS, ...CAPTAINS };
-/** They come in twos and threes, so each of them is two thirds of what walks about alone elsewhere (as with the Host, war/people.ts). */
+/** They come in twos and threes, so each of them was drawn up as two thirds of what walks about alone elsewhere (as with the Host, war/people.ts); what that is worth over here is said in worth.ts, for everybody. */
 const SHARE: Readonly<Record<EnemyDef['rank'], { tough: number; fierce: number; xp: number }>> = { normal: { tough: 0.66, fierce: 0.62, xp: 0.7 }, elite: { tough: 0.85, fierce: 0.72, xp: 0.9 }, champion: { tough: 0.85, fierce: 0.72, xp: 1 }, boss: { tough: 0.92, fierce: 1, xp: 1 } };
 export const FRONT_ENEMIES = Object.fromEntries(Object.entries(drafts).map(([k, d]) => {
   const s = SHARE[d.rank ?? 'normal'], e = enemyFrom('cinderlands', `front:${k}`, { ...d, tough: (d.tough ?? 1) * s.tough, fierce: (d.fierce ?? 1) * s.fierce });
-  return [`front:${k}`, { ...e, xp: Math.max(1, Math.round(e.xp * s.xp)) }];
+  return [`front:${k}`, overHere({ ...e, xp: Math.max(1, Math.round(e.xp * s.xp)) })];
 })) as Readonly<Record<FrontFoeId, EnemyDef>>;
+/** What sort of man he is, for whoever has been sent after that sort (gear/did.ts): one who sings, one in mail, one who bites and barks. */
+export function sortsOf(id: string): readonly ('singer' | 'mailed' | 'hound')[] { const d = drafts[id.replace(/^front:/, '')]; return !d ? [] : [...(d.kind === 'caster' ? ['singer' as const] : []), ...(d.hide === 'mail' ? ['mailed' as const] : []), ...(/wolf|hound/.test(d.body ?? '') ? ['hound' as const] : [])]; }
 /** Where the plan names nobody, or somebody unknown, whoever shouts loudest commands. */
 export const captainOf = (n: Pick<NodeDef, 'lord'>): FrontFoeId => (n.lord !== undefined && Object.hasOwn(CAPTAINS, n.lord) ? `front:${n.lord}` : 'front:caller');
 
-/** Whoever commands is as tough as those who have come for him: what he is made for is three people, or one at the first two places. */
+/**
+ * Whoever commands is made for the group his place is made for (size.ts), between SLIGHTLY's two numbers by who is there: so many times the health of one of
+ * his kind and so many times his blows. His blows grow more slowly: two shields and two who mend share what falls on one of them. Measured with
+ * tests/bots/frontPower.ts: a fight of a minute and a half for five, of three for twenty.
+ */
 const LORDS: Readonly<Record<EnemyDef['rank'], readonly (readonly [people: number, health: number, power: number])[]>> = {
-  normal: [[1, 1, 1]], elite: [[1, 1, 1], [2, 1.25, 1], [6, 2.2, 1.1]], champion: [[1, 0.55, 0.68], [2, 0.8, 0.85], [3, 1, 1], [6, 1.7, 1.1]], boss: [[1, 0.4, 0.55], [2, 0.65, 0.75], [3, 0.85, 0.9], [6, 1.6, 1.1]],
+  normal: [[1, 1, 1]], elite: [[1, 1, 1], [2, 2, 1.1], [5, 6.5, 1.3], [10, 14, 1.6], [20, 28, 2]], champion: [[1, 0.6, 0.6], [2, 1.2, 0.8], [5, 4, 1], [10, 9, 1.3], [15, 14.5, 1.5], [20, 20, 1.7]], boss: [[1, 0.4, 0.55], [2, 0.65, 0.75], [5, 1.4, 1], [10, 2.6, 1.2], [20, 5, 1.5]],
 };
 export function lordScale(rank: EnemyDef['rank'], people: number): { health: number; power: number } {
   const l = LORDS[rank], i = l.findIndex(([n]) => n >= people);
@@ -73,6 +80,6 @@ export type FoeRole = 'foot' | 'shot' | 'hound' | 'beast' | 'fire' | 'caster' | 
 export function foeFor(role: FoeRole, level: number, luck: number): FrontFoeId {
   switch (role) {
     case 'shot': return 'front:slinger'; case 'hound': case 'beast': return 'front:hound'; case 'fire': case 'caster': return 'front:singer'; case 'heavy': return 'front:breaker'; case 'lead': case 'captain': return 'front:caller'; case 'folk': return luck < 0.24 ? 'front:elder' : 'front:hand'; case 'levy': return 'front:militia'; case 'dog': return 'front:dog';
-    default: return level >= 15 && luck < 0.45 ? 'front:shield' : luck < 0.7 ? 'front:spear' : 'front:axe';
+    default: return level >= 16 && luck < 0.45 ? 'front:shield' : luck < 0.7 ? 'front:spear' : 'front:axe';
   }
 }

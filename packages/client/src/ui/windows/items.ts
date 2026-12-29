@@ -1,4 +1,4 @@
-import { GRADE_NAMES, KITS, TOP_STRENGTH, MASTER_MS, WARN_AT, gradeOf, MARKS, holdsFor, isAwake, kitFor, knackOf, leftOf } from '@frontier/shared/frontline';
+import { GRADE_NAMES, KITS, powerOf, MASTER_MS, WARN_AT, gradeOf, MARKS, holdsFor, isAwake, kitFor, knackOf, leftOf } from '@frontier/shared/frontline';
 import { AT_HOME, emptyGear, itemWorth, RARITY, wearProblem, type ClassId, type GearSlot, type ItemInstance, type ItemStats } from '@frontier/shared';
 import { div, h, keepFocusOut } from '../dom.ts';
 import { iconClass, itemIcon } from '../icons/index.ts';
@@ -11,7 +11,7 @@ import { tipCoins } from './goods.ts';
 const myLevel = (ui: Ui): number => ui.g.state.me?.level ?? 1;
 export const verdictFor = (ui: Ui, item: ItemInstance): Verdict => verdictOf(item, ui.g.state.inv, ui.g.state.classId, myLevel(ui));
 
-/** "+4 Power, −2 Armor", or why not. In the second world "Strength 14, was 12": that is what counts there. */
+/** "+4 Power, −2 Armor", or why not. In the second world "Power 120, was 100": that is what counts there. */
 export function diffLine(ui: Ui, item: ItemInstance): string {
   const c = ui.g.state.classId, why = c ? wearProblem(item, c, myLevel(ui)) : null;
   return why === 'class' ? 'Not for your class' : why === 'level' ? `From level ${item.req}` : !AT_HOME && c ? leadOf(gainFor(item, ui.g.state.inv, c)) : lineOf(comparison(item, ui.g.state.inv, c).change);
@@ -36,7 +36,7 @@ function gainLines(into: HTMLElement, ui: Ui, item: ItemInstance, classId: Class
   const small = (words: string, change: ItemStats): void => { const row = div('tip__stats tip__stats--small', box); for (const { k, d } of diffsOf(change)) div(d > 0 ? 'is-up' : 'is-down', row, `${signed(d)} ${STAT_NAMES[k]}`); if (words) div('is-dim', box, words); };
   const c = comparison(item, ui.g.state.inv, classId), other = otherPlace(item, ui.g.state.inv?.gear ?? emptyGear(), classId);
   small(c.off.length ? `instead of ${c.off.map((i) => i.name).join(' and ')}` : '', c.change);
-  if (other && JSON.stringify(other.change) !== JSON.stringify(c.change)) small(`instead of ${other.off.name}, strength ${other.off.ilvl}`, other.change);
+  if (other && JSON.stringify(other.change) !== JSON.stringify(c.change)) small(`instead of ${other.off.name}, power ${powerOf(other.off.ilvl)}`, other.change);
 }
 
 /** What a weapon has in it for whoever knows its kind, and how far I have come with it. */
@@ -64,7 +64,7 @@ export function itemTip(into: HTMLElement, ui: Ui, item: ItemInstance, worn: boo
   const what = div('tip__pair', into);
   h('span', '', what, { text: slotName(item.slot) });
   h('span', why === 'class' ? 'is-warn' : '', what, { text: kindName(item) });
-  div('tip__ilvl', into, AT_HOME ? `${RARITY[item.rarity].name}, item level ${item.ilvl}` : `${GRADE_NAMES[gradeOf(item.ilvl)]}, strength ${item.ilvl} of ${TOP_STRENGTH}`);
+  div('tip__ilvl', into, AT_HOME ? `${RARITY[item.rarity].name}, item level ${item.ilvl}` : `${GRADE_NAMES[gradeOf(item.ilvl)]}, power ${powerOf(item.ilvl)}`);
   const compared = !AT_HOME && !worn && classId !== null && why !== 'class';
   if (compared) gainLines(into, ui, item, classId);
 

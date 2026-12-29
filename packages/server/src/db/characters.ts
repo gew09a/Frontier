@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { rankOf } from '@frontier/shared/frontline';
+import { pointsOf } from '@frontier/shared/frontline';
 import { AT_HOME, LOOK_SLOTS, starterGear, visibleGear, type ClassId, type EntityFull, type ZoneId } from '@frontier/shared';
 import { MAX_CHARACTERS, characterIdSchema, nameKey } from '@frontier/shared/validation';
 import { ApiError } from '../http/errors.ts';
@@ -70,7 +70,8 @@ async function takeRow(sql: Sql, { id, lease, version, state, items, playedMs }:
   const row = await sql(
     `update characters set save_version = $3, level = $4, xp = $5, zone = $6, x = $7, z = $8, yaw = $9, hp = $10, resource = $11, coins = $12, goods = $13, skills = $14, seen = $15, talents = $16, action_bar = $17, ways = $18, finds = $19, crafts = $20, played_ms = coalesce($21, played_ms), last_played_at = now()
      where id = $1 and lease = $2 and save_version < $3 and deleted_at is null`,
-    [id, lease, version, state.level, state.xp, state.zone, state.at?.x ?? null, state.at?.z ?? null, state.at?.yaw ?? null, state.hp, state.resource, state.inv.coins, JSON.stringify(state.inv.goods), state.skills === null ? null : JSON.stringify(state.skills), [...state.seen],
+    // Over there it goes by tenths and follows from what is worn, so what is kept is for lists only.
+    [id, lease, version, Math.round(state.level), state.xp, state.zone, state.at?.x ?? null, state.at?.z ?? null, state.at?.yaw ?? null, state.hp, state.resource, state.inv.coins, JSON.stringify(state.inv.goods), state.skills === null ? null : JSON.stringify(state.skills), [...state.seen],
       JSON.stringify(state.talents), state.bar === null ? null : JSON.stringify(state.bar), [...state.ways], JSON.stringify(state.finds), JSON.stringify(state.crafts), playedMs ?? null],
   );
   if (row.count !== 1) return false;
@@ -201,10 +202,10 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
         const rewards = sift((await sql<WaitingReward>('select id, payload from pending_rewards where character_id = $1 and claimed_at is null order by created_at, id', [id])).rows, (r) => earningsProblem(r.payload));
         await quarantine(sql, 'pending_rewards', rewards.bad.map((b) => ({ key: b.row.id, problem: b.problem })), id, log);
         const person = WORLD_SCHEMA ? await readFrontPerson(sql, id) : null, goods = goodsFrom(c.goods), kept = Object.fromEntries(Object.entries(person?.kept ?? {}).flatMap(([g, n]) => (goods[g] ? [[g, Math.min(n, goods[g]!)]] : [])));
-        const chosen = talentsFrom(c.talents, c.class_id, AT_HOME ? c.level : rankOf(c.xp));
+        const chosen = talentsFrom(c.talents, c.class_id, AT_HOME ? c.level : pointsOf(person?.front.did));
         if (chosen.problem) log(`talents of ${c.name} (${id}) forgotten: ${chosen.problem}`);
         return {
-          id, name: c.name, classId: c.class_id, lease, version: Number(c.save_version), rewards: rewards.good, gaps: hasGaps(items.good), forgot: chosen.problem !== null, awayMs: c.away_ms, playedMs: c.played_ms,
+          id, name: c.name, classId: c.class_id, lease, version: Number(c.save_version), rewards: rewards.good, gaps: hasGaps(items.good), forgot: chosen.problem !== null && person?.front.learned !== null, awayMs: c.away_ms, playedMs: c.played_ms,
           state: {
             level: c.level, xp: c.xp, zone: c.zone, at: c.x === null ? null : { x: c.x, z: c.z!, yaw: c.yaw! },
             hp: c.hp, resource: c.resource, bank: own.bank, inv: { ...own.inv, coins: coinsFrom(c.coins), goods, ...(Object.keys(kept).length > 0 ? { kept } : {}) },

@@ -21,6 +21,7 @@ import { FRONT_ARMS } from './bodies/frontArms.ts';
 import { FRONT_CHORUS } from './bodies/frontChorus.ts';
 import { hollowKing } from './bodies/hollow.ts';
 import { hound, houndPale } from './bodies/hounds.ts';
+import { ownCamp } from './bodies/ownCamp.ts';
 import { elder, guard, merchant, supplies, villager, wanderer } from './bodies/npcs.ts';
 import { campBrazier, campTent, siegeEngine, storehouseChest, supplyCrate, travelStone, warStandard } from './bodies/objects.ts';
 import { BEASTS } from './registryBeasts.ts';
@@ -48,7 +49,7 @@ const DEFS: Readonly<Record<string, CharacterDefinition>> = {
   /** Finds: what one sees is a building of the land; this is only there to be pressed F on. */
   find: moonpetal,
   supply_crate: supplyCrate, storehouse_chest: storehouseChest, siege_engine: siegeEngine, war_standard: warStandard, war_tent: campTent, ember_brazier: campBrazier, waystone: travelStone, war_fire: warFire, war_wagon: warWagon,
-  ...BEASTS, ...FIXTURE_BODIES, ...REALM_THINGS, ...MARCH_COWS, ...FEN_THINGS, ...DAWN_THINGS, ...CARRIED, ...COAST_THINGS, ...FRONT_BODIES, ...FRONT_ARMS, ...FRONT_CHORUS,
+  ...BEASTS, ...FIXTURE_BODIES, ...REALM_THINGS, ...MARCH_COWS, ...FEN_THINGS, ...DAWN_THINGS, ...CARRIED, ...COAST_THINGS, ...FRONT_BODIES, ...FRONT_ARMS, ...FRONT_CHORUS, own_camp: ownCamp,
 };
 export const KNOWN_CHARACTERS: readonly string[] = Object.keys(DEFS);
 

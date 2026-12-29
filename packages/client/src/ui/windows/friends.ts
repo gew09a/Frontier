@@ -1,6 +1,7 @@
 import { CLASSES, PARTY_MAX, type FriendCommand, type WireFriend, type WireKnown, type WirePerson } from '@frontier/shared';
 import { div, flagOf, h, keepFocusOut, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
+import { shownLevel } from '../logic/levels.ts';
 import { ago, inOrder, newAsks, onOf, whatOf } from '../logic/friends.ts';
 import type { Chat } from '../parts/chat.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -78,7 +79,7 @@ export function createFriendsWindow(ui: Ui, chat: Chat): Part {
     const art = div('friend__art', el);
     art.title = whatOf(p);
     div(`friend__class ${iconClass('cl', p.classId)}`, art);
-    div('friend__level', art, String(p.level));
+    div('friend__level', art, String(shownLevel(p.level)));
     const text = div('friend__text', el), top = div('friend__top', text);
     div('friend__name', top, p.name);
     div('friend__what', top, CLASSES[p.classId].name.toLowerCase());
