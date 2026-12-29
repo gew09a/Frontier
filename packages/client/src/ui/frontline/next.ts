@@ -9,9 +9,12 @@ import type { TaleLog } from '../logic/tales.ts';
 const OURS: readonly TaleDef[] = Object.values(TALES).filter((t) => t.front && !t.front.board && !t.front.aside);
 export function nextOnTheShore(me: TaleLog, c: ClassId, x: number, z: number): TaleDef | null {
   const has = (id: string): boolean => me.done.has(id) || me.log.some((t) => t.id === id), busy = me.log.some((t) => { const f = TALES[t.id]?.front; return f && !f.board && !f.aside; });
+  const told = OURS.filter((t) => !has(t.id) && (!t.classId || t.classId === c) && isNext(t, (a) => me.done.has(a), t.level, has));
+  // Where somebody still has a word to say about it, he is the one to see first.
+  const sentTo = new Set(told.flatMap((t) => t.front!.not ?? []));
   let best: TaleDef | null = null, least = Infinity;
-  for (const t of OURS) {
-    if (has(t.id) || (t.classId && t.classId !== c) || !isNext(t, (a) => me.done.has(a), t.level, has)) continue;
+  for (const t of told) {
+    if (sentTo.has(t.id)) continue;
     if (t.page === undefined && busy) continue;
     // First what there is to do here; then the next place, and of two places the one nearer to the portal.
     const who = PEOPLE[t.giver], sent = t.goals.every((g) => g.t === 'talk'), ring = depthOf(FRONT_PLAN, t.front!.node), far = t.page === undefined ? 1e6 + Math.hypot(who.x - x, who.z - z) + (sent ? ring * 1500 : 0) : t.page;
