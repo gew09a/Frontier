@@ -1,6 +1,6 @@
 import { WORLD_ABILITIES, type AbilityDef, type FrontClientMsg, type InteractMeta } from '@frontier/shared';
 import { MATERIALS } from '@frontier/shared/crafts';
-import { BUILD_MS, WAR, asGood, enginesFor, roomAt, whyNotCamp, hoursIn, isOurs, nextPlot, nodeOf, total, whyNotPlant, type NodeId, type PlotKind } from '@frontier/shared/frontline';
+import { BUILD_MS, WAR, asGood, enginesFor, roomAt, whyNotCamp, hoursIn, isOurs, nextPlot, nodeOf, total, whyNotPlant, oursBeside, siegeHands, siegeSpot, type NodeId, type PlotKind } from '@frontier/shared/frontline';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
 import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
@@ -157,6 +157,8 @@ export function wakeAt(zone: Zone, x: number, z: number): { x: number; z: number
   let best: { x: number; z: number; yaw: number } | null = null, d = Infinity;
   // Our siege camp before a place, as soon as it stands: whoever falls in the assault wakes up there.
   for (const n of f.plan.nodes) { const at = (f.war.nodes[n.id].before?.built ?? 0) >= 1 && !isOurs(f.war.nodes[n.id]) ? campSpot(f, n.id) : null, q = at ? Math.hypot(n.x - x, n.z - z) : Infinity; if (at && q < Math.min(d, n.r + 260)) { best = { x: at.x, z: at.z, yaw: at.yaw }; d = 0; } }
+  // Whoever falls for a place of ours that they have come for: down our road, out of their sight, and not a kilometre off at the next one.
+  if (!best) for (const n of f.plan.nodes) { const s = f.war.nodes[n.id], by = s.contest?.why === 'keeping' && Math.hypot(n.x - x, n.z - z) < n.r + 60 ? oursBeside(f.plan, f.war, n.id)[0]?.to : undefined, at = by && siegeSpot(f.plan, n.id, by); if (at) { best = siegeHands(at); d = 0; } }
   for (const n of f.plan.nodes) {
     const s = f.war.nodes[n.id], q = Math.hypot(n.x - x, n.z - z);
     if (!isOurs(s) || s.phase === 'contested' || (n.ring > 0 && (s.plots.shrine ?? 0) < 1) || q >= d) continue;
