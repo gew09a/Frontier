@@ -307,8 +307,8 @@ export function createGame(o: GameOptions) {
     if (changed) orbit.setObstacles([...props.values()]);
   };
 
-  /** Up to there a body is drawn as it was made, metres: it goes by how many points of the picture a man there is high, and by how much the machine bears. */
-  const nearBodies = (): number => Math.max(12, Math.min(44, (renderer.height * renderer.pixelRatio) / 34)) * (rules().poses < 1 ? rules().poses : 1);
+  /** Up to there a body is drawn as it was made, metres: it goes by how many points of the picture a man there is high, and so by how much the machine bears. */
+  const nearBodies = (): number => Math.max(12, Math.min(44, (renderer.height * renderer.pixelRatio) / 34));
 
   let raf = 0;
   let frameAvg = 16.7;

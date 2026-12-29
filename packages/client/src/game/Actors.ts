@@ -20,6 +20,8 @@ const BUILDING = 0.15, BUILDING_MOST_MS = 8;
 /** Seconds to come into sight: out of a door, out of the air, and at the edge of what one can see; and to go again. */
 const COMES_S = 0.45, COMES_AFAR_S = 1.4, GOES_S = 0.5;
 const FOOTSTEP_RANGE = 24;
+/** The square of how much further off somebody has to be who gives up his body for somebody nearer. */
+const GIVES_WAY = 1.25;
 /**
  * So many bodies may be posed in one picture; with more to do everybody but the nearest is posed less often. It never comes to that with twenty about,
  * and where it does, whoever is after me at arm's length, whoever is about to strike me and my target are posed in every picture all the same.
@@ -246,10 +248,15 @@ export function createActors(d: ActorsDeps): Actors {
     e.moved = false;
     if (!o.matrixAutoUpdate) { o.updateMatrix(); o.matrixWorldNeedsUpdate = true; }
   };
-  /** Whoever is nearest of those far off who have no body yet. */
+  /** Whoever is nearest of those far off who have no body yet; on a weak machine only so many have one, and then somebody further off has to give his up first. */
   const nextAfar = (meX: number, meZ: number): GameEntity | null => {
-    let next: GameEntity | null = null, best = Infinity;
-    for (const e of state.afar.values()) { if (e.view || e.viewFailed) continue; const d2 = (e.x - meX) ** 2 + (e.z - meZ) ** 2; if (d2 < best) { best = d2; next = e; } }
+    let next: GameEntity | null = null, best = Infinity, last: GameEntity | null = null, most = 0, n = 0;
+    for (const e of state.afar.values()) {
+      if (e.viewFailed) continue;
+      const d2 = (e.x - meX) ** 2 + (e.z - meZ) ** 2;
+      if (e.view) { n++; if (d2 > most) { most = d2; last = e; } } else if (d2 < best) { best = d2; next = e; }
+    }
+    if (next && n >= rules().afar) { if (!last || most < best * GIVES_WAY) return null; drop(last, true); }
     return next;
   };
   /** One body in one picture. */
