@@ -44,7 +44,7 @@ export const WILD_ROWS: readonly WildRow[] = [
   // ── Small and many ──
   row('slipper_crab', ['strand', 'salt'], 'swarm', [5, 8], { name: 'Slipper Crab', kind: 'swarm', body: 'crab_giant', scale: 0.42, tint: ['#443c46', 0.55], abilities: [] }),
   row('tar_beetle', ['strand', 'fire'], 'swarm', [4, 6], { name: 'Tar Beetle', kind: 'swarm', body: 'beetle', scale: 0.62, tint: ['#23202a', 0.6], abilities: ['e_lunge'] }, { often: 0.7 }),
-  row('chaff_tick', ['grass', 'field', 'steps'], 'swarm', [6, 9], { name: 'Chaff Tick', kind: 'swarm', body: 'spiderling', scale: 0.95, tint: ['#c0a050', 0.55], abilities: ['e_leap_at'] }),
+  row('chaff_tick', ['grass', 'field', 'steps'], 'swarm', [6, 9], { name: 'Chaff Tick', kind: 'swarm', body: 'spiderling', scale: 0.72, tint: ['#c0a050', 0.55], abilities: ['e_leap_at'] }),
   row('clinker', ['fire'], 'swarm', [6, 9], { name: 'Clinker', title: 'Fell Off Something Larger', kind: 'swarm', body: 'cinderling', scale: 0.66, abilities: [], school: 'fire' }),
   row('thimble_spinner', ['wood'], 'swarm', [4, 6], { name: 'Thimble Spinner', kind: 'swarm', body: 'spinner', scale: 0.62, tint: ['#6a7a4a', 0.4], abilities: ['e_venom_bite'] }),
   row('withy', ['wood'], 'swarm', [3, 5], { name: 'Withy', title: 'Grew This Way on Purpose', kind: 'swarm', body: 'osier', scale: 0.66, tint: ['#5a6a34', 0.35], abilities: ['e_hook'], school: 'nature' }, { often: 0.8 }),

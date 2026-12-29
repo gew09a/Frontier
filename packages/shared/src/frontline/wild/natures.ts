@@ -14,7 +14,7 @@ const OF_BIOME: Readonly<Record<BiomeId, Nature>> = {
   alpine: 'high', tundra: 'high', glacier: 'high', scree: 'high', snowpeak: 'high', steppe: 'grass', scrub: 'grass', savanna: 'grass', dunes: 'grass', mesa: 'fire', badlands: 'fire', ashland: 'fire', lavafield: 'fire', gloam: 'seat', blight: 'seat', stormrock: 'seat', rift: 'seat',
 };
 /** A patch of these is what it is, in any country. */
-const STRONG: ReadonlySet<BiomeId> = new Set<BiomeId>(['oldgrowth', 'jungle', 'ashland', 'lavafield', 'marsh']);
+const STRONG: ReadonlySet<BiomeId> = new Set<BiomeId>(['oldgrowth', 'jungle', 'ashland', 'lavafield', 'marsh', 'snowpeak', 'glacier']);
 export const natureOf = (country: string, biome: BiomeId): Nature => (STRONG.has(biome) ? OF_BIOME[biome] : OF_COUNTRY[country] ?? OF_BIOME[biome]);
 /** Those of a country who come in packs, for whoever sends some (incidents/). */
 export function packsOf(country: string | null): readonly WildKind[] {
