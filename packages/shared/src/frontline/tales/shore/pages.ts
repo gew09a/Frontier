@@ -17,7 +17,7 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   quest(THRESHOLD, 'first', {
     page: 2, name: 'Something That Is Yours', giver: 'front:smith', after: ['muster'], open: ALWAYS, deeds: 60, goods: { potion: 2, strand_iron: 6, wreck_oak: 6 },
-    text: 'What you\'ve got there will do for a goat. For one of theirs it won\'t. You\'d hit him, and he\'d look at you.\n\nSo we make you a weapon. There\'s iron in the cliff, and oak from a wreck. Bring me both, and I\'ll show you which end is hot.',
+    text: 'What you\'ve got there will do for a goat. For one of theirs it won\'t. You\'d hit him, and he\'d look at you.\n\nSo we make you a weapon. There\'s iron in the cliff, and oak from a wreck. Bring me both.',
     calls: 'If it moves, it isn\'t iron!',
     wait: 'Grey lumps in the rock, grey planks beside the road. Twelve of oak, seven of iron. Axe, wand, bow or crossbow, that does for any of them. Then here, to my bench.',
     done: 'It\'s crooked. But it\'s the first thing in this whole country that\'s yours.\n\nIt\'ll wear out. Come back when it does, and bring more iron.',

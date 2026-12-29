@@ -16,7 +16,7 @@ export const PACE = {
   /** What a vein, a trunk or a patch gives at once. */ gives: [2, 1, 1, 1] as BySteps,
   /** When it is there again for whoever has taken it. With less one walks in a circle and never has to look any further. */ restMs: 25 * 60_000,
   /** Hours of fighting a made thing lasts. What takes longer to make lasts longer: a quarter of what one gathers goes into keeping what one has, at every step. */ lastsH: [8, 14, 24, 40] as BySteps,
-  /** A day's share of a place of ours (shares.ts). */ share: 10,
+  /** A day's share of a place of ours (shares.ts). */ share: 8,
   /**
    * What theirs have on them, for each of them who falls, however many have had a part in it: they share it. Hundreds fall in an hour here.
    * `stuff`: how often he has some; `gear`: how often a finished thing.

@@ -89,6 +89,8 @@ export function party(who: readonly ClassId[], w: Who, foes: readonly Foe[], run
 
 const pick = <T>(l: readonly T[], seed: number, k: number): T => l[(seed + k * 7) % l.length]!;
 const SMALL = ['front:wild_tide_goat', 'front:wild_gull_cat', 'front:wild_low_wolf'], FOOT = ['front:spear', 'front:axe', 'front:spear', 'front:axe', 'front:slinger', 'front:hound'], SQUAD = ['front:spear', 'front:axe', 'front:slinger', 'front:spear', 'front:singer'];
+/** Whoever holds a post or scouts for it, one after the other. */
+export const footOf = (n: number, power: number) => some(FOOT, n, power);
 const some = (l: readonly string[], n: number, power: number) => (seed: number): Foe[] => Array.from({ length: n }, (_, k) => ({ id: pick(l, seed, k), power }));
 const squad = (n: number, power: number) => (): Foe[] => Array.from({ length: n }, (_, k) => ({ id: SQUAD[k % SQUAD.length]!, power }));
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

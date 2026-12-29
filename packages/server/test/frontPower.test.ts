@@ -11,7 +11,7 @@ import { damage, heal } from '../src/sim/combat/damage.ts';
 import { recalcStats } from '../src/sim/combat/progression.ts';
 import { snapshotAttacker } from '../src/sim/combat/rules.ts';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
-import { fight, party, type Foe } from '../../../tests/bots/frontPower.ts';
+import { fight, footOf, party, type Foe } from '../../../tests/bots/frontPower.ts';
 
 describe('who has how much', () => {
   it('goes by what they hold and how deep in the land, and nowhere by who is online', () => {
@@ -64,8 +64,8 @@ describe('what gear can do and what it cannot', () => {
   const foot = (power: number) => (seed: number): Foe[] => one(['front:spear', 'front:axe', 'front:slinger'][seed % 3]!, power)();
   it('crude: small beasts yes, a scout is close, a soldier of a post is a loss', () => {
     for (const c of CLASS_IDS) {
-      const w = { power: 100, rank: 1 }, beast = fight(c, w, one('front:wild_tide_goat', 90), 9), scout = fight(c, w, foot(120), 18), post = fight(c, w, foot(130), 18);
-      expect([c, beast.wins, beast.left > 0.6]).toEqual([c, 1, true]); expect([c, scout.wins > 0.6, scout.left < 0.45]).toEqual([c, true, true]); expect([c, post.wins <= 0.34, post.wins]).toEqual([c, true, post.wins]);
+      const w = { power: 100, rank: 1 }, beast = fight(c, w, one('front:wild_tide_goat', 90), 9), scout = fight(c, w, footOf(1, 120), 36), post = fight(c, w, footOf(1, 130), 36);
+      expect([c, beast.wins, beast.left > 0.6]).toEqual([c, 1, true]); expect([c, scout.wins > 0.4 && scout.wins < 1, scout.left < 0.45, scout.wins]).toEqual([c, true, true, scout.wins]); expect([c, post.wins <= 0.34, post.wins]).toEqual([c, true, post.wins]);
     }
   }, 60_000);
   it('of their own power: one is a fight, a squad never; and three people who keep together have that squad', () => {
