@@ -44,7 +44,8 @@ export function createDoingSounds(ctx: GameContext, mix: Mixer, wall: () => numb
     const name = doing === 'chop' && enemy && kindOfBody(enemy) === 'digger' ? STONE : w.sound ?? (enemy ? barkOf(e.def) : null);
     if (!name) return;
     spot.x = e.x; spot.y = e.y + 1; spot.z = e.z;
-    const own = state.zone === 'drowned_abbey' ? workHere(doing, e.x, e.z, e.sheet ?? 0) : AT_HOME ? null : workThere(state.front, doing, e.x, e.z);
+    const own = state.zone === 'drowned_abbey' ? workHere(doing, e.x, e.z, e.sheet ?? 0) : AT_HOME ? null : workThere(state.front, doing, e.x, e.z, clock, state.me ? Math.hypot(e.x - state.me.x, e.z - state.me.z) : 0);
+    if (own === 'hush') return;
     if (own) { if (clock - (lately.get(own.name) ?? -9) < own.gap) return; lately.set(own.name, clock); mix.play(own.name, { at: spot, gain: own.gain, rate: own.rate, prio: 0 }); return; }
     mix.play(name, { at: spot, gain: w.gain, prio: 0 });
   };

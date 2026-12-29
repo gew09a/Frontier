@@ -31,7 +31,9 @@ export interface Stage {
 }
 
 /** Quieter than this it would only take somebody's voice away. */
-const FAINT = 0.025;
+const FAINT = 0.025, AWAY_S = 2;
+/** Looked ahead so far, so that a bell and a drum keep time whatever the picture does. */
+const AHEAD_S = 0.12;
 /** A blow of the horn, until somebody could answer it. */
 const HORN_S = 2.7;
 /** Bell of a village: strokes, and seconds between them, in haste and at the end of his strength. */
@@ -42,7 +44,9 @@ const LOW = [1, 0, 0, 0.6, 1, 0, 0.5, 0] as const, HIGH = [0, 0.5, 0.7, 0, 0, 0.
 
 export function createFrontAudio(ctx: GameContext, mix: Mixer, o: { /** Have it made. */ warm(name: SoundName): void; duck(amount: number, seconds: number): void; random?: () => number; /** Client ms, as state.front counts them. */ wall?: () => number }): FrontAudio {
   const { state, bus } = ctx, random = o.random ?? Math.random, wall = o.wall ?? ((): number => performance.now());
-  let clock = 0, warmed = false, was: FrontView | null = null, queue: { at: number; run: () => void }[] = [];
+  let clock = 0, last: number | null = null, warmed = false, was: FrontView | null = null, queue: { at: number; run: () => void }[] = [];
+  /** What is played just now is due in so many seconds. */
+  let due = 0;
   const ears = { x: 0, y: 0, z: 0 }, waveAt = new Map<NodeId, number>();
   /** The drums of whoever comes for a banner: which one, and the next beat. */
   let beat = 0, beatAt = 0, drummed: NodeId | null = null, rungUntil = 0;
@@ -53,12 +57,13 @@ export function createFrontAudio(ctx: GameContext, mix: Mixer, o: { /** Have it 
     ctx, mix, random, wall,
     get now() { return clock; },
     get fight() { return state.me?.state === 'combat'; },
-    later(seconds, run) { queue.push({ at: clock + seconds, run }); },
+    // Counted from when the one before was due, not from when somebody got round to it.
+    later(seconds, run) { queue.push({ at: clock + due + seconds, run }); },
     say(name, c, x, z, s = {}) {
       const y = ctx.groundHeight(x, z) + (s.up ?? 1.5), h = hearing(ears, name, x, y, z, c), gain = (h?.gain ?? 0) * (s.gain ?? 1);
-      if (s.least !== undefined && gain < s.least) { const d = Math.hypot(x - ears.x, z - ears.z) || 1; mix.play(name, { at: { x: ears.x + ((x - ears.x) / d) * 8, y: ears.y, z: ears.z + ((z - ears.z) / d) * 8 }, gain: s.least, rate: s.rate, prio: s.prio }); return true; }
+      if (s.least !== undefined && gain < s.least) { const d = Math.hypot(x - ears.x, z - ears.z) || 1; mix.play(name, { at: { x: ears.x + ((x - ears.x) / d) * 8, y: ears.y, z: ears.z + ((z - ears.z) / d) * 8 }, gain: s.least, rate: s.rate, prio: s.prio, delay: due }); return true; }
       if (!h || gain < FAINT) return false;
-      mix.play(name, { at: h.at, gain, rate: s.rate, prio: s.prio });
+      mix.play(name, { at: h.at, gain, rate: s.rate, prio: s.prio, delay: due });
       return true;
     },
   };
@@ -120,12 +125,16 @@ export function createFrontAudio(ctx: GameContext, mix: Mixer, o: { /** Have it 
     const running = q.men > 0 ? SIGHT_M - (RUN_MPS * since) / 1000 : 0, next = running < HERE_M, metres = !next ? running : q.wave < q.of && left < DRUMS_MS ? SIGHT_M + (COMING_MPS * Math.max(0, left)) / 1000 : 0;
     if (metres < HERE_M) { drummed = null; return; }
     if (drummed !== at) { drummed = at; beat = 0; beatAt = clock; }
-    if (clock < beatAt) return;
-    const coming = next ? q.wave + 1 : q.wave, i = beat % 8, p = downTheRoad(f, at, coming + ((beat / 16) | 0), metres), soft = stage.fight ? 0.65 : 1;
-    if (LOW[i]) say('war_drum', CARRIES.drum, p.x, p.z, { gain: LOW[i]! * soft });
-    // The small ones only when there are many, or they are close.
-    if (HIGH[i] && (coming >= q.of || metres < 130)) say('war_rattle', CARRIES.drum, p.x, p.z, { gain: HIGH[i]! * 0.8 * soft });
-    beat++; beatAt = Math.max(clock - 0.05, beatAt) + 60 / (176 + 14 * coming);
+    const coming = next ? q.wave + 1 : q.wave, soft = stage.fight ? 0.65 : 1;
+    beatAt = Math.max(clock - 0.05, beatAt);
+    for (; beatAt < clock + AHEAD_S; beat++, beatAt += 60 / (176 + 14 * coming)) {
+      const i = beat % 8, p = downTheRoad(f, at, coming + ((beat / 16) | 0), metres);
+      due = Math.max(0, beatAt - clock);
+      if (LOW[i]) say('war_drum', CARRIES.drum, p.x, p.z, { gain: LOW[i]! * soft });
+      // The small ones only when there are many, or they are close.
+      if (HIGH[i] && (coming >= q.of || metres < 130)) say('war_rattle', CARRIES.drum, p.x, p.z, { gain: HIGH[i]! * 0.8 * soft });
+    }
+    due = 0;
   };
 
   const offs = [
@@ -147,17 +156,21 @@ export function createFrontAudio(ctx: GameContext, mix: Mixer, o: { /** Have it 
   ];
 
   return {
-    update(dt) {
-      clock += dt;
+    update() {
+      // By the clock on the wall, not by frames: those are cut short when a machine is slow, and then a bell would ring in treacle. Whoever comes back to
+      // this page after a while does not get all he has missed in one clap.
+      const t = wall(), gone = Math.max(0, t - (last ?? t)) / 1000; last = t; clock += gone; if (gone > AWAY_S) queue = [];
       const { me, front: f } = state;
       // Under the ground, in a hall, nobody hears a word of it.
       if (!me || !f || state.zone !== 'continent') { was = null; ward = null; queue = []; drummed = null; return; }
       if (!warmed) { warmed = true; for (const n of FRONT_SOUNDS) o.warm(n); }
       ears.x = me.x; ears.y = me.y + 1; ears.z = me.z;
       if (f !== was) { if (was) for (const c of cuesOf(was, f)) heard(c, was, f); was = f; }
-      if (queue.length) { const due = queue.filter((q) => q.at <= clock); if (due.length) { queue = queue.filter((q) => q.at > clock); for (const q of due) q.run(); } }
+      if (queue.length) {
+        const until = clock + AHEAD_S, ripe = queue.filter((q) => q.at <= until);
+        if (ripe.length) { queue = queue.filter((q) => q.at > until); for (const q of ripe) { due = Math.max(0, q.at - clock); q.run(); } due = 0; }
+      }
       if (clock >= wardLook) { wardLook = clock + 1; for (const e of state.entities.values()) if (e.def === 'hung_ward') { ward = { x: e.x, z: e.z }; break; } }
-      const t = wall();
       drums(f, t);
       road.update(f, t);
       hands.update(f);
