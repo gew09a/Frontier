@@ -12,7 +12,7 @@ import type { Part, Ui } from '../../ui.ts';
 import { REGION_N, type Chart } from './chart.ts';
 import { drawHold, drawWar } from '../../windows/war.ts';
 import { createHoldsLayer } from './holds.ts';
-import { createFrontLayer, drawFront, drawNode, landNear } from '../../frontline/map.ts';
+import { clearOfNodes, createFrontLayer, drawFront, drawNode, landNear } from '../../frontline/map.ts';
 import { createTroubleLayer, drawTroubles } from '../../frontline/trouble.ts';
 import { createTownsLayer } from './settlements.ts';
 import { createFindsLayer } from './finds.ts';
@@ -160,6 +160,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
       const id = REGION_IDS.indexOf(l.id) + 1; let sx = 0, sz = 0, n = 0;
       for (let j = 0; j < REGION_N; j += 2) for (let i = 0; i < REGION_N; i += 2) if (c.region[j * REGION_N + i] === id) { sx += i; sz += j; n++; }
       l.x = B.minX + (sx / Math.max(1, n)) * m; l.z = B.minZ + (sz / Math.max(1, n)) * m;
+      if (!AT_HOME) l.z = clearOfNodes(l.id, l.x, l.z);
     }
     moved = true;
   };
@@ -179,7 +180,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     // Far away one looks at lands, close by at countries.
     const land = front ? landNear(hovered ? cursor.x : cx, hovered ? cursor.z : cz) : null;
     title.textContent = r ? r.name : 'The sea';
-    band.textContent = r ? `Levels ${r.levels[0]} to ${r.levels[1]}` : ''; band.className = `land__band ${r ? `con-${consider(r.levels[0], level)}` : ''}`;
+    band.textContent = r && AT_HOME ? `Levels ${r.levels[0]} to ${r.levels[1]}` : ''; band.className = `land__band ${r ? `con-${consider(r.levels[0], level)}` : ''}`;
     blurb.textContent = !r ? 'Nobody has charted it, and few who tried came back to say why.' : known ? r.blurb : 'You have not been there. The paper is blank, and whoever sold it to you was honest about that.';
     list.replaceChildren();
     if (land) { title.textContent = land.name; band.textContent = hovered ? REGIONS[hovered].name : ''; band.className = 'land__band'; blurb.textContent = state.front?.lands.find((l) => l.id === land.id)?.mode === 'far' ? 'Whoever drew this part had not been there either.' : land.blurb; drawTroubles(ui, list, goThere); drawFront(ui, list, land.id, goThere, goLand); }

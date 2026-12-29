@@ -13,6 +13,7 @@ import { dressSoldiers } from './barracks.ts';
 import { blowHorn } from './horn.ts';
 import { ON_DEED, act, type FrontDeed } from './run.ts';
 import { getUp } from './soldiers.ts';
+import { salvage } from './wreck.ts';
 import { lendHand, roleOf, warIn, type FrontWar, type Role } from './state.ts';
 
 /** What F does in this war: plant a banner, load and build by hand, get a soldier on his feet, bring something for the stores and the soldiers, hear what somebody thinks of it all. */
@@ -28,6 +29,7 @@ function workAt(f: FrontWar, e: NpcEntity, r: Role): { why: string | null; def: 
     case 'stores': case 'yard': return loadsHere(f, r.node) ? { why: null, def: WORLD_ABILITIES.use_front_load, prompt: 'Load the wagons' } : null;
     case 'plot': { const k = nextPlot(n.plots); return { why: k === null ? 'Everything stands already.' : WAR.plots[k].goods > 0 && total(n.goods) < 1 ? 'There is nothing left to build with. Bring something, or wait for a wagon.' : null, def: WORLD_ABILITIES.use_front_build, prompt: k ? `Lend a hand with ${PLOT_WORDS[k]}` : '' }; }
     case 'soldier': return e.state === 'dead' ? { why: null, def: WORLD_ABILITIES.use_front_help, prompt: 'Get him on his feet' } : null;
+    case 'wreck': return { why: (f.wrecks.get(e.id)?.n ?? 0) > 0 ? null : 'There is nothing left in it.', def: WORLD_ABILITIES.use_front_load, prompt: 'Save what is left' };
     default: return null;
   }
 }
@@ -61,6 +63,7 @@ export function finishFrontWork(zone: Zone, p: PlayerEntity, e: NpcEntity): bool
     case 'banner': lendHand(f, r.node, [p]); act(f, { t: 'plant', node: r.node }); return true;
     case 'stores': lendHand(f, `yard:${r.node}`, [p]); act(f, { t: 'load', node: r.node, n: 1 }); thank(f, p, 'load', r.node, DEEDS.load); break;
     case 'plot': lendHand(f, `plot:${r.node}`, [p]); act(f, { t: 'build', node: r.node, ms: BUILD_MS }); thank(f, p, 'build', r.node, DEEDS.load); break;
+    case 'wreck': if (!salvage(f, p, e)) return false; break;
     case 'soldier': if (!getUp(f, e)) return false; thank(f, p, 'help', r.node, DEEDS.load); return true;
     default: return null;
   }
@@ -119,7 +122,7 @@ export function frontThingMeta(zone: Zone, _p: PlayerEntity, e: NpcEntity): Meta
   if (!m) {
     const use: InteractMeta['use'] = does ? 'work' : takes || talk ? 'talk' : null, meta: InteractMeta = { use, usable: use !== null, ms: does ? work.def.castMs : 0, quest: null, mark: null, ...(does ? { prompt: work.prompt } : takes ? { prompt: BRING[r.job] ?? 'Hand something in' } : {}), ...(e.kind === 'npc' ? { title: TITLES[r.job] ?? '' } : {}) };
     // What one sees there belongs to the layout; this is only something to press F on.
-    metas.set(key, m = { ...meta, ...(e.kind === 'object' && r.job !== 'wagon' ? { ghost: true } : {}) });
+    metas.set(key, m = { ...meta, ...(e.kind === 'object' && r.job !== 'wagon' && r.job !== 'wreck' ? { ghost: true } : {}) });
   }
   return m;
 }

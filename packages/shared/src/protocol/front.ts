@@ -15,5 +15,5 @@ export type FrontDevCommand =
   | { k: 'trouble'; do: 'list' | 'open' | 'goto' | 'grow' | 'end' | 'soon' | 'breach'; id?: string; n?: number }
   /** The game master, for whoever has no desk at hand: he proposes; `yes` and `no` to the one that waits longest, or the one with this number. */
   | { k: 'master'; do: 'list' | 'propose' | 'yes' | 'no'; n?: number }
-  | { k: 'war'; do: 'alert' | 'fast' | 'reset' | 'raid' | 'attack' | 'goods' | 'before'; id?: string; n?: number };
+  | { k: 'war'; do: 'alert' | 'fast' | 'reset' | 'raid' | 'wreck' | 'attack' | 'goods' | 'before'; id?: string; n?: number };
 export type { NodeId };

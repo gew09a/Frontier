@@ -11,7 +11,8 @@ import { MASTER } from './master/limits.ts';
 import type { Will } from './master/types.ts';
 import { alertIn, campMen, copyWar, isOurs, isWon, type ConvoyWar, type NodeWar, type War } from './state.ts';
 import { aheadOf, idsOf, isSeat, landDef, nodeOf } from './theatre.ts';
-import { WAR, growthOf } from './tuning.ts';
+import { WAR, growthOf, moreFor } from './tuning.ts';
+import { wardStands } from './ward.ts';
 import { landOf, type FrontPlan, type Good, type LandDef, type LandId, type LandMode, type NodeId, type PlotKind } from './types.ts';
 
 /**
@@ -85,7 +86,7 @@ const ringOf = (s: { plan: FrontPlan }, id: NodeId): number => nodeOf(s.plan, id
 const weigh = (n: NodeWar): void => { const full = n.camps.reduce((m, c) => m + c.full, 0); n.weak = full ? 1 - n.camps.reduce((m, c) => m + c.men, 0) / full : 1; };
 
 /** How many of his men one of his numbers stands for: he fights more people with more, and never with harder ones. */
-const force = (w: War): number => 1 + Math.max(0, w.online - 2) * WAR.troops.perPerson;
+const force = (w: War): number => moreFor(w.online, WAR.troops);
 /** Those who have to fall before whoever commands there shows himself; 0: he would come. */
 export function stillStand(plan: FrontPlan, w: War, id: NodeId): number { const ring = nodeOf(plan, id).ring; return Math.max(0, Math.ceil(((w.budget[id] ?? 0) - WAR.troops.most[ring]! * WAR.troops.stand[ring]!) * force(w) - 1e-6)); }
 /** While nobody bothers them they come back, as long as there is anybody left who could. */
@@ -117,9 +118,9 @@ function theirs(s: Step, id: NodeId, n: NodeWar): void {
 const doors = (plan: FrontPlan, id: NodeId): NodeId[] => linksOf(plan, id).map((l) => l.to).filter((o) => landOf(o) === landOf(id));
 const fedBy = (plan: FrontPlan, w: War, id: NodeId): number => (isSeat(nodeOf(plan, id)) ? 1 + doors(plan, id).filter((o) => !isOurs(w.nodes[o])).length * WAR.keep.fed : 1);
 /** Why he stays inside although his camps are down; null: he comes. */
-export function whyInside(plan: FrontPlan, w: War, id: NodeId): 'fed' | 'rams' | 'men' | null {
+export function whyInside(plan: FrontPlan, w: War, id: NodeId): 'fed' | 'rams' | 'men' | 'ward' | null {
   if (isSeat(nodeOf(plan, id))) { if (doors(plan, id).some((o) => !isOurs(w.nodes[o]))) return 'fed'; if (doors(plan, id).some((o) => (w.nodes[o].plots.workshop ?? 0) < 1)) return 'rams'; }
-  return stillStand(plan, w, id) > 0 ? 'men' : null;
+  return stillStand(plan, w, id) > 0 ? 'men' : wardStands(plan, w, id) ? 'ward' : null;
 }
 /** All camps down: whoever commands there shows himself. */
 function callOut(s: Step, id: NodeId, n: NodeWar): void {
@@ -439,6 +440,7 @@ export type Deed =
   | { t: 'give'; node: NodeId; good: Good; n: number } /** By hand, without goods of one's own. */ | { t: 'load'; node: NodeId; n: number } | { t: 'build'; node: NodeId; ms: number }
   /** So many of a garrison march off with somebody, and so many of them have come back. */ | { t: 'muster'; node: NodeId; n: number } | { t: 'home'; node: NodeId; n: number }
   /** A piece of gear for the soldiers there; and so many of them have fought for so long in what they were given. */ | { t: 'spare'; node: NodeId; item: ItemInstance } | { t: 'worn'; node: NodeId; men: number; ms: number }
+  /** The ward in its gate has been spoken down; so many have come out at whoever was at it. */ | { t: 'ward'; node: NodeId } | { t: 'sally'; node: NodeId; men: number }
   /** By hand of whoever tries it out, or of the game master. */
   /** Somebody in the place itself, and not in a camp before it, is fighting or has fallen: they ring the bell. */ | { t: 'bell'; node: NodeId }
   /** Trouble behind the lines (incidents/): so many come at a banner of ours out of a place of the wild; so much of what lies there is gone; and which places have such a door at their back. */
@@ -448,7 +450,7 @@ export type Deed =
   | { t: 'wake'; node: NodeId; to: NodeWar['ready'] } /** A column has come to the main place of a land, or so it seems. */ | { t: 'pitch'; node: NodeId }
   | { t: 'phase'; node: NodeId; to: NodeWar['phase'] } | { t: 'attack'; to: NodeId; men?: number } | { t: 'alert'; n: number; /** Everywhere, if none is named. */ land?: LandId } | { t: 'raid'; convoy?: number };
 
-export const INSIDE = { fed: 'He sits behind his walls as long as a road still feeds him.', rams: 'His gate wants rams. Both places before it need a workshop.', men: 'He still has men to send. They will be here in a moment.' } as const;
+export const INSIDE = { fed: 'He sits behind his walls as long as a road still feeds him.', rams: 'His gate wants rams. Both places before it need a workshop.', men: 'He still has men to send. They will be here in a moment.', ward: 'A ward hangs in his gate, and he stays behind it. It takes more than one voice to speak it down.' } as const;
 /** Why nobody can plant a banner there; null: go on. */
 export function whyNotPlant(plan: FrontPlan, w: War, id: NodeId): string | null {
   const n = w.nodes[id];
@@ -482,6 +484,8 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
       Object.assign(n, { phase: 'contested', since: now, until: null, captain: 'dead', contest: { why: 'taking', planted: false, wave: 0, of: WAR.waves.n[ringOf(s, d.node)]!, left: 0, nextAt: now + WAR.captain.plantWithin, hold: 1, from: [] } } satisfies Partial<NodeWar>);
       stirUp(plan, w, d.node, WAR.alert.captain, now);
       news.push({ t: 'captainDead', node: d.node });
+      // Whoever was on his way to him turns round: those who come now come for the banner (draw), and nobody comes twice.
+      for (const c of w.convoys.filter((o) => !o.ours && !o.hostile && o.via.at(-1) === d.node)) { gone(w, c); w.budget[c.from] = Math.min(WAR.troops.most[ringOf(s, c.from)]!, (w.budget[c.from] ?? 0) + c.count); news.push({ t: 'turned', node: d.node, from: c.from, men: Math.round(c.count), convoy: c.id }); }
       // The last one: with him their land falls apart.
       if (seatAt(s, d.node)) { const land = landOf(d.node); w.lands[land]!.wonAt = now; w.convoys = w.convoys.filter((c) => c.ours || landOf(c.from) !== land); settle(s, d.node, n); news.push({ t: 'won', land }); }
       break;
@@ -501,6 +505,9 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
     case 'home': { const n = w.nodes[d.node]; if (isOurs(n)) n.garrison += d.n; break; }
     case 'spare': { const n = w.nodes[d.node]; if (isOurs(n)) n.armoury = lay(n.armoury ?? NO_ARMOURY, d.item); break; }
     case 'worn': { const n = w.nodes[d.node]; if (n.armoury) n.armoury = used(n.armoury, d.men, d.ms); break; }
+    case 'ward': { const n = w.nodes[d.node]; if (!wardStands(plan, w, d.node)) break; n.wardDown = now; stirUp(plan, w, d.node, WAR.alert.captain, now); news.push({ t: 'wardDown', node: d.node }); callOut(s, d.node, n); break; }
+    // Fewer than none: they are in again. What belongs to nobody of theirs has no troops.
+    case 'sally': if (w.nodes[d.node].phase === 'enemy') w.budget[d.node] = Math.max(0, (w.budget[d.node] ?? 0) - d.men / force(w)); break;
     case 'raider': { const c = w.convoys.find((o) => o.id === d.convoy); if (c?.ambush) c.ambush.men = Math.max(0, c.ambush.men - 1); break; }
     case 'guard': { const c = w.convoys.find((o) => o.id === d.convoy); if (c) c.guard = Math.max(0, c.guard - 1); break; }
     case 'marcher': {

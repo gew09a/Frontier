@@ -1,4 +1,4 @@
-import { CLASSES } from '@frontier/shared';
+import { AT_HOME, CLASSES } from '@frontier/shared';
 import { div, h } from '../../ui/dom.ts';
 import { iconClass } from '../../ui/icons/index.ts';
 import type { Character, Roster } from './api.ts';
@@ -18,7 +18,8 @@ export interface RosterOptions {
 }
 export interface RosterScreen extends Screen { busy(on: boolean): void; /** How much of the world is ready, 0..1. */ progress(share: number): void; fail(text: string): void }
 
-const describe = (c: Character): string => `Level ${c.level} ${CLASSES[c.classId].name}`;
+/** Nobody has a level in the second world. */
+const describe = (c: Character): string => (AT_HOME ? `Level ${c.level} ${CLASSES[c.classId].name}` : CLASSES[c.classId].name);
 
 /** "Log out" and whose account this is, in the panel's title bar. */
 export function accountCorner(username: string, onLogout: () => void): HTMLElement {

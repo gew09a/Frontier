@@ -90,7 +90,7 @@ export function vanish(f: FrontWar, id: number, done = false): void {
   if (!cart) return;
   f.carts.delete(id);
   for (const w of [...cart.wagons, ...cart.guards]) { f.soldiers.delete(w); removeEntity(f.zone, w); }
-  for (const m of cart.men) { const e = f.zone.enemies.get(m), was = f.foes.get(m); if (was?.t === 'banner') continue; f.foes.delete(m); if (!e || e.state === 'dead') continue; if (done) leaveHim(f, e); else removeEntity(f.zone, m); }
+  for (const m of cart.men) { const e = f.zone.enemies.get(m), was = f.foes.get(m); if (was?.t === 'banner' || was?.t === 'loot') continue; f.foes.delete(m); if (!e || e.state === 'dead') continue; if (done) leaveHim(f, e); else removeEntity(f.zone, m); }
 }
 export function leaveHim(f: FrontWar, e: EnemyEntity): void { e.march = null; e.home.x = e.move.x; e.home.z = e.move.z; e.roam = 5; if (e.threat.entries.size === 0) requestState(e, 'idle'); f.stragglers.add(e.id); }
 export function tendStragglers(f: FrontWar): void {

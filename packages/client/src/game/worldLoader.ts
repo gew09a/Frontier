@@ -103,16 +103,19 @@ const SCENERY: Readonly<Partial<Record<ZoneId, () => Promise<(zone: ZoneDef) => 
   ...Object.fromEntries(DUNGEON_IDS.map((id) => [id, async () => { const [hall] = await Promise.all([import('../render/env/dungeon/index.ts'), MODELS ? import('../render/env/dungeon/carved.ts').then((c) => c.loadCarved()) : null]); return hall.dungeonSteps; }])),
   continent: async () => {
     const [land, towns, war] = await Promise.all([import('../render/env/continent/index.ts'), import('../render/env/settlements/source.ts'), import('../render/env/continent/war/feed.ts')]);
-    if (!AT_HOME) {
-      const [standing, nodes, rifts] = await Promise.all([import('../render/frontline/standing.ts'), import('../render/frontline/feed.ts'), import('../render/frontline/rifts.ts')]);
+    const front = AT_HOME ? null : Promise.all([import('../render/frontline/standing.ts'), import('../render/frontline/feed.ts'), import('../render/frontline/rifts.ts')]);
+    showTowns(towns.createSettlementScenery());
+    showWar(war.showHolds);
+    findStore.watch((known, resting) => { for (const r of resting) land.findBook.hush(r.id, r.ms); land.findBook.set(known); });
+    const steps = await land.loadContinent();
+    // Not before the land itself has come: until then the ground has some other height, and the portal hung twenty metres up in the air.
+    if (front) {
+      const [standing, nodes, rifts] = await front;
       standing.showStanding();
       showNodes(nodes.showFront);
       troubleGround.watch(rifts.showRifts);
     }
-    showTowns(towns.createSettlementScenery());
-    showWar(war.showHolds);
-    findStore.watch((known, resting) => { for (const r of resting) land.findBook.hush(r.id, r.ms); land.findBook.set(known); });
-    return land.loadContinent();
+    return steps;
   },
 };
 

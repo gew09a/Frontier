@@ -84,7 +84,7 @@ What stood in the country before we came. A node names a kind (`place`) and whoe
 | `/node wake 2 red_meadow` | How awake a place of theirs is, 0 to 3 |
 | `/node pitch high_seat` | One more part of the war camp before a land's main place |
 | `/war fast 10` | The war's clock runs ten times as fast |
-| `/war alert 60`, `/war raid`, `/war attack 8 shore.1`, `/war goods 20`, `/war reset` | Alert of the land one stands in; raiders for a wagon; a warband; goods; all from the beginning |
+| `/war alert 60`, `/war raid`, `/war wreck`, `/war attack 8 shore.1`, `/war goods 20`, `/war reset` | Alert of the land one stands in; raiders for a wagon; the wagon in sight is lost as soon as they are at it; a warband; goods; all from the beginning |
 | `/rank 5`, `/kit`, `/arms` | A rank; the crude kit once more; a weapon off the battlefield lies before one |
 | `/speed 3`, `/fly`, `/god on`, `/heal` | As in the old world |
 
