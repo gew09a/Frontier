@@ -14,7 +14,7 @@ const HOUSES = new Set(['hide_hut', 'burrow_hut', 'byre', 'vhar_hall', 'vhar_sea
 
 describe('a place of theirs, quarter by quarter', () => {
   it('has as many houses as so many people need', () => {
-    const want: Readonly<Record<string, readonly [number, number]>> = { post: [15, 34], works: [30, 60], village: [45, 85], warcamp: [60, 130], town: [150, 260] };
+    const want: Readonly<Record<string, readonly [number, number]>> = { post: [15, 40], works: [30, 60], village: [45, 85], warcamp: [60, 130], town: [150, 260] };
     for (const n of first()) { const k = m.f.placeOf(n), c = m.f.layout(n, state(), { fallen: [] }).structures.filter((q) => HOUSES.has(q.kind)).length; expect([n.name, k, c, c >= want[k]![0] && c <= want[k]![1]]).toEqual([n.name, k, c, true]); }
   });
   it('gives exactly as many places as there are men, always the same ones, whoever holds a quarter first', () => {

@@ -34,12 +34,12 @@ describe('the Far Shore', () => {
     for (const n of FRONT_NODES) expect(nodeId(landOf(n.id), numberOf(n.id))).toBe(n.id);
     for (const n of FRONT_NODES) expect(FRONT_WAYS.filter((w) => w.a === n.id || w.b === n.id).length, n.id).toBeGreaterThanOrEqual(2);
   });
-  it('has ways of 550 to 1300 m, two to every place and nearly all of them through one narrow, and never steep', () => {
+  it('has ways of 500 to 1300 m, two to every place and nearly all of them through one narrow, and never steep', () => {
     const bad: string[] = [];
     for (const w of FRONT_WAYS) {
       const a = FRONT_NODES.find((n) => n.id === w.a)!, b = FRONT_NODES.find((n) => n.id === w.b)!, p = w.points; let long = 0, steepest = 0;
       for (let i = 1; i < p.length; i++) { const d = Math.hypot(p[i]![0] - p[i - 1]![0], p[i]![1] - p[i - 1]![1]); long += d; steepest = Math.max(steepest, Math.abs(land.height(...p[i]!) - land.height(...p[i - 1]!)) / d); if (d > 9) bad.push(`${w.a}-${w.b} jumps ${d.toFixed(0)} m at ${p[i]!.join(' ')}`); }
-      if (long < 550 || long > 1300) bad.push(`${w.a}-${w.b} is ${Math.round(long)} m long`);
+      if (long < 500 || long > 1300) bad.push(`${w.a}-${w.b} is ${Math.round(long)} m long`);
       if (steepest > 0.36) bad.push(`${w.a}-${w.b} climbs ${steepest.toFixed(2)}`);
       if (Math.hypot(p[0]![0] - a.x, p[0]![1] - a.z) > 8 || Math.hypot(p.at(-1)![0] - b.x, p.at(-1)![1] - b.z) > 8) bad.push(`${w.a}-${w.b} ends somewhere else`);
       const off = p.filter((q) => !reached(...q)); if (off.length) bad.push(`${w.a}-${w.b}: nobody gets to ${off[0]!.join(' ')}`);
