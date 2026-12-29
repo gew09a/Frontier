@@ -12,7 +12,7 @@ import type { Part, Ui } from '../../ui.ts';
 import { REGION_N, type Chart } from './chart.ts';
 import { drawHold, drawWar } from '../../windows/war.ts';
 import { createHoldsLayer } from './holds.ts';
-import { createFrontLayer, drawFront, drawNode } from '../../frontline/map.ts';
+import { clearOfNodes, createFrontLayer, drawFront, drawNode } from '../../frontline/map.ts';
 import { createTroubleLayer, drawTroubles } from '../../frontline/trouble.ts';
 import { createTownsLayer } from './settlements.ts';
 import { createFindsLayer } from './finds.ts';
@@ -155,6 +155,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
       const id = REGION_IDS.indexOf(l.id) + 1; let sx = 0, sz = 0, n = 0;
       for (let j = 0; j < REGION_N; j += 2) for (let i = 0; i < REGION_N; i += 2) if (c.region[j * REGION_N + i] === id) { sx += i; sz += j; n++; }
       l.x = B.minX + (sx / Math.max(1, n)) * m; l.z = B.minZ + (sz / Math.max(1, n)) * m;
+      if (!AT_HOME) l.z = clearOfNodes(l.id, l.x, l.z);
     }
     moved = true;
   };
@@ -172,7 +173,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
   const drawSide = (id: RegionId | null): void => {
     const r = id ? REGIONS[id] : null, known = id !== null && visited.has(id), level = state.me?.level ?? 1;
     title.textContent = r ? r.name : 'The sea';
-    band.textContent = r ? `Levels ${r.levels[0]} to ${r.levels[1]}` : ''; band.className = `land__band ${r ? `con-${consider(r.levels[0], level)}` : ''}`;
+    band.textContent = r && AT_HOME ? `Levels ${r.levels[0]} to ${r.levels[1]}` : ''; band.className = `land__band ${r ? `con-${consider(r.levels[0], level)}` : ''}`;
     blurb.textContent = !r ? 'Nobody has charted it, and few who tried came back to say why.' : known ? r.blurb : 'You have not been there. The paper is blank, and whoever sold it to you was honest about that.';
     list.replaceChildren();
     if (front) { drawTroubles(ui, list, goThere); drawFront(ui, list, goThere); }
@@ -215,7 +216,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
         stale = false; moved = true; shown = '';
         drawFog();
         doings.redraw(); finds.redraw();
-        for (const l of labels) { const known = visited.has(l.id), [lo, hi] = REGIONS[l.id].levels; l.el.classList.toggle('is-blank', !known); l.band.textContent = `${lo}–${hi}`; l.band.className = `land__levels con-${consider(lo, me.level)}`; }
+        for (const l of labels) { const known = visited.has(l.id), [lo, hi] = REGIONS[l.id].levels; l.el.classList.toggle('is-blank', !known); l.band.textContent = AT_HOME ? `${lo}–${hi}` : ''; l.band.className = `land__levels con-${consider(lo, me.level)}`; }
         for (const m of marks) m.el.classList.toggle('is-known', state.ways.has(m.s.id));
       }
       towns.refresh(); war.refresh((r) => visited.has(r));

@@ -1,7 +1,8 @@
-import { CONTINENT_BOUNDS as B } from '@frontier/shared';
+import { CONTINENT_BOUNDS as B, regionAt, type RegionId } from '@frontier/shared';
 import { FRONT_PLAN, TIER_WORDS, isSeat, nodeOf, tierOf, type NodeId } from '@frontier/shared/frontline';
 import { div, h, keepFocusOut } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
+import type { FrontView, NodeNow } from '../../contracts.ts';
 import type { Ui } from '../ui.ts';
 import { PHASE_WORDS, boardOf, convoyAt, convoyLine, convoyName, isOurs, nodeName } from './words.ts';
 
@@ -57,6 +58,15 @@ export function createFrontLayer(ui: Ui, sheet: HTMLElement, before: Element, pi
   };
 }
 
+/** Metres a name of a country keeps from the name of a node, across and down. */
+const NAME_X = 560, NAME_Z = 95;
+/** Where the name of a country is written: in the middle of it, or as little above or below as it takes to leave the names of the nodes readable. */
+export function clearOfNodes(id: RegionId, x: number, z: number): number {
+  const free = (at: number): boolean => regionAt(x, at) === id && FRONT_PLAN.nodes.every((n) => Math.abs(n.x - x) > NAME_X || Math.abs(n.z - at) > NAME_Z);
+  for (let by = 0; by <= 420; by += 30) for (const at of [z - by, z + by]) if (free(at)) return at;
+  return z;
+}
+
 /** Beside the map: everybody on the road, then land after land how awake they are and how each node stands. */
 export function drawFront(ui: Ui, into: HTMLElement, look: (x: number, z: number) => void): void {
   const f = ui.g.state.front, now = performance.now();
@@ -73,15 +83,17 @@ export function drawFront(ui: Ui, into: HTMLElement, look: (x: number, z: number
       const fill = div('war__fill', div('war__held', into)); fill.style.width = `${s.alert}%`;
       div('war__word', into, `They are ${['hardly awake', 'awake', 'on the march', 'coming with everything'][tierOf(s.alert)]!}. ${TIER_WORDS[tierOf(s.alert)]}, for now.`);
     }
-    for (const d of l.nodes) { const n = f.nodes.get(d.id); if (n) row(`war__row ${isOurs(n) ? 'is-free' : ''}`, icon(d.id, isOurs(n), n.phase === 'staging', !!n.fight), d.name, `${PHASE_WORDS[n.keeping ? 'contested' : n.phase]}. ${boardOf(f, n, now).line}`, d.x, d.z); }
+    for (const d of l.nodes) { const n = f.nodes.get(d.id); if (n) row(`war__row ${isOurs(n) ? 'is-free' : ''}`, icon(d.id, isOurs(n), n.phase === 'staging', !!n.fight), d.name, standing(f, n, now), d.x, d.z); }
   }
 }
+/** Whose it is, and what is left to do there; what the first says already the second need not say again. */
+const standing = (f: FrontView, n: NodeNow, now: number): string => `${PHASE_WORDS[n.keeping ? 'contested' : n.phase]}. ${boardOf(f, n, now).line.replace(/^(The front is next door|At peace)\. /, '')}`;
 /** One node, under the pointer. */
 export function drawNode(ui: Ui, id: NodeId, title: HTMLElement, band: HTMLElement, blurb: HTMLElement, list: HTMLElement): void {
   const f = ui.g.state.front, n = f?.nodes.get(id), d = nodeOf(FRONT_PLAN, id);
   title.textContent = nodeName(id); band.className = 'land__band'; blurb.textContent = d.blurb; list.replaceChildren();
   if (!f || !n) return;
   band.textContent = `${PHASE_WORDS[n.keeping ? 'contested' : n.phase]}. Gives ${d.good}`;
-  div('mp__blurb', list, `${boardOf(f, n, performance.now()).line}.`);
+  div('mp__blurb', list, `${boardOf(f, n, performance.now()).line.replace(/^(The front is next door|At peace)\. /, '')}.`);
   const goods = Object.entries(n.goods); if (goods.length) div('mp__blurb', list, `In store: ${goods.map(([g, v]) => `${v} ${g}`).join(', ')}.`);
 }
