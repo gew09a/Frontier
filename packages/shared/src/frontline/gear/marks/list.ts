@@ -66,7 +66,7 @@ export const MARK_LIST: readonly MarkDef[] = [
     gives: `${pct(BREAD.share)} of the harm your abilities do heals whoever near you is worst off. Yourself too, but less than half as much`, costs: `You do ${pct(BREAD.less)} less of it`,
     mods: (c) => [...also([...SINGLE[c], ...WIDE[c]], { t: 'kindle', share: BREAD.share, r: 25, own: BREAD.own }), self({ done: -BREAD.less })] }),
   mark({ id: 'counterweight', name: 'Counterweight', part: 'weapon', of: 'dead_weight', tint: '#c9a23a',
-    gives: `Fall below 35% of your health, and you hit 35% harder for 10 sec, once in 45 sec`, costs: `Otherwise you hit ${pct(WEIGHT)} less hard`,
+    gives: `Fall below 35% of your health, and you hit 30% harder for 10 sec, once in 45 sec`, costs: `Otherwise you hit ${pct(WEIGHT)} less hard`,
     mods: () => [proc({ on: 'low', chance: 1, everyMs: 45_000, then: [{ t: 'aura', aura: 'mark_heavy', on: 'self' }] }), self({ done: -WEIGHT })] }),
   mark({ id: 'open_ring', name: 'The Open Ring', part: 'weapon', of: 'cold_punch', tint: '#9fb4c0',
     gives: 'Your critical hits find the gap: for 8 sec he takes 4% more harm from everybody', costs: `You hit ${pct(RING)} less hard`,
@@ -106,7 +106,7 @@ const BLOOD: Readonly<Record<ClassId, { hurt: number; less: number }>> = { warri
 export const MARK_AURAS: readonly AuraDef[] = [
   { id: 'mark_candle', name: 'Last Candle', desc: 'A light that swallows blows until it is gone.', school: 'holy', harmful: false, durationMs: 8000, maxStacks: 1, absorb: { base: 0, coeff: 0, hp: 0.15 } },
   { id: 'mark_unseen', name: 'Nobody There', desc: 'Movement speed {speed}.', school: 'arcane', harmful: false, durationMs: 4000, maxStacks: 1, speedMult: 1.25 },
-  { id: 'mark_heavy', name: 'Counterweight', desc: 'Damage dealt {done}.', school: 'physical', harmful: false, durationMs: 10_000, maxStacks: 1, damageDoneMult: 1.35 / (1 - WEIGHT) },
+  { id: 'mark_heavy', name: 'Counterweight', desc: 'Damage dealt {done}.', school: 'physical', harmful: false, durationMs: 10_000, maxStacks: 1, damageDoneMult: 1.3 / (1 - WEIGHT) },
   { id: 'mark_opened', name: 'The Open Ring', desc: 'Damage taken {taken}.', school: 'physical', harmful: true, durationMs: 8000, maxStacks: 1, damageTakenMult: 1.04 },
   { id: 'mark_struck_dumb', name: 'Struck Dumb', desc: 'Stunned.', school: 'arcane', harmful: true, durationMs: 1500, maxStacks: 1, stun: true },
   { id: 'mark_frozen_ground', name: 'On the Ice', desc: 'Movement speed {speed}.', school: 'frost', harmful: true, durationMs: 1200, maxStacks: 1, speedMult: 0.5 },
