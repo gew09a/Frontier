@@ -112,7 +112,7 @@ def line_of(x, z, y0, y1, rivers, h, no, paved):
 
 def pickets(h, roads_, ways, d_road, dry, outside, marks, free):
     """Guards between the places: beside the road, on ground from which one sees it, and a few on hills off it. First every road between two places, then what a place still lacks."""
-    out, taken = [], [(x, z, 40) for l in outside.values() for x, z in l] + [(m[0], m[1], P.MARKS[k][0] + 26) for k, m in marks.items()]
+    out, taken = [], [(np.interp(t, [0, 1], [n[1][0], n[2][0]]), np.interp(t, [0, 1], [n[1][1], n[2][1]]), 60) for n in S.NARROWS for t in np.linspace(0, 1, 9)] + [(x, z, 40) for l in outside.values() for x, z in l] + [(m[0], m[1], P.MARKS[k][0] + 26) for k, m in marks.items()]
     gz, gx = np.gradient(blur(h, 6, CELL), CELL)
     steep, wide = blur(np.hypot(gx, gz).astype(np.float32), 12, CELL), blur(h, 60, CELL)
 
@@ -150,6 +150,40 @@ def pickets(h, roads_, ways, d_road, dry, outside, marks, free):
     for x, z, near in S.HILLS:
         if not put(x, z, near, None, 90, 60, 1e9):
             print('  no picket on the hill at', x, z)
+    return out
+
+
+def spine(h, core, d_road, inland):
+    """The rock between two countries stands higher than the ground on either side of it, all along: nobody finds a place where it can be stepped over."""
+    disc = lambda m: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * int(m / CELL) + 1,) * 2)
+    beside = cv2.dilate(np.where(core > 0.12, -1e3, blur(h, 6, CELL)), disc(75))
+    want = beside + 9 + 4 * w.noise(71, 60, 2)
+    clear = smooth(5, 13, d_road) * smooth(6, 14, inland) * (beside > -100)
+    h = h + np.maximum(want - h, 0) * smooth(0.22, 0.30, core) * clear
+    # And its flank does not lean against it as a ramp, where it is no mountain.
+    low = smooth(24, 14, cv2.dilate(h.astype(np.float32), disc(16)) - want) * smooth(0.02, 0.05, core) * smooth(0.24, 0.20, core)
+    h = h + np.minimum(want - 10 - h, 0) * low * clear
+    for x, z, r in S.TORS:
+        win = box(x, z, r + 10)
+        h[win] += 10 * smooth(r, 0.45 * r, np.hypot(xs[win] - x, zs[win] - z)) * smooth(0.08, 0.2, core[win])
+    return h.astype(np.float32)
+
+
+def gaps(h, core):
+    """From the middle of every narrow to where the rock begins, on both sides."""
+    steep, out = np.hypot(*np.gradient(h, CELL)), []
+    for id_, a, b, way in S.NARROWS:
+        a, b = np.array(a, float), np.array(b, float)
+        mid, l = (a + b) / 2, np.hypot(*(b - a))
+        ends = []
+        for u in ((a - b) / l, (b - a) / l):
+            t = np.arange(0, 0.5 * l + 46, 2.5)
+            p = mid + u * t[:, None]
+            hit = (at(core, p[:, 0], p[:, 1]) > 0.34) & (t > 0.25 * l)
+            ends.append(p[int(np.argmax(hit)) if hit.any() else int(np.searchsorted(t, 0.5 * l))])
+            if not hit.any():
+                print(f'  {id_}: no rock at the end by', np.round(ends[-1]))
+        out.append(dict(id=id_, a=ends[0], b=ends[1], way=way, long=float(np.hypot(*(ends[1] - ends[0])))))
     return out
 
 
@@ -219,4 +253,8 @@ def roads(m, say):
         d = np.hypot(xs[win] - q['x'], zs[win] - q['z']) - 26
         h[win] += (float(np.median(h[win][d < 0])) - h[win]) * smooth(18, 1, d) * smooth(2, 9, d_road[win])
     say(len(posts), 'pickets')
-    return dict(m, h=h.astype(np.float32), roads=lines, ways=ways, marks=marks, pickets=posts, feet=feet, cross=CROSS)
+    h = spine(h, m['core'], d_road, inland)
+    narrows = gaps(h, m['core'])
+    for n in narrows:
+        print(f"  narrow {n['id']}: {n['long']:.0f} m")
+    return dict(m, h=h.astype(np.float32), roads=lines, ways=ways, marks=marks, pickets=posts, narrows=narrows, feet=feet, cross=CROSS)

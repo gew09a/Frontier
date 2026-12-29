@@ -36,6 +36,11 @@ export interface WayDef { a: NodeId; b: NodeId; points: readonly (readonly [x: n
  * it is manned again. Whoever has it has the road. A land that does not say where they are gets them laid along its ways (pickets.ts).
  */
 export interface PicketDef extends Spot { /** `p_<n>`, for ever, as with a node. */ id: string; near: NodeId; /** The two ends of its road; left out: the road nearest to it. */ way?: readonly [NodeId, NodeId]; r: number }
+/**
+ * Where the border between two countries, or the middle of a long one, is open: from rock to rock, 170 to 410 m. Beside it nobody gets on but by one of a few hard ways over the crest,
+ * or by the sea. Where they dig in (line/). `way`: the two ends of the road that goes through; without one it is a river's valley.
+ */
+export interface NarrowDef { /** Its name, for ever. */ id: string; a: { readonly x: number; readonly z: number }; b: { readonly x: number; readonly z: number }; way?: readonly [NodeId, NodeId]; /** The countries on its two sides. */ between: readonly [string, string] }
 /** What lies between the nodes. A `cave` is a mouth in the rock, and looks out of it; on `rift` ground the enemy raises his gates. */
 export interface WildDef extends Spot { id: string; kind: 'den' | 'cache' | 'ruin' | 'rift' | 'cave'; near: NodeId; r: number }
 /** What stands by a road from before the war, halfway between two nodes. `kind`: of the building kit. */
@@ -51,6 +56,7 @@ export interface LandDef {
   nodes: readonly NodeDef[]; /** Between its own nodes. */ ways: readonly WayDef[]; wilds: readonly WildDef[]; wayside: readonly WaysideDef[];
   /** Ways out of it: `a` is a node of this land, `b` one of another. Told once, by the land that lies nearer to the portal. */ gates: readonly WayDef[];
   /** Left out: laid along its ways by rule. */ pickets?: readonly PicketDef[];
+  /** Where it can be shut. */ narrows?: readonly NarrowDef[];
 }
 /** The theatre: every land there is, in the order in which one comes to them, and all of their nodes, ways (with the gates), wilds and pickets in one list each. Made by `theatre`. */
 export interface FrontPlan { lands: readonly LandDef[]; nodes: readonly NodeDef[]; ways: readonly WayDef[]; wilds: readonly WildDef[]; pickets: readonly PicketDef[]; /** Where whoever is new stands. */ start: Spot; portal: Spot }

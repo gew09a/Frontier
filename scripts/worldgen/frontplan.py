@@ -16,7 +16,6 @@ for L in ALL:
     EDGES += L.get('edges', [])
     RIVERS += L.get('rivers', [])
     HOLLOWS += L.get('hollows', [])
-FIRST = len(S.NODES)
 COUNTRIES = [*S.COUNTRIES, *(L['country'] for L in LATER)]
 HEARTS = [*S.HEARTS, *((L['country'], x, z) for L in LATER for x, z in L['hearts'])]
 GROWS = {**S.GROWS, **{L['country']: L['grows'] for L in LATER}}
