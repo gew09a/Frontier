@@ -18,7 +18,7 @@ export interface FrontLayer {
 /** Px per metre below which one sees lands, however many there are. */
 const AFAR = 0.135;
 const NS = 'http://www.w3.org/2000/svg';
-/** Metres to the right of a node within which a hall's sign would lie on its name: then the name stands on the left. */
+/** Metres to the right of a node within which a hall's sign would lie on its name: then the name stands below. */
 const CROWDS_X = 330, CROWDS_Z = 70;
 const SIZE: readonly number[] = [30, 24, 25, 26, 34];
 const icon = (id: NodeId, ours: boolean, staging: boolean, fight: boolean): string => iconClass('mk', fight ? 'march' : ours ? 'free_fort' : staging ? 'grow' : isSeat(nodeOf(FRONT_PLAN, id)) ? 'host_stronghold' : 'host_fort');
@@ -30,9 +30,9 @@ export function createFrontLayer(ui: Ui, sheet: HTMLElement, before: Element, pi
   // Every road takes the colour of whoever has both its ends; where one side meets the other the front runs.
   const roads = FRONT_PLAN.ways.map((w) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', `M${w.points.map(([x, z]) => `${Math.round(x)} ${Math.round(z)}`).join('L')}`); e.setAttribute('vector-effect', 'non-scaling-stroke'); svg.appendChild(e); return { w, e, cls: '' }; });
   const marks = FRONT_PLAN.nodes.map((d) => {
-    const el = h('button', 'land__mark land__node', pins, { type: 'button', tabindex: '-1', 'aria-label': d.name }), size = SIZE[d.ring]!, art = div('land__art', el), name = div('land__site', el, d.name), sub = div('land__now', el), left = HALLS.some((o) => o.at.x > d.x && o.at.x - d.x < CROWDS_X && Math.abs(o.at.z - d.z) < CROWDS_Z);
+    const el = h('button', 'land__mark land__node', pins, { type: 'button', tabindex: '-1', 'aria-label': d.name }), size = SIZE[d.ring]!, art = div('land__art', el), name = div('land__site', el, d.name), sub = div('land__now', el), under = HALLS.some((o) => o.at.x > d.x && o.at.x - d.x < CROWDS_X && Math.abs(o.at.z - d.z) < CROWDS_Z);
     keepFocusOut(el);
-    art.style.cssText = `width:${size}px;height:${size}px;margin:${-size / 2}px`; for (const o of [name, sub]) { o.style[left ? 'right' : 'left'] = `${size / 2 + 3}px`; if (left) o.style.left = 'auto'; }
+    art.style.cssText = `width:${size}px;height:${size}px;margin:${-size / 2}px`; for (const [i, o] of [name, sub].entries()) if (under) { o.style.cssText = `left:0;top:${size / 2 + i * 15 - 2}px;translate:-50% 0`; } else o.style.left = `${size / 2 + 3}px`;
     el.addEventListener('pointerenter', () => { tell(d.id); }); el.addEventListener('pointerleave', () => { tell(null); });
     return { d, el, art, sub, key: '' };
   });
