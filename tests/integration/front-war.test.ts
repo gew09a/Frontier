@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { FRONT_PLAN, type WireNode } from '@frontier/shared/frontline';
 import { createBot } from '../bots/client.ts';
 import { cleanup, createDatabase, ready, spawnServer, sql, until } from './support.ts';
+import { FRONT_PLAN, idsOf, type WireNode } from '@frontier/shared/frontline';
+
+const ALL = idsOf(FRONT_PLAN).length;
 
 /** The war for the Far Shore outlives the server: who has what, wagons on the road, and what has happened. */
 const both = { SECOND_WORLD: '1', START_ZONE: 'sandbox', DEV_COMMANDS: '1' };
@@ -17,7 +19,7 @@ describe('the war for the Far Shore', () => {
       return { bot, node: (id) => nodes().get(id), known: () => nodes().size, roads: () => bot.messages.filter((m) => m.t === 'convoys').at(-1)?.list.map((c) => c.kind) ?? [] };
     };
     const one = await join(http);
-    await until('every node there is', () => one.known() === FRONT_PLAN.nodes.length);
+    await until('all of them', () => one.known() === ALL);
     expect(one.node('shore.0')!.phase).toBe('front'); expect(one.node('shore.1')!.phase).toBe('enemy');
     one.bot.send({ t: 'dev', cmd: { k: 'node', do: 'phase', to: 'front', id: 'shore.1' } });
     one.bot.send({ t: 'dev', cmd: { k: 'war', do: 'attack', id: 'shore.1', n: 7 } });
@@ -33,7 +35,7 @@ describe('the war for the Far Shore', () => {
     const b = await ready(spawnServer({ DATABASE_URL: db, ...both }));
     await until('the second world to answer again', () => fetch(`${b.http}/frontline/api/config`).then((r) => r.status === 200, () => false), 90_000);
     const two = await join(b.http);
-    await until('every node there is again', () => two.known() === FRONT_PLAN.nodes.length);
+    await until('all of them again', () => two.known() === ALL);
     expect(two.node('shore.1')).toMatchObject({ phase: 'front', gro: 1 }); expect(two.roads()).toContain('warband');
     await until('the quest to be there still', () => log(two.bot.messages).includes('tale:shore:muster'));
     expect((await sql(db, "select count(*)::int as n from frontline.quarantine"))[0]!.n).toBe(0);
