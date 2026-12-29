@@ -59,7 +59,7 @@ export const LESSON_LIST: readonly Lesson[] = [
   taught('mage', 'clear_mind', 'front:healer', [of('old', 4)], { brings: { family: 'fibre', step: 1, n: 24 }, after: 'rime_lance' }),
   found('mage', 'meteor', 'A leaf out of one of their song books. The notes go down, and down, and at the end there is a hole burnt into the page.', [of('captain')], [of('hall', 7)], [of('old', 10)]),
 
-  taught('ranger', 'volley', 'front:scout', [sorts('beast', 21)], { brings: { family: 'timber', step: 0, n: 12 } }),
+  taught('ranger', 'volley', 'front:scout', [sorts('beast', 21)], { brings: { family: 'timber', step: 0, n: 30 } }),
   taught('ranger', 'poison_arrow', 'shore:agnes', [sorts('beast', 25)], { brings: { family: 'fibre', step: 0, n: 12 } }),
   taught('ranger', 'rattling_shot', 'shore:edwin', [of('singer', 20)]),
   found('ranger', 'jaw_trap', 'It lay open in a run that all of them use, with half a boot in it. Somebody has scratched into the iron how one sets it. He has not got to the end.', [of('hound', 40)], [of('den', 3)], [of('cave', 6)]),

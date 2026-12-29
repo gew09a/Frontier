@@ -79,7 +79,6 @@ export const KIT_AURAS: readonly AuraDef[] = [
   // Of the old world, and shorter or longer over here (HERE, below).
   { ...foe, id: 'shield_bash_stun', name: 'Bashed', desc: 'Stunned.', durationMs: 1000, stun: true },
   { ...foe, school: 'arcane', id: 'lulled', name: 'Lulled', desc: 'Asleep. Any damage wakes it.', durationMs: 9000, stun: true, fragile: true },
-  { ...foe, id: 'pinned', name: 'Nailed Down', desc: 'Movement speed {speed}.', durationMs: 5000, speedMult: 0.15 },
   { ...foe, school: 'nature', id: 'poison_arrow', name: 'Poison', desc: 'Nature damage over time.', durationMs: 9000, tag: 'poisoned', tick: { everyMs: 1500, kind: 'damage', base: 2, coeff: 0.33 } },
   { ...foe, id: 'gutted', name: 'Gutted', desc: 'Bleeding heavily.', durationMs: 12_000, tag: 'bleeding', tick: { everyMs: 1500, kind: 'damage', base: 1, coeff: 0.12 } },
   { harmful: false, maxStacks: 1, school: 'physical', id: 'roused', name: 'Roused', desc: 'Damage dealt {done}.', durationMs: 10_000, damageDoneMult: 1.06 },
@@ -102,8 +101,7 @@ const HERE: Readonly<Record<string, (a: PlayerAbilityDef) => Partial<PlayerAbili
   // The staff ran out of Mana before the first of two was down.
   firebolt: () => ({ cost: 6 }),
   rouse: () => ({ desc: 'Shout something nobody will repeat to their mother. You and every friend within {r} m deal 6% more damage for {sec} sec.' }),
-  quick_shot: (a) => hit(a, 0.5, 7), poison_arrow: (a) => hit(a, 0.45), aimed_shot: (a) => ({ ...hit(a, 1.95, 22), castMs: 1200 }), pinning_shot: () => ({ cooldownMs: 12_000 }),
-  disengage: (a) => ({ desc: 'Leap 9 m backward. Whoever stood within {r} m of you limps for 3 sec.', target: 'none', area: { k: 'aroundSelf', r: 5, maxTargets: 5 }, effects: [...a.effects, { t: 'aura', aura: 'hamstrung', on: 'target' }] }),
+  quick_shot: (a) => hit(a, 0.5, 7), poison_arrow: (a) => hit(a, 0.45), aimed_shot: (a) => ({ ...hit(a, 1.95, 22), castMs: 1200 }),
 };
 /** The abilities of the old world as they are here: learned one by one (learning.ts), and asked for by no level. */
 export const schooled = (all: readonly PlayerAbilityDef[]): PlayerAbilityDef[] => all.map((a) => ({ ...a, ...HERE[a.id]?.(a), levelReq: 1 }));

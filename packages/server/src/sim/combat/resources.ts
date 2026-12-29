@@ -1,4 +1,4 @@
-import { CLASSES, OUT_OF_COMBAT_MS, TICK_MS, talentMods, threatPercent } from '@frontier/shared';
+import { AT_HOME, CLASSES, OUT_OF_COMBAT_MS, TICK_MS, talentMods, threatPercent } from '@frontier/shared';
 import { mealPerSecond } from '../../world/purse.ts';
 import { boonsAt } from '../../world/settlements/counter.ts';
 import { traitsOf, type PlayerEntity } from '../entities.ts';
@@ -6,8 +6,8 @@ import { forEach } from '../faults.ts';
 import type { Zone } from '../zone.ts';
 
 const DT = TICK_MS / 1000;
-/** Fraction of max HP per second once the fight is over. */
-const REST_REGEN = 0.06;
+/** Fraction of max HP per second once the fight is over. In the second world one meets the next ones sooner: about ten seconds after an ordinary fight, and no longer (tests/bots/frontEven.ts, "sits"). */
+const REST_REGEN = AT_HOME ? 0.06 : 0.08;
 /** One percent of spirit heals one percent better, and brings mana and focus back two percent faster. */
 const SPIRIT_REGEN = 2;
 

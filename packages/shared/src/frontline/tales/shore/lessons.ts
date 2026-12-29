@@ -84,7 +84,7 @@ const SAID: Readonly<Record<string, Words>> = {
   },
   frost_nova: {
     name: 'The Year It Came All at Once',
-    text: 'One year the frost came in a single night, all of it. In the morning the cows stood there as if somebody had told them to wait.\n\nI\'d like to know how it did that. Stay out at night, away from the fires, and be there when it comes.',
+    text: 'One year the frost came in a single night, all of it. In the morning the cows stood there as if somebody\'d told them to wait.\n\nI\'d like to know how it did that. Stay out at night, away from the fires, and be there when it comes.',
     wait: 'Not by the fire. Out there, from when it gets dark until it gets light. Take something warm.',
     done: 'It comes out of the ground, doesn\'t it? Not down from anywhere. I always thought so. She said I was making it up.\n\nPut your foot down. Not hard. As if you\'d just thought of something. And everybody round you waits, like the cows.',
   },
