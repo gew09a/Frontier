@@ -37,6 +37,8 @@ export interface SelfMods {
   done: number; taken: number; takenPhysical: number; takenMagic: number;
   /** While below 35% health. */
   takenWeak: number;
+  /** Of these kinds, on top of the rest: linings of the second world (frontline/gear/marks). */
+  takenFire: number; takenShadow: number;
   threat: number; speed: number;
   autoDamage: number; autoHaste: number;
   /** Points per hit with the weapon, per second, at most, and per 100% of health lost. */

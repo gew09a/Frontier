@@ -168,12 +168,12 @@ export const wingOf = (def: string): SoundName | null => bodyOf(def).wing ?? nul
 /** What is heard when an aura comes or goes, beyond the ability that brought it. */
 export const AURA_SOUNDS: Readonly<Record<string, { on?: SoundName; off?: SoundName }>> = {
   // Off the battlefields of the second world, and nowhere else.
-  ...(AT_HOME ? {} : { arms_brutes_maul: { on: 'crate', off: 'boulder_hit' } as const }),
+  ...(AT_HOME ? {} : { arms_brutes_maul: { on: 'crate', off: 'boulder_hit' }, mark_candle: { on: 'hot_tick', off: 'ward_break' }, mark_unseen: { on: 'smoke' } } as const),
   defensive_stance: { on: 'stance' }, glass_ward: { off: 'ward_break' }, hearthward: { off: 'ward_break' }, stillness: { off: 'ice_shatter' }, lulled: { on: 'lullaby' },
 };
 /** What lies on the ground: when it is put there, and when it ends. */
 export const FIELD_SOUNDS: Readonly<Record<string, { on: SoundName; off?: SoundName; loop?: SoundName }>> = {
-  ...(AT_HOME ? {} : { slow_moon: { on: 'star_open', off: 'ice_shatter' } as const }),
+  ...(AT_HOME ? {} : { slow_moon: { on: 'star_open', off: 'ice_shatter' }, mark_ice: { on: 'frost_fall', off: 'ice_shatter' }, mark_silence: { on: 'star_close' } } as const),
   hoarfrost: { on: 'frost_fall', off: 'ice_shatter' }, pyre: { on: 'meteor_hit', loop: 'fire_cast' }, hollow_star: { on: 'star_open', off: 'star_close' },
   last_lantern: { on: 'hot_tick', loop: 'heal_cast' }, jaw_trap: { on: 'trap_set' }, thornbed: { on: 'grow' },
 };

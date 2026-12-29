@@ -2,6 +2,7 @@ import { MELEE, SHOT, SPELL } from '../../data/abilities/kit.ts';
 import type { FieldDef } from '../../data/fields.ts';
 import type { AuraDef, PlayerAbilityDef } from '../../data/types.ts';
 import { CHORUS_ABILITIES } from './chorus.ts';
+import { MARK_AURAS, MARK_FIELDS } from './marks/list.ts';
 import { LEARNED_AT } from './ranks.ts';
 
 /** What a weapon can do that another cannot (kits.ts). Only the second world knows these. */
@@ -75,10 +76,12 @@ export const KIT_AURAS: readonly AuraDef[] = [
   { ...foe, id: 'hauled', name: 'Off Balance', desc: 'Stumbling.', durationMs: 900, stun: true },
   { ...foe, school: 'frost', id: 'moonstruck', name: 'Moonstruck', desc: 'Frozen to the spot.', durationMs: 1400, stun: true },
   { ...foe, id: 'felled', name: 'Felled', desc: 'On the ground.', durationMs: 1200, stun: true },
+  ...MARK_AURAS,
 ];
 
 export const KIT_FIELDS: readonly FieldDef[] = [
   { id: 'slow_moon', name: 'The Slow Moon', school: 'frost', r: 6, ms: 6000, everyMs: 750, max: 8, for: 'foes', effects: [{ t: 'damage', base: 2.2, coeff: 0.23 }, { t: 'aura', aura: 'chilled', on: 'target' }], finale: [{ t: 'damage', base: 7, coeff: 0.8 }, { t: 'aura', aura: 'moonstruck', on: 'target' }] },
+  ...MARK_FIELDS,
 ];
 
 /** The abilities of the old world as they are here: learned by rank, and asked for by no level. */

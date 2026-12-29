@@ -1,4 +1,4 @@
-import { GRADE_NAMES, KITS, MASTER_MS, WARN_AT, gradeOf, holdsFor, isAwake, kitFor, knackOf, leftOf } from '@frontier/shared/frontline';
+import { GRADE_NAMES, KITS, MASTER_MS, WARN_AT, gradeOf, MARKS, holdsFor, isAwake, kitFor, knackOf, leftOf } from '@frontier/shared/frontline';
 import { AT_HOME, emptyGear, itemWorth, RARITY, wearProblem, type ClassId, type GearSlot, type ItemInstance } from '@frontier/shared';
 import { div, h, keepFocusOut } from '../dom.ts';
 import { iconClass, itemIcon } from '../icons/index.ts';
@@ -31,6 +31,14 @@ function knackLines(into: HTMLElement, item: ItemInstance, classId: ClassId, mas
   tipText(into, `${k.name}: ${k.text}`, awake ? 'is-gold' : 'is-dim');
   if (!awake) tipText(into, `Wakes once you have fought with ${KITS[kit].name} for ${MASTER_MS / 3_600_000} hours, and stays with you. So far ${min >= 60 ? `${Math.floor(min / 60)} h ` : ''}${min % 60} min.`, 'is-dim');
 }
+/** What is marked on it: what one gets, and what it costs. A lining says what all the pieces I wear do together. */
+function markLines(into: HTMLElement, item: ItemInstance, classId: ClassId): void {
+  const m = item.mark ? MARKS[item.mark] : undefined;
+  if (!m) return;
+  const box = div('tip__mark', into); box.style.setProperty('--mark', m.tint);
+  div('tip__markname', box, m.name); div('is-up', box, m.gives(classId, 1)); div('is-down', box, m.costs(classId, 1));
+  if (m.part === 'lining') div('is-dim', box, `Of three pieces: ${m.gives(classId, 3).toLowerCase()}, and ${m.costs(classId, 3).replace(/^You/, 'you')}`);
+}
 /** Item tooltip: what it is, what it gives, and what would change if you put it on. `price`: what somebody asks for it; otherwise it says what they would pay. */
 export function itemTip(into: HTMLElement, ui: Ui, item: ItemInstance, worn: boolean, hint: string, price?: number): void {
   const { inv, classId } = ui.g.state, level = myLevel(ui), why = classId ? wearProblem(item, classId, level) : null;
@@ -57,7 +65,7 @@ export function itemTip(into: HTMLElement, ui: Ui, item: ItemInstance, worn: boo
     for (const p of set.pieces) div(p.worn ? 'is-worn' : 'is-dim', box, p.name);
     for (const b of set.bonuses) div(b.on ? 'is-up' : 'is-dim', box, `With ${b.pieces}: ${b.text}`);
   }
-  if (!AT_HOME && classId) knackLines(into, item, classId, ui.g.state.self?.mastery);
+  if (!AT_HOME && classId) { markLines(into, item, classId); knackLines(into, item, classId, ui.g.state.self?.mastery); }
   if (item.made) tipText(into, `Made by ${item.made.by}`, 'tip__maker');
   if (!AT_HOME) tipText(into, holdsFor(item), leftOf(item) <= WARN_AT[0] ? 'is-warn' : 'is-dim');
   if (item.bound) tipText(into, 'Yours alone', 'is-dim'); else if (item.bind === 'equip') tipText(into, 'Becomes yours alone when you wear it', 'is-dim');
@@ -92,6 +100,8 @@ export function createItemCell(ui: Ui, parent: Element, place: GearSlot | null, 
   const mark = div('cell__mark ic', el);
   mark.hidden = true;
   // The second world: how much is left of it, once that is worth knowing.
+  const sign = AT_HOME ? null : div('cell__sign', el);
+  if (sign) sign.hidden = true;
   const wear = AT_HOME ? null : div('cell__wear', el), left = wear && div('', wear);
   if (wear) wear.hidden = true;
   let item: ItemInstance | null = null;
@@ -112,6 +122,8 @@ export function createItemCell(ui: Ui, parent: Element, place: GearSlot | null, 
       el.classList.toggle('has-item', !!next);
       art.className = next ? `cell__art ${itemIcon(next)}` : 'cell__art ic';
       if (next) { el.dataset.rarity = next.rarity; el.setAttribute('aria-label', next.name); } else { delete el.dataset.rarity; el.setAttribute('aria-label', label); }
+      const m = next?.mark ? MARKS[next.mark] : undefined;
+      if (sign) { sign.hidden = !m; if (m) sign.style.setProperty('--mark', m.tint); }
       const k = next && wear ? leftOf(next) : 1;
       if (wear && left) { wear.hidden = k > 0.5; wear.classList.toggle('is-low', k <= WARN_AT[0]); left.style.width = `${Math.max(4, Math.round(k * 100))}%`; }
       const v = next && !place ? verdictFor(ui, next) : 'even';

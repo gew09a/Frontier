@@ -69,7 +69,7 @@ export function junkOf(goods: Goods): Junk {
   return { n, coins };
 }
 
-const KIND_ORDER = { horse: 0, potion: 1, food: 2, recipe: 3, junk: 4, material: 5 } as const;
+const KIND_ORDER = { horse: 0, potion: 1, food: 2, recipe: 3, rare: 4, junk: 5, material: 6 } as const;
 /** What I carry by the handful, useful things first. Materials are in the stores (windows/craft/). */
 export const carried = (goods: Goods): { def: GoodDef; n: number }[] =>
   GOOD_IDS.flatMap((id) => { const def = GOODS[id], n = goods[id] ?? 0; return def && n > 0 && def.kind !== 'material' ? [{ def, n }] : []; }).sort((a, b) => KIND_ORDER[a.def.kind] - KIND_ORDER[b.def.kind]);

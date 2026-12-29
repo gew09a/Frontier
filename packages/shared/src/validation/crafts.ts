@@ -9,6 +9,8 @@ export const craftMsgs = [
     z.strictObject({ t: z.literal('craft'), do: z.literal('make'), npc: id, pattern: key, of: key, cut: key, tale: key.optional() }),
     z.strictObject({ t: z.literal('craft'), do: z.literal('take'), npc: id, trade }),
     z.strictObject({ t: z.literal('craft'), do: z.literal('leave'), trade }),
+    z.strictObject({ t: z.literal('craft'), do: z.literal('mark'), npc: id, uid: key, mark: key }),
+    z.strictObject({ t: z.literal('craft'), do: z.literal('unmark'), npc: id, uid: key }),
   ]),
   z.strictObject({ t: z.literal('skin'), id }),
 ] as const;

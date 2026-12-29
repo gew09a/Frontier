@@ -28,7 +28,7 @@ export const WAR = {
   // ── Wagons ────────────────────────────────────────────────────────────────────
   /** How long the pioneers load, by ring; goods handed in take it down to a third, a full third for `goods` of them. */
   loading: {
-    ms: [0, 5 * MIN, 20 * MIN, 30 * MIN, 30 * MIN], least: [1 / 3, 1 / 3, 1 / 2, 1 / 2, 1 / 2], goods: 12, again: 5 * MIN,
+    ms: [0, 5 * MIN, 20 * MIN, 30 * MIN, 30 * MIN], least: [1 / 3, 1 / 3, 1 / 2, 1 / 2, 1 / 2], goods: 12, brought: 1 / 6, again: 5 * MIN,
     /** What goes onto the wagons out of the stores there, by ring; with nothing left they load at `idle` of the pace. */ needs: [0, 0, 20, 30, 40], idle: 0.3,
     /** From this ring on wagons set out only from a place with walls. */ walls: 2,
   },

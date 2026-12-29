@@ -27,6 +27,7 @@ const LIEUTENANTS: Readonly<Record<string, EnemyDraft>> = {
   lt_veshka: { name: 'Veshka Long Night', title: 'You Did Not Hear Her', kind: 'archer', rank: 'champion', level: 12, body: 'poacher', scale: 1.25, tint: ['#22242e', 0.55], abilities: ['h_quarrel', 'h_pot_rain', 'e_net'], hide: 'leather', carries: 'chief', tough: 0.7, fierce: 0.65 },
   lt_dorrum: { name: 'Dorrum', title: 'Went through the Gate', kind: 'brute', rank: 'champion', level: 12, body: 'brute', scale: 1.42, tint: ['#7d2a20', 0.35], abilities: ['e_ground_slam', 'e_heavy_blow'], hide: 'mail', carries: 'chief', tough: 0.7, fierce: 0.65 },
 };
+export const LIEUTENANT_KINDS: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(LIEUTENANTS).map(([k, d]) => [k, d.kind]));
 const make = (k: string, d: EnemyDraft): EnemyDef => {
   const e = enemyFrom('cinderlands', `front:${k}`, d);
   // Whatever only stands there neither looks round nor hits back, and nobody gets a deed for a post: the deed is the tear.

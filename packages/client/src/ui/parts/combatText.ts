@@ -1,4 +1,5 @@
 import type { School } from '@frontier/shared';
+import { MARK_TALENTS } from '@frontier/shared/frontline';
 import type { ClientEntity } from '../../contracts.ts';
 import { div } from '../dom.ts';
 import { FCT_LIFE, fctPose, LaneBook, MERGE_MS, nullWord, QUITS, type FctPose, type FctStyle, type Side } from '../logic/fct.ts';
@@ -134,6 +135,13 @@ export function createCombatText(ui: Ui): Part {
     if (ev.src === state.me?.id) return;
     const e = state.entities.get(ev.src);
     if (e?.hostile) spawn(ev.src, 'Interrupted!', ev.by === state.me?.id ? 'wordbig' : 'word', 1, '');
+  });
+  // Something marked on my gear has done what it is there for: its name, once in a while. What pays every second does not say so every second.
+  const said = new Map<string, number>();
+  ui.on('proc', (ev) => {
+    const m = MARK_TALENTS[ev.talent], me = state.me?.id, now = performance.now();
+    if (!m || me === undefined || now - (said.get(m.mark) ?? -Infinity) < 20_000) return;
+    said.set(m.mark, now); spawn(me, m.name, 'wordbig', 1, '');
   });
   ui.on('evade', (ev) => {
     if (state.targetId === ev.id) spawn(ev.id, 'Evade', 'word', 1, '');

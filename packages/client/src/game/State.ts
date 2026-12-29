@@ -1,5 +1,5 @@
 import { sheetOf, trueX } from '@frontier/shared';
-import { tellFront, withKnack, type WireTrouble, type WireWarning } from '@frontier/shared/frontline';
+import { tellFront, withKnack, withMarks, type WireTrouble, type WireWarning } from '@frontier/shared/frontline';
 import { NO_CRAFTS, type CraftState } from '@frontier/shared/crafts';
 import {
   AFAR_EVERY_TICKS, AT_HOME, AREAS, AURAS, CLASSES, ENEMIES, HOLDS, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, startOf, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
@@ -176,7 +176,7 @@ export class GameState implements ClientState {
   get build(): Build | null {
     const t = this.truth, classId = this.classId;
     if (!t || !classId) return null;
-    const talents = AT_HOME ? t.talents : withKnack(classId, t.known, t.talents, t.mastery);
+    const talents = AT_HOME ? t.talents : withMarks(classId, withKnack(classId, t.known, t.talents, t.mastery), t.marks);
     if (!this.made || this.made.known !== t.known || this.made.talents !== talents || this.made.classId !== classId) this.made = plainBuild(classId, t.known, talents);
     return this.made;
   }

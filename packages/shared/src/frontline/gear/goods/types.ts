@@ -7,7 +7,7 @@ export type LandFamily = 'metal' | 'timber' | 'fibre' | 'hide';
 /** What runs about in a country, with a hide on it. `herd`: so many at once. `mild`: it minds its own business until somebody else does not. */
 export interface BeastRow { readonly id: string; readonly in: readonly string[]; readonly herd: readonly [number, number]; readonly mild?: true; readonly draft: Omit<EnemyDraft, 'level' | 'carries'> }
 /** One of a kind: somewhere in its country, today here and tomorrow there. It alone wears the fourth step of hides. */
-export interface OldOne { readonly id: string; readonly in: string; readonly draft: Omit<EnemyDraft, 'level' | 'carries'> }
+export interface OldOne { readonly id: string; readonly in: string; /** The rare thing only it has on it (gear/marks/stuff.ts). */ readonly has?: string; readonly draft: Omit<EnemyDraft, 'level' | 'carries'> }
 /** What one land gives, as a list: four families, and in each four steps from what lies about to what only the best of its people have. Hides lie nowhere: they walk. */
 export interface LandGoods {
   readonly land: string;

@@ -1,0 +1,166 @@
+import { afterAll, describe, expect, it, vi } from 'vitest';
+
+// Which world is played is said before the first module is loaded (shared/src/which.ts).
+const before = vi.hoisted(() => { const was = process.env.WORLD; process.env.WORLD = 'frontline'; return was; });
+afterAll(() => { if (before === undefined) delete process.env.WORLD; else process.env.WORLD = before; });
+
+import { ABILITIES, AURAS, ENEMIES, FIELDS, GOODS, TALES, isPast, resolveAbility, talentMods, type ClassId, type EnemyDef, type ItemInstance } from '@frontier/shared';
+import { clientMsgSchema } from '@frontier/shared/validation';
+import { BEST_STUFF, FRONT_PLAN, LASTS_MS, MARKS, MARK_LIST, MARK_TAKES, OLD_ONES, PART_SLOTS, RARE, RARES, crudeKit, isCrude, loreOf, markKey, marksWorn, raresOn, whereRare, whoHas, withMark } from '@frontier/shared/frontline';
+import { createArena, emptyField } from '../../../tests/bots/arena.ts';
+import { sample } from '../../../tests/bots/realmBalance.ts';
+import { belongingsFrom, captureState, diffItems } from '../src/db/state.ts';
+import { itemProblem } from '../src/db/rows.ts';
+import { giveSet } from '../src/dev/gearCommands.ts';
+import { damage } from '../src/sim/combat/damage.ts';
+import { snapshotAttacker } from '../src/sim/combat/rules.ts';
+import { recalcStats } from '../src/sim/combat/progression.ts';
+import { createNpc, type PlayerEntity } from '../src/sim/entities.ts';
+import { addEntity } from '../src/sim/zone.ts';
+import { craftAction } from '../src/world/crafts/make.ts';
+import { frontSpoils } from '../src/world/frontline/gear/spoils.ts';
+import { dressForTheWar } from '../src/world/frontline/gear/kit.ts';
+import { runMarks, tellOfMark } from '../src/world/frontline/gear/marks.ts';
+import { writeWear } from '../src/world/frontline/gear/wear.ts';
+
+const CLASSES3: readonly ClassId[] = ['warrior', 'mage', 'ranger'];
+const ranged = (kind: string, level: number): EnemyDef => { const foe = sample(kind, level); (ENEMIES as Record<string, EnemyDef>)[foe.id] = foe; return foe; };
+/** Somebody in good clothes, `n` foes in a heap before him. */
+const field = (c: ClassId, n = 1, kind = 'brute') => {
+  const foe = ranged(kind, 15), a = createArena(emptyField(Array.from({ length: n }, (_, i) => ({ enemy: foe.id, x: i * 2, z: 0, roam: 0, respawnMs: 1e9, level: 15 }))), 3), s = a.join(c, 0, 3);
+  dressForTheWar(s.p); giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 16, rarity: 'rare' }); s.p.hp = s.p.stats.maxHp;
+  return { a, s, foes: [...a.zone.enemies.values()] };
+};
+/** Puts a mark where it belongs, without a bench. */
+const wear = (p: PlayerEntity, id: string): void => {
+  const slots = PART_SLOTS[MARKS[id]!.part];
+  p.inv = { ...p.inv, gear: Object.fromEntries(Object.entries(p.inv.gear).map(([k, i]) => [k, i && slots.includes(i.slot) ? withMark(i, id) : i])) as typeof p.inv.gear };
+  recalcStats(p);
+};
+const errors = (s: { p: PlayerEntity }): string => { const t = s.p.outbox.flatMap((m) => (m.t === 'notice' && m.kind === 'error' ? [m.text] : [])).join(' '); s.p.outbox.length = 0; return t; };
+
+describe('the list of marks', () => {
+  it('has something for every part, says what it gives and what it costs, and every rare thing is good for exactly one', () => {
+    expect(new Set(MARK_LIST.map((m) => m.of)).size).toBe(MARK_LIST.length);
+    expect([...RARES.map((r) => r.id)].sort()).toEqual(MARK_LIST.map((m) => m.of).sort());
+    for (const r of RARES) expect(GOODS[r.id]?.kind).toBe('rare');
+    for (const m of MARK_LIST) for (const c of CLASSES3) {
+      expect(m.gives(c, 1).length).toBeGreaterThan(10); expect(m.costs(c, 1).length).toBeGreaterThan(10);
+      expect(m.gives(c, 1).length + m.costs(c, 1).length).toBeLessThan(190);
+      // Every one takes something away, and whatever it names is there.
+      for (const x of m.mods(c, 1)) {
+        if (x.t === 'also') expect(ABILITIES[x.of]?.classId).toBe(c);
+        if (x.t === 'ability' && Array.isArray(x.of)) for (const id of x.of as string[]) expect(ABILITIES[id]?.classId).toBe(c);
+        if (x.t === 'proc') { for (const id of x.proc.of ?? []) expect(ABILITIES[id]?.classId).toBe(c); for (const e of x.proc.then) { if (e.t === 'aura') expect(AURAS[e.aura]).toBeDefined(); if (e.t === 'field') expect(FIELDS[e.field]).toBeDefined(); } }
+      }
+    }
+  });
+  it('is found with somebody in this land, by name', () => {
+    for (const r of RARES) { expect(whoHas(r, 'shore')).not.toBe(''); expect(whereRare(r, 'shore')).not.toMatch(/undefined|nobody one/); }
+    for (const o of OLD_ONES) expect(raresOn(o.enemy).map((r) => r.id)).toEqual([o.has]);
+    // Whoever holds the first place already has one, or nobody would ever hear of this.
+    const first = FRONT_PLAN.nodes.find((n) => n.ring === 1 && n.lord)!;
+    expect(raresOn(`front:${first.lord}`).length).toBe(1);
+    expect(raresOn('front:spear')).toEqual([]);
+  });
+});
+
+describe('at the bench', () => {
+  const bench = () => {
+    const f = field('warrior'), { a, s } = f; a.zone.enemies.clear();
+    const station = { id: 'front:test', zone: 'continent' as const, trade: 'smith' as const, name: 'Bench', verb: 'Work', x: s.p.move.x, z: s.p.move.z + 1, yaw: 0, plain: true as const }, e = createNpc(a.zone.nextId(), 'station', 'Bench', null, station.x, station.z, 0, a.zone.collision, { craft: { station } });
+    addEntity(a.zone, e);
+    const say = (m: Record<string, unknown>): string => { s.p.outbox.length = 0; craftAction(a.zone, s.p, { t: 'craft', npc: e.id, ...m } as never, a.now); const at = errors(s); s.messages.length = 0; a.run(4000); return at || s.messages.flatMap((x) => (x.t === 'notice' && x.kind === 'error' ? [x.text] : [])).join(' '); };
+    return { ...f, say, npc: e.id };
+  };
+  it('takes the rare thing and three of the best, once to a piece, and gives only the rare thing back', () => {
+    const { s, say } = bench(), chest = (): ItemInstance => s.p.inv.gear.chest!, was = { ...chest() };
+    expect(say({ do: 'mark', uid: chest().uid, mark: 'give_back' })).toMatch(/not got the thing/);
+    s.p.inv = { ...s.p.inv, goods: { salt_horn: 1 } };
+    expect(say({ do: 'mark', uid: chest().uid, mark: 'give_back' })).toMatch(/3 pieces of the best/);
+    // Of whatever kind, from more than one if it has to be.
+    s.p.inv = { ...s.p.inv, goods: { salt_horn: 1, spill: 1, [BEST_STUFF[0]!]: 1, [BEST_STUFF[1]!]: MARK_TAKES } };
+    expect(say({ do: 'mark', uid: s.p.inv.gear.head!.uid, mark: 'give_back' })).toMatch(/does not belong/);
+    expect(say({ do: 'mark', uid: chest().uid, mark: 'give_back' })).toBe('');
+    expect(chest()).toEqual({ ...was, mark: 'give_back' });
+    expect([s.p.inv.goods.salt_horn ?? 0, s.p.inv.goods[BEST_STUFF[1]!] ?? 0, s.p.inv.goods[BEST_STUFF[0]!]]).toEqual([0, 0, 1]);
+    expect(s.p.self.marks).toEqual({ give_back: 1 });
+    expect(say({ do: 'mark', uid: chest().uid, mark: 'last_candle' })).toMatch(/already/);
+    expect(say({ do: 'unmark', uid: chest().uid })).toBe('');
+    expect(chest()).toEqual(was); expect(s.p.inv.goods.salt_horn).toBe(1); expect(s.p.self.marks).toEqual({});
+  });
+  it('holds in nothing of the camp\'s, and is asked for in words the server reads', () => {
+    const { s, say, npc } = bench(); let k = 0;
+    s.p.inv = { ...s.p.inv, goods: { salt_horn: 1, [BEST_STUFF[0]!]: 9 }, gear: crudeKit('warrior', () => `crude${k++}`).gear };
+    expect(isCrude(s.p.inv.gear.chest!)).toBe(true);
+    expect(say({ do: 'mark', uid: s.p.inv.gear.chest!.uid, mark: 'give_back' })).toMatch(/camp's own/);
+    expect(clientMsgSchema.parse({ t: 'craft', do: 'mark', npc, uid: 'x', mark: 'spill' })).toMatchObject({ do: 'mark', mark: 'spill' });
+  });
+  it('is saved with the thing and comes back, and comes out of what is worn through', () => {
+    const { s } = bench(), was = captureState(s.p); wear(s.p, 'give_back');
+    const put = diffItems(was, captureState(s.p)).put;
+    expect(put.length).toBe(1); expect(itemProblem(put[0])).toBeNull();
+    expect(belongingsFrom(put).inv.gear.chest).toEqual(s.p.inv.gear.chest);
+    s.p.inv = { ...s.p.inv, goods: {} }; writeWear(s.p, LASTS_MS, true);
+    expect(s.p.inv.gear.chest!.mark).toBeUndefined(); expect(s.p.inv.goods.salt_horn).toBe(1);
+  });
+});
+
+describe('what a mark does', () => {
+  it('counts on what is worn, one of a kind and three of a lining, and is no talent', () => {
+    for (const c of CLASSES3) for (const m of MARK_LIST) {
+      const { s } = field(c), talents = s.p.talents; wear(s.p, m.id);
+      expect([m.id, marksWorn(s.p.inv.gear)]).toEqual([m.id, { [m.id]: m.part === 'lining' ? 3 : 1 }]);
+      expect(s.p.build.talents[markKey(m.id, c)]).toBe(m.part === 'lining' ? 3 : 1); expect(s.p.talents).toBe(talents);
+    }
+  });
+  it('spills over to whoever stands beside him', () => {
+    const { a, s, foes } = field('warrior', 3); wear(s.p, 'spill'); a.run(200);
+    a.events('dmg').length = 0; s.cast('savage_strike', foes[0]!.id); a.run(700);
+    const hit = a.events('dmg').filter((e) => e.src === s.p.id && e.abil === 'savage_strike'), first = hit.find((e) => e.dst === foes[0]!.id)!;
+    expect(new Set(hit.map((e) => e.dst)).size).toBe(3);
+    for (const e of hit) if (e !== first) expect(e.amt / first.amt).toBeLessThan(0.45);
+  });
+  it('halves one kind of harm with three pieces, and only that one', () => {
+    const { a, s, foes } = field('ranger'), by = snapshotAttacker(foes[0]!); s.p.god = false;
+    const takes = (school: 'fire' | 'shadow' | 'physical'): number => { let n = 0; for (let i = 0; i < 60; i++) { s.p.hp = s.p.stats.maxHp; n += damage(a.zone, { ...by, crit: 0 }, s.p, { base: 40, coeff: 0, school, abil: null, kind: 'dot' }); } return n / 60; };
+    const was = [takes('fire'), takes('shadow'), takes('physical')]; wear(s.p, 'ash_lining');
+    expect(takes('fire') / was[0]!).toBeCloseTo(0.5, 1); expect(takes('shadow') / was[1]!).toBeCloseTo(1, 1); expect(takes('physical') / was[2]!).toBeCloseTo(1, 1);
+    expect(talentMods(s.p.build.talents).self.done).toBeCloseTo(-0.12, 5);
+  });
+  it('lights a candle for whoever is nearly down, once a minute', () => {
+    const { a, s, foes } = field('mage'); wear(s.p, 'last_candle'); const by = snapshotAttacker(foes[0]!);
+    const strike = (): void => { s.p.hp = s.p.stats.maxHp * 0.4; damage(a.zone, { ...by, crit: 0 }, s.p, { base: s.p.stats.maxHp * 0.1, coeff: 0, school: 'fire', abil: null, kind: 'dot' }); };
+    strike(); expect(s.p.activeAuras.map((x) => x.def.id)).toContain('mark_candle');
+    s.p.activeAuras.length = 0; strike(); expect(s.p.activeAuras.map((x) => x.def.id)).not.toContain('mark_candle');
+  });
+  it('leaves ice where a leap began, and the leap knows what it costs', () => {
+    const { a, s } = field('mage'), was = resolveAbility('blink', s.p.build)!.cooldownMs; wear(s.p, 'cold_feet');
+    expect(resolveAbility('blink', s.p.build)!.cooldownMs).toBe(was + 3000);
+    s.cast('blink'); a.run(200); expect(a.events('field').map((e) => e.field)).toContain('mark_ice');
+  });
+  it('is meant for the other weapon as well', () => {
+    const { s } = field('warrior'), of = (id: string): number => resolveAbility(id, s.p.build)!.skill, was = [of('fell'), of('shield_slam'), of('cleave')]; wear(s.p, 'one_blow');
+    // Everything else, and the rest of what he does, is a tenth less; these two come out 40 % ahead of that.
+    expect(of('fell') / was[0]! * 0.9).toBeCloseTo(1.4, 1); expect(of('shield_slam') / was[1]! * 0.9).toBeCloseTo(1.4, 1); expect(of('cleave')).toBe(was[2]);
+  });
+});
+
+describe('what is known of them', () => {
+  it('comes with the thing itself, or from somebody who has heard of it, and then with a name and a place', () => {
+    const { a, s } = field('ranger'), old = OLD_ONES[0]!, e = { ...a.zone.enemies.values().next().value!, def: ENEMIES[old.enemy as keyof typeof ENEMIES] } as never;
+    let got = 0; for (let i = 0; i < 200; i++) if (frontSpoils(e, s.p, a.zone.rng).goods[old.has!]) got++;
+    expect(got / 200).toBeGreaterThan(0.45); expect(got / 200).toBeLessThan(0.75);
+    s.p.inv = { ...s.p.inv, goods: { [old.has!]: 1 } }; a.zone.now += 2000; runMarks(a.zone);
+    expect(loreOf(s.p.front!.mastery, MARK_LIST.find((m) => m.of === old.has)!.id)).toBe(2);
+    const told = tellOfMark(s.p, 3, 'shore')!; expect(loreOf(s.p.front!.mastery, told.mark.id)).toBe(1); expect(told.text).toContain(RARE[told.mark.of]!.said);
+    for (let i = 0; i < 40; i++) tellOfMark(s.p, i); expect(tellOfMark(s.p, 1)).toBeNull();
+  });
+});
+
+describe('good gear', () => {
+  it('takes no quest away: nobody has outgrown anything over there by being handed a good coat', () => {
+    const { s } = field('warrior'); giveSet(s.p, () => 0.5, { k: 'giveSet', ilvl: 19, rarity: 'epic' }); expect(s.p.level).toBe(19);
+    for (const t of Object.values(TALES)) expect(isPast(t, s.p.level, () => false), t.name).toBe(false);
+  });
+});

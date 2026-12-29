@@ -24,7 +24,7 @@ const item = z.object({
   req: z.number().int().min(1).max(100), look: z.string().regex(/^[a-z0-9]+\/[a-z0-9_]+\/[a-z0-9_]+$/, 'not a look'), bind: z.enum(['none', 'equip', 'pickup']),
   unique_id: z.string().refine((u) => Object.hasOwn(UNIQUES, u), 'no such unique').nullish(), location: z.string().optional(), gear_place: z.string().nullish(),
   // Whatever it is made of may be unknown today: the thing itself is whole without it.
-  made: z.union([z.object({ by: text, of: z.string().max(64), cut: z.string().max(64), finish: z.string().max(64).optional(), worn: amount.optional() }), z.object({ worn: amount })]).nullish(),
+  made: z.union([z.object({ by: text, of: z.string().max(64), cut: z.string().max(64), finish: z.string().max(64).optional(), worn: amount.optional(), mark: z.string().max(64).optional() }), z.object({ worn: amount.optional(), mark: z.string().max(64).optional() })]).nullish(),
   // Whatever is in there gets added up.
   stats: z.object({ power: amount.optional(), armor: amount.optional(), hp: amount.optional(), crit: amount.optional(), haste: amount.optional(), guard: amount.optional(), spirit: amount.optional() }).catchall(amount),
 }).refine((i) => ITEM_BASES[i.base]?.slot === i.slot, 'it is not made for that place')

@@ -23,6 +23,8 @@ export interface TalentSelf {
   bar: ActionBar;
   /** The second world: how long somebody has fought with each kind of weapon (frontline/gear/mastery.ts). */
   mastery?: Readonly<Record<string, number>>;
+  /** The second world: what is marked on what he wears, and on how many pieces (frontline/gear/marks). */
+  marks?: Readonly<Record<string, number>>;
   /** Entity id of the companion, while there is one. */
   pet: number | null;
 }

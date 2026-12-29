@@ -42,6 +42,8 @@ const CAPTAINS: Readonly<Record<string, EnemyDraft>> = {
   skell: { name: 'Skell of the Weir', title: 'Has Stood in Colder Water', kind: 'archer', rank: 'champion', level: 18, body: 'poacher', scale: 1.4, tint: [SOOT, 0.45], abilities: ['h_quarrel', 'h_pot_rain', 'h_open_door'], hide: 'leather', carries: 'chief' },
   brede: { name: 'Hallgar Brede', title: 'Sits at the Head of It', kind: 'fighter', rank: 'champion', level: 18, body: 'commander', scale: 1.5, tint: [HIDE, 0.45], abilities: ['e_sweeping_blade', 'e_sweep_round', 'e_ground_slam', 'h_press'], hide: 'mail', carries: 'chief' },
 };
+/** How each of them fights, by name: what he keeps goes by that (gear/marks). */
+export const CAPTAIN_KINDS: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(CAPTAINS).map(([k, d]) => [k, d.kind]));
 const drafts: Readonly<Record<string, EnemyDraft>> = { ...RANKS, ...CAPTAINS };
 /** They come in twos and threes, so each of them is two thirds of what walks about alone elsewhere (as with the Host, war/people.ts). */
 const SHARE: Readonly<Record<EnemyDef['rank'], { tough: number; fierce: number; xp: number }>> = { normal: { tough: 0.66, fierce: 0.62, xp: 0.7 }, elite: { tough: 0.85, fierce: 0.72, xp: 0.9 }, champion: { tough: 0.85, fierce: 0.72, xp: 1 }, boss: { tough: 0.92, fierce: 1, xp: 1 } };
