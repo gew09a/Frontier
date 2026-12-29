@@ -15,7 +15,7 @@ import { linksOf } from '../paths.ts';
 import { FRONT_HOME } from '../plan.ts';
 import { numberOf, type FrontPlan, type Good, type NodeDef, type NodeId } from '../types.ts';
 import type { LandBook } from './book.ts';
-import { STRAYS } from './chain.ts';
+import { STRAYS, countryIn } from './chain.ts';
 import { NOTICES } from './common/notices.ts';
 import { oneOf } from './common/names.ts';
 import { OUTLAWS } from './outlaws.ts';
@@ -85,7 +85,7 @@ export function workOf(book: LandBook, plan: FrontPlan, d: NodeDef, pen: Pen): T
   const on = d.id, no = numberOf(on), giver = boardId(book, on), out: TaleDef[] = [], the = (n: { readonly name: string }): string => n.name.replace(/^The /, 'the '), nodeAt = (id: NodeId): NodeDef => plan.nodes.find((n) => n.id === id)!;
   // Whoever has only just arrived has one golden mark before him, and not two.
   const hang = (work: Work, at: NodeDef, tail: string, q: Pick<Draft, 'open' | 'goals'> & Partial<Draft>, o: Readonly<Record<string, string>> = {}): void => {
-    const id = `${work}_${no}${tail}`, w = oneOf(NOTICES[work], `${book.land} ${id}`), say = (s: string): string => fill(s, { place: the(at), here: the(d), ...o }), mine = frontMaterial((['timber', 'metal', 'fibre', 'hide'] as const)[hashString(id) % 4]!, stepFor(levelOf(plan, at.id, 0)), book.country[on]);
+    const id = `${work}_${no}${tail}`, w = oneOf(NOTICES[work], `${book.land} ${id}`), say = (s: string): string => fill(s, { place: the(at), here: the(d), ...o }), mine = frontMaterial((['timber', 'metal', 'fibre', 'hide'] as const)[hashString(id) % 4]!, stepFor(levelOf(plan, at.id, 0)), countryIn(book, plan, on));
     out.push(pen.quest(at.id, id, { name: say(w.name), text: say(w.text), wait: say(w.wait), done: say(w.done), giver, deeds: 40 + 12 * at.ring, goods: { [mine.id]: 3, potion: 1 }, repeat: REPEAT_MIN, ...(book.first ? { after: [book.first] } : {}), board: { work, on }, ...q }));
   };
   for (const l of linksOf(plan, on)) {
@@ -98,7 +98,7 @@ export function workOf(book: LandBook, plan: FrontPlan, d: NodeDef, pen: Pen): T
   for (const l of linksOf(plan, on)) { const b = nodeAt(l.to), who = OUTLAWS[(Number(no) + Number(numberOf(b.id))) % OUTLAWS.length]!; hang('thief', d, `_${numberOf(b.id)}`, { open: OURS, keep: OURS, deeds: 90, board: { work: 'thief', on, to: b.id }, goals: [{ t: 'kill', enemies: [who.id as EnemyId], count: 1, label: `Find ${who.name} on the road to ${the(b)}`, area: place(on, wayPart(b.id)) }] }, { place: the(b), thief: who.name }); }
   hang('walk', d, '', { open: OURS, keep: OURS, deeds: 90, goals: [{ t: 'war', act: 'walk', count: 1, label: 'See a wagon safely to where it is going', area: place(on, '_yard') }] });
   if (d.ring > 0) hang('raid', d, '', { open: AT_FRONT, keep: OURS, deeds: 90 + 20 * d.ring, goals: [{ t: 'war', act: 'raid', count: 1, label: `Stop them on the road to ${the(d)}`, area: place(on) }] });
-  for (const s of STUFF) { const of = [0, 1, 2].map((k) => frontMaterial(FAMILY_OF[s.good], k, book.country[on]).id), n = 6; hang('stuff', d, `_${s.good}`, { open: OURS, keep: OURS, takes: { of, n, good: s.good }, goals: [{ t: 'gather', of, count: n, label: `${s.word[0]!.toUpperCase()}${s.word.slice(1)} for the stores of ${the(d)}`, area: place(on) }] }, { stuff: s.word, n: NUMBER[n]! }); }
+  for (const s of STUFF) { const of = [0, 1, 2].map((k) => frontMaterial(FAMILY_OF[s.good], k, countryIn(book, plan, on)).id), n = 6; hang('stuff', d, `_${s.good}`, { open: OURS, keep: OURS, takes: { of, n, good: s.good }, goals: [{ t: 'gather', of, count: n, label: `${s.word[0]!.toUpperCase()}${s.word.slice(1)} for the stores of ${the(d)}`, area: place(on) }] }, { stuff: s.word, n: NUMBER[n]! }); }
   if (d.camps.length) hang('hunt', d, '', { open: AT_PEACE, keep: AT_PEACE, goals: [{ t: 'kill', enemies: STRAYS, count: 6, label: `Whatever prowls round ${the(d)}`, area: place(on, '_camp0') }] });
   for (const w of plan.wilds) if (w.near === on && w.kind !== 'cache') {
     const kind = w.kind, what = calledHere(w, plan.wilds), pay = { rift: 130, den: 90, ruin: 110 }[kind];

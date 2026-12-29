@@ -4,7 +4,7 @@ import { div, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { lessonRows } from '../logic/lessons.ts';
 import { junkOf } from '../logic/money.ts';
-import { countText, gainWords, isErrand, openLine, taleStatus, type TaleStatus } from '../logic/tales.ts';
+import { countText, gainWords, isErrand, openLine, taleStatus, waitWords, type TaleStatus } from '../logic/tales.ts';
 import { waitText } from '../logic/quests.ts';
 import { canAct, BAG_FULL, favourite, firstPage, goOn, handInWords, hasHall, paragraphs, SERVICE_TEXT, talkRows, type TalkRow } from '../logic/talk.ts';
 import { coinRow } from '../parts/coins.ts';
@@ -133,7 +133,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     if (d.page) div('offers__label', scroll, pageLine(d)!);
     div('offers__name', scroll, d.name);
     const story = div('offers__story', scroll);
-    for (const t of paragraphs(s === 'ready' ? endOf(d, mine?.parts ?? []).done : s === 'active' ? d.wait : AT_HOME ? d.text : saidOfIt(d, frontNow()))) div('', story, t);
+    for (const t of paragraphs(s === 'ready' ? endOf(d, mine?.parts ?? []).done : s === 'active' ? waitWords(d, mine, c) : AT_HOME ? d.text : saidOfIt(d, frontNow()))) div('', story, t);
 
     if (s !== 'ready') {
       drawGoals(keep, d, s === 'active' ? mine?.parts ?? [] : null, c, state.me?.level ?? 1);

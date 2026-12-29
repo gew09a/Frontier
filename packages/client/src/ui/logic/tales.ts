@@ -3,6 +3,7 @@ import {
   coinText, enderOf, FINDS, goalClosed, goalCountOf, goalOpen, GOODS, holdDef, holdOfGoal, isBehind, isLastWord, isNext, isPast, pagesOf, PEOPLE, PLACES, regionOf, stageOf, talesOf, TALES,
   type ClassId, type PersonId, type PlaceId, type RegionId, type TaleDef, type TaleGoal, type TaleOffer, type WireTale,
 } from '@frontier/shared';
+import { frontNow, isThere } from '@frontier/shared/frontline';
 import type { Goal } from './quests.ts';
 
 export type TaleStatus = TaleOffer['status'];
@@ -27,8 +28,13 @@ export const isOnTheWay = (d: TaleDef): boolean => isErrand(d) || (d.ender !== d
 /** Who wants to hear of it. One returns to somebody one has been with. */
 export const lastWay = (d: TaleDef, c: ClassId): string => d.goals.findLast(isLastWord)?.label ?? `${enderOf(d, c) === d.giver ? 'Return to' : 'Go and see'} ${PEOPLE[enderOf(d, c)].name}`;
 
+/** What somebody says who has nothing more to do with it: it is done, and somebody else wants to hear of it. In the first world he goes on as before. */
+export const waitWords = (d: TaleDef, t: WireTale | undefined, c: ClassId): string => (!AT_HOME && t?.status === 'ready' && !isErrand(d) ? `You\'ve done all of it. It\'s ${PEOPLE[enderOf(d, c)].name} who wants to hear.` : d.wait);
+
 /** What to do next, in a few words. */
 export function taleTask(t: WireTale, d: TaleDef, c: ClassId, at?: number): string {
+  // The wagons have come, and whoever runs the place still sits on one of them: beside it there is nobody yet to be told.
+  if (t.status === 'ready' && !AT_HOME && !isErrand(d) && !isThere(enderOf(d, c), frontNow())) return `${PEOPLE[enderOf(d, c)].name} is getting down from the wagon`;
   if (t.status === 'ready') return isErrand(d) ? labelFor(d, d.goals[0]!.label, c) : lastWay(d, c);
   return openLine(t, d, at).label;
 }

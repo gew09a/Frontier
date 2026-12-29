@@ -8,7 +8,7 @@ import type { TaleDef } from '../../realm/tale.ts';
 import { numberOf, type FrontPlan, type NodeDef, type NodeId } from '../types.ts';
 import { linksOf } from '../paths.ts';
 import { placeOf } from '../places/types.ts';
-import { depthOf, isSeat } from '../theatre.ts';
+import { depthOf, isSeat, landAt } from '../theatre.ts';
 import type { LandBook } from './book.ts';
 import { EVERYWHERE, LATE, OVER, LOOKOUTS, STEWARDS } from './common/chain.ts';
 import { nameFor, oneOf } from './common/names.ts';
@@ -24,6 +24,9 @@ import { AT_FRONT, AT_PEACE, OURS, THEIRS, UNTIL_OURS, place, war, type Draft, t
  */
 /** The place from which one comes to it as long as nothing else is ours: the nearest of those nearer to the portal, in the land before if need be. */
 export const before = (plan: FrontPlan, d: NodeDef): NodeDef => plan.nodes.find((n) => n.id === [...linksOf(plan, d.id)].sort((a, b) => depthOf(plan, a.to) - depthOf(plan, b.to) || a.length - b.length)[0]!.to)!;
+
+/** The country it lies in, as the book of its land has it, or else the first of that land: what is asked for and given there is what that land has. */
+export const countryIn = (book: LandBook, plan: FrontPlan, id: NodeId): string | undefined => book.country[id] ?? landAt(plan, id).countries[0]?.id;
 
 /** Who lies before a node, who runs it, and what hangs on its board, for every node nobody has written about. */
 export function castOf(book: LandBook, nodes: readonly NodeDef[]): PersonRow[] {
@@ -48,7 +51,7 @@ export function chainOf(book: LandBook, plan: FrontPlan, d: NodeDef, people: rea
   const here = d.name.replace(/^The /, 'the '), captain = d.lord ? FRONT_ENEMIES[captainOf(d)]!.name.replace(/^The /, 'the ') : 'their captain';
   const say = (step: Step): Words => { const w = book.words?.[d.id]?.[step] ?? BY_KIND[placeOf(d)]?.[step] ?? EVERYWHERE[step][(Number(no) + STEPS.indexOf(step)) % EVERYWHERE[step].length]!, o = { place: here, captain, n: NUMBER[d.camps.length] ?? String(d.camps.length) }; return Object.fromEntries(Object.entries({ ...(LATE[step] ? { late: LATE[step] } : {}), ...(OVER[step] ? { over: OVER[step] } : {}), ...w }).map(([k, v]) => [k, fill(v as string, o)])) as unknown as Words; };
   const add = (step: Step, q: Omit<Draft, keyof Words>): void => { if (!own.includes(step)) out.push(pen.quest(d.id, `${step}_${no}`, { ...say(step), ...q })); };
-  const country = book.country[d.id], stuff = (step: number): string => frontMaterial(['metal', 'timber', 'fibre', 'hide'][Number(no) % 4] as 'metal', step, country).id, level = levelOf(plan, d.id, 0), strength = Math.min(18, level + 1), step = stepFor(level);
+  const country = countryIn(book, plan, d.id), stuff = (step: number): string => frontMaterial(['metal', 'timber', 'fibre', 'hide'][Number(no) % 4] as 'metal', step, country).id, level = levelOf(plan, d.id, 0), strength = Math.min(18, level + 1), step = stepFor(level);
   // Whoever has come here by himself is not sent here any more.
   add('go', { giver: sends, ender: scout, open: THEIRS, yard: true, not: [`camps_${no}`, `captain_${no}`], ...(book.first ? { after: [book.first] } : {}), deeds: 20 + 10 * ring, goals: [{ t: 'talk', label: `Find our lookout before ${here}` }] });
   add('camps', { giver: scout, open: THEIRS, deeds: 70 + 35 * ring, goods: { potion: 2, [stuff(step)]: 6 }, goals: [war('camp', d.id, `Camps broken before ${here}`, d.camps.length)] });
