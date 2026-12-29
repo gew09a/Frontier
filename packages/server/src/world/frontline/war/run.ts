@@ -1,4 +1,4 @@
-import { FRONT_PLAN, STREET, advance, aheadOf, deed, homeOf, idsOf, layout, newWar, nodeOf, say, seenOf, whereIs, wireNode, gist, type BookLine, type Deed, type FrontPlan, type LandDef, type News, type NodeId, type War } from '@frontier/shared/frontline';
+import { WAR, FRONT_PLAN, STREET, advance, aheadOf, deed, homeOf, idsOf, layout, newWar, nodeOf, say, seenOf, whereIs, wireNode, gist, type BookLine, type Deed, type FrontPlan, type LandDef, type News, type NodeId, type War } from '@frontier/shared/frontline';
 import { isActive } from '../../../sim/activity.ts';
 import { insideOf, playing } from '../playing.ts';
 import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
@@ -88,8 +88,8 @@ export const bookOfTheWar: FrontPart = { id: 'book', run(zone) { const f = warIn
 /** What stands at a node is nobody's business while nobody is near it: with many lands on one map most of them lie far away. A little more than from where one is laid out (people.ts), so that nothing is late. */
 const REACH_M = 330;
 function inReach(f: FrontWar, s: Site): boolean { const d = nodeOf(f.plan, s.id); for (const p of f.zone.players.values()) if (Math.hypot(p.move.x - d.x, p.move.z - d.z) < d.r + REACH_M) return true; return false; }
-/** Whoever is within this much of a node's edge counts as being there. */
-const THERE_M = 20, /** And within this of a wagon as walking with it. */ WITH_M = 32;
+/** Whoever is within this much of a node's edge counts as being there: in our siege camp as well. */
+const THERE_M = WAR.siege.outM * 2, /** And within this of a wagon as walking with it. */ WITH_M = 32;
 /** What nobody asks for any more. A server runs for weeks. */
 const SWEEP_MS = 60_000;
 function sweep(f: FrontWar): void {
