@@ -37,6 +37,8 @@ export interface EnemySpawn {
   haunts?: readonly { x: number; z: number }[];
   /** What this one does here most of the time, turned towards this point: guards a gate, warms his hands at an idol. */
   habit?: { doing: Doing; x: number; z: number };
+  /** What it has on, where that is not the same for all of its kind: goes over the wire as `EntityFull.gear`. */
+  worn?: Readonly<Record<string, string>>;
 }
 
 export interface ZoneDef {

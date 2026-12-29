@@ -1,4 +1,4 @@
-import { HORN, hornAnswers, linksOf, nodeOf, pointsFrom, route, type NodeId, type WireSquad } from '@frontier/shared/frontline';
+import { HORN, SOLDIER_BODIES, hornAnswers, linksOf, nodeOf, pointsFrom, route, wornIn, type NodeId, type WireSquad } from '@frontier/shared/frontline';
 import { createNpc, type NpcEntity, type PlayerEntity } from '../../../sim/entities.ts';
 import { addEntity, emitAt, removeEntity } from '../../../sim/zone.ts';
 import { nameOfPerson } from '../../settlements/people.ts';
@@ -21,7 +21,6 @@ const LINE_M = 13;
 const BEHIND_M = 75, UNSEEN_M = 60;
 /** He is down: so long they stand over him before they go. */
 const ALONE_MS = 25_000;
-const BODIES = ['folk_warden', 'folk_corporal', 'guard', 'folk_sergeant'] as const;
 /** Where each walks: beside him and behind, never before his feet. */
 const PLACES: readonly (readonly [aside: number, behind: number])[] = [[2.3, 1.2], [-2.3, 1.2], [1.3, 3.4], [-1.3, 3.4]];
 
@@ -56,8 +55,8 @@ export function blowHorn(f: FrontWar, p: PlayerEntity): void {
   act(f, { t: 'muster', node: answer.node, n: answer.men });
   const site = f.sites.get(answer.node)!, posts = (site.layout?.posts ?? []).slice(0, Math.ceil(f.war.nodes[answer.node].garrison) + answer.men).reverse();
   for (let i = 0; i < answer.men; i++) {
-    const q = posts[i] ?? { x: home.banner.x + (i % 2 ? 2 : -2), z: home.banner.z + 2 + i, yaw: home.banner.yaw }, e = createNpc(zone.nextId(), 'guard', nameOfPerson(home.seed, `horn${f.war.ids}.${now}.${i}`), null, q.x, q.z, q.yaw, zone.collision, { body: BODIES[i % BODIES.length]! }), [aside, behind] = PLACES[i % PLACES.length]!;
-    e.awakeUntil = Infinity;
+    const q = posts[i] ?? { x: home.banner.x + (i % 2 ? 2 : -2), z: home.banner.z + 2 + i, yaw: home.banner.yaw }, e = createNpc(zone.nextId(), 'guard', nameOfPerson(home.seed, `horn${f.war.ids}.${now}.${i}`), null, q.x, q.z, q.yaw, zone.collision, { body: SOLDIER_BODIES[i % SOLDIER_BODIES.length]! }), [aside, behind] = PLACES[i % PLACES.length]!;
+    e.worn = wornIn('crude'); e.awakeUntil = Infinity;
     addEntity(zone, giveRole(e, { job: 'soldier', node: answer.node, key: `horn.${i}` }));
     f.soldiers.set(e.id, freshSoldier({ post: { x: q.x, z: q.z, yaw: q.yaw }, node: null, convoy: null, squad: p.id, aside, behind }));
     s.men.add(e.id);

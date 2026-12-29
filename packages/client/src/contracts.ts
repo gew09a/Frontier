@@ -441,7 +441,7 @@ export interface CharacterView {
 
 export interface CharacterDesc {
   kind: EntityKind; def: string; seed: number; scale: number; level: number;
-  /** Players: slot → look, as in `EntityFull.gear`. Missing or null: the class as everybody knows it. */
+  /** As in `EntityFull.gear`. Players: slot → look; missing or null: the class as everybody knows it. */
   gear?: Readonly<Partial<Record<string, string>>> | null;
   /** Players: do not make the clothes on the spot. Nobody is seen until they are done, a few frames later. */
   later?: boolean;

@@ -101,7 +101,7 @@ export function createActors(d: ActorsDeps): Actors {
       // Players keep their look across sessions; enemies vary per instance.
       const seed = hashString(e.kind === 'player' ? e.name : `${e.def}:${e.id}`);
       // My own clothes are made at once: the first thing I see must not be an empty meadow. Everybody else's in slices.
-      const view = d.createCharacter({ kind: e.kind, def: e.def, seed, scale: e.scale, level: e.level, ...(e.kind === 'player' ? { gear: e.net.gear ?? null, later: !e.isSelf } : {}) });
+      const view = d.createCharacter({ kind: e.kind, def: e.def, seed, scale: e.scale, level: e.level, ...(e.kind === 'player' ? { gear: e.net.gear ?? null, later: !e.isSelf } : e.net.gear ? { gear: e.net.gear } : {}) });
       e.shownGear = e.net.gear;
       view.object.position.set(e.x, e.y, e.z);
       view.object.rotation.y = e.yaw;
@@ -233,6 +233,8 @@ export function createActors(d: ActorsDeps): Actors {
   const show = (e: GameEntity, dt: number, serverNow: number, meX: number, meZ: number, covered: boolean): void => {
     let v = e.view;
     if (!v) return;
+    // Whoever is not dressed piece by piece is made anew in what he has got.
+    if (e.kind !== 'player' && e.net.gear !== e.shownGear) { away(v); v = e.view = build(e); if (!v) return; if (e.there < 1) v.setThere(e.there); }
     if (e.mount !== e.seatedOn) { v = seat(e, v); if (e.there < 1) v.setThere(e.there); }
     const until = frozen.get(e.id);
     let animDt = dt;

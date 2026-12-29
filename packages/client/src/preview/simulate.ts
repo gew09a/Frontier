@@ -9,8 +9,9 @@ import { createCharacter, type FrontierCharacter } from '../render/characters/in
 export const PLAYER_UNITS = ['warrior', 'mage', 'ranger'];
 export function scaleOf(unit: string): number { return ENEMIES[unit as EnemyId]?.scale ?? 1; }
 
-/** `warrior@mount_wyvern` sits on one, `warrior+mainhand/greatsword_plain/steel` holds something else; `drake!b04030!0.6!1.4` is tinted and scaled. */
+/** `front:spear(larder/2)` has that kit on (frontline/worn.ts), `warrior@mount_wyvern` sits on one, `warrior+mainhand/greatsword_plain/steel` holds something else; `drake!b04030!0.6!1.4` is tinted and scaled. */
 export function spawnUnit(unit: string, seed = 1): FrontierCharacter {
+  const kit = /^(.+)\((\w+\/\d)\)$/.exec(unit); if (kit) return createCharacter({ kind: kit[1]!.startsWith('ours.') ? 'npc' : 'enemy', def: kit[1]!, seed, scale: scaleOf(kit[1]!), level: 1, gear: { kit: kit[2]! } });
   const [who, on] = unit.split('@') as [string, string | undefined];
   if (on) return mountUp(spawnUnit(who, seed), who.split('+')[0]!, spawnUnit(on, seed));
   if (unit.includes('+')) { const [def, ...worn] = unit.split('+') as [ClassId, ...string[]]; return createCharacter({ kind: 'player', def, seed, scale: 1, level: 1, gear: { ...CLASSIC[def], ...Object.fromEntries(worn.map((g) => [g.split('/')[0]!, g])) } }); }

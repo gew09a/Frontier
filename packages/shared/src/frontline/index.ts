@@ -8,6 +8,7 @@ export * from './news.ts';
 export * from './rules.ts';
 export * from './foes.ts';
 export * from './wire.ts';
+export * from './worn.ts';
 export { roll } from './dice.ts';
 export * from './kinds.ts';
 export * from './layouts/index.ts';

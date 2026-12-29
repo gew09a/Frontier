@@ -152,7 +152,7 @@ export interface EntityFull {
   loot?: boolean;
   /** This viewer can take its hide, and has shown an interest in such things. */
   hide?: boolean;
-  /** Players: what they wear and is seen, slot → look. Replaced as a whole when any of it changes. */
+  /** What somebody wears and is seen, replaced as a whole when any of it changes. Players: slot → look. Whoever fights in the second world: `kit` (frontline/worn.ts). */
   gear?: Readonly<Record<string, string>>;
   /** Object/NPC extras: interactable for this viewer, quest marker, structure level... Enemies: `affix` (MobAffix) while they have one. */
   meta?: Record<string, string | number | boolean | null>;

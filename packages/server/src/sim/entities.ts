@@ -53,6 +53,8 @@ interface EntityBase {
   lastCombatAt: number;
   /** Measured ground speed over the last tick, m/s. Drives remote animation. */
   spd: number;
+  /** What somebody who does not dress himself has on, if anybody has said so. Replaced, never changed. */
+  worn?: Readonly<Record<string, string>>;
   /** Quantised public view, refreshed once per tick and shared by every viewer's diff. */
   wire: EntityFull;
   /** What became different in `wire` this tick. One object and one text for everyone who saw the tick before. */
@@ -296,7 +298,7 @@ export function createEnemy(id: number, def: EnemyDef, level: number, x: number,
     move: createMoveState(x, z, yaw, world), home: { x, z }, roam, mild: slot?.spawn.mild === true, friend: false, ai: createEnemyAi(yaw),
     ...freshCombatState(), threat: createThreatTable(), credit: new Set(), casting: null, cooldowns: new Map(), spent: new Set(),
     nextAbilityAt: 0, lastCastAt: -Infinity, lockedUntil: 0, loot: null, hides: null, corpseUntil: Infinity, summoner: null, victorious: false, guardDamage: 0, affix: null, arrivedAt: 0, measuredFor: 0, without: 0, notice: null, far: 0, led: false, nearest: 0, nearestAt: -Infinity, pushX: 0, pushZ: 0, march: null, post: null,
-    wire: blankWire(id, 'enemy', def.id),
+    ...(slot?.spawn.worn ? { worn: slot.spawn.worn } : {}), wire: blankWire(id, 'enemy', def.id),
   };
 }
 
@@ -341,7 +343,7 @@ export function refreshWire(e: Entity, world: CollisionWorld, tick: number): voi
   const w = e.wire, m = e.move;
   const x = round3(m.x), z = round3(m.z), yaw = round3(m.yaw >= -Math.PI && m.yaw <= Math.PI ? m.yaw : wrapAngle(m.yaw)), h = m.grounded && !m.on ? 0 : round2(Math.max(0, m.y - world.height(m.x, m.z))), alt = m.mode === ON_FOOT ? null : round2(m.y);
   // Alive must never look like zero.
-  const hp = e.state === 'dead' ? 0 : Math.max(1, Math.round(e.hp)), mhp = Math.round(e.stats.maxHp), spd = Math.round(e.spd * 10) / 10, meta = metaOf(e), gear = e.kind === 'player' ? inHands(e, looksOf(e.inv.gear)) : undefined;
+  const hp = e.state === 'dead' ? 0 : Math.max(1, Math.round(e.hp)), mhp = Math.round(e.stats.maxHp), spd = Math.round(e.spd * 10) / 10, meta = metaOf(e), gear = e.kind === 'player' ? inHands(e, looksOf(e.inv.gear)) : e.worn;
   // Most of the world stands still.
   if (w.x === x && w.z === z && w.yaw === yaw && w.h === h && (w.alt ?? null) === alt && w.hp === hp && w.mhp === mhp && w.spd === spd && w.st === e.state && w.tgt === e.target
     && w.cast === e.cast && w.auras === e.auras && w.n === e.name && w.lvl === e.level && w.meta === meta && w.gear === gear) return;
