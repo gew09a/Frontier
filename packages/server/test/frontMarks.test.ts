@@ -6,7 +6,7 @@ afterAll(() => { if (before === undefined) delete process.env.WORLD; else proces
 
 import { ABILITIES, AURAS, ENEMIES, FIELDS, GOODS, TALES, isPast, resolveAbility, talentMods, type ClassId, type EnemyDef, type ItemInstance } from '@frontier/shared';
 import { clientMsgSchema } from '@frontier/shared/validation';
-import { BEST_STUFF, FRONT_PLAN, LASTS_MS, MARKS, MARK_LIST, MARK_TAKES, OLD_ONES, PART_SLOTS, RARE, RARES, crudeKit, isCrude, loreOf, markKey, marksWorn, raresOn, whereRare, whoHas, withMark } from '@frontier/shared/frontline';
+import { BEST_STUFF, FRONT_PLAN, LASTS_MS, MARKS, MARK_LIST, MARK_TAKES, OLD_ONES, PART_SLOTS, RARE, RARES, crudeKit, deedsFor, isCrude, loreOf, markKey, marksWorn, raresOn, whereRare, whoHas, withMark } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { SETS_, lives } from '../../../tests/bots/frontMarks.ts';
 import { sample } from '../../../tests/bots/realmBalance.ts';
@@ -15,13 +15,13 @@ import { itemProblem } from '../src/db/rows.ts';
 import { giveSet } from '../src/dev/gearCommands.ts';
 import { damage } from '../src/sim/combat/damage.ts';
 import { snapshotAttacker } from '../src/sim/combat/rules.ts';
-import { recalcStats } from '../src/sim/combat/progression.ts';
+import { recalcStats, setDeeds } from '../src/sim/combat/progression.ts';
 import { createNpc, type PlayerEntity } from '../src/sim/entities.ts';
 import { addEntity } from '../src/sim/zone.ts';
 import { craftAction } from '../src/world/crafts/make.ts';
 import { frontSpoils } from '../src/world/frontline/gear/spoils.ts';
 import { dressForTheWar } from '../src/world/frontline/gear/kit.ts';
-import { runMarks, tellOfMark } from '../src/world/frontline/gear/marks.ts';
+import { hearsay, runMarks, tellOfMark } from '../src/world/frontline/gear/marks.ts';
 import { writeWear } from '../src/world/frontline/gear/wear.ts';
 
 const CLASSES3: readonly ClassId[] = ['warrior', 'mage', 'ranger'];
@@ -159,6 +159,15 @@ describe('what is known of them', () => {
   });
 });
 
+describe('hearsay', () => {
+  it('is told by people and boards, one an hour each, to whoever is no longer quite new', () => {
+    const { a, s } = field('mage'), marn = { id: 'shore:marn' } as never, board = { id: 'shore:board', board: true } as never;
+    expect(hearsay(s.p, marn, a.now)).toBeNull(); setDeeds(a.zone, s.p, deedsFor(3));
+    const first = hearsay(s.p, marn, a.now, 'shore')!; expect(first).toMatch(/for a mark/); expect(hearsay(s.p, marn, a.now + 60_000)).toBeNull();
+    expect(hearsay(s.p, board, a.now)).toMatch(/^Below the notices/); expect(Object.keys(s.p.front!.mastery).filter((k) => k.startsWith('mark:')).length).toBe(2);
+    expect(hearsay(s.p, marn, a.now + 3_700_000)).not.toBeNull();
+  });
+});
 describe('strength', () => {
   // Everything a person does to them until he falls, against the same person without the mark (tests/bots/frontMarks.ts; that one prints it, with many more lives).
   it('does not come of a mark: whoever wears one is worth what he was, give or take little', () => {

@@ -1,4 +1,4 @@
-import { TALES, WORLD_ABILITIES, dungeonFor, endOf, teaches, type PersonDef, type Service } from '@frontier/shared';
+import { AT_HOME, TALES, WORLD_ABILITIES, dungeonFor, endOf, teaches, type PersonDef, type Service } from '@frontier/shared';
 import { applyAura } from '../../sim/combat/auras.ts';
 import { startWork } from '../../sim/combat/playerCasts.ts';
 import { snapshotAttacker } from '../../sim/combat/rules.ts';
@@ -17,6 +17,8 @@ import { doForty } from './forty.ts';
 import { friendsAt } from '../party/credit.ts';
 import { abandonTale, acceptTale, advance, answersTo, creditTalk, findTale, finishTale, hasHisSay, hasMark, isShared, isThereFor, openGoals, sayTo, taleForThing, talesAt } from './tales.ts';
 import { openWorkshop } from '../crafts/make.ts';
+import { homeOfPerson } from '@frontier/shared/frontline';
+import { hearsay } from '../frontline/gear/marks.ts';
 import { closeShop, openShop } from './trade.ts';
 
 /** Talking to somebody with a name, asking them for something, and working on things that tales need. */
@@ -49,7 +51,7 @@ export function talkTo(zone: Zone, p: PlayerEntity, e: NpcEntity, reply?: string
   if (!d) return;
   // They look up. One conversation at a time is all anybody sees, so it does not matter who came first.
   if (!d.board) e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z);
-  const said = reply ?? creditTalk(p, d.id) ?? bringWord(zone, p, d.id), wrongTrainer = d.trainer && !teaches(d, p.classId), text = said ?? (wrongTrainer ? `I teach ${d.trainer}s, and you are none. But stay, if you like. ${d.lines[0]}` : smallTalk(p, d, zone.now));
+  const said = reply ?? creditTalk(p, d.id) ?? bringWord(zone, p, d.id), wrongTrainer = d.trainer && !teaches(d, p.classId), text = said ?? (wrongTrainer ? `I teach ${d.trainer}s, and you are none. But stay, if you like. ${d.lines[0]}` : (AT_HOME ? null : hearsay(p, d, zone.now, homeOfPerson(d.id)?.split('.')[0])) ?? smallTalk(p, d, zone.now));
   const answers = answersTo(p, d.id);
   p.outbox.push({ t: 'talk', npc: e.id, who: d.id, text, ...(said ? { said: true } : {}), tales: talesAt(p, d.id), services: servicesOf(zone, p, d), ...(answers.length ? { answers } : {}) });
 }

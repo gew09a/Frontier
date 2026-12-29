@@ -5,7 +5,7 @@ import {
 } from '@frontier/shared';
 import { createEnemyAi, type EnemyAi, type March } from './ai/types.ts';
 import { NEUTRAL_MODS, type ActiveAura, type EnemyCast, type PlayerCast, type QueuedCast } from './combat/model.ts';
-import { armsIn } from '@frontier/shared/frontline';
+import { armsIn, marksWorn } from '@frontier/shared/frontline';
 import { createPlayerControl, type PlayerControl } from './control.ts';
 import { EMPTY_QUESTS, type QuestLogState } from '../world/types.ts';
 import { NO_CRAFTS, type CraftNode, type CraftState, type Station } from '@frontier/shared/crafts';
@@ -375,7 +375,8 @@ export function refreshWire(e: Entity, world: CollisionWorld, tick: number): voi
 const looks = new WeakMap<WornGear, Readonly<Record<string, string>>>();
 function looksOf(gear: WornGear): Readonly<Record<string, string>> {
   let l = looks.get(gear);
-  if (!l) looks.set(gear, l = visibleGear(gear));
+  // What is marked on it goes along: others see that, too.
+  if (!l) { l = visibleGear(gear); const marks = AT_HOME ? [] : Object.keys(marksWorn(gear)); if (marks.length > 0) l = { ...l, marks: marks.join(' ') }; looks.set(gear, l); }
   return l;
 }
 

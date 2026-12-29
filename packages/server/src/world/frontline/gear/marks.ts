@@ -1,5 +1,5 @@
-import { WORLD_ABILITIES, type ClientMsg, type Rng } from '@frontier/shared';
-import { BEST_STUFF, MARKS, MARK_FAILS, RARES, bestBill, loreKey, loreOf, markOfStuff, markProblem, raresOn, whereRare, withMark, withoutMark, type MarkDef } from '@frontier/shared/frontline';
+import { WORLD_ABILITIES, hashString, type ClientMsg, type PersonDef, type Rng } from '@frontier/shared';
+import { BEST_STUFF, MARKS, MARK_FAILS, RARES, bestBill, loreKey, loreOf, markOfStuff, markProblem, rankOf, raresOn, whereRare, withMark, withoutMark, type MarkDef } from '@frontier/shared/frontline';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { recalcStats } from '../../../sim/combat/progression.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
@@ -80,6 +80,21 @@ export function runMarks(zone: Zone): void {
     }
   }
 }
+/** From this rank on people talk to him of more than what is to be done today. */
+const HEARS_FROM = 3, HOUR_MS = 3_600_000;
+const heard = new WeakMap<PlayerEntity, Map<string, number>>();
+/** What somebody says who has nothing for him to do, or what is scratched into a board: now and then it is about a rare thing. Each of them knows one an hour. Null: small talk. */
+export function hearsay(p: PlayerEntity, d: Pick<PersonDef, 'id' | 'board'>, now: number, land?: string): string | null {
+  if (!p.front || rankOf(p.self.xp) < HEARS_FROM) return null;
+  let mine = heard.get(p);
+  if (!mine) heard.set(p, mine = new Map());
+  if (now - (mine.get(d.id) ?? -Infinity) < HOUR_MS) return null;
+  const t = tellOfMark(p, hashString(`${d.id} ${Math.floor(now / HOUR_MS)}`), land);
+  if (!t) return null;
+  mine.set(d.id, now);
+  p.outbox.push({ t: 'notice', kind: 'info', text: `You have heard of a mark: "${t.mark.name}". It stands on the page of marks (K).` });
+  return d.board ? `Below the notices, in somebody's own hand:\n\n${t.text}` : t.text;
+}
 /** Somebody tells him of one he has not heard of. Null: he knows them all. */
 export function tellOfMark(p: PlayerEntity, pick: number, land?: string): { mark: MarkDef; text: string } | null {
   const fresh = RARES.filter((r) => { const m = markOfStuff(r.id); return m && p.front && loreOf(p.front.mastery, m.id) === 0; });
@@ -87,5 +102,5 @@ export function tellOfMark(p: PlayerEntity, pick: number, land?: string): { mark
   if (!r) return null;
   const mark = markOfStuff(r.id)!;
   learnMark(p, mark, 1);
-  return { mark, text: `${r.said} ${whereRare(r, land)}.` };
+  return { mark, text: `${r.said}\n\n${r.name}, that is what one would want of it, for a mark. ${whereRare(r, land)}.` };
 }
