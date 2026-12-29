@@ -2,10 +2,14 @@ import type { StructureKind } from '../../frontier/layout.ts';
 import { sizeOf, type Box } from '../../realm/boxes.ts';
 import { PLACES } from '../places/kinds.ts';
 import { placeOf } from '../places/types.ts';
+import { groundR, sizesOf } from '../places/grounds.ts';
+import { PLACE_SIZE } from '../size.ts';
+import { campMen } from '../state.ts';
 import type { Spot } from '../types.ts';
 import { by, desk, isTown, round, spot, type Desk, type Pt, type Ring, type View, type When } from './desk.ts';
 import { trampled } from './lived.ts';
 import { natives } from './natives.ts';
+import { slotsOn } from './squads.ts';
 import type { FrontFoe } from './types.ts';
 
 /**
@@ -27,6 +31,15 @@ function camp(s: Desk, i: number, o: Spot & { r: number }): void {
   const odds: readonly StructureKind[] = ['pelt_rack', 'loot_pile', 'cage', 'bone_pile', 'weapon_rack', 'log_pile', 'gibbet']; for (let k = 0; k < 4; k++) { const a = o.yaw + half * (1.5 + k * 0.5) * (k % 2 ? -1 : 1) + s.dice(-0.2, 0.2); s.put(odds[(i * 3 + k * 2) % odds.length]!, round(o, a, R * s.dice(0.4, 0.9)), a + Math.PI, k % 2 ? only : until(gone, k ? null : 'bone_pile')); }
   foe(s, `c${i}.0`, i, 'foot', round(o, o.yaw + 0.5, 3), o.yaw, 0, 2.5, here); foe(s, `c${i}.1`, i, 'foot', round(o, o.yaw + 3.4, 2.8), o.yaw + 3.4, 0, 2.5, here); foe(s, `c${i}.2`, i, 'shot', by(o, -half * 2.4, R * 0.55), o.yaw, 0, 1.5, here); foe(s, `c${i}.3`, i, i % 2 ? 'beast' : 'foot', by(o, half * 4.4, R * 0.35), o.yaw, 1, 3, here); foe(s, `c${i}.4`, i, 'heavy', round(o, o.yaw + 2.2, 3.4), o.yaw, 1, 2, here); foe(s, `c${i}.5`, i, 'caster', round(o, o.yaw - 2.4, 3.2), o.yaw, 2, 1.5, here); foe(s, `c${i}.6`, i, 'shot', by(o, half * 2.6, R * 0.7), o.yaw, 2, 1.5, here); foe(s, `c${i}.7`, i, 'heavy', by(o, 0, R * 0.9), o.yaw, 3, 1.5, here);
   s.clears.push({ it: { x: o.x, z: o.z, r: R + 2 }, when: () => true }); s.yards.push({ it: { x: o.x, z: o.z, r: R * 0.6, grade: 0.38 }, when: () => true });
+  // The first squad has the great fire; every other one lies beside that round one of its own, with its tents behind it. Whoever steals up on one of them has not woken the next.
+  const kind = placeOf(s.node), G = groundR(kind), count = sizesOf(campMen(s.node), PLACE_SIZE[kind].squad).length, tents = by(o, half * 2.6, -R * 0.35); s.squads.push({ x: o.x, z: o.z, yaw: o.yaw, r: G, quarter: -1, camp: i, n: 0, kind: 'fire', slots: slotsOn({ x: o.x, z: o.z, yaw: o.yaw, r: G, kind: 'fire', quarter: -1, n: 0 }, []), door: tents });
+  for (let k = 1; k < count; k++) {
+    s.part(`camp:${i}:${k}`); const side = (k % 2 ? 1 : -1) * half, p = s.room(by(o, side * (R + G * 0.9), -R * 0.3), G + 2, { within: 16, steep: 0.28 }); if (!p) continue; const g = { ...p, yaw: o.yaw + side * 0.35 }, own: Box[] = [], fire = by(g, 0, G * 0.2);
+    s.set('campfire', fire, 0, until(gone, 'char_ring'), 0.95); own.push({ ...fire, yaw: 0, ...sizeOf('campfire', 0.95) });
+    for (const e of [-1, 0, 1]) { const q = by(g, e * G * 0.86, -G * (e ? 0.62 : 0.98)), yaw = g.yaw + e * -0.7; s.set('war_tent', q, yaw, burnt, s.dice(0.9, 1.05)); own.push({ ...q, yaw, ...sizeOf('war_tent', 1.05) }); }
+    s.set(k % 2 ? 'weapon_rack' : 'sack_heap', by(g, -side * G * 0.95, G * 0.35), g.yaw + side * 1.3, only); s.set('spike_wall', by(g, side * G * 0.7, G * 1.05), g.yaw + side * 0.35, until(gone, 'spike_wall'));
+    s.squads.push({ ...g, r: G, quarter: -1, camp: i, n: k, kind: 'sleep', slots: slotsOn({ ...g, r: G, kind: 'sleep', quarter: -1, n: k }, own), door: by(g, 0, -G * 0.5) }); s.clears.push({ it: { ...p, r: G + 2.5 }, when: () => true }); s.yards.push({ it: { ...p, r: G * 0.95, grade: 0.37 }, when: () => true });
+  }
 }
 
 function seat(s: Desk): void {
