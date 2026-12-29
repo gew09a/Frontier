@@ -1,3 +1,4 @@
+import { connect } from 'node:net';
 import { describe, expect, it } from 'vitest';
 import { createBot } from '../bots/client.ts';
 import { cleanup, createDatabase, ready, spawnServer, sql, until } from './support.ts';
@@ -16,6 +17,11 @@ describe('two worlds', () => {
     expect(await (await fetch(`${http}/api/config`)).json()).toMatchObject({ startZone: 'sandbox', worlds: ['aldermark', 'frontline'] });
     await up(http);
     expect((await next(http, '/api/config')).data).toMatchObject({ startZone: 'continent', ephemeral: false });
+    // Nobody gets to the second world's desk from outside, and whoever slams its door ends nothing.
+    expect((await next(http, '/api/admin/front', 'anything')).status).toBe(404);
+    const { port } = new URL(http);
+    for (const path of ['/frontline/ws', '/frontline/nothing', '/frontline/wsx']) for (let i = 0; i < 4; i++) await new Promise<void>((done) => { const s = connect(Number(port), '127.0.0.1', () => { s.write(`GET ${path} HTTP/1.1\r\nhost: x\r\nconnection: Upgrade\r\nupgrade: websocket\r\n\r\n`); setTimeout(() => { s.resetAndDestroy(); }, i * 5); }); s.on('error', () => {}); s.on('close', () => { done(); }); });
+    expect((await next(http, '/api/config')).status).toBe(200); expect(a.process.exitCode).toBeNull();
     const { token } = await api.register('twoworlds');
     const old = await api.create(token, 'Halda', 'warrior');
     // The same login, and the same name is free over there.
