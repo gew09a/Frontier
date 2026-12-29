@@ -59,7 +59,6 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
     done: 'Still burning. I saw it from here. I\'d have come down and helped, but somebody has to hold the ladder.\n\nWere they wet? They were wet. Don\'t tell the others. They\'ve only just gone to sleep.',
     goals: [war('watch', THRESHOLD, 'Stand by the outermost lamp until they have stopped coming', 1, { at: LAMP })],
   }),
-<<<<<<< HEAD
   quest(THRESHOLD, 'hill', {
     page: 6, name: 'How Much of It There Is', giver: 'front:scout', after: ['lamp'], open: ALWAYS, deeds: 60, goods: { potion: 2, stew: 2 },
     text: 'Everybody here talks about this country as if they\'d seen it. They\'ve seen a beach.\n\nThere\'s a bare hill to the south, along the coast. Go up and count the smoke. I know what I counted. I\'d like somebody else to get the same.',
@@ -78,26 +77,6 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
       { t: 'gather', of: HIDES, count: 6, label: 'Hides for a roof', area: ROUND }, { t: 'gather', of: WOOD, count: 4, label: 'Wood to hold it up', area: ROUND },
       { t: 'war', act: 'did', what: 'own_camp', count: 1, label: 'Make a camp of your own, away from here', area: ROUND, stage: 1 },
     ],
-=======
-  quest(STAIR, 'camps', {
-    page: 4, name: 'Lot by Lot', giver: 'shore:rook', after: ['rook'], open: THEIRS, deeds: 100, goods: { potion: 3 }, gear: { slot: 'hands', ilvl: 13, rarity: 'uncommon' },
-    text: 'Two camps before it, eleven men each, in two lots. One lot doesn\'t care much what happens to the other.\n\nSo take them lot by lot and break both camps. And bring friends. Behind them it goes on, yard by yard, and the last one hits back.',
-    late: 'There were two camps, eleven men each. Were. I\'ve been lying here looking at the smoke, and I\'d like to know whom to thank.\n\nGood. Behind them it goes on, yard by yard, and the last one hits back.',
-    calls: 'Blow the horn before you go in! Ours have been sitting about at the portal all day!',
-    wait: 'Horn first, then lot by lot. If twenty of them look at you, you\'ve gone too far in.',
-    done: 'I had a stroke in my book for each of them. I\'ve crossed out all twenty-two. That\'s the most I\'ve ever got done in a day.',
-    goals: [war('camp', STAIR, 'Camps broken before Gull Stair', 2)],
-  }),
-  quest(STAIR, 'orsk', {
-    page: 5, name: 'He Has the Hides Counted', giver: 'shore:rook', after: ['camps'], open: UNTIL_OURS, deeds: 150, gear: { slot: 'weapon', ilvl: 13, rarity: 'uncommon' },
-    text: 'Four yards behind the camps, and at the back sits Orsk. He decides who eats. Empty the yards, and he has to come out himself.\n\nThen plant our banner and stay with it. They\'ll come up the road and want it back. Three times, by the look of them.',
-    late: 'The big one was Orsk. He decided who eats. I watched him fall over from here, and now nobody up there knows whose turn it is.\n\nThat leaves the banner. It has to stand until they\'ve come up the road three times and gone home twice.',
-    over: 'Orsk is dead, and our banner is up, and it\'s stayed up. That\'s this page, and the next one, and I hadn\'t even sharpened the pencil.\n\nSay something, so I can write down who it was.',
-    calls: 'Beside him, not in front of him! He only has the one idea!',
-    wait: 'The yards first, then Orsk, then the banner. Stand next to it, not behind it. It\'s cloth.',
-    done: 'Still standing, both of you. I\'d have bet against it.\n\nI did bet against it. I owe Tamsin a spoon.',
-    goals: [war('captain', STAIR, 'Kill Orsk'), war('held', STAIR, 'Plant the banner on Gull Stair, and hold it', 1, { stage: 1 })],
->>>>>>> n-force
   }),
   quest(THRESHOLD, 'three', {
     page: 8, name: 'Count the Rest of You', giver: 'front:smith', after: ['bed'], open: ALWAYS, deeds: 90, goods: { potion: 3, [IRON[0]!]: 6, [HIDES[0]!]: 4 },

@@ -3,11 +3,6 @@ import { hallById } from '../halls/list.ts';
 import { isPosted } from './work.ts';
 import { FRONT_PLAN } from '../plan.ts';
 import { linksOf, whereIs } from '../paths.ts';
-<<<<<<< HEAD
-=======
-import { quartersOf } from '../places/quarters.ts';
-import { siegeSpot } from '../war/yards.ts';
->>>>>>> n-force
 import type { NodeDef, NodeId } from '../types.ts';
 import type { TaleDef, TaleGoal } from '../../realm/tale.ts';
 import { enderOf, goalCountOf } from '../../realm/tale.ts';
@@ -115,19 +110,12 @@ export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }, 
     case 'captain': {
       // In a town: to the gate while a ward hangs in it, then to the stage that is fought over.
       if (n!.street && n!.cap !== 'out' && !n!.camps.some((m) => m > 0)) { if (n!.inside === 'ward') { const r = ringAt(d!), g = r.gates[mainGate(d!, r.gates)]; if (g) return at(g, 16); } if (n!.inside === 'streets') { const { state, more } = seenOf(n!), o = layout(d!, state, more).stages[Math.min(2, n!.street.won)]; if (o) return at(o, 15); } }
-<<<<<<< HEAD
       // Nobody comes out before our siege camp stands, and its rams: that is what there is to do first.
       if (n!.inside === 'camp') return placeOfWar({ ...g, act: 'bring' }, v, from);
       if (n!.inside === 'rams' && n!.siege) { const y = nodeDef(n!.siege.from).plots.find((p) => p.kind === 'workshop'); if (y) return at(forgeSpot(y), 5); }
       // In any other place: quarter by quarter, the nearest that still stands.
       if (n!.cap !== 'out' && !n!.camps.some((m) => m > 0)) { const q = nearest(quartersOf(d!).filter((_, i) => (n!.quarters?.[i] ?? 0) > 0)); if (q) return at(q, 18); }
       return n!.cap === 'out' || !n!.camps.some((m) => m > 0) ? at(d!.captain, 14) : placeOfWar({ ...g, act: 'camp' }, v, from);
-=======
-      if (n!.cap === 'out') return at(d!.captain, 14); if (n!.camps.some((m) => m > 0)) return placeOfWar({ ...g, act: 'camp' }, v, from);
-      // Our siege camp first, then quarter by quarter: the next one that still stands.
-      const by = n!.inside === 'camp' ? n!.siege?.from ?? linksOf(FRONT_PLAN, d!.id).find((l) => isHeld(v, l.to))?.to : undefined, camp = by && siegeSpot(FRONT_PLAN, d!.id, by); if (camp) return at(camp, 14);
-      const q = quartersOf(d!)[(n!.quarters ?? []).findIndex((m) => m > 0)]; return q ? at(q, 20) : at(d!.captain, 14);
->>>>>>> n-force
     }
     case 'held': return standOf(n!) === 'theirs' ? placeOfWar({ ...g, act: 'captain' }, v, from) : at(d!.banner, 6);
     case 'load': { const yard = n?.load?.from ?? null; return yard ? at(thingOf(nodeDef(yard), v, 'wagon') ?? storesOf(nodeDef(yard), v), 4) : standOf(n!) === 'theirs' ? placeOfWar({ ...g, act: 'captain' }, v, from) : at(d!.banner, 8); }
