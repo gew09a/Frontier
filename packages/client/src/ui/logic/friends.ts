@@ -1,3 +1,4 @@
+import { powerOf } from '@frontier/shared/frontline';
 import { AT_HOME, CLASSES, type WireFriend, type WireKnown } from '@frontier/shared';
 
 const MINUTE = 60, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
@@ -17,7 +18,7 @@ const byName = (a: { name: string }, b: { name: string }): number => a.name.loca
 /** Those who are on first, by name; then the others, whoever went last first. */
 export const inOrder = (friends: readonly WireFriend[]): WireFriend[] => [...friends].sort((a, b) => (a.at !== null) !== (b.at !== null) ? (a.at !== null ? -1 : 1) : a.at !== null ? byName(a, b) : (a.gone ?? Infinity) - (b.gone ?? Infinity) || byName(a, b));
 
-export const whatOf = (p: Pick<WireKnown, 'classId' | 'level'>): string => (AT_HOME ? `Level ${p.level} ${CLASSES[p.classId].name.toLowerCase()}` : CLASSES[p.classId].name);
+export const whatOf = (p: Pick<WireKnown, 'classId' | 'level'>): string => (AT_HOME ? `Level ${p.level} ${CLASSES[p.classId].name.toLowerCase()}` : `${CLASSES[p.classId].name}, power ${powerOf(p.level)}`);
 export const onOf = (friends: readonly WireFriend[]): string => {
   const on = friends.filter((f) => f.at !== null).length;
   return friends.length === 0 ? 'Friends' : `Friends, ${on} of ${friends.length} here`;

@@ -86,7 +86,7 @@ function sort(f: FrontWar, s: Site): Sorted {
   const out: Sorted = { spawns: new Map(), figures: new Map() }, l = s.layout!, d = nodeOf(f.plan, s.id), { tier } = s.wire, level = levelOf(f.plan, s.id, tier);
   const foe = (key: string, camp: number | 'captain', man: number, role: Parameters<typeof foeFor>[0], x: number, z: number, roam: number, pair = 0, more: Partial<CellSpawn> = {}): void => {
     const captain = role === 'captain', enemy = (captain ? captainOf(d) : foeFor(role, level, luckOf(`${d.seed}${key}`))) as EnemyId;
-    into(out.spawns, x, z, { key, front: s.id, camp_: camp, man, enemy, worn: wornBy(f.plan, landOf(s.id), enemy, tier, s.wire.rdy ?? 0), x, z, level: captain ? level + 1 : level, roam, respawnMs: role === 'folk' || role === 'dog' ? FOLK_BACK_MS : camp === 'captain' && !captain ? GUARD_BACK_MS : NEVER_MS, ...more, ...({ camp: pair }), ...(captain ? { captain: true as const } : {}) });
+    into(out.spawns, x, z, { key, front: s.id, camp_: camp, man, enemy, worn: wornBy(f.plan, landOf(s.id), enemy, tier, s.wire.rdy ?? 0), x, z, level: captain ? levelOf(f.plan, s.id, tier, 'lord') : level, roam, respawnMs: role === 'folk' || role === 'dog' ? FOLK_BACK_MS : camp === 'captain' && !captain ? GUARD_BACK_MS : NEVER_MS, ...more, ...({ camp: pair }), ...(captain ? { captain: true as const } : {}) });
   };
   const byCamp = new Map<number, FrontFoe[]>(), alone = isSeat(d) && f.war.online <= 2 && (s.roster[0]?.length ?? Infinity) <= Math.round(campMen(d.ring, tier, 2) * FEW);
   // Of a town: whoever stands in its streets, stage by stage, and who commands there only when all of them are ours.

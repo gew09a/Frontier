@@ -25,6 +25,7 @@ import './css/frontier.css';
 import './css/map.css';
 import './css/siege.css';
 import './css/vale.css';
+import './css/power.css';
 import './css/valeMap.css';
 import './css/party.css';
 import './css/partyMarks.css';

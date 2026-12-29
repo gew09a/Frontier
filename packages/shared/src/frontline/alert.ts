@@ -1,6 +1,8 @@
 import { pow } from '../exact.ts';
 import { hasGift } from './halls/gifts.ts';
+import { deepOf, powerAt, powerOf, strengthFor } from './gear/power.ts';
 import { linksOf } from './paths.ts';
+import { placeOf } from './places/types.ts';
 import { alertIn, isOurs, type War } from './state.ts';
 import { isSeat, landAt, nodeOf } from './theatre.ts';
 import { WAR } from './tuning.ts';
@@ -12,8 +14,8 @@ export const TIER_WORDS = ['Border scouts', 'Clan militia', 'Warbands', 'The sie
 export const tierOf = (alert: number): Tier => (alert >= WAR.alert.tiers[3] ? 3 : alert >= WAR.alert.tiers[2] ? 2 : alert >= WAR.alert.tiers[1] ? 1 : 0);
 /** At one node: what is known there, or in the whole land. Whoever holds the deep country is never only a scout, and whoever has a forge at his back is better armed than he would be. */
 export function tierAt(plan: FrontPlan, w: Pick<War, 'nodes' | 'lands' | 'gifts'>, id: NodeId): Tier { const own = tierOf(Math.max(alertIn(w, id), w.nodes[id].alert)), d = nodeOf(plan, id), ring = d.ring; return Math.min(3, Math.max(own, landAt(plan, id).least ?? 0, isSeat(d) ? 2 : ring >= 3 ? 1 : 0) + (hasGift(w, 'arms', id) ? 1 : 0)) as Tier; }
-/** What level theirs are at a node. The portal has none of them; whoever stands there anyway is like those next to it. */
-export const levelOf = (plan: FrontPlan, id: NodeId, tier: Tier): number => (landAt(plan, id).levels ?? WAR.level)[Math.max(1, nodeOf(plan, id).ring)]! + (tier === 3 ? 1 : 0);
+/** How strong theirs are at a node, as the engine has it: by what they hold there and how deep in the land it lies (gear/power.ts). `as`: whoever is out on the roads round it, or who commands there. The portal has none of them; whoever stands there anyway is a scout. */
+export const levelOf = (plan: FrontPlan, id: NodeId, tier: Tier, as?: 'scout' | 'lord'): number => { const d = nodeOf(plan, id), l = landAt(plan, id), out = as === 'scout' || d.ring === 0; return strengthFor(powerAt(out ? 'picket' : placeOf(d), deepOf(d.ring), { list: l.power, own: out ? undefined : d.power ?? (l.power || !l.levels ? undefined : powerOf(l.levels[Math.max(1, d.ring)]!)), awake: tier === 3, lord: as === 'lord' })); };
 
 const cap = (v: number): number => Math.max(0, Math.min(100, v));
 /** Writes to `w`. */
