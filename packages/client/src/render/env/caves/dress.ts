@@ -1,6 +1,7 @@
 import { AT_HOME, HEART, POOL, contHeight, type CaveDef } from '@frontier/shared';
 import { delveById, delveLong, type DelveDef } from '@frontier/shared/frontline';
 import type { Prop } from '../kit/prop.ts';
+import { GROWS } from './nature.ts';
 import { bench, cups, flintHeap, frame, hurdle, litter, picks, roots, rubble, rush, rushWall, scythe, trough } from './pieces.ts';
 import { CHALK, ROCKS, type Rock } from './rock.ts';
 
@@ -8,7 +9,7 @@ import { CHALK, ROCKS, type Rock } from './rock.ts';
  * What stands in the caves and what shines there. Only a flame gives light, and it stands where somebody goes on: whoever follows the
  * rushes finds the way in and the way out. Where it is dark nobody has gone for a long time.
  */
-export interface Stood { make(): Prop; x: number; z: number; yaw?: number; /** Hangs on the wall one meets going that way from there, so high. */ wall?: number; /** Leans against the nearest wall. */ aside?: true; /** Hangs from the roof. */ hang?: true; /** What shines: where in its own measure, and how strong. */ glim?: { at: readonly [number, number, number]; k: number; reach: number } }
+export interface Stood { make(): Prop; x: number; z: number; yaw?: number; /** Hangs on the wall one meets going that way from there, so high. */ wall?: number; /** Leans against the nearest wall. */ aside?: true; /** Hangs from the roof. */ hang?: true; /** What shines: where in its own measure, and how strong. */ glim?: { at: readonly [number, number, number]; k: number; reach: number; /** In a colour of its own, and it does not flicker. */ c?: readonly [number, number, number] } }
 export interface Dress {
   things: readonly Stood[];
   /** What the hill is made of. */
@@ -73,9 +74,15 @@ function dressOf(d: DelveDef): Dress {
     for (let k = 0; k < 2 + i; k++) { const a = 1.1 + i + (k * Math.PI * 2) / (2 + i); things.push(lit(r.x + Math.sin(a) * r.r * 0.75, r.z + Math.cos(a) * r.r * 0.75, seed + 30 + i * 4 + k)); }
     things.push({ make: () => rubble(seed + i), x: r.x + Math.sin(i + 2.6) * r.r * 0.8, z: r.z + Math.cos(i + 2.6) * r.r * 0.8, aside: true }, { make: () => litter(seed + i), x: r.x + Math.sin(i * 2 + 0.4) * r.r * 0.4, z: r.z + Math.cos(i * 2 + 0.4) * r.r * 0.4 });
   }
-  const { heart, side, second } = rooms;
+  const { heart, side, second } = rooms, nature = delveById(d.id)?.nature ?? 'field', { floor, roof, shines } = GROWS[nature];
+  // What is at home in this hill: along the walls of every room, thickest where nobody walks, and over it.
+  for (const [i, r] of [rooms.first, rooms.second, side, rooms.heart].entries()) for (let k = 0; k < 5 + (i === 3 ? 2 : 0); k++) {
+    const a = seed + i * 2.3 + (k * Math.PI * 2) / 5.6, kind = k % 3 === 1 && floor[1] ? 1 : 0, b = a + 0.9, make = floor[kind]!, hang = roof[k % roof.length]!, v = seed + i * 9 + k;
+    things.push({ make: () => make(v), x: r.x + Math.sin(a) * r.r * 0.8, z: r.z + Math.cos(a) * r.r * 0.8, yaw: a * 3, aside: true, ...(shines && kind === 0 && k % 2 === 0 ? { glim: { at: [0, 0.7, 0.3] as const, k: 1, reach: shines.reach, c: shines.c } } : {}) });
+    if (k < 5) things.push({ make: () => hang(v), x: r.x + Math.sin(b) * r.r * 0.52, z: r.z + Math.cos(b) * r.r * 0.52, yaw: b, hang: true });
+  }
   things.push({ make: () => flintHeap(seed), x: heart.x + s * heart.r * 0.55, z: heart.z + c * heart.r * 0.55 }, { make: () => flintHeap(seed + 1), x: heart.x + s * heart.r * 0.5 + c * 1.5, z: heart.z + c * heart.r * 0.5 - s * 1.5 }, low(heart.x + s * heart.r * 0.35 - c, heart.z + c * heart.r * 0.35 + s, seed), low(heart.x + s * heart.r * 0.35 + c * 2.2, heart.z + c * heart.r * 0.35 - s * 2.2, seed + 1), { make: () => picks(seed), x: side.x, z: side.z, yaw: seed }, { make: () => rubble(seed + 7), x: side.x + 1, z: side.z + 1.2, aside: true });
-  return { rock: ROCKS[delveById(d.id)?.nature ?? 'field'], sun: [1.35, 13], things, rays: [{ x: second.x, z: second.z, s: 1.05 }], pools: p.pool ? [{ id: 'still', x: p.pool.x, z: p.pool.z, r: p.pool.r + 2.4, under: p.pool.under }] : [], beams: [] };
+  return { rock: ROCKS[nature], sun: [1.35, 13], things, rays: [{ x: second.x, z: second.z, s: 1.05 }], pools: p.pool ? [{ id: 'still', x: p.pool.x, z: p.pool.z, r: p.pool.r + 2.4, under: p.pool.under }] : [], beams: [] };
 }
 const laid = new WeakMap<CaveDef, Dress>();
 export function dressFor(d: CaveDef): Dress {

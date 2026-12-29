@@ -84,8 +84,8 @@ function* raise(cave: Cave, land: (x: number, z: number) => number): Steps<Raise
   const dress = dressFor(cave.def), group = new THREE.Group(), lamps: Lamp[] = [], out = cave.mouths.filter((m) => m.from === 0), spots = dress.things.map((s) => placeOf(cave, s)), lit: Lit = { bounds: boundsOf(cave), inside: (x, z) => roomy(cave, x, z) > 0.4 };
   group.name = `cave:${cave.def.id}`;
   for (const [i, s] of dress.things.entries()) if (s.glim) {
-    const { x, y, z, yaw } = spots[i]!, [a, b, c] = s.glim.at, k = s.glim.k, WAX = dress.rock.wax;
-    lamps.push({ x: x + a * Math.cos(yaw) + c * Math.sin(yaw), y: y + b, z: z - a * Math.sin(yaw) + c * Math.cos(yaw), r: WAX[0] * k, g: WAX[1] * k, b: WAX[2] * k, reach: s.glim.reach, flame: 0.6, room: ROOM });
+    const { x, y, z, yaw } = spots[i]!, [a, b, c] = s.glim.at, k = s.glim.k, WAX = s.glim.c ?? dress.rock.wax;
+    lamps.push({ x: x + a * Math.cos(yaw) + c * Math.sin(yaw), y: y + b, z: z - a * Math.sin(yaw) + c * Math.cos(yaw), r: WAX[0] * k, g: WAX[1] * k, b: WAX[2] * k, reach: s.glim.reach, flame: s.glim.c ? 0 : 0.6, room: ROOM });
   }
   // Daylight stands before every mouth and falls through every crack.
   const [bright, reach] = dress.sun ?? [2.7, 26], suns: Lamp[] = [...out.map((m) => ({ x: m.x - Math.sin(m.yaw) * 4.5, y: caveFloor(cave.sheet, m.x, m.z) + 3.4, z: m.z - Math.cos(m.yaw) * 4.5, r: bright, g: bright, b: bright, reach, flame: 0, room: ROOM })), ...dress.rays.map((r) => ({ x: r.x, y: caveFloor(cave.sheet, r.x, r.z) + 2.2, z: r.z, r: 2.5, g: 2.6, b: 2.75, reach: 19, flame: 0, room: ROOM }))];
