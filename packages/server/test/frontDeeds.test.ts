@@ -86,7 +86,7 @@ describe('a hand lent', () => {
 
 describe('a wagon that is lost', () => {
   it('lies there with something in it, and those who have the rest run for home', () => {
-    const g = game(); g.ours('shore.1', { goods: { stone: 30 }, supplyAt: 0 }); g.ours('shore.0', { goods: {} }); const w = g.f.plan.ways.find((q) => q.a === 'shore.0' && q.b === 'shore.1')!, mid = w.points[Math.floor(w.points.length * 0.9)]!; g.to(mid[0], mid[1]);
+    const g = game(); g.ours('shore.1', { goods: {}, supplyAt: 1e15 }); g.ours('shore.0', { goods: { stone: 400 }, supplyAt: 0 }); const w = g.f.plan.ways.find((q) => q.a === 'shore.0' && q.b === 'shore.1')!, mid = w.points[Math.floor(w.points.length * 0.3)]!; g.to(mid[0], mid[1]);
     expect(g.until(() => g.f.war.convoys.some((c) => c.kind === 'supply'), 20_000)).toBe(true); const c = () => g.f.war.convoys.find((o) => o.kind === 'supply')!, id = c().id, good = Object.keys(c().load)[0] as 'stone';
     expect(g.until(() => g.f.carts.has(id), 180_000)).toBe(true); m.run.act(g.f, { t: 'raid', convoy: id }); expect(g.until(() => c().ambush?.out === true, 40_000)).toBe(true); { const at = m.f.whereIs(g.f.plan, c()); g.to(at.x + 5, at.z); } g.step(1500);
     // Without its guard: a last blow of theirs, still in the air, would fell one of those who are to be counted.
@@ -104,8 +104,8 @@ describe('a wagon that is lost', () => {
     g.to(g.d('shore.1').x, g.d('shore.1').z); expect(g.until(() => thieves().length === 0, 30_000)).toBe(true);
   }, 120_000);
   it('does not stand there for ever because one of them has been drawn away and lain down', () => {
-    const g = game(); g.ours('shore.1', { goods: { stone: 30 }, supplyAt: 0 }); g.ours('shore.0', { goods: {} }); const w = g.f.plan.ways.find((q) => q.a === 'shore.0' && q.b === 'shore.1')!, mid = w.points[Math.floor(w.points.length * 0.9)]!; g.to(mid[0], mid[1]);
-    expect(g.until(() => g.f.war.convoys.some((c) => c.kind === 'supply'), 20_000)).toBe(true); const c = () => g.f.war.convoys.find((o) => o.kind === 'supply')!, id = c().id; expect(g.until(() => g.f.carts.has(id), 60_000)).toBe(true);
+    const g = game(); g.ours('shore.1', { goods: {}, supplyAt: 1e15 }); g.ours('shore.0', { goods: { stone: 400 }, supplyAt: 0 }); const w = g.f.plan.ways.find((q) => q.a === 'shore.0' && q.b === 'shore.1')!, mid = w.points[Math.floor(w.points.length * 0.3)]!; g.to(mid[0], mid[1]);
+    expect(g.until(() => g.f.war.convoys.some((c) => c.kind === 'supply'), 20_000)).toBe(true); const c = () => g.f.war.convoys.find((o) => o.kind === 'supply')!, id = c().id; expect(g.until(() => g.f.carts.has(id), 180_000)).toBe(true);
     c().ambush = { at: c().at, men: 1, from: 'shore.3', out: true }; c().guard = 0; for (const [k, s] of [...g.f.soldiers]) if (s.convoy === id) { g.f.soldiers.delete(k); m.z.removeEntity(g.zone, k); }
     expect(g.until(() => [...g.f.foes.values()].some((r) => r.t === 'raid'), 5000)).toBe(true); const e = g.zone.enemies.get([...g.f.foes].find(([, r]) => r.t === 'raid')![0])!, at = m.f.whereIs(g.f.plan, c());
     g.to(at.x + 72, at.z); g.step(2000); e.threat.entries.clear(); e.move.x = at.x + 24; e.move.z = at.z; e.home = { x: e.move.x, z: e.move.z }; e.ai.state = 'idle'; e.state = 'idle'; e.awakeUntil = 0;
