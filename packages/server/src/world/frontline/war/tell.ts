@@ -4,7 +4,7 @@ import { selfOf, type FrontWar } from './state.ts';
 
 /** What people are told: how things stand when they come in, then what has changed, and in words what has happened. People who live here never speak in the chat (docs/FRONTLINE.md). */
 export function tellAll(f: FrontWar, p: PlayerEntity): void {
-  p.outbox.push({ t: 'front', full: true, nodes: [...f.sites.values()].map((s) => wireNode(f.plan, f.war, s.id)), lands: wireLands(f.war), pickets: wirePickets(f.war) }, { t: 'convoys', list: wireConvoys(f.war) });
+  p.outbox.push({ t: 'front', full: true, nodes: [...f.sites.values()].map((s) => wireNode(f.plan, f.war, s.id)), lands: wireLands(f.war), pickets: wirePickets(f.plan, f.war) }, { t: 'convoys', list: wireConvoys(f.war) });
 }
 /** What he has done for a place of theirs himself. */
 export function tellShare(f: FrontWar, p: PlayerEntity, node: NodeId): void { const h = f.war.nodes[node].shares?.[selfOf(p)]; p.outbox.push({ t: 'share', node, men: h?.[0] ?? 0, goods: h?.[1] ?? 0 }); }
@@ -15,7 +15,7 @@ export function tellNews(f: FrontWar): void {
   for (const s of f.sites.values()) { const w = wireNode(f.plan, f.war, s.id), g = gist(w); if (g === s.gist) continue; s.gist = g; s.wire = w; nodes.push(w); }
   // Whether there is a war in a land follows a step after the place that has decided it.
   const lands = wireLands(f.war), modes = lands.map((l) => `${l.mode}${l.won ?? ''}`).join(), pickets: WirePicket[] = [];
-  for (const q of wirePickets(f.war)) { const text = JSON.stringify(q); if (f.toldPickets.get(q.id) !== text) { f.toldPickets.set(q.id, text); pickets.push(q); } }
+  for (const q of wirePickets(f.plan, f.war)) { const text = JSON.stringify(q); if (f.toldPickets.get(q.id) !== text) { f.toldPickets.set(q.id, text); pickets.push(q); } }
   if (nodes.length || pickets.length || modes !== f.toldLands) { f.toldLands = modes; f.tell({ t: 'front', full: false, nodes, lands, ...(pickets.length ? { pickets } : {}) }); }
   const list = wireConvoys(f.war), text = JSON.stringify(list.map((c) => ({ ...c, at: 0 })));
   if (text === f.toldConvoys && (list.length === 0 || f.zone.now < f.sendAt)) return;

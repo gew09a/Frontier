@@ -4,7 +4,7 @@ import { alongFrom, picketOf, wayOf } from '../pickets.ts';
 import { freshPicket, isOurs, isWon, type ConvoyWar, type PicketWar, type War } from '../state.ts';
 import { WAR } from '../tuning.ts';
 import { landOf, type FrontPlan, type NodeId } from '../types.ts';
-import { DAY, HOUR, send, shaken, spend, total, type Step } from './step.ts';
+import { DAY, HOUR, inLine, send, shaken, spend, total, type Step } from './step.ts';
 
 /**
  * The pickets between the places. Whoever has one has its road: with theirs on it our pioneers do not get through, with ours on it none of their columns does.
@@ -20,7 +20,7 @@ const theirsBy = (plan: FrontPlan, w: War, id: string): NodeId | null => { const
 /** Why nobody can stay there; null: go on. */
 export function whyNotMan(plan: FrontPlan, w: War, id: string): string | null {
   const q = w.pickets[id]; if (!q) return 'There is nothing here.';
-  if (q.by === 'ours') return 'Ours hold it already.'; if (q.by === 'them') return 'Not while theirs stand here.';
+  if (inLine(plan, w, id)) return 'Their line runs through here. As long as it does nobody can stay.'; if (q.by === 'ours') return 'Ours hold it already.'; if (q.by === 'them') return 'Not while theirs stand here.';
   const home = homeFor(plan, w, id); if (!home) return 'Neither a place of ours nor a siege camp at either end of this road. Nobody would ever bring them anything.';
   if (Math.floor(w.nodes[home].garrison) < P.guard + 2) return 'Nobody can be spared for it at the moment.';
   return total(w.nodes[home].goods) < P.goods ? 'The stores next door are empty. They would have nothing to eat.' : null;
@@ -55,6 +55,8 @@ export function goFor(s: Step, id: string, from: NodeId, men: number): ConvoyWar
 /** Once a step. */
 export function tendPicket(s: Step, id: string): void {
   const { w, plan, now, dt } = s, q = w.pickets[id]!, ends = endsOf(plan, id), them = theirsBy(plan, w, id);
+  // Their line runs through it: whoever stood there belongs to that, and ours go home. When it moves on it is a picket again.
+  if (inLine(plan, w, id)) { if (q.by === 'ours') { const home = homeFor(plan, w, id); if (home) w.nodes[home].garrison += q.guard; Object.assign(q, freshPicket(now)); delete q.fight; } return; }
   if (q.by === 'them') {
     // With no place of theirs at either end nobody stays.
     if (!them) { Object.assign(q, { by: 'none', since: now, men: 0 } satisfies Partial<PicketWar>); return; }

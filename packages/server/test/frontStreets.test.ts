@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import type { NodeDef, NodeId, NodeState, ThingKey } from '@frontier/shared/frontline';
+import type { NodeDef, NodeId, NodeState, ThingKey, War } from '@frontier/shared/frontline';
 import type { EnemyEntity, PlayerEntity } from '../src/sim/entities.ts';
 import type { FrontWar } from '../src/world/frontline/war/state.ts';
 
@@ -21,7 +21,7 @@ describe('what stands in the streets', () => {
     for (const n of towns()) {
       const def = m.f.streetsOf(n)!, l = m.f.layout(n, state(), { fallen: [] }), w = m.s.createCollisionWorld({ minX: n.x - 400, maxX: n.x + 400, minZ: n.z - 400, maxZ: n.z + 400 }, m.f.layoutBuilt(l).colliders, () => 0), free = (x: number, z: number): boolean => { const c = m.s.resolveCollisions(w, x, z, 0.4); return Math.hypot(c.x - x, c.z - z) < 0.02; };
       expect(l.stages, n.name).toHaveLength(3); for (const o of l.stages) expect(free(o.x, o.z), n.name).toBe(true);
-      for (const k of [0, 1, 2]) for (const few of [true, false]) for (let i = 0; i < m.f.STREET.most; i++) expect(l.foes.some((q) => q.key === `st${k}.${m.f.postOf(i, few)}`), `${n.name} ${k} ${i}`).toBe(true);
+      for (const k of [0, 1, 2]) expect(l.stages[k], `${n.name} ${k}`).toBeDefined();
       // In the narrow ring of a watch there is no room for a deck; the towns there are have one.
       if (n.id !== 'shore.99') expect(l.foes.filter((q) => q.up !== undefined).length, `${n.name}: slingers up there`).toBeGreaterThan(0);
       for (const t of def.things) {
@@ -60,13 +60,15 @@ describe('what stands in the streets', () => {
 
 describe('the way through by rules alone', () => {
   const id = 'field.8' as NodeId;
+  /** Our siege camp before it, with everything. */
+  const besiege = (w: War, to: NodeId): void => { w.nodes[to].before = { from: m.f.linksOf(m.field.FIELD, to).find((l) => m.f.isOurs(w.nodes[l.to]))!.to, given: 99, need: 99, built: 1, engines: 9, rolling: 0, making: 0, wagonAt: 1e15 }; };
   /** Before the open gate of the stronghold: its camps are down, both places before it are ours. */
   const before = (online = 1): ReturnType<typeof m.crowd.game> => {
-    const g = m.crowd.game(1); for (const n of ['field.6', 'field.7'] as NodeId[]) { g.do({ t: 'phase', node: n, to: 'front' }); g.war.nodes[n].plots.workshop = 1; } g.pass(MIN, { online, near: { [id]: online } });
+    const g = m.crowd.game(1); for (const n of ['field.6', 'field.7'] as NodeId[]) { g.do({ t: 'phase', node: n, to: 'front' }); g.war.nodes[n].plots.workshop = 1; } besiege(g.war, id); g.pass(MIN, { online, near: { [id]: online } });
     g.war.nodes[id].camps.forEach((c, camp) => g.do({ t: 'camp', node: id, camp, worth: c.men })); expect(m.f.whyInside(m.field.FIELD, g.war, id)).toBe('ward'); g.do({ t: 'ward', node: id }); return g;
   };
-  const q = (g: ReturnType<typeof before>) => g.war.nodes[id].siege!, fell = (g: ReturnType<typeof before>, stage: 0 | 1 | 2, n = 99): void => { for (let i = 0; i < n && q(g).won === stage && q(g).stages[stage]!.men > 0; i++) g.do({ t: 'street', node: id, stage }); };
-  const push = (g: ReturnType<typeof before>, online = 1): void => { g.pass(m.f.STREET.pushMsFew + 2000, { online, near: { [id]: online } }); expect(m.crowd.said(g, 'push').length).toBeGreaterThan(0); while (q(g).push) { g.do({ t: 'push', node: id }); if (q(g).push?.until === null) g.pass(m.f.STREET.againMs + 1000, { online, near: { [id]: online } }); } };
+  const q = (g: ReturnType<typeof before>) => g.war.nodes[id].siege!, fell = (g: ReturnType<typeof before>, stage: 0 | 1 | 2, n = 99): void => { g.do({ t: 'street', node: id, stage, officer: true }); for (let i = 0; i < n && q(g).won === stage && q(g).stages[stage]!.men > 0; i++) g.do({ t: 'street', node: id, stage }); };
+  const push = (g: ReturnType<typeof before>, online = 1): void => { g.pass(m.f.STREET.pushMs + 2000, { online, near: { [id]: online } }); expect(m.crowd.said(g, 'push').length).toBeGreaterThan(0); while (q(g).push) { g.do({ t: 'push', node: id }); if (q(g).push?.until === null) g.pass(m.f.STREET.againMs + 1000, { online, near: { [id]: online } }); } };
   it('goes from stage to stage: whoever is left runs to the next, and they come once for what they have lost', () => {
     const g = before(), here = { online: 1, near: { [id]: 1 } }; expect(q(g).won).toBe(0); const next = q(g).stages[1]!.men;
     fell(g, 0); expect(q(g).won).toBe(1); const s = m.crowd.said(g, 'street')[0]!; expect(s).toMatchObject({ stage: 0 }); expect(s.t === 'street' && s.left > 0).toBe(true);

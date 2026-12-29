@@ -8,7 +8,7 @@ import { alertIn, isOurs, type ConvoyWar, type NodeWar, type War } from '../stat
 import { idsOf, nodeOf } from '../theatre.ts';
 import { WAR } from '../tuning.ts';
 import { landOf, type FrontPlan, type NodeId } from '../types.ts';
-import { farAt, isBarred, oursBeside, ringOf, roadsOut, send, spend, takeOut, total, type Step } from './step.ts';
+import { farAt, inLine, isBarred, oursBeside, ringOf, roadsOut, send, spend, takeOut, total, type Step } from './step.ts';
 import { backToThem, menAt, kindAt } from './theirs.ts';
 
 /** Our wagons: pioneers for a place we have held, supplies from one place to the next, and who lies in wait for them. */
@@ -93,7 +93,7 @@ export function drift(s: Step, id: NodeId, n: NodeWar): void {
 export function layAmbush(s: Step, c: ConvoyWar, luck: number): void {
   const { w, plan } = s, to = c.via[0]!, near = [c.from, to].flatMap((o) => linksOf(plan, o).map((l) => l.to)).filter((o) => w.nodes[o].phase === 'enemy' && menAt(w, o) >= 25);
   if (w.online === 0) return;
-  const p = isBarred(plan, w, c.way) ? picketsOn(plan, c.way).find((q) => w.pickets[q.id]?.by === 'them') : undefined;
+  const p = isBarred(plan, w, c.way) ? picketsOn(plan, c.way).find((q) => w.pickets[q.id]?.by === 'them' && !inLine(plan, w, q.id)) : undefined;
   if (p) { const q = w.pickets[p.id]!, men = Math.min(WAR.ambush.picket, Math.floor(q.men)); if (men >= 3) { q.men -= men; c.ambush = { at: Math.min(c.length - 20, Math.max(10, alongFrom(plan, p.id, c.from) - 30)), men, from: p.near, out: false }; return; } }
   if (!near.length) return;
   const alert = Math.max(alertIn(w, to), w.nodes[to].alert) / 100, chance = Math.max(c.kind === 'pioneers' ? WAR.ambush.pioneers : 0, WAR.ambush.least + (WAR.ambush.most - WAR.ambush.least) * alert) * luck * (w.will?.raids.some((r) => r.until > s.now && (r.node === to || r.node === c.from)) ? MASTER.robbers : 1);

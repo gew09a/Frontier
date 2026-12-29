@@ -25,7 +25,7 @@ export function createOutposts(ui: Ui, pins: HTMLElement, known: (id: LandId) =>
     },
     place(toX, toY, hide, inside) {
       const put = (el: HTMLElement, wx: number, wz: number, off: boolean): void => { const x = toX(wx), y = toY(wz); el.hidden = off || !inside(x, y); if (!el.hidden) el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; };
-      for (const q of posts) put(q.el, q.d.x, q.d.z, hide || !q.key || !known(landOf(q.d.near)));
+      for (const q of posts) put(q.el, q.d.x, q.d.z, hide || !q.key || q.key.startsWith('line') || !known(landOf(q.d.near)));
       for (const c of camps.values()) put(c.el, c.x, c.z, hide);
     },
   };

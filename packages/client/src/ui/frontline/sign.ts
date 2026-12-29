@@ -29,7 +29,7 @@ export function createFrontSign(ui: Ui, parent: HTMLElement, stack: TopStack, an
     for (const n of FRONT_PLAN.nodes) if (Math.hypot(n.x - me.x, n.z - me.z) < NEAR_M + (key.startsWith(n.id) ? 8 : 0) || n.camps.some((c) => Math.hypot(c.x - me.x, c.z - me.z) < c.r + 32)) at = n;
     // In a place it is the place that matters, unless somebody is at the wagon.
     if (at && !(cart as WireConvoy | null)?.beset) cart = null; else if (cart) at = null;
-    if (!at && !(cart as WireConvoy | null)?.beset) for (const p of FRONT_PLAN.pickets) if (Math.hypot(p.x - me.x, p.z - me.z) < p.r + 34) { const w = f.pickets.get(p.id); if (w) { post = w; cart = null; } }
+    if (!at && !(cart as WireConvoy | null)?.beset) for (const p of FRONT_PLAN.pickets) if (Math.hypot(p.x - me.x, p.z - me.z) < p.r + 34) { const w = f.pickets.get(p.id); if (w && w.by !== 'line') { post = w; cart = null; } }
     // Trouble behind the lines goes before everything that is not a fight itself.
     const near = troubleHere(state.trouble, me.x, me.z); if (near && !cart?.beset && !(at && f.nodes.get(at.id)?.fight)) { ill = near; at = null; cart = null; post = null; }
     // A door stands far enough from everything else that one looks at it alone.

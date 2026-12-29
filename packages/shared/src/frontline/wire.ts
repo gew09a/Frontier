@@ -5,7 +5,7 @@ import { wireStreet, type WireStreet } from './places/streets.ts';
 import type { Ready } from './places/types.ts';
 import type { Armoury } from './gear/armoury.ts';
 import type { WireSquad } from './horn.ts';
-import { enginesFor, isAssault, lastsAt, whyInside, type Why } from './rules.ts';
+import { enginesFor, inLine, isAssault, lastsAt, whyInside, type Why } from './rules.ts';
 import { WAR } from './tuning.ts';
 import { isOurs, type SiegeCamp, type War } from './state.ts';
 import type { WireLine } from './line/types.ts';
@@ -29,7 +29,8 @@ export interface WireConvoy { id: number; kind: ConvoyKind; ours: boolean; from:
 /** A land as a whole. */
 export interface WireLand { id: LandId; mode: LandMode; /** 0 to 100. */ alert: number; /** Its main place is ours. */ won?: true }
 /** A picket (war/pickets.ts). `men`: of theirs who stand there, or have come for one of ours; `hold`: in twentieths. */
-export interface WirePicket { id: string; by: 'them' | 'ours' | 'none'; men: number; hold?: number }
+/** `line`: their line runs through it, and there is no picket for as long. */
+export interface WirePicket { id: string; by: 'them' | 'ours' | 'none' | 'line'; men: number; hold?: number }
 export type FrontServerMsg =
   /** `full`: every node of every land, when somebody comes in; then those that have changed. The lands are always all of them. */
   | { t: 'front'; full: boolean; nodes: WireNode[]; lands: WireLand[]; /** The same: all of them, then those that have changed. */ pickets?: WirePicket[] }
@@ -72,7 +73,7 @@ export const wireConvoys = (w: War): WireConvoy[] => w.convoys.map((c) => ({
   id: c.id, kind: c.kind, ours: c.ours, from: c.from, via: c.via, at: Math.round(c.at), mps: c.halted ? 0 : c.mps, men: Math.ceil(c.ours ? c.guard : c.count), ...(c.ambush?.out ? { beset: true as const } : {}), ...(c.hostile ? { hostile: true as const } : {}), ...(c.hurt > 0 ? { hurt: at(c.hurt, 0.05) } : {}),
 }));
 
-export const wirePickets = (w: War): WirePicket[] => Object.entries(w.pickets).map(([id, p]) => ({ id, by: p.by, men: Math.ceil(p.fight ? p.fight.left : p.men), ...(p.fight ? { hold: at(p.fight.hold, 0.05) } : {}) }));
+export const wirePickets = (plan: FrontPlan, w: War): WirePicket[] => Object.entries(w.pickets).map(([id, p]) => ({ id, by: p.by === 'them' && inLine(plan, w, id) ? 'line' : p.by, men: Math.ceil(p.fight ? p.fight.left : p.men), ...(p.fight ? { hold: at(p.fight.hold, 0.05) } : {}) }));
 
 /** What layouts want to know. A place of ours that is attacked still stands; a banner that has not been planted yet does not. */
 export function seenOf(n: WireNode): { state: NodeState; more: LayoutMore } {

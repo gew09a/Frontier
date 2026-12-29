@@ -1,5 +1,5 @@
 import { CELL_M, ENEMIES, type EnemyId } from '@frontier/shared';
-import { PLACE_SIZE, SOLDIER_BODIES, foeFor, landOf, levelOf, muster, nodeOf, picketOf, tierAt, whyNotMan, wornBy, wornIn, type PicketDef } from '@frontier/shared/frontline';
+import { PLACE_SIZE, SOLDIER_BODIES, foeFor, inLine, landOf, levelOf, muster, nodeOf, picketOf, tierAt, whyNotMan, wornBy, wornIn, type PicketDef } from '@frontier/shared/frontline';
 import { requestState } from '../../../sim/ai/types.ts';
 import { createEnemy, createNpc, type EnemyEntity } from '../../../sim/entities.ts';
 import { stir, type CellFigure, type CellSpawn, type LifeSource } from '../../../sim/regions.ts';
@@ -30,7 +30,7 @@ export function tendPickets(f: FrontWar): void {
     const w = f.war.pickets[d.id]!, p = postOf(f, d.id), far = nearestTo(zone, d.x, d.z), men = Math.ceil(w.men);
     while (p.alive.length < Z.stands) p.alive.push(true);
     if (w.by === 'them') { let up = p.alive.filter(Boolean).length; for (let i = p.alive.length - 1; i >= 0 && up > men; i--) if (p.alive[i]) { p.alive[i] = false; up--; } for (let i = 0; i < p.alive.length && up < men; i++) if (!p.alive[i]) { p.alive[i] = true; up++; } }
-    const life = `${w.by}|${w.by === 'them' ? p.alive.map(Number).join('') : Math.ceil(w.guard)}|${w.fight ? 1 : 0}`;
+    const life = `${inLine(plan, f.war, d.id) ? 'line' : w.by}|${w.by === 'them' ? p.alive.map(Number).join('') : Math.ceil(w.guard)}|${w.fight ? 1 : 0}`;
     if (life !== p.life) { p.life = life; if (far < 260) stir(zone, d.x, d.z, d.r + 40); }
     fight(f, d, far);
   }
@@ -69,6 +69,7 @@ export const picketLife = (f: FrontWar): LifeSource => ({
     for (const d of f.plan.pickets) {
       if (Math.hypot(d.x - x, d.z - z) > CELL_M * 1.6 + d.r) continue;
       const w = f.war.pickets[d.id]!, p = postOf(f, d.id), { plan } = f, tier = tierAt(plan, f.war, d.near), level = levelOf(plan, d.near, tier, 'scout');
+      if (inLine(plan, f.war, d.id)) continue;
       if (w.by === 'them') {
         const near = nodeOf(plan, d.near); p.spots ??= squadSpots(f.zone, { x: d.x, z: d.z, r: d.r + 6 }, sizes.length, { x: d.x * 2 - near.x, z: d.z * 2 - near.z }, [], 3);
         p.alive.forEach((up, k) => {

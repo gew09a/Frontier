@@ -1,4 +1,5 @@
 import { hypot } from '../../exact.ts';
+import { lineNear, wayOpen } from '../line/rules.ts';
 import type { News } from '../news.ts';
 import { linkBetween, linksOf, roadsFrom } from '../paths.ts';
 import { picketsOn } from '../pickets.ts';
@@ -36,7 +37,15 @@ export function shaken(hold: number, a: Acted, sec: number): number { const at =
 export const gone = (w: War, c: ConvoyWar): void => { w.convoys = w.convoys.filter((o) => o !== c); };
 /** A road is no road for them as long as we hold a picket on it, and one on which theirs stands is none for our pioneers. */
 export const isCut = (plan: FrontPlan, w: Pick<War, 'pickets'>, way: number): boolean => picketsOn(plan, way).some((p) => w.pickets[p.id]?.by === 'ours');
-export const isBarred = (plan: FrontPlan, w: Pick<War, 'pickets'>, way: number): boolean => picketsOn(plan, way).some((p) => w.pickets[p.id]?.by === 'them');
+export const isBarred = (plan: FrontPlan, w: Pick<War, 'pickets' | 'line'>, way: number): boolean => !roadOpen(plan, w, way) || picketsOn(plan, way).some((p) => w.pickets[p.id]?.by === 'them' && !inLine(plan, w, p.id));
+/** Their line runs across no road there, or has been broken through where it does. */
+export const roadOpen = (plan: FrontPlan, w: Pick<War, 'line'>, way: number): boolean => { const r = plan.ways[way]!; return wayOpen(plan, w.line, r.a, r.b); };
+/** Halfway along a road a picket often lies where their line runs (line/). As long as that stands it has its own people there, and no tents of anybody else. */
+const LINE_M = 60, within = new WeakMap<object, ReadonlySet<string>>();
+export function inLine(plan: FrontPlan, w: Pick<War, 'line'>, id: string): boolean {
+  if (!w.line) return false; let m = within.get(w.line.fronts); if (!m) within.set(w.line.fronts, m = new Set(plan.pickets.filter((p) => lineNear(plan, w.line, p.x, p.z, LINE_M)).map((p) => p.id)));
+  return m.has(id);
+}
 
 export const total = (g: NodeWar['goods']): number => Object.values(g).reduce((m, v) => m + (v ?? 0), 0);
 /** Whatever there is most of goes first. False: there is not enough. */

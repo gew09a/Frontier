@@ -3,7 +3,7 @@ import { isOurs, type ConvoyWar, type NodeWar, type SiegeCamp, type War } from '
 import { nodeOf } from '../theatre.ts';
 import { WAR } from '../tuning.ts';
 import type { FrontPlan, Good, NodeId } from '../types.ts';
-import { isBarred, oursBeside, send, spend, takeOut, total, type Step } from './step.ts';
+import { isBarred, oursBeside, roadOpen, send, spend, takeOut, total, type Step } from './step.ts';
 import { kindAt } from './theirs.ts';
 
 /**
@@ -20,6 +20,7 @@ export function whyNotCamp(plan: FrontPlan, w: War, id: NodeId): string | null {
   if (n.phase !== 'enemy') return 'Nobody has to be thrown out of here.'; if (n.before) return 'Our camp is marked out already.';
   if (campNeeds(plan, id) === 0) return 'Nobody needs a siege camp for this. Five of us, and the road.';
   if (oursBeside(plan, w, id).length === 0) return 'No place of ours is next door. No wagon would ever get here.';
+  if (oursBeside(plan, w, id).every((l) => !roadOpen(plan, w, l.way))) return 'Their line lies across the road behind us. Break through it first, and what we mark out here keeps the breach open.';
   return campFrom(plan, w, id) === null ? 'A picket of theirs sits on the road behind us. As long as it does no wagon gets through.' : null;
 }
 export function beginCamp(s: Step, id: NodeId): void {
