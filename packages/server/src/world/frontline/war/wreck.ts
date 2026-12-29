@@ -1,7 +1,6 @@
 import { clearThreat } from '@frontier/shared';
-import { type Good, type NodeId, FAMILY_OF, frontMaterial, linkBetween, nodeOf, pointsFrom, route, whereIs, DEEDS, type ConvoyWar } from '@frontier/shared/frontline';
+import { type Good, type NodeId, FAMILY_OF, frontMaterial, linkBetween, nodeOf, pointsFrom, route, whereIs, type ConvoyWar } from '@frontier/shared/frontline';
 import { sendInventory } from '../../../sim/combat/loot.ts';
-import { grantXp } from '../../../sim/combat/progression.ts';
 import { requestState } from '../../../sim/ai/types.ts';
 import { createNpc, type EnemyEntity, type NpcEntity, type PlayerEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity } from '../../../sim/zone.ts';
@@ -18,7 +17,7 @@ const LIES_MS = 12 * 60_000, RUN = 4.3, /** Whoever nobody sees any more has got
 const LEFT = 0.4;
 const say = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', kind: 'info', text }); };
 /** One of the crates is his: material of the plainest kind of what was in it. */
-function share(f: FrontWar, p: PlayerEntity, good: Good, n: number): void { const m = frontMaterial(FAMILY_OF[good], 0); p.inv = changePurse(p.inv, 0, { [m.id]: n }); sendInventory(p); grantXp(f.zone, p, DEEDS.load * 2, 'objective'); }
+function share(p: PlayerEntity, good: Good, n: number): void { const m = frontMaterial(FAMILY_OF[good], 0); p.inv = changePurse(p.inv, 0, { [m.id]: n }); sendInventory(p); }
 
 /** The rules have just said that it is lost; `c` is what it was a moment ago. */
 export function wreck(f: FrontWar, c: ConvoyWar): void {
@@ -82,13 +81,13 @@ export function tendWrecks(f: FrontWar): void {
 export function caught(f: FrontWar, r: { for: NodeId; good: Good; n: number }, earners: readonly PlayerEntity[]): void {
   if (r.n < 1) return;
   act(f, { t: 'give', node: r.for, good: r.good, n: r.n }); together(f, earners);
-  for (const p of earners) { share(f, p, r.good, 2); say(p, `He had ${r.n} ${r.good} on his back. It goes on to ${nodeOf(f.plan, r.for).name}, and some of it stays with you.`); }
+  for (const p of earners) { share(p, r.good, 2); say(p, `He had ${r.n} ${r.good} on his back. It goes on to ${nodeOf(f.plan, r.for).name}, and some of it stays with you.`); }
 }
 /** Somebody has gone through the wreck. False: there is nothing left in it. */
 export function salvage(f: FrontWar, p: PlayerEntity, e: NpcEntity): boolean {
   const w = f.wrecks.get(e.id); if (!w || w.n <= 0) return false;
   const n = Math.min(2, w.n); w.n -= n;
-  act(f, { t: 'give', node: w.to, good: w.good, n }); share(f, p, w.good, 1); together(f, [p]);
+  act(f, { t: 'give', node: w.to, good: w.good, n }); share(p, w.good, 1); together(f, [p]);
   say(p, w.n > 0 ? `${n} ${w.good} saved for ${nodeOf(f.plan, w.to).name}. There is more in it.` : `The last of it: ${n} ${w.good} for ${nodeOf(f.plan, w.to).name}.`);
   return true;
 }

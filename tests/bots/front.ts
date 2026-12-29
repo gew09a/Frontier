@@ -1,5 +1,6 @@
+import { school } from './school.ts';
 import { AT_HOME, CONTINENT, CONTINENT_CLIMB, TREES, fillTree, fullSet, mulberry32, resolveCollisions, talentPoints, taughtBy, treeOf, type ClassId, type TreeId } from '@frontier/shared';
-import { STREET, calledBy, deedsFor, landOf, linksOf, nodeOf, pointsFrom, route, streetsOf, whereIs, whyInside, type NodeDef, type NodeId } from '@frontier/shared/frontline';
+import { STREET, calledBy, landOf, linksOf, nodeOf, pointsFrom, route, streetsOf, whereIs, whyInside, type NodeDef, type NodeId } from '@frontier/shared/frontline';
 import { recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { teleportPlayer } from '../../packages/server/src/sim/teleport.ts';
@@ -35,7 +36,7 @@ const treeFor = (c: ClassId, place: number, all: readonly ClassId[]): TreeId => 
 /** What somebody has put together by then: every piece about as good, and points for his rank. The crude kit stays what it is. */
 function dress(s: SimPlayer, strength: number, rank: number, seed: number, tree: TreeId): void {
   const { p } = s;
-  p.self.xp = deedsFor(rank);
+  school(p, rank);
   if (strength > 12) p.inv = { ...p.inv, gear: fullSet(p.classId, strength, 'uncommon', mulberry32(seed), (q) => `${q}${seed}`, { role: treeOf(tree).role === 'tank' ? 'tank' : 'damage' }) };
   p.skills = taughtBy(p.classId, 12); p.talents = fillTree(TREES[p.classId].find((t) => t.id === tree)!, talentPoints(rank));
   refreshBuild(p); recalcStats(p); p.hp = p.stats.maxHp;

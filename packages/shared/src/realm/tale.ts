@@ -76,7 +76,7 @@ export interface TaleDef {
   ends?: Readonly<Record<string, { done: string; cheers?: string }>>;
   goals: readonly TaleGoal[];
   /** `gear`: one place on the body, `choice`: several. Either way one thing is chosen; see taleGifts. */
-  rewards: { xp: number; coins: number; /** The first thing one's trainer teaches, for nothing. */ lesson?: true; goods?: Readonly<Record<string, number>>; gear?: GearPay; choice?: readonly GearPay[]; /** Something there is only one of, by class (items/uniques): instead of the others. */ named?: Readonly<Record<ClassId, string>> };
+  rewards: { xp: number; coins: number; /** The first thing one's trainer teaches, for nothing. */ lesson?: true; /** An ability (the second world, frontline/gear/learning.ts). */ learns?: string; goods?: Readonly<Record<string, number>>; gear?: GearPay; choice?: readonly GearPay[]; /** Something there is only one of, by class (items/uniques): instead of the others. */ named?: Readonly<Record<ClassId, string>> };
   /** Better not alone, or a level or two later. */
   hard?: boolean;
   /** Whoever has finished it is expected at the stables of this place, near or far: coaches take him there though he has never been. For the last page of a thread. */

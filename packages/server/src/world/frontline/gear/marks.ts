@@ -1,5 +1,5 @@
 import { PEOPLE, WORLD_ABILITIES, hashString, type ClientMsg, type PersonDef, type Rng } from '@frontier/shared';
-import { BEST_STUFF, MARKS, MARK_FAILS, RARES, bestBill, loreKey, loreOf, markOfStuff, markProblem, rankOf, raresOn, speaksOfWar, whereRare, withMark, withoutMark, type MarkDef } from '@frontier/shared/frontline';
+import { BEST_STUFF, MARKS, MARK_FAILS, RARES, bestBill, loreKey, loreOf, markOfStuff, markProblem, raresOn, speaksOfWar, timesDid, whereRare, withMark, withoutMark, type MarkDef } from '@frontier/shared/frontline';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { recalcStats } from '../../../sim/combat/progression.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
@@ -7,6 +7,7 @@ import { emitAt, type Zone } from '../../../sim/zone.ts';
 import { begin } from '../../crafts/gather.ts';
 import { changePurse, spendOn } from '../../purse.ts';
 import { refreshBuild } from '../../talents.ts';
+import { did } from './did.ts';
 
 /**
  * Marks at the bench (shared/src/frontline/gear/marks): one goes onto a thing, or comes off it again. The client names the thing and the
@@ -52,6 +53,7 @@ export function finishMark(zone: Zone, p: PlayerEntity, place: NpcEntity | null)
   emitAt(zone, { e: 'marked', item: now, ...(w.do === 'mark' ? {} : { off: true as const }) }, p.move.x, p.move.z, p.id);
   sendInventory(p);
   p.saveNow = true;
+  if (w.do === 'mark') did(zone, p, 'marked');
   return true;
 }
 /** What is left of a mark when it comes off, or when the thing it was on has come apart. */
@@ -82,14 +84,14 @@ export function runMarks(zone: Zone): void {
     }
   }
 }
-/** From this rank on people talk to him of more than what is to be done today. */
-const HEARS_FROM = 3, HOUR_MS = 3_600_000;
+/** Only whoever has made something himself is told what one could put on it. */
+const HOUR_MS = 3_600_000;
 const heard = new WeakMap<PlayerEntity, Map<string, number>>();
 /** What each of them has last told him of the war. */
 const heardOfWar = new WeakMap<PlayerEntity, Map<string, string>>();
 /** What somebody says who has nothing for him to do, or what is scratched into a board: now and then it is about a rare thing. Each of them knows one an hour. Null: small talk. */
 export function hearsay(p: PlayerEntity, d: Pick<PersonDef, 'id' | 'board'>, now: number, land?: string): string | null {
-  if (!p.front || rankOf(p.self.xp) < HEARS_FROM) return null;
+  if (!p.front || timesDid(p.front.did, 'made') < 1) return null;
   // First how the war goes, if he has not heard that from this one yet; the next time he asks, where rare things are.
   if (speaksOfWar(d.id)) { let last = heardOfWar.get(p); if (!last) heardOfWar.set(p, last = new Map()); const news = PEOPLE[d.id].lines[0]!; if (last.get(d.id) !== news) { last.set(d.id, news); return null; } }
   let mine = heard.get(p);

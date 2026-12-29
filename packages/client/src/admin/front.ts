@@ -17,7 +17,7 @@ export function createFrontTab(desk: Desk, mount: HTMLElement): { open(): void }
   const el = div('fr', mount), top = div('fr__top', el), left = h('section', '', top, { 'aria-label': 'Waiting for you' }), right = h('section', '', top, { 'aria-label': 'Write an order' }), war = h('section', '', el, { 'aria-label': 'The war' }), log = h('section', '', el, { 'aria-label': 'What was ordered' });
   let view: CouncilView | null = null, trouble = '', drawn = '', timer = 0, busy = false;
   // What is being written is kept while the rest of the page follows the war.
-  let kind: OrderType = 'lieutenant'; const w = { from: '', to: '', men: 8, hours: 2, inHours: 8, who: '', place: '', text: '', bounty: '', deeds: 80, for: 12 };
+  let kind: OrderType = 'lieutenant'; const w = { from: '', to: '', men: 8, hours: 2, inHours: 8, who: '', place: '', text: '', bounty: '', pieces: 12, for: 12 };
 
   const load = async (): Promise<void> => { try { view = await desk.api.front(); trouble = ''; } catch (err) { trouble = failure(err).message; } draw(); };
   const send = async (what: FrontAsk, done: string): Promise<void> => {
@@ -44,20 +44,20 @@ export function createFrontTab(desk: Desk, mount: HTMLElement): { open(): void }
     kind = o.type;
     if ('from' in o) w.from = o.from; if ('to' in o) w.to = o.to; if ('men' in o) w.men = o.men; if ('hours' in o) w.hours = o.hours;
     if (o.type === 'aim') w.to = o.at; if (o.type === 'raid' || o.type === 'rumour') w.to = o.node; if (o.type === 'lieutenant') w.who = o.who; if (o.type === 'night') w.inHours = o.inHours; if (o.type === 'rift') w.place = o.place;
-    if (o.type === 'rumour') { w.text = o.text; w.bounty = o.bounty?.for ?? ''; if (o.bounty) { w.deeds = o.bounty.deeds; w.for = o.bounty.hours; } }
+    if (o.type === 'rumour') { w.text = o.text; w.bounty = o.bounty?.for ?? ''; if (o.bounty) { w.pieces = o.bounty.pieces; w.for = o.bounty.hours; } }
   };
   const written = (): Order => {
     const from = w.from as NodeId, to = w.to as NodeId, { men } = w;
     switch (kind) {
       case 'aim': return { type: 'aim', from, at: to, hours: w.hours }; case 'lieutenant': return { type: 'lieutenant', who: w.who, from, to, men }; case 'raid': return { type: 'raid', node: to, hours: w.hours }; case 'rift': return { type: 'rift', place: w.place };
-      case 'siege': return { type: 'siege', from, to, men }; case 'night': return { type: 'night', from, to, men, inHours: w.inHours }; case 'rumour': return { type: 'rumour', node: to, text: w.text.trim(), bounty: w.bounty ? { for: w.bounty as 'hold', deeds: w.deeds, hours: w.for } : null };
+      case 'siege': return { type: 'siege', from, to, men }; case 'night': return { type: 'night', from, to, men, inHours: w.inHours }; case 'rumour': return { type: 'rumour', node: to, text: w.text.trim(), bounty: w.bounty ? { for: w.bounty as 'hold', pieces: w.pieces, hours: w.for } : null };
     }
   };
   const form = (v: CouncilView): void => {
     h('h2', 'sec', right, { text: 'Write one yourself' });
     const f = div('fr__f', right), again = (): void => { drawn = ''; draw(); };
     const pick = (label: string, list: readonly { id: string; label: string }[], key: 'from' | 'to' | 'who' | 'place' | 'bounty', hint = ''): void => { if (!list.some((o) => o.id === w[key])) w[key] = list[0]?.id ?? ''; const s = select(list, w[key], (x) => { w[key] = x; again(); }); s.dataset.k = `f.${key}`; labelled(f, label, s, hint); };
-    const number = (label: string, key: 'men' | 'hours' | 'inHours' | 'deeds' | 'for', lo: number, hi: number, step = 1): void => { const i = h('input', 'in', null, { type: 'number', min: String(lo), max: String(hi), step: String(step) }); i.value = String(w[key]); i.dataset.k = `f.${key}`; i.addEventListener('input', () => { w[key] = Number(i.value); }); labelled(f, label, i, `${lo} to ${hi}`); };
+    const number = (label: string, key: 'men' | 'hours' | 'inHours' | 'pieces' | 'for', lo: number, hi: number, step = 1): void => { const i = h('input', 'in', null, { type: 'number', min: String(lo), max: String(hi), step: String(step) }); i.value = String(w[key]); i.dataset.k = `f.${key}`; i.addEventListener('input', () => { w[key] = Number(i.value); }); labelled(f, label, i, `${lo} to ${hi}`); };
     const ours = v.ours.map((n) => ({ id: n.id, label: n.name }));
     const s = select(KINDS, kind, (x) => { kind = x as OrderType; again(); }); s.dataset.k = 'f.kind'; labelled(f, 'What', s);
     if (kind === 'lieutenant') pick('Who', v.lieutenants.map((l) => ({ id: l.id, label: l.name })), 'who');
@@ -65,7 +65,7 @@ export function createFrontTab(desk: Desk, mount: HTMLElement): { open(): void }
     if (kind === 'rift') pick('Where', v.grounds.map((g) => ({ id: g.id, label: `Near ${g.near}` })), 'place', v.grounds.length ? '' : 'There is no ground for one now.'); else pick(kind === 'raid' ? 'Wagons to and from' : kind === 'rumour' ? 'About' : 'Against', ours, 'to');
     if (['lieutenant', 'siege', 'night'].includes(kind)) number('Men', 'men', 3, 45);
     if (kind === 'aim') number('Hours', 'hours', 1, 12); if (kind === 'raid') number('Hours', 'hours', 1, 4); if (kind === 'night') number('In how many hours', 'inHours', 4, 24);
-    if (kind === 'rumour') { const t = h('textarea', 'in', null, { rows: 3, maxlength: 200 }); t.value = w.text; t.dataset.k = 'f.text'; t.addEventListener('input', () => { w.text = t.value; }); labelled(f, 'What people say', t, 'Everybody reads it as it stands here.'); pick('Bounty', FOR, 'bounty'); if (w.bounty) { number('Deeds, once for each', 'deeds', 20, 300, 10); number('For how many hours', 'for', 1, 24); } }
+    if (kind === 'rumour') { const t = h('textarea', 'in', null, { rows: 3, maxlength: 200 }); t.value = w.text; t.dataset.k = 'f.text'; t.addEventListener('input', () => { w.text = t.value; }); labelled(f, 'What people say', t, 'Everybody reads it as it stands here.'); pick('Bounty', FOR, 'bounty'); if (w.bounty) { number('Pieces of stuff, once for each', 'pieces', 4, 40, 2); number('For how many hours', 'for', 1, 24); } }
     button('Lay it down here', 'b--brass', f, () => void send({ do: 'propose', order: written() }, 'It lies on the left. Nothing has happened yet.')).dataset.k = 'f.go';
   };
   function draw(): void {
