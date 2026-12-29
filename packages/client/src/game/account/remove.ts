@@ -1,4 +1,4 @@
-import { CLASSES } from '@frontier/shared';
+import { AT_HOME, CLASSES } from '@frontier/shared';
 import { div, h } from '../../ui/dom.ts';
 import type { Character } from './api.ts';
 import { button, createField, createLine, type Screen } from './shell.ts';
@@ -9,7 +9,7 @@ export interface RemoveScreen extends Screen { busy(on: boolean): void; fail(p: 
 /** Deleting cannot be undone, so the name has to be typed. The button stays off until it matches. */
 export function createRemoveScreen(c: Character, corner: HTMLElement, onKeep: () => void, onDelete: (confirmName: string) => void): RemoveScreen {
   const form = h('form', 'form', null, { novalidate: true });
-  h('p', 'form__text', form, { text: `${c.name}, level ${c.level} ${CLASSES[c.classId].name}, and everything they carry will be gone for good.` });
+  h('p', 'form__text', form, { text: `${c.name}, ${AT_HOME ? `level ${c.level} ` : ''}${CLASSES[c.classId].name}, and everything they carry will be gone for good.` });
   const line = createLine(form);
   const name = createField(form, `Type ${c.name} to confirm`, { type: 'text', name: 'confirm', autocomplete: 'off', maxlength: 16 });
   const row = div('form__go', form);
