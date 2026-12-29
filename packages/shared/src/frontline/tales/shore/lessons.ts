@@ -15,8 +15,8 @@ const SAID: Readonly<Record<string, Words>> = {
   // ── For whoever stands in front ──
   put_down: {
     name: 'See Whether They Get Up',
-    text: 'You hit them until they fall over, and then you wait to see whether they get up. That\'s how I lost the ear.\n\nThere\'s enough out there to practise on, and none of it has a mother who writes. Come back when enough of it has lain down.',
-    wait: 'Whatever lives out there and has teeth, or legs, I don\'t mind. The small stuff that comes in clouds doesn\'t count.',
+    text: 'You hit them until they fall over, then you wait to see whether they get up. That\'s how I lost the ear.\n\nEverything out there falls down differently. Go and look. One of each, not one goat twenty times. None of it has a mother who writes.',
+    wait: 'A goat falls sideways. A bear sits down first. I want you to have seen that. One of each, mind, not the same one all day.',
     done: 'Yes. That\'s an arm.\n\nNow. When it goes down on one knee, that isn\'t mercy you\'re feeling, it\'s habit. Step in. Like this. You only have to do it once, that\'s the beauty of it.',
     calls: 'And count honestly! I\'ll see it in your arm!',
   },
@@ -28,16 +28,16 @@ const SAID: Readonly<Record<string, Words>> = {
   },
   hobble: {
     name: 'He Got Me Here',
-    text: 'He got me here. Low. I saw the knife, and I thought, he\'s missed. He hadn\'t missed.\n\nIt was their dogs that held me, mind. See to the dogs, and I\'ll show you exactly where it goes in. I\'ve had a lot of time to look at it.',
+    text: 'He got me here. Low. I saw the knife, and I thought, he\'s missed. He hadn\'t missed.\n\nIt was their dogs that held me, mind. See to some, you, not your friends, and I\'ll show you where it goes in. I\'ve had time to look at it.',
     wait: 'Their dogs. They go for the back of the knee. So does this, as it happens.',
     done: 'I\'ve told them all in the tent. One of them clapped. He\'s only got the one hand, but one could hear it.\n\nHere. Not there, there\'s bone. Here. And then he can think about walking for the rest of the day.',
   },
   taunt: {
     name: 'The Face',
-    text: 'I can do a face that makes everybody angry. My mother isn\'t allowed to see it. I\'ll show you.\n\nBut I need a dog suit. A real one, with the marks on. You can keep the tails. No, I want the tails.',
-    wait: 'Hound hides, the tight ones. Not goat. Goat is for babies.',
-    done: 'Look! I\'m four dogs!\n\nNow you. Tongue out. Further. And now think of when somebody took the last piece. That\'s it, that\'s the face! Don\'t do it at supper.',
-    cheers: 'Woof! That means goodbye!',
+    text: 'I can do a face that makes everybody angry. My mother isn\'t allowed to see it. I\'ll show you.\n\nBut I want tails for it. One of everything that\'s got one. I\'ve got four, and one of them is a bit of rope.',
+    wait: 'Not two of the same! I\'ve got two goats already. It has to be a different one each time.',
+    done: 'That\'s nearly everything! Look! Guess what I am!\n\nNow you. Tongue out. Further. And now think of when somebody took the last piece. That\'s it, that\'s the face! Don\'t do it at supper.',
+    cheers: 'Woof! No, that wasn\'t it! Guess again!',
   },
   rouse: {
     name: 'It Cannot Be Read Out',
@@ -60,13 +60,13 @@ const SAID: Readonly<Record<string, Words>> = {
   // ── For whoever makes it hot or cold ──
   ember_brand: {
     name: 'All Eleven',
-    text: 'I light eleven lamps, and something out there doesn\'t like them. It\'s got eyes. They\'ve all got eyes.\n\nMake it fewer, would you? And bring me red flax for the wicks. Then I\'ll show you how one carries a coal about without a pan.',
-    wait: 'Anything that lives out there and isn\'t a person. And the flax. It burns slowly. I\'ve tried socks.',
-    done: 'I counted twice last night. All eleven.\n\nNow, a coal. You don\'t throw it. You press it in, from over here, and you leave it there. It does the rest by itself. That\'s the trick with every fire, people will keep poking them.',
+    text: 'I light eleven lamps, and something out there doesn\'t like them. I want to know which. They\'ve all got eyes.\n\nTry one of each, would you? And bring me red flax for the wicks. Then I\'ll show you how one carries a coal about without a pan.',
+    wait: 'A different one each time, or we\'ll never know. And the flax. It burns slowly. I\'ve tried socks.',
+    done: 'It wasn\'t any of them. It was the wind. But all eleven are burning.\n\nNow, a coal. You don\'t throw it. You press it in, from over here, and leave it. That\'s the trick with every fire, people will keep poking them.',
   },
   hush: {
     name: 'The Word before the Fire',
-    text: 'Their singers say a word just before it burns. I\'ve got every word round it. I haven\'t got that one.\n\nGo close. Listen to how it begins, and then see to it that it doesn\'t end. I\'ll need to hear it more than once.',
+    text: 'Their singers say a word just before it burns. I\'ve got every word round it. I haven\'t got that one.\n\nGo close. Listen to how it begins, and then see to it yourself that it doesn\'t end. I\'ll need to hear it more than once.',
     wait: 'The ones with the bones. When he opens his mouth you\'ve got a second and a half. I\'ve timed it, from behind a cart.',
     done: 'Say it again. No, don\'t! Write it down.\n\nSo that\'s how it starts. And if one puts a finger on it just there, all that\'s left is a man with his mouth open. I\'ll put it under H.',
   },
@@ -91,8 +91,8 @@ const SAID: Readonly<Record<string, Words>> = {
   // ── For whoever does it from further off ──
   poison_arrow: {
     name: 'That Is Not a Bean',
-    text: 'My beans are up. Something else is up between them, and it isn\'t a bean. A goat had some.\n\nKeep the rest of them out of my field, they come from all over. And bring flax, for a fence. Then I\'ll show you what the goat had.',
-    wait: 'Anything with a mouth. And red flax, I\'m tying it from peg to peg.',
+    text: 'My beans are up. Something else is up between them, and it isn\'t a bean. A goat had some.\n\nWhat else has a taste for my field? Get one of each, and bring flax, for a fence. Then I\'ll show you what the goat had.',
+    wait: 'Anything with a mouth, but a different mouth each time. And red flax, I\'m tying it from peg to peg.',
     done: 'Nothing\'s been in since. I stood there all night with a spoon, to be sure.\n\nHere. Don\'t touch it. You rub the tip on the stalk, not on the leaf. And then you wash your hands, and you don\'t tell Sister Oda.',
   },
   volley: {
@@ -116,10 +116,10 @@ const SAID: Readonly<Record<string, Words>> = {
 };
 
 const LABELS: Readonly<Partial<Record<Did, string>>> = {
-  beast: 'Beasts of the country killed', vhar: 'Vhar killed', hound: 'Dogs of theirs killed', singer: 'Singers of theirs killed', mailed: 'Vhar in mail killed', old: 'Old beasts brought down', night_out: 'Nights outside, from dusk till dawn', horn: 'The horn blown, and answered',
+  beast: 'Different kinds of beasts killed', fought: 'Minutes in a fight with the Vhar', hound: 'Dogs of theirs, by your own hand', singer: 'Singers of theirs, by your own hand', mailed: 'Vhar in mail, by your own hand', old: 'Old beasts brought down', night_out: 'Nights outside, from dusk till dawn', horn: 'The horn blown, and answered',
 };
 const GOODS: Readonly<Record<Bring['family'], Good>> = { metal: 'iron', timber: 'timber', fibre: 'herbs', hide: 'hides' };
-const goal = (a: Ask): TaleGoal => own('did', THRESHOLD, LABELS[a.what]!, a.n, { what: a.what });
+const goal = (a: Ask): TaleGoal => own('did', THRESHOLD, LABELS[a.what]!, a.n, { what: a.what, ...(a.kinds ? { kinds: true } : {}) });
 
 export const lessons = ({ quest }: Pen): readonly TaleDef[] => LESSON_LIST.flatMap(({ abil, classId, teacher: t }) => {
   if (!t) return [];

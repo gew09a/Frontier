@@ -112,7 +112,7 @@ const MODE_WORDS = { far: 'Nobody of ours has been there', war: 'At war', rest: 
 export function drawFront(ui: Ui, into: HTMLElement, at: LandId, look: (x: number, z: number) => void, goTo: (land: LandId) => void, /** What else belongs to this land, after its places. */ also?: () => void): void {
   const f = ui.g.state.front, now = performance.now(), l = FRONT_PLAN.lands.find((o) => o.id === at), s = f?.lands.find((o) => o.id === at);
   if (!f || !l || !s) return;
-  const row = (cls: string, art: string, head: string, sub: string, go: () => void): void => { const b = h('button', `mp__row land__row ${cls}`, into, { type: 'button' }); keepFocusOut(b); div(`mp__icon ${art}`, b); const t = div('', b); div('mp__name', t, head); div('mp__sub', t, sub); b.addEventListener('click', go); };
+  const row = (cls: string, art: string, head: string, sub: string, go: () => void, /** Theirs, and so strong. */ power?: number): void => { const b = h('button', `mp__row land__row ${cls}`, into, { type: 'button' }); keepFocusOut(b); div(`mp__icon ${art}`, b); const t = div('', b); div('mp__name', t, head); if (power !== undefined) powerTag(t, power, powerOf(ui.g.state.me?.level ?? 12)); div('mp__sub', t, sub); b.addEventListener('click', go); };
   if (s.mode === 'far') div('war__word', into, 'Behind the last road we know. Whoever wants to see it has to win the land before it.');
   else if (s.won) div('war__word', into, s.mode === 'rest' ? 'This land is ours, and so is whatever lies next to it.' : 'This land is ours. The front runs along its edge.');
   else {
@@ -124,7 +124,7 @@ export function drawFront(ui: Ui, into: HTMLElement, at: LandId, look: (x: numbe
   for (const c of parties) { const p = convoyAt(f, c, now); row(`war__row ${c.ours ? 'is-free' : 'war__march'}`, iconClass('mk', c.ours ? 'wagon' : 'march'), convoyName(c), convoyLine(f, c, now), () => { look(p.x, p.z); }); }
   if (s.mode !== 'far') {
     h('h3', 'mp__h', into, { text: 'Its places' });
-    for (const d of l.nodes) { const n = f.nodes.get(d.id); if (n) row(`war__row ${isOurs(n) ? 'is-free' : ''}`, icon(d.id, isOurs(n), n.phase === 'staging', !!n.fight), d.name, standing(f, n, now), () => { look(d.x, d.z); }); }
+    for (const d of l.nodes) { const n = f.nodes.get(d.id); if (n) row(`war__row ${isOurs(n) ? 'is-free' : ''}`, icon(d.id, isOurs(n), n.phase === 'staging', !!n.fight), d.name, standing(f, n, now), () => { look(d.x, d.z); }, isOurs(n) || d.ring === 0 ? undefined : powerOf(levelOf(FRONT_PLAN, d.id, n.tier))); }
   }
   also?.();
   const more = FRONT_PLAN.lands.filter((o) => o !== l);

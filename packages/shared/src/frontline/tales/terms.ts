@@ -20,7 +20,7 @@ export type WarAct =
   /** By hand at a building ground there; something brought for its stores; gear handed in for its soldiers. */ | 'build' | 'give' | 'spare'
   /** What only he himself has done, wherever: soldiers have come to his horn, a cache is open (`wild`), he has something rare in his hands, there is a mark on something of his. */ | 'horn' | 'cache' | 'rare' | 'mark'
   /** Anything that is counted of what one does (gear/did.ts), from now on: `what` says what. */ | 'did';
-export interface WarGoal { t: 'war'; act: WarAct; /** Only what happens from now on: what others have done before is no help. */ fresh?: true; /** There. Left out: wherever. */ node?: NodeId; /** That building; with `made`: at the bench in it. */ plot?: PlotKind; hall?: string; wild?: string; what?: Did }
+export interface WarGoal { t: 'war'; act: WarAct; /** Only what happens from now on: what others have done before is no help. */ fresh?: true; /** There. Left out: wherever. */ node?: NodeId; /** That building; with `made`: at the bench in it. */ plot?: PlotKind; hall?: string; wild?: string; what?: Did; /** Different ones, and of all he has ever done. */ kinds?: true }
 
 export interface FrontTerms {
   /** Whose fortunes open and close it. */
