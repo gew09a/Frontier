@@ -15,7 +15,7 @@ export interface Contest {
   /** Which wave it is, from 1; 0 before the first. How many there are, how many are left of all that have come, and when the next comes. */
   wave: number; of: number; left: number; nextAt: number;
   /** 1: the banner stands firm. 0: it is down. */ hold: number;
-  /** Where they come from. */ from: readonly NodeId[];
+  /** Where they come from. */ from: readonly NodeId[]; /** Not from a node, but out of this place of the wild (incidents/). */ by?: string;
 }
 /** Wagons being loaded for a node, at the nearest one of ours. */
 export interface Loading { from: NodeId; /** 0 to 1. */ done: number; ms: number; /** Goods people have handed in. */ given: number; /** On their way or unpacking. */ convoy: number | null; unpackAt: number | null }
@@ -37,6 +37,7 @@ export interface ConvoyWar extends Convoy {
 export interface War extends WarState {
   nodes: Record<NodeId, NodeWar>; convoys: ConvoyWar[];
   dice: number; ids: number;
+  /** Places of ours that something comes at from behind (incidents/): the war is next door to them, whatever lies round them. Not saved: whoever knows of it says so again. */ behind?: readonly NodeId[];
   /** Attacks rest until then, wherever people are; how many have been on, and since when. */ restUntil: number; online: number; onlineSince: number;
 }
 

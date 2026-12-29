@@ -1,6 +1,6 @@
 import { PEOPLE, TALES, enderOf, goalOpen, isLastWord, isNext, type ClassId, type TaleDef } from '@frontier/shared';
 import { cutsFor, patternOf } from '@frontier/shared/crafts';
-import { FRONT_TALES, homeOfPerson } from '@frontier/shared/frontline';
+import { FRONT_TALES, homeOfPerson, rankOf } from '@frontier/shared/frontline';
 import { interact } from '../../packages/server/src/world/interact.ts';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { craftAction } from '../../packages/server/src/world/crafts/make.ts';
@@ -72,5 +72,5 @@ function errands(times: string[]): { errand(by: Errand): boolean; done(): boolea
 }
 for (const cls of classes.split(',')) for (let seed = 1; seed <= Number(seeds); seed++) {
   const times: string[] = [], e = errands(times), t = takeNode(node, { classes: cls.split('+') as ClassId[], ...(process.env.HORNS ? { horns: Number(process.env.HORNS) } : {}) }, seed, { trace: !!process.env.TRACE, longestMin: 90, ...e, every: Number(process.env.EVERY ?? 15_000) });
-  console.log(`${cls} seed ${seed}: ${e.done() ? `all ${PAGES.length}` : `stuck at "${PAGES[times.length]?.name}"`} after ${t.minutes.toFixed(1)} min, ${t.deaths} deaths, lowest ${Math.round(t.lowest * 100)}%\n   ${t.marks.join(' | ')}`);
+  console.log(`${cls} seed ${seed}: ${e.done() ? `all ${PAGES.length}` : `stuck at "${PAGES[times.length]?.name}"`} after ${t.minutes.toFixed(1)} min, ${t.deaths} deaths, rank ${rankOf(t.arena.players[0]!.p.front!.deeds)} with ${t.arena.players[0]!.p.front!.deeds} deeds, lowest ${Math.round(t.lowest * 100)}%\n   ${t.marks.join(' | ')}`);
 }

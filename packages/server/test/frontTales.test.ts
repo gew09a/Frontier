@@ -128,6 +128,7 @@ describe('every quest there is', () => {
     const all = m.f.FRONT_TALES.filter((t) => t.front!.board), left: string[] = [], noon = Date.now(), clock = vi.spyOn(Date, 'now').mockReturnValue(noon); let g = game(), done = 0;
     for (const t of all) {
       try {
+        if (!g.p.tales.done.length) m.tales.setTale(g.p, 'tale:shore:first', 'done');
         setStage(g, t);
         // Three of them at a time, and other ones every hour: the hour has to come in which this one is among them.
         let hour = 0; for (; hour < 200 && !m.f.isOpen(t, m.f.frontNow()); hour++) { clock.mockReturnValue(noon + hour * 3_600_000); m.f.tellFront([]); }

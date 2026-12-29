@@ -43,7 +43,8 @@ const RUIN: readonly Piece[] = [
   ['tomb_column', -6.5, 2.2], ['tomb_column', 6.6, 2], ['tomb_column', -6.6, 8.6], ['rubble', 6.4, 8.4, 0.7], ['tomb_column', -6.4, 14.6], ['rubble', 6.8, 14.4, 2],
   ['tomb_wall', -3.2, -13.6, 0.03], ['tomb_wall', 3.1, -13.8, -0.04], ['ruin_wall', 13, -6.4, 1.62], ['ruin_wall', 13.4, -1, 1.5], ['gravestone', -14.5, 5, 0.9], ['gravestone', -13.8, 8, 1.2],
 ];
-const HOARD: readonly Piece[] = [['chest_stack', 0, -2.4, 0], ['f_strongbox', 2.6, -1.4, -0.4], ['f_idol', -3.4, -2.2, 0.5, 1.2], ['f_cairn', 5.6, 3.4], ['f_carved', -6, 3, 0.8]];
+/** What stands there is a way up (incidents/hoard.ts). */
+const HOARD: readonly Piece[] = [];
 const TORN: readonly Piece[] = [['ear_stone', -6, -5, 0.8], ['ear_stone', 6.4, -4, -0.9, 0.9], ['aunt_stone', 0.6, 7.4, 3.1], ['bone_totem', -7.6, 4.6, 1.8], ['rubble', 4.8, 4.6, 0.3]];
 const LOOK: Readonly<Record<(typeof FRONT_WILDS)[number]['kind'], readonly Piece[]>> = { den: DEN, ruin: RUIN, cache: HOARD, rift: TORN };
 standing('wilds', () => ({

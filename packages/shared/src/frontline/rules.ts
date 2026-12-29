@@ -28,7 +28,7 @@ export interface Around {
 export interface After { war: War; news: News[] }
 interface Step { plan: FrontPlan; w: War; now: number; dt: number; a: Around; news: News[]; /** Roads from every node to the nearest one that is not ours; reckoned when somebody asks. */ far?: Map<NodeId, number> }
 /** Metres are for wagons; a front is counted in roads, through gates as through anything else. */
-const farAt = (s: Step, id: NodeId): number => (s.far ??= roadsFrom(s.plan, (o) => !isOurs(s.w.nodes[o]))).get(id) ?? Infinity;
+const farAt = (s: Step, id: NodeId): number => (s.w.behind?.includes(id) ? 1 : (s.far ??= roadsFrom(s.plan, (o) => !isOurs(s.w.nodes[o]))).get(id) ?? Infinity);
 
 /** Longest piece of time that is reckoned in one go; and while nobody is on, nobody marches and nothing is fought over. */
 const SLICE = 5000, ASLEEP = 30_000;
@@ -356,6 +356,8 @@ function arrive(s: Step, c: ConvoyWar, id: NodeId): void {
 }
 /** Back to within sight of it. */
 function withdraw(s: Step, id: NodeId, n: NodeWar, men: number): void {
+  // Whoever came by no road goes by none.
+  if (n.contest?.by !== undefined) return;
   const from = n.contest?.from[0] ?? linksOf(s.plan, id)[0]!.to;
   if (men < 1) return;
   const c = send(s, { kind: 'warband', ours: false, from, via: [id], count: Math.round(men), guard: 0, load: {}, hostile: true });
@@ -434,6 +436,8 @@ export type Deed =
   /** A piece of gear for the soldiers there; and so many of them have fought for so long in what they were given. */ | { t: 'spare'; node: NodeId; item: ItemInstance } | { t: 'worn'; node: NodeId; men: number; ms: number }
   /** The ward in its gate has been spoken down; so many have come out at whoever was at it. */ | { t: 'ward'; node: NodeId } | { t: 'sally'; node: NodeId; men: number }
   /** By hand of whoever tries it out, or of the game master. */
+  /** Trouble behind the lines (incidents/): so many come at a banner of ours out of a place of the wild; so much of what lies there is gone; and which places have such a door at their back. */
+  | { t: 'breach'; node: NodeId; men: number; by: string } | { t: 'robbed'; node: NodeId; n: number } | { t: 'behind'; nodes: readonly NodeId[] }
   | { t: 'wake'; node: NodeId; to: NodeWar['ready'] } /** A column has come to the main place of a land, or so it seems. */ | { t: 'pitch'; node: NodeId }
   | { t: 'phase'; node: NodeId; to: NodeWar['phase'] } | { t: 'attack'; to: NodeId; men?: number } | { t: 'alert'; n: number; /** Everywhere, if none is named. */ land?: LandId } | { t: 'raid'; convoy?: number };
 
@@ -509,6 +513,9 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
     case 'alert': for (const l of plan.lands) if (d.land === undefined || d.land === l.id) { const to = w.lands[l.id]!.alert = Math.max(0, Math.min(100, d.n)); for (const n of l.nodes) w.nodes[n.id].alert = Math.min(w.nodes[n.id].alert, to); } break;
     case 'attack': { const from = linksOf(plan, d.to).map((l) => l.to).filter((o) => w.nodes[o].phase === 'enemy').sort((x, y) => (w.budget[y] ?? 0) - (w.budget[x] ?? 0))[0]; if (from && isOurs(w.nodes[d.to])) { const men = d.men ?? 6; w.budget[from] = Math.max(men, w.budget[from] ?? 0); launch(s, from, d.to, men); /* Ordered, so nobody waits outside until people have had their breakfast. */ w.onlineSince = Math.min(w.onlineSince, now - WAR.attack.welcome); } break; }
     case 'raid': { const c = d.convoy === undefined ? w.convoys.find((o) => o.ours && !o.ambush) : w.convoys.find((o) => o.id === d.convoy); if (c?.ours) c.ambush = { at: Math.min(c.length - 20, c.at + 25), men: 3, from: c.via[0]!, out: false }; break; }
+    case 'breach': { const n = w.nodes[d.node]; if (!isOurs(n) || n.phase === 'contested' || ringOf(s, d.node) === 0 || d.men < 1) break; Object.assign(n, { phase: 'contested', since: now, until: null, contest: { why: 'keeping', planted: true, wave: 1, of: 1, left: Math.round(d.men), nextAt: now + WAR.waves.every, hold: 1, from: [], by: d.by } } satisfies Partial<NodeWar>); news.push({ t: 'planted', node: d.node, why: 'keeping' }); break; }
+    case 'robbed': { const n = w.nodes[d.node]; spend(n.goods, Math.min(total(n.goods), d.n)); break; }
+    case 'behind': if (d.nodes.length) w.behind = [...d.nodes]; else delete w.behind; break;
     case 'pitch': { const n = w.nodes[d.node]; if (n.phase === 'enemy' && seatAt(s, d.node)) { n.answer = { nextAt: now + 60_000, column: -1 }; cameToCamp(s, d.node, -1); } break; }
     case 'wake': { const n = w.nodes[d.node]; if (n.phase === 'enemy') { n.ready = d.to; n.readyAt = now; n.stirredAt = now; n.column = null; n.alert = d.to ? Math.max(n.alert, 5) : 0; } break; }
     case 'phase': setPhase(s, d.node, d.to); break;
