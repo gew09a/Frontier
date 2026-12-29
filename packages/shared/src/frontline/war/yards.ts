@@ -38,13 +38,13 @@ export function siegeSpot(plan: FrontPlan, id: NodeId, from: NodeId): { x: numbe
   return { ...(contSlope(a.x, a.z, 8) <= contSlope(b.x, b.z, 8) ? a : b), yaw: p.yaw };
 }
 /** Behind their line, and all the same not cut off from us. The page has the camp as `siege`, the rules as `before`. */
-FOOTHOLDS.push((plan, of) => plan.nodes.flatMap((d) => { const n = of(d.id) as { phase: string; before?: { from: NodeId; built: number }; siege?: { from: NodeId; built: number } } | undefined, b = n?.before ?? n?.siege, at = b && n!.phase === 'enemy' ? siegeSpot(plan, d.id, b.from) : null; return at ? [{ x: at.x, z: at.z, r: 45 }] : []; }));
+FOOTHOLDS.push((plan, of) => plan.nodes.flatMap((d) => { const n = of(d.id) as { phase: string; before?: { from: NodeId; built: number }; siege?: { from: NodeId; built: number } } | undefined, b = n?.before ?? n?.siege, at = b && n!.phase !== 'front' && n!.phase !== 'pacified' ? siegeSpot(plan, d.id, b.from) : null; return at ? [{ x: at.x, z: at.z, r: 45 }] : []; }));
 const MARKED: readonly Thing[] = [['banner', 0, 6], ['log_pile', -5, -3, 0.5], ['campfire', 0, 0]], STORES: readonly Thing[] = [['crates', 6, -3, -0.3], ['sack_heap', 8, 0.6], ['hand_cart', 8.6, 5, 0.9], ['cord_wood', -7.6, 0.6, 0.4]], TENTS: readonly Thing[] = [['tent', -7, -7, 0.5], ['tent', 0, -9.4], ['worksite', 7.4, -8.4, -0.5]];
 const FULL: readonly Thing[] = [['banner', 0, 6], ['campfire', 0, 0], ['tent', -8, -4.4, 1], ['tent', -5.4, -9.6, 0.4], ['tent', 1, -11.4], ['tent', 7.2, -9.4, -0.4], ['war_table', 3.4, -4.4, 0.3], ['crates', 9.4, -3.6, -0.3], ['sack_heap', 10, 0.4], ['weapon_rack', -9.4, 1.2, 1], ['horse_line', 12.6, -7.4, -0.8], ['barricade', -8, 10.4, 0.2], ['barricade', 8, 10.4, -0.2], ['host_stakes', -13, 7.4, 0.6], ['host_stakes', 13, 7.4, -0.6]];
 /** The rams stand side by side at the front of it, ready to go. */
 const RAMS: readonly Thing[] = [['host_engine', -4.4, 13, 0, 0.8], ['host_engine', 4.4, 13, 0, 0.8], ['host_engine', -4.4, 19.4, 0, 0.8], ['host_engine', 4.4, 19.4, 0, 0.8]];
 export function siegeYard(plan: FrontPlan, n: Pick<WireNode, 'id' | 'phase' | 'siege'>): WarYard | null {
-  const q = n.siege, at = q && n.phase === 'enemy' ? siegeSpot(plan, n.id, q.from) : null; if (!q || !at) return null;
+  const q = n.siege, at = q && (n.phase === 'enemy' || n.phase === 'contested' || n.phase === 'staging') ? siegeSpot(plan, n.id, q.from) : null; if (!q || !at) return null;
   const step = q.built >= 1 ? 3 : q.built >= 0.4 ? 2 : q.goods >= q.need * 0.3 ? 1 : 0, rams = Math.min(4, q.rams), list = step === 3 ? [...FULL, ...RAMS.slice(0, rams)] : [...MARKED, ...(step >= 1 ? STORES : []), ...(step >= 2 ? TENTS : [])];
   return { id: `siege:${n.id}`, look: `${q.from}.${step}.${rams}`, x: at.x, z: at.z, structures: put(n.id, at, list), clears: [{ x: at.x, z: at.z, r: 16 }] };
 }

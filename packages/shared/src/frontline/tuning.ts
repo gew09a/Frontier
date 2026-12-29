@@ -42,7 +42,7 @@ export const WAR = {
   // ── Holding what we have just taken ───────────────────────────────────────────
   waves: {
     /** How many come for the banner, wave by wave, for the group the place is made for: they come in its squads. The next one when the last has fallen, or after `every`. */
-    men: { post: [8, 10, 14], works: [14, 18, 24], village: [14, 18, 22, 26], warcamp: [22, 28, 34, 40], town: [30, 40, 50] } satisfies By<readonly number[]>,
+    men: { post: [8, 10, 14], works: [14, 18, 24], village: [14, 18, 22, 26], warcamp: [18, 24, 30, 34], town: [30, 40, 50] } satisfies By<readonly number[]>,
     first: 25 * S, every: 150 * S, breath: 20 * S, last: 4 * MIN,
     /** Of those who still live when a captain falls, so many get to the next place of theirs; the others are never seen again. */ flee: 0.5,
   },

@@ -1,4 +1,5 @@
 import { AT_HOME, type ClassId, type TaleDef } from '@frontier/shared';
+import { forHowMany } from '@frontier/shared/frontline';
 import { div } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { countText, goalLines, goalWhere, labelFor } from '../logic/tales.ts';
@@ -17,9 +18,9 @@ export function drawGoals(into: HTMLElement, d: TaleDef, parts: readonly number[
     if (l.of > 1) div('talk__count', row, parts ? countText(l) : String(l.of));
     // Those are mostly about one enemy, so the place where others have their number is free.
     if (!d.hard && !d.group || i > 0) return;
-    const w = div('talk__warn', row), words = div('', w);
-    w.prepend(div(`offers__icon ${iconClass('gl', 'skull')}`));
-    div('', words, d.group ? `Meant for ${d.group} together` : 'Better with a friend');
+    const w = div('talk__warn', row), words = div('', w), many = d.front ? forHowMany(d.group) : null;
+    w.prepend(div(`offers__icon ${iconClass('gl', many ? 'combat' : 'skull')}`));
+    div('', words, many ?? (d.group ? `Meant for ${d.group} together` : 'Better with a friend'));
     // Nobody has a level in the second world, and there it is friends that help.
     if (AT_HOME && level < d.level) div('talk__or', words, `or at level ${d.level + (d.group ? 3 : 0)}`);
   });

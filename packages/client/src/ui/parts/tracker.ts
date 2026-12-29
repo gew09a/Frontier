@@ -4,7 +4,8 @@ import { iconClass } from '../icons/index.ts';
 import { bearing, headingOf, metres } from '../logic/compass.ts';
 import { goalCount, objective, progressText } from '../logic/quests.ts';
 import { points, pushOf } from '../logic/siege.ts';
-import { countText, isOnTheWay, openLine, shortName, taleTask, waitsForWord } from '../logic/tales.ts';
+import { forHowMany } from '@frontier/shared/frontline';
+import { countText, isOnTheWay, openLine, shortName, makeHint, taleTask, waitsForWord } from '../logic/tales.ts';
 import { matesLeft } from '../logic/mates.ts';
 import { MOST_TRACKED } from '../logic/tracked.ts';
 import { countryOfTask, type Task, type Tracking } from '../tracking.ts';
@@ -94,9 +95,9 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
       r.siege(!!q.def.siegeId);
     } else {
       const { t, d } = task, line = openLine(t, d, r.at), total = !task.ready && line.of > 1 ? line.of : 0;
-      const scene = state.scenes.get(t.id), what = taleTask(t, d, state.classId ?? 'warrior', r.at);
-      const word = scene ? null : waitsForWord(t, d);
-      r.what(r.mates ? `${r.mates}. ${what}` : scene ? `${what}. ${scene.text}` : word ? `${what}. Tell ${word} when you are ready` : r.by ? `${what}. By waystone to ${r.by}` : what);
+      const scene = state.scenes.get(t.id), what = taleTask(t, d, state.classId ?? 'warrior', r.at), hint = makeHint(t, d, state.classId ?? 'warrior', state.inv, r.at);
+      const word = scene ? null : waitsForWord(t, d), many = d.front ? forHowMany(d.group) : null;
+      r.what(r.mates ? `${r.mates}. ${what}` : scene ? `${what}. ${scene.text}` : word ? `${what}. Tell ${word} when you are ready` : r.by ? `${what}. By waystone to ${r.by}` : hint ? `${what}. ${hint}` : many && !task.ready ? `${many}: ${what[0]!.toLowerCase()}${what.slice(1)}` : what);
       r.count(task.ready ? (isOnTheWay(d) ? '' : 'Done') : countText(line));
       steps(r, total, line.have, fresh);
       r.siege(false);

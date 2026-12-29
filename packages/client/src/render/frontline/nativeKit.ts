@@ -188,6 +188,13 @@ export function seat(v: number, d: Detail): Prop {
   const t2 = 9.4; out.push(...skull([Math.sin(0.02) * 3, t2 + 1.9, 2.75], 0.8, d), part(join(...Array.from({ length: 14 }, (_, i) => { const a = -0.62 + (i % 7) * 0.2, up = i < 7; return xf(block(0.12, 0.6, 0.05), { p: [Math.sin(a) * 4.02, 7.75, Math.cos(a) * 4.02], r: [0, a, up ? 0.5 : -0.5] }); })), CHALK)); return out;
 }
 
+/** What makes one of our people's wagons one of theirs: hides over the load, tusks along the sides, a skull that looks the way it goes. The boards themselves they have from somebody else (wagon.ts, deck at 0.98). */
+export function cartTrim(d: Detail): Prop {
+  const r = mulberry32(77), long = 3.7, back = -1.95, out: Prop = [...hides(r, 3, 1, (u, t, off) => { const z = back + u * long, a = (t - 0.5) * 2.7, k = 1 + 0.06 * Math.sin(u * 9); return [Math.sin(a) * 0.98 * k, 1.42 + Math.cos(a) * (0.78 + 0.08 * Math.sin(u * 6.3)) * k + off * 0.5, z]; }, [0, 1.2, 0], d)];
+  out.push(part(join(...[-1, 1].flatMap((s) => [-1.6, -0.5, 0.6].map((z, i) => tusk([[s * 0.86, 0.95, z], [s * 1.34, 1.12, z + 0.1], [s * 1.52, 1.66, z + 0.2], [s * 1.36, 2.1 + i * 0.05, z + 0.22]], 0.085, d)))), IVORY), ...skull([0, 2.0, 1.95], 0.36, d));
+  out.push(part(join(pole([-0.96, 0.98, 1.72], [-0.9, 2.5, 1.78], 0.06, 0.045, 5), pole([0.96, 0.98, 1.72], [0.9, 2.4, 1.78], 0.06, 0.045, 5)), POLE), rag([-0.9, 2.42, 1.8], 0.34, 0.8, 0, HIDES[3]!, d, 0.1)); return out;
+}
+
 // ── Where many of them live on little ground: a town ────────────────────────────
 /** Walls of hide on a frame, four of them: from `y0` to `y1`, so far from the middle to each side. The one to +z may be left out, or its lower part. */
 function walls(r: Rng, y0: number, y1: number, hx: number, hz: number, d: Detail, across: readonly [number, number], tiers = 1): Prop {

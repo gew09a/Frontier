@@ -54,7 +54,7 @@ const whole = <K extends string>(m: Partial<Record<K, number>>, f: (v: number) =
 export const wireSiege = (plan: FrontPlan, id: NodeId, b: SiegeCamp): NonNullable<WireNode['siege']> => ({ goods: Math.floor(b.given), need: b.need, built: at(b.built, 0.05), rams: b.engines, of: enginesFor(plan, id), next: at(b.making, 0.1), from: b.from });
 
 export function wireNode(plan: FrontPlan, w: War, id: NodeId): WireNode {
-  const n = w.nodes[id], c = n.contest, l = n.loading, inside = n.phase === 'enemy' && n.captain === 'hidden' ? whyInside(plan, w, id) : null, b = n.phase === 'enemy' ? n.before : undefined, yard = Math.max(-1, ...idsOf(plan).map((o) => { const q = w.nodes[o].loading; return q && q.from === id && q.convoy === null ? part(q.done) : -1; }));
+  const n = w.nodes[id], c = n.contest, l = n.loading, inside = n.phase === 'enemy' && n.captain === 'hidden' ? whyInside(plan, w, id) : null, b = n.phase === 'front' || n.phase === 'pacified' ? undefined : n.before, yard = Math.max(-1, ...idsOf(plan).map((o) => { const q = w.nodes[o].loading; return q && q.from === id && q.convoy === null ? part(q.done) : -1; }));
   return {
     id, phase: n.phase, cap: n.captain, camps: n.camps.map((q) => Math.ceil(q.men)), full: n.camps[0]?.full ?? 0, ...(partsOf(plan, id, n) ? { parts: partsOf(plan, id, n) } : {}), tier: tierAt(plan, w, id), ...(n.ready ? { rdy: n.ready } : {}), gar: Math.ceil(n.garrison - 1e-6), gro: n.growth, goods: whole(n.goods, Math.floor), plots: whole(n.plots, part),
     ...(n.armoury && Object.values(n.armoury).some((h) => h! >= 0.1) ? { arm: whole(n.armoury, (h) => Math.floor(h * 10) / 10) } : {}),

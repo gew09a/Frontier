@@ -5,7 +5,7 @@ import { LARDER_PEOPLE } from './people.ts';
 import { WORDS } from './words.ts';
 
 export const LARDER_BOOK: LandBook = {
-  land: 'larder', thread: 'Over the mountain', country: {}, people: LARDER_PEOPLE, words: WORDS, first: 'tale:shore:first',
+  land: 'larder', thread: 'Over the mountain', country: {}, people: LARDER_PEOPLE, words: WORDS, first: 'tale:shore:first', ready: 'tale:shore:counted',
   own: { [CUTTING]: ['go'] },
   tales: life,
 };

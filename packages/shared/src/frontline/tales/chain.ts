@@ -8,17 +8,19 @@ import type { TaleDef } from '../../realm/tale.ts';
 import { numberOf, type FrontPlan, type NodeDef, type NodeId } from '../types.ts';
 import { linksOf } from '../paths.ts';
 import { placeOf } from '../places/types.ts';
+import { campNeeds } from '../war/before.ts';
 import { depthOf, isSeat, landAt } from '../theatre.ts';
 import type { LandBook } from './book.ts';
-import { EVERYWHERE, LATE, OVER, LOOKOUTS, STEWARDS } from './common/chain.ts';
+import { EVERYWHERE, LATE, OVER, LOOKOUTS, PICKET_IN_THE_OPEN, SIZED, STEWARDS } from './common/chain.ts';
 import { nameFor, oneOf } from './common/names.ts';
 import { BY_KIND } from './common/places.ts';
-import type { PersonRow } from './people.ts';
+import { inTheOpen, type PersonRow } from './people.ts';
+import { FEW, groupOf, manyWord } from './size.ts';
 import { NUMBER, fill, type Step, type Words } from './words.ts';
 import { AT_FRONT, AT_PEACE, OURS, THEIRS, UNTIL_OURS, place, war, type Draft, type Pen } from './write.ts';
 
 /**
- * The way every place goes from theirs to ours, as quests: somebody sends one there, its camps, its captain and the banner, the wagons, a wall,
+ * The way every place goes from theirs to ours, as quests: somebody sends one there, a picket for whoever is alone, their line, goods for our siege camp, its camps, its captain and the banner, the wagons, a wall,
  * and what comes out when the army has gone. One set of rules for every node of every land. What people say is the land's own (LandBook.words)
  * or, where nothing is written, what people say everywhere (common/chain.ts).
  */
@@ -41,7 +43,7 @@ export function castOf(book: LandBook, nodes: readonly NodeDef[]): PersonRow[] {
   return out;
 }
 
-const STEPS: readonly Step[] = ['go', 'camps', 'captain', 'wagon', 'build', 'after'];
+const STEPS: readonly Step[] = ['go', 'picket', 'line', 'goods', 'camps', 'captain', 'wagon', 'build', 'after'];
 const SLOTS: readonly RewardSlot[] = ['chest', 'legs', 'head', 'shoulders', 'feet', 'back', 'waist', 'wrists'];
 /** What moves in when the army has gone, whatever it is. */
 export const STRAYS: readonly EnemyId[] = ['wolf', 'boar', 'bear', 'cutthroat', 'poacher', 'skeleton', 'wight'];
@@ -51,15 +53,23 @@ export function chainOf(book: LandBook, plan: FrontPlan, d: NodeDef, people: rea
   const no = String(numberOf(d.id)), key = `${book.land}:${no}`, own = book.own?.[d.id] ?? [], from = before(plan, d), ring = d.ring, out: TaleDef[] = [];
   const scout = people.find((p) => p.node === d.id && p.scout)!.id, lead = people.find((p) => p.node === d.id && p.leads)!.id, sends = people.find((p) => p.node === from.id && p.leads)!.id;
   const here = d.name.replace(/^The /, 'the '), captain = d.lord ? FRONT_ENEMIES[captainOf(d)]!.name.replace(/^The /, 'the ') : 'their captain';
-  const say = (step: Step): Words => { const w = book.words?.[d.id]?.[step] ?? BY_KIND[placeOf(d)]?.[step] ?? EVERYWHERE[step][(Number(no) + STEPS.indexOf(step)) % EVERYWHERE[step].length]!, o = { place: here, captain, n: NUMBER[d.camps.length] ?? String(d.camps.length) }; return Object.fromEntries(Object.entries({ ...(LATE[step] ? { late: LATE[step] } : {}), ...(OVER[step] ? { over: OVER[step] } : {}), ...w }).map(([k, v]) => [k, fill(v as string, o)])) as unknown as Words; };
+  const size = groupOf(placeOf(d)), open = inTheOpen(plan, d.id), broken = open ? {} : { after: [`line_${no}`] };
+  const say = (step: Step): Words => { const w = book.words?.[d.id]?.[step] ?? (step === 'picket' && open ? PICKET_IN_THE_OPEN : BY_KIND[placeOf(d)]?.[step]) ?? EVERYWHERE[step][(Number(no) + STEPS.indexOf(step)) % EVERYWHERE[step].length]!, o = { place: here, captain, n: NUMBER[d.camps.length] ?? String(d.camps.length), size: manyWord(size) }; 
+    // Whoever sends somebody against a whole place says for how many that is, whoever has written the rest of it.
+    const text = step === 'camps' && !w.text.includes('{size}') ? `${w.text}\n\n${SIZED[Number(no) % SIZED.length]!}` : w.text;
+    return Object.fromEntries(Object.entries({ ...(LATE[step] ? { late: LATE[step] } : {}), ...(OVER[step] ? { over: OVER[step] } : {}), ...w, text }).map(([k, v]) => [k, fill(v as string, o)])) as unknown as Words; };
   const add = (step: Step, q: Omit<Draft, keyof Words>): void => { if (!own.includes(step)) out.push(pen.quest(d.id, `${step}_${no}`, { ...say(step), ...q })); };
   const country = countryIn(book, plan, d.id), stuff = (step: number): string => frontMaterial(['metal', 'timber', 'fibre', 'hide'][Number(no) % 4] as 'metal', step, country).id, level = levelOf(plan, d.id, 0), strength = Math.min(18, Math.floor(level)), step = stepFor(level);
   // Whoever has come here by himself is not sent here any more.
-  add('go', { giver: sends, ender: scout, open: THEIRS, yard: true, not: [`camps_${no}`, `captain_${no}`], ...(book.first ? { after: [book.first] } : {}), deeds: 20 + 10 * ring, goals: [{ t: 'talk', label: `Find our lookout before ${here}` }] });
-  add('camps', { giver: scout, open: THEIRS, deeds: 70 + 35 * ring, goods: { potion: 2, [stuff(step)]: 6 }, goals: [war('camp', d.id, `Camps broken before ${here}`, d.camps.length)] });
-  add('captain', { giver: scout, after: [`camps_${no}`], open: UNTIL_OURS, deeds: 110 + 45 * ring, gear: { slot: SLOTS[(Number(no) + book.land.length) % SLOTS.length]!, ilvl: strength, rarity: rarityAt(strength) }, ...(ring >= 2 ? { hard: true as const } : {}), goals: [war('captain', d.id, `Bring down ${captain}`), ...(isSeat(d) ? [] : [war('held', d.id, `Plant the banner at ${here}, and hold it`, 1, { stage: 1 })])] });
+  add('go', { giver: sends, ender: scout, open: THEIRS, yard: true, not: [`picket_${no}`, `line_${no}`, `goods_${no}`, `camps_${no}`, `captain_${no}`].filter((q) => !(open && q.startsWith('line')) && !(campNeeds(plan, d.id) === 0 && q.startsWith('goods'))), ...(book.ready ?? book.first ? { after: [(book.ready ?? book.first)!] } : {}), deeds: 20 + 10 * ring, goals: [{ t: 'talk', label: `Find our lookout before ${here}` }] });
+  // Whoever is alone or with a friend or two goes round their line; five break it. After that there is a way for wagons, for a camp of ours and for everybody else.
+  add('picket', { giver: scout, open: THEIRS, group: FEW, deeds: 60 + 20 * ring, goods: { potion: 3, [stuff(step)]: 5 }, goals: [war('picket', d.id, `Take a picket on a road to ${here}`)] });
+  if (!open) add('line', { giver: scout, open: THEIRS, group: groupOf('line'), deeds: 90 + 30 * ring, goods: { potion: 3, [stuff(step)]: 7 }, goals: [war('breach', d.id, `Break their line before ${here}`)] });
+  if (campNeeds(plan, d.id) > 0) add('goods', { giver: scout, ...broken, open: THEIRS, deeds: 50 + 20 * ring, goods: { stew: 3, potion: 2 }, goals: [war('bring', d.id, `Bring goods to our siege camp before ${here}`, 3)] });
+  add('camps', { giver: scout, ...broken, open: THEIRS, group: size, deeds: 70 + 35 * ring, goods: { potion: 2, [stuff(step)]: 6 }, goals: [war('camp', d.id, `Camps broken before ${here}`, d.camps.length)] });
+  add('captain', { giver: scout, after: [`camps_${no}`], open: UNTIL_OURS, group: size, deeds: 110 + 45 * ring, gear: { slot: SLOTS[(Number(no) + book.land.length) % SLOTS.length]!, ilvl: strength, rarity: rarityAt(strength) }, goals: [war('captain', d.id, `Bring down ${captain}`), ...(isSeat(d) ? [] : [war('held', d.id, `Plant the banner at ${here}, and hold it`, 1, { stage: 1 })])] });
   // With whoever sits in its main place the land falls, and there is no yard and no wagon in between.
-  if (!isSeat(d)) add('wagon', { giver: scout, ender: lead, after: [`captain_${no}`], open: ['taken'], deeds: 110 + 30 * ring, goods: { potion: 3, [stuff(step)]: 8 }, goals: [war('load', d.id, 'Lend a hand with the loading', 5), war('walk', d.id, `Walk the wagons to ${here}`, 1, { stage: 1 })] });
+  if (!isSeat(d)) add('wagon', { giver: scout, ender: lead, after: [`captain_${no}`], open: ['taken'], group: FEW, deeds: 110 + 30 * ring, goods: { potion: 3, [stuff(step)]: 8 }, goals: [war('load', d.id, 'Lend a hand with the loading', 5), war('walk', d.id, `Walk the wagons to ${here}`, 1, { stage: 1 })] });
   const wood = [0, 1, 2].map((s) => frontMaterial(FAMILY_OF.timber, s, country).id);
   add('build', { giver: lead, open: AT_FRONT, keep: OURS, deeds: 60 + 15 * ring, goods: { [frontMaterial('metal', step, country).id]: 6 }, takes: { of: wood, n: 8, good: 'timber' }, goals: [{ t: 'gather', of: wood, count: 8, label: 'Wood for a palisade', area: place(d.id) }] });
   add('after', { giver: lead, open: AT_PEACE, keep: AT_PEACE, deeds: 60 + 15 * ring, goods: { stew: 3, [stuff(step)]: 6 }, goals: [{ t: 'kill', enemies: STRAYS, count: 8, label: 'Whatever has moved in', area: place(d.id, '_camp0') }] });

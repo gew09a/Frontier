@@ -8,6 +8,7 @@ import { aldermarkGround, valeGround } from './logic/route/grounds.ts';
 import { goalFrom, leadBelow } from './logic/route/below.ts';
 import { createGuide, type Guide, type Lead } from './logic/route/guide.ts';
 import { loadPins, MOST_TRACKED, pin, savePins, settlePins, unpin } from './logic/tracked.ts';
+import { byGate } from './frontline/gates.ts';
 import { nextOnTheShore } from './frontline/next.ts';
 import type { Ui } from './ui.ts';
 
@@ -105,12 +106,12 @@ export function createTracking(ui: Ui): Tracking {
   const gaveUp = new Set<string>();
 
   /** Over my head, or meant for two while I am alone: it can wait, and no arrow goes there by itself. */
-  const isLater = (x: Task): boolean => x.kind === 'tale' && (isOverMyHead(x, level) || waitsForFriends(x, level, !state.party));
+  const isLater = (x: Task): boolean => x.kind === 'tale' && (isOverMyHead(x, level) || waitsForFriends(x, level, !state.party, state.party?.members.length ?? 1));
   /** Who the arrow goes to when nobody has asked me for anything I could do: the next page of the thread, then whoever has something for me, and at the end of Briarvale the coach. */
   const whoNext = (mine: readonly Task[]): TaleDef | null => {
     const me = state.me, vale = zone === 'briarvale', c = state.classId ?? 'warrior';
     if (!me || (!vale && zone !== 'continent')) return null;
-    if (!AT_HOME) return nextOnTheShore(tales, c, me.x, me.z);
+    if (!AT_HOME) return nextOnTheShore(tales, c, me.x, me.z, state.party?.members.length ?? 1);
     // The first one of all is Alda, whoever happens to stand half a step nearer.
     if (vale && tales.done.size === 0 && tales.log.length === 0) return TALES['tale:welcome']!;
     const country = vale ? null : regionAt(me.x, me.z), page = vale || country ? openPage(tales, level, country) : null;
@@ -228,6 +229,11 @@ export function createTracking(ui: Ui): Tracking {
   /** Metres from the mouth of the cave on to whoever is meant, by road if that is known. Nothing for what lies down here itself. */
   const beyond = (task: Task, mouth: Goal): number => { const g = goalNow(task), sheet = state.me?.sheet ?? 0; return (g.under ?? 0) === sheet || !Number.isFinite(g.r) ? 0 : guides.get(zone ?? '')?.far(`far:${task.id}`) ?? Math.hypot(g.x - mouth.x, g.z - mouth.z); };
   const lead = (task: Task): Lead => {
+    const l = leadOn(task), me = state.me, g = !AT_HOME && me && !me.sheet && me.mode !== FLYING ? byGate(state.front?.nodes, me, aim(task), l) : null; if (!g || !me) return l;
+    gated.x = g.x; gated.z = g.z; gated.away = Math.max(l.away, Math.hypot(g.x - me.x, g.z - me.z)); return gated;
+  };
+  const gated: Lead = { x: 0, z: 0, away: 0 };
+  const leadOn = (task: Task): Lead => {
     const g = aim(task), me = state.me, by = me && Number.isFinite(g.r) && g !== near && me.mode !== FLYING ? guide() : null, below = me?.sheet ? leadBelow(me, g) : null; if (below) { below.away += beyond(task, g); return below; } if (by && !me?.sheet) return by.lead(task.id, me!, me!.level, g, performance.now());
     straight.x = g.x; straight.z = g.z; straight.away = me ? Math.hypot(g.x - me.x, g.z - me.z) : 0; return straight;
   };
