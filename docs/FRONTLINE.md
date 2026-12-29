@@ -36,7 +36,7 @@ They run by the code of the Aldermark (`server/src/world/vale/tales.ts`, `realm/
 | | where |
 |---|---|
 | One land: who has a name there, what they want, in their words | a folder like `shore/`, one `LandBook`, a line in `index.ts`. The ids of its nodes stand in `shore/nodes.ts` and nowhere else |
-| From theirs to ours, for every node of every land | `chain.ts`: somebody sends one there, camps, captain and banner, wagons, a wall, and what comes out when the army has gone. Words of a node's own in the book (`words`), else those of `common/chain.ts`. Nobody written down: a lookout and a steward are made up |
+| From theirs to ours, for every node of every land | `chain.ts`: somebody sends one there, camps, captain and banner, wagons, a wall, and what comes out when the army has gone. Words of a node's own in the book (`words`), else those for its kind of place (`common/places.ts`), else those for everywhere (`common/chain.ts`). Nobody written down: a lookout and a steward are made up |
 | War boards | `work.ts`: templates, and for each a reason why it hangs there just now (`REASON`); three at a time, others every hour. Words in `common/notices.ts` |
 | When a quest is told, what the land has done of it already, when it is over | `told.ts`, pure; it is handed how things stand (`view.ts`, the same on both sides of the wire) |
 
@@ -45,9 +45,12 @@ Rules that hold for all of them, and are tested (`server/test/frontTales.test.ts
 - `open` says how the node has to stand for it to be told, `keep` for how long whoever has it keeps it. When the war ends that, or nobody is left to hear of it, it is paid in full and leaves the log.
 - What somebody else has done counts: a camp that lies in ashes is broken. `fresh: true` where it should not.
 - What came before a quest need not be done if the war has made it impossible: whoever comes late begins with the first two pages and goes on where the front is.
+- Nothing hangs on a board for whoever has not done the land's `first`.
 - No levels in a text, no compass word without a look at the map, at most 48 words to a `text`.
 
-**A new land** needs a folder with `nodes.ts` and `index.ts` (land, thread, country of each node; people and tales may be empty), and it has a scout, a steward, six quests and a board at every node. The rest is writing.
+**A new land** needs nothing: it has a lookout, a steward, six quests and a board at every node as soon as it is in the list of lands (The Larder has 29 quests and 100 pieces of work that way). Whoever wants to write about it makes a folder like `shore/` and puts its book into `WRITTEN` in `index.ts`.
+
+`tests/bots/frontPages.ts` plays the captain's orders, or the quests of any node of the shore, with real fights, and says how long it took.
 
 ## Trying it out
 

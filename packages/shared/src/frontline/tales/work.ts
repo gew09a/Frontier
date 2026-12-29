@@ -65,9 +65,10 @@ const REPEAT_MIN = 55;
 /** Everything that could ever hang on the board of this node. */
 export function workOf(book: LandBook, plan: FrontPlan, d: NodeDef, pen: Pen): TaleDef[] {
   const on = d.id, no = numberOf(on), giver = boardId(book, on), out: TaleDef[] = [], the = (n: NodeDef): string => n.name.replace(/^The /, 'the '), nodeAt = (id: NodeId): NodeDef => plan.nodes.find((n) => n.id === id)!;
+  // Whoever has only just arrived has one golden mark before him, and not two.
   const hang = (work: Work, at: NodeDef, tail: string, q: Pick<Draft, 'open' | 'goals'> & Partial<Draft>, o: Readonly<Record<string, string>> = {}): void => {
     const id = `${work}_${no}${tail}`, w = oneOf(NOTICES[work], `${book.land} ${id}`), say = (s: string): string => fill(s, { place: the(at), here: the(d), ...o }), mine = frontMaterial((['timber', 'metal', 'fibre', 'hide'] as const)[hashString(id) % 4]!, stepFor(levelOf(plan, at.id, 0)), book.country[on]);
-    out.push(pen.quest(at.id, id, { name: w.name, text: say(w.text), wait: say(w.wait), done: say(w.done), giver, deeds: 40 + 12 * at.ring, goods: { [mine.id]: 3, potion: 1 }, repeat: REPEAT_MIN, board: { work, on }, ...q }));
+    out.push(pen.quest(at.id, id, { name: w.name, text: say(w.text), wait: say(w.wait), done: say(w.done), giver, deeds: 40 + 12 * at.ring, goods: { [mine.id]: 3, potion: 1 }, repeat: REPEAT_MIN, ...(book.first ? { after: [book.first] } : {}), board: { work, on }, ...q }));
   };
   for (const l of linksOf(plan, on)) {
     const b = nodeAt(l.to), tail = `_${numberOf(b.id)}`; if (b.ring === 0) continue;
