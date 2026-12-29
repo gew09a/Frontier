@@ -9,6 +9,7 @@ import { changePurse } from '../purse.ts';
 import { inReach } from '../questGiver.ts';
 import { taxSale } from '../settlements/counter.ts';
 import { advance, openGoals } from '../vale/tales.ts';
+import { finishMark, markAt } from '../frontline/gear/marks.ts';
 import { begin } from './gather.ts';
 import { setCrafts } from './state.ts';
 
@@ -54,6 +55,7 @@ function against(p: PlayerEntity, w: Wish, trade: TradeId, plain = false): strin
 
 export function craftAction(zone: Zone, p: PlayerEntity, msg: Msg, at: number): void {
   if (p.state === 'dead') return;
+  if (msg.do === 'mark' || msg.do === 'unmark') { if (!AT_HOME) markAt(zone, p, msg, atWork(zone, p, msg.npc), at); return; }
   if (!AT_HOME && msg.do !== 'make') return;
   if (msg.do === 'leave') { if (p.crafts.now.includes(msg.trade) && !p.casting) setCrafts(p, layDown(p.crafts, msg.trade)); return; }
   const e = zone.npcs.get(msg.npc), trade = tradeFor(e, msg);
@@ -80,6 +82,7 @@ export function craftAction(zone: Zone, p: PlayerEntity, msg: Msg, at: number): 
 export const ON_MADE: ((zone: Zone, p: PlayerEntity) => void)[] = [];
 /** The last blow. Stuff, coins and the finished thing change hands in this one tick, or nothing does. */
 export function finishCraft(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean {
+  if (!AT_HOME) { const done = finishMark(zone, p, atWork(zone, p, e.id)); if (done !== null) return done; }
   const w = wishes.get(p), trade = tradeFor(e, w);
   wishes.delete(p);
   if (!w || !trade || w.npc !== e.id || !atWork(zone, p, e.id)) return false;

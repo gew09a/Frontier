@@ -257,12 +257,14 @@ export interface Pack {
 
 export type Entity = PlayerEntity | EnemyEntity | NpcEntity;
 
+/** What decides how somebody fights, as one set: his talents, and in the second world what a weapon has taught him and what is marked on his gear. */
+export const traitsOf = (p: Pick<PlayerEntity, 'talents' | 'build'>): PlayerEntity['talents'] => (AT_HOME ? p.talents : p.build.talents);
 /** The one place speed modifiers plug in. Prediction gets the same number through SelfMove.spd. */
 export function getMoveSpeed(e: Entity): number {
   if (e.state === 'dead') return 0;
   switch (e.kind) {
     // On a horse it is the horse that runs: what makes one's own feet quicker does not help it. What slows both does.
-    case 'player': return PLAYER_SPEED * (isSteed(e.mount) ? RIDE.pace * Math.min(1, e.mods.speed) : e.mods.speed * (1 + talentMods(e.talents).self.speed)) * (e.carrying === null ? 1 : CARRY_SPEED) * e.haste;
+    case 'player': return PLAYER_SPEED * (isSteed(e.mount) ? RIDE.pace * Math.min(1, e.mods.speed) : e.mods.speed * (1 + talentMods(traitsOf(e)).self.speed)) * (e.carrying === null ? 1 : CARRY_SPEED) * e.haste;
     // What cannot walk cannot run either.
     case 'enemy': return e.def.speed === 0 ? 0 : (e.def.speed + (e.def.chaseSpeed - e.def.speed) * e.ai.rush) * e.mods.speed;
     default: return 0;

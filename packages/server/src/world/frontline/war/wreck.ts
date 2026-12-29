@@ -1,3 +1,4 @@
+import { clearThreat } from '@frontier/shared';
 import { type Good, type NodeId, FAMILY_OF, frontMaterial, linkBetween, nodeOf, pointsFrom, route, whereIs, DEEDS, type ConvoyWar } from '@frontier/shared/frontline';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { grantXp } from '../../../sim/combat/progression.ts';
@@ -33,7 +34,7 @@ export function wreck(f: FrontWar, c: ConvoyWar): void {
   if (from === null) return;
   men.forEach((m, i) => {
     const has = Math.floor(taken / men.length) + (i < taken % men.length ? 1 : 0);
-    f.foes.set(m.id, { t: 'loot', node: from, for: to, good, n: has });
+    f.foes.set(m.id, { t: 'loot', node: from, for: to, good, n: has, fresh: true });
     runHome(f, m, c, from);
   });
 }
@@ -71,6 +72,8 @@ export function tendWrecks(f: FrontWar): void {
     if (r.t !== 'loot') continue;
     const e = zone.enemies.get(id), d = nodeOf(plan, r.node);
     if (!e || e.state === 'dead') { if (!e) f.foes.delete(id); continue; }
+    // They came for the wagon and they have it: whoever is still at blows breaks off and runs. Hit once more, he turns and fights.
+    if (r.fresh && !e.casting) { r.fresh = undefined; clearThreat(e.threat); e.target = null; if (e.duel) e.duel.until = zone.now; e.state = 'idle'; requestState(e, 'march'); }
     if (e.threat.entries.size > 0 || (nearestTo(zone, e.move.x, e.move.z) < GONE_M && Math.hypot(e.move.x - d.x, e.move.z - d.z) > d.r * 0.6)) continue;
     f.foes.delete(id); removeEntity(zone, id); if (!r.home) act(f, { t: 'sally', node: r.node, men: -1 });
   }

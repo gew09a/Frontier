@@ -17,12 +17,12 @@ export const SHORE_GOODS: LandGoods = {
     { id: 'table_wolf', in: ['f_seat'], herd: [2, 3], draft: { name: 'Table Wolf', kind: 'swift', body: 'snow_wolf', scale: 1.1, tint: ['#6e2f2a', 0.35], abilities: ['e_hamstring', 'e_leap_at'] } },
   ],
   old: [
-    { id: 'grandfather_salt', in: 'f_strand', draft: { name: 'Grandfather Salt', title: 'Was Here Before the Sea', kind: 'brute', rank: 'elite', body: 'ram', scale: 1.55, tint: ['#d6d2c4', 0.55], abilities: ['e_trample', 'e_heavy_blow'] } },
-    { id: 'red_crown', in: 'f_longgrass', draft: { name: 'The Red Crown', title: 'One Sees It Twice', kind: 'swift', rank: 'elite', body: 'elder_stag', scale: 1.3, tint: ['#a13a22', 0.5], abilities: ['e_trample', 'e_lunge'] } },
-    { id: 'slagtooth', in: 'f_bellows', draft: { name: 'Slagtooth', title: 'Has Eaten a Bellows', kind: 'brute', rank: 'elite', body: 'boar', scale: 1.7, tint: ['#3a2622', 0.6], abilities: ['e_boar_charge', 'e_ground_slam'] } },
-    { id: 'nobodys_bear', in: 'f_underbough', draft: { name: 'Nobody\'s Bear', title: 'They Leave Bread Out for It', kind: 'brute', rank: 'elite', body: 'bear', scale: 1.45, tint: ['#3f4a34', 0.5], abilities: ['e_maul_swipe', 'e_ground_slam'] } },
-    { id: 'last_ledge', in: 'f_shoulder', draft: { name: 'Last Ledge', title: 'There Were Two of Them', kind: 'swift', rank: 'elite', body: 'gloam_stalker', scale: 1.4, tint: ['#c4ccd6', 0.5], abilities: ['e_pounce', 'e_rend', 'e_maul_swipe'] } },
-    { id: 'ninth_hound', in: 'f_seat', draft: { name: 'The Ninth Hound', title: 'It Did Not Come When Called', kind: 'swift', rank: 'elite', body: 'greymaw', scale: 1.4, tint: ['#6b1f1c', 0.45], abilities: ['e_pounce', 'e_maul_swipe', 'e_hamstring'] } },
+    { id: 'grandfather_salt', in: 'f_strand', has: 'salt_horn', draft: { name: 'Grandfather Salt', title: 'Was Here Before the Sea', kind: 'brute', rank: 'elite', body: 'ram', scale: 1.55, tint: ['#d6d2c4', 0.55], abilities: ['e_trample', 'e_heavy_blow'] } },
+    { id: 'red_crown', in: 'f_longgrass', has: 'crown_point', draft: { name: 'The Red Crown', title: 'One Sees It Twice', kind: 'swift', rank: 'elite', body: 'elder_stag', scale: 1.3, tint: ['#a13a22', 0.5], abilities: ['e_trample', 'e_lunge'] } },
+    { id: 'slagtooth', in: 'f_bellows', has: 'split_tusk', draft: { name: 'Slagtooth', title: 'Has Eaten a Bellows', kind: 'brute', rank: 'elite', body: 'boar', scale: 1.7, tint: ['#3a2622', 0.6], abilities: ['e_boar_charge', 'e_ground_slam'] } },
+    { id: 'nobodys_bear', in: 'f_underbough', has: 'bread_paw', draft: { name: 'Nobody\'s Bear', title: 'They Leave Bread Out for It', kind: 'brute', rank: 'elite', body: 'bear', scale: 1.45, tint: ['#3f4a34', 0.5], abilities: ['e_maul_swipe', 'e_ground_slam'] } },
+    { id: 'last_ledge', in: 'f_shoulder', has: 'ledge_claw', draft: { name: 'Last Ledge', title: 'There Were Two of Them', kind: 'swift', rank: 'elite', body: 'gloam_stalker', scale: 1.4, tint: ['#c4ccd6', 0.5], abilities: ['e_pounce', 'e_rend', 'e_maul_swipe'] } },
+    { id: 'ninth_hound', in: 'f_seat', has: 'ninth_ear', draft: { name: 'The Ninth Hound', title: 'It Did Not Come When Called', kind: 'swift', rank: 'elite', body: 'greymaw', scale: 1.4, tint: ['#6b1f1c', 0.45], abilities: ['e_pounce', 'e_maul_swipe', 'e_hamstring'] } },
   ],
   rows: {
     metal: [

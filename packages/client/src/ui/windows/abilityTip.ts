@@ -1,4 +1,4 @@
-import { KITS, KIT_OF_ABILITY, KNACKS } from '@frontier/shared/frontline';
+import { KITS, KIT_OF_ABILITY, KNACKS, MARK_TALENTS } from '@frontier/shared/frontline';
 import { schooling } from '../logic/schooling.ts';
 import { AT_HOME, ABILITIES, RANK_NAMES, TALENTS, ranksOf, type Ability, type PlayerAbilityDef } from '@frontier/shared';
 import { selfKeyOfEntry } from '../logic/barKeys.ts';
@@ -28,7 +28,7 @@ export function abilityTip(into: HTMLElement, ui: Ui, id: string, hint = '', vie
     tipText(into, `Goes to the friend you have targeted, otherwise to you.${key ? ` ${key}: always to you.` : ''}`, 'is-dim');
   }
   const by = (def as Partial<Ability>).by ?? [];
-  if (by.length > 0) tipText(into, `Shaped by ${by.map((t) => TALENTS[t]?.name ?? KNACKS[t]?.name ?? t).join(', ')}`, 'is-gold');
+  if (by.length > 0) tipText(into, `Shaped by ${by.map((t) => TALENTS[t]?.name ?? KNACKS[t]?.name ?? MARK_TALENTS[t]?.name ?? t).join(', ')}`, 'is-gold');
   const kit = AT_HOME ? undefined : KIT_OF_ABILITY[id];
   if (kit) tipText(into, `${KITS[kit].name}: belongs to what you hold`, 'is-gold');
   if (rank === 0 && !base.talent && !AT_HOME) { if (!kit) tipText(into, `Comes with rank ${base.levelReq}`, 'is-dim'); }

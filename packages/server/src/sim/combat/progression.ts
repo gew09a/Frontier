@@ -1,6 +1,6 @@
 import { AT_HOME, CLASSES, MAX_LEVEL, applyXp, gearStats, playerStats, talentMods, xpForKill, xpToNext } from '@frontier/shared';
 import { DEEDS, isOldOne, isWild, rankOf, strengthOf } from '@frontier/shared/frontline';
-import { shownStats, type EnemyEntity, type PlayerEntity } from '../entities.ts';
+import { shownStats, traitsOf, type EnemyEntity, type PlayerEntity } from '../entities.ts';
 import { setCrafts } from '../../world/crafts/state.ts';
 import { craftsOfRank } from '../../world/frontline/gear/hand.ts';
 import { refreshBuild } from '../../world/talents.ts';
@@ -13,8 +13,8 @@ export function recalcStats(p: PlayerEntity): void {
   const gear = Object.values(p.inv.gear);
   // In the second world the number beside a name is what he wears.
   if (!AT_HOME) { p.level = strengthOf(p.inv.gear); refreshBuild(p); }
-  p.stats = playerStats(p.classId, p.level, { gear, talents: p.talents });
-  p.self.mres = CLASSES[p.classId].resource.max + talentMods(p.talents).self.maxResource;
+  p.stats = playerStats(p.classId, p.level, { gear, talents: traitsOf(p) });
+  p.self.mres = CLASSES[p.classId].resource.max + talentMods(traitsOf(p)).self.maxResource;
   p.self.res = Math.min(p.self.res, p.self.mres);
   p.hp = p.state === 'dead' ? 0 : Math.max(1, fraction * p.stats.maxHp);
   p.self.stats = shownStats(p.stats);

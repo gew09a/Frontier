@@ -65,6 +65,8 @@ export interface ItemInstance {
   made?: Made;
   /** The second world: milliseconds of fighting it has seen (frontline/gear/wear.ts). */
   worn?: number;
+  /** The second world: what is marked on it (frontline/gear/marks). */
+  mark?: string;
 }
 
 export type WornGear = Readonly<Record<GearSlot, ItemInstance | null>>;

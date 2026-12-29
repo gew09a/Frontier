@@ -254,6 +254,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     loot(id) { send({ t: 'loot', id }); },
     skin(id) { const e = state.entities.get(id); stepUp(id, e ? standBeside(e, e.radius + 0.7, state.me!, d.cameraYaw()) : null, () => channel.press(id, WORLD_ABILITIES.use_gather_hide.id, WORLD_ABILITIES.use_gather_hide.castMs, () => { d.flush(); send({ t: 'skin', id }); })); },
     craft({ trade, ...what }) { const e = state.entities.get(what.npc); stepUp(what.npc, e ? standAtWork(e, trade, state.me!, d.cameraYaw()) : null, () => channel.press(what.npc, `use_craft_${trade}`, WORLD_ABILITIES[`use_craft_${trade}`].castMs, () => { d.flush(); send({ t: 'craft', do: 'make', ...what }); })); },
+    mark(npc, uid, mark) { const e = state.entities.get(npc); stepUp(npc, e ? standAtWork(e, 'smith', state.me!, d.cameraYaw()) : null, () => channel.press(npc, 'use_craft_smith', WORLD_ABILITIES.use_craft_smith.castMs, () => { d.flush(); send(mark === null ? { t: 'craft', do: 'unmark', npc, uid } : { t: 'craft', do: 'mark', npc, uid, mark }); })); },
     takeTrade(npc, trade) { d.flush(); send({ t: 'craft', do: 'take', npc, trade }); },
     leaveTrade(trade) { send({ t: 'craft', do: 'leave', trade }); },
     equip(uid, place) { send({ t: 'equip', uid, ...(place ? { place } : {}) }); },
