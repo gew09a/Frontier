@@ -84,6 +84,7 @@ import { createScreenEdge } from './parts/screenEdge.ts';
 import { createSiege } from './parts/siege.ts';
 import { createSign } from './parts/sign.ts';
 import { createTargetFrame } from './parts/targetFrame.ts';
+import { createFirstNews } from './frontline/firsts.ts';
 import { createToaster } from './parts/toaster.ts';
 import { createTopStack } from './parts/topStack.ts';
 import { createTips } from './parts/tooltip.ts';
@@ -209,7 +210,7 @@ export const createHud: CreateModule = (g): GameModule => {
   const parts: Part[] = [
     tracking, interrupt, createScreenEdge(ui), createVeins(ui), createNameplates(ui, interrupt, tracking, () => boss.id, createPlateSight(g.state, sight)), createCombatText(ui),
     player, calmly(createBoons(ui, player.el, calendar)), createTargetFrame(ui, interrupt, () => boss.id), hotbar, calmly(createXpBar(ui)), createCastBar(ui), createBreathBar(ui),
-    createPrompt(ui), ...(AT_HOME ? [] : [createHornHint(ui), createDepotWindow(ui), createAwayWindow(ui)]), createVoice(ui), announcer, createFeats(ui, column, AT_HOME ? null : announcer), compass, boss, siege, calmly(sign), calmly(townSign), calmly(warSign), calmly(eventSign), calmly(createAreaSign(ui, signAt, stack, announcer, () => townSign.shown || warSign.shown || eventSign.shown)), calmly(createMinimap(ui, corner, tracking, openMap, sight)), calmly(createHalls(ui, corner)), calmly(createTracker(ui, questList, tracking)), calmly(createTownWork(ui, questList, town.open)), moments, chat, createGuide(ui), createPartyFrames(ui), createPartyMenu(ui, (name) => chat.begin(`/w ${name} `)), createPageWindow(ui), createRumors(ui), createPerf(ui), death,
+    createPrompt(ui), ...(AT_HOME ? [] : [createHornHint(ui), createDepotWindow(ui), createAwayWindow(ui), createFirstNews(ui, toaster)]), createVoice(ui), announcer, createFeats(ui, column, AT_HOME ? null : announcer), compass, boss, siege, calmly(sign), calmly(townSign), calmly(warSign), calmly(eventSign), calmly(createAreaSign(ui, signAt, stack, announcer, () => townSign.shown || warSign.shown || eventSign.shown)), calmly(createMinimap(ui, corner, tracking, openMap, sight)), calmly(createHalls(ui, corner)), calmly(createTracker(ui, questList, tracking)), calmly(createTownWork(ui, questList, town.open)), moments, chat, createGuide(ui), createPartyFrames(ui), createPartyMenu(ui, (name) => chat.begin(`/w ${name} `)), createPageWindow(ui), createRumors(ui), createPerf(ui), death,
     createCharacterWindow(ui, drag), /* These open the bag, and it must not stand there empty for a frame. */ bank, shop, barter, createBagWindow(ui, bank, shop, barter, eating, drag, toBar, craft.stores), createLoot(ui, toaster), toaster, offers, talk, craft, trainer, ways, folk, town, meet, createFindsWindow(ui), createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createLandMap(ui, mapSheet, tracking), createHallMap(ui, mapSheet), createLogWindow(ui, tracking, openMap), createSpellbook(ui, toBar), createTalentWindow(ui), createFriendsWindow(ui, chat), feedback, createMenu(ui, openMap, town.open),
   ];
   createDevTools(ui);

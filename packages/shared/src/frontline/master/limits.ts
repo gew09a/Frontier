@@ -9,7 +9,7 @@ export const MASTER = {
   siege: { people: 3, men: 12 },
   night: { notice: 4, longest: 24, /** Between two of them, hours. */ apart: 20, most: 14, /** So long it has to have been ours, and people have to have been about lately, minutes in a day. */ held: 3, minutes: 30 },
   aim: { hours: 12, roads: 2 }, raid: { hours: 4 },
-  bounty: { deeds: [20, 300], hours: 24 }, words: 200,
+  /** Pieces of stuff, of the kind whoever has earned it wears. */ bounty: { pieces: [4, 40], hours: 24 }, words: 200,
   /** Deaths in an hour somebody plays: above it nothing that makes it harder. */ struggling: 5,
   /** War orders that run at the same time, by people. */ atOnce: [{ people: 0, most: 1 }, { people: 6, most: 2 }, { people: 14, most: 3 }],
   /** He looks by himself so often, and only while somebody plays; a proposal nobody has decided on grows old. */ every: 6 * HOUR, stale: 24 * HOUR,

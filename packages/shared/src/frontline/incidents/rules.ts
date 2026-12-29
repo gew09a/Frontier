@@ -4,7 +4,7 @@ import { isOurs, type War } from '../state.ts';
 import { landAt, nodeOf } from '../theatre.ts';
 import { FRESH_DICE } from '../dice.ts';
 import type { FrontPlan, NodeId, WildDef } from '../types.ts';
-import { TROUBLE_PACE, TROUBLES, crowdOf, stageNow } from './kinds.ts';
+import { TROUBLE_PACE, TROUBLES, stageNow } from './kinds.ts';
 import type { Trouble, TroubleKind, TroubleNews, Troubles } from './types.ts';
 
 /**
@@ -89,13 +89,13 @@ function tend(plan: FrontPlan, w: War, q: Troubles, t: Trouble, dt: number, a: T
   t.doesAt = q.played + s.does.every;
   const at = hurts(plan, w, t.node);
   if (!at) return;
-  if (s.does.harm === 'breach') deeds.push({ t: 'breach', node: at, men: Math.round(s.does.n * crowdOf(a.online)), by: t.place });
+  if (s.does.harm === 'breach') deeds.push({ t: 'breach', node: at, men: s.does.n, by: t.place });
   else if (s.does.harm === 'rob') deeds.push({ t: 'robbed', node: at, n: s.does.n });
   // The last two of a place are not taken: they do not sleep any more.
   else if (w.nodes[at].garrison > 2) deeds.push({ t: 'soldier', node: at }); else return;
   news.push({ t: 'does', id: t.id, harm: s.does.harm });
 }
-/** Places that have an open door at their back: as long as it is open the war is next door to them, whatever the map says. */
+/** Places that have a road of theirs at their back: as long as it is open the war is next door to them, whatever the map says. */
 export const breached = (plan: FrontPlan, w: War, q: Troubles): NodeId[] => [...new Set(q.list.filter((t) => stageNow(t).does?.harm === 'breach').flatMap((t) => hurts(plan, w, t.node) ?? (nodeOf(plan, t.node).ring > 0 ? t.node : [])))];
 
 export type TroubleDeed =

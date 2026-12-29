@@ -57,7 +57,7 @@ const REASON: Readonly<Record<Work, (t: TaleDef, on: NodeId, v: FrontNow) => boo
 const AT_ONCE: ReadonlySet<Work> = new Set<Work>(['load', 'raid', 'column', 'feeds', 'arms', 'mends', 'rift', 'den', 'ruin']);
 const MOST = 3;
 /** What there is to be done there, in one line. */
-const TODO: Readonly<Record<TroubleKind, string>> = { rift: 'Close {what} near {here}', den: 'Empty {what} near {here}', ruin: 'Quieten {what} near {here}' };
+const TODO: Readonly<Record<TroubleKind, string>> = { rift: 'Bring down {what} near {here}', den: 'Empty {what} near {here}', ruin: 'Quieten {what} near {here}' };
 
 const boards = new Map<string, TaleDef[]>();
 let hung: { v: FrontNow | null; ids: Map<string, ReadonlySet<string>> } = { v: null, ids: new Map() };

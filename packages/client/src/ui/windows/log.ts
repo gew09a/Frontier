@@ -4,6 +4,7 @@ import { iconClass } from '../icons/index.ts';
 import { consider } from '../logic/levels.ts';
 import { groupsOf, levelOfTask, placeOfQuest } from '../logic/log.ts';
 import { objective, progressText, rewards } from '../logic/quests.ts';
+import { drawLesson } from '../frontline/lesson.ts';
 import { countText, gainWords, isErrand, lastWay, openLine } from '../logic/tales.ts';
 import { paragraphs } from '../logic/talk.ts';
 import { MOST_TRACKED } from '../logic/tracked.ts';
@@ -66,7 +67,7 @@ export function createLogWindow(ui: Ui, tracking: Tracking, openMap: () => void)
       } else drawGoals(scroll, t.d, t.t.parts, c, level);
       const pay = div('offers__pay', scroll), gear = taleGifts(t.d, c), goods = Object.entries(t.d.rewards.goods ?? {}).filter(([id]) => GOODS[id]);
       div('offers__label', pay, 'Reward');
-      div('offers__coin', pay, gainWords(t.d.rewards.xp));
+      if (AT_HOME) div('offers__coin', pay, gainWords(t.d.rewards.xp)); else drawLesson(ui, pay, t.d);
       if (t.d.rewards.coins) coinRow(pay, t.d.rewards.coins, 'offers__coin');
       if (gear.length > 1) div('offers__label', scroll, 'And one of these');
       if (gear.length || goods.length) {

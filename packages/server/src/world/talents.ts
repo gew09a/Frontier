@@ -2,13 +2,14 @@ import {
   AT_HOME, NO_TALENTS, barAfter, barFrom, buildProblem, coinText, fillTree, knownWith, onlyAdds, plainBuild, pointsSpent, respecCost, sameBar, talentPoints, treeOf, untaughtKnown,
   type BarEntry, type Known, type Talents, type TreeId,
 } from '@frontier/shared';
-import { armsIn, kitFor, kitKnown, knownAt, marksWorn, rankOf, sameMarks, swapsBetween, withKnack, withMarks } from '@frontier/shared/frontline';
+import { kitKnown, marksWorn, pointsOf, sameMarks, swapsBetween, withKnack, withMarks } from '@frontier/shared/frontline';
 import { removeAuras } from '../sim/combat/auras.ts';
 import { callHound, dismissHound } from '../sim/combat/companions.ts';
 import { sendInventory } from '../sim/combat/loot.ts';
 import { recalcStats } from '../sim/combat/progression.ts';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { emitAt, type Zone } from '../sim/zone.ts';
+import { canDo } from './frontline/gear/did.ts';
 import { changePurse } from './purse.ts';
 import { personInReach } from './vale/reach.ts';
 
@@ -17,13 +18,13 @@ import { personInReach } from './vale/reach.ts';
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
 
 /** What somebody was taught. Null skills: never met a trainer, so everything of their level comes by itself. */
-export const taughtTo = (p: PlayerEntity): Known => (AT_HOME ? p.skills ?? untaughtKnown(p.classId, p.level) : knownAt(p.classId, rankOf(p.self.xp), armsIn(p.activeAuras.map((a) => a.def))?.id ?? kitFor(p.classId, p.inv.gear)));
-/** What lessons and talents go by: the level, or in the second world the rank, which comes of deeds and not of gear. */
-export const schoolingOf = (p: PlayerEntity): number => (AT_HOME ? p.level : rankOf(p.self.xp));
-/** Hands have changed: the other weapon's abilities lie where this one's lay. */
+export const taughtTo = (p: PlayerEntity): Known => (AT_HOME ? p.skills ?? untaughtKnown(p.classId, p.level) : canDo(p));
+/** What lessons and talents go by: the level, or in the second world how many points he has had out of what he has done for the first time. */
+export const schoolingOf = (p: PlayerEntity): number => (AT_HOME ? p.level : pointsOf(p.front?.did));
+/** Hands have changed: the other weapon's abilities lie where this one's lay, as far as he has learned them. */
 function changeHands(p: PlayerEntity, before: Known, known: Known): void {
   const swaps = swapsBetween(kitKnown(p.classId, before), kitKnown(p.classId, known));
-  if (p.self.bar.some((e) => e !== null && Object.hasOwn(swaps, e))) p.self.bar = p.self.bar.map((e) => (e !== null && Object.hasOwn(swaps, e) ? swaps[e]! : e));
+  if (p.self.bar.some((e) => e !== null && Object.hasOwn(swaps, e))) p.self.bar = p.self.bar.map((e) => (e !== null && Object.hasOwn(swaps, e) ? known[swaps[e]!] ? swaps[e]! : null : e));
 }
 
 /** After anything about level, lessons or talents has changed: what they can do now, and where it lies on the bar. */
@@ -37,7 +38,7 @@ export function refreshBuild(p: PlayerEntity): void {
   p.build = plainBuild(p.classId, known, AT_HOME ? p.talents : withMarks(p.classId, withKnack(p.classId, known, p.talents, p.front?.mastery), p.self.marks));
   p.self.known = known;
   p.self.talents = p.talents;
-  if (p.front) p.self.mastery = p.front.mastery;
+  if (p.front) { p.self.mastery = p.front.mastery; p.self.did = p.front.did; }
   const bar = barAfter(p.self.bar, before, known);
   if (!sameBar(bar, p.self.bar)) p.self.bar = bar;
 }

@@ -1,6 +1,6 @@
 import { pathToFileURL } from 'node:url';
 import { CLASS_IDS, ENEMIES, TREES, enemyStats, fillTree, fullSet, hashString, mulberry32, talentPoints, taughtBy, treeOf, type ClassId, type EnemyId, type TreeId } from '@frontier/shared';
-import { crudeKit, deedsFor, lordScale, powerOf, strengthFor } from '@frontier/shared/frontline';
+import { crudeKit, lordScale, powerOf, strengthFor } from '@frontier/shared/frontline';
 import { recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { refreshBuild } from '../../packages/server/src/world/talents.ts';
@@ -20,7 +20,6 @@ const SOLO: Readonly<Record<ClassId, TreeId>> = { warrior: 'red_harvest', mage: 
 export interface Who { power: number; rank: number }
 function dress(s: SimPlayer, w: Who, seed: number, tree: TreeId = SOLO[s.p.classId]): void {
   const { p } = s, c = p.classId, role = treeOf(tree).role === 'tank' ? 'tank' as const : 'damage' as const;
-  p.self.xp = deedsFor(w.rank);
   // Pieces go by tens: whoever is between two of them wears some of each.
   if (w.power > 100) {
     const rng = mulberry32(hashString(`${c}${w.power}${seed}`)), lo = Math.floor(strengthFor(w.power)), part = strengthFor(w.power) - lo, uid = (q: string): string => `${q}${seed}`, a = fullSet(c, lo, 'uncommon', mulberry32(seed), uid, { role }), b = part > 0 ? fullSet(c, lo + 1, 'uncommon', mulberry32(seed), uid, { role }) : a, hands = rng() < part;

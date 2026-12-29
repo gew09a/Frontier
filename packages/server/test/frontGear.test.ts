@@ -6,7 +6,7 @@ afterAll(() => { if (before === undefined) delete process.env.WORLD; else proces
 
 import { CRAFT_NODES, OPEN_TRADES, PATTERN_LIST, cutsFor, hideOf, madeItem, scrapsOf, materialOf, patternOf, type MaterialDef, type PatternDef } from '@frontier/shared/crafts';
 import { ENEMIES, REGION_IDS, WORLD, addStats, compare, mulberry32, playerStats, regionAt, resolveAbility, resolveField, rollItem, wildGround, type ClassId, type EnemyDef, type ItemStats } from '@frontier/shared';
-import { FAMILY_OF, FRONT_HERDS, LAIR_MS, OLD_ONES, spanOf, whoIn, NO_ARMOURY, armouryText, betterIn, dressed, hoursIn, lay, used, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, deedsFor, gainOf, knowsLand, frontMaterial, kitFor, knownAt, materialsOf, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
+import { FAMILY_OF, WILD_KINDS, LAIR_MS, OLD_ONES, spanOf, whoIn, NO_ARMOURY, armouryText, betterIn, dressed, hoursIn, lay, used, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, gainOf, knowsLand, frontMaterial, kitFor, materialsOf, strengthOf } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { sample } from '../../../tests/bots/realmBalance.ts';
 import { layArms, runArms, takeUp } from '../src/world/frontline/gear/arms.ts';
@@ -27,9 +27,10 @@ import { frontSpoils } from '../src/world/frontline/gear/spoils.ts';
 import { createNpc } from '../src/sim/entities.ts';
 import { addEntity } from '../src/sim/zone.ts';
 import { giveSet } from '../src/dev/gearCommands.ts';
+import { school } from '../src/world/frontline/gear/dev.ts';
 import { dressForTheWar, gearOfToday } from '../src/world/frontline/gear/kit.ts';
 import { gearAction } from '../src/sim/combat/gear.ts';
-import { grantKillXp, grantXp, recalcStats, setDeeds } from '../src/sim/combat/progression.ts';
+import { grantKillXp, recalcStats } from '../src/sim/combat/progression.ts';
 
 const CLASSES3: readonly ClassId[] = ['warrior', 'mage', 'ranger'];
 const field = (kind = 'brute', level = 15, x = 0, z = 0) => {
@@ -56,11 +57,11 @@ describe('strength', () => {
       expect([c, both > 1.41 && both < 1.51, both]).toEqual([c, true, both]);
     }
   });
-  it('is not a matter of rank or of the number beside a name', () => {
+  it('is not a matter of what one has learned, or of the number beside a name', () => {
     const { gear } = crudeKit('ranger', () => 'x'), worn = Object.values(gear);
     expect(playerStats('ranger', 1, { gear: worn })).toEqual(playerStats('ranger', 19, { gear: worn }));
     const { a, s } = fighter('ranger'), was = { ...s.p.stats };
-    setDeeds(a.zone, s.p, deedsFor(20));
+    school(s.p, 99, 15);
     expect(s.p.stats).toEqual(was);
   });
 });
@@ -97,30 +98,9 @@ describe('what one makes', () => {
   });
 });
 
-describe('ranks', () => {
-  it('bring abilities and points: five or four at first, all of them at ten', () => {
-    for (const c of CLASSES3) {
-      expect(Object.keys(knownAt(c, 1)).length).toBe(c === 'warrior' ? 5 : 4);
-      expect(Object.keys(knownAt(c, 10)).length).toBe({ warrior: 13, mage: 12, ranger: 11 }[c]);
-    }
-    expect(talentPointsAt(1)).toBe(0);
-    expect(talentPointsAt(20)).toBe(15);
-    expect(rankOf(deedsFor(7) - 1)).toBe(6);
-  });
-  it('come of deeds, and are told', () => {
-    const { a, s } = fighter('mage');
-    grantXp(a.zone, s.p, 100, 'objective');
-    a.run(50);
-    expect(s.p.front?.deeds).toBe(100);
-    expect(s.p.build.known.arcane_blast).toBeDefined();
-    expect(a.events('level').map((e) => e.lvl)).toEqual([2]);
-    expect(a.events('learned').map((e) => e.abil)).toContain('arcane_blast');
-  });
-});
-
 describe('the great axe', () => {
   it('takes two buttons away and lays two others in their places', () => {
-    const { a, s } = fighter('warrior'), once = (): void => { const on = s.p.self.bar.filter((e) => e !== null); expect(new Set(on).size).toBe(on.length); }, at = s.p.self.bar.indexOf('shield_bash'), axe = s.p.inv.bag.find((i) => i.base === 'greataxe')!;
+    const { a, s } = fighter('warrior'); school(s.p, 99, 0); const once = (): void => { const on = s.p.self.bar.filter((e) => e !== null); expect(new Set(on).size).toBe(on.length); }, at = s.p.self.bar.indexOf('shield_bash'), axe = s.p.inv.bag.find((i) => i.base === 'greataxe')!;
     expect(at).toBeGreaterThanOrEqual(0);
     gearAction(a.zone, s.p, { t: 'equip', uid: axe.uid });
     expect(kitFor('warrior', s.p.inv.gear)).toBe('greataxe');
@@ -150,7 +130,7 @@ describe('the great axe', () => {
 });
 
 describe('orb and crossbow', () => {
-  const arm = (c: ClassId, base: string, far: number) => { const f = fighter(c, 0, far); gearAction(f.a.zone, f.s.p, { t: 'equip', uid: f.s.p.inv.bag.find((i) => i.base === base)!.uid }); f.e.stats = { ...f.e.stats, maxHp: 1e6 }; f.e.hp = 1e6; f.s.p.god = true; setDeeds(f.a.zone, f.s.p, deedsFor(10)); f.a.run(100); return f; };
+  const arm = (c: ClassId, base: string, far: number) => { const f = fighter(c, 0, far); gearAction(f.a.zone, f.s.p, { t: 'equip', uid: f.s.p.inv.bag.find((i) => i.base === base)!.uid }); f.e.stats = { ...f.e.stats, maxHp: 1e6 }; f.e.hp = 1e6; f.s.p.god = true; school(f.s.p, 99, 9); f.a.run(100); return f; };
   it('the orb throws while its mage walks, and its moon falls on those who stay', () => {
     const { a, s, e } = arm('mage', 'orb', 12), at = s.p.move.x;
     expect(kitFor('mage', s.p.inv.gear)).toBe('orb');
@@ -284,12 +264,11 @@ describe('making', () => {
     const f = fighter('warrior', 0, 40), { a, s } = f, station = { id: 'front:test', zone: 'continent' as const, trade: 'smith' as const, name: 'Bench', verb: 'Work', x: s.p.move.x, z: s.p.move.z + 1, yaw: 0, ...(plain ? { plain: true as const } : {}) };
     const e = createNpc(a.zone.nextId(), 'station', 'Bench', null, station.x, station.z, 0, a.zone.collision, { craft: { station } });
     addEntity(a.zone, e);
-    setDeeds(a.zone, s.p, deedsFor(6));
     s.p.inv = { ...s.p.inv, goods: Object.fromEntries(FRONT_MATERIALS.map((m) => [m.id, 40])) };
     const make = (pattern: string, of: string): string => { s.messages.length = 0; craftAction(a.zone, s.p, { t: 'craft', do: 'make', npc: e.id, trade: 'smith', pattern, of, cut: 'quarry' } as never, a.now); a.run(4000); return s.messages.flatMap((m) => (m.t === 'notice' && m.kind === 'error' ? [m.text] : [])).join(); };
     return { ...f, e, make };
   };
-  it('goes by rank, one bench for every trade, and the material is the strength', () => {
+  it('asks for the stuff alone, one bench for every trade, and the material is the strength', () => {
     const { s, make } = bench(true);
     expect(s.p.crafts.now).toEqual(OPEN_TRADES);
     expect(make('smith:greataxe', 'bellows_iron')).toBe('');
@@ -301,7 +280,14 @@ describe('making', () => {
     // Not yet, and not here.
     expect(make('smith:sword', 'gate_iron')).toMatch(/workshop/);
   });
-  it('wants a rank for the better stuff, in a workshop too', () => { const { make } = bench(false); expect(make('smith:sword', 'gate_iron')).toMatch(/better hand|wants/); void finishCraft; });
+  it('gets better at a stuff: whoever has made three different things of it makes everything of it one strength better', () => {
+    const { s, make } = bench(false), last = () => s.p.inv.bag.at(-1)!;
+    for (const pat of ['smith:sword', 'smith:dagger', 'smith:ring']) { expect(make(pat, 'gate_iron')).toBe(''); expect(last().ilvl).toBe(17); }
+    s.p.inv = { ...s.p.inv, goods: Object.fromEntries(FRONT_MATERIALS.map((m) => [m.id, 40])) };
+    expect(make('smith:ring', 'gate_iron')).toBe(''); expect(last().ilvl).toBe(18);
+    // Of another stuff he knows nothing yet.
+    expect(make('smith:ring', 'bellows_iron')).toBe(''); expect(last().ilvl).toBe(15); void finishCraft;
+  });
   it('has something of every step lying in countries that are there', () => {
     for (const m of FRONT_MATERIALS) { expect(materialOf(m.id)).toBe(m); if (m.region) { expect(REGION_IDS).toContain(m.region); expect(CRAFT_NODES.filter((n) => n.material === m).length).toBeGreaterThan(m.needs === STEP_RANKS[3] ? 3 : 11); } }
   });
@@ -389,13 +375,14 @@ describe('wear', () => {
 
 describe('beasts', () => {
   it('stand in every land as its list says, wear its hides, and are no deed of war', () => {
-    for (const b of [...FRONT_HERDS, ...OLD_ONES]) { const d = ENEMIES[b.enemy]; expect(d, b.enemy).toBeDefined(); expect(hideOf(d, 15), b.enemy).not.toBeNull(); expect(armsOf(d), b.enemy).toBeNull(); }
-    for (const g of LAND_GOODS) for (const c of g.countries) { expect(g.beasts.some((b) => b.in.includes(c)), c).toBe(true); expect(g.old.some((o) => o.in === c), c).toBe(true); }
-    expect(hideOf(ENEMIES[FRONT_HERDS[0]!.enemy], 12, 'f_strand')).toMatchObject({ id: 'grass_hide' });
+    const herds = WILD_KINDS.filter((k) => k.way === 'herd');
+    for (const b of [...herds, ...OLD_ONES]) { const d = ENEMIES[b.enemy]; expect(d, b.enemy).toBeDefined(); expect(hideOf(d, 15), b.enemy).not.toBeNull(); expect(armsOf(d), b.enemy).toBeNull(); }
+    for (const g of LAND_GOODS) for (const c of g.countries) { expect(g.old.some((o) => o.in === c), c).toBe(true); }
+    expect(hideOf(ENEMIES[herds[0]!.enemy], 12, 'f_strand')).toMatchObject({ id: 'grass_hide' });
     expect(hideOf(ENEMIES[OLD_ONES[0]!.enemy], 14, 'f_strand')).toEqual({ id: 'horned_hide', n: 4 });
-    const { a, s, e } = fighter('ranger'), wild = { ...e, def: ENEMIES[FRONT_HERDS[0]!.enemy] } as typeof e;
+    const { a, s, e } = fighter('ranger'), wild = { ...e, def: ENEMIES[herds[0]!.enemy] } as typeof e;
     for (let i = 0; i < 50; i++) expect(frontSpoils(wild, s.p, a.zone.rng)).toEqual({ items: [], goods: {} });
-    grantKillXp(a.zone, wild, [s.p]); expect(s.p.front!.deeds).toBe(2);
+    grantKillXp(a.zone, wild, [s.p]); expect(s.p.front!.did).toEqual({ beast: 1 });
   });
   it('and the old ones each have a place where one can stand, away from the ways, for a while', () => {
     const zone = { life: { sources: [], cells: new Map(), hooks: [] }, now: 0 } as never;

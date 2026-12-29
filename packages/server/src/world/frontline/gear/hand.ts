@@ -1,9 +1,4 @@
-import { OPEN_TRADES, pointsFor, type CraftState } from '@frontier/shared/crafts';
-import { rankOf } from '@frontier/shared/frontline';
+import { OPEN_TRADES, type CraftState } from '@frontier/shared/crafts';
 
-/** Over there everybody has a hand in every trade, and it is as good as his rank: what he has done has taught him what things are for. */
-export function craftsOfRank(s: CraftState, deeds: number): CraftState {
-  const points = pointsFor(rankOf(deeds));
-  if (s.now.length === OPEN_TRADES.length && OPEN_TRADES.every((t) => s.trades[t] === points)) return s;
-  return { ...s, now: OPEN_TRADES, trades: Object.fromEntries(OPEN_TRADES.map((t) => [t, points])) };
-}
+/** Over there everybody has a hand in every trade. How well he makes a thing goes by how much of that stuff he has worked (shared/src/crafts/make.ts, `handFor`); of points nothing is kept. */
+export const everyTrade = (s: CraftState): CraftState => (s.now.length === OPEN_TRADES.length && Object.keys(s.trades).length === 0 ? s : { ...s, now: OPEN_TRADES, trades: {} });

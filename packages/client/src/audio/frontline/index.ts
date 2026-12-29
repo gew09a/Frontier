@@ -10,6 +10,7 @@ import { cuesOf, type Cue } from './news.ts';
 import { createPlaces } from './places.ts';
 import { createRoad } from './road.ts';
 import { bellOf, downTheRoad } from './sites.ts';
+import { createGates } from './gates.ts';
 import { createTorn } from './torn.ts';
 
 addSounds(FRONT_BANK);
@@ -69,7 +70,7 @@ export function createFrontAudio(ctx: GameContext, mix: Mixer, o: { /** Have it 
       return true;
     },
   };
-  const { say, later } = stage, road = createRoad(stage), hands = createHands(stage), torn = createTorn(stage), places = createPlaces(stage);
+  const { say, later } = stage, road = createRoad(stage), hands = createHands(stage), torn = createTorn(stage), gates = createGates(stage), places = createPlaces(stage);
 
   /** From the nearest of our places round about, each when the sound has got there and back. */
   const answered = (x: number, z: number, n: number, but: NodeId | null, wait: number): void => {
@@ -178,7 +179,7 @@ export function createFrontAudio(ctx: GameContext, mix: Mixer, o: { /** Have it 
       drums(f, t);
       road.update(f, t);
       hands.update(f);
-      torn.update(state.trouble);
+      torn.update(); gates.update(state.trouble);
       places.update(f);
     },
     dispose() { for (const off of offs) off(); queue = []; },

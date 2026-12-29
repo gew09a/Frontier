@@ -123,10 +123,10 @@ describe('the plain master', () => {
     g.played(60, 30); expect(m.f.advise(t(), luck)).toMatchObject({ order: { type: 'rumour', bounty: { for: 'escort' } } });
   });
   it('pays a bounty once to everybody, also after a restart, and tells the desk nothing of whom', () => {
-    const g = game(1), p = [...g.zone.players.values()][0]!, id = g.propose({ type: 'rumour', node: g.one.id, text: 'They pay for camps.', bounty: { for: 'camp', deeds: 40, hours: 3 } }), pay = (): void => { for (const tell of m.war.ON_DEED) tell(g.zone, p, 'camp', g.one.id); };
-    expect(g.yes(id).ok).toBe(true); const was = p.front!.deeds; pay(); const once = p.front!.deeds; expect(once).toBeGreaterThan(was); pay(); expect(p.front!.deeds).toBe(once);
+    const g = game(1), p = [...g.zone.players.values()][0]!, id = g.propose({ type: 'rumour', node: g.one.id, text: 'They pay for camps.', bounty: { for: 'camp', pieces: 8, hours: 3 } }), pay = (): void => { for (const tell of m.war.ON_DEED) tell(g.zone, p, 'camp', g.one.id); };
+    expect(g.yes(id).ok).toBe(true); const has = (): number => Object.values(p.inv.goods).reduce<number>((n, k) => n + (k ?? 0), 0), was = has(); pay(); const once = has(); expect(once).toBeGreaterThan(was); pay(); expect(has()).toBe(once);
     const back = m.o.orderRecordSchema.parse(JSON.parse(JSON.stringify(g.record(id)))); expect(back.paid).toHaveLength(1);
-    g.k.c.orders.splice(0, g.k.c.orders.length, back); pay(); expect(p.front!.deeds).toBe(once);
+    g.k.c.orders.splice(0, g.k.c.orders.length, back); pay(); expect(has()).toBe(once);
     const seen = g.ask({ do: 'look' }); expect(seen.ok && JSON.stringify(seen.view).includes('paid')).toBe(false);
   });
   it('writes down what comes back from the database, and leaves out what he cannot read', () => {

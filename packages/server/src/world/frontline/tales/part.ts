@@ -1,5 +1,5 @@
 import { CELL_M, INVENTORY_SIZE, PEOPLE, TALES, enderOf, goalCountOf, resolveCollisions, taleGifts } from '@frontier/shared';
-import { CAMP_FOLK, FRONT_PEOPLE, FRONT_PLAN, RARES, forgeSpot, frontNow, isOver, isThere, nodeOf, shownBy, spotOf, tellFront, wireConvoys, type NodeId } from '@frontier/shared/frontline';
+import { CAMP_FOLK, FRONT_MATERIALS, FRONT_PEOPLE, FRONT_PLAN, OLD_ONES, RARES, forgeSpot, frontNow, isOver, isThere, nodeOf, shownBy, spotOf, tellFront, wireConvoys, type NodeId } from '@frontier/shared/frontline';
 import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';
 import { addLife, stir, type CellFigure } from '../../../sim/regions.ts';
 import type { Zone } from '../../../sim/zone.ts';
@@ -9,7 +9,9 @@ import { onActivity } from '../../realm/activity.ts';
 import { advance, creditPlaces, findTale, isReady, openGoals, payTale, taleMark } from '../../vale/tales.ts';
 import { HERD_AT, NOW_AT } from '../../vale/whereNow.ts';
 import type { FrontPart } from '../settle.ts';
-import { herdFor, whereOld } from '../gear/wild.ts';
+import { ON_DID } from '../gear/heard.ts';
+import { whereOld } from '../gear/wild.ts';
+import { herdFor } from '../wild/life.ts';
 import { ON_HALL } from '../halls/state.ts';
 import { hadCache } from '../incidents/caches.ts';
 import { ON_TROUBLE } from '../incidents/state.ts';
@@ -59,8 +61,10 @@ ON_DEED.push((_zone, p, deed, node) => {
 });
 // Whoever has cleared a hall is still inside, and hears of it there.
 ON_HALL.push((_zone, p, hall) => { for (const { tale, i, goal } of openGoals(p, 'war')) if (goal.act === 'hall' && goal.hall === hall) advance(p, tale.id, i); });
-// A tear is shut, a den empty: whoever had a hand in it and has been asked for it.
+// A war gate is down, a den empty: whoever had a hand in it and has been asked for it.
 ON_TROUBLE.push((_zone, p, _kind, _stage, place) => { for (const { tale, i, goal } of openGoals(p, 'war')) if (goal.act === 'trouble' && goal.wild === place) advance(p, tale.id, i); });
+// Whatever is counted of what he does: whoever teaches something asks for so much of it.
+ON_DID.push((_zone, p, what, _which, times) => { for (const { tale, i, goal } of openGoals(p, 'war')) if (goal.act === 'did' && goal.what === what) for (let n = 0; n < times; n++) advance(p, tale.id, i); });
 /** Metres from a bench at which one is still at work there. */
 const AT_BENCH_M = 6;
 ON_MADE.push((zone, p) => {
@@ -85,6 +89,14 @@ const isMarked = (p: PlayerEntity): boolean => p.inv.bag.some((o) => o.mark) || 
 // The old beasts are somewhere else every hour, and whoever is sent after one is told where.
 NOW_AT.push((zone, g) => { const at = zone.front && g.t === 'kill' && g.enemies.length === 1 ? whereOld(zone, g.enemies[0]!) : null; return at && { x: at.x, z: at.z, r: LAIR_M }; });
 const LAIR_M = 24;
+// And whoever is sent after beasts of whatever kind, to the nearest of them.
+NOW_AT.push((zone, g, from) => {
+  if (!zone.front || g.t !== 'war' || g.act !== 'did') return null;
+  if (g.what === 'beast') return herdFor(HIDES, from.x, from.z, 0);
+  const all = g.what === 'old' ? OLD_ONES.flatMap((o) => whereOld(zone, o.enemy) ?? []) : [], near = all.sort((a, b) => Math.hypot(a.x - from.x, a.z - from.z) - Math.hypot(b.x - from.x, b.z - from.z))[0];
+  return near ? { x: Math.round(near.x), z: Math.round(near.z), r: LAIR_M } : null;
+});
+const HIDES = FRONT_MATERIALS.filter((m) => m.family === 'hide').map((m) => m.id);
 // No beast lives in a place of the war, ours or theirs, and that is where every quest for hides would have led.
 HERD_AT.push((zone, of, x, z, beyond) => (zone.front ? herdFor(of, x, z, beyond) : null));
 // What was handed over goes into the stores of the place.

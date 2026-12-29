@@ -4,6 +4,7 @@ import { div, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { lessonRows } from '../logic/lessons.ts';
 import { junkOf } from '../logic/money.ts';
+import { drawLesson } from '../frontline/lesson.ts';
 import { countText, gainWords, isErrand, openLine, taleStatus, waitWords, type TaleStatus } from '../logic/tales.ts';
 import { waitText } from '../logic/quests.ts';
 import { canAct, BAG_FULL, favourite, firstPage, goOn, handInWords, hasHall, paragraphs, SERVICE_TEXT, talkRows, type TalkRow } from '../logic/talk.ts';
@@ -141,7 +142,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
 
     const pay = div('offers__pay', keep);
     div('offers__label', pay, 'Reward');
-    div('offers__coin', pay, gainWords(d.rewards.xp));
+    if (AT_HOME) div('offers__coin', pay, gainWords(d.rewards.xp)); else drawLesson(ui, pay, d);
     if (d.rewards.coins) coinRow(pay, d.rewards.coins, 'offers__coin');
     const offered = taleGifts(d, c), goods = Object.entries(d.rewards.goods ?? {});
     if (giftOf !== d.id) { giftOf = d.id; gift = bestOf(offered); }
