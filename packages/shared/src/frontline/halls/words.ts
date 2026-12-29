@@ -1,17 +1,17 @@
 import type { Loud } from '../news.ts';
 import { isNode, nodeOf } from '../theatre.ts';
-import type { FrontPlan } from '../types.ts';
+import type { FrontPlan, NodeId } from '../types.ts';
 import { hallById } from './list.ts';
 import { HALL } from './tuning.ts';
 import type { Gift, HallDef, HallNews } from './types.ts';
 import type { WireHall } from './wire.ts';
 
 /** What one reads of a hall: at its door, on the map, on a board and in the news. By what it does for them, so that a further hall needs no words here. */
-interface Said { /** While it stands. */ does: (whom: string) => string; /** Nobody at work in it. */ cold: string; /** What it means for those out there. */ lacks: (whom: string) => string; warm: string; broken: (whom: string) => string }
+interface Said { /** Of a place that has it. */ has: string;  /** While it stands. */ does: (whom: string) => string; /** Nobody at work in it. */ cold: string; /** What it means for those out there. */ lacks: (whom: string) => string; warm: string; broken: (whom: string) => string }
 const SAID: Readonly<Record<Gift, Said>> = {
-  feeds: { does: (w) => `It feeds ${w}: more men in every camp`, cold: 'Nobody is weighing anything', lacks: (w) => `They go hungry at ${w}`, warm: 'They are weighing sacks again', broken: (w) => `Nobody at ${w} will ever eat out of it again` },
-  arms: { does: (w) => `It arms ${w}: better men in every camp`, cold: 'The fire is out', lacks: (w) => `Nobody mends an axe for ${w}`, warm: 'There is smoke again', broken: (w) => `No more iron for ${w}` },
-  mends: { does: (w) => `It mends the men of ${w}: some get up again`, cold: 'The light is out', lacks: (w) => `Whoever falls at ${w} stays down`, warm: 'There is a light again', broken: (w) => `Whoever falls at ${w} stays down for good` },
+  feeds: { has: 'fed from', does: (w) => `It feeds ${w}: more men in every camp`, cold: 'Nobody is weighing anything', lacks: (w) => `They go hungry at ${w}`, warm: 'They are weighing sacks again', broken: (w) => `Nobody at ${w} will ever eat out of it again` },
+  arms: { has: 'armed from', does: (w) => `It arms ${w}: better men in every camp`, cold: 'The fire is out', lacks: (w) => `Nobody mends an axe for ${w}`, warm: 'There is smoke again', broken: (w) => `No more iron for ${w}` },
+  mends: { has: 'mended in', does: (w) => `It mends the men of ${w}: some get up again`, cold: 'The light is out', lacks: (w) => `Whoever falls at ${w} stays down`, warm: 'There is a light again', broken: (w) => `Whoever falls at ${w} stays down for good` },
 };
 const list = (l: readonly string[]): string => (l.length < 2 ? l[0] ?? 'nobody' : `${l.slice(0, -1).join(', ')} and ${l.at(-1)!}`);
 /** A name in the middle of a sentence. */
@@ -27,6 +27,11 @@ export function hallBoard(plan: FrontPlan, w: WireHall, left = w.cold ?? 0): { n
   if (w.broken) return { name: h.name, line: 'It was theirs. Now somebody else is in there', bar: null };
   const count = `${w.done} of ${w.of} clears to break it for good`;
   return { name: h.name, line: left > 0 ? `${s.cold}, for ${forHow(left)}. ${count}` : `${s.does(servedBy(plan, h))}. ${count}`, bar: w.done / w.of };
+}
+/** What a place of theirs has of the halls just now, for whoever wonders why there are so many of them. Null: nothing. */
+export function helpFor(all: readonly WireHall[], node: NodeId): string | null {
+  const by = all.flatMap((w) => { const h = hallById(w.id); return h && !w.broken && !w.cold && h.serves.includes(node) ? [`${SAID[h.gift].has} ${the(h.name)}`] : []; });
+  return by.length ? `They are ${list(by)}` : null;
 }
 /** Null: nobody needs to be told. */
 export function sayHall(plan: FrontPlan, n: HallNews): { text: string; loud: Loud; bad?: true } | null {
