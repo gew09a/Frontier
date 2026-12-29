@@ -1,0 +1,28 @@
+import { contSlope, resolveCollisions, waterAt } from '@frontier/shared';
+import type { Zone } from '../../../sim/zone.ts';
+
+/** They stand in squads, and a squad is what a group of ours takes at once: so many metres between two of them that the next one minds its own business. */
+const APART_M = 15, NEARER_M = 11.5, FLAT = 0.42;
+export interface SquadSpot { x: number; z: number; yaw: number }
+/** Sizes of the squads that `men` make: as even as it goes, never fewer than the least. */
+export function squadsOf(men: number, [least, most]: readonly [number, number]): number[] { if (men < 1) return []; const n = Math.max(1, Math.round(men / ((least + most) / 2))), out = Array.from({ length: n }, (_, i) => Math.floor(men / n) + (i < men % n ? 1 : 0)); return out; }
+/** Which squad somebody is in by his number, and the how manieth of it. */
+export function inSquad(sizes: readonly number[], k: number): { squad: number; at: number } { let squad = 0, at = k; while (squad < sizes.length - 1 && at >= sizes[squad]!) at -= sizes[squad++]!; return { squad, at }; }
+
+const stands = (zone: Zone, x: number, z: number, h: number): boolean => { const at = resolveCollisions(zone.collision, x, z, 0.9); return Math.hypot(at.x - x, at.z - z) < 0.4 && contSlope(x, z, 3) < FLAT && !waterAt(x, z) && Math.abs(zone.collision.height(x, z) - h) < 9; };
+/** Room for `n` squads round there, out from the middle in a spiral and apart from each other and from `taken`; the last resort is a little closer together. They look at `from`, where we come from. */
+export function squadSpots(zone: Zone, c: { x: number; z: number; r: number }, n: number, from: { x: number; z: number }, taken: SquadSpot[] = [], hollow = 0): SquadSpot[] {
+  const out: SquadSpot[] = [], h = zone.collision.height(c.x, c.z);
+  for (const apart of [APART_M, NEARER_M, 8]) for (let i = 0; i < 170 && out.length < n; i++) {
+    const d = hollow + Math.sqrt(i / 170) * (c.r * (apart === APART_M ? 1 : 1.25) - hollow), a = i * 2.399963, x = c.x + Math.sin(a) * d, z = c.z + Math.cos(a) * d;
+    if ([...out, ...taken].some((q) => Math.hypot(q.x - x, q.z - z) < apart) || !stands(zone, x, z, h)) continue;
+    out.push({ x, z, yaw: Math.atan2(from.x - x, from.z - z) });
+  }
+  return out;
+}
+/** Where the `at`-th of `of` stands: in a loose half ring, the first in front. */
+export function placeIn(s: SquadSpot, at: number, of: number): { x: number; z: number } {
+  if (at === 0) return { x: s.x + Math.sin(s.yaw) * 1.6, z: s.z + Math.cos(s.yaw) * 1.6 };
+  const a = s.yaw + Math.PI + (at - of / 2) * (4.4 / Math.max(3, of - 1)), r = 1.5 + (at % 3) * 0.95 + (of > 8 ? 0.7 : 0);
+  return { x: s.x + Math.sin(a) * r, z: s.z + Math.cos(a) * r };
+}

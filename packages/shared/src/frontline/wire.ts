@@ -5,8 +5,9 @@ import { wireStreet, type WireStreet } from './places/streets.ts';
 import type { Ready } from './places/types.ts';
 import type { Armoury } from './gear/armoury.ts';
 import type { WireSquad } from './horn.ts';
-import { stillStand, whyInside } from './rules.ts';
-import type { War } from './state.ts';
+import { enginesFor, isAssault, lastsAt, whyInside, type Why } from './rules.ts';
+import { WAR } from './tuning.ts';
+import { isOurs, type War } from './state.ts';
 import { idsOf } from './theatre.ts';
 import type { ConvoyKind, FrontPlan, Good, Growth, LandId, LandMode, NodeId, NodeState, Phase, PlotKind } from './types.ts';
 
@@ -15,8 +16,9 @@ export interface WireNode {
   id: NodeId; phase: Phase; cap: 'hidden' | 'out' | 'dead';
   /** Of theirs in each outer camp, and how many there are when it is whole. */ camps: readonly number[]; full: number;
   /** How many of these, the last ones, are parts of a war camp that has been pitched there since. */ parts?: number;
-  /** Why whoever commands there would not come out although his camps were down, and how many would still have to fall. */ inside?: 'fed' | 'rams' | 'men' | 'ward' | 'streets'; stand?: number; /** Of a town: the way through it (places/streets.ts). */ street?: WireStreet;
-  tier: Tier; /** While it is theirs: how awake (places/types.ts). */ rdy?: Ready; gar: number; gro: Growth; goods: Partial<Record<Good, number>>; /** Spare gear in store for its soldiers, in tenths of an hour. */ arm?: Armoury; plots: Partial<Record<PlotKind, number>>;
+  /** Those within, quarter by quarter (places/quarters.ts), and which of them still have their officer. */ quarters?: readonly number[]; boss?: readonly boolean[]; /** Somebody of ours is about, or was until just now: what falls stays down. */ hot?: true; /** Our siege camp before it: goods, what it takes, how far it is built (in twentieths), rams that stand there and are wanted, and how far the next one is. */ siege?: { goods: number; need: number; built: number; rams: number; of: number; next: number; from: NodeId };
+  /** Why whoever commands there does not come out. */ inside?: Why; /** Of a town: the way through it (places/streets.ts). */ street?: WireStreet;
+  tier: Tier; /** While it is theirs: how awake (places/types.ts). */ rdy?: Ready; gar: number; /** Of ours: its stores last less than a day. */ low?: true; gro: Growth; goods: Partial<Record<Good, number>>; /** Spare gear in store for its soldiers, in tenths of an hour. */ arm?: Armoury; plots: Partial<Record<PlotKind, number>>;
   /** Ours, and somebody has come for it. */ keeping?: true;
   /** Round the banner: which wave, how many of theirs are left, how firm it stands (in twentieths), and ms until the next wave. */ fight?: { planted: boolean; wave: number; of: number; men: number; hold: number; next: number };
   /** Wagons for it: where they are loaded, how far (in fiftieths), ms that will still take, and which convoy it is once they roll. */ load?: { from: NodeId; done: number; ms: number; convoy: number | null };
@@ -25,9 +27,13 @@ export interface WireNode {
 export interface WireConvoy { id: number; kind: ConvoyKind; ours: boolean; from: NodeId; via: readonly NodeId[]; /** Metres along the present way, and m/s; 0: they stand. */ at: number; mps: number; men: number; /** Somebody has come out of the bushes. */ beset?: true; /** Theirs: they come to fight. */ hostile?: true; hurt?: number }
 /** A land as a whole. */
 export interface WireLand { id: LandId; mode: LandMode; /** 0 to 100. */ alert: number; /** Its main place is ours. */ won?: true }
+/** A picket (war/pickets.ts). `men`: of theirs who stand there, or have come for one of ours; `hold`: in twentieths. */
+export interface WirePicket { id: string; by: 'them' | 'ours' | 'none'; men: number; hold?: number }
 export type FrontServerMsg =
   /** `full`: every node of every land, when somebody comes in; then those that have changed. The lands are always all of them. */
-  | { t: 'front'; full: boolean; nodes: WireNode[]; lands: WireLand[] }
+  | { t: 'front'; full: boolean; nodes: WireNode[]; lands: WireLand[]; /** The same: all of them, then those that have changed. */ pickets?: WirePicket[] }
+  /** What he has done for a place of theirs since we came to it. */
+  | { t: 'share'; node: NodeId; men: number; goods: number }
   /** Always all of them. */
   | { t: 'convoys'; list: WireConvoy[] }
   /** Those who march with him to whom it is sent, and ms until he may blow the horn again. */
@@ -41,11 +47,12 @@ const part = (v: number): number => Math.floor(v * 50 + 1e-6) / 50;
 const whole = <K extends string>(m: Partial<Record<K, number>>, f: (v: number) => number): Partial<Record<K, number>> => Object.fromEntries(Object.entries(m).flatMap(([k, v]) => { const n = f(v as number); return n > 0 ? [[k, n]] : []; })) as Partial<Record<K, number>>;
 
 export function wireNode(plan: FrontPlan, w: War, id: NodeId): WireNode {
-  const n = w.nodes[id], c = n.contest, l = n.loading, inside = n.phase === 'enemy' && n.captain === 'hidden' ? whyInside(plan, w, id) : null, stand = inside ? stillStand(plan, w, id) : 0, yard = Math.max(-1, ...idsOf(plan).map((o) => { const q = w.nodes[o].loading; return q && q.from === id && q.convoy === null ? part(q.done) : -1; }));
+  const n = w.nodes[id], c = n.contest, l = n.loading, inside = n.phase === 'enemy' && n.captain === 'hidden' ? whyInside(plan, w, id) : null, b = n.phase === 'enemy' ? n.before : undefined, yard = Math.max(-1, ...idsOf(plan).map((o) => { const q = w.nodes[o].loading; return q && q.from === id && q.convoy === null ? part(q.done) : -1; }));
   return {
     id, phase: n.phase, cap: n.captain, camps: n.camps.map((q) => Math.ceil(q.men)), full: n.camps[0]?.full ?? 0, ...(partsOf(plan, id, n) ? { parts: partsOf(plan, id, n) } : {}), tier: tierAt(plan, w, id), ...(n.ready ? { rdy: n.ready } : {}), gar: Math.ceil(n.garrison - 1e-6), gro: n.growth, goods: whole(n.goods, Math.floor), plots: whole(n.plots, part),
     ...(n.armoury && Object.values(n.armoury).some((h) => h! >= 0.1) ? { arm: whole(n.armoury, (h) => Math.floor(h * 10) / 10) } : {}),
-    ...(n.phase === 'enemy' && n.siege ? { street: wireStreet(n)! } : {}), ...(inside ? { inside } : {}), ...(stand > 0 ? { stand } : {}),
+    ...(n.phase === 'enemy' && n.siege ? { street: wireStreet(n)! } : {}), ...(inside ? { inside } : {}), ...(n.phase === 'enemy' && n.quarters.length ? { quarters: n.quarters.map((q) => Math.ceil(q.men)), boss: n.quarters.map((q) => q.officer === true) } : {}), ...(n.phase === 'enemy' && isAssault(n, w.now) && w.now > WAR.place.holds ? { hot: true as const } : {}),
+    ...(b ? { siege: { goods: Math.floor(b.given), need: b.need, built: at(b.built, 0.05), rams: b.engines, of: enginesFor(plan, id), next: at(b.making, 0.1), from: b.from } } : {}), ...(isOurs(n) && lastsAt(plan, n, id) < WAR.goods.low ? { low: true as const } : {}),
     ...(c?.why === 'keeping' ? { keeping: true as const } : {}),
     ...(c ? { fight: { planted: c.planted, wave: c.wave, of: c.of, men: Math.ceil(c.left), hold: at(c.hold, 0.05), next: Math.max(0, Math.round(c.nextAt - w.now)) } } : {}),
     ...(l ? { load: { from: l.from, done: part(l.done), ms: n.until === null ? 0 : Math.max(0, Math.round(n.until - w.now)), convoy: l.convoy } } : {}),
@@ -58,6 +65,8 @@ export const gist = (n: WireNode): string => JSON.stringify({ ...n, fight: n.fig
 export const wireConvoys = (w: War): WireConvoy[] => w.convoys.map((c) => ({
   id: c.id, kind: c.kind, ours: c.ours, from: c.from, via: c.via, at: Math.round(c.at), mps: c.halted ? 0 : c.mps, men: Math.ceil(c.ours ? c.guard : c.count), ...(c.ambush?.out ? { beset: true as const } : {}), ...(c.hostile ? { hostile: true as const } : {}), ...(c.hurt > 0 ? { hurt: at(c.hurt, 0.05) } : {}),
 }));
+
+export const wirePickets = (w: War): WirePicket[] => Object.entries(w.pickets).map(([id, p]) => ({ id, by: p.by, men: Math.ceil(p.fight ? p.fight.left : p.men), ...(p.fight ? { hold: at(p.fight.hold, 0.05) } : {}) }));
 
 /** What layouts want to know. A place of ours that is attacked still stands; a banner that has not been planted yet does not. */
 export function seenOf(n: WireNode): { state: NodeState; more: LayoutMore } {

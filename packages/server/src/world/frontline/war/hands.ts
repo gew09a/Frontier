@@ -1,6 +1,6 @@
 import { WORLD_ABILITIES, type AbilityDef, type FrontClientMsg, type InteractMeta } from '@frontier/shared';
 import { MATERIALS } from '@frontier/shared/crafts';
-import { BUILD_MS, DEEDS, WAR, goodFrom, hoursIn, isOurs, mainGate, nextPlot, nodeOf, ringAt, total, whyNotPlant, type NodeDef, type NodeId, type PlotKind } from '@frontier/shared/frontline';
+import { BUILD_MS, DEEDS, WAR, goodFrom, roomAt, whyNotCamp, hoursIn, isOurs, mainGate, nextPlot, nodeOf, ringAt, total, whyNotPlant, type NodeDef, type NodeId, type PlotKind } from '@frontier/shared/frontline';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { grantXp } from '../../../sim/combat/progression.ts';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
@@ -11,7 +11,8 @@ import { inReach } from '../../questGiver.ts';
 import { takeSpare } from '../gear/spare.ts';
 import { dressSoldiers } from './barracks.ts';
 import { blowHorn } from './horn.ts';
-import { ON_DEED, act, type FrontDeed } from './run.ts';
+import { picketWhy } from './pickets.ts';
+import { ON_DEED, act, share, type FrontDeed } from './run.ts';
 import { SOLDIERS_SAY } from './sayings.ts';
 import { getUp } from './soldiers.ts';
 import { seeTo, thingOf } from './streets.ts';
@@ -32,13 +33,16 @@ function workAt(f: FrontWar, e: NpcEntity, r: Role): { why: string | null; def: 
     case 'plot': { const k = nextPlot(n.plots); return { why: k === null ? 'Everything stands already.' : WAR.plots[k].goods > 0 && total(n.goods) < 1 ? 'There is nothing left to build with. Bring something, or wait for a wagon.' : null, def: WORLD_ABILITIES.use_front_build, prompt: k ? `Lend a hand with ${PLOT_WORDS[k]}` : '' }; }
     case 'soldier': return e.state === 'dead' ? { why: null, def: WORLD_ABILITIES.use_front_help, prompt: 'Get him on his feet' } : null;
     case 'street': { const t = thingOf(f, r.node, r.key); return t ? { why: null, def: WORLD_ABILITIES[THING_WORK[t.key]], prompt: t.prompt } : null; }
+    // A picket that has fallen: some of ours stay. The ground before a place of theirs, and our camp there.
+    case 'picket': return { why: picketWhy(f, r.key), def: WORLD_ABILITIES.use_front_banner, prompt: 'Leave four of ours here' };
+    case 'siege': { const b = n.before; return !b ? { why: whyNotCamp(f.plan, f.war, r.node), def: WORLD_ABILITIES.use_front_build, prompt: 'Mark out our siege camp' } : b.built < 1 && b.given / b.need > b.built + 1e-6 ? { why: null, def: WORLD_ABILITIES.use_front_build, prompt: 'Lend a hand with the siege camp' } : null; }
     case 'wreck': return { why: (f.wrecks.get(e.id)?.n ?? 0) > 0 ? null : 'There is nothing left in it.', def: WORLD_ABILITIES.use_front_load, prompt: 'Save what is left' };
     default: return null;
   }
 }
 const THING_WORK = { pitch: 'use_front_tip', beacon: 'use_host_fire', bell: 'use_front_cut', store: 'use_front_burn' } as const;
 /** Whom one brings things to: the yard master, the stores and the barracks of a place of ours that nobody is fighting for. */
-const takesThings = (f: FrontWar, r: Role): boolean => (r.job === 'yard' || r.job === 'stores' || r.job === 'barracks') && isOurs(f.war.nodes[r.node]) && f.war.nodes[r.node].phase !== 'contested';
+const takesThings = (f: FrontWar, r: Role): boolean => { const n = f.war.nodes[r.node]; return r.job === 'siege' ? n.before !== undefined && n.before.given < n.before.need : (r.job === 'yard' || r.job === 'stores' || r.job === 'barracks') && isOurs(n) && n.phase !== 'contested'; };
 
 export function useFrontThing(zone: Zone, p: PlayerEntity, e: NpcEntity, at: number): boolean {
   const f = warIn(zone), r = roleOf(e);
@@ -67,6 +71,8 @@ export function finishFrontWork(zone: Zone, p: PlayerEntity, e: NpcEntity): bool
     case 'banner': lendHand(f, r.node, [p]); act(f, { t: 'plant', node: r.node }); return true;
     case 'stores': lendHand(f, `yard:${r.node}`, [p]); act(f, { t: 'load', node: r.node, n: 1 }); thank(f, p, 'load', r.node, DEEDS.load); break;
     case 'plot': lendHand(f, `plot:${r.node}`, [p]); act(f, { t: 'build', node: r.node, ms: BUILD_MS }); thank(f, p, 'build', r.node, DEEDS.load); break;
+    case 'picket': act(f, { t: 'man', picket: r.key }); return true;
+    case 'siege': if (!f.war.nodes[r.node].before) { act(f, { t: 'dig', node: r.node }); return true; } act(f, { t: 'raise', node: r.node, ms: BUILD_MS * 2 }); share(f, r.node, [p], 1); break;
     case 'wreck': if (!salvage(f, p, e)) return false; break;
     case 'street': { const t = thingOf(f, r.node, r.key); if (!t) return false; seeTo(f, r.node, t.key, p); thank(f, p, 'help', r.node, DEEDS.load); return true; }
     case 'soldier': if (!getUp(f, e)) return false; thank(f, p, 'help', r.node, DEEDS.load); return true;
@@ -108,12 +114,12 @@ export function askedOf(zone: Zone, p: PlayerEntity, msg: FrontClientMsg): boole
     thank(f, p, 'spare', r.node, Math.round(8 + h * 12));
     return true;
   }
-  const m = MATERIALS[msg.id], as = m && goodFrom(m), have = p.inv.goods[msg.id] ?? 0, room = as ? Math.floor(WAR.goods.most * 2 - (n.goods[as.good] ?? 0)) : 0, units = as ? Math.min(Math.floor(Math.min(msg.n, have) / as.pieces), room) : 0;
+  const m = MATERIALS[msg.id], as = m && goodFrom(m), have = p.inv.goods[msg.id] ?? 0, camp = r.job === 'siege' ? n.before : undefined, room = !as ? 0 : r.job === 'siege' ? Math.ceil((camp?.need ?? 0) - (camp?.given ?? 0)) : Math.floor(roomAt(f.plan, n, r.node) * 1.25 - total(n.goods)), units = as ? Math.min(Math.floor(Math.min(msg.n, have) / as.pieces), room) : 0;
   if (!as) { refuse(p, 'Nobody here knows what to do with that.'); return true; }
   if (units < 1) { refuse(p, room < 1 ? `They have more ${as.good} here than they can stack.` : `It takes ${as.pieces} of those to be worth carrying in.`); return true; }
   p.inv = changePurse(p.inv, 0, { [msg.id]: -units * as.pieces }); sendInventory(p);
-  lendHand(f, `yard:${r.node}`, [p]); act(f, { t: 'give', node: r.node, good: as.good, n: units }); together(f, [p]);
-  p.outbox.push({ t: 'notice', kind: 'info', text: `${name} has ${units} more ${as.good}.` });
+  lendHand(f, `yard:${r.node}`, [p]); if (r.job === 'siege') { act(f, { t: 'bring', node: r.node, n: units }); share(f, r.node, [p], units); } else act(f, { t: 'give', node: r.node, good: as.good, n: units }); together(f, [p]);
+  p.outbox.push({ t: 'notice', kind: 'info', text: r.job === 'siege' ? `The siege camp before ${name} has ${units} more ${as.good}.` : `${name} has ${units} more ${as.good}.` });
   thank(f, p, 'give', r.node, units * DEEDS.load);
   return true;
 }
@@ -132,7 +138,7 @@ export function frontThingMeta(zone: Zone, _p: PlayerEntity, e: NpcEntity): Meta
   }
   return m;
 }
-const BRING: Readonly<Partial<Record<Role['job'], string>>> = { barracks: 'Hand in spare gear', stores: 'Bring something to the stores', yard: 'Bring something to the yard master' };
+const BRING: Readonly<Partial<Record<Role['job'], string>>> = { barracks: 'Hand in spare gear', stores: 'Bring something to the stores', yard: 'Bring something to the yard master', siege: 'Bring something for the siege camp' };
 const PLOT_WORDS: Readonly<Record<PlotKind, string>> = { palisade: 'the palisade', barracks: 'the barracks', workshop: 'the workshop', shrine: 'the shrine', board: 'the war board' };
 const TITLES: Readonly<Partial<Record<Role['job'], string>>> = { soldier: 'Soldier of the Crossing', yard: 'Yard Master' };
 const LINES: Readonly<Partial<Record<Role['job'], readonly string[]>>> = {

@@ -9,7 +9,7 @@ import { idsOf, nodeOf } from '../theatre.ts';
 import { WAR } from '../tuning.ts';
 import { landOf, type FrontPlan, type NodeId } from '../types.ts';
 import { farAt, isBarred, oursBeside, ringOf, roadsOut, send, spend, takeOut, total, type Step } from './step.ts';
-import { backToThem, forceAt, kindAt } from './theirs.ts';
+import { backToThem, menAt, kindAt } from './theirs.ts';
 
 /** Our wagons: pioneers for a place we have held, supplies from one place to the next, and who lies in wait for them. */
 
@@ -19,7 +19,7 @@ import { backToThem, forceAt, kindAt } from './theirs.ts';
 export function yardFor(plan: FrontPlan, w: War, id: NodeId): NodeId | null { const least = nodeOf(plan, id).ring >= WAR.loading.walls ? 2 : 1; return oursBeside(plan, w, id).filter((l) => w.nodes[l.to].growth >= least)[0]?.to ?? null; }
 export function beginLoading(s: Step, id: NodeId, n: NodeWar, again: boolean): void {
   const from = yardFor(s.plan, s.w, id) ?? oursBeside(s.plan, s.w, id)[0]?.to;
-  if (!from) { backToThem(s, id, 0.5, 0); s.news.push({ t: 'lost', node: id }); return; }
+  if (!from) { backToThem(s, id, 0.3); s.news.push({ t: 'lost', node: id }); return; }
   const ms = again ? WAR.loading.again : WAR.loading.ms[kindAt(s.plan, id)];
   n.loading = { from, done: 0, ms, given: 0, convoy: null, unpackAt: null };
   n.until = s.now + ms;
@@ -44,7 +44,7 @@ export function loading(s: Step, id: NodeId, n: NodeWar): void {
 /** A main place has fallen, with its whole land: nobody loads anything first. Our wagons have been waiting down the road, out of sight, and roll in through the gate. */
 export function moveIn(s: Step, id: NodeId, n: NodeWar): void {
   const { w, now } = s, from = yardFor(s.plan, w, id) ?? oursBeside(s.plan, w, id)[0]?.to;
-  delete n.siege; delete n.before; delete n.stormUntil; if (!from) return settle(s, id, n);
+  delete n.siege; delete n.before; if (!from) return settle(s, id, n);
   const c = send(s, { kind: 'pioneers', ours: true, from, via: [id], count: 3, guard: WAR.guard.pioneers + WAR.guard.walls, load: { timber: 20 }, hostile: false }); c.at = Math.max(0, c.length - STREET.wagonsM);
   Object.assign(n, { phase: 'staging', since: now, until: null, contest: null, captain: 'dead', garrison: WAR.garrison.perGrowth, ownSince: now, loading: { from, done: 1, ms: WAR.loading.again, given: 0, convoy: c.id, unpackAt: null } } satisfies Partial<NodeWar>);
   w.budget[id] = 0;
@@ -54,8 +54,8 @@ export function moveIn(s: Step, id: NodeId, n: NodeWar): void {
 export function settle(s: Step, id: NodeId, n: NodeWar): void {
   const { w, now } = s;
   Object.assign(n, { phase: 'front', since: now, until: null, loading: null, contest: null, captain: 'dead', growth: 1, garrison: WAR.garrison.perGrowth, ownSince: now, supplyAt: now + 6 * 60_000, calmSince: null, aboutAt: now } satisfies Partial<NodeWar>);
-  n.goods.timber = (n.goods.timber ?? 0) + 20 + WAR.loading.needs[kindAt(s.plan, id)] + Math.round((n.before?.given ?? 0) * 0.4);
-  delete n.before; delete n.stormUntil; delete n.siege; delete n.shares;
+  n.goods.timber = (n.goods.timber ?? 0) + 15 + WAR.loading.needs[kindAt(s.plan, id)] + Math.round((n.before?.given ?? 0) * 0.4);
+  delete n.before; delete n.siege; delete n.shares;
   w.budget[id] = 0;
   stirUp(s.plan, w, id, WAR.alert.taken, now);
   s.news.push({ t: 'front', node: id, fresh: true });
@@ -91,10 +91,10 @@ export function drift(s: Step, id: NodeId, n: NodeWar): void {
 }
 /** An enemy next to this piece of road may have sent somebody ahead. Taken out of what he has there. Where a picket of theirs stands beside it nobody has to be sent. */
 export function layAmbush(s: Step, c: ConvoyWar, luck: number): void {
-  const { w, plan } = s, to = c.via[0]!, near = [c.from, to].flatMap((o) => linksOf(plan, o).map((l) => l.to)).filter((o) => w.nodes[o].phase === 'enemy' && forceAt(w, o) >= 60);
+  const { w, plan } = s, to = c.via[0]!, near = [c.from, to].flatMap((o) => linksOf(plan, o).map((l) => l.to)).filter((o) => w.nodes[o].phase === 'enemy' && menAt(w, o) >= 25);
   if (w.online === 0) return;
   const p = isBarred(plan, w, c.way) ? picketsOn(plan, c.way).find((q) => w.pickets[q.id]?.by === 'them') : undefined;
-  if (p) { const q = w.pickets[p.id]!, men = Math.min(WAR.ambush.picket, Math.floor(q.men)); if (men >= 3) { q.men -= men; q.stand = Math.min(q.stand, q.men); c.ambush = { at: Math.min(c.length - 20, Math.max(10, alongFrom(plan, p.id, c.from) - 30)), men, from: p.near, out: false }; return; } }
+  if (p) { const q = w.pickets[p.id]!, men = Math.min(WAR.ambush.picket, Math.floor(q.men)); if (men >= 3) { q.men -= men; c.ambush = { at: Math.min(c.length - 20, Math.max(10, alongFrom(plan, p.id, c.from) - 30)), men, from: p.near, out: false }; return; } }
   if (!near.length) return;
   const alert = Math.max(alertIn(w, to), w.nodes[to].alert) / 100, chance = Math.max(c.kind === 'pioneers' ? WAR.ambush.pioneers : 0, WAR.ambush.least + (WAR.ambush.most - WAR.ambush.least) * alert) * luck * (w.will?.raids.some((r) => r.until > s.now && (r.node === to || r.node === c.from)) ? MASTER.robbers : 1);
   if (roll(w) >= chance) return;

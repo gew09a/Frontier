@@ -4,12 +4,12 @@ import { nodeOf } from '../theatre.ts';
 import { WAR } from '../tuning.ts';
 import type { FrontPlan, Good, NodeId } from '../types.ts';
 import { isBarred, oursBeside, send, spend, takeOut, total, type Step } from './step.ts';
-import { kindAt, whyInside } from './theirs.ts';
+import { kindAt } from './theirs.ts';
 
 /**
  * Our siege camp before a place of theirs. Nobody storms a wall out of his pocket: first the goods, brought by whoever carries something and by wagons from the
  * place behind it; then hands; then rams and ladders from its workshop, on the road like everything else. What a camp costs and how many engines it takes goes by
- * how large the place is and by nothing else.
+ * how large the place is; one that five people take from the road needs none.
  */
 export const campNeeds = (plan: FrontPlan, id: NodeId): number => WAR.siege.goods[kindAt(plan, id)];
 export const enginesFor = (plan: FrontPlan, id: NodeId): number => WAR.siege.engines[kindAt(plan, id)];
@@ -17,7 +17,8 @@ export const enginesFor = (plan: FrontPlan, id: NodeId): number => WAR.siege.eng
 export const campFrom = (plan: FrontPlan, w: War, id: NodeId): NodeId | null => oursBeside(plan, w, id).filter((l) => w.nodes[l.to].phase !== 'contested' && !isBarred(plan, w, l.way)).sort((a, b) => Number((w.nodes[b.to].plots.workshop ?? 0) >= 1) - Number((w.nodes[a.to].plots.workshop ?? 0) >= 1) || a.length - b.length)[0]?.to ?? null;
 export function whyNotCamp(plan: FrontPlan, w: War, id: NodeId): string | null {
   const n = w.nodes[id];
-  if (n.phase !== 'enemy') return 'Nobody has to be thrown out of here.'; if (n.before) return 'Our camp stands here already.';
+  if (n.phase !== 'enemy') return 'Nobody has to be thrown out of here.'; if (n.before) return 'Our camp is marked out already.';
+  if (campNeeds(plan, id) === 0) return 'Nobody needs a siege camp for this. Five of us, and the road.';
   if (oursBeside(plan, w, id).length === 0) return 'No place of ours is next door. No wagon would ever get here.';
   return campFrom(plan, w, id) === null ? 'A picket of theirs sits on the road behind us. As long as it does no wagon gets through.' : null;
 }
@@ -68,14 +69,3 @@ export function cameToOurs(s: Step, c: ConvoyWar, id: NodeId): void {
   s.news.push({ t: 'supplied', node: id, from: c.from, convoy: c.id });
 }
 export const engineLost = (s: Step, c: ConvoyWar): void => { const b = s.w.nodes[c.via.at(-1)!].before; if (b && c.engines) b.rolling = Math.max(0, b.rolling - c.engines); };
-
-/** Why nobody can sound the storm; null: go on. */
-export const STORM_SAID = {
-  men: 'They still have men to send out. More of them have to fall first.', camp: 'Nobody storms a wall out of his pocket. Our camp before it has to stand first.', rams: 'Rams and ladders are missing. The workshop behind us makes them.',
-  ward: 'A ward hangs in the gate. It takes several voices to speak it down.', yard: 'The gate is open. In with you.', streets: 'The gate is open. In with you.',
-} as const;
-export function whyNotStorm(plan: FrontPlan, w: War, id: NodeId): string | null {
-  if (w.nodes[id].phase !== 'enemy') return 'It is not theirs any more.';
-  const why = whyInside(plan, w, id); return why === null ? STORM_SAID.yard : why === 'storm' ? null : STORM_SAID[why];
-}
-export function beginStorm(s: Step, id: NodeId): void { if (whyNotStorm(s.plan, s.w, id) !== null) return; s.w.nodes[id].stormUntil = s.now + WAR.siege.stormMs[kindAt(s.plan, id)]; s.news.push({ t: 'storm', node: id }); }

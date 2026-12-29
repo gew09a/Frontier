@@ -28,12 +28,12 @@ export interface StreetsDef { readonly stages: readonly [StreetStage, StreetStag
 const MIN = 60_000;
 export const STREET = {
   /** Of those who stand in such a place (size.ts) so many hold each stage; the others are in the camps before it (WAR.place.streets). */
-  share: [0.18, 0.2, 0.22],
-  /** With so little of it left a stage breaks, and whoever still stands runs back to the next: there so long after. */ breaks: 0.26, runMs: 11_000,
-  /** Whoever has taken a stage has to hold it once: so long after they come for it, so much of the next one's men. They have had enough after so long. */ push: 0.5, pushMs: 25_000, pushFor: 6 * MIN,
-  /** They come a second time, so long after the first of them are beaten. */ again: 1, againMs: 20_000,
+  share: [0.21, 0.25, 0.3],
+  /** With so little of it left a stage breaks, and whoever still stands runs back to the next: there so long after. */ breaks: 0.15, runMs: 11_000,
+  /** Whoever has taken a stage has to hold it once: so long after they come for it, so much of the next one's men. They have had enough after so long. */ push: 0.3, pushMs: 40_000, pushFor: 6 * MIN,
+  /** They come a second time, so long after the first of them are beaten. */ again: 0, againMs: 20_000,
   /** The same for a camp before the walls of such a place, if it was so large: the last ones run for the gate. */ campBreaks: 0.26, campLeast: 7, /** No more than so many times its men in a stage by those who have run there. */ crammed: 1.25,
-  /** What is ours stays ours as long as somebody is about, and so long after. */ holds: 20 * MIN,
+  /** What is ours stays ours as long as somebody is about, and so long after. */ holds: 30 * MIN,
   /** A fight counts as going on for so long after the last of them has fallen. */ fresh: 45_000,
   /** With so few of them left, and nobody of theirs fallen for so long although we are there, the rest go back by themselves. */ weary: 0.5, wearyMs: 3 * MIN,
   /** Who still stands in a camp outside comes in at our back: so many in so long. */ sends: 6, sendsMs: 40_000,
@@ -76,7 +76,7 @@ export const streetsOf = (n: Pick<NodeDef, 'place' | 'ring'>): StreetsDef | null
 
 // ── How it stands ───────────────────────────────────────────────────────────────
 
-export interface StageState { men: number; full: number; /** Last time one of them fell. */ hitAt: number; /** On their way to it, and when they are there. */ due: number; dueAt: number }
+export interface StageState { men: number; full: number; /** An officer who is a fight of his own holds it, and it does not break before he has fallen. */ officer?: true; /** Last time one of them fell. */ hitAt: number; /** On their way to it, and when they are there. */ due: number; dueAt: number }
 export interface Siege {
   /** Stages that are ours, from the gate on. */ won: 0 | 1 | 2 | 3; stages: StageState[];
   /** Last time somebody of ours was there. */ aboutAt: number; /** What has been seen to, by its key. */ done: ThingKey[]; /** Who of those who have the say has fallen. */ down: string[];
@@ -85,7 +85,7 @@ export interface Siege {
 }
 export const stageMen = (d: Pick<NodeDef, 'place' | 'ring'>, k: Stage): number => Math.round(PLACE_SIZE[placeOf(d)].stands * STREET.share[k]);
 export function newSiege(d: Pick<NodeDef, 'place' | 'ring'>, now: number): Siege {
-  return { won: 0, stages: ([0, 1, 2] as const).map((k) => { const men = stageMen(d, k); return { men, full: men, hitAt: 0, due: 0, dueAt: 0 }; }), aboutAt: now, done: [], down: [], callAt: 0, sendAt: 0 };
+  return { won: 0, stages: ([0, 1, 2] as const).map((k) => { const men = stageMen(d, k); return { men, full: men, officer: true as const, hitAt: 0, due: 0, dueAt: 0 }; }), aboutAt: now, done: [], down: [], callAt: 0, sendAt: 0 };
 }
 export const copySiege = (q: Siege): Siege => ({ ...q, stages: q.stages.map((c) => ({ ...c })), done: [...q.done], down: [...q.down], ...(q.push ? { push: { ...q.push } } : {}) });
 /** Somebody has begun with it. */
@@ -95,5 +95,5 @@ export const heldBy = (def: StreetsDef, q: Pick<Siege, 'done'>, k: Stage): Stree
 /** What calls more of them there. */
 export const calledBy = (def: StreetsDef, q: Pick<Siege, 'done'>, k: Stage): StreetThing | null => def.things.find((t) => t.stage === k && t.calls && !q.done.includes(t.key)) ?? null;
 /** On the wire, and for whoever lays the place out. */
-export interface WireStreet { won: 0 | 1 | 2 | 3; men: readonly number[]; full: readonly number[]; done: readonly ThingKey[]; down: readonly string[]; /** They come for the stage behind us: how many are left of them, and whether they are out already. */ push?: { men: number; out: boolean } }
-export const wireStreet = (n: Pick<NodeWar, 'siege'>): WireStreet | null => (n.siege ? { won: n.siege.won, men: n.siege.stages.map((c) => Math.ceil(c.men)), full: n.siege.stages.map((c) => c.full), done: n.siege.done, down: n.siege.down, ...(n.siege.push ? { push: { men: Math.ceil(n.siege.push.men), out: n.siege.push.until !== null } } : {}) } : null);
+export interface WireStreet { won: 0 | 1 | 2 | 3; men: readonly number[]; full: readonly number[]; /** Whether the officer of each still stands. */ boss: readonly boolean[]; done: readonly ThingKey[]; down: readonly string[]; /** They come for the stage behind us: how many are left of them, and whether they are out already. */ push?: { men: number; out: boolean } }
+export const wireStreet = (n: Pick<NodeWar, 'siege'>): WireStreet | null => (n.siege ? { won: n.siege.won, men: n.siege.stages.map((c) => Math.ceil(c.men)), full: n.siege.stages.map((c) => c.full), boss: n.siege.stages.map((c) => c.officer === true), done: n.siege.done, down: n.siege.down, ...(n.siege.push ? { push: { men: Math.ceil(n.siege.push.men), out: n.siege.push.until !== null } } : {}) } : null);

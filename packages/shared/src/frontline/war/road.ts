@@ -8,7 +8,7 @@ import type { Good, NodeId } from '../types.ts';
 import { cameToOurs, engineLost } from './before.ts';
 import { cameForIt } from './pickets.ts';
 import { HOUR, gone, type Step } from './step.ts';
-import { forceAt, fullAt } from './theirs.ts';
+import { menAt, wholeAt } from './theirs.ts';
 import { beginLoading, layAmbush, roomAt } from './wagons.ts';
 
 /** Whoever is on a road, once a step: numbers that go from yard to yard. */
@@ -58,7 +58,7 @@ export function arrive(s: Step, c: ConvoyWar, id: NodeId): void {
   }
   if (!c.hostile || !isOurs(n)) {
     // Soldiers who come to stand guard, a part of a war camp, or simply men for whoever is short of them: all of them belong to that place from now on.
-    const at = n.phase === 'enemy' ? id : c.from; w.budget[at] = Math.min(Math.max(forceAt(w, at), fullAt(plan, at)), forceAt(w, at) + c.count);
+    const at = n.phase === 'enemy' ? id : c.from; w.budget[at] = Math.min(wholeAt(plan, at), menAt(w, at) + c.count);
     cameIn(s, id, c.id); cameToCamp(s, id, c.id); if (n.phase === 'enemy') s.news.push({ t: 'joined', node: id, from: c.from, men: Math.round(c.count), convoy: c.id });
     return;
   }

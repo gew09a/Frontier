@@ -45,7 +45,7 @@ export function tendStreets(s: Storm, id: NodeId, n: NodeWar, people: number): v
     const from = n.camps.reduce((a, o) => (o.men > (a?.men ?? 0) ? o : a), null as NodeWar['camps'][number] | null);
     if (from) { const men = Math.min(STREET.sends, from.men); from.men -= men; from.hitAt = now; send(c, men, now + STREET.runMs); s.news.push({ t: 'sent', node: id, men }); }
   }
-  breaks(s, id, n, people > 0 && c.men <= c.full * STREET.weary && now - c.hitAt > STREET.wearyMs);
+  breaks(s, id, n, people > 0 && c.men <= c.full * STREET.weary * 0.5 && now - c.hitAt > STREET.wearyMs);
 }
 
 /** They have not got it. There is one more lot of them behind. */
@@ -58,7 +58,7 @@ function breaks(s: Storm, id: NodeId, n: NodeWar, weary = false): void {
   const q = n.siege, d = nodeOf(s.plan, id), def = streetsOf(d); if (!q || !def) return;
   while (q.won < 3 && s.open(id)) {
     const k = q.won as Stage, c = q.stages[k]!, left = c.men + c.due;
-    if ((left > c.full * STREET.breaks && !weary) || heldBy(def, q, k) || q.push) return;
+    if (c.officer || (left > c.full * STREET.breaks && !weary) || heldBy(def, q, k) || q.push) return;
     weary = false;
     c.men = 0; c.due = 0; q.won++; q.callAt = q.sendAt = 0;
     const next = q.stages[k + 1] ?? c, come = k < 2 ? Math.min(left, roomIn(next)) : 0; send(next, come, s.now + STREET.runMs);
@@ -69,7 +69,7 @@ function breaks(s: Storm, id: NodeId, n: NodeWar, weary = false): void {
 }
 
 /** One of a stage has fallen. */
-export function streetFell(s: Storm, id: NodeId, n: NodeWar, stage: Stage, worth: number, runs = false): void { const c = n.siege?.stages[stage]; if (!c) return; if (runs) c.due = Math.max(0, c.due - worth); else { c.men = Math.max(0, c.men - worth); c.hitAt = s.now; } breaks(s, id, n); }
+export function streetFell(s: Storm, id: NodeId, n: NodeWar, stage: Stage, worth: number, runs = false, officer = false): void { const c = n.siege?.stages[stage]; if (!c) return; if (officer && c.officer) { delete c.officer; s.news.push({ t: 'officer', node: id, quarter: stage }); } if (runs) c.due = Math.max(0, c.due - worth); else { c.men = Math.max(c.officer ? 1 : 0, c.men - worth); c.hitAt = s.now; } breaks(s, id, n); }
 /** One of those who have come for a stage of ours has fallen. */
 export function pusherFell(s: Storm, id: NodeId, n: NodeWar, worth = 1): void { const q = n.siege; if (!q?.push) return; q.push.men = Math.max(0, q.push.men - worth); if (q.push.men === 0) { beatenOff(s, id, q); breaks(s, id, n); } }
 /** Somebody has seen to one of the things there. */

@@ -14,9 +14,9 @@ import type { Rousing } from './alarm.ts';
 const MIN = 60_000;
 export const ANSWER = {
   /** Alert of the land at which the first column sets out. */ mark: 30,
-  /** One in so long. */ each: 6 * 60 * MIN,
-  party: 60, /** So many must be left where they come from. */ keeps: 200,
-  /** Parts at most. */ most: 4, /** Men in one, of what an outer camp has: they are there to guard something. */ size: 0.65,
+  /** One in so long. */ each: 5 * 60 * MIN,
+  party: 20, /** So many must be left where they come from. */ keeps: 50,
+  /** Parts at most. */ most: 2, /** Men in one, of what an outer camp has: they are there to guard something. */ size: 0.65,
   /** Every other one has an engine, and as long as its people stand it throws at whoever is before the gate or in the first street: one in so long, from so far. */ engineMs: 15_000, engineM: 26,
 } as const;
 export interface Answer { /** From when on the next column may set out, and the one that is on the road. */ nextAt: number; column: number | null }

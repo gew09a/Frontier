@@ -75,6 +75,6 @@ export type LandMode = 'far' | 'war' | 'rest';
 export interface LandState {
   /** 0 to 100: how much they have understood there. */ alert: number; /** Since when its main place is ours. */ wonAt: number | null;
   mode: LandMode; /** Since when it has been so. */ since: number;
-  /** When it was last reckoned: lands without a front are looked at once a minute. */ tendedAt: number; /** Men who have gathered to take back what is lost (WAR.press), and until when none of them sets out. */ wrath: number; restUntil: number;
+  /** When it was last reckoned: lands without a front are looked at once a minute. */ tendedAt: number; /** Until when nobody of theirs sets out to take something back (WAR.press). */ restUntil: number;
 }
-export interface WarState { nodes: Record<NodeId, NodeState>; lands: Record<LandId, LandState>; convoys: Convoy[]; /** What is left of their force, by node (size.ts): it goes down with every man who falls. */ budget: Partial<Record<NodeId, number>>; now: number; next: number }
+export interface WarState { nodes: Record<NodeId, NodeState>; lands: Record<LandId, LandState>; convoys: Convoy[]; /** Men of theirs who belong to a place and are alive, by node (size.ts). */ budget: Partial<Record<NodeId, number>>; now: number; next: number }

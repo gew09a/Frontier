@@ -15,9 +15,9 @@ export const ROUSE = {
   /** Alert of the place from which on the bell rings: a camp that has fallen is worth three, a man a quarter. From `holds` on, or with us next door, they send for soldiers. */
   warnAt: 2.5, holds: 12,
   /** So long awake before the next party sets out, by ring, and how many it is: men of its own force who march in and are soldiers from now on. */
-  heldAfter: [0, 14 * MIN, 5 * MIN, 4 * MIN, 3 * MIN], besiegedAfter: [0, 90 * MIN, 60 * MIN, 45 * MIN, 30 * MIN], party: [0, 30, 35, 40, 50],
+  heldAfter: [0, 14 * MIN, 5 * MIN, 4 * MIN, 3 * MIN], besiegedAfter: [0, 90 * MIN, 60 * MIN, 45 * MIN, 30 * MIN], party: [0, 10, 12, 15, 20],
   /** Whoever sends keeps so much of his own; a party that never came is missed after so long. */
-  keeps: 0.4, again: 6 * MIN,
+  keeps: 0.7, again: 6 * MIN,
   /** Nobody has bothered them for so long: a step back to sleep. */
   forget: 90 * MIN,
 } as const;
@@ -40,7 +40,7 @@ export function rouse(s: Rousing, id: NodeId, n: NodeWar): void {
     // For a siege they get ready only while somebody is on, and only when we have walls next door.
     : n.ready === 2 && w.online > 0 && now - n.readyAt >= wait && linksOf(plan, id).some((l) => nodeOf(plan, l.to).ring > 0 && isOurs(w.nodes[l.to]) && w.nodes[l.to].growth >= 2);
   if (!want) return;
-  const theirs = (o: NodeId): boolean => w.nodes[o].phase === 'enemy', men = ROUSE.party[ring]!, spare = (o: NodeId): number => (w.budget[o] ?? 0) - placeSize(nodeOf(plan, o)).force * ROUSE.keeps;
+  const theirs = (o: NodeId): boolean => w.nodes[o].phase === 'enemy', men = ROUSE.party[ring]!, spare = (o: NodeId): number => (w.budget[o] ?? 0) - placeSize(nodeOf(plan, o)).stands * ROUSE.keeps;
   const deep = depthOf(plan, id), from = plan.nodes.filter((o) => { const d = depthOf(plan, o.id); return o.id !== id && (d > deep || (d === deep && ring >= 2)) && theirs(o.id) && spare(o.id) >= men; }).map((o) => ({ id: o.id, deep: depthOf(plan, o.id), way: route(plan, o.id, id, theirs, (r) => !isCut(plan, w, r)) })).filter((q) => q.way).sort((a, b) => a.way!.length - b.way!.length || b.deep - a.deep)[0];
   // Behind the last land we know of there is more of their country, and no road that leads there: they simply come.
   if (!from && isSeat(nodeOf(plan, id)) && aheadOf(plan, landOf(id)).length === 0) { n.ready++; n.readyAt = now; s.news.push({ t: 'manned', node: id, ready: n.ready }); return; }
