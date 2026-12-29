@@ -26,7 +26,8 @@ export function createFrontSign(ui: Ui, parent: HTMLElement, stack: TopStack, an
     let best = ROAD_M;
     for (const c of f.convoys) { const p = convoyAt(f, c, now), d = Math.hypot(p.x - me.x, p.z - me.z); if (d < best) { best = d; cart = c; } }
     for (const n of FRONT_PLAN.nodes) if (Math.hypot(n.x - me.x, n.z - me.z) < NEAR_M + (key.startsWith(n.id) ? 8 : 0) || n.camps.some((c) => Math.hypot(c.x - me.x, c.z - me.z) < c.r + 32)) at = n;
-    if (at && f.nodes.get(at.id)?.fight) cart = null; else if (cart) at = null;
+    // In a place it is the place that matters, unless somebody is at the wagon.
+    if (at && !(cart as WireConvoy | null)?.beset) cart = null; else if (cart) at = null;
     // Trouble behind the lines goes before everything that is not a fight itself.
     const near = troubleHere(state.trouble, me.x, me.z); if (near && !cart?.beset && !(at && f.nodes.get(at.id)?.fight)) { ill = near; at = null; cart = null; }
     // A door stands far enough from everything else that one looks at it alone.

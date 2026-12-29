@@ -1,0 +1,14 @@
+import { expect, it } from 'vitest';
+import { FRONT_GUIDE, frontHint, nextFrontStep, type FrontGuideView, type FrontStepId } from '../src/ui/frontline/guide.ts';
+
+const NEW: FrontGuideView = { walked: 0, tales: 0, told: 0, talked: false, kills: 0, looted: false, took: false, rode: false, blown: false, foeNear: false, lootNear: false, vein: null, hornHeard: false };
+it('somebody new hears first how one walks, then whom to see, and of his horse only when he has a long way before him', () => {
+  const done = new Set<FrontStepId>(), at = (v: Partial<FrontGuideView>): FrontStepId | null => nextFrontStep({ ...NEW, ...v }, done);
+  expect(at({})).toBe('walk'); expect(at({ walked: 9 })).toBe('talk'); expect(at({ walked: 9, talked: true })).toBe('accept'); expect(at({ walked: 9, talked: true, tales: 1 })).toBe('follow');
+  expect(at({ told: 1 })).toBe(null); expect(at({ told: 1, vein: 'Strand Iron' })).toBe('take');
+  expect(at({ told: 2, took: true })).toBe('ride'); expect(at({ told: 3, took: true, rode: true })).toBe(null);
+  expect(at({ told: 3, took: true, rode: true, hornHeard: true, foeNear: true })).toBe('horn'); expect(at({ told: 3, took: true, rode: true, blown: true, foeNear: true })).toBe('fight');
+  expect(at({ told: 3, took: true, rode: true, blown: true, kills: 1, lootNear: true })).toBe('loot'); expect(at({ told: 4, looted: true })).toBe(null);
+  expect(done.size).toBe(FRONT_GUIDE.length);
+});
+it('every hint has a head and a line', () => { for (const s of FRONT_GUIDE) { const h = frontHint(s, 'Captain Merrow', 'Strand Iron', { title: 'You have a horse', text: 'Press {ride}.' }); expect(h.title.length).toBeGreaterThan(3); expect(h.text).toMatch(/\{\w+\}|mark/); } });

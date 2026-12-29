@@ -1,4 +1,4 @@
-import { READY_WORDS, TIER_WORDS, depthOf, etaOf, homeOf, isNode, isOurs, isSeat, landDef, landOf, newWar, nodeId, nodeOf, roadsTo, tierOf, type LandDef, type NodeId } from '@frontier/shared/frontline';
+import { READY_WORDS, TIER_WORDS, depthOf, etaOf, homeOf, isNode, isOurs, isSeat, landDef, landOf, newWar, nodeId, nodeOf, roadsTo, tierOf, whereIs, type LandDef, type NodeId } from '@frontier/shared/frontline';
 import type { FrontDevCommand as AnyFrontCommand } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
@@ -67,6 +67,7 @@ export function runFrontCommand(world: World, p: PlayerEntity, cmd: FrontDevComm
       return yes(`Everything before ${nodeOf(f.plan, id).name} is ours, ${behind.length} places. /node goto ${id}`);
     }
     case 'reset': f.war = { ...newWar(f.plan, f.war.now, zone.tick), ids: f.war.ids }; f.fast = 1; return yes('The first morning again.');
+    case 'wreck': { const near = [...f.war.convoys].filter((o) => o.ours && f.carts.has(o.id)).sort((a, b) => { const q = whereIs(f.plan, a), r = whereIs(f.plan, b); return Math.hypot(q.x - p.move.x, q.z - p.move.z) - Math.hypot(r.x - p.move.x, r.z - p.move.z); })[0]; if (!near) return no('No wagon is in sight.'); near.ambush = { at: near.at, men: Math.max(3, near.ambush?.men ?? 0), from: near.ambush?.from ?? near.via[0]!, out: true }; near.hurt = 0.9999; near.guard = 0; return yes('That one is done for.'); }
     case 'raid': { const c = f.war.convoys.find((o) => o.ours && !o.ambush); if (!c) return no('No wagon is on the road.'); act(f, { t: 'raid', convoy: c.id }); return yes(`They are waiting for the ${c.kind === 'pioneers' ? 'pioneers' : 'wagon'} to ${nodeOf(f.plan, c.to).name}, twenty-five metres on.`); }
     case 'attack': { const id = which(f, p, cmd.id); if (!id) return no('There is no such node.'); const had = f.war.convoys.length; act(f, { t: 'attack', to: id, men: Math.max(1, Math.min(40, Math.round(cmd.n ?? 6))) }); return f.war.convoys.length > had ? yes(`They have set out for ${nodeOf(f.plan, id).name}.`) : no(`Nobody next to ${nodeOf(f.plan, id).name} could, or it is not ours.`); }
     case 'goods': { const id = which(f, p, undefined)!; act(f, { t: 'give', node: id, good: nodeOf(f.plan, id).good, n: Math.round(cmd.n ?? 20) }); return yes(describe(f, id)); }

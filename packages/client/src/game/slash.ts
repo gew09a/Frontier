@@ -55,7 +55,7 @@ function readTown(words: readonly string[]): Slash {
   return { t: 'dev', cmd: { k: 'town', do: what, ...(counted ? { n } : {}), ...(id ? { id } : {}) } };
 }
 
-const NODE_DEEDS = ['list', 'goto', 'phase', 'camps', 'captain', 'wake', 'pitch'] as const, PHASES = ['enemy', 'contested', 'staging', 'front', 'pacified'] as const, WAR_DEEDS = ['alert', 'fast', 'reset', 'raid', 'attack', 'goods', 'before'] as const;
+const NODE_DEEDS = ['list', 'goto', 'phase', 'camps', 'captain', 'wake', 'pitch'] as const, PHASES = ['enemy', 'contested', 'staging', 'front', 'pacified'] as const, WAR_DEEDS = ['alert', 'fast', 'reset', 'raid', 'wreck', 'attack', 'goods', 'before'] as const;
 /** `/node goto 1`, `/node phase front 2`, `/node camps`: about the one named or numbered, or the one I stand at. */
 function readNode(words: readonly string[]): Slash {
   const what = NODE_DEEDS.find((d) => d === words[0]?.toLowerCase()), to = what === 'phase' ? PHASES.find((d) => d === words[1]?.toLowerCase()) : undefined;
@@ -78,10 +78,10 @@ function readHall(words: readonly string[]): Slash {
   if (!what) return bad('/hall takes list, goto, in, clear [how often], warm, break or mend, and the name of one if it is not the nearest');
   return { t: 'dev', cmd: { k: 'hall', do: what, ...(id ? { id } : {}), ...(n ? { n: Math.round(n) } : {}) } };
 }
-/** `/war alert 60`, `/war fast 10`, `/war raid`, `/war attack 8 Gull Stair`, `/war goods 20`, `/war before larder.0`, `/war reset`. */
+/** `/war alert 60`, `/war fast 10`, `/war raid`, `/war wreck`, `/war attack 8 Gull Stair`, `/war goods 20`, `/war before larder.0`, `/war reset`. */
 function readFront(words: readonly string[]): Slash {
   const what = WAR_DEEDS.find((d) => d === words[0]?.toLowerCase());
-  if (!what) return bad('/war takes alert <0 to 100>, fast <1 to 60>, raid, attack <how many> <node>, goods <how many>, before <node>, or reset');
+  if (!what) return bad('/war takes alert <0 to 100>, fast <1 to 60>, raid, wreck, attack <how many> <node>, goods <how many>, before <node>, or reset');
   const rest = words.slice(1), n = Number(rest[0]), counted = rest.length > 0 && Number.isFinite(n) && n >= 0 && n <= 1000, id = (counted ? rest.slice(1) : rest).join('_').replace(/['’]/g, '').replace(/[^A-Za-z0-9_:.-]/g, '-').slice(0, 64);
   return { t: 'dev', cmd: { k: 'war', do: what, ...(counted ? { n } : {}), ...(id ? { id } : {}) } };
 }

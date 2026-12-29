@@ -18,5 +18,5 @@ export type FrontDevCommand =
   | { k: 'master'; do: 'list' | 'propose' | 'yes' | 'no'; n?: number }
   /** The halls: `id` one of them, or the nearest. `in`: straight inside. `clear`: as if somebody had cleared it, `n` times by others. */
   | { k: 'hall'; do: 'list' | 'goto' | 'in' | 'clear' | 'warm' | 'break' | 'mend'; id?: string; n?: number }
-  | { k: 'war'; do: 'alert' | 'fast' | 'reset' | 'raid' | 'attack' | 'goods' | 'before'; id?: string; n?: number };
+  | { k: 'war'; do: 'alert' | 'fast' | 'reset' | 'raid' | 'wreck' | 'attack' | 'goods' | 'before'; id?: string; n?: number };
 export type { NodeId };
