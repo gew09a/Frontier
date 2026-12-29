@@ -31,6 +31,7 @@ export const STREET = {
   share: [0.21, 0.25, 0.3],
   /** With so little of it left a stage breaks, and whoever still stands runs back to the next: there so long after. */ breaks: 0.15, runMs: 11_000,
   /** Whoever has taken a stage has to hold it once: so long after they come for it, so much of the next one's men. They have had enough after so long. */ push: 0.3, pushMs: 40_000, pushFor: 6 * MIN,
+  /** Whoever beacon and bell call: so much of a full stage, and then nobody is left who could hear them. */ called: 0.4,
   /** They come a second time, so long after the first of them are beaten. */ again: 0, againMs: 20_000,
   /** The same for a camp before the walls of such a place, if it was so large: the last ones run for the gate. */ campBreaks: 0.26, campLeast: 7, /** No more than so many times its men in a stage by those who have run there. */ crammed: 1.25,
   /** What is ours stays ours as long as somebody is about, and so long after. */ holds: 30 * MIN,
@@ -58,7 +59,7 @@ export const STREETS: Readonly<Partial<Record<PlaceKind, StreetsDef>>> = {
   town: {
     stages: [
       stage(0, 'barricaded street', 'Break the barricade. Mind the slingers above it, and the pitch', 'The street is ours. They run back to their yard.'),
-      stage(1, 'beacon yard', 'They rally to a beacon. Put it out, or they never end', 'The yard is ours. What is left of them runs for the last ring.'),
+      stage(1, 'beacon yard', 'They rally to a beacon. Put it out, or it goes on calling', 'The yard is ours. What is left of them runs for the last ring.'),
       stage(2, 'last ring', 'The last ring. Its bell calls more of them until it is down', 'The last ring is broken. Those who have the say come out.'),
     ],
     things: [THINGS.pitch, THINGS.beacon, THINGS.store, THINGS.bell],
@@ -66,7 +67,7 @@ export const STREETS: Readonly<Partial<Record<PlaceKind, StreetsDef>>> = {
   warcamp: {
     stages: [
       stage(0, 'line of wagons', 'Break the line of wagons. Mind the slingers above it, and the pitch', 'The line is ours. They run back to the drill ground.'),
-      stage(1, 'drill ground', 'They rally to a beacon. Put it out, or they never end', 'The drill ground is ours. What is left of them runs for the stakes.'),
+      stage(1, 'drill ground', 'They rally to a beacon. Put it out, or it goes on calling', 'The drill ground is ours. What is left of them runs for the stakes.'),
       stage(2, 'stakes', 'The stakes before the big tent. A bell calls more of them until it is down', 'The stakes are down. Those who have the say come out.'),
     ],
     things: [THINGS.pitch, THINGS.beacon, THINGS.store, THINGS.bell],
@@ -76,7 +77,7 @@ export const streetsOf = (n: Pick<NodeDef, 'place' | 'ring'>): StreetsDef | null
 
 // ── How it stands ───────────────────────────────────────────────────────────────
 
-export interface StageState { men: number; full: number; /** An officer who is a fight of his own holds it, and it does not break before he has fallen. */ officer?: true; /** Last time one of them fell. */ hitAt: number; /** On their way to it, and when they are there. */ due: number; dueAt: number }
+export interface StageState { men: number; full: number; /** An officer who is a fight of his own holds it, and it does not break before he has fallen. */ officer?: true; /** Last time one of them fell. */ hitAt: number; /** On their way to it, and when they are there. */ due: number; dueAt: number; /** So many have been called to it. */ called?: number }
 export interface Siege {
   /** Stages that are ours, from the gate on. */ won: 0 | 1 | 2 | 3; stages: StageState[];
   /** Last time somebody of ours was there. */ aboutAt: number; /** What has been seen to, by its key. */ done: ThingKey[]; /** Who of those who have the say has fallen. */ down: string[];
