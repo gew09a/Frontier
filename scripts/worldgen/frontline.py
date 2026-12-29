@@ -85,8 +85,10 @@ def mountains(within):
     n = np.where(zs < line, 1, -1) * away([(-3400, S.NORTH[0][1]), *S.NORTH, (3400, S.NORTH[-1][1])], ((60, 420, 60), (24, 140, 61))) + 300
     ridge = fbm(*warp(xs, zs, SEED + 70, 60, 400, 3), SEED + 71, 620, 6, mode='ridged')
     wall = 120 * smooth(0, 60, n) + np.maximum(n - 40, 0) * (0.26 + 0.42 * ridge) + 60 * smooth(0, 200, n) * ridge
+    # Horns and clefts, so that no summit is a dome.
+    wall *= 1 + (0.62 * fbm(*warp(xs, zs, SEED + 74, 24, 160, 3), SEED + 75, 230, 5, mode='ridged') - 0.24) * smooth(60, 200, n)
     # Round a later land they come down in one great wall, and no higher right behind it than one can take in from below.
-    wall = np.minimum(wall, 150 + 0.75 * np.maximum(-within, 0) * (0.6 + 0.8 * ridge))
+    wall = np.minimum(wall, 128 + 90 * fbm(xs, zs, SEED + 76, 190, 4, mode='ridged') + 0.75 * np.maximum(-within, 0) * (0.6 + 0.8 * ridge))
     return wall * smooth(6, -46, within), smooth(60, 150, n) * smooth(-60, -120, within)
 
 
