@@ -2,14 +2,14 @@ import type { FrontPlan, NodeId } from '../types.ts';
 import { bordersOf, borderOf, stretchOf, TRACE_M, type Stretch } from './borders.ts';
 import { LINE } from './tuning.ts';
 import type { BorderId, FrontState, LineState, StretchId, StretchLook, StretchState, WireLine } from './types.ts';
-import { distance, holds, type Phases } from './whose.ts';
+import { distance, outside, type Phases } from './whose.ts';
 import { worksOf, type LineView, type SquadId } from './works.ts';
 
 /** How it goes with the line, by numbers. Pure: what comes back is a new state, or the same one if nothing has happened. */
 export const NO_LINE: LineState = { fronts: {}, stretches: {}, ruins: {} };
 const EVER = LINE.dug.at(-1)!;
-/** Which of the two holds it against us; null: no front runs here. */
-export function lineHolder(of: Phases, a: NodeId, b: NodeId): NodeId | null { const x = holds(of(a)), y = holds(of(b)); return x === y ? null : x ? b : a; }
+/** Which of the two holds it against us; null: no line of theirs runs here. */
+export function lineHolder(out: (id: NodeId) => boolean, a: NodeId, b: NodeId): NodeId | null { const x = out(a), y = out(b); return x === y ? null : x ? b : a; }
 
 /** Read out of a saved game, or anything else: what is not as it should be is left out, and the war goes on without it. */
 export function lineFrom(plan: FrontPlan, v: unknown): LineState {
@@ -21,10 +21,11 @@ export function lineFrom(plan: FrontPlan, v: unknown): LineState {
 
 /** Once a second. `fresh`: nothing was ever written down of it: the war begins, or it is older than the line, and what runs there has always stood there. `there`: stretches at which somebody of ours is. */
 export function tendLine(plan: FrontPlan, of: Phases, was: LineState | undefined, now: number, there: ReadonlySet<StretchId>): LineState {
-  const s = was ?? NO_LINE, fronts: Record<BorderId, FrontState> = {}, ruins = { ...s.ruins }; let moved = false, stretches = s.stretches;
+  const s = was ?? NO_LINE, fronts: Record<BorderId, FrontState> = {}, ruins = { ...s.ruins }; let moved = false, stretches = s.stretches; const out = outside(plan, of);
   const drop = (id: BorderId): void => { const keep = Object.entries(stretches).filter(([k]) => !k.startsWith(`${id}/`)); if (keep.length < Object.keys(stretches).length) stretches = Object.fromEntries(keep); };
   for (const b of bordersOf(plan)) {
-    const held = lineHolder(of, b.a, b.b), f = s.fronts[b.id];
+    if (!b.stretches.length) continue; // Rock and water: nobody has to hold that.
+    const held = lineHolder(out, b.a, b.b), f = s.fronts[b.id];
     if (f && f.held === held) { fronts[b.id] = f; continue; }
     if (!f && !held) continue;
     moved = true; if (f) { ruins[b.id] = { held: f.held, until: now + LINE.ruin }; drop(b.id); }

@@ -2,6 +2,8 @@ import { hypot } from '../../exact.ts';
 import { CONTINENT_BOUNDS as B } from '../../continent/api.ts';
 import { contHeight, contSites, regionAt, theLand, waterAt } from '../../continent/index.ts';
 import { contRoadDistance } from '../../continent/index.ts';
+import { linksOf } from '../paths.ts';
+import { homeOf } from '../theatre.ts';
 import type { FrontPlan, NodeId, Phase } from '../types.ts';
 import { LINE } from './tuning.ts';
 
@@ -10,6 +12,9 @@ import { LINE } from './tuning.ts';
  * slower, over a cliff or through deep water only when there is nothing else. So a border runs along ridges and rivers by itself. Worked out once from the
  * plan and the land, a fifth of a second on both sides of the wire, from the land's coarse grid and with the four operations only: the answer is the same.
  */
+/** Where a land can be shut (NarrowDef) nobody crosses for nothing: so two grounds meet there, to the metre. */
+const NARROW_M = 14;
+const fromLine = ({ a, b }: { a: { x: number; z: number }; b: { x: number; z: number } }, x: number, z: number): number => { const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1))); return hypot(a.x + dx * t - x, a.z + dz * t - z); };
 const STEP = 16, /** Metres round the outermost places that are looked at. */ MARGIN = 1100, /** Nobody owns what lies further than this from everything. */ MOST = 2600;
 export interface Ground {
   readonly n: number; readonly x0: number; readonly z0: number; readonly step: number;
@@ -27,12 +32,13 @@ function work(plan: FrontPlan): Ground {
   if (l.sampleGrid) l.sampleGrid(x0, z0, STEP, n, { height, waterLevel: water });
   else for (let i = 0; i < N; i++) { const x = x0 + (i % n) * STEP, z = z0 + Math.floor(i / n) * STEP; height[i] = contHeight(x, z); water[i] = waterAt(x, z)?.level ?? NaN; }
   // Of a cell: what a metre costs there; 0: sea, or no land at all.
-  const cost = new Float32Array(N), lands = plan.lands.some((q) => q.countries.length > 0);
+  const shuts = plan.lands.flatMap((q) => q.narrows ?? []), cost = new Float32Array(N), lands = plan.lands.some((q) => q.countries.length > 0);
   for (let i = 0; i < N; i++) {
     const x = x0 + (i % n) * STEP, z = z0 + Math.floor(i / n) * STEP; if (lands && regionAt(x, z) === null) continue;
     const deep = water[i]! > height[i]! ? water[i]! - height[i]! : 0, road = contRoadDistance(x, z);
-    cost[i] = road < STEP * 0.6 ? 0.75 : deep > LINE.deep ? 5 : deep > 0.3 ? 1.8 : 1;
+    cost[i] = (road < STEP * 0.6 ? 0.75 : deep > LINE.deep ? 5 : deep > 0.3 ? 1.8 : 1);
   }
+  for (const q of shuts) for (let r = Math.max(0, Math.floor((Math.min(q.a.z, q.b.z) - NARROW_M - z0) / STEP)); r < n && z0 + r * STEP < Math.max(q.a.z, q.b.z) + NARROW_M; r++) for (let c = Math.max(0, Math.floor((Math.min(q.a.x, q.b.x) - NARROW_M - x0) / STEP)); c < n && x0 + c * STEP < Math.max(q.a.x, q.b.x) + NARROW_M; c++) if (fromLine(q, x0 + c * STEP, z0 + r * STEP) < NARROW_M) cost[r * n + c]! *= 60;
   const owner = new Int8Array(N).fill(-1), far = new Float32Array(N).fill(Infinity), heap = heapOf(far, N);
   plan.nodes.forEach((d, k) => { const i = at(d.x, d.z); if (cost[i] === 0) cost[i] = 1; far[i] = MOST - d.r - (d.ring === 0 ? LINE.home : 0); owner[i] = k; heap.put(i); });
   const reach = MOST * 2;
@@ -41,7 +47,7 @@ function work(plan: FrontPlan): Ground {
     for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
       if ((!dr && !dc) || c + dc < 0 || c + dc >= n || r + dr < 0 || r + dr >= n) continue;
       const j = i + dr * n + dc; if (cost[j] === 0) continue;
-      const m = (dr && dc ? 1.4142135623730951 : 1) * STEP, steep = Math.abs(height[j]! - height[i]!) / m, e = d + m * (cost[i]! + cost[j]!) * 0.5 * (steep > 0.72 ? 9 : 1 + 2.4 * steep);
+      const m = (dr && dc ? 1.4142135623730951 : 1) * STEP, steep = Math.abs(height[j]! - height[i]!) / m, e = d + m * (cost[i]! + cost[j]!) * 0.5 * (steep > 0.72 ? 40 : 1 + 2.4 * steep);
       if (e < far[j]! - 1e-3) { far[j] = e; owner[j] = owner[i]!; heap.put(j); }
     }
   }
@@ -75,6 +81,12 @@ type WarLike = { readonly nodes: Readonly<Record<NodeId, { readonly phase: Phase
 export const phasesOf = (w: WarLike): Phases => (id) => { const n = w.nodes[id]; return n && { phase: n.phase, keeping: n.contest?.why === 'keeping' }; };
 export const whoseIs = (plan: FrontPlan, of: Phases, x: number, z: number): 'ours' | 'theirs' | 'nobody' => { const id = groundOf(plan, x, z); return id === null ? 'nobody' : holds(of(id)) ? 'ours' : 'theirs'; };
 export const whose = (plan: FrontPlan, w: WarLike, x: number, z: number): 'ours' | 'theirs' | 'nobody' => whoseIs(plan, phasesOf(w), x, z);
+/**
+ * What lies before their line: all that is ours, and the places next to the portal whoever has them. Those stand in the open, and people come to them out of
+ * the wild country; the first line of the Vhar runs behind them (the maker of the land, 29 December: "theirs begin one narrow further in").
+ */
+export function outside(plan: FrontPlan, of: Phases): (id: NodeId) => boolean { const home = homeOf(plan).id, first = new Set(linksOf(plan, home).map((l) => l.to)); return (id) => id === home || first.has(id) || holds(of(id)); }
 /** Behind their line: nobody of ours wakes up there, no wagon comes, no horn is heard. */
-export const cutOff = (plan: FrontPlan, w: WarLike, x: number, z: number): boolean => whose(plan, w, x, z) === 'theirs';
+export const cutOffBy = (plan: FrontPlan, of: Phases, x: number, z: number): boolean => { const id = groundOf(plan, x, z); return id !== null && !outside(plan, of)(id); };
+export const cutOff = (plan: FrontPlan, w: WarLike, x: number, z: number): boolean => cutOffBy(plan, phasesOf(w), x, z);
 export const distance = (a: { x: number; z: number }, b: { x: number; z: number }): number => hypot(a.x - b.x, a.z - b.z);

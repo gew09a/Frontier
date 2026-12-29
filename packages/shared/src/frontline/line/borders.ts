@@ -1,6 +1,6 @@
 import { hypot } from '../../exact.ts';
 import { contRoadDistance, theLand, contHeight, waterAt } from '../../continent/index.ts';
-import type { FrontPlan, NodeId } from '../types.ts';
+import { landOf, type FrontPlan, type NarrowDef, type NodeId } from '../types.ts';
 import { CELL_M } from '../../continent/api.ts';
 import { LINE } from './tuning.ts';
 import type { BorderId, StretchId } from './types.ts';
@@ -14,7 +14,11 @@ export interface Stretch {
   /** Number of the point where the way through is: in the road, else in the middle of the longest open piece; -1: nobody gets through here anyway. */ readonly gate: number; readonly road: boolean;
   /** Its middle, and how far the furthest of it lies from there. */ readonly x: number; readonly z: number; readonly r: number;
 }
-export interface Border { readonly id: BorderId; readonly a: NodeId; readonly b: NodeId; readonly length: number; readonly stretches: readonly Stretch[] }
+export interface Border {
+  readonly id: BorderId; readonly a: NodeId; readonly b: NodeId;
+  /** Where the two grounds meet, all of it, for the map: over rock and water too. */ readonly runs: readonly (readonly (readonly [x: number, z: number])[])[];
+  /** Where one gets from the one to the other, and so where a line is built: the narrows of the land, or all of it where a land names none. */ readonly stretches: readonly Stretch[];
+}
 /** Metres between two points of a trace. */
 export const TRACE_M = 2.6;
 type P = readonly [x: number, z: number];
@@ -53,21 +57,31 @@ function work(plan: FrontPlan, g: Ground): Border[] {
     const walk = (from: number): void => { const chain = [from]; for (let p = from; next.get(p)?.length;) { const q = next.get(p)![0]!; for (const [s, t] of [[p, q], [q, p]] as const) { const l = next.get(s)!; l.splice(l.indexOf(t), 1); } chain.push(q); p = q; } if (chain.length > 3) chains.push(chain.map(at)); };
     for (const [c, l] of next) if (l.length % 2 === 1) walk(c);
     for (const [c, l] of next) if (l.length) walk(c);
-    const stretches: Stretch[] = []; let length = 0;
-    for (const chain of chains) { const points = trace(g, ka, chain); if (points.length * TRACE_M < 24) continue; length += points.length * TRACE_M; for (const [from, to] of cut(points)) { const s = stretch(id, a, b, stretches.length, points.slice(from, to + 1)); if (s) stretches.push(s); } }
-    if (stretches.length) out.push({ id, a, b, length, stretches });
+    const runs = chains.map(smooth).filter((p) => p.length * TRACE_M >= 24), stretches: Stretch[] = [], named = plan.lands.find((l) => l.id === landOf(a) && l.id === landOf(b))?.narrows;
+    const own = named?.filter((w) => w.way ? (w.way[0] === a && w.way[1] === b) || (w.way[0] === b && w.way[1] === a) : meets(g, w, ka, k & 255)).map((w) => trace(g, ka, smooth(across(w))));
+    for (const p of own ?? runs.map((r) => trace(g, ka, r))) for (const [from, to] of cut(p)) { const s = stretch(id, a, b, stretches.length, p.slice(from, to + 1)); if (s) stretches.push(s); }
+    if (runs.length || stretches.length) out.push({ id, a, b, runs: runs.map((p) => p.filter((_, i) => i % 4 === 0 || i === p.length - 1)), stretches });
   }
   return out;
 }
+/** A narrow from rock to rock, and a good step into it on both sides. */
+const INTO_M = 12;
+function across({ a, b }: Pick<NarrowDef, 'a' | 'b'>): P[] { const l = hypot(b.x - a.x, b.z - a.z), dx = (b.x - a.x) / l, dz = (b.z - a.z) / l, n = Math.max(8, Math.round((l + 2 * INTO_M) / 16)); return Array.from({ length: n + 1 }, (_, i): P => { const m = -INTO_M + ((l + 2 * INTO_M) * i) / n; return [a.x + dx * m, a.z + dz * m]; }); }
+/** One without a road: it belongs to the two whose ground lies before and behind it. */
+function meets(g: Ground, w: NarrowDef, ka: number, kb: number): boolean { const l = hypot(w.b.x - w.a.x, w.b.z - w.a.z), nx = (w.b.z - w.a.z) / l, nz = -(w.b.x - w.a.x) / l, on = (s: number): number => { const c = Math.round(((w.a.x + w.b.x) / 2 + nx * s - g.x0) / g.step), r = Math.round(((w.a.z + w.b.z) / 2 + nz * s - g.z0) / g.step); return g.owner[r * g.n + c] ?? -1; }, p = on(45), q = on(-45); return (p === ka && q === kb) || (p === kb && q === ka); }
 /** Squares have corners, a line of earth and trunks has none: each point goes halfway to its neighbours, a few times, and then there is one every few steps. */
-function trace(g: Ground, ka: number, chain: readonly P[]): TracePoint[] {
+function smooth(chain: readonly P[]): P[] {
   let q = [...chain]; for (let k = 0; k < 7; k++) q = q.map((c, i) => { const a = q[i - 1], b = q[i + 1]; return a && b ? [(a[0] + 2 * c[0] + b[0]) / 4, (a[1] + 2 * c[1] + b[1]) / 4] as const : c; });
   const pts: P[] = [q[0]!]; let left = TRACE_M;
   for (let i = 1; i < q.length; i++) { let [x, z] = q[i - 1]!; const [X, Z] = q[i]!; for (let l = hypot(X - x, Z - z); l >= left; l = hypot(X - x, Z - z)) { x += ((X - x) / l) * left; z += ((Z - z) / l) * left; pts.push([x, z]); left = TRACE_M; } left -= hypot(X - x, Z - z); }
+  return pts;
+}
+/** The same with what one has to know of every point to build there. */
+function trace(g: Ground, ka: number, pts: P[]): TracePoint[] {
   if (pts.length < 3) return [];
   // Which side is whose: most of what lies a few steps to the right of it.
   const dir = (i: number): P => { const a = pts[Math.max(0, i - 2)]!, b = pts[Math.min(pts.length - 1, i + 2)]!, l = hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
-  let says = 0; for (let i = 0; i < pts.length; i += 4) { const [dx, dz] = dir(i), [x, z] = pts[i]!; for (const s of [1, -1]) { const c = Math.round((x + dz * s * 13 - g.x0) / g.step), r = Math.round((z - dx * s * 13 - g.z0) / g.step); if (c >= 0 && r >= 0 && c < g.n && r < g.n && g.owner[r * g.n + c] === ka) says += s; } }
+  let says = 0; for (let i = 0; i < pts.length; i += 4) { const [dx, dz] = dir(i), [x, z] = pts[i]!; for (const s of [1, -1]) { const c = Math.round((x + dz * s * 26 - g.x0) / g.step), r = Math.round((z - dx * s * 26 - g.z0) / g.step); if (c >= 0 && r >= 0 && c < g.n && r < g.n && g.owner[r * g.n + c] === ka) says += s; } }
   if (says < 0) pts.reverse();
   return pts.map(([x, z], i) => { const [dx, dz] = dir(i); return { x, z, nx: dz, nz: -dx, ...lie(x, z) }; });
 }
