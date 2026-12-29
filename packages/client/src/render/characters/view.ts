@@ -10,6 +10,7 @@ import type { RideMotion } from './clips/ride.ts';
 import { buildBody, type BuiltBody, type CharacterDefinition } from './body.ts';
 import { CLASSIC, cancel, giveBack, order, rigOf, warmClassic, work, type Clothes, type Fitting } from './outfits/dress.ts';
 import type { Looks } from './outfits/types.ts';
+import type { Member, Ranks } from './ranks.ts';
 import { B, instantiateRig } from './rig.ts';
 import { aired, tinted } from './tint.ts';
 
@@ -28,6 +29,8 @@ export interface FrontierCharacter extends CharacterView {
   cancelAction(): void;
   /** Recoil away from a blow. `push` = its direction relative to facing, PI = straight back. */
   hit(amount: number, push: number): void;
+  /** To be drawn by himself from now on, and no longer with those who look like him: whoever is carried by something. */
+  alone(): void;
   /** Not there for a moment: between the two ends of a blink. */
   vanish(seconds: number): void;
   /** How much of it is there, 0 to 1: whoever comes into sight is woven in, whoever goes is woven out. */
@@ -83,7 +86,8 @@ const NOBODY = new THREE.BufferGeometry();
 const FUSE_S = 1.4;
 
 /** `tint` as in EnemyDef: a colour and how much of it, 0..1. For bodies; clothes have palettes of their own. */
-export function createCharacterView(def: CharacterDefinition, desc: CharacterDesc, tint?: readonly [hex: string, k: number]): FrontierCharacter {
+/** `ranks`: he stands among all who look like him and is drawn with them (ranks.ts), as long as he is like them. */
+export function createCharacterView(def: CharacterDefinition, desc: CharacterDesc, tint?: readonly [hex: string, k: number], ranks: Ranks | null = null): FrontierCharacter {
   const body = def.wears ? null : bodyFor(def), rig = body?.rig ?? rigOf(def.wears!), inst = instantiateRig(rig), paint = body && desc.kind === 'enemy' ? aired(body.geometry) : body?.geometry, geometry = !paint ? NOBODY : tint ? tinted(paint, tint[0], tint[1]) : paint;
   const seed = (desc.seed ^ hashString(desc.def)) >>> 0;
   // A few percent of size variation keeps a pack from looking stamped out.
@@ -102,7 +106,11 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
 
   const mesh = new THREE.SkinnedMesh(geometry, toonCharacterMaterial());
   const ink = new THREE.SkinnedMesh(geometry, outlineMaterial());
-  model.add(mesh, ink);
+  const bounds = new THREE.Sphere(new THREE.Vector3(0, def.height * 0.55, 0), Math.max(def.height * 1.5, (def.reach ?? 0) * 1.6));
+  let member: Member | null = ranks && body ? ranks.enlist(geometry, rig.names.length, { at: object, scale, bones: inst.skeleton as unknown as Member['bones'], middle: bounds.center.y * scale, reach: bounds.radius * scale }) : null;
+  /** Out of the ranks: from now on he has a mesh of his own. */
+  const alone = (): void => { if (!member) return; member.leave(); member = null; model.add(mesh, ink); inst.skeleton.dirty = true; };
+  if (!member) model.add(mesh, ink);
   // The skeleton works in model space ('detached'), so a character that only moves needs no new matrices.
   const id = new THREE.Matrix4();
   const send = (gl: THREE.WebGLRenderer): void => inst.skeleton.send(gl);
@@ -110,7 +118,6 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   model.updateMatrix(); model.matrixAutoUpdate = false;
   mesh.castShadow = true; mesh.receiveShadow = true;
   // One generous sphere: exact skinned bounds would cost a full vertex pass per frame.
-  const bounds = new THREE.Sphere(new THREE.Vector3(0, def.height * 0.55, 0), Math.max(def.height * 1.5, (def.reach ?? 0) * 1.6));
   mesh.boundingSphere = bounds; ink.boundingSphere = bounds;
 
   let ghost = false;
@@ -198,8 +205,9 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     setDead(on, instant = false) { anim.dead(on, instant); if (on) { casting = false; flash *= 0.5; } if (instant) view.update(0, motionIn); },
     setStunned(on) { anim.stun(on); },
     setDoing(doing) { anim.busy(doing); },
-    setGhost(on) { mesh.material = on ? ghostCharacterMaterial() : toonCharacterMaterial(); ghost = on; ink.visible = !on; mesh.renderOrder = on ? 4 : 0; mesh.castShadow = !on; },
-    vanish(seconds) { gone = seconds; model.visible = false; },
+    setGhost(on) { alone(); mesh.material = on ? ghostCharacterMaterial() : toonCharacterMaterial(); ghost = on; ink.visible = !on; mesh.renderOrder = on ? 4 : 0; mesh.castShadow = !on; },
+    vanish(seconds) { gone = seconds; model.visible = false; if (member) member.shown = false; },
+    alone,
     flash(strength = 1) { flash = Math.max(flash, Math.min(1, strength)); },
     setAffix(next, on = false) {
       roused = on;
@@ -225,7 +233,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     setHighlight(on) { highlightTarget = on ? 1 : 0; },
     update(dt, motion) {
       if (disposed) return;
-      if (gone > 0 && (gone -= dt) <= 0) model.visible = true;
+      if (gone > 0 && (gone -= dt) <= 0) { model.visible = true; if (member) member.shown = true; }
       if (fitting) {
         work(fitting);
         if (fitting.clothes) { putOn(fitting.clothes); fitting = null; } else if (fitting.failed) fitting = null;
@@ -239,6 +247,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
         // An enemy keeps its line much longer: in front of bright grass it is what one sees of him.
         ink.visible = (PLAIN ? highlight > 0.02 || highlightTarget > 0 || (foe > 0 && d < PLAIN_INK_M) : d < (foe ? INK_M.foe : INK_M.folk)) && mesh.visible;
         mesh.castShadow = !ghost && d < viewFocus.shade && missing < GONE_STEPS / 2;
+        if (member) { member.ink = ink.visible; member.shade = mesh.castShadow; }
         if (clothes) { const g = d < (mesh.geometry === clothes.near ? FINE_M + 2 : FINE_M) ? clothes.near : clothes.far; if (mesh.geometry !== g) mesh.geometry = ink.geometry = g; }
       }
       flash = Math.max(0, flash - dt * 9 * (0.35 + flash));
@@ -282,6 +291,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
       disposed = true;
       object.removeFromParent();
       // Geometry and materials are shared; only the bone texture belongs to this instance.
+      member?.leave(); member = null;
       inst.skeleton.dispose();
       cancel(fitting); fitting = null;
       if (clothes) { giveBack(clothes); clothes = null; }

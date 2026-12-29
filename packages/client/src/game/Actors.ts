@@ -3,6 +3,7 @@ import { ABILITIES, AURAS, DIVING, DUNGEONS, ENEMIES, ENEMY_ABILITIES, FLYING, S
 import type { CharacterDesc, EventBus } from '../contracts.ts';
 import { cover } from '../render/characters/covers.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
+import type { Ranks } from '../render/characters/ranks.ts';
 import { mountUp, type Mounted } from '../render/characters/mounted.ts';
 import { BEATS } from '../render/characters/clips/pastimes.ts';
 import { angleDelta } from '../input/steering.ts';
@@ -55,7 +56,9 @@ export interface ActorsDeps {
   camera: THREE.PerspectiveCamera;
   state: GameState;
   bus: EventBus;
-  createCharacter(desc: CharacterDesc): FrontierCharacter;
+  createCharacter(desc: CharacterDesc, ranks?: Ranks | null): FrontierCharacter;
+  /** Whoever is not dressed piece by piece is drawn with all who look like him. */
+  ranks?: Ranks | null;
   /** Hits on this entity have not been shown yet, so it must not react to them either. */
   isHeld(id: number): boolean;
   /** Can somebody at this place be seen from where one is? In a dungeon whole rooms cannot, and are not drawn. */
@@ -101,7 +104,7 @@ export function createActors(d: ActorsDeps): Actors {
       // Players keep their look across sessions; enemies vary per instance.
       const seed = hashString(e.kind === 'player' ? e.name : `${e.def}:${e.id}`);
       // My own clothes are made at once: the first thing I see must not be an empty meadow. Everybody else's in slices.
-      const view = d.createCharacter({ kind: e.kind, def: e.def, seed, scale: e.scale, level: e.level, ...(e.kind === 'player' ? { gear: e.net.gear ?? null, later: !e.isSelf } : e.net.gear ? { gear: e.net.gear } : {}) });
+      const view = d.createCharacter({ kind: e.kind, def: e.def, seed, scale: e.scale, level: e.level, ...(e.kind === 'player' ? { gear: e.net.gear ?? null, later: !e.isSelf } : e.net.gear ? { gear: e.net.gear } : {}) }, e.kind === 'enemy' || e.kind === 'npc' ? d.ranks : null);
       e.shownGear = e.net.gear;
       view.object.position.set(e.x, e.y, e.z);
       view.object.rotation.y = e.yaw;
@@ -127,6 +130,7 @@ export function createActors(d: ActorsDeps): Actors {
     e.seatedOn = e.mount; e.moved = true;
     // Whoever sits goes where the saddle goes.
     v.object.matrixAutoUpdate = true;
+    v.alone();
     if (e.mount !== null) v = mountUp(v, e.def, d.createCharacter({ kind: 'enemy', def: e.mount, seed: hashString(`${e.mount} of ${e.name}`), scale: 1, level: 1 }));
     return (e.view = v);
   };
