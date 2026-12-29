@@ -11,7 +11,7 @@ import { groundOf } from './whose.ts';
  * Who goes where on the ground of a place that is theirs (or ours): rounds across country, ways along the roads, places where somebody works. By rule, out of
  * the plan and the lie of the land, always the same. Whoever is on them is a number until somebody is near (server/.../line/traffic.ts).
  */
-export type RoundKind = 'patrol' | 'hunters' | 'porters' | 'runner' | 'column' | 'gang';
+export type RoundKind = 'patrol' | 'hunters' | 'porters' | 'runner' | 'column' | 'gang' | /** Three by a fire on a rise, from which one sees far. */ 'watch';
 interface Pt { readonly x: number; readonly z: number }
 export interface Round {
   readonly id: string; readonly of: NodeId; readonly kind: RoundKind; readonly path: readonly Pt[]; readonly length: number; /** Round and round; else there and back again. */ readonly loop: boolean;
@@ -23,6 +23,7 @@ function lie(x: number, z: number): { slope: number; deep: number } {
   const l = theLand(); if (!l.sampleGrid) return { slope: 0, deep: 0 }; l.sampleGrid(x - SPAN, z - SPAN, SPAN, 3, nine); const h = nine.height, d = nine.waterLevel[4]! - h[4]!;
   return { slope: hypot(h[5]! - h[3]!, h[7]! - h[1]!) / (2 * SPAN), deep: d > 0 ? d : 0 };
 }
+const heightAt = (x: number, z: number): number => { lie(x, z); return nine.height[4]!; };
 /** From here to there one can walk in a straight line, near enough. */
 function open(a: Pt, b: Pt): boolean { const l = hypot(b.x - a.x, b.z - a.z), n = Math.ceil(l / 9); for (let i = 1; i <= n; i++) { const q = lie(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n); if (q.slope > 0.62 || q.deep > 0.7) return false; } return true; }
 const lengthOf = (p: readonly Pt[], loop: boolean): number => p.reduce((s, q, i) => s + (i ? hypot(q.x - p[i - 1]!.x, q.z - p[i - 1]!.z) : loop && p.length > 1 ? hypot(q.x - p[p.length - 1]!.x, q.z - p[p.length - 1]!.z) : 0), 0);
@@ -52,6 +53,11 @@ function work(plan: FrontPlan, id: NodeId): Round[] {
   });
   // Where timber stands, or simply where there is room: felling, digging, carrying.
   for (let n = 0, k = 0; n < 3 && k < 90; k++) { const a = rng() * 6.28, r = d.r + 60 + rng() * 420, p = { x: Math.round(d.x + sin(a) * r), z: Math.round(d.z + cos(a) * r) }; if (!good(p) || contRoadDistance(p.x, p.z) < 14 || out.some((q) => q.kind === 'gang' && hypot(q.path[0]!.x - p.x, q.path[0]!.z - p.z) < 170)) continue; const b = rng() * 6.28, q = { x: p.x + sin(b) * 26, z: p.z + cos(b) * 26 }; if (!open(p, q)) continue; add('gang', n++, [p, q], false); }
+  // Two rises from which one looks over the country, well apart: the highest of what lies round about.
+  const rises: Pt[] = []; for (let n = 0; n < 2; n++) {
+    let best: Pt | null = null, high = -Infinity; for (let k = 0; k < 60; k++) { const a = rng() * 6.28, r = d.r + 110 + rng() * 420, p = { x: Math.round(d.x + sin(a) * r), z: Math.round(d.z + cos(a) * r) }; if (!good(p) || contRoadDistance(p.x, p.z) < 30 || rises.some((q) => hypot(q.x - p.x, q.z - p.z) < 320) || out.some((q) => q.kind === 'gang' && hypot(q.path[0]!.x - p.x, q.path[0]!.z - p.z) < 70)) continue; const h = heightAt(p.x, p.z); if (h > high) { high = h; best = p; } }
+    if (best) { rises.push(best); add('watch', n, [best, { x: best.x + 3, z: best.z }], false); }
+  }
   return out;
 }
 /** Where one is after so many metres on it, and which point comes next. `there and back` counts on after the end. */

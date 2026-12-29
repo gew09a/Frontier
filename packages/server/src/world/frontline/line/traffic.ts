@@ -23,7 +23,7 @@ const partyOf = (s: object | null | undefined): string | null => (s && 'party' i
 const CARE_M = 1500, APPEAR_M = OUT_OF_SIGHT_M, VANISH_M = OUT_OF_SIGHT_M + 45, FILE_M = 2.1;
 const WHO: Readonly<Record<RoundKind, readonly FoeRole[]>> = {
   patrol: ['foot', 'foot', 'shot', 'foot', 'beast', 'foot', 'caster', 'foot', 'shot', 'heavy'], hunters: ['shot', 'shot', 'beast', 'beast', 'foot'], porters: ['foot', 'folk', 'folk', 'folk', 'folk', 'shot', 'foot', 'folk'],
-  runner: ['levy'], column: ['lead', 'foot', 'foot', 'foot', 'foot', 'foot', 'shot', 'shot', 'heavy', 'foot', 'foot', 'caster'], gang: ['folk', 'folk', 'folk', 'folk', 'foot', 'folk', 'shot', 'folk'],
+  runner: ['levy'], column: ['lead', 'foot', 'foot', 'foot', 'foot', 'foot', 'shot', 'shot', 'heavy', 'foot', 'foot', 'caster'], gang: ['folk', 'folk', 'folk', 'folk', 'foot', 'folk', 'shot', 'folk'], watch: ['foot', 'shot', 'foot', 'beast'],
 };
 const spot = { x: 0, z: 0, yaw: 0, next: 1, back: false };
 /** The points still to come, once round, or to the end and back again. */
@@ -46,8 +46,8 @@ function appear(f: FrontWar, p: Party): void {
   for (let i = 0; i < p.n; i++) {
     if (p.down.has(i)) continue; const luck = luckOf(`${r.id}:${i}`), role = r.kind === 'column' && i > 0 ? WHO.column[1 + (i % (WHO.column.length - 1))]! : WHO[r.kind][i % WHO[r.kind].length]!, enemy = foeFor(tier === 0 && (role === 'heavy' || role === 'caster') ? 'foot' : role, levelOf(f.plan, r.of, tier, 'scout'), luck) as EnemyId;
     // Whoever fells timber stands about the tree; two of them carry.
-    const works = r.kind === 'gang' && i !== 1 && i !== 3, a = i * 1.7, aside = p.n === 1 ? 0 : ((i % wide) - (wide - 1) / 2) * 1.7, q = onRound(r, works ? 0 : p.at - Math.floor(i / wide) * FILE_M, { ...spot }), x = works ? q.x + Math.cos(a) * 3.4 : q.x + Math.cos(q.yaw) * aside, z = works ? q.z + Math.sin(a) * 3.4 : q.z - Math.sin(q.yaw) * aside;
-    const e = manOf(f, r.of, enemy, tier, x, z, q.yaw, { party: r.id, camp, ...(works ? { habit: { doing: role === 'folk' ? 'chop' : 'watch', x: q.x, z: q.z }, roam: 0 } : {}) }); p.men.set(e.id, i);
+    const sits = r.kind === 'watch', works = sits || (r.kind === 'gang' && i !== 1 && i !== 3), a = i * 1.7, aside = p.n === 1 ? 0 : ((i % wide) - (wide - 1) / 2) * 1.7, q = onRound(r, works ? 0 : p.at - Math.floor(i / wide) * FILE_M, { ...spot }), x = works ? q.x + Math.cos(a) * (sits ? 2.4 : 3.4) : q.x + Math.cos(q.yaw) * aside, z = works ? q.z + Math.sin(a) * (sits ? 2.4 : 3.4) : q.z - Math.sin(q.yaw) * aside;
+    const e = manOf(f, r.of, enemy, tier, x, z, q.yaw, { party: r.id, camp, ...(works ? { habit: { doing: sits ? (i === 0 ? 'watch' : 'sit') : role === 'folk' ? 'chop' : 'watch', x: q.x, z: q.z }, roam: 0 } : {}) }); p.men.set(e.id, i);
     if (works) { e.roam = 0; e.awakeUntil = Infinity; } else walkOn(e, ahead(r, p.at), aside, BUSY[r.kind].mps, `busy:${r.id}`);
   }
 }
@@ -56,7 +56,7 @@ function tend(f: FrontWar, p: Party): void {
   for (const id of p.men!.keys()) {
     const e = zone.enemies.get(id); if (!e || e.state === 'dead') { if (!e) p.men!.delete(id); continue; }
     up++; d = Math.min(d, nearestTo(zone, e.move.x, e.move.z)); if (e.threat.entries.size > 0) { fights = true; continue; }
-    if (e.march?.arrived || (!e.march && p.r.kind !== 'gang')) walkOn(e, ahead(p.r, nearestAt(p.r, e.move.x, e.move.z, p.at)), e.march?.aside ?? 0, BUSY[p.r.kind].mps, `busy:${p.r.id}`);
+    if (e.march?.arrived || (!e.march && p.r.kind !== 'gang' && p.r.kind !== 'watch')) walkOn(e, ahead(p.r, nearestAt(p.r, e.move.x, e.move.z, p.at)), e.march?.aside ?? 0, BUSY[p.r.kind].mps, `busy:${p.r.id}`);
     if (e.march) lead ??= e;
   }
   if (lead) p.at = nearestAt(p.r, lead.move.x, lead.move.z, p.at);
