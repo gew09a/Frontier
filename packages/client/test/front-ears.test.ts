@@ -123,9 +123,14 @@ describe('the war by ear', () => {
 
   it('swings a hammer at what is there: wood, stone, iron, or a bell', () => {
     const n = near(), q = stand({ x: 0, z: 0 }), bell = m.sites.bellOf(n.id), shop = n.plots.find((p) => p.kind === 'workshop')!, f = q.state.front!;
-    expect(m.work.workThere(f, 'hammer', bell.x, bell.z + 2)?.name).toBe('village_bell');
+    expect(m.work.workThere(f, 'hammer', bell.x, bell.z + 2, 0, 30)).toMatchObject({ name: 'village_bell' });
     q.doIt({ t: 'phase', node: n.id as NodeId, to: 'front' });
-    expect(m.work.workThere(q.state.front, 'hammer', bell.x, bell.z + 2)?.name).toBe('mallet'); expect(m.work.workThere(q.state.front, 'hammer', shop.x, shop.z)).toBeNull(); expect(m.work.workThere(q.state.front, 'chop', shop.x, shop.z)).toBeNull();
+    expect(m.work.workThere(q.state.front, 'hammer', bell.x, bell.z + 2, 0, 3)).toMatchObject({ name: 'mallet' }); expect(m.work.workThere(q.state.front, 'hammer', shop.x, shop.z, 0, 3)).toBeNull();
+    // A few houses away they are heard in bouts, and beside one always.
+    const heard = (away: number): number => { let c = 0; for (let t = 0; t < 310; t++) if (m.work.workThere(q.state.front, 'chop', bell.x, bell.z, t, away) !== 'hush') c++; return c / 310; };
+    expect(heard(3)).toBe(1); expect(heard(30)).toBeGreaterThan(0.2); expect(heard(30)).toBeLessThan(0.4);
+    // At home nothing is different.
+    expect(m.work.workThere(null, 'chop', 0, 0, 0, 30)).toBeNull();
   });
 
   it('hears nothing of it all under the ground', () => {

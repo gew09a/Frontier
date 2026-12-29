@@ -41,5 +41,3 @@ export const SKILL_RANK = 4;
 /** One point a rank up to 10, then one at these. Fifteen in all, as many as at level 19 today. */
 const LATE_POINTS = [11, 12, 14, 16, 18, 20];
 export const talentPointsAt = (rank: number): number => Math.max(0, Math.min(rank, 10) - 1) + LATE_POINTS.filter((r) => rank >= r).length;
-/** The ranks between, which have no point to give, teach how something is made (making.ts). */
-export const PATTERN_RANKS: readonly number[] = [3, 5, 7, 9, 13, 15, 17, 19];

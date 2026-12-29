@@ -19,4 +19,3 @@ const byZone = new Map<string, HallDef>(HALLS.flatMap((h) => h.lives.map((z) => 
 /** Whose inside this zone is. */
 export const hallOf = (zone: string): HallDef | undefined => byZone.get(zone);
 export const hallById = (id: string): HallDef | undefined => byId.get(id);
-export const isHallZone = (zone: string): zone is HallZone => byZone.has(zone);

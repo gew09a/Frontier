@@ -101,6 +101,12 @@ describe('trust nothing', () => {
     for (let i = 7; i >= 0; i--) { m.arms.strikeWithArms(inside, p, { id: 'maul_crush', impactDelayMs: 100 }); g.step(200); expect(left()).toBe(i); }
     expect(m.arms.armsHeld(p)).toBeNull();
   }, 60_000);
+  it('nobody who comes back after a start waits while places are laid out: it has been done', () => {
+    const g = game(), t = performance.now(); expect(g.f.ahead).toEqual([]);
+    for (const s of g.f.sites.values()) { const { state, more } = m.f.seenOf(s.wire); m.f.layout(g.d(s.id), state, more); }
+    // Remembered, all of them: the first time it takes more than a second.
+    expect(performance.now() - t).toBeLessThan(150);
+  }, 60_000);
   it('a dev command with half of it left out changes nothing', () => {
     const g = game(), was = g.node('shore.1').phase; expect(m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: 'phase', id: 'shore.1' }).ok).toBe(false); expect(g.node('shore.1').phase).toBe(was);
   }, 60_000);

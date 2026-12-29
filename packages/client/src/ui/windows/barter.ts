@@ -1,4 +1,4 @@
-import { BARTER_ASK_MS, BARTER_PLACES, CLASSES, GOODS, NOTHING, purse, shown, type GoodDef, type ItemInstance, type Offer, type WireBarter, type WireHalf, type WireThing } from '@frontier/shared';
+import { BARTER_ASK_MS, BARTER_PLACES, CLASSES, GOODS, NOTHING, freeOf, keptWords, purse, shown, type GoodDef, type ItemInstance, type Offer, type WireBarter, type WireHalf, type WireThing } from '@frontier/shared';
 import { animate, div, flagOf, h, keepFocusOut, oneOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { changeOf, countOf, noRoom, present, putGood, putItem, stateOf, stepOf, takeOut } from '../logic/barter.ts';
@@ -67,7 +67,7 @@ export function createBarterWindow(ui: Ui, drag: Drag): BarterWindow {
     if (many instanceof HTMLInputElement) {
       ownKeys(many);
       many.addEventListener('focus', () => many.select());
-      many.addEventListener('change', () => { if (now && 'good' in now) use(putGood(draft, now.good, Number(many.value), state.inv?.goods[now.good] ?? 0)); draw(); });
+      many.addEventListener('change', () => { if (now && 'good' in now) use(putGood(draft, now.good, Number(many.value), state.inv ? freeOf(state.inv, now.good) : 0)); draw(); });
     }
     return {
       set(t, changed) {
@@ -189,7 +189,7 @@ export function createBarterWindow(ui: Ui, drag: Drag): BarterWindow {
     offers: (uid) => seen !== null && draft.things.some((t) => 'uid' in t && t.uid === uid),
     countOf: (id) => (seen ? countOf(draft, id) : 0),
     put(item) { use(putItem(draft, item)); },
-    putGood(def, all) { const have = state.inv?.goods[def.id] ?? 0; use(putGood(draft, def.id, all ? have : countOf(draft, def.id) + 1, have)); },
+    putGood(def, all) { const inv = state.inv, have = inv ? freeOf(inv, def.id) : 0; if (inv && have < 1 && inv.goods[def.id]) { ui.g.bus.emit({ e: 'local:notice', text: keptWords(inv, def.id), kind: 'error' }); return; } use(putGood(draft, def.id, all ? have : countOf(draft, def.id) + 1, have)); },
     press,
     update(_dt, now, srv) {
       const a = state.barterAsk;

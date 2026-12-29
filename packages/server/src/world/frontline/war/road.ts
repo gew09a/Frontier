@@ -14,8 +14,6 @@ const GAP_M = 9.5;
 const FILES: readonly (readonly [aside: number, behind: number])[] = [[2.7, -1.5], [-2.7, -1.5], [2.7, 4], [-2.7, 4], [2.9, 9], [-2.9, 9], [0, 14], [1.5, 15]];
 const spot = { x: 0, z: 0, yaw: 0 };
 
-export const isReal = (f: FrontWar, id: number): boolean => f.carts.has(id);
-
 /** Once a second. */
 export function tendRoad(f: FrontWar): void {
   const known = new Set<number>();
