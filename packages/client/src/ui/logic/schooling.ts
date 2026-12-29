@@ -1,13 +1,11 @@
 import { AT_HOME, FIRST_TALENT_LEVEL } from '@frontier/shared';
-import { onTheWay, rankOf, talentPointsAt, titleOf } from '@frontier/shared/frontline';
+import { pointsOf } from '@frontier/shared/frontline';
 
-/** What lessons and talents go by: the level, or in the second world the rank, which comes of deeds. */
-interface Who { readonly me: { readonly level: number } | null; readonly self: { readonly xp: number; readonly xpNext: number } | null }
-export const schooling = (s: Who): number => (AT_HOME ? s.me?.level ?? 1 : rankOf(s.self?.xp ?? 0));
-/** "Level 12", "Rank 3". */
-export const STEP_WORD = AT_HOME ? 'Level' : 'Rank';
+/** What lessons and talents go by: the level, or in the second world the points one has had out of what one has done for the first time. There are no levels there. */
+interface Who { readonly me: { readonly level: number } | null; readonly self: { readonly xp: number; readonly xpNext: number; readonly did?: Readonly<Record<string, number>> } | null }
+export const schooling = (s: Who): number => (AT_HOME ? s.me?.level ?? 1 : pointsOf(s.self?.did));
 /** A person as a tooltip and a window call him. */
-export const callOf = (s: Who, className: string): string => (AT_HOME ? `Level ${s.me?.level ?? 1} ${className}` : `${titleOf(rankOf(s.self?.xp ?? 0))}, ${className}, strength ${s.me?.level ?? 1}`);
-/** How far to the next step, and what it takes in all. Null at the top. */
-export const wayOn = (s: Who): { have: number; need: number } | null => (!s.self ? null : AT_HOME ? (s.self.xpNext > 0 ? { have: s.self.xp, need: s.self.xpNext } : null) : onTheWay(s.self.xp));
-export const givesPoint = (step: number): boolean => (AT_HOME ? step >= FIRST_TALENT_LEVEL : talentPointsAt(step) > talentPointsAt(step - 1));
+export const callOf = (s: Who, className: string): string => (AT_HOME ? `Level ${s.me?.level ?? 1} ${className}` : `${className}, strength ${s.me?.level ?? 1}`);
+/** How far to the next level, and what it takes in all. Null at the top, and where there are none. */
+export const wayOn = (s: Who): { have: number; need: number } | null => (AT_HOME && s.self && s.self.xpNext > 0 ? { have: s.self.xp, need: s.self.xpNext } : null);
+export const givesPoint = (step: number): boolean => step >= FIRST_TALENT_LEVEL;

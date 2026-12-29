@@ -26,8 +26,8 @@ export function createSpellbook(ui: Ui, drag: Drag): Part {
     else intents.setBar(next);
   };
 
-  const card = (into: HTMLElement, { def, rank, missing, ready }: BookLine) => {
-    const have = rank > 0, el = h('button', `spell ${have ? '' : ready ? 'is-ready' : 'is-missing'}`, into, { type: 'button', 'aria-label': have ? rankedName(def, rank) : `${def.name}, not learned` });
+  const card = (into: HTMLElement, { def, rank, missing, ready, from }: BookLine) => {
+    const have = rank > 0, el = h('button', `spell ${have ? '' : ready ? 'is-ready' : 'is-missing'} ${from?.begun ? 'is-begun' : ''}`, into, { type: 'button', 'aria-label': have ? rankedName(def, rank) : `${def.name}, not learned` });
     el.dataset.abil = def.id;
     keepFocusOut(el);
     const art = div('spell__art', el);
@@ -37,6 +37,7 @@ export function createSpellbook(ui: Ui, drag: Drag): Part {
     div('spell__name', t, have ? rankedName(def, rank) : def.name);
     const now = have ? state.ability(def.id) ?? def : def;
     div('spell__sub', t, have ? gist(now) : missing);
+    if (from?.begun) div('', div('spell__far', t)).style.width = `${Math.round(from.far * 100)}%`;
     const key = have ? keyOfEntry(state.bar, def.id, ui.key) : '';
     if (key) div('keycap spell__key', el, key);
     ui.tips.attach(el, (tip) => abilityTip(tip, ui, def.id, !have ? '' : key ? 'Drag it to another place, or focus it and press the key it should have' : 'Drag it onto the bar, or click'), 'right');
@@ -56,7 +57,7 @@ export function createSpellbook(ui: Ui, drag: Drag): Part {
     if (!cls || !self) return;
     const at = win.body.scrollTop, focused = (document.activeElement as HTMLElement | null)?.dataset?.abil;
     pages.replaceChildren();
-    for (const p of bookPages(cls, self.known, schooling(state))) {
+    for (const p of bookPages(cls, self.known, schooling(state), state)) {
       const page = div(`book__page ${p.tree ? 'is-tree' : ''}`, pages), head = div('book__head', page);
       if (p.tree) div(`book__crest ${iconClass('cr', p.tree.id)}`, head);
       const t = div('', head);
@@ -71,6 +72,8 @@ export function createSpellbook(ui: Ui, drag: Drag): Part {
 
   ui.on('local:build', () => { dirty = true; });
   ui.on('local:bar', () => { dirty = true; });
+  // How far I am with what somebody wants for a lesson.
+  ui.on('local:tales', () => { dirty = true; });
   return {
     update() {
       if (!win.open) return;

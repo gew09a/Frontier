@@ -4,7 +4,7 @@ import {
   isPhase, isWide, onSheet, sheetOfTier, trueDx, xFor,
   type ClassId, type ClockPhase, type DungeonId, type NavField, type NavGrid, type TreeId,
 } from '@frontier/shared';
-import { deedsFor } from '@frontier/shared/frontline';
+import { school } from './school.ts';
 import { setLevel, recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
 import { getMoveSpeed, type EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { removeEntity } from '../../packages/server/src/sim/zone.ts';
@@ -42,11 +42,11 @@ const SHOWN_MS: Readonly<Record<string, number>> = { pages: 2200, leaves: 2600, 
 const SOLO_TREE: Readonly<Record<ClassId, TreeId>> = { warrior: 'red_harvest', mage: 'cinderwright', ranger: 'deadeye' };
 const treeFor = (c: ClassId, place: number, crew: number): TreeId => (crew <= 2 ? SOLO_TREE[c] : place === 0 && c === 'warrior' ? 'bulwark' : c === 'mage' && place === 1 ? 'hearthkeeper' : SOLO_TREE[c]);
 
-/** In the second world there are no levels: gear of that strength, and the rank people have by the time they wear it (WORLD=frontline, halls). The crude kit is what the camp gives. */
+/** In the second world there are no levels: gear of that strength, and how far people have got by the time they wear it (school.ts) (WORLD=frontline, halls). The crude kit is what the camp gives. */
 const RANK_WITH: readonly number[] = [3, 5, 7, 9, 10, 12, 14, 16];
 function dressForTheWar(s: SimPlayer, strength: number, seed: number, tree: TreeId): void {
   const { p } = s, rank = Number(process.env.RANK) || RANK_WITH[Math.max(0, Math.min(7, Math.round(strength) - 12))]!;
-  p.self.xp = deedsFor(rank);
+  school(p, rank);
   if (strength > 12) p.inv = { ...p.inv, gear: fullSet(p.classId, strength, 'uncommon', mulberry32(seed), (q) => `${q}${seed}`, { role: treeOf(tree).role === 'tank' ? 'tank' : 'damage' }) }; else dressCrude(p);
   p.inv = { ...p.inv, goods: { potion: 8 } };
   p.skills = taughtBy(p.classId, 12); p.talents = fillTree(TREES[p.classId].find((t) => t.id === tree)!, talentPoints(rank));

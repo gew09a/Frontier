@@ -13,5 +13,4 @@ export const HALL = {
    * others): somebody ordinary, dressed for the place, needs one to three tries at each fight, alone or in a party.
    */
   mild: { health: [0.82, 0.82, 0.8, 0.8, 0.8], power: [0.77, 0.77, 0.75, 0.75, 0.75], mistake: [0.71, 0.73, 0.75, 0.75, 0.75] },
-  /** Deeds for whoever had a share in it: when it counts, when it does not, and for the one that breaks it. */ deeds: { counted: 260, again: 90, broken: 500, quiet: 160 },
 } as const;

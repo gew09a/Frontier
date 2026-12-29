@@ -16,6 +16,7 @@ import { emitAt, type Zone } from '../../sim/zone.ts';
 import { changePurse } from '../purse.ts';
 import { hasWord } from '../finds/meet.ts';
 import { teachFirst } from './training.ts';
+import { learn as learnThere } from '../frontline/gear/did.ts';
 import { reportActivity } from '../realm/activity.ts';
 
 /** The quests of Briarvale and of all regions: who offers what to whom, what counts, and what it pays. Every rule is checked here, whatever the client shows. */
@@ -134,7 +135,7 @@ export function talesAt(p: PlayerEntity, who: PersonId): TaleOffer[] {
       else if (t.giver === who || enderOf(t, p.classId) === who) active.push({ id, status: 'active' });
       continue;
     }
-    if (t.giver !== who || (t.classId && t.classId !== p.classId) || done(id) || !isNext(t, done, p.level, has) || closedDungeon(t)) continue;
+    if (t.giver !== who || (t.classId && t.classId !== p.classId) || done(id) || !isNext(t, done, p.level, has) || closedDungeon(t) || (t.rewards.learns && p.front?.learned?.includes(t.rewards.learns))) continue;
     const rest = t.repeat ? restsFor(p, id) : 0;
     if (rest > 0) later.push({ id, status: 'resting', waitSec: rest });
     else if (isPast(t, p.level, has) || isBehind(t, has, p.level)) past.push({ id, status: noRoom(t) ? 'full' : 'past' });
@@ -225,6 +226,7 @@ export function payTale(zone: Zone, p: PlayerEntity, t: TaleDef, mine: TaleEntry
   sendInventory(p);
   grantXp(zone, p, xp, 'quest');
   if (t.rewards.lesson) teachFirst(zone, p);
+  if (t.rewards.learns) learnThere(zone, p, t.rewards.learns);
   if (t.opens) expectAt(p, t.opens);
   reportActivity(zone, p, t);
   return true;

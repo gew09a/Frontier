@@ -1,5 +1,5 @@
 import {
-  AT_HOME, closedDungeon,
+  ABILITIES, AT_HOME, closedDungeon,
   coinText, enderOf, FINDS, goalClosed, goalCountOf, goalOpen, GOODS, holdDef, holdOfGoal, isBehind, isLastWord, isNext, isPast, pagesOf, PEOPLE, PLACES, regionOf, stageOf, talesOf, TALES,
   type ClassId, type PersonId, type PlaceId, type RegionId, type TaleDef, type TaleGoal, type TaleOffer, type WireTale,
 } from '@frontier/shared';
@@ -143,8 +143,8 @@ const byCountry = (r: RegionId | null): readonly TaleDef[] => { let l = countrie
 const WORK: ReadonlyMap<string, readonly TaleDef[]> = new Map(Object.values(TALES).filter((d) => d.page).map((d) => [d.id, Object.values(TALES).filter((t) => t.page === undefined && t.after.includes(d.id))]));
 
 /** What work is worth: over there it is deeds, and they make a rank. */
-export const gainWords = (n: number): string => `+${n} ${AT_HOME ? 'experience' : 'deeds'}`;
-export const rewardWords = (d: TaleDef): string[] => [gainWords(d.rewards.xp), ...(d.rewards.coins || AT_HOME ? [coinText(d.rewards.coins)] : []), ...Object.entries(d.rewards.goods ?? {}).map(([id, n]) => `${n > 1 ? `${n} × ` : ''}${GOODS[id]?.name ?? id}`)];
+export const gainWords = (n: number): string => `+${n} experience`;
+export const rewardWords = (d: TaleDef): string[] => [...(AT_HOME ? [gainWords(d.rewards.xp)] : []), ...(d.rewards.learns ? [ABILITIES[d.rewards.learns]?.name ?? ''] : []), ...(d.rewards.coins || AT_HOME ? [coinText(d.rewards.coins)] : []), ...Object.entries(d.rewards.goods ?? {}).map(([id, n]) => `${n > 1 ? `${n} × ` : ''}${GOODS[id]?.name ?? id}`)];
 
 // ── What people have for me ─────────────────────────────────────────────────────
 

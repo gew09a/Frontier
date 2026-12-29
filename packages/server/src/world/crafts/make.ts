@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { BENCH_NEEDS } from '@frontier/shared/frontline';
 import { AT_HOME, INVENTORY_SIZE, WORLD_ABILITIES, coinText, type ClientMsg, type ProfileId } from '@frontier/shared';
-import { TRADES, WORK_REACH, billOf, craftProblem, handIn, layDown, learnBy, lineName, madeItem, materialOf, patternOf, stuffOf, takeUp, tradeProblem, workshopFee, type TradeId } from '@frontier/shared/crafts';
+import { TRADES, WORK_REACH, billOf, craftProblem, handFor, handIn, layDown, learnBy, lineName, madeItem, materialOf, patternOf, stuffOf, takeUp, tradeProblem, workshopFee, type TradeId } from '@frontier/shared/crafts';
 import type { NpcEntity, PlayerEntity } from '../../sim/entities.ts';
 import { sendInventory } from '../../sim/combat/loot.ts';
 import { emitAt, type Zone } from '../../sim/zone.ts';
@@ -82,7 +82,7 @@ export function craftAction(zone: Zone, p: PlayerEntity, msg: Msg, at: number): 
 }
 
 /** Whoever wants to hear that somebody has made something for himself. */
-export const ON_MADE: ((zone: Zone, p: PlayerEntity) => void)[] = [];
+export const ON_MADE: ((zone: Zone, p: PlayerEntity, /** As well as this can be made of this stuff. */ best: boolean) => void)[] = [];
 /** The last blow. Stuff, coins and the finished thing change hands in this one tick, or nothing does. */
 export function finishCraft(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean {
   if (!AT_HOME) { const done = finishMark(zone, p, atWork(zone, p, e.id)); if (done !== null) return done; }
@@ -91,15 +91,15 @@ export function finishCraft(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean 
   if (!w || !trade || w.npc !== e.id || !atWork(zone, p, e.id)) return false;
   const no = against(p, w, trade, e.craft?.station?.plain);
   if (no) { refuse(p, no); return false; }
-  const pat = patternOf(w.pattern)!, m = materialOf(w.of)!, item = madeItem(pat, m, w.cut as ProfileId, handIn(p.crafts, trade), p.name, randomUUID()), order = askedBy(p, w), fee = order ? 0 : workshopFee(item);
+  const pat = patternOf(w.pattern)!, m = materialOf(w.of)!, hand = handFor(p.crafts, trade, m), item = madeItem(pat, m, w.cut as ProfileId, hand, p.name, randomUUID()), order = askedBy(p, w), fee = order ? 0 : workshopFee(item);
   const cost = stuffOf(billOf(pat, m, p.inv.goods)), l = learnBy(p.crafts, pat, m, order !== null);
   p.inv = spendOn({ ...p.inv, bag: order ? p.inv.bag : [...p.inv.bag, item] }, -fee, cost);
-  // Over there the hand is the rank, and the work of it teaches nothing more.
-  if (AT_HOME) setCrafts(p, l.state);
+  // Over there no points are kept, only what has been made of what.
+  setCrafts(p, AT_HOME ? l.state : { ...p.crafts, made: l.state.made });
   if (order) advance(p, order.id, order.i); else taxSale(zone, e.id, p, fee);
   emitAt(zone, { e: 'crafted', item, trade, first: l.first, points: l.points, hand: l.hand, up: l.up, ...(order ? { tale: order.id } : {}) }, p.move.x, p.move.z, p.id);
   sendInventory(p);
-  if (!order) for (const tell of ON_MADE) tell(zone, p);
+  if (!order) for (const tell of ON_MADE) tell(zone, p, hand > m.needs);
   p.saveNow = true;
   return true;
 }

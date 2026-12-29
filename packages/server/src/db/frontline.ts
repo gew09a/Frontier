@@ -61,15 +61,15 @@ export async function writeFront(sql: Sql, c: FrontChange): Promise<void> {
   if (c.history?.length) await sql('insert into front_history (node, kind, text) select node, kind, text from jsonb_to_recordset($1::jsonb) as h(node text, kind text, text text)', [JSON.stringify(c.history)]);
 }
 
-/** What a character is in this war: deeds and what he has woken. Read and written with him, in his own transaction. */
+/** What a character is in this war: what he has done, what he has learned and what he has woken. Read and written with him, in his own transaction. */
 const mastery = z.record(z.string().max(80), num);
 /** What came out of a share lies beside what he knows, under this and its name: his goods have no room to say so (InventoryState.kept). */
 const KEPT = 'kept:';
 export async function readFrontPerson(sql: Sql, characterId: string): Promise<{ front: FrontPerson; kept: Record<string, number> }> {
-  const r = (await sql<{ deeds: number; mastery: unknown }>('select deeds, mastery from front_people where character_id = $1', [characterId])).rows[0], m = mastery.safeParse(r?.mastery ?? {});
+  const r = (await sql<{ did: unknown; learned: string[] | null; mastery: unknown }>('select did, learned, mastery from front_people where character_id = $1', [characterId])).rows[0], m = mastery.safeParse(r?.mastery ?? {}), did = mastery.safeParse(r?.did ?? {});
   const all = Object.entries(m.success ? m.data : {});
-  return { front: { deeds: r?.deeds ?? 0, mastery: Object.fromEntries(all.filter(([k]) => !k.startsWith(KEPT))) }, kept: Object.fromEntries(all.flatMap(([k, n]) => (k.startsWith(KEPT) && Number.isSafeInteger(n) && n > 0 ? [[k.slice(KEPT.length), n]] : []))) };
+  return { front: { did: did.success ? did.data : {}, learned: r ? r.learned : [], mastery: Object.fromEntries(all.filter(([k]) => !k.startsWith(KEPT))) }, kept: Object.fromEntries(all.flatMap(([k, n]) => (k.startsWith(KEPT) && Number.isSafeInteger(n) && n > 0 ? [[k.slice(KEPT.length), n]] : []))) };
 }
 export async function writeFrontPerson(sql: Sql, characterId: string, p: FrontPerson, kept: Goods = {}): Promise<void> {
-  await sql('insert into front_people (character_id, deeds, mastery) values ($1, $2, $3) on conflict (character_id) do update set deeds = excluded.deeds, mastery = excluded.mastery', [characterId, p.deeds, JSON.stringify({ ...p.mastery, ...Object.fromEntries(Object.entries(kept).map(([id, n]) => [KEPT + id, n])) })]);
+  await sql('insert into front_people (character_id, did, learned, mastery) values ($1, $2, $3, $4) on conflict (character_id) do update set did = excluded.did, learned = excluded.learned, mastery = excluded.mastery', [characterId, JSON.stringify(p.did), p.learned === null ? null : [...p.learned], JSON.stringify({ ...p.mastery, ...Object.fromEntries(Object.entries(kept).map(([id, n]) => [KEPT + id, n])) })]);
 }

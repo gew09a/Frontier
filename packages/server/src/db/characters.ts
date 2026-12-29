@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { rankOf } from '@frontier/shared/frontline';
+import { pointsOf } from '@frontier/shared/frontline';
 import { AT_HOME, LOOK_SLOTS, starterGear, visibleGear, type ClassId, type EntityFull, type ZoneId } from '@frontier/shared';
 import { MAX_CHARACTERS, characterIdSchema, nameKey } from '@frontier/shared/validation';
 import { ApiError } from '../http/errors.ts';
@@ -201,10 +201,10 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
         const rewards = sift((await sql<WaitingReward>('select id, payload from pending_rewards where character_id = $1 and claimed_at is null order by created_at, id', [id])).rows, (r) => earningsProblem(r.payload));
         await quarantine(sql, 'pending_rewards', rewards.bad.map((b) => ({ key: b.row.id, problem: b.problem })), id, log);
         const person = WORLD_SCHEMA ? await readFrontPerson(sql, id) : null, goods = goodsFrom(c.goods), kept = Object.fromEntries(Object.entries(person?.kept ?? {}).flatMap(([g, n]) => (goods[g] ? [[g, Math.min(n, goods[g]!)]] : [])));
-        const chosen = talentsFrom(c.talents, c.class_id, AT_HOME ? c.level : rankOf(c.xp));
+        const chosen = talentsFrom(c.talents, c.class_id, AT_HOME ? c.level : pointsOf(person?.front.did));
         if (chosen.problem) log(`talents of ${c.name} (${id}) forgotten: ${chosen.problem}`);
         return {
-          id, name: c.name, classId: c.class_id, lease, version: Number(c.save_version), rewards: rewards.good, gaps: hasGaps(items.good), forgot: chosen.problem !== null, awayMs: c.away_ms, playedMs: c.played_ms,
+          id, name: c.name, classId: c.class_id, lease, version: Number(c.save_version), rewards: rewards.good, gaps: hasGaps(items.good), forgot: chosen.problem !== null && person?.front.learned !== null, awayMs: c.away_ms, playedMs: c.played_ms,
           state: {
             level: c.level, xp: c.xp, zone: c.zone, at: c.x === null ? null : { x: c.x, z: c.z!, yaw: c.yaw! },
             hp: c.hp, resource: c.resource, bank: own.bank, inv: { ...own.inv, coins: coinsFrom(c.coins), goods, ...(Object.keys(kept).length > 0 ? { kept } : {}) },

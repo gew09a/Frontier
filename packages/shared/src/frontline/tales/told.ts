@@ -105,6 +105,8 @@ export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }, 
     }
     // Where there is somebody to be fought: that is what one blows it for. Without anybody left, at the nearest banner of ours.
     case 'horn': { const camps = NODES.flatMap((o) => (isHeld(v, o.id) ? [] : o.camps.filter((_, i) => v.nodes[o.id].camps[i]! > 0))), near = nearest(camps); return near ? at(near, 40) : at(nearest(NODES.filter((o) => isHeld(v, o.id)).map((o) => o.banner))!, 20); }
+    // Wherever one likes: there is no arrow to it.
+    case 'did': return null;
     case 'cache': { const w = FRONT_PLAN.wilds.find((o) => o.id === g.wild); return w ? at(w, w.r) : null; }
     // Whoever commands somewhere keeps one, and he comes out when his camps are gone: to them first. When nobody of theirs is left, there are the caches.
     case 'rare': {

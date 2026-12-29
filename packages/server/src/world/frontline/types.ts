@@ -1,4 +1,4 @@
-import type { BookLine, Convoy, Council, Halls, NodeId, NodeState, OrderRecord, Troubles, WarState } from '@frontier/shared/frontline';
+import type { BookLine, Convoy, Council, DidLog, Halls, NodeId, NodeState, OrderRecord, Troubles, WarState } from '@frontier/shared/frontline';
 
 /** What the second world's war hands to the database: the nodes that have changed, everybody on the road (left out: nothing has changed there), and every land as a whole. `more`: whatever the war wants to remember besides, small. */
 export interface FrontChange extends Pick<WarState, 'lands' | 'budget' | 'now' | 'next'> {
@@ -19,5 +19,6 @@ export interface FrontSeen { character: string; day: number }
 export interface FrontCacheTaken { character: string; place: string; week: number }
 
 /** Of a character, in this world only. Replaced as a whole, never changed: that is how the saver sees that there is something to save. */
-export interface FrontPerson { readonly deeds: number; /** By the id of an effect or a kind of weapon: how far he has come. */ readonly mastery: Readonly<Record<string, number>> }
-export const NOBODY_YET: FrontPerson = { deeds: 0, mastery: {} };
+/** `did`: what he has done (gear/did.ts). `learned`: his lessons (gear/learning.ts); null: he is from before there were any, and nobody has told him yet. */
+export interface FrontPerson { readonly did: DidLog; readonly learned: readonly string[] | null; /** By the id of an effect or a kind of weapon: how far he has come. */ readonly mastery: Readonly<Record<string, number>> }
+export const NOBODY_YET: FrontPerson = { did: {}, learned: [], mastery: {} };

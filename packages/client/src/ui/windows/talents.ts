@@ -1,4 +1,5 @@
-import { STEP_WORD, schooling } from '../logic/schooling.ts';
+import { drawFirsts, pointsWords } from '../frontline/firsts.ts';
+import { schooling } from '../logic/schooling.ts';
 import { AT_HOME, FIRST_TALENT_LEVEL, NO_TALENTS, TREES, coinText, knownWith, pointsIn, respecCost, resolveAbility, sameTalents, type Talents, type TalentInTree, type TreeDef, TALENTS } from '@frontier/shared';
 import { animate, div, flagOf, h, keepFocusOut, oneOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
@@ -18,9 +19,14 @@ interface Tree { def: TreeDef; el: HTMLElement; spent(t: string): void; nodes: N
 export function createTalentWindow(ui: Ui): Part {
   const { state, intents } = ui.g;
   let draft: Talents = NO_TALENTS, learned: Talents = NO_TALENTS, dirty = true, cls: string | null = null, level = -1, asking = false, focused = '';
-  const win = ui.windows.create({ id: 'talents', title: 'Talents', group: 'all', modal: true, onOpen: () => { dirty = true; asking = false; }, onClose: () => { draft = learned; asking = false; } });
+  const win = ui.windows.create({ id: 'talents', title: 'Talents', group: 'all', modal: true, onOpen: () => { dirty = true; asking = false; if (!AT_HOME) turn(schooling(state) > 0 ? 'trees' : 'firsts'); }, onClose: () => { draft = learned; asking = false; } });
   const top = div('tal__top', win.body), left = div('tal__left', top), leftN = textOf(div('tal__n', left)), leftT = textOf(div('tal__what', left)), blurb = textOf(div('tal__blurb', top));
   const board = div('tal__trees', win.body), foot = div('tal__foot', win.body);
+  // The second world: what is worth a point stands on a page behind this one, and before it while there is none yet.
+  const firsts = AT_HOME ? null : div('firsts', win.body), tab = AT_HOME ? null : h('button', 'btn btn--plain tal__tab', top, { type: 'button' });
+  let page: 'trees' | 'firsts' = 'trees', drawnDid: unknown = null;
+  const turn = (to: 'trees' | 'firsts') => { page = to; dirty = true; drawnDid = null; };
+  if (tab) { keepFocusOut(tab); tab.addEventListener('click', () => turn(page === 'trees' ? 'firsts' : 'trees')); }
   let trees: Tree[] = [];
 
   const note = textOf(div('tal__note', foot));
@@ -130,9 +136,15 @@ export function createTalentWindow(ui: Ui): Part {
   const draw = () => {
     const c = state.classId;
     if (!c) return;
+    if (firsts && tab) {
+      const did = state.self?.did;
+      board.hidden = page === 'firsts'; firsts.hidden = page === 'trees'; foot.hidden = page === 'firsts';
+      tab.textContent = page === 'firsts' ? 'To the talents' : `What is worth a point: ${pointsWords(did)}`;
+      if (page === 'firsts' && drawnDid !== did) { const at = firsts.scrollTop; drawnDid = did; drawFirsts(firsts, did); firsts.scrollTop = at; }
+    }
     const n = pointsLeft(level, draft), changed = !sameTalents(draft, learned), atTrainer = state.trainer !== null, any = Object.keys(learned).length > 0;
     leftN(String(Math.max(0, n)));
-    leftT(level < FIRST_TALENT_LEVEL ? `The first point comes at ${STEP_WORD.toLowerCase()} ${FIRST_TALENT_LEVEL}` : n === 1 ? 'point to spend' : 'points to spend');
+    leftT(level < FIRST_TALENT_LEVEL ? (AT_HOME ? `The first point comes at level ${FIRST_TALENT_LEVEL}` : 'points yet') : n === 1 ? 'point to spend' : 'points to spend');
     left.classList.toggle('is-none', n <= 0);
     const main = trees.map((t) => ({ t, n: pointsIn(t.def, draft) })).sort((a, b) => b.n - a.n)[0]!;
     blurb(main.n > 0 ? main.t.def.blurb : 'Three ways to go. The further down a tree, the more it changes what you do.');
@@ -175,6 +187,7 @@ export function createTalentWindow(ui: Ui): Part {
       if (!win.open) return;
       if (c !== cls) { cls = c; build(TREES[c]); dirty = true; }
       if (lvl !== level) { level = lvl; dirty = true; }
+      if (page === 'firsts' && state.self?.did !== drawnDid) dirty = true;
       if (dirty) { dirty = false; draw(); }
     },
   };

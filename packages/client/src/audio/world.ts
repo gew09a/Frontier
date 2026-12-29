@@ -104,6 +104,7 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
       mix.play(name, { at: e === state.me ? null : spot, gain: e === state.me ? 1 : 0.6 });
     }),
     bus.on('learned', () => { mix.play('learned'); }),
+    bus.on('first', () => { mix.play('discovered'); }),
     // The second world has a horn of its own, and somebody who answers it (frontline/).
     bus.on('horn', (ev) => { const e = state.entities.get(ev.id); if (!e || !AT_HOME) return; spot.x = e.x; spot.y = e.y + 1.6; spot.z = e.z; mix.play('horn_call', { at: e === state.me ? null : spot, gain: e === state.me ? 0.8 : 1 }); }),
     bus.on('discovered', () => { mix.play('discovered'); }),

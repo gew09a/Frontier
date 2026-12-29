@@ -54,6 +54,8 @@ export const FRONT_ENEMIES = Object.fromEntries(Object.entries(drafts).map(([k, 
   const s = SHARE[d.rank ?? 'normal'], e = enemyFrom('cinderlands', `front:${k}`, { ...d, tough: (d.tough ?? 1) * s.tough, fierce: (d.fierce ?? 1) * s.fierce });
   return [`front:${k}`, { ...e, xp: Math.max(1, Math.round(e.xp * s.xp)) }];
 })) as Readonly<Record<FrontFoeId, EnemyDef>>;
+/** What sort of man he is, for whoever has been sent after that sort (gear/did.ts): one who sings, one in mail, one who bites and barks. */
+export function sortsOf(id: string): readonly ('singer' | 'mailed' | 'hound')[] { const d = drafts[id.replace(/^front:/, '')]; return !d ? [] : [...(d.kind === 'caster' ? ['singer' as const] : []), ...(d.hide === 'mail' ? ['mailed' as const] : []), ...(/wolf|hound/.test(d.body ?? '') ? ['hound' as const] : [])]; }
 /** Where the plan names nobody, or somebody unknown, whoever shouts loudest commands. */
 export const captainOf = (n: Pick<NodeDef, 'lord'>): FrontFoeId => (n.lord !== undefined && Object.hasOwn(CAPTAINS, n.lord) ? `front:${n.lord}` : 'front:caller');
 
