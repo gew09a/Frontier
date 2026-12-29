@@ -20,8 +20,9 @@ export const READ_AGAIN: readonly string[] = [...Object.keys(WORTH), ...FATE, 'w
 function fate(name: string, kinds: readonly string[]): { text: string; bad?: true } {
   const last = kinds.filter((k) => k !== 'kept').at(-1), before = kinds.slice(0, kinds.lastIndexOf(last ?? ''));
   if (last === 'lost') return { text: before.includes('taken') ? `${name} was taken, and is lost again.` : `${name} is lost.`, bad: true };
-  if (last === 'taken') return { text: before.includes('lost') ? `${name} was lost, and is ours again.` : `${name} is ours.` };
-  const n = kinds.length;
+  // Taken, and they have come for it since: whoever reads only that it is ours takes the last night for the day it was won.
+  const n = kinds.length - 1 - kinds.lastIndexOf('taken'), often = n < 2 ? '' : n === 2 ? ' twice' : ` ${n} times`;
+  if (last === 'taken') return { text: before.includes('lost') ? (n ? `${name} was lost, is ours again, and has held${often} since.` : `${name} was lost, and is ours again.`) : n ? `${name} is ours, and has held against them${often}.` : `${name} is ours.` };
   return { text: n > 1 ? `They came for ${name} ${n === 2 ? 'twice' : `${n} times`}. It has held.` : `They came for ${name}. It has held.` };
 }
 const inARow = (l: readonly string[]): string => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);

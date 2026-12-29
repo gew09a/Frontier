@@ -12,7 +12,9 @@ describe('what somebody reads who has been away', () => {
     expect(said([line(9, 'taken', 'shore.2'), line(5, 'lost', 'shore.2')])).toEqual(['Red Meadow was taken, and is lost again.']);
     expect(said([line(9, 'lost', 'shore.1'), line(8, 'taken', 'shore.1'), line(2, 'lost', 'shore.1')])).toEqual(['Gull Stair was taken, and is lost again.']);
     expect(said([line(9, 'kept', 'shore.1'), line(5, 'kept', 'shore.1')])).toEqual(['They came for Gull Stair twice. It has held.']);
-    expect(said([line(9, 'taken', 'shore.1'), line(5, 'kept', 'shore.1')])).toEqual(['Gull Stair is ours.']);
+    expect(said([line(9, 'taken', 'shore.1')])).toEqual(['Gull Stair is ours.']);
+    expect(said([line(9, 'taken', 'shore.1'), line(5, 'kept', 'shore.1')])).toEqual(['Gull Stair is ours, and has held against them.']);
+    expect(said([line(9, 'lost', 'shore.1'), line(8, 'taken', 'shore.1'), line(5, 'kept', 'shore.1'), line(4, 'kept', 'shore.1')])).toEqual(['Gull Stair was lost, is ours again, and has held twice since.']);
   });
   it('leaves out what was before he went, and what nobody has to know', () => {
     expect(said([line(30, 'lost', 'shore.1'), line(3, 'rolling', 'shore.1'), line(2, 'marching', null)])).toEqual([]);
