@@ -24,6 +24,7 @@ import { toPage } from './pageCommand.ts';
 import { runTownCommand } from './townCommands.ts';
 import { runWarCommand } from './warCommands.ts';
 import { runFrontCommand } from './frontCommands.ts';
+import { runPicketCommand } from './picketCommands.ts';
 import { runHallCommand } from './hallCommands.ts';
 import { runMasterCommand, runTroubleCommand } from './troubleCommands.ts';
 import { frontGear } from '../world/frontline/gear/dev.ts';
@@ -54,6 +55,7 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: PlainDevComman
     case 'master': { const r = runMasterCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'trouble': { const r = runTroubleCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'hall': { const r = runHallCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
+    case 'picket': { const r = runPicketCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'node': case 'war': { const r = runFrontCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'ready': { const text = makeReady(world, p, cmd.level, cmd.tree, cmd.stay); restore(zoneOf(world, p), p); return note(p, text); }
     case 'page': { const r = toPage(world, p, cmd.n, cmd.land); if (r.ok) restore(zoneOf(world, p), p); return note(p, r.text, r.ok ? 'info' : 'error'); }

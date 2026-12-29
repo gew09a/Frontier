@@ -4,8 +4,8 @@ import type { Zone } from '../../../sim/zone.ts';
 /** They stand in squads, and a squad is what a group of ours takes at once: so many metres between two of them that the next one minds its own business, more for larger ones. */
 const APART_M = 13, PER_MAN_M = 0.6, FLAT = 0.42;
 export interface SquadSpot { x: number; z: number; yaw: number }
-/** Sizes of the squads that `men` make: as even as it goes, never fewer than the least. */
-export function squadsOf(men: number, [least, most]: readonly [number, number]): number[] { if (men < 1) return []; const n = Math.max(1, Math.round(men / ((least + most) / 2))), out = Array.from({ length: n }, (_, i) => Math.floor(men / n) + (i < men % n ? 1 : 0)); return out; }
+/** Sizes of the squads that `men` make: as even as it goes, and never more than the most. */
+export function squadsOf(men: number, [least, most]: readonly [number, number]): number[] { if (men < 1) return []; const n = Math.max(1, Math.round(men / ((least + most) / 2)), Math.ceil(men / most)), out = Array.from({ length: n }, (_, i) => Math.floor(men / n) + (i < men % n ? 1 : 0)); return out; }
 /** Which squad somebody is in by his number, and the how manieth of it. Whoever has come later has a number beyond all of them: they fill squad after squad, or the last one would be all of the town. */
 export function inSquad(sizes: readonly number[], k: number): { squad: number; at: number } {
   const all = sizes.reduce((n, m) => n + m, 0); let squad = 0, at = all > 0 ? k % all : k; while (squad < sizes.length - 1 && at >= sizes[squad]!) at -= sizes[squad++]!;

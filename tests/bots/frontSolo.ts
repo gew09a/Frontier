@@ -13,7 +13,7 @@ import { CARELESS } from './rotations.ts';
 const [node = '1', who = 'warrior', seeds = '1'] = process.argv.slice(2), num = (v: string | undefined): number | undefined => (v ? Number(v) : undefined);
 /** So many of the three kinds, one after the other. */
 function party(n: number): string { return Array.from({ length: n }, (_, i) => ['warrior', 'mage', 'ranger'][i % 3]!).join('+'); }
-const PARTIES: Readonly<Record<string, string>> = { three: 'warrior+mage+ranger', six: 'warrior+mage+ranger+warrior+mage+ranger', five: 'warrior+mage+ranger+mage+warrior', ten: party(10), twelve: party(12), fifteen: party(15), twenty: party(20) };
+const PARTIES: Readonly<Record<string, string>> = { three: 'warrior+mage+ranger', six: 'warrior+mage+ranger+warrior+mage+ranger', five: 'warrior+mage+ranger+mage+warrior', eight: party(8), ten: party(10), twelve: party(12), fifteen: party(15), twenty: party(20) };
 installRealLand();
 for (const crew of who.split(',')) for (let seed = Number(process.env.SEED0 ?? 1), last = seed + Number(seeds); seed < last; seed++) {
   const c = { classes: (PARTIES[crew] ?? crew).split('+') as ClassId[], strength: num(process.env.STRENGTH), rank: num(process.env.RANK), horns: num(process.env.HORNS), near: !!process.env.NEAR, tries: num(process.env.TRIES), quiet: !!process.env.QUIET, parts: num(process.env.PARTS), alert: num(process.env.ALERT), clever: !!process.env.CLEVER, ...(process.env.NEW ? { skill: process.env.NEW === '2' ? CARELESS : NEWCOMER } : {}) };

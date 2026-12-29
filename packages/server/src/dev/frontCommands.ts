@@ -1,4 +1,4 @@
-import { READY_WORDS, TIER_WORDS, depthOf, etaOf, homeOf, isNode, isOurs, isSeat, landDef, heldBy, landOf, newWar, nodeId, nodeOf, roadsTo, streetsOf, tierOf, whereIs, type LandDef, type NodeId } from '@frontier/shared/frontline';
+import { INSIDE, READY_WORDS, WAR, TIER_WORDS, campFrom, campNeeds, depthOf, enginesFor, etaOf, freshPicket, oursBeside, picketsOn, linkBetween, homeOf, isNode, isOurs, isSeat, landDef, heldBy, landOf, newWar, nodeId, nodeOf, roadsTo, streetsOf, tierOf, whereIs, whyInside, whyNotCamp, type LandDef, type NodeId } from '@frontier/shared/frontline';
 import type { FrontDevCommand as AnyFrontCommand } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
@@ -8,7 +8,7 @@ import { act } from '../world/frontline/war/run.ts';
 import { lendHand, warIn, type FrontWar } from '../world/frontline/war/state.ts';
 
 /** `/node …` and `/war …`: every step of the war without the walk and the wait. The caller has checked that dev commands are enabled. */
-type FrontDevCommand = Exclude<AnyFrontCommand, { k: 'trouble' | 'master' | 'hall' }>;
+type FrontDevCommand = Exclude<AnyFrontCommand, { k: 'trouble' | 'master' | 'hall' | 'picket' }>;
 type Answer = { ok: boolean; text: string };
 const no = (text: string): Answer => ({ ok: false, text }), yes = (text: string): Answer => ({ ok: true, text });
 
@@ -26,8 +26,11 @@ const whichLand = (f: FrontWar, p: PlayerEntity, id: string | undefined): LandDe
 const minutes = (ms: number): string => (ms < 90_000 ? `${Math.round(ms / 1000)} s` : `${Math.round(ms / 60_000)} min`);
 function describe(f: FrontWar, id: NodeId): string {
   const n = f.war.nodes[id], c = n.contest, l = n.loading;
-  return `${nodeOf(f.plan, id).name} (${id}): ${n.phase}${n.phase === 'enemy' ? `, camps ${n.camps.map((q) => `${Math.ceil(q.men)}/${q.full}`).join(' ')}, captain ${n.captain}${n.siege ? `, streets ${n.siege.won} of 3 (${n.siege.stages.map((q) => `${Math.ceil(q.men)}/${q.full}`).join(' ')})${n.siege.done.length ? `, ${n.siege.done.join(' and ')} seen to` : ''}` : ''}, ${READY_WORDS[n.ready].toLowerCase()}, troops ${Math.round(f.war.budget[id] ?? 0)}` : `, growth ${n.growth}, ${Math.ceil(n.garrison)} soldiers`}${c ? c.planted ? `, wave ${c.wave} of ${c.of}, ${Math.ceil(c.left)} of them left, banner ${Math.round(c.hold * 100)}%` : ', no banner yet' : ''}${l ? `, wagons ${l.convoy === null ? `loading ${Math.round(l.done * 100)}% at ${nodeOf(f.plan, l.from).name}` : l.unpackAt === null ? 'on the road' : 'unpacking'}` : ''}${n.until !== null && !c ? `, ${minutes(n.until - f.war.now)} to go` : ''}`;
+  return `${nodeOf(f.plan, id).name} (${id}): ${n.phase}${n.phase === 'enemy' ? `, camps ${n.camps.map((q) => `${Math.ceil(q.men)}/${q.full}`).join(' ')}, ${n.quarters.length ? `quarters ${n.quarters.map((q) => `${Math.ceil(q.men)}/${q.full}${q.officer ? '*' : ''}`).join(' ')}, ` : ''}captain ${n.captain}${n.before ? `, our camp ${Math.round(n.before.built * 100)} % with ${Math.floor(n.before.given)} of ${n.before.need} goods and ${n.before.engines} rams` : ''}${n.siege ? `, streets ${n.siege.won} of 3 (${n.siege.stages.map((q) => `${Math.ceil(q.men)}/${q.full}`).join(' ')})${n.siege.done.length ? `, ${n.siege.done.join(' and ')} seen to` : ''}` : ''}, ${READY_WORDS[n.ready].toLowerCase()}, troops ${Math.round(f.war.budget[id] ?? 0)}` : `, growth ${n.growth}, ${Math.ceil(n.garrison)} soldiers`}${c ? c.planted ? `, wave ${c.wave} of ${c.of}, ${Math.ceil(c.left)} of them left, banner ${Math.round(c.hold * 100)}%` : ', no banner yet' : ''}${l ? `, wagons ${l.convoy === null ? `loading ${Math.round(l.done * 100)}% at ${nodeOf(f.plan, l.from).name}` : l.unpackAt === null ? 'on the road' : 'unpacking'}` : ''}${n.until !== null && !c ? `, ${minutes(n.until - f.war.now)} to go` : ''}`;
 }
+
+/** Whoever stands before it. */
+function fallCamps(f: FrontWar, id: NodeId): void { f.war.nodes[id].camps.forEach((c, camp) => { if (c.men > 0) act(f, { t: 'camp', node: id, camp, worth: Math.ceil(c.men) }); }); }
 
 export function runFrontCommand(world: World, p: PlayerEntity, cmd: FrontDevCommand): Answer {
   const zone = zoneOf(world, p), f = warIn(zone);
@@ -54,12 +57,27 @@ export function runFrontCommand(world: World, p: PlayerEntity, cmd: FrontDevComm
         if (!streetsOf(d)) return no('Only a town of theirs, or a war camp, has streets one has to fight through.'); if (n.phase !== 'enemy') return no('It is not theirs.');
         // As if we had come that far: the camps lie in ashes, the ward is down.
         const to = Math.max(0, Math.min(3, Math.round(cmd.n ?? 1))); if (!n.siege) return no('The war has not come there yet: /war before it first.');
-        n.camps.forEach((c, camp) => { if (c.men > 0) act(f, { t: 'camp', node: id, camp, worth: Math.ceil(c.men) }); }); lendHand(f, id, [p]); act(f, { t: 'ward', node: id });
-        for (let k = 0; k < 9 && (f.war.nodes[id].siege?.won ?? 3) < to; k++) { const q = f.war.nodes[id].siege!, stage = q.won as 0 | 1 | 2, held = heldBy(streetsOf(d)!, q, stage); delete q.push; if (held) act(f, { t: 'thing', node: id, key: held.key }); act(f, { t: 'street', node: id, stage, worth: 99 }); }
+        fallCamps(f, id); lendHand(f, id, [p]); act(f, { t: 'ward', node: id });
+        const why = whyInside(f.plan, f.war, id); if (why && why !== 'streets') return no(`${INSIDE[why]} (/war before it, /node siege 3)`);
+        for (let k = 0; k < 9 && (f.war.nodes[id].siege?.won ?? 3) < to; k++) { const q = f.war.nodes[id].siege!, stage = q.won as 0 | 1 | 2, held = heldBy(streetsOf(d)!, q, stage); delete q.push; if (held) act(f, { t: 'thing', node: id, key: held.key }); act(f, { t: 'street', node: id, stage, officer: true }); act(f, { t: 'street', node: id, stage, worth: 999 }); }
         return yes(describe(f, id));
       }
-      case 'camps': n.camps.forEach((c, camp) => { act(f, { t: 'camp', node: id, camp, worth: Math.ceil(c.men) }); }); break;
-      case 'captain': lendHand(f, id, [p]); n.camps.forEach((c, camp) => { if (c.men > 0) act(f, { t: 'camp', node: id, camp, worth: Math.ceil(c.men) }); }); act(f, { t: 'captain', node: id }); break;
+      case 'siege': {
+        if (n.phase !== 'enemy') return no('It is not theirs.'); if (campNeeds(f.plan, id) === 0) return no('Nobody needs a siege camp for this one.');
+        const from = oursBeside(f.plan, f.war, id)[0]?.to; if (!from) return no('No place of ours is next door: /war before it first.');
+        // The roads to it, as if somebody had been there: theirs on them keep every wagon back.
+        for (const q of picketsOn(f.plan, linkBetween(f.plan, from, id)!.way)) if (f.war.pickets[q.id]!.by === 'them') Object.assign(f.war.pickets[q.id]!, freshPicket(f.war.now), { by: 'none', men: 0 });
+        if (!f.war.nodes[id].before) { if (!campFrom(f.plan, f.war, id)) return no(whyNotCamp(f.plan, f.war, id) ?? 'Nobody can.'); act(f, { t: 'dig', node: id }); }
+        const to = Math.round(cmd.n ?? 3), b = f.war.nodes[id].before; if (b && to >= 1) b.given = b.need; if (b && to >= 2) { if (to >= 3) b.engines = enginesFor(f.plan, id); act(f, { t: 'raise', node: id, ms: WAR.siege.ms }); }
+        return yes(describe(f, id));
+      }
+      case 'quarter': {
+        if (!n.quarters.length) return no('This place has streets and no quarters: /node street.'); lendHand(f, id, [p]); fallCamps(f, id);
+        for (let k = 0; k < Math.min(n.quarters.length, Math.round(cmd.n ?? 1)); k++) { const q = f.war.nodes[id].quarters[k]!; if (q.officer) act(f, { t: 'quarter', node: id, quarter: k, officer: true }); if (f.war.nodes[id].quarters[k]!.men > 0) act(f, { t: 'quarter', node: id, quarter: k, worth: 999 }); }
+        return yes(describe(f, id));
+      }
+      case 'camps': fallCamps(f, id); break;
+      case 'captain': lendHand(f, id, [p]); fallCamps(f, id); act(f, { t: 'captain', node: id }); break;
     }
     return yes(describe(f, id));
   }

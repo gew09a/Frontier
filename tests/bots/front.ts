@@ -46,7 +46,9 @@ export const nodeNamed = (nodes: readonly NodeDef[], name: string): NodeDef => n
 
 /** Everything nearer to the portal is ours already and has walls and a workshop, as it would when people get here. */
 function readyFor(f: FrontWar, d: NodeDef): void {
-  const lands = f.plan.lands.map((l) => l.id), here = lands.indexOf(landOf(d.id)), mineBy = f.plan.nodes.filter((n) => n.ring > 0 && (lands.indexOf(landOf(n.id)) < here || (landOf(n.id) === landOf(d.id) && n.ring < d.ring)));
+  const lands = f.plan.lands.map((l) => l.id), here = lands.indexOf(landOf(d.id)), mineBy: NodeDef[] = f.plan.nodes.filter((n) => n.ring > 0 && (lands.indexOf(landOf(n.id)) < here || (landOf(n.id) === landOf(d.id) && n.ring < d.ring)));
+  // Where all its neighbours are as far inland as it is, one of them has to be ours as well.
+  if (![...linksOf(f.plan, d.id)].some((l) => nodeOf(f.plan, l.to).ring === 0 || mineBy.some((n) => n.id === l.to))) { const by = [...linksOf(f.plan, d.id)].map((l) => nodeOf(f.plan, l.to)).sort((x, y) => x.ring - y.ring)[0]; if (by) mineBy.push(by); }
   for (const n of mineBy) act(f, { t: 'phase', node: n.id, to: 'front' });
   // Not all their wagons in the same minute.
   mineBy.forEach((n, i) => Object.assign(f.war.nodes[n.id], { growth: 2, garrison: 24, plots: { board: 1, shrine: 1, palisade: 1, barracks: 1, workshop: 1 }, goods: { ...f.war.nodes[n.id].goods, timber: 20, [n.good]: 25 }, supplyAt: f.war.now + (2 + i * 2.5) * 60_000 }));
