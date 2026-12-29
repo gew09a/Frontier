@@ -210,6 +210,7 @@ export const COVER: Readonly<Partial<Record<StructureKind, readonly [left: numbe
   fourpenny_sword: [-5.25, 3.62, -2, 3.51],
   free_banner: [-0.54, 0.69, -0.47, 0.49],
   free_shelter: [-2, 2, -1.76, 1.5],
+  front_drum: [-1.6, 1.6, -1.6, 1.6],
   front_portal: [-22.16, 22.95, -13.21, 14.22],
   front_wagon: [-1.16, 1.3, -2.3, 3.01],
   frozen_tower: [-4.31, 3.47, -3.79, 2.91],

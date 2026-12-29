@@ -6,7 +6,7 @@ import type { FrontWar } from '../war/state.ts';
 export interface Cabinet {
   zone: Zone; f: FrontWar; c: Council;
   stepAt: number; /** The war's clock when it was last looked at. */ lastAt: number; changed: Set<string>; told: string; tellAt: number;
-  /** Who lies there, so that he is counted once; and who has had a bounty, by order: kept as long as the server runs. */ dead: Set<number>; paid: Map<string, Set<string>>;
+  /** Who lies there, so that he is counted once: kept as long as the server runs. */ dead: Set<number>;
   /** Whether he looks at things by himself: only where there is a desk to answer at. */ alone: boolean;
 }
 const all = new WeakMap<Zone, Cabinet>();

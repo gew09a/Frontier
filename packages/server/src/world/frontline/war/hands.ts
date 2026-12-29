@@ -12,6 +12,7 @@ import { takeSpare } from '../gear/spare.ts';
 import { dressSoldiers } from './barracks.ts';
 import { blowHorn } from './horn.ts';
 import { ON_DEED, act, type FrontDeed } from './run.ts';
+import { SOLDIERS_SAY } from './sayings.ts';
 import { getUp } from './soldiers.ts';
 import { salvage } from './wreck.ts';
 import { lendHand, roleOf, together, warIn, type FrontWar, type Role } from './state.ts';
@@ -117,9 +118,8 @@ const metas = new Map<string, Meta>();
 export function frontThingMeta(zone: Zone, _p: PlayerEntity, e: NpcEntity): Meta | null {
   const f = warIn(zone), r = roleOf(e);
   if (!f || !r) return null;
-  // Whoever marches with somebody walks at his elbow the whole time: F is for what they have come for.
-  const marching = f.soldiers.get(e.id)?.squad != null;
-  const work = r.job === 'yard' ? null : workAt(f, e, r), does = work && work.why === null, takes = !does && takesThings(f, r), talk = e.kind === 'npc' && e.state !== 'dead' && !marching, key = `${r.job}|${does ? work.prompt : ''}|${takes}|${talk}|${e.kind}`;
+  // Whoever marches with somebody walks at his elbow the whole time, and whoever is on watch stands where one fights: F is for what they have come for. What they have to say they say by themselves (soldiers.ts).
+  const work = r.job === 'yard' ? null : workAt(f, e, r), does = work && work.why === null, takes = !does && takesThings(f, r), talk = e.kind === 'npc' && e.state !== 'dead' && r.job !== 'soldier', key = `${r.job}|${does ? work.prompt : ''}|${takes}|${talk}|${e.kind}`;
   let m = metas.get(key);
   if (!m) {
     const use: InteractMeta['use'] = does ? 'work' : takes || talk ? 'talk' : null, meta: InteractMeta = { use, usable: use !== null, ms: does ? work.def.castMs : 0, quest: null, mark: null, ...(does ? { prompt: work.prompt } : takes ? { prompt: BRING[r.job] ?? 'Hand something in' } : {}), ...(e.kind === 'npc' ? { title: TITLES[r.job] ?? '' } : {}) };
@@ -132,7 +132,7 @@ const BRING: Readonly<Partial<Record<Role['job'], string>>> = { barracks: 'Hand 
 const PLOT_WORDS: Readonly<Record<PlotKind, string>> = { palisade: 'the palisade', barracks: 'the barracks', workshop: 'the workshop', shrine: 'the shrine', board: 'the war board' };
 const TITLES: Readonly<Partial<Record<Role['job'], string>>> = { soldier: 'Soldier of the Crossing', yard: 'Yard Master' };
 const LINES: Readonly<Partial<Record<Role['job'], readonly string[]>>> = {
-  soldier: ['I was a baker. Ask me about bread, I still know about bread.', 'They are taller than us. So were the doors at home, and we got through those.', 'If I fall over, give me half a minute. It is a system.', 'Nobody told me the banner would be this heavy.', 'We do not go back. There is no back. It makes the planning easier.'],
+  soldier: SOLDIERS_SAY,
   yard: ['Three wagons, six oxen, and every one of them has an opinion. The wagons too.', 'If it is not tied down, it is a present for them.', 'Lend a hand or stand out of the way. Both help.'],
   folk: ['We had a house. Now we have a crate. It is a good crate.', 'My girl asks when we are going home. I say: look, a new kind of bird.', 'Do not look into it too long. It looks the same from both sides, and one of them is worse.', 'They want it back, of course. I would want it back.', 'I sleep in my boots. Everybody does. You should smell it.'],
 };

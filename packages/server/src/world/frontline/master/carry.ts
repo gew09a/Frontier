@@ -65,7 +65,7 @@ export function tendOrders(k: Cabinet): void {
       if (no.length) { k.c.nightAt = null; end(k, r, 'failed', `They did not come: ${no.join(' ')}`); cry(k, o.to, 'night', `They have not come for ${nodeOf(plan, o.to).name}. Nobody complains.`); } else march(k, r, o.from, o.to, men, undefined, true);
     }
     if (r.status !== 'running' || war !== k.f.war) continue;
-    if (r.until !== null && war.now >= r.until) end(k, r, 'done', o.type === 'rumour' ? `${k.paid.get(r.id)?.size ?? 0} have had the bounty.` : 'The time is over.');
+    if (r.until !== null && war.now >= r.until) end(k, r, 'done', o.type === 'rumour' ? `${r.paid?.length ?? 0} have had the bounty.` : 'The time is over.');
     else if (r.convoy !== null && 'to' in o && !war.convoys.some((c) => c.id === r.convoy) && !war.nodes[o.to].contest) end(k, r, 'done', 'They have gone home.');
     else if (r.trouble !== null && !troubleIn(k.zone)!.q.list.some((t) => t.id === r.trouble)) end(k, r, 'done', 'It is over.');
   }

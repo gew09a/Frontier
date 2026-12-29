@@ -25,5 +25,7 @@ export const FRONT_SCENES: Record<string, Scene> = {
   } },
   /** The bag, and the card of a thing in it: &tip=[data-uid=b1] */
   frontbag: { freeze: 1300, run(f, at, open) { begin(f); at(100, () => { open('KeyC'); open('KeyB'); }); } },
+  /** What the war has to say, with a list of pages beside it. */
+  frontnews: { freeze: 5800, run(f, at) { begin(f); (f.state as { world: unknown }).world = null; at(4800, () => f.bus.emit({ e: 'local:notice', kind: 'zone', text: q.get('text') ?? 'Our banner stands at Gull Stair. Hold it.' } as never)); } },
   frontloot: { freeze: 1200, run(f, at) { begin(f); at(250, () => f.bus.emit({ e: 'loot', items: f.state.inv!.bag.slice(-3), coins: 0, goods: { strand_iron: 2 }, from: 'corpse' })); } },
 };

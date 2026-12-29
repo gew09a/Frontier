@@ -11,7 +11,7 @@ import { lessonName, newLessons, slotLesson } from '../logic/lessons.ts';
 import { nameOf, standing } from '../logic/world.ts';
 import type { Part, Ui } from '../ui.ts';
 
-const ERROR_MS = 1900, NOTICE_MS = 4200, ZONE_MS = 4200, LEVEL_MS = 5200, LEVEL_FIGHT_MS = 2800, STALE_MS = 30_000;
+const ERROR_MS = 1900, NOTICE_MS = 4200, ZONE_MS = 4200, LEVEL_MS = 5200, LEVEL_FIGHT_MS = 2800, STALE_MS = 30_000, /** From so many letters on it is a sentence. */ LONG_NAME = 24;
 
 export interface Announcer extends Part {
   /** Until when a place name fills the top of the screen. */
@@ -83,6 +83,7 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
     if (performance.now() < lvUntil) { if (!AT_HOME) after = { text, sub, kind, at: performance.now() }; return; }
     zoneEl.dataset.kind = kind;
     zoneName(text);
+    if (!AT_HOME) zoneEl.classList.toggle('is-long', text.length > LONG_NAME);
     zoneSub(sub);
     zoneShown(true);
     zoneUntil = performance.now() + ZONE_MS;

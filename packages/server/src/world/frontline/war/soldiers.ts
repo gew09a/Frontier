@@ -4,9 +4,10 @@ import { steerToward } from '../../../sim/ai/steering.ts';
 import { emitFire, launch } from '../../../sim/combat/effects.ts';
 import type { Payload } from '../../../sim/combat/model.ts';
 import { snapshotAttacker } from '../../../sim/combat/rules.ts';
-import type { EnemyEntity, Entity, NpcEntity } from '../../../sim/entities.ts';
-import { removeEntity, type Zone } from '../../../sim/zone.ts';
+import type { EnemyEntity, Entity, NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
+import { emitAt, removeEntity, type Zone } from '../../../sim/zone.ts';
 import { marchAlong } from './horn.ts';
+import { SOLDIERS_SAY } from './sayings.ts';
 import type { FrontWar, Soldier } from './state.ts';
 
 /**
@@ -56,6 +57,18 @@ export function walk(zone: Zone, e: NpcEntity, s: { side: number }, x: number, z
 }
 const turn = (e: NpcEntity, yaw: number, most: number): void => { const t = Math.atan2(Math.sin(yaw - e.move.yaw), Math.cos(yaw - e.move.yaw)); e.move.yaw += Math.max(-most, Math.min(most, t)); };
 
+/** What a soldier on watch says to whoever comes by, now and then and one at a time. Nobody has to press anything for it. */
+const HEARS_M = 5, FIRST_WORD_MS = 12_000, NEXT_WORD_MS = 50_000;
+const said = new WeakMap<Zone, { at: number; n: number }>();
+function remark(zone: Zone, e: NpcEntity): void {
+  let w = said.get(zone); if (!w) said.set(zone, w = { at: zone.now + FIRST_WORD_MS, n: e.id });
+  if (zone.now < w.at) return;
+  for (const o of zone.grid.query(e.move.x, e.move.z, HEARS_M, near)) if (o.kind === 'player' && o.state !== 'dead' && !(o as PlayerEntity).self.combat) {
+    w.at = zone.now + NEXT_WORD_MS; e.move.yaw = Math.atan2(o.move.x - e.move.x, o.move.z - e.move.z);
+    emitAt(zone, { e: 'say', id: e.id, text: SOLDIERS_SAY[w.n++ % SOLDIERS_SAY.length]!, aside: true }, e.move.x, e.move.z); return;
+  }
+}
+
 /** Somebody has helped him up. */
 export function getUp(f: FrontWar, e: NpcEntity): boolean { const s = f.soldiers.get(e.id); if (!s || e.state !== 'dead') return false; e.state = 'idle'; s.hurt = 0.35; s.downUntil = 0; return true; }
 /** Every tick. `fallen`: told when one goes down. */
@@ -75,6 +88,7 @@ export function runSoldiers(f: FrontWar, fallen: (s: Soldier) => void): void {
       const at = placeOf(f, s);
       if (!was || !isFoe(f, was) || Math.hypot(was.move.x - at.x, was.move.z - at.z) > at.r + 2 || (isHeld(was) && was.duel!.by !== id)) s.foe = foeFor(f, e, s)?.id ?? null;
       beaten(f, e, s, fallen);
+      if (s.foe === null && s.squad === null && s.convoy === null && e.state === 'idle') remark(zone, e);
     }
     const foe = s.foe === null ? undefined : zone.enemies.get(s.foe);
     e.target = foe?.id ?? null;

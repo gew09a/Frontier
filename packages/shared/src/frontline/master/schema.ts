@@ -17,7 +17,7 @@ export const orderSchema = z.discriminatedUnion('type', [
 const num = z.number().finite().nullable();
 export const orderRecordSchema = z.object({
   id: z.uuid(), at: z.number().finite(), by: z.enum(['rules', 'hand']), why: line, order: orderSchema, status: z.enum(['waiting', 'approved', 'rejected', 'running', 'done', 'failed', 'stale']),
-  note: line.nullable(), decidedAt: num, dueAt: num, until: num, convoy: num, trouble: num, outcome: line.nullable(),
+  note: line.nullable(), decidedAt: num, dueAt: num, until: num, convoy: num, trouble: num, outcome: line.nullable(), paid: z.array(z.string().max(64)).max(20_000).optional(),
 }) satisfies z.ZodType<OrderRecord>;
 /** What the desk asks for. `id` and `propose` are the only two ways in. */
 export const councilAskSchema = z.discriminatedUnion('do', [

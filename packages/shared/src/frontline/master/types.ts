@@ -22,6 +22,7 @@ export interface OrderRecord {
   /** By the war's clock: when it begins, when it is over. */ dueAt: number | null; until: number | null;
   /** What it has become: a party on the road, a trouble. */ convoy: number | null; trouble: number | null;
   /** What came of it, in one line. */ outcome: string | null;
+  /** Which characters have had its bounty. Kept with it, so that nobody has it twice; neither the desk nor the master is told. */ paid?: readonly string[];
 }
 /** What people have done, hour by hour of the war's clock; sums only, and nobody's name. */
 export interface Hour { hour: number; /** Minutes people have played, and where. */ minutes: number; at: Partial<Record<NodeId, number>>; /** Most at once. */ most: number; deaths: number; kills: number; taken: number; lost: number; held: number; sent: number; robbed: number }

@@ -202,6 +202,7 @@ export const BASE: Readonly<Partial<Record<StructureKind, readonly [number, numb
   fourpenny_sword: [-4.47, 3.62, -2, 3.52],
   free_banner: [-0.51, 0.48, -0.47, 0.49],
   free_shelter: [-1.77, 1.77, -1.49, 1.27],
+  front_drum: [-1.6, 1.6, -1.6, 1.6],
   front_portal: [-21.66, 19.49, -9.41, 9.41],
   front_wagon: [-1.08, 1.08, -1.56, 3.01],
   frozen_tower: [-2.97, 3.6, -2.98, 2.94],
