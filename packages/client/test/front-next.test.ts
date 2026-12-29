@@ -25,7 +25,7 @@ describe('whom the arrow leads to on the Far Shore', () => {
     expect(m.next({ log: [{ id: 'tale:shore:camps_2', status: 'active', parts: [0], goals: [] }], done }, 'warrior', 0, 0)).toBeNull();
   });
   it('says that whoever is to hear of it is still getting down from the wagon, and whoever has nothing more to do with it names him', () => {
-    const d = m.s.TALES['tale:shore:wagon' as keyof typeof m.s.TALES]!, w = { id: d.id, status: 'ready' as const, parts: [5, 1], goals: [] }, plan = m.f.FRONT_PLAN, id = 'shore.1' as const, wire = m.f.frontNow().nodes[id];
+    const d = m.s.TALES['tale:shore:wagon_1' as keyof typeof m.s.TALES]!, w = { id: d.id, status: 'ready' as const, parts: [5, 1], goals: [] }, plan = m.f.FRONT_PLAN, id = 'shore.1' as const, wire = m.f.frontNow().nodes[id];
     const all = (n: object) => plan.nodes.map((o) => (o.id === id ? { ...wire, ...n } : m.f.frontNow().nodes[o.id])) as Parameters<typeof m.f.tellFront>[0];
     m.f.tellFront(all({ phase: 'staging' }), []); expect(m.t.taleTask(w, d, 'mage')).toBe('Marn Askew is getting down from the wagon');
     m.f.tellFront(all({ phase: 'front' }), []); expect(m.t.taleTask(w, d, 'mage')).toBe('Go and see Marn Askew');

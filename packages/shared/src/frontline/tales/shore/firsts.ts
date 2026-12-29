@@ -9,19 +9,19 @@ const stuff = (family: 'metal' | 'timber' | 'fibre' | 'hide', step: number, at: 
 const RED_CROWN = 'front:old_red_crown' as EnemyId;
 
 export const firsts = ({ quest }: Pen): readonly TaleDef[] => [
-  // ── Before the first camp ──
+  // ── Before Gull Stair ──
   quest(STAIR, 'horn', {
-    name: 'It Is Not for Decoration', giver: 'shore:rook', after: ['rook'], open: ALWAYS, aside: true, deeds: 40, goods: { potion: 2 },
+    name: 'It Is Not for Decoration', giver: 'shore:rook', after: ['go_1'], open: ALWAYS, aside: true, deeds: 40, goods: { potion: 2 },
     text: 'That thing on your belt is a horn. I\'ve seen somebody drink out of his.\n\nBlow it before you go in, and some of ours come running and stay with you for a while. I\'d do it for you. But I\'m a bush.',
     calls: 'Breathe in first! In! Then out!',
     wait: 'Half a mile from one of our banners somebody still hears you. After that you\'re only making music.',
     done: 'I heard it. Everybody heard it. Somebody up there answered, out of politeness.\n\nBut ours came. I\'ve asked them why, and they don\'t know either. They hear it, and they\'re already running.',
     goals: [own('horn', STAIR, 'Blow the war horn, and have somebody come')],
   }),
-  // ── While the wagons are being loaded ──
+  // ── What the camp grows by ──
   quest(THRESHOLD, 'crates', {
-    name: 'Something to Put in It', giver: 'front:quartermaster', after: ['orsk'], open: ALWAYS, aside: true, deeds: 50, goods: { potion: 2, stew: 2 },
-    text: 'They\'ll load whatever\'s there, and there isn\'t much there. Two wagons, and one of them I could fill with lists.\n\nIron, oak, hides, whatever you\'ve picked up. Bring it to the stores. The more there is, the sooner they\'re off.',
+    name: 'Something to Put in It', giver: 'front:quartermaster', after: ['first'], open: ALWAYS, aside: true, deeds: 50, goods: { potion: 2, stew: 2 },
+    text: 'Everybody wants a wall, and they ask me for it. I\'ve got nails for half a door, and I could fill a wagon with lists.\n\nIron, oak, hides, meat, whatever you\'ve picked up. Bring it to the stores. What\'s in them gets built. What isn\'t gets talked about.',
     wait: 'It takes four of the simple stuff to be worth carrying in. Of the good stuff, fewer. I weigh it in my head.',
     done: 'I\'ve crossed out NONE and written SOME. That\'s the first time one of my lists has got better.\n\nIt won\'t last. But I\'ve seen it.',
     goals: [war('give', THRESHOLD, 'Bring something for the stores at the portal')],
@@ -78,7 +78,7 @@ export const firsts = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   // ── The portal again, for whoever comes back to it ──
   quest(THRESHOLD, 'smaller_one', {
-    name: 'A Smaller One', giver: 'shore:hollis', after: ['first'], open: ALWAYS, deeds: 100, goods: { potion: 4 },
+    name: 'A Smaller One', giver: 'shore:hollis', after: ['counted'], open: ALWAYS, deeds: 100, goods: { potion: 4 },
     text: 'Do you hear that? Drums. Behind us. They\'ve put up a gate, not far from here. It\'s only small. So was ours, for about an hour.\n\nBreak the three drums. Take two friends. They come out by the squad, so count them for me.',
     calls: 'If one of them can play anything else, bring him here!',
     wait: 'Step back when you\'re out of breath. They wait for you. It\'s the only polite thing about them.',
@@ -86,7 +86,7 @@ export const firsts = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [war('trouble', THRESHOLD, 'Bring down the war gate near the portal', 1, { wild: WARGATE })],
   }),
   quest(THRESHOLD, 'keepsake', {
-    name: 'Their Captains Keep Things', giver: 'front:smith', after: ['wagon'], open: ALWAYS, aside: true, deeds: 150, hard: true, goods: { [stuff('metal', 0, THRESHOLD)]: 10, potion: 3 },
+    name: 'Their Captains Keep Things', giver: 'front:smith', after: ['counted'], open: ALWAYS, aside: true, deeds: 150, hard: true, goods: { [stuff('metal', 0, THRESHOLD)]: 10, potion: 3 },
     text: 'Their captains keep things. Knuckles, tongues, bits of string. It\'s disgusting, and it works.\n\nGet hold of something like that, and three pieces of the best stuff there is. Then one can put a mark on something that was made. Not on camp rubbish. It\'d run off.',
     wait: 'Any bench will do. There\'s a page for marks, and it says where the rest is to be found. Better than I could.',
     done: 'Look at that. Now it does one thing better than any other in the country, and something else a bit worse.\n\nI had a husband like that. I wouldn\'t have changed him either.',

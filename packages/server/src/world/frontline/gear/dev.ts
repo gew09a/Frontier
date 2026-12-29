@@ -1,4 +1,4 @@
-import { BEST_STUFF, FIRSTS, lastsMs, MARK_LIST, MASTER_MS, MOST_POINTS, RARES, add, pointsOf, type Ask, type DidLog, firstsDone, isCrude, kitKnown, lessonsFor } from '@frontier/shared/frontline';
+import { BEST_STUFF, FIRSTS, lastsMs, MARK_LIST, MASTER_MS, MOST_POINTS, RARES, add, pointsOf, type Ask, type DidLog, firstsDone, frontMaterial, isCrude, kitKnown, lessonsFor } from '@frontier/shared/frontline';
 import { AT_HOME, ENEMIES, THINGS, type GearDevCommand, type ThingId } from '@frontier/shared';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';

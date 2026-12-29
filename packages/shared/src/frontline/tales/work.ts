@@ -55,6 +55,8 @@ const REASON: Readonly<Record<Work, (t: TaleDef, on: NodeId, v: FrontNow) => boo
 };
 /** What cannot wait hangs there as long as it lasts, and does not take the place of anything else. */
 const AT_ONCE: ReadonlySet<Work> = new Set<Work>(['load', 'raid', 'column', 'feeds', 'arms', 'mends', 'rift', 'den', 'ruin']);
+/** Work for whoever has a weapon of his own; the rest is for whoever has fought one of them. */
+const PEACEFUL: ReadonlySet<Work> = new Set<Work>(['stuff', 'hunt', 'walk', 'load', 'quiet']);
 const MOST = 3;
 /** What there is to be done there, in one line. */
 const TODO: Readonly<Record<TroubleKind, string>> = { rift: 'Bring down {what} near {here}', den: 'Empty {what} near {here}', ruin: 'Quieten {what} near {here}' };
@@ -85,8 +87,8 @@ export function workOf(book: LandBook, plan: FrontPlan, d: NodeDef, pen: Pen): T
   const on = d.id, no = numberOf(on), giver = boardId(book, on), out: TaleDef[] = [], the = (n: { readonly name: string }): string => n.name.replace(/^The /, 'the '), nodeAt = (id: NodeId): NodeDef => plan.nodes.find((n) => n.id === id)!;
   // Whoever has only just arrived has one golden mark before him, and not two.
   const hang = (work: Work, at: NodeDef, tail: string, q: Pick<Draft, 'open' | 'goals'> & Partial<Draft>, o: Readonly<Record<string, string>> = {}): void => {
-    const id = `${work}_${no}${tail}`, w = oneOf(NOTICES[work], `${book.land} ${id}`), say = (s: string): string => fill(s, { place: the(at), here: the(d), ...o }), mine = frontMaterial((['timber', 'metal', 'fibre', 'hide'] as const)[hashString(id) % 4]!, stepFor(levelOf(plan, at.id, 0)), countryIn(book, plan, on));
-    out.push(pen.quest(at.id, id, { name: say(w.name), text: say(w.text), wait: say(w.wait), done: say(w.done), giver, deeds: 40 + 12 * at.ring, goods: { [mine.id]: 3, potion: 1 }, repeat: REPEAT_MIN, ...(book.first ? { after: [book.first] } : {}), board: { work, on }, ...q }));
+    const id = `${work}_${no}${tail}`, needs = PEACEFUL.has(work) ? book.first : book.ready ?? book.first, w = oneOf(NOTICES[work], `${book.land} ${id}`), say = (s: string): string => fill(s, { place: the(at), here: the(d), ...o }), mine = frontMaterial((['timber', 'metal', 'fibre', 'hide'] as const)[hashString(id) % 4]!, stepFor(levelOf(plan, at.id, 0)), countryIn(book, plan, on));
+    out.push(pen.quest(at.id, id, { name: say(w.name), text: say(w.text), wait: say(w.wait), done: say(w.done), giver, deeds: 40 + 12 * at.ring, goods: { [mine.id]: 3, potion: 1 }, repeat: REPEAT_MIN, ...(needs ? { after: [needs] } : {}), board: { work, on }, ...q }));
   };
   for (const l of linksOf(plan, on)) {
     const b = nodeAt(l.to), tail = `_${numberOf(b.id)}`; if (b.ring === 0) continue;

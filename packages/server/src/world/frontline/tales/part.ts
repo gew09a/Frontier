@@ -1,12 +1,12 @@
-import { CELL_M, INVENTORY_SIZE, PEOPLE, TALES, enderOf, goalCountOf, resolveCollisions, taleGifts } from '@frontier/shared';
-import { CAMP_FOLK, FRONT_MATERIALS, FRONT_PEOPLE, FRONT_PLAN, OLD_ONES, RARES, forgeSpot, frontNow, isOver, isThere, nodeOf, shownBy, spotOf, tellFront, wireConvoys, type NodeId } from '@frontier/shared/frontline';
+import { CELL_M, INVENTORY_SIZE, PEOPLE, TALES, contSlope, enderOf, goalCountOf, resolveCollisions, taleGifts, wildGround } from '@frontier/shared';
+import { CAMP_FOLK, COUNTER, FRONT_MATERIALS, FRONT_PEOPLE, FRONT_PLAN, OLD_ONES, RARES, forgeSpot, frontNow, isOver, isThere, nodeOf, shownBy, spotOf, tellFront, whyNoCamp, wireConvoys, type NodeId } from '@frontier/shared/frontline';
 import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';
 import { addLife, stir, type CellFigure } from '../../../sim/regions.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import { intern } from '../../interact.ts';
 import { ON_MADE } from '../../crafts/make.ts';
 import { onActivity } from '../../realm/activity.ts';
-import { advance, creditPlaces, findTale, isReady, openGoals, payTale, taleMark } from '../../vale/tales.ts';
+import { advance, countStores, creditPlaces, findTale, isReady, openGoals, payTale, taleMark } from '../../vale/tales.ts';
 import { HERD_AT, NOW_AT } from '../../vale/whereNow.ts';
 import type { FrontPart } from '../settle.ts';
 import { ON_DID } from '../gear/heard.ts';
@@ -15,7 +15,9 @@ import { herdFor } from '../wild/life.ts';
 import { ON_HALL } from '../halls/state.ts';
 import { hadCache } from '../incidents/caches.ts';
 import { ON_TROUBLE } from '../incidents/state.ts';
+import { counterFor, counters } from './counters.ts';
 import { hideouts, seekThieves } from './thieves.ts';
+import { runWatches } from './watch.ts';
 import { ON_DEED, act, type FrontDeed } from '../war/run.ts';
 import { warIn } from '../war/state.ts';
 
@@ -67,10 +69,10 @@ ON_TROUBLE.push((_zone, p, _kind, _stage, place) => { for (const { tale, i, goal
 ON_DID.push((_zone, p, what, _which, times) => { for (const { tale, i, goal } of openGoals(p, 'war')) if (goal.act === 'did' && goal.what === what) for (let n = 0; n < times; n++) advance(p, tale.id, i); });
 /** Metres from a bench at which one is still at work there. */
 const AT_BENCH_M = 6;
-ON_MADE.push((zone, p) => {
+ON_MADE.push((zone, p, _best, what) => {
   if (!zone.front) return;
   for (const { tale, i, goal } of openGoals(p, 'war')) {
-    if (goal.act !== 'made') continue;
+    if (goal.act !== 'made' || (goal.only === 'weapon' && what.slot !== 'mainhand' && what.slot !== 'twohand')) continue;
     const plot = goal.plot && nodeOf(FRONT_PLAN, goal.node!).plots.find((q) => q.kind === goal.plot), at = plot && forgeSpot(plot);
     if (!at || Math.hypot(at.x - p.move.x, at.z - p.move.z) < AT_BENCH_M) advance(p, tale.id, i);
   }
@@ -89,6 +91,15 @@ const isMarked = (p: PlayerEntity): boolean => p.inv.bag.some((o) => o.mark) || 
 // The old beasts are somewhere else every hour, and whoever is sent after one is told where.
 NOW_AT.push((zone, g) => { const at = zone.front && g.t === 'kill' && g.enemies.length === 1 ? whereOld(zone, g.enemies[0]!) : null; return at && { x: at.x, z: at.z, r: LAIR_M }; });
 const LAIR_M = 24;
+// A bed out there: where one stands if that will do, or else the nearest spot that will, further out.
+NOW_AT.push((zone, g, from) => {
+  if (!zone.front || g.t !== 'war' || g.act !== 'did' || g.what !== 'own_camp') return null;
+  const fits = (x: number, z: number): boolean => whyNoCamp(x, z, []) === null && contSlope(x, z, 3) < 0.15 && wildGround(x, z), x0 = Math.round(from.x / 8) * 8, z0 = Math.round(from.z / 8) * 8;
+  for (let d = 0; d <= 240; d += 16) for (let i = 0; i < Math.max(1, d / 8); i++) { const a = (i * Math.PI * 16) / Math.max(8, d), x = Math.round(x0 + Math.sin(a) * d), z = Math.round(z0 + Math.cos(a) * d); if (fits(x, z)) return { x, z, r: 12 }; }
+  return null;
+});
+// Of those who sit there and count us, to the nearest who is still at it.
+NOW_AT.push((zone, g, from) => (zone.front && g.t === 'kill' && g.enemies[0] === COUNTER ? counterFor(zone, from.x, from.z) : null));
 // And whoever is sent after beasts of whatever kind, to the nearest of them.
 NOW_AT.push((zone, g, from) => {
   if (!zone.front || g.t !== 'war' || g.act !== 'did') return null;
@@ -127,6 +138,7 @@ export const talesOfTheShore: FrontPart = {
     look(zone);
     addLife(zone, { id: 'front people', cell: people });
     addLife(zone, hideouts(zone));
+    addLife(zone, counters);
   },
   // What one sees there is built (layouts/ours.ts); this is only something to press F on.
   meta(_zone, p, e) { const d = e.person; return d?.board ? hangs(intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, prompt: 'Read what is posted' })) : null; },
@@ -135,7 +147,8 @@ export const talesOfTheShore: FrontPart = {
     if (!t || zone.now < t.at) return;
     t.at = zone.now + LOOK_MS;
     look(zone); tendPeople(zone, t); seekThieves(zone);
-    for (const p of zone.players.values()) if (p.tales.active.length) { if (p.state !== 'dead') creditPlaces(p); settleTales(zone, p); }
+    for (const p of zone.players.values()) if (p.tales.active.length) { if (p.state !== 'dead') creditPlaces(p); countStores(p); settleTales(zone, p); }
+    runWatches(zone);
   },
 };
 type Meta = Record<string, string | number | boolean | null>;

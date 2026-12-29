@@ -98,6 +98,7 @@ export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }, 
     }
     case 'raid': { const theirs = v.convoys.filter((c) => c.hostile || c.beset); if (!theirs.length) return null; const p = theirs.map((c) => whereIs(FRONT_PLAN, c)).reduce((a, b) => (far(b) < far(a) ? b : a)); return { x: Math.round(p.x / 4) * 4, z: Math.round(p.z / 4) * 4, r: 14 }; }
     case 'stop': { const c = soldiersFor(v, id!); if (!c) return null; const p = whereIs(FRONT_PLAN, c); return { x: Math.round(p.x / 4) * 4, z: Math.round(p.z / 4) * 4, r: 14 }; }
+    case 'watch': return at(g.at!, 7);
     case 'spare': return at(d!.plots.find((p) => p.kind === 'barracks') ?? d!, 7);
     case 'plot': case 'build': return at(d!.plots.find((p) => p.kind === (g.plot ?? nextPlot(n!.plots))) ?? d!, 9);
     case 'give': return at(storesOf(d!, v), 6);

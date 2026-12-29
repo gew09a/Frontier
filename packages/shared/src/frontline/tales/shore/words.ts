@@ -5,6 +5,34 @@ import { BELLOWS, BOUGH, BRIDGE, LANTERN, MEADOW, SEAT, STAIR, WINDGATE } from '
 /** What the people of the Far Shore say about its nodes on their way to being ours. */
 export const WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
   [STAIR]: {
+    go: {
+      name: 'Looks Like a Bush', calls: 'Take the horse! And get off before they hear it!',
+      text: 'There\'s a fire on the cliff up north. We call it Gull Stair. Tamsin\'s brother Rook has been lying in the grass under it since dawn, counting.\n\nGo and lie next to him. He\'ll tell you whom to hit.',
+      wait: 'Up the north road. He\'s the one who looks like a bush.',
+      done: 'Get down. Lower. So that\'s what my sister calls sending help. One.\n\nWell, there\'s one of me.',
+    },
+    camps: {
+      name: 'They Go in Pairs', calls: 'Blow the horn before you go in! Ours have been sitting about at the portal all day!',
+      text: '{n} camps before it, and they go in pairs, and no pair cares much what happens to the next.\n\nSo take them pair by pair and break every camp. Then whoever\'s in charge up there has to come out and look for himself.',
+      late: 'There were {n} camps before it. Were. I\'ve been lying here looking at the smoke, and I\'d like to know whom to thank.\n\nGood. Then whoever\'s in charge up there has to come out and look for himself.',
+      wait: 'Horn first, then pair by pair. If four of them look at you, you\'ve gone too far in.',
+      done: 'I had a stroke in my book for each of them. I\'ve crossed out every one. That\'s the most I\'ve ever got done in a day.',
+    },
+    captain: {
+      name: 'He Has the Hides Counted', calls: 'Beside him, not in front of him! He only has the one idea!',
+      text: 'The big one is {captain}. He decides who eats. Kill him, and nobody up there knows whose turn it is.\n\nThen plant our banner and stay with it. They\'ll come up the road and want it back. Three times, by the look of them.',
+      late: 'The big one was {captain}. He decided who eats. I watched him fall over from here, and now nobody up there knows whose turn it is.\n\nThat leaves the banner. It has to stand until they\'ve come up the road three times and gone home twice.',
+      over: '{captain} is dead, and our banner is up, and it\'s stayed up. That\'s this page, and the next one, and I hadn\'t even sharpened the pencil.\n\nSay something, so I can write down who it was.',
+      wait: 'First {captain}, then the banner. Stand next to it, not behind it. It\'s cloth.',
+      done: 'Still standing, both of you. I\'d have bet against it.\n\nI did bet against it. I owe Tamsin a spoon.',
+    },
+    wagon: {
+      name: 'Somebody Has to Live There', calls: 'If something comes out of a bush, that isn\'t me!',
+      text: 'A banner on a rock is washing. It needs people, and they\'re back at the portal with two wagons and no idea.\n\nHelp them load, then walk with them. They\'re slow, and they smell of ox. Somebody up here will find that interesting.',
+      wait: 'Down to the portal, lend a hand in the yard, and then back up beside the wagons. Beside. Not half a mile ahead.',
+      done: 'So this is it. They told me there\'d be a view.\n\nMarn Askew. I run this place. I\'ve been running it since I got down from that wagon. Thank you for the road.',
+      cheers: 'You! Tents there! No, there! Away from the edge!',
+    },
     build: {
       name: 'Away from the Edge', cheers: 'On this side of it! Of the edge! This side!',
       text: 'We lost two chickens and a bucket over the edge last night, and that was without anybody pushing.\n\nBring me eight pieces of wood. It\'ll keep us in, and with luck it\'ll keep them out.',

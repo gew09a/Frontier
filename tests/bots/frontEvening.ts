@@ -1,0 +1,91 @@
+import { PEOPLE, TALES, armorBase, enderOf, goalOpen, isLastWord, isNext, type ClassId, type TaleDef, type TaleGoal } from '@frontier/shared';
+import { CRAFT_NODES, billOf, cutsFor, isGrown, materialOf, patternOf, type Family } from '@frontier/shared/crafts';
+import { COUNTER, COUNTERS, FRONT_PLAN, FRONT_TALES, OWN_CAMP, finePowerOf, frontMaterial } from '@frontier/shared/frontline';
+import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
+import { canLoot, lootCorpse } from '../../packages/server/src/sim/combat/loot.ts';
+import { canSkin, skin } from '../../packages/server/src/world/crafts/gather.ts';
+import { craftAction } from '../../packages/server/src/world/crafts/make.ts';
+import { pitchCamp } from '../../packages/server/src/world/frontline/wild/camp.ts';
+import { interact } from '../../packages/server/src/world/interact.ts';
+import { installRealLand } from '../../packages/server/src/world/land.ts';
+import { findTale, isReady } from '../../packages/server/src/world/vale/tales.ts';
+import { taleAction, talkTo } from '../../packages/server/src/world/vale/talk.ts';
+import { takeNode, type Errand } from './front.ts';
+import { EVERYDAY, playGreedy } from './greedy.ts';
+
+/**
+ * The first evening of somebody new, alone and on foot, on the real Far Shore: he goes where the arrow goes, shoots goats, skins them, digs, makes a weapon and
+ * three more things, stands by the lamp, climbs the hill, sleeps out, and goes for those who count us. When each page was handed in, how often he fell, and
+ * what he wore in the end.
+ *   WORLD=frontline npx tsx tests/bots/frontEvening.ts [warrior,mage,ranger] [seeds 1]        TRACE=1 step by step
+ */
+const [classes = 'warrior,mage,ranger', seeds = '1'] = process.argv.slice(2);
+installRealLand();
+const PAGES = FRONT_TALES.filter((t) => t.page !== undefined).sort((x, y) => x.page! - y.page!), HOME = FRONT_PLAN.portal;
+const READ_MS = (t: string): number => 1500 + t.split(/\s+/).length * 400;
+const FIRST: Readonly<Record<ClassId, readonly [string, Family]>> = { warrior: ['woodwright:axe', 'timber'], mage: ['woodwright:wand', 'timber'], ranger: ['woodwright:bow', 'timber'] };
+/** What covers the most of him, then two smaller things. */
+const NEXT: Readonly<Record<ClassId, readonly (readonly [string, Family])[]>> = {
+  warrior: [[`smith:${armorBase('mail', 'chest')}`, 'metal'], [`smith:${armorBase('mail', 'hands')}`, 'metal'], [`smith:${armorBase('mail', 'feet')}`, 'metal']],
+  mage: [[`weaver:${armorBase('cloth', 'chest')}`, 'fibre'], [`weaver:${armorBase('cloth', 'hands')}`, 'fibre'], [`weaver:${armorBase('cloth', 'feet')}`, 'fibre']],
+  ranger: [[`leatherworker:${armorBase('leather', 'chest')}`, 'hide'], [`leatherworker:${armorBase('leather', 'hands')}`, 'hide'], [`leatherworker:${armorBase('leather', 'feet')}`, 'hide']],
+};
+
+function evening(times: string[]): { errand(by: Errand): boolean; done(): boolean } {
+  let busy = 0, over = false, prey: number | null = null, foot = 0;
+  return {
+    done: () => over,
+    errand({ a, lead, go, mark }) {
+      const { p } = lead, { zone } = a, far = (o: { x: number; z: number }): number => Math.hypot(o.x - p.move.x, o.z - p.move.z), has = (id: string): boolean => p.tales.done.includes(id), c = p.classId, now = a.now;
+      if (now < busy) { lead.halt(); return true; }
+      const stand = (): boolean => { lead.halt(); return Math.hypot(p.move.vx, p.move.vz) < 0.1 && !p.casting; }, wait = (ms: number): true => { busy = now + ms; return true; };
+      // Whatever he has made he puts on.
+      for (const i of p.inv.bag) if (i.made && !Object.values(p.inv.gear).some((g) => g && g.slot === i.slot && g.ilvl >= i.ilvl)) { lead.do({ t: 'equip', uid: i.uid } as never); return wait(600); }
+      // What he has shot he looks through, and skins.
+      const body = [...zone.enemies.values()].filter((e) => e.state === 'dead' && far(e.move) < 40 && (canLoot(e, p.id) || canSkin(e, p.id))).sort((x, y) => far(x.move) - far(y.move))[0];
+      if (body) { if (far(body.move) > 2.2) { go(lead, body.move); return true; } if (!stand()) return true; if (canLoot(body, p.id)) { lootCorpse(zone, p, body.id); return wait(500); } skin(zone, p, body.id, now); return wait(500); }
+      const page = PAGES.find((t) => !has(t.id)); if (!page) { over = true; return true; }
+      const visit = (who: string): boolean => { const d = PEOPLE[who as keyof typeof PEOPLE]!; if (far(d) > 2.4) { go(lead, d); return true; } lead.halt(); return false; };
+      const mine = findTale(p, page.id);
+      if (!mine) { if (!isNext(page, has, 12, has)) return false; if (visit(page.giver)) return true; taleAction(zone, p, 'accept', page.id); if (findTale(p, page.id)) { mark(`${page.name}: yes`); return wait(READ_MS(page.text)); } return wait(1000); }
+      if (isReady(mine)) { if (visit(enderOf(page, c))) return true; taleAction(zone, p, 'turnin', page.id); if (has(page.id)) { mark(`${page.name}: done, power ${finePowerOf(p.inv.gear)}`); times.push(''); return wait(READ_MS(page.done)); } return wait(1000); }
+      const t = TALES[page.id] as TaleDef, i = t.goals.findIndex((g, k) => !isLastWord(g) && goalOpen(t, mine.parts, k)), g = t.goals[i] as TaleGoal;
+
+      const hunt = (ok: (e: EnemyEntity) => boolean, where: { x: number; z: number } | undefined): boolean => {
+        const at = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.state !== 'evade' && ok(e) && far(e.move) < 70).sort((x, y) => far(x.move) - far(y.move))[0];
+        if (!at) { if (where && far(where) > 8) go(lead, where); else lead.halt(); return true; }
+        prey = at.id; if (far(at.move) > (c === 'warrior' ? 2.6 : 20)) { go(lead, at.move); return true; }
+        lead.halt(); lead.face(prey); playGreedy(a, lead, at, 1, EVERYDAY); return true;
+      };
+      const arrow = (): { x: number; z: number } | undefined => { const m = lead.messages.filter((q) => q.t === 'tales').at(-1); return m?.t === 'tales' ? m.log.find((o) => o.id === page.id)?.goals.find((o) => o.g === i) : undefined; };
+      const dig = (id: string): boolean => {
+        const n = CRAFT_NODES.filter((q) => q.material.id === id && isGrown(p.crafts, q.id, Date.now()) && !p.crafts.taken?.[q.id]).sort((x, y) => far(x) - far(y))[0]; if (!n) { lead.halt(); return true; }
+        if (far(n) > 1.7) { go(lead, n); return true; }
+        if (!stand()) return true; const e = [...zone.npcs.values()].find((q) => q.craft?.node?.id === n.id); if (e) interact(zone, p, e.id, now); return wait(500);
+      };
+      const goats = (): boolean => hunt((e) => e.mild, arrow() ?? { x: HOME.x + 260, z: HOME.z + 90 });
+      const make = (pattern: string, family: Family): boolean => {
+        const pat = patternOf(pattern)!, m = materialOf(frontMaterial(family, 0, 'f_strand').id)!, short = billOf(pat, m, p.inv.goods).find((l) => l.have < l.need);
+        if (short) return short.family === 'hide' ? goats() : dig(frontMaterial(short.family, 0, 'f_strand').id);
+        const bench = [...zone.npcs.values()].find((e) => e.craft?.station); if (!bench || far(bench.move) > 1.9) { go(lead, bench ? bench.move : PEOPLE['front:smith' as keyof typeof PEOPLE]!); return true; }
+        if (!stand()) return true; craftAction(zone, p, { t: 'craft', do: 'make', npc: bench.id, pattern, of: m.id, cut: cutsFor(pat, c)[0]!.id } as never, now); return wait(6000);
+      };
+      switch (g.t) {
+        case 'talk': { if (visit(g.who!)) return true; const e = [...zone.npcs.values()].find((o) => o.person?.id === g.who); if (e) talkTo(zone, p, e); return wait(READ_MS(g.says ?? '')); }
+        case 'gather': return /iron|oak|flax/.test(g.of[0]!) ? dig(g.of[0]!) : goats();
+        case 'explore': { const to = arrow(); if (to) go(lead, to); return true; }
+        case 'kill': { const to = arrow(); return hunt((e) => e.def.id === COUNTER, to ?? COUNTERS[0]); }
+        case 'war':
+          if (g.act === 'watch') { if (far(g.at!) > 3) go(lead, { x: g.at!.x + 1.5, z: g.at!.z }); else lead.halt(); return true; }
+          if (g.act === 'made') { const [pattern, family] = g.only ? FIRST[c] : NEXT[c][mine.parts[i] ?? 0]!; return make(pattern, family); }
+          if (g.act === 'did') { const to = { x: HOME.x + 230, z: HOME.z + 60 }; if (far(HOME) < OWN_CAMP.portal + 50) { go(lead, to); return true; } if (!stand()) return true; pitchCamp(zone, p); foot++; if (goalOpen(t, findTale(p, page.id)!.parts, i)) { busy = now + 1500; go(lead, { x: p.move.x + 14 * Math.sin(foot), z: p.move.z + 14 * Math.cos(foot) }); } return true; }
+          return true;
+        default: return true;
+      }
+    },
+  };
+}
+for (const cls of classes.split(',')) for (let seed = 1; seed <= Number(seeds); seed++) {
+  const times: string[] = [], e = evening(times), t = takeNode('1', { classes: [cls as ClassId], horns: 0 }, seed, { trace: !!process.env.TRACE, longestMin: 240, ...e, every: Number(process.env.EVERY ?? 30_000) }), p = t.arena.players[0]!.p;
+  console.log(`${cls} seed ${seed}: ${e.done() ? 'all nine' : `stuck at "${PAGES[times.length]?.name}"`} after ${t.minutes.toFixed(1)} min, ${t.deaths} deaths, power ${finePowerOf(p.inv.gear)}, lowest ${Math.round(t.lowest * 100)}%\n   ${t.marks.join('\n   ')}`);
+}
