@@ -1,5 +1,5 @@
 import { DOORSTEP_M, DUNGEONS, dungeonDoors, isDungeon } from '@frontier/shared';
-import { HALL, HALLS, clearHall, dayOf, giftsNow, hallById, hallOf, hallsFrom, hallsGist, lifeOf, sayHall, tendHalls, wireHalls, type HallDef, type HallNews } from '@frontier/shared/frontline';
+import { HALL, HALLS, clearHall, dayOf, giftsNow, hallById, hallOf, hallsFrom, hallsGist, lifeOf, sayHall, tellOfHalls, tendHalls, wireHalls, type HallDef, type HallNews } from '@frontier/shared/frontline';
 import { grantXp } from '../../../sim/combat/progression.ts';
 import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';
 import { setSafe } from '../../../sim/safe.ts';
@@ -27,7 +27,7 @@ export function tellHalls(h: HallsHere, only?: PlayerEntity): void {
   if (only) { only.outbox.push({ t: 'halls', list }); return; }
   const gist = hallsGist(list);
   if (gist === h.told) return;
-  h.told = gist;
+  h.told = gist; tellOfHalls(list);
   for (const p of everybody(h)) p.outbox.push({ t: 'halls', list });
 }
 /** Something is different with one of them: the war hears of it, everybody reads it, the door leads somewhere else. */

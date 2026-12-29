@@ -1,4 +1,5 @@
 import { benchSpot } from '../gear/bench.ts';
+import { hallById } from '../halls/list.ts';
 import { isPosted } from './work.ts';
 import { FRONT_PLAN } from '../plan.ts';
 import { whereIs } from '../paths.ts';
@@ -83,6 +84,8 @@ export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }):
     case 'plot': case 'build': return at(d!.plots.find((p) => p.kind === (g.plot ?? nextPlot(n!.plots))) ?? d!, 9);
     case 'give': return at(storesOf(d!, v), 6);
     case 'ours': return at(d!.yard, 14);
+    // Its door. Once it has been gone through, whatever is behind it knows the way.
+    case 'hall': { const h = hallById(g.hall!); return h ? at(h.at, 5) : null; }
     case 'made': { const all = [...NODES.flatMap((n) => (isHeld(v, n.id) ? benchSpot(n) ?? [] : [])), ...IDS.filter((o) => isHeld(v, o) && (v.nodes[o].plots.workshop ?? 0) >= 1).map((o) => nodeDef(o).plots.find((p) => p.kind === 'workshop')!)]; return at(all.reduce((a, b) => (far(b) < far(a) ? b : a)), 3); }
   }
 }
