@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 vi.hoisted(() => { (globalThis as { frontierWorld?: string }).frontierWorld = 'frontline'; });
 import { installLand, PEOPLE, PLACES, type Land } from '@frontier/shared';
+import { CRAFT_NODES } from '@frontier/shared/crafts';
 import { FRONT_HOME, FRONT_PLAN, behindWall, frontNow, ringAt } from '@frontier/shared/frontline';
 import { byGate } from '../src/ui/frontline/gates.ts';
 import { aldermarkGround } from '../src/ui/logic/route/grounds.ts';
@@ -45,3 +46,9 @@ it('does not lead in circles round the camp, whatever the road says', () => {
   for (const h of homes) for (const o of all) for (const [a, b] of [[h, o], [o, h]] as const) { const r = led(a, b), air = Math.hypot(a.x - b.x, a.z - b.z); if (r.left > 3 || r.through > 1 || r.gone > air * 1.5 + /* once along the wall to the gate */ 160) bad.push(`${Math.round(a.x)},${Math.round(a.z)} to ${Math.round(b.x)},${Math.round(b.z)}: ${r.gone} m for ${Math.round(air)}, ${r.through} times through the wall, ${r.left} left`); }
   expect(bad).toEqual([]);
 }, 200_000);
+
+it('nor from one trunk to the next with the camp between them', () => {
+  const round = CRAFT_NODES.filter((n) => /wreck_oak|strand_iron|red_flax/.test(n.id) && Math.hypot(n.x - FRONT_HOME.x, n.z - FRONT_HOME.z) < 260).map(({ x, z }) => ({ x, z })), herd = { x: -2032, z: 670 }, bad: string[] = [];
+  for (const a of [herd, ...round]) for (const b of round) { const air = Math.hypot(a.x - b.x, a.z - b.z); if (air < 90) continue; const r = led(a, b); if (r.left > 3 || r.through > 0 || r.gone > air * 1.5 + 120) bad.push(`${Math.round(a.x)},${Math.round(a.z)} to ${Math.round(b.x)},${Math.round(b.z)}: ${r.gone} m for ${Math.round(air)}, ${r.through} times through the wall, ${r.left} left`); }
+  expect(bad).toEqual([]);
+}, 400_000);
