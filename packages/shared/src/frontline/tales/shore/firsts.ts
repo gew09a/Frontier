@@ -10,13 +10,13 @@ const RED_CROWN = 'front:old_red_crown' as EnemyId;
 
 export const firsts = ({ quest }: Pen): readonly TaleDef[] => [
   // ── Before the first camp ──
-  quest(THRESHOLD, 'horn', {
-    name: 'It Is Not for Decoration', giver: 'front:scout', ender: 'shore:rook', after: ['first'], open: ALWAYS, aside: true, deeds: 40, goods: { potion: 2 },
-    text: 'That thing on your belt is a horn. I\'ve seen somebody drink out of his.\n\nBlow it before you go at anybody, and some of ours come running and stay with you for a while. Try it once, close to the enemy. Then tell Rook how it went.',
+  quest(STAIR, 'horn', {
+    name: 'It Is Not for Decoration', giver: 'shore:rook', after: ['rook'], open: ALWAYS, aside: true, deeds: 40, goods: { potion: 2 },
+    text: 'That thing on your belt is a horn. I\'ve seen somebody drink out of his.\n\nBlow it before you go in, and some of ours come running and stay with you for a while. I\'d do it for you. But I\'m a bush.',
     calls: 'Breathe in first! In! Then out!',
     wait: 'Half a mile from one of our banners somebody still hears you. After that you\'re only making music.',
     done: 'I heard it. Everybody heard it. Somebody up there answered, out of politeness.\n\nBut ours came. I\'ve asked them why, and they don\'t know either. They hear it, and they\'re already running.',
-    goals: [own('horn', THRESHOLD, 'Blow the war horn, and have somebody come')],
+    goals: [own('horn', STAIR, 'Blow the war horn, and have somebody come')],
   }),
   // ── While the wagons are being loaded ──
   quest(THRESHOLD, 'crates', {
@@ -28,7 +28,7 @@ export const firsts = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   // ── Gull Stair, as it grows ──
   quest(STAIR, 'hammer', {
-    name: 'You Have Two Hands', giver: 'shore:marn', open: OURS, keep: OURS, deeds: 60, goods: { [stuff('timber', 0, STAIR)]: 6 },
+    name: 'You Have Two Hands', giver: 'shore:ida', open: OURS, keep: OURS, deeds: 60, goods: { [stuff('timber', 0, STAIR)]: 6 },
     text: 'Everybody here is building something, and you\'re standing there with two hands.\n\nThey\'re always at one thing at a time. Go to where the hammering is, and hammer. Three goes. Nobody will ask whether you\'ve learnt it, they haven\'t either.',
     calls: 'The flat end! Hit it with the flat end!',
     wait: 'If nobody\'s hammering, they\'ve run out of things to hammer. Then bring some to the stores.',

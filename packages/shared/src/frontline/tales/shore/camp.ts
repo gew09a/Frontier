@@ -53,7 +53,7 @@ export const CAMP_LIFE: readonly PersonRow[] = [
       lost: ['Nothing came down from {place} this week. One gets to hate an empty tub.', 'I have got eleven shirts here from {place}. They are dry. I have folded them. I am going to fold them again.'],
       won: ['I have got a banner of theirs in the tub. Three days now, and it is still coming out red.', 'They want everything white for the feast. I said, you will have it grey, and be glad of the soap.'],
     }),
-  soul('edwin', 'Edwin Marsh', 'Is Writing the Dictionary', 'folk_magister', spot(-10, 20),
+  soul('edwin', 'Edwin Marsh', 'Is Writing the Dictionary', 'folk_reeve', spot(-10, 20),
     ['They have eleven words for enemy. We are a new one. I am trying to find out what it means.', 'I asked a prisoner for their word for peace. He thought it over for quite some time, and gave me the one for winter.'], {
       begun: ['They have a name for {place} as well. It is longer than ours, and somebody dies in the middle of it.', 'I have been to {place} to read what is carved on the doorposts. It says who built it, and whom he took it from.'],
       lost: ['I know now what it is they shout. I heard them do it all night, over at {place}. It is only names.', 'They have a word for taking something back. It is the same as the one for breathing in.'],

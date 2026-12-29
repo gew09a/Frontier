@@ -89,6 +89,6 @@ export const SHORE_PEOPLE: readonly PersonRow[] = [
     says: { far: ['They all come up here to look back at the sea. Hardly anybody goes round behind and looks the other way.', '{place}, I hear. I have stopped being surprised at what people carry past me in crates. Mostly it is cheese.'] } },
   { id: 'shore:lookout8', name: 'Dessa Yarrow', title: 'Counts Boots under a Chair', look: 'folk_trapper', node: SEAT, at: 'banner', scout: true,
     lines: ['Eight of them. I know them by their boots. The third one has had his mended, and he hopes that nobody has noticed.', 'That mountain behind it is hanging in the air. I looked at it for a whole day, to see whether it would mind.'] },
-  { id: 'shore:cyril', name: 'Cyril Bunce', title: 'Measures the Mountain', look: 'folk_magister', node: SEAT, at: 'shrine',
+  { id: 'shore:cyril', name: 'Cyril Bunce', title: 'Measures the Mountain', look: 'folk_peddler', node: SEAT, at: 'shrine',
     lines: ['It is up there, and there is nothing under it. I have been under it, to make sure. I did not take long over that part.', 'They swore their oaths by it. Whatever does not fall, they said. I should have sworn by something with less of an if in it.'] },
 ];
