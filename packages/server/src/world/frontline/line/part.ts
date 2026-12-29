@@ -10,6 +10,7 @@ import type { FrontPart } from '../settle.ts';
 import { COMING } from './coming.ts';
 import { tendHunt } from './hunt.ts';
 import { beginOurs, tendOurs } from './ours.ts';
+import { tendRaids } from './raids.ts';
 import { partyFell, tendTraffic } from './traffic.ts';
 import { lendHand, luckOf, warIn, type FrontWar } from '../war/state.ts';
 
@@ -83,7 +84,7 @@ function step(f: FrontWar, m: Mine): void {
   const { zone, plan } = f, there = new Set<StretchId>(); for (const s of standing(f, THERE_M)) there.add(s.id);
   const kept = new Set<StretchId>(); for (const id of idsOf(plan)) { const from = (f.war.nodes[id] as { before?: { from: NodeId } | null }).before?.from, s = from && roadStretch(plan, from, id); if (s) kept.add(s.id); }
   const line = tendLine(plan, phasesOf(f.war), f.war.line, f.war.now, there, kept); if (line !== f.war.line) { for (const id of Object.keys(f.war.line?.stretches ?? {}) as StretchId[]) if (!line.stretches[id]) goIn(zone, id); f.war = { ...f.war, line }; }
-  tendTraffic(f); tendHunt(f); letThrough(f, m); tell(f, m);
+  tendTraffic(f); tendHunt(f); tendRaids(f); letThrough(f, m); tell(f, m);
   for (const s of standing(f, BUILD_M)) {
     watchFire(f, m, s);
     const v = viewOf(f, s)!, l = f.war.line!, life = `${v.held}${viewKey(v)}${v.look === 'ruin' ? '' : tierAt(plan, f.war, v.held)}|${l.stretches[s.id]?.fallen.join() ?? ''}`;
