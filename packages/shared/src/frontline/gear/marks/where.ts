@@ -1,6 +1,7 @@
 import { ENEMIES } from '../../../data/enemies.ts';
 import { REGIONS } from '../../../continent/regions.ts';
 import { CAPTAIN_KINDS } from '../../foes.ts';
+import { hallById } from '../../halls/list.ts';
 import { LIEUTENANT_KINDS } from '../../incidents/foes.ts';
 import { FRONT_PLAN } from '../../plan.ts';
 import { OLD_ONES } from '../beasts.ts';
@@ -15,6 +16,8 @@ export function raresOn(enemy: string): readonly RareDef[] {
   const kind = kindOf(enemy);
   return RARES.filter((r) => (r.from.k === 'foe' ? r.from.who === enemy : r.from.k === 'captain' ? kind !== undefined && (r.from.kinds as readonly string[]).includes(kind) : false));
 }
+/** What may lie in this hall, by its id. Whoever has cleared it throws for each, at `chance`; the halls say who, and with how many. */
+export const hallRares = (hall: string): readonly RareDef[] => RARES.filter((r) => r.from.k === 'hall' && r.from.hall === hall);
 export const cacheRares = (): readonly RareDef[] => RARES.filter((r) => r.from.k === 'cache');
 /** The fourth step of whatever land: what a mark is fixed with. */
 export const BEST_STUFF: readonly string[] = FRONT_MATERIALS.filter((m) => m.needs >= STEP_RANKS[3]).map((m) => m.id);
@@ -26,6 +29,7 @@ export function whoHas(r: RareDef, land?: string): string {
     case 'old': return list(OLD_ONES.filter((o) => o.has === r.id).map((o) => o.draft.name!));
     case 'foe': return ENEMIES[r.from.who as keyof typeof ENEMIES]?.name ?? '';
     case 'cache': return 'An ancient cache';
+    case 'hall': return hallById(r.from.hall)?.name ?? '';
     case 'captain': {
       const all = FRONT_PLAN.nodes.filter((n) => n.lord !== undefined && raresOn(`front:${n.lord}`).includes(r)), near = all.filter((n) => n.id.startsWith(`${land}.`)), some = (near.length > 0 ? near : all).slice(0, 3);
       return list(some.map((n) => `${ENEMIES[`front:${n.lord!}` as keyof typeof ENEMIES]!.name} at ${n.name}`));
@@ -38,6 +42,7 @@ export function whereRare(r: RareDef, land?: string): string {
   switch (r.from.k) {
     case 'old': return `${who} has it. There is one of him, in ${list(OLD_ONES.filter((o) => o.has === r.id).map((o) => (REGIONS[o.in as keyof typeof REGIONS]?.name ?? 'a country nobody has named').replace(/^The /, 'the ')))}, and every hour he is somewhere else in it`;
     case 'foe': return `${who}: ${r.from.met}`;
+    case 'hall': return `${who}: whoever is there when the last one in it falls may find it, and five find it more easily than one`;
     case 'cache': return `${who}: on the last stone of the way up, once a week`;
     case 'captain': return `On captains who fight like that: ${who || 'nobody one has heard of'}. Whoever is sent after them has it, too`;
   }
