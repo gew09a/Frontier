@@ -332,6 +332,8 @@ function growing(zone: Zone, p: PlayerEntity, g: Extract<TaleGoal, { t: 'gather'
   const a = PLACES[g.area];
   return a ? [{ x: Math.round(a.x), z: Math.round(a.z), r: Math.round(a.r * 0.85) }] : [];
 }
+/** In the second world: he has or had an order for the camps or the captain of this place. */
+const begunAt = (p: PlayerEntity, id: string): boolean => [...p.tales.active.map((t) => t.id as string), ...p.tales.done].some((t) => { const d = TALES[t]; return d?.front?.node === id && !d.front.board && d.goals.some((g) => g.t === 'war' && (g.act === 'camp' || g.act === 'captain')); });
 /** Things somebody else has just used are not there; those nobody is near are, as far as anybody knows. */
 function placesOf(zone: Zone, p: PlayerEntity, t: TaleEntry): Place[] {
   const def = TALES[t.id]!;
@@ -349,7 +351,7 @@ function placesOf(zone: Zone, p: PlayerEntity, t: TaleEntry): Place[] {
       if (gone.length === 0) for (const e of zone.npcs.values()) if (e.thing && e.state === 'dead') gone.push(e.move);
       for (const x of thingsOf(def, g.thing)) if (!gone.some((o) => Math.abs(o.x - x.x) < 0.3 && Math.abs(o.z - x.z) < 0.3)) out.push({ ...x, r: 2.5, g: i });
     } else if (g.t === 'make') { for (const s of zone.vale ? valeStations() : []) if (g.patterns.some((k) => patternOf(k)?.trade === s.trade)) out.push({ x: round(s.x), z: round(s.z), r: 2.5, g: i }); }
-    else if (g.t === 'war') { const at = placeOfWar(g, frontNow(), p.move); if (at) out.push({ ...at, g: i }); }
+    else if (g.t === 'war') { const at = placeOfWar(g, frontNow(), p.move, (id) => begunAt(p, id)); if (at) out.push({ ...at, g: i }); }
     else if (g.t === 'gather') out.push(...growing(zone, p, g).map((o) => ({ ...o, g: i })));
     else { const at = placeOfGoal(def, g); if (at) out.push({ ...(nowOf(zone, g) ?? nextOfThem(zone, p, def, g, at) ?? at), g: i }); }
   });

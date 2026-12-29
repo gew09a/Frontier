@@ -74,7 +74,7 @@ function beyond(t: TaleDef, v: FrontNow): boolean {
 function thingOf(d: NodeDef, v: FrontNow, kind: 'stores' | 'wagon'): { x: number; z: number } | undefined { const { state, more } = seenOf(v.nodes[d.id]); return layout(d, state, more).things.find((q) => q.kind === kind); }
 const storesOf = (d: NodeDef, v: FrontNow): { x: number; z: number } => thingOf(d, v, 'stores') ?? d.yard;
 /** Where one has to go for it, as things stand. Null: there is no such place just now. */
-export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }): { x: number; z: number; r: number } | null {
+export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }, /** He has been told by whoever watches this place for us what is to be done there. */ asked?: (id: NodeId) => boolean): { x: number; z: number; r: number } | null {
   const at = (p: { x: number; z: number }, r: number): { x: number; z: number; r: number } => ({ x: Math.round(p.x), z: Math.round(p.z), r }), far = (p: { x: number; z: number }): number => Math.hypot(p.x - from.x, p.z - from.z);
   const nearest = <T extends { x: number; z: number }>(l: readonly T[]): T | undefined => l.reduce<T | undefined>((a, b) => (a && far(a) <= far(b) ? a : b), undefined);
   const id = g.node, d = id ? nodeDef(id) : null, n = id ? v.nodes[id] : null;
@@ -98,8 +98,11 @@ export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }):
     case 'spare': return at(d!.plots.find((p) => p.kind === 'barracks') ?? d!, 7);
     case 'plot': case 'build': return at(d!.plots.find((p) => p.kind === (g.plot ?? nextPlot(n!.plots))) ?? d!, 9);
     case 'give': return at(storesOf(d!, v), 6);
-    // As long as it is theirs, whoever watches it for us knows how one begins.
-    case 'ours': return standOf(n!) === 'theirs' && d!.ring > 0 ? at(watcherAt(v, id!), 6) : at(d!.yard, 14);
+    // As long as it is theirs, whoever watches it for us knows how one begins. Whoever has been told goes on to camps, captain, banner and wagons: back at the lookout nobody has anything more to say.
+    case 'ours': {
+      const s = standOf(n!); if (d!.ring === 0 || s === 'front' || s === 'peace') return at(d!.yard, 14);
+      return s === 'theirs' && !asked?.(id!) ? at(watcherAt(v, id!), 6) : placeOfWar({ ...g, act: s === 'theirs' ? 'held' : 'walk' }, v, from);
+    }
     // Where there is somebody to be fought: that is what one blows it for. Without anybody left, at the nearest banner of ours.
     case 'horn': { const camps = NODES.flatMap((o) => (isHeld(v, o.id) ? [] : o.camps.filter((_, i) => v.nodes[o.id].camps[i]! > 0))), near = nearest(camps); return near ? at(near, 40) : at(nearest(NODES.filter((o) => isHeld(v, o.id)).map((o) => o.banner))!, 20); }
     case 'cache': { const w = FRONT_PLAN.wilds.find((o) => o.id === g.wild); return w ? at(w, w.r) : null; }

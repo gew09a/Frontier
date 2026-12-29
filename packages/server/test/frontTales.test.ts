@@ -310,6 +310,14 @@ describe('what one really does', () => {
     m.tales.setTale(g.p, 'tale:shore:horn', 'active'); g.step(1200); expect(ready(g, 'tale:shore:horn')).toBe(false); m.hands.askedOf(g.zone, g.p, { t: 'front', do: 'horn' } as never); g.step(1200); expect(ready(g, 'tale:shore:horn')).toBe(true);
   }, 240_000);
 
+  it('leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons', () => {
+    const g = game(), id = 'shore.5' as NodeId, d = m.f.nodeOf(g.f.plan, id), smokes = 'tale:shore:three_smokes', at = () => g.wire(smokes)!.goals.find((o) => o.g === 2)!, far = (o: { x: number; z: number }) => Math.hypot(at().x - o.x, at().z - o.z);
+    ours(g, 'shore.1', { growth: 2 }); ours(g, 'shore.2', { growth: 2 }); m.tales.setTale(g.p, smokes, 'active'); g.to(d.camps[0]!.x + 60, d.camps[0]!.z); g.step(1500);
+    expect(far(m.f.lookout(id))).toBeLessThan(2); m.tales.setTale(g.p, 'tale:shore:camps_5', 'active'); g.step(1500); expect(d.camps.some((c) => far(c) < 2)).toBe(true);
+    expect(g.until(() => { if (g.f.war.nodes[id].captain !== 'out') node(g, id, 'camps'); return g.f.war.nodes[id].captain === 'out'; }, 60_000)).toBe(true); g.step(1500); expect(far(d.captain)).toBeLessThan(2);
+    node(g, id, 'captain'); g.step(1500); expect(far(d.banner)).toBeLessThan(2); node(g, id, 'phase', 'staging'); g.step(1500); expect(far(m.f.nodeOf(g.f.plan, g.f.war.nodes[id].loading!.from).yard)).toBeLessThan(2);
+  }, 120_000);
+
   it('leads whoever wants hides to beasts that have them on, and on to the next herd when these are gone', () => {
     const g = game(), id = 'tale:shore:tents', stair = m.f.nodeOf(g.f.plan, 'shore.1' as NodeId), at = () => g.wire(id)!.goals[0]!; ours(g, stair.id, { growth: 1 }); g.to(stair.banner.x + 6, stair.banner.z); m.tales.setTale(g.p, id, 'active'); g.step(1500);
     const herd = (): EnemyEntity[] => [...g.zone.enemies.values()].filter((e) => e.state !== 'dead' && e.def.id.startsWith('front:wild_') && Math.hypot(e.home.x - at().x, e.home.z - at().z) < 20);

@@ -35,4 +35,9 @@ describe('whom the arrow leads to on the Far Shore', () => {
     const d = m.s.TALES['tale:shore:three_smokes' as keyof typeof m.s.TALES]!, w = { id: d.id, status: 'active' as const, parts: [0, 0, 0], goals: [] }, said = m.t.taleTask(w, d, 'ranger', 2);
     expect(said).toBe('Whichever you like: take Longbridge, for bread, or take the Bellows, for iron, or take Underbough, for timber');
   });
+  it('puts off for friends only what is told by the way: whoever has broken the camps alone is led to their captain', () => {
+    const of = (id: string) => ({ d: m.s.TALES[id as keyof typeof m.s.TALES]!, ready: false });
+    for (const id of ['tale:shore:captain_5', 'tale:shore:two_gates', 'tale:shore:one_chair']) { expect(of(id).d.hard, id).toBe(true); expect(m.t.waitsForFriends(of(id), 13, true), id).toBe(false); }
+    expect(m.t.waitsForFriends(of('tale:shore:scales'), 13, true)).toBe(true); expect(m.t.waitsForFriends(of('tale:shore:scales'), 13, false)).toBe(false);
+  });
 });
