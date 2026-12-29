@@ -1,5 +1,5 @@
 import { CELL_M, WORLD_ABILITIES, type EnemyId, type InteractMeta } from '@frontier/shared';
-import { FRONT_PLAN, LINE, borderOf, burn, cutOff, fallen, foeFor, landOf, levelOf, lineFrom, nodeOf, phasesOf, stretchesIn, stretchOf, tendLine, tierAt, viewAt, viewKey, whereIs, wireLines, worksBuilt, worksOf, wornBy, type BorderId, type FoeRole, type LineState, type LineView, type NodeId, type SquadId, type Stretch, type StretchId, type Tier, type WireLine } from '@frontier/shared/frontline';
+import { FRONT_PLAN, LINE, borderOf, burn, cutOff, fallen, foeFor, idsOf, landOf, levelOf, lineFrom, nodeOf, phasesOf, roadStretch, stretchesIn, stretchOf, tendLine, tierAt, viewAt, viewKey, whereIs, wireLines, worksBuilt, worksOf, wornBy, type BorderId, type FoeRole, type LineState, type LineView, type NodeId, type SquadId, type Stretch, type StretchId, type Tier, type WireLine } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
 import { requestState } from '../../../sim/ai/types.ts';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
@@ -80,7 +80,8 @@ function* standing(f: FrontWar, m: number): Generator<Stretch> {
 }
 function step(f: FrontWar, m: Mine): void {
   const { zone, plan } = f, there = new Set<StretchId>(); for (const s of standing(f, THERE_M)) there.add(s.id);
-  const line = tendLine(plan, phasesOf(f.war), f.war.line, f.war.now, there); if (line !== f.war.line) { for (const id of Object.keys(f.war.line?.stretches ?? {}) as StretchId[]) if (!line.stretches[id]) goIn(zone, id); f.war = { ...f.war, line }; }
+  const kept = new Set<StretchId>(); for (const id of idsOf(plan)) { const from = (f.war.nodes[id] as { before?: { from: NodeId } | null }).before?.from, s = from && roadStretch(plan, from, id); if (s) kept.add(s.id); }
+  const line = tendLine(plan, phasesOf(f.war), f.war.line, f.war.now, there, kept); if (line !== f.war.line) { for (const id of Object.keys(f.war.line?.stretches ?? {}) as StretchId[]) if (!line.stretches[id]) goIn(zone, id); f.war = { ...f.war, line }; }
   tendTraffic(f); tendHunt(f); letThrough(f, m); tell(f, m);
   for (const s of standing(f, BUILD_M)) {
     watchFire(f, m, s);

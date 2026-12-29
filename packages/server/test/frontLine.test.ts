@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contSlope, depthAt, installLand, resolveCollisions, type Collider, type CollisionWorld } from '@frontier/shared';
-import { FRONT_PLAN as plan, LINE, SQUADS, bordersOf, burn, cutOffBy, fallen, groundOf, homeOf, lineFrom, lineNear, linksOf, stretchLook, stretchOf, tendLine, viewAt, wireLines, worksBuilt, worksOf, type LineState, type NodeId, type Phases, type Stretch } from '@frontier/shared/frontline';
+import { FRONT_PLAN as plan, LINE, SQUADS, bordersOf, burn, cutOffBy, fallen, groundOf, homeOf, lineFrom, lineNear, linksOf, roadStretch, stretchLook, stretchOf, tendLine, viewAt, wayOpen, wireLines, worksBuilt, worksOf, type LineState, type NodeId, type Phases, type Stretch } from '@frontier/shared/frontline';
 import { readLand } from '../src/world/land.ts';
 
 installLand(readLand(new URL('../../shared/assets/frontline/', import.meta.url)));
@@ -44,6 +44,12 @@ describe('the line', () => {
     const end = s.stretches[st.id]!.openUntil!; expect(tendLine(plan, ours(), s, end + 1, new Set([st.id])).stretches[st.id]).toBeDefined(); expect(tendLine(plan, ours(), s, end + 1, none).stretches[st.id]).toBeUndefined();
     const black = burn(s, st.id, 2000); expect(stretchLook(black.stretches[st.id])).toBe('burnt'); expect(tendLine(plan, ours(), black, end + 1, none).stretches[st.id]).toBeDefined();
     expect(lineFrom(plan, JSON.parse(JSON.stringify(s)))).toEqual(s); expect(lineFrom(plan, { fronts: { nonsense: 1 }, stretches: [3] })).toEqual({ fronts: {}, stretches: {}, ruins: {} });
+  });
+  it('stays open for a camp of ours beyond it, as long as that stands and a while longer', () => {
+    let s = first(); const st = some(s); expect(roadStretch(plan, st.b, st.a)?.id).toBe(st.id); expect(wayOpen(plan, s, st.a, st.b)).toBe(false);
+    for (const m of [...SQUADS.gate, ...SQUADS.back]) s = fallen(plan, s, st.id, m, 0).line; expect(wayOpen(plan, s, st.a, st.b)).toBe(true);
+    const day = 24 * 3_600_000; let t = 0; for (; t < day; t += 60_000) s = tendLine(plan, ours(), s, t, none, new Set([st.id])); expect(wayOpen(plan, s, st.a, st.b)).toBe(true);
+    s = tendLine(plan, ours(), s, t + LINE.open + 1, none, none); expect(wayOpen(plan, s, st.a, st.b)).toBe(false);
   });
   it('is known to whoever else wants to put something there', () => { const s = first(), st = some(s); expect(lineNear(plan, s, st.x, st.z, 20)).toBe(true); expect(lineNear(plan, s, homeOf(plan).x, homeOf(plan).z, 60)).toBe(false); });
 });
