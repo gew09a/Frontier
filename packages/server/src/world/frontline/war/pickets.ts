@@ -71,7 +71,7 @@ export const picketLife = (f: FrontWar): LifeSource => ({
       const w = f.war.pickets[d.id]!, p = postOf(f, d.id), { plan } = f, tier = tierAt(plan, f.war, d.near), level = levelOf(plan, d.near, tier, 'scout');
       if (inLine(plan, f.war, d.id)) continue;
       if (w.by === 'them') {
-        const near = nodeOf(plan, d.near); p.spots ??= squadSpots(f.zone, { x: d.x, z: d.z, r: d.r + 6 }, sizes.length, { x: d.x * 2 - near.x, z: d.z * 2 - near.z }, [], 3);
+        const near = nodeOf(plan, d.near); p.spots ??= squadSpots(f.zone, { x: d.x, z: d.z, r: d.r + 14 }, sizes.length, { x: d.x * 2 - near.x, z: d.z * 2 - near.z }, [], 3, 9);
         p.alive.forEach((up, k) => {
           if (!up) return; const { squad, at } = inSquad(sizes, k), q = p.spots![squad % Math.max(1, p.spots!.length)]; if (!q) return; const s = placeIn(q, at, sizes[squad]!); if (!here(s)) return;
           const enemy = foeFor(muster(tier, sizes[squad]!, false)[at % sizes[squad]!]!, level, luckOf(`${d.id}.${k}`)) as EnemyId, spawn: FrontSpawn = { key: `${d.id}.${k}`, front: d.near, camp_: 'captain', man: k, picket: d.id, enemy, worn: wornBy(plan, landOf(d.near), enemy, tier, 0), x: s.x, z: s.z, level, roam: 2.5, respawnMs: 24 * 3_600_000 };
