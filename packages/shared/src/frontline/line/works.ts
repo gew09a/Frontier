@@ -20,9 +20,9 @@ import type { StretchLook } from './types.ts';
  */
 export interface LineView { /** 0 to 4 (tuning.ts, `dug`). */ readonly step: number; readonly look: StretchLook }
 type When = (v: LineView) => boolean | StructureKind;
-/** A squad: before the gate, left and right of it out in front, behind the wall, and those up on the wall. */
-export type SquadId = 'gate' | 'left' | 'right' | 'back' | 'wall';
-export interface LinePost { /** His number in the stretch, always the same. */ readonly man: number; readonly squad: SquadId; readonly x: number; readonly z: number; readonly yaw: number; readonly roam: number; /** There from this step of the digging on. */ readonly from: number; /** Above the ground, on a deck. */ readonly up?: number; readonly route?: readonly { readonly x: number; readonly z: number }[]; /** He sits by this. */ readonly fire?: { readonly x: number; readonly z: number } }
+/** A squad: before the gate, left and right of it out in front, behind the wall, those up on the wall, and whoever digs as long as there is something left to dig. */
+export type SquadId = 'gate' | 'left' | 'right' | 'back' | 'wall' | 'dig';
+export interface LinePost { /** His number in the stretch, always the same. */ readonly man: number; readonly squad: SquadId; readonly x: number; readonly z: number; readonly yaw: number; readonly roam: number; /** There from this step of the digging on, and until that. */ readonly from: number; readonly to?: number; /** Above the ground, on a deck. */ readonly up?: number; readonly route?: readonly { readonly x: number; readonly z: number }[]; /** He sits by this. */ readonly fire?: { readonly x: number; readonly z: number } }
 export interface Works {
   readonly posts: readonly LinePost[];
   /** Where the way through is, looking at whoever comes. */ readonly gate: { readonly x: number; readonly z: number; readonly yaw: number };
@@ -31,9 +31,9 @@ export interface Works {
 interface Pt { readonly x: number; readonly z: number }
 /** The deck of a scaffold. */
 const DECK_M = 1.5, HALF_GATE = 5.2, HALF_PORT = 2.6;
-/** Who belongs where: five before the gate, five to each side, six behind, three up. */
-export const SQUADS: Readonly<Record<SquadId, readonly number[]>> = { gate: [0, 1, 2, 3, 4], left: [5, 6, 7, 8, 9], right: [10, 11, 12, 13, 14], back: [15, 16, 17, 18, 19, 20], wall: [21, 22, 23] };
-export const squadOf = (man: number): SquadId => (man < 5 ? 'gate' : man < 10 ? 'left' : man < 15 ? 'right' : man < 21 ? 'back' : 'wall');
+/** Who belongs where: five before the gate, five to each side, six behind, three up, and five with spades who are gone when the wall stands. */
+export const SQUADS: Readonly<Record<SquadId, readonly number[]>> = { gate: [0, 1, 2, 3, 4], left: [5, 6, 7, 8, 9], right: [10, 11, 12, 13, 14], back: [15, 16, 17, 18, 19, 20], wall: [21, 22, 23], dig: [24, 25, 26, 27, 28] };
+export const squadOf = (man: number): SquadId => (man < 5 ? 'gate' : man < 10 ? 'left' : man < 15 ? 'right' : man < 21 ? 'back' : man < 24 ? 'wall' : 'dig');
 
 let land: unknown = null; const made = new Map<string, Works>();
 export function worksOf(s: Stretch, held: NodeId): Works {
@@ -99,6 +99,7 @@ function work(s: Stretch, held: NodeId): Works {
     outpost('left', -wide); outpost('right', wide);
     const c = near(at(dice(-3, 3) + (s.road ? 9 : 0), -19), 1.6, 8);
     if (c) { set('campfire', c, 0, whole(0)); yards.push({ ...c, r: 7, grade: 0.4 }); for (let i = 0; i < 6; i++) { const b = g.yaw + i * 1.047 + 0.4, p = near({ x: c.x + sin(b) * 3, z: c.z + cos(b) * 3 }, 0.5, 2.5); man('back', i, p, b, 1, 0, { fire: c }); } for (const [i, b] of [2.4, 3.5, 4.6].entries()) put('war_tent', { x: c.x + sin(g.yaw + b) * 7.2, z: c.z + cos(g.yaw + b) * 7.2 }, g.yaw + b + Math.PI, whole(i ? 1 : 0), dice(0.95, 1.12)); put('war_banner', { x: c.x + sin(g.yaw + 1.2) * 5.2, z: c.z + cos(g.yaw + 1.2) * 5.2 }, g.yaw, whole(1), 1.2); put('loot_pile', { x: c.x + sin(g.yaw - 1.4) * 6, z: c.z + cos(g.yaw - 1.4) * 6 }, g.yaw, whole(1)); put('pelt_rack', { x: c.x + sin(g.yaw - 2) * 7, z: c.z + cos(g.yaw - 2) * 7 }, g.yaw + 1, whole(2)); }
+    [-half - 6, -half - 15, half + 8, half + 19, half + 28].forEach((a, i) => { if (a < from + 3 || a > to - 3) return; const w = at(a, -0.4); man('dig', i, near(at(a, 2.6), 0.5, 3), g.yaw + Math.PI, 0, 0, { to: 3, fire: w }); });
     up.slice(0, 3).forEach((o, i) => { man('wall', i, o, o.yaw, 0, 2, { up: DECK_M }); });
   }
   // ── Stakes out in front, two rows with gaps that do not lie behind one another; and no tree left that anybody could stand behind ──
