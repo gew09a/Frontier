@@ -8,6 +8,8 @@ import type { DungeonId } from '../../packages/shared/src/index.ts';
  */
 export const ROUTES: Readonly<Record<DungeonId, readonly string[]>> = {
   hall_tally: ['pack:tally_door', 'pack:tally_desks', 'boss:weigher', 'pack:store_carry', 'pack:store_rope', 'pack:store_bins', 'boss:hoistman'],
+  hall_hammer: ['pack:bolters', 'pack:dresser', 'boss:old_grist', 'pack:walk_steps', 'pack:walk_end', 'boss:wheelbound'],
+  hall_lamp: ['pack:at_table', 'pack:one_dozen', 'pack:to_be_called_for', 'pack:five_seconds', 'pack:spare_lenses', 'boss:hollis', 'boss:rowan_night'],
   stormglass_light: ['pack:doormat', 'pack:washing_day', 'pack:open_window', 'pack:top_shelf', 'boss:little_nan', 'pack:two_pints', 'pack:half_a_pint', 'boss:long_wednesday', 'pack:at_table', '?boss:gale_cut', 'pack:one_dozen', 'pack:to_be_called_for', 'pack:five_seconds', 'pack:spare_lenses', 'boss:hollis', 'boss:rowan_night'],
   // Careful: the terraces one after the other, behind the houses, over the causeway, the long way round to the choir, along the lights.
   drowned_abbey: [
@@ -36,6 +38,8 @@ export const GREEDY: Readonly<Partial<Record<DungeonId, readonly string[]>>> = {
 /** Every boss, and the room one waits in before the fight. Only these are played by `bosses`. */
 export const BEFORE: Readonly<Record<DungeonId, Readonly<Record<string, string>>>> = {
   hall_tally: { weigher: 'loft_way', hoistman: 'shaft_way' },
+  hall_hammer: { old_grist: 'meal_way', wheelbound: 'pit_way' },
+  hall_lamp: { hollis: 'lamp_stair', rowan_night: 'gallery_stair' },
   stormglass_light: { little_nan: 'nan_stair', long_wednesday: 'wednesday_way', gale_cut: 'bottle_way', hollis: 'lamp_stair', rowan_night: 'gallery_stair' },
   drowned_abbey: { gudgeon: 'hythe', scrivener: 'day_stair', precentor: 'crossing', cellarer: 'casks', abbot: 'tombs' },
   sunken_mill: { weigher: 'loft_way', hoistman: 'shaft_way', old_grist: 'meal_way', wheelbound: 'pit_way', miller: 'eye' },
