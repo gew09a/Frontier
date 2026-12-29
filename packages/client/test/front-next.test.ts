@@ -21,7 +21,7 @@ describe('whom the arrow leads to on the Far Shore', () => {
     expect(m.next({ log: [], done }, 'warrior', wil.x, wil.z)?.giver).toBe('shore:wil');
   });
   it('and the bench opens on the thing one has been told to make', async () => {
-    const { wantsMade } = await import('../src/ui/logic/tales.ts'), inv = (made: string[] = []) => ({ gear: {}, bag: made.map((slot) => ({ slot, made: { by: '' } })), goods: {} }) as never, log = (id: string) => [{ id, status: 'active' as const, parts: m.s.TALES[id]!.goals.map(() => 0), goals: [] }];
+    const { wantsMade } = await import('../src/ui/logic/tales.ts'), inv = (made: string[] = []) => ({ gear: {}, bag: made.map((slot) => ({ slot, made: { by: '' } })), goods: {} }) as never, log = (id: string) => [{ id, status: 'active' as const, parts: m.s.TALES[id]!.goals.map((g) => (g.t === 'gather' ? m.s.goalCountOf(g) : 0)), goals: [] }];
     expect(wantsMade(log('tale:shore:first'), 'mage', inv())?.id).toBe('woodwright:staff'); expect(wantsMade(log('tale:shore:three'), 'warrior', inv())?.id).toBe('smith:plate'); expect(wantsMade(log('tale:shore:three'), 'warrior', inv(['chest']))?.id).toBe('smith:mail_legs');
     expect(wantsMade(log('tale:shore:pot'), 'warrior', inv())).toBeNull(); expect(wantsMade([{ ...log('tale:shore:first')[0]!, status: 'ready' }], 'mage', inv())).toBeNull();
   });
