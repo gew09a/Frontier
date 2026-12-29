@@ -83,3 +83,27 @@ describe('the country', () => {
     g.step(100); g.to(at.x, at.z); g.step(4000); expect(g.wild(40).filter((e) => m.crafts.hideOf(e.def, e.level, m.s.regionAt(at.x, at.z))?.id === hide).length).toBeGreaterThanOrEqual(3); m.night.wallClock.now = () => Date.now();
   }, 60_000);
 });
+
+describe('the great ones', () => {
+  it('each have a way of their own over ground they can walk, a good way long, away from places and the portal', () => {
+    const { GREAT_ONES, FRONT_PLAN, layTrail, natureOf } = m.f, laid = GREAT_ONES.map((g) => { const it = layTrail(g); let r = it.next(); while (!r.done) r = it.next(); return { g, way: r.value }; });
+    expect(laid.filter((l) => l.way).length).toBeGreaterThanOrEqual(5);
+    for (const { g, way } of laid) {
+      if (!way) { console.log(`${g.id}: no country for it in this land`); continue; }
+      let long = 0, own = 0; way.forEach((p, i) => { const q = way[(i + 1) % way.length]!, d = Math.hypot(q.x - p.x, q.z - p.z); long += d; expect(d, g.id).toBeLessThan(80); if (g.in.includes(natureOf(m.s.regionAt(p.x, p.z)!, m.s.biomeAt(p.x, p.z)))) own++; expect(Math.hypot(p.x - FRONT_PLAN.portal.x, p.z - FRONT_PLAN.portal.z)).toBeGreaterThan(240); for (const n of FRONT_PLAN.nodes) expect(Math.hypot(p.x - n.x, p.z - n.z), g.id).toBeGreaterThan(n.r + 30); });
+      expect(long, g.id).toBeGreaterThan(900); expect(own / way.length, g.id).toBeGreaterThan(0.2);
+      console.log(`${g.id}: ${Math.round(long)} m round`);
+    }
+  }, 60_000);
+  it('walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there', async () => {
+    const { greatNow, wakeGreat, greatSpoils } = await import('../src/world/frontline/wild/great.ts'), { die } = await import('../src/sim/combat/death.ts');
+    const g = game(); let i = -1; for (let k = 0; k < 400 && i < 0; k++) { g.step(2000); i = greatNow(g.zone).findIndex((o) => o.laid); } expect(i).toBeGreaterThanOrEqual(0);
+    const at = wakeGreat(g.zone, i)!; g.to(at.x + 45, at.z); g.step(6000);
+    const e = [...g.zone.enemies.values()].find((o) => o.def.id.startsWith('front:great_'))!; expect(e, at.name).toBeDefined(); expect(e.def.rank).toBe('boss'); expect(e.def.crowd).toBeUndefined();
+    g.to(at.x + 160, at.z); const from = { x: e.move.x, z: e.move.z }; g.step(25_000); expect(Math.hypot(e.move.x - from.x, e.move.z - from.z), `${e.ai.state} ${e.state}`).toBeGreaterThan(12);
+    expect(g.p.outbox.some((o) => o.t === 'great' && o.list.length > 0)).toBe(true);
+    const { items, goods } = greatSpoils(e, g.p, () => 0)!; expect(items[0]!.name).toBe(m.f.greatOf(e.def.id)!.keeps.warrior[1]); expect(items[0]!.rarity).toBe('legendary'); expect(Object.keys(goods).length).toBeGreaterThanOrEqual(3);
+    e.credit.add(g.p.id); die(g.zone, e, g.p.id); g.step(3000);
+    expect(g.p.outbox.some((o) => o.t === 'notice' && /has fallen in .* to Orla/.test(o.text))).toBe(true); expect(greatNow(g.zone)[i]!.about).toBe(false); expect([...g.zone.enemies.values()].some((o) => o.def.id === e.def.id && o.state !== 'dead')).toBe(false);
+  }, 120_000);
+});

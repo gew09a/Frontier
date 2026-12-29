@@ -1,5 +1,5 @@
 import { sheetOf, trueX } from '@frontier/shared';
-import { tellFront, withKnack, withMarks, type WireHall, type WireTrouble, type WireWarning } from '@frontier/shared/frontline';
+import { tellFront, withKnack, withMarks, type WireHall, type WireGreat, type WireTrouble, type WireWarning } from '@frontier/shared/frontline';
 import { NO_CRAFTS, type CraftState } from '@frontier/shared/crafts';
 import {
   AFAR_EVERY_TICKS, AT_HOME, AREAS, AURAS, CLASSES, ENEMIES, HOLDS, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, startOf, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
@@ -137,6 +137,7 @@ export class GameState implements ClientState {
   front: FrontView | null = null;
   squad: SquadView = { squad: null, again: 0, at: 0 };
   trouble: readonly WireTrouble[] = [];
+  /** The great ones that are about, and roughly where. */ great: readonly WireGreat[] = [];
   halls: { readonly list: readonly WireHall[]; readonly at: number } = { list: [], at: 0 };
   council: { readonly list: readonly WireWarning[]; readonly at: number } = { list: [], at: 0 };
   town: string | null = null;
@@ -248,7 +249,7 @@ export class GameState implements ClientState {
     this.finds = new Map();
     this.towns = NO_TOWNS;
     this.war = PEACE;
-    this.front = null; this.trouble = []; this.halls = { list: [], at: 0 }; this.council = { list: [], at: 0 };
+    this.front = null; this.trouble = []; this.great = []; this.halls = { list: [], at: 0 }; this.council = { list: [], at: 0 };
     this.town = null;
     this.shop = null;
     this.trainer = null;

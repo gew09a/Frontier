@@ -5,3 +5,5 @@ export { WILD_POWER, natureOf, packsOf, wildPower, wildStrength } from './nature
 export { TILE_M, wildTile, type Ground, type WildGroup, type WildOne } from './country.ts';
 export * from './takings.ts';
 export { THE_GROUND } from './ground.ts';
+export { GREAT_ONES, GREAT_SPAN_MS, greatAbout, greatId, greatOf, type GreatOne, type WireGreat } from './great.ts';
+export { layTrail } from './trails.ts';

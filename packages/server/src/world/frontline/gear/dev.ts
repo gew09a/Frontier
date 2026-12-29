@@ -13,6 +13,8 @@ import { learnMark } from './marks.ts';
 import { setMastery } from './mastery.ts';
 import { writeWear } from './wear.ts';
 import { oldOnesNow } from './wild.ts';
+import { greatNow, wakeGreat } from '../wild/great.ts';
+import { setHour, skyMsg } from '../../../dev/sky.ts';
 
 /** Something to break, a circle in front of it, and so many of ours who speak along. */
 function tryChorus(zone: Zone, p: PlayerEntity, helpers: number): string {
@@ -23,7 +25,7 @@ function tryChorus(zone: Zone, p: PlayerEntity, helpers: number): string {
   openChorus(zone, { ...c, yaw, aim: ward.id, helpers: () => ours.map((e) => e.id), broken: () => { removeEntity(zone, ward.id); for (const e of ours) removeEntity(zone, e.id); } });
   return `Something to break, and ${helpers} who will speak along.`;
 }
-/** `/rank 5`, `/kit`, `/arms`, `/wear 20`, `/mastery 100`, `/chorus 2`, `/old 1` to 6. */
+/** `/rank 5`, `/kit`, `/arms`, `/wear 20`, `/mastery 100`, `/chorus 2`, `/old 1` to 6, `/hour 23`, `/great`, `/great 1` to 6. */
 export function frontGear(zone: Zone, p: PlayerEntity, c: Extract<GearDevCommand, { k: 'front' }>): string {
   if (AT_HOME) return 'Only in the second world.';
   // Inside a hall there is no war and no open land, but there is somebody with a bag.
@@ -33,6 +35,12 @@ export function frontGear(zone: Zone, p: PlayerEntity, c: Extract<GearDevCommand
     case 'kit': dressForTheWar(p); sendInventory(p); return 'The camp had one left.';
     case 'arms': layArms(zone, 'brutes_maul', p.move.x + Math.sin(p.move.yaw) * 2, p.move.z + Math.cos(p.move.yaw) * 2, p.move.yaw); return 'Somebody big has just lost it.';
     case 'old': { const l = oldOnesNow(zone), o = l[Math.max(0, (c.n ?? 1) - 1) % Math.max(1, l.length)]; if (!o) return 'There is none.'; setOut(zone, { player: p, to: zone.def.id, at: { x: o.x + 24, z: o.z, yaw: -Math.PI / 2 } }); return `${ENEMIES[o.enemy].name}, ${o.level}: 24 m from here.`; }
+    case 'hour': { const n = Math.max(0, Math.min(24, c.n ?? 12)); setHour(n); for (const o of zone.players.values()) o.outbox.push(skyMsg()); return `It is ${n} o'clock, for everybody.`; }
+    case 'great': {
+      const all = greatNow(zone); if (c.n === undefined) return all.map((o, i) => `${i + 1} ${o.g.draft.name}: ${!o.laid ? 'its way is not laid yet' : o.about ? `about, at ${Math.round(o.x)} ${Math.round(o.z)}` : 'not about'}`).join('\n');
+      const at = wakeGreat(zone, c.n - 1); if (!at) return 'It has no way yet. Wait a moment, and ask again.';
+      setOut(zone, { player: p, to: zone.def.id, at: { x: at.x + 34, z: at.z, yaw: -Math.PI / 2 } }); return `${at.name}: 34 m from here.`;
+    }
     case 'chorus': return tryChorus(zone, p, Math.min(4, c.n ?? 1));
     case 'marks': {
       const n = Math.max(1, c.n ?? 3);
