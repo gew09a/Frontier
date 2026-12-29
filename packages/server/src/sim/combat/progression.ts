@@ -1,8 +1,7 @@
 import { AT_HOME, CLASSES, MAX_LEVEL, applyXp, gearStats, playerStats, talentMods, xpForKill, xpToNext } from '@frontier/shared';
-import { DEEDS, isOldOne, isWild, rankOf, strengthOf } from '@frontier/shared/frontline';
+import { strengthOf } from '@frontier/shared/frontline';
 import { shownStats, traitsOf, type EnemyEntity, type PlayerEntity } from '../entities.ts';
-import { setCrafts } from '../../world/crafts/state.ts';
-import { craftsOfRank } from '../../world/frontline/gear/hand.ts';
+import { killed } from '../../world/frontline/gear/did.ts';
 import { refreshBuild } from '../../world/talents.ts';
 import { boonsAt } from '../../world/settlements/counter.ts';
 import { emitAt, type Zone } from '../zone.ts';
@@ -27,33 +26,13 @@ export const setXpRate = (p: PlayerEntity, factor: number): void => { rates.set(
 export const xpRateOf = (p: PlayerEntity): number => rates.get(p) ?? 1;
 
 export function grantXp(zone: Zone, p: PlayerEntity, amt: number, reason: 'kill' | 'quest' | 'objective' | 'discovery'): void {
-  if (amt <= 0 || (AT_HOME && p.level >= MAX_LEVEL)) return;
+  // The second world knows no experience: there what one has done counts (world/frontline/gear/did.ts).
+  if (!AT_HOME || amt <= 0 || p.level >= MAX_LEVEL) return;
   amt = Math.round(amt * (rates.get(p) ?? 1));
-  if (!AT_HOME) return addDeeds(zone, p, amt, reason);
   emitAt(zone, { e: 'xp', amt, reason }, p.move.x, p.move.z, p.id);
   const next = applyXp(p.level, p.self.xp, amt);
   p.self.xp = next.xp;
   if (next.levelsGained > 0) setLevel(zone, p, next.level);
-}
-
-/** The second world: what somebody has done over there, all told. A rank more brings what ranks bring, and makes nobody stronger. */
-function addDeeds(zone: Zone, p: PlayerEntity, amt: number, reason: 'kill' | 'quest' | 'objective' | 'discovery'): void {
-  emitAt(zone, { e: 'xp', amt, reason }, p.move.x, p.move.z, p.id);
-  setDeeds(zone, p, p.self.xp + amt);
-}
-export function setDeeds(zone: Zone, p: PlayerEntity, deeds: number): void {
-  const was = rankOf(p.self.xp), before = p.build.known;
-  p.self.xp = deeds;
-  p.front = { ...p.front ?? { mastery: {} }, deeds };
-  const crafts = craftsOfRank(p.crafts, deeds);
-  if (crafts !== p.crafts) setCrafts(p, crafts);
-  const rank = rankOf(deeds);
-  if (rank === was) return;
-  refreshBuild(p);
-  recalcStats(p);
-  if (rank < was) return;
-  emitAt(zone, { e: 'level', id: p.id, lvl: rank }, p.move.x, p.move.z);
-  for (const abil of Object.keys(p.build.known)) if (!before[abil]) emitAt(zone, { e: 'learned', abil, rank: 1 }, p.move.x, p.move.z, p.id);
 }
 
 export function setLevel(zone: Zone, p: PlayerEntity, level: number): void {
@@ -67,9 +46,10 @@ export function setLevel(zone: Zone, p: PlayerEntity, level: number): void {
 }
 
 export function grantKillXp(zone: Zone, e: EnemyEntity, earners: readonly PlayerEntity[]): void {
+  if (!AT_HOME) return killed(zone, e, earners);
   const lore = earners.length > 0 ? boonsAt(zone, e.move.x, e.move.z).xp : 1;
   for (const p of earners) {
     const rested = p.activeAuras.reduce((k, a) => k * (a.def.xpMult ?? 1), 1);
-    grantXp(zone, p, Math.round((AT_HOME ? xpForKill(e.def.xp, e.level, p.level, earners.length) : DEEDS[isOldOne(e.def.id) ? 'old' : isWild(e.def.id) ? 'wild' : e.def.rank === 'normal' ? 'kill' : e.def.rank]) * rested * lore), 'kill');
+    grantXp(zone, p, Math.round(xpForKill(e.def.xp, e.level, p.level, earners.length) * rested * lore), 'kill');
   }
 }

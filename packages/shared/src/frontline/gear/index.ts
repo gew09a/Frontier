@@ -1,8 +1,11 @@
-/** Strength, ranks, weapons and wear of the second world. It stands on docs/gear.md, docs/CRAFTS.md and docs/talents.md; every file here says what it is for. */
+/** Strength, what one learns, weapons and wear of the second world. It stands on docs/gear.md, docs/CRAFTS.md and docs/talents.md; every file here says what it is for. */
 export * from './scale.ts';
 export * from './strength.ts';
 export * from './power.ts';
-export * from './ranks.ts';
+export * from './did.ts';
+export * from './learning.ts';
+export * from './firsts.ts';
+export * from './reckon.ts';
 export * from './kits.ts';
 export * from './abilities.ts';
 export * from './crude.ts';

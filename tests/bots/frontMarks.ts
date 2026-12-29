@@ -1,6 +1,7 @@
+import { school } from './school.ts';
 import { pathToFileURL } from 'node:url';
 import { CLASS_IDS, ENEMIES, INTERP_DELAY_MS, mulberry32, talentPoints, treeOf, fillTree, fullSet, type ClassId, type EnemyId, type TreeId } from '@frontier/shared';
-import { MARKS, MARK_LIST, PART_SLOTS, crudeKit, deedsFor, withMark } from '@frontier/shared/frontline';
+import { MARKS, MARK_LIST, PART_SLOTS, crudeKit, withMark } from '@frontier/shared/frontline';
 import { recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
 import type { EnemyEntity, PlayerEntity } from '../../packages/server/src/sim/entities.ts';
 import { partyCommand } from '../../packages/server/src/world/party/parties.ts';
@@ -30,7 +31,7 @@ export function dress(p: PlayerEntity, strength: number, rank: number, marks: re
   let gear = strength <= 12 ? crudeKit(p.classId, () => `c${seed}`).gear : fullSet(p.classId, strength, 'rare', rng, (q) => `${seed}${q}`, p.classId === 'warrior' ? { twoHanded: false } : {});
   if (p.classId === 'mage' && strength > 12) gear = { ...gear, mainhand: { ...gear.mainhand!, base: 'staff', slot: 'twohand' }, offhand: null } as typeof gear;
   for (const id of marks) gear = Object.fromEntries(Object.entries(gear).map(([k, i]) => [k, i && PART_SLOTS[MARKS[id]!.part].includes(i.slot) ? withMark(i, id) : i])) as typeof gear;
-  p.inv = { ...p.inv, gear }; p.self.xp = deedsFor(rank);
+  p.inv = { ...p.inv, gear }; school(p, rank);
   p.talents = fillTree(treeOf(tree), talentPoints(rank)); recalcStats(p); p.hp = p.stats.maxHp;
 }
 const THICK = 3, HABITS = { ...EVERYDAY, spills: true };

@@ -64,8 +64,8 @@ describe('a hand lent', () => {
   it('takes goods and spare gear, and the soldiers are the better for it', () => {
     const g = game(), d = g.d('shore.1'); g.ours('shore.1'); g.to(d.yard.x, d.yard.z); expect(g.until(() => !!g.thing('yard', 'shore.1'), 8000)).toBe(true);
     const yard = g.thing('yard', 'shore.1')!; g.to(yard.move.x + 1.2, yard.move.z); g.step(200);
-    const iron = m.f.FRONT_MATERIALS.find((q) => q.family === 'metal' && q.needs === 1)!.id, was = g.node('shore.1').goods.iron ?? 0, xp = g.p.self.xp; g.p.inv = m.purse.changePurse(g.p.inv, 0, { [iron]: 11 });
-    m.hands.askedOf(g.zone, g.p, { t: 'front', do: 'give', npc: yard.id, id: iron, n: 11 }); expect(g.node('shore.1').goods.iron).toBeCloseTo(was + 2, 1); expect(g.p.inv.goods[iron]).toBe(3); expect(g.p.self.xp).toBeGreaterThan(xp);
+    const iron = m.f.FRONT_MATERIALS.find((q) => q.family === 'metal' && q.needs === 1)!.id, was = g.node('shore.1').goods.iron ?? 0; g.p.inv = m.purse.changePurse(g.p.inv, 0, { [iron]: 11 });
+    m.hands.askedOf(g.zone, g.p, { t: 'front', do: 'give', npc: yard.id, id: iron, n: 11 }); expect(g.node('shore.1').goods.iron).toBeCloseTo(was + 2, 1); expect(g.p.inv.goods[iron]).toBe(3); expect(g.p.front!.did.gave).toBe(1);
     m.hands.askedOf(g.zone, g.p, { t: 'front', do: 'give', npc: yard.id, id: iron, n: 3 }); expect(g.p.inv.goods[iron]).toBe(3);
     const piece = m.s.rollItem('sword', 17, 'epic', m.s.mulberry32(4), 'spare1'); g.p.inv = { ...g.p.inv, bag: [...g.p.inv.bag, piece] };
     m.hands.askedOf(g.zone, g.p, { t: 'front', do: 'spare', npc: yard.id, uid: 'spare1' }); expect(g.p.inv.bag.some((i) => i.uid === 'spare1')).toBe(false); expect(Object.values(g.node('shore.1').armoury ?? {}).reduce((a, b) => a + b!, 0)).toBeGreaterThan(0.5);

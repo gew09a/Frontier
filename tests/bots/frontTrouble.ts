@@ -1,5 +1,6 @@
+import { school } from './school.ts';
 import { AT_HOME, CONTINENT, TREES, fillTree, fullSet, mulberry32, talentPoints, taughtBy, treeOf, type ClassId, type TreeId } from '@frontier/shared';
-import { deedsFor, levelOf, wildOf, type TroubleKind } from '@frontier/shared/frontline';
+import { levelOf, wildOf, type TroubleKind } from '@frontier/shared/frontline';
 import { recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { teleportPlayer } from '../../packages/server/src/sim/teleport.ts';
@@ -30,7 +31,7 @@ if (AT_HOME) throw new Error('WORLD=frontline, or there is no such trouble');
 installRealLand();
 function dress(s: SimPlayer, seed: number, tree: TreeId, [GEAR, RANK]: readonly [number, number]): void {
   const { p } = s;
-  p.self.xp = deedsFor(RANK);
+  school(p, RANK);
   if (GEAR > 12) p.inv = { ...p.inv, gear: fullSet(p.classId, GEAR, 'uncommon', mulberry32(seed), (q) => `${q}${seed}`, { role: treeOf(tree).role === 'tank' ? 'tank' : 'damage' }) };
   p.skills = taughtBy(p.classId, 12); p.talents = fillTree(TREES[p.classId].find((t) => t.id === tree)!, talentPoints(RANK));
   refreshBuild(p); recalcStats(p); p.hp = p.stats.maxHp;

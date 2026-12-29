@@ -46,8 +46,8 @@ describe('nothing twice, nothing lost', () => {
     // Trouble that is over, and what he has for it.
     const h = m.trouble.troubleIn(zone)!, spot = f.plan.wilds.find((w) => w.kind === 'rift')!; g.ours(spot.near); g.step(100);
     m.doTrouble.doTrouble(h, { t: 'open', kind: 'rift', place: spot.id, stage: 0, by: 'master' }); const t = h.q.list.at(-1)!; m.doTrouble.liveOf(h, t.id).hands.set(p.id, zone.now);
-    const deeds = p.front!.deeds; expect(boundIn(g, () => { for (let i = 0; i < 40 && h.q.list.some((o) => o.id === t.id); i++) { const o = h.q.list.find((q) => q.id === t.id)!; if (o.parts.includes(1)) m.doTrouble.doTrouble(h, { t: 'part', id: t.id, i: o.parts.indexOf(1) }); else m.doTrouble.doTrouble(h, { t: 'keeper', id: t.id }); } })).toEqual(['id-Orla']);
-    expect(p.front!.deeds).toBeGreaterThan(deeds);
+    const shut = p.front!.did.gate ?? 0; expect(boundIn(g, () => { for (let i = 0; i < 40 && h.q.list.some((o) => o.id === t.id); i++) { const o = h.q.list.find((q) => q.id === t.id)!; if (o.parts.includes(1)) m.doTrouble.doTrouble(h, { t: 'part', id: t.id, i: o.parts.indexOf(1) }); else m.doTrouble.doTrouble(h, { t: 'keeper', id: t.id }); } })).toEqual(['id-Orla']);
+    expect(p.front!.did.gate).toBe(shut + 1);
   }, 120_000);
   it('people seen on two days, while the database is busy, are both written down', async () => {
     const taken: { front?: { about?: unknown; caches?: unknown; history?: unknown } }[] = [], up: ((up: boolean) => void)[] = [], fake = { players: [], onTicked: null as (() => void) | null, link() {}, linkedBusy: () => null, claimLinked: () => ({ saves: [], circles: [], done() {} }) };
