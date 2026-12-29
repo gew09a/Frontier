@@ -46,7 +46,7 @@ export function runFrontCommand(world: World, p: PlayerEntity, cmd: FrontDevComm
     switch (cmd.do) {
       case 'goto': {
         // Down the road by which one comes, with a view of it. At one of ours: in the yard.
-        const home = homeOf(f.plan).id, way = f.plan.ways.filter((w) => w.a === id || w.b === id).map((w) => ({ w, far: roadsTo(f.plan, w.a === id ? w.b : w.a, (o) => o === home) })).sort((a, b) => a.far - b.far)[0]!.w, pts = way.a === id ? way.points : [...way.points].reverse(), out = n.phase === 'enemy' ? 95 : 16, at = pts.find(([x, z]) => Math.hypot(x - d.x, z - d.z) > out) ?? pts.at(-1)!;
+        const home = homeOf(f.plan).id, way = f.plan.ways.filter((w) => w.a === id || w.b === id).map((w) => ({ w, far: roadsTo(f.plan, w.a === id ? w.b : w.a, (o) => o === home) })).sort((a, b) => a.far - b.far)[0]!.w, pts = way.a === id ? way.points : [...way.points].reverse(), out = n.phase === 'enemy' ? Math.max(95, d.r + 8) : 16, at = pts.find(([x, z]) => Math.hypot(x - d.x, z - d.z) > out) ?? pts.at(-1)!;
         setOut(zone, { player: p, to: zone.def.id, at: { x: at[0], z: at[1], yaw: Math.atan2(d.x - at[0], d.z - at[1]) } });
         return yes(describe(f, id));
       }

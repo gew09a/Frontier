@@ -130,7 +130,7 @@ describe('every quest there is', () => {
     const g = game(), goal = m.s.TALES['tale:shore:keepsake' as keyof typeof m.s.TALES]!.goals[0]! as Parameters<typeof m.f.placeOfWar>[0], lead = () => m.f.placeOfWar(goal, m.f.frontNow(), g.f.plan.portal)!;
     const near = [...g.f.plan.nodes].filter((n) => n.lord).sort((a, b) => Math.hypot(a.captain.x - g.f.plan.portal.x, a.captain.z - g.f.plan.portal.z) - Math.hypot(b.captain.x - g.f.plan.portal.x, b.captain.z - g.f.plan.portal.z))[0]!;
     expect(near.camps.some((c) => Math.hypot(c.x - lead().x, c.z - lead().z) < 2)).toBe(true);
-    node(g, near.id, 'camps'); const q = m.f.quartersOf(near)[0]!; expect(Math.hypot(q.x - lead().x, q.z - lead().z)).toBeLessThan(2); cleared(g, near.id); expect(Math.hypot(near.captain.x - lead().x, near.captain.z - lead().z)).toBeLessThan(2);
+    node(g, near.id, 'camps'); const by = m.f.linksOf(g.f.plan, near.id).find((l) => m.f.isOurs(g.f.war.nodes[l.to]))!.to, q = m.f.campNeeds(g.f.plan, near.id) > 0 ? m.f.siegeSpot(g.f.plan, near.id, by)! : m.f.quartersOf(near)[0]!; expect(Math.hypot(q.x - lead().x, q.z - lead().z)).toBeLessThan(2); cleared(g, near.id); expect(Math.hypot(near.captain.x - lead().x, near.captain.z - lead().z)).toBeLessThan(2);
   });
 
   it('says what it wants, short enough to be read', () => {

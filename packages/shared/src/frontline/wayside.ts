@@ -14,11 +14,15 @@ import type { WaysideDef } from './types.ts';
  * places of the wild look like what they are: a den, a ruin, a hoard, a ring of stones their singers have chalked. All of it is out of the kit.
  */
 const reachOf = (kind: StructureKind, s = 1): number => { const f = FOOTPRINTS[kind]; return f.k === 'circle' ? f.r * s : f.k === 'box' || f.k === 'gate' ? hypot(f.hx, f.hz) : 4; };
+/** Room round a picket (war/yards.ts). */
+const PICKET_M = 18;
 /** Dry, off the road, on ground that is level enough for it, and in nobody's camp. Null: not here. */
 function uneven(x: number, z: number, r: number): number | null {
   if (contRoadDistance(x, z) < r + 2.5 || contSlope(x, z, 3) > 0.4) return null;
   for (const n of FRONT_NODES) if (hypot(x - n.banner.x, z - n.banner.z) < 95 + r || n.camps.some((c) => hypot(x - c.x, z - c.z) < c.r + r + 12)) return null;
   if (FRONT_WILDS.some((w) => hypot(x - w.x, z - w.z) < w.r + r + 8)) return null;
+  // Halfway is where a picket sits as well: their tents stand in nobody's lap.
+  if (FRONT_PLAN.pickets.some((q) => hypot(x - q.x, z - q.z) < r + PICKET_M)) return null;
   let lo = Infinity, hi = -Infinity; for (let i = 0; i < 12; i++) { const px = x + sin(i * 0.5236) * (r + 1), pz = z + cos(i * 0.5236) * (r + 1); if (waterAt(px, pz)) return null; const h = contHeight(px, pz); if (h < lo) lo = h; if (h > hi) hi = h; }
   return hi - lo;
 }
@@ -52,7 +56,7 @@ standing('waymarks', () => {
     for (let i = 1; i < w.points.length - 1; i++) {
       const [x0, z0] = w.points[i - 1]!, [x, z] = w.points[i]!; run += hypot(x - x0, z - z0); if (run < next) continue; const l = hypot(x - x0, z - z0) || 1, dx = (x - x0) / l, dz = (z - z0) / l;
       // Within a hundred metres of a place its own posts begin; two roads that run together share theirs.
-      if (FRONT_NODES.some((n) => hypot(x - n.banner.x, z - n.banner.z) < 112) || taken.some((t) => hypot(t.x - x, t.z - z) < 62)) { next = run + 12; continue; }
+      if (FRONT_NODES.some((n) => hypot(x - n.banner.x, z - n.banner.z) < 112) || FRONT_PLAN.pickets.some((q) => hypot(x - q.x, z - q.z) < PICKET_M + 6) || taken.some((t) => hypot(t.x - x, t.z - z) < 62)) { next = run + 12; continue; }
       const side = (h >> (k % 9)) & 1 ? 1 : -1; let laid = false;
       for (const e of [side, -side]) { if (laid) break; for (const off of [4.4, 5.6, 7, 8.6]) {
         const nx = dz * e, nz = -dx * e, facing = atan2(-nx, -nz), all = SIGNS[k % SIGNS.length]!.map(([kind, a, o, yaw = 0, s = 1], j): Structure => ({ kind, x: x + dx * a + nx * (off + o), z: z + dz * a + nz * (off + o), yaw: facing + yaw, s, seed: hashString(`${name} ${k} ${j}`) }));
