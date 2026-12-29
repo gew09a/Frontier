@@ -232,7 +232,7 @@ A **land** has nodes, ways, wilds, a people, countries, and gates: ways whose ot
 - **Cut off** is whoever stands on ground behind their line: no waking up, no horn, no wagons, and after 55 seconds in a fight dogs. `FOOTHOLDS` are the exceptions (a siege camp).
 - **Their own go through.** The gate opens for columns of the war and for whoever says so in `COMING` (`coming.ts`).
 - **Numbers until somebody is near.** Parties walk on as a number of metres; men are made at the edge of sight and put away behind it. Killing them costs the war no troops.
-- To try it out: `/line list`, `goto 0`, `open`, `burn`, `shut`, `ours 0`. Bots: `tests/bots/frontLine.ts` (a party at a stretch), `frontWalk.ts` (whom one meets). Pictures: `/preview.html?mode=continent&world=frontline&hero=0&line=0&ahead=52&h=9` (`line-look.ts`).
+- To try it out: `/line list`, `goto 0`, `open`, `burn`, `shut`, `ours 0`, `meet` (beside whoever is about nearest). Bots: `tests/bots/frontLine.ts` (a party at a stretch), `frontWalk.ts` (whom one meets). Pictures: `/preview.html?mode=continent&world=frontline&hero=0&line=0&ahead=52&h=9` (`line-look.ts`).
 
 ## How to add a land
 

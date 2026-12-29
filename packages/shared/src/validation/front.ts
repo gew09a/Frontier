@@ -12,6 +12,6 @@ export const frontDevSchemas = [
   z.strictObject({ k: z.literal('war'), do: z.enum(['alert', 'fast', 'reset', 'raid', 'wreck', 'attack', 'goods', 'before', 'away']), id, n: z.number().min(0).max(1000).optional() }),
   z.strictObject({ k: z.literal('master'), do: z.enum(['list', 'propose', 'yes', 'no']), n: z.number().int().min(1).max(99).optional() }),
   z.strictObject({ k: z.literal('trouble'), do: z.enum(['list', 'open', 'goto', 'grow', 'end', 'soon', 'breach']), id, n: z.number().int().min(0).max(9999).optional() }),
-  z.strictObject({ k: z.literal('line'), do: z.enum(['list', 'goto', 'open', 'burn', 'shut', 'ours']), n: z.number().int().min(0).max(99).optional() }),
+  z.strictObject({ k: z.literal('line'), do: z.enum(['list', 'goto', 'open', 'burn', 'shut', 'ours', 'meet']), n: z.number().int().min(0).max(99).optional() }),
   z.strictObject({ k: z.literal('hall'), do: z.enum(['list', 'goto', 'in', 'clear', 'warm', 'break', 'mend']), id, n: z.number().int().min(1).max(99).optional() }),
 ] as const;

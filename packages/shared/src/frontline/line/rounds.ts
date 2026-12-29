@@ -40,13 +40,14 @@ function work(plan: FrontPlan, id: NodeId): Round[] {
     const p: Pt[] = []; for (let i = 0; i < n; i++) { const a = turn + (sweep * i) / n; for (let k = 0; k < 7; k++) { const r = d.r + from + (to - from) * rng(), b = a + (rng() - 0.5) * 0.35, q = { x: Math.round(d.x + sin(b) * r), z: Math.round(d.z + cos(b) * r) }; if (good(q) && (!p.length || open(p[p.length - 1]!, q))) { p.push(q); break; } } } return p;
   };
   const turn = rng() * 6.28;
-  for (const [n, from, to] of [[0, 40, 150], [1, 170, 330], [2, 330, 560]] as const) { const p = ring(from, to, turn + n * 2.1, 6.28, 13), loop = p.length > 4 && open(p[p.length - 1]!, p[0]!); if (p.length >= 4) add('patrol', n, p, loop); }
-  for (const n of [0, 1]) { const p = ring(120, 480, turn + 1 + n * 3.1, 3.4, 8); if (p.length >= 3) add('hunters', n, p, false); }
-  // Along the roads, on each of them one thing or another: porters, or a patrol up to the border and back. One column a place, on the road that leads deepest into their country.
+  // The deeper in their country, the more of them; two rounds are enough that one looks over one's shoulder, and leave time to sit down after a fight.
+  for (const [n, from, to] of [[0, 60, 190], [1, 230, 460], [2, 330, 560]] as const) { if (n === 2 && d.ring < 4) continue; const p = ring(from, to, turn + n * 2.1, 6.28, 13), loop = p.length > 4 && open(p[p.length - 1]!, p[0]!); if (p.length >= 4) add('patrol', n, p, loop); }
+  for (const n of d.ring >= 3 ? [0, 1] : [0]) { const p = ring(120, 480, turn + 1 + n * 3.1, 3.4, 8); if (p.length >= 3) add('hunters', n, p, false); }
+  // Along the roads, a patrol up to the border and back on one, porters on the next, nobody on the third. One column a place, on the road that leads deepest into their country.
   const roads = linksOf(plan, id).filter((l) => l.to !== homeOf(plan).id), deep = [...roads].sort((a, b) => depthOf(plan, b.to) - depthOf(plan, a.to) || a.length - b.length)[0];
   roads.forEach((l, i) => {
     const all = pointsFrom(plan, l.way, id).map(([x, z]) => ({ x, z })).filter((_, k, q) => k % 2 === 0 || k === q.length - 1), mine = all.filter((p) => hypot(p.x - d.x, p.z - d.z) > d.r * 0.55);
-    if (i % 2 === 0) add('patrol', 10 + i, mine.filter((p) => groundOf(plan, p.x, p.z) === id && !walls.some((w) => hypot(w.x - p.x, w.z - p.z) < 30)), false); else add('porters', i, mine, false, l.to);
+    if (i % 3 === 0) add('patrol', 10 + i, mine.filter((p) => groundOf(plan, p.x, p.z) === id && !walls.some((w) => hypot(w.x - p.x, w.z - p.z) < 30)), false); else if (i % 3 === 1) add('porters', i, mine, false, l.to);
     if (id < l.to && i % 2 === 0) add('runner', i, mine, false, l.to); if (l === deep && d.ring >= 2) add('column', i, mine, false, l.to);
   });
   // Where timber stands, or simply where there is room: felling, digging, carrying.

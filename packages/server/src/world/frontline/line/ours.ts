@@ -97,4 +97,5 @@ function march(f: FrontWar, p: Party, dt: number): void {
   }
   const e = p.cart === null ? undefined : zone.npcs.get(p.cart); if (!e) return; const q = onRound(p.r, p.at, spot), t = Math.atan2(Math.sin(q.yaw - e.move.yaw), Math.cos(q.yaw - e.move.yaw)); e.move.x = q.x; e.move.z = q.z; e.move.y = zone.collision.height(q.x, q.z); e.move.yaw += Math.max(-0.08, Math.min(0.08, t)); e.spd = busy ? 0 : mps;
 }
-export const ourPartiesNear = (f: FrontWar, x: number, z: number, m: number): { id: string; flesh: boolean }[] => [...mine.get(f.zone)?.parties.values() ?? []].filter((p) => { const q = onRound(p.r, p.r.kind === 'gang' ? 0 : p.at, spot); return Math.hypot(q.x - x, q.z - z) < m; }).map((p) => ({ id: p.r.id, flesh: p.flesh !== null }));
+/** For whoever wants to know (tests, /line meet). */
+export const ourPartiesNear = (f: FrontWar, x: number, z: number, m: number): { id: string; x: number; z: number; flesh: boolean }[] => [...mine.get(f.zone)?.parties.values() ?? []].map((p) => { const q = onRound(p.r, p.r.kind === 'gang' ? 0 : p.at, spot); return { id: `ours ${p.r.id}`, x: q.x, z: q.z, flesh: p.flesh !== null }; }).filter((p) => Math.hypot(p.x - x, p.z - z) < m);
