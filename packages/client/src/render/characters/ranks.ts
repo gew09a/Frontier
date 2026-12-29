@@ -9,7 +9,7 @@ import { thinned } from './thin.ts';
  * of his own any more: all who have the same body stand in one regiment, their bones line by line in one picture, and the regiment is drawn in one
  * go, wherever they stand. So three hundred cost the processor about what a dozen did, and look as they did one by one.
  *
- * A regiment has two bands: those near one with the body as it was made, and those further off with a simpler one (thin.ts). Each band is drawn once,
+ * A regiment has three bands: those near one with the body as it was made, and those further off with simpler ones (thin.ts). Each band is drawn once,
  * once more for the ink line round those who have one, and once more for the shadows of those who throw one.
  *
  * Whoever is no longer like the others (a ghost, somebody in the saddle) leaves, and is drawn by himself again.
@@ -24,7 +24,7 @@ export interface Member {
   readonly middle: number; readonly reach: number;
   shown: boolean; ink: boolean; shade: boolean;
   /** Line in the picture of bones; which band he was in last. */
-  row: number; far: boolean; sent: boolean;
+  row: number; band: 0 | 1 | 2; sent: boolean;
   leave(): void;
 }
 export interface Ranks {
@@ -38,8 +38,12 @@ export interface Ranks {
   dispose(): void;
 }
 
-/** Edge of the cells in which points of a far body become one, metres of a grown man. */
-const THIN_M = 0.05;
+/** Edge of the cells in which points of a body become one, metres of a grown man: near, further off, and where he is a dozen points high. */
+const THIN_M = [0, 0.055, 0.13] as const;
+/** The third band begins so many times as far off as the second. */
+const THIRD = 1.9;
+/** So many bodies at most are drawn as they were made; in a throng of more the nearest are. */
+const FINE = 60;
 /** Whoever changes the band has to be this much on the other side: nobody flickers between two. */
 const SLACK_M = 2;
 const ROOM = 32;
@@ -115,18 +119,19 @@ function asShade(r: Rank): Rank { r.castShadow = true; r.customDepthMaterial = m
 
 class Regiment {
   readonly bones: Muster; readonly members: Member[] = []; private readonly free: number[] = []; private next = 0;
-  /** Near and far: body, ink, shadow. */
+  /** From near to far: body, ink, shadow. */
   readonly bands: (readonly [body: Rank, ink: Rank, shade: Rank])[] = [];
   private readonly geometry: THREE.BufferGeometry; private readonly host: THREE.Group;
-  constructor(geometry: THREE.BufferGeometry, bones: number, host: THREE.Group) { this.geometry = geometry; this.host = host; this.bones = new Muster(bones); }
-  band(far: 0 | 1): readonly [Rank, Rank, Rank] {
-    let b = this.bands[far]; if (b) return b;
-    const m = materials(), geometry = far ? thinned(this.geometry, THIN_M) : this.geometry, send = (gl: THREE.WebGLRenderer): void => this.bones.send(gl as unknown as Card);
+  /** The simpler bodies are made with the first of a kind, as he is himself: that happens beforehand (game/larder.ts), and nobody has to wait for it later. */
+  constructor(geometry: THREE.BufferGeometry, bones: number, host: THREE.Group) { this.geometry = geometry; this.host = host; this.bones = new Muster(bones); for (const cell of THIN_M) if (cell) thinned(geometry, cell); }
+  band(n: 0 | 1 | 2): readonly [Rank, Rank, Rank] {
+    let b = this.bands[n]; if (b) return b;
+    const m = materials(), geometry = n ? thinned(this.geometry, THIN_M[n]) : this.geometry, send = (gl: THREE.WebGLRenderer): void => this.bones.send(gl as unknown as Card);
     const body = new Rank(geometry, m.paint, this.bones, 'ranks'), line = new Rank(geometry, m.ink, this.bones, 'ranks:ink'), shade = asShade(new Rank(geometry, m.paint, this.bones, 'ranks:shade'));
     body.receiveShadow = true;
     shade.onBeforeShadow = line.onBeforeRender = send;
     this.host.add(body, line, shade);
-    return (this.bands[far] = b = [body, line, shade]);
+    return (this.bands[n] = b = [body, line, shade]);
   }
   enlist(m: Omit<Member, 'row' | 'leave'>): Member {
     const row = this.free.pop() ?? this.next++;
@@ -141,12 +146,12 @@ class Regiment {
 export function createRanks(): Ranks {
   const object = new THREE.Group(), all = new Map<THREE.BufferGeometry, Regiment>(), frustum = new THREE.Frustum(), clip = new THREE.Matrix4(), ball = new THREE.Sphere(), stats = { drawn: 0, far: 0, regiments: 0 };
   object.name = 'ranks'; object.matrixAutoUpdate = false;
-  const recruits = recruit(object); let shown = SHOWN;
+  const recruits = recruit(object); let shown = SHOWN, narrow = 1;
   return {
     object, stats,
     enlist(geometry, bones, m) {
       let r = all.get(geometry); if (!r) all.set(geometry, (r = new Regiment(geometry, bones, object)));
-      return r.enlist(Object.assign(m, { shown: true, ink: true, shade: true, far: false, sent: false }));
+      return r.enlist(Object.assign(m, { shown: true, ink: true, shade: true, band: 0 as const, sent: false }));
     },
     muster(camera, nearM) {
       if (shown > 0 && --shown === 0) for (const r of recruits) r.visible = false;
@@ -154,6 +159,7 @@ export function createRanks(): Ranks {
       // Everybody is placed from a spot near the eye: far out on the map a number has no digits left for a finger's breadth.
       const eye = camera.matrixWorld.elements, ex = eye[12]!, ey = eye[13]!, ez = eye[14]!, x0 = Math.round(ex), z0 = Math.round(ez), v = camera.matrixWorldInverse.elements;
       object.position.set(x0, 0, z0); object.updateMatrix(); object.matrixWorldNeedsUpdate = true;
+      let fine = 0; nearM *= narrow;
       stats.drawn = stats.far = stats.regiments = 0;
       for (const r of all.values()) {
         for (const b of r.bands) if (b) for (const q of b) { q.n = 0; q.nearest = Infinity; }
@@ -165,11 +171,11 @@ export function createRanks(): Ranks {
           ball.center.set(x, y + m.middle, z); ball.radius = m.reach;
           const seen = frustum.intersectsSphere(ball);
           if (!seen && !m.shade) continue;
-          const edge = m.far ? nearM - SLACK_M : nearM; m.far = d2 > edge * edge;
+          const first = m.band > 0 ? nearM - SLACK_M : nearM, second = (m.band > 1 ? nearM - SLACK_M : nearM) * THIRD; m.band = d2 > second * second ? 2 : d2 > first * first ? 1 : 0;
           if (m.bones.dirty || !m.sent) { r.bones.write(m); m.bones.dirty = false; m.sent = true; }
-          const [body, line, shade] = r.band(m.far ? 1 : 0);
+          const [body, line, shade] = r.band(m.band);
           if (seen) {
-            stats.drawn++; if (m.far) stats.far++;
+            stats.drawn++; if (m.band === 0) fine++; else stats.far++;
             const deep = -(v[2]! * x + v[6]! * y + v[10]! * z + v[14]!); if (deep < body.nearest) body.nearest = line.nearest = deep;
             body.put(e, m.scale, x0, z0, m.row);
             if (m.ink) line.put(e, m.scale, x0, z0, m.row);
@@ -179,6 +185,7 @@ export function createRanks(): Ranks {
         for (const b of r.bands) if (b) for (const q of b) q.close();
         if (r.members.length > 0) stats.regiments++;
       }
+      if (fine > FINE) narrow = Math.max(0.2, narrow * 0.98); else if (fine < FINE * 0.8 && narrow < 1) narrow = Math.min(1, narrow * 1.01);
     },
     dispose() { for (const r of all.values()) r.dispose(); all.clear(); for (const r of recruits) { object.remove(r); r.dispose(); } object.removeFromParent(); },
   };

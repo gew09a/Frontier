@@ -47,6 +47,9 @@ try {
     await page.evaluate(() => { (window as unknown as { __blind(on: boolean): void }).__blind(true); window.__GAME_DEBUG__!.look(Math.PI, 0.2); });
     await page.waitForFunction(() => !document.querySelector('.cover:not([hidden])'), null, { timeout: 60_000 });
     await wait(9000);
+    // How quick this machine is today: the same small piece of work, the best of nine. Times of two runs are only to be compared through this.
+    const yard = await page.evaluate(() => { let best = Infinity; for (let r = 0; r < 9; r++) { const t = performance.now(), m = new Map<number, number>(); let s = 0; for (let i = 0; i < 60_000; i++) { m.set(i % 977, i); s += Math.atan2(i, s + 1) * (m.get((i * 7) % 977) ?? 1); } best = Math.min(best, performance.now() - t + (s === 0.5 ? 1 : 0)); } return best; });
+    console.log(`yard ${yard.toFixed(2)} ms`);
     const cdp = await page.context().newCDPSession(page); await cdp.send('Performance.enable');
     for (const how of arg('how', 'stand,come').split(',')) for (const foes of [0, ...arg('foes', '100,200,300').split(',').map(Number)]) {
       if (foes === 0 && how !== arg('how', 'stand,come').split(',')[0]) continue;

@@ -90,7 +90,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
   /** With friends around, "it is after me" deserves a mark. Alone, everything is after me. */
   const company = flagOf(layer, 'has-company');
   let frame = 0;
-  const friends = createThinning(MOST_FRIENDS, FRIEND_FAR_M), foes = createThinning(MOST_FOES, FOE_FAR_M), after = createThinning(MOST_AFTER_ME, FOE_FAR_M);
+  const friends = createThinning(MOST_FRIENDS, FRIEND_FAR_M), foes = createThinning(MOST_FOES, FOE_FAR_M), after = createThinning(MOST_AFTER_ME, FOE_FAR_M, 0.02);
   const inParty = (id: number): boolean => state.party?.members.some((m) => m.id === id) ?? false;
 
   const make = (): Plate => {
