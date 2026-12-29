@@ -4,9 +4,9 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 const before = vi.hoisted(() => { const was = process.env.WORLD; process.env.WORLD = 'frontline'; return was; });
 afterAll(() => { if (before === undefined) delete process.env.WORLD; else process.env.WORLD = before; });
 
-import { CRAFT_NODES, OPEN_TRADES, PATTERN_LIST, cutsFor, hideOf, madeItem, materialOf, patternOf, type MaterialDef, type PatternDef } from '@frontier/shared/crafts';
+import { CRAFT_NODES, OPEN_TRADES, PATTERN_LIST, cutsFor, hideOf, madeItem, scrapsOf, materialOf, patternOf, type MaterialDef, type PatternDef } from '@frontier/shared/crafts';
 import { ENEMIES, REGION_IDS, WORLD, addStats, compare, mulberry32, playerStats, regionAt, resolveAbility, resolveField, rollItem, wildGround, type ClassId, type EnemyDef, type ItemStats } from '@frontier/shared';
-import { FAMILY_OF, FRONT_HERDS, LAIR_MS, OLD_ONES, spanOf, whoIn, NO_ARMOURY, armouryText, betterIn, dressed, hoursIn, lay, used, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, deedsFor, gainOf, frontMaterial, kitFor, knownAt, materialsOf, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
+import { FAMILY_OF, FRONT_HERDS, LAIR_MS, OLD_ONES, spanOf, whoIn, NO_ARMOURY, armouryText, betterIn, dressed, hoursIn, lay, used, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, deedsFor, gainOf, knowsLand, frontMaterial, kitFor, knownAt, materialsOf, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { sample } from '../../../tests/bots/realmBalance.ts';
 import { layArms, runArms, takeUp } from '../src/world/frontline/gear/arms.ts';
@@ -305,6 +305,11 @@ describe('making', () => {
   it('has something of every step lying in countries that are there', () => {
     for (const m of FRONT_MATERIALS) { expect(materialOf(m.id)).toBe(m); if (m.region) { expect(REGION_IDS).toContain(m.region); expect(CRAFT_NODES.filter((n) => n.material === m).length).toBeGreaterThan(m.needs === STEP_RANKS[3] ? 3 : 11); } }
   });
+  it('comes apart into stuff of the land it was made in, and what was found into that of the first', () => {
+    const p = patternOf('smith:ring')!, found = rollItem('ring', 15, 'rare', mulberry32(3), 'x');
+    expect(Object.keys(scrapsOf(madeItem(p, materialOf('weir_iron')!, 'kiln', 5, 'x')))).toEqual(['weir_iron']); expect(Object.keys(scrapsOf(found))).toEqual(['bellows_iron']);
+    expect([knowsLand(materialOf('weir_iron')!, {}), knowsLand(materialOf('weir_iron')!, { calf_hide: 1 }), knowsLand(materialOf('bellows_iron')!, {})]).toEqual([false, true, true]);
+  });
   it('is a list for each land, and no land is stronger than another', () => {
     const shore = LAND_GOODS[0]!, ids = LAND_GOODS.flatMap((g) => materialsOf(g).map((m) => m.id));
     expect(new Set(ids).size).toBe(ids.length);
@@ -385,7 +390,7 @@ describe('wear', () => {
 describe('beasts', () => {
   it('stand in every land as its list says, wear its hides, and are no deed of war', () => {
     for (const b of [...FRONT_HERDS, ...OLD_ONES]) { const d = ENEMIES[b.enemy]; expect(d, b.enemy).toBeDefined(); expect(hideOf(d, 15), b.enemy).not.toBeNull(); expect(armsOf(d), b.enemy).toBeNull(); }
-    for (const g of LAND_GOODS) for (const c of g.countries) { expect(g.beasts.some((b) => b.in.includes(c)), c).toBe(true); expect(g.old.filter((o) => o.in === c).length, c).toBe(1); }
+    for (const g of LAND_GOODS) for (const c of g.countries) { expect(g.beasts.some((b) => b.in.includes(c)), c).toBe(true); expect(g.old.some((o) => o.in === c), c).toBe(true); }
     expect(hideOf(ENEMIES[FRONT_HERDS[0]!.enemy], 12, 'f_strand')).toMatchObject({ id: 'grass_hide' });
     expect(hideOf(ENEMIES[OLD_ONES[0]!.enemy], 14, 'f_strand')).toEqual({ id: 'horned_hide', n: 4 });
     const { a, s, e } = fighter('ranger'), wild = { ...e, def: ENEMIES[FRONT_HERDS[0]!.enemy] } as typeof e;

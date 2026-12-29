@@ -6,7 +6,7 @@ import { bandOf, weaponStyle, familiesOf, lookKey } from '../items/looks.ts';
 import { PROFILES, makerOf, profilesFor, sharesFor, type Profile, type ProfileId, type Shares } from '../items/profiles.ts';
 import type { ItemBase, ItemInstance, ItemStats, Rarity } from '../items/types.ts';
 import type { ClassId } from '../data/types.ts';
-import { FRONT_STEP, ladderOf, rarityAt } from '../frontline/gear/materials.ts';
+import { FRONT_STEP, ladderOf, rarityAt, sameLand } from '../frontline/gear/materials.ts';
 import { TOP_STRENGTH } from '../frontline/gear/scale.ts';
 import { AT_HOME } from '../which.ts';
 import { MATERIAL_LIST, materialOf } from './materials.ts';
@@ -126,7 +126,7 @@ export function scrapsOf(i: ItemInstance): Record<string, number> {
   const p = PATTERN_LIST.find((x) => x.base === i.base && (!i.made || materialOf(i.made.of)?.family === x.bill[0]![0])), out: Record<string, number> = {};
   if (!p) return out;
   for (const [n, [family, need]] of p.bill.entries()) {
-    const own = n === 0 && i.made ? materialOf(i.made.of) : undefined, m = own ?? MATERIAL_LIST.filter((x) => x.family === family && x.ilvl <= i.ilvl).at(-1), back = n === 0 ? Math.max(1, Math.round(need / 3)) : Math.floor(need / 3);
+    const own = n === 0 && i.made ? materialOf(i.made.of) : undefined, m = own ?? sameLand(i.made && materialOf(i.made.of)).filter((x) => x.family === family && x.ilvl <= i.ilvl).at(-1), back = n === 0 ? Math.max(1, Math.round(need / 3)) : Math.floor(need / 3);
     if (m && back > 0) out[m.id] = (out[m.id] ?? 0) + back;
   }
   return out;

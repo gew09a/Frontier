@@ -39,7 +39,7 @@ They run by the code of the Aldermark (`server/src/world/vale/tales.ts`, `realm/
 |---|---|
 | One land: who has a name there, what they want, in their words | a folder like `shore/`, one `LandBook`, a line in `index.ts`. The ids of its nodes stand in `shore/nodes.ts` and nowhere else |
 | From theirs to ours, for every node of every land | `chain.ts`: somebody sends one there, camps, captain and banner, wagons, a wall, and what comes out when the army has gone. Words of a node's own in the book (`words`), else those for its kind of place (`common/places.ts`), else those for everywhere (`common/chain.ts`). Nobody written down: a lookout and a steward are made up |
-| War boards | `work.ts`: templates, and for each a reason why it hangs there just now (`REASON`); three at a time, others every hour. Words in `common/notices.ts` |
+| War boards | `work.ts`: templates (tears, dens and ruins beside a place among them, under the names of `incidents/names.ts`), and for each a reason why it hangs there just now (`REASON`); three at a time, others every hour. Words in `common/notices.ts` |
 | When a quest is told, what the land has done of it already, when it is over | `told.ts`, pure; it is handed how things stand (`view.ts`, the same on both sides of the wire) |
 
 Rules that hold for all of them, and are tested (`server/test/frontTales.test.ts` plays every one):
@@ -190,7 +190,7 @@ A map and a list, no code. The Larder, the second land, was made this way.
 1. **The drawing.** One more `dict` at the end of `LATER` in `scripts/worldgen/frontlands.py`; every field is explained at its head. It needs 4 or more nodes (the first behind the gate, the last the main place), roads (the first is the gate, two to every node), the outline of the country and the passes that lead to it, heights, and what grows there. Give each node a word in `frontline.names.json`.
 2. **Make it:** in `scripts/worldgen` `python3 frontline.py --pictures` (a minute and a half; the picture goes to `$WORLDGEN_PICTURES`; every road has to say ALL REACHED and be no steeper than 0.36, or it wants a point in `via`), then `python3 frontline_feet.py`: hollows without a way out go into `hollows`.
 3. **The list.** `shared/src/frontline/lands/<id>.ts`, like `larder.ts`: for every node in the order of the drawing its name, one line, `ring` (1 near the gate to 4, the main place), good, landmark, what stood there before us (`place`), who commands (`lord`, a name in `foes.ts`; without one a warcaller does); the wilds; one thing by every road; its countries; `levels` of theirs by ring and how ready they are at `least`. And a word in `lands/index.ts`.
-4. **If it is to have them:** its light in `client/src/render/frontline/moods.ts` (else the plain one), what it gives and what lives there in `gear/goods/<id>.ts` (else nothing lies there), then `WORLD=frontline npx tsx scripts/frontline/lay-materials.ts`.
+4. **If it is to have them:** its light in `client/src/render/frontline/moods.ts` (else the plain one), what it gives and what lives there in `gear/goods/<id>.ts` (else nothing lies there), then `WORLD=frontline npx tsx scripts/frontline/lay-materials.ts`. As strong as the shore's, step by step, and good at something else; the fourth step lies only within 480 m of a main place (`BY_SEAT`), else one has it from captains, lords and the old beasts. The bench shows a later land's stuff only to whoever has some of it (`knowsLand`); a found thing that comes apart gives the first land's.
 5. **Look and test:** `npx vitest run packages/server/test/front`; the walk with `/war before <id>.0` and `/node goto <id>.0`; a party of three with `WORLD=frontline npx tsx tests/bots/frontSolo.ts <id>.0 three`.
 
 Never change the id of a land, a node or a country, or the order of a land's nodes: they stand in saved games.
@@ -217,7 +217,7 @@ Something begins at a place of the wild beside a place of ours, does something w
 
 | Kind | Where, when | Left alone | How it ends |
 |---|---|---|---|
-| `rift`, a tear | rift ground beside a place of ours | after an hour as high as a house, and the watch gets fewer; 35 minutes later an open door: it comes at the banner beside it from behind every half hour, and that place counts as the front | three posts hold it open; whoever hits one has company until it is down or he lets go of it. Breath between two posts, none at the open door |
+| `rift`, a tear | rift ground beside a place of ours | after an hour as high as a house, and the watch gets fewer; 35 minutes later an open door: it comes at the banner beside it from behind every half hour, and that place counts as the front | three posts hold it open; whoever hits one has company until it is down or he lets go of it: eight seconds after the last blow nobody else comes and he gets his breath back, for forty the post stays as it is. Breath between two posts, none at the open door |
 | `den` | a den beside a place of ours | eats from the stores, goes by itself after 100 minutes | the old beast of the country is down |
 | `ruin` | a ruin beside a place at peace | after 70 minutes the dead walk and take the watch, never the last two | the sleepers are down, later whoever woke them, too |
 
@@ -253,7 +253,9 @@ The plain master (`plain.ts`) is rules, no language model: he proposes when aske
 
 Whoever commands a place is as tough as those who have come for him (`lordScale` in `foes.ts`). Whoever is out for something (`FrontWar.foes`) is kept awake by the war itself.
 
-**Bots:** `WORLD=frontline npx tsx tests/bots/frontSolo.ts 6 warrior,mage,three,six 3` lets one after the other take a place, three runs each; `UNTIL=staging` stops when the banner has held. The same seed is not quite the same run: judge by several.
+**For one or two** (`server/.../war/people.ts`): while no more than that are about, a camp from the third ring on is taken pair by pair: no heavy one beside a shooter (`FEW` in `alert.ts`), and a pair minds its own business until somebody is within ten metres (`ear`); in a main place the lord has only his right hand beside him, the others stand apart. Alone one has to see to the halls first: with all three at work nobody of the bots took Windgate or the High Seat alone, with them quiet warrior, mage and ranger take both in 5 or 6 of 6. A hint and the map say which hall helps a place.
+
+**Bots** (whoever is alone takes care of himself as in `tests/bots/alone.ts`; `QUIET=1` with the halls seen to, `NEW=1` somebody on his first evening): `WORLD=frontline npx tsx tests/bots/frontSolo.ts 6 warrior,mage,three,six 3` lets one after the other take a place, three runs each; `UNTIL=staging` stops when the banner has held. The same seed is not quite the same run: judge by several.
 
 ## Not there
 

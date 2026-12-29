@@ -4,6 +4,8 @@ import { recalcStats } from '../../packages/server/src/sim/combat/progression.ts
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { teleportPlayer } from '../../packages/server/src/sim/teleport.ts';
 import { castersOf } from '../../packages/server/src/world/frontline/gear/chorus.ts';
+import { takeHalls } from '../../packages/server/src/world/frontline/halls/part.ts';
+import { hallsIn } from '../../packages/server/src/world/frontline/halls/state.ts';
 import { frontSpawn } from '../../packages/server/src/world/frontline/war/people.ts';
 import { askedOf } from '../../packages/server/src/world/frontline/war/hands.ts';
 import { act } from '../../packages/server/src/world/frontline/war/run.ts';
@@ -13,20 +15,23 @@ import { partyCommand } from '../../packages/server/src/world/party/parties.ts';
 import { searchWay } from '../../packages/server/src/world/realm/path.ts';
 import { refreshBuild } from '../../packages/server/src/world/talents.ts';
 import { createArena, type Arena, type SimPlayer } from './arena.ts';
+import { firstFor, saveSelf } from './alone.ts';
 import { EVERYDAY, playGreedy } from './greedy.ts';
-import { GOOD, INTERRUPT, answers, dodge, gap, mine, open, ready } from './rotations.ts';
+import { GOOD, INTERRUPT, answers, dodge, gap, mine, open, ready, type Skill } from './rotations.ts';
 
 /**
  * People who take a node on the real Far Shore, one of them or a party that keeps together: camp after camp, captain, banner, waves, a hand with
  * the loading, the walk beside the wagons. Everything the war does meanwhile happens to them. Used by frontSolo.ts and by tests.
  * The same seed does not give quite the same run (some of the server goes by the clock of the machine): judge by several, never by one.
  */
-export interface Crew { classes: readonly ClassId[]; /** How many of them blow the horn; left out: the first of them. */ horns?: number; /** Of what they wear, 12 to 19, and their rank; left out: what people have by then. */ strength?: number; rank?: number }
+export interface Crew { classes: readonly ClassId[]; /** How many of them blow the horn; left out: the first of them. */ horns?: number; /** Of what they wear, 12 to 19, and their rank; left out: what people have by then. */ strength?: number; rank?: number; /** How well they answer a warning; left out: as well as anybody can. */ skill?: Skill; /** Somebody has seen to the halls first, and none of them gives theirs anything (halls/). Alone that is how one has to do it. */ quiet?: boolean }
+/** Somebody on his first evening: he needs a second, now and then two, and of every four warnings he sees one too late or not at all. */
+export const NEWCOMER: Skill = { dodge: true, interrupt: true, reactionMs: 650, waverMs: 700, misses: (what) => [...what].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % 4 === 0 };
 export interface Taken { ours: boolean; minutes: number; deaths: number; /** Times when nobody was left standing. */ wipes: number; /** Lowest share of health of whoever was alive. */ lowest: number; kills: number; /** Soldiers who came for the horn. */ called: number; wagonM: number; besideS: number; marks: string[]; f: FrontWar; arena: Arena }
 /** What people wear and what they have done by the time they get to that ring. */
 const DRESSED: readonly (readonly [strength: number, rank: number])[] = [[12, 1], [12, 1], [14, 6], [16, 10], [17.5, 13]];
 const SOLO: Readonly<Record<ClassId, TreeId>> = { warrior: 'red_harvest', mage: 'cinderwright', ranger: 'deadeye' };
-const treeFor = (c: ClassId, place: number, all: readonly ClassId[]): TreeId => (all.length < 3 ? SOLO[c] : c === 'warrior' && all.indexOf('warrior') === place ? 'bulwark' : c === 'mage' && all.indexOf('mage') === place ? 'hearthkeeper' : SOLO[c]);
+const treeFor = (c: ClassId, place: number, all: readonly ClassId[]): TreeId => (all.length < 3 ? (process.env.SHIELD && c === 'warrior' ? 'bulwark' : SOLO[c]) : c === 'warrior' && all.indexOf('warrior') === place ? 'bulwark' : c === 'mage' && all.indexOf('mage') === place ? 'hearthkeeper' : SOLO[c]);
 /** What somebody has put together by then: every piece about as good, and points for his rank. The crude kit stays what it is. */
 function dress(s: SimPlayer, strength: number, rank: number, seed: number, tree: TreeId): void {
   const { p } = s;
@@ -53,6 +58,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
   if (AT_HOME) throw new Error('WORLD=frontline, or there is nothing to take');
   const a = createArena(CONTINENT, seed, { start: 'continent' }), { zone } = a, f = warIn(zone)!, d = nodeNamed(f.plan.nodes, name), id = d.id, from0 = a.now, marks: string[] = [], n = (): (typeof f.war.nodes)[NodeId] => f.war.nodes[id];
   readyFor(f, d);
+  if (crew.quiet) { const h = hallsIn(zone)!; takeHalls(h, Object.fromEntries(Object.entries(h.q).map(([k, q]) => [k, { ...q, coldUntil: 1e15 }])), []); }
   const start = [...linksOf(f.plan, id)].filter((l) => f.war.nodes[l.to].phase !== 'enemy').sort((x, y) => x.length - y.length)[0]!.to, home = nodeOf(f.plan, start), [strength, rank] = DRESSED[d.ring]!;
   const team = crew.classes.map((c, i) => { const s = a.join(c); if (d.ring > 1 || crew.strength || crew.rank || crew.classes.length > 2) dress(s, crew.strength ?? strength, crew.rank ?? rank, seed * 10 + i, treeFor(c, i, crew.classes)); if (d.ring > 1) teleportPlayer(zone, s.p, home.yard.x + 4 + (i % 3) * 2, home.yard.z + 4 + Math.floor(i / 3) * 2); return s; });
   for (const s of team.slice(1)) { partyCommand(a.world, team[0]!.p, { k: 'invite', id: s.p.id }); partyCommand(a.world, s.p, { k: 'accept' }); }
@@ -109,13 +115,15 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
 
   // ── Hands ───────────────────────────────────────────────────────────────────
   const healer = team.length > 1 ? team.find((s) => s.p.classId === 'mage') : undefined, tank = team.length > 2 ? team.find((s) => s.p.classId === 'warrior') : undefined;
+  const skill = crew.skill ?? GOOD;
   const strike = (s: SimPlayer, e: EnemyEntity, all: readonly EnemyEntity[]): void => {
     const { p } = s, range = p.classId === 'warrior' ? 2.4 : 22;
     s.face(e.id);
-    if (p.hp < p.stats.maxHp * 0.4 && (p.inv.goods.potion ?? 0) > 0) s.do({ t: 'useGood', id: 'potion' });
-    if (dodge(a, s, GOOD)) return;
+    if (p.hp < p.stats.maxHp * 0.4 && (p.inv.goods.potion ?? 0) > 0 && !process.env.DRY) s.do({ t: 'useGood', id: 'potion' });
+    if (dodge(a, s, skill)) return;
     const c = e.casting, stop = INTERRUPT[p.classId];
-    if (c?.def.interruptible && a.now - c.start >= answers(GOOD, c.start) && mine(s, stop) && ready(a, s, stop) && gap(s, e) < (p.classId === 'warrior' ? 3.5 : 24)) { if (p.casting) s.do({ t: 'stopCast' }); s.cast(stop, e.id); return; }
+    if (c?.def.interruptible && a.now - c.start >= answers(skill, c.start) && !skill.misses?.(`hush${c.start}`) && mine(s, stop) && ready(a, s, stop) && gap(s, e) < (p.classId === 'warrior' ? 3.5 : 24)) { if (p.casting) s.do({ t: 'stopCast' }); s.cast(stop, e.id); return; }
+    if (team.length === 1 && !process.env.BARE && saveSelf(a, s, e, all, walkable)) return;
     const mend = mine(s, 'arcane_mend');
     if (mend && open(a, s) && ready(a, s, 'arcane_mend')) {
       const hurt = up().filter((o) => o.p.hp < o.p.stats.maxHp * (o === tank ? 0.75 : 0.62) && between(o.p.move, p.move) < 32).sort((x, y) => x.p.hp / x.p.stats.maxHp - y.p.hp / y.p.stats.maxHp)[0];
@@ -188,7 +196,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
       const target = [...on].sort((x, y) => between(x.move, lead.p.move) + (x.hp / x.stats.maxHp) * 6 + (x.def.rank === 'normal' ? 0 : 5) - (between(y.move, lead.p.move) + (y.hp / y.stats.maxHp) * 6 + (y.def.rank === 'normal' ? 0 : 5)))[0]!;
       for (const s of who) {
         if (speak(s)) continue;
-        const near = who.length === 1 ? on.slice().sort((x, y) => between(x.move, s.p.move) - between(y.move, s.p.move) + (x.hp - y.hp) * 0.002)[0]! : s === tank ? on.find((e) => e.target !== null && e.target !== s.p.id && between(e.move, s.p.move) < 12) ?? target : target;
+        const near = who.length === 1 ? (on.filter((x) => !x.activeAuras.some((q) => q.def.id === 'lulled')).length ? on.filter((x) => !x.activeAuras.some((q) => q.def.id === 'lulled')) : on.slice()).sort((x, y) => firstFor(x, s) - firstFor(y, s))[0]! : s === tank ? on.find((e) => e.target !== null && e.target !== s.p.id && between(e.move, s.p.move) < 12) ?? target : target;
         if (between(s.p.move, near.move) > 70) { if (!byRoad(s, id, 60)) go(s, near.move); } else strike(s, near, on);
       }
       return false;

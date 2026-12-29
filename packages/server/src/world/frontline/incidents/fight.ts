@@ -8,10 +8,10 @@ import { troubleSpawn } from './life.ts';
 import type { Live, TroubleHere } from './state.ts';
 
 /** What goes on at a place of trouble while people are there: what they break does not mend under their hands, and somebody comes to see who is at it. */
-const FIRST_MS = 5000, GO_M = 75, /** A post nobody has hit for so long mends, and nobody comes for it any more: time to draw breath. */ LEFT_MS = 40_000, GRUDGE_MS = 6000;
+const FIRST_MS = 5000, GO_M = 75, /** A post nobody has hit for so long mends, and nobody comes for it any more: time to draw breath. */ LEFT_MS = 40_000, GRUDGE_MS = 6000, /** And so soon does everybody notice that he has stopped: until he goes on nobody else comes out, and he gets his breath back. What has been broken off a post stays off. */ LET_GO_MS = 8000;
 export function tendFight(h: TroubleHere, t: Trouble, l: Live, there: readonly PlayerEntity[]): void {
   const { zone } = h, p = wildOf(h.f.plan, t.place)!, s = stageNow(t);
-  let hot = s.press?.on === true && (t.parts.includes(0) || t.keeper !== 'none');
+  let hot = s.press?.on === true && (t.parts.includes(0) || t.keeper !== 'none'), at = hot;
   for (const e of zone.enemies.values()) {
     const mine = troubleSpawn(e.slot?.spawn);
     if (!mine || mine.trouble !== t.id || mine.part === null || e.state === 'dead') continue;
@@ -25,11 +25,14 @@ export function tendFight(h: TroubleHere, t: Trouble, l: Live, there: readonly P
     let was = l.hit.get(e.id); if (!was || e.hp < was.hp) l.hit.set(e.id, was = { hp: e.hp, at: zone.now });
     if (e.def.still && (there.length === 0 || zone.now - was.at > LEFT_MS)) continue;
     // Whoever has to see to somebody else in between does not begin again.
-    hot = true; if (e.def.still) e.lastCombatAt = zone.now;
+    hot = true; if (!e.def.still) { at = true; continue; }
+    // Its last blow long enough ago: it holds nothing against him either, but it does not mend before LEFT_MS.
+    e.lastCombatAt = zone.now; if (zone.now - was.at < LET_GO_MS) at = true; else if (e.threat.entries.size > 0) e.threat.entries.clear();
   }
   for (const id of l.pressed) { const e = zone.enemies.get(id); if (!e || e.state === 'dead') l.pressed.delete(id); else if (there.length === 0 && e.threat.entries.size === 0) { removeEntity(zone, id); l.pressed.delete(id); } }
   if (!hot || !s.press || there.length === 0) { l.pressAt = 0; return; }
   if (l.pressAt === 0) { l.pressAt = zone.now + FIRST_MS; return; }
+  if (!at) { l.pressAt = Math.max(l.pressAt, zone.now + FIRST_MS); return; }
   if (zone.now < l.pressAt) return;
   const k = crowdOf(there.length), room = Math.round(s.press.most * k) - l.pressed.size, men = Math.min(room, Math.round(s.press.men * k));
   l.pressAt = zone.now + (men > 0 ? s.press.every : 4000);
