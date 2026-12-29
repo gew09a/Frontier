@@ -53,7 +53,7 @@ export const WAR = {
   // ── Wagons ────────────────────────────────────────────────────────────────────
   /** How long the pioneers load; goods and hands take it down. */
   loading: {
-    ms: { post: 8 * MIN, works: 14 * MIN, village: 14 * MIN, warcamp: 18 * MIN, town: 18 * MIN } satisfies By<number>, least: 1 / 3, goods: 14, brought: 1 / 6, again: 5 * MIN,
+    ms: { post: 8 * MIN, works: 14 * MIN, village: 14 * MIN, warcamp: 18 * MIN, town: 18 * MIN } satisfies By<number>, least: 1 / 3, goods: 14, brought: 1 / 6, again: 5 * MIN, /** Whatever is missing, they set out so long after the banner has held. */ latest: 20 * MIN,
     /** What goes onto the wagons out of the stores there; with nothing left they load at `idle` of the pace. */ needs: { post: 0, works: 15, village: 15, warcamp: 25, town: 25 } satisfies By<number>, idle: 0.3,
     /** From this ring on wagons set out only from a place with walls. */ walls: 2,
   },
