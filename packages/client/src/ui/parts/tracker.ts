@@ -7,6 +7,7 @@ import { points, pushOf } from '../logic/siege.ts';
 import { forHowMany } from '@frontier/shared/frontline';
 import { countText, isOnTheWay, openLine, shortName, makeHint, taleTask, waitsForWord } from '../logic/tales.ts';
 import { matesLeft } from '../logic/mates.ts';
+import { manyWith, sameAim } from '../logic/seek.ts';
 import { MOST_TRACKED } from '../logic/tracked.ts';
 import { countryOfTask, type Task, type Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -96,7 +97,7 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
     } else {
       const { t, d } = task, line = openLine(t, d, r.at), total = !task.ready && line.of > 1 ? line.of : 0;
       const scene = state.scenes.get(t.id), what = taleTask(t, d, state.classId ?? 'warrior', r.at), hint = makeHint(t, d, state.classId ?? 'warrior', state.inv, r.at);
-      const word = scene ? null : waitsForWord(t, d), many = d.front ? forHowMany(d.group) : null;
+      const word = scene ? null : waitsForWord(t, d), size = d.front ? forHowMany(d.group) : null, many = size && manyWith(size, sameAim(d, state.seekers, (id) => id === state.me?.id || (state.party?.members.some((m) => m.id === id) ?? false)));
       r.what(r.mates ? `${r.mates}. ${what}` : scene ? `${what}. ${scene.text}` : word ? `${what}. Tell ${word} when you are ready` : r.by ? `${what}. By waystone to ${r.by}` : hint ? `${what}. ${hint}` : many && !task.ready ? `${many}: ${what[0]!.toLowerCase()}${what.slice(1)}` : what);
       r.count(task.ready ? (isOnTheWay(d) ? '' : 'Done') : countText(line));
       steps(r, total, line.have, fresh);
@@ -113,6 +114,7 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
     elsewhere = ofElse.filter((t) => ofPins!.includes(t.id));
     down = ofTasks.length + ofElse.length - tasks.length - elsewhere.length;
   };
+  ui.on('local:seekers', () => { for (const r of rows) r.of = null; });
   ui.on('local:scene', (ev) => { for (const r of rows) if (r.id === ev.tale) r.of = null; });
 
   let next = 0, measure = 0, fits = 2;

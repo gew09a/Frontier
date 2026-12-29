@@ -4,7 +4,7 @@
  */
 import { existsSync, writeFileSync } from 'node:fs';
 import { biomeAt, contHeight, contRoadDistance, contRoads, contSlope, hashString, regionAt, waterAt } from '../../packages/shared/src/index.ts';
-import { FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, settleFrontline } from '../../packages/shared/src/frontline/index.ts';
+import { bordersOf, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, settleFrontline } from '../../packages/shared/src/frontline/index.ts';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 
 type Row = readonly [n: number, x: number, z: number, yaw: number];
@@ -23,7 +23,9 @@ const STEP_M = 5, all0 = { minX: Math.min(...roads.map((p) => p.x)) - 700, minZ:
 const reach = (x: number, z: number): boolean => foot[Math.round((x - all0.minX) / STEP_M) + W * Math.round((z - all0.minZ) / STEP_M)] === 1;
 // Nothing behind the portal: the camp's wall stands between it and whoever is sent for his first iron, and the arrow would lead him into that wall.
 const places = [{ x: FRONT_PLAN.portal.x, z: FRONT_PLAN.portal.z, r: 75 }, ...FRONT_PLAN.nodes.map((n) => ({ x: n.x, z: n.z, r: n.r + 8 })), ...FRONT_PLAN.nodes.flatMap((n) => [...n.camps.map((c) => ({ x: c.x, z: c.z, r: c.r + 4 })), { x: n.yard.x, z: n.yard.z, r: 18 }]), { ...FRONT_PLAN.portal, r: 24 }];
-const free = (x: number, z: number): boolean => regionAt(x, z) !== null && !waterAt(x, z) && contSlope(x, z, 2) < 0.5 && contRoadDistance(x, z) > 4 && places.every((p) => Math.hypot(p.x - x, p.z - z) > p.r) && reach(x, z);
+/** The lines, too, whoever holds them: what lies under a wall nobody can dig up. */
+const line = bordersOf(FRONT_PLAN).flatMap((b) => b.stretches.flatMap((q) => q.points)), clear = (x: number, z: number): boolean => line.every((q) => Math.hypot(q.x - x, q.z - z) > 9);
+const free = (x: number, z: number): boolean => clear(x, z) && regionAt(x, z) !== null && !waterAt(x, z) && contSlope(x, z, 2) < 0.5 && contRoadDistance(x, z) > 4 && places.every((p) => Math.hypot(p.x - x, p.z - z) > p.r) && reach(x, z);
 const steep = (x: number, z: number): number => { let m = 0; for (let a = 0; a < 8; a++) m = Math.max(m, contSlope(x + Math.sin(a * 0.785) * 8, z + Math.cos(a * 0.785) * 8, 3)); return m; };
 const likes = (family: string, x: number, z: number): number => {
   const near = contRoadDistance(x, z) < 60 ? 1.25 : 1, wood = /broadleaf|oldgrowth|conifer|taiga|gloam|jungle/.test(biomeAt(x, z)), s = contSlope(x, z, 3);

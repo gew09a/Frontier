@@ -3,8 +3,8 @@ import { COUNTER, COUNTERS, FRONT_HOME, strengthFor } from '@frontier/shared/fro
 import type { CellSpawn, LifeSource } from '../../../sim/regions.ts';
 import type { Zone } from '../../../sim/zone.ts';
 
-/** Three of theirs on three rocks round the portal, each by himself, looking down at us (shared/src/frontline/tales). They are there for everybody, whether somebody has asked for them or not. */
-const POWER = 115, BACK_MS = 4 * 60_000, EAR_M = 15;
+/** Three of theirs on three rocks round the portal, each by himself, looking down at us (shared/src/frontline/tales). They are there for everybody, whether somebody has asked for them or not; and they count: whoever goes by out there on his first evening, looking for wood, is written down and left alone. */
+const POWER = 115, BACK_MS = 4 * 60_000, EAR_M = 6;
 const SPAWNS: readonly CellSpawn[] = COUNTERS.map((c, i) => ({ key: `counter.${i}`, enemy: COUNTER as EnemyId, x: c.x, z: c.z, roam: 1, level: strengthFor(POWER), respawnMs: BACK_MS, ear: EAR_M, habit: { doing: 'watch', x: FRONT_HOME.banner.x, z: FRONT_HOME.banner.z } }));
 export const counters: LifeSource = { id: 'counters', cell: (cx, cz) => { const spawns = SPAWNS.filter((s) => Math.floor(s.x / CELL_M) === cx && Math.floor(s.z / CELL_M) === cz); return spawns.length ? { spawns } : null; } };
 /** The nearest of them: who is known to lie there dead comes last. */

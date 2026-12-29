@@ -7,7 +7,7 @@ import type { Zone } from '../../../sim/zone.ts';
 import { intern } from '../../interact.ts';
 import { ON_MADE } from '../../crafts/make.ts';
 import { onActivity } from '../../realm/activity.ts';
-import { advance, countStores, creditPlaces, findTale, isReady, openGoals, payTale, taleMark } from '../../vale/tales.ts';
+import { HOMEWARD, advance, countStores, creditPlaces, findTale, isReady, openGoals, payTale, taleMark } from '../../vale/tales.ts';
 import { HERD_AT, NOW_AT } from '../../vale/whereNow.ts';
 import type { FrontPart } from '../settle.ts';
 import { ON_DID } from '../gear/heard.ts';
@@ -106,7 +106,7 @@ NOW_AT.push((zone, g, from, p) => {
   if (!zone.front || g.t !== 'war' || g.act !== 'made' || g.plot || !p) return null;
   const n = nextToMake(p.classId, p.inv.gear, p.inv.bag, p.inv.goods, g.only), short = n && shortOf(n); if (!short) return null;
   if (HIDES.includes(short.id)) return herdFor([short.id], from.x, from.z, 0);
-  const far = (o: { x: number; z: number }): number => Math.hypot(o.x - from.x, o.z - from.z), now = Date.now(), at = CRAFT_NODES.filter((q) => q.material.id === short.id && isGrown(p.crafts, q.id, now)).sort((a, b) => far(a) - far(b))[0];
+  const far = (o: { x: number; z: number }): number => Math.hypot(o.x - from.x, o.z - from.z) + HOMEWARD * Math.hypot(o.x - FRONT_PLAN.portal.x, o.z - FRONT_PLAN.portal.z), now = Date.now(), at = CRAFT_NODES.filter((q) => q.material.id === short.id && isGrown(p.crafts, q.id, now)).sort((a, b) => far(a) - far(b))[0];
   return at ? { x: Math.round(at.x), z: Math.round(at.z), r: 2.5 } : null;
 });
 // A bed out there: where one stands if that will do, or else the nearest spot that will, further out.

@@ -23,8 +23,16 @@ export type PartyCommand =
   | { k: 'kick'; who: string }
   | { k: 'lead'; who: string }
   | { k: 'say'; text: string }
+  /** Second world: who else is after what I have in hand? `tale` null: I am not looking any more. And to somebody who is looking, by entity id. */
+  | { k: 'seek'; tale: string | null }
+  | { k: 'join'; id: number }
   /** Leader only, or anybody without a party: forget the copies nobody is in, so that the next visit begins anew. */
   | { k: 'reset' };
+
+/** For how long one goes on looking for others, and how often the call goes out to everybody. */
+export const SEEK = { forMs: 30 * 60_000, callMs: 120_000 } as const;
+/** Somebody who is looking. `id`: his entity; `us`: so many he has with him, himself included. */
+export interface WireSeeker { id: number; name: string; classId: ClassId; tale: string; us: number }
 
 /** How long everybody sees where somebody has pointed. */
 export const PING_MS = 8000;
@@ -100,6 +108,8 @@ export type PartyServerMsg =
   | { t: 'party'; party: WireParty | null }
   /** null: withdrawn, answered or too late. */
   | { t: 'partyInvite'; from: string | null; until: number }
+  /** Everybody who is looking for company, always the whole list. */
+  | { t: 'seekers'; list: readonly WireSeeker[] }
   /** A few times a second, for everybody who is online. */
   | { t: 'partyVitals'; v: WireVitals[] }
   /** Whenever one of us has got on with something that others of us have to do too. Always all of it. */

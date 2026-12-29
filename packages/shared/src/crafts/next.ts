@@ -11,8 +11,9 @@ import type { PatternDef, TradeId } from './types.ts';
 /**
  * What somebody of this class would do best to make next in the second world, and what he is still short of for it: for whoever has been told to make something
  * and does not know where to begin. A weapon if that is what is asked for; else whatever covers the most of him and has not been made yet. Of the plainest stuff.
+ * The mage comes with a staff, and a wand by itself would leave her weaker than she was.
  */
-const FIRST: Readonly<Record<ClassId, string>> = { warrior: 'woodwright:axe', mage: 'woodwright:wand', ranger: 'woodwright:bow' };
+const FIRST: Readonly<Record<ClassId, string>> = { warrior: 'woodwright:axe', mage: 'woodwright:staff', ranger: 'woodwright:bow' };
 const SUIT: Readonly<Record<ClassId, readonly [TradeId, ArmorClass]>> = { warrior: ['smith', 'mail'], mage: ['weaver', 'cloth'], ranger: ['leatherworker', 'leather'] };
 const BY_SIZE = [...ARMOR_SLOTS].sort((a, b) => PLACE_SHARE[b] - PLACE_SHARE[a]);
 export interface NextThing { readonly pattern: PatternDef; /** The place on the body, or the weapon. */ readonly slot: string; readonly stuff: readonly { readonly id: string; readonly name: string; readonly have: number; readonly need: number }[] }

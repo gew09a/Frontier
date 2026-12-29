@@ -8,7 +8,7 @@ import type { Graphics } from './render/graphics.ts';
 import type { HudId } from './input/bindings.ts';
 import type { CollisionWorld, Ability, ActionBar, Build, Talents, MobAffix, PlaceId, MoveMode, PersonId, Service, TaleAnswer, TaleOffer, VendorId, WireTale,
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, BarterCommand, WireBarter, FriendCommand, FriendServerMsg, WirePerson, PartyCommand, WireDungeon,
-  FeedbackKind, FindServerMsg, FindState, FrameTimes, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch, WireMateTale,
+  FeedbackKind, FindServerMsg, FindState, FrameTimes, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch, WireMateTale, WireSeeker,
 } from '@frontier/shared';
 import type { NodeId as FrontNodeId, WireConvoy, WirePicket, WireLand, WireNode as WireFrontNode, WireSquad, WireHall, WireTrouble, WireWarning } from '@frontier/shared/frontline';
 import type { AccountQuestion, DevAccounts, DevHealth, DevLetter, DevPerson, OwnerServerMsg } from '@frontier/shared';
@@ -175,6 +175,8 @@ export interface ClientState {
   readonly party: PartyView | null;
   /** How far the others of it are with what I have in my log too. */
   readonly mateTales: readonly WireMateTale[];
+  /** Who is looking for company, me among them (party/seek.ts of the server). */
+  readonly seekers: readonly WireSeeker[];
   /** Where we have just pointed on the map of the land I am in. A new array with every ping; whether one is over is for its `at` to say. */
   readonly pings: readonly PingView[];
   /** Somebody wants me in theirs. */
@@ -325,6 +327,7 @@ export type ClientEvent =
   | { e: 'local:places' }
   /** state.party has been replaced. */
   | { e: 'local:party' }
+  | { e: 'local:seekers' }
   /** One of us has pointed at something: see state.pings. */
   | { e: 'local:partyPing' }
   /** state.invite has been replaced. */

@@ -61,11 +61,11 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   quest(THRESHOLD, 'hill', {
     page: 6, name: 'How Much of It There Is', giver: 'front:scout', after: ['lamp'], open: ALWAYS, deeds: 60, goods: { potion: 2, stew: 2 },
-    text: 'Everybody here talks about this country as if they\'d seen it. They\'ve seen a beach.\n\nThere\'s a bare hill to the south, along the coast. Go up and count the smoke. I know what I counted. I\'d like somebody else to get the same.',
+    text: 'Everybody here talks about this country as if they\'d seen it. They\'ve seen a beach.\n\nThere\'s a bare rise to the south, along the coast. Go up and count the smoke. I know what I counted. I\'d like somebody else to get the same.',
     calls: 'And if something up there is counting as well, come back down!',
-    wait: 'South, along the coast, until there\'s nothing higher. Take your time up there. It\'s the only thing we\'ve got plenty of to look at.',
+    wait: 'South, along the coast, and up, until there\'s smoke on three sides. Take your time up there. It\'s the only thing we\'ve got plenty of to look at.',
     done: 'Three. North on the cliff, east in the grass, and south where they scrape the salt. That\'s what I got. I was hoping I\'d got it wrong.\n\nAnd in between, did you see? Miles of it, and none of it theirs. It\'s all got teeth.',
-    goals: [{ t: 'explore', area: place(THRESHOLD, HILL), r: 16, label: 'Climb the bare hill, and count the smoke' }],
+    goals: [{ t: 'explore', area: place(THRESHOLD, HILL), r: 14, label: 'Climb the bare rise, and count the smoke' }],
   }),
   quest(THRESHOLD, 'bed', {
     page: 7, name: 'Only One Bed', giver: 'shore:hamo', after: ['hill'], open: ALWAYS, deeds: 60, goods: { game_meat: 4, potion: 2 },
@@ -80,10 +80,10 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   quest(THRESHOLD, 'three', {
     page: 8, name: 'Count the Rest of You', giver: 'front:smith', after: ['bed'], open: ALWAYS, deeds: 90, goods: { potion: 3, [IRON[0]!]: 6, [HIDES[0]!]: 4 },
-    text: 'That\'s one thing. Now count the rest of you. Head, chest, legs, two feet, all of it out of somebody\'s cupboard.\n\nMake three more, and begin with whatever covers the most of you. I can\'t make you any better. Iron, hide and flax can.',
-    wait: 'Flax is the red stuff, east, where the long grass begins. What a thing wants stands beside it on the page. And a big thing first, not three rings.',
+    text: 'That\'s one thing. Now count the rest of you. Head, chest, legs, two feet, all of it out of somebody\'s cupboard.\n\nMake two more, and begin with whatever covers the most of you. I can\'t make you any better. Iron, hide and flax can.',
+    wait: 'Flax is the red stuff, in the sand between here and the first grass. What a thing wants stands beside it on the page. And a big thing first, not three rings.',
     done: 'Turn round. Yes. You still look like a bad day, but like one somebody has got ready for.\n\nNow go and see whether it holds. I don\'t want to be told about it. I want to see the dents.',
-    goals: [war('made', THRESHOLD, 'Make three more things to wear', 3)],
+    goals: [war('made', THRESHOLD, 'Make two more things to wear', 2)],
   }),
   quest(THRESHOLD, 'counted', {
     page: 9, name: 'They Count Us', giver: 'front:scout', ender: 'front:captain', after: ['three'], open: ALWAYS, deeds: 100, goods: { potion: 4 }, gear: { slot: 'hands', ilvl: 13, rarity: 'uncommon' },
