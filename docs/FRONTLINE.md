@@ -146,12 +146,12 @@ Never change the id of a land, a node or a country, or the order of a land's nod
 
 ## Marks, and what land is good for
 
-Strength is gear and ends at 19. What people look for beyond that are **marks**: fifteen of them, one to a piece, in `shared/src/frontline/gear/marks/`.
+Strength is gear and ends at 19. What people look for beyond that are **marks**: seventeen of them, one to a piece, in `shared/src/frontline/gear/marks/`.
 
 | | where |
 |---|---|
 | What each does and what it costs (a weapon says how one strikes, a chest how one is struck, boots how one moves; a lining is worn on three pieces and halves one kind of harm) | `list.ts`; a mark is data in the words of the talents (`TalentMod`), for each class |
-| The rare thing it is made of, what people say of it, and its one source: an old beast, captains who fight in one way, somebody who comes with a tear or out of a ruin, a cache | `stuff.ts`; which old beast has what stands in its line in `goods/<land>.ts` (`has`) |
+| The rare thing it is made of, what people say of it, and its one source: an old beast, captains who fight in one way, somebody who comes with a tear or out of a ruin, a cache, a hall (`hallRares`; who gets it is the halls' affair) | `stuff.ts`; which old beast has what stands in its line in `goods/<land>.ts` (`has`) |
 | Who that is in the lands there are, by name | `where.ts`; it follows from the lists, nobody writes a name down |
 | Putting one on and taking it off: any bench, one rare thing and three of the best stuff; off again only the rare thing comes back, also when the piece is worn through | `server/src/world/frontline/gear/marks.ts` |
 | What somebody knows of them: told by people who have no work for him, and by boards, from rank 3 on, one an hour each; or he has it in his hands | the same; saved beside his mastery as `mark:<id>` 1 or 2 |

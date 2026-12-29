@@ -16,7 +16,7 @@ const LOOKS: readonly (readonly [RegExp, string])[] = [
   [/ash|ember|cinder|soot|wick/i, 'ashrag'], [/venom|poison/i, 'venom'], [/silk|web/i, 'silk'], [/slime|ooze|jelly/i, 'slime'], [/wax|candle|tallow/i, 'wax'], [/ore\b|iron|slag/i, 'ore'], [/pearl/i, 'pearl'], [/dust|meal|chaff|breeze|dusk|tide|powder/i, 'purse'],
 ];
 /** What marks are made of (the second world): each drawn by something there is. */
-const RARE_ART: Readonly<Record<string, string>> = { split_tusk: 'tusk', ledge_claw: 'bearclaw', crown_point: 'horn', salt_horn: 'shell', ninth_ear: 'pelt', bread_paw: 'fang', cut_tongue: 'rope', great_knuckle: 'bone', far_eyes_knot: 'silk', door_chain: 'key_ring', eaten_light: 'pearl', sleepers_heel: 'stone', kings_wick: 'wax', singers_ash: 'ashrag', shared_cup: 'button' };
+const RARE_ART: Readonly<Record<string, string>> = { split_tusk: 'tusk', ledge_claw: 'bearclaw', crown_point: 'horn', salt_horn: 'shell', ninth_ear: 'pelt', bread_paw: 'fang', cut_tongue: 'rope', great_knuckle: 'bone', far_eyes_knot: 'silk', door_chain: 'key_ring', eaten_light: 'pearl', sleepers_heel: 'stone', unlit_wick: 'wax', dead_weight: 'ore', cold_punch: 'fang', singers_ash: 'ashrag', shared_cup: 'button' };
 /** `has`: which pictures there are. */
 export function artOfGood(d: Pick<GoodDef, 'id' | 'name' | 'kind'>, has: (id: string) => boolean): string {
   if (has(d.id)) return d.id;

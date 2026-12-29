@@ -9,6 +9,8 @@ export type RareSource =
   | { readonly k: 'captain'; readonly kinds: readonly ('fighter' | 'brute' | 'archer' | 'caster')[] }
   /** One of a kind that comes again and again, by its id. `met`: when and where, in words. */
   | { readonly k: 'foe'; readonly who: string; readonly met: string }
+  /** Whoever is there when the last one in this hall falls (halls/list.ts), in either of its lives. `chance` is for five of them. */
+  | { readonly k: 'hall'; readonly hall: string }
   /** The last stone of a way one has to jump. */
   | { readonly k: 'cache' };
 export interface RareDef {
@@ -33,7 +35,10 @@ export const RARES: readonly RareDef[] = [
   { id: 'eaten_light', name: 'Eaten Light', desc: 'A street lamp, chewed. Look at it from the side.', from: { k: 'foe', who: 'front:lamp_eater', met: 'comes with every tear that has grown wide' }, chance: 1, said: 'What it has swallowed does not go out. Sew some into a hood, and the dark looks elsewhere.' },
   // ── From under the stones ──
   { id: 'sleepers_heel', name: 'Sleeper\'s Heel', desc: 'Stone, and cold enough to leave the skin of your thumb on it.', from: { k: 'foe', who: 'front:stone_sleeper', met: 'two of them get up where a ruin stirs, in a place at peace' }, chance: 0.6, said: 'Where it had stood nobody could walk for a while. We tried. It was undignified.' },
-  { id: 'kings_wick', name: 'King\'s Wick', desc: 'Burnt down to the last finger, some time before there were Vhar.', from: { k: 'foe', who: 'front:first_king', met: 'gets up last, where a ruin has been knocking for too long' }, chance: 1, said: 'They buried their king with one candle. It was still burning.' },
+  // ── Out of the halls ──
+  { id: 'dead_weight', name: 'Dead Weight', desc: 'One of the big ones off the scale. Somebody has filed it, so that it lies.', from: { k: 'hall', hall: 'tally' }, chance: 0.35, said: 'They have a hoist in there. One goes up when the other comes down. Hit the one that is down, and see what the other does.' },
+  { id: 'cold_punch', name: 'Cold Punch', desc: 'For making a hole in a plate that somebody is going to wear.', from: { k: 'hall', hall: 'hammer' }, chance: 0.35, said: 'Every mail they make in there has one ring that is not closed. The smith knows which. He is not telling us, so somebody had to take the tool.' },
+  { id: 'unlit_wick', name: 'Unlit Wick', desc: 'It has never been lit. It is warm.', from: { k: 'hall', hall: 'lamp' }, chance: 0.35, said: 'I saw him fall under that light. I saw him get up again. I have stopped telling people.' },
   // ── And elsewhere ──
   { id: 'singers_ash', name: 'Singer\'s Ash', desc: 'They rub it on their hands before they pick up the fire.', from: { k: 'foe', who: 'front:singer', met: 'in every camp of theirs, but not every one has enough of it on him' }, chance: 0.08, said: 'Watch a Bone Singer\'s hands. He holds the thing. He is not burnt.' },
   { id: 'shared_cup', name: 'Shared Cup', desc: 'Six people have bitten the rim. One after the other, by the look of it.', from: { k: 'cache' }, chance: 1, said: 'Whoever put those caches up there had friends. Nobody climbs that for himself.' },
