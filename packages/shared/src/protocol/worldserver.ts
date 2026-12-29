@@ -21,5 +21,7 @@ export type WorldDevCommand =
   | { k: 'xp'; factor: number }
   /** A set piece of Briarvale, now, and me beside it. Without a name: which ones there are. */
   | { k: 'event'; name?: string }
+  /** So many soldiers in squads before me, or all of them gone (server/src/dev/army.ts). `come`: they have all seen me. */
+  | { k: 'army'; n: number; how?: 'stand' | 'come' | 'away' }
   /** Walking and flying this many times as fast. */
   | { k: 'speed'; factor: number };
