@@ -38,5 +38,6 @@ export const SOUND_MPS = 340;
 /** Who carries how far. */
 export const CARRIES = {
   horn: { full: 60, half: 420, gone: 1800 }, bell: { full: 30, half: 130, gone: 700 }, place: { full: 70, half: 170, gone: 1500 }, banner: { full: 14, half: 60, gone: 380 },
-  drum: { full: 40, half: 120, gone: 520 }, shout: { full: 20, half: 70, gone: 340 }, wreck: { full: 14, half: 50, gone: 300 }, wagon: { full: 8, half: 38, gone: 170 }, ox: { full: 8, half: 46, gone: 200 }, column: { full: 10, half: 42, gone: 210 }, hands: { full: 7, half: 30, gone: 130 },
+  drum: { full: 40, half: 120, gone: 520 }, shout: { full: 20, half: 70, gone: 340 }, wreck: { full: 14, half: 50, gone: 300 }, wagon: { full: 8, half: 38, gone: 170 }, ox: { full: 8, half: 46, gone: 200 }, column: { full: 10, half: 42, gone: 210 }, hands: { full: 7, half: 32, gone: 150 },
+  gate: { full: 40, half: 140, gone: 900 }, portal: { full: 9, half: 30, gone: 160 }, folk: { full: 14, half: 50, gone: 210 }, dog: { full: 22, half: 80, gone: 340 }, land: { full: 20, half: 60, gone: 260 },
 } as const satisfies Record<string, Carry>;

@@ -2,11 +2,11 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { FrontView, GameContext } from '../src/contracts.ts';
 import type { SoundName } from '../src/audio/bank.ts';
 import type { Mixer, PlayOptions } from '../src/audio/mixer.ts';
-import type { Deed, NodeId, War } from '@frontier/shared/frontline';
+import type { Deed, NodeId, War, WireTrouble } from '@frontier/shared/frontline';
 
 /** The war by ear, played by the war's own rules: what is heard, when, from which side and how loud. The world has to be named before the first module of the game is loaded. */
 vi.hoisted(() => { (globalThis as { frontierWorld?: string }).frontierWorld = 'frontline'; });
-const load = async () => ({ f: await import('@frontier/shared/frontline'), a: await import('../src/audio/frontline/index.ts'), far: await import('../src/audio/frontline/far.ts'), sites: await import('../src/audio/frontline/sites.ts'), bank: await import('../src/audio/bank.ts'), front: await import('../src/audio/frontline/bank.ts'), space: await import('../src/audio/space.ts') });
+const load = async () => ({ f: await import('@frontier/shared/frontline'), a: await import('../src/audio/frontline/index.ts'), far: await import('../src/audio/frontline/far.ts'), sites: await import('../src/audio/frontline/sites.ts'), bank: await import('../src/audio/bank.ts'), front: await import('../src/audio/frontline/bank.ts'), space: await import('../src/audio/space.ts'), places: await import('../src/audio/frontline/places.ts'), hands: await import('../src/audio/frontline/hands.ts'), work: await import('../src/audio/frontline/work.ts') });
 let m: Awaited<ReturnType<typeof load>>;
 beforeAll(async () => { m = await load(); }, 60_000);
 
@@ -14,7 +14,7 @@ interface Note { s: number; name: SoundName; /** Metres from me, and towards whe
 function stand(at: { x: number; z: number }) {
   const { f } = m, plan = f.FRONT_PLAN, notes: Note[] = [], on = new Map<string, (ev: unknown) => void>(); let dice = 7;
   const g = { war: f.newWar(plan, 0, 3) as War, ms: 0 }, me = { id: 1, ...at, y: 0, state: 'idle' };
-  const state = { me, front: null as FrontView | null, squad: { squad: null, again: 0, at: 0 }, entities: new Map([[1, me]]), trouble: [], halls: { list: [], at: 0 } };
+  const state = { me, zone: 'continent', front: null as FrontView | null, squad: { squad: null, again: 0, at: 0 }, entities: new Map([[1, me]]), trouble: [] as WireTrouble[], halls: { list: [], at: 0 } };
   const mix: Mixer = { listen() {}, voices: 0, play(name, o: PlayOptions = {}) {
     const p = o.at ? { x: o.at.x - me.x, z: o.at.z - me.z } : { x: 0, z: 0 }, seat = { level: 1, pan: 0, cutoff: 0 }; if (o.at) m.space.placeSound(p.x, 0, p.z, 1, 0, m.bank.soundDef(name).reach ?? 11, seat);
     notes.push({ s: g.ms / 1000, name, d: Math.hypot(p.x, p.z), x: p.x, z: p.z, level: seat.level * (o.gain ?? 1) }); return null;
@@ -89,5 +89,48 @@ describe('the war by ear', () => {
     q.on.get('horn')!({ e: 'horn', id: 1 }); q.pass(9);
     expect(q.heard('war_horn')).toHaveLength(1); expect(q.heard('horn_answer')).toHaveLength(1);
     const [h, a] = [q.heard('war_horn')[0]!, q.heard('horn_answer')[0]!]; expect(a.s - h.s).toBeGreaterThan(3); expect(a.s - h.s).toBeLessThan(6); expect(a.x).toBeLessThan(0); expect(a.level).toBeLessThan(h.level);
+  });
+
+  it('hums where the air has torn, louder and lower the longer nobody comes, and says when it is over', () => {
+    const p = m.f.FRONT_PLAN.wilds.find((w) => w.kind === 'rift')!, q = stand({ x: p.x + 60, z: p.z }), tear = (stage: number | null, left = 3): void => { q.state.trouble = stage === null ? [] : [{ id: 4, kind: 'rift', place: p.id, node: p.near, stage, left, of: 3 }]; };
+    tear(0); q.pass(1); tear(null); q.pass(4); expect(q.notes.filter((v) => /open|shut/.test(v.name))).toEqual([]); const levels: number[] = [];
+    for (const stage of [0, 1, 2]) { tear(stage); q.notes.length = 0; q.pass(25); expect(q.heard('tear_open')).toHaveLength(1); const h = q.heard('tear_hum'); expect(h.length).toBeGreaterThan(4); levels.push(h.at(-1)!.level); }
+    expect(levels[1]).toBeGreaterThan(levels[0]! * 1.4); expect(levels[2]).toBeGreaterThan(levels[1]! * 1.2);
+    tear(2, 2); q.pass(1); tear(null); q.pass(1); expect(q.heard('tear_shut')).toHaveLength(1);
+    const n = q.notes.length; q.pass(20); expect(q.notes.slice(n).filter((v) => v.name.startsWith('tear'))).toEqual([]);
+  });
+
+  it('works where wagons are loaded and walls go up, with rests, and nowhere else', () => {
+    const home = m.f.homeOf(m.f.FRONT_PLAN), id = near().id as NodeId, q = stand({ x: home.yard.x + 9, z: home.yard.z });
+    q.pass(20); expect(m.hands.workIn(q.state.front!).filter((w) => w.job === 'load')).toEqual([]);
+    q.doIt({ t: 'phase', node: id, to: 'staging' }); q.notes.length = 0; q.pass(60);
+    expect(m.hands.workIn(q.state.front!).some((w) => w.job === 'load')).toBe(true);
+    const work = q.notes.filter((v) => ['mallet', 'plank', 'crate', 'saw'].includes(v.name)); expect(work.length).toBeGreaterThan(8); expect(work.length).toBeLessThan(75);
+    // There are rests in it: at least five of two seconds in a minute.
+    expect(work.slice(1).filter((v, i) => v.s - work[i]!.s > 2).length).toBeGreaterThan(4);
+  });
+
+  it('knows by ear whose place it is and what has become of it', () => {
+    const n = near(), set = (v: { day: readonly (readonly [string, number])[]; night: readonly (readonly [string, number])[] }): string[] => [...v.day, ...v.night].map((c) => c[0]), node = (o: object) => ({ phase: 'enemy', gro: 0, ...o }) as never;
+    const asleep = m.places.voicesOf(n, node({})), awake = m.places.voicesOf(n, node({ rdy: 1 })), ours = m.places.voicesOf(n, node({ phase: 'front', gro: 1 })), peace = m.places.voicesOf(n, node({ phase: 'pacified', gro: 3 }));
+    expect(set(asleep)).toContain('children'); expect(set(awake)).not.toContain('children'); expect(set(peace)).toContain('children');
+    for (const p of m.f.FRONT_PLAN.nodes) for (const v of [node({}), node({ rdy: 2 }), node({ phase: 'staging' }), node({ phase: 'front', gro: 1 }), node({ phase: 'front', gro: 2 }), node({ phase: 'front', gro: 3 }), node({ phase: 'pacified' })]) for (const name of set(m.places.voicesOf(p, v))) expect(name in m.bank.BANK, name).toBe(true);
+    expect(new Set([asleep, awake, ours, peace].map((v) => JSON.stringify(v))).size).toBe(4);
+    const q = stand({ x: n.banner.x + 30, z: n.banner.z }); q.pass(120); const said = q.notes.length; expect(said).toBeGreaterThan(5); expect(said).toBeLessThan(40);
+    // Whoever fights hears the fight.
+    q.me.state = 'combat'; q.pass(4); const then = q.notes.length; q.pass(60); expect(q.notes.length).toBe(then);
+  });
+
+  it('swings a hammer at what is there: wood, stone, iron, or a bell', () => {
+    const n = near(), q = stand({ x: 0, z: 0 }), bell = m.sites.bellOf(n.id), shop = n.plots.find((p) => p.kind === 'workshop')!, f = q.state.front!;
+    expect(m.work.workThere(f, 'hammer', bell.x, bell.z + 2)?.name).toBe('village_bell');
+    q.doIt({ t: 'phase', node: n.id as NodeId, to: 'front' });
+    expect(m.work.workThere(q.state.front, 'hammer', bell.x, bell.z + 2)?.name).toBe('mallet'); expect(m.work.workThere(q.state.front, 'hammer', shop.x, shop.z)).toBeNull(); expect(m.work.workThere(q.state.front, 'chop', shop.x, shop.z)).toBeNull();
+  });
+
+  it('hears nothing of it all under the ground', () => {
+    const n = near(), q = stand({ x: n.banner.x + 20, z: n.banner.z }); q.pass(2); q.state.zone = 'hall_tally'; q.notes.length = 0; q.doIt({ t: 'phase', node: n.id as NodeId, to: 'front' }); q.pass(30); expect(q.notes).toEqual([]);
+    // And up again it is no news any more.
+    q.state.zone = 'continent'; q.pass(1); expect(q.notes.filter((v) => v.name.startsWith('place_'))).toEqual([]);
   });
 });

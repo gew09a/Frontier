@@ -1,4 +1,5 @@
 import type { SoundDef } from '../bank.ts';
+import * as P from './place.recipes.ts';
 import * as W from './war.recipes.ts';
 
 /**
@@ -6,6 +7,8 @@ import * as W from './war.recipes.ts';
  * file without a word about when it is played, because the helper that makes the sounds reads this one.
  */
 const def = (make: SoundDef['make'], len: number, peak: number, prio: number, o: Partial<SoundDef> = {}): SoundDef => ({ make, len, peak, prio, takes: 1, late: true, ...o });
+/** One voice out there, now and then. */
+const call = (make: SoundDef['make'], len: number, peak: number, takes: number, reach = 26): SoundDef => ({ make, len, peak, prio: 0, takes, reach, bus: 'ambience', late: true });
 /** What goes on, in pieces: each fades in over the one before it. */
 const run = (make: SoundDef['make'], len: number, peak: number, takes: number): SoundDef => ({ make, len, peak, prio: 1, takes, bus: 'ambience', late: true });
 
@@ -18,6 +21,13 @@ export const FRONT_BANK = {
   war_drum: def(W.warDrum, 1.1, -12.5, 4, { takes: 3 }), war_rattle: def(W.warRattle, 0.36, -17, 3, { takes: 3 }), war_shout: def(W.warShout, 1.7, -13.5, 4, { takes: 2 }), march: run(W.march, W.MARCH_S, -20, 3),
   // On the road
   wagon_roll: run(W.wagonRoll, W.TURN_S * 2, -23, 3), ox_low: def(W.oxLow, 1.9, -20, 1, { takes: 3, bus: 'ambience' }), driver_call: def(W.driverCall, 1.15, -21, 1, { takes: 4, bus: 'ambience' }), wagon_break: def(W.wagonBreak, 1.9, -12, 5), thieves_off: def(W.thievesOff, 2.7, -17, 4),
+  // Hands
+  mallet: call(P.mallet, 0.2, -21, 5), saw: call(P.saw, 1.9, -25, 3), plank: call(P.plank, 0.4, -21, 3),
+  // What has torn, and what gives way
+  tear_hum: run(P.tearHum, P.PIECE_S, -17, 2), tear_crack: { ...call(P.tearCrack, 1.1, -21, 4), prio: 2 }, tear_open: def(P.tearOpen, 3.7, -12.5, 5), tear_shut: def(P.tearShut, 2.7, -13, 5), portal_air: run(P.portalAir, P.PIECE_S, -23, 2), portal_glass: call(P.portalGlass, 1.4, -31, 4), gate_breaks: def(P.gateBreaks, 4.4, -11.5, 5),
+  // Who lives there, and the land itself
+  dog_far: call(P.dogFar, 1.7, -22, 5), children: call(P.children, 2, -24.5, 4), talk: call(P.talk, 3, -25.5, 4), flag: call(P.flag, 1.1, -26, 4), goat_bell: call(P.goatBell, 1.9, -27, 3), forge_far: call(P.forgeFar, 2.6, -24, 3),
+  ground_breath: call(P.groundBreath, 5.4, -22, 2), great_creak: call(P.greatCreak, 3.7, -23, 3), pass_moan: run(P.passMoan, P.PIECE_S, -26, 2),
 } as const satisfies Record<string, SoundDef>;
 export type FrontSound = keyof typeof FRONT_BANK;
 export const FRONT_SOUNDS = Object.keys(FRONT_BANK) as FrontSound[];
