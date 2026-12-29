@@ -20,7 +20,8 @@ const reach = (x: number, z: number): boolean => {
   for (let t = 0; t <= d; t += 3) { const k = t / Math.max(1, d), a = q.x + (x - q.x) * k, b = q.z + (z - q.z) * k; if (waterAt(a, b) || contSlope(a, b, 2) > 0.62) return false; }
   return true;
 };
-const places = [...FRONT_PLAN.nodes.map((n) => ({ x: n.x, z: n.z, r: n.r + 8 })), ...FRONT_PLAN.nodes.flatMap((n) => [...n.camps.map((c) => ({ x: c.x, z: c.z, r: c.r + 4 })), { x: n.yard.x, z: n.yard.z, r: 18 }]), { ...FRONT_PLAN.portal, r: 24 }];
+// Nothing behind the portal: the camp's wall stands between it and whoever is sent for his first iron, and the arrow would lead him into that wall.
+const places = [{ x: FRONT_PLAN.portal.x, z: FRONT_PLAN.portal.z, r: 75 }, ...FRONT_PLAN.nodes.map((n) => ({ x: n.x, z: n.z, r: n.r + 8 })), ...FRONT_PLAN.nodes.flatMap((n) => [...n.camps.map((c) => ({ x: c.x, z: c.z, r: c.r + 4 })), { x: n.yard.x, z: n.yard.z, r: 18 }]), { ...FRONT_PLAN.portal, r: 24 }];
 const free = (x: number, z: number): boolean => regionAt(x, z) !== null && !waterAt(x, z) && contSlope(x, z, 2) < 0.5 && contRoadDistance(x, z) > 4 && places.every((p) => Math.hypot(p.x - x, p.z - z) > p.r) && reach(x, z);
 const steep = (x: number, z: number): number => { let m = 0; for (let a = 0; a < 8; a++) m = Math.max(m, contSlope(x + Math.sin(a * 0.785) * 8, z + Math.cos(a * 0.785) * 8, 3)); return m; };
 const likes = (family: string, x: number, z: number): number => {

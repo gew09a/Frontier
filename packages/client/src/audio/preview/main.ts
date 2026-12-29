@@ -9,12 +9,14 @@ import { measure, SR, toDb, type Measure } from '../dsp.ts';
 import { createGraph } from '../graph.ts';
 import { createMixer, type Mixer } from '../mixer.ts';
 import { createWorldAudio } from '../world.ts';
+import { WAR_SCENE_S, warBench } from '../frontline/bench.ts';
 
 /**
  * Dev-only audio bench. Renders through the real mixer on an OfflineAudioContext, measures and draws.
  *   ?mode=bank[&names=slam,crit]   every sound alone, waveform over spectrogram
  *   ?mode=mix                      ten different hits on the same instant, twice, over ambience and casts
  *   ?mode=fight[&fx=brawl]         a scripted fight from the VFX preview, through the real event mapping
+ *   ?world=frontline&mode=war&scene=wave[&fight=1]   the war of the second world (frontline/bench.ts); what comes out lies in __pcm
  * Add &master=1 to measure without the default 80 % master.
  */
 const q = new URLSearchParams(location.search);
@@ -161,6 +163,19 @@ async function fight(): Promise<void> {
   judge(out, voices);
 }
 
+async function war(): Promise<void> {
+  const name = q.get('scene') ?? 'wave'; let voices = 0;
+  const out = await render(WAR_SCENE_S(name), (ctx) => {
+    const rnd = mulberry32(5), graph = createGraph(ctx), m = createMixer(graph, offlineTake(ctx, rnd), rnd), camera = new THREE.PerspectiveCamera();
+    graph.setLevels(MASTER, 1);
+    const bench = warBench(name, m, { fight: q.has('fight'), random: rnd, duck: (a, s) => { graph.duck(a, s); } });
+    report.heard = bench.heard;
+    return (t, dt) => { m.listen(bench.me.x, bench.me.y + 1, bench.me.z, camera); bench.step(t, dt); voices = Math.max(voices, m.voices); };
+  });
+  judge(out, voices);
+  Object.assign(window, { __pcm: [0, 1].map((c) => { const d = out.getChannelData(c), b = new Int16Array(d.length); for (let i = 0; i < d.length; i++) b[i] = Math.round(Math.max(-1, Math.min(1, d[i]!)) * 32767); let s = ''; const u = new Uint8Array(b.buffer); for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); }) });
+}
+
 const mode = q.get('mode') ?? 'bank';
-await (mode === 'mix' ? mix() : mode === 'fight' ? fight() : bank());
+await (mode === 'mix' ? mix() : mode === 'war' ? war() : mode === 'fight' ? fight() : bank());
 Object.assign(window, { __preview: report, __ready: true });

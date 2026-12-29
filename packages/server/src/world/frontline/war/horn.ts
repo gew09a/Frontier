@@ -2,6 +2,7 @@ import { HORN, hornAnswers, linksOf, nodeOf, pointsFrom, route, type NodeId, typ
 import { createNpc, type NpcEntity, type PlayerEntity } from '../../../sim/entities.ts';
 import { addEntity, emitAt, removeEntity } from '../../../sim/zone.ts';
 import { nameOfPerson } from '../../settlements/people.ts';
+import { insideOf } from '../playing.ts';
 import { act } from './run.ts';
 import { freshSoldier, walk } from './soldiers.ts';
 import { giveRole, nearestTo, selfOf, type FrontWar, type Soldier, type Squad } from './state.ts';
@@ -74,7 +75,10 @@ export function tendSquads(f: FrontWar): void {
     for (const m of s.men) if (!zone.npcs.has(m)) { s.men.delete(m); f.soldiers.delete(m); }
     if (s.men.size === 0) { f.squads.delete(id); if (p) { say(p, s.home ? 'Yours are home.' : 'None of them is left.', s.home ? 'info' : 'error'); tellSquad(f, p, null); } continue; }
     if (!s.home) {
-      if (!p || p.state === 'dead') { s.aloneAt ??= now; if (!p || now - s.aloneAt > ALONE_MS) turnBack(f, s); }
+      const inside = p ? null : insideOf(zone, id);
+      // Through a door they do not follow. They stand before it until he comes out or their time is up.
+      if (inside) { s.aloneAt = null; if (now >= s.until) { say(inside.p, 'Their time is up. They are needed at home.'); turnBack(f, s); } }
+      else if (!p || p.state === 'dead') { s.aloneAt ??= now; if (!p || now - s.aloneAt > ALONE_MS) turnBack(f, s); }
       else {
         s.aloneAt = null;
         const last = s.trail.at(-1)!; if (Math.hypot(last.x - p.move.x, last.z - p.move.z) > STEP_M) { s.trail.push({ x: p.move.x, z: p.move.z }); if (s.trail.length > KEPT) { s.trail.shift(); s.gone++; } }

@@ -2,6 +2,7 @@ import { ABBEY_BANK } from './abbeyBank.ts';
 import { BEAST_BANK } from './beasts.ts';
 import { MONSTER_BANK } from './bestiary.ts';
 import { finish, seamless, track, type Track } from './dsp.ts';
+import { FRONT_BANK } from './frontline/bank.ts';
 import * as B from './recipes/bow.ts';
 import * as E from './recipes/enemy.ts';
 import * as I from './recipes/hall.ts';
@@ -112,7 +113,7 @@ export const BANK = {
   wind: def(W.windLoop, 9, -30, 1, { takes: 1, loop: 1.2, bus: 'ambience' }), volcano: def(W.volcanoLoop, 11, -25, 1, { takes: 1, loop: 1.5, bus: 'ambience' }),
   ...BEAST_BANK,
   ...MONSTER_BANK,
-  ...ABBEY_BANK, ...WEATHER_BANK,
+  ...ABBEY_BANK, ...WEATHER_BANK, ...FRONT_BANK,
 } as const satisfies Record<string, SoundDef>;
 
 export type SoundName = keyof typeof BANK;

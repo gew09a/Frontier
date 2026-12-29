@@ -1,3 +1,4 @@
+import { AT_HOME } from '@frontier/shared';
 import type { CreateModule, GameModule } from '../contracts.ts';
 import { useDirector } from '../render/vfx/director.ts';
 import { sunkNow } from '../render/env/sunk.ts';
@@ -5,6 +6,7 @@ import { createCombatAudio } from './combat.ts';
 import { createDoingSounds } from './doings.ts';
 import { createGraph, type Graph } from './graph.ts';
 import { createEventSounds } from './events.ts';
+import { createFrontAudio } from './frontline/index.ts';
 import { createLibrary } from './library.ts';
 import { createMixer } from './mixer.ts';
 import { createWorldAudio } from './world.ts';
@@ -33,6 +35,8 @@ export const createAudio: CreateModule = (ctx) => {
   const { director, done } = useDirector(ctx);
   const combat = createCombatAudio(ctx, mix, graph, director);
   const world = createWorldAudio(ctx, mix), events = createEventSounds(ctx, mix), doings = createDoingSounds(ctx, mix);
+  // The war of the second world (docs/FRONTLINE.md). In the first there is none of it.
+  const front = AT_HOME ? null : createFrontAudio(ctx, mix, { warm: (name) => { library.take(name); }, duck: (amount, seconds) => { graph.duck(amount, seconds); } });
 
   const wake = (): void => { if (context.state === 'suspended') void context.resume().catch(() => {}); };
   const gestures = ['pointerdown', 'keydown', 'touchend'] as const;
@@ -51,10 +55,11 @@ export const createAudio: CreateModule = (ctx) => {
       world.update(dt);
       events.update(dt);
       doings.update(dt);
+      front?.update(dt);
     },
     dispose() {
       for (const g of gestures) window.removeEventListener(g, wake, { capture: true });
-      combat.dispose(); world.dispose(); doings.dispose(); done(); library.dispose();
+      combat.dispose(); world.dispose(); doings.dispose(); front?.dispose(); done(); library.dispose();
       void context.close().catch(() => {});
     },
   };

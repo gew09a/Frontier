@@ -13,3 +13,5 @@
 @media (max-height: 1000px) { .acct__side:has(.class-card) .worlds__line { display: none; } }
 .entry .worlds .worlds__one:hover { background: linear-gradient(#352c3cee, #221c28ee); }
 .entry .worlds .worlds__one--frontline:hover { background: linear-gradient(#40291fee, #251819ee); }
+/* Behind the form of the second world stands the same valley: the home they have lost, on its last evening. Only until one is in the world. */
+:root[data-world=frontline]:has(.acct, .entry) #view { filter: sepia(.75) saturate(1.7) hue-rotate(-22deg) brightness(.6) contrast(1.2); }
