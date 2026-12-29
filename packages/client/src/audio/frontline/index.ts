@@ -31,7 +31,7 @@ export interface Stage {
 }
 
 /** Quieter than this it would only take somebody's voice away. */
-const FAINT = 0.025;
+const FAINT = 0.025, AWAY_S = 2;
 /** A blow of the horn, until somebody could answer it. */
 const HORN_S = 2.7;
 /** Bell of a village: strokes, and seconds between them, in haste and at the end of his strength. */
@@ -42,7 +42,7 @@ const LOW = [1, 0, 0, 0.6, 1, 0, 0.5, 0] as const, HIGH = [0, 0.5, 0.7, 0, 0, 0.
 
 export function createFrontAudio(ctx: GameContext, mix: Mixer, o: { /** Have it made. */ warm(name: SoundName): void; duck(amount: number, seconds: number): void; random?: () => number; /** Client ms, as state.front counts them. */ wall?: () => number }): FrontAudio {
   const { state, bus } = ctx, random = o.random ?? Math.random, wall = o.wall ?? ((): number => performance.now());
-  let clock = 0, warmed = false, was: FrontView | null = null, queue: { at: number; run: () => void }[] = [];
+  let clock = 0, last: number | null = null, warmed = false, was: FrontView | null = null, queue: { at: number; run: () => void }[] = [];
   const ears = { x: 0, y: 0, z: 0 }, waveAt = new Map<NodeId, number>();
   /** The drums of whoever comes for a banner: which one, and the next beat. */
   let beat = 0, beatAt = 0, drummed: NodeId | null = null, rungUntil = 0;
@@ -147,8 +147,10 @@ export function createFrontAudio(ctx: GameContext, mix: Mixer, o: { /** Have it 
   ];
 
   return {
-    update(dt) {
-      clock += dt;
+    update() {
+      // By the clock on the wall, not by frames: those are cut short when a machine is slow, and then a bell would ring in treacle. Whoever comes back to
+      // this page after a while does not get all he has missed in one clap.
+      const t = wall(), gone = Math.max(0, t - (last ?? t)) / 1000; last = t; clock += gone; if (gone > AWAY_S) queue = [];
       const { me, front: f } = state;
       // Under the ground, in a hall, nobody hears a word of it.
       if (!me || !f || state.zone !== 'continent') { was = null; ward = null; queue = []; drummed = null; return; }
@@ -157,7 +159,6 @@ export function createFrontAudio(ctx: GameContext, mix: Mixer, o: { /** Have it 
       if (f !== was) { if (was) for (const c of cuesOf(was, f)) heard(c, was, f); was = f; }
       if (queue.length) { const due = queue.filter((q) => q.at <= clock); if (due.length) { queue = queue.filter((q) => q.at > clock); for (const q of due) q.run(); } }
       if (clock >= wardLook) { wardLook = clock + 1; for (const e of state.entities.values()) if (e.def === 'hung_ward') { ward = { x: e.x, z: e.z }; break; } }
-      const t = wall();
       drums(f, t);
       road.update(f, t);
       hands.update(f);
