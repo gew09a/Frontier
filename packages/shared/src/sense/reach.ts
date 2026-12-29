@@ -414,7 +414,7 @@ export const REACH: Readonly<Partial<Record<StructureKind, readonly [left: numbe
   vhar_mast: [-0.95, 0.99, -0.98, 0.95],
   vhar_post: [-0.63, 0.7, -0.68, 0.63],
   vhar_seat: [-7.15, 7.22, -6.99, 6.78],
-  vhar_tower: [-2.15, 2.15, -2.14, 2.14],
+  vhar_tower: [-2.55, 2.56, -2.58, 2.58],
   vhar_wall: [-2.62, 2.62, -1.29, 1.68],
   wagon_house: [-2.01, 2.01, -2.55, 4.01],
   waiting_sail: [-4.17, 4.17, -3.5, 3.5],

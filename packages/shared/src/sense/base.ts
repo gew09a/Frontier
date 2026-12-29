@@ -600,6 +600,7 @@ export const BASE: Readonly<Partial<Record<StructureKind, readonly [number, numb
   vhar_mast: [-0.92, 0.9, -0.93, 0.97],
   vhar_post: [-0.65, 0.7, -0.66, 0.63],
   vhar_seat: [-6.25, 6.28, -6.12, 6.78],
+  vhar_tower: [-1.93, 1.91, -1.92, 1.93],
   vhar_wall: [-2.1, 2.1, -1.3, 0],
   wagon_house: [-1.8, 1.8, -1.51, 1.52],
   waiting_sail: [-3.56, 3.57, -2.16, 2.16],
