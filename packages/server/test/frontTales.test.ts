@@ -10,7 +10,7 @@ import type { FrontWar } from '../src/world/frontline/war/state.ts';
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
 const load = async () => ({
   s: await import('@frontier/shared'), f: await import('@frontier/shared/frontline'), land: await import('../src/world/land.ts'), world: await import('../src/sim/world.ts'), tele: await import('../src/sim/teleport.ts'), death: await import('../src/sim/combat/death.ts'),
-  inter: await import('../src/world/interact.ts'), talk: await import('../src/world/vale/talk.ts'), tales: await import('../src/world/vale/tales.ts'), gather: await import('../src/world/crafts/gather.ts'), halls: await import('../src/world/frontline/halls/state.ts'), part: await import('../src/world/frontline/halls/part.ts'), st: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), dev: await import('../src/dev/frontCommands.ts'), made: await import('../src/world/crafts/make.ts'), ent: await import('../src/sim/entities.ts'), zone: await import('../src/sim/zone.ts'),
+  inter: await import('../src/world/interact.ts'), talk: await import('../src/world/vale/talk.ts'), tales: await import('../src/world/vale/tales.ts'), gather: await import('../src/world/crafts/gather.ts'), halls: await import('../src/world/frontline/halls/state.ts'), part: await import('../src/world/frontline/halls/part.ts'), st: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), dev: await import('../src/dev/frontCommands.ts'), made: await import('../src/world/crafts/make.ts'), trouble: await import('../src/world/frontline/incidents/state.ts'), begin: await import('../src/world/frontline/incidents/run.ts'), ent: await import('../src/sim/entities.ts'), zone: await import('../src/sim/zone.ts'),
 });
 let m: Awaited<ReturnType<typeof load>>;
 beforeAll(async () => { m = await load(); m.land.installRealLand(); }, 120_000);
@@ -45,6 +45,9 @@ function setStage(g: Game, t: TaleDef): void {
   if (open.includes('peace') && !open.includes('front')) { const n = g.f.war.nodes[id]; n.phase = 'pacified'; n.calmSince = -1e9; }
   if (board) { const n = g.f.war.nodes[want]; n.plots = { ...n.plots, board: 1 }; }
   if (board?.work === 'load' && g.f.war.nodes[id].loading) g.f.war.nodes[id].loading!.from = want;
+  // Only what the board is about has begun, and nothing by itself.
+  const h = m.trouble.troubleIn(g.zone)!; for (const o of [...h.q.list]) m.begin.doTrouble(h, { t: 'end', id: o.id }); h.q = { ...h.q, nextAt: 1e15, rest: {} };
+  if (board?.wild) m.begin.doTrouble(h, { t: 'open', kind: board.work as 'rift', place: board.wild, stage: 0, by: 'master' });
   // A hall is what it has to be for this, and what lies beside it is ours.
   const hall = t.goals.find((q) => q.t === 'war' && q.act === 'hall'); if (hall?.t === 'war') { const h = m.halls.hallsIn(g.zone)!; m.part.takeHalls(h, { ...m.f.newHalls(m.f.HALLS), ...(board?.work === 'quiet' ? { [hall.hall!]: { ...m.f.newHalls(m.f.HALLS)[hall.hall!]!, brokenAt: 0 } } : {}) }, []); if (!['front', 'peace'].includes(stand(hall.node!))) node(g, hall.node!, 'phase', 'front'); }
   if (board?.work === 'column' || board?.work === 'raid') { const l = m.f.linksOf(g.f.plan, id).find((o) => g.f.war.nodes[o.to].phase === 'enemy') ?? m.f.linksOf(g.f.plan, id)[0]!; g.f.war.convoys = [{ id: 9000 + g.f.war.ids++, kind: 'warband', ours: false, from: l.to, to: id, via: [id], at: 40, mps: 0.1, count: 6, load: {}, halted: false, way: l.way, length: l.length, guard: 0, ambush: null, hurt: 0, hostile: board.work === 'raid' }]; }
@@ -77,6 +80,7 @@ function reach(g: Game, t: TaleDef, goal: TaleGoal, i: number): void {
     case 'war': {
       const id = goal.node ?? t.front!.node, helped = () => { m.st.lendHand(g.f, id, [g.p]); };
       if (goal.act === 'hall') { for (const fn of m.halls.ON_HALL) fn(g.zone, g.p, goal.hall!, 0); break; }
+      if (goal.act === 'trouble') { const h = m.trouble.troubleIn(g.zone)!, o = h.q.list.find((x) => x.place === goal.wild)!; for (const fn of m.trouble.ON_TROUBLE) fn(g.zone, g.p, o.kind, o.stage, o.place); m.begin.doTrouble(h, { t: 'end', id: o.id }); break; }
       if (goal.act === 'made') { for (const fn of m.made.ON_MADE) fn(g.zone, g.p); break; }
       if (goal.act === 'load') { for (let n = 0; n < goal.count; n++) for (const fn of m.run.ON_DEED) fn(g.zone, g.p, 'load', g.f.war.nodes[id].loading?.from ?? null); break; }
       helped();

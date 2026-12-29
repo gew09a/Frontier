@@ -14,9 +14,10 @@ export type WarAct =
   /** A hand with the loading, a wagon walked home, raiders or a warband beaten, soldiers stopped who were to hold a place of theirs. */ | 'load' | 'walk' | 'raid' | 'stop'
   /** The first tents stand; that building stands. */ | 'ours' | 'plot'
   /** A hall cleared to its end (halls/): `hall` says which. */ | 'hall'
+  /** Trouble behind the lines ended, a tear, a den, a ruin (incidents/): `wild` says where. */ | 'trouble'
   /** Something made at a bench, and kept. */ | 'made'
   /** By hand at a building ground there; something brought for its stores or its soldiers. */ | 'build' | 'give';
-export interface WarGoal { t: 'war'; act: WarAct; /** Only what happens from now on: what others have done before is no help. */ fresh?: true; /** There. Left out: wherever. */ node?: NodeId; plot?: PlotKind; hall?: string }
+export interface WarGoal { t: 'war'; act: WarAct; /** Only what happens from now on: what others have done before is no help. */ fresh?: true; /** There. Left out: wherever. */ node?: NodeId; plot?: PlotKind; hall?: string; wild?: string }
 
 export interface FrontTerms {
   /** Whose fortunes open and close it. */
