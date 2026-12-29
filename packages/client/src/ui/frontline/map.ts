@@ -1,5 +1,5 @@
 import { CONTINENT_BOUNDS as B, REGION_IDS, regionAt, type RegionId } from '@frontier/shared';
-import { FRONT_PLAN, TIER_WORDS, isSeat, landAt, landOf, nodeOf, tierOf, type LandDef, type LandId, type NodeId, helpFor } from '@frontier/shared/frontline';
+import { FRONT_PLAN, HALLS, TIER_WORDS, isSeat, landAt, landOf, nodeOf, tierOf, type LandDef, type LandId, type NodeId, helpFor } from '@frontier/shared/frontline';
 import { div, h, keepFocusOut } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import type { FrontView, NodeNow } from '../../contracts.ts';
@@ -18,6 +18,8 @@ export interface FrontLayer {
 /** Px per metre below which one sees lands, however many there are. */
 const AFAR = 0.135;
 const NS = 'http://www.w3.org/2000/svg';
+/** Metres to the right of a node within which a hall's sign would lie on its name: then the name stands on the left. */
+const CROWDS_X = 330, CROWDS_Z = 70;
 const SIZE: readonly number[] = [30, 24, 25, 26, 34];
 const icon = (id: NodeId, ours: boolean, staging: boolean, fight: boolean): string => iconClass('mk', fight ? 'march' : ours ? 'free_fort' : staging ? 'grow' : isSeat(nodeOf(FRONT_PLAN, id)) ? 'host_stronghold' : 'host_fort');
 
@@ -28,9 +30,9 @@ export function createFrontLayer(ui: Ui, sheet: HTMLElement, before: Element, pi
   // Every road takes the colour of whoever has both its ends; where one side meets the other the front runs.
   const roads = FRONT_PLAN.ways.map((w) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', `M${w.points.map(([x, z]) => `${Math.round(x)} ${Math.round(z)}`).join('L')}`); e.setAttribute('vector-effect', 'non-scaling-stroke'); svg.appendChild(e); return { w, e, cls: '' }; });
   const marks = FRONT_PLAN.nodes.map((d) => {
-    const el = h('button', 'land__mark land__node', pins, { type: 'button', tabindex: '-1', 'aria-label': d.name }), size = SIZE[d.ring]!, art = div('land__art', el), name = div('land__site', el, d.name), sub = div('land__now', el);
+    const el = h('button', 'land__mark land__node', pins, { type: 'button', tabindex: '-1', 'aria-label': d.name }), size = SIZE[d.ring]!, art = div('land__art', el), name = div('land__site', el, d.name), sub = div('land__now', el), left = HALLS.some((o) => o.at.x > d.x && o.at.x - d.x < CROWDS_X && Math.abs(o.at.z - d.z) < CROWDS_Z);
     keepFocusOut(el);
-    art.style.cssText = `width:${size}px;height:${size}px;margin:${-size / 2}px`; name.style.left = sub.style.left = `${size / 2 + 3}px`;
+    art.style.cssText = `width:${size}px;height:${size}px;margin:${-size / 2}px`; for (const o of [name, sub]) { o.style[left ? 'right' : 'left'] = `${size / 2 + 3}px`; if (left) o.style.left = 'auto'; }
     el.addEventListener('pointerenter', () => { tell(d.id); }); el.addEventListener('pointerleave', () => { tell(null); });
     return { d, el, art, sub, key: '' };
   });
@@ -98,16 +100,18 @@ export function createFrontLayer(ui: Ui, sheet: HTMLElement, before: Element, pi
 const NAME_X = 560, NAME_Z = 95;
 /** A country that is called like its main place is named by that. */
 export const namedByNode = (name: string): boolean => FRONT_PLAN.nodes.some((n) => n.name === name);
-/** Where the name of a country is written: in the middle of it, or as little above or below as it takes to leave the names of the nodes readable. */
+/** Everything on the map that has a name of its own. */
+const NAMED: readonly { readonly x: number; readonly z: number }[] = [...FRONT_PLAN.nodes, ...HALLS.map((o) => o.at)];
+/** Where the name of a country is written: in the middle of it, or as little above or below as it takes to leave the names of nodes and halls readable. */
 export function clearOfNodes(id: RegionId, x: number, z: number): number {
-  const free = (at: number): boolean => regionAt(x, at) === id && FRONT_PLAN.nodes.every((n) => Math.abs(n.x - x) > NAME_X || Math.abs(n.z - at) > NAME_Z);
+  const free = (at: number): boolean => regionAt(x, at) === id && NAMED.every((n) => Math.abs(n.x - x) > NAME_X || Math.abs(n.z - at) > NAME_Z);
   for (let by = 0; by <= 420; by += 30) for (const at of [z - by, z + by]) if (free(at)) return at;
   return z;
 }
 
 const MODE_WORDS = { far: 'Nobody of ours has been there', war: 'At war', rest: 'Ours, and quiet' } as const;
 /** Beside the map: the land one looks at, how awake they are there and how each place stands; who is on the road in it; then the other lands, a line each. */
-export function drawFront(ui: Ui, into: HTMLElement, at: LandId, look: (x: number, z: number) => void, goTo: (land: LandId) => void): void {
+export function drawFront(ui: Ui, into: HTMLElement, at: LandId, look: (x: number, z: number) => void, goTo: (land: LandId) => void, /** What else belongs to this land, after its places. */ also?: () => void): void {
   const f = ui.g.state.front, now = performance.now(), l = FRONT_PLAN.lands.find((o) => o.id === at), s = f?.lands.find((o) => o.id === at);
   if (!f || !l || !s) return;
   const row = (cls: string, art: string, head: string, sub: string, go: () => void): void => { const b = h('button', `mp__row land__row ${cls}`, into, { type: 'button' }); keepFocusOut(b); div(`mp__icon ${art}`, b); const t = div('', b); div('mp__name', t, head); div('mp__sub', t, sub); b.addEventListener('click', go); };
@@ -124,6 +128,7 @@ export function drawFront(ui: Ui, into: HTMLElement, at: LandId, look: (x: numbe
     h('h3', 'mp__h', into, { text: 'Its places' });
     for (const d of l.nodes) { const n = f.nodes.get(d.id); if (n) row(`war__row ${isOurs(n) ? 'is-free' : ''}`, icon(d.id, isOurs(n), n.phase === 'staging', !!n.fight), d.name, standing(f, n, now), () => { look(d.x, d.z); }); }
   }
+  also?.();
   const more = FRONT_PLAN.lands.filter((o) => o !== l);
   if (more.length) h('h3', 'mp__h', into, { text: 'Other lands' });
   for (const o of more) { const q = f.lands.find((e) => e.id === o.id); if (!q) continue; const ours = o.nodes.filter((d) => { const n = f.nodes.get(d.id); return n && isOurs(n); }).length; row(`war__row ${q.mode === 'rest' ? 'is-free' : ''}`, iconClass('mk', q.mode === 'rest' ? 'free_fort' : q.mode === 'war' ? 'march' : 'host_stronghold'), o.name, q.mode === 'war' ? `At war. ${ours} of ${o.nodes.length} places ours` : MODE_WORDS[q.mode], () => { goTo(o.id); }); }

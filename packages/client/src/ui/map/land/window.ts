@@ -185,7 +185,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     band.textContent = r && AT_HOME ? `Levels ${r.levels[0]} to ${r.levels[1]}` : ''; band.className = `land__band ${r ? `con-${consider(r.levels[0], level)}` : ''}`;
     blurb.textContent = !r ? 'Nobody has charted it, and few who tried came back to say why.' : known ? r.blurb : 'You have not been there. The paper is blank, and whoever sold it to you was honest about that.';
     list.replaceChildren();
-    if (land) { title.textContent = land.name; band.textContent = hovered ? REGIONS[hovered].name : ''; band.className = 'land__band'; blurb.textContent = state.front?.lands.find((l) => l.id === land.id)?.mode === 'far' ? 'Whoever drew this part had not been there either.' : land.blurb; drawTroubles(ui, list, goThere); drawHalls(ui, list, land.id, goThere); drawFront(ui, list, land.id, goThere, goLand); }
+    if (land) { title.textContent = land.name; band.textContent = hovered ? REGIONS[hovered].name : ''; band.className = 'land__band'; blurb.textContent = state.front?.lands.find((l) => l.id === land.id)?.mode === 'far' ? 'Whoever drew this part had not been there either.' : land.blurb; drawTroubles(ui, list, goThere); drawFront(ui, list, land.id, goThere, goLand, () => { drawHalls(ui, list, land.id, goThere); }); }
     if (!r || !known) return;
     const here = towns.list(r.id);
     if (here.length) h('h3', 'mp__h', list, { text: 'Settlements' });

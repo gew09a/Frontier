@@ -25,7 +25,7 @@ export const lifeNow = (w: Pick<WireHall, 'broken'>): 0 | 1 => (w.broken ? 1 : 0
 export function hallBoard(plan: FrontPlan, w: WireHall, left = w.cold ?? 0): { name: string; line: string; bar: number | null } {
   const h = hallById(w.id)!, s = SAID[h.gift];
   if (w.broken) return { name: h.name, line: 'It was theirs. Now somebody else is in there', bar: null };
-  const count = `${w.done} of ${w.of} clears to break it for good`;
+  const count = w.done ? `Cleared ${w.done} of ${w.of} times: then it is broken for good` : `Clear it ${w.of === 2 ? 'twice' : `${w.of} times`}, and it is broken for good`;
   return { name: h.name, line: left > 0 ? `${s.cold}, for ${forHow(left)}. ${count}` : `${s.does(servedBy(plan, h))}. ${count}`, bar: w.done / w.of };
 }
 /** What a place of theirs has of the halls just now, for whoever wonders why there are so many of them. Null: nothing. */
