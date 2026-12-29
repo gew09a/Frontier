@@ -276,6 +276,8 @@ A **land** has nodes, ways, wilds, a people, countries, and gates: ways whose ot
 | Walls, men, sally, watch fire, gates, fire | server `part.ts` |
 | Who is about on their ground: rounds, roads, workplaces by rule (`rounds.ts`) | server `traffic.ts` |
 | Dogs after whoever has been noticed | server `hunt.ts` |
+| Now and then a handful of theirs comes out of the gate at our post, where somebody sees it | server `raids.ts` |
+| What lies about where people work, and the fires on the rises; theirs or ours, by who has the place | `spots.ts` |
 | Ours: a line never quite finished towards ground that is not ours, a post 96 m before each gate of theirs, our people on our ground | `ours.ts` on both sides |
 
 - **Where it runs.** Behind the places next to the portal, whoever has them (`outside`), and from then on behind every place we take. Theirs against what is ours; nobody has to hold rock and water.
