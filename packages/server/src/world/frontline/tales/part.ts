@@ -1,5 +1,6 @@
 import { CELL_M, INVENTORY_SIZE, PEOPLE, TALES, contSlope, enderOf, goalCountOf, resolveCollisions, taleGifts, wildGround } from '@frontier/shared';
 import { CAMP_FOLK, COUNTER, FRONT_MATERIALS, FRONT_PEOPLE, FRONT_PLAN, OLD_ONES, RARES, forgeSpot, frontNow, isOver, isThere, nodeOf, shownBy, spotOf, tellFront, whyNoCamp, wireConvoys, type NodeId } from '@frontier/shared/frontline';
+import { CRAFT_NODES, isGrown, nextToMake, shortOf } from '@frontier/shared/crafts';
 import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';
 import { addLife, stir, type CellFigure } from '../../../sim/regions.ts';
 import type { Zone } from '../../../sim/zone.ts';
@@ -91,6 +92,14 @@ const isMarked = (p: PlayerEntity): boolean => p.inv.bag.some((o) => o.mark) || 
 // The old beasts are somewhere else every hour, and whoever is sent after one is told where.
 NOW_AT.push((zone, g) => { const at = zone.front && g.t === 'kill' && g.enemies.length === 1 ? whereOld(zone, g.enemies[0]!) : null; return at && { x: at.x, z: at.z, r: LAIR_M }; });
 const LAIR_M = 24;
+// Whoever is to make something and is short of the stuff: to where it lies, and not to a bench that can do nothing for him.
+NOW_AT.push((zone, g, from, p) => {
+  if (!zone.front || g.t !== 'war' || g.act !== 'made' || g.plot || !p) return null;
+  const n = nextToMake(p.classId, p.inv.gear, p.inv.bag, p.inv.goods, g.only), short = n && shortOf(n); if (!short) return null;
+  if (HIDES.includes(short.id)) return herdFor([short.id], from.x, from.z, 0);
+  const far = (o: { x: number; z: number }): number => Math.hypot(o.x - from.x, o.z - from.z), now = Date.now(), at = CRAFT_NODES.filter((q) => q.material.id === short.id && isGrown(p.crafts, q.id, now)).sort((a, b) => far(a) - far(b))[0];
+  return at ? { x: Math.round(at.x), z: Math.round(at.z), r: 2.5 } : null;
+});
 // A bed out there: where one stands if that will do, or else the nearest spot that will, further out.
 NOW_AT.push((zone, g, from) => {
   if (!zone.front || g.t !== 'war' || g.act !== 'did' || g.what !== 'own_camp') return null;
