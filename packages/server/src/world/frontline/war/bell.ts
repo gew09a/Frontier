@@ -1,5 +1,5 @@
 import { FOOTPRINTS } from '@frontier/shared';
-import type { NodeLayout } from '@frontier/shared/frontline';
+import { nodeOf, type NodeLayout } from '@frontier/shared/frontline';
 import { requestState } from '../../../sim/ai/types.ts';
 import { createNpc, type EnemyEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity } from '../../../sim/zone.ts';
@@ -33,7 +33,7 @@ const send = (e: EnemyEntity, to: { x: number; z: number }): void => { e.march =
 export function bellRings(f: FrontWar, s: Site): void {
   const { zone } = f, ready = s.wire.phase === 'enemy' ? s.wire.rdy ?? 0 : -1, was = wasAt.get(s) ?? ready;
   wasAt.set(s, ready);
-  if (ready <= was || was < 0 || !s.layout || nearestTo(zone, s.layout.things[0]?.x ?? 0, s.layout.things[0]?.z ?? 0) > SEEN_M) return;
+  if (ready <= was || was < 0 || !s.layout || nearestTo(zone, nodeOf(f.plan, s.id).x, nodeOf(f.plan, s.id).z) > Math.max(SEEN_M, nodeOf(f.plan, s.id).r)) return;
   const w = of(f), seen = new Set<number>();
   for (const e of zone.enemies.values()) {
     const q = frontSpawn(e.slot?.spawn); if (q?.front !== s.id) continue;

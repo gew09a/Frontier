@@ -12,8 +12,8 @@ import { isCut } from '../war/step.ts';
  */
 const MIN = 60_000;
 export const ROUSE = {
-  /** Alert of the place from which on the bell rings: a camp that has fallen is worth three, a man a quarter. From `holds` on, or with us next door, they send for soldiers. */
-  warnAt: 2.5, holds: 12,
+  /** Alert of the place from which on the bell rings: a camp that has fallen is worth one and a half with all its men. From `holds` on, or with us next door, they send for soldiers. */
+  warnAt: 1, holds: 6,
   /** So long awake before the next party sets out, by ring, and how many it is: men of its own force who march in and are soldiers from now on. */
   heldAfter: [0, 14 * MIN, 5 * MIN, 4 * MIN, 3 * MIN], besiegedAfter: [0, 90 * MIN, 60 * MIN, 45 * MIN, 30 * MIN], party: [0, 10, 12, 15, 20],
   /** Whoever sends keeps so much of his own; a party that never came is missed after so long. */

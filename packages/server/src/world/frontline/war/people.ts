@@ -111,7 +111,12 @@ function sort(f: FrontWar, s: Site): Sorted {
   const town = streetsOf(d), siege = theirs ? s.wire.street : undefined;
   if (town && siege) s.streets.forEach((men, k) => {
     const st = k as 0 | 1 | 2, o = l.stages[st]; if (st < siege.won || !o) return; const g = ground(`st${k}`, siege.full[k]!, true, { x: o.x, z: o.z, r: 42 }, 2);
-    squads(men.map((up, i) => up && !(i === 0 && siege.boss[k])), g, 2000 + k * 100, (i, p, kind, group) => foe(stageKey(k, i), 'captain', i, kind, p.x, p.z, 2.5, group, { stage: st, ...about(p) }));
+    // The first squad one comes to stands at what decides it: behind the barricade and on the decks above it, round the beacon, round the bell (layouts/streets.ts).
+    const place = (key: string): number => { const [, corner, at] = key.split('.').map(Number); return at! * 10 + corner!; }, posts = l.foes.filter((q) => q.stage === st).sort((a, b) => place(a.key) - place(b.key)), low = g.sizes.length > 1 ? g.sizes[0]! : 0, most = g.sizes[1] ?? g.sizes[0] ?? 0;
+    squads(men.map((up, i) => up && !(i === 0 && siege.boss[k])), g, 2000 + k * 100, (i, p, kind, group) => {
+      const o = i >= low && i < low + most ? posts[i - low] : undefined;
+      if (o) foe(stageKey(k, i), 'captain', i, o.up !== undefined ? 'shot' : kind, o.x, o.z, o.up !== undefined ? 0 : 1.5, group, { stage: st, ...(o.up !== undefined ? { up: o.up } : {}) }); else foe(stageKey(k, i), 'captain', i, kind, p.x, p.z, 2.5, group, { stage: st, ...about(p) });
+    });
     if (siege.boss[k] && men[0]) officer(stageKey(k, 0), g.at(0, 0) ?? { x: o.x, z: o.z, yaw: o.yaw }, k, 2000 + k * 100, { stage: st });
   });
   if (theirs) s.quarters.forEach((men, i) => {

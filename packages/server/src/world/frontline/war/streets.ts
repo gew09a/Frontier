@@ -61,7 +61,7 @@ export function runForTheGate(f: FrontWar, s: Site, keys: readonly string[]): vo
 export function streetRoster(f: FrontWar, s: Site): string {
   const n = f.war.nodes[s.id], q = n.phase === 'enemy' ? n.siege : undefined;
   if (!q) { s.streets.length = 0; return ''; }
-  const t = townOf(s), seen = s.layout !== null && nearestTo(f.zone, nodeOf(f.plan, s.id).banner.x, nodeOf(f.plan, s.id).banner.z) < SEEN_M;
+  const t = townOf(s), seen = s.layout !== null && [nodeOf(f.plan, s.id).banner, ...s.layout.stages].some((o) => nearestTo(f.zone, o.x, o.z) < SEEN_M);
   q.stages.forEach((c, k) => {
     const men = Math.ceil(c.men), list = s.streets[k];
     if (!list || (!seen && !isBegun(q))) { s.streets[k] = Array.from({ length: men }, () => true); return; }
