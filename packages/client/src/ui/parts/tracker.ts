@@ -1,4 +1,4 @@
-import { CARRY_SPEED, siteName } from '@frontier/shared';
+import { AT_HOME, CARRY_SPEED, siteName } from '@frontier/shared';
 import { animate, div, flagOf, h, keepFocusOut, shownOf, textOf, type Writer } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { bearing, headingOf, metres } from '../logic/compass.ts';
@@ -158,7 +158,8 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
         r.shown(true);
         r.away(true);
         r.here(false);
-        r.far(`In ${countryOfTask(task)}`);
+        // The second world is one land under one's feet: what has no place there can be done wherever one likes.
+        r.far(AT_HOME ? `In ${countryOfTask(task)}` : 'Anywhere');
         if (r.of === task && !r.mine) continue;
         const fresh = r.id !== task.id;
         r.id = task.id; r.of = task; r.mine = false; r.carrying = carrying; r.by = r.mates = ''; r.at = undefined;
