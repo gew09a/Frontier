@@ -98,6 +98,14 @@ describe('a wagon that is lost', () => {
     // The others get away as soon as nobody sees them any more, and are his again.
     g.to(g.d('shore.0').x, g.d('shore.0').z); expect(g.until(() => thieves().length === 0, 30_000)).toBe(true);
   }, 120_000);
+  it('does not stand there for ever because one of them has been drawn away and lain down', () => {
+    const g = game(); g.ours('shore.1', { goods: { stone: 30 }, supplyAt: 0 }); g.ours('shore.0', { goods: {} }); const w = g.f.plan.ways.find((q) => q.a === 'shore.0' && q.b === 'shore.1')!, mid = w.points[Math.floor(w.points.length * 0.8)]!; g.to(mid[0], mid[1]);
+    expect(g.until(() => g.f.war.convoys.some((c) => c.kind === 'supply'), 20_000)).toBe(true); const c = () => g.f.war.convoys.find((o) => o.kind === 'supply')!, id = c().id; expect(g.until(() => g.f.carts.has(id), 60_000)).toBe(true);
+    c().ambush = { at: c().at, men: 1, from: 'shore.3', out: true }; c().guard = 0; for (const [k, s] of [...g.f.soldiers]) if (s.convoy === id) { g.f.soldiers.delete(k); m.z.removeEntity(g.zone, k); }
+    expect(g.until(() => [...g.f.foes.values()].some((r) => r.t === 'raid'), 5000)).toBe(true); const e = g.zone.enemies.get([...g.f.foes].find(([, r]) => r.t === 'raid')![0])!, at = m.f.whereIs(g.f.plan, c());
+    g.to(at.x + 72, at.z); g.step(2000); e.threat.entries.clear(); e.move.x = at.x + 24; e.move.z = at.z; e.home = { x: e.move.x, z: e.move.z }; e.ai.state = 'idle'; e.state = 'idle'; e.awakeUntil = 0;
+    g.step(15_000); expect(Math.hypot(e.move.x - at.x, e.move.z - at.z)).toBeLessThan(11);
+  }, 60_000);
 });
 
 describe('the ward in the gate of a main place', () => {

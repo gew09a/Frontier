@@ -4,7 +4,7 @@ import { grantXp } from '../../../sim/combat/progression.ts';
 import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
 import { addLife } from '../../../sim/regions.ts';
 import { setSafe } from '../../../sim/safe.ts';
-import type { SpawnSlot, Zone } from '../../../sim/zone.ts';
+import { rouse, type SpawnSlot, type Zone } from '../../../sim/zone.ts';
 import type { FrontContext, FrontPart } from '../settle.ts';
 import type { FrontChange } from '../types.ts';
 import { tendBanner } from './banner.ts';
@@ -87,6 +87,8 @@ function step(f: FrontWar, ms: number): void {
   const { wagons, held } = fightsOnTheRoad(f), r = advance(plan, f.war, { now: f.war.now + ms, online, near, acted, wagons, held });
   take(f, r.war, r.news);
   for (const s of f.sites.values()) if (s.layout || f.gates.has(s.id)) tendWard(f, s);
+  // Whoever is out for something stays awake: after a chase he would lie down where he stands, and a wagon he has stopped would stand there for good.
+  for (const id of f.foes.keys()) { const e = zone.enemies.get(id); if (e && e.awakeUntil !== Infinity) { rouse(zone, e); e.awakeUntil = Infinity; } }
   tendRoad(f); tendStragglers(f); tendWrecks(f); tendLords(f); tendBarracks(f, Math.min(ms, 2000));
   for (const c of f.war.convoys) if (c.ours && f.carts.has(c.id)) { const at = whereIs(plan, c); lendHand(f, `convoy:${c.id}`, [...zone.players.values()].filter((p) => p.state !== 'dead' && isActive(zone, p) && Math.hypot(p.move.x - at.x, p.move.z - at.z) < WITH_M)); }
   tellNews(f);
