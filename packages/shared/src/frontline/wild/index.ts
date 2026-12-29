@@ -8,3 +8,6 @@ export { OWN_CAMP, campSpots, whyNoCamp, type WireOwnCamp } from './camp.ts';
 export { THE_GROUND } from './ground.ts';
 export { GREAT_ONES, GREAT_SPAN_MS, greatAbout, greatId, greatOf, type GreatOne, type WireGreat } from './great.ts';
 export { layTrail } from './trails.ts';
+export { CAVE_KINDS, FRONT_CAVES, delveLong, type CaveKind, type DelveDef, type DelvePlan } from './caves.ts';
+export { dwellerId, lastId, type CavePeople } from './caveFoes.ts';
+export { DELVE, FOR_SO_MANY, delveById, theDelves, type Delve } from './delves.ts';

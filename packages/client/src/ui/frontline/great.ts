@@ -1,7 +1,7 @@
 import { ENEMIES } from '@frontier/shared';
 import { greatId } from '@frontier/shared/frontline';
 import { div, h, keepFocusOut } from '../dom.ts';
-import { foeIcon } from '../icons/index.ts';
+import { foeIcon, goodIcon } from '../icons/index.ts';
 import type { Ui } from '../ui.ts';
 import type { TroubleLayer } from './trouble.ts';
 
@@ -14,7 +14,7 @@ export function createGreatLayer(ui: Ui, pins: HTMLElement): TroubleLayer {
     place(toX, toY, inside) {
       const list = ui.g.state.great, mine = ui.g.state.ownCamp;
       if (!mine) { bed?.remove(); bed = null; } else {
-        if (!bed) { bed = div('land__mark land__node land__trouble', pins); const art = div(`land__art ${iconClass('go', 'camp_kit')}`, bed), sub = div('land__now', bed); art.style.cssText = `width:${BED}px;height:${BED}px;margin:${-BED / 2}px`; sub.style.left = `${BED / 2 + 2}px`; sub.textContent = 'Your camp'; }
+        if (!bed) { bed = div('land__mark land__node land__trouble', pins); const art = div(`land__art ${goodIcon('camp_kit')}`, bed), sub = div('land__now', bed); art.style.cssText = `width:${BED}px;height:${BED}px;margin:${-BED / 2}px`; sub.style.left = `${BED / 2 + 2}px`; sub.textContent = 'Your camp'; }
         const x = toX(mine.x), y = toY(mine.z); bed.hidden = !inside(x, y); bed.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
       }
       for (const [id, el] of marks) if (!list.some((g) => g.id === id)) { el.remove(); marks.delete(id); }

@@ -14,6 +14,7 @@ import { setMastery } from './mastery.ts';
 import { writeWear } from './wear.ts';
 import { oldOnesNow } from './wild.ts';
 import { drawGuest, pitchCamp } from '../wild/camp.ts';
+import { delveAt, heartOf } from '../wild/delves.ts';
 import { greatNow, wakeGreat } from '../wild/great.ts';
 import { setHour, skyMsg } from '../../../dev/sky.ts';
 
@@ -26,7 +27,7 @@ function tryChorus(zone: Zone, p: PlayerEntity, helpers: number): string {
   openChorus(zone, { ...c, yaw, aim: ward.id, helpers: () => ours.map((e) => e.id), broken: () => { removeEntity(zone, ward.id); for (const e of ours) removeEntity(zone, e.id); } });
   return `Something to break, and ${helpers} who will speak along.`;
 }
-/** `/rank 5`, `/kit`, `/arms`, `/wear 20`, `/mastery 100`, `/chorus 2`, `/old 1` to 6, `/hour 23`, `/great`, `/great 1` to 6, `/camp`, `/camp 1`. */
+/** `/rank 5`, `/kit`, `/arms`, `/wear 20`, `/mastery 100`, `/chorus 2`, `/old 1` to 6, `/hour 23`, `/great`, `/great 1` to 6, `/camp`, `/camp 1`, `/cave`, `/cave 1`. */
 export function frontGear(zone: Zone, p: PlayerEntity, c: Extract<GearDevCommand, { k: 'front' }>): string {
   if (AT_HOME) return 'Only in the second world.';
   // Inside a hall there is no war and no open land, but there is somebody with a bag.
@@ -44,6 +45,12 @@ export function frontGear(zone: Zone, p: PlayerEntity, c: Extract<GearDevCommand
     }
     // With what it takes; `/camp 1`: and whoever would come to see the fire tonight comes now.
     case 'camp': { if (c.n) return drawGuest(zone, p) ? 'Something has seen it.' : 'You have no camp.'; p.inv = changePurse(p.inv, 0, { [frontMaterial('hide', 0).id]: 6, [frontMaterial('timber', 0).id]: 4, game_meat: 4 }); pitchCamp(zone, p); sendInventory(p); return 'With the compliments of the house.'; }
+    // `/cave`: which there are; `/cave 1`: before its mouth; `/cave 11`: in the middle of it.
+    case 'cave': {
+      if (c.n === undefined) return Array.from({ length: 10 }, (_, i) => delveAt(i)).flatMap((d, i) => (d ? [`${i + 1} ${d.name}`] : [])).join('\n') || 'There are none in this land.';
+      const i = (c.n - 1) % 10, at = delveAt(i), mid = heartOf(i); if (!at || !mid) return 'There is no such cave.';
+      setOut(zone, { player: p, to: zone.def.id, at: c.n > 10 ? { ...mid, yaw: 0 } : at }); return at.name;
+    }
     case 'chorus': return tryChorus(zone, p, Math.min(4, c.n ?? 1));
     case 'marks': {
       const n = Math.max(1, c.n ?? 3);
