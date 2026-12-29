@@ -1,15 +1,17 @@
 import type { ActionId } from '../../input/bindings.ts';
 import { nodesNear } from '@frontier/shared/crafts';
 import { craftStore } from '../../game/craftStore.ts';
-import { AREAS, HORSES, HORSE_DEALERS, PEOPLE, STEEDS, TALES, isSteed, trainerOf } from '@frontier/shared';
+import { AREAS, AT_HOME, HORSES, HORSE_DEALERS, PEOPLE, STEEDS, TALES, isSteed, trainerOf } from '@frontier/shared';
 import { animate, div, h, keepFocusOut, shownOf } from '../dom.ts';
 import { GUIDE, HINTS, nextStep, type GuideView, type StepId } from '../logic/guide.ts';
+import { FRONT_TALES } from '@frontier/shared/frontline';
 import { horseHint, nextHorseStep, nextValeStep, VALE_GUIDE, valeHint, type HorseStepId, type ValeStepId, type ValeView } from '../logic/guideVale.ts';
 import { lessonRows } from '../logic/lessons.ts';
 import { junkOf } from '../logic/money.ts';
+import { FRONT_GUIDE, frontHint, nextFrontStep, type FrontGuideView, type FrontStepId } from '../frontline/guide.ts';
 import type { Part, Ui } from '../ui.ts';
 
-const KEYS = { frontier: 'frontier.guide', briarvale: 'frontier.guide.vale' } as const;
+const KEYS = { frontier: 'frontier.guide', briarvale: 'frontier.guide.vale', continent: 'frontier.guide.front' } as const;
 /** From this level on nobody is new any more. */
 const GROWN_UP = { frontier: 4, briarvale: 6 } as const;
 const FOE_M = 24, LOOT_M = 14, VEIN_M = 13;
@@ -46,9 +48,9 @@ export function createGuide(ui: Ui): Part {
   const shown = (on: boolean): void => { show(on); if (on && !measured) { measured = true; ui.layers.dock.style.setProperty('--guide', `${el.offsetHeight}px`); } };
   shown(false);
 
-  const war = load(KEYS.frontier, GUIDE), vale = load(KEYS.briarvale, VALE_GUIDE);
-  const saved = { frontier: war.size, briarvale: vale.size };
-  let step: StepId | ValeStepId | null = null, place: 'frontier' | 'briarvale' = 'frontier', changeAt = 0, look = 0;
+  const war = load(KEYS.frontier, GUIDE), vale = load(KEYS.briarvale, VALE_GUIDE), front = load(KEYS.continent, FRONT_GUIDE);
+  const saved = { frontier: war.size, briarvale: vale.size, continent: front.size };
+  let step: StepId | ValeStepId | FrontStepId | null = null, place: keyof typeof KEYS = 'frontier', changeAt = 0, look = 0;
   let lastX = NaN, lastZ = NaN;
   /** How long these two have been up. */
   const up = { trainer: 0, junk: 0 };
@@ -63,13 +65,13 @@ export function createGuide(ui: Ui): Part {
   ui.on('local:zone', () => { v.kills = v.handedIn = 0; v.looted = false; });
   let horse: HorseStepId | null = null, horseAt = 0, rode = load(HORSE_KEY, ['ride'] as const).has('ride');
   const horseUp = { sells: 0, ride: 0 }, hasRidden = (): void => { rode = true; save(HORSE_KEY, new Set(['ride'])); };
-  close.addEventListener('click', () => { if (horse) { hasRidden(); return; } if (place === 'frontier') for (const s of GUIDE) war.add(s); else for (const s of VALE_GUIDE) vale.add(s); });
+  close.addEventListener('click', () => { if (horse) { hasRidden(); return; } if (place === 'continent') for (const s of FRONT_GUIDE) front.add(s); else if (place === 'frontier') for (const s of GUIDE) war.add(s); else for (const s of VALE_GUIDE) vale.add(s); });
 
   const keys: Readonly<Record<string, () => string[]>> = {
     walk: () => (['forward', 'strafeLeft', 'back', 'strafeRight'] as ActionId[]).map((a) => ui.key(a)),
     turn: () => [ui.key('turnLeft', true), ui.key('turnRight', true)],
     interact: () => [ui.key('interact')], targetNext: () => [ui.key('targetNext')],
-    ride: () => [ui.key('ride')], slots: () => [ui.key('slot1'), ui.key('slot2')], book: () => [ui.key('spellbook')], talents: () => [ui.key('talents')], map: () => [ui.key('map')], stores: () => [ui.key('stores')], enter: () => [ui.key('chat')],
+    ride: () => [ui.key('ride')], slots: () => [ui.key('slot1'), ui.key('slot2')], book: () => [ui.key('spellbook')], talents: () => [ui.key('talents')], map: () => [ui.key('map')], horn: () => [ui.key('town')], stores: () => [ui.key('stores')], enter: () => [ui.key('chat')],
   };
   const write = (hint: { title: string; text: string }) => {
     title.textContent = hint.title; measured = false;
@@ -101,6 +103,8 @@ export function createGuide(ui: Ui): Part {
   /** True while the note belongs to the horse. */
   const aboutHorses = (now: number): boolean => {
     const me = state.me, out = state.zone === 'continent';
+    // Over there he is told of his horse when he needs it, and not before anything else (frontline/guide.ts).
+    if (!AT_HOME) return false;
     if (!me || rode || (!out && state.zone !== 'briarvale')) return false;
     if (now < horseAt) return horse !== null;
     horseAt = now + 200;
@@ -117,13 +121,26 @@ export function createGuide(ui: Ui): Part {
     return true;
   };
 
+  /** The same for the second world. */
+  const f: FrontGuideView = { walked: 0, tales: 0, told: 0, talked: false, kills: 0, looted: false, took: false, rode: false, blown: false, foeNear: false, lootNear: false, vein: null, hornHeard: false };
+  const first = AT_HOME ? '' : PEOPLE[FRONT_TALES.find((t) => t.page === 1)!.giver].name;
+  const seeFront = (): void => {
+    const me = state.me!;
+    f.walked = v.walked; f.kills = v.kills; f.looted = v.looted; f.foeNear = v.foeNear; f.lootNear = v.lootNear; f.talked = w.talked;
+    f.told = state.tales.done.size; f.tales = state.tales.log.length;
+    f.took ||= Object.keys(craftStore.state.taken).length > 0; f.rode = rode ||= isSteed(me.mount); f.blown ||= state.squad.squad !== null;
+    f.vein = null; let near = VEIN_M;
+    if (!f.took) for (const e of state.entities.values()) if (e.def === 'node') { const d = Math.hypot(e.x - me.x, e.z - me.z); if (d < near) { near = d; f.vein = e.name; } }
+    f.hornHeard = !f.blown && document.querySelector('.horn:not([hidden])') !== null && state.squad.squad === null;
+  };
+
   return {
     update(_dt, now) {
       if (aboutHorses(now)) return;
       const me = state.me, zone = state.zone;
-      if (!me || (zone !== 'frontier' && zone !== 'briarvale') || me.level >= GROWN_UP[zone]) { shown(false); return; }
+      if (!me || (zone !== 'frontier' && zone !== 'briarvale' && (zone !== 'continent' || AT_HOME)) || (zone !== 'continent' && me.level >= GROWN_UP[zone])) { shown(false); return; }
       if (zone !== place) { place = zone; step = null; changeAt = 0; shown(false); }
-      const done: ReadonlySet<string> = zone === 'frontier' ? war : vale, all = zone === 'frontier' ? GUIDE.length : VALE_GUIDE.length;
+      const done: ReadonlySet<string> = zone === 'continent' ? front : zone === 'frontier' ? war : vale, all = (zone === 'continent' ? FRONT_GUIDE : zone === 'frontier' ? GUIDE : VALE_GUIDE).length;
       if (saved[zone] === all) { shown(false); return; }
       if (now < look) return;
       look = now + 200;
@@ -138,8 +155,8 @@ export function createGuide(ui: Ui): Part {
         if (e.lootable && d < LOOT_M) v.lootNear = true;
         else if (e.hostile && e.state !== 'dead' && d < FOE_M) v.foeNear = true;
       }
-      if (zone === 'briarvale') see();
-      const next = zone === 'frontier' ? nextStep(v, war) : nextValeStep(w, vale);
+      if (zone === 'briarvale') see(); else if (zone === 'continent') seeFront();
+      const next = zone === 'continent' ? nextFrontStep(f, front) : zone === 'frontier' ? nextStep(v, war) : nextValeStep(w, vale);
       if (done.size !== saved[zone]) { saved[zone] = done.size; save(KEYS[zone], done); }
       // While talking, dead or reading the map there is something better to look at.
       const on = step !== null && me.state !== 'dead' && !COVERS.some((id) => ui.windows.isOpen(id));
@@ -151,7 +168,7 @@ export function createGuide(ui: Ui): Part {
       changeAt = 0;
       step = next;
       if (!step) { shown(false); return; }
-      write(zone === 'frontier' ? HINTS[step as StepId] : valeHint(step as ValeStepId, state.classId ?? 'warrior', w.vein ?? undefined));
+      write(zone === 'continent' ? frontHint(step as FrontStepId, first, f.vein ?? 'Strand Iron', horseHint('ride')) : zone === 'frontier' ? HINTS[step as StepId] : valeHint(step as ValeStepId, state.classId ?? 'warrior', w.vein ?? undefined));
       animate(card, ui.calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, translate: '-24px 0' }, { opacity: 1, translate: '0 0' }], 260);
     },
   };

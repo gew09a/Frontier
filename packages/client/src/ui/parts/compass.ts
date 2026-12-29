@@ -3,7 +3,7 @@ import { div, oneOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { bearing, HALF_VIEW, headingOf, metres, pipOf, type Pip } from '../logic/compass.ts';
 import { isRunning } from '../logic/siege.ts';
-import type { Tracking } from '../tracking.ts';
+import { signOf, type Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
 
 const WIDTH = 430, INNER = 424;
@@ -108,7 +108,7 @@ export function createCompass(ui: Ui, parent: HTMLElement, tracking: Tracking): 
       goal.shown(goalOn);
       town.shown(hasTown);
       if (goalOn) {
-        goal.icon(task!.ready ? 'ready' : 'goal');
+        goal.icon(signOf(task!));
         goal.place(bearing(lead!.x - me.x, lead!.z - me.z), heading);
         if (slow) goal.dist(metres(lead!.away));
       }

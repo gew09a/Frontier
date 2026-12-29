@@ -11,6 +11,7 @@ import { sendJson, type RouteContext, type Router } from '../http/router.ts';
 import { createRateLimiter } from '../net/rateLimit.ts';
 import { bearerToken, clientAddress, readBody, readQuery } from '../net/validate.ts';
 import { addDirectiveRoutes } from './directives.ts';
+import { addFrontRoutes, type AskCouncil } from './front.ts';
 
 /** Refusals say why in a sentence for the person who asked. */
 export type Outcome = { ok: true; id?: string } | { ok: false; reason: string };
@@ -41,6 +42,7 @@ export interface AdminOptions {
   persistence: Persistence | null;
   control: WorldControl | null;
   dm: DungeonMaster | null;
+  /** The game master of the second world; null: there is none. */ council: AskCouncil | null;
   trustProxy: boolean;
   rateLimitScale: number;
   accepting(): boolean;
@@ -142,6 +144,12 @@ export function addAdminRoutes(router: Router, o: AdminOptions): void {
   });
   route('GET', '/api/admin/trades', async ({ res, url }, a) => sendJson(res, 200, { trades: await a.p.trades.list(readQuery(url, adminPageSchema)) }));
   addDirectiveRoutes(route);
+  // The other world needs nothing of this one's but the token, and a line in the audit log of whichever has one.
+  addFrontRoutes((method, path, handler) => { router.add(method, path, async (ctx) => {
+    const address = authorize(ctx.req);
+    if (!o.accepting()) throw new ApiError('unavailable', UNAVAILABLE);
+    await handler(ctx, (action, target, request, refused) => { o.persistence?.world.audit({ actor: 'admin', address, action, target, request, ok: refused === null, before: null, after: null, message: refused }); o.log(`admin ${address}: ${action} ${JSON.stringify(request)}${refused === null ? '' : `, refused: ${refused}`}`); });
+  }); }, o.council);
 }
 
 /** A request that was refused changed nothing, and says so instead of leaving `after` empty. */

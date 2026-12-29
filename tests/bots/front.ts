@@ -1,8 +1,9 @@
 import { AT_HOME, CONTINENT, CONTINENT_CLIMB, TREES, fillTree, fullSet, mulberry32, resolveCollisions, talentPoints, taughtBy, treeOf, type ClassId, type TreeId } from '@frontier/shared';
-import { deedsFor, landOf, linksOf, nodeOf, pointsFrom, route, whereIs, type NodeDef, type NodeId } from '@frontier/shared/frontline';
+import { deedsFor, landOf, linksOf, nodeOf, pointsFrom, route, whereIs, whyInside, type NodeDef, type NodeId } from '@frontier/shared/frontline';
 import { recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { teleportPlayer } from '../../packages/server/src/sim/teleport.ts';
+import { castersOf } from '../../packages/server/src/world/frontline/gear/chorus.ts';
 import { frontSpawn } from '../../packages/server/src/world/frontline/war/people.ts';
 import { askedOf } from '../../packages/server/src/world/frontline/war/hands.ts';
 import { act } from '../../packages/server/src/world/frontline/war/run.ts';
@@ -18,8 +19,9 @@ import { GOOD, INTERRUPT, answers, dodge, gap, mine, open, ready } from './rotat
 /**
  * People who take a node on the real Far Shore, one of them or a party that keeps together: camp after camp, captain, banner, waves, a hand with
  * the loading, the walk beside the wagons. Everything the war does meanwhile happens to them. Used by frontSolo.ts and by tests.
+ * The same seed does not give quite the same run (some of the server goes by the clock of the machine): judge by several, never by one.
  */
-export interface Crew { classes: readonly ClassId[]; /** How many of them blow the horn; left out: whoever is alone, and the first of two. */ horns?: number; /** Of what they wear, 12 to 19, and their rank; left out: what people have by then. */ strength?: number; rank?: number }
+export interface Crew { classes: readonly ClassId[]; /** How many of them blow the horn; left out: the first of them. */ horns?: number; /** Of what they wear, 12 to 19, and their rank; left out: what people have by then. */ strength?: number; rank?: number }
 export interface Taken { ours: boolean; minutes: number; deaths: number; /** Times when nobody was left standing. */ wipes: number; /** Lowest share of health of whoever was alive. */ lowest: number; kills: number; /** Soldiers who came for the horn. */ called: number; wagonM: number; besideS: number; marks: string[]; f: FrontWar; arena: Arena }
 /** What people wear and what they have done by the time they get to that ring. */
 const DRESSED: readonly (readonly [strength: number, rank: number])[] = [[12, 1], [12, 1], [14, 6], [16, 10], [17.5, 13]];
@@ -66,7 +68,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
   const go = (s: SimPlayer, to: { x: number; z: number }): void => {
     const q = feet.get(s)!, { p } = s, goal = q.way.at(-1);
     const l = between(p.move, to);
-    // The whole way at once, round cliffs as well. Never by the clock of this machine: the same run comes out the same.
+    // The whole way at once, round cliffs as well.
     if (q.way.length === 0 || a.now - q.at > (l < 40 ? 6000 : 45_000) || (goal && between(goal, to) > Math.max(3, l * 0.15))) {
       const k = Math.min(1, 220 / Math.max(1, l)), near = { x: p.move.x + (to.x - p.move.x) * k, z: p.move.z + (to.z - p.move.z) * k }, here = { x: p.move.x, z: p.move.z };
       let found = searchWay(zone.collision, here, near).advance(60_000);
@@ -134,16 +136,32 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
   /** Together, and not on top of each other: whoever goes first is followed at a few steps. */
   const follow = (lead: SimPlayer, near = 4): void => { up().filter((s) => s !== lead).forEach((s, i) => { const at = { x: lead.p.move.x + Math.sin(i * 2.4) * 2.4, z: lead.p.move.z + Math.cos(i * 2.4) * 2.4 }; if (between(s.p.move, lead.p.move) > 60) { if (byRoad(s, id, 60)) return; /* He has woken up far away and is on his way back: they wait for him, instead of looking for a way to him through a mountain. */ if (between(s.p.move, d) < between(lead.p.move, d)) { s.halt(); return; } } if (between(s.p.move, at) > near) go(s, at); else s.halt(); }); };
   const together = (): boolean => { const l = up()[0]; return !!l && up().every((s) => between(s.p.move, l.p.move) < 26); };
-  const horns = crew.horns ?? (team.length <= 2 ? 1 : 0);
+  const horns = crew.horns ?? 1;
   /** Before a fight they call for help, and whoever has fallen for them is not left lying. True: busy with that. */
   const callAndHelp = (who: readonly SimPlayer[]): boolean => {
     for (const s of who.slice(0, horns)) if (!f.squads.has(s.p.id) && (f.hornAt.get(s.p.id) ?? 0) <= a.now && between(s.p.move, d) < d.r + 260) { askedOf(zone, s.p, { t: 'front', do: 'horn' }); const q = f.squads.get(s.p.id); if (q) { called += q.of; mark(`${q.of} from ${nodeOf(f.plan, q.from).name}`); } }
+    // Whoever is alone keeps the big things for when he has somebody: the captain, the gate, the banner. A few minutes by the fire are nothing.
+    const big = n().phase === 'contested' ? !n().contest!.planted && n().contest!.nextAt - f.war.now > 60_000 : n().phase === 'enemy' && (n().captain === 'out' || whyInside(f.plan, f.war, id) === 'ward') && n().camps.every((c) => c.men === 0);
+    if (horns > 0 && who.length === 1 && team.length <= 2 && big && !f.squads.has(who[0]!.p.id) && (f.hornAt.get(who[0]!.p.id) ?? 0) - a.now < 9 * 60_000 && between(who[0]!.p.move, d) < d.r + 260) return true;
     const s = who[0]!, down = [...f.soldiers.keys()].map((id) => zone.npcs.get(id)!).filter((e) => e?.state === 'dead' && f.soldiers.get(e.id)!.squad !== null && between(e.move, s.p.move) < 40).sort((x, y) => between(x.move, s.p.move) - between(y.move, s.p.move))[0];
     if (!down) return false;
     const q = feet.get(s)!;
     if (between(down.move, s.p.move) > 2.6) go(s, down.move); else { s.halt(); if (!s.p.casting && a.now - q.using > 700) { q.using = a.now; interact(zone, s.p, down.id, a.now); } }
     return true;
   };
+  /** The ward in the gate: whoever can be spared speaks, the others keep them off. True: this one is at it. */
+  const speak = (s: SimPlayer): boolean => {
+    const g = f.gates.get(id);
+    if (!g || n().phase !== 'enemy' || n().camps.some((c) => c.men > 0) || whyInside(f.plan, f.war, id) !== 'ward' || s.p.hp < s.p.stats.maxHp * (s.p.casting ? 0.5 : 0.7)) return false;
+    // Those who march along speak as well; whoever is not needed for it keeps the others off.
+    const helps = [...f.soldiers].filter(([k, q]) => q.squad !== null && zone.npcs.get(k)?.state !== 'dead' && between(zone.npcs.get(k)!.move, s.p.move) < 40).length, all = up().filter((q) => q !== tank), least = Math.max(1, Math.ceil(team.length / 2) - (helps >= 2 ? 0 : -1));
+    if (!s.p.casting && (!together() || all.indexOf(s) < 0 || all.indexOf(s) >= least) && !(up().length === 1 && team.length === 1)) return false;
+    if (castersOf(zone, g.circle).length === 0 && a.now - spokeAt > 20_000) { spokeAt = a.now; mark('speaking'); }
+    if (between(s.p.move, g) > 3) { if (!byRoad(s, id, d.r + 40)) go(s, { x: g.x + (s.p.id % 3) - 1, z: g.z + (s.p.id % 2) }); return true; }
+    s.halt(); if (!s.p.casting && a.now - feet.get(s)!.using > 700) { feet.get(s)!.using = a.now; interact(zone, s.p, g.circle, a.now); }
+    return true;
+  };
+  let spokeAt = 0;
   a.run(4000);
   a.run((o.longestMin ?? 75) * 60_000, () => {
     o.onTick?.(a, f);
@@ -169,6 +187,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
       // A leader's friends first; together on whoever is nearly down; whoever takes the blows sees to the loose ones.
       const target = [...on].sort((x, y) => between(x.move, lead.p.move) + (x.hp / x.stats.maxHp) * 6 + (x.def.rank === 'normal' ? 0 : 5) - (between(y.move, lead.p.move) + (y.hp / y.stats.maxHp) * 6 + (y.def.rank === 'normal' ? 0 : 5)))[0]!;
       for (const s of who) {
+        if (speak(s)) continue;
         const near = who.length === 1 ? on.slice().sort((x, y) => between(x.move, s.p.move) - between(y.move, s.p.move) + (x.hp - y.hp) * 0.002)[0]! : s === tank ? on.find((e) => e.target !== null && e.target !== s.p.id && between(e.move, s.p.move) < 12) ?? target : target;
         if (between(s.p.move, near.move) > 70) { if (!byRoad(s, id, 60)) go(s, near.move); } else strike(s, near, on);
       }
@@ -188,6 +207,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
     if (n().phase !== 'staging' && callAndHelp(who)) return false;
     if (n().phase === 'enemy') {
       const men = alive.filter((e) => { const q = frontSpawn(e.slot?.spawn); return q?.front === id && (n().captain === 'out' ? q.captain : q.camp_ !== 'captain'); });
+      if (n().captain === 'hidden' && who.map(speak).some(Boolean)) { const g = f.gates.get(id)!; if (tank && who.includes(tank) && between(tank.p.move, g) > 5) go(tank, g); return false; }
       if (between(lead.p.move, d) < d.r + 40 && attack(men)) return false;
       if (byRoad(lead, id, d.r + 30)) { follow(lead); return false; }
       const c = d.camps.find((_, i) => n().camps[i]!.men > 0) ?? d.captain;

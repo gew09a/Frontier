@@ -17,7 +17,7 @@ import { valePaper } from '../map/valePaper.ts';
 import { markOf } from '../logic/quests.ts';
 import { emblemOf } from '../logic/world.ts';
 import { temperOf } from '../logic/levels.ts';
-import type { Tracking } from '../tracking.ts';
+import { signOf, type Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
 
 /** Px across the hole, and px per metre in the open: about as far as I can see anyway. */
@@ -184,7 +184,7 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
     out(far);
     const k = far ? RIM / d : 1;
     rimAt(HALF + dx * k, HALF + dy * k);
-    const want = task.ready ? 'ready' : 'goal';
+    const want = signOf(task);
     if (want !== icon) { icon = want; rim.className = `mini__goal ${iconClass('mk', want)}`; }
   };
 

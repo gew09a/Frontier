@@ -1,5 +1,5 @@
 import { keepCells, type FrontClientMsg, type ServerMsg } from '@frontier/shared';
-import { settleFrontline } from '@frontier/shared/frontline';
+import { frontCell, settleFrontline } from '@frontier/shared/frontline';
 import { createRegionLife } from '../../sim/regions.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
 import type { SpawnSlot, Zone } from '../../sim/zone.ts';
@@ -43,6 +43,8 @@ export interface FrontPart {
 export function settleFront(zone: Zone, o: Omit<FrontContext, 'tell'>): void {
   // Walls and clearings of whatever stands here for ever: the page has them, and so has the helper that plants for a crowd.
   settleFrontline();
+  // Finding a place for all of it takes half a second: now, and not when the first of them walks.
+  frontCell(0, 0);
   keepCells(cellsFor(0));
   zone.sleeps = true;
   zone.life = createRegionLife(null);

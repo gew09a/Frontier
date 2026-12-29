@@ -78,7 +78,7 @@ function marchers(f: FrontWar, c: ConvoyWar, cart: Cart, n: number): void {
   path.push({ x: to.banner.x, z: to.banner.z });
   for (let i = 0; i < n; i++) {
     const p = whereIs(plan, c, Math.floor(i / 2) * 2.4, spot), aside = n === 1 ? 0 : i % 2 ? 1.3 : -1.3, x = p.x + Math.cos(p.yaw) * aside, z = p.z - Math.sin(p.yaw) * aside;
-    const e = createEnemy(zone.nextId(), ENEMIES[foeFor(kinds[i]!, level, luckOf(`${c.id}:${i}`)) as EnemyId], level, x, z, p.yaw, 0, null, zone.collision);
+    const e = createEnemy(zone.nextId(), ENEMIES[(i === 0 && c.lead ? c.lead : foeFor(kinds[i]!, level, luckOf(`${c.id}:${i}`))) as EnemyId], level, x, z, p.yaw, 0, null, zone.collision);
     e.march = { path: path.map((q) => ({ ...q })), next: 1, aside, arrived: false, siege: `front:${c.id}`, patrol: false, run: c.mps, gate: 0, yard: c.hostile ? { x: to.banner.x, z: to.banner.z, from: 2.5, to: 8 } : null, prowlAt: 0 };
     e.awakeUntil = Infinity; requestState(e, 'march'); addEntity(zone, e);
     cart.men.add(e.id); f.foes.set(e.id, { t: 'march', convoy: c.id });
@@ -90,7 +90,7 @@ export function vanish(f: FrontWar, id: number, done = false): void {
   if (!cart) return;
   f.carts.delete(id);
   for (const w of [...cart.wagons, ...cart.guards]) { f.soldiers.delete(w); removeEntity(f.zone, w); }
-  for (const m of cart.men) { const e = f.zone.enemies.get(m), was = f.foes.get(m); if (was?.t === 'banner') continue; f.foes.delete(m); if (!e || e.state === 'dead') continue; if (done) leaveHim(f, e); else removeEntity(f.zone, m); }
+  for (const m of cart.men) { const e = f.zone.enemies.get(m), was = f.foes.get(m); if (was?.t === 'banner' || was?.t === 'loot') continue; f.foes.delete(m); if (!e || e.state === 'dead') continue; if (done) leaveHim(f, e); else removeEntity(f.zone, m); }
 }
 export function leaveHim(f: FrontWar, e: EnemyEntity): void { e.march = null; e.home.x = e.move.x; e.home.z = e.move.z; e.roam = 5; if (e.threat.entries.size === 0) requestState(e, 'idle'); f.stragglers.add(e.id); }
 export function tendStragglers(f: FrontWar): void {

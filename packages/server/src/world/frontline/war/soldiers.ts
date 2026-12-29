@@ -33,6 +33,7 @@ const isFoe = (f: FrontWar, e: Entity): e is EnemyEntity => e.kind === 'enemy' &
 const placeOf = (f: FrontWar, s: Soldier): { x: number; z: number; r: number } => { const p = s.squad === null ? undefined : f.zone.players.get(s.squad); return p ? { x: p.move.x, z: p.move.z, r: HELPS_M } : { x: s.post.x, z: s.post.z, r: SEES_M + 6 }; };
 function foeFor(f: FrontWar, e: NpcEntity, s: Soldier): EnemyEntity | null {
   let best: EnemyEntity | null = null, d = Infinity;
+  if (s.speaks) { for (const o of f.zone.grid.query(e.move.x, e.move.z, 4, near)) if (isFoe(f, o) && isHeld(o) && o.duel!.by === e.id) return o; return null; }
   const at = placeOf(f, s);
   for (const o of f.zone.grid.query(e.move.x, e.move.z, s.squad === null ? SEES_M : HELPS_M, near)) if (isFoe(f, o)) {
     // Rather one whom nobody has yet.
