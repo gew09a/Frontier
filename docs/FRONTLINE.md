@@ -12,7 +12,7 @@ Measured on 28 December (sources through tsx, no players): the Aldermark's serve
 |---|---|
 | Which world this process, page or helper thread plays | `shared/src/which.ts` (`WORLD`, `AT_HOME`, `isHere`), said before the first module runs: by `WORLD=` on a server, by `index.html` for a page, by its name for a helper thread |
 | What it is called, its countries, where one arrives | `shared/src/frontline/world.ts` |
-| Its land | `shared/assets/frontline/land.{bin,json}`, the old format, made by `scripts/worldgen/frontline.py`; zone id `continent`, because the big land's code asks for that name |
+| Its land | `shared/assets/frontline/land.{bin,json}`, the old format, made by `scripts/worldgen/frontline.py` from the drawings in `farshore.py` and `frontlands.py`; zone id `continent`, because the big land's code asks for that name |
 | The lands: nodes, ways, what lies between | `shared/src/frontline/lands/`, a file for each; one plan of them all in `plan.ts`, questions to it in `theatre.ts` |
 | What stands there and never changes | `standing(id, make)` in `shared/src/frontline/install.ts` |
 | What runs on the server | `server/src/world/frontline/parts.ts`: a line for each part (`settle`, `run`, `arrived`, `leave`). One that breaks is a fault in the log and takes no other along. The last one, `book`, writes down what has happened in the step |
@@ -145,7 +145,7 @@ The dungeons of the second world, and what they are to the war. Inside they run 
 
 **What lies there** is `loot.ts` on the server: stuff, the land's rarest, now and then a finished thing, better for more people; and at the last of them the rare thing whose source is this hall (`gear/marks/stuff.ts`, `{ k: 'hall' }`), for five twice as often as for one. No patterns: there are none to be had, whoever has the stuff may work it.
 
-**A new hall:** a table like `lamp.ts`, a line in `pieces.ts`, an entry in `list.ts`, and a rare thing with it as its source (a test asks for one). `WORLD=frontline npx tsx scripts/frontline/hall-doors.ts shore.2` finds ground for its door. War boards near it send people there by themselves (`tales/work.ts`: the gifts, and `quiet` for the second life).
+**A new hall:** a table like `lamp.ts`, a line in `pieces.ts`, an entry in `list.ts`, and a rare thing with it as its source (a test asks for one). Its door is a name and a spot in `DOORS` (`scripts/worldgen/farshore.py`): the map finds level ground there and `list.ts` takes it from `LAID_DOORS`. War boards near it send people there by themselves (`tales/work.ts`: the gifts, and `quiet` for the second life).
 
 ## What one hears
 
@@ -262,6 +262,22 @@ A **land** has nodes, ways, wilds, a people, countries, and gates: ways whose ot
 - The server looks after what stands at a node only while somebody is within 330 m of it, and lays out the next land's nodes one by one before anybody gets there.
 - The map (M): from afar each land with its name and how much of it is ours, close by its places; whose ground is whose, and the front as a line (`client/src/ui/frontline/theatre.ts`). A land nobody has stood before shows its name and nothing else.
 
+## The Far Shore on the ground
+
+Drawn anew on 29 December: five kilometres from the black strand to the cliffs behind the High Seat, 14.6 km2 of land south of the mountains, fourteen places, eleven countries. In the plan (`lands/`, made from `laid.ts`):
+
+| | what |
+|---|---|
+| `NodeDef.ground` | level ground of a place as lobes, as much as its size wants (`size.ts`, `room`); `roomOf(n)` in `theatre.ts` says how far it reaches |
+| `LandDef.narrows` | where the border between two countries is open: `a`, `b` (just inside the rock), the road that goes through, the countries on both sides. 177 to 410 m, one on every road, and one more where only a river goes. The rest of every border is rock, cliff, river bank or sea |
+| `LandDef.pickets` | one beside nearly every road, a few on hills |
+| `wilds` | 12 dens, 8 mouths of caves (`cave`, `yaw` looks out of the rock), 6 ruins, 8 places for war gates (`rift`), 4 caches |
+| `CountryDef.power` | grows with the way from the portal |
+| `LAID_DOORS` | level ground before the doors of the halls |
+
+- **Nothing of theirs within 900 m of the portal by road.** The three narrows nearest to it (`stair`, `door`, `neck`) lie 450 to 550 m out.
+- **A few hard ways round are meant:** over a crest, or through the sea. `python3 scripts/worldgen/frontline_round.py` says which there are and how far from the nearest narrow. One that begins close by a narrow gets a block of rock (`TORS`).
+- **To change it:** move something in `farshore.py`, then as under "How to add a land", step 2. The same drawing gives the same land to the byte (the `hash` in `land.json`), so a refactoring of the generator can be checked. Everything hangs on everything: a place moved by ten metres moves the roads round it, and with them banner, yard and pickets there.
 ## The line, and whose ground it is
 
 `shared/src/frontline/line/`, `server/src/world/frontline/line/`. By rule for every land: nothing here names one.
@@ -293,10 +309,10 @@ A **land** has nodes, ways, wilds, a people, countries, and gates: ways whose ot
 
 A map and a list, no code. The Larder, the second land, was made this way.
 
-1. **The drawing.** One more `dict` at the end of `LATER` in `scripts/worldgen/frontlands.py`; every field is explained at its head. It needs 4 or more nodes (the first behind the gate, the last the main place), roads (the first is the gate, two to every node), the outline of the country and the passes that lead to it, heights, and what grows there. Give each node a word in `frontline.names.json`.
-2. **Make it:** in `scripts/worldgen` `python3 frontline.py --pictures` (a minute and a half; the picture goes to `$WORLDGEN_PICTURES`; every road has to say ALL REACHED and be no steeper than 0.36, or it wants a point in `via`), then `python3 frontline_feet.py`: hollows without a way out go into `hollows`.
+1. **The drawing.** One more `dict` at the end of `LATER` in `scripts/worldgen/frontlands.py`; every field is explained at its head. It needs 4 or more nodes (the first behind the gate, the last the main place), roads (the first is the gate, two to every node), the outline of the country and the passes that lead to it, heights, and what grows there. With `borders` and `narrows` it can be shut place by place, as the Far Shore can (the Larder has none yet), and then has pickets, too. Give each node a word in `frontline.names.json`.
+2. **Make it:** in `scripts/worldgen` `python3 frontline.py --pictures` (a minute; `--sketch` is only the picture, before roads; it goes to `$WORLDGEN_PICTURES`; no road may say NOT ALL REACHED or be steeper than 0.36, or it wants a point in `via`), then `python3 frontline_feet.py` (hollows without a way out go into `hollows`) and `python3 frontline_round.py` (who gets round the narrows).
 3. **The list.** `shared/src/frontline/lands/<id>.ts`, like `larder.ts`: for every node in the order of the drawing its name, one line, `ring` (1 near the gate to 4, the main place), good, landmark, what stood there before us (`place`), who commands (`lord`, a name in `foes.ts`; without one a warcaller does); the wilds; one thing by every road; its countries; `levels` of theirs by ring and how ready they are at `least`. And a word in `lands/index.ts`.
-4. **If it is to have them:** its light in `client/src/render/frontline/moods.ts` (else the plain one), what it gives and what lives there in `gear/goods/<id>.ts` (else nothing lies there), then `WORLD=frontline npx tsx scripts/frontline/lay-materials.ts`. As strong as the shore's, step by step, and good at something else; the fourth step lies only within 480 m of a main place (`BY_SEAT`), else one has it from captains, lords and the old beasts. The bench shows a later land's stuff only to whoever has some of it (`knowsLand`); a found thing that comes apart gives the first land's.
+4. **If it is to have them:** its light in `client/src/render/frontline/moods.ts` (else the plain one), what it gives and what lives there in `gear/goods/<id>.ts` (else nothing lies there; `also` says what lies in a country besides what is at home in it), then `WORLD=frontline npx tsx scripts/frontline/lay-materials.ts`, which lays it wherever one gets on foot, and `scripts/frontline/cave-check.ts` if it has caves. As strong as the shore's, step by step, and good at something else; the fourth step lies only within 620 m of a main place (`BY_SEAT`), else one has it from captains, lords and the old beasts. The bench shows a later land's stuff only to whoever has some of it (`knowsLand`); a found thing that comes apart gives the first land's.
 5. **Look and test:** `npx vitest run packages/server/test/front`; the walk with `/war before <id>.0` and `/node goto <id>.0`; a party of three with `WORLD=frontline npx tsx tests/bots/frontSolo.ts <id>.0 three`.
 
 Never change the id of a land, a node or a country, or the order of a land's nodes: they stand in saved games.

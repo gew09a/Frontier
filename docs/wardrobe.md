@@ -60,7 +60,7 @@ Thirty strangers in thirty different outfits (`?mode=wear&crowd=30`): one mesh a
 
 With many about, the nearest are posed in every picture and the others less often (`POSES` in `game/Actors.ts`), names are given to my target, to whoever is about to strike me and to the nearest of the rest (`ui/parts/nameplates.ts`), and on Potato only the nearest of those far off have a body (`afar` in `render/graphics.ts`). What the server tells of a crowd: `server/src/net/crowd.ts`.
 
-To try it: `/army 300`, `/army 300 come`, `/army away`; `?mode=army&world=frontline&n=300` and `?mode=army&world=frontline&side=1` in the preview. To measure: `WORLD=frontline npx tsx tests/bots/battle.ts` (server and wire), `npx tsx tests/bots/battlePage.ts` (page).
+To try it: `/army 300`, `/army 300 come`, `/army away`; `?mode=army&world=frontline&n=300` and `?mode=army&world=frontline&side=1` in the preview. To measure: `WORLD=frontline npx tsx tests/bots/battle.ts` (server and wire), `npx tsx tests/bots/battlePage.ts --bare` (page; without `--bare` a machine that has no graphics card spends most of a fight painting the numbers over the heads, and that wait then looks like our own work). `--trace` says what lay in the longest waits.
 
 ## Preview
 
