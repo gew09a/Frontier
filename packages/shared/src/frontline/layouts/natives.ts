@@ -16,7 +16,6 @@ import { slotsOn } from './squads.ts';
 import { streetsOf } from '../places/streets.ts';
 import { CORNERS_OF, POSTS_AT, mainGate, streets } from './streets.ts';
 import { depthAt } from '../../realm/ground.ts';
-import { inside } from '../../war/layoutGround.ts';
 import type { FrontFoe } from './types.ts';
 
 /**
