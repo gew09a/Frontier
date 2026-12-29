@@ -48,7 +48,7 @@ export function openLine(t: WireTale, d: TaleDef, at?: number): GoalLine {
   const all = goalLines(d, t.parts), open = all.filter((l, i) => !l.done && !l.later && !l.closed && (!isLastWord(d.goals[i]!) || isErrand(d))), first = (at === undefined ? undefined : open.find((l) => l === all[at])) ?? open[0] ?? all[0]!, others = first.or ? open.filter((l) => l !== first && l.or === first.or) : [];
   // Once something has come of one of them, that is what is going on.
   const begun = first.or ? open.find((l) => l.or === first.or && l.have > 0) : undefined;
-  return begun ?? (others.length ? { ...first, label: [first, ...others].map((l, i) => (i ? `or ${l.label[0]!.toLowerCase()}${l.label.slice(1)}` : l.label)).join(', '), of: 1 } : first);
+  return begun ?? (others.length ? { ...first, label: (AT_HOME ? '' : 'Whichever you like: ') + [first, ...others].map((l, i) => (i || !AT_HOME ? `${i ? 'or ' : ''}${l.label[0]!.toLowerCase()}${l.label.slice(1)}` : l.label)).join(', '), of: 1 } : first);
 }
 
 /** Where a goal is, for somebody who has not accepted yet: a name, and how dangerous it is there. */

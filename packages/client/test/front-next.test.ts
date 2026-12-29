@@ -31,4 +31,8 @@ describe('whom the arrow leads to on the Far Shore', () => {
     m.f.tellFront(all({ phase: 'front' }), []); expect(m.t.taleTask(w, d, 'mage')).toBe('Go and see Marn Askew');
     expect(m.t.waitWords(d, w, 'mage')).toContain('Marn Askew'); expect(m.t.waitWords(d, { ...w, status: 'active' }, 'mage')).toBe(d.wait);
   });
+  it('says of a choice that it is one, and names all there is to choose from', () => {
+    const d = m.s.TALES['tale:shore:three_smokes' as keyof typeof m.s.TALES]!, w = { id: d.id, status: 'active' as const, parts: [0, 0, 0], goals: [] }, said = m.t.taleTask(w, d, 'ranger', 2);
+    expect(said).toBe('Whichever you like: take Longbridge, for bread, or take the Bellows, for iron, or take Underbough, for timber');
+  });
 });
