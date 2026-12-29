@@ -3,6 +3,7 @@ import { contHeight, contRoadDistance, contSlope, waterAt } from '../continent/i
 import type { Structure, StructureKind } from '../frontier/layout.ts';
 import { FOOTPRINTS } from '../frontier/layout.ts';
 import { hashString } from '../rng.ts';
+import { HALLS } from './halls/list.ts';
 import { standing } from './install.ts';
 import { FRONT_NODES, FRONT_PLAN, FRONT_WAYS, FRONT_WILDS } from './plan.ts';
 import { nodeOf } from './theatre.ts';
@@ -33,6 +34,35 @@ function byRoad({ a, b, kind: what, s = 1 }: WaysideDef): Structure | null {
 standing('wayside', () => {
   const structures = FRONT_PLAN.lands.flatMap((l) => l.wayside).flatMap((w) => byRoad(w) ?? []);
   return { structures, clears: structures.map((q) => ({ x: q.x, z: q.z, r: reachOf(q.kind, q.s) + 5 })) };
+});
+
+/**
+ * And in between, every hundred paces or so, a sign that somebody goes this way: posts, heads, a cairn, what an axle left behind. Small, a step off the road, never the same
+ * twice in a row, and nowhere near a place that is fought for. [kind, along the road, away from it, yaw, scale]; yaw 0 looks at the road.
+ */
+type Sign = readonly (readonly [kind: StructureKind, along: number, off: number, yaw?: number, s?: number])[];
+const SIGNS: readonly Sign[] = [
+  [['vhar_post', 0, 0], ['bone_pile', 1.7, 0.8, 1, 0.8]], [['f_cairn', 0, 0.8], ['vhar_post', -2.2, 0.5, 0.3]], [['cart', 0, 1.4, 1.9], ['sack_heap', 2.2, 0.8], ['bone_pile', -2.4, 1.4, 0.6, 0.7]], [['vhar_post', -1.6, 0, 0.25], ['vhar_post', 1.5, 0.6, -0.2], ['vhar_hide', 0, 2.2]], [['gibbet', 0, 0.6, 0.4], ['bone_pile', 0.9, 1.4, 2, 0.8]],
+  [['vhar_mast', 0, 1.6], ['vhar_post', -2.6, 0.6, 0.2]], [['log_pile', 0, 1, 0.2], ['chop_block', 1.9, 0.6]], [['vhar_fence', -2, 1, 0.1], ['vhar_fence', 2.2, 1.3, -0.12], ['haystack', 0.4, 3.2]], [['gravestone', -0.8, 1, 0.1], ['gravestone', 0.5, 1.3, -0.1], ['vhar_post', 2, 0.6, -0.3]], [['campfire', 0, 1.8], ['log_pile', 2.4, 2.2, 1.2], ['vhar_post', -2.2, 0.4]],
+];
+standing('waymarks', () => {
+  const structures: Structure[] = [], taken: { x: number; z: number }[] = [];
+  for (const w of FRONT_WAYS) {
+    const name = `${nodeOf(FRONT_PLAN, w.a).seed} ${nodeOf(FRONT_PLAN, w.b).seed}`, h = hashString(`waymarks ${name}`); let run = 0, next = 60, k = h % SIGNS.length;
+    for (let i = 1; i < w.points.length - 1; i++) {
+      const [x0, z0] = w.points[i - 1]!, [x, z] = w.points[i]!; run += hypot(x - x0, z - z0); if (run < next) continue; const l = hypot(x - x0, z - z0) || 1, dx = (x - x0) / l, dz = (z - z0) / l;
+      // Within a hundred metres of a place its own posts begin; two roads that run together share theirs.
+      if (FRONT_NODES.some((n) => hypot(x - n.banner.x, z - n.banner.z) < 112) || taken.some((t) => hypot(t.x - x, t.z - z) < 62)) { next = run + 12; continue; }
+      const side = (h >> (k % 9)) & 1 ? 1 : -1; let laid = false;
+      for (const e of [side, -side]) { if (laid) break; for (const off of [4.4, 5.6, 7, 8.6]) {
+        const nx = dz * e, nz = -dx * e, facing = atan2(-nx, -nz), all = SIGNS[k % SIGNS.length]!.map(([kind, a, o, yaw = 0, s = 1], j): Structure => ({ kind, x: x + dx * a + nx * (off + o), z: z + dz * a + nz * (off + o), yaw: facing + yaw, s, seed: hashString(`${name} ${k} ${j}`) }));
+        if (all.some((q) => contRoadDistance(q.x, q.z) < 1.6 + (q.kind === 'cart' || q.kind === 'log_pile' ? 0.9 : 0) || contSlope(q.x, q.z, 2) > 0.42 || waterAt(q.x, q.z) !== null) || FRONT_NODES.some((n) => n.camps.some((c) => hypot(x - c.x, z - c.z) < c.r + 16)) || FRONT_WILDS.some((q) => hypot(x - q.x, z - q.z) < q.r + 12) || HALLS.some(({ at }) => hypot(x - at.x, z - at.z) < 45)) continue;
+        structures.push(...all); taken.push({ x, z }); laid = true; break;
+      } }
+      k += laid ? 1 + (h % 3) : 0; next = run + (laid ? 95 + (h >> (k % 11)) % 40 : 14);
+    }
+  }
+  return { structures, clears: structures.map((q) => ({ x: q.x, z: q.z, r: 1.8 })) };
 });
 
 /** [kind, right, before, yaw, scale], metres from the middle of the place. */

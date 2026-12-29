@@ -21,6 +21,11 @@ const LANDED: readonly Heap[] = [
   [['crates', -1.2, 0, 0.2, 1.1], ['chest_stack', 0.9, -0.5, 0.1, 0.75], ['sack_heap', 0.2, 1.2, 1]], [['cart', -0.6, 0, 0.5], ['barrels', 1.6, 0.4], ['crates', 1.2, -1.4, 0.7, 0.85]], [['weapon_rack', 0, -0.4], ['training_dummy', -1.9, 0.8], ['training_dummy', 1.9, 1]],
   [['log_pile', 0, -0.6, 0.1], ['chop_block', -1.4, 0.9], ['hand_cart', 1.9, 0.3, 0.6]], [['free_shelter', 0, -0.4, 0.05, 1.05], ['sack_heap', 1.9, 0.9], ['barrels', -2.1, 0.8, 0, 0.8]], [['bench', -0.9, 0.7, 2.6], ['bench', 0.9, 0.7, -2.6], ['war_table', 0, -0.9, 0, 0.9]], [['cord_wood', 0, -0.4], ['sack_heap', -1.8, 0.8, 0, 0.9], ['crates', 1.9, 0.6, 0.4, 0.8]],
 ];
+/** What fell off, was put down for a moment, or could be carried no further. */
+const DROPPED: readonly Heap[] = [
+  [['cart', 0, 0, 0.7], ['crates', 2.5, 1.2, 0.9, 0.9], ['sack_heap', -2.4, 1, 0.4]], [['chest_stack', 0, 0, 0.3, 0.8], ['bench', 0.3, 1.7, 0.2], ['barrels', 2, -0.4, 0, 0.85]], [['hand_cart', 0, 0, 1.9], ['sack_heap', 1.5, 0.5]], [['front_wagon', 0, 0, 0.4], ['trough', 2.3, 0.8, 1.5], ['barrels', -2.2, -0.6]],
+  [['stone_sled', 0, 0, 0.5], ['cut_stones', 2.6, 0.3, 0, 0.8]], [['crates', 0, 0, 1.2, 1.1], ['crates', 1.8, 0.7, 0.3, 0.8], ['basket_heap', -1.9, 0.4]], [['cart', 0, 0, 2.4], ['log_pile', 2.7, 0.2, 1.3]], [['gravestone', -0.5, 0, 0.1], ['gravestone', 0.6, 0.2, -0.1], ['grave_light', 1.6, 0.3]],
+];
 const SQUARE: readonly Heap[] = [[['well', 0, 0], ['trough', 0, 1.9]], [['market', 0, 0], ['produce', 0.3, 1.9], ['crates', -2.3, -0.4, 0.3, 0.8]], [['market', 0, 0, 0.05], ['barrels', 2.3, 0.2, 0, 0.9]], [['bread_oven', 0, 0], ['cord_wood', 2.7, -0.3, 1.5, 0.8]], [['stocks', 0, 0], ['notice_board', 1.9, -0.6, -0.2]]];
 
 export function settled(s: Desk, ring: Ring, first: boolean): void {
@@ -50,10 +55,17 @@ export function settled(s: Desk, ring: Ring, first: boolean): void {
 
   // ── The middle ──
   s.part('square'); const ways = ring.gates.slice(0, 4), stone: When = from(3); trampled(s, b, first ? 13 : 9.5, [...ways, n.yard], 0.72, stone); for (const g of ways) path(s, b, g, [], 1.9, stone, 0.7); path(s, b, n.yard, [], 1.8, stone, 0.7); for (const p of n.plots) path(s, by(p, 0, p.d / 2 - 0.6), b, [], 1.3, stone, 0.62);
-  if (first) { trampled(s, b, 13, [...ways, n.yard, n.landmark], 0.4, from(1)); }
+  // Before anything else there was the way from the hole in the air to the first dry spot: a whole people with everything it had, in one night and in the rain.
+  if (first) {
+    const p = n.landmark, L = far(p, b), a = atan2(b.x - p.x, b.z - p.z), always: When = () => true; trampled(s, b, 13, [...ways, n.yard, p], 0.4, from(1)); trampled(s, by(p, 0, 4), 15, [b, ...n.plots, n.yard, by(p, 9, 3), by(p, -9, 3)], 0.4, always);
+    for (const o of [-3.4, 0, 3.2]) path(s, by({ ...p, yaw: a }, o, 6), by({ ...b, yaw: a }, o * 1.3, -4), [], 2.5, always, 0.4); for (const q of [n.captain, n.yard, ...n.plots.slice(0, 2)]) path(s, by({ ...p, yaw: a }, 0, 9), q, [], 1.6, always, 0.38);
+    s.part('dropped'); let k = 0; for (let i = 0; i < 44 && k < 11; i++) { const e = i % 2 ? 1 : -1, t = 7 + ((i * 0.382) % 1) * (L - 12), o = { ...by({ ...p, yaw: a }, e * (5.4 + s.dice(0, 1) ** 1.4 * 8), t), yaw: a - e * 1.57 + s.dice(-0.6, 0.6) }, had = s.items.length; if (!free({ x: o.x, z: o.z, yaw: o.yaw, hx: 1.5, hz: 1.2 }, 0.5, 1.2)) continue; lay(DROPPED[k % DROPPED.length]!, o, k % 3 ? (v) => v.ours && v.growth < 3 : (v) => v.ours && v.growth === 1); if (s.items.length > had) { k++; s.yards.push({ it: { x: o.x, z: o.z, r: 2.6, grade: 0.38 }, when: always }); } }
+    // Somebody stands a lamp there for those who still come.
+    for (const t of [0.3, 0.52, 0.76]) for (const e of [-1, 1]) { const q0 = by({ ...p, yaw: a }, e * 5.2 + s.dice(-0.4, 0.4), L * t + e * 1.6), q: Box = { ...q0, yaw: 0, hx: 0.3, hz: 0.3 }; if (free(q, 0.4, 0.9)) { s.set('lamp_post', q0, a + (e > 0 ? -1.57 : 1.57), from(1)); s.boxes.push(q); } }
+  }
   // Round it, a few steps back, never one like the next, and closer on one side than on the other.
   const about = (list: readonly Heap[], when: When, a0: number, near: number, most: number): void => { let k = 0; for (let i = 0; i < 40 && k < most; i++) { const a = a0 + i * 0.41 + s.dice(-0.12, 0.12), p = round(b, a, near + s.dice(0, 1) ** 1.5 * 7), yaw = a + Math.PI + s.dice(-0.2, 0.2), had = s.items.length; if (!free({ ...p, yaw, hx: 1.3, hz: 1 }, 0.5, 1.1)) continue; lay(list[k % list.length]!, { ...p, yaw }, when); if (s.items.length > had) k++; } };
   about(SQUARE, from(2), b.yaw + 0.9, 10.5, first ? 5 : 3); about(LANDED, first ? from(1) : (v) => v.ours && v.growth >= 1 && v.growth < 3, b.yaw + 2.4, first ? 11 : 9.8, first ? 9 : 4); if (!first) about(LANDED.slice(3), only(3), b.yaw - 1.4, 12, 3);
   // Light, where people walk after dark: by the gates and about the middle.
-  s.part('lamps'); let lit = 0; for (let i = 0; i < 24 && lit < (first ? 5 : 4); i++) { const p = round(b, b.yaw + 0.5 + i * 1.32, 9.2 + (i % 3) * 1.3), q: Box = { ...p, yaw: 0, hx: 0.3, hz: 0.3 }; if (free(q, 0.7, 0.9)) { s.set('lamp_post', p, atan2(b.x - p.x, b.z - p.z), from(2)); s.boxes.push(q); lit++; } }
+  s.part('lamps'); let lit = 0; for (let i = 0; i < 24 && lit < (first ? 5 : 4); i++) { const p = round(b, b.yaw + 0.5 + i * 1.32, 9.2 + (i % 3) * 1.3), q: Box = { ...p, yaw: 0, hx: 0.3, hz: 0.3 }; if (free(q, 0.7, 0.9)) { s.set('lamp_post', p, atan2(b.x - p.x, b.z - p.z), from(first ? 1 : 2)); s.boxes.push(q); lit++; } }
 }
