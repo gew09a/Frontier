@@ -177,7 +177,7 @@ There is no level, no rank and no experience here, not in the rules, not on the 
 | Whoever was here while there were ranks | migration 505 and `server/.../gear/before.ts`: he begins with the four, and what can still be read off him counts |
 | On the page | the book of abilities (P: who has it, where, how far one is), the page behind the talents (N), `client/src/ui/frontline/{whence,firsts,lesson}.ts` |
 
-Reckoned for one who goes for whatever is nearest: the first ability after 3.2 to 3.4 hours, all of them after 41 to 48, fifteen points after 47 to 51, about one in three hours and never more than nine without one. Nobody has played that yet.
+Reckoned for one who goes for whatever is nearest: the first ability after 3.1 to 3.4 hours, all of them after 40 to 48, fifteen points after 46 to 50, about one in three hours and never more than ten without one. Nobody has played that yet.
 
 **A teacher never asks for a number of dead.** `tests/bots/frontHunt.ts` measured why: in crude things, with the four abilities and alone, any class kills about two hundred beasts an hour, and twenty of us together a thousand of theirs. So a lesson asks for one of these:
 
@@ -186,7 +186,8 @@ Reckoned for one who goes for whatever is nearest: the first ability after 3.2 t
 | different kinds of beasts (`kinds: true`) | over a whole life, whoever asks | measured, five runs: 10 after half an hour, 20 after 1.0 to 1.4, 25 after 3.3 to 3.8. Then the bot, which does not go over into the next country, needs until 11 to 13 for its thirtieth; for somebody who does it is a guess |
 | minutes in a fight with them (`fought`) | second by second while one of them is his target, or that of whom he keeps standing (`server/.../gear/doing.ts`) | guess: 18 minutes in an hour |
 | dogs, singers, people in mail (`hound`, `singer`, `mailed`) | only for whoever strikes the last blow | guess: 10 to 12 an hour |
-| whole nights outside, old beasts, halls, caves, stuff | each by itself | guess; caves come back after eight hours |
+| stuff | brought in one go | reckoned with the pace of gear: 62 pieces of the first step an hour, 29 of the second |
+| whole nights outside, old beasts, halls, caves | each by itself | guess; caves come back after eight hours |
 
 Whoever changes an amount prints the reckoning again. Whoever measures one of the guesses puts it into `TAKES`.
 

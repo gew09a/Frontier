@@ -19,8 +19,8 @@ const WEARS: Readonly<Record<Did, number>> = {
 const PACE: readonly (readonly [hours: number, power: number])[] = [[0, 100], [0.7, 108], [5, 120], [15, 130], [40, 150], [100, 170]];
 /** What somebody wears after so many hours, as far as anybody can say today. */
 export const powerAfter = (t: number): number => { const i = PACE.findIndex(([h]) => h > t); if (i < 0) return PACE.at(-1)![1]; const [a, p] = PACE[i - 1]!, [b, q] = PACE[i]!; return p + ((q - p) * (t - a)) / (b - a); };
-/** Hours for one piece of stuff, by its step, and what one has to wear to fetch it. */
-const PIECE = [1 / 45, 1 / 25, 1 / 12, 1 / 3] as const, FETCH = [100, 118, 135, 150] as const;
+/** Hours for one piece of stuff, by its step, and what one has to wear to fetch it. The first three as the pace of gear reckons them (gear/pace.ts), the last a guess. */
+const PIECE = [1 / 62, 1 / 29, 1 / 35, 1 / 3] as const, FETCH = [100, 118, 135, 150] as const;
 /** Of an hour of play so much goes into getting somewhere with a lesson, and so much into something one has not done before. The rest is talk, bench and bag. */
 const SHARE = { lesson: 0.6, first: 0.22 } as const;
 /** After so many hours of play he has fought long enough with one weapon (mastery.ts), whatever else he was after. */
