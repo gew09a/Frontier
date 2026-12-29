@@ -5,7 +5,7 @@ import { cleanup, createDatabase, ready, spawnServer, sql, until } from './suppo
 
 /** The owner's desk and the game master of the second world: asked over the first server, decided on by a person, written down, and still there after a restart. */
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
-const TOKEN = 'a-token-for-the-front-master-test', both = { SECOND_WORLD: '1', START_ZONE: 'sandbox', DEV_COMMANDS: '1', ADMIN_TOKEN: TOKEN };
+const TOKEN = 'a-token-for-the-front-master-test', both = { SECOND_WORLD: '1', START_ZONE: 'sandbox', DEV_COMMANDS: '1', ADMIN_TOKEN: TOKEN, /* this file asks the code of the second world as well, the server begins with the first */ WORLD: '' };
 type Said = { status: number; body: CouncilView & { id: string | null; error?: { code: string; message: string } } };
 
 describe('the game master of the second world', () => {
