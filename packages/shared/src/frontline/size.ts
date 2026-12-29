@@ -12,7 +12,7 @@ export interface SizeOf {
 }
 export const PLACE_SIZE: Readonly<Record<PlaceSize, SizeOf>> = {
   /** Between the places, on roads, fords and hills: about 25 of them in a land. */
-  picket: { people: 2, stands: 20, squad: [2, 4], room: 26 },
+  picket: { people: 2, stands: 20, squad: [2, 3], room: 26 },
   /** A hundred metres of the defensive line. */
   line: { people: 5, stands: 24, squad: [4, 6], room: 0 },
   post: { people: 5, stands: 70, squad: [4, 6], room: 75 },
