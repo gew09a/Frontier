@@ -8,7 +8,7 @@ import { COUNTRY, HILL, LAMP, THRESHOLD } from './nodes.ts';
 
 /**
  * The first evening: nine pages, one after the other, and nobody of theirs in it before the last. Whoever has come through has nothing, and so has everybody
- * else: supper, blankets, a weapon that was meant to be one, a lamp that goes out, how much country there is, a second bed, three things to wear. Only then
+ * else: supper, blankets, a weapon that was meant to be one, a lamp that must not go out, how much country there is, a second bed, two more things to wear. Only then
  * somebody of theirs, alone, and it is seen what all of that was for. About two hours; and then the captain has three roads to choose from (chain.ts).
  */
 const HIDES = frontHides(COUNTRY[THRESHOLD]).map(([, id]) => id), WOOD = ['wreck_oak'], IRON = ['strand_iron'], ROUND = place(THRESHOLD, '_round');
