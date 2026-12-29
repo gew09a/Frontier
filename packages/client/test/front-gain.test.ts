@@ -7,11 +7,11 @@ afterAll(() => { (globalThis as { frontierWorld?: string }).frontierWorld = befo
 import type { Gain } from '@frontier/shared/frontline';
 import { leadOf, leadTone, playOf, restOf } from '../src/ui/logic/gain.ts';
 
-const g = (o: Partial<Gain>): Gain => ({ strength: 14, was: 12, off: [], hit: 0, stand: 0, mend: 0, mine: 12, then: 12, from: 'shield', to: 'shield', bare: false, ...o });
+const g = (o: Partial<Gain>): Gain => ({ strength: 14, was: 12, off: [], hit: 0, stand: 0, mend: 0, mine: 100, then: 100, from: 'shield', to: 'shield', bare: false, ...o });
 it('says first how strong it is, against what is there', () => {
-  expect(leadOf(g({}))).toBe('Strength 14, was 12');
-  expect(leadOf(g({ was: null }))).toBe('Strength 14, and nothing there yet');
-  expect([leadOf(g({ was: 14 })), leadTone(g({ was: 14 })), leadTone(g({ was: 15 })), leadTone(g({}))]).toEqual(['Strength 14, as now', 'even', 'down', 'up']);
+  expect(leadOf(g({}))).toBe('Power 120, was 100');
+  expect(leadOf(g({ was: null }))).toBe('Power 120, and nothing there yet');
+  expect([leadOf(g({ was: 14 })), leadTone(g({ was: 14 })), leadTone(g({ was: 15 })), leadTone(g({}))]).toEqual(['Power 120, as now', 'even', 'down', 'up']);
 });
 it('then what one would notice, in words, and nothing that nobody would', () => {
   expect(playOf(g({ hit: 0.031, stand: 0.02 }))).toBe('You hit 3% harder and stand 2% longer');
@@ -21,6 +21,6 @@ it('then what one would notice, in words, and nothing that nobody would', () => 
   expect(playOf(g({}))).toBe('');
 });
 it('and what else changes with it', () => {
-  expect(restOf(g({ from: 'shield', to: 'greataxe', then: 13 }))).toEqual(['Brings Hook and Haul and Fell, for Shield Bash and Shield Slam', 'You are 12 now, and 13 with it']);
+  expect(restOf(g({ from: 'shield', to: 'greataxe', then: 105.1 }))).toEqual(['Brings Hook and Haul and Fell, for Shield Bash and Shield Slam', 'Your power: 100 now, 105.1 with it']);
   expect(restOf(g({ bare: true }))).toEqual(['Your other hand is empty with it']);
 });

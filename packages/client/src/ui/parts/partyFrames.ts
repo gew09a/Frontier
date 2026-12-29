@@ -4,6 +4,7 @@ import type { PartyMemberView } from '../../game/party/partyState.ts';
 import { div, flagOf, h, keepFocusOut, numberOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { headingOf } from '../logic/compass.ts';
+import { shownLevel } from '../logic/levels.ts';
 import { mateWord } from '../logic/mates.ts';
 import type { Part, Ui } from '../ui.ts';
 import { createAuraBar } from './auras.ts';
@@ -24,7 +25,7 @@ export function createPartyFrames(ui: Ui): Part {
     const b = h('button', 'pm', el, { type: 'button', tabindex: '-1' });
     b.hidden = true;
     keepFocusOut(b);
-    const medal = div('pm__medal', b), emblem = div('pm__class ic', medal), level = numberOf(div('pm__level', medal), String);
+    const medal = div('pm__medal', b), emblem = div('pm__class ic', medal), level = numberOf(div('pm__level', medal), (v) => String(shownLevel(v)));
     const head = div('pm__head', b), crown = shownOf(div('pm__crown', head)), name = textOf(div('pm__name', head));
     const key = textOf(div('pm__key', head));
     ui.onKeys(() => key(ui.key(KEYS[i]!)));
