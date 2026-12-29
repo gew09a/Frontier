@@ -1,3 +1,6 @@
+import { HALLS } from '../halls/list.ts';
+import { newHalls } from '../halls/rules.ts';
+import { wireHalls, type WireHall } from '../halls/wire.ts';
 import { FRONT_PLAN } from '../plan.ts';
 import { linksOf } from '../paths.ts';
 import { newWar } from '../state.ts';
@@ -11,14 +14,16 @@ import type { Stand } from './terms.ts';
  * come to the same answer about who is there and what he has to say. A process plays one land, so there is one of these; the rules
  * (told.ts) are handed it and never ask for it themselves.
  */
-export interface FrontNow { readonly nodes: Readonly<Record<NodeId, WireNode>>; readonly convoys: readonly WireConvoy[]; /** Of the real clock: boards change with it. */ readonly hour: number }
+export interface FrontNow { readonly nodes: Readonly<Record<NodeId, WireNode>>; readonly convoys: readonly WireConvoy[]; /** The halls (halls/). */ readonly halls: readonly WireHall[]; /** Of the real clock: boards change with it. */ readonly hour: number }
 
 /** Until somebody has said something it is the first morning. */
-const dawn = (): FrontNow => { const w = newWar(FRONT_PLAN, 0, 1); return { nodes: Object.fromEntries(FRONT_PLAN.nodes.map(({ id }) => [id, wireNode(FRONT_PLAN, w, id)])) as Record<NodeId, WireNode>, convoys: [], hour: hourNow() }; };
+const dawn = (): FrontNow => { const w = newWar(FRONT_PLAN, 0, 1); return { nodes: Object.fromEntries(FRONT_PLAN.nodes.map(({ id }) => [id, wireNode(FRONT_PLAN, w, id)])) as Record<NodeId, WireNode>, convoys: [], halls: wireHalls(newHalls(HALLS), 1, 0), hour: hourNow() }; };
 const hourNow = (): number => Math.floor(Date.now() / 3_600_000);
 let now: FrontNow | null = null;
 export const frontNow = (): FrontNow => (now ??= dawn());
-export function tellFront(nodes: Iterable<WireNode>, convoys: readonly WireConvoy[] = frontNow().convoys): void { now = { nodes: { ...frontNow().nodes, ...Object.fromEntries([...nodes].map((n) => [n.id, n])) }, convoys, hour: hourNow() }; }
+/** The same of the halls. */
+export function tellOfHalls(halls: readonly WireHall[]): void { now = { ...frontNow(), halls }; }
+export function tellFront(nodes: Iterable<WireNode>, convoys: readonly WireConvoy[] = frontNow().convoys): void { now = { ...frontNow(), nodes: { ...frontNow().nodes, ...Object.fromEntries([...nodes].map((n) => [n.id, n])) }, convoys, hour: hourNow() }; }
 
 export function standOf(n: Pick<WireNode, 'phase' | 'keeping'>): Stand {
   switch (n.phase) { case 'enemy': return 'theirs'; case 'staging': return 'taken'; case 'contested': return n.keeping ? 'front' : 'taken'; case 'front': return 'front'; default: return 'peace'; }

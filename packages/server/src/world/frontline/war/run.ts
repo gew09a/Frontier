@@ -13,7 +13,7 @@ import { tendBarracks } from './barracks.ts';
 import { askedOf, finishFrontWork, frontThingMeta, goOnWorking, useFrontThing, wakeAt } from './hands.ts';
 import { squadsHome, tellSquad, tendSquads } from './horn.ts';
 import { tendLords } from './lord.ts';
-import { frontLife, frontSpawn, tendSite } from './people.ts';
+import { frontLife, frontSpawn, tendSite, type FrontSpawn } from './people.ts';
 import { atTheBanner, fightsOnTheRoad, rollOn, tendRoad, tendStragglers } from './road.ts';
 import { runSoldiers } from './soldiers.ts';
 import { ON_NEWS, lendHand, setWar, warIn, type FrontWar, type Site } from './state.ts';
@@ -98,6 +98,10 @@ function step(f: FrontWar, ms: number): void {
   tellNews(f);
 }
 
+/** Asked before one of a camp counts as fallen: true, he will be back in a moment (halls/mend.ts). */
+export const STAYS_UP: ((f: FrontWar, e: EnemyEntity, slot: SpawnSlot | null, spawn: FrontSpawn) => boolean)[] = [];
+/** A man of a camp has fallen for good. */
+export function manFell(f: FrontWar, s: FrontSpawn): void { if (s.camp_ === 'captain') return; const list = f.sites.get(s.front)!.roster[s.camp_]; if (list) list[s.man] = false; act(f, { t: 'camp', node: s.front, camp: s.camp_ }); }
 /** One of theirs has fallen. What it means depends on what he was there for. */
 export function foeFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earners: readonly PlayerEntity[]): void {
   const f = warIn(zone);
@@ -118,7 +122,8 @@ export function foeFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earn
   if (f.war.nodes[s.front].phase === 'pacified') return;
   if (s.captain) act(f, { t: 'captain', node: s.front });
   else if (s.camp_ === 'captain') act(f, { t: 'bell', node: s.front });
-  else { const list = f.sites.get(s.front)!.roster[s.camp_]; if (list) list[s.man] = false; act(f, { t: 'camp', node: s.front, camp: s.camp_ }); }
+  else if (STAYS_UP.some((ask) => ask(f, e, slot, s))) return;
+  else manFell(f, s);
 }
 
 /** Everybody who has done something for it lately gets something for what has come of it. gear and frame hang ranks on this. */

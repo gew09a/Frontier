@@ -10,7 +10,7 @@ import type { CollisionWorld, Ability, ActionBar, Build, Talents, MobAffix, Plac
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, BarterCommand, WireBarter, FriendCommand, FriendServerMsg, WirePerson, PartyCommand, WireDungeon,
   FeedbackKind, FindServerMsg, FindState, FrameTimes, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch, WireMateTale,
 } from '@frontier/shared';
-import type { NodeId as FrontNodeId, WireConvoy, WireLand, WireNode as WireFrontNode, WireSquad, WireTrouble, WireWarning } from '@frontier/shared/frontline';
+import type { NodeId as FrontNodeId, WireConvoy, WireLand, WireNode as WireFrontNode, WireSquad, WireHall, WireTrouble, WireWarning } from '@frontier/shared/frontline';
 import type { AccountQuestion, DevAccounts, DevHealth, DevLetter, DevPerson, OwnerServerMsg } from '@frontier/shared';
 import type { InviteView, PartyView, PingView } from './game/party/partyState.ts';
 
@@ -154,6 +154,8 @@ export interface ClientState {
   readonly squad: SquadView;
   /** What goes on behind the lines over there; elsewhere nothing. */
   readonly trouble: readonly WireTrouble[];
+  /** How it stands with the halls over there, and when that was said (performance.now): their cold runs on. */
+  readonly halls: { readonly list: readonly WireHall[]; readonly at: number };
   /** What is announced and what is paid for over there, and when I heard of it (performance.now). */
   readonly council: { readonly list: readonly WireWarning[]; readonly at: number };
   /** Id of the settlement I am in: between its houses, not only in its country. Sticky at the edge. */
@@ -356,6 +358,8 @@ export type ClientEvent =
   | { e: 'local:front'; nodes: boolean }
   /** state.trouble has been replaced. */
   | { e: 'local:trouble' }
+  /** state.halls has been replaced. */
+  | { e: 'local:halls' }
   /** Somebody at a node of ours takes what I have brought. */
   | { e: 'local:depot'; npc: number; node: string }
   /** state.war.marches has been replaced. */

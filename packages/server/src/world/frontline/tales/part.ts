@@ -8,6 +8,7 @@ import { ON_MADE } from '../../crafts/make.ts';
 import { onActivity } from '../../realm/activity.ts';
 import { advance, creditPlaces, findTale, isReady, openGoals, payTale, taleMark } from '../../vale/tales.ts';
 import type { FrontPart } from '../settle.ts';
+import { ON_HALL } from '../halls/state.ts';
 import { hideouts, seekThieves } from './thieves.ts';
 import { ON_DEED, act, type FrontDeed } from '../war/run.ts';
 import { warIn } from '../war/state.ts';
@@ -52,6 +53,8 @@ ON_DEED.push((_zone, p, deed, node) => {
   if (deed === 'load') { const v = frontNow(); return credit(p, COUNTS.load, (g) => g === undefined || v.nodes[g].load?.from === node); }
   credit(p, COUNTS[deed], (g) => g === undefined || g === node);
 });
+// Whoever has cleared a hall is still inside, and hears of it there.
+ON_HALL.push((_zone, p, hall) => { for (const { tale, i, goal } of openGoals(p, 'war')) if (goal.act === 'hall' && goal.hall === hall) advance(p, tale.id, i); });
 ON_MADE.push((zone, p) => { if (zone.front) credit(p, ['made'], () => true); });
 // What was handed over goes into the stores of the place.
 onActivity(({ zone, tale }) => { const f = warIn(zone), takes = tale.front?.takes; if (f && takes) act(f, { t: 'give', node: tale.front!.node, good: takes.good, n: takes.n }); });

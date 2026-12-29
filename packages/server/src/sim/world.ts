@@ -71,7 +71,7 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
   const nextId = (): number => ++id;
   const zones = new Map<string, Zone>();
   defs.forEach((def, i) => zones.set(def.id, createZone(def, mulberry32(seed + i * 7919), nextId, now)));
-  const startZone = zones.get(o.start ?? defs[0]!.id);
+  const startZone = zones.get(o.start ?? defs[0]!.id), copies = createCopies();
   if (!startZone) throw new Error(`the start zone ${o.start} is not loaded`);
   const frontier = zones.get('frontier'), sandbox = zones.get('sandbox');
   let living: LivingWorld | null = null;
@@ -83,7 +83,7 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
   if (vale) { settleVale(vale); settleCrafts(vale); }
   const land = zones.get('continent');
   // The hubs say where their waystones stand before these are put up, and move in afterwards. Settlements come last: they keep clear of all of them.
-  if (land && !AT_HOME) settleFront(land, { store: o.store, snapshot: o.snapshot });
+  if (land && !AT_HOME) settleFront(land, { store: o.store, snapshot: o.snapshot, copies });
   else if (land) {
     surveyRealm();
     // Every town is laid out once. Better now, while nobody is there, than in the tick in which somebody comes over the hill.
@@ -109,7 +109,7 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
   // Whoever starts on the training ground stays there: the bare sandbox is exactly that.
   if (AT_HOME && startZone !== sandbox) { addStones(zones); linkAldermark(zones); }
   if (AT_HOME) addEntrances(zones);
-  return { zones, copies: createCopies(), parties: createParties(), seed, tick: 0, now, startZone, living };
+  return { zones, copies, parties: createParties(), seed, tick: 0, now, startZone, living };
 }
 
 /** `now` is when the tick was due, `lateMs` how much later it really runs. */
@@ -221,7 +221,7 @@ export function leaveCopy(world: World, p: PlayerEntity): boolean {
 export function partWith(world: World, p: PlayerEntity): void {
   const zone = zoneOf(world, p);
   if (zone.dungeon) { rememberPlace(world, zone, p); zone.dungeon.left(p); }
-  if (zone.front) wearOnLeaving(zone, p);
+  if (!AT_HOME) wearOnLeaving(zone, p);
   leaveWorldParty(world, p);
 }
 

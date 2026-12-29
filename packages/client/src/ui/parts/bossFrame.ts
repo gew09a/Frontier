@@ -1,4 +1,4 @@
-import { DUNGEONS } from '@frontier/shared';
+import { AT_HOME, DUNGEONS } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import { animate, div, flagOf, numberOf, shownOf, textOf } from '../dom.ts';
 import { foeIcon, iconClass } from '../icons/index.ts';
@@ -74,7 +74,7 @@ export function createBossFrame(ui: Ui, parent: HTMLElement, stack: TopStack, in
       if (last - e.hp > e.maxHp * 0.01 && !ui.g.settings.reduceFlashing) hp.flash(170);
       last = e.hp;
       name(e.name);
-      title(e.state === 'dead' ? 'Defeated' : e.auras.some((a) => a.id === 'on_his_knees') ? 'On his knees: beat the other one, quickly' : e.state === 'evade' ? 'Returning, immune' : `${enemyDef(e)?.title ?? 'Boss'}, level ${e.level}`);
+      title(e.state === 'dead' ? 'Defeated' : e.auras.some((a) => a.id === 'on_his_knees') ? 'On his knees: beat the other one, quickly' : e.state === 'evade' ? 'Returning, immune' : `${enemyDef(e)?.title ?? 'Boss'}${AT_HOME ? `, level ${e.level}` : ''}`);
       hp.update(f, dt);
       left(e.hp);
       pct(f > 0 ? Math.max(1, Math.round(f * 100)) : 0);

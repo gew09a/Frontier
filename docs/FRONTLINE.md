@@ -70,6 +70,26 @@ What stood in the country before we came. A node names a kind (`place`) and whoe
 
 **Houses** stay whoever wins. About four in ten burn, some when their captain falls, more when our banner stands, the rest when we have it; they are mended at growth 2, looking like ours; the rest looks like theirs for ever. When they take a place back, what we had begun to build stands there burnt.
 
+## Halls
+
+The dungeons of the second world, and what they are to the war. Inside they run by the code of the Aldermark's (docs/party.md, docs/dungeon-ground.md): private copies, parties, waking places, strength by the number of people.
+
+| | where |
+|---|---|
+| Which there are: door, front over the door, what it gives and to which places, both its lives | `shared/src/frontline/halls/list.ts` |
+| What one is inside: a table for each life, made of a dungeon of the old world by `remake` | `tally.ts`, `hammer.ts`, `lamp.ts`; names of abilities in `names.ts`, because an ability has one name whoever uses it |
+| Every number | `tuning.ts` |
+| How it stands with them, pure | `rules.ts`; what one reads `words.ts`; what stands before the door `yard.ts` |
+| On the server | `server/src/world/frontline/halls/`: `part.ts` doors, clears, who has been about; `loot.ts`; `mend.ts` |
+
+**A gift.** While a hall is at work the places it serves have something of it (`gift`): `feeds` a third more men in every camp and on the march, `arms` the men of the next tier of alert, `mends` two in five of those who fall in a camp get up again, once. The war's rules only know `war.gifts` (`gifts.ts`).
+
+**A clear** stops the gift for three hours of the war's clock, whoever it was. It counts toward breaking the hall when at least half of those who fought had not been counted within the last 20 hours; as long as five people or fewer have been about this week, three hours will do. How many it takes is said with the first one: half of all who have been about within a week, at least 2, at most 40. Then it is broken for good, and its second life begins: other people, other words, the same door, nothing to do with the war. Whoever is inside at that moment finishes what he has begun.
+
+**`remake`** keeps some rooms of an old dungeon with everything in them, puts other people into the old ones' places at another strength, and changes every word. Whatever hangs on something that is not there falls away with it. A sentence, a thing one can use or an enemy the table says nothing about is a fault that stops the server, so nobody of the old world talks in this one. Halls are milder than the Aldermark's dungeons (`HALL.mild`); `WORLD=frontline npx tsx tests/bots/dungeon.ts --hall=hall_tally three 5 14 --ordinary` plays one.
+
+**A new hall:** a table like `lamp.ts`, a line in `pieces.ts`, an entry in `list.ts`. `WORLD=frontline npx tsx scripts/frontline/hall-doors.ts shore.2` finds ground for its door. War boards near it send people there by themselves (`tales/work.ts`: the gifts, and `quiet` for the second life).
+
 ## Trying it out
 
 `npm run dev:embedded`, choose The Crossing, make a character. In the chat (dev commands):
@@ -85,6 +105,8 @@ What stood in the country before we came. A node names a kind (`place`) and whoe
 | `/node pitch high_seat` | One more part of the war camp before a land's main place |
 | `/war fast 10` | The war's clock runs ten times as fast |
 | `/war alert 60`, `/war raid`, `/war wreck`, `/war attack 8 shore.1`, `/war goods 20`, `/war reset` | Alert of the land one stands in; raiders for a wagon; the wagon in sight is lost as soon as they are at it; a warband; goods; all from the beginning |
+| `/hall list`, `/hall goto`, `/hall in` | How it stands with the halls; before the door of the nearest one, or of `/hall goto lamp`; straight inside |
+| `/hall clear 2`, `/hall warm`, `/hall break`, `/hall mend` | As if two others had cleared it; at work again; broken; as on the first day |
 | `/rank 5`, `/kit`, `/arms` | A rank; the crude kit once more; a weapon off the battlefield lies before one |
 | `/speed 3`, `/fly`, `/god on`, `/heal` | As in the old world |
 
@@ -167,4 +189,4 @@ Whoever commands a place is as tough as those who have come for him (`lordScale`
 
 ## Not there
 
-The tales, finds, towns, holds, waystones and traders of the Aldermark. Its enemies, items and trades are there, as material.
+The tales, finds, towns, holds, waystones, traders and dungeons of the Aldermark. Its enemies, items and trades are there, as material.

@@ -4,6 +4,7 @@ import { createRegionLife } from '../../sim/regions.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
 import type { SpawnSlot, Zone } from '../../sim/zone.ts';
 import { cellsFor } from '../aldermark/settle.ts';
+import type { Copies } from '../instances/copies.ts';
 import type { WorldSnapshot, WorldStore } from '../types.ts';
 import { PARTS } from './parts.ts';
 
@@ -15,6 +16,7 @@ import { PARTS } from './parts.ts';
 export interface FrontContext {
   /** Null where nothing is saved. `store.saveFront` takes what has changed, `snapshot.front` is what was there. */
   store: WorldStore | undefined; snapshot: WorldSnapshot | null | undefined;
+  /** The private copies there are of places inside (instances/copies.ts). */ copies?: Copies;
   /** To everybody in this world. */
   tell(msg: ServerMsg): void;
 }

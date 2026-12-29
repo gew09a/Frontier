@@ -8,7 +8,7 @@ import type { Zone } from '../../../sim/zone.ts';
 export interface FrontWar {
   zone: Zone; plan: FrontPlan; war: War;
   tell(msg: ServerMsg): void; save: ((w: War) => void) | null;
-  /** What other parts want to have saved with it. */ also: (() => Pick<FrontChange, 'trouble' | 'caches' | 'council' | 'orders'>)[];
+  /** What other parts want to have saved with it. */ also: (() => Pick<FrontChange, 'trouble' | 'caches' | 'halls' | 'about' | 'council' | 'orders'>)[];
   /** Dev: the war's clock runs so many times as fast. */ fast: number;
   lastAt: number; stepAt: number; saveAt: number; sendAt: number;
   sites: Map<NodeId, Site>;

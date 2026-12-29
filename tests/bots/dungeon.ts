@@ -1,9 +1,10 @@
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, DUNGEONS, LESSONS, SANDBOX, buildNav, cellAt, fullSet, groundOf, inConvex, insideShape, lineOfSightBlocked, mulberry32, navField, startingKnown, treeOf, wayLength, wayPoint,
+  ABILITIES, AT_HOME, DUNGEONS, TREES, fillTree, talentPoints, taughtBy, LESSONS, SANDBOX, buildNav, cellAt, fullSet, groundOf, inConvex, insideShape, lineOfSightBlocked, mulberry32, navField, startingKnown, treeOf, wayLength, wayPoint,
   isPhase, isWide, onSheet, sheetOfTier, trueDx, xFor,
   type ClassId, type ClockPhase, type DungeonId, type NavField, type NavGrid, type TreeId,
 } from '@frontier/shared';
+import { deedsFor } from '@frontier/shared/frontline';
 import { setLevel, recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
 import { getMoveSpeed, type EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { removeEntity } from '../../packages/server/src/sim/zone.ts';
@@ -12,6 +13,7 @@ import { partyCommand } from '../../packages/server/src/world/party/parties.ts';
 import { refreshBuild, takeTree } from '../../packages/server/src/world/talents.ts';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import { createArena, type Arena, type SimPlayer } from './arena.ts';
+import { dressForTheWar as dressCrude } from '../../packages/server/src/world/frontline/gear/kit.ts';
 import { escape } from './evade.ts';
 import { holds, quietFrom, safest, ways, type Danger, type Spot } from './nimble.ts';
 import { INTERRUPT, PLAY, answers, ready, type Skill } from './rotations.ts';
@@ -40,9 +42,20 @@ const SHOWN_MS: Readonly<Record<string, number>> = { pages: 2200, leaves: 2600, 
 const SOLO_TREE: Readonly<Record<ClassId, TreeId>> = { warrior: 'red_harvest', mage: 'cinderwright', ranger: 'deadeye' };
 const treeFor = (c: ClassId, place: number, crew: number): TreeId => (crew <= 2 ? SOLO_TREE[c] : place === 0 && c === 'warrior' ? 'bulwark' : c === 'mage' && place === 1 ? 'hearthkeeper' : SOLO_TREE[c]);
 
+/** In the second world there are no levels: gear of that strength, and the rank people have by the time they wear it (WORLD=frontline, halls). The crude kit is what the camp gives. */
+const RANK_WITH: readonly number[] = [3, 5, 7, 9, 10, 12, 14, 16];
+function dressForTheWar(s: SimPlayer, strength: number, seed: number, tree: TreeId): void {
+  const { p } = s, rank = Number(process.env.RANK) || RANK_WITH[Math.max(0, Math.min(7, Math.round(strength) - 12))]!;
+  p.self.xp = deedsFor(rank);
+  if (strength > 12) p.inv = { ...p.inv, gear: fullSet(p.classId, strength, 'uncommon', mulberry32(seed), (q) => `${q}${seed}`, { role: treeOf(tree).role === 'tank' ? 'tank' : 'damage' }) }; else dressCrude(p);
+  p.inv = { ...p.inv, goods: { potion: 8 } };
+  p.skills = taughtBy(p.classId, 12); p.talents = fillTree(TREES[p.classId].find((t) => t.id === tree)!, talentPoints(rank));
+  refreshBuild(p); recalcStats(p); p.hp = p.stats.maxHp;
+}
 /** Gear of that level in every place, all lessons, all points. */
 export function dress(a: Arena, s: SimPlayer, level: number, rarity: 'common' | 'uncommon' | 'rare', seed: number, tree: TreeId = SOLO_TREE[s.p.classId]): void {
   const { p } = s;
+  if (!AT_HOME) return dressForTheWar(s, level, seed, tree);
   p.inv = { ...p.inv, gear: fullSet(p.classId, level, rarity, mulberry32(seed), (place) => `${place}${seed}`, { role: treeOf(tree).role === 'tank' ? 'tank' : 'damage' }), goods: { potion: 8 } };
   const known: Record<string, number> = { ...startingKnown(p.classId) };
   for (const l of LESSONS[p.classId]) if (l.level <= level) known[l.abil] = Math.max(known[l.abil] ?? 0, l.rank);
@@ -59,6 +72,8 @@ export interface Run { legs: Leg[]; minutes: number; deaths: number; finished: b
 
 export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { seed?: number; optional?: boolean; from?: string; only?: readonly string[]; /** Nobody there but the bosses, and the packs in `only`. */ quiet?: boolean; /** Stop at the first death of everybody. */ once?: boolean; /** Another way through than the usual one: see routes.ts. */ route?: readonly string[]; /** Nobody sits down before he is really hurt. */ hurry?: boolean; maxMinutes?: number; onTick?: (a: Arena) => void } = {}): Run {
   const seed = o.seed ?? 1, a = createArena({ ...SANDBOX, spawns: [] }, seed), rng = mulberry32(seed * 77 + 5), def = DUNGEONS[id], ground = groundOf(id);
+  // MILD='{"health":[…five…],"power":[…],"mistake":[…]}': the same place with these numbers, to find the right ones.
+  if (process.env.MILD) Object.assign(def, { mild: JSON.parse(process.env.MILD) as unknown });
   const team = crew.classes.map((c, i) => { const s = a.join(c); dress(a, s, crew.level, crew.rarity ?? 'uncommon', seed * 10 + i, crew.trees?.[i] ?? treeFor(c, i, crew.classes.length)); return s; });
   for (const s of team.slice(1)) { partyCommand(a.world, team[0]!.p, { k: 'invite', id: s.p.id }); partyCommand(a.world, s.p, { k: 'accept' }); }
   a.enter(id);
@@ -196,7 +211,7 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
   const legs: Leg[] = [];
   const t0 = a.now, limit = (o.maxMinutes ?? 90) * 60_000;
   let deaths = 0;
-  const goals = (o.route ?? ROUTES[id]).filter((g) => o.optional || o.only || !g.startsWith('?')).map((g) => g.replace('?', '')).filter((g) => (o.only ? o.only.includes(g) : !life.done.has(g.startsWith('use') ? g : `${g}:down`))), met = new Set<string>();
+  const goals = (o.route ?? (ROUTES[id] ?? ROUTES[DUNGEONS[id].site as DungeonId])).filter((g) => o.optional || o.only || !g.startsWith('?')).map((g) => g.replace('?', '')).filter((g) => (o.only ? o.only.includes(g) : !life.done.has(g.startsWith('use') ? g : `${g}:down`))), met = new Set<string>();
   /** The places of a drawn line, and whether one gets from here to there on foot (asked an elbow to every side: at the joint of two storeys a square may be nobody's). */
   const knot = (i: number): { x: number; z: number; id: null } | null => { const g = /^go:([^,]+),([^,:]+)(?:,([^:]+))?/.exec(goals[i] ?? ''); return g && { x: onSheet(Number(g[1]), g[3] ? sheetOfTier(def, g[3]) : 0), z: Number(g[2]), id: null }; };
   const gets = (at: { x: number; z: number }): boolean => { const f = fieldTo(at.x, at.z), m = leader.p.move; return [[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].some(([dx, dz]) => wayLength(f, m.x + dx!, m.z + dz!) < Infinity); };
@@ -281,7 +296,7 @@ export const CREWS: Readonly<Record<string, Crew>> = {
 
 /** Boss by boss, many times over: how often it is won at the first try, how long it takes, what is left. */
 export function bossTable(names: readonly string[], skill: Player, runs: number, level?: number): string {
-  const before = BEFORE[HALL], out: string[] = [`${''.padEnd(12)}${names.map((n) => n.padEnd(22)).join('')}`];
+  const before = (BEFORE[HALL] ?? BEFORE[DUNGEONS[HALL].site as DungeonId]!), out: string[] = [`${''.padEnd(12)}${names.map((n) => n.padEnd(22)).join('')}`];
   for (const boss of Object.keys(before)) {
     const cells = names.map((n) => {
       const crew = { ...CREWS[n]!, ...(level ? { level } : {}) }, won: number[] = [], low: number[] = [];

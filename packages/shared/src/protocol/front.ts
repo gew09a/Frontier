@@ -2,6 +2,7 @@ import type { NodeId, Phase } from '../frontline/types.ts';
 
 export type { FrontServerMsg } from '../frontline/wire.ts';
 export type { TroubleServerMsg } from '../frontline/incidents/wire.ts';
+export type { HallServerMsg } from '../frontline/halls/wire.ts';
 export type { CouncilServerMsg } from '../frontline/master/types.ts';
 /** `horn`: blown, or with men at one's side they go home (frontline/horn.ts). The others at the yard master, the stores or the barracks of a place of ours: so many pieces of a material, or a piece of gear out of the bag for the soldiers. */
 export type FrontClientMsg =
@@ -15,5 +16,7 @@ export type FrontDevCommand =
   | { k: 'trouble'; do: 'list' | 'open' | 'goto' | 'grow' | 'end' | 'soon' | 'breach'; id?: string; n?: number }
   /** The game master, for whoever has no desk at hand: he proposes; `yes` and `no` to the one that waits longest, or the one with this number. */
   | { k: 'master'; do: 'list' | 'propose' | 'yes' | 'no'; n?: number }
+  /** The halls: `id` one of them, or the nearest. `in`: straight inside. `clear`: as if somebody had cleared it, `n` times by others. */
+  | { k: 'hall'; do: 'list' | 'goto' | 'in' | 'clear' | 'warm' | 'break' | 'mend'; id?: string; n?: number }
   | { k: 'war'; do: 'alert' | 'fast' | 'reset' | 'raid' | 'wreck' | 'attack' | 'goods' | 'before'; id?: string; n?: number };
 export type { NodeId };

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { weekOf } from '@frontier/shared/frontline';
+import { HALL, dayOf, weekOf } from '@frontier/shared/frontline';
 import type { Convoy, LandState, NodeId, NodeState, WarState } from '@frontier/shared/frontline';
 import type { FrontChange, FrontPerson, FrontSaved } from '../world/frontline/types.ts';
 import type { Sql } from './database.ts';
@@ -29,7 +29,9 @@ export async function readFront(sql: Sql, log: (line: string) => void): Promise<
   const trouble = (await sql<{ state: unknown }>('select state from front_trouble')).rows[0]?.state;
   const caches = (await sql<{ character: string; place: string; week: number }>('select character_id as character, place, week from front_caches where week >= $1', [weekOf(Date.now()) - 1])).rows;
   const orders = (await sql<{ state: unknown }>('select state from front_orders order by at desc limit 100')).rows.map((r) => r.state);
-  return { ...(trouble ? { trouble } : {}), caches, orders, lands: Object.fromEntries(lands.good.map((r) => [r.id, r.state as LandState])), nodes: Object.fromEntries(nodes.good.map((r) => [r.id, r.state as NodeState])), convoys: convoys.good.map((r) => r.state as Convoy), budget: land.budget, now: land.now, next: land.next, more: land.more };
+  const halls = (await sql<{ state: unknown }>('select state from front_halls')).rows[0]?.state;
+  const about = (await sql<{ character: string; day: number }>('select character_id as character, day from front_about where day > $1', [dayOf(Date.now()) - HALL.days])).rows;
+  return { ...(trouble ? { trouble } : {}), ...(halls ? { halls } : {}), about, caches, orders, lands: Object.fromEntries(lands.good.map((r) => [r.id, r.state as LandState])), nodes: Object.fromEntries(nodes.good.map((r) => [r.id, r.state as NodeState])), convoys: convoys.good.map((r) => r.state as Convoy), budget: land.budget, now: land.now, next: land.next, more: land.more };
 }
 
 /** Runs inside the transaction that also stores the world. */
@@ -49,6 +51,8 @@ export async function writeFront(sql: Sql, c: FrontChange): Promise<void> {
   // The same order may be in the list twice, once as it was and once as it is.
   const orders = [...new Map((c.orders ?? []).map((o) => [o.id, o])).values()];
   if (orders.length) await sql("insert into front_orders (id, at, status, state) select id, to_timestamp((state ->> 'at')::float8 / 1000), state ->> 'status', state from jsonb_to_recordset($1::jsonb) as o(id uuid, state jsonb) on conflict (id) do update set status = excluded.status, state = excluded.state, updated_at = now()", [JSON.stringify(orders.map((state) => ({ id: state.id, state })))]);
+  if (c.halls) await sql('insert into front_halls (state) values ($1) on conflict (id) do update set state = excluded.state', [JSON.stringify(c.halls)]);
+  if (c.about?.length) await sql('insert into front_about (character_id, day) select a.character_id, a.day from jsonb_to_recordset($1::jsonb) as a(character_id uuid, day integer) join characters c on c.id = a.character_id on conflict (character_id) do update set day = excluded.day', [JSON.stringify(c.about.map((a) => ({ character_id: a.character, day: a.day })))]);
   // Written without the character: one who has been deleted meanwhile must not hold up the war.
   if (c.caches?.length) await sql('insert into front_caches (character_id, place, week) select k.character_id, k.place, k.week from jsonb_to_recordset($1::jsonb) as k(character_id uuid, place text, week integer) join characters c on c.id = k.character_id on conflict (character_id, place) do update set week = excluded.week', [JSON.stringify(c.caches.map((k) => ({ character_id: k.character, place: k.place, week: k.week })))]);
   if (c.history?.length) await sql('insert into front_history (node, kind, text) select node, kind, text from jsonb_to_recordset($1::jsonb) as h(node text, kind text, text text)', [JSON.stringify(c.history)]);
