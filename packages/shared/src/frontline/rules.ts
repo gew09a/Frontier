@@ -303,7 +303,7 @@ function send(s: Step, o: Pick<ConvoyWar, 'kind' | 'ours' | 'from' | 'via' | 'co
 function layAmbush(s: Step, c: ConvoyWar, luck: number): void {
   const { w, plan } = s, to = c.via[0]!, near = [c.from, to].flatMap((o) => linksOf(plan, o).map((l) => l.to)).filter((o) => w.nodes[o].phase === 'enemy' && (w.budget[o] ?? 0) >= 4);
   if (!near.length || w.online === 0) return;
-  const alert = Math.max(alertIn(w, to), w.nodes[to].alert) / 100, p = (WAR.ambush.least + (WAR.ambush.most - WAR.ambush.least) * alert) * luck * (w.will?.raids.some((r) => r.until > s.now && (r.node === to || r.node === c.from)) ? MASTER.robbers : 1);
+  const alert = Math.max(alertIn(w, to), w.nodes[to].alert) / 100, p = Math.max(c.kind === 'pioneers' ? WAR.ambush.pioneers : 0, WAR.ambush.least + (WAR.ambush.most - WAR.ambush.least) * alert) * luck * (w.will?.raids.some((r) => r.until > s.now && (r.node === to || r.node === c.from)) ? MASTER.robbers : 1);
   if (roll(w) >= p) return;
   const from = near[Math.floor(roll(w) * near.length)]!, men = Math.min(Math.floor((w.budget[from]! - 1) * force(w)), Math.round(WAR.ambush.men[tierAt(plan, w, from)] * (1 + Math.min(6, w.online - 1) * WAR.ambush.perPerson)));
   w.budget[from]! -= men / force(w);
