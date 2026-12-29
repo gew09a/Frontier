@@ -16,7 +16,7 @@ export function viewOf(k: Cabinet): CouncilView {
   const t = tableOf(k), { plan, war } = k.f, name = (id: string): string => plan.nodes.find((n) => n.id === id)?.name ?? id;
   return {
     snapshot: snapshotOf(t),
-    orders: k.c.orders.slice(-SHOWN).reverse().map((r) => { const at = placeOfOrder(plan, r.order); return { ...r, said: saidOf(plan, r.order), objections: r.status === 'waiting' ? objections(t, r.order) : [], place: at ? name(at) : null }; }),
+    orders: k.c.orders.slice(-SHOWN).reverse().map(({ paid: _paid, ...r }) => { const at = placeOfOrder(plan, r.order); return { ...r, said: saidOf(plan, r.order), objections: r.status === 'waiting' ? objections(t, r.order) : [], place: at ? name(at) : null }; }),
     means: plan.nodes.map((n) => ({ id: n.id, name: n.name, can: meansAt(war, n.id) })).filter((n) => n.can >= MASTER.least), ours: plan.nodes.filter((n) => n.ring > 0 && ['front', 'pacified'].includes(war.nodes[n.id].phase)).map((n) => ({ id: n.id, name: n.name })),
     grounds: openings(plan, war, t.trouble).filter((o) => o.kind === 'rift').map((o) => ({ id: o.place.id, near: nodeOf(plan, o.place.near).name })), lieutenants: Object.entries(LIEUTENANTS).map(([id, l]) => ({ id, name: l.name })),
   };

@@ -68,3 +68,11 @@ describe('how it wakes', () => {
     ({ war } = run(war, 60_000)); expect(war.nodes[seat.id]!.camps[camps]!.men).toBe(0); 
   });
 });
+
+describe('poles', () => {
+  it('stop feet and no shots, however large they are drawn', () => {
+    const l = layout(real[0]!, state({})), poles = layoutBuilt(l).colliders.filter((c) => c.tag === 'war_banner' || c.tag === 'ember_brazier' || c.tag === 'vhar_post');
+    expect(poles.length).toBeGreaterThan(3); expect(poles.filter((c) => c.h >= 1.6)).toEqual([]);
+    expect(layoutBuilt(l).colliders.some((c) => c.h >= 1.6), 'tents still do').toBe(true);
+  });
+});

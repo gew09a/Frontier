@@ -38,6 +38,7 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
   quest(STAIR, 'camps', {
     page: 4, name: 'They Go in Pairs', giver: 'shore:rook', after: ['rook'], open: THEIRS, deeds: 100, goods: { potion: 3 }, gear: { slot: 'hands', ilvl: 13, rarity: 'uncommon' },
     text: 'Two camps, four men each. They go in pairs, and no pair cares much what happens to the next.\n\nSo take them pair by pair and break both camps. Then whoever\'s in charge up there has to come out and look for himself.',
+    late: 'There were two camps, four men each. Were. I\'ve been lying here looking at the smoke, and I\'d like to know whom to thank.\n\nGood. Then whoever\'s in charge up there has to come out and look for himself.',
     calls: 'Blow the horn before you go in! Ours have been sitting about at the portal all day!',
     wait: 'Horn first, then pair by pair. If four of them look at you, you\'ve gone too far in.',
     done: 'I had a stroke in my book for each of them. I\'ve crossed out all eight. That\'s the most I\'ve ever got done in a day.',
@@ -46,6 +47,7 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
   quest(STAIR, 'orsk', {
     page: 5, name: 'He Has the Hides Counted', giver: 'shore:rook', after: ['camps'], open: UNTIL_OURS, deeds: 150, gear: { slot: 'weapon', ilvl: 13, rarity: 'uncommon' },
     text: 'The big one is Orsk. He decides who eats. Kill him, and nobody up there knows whose turn it is.\n\nThen plant our banner and stay with it. They\'ll come up the road and want it back. Three times, by the look of them.',
+    late: 'The big one was Orsk. He decided who eats. I watched him fall over from here, and now nobody up there knows whose turn it is.\n\nThat leaves the banner. It has to stand until they\'ve come up the road three times and gone home twice.',
     calls: 'Beside him, not in front of him! He only has the one idea!',
     wait: 'First Orsk, then the banner. Stand next to it, not behind it. It\'s cloth.',
     done: 'Still standing, both of you. I\'d have bet against it.\n\nI did bet against it. I owe Tamsin a spoon.',

@@ -13,7 +13,8 @@ import type { WildDef } from '../types.ts';
  * (server test/frontCache.test.ts tries them out): each stone is as high above the one before as RISE says, however the hill lies.
  */
 const RISE = 1.42, FIRST = 1.5, /** Air between the edge of one and the edge of the next, metres. */ GAPS = [1.5, 1.9, 2.1, 2.3] as const;
-const KINDS: readonly StructureKind[] = ['cut_stones', 'f_ore', 'cut_stones', 'f_ore', 'cut_stones'];
+/** All of one kind, and that one level to its very edge: on heaps and boulders one stood in the air beside the highest stone. Each is as wide as it is high. */
+const KINDS: readonly StructureKind[] = ['front_drum', 'front_drum', 'front_drum', 'front_drum', 'front_drum'];
 export interface Step { kind: StructureKind; x: number; z: number; /** Of its top, and how far one can walk about on it. */ y: number; r: number; s: number }
 export interface Hoard { place: string; steps: readonly Step[]; /** On the last one. */ chest: { x: number; y: number; z: number; yaw: number }; clear: { x: number; z: number; r: number } }
 const footOf = (kind: StructureKind): { r: number; top: number } => { const f = FOOTPRINTS[kind]; if (f.k !== 'circle') throw new Error(`${kind} is not round`); return { r: f.r, top: f.h * topShare(kind)! }; };

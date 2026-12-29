@@ -1,7 +1,8 @@
 import { contHeight } from '../../continent/index.ts';
 import { contSites } from '../../continent/index.ts';
 import type { Built } from '../../continent/collision.ts';
-import { structureColliders, type Structure } from '../../frontier/layout.ts';
+import { FOOTPRINTS, structureColliders, type Structure, type StructureKind } from '../../frontier/layout.ts';
+import type { Collider } from '../../world.ts';
 import { restOf } from '../../sense/lean.ts';
 import type { NodeDef, NodeState, PlotKind } from '../types.ts';
 import { ringOf, type Desk, type Ring, type View, type When } from './desk.ts';
@@ -45,5 +46,9 @@ export function layout(node: NodeDef, state: NodeState, more: LayoutMore = {}): 
   const out: NodeLayout = { key, structures, scatterCleared: pick((d) => d.clears), yards: pick((d) => d.yards), things: pick((d) => d.things), people: pick((d) => d.people), posts: pick((d) => d.posts), foes: pick((d) => d.foes) };
   if (made.size > 200) made.delete(made.keys().next().value!); made.set(key, out); return out;
 }
+/** What is lower than that stops nobody's shot (world.ts, lineOfSightBlocked). */
+const SIGHT_M = 1.6, LOW_M = 1.5;
+/** A pole, a brazier, a post: whatever does not hide anybody at its own size does not hide him because it is drawn half as large again. Their banner did, for whoever stood behind it. */
+const seenPast = (c: Collider): Collider => { const f = c.h < SIGHT_M ? undefined : FOOTPRINTS[c.tag as StructureKind]; return f?.k === 'circle' && f.h < SIGHT_M ? { ...c, h: LOW_M } : c; };
 /** Walls for feet and cleared ground, the same list on both sides; its name is `front:<id>`. */
-export const layoutBuilt = (l: NodeLayout): Built => ({ colliders: structureColliders(l.structures, restOf(contHeight)), clears: l.scatterCleared });
+export const layoutBuilt = (l: NodeLayout): Built => ({ colliders: structureColliders(l.structures, restOf(contHeight)).map(seenPast), clears: l.scatterCleared });

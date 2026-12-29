@@ -46,7 +46,8 @@ export function createBossFrame(ui: Ui, parent: HTMLElement, stack: TopStack, in
     const mine = state.targetId === null || state.targetId === id ? undefined : state.entities.get(state.targetId);
     if (mine && mine.kind === 'enemy' && mine.state !== 'dead' && isBoss(mine)) return mine;
     const now_ = id < 0 ? undefined : state.entities.get(id);
-    if (now_ && now_.state !== 'dead' && Math.hypot(now_.x - me.x, now_.z - me.z) < LEAVE_M) return now_;
+    // A hall is hardly larger than that: whoever has woken at its door has left the fight, and the plate goes when he has walked back to his place.
+    if (now_ && now_.state !== 'dead' && Math.hypot(now_.x - me.x, now_.z - me.z) < LEAVE_M && (AT_HOME || !state.dungeon || isBoss(now_) || now_.state === 'evade')) return now_;
     if (now_?.state === 'dead' && now < goneAt) return now_;
     if (now < look) return null;
     look = now + LOOK_MS;

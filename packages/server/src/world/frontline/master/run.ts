@@ -8,7 +8,7 @@ import { ON_TROUBLE, ON_TROUBLE_NEWS } from '../incidents/state.ts';
 import { playing } from '../playing.ts';
 import type { FrontPart } from '../settle.ts';
 import { ON_DEED } from '../war/run.ts';
-import { ON_NEWS, warIn } from '../war/state.ts';
+import { ON_NEWS, together, warIn } from '../war/state.ts';
 import { followTrouble, followWar, resay, tableOf, tendOrders } from './carry.ts';
 import { putDown } from './desk.ts';
 import { cabinetIn, setCabinet, type Cabinet } from './state.ts';
@@ -49,9 +49,9 @@ function bounty(zone: Zone, p: PlayerEntity, what: BountyFor): void {
   const k = cabinetIn(zone);
   for (const r of k?.c.orders ?? []) {
     const o = r.order; if (r.status !== 'running' || o.type !== 'rumour' || o.bounty?.for !== what) continue;
-    let had = k!.paid.get(r.id); if (!had) k!.paid.set(r.id, had = new Set());
-    const key = p.characterId ?? p.name; if (had.has(key)) continue;
-    had.add(key); grantXp(zone, p, o.bounty.deeds, 'objective');
+    const key = p.characterId ?? p.name, had = r.paid ?? []; if (had.includes(key)) continue;
+    // His deeds and the note that he has had them are written down together, or a restart would pay him again.
+    r.paid = [...had, key]; k!.changed.add(r.id); grantXp(zone, p, o.bounty.deeds, 'objective'); together(k!.f, [p]);
     p.outbox.push({ t: 'notice', kind: 'info', text: `Somebody has kept his word: ${o.bounty.deeds} deeds, as promised.` });
   }
 }
@@ -71,7 +71,7 @@ export const masterOfTheShore: FrontPart = {
   settle(zone, o) {
     const f = warIn(zone);
     if (!f) return;
-    const front = o.snapshot?.front, c = councilFrom(f.war.now, (front?.trouble as { council?: unknown } | undefined)?.council, readable(front?.orders)), k: Cabinet = { zone, f, c, stepAt: 0, lastAt: f.war.now, changed: new Set(), told: '[]', tellAt: 0, dead: new Set(), paid: new Map(), alone: o.store?.saveFront !== undefined };
+    const front = o.snapshot?.front, c = councilFrom(f.war.now, (front?.trouble as { council?: unknown } | undefined)?.council, readable(front?.orders)), k: Cabinet = { zone, f, c, stepAt: 0, lastAt: f.war.now, changed: new Set(), told: '[]', tellAt: 0, dead: new Set(), alone: o.store?.saveFront !== undefined };
     setCabinet(zone, k);
     let savedAt = 0;
     f.also.push(() => { const orders = c.orders.filter((r) => k.changed.has(r.id)); k.changed.clear(); while (c.orders.length > 200) c.orders.shift(); 

@@ -1,5 +1,5 @@
 import { BEST_STUFF, LASTS_MS, MARK_LIST, RARES, MASTER_MS, deedsFor, isCrude, kitKnown, titleOf, TOP_RANK } from '@frontier/shared/frontline';
-import { ENEMIES, THINGS, type GearDevCommand, type ThingId } from '@frontier/shared';
+import { AT_HOME, ENEMIES, THINGS, type GearDevCommand, type ThingId } from '@frontier/shared';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { setDeeds } from '../../../sim/combat/progression.ts';
 import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';
@@ -25,7 +25,9 @@ function tryChorus(zone: Zone, p: PlayerEntity, helpers: number): string {
 }
 /** `/rank 5`, `/kit`, `/arms`, `/wear 20`, `/mastery 100`, `/chorus 2`, `/old 1` to 6. */
 export function frontGear(zone: Zone, p: PlayerEntity, c: Extract<GearDevCommand, { k: 'front' }>): string {
-  if (!zone.front) return 'Only in the second world.';
+  if (AT_HOME) return 'Only in the second world.';
+  // Inside a hall there is no war and no open land, but there is somebody with a bag.
+  if (!zone.front && (c.do === 'old' || c.do === 'chorus')) return 'Not in here.';
   switch (c.do) {
     case 'rank': { const n = Math.max(1, Math.min(TOP_RANK, c.n ?? 1)); setDeeds(zone, p, deedsFor(n)); return `Rank ${n}: ${titleOf(n)}.`; }
     case 'kit': dressForTheWar(p); sendInventory(p); return 'The camp had one left.';

@@ -1,5 +1,10 @@
-import type { WordPool } from '../words.ts';
+import type { Step, WordPool } from '../words.ts';
 
+/** What a lookout says when somebody else has been there before the one he is talking to. */
+export const LATE: Readonly<Partial<Record<Step, string>>> = {
+  camps: 'There were {n} camps round {place}. Were. I\'ve been lying here looking at the smoke, and I\'d like to know whom to thank.\n\nWhoever gives the orders in there has nobody left to give them to.',
+  captain: 'They\'ve lost {captain} already. I saw it through the grass, and I\'d have clapped, but I\'m in hiding.\n\nThat leaves the banner. Put it in the ground, and stay with it until they stop asking for it back.',
+};
 /** From theirs to ours, in the words of whoever happens to lie before it. Nothing here may be true of one place only. */
 export const EVERYWHERE: WordPool = {
   go: [

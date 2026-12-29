@@ -28,6 +28,10 @@
 .depot .is-sure { outline: 2px solid #e0862a; outline-offset: -2px; animation: war-march .7s ease-in-out infinite; }
 /* A rank and what comes with it, the war's own news and the bell of a village come in the same breath here: each has its line, one under the other. */
 .is-front .top > .zone { position: static; }
+/* What the war has to say is a sentence, not the name of a town: it stays between the frames on the left and the list on the right, in two lines if need be. */
+.is-front .zone.is-long { max-width: max(420px, calc(100% - 700px)); } .is-front .zone.is-long .zone__name::before, .is-front .zone.is-long .zone__name::after { display: none; } .is-front .zone.is-long .zone__name { padding: 0; background: none; font-size: 32px; line-height: 1.18; text-wrap: balance; -webkit-text-stroke-width: 6px; }
+/* In a hall the names over heads run under the list at the right: it has a ground of its own. */
+.is-front .halls { margin: -5px -8px; padding: 5px 8px 7px; background: rgb(27 19 34 / .62); }
 .is-front .lvup { margin-top: 22px; padding-top: 26px; } .is-front .lvup__title { left: -160px; right: -160px; top: -32px; font-size: 44px; white-space: nowrap; }
 /* The horn's plate lies where that line would run through it. */
 .is-front .horn:not([hidden]) ~ .err, .is-front .err:has(~ .horn:not([hidden])) { bottom: 212px; }

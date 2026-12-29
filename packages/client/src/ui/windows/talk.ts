@@ -1,4 +1,5 @@
-import { DUNGEONS, GOODS, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, TALES, dungeonFor, endOf, pageLine, taleGifts, worthOf, type ItemInstance, type PersonDef, type PersonId, type Service, type TaleAnswer, type TaleDef, type TaleOffer } from '@frontier/shared';
+import { frontNow, saidOfIt } from '@frontier/shared/frontline';
+import { AT_HOME, DUNGEONS, GOODS, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, TALES, dungeonFor, endOf, pageLine, taleGifts, worthOf, type ItemInstance, type PersonDef, type PersonId, type Service, type TaleAnswer, type TaleDef, type TaleOffer } from '@frontier/shared';
 import { div, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { lessonRows } from '../logic/lessons.ts';
@@ -132,7 +133,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     if (d.page) div('offers__label', scroll, pageLine(d)!);
     div('offers__name', scroll, d.name);
     const story = div('offers__story', scroll);
-    for (const t of paragraphs(s === 'ready' ? endOf(d, mine?.parts ?? []).done : s === 'active' ? d.wait : d.text)) div('', story, t);
+    for (const t of paragraphs(s === 'ready' ? endOf(d, mine?.parts ?? []).done : s === 'active' ? d.wait : AT_HOME ? d.text : saidOfIt(d, frontNow()))) div('', story, t);
 
     if (s !== 'ready') {
       drawGoals(keep, d, s === 'active' ? mine?.parts ?? [] : null, c, state.me?.level ?? 1);

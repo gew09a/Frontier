@@ -1,5 +1,5 @@
 /** What somebody says about one step of the way from their place to ours. `{place}`, `{captain}` and `{n}` (camps, as a word) are filled in. */
-export interface Words { name: string; text: string; wait: string; done: string; calls?: string; cheers?: string }
+export interface Words { name: string; text: string; wait: string; done: string; calls?: string; cheers?: string; /** When it is done already, by whoever's hand (terms.ts). */ late?: string }
 /** The steps every node goes through, in their order (chain.ts). */
 export type Step = 'go' | 'camps' | 'captain' | 'wagon' | 'build' | 'after';
 export type NodeWords = Partial<Record<Step, Words>>;
