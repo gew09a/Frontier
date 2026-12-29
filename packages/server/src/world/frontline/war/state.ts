@@ -57,7 +57,7 @@ export interface Squad {
   /** He is down, or gone, since. */ aloneAt: number | null; told: string;
 }
 /** A convoy somebody can see. */
-export interface Cart { wagons: number[]; guards: number[]; men: Set<number>; /** Metres along the way as it is shown: smoother than the rules, which count in seconds. */ at: number }
+export interface Cart { wagons: number[]; guards: number[]; men: Set<number>; /** Metres along the way as it is shown: smoother than the rules, which count in seconds. */ at: number; /** When one of the guards says something again, and how much has been said. */ talk?: { at: number; n: number } }
 
 /** What somebody or something is there for, for F. */
 export type Role = { job: 'banner' | 'soldier' | 'folk' | 'stores' | 'wagon' | 'shrine' | 'board' | 'yard' | 'barracks' | 'plot' | 'wreck' | 'street'; node: NodeId; key: string; convoy?: number };
