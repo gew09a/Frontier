@@ -5,6 +5,10 @@ export const LATE: Readonly<Partial<Record<Step, string>>> = {
   camps: 'There were {n} camps round {place}. Were. I\'ve been lying here looking at the smoke, and I\'d like to know whom to thank.\n\nWhoever gives the orders in there has nobody left to give them to.',
   captain: 'They\'ve lost {captain} already. I saw it through the grass, and I\'d have clapped, but I\'m in hiding.\n\nThat leaves the banner. Put it in the ground, and stay with it until they stop asking for it back.',
 };
+/** And when there is nothing left of it to do. */
+export const OVER: Readonly<Partial<Record<Step, string>>> = {
+  captain: 'I had two things to ask of you: {captain}, and then the banner. I\'ve just crossed both of them out.\n\nI got up out of the grass for this. My knees have been waiting for it since Tuesday.',
+};
 /** From theirs to ours, in the words of whoever happens to lie before it. Nothing here may be true of one place only. */
 export const EVERYWHERE: WordPool = {
   go: [

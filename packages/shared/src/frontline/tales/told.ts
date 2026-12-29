@@ -47,8 +47,8 @@ export function shownBy(g: War, v: FrontNow): number {
     default: return 0;
   }
 }
-/** What whoever has it says when he tells it: something else if somebody has been quicker. */
-export const saidOfIt = (t: TaleDef, v: FrontNow): string => { const g = t.goals[0]; return t.front?.late && g?.t === 'war' && shownBy(g, v) >= goalCountOf(g) ? t.front.late : t.text; };
+/** What whoever has it says when he tells it: something else if somebody has been quicker, and something else again if there is nothing left of it to do. */
+export const saidOfIt = (t: TaleDef, v: FrontNow): string => { const g = t.goals[0]; if (t.front?.over && t.goals.every((o) => o.t === 'war' && shownBy(o, v) >= goalCountOf(o))) return t.front.over; return t.front?.late && g?.t === 'war' && shownBy(g, v) >= goalCountOf(g) ? t.front.late : t.text; };
 /** It is taken from him, and paid: the war has gone where it can no longer be done, or nobody is left to hear of it. */
 export function isOver(t: TaleDef, ready: boolean, v: FrontNow, c: ClassId): boolean {
   const f = t.front;

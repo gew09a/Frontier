@@ -112,9 +112,9 @@ describe('every quest there is', () => {
     const words = (t: string) => t.split(/\s+/).length, bad: string[] = [];
     for (const t of m.f.FRONT_TALES) {
       const say = (ok: boolean, what: string) => { if (!ok) bad.push(`${t.id}: ${what}`); };
-      say(words(t.text) <= 48, `text ${words(t.text)} words`); if (t.front!.late) say(words(t.front!.late) <= 48, `late ${words(t.front!.late)} words`); say(words(t.done) <= 46, `done ${words(t.done)} words`); say(t.wait.length <= 170, `wait ${t.wait.length}`); say(t.name.length <= 34, `name ${t.name.length}`);
+      say(words(t.text) <= 48, `text ${words(t.text)} words`); for (const l of [t.front!.late, t.front!.over]) if (l) say(words(l) <= 48, `late ${words(l)} words`); say(words(t.done) <= 46, `done ${words(t.done)} words`); say(t.wait.length <= 170, `wait ${t.wait.length}`); say(t.name.length <= 34, `name ${t.name.length}`);
       for (const c of [t.calls, t.cheers]) if (c) say(c.length >= 9 && c.length <= 94, `call ${c.length}`);
-      for (const c of [t.text, t.front!.late ?? '', t.wait, t.done, t.calls ?? '', t.cheers ?? '', t.name, ...t.goals.map((g) => g.label)]) say(!/[{}\u2013\u2014\u2018\u2019\u201c\u201d]|\.\.\.|\blevel\b/i.test(c), `"${c}"`);
+      for (const c of [t.text, t.front!.late ?? '', t.front!.over ?? '', t.wait, t.done, t.calls ?? '', t.cheers ?? '', t.name, ...t.goals.map((g) => g.label)]) say(!/[{}\u2013\u2014\u2018\u2019\u201c\u201d]|\.\.\.|\blevel\b/i.test(c), `"${c}"`);
       for (const a of [...t.after, ...(t.front!.not ?? [])]) say(m.s.TALES[a] !== undefined, `after ${a}`);
       say(m.s.PEOPLE[t.giver] !== undefined && m.s.PEOPLE[m.s.enderOf(t, 'mage')] !== undefined, 'somebody who is not there');
     }
@@ -227,7 +227,8 @@ describe('the first forty minutes', () => {
     const g = game(), page = m.f.FRONT_TALES.find((t) => t.page === 5)!, id = page.front!.node;
     g.step(200); expect(m.f.saidOfIt(page, m.f.frontNow())).toBe(page.text);
     node(g, id, 'phase', 'contested'); g.step(1200); expect(m.f.isOpen(page, m.f.frontNow())).toBe(true); expect(m.f.saidOfIt(page, m.f.frontNow())).toBe(page.front!.late);
-    for (const t of m.f.FRONT_TALES) if (t.goals[0]!.t === 'war' && t.goals[0]!.act === 'captain') expect(t.front!.late, t.id).toBeTruthy();
+    node(g, id, 'phase', 'staging'); g.step(1200); expect(m.f.isOpen(page, m.f.frontNow())).toBe(true); expect(m.f.saidOfIt(page, m.f.frontNow())).toBe(page.front!.over);
+    for (const t of m.f.FRONT_TALES) if (t.goals[0]!.t === 'war' && t.goals[0]!.act === 'captain') { expect(t.front!.late, t.id).toBeTruthy(); expect(t.front!.over, t.id).toBeTruthy(); }
   }, 120_000);
 
   it('what somebody else has done meanwhile is done', () => {

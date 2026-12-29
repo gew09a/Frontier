@@ -15,7 +15,7 @@ export interface Draft {
   goals: readonly TaleGoal[];
   /** What it is worth toward a rank. */ deeds: number;
   goods?: Readonly<Record<string, number>>; gear?: TaleDef['rewards']['gear']; choice?: TaleDef['rewards']['choice'];
-  hard?: true; repeat?: number; /** See FrontTerms. */ late?: string;
+  hard?: true; repeat?: number; /** See FrontTerms. */ late?: string; over?: string;
   open: readonly Stand[]; keep?: readonly Stand[]; takes?: FrontTerms['takes']; board?: FrontTerms['board']; aside?: true; yard?: true; not?: readonly string[];
 }
 /** One land's quests: its name goes into every id, so that lands can each have a wolf. `country`: which of its countries a node lies in. */
@@ -28,7 +28,7 @@ export function penOf(land: string, country: (node: NodeId) => string): Pen {
       text: d.text, wait: d.wait, done: d.done, ...(d.calls ? { calls: d.calls } : {}), ...(d.cheers ? { cheers: d.cheers } : {}), goals: d.goals,
       rewards: { xp: d.deeds, coins: 0, ...(d.goods ? { goods: d.goods } : {}), ...(d.gear ? { gear: d.gear } : {}), ...(d.choice ? { choice: d.choice } : {}) },
       ...(d.hard ? { hard: true } : {}), ...(d.page ? { page: d.page } : {}), ...(d.repeat ? { repeat: d.repeat } : {}),
-      front: { node, open: d.open, ...(d.late ? { late: d.late } : {}), ...(d.keep ? { keep: d.keep } : {}), ...(d.takes ? { takes: d.takes } : {}), ...(d.not ? { not: d.not.map(tale) } : {}), ...(d.board ? { board: d.board } : {}), ...(d.aside ? { aside: true } : {}), ...(d.yard ? { yard: true } : {}) },
+      front: { node, open: d.open, ...(d.late ? { late: d.late } : {}), ...(d.over ? { over: d.over } : {}), ...(d.keep ? { keep: d.keep } : {}), ...(d.takes ? { takes: d.takes } : {}), ...(d.not ? { not: d.not.map(tale) } : {}), ...(d.board ? { board: d.board } : {}), ...(d.aside ? { aside: true } : {}), ...(d.yard ? { yard: true } : {}) },
     }),
   };
 }
