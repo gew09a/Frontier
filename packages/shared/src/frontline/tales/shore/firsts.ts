@@ -79,11 +79,11 @@ export const firsts = ({ quest }: Pen): readonly TaleDef[] => [
   // ── The portal again, for whoever comes back to it ──
   quest(THRESHOLD, 'smaller_one', {
     name: 'A Smaller One', giver: 'shore:hollis', after: ['first'], open: ALWAYS, deeds: 100, goods: { potion: 4 },
-    text: 'There\'s another hole in the air. A few hundred paces from here, and it\'s only small. Ours was only small too, for about an hour.\n\nThree posts hold it open. Break them, and step back when you\'re out of breath. If anybody comes out, count them.',
-    calls: 'If it\'s somebody we know, bring him here!',
-    wait: 'Let go when you need to. It waits. It hasn\'t got anywhere else to be.',
-    done: 'Shut? Properly shut? I\'ve been standing with my back to ours all day, so as not to see what it thinks of it.\n\nThere\'ll be more of them. I\'ve started a list. Everybody here has a list.',
-    goals: [war('trouble', THRESHOLD, 'Close the small tear near the portal', 1, { wild: TEAR })],
+    text: 'Do you hear that? Drums. Behind us. They\'ve put up a gate, a few hundred paces from here, and it\'s only small. Ours was only small too, for about an hour.\n\nBreak the three drums. Take two friends. They come out by the squad, so count them for me.',
+    calls: 'If one of them can play anything else, bring him here!',
+    wait: 'Step back when you\'re out of breath. They wait for you. It\'s the only polite thing about them.',
+    done: 'Down? Properly down? So they can do it too, only with goats and singing. Nobody sang when ours opened.\n\nThere\'ll be more of them. I\'ve started a list. Everybody here has a list.',
+    goals: [war('trouble', THRESHOLD, 'Bring down the war gate near the portal', 1, { wild: TEAR })],
   }),
   quest(THRESHOLD, 'keepsake', {
     name: 'Their Captains Keep Things', giver: 'front:smith', after: ['wagon'], open: ALWAYS, aside: true, deeds: 150, hard: true, goods: { [stuff('metal', 0, THRESHOLD)]: 10, potion: 3 },

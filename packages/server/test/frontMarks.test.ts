@@ -194,8 +194,8 @@ describe('strength', () => {
     for (const c of CLASSES3) { const q = SETS_[3]!, k = GEAR[c] * Math.sqrt(lives(c, q, 19, 20, [...TOP[c][0]!, 'night_lining'], 24).done / lives(c, q, 19, 20, [], 24).done); expect([c, k < 1.6, k]).toEqual([c, true, k]); }
   }, 90_000);
   it('a lining is worth it where that harm is, and nowhere else', () => {
-    const tear = SETS_[3]!, men = SETS_[1]!, k = (set: typeof tear): number => lives('ranger', set, 19, 20, ['night_lining'], 12).done / lives('ranger', set, 19, 20, [], 12).done;
-    expect(k(tear)).toBeGreaterThan(1.02); expect(k(men)).toBeLessThan(0.8);
+    const ruin = SETS_[3]!, men = SETS_[1]!, k = (set: typeof ruin): number => lives('ranger', set, 19, 20, ['night_lining'], 12).done / lives('ranger', set, 19, 20, [], 12).done;
+    expect(k(ruin)).toBeGreaterThan(1.02); expect(k(men)).toBeLessThan(0.8);
   }, 60_000);
 });
 describe('six from three places', () => {

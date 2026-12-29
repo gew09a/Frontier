@@ -20,7 +20,7 @@ export const SETS_: readonly Set_[] = [
   { name: 'one big', foes: ['front:breaker'], level: 17 },
   { name: 'three men', foes: ['front:spear', 'front:axe', 'front:spear'], level: 16 },
   { name: 'singers', foes: ['front:singer', 'front:singer', 'front:axe'], level: 16 },
-  { name: 'a tear', foes: ['front:husk', 'front:left_behind', 'front:husk'], level: 16 },
+  { name: 'a ruin', foes: ['front:first_king'], level: 15 },
 ];
 const CUT: Readonly<Record<ClassId, readonly string[]>> = { warrior: ['shield_bash', 'hook_and_haul'], mage: ['hush'], ranger: ['rattling_shot'] };
 const TREE: Readonly<Record<ClassId, TreeId>> = { warrior: 'red_harvest', mage: 'cinderwright', ranger: 'deadeye' };
