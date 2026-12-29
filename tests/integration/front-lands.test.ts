@@ -43,7 +43,7 @@ describe('a war from before there were several lands', () => {
 
     // And it goes on from there, is saved, and is the same again.
     const taken = deed(FRONT_PLAN, war, { t: 'phase', node: 'shore.1', to: 'front' }).war, later = advance(FRONT_PLAN, taken, { now: war.now + 20 * 60_000, online: 1 }).war;
-    expect(isOurs(later.nodes['shore.1'])).toBe(true); expect(later.pickets.p_0!.by).toBe('them');
+    expect(isOurs(later.nodes['shore.1'])).toBe(true); expect(Object.values(later.pickets).filter((q) => q.by === 'them').length).toBeGreaterThan(20);
     await db.tx((q) => writeFront(q, changeOf(later, null, [])));
     const again = warFrom(FRONT_PLAN, (await db.tx((q) => readFront(q, (l) => logs.push(l))))!);
     expect({ ...again, online: 1 }).toEqual(later); expect(logs).toEqual([]);

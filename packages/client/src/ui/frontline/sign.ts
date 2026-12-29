@@ -1,4 +1,4 @@
-import { FRONT_PLAN, picketName, troubleBoard, type NodeDef, type WireConvoy, type WireHall, type WirePicket, type WireTrouble } from '@frontier/shared/frontline';
+import { FRONT_PLAN, nodeOf, picketName, siegeSpot, troubleBoard, type NodeDef, type WireConvoy, type WireHall, type WirePicket, type WireTrouble } from '@frontier/shared/frontline';
 import { animate, div, flagOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import type { Announcer } from '../parts/announce.ts';
@@ -10,7 +10,7 @@ import { faceOf, troubleHere } from './trouble.ts';
 import { boardOf, convoyAt, convoyLine, convoyName, isOurs, nodeName, picketBoard } from './words.ts';
 
 const cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
-const FULL_MS = 7000, LOOK_MS = 300, NEAR_M = 105, ROAD_M = 34;
+const FULL_MS = 7000, LOOK_MS = 300, NEAR_M = 105, ROAD_M = 34, CAMP_M = 34;
 /** The board over a node one stands in, or a wagon one walks beside: whose it is, what is left to do, and how long it will take. */
 export function createFrontSign(ui: Ui, parent: HTMLElement, stack: TopStack, announcer: Announcer): Part & { readonly shown: boolean } {
   const { state } = ui.g, el = div('sign sign--area sign--war sign--front', parent);
@@ -26,7 +26,9 @@ export function createFrontSign(ui: Ui, parent: HTMLElement, stack: TopStack, an
     // Whoever walks beside a wagon wants to know of the wagon, until it is there.
     let best = ROAD_M;
     for (const c of f.convoys) { const p = convoyAt(f, c, now), d = Math.hypot(p.x - me.x, p.z - me.z); if (d < best) { best = d; cart = c; } }
-    for (const n of FRONT_PLAN.nodes) if (Math.hypot(n.x - me.x, n.z - me.z) < NEAR_M + (key.startsWith(n.id) ? 8 : 0) || n.camps.some((c) => Math.hypot(c.x - me.x, c.z - me.z) < c.r + 32)) at = n;
+    for (const n of FRONT_PLAN.nodes) if (Math.hypot(n.x - me.x, n.z - me.z) < Math.max(NEAR_M, n.r) + (key.startsWith(n.id) ? 8 : 0) || n.camps.some((c) => Math.hypot(c.x - me.x, c.z - me.z) < c.r + 32)) at = n;
+    // Our siege camp speaks for the place it is meant for.
+    if (!at) for (const n of f.nodes.values()) { const c = n.siege ? siegeSpot(FRONT_PLAN, n.id, n.siege.from) : null; if (c && Math.hypot(c.x - me.x, c.z - me.z) < CAMP_M) at = nodeOf(FRONT_PLAN, n.id); }
     // In a place it is the place that matters, unless somebody is at the wagon.
     if (at && !(cart as WireConvoy | null)?.beset) cart = null; else if (cart) at = null;
     if (!at && !(cart as WireConvoy | null)?.beset) for (const p of FRONT_PLAN.pickets) if (Math.hypot(p.x - me.x, p.z - me.z) < p.r + 34) { const w = f.pickets.get(p.id); if (w && w.by !== 'line') { post = w; cart = null; } }
