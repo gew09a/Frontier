@@ -6,11 +6,13 @@ import { BELLOWS, BOUGH, BRIDGE, LANTERN, MEADOW, SEAT, STAIR, THRESHOLD, WINDGA
 /** Who has a name on the Far Shore. Those before the portal stand in camp.ts; here is what they say later on, and everybody who comes after them. */
 const LATER: Readonly<Record<string, PersonRow['after']>> = {
   'front:captain': [
-    { tale: 'tale:shore:muster', lines: ['Behind you is nothing. I have looked. So we go that way.', 'I had a speech for this morning. Then I saw who was left to hear it, and I said: tents over there.'] },
-    { tale: 'tale:shore:wagon', lines: ['Gull Stair. One rock with a view, and we are a country again. A small one. You can see all of it from the horse.', 'They will want it back. I would think less of them if they did not.'] },
+    { tale: 'tale:shore:muster', lines: ['Eat something, if there is something. I will not have it said that we starved in front of them.', 'I had a speech for this morning. Then I saw who was left to hear it, and I said: tents over there.'] },
+    { tale: 'tale:shore:counted', lines: ['Three roads out of here, and they hold all of them. Pick the one you like least, and the other two will feel like a rest.', 'One of you against one of them, that goes. Against a place it takes five, and five who know each other by name.'] },
+    { tale: 'tale:shore:wagon_1', lines: ['Gull Stair. One rock with a view, and we are a country again. A small one. You can see all of it from the horse.', 'They will want it back. I would think less of them if they did not.'] },
   ],
-  'front:smith': [{ tale: 'tale:shore:first', lines: ['Still holding? Then I was sober when I showed you.', 'Bring me iron and I will bring you something sharp. You know where the bench is, nobody has stolen it yet.'] }],
-  'front:scout': [{ tale: 'tale:shore:rook', lines: ['Did he look like a bush? He has been practising that since he was six.', 'East there are tents in high grass. I went close enough to smell what they cook. I went back a second time for that.'] }],
+  'front:smith': [{ tale: 'tale:shore:first', lines: ['Still holding? Then I was sober when I showed you.', 'Whatever you make next, make it for the place where they hit you last.', 'Two rings are not a coat. I say that to everybody, and then they make two rings.'] }],
+  'front:healer': [{ tale: 'tale:shore:blankets', lines: ['Twenty-one, now. One of them snores under his. It is the best sound I have heard since we got here.', 'Sit down. No, not there. There is somebody under that hide.'] }],
+  'front:scout': [{ tale: 'tale:shore:counted', lines: ['Nobody on the rocks this morning. I looked for a long time. I do not like that either.', 'They will send somebody better. They always send somebody better. It is quite flattering, if one lies down for it.'] }, { tale: 'tale:shore:go_1', lines: ['Did he look like a bush? He has been practising that since he was six.', 'East there are tents in high grass. I went close enough to smell what they cook. I went back a second time for that.'] }],
 };
 const camp: PersonRow[] = CAMP_FOLK.map(({ id, name, title, look, lines, x, z, yaw }) => ({ id, name, title, look, lines, node: THRESHOLD, at: { x, z, yaw }, ...((id as string) === 'front:captain' ? { leads: true as const } : {}), ...((id as string) === 'front:widower' ? { seen: { not: ['tale:shore:goat'] } } : {}), ...(LATER[id] ? { after: LATER[id]! } : {}), ...(CAMP_SAYS[id] ? { says: CAMP_SAYS[id]! } : {}) }));
 
@@ -19,7 +21,7 @@ export const SHORE_PEOPLE: readonly PersonRow[] = [
   // ── Gull Stair ──
   { id: 'shore:rook', name: 'Rook', title: 'Looks Like a Bush', look: 'folk_trapper', node: STAIR, at: 'banner', scout: true,
     lines: ['Get down. You stand like a flagpole.', 'They sing in the evening. It is not bad. It is about people like us, I think.'],
-    after: [{ tale: 'tale:shore:orsk', lines: ['I can stand upright here. My back has opinions about it.', 'Nice view. You can see everything that is going to come and kill us.'] }] },
+    after: [{ tale: 'tale:shore:captain_1', lines: ['I can stand upright here. My back has opinions about it.', 'Nice view. You can see everything that is going to come and kill us.'] }] },
   { id: 'shore:marn', name: 'Marn Askew', title: 'Runs Gull Stair Since She Got Here', look: 'folk_reeve', node: STAIR, at: 'board', leads: true,
     lines: ['I asked for a place with a view. I should have asked what of.', 'Forty people, nine tents, one spoon. We are drawing up a list for the spoon.', 'If you hear a horn, it is either supper or them. We are working on two different horns.'] },
   { id: 'shore:dob', name: 'Dob Tarrow', title: 'Breaks Stone', look: 'folk_miner', node: STAIR, at: 'workshop',

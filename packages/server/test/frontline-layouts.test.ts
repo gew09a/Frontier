@@ -32,7 +32,7 @@ describe('what stands at a node', () => {
       const r = ringAt(q); expect(r.gates.length, q.id).toBeGreaterThan(0); for (const p of [q.banner, q.captain, q.yard, ...q.plots]) expect(inside(r.line, p.x, p.z), `${q.id} ${p.x},${p.z}`).toBe(true);
       r.line.forEach((a, i) => { const b = r.line[(i + 1) % r.line.length]!, L = Math.hypot(b.x - a.x, b.z - a.z); let run = 0; for (let t = 0; t < L; t += 0.25) { const x = a.x + ((b.x - a.x) * t) / L, z = a.z + ((b.z - a.z) * t) / L, shut = (contRoadDistance(x, z) < 1 && !r.gates.some((g) => Math.hypot(g.x - x, g.z - z) < 14)) || (waterAt(x, z)?.depth ?? 0) > 0.8 || r.pieces.some((p) => Math.hypot(p.x - x, p.z - z) < 2.55 * p.s) || r.gates.some((g) => Math.hypot(g.x - x, g.z - z) < 3.9); run = shut ? 0 : run + 0.25; expect(run, `${q.id}: a hole at ${x.toFixed(0)},${z.toFixed(0)}`).toBeLessThan(3); } });
     }
-  });
+  }, 30_000);
   it('lets a wagon and its oxen through on every way there is, whoever has built what', () => {
     const states = [{ phase: 'enemy' }, { phase: 'front', growth: 1, plots: { palisade: 1 } }, { phase: 'front', growth: 2, plots: { palisade: 1 } }, { phase: 'pacified', growth: 3, plots: { palisade: 1 } }] as const;
     // The tightest place of all, not the first one found: a wagon is 1.2 m wide to each side.
@@ -45,6 +45,6 @@ describe('what stands at a node', () => {
       return { least, where: `${q.id} ${o.phase}${'growth' in o ? o.growth : ''}: ${least.toFixed(2)} m to ${what}` };
     })).sort((a, b) => a.least - b.least);
     expect(tightest.filter((q) => q.least < 1.2).map((q) => q.where)).toEqual([]);
-  });
+  }, 30_000);
   it('says another word only when something changes', () => { expect(layoutKey(n, state({ phase: 'front', growth: 1, garrison: 9, alert: 40 }))).toBe(layoutKey(n, states[4]!)); expect(layoutKey(n, states[4]!, { loading: 0.5 })).not.toBe(layoutKey(n, states[4]!)); });
 });

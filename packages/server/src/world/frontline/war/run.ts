@@ -1,4 +1,4 @@
-import { WAR, FRONT_PLAN, STREET, advance, aheadOf, deed, homeOf, idsOf, layout, newWar, nodeOf, say, seenOf, whereIs, wireNode, gist, type BookLine, type Deed, type FrontPlan, type LandDef, type News, type NodeDef, type NodeId, type War } from '@frontier/shared/frontline';
+import { layAhead as layPiece, WAR, FRONT_PLAN, STREET, advance, aheadOf, deed, homeOf, idsOf, layout, newWar, nodeOf, say, seenOf, whereIs, wireNode, gist, type BookLine, type Deed, type FrontPlan, type LandDef, type News, type NodeDef, type NodeId, type War } from '@frontier/shared/frontline';
 import { isActive } from '../../../sim/activity.ts';
 import { insideOf, playing } from '../playing.ts';
 import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
@@ -80,7 +80,7 @@ export function runWarOfTheShore(zone: Zone): void {
   for (const s of f.sites.values()) if (f.war.nodes[s.id].siege) tendStreetPeople(f, s);
   let laid = false;
   for (const s of f.sites.values()) if (inReach(f, s)) laid = tendSite(f, s, !laid) || laid;
-  if (!laid && f.ahead.length && zone.now >= f.aheadAt) { f.aheadAt = zone.now + AHEAD_MS; layOne(f, f.ahead.shift()!); }
+  if (!laid && f.ahead.length && zone.now >= f.aheadAt) { /* Piece by piece, one with every step of the world. */ if (layPiece(nodeOf(f.plan, f.ahead[0]!))) { f.aheadAt = zone.now + AHEAD_MS; layOne(f, f.ahead.shift()!); } }
 }
 /** At the end of the step. */
 function writeDown(f: FrontWar): void { f.saveAt = f.zone.now + SAVE_MS; f.save?.(f.war); f.bound.clear(); }
@@ -159,7 +159,7 @@ export function foeFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earn
 }
 
 /** Everybody who has done something for it lately hears of what has come of it. What it is good for hangs on this (gear/doing.ts, tales/part.ts). */
-export type FrontDeed = 'camp' | 'captain' | 'held' | 'escort' | 'front' | 'beaten' | /** Soldiers of theirs stopped on their way to that place. */ 'stopped' | /** A hand lent there: with the loading, the building, goods or gear brought, a soldier got on his feet. */ 'load' | 'build' | 'give' | 'spare' | 'help' | /** A picket of theirs has fallen (`node` is its id); a place of ours has held; the ward in a gate is spoken down. */ 'picket' | 'defended' | 'ward';
+export type FrontDeed = 'camp' | 'captain' | 'held' | 'escort' | 'front' | 'beaten' | /** Soldiers of theirs stopped on their way to that place. */ 'stopped' | /** A hand lent there: with the loading, the building, goods or gear brought, a soldier got on his feet. */ 'load' | 'build' | 'give' | 'spare' | 'help' | /** A picket of theirs has fallen (`node` is its id); a place of ours has held; the ward in a gate is spoken down; their line before that place is broken (line/part.ts). */ 'picket' | 'defended' | 'ward' | 'breach';
 /** `node`: which place, or which picket. */
 export const ON_DEED: ((zone: Zone, p: PlayerEntity, deed: FrontDeed, node: string | null) => void)[] = [];
 const LATELY_MS = 12 * 60_000;

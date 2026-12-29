@@ -1,7 +1,7 @@
-/** What somebody says about one step of the way from their place to ours. `{place}`, `{captain}` and `{n}` (camps, as a word) are filled in. */
+/** What somebody says about one step of the way from their place to ours. `{place}`, `{captain}`, `{n}` (camps, as a word) and `{size}` (of us it takes, as a word) are filled in. */
 export interface Words { name: string; text: string; wait: string; done: string; calls?: string; cheers?: string; /** When it is done already, the first thing or all of it, by whoever's hand (terms.ts). */ late?: string; over?: string }
 /** The steps every node goes through, in their order (chain.ts). */
-export type Step = 'go' | 'camps' | 'captain' | 'wagon' | 'build' | 'after';
+export type Step = 'go' | 'picket' | 'line' | 'goods' | 'camps' | 'captain' | 'wagon' | 'build' | 'after';
 export type NodeWords = Partial<Record<Step, Words>>;
 /** What everybody says who has nothing of his own to say: several to a step, and each has to be true of any place there is. */
 export type WordPool = Readonly<Record<Step, readonly Words[]>>;

@@ -3,7 +3,7 @@ import { regionAt,
   type EnemyId, type InteractMeta, type PersonDef, type PersonId, type TaleAnswer, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { HERD_AT, NOW_AT } from './whereNow.ts';
-import { frontNow, placeOfWar } from '@frontier/shared/frontline';
+import { FRONT_MATERIALS, frontNow, placeOfWar } from '@frontier/shared/frontline';
 import { expectAt } from '../aldermark/ways.ts';
 import { randomUUID } from 'node:crypto';
 import { sendInventory } from '../../sim/combat/loot.ts';
@@ -40,6 +40,18 @@ const restsFor = (p: PlayerEntity, id: string): number => Math.max(0, Math.ceil(
 
 function replace(p: PlayerEntity, next: TaleEntry): void {
   p.tales = { ...p.tales, active: p.tales.active.map((t) => (t.id === next.id ? next : t)) };
+}
+
+/**
+ * In the second world what lies in his stores counts for whoever asks for it, however he came by it: off a vein, off somebody's body, out of a chest. And
+ * where it is handed over in the end, it no longer counts once he has made something of it, or he would be sent back with empty hands.
+ */
+export function countStores(p: PlayerEntity): void {
+  for (const t of p.tales.active) {
+    const d = TALES[t.id]!, takes = d.front?.takes; if (!d.goals.some((g) => g.t === 'gather')) continue;
+    const parts = t.parts.map((n, i) => { const g = d.goals[i]!; if (g.t !== 'gather') return n; const has = stored(p, g); return takes ? has : goalOpen(d, t.parts, i) ? Math.max(n, has) : n; });
+    if (parts.some((n, i) => n !== t.parts[i])) replace(p, { ...t, parts });
+  }
 }
 
 /** One more toward goal `i`. */
@@ -312,21 +324,24 @@ function nextOfThem(zone: Zone, p: PlayerEntity, t: TaleDef, g: TaleGoal, at: Pl
 }
 
 /** Whoever is being walked home is where they are, and not where they set out from: there it said "Right here" all the way. In steps of three metres, or that would be news every second. */
-function nowOf(zone: Zone, g: TaleGoal, from: { x: number; z: number }): Place | null {
-  for (const f of NOW_AT) { const at = f(zone, g, from); if (at) return at; }
+function nowOf(zone: Zone, g: TaleGoal, from: { x: number; z: number }, p: PlayerEntity): Place | null {
+  for (const f of NOW_AT) { const at = f(zone, g, from, p); if (at) return at; }
   if (g.t !== 'escort') return null;
   const w = zone.realm?.scenes.find((s) => s.goneAt === null && s.walker?.who === g.who)?.walker, e = w && zone.npcs.get(w.npc);
   return e ? { x: Math.round(e.move.x / 3) * 3, z: Math.round(e.move.z / 3) * 3, r: 6 } : null;
 }
 /** Where what somebody was sent to gather grows, or what has it on. Beyond a walk the place the quest names. */
 const WALK_M = 240, FLOCK_M = 90;
+const ANY_HIDE: readonly string[] = FRONT_MATERIALS.filter((m) => m.family === 'hide').map((m) => m.id);
 function growing(zone: Zone, p: PlayerEntity, g: Extract<TaleGoal, { t: 'gather' }>): Place[] {
   const { x, z } = p.move, d = (o: { x: number; z: number }): number => Math.hypot(o.x - x, o.z - z), now = Date.now();
-  if (g.of.some((m) => m.endsWith('_hide'))) {
+  // Meat is on whatever has a hide; and in the second world he is led to herds, not to what hunts them.
+  const of = g.of.includes('game_meat') ? ANY_HIDE : g.of;
+  if (of.some((m) => m.endsWith('_hide'))) {
     let best: EnemyEntity | null = null;
-    for (const e of zone.enemies.values()) if (e.state !== 'dead' && d(e.home) < FLOCK_M && g.of.includes(hideOf(e.def, e.level, zone.front ? regionAt(e.home.x, e.home.z) : null)?.id ?? '') && (!best || d(e.home) < d(best.home))) best = e;
+    for (const e of zone.enemies.values()) if (e.state !== 'dead' && (!zone.front || e.mild) && d(e.home) < FLOCK_M && of.includes(hideOf(e.def, e.level, zone.front ? regionAt(e.home.x, e.home.z) : null)?.id ?? '') && (!best || d(e.home) < d(best.home))) best = e;
     if (best) return [{ x: Math.round(best.home.x), z: Math.round(best.home.z), r: OF_THEM_M }];
-    for (const f of HERD_AT) { const at = f(zone, g.of, x, z, FLOCK_M); if (at) return [at]; }
+    for (const f of HERD_AT) { const at = f(zone, of, x, z, FLOCK_M); if (at) return [at]; }
   } else {
     const near = nodesNear(zone.def.id, x, z, WALK_M).filter((n) => g.of.includes(n.material.id) && isGrown(p.crafts, n.id, now)), all = near.length ? near : CRAFT_NODES.filter((n) => n.zone === zone.def.id && g.of.includes(n.material.id) && isGrown(p.crafts, n.id, now));
     if (all.length) return [...all].sort((a, b) => d(a) - d(b)).slice(0, 3).map((n) => ({ x: round(n.x), z: round(n.z), r: 2.5 }));
@@ -353,9 +368,9 @@ function placesOf(zone: Zone, p: PlayerEntity, t: TaleEntry): Place[] {
       if (gone.length === 0) for (const e of zone.npcs.values()) if (e.thing && e.state === 'dead') gone.push(e.move);
       for (const x of thingsOf(def, g.thing)) if (!gone.some((o) => Math.abs(o.x - x.x) < 0.3 && Math.abs(o.z - x.z) < 0.3)) out.push({ ...x, r: 2.5, g: i });
     } else if (g.t === 'make') { for (const s of zone.vale ? valeStations() : []) if (g.patterns.some((k) => patternOf(k)?.trade === s.trade)) out.push({ x: round(s.x), z: round(s.z), r: 2.5, g: i }); }
-    else if (g.t === 'war') { const at = nowOf(zone, g, p.move) ?? placeOfWar(g, frontNow(), p.move, (id) => begunAt(p, id)); if (at) out.push({ ...at, g: i }); }
+    else if (g.t === 'war') { const at = nowOf(zone, g, p.move, p) ?? placeOfWar(g, frontNow(), p.move, (id) => begunAt(p, id)); if (at) out.push({ ...at, g: i }); }
     else if (g.t === 'gather') out.push(...growing(zone, p, g).map((o) => ({ ...o, g: i })));
-    else { const at = placeOfGoal(def, g); if (at) out.push({ ...(nowOf(zone, g, p.move) ?? nextOfThem(zone, p, def, g, at) ?? at), g: i }); }
+    else { const at = placeOfGoal(def, g); if (at) out.push({ ...(nowOf(zone, g, p.move, p) ?? nextOfThem(zone, p, def, g, at) ?? at), g: i }); }
   });
   return out.sort((a, b) => d(a) - d(b)).slice(0, PLACES_MOST);
 }

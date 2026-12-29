@@ -20,7 +20,7 @@ export type Hand = readonly [doing: Doing, right: number, ahead: number, toRight
 /** A corner in which something is done. `r`: metres it wants. */
 export interface Corner { readonly r: number; readonly pieces: readonly Piece[]; readonly hands: readonly Hand[]; /** Beasts that stand about in it, by their look. */ readonly beasts?: readonly string[] }
 /** Somebody's house: what is left of it after a fight, and what we make of it when we mend. */
-export interface Home { readonly kind: StructureKind; readonly r: number; /** Half its depth: where the door is. */ readonly door: number; readonly s?: number; readonly hurt: StructureKind; readonly mended: StructureKind }
+export interface Home { readonly kind: StructureKind; readonly r: number; /** Half its depth: where the door is. */ readonly door: number; readonly s?: number; readonly hurt: StructureKind; readonly mended: StructureKind; /** Its middle is the middle of its ground. */ readonly flush?: true }
 
 /** By step of alarm. */
 type Steps<T> = readonly [asleep: T, warned: T, held: T, besieged: T];

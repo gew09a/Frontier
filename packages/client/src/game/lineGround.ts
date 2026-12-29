@@ -1,5 +1,5 @@
 import { CELL_M, type Structure } from '@frontier/shared';
-import { FRONT_PLAN, LINE_DEEP_M, borderOf, oursAt, ourWorks, standsOf, stretchOf, stretchesIn, viewKey, viewOfWire, worksBuilt, worksOf, builtOf, type BorderId, type LineView, type NodeId, type OurWork, type Phases, type Stretch, type StretchId, type WireLine } from '@frontier/shared/frontline';
+import { FRONT_PLAN, LINE_DEEP_M, borderOf, holds, nodeOf, oursAt, ourWorks, roundsOf, spotsOf, standsOf, stretchOf, stretchesIn, viewKey, viewOfWire, worksBuilt, worksOf, builtOf, type BorderId, type LineView, type NodeId, type OurWork, type Phases, type Stretch, type StretchId, type WireLine } from '@frontier/shared/frontline';
 import { landBuilt } from './landCollision.ts';
 
 /**
@@ -27,9 +27,16 @@ function buildOurs(name: string): void { const w = ours.get(name), o = w && ourW
 const inCell = (cx: number, cz: number, q: { x: number; z: number }, r = 0): boolean => Math.abs(q.x - (cx + 0.5) * CELL_M) <= CELL_M / 2 + r && Math.abs(q.z - (cz + 0.5) * CELL_M) <= CELL_M / 2 + r;
 const nearCell = (cx: number, cz: number): OurWork[] => { const out: OurWork[] = []; for (const w of ours.values()) if (Math.hypot(w.stretch.x - (cx + 0.5) * CELL_M, w.stretch.z - (cz + 0.5) * CELL_M) < w.stretch.r + POST_FAR_M + CELL_M) out.push(w); return out; };
 
+// ── And what lies about where people work ─────────────────────────────────────────
+const SPOTS_M = 1200; let sides = new Map<NodeId, 'ours' | 'theirs'>(); const spotsBuilt = new Set<NodeId>();
+function buildSpots(id: NodeId): void { const side = sides.get(id); if (!side) return; spotsBuilt.add(id); const q = spotsOf(FRONT_PLAN, id, side); landBuilt(`spots:${id}`, builtOf(q.structures, q.clears)); }
+const reachOf = (id: NodeId): number => nodeOf(FRONT_PLAN, id).r + 620, placesNear = (cx: number, cz: number): NodeId[] => { const out: NodeId[] = []; for (const id of sides.keys()) { const d = nodeOf(FRONT_PLAN, id); if (Math.hypot(d.x - (cx + 0.5) * CELL_M, d.z - (cz + 0.5) * CELL_M) < reachOf(id)) out.push(id); } return out; };
+
 export const lineGround = {
   /** Who has which place, as the server last said. */
   places(of: Phases): void {
+    const whose = new Map(FRONT_PLAN.nodes.map((d) => [d.id, d.ring === 0 || holds(of(d.id)) ? 'ours' as const : 'theirs' as const])), before = sides; sides = whose;
+    for (const [id, side] of whose) if (before.get(id) !== side) { if (spotsBuilt.has(id)) buildSpots(id); for (const r of roundsOf(FRONT_PLAN, id)) if (before.size && (r.kind === 'gang' || r.kind === 'watch')) for (const tell of watching) tell(r.path[0]!.x, r.path[0]!.z, 14); }
     const next = new Map(oursAt(FRONT_PLAN, of).map((w) => [nameOf(w), w])), was = ours; if (next.size === was.size && [...next.keys()].every((k) => was.has(k))) return; ours = next;
     for (const [k, w] of [...was, ...next]) { if (was.has(k) === next.has(k)) continue; if (oursBuilt.has(k)) buildOurs(k); for (const tell of watching) tell(w.stretch.x, w.stretch.z, w.stretch.r + POST_FAR_M); }
   },
@@ -42,10 +49,11 @@ export const lineGround = {
   work(x: number, z: number): void {
     for (let cx = cellOf(x - SIGHT_M); cx <= cellOf(x + SIGHT_M); cx++) for (let cz = cellOf(z - SIGHT_M); cz <= cellOf(z + SIGHT_M); cz++) for (const s of stretchesIn(FRONT_PLAN, cx, cz)) if (!built.has(s.id) && viewOf(s)) { build(s); return; }
     for (const [name, w] of ours) if (!oursBuilt.has(name) && Math.hypot(w.stretch.x - x, w.stretch.z - z) < SIGHT_M + w.stretch.r + POST_FAR_M / 2) { buildOurs(name); return; }
+    for (const id of sides.keys()) if (!spotsBuilt.has(id)) { const d = nodeOf(FRONT_PLAN, id); if (Math.hypot(d.x - x, d.z - z) < SPOTS_M) { buildSpots(id); return; } }
     if (Math.random() < 0.01) for (const id of built.keys()) { const s = stretchOf(FRONT_PLAN, id); if (s && Math.hypot(s.x - x, s.z - z) < s.r + GONE_M) continue; built.delete(id); landBuilt(`line:${id}`, null); }
   },
   list: (): Iterable<WireLine> => now.values(), view: viewOf,
-  cell(cx: number, cz: number): readonly Structure[] { const l = stretchesIn(FRONT_PLAN, cx, cz), mine = nearCell(cx, cz); if (!l.length && !mine.length) return NOTHING; const out: Structure[] = mine.flatMap((w) => ourWorks(w).structures.filter((q) => inCell(cx, cz, q))); for (const s of l) { const v = viewOf(s); if (v) out.push(...(cellsOf(s, v).get(cellKey(cx, cz)) ?? [])); } return out; },
-  clears(cx: number, cz: number): readonly { x: number; z: number; r: number }[] { return [...nearCell(cx, cz).flatMap((w) => ourWorks(w).clears), ...stretchesIn(FRONT_PLAN, cx, cz).flatMap((s) => { const v = viewOf(s); return v ? worksOf(s, v.held).clears : []; })].filter((c) => inCell(cx, cz, c, c.r)); },
+  cell(cx: number, cz: number): readonly Structure[] { const l = stretchesIn(FRONT_PLAN, cx, cz), mine = nearCell(cx, cz), out: Structure[] = [...mine.flatMap((w) => ourWorks(w).structures), ...placesNear(cx, cz).flatMap((id) => spotsOf(FRONT_PLAN, id, sides.get(id)!).structures)].filter((q) => inCell(cx, cz, q)); if (!l.length) return out.length ? out : NOTHING; for (const s of l) { const v = viewOf(s); if (v) out.push(...(cellsOf(s, v).get(cellKey(cx, cz)) ?? [])); } return out; },
+  clears(cx: number, cz: number): readonly { x: number; z: number; r: number }[] { return [...nearCell(cx, cz).flatMap((w) => ourWorks(w).clears), ...placesNear(cx, cz).flatMap((id) => spotsOf(FRONT_PLAN, id, sides.get(id)!).clears), ...stretchesIn(FRONT_PLAN, cx, cz).flatMap((s) => { const v = viewOf(s); return v ? worksOf(s, v.held).clears : []; })].filter((c) => inCell(cx, cz, c, c.r)); },
   watch(fn: (x: number, z: number, r: number) => void): () => void { watching.add(fn); return () => { watching.delete(fn); }; },
 };

@@ -14,7 +14,7 @@ export const LINE = {
 
 /** Who is about on ground that is theirs, as [least, most] men, and how fast: enough that one meets or sees somebody every minute or so. `edge`: on the ground before their line, where people go in ones and twos. */
 export const BUSY = {
-  patrol: { men: [6, 10], edge: [2, 4], mps: 2.3 }, hunters: { men: [4, 5], edge: [2, 3], mps: 2.8 }, porters: { men: [6, 8], edge: [3, 4], mps: 1.7 }, runner: { men: [1, 1], edge: [1, 1], mps: 5 }, column: { men: [30, 44], edge: [0, 0], mps: 2 }, gang: { men: [6, 8], edge: [3, 5], mps: 1.4 },
+  patrol: { men: [6, 10], edge: [2, 4], mps: 2.3 }, hunters: { men: [4, 5], edge: [2, 3], mps: 2.8 }, porters: { men: [6, 8], edge: [3, 4], mps: 1.7 }, runner: { men: [1, 1], edge: [1, 1], mps: 5 }, column: { men: [30, 44], edge: [0, 0], mps: 2 }, gang: { men: [6, 8], edge: [3, 5], mps: 1.4 }, watch: { men: [4, 4], edge: [2, 2], mps: 0 },
   /** All of them have fallen: others come after so long; whoever is missing from one that has got away is made up for after so long. */ again: 28 * MIN, mended: 12 * MIN,
   /** A place is ours: for so long there are still some of theirs about who have not got away. */ strays: 25 * MIN,
 } as const satisfies Record<string, unknown>;

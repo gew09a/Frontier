@@ -17,7 +17,7 @@ export interface Quarter { readonly key: string; /** In a sentence, behind "the"
 const MIDDLE = 1.35;
 const made = new WeakMap<NodeDef, readonly Quarter[]>();
 /** Without a drawn ground: as if there were three lobes round the middle. */
-const plain = (d: NodeDef): readonly Lobe[] => [...[0.6, 2.7, 4.8].map((a, i): Lobe => ({ x: d.x + sin(a) * d.r * 0.32, z: d.z + cos(a) * d.r * 0.32, r: d.r * 0.24, theme: QUARTERS[placeOf(d)].themes[i % QUARTERS[placeOf(d)].themes.length]!, last: false })), { x: d.x, z: d.z, r: d.r * 0.3, theme: 'middle', last: true }];
+const plain = (d: NodeDef): readonly Lobe[] => [...[0.6, 2.7, 4.8].map((a, i): Lobe => ({ x: d.x + sin(a) * d.r * 0.32, z: d.z + cos(a) * d.r * 0.32, r: d.r * 0.24, theme: QUARTERS[placeOf(d)].themes[i % QUARTERS[placeOf(d)].themes.length]!, last: false, stage: 0 })), { x: d.x, z: d.z, r: d.r * 0.3, theme: 'middle', last: true, stage: 2 }];
 /** What people call it: two of a kind are the far one, which one meets first, and the near one. */
 const named = (all: readonly Lobe[], i: number): string => { const { theme } = all[i]!, { name } = THEMES[theme]; return all.filter((o) => o.theme === theme).length < 2 ? name : `${all.findIndex((o) => o.theme === theme) === i ? 'outer' : 'inner'} ${name}`; };
 export function quartersOf(d: NodeDef): readonly Quarter[] {

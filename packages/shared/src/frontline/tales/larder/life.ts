@@ -11,7 +11,7 @@ const BOARS: readonly EnemyId[] = ['boar', 'bear'], DEAD: readonly EnemyId[] = [
 export const life = ({ quest }: Pen): readonly TaleDef[] => [
   // ── From the shore: the first step of the first place, with a road before it that somebody has to find ──
   quest(CUTTING, 'go_0', {
-    name: 'There Is a Road behind It', giver: SENDS, ender: 'larder:teague', after: ['tale:shore:first'], open: THEIRS, yard: true, leads: true, not: ['camps_0', 'captain_0'], deeds: 60, goods: { stew: 4 },
+    name: 'There Is a Road behind It', giver: SENDS, ender: 'larder:teague', after: ['tale:shore:counted'], open: THEIRS, yard: true, leads: true, not: ['camps_0', 'captain_0'], deeds: 60, goods: { stew: 4 },
     text: 'We went round the back of the chair to sweep. Nobody had ever swept there. There\'s a road. It goes north, into the mountain, and there are cart tracks in it. Fresh ones.\n\nNobody builds a road to nowhere. Go and look where they get their butter.',
     calls: 'And bring some back! For the paperwork!',
     wait: 'North, and on. Teague Marl went ahead with a lamp and a good appetite.',

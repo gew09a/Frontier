@@ -2,7 +2,7 @@ import type { FrontPlan, NodeId } from '../types.ts';
 import { bordersOf, borderOf, stretchOf, TRACE_M, type Stretch } from './borders.ts';
 import { LINE } from './tuning.ts';
 import type { BorderId, FrontState, LineState, StretchId, StretchLook, StretchState, WireLine } from './types.ts';
-import { distance, outside, type Phases } from './whose.ts';
+import { distance, holds, outside, type Phases } from './whose.ts';
 import { worksOf, type LineView, type SquadId } from './works.ts';
 
 /** How it goes with the line, by numbers. Pure: what comes back is a new state, or the same one if nothing has happened. */
@@ -28,7 +28,9 @@ export function tendLine(plan: FrontPlan, of: Phases, was: LineState | undefined
     const held = lineHolder(out, b.a, b.b), f = s.fronts[b.id];
     if (f && f.held === held) { fronts[b.id] = f; continue; }
     if (!f && !held) continue;
-    moved = true; if (f) { ruins[b.id] = { held: f.held, until: now + LINE.ruin }; drop(b.id); }
+    moved = true;
+    // Where we put up a line of our own in the same place (ours.ts) theirs is cleared away for it.
+    if (f) { if (holds(of(b.a)) === holds(of(b.b))) ruins[b.id] = { held: f.held, until: now + LINE.ruin }; else delete ruins[b.id]; drop(b.id); }
     if (held) { fronts[b.id] = { held, at: was ? now : now - EVER }; drop(b.id); if (ruins[b.id]?.held === held) delete ruins[b.id]; }
   }
   for (const [id, r] of Object.entries(ruins) as [BorderId, { until: number }][]) if (r.until <= now) { delete ruins[id]; moved = true; }

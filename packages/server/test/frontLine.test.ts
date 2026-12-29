@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contSlope, depthAt, installLand, resolveCollisions, type Collider, type CollisionWorld } from '@frontier/shared';
-import { FRONT_PLAN as plan, LINE, SQUADS, bordersOf, burn, cutOffBy, fallen, groundOf, homeOf, lineFrom, lineNear, linksOf, roadStretch, stretchLook, stretchOf, tendLine, viewAt, wayOpen, wireLines, worksBuilt, worksOf, type LineState, type NodeId, type Phases, type Stretch } from '@frontier/shared/frontline';
+import { FRONT_PLAN as plan, LINE, SQUADS, bordersOf, burn, cutOffBy, fallen, groundOf, homeOf, lineFrom, lineNear, linksOf, oursAt, roadStretch, stretchLook, stretchOf, tendLine, viewAt, wayOpen, wireLines, worksBuilt, worksOf, type LineState, type NodeId, type Phases, type Stretch } from '@frontier/shared/frontline';
 import { readLand } from '../src/world/land.ts';
 
 installLand(readLand(new URL('../../shared/assets/frontline/', import.meta.url)));
@@ -28,11 +28,13 @@ describe('the line', () => {
     for (const n of plan.nodes) expect(cutOffBy(plan, ours(), n.x, n.z), n.name).toBe(n.id !== home && !next.includes(n.id));
   });
   it('is dug anew before the next places when one is taken, over an hour, and lies in ruins where nobody needs it any more', () => {
-    const s = first(), taken = some(s), held = s.fronts[taken.border]!.held, t = tendLine(plan, ours(held), s, 1000, none);
+    const s = first(), taken = some(s), held = s.fronts[taken.border]!.held, near = held === taken.a ? taken.b : taken.a, t = tendLine(plan, ours(near, held), s, 1000, none);
+    // Whoever goes round and has the far one first puts up something of his own there.
+    expect(viewAt(tendLine(plan, ours(held), s, 1000, none), taken, 1000)).toBeNull(); expect(oursAt(plan, ours(held)).some((w) => w.kind === 'line' && w.stretch.id === taken.id)).toBe(true);
     expect(t.fronts[taken.border]).toBeUndefined(); expect(viewAt(t, taken, 1000)).toMatchObject({ look: 'ruin' });
     const fresh = Object.entries(t.fronts).find(([id]) => !s.fronts[id as keyof typeof s.fronts])!; expect(fresh[1].at).toBe(1000);
     const st = bordersOf(plan).find((b) => b.id === fresh[0])!.stretches[0]!, steps = [0, 10, 25, 40, 56].map((m) => viewAt(t, st, 1000 + m * 60_000)!.step); expect(steps).toEqual([0, 1, 2, 3, 4]);
-    expect(viewAt(tendLine(plan, ours(held), t, 1000 + LINE.ruin + 1, none), taken, 1000 + LINE.ruin + 1)).toBeNull();
+    expect(viewAt(tendLine(plan, ours(near, held), t, 1000 + LINE.ruin + 1, none), taken, 1000 + LINE.ruin + 1)).toBeNull();
     // Lost again: they stand there as before, and have to dig.
     expect(tendLine(plan, ours(), t, 5000, none).fronts[taken.border]).toEqual({ held, at: 5000 });
   });

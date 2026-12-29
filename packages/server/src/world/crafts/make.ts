@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { BENCH_NEEDS } from '@frontier/shared/frontline';
-import { AT_HOME, INVENTORY_SIZE, WORLD_ABILITIES, coinText, type ClientMsg, type ProfileId } from '@frontier/shared';
+import { AT_HOME, INVENTORY_SIZE, WORLD_ABILITIES, coinText, type ClientMsg, type ItemInstance, type ProfileId } from '@frontier/shared';
 import { TRADES, WORK_REACH, billOf, craftProblem, handFor, handIn, layDown, learnBy, lineName, madeItem, materialOf, patternOf, stuffOf, takeUp, tradeProblem, workshopFee, type TradeId } from '@frontier/shared/crafts';
 import type { NpcEntity, PlayerEntity } from '../../sim/entities.ts';
 import { sendInventory } from '../../sim/combat/loot.ts';
@@ -82,7 +82,7 @@ export function craftAction(zone: Zone, p: PlayerEntity, msg: Msg, at: number): 
 }
 
 /** Whoever wants to hear that somebody has made something for himself. */
-export const ON_MADE: ((zone: Zone, p: PlayerEntity, /** As well as this can be made of this stuff. */ best: boolean) => void)[] = [];
+export const ON_MADE: ((zone: Zone, p: PlayerEntity, /** As well as this can be made of this stuff. */ best: boolean, what: ItemInstance) => void)[] = [];
 /** The last blow. Stuff, coins and the finished thing change hands in this one tick, or nothing does. */
 export function finishCraft(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean {
   if (!AT_HOME) { const done = finishMark(zone, p, atWork(zone, p, e.id)); if (done !== null) return done; }
@@ -99,7 +99,7 @@ export function finishCraft(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean 
   if (order) advance(p, order.id, order.i); else taxSale(zone, e.id, p, fee);
   emitAt(zone, { e: 'crafted', item, trade, first: l.first, points: l.points, hand: l.hand, up: l.up, ...(order ? { tale: order.id } : {}) }, p.move.x, p.move.z, p.id);
   sendInventory(p);
-  if (!order) for (const tell of ON_MADE) tell(zone, p, hand > m.needs);
+  if (!order) for (const tell of ON_MADE) tell(zone, p, hand > m.needs, item);
   p.saveNow = true;
   return true;
 }
