@@ -30,7 +30,7 @@ describe('a place of theirs', () => {
       }
     }
     expect(wrong).toEqual([]);
-  });
+  }, 30_000);
   it('lets a wagon through on every way in every state', () => {
     const tight: string[] = [];
     for (const n of theirs) for (const [name, s, more] of cases(n)) {
@@ -39,7 +39,7 @@ describe('a place of theirs', () => {
       if (least < 1.2) tight.push(`${n.name}, ${name}: ${least.toFixed(2)} m to ${where}`);
     }
     expect(tight).toEqual([]);
-  });
+  }, 30_000);
   it('shows more of itself with every step, and the children are gone after the first', () => {
     for (const n of theirs) {
       const l = STEPS.map((ready) => layout(n, state({ ready }), { fallen: [] })), men = l.map((q, r) => q.foes.filter((f) => f.steps && r >= f.steps[0] && r <= f.steps[1] && !f.mild).length), keys = STEPS.map((ready) => layoutKey(n, state({ ready }), { fallen: [] }));

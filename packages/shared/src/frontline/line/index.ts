@@ -6,3 +6,4 @@ export { worksOf, standsOf, worksBuilt, viewKey, squadOf, SQUADS, type LinePost,
 export { NO_LINE, burn, fallen, lineHolder, lineFrom, lineNear, roadStretch, stretchLook, stepAt as lineStepAt, tendLine, viewAt, viewOfWire, wayOpen, wireLines } from './rules.ts';
 export { onRound, roundsOf, type Round, type RoundKind } from './rounds.ts';
 export { ourWorks, oursAt, type OurPost, type OurWork, type OurWorks } from './ours.ts';
+export { spotsOf, type SpotThings } from './spots.ts';

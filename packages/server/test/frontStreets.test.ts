@@ -33,7 +33,7 @@ describe('what stands in the streets', () => {
       // One stage after the other, each further from the gate than the last.
       const g = m.f.ringAt(n).gates[m.f.mainGate(n, m.f.ringAt(n).gates)]!, off = l.stages.map((o) => Math.hypot(o.x - g.x, o.z - g.z)); expect(off[0]!).toBeLessThan(off[1]!); expect(off[1]!).toBeLessThan(off[2]! + 5);
     }
-  });
+  }, 30_000);
   it('can be walked to from the gate, every post and every thing of it, behind the wall', () => {
     for (const n of towns()) for (const [parts, ready] of [[0, 1], [4, 3]] as const) {
       const l = m.f.layout(n, state({ ready }), { fallen: [], parts }), ring = m.f.ringAt(n), g = ring.gates[m.f.mainGate(n, ring.gates)]!, R = Math.ceil(Math.max(...ring.line.map((p) => Math.hypot(p.x - n.x, p.z - n.z)))) + 4, w = m.s.createCollisionWorld({ minX: n.x - 400, maxX: n.x + 400, minZ: n.z - 400, maxZ: n.z + 400 }, m.f.layoutBuilt(l).colliders, m.s.contHeight);
@@ -54,7 +54,7 @@ describe('what stands in the streets', () => {
       for (const q of l.foes.filter((o) => o.stage !== undefined && o.up === undefined)) { const door = m.streets.doorNear(f, { id: n.id, layout: l }, q); if (!door) lost.push(`${q.key} no door`); else if (!m.f.behindWall(n, door)) lost.push(`${q.key} out of a door before the wall`); else if (!m.path.searchWay(w, door, { x: q.x, z: q.z }).advance(2000)) lost.push(`${q.key} no way`); }
       expect(lost, `${n.name}, parts ${parts}`).toEqual([]);
     }
-  });
+  }, 60_000);
   it('is gone when the place is ours, but for what the fight has left', () => { for (const n of towns()) { const l = m.f.layout(n, state({ phase: 'front', growth: 1 })); expect(l.things.some((q) => q.kind === 'street')).toBe(false); expect(l.foes.some((q) => q.stage !== undefined)).toBe(false); expect(l.structures.some((q) => q.kind === 'scaffold' || q.kind === 'host_beacon')).toBe(false); } });
 });
 

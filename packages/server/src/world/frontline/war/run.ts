@@ -1,4 +1,4 @@
-import { WAR, FRONT_PLAN, STREET, advance, aheadOf, deed, homeOf, idsOf, layout, newWar, nodeOf, say, seenOf, whereIs, wireNode, gist, type BookLine, type Deed, type FrontPlan, type LandDef, type News, type NodeDef, type NodeId, type War } from '@frontier/shared/frontline';
+import { layAhead as layPiece, WAR, FRONT_PLAN, STREET, advance, aheadOf, deed, homeOf, idsOf, layout, newWar, nodeOf, say, seenOf, whereIs, wireNode, gist, type BookLine, type Deed, type FrontPlan, type LandDef, type News, type NodeDef, type NodeId, type War } from '@frontier/shared/frontline';
 import { isActive } from '../../../sim/activity.ts';
 import { insideOf, playing } from '../playing.ts';
 import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
@@ -80,7 +80,7 @@ export function runWarOfTheShore(zone: Zone): void {
   for (const s of f.sites.values()) if (f.war.nodes[s.id].siege) tendStreetPeople(f, s);
   let laid = false;
   for (const s of f.sites.values()) if (inReach(f, s)) laid = tendSite(f, s, !laid) || laid;
-  if (!laid && f.ahead.length && zone.now >= f.aheadAt) { f.aheadAt = zone.now + AHEAD_MS; layOne(f, f.ahead.shift()!); }
+  if (!laid && f.ahead.length && zone.now >= f.aheadAt) { /* Piece by piece, one with every step of the world. */ if (layPiece(nodeOf(f.plan, f.ahead[0]!))) { f.aheadAt = zone.now + AHEAD_MS; layOne(f, f.ahead.shift()!); } }
 }
 /** At the end of the step. */
 function writeDown(f: FrontWar): void { f.saveAt = f.zone.now + SAVE_MS; f.save?.(f.war); f.bound.clear(); }

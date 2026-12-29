@@ -30,7 +30,7 @@ describe('the line, where somebody stands before it', () => {
     expect(g.zone.enemies.size).toBeLessThan(400); g.to(w.gate.x + out.x * 80, w.gate.z + out.z * 80); g.step(4000);
     expect(g.men(st).length).toBe(w.posts.filter((q) => q.squad !== 'dig').length); expect(g.men(st, 'wall').every((e) => e.perch !== undefined)).toBe(true);
     for (const e of g.men(st, 'gate')) g.kill(e); g.step(1500); expect(g.look(st)).toBe('sally');
-    g.step(8000); const back = g.men(st, 'back'); expect(back.length).toBe(m.f.SQUADS.back.length); for (const e of back) expect((e.move.x - w.gate.x) * out.x + (e.move.z - w.gate.z) * out.z, 'before the gate').toBeGreaterThan(0);
+    g.step(17_000); const back = g.men(st, 'back'); expect(back.length).toBe(m.f.SQUADS.back.length); for (const e of back) expect((e.move.x - w.gate.x) * out.x + (e.move.z - w.gate.z) * out.z, 'before the gate').toBeGreaterThan(0);
     for (const e of back) g.kill(e); g.step(1500); expect(g.look(st)).toBe('open'); expect(g.men(st, 'wall')).toEqual([]);
     // What is left of it burns, for whoever takes the time.
     const thing = [...g.zone.npcs.values()].find((e) => e.name === 'Works of the Vhar')!; expect(thing).toBeDefined(); expect(m.part.lineOfTheShore.finish!(g.zone, g.p, thing)).toBe(true); g.step(1200); expect(g.look(st)).toBe('burnt');

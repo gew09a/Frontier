@@ -25,5 +25,11 @@ describe('nodes in the picture', () => {
     expect(near(first)).toBeGreaterThan(20); expect(near(second)).toBe(0);
     const was = structureFeed.trodden, b = second.nodes[1]!.banner; for (const s of structureFeed.all()) s.structures(cellOf(b.x), cellOf(b.z));
     expect(structureFeed.trodden).toBe(was + 1); expect(near(second)).toBeGreaterThan(3);
+  }, 30_000);
+  it('does without a place while that is being laid out, and shows it whole as soon as it is', () => {
+    const [, second] = FRONT_PLAN.lands as [(typeof FRONT_PLAN.lands)[number], (typeof FRONT_PLAN.lands)[number]], n = second.nodes[1]!, asked = new Set<number>(); let waits = true; feed = showFront(FRONT_PLAN, () => ({ state: enemy }), (id) => waits && id === n.id);
+    const cell = [cellOf(n.banner.x), cellOf(n.banner.z)] as const, there = (): number => [...structureFeed.all()].flatMap((q) => q.structures(...cell)).length; stop = structureFeed.watch((c) => { if (c) asked.add(cellKey(c.cx, c.cz)); });
+    expect(there()).toBe(0); feed.changed(n.id); expect(asked.size).toBe(0);
+    waits = false; feed.changed(n.id); expect(asked.has(cellKey(...cell))).toBe(true); expect(there()).toBeGreaterThan(0);
   });
 });

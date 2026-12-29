@@ -76,7 +76,7 @@ function showWar(show: typeof showHolds): void {
 let nodes: FrontFeed | null = null;
 function showNodes(show: typeof showFront): void {
   if (nodes) return;
-  const feed = nodes = show(FRONT_PLAN, frontGround.look);
+  const feed = nodes = show(FRONT_PLAN, frontGround.look, frontGround.wait);
   frontGround.watch((id) => { feed.changed(id); });
 }
 
