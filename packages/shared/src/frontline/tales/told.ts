@@ -10,8 +10,8 @@ import type { ClassId } from '../../data/types.ts';
 import { layout } from '../layouts/index.ts';
 import { nextPlot } from '../lend.ts';
 import { seenOf } from '../wire.ts';
-import type { WarGoal } from './terms.ts';
-import { homeOfPerson, isThere } from './people.ts';
+import type { FrontTerms, WarGoal } from './terms.ts';
+import { homeOfPerson, isThere, lookout } from './people.ts';
 import { hasYard, isHeld, soldiersFor, standOf, type FrontNow } from './view.ts';
 
 /** What the war has to do with quests: when one is told, what the land itself has already done of it, and when it is over. Pure: it is told how things stand. */
@@ -24,8 +24,12 @@ const NODES = FRONT_PLAN.nodes, IDS: readonly NodeId[] = NODES.map((n) => n.id),
 const stands = (t: TaleDef, v: FrontNow): boolean => t.front!.open.includes(standOf(v.nodes[t.front!.node]));
 /** It could be told right now, as far as the war goes: the node stands as it should, and whoever has it is there. */
 export function isOpen(t: TaleDef, v: FrontNow): boolean {
-  return stands(t, v) && isThere(t.giver, v) && !(t.front!.yard && !hasYard(v, t.front!.node)) && !beyond(t, v) && (t.front!.board === undefined || isPosted(t, v, (o) => stands(o, v)));
+  return stands(t, v) && isThere(t.giver, v) && !(t.front!.yard && !hasYard(v, t.front!.node)) && hasItsTime(t.front!, v) && t.goals.every((g) => hasSense(g, v)) && !beyond(t, v) && (t.front!.board === undefined || isPosted(t, v, (o) => stands(o, v)));
 }
+/** The building it is about stands, and the war has come as far as it says and no further. */
+const hasItsTime = (f: FrontTerms, v: FrontNow): boolean => (!f.stands || (v.nodes[f.node].plots[f.stands] ?? 0) >= 1) && (!f.ours || f.ours.some((id) => isHeld(v, id))) && !(f.theirs?.some((id) => isHeld(v, id)) ?? false);
+/** Whoever one is to see on the way is there, and what one is to lend a hand with is not finished. */
+const hasSense = (g: TaleGoal, v: FrontNow): boolean => (g.t === 'talk' ? g.who === undefined || isThere(g.who, v) : !(g.t === 'war' && g.act === 'build' && shownBy(g, v) > 0));
 /** Its turn has come. What came before it is behind him, or the war has gone on without it: nobody is asked to break a camp in the middle of our tents. */
 export function isTold(t: TaleDef, v: FrontNow, find: (id: string) => TaleDef | undefined, done: Is, has: Is): boolean {
   const behind = (id: string): boolean => { const a = find(id); return !a || done(id) || (!has(id) && !isOpen(a, v) && a.after.every(behind)); };
@@ -44,6 +48,8 @@ export function shownBy(g: War, v: FrontNow): number {
     case 'load': return s === 'front' || s === 'peace' || (n.load !== undefined && n.load.convoy !== null) ? all : 0;
     case 'walk': case 'ours': return s === 'front' || s === 'peace' ? all : 0;
     case 'plot': return g.plot && (n.plots[g.plot] ?? 0) >= 1 ? all : 0;
+    // Everything there has been built, by whoever's hands.
+    case 'build': return isHeld(v, n.id) && nextPlot(n.plots) === null ? all : 0;
     default: return 0;
   }
 }
@@ -70,6 +76,7 @@ const storesOf = (d: NodeDef, v: FrontNow): { x: number; z: number } => thingOf(
 /** Where one has to go for it, as things stand. Null: there is no such place just now. */
 export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }): { x: number; z: number; r: number } | null {
   const at = (p: { x: number; z: number }, r: number): { x: number; z: number; r: number } => ({ x: Math.round(p.x), z: Math.round(p.z), r }), far = (p: { x: number; z: number }): number => Math.hypot(p.x - from.x, p.z - from.z);
+  const nearest = <T extends { x: number; z: number }>(l: readonly T[]): T | undefined => l.reduce<T | undefined>((a, b) => (a && far(a) <= far(b) ? a : b), undefined);
   const id = g.node, d = id ? nodeDef(id) : null, n = id ? v.nodes[id] : null;
   switch (g.act) {
     case 'camp': { const up = d!.camps.filter((_, i) => n!.camps[i]! > 0); const c = (up.length ? up : d!.camps).reduce((a, b) => (far(b) < far(a) ? b : a)); return at(c, 26); }
@@ -84,12 +91,21 @@ export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }):
     }
     case 'raid': { const theirs = v.convoys.filter((c) => c.hostile || c.beset); if (!theirs.length) return null; const p = theirs.map((c) => whereIs(FRONT_PLAN, c)).reduce((a, b) => (far(b) < far(a) ? b : a)); return { x: Math.round(p.x / 4) * 4, z: Math.round(p.z / 4) * 4, r: 14 }; }
     case 'stop': { const c = soldiersFor(v, id!); if (!c) return null; const p = whereIs(FRONT_PLAN, c); return { x: Math.round(p.x / 4) * 4, z: Math.round(p.z / 4) * 4, r: 14 }; }
+    case 'spare': return at(d!.plots.find((p) => p.kind === 'barracks') ?? d!, 7);
     case 'plot': case 'build': return at(d!.plots.find((p) => p.kind === (g.plot ?? nextPlot(n!.plots))) ?? d!, 9);
     case 'give': return at(storesOf(d!, v), 6);
-    case 'ours': return at(d!.yard, 14);
+    // As long as it is theirs, whoever watches it for us knows how one begins.
+    case 'ours': return standOf(n!) === 'theirs' && d!.ring > 0 ? at(lookout(id!), 6) : at(d!.yard, 14);
+    // Where there is somebody to be fought: that is what one blows it for. Without anybody left, at the nearest banner of ours.
+    case 'horn': { const camps = NODES.flatMap((o) => (isHeld(v, o.id) ? [] : o.camps.filter((_, i) => v.nodes[o.id].camps[i]! > 0))), near = nearest(camps); return near ? at(near, 40) : at(nearest(NODES.filter((o) => isHeld(v, o.id)).map((o) => o.banner))!, 20); }
+    case 'cache': { const w = FRONT_PLAN.wilds.find((o) => o.id === g.wild); return w ? at(w, w.r) : null; }
+    // Whoever commands somewhere keeps one. When nobody of theirs is left, there are the caches.
+    case 'rare': { const at0 = nearest(NODES.filter((o) => o.lord && !isHeld(v, o.id) && v.nodes[o.id].cap !== 'dead').map((o) => o.captain)) ?? nearest(FRONT_PLAN.wilds.filter((o) => o.kind === 'cache')); return at0 ? at(at0, 16) : null; }
     case 'trouble': { const w = FRONT_PLAN.wilds.find((o) => o.id === g.wild); return w && v.trouble.some((o) => o.place === w.id) ? at(w, w.r) : null; }
     // Its door. Once it has been gone through, whatever is behind it knows the way.
     case 'hall': { const h = hallById(g.hall!); return h ? at(h.at, 5) : null; }
-    case 'made': { const all = [...NODES.flatMap((n) => (isHeld(v, n.id) ? benchSpot(n) ?? [] : [])), ...IDS.filter((o) => isHeld(v, o) && (v.nodes[o].plots.workshop ?? 0) >= 1).map((o) => forgeSpot(nodeDef(o).plots.find((p) => p.kind === 'workshop')!))]; return at(all.reduce((a, b) => (far(b) < far(a) ? b : a)), 3); }
+    case 'mark': case 'made': {
+      if (d && g.plot) return at(forgeSpot(d.plots.find((p) => p.kind === g.plot)!), 3);
+      const all = [...NODES.flatMap((n) => (isHeld(v, n.id) ? benchSpot(n) ?? [] : [])), ...IDS.filter((o) => isHeld(v, o) && (v.nodes[o].plots.workshop ?? 0) >= 1).map((o) => forgeSpot(nodeDef(o).plots.find((p) => p.kind === 'workshop')!))]; return at(all.reduce((a, b) => (far(b) < far(a) ? b : a)), 3); }
   }
 }

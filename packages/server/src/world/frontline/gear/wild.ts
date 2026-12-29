@@ -76,5 +76,12 @@ export function runWild(zone: Zone): void {
     for (const l of [was, o.lair]) if (l) stir(zone, l.x, l.z, 1);
   }
 }
+/** Where whoever wants it has to go: to its lair, or into the den that has it. Null: it is nowhere just now, or it is not one of them. */
+export function whereOld(zone: Zone, enemy: string): { x: number; z: number } | null {
+  const o = olds.get(zone)?.all.find((q) => q.enemy === enemy);
+  if (!o) return null;
+  const den = troubleIn(zone)?.q.list.find((q) => { const at = stageNow(q).parts.who === '@old' ? wildOf(FRONT_PLAN, q.place) : null; return at && whoIn('@old', regionAt(at.x, at.z), 0) === enemy; });
+  return den ? wildOf(FRONT_PLAN, den.place)! : o.lair;
+}
 /** Dev: where it is now, if not in a den. */
 export const oldOnesNow = (zone: Zone): { enemy: EnemyId; x: number; z: number; level: number }[] => (olds.get(zone)?.all ?? []).flatMap((o) => { const l = o.lair; return l ? [{ enemy: o.enemy, ...l }] : []; });

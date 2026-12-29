@@ -16,8 +16,9 @@ export type WarAct =
   /** A hall cleared to its end (halls/): `hall` says which. */ | 'hall'
   /** Trouble behind the lines ended, a tear, a den, a ruin (incidents/): `wild` says where. */ | 'trouble'
   /** Something made at a bench, and kept. */ | 'made'
-  /** By hand at a building ground there; something brought for its stores or its soldiers. */ | 'build' | 'give';
-export interface WarGoal { t: 'war'; act: WarAct; /** Only what happens from now on: what others have done before is no help. */ fresh?: true; /** There. Left out: wherever. */ node?: NodeId; plot?: PlotKind; hall?: string; wild?: string }
+  /** By hand at a building ground there; something brought for its stores; gear handed in for its soldiers. */ | 'build' | 'give' | 'spare'
+  /** What only he himself has done, wherever: soldiers have come to his horn, a cache is open (`wild`), he has something rare in his hands, there is a mark on something of his. */ | 'horn' | 'cache' | 'rare' | 'mark';
+export interface WarGoal { t: 'war'; act: WarAct; /** Only what happens from now on: what others have done before is no help. */ fresh?: true; /** There. Left out: wherever. */ node?: NodeId; /** That building; with `made`: at the bench in it. */ plot?: PlotKind; hall?: string; wild?: string }
 
 export interface FrontTerms {
   /** Whose fortunes open and close it. */
@@ -26,6 +27,8 @@ export interface FrontTerms {
   open: readonly Stand[];
   /** Whoever has it keeps it while the node stands like this. When that ends it is paid, done or not. Left out: always. */
   keep?: readonly Stand[];
+  /** Told only when that building of the node stands. */ stands?: PlotKind;
+  /** Told only when one of these is ours, and only as long as none of those is. */ ours?: readonly NodeId[]; theirs?: readonly NodeId[];
   /** Told only when wagons could set out for it: far out they come from a place with walls. */ yard?: true;
   /** Not told any more once he has, or has done, one of these. */
   not?: readonly string[];

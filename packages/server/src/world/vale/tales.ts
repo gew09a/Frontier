@@ -2,6 +2,7 @@ import { regionAt,
   ENEMIES, FINDS, fitsAlways, liesBelow, livesBelow, trueDx, VALE_STRAW, INVENTORY_SIZE, MAX_ACTIVE_TALES, roomTaken, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalClosed, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isBehind, isMeant, isNext, isPast, isTaleReady, markOf, marksIn, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
   type EnemyId, type InteractMeta, type PersonDef, type PersonId, type TaleAnswer, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
+import { NOW_AT } from './whereNow.ts';
 import { frontNow, placeOfWar } from '@frontier/shared/frontline';
 import { expectAt } from '../aldermark/ways.ts';
 import { randomUUID } from 'node:crypto';
@@ -310,6 +311,7 @@ function nextOfThem(zone: Zone, p: PlayerEntity, t: TaleDef, g: TaleGoal, at: Pl
 
 /** Whoever is being walked home is where they are, and not where they set out from: there it said "Right here" all the way. In steps of three metres, or that would be news every second. */
 function nowOf(zone: Zone, g: TaleGoal): Place | null {
+  for (const f of NOW_AT) { const at = f(zone, g); if (at) return at; }
   if (g.t !== 'escort') return null;
   const w = zone.realm?.scenes.find((s) => s.goneAt === null && s.walker?.who === g.who)?.walker, e = w && zone.npcs.get(w.npc);
   return e ? { x: Math.round(e.move.x / 3) * 3, z: Math.round(e.move.z / 3) * 3, r: 6 } : null;

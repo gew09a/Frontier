@@ -11,12 +11,12 @@ export const ALWAYS: readonly Stand[] = ['theirs', 'taken', 'front', 'peace'], T
 const LEVEL = 12;
 export interface Draft {
   name: string; giver: string; ender?: string; after?: readonly string[]; page?: number;
-  text: string; wait: string; done: string; calls?: string; cheers?: string;
+  text: string; wait: string; done: string; calls?: string; cheers?: string; /** What is said at the end instead, by what one has decided on (`mark` of a goal). */ ends?: TaleDef['ends'];
   goals: readonly TaleGoal[];
   /** What it is worth toward a rank. */ deeds: number;
   goods?: Readonly<Record<string, number>>; gear?: TaleDef['rewards']['gear']; choice?: TaleDef['rewards']['choice'];
   hard?: true; repeat?: number; /** See FrontTerms. */ late?: string; over?: string;
-  open: readonly Stand[]; keep?: readonly Stand[]; takes?: FrontTerms['takes']; board?: FrontTerms['board']; aside?: true; yard?: true; not?: readonly string[];
+  open: readonly Stand[]; keep?: readonly Stand[]; takes?: FrontTerms['takes']; board?: FrontTerms['board']; aside?: true; yard?: true; not?: readonly string[]; stands?: FrontTerms['stands']; ours?: FrontTerms['ours']; theirs?: FrontTerms['theirs'];
 }
 /** One land's quests: its name goes into every id, so that lands can each have a wolf. `country`: which of its countries a node lies in. */
 export interface Pen { quest(node: NodeId, id: string, d: Draft): TaleDef }
@@ -25,10 +25,10 @@ export function penOf(land: string, country: (node: NodeId) => string): Pen {
   return {
     quest: (node, id, d) => ({
       id: tale(id), kind: 'tale', name: d.name, region: country(node) as RegionId, giver: who(d.giver), ender: who(d.ender ?? d.giver), minLevel: 1, level: LEVEL, after: (d.after ?? []).map(tale),
-      text: d.text, wait: d.wait, done: d.done, ...(d.calls ? { calls: d.calls } : {}), ...(d.cheers ? { cheers: d.cheers } : {}), goals: d.goals,
+      text: d.text, wait: d.wait, done: d.done, ...(d.calls ? { calls: d.calls } : {}), ...(d.cheers ? { cheers: d.cheers } : {}), ...(d.ends ? { ends: d.ends } : {}), goals: d.goals,
       rewards: { xp: d.deeds, coins: 0, ...(d.goods ? { goods: d.goods } : {}), ...(d.gear ? { gear: d.gear } : {}), ...(d.choice ? { choice: d.choice } : {}) },
       ...(d.hard ? { hard: true } : {}), ...(d.page ? { page: d.page } : {}), ...(d.repeat ? { repeat: d.repeat } : {}),
-      front: { node, open: d.open, ...(d.late ? { late: d.late } : {}), ...(d.over ? { over: d.over } : {}), ...(d.keep ? { keep: d.keep } : {}), ...(d.takes ? { takes: d.takes } : {}), ...(d.not ? { not: d.not.map(tale) } : {}), ...(d.board ? { board: d.board } : {}), ...(d.aside ? { aside: true } : {}), ...(d.yard ? { yard: true } : {}) },
+      front: { node, open: d.open, ...(d.late ? { late: d.late } : {}), ...(d.over ? { over: d.over } : {}), ...(d.keep ? { keep: d.keep } : {}), ...(d.takes ? { takes: d.takes } : {}), ...(d.not ? { not: d.not.map(tale) } : {}), ...(d.board ? { board: d.board } : {}), ...(d.aside ? { aside: true } : {}), ...(d.yard ? { yard: true } : {}), ...(d.stands ? { stands: d.stands } : {}), ...(d.ours ? { ours: d.ours } : {}), ...(d.theirs ? { theirs: d.theirs } : {}) },
     }),
   };
 }
@@ -39,5 +39,7 @@ export const place = (node: NodeId, part = ''): Area => placeId(node, part) as A
 /** Something of the war, at a node. */
 type War = Extract<TaleGoal, { t: 'war' }>;
 export const war = (act: War['act'], node: NodeId, label: string, count = 1, more: { stage?: number; plot?: War['plot']; hall?: string; wild?: string } = {}): TaleGoal => ({ t: 'war', act, node, count, label, area: place(node), ...more });
+/** Something only he himself can do, wherever he likes. */
+export const own = (act: War['act'], at: NodeId, label: string, count = 1, more: { stage?: number; plot?: War['plot']; wild?: string } = {}): TaleGoal => ({ t: 'war', act, count, label, area: place(at), ...more });
 /** Whoever fights for them and is nobody in particular, villagers with axes included. */
 export const THEM = Object.values(FRONT_ENEMIES).filter((e) => (e.rank === 'normal' || e.rank === 'elite') && !/wolf|hound/.test(e.body ?? '')).map((e) => e.id);

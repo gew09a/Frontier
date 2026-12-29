@@ -30,6 +30,7 @@ export function frontPage(t: Pick<TaleDef, 'page'> & { id?: string }): string {
 }
 export * from './terms.ts';
 export * from './view.ts';
+export * from './mood.ts';
 export * from './people.ts';
 export * from './places.ts';
 export * from './told.ts';

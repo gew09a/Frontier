@@ -1,6 +1,7 @@
 import { CAMP_FOLK } from '../../camp.ts';
 import type { PersonRow } from '../people.ts';
-import { BELLOWS, BOUGH, BRIDGE, MEADOW, STAIR, THRESHOLD } from './nodes.ts';
+import { CAMP_LIFE, CAMP_SAYS } from './camp.ts';
+import { BELLOWS, BOUGH, BRIDGE, MEADOW, SEAT, STAIR, THRESHOLD } from './nodes.ts';
 
 /** Who has a name on the Far Shore. Those before the portal stand in camp.ts; here is what they say later on, and everybody who comes after them. */
 const LATER: Readonly<Record<string, PersonRow['after']>> = {
@@ -11,10 +12,10 @@ const LATER: Readonly<Record<string, PersonRow['after']>> = {
   'front:smith': [{ tale: 'tale:shore:first', lines: ['Still holding? Then I was sober when I showed you.', 'Bring me iron and I will bring you something sharp. You know where the bench is, nobody has stolen it yet.'] }],
   'front:scout': [{ tale: 'tale:shore:rook', lines: ['Did he look like a bush? He has been practising that since he was six.', 'East there are tents in high grass. I went close enough to smell what they cook. I went back a second time for that.'] }],
 };
-const camp: PersonRow[] = CAMP_FOLK.map(({ id, name, title, look, lines, x, z, yaw }) => ({ id, name, title, look, lines, node: THRESHOLD, at: { x, z, yaw }, ...((id as string) === 'front:captain' ? { leads: true as const } : {}), ...((id as string) === 'front:widower' ? { seen: { not: ['tale:shore:goat'] } } : {}), ...(LATER[id] ? { after: LATER[id]! } : {}) }));
+const camp: PersonRow[] = CAMP_FOLK.map(({ id, name, title, look, lines, x, z, yaw }) => ({ id, name, title, look, lines, node: THRESHOLD, at: { x, z, yaw }, ...((id as string) === 'front:captain' ? { leads: true as const } : {}), ...((id as string) === 'front:widower' ? { seen: { not: ['tale:shore:goat'] } } : {}), ...(LATER[id] ? { after: LATER[id]! } : {}), ...(CAMP_SAYS[id] ? { says: CAMP_SAYS[id]! } : {}) }));
 
 export const SHORE_PEOPLE: readonly PersonRow[] = [
-  ...camp,
+  ...camp, ...CAMP_LIFE,
   // ── Gull Stair ──
   { id: 'shore:rook', name: 'Rook', title: 'Looks Like a Bush', look: 'folk_trapper', node: STAIR, at: 'banner', scout: true,
     lines: ['Get down. You stand like a flagpole.', 'They sing in the evening. It is not bad. It is about people like us, I think.'],
@@ -25,6 +26,9 @@ export const SHORE_PEOPLE: readonly PersonRow[] = [
     lines: ['Good stone. It splits where you ask it to. That is more than I can say for my family.', 'The big horns up there are hollow. I put my head in one. Do not put your head in one.'] },
   { id: 'shore:sparr', name: 'Widow Sparr', title: 'Gulls\' Eggs, Mostly', look: 'folk_farmwife', node: STAIR, at: 'shrine',
     lines: ['Eggs. You can have them boiled, or you can have them raw and be sorry.', 'My husband went back for the clock. I have stopped being angry about it. It was a good clock.'] },
+  { id: 'shore:ida', name: 'Sergeant Ida Crumb', title: 'Eleven Men and Four Helmets', look: 'folk_sergeant', node: STAIR, at: 'barracks',
+    lines: ['They take it in turns with the helmets. Whoever has one stands in front. Nobody hurries to get one.', 'That one was a baker, and that one was a thief. I am not telling them which of the two I sleep better behind.'],
+    after: [{ tale: 'tale:shore:spare', lines: ['He has given it a name, that thing you brought. I do not ask what they give names to.', 'Five helmets now. There was nearly a fight about it. I was quite proud.'] }] },
   // ── Red Meadow ──
   { id: 'shore:wil', name: 'Long Wil', title: 'Too Tall for This', look: 'folk_warden', node: MEADOW, at: 'banner', scout: true,
     lines: ['Everybody else gets to lie down behind something. I get to lie down behind everything, in turn.', 'Red. All of it. I asked one of the cows, and she was red as well.'] },
@@ -64,4 +68,8 @@ export const SHORE_PEOPLE: readonly PersonRow[] = [
     after: [{ tale: 'tale:shore:goat', lines: ['He is asleep in the chair. The goat is asleep on him. I have stopped talking so as not to wake them. It is very hard.', 'All that time I kept that chair. He sat down in it and said it was a bit low.'] }] },
   { id: 'shore:harbin', name: 'Old Harbin', title: 'Has a Cushion', look: 'folk_farmer', node: BRIDGE, at: 'yard', shift: [1.8, 0.6], seen: { by: ['tale:shore:goat'] },
     lines: ['It hums here as well, if you put your ear to the bridge. But it is only the river.', 'She has not stopped since I got here. I have not heard a word of it. It is very nice.'] },
+  // ── The High Seat ──
+  { id: 'shore:steward8', name: 'Orla Ashdown', title: 'Dusts the Chair', look: 'folk_reeve', node: SEAT, at: 'board', leads: true,
+    lines: ['Nobody has sat in it. Everybody has a reason. I dust it, and I do not turn my back to it.', 'Eight bedrooms, and one spoon with a crest on it. I should have liked to be there for breakfast.'],
+    says: { far: ['They all come up here to look back at the sea. Hardly anybody goes round behind and looks the other way.', '{place}, I hear. I have stopped being surprised at what people carry past me in crates. Mostly it is cheese.'] } },
 ];

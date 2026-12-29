@@ -24,6 +24,8 @@ const GIVES = { own: 5, other: 3 } as const, WEARS: Readonly<Record<PlayerEntity
 const NAME = 'Ancient Cache', cell = (v: number): number => Math.floor(v / CELL_M);
 const keyOf = (p: PlayerEntity, place: string): string => `${p.characterId ?? p.name} ${place}`;
 const hadIt = (c: Caches, p: PlayerEntity, place: string): boolean => c.taken.get(keyOf(p, place)) === weekOf(c.clock());
+/** He has opened it this week. */
+export const hadCache = (zone: Zone, p: PlayerEntity, place: string): boolean => { const c = all.get(zone); return !!c && hadIt(c, p, place); };
 const upThere = (p: PlayerEntity, h: Hoard): boolean => p.move.y > h.chest.y - 0.8 && Math.hypot(p.move.x - h.chest.x, p.move.z - h.chest.z) < h.steps.at(-1)!.r + 0.6;
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
 const EMPTY = 'You have been here this week. Whatever fills it takes its time.', BELOW = 'It is up there, and you are down here. That was the idea.';

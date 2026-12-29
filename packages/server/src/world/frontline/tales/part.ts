@@ -1,5 +1,5 @@
 import { CELL_M, INVENTORY_SIZE, PEOPLE, TALES, enderOf, goalCountOf, resolveCollisions, taleGifts } from '@frontier/shared';
-import { CAMP_FOLK, FRONT_PEOPLE, FRONT_PLAN, frontNow, isOver, isThere, nodeOf, shownBy, spotOf, tellFront, wireConvoys, type NodeId } from '@frontier/shared/frontline';
+import { CAMP_FOLK, FRONT_PEOPLE, FRONT_PLAN, RARES, forgeSpot, frontNow, isOver, isThere, nodeOf, shownBy, spotOf, tellFront, wireConvoys, type NodeId } from '@frontier/shared/frontline';
 import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';
 import { addLife, stir, type CellFigure } from '../../../sim/regions.ts';
 import type { Zone } from '../../../sim/zone.ts';
@@ -7,8 +7,11 @@ import { intern } from '../../interact.ts';
 import { ON_MADE } from '../../crafts/make.ts';
 import { onActivity } from '../../realm/activity.ts';
 import { advance, creditPlaces, findTale, isReady, openGoals, payTale, taleMark } from '../../vale/tales.ts';
+import { NOW_AT } from '../../vale/whereNow.ts';
 import type { FrontPart } from '../settle.ts';
+import { whereOld } from '../gear/wild.ts';
 import { ON_HALL } from '../halls/state.ts';
+import { hadCache } from '../incidents/caches.ts';
 import { ON_TROUBLE } from '../incidents/state.ts';
 import { hideouts, seekThieves } from './thieves.ts';
 import { ON_DEED, act, type FrontDeed } from '../war/run.ts';
@@ -45,7 +48,7 @@ function tendPeople(zone: Zone, t: Told): void {
 }
 
 // ── What counts ─────────────────────────────────────────────────────────────────
-const COUNTS: Readonly<Record<FrontDeed, readonly string[]>> = { camp: ['camp'], captain: ['captain'], held: ['held'], escort: ['walk'], front: ['ours'], beaten: ['raid'], stopped: ['stop'], load: ['load'], build: ['build'], give: ['give'], spare: ['give'], help: [] };
+const COUNTS: Readonly<Record<FrontDeed, readonly string[]>> = { camp: ['camp'], captain: ['captain'], held: ['held'], escort: ['walk'], front: ['ours'], beaten: ['raid'], stopped: ['stop'], load: ['load'], build: ['build'], give: ['give'], spare: ['spare'], help: [] };
 function credit(p: PlayerEntity, acts: readonly string[], here: (node: NodeId | undefined) => boolean): void {
   for (const { tale, i, goal } of openGoals(p, 'war')) if (acts.includes(goal.act) && here(goal.node)) advance(p, tale.id, i);
 }
@@ -58,7 +61,30 @@ ON_DEED.push((_zone, p, deed, node) => {
 ON_HALL.push((_zone, p, hall) => { for (const { tale, i, goal } of openGoals(p, 'war')) if (goal.act === 'hall' && goal.hall === hall) advance(p, tale.id, i); });
 // A tear is shut, a den empty: whoever had a hand in it and has been asked for it.
 ON_TROUBLE.push((_zone, p, _kind, _stage, place) => { for (const { tale, i, goal } of openGoals(p, 'war')) if (goal.act === 'trouble' && goal.wild === place) advance(p, tale.id, i); });
-ON_MADE.push((zone, p) => { if (zone.front) credit(p, ['made'], () => true); });
+/** Metres from a bench at which one is still at work there. */
+const AT_BENCH_M = 6;
+ON_MADE.push((zone, p) => {
+  if (!zone.front) return;
+  for (const { tale, i, goal } of openGoals(p, 'war')) {
+    if (goal.act !== 'made') continue;
+    const plot = goal.plot && nodeOf(FRONT_PLAN, goal.node!).plots.find((q) => q.kind === goal.plot), at = plot && forgeSpot(plot);
+    if (!at || Math.hypot(at.x - p.move.x, at.z - p.move.z) < AT_BENCH_M) advance(p, tale.id, i);
+  }
+});
+/** What only he himself can have done, read off him: soldiers who have come to his horn march with him, a cache he has opened stays empty for the week, and whatever is rare lies in his bag or has become a mark on something. */
+function hisOwn(zone: Zone, p: PlayerEntity, goal: { act: string; wild?: string }): number {
+  switch (goal.act) {
+    case 'horn': { const s = warIn(zone)?.squads.get(p.id); return s && !s.home ? 1 : 0; }
+    case 'cache': return hadCache(zone, p, goal.wild!) ? 1 : 0;
+    case 'mark': return isMarked(p) ? 1 : 0;
+    case 'rare': return isMarked(p) || RARES.some((r) => (p.inv.goods[r.id] ?? 0) > 0) ? 1 : 0;
+    default: return 0;
+  }
+}
+const isMarked = (p: PlayerEntity): boolean => p.inv.bag.some((o) => o.mark) || Object.values(p.inv.gear).some((o) => o?.mark);
+// The old beasts are somewhere else every hour, and whoever is sent after one is told where.
+NOW_AT.push((zone, g) => { const at = zone.front && g.t === 'kill' && g.enemies.length === 1 ? whereOld(zone, g.enemies[0]!) : null; return at && { x: at.x, z: at.z, r: LAIR_M }; });
+const LAIR_M = 24;
 // What was handed over goes into the stores of the place.
 onActivity(({ zone, tale }) => { const f = warIn(zone), takes = tale.front?.takes; if (f && takes) act(f, { t: 'give', node: tale.front!.node, good: takes.good, n: takes.n }); });
 
@@ -70,7 +96,7 @@ function settleTales(zone: Zone, p: PlayerEntity): void {
     if (!t?.front) continue;
     for (let again = true; again;) {
       again = false;
-      for (const { tale, i, goal } of openGoals(p, 'war')) if (tale.id === id) for (let n = findTale(p, id)!.parts[i] ?? 0, all = Math.min(goalCountOf(goal), shownBy(goal, v)); n < all; n++) { advance(p, id, i); again = true; }
+      for (const { tale, i, goal } of openGoals(p, 'war')) if (tale.id === id) for (let n = findTale(p, id)!.parts[i] ?? 0, all = Math.min(goalCountOf(goal), Math.max(shownBy(goal, v), hisOwn(zone, p, goal))); n < all; n++) { advance(p, id, i); again = true; }
     }
     const mine = findTale(p, id)!, ready = isReady(mine);
     if (!isOver(t, ready, v, p.classId) || p.state === 'dead') continue;
