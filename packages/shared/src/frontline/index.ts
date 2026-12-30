@@ -25,6 +25,7 @@ export * from './war/yards.ts';
 export * from './holds.ts';
 export * from './camp.ts';
 export * from './landmarks.ts';
+import './exits.ts';
 export * from './horn.ts';
 export * from './lend.ts';
 export * from './ward.ts';

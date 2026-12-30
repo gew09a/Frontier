@@ -8,6 +8,7 @@ import numpy as np
 
 import drawn as Dr
 import frontplan as P
+import saltmouth as S
 import water as H
 from frontbase import CELL, SEED, X0, Z0, at, box, far_from, lobed, part, w, xs, zs
 from frontplan import ALL_WILDS, HOME, LAND_OF, LANDS, LINKS, NODES, PLACE
@@ -105,6 +106,45 @@ def lay(h, extra, rivers):
         ways.append(dict(x=X, z=Z, ends=(a, b), long=float(H.along(X, Z)[-1]), paved=(a, b) in P.PAVED))
     ways.sort(key=lambda q: LINKS.index(q['ends']))
     return lines, ways
+
+
+def exits(h, extra, rivers, lines, border, inland):
+    """The roads out of the zone: from a place to where the border is, and a little way into it. Returns (name, x, z, yaw, line) of every gate: it stands in the cut, before the edge of the cliff, and looks back into the zone."""
+    out = []
+    for id_, near, gx, gz in S.EXITS:
+        px, pz = PLACE[near][1:3]
+        # The spot of the border nearest to where the map has it, on dry land, and which way is out there.
+        k = (np.abs(border) < 12) & (inland > 25)
+        c = np.where(k, np.hypot(xs - gx, zs - gz), 1e9)
+        r, q = np.unravel_index(np.argmin(c), c.shape)
+        bx, bz = X0 + q * CELL, Z0 + r * CELL
+        near_ = (border > 150) & (border < 190) & (inland > 25)
+        d = np.where(near_, np.hypot(xs - bx, zs - bz) + 0.02 * np.hypot(xs - px, zs - pz), 1e9)
+        r1, q1 = np.unravel_index(np.argmin(d), d.shape)
+        ax, az = X0 + q1 * CELL, Z0 + r1 * CELL
+        win = box(np.array([px, ax]), np.array([pz, az]), 420)
+        oc, or_ = win[1].start, win[0].start
+        f = lambda x, z: (int(round((x - X0) / CELL)) - oc, int(round((z - Z0) / CELL)) - or_)
+        shut = extra[win] + np.where(border[win] < 125, 1e7, 0)
+        way = road(h[win], shut, np.zeros(shut.shape, np.uint8), CELL, f(px, pz), f(ax, az), 0.13, 1.2)
+        assert way is not None, id_
+        x, z = np.array([(v[0] + oc) * CELL + X0 for v in way], float), np.array([(v[1] + or_) * CELL + Z0 for v in way], float)
+        # What runs in or beside a road that is there is that road: from its last point on it goes alone.
+        lx, lz, lf, ll = (np.concatenate([l[k] for l in lines]) for k in ('x', 'z', 'flag', 'level'))
+        dist = np.array([np.hypot(lx - u, lz - v).min() for u, v in zip(x, z)])
+        first = max(int(np.flatnonzero(dist < 14)[-1]) if (dist < 14).any() else 0, 0)
+        j = int(np.argmin(np.hypot(lx - x[first], lz - z[first]) + 1e6 * (lf == 2)))
+        L = np.hypot(bx - ax, bz - az)
+        ux, uz = (bx - ax) / L, (bz - az) / L
+        x = np.r_[lx[j], x[first + 1:], bx + 90 * ux]
+        z = np.r_[lz[j], z[first + 1:], bz + 90 * uz]
+        l = line_of(x, z, ll[j], float(at(h, ax, az)) + 6, rivers, h, len(lines), id_ == 'eastgate')
+        l['exit'] = id_
+        lines.append(l)
+        i = int(np.argmin(np.abs(np.interp(l['x'], xs[0] if xs.ndim > 1 else xs, xs[0] if xs.ndim > 1 else xs) * 0 + np.array([float(at(border, u, v)) for u, v in zip(l['x'], l['z'])]) - 96)))
+        t = np.arctan2(l['x'][i - 1] - l['x'][min(i + 1, len(l['x']) - 1)], l['z'][i - 1] - l['z'][min(i + 1, len(l['z']) - 1)])
+        out.append((id_, round(float(l['x'][i]), 1), round(float(l['z'][i]), 1), round(float(t), 2)))
+    return out
 
 
 def line_of(x, z, y0, y1, rivers, h, no, paved):
@@ -278,6 +318,7 @@ def roads(m, say):
             win = box(x, z, 50)
             extra[win] += 30 * smooth(32, 22, np.hypot(xs[win] - x, zs[win] - z))
     lines, ways = lay(h, extra, rivers)
+    outs = exits(h, extra, rivers, lines, m['border'], inland) if hasattr(S, 'EXITS') else []
     say('roads')
     for no, r in enumerate(lines):
         win, d, _s, (lv, hf) = Dr.lie(w, r['x'], r['z'], [r['level'], r['half']], 60)
@@ -339,7 +380,12 @@ def roads(m, say):
     # Measured from the highest ground before it, so that no knoll reaches up to the edge.
     before = cv2.dilate(np.where(band, -50, h).astype(np.float32), np.ones((7, 7), np.uint8))
     h = np.where(band, np.maximum(np.maximum(h, foot), before) + 25 + 9 * w.noise(73, 90, 3), h)
+    # The cuts of the four roads out: rock to the left and right of them, as high as the cliff is there.
+    for r in lines:
+        if r.get('exit'):
+            win, d, _s, (lv,) = Dr.lie(w, r['x'], r['z'], [r['level']], 40)
+            h[win] = np.where((d < 9) & (b[win] < 135), lv, h[win])
     narrows = gaps(h, m['core'])
     for n in narrows:
         print(f"  narrow {n['id']}: {n['long']:.0f} m")
-    return dict(m, h=h.astype(np.float32), roads=lines, ways=ways, marks=marks, pickets=posts, doors=gates, narrows=narrows, feet=feet, cross=CROSS)
+    return dict(m, h=h.astype(np.float32), roads=lines, ways=ways, marks=marks, pickets=posts, doors=gates, narrows=narrows, feet=feet, cross=CROSS, exits=outs)
