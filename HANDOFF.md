@@ -20,7 +20,7 @@ Written on 30 December 2026, 09:35, by the Claude that looks after the project, 
 - **The continent on paper**: docs/CONTINENT.md, 30 zones with natural borders.
 
 ## Next, in this order
-1. **The zone book**: a page per zone with pictures, story, creatures, landmarks, towns, things to do without the war. The owner reads it, then says which zones come next.
+1. **The zone book**: a page per zone with pictures, story, creatures, landmarks, towns. The owner goes through it zone by zone; nothing in it changes before he says so. **Its "things to do without the Empire" are ideas an AI wrote down, not decided and not to be built from.**
 2. **Models from the art team** (a private repository): loader, characters with bones, armor per body. The format is settled and the first test delivery plays in the game. Model files never go into this repository.
 3. **The Saltmouth Coast to the end**: landmarks that fit a natural coast, more kinds of quests (free a village, escort, defend, burn supplies), patrols, one set of beasts for the whole zone, the map of zone and continent in the game.
 4. **The game master** (the "GM"): who moves the war and stages events. It proposes and a person approves; nothing it says changes the live world by itself.
@@ -32,6 +32,8 @@ Written on 30 December 2026, 09:35, by the Claude that looks after the project, 
 - Fight numbers in the open world stay. In dungeons a bot that plays like a person dies in 50 to 60 of 100 first tries.
 - **Broad talk about how the game should feel is talk.** Nothing is tied down to rules from it. Concrete instructions are done.
 - **One theme for each zone**, natural borders, never an invisible wall. Nothing is locked, no order is required, and going behind the enemy's lines is simply allowed.
+- **Other peoples live under the Empire as slaves** and are used in its blood rituals. Late in a region's quests a people is freed, and from then on everybody can create characters of it; over the years more and more. Elves and dwarves first. Until then: "Enslaved Elf" and "Enslaved Dwarf" fight among the Empire's troops because they are forced to (red names), and there are villages where they still live half free (yellow names: they start nothing). This is his direction, not a set of rules yet; nothing of the freeing is built.
+- **New ways to play are his to decide.** An AI's ideas for activities, calendars and systems are only ideas.
 - **Plain writing.** No joke titles, no riddles, nothing that sounds clever for its own sake.
 - **The world shall feel alive and look different from zone to zone**, with more fantastical things: a forest of giants, floating mountains.
 - No place a circle. Not childish, a touch of grim. Nothing taken from other games.
