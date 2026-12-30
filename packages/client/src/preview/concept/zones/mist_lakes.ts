@@ -49,7 +49,7 @@ function shores(l: readonly (readonly [x: number, z: number, r: number, h: numbe
   for (const [a, b, c, h] of l) { out.push(at(terrain((x, z) => Math.max(-5, high(x + a, z + b)), paint('#93a35c', '#b9b878', { size: 30, dark: 0.1 }), { to: c * 1.4, rings: 46, sides: 90 }), a, 0, b)); for (let i = 0; i < Math.min(110, c * 0.75); i++) { const w = r() * 6.28, q = Math.sqrt(r()) * c, x = a + Math.sin(w) * q, z = b + Math.cos(w) * q * 0.7, y = high(x, z); if (y > 1.2 && soft(x / 28, 5, z / 28) > -0.25) P.push({ kind: (['beech', 'willow', 'willow', 'pine', 'poplar'] as const)[Math.floor(r() * 5)]!, look: Math.floor(r() * 3), at: [x, y - 0.3, z], yaw: r() * 6, s: 0.8 + 0.6 * r(), tint: ['#eef8d0', '#dff0d0', '#fff4d0'][Math.floor(r() * 3)]! }); else if (y > -1 && y < 1.4) for (let k = 0; k < 3; k++) reeds.push({ at: [x + r() * 4, Math.max(0.5, y), z + r() * 4], yaw: r() * 6, s: 2 + 1.8 * r(), tint: '#c9bf7c' }); } void h; }
   void tint; out.push(grove(P, true), tufts('reeds', '#b48a5c', reeds, true)); return out;
 }
-const DAY = { haze: '#f7e6cf', mid: '#d3dde2', high: '#8cb2d2', cloud: '#fff6e8', under: '#c0c4cc', sun: '#ffdca8', sky: '#e2e8ee', soil: '#c8bc9c', sunI: 4.6, hemiI: 4.4, cover: 0.42, sight: 760, mist: 420, mistTop: 16, keep: 1, tint: '#ffffff', motes: 0, beams: 0, rain: 0, wind: 0.2, gold: 0.7 };
+const DAY = { haze: '#f7e6cf', mid: '#d3dde2', high: '#8cb2d2', cloud: '#fff6e8', under: '#c0c4cc', sun: '#ffdca8', sky: '#e2e8ee', soil: '#c8bc9c', sunI: 3.6, hemiI: 3.0, cover: 0.42, sight: 760, mist: 420, mistTop: 16, keep: 1, tint: '#ffffff', motes: 0, beams: 0, rain: 0, wind: 0.2, gold: 0.7 };
 /** Reeds and lilies round a spot of the shore one stands on. */
 const reedBank = (l: readonly (readonly [number, number, number])[], seed: number, tint = '#c8c07a'): THREE.Object3D[] => { const r = dice(seed), reeds: Stand[] = [], lil: Plant[] = [], stand: Plant[] = []; for (const [x, z, n] of l) for (let i = 0; i < n; i++) { const w = r() * 6.28, q = 5.5 * Math.sqrt(r()); reeds.push({ at: [x + Math.sin(w) * q, 0.3, z + Math.cos(w) * q], yaw: r() * 6, s: 1.4 + 1.3 * r(), tint }); if (i % 9 === 0) lil.push({ kind: 'lilypads', look: i, at: [x + Math.sin(w) * (q + 5), 0.74, z + Math.cos(w) * (q + 5)], yaw: r() * 6, s: 1.3 + r() }); if (i % 16 === 0) stand.push({ kind: 'reed_stand', look: i, at: [x + Math.sin(w) * q, -0.4, z + Math.cos(w) * q], yaw: r() * 6, s: 0.45 + 0.35 * r(), tint: '#e6dca0' }); } return [tufts('reeds', '#8a6248', reeds), grove(lil), grove(stand)]; };
 
@@ -68,7 +68,7 @@ function hero(): Concept {
 }
 function two(): Concept {
   const t0 = 0.93, yaw = 40, sun = sunAt(t0, yaw), units: Unit[] = [], Y = 2.25;
-  return { land: { x: -4900, z: -4700, yaw, y: 0 }, sight: 9000, mood: { ...DAY, haze: '#4a5a86', mid: '#33477a', high: '#141f48', sun: '#c8d6ff', cover: 0.2, sight: 1700, mist: 900, mistTop: 10, hemiI: 3.4 }, units,
+  return { land: { x: -4900, z: -4700, yaw, y: 0 }, sight: 9000, mood: { ...DAY, haze: '#4a5a86', mid: '#33477a', high: '#141f48', sun: '#c8d6ff', cover: 0.2, sight: 1700, mist: 900, mistTop: 10, hemiI: 2.8 }, units,
     build: () => {
       const a = village(-18, 172, Y, 1, { look: 0.45 }), d = dice(8), float: Stand[] = [], lights: Shine[] = []; units.push(...a.units);
       for (let i = 0; i < 620; i++) { const k = d() ** 0.75, z = mix(9, 420, k), x = (d() - 0.5) * (22 + z * 1.9), u = (x + 18) * Math.cos(Y) - (z - 172) * Math.sin(Y), v = (x + 18) * Math.sin(Y) + (z - 172) * Math.cos(Y); if (Math.hypot(u / 58, (v - 20) / 100) < 1 || (Math.abs(x + 3) < 3 && z < 17)) continue; const s = 0.75 + 0.5 * d(); float.push({ at: [x, 1.05, z], yaw: d() * 6, s, tint: ['#ffffff', '#ffd0c0', '#fff0c0'][i % 3]! }); lights.push({ at: [x, 1.35, z], r: 1.5 * s, much: 0.85, tint: ['#ffa640', '#ff8a4a', '#ffc860'][i % 3]! }); }
@@ -81,7 +81,7 @@ function two(): Concept {
 }
 function three(): Concept {
   const t0 = 0.245, yaw = 14, sun = sunAt(t0, yaw), units: Unit[] = [];
-  return { land: { x: -4900, z: -4700, yaw, y: 0 }, sight: 9000, shade: 60, shadeAt: { x: 0, y: 2, z: 26 }, mood: { ...DAY, haze: '#e9ece4', mid: '#c4d6de', high: '#8fb8d0', sun: '#fff0cc', sight: 260, mist: 150, mistTop: 12, cover: 0.3, hemiI: 4.8 }, units,
+  return { land: { x: -4900, z: -4700, yaw, y: 0 }, sight: 9000, shade: 60, shadeAt: { x: 0, y: 2, z: 26 }, mood: { ...DAY, haze: '#e9ece4', mid: '#c4d6de', high: '#8fb8d0', sun: '#fff0cc', sight: 260, mist: 150, mistTop: 12, cover: 0.3, hemiI: 3.2 }, units,
     build: () => {
       const H = (o: Parameters<typeof heron>[0], x: number, z: number, w: number, s: number): THREE.Mesh => at(heron(o), x, 0.1, z, w, s), q: Stand = { at: [-4.6, 0.9, 15.5], yaw: 1.15, s: 1.1 }; units.push({ unit: 'folk_fisher', x: -6.4, y: 1.02, z: 14.7, aloft: true, yaw: 50, s: 1.12 }, { unit: 'folk_child', x: -4.4, y: 1.02, z: 15.7, aloft: true, yaw: 40, s: 1.12, time: 1 });
       return [H({ bend: 0.05, step: 0.75, turn: -0.9 }, 6.2, 18.5, -1.35, 7.4), H({ bend: 0.85, step: 0.1, turn: 0.3 }, -1.5, 33, -1.9, 6.6), H({ bend: 0.3, step: 0.5, turn: 0.2 }, 21, 44, -1.2, 6.4), H({ bend: 0.1, step: 0.2 }, -22, 56, -1.6, 6.6), H({ bend: 0.7, step: 0.3 }, -34, 78, 1.4, 6.2), H({ bend: 0.1, step: 0.6 }, 10, 92, -1.3, 6.4),

@@ -61,12 +61,12 @@ const HERO: readonly Spec[] = [
   { x: 74, z: 116, grade: 'near', thick: 58 }, { x: -140, z: 100, grade: 'near', thick: 58, leaves: false }, { x: -62, z: 350, grade: 'lean', dye: VIOLET, thick: 56 }, { x: 66, z: 470, grade: 'lean', season: 'new', thick: 57 }, { x: -262, z: 400, grade: 'lean', dye: RED },
   { x: 268, z: 330, grade: 'lean' }, { x: 205, z: 620, grade: 'far', season: 'new' }, { x: -84, z: 700, grade: 'far', dye: GOLD }, { x: -290, z: 720, grade: 'far', season: 'new' }, { x: -470, z: 560, grade: 'far' }, { x: 420, z: 640, grade: 'far' }, { x: 60, z: 930, grade: 'far', season: 'new' }, { x: -190, z: 1010, grade: 'far', dye: ROSE }, { x: 300, z: 980, grade: 'far' }, { x: -480, z: 1000, grade: 'far' }, { x: -20, z: 1290, grade: 'far' }, { x: 560, z: 1000, grade: 'far' }, { x: 260, z: 1350, grade: 'far' }, { x: -380, z: 1380, grade: 'far' }, { x: -720, z: 860, grade: 'far' },
 ];
-const MOOD = { haze: '#e2efbe', mid: '#b4dcc4', high: '#63a8bc', cloud: '#fffbe6', under: '#b4c4b0', sun: '#ffe6a4', sky: '#dcefd0', soil: '#c2c878', sunI: 5.2, hemiI: 4.4, cover: 0.3, sight: 1500, mist: 620, mistTop: 46, keep: 1, tint: '#ffffff', motes: 1, beams: 1, rain: 0, wind: 0.5, gold: 0.4 };
+const MOOD = { haze: '#e2efbe', mid: '#b4dcc4', high: '#63a8bc', cloud: '#fffbe6', under: '#b4c4b0', sun: '#ffe6a4', sky: '#dcefd0', soil: '#c2c878', sunI: 4.1, hemiI: 3.1, cover: 0.3, sight: 1500, mist: 620, mistTop: 46, keep: 1, tint: '#ffffff', motes: 1, beams: 1, rain: 0, wind: 0.5, gold: 0.4 };
 
 function hero(): Concept {
   const SUN = sunAt(T, YAW), high = trees(HERO), units: Unit[] = [];
   return {
-    land: { x: -4900, z: -4700, yaw: YAW, y: 0 }, sight: 9000, shade: 430, shadeAt: { x: 0, z: 260 }, mood: MOOD,
+    land: { x: -4900, z: -4700, yaw: YAW, y: 0 }, sight: 9000, unit: 5, shade: 430, shadeAt: { x: 0, z: 260 }, mood: MOOD,
     units,
     build: () => {
       const g = HERO.map((t) => giant({ ...t, high: t.high ?? 330 }, high)), A = g[0]!, B = g[1]!, C = g[2]!, D = g[3]!, w = town(), out: THREE.Object3D[] = g.map((q) => q.object);
@@ -98,7 +98,7 @@ const TOWN: readonly Spec[] = [
 function two(): Concept {
   const t0 = 0.695, yaw = 206, sun = sunAt(t0, yaw), high = trees(TOWN), units: Unit[] = [];
   return {
-    land: { x: -4900, z: -4700, yaw, y: 0 }, sight: 9000, shade: 260, shadeAt: { x: 0, y: 110, z: 140 }, mood: { ...MOOD, haze: '#ffe6b8', mid: '#e6d2b4', high: '#8fb4c0', sun: '#ffdb98', sky: '#fff0d8', soil: '#e6d49a', sunI: 6.4, hemiI: 5.4, sight: 1000, mist: 700, gold: 0.55 }, units,
+    land: { x: -4900, z: -4700, yaw, y: 0 }, sight: 9000, unit: 5, shade: 260, shadeAt: { x: 0, y: 110, z: 140 }, mood: { ...MOOD, haze: '#ffe6b8', mid: '#e6d2b4', high: '#8fb4c0', sun: '#ffdb98', sky: '#fff0d8', soil: '#e6d49a', sunI: 4.6, hemiI: 3.4, sight: 1000, mist: 700, gold: 0.55 }, units,
     build: () => {
       const g = TOWN.map((t) => giant({ ...t, high: t.high ?? 330 }, high)), A = g[0]!, B = g[1]!, w = town(), out: THREE.Object3D[] = g.map((q) => q.object), Y = 118;
       const a1 = settle(w, A, 262 * RAD, Y, 20, 11, { homes: 4, hall: true, tree: '#ffa8cc', silk: true }), b1 = settle(w, B, 118 * RAD, Y + 3, 20, 12, { homes: 4, tree: '#ffd0e2', silk: true });
@@ -125,7 +125,7 @@ const GLIDE: readonly Spec[] = [
 function three(): Concept {
   const t0 = 0.33, yaw = -10, sun = sunAt(t0, yaw), high = trees(GLIDE), units: Unit[] = [];
   return {
-    land: { x: -4900, z: -4700, yaw, y: 0 }, sight: 9000, shade: 260, shadeAt: { x: 0, y: 70, z: 120 }, mood: { ...MOOD, haze: '#d6f0d2', mid: '#a8dcd0', high: '#5fb0c4', sun: '#fff0bc', sight: 1000, mist: 700, hemiI: 5 }, units,
+    land: { x: -4900, z: -4700, yaw, y: 0 }, sight: 9000, unit: 5, shade: 260, shadeAt: { x: 0, y: 70, z: 120 }, mood: { ...MOOD, haze: '#d6f0d2', mid: '#a8dcd0', high: '#5fb0c4', sun: '#fff0bc', sight: 1000, mist: 700, sunI: 3.9, hemiI: 3.2 }, units,
     build: () => {
       const g = GLIDE.map((t) => giant({ ...t, high: t.high ?? 330 }, high)), A = g[0]!, B = g[1]!, w = town(), out: THREE.Object3D[] = g.map((q) => q.object);
       const over = wayAlong([[-60, 74, -4], [-34, 73.5, 14], [-8, 74, 30], [16, 75.5, 40], A.at(226 * RAD, 78, 3)], 7, { deep: 4, seed: 4 }); line(w, over, 7, 1.8); settle(w, B, 122 * RAD, 96, 16, 21, { homes: 3, tree: '#ffb6d6', silk: true }); settle(w, B, 160 * RAD, 70, 14, 22, { homes: 3, silk: true }); settle(w, B, 92 * RAD, 128, 13, 23, { homes: 2 }); upRoad(w, B, 150 * RAD, 1.4, 40, 128, 9, { every: 10 });
