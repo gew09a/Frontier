@@ -136,6 +136,11 @@ export type MoodNow = { [K in (typeof COLOURS)[number]]: THREE.Color } & { [K in
 const IDS: readonly string[] = ['sea', ...REGION_IDS, ...Object.keys(PLACE_MOODS)], COUNT = IDS.length, LANDS = 1 + REGION_IDS.length;
 const live = IDS.map((id) => { const d = PLACE_MOODS[id] ?? MOODS[id as RegionId]; return { colours: COLOURS.map((k) => new THREE.Color(d[k])), numbers: NUMBERS.map((k) => (k === 'sight' || k === 'mist' ? (d[k] > 0 ? 1 / d[k] : 0) : d[k])) }; });
 
+/** For concept pictures (preview/concept): the same light everywhere, laid over what each country has. */
+export function relight(over: Partial<Mood>): void {
+  for (const l of live) for (const [k, v] of Object.entries(over)) { const c = COLOURS.indexOf(k as (typeof COLOURS)[number]), n = NUMBERS.indexOf(k as (typeof NUMBERS)[number]); if (c >= 0) l.colours[c]!.set(v as string); else if (n >= 0) l.numbers[n] = k === 'sight' || k === 'mist' ? ((v as number) > 0 ? 1 / (v as number) : 0) : (v as number); }
+}
+
 export interface MoodMix {
   /** What it looks like here now. `sight` and `mist` are per metre in here. */
   readonly now: MoodNow;
