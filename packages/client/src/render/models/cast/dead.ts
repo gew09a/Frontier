@@ -1,5 +1,6 @@
 import type { CharacterDesc } from '../../../contracts.ts';
 import type { Part, Role } from './role.ts';
+import { slaveFor } from './slaves.ts';
 
 /**
  * The dead, demons, giants, what has been built and got up, and the kin of dragons: which body of the game (EnemyDef.body) is played by which model
@@ -118,6 +119,7 @@ export function over(under: Tint | undefined, top: Tint | undefined): Tint | und
 
 /** Who plays this enemy, or null if nobody of ours does. */
 export function deadFor(body: string, enemy: string, tint?: CharacterDesc['tint']): Part | null {
+  const slave = slaveFor(enemy); if (slave) return slave;
   const id = enemy.replace(/_last\d$/, '_last'), named = NAMED[id] ?? VHAR[enemy], r = named ?? (body === 'revenant' && RANK_AND_FILE.has(enemy) ? PLAIN_KNIGHT : DEAD[body]); if (!r || NOT_OURS.has(enemy)) return null;
   // The old bodies were told apart by their colour alone. What has been painted for the Vhar has colours of its own, and a breath of the other is enough.
   const t = over(r.tint, tint && (VHAR[enemy] || OFFERED.has(r.worn[0]!)) ? [tint[0], tint[1] * 0.35] : tint); return { name: named ? id : body, role: r, ...(t ? { tint: t } : {}) };
