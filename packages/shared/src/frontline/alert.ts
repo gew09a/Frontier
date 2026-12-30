@@ -10,7 +10,7 @@ import { landOf, type FrontPlan, type LandDef, type NodeId } from './types.ts';
 
 /** How much the enemy has understood. Deeds raise it, quiet hours lower it, and it decides who comes: never the same ones with more health. */
 export type Tier = 0 | 1 | 2 | 3;
-export const TIER_WORDS = ['Border scouts', 'Clan militia', 'Warbands', 'The siege army'] as const;
+export const TIER_WORDS = ['Scouts', 'Militia', 'Warbands', 'Siege army'] as const;
 export const tierOf = (alert: number): Tier => (alert >= WAR.alert.tiers[3] ? 3 : alert >= WAR.alert.tiers[2] ? 2 : alert >= WAR.alert.tiers[1] ? 1 : 0);
 /** At one node: what is known there, or in the whole land. Whoever holds the deep country is never only a scout, and whoever has a forge at his back is better armed than he would be. */
 export function tierAt(plan: FrontPlan, w: Pick<War, 'nodes' | 'lands' | 'gifts'>, id: NodeId): Tier { const own = tierOf(Math.max(alertIn(w, id), w.nodes[id].alert)), d = nodeOf(plan, id), ring = d.ring; return Math.min(3, Math.max(own, landAt(plan, id).least ?? 0, isSeat(d) ? 2 : ring >= 3 ? 1 : 0) + (hasGift(w, 'arms', id) ? 1 : 0)) as Tier; }

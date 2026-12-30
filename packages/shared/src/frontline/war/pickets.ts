@@ -20,10 +20,10 @@ const theirsBy = (plan: FrontPlan, w: War, id: string): NodeId | null => { const
 /** Why nobody can stay there; null: go on. */
 export function whyNotMan(plan: FrontPlan, w: War, id: string): string | null {
   const q = w.pickets[id]; if (!q) return 'There is nothing here.';
-  if (inLine(plan, w, id)) return 'Their line runs through here. As long as it does nobody can stay.'; if (q.by === 'ours') return 'Ours hold it already.'; if (q.by === 'them') return 'Not while theirs stand here.';
-  const home = homeFor(plan, w, id); if (!home) return 'Neither a place of ours nor a siege camp at either end of this road. Nobody would ever bring them anything.';
-  if (Math.floor(w.nodes[home].garrison) < P.guard + 2) return 'Nobody can be spared for it at the moment.';
-  return total(w.nodes[home].goods) < P.goods ? 'The stores next door are empty. They would have nothing to eat.' : null;
+  if (inLine(plan, w, id)) return 'The Vhar line runs through here. Our soldiers can\'t stay.'; if (q.by === 'ours') return 'Our soldiers already hold this place.'; if (q.by === 'them') return 'You can\'t do that while there are Vhar here.';
+  const home = homeFor(plan, w, id); if (!home) return 'You need a settlement or a siege camp at one end of this road first.';
+  if (Math.floor(w.nodes[home].garrison) < P.guard + 2) return 'There are no soldiers available right now.';
+  return total(w.nodes[home].goods) < P.goods ? 'The stores of the nearest settlement are empty.' : null;
 }
 export function man(s: Step, id: string): void {
   const { w, plan, now } = s; if (whyNotMan(plan, w, id) !== null) return;

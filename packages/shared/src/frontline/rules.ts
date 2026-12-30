@@ -111,16 +111,16 @@ export type Deed =
   | { t: 'phase'; node: NodeId; to: NodeWar['phase'] } | { t: 'attack'; to: NodeId; men?: number } | { t: 'alert'; n: number; /** Everywhere, if none is named. */ land?: LandId } | { t: 'raid'; convoy?: number };
 
 export const INSIDE: Readonly<Record<Why, string>> = {
-  fed: 'The places that feed it still stand. Each of them has to be ours, or to have our siege camp before it.', camp: 'Nobody storms these walls out of his pocket. Our siege camp has to stand before them first.', rams: 'Our siege camp stands. Rams and ladders come from the workshop behind it.',
-  ward: 'A ward hangs in the gate. It takes more than one voice to speak it down.', streets: 'He sits at the far end of the streets. Whoever wants him has to come through them.', men: 'Quarter by quarter. He comes when none of them stands any more.',
+  fed: 'The settlements that supply this place are still in Vhar hands. Take them or build a siege camp at each of them first.', camp: 'You need a siege camp here before you can attack the walls.', rams: 'The siege camp is ready. Siege engines are being built in our nearest workshop.',
+  ward: 'A ward protects the gate. Several players have to break it together.', streets: 'The warlord is at the end of the streets. Fight your way through them first.', men: 'Clear all quarters first. Then the captain will appear.',
 };
 /** Why nobody can plant a banner there; null: go on. */
 export function whyNotPlant(plan: FrontPlan, w: War, id: NodeId): string | null {
   const n = w.nodes[id];
-  if (isOurs(n) || n.phase === 'staging') return 'Our banner stands here already.';
-  if (n.contest?.planted) return 'It stands. Hold it.';
-  if (n.phase !== 'contested') return n.captain === 'out' ? 'Not while their captain is on his feet.' : n.camps.some((c) => c.men > 0) ? 'Not while their camps stand.' : INSIDE[whyInside(plan, w, id) ?? 'men'];
-  if (!yardFor(plan, w, id)) return linksOf(plan, id).some((l) => isOurs(w.nodes[l.to])) ? 'Wagons this far out come from a place with walls. Build up the one behind us first.' : 'No wagon would ever get here. Take a place next to one of ours first.';
+  if (isOurs(n) || n.phase === 'staging') return 'Our banner is already here.';
+  if (n.contest?.planted) return 'The banner has been planted. Defend it.';
+  if (n.phase !== 'contested') return n.captain === 'out' ? 'You can\'t do that while the captain is alive.' : n.camps.some((c) => c.men > 0) ? 'You can\'t do that while there are Vhar camps left.' : INSIDE[whyInside(plan, w, id) ?? 'men'];
+  if (!yardFor(plan, w, id)) return linksOf(plan, id).some((l) => isOurs(w.nodes[l.to])) ? 'Our nearest settlement needs walls before it can send wagons this far.' : 'This is too far away for our wagons. Take a place next to one of our settlements first.';
   return null;
 }
 

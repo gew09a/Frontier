@@ -24,5 +24,5 @@ export interface WorldDef {
 export const FRONT_COUNTRIES: readonly RegionDef[] = LANDS.flatMap((l) => l.countries).map((c) => ({ id: c.id as RegionId, name: c.name, blurb: c.blurb, levels: powerOfCountry(c).map(strengthFor) as unknown as readonly [number, number] }));
 
 export const FRONTLINE: WorldDef = {
-  id: 'frontline', name: 'The Crossing', blurb: 'Our world is lost. This one is taken. Begins at the portal.', land: 'The Crossing', start: [], at: FRONT_PLAN.start, countries: FRONT_COUNTRIES,
+  id: 'frontline', name: 'The Crossing', blurb: 'Fight the Vhar on a new continent. You start at the portal.', land: 'The Crossing', start: [], at: FRONT_PLAN.start, countries: FRONT_COUNTRIES,
 };
