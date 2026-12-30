@@ -9,7 +9,7 @@ import { clientMsgSchema } from '@frontier/shared/validation';
 import { CRAFT_NODES, madeItem, materialOf, patternOf } from '@frontier/shared/crafts';
 import { HALLS, SHARE, deedKey, type NodeId, hallById, hallRares, shareKey, sharesOf } from '@frontier/shared/frontline';
 import { suitCost } from '../../../tests/bots/suits.ts';
-import { BEST_STUFF, FRONT_PLAN, LASTS_MS, lastsMs, MARKS, MARK_LIST, MARK_TAKES, OLD_ONES, PART_SLOTS, RARE, RARES, crudeKit, isCrude, loreOf, markKey, marksWorn, raresOn, whereRare, whoHas, withMark } from '@frontier/shared/frontline';
+import { BEST_STUFF, FRONT_PLAN, LASTS_MS, lastsMs, MARKS, MARK_LIST, MARK_TAKES, OLD_ONES, PART_SLOTS, RARE, RARES, WILD_KINDS, crudeKit, isCrude, loreOf, markKey, marksWorn, raresOn, whereRare, whoHas, withMark } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { SETS_, lives } from '../../../tests/bots/frontMarks.ts';
 import { sample } from '../../../tests/bots/realmBalance.ts';
@@ -208,9 +208,9 @@ describe('six from three places', () => {
     let mine: Record<string, number> = Object.fromEntries(near.map((n) => [deedKey(n), 0])), got = 0; const kinds = new Set<string>();
     for (let day = 0; day < 7; day++) { const now = day * 24 * 3_600_000; for (const s of sharesOf((n) => near.includes(n), mine, now)) if (s.earned && s.at <= now) { got += s.n; kinds.add(materialOf(s.id)!.family); mine = { ...mine, [shareKey(s.node)]: now }; } }
     expect(got).toBe(7 * 3 * SHARE.each); expect(got / need).toBeGreaterThan(0.9); expect(got / need).toBeLessThan(1.6);
-    // One place is not enough for that, and what they do not give lies in the countries round them.
+    // One place is not enough for that, and what they do not give lies in the countries round them, or walks about there.
     expect(got / 3 / need).toBeLessThan(0.6);
-    for (const f of ['metal', 'timber', 'fibre', 'hide']) if (!kinds.has(f)) expect([f, CRAFT_NODES.some((n) => n.material.family === f && ['f_strand', 'f_longgrass', 'f_bellows', 'f_underbough'].includes(n.material.region ?? ''))]).toEqual([f, true]);
+    for (const f of ['metal', 'timber', 'fibre', 'hide']) if (!kinds.has(f)) expect([f, f === 'hide' ? WILD_KINDS.some((k) => k.way === 'herd' && k.in.includes('grass')) : CRAFT_NODES.some((n) => n.material.family === f && ['f_strand', 'f_longgrass', 'f_underbough'].includes(n.country))]).toEqual([f, true]);
   });
   it('and is there once a day, at any bench, as long as the place is ours', () => {
     const none = sharesOf(() => false, {}, 0); expect(none).toEqual([]);

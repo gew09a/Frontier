@@ -4,7 +4,7 @@
  */
 import { existsSync, writeFileSync } from 'node:fs';
 import { biomeAt, contHeight, contRoadDistance, contRoads, contSlope, hashString, regionAt, waterAt } from '../../packages/shared/src/index.ts';
-import { bordersOf, COUNTERS, FRONT_CAVES, frontCell, FRONT_MATERIALS, FRONT_PLAN, HALLS, HAUNTS, homeNow, LAND_GOODS, settleFrontline } from '../../packages/shared/src/frontline/index.ts';
+import { bordersOf, COUNTERS, FRONT_CAVES, frontCell, FRONT_MATERIALS, FRONT_PLAN, HALLS, HAUNTS, homeNow, LAND_GOODS, roundsOf, settleFrontline } from '../../packages/shared/src/frontline/index.ts';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { onFoot } from '../../packages/server/test/frontFeet.ts';
 
@@ -21,14 +21,16 @@ const reach = onFoot({ height: contHeight, water: waterAt }).reached;
 // Nothing behind the portal: the camp's wall stands between it and whoever is sent for his first iron, and the arrow would lead him into that wall.
 const places = [{ x: FRONT_PLAN.portal.x, z: FRONT_PLAN.portal.z, r: 75 }, ...FRONT_PLAN.nodes.map((n) => ({ x: n.x, z: n.z, r: n.r + 8 })), ...FRONT_PLAN.nodes.flatMap((n) => [...n.camps.map((c) => ({ x: c.x, z: c.z, r: c.r + 4 })), { x: n.yard.x, z: n.yard.z, r: 18 }]), { ...FRONT_PLAN.portal, r: 24 },
   // Nor among the tents of whoever is at work there, in a den, before the door of a hall or in the mouth of a cave.
-  ...HAUNTS.map((h) => ({ x: h.x, z: h.z, r: h.r })), ...FRONT_PLAN.wilds.map((w) => ({ x: w.x, z: w.z, r: w.r + 6 })), ...FRONT_PLAN.pickets.map((q) => ({ x: q.x, z: q.z, r: q.r + 4 })), ...HALLS.map((h) => ({ x: h.at.x, z: h.at.z, r: 40 })), ...FRONT_CAVES.map((c) => { const m = c.plan(contHeight).mouths[0]!; return { x: m.x, z: m.z, r: 14 }; }), ...COUNTERS.map((c) => ({ ...c, r: 14 }))];
+  ...HAUNTS.map((h) => ({ x: h.x, z: h.z, r: h.r })), ...FRONT_PLAN.wilds.map((w) => ({ x: w.x, z: w.z, r: w.r + 6 })), ...FRONT_PLAN.pickets.map((q) => ({ x: q.x, z: q.z, r: q.r + 4 })), ...HALLS.map((h) => ({ x: h.at.x, z: h.at.z, r: 40 })), ...FRONT_CAVES.map((c) => { const m = c.plan(contHeight).mouths[0]!; return { x: m.x, z: m.z, r: 14 }; }), ...COUNTERS.map((c) => ({ ...c, r: 14 })),
+  // Nor where theirs, or ours, fell and dig (line/spots.ts).
+  ...FRONT_PLAN.nodes.flatMap((n) => roundsOf(FRONT_PLAN, n.id)).flatMap((q) => (q.kind === 'gang' || q.kind === 'watch' ? [{ x: q.path[0]!.x, z: q.path[0]!.z, r: 14 }] : []))];
 /** And not in what stands by the roads. */
 const CELL = 64, stands = (x: number, z: number): boolean => frontCell(Math.floor(x / CELL), Math.floor(z / CELL)).clears.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + 1.5);
 /** The lines, too, whoever holds them: what lies under a wall nobody can dig up. */
 const line = bordersOf(FRONT_PLAN).flatMap((b) => b.stretches.flatMap((q) => q.points)), clear = (x: number, z: number): boolean => line.every((q) => Math.hypot(q.x - x, q.z - z) > 9);
 /** Round the camp nobody is sent to the edge of a cliff or under it: he walks straight at what he sees. */
 const NEAR_M = 560, plain = (x: number, z: number): boolean => {
-  const { x: hx, z: hz } = FRONT_PLAN.portal, d = Math.hypot(hx - x, hz - z); if (d > NEAR_M) return true;
+  const { x: hx, z: hz } = FRONT_PLAN.portal, d = Math.hypot(hx - x, hz - z); if (d > NEAR_M) return true; if (contHeight(x, z) < 3) return false;
   for (let a = 0; a < 8; a++) for (const r of [7, 14, 22]) if (contSlope(x + Math.sin(a * 0.785) * r, z + Math.cos(a * 0.785) * r, 3) > 0.7) return false;
   for (let k = 6; k < Math.min(200, d - 80); k += 6) { const u = x + ((hx - x) * k) / d, v = z + ((hz - z) * k) / d; if (contSlope(u, v, 3) > 0.7 || (waterAt(u, v)?.depth ?? 0) > 1.6) return false; }
   return true;
@@ -45,7 +47,7 @@ const xs = roads.map((p) => p.x), zs = roads.map((p) => p.z), box = { minX: Math
 const spots: { x: number; z: number; country: string }[] = [];
 for (let x = box.minX; x < box.maxX; x += STEP) for (let z = box.minZ; z < box.maxZ; z += STEP) { const px = tenth(x + luck(x, z) * STEP), pz = tenth(z + luck(z, x, 1) * STEP); if (free(px, pz)) spots.push({ x: px, z: pz, country: regionAt(px, pz)! as string }); }
 /** What is at home in a country lies there so often on a square kilometre, by its step, but never fewer than this and never more than that; and half as often where it lies besides (goods/, `also`). */
-const PER_KM2 = [15, 13, 10], LEAST = 30, MOST = 110, BEST = 10, APART = [48, 48, 48, 60], out: Record<string, Record<string, Row[]>> = {}, all: { x: number; z: number }[] = [], byStep = (id: string): number => FRONT_MATERIALS.findIndex((m) => m.id === id) % 4;
+const PER_KM2 = [15, 14, 14], LEAST = 30, MOST = 110, BEST = 10, APART = [48, 48, 48, 60], out: Record<string, Record<string, Row[]>> = {}, all: { x: number; z: number }[] = [], byStep = (id: string): number => FRONT_MATERIALS.findIndex((m) => m.id === id) % 4;
 const km2 = (c: string): number => (spots.filter((s) => s.country === c).length * STEP * STEP) / 1e6, many = (step: number, c: string, share: number): number => (step === 3 ? BEST : Math.round(Math.max(LEAST, Math.min(MOST, PER_KM2[step]! * km2(c))) * share));
 /** Whoever has just come through finds only the plainest near by: nothing better within so many metres of the portal. And of that there is enough round the camp, wherever the countries lie (`FIRST`). */
 const FAR_M = [0, 750, 1300, 0], FIRST = { near: 120, far: 430, each: 12, apart: 42 } as const, home = FRONT_PLAN.portal, off = (s: { x: number; z: number }): number => Math.hypot(s.x - home.x, s.z - home.z);

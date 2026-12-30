@@ -1,5 +1,5 @@
 import { CELL_M, ENEMIES, TALES, contHeight, contRoadDistance, contSlope, waterAt, type EnemyId } from '@frontier/shared';
-import { FRONT_PLAN, levelOf, linkBetween, pointOn, tierAt, type NodeId } from '@frontier/shared/frontline';
+import { FRONT_PLAN, betweenOn, isTaken, levelOf, linkBetween, pointOn, tierAt, type NodeId } from '@frontier/shared/frontline';
 import { stir, type CellSpawn, type LifeSource } from '../../../sim/regions.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import { warIn } from '../war/state.ts';
@@ -16,10 +16,10 @@ const spots = new Map<string, { x: number; z: number }>();
 export function hideout(on: NodeId, to: NodeId): { x: number; z: number } {
   const key = `${on} ${to}`, known = spots.get(key);
   if (known) return known;
-  const l = linkBetween(FRONT_PLAN, on, to)!; let best = pointOn(FRONT_PLAN, l.way, on, l.length / 2), least = Infinity;
+  const l = linkBetween(FRONT_PLAN, on, to)!, middle = betweenOn(on, to); let best = pointOn(FRONT_PLAN, l.way, on, middle), least = Infinity;
   for (let i = -4; i <= 4; i++) for (const side of [-1, 1]) for (const off of [14, 20, 27]) {
-    const p = pointOn(FRONT_PLAN, l.way, on, l.length / 2 + i * 8), x = p.x + Math.cos(p.yaw) * off * side, z = p.z - Math.sin(p.yaw) * off * side;
-    if (waterAt(x, z) || contRoadDistance(x, z) < 9) continue;
+    const p = pointOn(FRONT_PLAN, l.way, on, middle + i * 8), x = p.x + Math.cos(p.yaw) * off * side, z = p.z - Math.sin(p.yaw) * off * side;
+    if (waterAt(x, z) || contRoadDistance(x, z) < 9 || isTaken(FRONT_PLAN, x, z, 20)) continue;
     // No cliff between him and the road either.
     const cost = contSlope(x, z, 3) * 3 + Math.abs(contHeight(x, z) - contHeight(p.x, p.z)) / off + Math.abs(i) * 0.02;
     if (cost < least) { least = cost; best = { x, z, yaw: 0 }; }

@@ -6,10 +6,10 @@ export const SHORE: LandDef = land({
   id: 'shore', name: 'The Saltmouth Coast', blurb: 'A green coast between the sea and the mountains, held by the Vhar.', people: 'the Vhar',
   // One country in five kinds of ground. Those that were here before (fire, dry hills, ...) are not on this map: whatever belonged to them lies in gear/goods/index.ts, `STANDS_IN`, or rests.
   countries: [
-    { id: 'f_strand', name: 'The Shore', power: [85, 110], blurb: 'Beaches, dunes and low cliffs along the western sea.' },
-    { id: 'f_longgrass', name: 'The Farmland', power: [95, 130], blurb: 'Fields and pastures between the villages.' },
-    { id: 'f_underbough', name: 'The Greenwood', power: [100, 140], blurb: 'Broadleaf forest on the hills of the coast.' },
-    { id: 'f_fen', name: 'The River Marsh', power: [105, 145], blurb: 'Wet ground along the river.' },
+    { id: 'f_strand', name: 'The Shore', power: [85, 115], blurb: 'Beaches, dunes and low cliffs along the western sea.' },
+    { id: 'f_longgrass', name: 'The Farmland', power: [88, 140], blurb: 'Fields and pastures between the villages.' },
+    { id: 'f_underbough', name: 'The Greenwood', power: [95, 145], blurb: 'Broadleaf forest on the hills of the coast.' },
+    { id: 'f_fen', name: 'The River Marsh', power: [88, 150], blurb: 'Wet ground along the river.' },
     { id: 'f_shoulder', name: 'The Foothills', power: [115, 160], blurb: 'Fir forest and heath below the mountains.' },
   ],
   nodes: [
