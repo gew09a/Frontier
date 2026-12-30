@@ -87,13 +87,13 @@ const bird = farm('songbird', 0.32, { flaps: true }), black = dyed(as('crow', 0.
 export const SMALL: Readonly<Record<string, Small>> = {
   ...small(farm('rabbit', 0.55), 1.7, 'rabbit', 'rabbitRun'), ...small(farm('squirrel', 0.5), 2.6, 'squirrel', 'squirrelEat', 'squirrelRun'), ...small(farm('frog', 0.34), 2.4, 'frog', 'frogLeap'), ...small(farm('fox', 0.75), 1, 'fox'),
   ...small(dyed(tall(stag, 1.95), '#7a5a3c', 0.6, 0.85), 1.05, 'deer', 'deerRun', 'stag', 'stagRun'),
-  ...small(bird, 1.9, 'jay', 'jayFly'), ...small(dyed(bird, '#8a7050', 0.8), 1.9, 'sparrow', 'sparrowFly'), ...small(dyed(tall(bird, 0.36), '#8d93a2', 0.85), 1.4, 'pigeon', 'pigeonFly'), ...small(black, 1.4, 'crow', 'crowFly'),
-  ...small(hens, 1.2, 'hen', 'henPeck'), ...small(dyed(hens, '#a0522e', 0.75), 1.2, 'henRed', 'henRedPeck'), ...small(duck, 1.4, 'drake'), ...small(dyed(duck, '#8a6a48', 0.75), 1.4, 'duck'),
+  ...small(bird, 1.9, 'jay', 'jayFly'), ...small(dyed(bird, '#8a7050', 0.8), 1.9, 'sparrow', 'sparrowFly'), ...small(dyed(tall(bird, 0.36), '#7f848e', 0.8, 0.7), 1.4, 'pigeon', 'pigeonFly'), ...small(black, 1.4, 'crow', 'crowFly'),
+  ...small(hens, 1.2, 'hen', 'henPeck'), ...small(dyed(hens, '#8a4a2c', 0.7, 0.6, { keeps: 0 }), 1.2, 'henRed', 'henRedPeck'), ...small(duck, 1.4, 'drake'), ...small(dyed(duck, '#8a6a48', 0.75), 1.4, 'duck'),
   ...small(farm('cow', 1.5), 1, 'cow', 'cowGraze'), ...small(farm('sheep', 1), 1, 'sheep'), ...small(goat, 1.1, 'goat'), ...small(farm('pig', 0.85), 1, 'pig'),
-  ...small(farm('hound', 0.95), 1.05, 'dog', 'dogRun'), ...small(cat, 1.25, 'catSit', 'catWalk', 'catLoaf'), ...small(dyed(cat, '#8d9096', 0.9), 1.25, 'greySit', 'greyWalk', 'greyLoaf'), ...small(horse, 0.98, 'horse', 'horseLow'), ...small(dyed(horse, '#a9adb2', 0.8, 1.2), 0.98, 'greyHorse', 'greyHorseLow'),
+  ...small(farm('hound', 0.95), 1.05, 'dog', 'dogRun'), ...small(cat, 1.25, 'catSit', 'catWalk', 'catLoaf'), ...small(dyed(cat, '#8d9096', 0.9), 1.25, 'greySit', 'greyWalk', 'greyLoaf'), ...small(horse, 0.98, 'horse', 'horseLow'), ...small(dyed(horse, '#a39e94', 0.8, 0.9), 0.98, 'greyHorse', 'greyHorseLow'),
 };
 
 /** Everybody of these, whoever asks for them. */
-export const BEASTS: Readonly<Record<string, Role>> = { ...BODIES, ...Object.fromEntries(Object.entries(BY_NAME).filter((e): e is [string, Role] => e[1] !== null)), ...Object.fromEntries(Object.entries(SMALL).map(([n, s]) => [`small.${n}`, s.role])) };
+export const BEASTS: Readonly<Record<string, Role>> = { ...BODIES, ...Object.fromEntries(Object.entries(BY_NAME).filter((e): e is [string, Role] => e[1] !== null)), ...Object.fromEntries(Object.entries(SMALL).map(([n, s]) => [`small_${n}`, s.role])) };
 /** `def`: who he is; `body`: whose body he has in the tables. His own name goes first. Null: nobody of ours, he looks as ever. */
 export const beastFor = (def: string, body: string): Role | null => (Object.hasOwn(BY_NAME, def) ? BY_NAME[def]! : Object.hasOwn(BODIES, body) ? BODIES[body]! : null);
