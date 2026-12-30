@@ -3,20 +3,21 @@ import { block, cloth, join, loft, rock, tube, warp, xf, type Paint, type Poly, 
 import { vine } from '../env/kit/curve.ts';
 import type { Detail } from '../env/kit/carpentry.ts';
 import { part, type Prop } from '../env/kit/prop.ts';
+import { banner, mask } from './empireKit.ts';
 
 /**
  * What the Vhar build. They follow herds, and everything they own was an animal or a tree: whole trunks that cross over the ridge and are never
- * sawn off, hides laced over them, tusks at every door, and paint of three colours, ochre, chalk and soot. No white wall, no chimney, no straight edge.
+ * sawn off, hides laced over them, tusks at every door, and paint of three colours: the red of dried blood, chalk and soot. No white wall, no chimney, no straight edge.
  */
 const TAU = Math.PI * 2;
-const BARK: Paint = { c: (f) => (f.g % 5 === 2 ? '#5d4c3c' : f.g % 7 === 3 ? '#382e26' : '#4a3c30'), v: 0.1, top: 0.12, fade: [-0.2, 1.6, 0.7], surf: 'bark' };
-const POLE: Paint = { c: (f) => (f.g % 5 === 1 ? '#75604a' : '#5f4d3b'), v: 0.1, top: 0.12, surf: 'bark' };
+const BARK: Paint = { c: (f) => (f.g % 5 === 2 ? '#4c3c2e' : f.g % 7 === 3 ? '#2c231c' : '#3b2f25'), v: 0.1, top: 0.12, fade: [-0.2, 1.6, 0.7], surf: 'bark' };
+const POLE: Paint = { c: (f) => (f.g % 5 === 1 ? '#5b4837' : '#46382b'), v: 0.1, top: 0.12, surf: 'bark' };
 const IVORY: Paint = { c: (f) => (f.y < 0.7 ? '#93866a' : '#cfc3a2'), v: 0.07, top: 0.1, surf: 'bone' }, BONE: Paint = { c: '#c6ba9a', v: 0.08, top: 0.12, surf: 'bone' };
-const OCHRE: Paint = { c: '#8a3823', v: 0.12, top: 0.05, surf: 'none' }, CHALK: Paint = { c: '#c9bfa8', v: 0.09, top: 0.05, surf: 'none' }, SOOT: Paint = { c: '#241f1c', v: 0.06, top: 0, surf: 'none' }, DARK: Paint = { c: '#120e0b', v: 0, top: 0, surf: 'none' }, /** Boards in the shade of a roof: dark, and still boards. */ SHADE: Paint = { c: (f) => (f.g % 3 ? '#4b3a2a' : '#3f3023'), v: 0.12, top: 0.2, fade: [0, 9, 0.8], surf: 'timber' };
+const OCHRE: Paint = { c: '#76180f', glow: 0.06, v: 0.12, top: 0.05, surf: 'none' }, CHALK: Paint = { c: '#b9ad92', v: 0.09, top: 0.05, surf: 'none' }, SOOT: Paint = { c: '#241f1c', v: 0.06, top: 0, surf: 'none' }, DARK: Paint = { c: '#120e0b', v: 0, top: 0, surf: 'none' }, /** Boards in the shade of a roof: dark, and still boards. */ SHADE: Paint = { c: (f) => (f.g % 3 ? '#4b3a2a' : '#3f3023'), v: 0.12, top: 0.2, fade: [0, 9, 0.8], surf: 'timber' };
 const LASH: Paint = { c: '#93794f', v: 0.12, surf: 'none' }, MUDDY: Paint = { c: (f) => (f.g % 4 === 1 ? '#5a4a38' : '#4b3e30'), v: 0.08, top: 0.08, surf: 'earth' }, SOD: Paint = { c: (f) => (f.g % 4 === 1 ? '#6c6a40' : '#575a38'), v: 0.08, top: 0.1, surf: 'turf' };
 const EMBER: Paint = { c: '#ff9a3c', glow: 0.9, v: 0, top: 0, surf: 'none' }, COAL: Paint = { c: '#d8601e', glow: 0.75, v: 0.1, top: 0, surf: 'none' };
 /** Hides come off different beasts: light, middling, dark, and one that has been painted. */
-const HIDES: readonly Paint[] = ['#a08560', '#84694a', '#66503a', '#7c4a35'].map((c): Paint => ({ c: (f) => (f.g % 6 === 2 ? shade(c, 0.86) : f.g % 9 === 4 ? shade(c, 1.1) : c), v: 0.07, top: 0.08, fade: [0, 1.4, 0.72], surf: 'cloth' }));
+const HIDES: readonly Paint[] = ['#5b4933', '#483726', '#33281f', '#561912'].map((c): Paint => ({ c: (f) => (f.g % 6 === 2 ? shade(c, 0.86) : f.g % 9 === 4 ? shade(c, 1.1) : c), v: 0.07, top: 0.08, fade: [0, 1.4, 0.72], surf: 'cloth' }));
 function shade(c: string, k: number): string { return `#${[1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(c.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('')}`; }
 
 /** A sheet over any form, turned away from `inside`. */
@@ -204,7 +205,7 @@ function walls(r: Rng, y0: number, y1: number, hx: number, hz: number, d: Detail
 function gable(r: Rng, y0: number, y1: number, half: number, run: number, d: Detail, across: number, turn = false): Prop {
   return [-1, 1].flatMap((s) => hides(r, across, 2, (u, t, off) => { const a = (u * 2 - 1) * run, b = s * (half * (1 - t) + 0.05 + off * 0.7), y = y0 + (y1 - y0) * t ** 1.12 + off * 0.5 + 0.3 * (Math.abs(a) / run) ** 2.4 * t; return turn ? [b, y, a] : [a, y, b]; }, [0, y0 - 1, 0], d, 3));
 }
-const PLANK: Paint = { c: (f) => (f.g % 5 === 2 ? '#7d664c' : f.g % 7 === 3 ? '#54432f' : '#6a553d'), v: 0.1, top: 0.1, fade: [0, 2, 0.74], surf: 'timber' }, ROCK: Paint = { c: (f) => (f.g % 4 === 1 ? '#7b766c' : '#625e56'), v: 0.1, top: 0.12, surf: 'stone' };
+const PLANK: Paint = { c: (f) => (f.g % 5 === 2 ? '#5c4833' : f.g % 7 === 3 ? '#382b1f' : '#4a3928'), v: 0.1, top: 0.1, fade: [0, 2, 0.74], surf: 'timber' }, ROCK: Paint = { c: (f) => (f.g % 4 === 1 ? '#5f5a56' : '#4b4745'), v: 0.1, top: 0.12, surf: 'stone' };
 /** Three storeys, one on the shoulders of the other and each a little wider; on top somebody sleeps in summer and shoots in war. Front to +z. */
 export function towerhouse(v: number, d: Detail): Prop {
   const r = mulberry32(v * 13 + 1201), W = 2.75, T = 3.3, Y2 = 6.2, Y3 = 8.9 + (v === 1 ? 0.5 : 0), out: Prop = [], n = d ? 4 : 7;
@@ -214,8 +215,8 @@ export function towerhouse(v: number, d: Detail): Prop {
   // A room up there half as wide as the floor it stands on, and the roof on its own four poles.
   out.push(part(block(W * 1.35, Y3 - Y2 + 0.6, W * 1.35, { y0: Y2 + 0.1, tx: 0.92, tz: 0.92 }), SHADE), ...hides(r, d ? 5 : 8, 1, (u, t, off) => { const a = u * TAU + 0.39, w = (W + 1.15) * (1 - t) ** 0.85 + 0.08; return [Math.sin(a) * w, Y3 - 0.2 + 3.3 * t ** 1.2 + off, Math.cos(a) * w]; }, [0, Y3, 0], d));
   out.push(part(join(...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z], i) => tube([[x! * (W + 0.25), -0.4, z! * (W + 0.25)], [x! * (W + 0.5), Y2, z! * (W + 0.5)], [x! * (W + 0.2), Y3, z! * (W + 0.2)], [-x! * 0.55, Y3 + 4.1 + (i % 2) * 0.5, -z! * 0.55]], [0.2, 0.17, 0.14, 0.07], n))), POLE));
-  out.push(part(join(...[-1, 1].map((s) => tusk([[s * 0.95, 0, W + 0.35], [s * 1.35, 1.4, W + 0.75], [s * 0.95, 2.6, W + 0.65], [s * 0.2, 3.2, W + 0.4]], 0.17, d))), IVORY), part(xf(block(1.25, 2.2, 0.12, { y0: 0.3, tx: 0.8 }), { p: [0, 0, W + 0.03] }), DARK)); if (d) return out;
-  out.push(part(mouth([0.1, 0.34, W + 0.12], 0.85, 1.4), { c: (q) => (q.y > 1.2 ? '#5a2c14' : '#c8681c'), glow: 0.45, v: 0.1, top: 0, surf: 'none' }), ...skull([0, T + 0.75, W + 0.55], 0.55, d), rag([-1.5, Y2 - 0.1, W + 0.78], 0.9, 2.3, 0, HIDES[v === 0 ? 3 : 0]!, d, 0.05), rag([1.55, Y2 - 0.1, W + 0.78], 0.7, 1.6, 0, HIDES[v === 2 ? 3 : 2]!, d, 0.05));
+  out.push(part(join(...[-1, 1].map((s) => tusk([[s * 0.95, 0, W + 0.35], [s * 1.35, 1.4, W + 0.75], [s * 0.95, 2.6, W + 0.65], [s * 0.2, 3.2, W + 0.4]], 0.17, d))), IVORY), part(xf(block(1.25, 2.2, 0.12, { y0: 0.3, tx: 0.8 }), { p: [0, 0, W + 0.03] }), DARK)); if (v !== 1) out.push(...banner({ at: [v ? 1.5 : -1.5, Y2 + 1.1, W + 0.86], w: 1.7, l: 5.2, seed: v + 80, wind: 0.02, flat: true }, d)); if (d) return out;
+  out.push(part(mouth([0.1, 0.34, W + 0.12], 0.85, 1.4), { c: (q) => (q.y > 1.2 ? '#5a2c14' : '#c8681c'), glow: 0.45, v: 0.1, top: 0, surf: 'none' }), ...(v === 2 ? mask([-0.2, T + 0.95, W + 0.62], 1.3, 0, d) : skull([0, T + 0.75, W + 0.55], 0.55, d)), rag([v ? -1.6 : 1.55, Y2 - 0.1, W + 0.78], 0.7, 1.6, 0, HIDES[v === 1 ? 3 : 2]!, d, 0.05));
   // A stair up the side, and a window under every floor.
   out.push(part(join(...Array.from({ length: 10 }, (_, i) => xf(block(0.7, 0.1, 0.42), { p: [W + 0.5, 0.35 + i * 0.32, -W + 0.4 + i * 0.5] })), pole([W + 0.84, 0, -W], [W + 0.84, 3.6, W - 0.2], 0.08, 0.08), pole([W + 0.16, 0, -W], [W + 0.16, 3.6, W - 0.2], 0.08, 0.08)), PLANK), part(join(...[-1, 1].flatMap((s) => [xf(block(0.6, 0.75, 0.06), { p: [s * 1.5, 1.9, W + 0.03] }), xf(block(0.7, 0.6, 0.06), { p: [s * 0.95, 7.7, W * 0.67] })])), EMBER));
   out.push(part(join(...Array.from({ length: 9 }, (_, i) => xf(block(0.1, 0.42, 0.05), { p: [-1.6 + i * 0.4, T + 0.42, W + 0.42], r: [0, 0, i % 2 ? 0.5 : -0.5] }))), v === 1 ? CHALK : OCHRE)); return out;
@@ -226,18 +227,18 @@ export function rowhouse(v: number, d: Detail): Prop {
   out.push(part(block(X * 2 + 0.2, 0.9, Z * 2 + 0.2, { y0: -0.6 }), ROCK), part(block(X * 2, 2.7, Z * 2, { y0: 0.2 }), PLANK), ...walls(r, 2.75, E + 0.25, X + 0.12, Z + 0.42, d, [4, 2]), part(block(X * 2 + 0.3, 0.2, Z * 2 + 0.95, { y0: 2.68 }), PLANK), ...gable(r, E, R, Z + 0.95, X + 0.35, d, 5));
   for (const s of [-1, 1]) out.push(part(grid((u, t) => [s * (X + 0.05), E - 0.1 + (R - E - 0.35) * t, (u * 2 - 1) * (Z + 0.5) * (1 - t)], d ? 2 : 6, 1, [0, E, 0]), HIDES[s > 0 ? 1 : 2]!));
   const bays = d ? 2 : 4; out.push(part(join(...Array.from({ length: bays + 1 }, (_, i) => { const x = (i / bays - 0.5) * (X * 2 + 0.4); return [-1, 1].map((s) => pole([x, E - 0.7, s * (Z + 1.05)], [x + 0.1 * s, R + 1.1 + ((i * 7) % 3) * 0.3, -s * 0.7], 0.11, 0.07, n)); }).flat(), pole([-X - 0.7, R + 0.06, 0], [X + 0.7, R + 0.06, 0], 0.12, 0.12, n)), POLE));
-  const doors = [-2.9, 0, 2.9]; out.push(part(join(...doors.map((x) => xf(block(1.05, 2.0, 0.1, { y0: 0.25, tx: 0.85 }), { p: [x, 0, Z + 0.02] }))), DARK)); if (d) return out;
+  const doors = [-2.9, 0, 2.9]; out.push(part(join(...doors.map((x) => xf(block(1.05, 2.0, 0.1, { y0: 0.25, tx: 0.85 }), { p: [x, 0, Z + 0.02] }))), DARK)); if (v !== 2) out.push(...banner({ at: [v ? 1.45 : -1.45, E - 0.3, Z + 1.0], w: 1.35, l: 3.1, seed: v + 90, wind: 0.03, flat: true }, d)); if (d) return out;
   out.push(part(join(...doors.flatMap((x) => [-1, 1].map((s) => tusk([[x + s * 0.72, 0, Z + 0.2], [x + s * 0.95, 1.1, Z + 0.42], [x + s * 0.62, 2.1, Z + 0.4], [x + s * 0.08, 2.5, Z + 0.2]], 0.1, 0)))), IVORY), part(join(...[-1.45, 1.45].flatMap((x) => [xf(block(0.6, 0.6, 0.05), { p: [x, 1.7, Z + 0.02] }), xf(block(0.55, 0.6, 0.05), { p: [x * 1.9, 3.75, Z + 0.5] })])), EMBER), ...skull([doors[v]!, 3.5, Z + 0.62], 0.42, d));
-  out.push(rag([-1.45, E - 0.35, Z + 0.98], 0.8, 1.5, 0, HIDES[v === 1 ? 0 : 3]!, d, 0.06), rag([1.6, E - 0.35, Z + 0.98], 0.7, 1.2, 0, HIDES[v === 1 ? 3 : 2]!, d, 0.06), part(join(...Array.from({ length: 14 }, (_, i) => xf(block(0.09, 0.36, 0.05), { p: [-3.9 + i * 0.6, 2.98, Z + 0.5], r: [0, 0, i % 2 ? 0.5 : -0.5] }))), v === 2 ? CHALK : OCHRE)); return out;
+  out.push(rag([v === 1 ? -1.45 : 1.6, E - 0.35, Z + 0.98], 0.75, 1.3, 0, HIDES[v === 2 ? 3 : 2]!, d, 0.06), part(join(...Array.from({ length: 14 }, (_, i) => xf(block(0.09, 0.36, 0.05), { p: [-3.9 + i * 0.6, 2.98, Z + 0.5], r: [0, 0, i % 2 ? 0.5 : -0.5] }))), v === 2 ? CHALK : OCHRE)); return out;
 }
 /** A hall for a whole clan: the long hall again, half as large again in every direction, on a floor of stone, with a second roof on the first and a walk before its upper door. */
 export function greathall(v: number, d: Detail): Prop {
   const r = mulberry32(v * 23 + 1409), k: V3 = [1.5, 1.62, 1.72], out: Prop = [part(block(11.4, 1.3, 18.2, { y0: -0.8, tx: 0.97, tz: 0.98 }), ROCK), ...hall(v, d).map((q) => part(xf(q.poly, { s: k, p: [0, 0.35, -0.2] }), q.paint))];
   // Another roof rides on the ridge, open below: there the smoke goes out, and there somebody looks out.
   out.push(...gable(r, 11.2, 14.0, 2.6, 3.6, d, 3, true), part(join(...[-3.2, 0, 3.2].flatMap((z) => [-1, 1].map((s) => pole([s * 2.5, 8.2, z], [-s * 0.9, 15.4, z], 0.16, 0.09, d ? 4 : 6))), pole([0, 14.05, -4.4], [0, 14.05, 4.6], 0.16, 0.14, d ? 4 : 6)), POLE));
-  if (d) return out;
+  for (const s of [-1, 1]) out.push(...banner({ at: [s * 2.5, 5.45, 10.06], w: 1.7, l: 4.6, seed: v * 2 + s + 100, wind: 0.03, flat: true }, d)); if (d) return out;
   out.push(part(xf(join(block(6.4, 0.22, 2.2, { y0: 5.5 }), xf(block(6.6, 0.12, 0.12), { p: [0, 6.6, 1.05] }), ...[-3, -1, 1, 3].map((x) => xf(block(0.12, 1.1, 0.12, { y0: 5.6 }), { p: [x, 0, 1.05] }))), { p: [0, 0, 8.9] }), PLANK));
-  for (const s of [-1, 1]) out.push(rag([s * 2.4, 5.45, 10.02], 1.3, 3.4, 0, HIDES[3]!, d, 0.04)); out.push(...skull([0, 12.6, 4.0], 1.1, d)); return out;
+  out.push(...(v ? mask([0, 12.4, 4.1], 2.4, v, d, 0.1) : skull([0, 12.6, 4.0], 1.1, d))); return out;
 }
 /** Before the wall: a ditch, its earth thrown up behind it, and stakes in both that lean toward whoever comes. Outside is +z. */
 export function stakes(v: number, d: Detail): Prop {

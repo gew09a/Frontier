@@ -18,10 +18,13 @@ type At = readonly [right: number, ahead: number];
 export interface HauntFoes { readonly enemy: string; readonly at: readonly At[]; readonly doing?: Doing; /** What they turn to for it: the nearest of these. */ readonly by?: readonly At[]; readonly roam?: number; /** So much stronger than the place, in power. */ readonly more?: number; /** They stand together, and come together. */ readonly pair?: true; readonly backMs?: number }
 export interface Haunt {
   readonly id: string; readonly node: NodeId; readonly name: string; readonly blurb: string; readonly x: number; readonly z: number; readonly yaw: number; /** For the map, and for whoever is sent there. */ readonly r: number; readonly power: number;
+  /** And the ground there is beaten earth and ash. */ readonly worn?: true;
   /** Where nothing grows, in lobes that run into each other. */ readonly clears: readonly (readonly [right: number, ahead: number, r: number])[];
   readonly things: readonly (readonly [kind: StructureKind, right: number, ahead: number, yaw?: number, s?: number])[]; readonly foes: readonly HauntFoes[];
 }
 const BLOCKS: readonly At[] = [[6, 9], [-7, 18], [19, -5], [-25, -5], [31, -12], [-38, 14], [36, 16], [-20, 30], [22, 31], [-44, -14]];
+/** Faces on posts, in a ring that is open to whoever comes: right, ahead, and which way they look: at the stone in the middle. */
+const RING: readonly (readonly [right: number, ahead: number, yaw: number])[] = Array.from({ length: 9 }, (_, i) => { const a = Math.PI + (i - 4) * 0.56; return [Math.round(sin(a) * 105) / 10, Math.round(cos(a) * 105) / 10 - 3, a + Math.PI] as const; });
 export const HAUNTS: readonly Haunt[] = [
   {
     id: 'felling', node: 'shore.0' as NodeId, name: 'The Sawmill', blurb: 'A sawmill in the forest, taken by the Vhar.', x: 180, z: -790, yaw: -1.8, r: 62, power: 97,
@@ -137,6 +140,7 @@ export const HAUNTS: readonly Haunt[] = [
       { enemy: 'paymaster', more: 4, doing: 'watch', by: [[0, 0]], at: [[-1, -34.5]], backMs: 240_000 },
     ],
   },
+<<<<<<< HEAD
   // ── Small camps further out, beside the roads: people of the country are held there, and what the Vhar have taken from them (jobs/) ──
   {
     id: 'stockade', node: STAIR, name: 'The Prison Camp', blurb: 'The Vhar hold prisoners from the villages here.', ...byRoad(STAIR, MEADOW, 493, 46), r: 36, power: 108,
@@ -196,6 +200,39 @@ export const HAUNTS: readonly Haunt[] = [
       { enemy: 'axe', pair: true, more: 2, doing: 'sit', by: [[0, -14]], at: [[-3, -16.5], [0, -17.5], [3, -16.5]] },
       { enemy: 'breaker', more: 2, doing: 'watch', by: [[0, 0]], at: [[0, -25]], backMs: 240_000 },
       { enemy: 'hound', doing: 'sleep', at: [[-28, -16], [29, -15]] },
+=======
+  // Where they bring people at night. One sees the place before or after: the stone, the fires, the faces, cages with nobody in them.
+  {
+    id: 'ritual', node: 'shore.5' as NodeId, name: 'The Ritual Ground', blurb: 'The Vhar bring prisoners to the altar here.', x: 1080, z: -960, yaw: 1.2, r: 46, power: 120, worn: true,
+    clears: [[0, 0, 26], [-20, 14, 18], [20, 14, 18], [0, 30, 16], [-18, -18, 17], [18, -18, 17]],
+    things: [
+      ['vhar_altar', 0, -3, 0, 1.2], ...RING.map(([r, a, yaw], i) => ['vhar_mask', r, a, yaw, 1 + (i % 3) * 0.12] as const), ['vhar_torch', -4.4, 3.4, 0, 1.2], ['vhar_torch', 4.4, 3.4, 0, 1.2], ['vhar_shackles', -6.4, 5.4, 0.5], ['vhar_shackles', 6.6, 5.2, -0.5], ['vhar_shackles', 0, 8.4],
+      ['vhar_cages', -19, 5, 1.1], ['vhar_cages', 19.5, 3, -1.15], ['vhar_banner', -8, -15, 0.15, 1.6], ['vhar_banner', 8, -15, -0.15, 1.6], ['vhar_tusk', -7.4, 25, 0, 1.2], ['vhar_tusk', 7.4, 25, 3.1, 1.2], ['vhar_torch', -5, 19], ['vhar_torch', 5, 19], ['vhar_torch', -5, 31], ['vhar_torch', 5, 31],
+      ['war_tent', -15, -22, 0.5], ['war_tent', 0, -27, 0], ['war_tent', 15, -22, -0.5], ['campfire', 6, -20], ['bone_pile', -12, -7, 0.4, 1.2], ['bone_pile', 13, -8, 1.6], ['char_ring', -22, 18], ['char_ring', 23, 17], ['field_stumps', -30, 8], ['field_stumps', 28, 24], ['field_stumps', -14, 33, 1], ['field_stumps', 32, -6, 2],
+    ],
+    foes: [
+      { enemy: 'acolyte', doing: 'watch', by: [[0, -3]], at: [[-9.5, 12], [9.5, 12]] },
+      { enemy: 'acolyte', roam: 3, at: [[-26, -6], [27, -10], [-20, 26], [21, 27]] },
+      { enemy: 'cage_guard', roam: 2, at: [[-15, 11], [15.5, 9.5], [-30, 16], [32, 12], [0, 37]] },
+      { enemy: 'cage_guard', pair: true, more: 1, doing: 'warm', by: [[6, -20]], at: [[8.4, -17.6], [3.4, -18.4]] },
+      { enemy: 'blood_priest', more: 4, doing: 'watch', by: [[0, -3]], at: [[0, -7.6]], backMs: 240_000 },
+    ],
+  },
+  {
+    id: 'fire_hill', node: 'shore.11' as NodeId, name: 'The Fire Hill', blurb: 'The Vhar keep a great fire burning on this hill.', x: 1620, z: 1500, yaw: 1.2, r: 44, power: 142, worn: true,
+    clears: [[0, 0, 26], [-20, 10, 18], [20, 10, 18], [0, 28, 15], [-16, -20, 16], [16, -20, 16]],
+    things: [
+      ['campfire', 0, 0, 0, 2.6], ...RING.map(([r, a, yaw], i) => ['vhar_mask', r * 0.86, (a + 3) * 0.86, yaw, 1.15 + (i % 3) * 0.12] as const), ['vhar_altar', 0, 9.6, 3.1416], ['vhar_shackles', -4, 13.4, 0.4], ['vhar_shackles', 4, 13.4, -0.4], ['vhar_firetower', -20, -13, 0.6, 1.25], ['vhar_drum', 17.5, -8, -0.9],
+      ['vhar_cages', -20, 9, 1.2], ['vhar_banner', -9.6, -14, 0.2, 1.75], ['vhar_banner', 9.6, -15, -0.2, 1.75], ['vhar_tusk', -7, 24, 0, 1.3], ['vhar_tusk', 7, 24, 3.1, 1.3], ['vhar_torch', -4.8, 20], ['vhar_torch', 4.8, 20], ['vhar_torch', -4.8, 30], ['vhar_torch', 4.8, 30],
+      ['cord_wood', -14, 0.5, 1.3], ['cord_wood', 14, 2.6, 1.7], ['log_pile', -15, 4, 1.2, 1.2], ['war_tent', -6, -26, 0.2], ['war_tent', 7, -27, -0.2], ['bone_pile', 12, -14, 0.6, 1.2], ['char_ring', 22, 14], ['char_ring', -14, 24], ['field_stumps', 28, 4], ['field_stumps', -29, -2, 1], ['field_stumps', 18, 26, 2], ['field_stumps', -26, 20, 1.4],
+    ],
+    foes: [
+      { enemy: 'acolyte', doing: 'watch', by: [[0, 0]], at: [[-10.5, 6], [10.5, 6]] },
+      { enemy: 'acolyte', roam: 3, at: [[-28, 4], [29, -8], [17, 22]] },
+      { enemy: 'cage_guard', roam: 2, at: [[-15, 14], [24, 6], [-14, 32], [13, 33], [0, 36]] },
+      { enemy: 'cage_guard', pair: true, more: 1, at: [[-1.8, -19], [2.4, -19.4]] },
+      { enemy: 'fire_keeper', more: 4, doing: 'warm', by: [[0, 0]], at: [[0, -5]], backMs: 240_000 },
+>>>>>>> n-empire
     ],
   },
 ];

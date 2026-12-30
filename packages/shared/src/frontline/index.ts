@@ -15,6 +15,7 @@ export * from './wire.ts';
 export * from './worn.ts';
 export { roll } from './dice.ts';
 export * from './kinds.ts';
+export { STEPPED, decksOf, stairOf, steppedTier, type Stepped } from './stepped.ts';
 export * from './layouts/index.ts';
 export * from './world.ts';
 export * from './install.ts';

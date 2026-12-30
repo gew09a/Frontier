@@ -7,6 +7,7 @@ import { hashString, mulberry32 } from '../../rng.ts';
 import { inside } from '../../war/layoutGround.ts';
 import { QUARTERS, outline, type GroundKind, type SquadMan } from '../places/grounds.ts';
 import { placeOf, type Ready } from '../places/types.ts';
+import { STEPPED, stairOf } from '../stepped.ts';
 import type { NodeDef, PlotKind, Spot } from '../types.ts';
 import type { FrontFoe, FrontPerson, FrontPost, FrontThing } from './types.ts';
 
@@ -93,8 +94,11 @@ export interface Ring { readonly line: readonly Pt[]; readonly gates: readonly C
 /** A gate looks down its road and not along with its wall, as far as it can be turned in it: else a wagon that comes at a slant takes a post with it. */
 function facingRoad(p: Pt, wall: number): number { let best = wall, least = Infinity; for (let k = -8; k <= 8; k++) { const a = wall + k * 0.1, q = [4, 7].reduce((m, d) => m + Math.max(-1.6, contRoadDistance(p.x + sin(a) * d, p.z + cos(a) * d)) + Math.max(-1.6, contRoadDistance(p.x - sin(a) * d, p.z - cos(a) * d)), 0) + Math.abs(k) * 0.02; if (q < least) { least = q; best = a; } } return best; }
 export const isTown = (n: NodeDef): boolean => placeOf(n) === 'town';
-/** Behind the chair of whoever has the main settlement: there his keep stands, and the wall goes round it. */
-export const keepAt = (n: NodeDef): Spot => { const p = by(n.captain, 0, -21); return { ...p, yaw: n.captain.yaw }; };
+/** Behind whoever has the main settlement: there their temple stands (stepped.ts), its stair comes down to his back, and the wall goes round it. */
+const TEMPLE = STEPPED.vhar_temple!, BACK_M = 13.5;
+export const keepAt = (n: NodeDef): Spot => { const p = by(n.captain, 0, -BACK_M - stairOf(TEMPLE).foot); return { ...p, yaw: n.captain.yaw }; };
+/** What of its ground nobody else may have: the mountain, and the stair before it. */
+export const keepBoxes = (n: NodeDef): Box[] => { const k = keepAt(n), m = by(k, 0, TEMPLE.back), foot = stairOf(TEMPLE).foot, from = TEMPLE.back + TEMPLE.foot[1], q = by(k, 0, (from + foot) / 2); return [{ ...m, yaw: k.yaw, hx: TEMPLE.foot[0] + 1.5, hz: TEMPLE.foot[1] + 1.5 }, { ...q, yaw: k.yaw, hx: TEMPLE.curb + 3.4, hz: (foot - from) / 2 + 1.5 }]; };
 /** Where a road goes through an outline the wall stands across it, so that a gate has room for it: the piece there is turned square to the road, and corners too near to it go. */
 function squared(line: readonly Pt[]): Pt[] {
   const H = 9, CLEAR = 13, at: { edge: number; t: number; a: Pt; b: Pt }[] = [];
@@ -114,8 +118,9 @@ function squared(line: readonly Pt[]): Pt[] {
 /** Round its level ground where the map has drawn some, else round everything that has a fixed place, a few steps outside of it, with a gate where a road comes through. `half`: of a piece; `gate`: of the gate. */
 export function ringOf(n: NodeDef, half = 2.5, gate = 3.7): Ring {
   const pts: Pt[] = [], add = (o: Pt & { yaw?: number }, hx: number, hz: number): void => { for (const a of [-1, 1]) for (const b of [-1, 1]) pts.push(by(o, a * (hx + 4.5), b * (hz + 4.5))); };
-  add(n.yard, 12, 8); add(n.banner, 9, 9); add({ ...by(n.captain, 0, -2), yaw: n.captain.yaw }, 8, 9); if (isTown(n)) add(keepAt(n), 8, 8); for (const p of n.plots) add(p, p.w / 2, p.d / 2);
-  const drawn = outline(n), mid = drawn.length ? { x: n.x, z: n.z } : { x: pts.reduce((s, p) => s + p.x, 0) / pts.length, z: pts.reduce((s, p) => s + p.z, 0) / pts.length };
+  add(n.yard, 12, 8); add(n.banner, 9, 9); add({ ...by(n.captain, 0, -2), yaw: n.captain.yaw }, 8, 9); if (isTown(n)) add(keepAt(n), TEMPLE.foot[0], -TEMPLE.back + TEMPLE.foot[1]); for (const p of n.plots) add(p, p.w / 2, p.d / 2);
+  const drawn = outline(n); if (drawn.length && isTown(n)) { const [m] = keepBoxes(n); for (const a of [-1, 1]) for (const b of [-1, 1]) drawn.push({ ...by(m!, a * (m!.hx + 5), b * (m!.hz + 5)), fixed: true }); }
+  const mid = drawn.length ? { x: n.x, z: n.z } : { x: pts.reduce((s, p) => s + p.x, 0) / pts.length, z: pts.reduce((s, p) => s + p.z, 0) / pts.length };
   // What of it lies in water, or far down a slope, comes in.
   const h0 = contHeight(n.banner.x, n.banner.z), safe = (drawn.length ? drawn : pts).map((p) => { let k = 1; while (k > 0.45 && (depthAt(mid.x + (p.x - mid.x) * k, mid.z + (p.z - mid.z) * k) > 0.2 || (!drawn.length && Math.abs(contHeight(mid.x + (p.x - mid.x) * k, mid.z + (p.z - mid.z) * k) - h0) > 7))) k -= 0.06; return { ...('fixed' in p && k === 1 ? { fixed: true } : {}), x: mid.x + (p.x - mid.x) * k, z: mid.z + (p.z - mid.z) * k }; }); if (!drawn.length) safe.sort((a, b) => a.x - b.x || a.z - b.z);
   const cross = (o: Pt, a: Pt, b: Pt): number => (a.x - o.x) * (b.z - o.z) - (a.z - o.z) * (b.x - o.x), half_ = (l: readonly Pt[]): Pt[] => { const out: Pt[] = []; for (const p of l) { while (out.length > 1 && cross(out[out.length - 2]!, out[out.length - 1]!, p) <= 0) out.pop(); out.push(p); } out.pop(); return out; };

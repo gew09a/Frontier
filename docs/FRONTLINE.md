@@ -113,7 +113,21 @@ What stood in the country before we came. A node names a kind (`place`) and whoe
 | The war camp before the main place of a land, part by part | `places/answer.ts`, every number in `ANSWER` |
 | People run indoors, squads leave what they were at | `server/src/world/frontline/war/bell.ts` |
 
-**What it looks like.** What the Vhar build stands in `client/src/render/frontline/nativeKit.ts` (`vhar_hall`, `_mast`, `_post`, `_fence`, `_hide`, `_furnace`, `_loft` and `_row` where they live close together, and for a main place `_great`, `_wall`, `_gate`, `_tower`, `_stakes`, `_seat`): whole trunks, laced hides, tusks, ochre, chalk and soot. Kinds and footprints in `kinds.ts`, their lights in `nativeLit.ts`; huts are the north's `hide_hut`. Nothing with the Host's white hand belongs there. What makes a village of the houses (trodden ground, fences, posts, hides hung up) is `layouts/lived.ts`; it comes last and keeps off every door, gate, road and pair of feet. Of the huts about the middle (`close`) every other one goes when our wagons come.
+**What it looks like.** What the Vhar build stands in `client/src/render/frontline/nativeKit.ts` (`vhar_hall`, `_mast`, `_post`, `_fence`, `_hide`, `_furnace`, `_loft` and `_row` where they live close together, and for a main place `_great`, `_wall`, `_gate`, `_tower`, `_stakes`, `_seat`): whole trunks, tarred, laced hides with soot in them, tusks, dried red, chalk. Kinds and footprints in `kinds.ts`, their lights in `nativeLit.ts`; huts are the north's `hide_hut`. Nothing with the Host's white hand belongs there. What makes a village of the houses (trodden ground, fences, posts, hides hung up) is `layouts/lived.ts`; it comes last and keeps off every door, gate, road and pair of feet. Of the huts about the middle (`close`) every other one goes when our wagons come.
+
+**Whose land it is, one sees at once.** Eighty years of the Vhar, over their own houses and over other people's walls: long torn cloth the colour of dried blood, tusks at every way in, fire, faces on posts, cages. The land stays as bright as it is; these are the largest made things in it. What is done there is shown before or after, never itself: no bodies, no wounds, cages with nobody in them.
+
+| | where |
+|---|---|
+| How much of it stands where, by rank of the place: `RANK`. A watch gathers round its cages, a village and a work camp round an altar in half a ring of faces, the war camp round a fire that never goes out, with a drum, a town has a temple. Banners at every way in, a tusk gate and torches at the main one, fire towers, cloth down every wall of stone; round war camp and town the meadow is beaten earth | `layouts/reign.ts`. The camps before a place: `theirs.ts`; pickets: `war/yards.ts`; the temple stands behind whoever commands (`keepAt` in `desk.ts`), and the wall goes round it |
+| Ours | as soon as our banner stands the cloth is burnt; when our wagons have come all of it is gone. Stone stays, cold and with our colours: `vhar_temple_cold`, `vhar_pyre_cold` |
+| Kinds and footprints, one kind for each thing | `kinds.ts`, `ReignStructureKind` |
+| The two one walks up on: decks for the steps, a slope for the stair | `stepped.ts`, numbers only; whoever draws them keeps to those. `server/test/frontReign.test.ts` walks up |
+| How they look | `client/src/render/frontline/empireKit.ts`, `templeKit.ts`: **a first idea; the art team decides how art looks.** A model of theirs takes the place of one entry in `FRONT_KIT` (`kit.ts`), and nothing else has to know |
+| In few draw calls | `reignPack.ts`: three lots, the older small kinds of theirs among them; their lights as well |
+| Smoke by day and red light by night, from the next country, one draw call for all places; the temple beyond the distance at which buildings are drawn | `horizon.ts` (not in Potato) |
+| The slow drum at temple and war camp | `client/src/audio/frontline/drums.ts` |
+| Where they bring people, in the open: The Ritual Ground, The Fire Hill | two rows in `haunts/list.ts`, no quests yet |
 
 **Two kinds of fortification, never to be taken for each other.** What the Vhar have had for generations is dressed stone and iron (`oldKit.ts`, kinds `old_…`): towns, gates of the land, passes, bridges. What they have thrown up in weeks because we came is raw timber and wet earth (`fieldKit.ts`, kinds `field_…`): the lowland, crossings, the ground before the old walls. No hide, horn or paint on either. Sizes in `kinds.ts`; outside is +z.
 
