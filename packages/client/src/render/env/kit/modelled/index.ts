@@ -21,7 +21,7 @@ const SIGNS = /_sign$|_trim$|grave|stone$|stones$|shrine|waystone|cairn|barrow|s
 const AGE: readonly (readonly [RegExp, Age])[] = [[/^castle_|^throne|ruin|broken|^red_tower|burnt|_cold$|rubble/, 'ruined'], [/crypt|grave|barrow|abbey|old_|fallen|drowned|sunk|tomb/, 'sunk']];
 const ageOf = (kind: string): Age => AGE.find(([r]) => r.test(kind))?.[1] ?? 'kept';
 /** Landmarks are rocks and giants as often as not; and so are these. */
-const WHOLE = /^wonders_|^mark_|^(f_idol|f_carved|f_asking|f_ore|f_bottle|penny_hand|faceless_lord|ear_stone|aunt_stone|tomb_guardian|angel_statue|colossus_head|temple_face)$/;
+const WHOLE = /^wonders_|^mark_|^reign_(small|large)$|^vhar_(altar|spikes|drum|tusk|great_tusk|firetower|pyre|temple)|^(f_idol|f_carved|f_asking|f_ore|f_bottle|penny_hand|faceless_lord|ear_stone|aunt_stone|tomb_guardian|angel_statue|colossus_head|temple_face)$/;
 /** Blocks that stood for an arch, or for somebody. */
 const STEPS: Readonly<Record<string, (S: Solid) => boolean>> = { castle_gate: (S) => (S.m.as === 'block' && S.stuff === 'ashlar' && S.lo[1] > 4.1 && S.lo[1] < 4.95 && S.hi[1] < 5.8), stone_gate: (S) => (S.m.as === 'block' && S.stuff === 'ashlar' && S.lo[1] > 4.4 && S.lo[1] < 4.95 && S.hi[1] < 5.65), abbey_tomb: (S) => S.m.as === 'loft' || S.m.as === 'rock' || (S.lo[1] > 0.88 && S.s[0] < 0.6) };
 /** What a building has besides, that no block in it could say. */

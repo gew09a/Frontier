@@ -4,6 +4,8 @@ import { drum } from './drumKit.ts';
 import { fieldBarricade, fieldCart, fieldGate, fieldHalfPalisade, fieldLookout, fieldPalisade, fieldStakes, fieldStumps } from './fieldKit.ts';
 import { oldBridgehead, oldGate, oldShutGate, oldTower, oldWall, oldWatchtower } from './oldKit.ts';
 import { portalFrame } from './portalKit.ts';
+import { altar, burntStandard, cages, firetower, greatDrum, hanging, loneTusk, maskPost, shackles, spikes, standard, streamers, torch, tuskGate } from './empireKit.ts';
+import { fireOf, mountain } from './templeKit.ts';
 import { fence, furnace, greathall, hall, mast, maw, painted, perch, rampart, rowhouse, seat, stakes, stretcher, towerhouse } from './nativeKit.ts';
 import { standingWagon } from './wagon.ts';
 import { wargate } from './wargateKit.ts';
@@ -15,6 +17,11 @@ export const FRONT_KIT: Readonly<Record<FrontStructureKind, KitEntry>> = { front
   vhar_loft: { variants: 3, build: towerhouse, plume: () => ({ at: [0, 12, 0], size: 0.5, soot: 0.35 }) }, vhar_row: { variants: 3, build: rowhouse, plume: (v) => ({ at: [v * 2.6 - 2.6, 8.3, 0], size: 0.55, soot: 0.3 }) }, vhar_great: { variants: 3, build: greathall, plume: () => ({ at: [0, 14.2, 0], size: 1, soot: 0.4 }) }, vhar_stakes: { variants: 2, build: stakes },
   // The smoke over it is what one sees first: pale, because half of it is chalk.
   vhar_wargate: { variants: 1, build: (_v, d) => wargate(0, d), plume: () => ({ at: [0, 5.4, 0], size: 0.9, soot: 0.22 }) }, vhar_wargate_high: { variants: 1, build: (_v, d) => wargate(1, d), plume: () => ({ at: [0, 8, 0], size: 1.35, soot: 0.26 }) }, vhar_wargate_great: { variants: 1, build: (_v, d) => wargate(2, d), plume: () => ({ at: [0, 11.2, 0], size: 1.9, soot: 0.3 }) },
+  // What says whose land it is: over their own houses and over other people's walls. Models of the art team take the place of these one by one, here.
+  vhar_banner: { variants: 3, build: standard }, vhar_burnt_banner: { variants: 2, build: burntStandard }, vhar_hanging: { variants: 4, build: hanging }, vhar_torch: { variants: 2, build: torch }, vhar_mask: { variants: 4, build: maskPost }, vhar_shackles: { variants: 2, build: shackles }, vhar_streamers: { variants: 2, build: streamers }, vhar_cages: { variants: 2, build: cages }, vhar_tusk: { variants: 2, build: loneTusk }, vhar_altar: { variants: 2, build: altar }, vhar_spikes: { variants: 3, build: spikes }, vhar_drum: { variants: 1, build: greatDrum },
+  vhar_tusk_gate: { variants: 1, build: (_v, d) => tuskGate(0, d) }, vhar_great_tusk_gate: { variants: 1, build: (_v, d) => tuskGate(1, d) }, vhar_firetower: { variants: 2, build: firetower, plume: () => ({ at: [0, 13.4, 0], size: 0.9, soot: 0.8 }) },
+  vhar_pyre: { variants: 1, build: (_v, d) => mountain('vhar_pyre', false, d), plume: () => ({ at: [0, fireOf('vhar_pyre')[1] + 1.4, fireOf('vhar_pyre')[2]], size: 1.5, soot: 0.85, tall: 2 }) }, vhar_pyre_cold: { variants: 1, build: (_v, d) => mountain('vhar_pyre', true, d) },
+  vhar_temple: { variants: 1, build: (_v, d) => mountain('vhar_temple', false, d), plume: () => ({ at: [0, fireOf('vhar_temple')[1] + 5, fireOf('vhar_temple')[2]], size: 3.4, soot: 0.95, tall: 2.6 }) }, vhar_temple_cold: { variants: 1, build: (_v, d) => mountain('vhar_temple', true, d) },
   // Stone that has always stood there, and timber that has not: the two are never to be taken for each other.
   old_wall: { variants: 4, build: oldWall }, old_tower: { variants: 2, build: oldTower }, old_watchtower: { variants: 1, build: oldWatchtower, plume: () => ({ at: [0, 14, 0], size: 0.5, soot: 0.6 }) }, old_gate: { variants: 1, build: oldGate }, old_shut_gate: { variants: 1, build: oldShutGate }, old_bridgehead: { variants: 1, build: oldBridgehead },
   field_palisade: { variants: 3, build: fieldPalisade }, field_half_palisade: { variants: 2, build: fieldHalfPalisade }, field_gate: { variants: 1, build: fieldGate }, field_lookout: { variants: 2, build: fieldLookout }, field_stakes: { variants: 2, build: fieldStakes }, field_barricade: { variants: 2, build: fieldBarricade }, field_cart: { variants: 2, build: fieldCart }, field_stumps: { variants: 3, build: fieldStumps },
