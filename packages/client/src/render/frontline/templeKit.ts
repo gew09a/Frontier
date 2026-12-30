@@ -1,5 +1,5 @@
 import { mulberry32 } from '@frontier/shared';
-import { STEPPED, stairOf, tierOf, type Stepped } from '@frontier/shared/frontline';
+import { STEPPED, stairOf, steppedTier, type Stepped } from '@frontier/shared/frontline';
 import { block, join, loft, rock, xf, type Paint, type Poly, type V3 } from '../materials/geo/index.ts';
 import type { Detail } from '../env/kit/carpentry.ts';
 import { part, type Prop } from '../env/kit/prop.ts';
@@ -20,7 +20,7 @@ function ramp(s: Stepped, x0: number, x1: number, sink = 1.4): Poly {
 export function mountain(kind: 'vhar_pyre' | 'vhar_temple', cold: boolean, d: Detail): Prop {
   const s = STEPPED[kind]!, great = kind === 'vhar_temple', r = mulberry32(great ? 41 : 97), out: Prop = [], th = s.high / s.tiers, { top, foot } = stairOf(s), at = (y: number): number => foot - y / s.steep, core: Poly[] = [], stones: Poly[] = [], lip: Poly[] = [], fangs: Poly[] = [];
   for (let k = 0; k < s.tiers; k++) {
-    const { hx, hz, top: y } = tierOf(s, k), y0 = y - th, inset = d ? 0 : great ? 0.5 : 0.3; core.push(xf(block((hx - inset) * 2, th + (k ? 0 : 1.6) - 0.04, (hz - inset) * 2, { y0: k ? y0 : -1.6 }), { p: [0, 0, s.back] }));
+    const { hx, hz, top: y } = steppedTier(s, k), y0 = y - th, inset = d ? 0 : great ? 0.5 : 0.3; core.push(xf(block((hx - inset) * 2, th + (k ? 0 : 1.6) - 0.04, (hz - inset) * 2, { y0: k ? y0 : -1.6 }), { p: [0, 0, s.back] }));
     /** Along the side `e`, front first: so far to its right, so far out, so high. */
     const on = (e: number, u: number, v: number, h: number): V3 => { const c = Math.cos(e * 1.5708), n = Math.sin(e * 1.5708); return [c * u + n * v, h, s.back - n * u + c * v]; };
     // Great blocks round the core, no two of them flush.
@@ -39,7 +39,7 @@ export function mountain(kind: 'vhar_pyre' | 'vhar_temple', cold: boolean, d: De
   const torches = great ? 7 : 3; for (const e of [-1, 1]) for (let i = 0; i < torches; i++) if (!d || i % 3 === 0) { const y = (s.high * i) / (torches - 0.6); out.push(...basket([e * (s.stair + w / 2), y + w * 0.36, at(y)], great ? 0.9 : 0.42, d, i * 2 + e + 3, !cold)); }
   for (const e of [-1, 1]) out.push(...greatTusk(e * (s.curb + (great ? 1.5 : 0.8)), foot - (great ? 0.6 : 0.2), great ? 11.5 : 4.4, e, d, e + 9));
   // Their cloth down the front, on both sides of the stair, from step to step; or ours, a pair of them.
-  const hang = great ? ([[1, 11.4, 3], [3, 9.2, 2.6], [5, 7.4, 2.2]] as const) : ([[1, 4.2, 1.5]] as const); for (const e of [-1, 1]) for (const [k, u, b] of cold ? hang.slice(0, 1) : hang) { const { hz, top: y } = tierOf(s, k); out.push(...banner({ at: [e * u, y - 0.1, s.back + hz + (great ? 0.5 : 0.25)], w: b, l: th * (great ? 1.75 : 1.6), seed: k * 5 + e + 50, wind: 0.02, flat: true, sign: !cold }, d).map((q) => (cold ? part(q.poly, { ...q.paint, c: OURS }) : q))); }
+  const hang = great ? ([[1, 11.4, 3], [3, 9.2, 2.6], [5, 7.4, 2.2]] as const) : ([[1, 4.2, 1.5]] as const); for (const e of [-1, 1]) for (const [k, u, b] of cold ? hang.slice(0, 1) : hang) { const { hz, top: y } = steppedTier(s, k); out.push(...banner({ at: [e * u, y - 0.1, s.back + hz + (great ? 0.5 : 0.25)], w: b, l: th * (great ? 1.75 : 1.6), seed: k * 5 + e + 50, wind: 0.02, flat: true, sign: !cold }, d).map((q) => (cold ? part(q.poly, { ...q.paint, c: OURS }) : q))); }
   // On top: the stone at the head of the stair, a claw of tusks, and what burns between them.
   const [cx, cz] = s.crown, F = s.back - cz * 0.24, claw = great ? 12.5 : 3.6, slab = great ? 1.1 : 0.62, y = s.high + (great ? 1.4 : 0.7), line: Poly[] = [];
   out.push(part(join(xf(block(cx * 0.62, slab, cz * 0.3, { y0: s.high }), { p: [0, 0, top - cz * 0.42] }), xf(block(cx * 0.7, y - s.high, cx * 0.7, { y0: s.high }), { p: [0, 0, F] })), BLACKSTONE), part(xf(block(cx * 0.5, 0.04, cz * 0.22, { y0: s.high + slab }), { p: [0, 0, top - cz * 0.42] }), STAIN));

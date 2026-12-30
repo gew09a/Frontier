@@ -17,7 +17,7 @@ const PYRE: Stepped = { foot: [6.2, 5.6], crown: [2.7, 2.5], back: -2.2, high: 7
 const TEMPLE: Stepped = { foot: [17.5, 14.5], crown: [6.2, 5.6], back: -13.2, high: 36, tiers: 8, stair: 4.2, curb: 5.6, steep: 1.02 };
 export const STEPPED: Readonly<Partial<Record<StructureKind, Stepped>>> = { vhar_pyre: PYRE, vhar_pyre_cold: PYRE, vhar_temple: TEMPLE, vhar_temple_cold: TEMPLE };
 /** The k-th step of the mountain, 0 the lowest: half its width and depth, and how high its top is. They draw in quickly at first and then less. */
-export const tierOf = (s: Stepped, k: number): { hx: number; hz: number; top: number } => { const t = (k / (s.tiers - 1)) ** 0.86; return { hx: s.foot[0] + (s.crown[0] - s.foot[0]) * t, hz: s.foot[1] + (s.crown[1] - s.foot[1]) * t, top: (s.high * (k + 1)) / s.tiers }; };
+export const steppedTier = (s: Stepped, k: number): { hx: number; hz: number; top: number } => { const t = (k / (s.tiers - 1)) ** 0.86; return { hx: s.foot[0] + (s.crown[0] - s.foot[0]) * t, hz: s.foot[1] + (s.crown[1] - s.foot[1]) * t, top: (s.high * (k + 1)) / s.tiers }; };
 /** Along z: where the stair ends on top, and where it begins on the ground. */
 export const stairOf = (s: Stepped): { top: number; foot: number } => { const top = s.back + s.crown[1]; return { top, foot: top + s.high / s.steep }; };
 
@@ -25,13 +25,13 @@ interface At { readonly kind: string; readonly x: number; readonly z: number; re
 /** What one stands on there, over the ground `y`. Nothing for whatever is no such mountain. */
 export function decksOf(o: At, y: number): Deck[] {
   const s = STEPPED[o.kind as StructureKind]; if (!s) return []; const c = cos(o.yaw), n = sin(o.yaw), at = (v: number): [number, number] => [o.x + n * v, o.z + c * v], out: Deck[] = [];
-  for (let k = 0; k < s.tiers; k++) { const t = tierOf(s, k); out.push(deckOf(...at(s.back), t.hx, t.hz, o.yaw, y + t.top, 0)); }
+  for (let k = 0; k < s.tiers; k++) { const t = steppedTier(s, k); out.push(deckOf(...at(s.back), t.hx, t.hz, o.yaw, y + t.top, 0)); }
   const { top, foot } = stairOf(s), long = foot - top; out.push(deckOf(...at((top + foot) / 2), s.curb, long / 2, o.yaw, y + s.high / 2, -s.steep));
   return out;
 }
 /** For whoever cannot climb: arrows, eyes, those who look for a way round. Each stands on the step it is part of (`top: 0`), so that nobody on the stair ever feels it. */
 export function steppedColliders(o: At): Collider[] {
-  const s = STEPPED[o.kind as StructureKind]; if (!s) return []; const c = cos(o.yaw), n = sin(o.yaw), out: Collider[] = [], { hx, hz } = tierOf(s, 0), side = (hx - s.curb) / 2;
+  const s = STEPPED[o.kind as StructureKind]; if (!s) return []; const c = cos(o.yaw), n = sin(o.yaw), out: Collider[] = [], { hx, hz } = steppedTier(s, 0), side = (hx - s.curb) / 2;
   const put = (u: number, v: number, x: number, z: number): void => { out.push({ k: 'box', x: o.x + u * c + v * n, z: o.z - u * n + v * c, hx: x, hz: z, yaw: o.yaw, h: s.high / s.tiers, tag: o.kind, top: 0 }); };
   for (const e of [-1, 1]) put(e * (s.curb + side), s.back + hz - 0.6, side, 0.6); for (const e of [-1, 1]) put(e * (hx - 0.6), s.back, 0.6, hz - 1.2); put(0, s.back - hz + 0.6, hx, 0.6);
   return out;
