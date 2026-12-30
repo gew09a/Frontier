@@ -95,6 +95,8 @@ export interface GameDebug {
   stands(r: number): number;
   /** Bodies made by hand (render/models): here, on their way, and what they take; null where there are none. */
   readonly models: object | null;
+  /** What became of each of them, and when: `&diary` in the address (render/models/diary.ts). */
+  diary(): object;
   readonly drawCalls: number;
   readonly triangles: number;
   readonly pixelRatio: number;

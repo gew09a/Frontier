@@ -2,7 +2,7 @@ import { reads } from '../env/kit/modelled/packed.ts';
 import { OPENED, PLAIN, type Graphics } from '../graphics.ts';
 import { createBook, type Book, type BookPlan } from './book.ts';
 import { ART_VERSION, readCorners, readTrack, type ArtClip, type ArtIndex, type Corners, type Piece, type Track } from './format.ts';
-import type { Flat } from './paint.ts';
+import { SMALLEST, type Flat } from './paint.ts';
 
 /**
  * Models somebody has made by hand, if there are any: they lie in a folder git does not see (scripts/art/pack.ts). Whether it is there is known when
@@ -73,11 +73,18 @@ function plan(): BookPlan {
   return { ...p, ...(page >= 256 && page <= 1024 ? { page } : {}), ...(layers > 0 ? { layers } : {}) };
 }
 export const pages = (): Book => (book ??= createBook(plan()));
-/** Its pictures, into the book. `room`: gives a place back that somebody had; false if there is nobody left who could. */
-export async function skinReady(id: string, room: () => boolean): Promise<void> {
+/**
+ * Its pictures, into the book. `room`: gives a place back that somebody had; false if there is nobody left who could. `smaller`: then half as wide will do, or less, for
+ * as long as somebody wears it: a coarse coat is better than an old body.
+ */
+export async function skinReady(id: string, room: () => boolean, smaller = false): Promise<void> {
   const s = index!.skins[id]!, b = pages(); if (b.has(id)) return;
   const own = lent.get(id)?.picture, [base, maps] = own ? [own, null] : await Promise.all([blob(s.base), s.maps ? blob(s.maps) : null]);
-  while (!b.add(id, s.size, base, maps, s.glow)) if (!room()) throw new NoRoom();
+  for (let size = s.size; !left(b, size) || !b.add(id, size, base, maps, s.glow);) if (!room()) { if (!smaller || size <= 1024 * SMALLEST) throw new NoRoom(); size /= 2; }
 }
-/** Everybody who has a place in the book is in sight. */
+/** The last quarter of the book is kept for what is small, and a tenth of it for what is smaller than half a page: whoever comes when it is as good as full still finds a corner. A book of 48 pages
+ * takes some 130 skins of a whole page that way, and people have hardly more than that in all. */
+const CORNERS = [[1, 0.25], [0.5, 0.1]] as const;
+function left(b: Book, size: number): boolean { const part = size / 1024, { full, most } = b.stats, kept = CORNERS.find(([p]) => part >= p)?.[1] ?? 0; return kept === 0 || full * most + part * part <= most - Math.floor(most * kept) + 1e-6; }
+/** Everybody who has a place in the book is in sight, and there is not even a corner left. */
 export class NoRoom extends Error {}

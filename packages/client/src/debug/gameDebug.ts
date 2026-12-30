@@ -1,4 +1,5 @@
 import { castStats } from '../render/models/cast/index.ts';
+import { diary } from '../render/models/diary.ts';
 import { NODES } from '@frontier/shared';
 import type { ClientEvent } from '../contracts.ts';
 import type { Game } from '../game/Game.ts';
@@ -125,6 +126,8 @@ export function installGameDebug(game: Game): GameDebug {
     get cpu() { return { ...game.cpu }; },
     stands(r) { const p = state.me; return p ? game.standsWithin(p.x, p.z, r) : 0; },
     get models() { return castStats(); },
+    /** What became of every body, and when (`&diary`). */
+    diary: diary.read,
     get drawCalls() { return renderer.stats.drawCalls; },
     get triangles() { return renderer.stats.triangles; },
     get pixelRatio() { return renderer.pixelRatio; },
