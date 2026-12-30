@@ -17,6 +17,8 @@ type Def = { body?: string; rank?: string; level?: number };
 const BY_BODY: Readonly<Record<string, readonly [rank: RankId, way: Parameters<typeof lordOf>[1]]>> = { skirmisher: ['spear', 'axe'], cutthroat: ['militia', 'knives'], poacher: ['slinger', 'sling'], cultist: ['singer', 'staff'], brute: ['breaker', 'big'], champion: ['caller', 'axe'], commander: ['caller', 'axe'] };
 /** Halls: who works there, and who is only called something else. */
 const ALSO: Readonly<Record<string, RankId>> = { tally_hand: 'hand', tally_sweeper: 'hand', tally_clerk: 'elder', tally_carrier: 'axe', hammer_hand: 'axe', hammer_sweeper: 'hand', hammer_carrier: 'militia', lamp_guard: 'shield', lamp_mended: 'militia' };
+/** Slaves who are made to fight or to work for them (shared foes.ts) have nothing of theirs on but what every villager has. */
+const SLAVE = /^(elf|dwarf)_/;
 /** They live there, but they are nobody's soldiers: run away from us, most of them. */
 const NOT_THEIRS = /^outlaw_/;
 
@@ -38,6 +40,7 @@ export function wornOf(desc: Pick<CharacterDesc, 'def' | 'gear' | 'level'>): Cha
   if (!as || NOT_THEIRS.test(who)) return null;
   // Where the server has not said it (in a hall), whoever is stronger has more on.
   const land = side || 'shore', k = side ? muchOf(much) : desc.level >= 17 ? 2 : desc.level >= 14 ? 1 : 0;
+  if (SLAVE.test(who)) return vhar(as[0] === 'slinger' ? 'slinger' : 'hand', land, 0);
   if (Object.hasOwn(RANKS, who)) return vhar(who, land, k);
   if (Object.hasOwn(LORDS, who) || (e!.rank !== undefined && e!.rank !== 'normal' && !Object.hasOwn(ALSO, who) && !/^(tally|hammer|lamp)_/.test(who))) return vhar(who, land, k, as[1]);
   return vhar(ALSO[who] ?? as[0], land, k);

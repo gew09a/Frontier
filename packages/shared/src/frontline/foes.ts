@@ -1,7 +1,7 @@
 import type { EnemyDef } from '../data/enemies.ts';
 import { enemyFrom } from '../realm/archetypes.ts';
 import type { EnemyDraft } from '../realm/draft.ts';
-import type { NodeDef } from './types.ts';
+import type { Good, LandId, NodeDef } from './types.ts';
 import { overHere } from './worth.ts';
 
 /**
@@ -41,6 +41,16 @@ const OFFERED: Readonly<Record<string, EnemyDraft>> = {
   pyre: { ...RANKS.singer!, name: 'Pyre Elemental', body: 'fire_elemental', tint: undefined, carries: 'none' },
   possessed: { ...RANKS.axe!, name: 'Possessed Soldier', body: 'cutthroat', tint: [BONE, 0.45] },
 };
+/**
+ * Elves and dwarves the Vhar hold as slaves, and make to fight for them. The same rule: each fights exactly as the one he stands in for. Who that is and
+ * how many of them there are is said in `heldBy`; those who are made to work stand with the work (haunts/foes.ts).
+ */
+const SLAVES: Readonly<Record<string, EnemyDraft>> = {
+  elf_sling: { ...RANKS.slinger!, name: 'Enslaved Elf', tint: [SOOT, 0.4] },
+  elf_spear: { ...RANKS.spear!, name: 'Enslaved Elf', tint: [SOOT, 0.4] },
+  dwarf_spear: { ...RANKS.spear!, name: 'Enslaved Dwarf', tint: [SOOT, 0.5] },
+  dwarf_axe: { ...RANKS.axe!, name: 'Enslaved Dwarf', tint: [SOOT, 0.5] },
+};
 /** Whoever commands somewhere: a node names him (`lord` in the plan). Elites are a fight for one careful player; for a champion one brings somebody. */
 const CAPTAINS: Readonly<Record<string, EnemyDraft>> = {
   orsk: { name: 'Captain Orsk', kind: 'fighter', rank: 'elite', level: 12, body: 'champion', scale: 1.15, tint: [HIDE, 0.4], abilities: ['e_sweeping_blade', 'h_whip'], hide: 'mail', carries: 'chief' },
@@ -64,7 +74,7 @@ const CAPTAINS: Readonly<Record<string, EnemyDraft>> = {
 };
 /** How each of them fights, by name: what he keeps goes by that (gear/marks). */
 export const CAPTAIN_KINDS: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(CAPTAINS).map(([k, d]) => [k, d.kind]));
-const drafts: Readonly<Record<string, EnemyDraft>> = { ...RANKS, ...OFFERED, ...CAPTAINS };
+const drafts: Readonly<Record<string, EnemyDraft>> = { ...RANKS, ...OFFERED, ...SLAVES, ...CAPTAINS };
 /** They come in twos and threes, so each of them was drawn up as two thirds of what walks about alone elsewhere (as with the Host, war/people.ts); what that is worth over here is said in worth.ts, for everybody. */
 const SHARE: Readonly<Record<EnemyDef['rank'], { tough: number; fierce: number; xp: number }>> = { normal: { tough: 0.66, fierce: 0.62, xp: 0.7 }, elite: { tough: 0.85, fierce: 0.72, xp: 0.9 }, champion: { tough: 0.85, fierce: 0.72, xp: 1 }, boss: { tough: 0.92, fierce: 1, xp: 1 } };
 export const FRONT_ENEMIES = Object.fromEntries(Object.entries(drafts).map(([k, d]) => {
@@ -93,7 +103,20 @@ export function lordScale(rank: EnemyDef['rank'], people: number): { health: num
 
 /** What layouts and musters call them. `luck`: 0 to 1, the same man for the same place. */
 export type FoeRole = 'foot' | 'shot' | 'hound' | 'beast' | 'fire' | 'caster' | 'heavy' | 'lead' | 'captain' | 'folk' | 'levy' | 'dog';
-export function foeFor(role: FoeRole, level: number, luck: number): FrontFoeId {
+/** Among whom somebody stands. `man`: his number there; of two who stand next to each other one at most is a slave, so a squad is never made of slaves alone. `good`: what the place lives on. */
+export interface Among { readonly land: LandId; readonly man: number; readonly good?: Good | undefined }
+export function foeFor(role: FoeRole, level: number, luck: number, among?: Among): FrontFoeId { const id = soldierFor(role, level, luck); return among ? heldBy(id, luck, among) : id; }
+/** Of every two one may be a slave, and one in four of those is: one in eight of their ordinary troops. */
+const HELD = 0.25;
+/** Dwarves where stone and ore are dug, elves where trees are felled, and elsewhere as many of the one as of the other. */
+const DUG: ReadonlySet<Good | undefined> = new Set<Good>(['iron', 'stone']), FELLED: ReadonlySet<Good | undefined> = new Set<Good>(['timber', 'hides']);
+function heldBy(id: FrontFoeId, luck: number, { land, man, good }: Among): FrontFoeId {
+  // The peoples of this coast. Whichever land comes next has its own.
+  if (land !== 'shore' || man % 2 === 0 || (luck * 61.803) % 1 >= HELD) return id;
+  const dwarf = DUG.has(good) || (!FELLED.has(good) && (luck * 97.409) % 1 < 0.6);
+  return id === 'front:slinger' ? 'front:elf_sling' : id === 'front:axe' ? 'front:dwarf_axe' : id === 'front:spear' ? (dwarf ? 'front:dwarf_spear' : 'front:elf_spear') : id;
+}
+function soldierFor(role: FoeRole, level: number, luck: number): FrontFoeId {
   switch (role) {
     case 'shot': return 'front:slinger'; case 'hound': case 'beast': return luck < 0.25 ? 'front:imp' : 'front:hound'; case 'fire': case 'caster': return luck < 0.2 ? 'front:pyre' : 'front:singer';
     // Their altars walk only where many are offered: in the east, by the camp of the army and round the fortress.

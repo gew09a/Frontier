@@ -73,7 +73,7 @@ const living = (f: FrontWar, cart: Cart): EnemyEntity[] => { const out: EnemyEnt
 /** Out of the bushes on both sides, a little ahead. */
 function raider(f: FrontWar, c: ConvoyWar, cart: Cart, i: number, of: number): void {
   const { zone, plan } = f, p = whereIs(plan, c, -9, spot), tier = tierAt(plan, f.war, c.ambush!.from), level = levelOf(plan, c.to, tier, tier < 2 ? 'scout' : undefined), side = i % 2 ? 1 : -1, off = 19 + (i % 3) * 2.5, along = (Math.floor(i / 2) - of / 4) * 3;
-  const x = p.x + Math.cos(p.yaw) * side * off + Math.sin(p.yaw) * along, z = p.z - Math.sin(p.yaw) * side * off + Math.cos(p.yaw) * along, id = foeFor(muster(tier, Math.max(2, Math.ceil(of)))[i % Math.max(2, Math.ceil(of))]!, level, luckOf(`${c.id}:${i}`)), here = whereIs(plan, c, 2, { x: 0, z: 0, yaw: 0 });
+  const x = p.x + Math.cos(p.yaw) * side * off + Math.sin(p.yaw) * along, z = p.z - Math.sin(p.yaw) * side * off + Math.cos(p.yaw) * along, id = foeFor(muster(tier, Math.max(2, Math.ceil(of)))[i % Math.max(2, Math.ceil(of))]!, level, luckOf(`${c.id}:${i}`), { land: landOf(c.ambush!.from), man: i }), here = whereIs(plan, c, 2, { x: 0, z: 0, yaw: 0 });
   const e = createEnemy(zone.nextId(), ENEMIES[id as EnemyId], level, x, z, Math.atan2(here.x - x, here.z - z), 0, null, zone.collision);
   e.march = { path: [{ x, z }, { x: here.x + (x - here.x) * 0.12, z: here.z + (z - here.z) * 0.12 }], next: 1, aside: 0, arrived: false, siege: `raid:${c.id}`, patrol: false, run: 5.2, gate: 0, yard: { x: here.x, z: here.z, from: 2.4, to: 7 }, prowlAt: 0 };
   e.worn = wornBy(plan, landOf(c.ambush!.from), id, tier); e.awakeUntil = Infinity; requestState(e, 'march'); addEntity(zone, e);
@@ -90,7 +90,7 @@ function marchers(f: FrontWar, c: ConvoyWar, cart: Cart, n: number): void {
   path.push({ x: to.banner.x, z: to.banner.z });
   for (let i = 0; i < n; i++) {
     const p = whereIs(plan, c, Math.floor(i / 2) * 2.4, spot), aside = n === 1 ? 0 : i % 2 ? 1.3 : -1.3, x = p.x + Math.cos(p.yaw) * aside, z = p.z - Math.sin(p.yaw) * aside;
-    const e = createEnemy(zone.nextId(), ENEMIES[(i === 0 && c.lead ? c.lead : foeFor(kinds[i]!, level, luckOf(`${c.id}:${i}`))) as EnemyId], level, x, z, p.yaw, 0, null, zone.collision);
+    const e = createEnemy(zone.nextId(), ENEMIES[(i === 0 && c.lead ? c.lead : foeFor(kinds[i]!, level, luckOf(`${c.id}:${i}`), { land: landOf(c.from), man: i })) as EnemyId], level, x, z, p.yaw, 0, null, zone.collision);
     e.march = { path: path.map((q) => ({ ...q })), next: 1, aside, arrived: false, siege: `front:${c.id}`, patrol: false, run: c.mps, gate: 0, yard: c.hostile ? { x: to.banner.x, z: to.banner.z, from: 2.5, to: 8 } : null, prowlAt: 0 };
     e.worn = wornBy(plan, landOf(c.from), e.def.id, tier); e.awakeUntil = Infinity; requestState(e, 'march'); addEntity(zone, e);
     cart.men.add(e.id); f.foes.set(e.id, { t: 'march', convoy: c.id });
