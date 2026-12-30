@@ -106,3 +106,12 @@
 .hud .acct button:focus-visible, .hud .acct input:focus-visible, .hud .pick:has(input:focus-visible), .hud .class-card:has(input:focus-visible) { outline: 2px solid var(--accent); }
 .hud .stage__bar { border: 0; border-radius: 6px; height: 6px; background: rgb(0 0 0 / .5); } .hud .stage__fill { background: var(--accent); }
 .hud .btn--small { padding: 4px 10px; border-bottom-width: 0; }
+
+/* ── What I mean to make next (parts/pinned.ts) ── */
+.pinned { align-self: flex-end; width: 236px; margin: 8px 48px 0 0; padding: 8px 11px 9px; background: var(--glass); border: 1px solid var(--line); border-radius: 10px; font-size: 13px; font-weight: 500; }
+.pinned__head { display: flex; align-items: center; gap: 8px; } .pinned__pic { width: 24px; height: 24px; flex: none; border-radius: 5px; } .pinned__name { flex: 1; min-width: 0; font-weight: 600; font-size: 13.5px; line-height: 1.2; }
+.hud .pinned__off { pointer-events: auto; width: 20px; height: 20px; border-radius: 5px; color: var(--bone-dim); font-size: 16px; line-height: 1; } .hud .pinned__off:hover { color: var(--bone); background: var(--glass-3); }
+.pinned__list { margin-top: 5px; } .pinned__line { display: flex; align-items: center; gap: 7px; padding: 2px 0; color: var(--bone-dim); } .pinned__line.is-short { color: var(--bone); } .pinned__stuff { width: 19px; height: 19px; flex: none; background-position: center; background-size: 100% 100%; }
+.pinned__n { margin-left: auto; font-variant-numeric: tabular-nums; } .is-short .pinned__n { color: var(--accent); }
+.pinned__way { display: flex; align-items: center; gap: 7px; margin-top: 5px; padding-top: 6px; border-top: 1px solid var(--line); color: var(--accent); } .pinned__arrow { width: 18px; height: 18px; flex: none; background-size: 100% 100%; }
+.hud .craft__track { width: 100%; margin-top: 7px; }

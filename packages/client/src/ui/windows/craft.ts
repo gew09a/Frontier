@@ -7,6 +7,7 @@ import { PURPOSE, WHERE, cutName, cutPoints, forMe, likelyCut, likelyStuff, orde
 import { gainFor } from '../logic/gain.ts';
 import { wantsMade } from '../logic/tales.ts';
 import { coinRow } from '../parts/coins.ts';
+import { pinnedRecipe, type Pinned } from '../parts/pinned.ts';
 import { tipFacts, tipText, tipTitle } from '../parts/tooltip.ts';
 import type { Part, Ui } from '../ui.ts';
 import type { Dialog } from './dialog.ts';
@@ -43,7 +44,9 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
   const edge = (): void => { cutBox.classList.toggle('is-more', cutList.scrollHeight - cutList.scrollTop - cutList.clientHeight > 6); };
   cutList.addEventListener('scroll', edge, { passive: true });
   // ── Right: the thing itself ──
-  const right = div('craft__right', work), shown = div('craft__thing', right), foot = div('craft__foot', right), make = h('button', 'btn btn--big craft__make', foot, { type: 'button', tabindex: '-1' }), makeText = textOf(h('span', '', make)), noteEl = div('craft__note', foot), note = textOf(noteEl), wear = h('button', 'btn btn--plain craft__wear', foot, { type: 'button', tabindex: '-1', text: 'Put it on' });
+  const right = div('craft__right', work), shown = div('craft__thing', right), foot = div('craft__foot', right), make = h('button', 'btn btn--big craft__make', foot, { type: 'button', tabindex: '-1' }), makeText = textOf(h('span', '', make)), noteEl = div('craft__note', foot), note = textOf(noteEl), wear = h('button', 'btn btn--plain craft__wear', foot, { type: 'button', tabindex: '-1', text: 'Put it on' }), track = h('button', 'btn btn--plain craft__track', foot, { type: 'button', tabindex: '-1' }), trackText = textOf(track);
+  const chosenNow = (): Pinned | null => { if (!isTrade(page)) return null; const { p, m, cut } = pickOf(page); return { pattern: p.id, of: m.id, cut: cut.id }; };
+  keepFocusOut(track); track.addEventListener('click', () => { const c = chosenNow(); if (c) pinnedRecipe.set(pinnedRecipe.is(c) ? null : c); dirty = true; });
   /** What has just been made: it lies in the bag, and the next question is whether one wears it. */
   let last: { uid: string; /** Whom it goes to, if it is not for me. */ to: string | null; until: number } | null = null;
   /** The click is answered at once: he steps up to it first, and only then does the bar run. */
@@ -167,6 +170,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
     const made = last && performance.now() < last.until ? last : null, mine = made ? state.inv?.bag.find((i) => i.uid === made.uid) : undefined;
     wear.hidden = !mine || verdictFor(ui, mine) === 'no';
     note(busy_ ? `${TRADES[t].doing}${waits ? `, for ${waits}` : ''}` : made?.to ? `Made. It goes to ${made.to}` : mine ? 'Made. It lies in your bag' : plan.words || 'As it stands here, to the last point');
+    trackText(pinnedRecipe.is({ pattern: p.id, of: m.id, cut: cut.id }) ? 'Stop tracking' : 'Track what it takes');
     noteEl.classList.toggle('is-made', !busy_ && made !== null); noteEl.classList.toggle('is-busy', busy_ && run !== null);
     if (run) noteEl.style.setProperty('--work', `${Math.round(run.end - run.start)}ms`);
     edge();
