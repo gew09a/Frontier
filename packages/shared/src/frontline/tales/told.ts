@@ -15,7 +15,9 @@ import { borderOf } from '../line/index.ts';
 import { quartersOf } from '../places/quarters.ts';
 import { campNeeds } from '../war/before.ts';
 import { siegeHands, siegeSpot } from '../war/yards.ts';
-import { homeOfPerson, isThere, lookout, watcherAt } from './people.ts';
+import { homeOfPerson, isThere, lookout, placeId, watcherAt } from './people.ts';
+import { FRONT_PLACES } from './places.ts';
+import { jobPart } from '../jobs/lay.ts';
 import { hasYard, isHeld, lineBefore, picketsBy, soldiersFor, standOf, type FrontNow } from './view.ts';
 
 /** What the war has to do with quests: when one is told, what the land itself has already done of it, and when it is over. Pure: it is told how things stand. */
@@ -128,6 +130,8 @@ export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }, 
     case 'raid': { const theirs = v.convoys.filter((c) => c.hostile || c.beset); if (!theirs.length) return null; const p = theirs.map((c) => whereIs(FRONT_PLAN, c)).reduce((a, b) => (far(b) < far(a) ? b : a)); return { x: Math.round(p.x / 4) * 4, z: Math.round(p.z / 4) * 4, r: 14 }; }
     case 'stop': { const c = soldiersFor(v, id!); if (!c) return null; const p = whereIs(FRONT_PLAN, c); return { x: Math.round(p.x / 4) * 4, z: Math.round(p.z / 4) * 4, r: 14 }; }
     case 'watch': return at(g.at!, 7);
+    // Which cage is still shut, how far the walker has come, whose turn it is in a trail: that the server knows (server world/frontline/jobs). This is where it begins.
+    case 'job': { const p = FRONT_PLACES.find((q) => q.id === placeId(id!, jobPart(g.job!))); return p ? at(p, Math.min(p.r, 20)) : null; }
     case 'picket': { const p = nearest(picketsBy(v, id!)); return p ? at(p, 26) : null; }
     case 'breach': return at(gapTo(v, id!), 24);
     case 'bring': { const from = n!.siege?.from ?? lineBefore(v, id!).find((o) => o.open && o.road)?.from ?? lineBefore(v, id!).find((o) => o.road)?.from ?? linksOf(FRONT_PLAN, id!).find((o) => isHeld(v, o.to))?.to, q = from && siegeSpot(FRONT_PLAN, id!, from); return q ? at(siegeHands(q), 5) : at(gapTo(v, id!), 24); }

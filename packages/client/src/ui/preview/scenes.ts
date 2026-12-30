@@ -3,6 +3,7 @@ import type { ClientEntity } from '../../contracts.ts';
 import type { Fake } from './fake.ts';
 import { FRONTIER_SCENES } from './frontierScenes.ts';
 import { FRONT_SCENES } from './frontScenes.ts';
+import { MAP_SCENES } from './mapScenes.ts';
 import { PARTY_SCENES } from './partyScenes.ts';
 import { LAND_SCENES } from './landScenes.ts';
 import { CRAFT_SCENES } from './craftScenes.ts';
@@ -38,6 +39,7 @@ export const SCENES: Record<string, Scene> = {
   ...GEAR_SCENES,
   ...CRAFT_SCENES,
   ...FRONT_SCENES,
+  ...MAP_SCENES,
   /** Nothing going on: how quiet is quiet? */
   idle: { freeze: 5200, run(f) {
     f.player('warrior', 1); f.state.self.combat = false; f.state.self.auto = false; f.state.self.res = 0;

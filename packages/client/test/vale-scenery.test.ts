@@ -25,6 +25,8 @@ function reach(g: THREE.BufferGeometry, from = 0.25, to = 1.5): { x: number; z: 
   for (let t = 0; t < idx.length; t += 3) {
     const v = [0, 1, 2].map((k) => idx[t + k]!), ys = v.map((i) => p.getY(i));
     if (Math.max(...ys) < from || Math.min(...ys) > to) continue;
+    // A tall post has its corners far over and under this height: there it is measured where it is cut through at the hip.
+    for (const [i, j] of [[v[0]!, v[1]!], [v[1]!, v[2]!], [v[2]!, v[0]!]] as const) { const a = p.getY(i) - 1, b = p.getY(j) - 1; if (a * b >= 0) continue; const f = a / (a - b), x = p.getX(i) + (p.getX(j) - p.getX(i)) * f, z = p.getZ(i) + (p.getZ(j) - p.getZ(i)) * f; out.x = Math.max(out.x, Math.abs(x)); out.z = Math.max(out.z, Math.abs(z)); out.r = Math.max(out.r, Math.hypot(x, z)); }
     for (const i of v) if (p.getY(i) >= -0.6 && p.getY(i) <= to + 1.2) { out.x = Math.max(out.x, Math.abs(p.getX(i))); out.z = Math.max(out.z, Math.abs(p.getZ(i))); out.r = Math.max(out.r, Math.hypot(p.getX(i), p.getZ(i))); }
   }
   return out;
@@ -51,8 +53,8 @@ describe('the building kit', () => {
     const AIRY: ReadonlySet<StructureKind> = new Set(['signpost', 'scarecrow', 'cocoon']);
     // A fallen roof lies around its chimney, knee high; one steps over it.
     const STREWN: ReadonlySet<StructureKind> = new Set(['chimney_stack']);
-    // Shafts, ropes, awnings, branches, roots and what lies about: one walks through, over or under them. The body itself is what stops one.
-    const TRAILING: ReadonlySet<StructureKind> = new Set(['vhar_stakes', 'field_barricade', 'field_stakes', 'field_half_palisade', 'field_stumps', 'unlit_tree', 'boring_bar', 'great_stump', 'barrel_stack', 'heart_oak', 'oak_tower', 'named_tree', 'long_table', 'bramble', 'dug_pit', 'fallen_oak', 'tithe_scale', 'tithe_desk', 'drawn_clamp', 'pay_wagon', 'cage_wagon', 'cut_face', 'stone_sled', 'web_veil', 'silk_shroud', 'ferry_post', 'hull_house', 'sash_mast', 'grave_light', 'war_table', 'drying_sail', 'topiary', 'ogre_table', 'hay_cover', 'harvest_wagon', 'mill_wheel', 'reed_bittern', 'sunk_coach', 'root_plate', 'sunk_house', 'lantern_tree', 'great_bell', 'sluice']);
+    // Shafts, ropes, awnings, branches, roots and what lies about: one walks through, over or under them. The body itself is what stops one. (One walks up the temple: server/test/frontReign.test.ts does.)
+    const TRAILING: ReadonlySet<StructureKind> = new Set(['vhar_temple', 'vhar_temple_cold', 'vhar_stakes', 'field_barricade', 'field_stakes', 'field_half_palisade', 'field_stumps', 'unlit_tree', 'boring_bar', 'great_stump', 'barrel_stack', 'heart_oak', 'oak_tower', 'named_tree', 'long_table', 'bramble', 'dug_pit', 'fallen_oak', 'tithe_scale', 'tithe_desk', 'drawn_clamp', 'pay_wagon', 'cage_wagon', 'cut_face', 'stone_sled', 'web_veil', 'silk_shroud', 'ferry_post', 'hull_house', 'sash_mast', 'grave_light', 'war_table', 'drying_sail', 'topiary', 'ogre_table', 'hay_cover', 'harvest_wagon', 'mill_wheel', 'reed_bittern', 'sunk_coach', 'root_plate', 'sunk_house', 'lantern_tree', 'great_bell', 'sluice']);
     for (const k of VALE_ONLY) {
       // The large things in the middles of places have a test of their own for this, limbs and all (wonder-models.test.ts).
       if (k in WONDER_KINDS) continue;

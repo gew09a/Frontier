@@ -44,7 +44,7 @@ export interface Soldier {
   /** Where he belongs, and which way he looks there; those with a wagon walk beside it. */
   post: { x: number; z: number; yaw: number }; route: readonly { x: number; z: number }[] | null; leg: number; rest: number;
   node: NodeId | null; convoy: number | null; aside: number; behind: number;
-  /** Marches with this player, by entity id (horn.ts). */ squad: number | null; /** Holds this picket. */ picket?: string;
+  /** Marches with this player, by entity id (horn.ts). */ squad: number | null; /** Holds this picket. */ picket?: string; /** Somebody who is walked somewhere (jobs/): he fights as they do, and goes where his post goes. */ job?: string;
   /** So much better than the camp's own is what he wears: health and blows alike. */ strong: number;
   /** He is speaking (ward.ts), and fights nobody who does not hold him. */ speaks?: boolean;
   foe: number | null; lookAt: number; strikeAt: number; side: number;

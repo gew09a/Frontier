@@ -8,6 +8,7 @@ import type { Lit } from '../kit/wonders/lit.ts';
 import { HOST_LIT } from '../kit/host/lit.ts';
 import { lights } from '../kit/ways/things.ts';
 import { NATIVE_LIT } from '../../frontline/nativeLit.ts';
+import { reignLights } from '../../frontline/reignPack.ts';
 import { lightUniforms } from './light.ts';
 import type { Thing } from './models.ts';
 import type { Lamp } from './ways.ts';
@@ -32,8 +33,8 @@ export const shineOf = (kind: string): { x: number; z: number; r: number } | nul
 /** `ash.inn_open` shines like an inn. */
 const litAs = (kind: string): (typeof LIT)[string] | undefined => { const own = kind.slice(kind.indexOf('.') + 1); return LIT[own] ?? (own.endsWith('_open') ? LIT[own.slice(0, -5)] : undefined); };
 /** A light of its own, that one sees at night from very far. */
-export const shines = (kind: string, look = 0): boolean => litAs(kind) !== undefined || wonderLights(kind, look).length > 0;
-const ONE: Lit[] = [], NONE: readonly Lit[] = [], litsOf = (kind: string, look: number): readonly Lit[] => { const l = litAs(kind); if (l) { ONE[0] = l; return ONE; } return kind.startsWith('wonders_') ? wonderLights(kind, look) : NONE; };
+export const shines = (kind: string, look = 0): boolean => litAs(kind) !== undefined || wonderLights(kind, look).length > 0 || reignLights(kind, look).length > 0;
+const ONE: Lit[] = [], NONE: readonly Lit[] = [], litsOf = (kind: string, look: number): readonly Lit[] => { const l = litAs(kind); if (l) { ONE[0] = l; return ONE; } return kind.startsWith('wonders_') ? wonderLights(kind, look) : /^(reign|vhar)_/.test(kind) ? reignLights(kind, look) : NONE; };
 const VERT = /* glsl */`
 attribute vec4 aLamp; // size, phase, warm 1 .. cold 0, strength
 uniform float uTime, uNight;

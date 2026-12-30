@@ -9,6 +9,7 @@ import type { GrowthKind } from '../continent/growth.ts';
 import { PLACE_FOOTPRINTS, type PlaceStructureKind } from '../continent/places.ts';
 import { HOST_FOOTPRINTS, type HostStructureKind } from '../war/hostKinds.ts';
 import { FRONT_FOOTPRINTS, type FrontStructureKind } from '../frontline/kinds.ts';
+import { STEPPED, steppedColliders } from '../frontline/stepped.ts';
 import { FIND_FOOTPRINTS, type FindStructureKind } from '../finds/footprints.ts';
 import { TOWN_FOOTPRINTS, type TownStructureKind } from '../town/kinds.ts';
 import { WONDER_FOOTPRINTS, type WonderStructureKind } from '../realm/wonders/kinds.ts';
@@ -331,6 +332,7 @@ export function structureColliders(list: readonly Structure[], rest?: (s: Struct
   for (const o of list) {
     const f = FOOTPRINTS[o.kind];
     if (f.k === 'none') continue;
+    if (o.kind in STEPPED) { out.push(...steppedColliders(o)); continue; }
     const share = rest ? topShare(o.kind) : undefined, by = share === undefined ? 0 : rest!(o), top = Math.abs(by) < 0.02 ? {} : { top: f.h * (f.k === 'circle' ? o.s : 1) * share! + by };
     if (f.k === 'circle') { out.push({ k: 'circle', x: o.x, z: o.z, r: f.r * o.s, h: f.h * o.s, tag: o.kind, ...top }); continue; }
     if (f.k === 'box') { out.push({ k: 'box', x: o.x, z: o.z, hx: f.hx * o.s, hz: f.hz, yaw: o.yaw, h: f.h, tag: o.kind, ...top }); continue; }

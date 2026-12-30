@@ -9,6 +9,7 @@ import { pitchCamp } from '../../packages/server/src/world/frontline/wild/camp.t
 import { interact } from '../../packages/server/src/world/interact.ts';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { findTale, isReady } from '../../packages/server/src/world/vale/tales.ts';
+import { canSee } from '../../packages/server/src/sim/combat/rules.ts';
 import { taleAction, talkTo } from '../../packages/server/src/world/vale/talk.ts';
 import { takeNode, type Errand } from './front.ts';
 import { EVERYDAY, playGreedy } from './greedy.ts';
@@ -17,7 +18,7 @@ import { EVERYDAY, playGreedy } from './greedy.ts';
  * The first evening of somebody new, alone and on foot, on the real Far Shore: he goes where the arrow goes, shoots goats, skins them, digs, makes a weapon and
  * two more things, stands by the lamp, climbs the hill, sleeps out, and goes for those who count us. When each page was handed in, how often he fell, and
  * what he wore in the end.
- *   WORLD=frontline npx tsx tests/bots/frontEvening.ts [warrior,mage,ranger] [seeds 1]        TRACE=1 step by step, START=7 from that page on, MOST=60 minutes
+ *   WORLD=frontline npx tsx tests/bots/frontEvening.ts [warrior,mage,ranger] [seeds 1]        TRACE=1 step by step, START=7 from that page on, MOST=60 minutes, SEED=2 only that one
  */
 const [classes = 'warrior,mage,ranger', seeds = '1'] = process.argv.slice(2);
 installRealLand();
@@ -53,12 +54,13 @@ function evening(times: string[]): { errand(by: Errand): boolean; done(): boolea
         if (process.env.TRACE && now > told + 60_000) { told = now; console.log(`      hunts: arrow ${JSON.stringify(where)}, beasts within 120 m: ${[...zone.enemies.values()].filter((e) => far(e.move) < 120).map((e) => `${e.def.id}${e.mild ? ' mild' : ''} ${e.state} ${Math.round(far(e.move))}`).join(', ')}, ${JSON.stringify(lead.messages.filter((m) => m.t === 'notice').slice(-2))}`); }
         const at = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.state !== 'evade' && ok(e) && far(e.move) < 70).sort((x, y) => far(x.move) - far(y.move))[0];
         if (!at) { if (where && far(where) > 8) go(lead, where); else lead.halt(); return true; }
-        prey = at.id; if (far(at.move) > (c === 'warrior' ? 2.6 : 20)) { go(lead, at.move); return true; }
+        // Behind a wall or a stack of logs: round it, as anybody would.
+        prey = at.id; if (far(at.move) > (c === 'warrior' ? 2.6 : 20) || (far(at.move) > 2.6 && !canSee(zone, p, at))) { go(lead, at.move); return true; }
         lead.halt(); lead.face(prey); playGreedy(a, lead, at, 1, EVERYDAY); return true;
       };
       const arrow = (): { x: number; z: number } | undefined => { const m = lead.messages.filter((q) => q.t === 'tales').at(-1); return m?.t === 'tales' ? m.log.find((o) => o.id === page.id)?.goals.find((o) => o.g === i) : undefined; };
       const dig = (id: string): boolean => {
-        const to = arrow(), n = [...CRAFT_NODES, ...nodesNear('continent', p.move.x, p.move.z, 130).filter((q) => q.tree)].filter((q) => q.material.id === id && isGrown(p.crafts, q.id, Date.now()) && (!to || Math.hypot(q.x - to.x, q.z - to.z) < 6)).sort((x, y) => far(x) - far(y))[0]; if (process.env.TRACE && n && n.id !== at) { at = n.id; tries = 0; console.log(`      ${(now / 60000).toFixed(1)} for ${id}: ${n.id} ${Math.round(far(n))} m off, has ${p.inv.goods[id] ?? 0}`); } if (!n) { lead.halt(); return true; }
+        const to = arrow(), n = [...CRAFT_NODES, ...nodesNear('continent', p.move.x, p.move.z, 250).filter((q) => q.tree)].filter((q) => q.material.id === id && isGrown(p.crafts, q.id, Date.now()) && (!to || Math.hypot(q.x - to.x, q.z - to.z) < 6)).sort((x, y) => far(x) - far(y))[0]; if (process.env.TRACE && n && n.id !== at) { at = n.id; tries = 0; console.log(`      ${(now / 60000).toFixed(1)} for ${id}: ${n.id} ${Math.round(far(n))} m off, has ${p.inv.goods[id] ?? 0}`); } if (!n) { if (to && far(to) > 5) go(lead, to); else lead.halt(); return true; }
         if (far(n) > (n.tree ? n.tree.r + 0.95 : 1.7)) { go(lead, n); return true; }
         if (!stand()) return true; const e = [...zone.npcs.values()].find((q) => q.craft?.node?.id === n.id); if (e) interact(zone, p, e.id, now); if (process.env.TRACE && ++tries === 12) console.log(`      ${n.id}: ${e ? `there, ${far(e.move).toFixed(1)} m` : 'NOT THERE'}, ${JSON.stringify(lead.messages.filter((m) => m.t === 'notice').slice(-2))}`); return wait(500);
       };
@@ -84,7 +86,7 @@ function evening(times: string[]): { errand(by: Errand): boolean; done(): boolea
     },
   };
 }
-for (const cls of classes.split(',')) for (let seed = 1; seed <= Number(seeds); seed++) {
+for (const cls of classes.split(',')) for (let seed = Number(process.env.SEED ?? 1); seed <= Number(process.env.SEED ?? seeds); seed++) {
   runs++; gone = 0; const times: string[] = [], e = evening(times), t = takeNode('1', { classes: [cls as ClassId], horns: 0 }, seed, { trace: !!process.env.TRACE, longestMin: Number(process.env.MOST ?? 240), ...e, every: Number(process.env.EVERY ?? 30_000) }), p = t.arena.players[0]!.p;
   console.log(`${cls} seed ${seed}: ${e.done() ? 'all nine' : `stuck at "${PAGES[times.length]?.name}"`} after ${t.minutes.toFixed(1)} min, ${t.deaths} deaths, power ${finePowerOf(p.inv.gear)}, lowest ${Math.round(t.lowest * 100)}%\n   ${t.marks.join('\n   ')}`);
 }

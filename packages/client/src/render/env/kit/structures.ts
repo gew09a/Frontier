@@ -50,6 +50,7 @@ import { PLACE_KIT } from './places/index.ts';
 import { WONDER_KIT, WONDER_PACKS, type WonderPackId } from './wonders/index.ts';
 import { HOST_KIT } from './host/index.ts';
 import { FRONT_KIT } from '../../frontline/kit.ts';
+import { REIGN_PACKS, type ReignPackId } from '../../frontline/reignPack.ts';
 import { eyes, hasEyes } from './eyes.ts';
 import { highHouse, highOf, laneArch, merchantHouse, merchantOf } from './town/high.ts';
 import { cornerFront, outerStair } from './town/corners.ts';
@@ -68,7 +69,7 @@ export interface KitEntry {
 }
 
 /** Things only the client distinguishes: a watchtower held by the enemy is not the same tower. */
-export type KitId = StructureKind | 'fresh_grave' | /** On doors and walls, laid flat against them. */ 'boarded' | 'hand_mark' | 'shields' | 'drowned_nave' | /** Houses one can walk into, and what is in them (vale/rooms.ts). */ OpenKitId | PackId | WonderPackId | 'ash_tower' | 'bush' | ScatterKind | DressKind | WarmKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel' | 'metro_town_hall' | 'metro_minster' | 'metro_great_tower' | 'metro_great_gate' | CityKitId | /** Everything small in a town, in one box (town/bits.ts). */ 'town_bits';
+export type KitId = StructureKind | 'fresh_grave' | /** On doors and walls, laid flat against them. */ 'boarded' | 'hand_mark' | 'shields' | 'drowned_nave' | /** Houses one can walk into, and what is in them (vale/rooms.ts). */ OpenKitId | PackId | WonderPackId | ReignPackId | 'ash_tower' | 'bush' | ScatterKind | DressKind | WarmKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel' | 'metro_town_hall' | 'metro_minster' | 'metro_great_tower' | 'metro_great_gate' | CityKitId | /** Everything small in a town, in one box (town/bits.ts). */ 'town_bits';
 export type OpenKitId = /** Over a brook, in a lane or a track. */ 'lane_bridge' | /** Hung up, never in anybody's way. */ 'bunting' | 'crook_light' | 'washing' | 'tree_lights' | 'shop_sign' | 'ivy' | 'planter' | 'rosette' | 'thorn_hall' | 'red_tower' | 'thorn_hall_in' | 'stook' | 'crop_row' | 'grain' | 'gallery_frame' | 'rails' | 'gallery_vault' | 'cottage_open' | 'cottage_room' | 'inn_open' | 'inn_room' | 'barn_open' | 'barn_room' | 'mill' | 'mill_room' | 'lodge_open' | 'lodge_room' | 'crypt_open' | 'crypt_room' | 'chapel_open' | 'chapel_room' | 'longhouse_open' | 'longhouse_room' | 'mage_base' | 'mage_top' | 'mage_room' | `${Shut}_open` | `${Shut}_room` | /** A storehouse with loom and workbench: beyond Briarvale. */ 'storehouse_work';
 /** Houses of a town, which one can walk into wherever they stand. */
 type Shut = 'townhouse' | 'fine_house' | 'smithy' | 'store' | 'armory' | 'guildhall' | 'storehouse' | 'warehouse' | 'stables' | 'watch_house' | 'harbour_house';
@@ -140,7 +141,7 @@ const BUSHES: readonly Leaves[] = [BEECH, RUSSET, HEMLOCK, ['#4c3a47', '#725868'
 
 const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
   // What grows on the continent, and the small things that lie about there.
-  ...GROWTH_KIT, ...DRESS_KIT, ...WARM_KIT, ...PLACE_KIT, ...WONDER_KIT, ...WONDER_PACKS, ...HOST_KIT, ...FRONT_KIT, ...FIND_KIT,
+  ...GROWTH_KIT, ...DRESS_KIT, ...WARM_KIT, ...PLACE_KIT, ...WONDER_KIT, ...WONDER_PACKS, ...HOST_KIT, ...FRONT_KIT, ...REIGN_PACKS, ...FIND_KIT,
   ...(Object.fromEntries((Object.keys(BITS) as BitKind[]).map((k) => [k, many(BITS[k][0], BITS[k][1])])) as Record<BitKind, KitEntry>), town_bits: many(BIT_LOOKS, (i, d) => based(bitKind(i), townBit(i, d), d === 1)),
   gable_house: many(8, gableHouse, (v) => smoke(v % 2 ? -1.5 : 1.5, (v % 3 === 1 ? 7.1 : 4.7) + 3.7, -2.2, 0.5, 0.25)), byre: many(3, byre), tithe_barn: one(titheBarn), tolbooth: one(tolbooth), town_hall: one(townHall), minster: one(minster), great_tower: one(greatTower), great_gate: one(greatGate), merchant_house: many(4, merchantHouse, (v) => smoke(v % 2 ? -1.55 : 1.55, merchantOf(v) + 4.7 + (v % 3) * 0.3, -1.9, 0.5, 0.3)), high_house: many(8, highHouse, (v) => smoke(v % 2 ? -1.55 : 1.55, highOf(v) + 4.7 + (v % 3) * 0.3, -1.9, 0.5, 0.3)), corner_front: many(6, cornerFront), outer_stair: many(4, outerStair), lane_arch: many(3, laneArch),
   ...VALE_KIT, ...OPEN_KIT, ...PACK_KIT, fresh_grave: many(3, freshGrave), boarded: many(2, boarded), hand_mark: many(3, handMark), shields: many(3, shields), drowned_nave: one(drownedNave),
@@ -206,7 +207,7 @@ export const KIT: Readonly<Record<KitId, KitEntry>> = twice(other({ ...BASE, ...
 /** Kinds that never stand on the old frontier. */
 const VALE_ONLY: ReadonlySet<string> = new Set<KitId>([...(Object.keys(VALE_KIT) as KitId[]), ...(Object.keys(OPEN_KIT) as KitId[]), ...(Object.keys(PACK_KIT) as KitId[]), 'fresh_grave', 'shields', 'drowned_nave', 'gibbet', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', ...(Object.keys(DRESS_KIT) as KitId[]), ...(Object.keys(PLACE_KIT) as KitId[]), ...(Object.keys(HOST_KIT) as KitId[]), ...(Object.keys(FRONT_KIT) as KitId[]), ...(Object.keys(FIND_KIT) as KitId[]), ...(Object.keys(BITS) as KitId[]), 'town_bits', 'gable_house', 'high_house', 'byre', 'tithe_barn', 'tolbooth', 'corner_front', 'outer_stair', 'lane_arch']);
 /** Everything the frontier may need, wrecks aside. Briarvale names its own kinds. */
-export const FRONTIER_KINDS: readonly KitId[] = (Object.keys(BASE) as KitId[]).filter((k) => !VALE_ONLY.has(k) && !isGrowth(k) && !(k in WONDER_KIT) && !(k in WONDER_PACKS));
+export const FRONTIER_KINDS: readonly KitId[] = (Object.keys(BASE) as KitId[]).filter((k) => !VALE_ONLY.has(k) && !isGrowth(k) && !(k in WONDER_KIT) && !(k in WONDER_PACKS) && !(k in REIGN_PACKS));
 
 /** Kinds a siege can visibly hurt. Waystone and storehouse always stand: respawn and quests depend on them. */
 const HURT: ReadonlySet<StructureKind> = new Set(['cottage', 'longhouse', 'smithy', 'market', 'chapel', 'townhouse', 'guildhall', 'windmill', 'field', 'well', 'palisade', 'palisade_gate', 'stone_wall', 'stone_gate', 'watchtower', 'round_tower', 'keep', 'grand_spire', 'statue', 'banner']);

@@ -48,6 +48,7 @@ const ABILITY_LOOKS: Readonly<Record<string, AbilityDef>> = { ...ENEMY_ABILITIES
 const TOOL_FOR: Readonly<Record<string, string>> = {
   use_gather_metal: 'mainhand/tool_pick/iron', use_gather_timber: 'mainhand/tool_hatchet/iron', use_gather_fibre: 'mainhand/tool_hook/iron', use_gather_herb: 'mainhand/tool_hook/iron', use_gather_hide: 'mainhand/tool_knife/iron',
   use_craft_smith: 'mainhand/tool_hammer/iron', use_craft_leatherworker: 'mainhand/tool_awl/walnut', use_craft_weaver: 'mainhand/tool_awl/walnut', use_craft_woodwright: 'mainhand/tool_knife/iron', use_craft_apothecary: 'mainhand/tool_knife/iron',
+  use_job_burn: 'mainhand/tool_torch/walnut', use_job_light: 'mainhand/tool_torch/walnut', use_job_untie: 'mainhand/tool_knife/iron',
 };
 const TOOL_STAYS_MS = 700;
 
