@@ -39,12 +39,13 @@ export const ZONED = chosen !== null;
 export const USED = ZONED && !PLAIN;
 
 export const zoneUniforms = {
-  uEarth: { value: new THREE.Vector4(1, 1, 1, 0) }, uLeafy: { value: new THREE.Vector4(1, 1, 1, 0) }, /** How light pale earth stays, and pale leaves. */ uLight: { value: new THREE.Vector2(1, 1) }, uUsed: { value: 0 },
+  uEarth: { value: new THREE.Vector4(1, 1, 1, 0) }, uLeafy: { value: new THREE.Vector4(1, 1, 1, 0) }, /** In the place of `uEarth` for what grows on the ground: dry grass is straw and not soil. */ uStraw: { value: new THREE.Vector4(1, 1, 1, 0) }, /** How light pale earth stays, and pale leaves. */ uLight: { value: new THREE.Vector2(1, 1) }, uUsed: { value: 0 },
   uZoneShade: { value: new THREE.Vector4() }, uZoneBounce: { value: new THREE.Vector4() }, uZoneEdge: { value: new THREE.Vector4() },
 };
 const c = new THREE.Color(), grey = (r: number, g: number, b: number): number => 0.30 * r + 0.56 * g + 0.14 * b;
 export function setZone(z: ZoneLook): void {
   for (const [u, [hex, much]] of [[zoneUniforms.uEarth, z.earth], [zoneUniforms.uLeafy, z.leaf]] as const) { c.set(hex); const g = grey(c.r, c.g, c.b); u.value.set(c.r / g, c.g / g, c.b / g, much); }
+  c.set('#86713f'); { const g = grey(c.r, c.g, c.b); zoneUniforms.uStraw.value.set(c.r / g, c.g / g, c.b / g, z.earth[1] * 0.85); }
   zoneUniforms.uLight.value.set(z.earth[2], z.leaf[2]); zoneUniforms.uUsed.value = z.wear;
   for (const [u, [hex, much], even] of [[zoneUniforms.uZoneShade, z.shade, true], [zoneUniforms.uZoneBounce, z.bounce, false], [zoneUniforms.uZoneEdge, z.edge, false]] as const) { c.set(hex); const l = even ? grey(c.r, c.g, c.b) : 1; u.value.set(c.r / l, c.g / l, c.b / l, much); }
 }
@@ -93,5 +94,5 @@ export const ZONE_LIGHT_GLSL = /* glsl */`
 export const DEAD_GLSL = /* glsl */`
 uniform float uUsed;
 float deadGrass( float n, float wide, float tuft, float near ) { return uUsed * smoothstep( 0.45, 0.70, n * 0.42 + wide * 0.20 + tuft * 0.38 + 0.10 * near ); }
-const vec3 STRAW = vec3( 1.30, 1.06, 0.48 );
+const vec3 STRAW = vec3( 1.17, 1.12, 0.38 );
 `;
