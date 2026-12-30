@@ -38,7 +38,7 @@ const askedBy = (p: PlayerEntity, w: Wish): { id: string; i: number } | null => 
 /** Null: it can be done. Otherwise what to tell them. */
 function against(p: PlayerEntity, w: Wish, trade: TradeId, plain = false): string | null {
   const pat = patternOf(w.pattern), m = materialOf(w.of);
-  if (plain && m && m.needs > BENCH_NEEDS) return `${m.name} takes more than a bench under a tent. Somebody has to build a workshop first.`;
+  if (plain && m && m.needs > BENCH_NEEDS) return `You need a workshop to craft with ${m.name}.`;
   if (!pat || !m || pat.trade !== trade) return 'Nobody here knows how that is made.';
   if (w.tale !== undefined && !askedBy(p, w)) return 'Nobody is waiting for that any more.';
   const why = craftProblem({ pattern: w.pattern, of: w.of, cut: w.cut, crafts: p.crafts, goods: p.inv.goods, coins: w.tale === undefined ? p.inv.coins : Infinity, room: w.tale === undefined ? INVENTORY_SIZE - p.inv.bag.length : 1 });

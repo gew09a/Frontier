@@ -12,7 +12,7 @@ import type { Drag } from './drag.ts';
 import { createItemCell, type ItemCell } from './items.ts';
 
 const LEFT: readonly GearSlot[] = ['head', 'neck', 'shoulders', 'back', 'chest', 'wrists', 'hands'], RIGHT: readonly GearSlot[] = ['waist', 'legs', 'feet', 'finger1', 'finger2', 'trinket1', 'trinket2'], BELOW: readonly GearSlot[] = ['mainhand', 'offhand'];
-const ROLE_WHY: Readonly<Record<GearRole, string>> = { damage: 'The green arrows look for what makes you hit harder.', tank: 'The green arrows look for what keeps you standing.', heal: 'The green arrows look for what makes you mend better.' };
+const ROLE_WHY: Readonly<Record<GearRole, string>> = { damage: 'The green arrows show items that increase your damage.', tank: 'The green arrows show items that help you survive.', heal: 'The green arrows show items that improve your healing.' };
 /** Radians per pixel. */
 const TURN = 0.012;
 
@@ -24,11 +24,11 @@ export function createCharacterWindow(ui: Ui, drag: Drag): Part {
   const who = div('who', win.body), emblem = div('who__emblem ic', who), whoText = div('who__text', who);
   const name = textOf(div('who__name', whoText)), role = textOf(div('who__role', whoText));
   const wish = div('who__wish', who);
-  div('', wish, 'I look for');
+  div('', wish, 'Show upgrades for');
   const roles = div('stats__roles', wish);
   const ilvl = div('who__ilvl', who), ilvlText = textOf(div('who__ilvln', ilvl));
   div('', ilvl, AT_HOME ? 'item level' : 'power');
-  ui.tips.attach(ilvl, (into) => { tipTitle(into, AT_HOME ? 'Average item level' : 'Your power'); tipText(into, AT_HOME ? 'Over all sixteen places. An empty one counts as nothing.' : `It is what you wear, all sixteen places together: 100 is what the camp hands out, 170 the best there is. For every 10 of power an enemy has more than you, you do ${GAP.per10 * 100}% less to him and he does ${GAP.per10 * 100}% more to you. Make better gear at the bench.`); return true; }, 'right');
+  ui.tips.attach(ilvl, (into) => { tipTitle(into, AT_HOME ? 'Average item level' : 'Your power'); tipText(into, AT_HOME ? 'Average of all sixteen slots. Empty slots count as zero.' : `The average power of all sixteen gear slots. Basic gear has 100 power, the best gear has 170. For every 10 power an enemy has more than you, you deal ${GAP.per10 * 100}% less damage to it and it deals ${GAP.per10 * 100}% more damage to you. Craft better gear at a bench to increase it.`); return true; }, 'right');
 
   // ── The figure, with everything it wears around it ──
   const main = div('sheet', win.body), doll = div('doll', main);
@@ -84,14 +84,14 @@ export function createCharacterWindow(ui: Ui, drag: Drag): Part {
   const total = (k: StatId): number => Math.round(state.inv?.total[k] ?? 0);
   const fromGear = (k: StatId) => (): string => {
     const n = total(k);
-    return n === 0 ? 'None of it comes from your gear.' : isRating(k) ? `Your gear has ${n}. ${AT_HOME ? 'The higher your level' : 'The more power you have'}, the more it takes for the same share. No more than ${share(STAT_CAP[k])} counts.` : `${amount(n)} of it comes from your gear.`;
+    return n === 0 ? 'Your gear gives no bonus to this.' : isRating(k) ? `Your gear has ${n}. ${AT_HOME ? 'The higher your level' : 'The more power you have'}, the more it takes for the same share. No more than ${share(STAT_CAP[k])} counts.` : `${amount(n)} of it comes from your gear.`;
   };
   const group = (text: string): HTMLElement => div('stats__h', stats, text);
-  group('To stand');
+  group('Defense');
   const hp = stat('hp', fromGear('hp')), armor = stat('armor', fromGear('armor')), guard = stat('guard', fromGear('guard'));
-  group('To strike');
+  group('Damage');
   const power = stat('power', fromGear('power')), crit = stat('crit', fromGear('crit')), haste = stat('haste', fromGear('haste'));
-  const mending = group('To mend');
+  const mending = group('Healing');
   const spirit = stat('spirit', fromGear('spirit'));
 
   const buttons = new Map<GearRole, HTMLButtonElement>();

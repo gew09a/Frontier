@@ -139,15 +139,15 @@ export function createTalentWindow(ui: Ui): Part {
     if (firsts && tab) {
       const did = state.self?.did;
       board.hidden = page === 'firsts'; firsts.hidden = page === 'trees'; foot.hidden = page === 'firsts';
-      tab.textContent = page === 'firsts' ? 'To the talents' : `What is worth a point: ${pointsWords(did)}`;
+      tab.textContent = page === 'firsts' ? 'Show talents' : `Show achievements: ${pointsWords(did)}`;
       if (page === 'firsts' && drawnDid !== did) { const at = firsts.scrollTop; drawnDid = did; drawFirsts(firsts, did); firsts.scrollTop = at; }
     }
     const n = pointsLeft(level, draft), changed = !sameTalents(draft, learned), atTrainer = state.trainer !== null, any = Object.keys(learned).length > 0;
     leftN(String(Math.max(0, n)));
-    leftT(level < FIRST_TALENT_LEVEL ? (AT_HOME ? `The first point comes at level ${FIRST_TALENT_LEVEL}` : 'points yet') : n === 1 ? 'point to spend' : 'points to spend');
+    leftT(level < FIRST_TALENT_LEVEL ? (AT_HOME ? `The first point comes at level ${FIRST_TALENT_LEVEL}` : 'points') : n === 1 ? 'point to spend' : 'points to spend');
     left.classList.toggle('is-none', n <= 0);
     const main = trees.map((t) => ({ t, n: pointsIn(t.def, draft) })).sort((a, b) => b.n - a.n)[0]!;
-    blurb(main.n > 0 ? main.t.def.blurb : 'Three ways to go. The further down a tree, the more it changes what you do.');
+    blurb(main.n > 0 ? main.t.def.blurb : 'Choose from three talent trees. The talents farther down are the strongest.');
     for (const t of trees) {
       const own = pointsIn(t.def, draft);
       t.spent(String(own));
@@ -164,14 +164,14 @@ export function createTalentWindow(ui: Ui): Part {
     }
     learnShown(changed && !asking);
     undoShown(changed || asking);
-    undo.textContent = asking ? 'Keep them' : 'Undo';
+    undo.textContent = asking ? 'Keep talents' : 'Undo';
     forgetShown(any && atTrainer && !changed);
     costShown(any && !changed);
     cost.set(respecCost(level));
-    forget.textContent = asking ? 'Forget everything' : 'Forget them all';
+    forget.textContent = asking ? 'Reset talents' : 'Reset talents';
     forget.classList.toggle('btn--bad', asking);
     forget.classList.toggle('btn--plain', !asking);
-    note(!AT_HOME ? (asking ? 'All points come back, all of this is gone. Out of a fight you may change your mind as often as you like.' : changed ? 'Nothing is learned until you say so.' : '') : asking ? `All points come back, all of this is gone. That costs ${coinText(respecCost(level))}.` : changed ? 'Nothing is learned until you say so.' : any ? (atTrainer ? 'Your trainer can make you forget, for' : 'Only your trainer can make you forget, for') : '');
+    note(!AT_HOME ? (asking ? 'This resets all of your talents and returns the points. You can do this as often as you like outside of combat.' : changed ? 'Press Learn to confirm your changes.' : '') : asking ? `This resets all of your talents and returns the points. It costs ${coinText(respecCost(level))}.` : changed ? 'Press Learn to confirm your changes.' : any ? (atTrainer ? 'Your trainer can make you forget, for' : 'Only your trainer can make you forget, for') : '');
   };
 
   ui.on('local:build', () => { dirty = true; });
