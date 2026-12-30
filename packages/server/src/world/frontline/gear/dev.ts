@@ -16,6 +16,7 @@ import { learnMark } from './marks.ts';
 import { setMastery } from './mastery.ts';
 import { writeWear } from './wear.ts';
 import { oldOnesNow } from './wild.ts';
+import { devJob } from '../jobs/dev.ts';
 import { drawGuest, pitchCamp } from '../wild/camp.ts';
 import { delveAt, heartOf } from '../wild/delves.ts';
 import { greatNow, wakeGreat } from '../wild/great.ts';
@@ -70,6 +71,7 @@ export function frontGear(zone: Zone, p: PlayerEntity, c: Extract<GearDevCommand
       const i = (c.n - 1) % 10, at = delveAt(i), mid = heartOf(i); if (!at || !mid) return 'There is no such cave.';
       setOut(zone, { player: p, to: zone.def.id, at: c.n > 10 ? { ...mid, yaw: 0 } : at }); return at.name;
     }
+    case 'job': return devJob(zone, p, c.n);
     case 'chorus': return tryChorus(zone, p, Math.min(4, c.n ?? 1));
     case 'marks': {
       const n = Math.max(1, c.n ?? 3);
