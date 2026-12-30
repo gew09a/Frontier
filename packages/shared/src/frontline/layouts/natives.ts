@@ -49,7 +49,7 @@ function part(s: Desk, k: number, i: number, ring: Ring): void {
   const yaw = atan2(o.x - ring.mid.x, o.z - ring.mid.z), at = { ...o, yaw }, here = (v: View): boolean => !swept(v) && v.parts > i && !v.fallen.has(k), was = (burnt: StructureKind | null): When => (v) => (swept(v) || v.parts <= i ? false : v.fallen.has(k) ? burnt ?? false : true);
   s.set('campfire', o, 0, was('char_ring'), 1.15); s.things.push({ it: { key: `camp.${k}`, kind: 'fire', of: 'them', ...at }, when: here });
   for (let t = 0; t < 4; t++) { const b = yaw + Math.PI + (t - 1.5) * 0.78, q = round(o, b, 6.6); s.set(t % 2 ? 'war_tent' : 'host_tent', q, b + Math.PI, was('host_tent_burnt'), t % 2 ? 1.05 : 0.92); }
-  for (const e of [-1, 0, 1]) s.set(i % 2 ? 'spike_wall' : 'host_stakes', by(at, e * 5.6, 9.2 - Math.abs(e) * 1.4), yaw + e * 0.3, was(e ? null : 'host_palisade_burnt')); s.set(hasEngine(i) ? 'host_engine' : 'host_tower', by(at, 6.6, 3), yaw, was(hasEngine(i) ? 'host_engine_burnt' : 'host_tower_burnt'), 0.95);
+  for (const e of [-1, 0, 1]) s.set(i % 2 ? 'field_half_palisade' : 'field_stakes', by(at, e * 5.6, 9.2 - Math.abs(e) * 1.4), yaw + e * 0.3, was(e ? null : 'host_palisade_burnt')); s.set(hasEngine(i) ? 'host_engine' : 'field_lookout', by(at, 6.6, 3), yaw, was(hasEngine(i) ? 'host_engine_burnt' : 'host_tower_burnt'), 0.95);
   s.set('war_banner', by(at, -3.6, 5.4), yaw, was(null), 1.2); s.set(i % 3 ? 'host_rack' : 'host_dump', by(at, -7.2, 1.6), yaw + 1.3, was(null)); s.clears.push({ it: { ...o, r: 12 }, when: (v) => v.parts > i }); s.yards.push({ it: { ...o, r: 8.5, grade: 0.4 }, when: (v) => v.parts > i });
 }
 
@@ -118,7 +118,7 @@ export function* natives(s: Desk, ring: Ring): Generator<void, Natives> {
   // ── What war makes of it ──────────────────────────────────────────────────────
   // Warned: whatever has wheels or legs is dragged beside the road, never onto it: somebody has to get home.
   s.part('barricades'); ring.gates.forEach((g, i) => {
-    for (const k of [-1, 1]) { s.put('barricade', by(g, k * 5.6, 5.5), g.yaw + k * 0.3, from(1)); s.put(k > 0 ? 'cart' : 'shield_rail', by(g, k * 8.2, 2.6), g.yaw + k * 0.5, from(1)); s.put('host_stakes', by(g, k * 6, 10), g.yaw + k * 0.25, from(2)); s.put('host_stakes', by(g, k * 10.4, 8), g.yaw + k * 0.5, from(3)); s.put('vhar_post', by(g, k * 5.8, -2.4), g.yaw, (v) => enemys(v) && v.ready < def.wall.gates, 1.1); s.put('ember_brazier', by(g, k * 5, -5.4), 0, from(1)); }
+    for (const k of [-1, 1]) { s.put('field_barricade', by(g, k * 5.6, 5.5), g.yaw + k * 0.3, from(1)); s.put(k > 0 ? 'cart' : 'shield_rail', by(g, k * 8.2, 2.6), g.yaw + k * 0.5, from(1)); s.put('field_stakes', by(g, k * 6, 10), g.yaw + k * 0.25, from(2)); s.put('field_stakes', by(g, k * 10.4, 8), g.yaw + k * 0.5, from(3)); s.put('vhar_post', by(g, k * 5.8, -2.4), g.yaw, (v) => enemys(v) && v.ready < def.wall.gates, 1.1); s.put('ember_brazier', by(g, k * 5, -5.4), 0, from(1)); }
     foe(`watch.${i}`, 'foot', by(g, 2.4, 2.5), g.yaw, { roam: 1.2, steps: [0, 3], pair: 10 + i }); if (i === 0) foe('watch.also', 'shot', by(g, -2.4, 2), g.yaw, { roam: 1.2, steps: [0, 3], pair: 10 });
     if (i > 0) foe(`militia.${i}.0`, 'levy', by(g, -2.4, 2.4), g.yaw, { roam: 1.5, steps: [1, 1], pair: 10 + i }); foe(`gate.${i}`, 'shot', by(g, i ? -2.4 : 0.4, 0.6), g.yaw, { roam: 1.2, steps: [2, 3], pair: 10 + i }); foe(`gate.${i}.heavy`, 'heavy', by(g, 0, 7), g.yaw, { roam: 1, steps: [3, 3], pair: 10 + i });
   });
@@ -151,7 +151,7 @@ export function* natives(s: Desk, ring: Ring): Generator<void, Natives> {
   function outworks(): void {
     s.part('outworks'); const on: When = wall.stays ? (v) => !v.ours || v.wall === 0 : (v) => !swept(v), g = ring.gates[mainGate(n, ring.gates)]; const dug: Box[] = [];
     // One length beside the other: only where something stands, a road comes through or water lies does the ditch end.
-    for (const q of ring.pieces) { const p = by(q, 0, 6.4), f = sizeOf('vhar_stakes', q.s), b: Box = { x: p.x, z: p.z, yaw: q.yaw, ...f }; if (contRoadDistance(p.x, p.z) < 4 || depthAt(p.x, p.z) > 0.25 || ring.gates.some((o) => far(o, p) < 10) || s.boxes.some((o) => Math.abs(o.x - b.x) < 16 && Math.abs(o.z - b.z) < 16 && touch(o, b, 0.2))) continue; s.set('vhar_stakes', p, q.yaw, on, q.s * 1.06); dug.push(b); } s.boxes.push(...dug); stands.push(...dug);
+    for (const q of ring.pieces) { const p = by(q, 0, 6.4), f = sizeOf('field_stakes', q.s), b: Box = { x: p.x, z: p.z, yaw: q.yaw, ...f }; if (contRoadDistance(p.x, p.z) < 4 || depthAt(p.x, p.z) > 0.25 || ring.gates.some((o) => far(o, p) < 10) || s.boxes.some((o) => Math.abs(o.x - b.x) < 16 && Math.abs(o.z - b.z) < 16 && touch(o, b, 0.2))) continue; s.set('field_stakes', p, q.yaw, on, q.s * 1.06); dug.push(b); } s.boxes.push(...dug); stands.push(...dug);
     // Seen from the next place: whoever comes knows whose gate it is.
     for (const o of ring.gates) for (const e of [-1, 1]) s.put('war_banner', by(o, e * 6.7, 2.3), o.yaw, on, 1.35);
     if (!g || !town) return; let o: Pt & { yaw: number } = { ...by(g, 0, 19), yaw: g.yaw }, least = Infinity;
@@ -160,7 +160,7 @@ export function* natives(s: Desk, ring: Ring): Generator<void, Natives> {
     const f = sizeOf(wall.gate); if ([-1, 1].some((e) => { const p = by(o, e * f.hx * 0.72, 0); return contRoadDistance(p.x, p.z) < 0.7 || depthAt(p.x, p.z) > 0.2; })) return; s.set(wall.gate, o, o.yaw, on); s.keep(o.x, o.z, 5.6, 2.4, o.yaw);
     for (const e of [-1, 1]) {
       const a = by(g, e * 8.5, 1.2), b = by(o, e * 7.6, -0.4), L = far(a, b), m = Math.max(2, Math.round(L / 4.85)); for (let i = 0; i < m; i++) { const t = (i + 0.5) / m, p = { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }, yaw = atan2(b.z - a.z, -(b.x - a.x)) + (e > 0 ? Math.PI : 0); if ([-2.4, 0, 2.4].every((r) => { const q = by({ ...p, yaw }, r, 0); return contRoadDistance(q.x, q.z) > 1.4; })) s.set(wall.kind, p, yaw, on, Math.min(1.15, (L / m) * 0.206)); }
-      s.put(wall.tower, by(o, e * 9.4, -3), o.yaw, on); s.put('war_banner', by(o, e * 6.6, 3.2), o.yaw, on, 1.2); s.put('vhar_stakes', by(o, e * 10.5, 5.5), o.yaw, on); s.put('ember_brazier', by(o, e * 5.4, -9), 0, on);
+      s.put(wall.tower, by(o, e * 9.4, -3), o.yaw, on); s.put('war_banner', by(o, e * 6.6, 3.2), o.yaw, on, 1.2); s.put('field_stakes', by(o, e * 10.5, 5.5), o.yaw, on); s.put('ember_brazier', by(o, e * 5.4, -9), 0, on);
     }
   }
 
@@ -173,7 +173,7 @@ export function* natives(s: Desk, ring: Ring): Generator<void, Natives> {
     // Where so many live nothing grows any more, but for a corner here and there.
     if (Q_!.core) { s.part('trampled'); const R = Q_!.core.R * Q_!.core.rows, seat = lobes.at(-1)!, W = Math.max(R, far(seat, n) + seat.r); for (let z = -W; z <= W; z += 6.6) for (let x = -W; x <= W; x += 7.4) { const p = { x: n.x + x + s.dice(-1.4, 1.4) + (Math.round(z / 6.6) % 2 ? 3.7 : 0), z: n.z + z + s.dice(-1.4, 1.4) }, r = s.dice(5, 6.6), grade = s.dice(0.32, 0.37); if ((far(p, n) < R || far(p, seat) < seat.r) && inside(ring.line, p.x, p.z) && s.rng() > 0.05) s.yards.push({ it: { ...p, r, grade }, when: () => true }); } }
     // Between the quarters. Our wagons take it along for firewood; until then it stands, but where it has burnt.
-    s.part('borders'); borders.forEach((q, i) => s.set(q.kind === 'vhar_fence' && i % 7 === 3 ? 'vhar_hide' : q.kind, q, q.yaw, (v) => !swept(v) && (v.fire < 2 || i % 3 > 0 || /gate$/.test(q.kind)), q.s)); towers.forEach((q, i) => s.set(town ? 'vhar_tower' : 'host_tower', q, q.yaw, till(() => true, i % 2 ? 'host_tower_burnt' : null)));
+    s.part('borders'); borders.forEach((q, i) => s.set(q.kind === 'vhar_fence' && i % 7 === 3 ? 'vhar_hide' : q.kind, q, q.yaw, (v) => !swept(v) && (v.fire < 2 || i % 3 > 0 || /gate$/.test(q.kind)), q.s)); towers.forEach((q, i) => s.set(town ? 'old_tower' : 'field_lookout', q, q.yaw, till(() => true, i % 2 ? 'host_tower_burnt' : null)));
     grounds.forEach((g, i) => {
       s.part(`ground:${i}`); const own: Box[] = [], add = (kind: StructureKind, r: number, a: number, y = 0, size = 1, when: When = here): void => { const p = by(g, r, a), f = sizeOf(kind, size); if (contRoadDistance(p.x, p.z) < Math.max(f.hx, f.hz) + 1.7) return; s.set(kind, p, g.yaw + y, when, size); own.push({ x: p.x, z: p.z, yaw: g.yaw + y, ...f }); }, R = g.r;
       if (g.kind === 'fire') { add('campfire', 0, 0, 0, 1.1); add('log_pile', 0, -R * 0.86, 0.1); add(i % 2 ? 'vhar_hide' : 'loot_pile', R * 0.8, -R * 0.45, 0.9); }

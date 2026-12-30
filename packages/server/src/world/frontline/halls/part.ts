@@ -119,7 +119,7 @@ export const hallsOfTheShore: FrontPart = {
   use(zone, p, e) {
     const h = hallsIn(zone), hall = h?.doors.get(e.id);
     if (!h || !hall) return false;
-    if (p.self.combat) p.outbox.push({ t: 'notice', kind: 'error', text: 'Not with them on your heels.' }); else { const to = insideFor(h, hall, p); if (isDungeon(to) && DUNGEONS[to]) setOut(zone, { player: p, to, at: null }); }
+    if (p.self.combat) p.outbox.push({ t: 'notice', kind: 'error', text: 'You can\'t do that in combat.' }); else { const to = insideFor(h, hall, p); if (isDungeon(to) && DUNGEONS[to]) setOut(zone, { player: p, to, at: null }); }
     return true;
   },
 };

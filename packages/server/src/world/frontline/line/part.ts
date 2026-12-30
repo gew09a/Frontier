@@ -64,14 +64,14 @@ const fires = new WeakMap<NpcEntity, StretchId>();
 function figuresIn(f: FrontWar, s: Stretch, cx: number, cz: number, out: CellFigure[]): void {
   const v = viewOf(f, s), q = f.war.line?.stretches[s.id]; if (!v || v.look !== 'open' || q?.openUntil == null) return;
   const { gate: g } = worksOf(s, v.held), x = g.x + Math.cos(g.yaw) * 5.6 + Math.sin(g.yaw) * 1.9, z = g.z - Math.sin(g.yaw) * 5.6 + Math.cos(g.yaw) * 1.9; if (Math.floor(x / CELL_M) !== cx || Math.floor(z / CELL_M) !== cz) return;
-  out.push({ key: `${s.id}/burn`, make: (zone) => { const e = createNpc(zone.nextId(), 'thing', 'Works of the Vhar', null, x, z, g.yaw, zone.collision, { body: 'find' }); e.kind = 'object'; e.wire.k = 'object'; fires.set(e, s.id); return e; } });
+  out.push({ key: `${s.id}/burn`, make: (zone) => { const e = createNpc(zone.nextId(), 'thing', 'Vhar Barricade', null, x, z, g.yaw, zone.collision, { body: 'find' }); e.kind = 'object'; e.wire.k = 'object'; fires.set(e, s.id); return e; } });
 }
-const BURN: Readonly<Record<string, string | number | boolean | null>> = { ...({ use: 'work', usable: true, ms: WORLD_ABILITIES.use_front_burn.castMs, quest: null, mark: null, prompt: 'Set fire to the works' } satisfies InteractMeta), ghost: true };
+const BURN: Readonly<Record<string, string | number | boolean | null>> = { ...({ use: 'work', usable: true, ms: WORLD_ABILITIES.use_front_burn.castMs, quest: null, mark: null, prompt: 'Set fire to the barricade' } satisfies InteractMeta), ghost: true };
 /** It takes them three times as long to come back to ashes. */
 function setFire(f: FrontWar, id: StretchId, p: PlayerEntity): boolean {
   const s = stretchOf(f.plan, id), l = f.war.line; if (!s || !l) return false; const line = burn(l, id, f.war.now); if (line === l) return false;
   f.war = { ...f.war, line }; mine.get(f.zone)!.stepAt = 0; lendHand(f, `line:${id}`, [p]); f.saveAt = Math.min(f.saveAt, f.zone.now + 500);
-  hearNear(f.zone, s, `It burns. They will need ${Math.round(LINE.burnt / 60_000)} minutes to stand here again.`); return true;
+  hearNear(f.zone, s, `The barricade is burning. The Vhar need ${Math.round(LINE.burnt / 60_000)} minutes to rebuild it.`); return true;
 }
 
 const near = (zone: Zone, s: Stretch, m: number): boolean => { for (const p of zone.players.values()) if (Math.hypot(p.move.x - s.x, p.move.z - s.z) < s.r + m) return true; return false; };
@@ -107,13 +107,13 @@ function fell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earners: reado
   const f = warIn(zone); if (f && partyFell(f, slot, e, earners)) return; const q = lineSpawn(slot?.spawn), s = f && q && stretchOf(f.plan, q.line); if (!f || !q || !s || !f.war.line) return;
   lendHand(f, `line:${s.id}`, earners);
   const r = fallen(f.plan, f.war.line, q.line, q.man, f.war.now); f.war = { ...f.war, line: r.line };
-  if (r.sally) { mine.get(zone)!.sallies.set(s.id, zone.now + ARMING_MS); hearNear(zone, s, 'The guard is down. Behind the gate somebody shouts, and they are getting up.'); }
+  if (r.sally) { mine.get(zone)!.sallies.set(s.id, zone.now + ARMING_MS); hearNear(zone, s, 'The guards are down. More Vhar are coming out of the gate.'); }
   if (r.sally || r.through) mine.get(zone)!.stepAt = 0;
   if (!r.through) return;
   runOff(f, s);
   f.saveAt = Math.min(f.saveAt, zone.now + 500);
   const v = viewOf(f, s); for (const id of f.hands.get(`line:${s.id}`)?.keys() ?? []) { const p = zone.players.get(id); if (p && v) for (const say of ON_DEED) say(zone, p, 'breach', v.held); }
-  for (const p of zone.players.values()) if (Math.hypot(p.move.x - s.x, p.move.z - s.z) < s.r + 130) p.outbox.push({ t: 'notice', kind: 'zone', text: `Their line is broken before ${nodeOf(f.plan, v!.held).name}. It will not stay so for long.` });
+  for (const p of zone.players.values()) if (Math.hypot(p.move.x - s.x, p.move.z - s.z) < s.r + 130) p.outbox.push({ t: 'notice', kind: 'zone', text: `The Vhar line at ${nodeOf(f.plan, v!.held).name} has been broken. The road is open for a while.` });
 }
 const ofStretch = (zone: Zone, id: StretchId, squad?: SquadId): EnemyEntity[] => { const out: EnemyEntity[] = []; for (const q of zone.slots) { const p = q.entityId === null ? null : lineSpawn(q.spawn); if (!p || p.line !== id || (squad && p.squad !== squad)) continue; const e = zone.enemies.get(q.entityId!); if (e && e.state !== 'dead') out.push(e); } return out; };
 /** A column or a cart of theirs comes to the line: somebody opens for them, and shuts behind the last. For whoever lies in the grass that is a moment to slip in. */
@@ -133,7 +133,7 @@ function watchFire(f: FrontWar, m: Mine, s: Stretch): void {
   if (!q || q.since === Infinity) m.fights.set(s.id, q = { since: now, seen: now, litAt: q?.litAt ?? -Infinity, helpers: q?.helpers ?? new Set() }); q.seen = now;
   if (now - q.since < LIT_MS || now - q.litAt < AGAIN_MS || f.war.line!.stretches[s.id]?.out !== undefined || !men.some((e) => lineSpawn(e.slot?.spawn)!.squad === 'wall')) return;
   q.litAt = now; const at = on[0]!.move, next = [s.n - 1, s.n + 1].flatMap((n) => { const o = borderOf(f.plan, s.border)!.stretches[n]; return o ? (['left', 'right'] as const).map((k) => ofStretch(zone, o.id, k).filter((e) => e.threat.entries.size === 0)) : []; }).filter((l) => l.length > 1).sort((a, b) => Math.hypot(a[0]!.move.x - at.x, a[0]!.move.z - at.z) - Math.hypot(b[0]!.move.x - at.x, b[0]!.move.z - at.z))[0];
-  hearNear(zone, s, next ? 'Their watch fire burns. Some of the next ones are on their way.' : 'Their watch fire burns, and nobody is left to come.');
+  hearNear(zone, s, next ? 'The watch fire is lit. More Vhar are coming.' : 'The watch fire is lit, but nobody is left to come.');
   const g = s.points[s.gate] ?? s, to = { x: at.x + (g.x - at.x) * 0.2, z: at.z + (g.z - at.z) * 0.2 };
   next?.slice(0, HELPERS).forEach((e, i) => { q!.helpers.add(e.id); e.march = { path: [{ x: e.move.x, z: e.move.z }, to], next: 1, aside: ((i % 3) - 1) * 1.2, arrived: false, siege: `line:${s.id}`, patrol: false, run: HELP_RUN + (i % 3) * 0.2, gate: 0, yard: { x: to.x, z: to.z, from: 2, to: 10 }, prowlAt: 0 }; setOff(f.zone, e); });
 }
@@ -151,7 +151,7 @@ function comeOut(f: FrontWar, s: Stretch): void {
     if (e.threat.entries.size > 0) return; const to = at(9);
     e.march = { path: [{ x: e.move.x, z: e.move.z }, at(-5), at(2.5), to], next: 1, aside: ((i % 3) - 1) * 0.7, arrived: false, siege: `line:${s.id}`, patrol: false, run: RUN + (i % 3) * 0.25, gate: 0, yard: { x: to.x, z: to.z, from: 1.5, to: 9 }, prowlAt: 0 }; setOff(f.zone, e);
   });
-  hearNear(f.zone, s, 'The gate goes up. They are coming out.');
+  hearNear(f.zone, s, 'The gate is opening. Vhar are coming out.');
 }
 /** The way is open: whoever still stands up on the wall climbs down on the far side and is gone. */
 function runOff(f: FrontWar, s: Stretch): void {

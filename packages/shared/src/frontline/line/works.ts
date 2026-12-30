@@ -30,7 +30,7 @@ export interface Works {
 }
 interface Pt { readonly x: number; readonly z: number }
 /** The deck of a scaffold. */
-const DECK_M = 1.5, HALF_GATE = 5.2, HALF_PORT = 2.6;
+const DECK_M = 1.5, HALF_GATE = 4.1, HALF_PORT = 2.6;
 /** Who belongs where: five before the gate, five to each side, six behind, three up, and five with spades who are gone when the wall stands. */
 export const SQUADS: Readonly<Record<SquadId, readonly number[]>> = { gate: [0, 1, 2, 3, 4], left: [5, 6, 7, 8, 9], right: [10, 11, 12, 13, 14], back: [15, 16, 17, 18, 19, 20], wall: [21, 22, 23], dig: [24, 25, 26, 27, 28] };
 export const squadOf = (man: number): SquadId => (man < 5 ? 'gate' : man < 10 ? 'left' : man < 15 ? 'right' : man < 21 ? 'back' : man < 24 ? 'wall' : 'dig');
@@ -60,9 +60,9 @@ function work(s: Stretch, held: NodeId): Works {
   // ── The gate: over the road the tusks of two beasts, elsewhere a gap between posts; stakes across it until somebody has come through ──
   const g = at(0, 0), gate = { ...g }, shutUntil = (step: number): When => (v) => v.step >= step && v.look === 'whole', half = s.road ? HALF_GATE : HALF_PORT;
   if (s.gate >= 0) {
-    if (s.road) set('vhar_gate', g, g.yaw, whole(2)); else for (const k of [-1, 1]) set('vhar_post', at(k * (HALF_PORT + 0.1), 0.3), g.yaw, whole(1), 1.15);
-    for (const k of s.road ? [-1, 1] : [0]) set('spike_wall', at(k * 1.95, -0.5), g.yaw, shutUntil(1), s.road ? 0.82 : 1.04);
-    for (const k of [-1, 1]) if (s.road) items.push({ it: { kind: 'barricade', ...at(k * 2, 1.6), s: 1, seed: seed() }, when: shutUntil(0) });
+    if (s.road) set('field_gate', g, g.yaw, whole(2)); else for (const k of [-1, 1]) set('vhar_post', at(k * (HALF_PORT + 0.1), 0.3), g.yaw, whole(1), 1.15);
+    for (const k of s.road ? [-1, 1] : [0]) set('field_stakes', at(k * (s.road ? 1.25 : 0), -0.5), g.yaw, shutUntil(1), s.road ? 0.48 : 1);
+    for (const k of [-1, 1]) if (s.road) items.push({ it: { kind: 'field_barricade', ...at(k * 2, 1.6), s: 1, seed: seed() }, when: shutUntil(0) });
   }
   // ── The wall, length by length, with decks in it for those who shoot, and nothing where the land closes itself ──
   const decks = [half + 7.2, -(half + 7.2), 33].filter((a) => a > from + 3 && a < to - 3 && !frame(a).shut), up: (Pt & { yaw: number })[] = [];
@@ -75,13 +75,13 @@ function work(s: Stretch, held: NodeId): Works {
       const burnt = n <= 3, late = n % 3 === 0 ? 3 : 2, dug = a < 27 ? 2 : late;
       if (solid.some((q) => beyondBox(q, p.x, p.z) < -0.4)) continue;
       const gone = RUBBLE[n % RUBBLE.length]!, when = (step: number): When => (v) => (v.look === 'ruin' ? (n % 4 === 3 ? false : gone) : v.step < step ? false : v.look === 'burnt' && burnt ? gone : v.look === 'open' && !s.road && n === 1 && dir > 0 ? 'rubble' : true);
-      if (deck) { const o = { ...p, yaw }; set('scaffold', o, yaw, when(1)); set('spike_wall', { x: p.x - f.fx * 1.9, z: p.z - f.fz * 1.9 }, yaw, whole(2), 0.9); up.push(o); }
-      else set('vhar_wall', p, yaw, when(dug), (l / 5) * 1.05);
+      if (deck) { const o = { ...p, yaw }; set('scaffold', o, yaw, when(1)); set('field_stakes', { x: p.x - f.fx * 1.9, z: p.z - f.fz * 1.9 }, yaw, whole(2), 0.9); up.push(o); }
+      else set('field_palisade', p, yaw, when(dug), (l / 5) * 1.05);
     }
   };
   side(1); side(-1);
   // Watch towers with a fire on top, seen from the next one: by the gate, and halfway to the next.
-  for (const [a, step] of [[half + 13.5, 3], [-(half + 27), 4]] as const) if (a > from + 6 && a < to - 6) for (const back of [-4.6, -6]) if (put('vhar_tower', at(a, back), g.yaw, whole(step), 0.92)) break;
+  for (const [a, step] of [[half + 13.5, 3], [-(half + 27), 4]] as const) if (a > from + 6 && a < to - 6) for (const back of [-4.6, -6]) if (put('field_lookout', at(a, back), g.yaw, whole(step), 0.92)) break;
 
   // ── Who is there ──
   const FIRE_AHEAD = 17, wide = Math.min(31, Math.max(20, (to - from) / 3));
@@ -103,7 +103,7 @@ function work(s: Stretch, held: NodeId): Works {
     up.slice(0, 3).forEach((o, i) => { man('wall', i, o, o.yaw, 0, 2, { up: DECK_M }); });
   }
   // ── Stakes out in front, two rows with gaps that do not lie behind one another; and no tree left that anybody could stand behind ──
-  for (const [ahead, off, step] of [[11.5, 0, 0], [28, 4.3, 1]] as const) for (let a = from + 3 + off; a < to - 2; a += 8.6) { if (Math.abs(a) < (s.road ? 7 : 4)) continue; const p = at(a + dice(-0.5, 0.5), ahead + dice(-0.7, 0.7)); if (!frame(a).shut) put(ahead > 20 ? 'host_stakes' : 'spike_wall', p, p.yaw + dice(-0.12, 0.12), ahead > 20 ? whole(step) : (v) => v.look === 'ruin' ? 'host_stakes' : v.step >= step); }
+  for (const [ahead, off, step] of [[11.5, 0, 0], [28, 4.3, 1]] as const) for (let a = from + 3 + off; a < to - 2; a += 8.6) { if (Math.abs(a) < (s.road ? 7 : 4)) continue; const p = at(a + dice(-0.5, 0.5), ahead + dice(-0.7, 0.7)); if (!frame(a).shut) put(ahead > 20 ? 'field_stakes' : 'field_stakes', p, p.yaw + dice(-0.12, 0.12), ahead > 20 ? whole(step) : (v) => v.look === 'ruin' ? 'field_stakes' : v.step >= step); }
   for (let a = from; a <= to; a += 9) { const f = frame(a); if (f.shut) continue; const o = at(a, -1), q = at(a, 13 + dice(-2, 2)), e = at(a, 27 + dice(-3, 3)); clears.push({ x: o.x, z: o.z, r: 7.5 }, { x: q.x, z: q.z, r: 8.5 }); if (rng() < 0.7) clears.push({ x: e.x, z: e.z, r: 7 }); }
   { const o = at(0, -19); clears.push({ x: o.x, z: o.z, r: 12 }); yards.push({ x: g.x, z: g.z, r: 7, grade: 0.38 }); }
   for (let k = 0; k < 7; k++) { const p = at(dice(from + 4, to - 4), dice(9, 34)); if (depthAt(p.x, p.z) < 0.2 && contRoadDistance(p.x, p.z) > 2 && !solid.some((q) => beyondBox(q, p.x, p.z) < 1)) items.push({ it: { kind: 'felled', x: cm(p.x), z: cm(p.z), yaw: dice(0, 6), s: dice(0.8, 1.2), seed: seed() }, when: () => true }); }

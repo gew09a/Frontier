@@ -47,8 +47,8 @@ export function useFixture(life: DungeonLife, p: PlayerEntity, e: NpcEntity, at:
   const f = e.fixture;
   if (!f || spent(life, p, f) || away(life, f)) return;
   if (!ready(life, f) || !mayTake(life, p, f)) return refuse(p, f.else ?? 'Nothing happens.');
-  if (f.wears === undefined && f.lone && p.self.combat) return refuse(p, 'Not with that on your heels.');
-  if (f.kind === 'exit' && p.self.combat) return refuse(p, 'Not with that on your heels.');
+  if (f.wears === undefined && f.lone && p.self.combat) return refuse(p, 'You can\'t do that in combat.');
+  if (f.kind === 'exit' && p.self.combat) return refuse(p, 'You can\'t do that in combat.');
   if (f.loot !== undefined && shareOfChest(life, f, p) === null) return refuse(p, 'This belongs to those who fought for it.');
   if (f.loot !== undefined && INVENTORY_SIZE - p.inv.bag.length < CHEST_ROOM) return refuse(p, `Make room in your bag first: ${CHEST_ROOM} places.`);
   if (f.ms === 0) { act(life, p, f); return; }

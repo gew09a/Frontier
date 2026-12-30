@@ -24,7 +24,7 @@ export function createFields(sites: readonly Site[]): FieldAt {
   interface Farm { x: number; z: number; r: number; reach: number; s: number; c: number; n: number }
   const near = new Map<number, Farm[]>(), out: FieldSpot = { edge: 0, crop: 'grass', dice: 0 }, key = (i: number, j: number): number => (i + 64) * 256 + j + 64;
   sites.forEach((q, n) => {
-    const reach = REACH[q.kind];
+    const reach = q.farm ?? REACH[q.kind];
     if (!reach) return;
     const far = reach * 1.55, f: Farm = { x: q.x, z: q.z, r: q.r, reach, s: sin(q.yaw), c: cos(q.yaw), n: n + 1 };
     for (let j = Math.floor((q.z - far) / TILE); j <= Math.floor((q.z + far) / TILE); j++) for (let i = Math.floor((q.x - far) / TILE); i <= Math.floor((q.x + far) / TILE); i++) { const l = near.get(key(i, j)); if (l) l.push(f); else near.set(key(i, j), [f]); }

@@ -57,47 +57,47 @@ const HEAVY: ReadonlySet<Order['type']> = new Set(['lieutenant', 'siege', 'night
 export function objections({ plan, war: w, trouble: q, council: c }: Table, o: Order, beginning = false): string[] {
   const out: string[] = [], no = (t: string): void => { out.push(t); }, name = (id: NodeId): string => nodeOf(plan, id).name;
   for (const id of o.type === 'aim' ? [o.from, o.at] : o.type === 'rift' ? [] : o.type === 'raid' || o.type === 'rumour' ? [o.node] : [o.from, o.to]) if (!isNode(plan, id)) return [`There is no place called ${id}.`];
-  if (HEAVY.has(o.type) && deathsPerHour(c, w.now) > MASTER.struggling) no(`People are dying ${Math.round(deathsPerHour(c, w.now))} times in an hour of play: nothing now that makes it harder.`);
-  if (HEAVY.has(o.type) && !beginning) { const most = lastThatFits(MASTER.atOnce, w.online).most, on = c.orders.filter((r) => r.status === 'running' && HEAVY.has(r.order.type)).length; if (on >= most) no(`${on} of his orders are running already, and that is all ${w.online} people should have at once.`); }
+  if (HEAVY.has(o.type) && deathsPerHour(c, w.now) > MASTER.struggling) no(`Players are dying ${Math.round(deathsPerHour(c, w.now))} times per hour of play. Nothing that makes it harder is allowed right now.`);
+  if (HEAVY.has(o.type) && !beginning) { const most = lastThatFits(MASTER.atOnce, w.online).most, on = c.orders.filter((r) => r.status === 'running' && HEAVY.has(r.order.type)).length; if (on >= most) no(`No more orders can run at the same time while ${w.online} players are online.`); }
   const ours = (id: NodeId): boolean => isOurs(w.nodes[id]);
   const marches = (from: NodeId, to: NodeId, men: number, most: number): void => {
-    if (nodeOf(plan, to).ring === 0) no('Nothing ever comes at the portal itself.');
+    if (nodeOf(plan, to).ring === 0) no('The portal itself can\'t be attacked.');
     else if (!ours(to)) no(`${name(to)} is not ours.`);
-    else if (w.nodes[to].phase === 'contested') no(`${name(to)} is being fought over as it is.`);
-    if (w.nodes[from].phase !== 'enemy' || isWon(w, landOf(from))) { no(`${name(from)} is not theirs to march from.`); return; }
-    if (!route(plan, from, to, (id) => w.nodes[id].phase === 'enemy')) no(`No road that is still theirs leads from ${name(from)} to ${name(to)}.`);
+    else if (w.nodes[to].phase === 'contested') no(`${name(to)} is already under attack.`);
+    if (w.nodes[from].phase !== 'enemy' || isWon(w, landOf(from))) { no(`The Vhar don't hold ${name(from)}.`); return; }
+    if (!route(plan, from, to, (id) => w.nodes[id].phase === 'enemy')) no(`There is no road in Vhar hands from ${name(from)} to ${name(to)}.`);
     const can = meansAt(w, from);
-    if (men < MASTER.least) no(`${men} men are no party.`);
-    if (men > can) no(`${name(from)} can send ${can}, not ${men}. What marches is missing there.`);
-    if (men > most) no(`${men} are too many for ${w.online} people; at most ${most}.`);
+    if (men < MASTER.least) no(`${men} soldiers are too few.`);
+    if (men > can) no(`${name(from)} can send ${can} soldiers, not ${men}.`);
+    if (men > most) no(`${men} soldiers are too many for ${w.online} players. The maximum is ${most}.`);
   };
   switch (o.type) {
     case 'aim': {
-      if (w.nodes[o.from].phase !== 'enemy') no(`${name(o.from)} is not theirs.`);
-      if (!ours(o.at) || nodeOf(plan, o.at).ring === 0) no(`${name(o.at)} is not a place of ours they could want.`); else if (roadsTo(plan, o.from, (id) => id === o.at) > MASTER.aim.roads) no(`${name(o.at)} is too far from ${name(o.from)}.`);
-      if (o.hours > MASTER.aim.hours) no(`Nobody wants anything for more than ${MASTER.aim.hours} hours.`);
+      if (w.nodes[o.from].phase !== 'enemy') no(`The Vhar don't hold ${name(o.from)}.`);
+      if (!ours(o.at) || nodeOf(plan, o.at).ring === 0) no(`${name(o.at)} is not ours.`); else if (roadsTo(plan, o.from, (id) => id === o.at) > MASTER.aim.roads) no(`${name(o.at)} is too far from ${name(o.from)}.`);
+      if (o.hours > MASTER.aim.hours) no(`The maximum is ${MASTER.aim.hours} hours.`);
       break;
     }
-    case 'lieutenant': if (!Object.hasOwn(LIEUTENANTS, o.who)) no(`Nobody is called ${o.who}: ${Object.keys(LIEUTENANTS).join(', ')}.`); marches(o.from, o.to, o.men, mostMen(w)); if (c.orders.some((r) => r.status === 'running' && r.order.type === 'lieutenant' && r.order.who === o.who && !beginning)) no('He is out already.'); break;
-    case 'siege': if (w.online < MASTER.siege.people && !beginning) no(`A siege is for ${MASTER.siege.people} people at least; ${w.online} are on.`); marches(o.from, o.to, o.men, Math.round(mostMen(w) * 1.5)); if (o.men < MASTER.siege.men) no(`${o.men} are no siege: send a lieutenant.`); break;
+    case 'lieutenant': if (!Object.hasOwn(LIEUTENANTS, o.who)) no(`There is no lieutenant called ${o.who}. Available: ${Object.keys(LIEUTENANTS).join(', ')}.`); marches(o.from, o.to, o.men, mostMen(w)); if (c.orders.some((r) => r.status === 'running' && r.order.type === 'lieutenant' && r.order.who === o.who && !beginning)) no('This lieutenant is already on the way.'); break;
+    case 'siege': if (w.online < MASTER.siege.people && !beginning) no(`A siege needs at least ${MASTER.siege.people} players online. There are ${w.online}.`); marches(o.from, o.to, o.men, Math.round(mostMen(w) * 1.5)); if (o.men < MASTER.siege.men) no(`${o.men} soldiers are too few for a siege. Send a lieutenant instead.`); break;
     case 'night': {
       marches(o.from, o.to, o.men, MASTER.night.most);
-      if (!beginning && o.inHours < MASTER.night.notice) no(`Everybody has to hear of it ${MASTER.night.notice} hours before.`);
-      if (o.inHours > MASTER.night.longest) no(`Nobody remembers a warning for longer than ${MASTER.night.longest} hours.`);
-      if (!beginning && c.nightAt !== null && Math.abs(w.now + o.inHours * HOUR - c.nightAt) < MASTER.night.apart * HOUR) no('One place in a night, and one night after the other is too much.');
-      const n = w.nodes[o.to]; if (ours(o.to) && w.now - n.ownSince < MASTER.night.held * HOUR) no(`${name(o.to)} has hardly become ours.`);
-      if (sum(lately(c, w.now, 24), 'minutes') < MASTER.night.minutes) no('Hardly anybody has played today: nobody would hear of it.');
+      if (!beginning && o.inHours < MASTER.night.notice) no(`It has to be announced at least ${MASTER.night.notice} hours before.`);
+      if (o.inHours > MASTER.night.longest) no(`It can't be announced more than ${MASTER.night.longest} hours before.`);
+      if (!beginning && c.nightAt !== null && Math.abs(w.now + o.inHours * HOUR - c.nightAt) < MASTER.night.apart * HOUR) no('Only one place can be attacked in a night, and not two nights in a row.');
+      const n = w.nodes[o.to]; if (ours(o.to) && w.now - n.ownSince < MASTER.night.held * HOUR) no(`${name(o.to)} was only taken recently.`);
+      if (sum(lately(c, w.now, 24), 'minutes') < MASTER.night.minutes) no('Too few players were online today.');
       break;
     }
-    case 'raid': if (!ours(o.node)) no(`No wagon of ours goes to ${name(o.node)}.`); if (o.hours > MASTER.raid.hours) no(`At most ${MASTER.raid.hours} hours.`); if (!linksOf(plan, o.node).some((l) => w.nodes[l.to].phase === 'enemy' || linksOf(plan, l.to).some((k) => w.nodes[k.to].phase === 'enemy'))) no(`Nobody of theirs is near the roads of ${name(o.node)}.`); break;
-    case 'rift': { const p = wildOf(plan, o.place); if (!p) no(`There is no ground called ${o.place}.`); else if (!openings(plan, w, q).some((x) => x.kind === 'rift' && x.place.id === o.place)) no(p.kind !== 'rift' ? 'Their singers have no ground for a gate there.' : ours(p.near) ? 'There is one already, or the ground has not come to rest.' : `${name(p.near)} is not ours: behind the lines means behind ours.`); break; }
+    case 'raid': if (!ours(o.node)) no(`None of our wagons go to ${name(o.node)}.`); if (o.hours > MASTER.raid.hours) no(`The maximum is ${MASTER.raid.hours} hours.`); if (!linksOf(plan, o.node).some((l) => w.nodes[l.to].phase === 'enemy' || linksOf(plan, l.to).some((k) => w.nodes[k.to].phase === 'enemy'))) no(`There are no Vhar near the roads of ${name(o.node)}.`); break;
+    case 'rift': { const p = wildOf(plan, o.place); if (!p) no(`There is no place called ${o.place}.`); else if (!openings(plan, w, q).some((x) => x.kind === 'rift' && x.place.id === o.place)) no(p.kind !== 'rift' ? 'There is no suitable ground for a war gate there.' : ours(p.near) ? 'There is already one, or the last one was too recent.' : `${name(p.near)} is not ours.`); break; }
     case 'rumour': {
-      if (!o.text.trim()) no('A rumour wants words.'); if (o.text.length > MASTER.words) no(`At most ${MASTER.words} letters.`);
-      const b = o.bounty; if (b && (b.pieces < MASTER.bounty.pieces[0] || b.pieces > MASTER.bounty.pieces[1])) no(`A bounty is ${MASTER.bounty.pieces[0]} to ${MASTER.bounty.pieces[1]} pieces of stuff.`); if (b && (b.hours <= 0 || b.hours > MASTER.bounty.hours)) no(`A bounty stands for ${MASTER.bounty.hours} hours at most.`);
+      if (!o.text.trim()) no('A rumor needs a text.'); if (o.text.length > MASTER.words) no(`The maximum is ${MASTER.words} characters.`);
+      const b = o.bounty; if (b && (b.pieces < MASTER.bounty.pieces[0] || b.pieces > MASTER.bounty.pieces[1])) no(`A bounty is ${MASTER.bounty.pieces[0]} to ${MASTER.bounty.pieces[1]} pieces of materials.`); if (b && (b.hours <= 0 || b.hours > MASTER.bounty.hours)) no(`A bounty lasts ${MASTER.bounty.hours} hours at most.`);
       break;
     }
   }
-  if ('hours' in o && o.hours <= 0) no('It would be over before it has begun.');
+  if ('hours' in o && o.hours <= 0) no('The time is too short.');
   return out;
 }
 /** What of his orders weighs in the war's own dice now. */
@@ -109,13 +109,13 @@ export const willOf = (c: Council, now: number): Will => {
 export function saidOf(plan: FrontPlan, o: Order): string {
   const n = (id: NodeId): string => (isNode(plan, id) ? nodeOf(plan, id).name : id);
   switch (o.type) {
-    case 'aim': return `For ${o.hours} hours whoever commands at ${n(o.from)} wants ${n(o.at)} more than anything else.`;
-    case 'lieutenant': return `${LIEUTENANTS[o.who]?.name ?? o.who} sets out from ${n(o.from)} for ${n(o.to)} with ${o.men} men. They march, and are missing at home.`;
-    case 'siege': return `${o.men} men march from ${n(o.from)} on ${n(o.to)}, all at once.`;
-    case 'night': return `In ${o.inHours} hours ${o.men} men come from ${n(o.from)} for ${n(o.to)}, whether anybody is on or not. Everybody is told now. If it falls, buildings are damaged, and goods and gear in store are safe.`;
-    case 'raid': return `For ${o.hours} hours more than twice as many wagons to and from ${n(o.node)} are robbed.`;
-    case 'rift': { const p = wildOf(plan, o.place); return p ? `Their singers raise a war gate near ${n(p.near)}, at ${Math.round(troubleSpot(plan, { place: p.id }).x)}, ${Math.round(p.z)}.` : `Their singers raise a war gate at ${o.place}.`; }
-    case 'rumour': return `Everybody hears: "${o.text}"${o.bounty ? ` And for ${o.bounty.hours} hours ${o.bounty.pieces} pieces of good stuff, once for each, for ${BOUNTY_WORDS[o.bounty.for]}.` : ''}`;
+    case 'aim': return `For ${o.hours} hours the Vhar at ${n(o.from)} will focus their attacks on ${n(o.at)}.`;
+    case 'lieutenant': return `${LIEUTENANTS[o.who]?.name ?? o.who} leaves ${n(o.from)} with ${o.men} soldiers to attack ${n(o.to)}. They will be missing at ${n(o.from)}.`;
+    case 'siege': return `${o.men} soldiers march from ${n(o.from)} to attack ${n(o.to)}.`;
+    case 'night': return `${o.men} soldiers from ${n(o.from)} will attack ${n(o.to)} in ${o.inHours} hours, whether players are online or not. Everybody is told now. If it falls, buildings are damaged. Goods and gear in the stores are safe.`;
+    case 'raid': return `For ${o.hours} hours, wagons to and from ${n(o.node)} are attacked more than twice as often.`;
+    case 'rift': { const p = wildOf(plan, o.place); return p ? `The Vhar open a war gate near ${n(p.near)}, at ${Math.round(troubleSpot(plan, { place: p.id }).x)}, ${Math.round(p.z)}.` : `The Vhar open a war gate at ${o.place}.`; }
+    case 'rumour': return `Everybody is told: "${o.text}"${o.bounty ? ` Bounty for ${o.bounty.hours} hours: ${o.bounty.pieces} pieces of high quality materials, once per player, for ${BOUNTY_WORDS[o.bounty.for]}.` : ''}`;
   }
 }
 /** Whatever has been written by an older version, or by nobody. */

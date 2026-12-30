@@ -21,8 +21,8 @@ export function createHornHint(ui: Ui): Part {
       cap(ui.key('town'));
       if (q.squad) {
         const s = q.squad;
-        head(s.home ? 'They are on their way home' : s.up === 1 && s.of === 1 ? 'One marches with you' : `${s.up} of ${s.of} march with you`);
-        sub(s.home ? nodeName(s.from) : s.down ? `${s.down} on the ground: get ${s.down === 1 ? 'him' : 'them'} up` : `Another ${clock(s.left - (now - q.at))}, then they go home`);
+        head(s.home ? 'Your soldiers are returning home' : s.up === 1 && s.of === 1 ? 'One soldier is with you' : `${s.up} of ${s.of} soldiers are with you`);
+        sub(s.home ? nodeName(s.from) : s.down ? `${s.down} down: revive ${s.down === 1 ? 'him' : 'them'}` : `${clock(s.left - (now - q.at))} left`);
         low(s.down > 0); shown(true); return;
       }
       low(false);
@@ -30,7 +30,7 @@ export function createHornHint(ui: Ui): Part {
       const place = FRONT_PLAN.nodes.some((n) => { const w = f.nodes.get(n.id); return !!w && (!isOurs(w) || !!w.fight) && Math.hypot(n.x - me.x, n.z - me.z) < n.r + NEAR_M; }), road = !place && f.convoys.some((c) => { if (!c.beset && !c.hostile) return false; const p = convoyAt(f, c, now); return Math.hypot(p.x - me.x, p.z - me.z) < ROAD_M; });
       const who = (place || road) && !cutOffBy(FRONT_PLAN, (id) => f.nodes.get(id), me.x, me.z) ? hornAnswers(FRONT_PLAN, (id) => { const n = f.nodes.get(id); return n && { ...n, ring: nodeOf(FRONT_PLAN, id).ring }; }, me.x, me.z) : null;
       if (!who) { shown(false); return; }
-      head(left > 0 ? `War horn: again in ${clock(left)}` : 'Blow the war horn'); sub(`${who.men} would come from ${nodeName(who.node)}`);
+      head(left > 0 ? `War horn ready in ${clock(left)}` : 'Blow the war horn'); sub(`Calls ${who.men} soldiers from ${nodeName(who.node)}`);
       shown(true);
     },
   };

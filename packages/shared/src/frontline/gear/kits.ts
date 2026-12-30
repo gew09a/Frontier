@@ -18,13 +18,13 @@ export interface KitDef {
   /** The two abilities it brings. They lie in the places of whatever two were there before. */ pair: Pair;
 }
 export const KITS: Readonly<Record<KitId, KitDef>> = {
-  shield: { id: 'shield', classId: 'warrior', name: 'Sword and Shield', blurb: 'Hold the line. Bash whoever is casting, slam whoever is not looking.', weapons: ['shield'], pair: ['shield_bash', 'shield_slam'] },
-  greataxe: { id: 'greataxe', classId: 'warrior', name: 'Great Axe', blurb: 'Haul them out of their ranks and fell them where they stand.', weapons: ['greataxe', 'maul', 'greatsword'], pair: ['hook_and_haul', 'fell'] },
-  ember: { id: 'ember', classId: 'mage', name: 'Ember Staff', blurb: 'Stand still and burn it all down.', weapons: ['staff'], pair: ['firebolt', 'meteor'] },
-  orb: { id: 'orb', classId: 'mage', name: 'Frost Orb', blurb: 'Never stand still, and let them wade.', weapons: ['orb'], pair: ['cold_needles', 'slow_moon'] },
-  longbow: { id: 'longbow', classId: 'ranger', name: 'Longbow', blurb: 'From far away, and only once if you can help it.', weapons: ['bow'], pair: ['quick_shot', 'aimed_shot'] },
-  crossbow: { id: 'crossbow', classId: 'ranger', name: 'Heavy Crossbow', blurb: 'Stand, crank, and nothing stays where it was.', weapons: ['crossbow'], pair: ['crank_bolt', 'through_the_lot'] },
-  brutes_maul: { id: 'brutes_maul', classId: null, name: 'Brute\'s Maul', blurb: 'It was never made for somebody your size.', weapons: [], pair: ['maul_crush', 'maul_hurl'] },
+  shield: { id: 'shield', classId: 'warrior', name: 'Sword and Shield', blurb: 'Good defense. Can interrupt casts and stun enemies.', weapons: ['shield'], pair: ['shield_bash', 'shield_slam'] },
+  greataxe: { id: 'greataxe', classId: 'warrior', name: 'Great Axe', blurb: 'High damage. Can pull enemies out of a group and knock them down.', weapons: ['greataxe', 'maul', 'greatsword'], pair: ['hook_and_haul', 'fell'] },
+  ember: { id: 'ember', classId: 'mage', name: 'Ember Staff', blurb: 'High fire damage, but you have to stand still to cast.', weapons: ['staff'], pair: ['firebolt', 'meteor'] },
+  orb: { id: 'orb', classId: 'mage', name: 'Frost Orb', blurb: 'Frost damage and slows. Can be used while moving.', weapons: ['orb'], pair: ['cold_needles', 'slow_moon'] },
+  longbow: { id: 'longbow', classId: 'ranger', name: 'Longbow', blurb: 'High damage from a long distance.', weapons: ['bow'], pair: ['quick_shot', 'aimed_shot'] },
+  crossbow: { id: 'crossbow', classId: 'ranger', name: 'Heavy Crossbow', blurb: 'Heavy shots that push enemies back.', weapons: ['crossbow'], pair: ['crank_bolt', 'through_the_lot'] },
+  brutes_maul: { id: 'brutes_maul', classId: null, name: 'Brute\'s Maul', blurb: 'A huge weapon dropped by a Vhar brute. Breaks after a few hits.', weapons: [], pair: ['maul_crush', 'maul_hurl'] },
 };
 const PLAIN: Readonly<Record<ClassId, KitId>> = { warrior: 'shield', mage: 'ember', ranger: 'longbow' };
 const OTHER: Readonly<Record<ClassId, KitId>> = { warrior: 'greataxe', mage: 'orb', ranger: 'crossbow' };

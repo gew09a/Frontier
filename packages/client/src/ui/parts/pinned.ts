@@ -49,7 +49,7 @@ export function createPinned(ui: Ui, parent: HTMLElement): Part {
         for (const n of nodesNear(state.zone ?? '', me.x, me.z, NEAR_M)) { const s = short.find((q) => q.id === n.material.id); if (!s || !craftStore.grown(n.id)) continue; const d = Math.hypot(n.x - me.x, n.z - me.z); if (d < least) { least = d; at = { x: n.x, z: n.z, name: s.name }; } }
         const hide = short.find((s) => s.family === 'hide');
         arrow.hidden = at === null; wayShown(true);
-        where(at ? `${at.name}, ${metres(least)}` : short.length === 0 ? (AT_HOME ? 'All there. Step up to where it is made' : 'All there. Any bench will do') : hide ? `${hide.name}: off whatever has a skin` : `No ${short[0]!.name} within ${NEAR_M} m`);
+        where(at ? `${at.name}, ${metres(least)}` : short.length === 0 ? (AT_HOME ? 'All there. Step up to where it is made' : 'You have everything. Go to any bench') : hide ? `${hide.name}: from animals` : `No ${short[0]!.name} within ${NEAR_M} m`);
       }
       if (at && now >= turn) { turn = now + TURN_MS; arrow.style.rotate = `${Math.round(((bearing(at.x - me.x, at.z - me.z) - headingOf(camera.matrixWorld.elements)) * 90) / Math.PI) * 2}deg`; }
     },

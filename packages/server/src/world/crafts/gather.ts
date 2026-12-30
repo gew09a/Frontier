@@ -40,11 +40,11 @@ function beforeIt(p: PlayerEntity, e: NpcEntity, r: number): NpcEntity {
 }
 export function gatherAt(zone: Zone, p: PlayerEntity, e: NpcEntity, at: number): void {
   const n = e.craft!.node!;
-  if (!grownFor(p, n)) return refuse(p, 'You have been here. Give it time.');
+  if (!grownFor(p, n)) return refuse(p, 'You have already gathered this. Come back later.');
   if (Math.hypot(p.move.x - n.x, p.move.z - n.z) > NODE_REACH + REACH_SLACK) return refuse(p, 'Too far away.');
   // Nettles grow along the outside of a wall, too.
   if (!canSee(zone, p, n.tree ? beforeIt(p, e, n.tree.r) : e)) return refuse(p, 'There is something in the way.');
-  if (p.engaged) return refuse(p, 'Not with that on your heels.');
+  if (p.engaged) return refuse(p, 'You can\'t do that in combat.');
   begin(zone, p, WORLD_ABILITIES[abilOf(n.material.family)], e.id, at);
 }
 export function finishGather(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean {
@@ -77,7 +77,7 @@ export function skin(zone: Zone, p: PlayerEntity, id: number, at: number): void 
   // A stale click, not worth a message.
   if (p.state === 'dead' || !e || !canSkin(e, p.id)) return;
   if (!near(p, e)) return refuse(p, 'Too far away.');
-  if (p.engaged) return refuse(p, 'Not with that on your heels.');
+  if (p.engaged) return refuse(p, 'You can\'t do that in combat.');
   if (begin(zone, p, WORLD_ABILITIES.use_gather_hide, e.id, at)) e.corpseUntil = Math.max(e.corpseUntil, zone.now + BARE_MS * 2);
 }
 export function finishSkin(zone: Zone, p: PlayerEntity, e: EnemyEntity): boolean {

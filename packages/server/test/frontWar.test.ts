@@ -51,7 +51,7 @@ describe('node 1, with flesh on it', () => {
     }
     expect(n().captain).toBe('out');
     g.to(d.captain.x + 12, d.captain.z); const captain = () => g.alive().find((e) => m.people.frontSpawn(e.slot?.spawn)?.captain);
-    expect(g.until(() => captain() !== undefined, 20_000)).toBe(true); expect(captain()!.name).toBe('Orsk'); g.slay(captain()!);
+    expect(g.until(() => captain() !== undefined, 20_000)).toBe(true); expect(captain()!.name).toBe('Captain Orsk'); g.slay(captain()!);
     expect(n().phase).toBe('contested');
     g.to(d.banner.x + 1.4, d.banner.z); g.step(1500); expect(g.until(() => g.thing('banner', 'shore.1') !== undefined, 5000)).toBe(true);
     m.inter.interact(g.zone, g.p, g.thing('banner', 'shore.1')!.id, g.zone.now); expect(g.p.casting?.def.id).toBe('use_front_banner');

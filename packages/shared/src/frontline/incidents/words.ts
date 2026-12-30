@@ -8,16 +8,16 @@ type Line = string | null;
 interface Said { begun: Line; grown: readonly Line[]; broken: (left: number) => Line; keeper: Line; mended: Line; done: Line; gone: Line; over: Line; does: Line }
 const SAID: Readonly<Record<TroubleKind, Said>> = {
   rift: {
-    begun: 'Drums near {n}, on our side of the front. Their singers have raised a gate there.', grown: [null, 'Nobody has silenced the drums near {n}. The gate is as high as a house now, and there are huts round it.', 'The gate near {n} is a road by now. One hears whole companies on it, and they have found the way to us.'],
-    broken: (left) => (left > 1 ? 'One drum has burst, and the gate groans. Two still hold it open.' : left === 1 ? 'Only one drum still holds it open.' : null), keeper: 'Somebody has come through to see who is spoiling the music.', mended: 'All the drums near {n} are beating again. Whoever burst them did not stay.',
-    done: 'The gate near {n} has come down. There is firewood for everybody, and it smells of goat.', gone: 'The drums near {n} have stopped by themselves. They have gone home.', over: null, does: 'They are coming at {n} from behind, out of their gate.',
+    begun: 'The Vhar have opened a war gate near {n}, behind our front.', grown: [null, 'The war gate near {n} is getting stronger. Destroy the drums that keep it open.', 'The war gate near {n} is fully open. Vhar soldiers are attacking us from there.'],
+    broken: (left) => (left > 1 ? 'One drum destroyed. Two left.' : left === 1 ? 'One drum left.' : null), keeper: 'The leader of the war gate has appeared.', mended: 'The Vhar have repaired the drums at the war gate near {n}.',
+    done: 'The war gate near {n} has been closed.', gone: 'The war gate near {n} has closed by itself.', over: null, does: 'Vhar soldiers from the war gate are attacking {n}.',
   },
   den: {
-    begun: 'Something old has come home to its den near {n}, and it has brought company. Count your goats.', grown: [], broken: () => null, keeper: null, mended: null, done: 'The den near {n} is empty, and somebody has a new coat.', gone: 'Whatever lived in the den near {n} has moved on, fat and in no hurry.', over: null, does: 'Something is missing from the stores of {n}, and there are tracks.',
+    begun: 'A large beast has moved into a den near {n}.', grown: [], broken: () => null, keeper: null, mended: null, done: 'The beast near {n} has been killed.', gone: 'The beast near {n} has moved on.', over: null, does: 'A beast has raided the stores at {n}.',
   },
   ruin: {
-    begun: 'It has become quiet near {n}. So quiet that one hears them knocking under the old stones.', grown: [null, 'They have got up in the ruin near {n}, and they walk at night.'], broken: (left) => (left > 0 ? 'One of the sleepers lies still.' : null), keeper: 'Somebody under there wants to know who is making this noise.', mended: 'They are knocking again near {n}.',
-    done: 'The ruin near {n} is only a ruin again.', gone: 'The knocking near {n} has stopped.', over: null, does: 'One of the watch at {n} did not come back from his round.',
+    begun: 'The dead are stirring in a ruin near {n}.', grown: [null, 'The dead have risen in the ruin near {n}.'], broken: (left) => (left > 0 ? 'One Stone Sleeper destroyed. One left.' : null), keeper: 'The Forgotten King has risen.', mended: 'The dead are stirring again near {n}.',
+    done: 'The dead near {n} have been put to rest.', gone: 'The dead near {n} have gone quiet.', over: null, does: 'The undead have killed a guard at {n}.',
   },
 };
 /** Null: nobody needs to be told. `near`: only those who are at the node, or at the place itself. */

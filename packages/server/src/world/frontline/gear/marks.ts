@@ -21,14 +21,14 @@ const itemOf = (p: PlayerEntity, uid: string) => p.inv.bag.find((i) => i.uid ===
 /** Null: it can be done. */
 function against(p: PlayerEntity, w: Wish): string | null {
   const i = itemOf(p, w.uid);
-  if (!i) return 'You have not got that any more.';
-  if (w.do === 'unmark') return i.mark ? null : 'There is nothing on it.';
+  if (!i) return 'You don\'t have that item anymore.';
+  if (w.do === 'unmark') return i.mark ? null : 'This item has no mark.';
   const why = markProblem(i, Object.hasOwn(MARKS, w.mark) ? MARKS[w.mark] : undefined, p.inv.goods, BEST_STUFF);
   return why === null ? null : MARK_FAILS[why];
 }
 export function markAt(zone: Zone, p: PlayerEntity, w: Wish, place: NpcEntity | null, at: number): void {
-  if (!place || place.id !== w.npc) return refuse(p, 'Step up to a bench for that.');
-  if (p.engaged) return refuse(p, 'Not with that on your heels.');
+  if (!place || place.id !== w.npc) return refuse(p, 'You need to be at a bench to do that.');
+  if (p.engaged) return refuse(p, 'You can\'t do that in combat.');
   if (p.casting) return;
   const no = against(p, w);
   if (no) return refuse(p, no);
@@ -80,7 +80,7 @@ export function runMarks(zone: Zone): void {
     purses.set(p, p.inv.goods);
     for (const r of RARES) {
       const m = p.inv.goods[r.id] ? markOfStuff(r.id) : undefined;
-      if (m && learnMark(p, m, 2)) p.outbox.push({ t: 'notice', kind: 'info', text: `${r.name}: good for a mark, "${m.name}". Any bench will do. It stands on the page of marks (K).` });
+      if (m && learnMark(p, m, 2)) p.outbox.push({ t: 'notice', kind: 'info', text: `${r.name}: can be used for the ${m.name} mark. See the marks page (K).` });
     }
   }
 }
@@ -100,8 +100,8 @@ export function hearsay(p: PlayerEntity, d: Pick<PersonDef, 'id' | 'board'>, now
   const t = tellOfMark(p, hashString(`${d.id} ${Math.floor(now / HOUR_MS)}`), land);
   if (!t) return null;
   mine.set(d.id, now);
-  p.outbox.push({ t: 'notice', kind: 'info', text: `You have heard of a mark: "${t.mark.name}". It stands on the page of marks (K).` });
-  return d.board ? `Below the notices, in somebody's own hand:\n\n${t.text}` : t.text;
+  p.outbox.push({ t: 'notice', kind: 'info', text: `New mark discovered: ${t.mark.name}. See the marks page (K).` });
+  return d.board ? `There is a note next to the orders:\n\n${t.text}` : t.text;
 }
 /** Somebody tells him of one he has not heard of. Null: he knows them all. */
 export function tellOfMark(p: PlayerEntity, pick: number, land?: string): { mark: MarkDef; text: string } | null {
@@ -110,5 +110,5 @@ export function tellOfMark(p: PlayerEntity, pick: number, land?: string): { mark
   if (!r) return null;
   const mark = markOfStuff(r.id)!;
   learnMark(p, mark, 1);
-  return { mark, text: `${r.said}\n\n${r.name}, that is what one would want of it, for a mark. ${whereRare(r, land)}.` };
+  return { mark, text: `${r.said}\n\n${r.name} can be used for a mark. ${whereRare(r, land)}.` };
 }

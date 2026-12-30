@@ -96,7 +96,7 @@ export function ride(zone: Zone, w: Towns, p: PlayerEntity, to: string): void {
   for (const [job, by] of [['groom', 'stables'], ['harbourmaster', 'harbour']] as const) {
     const t = standsAt(zone, w, p, job), fare = t && faresFrom(w, p, t, by).find((f) => f.to === to), goal = w.all.get(to);
     if (!t || !fare || !goal) continue;
-    if (p.self.combat) return refuse(p, 'Not with that on your heels.');
+    if (p.self.combat) return refuse(p, 'You can\'t do that in combat.');
     if (p.inv.coins < fare.cost) return refuse(p, `That costs ${coinText(fare.cost)}. You have ${coinText(p.inv.coins)}.`);
     p.inv = changePurse(p.inv, -fare.cost);
     sendInventory(p);

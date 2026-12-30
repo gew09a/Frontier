@@ -84,7 +84,7 @@ const say = (says: string, got: Got): string => [says, ...got.lines].filter(Bool
 export function meetFind(zone: Zone, p: PlayerEntity, e: NpcEntity, at: number): void {
   const f = e.find!, kind = FIND_KINDS[f.kind];
   if (!usable(zone, p, f)) return refuse(p, 'There is nothing more to be done here.');
-  if (p.self.combat && isRead(f)) return refuse(p, 'Not with that on your heels.');
+  if (p.self.combat && isRead(f)) return refuse(p, 'You can\'t do that in combat.');
   if (f.text.who) e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z);
   if (isRead(f)) {
     // Reading is all there is to it: pages, stones, graves, scraps of map.
@@ -148,7 +148,7 @@ export function chooseAtFind(zone: Zone, p: PlayerEntity, npc: number, pick: num
   const e = zone.npcs.get(npc), f = e?.find, c = f ? choicesOf(f)[pick] : undefined;
   if (!e || !f || !c || p.state === 'dead') return;
   if (!inReach(p, e)) return refuse(p, 'Too far away.');
-  if (p.self.combat || isFighting(zone, f.id)) return refuse(p, 'Not with that on your heels.');
+  if (p.self.combat || isFighting(zone, f.id)) return refuse(p, 'You can\'t do that in combat.');
   const no = against(p, f, pick);
   if (no !== null) { refuse(p, `${no}.`); return show(p, e, f, null); }
   if (givesGear(c.gives) && p.inv.bag.length >= INVENTORY_SIZE) return refuse(p, 'Your bag is full. Make room first.');

@@ -50,7 +50,7 @@ function appear(f: FrontWar, p: Party): void {
     const e = manOf(f, r.of, enemy, tier, x, z, q.yaw, { party: r.id, camp, ...(works ? { habit: { doing: sits ? (i === 0 ? 'watch' : 'sit') : role === 'folk' ? 'chop' : 'watch', x: q.x, z: q.z }, roam: 0 } : {}) }); p.men.set(e.id, i);
     if (works) { e.roam = 0; e.awakeUntil = Infinity; } else walkOn(e, ahead(r, p.at), aside, BUSY[r.kind].mps, `busy:${r.id}`);
   }
-  if (r.kind === 'porters') { const q = onRound(r, p.at + CART_M, { ...spot }), e = createNpc(f.zone.nextId(), 'thing', 'Wagon of the Vhar', null, q.x, q.z, q.yaw, f.zone.collision, { body: 'front_team_3' }); e.kind = 'object'; e.wire.k = 'object'; e.awakeUntil = Infinity; addEntity(f.zone, e); p.cart = e.id; }
+  if (r.kind === 'porters') { const q = onRound(r, p.at + CART_M, { ...spot }), e = createNpc(f.zone.nextId(), 'thing', 'Vhar Wagon', null, q.x, q.z, q.yaw, f.zone.collision, { body: 'front_team_3' }); e.kind = 'object'; e.wire.k = 'object'; e.awakeUntil = Infinity; addEntity(f.zone, e); p.cart = e.id; }
 }
 /** The wagon goes a little before those who walk beside its wheels; while they fight it stands. Nobody left: it stays where it is until nobody looks. */
 const CART_M = 2.5;

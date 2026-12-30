@@ -33,8 +33,8 @@ export function writeWear(p: PlayerEntity, ms: number, whole: boolean): void {
   }
   if (gone.some((g) => g.item.slot === 'twohand') && !gear.offhand) gear.offhand = crudeFor(p.classId, 'offhand', randomUUID);
   p.inv = changePurse({ ...p.inv, gear }, 0, back);
-  for (const { item, at } of warn) say(p, at === WARN_AT[0] ? `${item.name} is getting thin: a quarter of it is left.` : `${item.name} will not last much longer. A tenth of it is left.`, 'error');
-  for (const g of gone) say(p, `${g.item.name} has come apart.${Object.keys(scrapsOf(g.item)).length ? ` You keep ${Object.entries(scrapsOf(g.item)).map(([id, n]) => `${n} ${GOODS[id]?.name ?? id}`).join(' and ')}.` : ''}`, 'error');
+  for (const { item, at } of warn) say(p, at === WARN_AT[0] ? `${item.name} has 25% durability left.` : `${item.name} has 10% durability left.`, 'error');
+  for (const g of gone) say(p, `${g.item.name} has broken.${Object.keys(scrapsOf(g.item)).length ? ` You get ${Object.entries(scrapsOf(g.item)).map(([id, n]) => `${n} ${GOODS[id]?.name ?? id}`).join(' and ')} back.` : ''}`, 'error');
   if (gone.length > 0) recalcStats(p);
   sendInventory(p);
 }

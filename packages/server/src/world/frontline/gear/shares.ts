@@ -16,9 +16,9 @@ export function workedFor(p: PlayerEntity, node: NodeId, now = Date.now()): void
 export function takeShares(zone: Zone, p: PlayerEntity, place: NpcEntity | null, now = Date.now()): void {
   const f = warIn(zone), refuse = (text: string): void => { p.outbox.push({ t: 'notice', kind: 'error', text }); };
   if (!f || !p.front) return;
-  if (!place) return refuse('Step up to a bench for that.');
+  if (!place) return refuse('You need to be at a bench to do that.');
   const all = sharesOf((n) => { const s = f.war.nodes[n]; return isOurs(s) && s.phase !== 'contested'; }, p.front.mastery, now), mine = all.filter((s) => s.earned), due = mine.filter((s) => s.at <= now);
-  if (due.length === 0) return refuse(all.length === 0 ? 'No place of ours has anything put by yet.' : mine.length === 0 ? 'Nobody has put anything by for you. They do that for whoever has done something for them this week.' : 'You have had your share for today.');
+  if (due.length === 0) return refuse(all.length === 0 ? 'None of our settlements has any shares to give yet.' : mine.length === 0 ? 'There is no share for you. You get one if you have helped a settlement this week.' : 'You have already taken your share today.');
   const goods: Record<string, number> = {};
   for (const s of due) goods[s.id] = (goods[s.id] ?? 0) + s.n;
   p.front = { ...p.front, mastery: { ...p.front.mastery, ...Object.fromEntries(due.map((s) => [shareKey(s.node), now])) } };

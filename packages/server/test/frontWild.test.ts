@@ -118,7 +118,7 @@ describe('the great ones', () => {
     expect(g.p.outbox.some((o) => o.t === 'great' && o.list.length > 0)).toBe(true);
     const { items, goods } = greatSpoils(e, g.p, () => 0)!; expect(items[0]!.name).toBe(m.f.greatOf(e.def.id)!.keeps.warrior[1]); expect(items[0]!.rarity).toBe('legendary'); expect(Object.keys(goods).length).toBeGreaterThanOrEqual(3);
     e.credit.add(g.p.id); die(g.zone, e, g.p.id); g.step(3000);
-    clock.mockRestore(); expect(g.p.outbox.some((o) => o.t === 'notice' && /has fallen in .* to Orla/.test(o.text))).toBe(true); expect(greatNow(g.zone)[i]!.about).toBe(false); expect([...g.zone.enemies.values()].some((o) => o.def.id === e.def.id && o.state !== 'dead')).toBe(false);
+    clock.mockRestore(); expect(g.p.outbox.some((o) => o.t === 'notice' && /has been killed in .* by Orla/.test(o.text))).toBe(true); expect(greatNow(g.zone)[i]!.about).toBe(false); expect([...g.zone.enemies.values()].some((o) => o.def.id === e.def.id && o.state !== 'dead')).toBe(false);
   }, 120_000);
 });
 
@@ -148,13 +148,13 @@ describe('a camp of one\'s own', () => {
     const { frontUse, frontFinish, frontMeta, frontWake } = await import('../src/world/frontline/settle.ts'), g = await pitched(); g.give({ [g.hide]: 6, [g.wood]: 4, game_meat: 5 }); g.kit();
     const fire = [...g.zone.npcs.values()].find((e) => e.wire.d === 'heath_fire')!, bed = [...g.zone.npcs.values()].find((e) => e.wire.d === 'own_camp')!; expect(fire).toBeDefined();
     g.p.hp = 10; g.step(10_000); expect(g.p.hp).toBeGreaterThan(g.p.stats.maxHp * 0.3);
-    expect(frontMeta(g.zone, g.p, fire)?.prompt).toBe('Roast what you have shot'); expect(frontUse(g.zone, g.p, fire, g.zone.now)).toBe(true); expect(g.p.casting?.def.id).toBe('use_camp_cook'); expect(frontFinish(g.zone, g.p, fire)).toBe(true); expect(g.p.inv.goods.camp_roast).toBe(2); expect(g.p.inv.goods.game_meat).toBe(1); g.p.casting = null;
+    expect(frontMeta(g.zone, g.p, fire)?.prompt).toBe('Cook meat'); expect(frontUse(g.zone, g.p, fire, g.zone.now)).toBe(true); expect(g.p.casting?.def.id).toBe('use_camp_cook'); expect(frontFinish(g.zone, g.p, fire)).toBe(true); expect(g.p.inv.goods.camp_roast).toBe(2); expect(g.p.inv.goods.game_meat).toBe(1); g.p.casting = null;
     const wakes = frontWake(g.zone, g.at.x + 60, g.at.z, g.p)!; expect(Math.hypot(wakes.x - g.at.x, wakes.z - g.at.z)).toBeLessThan(12); const other = frontWake(g.zone, g.at.x + 60, g.at.z, null); expect(other === null || Math.hypot(other.x - g.at.x, other.z - g.at.z) > 60).toBe(true);
     expect(frontMeta(g.zone, g.p, bed)?.prompt).toBe('Pack up'); expect(frontFinish(g.zone, g.p, bed)).toBe(true); expect(g.p.inv.goods[g.hide]).toBe(3); expect([...g.zone.npcs.values()].some((e) => e.wire.d === 'own_camp')).toBe(false);
   }, 60_000);
   it('by night draws something large, and says so', async () => {
     const { drawGuest } = await import('../src/world/frontline/wild/camp.ts'), g = await pitched(); g.give({ [g.hide]: 6, [g.wood]: 4 }); g.kit(); m.night.wallClock.now = () => MIDNIGHT; g.step(1000); expect(drawGuest(g.zone, g.p)).toBe(true); g.say(); g.step(1000);
-    expect(g.say().join()).toMatch(/Something large has seen your fire/); const giants = new Set(m.f.WILD_KINDS.filter((k) => k.way === 'giant').map((k) => k.enemy as string)), e = [...g.zone.enemies.values()].find((o) => giants.has(o.def.id) && o.march)!; expect(e).toBeDefined();
+    expect(g.say().join()).toMatch(/large beast has noticed your campfire/); const giants = new Set(m.f.WILD_KINDS.filter((k) => k.way === 'giant').map((k) => k.enemy as string)), e = [...g.zone.enemies.values()].find((o) => giants.has(o.def.id) && o.march)!; expect(e).toBeDefined();
     const far = Math.hypot(e.move.x - g.p.move.x, e.move.z - g.p.move.z); g.step(20_000); expect(Math.hypot(e.move.x - g.p.move.x, e.move.z - g.p.move.z)).toBeLessThan(far * 0.7); m.night.wallClock.now = () => Date.now();
   }, 60_000);
 });

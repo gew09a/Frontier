@@ -57,16 +57,16 @@ export function* quarters(s: Desk, ring: Ring): Generator<void, Quarters | null>
   if (core && want.inner) {
     // Its gate stands where the way from the market goes through; nobody comes to him otherwise.
     const way = lanes.find((l) => l.last)!.points, k = way.findIndex((p) => far(p, mid) < mid.r), g = way[Math.max(1, k)]!, h = way[Math.max(0, k - 1)]!, gate = { ...g, yaw: atan2(h.x - g.x, h.z - g.z) };
-    borders.push({ ...gate, kind: want.inner === 'vhar_wall' ? 'vhar_gate' : 'spike_gate', s: 1 });
+    borders.push({ ...gate, kind: want.inner === 'old_wall' ? 'old_gate' : 'field_gate', s: 1 });
     // From one post of it all the way round to the other.
-    const a = atan2(g.x - mid.x, g.z - mid.z), d = (want.inner === 'vhar_wall' ? 5.2 : 4) / mid.r, pieces = Math.round(((TAU - d * 2) * mid.r) / 4.85), line = Array.from({ length: pieces + 1 }, (_, i) => round(mid, a + d + (i / pieces) * (TAU - d * 2), mid.r)); along(line, want.inner, 1, [gate]); for (const e of [-1, 1]) { const p = by(gate, e * 4.9, 0); s.boxes.push({ x: p.x, z: p.z, yaw: gate.yaw, hx: 1.3, hz: 1.8 }); }
+    const a = atan2(g.x - mid.x, g.z - mid.z), d = (want.inner === 'old_wall' ? 6.3 : 4.1) / mid.r, pieces = Math.round(((TAU - d * 2) * mid.r) / 4.85), line = Array.from({ length: pieces + 1 }, (_, i) => round(mid, a + d + (i / pieces) * (TAU - d * 2), mid.r)); along(line, want.inner, 1, [gate]); for (const e of [-1, 1]) { const p = by(gate, e * 4.9, 0); s.boxes.push({ x: p.x, z: p.z, yaw: gate.yaw, hx: 1.3, hz: 1.8 }); }
   }
   // Between houses that stand wall to wall there is no line to draw: there every lane that leads on to the next stage has a gate in it.
   const gates: (Pt & { yaw: number; deep: number; half: number })[] = [];
   if (core && want.between) for (const l of lanes) { if (l.last || l.half < 1.7) continue; let was = -1; l.points.forEach((p, i) => {
     const q = lobeAt(lobes, p.x, p.z), stage = q < 0 || far(p, n) > core.R * core.rows ? -1 : lobes[q]!.stage; if (stage < 0 || stage > 1) return; const turn = was >= 0 && was !== stage; was = stage; if (!turn || i === 0) return;
     const o = l.points[i - 1]!, k = stage ? -1 : 1, yaw = atan2((p.x - o.x) * k, (p.z - o.z) * k), m = { x: (p.x + o.x) / 2, z: (p.z + o.z) / 2, yaw }; if (gates.some((g) => far(g, m) < 15) || !free(m.x, m.z, 2.2)) return;
-    if (want.between === 'spike_wall') { if ([-1, 1].some((e) => { const c = by(m, e * 3.7, 0); return !free(c.x, c.z, 0.5); })) return; borders.push({ ...m, kind: 'spike_gate', s: 1 }); for (const e of [-1, 1]) { const c = by(m, e * 3.75, 0); s.boxes.push({ x: c.x, z: c.z, yaw, hx: 0.6, hz: 0.7 }); } }
+    if (want.between === 'field_palisade') { if ([-1, 1].some((e) => { const c = by(m, e * 3.7, 0); return !free(c.x, c.z, 0.5); })) return; borders.push({ ...m, kind: 'field_gate', s: 1 }); for (const e of [-1, 1]) { const c = by(m, e * 3.75, 0); s.boxes.push({ x: c.x, z: c.z, yaw, hx: 0.6, hz: 0.7 }); } }
     // Whatever has wheels, dragged half across from either side: one goes through in a bend.
     else for (const e of [-1, 1]) { const c = by(m, e * (l.half + 0.9), e * 1.9); /* Never into a second road beside this one. */ if ([-2.2, -1, 0, 1, 2.2].some((r) => { const p = by({ ...c, yaw }, r, 0); return contRoadDistance(p.x, p.z) < -0.75; })) continue; borders.push({ ...c, yaw: yaw + e * 0.12, kind: want.between!, s: 1 }); s.boxes.push({ x: c.x, z: c.z, yaw, hx: 2.1, hz: 0.6 }); }
     gates.push({ ...m, deep: -1, half: l.half });

@@ -50,6 +50,8 @@ export interface Site {
   yaw: number;
   /** Metres of ground that can be built on around it, at least. */
   r: number;
+  /** How far its fields reach, metres. Missing: as far as is usual for its kind (fields.ts). */
+  farm?: number;
   /** What people call it. Missing or empty: nobody has named it yet. */
   name?: string;
   /** Bridges: how high the deck lies. The ground itself is raised to it, one strip as wide as the road. */

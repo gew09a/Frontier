@@ -33,23 +33,23 @@ export function begin(k: Cabinet, r: OrderRecord): void {
   if (o.type === 'night') {
     const dueAt = war.now + o.inHours * HOUR; k.c.nightAt = dueAt;
     set(k, r, { status: 'approved', dueAt });
-    const h = Math.round(o.inHours); cry(k, o.to, 'night', `A prisoner has talked: in about ${h === 1 ? 'an hour' : `${h} hours`} they come for ${name(o.to)}, and they do not care whether we sleep. Goods and gear in store are safe. The walls are not.`, true);
+    const h = Math.round(o.inHours); cry(k, o.to, 'night', `The Vhar will attack ${name(o.to)} in about ${h === 1 ? 'an hour' : `${h} hours`}. Goods and gear in the stores are safe, but buildings can be damaged.`, true);
     return;
   }
   const no = objections(tableOf(k), o, true);
-  if (no.length) { end(k, r, 'failed', `It could not be done any more: ${no.join(' ')}`); return; }
+  if (no.length) { end(k, r, 'failed', `No longer possible: ${no.join(' ')}`); return; }
   switch (o.type) {
     case 'aim': set(k, r, { status: 'running', until: war.now + o.hours * HOUR }); resay(k); break;
     case 'raid': set(k, r, { status: 'running', until: war.now + o.hours * HOUR }); resay(k); break;
-    case 'lieutenant': { const l = LIEUTENANTS[o.who]!; if (march(k, r, o.from, o.to, o.men, l.foe)) cry(k, o.to, 'lieutenant', `${l.name} has set out from ${name(o.from)}. ${l.said}`, true); break; }
+    case 'lieutenant': { const l = LIEUTENANTS[o.who]!; if (march(k, r, o.from, o.to, o.men, l.foe)) cry(k, o.to, 'lieutenant', `${l.name} has left ${name(o.from)} with a warband. ${l.said}`, true); break; }
     case 'siege': march(k, r, o.from, o.to, o.men); break;
-    case 'rift': { const h = troubleIn(k.zone)!, was = h.q.ids; doTrouble(h, { t: 'open', kind: 'rift', place: o.place, by: 'master' }); const t = h.q.list.find((x) => x.id >= was); if (t) set(k, r, { status: 'running', trouble: t.id }); else end(k, r, 'failed', 'The ground did not give.'); break; }
-    case 'rumour': cry(k, o.node, 'rumour', o.text); if (o.bounty) set(k, r, { status: 'running', until: war.now + o.bounty.hours * HOUR }); else end(k, r, 'done', 'Everybody has heard it.'); break;
+    case 'rift': { const h = troubleIn(k.zone)!, was = h.q.ids; doTrouble(h, { t: 'open', kind: 'rift', place: o.place, by: 'master' }); const t = h.q.list.find((x) => x.id >= was); if (t) set(k, r, { status: 'running', trouble: t.id }); else end(k, r, 'failed', 'There was no suitable ground.'); break; }
+    case 'rumour': cry(k, o.node, 'rumour', o.text); if (o.bounty) set(k, r, { status: 'running', until: war.now + o.bounty.hours * HOUR }); else end(k, r, 'done', 'Everybody has been told.'); break;
   }
 }
 function march(k: Cabinet, r: OrderRecord, from: NodeId, to: NodeId, men: number, lead?: string, night?: true): boolean {
   const c = act(k.f, { t: 'order', from, to, men, ...(lead ? { lead } : {}), ...(night ? { night } : {}) }).find((n): n is Extract<News, { t: 'marching' }> => n.t === 'marching');
-  if (!c) { end(k, r, 'failed', 'They had nobody left to send, or no road.'); return false; }
+  if (!c) { end(k, r, 'failed', 'No soldiers or no road left for it.'); return false; }
   set(k, r, { status: 'running', convoy: c.convoy });
   return true;
 }
@@ -59,15 +59,15 @@ export function tendOrders(k: Cabinet): void {
   for (const r of k.c.orders) {
     // Asked for anew each time: an order that begins makes another war of it.
     const { order: o } = r, { war } = k.f;
-    if (r.status === 'waiting' && Date.now() - r.at > MASTER.stale) set(k, r, { status: 'stale', outcome: 'Nobody has said yes or no.' });
+    if (r.status === 'waiting' && Date.now() - r.at > MASTER.stale) set(k, r, { status: 'stale', outcome: 'Nobody approved or rejected it in time.' });
     if (r.status === 'approved' && o.type === 'night' && war.now >= r.dueAt! - onTheRoad(k, o.from, o.to, 2)) {
       // As many as there are by now, never more than was announced.
       const men = Math.min(o.men, meansAt(war, o.from)), no = objections(tableOf(k), { ...o, men }, true).filter((t) => !/hardly become|Hardly anybody/.test(t));
-      if (no.length) { k.c.nightAt = null; end(k, r, 'failed', `They did not come: ${no.join(' ')}`); cry(k, o.to, 'night', `They have not come for ${nodeOf(plan, o.to).name}. Nobody complains.`); } else march(k, r, o.from, o.to, men, undefined, true);
+      if (no.length) { k.c.nightAt = null; end(k, r, 'failed', `The attack did not happen: ${no.join(' ')}`); cry(k, o.to, 'night', `The attack on ${nodeOf(plan, o.to).name} did not happen.`); } else march(k, r, o.from, o.to, men, undefined, true);
     }
     if (r.status !== 'running' || war !== k.f.war) continue;
-    if (r.until !== null && war.now >= r.until) end(k, r, 'done', o.type === 'rumour' ? `${r.paid?.length ?? 0} have had the bounty.` : 'The time is over.');
-    else if (r.convoy !== null && 'to' in o && !war.convoys.some((c) => c.id === r.convoy) && !war.nodes[o.to].contest) end(k, r, 'done', 'They have gone home.');
+    if (r.until !== null && war.now >= r.until) end(k, r, 'done', o.type === 'rumour' ? `${r.paid?.length ?? 0} players received the bounty.` : 'The time is over.');
+    else if (r.convoy !== null && 'to' in o && !war.convoys.some((c) => c.id === r.convoy) && !war.nodes[o.to].contest) end(k, r, 'done', 'They have returned home.');
     else if (r.trouble !== null && !troubleIn(k.zone)!.q.list.some((t) => t.id === r.trouble)) end(k, r, 'done', 'It is over.');
   }
 }
@@ -77,10 +77,10 @@ export function followWar(k: Cabinet, news: readonly News[]): void {
   for (const n of news) for (const r of k.c.orders) {
     if (r.status !== 'running' || r.convoy === null || !('to' in r.order)) continue;
     if (n.t === 'beaten' && n.convoy === r.convoy) end(k, r, 'done', 'Beaten on the road.');
-    else if (n.t === 'held' && n.why === 'keeping' && n.node === r.order.to) end(k, r, 'done', `${name(n.node)} has held.`);
-    else if (n.t === 'lost' && n.node === r.order.to) end(k, r, 'done', `${name(n.node)} has fallen.`);
+    else if (n.t === 'held' && n.why === 'keeping' && n.node === r.order.to) end(k, r, 'done', `${name(n.node)} was defended.`);
+    else if (n.t === 'lost' && n.node === r.order.to) end(k, r, 'done', `${name(n.node)} was lost.`);
   }
 }
 export function followTrouble(k: Cabinet, news: readonly TroubleNews[]): void {
-  for (const n of news) if (n.t === 'ended') { const r = k.c.orders.find((o) => o.status === 'running' && o.trouble === n.id); if (r) end(k, r, 'done', n.how === 'done' ? `Closed by people at stage ${n.was.stage + 1}.` : n.how === 'gone' ? 'It has closed by itself.' : 'The place beside it is not ours any more.'); }
+  for (const n of news) if (n.t === 'ended') { const r = k.c.orders.find((o) => o.status === 'running' && o.trouble === n.id); if (r) end(k, r, 'done', n.how === 'done' ? `Closed by players at stage ${n.was.stage + 1}.` : n.how === 'gone' ? 'It closed by itself.' : 'The nearest place is not ours anymore.'); }
 }

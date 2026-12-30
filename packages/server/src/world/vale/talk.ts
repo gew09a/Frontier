@@ -89,17 +89,17 @@ export function serve(zone: Zone, p: PlayerEntity, npc: number, what: Service): 
       p.outbox.push({ t: 'notice', text: 'You sleep like a stone. Experience from kills is increased for a while.', kind: 'info' });
       return;
     case 'lead':
-      if (p.self.combat) return refuse(p, 'Not with that on your heels.');
+      if (p.self.combat) return refuse(p, 'You can\'t do that in combat.');
       if (!beginEscort(zone, p, d.id)) return refuse(p, 'Somebody else is walking with them already.');
       return;
     case 'travel':
-      if (d.stable && e.way) { if (p.self.combat) return refuse(p, 'Not with that on your heels.'); askStone(p, e); return; }
-      if (p.self.combat) return refuse(p, 'Not with that on your heels.');
+      if (d.stable && e.way) { if (p.self.combat) return refuse(p, 'You can\'t do that in combat.'); askStone(p, e); return; }
+      if (p.self.combat) return refuse(p, 'You can\'t do that in combat.');
       if (!zone.coach) return refuse(p, 'The road to Dawnhold is closed today.');
       setOut(zone, { player: p, to: zone.coach.zone, at: zone.coach.at });
       return;
     case 'delve':
-      if (p.self.combat) return refuse(p, 'Not with that on your heels.');
+      if (p.self.combat) return refuse(p, 'You can\'t do that in combat.');
       if (zone.delves) setOut(zone, { player: p, to: dungeonFor(p.level), at: null });
   }
 }

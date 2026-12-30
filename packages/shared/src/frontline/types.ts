@@ -31,7 +31,7 @@ export interface NodeDef {
   /** What one knows it by from the next node. */ landmark: Spot & { kind: string };
 }
 /** A road between two nodes, from yard to yard. Wagons follow it point by point. Its ends may lie in two lands: then it is a gate. */
-export interface WayDef { a: NodeId; b: NodeId; points: readonly (readonly [x: number, z: number])[] }
+export interface WayDef { a: NodeId; b: NodeId; /** An old road of stone slabs. */ paved?: boolean; points: readonly (readonly [x: number, z: number])[] }
 /**
  * A picket: a few tents beside a road between two places, about 25 in a land. No place of its own: nobody builds there, and it belongs to the place it is `near`, out of which
  * it is manned again. Whoever has it has the road. A land that does not say where they are gets them laid along its ways (pickets.ts).

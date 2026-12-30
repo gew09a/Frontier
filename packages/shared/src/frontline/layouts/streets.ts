@@ -73,7 +73,7 @@ export function streets(s: Desk, ring: Ring): Laid {
   { const o = on((first + last) / 2), p = apart(corners, about(o, o.yaw, [10, 12, 14, 16], Math.PI), on(Math.min(last + 11, L - 17))); corners.push({ ...p, yaw: atan2(on(first).x - p.x, on(first).z - p.z) }); }
   const high = new Map<number, At>();
   for (const [i, m] of [[0, first], [2, last]] as const) {
-    const o = on(m), front = on(m - 5); for (const k of [-1, 1]) { set('barricade', by(front, k * 4.4, 0), front.yaw + k * 0.22, upTo(0, 'host_palisade_burnt')); set(k > 0 === (i === 0) ? 'cart' : 'shield_rail', by(front, k * 8.4, -1), front.yaw + k * 0.5, upTo(0)); set('host_stakes', by(front, k * 5, 3.4), front.yaw + k * 0.2, upTo(0, null, (v) => theirs(v) && v.ready >= 2)); }
+    const o = on(m), front = on(m - 5); for (const k of [-1, 1]) { set('field_barricade', by(front, k * 4.4, 0), front.yaw + k * 0.22, upTo(0, 'host_palisade_burnt')); set(k > 0 === (i === 0) ? 'cart' : 'shield_rail', by(front, k * 8.4, -1), front.yaw + k * 0.5, upTo(0)); set('field_stakes', by(front, k * 5, 3.4), front.yaw + k * 0.2, upTo(0, null, (v) => theirs(v) && v.ready >= 2)); }
     // A deck beside the road, on the side where there is room for one.
     const side = [i ? 1 : -1, i ? -1 : 1].flatMap((k) => [6.6, 7.6, 8.8].map((r) => by(o, k * r, -0.5))).find((p) => { const box: Box = { x: p.x, z: p.z, yaw: o.yaw, ...sizeOf('scaffold') }; return inside(ring.line, p.x, p.z) && open(box) && !solid.some((q) => touch(q, box, 0.3)) && depthAt(p.x, p.z) < 0.1 && unevenness(p.x, p.z, 2) < 1.1; });
     if (side) { set('scaffold', side, o.yaw, upTo(0, null, theirs)); high.set(i, { ...side, yaw: atan2(front.x - side.x, front.z - side.z) }); s.set('war_banner', by({ ...side, yaw: o.yaw }, i ? 2.8 : -2.8, 0.4), o.yaw, upTo(0, null, theirs)); }
@@ -94,7 +94,7 @@ export function streets(s: Desk, ring: Ring): Laid {
   // ── The last ring, before whoever sits there ──
   s.part('ring'); const to = c.yaw, arc = (a: number, d: number): At => ({ ...round(c, to + a, d), yaw: to + a });
   // Where he has a wall of his own round him (quarters.ts) that is the last ring.
-  if (!QUARTERS[placeOf(n)].inner || !lobesOf(n).length) for (const a of [-0.95, -0.5, 0, 0.5, 0.95]) { const p = arc(a, a ? 25 : 27); if (contRoadDistance(p.x, p.z) > 2) set(a ? 'spike_wall' : 'barricade', p, p.yaw, upTo(2, 'host_palisade_burnt', theirs)); }
+  if (!QUARTERS[placeOf(n)].inner || !lobesOf(n).length) for (const a of [-0.95, -0.5, 0, 0.5, 0.95]) { const p = arc(a, a ? 25 : 27); if (contRoadDistance(p.x, p.z) > 2) set(a ? 'field_stakes' : 'field_barricade', p, p.yaw, upTo(2, 'host_palisade_burnt', theirs)); }
   const last_: Pt[] = [near(arc(0.1, 22), 1.6, 6)]; while (last_.length < CORNERS_OF) last_.push(apart(last_, about(c, to, [19, 22, 25], 1.45).filter((p) => far(p, b) > 27), arc(last_.length % 2 ? -0.8 : 0.9, 21)));
   posts(2, last_.map((p) => ({ ...p, yaw: to })));
   // A length of the wall has come down behind it. Nobody has got round to it: a side way for a few.
@@ -104,7 +104,7 @@ export function streets(s: Desk, ring: Ring): Laid {
     if (s.boxes.some((o) => beyondBox(o, in_.x, in_.z) < 1.5)) return; const w = Math.abs(d - 30); if (w < best) { best = w; breach = i; }
   });
   const gap = breach === null ? null : ring.pieces[breach]!, mended = (v: View): boolean => v.ours && v.growth >= 2;
-  if (gap) { for (const k of [-1, 1]) s.set('rubble', by(gap, k * 2.1, k * 0.6), k, (v) => !mended(v), 0.9); s.set('vhar_wall', gap, gap.yaw, mended, gap.s); const in_ = by(gap, 0, -5); s.keep(in_.x, in_.z, 2.6); s.clears.push({ it: { x: gap.x, z: gap.z, r: 7 }, when: () => true }); }
+  if (gap) { for (const k of [-1, 1]) s.set('rubble', by(gap, k * 2.1, k * 0.6), k, (v) => !mended(v), 0.9); s.set('old_wall', gap, gap.yaw, mended, gap.s); const in_ = by(gap, 0, -5); s.keep(in_.x, in_.z, 2.6); s.clears.push({ it: { x: gap.x, z: gap.z, r: 7 }, when: () => true }); }
   // What one gets to that way: what they mean to live on until spring, and the bell.
   const store = s.room(gap ? by(gap, 0, -12) : arc(1.4, 21), 4.6, { within: 22, in: ring.line, steep: 0.3 }) ?? s.room(arc(-1.4, 21), 4.6, { within: 26, steep: 0.4 });
   if (store) { const yaw = atan2(c.x - store.x, c.z - store.z); s.set('byre', store, yaw, doneOr('store', 'burnt_house')); s.set('campfire', by({ ...store, yaw }, 1.2, 0.6), 0, (v) => theirs(v) && v.done.has('store'), 1.7); for (const k of [-1, 1]) s.set(k > 0 ? 'haystack' : 'sack_heap', by({ ...store, yaw }, k * 3, 3.9), yaw, doneOr('store', null), 0.85); thing('store', { ...by({ ...store, yaw }, 0, 4.2), yaw }, 0); s.clears.push({ it: { ...store, r: 6 }, when: () => true }); }

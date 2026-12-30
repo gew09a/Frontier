@@ -16,13 +16,13 @@ function yard(...names: string[]): { world: World; ps: PlayerEntity[]; run(ms: n
   return { world, ps, heard, run: (ms) => { for (let t = 0; t < ms; t += 50) m.world.tickWorld(world, world.now + 50); }, list: (p) => heard(p).filter((x) => x.t === 'seekers').at(-1)?.list ?? [] };
 }
 
-describe('looking for others', () => {
+describe('looking for players', () => {
   it('is heard by everybody, and whoever comes is with him at once', () => {
     const g = yard('Anna', 'Bert', 'Cid'), [a, b, c] = g.ps as [PlayerEntity, PlayerEntity, PlayerEntity], say = (p: PlayerEntity, cmd: Parameters<typeof m.party.partyCommand>[2]) => m.party.partyCommand(g.world, p, cmd);
     say(a, { k: 'seek', tale: alone }); expect(g.list(b)).toEqual([]);
     say(a, { k: 'seek', tale: war });
     expect(g.list(b)).toEqual([{ id: a.id, name: 'Anna', classId: 'warrior', tale: war, us: 1 }]);
-    const calls = (p: PlayerEntity) => g.heard(p).filter((x) => x.t === 'chat' && x.text.includes('looking for others')).length;
+    const calls = (p: PlayerEntity) => g.heard(p).filter((x) => x.t === 'chat' && x.text.includes('looking for players')).length;
     expect([calls(a), calls(b)]).toEqual([0, 1]);
     // Off and on again is no way to shout.
     say(a, { k: 'seek', tale: null }); expect(g.list(b)).toEqual([]); say(a, { k: 'seek', tale: war }); expect(calls(b)).toBe(1);

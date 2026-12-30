@@ -230,6 +230,8 @@ const FRAG = /* glsl */`
   // The same pictures many times larger: slow drifts of tone, so that no meadow is a carpet.
   vec4 drift = texture( uSurfTint, vec3( wp / 31.0, float( SURF_EARTH ) ) );
   float n = drift.a, wide = texture( uSurfTint, vec3( wp.yx / 97.0 + 0.37, float( SURF_STONE ) ) ).a, vast = texture( uSurfTint, vec3( wp / 610.0 + 0.11, float( SURF_STONE ) ) ).a;
+  // From a kilometre off a picture of thirty metres would be seen side by side all over a mountain: there larger ones take its place.
+  { float away = smoothstep( 500.0, 1500.0, length( vWorld - cameraPosition ) ); if ( away > 0.004 ) { n = mix( n, texture( uSurfTint, vec3( wp.yx / 263.0 + 0.61, float( SURF_EARTH ) ) ).a, away ); wide = mix( wide, texture( uSurfTint, vec3( wp / 431.0 + 0.23, float( SURF_STONE ) ) ).a, away ); } }
 
   // The two pictures that count most here, one laid over the other by the height of their own stones.
   // From which side it is seen. Mostly the rounded normal says so, and the triangle itself only puts in a word near by: on a narrow cliff the rounded one looks
@@ -349,16 +351,19 @@ const FRAG = /* glsl */`
     float lay = ( vWorld.y + dip ) * 0.42, bed = fract( lay ), dice = fract( sin( floor( lay ) * 43.7 ) * 917.3 );
     float lay2 = ( vWorld.y + dip * 1.4 + vast * 14.0 ) * 0.085, bed2 = fract( lay2 ), dice2 = fract( sin( floor( lay2 ) * 78.2 ) * 531.7 );
     float fine = mix( 1.0, ( 0.74 + 0.5 * dice ) * ( 0.62 + 0.38 * smoothstep( 0.0, 0.24, bed ) ), beds * ( 1.0 - smoothstep( 180.0, 600.0, dist ) ) );
-    float bold = mix( 1.0, ( 0.72 + 0.56 * dice2 ) * ( 0.74 + 0.26 * smoothstep( 0.0, 0.16, bed2 ) ), beds );
+    float bold = mix( 1.0, ( 0.72 + 0.56 * dice2 ) * ( 0.74 + 0.26 * smoothstep( 0.0, 0.16, bed2 ) ), beds * ( 1.0 - 0.7 * smoothstep( 500.0, 1500.0, dist ) ) );
     // Water has run down it since before there were people: ribs, and dark clefts between them.
     // Which way the wall looks is asked of the rounded slope, and where it looks between the two the one picture fades into the other.
     float look_ = smoothstep( 0.30, 0.70, abs( vUp.x ) / max( abs( vUp.x ) + abs( vUp.z ), 1e-4 ) ), blur = 1.4 * near_, rib = 0.0, wall_ = smoothstep( 0.72, 0.56, vUp.y );
     // Every few metres a harder bed stands out. They run on round every corner, and what has been washed out of the wall below one is not what has been washed out above it:
     // the clefts begin anew at every ledge, or they would hang down the whole mountain like a curtain.
-    float lay3 = ( vWorld.y + dip * 0.55 + wide * 7.0 + ( drift.g - 0.5 ) * 2.4 ) * 0.215, bed3 = fract( lay3 ), dice3 = fract( sin( floor( lay3 ) * 61.3 ) * 811.7 ), shift = ( dice3 - 0.5 ) * 0.52 * wall_ * ( 1.0 - smoothstep( 1800.0, 3200.0, dist ) );
+    float lay3 = ( vWorld.y + dip * 0.55 + wide * 7.0 + ( drift.g - 0.5 ) * 2.4 ) * 0.215, bed3 = fract( lay3 ), dice3 = fract( sin( floor( lay3 ) * 61.3 ) * 811.7 ), shift = ( dice3 - 0.5 ) * 0.52 * wall_ * ( 1.0 - smoothstep( 350.0, 1100.0, dist ) );
     if ( look_ > 0.004 ) rib += look_ * ribAt( vec2( ( vWorld.z + vWorld.x * 0.3 ) * 0.026 + shift, vWorld.y * 0.009 ), blur );
     if ( look_ < 0.996 ) rib += ( 1.0 - look_ ) * ribAt( vec2( ( vWorld.x + vWorld.z * 0.3 ) * 0.026 + shift, vWorld.y * 0.009 ), blur );
-    vec3 rock = max( vRock * ( 1.0 - 0.15 * burnt ), vec3( 0.066, 0.056, 0.054 ) * burnt ) * fine * bold * mix( 1.0, 0.56 + 0.86 * smoothstep( 0.22, 0.78, rib ), smoothstep( 0.80, 0.5, vUp.y ) ) * ( 0.8 + 0.4 * n );
+    // From kilometres off the picture of the clefts would be seen to repeat, forty times over one mountain: there it is taken six times larger.
+    float afar = smoothstep( 450.0, 1300.0, dist );
+    if ( afar > 0.004 ) rib = mix( rib, mix( ribAt( vec2( vWorld.x * 0.0041 + vWorld.z * 0.0013, vWorld.y * 0.0023 + vWorld.z * 0.0007 ), 0.0 ), ribAt( vec2( vWorld.z * 0.0041 + vWorld.x * 0.0013, vWorld.y * 0.0023 + vWorld.x * 0.0007 ), 0.0 ), look_ ), afar );
+    vec3 rock = max( vRock * ( 1.0 - 0.15 * burnt ), vec3( 0.066, 0.056, 0.054 ) * burnt ) * fine * bold * mix( 1.0, 0.56 + 0.86 * smoothstep( 0.22, 0.78, rib ), smoothstep( 0.80, 0.5, vUp.y ) * ( 1.0 - 0.45 * smoothstep( 700.0, 2400.0, dist ) ) ) * ( 0.8 + 0.4 * n );
     // Between two ledges it has come apart into blocks, each a little lighter or darker than the next, with a joint between them.
     float held3 = wall_ * ( 0.45 + 0.55 * dice3 ) * smoothstep( 0.36, 0.58, n * 0.45 + texture( uSurfTint, vec3( wp.yx / 19.0 + 0.7, float( SURF_STONE ) ) ).a * 0.55 ), seen3 = 1.0 - smoothstep( 260.0, 700.0, dist );
     if ( wall_ * seen3 > 0.01 ) {

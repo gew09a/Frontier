@@ -53,7 +53,7 @@ export function used(a: Armoury, men: number, ms: number): Armoury {
 /** One line for the board and the barracks. */
 export function armouryText(a: Armoury, men: number): string {
   const on = dressed(a, men).filter((g) => g !== 'crude').length, hours = Object.values(a).reduce((s, h) => s + (h ?? 0), 0);
-  if (on === 0) return men > 0 ? 'The soldiers wear what the camp had. Spare gear would be put to use here.' : 'Nobody is here to wear it yet.';
+  if (on === 0) return men > 0 ? 'The soldiers here wear basic gear. Hand in spare gear to make them stronger.' : 'There are no soldiers here yet.';
   const h = hours / on;
   return `${on === men ? 'Every soldier here' : `${on} of ${men} soldiers`} ${on === men || on === 1 ? 'wears' : 'wear'} something better, good for another ${h < 1.5 ? 'hour' : `${Math.round(h)} hours`} of fighting.`;
 }

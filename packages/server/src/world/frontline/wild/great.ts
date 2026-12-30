@@ -112,7 +112,7 @@ export function greatFell(zone: Zone, e: EnemyEntity, earners: readonly PlayerEn
   const w = greats.get(zone)?.all.find((o) => o.entity === e.id); if (!w) return;
   w.fallenIn = greatAbout(w.g, Date.now()).span; w.calledTill = 0; w.entity = null; w.about = false;
   const [first] = earners, others = earners.length - 1;
-  news(zone, `${w.g.draft.name} has fallen in ${countryOf(w)}${first ? `, to ${first.name}${others > 0 ? ` and ${others} other${others > 1 ? 's' : ''}` : ''}` : ''}.`, 'great.fell');
+  news(zone, `${w.g.draft.name} has been killed in ${countryOf(w)}${first ? ` by ${first.name}${others > 0 ? ` and ${others} other${others > 1 ? 's' : ''}` : ''}` : ''}.`, 'great.fell');
 }
 /** What each of those finds who had a part in it: the best stuff there is, meat for a feast, and now and then the thing nobody else has. */
 const KEEPS = { best: [4, 7], other: [2, 4], one: 0.14 } as const, WEARS: Readonly<Record<PlayerEntity['classId'], Family>> = { warrior: 'metal', mage: 'fibre', ranger: 'hide' };

@@ -35,7 +35,7 @@ export function createFeats(ui: Ui, top: HTMLElement, /** In the second world a 
     if (!now_ || now_.done || ev.abil !== now_.abil) return;
     now_.done = true; now_.until = performance.now() + DONE_MS;
     plate.el.classList.add('is-done');
-    withKeys(plate.foot, 'That is the one.');
+    withKeys(plate.foot, 'Well done.');
   });
 
   const show = (now: number): void => {
@@ -49,21 +49,21 @@ export function createFeats(ui: Ui, top: HTMLElement, /** In the second world a 
     foot = '';
     plate.el.classList.remove('is-done');
     plate.art.className = `feat__art ${iconClass('ab', def.id)}`;
-    plate.tag.textContent = many ? `${many.length} new abilities` : knack ? `You know it now: ${KITS[knack.kit].name}` : better ? 'You have got better at it' : found ? 'You have come upon something' : 'New ability';
-    plate.name.textContent = many ? 'More than one can count' : knack ? knack.name : better && ranksOf(def) > 1 ? `${def.name} ${RANK_NAMES[next.rank]}` : def.name;
-    plate.text.textContent = many ? 'They wait in your book of abilities.' : knack ? knack.text : found ?? describe(def, myView(state));
+    plate.tag.textContent = many ? `${many.length} new abilities` : knack ? `Weapon mastered: ${KITS[knack.kit].name}` : better ? 'Ability improved' : found ? 'Ability found' : 'New ability';
+    plate.name.textContent = many ? 'New abilities' : knack ? knack.name : better && ranksOf(def) > 1 ? `${def.name} ${RANK_NAMES[next.rank]}` : def.name;
+    plate.text.textContent = many ? 'You can find them in your ability book.' : knack ? knack.text : found ?? describe(def, myView(state));
     shown(true);
     animate(plate.el, ui.calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, translate: '0 -26px', scale: 0.94 }, { opacity: 1, translate: '0 4px', scale: 1.01, offset: 0.7 }, { opacity: 1, translate: '0 0', scale: 1 }], 300, 'ease-out');
     if (!ui.calm) animate(plate.art, [{ filter: 'brightness(2.4)' }, { filter: 'none' }], 900);
   };
   /** What to do with it, as things stand. */
   const advice = (): string => {
-    if (KNACKS[now_!.abil]) return 'It stays with you, whichever one you hold';
+    if (KNACKS[now_!.abil]) return 'This bonus works with every weapon of this kind';
     const key = keyOfEntry(state.bar, now_!.abil, ui.key), me = state.me!;
-    if (now_!.rank > 1) return key ? `Still on {${key}}` : `Press {${ui.key('spellbook')}} to find it`;
+    if (now_!.rank > 1) return key ? `It is still on {${key}}` : `Press {${ui.key('spellbook')}} to find it`;
     if (!key) return `Press {${ui.key('spellbook')}} and drag it onto your bar`;
     const straw = [...state.entities.values()].some((e) => e.def === 'straw_man' && e.state !== 'dead' && Math.hypot(e.x - me.x, e.z - me.z) < STRAW_M);
-    return straw ? `{${ui.key('targetNext')}} picks the Straw Man, {${key}} does the rest` : `It lies on {${key}}`;
+    return straw ? `Press {${ui.key('targetNext')}} to target the training dummy, then {${key}}` : `It is on {${key}}`;
   };
 
   let look = 0;

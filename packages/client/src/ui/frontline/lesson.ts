@@ -10,6 +10,6 @@ export function drawLesson(ui: Ui, into: HTMLElement, d: TaleDef): void {
   if (!def) return;
   const el = div('lesson', into);
   div(`lesson__art ${iconClass('ab', def.id)}`, el);
-  div('lesson__name', el, `You learn ${def.name}`);
+  div('lesson__name', el, `You have learned ${def.name}`);
   ui.tips.attach(el, (tip) => abilityTip(tip, ui, def.id), 'top');
 }

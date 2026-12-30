@@ -37,11 +37,11 @@ const TRACES: readonly (readonly [RegExp, Trace])[] = [
   [/^(well|pump|trough|cistern|spring_head|fountain)$/, { round: [1.8, 0.95], leads: true }],
   [/^(market|awning|produce|tithe_desk|worksite|cider_press|sluice|war_table|notice_board|host_board|ferry_post)$/, { front: [2.4, 1.6, 0.9], round: [0.7, 0.6] }],
   [/^(bench|stone_bench|tavern_table|long_table|ogre_table|spoon_table)$/, { front: [1.3, 1.1, 0.85], round: [0.35, 0.5], camp: true }],
-  [/^(crates|barrels|loot_pile|log_pile|cord_wood|chop_block|grind_stone|anvil_block|weapon_rack|host_rack|tool_rack|pelt_rack|fish_rack|net_rack|cage|host_cage|sack_heap|chest_stack|coal_sacks|cart|hand_cart|ore_cart|stone_sled|harvest_wagon|wagon_house|pay_wagon|cage_wagon|host_wagon|barricade|vhar_hide|vhar_post|vhar_mast)$/, { round: [0.75, 0.62], camp: true }],
+  [/^(crates|barrels|loot_pile|log_pile|cord_wood|chop_block|grind_stone|anvil_block|weapon_rack|host_rack|tool_rack|pelt_rack|fish_rack|net_rack|cage|host_cage|sack_heap|chest_stack|coal_sacks|cart|hand_cart|ore_cart|stone_sled|harvest_wagon|wagon_house|pay_wagon|cage_wagon|host_wagon|barricade|vhar_hide|vhar_post|vhar_mast|field_cart|field_lookout|field_barricade)$/, { round: [0.75, 0.62], camp: true }],
   [/^(training_dummy|archery_butt|horse_line|dug_pit|haystack|basket_heap|osier_rack|scaffold|host_scaffold|crane|tread_crane|shear_legs|mill_wheel|resin_still|barrel_stack)$/, { round: [1.3, 0.85], camp: true }],
   [/_gate$|_arch$|^gate|^barrow_door$|^mine_entrance$|^temple_stair$|^tomb_steps$|^crypt$|^burrow_hut$|^stair_tower$|^bee_bole$/, { through: 4.5, front: [3, 1.5, 0.9], leads: true }],
   // Whoever holds a gate stands before it all day, and carts wait there.
-  [/^host_(tollbar|gate|gatehouse)|^(spike|palisade|stone|castle|obsidian|kiln|vhar)_gate$/, { through: 7, front: [5.5, 2.4, 1], leads: true }],
+  [/^host_(tollbar|gate|gatehouse)|^(spike|palisade|stone|castle|obsidian|kiln|vhar|old|old_shut|field)_gate$|^old_bridgehead$/, { through: 7, front: [5.5, 2.4, 1], leads: true }],
   [/^host_(banner|post|stakes|rack|cage|board|wagon|engine|crane|pots|dump|scaffold|beacon|pit|tower)|^spike_wall$|^watchtower$|^war_banner$/, { round: [1.4, 0.8], camp: true }],
   [/^(signpost|waystone|altar_stone|abbey_tomb|statue|angel_statue|abbey_saint|f_shrine|market_cross|banner|war_banner|bone_totem|stone_shepherd|ear_stone|aunt_stone|root_throne|throne_ruin)$/, { front: [1.7, 1.1, 0.75], round: [0.4, 0.45] }],
   [/^gravestone$/, { front: [1.6, 0.5, 0.6] }],
@@ -50,8 +50,10 @@ const TRACES: readonly (readonly [RegExp, Trace])[] = [
   [/^(ruin_house|broken_tower|frozen_tower|burnt_frame|chimney_stack|sunk_house|throne_ruin|colossus_head|host_bastion_cold)$/, { rubble: [3.4, 1], lee: 0.9 }],
   [/^(rubble|abbey_pillar|abbey_arch|tomb_column|serpent_pillar|obelisk|fallen_bell|f_cairn|cut_stones|cut_face|name_wall|door_wall|temple_face)$/, { rubble: [2.1, 0.9] }],
   [/^(old_stone|rune_stone|tor_stack|abbey_tomb|low_wall|fold_wall|crib_wall)$/, { rubble: [1.1, 0.5] }],
-  [/^(low_wall|fold_wall|crib_wall|stone_wall|palisade|spike_wall|host_palisade|obsidian_wall|vhar_wall|vhar_fence|castle_wall|quay_wall|high_hedge|hedge|fruit_wall|wind_hurdle|thorn_wall|snow_wall|peat_bank)$/, { lee: 0.75 }],
+  [/^(low_wall|fold_wall|crib_wall|stone_wall|palisade|spike_wall|host_palisade|obsidian_wall|vhar_wall|vhar_fence|old_wall|field_palisade|castle_wall|quay_wall|high_hedge|hedge|fruit_wall|wind_hurdle|thorn_wall|snow_wall|peat_bank)$/, { lee: 0.75 }],
   [/^(burnt_|host_.*_burnt|host_slag|host_pots|host_dump|host_kiln|kiln_|lava_forge|vhar_furnace|host_forge|char_ring|coal_sacks)/, { soot: [3.6, 1], lee: 0.7 }],
+  // Where somebody is digging and felling, the grass is gone all about.
+  [/^field_(palisade|half_palisade|stakes|stumps)$/, { round: [1.9, 0.9] }],
   [/^(burnt_house|burnt_barn|burnt_frame)$/, { rubble: [2.8, 0.9], front: [2.6, 1.4, 0.7], soot: [6.5, 1] }],
   [/^smithy$/, { soot: [0.9, 0.55] }],
 ];

@@ -20,4 +20,4 @@ export function theDelves(): readonly Delve[] {
   return known.all;
 }
 export const delveById = (id: string): Delve | undefined => theDelves().find((d) => d.def.id === id);
-export const FOR_SO_MANY = ['', 'for one', 'for two', 'for three'] as const;
+export const FOR_SO_MANY = ['', 'for 1 player', 'for 2 players', 'for 3 players'] as const;

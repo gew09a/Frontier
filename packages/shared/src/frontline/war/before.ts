@@ -17,11 +17,11 @@ export const enginesFor = (plan: FrontPlan, id: NodeId): number => WAR.siege.eng
 export const campFrom = (plan: FrontPlan, w: War, id: NodeId): NodeId | null => oursBeside(plan, w, id).filter((l) => w.nodes[l.to].phase !== 'contested' && !isBarred(plan, w, l.way)).sort((a, b) => Number((w.nodes[b.to].plots.workshop ?? 0) >= 1) - Number((w.nodes[a.to].plots.workshop ?? 0) >= 1) || a.length - b.length)[0]?.to ?? null;
 export function whyNotCamp(plan: FrontPlan, w: War, id: NodeId): string | null {
   const n = w.nodes[id];
-  if (n.phase !== 'enemy') return 'Nobody has to be thrown out of here.'; if (n.before) return 'Our camp is marked out already.';
-  if (campNeeds(plan, id) === 0) return 'Nobody needs a siege camp for this. Five of us, and the road.';
-  if (oursBeside(plan, w, id).length === 0) return 'No place of ours is next door. No wagon would ever get here.';
-  if (oursBeside(plan, w, id).every((l) => !roadOpen(plan, w, l.way))) return 'Their line lies across the road behind us. Break through it first, and what we mark out here keeps the breach open.';
-  return campFrom(plan, w, id) === null ? 'A picket of theirs sits on the road behind us. As long as it does no wagon gets through.' : null;
+  if (n.phase !== 'enemy') return 'There are no Vhar here.'; if (n.before) return 'There is already a siege camp here.';
+  if (campNeeds(plan, id) === 0) return 'You don\'t need a siege camp here. A group of five can take this place.';
+  if (oursBeside(plan, w, id).length === 0) return 'You need a settlement next to this place first.';
+  if (oursBeside(plan, w, id).every((l) => !roadOpen(plan, w, l.way))) return 'The Vhar line behind you is still closed. Break through it first.';
+  return campFrom(plan, w, id) === null ? 'There is a Vhar checkpoint on the road behind you. Clear it first.' : null;
 }
 export function beginCamp(s: Step, id: NodeId): void {
   const from = campFrom(s.plan, s.w, id); if (whyNotCamp(s.plan, s.w, id) !== null || !from) return;

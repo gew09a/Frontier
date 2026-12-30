@@ -24,11 +24,11 @@ import { setHour, skyMsg } from '../../../dev/sky.ts';
 /** Something to break, a circle in front of it, and so many of ours who speak along. */
 function tryChorus(zone: Zone, p: PlayerEntity, helpers: number): string {
   const { x, z, yaw } = p.move, at = (ahead: number, aside: number) => ({ x: x + Math.sin(yaw) * ahead + Math.cos(yaw) * aside, z: z + Math.cos(yaw) * ahead - Math.sin(yaw) * aside });
-  const w = at(17, 0), c = at(3, 0), ward = createNpc(zone.nextId(), 'thing', 'Hung Ward', null, w.x, w.z, yaw + Math.PI, zone.collision, { thing: THINGS['hung_ward' as string as ThingId] });
+  const w = at(17, 0), c = at(3, 0), ward = createNpc(zone.nextId(), 'thing', 'Gate Ward', null, w.x, w.z, yaw + Math.PI, zone.collision, { thing: THINGS['hung_ward' as string as ThingId] });
   addEntity(zone, ward);
-  const ours = Array.from({ length: helpers }, (_, i) => { const q = at(3.6, i % 2 ? -2.4 - i * 0.6 : 2.4 + i * 0.6), e = createNpc(zone.nextId(), 'person', 'Speaker', null, q.x, q.z, yaw, zone.collision, { body: 'folk_monk' }); addEntity(zone, e); return e; });
+  const ours = Array.from({ length: helpers }, (_, i) => { const q = at(3.6, i % 2 ? -2.4 - i * 0.6 : 2.4 + i * 0.6), e = createNpc(zone.nextId(), 'person', 'Ritualist', null, q.x, q.z, yaw, zone.collision, { body: 'folk_monk' }); addEntity(zone, e); return e; });
   openChorus(zone, { ...c, yaw, aim: ward.id, helpers: () => ours.map((e) => e.id), broken: () => { removeEntity(zone, ward.id); for (const e of ours) removeEntity(zone, e.id); } });
-  return `Something to break, and ${helpers} who will speak along.`;
+  return `A ward to break, and ${helpers} helpers.`;
 }
 /** What makes so many firsts, as they stand on the page; one of them can bring another along, so it may be a few more. */
 const nearestFirsts = (n: number): Ask[] => FIRSTS.slice(0, n).map((f) => f.ask);
@@ -43,7 +43,7 @@ export function school(p: PlayerEntity, lessons: number, points: number): void {
 export function frontGear(zone: Zone, p: PlayerEntity, c: Extract<GearDevCommand, { k: 'front' }>): string {
   if (AT_HOME) return 'Only in the second world.';
   // Inside a hall there is no war and no open land, but there is somebody with a bag.
-  if (!zone.front && (c.do === 'old' || c.do === 'chorus')) return 'Not in here.';
+  if (!zone.front && (c.do === 'old' || c.do === 'chorus')) return 'Not possible in here.';
   switch (c.do) {
     // So many of his lessons, in the order in which they usually come, 0 for none; so many firsts, those that are nearest.
     case 'learn': {
@@ -52,18 +52,18 @@ export function frontGear(zone: Zone, p: PlayerEntity, c: Extract<GearDevCommand
       for (const l of all.slice(0, n)) learn(zone, p, l.abil);
       return `${n} of ${all.length} learned.`;
     }
-    case 'firsts': { const n = c.n ?? 1; if (p.front) { p.front = { ...p.front, did: {} }; refreshBuild(p); } for (const a of nearestFirsts(n)) for (let i = 0; i < (a.kinds ? a.n : 1); i++) did(zone, p, a.what, `dev${i}`, a.kinds ? 1 : a.n); return `${firstsDone(p.front?.did).length} things done for the first time.`; }
-    case 'kit': dressForTheWar(p); sendInventory(p); return 'The camp had one left.';
-    case 'arms': layArms(zone, 'brutes_maul', p.move.x + Math.sin(p.move.yaw) * 2, p.move.z + Math.cos(p.move.yaw) * 2, p.move.yaw); return 'Somebody big has just lost it.';
+    case 'firsts': { const n = c.n ?? 1; if (p.front) { p.front = { ...p.front, did: {} }; refreshBuild(p); } for (const a of nearestFirsts(n)) for (let i = 0; i < (a.kinds ? a.n : 1); i++) did(zone, p, a.what, `dev${i}`, a.kinds ? 1 : a.n); return `${firstsDone(p.front?.did).length} achievements done.`; }
+    case 'kit': dressForTheWar(p); sendInventory(p); return 'You got one from the camp.';
+    case 'arms': layArms(zone, 'brutes_maul', p.move.x + Math.sin(p.move.yaw) * 2, p.move.z + Math.cos(p.move.yaw) * 2, p.move.yaw); return 'Here is one.';
     case 'old': { const l = oldOnesNow(zone), o = l[Math.max(0, (c.n ?? 1) - 1) % Math.max(1, l.length)]; if (!o) return 'There is none.'; setOut(zone, { player: p, to: zone.def.id, at: { x: o.x + 24, z: o.z, yaw: -Math.PI / 2 } }); return `${ENEMIES[o.enemy].name}, ${o.level}: 24 m from here.`; }
     case 'hour': { const n = Math.max(0, Math.min(24, c.n ?? 12)); setHour(n); for (const o of zone.players.values()) o.outbox.push(skyMsg()); return `It is ${n} o'clock, for everybody.`; }
     case 'great': {
-      const all = greatNow(zone); if (c.n === undefined) return all.map((o, i) => `${i + 1} ${o.g.draft.name}: ${!o.laid ? 'its way is not laid yet' : o.about ? `about, at ${Math.round(o.x)} ${Math.round(o.z)}` : 'not about'}`).join('\n');
-      const at = wakeGreat(zone, c.n - 1); if (!at) return 'It has no way yet. Wait a moment, and ask again.';
+      const all = greatNow(zone); if (c.n === undefined) return all.map((o, i) => `${i + 1} ${o.g.draft.name}: ${!o.laid ? 'route not ready yet' : o.about ? `active at ${Math.round(o.x)} ${Math.round(o.z)}` : 'not active'}`).join('\n');
+      const at = wakeGreat(zone, c.n - 1); if (!at) return 'Its route is not ready yet. Wait a moment and ask again.';
       setOut(zone, { player: p, to: zone.def.id, at: { x: at.x + 34, z: at.z, yaw: -Math.PI / 2 } }); return `${at.name}: 34 m from here.`;
     }
     // With what it takes; `/camp 1`: and whoever would come to see the fire tonight comes now.
-    case 'camp': { if (c.n) return drawGuest(zone, p) ? 'Something has seen it.' : 'You have no camp.'; p.inv = changePurse(p.inv, 0, { [frontMaterial('hide', 0).id]: 6, [frontMaterial('timber', 0).id]: 4, game_meat: 4 }); pitchCamp(zone, p); sendInventory(p); return 'With the compliments of the house.'; }
+    case 'camp': { if (c.n) return drawGuest(zone, p) ? 'A beast has seen your camp.' : 'You have no camp.'; p.inv = changePurse(p.inv, 0, { [frontMaterial('hide', 0).id]: 6, [frontMaterial('timber', 0).id]: 4, game_meat: 4 }); pitchCamp(zone, p); sendInventory(p); return 'Here you are.'; }
     // `/cave`: which there are; `/cave 1`: before its mouth; `/cave 11`: in the middle of it.
     case 'cave': {
       if (c.n === undefined) return Array.from({ length: 10 }, (_, i) => delveAt(i)).flatMap((d, i) => (d ? [`${i + 1} ${d.name}`] : [])).join('\n') || 'There are none in this land.';
@@ -76,14 +76,14 @@ export function frontGear(zone: Zone, p: PlayerEntity, c: Extract<GearDevCommand
       p.inv = changePurse(p.inv, 0, { ...Object.fromEntries(RARES.map((r) => [r.id, n])), ...Object.fromEntries(BEST_STUFF.map((id) => [id, 10 * n])) });
       for (const m of MARK_LIST) learnMark(p, m, 2);
       sendInventory(p);
-      return `${n} of every rare thing there is, and what it takes to fix them.`;
+      return `${n} of every rare material, and everything needed to add marks.`;
     }
     case 'mastery': return setMastery(zone, p, kitKnown(p.classId, p.build.known), (c.n ?? 100) / 100, MASTER_MS);
     case 'wear': {
       const left = Math.max(0, Math.min(100, c.n ?? 11)), gear = Object.fromEntries(Object.entries(p.inv.gear).map(([k, i]) => [k, i && !isCrude(i) ? { ...i, worn: Math.round(lastsMs(i) * (1 - left / 100)) } : i])) as typeof p.inv.gear;
       p.inv = { ...p.inv, gear };
       writeWear(p, 1, true);
-      return `What you wear has ${left}% of its time left. The camp\'s own never wears out.`;
+      return `Your gear has ${left}% of its durability left. Basic gear never wears out.`;
     }
   }
 }

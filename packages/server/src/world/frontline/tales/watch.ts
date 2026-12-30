@@ -25,7 +25,7 @@ export function runWatches(zone: Zone): void {
   let all = watches.get(zone); if (!all) watches.set(zone, all = new Map());
   const asked: { p: PlayerEntity; tale: string; i: number; at: { x: number; z: number } }[] = [];
   for (const p of zone.players.values()) if (p.tales.active.length && p.state !== 'dead') for (const { tale, i, goal } of openGoals(p, 'war')) if (goal.act === 'watch' && goal.at) asked.push({ p, tale: tale.id, i, at: goal.at });
-  for (const a of asked) { const key = `${a.at.x},${a.at.z}`; if (!all.has(key) && far(a.p, a.at) < WATCH.near) { all.set(key, { ...a.at, lot: 0, at: zone.now + WATCH.firstMs, came: zone.now, out: new Set() }); a.p.outbox.push({ t: 'notice', kind: 'siege', text: 'It burns. Something out there has seen that as well.' }); } }
+  for (const a of asked) { const key = `${a.at.x},${a.at.z}`; if (!all.has(key) && far(a.p, a.at) < WATCH.near) { all.set(key, { ...a.at, lot: 0, at: zone.now + WATCH.firstMs, came: zone.now, out: new Set() }); a.p.outbox.push({ t: 'notice', kind: 'siege', text: 'The lamp is lit. Creatures are coming out of the water.' }); } }
   for (const [key, w] of all) {
     const by = asked.filter((a) => a.at.x === w.x && a.at.z === w.z && far(a.p, w) < WATCH.by);
     for (const id of [...w.out]) if ((zone.enemies.get(id)?.state ?? 'dead') === 'dead') w.out.delete(id);

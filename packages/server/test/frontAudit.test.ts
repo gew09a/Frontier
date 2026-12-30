@@ -88,7 +88,7 @@ describe('trust nothing', () => {
     const g = game(), d = g.d('shore.1'); g.ours('shore.1'); g.to(d.yard.x, d.yard.z); g.step(3000); g.horn(); expect(g.f.squads.size).toBe(1); g.horn(); g.told();
     expect(g.until(() => g.f.squads.size === 0, 240_000)).toBe(true);
     m.world.despawnPlayer(g.zone, g.p); g.people.length = 0; const again = g.join('Orla'); g.to(d.yard.x, d.yard.z, again); g.step(200); g.told(again); g.horn(again);
-    expect(g.told(again)[0]).toMatch(/^Not again so soon/); expect(g.f.squads.size).toBe(0);
+    expect(g.told(again)[0]).toMatch(/^The war horn is on cooldown/); expect(g.f.squads.size).toBe(0);
     // And in three weeks nobody remembers him, nor whoever walked beside a wagon.
     g.f.hands.set('convoy:77', new Map([[again.id, g.zone.now]])); g.f.farAt.set(999_999, g.zone.now); g.until(() => false, m.f.HORN.againMs + 90_000);
     expect([g.f.hornAt.size, g.f.hands.has('convoy:77'), g.f.farAt.has(999_999)]).toEqual([0, false, false]);
