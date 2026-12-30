@@ -72,7 +72,7 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
     const alone = PLAIN && t.sort === 'tree' && t.card === -Infinity;
     const row = t.variant < 0 ? rowOf(t.kind) : undefined, mid = row ? batches.get(t.kind)!.mid[-1 - t.variant] : undefined;
     // Theirs change twice, and stand close by with more corners and further off with fewer than ours: a wood of them costs no more.
-    if (row && mid !== undefined) t.mesh.setRange(t.id, t.near, mid, t.lod * k[0] * (row.near ?? 0.55), t.hide * k[1], !quiet, t.card, t.far, t.lod * k[0] * (row.mid ?? 1.4));
+    if (row && mid !== undefined) t.mesh.setRange(t.id, t.near, mid, t.lod * k[0] * (row.near ?? 0.5), t.hide * k[1], !quiet, t.card, t.far, t.lod * k[0] * (row.mid ?? 1.35));
     else t.mesh.setRange(t.id, t.near, t.far, t.lod * k[0], t.hide * (alone ? 0.8 : k[1]), !quiet, t.card);
   };
   const pose: Models['pose'] = (t, stretch, spread, sink, tilt) => {

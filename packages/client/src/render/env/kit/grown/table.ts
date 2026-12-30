@@ -33,11 +33,11 @@ export const GROWN: Readonly<Partial<Record<ScatterKind | DressKind, GrownRow>>>
   oak: { model: 'oak_grown_a', high: 16.7, size: [0.8, 1.2], girth: 0.62, fit: { trunk: 4.5 }, foot: 2.2, looks: OAK, wind: 0.34 },
   stump: { model: 'oak_grown_a_stump', high: 0.35, size: [0, 9], girth: 0.7, fit: 'all', foot: 0.3, looks: [[null, '#6c7a3a', '#816b57'], [null, '#64743a', '#7a6857']] },
   boulder: { model: 'boulder_a', high: 1.29, size: [0, 9], girth: 0.95, fit: 'even', foot: 0, looks: STONE },
-  hazel: { model: 'hawthorn_a', high: 1.95, size: [0, 9], girth: 1.45, fit: 'even', foot: 1.6, looks: [['#739a4f', '#a3281f', '#716054'], ['#83a04c', '#a3281f', '#716054'], ['#688c4c', '#8c2a22', '#6a5a50']], wind: 0.16 },
-  thicket: { model: 'hawthorn_a', high: 1.95, size: [0, 9], girth: 1.6, fit: 'even', foot: 1.6, looks: [['#5c7c40', '#7a2434', '#665648'], ['#6c7a40', '#7a2434', '#665648']], wind: 0.16 },
+  hazel: { model: 'hawthorn_a', high: 1.95, size: [0, 9], girth: 1.45, fit: 'even', foot: 1.6, looks: [['#739a4f', '#a3281f', '#716054'], ['#83a04c', '#a3281f', '#716054'], ['#688c4c', '#8c2a22', '#6a5a50']], wind: 0.16, near: 0.42, mid: 1 },
+  thicket: { model: 'hawthorn_a', high: 1.95, size: [0, 9], girth: 1.6, fit: 'even', foot: 1.6, looks: [['#5c7c40', '#7a2434', '#665648'], ['#6c7a40', '#7a2434', '#665648']], wind: 0.16, near: 0.42, mid: 1 },
 };
 /** What covers the ground: one tuft of theirs in the place of one of ours, in the country's own colours (continent/cover.ts). */
-export const GROWN_COVER = { tallgrass: { model: 'grass_tuft_a', high: 0.6, /** Larger than delivered, and so much lighter than the grey in its picture. */ size: 1.15, light: 3.1 } } as const;
+export const GROWN_COVER = { tallgrass: { model: 'grass_tuft_a', high: 0.6, /** Larger than delivered, and so much lighter than the grey in its picture. */ size: 1.15, light: 3.8 } } as const;
 
 /** Half as broad and as high as ours is at size 1: what a model has to be made to fit. Bushes have no trunk to bump into. */
 const BUSHES: Readonly<Partial<Record<string, readonly [r: number, h: number]>>> = { hazel: [1.05, 1.35], thicket: [1.35, 1.3] };
