@@ -16,7 +16,7 @@ const DRAFTS: Readonly<Record<string, EnemyDraft>> = {
   stone_sleeper: { name: 'Stone Sleeper', title: 'Was Told to Wait', kind: 'brute', rank: 'elite', level: 12, body: 'tomb_guardian', scale: 1.05, tint: [DUST, 0.3], abilities: ['e_ground_slam', 'e_bone_cleave'], hide: 'stone', carries: 'undead', tough: 0.85, fierce: 0.72 },
   bone_servant: { name: 'Bone Servant', kind: 'fighter', level: 12, body: 'skeleton', scale: 1.06, tint: [DUST, 0.4], abilities: ['e_bone_cleave'], school: 'shadow', hide: 'bare', carries: 'undead', tough: 0.62, fierce: 0.6 },
   bone_archer: { name: 'Bone Archer', kind: 'archer', level: 12, body: 'bone_archer', tint: [DUST, 0.35], abilities: ['e_loose'], school: 'shadow', hide: 'bare', carries: 'undead', tough: 0.62, fierce: 0.6 },
-  first_king: { name: 'Whoever Was King Here', title: 'Before the Vhar, Before Anybody', kind: 'caster', rank: 'champion', level: 12, body: 'embalmed_priest', scale: 1.3, tint: [DUST, 0.25], abilities: ['e_shadow_bolt', 'e_grave_grasp', 'e_kings_ring'], school: 'shadow', carries: 'chief', tough: 0.8, fierce: 0.7 },
+  first_king: { name: 'The Forgotten King', title: 'Before the Vhar, Before Anybody', kind: 'caster', rank: 'champion', level: 12, body: 'embalmed_priest', scale: 1.3, tint: [DUST, 0.25], abilities: ['e_shadow_bolt', 'e_grave_grasp', 'e_kings_ring'], school: 'shadow', carries: 'chief', tough: 0.8, fierce: 0.7 },
 };
 /** Whom the game master can send (master/limits.ts): each leads a warband, and is a fight for one careful player with company. */
 const LIEUTENANTS: Readonly<Record<string, EnemyDraft>> = {

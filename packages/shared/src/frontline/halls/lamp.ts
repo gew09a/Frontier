@@ -13,14 +13,14 @@ const MORE: readonly FixtureDef[] = [{ id: 'exit', kind: 'exit', name: 'The Way 
 const THEIRS: Remake = {
   id: 'hall_lamp', name: 'The Lamp House', blurb: 'The beds are warm, and nobody in them is asleep.', ending: 'It is dark, and whoever lies down stays down', strength: [16, 18], rooms: PART, last: 'rowan_night', more: MORE,
   who: {
-    gale_breeze: { id: 'front:lamp_hound', name: 'Mended Hound', body: 'snow_wolf', tint: [BONE, 0.5], scale: 0.86, level: 16 },
+    gale_breeze: { id: 'front:lamp_hound', name: 'Stitched Hound', body: 'snow_wolf', tint: [BONE, 0.5], scale: 0.86, level: 16 },
     gale_squall: { id: 'front:lamp_guard', name: 'Lamp Guard', body: 'skirmisher', tint: [BONE, 0.4], scale: 1.14, level: 16 },
     gale_fog: { id: 'front:lamp_smoker', name: 'Smoke Singer', body: 'cultist', tint: [SOOT, 0.4], scale: 1.04, level: 16 },
-    gale_hail: { id: 'front:lamp_mended', name: 'Mended Man', title: 'It Is His Fourth Time', body: 'cutthroat', tint: [BONE, 0.55], scale: 1.12, level: 17 },
+    gale_hail: { id: 'front:lamp_mended', name: 'Stitched Soldier', title: 'It Is His Fourth Time', body: 'cutthroat', tint: [BONE, 0.55], scale: 1.12, level: 17 },
     gale_harpy: { id: 'front:lamp_singer', name: 'Lamp Singer', body: 'cultist', tint: [RED, 0.4], scale: 1.04, level: 16 },
-    gale_thunder: { id: 'front:lamp_often', name: 'Often Fallen', title: 'Has Stopped Counting', body: 'brute', tint: [BONE, 0.45], scale: 1.24, level: 17 },
+    gale_thunder: { id: 'front:lamp_often', name: 'Stitched Champion', title: 'Has Stopped Counting', body: 'brute', tint: [BONE, 0.45], scale: 1.24, level: 17 },
     hollis: { id: 'front:orrun', name: 'Orrun Wick', title: 'Has Died Eleven Times', body: 'champion', tint: [BONE, 0.45], scale: 1.36, level: 17 },
-    rowan_night: { id: 'front:the_light', name: 'What Burns in the Lamp', title: 'Nobody Has Ever Lit It', body: 'lantern_eater', scale: 1.5, level: 18 },
+    rowan_night: { id: 'front:the_light', name: 'The Living Flame', title: 'Nobody Has Ever Lit It', body: 'lantern_eater', scale: 1.5, level: 18 },
   },
   words: {
     Kitchen: 'The Lower Ward', 'The Lamp': 'The Lamp',
@@ -39,14 +39,14 @@ const THEIRS: Remake = {
 const AFTER: Remake = {
   ...THEIRS, id: 'hall_lamp_after', blurb: 'The lamp is out. So that was what it was for.', ending: 'All windows shut',
   who: {
-    gale_breeze: { id: 'front:night_draught', name: 'Draught', body: 'storm_elemental', tint: [PALE, 0.5], scale: 0.42, level: 16 },
+    gale_breeze: { id: 'front:night_draught', name: 'Air Wisp', body: 'storm_elemental', tint: [PALE, 0.5], scale: 0.42, level: 16 },
     gale_squall: { id: 'front:night_squall', name: 'Squall', body: 'storm_elemental', tint: ['#7d8a94', 0.4], scale: 0.68, level: 16 },
     gale_fog: { id: 'front:night_mist', name: 'Mist', body: 'water_elemental', tint: ['#7d8a94', 0.6], scale: 0.82, level: 16 },
     gale_hail: { id: 'front:night_hail', name: 'Hail', body: 'frost_elemental', tint: [PALE, 0.4], scale: 0.8, level: 17 },
-    gale_harpy: { id: 'front:night_harpy', name: 'At the Window', body: 'harpy', tint: [HIDE, 0.2], scale: 1, level: 16 },
+    gale_harpy: { id: 'front:night_harpy', name: 'Storm Harpy', body: 'harpy', tint: [HIDE, 0.2], scale: 1, level: 16 },
     gale_thunder: { id: 'front:night_thunder', name: 'Thunder', title: 'Has Come Inside', body: 'storm_elemental', tint: [NIGHT, 0.5], scale: 1.15, level: 17 },
-    hollis: { id: 'front:night_patient', name: 'The Last Patient', title: 'Nobody Has Told Him It Is Out', body: 'revenant', tint: [BONE, 0.45], scale: 1.3, level: 17 },
-    rowan_night: { id: 'front:the_dark', name: 'The Dark', title: 'Was Waiting Outside', body: 'storm_elemental', tint: [NIGHT, 0.5], scale: 2.2, level: 18 },
+    hollis: { id: 'front:night_patient', name: 'Restless Patient', title: 'Nobody Has Told Him It Is Out', body: 'revenant', tint: [BONE, 0.45], scale: 1.3, level: 17 },
+    rowan_night: { id: 'front:the_dark', name: 'Living Shadow', title: 'Was Waiting Outside', body: 'storm_elemental', tint: [NIGHT, 0.5], scale: 2.2, level: 18 },
   },
   words: {
     ...THEIRS.words, 'You cannot be up here. It is not safe. It is not safe with me in it.': 'Is it Friday? They come round on Fridays.', 'I only want to keep it in.': 'It will be lit again. They said so.', 'What day is it? Please.': 'Then who has been holding my hand?',

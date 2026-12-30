@@ -9,7 +9,7 @@ const place = (kind: HoldPlace['kind'], i: number): HoldPlace => { const [x, z, 
 describe('the Host', () => {
   it('has soldiers that exist, with abilities, auras and pockets that exist', () => {
     const wrong: string[] = [];
-    for (const [id, e] of Object.entries(HOST_ENEMIES)) { if (ENEMIES[e.id] !== e || e.id !== id) wrong.push(`${id} is not registered`); if (!Object.hasOwn(SPOILS, e.spoils)) wrong.push(`${id}: ${e.spoils}`); for (const a of e.abilities) if (!Object.hasOwn(ENEMY_ABILITIES, a)) wrong.push(`${id}: ${a}`); if (!(e.hp > 0 && e.power > 0)) wrong.push(`${id} is weightless`); }
+    for (const [id, e] of Object.entries(HOST_ENEMIES)) { if (ENEMIES[e.id]?.name !== e.name || e.id !== id) wrong.push(`${id} is not registered`); if (!Object.hasOwn(SPOILS, e.spoils)) wrong.push(`${id}: ${e.spoils}`); for (const a of e.abilities) if (!Object.hasOwn(ENEMY_ABILITIES, a)) wrong.push(`${id}: ${a}`); if (!(e.hp > 0 && e.power > 0)) wrong.push(`${id} is weightless`); }
     for (const a of HOST_ABILITIES) for (const f of a.effects) { if (f.t === 'aura' && !Object.hasOwn(AURAS, f.aura)) wrong.push(`${a.id}: ${f.aura}`); if (f.t === 'summon' && !Object.hasOwn(ENEMIES, f.enemy)) wrong.push(`${a.id}: ${f.enemy}`); }
     expect(wrong).toEqual([]);
   });

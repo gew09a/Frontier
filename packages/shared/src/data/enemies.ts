@@ -118,7 +118,9 @@ export const ENEMY_ABILITIES: Readonly<Record<string, EnemyAbilityDef>> = Object
   ...HOST_ABILITIES, ...CALL_ABILITIES, ...(AT_HOME ? [] : [...Object.values(OFFICER_ABILITIES), ...Object.entries(GREAT_ABILITIES).map(([id, a]): EnemyAbilityDef => ({ ...a, id, desc: '' }))]),
 ].map((a) => [a.id, !AT_HOME && Object.hasOwn(FRONT_ABILITY_NAMES, a.id) ? { ...a, name: FRONT_ABILITY_NAMES[a.id]! } : a]));
 
-export const ENEMIES: Readonly<Record<EnemyId, EnemyDef>> = {
+/** Enemies have a name and a rank, and nothing written under it (the owner, 30 December): what the older tables say there stays in them. */
+const untitled = (all: Readonly<Record<EnemyId, EnemyDef>>): Readonly<Record<EnemyId, EnemyDef>> => Object.fromEntries(Object.entries(all).map(([id, d]) => { const { title: _title, ...rest } = d; return [id, rest]; })) as unknown as Readonly<Record<EnemyId, EnemyDef>>;
+export const ENEMIES: Readonly<Record<EnemyId, EnemyDef>> = untitled({
   skirmisher: {
     id: 'skirmisher', name: 'Ashfang Skirmisher', rank: 'normal', level: 1, hp: 135, hpPerLevel: 34, power: 8, powerPerLevel: 2.3, armor: 14, speed: 5.4, chaseSpeed: 7.4, radius: 0.5, scale: 0.95,
     aggroRadius: 6.5, assistRadius: 4, leashRadius: 22, respawnMs: 18_000, preferredRange: 2.2,
@@ -160,4 +162,4 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDef>> = {
   ...HOST_ENEMIES,
   ...FRONT_ENEMIES, ...FRONT_OUTLAWS, ...FRONT_COUNTER, ...FRONT_HAUNT_FOES, ...(AT_HOME ? {} : allOverHere(FRONT_BEASTS, true)), ...(AT_HOME ? {} : allOverHere(TROUBLE_FOES)), ...(AT_HOME ? {} : allOverHere(FRONT_OFFICERS)),
   ...Object.fromEntries(FIND_ENEMIES.map((e) => [e.id, e])) as Record<RealmId, EnemyDef>,
-};
+});

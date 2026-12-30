@@ -181,19 +181,8 @@ describe('every quest there is', () => {
     expect(bad).toEqual([]);
   });
 
-  it('speaks of the war as it stands: nothing yet, a place of ours, one further in, the High Seat, and one that is lost', () => {
-    const g = game(), said = (id: string): string => m.s.PEOPLE[id as keyof typeof m.s.PEOPLE]!.lines[0]!, who: string = 'shore:hanna', first = said(who), heard = new Set([first]);
-    const stands = (id: string, to: string): void => { node(g, id as NodeId, 'phase', to); g.step(1200); };
-    stands('shore.1', 'front'); expect(said(who)).toContain('Gull Stair'); heard.add(said(who));
-    stands('shore.3', 'front'); expect(said(who)).toContain('The Bellows'); heard.add(said(who));
-    stands('shore.8', 'front'); expect(said('front:captain')).toContain('that road behind it'); heard.add(said(who));
-    g.f.war.nodes['shore.3'].plots = { board: 1 }; stands('shore.3', 'enemy'); expect(said(who)).toContain('for the Bellows'); expect(said('front:captain')).toContain('We have lost the Bellows'); heard.add(said(who));
-    expect(heard.size).toBe(5);
-    // Whoever has seen something of the land is told of rare things as well, but not before he has heard the news.
-    m.did.did(g.zone, g.p, 'made'); const d = m.s.PEOPLE[who as keyof typeof m.s.PEOPLE]!; g.to(d.x + 1.2, d.z + 0.8); const her = () => [...g.zone.npcs.values()].find((e) => e.person?.id === who); expect(g.until(() => her() !== undefined, 15_000)).toBe(true);
-    const ask = (): string => { g.p.outbox.length = 0; m.inter.interact(g.zone, g.p, her()!.id, g.zone.now); const o = g.p.outbox.find((q) => q.t === 'talk'); return o?.t === 'talk' ? o.text : ''; };
-    expect(d.lines).toContain(ask()); expect(d.lines).not.toContain(ask()); expect(d.lines).toContain(ask());
-    for (const p of m.f.FRONT_PEOPLE) for (const l of p.lines) expect(l, p.name).not.toMatch(/[{}]/);
+  it('gives everybody a plain job and an ordinary sentence', () => {
+    for (const p of Object.values(m.s.PEOPLE)) if (/^(front|shore|larder):/.test(p.id)) { expect(p.title, p.name).toMatch(/^([A-Z][a-z]+( [A-Z][a-z]+)?)?$/); expect(p.lines.length, p.name).toBeGreaterThan(0); for (const l of p.lines) { expect(l.length, l).toBeLessThan(110); expect(l).not.toMatch(/[{}]/); } }
   });
 
   it('can be had, done and handed in, as written and as made for every node', () => {

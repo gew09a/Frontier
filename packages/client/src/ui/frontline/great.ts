@@ -39,7 +39,7 @@ export function drawGreat(ui: Ui, into: HTMLElement, look: (x: number, z: number
   for (const g of list) {
     const d = defOf(g.id); if (!d) continue;
     const b = h('button', 'mp__row land__row war__row', into, { type: 'button' }); keepFocusOut(b); div(`mp__icon ${foeIcon(d.id)}`, b);
-    const text = div('', b); div('mp__name', text, d.name); div('mp__sub', text, `${d.title ?? ''}. For five to ten people.${g.hp < 1 ? ` ${Math.round(g.hp * 100)}% of it is left.` : ''}`);
+    const text = div('', b); div('mp__name', text, d.name); div('mp__sub', text, `For five to ten people.${g.hp < 1 ? ` ${Math.round(g.hp * 100)}% of it is left.` : ''}`);
     b.addEventListener('click', () => look(g.x, g.z));
   }
 }

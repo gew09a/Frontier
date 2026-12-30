@@ -5,8 +5,8 @@ export const LARDER_GOODS: LandGoods = {
   land: 'larder', countries: ['f_larder'],
   best: 'On their captains and lords, on the two in the Larder that nobody has ever carved, and a little of it round the Long Table',
   old: [
-    { id: 'mother_of_hams', in: 'f_larder', has: 'split_tusk', draft: { name: 'Mother of Hams', title: 'She Has Outlived Four Butchers', kind: 'brute', rank: 'elite', body: 'boar', scale: 1.8, tint: ['#c98a78', 0.5], abilities: ['e_boar_charge', 'e_ground_slam'] } },
-    { id: 'last_sheaf', in: 'f_larder', has: 'crown_point', draft: { name: 'The Last Sheaf', title: 'They Stop Mowing When It Stands There', kind: 'swift', rank: 'elite', body: 'elder_stag', scale: 1.35, tint: ['#e0b84a', 0.5], abilities: ['e_trample', 'e_lunge', 'e_hamstring'] } },
+    { id: 'mother_of_hams', in: 'f_larder', has: 'split_tusk', draft: { name: 'Great Sow', title: 'She Has Outlived Four Butchers', kind: 'brute', rank: 'elite', body: 'boar', scale: 1.8, tint: ['#c98a78', 0.5], abilities: ['e_boar_charge', 'e_ground_slam'] } },
+    { id: 'last_sheaf', in: 'f_larder', has: 'crown_point', draft: { name: 'Straw Giant', title: 'They Stop Mowing When It Stands There', kind: 'swift', rank: 'elite', body: 'elder_stag', scale: 1.35, tint: ['#e0b84a', 0.5], abilities: ['e_trample', 'e_lunge', 'e_hamstring'] } },
   ],
   rows: {
     metal: [

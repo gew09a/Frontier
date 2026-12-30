@@ -21,7 +21,7 @@ const THEIRS: Remake = {
   strength: [12, 14], rooms: PART, last: 'hoistman', more: END,
   who: {
     mill_hand: { id: 'front:tally_hand', name: 'Vhar Shoveller', body: 'skirmisher', tint: [HIDE, 0.4], scale: 1.12, level: 12 },
-    mill_sweeper: { id: 'front:tally_sweeper', name: 'Floor Sweeper', title: 'Eats What He Finds', body: 'cutthroat', tint: [BONE, 0.45], scale: 0.86, level: 12 },
+    mill_sweeper: { id: 'front:tally_sweeper', name: 'Vhar Sweeper', title: 'Eats What He Finds', body: 'cutthroat', tint: [BONE, 0.45], scale: 0.86, level: 12 },
     mill_clerk: { id: 'front:tally_clerk', name: 'Tally Keeper', title: 'Knows Who Has Eaten', body: 'cultist', tint: [BONE, 0.5], scale: 1.04, level: 12 },
     mill_carrier: { id: 'front:tally_carrier', name: 'Vhar Carrier', body: 'skirmisher', tint: [RED, 0.35], scale: 1.16, level: 12 },
     mill_rigger: { id: 'front:tally_climber', name: 'Rope Climber', body: 'poacher', tint: [SOOT, 0.4], scale: 1.04, level: 13 },
@@ -49,14 +49,14 @@ const THEIRS: Remake = {
 const AFTER: Remake = {
   ...THEIRS, id: 'hall_tally_after', blurb: 'They took the mill from somebody. It turns out that he came along with it.', ending: 'The last shift is over', strength: [12, 14],
   who: {
-    mill_hand: { id: 'front:shift_hand', name: 'Hand of the Last Shift', body: 'drowned', tint: ['#8a7a5c', 0.4], scale: 1, level: 12 },
-    mill_sweeper: { id: 'front:shift_sweeper', name: 'Sweeper of the Last Shift', body: 'drowned', tint: ['#d8d0bc', 0.55], scale: 0.84, level: 12 },
-    mill_clerk: { id: 'front:shift_clerk', name: 'Clerk of the Last Shift', body: 'bone_mage', tint: ['#5c5040', 0.4], scale: 0.96, level: 12 },
-    mill_carrier: { id: 'front:shift_carrier', name: 'Carrier of the Last Shift', body: 'skeleton', tint: ['#8a7a5c', 0.45], scale: 1.04, level: 12 },
-    mill_rigger: { id: 'front:shift_rigger', name: 'Rigger of the Last Shift', body: 'ghoul', tint: ['#6a5a48', 0.45], scale: 0.98, level: 13 },
-    weigher: { id: 'front:shift_master', name: 'The Shift Master', title: 'Counts Them In, Counts Them Out', body: 'bone_mage', tint: ['#7a6a50', 0.42], scale: 1.55, level: 13 },
-    hoistman: { id: 'front:shift_upper', name: 'The Upper Man', title: 'Has Not Let Go', body: 'cutthroat', tint: ['#5a6a5c', 0.45], scale: 1.4, level: 14 },
-    sackman: { id: 'front:shift_lower', name: 'The Lower Man', title: 'Nor Has He', body: 'cutthroat', tint: ['#8a7a5c', 0.55], scale: 1.45, level: 14 },
+    mill_hand: { id: 'front:shift_hand', name: 'Undead Laborer', body: 'drowned', tint: ['#8a7a5c', 0.4], scale: 1, level: 12 },
+    mill_sweeper: { id: 'front:shift_sweeper', name: 'Undead Sweeper', body: 'drowned', tint: ['#d8d0bc', 0.55], scale: 0.84, level: 12 },
+    mill_clerk: { id: 'front:shift_clerk', name: 'Undead Clerk', body: 'bone_mage', tint: ['#5c5040', 0.4], scale: 0.96, level: 12 },
+    mill_carrier: { id: 'front:shift_carrier', name: 'Undead Carrier', body: 'skeleton', tint: ['#8a7a5c', 0.45], scale: 1.04, level: 12 },
+    mill_rigger: { id: 'front:shift_rigger', name: 'Undead Rigger', body: 'ghoul', tint: ['#6a5a48', 0.45], scale: 0.98, level: 13 },
+    weigher: { id: 'front:shift_master', name: 'The Foreman\'s Shade', title: 'Counts Them In, Counts Them Out', body: 'bone_mage', tint: ['#7a6a50', 0.42], scale: 1.55, level: 13 },
+    hoistman: { id: 'front:shift_upper', name: 'Shade of Harl', title: 'Has Not Let Go', body: 'cutthroat', tint: ['#5a6a5c', 0.45], scale: 1.4, level: 14 },
+    sackman: { id: 'front:shift_lower', name: 'Shade of Dunn', title: 'Nor Has He', body: 'cutthroat', tint: ['#8a7a5c', 0.55], scale: 1.45, level: 14 },
   },
   words: {
     ...THEIRS.words,

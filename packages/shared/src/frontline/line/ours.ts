@@ -10,8 +10,7 @@ import { TRACE_M, bordersOf, type Stretch } from './borders.ts';
 import { holds, outside, type Phases } from './whose.ts';
 
 /**
- * Ours, where there is nobody of theirs to fight through: a last line of our own round what we hold, across every road out of it into ground that is not ours,
- * never quite finished; and a post before the gate of theirs. What stands where follows from who has which place, so the page knows it as well as the server.
+ * Ours at a border: a post before the gate of a line of theirs. What stands where follows from who has which place, so the page knows it as well as the server.
  */
 export type OurKind = 'line' | 'post';
 export interface OurWork { readonly stretch: Stretch; readonly kind: OurKind; /** The place behind it. */ readonly of: NodeId }
@@ -23,8 +22,8 @@ export function oursAt(plan: FrontPlan, of: Phases): OurWork[] {
   const out = outside(plan, of), home = homeOf(plan).id, mine = (id: NodeId): boolean => id === home || holds(of(id)), list: OurWork[] = [];
   for (const b of bordersOf(plan)) {
     const a = mine(b.a), z = mine(b.b); if (a === z) continue; const own = a ? b.a : b.b;
-    // Behind the border sits a line of theirs: before its gate a post of ours. Nobody there: a line of our own, across the whole of it.
-    if (out(b.a) !== out(b.b)) { const s = b.stretches.find((q) => q.road); if (s) list.push({ stretch: s, kind: 'post', of: own }); } else for (const s of b.stretches) list.push({ stretch: s, kind: 'line', of: own });
+    // Behind the border sits a line of theirs: before its gate a post of ours. Where none of theirs is, nothing: a wall of our own half a kilometre out, with enemies on both sides of it, made no sense (30 December).
+    if (out(b.a) !== out(b.b)) { const s = b.stretches.find((q) => q.road); if (s) list.push({ stretch: s, kind: 'post', of: own }); }
   }
   return list;
 }

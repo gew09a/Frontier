@@ -1,3 +1,4 @@
+import { plainLines, plainTitle } from './jobs.ts';
 import type { RegionId } from '../continent/api.ts';
 import { regionAt } from '../continent/index.ts';
 import { REGIONS } from '../continent/regions.ts';
@@ -26,7 +27,13 @@ function standing(region: RegionId, row: Omit<PersonDef, 'x' | 'z' | 'yaw'>): Pe
   const at = () => planOf(region)?.people.get(row.id) ?? doorBelow(row.id);
   return Object.defineProperties({ ...row } as PersonDef, { x: { get: () => at()?.x ?? 0, enumerable: true }, z: { get: () => at()?.z ?? 0, enumerable: true }, yaw: { get: () => at()?.yaw ?? 0, enumerable: true } });
 }
-export const PEOPLE: Readonly<Record<PersonId, PersonDef>> = { ...VALE_PEOPLE, ...Object.fromEntries(BOOKS.flatMap((b) => Object.values(b.people).map(({ draft: _draft, ...row }) => [row.id, standing(b.id, row)]))), ...(AT_HOME ? {} : Object.fromEntries(FRONT_PEOPLE.map((p) => [p.id, p]))) } as Record<PersonId, PersonDef>;
+/** Under the name a job, and nothing else (jobs.ts). Where somebody stands may be worked out late: that is carried over as it is. */
+const plain = (p: PersonDef): PersonDef => Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(p), title: { value: plainTitle(p), enumerable: true, writable: false, configurable: true } }) as PersonDef;
+/** And in the Crossing an ordinary sentence when there is nothing to do for him, whatever the war is like. */
+const ordinary = (p: PersonDef): PersonDef => { const job = plainTitle(p); return Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(p), title: { value: job, enumerable: true }, lines: { value: plainLines(job), enumerable: true }, after: { value: undefined, enumerable: false } }) as PersonDef; };
+export const PEOPLE: Readonly<Record<PersonId, PersonDef>> = Object.fromEntries([
+  ...Object.values(VALE_PEOPLE), ...BOOKS.flatMap((b) => Object.values(b.people).map(({ draft: _draft, ...row }) => standing(b.id, row))),
+].map((p) => [p.id, plain(p)]).concat(AT_HOME ? [] : FRONT_PEOPLE.map((p) => [p.id, ordinary(p)]))) as Record<PersonId, PersonDef>;
 export const PERSON_IDS = Object.keys(PEOPLE) as PersonId[];
 /** The zone somebody lives in. */
 export const zoneOfPerson = (id: PersonId): ZoneId => (regionOf(id) ? 'continent' : 'briarvale');

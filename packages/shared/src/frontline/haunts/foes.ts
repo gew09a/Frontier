@@ -12,31 +12,31 @@ const foe = (id: string, d: Omit<EnemyDraft, 'level' | 'carries'> & Partial<Pick
 export const FRONT_HAUNT_FOES = Object.fromEntries([
   foe('feller', { name: 'Vhar Feller', kind: 'fighter', body: 'cutthroat', scale: 1.1, tint: ['#8a5a34', 0.45], abilities: ['e_heavy_blow'], tough: 0.6, fierce: 0.5 }),
   foe('hauler', { name: 'Vhar Hauler', title: 'Has Not Put It Down Since Morning', kind: 'fighter', body: 'skirmisher', scale: 1.16, tint: ['#6a4a38', 0.4], abilities: ['e_lunge'], tough: 0.7, fierce: 0.48 }),
-  foe('barker', { name: 'Vhar Barker', title: 'Bark, Not Dogs', kind: 'archer', body: 'poacher', scale: 1.04, tint: ['#7a6a44', 0.5], abilities: ['h_quarrel'], tough: 0.55, fierce: 0.46 }),
+  foe('barker', { name: 'Vhar Skinner', title: 'Bark, Not Dogs', kind: 'archer', body: 'poacher', scale: 1.04, tint: ['#7a6a44', 0.5], abilities: ['h_quarrel'], tough: 0.55, fierce: 0.46 }),
   foe('yard_hound', { name: 'Yard Hound', kind: 'swift', body: 'snow_wolf', scale: 0.92, tint: ['#4a3a30', 0.6], abilities: ['e_hamstring'], hide: 'leather', carries: 'wolf', tough: 0.55, fierce: 0.5 }),
-  foe('kerf', { name: 'Kerf', title: 'Takes a Little More Each Time', kind: 'fighter', rank: 'elite', body: 'champion', scale: 1.18, tint: ['#8a4a2c', 0.45], abilities: ['e_sweeping_blade', 'e_heavy_blow'], tough: 0.86, fierce: 0.54 }),
+  foe('kerf', { name: 'Overseer Kerf', title: 'Takes a Little More Each Time', kind: 'fighter', rank: 'elite', body: 'champion', scale: 1.18, tint: ['#8a4a2c', 0.45], abilities: ['e_sweeping_blade', 'e_heavy_blow'], tough: 0.86, fierce: 0.54 }),
   // The Scratchings.
   foe('digger', { name: 'Vhar Digger', kind: 'fighter', body: 'cutthroat', scale: 1.08, tint: ['#6a5a50', 0.5], abilities: ['e_heavy_blow'], tough: 0.62, fierce: 0.5 }),
   foe('sifter', { name: 'Vhar Sifter', title: 'Is Looking for Something Smaller', kind: 'archer', body: 'poacher', scale: 1.02, tint: ['#7a4a38', 0.5], abilities: ['h_quarrel'], tough: 0.55, fierce: 0.46 }),
-  foe('old_seam', { name: 'Old Seam', title: 'Follows It Wherever It Goes', kind: 'brute', rank: 'elite', body: 'brute', scale: 1.25, tint: ['#5a4038', 0.5], abilities: ['e_ground_slam', 'e_heavy_blow'], tough: 0.6, fierce: 0.46 }),
+  foe('old_seam', { name: 'Overseer Grund', title: 'Follows It Wherever It Goes', kind: 'brute', rank: 'elite', body: 'brute', scale: 1.25, tint: ['#5a4038', 0.5], abilities: ['e_ground_slam', 'e_heavy_blow'], tough: 0.6, fierce: 0.46 }),
   // The Low Graves.
-  foe('well_dressed', { name: 'Well Dressed', title: 'For the Occasion', kind: 'fighter', body: 'skeleton', scale: 1.02, tint: ['#a89c84', 0.4], abilities: ['e_bone_cleave'], hide: 'bare', carries: 'bandit', tough: 0.6, fierce: 0.5 }),
-  foe('hired_mourner', { name: 'Hired Mourner', title: 'Was Paid until Sunday', kind: 'caster', body: 'bone_mage', tint: ['#6a6478', 0.4], abilities: ['e_shadow_bolt'], school: 'shadow', hide: 'bare', carries: 'bandit', tough: 0.58, fierce: 0.45 }),
-  foe('sexton', { name: 'The Sexton', title: 'Has Room for One More', kind: 'fighter', rank: 'elite', body: 'revenant', scale: 1.12, tint: ['#5a5a4a', 0.5], abilities: ['e_heavy_blow', 'e_bone_cleave'], hide: 'bare', carries: 'bandit', tough: 0.84, fierce: 0.54 }),
+  foe('well_dressed', { name: 'Restless Dead', title: 'For the Occasion', kind: 'fighter', body: 'skeleton', scale: 1.02, tint: ['#a89c84', 0.4], abilities: ['e_bone_cleave'], hide: 'bare', carries: 'bandit', tough: 0.6, fierce: 0.5 }),
+  foe('hired_mourner', { name: 'Grave Caller', title: 'Was Paid until Sunday', kind: 'caster', body: 'bone_mage', tint: ['#6a6478', 0.4], abilities: ['e_shadow_bolt'], school: 'shadow', hide: 'bare', carries: 'bandit', tough: 0.58, fierce: 0.45 }),
+  foe('sexton', { name: 'The Gravedigger', title: 'Has Room for One More', kind: 'fighter', rank: 'elite', body: 'revenant', scale: 1.12, tint: ['#5a5a4a', 0.5], abilities: ['e_heavy_blow', 'e_bone_cleave'], hide: 'bare', carries: 'bandit', tough: 0.84, fierce: 0.54 }),
   // The Kennels.
   foe('kennel_hound', { name: 'Kennel Hound', kind: 'swift', body: 'hyena', scale: 0.95, tint: ['#5a3a30', 0.5], abilities: ['e_hamstring'], carries: 'wolf', tough: 0.6, fierce: 0.52 }),
   foe('houndkeeper', { name: 'Vhar Houndkeeper', title: 'Eats after Them', kind: 'fighter', body: 'skirmisher', scale: 1.08, tint: ['#7a5a40', 0.45], abilities: ['e_lunge'], tough: 0.66, fierce: 0.5 }),
-  foe('old_mother', { name: 'Old Mother', title: 'None of Them Are Hers. She Lets Them Think So', kind: 'swift', rank: 'elite', body: 'snow_wolf', scale: 1.4, tint: ['#8a7a70', 0.4], abilities: ['e_hamstring', 'e_leap_at'], carries: 'wolf', tough: 0.84, fierce: 0.54 }),
+  foe('old_mother', { name: 'Pack Mother', title: 'None of Them Are Hers. She Lets Them Think So', kind: 'swift', rank: 'elite', body: 'snow_wolf', scale: 1.4, tint: ['#8a7a70', 0.4], abilities: ['e_hamstring', 'e_leap_at'], carries: 'wolf', tough: 0.84, fierce: 0.54 }),
   // The Red Rows.
-  foe('gleaner', { name: 'Vhar Gleaner', title: 'Takes What Is Standing as Well', kind: 'fighter', body: 'cutthroat', scale: 1.04, tint: ['#9a4a3a', 0.45], abilities: ['e_rend'], tough: 0.6, fierce: 0.42 }),
-  foe('row_caller', { name: 'Row Caller', title: 'Sings So That They Keep in Step', kind: 'caster', body: 'cultist', scale: 1.02, tint: ['#8a3a34', 0.4], abilities: ['h_ember'], school: 'fire', tough: 0.58, fierce: 0.42 }),
-  foe('mother_tow', { name: 'Mother Tow', title: 'What Is Left When the Good Has Been Combed Out', kind: 'caster', rank: 'elite', body: 'cultist', scale: 1.24, tint: ['#c0a070', 0.45], abilities: ['h_ember', 'e_rend'], school: 'fire', tough: 0.7, fierce: 0.42 }),
+  foe('gleaner', { name: 'Vhar Harvester', title: 'Takes What Is Standing as Well', kind: 'fighter', body: 'cutthroat', scale: 1.04, tint: ['#9a4a3a', 0.45], abilities: ['e_rend'], tough: 0.6, fierce: 0.42 }),
+  foe('row_caller', { name: 'Vhar Flamecaller', title: 'Sings So That They Keep in Step', kind: 'caster', body: 'cultist', scale: 1.02, tint: ['#8a3a34', 0.4], abilities: ['h_ember'], school: 'fire', tough: 0.58, fierce: 0.42 }),
+  foe('mother_tow', { name: 'Matron Urla', title: 'What Is Left When the Good Has Been Combed Out', kind: 'caster', rank: 'elite', body: 'cultist', scale: 1.24, tint: ['#c0a070', 0.45], abilities: ['h_ember', 'e_rend'], school: 'fire', tough: 0.7, fierce: 0.42 }),
   // The Droves.
   foe('drover', { name: 'Vhar Drover', kind: 'fighter', body: 'skirmisher', scale: 1.1, tint: ['#7a5a34', 0.45], abilities: ['e_lunge'], tough: 0.66, fierce: 0.5 }),
-  foe('drove_dog', { name: 'Drove Dog', title: 'Bites the Last One', kind: 'swift', body: 'hyena', scale: 0.86, tint: ['#6a5a3a', 0.5], abilities: ['e_hamstring'], carries: 'wolf', tough: 0.55, fierce: 0.5 }),
-  foe('hask', { name: 'Nine Finger Hask', title: 'Counts the Herd on What He Has Left', kind: 'fighter', rank: 'elite', body: 'champion', scale: 1.14, tint: ['#7a4a2a', 0.45], abilities: ['e_sweeping_blade', 'e_lunge'], tough: 0.86, fierce: 0.54 }),
+  foe('drove_dog', { name: 'Herding Hound', title: 'Bites the Last One', kind: 'swift', body: 'hyena', scale: 0.86, tint: ['#6a5a3a', 0.5], abilities: ['e_hamstring'], carries: 'wolf', tough: 0.55, fierce: 0.5 }),
+  foe('hask', { name: 'Hask the Drover', title: 'Counts the Herd on What He Has Left', kind: 'fighter', rank: 'elite', body: 'champion', scale: 1.14, tint: ['#7a4a2a', 0.45], abilities: ['e_sweeping_blade', 'e_lunge'], tough: 0.86, fierce: 0.54 }),
   // The Picked Field.
-  foe('picker', { name: 'Picker', title: 'Has Been over This Bit Already', kind: 'swift', body: 'ghoul', scale: 0.96, tint: ['#6a5a50', 0.5], abilities: ['e_leap_at'], hide: 'bare', carries: 'bandit', tough: 0.58, fierce: 0.5 }),
-  foe('not_relieved', { name: 'Not Relieved', title: 'Is Still Holding This Bit', kind: 'fighter', body: 'skeleton', scale: 1.08, tint: ['#7a3a30', 0.4], abilities: ['e_bone_cleave'], hide: 'bare', carries: 'bandit', tough: 0.62, fierce: 0.45 }),
-  foe('paymaster', { name: 'The Paymaster', title: 'Has Eleven Years of It Still to Hand Out', kind: 'fighter', rank: 'elite', body: 'revenant', scale: 1.16, tint: ['#8a6a3a', 0.5], abilities: ['e_heavy_blow', 'e_bone_cleave'], hide: 'bare', carries: 'bandit', tough: 0.7, fierce: 0.47 }),
+  foe('picker', { name: 'Scavenger Ghoul', title: 'Has Been over This Bit Already', kind: 'swift', body: 'ghoul', scale: 0.96, tint: ['#6a5a50', 0.5], abilities: ['e_leap_at'], hide: 'bare', carries: 'bandit', tough: 0.58, fierce: 0.5 }),
+  foe('not_relieved', { name: 'Fallen Soldier', title: 'Is Still Holding This Bit', kind: 'fighter', body: 'skeleton', scale: 1.08, tint: ['#7a3a30', 0.4], abilities: ['e_bone_cleave'], hide: 'bare', carries: 'bandit', tough: 0.62, fierce: 0.45 }),
+  foe('paymaster', { name: 'Captain Morn', title: 'Has Eleven Years of It Still to Hand Out', kind: 'fighter', rank: 'elite', body: 'revenant', scale: 1.16, tint: ['#8a6a3a', 0.5], abilities: ['e_heavy_blow', 'e_bone_cleave'], hide: 'bare', carries: 'bandit', tough: 0.7, fierce: 0.47 }),
 ]) as Readonly<Record<FrontFoeId, EnemyDef>>;

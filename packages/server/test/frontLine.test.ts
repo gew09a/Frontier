@@ -30,7 +30,7 @@ describe('the line', () => {
   it('is dug anew before the next places when one is taken, over an hour, and lies in ruins where nobody needs it any more', () => {
     const s = first(), taken = some(s), held = s.fronts[taken.border]!.held, near = held === taken.a ? taken.b : taken.a, t = tendLine(plan, ours(near, held), s, 1000, none);
     // Whoever goes round and has the far one first puts up something of his own there.
-    expect(viewAt(tendLine(plan, ours(held), s, 1000, none), taken, 1000)).toBeNull(); expect(oursAt(plan, ours(held)).some((w) => w.kind === 'line' && w.stretch.id === taken.id)).toBe(true);
+    expect(viewAt(tendLine(plan, ours(held), s, 1000, none), taken, 1000)).toBeNull(); expect(oursAt(plan, ours(held)).every((w) => w.kind === 'post')).toBe(true);
     expect(t.fronts[taken.border]).toBeUndefined(); expect(viewAt(t, taken, 1000)).toMatchObject({ look: 'ruin' });
     const fresh = Object.entries(t.fronts).find(([id]) => !s.fronts[id as keyof typeof s.fronts])!; expect(fresh[1].at).toBe(1000);
     const st = bordersOf(plan).find((b) => b.id === fresh[0])!.stretches[0]!, steps = [0, 10, 25, 40, 56].map((m) => viewAt(t, st, 1000 + m * 60_000)!.step); expect(steps).toEqual([0, 1, 2, 3, 4]);
