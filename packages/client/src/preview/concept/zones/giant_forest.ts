@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import type { Concept } from '../index.ts';
 import { beams, birds, falling, halos, mist, water, type Beam, type Shine } from '../effects.ts';
-import { bell, bridgeLine, ELVEN, giant, pavilion, silk, stalkLamp, strew, terrace, terrain, wayAlong, winding, type Grown, type Style } from '../grown.ts';
-import { owl as owl_ } from '../beasts.ts';
+import { bell, bridgeLine, ELVEN, giant, pavilion, silk, stalkLamp, strew, stump, terrace, terrain, wayAlong, winding, type Grown, type Style } from '../grown.ts';
+import * as E from '../empire.ts';
+import { scaffold } from '../held.ts';
 import { at, dice, fbm, grove, limb, many, mix, paint, smooth, soft, solid, sunAt, tufts, type P3, type Plant, type Stand } from '../kit.ts';
 
 /**
@@ -17,7 +18,7 @@ const VIOLETS: Style = { ...ELVEN, roof: '#8a5cc0', roof2: '#563a92', wall: '#ef
 type Unit = NonNullable<Concept['units']>[number];
 /** Somebody on a way: `t` along it, `k` to the side, and whether he goes on or comes back. */
 const walks = (r: ReturnType<typeof wayAlong>, unit: string, t: number, k: number, o: Partial<Unit> & { back?: boolean } = {}): Unit => { const p = r.edge(t, k), { yaw } = r.at(t), { back, ...rest } = o; return { unit, x: p[0], y: p[1] + 0.02, z: p[2], aloft: true, yaw: (yaw * 180) / Math.PI + (back ? 180 : 0), anim: 'walk', time: t * 7, ...rest }; };
-interface Spec { leaves?: boolean; x: number; z: number; grade: 'near' | 'lean' | 'far'; thick?: number; high?: number; dye?: readonly [string, string, string]; season?: 'green' | 'new' | 'gold' | 'copper' | 'silver' | 'violet' }
+interface Spec { cut?: { a: number; y: number; deep: number; high: number }; leaves?: boolean; x: number; z: number; grade: 'near' | 'lean' | 'far'; thick?: number; high?: number; dye?: readonly [string, string, string]; season?: 'green' | 'new' | 'gold' | 'copper' | 'silver' | 'violet' }
 /** The brook: where it runs, by how far ahead one is. */
 const brook = (z: number): number => -34 + 46 * Math.sin(z / 118 + 0.5) + 16 * Math.sin(z / 47);
 const trees = (l: readonly Spec[]) => {
@@ -57,11 +58,16 @@ function raised(w: Town): THREE.Object3D[] {
   out.push(many(stalkLamp(), w.stalks), grove(w.plants), halos(w.lamps, '#ffb850', 2, 0.7)); const t = [0, 1, 2].map((i) => w.tufts.filter((_, k) => k % 3 === i)); for (const [i, l] of t.entries()) out.push(tufts(i === 2 ? 'flowers' : 'bells', ['#8f6cf0', '#ff9ccb', '#fff0b0'][i]!, l.map((q) => ({ ...q, tint: '#7fae4a' })))); return out;
 }
 
+/** A banner of theirs on the bark, its lower end at `y`, `long` metres up from there: it lies against her as she widens. */
+const onBark = (g: Grown, a: number, y: number, long: number, seed: number, wide?: number): THREE.Group => { const lo = Math.max(g.out(a, y), g.out(a - 0.12, y), g.out(a + 0.12, y)), hi = Math.max(g.out(a, y + long), g.out(a - 0.12, y + long), g.out(a + 0.12, y + long)), k = Math.max(lo, hi), mid = Math.max(g.out(a, y + long / 2), g.out(a + 0.1, y + long / 2)), f = Math.max(k * 0.5 + hi * 0.5, mid) + 1.6; return E.banner({ long, ...(wide ? { wide } : {}), how: 'wall', seed, at: [g.tree.x + Math.sin(a) * f, y, g.tree.z + Math.cos(a) * f], yaw: a, tilt: Math.atan2(Math.max(0, (lo - hi) * 0.5), long) }); };
+/** How high a way lies near a spot. */
+const onWay = (r: ReturnType<typeof wayAlong>): ((x: number, z: number) => number) => { const l = Array.from({ length: 81 }, (_, i) => r.at(i / 80).p); return (x, z) => { let d = 1e9, y = 0; for (const p of l) { const q = (p[0] - x) ** 2 + (p[2] - z) ** 2; if (q < d) { d = q; y = p[1]; } } return y + 0.03; }; };
+const pathOf = (r: ReturnType<typeof wayAlong>, a: number, b: number, n = 10): [number, number][] => Array.from({ length: n + 1 }, (_, i) => { const p = r.at(mix(a, b, i / n)).p; return [p[0], p[2]]; });
 const HERO: readonly Spec[] = [
-  { x: 74, z: 116, grade: 'near', thick: 58 }, { x: -140, z: 100, grade: 'near', thick: 58, leaves: false }, { x: -62, z: 350, grade: 'lean', dye: VIOLET, thick: 56 }, { x: 66, z: 470, grade: 'lean', season: 'new', thick: 57 }, { x: -262, z: 400, grade: 'lean', dye: RED },
+  { x: 74, z: 116, grade: 'near', thick: 58 }, { x: -140, z: 100, grade: 'near', thick: 58, leaves: false }, { x: -62, z: 350, grade: 'near', dye: VIOLET, thick: 56, cut: { a: 172 * RAD, y: 63, deep: 20, high: 30 } }, { x: 66, z: 470, grade: 'lean', season: 'new', thick: 57 }, { x: -262, z: 400, grade: 'lean', dye: RED },
   { x: 268, z: 330, grade: 'lean' }, { x: 205, z: 620, grade: 'far', season: 'new' }, { x: -84, z: 700, grade: 'far', dye: GOLD }, { x: -290, z: 720, grade: 'far', season: 'new' }, { x: -470, z: 560, grade: 'far' }, { x: 420, z: 640, grade: 'far' }, { x: 60, z: 930, grade: 'far', season: 'new' }, { x: -190, z: 1010, grade: 'far', dye: ROSE }, { x: 300, z: 980, grade: 'far' }, { x: -480, z: 1000, grade: 'far' }, { x: -20, z: 1290, grade: 'far' }, { x: 560, z: 1000, grade: 'far' }, { x: 260, z: 1350, grade: 'far' }, { x: -380, z: 1380, grade: 'far' }, { x: -720, z: 860, grade: 'far' },
 ];
-const MOOD = { haze: '#cfe4b8', mid: '#b4dcc4', high: '#63a8bc', cloud: '#fffbe6', under: '#b4c4b0', sun: '#ffe6a4', sky: '#dcefd0', soil: '#c2c878', sunI: 3.55, hemiI: 2.6, cover: 0.3, sight: 1900, mist: 900, mistTop: 46, keep: 1, tint: '#ffffff', motes: 1, beams: 1, rain: 0, wind: 0.5, gold: 0.4 };
+const MOOD = { haze: '#d3dcae', mid: '#b4dcc4', high: '#63a8bc', cloud: '#fffbe6', under: '#b4c4b0', sun: '#ffdd96', sky: '#dcefd0', soil: '#c2c878', sunI: 3.5, hemiI: 2.25, cover: 0.4, sight: 1900, mist: 900, mistTop: 46, keep: 1, tint: '#ffffff', motes: 1, beams: 1, rain: 0, wind: 0.5, gold: 0.4 };
 
 function hero(): Concept {
   const SUN = sunAt(T, YAW), high = trees(HERO), units: Unit[] = [];
@@ -74,18 +80,25 @@ function hero(): Concept {
       const up = winding(A, 214 * RAD, 2.6, 46, 176, 4.2), first = up[0]!, over = wayAlong([[-74, 43, 6], [-46, 43.6, 26], [-14, 44.4, 48], [14, 45.2, 66], first, up[2]!], 9.5, { deep: 5.5, seed: 3 }); line(w, over, 9, 1.5); const climb = wayAlong(up, 9.5, { deep: 6, seed: 5 }); line(w, climb, 12);
       // A cart behind a stag, and whoever is under way at that hour.
       { const c = over.at(0.545), h = over.at(0.60); w.plants.push({ kind: 'harvest_wagon', at: [c.p[0], c.p[1] + 0.05, c.p[2]], yaw: c.yaw, s: 0.85 }); units.push(walks(over, 'elder_stag', 0.605, -0.12, { s: 1.35 }), walks(over, 'elder_stag', 0.605, 0.14, { s: 1.3, time: 1.4 }), walks(over, 'folk_huntress', 0.555, 0.55, { s: 1.1 })); void h; }
-      units.push(walks(over, 'ranger', 0.30, 0.25, { s: 1.12 }), walks(over, 'folk_priestess', 0.312, -0.1, { s: 1.12, time: 1.2 }), walks(over, 'folk_child', 0.33, 0.45, { s: 1.1, anim: 'run' }), walks(over, 'mage', 0.42, 0.5, { s: 1.12, back: true }), walks(over, 'folk_scholar', 0.70, 0.2, { s: 1.12 }), walks(over, 'folk_carter', 0.78, -0.3, { s: 1.1, back: true }), walks(over, 'folk_magister', 0.235, -0.8, { s: 1.15, anim: 'idle', yaw: 20 }));
-      for (const [i, t] of [0.05, 0.09, 0.13, 0.17, 0.31, 0.36, 0.41].entries()) units.push(walks(climb, ['ranger', 'folk_carter', 'folk_priestess', 'folk_smith', 'mage'][i % 5]!, t, i % 2 ? 0.4 : -0.3, { s: 1.15, back: i % 3 === 0 }));
+      // Their gate on the root road: whoever comes up from the wood goes through it, and pays.
+      const G = over.at(0.665); { const f = new THREE.CylinderGeometry(11, 8.5, 3.4, 26, 3); f.translate(G.p[0], G.p[1] - 1.75, G.p[2]); out.push(solid(f, paint('#8a6d4c', '#5d4630', { size: 3, up: '#a08a62', from: 0.7 }), { surf: 'timber', coarse: 2, bump: [0.35, 2.5] })); } out.push(E.tuskGate({ high: 18, wide: 9.5, pairs: 2, deep: 6, dressed: true, seed: 4, at: [G.p[0], G.p[1] - 0.8, G.p[2]], yaw: G.yaw + Math.PI })); for (const [t, k, u] of [[0.635, 0.72, 'front:spear'], [0.635, -0.72, 'front:axe'], [0.60, 0.8, 'front:breaker'], [0.70, 0.75, 'front:shield'], [0.585, -0.8, 'front:hound']] as const) units.push(walks(over, u, t, k, { s: 1.2, anim: 'idle', back: true }));
+      out.push(E.procession(pathOf(over, 0.02, 0.40), { n: 11, who: 'caught', on: onWay(over), seed: 3 }), E.procession(pathOf(climb, 0.10, 0.44), { n: 16, who: 'soldiers', on: onWay(climb), torches: 0.5, seed: 5, files: 2 }));
       settle(w, A, 300 * RAD, 74, 15, 11, { homes: 3, tree: '#ffb6d6', silk: true }); settle(w, A, 248 * RAD, 101, 11, 12, { homes: 2, tree: '#ffe08a' }); settle(w, A, 306 * RAD, 119, 14, 13, { homes: 2, hall: true, silk: true }); settle(w, A, 190 * RAD, 92, 10, 14, { homes: 1 }); settle(w, A, 268 * RAD, 147, 12, 15, { homes: 2, silk: true });
-      settle(w, B, 92 * RAD, 66, 13, 21, { homes: 2, tree: '#ffb6d6' }); settle(w, B, 70 * RAD, 98, 12, 22, { homes: 2, silk: true }); settle(w, B, 120 * RAD, 126, 11, 23, { homes: 1 });
-      for (const [q, a, y, r, s] of [[C, 150, 84, 13, 31], [C, 205, 112, 12, 32], [C, 100, 128, 11, 33], [D, 190, 92, 14, 41], [D, 235, 122, 12, 42], [D, 150, 140, 11, 43], [g[4]!, 130, 100, 13, 51], [g[4]!, 95, 128, 12, 52], [g[5]!, 215, 88, 13, 61], [g[5]!, 245, 124, 12, 62], [g[7]!, 180, 110, 13, 71]] as const) settle(w, q, a * RAD, y, r, s, { homes: 2, silk: s % 2 === 0, big: 1.15 });
-      upRoad(w, C, 180 * RAD, 1.6, 30, 124, 9, { every: 16 }); upRoad(w, D, 200 * RAD, -1.6, 30, 136, 9, { every: 18 }); upRoad(w, g[4]!, 160 * RAD, 1.3, 30, 124, 9, { every: 20 });
+      { const t = settle(w, B, 92 * RAD, 66, 13, 21, { homes: 2, tree: '#ffb6d6' }), p = t.rim(142 * RAD, 1.0); out.push(E.banner({ long: 40, wide: 10, how: 'cliff', seed: 6, at: [p[0], p[1] - 0.2, p[2]], yaw: 142 * RAD })); } settle(w, B, 70 * RAD, 98, 12, 22, { homes: 2, silk: true }); settle(w, B, 120 * RAD, 126, 11, 23, { homes: 1 });
+      for (const [q, a, y, r, s] of [[C, 215, 118, 12, 32], [C, 100, 132, 11, 33], [D, 190, 92, 14, 41], [D, 235, 122, 12, 42], [D, 150, 140, 11, 43], [g[4]!, 130, 100, 13, 51], [g[4]!, 95, 128, 12, 52], [g[5]!, 215, 88, 13, 61], [g[5]!, 245, 124, 12, 62], [g[7]!, 180, 110, 13, 71]] as const) settle(w, q, a * RAD, y, r, s, { homes: 2, silk: s % 2 === 0, big: 1.15 });
+      upRoad(w, D, 200 * RAD, -1.6, 30, 136, 9, { every: 18 }); upRoad(w, g[4]!, 160 * RAD, 1.3, 30, 124, 9, { every: 20 });
+      // The felling: two years round one trunk. A wedge as high as eight houses, a frame before it, fires, and their colours on her bark.
+      const yard = (a: number): number => high(C.tree.x + Math.sin(a) * 44, C.tree.z + Math.cos(a) * 44), F: P3 = [-70, 0, 286]; out.push(scaffold(C.tree, C.out, 122 * RAD, 226 * RAD, yard, 80, 3), onBark(C, 152 * RAD, 86, 62, 2, 14), onBark(C, 194 * RAD, 86, 56, 3, 13), onBark(g[4]!, 150 * RAD, 40, 62, 7, 11));
+      for (const [a, y] of [[128, 80], [150, 80], [172, 80], [196, 80], [220, 80], [140, 54], [165, 46], [205, 54]] as const) { const p = C.at(a * RAD, y, 8.5); out.push(E.fireBasket({ wide: 3.2, seed: a, at: p })); }
+      // Whoever is caught hangs in her crown until she comes down.
+      for (const [a, y, l] of [[132, 150, 26], [160, 156, 18], [176, 152, 34], [208, 150, 22]] as const) { const p = C.at(a * RAD, y, 9); out.push(E.cages({ high: l, how: 'chain', cage: 6, seed: a, at: p })); }
+      { const y = high(F[0], F[2]); out.push(E.furnace({ high: 30, smoke: 0, seed: 2, at: [-112, high(-112, 292), 292], yaw: Math.PI - 0.3 }), E.furnace({ high: 24, smoke: 0, seed: 5, at: [-20, high(-20, 300), 300], yaw: Math.PI + 0.2 }), E.tower({ high: 34, seed: 3, at: [-38, high(-38, 252), 252], yaw: Math.PI }), E.tower({ high: 30, seed: 6, at: [-128, high(-128, 262), 262], yaw: Math.PI - 0.3 }), E.palisade([[-136, 268], [-120, 250], [-84, 240], [-48, 244], [-26, 262], [-6, 284]], { high: 9, on: high, open: [[0.46, 0.56]], torches: 1, seed: 4 }), E.longhouse({ long: 30, seed: 3, smoke: 60, at: [-86, y, 266], yaw: Math.PI / 2 + 0.2 }), E.smoke({ high: 200, w: 17, dense: 0.42, seed: 8, wind: -0.5, at: [-128, 26, 330] })); }
       // High bridges from tree to tree.
       line(w, wayAlong(bridgeLine(A.at(318 * RAD, 119, 16), C.at(62 * RAD, 128, 4), 9), 6, { deep: 3, seed: 8 }), 12, 0.6); line(w, wayAlong(bridgeLine(C.at(120 * RAD, 112, 3), D.at(222 * RAD, 122, 4), 7), 6, { deep: 3, seed: 9 }), 14, 0.4); line(w, wayAlong(bridgeLine(B.at(60 * RAD, 98, 14), g[4]!.at(112 * RAD, 100, 6), 12), 6, { deep: 3, seed: 10 }), 14, 0.4);
-      out.push(floor(high, 2600), stream(-40, 900, 8.6, SUN), ...under(high, HERO, 620, 900, 5), ...raised(w));
+      out.push(floor(high, 2600), stream(-40, 900, 8.6, SUN), ...under(high, HERO, 620, 900, 5, (x, z) => Math.hypot(x + 72, (z - 274) * 1.0) > 78 && !(z > 130 && z < 230 && Math.abs(x + 12 + z * 0.21) < 34)), ...raised(w));
       const shafts: Beam[] = ([[10, 190, 15], [-46, 240, 20], [-98, 230, 13], [30, 300, 22], [-150, 300, 18], [-30, 420, 28], [-190, 210, 12], [120, 330, 24], [-6, 140, 9]] as const).map(([x, z, r], i) => ({ at: [x, high(x, z), z], r, long: 300, much: 0.7 + 0.4 * ((i * 0.618) % 1) })); out.push(beams(shafts, SUN, '#fff0b4', 0.15));
       out.push(mist([[-60, 22, 260, 120, 46], [90, 24, 330, 150, 60], [-190, 26, 360, 170, 60], [0, 30, 560, 260, 90], [-300, 34, 640, 260, 100], [260, 34, 700, 260, 100]].map(([x, y, z, a, b]) => ({ at: [x!, y!, z!] as P3, wide: a!, high: b! })), '#f3f8d8', 0.32));
-      const d = dice(4); out.push(birds(Array.from({ length: 46 }, () => { const k = d(); return { at: [mix(30, -130, k) + 34 * (d() - 0.5), 66 + 40 * d() + 30 * k, 150 + 120 * d()] as P3, yaw: -1.9 + 0.7 * d(), s: 7 + 4 * d(), tilt: [0.1 * d(), 0.5 * (d() - 0.5)] as const }; })), falling(420, [[-46, 30, 14], [50, 74, 120]], ['#e6b8ff', '#ffc4dc', '#ffe9a0', '#c8e07a'], 0.17));
+      const d = dice(4); out.push(birds(Array.from({ length: 46 }, () => { const k = d(); return { at: [mix(30, -130, k) + 34 * (d() - 0.5), 66 + 40 * d() + 30 * k, 150 + 120 * d()] as P3, yaw: -1.9 + 0.7 * d(), s: 6 + 3 * d(), tilt: [0.1 * d(), 0.5 * (d() - 0.5)] as const }; }).slice(0, 26)), falling(420, [[-46, 30, 14], [50, 74, 120]], ['#e6b8ff', '#ffc4dc', '#ffe9a0', '#c8e07a'], 0.17));
       return out;
     },
     shots: { hero: { x: -8, y: 54, z: -6, yaw: 0, pitch: 9, fov: 46, t: T } },
@@ -98,7 +111,7 @@ const TOWN: readonly Spec[] = [
 function two(): Concept {
   const t0 = 0.695, yaw = 206, sun = sunAt(t0, yaw), high = trees(TOWN), units: Unit[] = [];
   return {
-    land: { x: -4900, z: -4700, yaw, y: 0 }, sight: 9000, unit: 5, shade: 260, shadeAt: { x: 0, y: 110, z: 140 }, mood: { ...MOOD, haze: '#f2dcae', mid: '#e6d2b4', high: '#8fb4c0', sun: '#ffdb98', sky: '#fff0d8', soil: '#e6d49a', sunI: 3.8, hemiI: 2.7, sight: 1300, mist: 1000, gold: 0.55 }, units,
+    land: { x: -4900, z: -4700, yaw, y: 0 }, sight: 9000, unit: 5, shade: 260, shadeAt: { x: 0, y: 110, z: 140 }, mood: { ...MOOD, haze: '#e4cf9e', mid: '#c9bda0', high: '#6f929e', sun: '#ffdb98', sky: '#fff0d8', soil: '#e6d49a', sunI: 3.6, hemiI: 2.2, sight: 1300, mist: 1100, gold: 0.55 }, units,
     build: () => {
       const g = TOWN.map((t) => giant({ ...t, high: t.high ?? 330 }, high)), A = g[0]!, B = g[1]!, w = town(), out: THREE.Object3D[] = g.map((q) => q.object), Y = 118;
       const a1 = settle(w, A, 262 * RAD, Y, 20, 11, { homes: 4, hall: true, tree: '#ffa8cc', silk: true }), b1 = settle(w, B, 118 * RAD, Y + 3, 20, 12, { homes: 4, tree: '#ffd0e2', silk: true });
@@ -108,36 +121,36 @@ function two(): Concept {
       const high1 = wayAlong(bridgeLine(a2.rim(300 * RAD, 0.95), b2.rim(100 * RAD, 0.95), 5), 4.6, { deep: 2.6, seed: 5 }), low = wayAlong(bridgeLine(a3.rim(250 * RAD, 0.95), b3.rim(100 * RAD, 0.95), 4), 5, { deep: 3, seed: 6 }); line(w, high1, 6); line(w, low, 7);
       line(w, wayAlong(winding(A, 200 * RAD, 0.42, Y - 26, Y, 4), 8, { deep: 5, seed: 7 }), 8); line(w, wayAlong(winding(B, 190 * RAD, -0.36, Y - 24, Y + 3, 4), 8, { deep: 5, seed: 8 }), 8); upRoad(w, g[2]!, 170 * RAD, 1.8, 50, 150, 9, { every: 14 });
       for (const [i, q] of [g[2]!, g[2]!, g[3]!, g[4]!, g[5]!].entries()) settle(w, q, (150 + i * 23) * RAD, 96 + i * 13, 13, 40 + i, { homes: 3, big: 1.1 });
-      const folk = ['ranger', 'folk_priestess', 'mage', 'folk_huntress', 'folk_scholar', 'folk_child', 'folk_magister', 'folk_carter']; [0.1, 0.16, 0.27, 0.36, 0.44, 0.47, 0.63, 0.78, 0.86].forEach((t, i) => units.push(walks(over, folk[i % 8]!, t, ((i * 0.618) % 1) * 1.3 - 0.65, { s: 1.15, back: i % 2 === 0, anim: i === 4 || i === 5 ? 'idle' : 'walk' }))); [0.2, 0.5, 0.7].forEach((t, i) => units.push(walks(high1, folk[(i + 3) % 8]!, t, 0.2, { s: 1.15 }), walks(low, folk[(i + 5) % 8]!, t + 0.1, -0.2, { s: 1.15 })));
+      // Down on the ground it is theirs: a fort beside the brook, with its fire. Nobody up here takes his eyes off it.
+      { const q = (x: number, z: number): P3 => [x, high(x, z), z], X = -52, Z = 318, ring = (r: number, k = 0): [number, number][] => Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * Math.PI * 2 + k; return [X + Math.sin(a) * r, Z + Math.cos(a) * r]; }); out.push(E.temple({ high: 58, tiers: 5, smoke: 190, banners: true, seed: 3, at: q(X, Z), yaw: Math.PI - 0.12 }), E.palisade(ring(66).reverse(), { high: 11, on: high, torches: 1, banners: 40, seed: 2 }), E.tower({ high: 36, seed: 2, at: q(X + 40, Z - 50), yaw: Math.PI }), E.tower({ high: 34, seed: 5, at: q(X - 44, Z - 46), yaw: Math.PI }), E.longhouse({ long: 34, seed: 2, at: q(X + 42, Z - 14), yaw: 2.2, smoke: 60 }), E.longhouse({ long: 30, seed: 4, at: q(X - 42, Z - 8), yaw: -2.2, smoke: 50 }), E.procession([[-4, 190], [-26, 214], [-36, 240], [-48, 268]], { n: 70, who: 'faithful', on: high, torches: 0.8, seed: 2, s: 1.5 }), onBark(g[2]!, 196 * RAD, 40, 66, 4, 13), onBark(g[3]!, 140 * RAD, 40, 70, 6, 13), E.smoke({ high: 170, w: 15, dense: 0.45, seed: 9, at: [150, 20, 420] })); }
+      const folk = ['ranger', 'folk_priestess', 'ranger', 'folk_huntress', 'ranger', 'folk_child', 'folk_magister', 'folk_huntress']; [0.1, 0.16, 0.27, 0.36, 0.44, 0.47, 0.63, 0.78, 0.86].forEach((t, i) => units.push(walks(over, folk[i % 8]!, t, ((i * 0.618) % 1) * 1.3 - 0.65, { s: 1.15, back: i % 2 === 0, anim: i === 4 || i === 5 ? 'idle' : 'walk' }))); [0.2, 0.5, 0.7].forEach((t, i) => units.push(walks(high1, folk[(i + 3) % 8]!, t, 0.2, { s: 1.15 }), walks(low, folk[(i + 5) % 8]!, t + 0.1, -0.2, { s: 1.15 })));
       for (const [i, q] of [a1, b1, a3, b3].entries()) for (let k = 0; k < 4; k++) { const p = q.rim(i * 2 + k * 1.3 + 2.4, 0.72); units.push({ unit: folk[(i + k * 3) % 8]!, x: p[0], y: p[1] + 0.05, z: p[2], aloft: true, s: 1.15, yaw: k * 90 + i * 40, time: k * 0.4 }); }
-      out.push(floor(high, 2200), stream(60, 900, 8.6, sun), ...under(high, TOWN, 420, 700, 8), ...raised(w));
+      out.push(floor(high, 2200), stream(60, 900, 8.6, sun), ...under(high, TOWN, 420, 700, 8, (x, z) => Math.hypot(x + 52, z - 318) > 78 && !(z > 150 && z < 300 && Math.abs(x + 26) < 34)), ...raised(w));
       out.push(beams([[-20, 170, 12], [-46, 230, 16], [40, 250, 20], [-90, 300, 22], [10, 380, 26], [-10, 110, 8]].map(([x, z, r]) => ({ at: [x!, 14, z!] as P3, r: r!, long: 420 })), sun, '#ffdf9e', 0.17), mist([[-20, 40, 330, 170, 90], [80, 60, 460, 220, 120], [-160, 50, 480, 220, 110], [0, 30, 240, 140, 50]].map(([x, y, z, a, b]) => ({ at: [x!, y!, z!] as P3, wide: a!, high: b! })), '#fff0cf', 0.26));
       const d = dice(9); out.push(falling(520, [[-44, 96, 10], [44, 160, 130]], ['#ffc4dc', '#ffb0cf', '#fff0f4', '#ffe9a0'], 0.2), birds(Array.from({ length: 22 }, () => ({ at: [mix(-60, 60, d()), 130 + 50 * d(), 190 + 90 * d()] as P3, yaw: 1.2 + d(), s: 5 + 3 * d(), tilt: [0, 0.4 * (d() - 0.5)] as const }))));
       return out;
     },
-    shots: { two: { x: -4, y: 131, z: -4, yaw: 1, pitch: -3, fov: 56, t: t0 } },
+    shots: { two: { x: -4, y: 133, z: -4, yaw: 0, pitch: -6.5, fov: 56, t: t0 } },
   };
 }
-/** The great owl between the trunks, over people on a bridge; beetles with riders go up the bark. */
-const GLIDE: readonly Spec[] = [
-  { x: 66, z: 62, grade: 'near', thick: 58, high: 360 }, { x: -112, z: 150, grade: 'near', thick: 56 }, { x: 20, z: 330, grade: 'lean', dye: VIOLET, high: 300 }, { x: 190, z: 300, grade: 'lean', season: 'new' }, { x: -210, z: 380, grade: 'lean', dye: GOLD }, { x: -60, z: 560, grade: 'far' }, { x: 130, z: 560, grade: 'far' }, { x: -330, z: 620, grade: 'far' }, { x: 330, z: 640, grade: 'far', dye: RED }, { x: 30, z: 820, grade: 'far', season: 'new' }, { x: -190, z: 860, grade: 'far' }, { x: 230, z: 900, grade: 'far' }, { x: -60, z: 1150, grade: 'far' }, { x: -150, z: 700, grade: 'far' }, { x: 60, z: 1000, grade: 'far' }, { x: -290, z: 1000, grade: 'far' }, { x: -420, z: 820, grade: 'far' }, { x: 150, z: 1200, grade: 'far' },
-];
+/** The altar on the stump of a felled giant, in the last sun. */
+const FELLED: readonly Spec[] = [{ x: 104, z: 210, grade: 'near' }, { x: -118, z: 196, grade: 'near', dye: VIOLET }, { x: 20, z: 330, grade: 'lean', dye: RED }, { x: 230, z: 330, grade: 'lean', season: 'new' }, { x: -250, z: 330, grade: 'lean' }, { x: -90, z: 470, grade: 'lean', dye: GOLD }, { x: 130, z: 520, grade: 'far' }, { x: -330, z: 560, grade: 'far' }, { x: 330, z: 620, grade: 'far' }, { x: 20, z: 700, grade: 'far', season: 'new' }, { x: -190, z: 760, grade: 'far' }, { x: 210, z: 860, grade: 'far' }, { x: -40, z: 1010, grade: 'far' }, { x: -460, z: 860, grade: 'far' }];
 function three(): Concept {
-  const t0 = 0.33, yaw = -10, sun = sunAt(t0, yaw), high = trees(GLIDE), units: Unit[] = [];
+  const t0 = 0.775, yaw = -104, sun = sunAt(t0, yaw), S = { x: 0, z: 96, thick: 62, high: 330 }, high = trees([...FELLED, { ...S, grade: 'near' }]), units: Unit[] = [], Y = 80;
   return {
-    land: { x: -4900, z: -4700, yaw, y: 0 }, sight: 9000, unit: 5, shade: 260, shadeAt: { x: 0, y: 70, z: 120 }, mood: { ...MOOD, haze: '#cbe8cc', mid: '#a8dcd0', high: '#5fb0c4', sun: '#fff0bc', sight: 1500, mist: 1000, sunI: 3.5, hemiI: 2.6 }, units,
+    land: { x: -4900, z: -4700, yaw, y: 0 }, sight: 9000, unit: 4, bloom: 1.3, shade: 230, shadeAt: { x: 0, y: 60, z: 130 }, mood: { ...MOOD, haze: '#d9b483', mid: '#a59a8c', high: '#5f7484', sun: '#ffbf78', sky: '#d8cdb4', soil: '#8f7c4c', sunI: 4.2, hemiI: 1.9, cover: 0.45, sight: 1100, mist: 800, gold: 0.7 }, units,
     build: () => {
-      const g = GLIDE.map((t) => giant({ ...t, high: t.high ?? 330 }, high)), A = g[0]!, B = g[1]!, w = town(), out: THREE.Object3D[] = g.map((q) => q.object);
-      const over = wayAlong([[-60, 74, -4], [-34, 73.5, 14], [-8, 74, 30], [16, 75.5, 40], A.at(226 * RAD, 78, 3)], 7, { deep: 4, seed: 4 }); line(w, over, 7, 1.8); settle(w, B, 122 * RAD, 96, 16, 21, { homes: 3, tree: '#ffb6d6', silk: true }); settle(w, B, 160 * RAD, 70, 14, 22, { homes: 3, silk: true }); settle(w, B, 92 * RAD, 128, 13, 23, { homes: 2 }); upRoad(w, B, 150 * RAD, 1.4, 40, 128, 9, { every: 10 });
-      for (const [i, q] of [g[2]!, g[2]!, g[3]!, g[4]!].entries()) settle(w, q, (160 + i * 24) * RAD, 86 + i * 14, 13, 40 + i, { homes: 3 });
-      const folk = ['folk_huntress', 'folk_child', 'ranger', 'folk_priestess', 'mage']; [0.36, 0.385, 0.42, 0.56, 0.72].forEach((t, i) => units.push(walks(over, folk[i]!, t, [0.4, 0.55, 0.1, 0.3, -0.2][i]!, { s: 1.15, anim: i < 3 ? 'idle' : 'walk', yaw: i < 3 ? 10 + i * 14 : undefined as never })));
-      for (const u of units) if (u.yaw === undefined) delete u.yaw;
-      const o = owl_({ nod: 0.34, look: 0.12 }); out.push(at(o, -9, 96, 36, 0, 32)); o.rotation.set(-0.30, Math.PI + 0.26, 0.26, 'YXZ');
-      for (const [i, [a, y]] of ([[262, 82], [254, 91], [266, 101], [257, 113]] as const).entries()) { const p = A.at(a * RAD, y, 0.2), n = a; units.push({ unit: 'ranger@beetle', x: p[0], y: p[1], z: p[2], aloft: true, yaw: n + 180, pitch: -90, s: 2.4, anim: 'walk', time: i * 0.7 }); }
-      out.push(floor(high, 2200), stream(0, 900, 8.6, sun), ...under(high, GLIDE, 420, 700, 8), ...raised(w)); out.push(beams([[-40, 120, 10], [0, 170, 16], [-70, 230, 20], [60, 240, 20], [-20, 330, 26], [-130, 330, 24]].map(([x, z, r]) => ({ at: [x!, 14, z!] as P3, r: r!, long: 330 })), sun, '#fff6c8', 0.16), mist([[-20, 34, 300, 170, 80], [80, 44, 420, 220, 110], [-160, 40, 440, 220, 100], [0, 26, 190, 120, 40]].map(([x, y, z, a, b]) => ({ at: [x!, y!, z!] as P3, wide: a!, high: b! })), '#eefbe6', 0.24), falling(300, [[-44, 60, 8], [40, 120, 110]], ['#fff0f4', '#e6b8ff', '#ffe9a0', '#cfe88a'], 0.2));
-      return out;
+      const g = FELLED.map((t) => giant({ ...t, high: t.high ?? 330 }, high)), st = stump(S, Y, high), out: THREE.Object3D[] = [...g.map((q) => q.object), st.object];
+      const top = (x: number, z: number): number => Y + 0.12, rim = (a: number, k: number): P3 => { const o = st.out(a * RAD, Y - 1) * k; return [S.x + Math.sin(a * RAD) * o, Y, S.z + Math.cos(a * RAD) * o]; }; void top;
+      out.push(E.temple({ high: 19, tiers: 4, broad: 0.42, banners: true, guards: true, smoke: 150, seed: 4, at: [0, Y, 104], yaw: Math.PI }), E.kneeling({ x: 0, z: 104, r0: 13, r1: 27, n: 130, from: 128, to: 232, on: () => Y + 0.1, torches: 0.3, seed: 3 }));
+      for (const a of [62, 88, 114, 246, 272, 298, 330, 30]) out.push(E.tusk({ high: a > 100 && a < 260 ? 13 : 17, seed: a, at: rim(a, 0.93), yaw: a * RAD + Math.PI })); out.push(E.drum({ high: 11, seed: 2, at: rim(104, 0.74), yaw: Math.PI - 0.5 }), E.drum({ high: 11, seed: 5, at: rim(256, 0.74), yaw: Math.PI + 0.5 }), E.cages({ high: 12, how: 'pole', seed: 3, at: rim(130, 0.9), yaw: 2.4 }), E.cages({ high: 11, how: 'pole', seed: 6, at: rim(228, 0.92), yaw: 0.4 }));
+      // The ramp they come up, and who is brought.
+      const ramp = wayAlong([[-62, Y - 30, 34], [-46, Y - 19, 42], [-31, Y - 7, 54], [-19, Y + 0.1, 70], [-12, Y + 0.2, 78]], 7, { deep: 1.6, rail: false, top: '#6e543c', side: '#3d2d22', moss: '#4a4030' }); out.push(ramp.mesh, E.procession(pathOf(ramp, 0.02, 0.80), { n: 13, who: 'caught', on: onWay(ramp), seed: 4, torches: 0.2 })); for (let i = 0; i < 8; i++) { const p = ramp.edge(0.1 + i * 0.12, i % 2 ? 0.9 : -0.9); out.push(E.torch({ high: 3.4, seed: i, at: p })); const q = ramp.at(0.1 + i * 0.12).p; out.push(solid(limb([[q[0], q[1] - 1, q[2]], [q[0] + 1, q[1] - 26, q[2] + 1]], [0.5, 0.62], 7, 1), paint('#4a3728', '#2c211a', { size: 2 }), { surf: 'timber' })); }
+      out.push(onBark(g[0]!, 214 * RAD, 70, 84, 2, 14), onBark(g[1]!, 146 * RAD, 66, 84, 5, 14), onBark(g[2]!, 184 * RAD, 60, 76, 7, 13), E.smoke({ high: 160, w: 16, dense: 0.5, seed: 4, at: [150, 20, 300] }), E.smoke({ high: 140, w: 15, dense: 0.5, seed: 6, at: [-170, 20, 320] }));
+      out.push(beams([[-40, 190, 14], [30, 230, 18], [-90, 300, 24], [70, 330, 26], [-10, 380, 30], [150, 420, 30]].map(([x, z, r]) => ({ at: [x!, 14, z!] as P3, r: r!, long: 520 })), sun, '#ffc880', 0.2), mist([[-60, 40, 300, 200, 90], [90, 50, 340, 200, 90], [0, 36, 460, 340, 130]].map(([x, y, z, a, b]) => ({ at: [x!, y!, z!] as P3, wide: a!, high: b! })), '#e8c89a', 0.3), falling(160, [[-34, Y - 6, 40], [34, Y + 26, 110]], ['#ff9a4a', '#ffcf70', '#c86a3a'], 0.12));
+      out.push(floor(high, 2200), ...under(high, [...FELLED, { ...S, grade: 'near' }], 300, 620, 8)); return out;
     },
-    shots: { three: { x: -10, y: 83, z: -8, yaw: 3, pitch: 5, fov: 56, t: t0 } },
+    shots: { three: { x: 8, y: Y + 15, z: 34, yaw: 1, pitch: -3.5, fov: 60, t: t0 } },
   };
 }
 const zone = (shot: string): Concept => (shot === 'two' ? two() : shot === 'three' ? three() : hero());
