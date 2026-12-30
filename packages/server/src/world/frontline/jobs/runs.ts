@@ -2,7 +2,7 @@ import { ENEMIES, TALES, WORLD_ABILITIES, addThreat, contSlope, resolveCollision
 import { HANDLES, JOBS, lotFor, strengthFor, walkAt, walkLength, type HoldJob, type WalkJob } from '@frontier/shared/frontline';
 import { requestState } from '../../../sim/ai/types.ts';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
-import { createEnemy, createNpc, type NpcEntity, type PlayerEntity } from '../../../sim/entities.ts';
+import { createEnemy, createNpc, type EnemyEntity, type NpcEntity, type PlayerEntity } from '../../../sim/entities.ts';
 import { addEntity, emitAt, removeEntity, type Zone } from '../../../sim/zone.ts';
 import { leaveHim } from '../war/road.ts';
 import { freshSoldier } from '../war/soldiers.ts';
@@ -20,6 +20,7 @@ const RUN = {
   /** They come out of the country so far off. */ outM: 25,
   /** A lamp nobody stands by: one of them has it out in so many seconds. */ gnawS: 22, gnawM: 5,
   /** Metres a second on the road; he waits when nobody is nearer than this. */ pace: 2.8, heelM: 20,
+  /** Whoever of a lot has stood so long so far from everybody is behind a rock or down a bank: he is set down nearer by, and the next time he has gone home. Whoever walks and does not get back onto the road in so long goes straight to it. */ lateM: 16, lateMs: 18_000, nearerM: 11, offMs: 5000,
   /** He stands about for a moment when it is over, and is at the beginning again after so long. */ staysMs: 6500, againMs: 5000, litMs: 15_000,
 } as const;
 
@@ -43,7 +44,7 @@ export function runRows(busy: (zone: Zone, job: string) => boolean): Row[] {
 }
 
 // ── Set going ───────────────────────────────────────────────────────────────────
-const fresh = (zone: Zone, job: HoldJob | WalkJob, at: { x: number; z: number }): Run => ({ job, crew: new Map(), fell: new Set(), at: { x: at.x, z: at.z }, lots: 0, foes: new Set(), nextAt: zone.now + RUN.firstMs, sentAt: zone.now, nearAt: zone.now, hurt: 0, text: '', goneAt: null, walker: null });
+const fresh = (zone: Zone, job: HoldJob | WalkJob, at: { x: number; z: number }): Run => ({ job, crew: new Map(), fell: new Set(), at: { x: at.x, z: at.z }, lots: 0, foes: new Set(), late: new Map(), nextAt: zone.now + RUN.firstMs, sentAt: zone.now, nearAt: zone.now, hurt: 0, text: '', goneAt: null, walker: null });
 function say(zone: Zone, r: Run, text: string): void { r.text = text; for (const [id, tale] of r.crew) { const p = zone.players.get(id); if (p) sayTo(p, r, tale); } }
 const sayTo = (p: PlayerEntity, r: Run, tale: string): void => { p.outbox.push({ t: 'scene', tale, text: r.text || null, ...(r.text ? { title: TALES[tale]!.name, at: { x: Math.round(r.at.x), z: Math.round(r.at.z), r: RUN.thereM } } : {}) }); };
 function join(zone: Zone, r: Run): void {
@@ -80,7 +81,7 @@ export function askWalker(zone: Zone, j: Jobs, p: PlayerEntity, e: NpcEntity, pa
   // A corner of the land is put away when the last one has left it, and whoever belongs to it with it: whoever walks belongs to nothing.
   const who = person(zone, job, 0), others = (job.with ?? []).map((_, i) => company(zone, job, i, 0)); for (const o of [who, ...others]) { o.awakeUntil = Infinity; addEntity(zone, o); }
   const soldier = freshSoldier({ post: { ...walkAt(job, 0, asideOf(job)) }, node: null, convoy: null, job: job.id, strong: job.strong }); f.soldiers.set(who.id, soldier);
-  r.walker = { id: who.id, soldier, company: others.map((o) => o.id), gone: 0, moves: false };
+  r.walker = { id: who.id, soldier, company: others.map((o) => o.id), gone: 0, moves: false, offAt: null };
   join(zone, r); say(zone, r, `Stay with ${job.who.name}`); emitAt(zone, { e: 'say', id: who.id, text: job.who.sets }, who.move.x, who.move.z);
 }
 
@@ -104,6 +105,17 @@ function sendLot(zone: Zone, r: Run, crew: readonly PlayerEntity[]): void {
     e.ai.reactAt = zone.now + 250 + k * 150; e.awakeUntil = zone.now + 5000; requestState(e, 'alert'); addEntity(zone, e); r.foes.add(e.id);
   });
 }
+/** A lot is over when the last of it is down, so nobody may stand somewhere for ever where nobody gets to him. True: he has just been moved, or is gone. */
+function isLate(zone: Zone, r: Run, e: EnemyEntity, crew: readonly PlayerEntity[]): boolean {
+  const far = Math.hypot(e.move.x - r.at.x, e.move.z - r.at.z) > RUN.lateM && !crew.some((p) => metresTo(p, e.move) < RUN.lateM) && !(e.duel && e.duel.until > zone.now), l = r.late.get(e.id);
+  if (!far || !crew.length) { if (l) l.since = zone.now; return false; }
+  if (!l) { r.late.set(e.id, { since: zone.now, brought: false }); return false; }
+  if (zone.now - l.since < RUN.lateMs) return false;
+  l.since = zone.now; if (l.brought) { r.foes.delete(e.id); removeEntity(zone, e.id); return true; }
+  l.brought = true; const from = Math.atan2(e.move.x - r.at.x, e.move.z - r.at.z);
+  for (let i = 0; i < 14; i++) { const a = from + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.45, x = r.at.x + Math.sin(a) * RUN.nearerM, z = r.at.z + Math.cos(a) * RUN.nearerM; if (!straight(zone, x, z, r.at)) continue; e.move.x = x; e.move.z = z; e.move.y = zone.collision.height(x, z); zone.grid.update(e); return true; }
+  return true;
+}
 /** Four times a second. True: there is nothing left of it. */
 function step(zone: Zone, j: Jobs, r: Run): boolean {
   if (r.goneAt !== null) return zone.now >= r.goneAt;
@@ -113,6 +125,7 @@ function step(zone: Zone, j: Jobs, r: Run): boolean {
   for (const id of r.foes) {
     const e = zone.enemies.get(id); if (!e || e.state === 'dead') { r.foes.delete(id); continue; }
     e.awakeUntil = zone.now + 5000; e.home.x = r.at.x; e.home.z = r.at.z;
+    if (isLate(zone, r, e, crew)) continue;
     if (e.threat.entries.size > 0 || e.duel && e.duel.until > zone.now) continue;
     if (e.state === 'idle' && crew.length) { addThreat(e.threat, crew[e.id % crew.length]!.id, 1); requestState(e, 'alert'); } else if (Math.hypot(e.move.x - r.at.x, e.move.z - r.at.z) < RUN.gnawM) gnaws++;
   }
@@ -168,7 +181,11 @@ const TURN = 0.09;
 function roll(zone: Zone, r: Run, job: WalkJob): void {
   const w = r.walker!, who = zone.npcs.get(w.id); if (!who) return;
   // Whoever has run after somebody comes back to the road before it goes on.
-  const back = Math.hypot(w.soldier.post.x - who.move.x, w.soldier.post.z - who.move.z) < 2.5, moves = w.moves && back && who.state !== 'dead'; if (moves) w.gone = Math.min(walkLength(job), w.gone + RUN.pace * 0.05);
+  const off = Math.hypot(w.soldier.post.x - who.move.x, w.soldier.post.z - who.move.z), back = off < 2.5;
+  if (back || w.soldier.foe !== null || who.state === 'dead') w.offAt = null; else w.offAt ??= zone.now;
+  // A fence, a trunk, the wagon itself: he does not stand behind it until evening.
+  if (w.offAt !== null && zone.now - w.offAt > RUN.offMs) { const k = Math.min(1, (4.9 * 0.05) / off); who.move.x += (w.soldier.post.x - who.move.x) * k; who.move.z += (w.soldier.post.z - who.move.z) * k; who.move.y = zone.collision.height(who.move.x, who.move.z); who.spd = 4.9; }
+  const moves = w.moves && back && who.state !== 'dead'; if (moves) w.gone = Math.min(walkLength(job), w.gone + RUN.pace * 0.05);
   const at = walkAt(job, w.gone, asideOf(job), place); w.soldier.post.x = at.x; w.soldier.post.z = at.z; w.soldier.post.yaw = at.yaw; const mid = walkAt(job, w.gone, 0, place); r.at.x = mid.x; r.at.z = mid.z; zone.grid.update(who);
   w.company.forEach((id, i) => {
     const e = zone.npcs.get(id), c = job.with![i]!; if (!e) return; const q = walkAt(job, w.gone - c.behind, c.aside, place), t = Math.atan2(Math.sin(q.yaw - e.move.yaw), Math.cos(q.yaw - e.move.yaw));

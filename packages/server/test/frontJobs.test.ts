@@ -122,6 +122,13 @@ describe('a spot that is held', () => {
     const tom = g.more('Tom'), ann = g.more('Ann'); g.step(18_000); for (const p of [tom, ann]) { take(p, 'blessing'); stand(g, p, lamp.move, 4); } g.step(100); press(g, tom, things(g, 'blessing')[0]!); expect(g.until(() => foes(g, 'blessing').length > 0, 10_000)).toBe(true);
     m.tele.teleportPlayer(g.zone, ann, lamp.move.x + 120, lamp.move.z); expect(g.until(() => { slay(g, tom, 'blessing'); return have(tom, 'blessing') === 1; }, 120_000)).toBe(true); expect(have(ann, 'blessing')).toBe(0);
   });
+  it('is over even if one of them hangs behind a rock where nobody gets to him', () => {
+    const g = game(), [lamp] = at(g, g.p, 'blessing') as [NpcEntity]; take(g.p, 'blessing'); stand(g, g.p, lamp.move); g.step(100); press(g, g.p, lamp); const last = m.f.jobOf('blessing') as { waves: readonly unknown[] }, r = m.jobs.jobsIn(g.zone)!.runs.get('blessing')!;
+    expect(g.until(() => { if (r.lots < last.waves.length) slay(g, g.p, 'blessing'); return r.lots === last.waves.length && r.foes.size > 0; }, 200_000)).toBe(true);
+    const [one, ...rest] = foes(g, 'blessing'); for (const e of rest) m.death.die(g.zone, e, g.p.id); const x = lamp.move.x + 26, z = lamp.move.z; let brought = 0;
+    for (let i = 0; i < 1000 && have(g.p, 'blessing') === 0; i++) { if (g.zone.enemies.has(one!.id)) { if (Math.hypot(one!.move.x - lamp.move.x, one!.move.z - lamp.move.z) < 14) brought++; one!.move.x = x; one!.move.z = z; } g.step(50); }
+    expect(brought).toBe(1); expect(have(g.p, 'blessing')).toBe(1);
+  }, 200_000);
   it('is lost when nobody stands by it any more, and nothing is lost by that', () => {
     const g = game(); ours(g, 2); const [well] = at(g, g.p, 'well') as [NpcEntity]; take(g.p, 'well'); stand(g, g.p, well.move, 3); g.step(100); press(g, g.p, well); expect(g.until(() => foes(g, 'well').length > 0, 10_000)).toBe(true);
     m.tele.teleportPlayer(g.zone, g.p, well.move.x + 90, well.move.z); expect(g.until(() => !m.jobs.jobsIn(g.zone)!.runs.has('well'), 30_000)).toBe(true); expect(have(g.p, 'well')).toBe(0); expect(well.state).toBe('idle');
@@ -149,6 +156,11 @@ describe('somebody walked along a road', () => {
     r.walker!.soldier.hurt = 0.99; expect(g.until(() => who.state === 'dead', 20_000)).toBe(true); g.step(1000); expect(have(g.p, 'cattle')).toBe(0); expect(g.said.get(g.p)!.at(-1)).toContain('struck down');
     expect(g.until(() => !m.jobs.jobsIn(g.zone)!.runs.has('cattle') && !m.jobs.jobsIn(g.zone)!.restUntil.has('cattle'), 20_000)).toBe(true);
     const at0 = m.f.walkAt(m.f.jobOf('cattle') as never, 0); quiet(g, at0.x, at0.z); m.tele.teleportPlayer(g.zone, g.p, at0.x + 2, at0.z); expect(g.until(() => things(g, 'cattle', 'walker').length === 1 && !g.p.self.combat, 20_000)).toBe(true); m.inter.interact(g.zone, g.p, things(g, 'cattle', 'walker')[0]!.id, g.zone.now); g.step(300); expect(m.jobs.jobsIn(g.zone)!.runs.has('cattle')).toBe(true);
+  }, 200_000);
+  it('gets back onto the road even if something stands all round him', () => {
+    const g = game(); setOut(g, 'refugees', g.p); const r = run(g, 'refugees'), who = g.zone.npcs.get(r.walker!.id)!; g.step(3000); expect(r.foes.size).toBe(0); quiet(g, r.at.x, r.at.z);
+    const x = r.at.x + 9, z = r.at.z, world = g.zone.collision as { query: typeof g.zone.collision.query }, was = world.query, ring = Array.from({ length: 12 }, (_, i) => ({ k: 'circle' as const, x: x + Math.sin(i * 0.5236) * 1.9, z: z + Math.cos(i * 0.5236) * 1.9, r: 0.7, h: 3 })); world.query = (a, b, c) => [...was.call(world, a, b, c), ...ring.filter((o) => Math.hypot(o.x - a, o.z - b) < c + 0.8)];
+    try { who.move.x = x; who.move.z = z; g.step(3000); expect(Math.hypot(who.move.x - x, who.move.z - z)).toBeLessThan(2); const gone = r.walker!.gone; g.step(9000); expect(Math.hypot(who.move.x - r.at.x, who.move.z - r.at.z)).toBeLessThan(3); expect(r.walker!.gone).toBeGreaterThan(gone + 3); } finally { world.query = was; }
   }, 200_000);
   it('whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels', () => {
     const g = game(); ours(g, 5); setOut(g, 'flour', g.p); const r = run(g, 'flour'); g.step(5000); const sue = g.more('Sue'); take(sue, 'flour'); expect(arrow(g, sue, 'flour')).toBeDefined(); m.tele.teleportPlayer(g.zone, sue, r.at.x + 4, r.at.z); g.step(1000); expect(r.crew.size).toBe(2);
