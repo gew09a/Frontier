@@ -20,6 +20,9 @@ export interface FinishLook {
   shade: number; bloom: number; grade: number; edges: number;
 }
 
+/** For pictures of very large things (preview/concept): shade gathers over so many times the size, and light bleeds so much more. */
+export const LARGE = { unit: 1, bloom: 1 };
+
 const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }';
 
 /** Obscurance from the depth of the picture alone. Two reaches: the crack under a crate, and the foot of a wall. */
@@ -29,7 +32,13 @@ uniform highp sampler2D tDepth;
 uniform mat4 uInverse;
 uniform vec2 uTexel;
 uniform float uScale;
-vec3 at( vec2 uv ) { vec4 p = uInverse * vec4( vec3( uv, texture2D( tDepth, uv ).r ) * 2.0 - 1.0, 1.0 ); return p.xyz / p.w; }
+uniform float uUnit, uFrom;
+vec3 at( vec2 uv ) {
+  float z = texture2D( tDepth, uv ).r * 2.0 - 1.0;
+  // Beyond 300 m depth is squeezed (materials/toon.ts, FAR_BODY): here it is drawn out again.
+  if ( uUnit > 1.0 && z > uFrom ) { vec4 r = uInverse * vec4( uv * 2.0 - 1.0, 0.0, 1.0 ); r.xyz /= r.w; return r.xyz / - r.z * 300.0 * exp( ( z - uFrom ) / ( 0.99999 - uFrom ) * 4.1 ) / uUnit; }
+  vec4 p = uInverse * vec4( uv * 2.0 - 1.0, z, 1.0 ); return p.xyz / p.w / uUnit;
+}
 void main() {
   vec3 p = at( vUv );
   float far = -p.z;
@@ -205,7 +214,7 @@ export function createFinish(gl: THREE.WebGLRenderer): Finish {
   const stroke = PAINTED ? new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }) : null;
   const shade = [small(), small()], down = Array.from({ length: LEVELS }, () => small(THREE.HalfFloatType)), up = Array.from({ length: LEVELS - 1 }, () => small(THREE.HalfFloatType));
   const pass = (fragmentShader: string, uniforms: Record<string, unknown>): THREE.ShaderMaterial => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, value]) => [k, { value }])), depthTest: false, depthWrite: false, toneMapped: false });
-  const mShade = pass(SHADE, { tDepth: picture.depthTexture, uInverse: new THREE.Matrix4(), uTexel: new THREE.Vector2(), uScale: 1 }), mSmooth = pass(SMOOTH, { tShade: null, uStep: new THREE.Vector2() });
+  const mShade = pass(SHADE, { tDepth: picture.depthTexture, uInverse: new THREE.Matrix4(), uTexel: new THREE.Vector2(), uScale: 1, uUnit: 1, uFrom: 1 }), mSmooth = pass(SMOOTH, { tShade: null, uStep: new THREE.Vector2() });
   const mBright = pass(BRIGHT, { tMap: picture.texture, uTexel: new THREE.Vector2() }), mDown = pass(DOWN, { tMap: null, uTexel: new THREE.Vector2() }), mUp = pass(UP, { tMap: null, tOver: null, uTexel: new THREE.Vector2() });
   const mCompose = pass(COMPOSE, { tMap: picture.texture, tShade: shade[0]!.texture, tBloom: up[0]!.texture, uLook: new THREE.Vector4(), uAspect: 1, uGrain: 0, ...(PAINTED ? { tDepth: picture.depthTexture, tScene: picture.texture, uTexel: new THREE.Vector2(), uNearFar: new THREE.Vector2(), uGrade: new THREE.Vector3(), uInk: new THREE.Vector2(), uShadows: new THREE.Color(), uLights: new THREE.Color() } : {}) });
   const mBrush = stroke ? pass(BRUSH, { tMap: picture.texture, tDepth: picture.depthTexture, uTexel: new THREE.Vector2(), uSize: 1, uNearFar: new THREE.Vector2() }) : null;
@@ -236,6 +245,7 @@ export function createFinish(gl: THREE.WebGLRenderer): Finish {
         (mShade.uniforms.uTexel!.value as THREE.Vector2).set(1 / w, 1 / h);
         // Metres at one metre's distance → share of the picture's height.
         mShade.uniforms.uScale!.value = camera.projectionMatrix.elements[5]! / 2;
+        mShade.uniforms.uUnit!.value = LARGE.unit; mShade.uniforms.uFrom!.value = (-camera.projectionMatrix.elements[10]! * 300 + camera.projectionMatrix.elements[14]!) / 300;
         draw(mShade, shade[0]!);
         for (const [from, to, x, y] of [[0, 1, 1 / w, 0], [1, 0, 0, 1 / h]] as const) {
           mSmooth.uniforms.tShade!.value = shade[from]!.texture;
@@ -252,7 +262,7 @@ export function createFinish(gl: THREE.WebGLRenderer): Finish {
       (mCompose.uniforms.uLook!.value as THREE.Vector4).set(look.shade, look.bloom / LEVELS, look.grade, look.edges);
       if (stroke && mBrush) {
         const u = mCompose.uniforms, H = picture.height, c = camera as THREE.PerspectiveCamera;
-        (u.uLook!.value as THREE.Vector4).set(Math.min(1.2, look.shade * style.shade / 0.72), (look.bloom * style.bloom) / 0.55 / LEVELS, look.grade, look.edges * style.frame / 0.3);
+        (u.uLook!.value as THREE.Vector4).set(Math.min(1.2, look.shade * style.shade / 0.72), (look.bloom * LARGE.bloom * style.bloom) / 0.55 / LEVELS, look.grade, look.edges * style.frame / 0.3);
         (u.uTexel!.value as THREE.Vector2).set(1 / picture.width, 1 / H).multiplyScalar(Math.max(1, H / 1080)); (u.uNearFar!.value as THREE.Vector2).set(c.near, c.far); (u.uGrade!.value as THREE.Vector3).set(...style.grade); (u.uInk!.value as THREE.Vector2).set(style.ink, style.wash);
         // As they stand: these are factors for a picture in display colours, not colours of light.
         (u.uShadows!.value as THREE.Color).setStyle(style.shadows, THREE.LinearSRGBColorSpace); (u.uLights!.value as THREE.Color).setStyle(style.lights, THREE.LinearSRGBColorSpace);
