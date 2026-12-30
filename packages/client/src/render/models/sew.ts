@@ -21,7 +21,7 @@ export interface Row { readonly skin: string; readonly coat: number }
  */
 export function sew(name: string, index: ArtIndex, shown: readonly (Sewn & { coat: number })[], rows: readonly Row[], rig: ModelRig, level: number, at0: (skin: string) => Tile): THREE.BufferGeometry {
   const bone0 = rig.rig.names.length + PALETTE_ROWS, string = rig.rig.index.string ?? 0;
-  const parts = shown.map(({ id, below: under, grip, coat }) => { const p = index.pieces[id]!, l = Math.min(level, p.levels.length - 1), skin = p.levels[l]!.skin; return { c: below(cornersOf(id, l), under), tile: at0(skin), row: bone0 + rows.findIndex((r) => r.skin === skin && r.coat === coat), hand: p.kind === 'weapon' ? jointOf(rig, grip ?? p.grip ?? 'grip_r') : null, size: p.kind === 'weapon' && HOLDS[grip ?? 'grip_r'] ? rig.items : 1 }; });
+  const parts = shown.map(({ id, below: under, grip, coat }) => { const p = index.pieces[id]!, l = Math.min(level, p.levels.length - 1), skin = p.levels[l]!.skin; return { c: below(cornersOf(id, l), under), tile: at0(skin), row: bone0 + rows.findIndex((r) => r.skin === skin && r.coat === coat), hand: p.kind === 'weapon' ? jointOf(rig, grip ?? p.grip ?? 'grip_r') : null, size: p.kind === 'weapon' && HOLDS[grip ?? p.grip ?? 'grip_r'] ? rig.items : 1 }; });
   const n = parts.reduce((a, p) => a + p.c.uv.length / 2, 0), m = parts.reduce((a, p) => a + p.c.index.length, 0);
   const position = new Float32Array(n * 3), normal = new Int8Array(n * 4), tangent = new Int8Array(n * 4), smooth = new Int8Array(n * 4), at = new Uint16Array(n * 2), page = new Uint8Array(n * 4), bone = new Uint8Array(n * 4), weight = new Uint8Array(n * 4), ix = n > 65535 ? new Uint32Array(m) : new Uint16Array(m);
   let v = 0, i = 0;
