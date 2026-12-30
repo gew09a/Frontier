@@ -4,8 +4,10 @@ export interface LandModel {
   file: string; /** From near to far. */ levels: LandLevel[];
   /** Places in the list of sheets: bark or stone, leaves; -1: it has none. */
   sheets: [solid: number, leaves: number];
-  /** Colours it was delivered in: for leaves or stone, for what else the mask knows, for the bark. */
-  colours: [main: string | null, second: string | null, bark: string | null];
+  /** Colours it was delivered in: what its mask calls red (leaves), green (berries, or cut wood where there are no leaves), blue (moss) and the rest (bark, stone). */
+  colours: [r: string | null, g: string | null, b: string | null, a: string | null];
+  /** Metres: how high it is, half as broad as whatever one bumps into, and where its boughs begin; null: nobody says. */
+  high: number; girth: number | null; boughs: number | null;
   /** The grey that stands for them in the pictures. */
   neutral: string;
 }

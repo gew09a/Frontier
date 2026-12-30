@@ -182,7 +182,7 @@ export function createGroundCover(patch: Patch, /** Who fetches somebody else's 
   const asked = new Set<string>(); let over = false;
   const askFor = (id: CoverId, slot: number): void => {
     if (!foundry || !grown.on || !(id in GROWN_COVER) || asked.has(id)) return; asked.add(id); const got: THREE.BufferGeometry[] = [];
-    for (const d of [0, 1] as const) foundry.cast(`cover:${id as keyof typeof GROWN_COVER}`, -1, d, (g) => { got[d] = g; if (over || !got[0] || !got[1]) { if (over) g.dispose(); return; } for (const [k, s] of [[id, got[0]], [`${id}:far`, got[1]]] as const) { const was = geos.get(k); if (was) geos.set(`${k}:was`, was); geos.set(k, s); } old.push(...made.filter((f) => f.slot === slot && !old.includes(f))); });
+    for (const d of [0, 1] as const) foundry.cast(`cover:${id}`, -1, d, (g) => { got[d] = g; if (over || !got[0] || !got[1]) { if (over) g.dispose(); return; } for (const [k, s] of [[id, got[0]], [`${id}:far`, got[1]]] as const) { const was = geos.get(k); if (was) geos.set(`${k}:was`, was); geos.set(k, s); } old.push(...made.filter((f) => f.slot === slot && !old.includes(f))); });
   };
   /** Kinds are made when they first grow somewhere near. */
   const make = (slot: number, wide: Crop): void => {

@@ -4,14 +4,13 @@ import { PLAIN_NAME } from '../../graphics.ts';
 import { joiner, MODELS, MODELS_NAME } from '../../materials/kitPage.ts';
 import { landArrived } from '../../materials/landPage.ts';
 import { fetchCover, fetchGrown, type LandPage } from '../kit/grown/load.ts';
-import type { GROWN_COVER } from '../kit/grown/table.ts';
 import { grownName } from '../kit/grown/on.ts';
 import type { RawPage } from '../kit/modelled/glb.ts';
 import { PAINTED } from '../../materials/look.ts';
 import { WAY_NAME } from '../../materials/way.ts';
 import type { Steps } from '../../../steps.ts';
 import { propGeometry, propGeometrySliced } from '../kit/prop.ts';
-import { coverProp } from '../kit/biomes/index.ts';
+import { coverProp, type CoverId } from '../kit/biomes/index.ts';
 import { drawn } from '../kit/plain.ts';
 import { KIT, type KitId } from '../kit/structures.ts';
 
@@ -52,8 +51,8 @@ export function* shape(what: KitId | Tuft, v: number, how: 0 | 1 | 2, carving = 
 /** Petals are painted in this and nothing else is (cover.ts). */
 export const PETAL = '#ff00ff';
 /** What covers the ground is asked for in the same way: a tuft of theirs, of any look below nought. */
-export type Tuft = `cover:${keyof typeof GROWN_COVER}`;
-const tuftOf = (kind: string): keyof typeof GROWN_COVER | null => (kind.startsWith('cover:') ? (kind.slice(6) as keyof typeof GROWN_COVER) : null);
+export type Tuft = `cover:${CoverId}`;
+const tuftOf = (kind: string): CoverId | null => (kind.startsWith('cover:') ? (kind.slice(6) as CoverId) : null);
 /** One of theirs has to be fetched first. Whatever goes wrong with it, ours stands there instead. */
 export async function theirShape(o: ToFoundry, wear: (p: LandPage[]) => void, carving: boolean): Promise<Steps<THREE.BufferGeometry>> {
   const tuft = tuftOf(o.kind);
