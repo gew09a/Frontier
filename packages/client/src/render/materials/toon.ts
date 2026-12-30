@@ -9,7 +9,7 @@ import { SHARE_GLSL } from './share.ts';
 import { KIT_LAYER, KIT_PARS, KIT_WEAR, kitUniforms, MODELS } from './kitPage.ts';
 import { LAND, LAND_HOLES, LAND_LEAF, LAND_PARS, LAND_SIDES, LAND_WEAR, landPages } from './landPage.ts';
 import { BLOOM_LAYER, CARD_LAYER, SURFACE_GLSL, surfaceUniforms, thrift } from './surfaces.ts';
-import { USED_GLSL, ZONE_LIGHT_GLSL, ZONED, zoneUniforms } from './used.ts';
+import { SOUGHT_GLSL, USED_GLSL, ZONE_LIGHT_GLSL, ZONED, zoneUniforms } from './used.ts';
 
 /**
  * The cel shader. Three patches on MeshToonMaterial so lights, shadows, fog, skinning and
@@ -462,7 +462,7 @@ export function createCharacterMaterial(by?: Modelled): THREE.MeshToonMaterial {
       .replace('#include <fog_vertex>', `#include <fog_vertex>\n${SKIN_BODY}${by?.vertex ?? ''}`);
     s.fragmentShader = (by ? s.fragmentShader.replace('#include <gradientmap_pars_fragment>', `uniform vec4 uBodies;\n${by.ramp}`).replace('#include <lights_fragment_begin>', SOFT_LIGHTS) : patchRamp(s.fragmentShader, false))
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${UNDER_GIANT}`)
-      .replace('void main() {', `${SKIN_FRAG_PARS}\n${SUNK_GLSL}\n${SHADE_GLSL}\n${GIANT_GLSL}${PAINTED ? 'uniform vec4 uAround;\n' : ''}${by?.pars ?? ''}${by && ZONED ? 'uniform vec4 uZoneShade, uZoneBounce, uZoneEdge;' : ''}\nvoid main() {`)
+      .replace('void main() {', `${SKIN_FRAG_PARS}\n${SUNK_GLSL}\n${SHADE_GLSL}\n${GIANT_GLSL}${PAINTED ? 'uniform vec4 uAround;\n' : ''}${by?.pars ?? ''}${by && ZONED ? 'uniform vec4 uZoneShade, uZoneBounce, uZoneEdge; uniform float uZoneFoe;' : ''}\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${by?.colour ?? ''}${SKIN_FRAG_COLOR}`)
       .replace('#include <opaque_fragment>', `${by?.light ?? ''}${by && ZONED ? ZONE_LIGHT_GLSL : ''}${SKIN_FRAG_OUT}\n#include <opaque_fragment>`)
       .replace('#include <normal_fragment_maps>', by ? `#include <normal_fragment_maps>\n${by.normal}` : PAINTED ? '#include <normal_fragment_maps>\nnormal = normalize( mix( normal, normalize( vSmooth ), 0.72 - 0.35 * uBodies.y ) );' : '#include <normal_fragment_maps>')
@@ -548,7 +548,7 @@ ${LAND_WEAR}${KIT_WEAR}if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0
 #endif
 // CONTACT
 #ifndef NO_PALL
-diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) ), diffuseColor.rgb, mix( uPall.w${PAINTED ? ' * uPaint.w' : ''}, 1.0, min( glowing, 1.0 ) ) ) * mix( uPall.rgb, vec3( 1.0 ), min( glowing, 1.0 ) );${ZONED ? '\ndiffuseColor.rgb = usedLand( diffuseColor.rgb, ( 1.0 - min( glowing, 1.0 ) ) * ( 1.0 - petals ) );' : ''}
+diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) ), diffuseColor.rgb, mix( uPall.w${PAINTED ? ' * uPaint.w' : ''}, 1.0, min( glowing, 1.0 ) ) ) * mix( uPall.rgb, vec3( 1.0 ), min( glowing, 1.0 ) );${ZONED ? '\n#ifndef SOUGHT\ndiffuseColor.rgb = usedLand( diffuseColor.rgb, ( 1.0 - min( glowing, 1.0 ) ) * ( 1.0 - petals ) );\n#endif' : ''}
 #endif
 `;
 
@@ -580,7 +580,7 @@ if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
 }
 #endif
 #ifndef NO_PALL
-diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) ), diffuseColor.rgb, mix( uPall.w${PAINTED ? ' * uPaint.w' : ''}, 1.0, min( glowing, 1.0 ) ) ) * mix( uPall.rgb, vec3( 1.0 ), min( glowing, 1.0 ) );${ZONED ? '\ndiffuseColor.rgb = usedLand( diffuseColor.rgb, ( 1.0 - min( glowing, 1.0 ) ) * ( 1.0 - petals ) );' : ''}
+diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) ), diffuseColor.rgb, mix( uPall.w${PAINTED ? ' * uPaint.w' : ''}, 1.0, min( glowing, 1.0 ) ) ) * mix( uPall.rgb, vec3( 1.0 ), min( glowing, 1.0 ) );${ZONED ? '\n#ifndef SOUGHT\ndiffuseColor.rgb = usedLand( diffuseColor.rgb, ( 1.0 - min( glowing, 1.0 ) ) * ( 1.0 - petals ) );\n#endif' : ''}
 #endif
 `;
 const WEAR = PLAIN ? PLAIN_WEAR : FULL_WEAR;
@@ -627,6 +627,8 @@ export interface WorldVariant {
   late?: number;
   /** Among them are some whose leaves have one side only (landPage.ts). */
   sides?: boolean;
+  /** Somebody looks for it: the zone leaves it its own colours, and lifts them (used.ts). */
+  sought?: boolean;
   /** Extra shader edits, applied last. */
   patch?: (s: THREE.WebGLProgramParametersWithUniforms) => void;
 }
@@ -645,7 +647,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
     s.uniforms.uPall = worldUniforms.uPall; s.uniforms.uSunk = worldUniforms.uSunk;
     s.uniforms.uHaze = worldUniforms.uHaze; s.uniforms.uHazeSun = worldUniforms.uHazeSun; s.uniforms.uHazeDir = worldUniforms.uHazeDir; s.uniforms.uShade = worldUniforms.uShade;
     Object.assign(s.uniforms, surfaceUniforms, giantShade); if (ZONED) Object.assign(s.uniforms, zoneUniforms); if (MODELS) Object.assign(s.uniforms, kitUniforms); if (LAND) Object.assign(s.uniforms, landPages); s.uniforms.uInkless = styleUniforms.uInkless; s.uniforms.uLeaf = styleUniforms.uLeaf;
-    const defines = `${thrift.on ? '#define THRIFTY\n' : ''}${PAINTED ? `#define GROWN ${v.leafy ? '1.0' : '0.0'}\n` : ''}${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}${v.seeThrough ? '#define EARTHY\n#define SHARED\nvarying float vShare;\n' : ''}`;
+    const defines = `${thrift.on ? '#define THRIFTY\n' : ''}${PAINTED ? `#define GROWN ${v.leafy ? '1.0' : '0.0'}\n` : ''}${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}${v.sought ? '#define SOUGHT\n' : ''}${v.seeThrough ? '#define EARTHY\n#define SHARED\nvarying float vShare;\n' : ''}`;
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${defines}${WORLD_PARS}\n${SPIN_FN}\nvoid main() {`)
       .replace('#include <batching_vertex>', SLOPE)
@@ -658,7 +660,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
       .replace('#include <alphatest_fragment>', `${WEAR}\n#include <alphatest_fragment>`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = surfBend( normal, gl_FrontFacing ? 1.0 : - 1.0 );' + (MODELS && v.surfaced !== false ? '\nnormal = kitBend( normal );' : ''))
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${SHADE}`)
-      .replace('#include <opaque_fragment>', `${SHINE}\n${GLOW}\n#include <opaque_fragment>`)
+      .replace('#include <opaque_fragment>', `${v.sought ? SOUGHT_GLSL : ''}${SHINE}\n${GLOW}\n#include <opaque_fragment>`)
       .replace('#include <fog_fragment>', PAINTED ? `${FOG_FRAG}\n#ifdef SURFACED\nif ( vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)}${MODELS ? ` && vTexN.w < ${(KIT_LAYER - 0.5).toFixed(1)}` : ''}${LAND_LEAF} ) gl_FragColor.a = 1.0 - 0.8 * uInkless;\n#endif${v.leafy ? '\ngl_FragColor.a = 1.0 - uInkless;' : v.seeThrough ? '\n// No line round every pixel of what is coming or going.\nif ( vShare < 1.5 ) gl_FragColor.a = 1.0 - uInkless;' : ''}` : FOG_FRAG);
     if (v.seeThrough) s.fragmentShader = s.fragmentShader.replace('void main() {', `void main() {\n${SHARE_GLSL}`);
     if (v.grounded && !PLAIN) patchContact(s);
@@ -710,6 +712,12 @@ export function toonWorldMaterial(): THREE.MeshToonMaterial {
 export function toonStructureMaterial(): THREE.MeshToonMaterial {
   return (structureMaterial ??= createWorldMaterial({ key: 'structure', seeThrough: true, grounded: true, fogBase: 0.3 }));
 }
+
+/** For what lies there to be taken (render/crafts). Where a zone has no colours of its own it is the one of buildings. */
+export function toonSoughtMaterial(): THREE.MeshToonMaterial {
+  return ZONED ? (soughtMaterial ??= createWorldMaterial({ key: 'sought', seeThrough: true, grounded: true, fogBase: 0.3, sought: true })) : toonStructureMaterial();
+}
+let soughtMaterial: THREE.MeshToonMaterial | null = null;
 
 /** The frontier's batched buildings: the structure material plus shaped glow. */
 /** `sides`: for a kind that somebody plays whose leaves have one side only (env/kit/grown). */

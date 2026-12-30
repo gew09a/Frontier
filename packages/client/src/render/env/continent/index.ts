@@ -4,7 +4,7 @@ import { createCaves } from '../caves/index.ts';
 import { cellGround, theLand, type Land, type ScatterProp, type WaterAt, type ZoneDef } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
-import { toonStructureMaterial, viewFocus, worldUniforms } from '../../materials/index.ts';
+import { toonSoughtMaterial, toonStructureMaterial, viewFocus, worldUniforms } from '../../materials/index.ts';
 import { CARD_LAYER } from '../../materials/surfaces.ts';
 import { columns } from '../frontier/columns.ts';
 import { createPuffs } from '../frontier/puffs.ts';
@@ -133,7 +133,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   // One of everything that may only turn up later, never drawn: whoever gets the shaders ready finds it here, and nobody waits for a shader at the first river.
   const samples = new THREE.Group(), speck = new THREE.BufferGeometry();
   speck.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); samples.visible = false; samples.name = 'samples';
-  for (const m of [terrain.water, toonStructureMaterial(), ...(giants ? giantMaterials() : [])]) samples.add(new THREE.Mesh(speck, m));
+  for (const m of new Set([terrain.water, toonStructureMaterial(), toonSoughtMaterial(), ...(giants ? giantMaterials() : [])])) samples.add(new THREE.Mesh(speck, m));
   object.add(samples, caves.samples);
   // Portraits need the renderer; the sky is drawn in every picture.
   // Cards have come: trees that waited for them may go over into them.
