@@ -49,6 +49,11 @@ export function setZone(z: ZoneLook): void {
   for (const [u, [hex, much], even] of [[zoneUniforms.uZoneShade, z.shade, true], [zoneUniforms.uZoneBounce, z.bounce, false], [zoneUniforms.uZoneEdge, z.edge, false]] as const) { c.set(hex); const l = even ? grey(c.r, c.g, c.b) : 1; u.value.set(c.r / l, c.g / l, c.b / l, much); }
 }
 if (chosen) setZone(chosen);
+/** In the golden quarter of an hour earth keeps more of its own: brown under a rosy sky would be violet. `gold`: 0..1 (env/continent/day.ts). */
+export function zoneHour(gold: number): void {
+  if (!chosen) return; const [, much, light] = chosen.earth, g = Math.max(0, Math.min(1, gold));
+  zoneUniforms.uEarth.value.w = much * (1 - 0.55 * g); zoneUniforms.uLight.value.x = light + (1 - light) * 0.22 * g;
+}
 
 /**
  * `usedLand( colour, share )`: colours of light. Pale earth and lime leaves are what a used land does not have, and they go all the way; what is muted already, dark soil and dark

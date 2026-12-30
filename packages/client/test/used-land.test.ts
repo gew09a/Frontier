@@ -31,6 +31,8 @@ describe('a land that is used', () => {
     const at = async (a: string) => { const { used } = await open('frontline', a), u = used.zoneUniforms; return { earth: u.uEarth.value.w, light: u.uLight.value.x, leaf: u.uLeafy.value.w, shade: u.uZoneShade.value.w, bounce: u.uZoneBounce.value.w }; };
     const one = await at(''), two = await at('?palette=2');
     expect(two.earth).toBeGreaterThan(one.earth); expect(two.leaf).toBeGreaterThan(one.leaf); expect(two.light).toBeLessThan(one.light); expect(two.light).toBeGreaterThan(0.35);
+    // At the golden hour earth keeps more of its own, and by day it is what it was.
+    const { used } = await open('frontline', ''), u = used.zoneUniforms; used.zoneHour(1); expect(u.uEarth.value.w).toBeLessThan(one.earth * 0.6); expect(u.uLight.value.x).toBeGreaterThan(one.light); used.zoneHour(0); expect(u.uEarth.value.w).toBeCloseTo(one.earth); expect(u.uLight.value.x).toBeCloseTo(one.light);
     for (const s of [one, two]) { expect(s.shade).toBeLessThanOrEqual(1); expect(s.bounce).toBeLessThanOrEqual(0.2); }
   }, 60_000);
 });

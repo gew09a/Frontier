@@ -77,3 +77,11 @@ Two guesses about the falls were wrong: reading the gravel once instead of twice
 ## Looking at it
 
 `packages/client/preview.html?mode=continent&x=&z=&yaw=&h=&pitch=&t=`: `t` 0.5 is noon, 0.79 dusk, 0.95 night; `look=p` is Rich. Look from the height of a man and from a hill, by day and at night, and in both world styles. A seam is good when one cannot say where it is.
+
+## Colours of a zone
+
+`render/materials/used.ts` has one row for a zone: towards which colour its pale earth and its lime leaves go, how worn its ground is (stains, small stones, ruts, dead grass), and its light on models made by hand (their darkest places opened, a little of the ground's colour from below, the sun's along the edge). The models themselves are the same in every zone. The Saltmouth Coast is the first row; Briarvale and the big land have none, and their shaders are what they were.
+
+One place does it for everything: where the pall lies over the land in `toon.ts`. So near and far trees, grass, straw and timber go together, and nothing is recoloured by hand. Only what lies between yellow and green is asked, and only what is light goes all the way: dark soil and dark grass are muted already. Red cloth, fire, flowers, snow and water keep their colours.
+
+To compare: `&palette=0` (before), nothing (now), `&palette=2` (one step further); `&light=vale`, `&light=marsh` put the light of two other zones on whatever place one looks at.
