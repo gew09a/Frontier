@@ -5,6 +5,7 @@ import { createDoll } from '../render/characters/outfits/doll.ts';
 import { suit, workshop } from '../render/characters/outfits/dress.ts';
 import { familiesOf, STYLES, type StyleDef } from '../render/characters/outfits/contract.ts';
 import type { Looks } from '../render/characters/outfits/types.ts';
+import { castStats } from '../render/models/cast/index.ts';
 import { simulate } from './simulate.ts';
 
 /**
@@ -63,9 +64,9 @@ function crowdScene({ q, scene, camera, renderer }: Ctx): void {
   let pictures = 0;
   while (views.some((v) => v.dressing) && pictures < 4000) { pictures++; const t = performance.now(); for (const v of views) v.update(1 / 60, { speed: 5, moveAngle: 0, grounded: true, vy: 0 }); slices.push(performance.now() - t); }
   for (let i = 0; i < 60; i++) { const t = performance.now(); for (const v of views) v.update(1 / 60, { speed: 5, moveAngle: 0, grounded: true, vy: 0 }); posing.push(performance.now() - t); }
-  const mid = (a: number[]): number => Number([...a].sort((x, y) => x - y)[a.length >> 1]!.toFixed(1)), t = renderer.info;
+  const mid = (a: number[]): number => Number(([...a].sort((x, y) => x - y)[a.length >> 1] ?? 0).toFixed(1)), t = renderer.info;
   camera.fov = 58; camera.updateProjectionMatrix(); camera.position.set(0, 5, 9.5); camera.lookAt(0, 1, -3); camera.updateMatrixWorld();
-  Object.assign(window, { __extra: { people: n, orderMs: Number(ordered.toFixed(1)), pictures, sliceMs: mid(slices), worstSliceMs: Number(Math.max(...slices).toFixed(1)), poseMs: mid(posing), pieces: workshop.pieces, outfits: workshop.outfits, megabytes: Number((workshop.bytes() / 1e6).toFixed(1)), average: Math.round(views.reduce((s, v) => s + v.triangles, 0) / n), most: Math.max(...views.map((v) => v.triangles)), textures: t.memory.textures } });
+  Object.assign(window, { __extra: { people: n, models: castStats(), orderMs: Number(ordered.toFixed(1)), pictures, sliceMs: mid(slices), worstSliceMs: Number(Math.max(0, ...slices).toFixed(1)), poseMs: mid(posing), pieces: workshop.pieces, outfits: workshop.outfits, megabytes: Number((workshop.bytes() / 1e6).toFixed(1)), average: Math.round(views.reduce((s, v) => s + v.triangles, 0) / n), most: Math.max(...views.map((v) => v.triangles)), textures: t.memory.textures } });
 }
 
 /** Everybody's head from every side, each in a frame of its own. */

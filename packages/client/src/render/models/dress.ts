@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { modelRig, type ModelRig } from './bones.ts';
 import { shownOf, type ArtIndex, type MaskChannel } from './format.ts';
 import { gripOf, type Grip } from './hands.ts';
+import { oldArm } from './oldArms.ts';
 import { PALETTE_ROWS, sew, type Row } from './sew.ts';
 import { art, bundle, cornersOf, forgetBundle, NoRoom, pages, skinReady } from './store.ts';
 
@@ -68,7 +69,7 @@ function giveUp(before: number): boolean {
 }
 
 /**
- * What somebody has on, as words: `worn_sword`, the id of a piece. `worn_sword@back_weapon`: on the back and not in the hand. `blood_levy@bare`: without what he usually holds. `town_guard_chest~2`: in the second of
+ * What somebody has on, as words: `worn_sword`, the id of a piece. `worn_sword@back_weapon`: on the back and not in the hand. `blood_levy@bare`: without what he usually holds. `=mainhand/axe_plain/iron`: one of ours (oldArms.ts). `town_guard_chest~2`: in the second of
  * the coats of colours he brings along (cast/index.ts), so that every piece can be dyed by itself.
  */
 export interface Worn { readonly id: string; readonly grip?: string; readonly coat: number }
@@ -77,7 +78,8 @@ export function wornOf(word: string): Worn { const m = /^([^@~]+)(?:@(\w+))?(?:~
 /** Fetches what is needed and puts it together. Null: there are no models, or one of these is not among them, or there is no room. `far`: as in `ask`. */
 export function dress(worn: readonly string[], far = 0): Promise<Dressed | null> {
   const key = keyOf(worn), index = art(), there = made.get(key); if (there) return Promise.resolve(there);
-  const all = worn.map(wornOf); if (!index || all.length === 0 || !all.every(({ id }) => index.pieces[id])) return Promise.resolve(null);
+  const all = worn.map(wornOf); for (const { id } of all) if (id.startsWith('=')) oldArm(id.slice(1));
+  if (!index || all.length === 0 || !all.every(({ id }) => index.pieces[id])) return Promise.resolve(null);
   // Whoever comes in one piece has a weapon of his own.
   for (const { id, coat, grip: how } of [...all]) if (how !== 'bare') for (const [grip, what] of Object.entries(index.pieces[id]!.holds ?? {})) if (index.pieces[what]) all.push({ id: what, grip, coat });
   const on = coming.get(key), before = far >= EXPECTED ? arrived : Infinity; if (on) { on.far = Math.min(on.far, far); return on.done; }
