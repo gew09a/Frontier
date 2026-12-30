@@ -26,7 +26,7 @@ const near: Entity[] = [];
 export const runsState: AiState = {
   enter(zone, e) { stopMoving(e.ai); e.ai.rush = 0; e.ai.side = 0; e.state = 'combat'; const r = RUNNING.get(e); if (r) { r.lastAt = zone.now; r.best = Infinity; r.bestAt = zone.now; } },
   tick(zone, e) {
-    const r = RUNNING.get(e); if (!r || r.ended) return e.threat.entries.size > 0 ? 'chase' : 'evade';
+    const r = RUNNING.get(e); if (r?.ended === 'stuck') { stopMoving(e.ai); e.ai.usefulAt = r.lastAt = zone.now; return null; } if (!r || r.ended) return e.threat.entries.size > 0 ? 'chase' : 'evade';
     const { ai, move } = e, dt = zone.now - r.lastAt; r.lastAt = zone.now; ai.usefulAt = ai.provokedAt = ai.reachedAt = zone.now;
     let gap = Infinity; for (const o of zone.grid.query(move.x, move.z, DEEP.run.graspM + 2, near)) if (o.kind === 'player' && o.state !== 'dead') gap = Math.min(gap, edgeDistance(o, e));
     // While he blows nobody has caught him yet: whoever is there already has him as soon as he turns his back.

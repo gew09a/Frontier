@@ -22,7 +22,7 @@ import { man, picketFell, tendPicket } from './war/pickets.ts';
 import { attack, launch } from './war/press.ts';
 import { arrive, march } from './war/road.ts';
 import { gone, ringOf, seatAt, send, spend, total, type Acted, type Around, type Step } from './war/step.ts';
-import { backToThem, callOut, campManFell, kindAt, less, menAt, quarterManFell, sayFell, sendOut, stormOf, theirs, wholeAt, whyInside, type Why } from './war/theirs.ts';
+import { backToThem, callOut, campManFell, kindAt, less, menAt, mostAt, quarterManFell, sayFell, sendOut, stormOf, theirs, wholeAt, whyInside, type Why } from './war/theirs.ts';
 import { beginLoading, loading, moveIn, roomAt, settle, yardFor } from './war/wagons.ts';
 
 /**
@@ -211,7 +211,7 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
     case 'behind': if (d.nodes.length) w.behind = [...d.nodes]; else delete w.behind; break;
     case 'pitch': { const n = w.nodes[d.node]; if (n.phase === 'enemy' && seatAt(s, d.node)) { n.answer = { nextAt: now + 60_000, column: -1 }; cameToCamp(s, d.node, -1); } break; }
     case 'sent': if (w.nodes[d.node].phase === 'enemy') sendOut(w, d.node, d.men); break;
-    case 'back': if (w.nodes[d.node].phase === 'enemy') w.budget[d.node] = Math.min(wholeAt(plan, d.node), menAt(w, d.node) + d.men); break;
+    case 'back': if (w.nodes[d.node].phase === 'enemy') w.budget[d.node] = Math.min(Math.max(menAt(w, d.node), mostAt(plan, w, d.node)), menAt(w, d.node) + d.men); break;
     case 'bell': { const n = w.nodes[d.node]; if (n.phase !== 'enemy') break; n.alert = Math.max(n.alert, ROUSE.warnAt); stirUp(plan, w, d.node, WAR.alert.man, now); rouse(rousing(s), d.node, n); break; }
     case 'wake': { const n = w.nodes[d.node]; if (n.phase === 'enemy') { n.ready = d.to; n.readyAt = now; n.stirredAt = now; n.column = null; n.alert = d.to ? Math.max(n.alert, ROUSE.warnAt * 2) : 0; } break; }
     case 'phase': setPhase(s, d.node, d.to); break;

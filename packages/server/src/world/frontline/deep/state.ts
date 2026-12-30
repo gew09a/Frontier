@@ -2,6 +2,7 @@ import type { EnemyId } from '@frontier/shared';
 import type { NodeId, Pt, Tier } from '@frontier/shared/frontline';
 import type { RunOrder } from '../../../sim/ai/runner.ts';
 import type { Zone } from '../../../sim/zone.ts';
+import type { Search } from '../../realm/path.ts';
 import type { Post } from './front.ts';
 import type { Hunt } from './hunts.ts';
 
@@ -9,7 +10,7 @@ import type { Hunt } from './hunts.ts';
 export interface Run {
   readonly n: number; readonly to: Post; way: readonly Pt[]; order: RunOrder | null; /** Entity id while he is there to be seen. */ id: number | null; at: number; movedAt: number;
   /** Whoever he is, for when somebody comes near him again. */ readonly who: { enemy: EnemyId; of: NodeId; tier: Tier; hp: number };
-  /** Whom he has seen, by the players' entity ids, and where. */ readonly saw: ReadonlySet<number>; readonly where: Pt; readonly since: number; tries: number;
+  /** Whom he has seen, by the players' entity ids, and where. */ readonly saw: ReadonlySet<number>; readonly where: Pt; readonly since: number; tries: number; /** He looks for a way round something: from which point of his way on he goes on as before. */ search: { from: number; for: Search } | null;
 }
 /** Somebody has got through: where we were seen, and what has come of it. */
 export interface Alarm { readonly n: number; readonly at: Pt; readonly place: NodeId; readonly people: number; readonly since: number }

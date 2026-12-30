@@ -23,6 +23,8 @@ export const menAt = (w: War, id: NodeId): number => w.budget[id] ?? 0;
 export const wholeAt = (plan: FrontPlan, id: NodeId): number => placeSize(nodeOf(plan, id)).stands;
 /** What a hall that feeds them is good for (halls/): more men in every camp before the place, as long as it is at work. */
 const fedMen = (w: War, d: NodeDef): number => Math.round(campMen(d) * plentyAt(w, d.id));
+/** As many as live there at the most: with those who are fed out of a hall. */
+export const mostAt = (plan: FrontPlan, w: War, id: NodeId): number => { const d = nodeOf(plan, id); return wholeAt(plan, id) + Math.max(0, fedMen(w, d) - campMen(d)) * d.camps.length; };
 /** They come as soon as there is something for them, and go when there is not, one after the other if somebody looks on. */
 function feed(s: Step, d: NodeDef, n: NodeWar, people: number): void {
   const want = fedMen(s.w, d), all = wholeAt(s.plan, d.id) + (want - campMen(d)) * d.camps.length;

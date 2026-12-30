@@ -15,18 +15,21 @@ import { deepIn, type Alarm, type Deep } from './state.ts';
  * gone for good; who finds nobody goes home and stands there again.
  */
 export interface Hunt {
-  readonly n: number; readonly kind: AnswerKind; readonly of: NodeId; /** Together with these it is one answer. */ readonly alarm: number; /** Where they look for us. */ at: Pt; men: number; readonly set: number; way: readonly Pt[]; long: number; m: number; movedAt: number;
-  phase: 'muster' | 'out' | 'search' | 'home'; until: number; /** Entity ids and places in the party. */ flesh: Map<number, number> | null; fallen: Set<number>; readonly aside: number; noseAt: number;
+  readonly n: number; readonly kind: AnswerKind; readonly of: NodeId; /** Together with these it is one answer. */ readonly alarm: number; /** Where they look for us. */ at: Pt; men: number; readonly set: number; way: readonly Pt[]; /** It has been looked for, round rock and water. */ found: boolean; long: number; m: number; movedAt: number;
+  phase: 'muster' | 'out' | 'search' | 'home'; until: number; /** Entity ids and places in the party. */ flesh: Map<number, number> | null; fallen: Set<number>; readonly aside: number; noseAt: number; readonly since: number;
 }
+/** So much longer than straight on a way on foot is, over there. */
+const ROUND = 1.2;
 const APPEAR_M = OUT_OF_SIGHT_M, VANISH_M = OUT_OF_SIGHT_M + 45, FILE_M = 2.1, spot = { x: 0, z: 0, yaw: 0, next: 1 };
 const pt = (h: Hunt, m: number): Pt & { yaw: number; next: number } => onWay(h.way, m, { ...spot });
 
 /** An alarm has been raised: who sets out, from where. */
 export function send(f: FrontWar, d: Deep, a: Alarm): Hunt[] {
-  const { zone } = f, want = answerFor(a.people), near = placesNear(f, a.at.x, a.at.z).slice(0, 7), ways = new Map<NodeId, readonly Pt[]>();
+  const { zone } = f, want = answerFor(a.people), near = placesNear(f, a.at.x, a.at.z).slice(0, 7);
   if (new Set(d.hunts.filter((h) => h.phase !== 'home').map((h) => h.alarm)).size >= DEEP.answer.atOnce) return [];
-  const list = near.flatMap((id) => { const spare = canSend(f, id); if (spare < 3) return []; const way = wayTo(placeAt(f, id), a.at); if (!way) return []; ways.set(id, way); return [{ id, spare, far: wayLengthOf(way) }]; });
-  const out = sendersFor(want, list).map((s, i): Hunt => { takeMen(f, s.id, s.men); return { n: ++d.count, kind: want.kind, of: s.id, alarm: a.n, at: a.at, men: s.men, set: s.men, way: ways.get(s.id)!, long: s.far, m: 0, movedAt: zone.now, phase: 'muster', until: zone.now + setsOutIn(s.far), flesh: null, fallen: new Set(), aside: i, noseAt: 0 }; });
+  // How far that is on foot is a guess for now: their ways are looked for while they fall in, one at a time.
+  const list = near.flatMap((id) => { const spare = canSend(f, id), p = placeAt(f, id); return spare < 3 ? [] : [{ id, spare, far: Math.hypot(p.x - a.at.x, p.z - a.at.z) * ROUND }]; });
+  const out = sendersFor(want, list).map((s, i): Hunt => { takeMen(f, s.id, s.men); return { n: ++d.count, kind: want.kind, of: s.id, alarm: a.n, at: a.at, men: s.men, set: s.men, way: [placeAt(f, s.id), a.at], found: false, long: s.far, m: 0, movedAt: zone.now, phase: 'muster', until: zone.now + setsOutIn(s.far), flesh: null, fallen: new Set(), aside: i, noseAt: 0, since: zone.now }; });
   d.hunts.push(...out); return out;
 }
 const kindOf = (f: FrontWar, h: Hunt, i: number): EnemyId => { const role = roleIn(h.kind, i), tier = tierAt(f.plan, f.war, h.of); return foeFor(tier === 0 && role === 'heavy' ? 'foot' : role, levelOf(f.plan, h.of, tier, 'scout'), luckOf(`${h.n}:${i}`), { land: landOf(h.of), man: i }) as EnemyId; };
@@ -51,7 +54,8 @@ export const huntAt = (h: Hunt): Pt => pt(h, h.m);
 
 /** Once a second. */
 export function tendHunts(f: FrontWar, d: Deep): void {
-  const { zone } = f;
+  const { zone } = f, lost = d.hunts.find((h) => !h.found);
+  if (lost) { const way = wayTo(lost.way[0]!, lost.at); lost.found = true; if (way) { lost.way = way; lost.long = wayLengthOf(way); lost.until = Math.max(zone.now, lost.since + setsOutIn(lost.long)); } else { end(f, d, lost); return; } }
   for (const h of [...d.hunts]) {
     const dt = zone.now - h.movedAt; h.movedAt = zone.now; let up = 0, fights = false, near = Infinity, lead: EnemyEntity | null = null;
     if (h.flesh) for (const [id, i] of h.flesh) {
@@ -60,7 +64,7 @@ export function tendHunts(f: FrontWar, d: Deep): void {
       if (!e.march) walk(h, e, i); else if (h.phase === 'home' && e.march.arrived) { near = Infinity; } lead ??= e;
     }
     if (h.men <= 0 || (h.flesh && up === 0)) { end(f, d, h); continue; }
-    if (h.phase === 'muster') { if (zone.now >= h.until) { h.phase = 'out'; } continue; }
+    if (h.phase === 'muster') { if (h.found && zone.now >= h.until) { h.phase = 'out'; } continue; }
     const from = h.m;
     if (h.phase === 'out') { h.m = Math.min(h.long, h.m + (DEEP.answer.mps * dt) / 1000); if (h.flesh && lead) h.m = lead.march?.arrived ? h.long : Math.max(from, alongWay(h.way, lead.move.x, lead.move.z)); if (fights) h.m = from; if (h.m >= h.long - 1) { h.phase = 'search'; h.until = zone.now + DEEP.answer.searchMs; } }
     else if (h.phase === 'search') { if (!fights && h.kind === 'hunters') scent(f, d, h); if (fights) h.until = Math.max(h.until, zone.now + 45_000); else if (zone.now >= h.until) { h.phase = 'home'; if (h.flesh) for (const [id, i] of h.flesh) { const e = zone.enemies.get(id); if (e && e.state !== 'dead' && e.threat.entries.size === 0) walk(h, e, i); } } }

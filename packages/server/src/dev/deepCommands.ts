@@ -30,6 +30,6 @@ export function runDeepCommand(world: World, p: PlayerEntity, cmd: Extract<Front
     addThreatTo(zone, e, p.id, 1); if (!begin(f, d, e, p)) return { ok: false, text: 'He has nowhere to run to.' }; requestState(e, 'runs'); return { ok: true, text: `${e.def.name} runs to ${d.runs.at(-1)!.to.name}, ${m(d.runs.at(-1)!.to)} m from you.` };
   }
   const to = postsNear(f, x, z, 5000)[0]; if (!to) return { ok: false, text: 'There is no post of theirs.' };
-  raise(f, d, { n: ++d.count, to, way: [], order: null, id: null, at: 0, movedAt: zone.now, who: { enemy: 'front:spear', of: to.place, tier: 0, hp: 1 }, saw: new Set([p.id]), where: { x, z }, since: zone.now, tries: 0 }, cmd.n);
+  raise(f, d, { n: ++d.count, to, way: [], order: null, id: null, at: 0, movedAt: zone.now, who: { enemy: 'front:spear', of: to.place, tier: 0, hp: 1 }, saw: new Set([p.id]), where: { x, z }, since: zone.now, tries: 0, search: null }, cmd.n);
   return { ok: true, text: `As if somebody had told them of ${cmd.n ?? 1} here.` };
 }

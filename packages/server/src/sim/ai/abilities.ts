@@ -29,7 +29,7 @@ const pool: EnemyAbilityDef[] = [];
 
 /** Pick what to do next by weight, among everything that makes sense right now. */
 function choose(zone: Zone, e: EnemyEntity, foe: PlayerEntity): EnemyAbilityDef | null {
-  const heavy = heavyBlow(e, foe);
+  const heavy = heavyBlow(zone, e, foe);
   if ((e.def.abilities.length === 0 && !heavy) || zone.now < e.nextAbilityAt) return null;
   const dist = edgeDistance(e, foe), sees = canSee(zone, e, foe), level = onLevel(zone, e, foe);
   if (heavy && level && usable(zone, e, heavy, dist, sees)) return heavy;
