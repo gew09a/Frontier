@@ -21,8 +21,9 @@ export type WarAct =
   /** What only he himself has done, wherever: soldiers have come to his horn, a cache is open (`wild`), he has something rare in his hands, there is a mark on something of his. */ | 'horn' | 'cache' | 'rare' | 'mark'
   /** A picket of theirs on one of the roads round it has fallen; their line before it is broken; goods brought for our siege camp there; it has been held against those who came to have it back. */ | 'picket' | 'breach' | 'bring' | 'defend'
   /** Standing by something that wants to be stood by, at `at`, until whatever comes for it has stopped coming (server .../tales/watch.ts). */ | 'watch'
+  /** A job for one's hands or feet (../jobs): somebody freed, something burnt, held, walked home, followed: `job` says which. */ | 'job'
   /** Anything that is counted of what one does (gear/did.ts), from now on: `what` says what. */ | 'did';
-export interface WarGoal { t: 'war'; act: WarAct; /** `watch`: where. */ at?: { readonly x: number; readonly z: number }; /** `made`: nothing else will do. */ only?: 'weapon'; /** Only what happens from now on: what others have done before is no help. */ fresh?: true; /** There. Left out: wherever. */ node?: NodeId; /** That building; with `made`: at the bench in it. */ plot?: PlotKind; hall?: string; wild?: string; what?: Did; /** Different ones, and of all he has ever done. */ kinds?: true }
+export interface WarGoal { t: 'war'; act: WarAct; /** `watch`: where. */ at?: { readonly x: number; readonly z: number }; /** `made`: nothing else will do. */ only?: 'weapon'; /** Only what happens from now on: what others have done before is no help. */ fresh?: true; /** There. Left out: wherever. */ node?: NodeId; /** That building; with `made`: at the bench in it. */ plot?: PlotKind; hall?: string; wild?: string; job?: string; what?: Did; /** Different ones, and of all he has ever done. */ kinds?: true }
 
 export interface FrontTerms {
   /** Whose fortunes open and close it. */

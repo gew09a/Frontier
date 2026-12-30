@@ -2,6 +2,10 @@ import { hypot } from '../../exact.ts';
 import { HAUNTS } from '../haunts/list.ts';
 import { FRONT_PLAN } from '../plan.ts';
 import { linksOf, pointOn } from '../paths.ts';
+import { JOBS } from '../jobs/list.ts';
+import { jobPart, lairPart, walkAt } from '../jobs/lay.ts';
+import { inFrame } from '../jobs/anchor.ts';
+import type { JobDef } from '../jobs/types.ts';
 import { placeId } from './people.ts';
 import { SPOTS } from './shore/nodes.ts';
 import type { NodeId } from '../types.ts';
@@ -29,4 +33,8 @@ const PARTS: readonly FrontPlace[] = FRONT_PLAN.nodes.flatMap((d): FrontPlace[] 
 /** And whatever somebody asks about by name besides, land by land: a hill, a lamp (book.ts, `SpotRow`). */
 export const FRONT_PLACES: readonly FrontPlace[] = [...PARTS, ...[SPOTS].flat().map(({ part, ...o }): FrontPlace => ({ id: placeId(o.node, part), ...o })),
   // Grounds nobody takes and nobody loses.
-  ...HAUNTS.map((h): FrontPlace => ({ id: placeId(h.node, `_${h.id}`), name: h.name, blurb: h.blurb, x: h.x, z: h.z, r: h.r, node: h.node }))];
+  ...HAUNTS.map((h): FrontPlace => ({ id: placeId(h.node, `_${h.id}`), name: h.name, blurb: h.blurb, x: h.x, z: h.z, r: h.r, node: h.node })),
+  // Where a job begins, and the lair at the end of a trail.
+  ...JOBS.flatMap((j): FrontPlace[] => { const row = (part: string, name: string, blurb: string, { x, z }: { x: number; z: number }, r: number): FrontPlace => ({ id: placeId(j.node, part), name, blurb, x, z, r, node: j.node }), lair = j.kind === 'trail' ? j.lair : undefined; return [row(jobPart(j.id), j.name, j.blurb, beginOf(j), j.kind === 'free' || j.kind === 'burn' ? HAUNTS.find((h) => h.id === j.haunt)!.r : 14), ...(j.kind === 'trail' && lair ? [row(lairPart(j.id), lair.name, lair.blurb, inFrame(j.to, 0, 0), 30)] : [])]; })];
+/** Known before the land is there, so where the plan has put the end of a trail and not where the last tracks have come to lie. */
+function beginOf(j: JobDef): { x: number; z: number } { switch (j.kind) { case 'free': case 'burn': return HAUNTS.find((h) => h.id === j.haunt)!; case 'hold': return j.spot; case 'walk': return walkAt(j, 0); case 'trail': return j.from; } }

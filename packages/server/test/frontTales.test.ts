@@ -10,7 +10,7 @@ import type { FrontWar } from '../src/world/frontline/war/state.ts';
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
 const load = async () => ({
   s: await import('@frontier/shared'), stuff: await import('@frontier/shared/crafts'), f: await import('@frontier/shared/frontline'), land: await import('../src/world/land.ts'), world: await import('../src/sim/world.ts'), tele: await import('../src/sim/teleport.ts'), death: await import('../src/sim/combat/death.ts'),
-  inter: await import('../src/world/interact.ts'), talk: await import('../src/world/vale/talk.ts'), tales: await import('../src/world/vale/tales.ts'), gather: await import('../src/world/crafts/gather.ts'), halls: await import('../src/world/frontline/halls/state.ts'), part: await import('../src/world/frontline/halls/part.ts'), st: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), dev: await import('../src/dev/frontCommands.ts'), made: await import('../src/world/crafts/make.ts'), did: await import('../src/world/frontline/gear/did.ts'), horn: await import('../src/world/frontline/war/horn.ts'), hands: await import('../src/world/frontline/war/hands.ts'), wild: await import('../src/world/frontline/gear/wild.ts'), caches: await import('../src/world/frontline/incidents/caches.ts'), boxes: await import('../../shared/src/realm/boxes.ts'), trouble: await import('../src/world/frontline/incidents/state.ts'), begin: await import('../src/world/frontline/incidents/run.ts'), ent: await import('../src/sim/entities.ts'), zone: await import('../src/sim/zone.ts'),
+  inter: await import('../src/world/interact.ts'), talk: await import('../src/world/vale/talk.ts'), tales: await import('../src/world/vale/tales.ts'), gather: await import('../src/world/crafts/gather.ts'), halls: await import('../src/world/frontline/halls/state.ts'), part: await import('../src/world/frontline/halls/part.ts'), st: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), dev: await import('../src/dev/frontCommands.ts'), jobs: await import('../src/world/frontline/jobs/state.ts'), made: await import('../src/world/crafts/make.ts'), did: await import('../src/world/frontline/gear/did.ts'), horn: await import('../src/world/frontline/war/horn.ts'), hands: await import('../src/world/frontline/war/hands.ts'), wild: await import('../src/world/frontline/gear/wild.ts'), caches: await import('../src/world/frontline/incidents/caches.ts'), boxes: await import('../../shared/src/realm/boxes.ts'), trouble: await import('../src/world/frontline/incidents/state.ts'), begin: await import('../src/world/frontline/incidents/run.ts'), ent: await import('../src/sim/entities.ts'), zone: await import('../src/sim/zone.ts'),
 });
 let m: Awaited<ReturnType<typeof load>>;
 beforeAll(async () => { m = await load(); m.land.installRealLand(); }, 120_000);
@@ -99,6 +99,7 @@ function reach(g: Game, t: TaleDef, goal: TaleGoal, i: number): void {
     case 'war': {
       const id = goal.node ?? t.front!.node, helped = () => { m.st.lendHand(g.f, id, [g.p]); };
       if (goal.act === 'did') { if (goal.kinds) for (let n = 0; n < goal.count; n++) m.did.did(g.zone, g.p, goal.what!, `kind${n}`); else m.did.did(g.zone, g.p, goal.what!, undefined, goal.count); break; }
+      if (goal.act === 'job') { doJob(g, t, goal.job!, goal.count, open); break; }
       if (goal.act === 'hall') { for (const fn of m.halls.ON_HALL) fn(g.zone, g.p, goal.hall!, 0); break; }
       if (goal.act === 'trouble') { const h = m.trouble.troubleIn(g.zone)!, o = h.q.list.find((x) => x.place === goal.wild)!; for (const fn of m.trouble.ON_TROUBLE) fn(g.zone, g.p, o.kind, o.stage, o.place); m.begin.doTrouble(h, { t: 'end', id: o.id }); break; }
       if (goal.act === 'horn') { const n = g.f.war.nodes[m.f.FRONT_HOME.id]; n.garrison = 9; g.to(m.f.FRONT_HOME.banner.x + 6, m.f.FRONT_HOME.banner.z + 6); g.f.hornAt.clear(); m.horn.blowHorn(g.f, g.p); g.step(1200); break; }
@@ -117,6 +118,17 @@ function reach(g: Game, t: TaleDef, goal: TaleGoal, i: number): void {
   }
   g.step(1200);
   expect(open(), `${t.id}: "${goal.label}" does not count, ${JSON.stringify(m.tales.findTale(g.p, t.id))}`).toBe(false);
+}
+/** Whatever has to be done by hand or on foot: he goes where the arrow says and presses F; whoever comes is killed. What goes wrong with it stands in frontJobs.test.ts. */
+function doJob(g: Game, t: TaleDef, id: string, count: number, open: () => boolean): void {
+  const job = m.f.jobOf(id)!, i = t.goals.findIndex((q) => q.t === 'war' && q.job === id), at = (): { x: number; z: number } => g.wire(t.id)!.goals.find((o) => o.g === i)!, there = (x: number, z: number): NpcEntity | undefined => [...g.zone.npcs.values()].find((e) => { const q = m.jobs.partOf(e); return q?.job.id === id && (q.what === 'thing' ? e.state !== 'dead' : q.what === 'walker') && Math.hypot(e.move.x - x, e.move.z - z) < 9; });
+  for (let n = 0; n < (job.kind === 'hold' || job.kind === 'walk' ? 1 : count); n++) {
+    g.step(1100); const { x, z } = at(); g.to(x + 2.6, z); expect(g.until(() => there(x, z) !== undefined, 20_000), `${t.id}: nothing there at ${x}, ${z}`).toBe(true); expect(g.until(() => { for (const e of [...g.zone.enemies.values()]) if (e.state !== 'dead' && Math.hypot(e.move.x - x, e.move.z - z) < 40) m.death.die(g.zone, e, null); return !g.p.self.combat; }, 15_000)).toBe(true);
+    m.inter.interact(g.zone, g.p, there(x, z)!.id, g.zone.now); g.step(3400);
+  }
+  if (job.kind !== 'hold' && job.kind !== 'walk') return;
+  expect(m.jobs.jobsIn(g.zone)!.runs.has(id), `${t.id} does not begin`).toBe(true);
+  expect(g.until(() => { const r = m.jobs.jobsIn(g.zone)!.runs.get(id); if (r) { for (const e of [...r.foes]) { const o = g.zone.enemies.get(e); if (o && o.state !== 'dead') m.death.die(g.zone, o, g.p.id); } if (Math.hypot(g.p.move.x - r.at.x, g.p.move.z - r.at.z) > 9) g.to(r.at.x + 3, r.at.z); } return !open(); }, 400_000), `${t.id} does not end`).toBe(true);
 }
 function play(g: Game, t: TaleDef): void {
   setStage(g, t);

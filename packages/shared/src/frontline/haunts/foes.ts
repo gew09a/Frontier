@@ -39,4 +39,12 @@ export const FRONT_HAUNT_FOES = Object.fromEntries([
   foe('picker', { name: 'Scavenger Ghoul', kind: 'swift', body: 'ghoul', scale: 0.96, tint: ['#6a5a50', 0.5], abilities: ['e_leap_at'], hide: 'bare', carries: 'bandit', tough: 0.58, fierce: 0.5 }),
   foe('not_relieved', { name: 'Fallen Soldier', kind: 'fighter', body: 'skeleton', scale: 1.08, tint: ['#7a3a30', 0.4], abilities: ['e_bone_cleave'], hide: 'bare', carries: 'bandit', tough: 0.62, fierce: 0.45 }),
   foe('paymaster', { name: 'Captain Morn', kind: 'fighter', rank: 'elite', body: 'revenant', scale: 1.16, tint: ['#8a6a3a', 0.5], abilities: ['e_heavy_blow', 'e_bone_cleave'], hide: 'bare', carries: 'bandit', tough: 0.7, fierce: 0.47 }),
+  // On the roads, after whoever walks there (jobs/): the first of them for somebody alone, and one of a pair has his hands full with him who is walked home.
+  foe('raider', { name: 'Vhar Raider', kind: 'fighter', body: 'skirmisher', scale: 1.06, tint: ['#6a3a2c', 0.45], abilities: ['e_lunge'], tough: 0.58, fierce: 0.42 }),
+  foe('raid_slinger', { name: 'Vhar Hunter', kind: 'archer', body: 'poacher', scale: 1.04, tint: ['#6a4a34', 0.5], abilities: ['h_quarrel'], tough: 0.5, fierce: 0.4 }),
+  foe('raid_hound', { name: 'Hunting Hound', kind: 'swift', body: 'snow_wolf', scale: 0.9, tint: ['#3a3230', 0.6], abilities: ['e_hamstring'], carries: 'wolf', tough: 0.45, fierce: 0.42 }),
+  // At the end of a trail.
+  foe('hill_bear', { name: 'Hill Bear', kind: 'brute', rank: 'elite', body: 'bear', scale: 1.3, tint: ['#4a3a30', 0.35], abilities: ['e_maul_swipe'], carries: 'wolf', tough: 0.6, fierce: 0.46 }),
+  foe('ghoul_queen', { name: 'Ghoul Matron', kind: 'swift', rank: 'elite', body: 'ghoul', scale: 1.35, tint: ['#5a4a48', 0.45], abilities: ['e_leap_at', 'e_rend'], hide: 'bare', carries: 'bandit', tough: 0.8, fierce: 0.52 }),
+  foe('gray_leader', { name: 'Gray Pack Leader', kind: 'swift', rank: 'elite', body: 'wolf', scale: 1.4, tint: ['#8a8a88', 0.5], abilities: ['e_hamstring', 'e_leap_at'], carries: 'wolf', tough: 0.84, fierce: 0.54 }),
 ]) as Readonly<Record<FrontFoeId, EnemyDef>>;

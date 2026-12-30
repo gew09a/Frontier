@@ -88,7 +88,7 @@ export function runSoldiers(f: FrontWar, fallen: (s: Soldier) => void): void {
       const at = placeOf(f, s);
       if (!was || !isFoe(f, was) || Math.hypot(was.move.x - at.x, was.move.z - at.z) > at.r + 2 || (isHeld(was) && was.duel!.by !== id)) s.foe = foeFor(f, e, s)?.id ?? null;
       beaten(f, e, s, fallen);
-      if (s.foe === null && s.squad === null && s.convoy === null && e.state === 'idle') remark(zone, e);
+      if (s.foe === null && s.squad === null && s.convoy === null && s.job === undefined && e.state === 'idle') remark(zone, e);
     }
     const foe = s.foe === null ? undefined : zone.enemies.get(s.foe);
     e.target = foe?.id ?? null;
@@ -121,7 +121,7 @@ function fight(zone: Zone, e: NpcEntity, s: Soldier, foe: EnemyEntity): void {
 }
 function home(zone: Zone, e: NpcEntity, s: Soldier): void {
   // Beside a wagon the place moves on by itself (road.ts), and he hurries after it if he has fallen behind.
-  if (s.convoy !== null) { const d = Math.hypot(s.post.x - e.move.x, s.post.z - e.move.z); if (d < 0.35) { e.spd = 0; turn(e, s.post.yaw, 0.1); } else walk(zone, e, s, s.post.x, s.post.z, d > 4 ? RUN : Math.min(3.2, 1.6 + d), 0.2); return; }
+  if (s.convoy !== null || s.job !== undefined) { const d = Math.hypot(s.post.x - e.move.x, s.post.z - e.move.z); if (d < 0.35) { e.spd = 0; turn(e, s.post.yaw, 0.1); } else walk(zone, e, s, s.post.x, s.post.z, d > 4 ? RUN : Math.min(3.2, 1.6 + d), 0.2); return; }
   if (s.route && s.route.length > 1) {
     if (zone.now < s.rest) { e.spd = 0; return; }
     const to = s.route[s.leg % s.route.length]!;

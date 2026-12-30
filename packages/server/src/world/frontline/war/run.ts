@@ -70,7 +70,7 @@ export function runWarOfTheShore(zone: Zone): void {
   const dt = Math.max(0, zone.now - f.lastAt);
   f.lastAt = zone.now;
   rollOn(f, dt); tendSquads(f); goOnWorking(f);
-  runSoldiers(f, (s) => { if (s.picket !== undefined) return; if (s.convoy !== null) act(f, { t: 'guard', convoy: s.convoy }); else if (s.node !== null && f.war.nodes[s.node].contest?.why === 'keeping') act(f, { t: 'soldier', node: s.node }); });
+  runSoldiers(f, (s) => { if (s.picket !== undefined || s.job !== undefined) return; if (s.convoy !== null) act(f, { t: 'guard', convoy: s.convoy }); else if (s.node !== null && f.war.nodes[s.node].contest?.why === 'keeping') act(f, { t: 'soldier', node: s.node }); });
   if (zone.now >= f.stepAt) {
     const ms = f.stepAt === 0 ? STEP_MS : Math.min(5000, zone.now - f.stepAt + STEP_MS);
     f.stepAt = zone.now + STEP_MS;
