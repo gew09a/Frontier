@@ -5,6 +5,7 @@ import { createMeshBuilder } from '../../materials/geo/index.ts';
 import { surfaceUniforms } from '../../materials/index.ts';
 import { PAINTED } from '../../materials/look.ts';
 import { SURFACE_GLSL } from '../../materials/surfaces.ts';
+import { LAND, LAND_PARS, LAND_PORTRAIT, LAND_SIDES, landPages, sendLand } from '../../materials/landPage.ts';
 import { sight } from '../sight.ts';
 import { createFoundry, type Foundry } from './foundry.ts';
 import { HOME_FAR, wildEntry } from '../kit/biomes/index.ts';
@@ -72,10 +73,11 @@ layout( location = 0 ) out vec4 oColour;
 layout( location = 1 ) out vec4 oNormal;
 vec3 vViewPosition = vec3( 0.0 );
 ${PAINTED ? 'uniform vec4 uPaint;' : ''}
-${SURFACE_GLSL}
+${SURFACE_GLSL}${LAND_PARS}
 void main() {
+  ${LAND_SIDES}
   vec3 c = vC;
-  if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
+  ${LAND_PORTRAIT}if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
     if ( vTexN.w > CARDS_FROM ) { vec3 k = cardAt( vTex ); if ( k.y < 0.0 ) discard; c *= k.x; if ( vTexN.w > CARDS_FROM + 1.0 ) { vec3 b = vTexN.xyz / 127.0; c = mix( c, b * b * ( 0.35 + 0.5 * k.x ), k.z ); } }
     else { Surf f = surfRound( int( vTexN.w - 0.5 ), vTex, vTexN.xyz, 1.0 ); c *= f.tint * f.open; }
   }
@@ -95,7 +97,7 @@ export function createPortraits(cardsFrom: number, foundry: Foundry = createFoun
   for (const t of sheet.textures) { t.minFilter = THREE.LinearMipmapLinearFilter; t.colorSpace = THREE.NoColorSpace; }
   const frames = new Float32Array(PORTRAITS * 4), framesT = new THREE.DataTexture(frames, PORTRAITS, 1, THREE.RGBAFormat, THREE.FloatType);
   framesT.needsUpdate = true;
-  const mat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG, vertexColors: true, defines: { CARDS_FROM: cardsFrom.toFixed(1) }, uniforms: { ...surfaceUniforms } });
+  const mat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG, vertexColors: true, defines: { CARDS_FROM: cardsFrom.toFixed(1) }, uniforms: { ...surfaceUniforms, ...(LAND ? landPages : {}) }, side: LAND ? THREE.DoubleSide : THREE.FrontSide });
   const stage = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400), mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
   mesh.frustumCulled = false; stage.add(mesh); stage.matrixWorldAutoUpdate = true;
   const known = new Map<string, Portrait>(), bySlot: (Portrait | null)[] = new Array<Portrait | null>(PORTRAITS).fill(null), queue: { p: Portrait; make: () => Steps<THREE.BufferGeometry> }[] = [], ready: { p: Portrait; g: THREE.BufferGeometry }[] = [];
@@ -138,7 +140,7 @@ export function createPortraits(cardsFrom: number, foundry: Foundry = createFoun
   const self: Portraits = {
     uniforms: { uSheet: { value: sheet.textures[0]! }, uSheetN: { value: sheet.textures[1]! }, uFrames: { value: framesT } }, onReady: null,
     get made() { return made; }, get waiting() { return ready.length > 0 && !job && !queue.length && !casting; }, get making() { return job !== null || queue.length > 0 || casting > 0; },
-    tree: (kind, variant) => { const v = variant % Math.min(LOOKS, KIT[kind].variants); return order(`${kind}:${v}`, (p) => { casting++; foundry.cast(kind, v, 1, (g) => { casting--; ready.push({ p, g }); }); }); },
+    /* Below nought: somebody else's look (kit/grown), painted from the shape between near and far. */ tree: (kind, variant) => { const v = variant < 0 ? variant : variant % Math.min(LOOKS, KIT[kind].variants); return order(`${kind}:${v}`, (p) => { casting++; foundry.cast(kind, v, variant < 0 ? 2 : 1, (g) => { casting--; ready.push({ p, g }); }); }); },
     grove: (biome) => order(`grove-${biome}`, (p) => { queue.push({ p, make: () => several(biome) }); }),
     tick() { clock++; },
     touch(p) { p.used = clock; },
@@ -152,6 +154,7 @@ export function createPortraits(cardsFrom: number, foundry: Foundry = createFoun
       }
     },
     paint(gl, late = false) {
+      if (LAND) sendLand(gl);
       if (!ready.length) return;
       const target = gl.getRenderTarget(), auto = gl.shadowMap.autoUpdate, autoClear = gl.autoClear, alpha = gl.getClearAlpha();
       gl.getClearColor(clear); gl.getViewport(viewport); gl.getScissor(scissor);

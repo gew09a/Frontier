@@ -105,7 +105,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     const stands = { ...art?.look(s, camera.position), ...(s.has('measure') ? art?.measure(renderer) : {}) };
     if (art) for (const o of env.object.getObjectsByProperty('name', 'foliage')) o.visible = s.get('grass') !== '0';
     // Rabbits come and go: whoever counts wants them out of it.
-    if (art) for (const o of env.object.getObjectsByProperty('name', 'small things')) o.visible = !s.has('count');
+    for (const o of env.object.getObjectsByProperty('name', 'small things')) o.visible = !s.has('count');
     // As if nobody were told from the ground he stands on: to compare.
     if (s.has('alike')) aroundUniforms.uAround.value.w = 0;
     return { ...stands, x: Math.round(x), y: Math.round(y), z: Math.round(z), fetchMs: fetched, createMs: created, helped: env.labour.helped, settleMs: settled, built, updateMs: +((performance.now() - t2) / 60).toFixed(3), slots: env.terrain.stats.slots, ...env.models.stats, ...env.woods.stats, portraits: env.portraits.made, home: env.air.mix.home };

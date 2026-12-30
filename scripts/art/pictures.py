@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """The pictures of `npm run art`, one job per line on standard input, as JSON:
-  {"base": path, "size": n, "outBase": path, "outMaps": path, "normal": path?, "mask": path?, "glow": path?}
+  {"base": path, "size": n, "outBase": path, "outMaps": path, "normal": path?, "mask": path?, "glow": path?, "cut": bool?}
 Colours go out as WebP, a power of two wide. Slopes and masks go out as six grey pictures in one, half as wide each: along u, along v and metal
 above, red, green and blue (cloth, second cloth and leather, or light of its own) below. Grey, because a packer that saves on colour smears one into the other.
+`cut`: the colours have holes in them, as leaves have, and keep them.
 Needs Pillow.
 """
 import json, sys
@@ -16,7 +17,7 @@ def grey(path, size, bands, usual):
 
 def make(line):
     j = json.loads(line); n = j['size']; half = n // 2
-    base = Image.open(j['base']).convert('RGB')
+    base = Image.open(j['base']).convert('RGBA' if j.get('cut') else 'RGB')
     if base.size != (n, n): base = base.resize((n, n), Image.LANCZOS)
     base.save(j['outBase'], 'WEBP', quality=j.get('quality', 86), method=6)
     if j.get('outMaps'):

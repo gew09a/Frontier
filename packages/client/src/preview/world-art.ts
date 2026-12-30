@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { cellOf, contHeight, growthDef, mulberry32, type ScatterKind, type ScatterProp } from '@frontier/shared';
 import { createWorldMaterial, worldUniforms } from '../render/materials/index.ts';
-import { lieOf, leaning } from '../render/env/lie.ts';
+import { lieOf } from '../render/env/lie.ts';
+import { formOf } from '../render/env/kit/grown/table.ts';
 import type { Models } from '../render/env/continent/models.ts';
 
 /**
@@ -11,6 +12,7 @@ import type { Models } from '../render/env/continent/models.ts';
  *   &view=5|40|150|400|meadow|stone|crown|close|foot|side   from how many metres, or what one looks at
  *   &lod=0|1|2   one shape at every distance  ·  &only=oak,bush  ·  &tufts=1200   how many tufts of grass  ·  &grass=0   without our own  ·  &hill=x:z:up   a few of each on another hill, `up` the way it rises in degrees
  *   &light=1.8,1.6,1.3   leaves, stone and bark so many times lighter than they were delivered  ·  &under=0   without what grows round every trunk of ours (for counting)
+ *   &as=mossoak   which oak of ours stands there (`&land=new` lets the art team's models play them, see env/kit/grown)
  *   &count=1   without the small animals, who come and go
  *   &measure=1   how much of its outline and its light a shape loses to the next
  * Files are fetched from assets/art/world, which is git-ignored; without them this page shows only ours. Nothing of the game uses this.
@@ -129,18 +131,18 @@ export async function worldArt(q: URLSearchParams): Promise<WorldArt> {
   const stands = spots.map((p) => { const a = ASSETS[p.kind], l = lieOf(contHeight, p.x, p.z, a.reach * p.s * 0.8); return { ...p, ...l }; });
   let meshes: THREE.InstancedMesh[] = [];
   /** Ours at the same places, in the sizes the game gives them there. */
-  const KINDS: Readonly<Partial<Record<Kind, ScatterKind>>> = { oak: 'oak', stump: 'stump', boulder: 'boulder' };
+  const KINDS: Readonly<Partial<Record<Kind, ScatterKind>>> = { oak: (q.get('as') ?? 'oak') as ScatterKind, stump: 'stump', boulder: 'boulder' };
   const ours: ScatterProp[] = spots.flatMap((p): ScatterProp[] => { const kind = KINDS[p.kind]; const d = kind && growthDef(kind); if (!kind || !d || who === 'none' || (who === 'theirs' && q.get('under') === '0')) return [];
     // Whoever is not ours stands here as well, as large as he is and drawn as large as a pinhead: then the same things grow round his foot, and the same shade lies under him from afar.
     if (who === 'theirs') return [{ kind, x: p.x, z: p.z, r: p.kind === 'oak' ? 0.62 * p.s : p.s, h: p.kind === 'oak' ? 16.7 * p.s : 1, s: 0.0005, yaw: 0, seed: p.seed }];
-    const s = p.kind === 'oak' ? 0.85 + ((p.s - 0.88) / 0.3) * 0.2 : p.kind === 'stump' ? p.s * 0.6 : p.s * 0.8; return [{ kind, x: p.x, z: p.z, r: d.r * s, h: d.h * s, s, yaw: p.yaw, seed: p.seed }]; });
+    const s = p.kind === 'oak' ? (kind === 'mossoak' ? 0.6 + ((p.s - 0.88) / 0.3) * 0.22 : 0.85 + ((p.s - 0.88) / 0.3) * 0.2) : p.kind === 'stump' ? p.s * 0.6 : p.s * 0.8; return [{ kind, x: p.x, z: p.z, r: d.r * s, h: d.h * s, s, yaw: p.yaw, seed: p.seed }]; });
   /** The hill is ours to plant, and so is the way one looks at it. */
   const bare = (x: number, z: number): boolean => { const dx = x - HILL.x, dz = z - HILL.z, v = dx * V[0] + dz * V[1], u = dx * U[0] + dz * U[1]; return (Math.abs(u) < 62 && v > -60 && v < 78) || (Math.abs(u) < 16 + Math.max(0, -v) * 0.05 && v < 0 && v > -430); };
   return {
     trees: (all) => (cx, cz) => [...all(cx, cz).filter((p) => !bare(p.x, p.z)), ...ours.filter((p) => cellOf(p.x) === cx && cellOf(p.z) === cz)],
     stand(object, models) {
       object.add(group);
-      if (who === 'ours') for (const p of stands) if (p.kind === 'bush') { const l = lieOf(contHeight, p.x, p.z, 0.8); models.add('bush', p.seed % 5, p.x, l.y - 0.05, p.z, p.yaw, p.s * 1.4, p.s * 1.4, p.s * 1.4, 34, 120, 1, l, leaning(l, false), 'tree'); }
+      if (who === 'ours') for (const p of stands) if (p.kind === 'bush') { const l = lieOf(contHeight, p.x, p.z, 0.8), as = p.seed % 3 ? 'hazel' : 'thicket'; models.add(as, formOf(as, p.s, p.seed), p.x, l.y - 0.05, p.z, p.yaw, p.s, p.s, p.s, 24, 90, 1, l, undefined, 'strewn'); }
     },
     view(s) { const w = viewOf(s), [x, z] = at(w.u, w.v); for (const [k, v] of Object.entries({ d: w.d, h: w.h, pitch: w.pitch, fov: w.fov ?? 58, hero: w.hero ? 'warrior' : '0' })) if (!s.has(k)) s.set(k, String(v)); return { x, z, yaw: HILL.up + ((w.turn ?? 0) * Math.PI) / 180 }; },
     look(s, eye) {

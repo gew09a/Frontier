@@ -1,9 +1,10 @@
 import { finish } from '../../../steps.ts';
-import { goodsOf, pack, shape, type FromFoundry, type ToFoundry } from './foundry.ts';
+import { goodsOf, pack, pageGoods, shape, theirShape, type FromFoundry, type ToFoundry } from './foundry.ts';
 
 /** Casts one shape after the other, away from the picture (foundry.ts). It needs no land and is ready at once, or as soon as it has the carved parts. */
 const page = self as unknown as { readonly name: string; postMessage(m: FromFoundry, t?: Transferable[]): void; onmessage: ((e: MessageEvent<ToFoundry>) => void) | null };
-const carved = page.name.includes(' carved'), cast = ({ n, kind, v, d }: ToFoundry): void => { try { const c = pack(finish(shape(kind, v, d, carved))); page.postMessage({ n, c }, goodsOf(c)); } catch (err) { page.postMessage({ n, error: String(err) }); } };
+const carved = page.name.includes(' carved'), hand = (n: number, make: () => ReturnType<typeof shape>): void => { try { const c = pack(finish(make())); page.postMessage({ n, c }, goodsOf(c)); } catch (err) { page.postMessage({ n, error: String(err) }); } };
+const cast = (o: ToFoundry): void => { if (o.v < 0) void theirShape(o, (land) => { page.postMessage({ land }, pageGoods(land)); }, carved).then((s) => { hand(o.n, () => s); }); else hand(o.n, () => shape(o.kind, o.v, o.d, carved)); };
 const early: ToFoundry[] = []; let carving = carved;
 page.onmessage = (e) => { if (carving) early.push(e.data); else cast(e.data); };
 if (carving) void (async () => {

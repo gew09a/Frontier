@@ -1,5 +1,6 @@
 import { cellGround, helperName, hirePlanter, offerCell, theLand } from '@frontier/shared';
 import { PAINTED } from '../../materials/look.ts';
+import { grownName } from '../kit/grown/on.ts';
 import { createLabour, type Colours, type Labour } from './labour.ts';
 import { createWorkshop } from './workshop.ts';
 
@@ -13,7 +14,7 @@ const coming = new Set<string>(), AT_ONCE = 6;
 export function landLabour(): Labour {
   if (one) return one;
   const l = one = createLabour(createWorkshop(theLand(), (cx, cz) => cellGround(cx, cz).scatter), typeof Worker === 'undefined' ? null : () => {
-    const w = new Worker(new URL('./helpers.worker.ts', import.meta.url), { type: 'module', name: helperName('land') });
+    const w = new Worker(new URL('./helpers.worker.ts', import.meta.url), { type: 'module', name: helperName(`land${grownName()}`) });
     // It cannot see how this page wants its land painted.
     w.postMessage({ bold: PAINTED } satisfies Colours);
     return w;

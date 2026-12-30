@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CELL_M, offerCell, type Land, type ScatterProp } from '@frontier/shared';
 import { levelsOf, type DressProp } from '../kit/biomes/index.ts';
+import { formOf } from '../kit/grown/table.ts';
 import { hotOf } from './banks.ts';
 import type { Finesse } from './detail.ts';
 import type { Labour } from './labour.ts';
@@ -59,14 +60,14 @@ export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleG
     const out: Thing[] = [];
     for (const p of trees(c.cx, c.cz)) {
       const from = cardFrom(p), lie = lieOf(ground, p.x, p.z, footOf(p.kind, p.s));
-      const card = from ? since(p) : -Infinity, t = models.add((c.hot?.has(p.seed) && hotOf(p.kind)) || p.kind, p.seed, p.x, lie.y - 0.05, p.z, p.yaw, p.s, p.s, p.s, levelsOf(p.kind, p.s)[0], from || LOW_M, 0.88 + ((p.seed >> 8) % 48) / 200, lie, leaning(lie, p.h > 5), 'tree', card);
+      const card = from ? since(p) : -Infinity, hot = c.hot?.has(p.seed) ? hotOf(p.kind) : undefined, t = models.add(hot || p.kind, hot ? p.seed : formOf(p.kind, p.s, p.seed), p.x, lie.y - 0.05, p.z, p.yaw, p.s, p.s, p.s, levelsOf(p.kind, p.s)[0], from || LOW_M, 0.88 + ((p.seed >> 8) % 48) / 200, lie, leaning(lie, p.h > 5), 'tree', card);
       out.push(t); if (card === Infinity) alone.set(t, p);
     }
     c.trees = out;
   };
   const strew = (c: Cell, list: readonly DressProp[]): void => {
     const out: Thing[] = [], part = fine().dress;
-    for (const [i, p] of list.entries()) if ((i * 0.618) % 1 < part) { const lie = lieOf(ground, p.x, p.z, Math.max(0.4, 0.7 * p.s)); out.push(models.add(p.kind, p.seed, p.x, lie.y - 0.03, p.z, p.yaw, p.s, p.s, p.s, 24, 60 + 30 * Math.min(1, p.s), 0.88 + (p.seed % 48) / 200, lie, undefined, 'strewn')); }
+    for (const [i, p] of list.entries()) if ((i * 0.618) % 1 < part) { const lie = lieOf(ground, p.x, p.z, Math.max(0.4, 0.7 * p.s)); out.push(models.add(p.kind, formOf(p.kind, p.s, p.seed), p.x, lie.y - 0.03, p.z, p.yaw, p.s, p.s, p.s, 24, 60 + 30 * Math.min(1, p.s), 0.88 + (p.seed % 48) / 200, lie, undefined, 'strewn')); }
     c.dress = out;
   };
 
