@@ -31,10 +31,12 @@ export function armyScene({ q, scene, camera, renderer }: Ctx): void {
   const n = num('n', 300), across = Math.max(3, Math.round(Math.sqrt((n / 8) * 2.4)));
   for (let i = 0; i < n; i++) {
     const s = Math.floor(i / 8), row = Math.floor(s / across), cx = ((s % across) - (across - 1) / 2) * 13 + (row % 2 ? 6.5 : 0), cz = -(num('from', 6) + row * 12 + (s % 3) * 1.6), k = i % 8;
-    put(who[k % who.length]!, i * 31 + 5, cx + ((k % 4) - 1.5) * 1.9 + rng() * 0.3, cz - Math.floor(k / 4) * 2.2, rng() * 0.5 - 0.25, ANIMS[Math.floor(rng() * ANIMS.length)]!, rng() * 0.4, q.has('alone'));
+    put(who[i % who.length]!, i * 31 + 5, cx + ((k % 4) - 1.5) * 1.9 + rng() * 0.3, cz - Math.floor(k / 4) * 2.2, rng() * 0.5 - 0.25, ANIMS[Math.floor(rng() * ANIMS.length)]!, rng() * 0.4, q.has('alone'));
   }
   const t0 = performance.now(); for (let i = 0; i < 20; i++) ranks.muster(camera, near); const each = (performance.now() - t0) / 20;
-  Object.assign(window, { __extra: { bodies: views.length, ...ranks.stats, musterMs: Number(each.toFixed(2)) } });
+  // What it takes to work out everybody's pose once.
+  const m = { speed: 4, moveAngle: 0, grounded: true, vy: 0 }; for (let i = 0; i < 20; i++) for (const v of views) v.update(1 / 60, m); const t1 = performance.now(); for (let i = 0; i < 40; i++) for (const v of views) v.update(1 / 60, m); const pose = (performance.now() - t1) / 40; ranks.muster(camera, near);
+  Object.assign(window, { __extra: { poseMs: Number(pose.toFixed(2)), poseUs: Math.round((pose * 1000) / views.length), bodies: views.length, ...ranks.stats, musterMs: Number(each.toFixed(2)) } });
 }
 
 /** Pairs, each from so far off, and then enlarged as far as it takes to see it. */

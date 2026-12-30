@@ -171,7 +171,10 @@ const SKIN_FRAG_COLOR = /* glsl */`
       diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.80, 0.02, 0.02 ), vec3( 1.0, 0.09, 0.05 ), affixK ), step( 0.3, vFx.x ) );
     }
   }
-  ${PAINTED ? `{ float grey = dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ); diffuseColor.rgb = mix( mix( vec3( grey ), diffuseColor.rgb, uBodies.w ) * vec3( 0.97, 0.965, 0.95 ) * ( 1.0 - 0.34 * smoothstep( 0.30, 0.85, grey ) ), diffuseColor.rgb, min( vFx.x, 1.0 ) ); }
+  ${PAINTED ? `
+#ifndef MODELLED
+  { float grey = dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ); diffuseColor.rgb = mix( mix( vec3( grey ), diffuseColor.rgb, uBodies.w ) * vec3( 0.97, 0.965, 0.95 ) * ( 1.0 - 0.34 * smoothstep( 0.30, 0.85, grey ) ), diffuseColor.rgb, min( vFx.x, 1.0 ) ); }
+#endif
   // Whoever can be fought is told from the ground: what is nearly as light as the earth under him turns darker on pale land and paler on
   // dark, and away from its hue. More of it the further off he is; at arm's length he has his own colours.
   if ( uAround.w > 0.0 && vRim.a > 5.0 ) {
@@ -204,6 +207,10 @@ const SKIN_FRAG_OUT = /* glsl */`
     float up = 0.55 + 0.45 * dot( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz, sn );
     // Forty metres off a body is a few dark pixels in front of dark leaves. The further away, the broader and paler its lit edge.
     float rim = smoothstep( 0.63 - 0.16 * farOff, 0.69 - 0.09 * farOff, f ) * up * ( 1.0 - clamp( glow, 0.0, 1.0 ) );
+#ifdef MODELLED
+    // Painted edges are light already: a finer one, and only as bright as the light there is.
+    rim *= mix( smoothstep( 0.74, 0.86, f ), 1.0, farOff ) * shone;
+#endif
     outgoingLight += vRim.rgb * rim * rimK * ${PAINTED ? 'uBodies.x' : '1.0'} * ( 0.22 + 0.05 * farOff + diffuseColor.rgb );
     outgoingLight += diffuseColor.rgb * vState.z * 0.35;
   }
@@ -438,25 +445,29 @@ function patchRamp(fragment: string, soft: boolean): string {
 
 const SKIN_FOG = `if ( uSunk.w > 0.0 ) gl_FragColor.rgb = underWater( gl_FragColor.rgb, cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz, clamp( ( vec4( normal, 0.0 ) * viewMatrix ).y * 0.8 + 0.35, 0.0, 1.0 ) );\n${THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', `${PLAIN ? 'fogFactor = mix( fogFactor * 0.55, 1.0, smoothstep( 0.80, 1.0, fogFactor ) );' : 'fogFactor *= 0.55;'}\n\tgl_FragColor.rgb = mix(`)}`;
 
-function createCharacterMaterial(): THREE.MeshToonMaterial {
-  const m = new THREE.MeshToonMaterial({ vertexColors: true, shadowSide: THREE.FrontSide });
-  m.name = 'toon-character';
+/** What a body brings along whose colours are pictures and not numbers at its corners (modelled.ts): GLSL for the places where the two differ. */
+export interface Modelled { name: string; uniforms: Record<string, THREE.IUniform>; vertexPars: string; vertex: string; pars: string; colour: string; normal: string; ramp: string; light: string }
+export function createCharacterMaterial(by?: Modelled): THREE.MeshToonMaterial {
+  const m = new THREE.MeshToonMaterial({ vertexColors: !by, shadowSide: THREE.FrontSide, side: by ? THREE.DoubleSide : THREE.FrontSide });
+  m.name = by?.name ?? 'toon-character';
+  if (by) m.defines = { ...m.defines, MODELLED: '' };
   m.onBeforeCompile = (s) => {
+    if (by) Object.assign(s.uniforms, by.uniforms);
     s.uniforms.uSunk = worldUniforms.uSunk; Object.assign(s.uniforms, giantShade, { uShade: worldUniforms.uShade });
     if (PAINTED) { s.uniforms.uBodies = styleUniforms.uBodies; s.uniforms.uAround = aroundUniforms.uAround; }
     s.vertexShader = ranked(s.vertexShader)
-      .replace('void main() {', `${SKIN_PARS}\nvoid main() {`)
-      .replace('#include <fog_vertex>', `#include <fog_vertex>\n${SKIN_BODY}`);
-    s.fragmentShader = patchRamp(s.fragmentShader, false)
+      .replace('void main() {', `${by ? by.vertexPars : ''}${by ? SKIN_PARS.replace('attribute vec4 aFx;', 'const vec4 aFx = vec4( 0.0, 0.0, 1.0, 0.5 );') : SKIN_PARS}\nvoid main() {`)
+      .replace('#include <fog_vertex>', `#include <fog_vertex>\n${SKIN_BODY}${by?.vertex ?? ''}`);
+    s.fragmentShader = (by ? s.fragmentShader.replace('#include <gradientmap_pars_fragment>', `uniform vec4 uBodies;\n${by.ramp}`).replace('#include <lights_fragment_begin>', SOFT_LIGHTS) : patchRamp(s.fragmentShader, false))
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${UNDER_GIANT}`)
-      .replace('void main() {', `${SKIN_FRAG_PARS}\n${SUNK_GLSL}\n${SHADE_GLSL}\n${GIANT_GLSL}${PAINTED ? 'uniform vec4 uAround;\n' : ''}\nvoid main() {`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n${SKIN_FRAG_COLOR}`)
-      .replace('#include <opaque_fragment>', `${SKIN_FRAG_OUT}\n#include <opaque_fragment>`)
-      .replace('#include <normal_fragment_maps>', PAINTED ? '#include <normal_fragment_maps>\nnormal = normalize( mix( normal, normalize( vSmooth ), 0.72 - 0.35 * uBodies.y ) );' : '#include <normal_fragment_maps>')
+      .replace('void main() {', `${SKIN_FRAG_PARS}\n${SUNK_GLSL}\n${SHADE_GLSL}\n${GIANT_GLSL}${PAINTED ? 'uniform vec4 uAround;\n' : ''}${by?.pars ?? ''}\nvoid main() {`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n${by?.colour ?? ''}${SKIN_FRAG_COLOR}`)
+      .replace('#include <opaque_fragment>', `${by?.light ?? ''}${SKIN_FRAG_OUT}\n#include <opaque_fragment>`)
+      .replace('#include <normal_fragment_maps>', by ? `#include <normal_fragment_maps>\n${by.normal}` : PAINTED ? '#include <normal_fragment_maps>\nnormal = normalize( mix( normal, normalize( vSmooth ), 0.72 - 0.35 * uBodies.y ) );' : '#include <normal_fragment_maps>')
       // The air swallows a hill before it swallows whoever stands in front of it.
       .replace('#include <fog_fragment>', SKIN_FOG);
   };
-  m.customProgramCacheKey = () => 'frontier-toon-character';
+  m.customProgramCacheKey = () => `frontier-${m.name}`;
   return m;
 }
 
@@ -672,15 +683,15 @@ let ghostMaterial: THREE.MeshToonMaterial | null = null;
  * Whoever is nobody's enemy in a place where everybody else is: like breath on glass, warm and pale, bright where his outline is and hardly there in the middle. He has a
  * lamp of his own; what the place is lit by does not reach him.
  */
-export function ghostCharacterMaterial(): THREE.MeshToonMaterial {
-  if (ghostMaterial) return ghostMaterial;
-  const m = createCharacterMaterial(), was = m.onBeforeCompile.bind(m); m.name = 'toon-ghost'; m.transparent = true; m.depthWrite = true;
+export const ghostCharacterMaterial = (): THREE.MeshToonMaterial => (ghostMaterial ??= createGhostMaterial());
+export function createGhostMaterial(by?: Modelled): THREE.MeshToonMaterial {
+  const m = createCharacterMaterial(by), was = m.onBeforeCompile.bind(m); m.name = by ? 'toon-model-ghost' : 'toon-ghost'; m.transparent = true; m.depthWrite = true;
   m.onBeforeCompile = (s, r) => { was(s, r); const i = s.fragmentShader.lastIndexOf('}'); s.fragmentShader = `${s.fragmentShader.slice(0, i)}
   { float edge = pow( 1.0 - max( dot( normal, normalize( vViewPosition ) ), 0.0 ), 1.6 ), paint = dot( diffuseColor.rgb, vec3( 0.30, 0.59, 0.11 ) ), hot = step( 1.02, max( gl_FragColor.r, gl_FragColor.g ) );
     vec3 breath = mix( vec3( 0.80, 0.70, 0.52 ), vec3( 1.0, 0.92, 0.74 ), edge ) * ( 0.55 + 1.1 * paint );
     gl_FragColor = vec4( mix( breath, gl_FragColor.rgb, hot ), mix( 0.34 + 0.56 * edge, 1.0, hot ) ); }
 }`; };
-  m.customProgramCacheKey = () => 'frontier-toon-ghost'; return (ghostMaterial = m);
+  return m;
 }
 
 /** Opaque world material: ground scenery, foliage, distant landmarks. Works with InstancedMesh and BatchedMesh. */

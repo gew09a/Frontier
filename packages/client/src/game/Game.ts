@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { AT_HOME, onSheet, BAR_SLOTS, DUNGEONS, ENEMIES, dungeonDoors, DIVING, FLYING, SANDBOX, ZONES, abilitiesForClass, isDungeon, isOfCountry, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
-import type { ClientSettings, EnvironmentView, FeedbackNote, GameContext } from '../contracts.ts';
+import { AT_HOME, onSheet, BAR_SLOTS, DUNGEONS, ENEMIES, dungeonDoors, DIVING, FLYING, SANDBOX, ZONES, abilitiesForClass, isDungeon, isOfCountry, landInstalled, layTownsAt, type Collider, type EnemyId, type ZoneDef, type ZoneId } from '@frontier/shared';
+import type { CharacterDesc, ClientSettings, EnvironmentView, FeedbackNote, GameContext } from '../contracts.ts';
 import { createFrameMeter } from '../debug/frameLog.ts';
 import { isHud, isMate, storedBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
@@ -11,8 +11,9 @@ import { createOrbitCamera } from '../render/camera.ts';
 import { FRONT_PLAN } from '@frontier/shared/frontline';
 import { createFirstLook } from './firstLook.ts';
 import { lensWorld } from '../render/lensWorld.ts';
-import { createRanks } from '../render/characters/ranks.ts';
-import { createCharacter, hurryTailors } from '../render/characters/index.ts';
+import { createRanks, fieldRanks } from '../render/characters/ranks.ts';
+import { castPaints, castPump, castReady, castWaits } from '../render/models/cast/index.ts';
+import { createCharacter, expectAll, hurryTailors, isExpected } from '../render/characters/index.ts';
 import { allowWeather, spareWeather } from '../render/env/showers.ts';
 import { createRenderer } from '../render/Renderer.ts';
 import { graphicsNow, PLAIN, rules } from '../render/graphics.ts';
@@ -45,7 +46,7 @@ const FAIR_UNTIL_LEVEL = 5;
  * Behind the cover: so many pictures at least, the last one of them quick; ms a frame for sending what the card has not got yet; and
  * however slow a machine is, after so long it may look.
  */
-const COVERED_PICTURES = 2, QUICK_MS = 120, PRIME_MS = 45, COVER_MOST_MS = 9000, KINDS_MS = 40, KINDS_MOST_MS = 2500, DRESSED_MOST_MS = 3500, COVER_MOST_PICTURES = 14;
+const COVERED_PICTURES = 2, QUICK_MS = 120, PRIME_MS = 45, COVER_MOST_MS = 9000, KINDS_MS = 40, KINDS_MOST_MS = 2500, DRESSED_MOST_MS = 3500, CASTING_MOST_MS = 4000, CAST_MOST_MS = 5000, COVER_MOST_PICTURES = 14;
 /** What is seen of a town from where one is set down, and how long the picture may stand still for laying it out. */
 const ARRIVAL_M = 160, LAY_MS = 40;
 /** A picture of the scene behind a form that takes longer than this is followed by a rest of so many times its length. */
@@ -184,7 +185,9 @@ export function createGame(o: GameOptions) {
     onZoom: (steps) => { if (state.connected) orbit.zoom(steps); },
   });
 
-  const ranks = createRanks(); scene.add(ranks.object);
+  const ranks = createRanks(); scene.add(ranks.object); fieldRanks.now = ranks;
+  // Models made by hand, if there are any: the list of them is fetched while somebody types his name.
+  void castReady();
   const actors = createActors({ scene, camera, state, bus, createCharacter, ranks, isHeld: (id) => director.isHeld(id), sees: (x, z, sheet) => env?.sees?.(x, z, sheet) ?? true });
   const combat = createCombatActions({ state, bus, clock: impacts, settings, hitStop: (ids, ms) => actors.hitStop(ids, ms) });
   const deathFlow = createDeathFlow({ state, bus, intents, camera: orbit });
@@ -202,6 +205,7 @@ export function createGame(o: GameOptions) {
       const someone = createCharacter({ kind: 'player', def: 'warrior', seed: 1, scale: 1, level: 1 });
       // And many at once are another program than one.
       const some = createRanks();
+      if (await castReady(CAST_MOST_MS)) { renderer.send(castPump); ranks.drill(castPaints()); some.drill(castPaints()); }
       try { await renderer.prepare(next, [someone.object, some.object], () => (loader.hurrying ? 60 : 8)); } finally { someone.dispose(); some.dispose(); }
     },
   });
@@ -255,14 +259,15 @@ export function createGame(o: GameOptions) {
   };
   let arriving = 0, coveredAt = 0, covered = 0;
   const cover = (on: boolean): void => { if (on && arriving === 0) { coveredAt = performance.now(); covered = 0; } arriving = on ? COVERED_PICTURES : 0; };
-  const larder = createLarder(() => (state.me && state.zone ? { zone: state.zone, x: state.me.x, z: state.me.z } : null), (kind, kit) => createCharacter({ kind: 'enemy', def: kind, seed: 1, scale: ENEMIES[kind].scale, level: 1, ...(kit ? { gear: { kit } } : {}) }, ranks).dispose());
+  const kindOf = (kind: EnemyId, kit?: string): CharacterDesc => ({ kind: 'enemy', def: kind, seed: 1, scale: ENEMIES[kind].scale, level: 1, ...(kit ? { gear: { kit } } : {}) });
+  const larder = createLarder(() => (state.me && state.zone ? { zone: state.zone, x: state.me.x, z: state.me.z } : null), (kind, kit) => createCharacter(kindOf(kind, kit), ranks).dispose(), { ahead: (all) => expectAll(all.map(([kind, kit]) => kindOf(kind, kit))), waits: (kind, kit) => isExpected(kindOf(kind, kit)) });
   /** Bodies of whoever lives here are made beforehand, except where there is no room to keep any that may never be met. */
   const stocked = (ms: number): boolean => PLAIN || larder.work(ms);
   /** Not worth a picture yet: people are being dressed, or the card has not got everything. */
   const unready = (): boolean => {
     const since = performance.now() - coveredAt;
     if (!renderer.ahead || since > COVER_MOST_MS) return false;
-    return renderer.building || (!stocked(KINDS_MS) && since < KINDS_MOST_MS) || (!actors.complete && since < DRESSED_MOST_MS) || !renderer.prime(PRIME_MS);
+    return renderer.building || (!stocked(KINDS_MS) && since < KINDS_MOST_MS) || (!actors.complete && since < DRESSED_MOST_MS) || (castWaits() && since < CASTING_MOST_MS) || !renderer.prime(PRIME_MS);
   };
   /** The last picture was drawn behind the cover, so its length is nobody's business. */
   let hidden = true;
@@ -394,6 +399,7 @@ export function createGame(o: GameOptions) {
     spent('modules');
     if (me && arriving > 0 && (env?.arrived ?? 1) >= 1 && unready()) return;
     const drawing = performance.now();
+    renderer.send(castPump);
     ranks.muster(camera, nearBodies());
     renderer.render(elapsed);
     if (!me && backdrop) painted = began;
@@ -457,7 +463,7 @@ export function createGame(o: GameOptions) {
       input.dispose();
       modules.unmount();
       actors.clear();
-      ranks.dispose();
+      ranks.dispose(); fieldRanks.now = null;
       ring.dispose();
       renderer.setEnvironment(null);
       loader.dispose();

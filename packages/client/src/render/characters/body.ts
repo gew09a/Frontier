@@ -1,8 +1,9 @@
 import type * as THREE from 'three';
 import { createMeshBuilder, finely, mirrorX, xf, type Paint, type Poly, type V3, type WeightFn, type Weights } from '../materials/geo/index.ts';
 import type { ClassId } from '@frontier/shared';
-import type { AnimSet } from './animator.ts';
-import { B, createRig, type BoneName, type Rig, type RigSpec } from './rig.ts';
+import type { CharacterDesc } from '../../contracts.ts';
+import type { AnimSet, Animator } from './animator.ts';
+import { B, createRig, type BoneName, type Rig, type RigSpec, type SkeletonInstance } from './rig.ts';
 
 /** What a character file provides: proportions, geometry, motion. */
 export interface CharacterDefinition {
@@ -31,8 +32,28 @@ export interface CharacterDefinition {
   glows?: readonly string[];
   /** Somebody who puts things on: the body comes from the wardrobe (outfits/), `build` is not asked. */
   wears?: ClassId;
+  /** Made by hand and not by code: `build` is not asked then either (render/models). */
+  model?: ModelBody;
   /** Colour of that glow, where the school's own would tell the wrong story: the barrow dead burn cold. */
   castTint?: string;
+}
+
+/** A body that came ready made, with its own bones, clips and pictures. */
+export interface ModelBody {
+  /** Whoever changes his clothes: asks for what he is drawn from in these things, on the same skeleton. The answer is asked until it says so; null: not here yet. Left out: he never does. */
+  readonly other?: (looks: CharacterDesc['gear'], tool: string | null, pack: boolean) => (() => ModelBody | null) | null;
+  /** He has these in his hands now: said to the one that moves him. */
+  settle?(a: Animator): void;
+  readonly rig: Rig;
+  /** From near to far, and how the numbers behind the bones are filled that say whose colours these are. */
+  readonly levels: readonly THREE.BufferGeometry[]; readonly palette: Float32Array;
+  readonly triangles: number;
+  readonly paints: { readonly one: { readonly paint: THREE.Material; readonly ink: THREE.Material }; readonly ranks: { readonly paint: THREE.Material; readonly ink: THREE.Material }; ghost(): THREE.Material };
+  /** Just before it is drawn: what is still missing on the card. */
+  deliver(gl: THREE.WebGLRenderer): void;
+  /** Somebody has it on: it stays. The answer gives it back. */
+  hold(): () => void;
+  animate(inst: SkeletonInstance, scale: number, seed: number): Animator;
 }
 
 export interface SideBones { pad: number; arm: number; fore: number; hand: number; leg: number; shin: number; foot: number; glow: number }

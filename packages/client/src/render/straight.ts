@@ -27,3 +27,16 @@ export function sendRows(card: Card, texture: THREE.DataTexture, first: number, 
   gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, first, width, rows, form, sort, data, first * width * each);
   return true;
 }
+
+const PACKED: Readonly<Record<number, number>> = { [THREE.RGBA_S3TC_DXT5_Format]: 0x83f3, [THREE.RED_GREEN_RGTC2_Format]: 0x8dbd };
+/** The same for one square of one layer of one size of a picture with many layers. */
+export function sendSquare(card: Card, texture: THREE.Texture, size: number, x: number, y: number, layer: number, wide: number, points: Uint8Array): boolean {
+  const tex = (card.properties.get(texture) as { __webglTexture?: WebGLTexture }).__webglTexture;
+  if (!tex) return false;
+  const gl = card.getContext() as WebGL2RenderingContext, { state } = card, { format } = texture as unknown as { format: number };
+  state.bindTexture(gl.TEXTURE_2D_ARRAY, tex, gl.TEXTURE0);
+  if ((texture as THREE.CompressedArrayTexture).isCompressedArrayTexture) { gl.compressedTexSubImage3D(gl.TEXTURE_2D_ARRAY, size, x, y, layer, wide, wide, 1, PACKED[format] ?? (texture.colorSpace === THREE.SRGBColorSpace ? 0x8c4c : 0x83f0), points); return true; }
+  state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); state.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); state.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, size, x, y, layer, wide, wide, 1, format === THREE.RGFormat ? gl.RG : gl.RGBA, gl.UNSIGNED_BYTE, points);
+  return true;
+}

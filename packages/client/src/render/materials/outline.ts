@@ -35,21 +35,22 @@ const BODY = /* glsl */`
 }
 `;
 
-function createOutlineMaterial(): THREE.MeshBasicMaterial {
-  const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide });
-  m.name = 'outline';
+/** `by`: for bodies whose colours are pictures (modelled.ts). Their line is finer, and more of it is their own colour. */
+export function createOutlineMaterial(by?: { name: string; uniforms: Record<string, THREE.IUniform>; vertexPars: string; vertex: string; pars: string }): THREE.MeshBasicMaterial {
+  const m = new THREE.MeshBasicMaterial({ vertexColors: !by, side: THREE.BackSide });
+  m.name = by?.name ?? 'outline';
   m.onBeforeCompile = (s) => {
-    s.uniforms.uBodies = styleUniforms.uBodies;
+    s.uniforms.uBodies = styleUniforms.uBodies; if (by) Object.assign(s.uniforms, by.uniforms);
     s.vertexShader = ranked(s.vertexShader)
-      .replace('void main() {', `${PARS}\nvoid main() {`)
+      .replace('void main() {', `${by ? `${PARS.replace('attribute vec3 aFx;', 'const vec3 aFx = vec3( 0.0, 0.0, 0.58 );')}${by.vertexPars}` : PARS}\nvoid main() {`)
       // MeshBasicMaterial already builds skinMatrix when USE_SKINNING is defined.
-      .replace('#include <project_vertex>', `#include <project_vertex>\n${BODY}`);
+      .replace('#include <project_vertex>', `#include <project_vertex>\n${BODY}${by?.vertex ?? ''}`);
     s.fragmentShader = s.fragmentShader
-      .replace('void main() {', `varying vec4 vInk;\n${GONE_FRAG}\nvoid main() {\ncomeOrGo();`)
+      .replace('void main() {', `varying vec4 vInk;\n${GONE_FRAG}${by?.pars ?? ''}\nvoid main() {\ncomeOrGo();`)
       // Ink is a very dark version of the paint underneath, not flat black.
-      .replace('#include <color_fragment>', 'diffuseColor.rgb = mix( vInk.rgb + vColor.rgb * 0.10, vInk.rgb, vInk.a );');
+      .replace('#include <color_fragment>', by ? 'diffuseColor.rgb = mix( vec3( 0.0018, 0.0009, 0.0007 ) + painted().rgb * 0.15, vInk.rgb, vInk.a );' : 'diffuseColor.rgb = mix( vInk.rgb + vColor.rgb * 0.10, vInk.rgb, vInk.a );');
   };
-  m.customProgramCacheKey = () => 'frontier-outline';
+  m.customProgramCacheKey = () => `frontier-${m.name}`;
   return m;
 }
 

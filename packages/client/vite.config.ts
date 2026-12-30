@@ -1,4 +1,6 @@
 import { execFileSync } from 'node:child_process';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { defineConfig } from 'vite';
 
 const serverPort = Number(process.env.PORT ?? 8787);
@@ -25,8 +27,16 @@ function version(): string {
   try { return execFileSync('git', ['rev-parse', '--short=9', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true }).trim(); } catch { return `built ${new Date().toISOString().slice(0, 16)}`; }
 }
 
+/** Models made by hand, if somebody has packed them (npm run art): the address of their list. Empty: there are none, and the client never asks. */
+function art(): string {
+  // Tests are about the game without them, also where somebody has some.
+  if (process.env.VITEST) return '';
+  const at = 'assets/art';
+  try { const list = readdirSync(join(import.meta.dirname, 'public', at)).filter((f) => /^index-[0-9a-f]+\.json$/.test(f)); return list.length === 1 ? `/${at}/${list[0]}` : ''; } catch { return ''; }
+}
+
 export default defineConfig({
-  define: { __GAME_VERSION__: JSON.stringify(version()) },
+  define: { __GAME_VERSION__: JSON.stringify(version()), __ART__: JSON.stringify(art()) },
   // Vite allows one dev server per cache directory. Tests bring their own, so they can run next to `npm run dev`.
   cacheDir: process.env.VITE_CACHE_DIR || 'node_modules/.vite',
   server: {

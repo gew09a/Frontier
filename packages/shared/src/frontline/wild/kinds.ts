@@ -52,7 +52,7 @@ export const WILD_ROWS: readonly WildRow[] = [
   row('shawl', ['high', 'falls', 'salt'], 'swarm', [3, 5], { name: 'Cave Bat', kind: 'swarm', body: 'harpy', scale: 0.85, tint: ['#7a5a4a', 0.5], abilities: ['e_dive', 'e_screech'] }, { often: 0.7 }),
   row('hearth_drake', ['seat', 'drums'], 'swarm', [4, 6], { name: 'Ember Drake', kind: 'swarm', body: 'drakeling', scale: 0.78, tint: ['#7a2f2a', 0.6], abilities: ['e_leap_at'], school: 'fire' }),
   row('candle_beetle', ['seat', 'drums'], 'swarm', [5, 7], { name: 'Fire Beetle', kind: 'swarm', body: 'beetle', scale: 0.72, tint: ['#a8643a', 0.5], abilities: ['e_lunge'] }),
-  row('eel_thief', ['field', 'fen', 'steps'], 'swarm', [4, 7], { name: 'Sea Eagle', kind: 'swarm', body: 'bogling', scale: 0.85, tint: ['#6f7a58', 0.35], abilities: ['e_bog_leap'] }),
+  row('eel_thief', ['field', 'fen', 'steps'], 'swarm', [4, 7], { name: 'Marsh Thief', kind: 'swarm', body: 'bogling', scale: 0.85, tint: ['#6f7a58', 0.35], abilities: ['e_bog_leap'] }),
 
   // ── Sits about and picks at things ──
   row('gravel_gull', ['strand', 'salt'], 'flock', [5, 8], { name: 'Great Gull', kind: 'swift', body: 'carrion_bird', scale: 0.62, tint: ['#d8d8d0', 0.65], abilities: ['e_dive'] }),
@@ -79,6 +79,11 @@ export const WILD_ROWS: readonly WildRow[] = [
   row('tongs', ['fire', 'drums'], 'ambush', [2, 3], { name: 'Cave Scorpion', kind: 'swift', body: 'scorpion', scale: 0.85, tint: ['#2a2630', 0.6], abilities: ['e_venom_bite'] }),
   row('furrow', ['fire', 'seat', 'field', 'drums', 'steps'], 'ambush', [1, 2], { name: 'Burrowing Worm', kind: 'brute', body: 'sand_worm', scale: 0.6, tint: ['#5a3028', 0.5], abilities: ['e_maul_swipe', 'e_pounce'] }, { from: 125, often: 0.8 }),
   row('root_adder', ['wood', 'falls', 'fen'], 'ambush', [2, 3], { name: 'Root Adder', kind: 'swift', body: 'serpent_giant', scale: 0.45, tint: ['#4a4a2a', 0.6], abilities: ['e_venom_bite', 'e_leap_at'], school: 'nature' }),
+  // ── What the Vhar have left behind of their offerings, all over the country they hold ──
+  row('scapegoat', ['grass', 'wood', 'high'], 'herd', [4, 7], { name: 'Scapegoat', kind: 'swift', body: 'goat', tint: ['#4a2a2a', 0.55], abilities: ['e_trample'] }, { often: 0.6 }),
+  row('thrice_offered', ['wood', 'high', 'fen'], 'lone', [1, 1], { name: 'Thrice-Offered', kind: 'brute', body: 'ram', scale: 1.2, tint: ['#5a2a2a', 0.5], abilities: ['e_trample', 'e_sweep_round'] }, { ...night, often: 0.7 }),
+  row('handling', ['grass', 'wood', 'fen', 'high'], 'stones', [3, 5], { name: 'Crawling Hand', kind: 'swarm', body: 'spiderling', scale: 1.05, tint: ['#b0a090', 0.6], abilities: ['e_leap_at'], hide: 'bare' }, night),
+  row('blood_pool', ['wood', 'fen', 'grass'], 'water', [1, 1], { name: 'Blood Elemental', kind: 'caster', body: 'water_elemental', scale: 0.85, tint: ['#7a2030', 0.55], abilities: ['e_brine_bolt', 'e_grave_grasp'], school: 'shadow' }, { ...night, often: 0.8 }),
   row('old_miner', ['high', 'seat'], 'ambush', [2, 3], { name: 'Undead Miner', kind: 'fighter', body: 'ghoul', scale: 0.98, tint: ['#7d756a', 0.5], abilities: ['e_heavy_blow'], hide: 'bare' }),
 
   // ── Where it is wet ──

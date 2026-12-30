@@ -20,6 +20,8 @@ const BUILDING = 0.15, BUILDING_MOST_MS = 8;
 /** Seconds to come into sight: out of a door, out of the air, and at the edge of what one can see; and to go again. */
 const COMES_S = 0.45, COMES_AFAR_S = 1.4, GOES_S = 0.5;
 const FOOTSTEP_RANGE = 24;
+/** Pictures between two looks whether somebody's better body has come; and seconds for which the old one stays while the new one is woven in over it. */
+const LOOKS_EVERY = 16, STAYS_S = 0.3;
 /** The square of how much further off somebody has to be who gives up his body for somebody nearer. */
 const GIVES_WAY = 1.25;
 /**
@@ -129,6 +131,8 @@ export function createActors(d: ActorsDeps): Actors {
       // In the frontier the waystone is a building already; this one is only there to be clicked.
       e.unseen = false;
       if (formless(e)) view.object.visible = false;
+      // Whoever has something better coming asks for it at once.
+      view.awaits?.(Math.hypot(e.x - (state.me?.x ?? 0), e.z - (state.me?.z ?? 0)));
       scene.add(view.object);
       e.moved = true;
       return view;
@@ -151,9 +155,9 @@ export function createActors(d: ActorsDeps): Actors {
   };
 
   /** Bodies whose owners are gone, on their last few steps. */
-  const going = new Set<{ v: FrontierCharacter; left: number; vx: number; vz: number; speed: number; from: number }>();
+  const going = new Set<{ v: FrontierCharacter; left: number; vx: number; vz: number; speed: number; from: number; /** He is not gone, he has only got another body: stays with him. */ after: GameEntity | null }>();
   const away = (v: FrontierCharacter): void => { scene.remove(v.object); v.dispose(); };
-  const drop = (e: GameEntity, softly = false) => {
+  const drop = (e: GameEntity, softly = false, changes = false) => {
     const v = e.view;
     if (!v) return;
     e.view = null;
@@ -161,16 +165,33 @@ export function createActors(d: ActorsDeps): Actors {
     // What has crumbled already is not to be seen once more.
     if (!softly || e.there <= 0 || !v.object.visible || v.object.scale.y < 0.5) { away(v); return; }
     v.setHighlight(false); v.setCasting(null); v.object.matrixAutoUpdate = true;
-    going.add({ v, left: GOES_S * e.there, vx: e.vx, vz: e.vz, speed: e.state === 'dead' ? 0 : e.speed, from: e.there });
+    going.add({ v, left: GOES_S * e.there + (changes ? STAYS_S : 0), vx: e.vx, vz: e.vz, speed: e.state === 'dead' ? 0 : e.speed, from: e.there, after: changes ? e : null });
+  };
+  let changed = false;
+  /**
+   * The body somebody has made for him by hand has come (render/models): he changes over, one a picture, and not while he does anything that one would see
+   * break off. In front of one's eyes the new one is woven in over the old one; the server hears nothing of it.
+   */
+  const renew = (e: GameEntity, v: FrontierCharacter, far: number, covered: boolean): boolean => {
+    if (!v.awaits || e.state === 'dead' || e.mount !== null || (!covered && (changed || (frameNo + e.id) % LOOKS_EVERY !== 0))) return false;
+    if (!v.awaits(far) || v.winding || e.cast || (e.isSelf && state.cast)) return false;
+    bounds.center.set(e.x, e.y + v.height * 0.5, e.z); bounds.radius = v.height;
+    const seen = !covered && frustum.intersectsSphere(bounds), was = e.there; changed = true;
+    drop(e, seen, true); e.view = build(e); e.there = seen ? 0 : was;
+    e.shownState = null; e.shownDoing = null; e.shownStun = e.shownCast = e.shownCarry = false; e.shownTool = null; e.footfalls = 0; ghosts.delete(e.id); lying.delete(e.id);
+    if (state.hoverId === e.id) e.view?.setHighlight(true);
+    return true;
   };
   const letGo = (dt: number): void => {
     for (const g of going) {
       g.left -= dt;
       if (g.left <= 0) { going.delete(g); away(g.v); continue; }
-      g.v.object.position.x += g.vx * dt; g.v.object.position.z += g.vz * dt;
-      motion.speed = g.speed; motion.moveAngle = 0; motion.grounded = true; motion.vy = 0; motion.flying = false; motion.swim = 0;
+      const { after } = g;
+      if (after) { g.v.object.position.set(after.x + after.knockX, after.y, after.z + after.knockZ); g.v.object.rotation.y = after.yaw; if (!state.entities.has(after.id) && !state.afar.has(after.id)) { g.after = null; g.left = Math.min(g.left, GOES_S); } }
+      else { g.v.object.position.x += g.vx * dt; g.v.object.position.z += g.vz * dt; }
+      motion.speed = after ? after.speed : g.speed; motion.moveAngle = 0; motion.grounded = true; motion.vy = 0; motion.flying = false; motion.swim = 0;
       g.v.update(dt, motion);
-      g.v.setThere(g.left / GOES_S);
+      g.v.setThere(Math.min(1, g.left / GOES_S));
     }
   };
   /** Woven in from the first picture in which there is something to see of it. */
@@ -264,6 +285,7 @@ export function createActors(d: ActorsDeps): Actors {
   const show = (e: GameEntity, dt: number, serverNow: number, meX: number, meZ: number, covered: boolean): void => {
     let v = e.view;
     if (!v) return;
+    if (v.awaits && renew(e, v, Math.hypot(e.x - meX, e.z - meZ), covered)) { v = e.view; if (!v) return; if (e.there < 1) v.setThere(e.there); }
     // Whoever is not dressed piece by piece is made anew in what he has got.
     if (e.kind !== 'player' && e.net.gear !== e.shownGear) { away(v); v = e.view = build(e); if (!v) return; if (e.there < 1) v.setThere(e.there); }
     if (e.mount !== e.seatedOn) { v = seat(e, v); if (e.there < 1) v.setThere(e.there); }
@@ -300,7 +322,7 @@ export function createActors(d: ActorsDeps): Actors {
       let budget = VIEWS_PER_FRAME;
       const until = performance.now() + (covered ? COVERED_MS : Math.min(BUILDING_MOST_MS, dt * 1000 * BUILDING)), serverNow = state.serverNow();
       const meX = state.me?.x ?? 0, meZ = state.me?.z ?? 0;
-      frameNo++;
+      frameNo++; changed = false;
       frameS += (dt - frameS) * 0.05;
       frustum.setFromProjectionMatrix(toClip.multiplyMatrices(d.camera.projectionMatrix, d.camera.matrixWorldInverse));
       for (const e of state.entities.values()) {

@@ -10,3 +10,5 @@ playwright-report/
 tests/e2e/screenshots/
 __pycache__/
 .pack/
+# Models made by others (npm run art): theirs, and not for a public place.
+packages/client/public/assets/art/

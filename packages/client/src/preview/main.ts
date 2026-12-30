@@ -33,6 +33,9 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  *   ?mode=surfaces[&cards=1]                     what the world is made of; see surface-mode.ts
  *   ?mode=pops&route=farm                         what snaps while one walks; see pops-mode.ts and scripts/pops.mjs
  *   ?mode=kit[&set=ashen]                        the reusable prop kit on a line
+ *   …&models=old                                 as if nobody had made any models by hand
+ *   ?mode=art[&list=m.guard~run~0.2~40;…]        models made by hand, if there are any (npm run art); see art-mode.ts
+ *   ?mode=beasts&rows=wolf,bear|stag              creatures of the game in a row beside a person, as large as they are; see beast-mode.ts
  */
 const q = new URLSearchParams(location.search);
 const num = (k: string, d: number) => { const v = q.get(k); return v === null ? d : Number(v); };
@@ -48,6 +51,11 @@ if (q.has('thrift')) bePainted();
 if (!q.has('plain')) await loadSurfaces();
 // &models=1: houses and what stands about them out of carved parts (render/env/kit/modelled).
 if (MODELS) await (await import('../render/env/kit/modelled/index.ts')).parts();
+
+// Models made by hand, where there are any (npm run art); &models=old without them.
+const { castPump, castReady, missed } = await import('../render/models/cast/index.ts'), { dress } = await import('../render/models/dress.ts'), CAST = `cast ${location.search}`;
+// Who is in the picture is known when it has been put up: so it is put up twice, the second time with everybody's model at hand.
+if (await castReady()) { castPump(renderer); for (const worn of JSON.parse(sessionStorage.getItem(CAST) ?? '[]') as string[][]) await dress(worn); }
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(24, innerWidth / innerHeight, 0.1, 600);
@@ -178,6 +186,10 @@ if (mode === 'unit') {
   (await import('./army-mode.ts')).armyScene({ q, scene, camera, renderer });
 } else if (mode === 'wild') {
   (await import('./wild-mode.ts')).wildScene({ q, scene, camera, renderer });
+} else if (mode === 'beasts') {
+  (await import('./beast-mode.ts')).beastScene(q, renderer);
+} else if (mode === 'art') {
+  await (await import('./art-mode.ts')).artScene({ q, scene, camera, renderer });
 } else if (mode === 'print') {
   await (await import('./print-mode.ts')).printScene();
 } else if (mode === 'surfaces') {
@@ -188,6 +200,8 @@ if (mode === 'unit') {
   if (mode === 'kit') { studio(); kitScene({ q, scene, camera, renderer }); } else envScene({ q, scene, camera, renderer });
 }
 
+if (missed.size > 0 && !sessionStorage.getItem(CAST)) { sessionStorage.setItem(CAST, JSON.stringify([...missed.values()])); location.reload(); await new Promise(() => {}); }
+sessionStorage.removeItem(CAST);
 if (q.has('sil')) silhouette();
 if (!('__tiled' in window)) {
   renderer.info.reset();

@@ -3,6 +3,7 @@ import { outlineMaterial, toonCharacterMaterial } from '../materials/index.ts';
 import { inRank } from '../materials/ranked.ts';
 import { sendRows, type Card } from '../straight.ts';
 import { thinned } from './thin.ts';
+import type { ModelBody } from './body.ts';
 
 /**
  * An army is drawn kind by kind, not man by man. Every enemy keeps his own skeleton, his own pose and his own state (view.ts), only he has no mesh
@@ -27,12 +28,16 @@ export interface Member {
   row: number; band: 0 | 1 | 2; sent: boolean;
   leave(): void;
 }
+/** Bodies that came ready made (render/models) bring their simpler shapes and their paints along. */
+export type ReadyMade = Pick<ModelBody, 'levels' | 'paints' | 'deliver'>;
 export interface Ranks {
   /** Belongs into the scene. */
   readonly object: THREE.Group;
-  enlist(geometry: THREE.BufferGeometry, bones: number, m: Pick<Member, 'at' | 'scale' | 'bones' | 'numbers' | 'middle' | 'reach'>): Member;
+  enlist(geometry: THREE.BufferGeometry, bones: number, m: Pick<Member, 'at' | 'scale' | 'bones' | 'numbers' | 'middle' | 'reach'>, made?: ReadyMade | null): Member;
   /** Once for every picture, when everybody has his pose and the camera its place. `nearM`: up to there bodies are drawn as they were made. */
   muster(camera: THREE.PerspectiveCamera, nearM: number): void;
+  /** Bodies of a kind of their own will come (render/models): their programs and pictures are to be on the card before the first of them. */
+  drill(made: Omit<ReadyMade, 'levels'>): void;
   /** Bodies in the picture, and in how many regiments. */
   readonly stats: { drawn: number; far: number; regiments: number };
   dispose(): void;
@@ -42,10 +47,16 @@ export interface Ranks {
 const THIN_M = [0, 0.055, 0.13] as const;
 /** The third band begins so many times as far off as the second. */
 const THIRD = 1.9;
+/** Bodies made by hand have four times the triangles close by, and simpler ones that somebody has drawn: for them both bands begin sooner. */
+const MADE = [0.42, 1] as const;
+/** Of a kind made by hand of which there are no more than so many, all look like the nearest one: a few thousand triangles more, and three draws instead of nine. */
+const FEW = 8;
 /** So many bodies at most are drawn as they were made; in a throng of more the nearest are. */
 const FINE = 60;
 /** Whoever changes the band has to be this much on the other side: nobody flickers between two. */
 const SLACK_M = 2;
+/** `d2`: how far off, squared; `was`: the band he was in. */
+function bandOf(was: number, d2: number, fineM: number, midM: number): 0 | 1 | 2 { const first = was > 0 ? fineM - SLACK_M : fineM, second = was > 1 ? midM - SLACK_M : midM; return d2 > second * second ? 2 : d2 > first * first ? 1 : 0; }
 const ROOM = 32;
 const ID = new THREE.Matrix4();
 
@@ -121,15 +132,19 @@ class Regiment {
   readonly bones: Muster; readonly members: Member[] = []; private readonly free: number[] = []; private next = 0;
   /** From near to far: body, ink, shadow. */
   readonly bands: (readonly [body: Rank, ink: Rank, shade: Rank])[] = [];
-  private readonly geometry: THREE.BufferGeometry; private readonly host: THREE.Group;
+  /** Where the second and the third band begin, as shares of `nearM`. */
+  readonly finer: number; readonly middle: number;
+  /** Where the nearest was last. */
+  band0: 0 | 1 | 2 = 0;
+  private readonly geometry: THREE.BufferGeometry; private readonly host: THREE.Group; private readonly made: ReadyMade | null;
   /** The simpler bodies are made with the first of a kind, as he is himself: that happens beforehand (game/larder.ts), and nobody has to wait for it later. */
-  constructor(geometry: THREE.BufferGeometry, bones: number, host: THREE.Group) { this.geometry = geometry; this.host = host; this.bones = new Muster(bones); for (const cell of THIN_M) if (cell) thinned(geometry, cell); }
+  constructor(geometry: THREE.BufferGeometry, bones: number, host: THREE.Group, made: ReadyMade | null) { this.geometry = geometry; this.host = host; this.made = made; this.finer = made ? MADE[0] : 1; this.middle = made ? MADE[1] : THIRD; this.bones = new Muster(bones); if (!made) for (const cell of THIN_M) if (cell) thinned(geometry, cell); }
   band(n: 0 | 1 | 2): readonly [Rank, Rank, Rank] {
     let b = this.bands[n]; if (b) return b;
-    const m = materials(), geometry = n ? thinned(this.geometry, THIN_M[n]) : this.geometry, send = (gl: THREE.WebGLRenderer): void => this.bones.send(gl as unknown as Card);
+    const { made } = this, m = made ? { ...materials(), ...made.paints.ranks } : materials(), geometry = made ? made.levels[Math.min(n, made.levels.length - 1)]! : n ? thinned(this.geometry, THIN_M[n]) : this.geometry, send = (gl: THREE.WebGLRenderer): void => { made?.deliver(gl); this.bones.send(gl as unknown as Card); };
     const body = new Rank(geometry, m.paint, this.bones, 'ranks'), line = new Rank(geometry, m.ink, this.bones, 'ranks:ink'), shade = asShade(new Rank(geometry, m.paint, this.bones, 'ranks:shade'));
     body.receiveShadow = true;
-    shade.onBeforeShadow = line.onBeforeRender = send;
+    shade.onBeforeShadow = line.onBeforeRender = send; if (made) body.onBeforeRender = send;
     this.host.add(body, line, shade);
     return (this.bands[n] = b = [body, line, shade]);
   }
@@ -140,19 +155,27 @@ class Regiment {
     this.members.push(one);
     return one;
   }
-  dispose(): void { for (const b of this.bands) if (b) for (const r of b) { this.host.remove(r); r.dispose(); } this.bones.texture.dispose(); }
+  dispose(): void { for (const b of this.bands) if (b) for (const r of b) { this.host.remove(r); r.geometry.dispose(); r.dispose(); } this.bones.texture.dispose(); }
 }
 
+/** Those who are drawn with the world, for whoever puts somebody into it and is not asked by the game (env/vale/herd.ts). */
+export const fieldRanks: { now: Ranks | null } = { now: null };
 export function createRanks(): Ranks {
   const object = new THREE.Group(), all = new Map<THREE.BufferGeometry, Regiment>(), frustum = new THREE.Frustum(), clip = new THREE.Matrix4(), ball = new THREE.Sphere(), stats = { drawn: 0, far: 0, regiments: 0 };
   object.name = 'ranks'; object.matrixAutoUpdate = false;
-  const recruits = recruit(object); let shown = SHOWN, narrow = 1;
+  const recruits = recruit(object); let shown = SHOWN, narrow = 1, drilled = false;
   return {
     object, stats,
-    enlist(geometry, bones, m) {
-      let r = all.get(geometry); if (!r) all.set(geometry, (r = new Regiment(geometry, bones, object)));
+    enlist(geometry, bones, m, made = null) {
+      let r = all.get(geometry);
+      if (!r) {
+        const mine = r = new Regiment(geometry, bones, object, made); all.set(geometry, mine);
+        // Bodies that came ready made go again when nobody of that kind is about any more.
+        if (made) { const end = (): void => { geometry.removeEventListener('dispose', end); mine.dispose(); all.delete(geometry); }; geometry.addEventListener('dispose', end); }
+      }
       return r.enlist(Object.assign(m, { shown: true, ink: true, shade: true, band: 0 as const, sent: false }));
     },
+    drill(made) { if (drilled) return; drilled = true; if (shown === 0) for (const r of recruits) r.visible = true; shown = SHOWN; recruits.push(...recruit(object, made)); },
     muster(camera, nearM) {
       if (shown > 0 && --shown === 0) for (const r of recruits) r.visible = false;
       frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
@@ -162,6 +185,8 @@ export function createRanks(): Ranks {
       let fine = 0; nearM *= narrow;
       stats.drawn = stats.far = stats.regiments = 0;
       for (const r of all.values()) {
+        const fineM = nearM * r.finer, midM = nearM * r.middle;
+        let few = r.finer < 1; if (few) { let n = 0, least = Infinity; for (const m of r.members) if (m.shown && m.at.visible) { const p = m.at.position; n++; least = Math.min(least, (p.x - ex) ** 2 + (p.y - ey) ** 2 + (p.z - ez) ** 2); } if (n > FEW) few = false; else r.band0 = bandOf(r.band0, least, fineM, midM); }
         for (const b of r.bands) if (b) for (const q of b) { q.n = 0; q.nearest = Infinity; }
         for (const m of r.members) {
           const { at } = m;
@@ -171,7 +196,7 @@ export function createRanks(): Ranks {
           ball.center.set(x, y + m.middle, z); ball.radius = m.reach;
           const seen = frustum.intersectsSphere(ball);
           if (!seen && !m.shade) continue;
-          const first = m.band > 0 ? nearM - SLACK_M : nearM, second = (m.band > 1 ? nearM - SLACK_M : nearM) * THIRD; m.band = d2 > second * second ? 2 : d2 > first * first ? 1 : 0;
+          m.band = few ? r.band0 : bandOf(m.band, d2, fineM, midM);
           if (m.bones.dirty || !m.sent) { r.bones.write(m); m.bones.dirty = false; m.sent = true; }
           const [body, line, shade] = r.band(m.band);
           if (seen) {
@@ -194,12 +219,12 @@ export function createRanks(): Ranks {
 /** Pictures in which the recruits are there. */
 const SHOWN = 90;
 /** Three of nobody, there from the first picture on: so that the programs that draw many at once are made behind the cover, and not when the first enemy comes over the hill. */
-function recruit(host: THREE.Group): Rank[] {
-  const g = new THREE.BufferGeometry(), m = materials(), bones = new Muster(2);
-  for (const [name, size] of [['position', 3], ['normal', 3], ['color', 3], ['aFx', 4], ['aSmooth', 3], ['skinWeight', 4]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(new Array(3 * size).fill(name === 'normal' || name === 'aSmooth' ? 1 : 0), size));
+function recruit(host: THREE.Group, made: Omit<ReadyMade, 'levels'> | null = null): Rank[] {
+  const g = new THREE.BufferGeometry(), m = made ? { ...materials(), ...made.paints.ranks } : materials(), bones = new Muster(2);
+  for (const [name, size] of [['position', 3], ['normal', 3], ...(made ? ([['aTurn', 4], ['aAt', 2], ['aPage', 4]] as const) : ([['color', 3], ['aFx', 4]] as const)), ['aSmooth', 3], ['skinWeight', 4]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(new Array(3 * size).fill(name === 'normal' || name === 'aSmooth' ? 1 : 0), size));
   g.setAttribute('skinIndex', new THREE.Uint8BufferAttribute(new Array(12).fill(1), 4)); g.setIndex([0, 1, 2]); g.boundingSphere = new THREE.Sphere();
   const all = [new Rank(g, m.paint, bones, 'ranks:first'), new Rank(g, m.ink, bones, 'ranks:first'), asShade(new Rank(g, m.paint, bones, 'ranks:first'))];
   all[0]!.receiveShadow = true;
-  for (const r of all) { r.put(ID.elements, 0, 0, 0, 0); r.close(); host.add(r); }
+  for (const r of all) { if (made) r.onBeforeRender = made.deliver; r.put(ID.elements, 0, 0, 0, 0); r.close(); host.add(r); }
   return all;
 }

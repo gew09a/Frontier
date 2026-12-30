@@ -7,7 +7,7 @@ import { PLAIN } from '../graphics.ts';
 import { outlineMaterial, SCHOOL_GLOW, tone, toonCharacterMaterial, viewFocus } from '../materials/index.ts';
 import { createAnimator } from './animator.ts';
 import type { RideMotion } from './clips/ride.ts';
-import { buildBody, type BuiltBody, type CharacterDefinition } from './body.ts';
+import { buildBody, type BuiltBody, type CharacterDefinition, type ModelBody } from './body.ts';
 import { CLASSIC, cancel, giveBack, order, rigOf, warmClassic, work, type Clothes, type Fitting } from './outfits/dress.ts';
 import type { Looks } from './outfits/types.ts';
 import type { Member, Ranks } from './ranks.ts';
@@ -61,6 +61,8 @@ export interface FrontierCharacter extends CharacterView {
   readonly strokes: number;
   /** Count of loud moments in what it is busy with (`setDoing`). */
   readonly blows: number;
+  /** Left out: this is what he looks like. Else a better body is on its way (render/models), and it is asked for this way: true, it is here, and he should be made again. `far`: metres from where one looks. */
+  awaits?(far: number): boolean;
 }
 
 const built = new Map<CharacterDefinition, BuiltBody>();
@@ -80,6 +82,8 @@ const AFFIX_RIM: Readonly<Record<MobAffix, string>> = { swift: '#b4fff2', burnin
 const FINE_M = PLAIN ? 9 : 24;
 /** Every body with a line round it is drawn twice. A very weak machine draws it round whoever can be fought and is near, and round whoever is meant (setHighlight). */
 const PLAIN_INK_M = 18;
+/** Colours of so many things at once: a body, its hair, nine garments, two weapons, a crate, and some to spare. */
+const COATS = 32;
 /** Before the first clothes are ready there is nothing to draw. */
 const NOBODY = new THREE.BufferGeometry();
 /** Burning Death goes off this long after the body falls; see the ability's castMs. */
@@ -88,7 +92,8 @@ const FUSE_S = 1.4;
 /** `tint` as in EnemyDef: a colour and how much of it, 0..1. For bodies; clothes have palettes of their own. */
 /** `ranks`: he stands among all who look like him and is drawn with them (ranks.ts), as long as he is like them. */
 export function createCharacterView(def: CharacterDefinition, desc: CharacterDesc, tint?: readonly [hex: string, k: number], ranks: Ranks | null = null): FrontierCharacter {
-  const body = def.wears ? null : bodyFor(def), rig = body?.rig ?? rigOf(def.wears!), inst = instantiateRig(rig), paint = body && desc.kind === 'enemy' ? aired(body.geometry) : body?.geometry, geometry = !paint ? NOBODY : tint ? tinted(paint, tint[0], tint[1]) : paint;
+  let made = def.model ?? null, letGo = made?.hold();
+  const body = def.wears || made ? null : bodyFor(def), rig = made?.rig ?? body?.rig ?? rigOf(def.wears!), inst = instantiateRig(rig, made?.palette, made?.other ? COATS : 0), paint = body && desc.kind === 'enemy' ? aired(body.geometry) : body?.geometry, geometry = made ? made.levels[0]! : !paint ? NOBODY : tint ? tinted(paint, tint[0], tint[1]) : paint;
   const seed = (desc.seed ^ hashString(desc.def)) >>> 0;
   // A few percent of size variation keeps a pack from looking stamped out.
   const jitter = desc.kind === 'player' || desc.scale > 1.3 ? 1 : 0.97 + (seed % 61) / 1000;
@@ -103,17 +108,17 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   // Whoever asks in between where a hand is (sparks, stars round a head) gets the whole body moved, not the hand alone: else the body would count as done for this picture and stay behind.
   object.updateWorldMatrix = (parents, _children, force) => THREE.Object3D.prototype.updateWorldMatrix.call(object, parents, true, force);
 
-  const mesh = new THREE.SkinnedMesh(geometry, toonCharacterMaterial());
-  const ink = new THREE.SkinnedMesh(geometry, outlineMaterial());
-  const bounds = new THREE.Sphere(new THREE.Vector3(0, def.height * 0.55, 0), Math.max(def.height * 1.5, (def.reach ?? 0) * 1.6));
-  let member: Member | null = ranks && body ? ranks.enlist(geometry, rig.names.length, { at: object, scale, bones: inst.skeleton, numbers: (inst.skeleton.boneMatrices as Float32Array).subarray(0, rig.names.length * 16), middle: bounds.center.y * scale, reach: bounds.radius * scale }) : null;
+  const mesh = new THREE.SkinnedMesh(geometry, made?.paints.one.paint ?? toonCharacterMaterial());
+  const ink = new THREE.SkinnedMesh(geometry, made?.paints.one.ink ?? outlineMaterial());
+  const lines = rig.names.length + (made?.palette.length ?? 0) / 16, bounds = new THREE.Sphere(new THREE.Vector3(0, def.height * 0.55, 0), Math.max(def.height * 1.5, (def.reach ?? 0) * 1.6));
+  let member: Member | null = ranks && (body || made) ? ranks.enlist(geometry, lines, { at: object, scale, bones: inst.skeleton, numbers: (inst.skeleton.boneMatrices as Float32Array).subarray(0, lines * 16), middle: bounds.center.y * scale, reach: bounds.radius * scale }, made) : null;
   /** Out of the ranks: from now on he has a mesh of his own. */
   const alone = (): void => { if (!member) return; member.leave(); member = null; object.add(model); model.add(mesh, ink); inst.skeleton.dirty = true; };
   // Where a hand of his is, is asked of `model`; but nothing of it is drawn, so nobody has to look into it for every picture.
   if (member) model.parent = object; else { object.add(model); model.add(mesh, ink); }
   // The skeleton works in model space ('detached'), so a character that only moves needs no new matrices.
   const id = new THREE.Matrix4();
-  const send = (gl: THREE.WebGLRenderer): void => inst.skeleton.send(gl);
+  const send = (gl: THREE.WebGLRenderer): void => { made?.deliver(gl); inst.skeleton.send(gl); };
   for (const m of [mesh, ink]) { m.bindMode = THREE.DetachedBindMode; m.bind(inst.skeleton, id); m.matrixAutoUpdate = false; m.onBeforeRender = m.onBeforeShadow = send; }
   model.updateMatrix(); model.matrixAutoUpdate = false;
   mesh.castShadow = true; mesh.receiveShadow = true;
@@ -121,7 +126,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   mesh.boundingSphere = bounds; ink.boundingSphere = bounds;
 
   let ghost = false;
-  const anim = createAnimator(rig, inst, def.anim, scale, seed);
+  const anim = made?.animate(inst, scale, seed) ?? createAnimator(rig, inst, def.anim, scale, seed);
   // Whoever can be fought says so to the shaders: see FOE in toon.ts.
   const fx = inst.fx, rim = tone(def.rim), rimBase = def.rimStrength ?? 0.7, foe = desc.kind === 'enemy' ? FOE : 0;
   // Shader state layout: see toon.ts.
@@ -132,9 +137,11 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   const lights = ['glowR', 'glowL', 'glowS'].flatMap((n) => { const i = rig.index[n]; return i === undefined ? [] : [inst.bones[i]!]; });
   const glowing = (names: readonly string[] | undefined) => { for (const l of lights) l.scale.setScalar(0.0001); return (names ?? ['glowR', 'glowL']).map((n) => inst.bones[rig.index[n]!]!); };
   let glows = glowing(def.glows);
-  const carry = rig.index.carry === undefined ? null : inst.bones[rig.index.carry]!;
+  const carry = made || rig.index.carry === undefined ? null : inst.bones[rig.index.carry]!;
   let carryOn = false, carryT = 0;
 
+  /** Whoever has just become simpler does not become fine again for half a step back. */
+  const nearer = (m: number): number => (made && mesh.geometry !== made.levels[0] ? m : m + 1.5);
   let clothes: Clothes | null = null, fitting: Fitting | null = null, looks: Looks | null = desc.gear ?? null, packed = false, tool: string | null = null;
   const bareLeft = ({ offhand: _, ...rest }: Looks): Looks => rest;
   const putOn = (c: Clothes): void => {
@@ -145,7 +152,13 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     anim.restyle(c.anims, c.used);
     if (old) giveBack(old);
   };
+  /** Of a modelled one: what he has ordered, until it is here. */
+  let ordered: (() => ModelBody | null) | null = null;
+  const wearOther = (next: ModelBody): void => {
+    const back = next.hold(); letGo?.(); letGo = back; made = next; inst.recolour(next.palette); mesh.geometry = ink.geometry = next.levels[0]!; next.settle?.(anim); inst.skeleton.dirty = true;
+  };
   const tailor = (now: boolean): void => {
+    if (made?.other) { ordered = made.other(looks, tool, packed); const next = ordered?.() ?? null; if (next) { wearOther(next); ordered = null; } return; }
     if (!def.wears) return;
     cancel(fitting);
     // With a tool in the right hand the left one is empty: nobody breaks rock with a shield on.
@@ -170,7 +183,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     object,
     height: def.height * scale,
     radius: def.radius !== undefined ? def.radius * scale : ENEMIES[desc.def as EnemyId]?.radius ?? PLAYER_RADIUS,
-    get triangles() { return clothes?.triangles ?? body?.triangles ?? 0; },
+    get triangles() { return clothes?.triangles ?? made?.triangles ?? body?.triangles ?? 0; },
     get dressing() { return fitting !== null; },
     setGear(gear, now = false) { looks = gear; tailor(now); },
     setTool(look) { if (look !== tool) { tool = look; tailor(false); } },
@@ -205,7 +218,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     setDead(on, instant = false) { anim.dead(on, instant); if (on) { casting = false; flash *= 0.5; } if (instant) view.update(0, motionIn); },
     setStunned(on) { anim.stun(on); },
     setDoing(doing) { anim.busy(doing); },
-    setGhost(on) { alone(); mesh.material = on ? ghostCharacterMaterial() : toonCharacterMaterial(); ghost = on; ink.visible = !on; mesh.renderOrder = on ? 4 : 0; mesh.castShadow = !on; },
+    setGhost(on) { alone(); mesh.material = on ? made?.paints.ghost() ?? ghostCharacterMaterial() : made?.paints.one.paint ?? toonCharacterMaterial(); ghost = on; ink.visible = !on; mesh.renderOrder = on ? 4 : 0; mesh.castShadow = !on; },
     vanish(seconds) { gone = seconds; model.visible = false; if (member) member.shown = false; },
     alone,
     flash(strength = 1) { flash = Math.max(flash, Math.min(1, strength)); },
@@ -228,12 +241,13 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     setCarrying(on) {
       carryOn = on; anim.burden(on);
       // The crate is only part of the mesh once somebody has picked one up.
-      if (on && !packed) { packed = true; tailor(false); }
+      if (made?.other ? on !== packed : on && !packed) { packed = on; tailor(false); }
     },
     setHighlight(on) { highlightTarget = on ? 1 : 0; },
     update(dt, motion) {
       if (disposed) return;
       if (gone > 0 && (gone -= dt) <= 0) { model.visible = true; if (member) member.shown = true; }
+      if (ordered) { const next = ordered(); if (next) { wearOther(next); ordered = null; } }
       if (fitting) {
         work(fitting);
         if (fitting.clothes) { putOn(fitting.clothes); fitting = null; } else if (fitting.failed) fitting = null;
@@ -248,6 +262,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
         ink.visible = (PLAIN ? highlight > 0.02 || highlightTarget > 0 || (foe > 0 && d < PLAIN_INK_M) : d < (foe ? INK_M.foe : INK_M.folk)) && mesh.visible;
         mesh.castShadow = !ghost && d < viewFocus.shade && missing < GONE_STEPS / 2;
         if (member) { member.ink = ink.visible; member.shade = mesh.castShadow; }
+        if (made && !member) { const g = made.levels[Math.min(made.levels.length - 1, d < nearer(12) ? 0 : d < nearer(30) ? 1 : 2)]!; if (mesh.geometry !== g) mesh.geometry = ink.geometry = g; }
         if (clothes) { const g = d < (mesh.geometry === clothes.near ? FINE_M + 2 : FINE_M) ? clothes.near : clothes.far; if (mesh.geometry !== g) mesh.geometry = ink.geometry = g; }
       }
       flash = Math.max(0, flash - dt * 9 * (0.35 + flash));
@@ -292,7 +307,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
       object.removeFromParent();
       // Geometry and materials are shared; only the bone texture belongs to this instance.
       member?.leave(); member = null;
-      inst.skeleton.dispose();
+      inst.skeleton.dispose(); letGo?.();
       cancel(fitting); fitting = null;
       if (clothes) { giveBack(clothes); clothes = null; }
     },
