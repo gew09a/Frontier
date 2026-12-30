@@ -7,7 +7,7 @@ Somebody makes models, clips and pictures for us; this page says how they get in
 ## A delivery gets in
 
 1. Fetch it beside this repository, into `../frontier-art` (`git lfs pull` if files open as three lines of text).
-2. `npm run art` (or `npm run art -- <folder>`; needs Python with Pillow). Five minutes the first time, less than one afterwards: pictures are kept by what they were made of. Bodies nobody in the game has are left out with all their clothes (`NOBODY` in `pack.ts`, 4.5 MB each); `--without none` takes everything along, `--without orc_f,goblin_m,land` leaves out trees and rocks as well.
+2. `npm run art` (or `npm run art -- <folder>`; needs Python with Pillow). Five minutes the first time, less than one afterwards: pictures are kept by what they were made of. Bodies nobody in the game has are left out with all their clothes (`NOBODY` in `pack.ts`, 4.5 MB each); `--without none` takes everything along, `--without orc_f,orc_m,goblin_m,goblin_f,land` leaves out trees and rocks as well.
 3. Read what it says. `refused` was left out and why; `note` is for whoever made it: a foot that slides, a bone nobody knows.
 4. Start `npm run dev` anew: which list there is, is looked up when the page is built. Exactly one `index-*.json` may lie in the folder; when it is copied, replace the folder.
 
@@ -19,8 +19,9 @@ The packer (`scripts/art/`) turns every bone straight at rest, makes simpler bod
 
 Data, in `render/models/cast/`, described in `role.ts`. A creature is one piece: `{ worn: ['grey_wolf'], height: 1.35 }`. People are put together (`person.ts`): a body, a set of clothes for every place, a colour for each, things in their hands. No code knows a combination, so a new outfit is one line:
 
-- `town.ts`: the ways a trade dresses. Which of them somebody wears, his dyes, hair, skin and height come from his name (`names.ts` says whether it is a man's or a woman's), so he is the same tomorrow. Each way is a body to be sewn, colours cost nothing: rather three ways and many dyes than ten ways.
+- `town.ts`: the ways a trade dresses. Which of them somebody wears, his dyes, face, hair, skin and height come from his name (`names.ts` says whether it is a man's or a woman's), so he is the same tomorrow. Each way is a body to be sewn, colours cost nothing: rather three ways and many dyes than ten ways.
 - `wardrobe.ts`: which set, cloak or weapon stands for each family of items (shared `items/looks.ts`). What is special looks like the family it grew out of until it has a line of its own.
+- `slaves.ts`: elves and dwarves in irons, six of each kind: men and women with three faces.
 - `people.ts`: the Host, robbers and whoever else is built like a person.
 
 The delivery says what goes with what, and nobody has to think of it: hair lies flat under a hat and falls over a cloak (`forms`), a cloak takes off the shoulder pieces that do not fit under it (`without`), things in the hand are as large as the body asks for (`items`).
@@ -50,9 +51,9 @@ Look at it: `preview.html?mode=art&list=m.folk_captain~idle~0~25;e.front:spear~a
 | Points of a page | 1024 | 512 | 256 |
 | Where the card cannot read them packed | 59 MB | 22 MB | 15 MB |
 
-That is fixed (`store.ts`, `PLANS`): 48 pages, a creature takes one and a third, a man in one outfit about four, and whoever wears the same shares them. Swords, cloaks, hats and hair are packed at half the width, bags at a quarter (`MOST` in `pack.ts`). When it is full, whoever has not been seen for longest goes. The last quarter is kept for what is small: whoever comes when everybody else is in sight has a coat half or a quarter as fine, so nobody waits for good. Some 130 different skins of a whole page fit in that way; only beyond that does a newcomer keep his old body and is asked for again.
+That is fixed (`store.ts`, `PLANS`): 48 pages, a creature takes one and a third, a man in one outfit about four, and whoever wears the same shares them. Faces, swords, cloaks, hats and hair are packed at half the width, bags at a quarter (`MOST` in `pack.ts`). When it is full, whoever has not been seen for longest goes. The last quarter is kept for what is small: whoever comes when everybody else is in sight has a coat half or a quarter as fine, so nobody waits for good. Some 130 different skins of a whole page fit in that way; only beyond that does a newcomer keep his old body and is asked for again.
 
-Nothing is loaded before somebody needs it. Whoever comes into sight is asked for, nearest first, three at a time, and more where pictures are slow (`pace.ts`: what it may take of a picture is counted by the clock); the kinds of a country come behind them, before one meets them. The old body stands there until then, and the new one is woven in over it, never in the middle of a blow (`game/Actors.ts`). Behind the loading screen eight at a time, and it waits for them up to four seconds.
+Nothing is loaded before somebody needs it. Whoever comes into sight is asked for, nearest first, three at a time, and more where pictures are slow (`pace.ts`: what it may take of a picture is counted by the clock); the kinds of a country come behind them, before one meets them. Until then nobody is there (`wait`, characters/index.ts): one of our own bodies takes 30 to 130 ms of the page, a new one 1 to 6, in small pieces. Only if it takes longer than two seconds, one for somebody who may strike, and four times that while others keep coming, he gets one of ours; the new one is then woven in over it, never in the middle of a blow (`game/Actors.ts`). Behind the loading screen eight at a time, and it waits for them up to four seconds.
 
 Measured on a machine with two cores and no graphics card, files on its own disk:
 
@@ -65,7 +66,7 @@ Measured on a machine with two cores and no graphics card, files on its own disk
 | Working out a pose | 9 µs a wolf, about 23 µs a player |
 | 30 players, each in other things | 104 draws, 1.3 million triangles, 34 MB of corners, 29 pages; ours 104 and 0.7 |
 | 150 wolves | 26 draws, 0.5 million triangles; ours 0.9 |
-| To download | 83 MB all of it, 8 of that trees and rocks ([art-land.md](art-land.md)); a wolf 0.3, the first person 1.8, the 22 people one meets first in the camp 7.9 together |
+| To download | 91 MB all of it, 8 of that trees and rocks ([art-land.md](art-land.md)); a wolf 0.3, the first person 1.8, the 22 people one meets first in the camp 7.9 together |
 
 Of a kind with no more than eight in the picture all are as detailed as the nearest (`ranks.ts`, `FEW`): fewer draws for a few triangles. From nine on there are three bands.
 
