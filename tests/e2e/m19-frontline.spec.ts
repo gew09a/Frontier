@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
+import { LAID } from '@frontier/shared/frontline';
 import { approach, travel } from './frontier.ts';
 import { read, watchErrors } from './helpers.ts';
 import { BASE_URL, startPersistentGame, type PersistentGame } from './persistent.ts';
@@ -41,8 +42,8 @@ test('the second world: chosen, walked, kept, and the first one knows nothing of
   const first = await read(page, (d) => ({ zone: d.zone, x: d.player!.x, z: d.player!.z, level: d.player!.level, weapon: d.inventory!.gear.mainhand?.uid ?? null }));
   expect(first).toMatchObject({ zone: 'continent', level: 12 });
   expect(first.weapon).not.toBeNull();
-  // On the shore west of everything, before the portal, and among people.
-  expect(first.x).toBeLessThan(-1000);
+  // On the headland, before the portal, and among people.
+  expect(Math.hypot(first.x - LAID.threshold.x, first.z - LAID.threshold.z)).toBeLessThan(LAID.threshold.r + 5);
   await expect.poll(() => read(page, (d) => d.entities.length), { timeout: 60_000 }).toBeGreaterThan(3);
 
   // Whoever has a name there has something to say.
@@ -51,9 +52,9 @@ test('the second world: chosen, walked, kept, and the first one knows nothing of
   await travel(page, old!.x - 1.5, old!.z + 1);
   await approach(page, 'folk_farmer', 'Old Harbin');
   await page.keyboard.press('KeyF');
-  await expect(page.locator('.offers__place', { hasText: 'Looks at the Portal' })).toBeVisible();
+  await expect(page.getByText('waiting for my wife')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.locator('.offers__place', { hasText: 'Looks at the Portal' })).toBeHidden();
+  await expect(page.getByText('waiting for my wife')).toBeHidden();
 
   await page.keyboard.down('KeyW');
   await expect.poll(async () => { const now = await read(page, (d) => ({ x: d.player!.x, z: d.player!.z })); return Math.hypot(now.x - first.x, now.z - first.z); }, { timeout: 60_000 }).toBeGreaterThan(3);
