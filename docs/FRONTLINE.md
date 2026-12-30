@@ -1,6 +1,6 @@
 # The second world: The Crossing
 
-A war for a land, node by node. The design is the owner's (his page of 28 December); this page says how it is built. Working title of the mode "The Crossing", of its land "The Far Shore"; in the code it is `frontline`. There will be many lands. A land has an id (`shore`), a node is `<land>.<n>` for ever, and code never writes one down: it asks the plan.
+A war for a land, node by node. The design is the owner's (his page of 28 December); this page says how it is built. Working title of the mode "The Crossing", of its first land "The Saltmouth Coast" (in older notes "The Far Shore"); in the code it is `frontline`. There will be many lands. A land has an id (`shore`), a node is `<land>.<n>` for ever, and code never writes one down: it asks the plan.
 
 ## The frame, and why
 
@@ -321,23 +321,29 @@ A **land** has nodes, ways, wilds, a people, countries, and gates: ways whose ot
 - The server looks after what stands at a node only while somebody is within 330 m of it, and lays out the next land's nodes one by one before anybody gets there.
 - The map (M): the zone as one painted sheet, and one step back the continent it belongs to ("The map", below).
 
-## The Far Shore on the ground
+## The Saltmouth Coast on the ground
 
-Drawn anew on 29 December: five kilometres from the black strand to the cliffs behind the High Seat, 14.6 km2 of land south of the mountains, fourteen places, eleven countries. In the plan (`lands/`, made from `laid.ts`):
+The first zone of a continent that is drawn as a whole (docs/CONTINENT.md; `scripts/worldgen/continent/`). It is cut out of that map, not invented for itself: `scripts/worldgen/saltmouth.py` says where places, farms and ways out lie, `frontline.py` makes the ground, `frontroads.py` the roads, `frontout.py` writes `assets/frontline/land.{bin,json}` and `shared/src/frontline/laid.ts`. 7 by 4.7 km, 28.8 km2 of it land one can walk on; sea in the west, mountains north and east, low hills south.
+
+- **One theme.** Mild farmland between sea and mountains, the same light everywhere (`moods.ts`, `COAST`). Its countries (Shore, Farmland, Greenwood, River Marsh, Foothills) differ in ground and growth, never in climate.
+- **The border is mountain or sea.** Rock too steep to stand on all along it, measured, not a wall one cannot see: `python3 scripts/worldgen/frontline.py --all` says how much land can be reached on foot, and none of it lies outside.
+- **Four roads out** (`frontline/exits.ts`, `LAID_EXITS`): to the Western Cape, the Western Moors, the Eastwood Vale and the Southwest Cape. Each goes through the rock at a stone gate that is shut as long as the next zone is not built.
+- **Roads:** the old one is paved (Saltmouth, Eastgate, the way east), the others are tracks. Two of them that share a bridge share it whole, and where one meets another both are as high (`DONE`).
+- **Farms** round the villages (`FARMS`): fields, hedges, orchards.
+- **Landmarks** stand beside every place, from before the war (`mark` in `lands/shore.ts`): windmill, lighthouse, beacon tower, chapels, very old trees, a quarry crane.
 
 | | what |
 |---|---|
 | `NodeDef.ground` | level ground of a place as lobes, as much as its size wants (`size.ts`, `room`); `roomOf(n)` in `theatre.ts` says how far it reaches |
-| `LandDef.narrows` | where the border between two countries is open: `a`, `b` (just inside the rock), the road that goes through, the countries on both sides. 177 to 410 m, one on every road, and one more where only a river goes. The rest of every border is rock, cliff, river bank or sea |
+| `LandDef.narrows` | where the border between two countries is open. The Saltmouth Coast has none: its countries lie open to each other, and the line runs along whole borders |
 | `LandDef.pickets` | one beside nearly every road, a few on hills |
 | `wilds` | 12 dens, 10 mouths of caves (`cave`, `yaw` looks out of the rock), 6 ruins, 8 places for war gates (`rift`), 5 caches. Nearly all say in `lands/shore.ts` where they are; `server/test/frontSpots.test.ts` looks whether they lie dry, level, off the roads and lines, spread out, and where one gets on foot |
 | `taken.ts` | ground that belongs to somebody already (grounds of their own, wilds, doors, mouths of caves): patrols, thieves and beasts keep off it |
 | `CountryDef.power` | grows with the way from the portal |
 | `LAID_DOORS` | level ground before the doors of the halls |
 
-- **Nothing of theirs within 900 m of the portal by road.** The three narrows nearest to it (`stair`, `door`, `neck`) lie 450 to 550 m out.
-- **A few hard ways round are meant:** over a crest, or through the sea. `python3 scripts/worldgen/frontline_round.py` says which there are and how far from the nearest narrow. One that begins close by a narrow gets a block of rock (`TORS`).
-- **To change it:** move something in `farshore.py`, then as under "How to add a land", step 2. The same drawing gives the same land to the byte (the `hash` in `land.json`), so a refactoring of the generator can be checked. Everything hangs on everything: a place moved by ten metres moves the roads round it, and with them banner, yard and pickets there.
+- **To change it:** move something in `saltmouth.py`, then `cd scripts/worldgen; python3 frontline.py --pictures --all` (three and a half minutes). The same drawing gives the same land to the byte (the `hash` in `land.json`), so a refactoring of the generator can be checked. Everything hangs on everything: a place moved by ten metres moves the roads round it, and with them banner, yard and pickets there.
+
 ## The line, and whose ground it is
 
 `shared/src/frontline/line/`, `server/src/world/frontline/line/`. By rule for every land: nothing here names one.

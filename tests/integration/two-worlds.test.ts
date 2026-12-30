@@ -1,10 +1,12 @@
 import { connect } from 'node:net';
 import { describe, expect, it } from 'vitest';
 import { createBot } from '../bots/client.ts';
+import { LAID } from '../../packages/shared/src/frontline/laid.ts';
 import { cleanup, createDatabase, ready, spawnServer, sql, until } from './support.ts';
 
 /** Both worlds behind one address: the server starts the second one by itself, and one database holds them apart. */
 const both = { SECOND_WORLD: '1', START_ZONE: 'sandbox' };
+const atPortal = (p: { x: number; z: number }): boolean => Math.hypot(p.x - LAID.threshold.x, p.z - LAID.threshold.z) < LAID.threshold.r;
 const next = async (http: string, path: string, token?: string, body?: unknown): Promise<{ status: number; data: any }> => {
   const r = await fetch(`${http}/frontline${path}`, { method: body === undefined ? 'GET' : 'POST', headers: { ...(token ? { authorization: `Bearer ${token}` } : {}), ...(body === undefined ? {} : { 'content-type': 'application/json' }) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
   return { status: r.status, data: await r.json().catch(() => null) };
@@ -37,10 +39,10 @@ describe('two worlds', () => {
     // Through the first one's door into the second world, in his kit, at the portal.
     const url = `${http.replace('http', 'ws')}/frontline/ws`, bot = await createBot({ url, token, characterId: made.data.character.id });
     cleanup(() => bot.close());
-    await until('him to stand there', () => bot.me.x < -1000);
+    await until('him to stand there', () => atPortal(bot.me));
     expect(bot.me.lvl).toBe(12);
     await bot.close();
-    await until('him to be saved', async () => (await sql(db, 'select level, x from frontline.characters')).some((r) => r.level === 12 && r.x < -1000), 20_000);
+    await until('him to be saved', async () => (await sql(db, 'select level, x, z from frontline.characters')).some((r) => r.level === 12 && atPortal(r)), 20_000);
     expect(await sql(db, 'select learned from frontline.front_people')).toEqual([{ learned: [] }]);
     // Nothing of it in the old world's tables, and what the second one keeps of accounts are the old one's.
     expect(await sql(db, 'select name, zone from public.characters')).toEqual([{ name: 'Halda', zone: 'sandbox' }]);
