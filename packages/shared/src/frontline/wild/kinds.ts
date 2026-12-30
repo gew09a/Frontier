@@ -79,6 +79,11 @@ export const WILD_ROWS: readonly WildRow[] = [
   row('tongs', ['fire', 'drums'], 'ambush', [2, 3], { name: 'Cave Scorpion', kind: 'swift', body: 'scorpion', scale: 0.85, tint: ['#2a2630', 0.6], abilities: ['e_venom_bite'] }),
   row('furrow', ['fire', 'seat', 'field', 'drums', 'steps'], 'ambush', [1, 2], { name: 'Burrowing Worm', kind: 'brute', body: 'sand_worm', scale: 0.6, tint: ['#5a3028', 0.5], abilities: ['e_maul_swipe', 'e_pounce'] }, { from: 125, often: 0.8 }),
   row('root_adder', ['wood', 'falls', 'fen'], 'ambush', [2, 3], { name: 'Root Adder', kind: 'swift', body: 'serpent_giant', scale: 0.45, tint: ['#4a4a2a', 0.6], abilities: ['e_venom_bite', 'e_leap_at'], school: 'nature' }),
+  // ── What the Vhar have left behind of their offerings, all over the country they hold ──
+  row('scapegoat', ['grass', 'wood', 'high'], 'herd', [4, 7], { name: 'Scapegoat', kind: 'swift', body: 'goat', tint: ['#4a2a2a', 0.55], abilities: ['e_trample'] }, { often: 0.6 }),
+  row('thrice_offered', ['wood', 'high', 'fen'], 'lone', [1, 1], { name: 'Thrice-Offered', kind: 'brute', body: 'ram', scale: 1.2, tint: ['#5a2a2a', 0.5], abilities: ['e_trample', 'e_sweep_round'] }, { ...night, often: 0.7 }),
+  row('handling', ['grass', 'wood', 'fen', 'high'], 'stones', [3, 5], { name: 'Crawling Hand', kind: 'swarm', body: 'spiderling', scale: 1.05, tint: ['#b0a090', 0.6], abilities: ['e_leap_at'], hide: 'bare' }, night),
+  row('blood_pool', ['wood', 'fen', 'grass'], 'water', [1, 1], { name: 'Blood Elemental', kind: 'caster', body: 'water_elemental', scale: 0.85, tint: ['#7a2030', 0.55], abilities: ['e_brine_bolt', 'e_grave_grasp'], school: 'shadow' }, { ...night, often: 0.8 }),
   row('old_miner', ['high', 'seat'], 'ambush', [2, 3], { name: 'Undead Miner', kind: 'fighter', body: 'ghoul', scale: 0.98, tint: ['#7d756a', 0.5], abilities: ['e_heavy_blow'], hide: 'bare' }),
 
   // ── Where it is wet ──

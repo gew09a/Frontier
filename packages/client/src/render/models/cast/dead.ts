@@ -10,6 +10,7 @@ import type { Part, Role } from './role.ts';
 type Tint = NonNullable<CharacterDesc['tint']>;
 /** Colder and colder: what lies in a barrow, what a knight has left, what lies under ice. */
 const COLD = '#c4eee4', STEEL = '#bcd8ff', ICE = '#d2f2ff', WET = '#c8f0dc', WARM = '#ffdcb4', EMBER = '#ffb060', SUN = '#ffe6ae', GREEN = '#d8f5b0';
+const as = (r: Role, change: Partial<Role>): Role => ({ ...r, ...change });
 const role = (model: string, height: number, muzzle: NonNullable<Role['muzzle']>, rim: string, rimStrength: number, tint?: Tint): Role => ({ worn: [model], height, muzzle, rim, rimStrength, ...(tint ? { tint } : {}) });
 
 const footman = role('skeleton_footman', 1.92, { bone: 'gripR', at: [-0.2, -0.42, 0.3] }, COLD, 0.5);
@@ -26,7 +27,17 @@ const wisp = role('grave_wisp', 2.3, { bone: 'jaw', at: [0, -0.2, 0.12] }, GREEN
 const lich = role('lich', 3, { bone: 'gripR', at: [0, 0.45, 0] }, '#cdefff', 0.7);
 const wyvern = role('wyvern', 2.75, { bone: 'jaw', at: [0, -0.02, 0.5] }, '#f2f0c8', 0.35);
 const elder = role('elder_drake', 2.95, { bone: 'jaw', at: [0, 0, 0.66] }, '#ffe2c4', 0.4);
-const as = (r: Role, change: Partial<Role>): Role => ({ ...r, ...change });
+const shroud = as(mummy, { height: 1.96, rim: WET, tint: ['#4f7a64', 0.7], light: '#b6f58a' });
+/** What the Empire of the Vhar has bled, bound and sewn together. */
+const BLOOD = '#ffc4ae';
+const celebrant = role('goat_celebrant', 2.45, { bone: 'head', at: [0, -0.1, 0.3] }, BLOOD, 0.45);
+const whisperer = role('pact_whisperer', 2.35, { bone: 'head', at: [0, -0.2, 0.3] }, BLOOD, 0.5);
+const fiend = role('horned_fiend', 2.45, { bone: 'handR', at: [0.05, -0.55, 0.1] }, BLOOD, 0.5);
+const flesh = role('flesh_golem', 2.42, { bone: 'handL', at: [0, -0.5, 0.12] }, BLOOD, 0.4);
+const hound = role('blood_hound', 1.42, { bone: 'jaw', at: [0, -0.05, 0.16] }, BLOOD, 0.4);
+const embraced = role('embraced', 2.2, { bone: 'handR', at: [0, -0.25, 0.06] }, BLOOD, 0.4);
+const bones = role('bone_golem', 3, { bone: 'handL', at: [0, -0.45, 0.3] }, COLD, 0.45);
+const pyre = role('pyre_elemental', 2.4, { bone: 'handR', at: [0, -0.4, 0.06] }, EMBER, 0.6);
 
 /** By body. */
 export const DEAD: Readonly<Record<string, Role>> = {
@@ -43,7 +54,7 @@ export const DEAD: Readonly<Record<string, Role>> = {
   ghoul, drowned: as(farmer, { tint: ['#5f8f7a', 0.35] }), charnel_hulk: digger, embalmed: mummy,
   embalmed_priest: role('mummy_priest', 2.45, { bone: 'staff', at: [0, 0.6, 0] }, '#ffdf9a', 0.5),
   pale_regent: as(lich, { tint: ['#bcd6ea', 0.55], light: '#7fd0ff' }),
-  bog_wraith: wisp,
+  bog_wraith: wisp, hollow_choir: { ...role('choir', 2.78, { bone: 'bell', at: [0, -0.5, 0.1] }, '#d6c8ff', 0.6), light: '#a98cff' },
   cinderwick: role('wickling', 1.62, { bone: 'head', at: [0, -0.02, 0.22] }, '#ffcf8a', 0.5),
   cinderling: role('fire_imp', 1.38, { bone: 'flame', at: [0, 0.08, 0.05] }, EMBER, 0.45),
   hedge_strawman: scarecrow, hedge_reeve: as(scarecrow, { height: 2.5, rim: '#ffcf8a', tint: ['#4a3a34', 0.45] }),
@@ -66,10 +77,32 @@ const NAMED: Readonly<Record<string, Role>> = {
   'front:cave_field_last': as(scarecrow, { height: 2.2 }), 'front:wild_rick': as(scarecrow, { height: 2.2 }),
   'front:burnt_heap': as(golem, { height: 2.75, rim: EMBER, light: '#ff7a24' }),
   'front:burnt_sweeper': role('fire_imp', 1.6, { bone: 'flame', at: [0, 0.08, 0.05] }, EMBER, 0.45),
-  'front:lamp_hound': role('bone_hound', 1.6, { bone: 'jaw', at: [0, -0.05, 0.3] }, COLD, 0.5),
-  'front:wild_left_to_guard': as(king, { height: 2.9, rim: '#ffe0a0', tint: ['#9a9484', 0.5] }), 'front:stone_sleeper': as(king, { height: 2.9, rim: '#ffe0a0', tint: ['#9a9484', 0.6] }),
+  'front:wild_left_to_guard': as(king, { height: 2.95, rim: '#ffe0a0', tint: ['#9a9484', 0.6] }), 'front:stone_sleeper': as(king, { height: 2.95, rim: '#ffe0a0', tint: ['#9a9484', 0.6] }), 'front:great_ninth_guest': as(bones, { height: 6.6, rim: BLOOD, light: '#ff4a2a' }),
+  'front:burnt_hand': as(footman, { light: '#ff8a3c' }), 'front:burnt_carrier': as(footman, { light: '#ff8a3c' }), 'front:burnt_bellows': as(ghoul, { light: '#ff8a3c' }), 'front:burnt_stoker': as(mage, { light: '#ff8a3c' }),
+  // Brothers were laid down in their shrouds, and came up in them. Their abbot kept his staff.
+  drowned_brother: shroud, drowned_novice: shroud, abbot: as(lich, { height: 2.2, rim: WET, tint: ['#6f8a5a', 0.45], light: '#b6f58a' }),
+  precentor: { ...role('choir', 2.78, { bone: 'bell', at: [0, -0.5, 0.1] }, WET, 0.6), light: '#a8dcf0' },
+  // What the Vhar have left lying about, and what walks about because of it (shared frontline/wild).
+  'front:wild_scapegoat': role('scapegoat', 1.42, { bone: 'head', at: [0, -0.05, 0.22] }, BLOOD, 0.35), 'front:wild_thrice_offered': role('thrice_offered', 1.7, { bone: 'headC', at: [0, -0.05, 0.2] }, BLOOD, 0.4),
+  'front:wild_handling': role('handling', 0.95, { bone: 'rhand', at: [0.2, 0.2, 0] }, BLOOD, 0.4), 'front:wild_blood_pool': role('blood_elemental', 2.75, { bone: 'handR', at: [0, -0.5, 0.1] }, BLOOD, 0.5),
+  'front:shift_upper': as(footman, { height: 1.95 }), 'front:shift_lower': as(digger, { height: 2.1 }),
+  'front:old_last_sheaf': as(scarecrow, { height: 3 }), 'front:wild_night_mower': as(scarecrow, { height: 2.25, light: '#ff3a2a' }),
   'front:wild_grass_widow': as(wisp, { height: 2.15, rim: '#bdb4ec', light: '#ff6a78' }),
 };
+/** Of the Vhar at the front: whoever is not one of their people (people.ts). Sorts of them, and by whom each is played. */
+const EMPIRE: readonly (readonly [Role, ...string[]])[] = [
+  // Who sings to the gods of the Vhar, and who has bargained with them.
+  [celebrant, 'singer', 'gate_singer', 'row_caller', 'mother_tow', 'tally_clerk', 'hammer_stoker', 'hammer_quencher', 'lamp_smoker', 'lamp_singer'],
+  [whisperer, 'sedge', 'lampwright', 'tallow', 'ondreg', 'morva', 'marrow'],
+  // Who has been made larger than people are.
+  [flesh, 'breaker', 'lamp_often'], [fiend, 'varruk', 'murk', 'brannoch', 'old_seam', 'lt_dorrum', 'hobrek', 'gatebreaker'], [as(fiend, { height: 2.2 }), 'hammer_smith'],
+  [embraced, 'lamp_mended', 'possessed'], [role('blood_imp', 1.5, { bone: 'handR', at: [0, -0.1, 0.05] }, BLOOD, 0.4), 'imp'],
+  [role('war_bear', 2.2, { bone: 'jaw', at: [0, -0.1, 0.2] }, BLOOD, 0.35), 'war_bear'], [role('altar_walker', 2.45, { bone: 'jaw', at: [0, 0, 0.4] }, BLOOD, 0.35), 'altar', [hound, 'hound', 'yard_hound', 'kennel_hound', 'lamp_hound'], [pyre, 'the_light', 'pyre'],
+];
+const VHAR: Readonly<Record<string, Role>> = Object.fromEntries(EMPIRE.flatMap(([r, ...who]) => who.map((id) => [`front:${id}`, r])));
+const OFFERED: ReadonlySet<string> = new Set(['scapegoat', 'thrice_offered', 'handling', 'blood_elemental']);
+/** Of these the beasts are in charge (beasts.ts): they are called after an animal and have the body of a stone, or of mud. */
+const NOT_OURS: ReadonlySet<string> = new Set(['front:wild_lodger', 'front:wild_nugget', 'front:wild_churn', 'front:wild_grey_uncle']);
 /** Dead of whom there are several at a time, though their body is that of a knight: a crown on each of them would be a joke. */
 const PLAIN_KNIGHT = as(footman, { height: 2.2, rim: STEEL, tint: ['#5a6480', 0.45] }), RANK_AND_FILE: ReadonlySet<string> = new Set(['front:wild_uninvited', 'front:cave_seat', 'front:wild_banked_smith', 'gloamwood:old_watch', 'palewaste:gate_sentry']);
 
@@ -82,6 +115,7 @@ export function over(under: Tint | undefined, top: Tint | undefined): Tint | und
 
 /** Who plays this enemy, or null if nobody of ours does. */
 export function deadFor(body: string, enemy: string, tint?: CharacterDesc['tint']): Part | null {
-  const id = enemy.replace(/_last\d$/, '_last'), named = NAMED[id], r = named ?? (body === 'revenant' && RANK_AND_FILE.has(enemy) ? PLAIN_KNIGHT : DEAD[body]); if (!r) return null;
-  const t = over(r.tint, tint); return { name: named ? id : body, role: r, ...(t ? { tint: t } : {}) };
+  const id = enemy.replace(/_last\d$/, '_last'), named = NAMED[id] ?? VHAR[enemy], r = named ?? (body === 'revenant' && RANK_AND_FILE.has(enemy) ? PLAIN_KNIGHT : DEAD[body]); if (!r || NOT_OURS.has(enemy)) return null;
+  // The old bodies were told apart by their colour alone. What has been painted for the Vhar has colours of its own, and a breath of the other is enough.
+  const t = over(r.tint, tint && (VHAR[enemy] || OFFERED.has(r.worn[0]!)) ? [tint[0], tint[1] * 0.35] : tint); return { name: named ? id : body, role: r, ...(t ? { tint: t } : {}) };
 }

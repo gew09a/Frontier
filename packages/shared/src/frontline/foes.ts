@@ -30,6 +30,17 @@ const RANKS: Readonly<Record<string, EnemyDraft>> = {
   militia: { name: 'Vhar Militia', kind: 'fighter', level: 12, body: 'cutthroat', scale: 1.08, tint: [RED, 0.35], abilities: ['e_lunge'], hide: 'leather', carries: 'raider', tough: 0.85, fierce: 0.85 },
   dog: { name: 'Village Dog', kind: 'swift', level: 12, body: 'snow_wolf', scale: 0.74, tint: [HIDE, 0.6], abilities: [], carries: 'wolf', tough: 0.45, fierce: 0.6 },
 };
+/**
+ * What the Vhar have made for themselves out of what they offer to their gods, and what came when they called. Each of them fights exactly as the one he
+ * stands in for, so nothing is harder or easier for it: `foeFor` sends one of these instead now and then, and war gates let them through first.
+ */
+const OFFERED: Readonly<Record<string, EnemyDraft>> = {
+  imp: { ...RANKS.hound!, name: 'Blood Imp', body: 'cinderling', scale: 1.02, tint: [RED, 0.6], carries: 'raider', loot: 'scant' },
+  war_bear: { ...RANKS.breaker!, name: 'Vhar War Bear', body: 'bear', tint: [SOOT, 0.55], carries: 'wolf' },
+  altar: { ...RANKS.breaker!, name: 'Altar Walker', body: 'crab_giant', tint: [SOOT, 0.6] },
+  pyre: { ...RANKS.singer!, name: 'Pyre Elemental', body: 'fire_elemental', tint: undefined, carries: 'none' },
+  possessed: { ...RANKS.axe!, name: 'Possessed Soldier', body: 'cutthroat', tint: [BONE, 0.45] },
+};
 /** Whoever commands somewhere: a node names him (`lord` in the plan). Elites are a fight for one careful player; for a champion one brings somebody. */
 const CAPTAINS: Readonly<Record<string, EnemyDraft>> = {
   orsk: { name: 'Captain Orsk', kind: 'fighter', rank: 'elite', level: 12, body: 'champion', scale: 1.15, tint: [HIDE, 0.4], abilities: ['e_sweeping_blade', 'h_whip'], hide: 'mail', carries: 'chief' },
@@ -53,7 +64,7 @@ const CAPTAINS: Readonly<Record<string, EnemyDraft>> = {
 };
 /** How each of them fights, by name: what he keeps goes by that (gear/marks). */
 export const CAPTAIN_KINDS: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(CAPTAINS).map(([k, d]) => [k, d.kind]));
-const drafts: Readonly<Record<string, EnemyDraft>> = { ...RANKS, ...CAPTAINS };
+const drafts: Readonly<Record<string, EnemyDraft>> = { ...RANKS, ...OFFERED, ...CAPTAINS };
 /** They come in twos and threes, so each of them was drawn up as two thirds of what walks about alone elsewhere (as with the Host, war/people.ts); what that is worth over here is said in worth.ts, for everybody. */
 const SHARE: Readonly<Record<EnemyDef['rank'], { tough: number; fierce: number; xp: number }>> = { normal: { tough: 0.66, fierce: 0.62, xp: 0.7 }, elite: { tough: 0.85, fierce: 0.72, xp: 0.9 }, champion: { tough: 0.85, fierce: 0.72, xp: 1 }, boss: { tough: 0.92, fierce: 1, xp: 1 } };
 export const FRONT_ENEMIES = Object.fromEntries(Object.entries(drafts).map(([k, d]) => {
@@ -61,7 +72,7 @@ export const FRONT_ENEMIES = Object.fromEntries(Object.entries(drafts).map(([k, 
   return [`front:${k}`, overHere({ ...e, xp: Math.max(1, Math.round(e.xp * s.xp)) })];
 })) as Readonly<Record<FrontFoeId, EnemyDef>>;
 /** What sort of man he is, for whoever has been sent after that sort (gear/did.ts): one who sings, one in mail, one who bites and barks. */
-export function sortsOf(id: string): readonly ('singer' | 'mailed' | 'hound')[] { const d = drafts[id.replace(/^front:/, '')]; return !d ? [] : [...(d.kind === 'caster' ? ['singer' as const] : []), ...(d.hide === 'mail' ? ['mailed' as const] : []), ...(/wolf|hound/.test(d.body ?? '') ? ['hound' as const] : [])]; }
+export function sortsOf(id: string): readonly ('singer' | 'mailed' | 'hound')[] { const d = drafts[id.replace(/^front:/, '')]; return !d ? [] : [...(d.kind === 'caster' && d.body !== 'fire_elemental' ? ['singer' as const] : []), ...(d.hide === 'mail' ? ['mailed' as const] : []), ...(/wolf|hound/.test(d.body ?? '') ? ['hound' as const] : [])]; }
 /** Where the plan names nobody, or somebody unknown, whoever shouts loudest commands. */
 export const captainOf = (n: Pick<NodeDef, 'lord'>): FrontFoeId => (n.lord !== undefined && Object.hasOwn(CAPTAINS, n.lord) ? `front:${n.lord}` : 'front:caller');
 
@@ -84,7 +95,9 @@ export function lordScale(rank: EnemyDef['rank'], people: number): { health: num
 export type FoeRole = 'foot' | 'shot' | 'hound' | 'beast' | 'fire' | 'caster' | 'heavy' | 'lead' | 'captain' | 'folk' | 'levy' | 'dog';
 export function foeFor(role: FoeRole, level: number, luck: number): FrontFoeId {
   switch (role) {
-    case 'shot': return 'front:slinger'; case 'hound': case 'beast': return 'front:hound'; case 'fire': case 'caster': return 'front:singer'; case 'heavy': return 'front:breaker'; case 'lead': case 'captain': return 'front:caller'; case 'folk': return luck < 0.24 ? 'front:elder' : 'front:hand'; case 'levy': return 'front:militia'; case 'dog': return 'front:dog';
-    default: return level >= 16 && luck < 0.45 ? 'front:shield' : luck < 0.7 ? 'front:spear' : 'front:axe';
+    case 'shot': return 'front:slinger'; case 'hound': case 'beast': return luck < 0.25 ? 'front:imp' : 'front:hound'; case 'fire': case 'caster': return luck < 0.2 ? 'front:pyre' : 'front:singer';
+    // Their altars walk only where many are offered: in the east, by the camp of the army and round the fortress.
+    case 'heavy': return luck < 0.3 ? 'front:war_bear' : luck > 0.8 && level >= 15 ? 'front:altar' : 'front:breaker'; case 'lead': case 'captain': return 'front:caller'; case 'folk': return luck < 0.24 ? 'front:elder' : 'front:hand'; case 'levy': return 'front:militia'; case 'dog': return 'front:dog';
+    default: return level >= 14 && luck > 0.92 ? 'front:possessed' : level >= 16 && luck < 0.45 ? 'front:shield' : luck < 0.7 ? 'front:spear' : 'front:axe';
   }
 }
