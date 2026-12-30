@@ -15,7 +15,7 @@ import type { NodeId } from '../types.ts';
  * A further one is a row here, with its quests in tales/<land>/haunts.ts. All measures are metres to the right of the middle and ahead of it; ahead is where one comes from.
  */
 type At = readonly [right: number, ahead: number];
-export interface HauntFoes { readonly enemy: string; readonly at: readonly At[]; readonly doing?: Doing; /** What they turn to for it: the nearest of these. */ readonly by?: readonly At[]; readonly roam?: number; /** So much stronger than the place, in power. */ readonly more?: number; /** They stand together, and come together. */ readonly pair?: true; readonly backMs?: number }
+export interface HauntFoes { readonly enemy: string; /** The last of them is this one instead, and one of the same pack. */ readonly last?: string; readonly at: readonly At[]; readonly doing?: Doing; /** What they turn to for it: the nearest of these. */ readonly by?: readonly At[]; readonly roam?: number; /** So much stronger than the place, in power. */ readonly more?: number; /** They stand together, and come together. */ readonly pair?: true; readonly backMs?: number }
 export interface Haunt {
   readonly id: string; readonly node: NodeId; readonly name: string; readonly blurb: string; readonly x: number; readonly z: number; readonly yaw: number; /** For the map, and for whoever is sent there. */ readonly r: number; readonly power: number;
   /** And the ground there is beaten earth and ash. */ readonly worn?: true;
@@ -37,8 +37,8 @@ export const HAUNTS: readonly Haunt[] = [
       ['spike_wall', -13, 47, 0.15], ['spike_wall', 15, 46, -0.15], ['spike_wall', -38, 33, 0.7], ['spike_wall', 41, 29, -0.8], ['vhar_post', 1, 50], ['host_slag', -44, 4],
     ],
     foes: [
-      { enemy: 'feller', doing: 'chop', by: BLOCKS, at: [[7.6, 10.2], [-8.4, 19.4], [20.4, -3.6], [-26.4, -6.4], [32.4, -13.6], [-39.4, 15.4], [37.4, 17.4], [-21.4, 31.4], [23.4, 32.4], [-45.2, -15.4]] },
-      { enemy: 'hauler', roam: 7, at: [[0, 14], [-24, 13], [23, 6], [10, 40], [-6, 36], [38, 2]] },
+      { enemy: 'feller', doing: 'chop', by: BLOCKS, at: [[7.6, 10.2], [-8.4, 19.4], [-26.4, -6.4], [32.4, -13.6], [37.4, 17.4], [-21.4, 31.4], [-45.2, -15.4]] },
+      { enemy: 'hauler', roam: 7, at: [[0, 14], [-24, 13], [23, 6], [10, 40], [38, 2]] },
       { enemy: 'barker', roam: 2, at: [[-34, -10], [42, -20], [-12, 6], [30, 20]] },
       { enemy: 'yard_hound', doing: 'sleep', at: [[-32, -30], [27, -34], [12, 21], [-48, 4], [48, 8]] },
       // Where one looks twice: the two on the wagon, and those before the tents.
@@ -46,6 +46,9 @@ export const HAUNTS: readonly Haunt[] = [
       { enemy: 'feller', pair: true, more: 2, doing: 'sit', by: [[0, 0]], at: [[-10, -27], [-7.5, -28.5]] },
       { enemy: 'barker', pair: true, more: 2, doing: 'warm', by: [[5, -22]], at: [[9, -24.5], [11.5, -26]] },
       { enemy: 'kerf', more: 5, doing: 'watch', by: [[0, 0]], at: [[0, -29.5]], backMs: 240_000 },
+      // Slaves among them: about one in eight at every place of work, elves with the timber and in the fields, dwarves in the pits and at the loads.
+      { enemy: 'elf_feller', doing: 'chop', by: BLOCKS, at: [[20.4, -3.6], [-39.4, 15.4], [23.4, 32.4]] },
+      { enemy: 'dwarf_hauler', roam: 7, at: [[-6, 36]] },
     ],
   },
   {
@@ -56,12 +59,14 @@ export const HAUNTS: readonly Haunt[] = [
       ['host_scaffold', 12, -20, 0.2], ['war_tent', -8, -40, 0.3], ['war_tent', 7, -42, -0.2], ['war_tent', 20, -36, -0.6], ['campfire', 3, -32], ['host_rack', -14, -32, 0.5], ['crates', 14, -30, 0.3], ['barrels', -4, 20, 0.2], ['host_wagon', 6, 24, 0.5], ['vhar_mast', 0, -26], ['vhar_banner', 3.8, -26.6, 0, 1.5], ['vhar_torch', -2.8, -23.8], ['spike_wall', -14, 40, 0.2], ['spike_wall', 12, 40, -0.2], ['vhar_post', 0, 44],
     ],
     foes: [
-      { enemy: 'digger', doing: 'dig', at: [[-19, 2], [20, -8], [16, 17], [-31, -14], [30, -16], [6, 12], [-26, -28], [32, 8]] },
-      { enemy: 'hauler', roam: 8, at: [[-8, 24], [18, 30], [-14, 12], [24, 2]] },
+      { enemy: 'digger', doing: 'dig', at: [[-19, 2], [20, -8], [-31, -14], [30, -16], [6, 12], [-26, -28]] },
+      { enemy: 'hauler', roam: 8, at: [[-8, 24], [18, 30], [24, 2]] },
       { enemy: 'sifter', roam: 2, at: [[-34, 2], [36, -6], [0, 36], [-16, -18]] },
       { enemy: 'digger', pair: true, doing: 'dig', at: [[-3, -12.5], [4, -12.5]] },
       { enemy: 'hauler', pair: true, more: 2, doing: 'sit', by: [[3, -32]], at: [[-1, -33.5], [0.5, -35.5]] },
       { enemy: 'old_seam', more: 4, doing: 'watch', by: [[0, -6]], at: [[9, -36]], backMs: 240_000 },
+      { enemy: 'dwarf_digger', doing: 'dig', at: [[16, 17], [32, 8]] },
+      { enemy: 'dwarf_hauler', roam: 8, at: [[-14, 12]] },
     ],
   },
   {
@@ -103,11 +108,12 @@ export const HAUNTS: readonly Haunt[] = [
       ['host_wagon', 6, 30, 0.6], ['host_wagon', -36, -6, 1.7], ['campfire', 0, -20], ['war_tent', -9, -34, 0.3], ['war_tent', 5, -37, -0.1], ['war_tent', 18, -32, -0.6], ['crates', -18, -28, 0.4], ['barrels', 13, -24, 0.1], ['vhar_mast', 0, -27], ['vhar_banner', 3.8, -27.6, 0, 1.5], ['vhar_torch', -2.8, -24.8], ['vhar_post', -2, 46], ['spike_wall', 14, 43, -0.2], ['spike_wall', -17, 43, 0.2],
     ],
     foes: [
-      { enemy: 'gleaner', roam: 4, at: [[-19, 22], [-6, 22], [8, 22], [20, 22], [-32, 8], [-19, 7], [19, 7], [33, 6], [-32, -10], [32, -12], [0, 6]] },
+      { enemy: 'gleaner', roam: 4, at: [[-19, 22], [-6, 22], [8, 22], [20, 22], [-32, 8], [-19, 7], [19, 7], [33, 6], [32, -12]] },
       { enemy: 'row_caller', roam: 2, at: [[-9, 11], [12, 10], [-20, -6], [18, -7], [0, 36]] },
       { enemy: 'gleaner', pair: true, more: 1, doing: 'talk', at: [[2, 27.5], [4.5, 26.5]] },
       { enemy: 'gleaner', pair: true, more: 2, doing: 'sit', by: [[0, -20]], at: [[-3, -22.5], [3, -23]] },
       { enemy: 'mother_tow', more: 4, doing: 'warm', by: [[0, -20]], at: [[0, -31]], backMs: 240_000 },
+      { enemy: 'elf_gleaner', roam: 4, at: [[-32, -10], [0, 6]] },
     ],
   },
   {
@@ -163,7 +169,8 @@ export const HAUNTS: readonly Haunt[] = [
       ['spike_wall', -13, 27, 0.2], ['spike_wall', 14, 27, -0.2], ['vhar_post', 0, 31], ['vhar_fence', -28, 4, 1.4], ['vhar_fence', 28, 2, 1.7],
     ],
     foes: [
-      { enemy: 'gleaner', roam: 5, at: [[-13, 21], [4, 21], [16, 20], [-25, 2], [25, 0], [8, 8]] },
+      { enemy: 'gleaner', roam: 5, at: [[-13, 21], [4, 21], [16, 20], [-25, 2], [8, 8]] },
+      { enemy: 'elf_gleaner', roam: 5, at: [[25, 0]] },
       { enemy: 'row_caller', roam: 2, at: [[-14, 3], [14, -14]] },
       { enemy: 'yard_hound', doing: 'sleep', at: [[-22, 15], [25, 13]] },
       { enemy: 'hauler', pair: true, more: 2, doing: 'sit', by: [[0, -18]], at: [[-3, -20.5], [3, -20.5]] },
@@ -176,7 +183,8 @@ export const HAUNTS: readonly Haunt[] = [
       ['campfire', 0, -6], ['crates', -8, 3, 0.4], ['barrels', -5.5, 5], ['crates', 9, 2, 0.1], ['sack_heap', 6, 6, 0.9], ['fish_rack', -14, 1, 1.2], ['host_wagon', 5, -13, 1.2], ['war_tent', -12, -26, 0.4], ['war_tent', 2, -29, 0], ['vhar_mast', 0, -20], ['vhar_banner', 3.8, -20.6, 0, 1.5], ['vhar_torch', -2.8, -17.8], ['vhar_post', 14, -26],
     ],
     foes: [
-      { enemy: 'hauler', roam: 5, at: [[-12, 13], [6, 12], [17, 12], [-19, 3], [21, 1]] },
+      { enemy: 'hauler', roam: 5, at: [[-12, 13], [6, 12], [17, 12], [21, 1]] },
+      { enemy: 'dwarf_hauler', roam: 5, at: [[-19, 3]] },
       { enemy: 'barker', roam: 2, at: [[-3, 14], [24, -9], [-24, -8]] },
       { enemy: 'hauler', pair: true, more: 1, doing: 'warm', by: [[0, -6]], at: [[-3, -8], [3, -8]] },
       { enemy: 'yard_hound', doing: 'sleep', at: [[12, -20], [-13, -14]] },
@@ -191,8 +199,8 @@ export const HAUNTS: readonly Haunt[] = [
       ['spike_wall', -16, 32, 0.2], ['spike_wall', 17, 32, -0.2], ['spike_wall', -31, 20, 0.8], ['spike_wall', 32, 19, -0.8], ['vhar_post', 0, 37],
     ],
     foes: [
-      { enemy: 'spear', pair: true, at: [[-15, 17], [-13, 19.5], [-17, 19.5]] },
-      { enemy: 'axe', pair: true, at: [[14, 17], [16.5, 19], [12.5, 19.5]] },
+      { enemy: 'spear', last: 'elf_spear', pair: true, at: [[-15, 17], [-13, 19.5], [-17, 19.5]] },
+      { enemy: 'axe', last: 'dwarf_axe', pair: true, at: [[14, 17], [16.5, 19], [12.5, 19.5]] },
       { enemy: 'spear', pair: true, at: [[-22, -2], [-20, 0.5], [-24, 0.5]] },
       { enemy: 'slinger', pair: true, at: [[21, -2], [23.5, 0.5], [19, 0.5]] },
       { enemy: 'shield', pair: true, more: 2, at: [[-2.5, 4], [2.5, 4]] },

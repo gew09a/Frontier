@@ -21,7 +21,7 @@ type Stock = `${EnemyId}` | `${EnemyId}|${string}`;
 const HOST = 'host:';
 
 /** Of the second world: soldiers, by how many there are of each, in the colours of the land one is in and with more or less on. */
-const SOLDIERS: readonly EnemyId[] = ['front:spear', 'front:axe', 'front:slinger', 'front:hound', 'front:singer', 'front:militia', 'front:caller', 'front:hand', 'front:breaker', 'front:shield', 'front:elder', 'front:dog'] as EnemyId[];
+const SOLDIERS: readonly EnemyId[] = ['front:spear', 'front:axe', 'front:slinger', 'front:hound', 'front:singer', 'front:militia', 'front:caller', 'front:hand', 'front:breaker', 'front:shield', 'front:elder', 'front:dog', 'front:elf_spear', 'front:dwarf_axe', 'front:elf_sling', 'front:dwarf_spear'] as EnemyId[];
 function soldiersAt(x: number, z: number): Stock[] {
   const land = landOf(FRONT_PLAN.nodes.reduce((a, b) => (Math.hypot(a.x - x, a.z - z) <= Math.hypot(b.x - x, b.z - z) ? a : b)).id);
   return [...new Set([1, 0, 2].flatMap((much) => SOLDIERS.map((k): Stock => `${k}|${wornBy(FRONT_PLAN, land, k, much).kit}`)))];
