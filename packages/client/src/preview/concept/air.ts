@@ -57,6 +57,8 @@ void main() {
   const lay = (order: readonly number[]): void => { order.forEach((i, k) => { const q = list[i]!; at.set([q.x, q.y, q.z, (i * 0.377) % 1], k * 4); size.set([q.w, q.h, q.dense ?? 0.8], k * 3); }); A.needsUpdate = Z.needsUpdate = true; }; lay(list.map((_, i) => i));
   mesh.onBeforeRender = (_r, _s, cam) => { mesh.worldToLocal(eye.setFromMatrixPosition(cam.matrixWorld)); lay(list.map((q, i) => [i, (q.x - eye.x) ** 2 + (q.y - eye.y) ** 2 + (q.z - eye.z) ** 2] as const).sort((a, b) => b[1] - a[1]).map((q) => q[0])); }; return mesh;
 }
+/** Smoke of tar and fat, black against a low sun. */
+export const black = (l: readonly Puff[], fade = 25): THREE.Mesh => clouds(l, { fade, lit: '#75503f', under: '#211a1a' });
 /** One cloud out of many puffs, broad and flat below. */
 export function bank(x: number, y: number, z: number, w: number, h: number, seed: number, n = 9, dense = 0.75): Puff[] { const r = dice(seed * 77 + 5), out: Puff[] = []; for (let i = 0; i < n; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * w, k = 1 - (d / w) * 0.6, s = w * (0.32 + 0.3 * r()) * k; out.push({ x: x + Math.sin(a) * d, y: y + (r() - 0.25) * h * k, z: z + Math.cos(a) * d * 0.6, w: s * 1.5, h: Math.max(h * 0.6, s * 0.62), dense: dense * (0.6 + 0.4 * r()) }); } return out; }
 
