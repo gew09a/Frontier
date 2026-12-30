@@ -95,4 +95,4 @@ export function bolt(from: P3, to: P3, thick: number, seed: number, c = '#dfe6ff
   out.push(halos(main.map((p) => ({ at: p, r: thick * 34, k: 0.10 })), '#9db4ff')); return out;
 }
 /** Many of a shape, a few looks of it, on places. */
-export const spread = (shapes: readonly THREE.BufferGeometry[], spots: readonly Spot[], shadow = true): THREE.Object3D[] => shapes.map((g, i) => many(g, spots.filter((_, k) => k % shapes.length === i), { shadow }));
+export const spread = (shapes: readonly THREE.BufferGeometry[], spots: readonly Spot[], shadow = true): THREE.Object3D[] => shapes.map((g, i) => { const m = many(g, spots.filter((_, k) => k % shapes.length === i), { shadow }); m.userData.dry = !shadow; return m; });
