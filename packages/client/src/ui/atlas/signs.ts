@@ -1,5 +1,5 @@
-import { ENEMIES, PEOPLE, trueX, type PersonId } from '@frontier/shared';
-import { FRONT_PLAN, HALLS, HAUNTS, PLACES, PLACE_SIZE, FOR_SO_MANY, EXITS, greatId, nodeOf, picketName, placeOf, siegeSpot, theDelves, troubleBoard, troubleSpot, type NodeDef } from '@frontier/shared/frontline';
+import { ENEMIES, PEOPLE, meantFor, trueX, type PersonId } from '@frontier/shared';
+import { FRONT_PLAN, HALLS, HAUNTS, PLACES, PLACE_SIZE, FOR_SO_MANY, EXITS, greatId, lifeNow, nodeOf, picketName, placeOf, siegeSpot, theDelves, troubleBoard, troubleSpot, type NodeDef } from '@frontier/shared/frontline';
 import type { ClientState, FrontView } from '../../contracts.ts';
 import { div } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
@@ -53,8 +53,8 @@ export function outpostSigns(f: FrontView): Sign[] {
 export function wildSigns(ui: Ui): Sign[] {
   const { state } = ui.g, now = performance.now();
   return [
-    ...HAUNTS.map((q): Sign => ({ key: q.id, x: q.x, z: q.z, look: 'is-foes', svg: glyph('fight'), size: 17, from: 1, name: q.name, named: 1, rank: 40, tip: said(q.name, q.blurb, 'For 1 player') })),
-    ...HALLS.map((q): Sign => { const w = state.halls.list.find((o) => o.id === q.id), b = w && boardNow(state.halls, w, now); return { key: q.id, x: q.at.x, z: q.at.z, look: 'is-hall', svg: glyph('hall'), size: 21, from: 1, name: q.name, named: 1, rank: 50, tip: said(q.name, b?.line ?? 'A dungeon.') }; }),
+    ...HAUNTS.map((q): Sign => ({ key: q.id, x: q.x, z: q.z, look: 'is-foes', svg: glyph('fight'), size: 17, from: 1, name: q.name, named: 1, rank: 40, tip: said(q.name, q.blurb, `Power ${q.power}`) })),
+    ...HALLS.map((q): Sign => { const w = state.halls.list.find((o) => o.id === q.id), b = w && boardNow(state.halls, w, now); return { key: q.id, x: q.at.x, z: q.at.z, look: 'is-hall', svg: glyph('hall'), size: 21, from: 1, name: q.name, named: 1, rank: 50, tip: said(q.name, b ? `${b.line}.` : 'A dungeon.', w ? meantFor(q.lives[lifeNow(w)]) : '') }; }),
     ...theDelves().map((q, i): Sign => ({ key: `cave ${i}`, x: q.plan.mouths[0]!.x, z: q.plan.mouths[0]!.z, look: 'is-cave', svg: glyph('cave'), size: 17, from: 2, name: q.kind.name, named: 2, rank: 30, tip: said(q.kind.name, `Cave ${FOR_SO_MANY[q.people]}.`) })),
     ...(state.ownCamp ? [{ key: 'camp', x: state.ownCamp.x, z: state.ownCamp.z, look: 'is-mine', svg: glyph('camp'), size: 19, from: 1, name: 'Your camp', rank: 45 } satisfies Sign] : []),
   ];

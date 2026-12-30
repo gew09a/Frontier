@@ -7,7 +7,7 @@ import { HOME_ZONE } from './words.ts';
 
 /** Everything on the map that is a line or an area, drawn anew whenever one looks from somewhere else: so a road is as sharp from near as from afar. Metres in, px out. */
 export interface Area { readonly x: number; readonly z: number; readonly r: number; readonly look: 'quest' | 'followed' | 'foes' }
-/** The front as it runs, and on which side of every run ours are: 1 to its left, -1 to its right. */
+/** Their line as it runs, and on which side of every run the ground before it lies: 1 to its left, -1 to its right. */
 export interface Front { readonly runs: readonly { readonly points: Run; readonly ours: 1 | -1 }[] }
 export interface Scene { readonly step: Step; readonly front: Front; readonly areas: readonly Area[]; readonly hover: string | null; readonly continent: Continent | null; /** Houses where people live, metres: only from near. */ readonly houses: readonly Path2D[]; /** Another word whenever names have to be set anew; and whether anything lies there already: signs and their names come first. */ readonly set: string; readonly free: (x: number, y: number, w: number, h: number) => boolean }
 
@@ -18,12 +18,15 @@ export function smooth(run: Run, by = 5): Run {
   if (run.length < 5) return run;
   return run.map((p, i) => { const k = Math.min(by, i, run.length - 1 - i); if (!k) return p; let x = 0, z = 0; for (let j = i - k; j <= i + k; j++) { x += run[j]![0]; z += run[j]![1]; } return [x / (2 * k + 1), z / (2 * k + 1)] as const; });
 }
-/** Which side of each run is ours: asked a little to both sides of it, all the way along. */
-export function frontOf(runs: readonly Run[], isOurs: (node: number) => boolean): Front {
+/**
+ * Which side of each run lies before their line: asked a little to both sides of it, all the way along. `before` is the rule of the war (`outside`), not who holds a place:
+ * on the first day what lies next to the portal is theirs and before the line all the same.
+ */
+export function frontOf(runs: readonly Run[], before: (node: number) => boolean): Front {
   const g = groundsFor(FRONT_PLAN), at = (x: number, z: number): number => { const c = Math.round((x - g.x0) / g.step), r = Math.round((z - g.z0) / g.step); return c < 0 || r < 0 || c >= g.n || r >= g.n ? -1 : g.owner[r * g.n + c]!; };
   return { runs: runs.map((run) => {
     const points = smooth(run); let left = 0;
-    for (let i = 1; i < points.length; i += 3) { const [ax, az] = points[i - 1]!, [bx, bz] = points[i]!, l = Math.hypot(bx - ax, bz - az) || 1, nx = ((bz - az) / l) * 40, nz = (-(bx - ax) / l) * 40, a = at(ax + nx, az + nz), b = at(ax - nx, az - nz); left += (a >= 0 && isOurs(a) ? 1 : 0) - (b >= 0 && isOurs(b) ? 1 : 0); }
+    for (let i = 1; i < points.length; i += 3) { const [ax, az] = points[i - 1]!, [bx, bz] = points[i]!, l = Math.hypot(bx - ax, bz - az) || 1, nx = ((bz - az) / l) * 40, nz = (-(bx - ax) / l) * 40, a = at(ax + nx, az + nz), b = at(ax - nx, az - nz); left += (a >= 0 && before(a) ? 1 : 0) - (b >= 0 && before(b) ? 1 : 0); }
     return { points, ours: left >= 0 ? 1 : -1 } as const;
   }) };
 }
