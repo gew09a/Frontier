@@ -185,4 +185,22 @@ describe('a batch that knows where its things are', () => {
       const [, c] = pair(4); c.setMatrixAt(c.addInstance(1), new THREE.Matrix4()); from(500); expect(parts(c).full).toEqual([0, 1]); from(0);
     });
   });
+  describe('with a third shape, plainer still', () => {
+    const [NEAR, MID, LAST] = [SHAPES[1]!, SHAPES[2]!, SHAPES[0]!].map((g) => g.index!.count), ONE = 30, TWO = 75, HIDE = 200;
+    const tree = (): QuickBatch => { const [, b] = pair(4); b.setMatrixAt(b.addInstance(0), new THREE.Matrix4()); b.setRange(0, 1, 2, ONE, HIDE, false, -Infinity, 0, TWO); return b; };
+    const shown = (b: QuickBatch): number[] => { eye.position.set(0, 4, 20); eye.lookAt(0, 1, 0); eye.updateMatrixWorld(true); const { picture } = frame(b); return (picture ?? []).map((q) => q[1]!).sort((x, y) => x - y); };
+    const at = (d: number): void => { Object.assign(sight, { x: d, y: 0, z: 0 }); };
+    it('shows each at its distance to whoever arrives there', () => {
+      sight.covered = false; for (const [d, n] of [[10, NEAR], [28, NEAR], [35, MID], [52, MID], [70, MID], [80, LAST], [150, LAST]] as const) { const b = tree(); at(d); sight.now += 5; if (d !== 28 && d !== 70) expect(shown(b), `${d} m`).toEqual([n]); }
+    });
+    it('goes from one to the next and back, never two steps at once and never without any', () => {
+      sight.covered = false; const b = tree(), seen: string[] = []; const step = (d: number, secs: number): void => { at(d); sight.now += secs; const l = shown(b); expect(l.length, `${d} m`).toBeGreaterThan(0); expect(l.includes(NEAR!) && l.includes(LAST!), `${d} m`).toBe(false); const w = l.join(); if (seen.at(-1) !== w) seen.push(w); };
+      const pair_ = (x: number, y: number): string => [x, y].sort((p, q) => p - q).join();
+      for (let d = 5; d < 120; d += 0.18) step(d, 0.18 / 10.6); expect(seen).toEqual([`${NEAR}`, pair_(NEAR!, MID!), `${MID}`, pair_(MID!, LAST!), `${LAST}`]);
+      seen.length = 0; for (let d = 120; d > 5; d -= 0.18) step(d, 0.18 / 10.6); expect(seen).toEqual([`${LAST}`, pair_(MID!, LAST!), `${MID}`, pair_(NEAR!, MID!), `${NEAR}`]);
+      // On a griffon, faster than one change takes: it still ends with the right one.
+      for (let d = 5; d < 150; d += 1.2) step(d, 1.2 / 70); for (let i = 0; i < 40; i++) step(150 + i * 0.01, 0.1); expect(shown(b)).toEqual([LAST]);
+    });
+    it('throws the shadow of the shape that belongs to the distance', () => { sight.covered = false; const b = tree(); at(90); sight.now += 5; frame(b); const f = frame(b); if (f.shadow) expect(f.shadow.map((q) => q[1])).toEqual([LAST]); });
+  });
 });

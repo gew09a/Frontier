@@ -5,7 +5,7 @@ import { lend, person, suit, type Clothes } from './person.ts';
 import { sexOf } from './names.ts';
 import { hero, PLAYERS } from './players.ts';
 import type { Part, Role } from './role.ts';
-import { ARMS, SKIN, soldier, TOWN, townsman, trade, type Make } from './town.ts';
+import { ARMS, CUTS, SKIN, soldier, TOWN, townsman, trade, type Make } from './town.ts';
 
 /** Those who came with the Host: one piece from head to foot. Theirs is `holds`, or what they were delivered with; `null`: nothing. */
 const vhar = (id: string, height: number, tint?: CharacterDesc['tint'], holds?: readonly string[] | null): Role => ({ worn: holds === undefined ? [id] : [`${id}@bare`, ...lend(holds ?? [])], height, rim: '#ffe2bd', rimStrength: 0.6, muzzle: { bone: 'handR', at: [0, 0, 0.7] }, ...(tint ? { tint } : {}) });
@@ -48,7 +48,7 @@ export function personFor(body: string, desc: Pick<CharacterDesc, 'kind' | 'gear
   const lent = LENT[body]; if (!lent) return null;
   // One in three of them is a woman, and not all of them have the same hair; but everybody who goes by this name looks alike, or there would be no end of bodies.
   const h = hashString(def), woman = h % 3 === 0 && !outlaw;
-  return part(`${def}/${body}`, () => person({ body: woman ? 'human_f' : 'human_m', beard: !woman && h % 2 ? 'beard_full' : null, clothes: lent[0], holds: lent[1], colours: { cloth: tint?.[0] ?? lent[2], hair: ['#3b2a22', '#6d3d22', '#262026', '#8d8780'][(h >> 3) % 4]!, skin: SKIN[woman ? 'human_f' : 'human_m'][(h >> 5) % 6]! } }, { rim: '#ffd9c0', rimStrength: 0.5 }));
+  return part(`${def}/${body}`, () => person({ body: woman ? 'human_f' : 'human_m', hair: CUTS[woman ? 'human_f' : 'human_m'][(h >> 7) % 7]!, beard: !woman && h % 2 ? 'beard_full' : null, clothes: lent[0], holds: lent[1], colours: { cloth: tint?.[0] ?? lent[2], hair: ['#3b2a22', '#6d3d22', '#262026', '#8d8780'][(h >> 3) % 4]!, skin: SKIN[woman ? 'human_f' : 'human_m'][(h >> 5) % 6]! } }, { rim: '#ffd9c0', rimStrength: 0.5 }));
 }
 /** For a look at them one by one (preview/art-mode.ts). */
 export const PEOPLE = (): Readonly<Record<string, Role>> => ({ ...Object.fromEntries(Object.entries(TOWN).flatMap(([k, t]) => [[k, townsman(t, 0)], ...t.cuts.map((_, i) => [`${k}_${i}`, townsman(t, i, undefined, false, i)] as const)] as const)), ...Object.fromEntries(Object.keys(ARMS).flatMap((k) => [0, 1, 2].map((n) => [`ours_${k}_${n}`, soldier(k, n, n, null)!]))), bare: person({ body: 'human_m' }), bare_f: person({ body: 'human_f' }) });

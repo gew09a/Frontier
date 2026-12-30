@@ -23,6 +23,34 @@ export function bc1({ w, h, d }: Page): Uint8Array<ArrayBuffer> {
   }
   return out;
 }
+/** Half as wide, of a picture with holes in it: what shows through a hole has no say in the colour beside it. */
+export const halfCut = ({ w, h, d }: Page): Page => {
+  const W = Math.max(4, w >> 1), H = Math.max(4, h >> 1), o = new Uint8Array(W * H * 4); if (w < 8 || h < 8) return { w: W, h: H, d: o };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const a = (y * 2 * w + x * 2) * 4, i = (y * W + x) * 4; let r = 0, g = 0, b = 0, all = 0;
+    for (const q of [a, a + 4, a + w * 4, a + w * 4 + 4]) { const k = d[q + 3]!; r += d[q]! ** 2 * k; g += d[q + 1]! ** 2 * k; b += d[q + 2]! ** 2 * k; all += k; }
+    if (all > 0) { o[i] = Math.sqrt(r / all); o[i + 1] = Math.sqrt(g / all); o[i + 2] = Math.sqrt(b / all); } o[i + 3] = (all + 2) >> 2;
+  }
+  return { w: W, h: H, d: o };
+};
+/** How much of it is there, 0..1, and from which alpha on a smaller copy has to count as there so that it keeps as much: otherwise a tree loses its leaves with every step away from it. */
+export const kept = ({ d }: Page, from = 128): number => { let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]! >= from) n++; return n / (d.length / 4); };
+export function cutAt(p: Page, share: number): number { const n = new Uint32Array(257); for (let i = 3; i < p.d.length; i += 4) n[p.d[i]!]!++; const want = share * (p.d.length / 4); let sum = 0, best = 128, off = Infinity; for (let a = 255; a > 0; a--) { sum += n[a]!; const e = Math.abs(sum - want); if (e < off) { off = e; best = a; } } return best; }
+/** The same 4 bits a point with holes: a block that has one keeps three colours, and the fourth is nothing (and black: whoever reads between two points divides by how much of it is there). */
+export function bc1cut(p: Page, from: number): Uint8Array<ArrayBuffer> {
+  const { w, h, d } = p, out = bc1(p), v = new DataView(out.buffer), one = new Uint8Array(64); let at = 0;
+  for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4, at += 8) {
+    let holes = 0, first = -1; for (let n = 0; n < 16; n++) { const o = ((y + (n >> 2)) * w + x + (n & 3)) * 4; if (d[o + 3]! < from) holes |= 1 << n; else if (first < 0) first = o; }
+    if (holes === 0) continue; if (first < 0) { v.setUint32(at, 0, true); v.setUint32(at + 4, 0xffffffff, true); continue; }
+    // Holes are filled with a colour that is there, so that the line through the colours is that of the leaves alone.
+    for (let n = 0; n < 16; n++) { const o = holes & (1 << n) ? first : ((y + (n >> 2)) * w + x + (n & 3)) * 4; for (let c = 0; c < 4; c++) one[n * 4 + c] = d[o + c]!; }
+    const b = new DataView(bc1({ w: 4, h: 4, d: one }).buffer), hi = b.getUint16(0, true), lo = b.getUint16(2, true), was = b.getUint32(4, true); let bits = 0;
+    // Three colours is what the card reads when the smaller number comes first.
+    for (let n = 15; n >= 0; n--) { const k = (was >>> (n * 2)) & 3; bits = (bits << 2) | (holes & (1 << n) ? 3 : hi === lo ? 0 : k === 0 ? 1 : k === 1 ? 0 : 2); }
+    v.setUint16(at, Math.min(hi, lo), true); v.setUint16(at + 2, Math.max(hi, lo), true); v.setUint32(at + 4, bits >>> 0, true);
+  }
+  return out;
+}
 /** 8 bits a point, two numbers that have nothing to do with each other. */
 export const bc5 = (p: Page): Uint8Array<ArrayBuffer> => ramps(p, [0, 1], 16, [0, 8]);
 /** 8 bits a point, three colours and a fourth of its own. */

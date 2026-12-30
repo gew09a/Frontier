@@ -1,4 +1,5 @@
 import { BIOME_GROWTH, CELL_M, FARMED, FOLD_M, copseAt, foldOf, groveAt, growthAfar, growthDef, growthOf, newBiomeMix, openedAt, standsFirm, wallBy, type BiomeGrowth, type BiomeId, type Land, type ScatterKind, type ScatterProp } from '@frontier/shared';
+import { formOf } from '../kit/grown/table.ts';
 
 /**
  * Which cards stand where: squares of single trees near the player, squares of groves further out, as
@@ -68,7 +69,7 @@ export function* plantNear(land: PlantLand, trees: TreesOf, i: number, j: number
     for (const p of trees(i * per + a, j * per + b)) {
       const from = cardFrom(p);
       if (!from || out.count >= NEAR_ROOM) continue;
-      const variant = p.seed % LOOKS, key = `${p.kind}:${variant}`;
+      const variant = formOf(p.kind, p.s, p.seed, p.seed % LOOKS), key = `${p.kind}:${variant}`;
       let s = known.get(key);
       if (s === undefined) { s = out.subjects.push({ kind: p.kind, variant }) - 1; known.set(key, s); }
       put(out, p.x, heightFor(land, p.x, p.z) - 0.12, p.z, p.s, p.h, s, p.seed & 255, 176 + ((p.seed >> 8) % 48), from);

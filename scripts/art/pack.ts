@@ -23,8 +23,9 @@ import { farthest, jointsOf, moved, readMesh, readSkeleton, share, stringOf, thi
 import { readGlb, type Glb } from './glb.ts';
 import { readManifest, type Entry } from './manifest.ts';
 import { groundSpeed } from './soles.ts';
+import { packLand } from './world.ts';
 
-/** Bodies nobody in the game has. Each of them has clothes of its own, 4.5 MB of them. `--without none` takes them all along. */
+/** Bodies nobody in the game has. Each of them has clothes of its own, 4.5 MB of them. `--without none` takes them all along; `land` among them leaves out trees and rocks. */
 const NOBODY = ['orc_f', 'goblin_m'];
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..'), args = process.argv.slice(2), option = (name: string): string | undefined => { const i = args.indexOf(`--${name}`); return i < 0 ? undefined : args.splice(i, 2)[1] ?? ''; };
 const to = option('out'), without = new Set((option('without') ?? NOBODY.join()).split(','));
@@ -32,7 +33,7 @@ const out = resolve(to ?? join(root, 'packages', 'client', 'public', 'assets', '
 if (!existsSync(join(art, 'manifest.json'))) { console.error(`[art] no delivery in ${art}: there is no manifest.json. Say where it is: npm run art -- <folder>`); process.exit(1); }
 
 const openGlb = (path: string): Glb => readGlb(readFileSync(path), path);
-const { ready: all, waiting, refused } = readManifest(JSON.parse(readFileSync(join(art, 'manifest.json'), 'utf8')) as unknown), ready = all.filter((e) => !without.has(whose(e) ?? '')), notes: string[] = [];
+const { ready: all, props: stand, waiting, refused } = readManifest(JSON.parse(readFileSync(join(art, 'manifest.json'), 'utf8')) as unknown), ready = all.filter((e) => !without.has(whose(e) ?? '')), props = without.has('land') ? [] : stand, notes: string[] = [];
 const index: ArtIndex = { v: ART_VERSION, skeletons: {}, moves: {}, skins: {}, pieces: {} }, work = mkdtempSync(join(tmpdir(), 'frontier-art-')), files = new Map<string, string>();
 /** The body a thing was made for, or whose it is; a creature by its own name. Null: anybody's. */
 function whose(e: Entry): string | null { return e.kind === 'weapon' || e.kind === 'animation' ? null : e.fits[0] ?? e.body ?? e.files[0]!.split('/').at(-2) ?? null; }
@@ -162,6 +163,15 @@ for (const j of jobs.values()) {
   const need = [s.base, ...(s.maps ? [s.maps] : [])]; for (const f of need) files.set(f, f);
   if (!need.every((f) => old.includes(f))) fresh.push({ ...j.job, outBase: join(work, s.base), ...(s.maps ? { outMaps: join(work, s.maps) } : {}) });
 }
+// What stands in the land wears sheets that whole families share.
+const land = packLand((f) => readFileSync(join(art, f)), props, { job(id, { cut, size, ...of }) {
+  const from = Object.fromEntries(Object.entries(of).map(([k, f]) => [k, join(art, f)])) as typeof of;
+  const key = print(Buffer.concat([Buffer.from(`${PICTURES} ${size} ${cut ? 'cut' : ''}`), ...Object.values(from).map((f) => readFileSync(f))])), base = `land_${id}-${key}.webp`, maps = from.normal || from.mask ? `land_${id}.maps-${key}.webp` : null, need = [base, ...(maps ? [maps] : [])];
+  for (const f of need) files.set(f, f);
+  if (!need.every((f) => old.includes(f))) fresh.push({ ...from, size, cut, outBase: join(work, base), ...(maps ? { outMaps: join(work, maps) } : {}) });
+  return { base, maps };
+} }, (name, b) => put(name, 'pack', gzipSync(b, { level: 9 })), (why) => { refused.push(why); }), stands = Object.keys(land.models).length;
+if (stands > 0) index.land = land;
 if (fresh.length > 0) {
   const lines = fresh.map((j) => JSON.stringify(j)).join('\n'), run = ['python3', 'python', 'py'].map((p) => ({ p, r: spawnSync(p, [join(root, 'scripts', 'art', 'pictures.py')], { input: lines, encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 26 }) })).find((x) => x.r.error === undefined && !/was not found/.test(x.r.stderr));
   if (!run || run.r.status !== 0) { console.error(`[art] the pictures need Python with Pillow (python -m pip install pillow). ${run?.r.stderr.trim().split('\n').at(-1) ?? 'There is no Python.'}`); rmSync(work, { recursive: true, force: true }); process.exit(1); }
@@ -179,4 +189,5 @@ for (const n of new Set(notes)) console.log(`[art] note: ${n}`);
 for (const r of refused) console.log(`[art] left out: ${r}`);
 const bytes = [...files.keys(), list].reduce((a, f) => a + readFileSync(join(out, f)).length, 0);
 console.log(`[art] ${Object.keys(index.pieces).length} models, ${Object.values(index.moves).reduce((a, c) => a + Object.keys(c.clips).length, 0)} clips and ${jobs.size} sets of pictures in ${files.size} files, ${(bytes / 1e6).toFixed(2)} MB; ${waiting} not ready yet. ${out}`);
+if (stands > 0) console.log(`[art] for the land ${stands} models on ${land.sheets.length} sheets, ${props.filter((p) => land.models[p.id] && !p.ready).length} of them still being made: the game shows them with ?land=new only`);
 if (Object.keys(index.pieces).length === 0) process.exitCode = 1;

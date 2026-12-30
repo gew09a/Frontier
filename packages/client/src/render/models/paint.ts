@@ -1,4 +1,4 @@
-import { bc1, bc3, bc5, half, type Page } from '../env/kit/modelled/blocks.ts';
+import { bc1, bc1cut, bc3, bc5, cutAt, half, halfCut, kept, type Page } from '../env/kit/modelled/blocks.ts';
 
 /**
  * Painted pictures as the card wants them: every size it may ask for, from what they are to a few points, so that it never has to make any itself, and
@@ -14,6 +14,8 @@ export interface Order {
   colours: number; others: number;
   /** As blocks the card reads as they are, a sixth of the memory; else as plain points. */
   packed: boolean;
+  /** The colours have holes in them, as leaves have (kit/grown); left out: they have none. */
+  cut?: boolean;
 }
 export interface Painted { base: Uint8Array<ArrayBuffer>[]; dye: Uint8Array<ArrayBuffer>[]; bump: Uint8Array<ArrayBuffer>[] }
 
@@ -31,6 +33,16 @@ async function pointsOf(b: Blob, w: number, h: number): Promise<Uint8ClampedArra
 /** What a packer leaves of black is not quite black. */
 const clean = (v: number): number => (v < 6 ? 0 : v > 249 ? 255 : v);
 const smaller = (p: Page, sizes: number, linear: boolean, write: (p: Page) => Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer>[] => { const out = [write(p)]; while (out.length < sizes) { p = half(p, linear); out.push(write(p)); } return out; };
+/** Leaves: every copy keeps as many of them as the first. What is not there is black, and nothing of it counts. */
+function leaves(p: Page, sizes: number, packed: boolean): Uint8Array<ArrayBuffer>[] {
+  const share = kept(p), out: Uint8Array<ArrayBuffer>[] = [];
+  for (;;) {
+    const from = out.length ? cutAt(p, share) : 128;
+    if (packed) out.push(bc1cut(p, from)); else { const d = new Uint8Array(p.d); for (let i = 0; i < d.length; i += 4) if (d[i + 3]! >= from) d[i + 3] = 255; else d[i] = d[i + 1] = d[i + 2] = d[i + 3] = 0; out.push(d); }
+    if (out.length >= sizes) return out;
+    p = halfCut(p);
+  }
+}
 const plain = ({ d }: Page): Uint8Array<ArrayBuffer> => new Uint8Array(d);
 const two = ({ w, h, d }: Page): Uint8Array<ArrayBuffer> => { const o = new Uint8Array(w * h * 2); for (let i = 0; i < w * h; i++) { o[i * 2] = d[i * 4]!; o[i * 2 + 1] = d[i * 4 + 1]!; } return o; };
 
@@ -38,7 +50,7 @@ function larger(d: Uint8Array, { w, h }: Flat, W: number): Uint8Array { const o 
 
 export async function paint(o: Order): Promise<Painted> {
   const w = o.wide, h = w / 2, flat = o.base instanceof Blob ? null : o.base, dye = flat?.lit ? larger(flat.lit, flat, h) : new Uint8Array(h * h * 4), bump = new Uint8Array(h * h * 4).fill(128);
-  const base = smaller({ w, h: w, d: flat ? larger(flat.d, flat, w) : await pointsOf(o.base as Blob, w, w) }, o.colours, false, o.packed ? bc1 : plain);
+  const page: Page = { w, h: w, d: flat ? larger(flat.d, flat, w) : await pointsOf(o.base as Blob, w, w) }, base = o.cut ? leaves(page, o.colours, o.packed) : smaller(page, o.colours, false, o.packed ? bc1 : plain);
   if (o.maps) {
     const from = await pointsOf(o.maps, h * 3, h * 2), row = h * 3 * 4, low = h * row, one = h * 4;
     for (let y = 0; y < h; y++) for (let x = 0; x < h; x++) {

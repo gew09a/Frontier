@@ -6,6 +6,8 @@ import type { Item } from '../frontier/batch.ts';
 import type { Finesse } from './detail.ts';
 import { createFoundry, type Foundry } from './foundry.ts';
 import { turned, type Lie } from '../lie.ts';
+import { grown } from '../kit/grown/on.ts';
+import { rowOf, theirs } from '../kit/grown/table.ts';
 import { KIT, type KitId } from '../kit/structures.ts';
 import { probe } from '../probe.ts';
 import { QuickBatch } from '../quickBatch.ts';
@@ -39,7 +41,7 @@ export interface Models {
   dispose(): void;
 }
 
-interface Batch { kind: KitId; mesh: QuickBatch | null; near: number[]; far: number[]; room: number; items: Set<Thing>; /** When it was last needed, in refreshes. */ used: number; vertices: number;
+interface Batch { kind: KitId; mesh: QuickBatch | null; near: number[]; far: number[]; /** Of somebody else's models (kit/grown), which come after our own looks: the shape between the two. */ mid: number[]; /** So many looks of ours are in it, and of theirs. */ own: number; theirs: number; room: number; items: Set<Thing>; /** When it was last needed, in refreshes. */ used: number; vertices: number;
   /** Its shapes for far off, as long as that is all there is of it: carved houses (kit/modelled) have thirty times the corners close by, and most stand where nobody ever sees them. */ plain: THREE.BufferGeometry[] | null }
 /** Batches nobody needs are kept until there are more than this many of them, or more vertices than that. */
 const IDLE = 10, MOST_VERTICES = 4_200_000;
@@ -68,7 +70,10 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
     const k = shares[t.sort]; t.told = t.hide; t.carded = t.card;
     // A rock has no card that takes over from it: in Potato, where the shares are small, it would come up at one's feet.
     const alone = PLAIN && t.sort === 'tree' && t.card === -Infinity;
-    t.mesh.setRange(t.id, t.near, t.far, t.lod * k[0], t.hide * (alone ? 0.8 : k[1]), !quiet, t.card);
+    const row = t.variant < 0 ? rowOf(t.kind) : undefined, mid = row ? batches.get(t.kind)!.mid[-1 - t.variant] : undefined;
+    // Theirs change twice, and stand close by with more corners and further off with fewer than ours: a wood of them costs no more.
+    if (row && mid !== undefined) t.mesh.setRange(t.id, t.near, mid, t.lod * k[0] * (row.near ?? 0.5), t.hide * k[1], !quiet, t.card, t.far, t.lod * k[0] * (row.mid ?? 1.35));
+    else t.mesh.setRange(t.id, t.near, t.far, t.lod * k[0], t.hide * (alone ? 0.8 : k[1]), !quiet, t.card);
   };
   const pose: Models['pose'] = (t, stretch, spread, sink, tilt) => {
     if (!t.mesh) return;
@@ -81,19 +86,21 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
     const mesh = b.mesh!;
     // The batch itself says how much room it has: while its successor is put together, `b.room` may already be that one's.
     if (mesh.instanceCount >= mesh.maxInstanceCount) { b.room = Math.ceil(mesh.maxInstanceCount * 1.7) + 16; mesh.setInstanceCount(b.room); }
-    t.near = b.near[t.variant]!; t.far = b.far[t.variant]!; t.mesh = mesh;
+    const at = t.variant < 0 ? b.own - 1 - t.variant : t.variant; t.near = b.near[at]!; t.far = b.far[at]!; t.mesh = mesh;
     t.id = mesh.addInstance(t.far);
     mesh.setColorAt(t.id, C.setScalar(t.shade)); mesh.visible = true;
     pose(t, 1, 1, 0, 0); pick(t);
     if (probe.late && !quiet) { const d = Math.hypot(t.x - sight.x, t.y - sight.y, t.z - sight.z), to = t.hide * shares[t.sort][1]; if (d < to) probe.late(t.sort, d, to, t.x, t.z); }
   };
   /** Shapes on their way: the kinds they belong to, and those of which every shape has come. */
-  const casting = new Set<Batch>(), ready: { b: Batch; near: THREE.BufferGeometry[]; far: THREE.BufferGeometry[] }[] = [];
+  interface Shapes { b: Batch; near: THREE.BufferGeometry[]; far: THREE.BufferGeometry[]; mid: THREE.BufferGeometry[] }
+  const casting = new Set<Batch>(), ready: Shapes[] = [];
   /** How many metres it still is until the nearest of a kind has to be there in full. */
   const until_ = (b: Batch): number => { let best = Infinity; for (const t of b.items) { const d = Math.hypot(t.x - sight.x, t.z - sight.z) - t.lod * shares[t.sort][0]; if (d < best) best = d; } return best; };
   const order = (b: Batch): void => {
-    const n = KIT[b.kind].variants, near: THREE.BufferGeometry[] = [], far: THREE.BufferGeometry[] = b.plain ?? [], which = b.plain ? [0] as const : foundry.carving && until_(b) > AHEAD_M ? [1] as const : [0, 1] as const; let left = n * which.length; casting.add(b);
-    for (let v = 0; v < n; v++) for (const d of which) foundry.cast(b.kind, v, d, (g) => { (d ? far : near)[v] = g; if (--left === 0) { casting.delete(b); ready.push({ b, near, far }); } });
+    const n = b.own + b.theirs, s: Shapes = { b, near: [], far: b.plain ?? [], mid: [] }, which = b.plain ? [0] as const : foundry.carving && until_(b) > AHEAD_M ? [1] as const : [0, 1] as const; let left = n * which.length + (which[0] === 0 ? b.theirs : 0); casting.add(b);
+    const cast = (v: number, d: 0 | 1 | 2, to: THREE.BufferGeometry[], at: number): void => { foundry.cast(b.kind, v < b.own ? v : theirs(v - b.own), d, (g) => { to[at] = g; if (--left === 0) { casting.delete(b); ready.push(s); } }); };
+    for (let v = 0; v < n; v++) { for (const d of which) cast(v, d, d ? s.far : s.near, v); if (v >= b.own && which[0] === 0) cast(v, 2, s.mid, v - b.own); }
   };
   /** Somebody comes nearer to what has only its far shape. Not looked at in every picture, except while he still waits to be let in; `lacking`: so many he already sees too well. */
   let looked = 0, lacking = 0;
@@ -103,20 +110,21 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
   };
   /** How far off the nearest of a kind stands, as a share of how far it is seen: who is missed most is made first, and what he looks at before what lies behind him. */
   const missed = (b: Batch): number => { let best = Infinity; for (const t of b.items) { const d = waitsFor(t.x - sight.x, t.z - sight.z) / (Math.abs(t.hide) || 1); if (d < best) best = d; } return best; };
-  function* make(b: Batch, near: THREE.BufferGeometry[], far: THREE.BufferGeometry[]): Steps<void> {
-    const n = KIT[b.kind].variants, only = near.length === 0, was = b.mesh; let verts = 0, idx = 0;
-    for (const g of [...near, ...far]) { verts += g.getAttribute('position').count; idx += g.index!.count; }
-    b.room = Math.max(24, b.items.size + 16); const nears: number[] = [], fars: number[] = [];
-    const mesh = new QuickBatch(b.room, verts, idx, toonBatchMaterial());
+  function* make({ b, near, far, mid }: Shapes): Steps<void> {
+    const n = b.own + b.theirs, only = near.length === 0, was = b.mesh; let verts = 0, idx = 0;
+    for (const g of [...near, ...mid, ...far]) { verts += g.getAttribute('position').count; idx += g.index!.count; }
+    b.room = Math.max(24, b.items.size + 16); const nears: number[] = [], fars: number[] = [], mids: number[] = [];
+    const mesh = new QuickBatch(b.room, verts, idx, toonBatchMaterial(b.theirs > 0));
     mesh.name = `things-${b.kind}`; mesh.customDepthMaterial = structureDepthMaterial(); mesh.castShadow = mesh.receiveShadow = true;
     yield 0;
     for (const g of near) { nears.push(mesh.addGeometry(g)); g.dispose(); yield 0; }
+    for (const g of mid) { mids.push(mesh.addGeometry(g)); g.dispose(); yield 0; }
     for (const g of far) { fars.push(mesh.addGeometry(g)); if (!only) g.dispose(); yield 0; }
     if (!only) for (let v = 0; v < n; v++) mesh.rougher.set(nears[v]!, fars[v]!);
     // Carved, its corners weigh so much that they need not lie in both memories; until something new comes only the card has to know them.
     mesh.complete(PLAIN || foundry.carving);
     if (was) { was.removeFromParent(); was.dispose(); stats.vertices -= b.vertices; stats.kinds--; }
-    b.near = only ? fars : nears; b.far = fars; b.plain = only ? far : null; b.mesh = mesh; b.vertices = verts; stats.vertices += verts; stats.kinds++;
+    b.near = only ? fars : nears; b.far = fars; b.mid = mids; b.plain = only ? far : null; b.mesh = mesh; b.vertices = verts; stats.vertices += verts; stats.kinds++;
     // Drawn empty it would ask for a shader without the brightness of single things, and nobody ever needs that one again.
     mesh.visible = false;
     object.add(mesh);
@@ -136,8 +144,8 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
     object, items, pose, stats, get waiting() { return job !== null || queue.length > 0 || casting.size > 0 || ready.length > 0 || lacking > 0; },
     add(kind, variant, x, y, z, yaw, sx, sy, sz, lod, hide, shade = 1, lie, leans, sort = kind === 'home_rooms' ? 'room' : hide < SMALL ? 'built' : 'large', card = -Infinity) {
       let b = batches.get(kind);
-      if (!b) { b = { kind, mesh: null, near: [], far: [], room: 0, items: new Set(), used: clock, vertices: 0, plain: null }; batches.set(kind, b); queue.push(b); }
-      const v = variant % KIT[kind].variants, t: Thing = { kind, variant: v, shade, lean: 0, tilt: 0, stiff: false, mesh: null, id: 0, near: 0, far: 0, x, y, z, yaw, sx, sy, sz, gx: lie?.gx ?? 0, gz: lie?.gz ?? 0, lx: leans?.[0] ?? 0, lz: leans?.[1] ?? 0, lod, hide, plume: KIT[kind].plume?.(v) ?? null, key: `${kind}:${v}`, harm: 0, quiet: false, sort, card, told: NaN, carded: NaN };
+      if (!b) { b = { kind, mesh: null, near: [], far: [], mid: [], own: KIT[kind].variants, theirs: grown.on ? rowOf(kind)?.looks.length ?? 0 : 0, room: 0, items: new Set(), used: clock, vertices: 0, plain: null }; batches.set(kind, b); queue.push(b); }
+      const v = variant < 0 && b.theirs > 0 ? theirs((-1 - variant) % b.theirs) : Math.abs(variant) % b.own, t: Thing = { kind, variant: v, shade, lean: 0, tilt: 0, stiff: false, mesh: null, id: 0, near: 0, far: 0, x, y, z, yaw, sx, sy, sz, gx: lie?.gx ?? 0, gz: lie?.gz ?? 0, lx: leans?.[0] ?? 0, lz: leans?.[1] ?? 0, lod, hide, plume: v < 0 ? null : KIT[kind].plume?.(v) ?? null, key: `${kind}:${v}`, harm: 0, quiet: false, sort, card, told: NaN, carded: NaN };
       b.items.add(t); items.add(t); stats.items = items.size;
       if (b.mesh) stand(b, t);
       return t;
@@ -170,13 +178,13 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
         if (!job) {
           const r = ready.shift();
           // What nobody needs any more by the time it is there may go again.
-          if (r && batches.get(r.b.kind) !== r.b) { for (const g of [...r.near, ...r.far]) g.dispose(); continue; }
-          if (r) job = make(r.b, r.near, r.far); else if (!foundry.work(until, waiting) && !ready.length) return false;
+          if (r && batches.get(r.b.kind) !== r.b) { for (const g of [...r.near, ...r.mid, ...r.far]) g.dispose(); continue; }
+          if (r) job = make(r); else if (!foundry.work(until, waiting) && !ready.length) return false;
         }
         if (job?.next().done) job = null;
         if (performance.now() > until) return true;
       }
     },
-    dispose() { object.removeFromParent(); for (const b of [...batches.values()]) drop(b); items.clear(); queue.length = 0; job = null; for (const r of ready.splice(0)) for (const g of [...r.near, ...r.far]) g.dispose(); },
+    dispose() { object.removeFromParent(); for (const b of [...batches.values()]) drop(b); items.clear(); queue.length = 0; job = null; for (const r of ready.splice(0)) for (const g of [...r.near, ...r.mid, ...r.far]) g.dispose(); },
   };
 }

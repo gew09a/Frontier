@@ -51,8 +51,8 @@ const stepOf = (metres: number): number => (metres < 1 ? 0 : Math.min(STEPS - 1,
 const NEAR = Uint8Array.from({ length: 4096 }, (_, i) => stepOf(i / 8));
 /** Over so many metres one shadow gives way to the other. */
 const ROUGH_BAND = 4;
-/** Of every thing with two shapes: which they are, up to where each is seen, when it came, since when something else can stand in for it further out; then which it shows (1 the full one), since when, and when it was last in the picture. */
-const HAS = 9;
+/** Of every thing with two shapes: which they are, up to where each is seen, when it came, since when something else can stand in for it further out; then which it shows (1 the full one), since when, and when it was last in the picture. Of a thing with three shapes also the plainest, where the middle one gives way to it, and which two of the three it is between now. */
+const HAS = 12;
 
 /** While water shows the place upside down: everything in its plain dress, and nothing small. Whoever draws such a picture says so for that long. */
 export const upsideDown = { on: false, /** What has a smaller radius is left out, metres. */ least: 1.6, /** And what is not there at all from where one stands is there as well: for the one look from the side of a light that stands still. */ all: false };
@@ -91,11 +91,11 @@ export class QuickBatch extends THREE.BatchedMesh {
    * comes up instead of being there. `card`: since when its card is there (sight.now); as long as it is not, the thing stays, however far off it is.
    * Cheap if nothing has changed.
    */
-  setRange(id: number, full: number, plain: number, lod: number, hide: number, late = false, card = -Infinity): void {
+  setRange(id: number, full: number, plain: number, lod: number, hide: number, late = false, card = -Infinity, /** A third shape, plainer still, from so many metres on. */ last = -1, lastFrom = 0): void {
     const r = this.ranges, o = id * HAS, fresh = r[o] === -1;
-    if (!fresh && r[o] === full && r[o + 1] === plain && r[o + 2] === lod && r[o + 3] === hide && r[o + 5] === card) return;
-    const other = r[o] !== full || r[o + 1] !== plain;
-    r[o] = full; r[o + 1] = plain; r[o + 2] = lod; r[o + 3] = hide; r[o + 5] = card;
+    if (!fresh && r[o] === full && r[o + 1] === plain && r[o + 2] === lod && r[o + 3] === hide && r[o + 5] === card && r[o + 9] === last && r[o + 10] === lastFrom) return;
+    const other = r[o] !== full || r[o + 1] !== plain || r[o + 9] !== last;
+    r[o] = full; r[o + 1] = plain; r[o + 2] = lod; r[o + 3] = hide; r[o + 5] = card; r[o + 9] = last; r[o + 10] = lastFrom; if (fresh) r[o + 11] = 0;
     if (card !== Infinity) this.busy = Math.max(this.busy, card + COMES_S);
     if (fresh) { r[o + 6] = r[o + 8] = -1; r[o + 7] = -Infinity; r[o + 4] = late ? sight.now : -Infinity; if (late) this.busy = Math.max(this.busy, sight.now + COMES_S); }
     this.ranged = true; if (other) this.note(id); else this.state++;
@@ -121,7 +121,7 @@ export class QuickBatch extends THREE.BatchedMesh {
     if (!info.active || !info.visible) { b[o + 3] = -1; return; }
     const s = this.getBoundingSphereAt(info.geometryIndex, SPHERE)!, full = this.ranges[id * HAS]!;
     // Whichever of its shapes it shows.
-    if (full >= 0) for (const g of [full, this.ranges[id * HAS + 1]!]) if (g !== info.geometryIndex) { const o = this.getBoundingSphereAt(g, OTHER)!; s.union(o); }
+    if (full >= 0) for (const g of [full, this.ranges[id * HAS + 1]!, this.ranges[id * HAS + 9]!]) if (g >= 0 && g !== info.geometryIndex) { const o = this.getBoundingSphereAt(g, OTHER)!; s.union(o); }
     s.applyMatrix4(this.getMatrixAt(id, M)); const t = this.inner._matricesTexture.image.data as unknown as Float32Array, rise = Math.hypot(t[id * 16 + 3]!, t[id * 16 + 11]!);
     // Its foot reaches higher on one side and lower on the other.
     if (rise > 0) s.radius += rise * Math.min(s.radius, 4) * 0.6;
@@ -230,7 +230,7 @@ export class QuickBatch extends THREE.BatchedMesh {
     next: for (let i = 0, l = things.length, o = 0; i < l; i++, o += 4) {
       const r = b[o + 3]!;
       if (r < 0 || (flat && !upsideDown.all && r < upsideDown.least)) continue;
-      const q = i * HAS, full = ranges[q]!; let d = 0;
+      const q = i * HAS; let full = ranges[q]!, d = 0;
       if (full >= 0) {
         // Most of what there is stands too far off: that is the quickest question.
         const p = i * 16, tx = m[p + 12]! - sx, ty = m[p + 13]! - sy, tz = m[p + 14]! - sz, hide = ranges[q + 3]!; d = tx * tx + ty * ty + tz * tz;
@@ -242,9 +242,23 @@ export class QuickBatch extends THREE.BatchedMesh {
       // The last plane is the one before the eye.
       front = P[20]! * x + P[21]! * y + P[22]! * z + P[23]! - r;
       let shape = things[i]!.geometryIndex;
-      if (flat && full >= 0) { put(ranges[q + 1]!, i, 0); continue; }
+      if (flat && full >= 0) { put(ranges[q + 9]! >= 0 ? ranges[q + 9]! : ranges[q + 1]!, i, 0); continue; }
       if (full >= 0) {
-        const plain = ranges[q + 1]!, lod = ranges[q + 2]! * nearer, hide = ranges[q + 3]!, card = ranges[q + 5]!, go = card === -Infinity ? goAway(hide) : toCard(hide), way = giveWay(lod); d = Math.sqrt(d);
+        let plain = ranges[q + 1]!, lod = ranges[q + 2]! * nearer; d = Math.sqrt(d);
+        const last = ranges[q + 9]!;
+        if (last >= 0) {
+          // Three shapes are two pairs with the middle one in both. Half way between the two changes it is the middle one whichever pair one asks, and there it goes over from one to the other: nothing is seen of it.
+          const far = ranges[q + 10]! * nearer; let pair = d < (lod + far) / 2 ? 0 : 1;
+          if (own) {
+            const on = ranges[q + 6]!;
+            if (on < 0 || covered || ranges[q + 8] !== before) ranges[q + 6] = -1;
+            else if (pair !== ranges[q + 11] && on === ranges[q + 11] && now - ranges[q + 7]! >= TURN_S) ranges[q + 6] = pair;
+            else pair = ranges[q + 11]!;
+            ranges[q + 11] = pair;
+          }
+          if (pair) { full = plain; plain = last; lod = far; }
+        }
+        const hide = ranges[q + 3]!, card = ranges[q + 5]!, go = card === -Infinity ? goAway(hide) : toCard(hide), way = giveWay(lod);
         const here = Math.min(1, card === -Infinity ? (hide - d) / go : partOf(modelShare(d, hide, card === Infinity ? -1 : now - card)), (now - ranges[q + 4]!) / COMES_S);
         // How much of it is the full shape: it turns where the distance says so and takes its time over it. What has not been in the picture just now has nobody to hide it from.
         let part = 1; const to = Math.min(lod, hide - go);

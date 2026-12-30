@@ -7,6 +7,7 @@ import { aroundUniforms, patchContact } from './contact.ts';
 import { patchSeeThrough } from '../seeThrough.ts';
 import { SHARE_GLSL } from './share.ts';
 import { KIT_LAYER, KIT_PARS, KIT_WEAR, kitUniforms, MODELS } from './kitPage.ts';
+import { LAND, LAND_HOLES, LAND_LEAF, LAND_PARS, LAND_SIDES, LAND_WEAR, landPages } from './landPage.ts';
 import { BLOOM_LAYER, CARD_LAYER, SURFACE_GLSL, surfaceUniforms, thrift } from './surfaces.ts';
 import { USED_GLSL, USED_LIT_GLSL, ZONE_LIGHT_GLSL, ZONED, zoneUniforms } from './used.ts';
 
@@ -499,7 +500,7 @@ if ( vGlow > 2.5 ) {
 // More than one: glass with the day behind it. When that has gone, it is a dark pane with a candle in it.
 else if ( vGlow > 1.5 ) { glowing = vGlow - 1.0; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.030, 0.045, 0.095 ) + diffuseColor.rgb * 0.10, uDark ); }
 #ifdef SURFACED
-${KIT_WEAR}if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
+${LAND_WEAR}${KIT_WEAR}if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
   if ( vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)} ) {
     vec3 k = cardAt( vTex );
     if ( k.y < 0.0 ) discard;
@@ -624,6 +625,8 @@ export interface WorldVariant {
   grounded?: boolean;
   /** Most of what wears this lies behind the rest: when it is painted, see order.ts. */
   late?: number;
+  /** Among them are some whose leaves have one side only (landPage.ts). */
+  sides?: boolean;
   /** Extra shader edits, applied last. */
   patch?: (s: THREE.WebGLProgramParametersWithUniforms) => void;
 }
@@ -641,7 +644,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
     s.uniforms.uFogNorth = worldUniforms.uFogNorth;
     s.uniforms.uPall = worldUniforms.uPall; s.uniforms.uSunk = worldUniforms.uSunk;
     s.uniforms.uHaze = worldUniforms.uHaze; s.uniforms.uHazeSun = worldUniforms.uHazeSun; s.uniforms.uHazeDir = worldUniforms.uHazeDir; s.uniforms.uShade = worldUniforms.uShade;
-    Object.assign(s.uniforms, surfaceUniforms, giantShade); if (ZONED) Object.assign(s.uniforms, zoneUniforms); if (MODELS) Object.assign(s.uniforms, kitUniforms); s.uniforms.uInkless = styleUniforms.uInkless; s.uniforms.uLeaf = styleUniforms.uLeaf;
+    Object.assign(s.uniforms, surfaceUniforms, giantShade); if (ZONED) Object.assign(s.uniforms, zoneUniforms); if (MODELS) Object.assign(s.uniforms, kitUniforms); if (LAND) Object.assign(s.uniforms, landPages); s.uniforms.uInkless = styleUniforms.uInkless; s.uniforms.uLeaf = styleUniforms.uLeaf;
     const defines = `${thrift.on ? '#define THRIFTY\n' : ''}${PAINTED ? `#define GROWN ${v.leafy ? '1.0' : '0.0'}\n` : ''}${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}${v.seeThrough ? '#define EARTHY\n#define SHARED\nvarying float vShare;\n' : ''}`;
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${defines}${WORLD_PARS}\n${SPIN_FN}\nvoid main() {`)
@@ -651,15 +654,17 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
       .replace('#include <project_vertex>', `#include <project_vertex>\n${FAR_BODY}`)
       .replace('#include <fog_vertex>', FOG_VERT.replace('FOG_BASE', (v.fogBase ?? 0).toFixed(3)));
     s.fragmentShader = patchRamp(s.fragmentShader, true)
-      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0, paned = 0.0;\n${ZONED ? `float petals = 0.0;${USED_GLSL}` : ''}uniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${PAINTED ? 'uniform float uInkless;' : ''}\n${HAZE_GLSL}\n${SUNK_GLSL}\n${SHADE_GLSL}\n${GIANT_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\nvarying float vEarth;\n${PAINTED && !PLAIN ? 'varying vec4 vEdge;' : ''}\n#endif\n${SURFACE_GLSL}${v.surfaced === false ? '' : KIT_PARS}\nvoid main() {`)
+      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0, paned = 0.0;\n${ZONED ? `float petals = 0.0;${USED_GLSL}` : ''}uniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${PAINTED ? 'uniform float uInkless;' : ''}\n${HAZE_GLSL}\n${SUNK_GLSL}\n${SHADE_GLSL}\n${GIANT_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\nvarying float vEarth;\n${PAINTED && !PLAIN ? 'varying vec4 vEdge;' : ''}\n#endif\n${SURFACE_GLSL}${v.surfaced === false ? '' : KIT_PARS + LAND_PARS}\nvoid main() {${v.sides ? `\n${LAND_SIDES}` : ''}`)
       .replace('#include <alphatest_fragment>', `${WEAR}\n#include <alphatest_fragment>`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = surfBend( normal, gl_FrontFacing ? 1.0 : - 1.0 );' + (MODELS && v.surfaced !== false ? '\nnormal = kitBend( normal );' : ''))
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${SHADE}`)
       .replace('#include <opaque_fragment>', `${v.pall !== false && ZONED ? USED_LIT_GLSL : ''}${SHINE}\n${GLOW}\n#include <opaque_fragment>`)
-      .replace('#include <fog_fragment>', PAINTED ? `${FOG_FRAG}\n#ifdef SURFACED\nif ( vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)}${MODELS ? ` && vTexN.w < ${(KIT_LAYER - 0.5).toFixed(1)}` : ''} ) gl_FragColor.a = 1.0 - 0.8 * uInkless;\n#endif${v.leafy ? '\ngl_FragColor.a = 1.0 - uInkless;' : v.seeThrough ? '\n// No line round every pixel of what is coming or going.\nif ( vShare < 1.5 ) gl_FragColor.a = 1.0 - uInkless;' : ''}` : FOG_FRAG);
+      .replace('#include <fog_fragment>', PAINTED ? `${FOG_FRAG}\n#ifdef SURFACED\nif ( vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)}${MODELS ? ` && vTexN.w < ${(KIT_LAYER - 0.5).toFixed(1)}` : ''}${LAND_LEAF} ) gl_FragColor.a = 1.0 - 0.8 * uInkless;\n#endif${v.leafy ? '\ngl_FragColor.a = 1.0 - uInkless;' : v.seeThrough ? '\n// No line round every pixel of what is coming or going.\nif ( vShare < 1.5 ) gl_FragColor.a = 1.0 - uInkless;' : ''}` : FOG_FRAG);
     if (v.seeThrough) s.fragmentShader = s.fragmentShader.replace('void main() {', `void main() {\n${SHARE_GLSL}`);
     if (v.grounded && !PLAIN) patchContact(s);
     if (v.seeThrough) patchSeeThrough(s);
+    // A crown is lit as a whole: which side of a leaf one sees makes no difference.
+    if (v.sides) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''));
     v.patch?.(s);
   };
   m.customProgramCacheKey = () => `frontier-toon-${v.key}`;
@@ -671,6 +676,7 @@ let worldMaterial: THREE.MeshToonMaterial | null = null;
 let structureMaterial: THREE.MeshToonMaterial | null = null;
 let batchMaterial: THREE.MeshToonMaterial | null = null;
 let structureDepth: THREE.MeshDepthMaterial | null = null;
+let sidedMaterial: THREE.MeshToonMaterial | null = null;
 
 /** The one material every character shares. Never clone or dispose it per instance. */
 /** `for_`: a second one of the same, for those who are drawn many at once (characters/ranks.ts). */
@@ -706,7 +712,9 @@ export function toonStructureMaterial(): THREE.MeshToonMaterial {
 }
 
 /** The frontier's batched buildings: the structure material plus shaped glow. */
-export function toonBatchMaterial(): THREE.MeshToonMaterial {
+/** `sides`: for a kind that somebody plays whose leaves have one side only (env/kit/grown). */
+export function toonBatchMaterial(sides = false): THREE.MeshToonMaterial {
+  if (sides && LAND) return (sidedMaterial ??= Object.assign(createWorldMaterial({ key: 'batch-sides', seeThrough: true, grounded: true, fogBase: 0.3, sides: true, patch: (s) => { s.fragmentShader = `#define GLOW_SHAPED\n${s.fragmentShader}`; } }), { side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }));
   return (batchMaterial ??= createWorldMaterial({ key: 'batch', seeThrough: true, grounded: true, fogBase: 0.3, patch: (s) => { s.fragmentShader = `#define GLOW_SHAPED\n${s.fragmentShader}`; } }));
 }
 
@@ -718,12 +726,12 @@ export function structureDepthMaterial(): THREE.MeshDepthMaterial {
   m.onBeforeCompile = (s) => {
     s.uniforms.uTime = worldUniforms.uTime;
     s.uniforms.uWind = worldUniforms.uWind;
-    s.uniforms.uCards = surfaceUniforms.uCards;
+    s.uniforms.uCards = surfaceUniforms.uCards; if (LAND) s.uniforms.uLandPaint = landPages.uLandPaint;
     s.vertexShader = s.vertexShader
       .replace('void main() {', `#define SHARED\nvarying float vShare;\nattribute vec3 aFx;\nattribute vec3 aTex;\nattribute vec4 aTexN;\nvarying vec4 vCard;\nuniform float uTime;\nuniform vec3 uWind;\n${SPIN_FN}\nvoid main() {\nvCard = vec4( aTex, aTexN.w );`)
       .replace('#include <batching_vertex>', SLOPE)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${SLOPE_BODY}\n${SWAY_BODY}`);
-    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec4 vCard;\nvarying float vShare;\nuniform sampler2DArray uCards;\nvoid main() {\n${SHARE_GLSL}\nif ( vCard.w > ${(CARD_LAYER - 0.5).toFixed(1)}${MODELS ? ` && vCard.w < ${(KIT_LAYER - 0.5).toFixed(1)}` : ''} && texture( uCards, vCard.xyz ).g < 0.42 ) discard;`);
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec4 vCard;\nvarying float vShare;\nuniform sampler2DArray uCards;\n${LAND ? 'uniform sampler2DArray uLandPaint;\n' : ''}void main() {\n${SHARE_GLSL}\n${LAND_HOLES}\nif ( vCard.w > ${(CARD_LAYER - 0.5).toFixed(1)}${MODELS ? ` && vCard.w < ${(KIT_LAYER - 0.5).toFixed(1)}` : ''} && texture( uCards, vCard.xyz ).g < 0.42 ) discard;`);
   };
   m.customProgramCacheKey = () => 'frontier-structure-depth';
   return (structureDepth = m);

@@ -3,7 +3,7 @@ export interface GlbNode { name?: string; children?: number[]; translation?: num
 interface Accessor { bufferView?: number; byteOffset?: number; componentType: number; normalized?: boolean; count: number; type: string; sparse?: unknown }
 export interface GlbDoc {
   nodes: GlbNode[]; meshes?: { name?: string; extras?: { targetNames?: string[] }; primitives: { attributes: Record<string, number>; indices?: number; material?: number; mode?: number; targets?: Record<string, number>[] }[] }[]; skins?: { joints: number[]; inverseBindMatrices?: number }[];
-  materials?: { name?: string; pbrMetallicRoughness?: { baseColorTexture?: { index: number } }; normalTexture?: { index: number }; emissiveTexture?: { index: number } }[];
+  materials?: { name?: string; alphaMode?: string; pbrMetallicRoughness?: { baseColorTexture?: { index: number } }; normalTexture?: { index: number }; emissiveTexture?: { index: number } }[];
   textures?: { source: number }[]; images?: { uri?: string; bufferView?: number; mimeType?: string }[];
   animations?: { name?: string; channels: { sampler: number; target: { node: number; path: string } }[]; samplers: { input: number; output: number; interpolation?: string }[] }[];
   accessors: Accessor[]; bufferViews: { byteOffset?: number; byteLength: number; byteStride?: number }[]; extensionsRequired?: string[];

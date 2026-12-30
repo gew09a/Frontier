@@ -41,7 +41,7 @@ describe('people are put together out of words', () => {
     const { personFor } = await cast(), npc = (name: string) => personFor('folk_farmer', { kind: 'npc', def: 'folk_farmer', name })!.role, names = Array.from({ length: 30 }, (_, i) => `Farmer ${i}`), all = names.map(npc);
     expect((await cast()).personFor('folk_farmer', { kind: 'npc', def: 'folk_farmer', name: 'Farmer 3' })!.role).toEqual(all[3]);
     // Each way to dress is a body to be sewn; colours are not.
-    expect(new Set(all.map((r) => r.worn.join())).size).toBeLessThanOrEqual(6); expect(new Set(all.map((r) => JSON.stringify([r.worn, r.colours, r.height]))).size).toBeGreaterThan(27); for (const r of all) expect(Math.abs(r.height / 1.92 - 1)).toBeLessThan(0.04);
+    expect(new Set(all.map((r) => r.worn.join())).size).toBeLessThanOrEqual(9); expect(new Set(all.map((r) => JSON.stringify([r.worn, r.colours, r.height]))).size).toBeGreaterThan(27); for (const r of all) expect(Math.abs(r.height / 1.92 - 1)).toBeLessThan(0.04);
   });
   it('a cloak takes the place of what does not fit under it, a bag hangs beside the belt, and an arm in a sleeve is of its cloth', async () => {
     const { person } = await cast(), r = person({ body: 'human_m', clothes: { chest: { set: 'ashen_cloth', dye: { cloth: '#808080' } }, shoulders: 'villager', back: 'cape_royal', waist: 'villager', bag: 'bag_pouch' } });

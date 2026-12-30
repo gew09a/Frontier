@@ -9,6 +9,7 @@ import { landUniforms, SLIDE } from './ground.ts';
 import { createCardPool, newPatch, POOL_FETCH, POOL_PARS, type CardPool, type Patch } from './cardPool.ts';
 import { SHEET_PX, SMALLEST, TILE_GLSL, type Portrait, type Portraits } from './impostor.ts';
 import type { Labour } from './labour.ts';
+import { formOf } from '../kit/grown/table.ts';
 import { FAR_M, FAR_ROOM, LOOKS, NEAR_M, NEAR_ROOM, SHADE_N, UNDER_N, heightFor, newPlanted, type Planted } from './planting.ts';
 
 /**
@@ -120,7 +121,7 @@ export interface Woods {
   /** Whether squares nearer than this are still missing. */
   wants(within: number): boolean;
   /** Since when the card of this tree is there to stand in for its model (sight.ts); Infinity as long as it is not. */
-  since(p: Pick<ScatterProp, 'kind' | 'seed' | 'x' | 'z'>): number;
+  since(p: Pick<ScatterProp, 'kind' | 'seed' | 's' | 'x' | 'z'>): number;
   /** Told whenever cards have come for which there were none. */
   onReady: (() => void) | null;
   readonly stats: { near: number; far: number; cards: number };
@@ -200,7 +201,7 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
 
   const self: Woods = {
     object, stats, onReady: null,
-    since(p) { const s = squares.get(keyOf(false, Math.floor(p.x / NEAR_M), Math.floor(p.z / NEAR_M))); return s ? Math.max(s.since, portraits.tree(p.kind, p.seed % LOOKS).since) : Infinity; },
+    since(p) { const s = squares.get(keyOf(false, Math.floor(p.x / NEAR_M), Math.floor(p.z / NEAR_M))); return s ? Math.max(s.since, portraits.tree(p.kind, formOf(p.kind, p.s, p.seed, p.seed % LOOKS)).since) : Infinity; },
     wants(within) { for (const w of wanted) if (w.d < within) return true; for (const s of squares.values()) if (s.busy && !s.far && reach(NEAR_M, s.i, s.j) < within) return true; return false; },
     look(e, cards = woodUniforms.uWoodEnd.value.x, groves = woodUniforms.uWoodEnd.value.y) {
       eye.copy(e); portraits.tick();

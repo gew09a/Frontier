@@ -4,6 +4,7 @@
  *
  * Everything lies under /assets with its own print in its name, so a browser keeps it for good and asks once.
  */
+import type { LandIndex } from '../env/kit/grown/format.ts';
 export const ART_VERSION = 4;
 
 export type MaskChannel = 'R' | 'G' | 'B' | 'A';
@@ -81,7 +82,7 @@ export interface ArtClip {
 /** What somebody can do. `tall`: how high the hips of whoever it was made for are over the ground; longer legs carry them further. */
 export interface ArtMoves { tall: number; clips: Record<string, ArtClip> }
 /** `moves`: `human` for all people, else by the name a creature gives (Piece.moves). What is done with a weapon has its group in front: one_hand.swing_1. */
-export interface ArtIndex { v: number; skeletons: Record<string, ArtSkeleton>; moves: Record<string, ArtMoves>; skins: Record<string, Skin>; pieces: Record<string, Piece> }
+export interface ArtIndex { v: number; skeletons: Record<string, ArtSkeleton>; moves: Record<string, ArtMoves>; skins: Record<string, Skin>; pieces: Record<string, Piece>; /** Trees, bushes and rocks (env/kit/grown), if there are any. */ land?: LandIndex }
 
 /** Corners of a piece, one array for each thing a vertex has. All of it in the space of the body at rest. */
 export interface Corners {

@@ -9,6 +9,9 @@ import { createCrop, spotted, View, type Crop as Planted } from '../crop.ts';
 import { FEET_NEAR_GLSL, feetUniforms } from './feetNear.ts';
 import { coverProp, LAWN_MOST, type CoverId } from '../kit/biomes/index.ts';
 import { propGeometry } from '../kit/prop.ts';
+import { grown } from '../kit/grown/on.ts';
+import { GROWN_COVER } from '../kit/grown/table.ts';
+import { PETAL, type Foundry } from './foundry.ts';
 import { landUniforms } from './ground.ts';
 import { WEAR_GLSL, wearUniforms } from './wearNear.ts';
 import { COARSE, COVERS, COVER_MOST, FINE, patchUniforms, type Patch } from './patch.ts';
@@ -38,7 +41,7 @@ const TALL: ReadonlySet<CoverId> = new Set<CoverId>(['tallgrass', 'plumes', 'hea
 const WET: Partial<Record<CoverId, readonly [number, number]>> = { reeds: [-0.35, 0.7], seagrass: [-0.1, 1.6], ...(PAINTED ? { pebbles: [-9, 0.3] as const } : {}) };
 const SCALE: Record<CoverId, readonly [number, number]> = { lawn: [0.75, 1.4], grass: [0.8, 1.7], turfgrass: [0.8, 1.5], tallgrass: [0.65, 1.6], plumes: [0.7, 1.4], flowers: [0.65, 1.35], bells: [0.8, 1.4], spires: [0.8, 1.5], fern: [0.8, 1.9], heather: [0.7, 1.4], reeds: [0.85, 1.5], moss: [0.8, 2.1], clover: [0.9, 1.9], litter: [0.7, 1.5], pebbles: [0.6, 2.4], thornweed: [0.7, 1.5], cinderweed: [0.7, 1.6], seagrass: [0.6, 1.2], glowcaps: [0.8, 1.7] };
 /** Petals are painted in this and nothing else is; the shader puts the country's own colour in its place. */
-const MARK = '#ff00ff';
+const MARK = PETAL;
 
 /** One program for all kinds: what differs is in uniforms, or every new country would cost a shader in the middle of a ride. */
 const PARS = /* glsl */`
@@ -167,7 +170,7 @@ export interface Cover {
   dispose(): void;
 }
 
-export function createGroundCover(patch: Patch): Cover {
+export function createGroundCover(patch: Patch, /** Who fetches somebody else's tufts (kit/grown). */ foundry: Foundry | null = null): Cover {
   const object = new THREE.Group(), view = new View(), made: { crop: Planted; mat: THREE.Material; n: number; slot: number; wide: Crop; keep: { value: number }; tris: number; blades: boolean; /** What keeps the soil covered gives way last. */ lawn: boolean; /** The same tufts once more: they cost nothing beyond the near ones. */ twin: boolean; edge: boolean }[] = [], missing: { slot: number; wide: Crop }[] = [];
   object.name = 'foliage';
   const geos = new Map<string, THREE.BufferGeometry>();
@@ -177,6 +180,12 @@ export function createGroundCover(patch: Patch): Cover {
   /** Planted for another reach than the one wanted now: one after the other makes way, a kind a picture. */
   const old: typeof made = [];
   const renew = (): void => { const f = old.shift()!, i = made.indexOf(f); if (i >= 0) made.splice(i, 1); f.crop.dispose(); f.mat.dispose(); if (f.wide !== 'edge' || far > 1) make(f.slot, f.wide); else missing.push({ slot: f.slot, wide: f.wide }); };
+  /** Ours stand there until theirs have come, and then give way one after the other. */
+  const asked = new Set<string>(); let over = false;
+  const askFor = (id: CoverId, slot: number): void => {
+    if (!foundry || !grown.on || !(id in GROWN_COVER) || asked.has(id)) return; asked.add(id); const got: THREE.BufferGeometry[] = [];
+    for (const d of [0, 1] as const) foundry.cast(`cover:${id as keyof typeof GROWN_COVER}`, -1, d, (g) => { got[d] = g; if (over || !got[0] || !got[1]) { if (over) g.dispose(); return; } for (const [k, s] of [[id, got[0]], [`${id}:far`, got[1]]] as const) { const was = geos.get(k); if (was) geos.set(`${k}:was`, was); geos.set(k, s); } old.push(...made.filter((f) => f.slot === slot && !old.includes(f))); });
+  };
   /** Kinds are made when they first grow somewhere near. */
   const make = (slot: number, wide: Crop): void => {
     const id = COVERS[slot]!, [side, mode] = CROPS[wide], outer = wide === 'edge' || wide === 'wide', k = wide === 'edge' ? 1 : wide === 'wide' ? 1 + (far - 1) * 0.26 : far, tile = side * k, n = Math.round((wide === 'lawn' ? LAWN_MOST : wide === 'yard' ? YARD_N : COVER_MOST.get(id)! * (wide === 'wide' ? 1.5 : wide === 'edge' ? 1.7 : 1)) * k * k), rnd = mulberry32(31337 + slot * 97 + (mode > 3 ? 0 : mode) * 11), [lo, hi] = SCALE[id];
@@ -200,7 +209,7 @@ export function createGroundCover(patch: Patch): Cover {
     });
     if (PAINTED) mat.side = THREE.DoubleSide;
     const plainer = PAINTED && (wide === 'yard' || wide === 'wide' || wide === 'mid' || wide === 'edge'), model = `${id}${plainer ? ':far' : ''}`; let g = geos.get(model);
-    if (!g) { g = propGeometry(coverProp(id, MARK, plainer)); geos.set(model, g); }
+    if (!g) { g = propGeometry(coverProp(id, MARK, plainer)); geos.set(model, g); askFor(id, slot); }
     const spots = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) spots.set([(rnd() - 0.5) * tile, (rnd() - 0.5) * tile, rnd() * 6.283, lo + (hi - lo) * rnd() ** 1.5], i * 4);
     const planted = createCrop(g, mat, spots, tile, REACH[wide][0] * (outer ? 1 : far), outer ? tile * 0.49 : REACH[wide][1] * far); planted.mesh.name = `cover-${id}`;
@@ -235,6 +244,6 @@ export function createGroundCover(patch: Patch): Cover {
       for (let i = missing.length - 1; i >= 0; i--) if (patch.there[missing[i]!.slot]! > 0.02 && (missing[i]!.wide !== 'edge' || far > 1)) { const w = missing.splice(i, 1)[0]!; make(w.slot, w.wide); }
       settled = false;
     },
-    dispose() { object.removeFromParent(); for (const f of made) { f.crop.dispose(); f.mat.dispose(); } for (const g of geos.values()) g.dispose(); },
+    dispose() { over = true; object.removeFromParent(); for (const f of made) { f.crop.dispose(); f.mat.dispose(); } for (const g of geos.values()) g.dispose(); },
   };
 }

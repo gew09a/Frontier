@@ -236,10 +236,10 @@ const WORN_LAND = /* glsl */`{
       float lie_ = smoothstep( 0.46, 0.60, small_ * 0.45 + drift.g * 0.55 ) * bare_ * ( 1.0 - smoothstep( 22.0, 60.0, dist ) );
       if ( lie_ > 0.02 ) { Surf peb = groundFlat( GR_GRAVEL, wp ); float k = smoothstep( 0.56, 0.70, peb.h ) * lie_; col = mix( col, mix( vRock, vec3( dot( vRock, vec3( 0.34, 0.50, 0.16 ) ) ), 0.4 ) * ( 0.62 + 0.60 * peb.h ), k * 0.85 ); s.slope = mix( s.slope, peb.slope, k ); }
     }
-    float grassy_ = turfy * open_ * ( 1.0 - worn ) * mid_;
+    float grassy_ = turfy * open_ * ( 1.0 - worn ) * mid_ * ( 1.0 - 0.6 * smoothstep( 60.0, 320.0, dist ) );
     if ( grassy_ > 0.01 ) {
       float dead = deadGrass( n, wide, tuft_, max( smoothstep( 0.02, 0.35, wear.x ), smoothstep( 5.0, 2.0, road ) ) ), lum = dot( col, vec3( 0.30, 0.56, 0.14 ) );
-      col = mix( col, lum * STRAW, dead * grassy_ * 0.62 ); col = mix( col, lum * vec3( 1.22, 0.90, 0.62 ) * 0.86, smoothstep( 0.80, 1.0, dead ) * grassy_ * smoothstep( 0.52, 0.62, tuft_ ) * 0.7 );
+      col = mix( col, lum * STRAW, dead * grassy_ * 0.62 ); col = mix( col, lum * vec3( 1.20, 0.96, 0.62 ) * 0.88, smoothstep( 0.80, 1.0, dead ) * grassy_ * smoothstep( 0.52, 0.62, tuft_ ) * 0.6 );
     }
   }
   `;

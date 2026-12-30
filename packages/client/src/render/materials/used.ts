@@ -95,6 +95,6 @@ export const ZONE_LIGHT_GLSL = /* glsl */`
 /** Where grass has died, 0..1, from the ground's own slow pictures: `n`, `wide` as in env/continent/ground.ts, `tuft` five metres large, `near` how trodden it is close by. The ground and the blades on it (cover.ts) ask the same. */
 export const DEAD_GLSL = /* glsl */`
 uniform float uUsed;
-float deadGrass( float n, float wide, float tuft, float near ) { return uUsed * smoothstep( 0.47, 0.64, n * 0.42 + wide * 0.20 + tuft * 0.38 + 0.10 * near ); }
-const vec3 STRAW = vec3( 1.50, 1.02, 0.52 );
+float deadGrass( float n, float wide, float tuft, float near ) { return uUsed * smoothstep( 0.45, 0.70, n * 0.42 + wide * 0.20 + tuft * 0.38 + 0.10 * near ); }
+const vec3 STRAW = vec3( 1.30, 1.06, 0.48 );
 `;

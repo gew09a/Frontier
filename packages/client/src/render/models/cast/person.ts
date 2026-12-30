@@ -35,9 +35,9 @@ function fitting(clothes: Clothes, body: Body): Clothes {
 }
 export function person(as: Person, more: Partial<Role> = {}): Role {
   const p: Person = as.clothes ? { ...as, clothes: fitting(as.clothes, as.body) } : as;
-  const worn: string[] = REGIONS.map((r) => `${p.body}_${r}`), coats: Record<string, Picked> = { ...p.dyes }, hair = p.hair === undefined ? (p.body === 'human_m' ? 'hair_waves' : 'hair_bun') : p.hair;
-  if (hair) worn.push(`${p.body}_${hair}`);
-  if (p.beard && p.body === 'human_m') worn.push(`${p.body}_${p.beard}`);
+  const worn: string[] = REGIONS.map((r) => `${p.body}_${r}`), coats: Record<string, Picked> = { ...p.dyes }, usual = p.body === 'human_m' ? 'hair_waves' : 'hair_bun', hair = p.hair === undefined ? usual : p.hair;
+  if (hair) worn.push(`${p.body}_${here(`${p.body}_${hair}`) ? hair : usual}`);
+  if (p.beard && p.body === 'human_m') worn.push(`${p.body}_${here(`${p.body}_${p.beard}`) ? p.beard : 'beard_full'}`);
   for (const s of [...SLOTS, 'bag', 'quiver'] as const) { const c = p.clothes?.[s]; if (!c) continue; const id = piece(typeof c === 'string' ? c : c.set, s, p.body) + (s === 'quiver' && p.clothes?.back ? '@over' : ''); worn.push(id); if (typeof c !== 'string') coats[id] = c.dye; }
   // Shirts are made to have something over the shoulders; without it one would look into the armholes, so there is an arm in them, and it has the colour of the sleeve.
   if (p.clothes?.chest && !p.clothes.shoulders) {
