@@ -11,11 +11,11 @@ const metal = (at: string): string[] => [0, 1, 2].map((s) => frontMaterial('meta
 export const life = ({ quest }: Pen): readonly TaleDef[] => [
   // ── Gull Stair ──
   quest(STAIR, 'horns', {
-    name: 'Noise from the Horns', giver: 'shore:dob', open: OURS, keep: OURS, deeds: 50, goods: { potion: 2, stew: 2 },
-    text: 'There are giant horns on the cliff above the fort, left over from some huge beast. Last night a strange noise came out of one of them.\n\nGo up and take a look inside.',
-    wait: 'The horns are on the cliff above the fort.',
-    done: 'It was only a gull\'s nest? Then we can go on working up there.',
-    goals: [{ t: 'explore', area: place(STAIR, '_mark'), r: 14, label: 'Search the giant horns' }],
+    name: 'The Beacon Tower', giver: 'shore:dob', open: OURS, keep: OURS, deeds: 50, goods: { potion: 2, stew: 2 },
+    text: 'There is an old beacon tower on the cliff above the fort. Nobody has lit it for years, but last night I heard something moving up there.\n\nGo up and take a look.',
+    wait: 'The tower is on the cliff above the fort.',
+    done: 'It was only a gull\'s nest? Then we can get the beacon ready again.',
+    goals: [{ t: 'explore', area: place(STAIR, '_mark'), r: 14, label: 'Search the beacon tower' }],
   }),
   quest(STAIR, 'eggs', {
     name: 'Boars at the Nests', giver: 'shore:sparr', open: AT_PEACE, keep: AT_PEACE, deeds: 70, goods: { stew: 4 },
@@ -61,11 +61,11 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [{ t: 'gather', of: hides(MEADOW), count: 8, label: 'Fresh hides', area: place(MEADOW, '_camp1') }],
   }),
   quest(MEADOW, 'ribs', {
-    name: 'The Giant Bones', giver: 'shore:amery', open: OURS, keep: OURS, deeds: 50, goods: { stew: 3 },
-    text: 'There are giant bones outside the village, and the farmers are afraid of them. They say the place is cursed.\n\nGo there and see if you notice anything strange.',
-    wait: 'The bones are just outside Greenfield.',
-    done: 'Then there is no curse. I\'ll say a prayer there anyway, so the farmers can rest easy.',
-    goals: [{ t: 'explore', area: place(MEADOW, '_mark'), r: 14, label: 'Search the giant bones' }],
+    name: 'The Windmill', giver: 'shore:amery', open: OURS, keep: OURS, deeds: 50, goods: { stew: 3 },
+    text: 'The windmill outside the village has not turned since the Vhar came. The farmers would like to use it again, but they are afraid of what might be inside.\n\nGo there and take a look.',
+    wait: 'The windmill is just outside Greenfield.',
+    done: 'Rats and a broken shaft, nothing worse. We can repair that.',
+    goals: [{ t: 'explore', area: place(MEADOW, '_mark'), r: 14, label: 'Search the windmill' }],
   }),
   // ── The Bellows ──
   quest(BELLOWS, 'waved', {
@@ -143,11 +143,11 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   // ── Cold Lantern ──
   quest(LANTERN, 'who_coughs', {
-    name: 'The Strange Light', giver: 'shore:steward7', open: OURS, keep: OURS, deeds: 80, goods: { stew: 4 },
-    text: 'The light near the village burns every night, but nobody lights it. I think it is some kind of magic.\n\nGo up to it and tell me what you see.',
-    wait: 'You can see the light from the village.',
-    done: 'Then it must be an old spell. I\'ll write that down.',
-    goals: [{ t: 'explore', area: place(LANTERN, '_mark'), r: 14, label: 'Examine the light' }],
+    name: 'Light in the Chapel', giver: 'shore:steward7', open: OURS, keep: OURS, deeds: 80, goods: { stew: 4 },
+    text: 'There is a light in the old chapel every night, but nobody from the village goes there. It could be somebody hiding from the Vhar.\n\nGo there and take a look.',
+    wait: 'The chapel is just outside Eastbrook.',
+    done: 'A bed of straw and a candle, still warm? Leave some bread there next time.',
+    goals: [{ t: 'explore', area: place(LANTERN, '_mark'), r: 14, label: 'Search the old chapel' }],
   }),
   quest(LANTERN, 'dug_up', {
     name: 'Boars in the Herb Garden', giver: 'shore:marigold', open: AT_PEACE, keep: AT_PEACE, deeds: 110, goods: { potion: 5 },
@@ -158,11 +158,11 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   // ── The High Seat ──
   quest(SEAT, 'who_sat', {
-    name: 'The Stone Throne', giver: 'shore:steward8', open: OURS, keep: OURS, deeds: 90, goods: { stew: 4 },
-    text: 'One of my workers saw somebody near the warlord\'s stone throne last night. It could be a Vhar spy.\n\nGo there and look around.',
-    wait: 'The stone throne is inside the fortress.',
+    name: 'The Old Tower', giver: 'shore:steward8', open: OURS, keep: OURS, deeds: 90, goods: { stew: 4 },
+    text: 'One of my workers saw somebody in the old tower last night. It could be a Vhar spy.\n\nGo there and look around.',
+    wait: 'The old tower is by the fortress.',
     done: 'Then he has left already. I\'ll put a guard on it tonight.',
-    goals: [{ t: 'explore', area: place(SEAT, '_mark'), r: 14, label: 'Search the stone throne' }],
+    goals: [{ t: 'explore', area: place(SEAT, '_mark'), r: 14, label: 'Search the old tower' }],
   }),
   quest(SEAT, 'under_it', {
     name: 'Wolves at the Walls', giver: 'shore:cyril', open: AT_PEACE, keep: AT_PEACE, deeds: 120, goods: { [frontMaterial('metal', 2, COUNTRY[SEAT]).id]: 6 },

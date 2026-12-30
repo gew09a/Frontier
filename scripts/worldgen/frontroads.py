@@ -161,7 +161,7 @@ def line_of(x, z, y0, y1, rivers, h, no, paved):
         if near:
             e = min(near, key=lambda e: np.hypot(e['x'] - c['x'], e['z'] - c['z']))
             # Metre by metre along with it over the whole length, and only then each its own way.
-            ex, ez = H.resample(list(DONE[e['road']]), 1)
+            ex, ez = H.resample(list(DONE[e['road']][:2]), 1)
             q, p = int(np.argmin(np.hypot(ex - e['x'], ez - e['z']))), int(np.argmin(np.hypot(x - e['x'], z - e['z'])))
             a, b, c_, d_ = max(p - 3, 0), min(p + 3, len(x) - 1), max(q - 18, 0), min(q + 18, len(ex) - 1)
             turn = 1 if (x[b] - x[a]) * (ex[d_] - ex[c_]) + (z[b] - z[a]) * (ez[d_] - ez[c_]) > 0 else -1
@@ -198,8 +198,14 @@ def line_of(x, z, y0, y1, rivers, h, no, paved):
         CROSS.append(dict(same, road=no, again=True) if same else dict(c, road=no, deck=deck, reach=reach, bridge=f == 2))
     if shared and os.environ.get('SHARED'):
         print('  shared', no, [(round(e['x']), round(e['z']), e['road'], round(e['deck'], 1)) for e in shared], [(round(float(c['x'])), round(float(c['z']))) for c in Dr.Road.crossings(dict(x=x, z=z), rivers)], [(int(a), int(b), round(float(l), 1), int(f)) for a, b, l, f in zip(x, z, lv, flag) if min(np.hypot(a - e['x'], b - e['z']) for e in shared) < 30])
-    DONE[no] = (x.copy(), z.copy())
-    return dict(x=x, z=z, level=Dr.Road.limit(lv, s, 0.2, fixed, 300), half=half, flag=flag, paved=paved, dug=True)
+    # Where it runs into an earlier road, or along with it, it is as high as that one is: no step where two of them meet.
+    for ox, oz, ol in DONE.values():
+        d = np.hypot(x[:, None] - ox[None], z[:, None] - oz[None])
+        k = (d.min(1) < 4.5) & ~fixed
+        lv[k], fixed[k] = ol[d.argmin(1)[k]], True
+    level = Dr.Road.limit(lv, s, 0.2, fixed, 300)
+    DONE[no] = (x.copy(), z.copy(), level.copy())
+    return dict(x=x, z=z, level=level, half=half, flag=flag, paved=paved, dug=True)
 
 
 def pickets(h, roads_, ways, d_road, dry, outside, marks, free):

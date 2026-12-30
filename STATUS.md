@@ -1,3 +1,11 @@
+# The Crossing: the Saltmouth Coast (2026-12-30)
+- **A new land under everything.** The first zone is a piece of the drawn continent now: 7 by 4.7 km between sea and mountains, one climate, farmland round the villages, real mountains as its border, four roads out with a shut stone gate each. All fourteen places, wild places, beasts, ore, wood, herbs, quests and the first evening stand on new spots; a test looks at every one of them (`server/test/frontSpots.test.ts`).
+- **Two kinds of fortification**: old ones of stone and iron on the paved road and round the town, quick ones of raw timber wherever this war has reached.
+- **Every text of the Crossing written plainly** (about 900 quests, all names, job titles, notices, war news). Whoever has nothing to ask says one sentence of his own.
+- **Landmarks that belong to a coast**: windmill, lighthouse, beacon tower, chapels, old trees, quarry crane instead of horns, bones and stone thrones.
+- **Behind the lines** one may go anywhere; nothing is locked, no order is required.
+- Checked: 19 test jobs of the whole repository, all green but one that still knew the old portal (mended); the real client at eleven places without an error; both start screens.
+
 # The Crossing: plain words, and a continent on paper (2026-12-30, morning)
 - Names, job titles, first evening's quests and the seven grounds are written plainly (30 quests; the other 880 or so are still the old texts). Nobody has a phrase under his name any more; enemies show only their rank. `realm/jobs.ts` says who is what.
 - Our own unfinished wall sections 500 m from the portal are gone.
