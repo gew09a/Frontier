@@ -110,11 +110,14 @@ NOW_AT.push((zone, g, from, p) => {
   const far = (o: { x: number; z: number }): number => Math.hypot(o.x - from.x, o.z - from.z) + HOMEWARD * Math.hypot(o.x - FRONT_PLAN.portal.x, o.z - FRONT_PLAN.portal.z), now = Date.now(), at = [...CRAFT_NODES, ...nodesNear('continent', from.x, from.z, 110).filter((q) => q.tree)].filter((q) => q.material.id === short.id && isGrown(p.crafts, q.id, now)).sort((a, b) => far(a) - far(b))[0];
   return at ? { x: Math.round(at.x), z: Math.round(at.z), r: 2.5 } : null;
 });
+/** The ring one is shown for it. */
+const BED_M = 10;
 // A bed out there: where one stands if that will do, or else the nearest spot that will, further out.
 NOW_AT.push((zone, g, from) => {
   if (!zone.front || g.t !== 'war' || g.act !== 'did' || g.what !== 'own_camp') return null;
-  const fits = (x: number, z: number): boolean => whyNoCamp(x, z, []) === null && contSlope(x, z, 3) < 0.15 && wildGround(x, z), x0 = Math.round(from.x / 8) * 8, z0 = Math.round(from.z / 8) * 8;
-  for (let d = 0; d <= 240; d += 16) for (let i = 0; i < Math.max(1, d / 8); i++) { const a = (i * Math.PI * 16) / Math.max(8, d), x = Math.round(x0 + Math.sin(a) * d), z = Math.round(z0 + Math.cos(a) * d); if (fits(x, z)) return { x, z, r: 12 }; }
+  // He sets it up wherever he comes into the ring on the map, not in the middle of it: all of that ring has to do.
+  const good = (x: number, z: number): boolean => whyNoCamp(x, z, []) === null && contSlope(x, z, 3) < 0.15 && wildGround(x, z), fits = (x: number, z: number): boolean => good(x, z) && [0, 1, 2, 3, 4, 5].every((k) => good(x + Math.sin(k * 1.047) * BED_M, z + Math.cos(k * 1.047) * BED_M)), x0 = Math.round(from.x / 8) * 8, z0 = Math.round(from.z / 8) * 8;
+  for (let d = 0; d <= 240; d += 16) for (let i = 0; i < Math.max(1, d / 8); i++) { const a = (i * Math.PI * 16) / Math.max(8, d), x = Math.round(x0 + Math.sin(a) * d), z = Math.round(z0 + Math.cos(a) * d); if (fits(x, z)) return { x, z, r: BED_M - 2 }; }
   return null;
 });
 // Of those who sit there and count us, to the nearest who is still at it.

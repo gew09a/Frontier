@@ -308,7 +308,7 @@ describe('the first evening', () => {
     // He goes away: they do as well, and it does not count.
     g.to(lamp.x + 200, lamp.z); g.step(2500); expect(m.tales.isReady(m.tales.findTale(g.p, id)!)).toBe(false); expect(came()).toEqual([]);
     g.to(lamp.x + 2, lamp.z); let lots = 0; for (let k = 0; k < 6 && !m.tales.isReady(m.tales.findTale(g.p, id)!); k++) { if (!g.until(() => came().length > 0 || m.tales.isReady(m.tales.findTale(g.p, id)!), 15_000)) break; const l = came(); if (l.length) lots++; for (const e of l) { e.credit.add(g.p.id); m.death.die(g.zone, e, g.p.id); } g.step(1500); }
-    expect(lots).toBe(3); expect(m.tales.isReady(m.tales.findTale(g.p, id)!)).toBe(true);
+    expect(lots).toBe(4); expect(m.tales.isReady(m.tales.findTale(g.p, id)!)).toBe(true);
   }, 120_000);
 });
 
