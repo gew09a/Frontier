@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { cellOf, contHeight } from '@frontier/shared';
 import { structureFeed } from '../../render/env/continent/feed.ts';
-import { MOODS, PLACE_MOODS, type Mood } from '../../render/env/continent/moods.ts';
+import { relight, type Mood } from '../../render/env/continent/moods.ts';
+import { LARGE } from '../../render/finish.ts';
 
 /**
  * Concept pictures: ?mode=continent&concept=<file in zones/>&shot=<one of its shots>. A zone that is not built yet is staged on a piece of the continent that has its climate.
@@ -13,6 +14,8 @@ export interface Concept {
   /** The spot on the big land and which way is ahead, degrees. */
   land: { x: number; z: number; yaw: number; /** What y 0 is, metres over the sea; without it the ground at that spot. 0 on the open sea is a stage with nothing on it. */ y?: number };
   /** Shadows reach so far from `shadeAt` (a spot of the stage, or the middle), metres; without it as in the game. */
+  /** How large things are, times a man's world: for the shade in corners. And how much light bleeds. */
+  unit?: number; bloom?: number;
   shade?: number; shadeAt?: { x: number; y?: number; z: number };
   /** Circles in which nothing grows. */
   bare?: readonly { x: number; z: number; r: number }[];
@@ -34,7 +37,7 @@ const world = (l: Concept['land'], x: number, z: number): { x: number; z: number
 export async function staged(q: URLSearchParams): Promise<URLSearchParams> {
   const want = q.get('concept'); if (!want) return q;
   const name = q.get('shot') ?? '', of = (await FILES[`./zones/${want}.ts`]!()).default, key = typeof of === 'function' ? `${want}:${name}` : want;
-  if (key !== id) { id = key; now = typeof of === 'function' ? of(name) : of; group?.removeFromParent(); group = null; if (now.mood) for (const m of [...Object.values(MOODS), ...Object.values(PLACE_MOODS)]) Object.assign(m, now.mood); }
+  if (key !== id) { id = key; now = typeof of === 'function' ? of(name) : of; group?.removeFromParent(); group = null; if (now.mood) relight(now.mood); LARGE.unit = now.unit ?? 1; LARGE.bloom = now.bloom ?? 1; }
   const c = now!, shot = c.shots[name] ?? c.shots[Object.keys(c.shots)[0]!]!, p = world(c.land, shot.x, shot.z), out = new URLSearchParams(q), base = c.land.y ?? contHeight(c.land.x, c.land.z);
   if (!fed) { fed = true; structureFeed.add({ id: 'concept', structures: (cx, cz) => [].filter(() => cellOf(cx) === cz), clears: () => (now?.bare ?? []).map((b) => ({ ...world(now!.land, b.x, b.z), r: b.r })) }); }
   const set = (k: string, v: number | string): void => { if (!q.has(k)) out.set(k, String(v)); };
