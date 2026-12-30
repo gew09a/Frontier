@@ -24,14 +24,14 @@ export function forked(o: Fork): Bar[] {
 /** Bars as one body with `sides` faces each; every corner knows a number of its own (aHue) for colours that run along it. */
 export function barred(list: readonly Bar[], sides = 5, hue = 0): THREE.BufferGeometry {
   const at: number[] = [], hu: number[] = [], idx: number[] = [], a = new V(), b = new V(), d = new V(), u = new V(), v = new V();
-  list.forEach(([A, B, ra, rb, t], k) => { a.set(...A); b.set(...B); d.subVectors(b, a).normalize(); u.crossVectors(d, Math.abs(d.y) > 0.95 ? new V(1, 0, 0) : new V(0, 1, 0)).normalize(); v.crossVectors(d, u); a.addScaledVector(d, -ra * 0.25); b.addScaledVector(d, rb * 0.35); const base = at.length / 3; for (const [c, r] of [[a, ra], [b, rb]] as const) for (let j = 0; j < sides; j++) { const w = (j / sides) * Math.PI * 2 + k * 0.7; at.push(c.x + (u.x * Math.cos(w) + v.x * Math.sin(w)) * r, c.y + (u.y * Math.cos(w) + v.y * Math.sin(w)) * r, c.z + (u.z * Math.cos(w) + v.z * Math.sin(w)) * r); hu.push(hue + t * 0.35 + c.y * 0.012); } for (let j = 0; j < sides; j++) { const e = base + j, f = base + ((j + 1) % sides); idx.push(e, f, e + sides, f, f + sides, e + sides); } const top = at.length / 3; at.push(b.x + d.x * rb, b.y + d.y * rb, b.z + d.z * rb); hu.push(hue + t * 0.35); for (let j = 0; j < sides; j++) idx.push(base + sides + j, base + sides + ((j + 1) % sides), top); });
+  list.forEach(([A, B, ra, rb, t], k) => { a.set(...A); b.set(...B); d.subVectors(b, a).normalize(); u.crossVectors(d, Math.abs(d.y) > 0.95 ? new V(1, 0, 0) : new V(0, 1, 0)).normalize(); v.crossVectors(d, u); a.addScaledVector(d, -ra * 0.25); b.addScaledVector(d, rb * 0.35); const base = at.length / 3; for (const [c, r] of [[a, ra], [b, rb]] as const) for (let j = 0; j < sides; j++) { const w = (j / sides) * Math.PI * 2 + k * 0.7; at.push(c.x + (u.x * Math.cos(w) + v.x * Math.sin(w)) * r, c.y + (u.y * Math.cos(w) + v.y * Math.sin(w)) * r, c.z + (u.z * Math.cos(w) + v.z * Math.sin(w)) * r); hu.push(hue + t * 0.16 + c.y * 0.0042); } for (let j = 0; j < sides; j++) { const e = base + j, f = base + ((j + 1) % sides); idx.push(e, f, e + sides, f, f + sides, e + sides); } const top = at.length / 3; at.push(b.x + d.x * rb, b.y + d.y * rb, b.z + d.z * rb); hu.push(hue + t * 0.16); for (let j = 0; j < sides; j++) idx.push(base + sides + j, base + sides + ((j + 1) % sides), top); });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setAttribute('aHue', new THREE.Float32BufferAttribute(hu, 1)); g.setIndex(idx); return g;
 }
 export interface GlassLook { sun: THREE.Vector3; haze: string; high: string; sunC?: string; sight?: number; /** The four colours that run through it. */ hues?: readonly [string, string, string, string]; much?: number; glow?: number }
 const vec = (c: string): THREE.Vector3 => { const k = new THREE.Color(c).convertLinearToSRGB(); return new V(k.r, k.g, k.b); };
 /** Glass that lightning made: in facets, light goes through it and comes out in colours. */
 export function glassStuff(o: GlassLook): THREE.ShaderMaterial {
-  const h = o.hues ?? ['#57e2dc', '#7f74f4', '#ff6f9f', '#ffc04e'];
+  const h = o.hues ?? ['#3fb8bc', '#5a4fc0', '#b8385c', '#e08a34'];
   return new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, uniforms: { uSun: { value: o.sun }, uHaze: { value: vec(o.haze) }, uHigh: { value: vec(o.high) }, uSunC: { value: vec(o.sunC ?? '#fff0d0') }, uA: { value: vec(h[0]) }, uB: { value: vec(h[1]) }, uC: { value: vec(h[2]) }, uD: { value: vec(h[3]) } },
     vertexShader: `attribute float aHue; varying vec3 vW; varying float vH; void main() { mat4 M_ = modelMatrix;
 #ifdef USE_INSTANCING
@@ -45,7 +45,7 @@ void main() { vec3 toEye = vW - cameraPosition; float dist = length( toEye ); ve
   vec3 rf = refract( v, n, 0.68 ), rl = reflect( v, n ); float to = pow( max( dot( v, uSun ), 0.0 ), 3.0 ), thr = pow( max( dot( rf, uSun ), 0.0 ), 5.0 ), sp = pow( max( dot( rl, uSun ), 0.0 ), 70.0 );
   vec3 sky = mix( uHaze, uHigh, clamp( rl.y * 1.3 + 0.1, 0.0, 1.0 ) );
   vec3 j_ = c * c * ( 0.55 + 0.45 * c ); vec3 col = mix( j_, c, 0.25 + 0.75 * f * f ) * ( 0.42 + 0.20 * to + 0.60 * thr ) * ${(o.much ?? 1).toFixed(2)} + c2 * c2 * 0.20 * f + sky * ( 0.05 + 0.36 * f * f * f ) + uSunC * ( sp * 1.1 + 0.16 * to * f * f ) + c * ${(o.glow ?? 0).toFixed(2)};
-  float a = mix( 0.80, 0.98, f ); col = mix( col, uHaze, ( 1.0 - exp( - dist / ${(o.sight ?? 1500).toFixed(1)} ) ) * 0.92 ); gl_FragColor = vec4( col, a ); }` });
+  col = mix( vec3( dot( col, vec3( 0.3, 0.55, 0.15 ) ) ), col, 0.80 ); float a = mix( 0.80, 0.98, f ); col = mix( col, uHaze, ( 1.0 - exp( - dist / ${(o.sight ?? 1500).toFixed(1)} ) ) * 0.92 ); gl_FragColor = vec4( col, a ); }` });
 }
 export function glassOf(g: THREE.BufferGeometry, m: THREE.ShaderMaterial, list?: readonly Who[]): THREE.Mesh {
   if (!list) { const r = new THREE.Mesh(g, m); r.renderOrder = 6; r.frustumCulled = false; return r; }
