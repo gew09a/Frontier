@@ -31,4 +31,18 @@ describe('the way the arrow leads', () => {
     for (const n of near) for (const o of near.filter((q) => q !== n).sort((a, b) => Math.hypot(a.x - n.x, a.z - n.z) - Math.hypot(b.x - n.x, b.z - n.z)).slice(0, 5)) { const air = Math.hypot(n.x - o.x, n.z - o.z), gone = follow(o, n); if (gone > air * 2 + 80) bad.push(`${o.id} to ${n.id}: ${gone} m for ${Math.round(air)}`); }
     expect(bad).toEqual([]);
   }, 400_000);
+  it('keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours', async () => {
+    const { createAvoid } = await import('../src/ui/frontline/avoid.ts'), g = m.at.aldermarkGround(), avoid = createAvoid(g), guide = m.g.createGuide(g), P = m.f.FRONT_PLAN, home = P.start, bad: string[] = []; let now = 1000;
+    const front = (ours: readonly string[]) => ({ nodes: new Map(P.nodes.map((n) => [n.id, { phase: n.ring === 0 || ours.includes(n.id) ? 'front' as const : 'enemy' as const }])), pickets: new Map(P.pickets.map((q) => [q.id, { by: ours.length ? 'none' as const : 'them' as const }])) });
+    const way = (key: string, to: P): readonly P[] => { for (let i = 0; i < 4000; i++) { now += 50; guide.lead(key, home, 12, to, now); guide.work(50, now); const w = guide.way(key); if (w) return w.line; } return []; };
+    expect(avoid.tell(front([]))).toBe(true); expect(avoid.tell(front([])), 'nothing new').toBe(false);
+    for (const h of m.f.HAUNTS.filter((q) => ['stockade', 'depot', 'landing', 'siegeyard'].includes(q.id))) {
+      const l = way(h.id, h); if (l.length < 2) { bad.push(`no way to ${h.id}`); continue; }
+      for (const o of [...P.nodes.filter((n) => n.ring > 0), ...P.pickets]) if (l.some((p) => Math.hypot(p.x - o.x, p.z - o.z) < o.r)) bad.push(`to ${h.name} through ${'name' in o ? o.name : o.id}`);
+    }
+    expect(bad).toEqual([]);
+    // The road through a village of ours is the way again.
+    const there = P.nodes.find((n) => n.name === 'Greenfield')!, depot = m.f.HAUNTS.find((h) => h.id === 'depot')!; expect(avoid.tell(front(P.nodes.map((n) => n.id)))).toBe(true); guide.forget(); const old = guide.way('depot')!.line; for (let i = 0; i < 4000 && guide.way('depot')?.line === old; i++) { now += 50; guide.lead('depot', home, 12, depot, now); guide.work(50, now); }
+    expect(guide.way('depot')!.line.some((p) => Math.hypot(p.x - there.x, p.z - there.z) < there.r)).toBe(true);
+  }, 240_000);
 });
