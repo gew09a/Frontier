@@ -68,7 +68,7 @@ function sew(key: string, index: ArtIndex, shown: ReturnType<typeof shownOf>, sk
 
 const CHANNELS: readonly MaskChannel[] = ['R', 'G', 'B', 'A'], colour = new THREE.Color();
 /**
- * Columns of a skin's sixteen numbers: what its first, second, third and fourth colour is multiplied with; behind the first, 1 if it glows instead.
+ * Columns of a skin's sixteen numbers: what its first, second, third and fourth colour is multiplied with; behind the first, 1 if it glows instead, behind the second, 1 if the first is laid over grey.
  * The first sixteen are for all of it: a tint and how much of it.
  */
 export function paletteOf(d: Dressed, picked: Picked = {}, tint?: readonly [hex: string, k: number]): Float32Array {
@@ -78,6 +78,8 @@ export function paletteOf(d: Dressed, picked: Picked = {}, tint?: readonly [hex:
     const s = index.skins[id]!, o = (PALETTE_ROWS + i) * 16, plain = colour.setRGB(s.neutral, s.neutral, s.neutral, THREE.SRGBColorSpace).r;
     CHANNELS.forEach((c, k) => { const w = s.colours[c]; if (!w) { out.set([1, 1, 1], o + k * 4); return; } colour.set(picked[w.what] ?? w.usual); out.set([colour.r / plain, colour.g / plain, colour.b / plain], o + k * 4); });
     out[o + 3] = s.glow ? 1 : 0;
+    // Cloth may have come in a colour of its own; whoever picks another one wants that one, and not the two on top of each other.
+    if (s.colours.R?.what === 'cloth' && picked.cloth) out[o + 7] = 1;
   });
   return out;
 }

@@ -26,8 +26,8 @@ async function someone(who: string, anim: string, t: number): Promise<FrontierCh
   let v: FrontierCharacter;
   if (kind === 'u') v = createCharacterView(definitionFor(name, desc.kind), desc);
   else {
-    const p = PARTS[name]!, role: Role = { ...p, worn: p.worn.filter((id) => !less.includes(id)), colours: Object.fromEntries((own[2] ?? '').split('/').filter(Boolean).map((c) => { const [k, h] = c.split('='); return [k!, `#${h}`]; })) };
-    await dress(role.worn); const def = modelled(name, role); if (!def) throw new Error(`${who}: there is no such model; npm run art`);
+    const p = PARTS[name]!, role: Role = { ...p, worn: p.worn.filter((id) => !less.includes(id)), colours: { ...p.colours, ...Object.fromEntries((own[2] ?? '').split('/').filter(Boolean).map((c) => { const [k, h] = c.split('='); return [k!, `#${h}`]; })) } };
+    await dress(role.worn); const def = modelled(name, role, role.tint); if (!def) throw new Error(`${who}: there is no such model; npm run art`);
     v = createCharacterView(def, desc);
   }
   simulate(v, name, anim, t);
@@ -48,7 +48,7 @@ export async function artScene({ q, scene, camera, renderer }: Ctx): Promise<voi
     const row: [string, string, number, number, number][] = [['u.guard', 'idle', 0, -3.9, 20], ['m.guard', 'idle', 0, -2.55, 20], ['m.bare', 'idle', 1, -1.35, 20], ['m.guard', 'run', 0.3, -0.05, 55], ['m.guard', 'attack', 0.24, 1.35, 10], ['m.wolf', 'idle', 0, 3.0, 35], ['u.wolf', 'idle', 0, 4.6, 35]];
     const rig = createLightRig(8); rig.follow(new THREE.Vector3()); light(rig, q); scene.add(rig.group);
     for (const [who, anim, t, x, yaw] of row) { const v = await someone(who, anim, t); v.object.position.x = x; v.object.rotation.y = yaw * deg; scene.add(v.object); }
-    camera.fov = 22; camera.updateProjectionMatrix(); camera.position.set(Number(q.get('x') ?? 0.75), 1.75, Number(q.get('far') ?? 12.6)); camera.lookAt(Number(q.get('x') ?? 0.75), 0.98, 0); camera.updateMatrixWorld();
+    camera.fov = 22; camera.updateProjectionMatrix(); camera.position.set(Number(q.get('x') ?? 0.42), 1.75, Number(q.get('far') ?? 14.6)); camera.lookAt(Number(q.get('x') ?? 0.42), 0.98, 0); camera.updateMatrixWorld();
     Object.assign(window, { __extra: { book: pages().stats } });
     return;
   }

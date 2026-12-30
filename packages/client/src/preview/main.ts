@@ -33,6 +33,7 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  *   ?mode=surfaces[&cards=1]                     what the world is made of; see surface-mode.ts
  *   ?mode=pops&route=farm                         what snaps while one walks; see pops-mode.ts and scripts/pops.mjs
  *   ?mode=kit[&set=ashen]                        the reusable prop kit on a line
+ *   …&models=old                                 as if nobody had made any models by hand
  *   ?mode=art[&list=m.guard~run~0.2~40;…]        models made by hand, if there are any (npm run art); see art-mode.ts
  */
 const q = new URLSearchParams(location.search);
@@ -49,6 +50,9 @@ if (q.has('thrift')) bePainted();
 if (!q.has('plain')) await loadSurfaces();
 // &models=1: houses and what stands about them out of carved parts (render/env/kit/modelled).
 if (MODELS) await (await import('../render/env/kit/modelled/index.ts')).parts();
+
+// Models made by hand, where there are any (npm run art); &models=old without them.
+await (await import('../render/models/cast.ts')).castReady();
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(24, innerWidth / innerHeight, 0.1, 600);

@@ -5,6 +5,7 @@ import { DOOR } from './bodies/fixtures.ts';
 import { harnessed, TEAM } from '../frontline/team.ts';
 import { wornOf } from '../frontline/wear/index.ts';
 import type { Ranks } from './ranks.ts';
+import { castFor } from '../models/cast.ts';
 import { definitionFor } from './registry.ts';
 import { createCharacterView, type FrontierCharacter } from './view.ts';
 
@@ -20,7 +21,9 @@ export const createCharacter = ((desc: CharacterDesc, ranks: Ranks | null = null
   const worn = wornOf(desc);
   // Whoever is only part of something larger is drawn with that.
   if (desc.def.startsWith(TEAM) || desc.def.startsWith(DOOR)) ranks = null;
-  const view = worn ? createCharacterView(worn, desc, undefined, ranks) : createCharacterView(definitionFor(look?.body ?? desc.def, desc.kind), desc, desc.tint ?? look?.tint, ranks);
+  // Somebody has made one by hand, and it is here (npm run art): then that. Numbers, reach and speed stay what the server says.
+  const made = castFor(look?.body ?? desc.def, desc, desc.tint ?? look?.tint);
+  const view = made ? createCharacterView(made, desc, undefined, ranks) : worn ? createCharacterView(worn, desc, undefined, ranks) : createCharacterView(definitionFor(look?.body ?? desc.def, desc.kind), desc, desc.tint ?? look?.tint, ranks);
   // A whole building goes with it.
   if (desc.def.startsWith(DOOR)) { const front = frontOver(desc.def.slice(DOOR.length)), there = view.setThere; view.object.add(front); view.setThere = (share) => { there.call(view, share); front.visible = share > 0.02; }; }
   if (desc.def.startsWith(TEAM)) return harnessed(view, desc, createCharacter);

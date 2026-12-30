@@ -12,6 +12,7 @@ import { FRONT_PLAN } from '@frontier/shared/frontline';
 import { createFirstLook } from './firstLook.ts';
 import { lensWorld } from '../render/lensWorld.ts';
 import { createRanks } from '../render/characters/ranks.ts';
+import { castPaints, castReady } from '../render/models/cast.ts';
 import { createCharacter, hurryTailors } from '../render/characters/index.ts';
 import { allowWeather, spareWeather } from '../render/env/showers.ts';
 import { createRenderer } from '../render/Renderer.ts';
@@ -45,7 +46,7 @@ const FAIR_UNTIL_LEVEL = 5;
  * Behind the cover: so many pictures at least, the last one of them quick; ms a frame for sending what the card has not got yet; and
  * however slow a machine is, after so long it may look.
  */
-const COVERED_PICTURES = 2, QUICK_MS = 120, PRIME_MS = 45, COVER_MOST_MS = 9000, KINDS_MS = 40, KINDS_MOST_MS = 2500, DRESSED_MOST_MS = 3500, COVER_MOST_PICTURES = 14;
+const COVERED_PICTURES = 2, QUICK_MS = 120, PRIME_MS = 45, COVER_MOST_MS = 9000, KINDS_MS = 40, KINDS_MOST_MS = 2500, DRESSED_MOST_MS = 3500, CAST_MOST_MS = 5000, COVER_MOST_PICTURES = 14;
 /** What is seen of a town from where one is set down, and how long the picture may stand still for laying it out. */
 const ARRIVAL_M = 160, LAY_MS = 40;
 /** A picture of the scene behind a form that takes longer than this is followed by a rest of so many times its length. */
@@ -185,6 +186,8 @@ export function createGame(o: GameOptions) {
   });
 
   const ranks = createRanks(); scene.add(ranks.object);
+  // Models made by hand, if there are any: fetched while somebody types his name.
+  void castReady();
   const actors = createActors({ scene, camera, state, bus, createCharacter, ranks, isHeld: (id) => director.isHeld(id), sees: (x, z, sheet) => env?.sees?.(x, z, sheet) ?? true });
   const combat = createCombatActions({ state, bus, clock: impacts, settings, hitStop: (ids, ms) => actors.hitStop(ids, ms) });
   const deathFlow = createDeathFlow({ state, bus, intents, camera: orbit });
@@ -202,6 +205,7 @@ export function createGame(o: GameOptions) {
       const someone = createCharacter({ kind: 'player', def: 'warrior', seed: 1, scale: 1, level: 1 });
       // And many at once are another program than one.
       const some = createRanks();
+      if (await castReady(CAST_MOST_MS)) { ranks.drill(castPaints()); some.drill(castPaints()); }
       try { await renderer.prepare(next, [someone.object, some.object], () => (loader.hurrying ? 60 : 8)); } finally { someone.dispose(); some.dispose(); }
     },
   });

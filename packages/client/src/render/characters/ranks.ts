@@ -36,6 +36,8 @@ export interface Ranks {
   enlist(geometry: THREE.BufferGeometry, bones: number, m: Pick<Member, 'at' | 'scale' | 'bones' | 'numbers' | 'middle' | 'reach'>, made?: ReadyMade | null): Member;
   /** Once for every picture, when everybody has his pose and the camera its place. `nearM`: up to there bodies are drawn as they were made. */
   muster(camera: THREE.PerspectiveCamera, nearM: number): void;
+  /** Bodies of a kind of their own will come (render/models): their programs and pictures are to be on the card before the first of them. */
+  drill(made: Omit<ReadyMade, 'levels'>): void;
   /** Bodies in the picture, and in how many regiments. */
   readonly stats: { drawn: number; far: number; regiments: number };
   dispose(): void;
@@ -149,13 +151,14 @@ class Regiment {
 export function createRanks(): Ranks {
   const object = new THREE.Group(), all = new Map<THREE.BufferGeometry, Regiment>(), frustum = new THREE.Frustum(), clip = new THREE.Matrix4(), ball = new THREE.Sphere(), stats = { drawn: 0, far: 0, regiments: 0 };
   object.name = 'ranks'; object.matrixAutoUpdate = false;
-  const recruits = recruit(object); let shown = SHOWN, narrow = 1;
+  const recruits = recruit(object); let shown = SHOWN, narrow = 1, drilled = false;
   return {
     object, stats,
     enlist(geometry, bones, m, made = null) {
       let r = all.get(geometry); if (!r) all.set(geometry, (r = new Regiment(geometry, bones, object, made)));
       return r.enlist(Object.assign(m, { shown: true, ink: true, shade: true, band: 0 as const, sent: false }));
     },
+    drill(made) { if (drilled) return; drilled = true; if (shown === 0) for (const r of recruits) r.visible = true; shown = SHOWN; recruits.push(...recruit(object, made)); },
     muster(camera, nearM) {
       if (shown > 0 && --shown === 0) for (const r of recruits) r.visible = false;
       frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
@@ -197,12 +200,12 @@ export function createRanks(): Ranks {
 /** Pictures in which the recruits are there. */
 const SHOWN = 90;
 /** Three of nobody, there from the first picture on: so that the programs that draw many at once are made behind the cover, and not when the first enemy comes over the hill. */
-function recruit(host: THREE.Group): Rank[] {
-  const g = new THREE.BufferGeometry(), m = materials(), bones = new Muster(2);
-  for (const [name, size] of [['position', 3], ['normal', 3], ['color', 3], ['aFx', 4], ['aSmooth', 3], ['skinWeight', 4]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(new Array(3 * size).fill(name === 'normal' || name === 'aSmooth' ? 1 : 0), size));
+function recruit(host: THREE.Group, made: Omit<ReadyMade, 'levels'> | null = null): Rank[] {
+  const g = new THREE.BufferGeometry(), m = made ? { ...materials(), ...made.paints.ranks } : materials(), bones = new Muster(2);
+  for (const [name, size] of [['position', 3], ['normal', 3], ...(made ? ([['aTurn', 4], ['aAt', 2], ['aPage', 4]] as const) : ([['color', 3], ['aFx', 4]] as const)), ['aSmooth', 3], ['skinWeight', 4]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(new Array(3 * size).fill(name === 'normal' || name === 'aSmooth' ? 1 : 0), size));
   g.setAttribute('skinIndex', new THREE.Uint8BufferAttribute(new Array(12).fill(1), 4)); g.setIndex([0, 1, 2]); g.boundingSphere = new THREE.Sphere();
   const all = [new Rank(g, m.paint, bones, 'ranks:first'), new Rank(g, m.ink, bones, 'ranks:first'), asShade(new Rank(g, m.paint, bones, 'ranks:first'))];
   all[0]!.receiveShadow = true;
-  for (const r of all) { r.put(ID.elements, 0, 0, 0, 0); r.close(); host.add(r); }
+  for (const r of all) { if (made) r.onBeforeRender = made.deliver; r.put(ID.elements, 0, 0, 0, 0); r.close(); host.add(r); }
   return all;
 }

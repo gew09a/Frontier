@@ -48,11 +48,16 @@ vec4 painted() {
   vec4 dye = texture( uDye, at ), first = kept( vPage.y, 0 ), whole = kept( vPage.z, 0 );
   float own = 0.0;
   if ( first.w > 0.5 ) { own = smoothstep( 0.10, 0.45, max( dye.r, max( dye.g, dye.b ) ) ); c = mix( c, dye.rgb, own ); }
-  else c *= mix( vec3( 1.0 ), first.rgb, dye.r ) * mix( vec3( 1.0 ), kept( vPage.y, 1 ).rgb, dye.g ) * mix( vec3( 1.0 ), kept( vPage.y, 2 ).rgb, dye.b ) * mix( vec3( 1.0 ), kept( vPage.y, 3 ).rgb, dye.a );
+  else {
+    vec4 second = kept( vPage.y, 1 );
+    // What is coloured already under a colour somebody has picked: only how light it is counts then, and what is hardly coloured (a badge, a hem) stays pale.
+    if ( second.w > 0.5 ) { float hi = max( c.r, max( c.g, c.b ) ), full = hi > 0.0 ? 1.0 - min( c.r, min( c.g, c.b ) ) / hi : 0.0, k = smoothstep( 0.30, 0.55, full ); c = mix( c, vec3( hi * 1.45 ), dye.r * k ); first.rgb = mix( mix( first.rgb, vec3( dot( first.rgb, vec3( 0.3333 ) ) ) + 0.55, 0.8 ), first.rgb, k ); }
+    c *= mix( vec3( 1.0 ), first.rgb, dye.r ) * mix( vec3( 1.0 ), second.rgb, dye.g ) * mix( vec3( 1.0 ), kept( vPage.y, 2 ).rgb, dye.b ) * mix( vec3( 1.0 ), kept( vPage.y, 3 ).rgb, dye.a );
+  }
   // A tint moves the hue and leaves every plane as light as it was against the next (characters/tint.ts does the same to our own).
   if ( whole.w > 0.0 ) {
     const vec3 L = vec3( 0.2126, 0.7152, 0.0722 );
-    float l = dot( c, L ), t = max( 0.02, dot( whole.rgb, L ) ), bend = clamp( 1.0 - 0.27 * log2( t / 0.16 ), 0.42, 1.22 );
+    float l = dot( c, L ), t = max( 0.02, dot( whole.rgb, L ) ), bend = clamp( 1.0 - 0.27 * log2( t / 0.16 ), 0.66, 1.22 );
     c = mix( c, min( vec3( 1.0 ), whole.rgb / t * pow( max( l, 1e-4 ), bend ) ), min( 1.0, whole.w ) * ( 1.0 - own ) );
   }
   return vec4( c, own );
