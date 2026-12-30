@@ -13,6 +13,7 @@ import type { Models } from '../render/env/continent/models.ts';
  *   &lod=0|1|2   one shape at every distance  ·  &only=oak,bush  ·  &tufts=1200   how many tufts of grass  ·  &grass=0   without our own  ·  &hill=x:z:up   a few of each on another hill, `up` the way it rises in degrees
  *   &light=1.8,1.6,1.3   leaves, stone and bark so many times lighter than they were delivered  ·  &under=0   without what grows round every trunk of ours (for counting)
  *   &as=mossoak   which oak of ours stands there (`&land=new` lets the art team's models play them, see env/kit/grown)
+ *   &line=beech,spruce:0.8,...   kinds of our scenery in a line instead, each at size 1 or the one given, `&gap=18` metres apart, `&view=line`
  *   &count=1   without the small animals, who come and go
  *   &measure=1   how much of its outline and its light a shape loses to the next
  * Files are fetched from assets/art/world, which is git-ignored; without them this page shows only ours. Nothing of the game uses this.
@@ -109,7 +110,7 @@ export interface WorldArt {
 /** Metres up the hill at which one stands, how far behind him the camera is, how high, and which way. */
 const VIEWS: Readonly<Record<string, { u: number; v: number; d: number; h: number; pitch: number; fov?: number; turn?: number; hero?: boolean }>> = {
   5: { u: 1.4, v: -1.6, d: 5, h: 1.8, pitch: 6, hero: true }, 40: { u: 0, v: -2.5, d: 40, h: 2.6, pitch: 3, hero: true }, 150: { u: 0, v: -2, d: 150, h: 9, pitch: 2, fov: 40 }, 400: { u: 0, v: 0, d: 400, h: 24, pitch: -1, fov: 24 },
-  meadow: { u: 2, v: -26, d: 5.5, h: 2.2, pitch: -12, hero: true }, stone: { u: 0.4, v: -4.4, d: 5, h: 1.7, pitch: -10, hero: true }, foot: { u: 0.5, v: 1, d: 11, h: 3, pitch: -4 }, close: { u: 0, v: -0.2, d: 4, h: 1.6, pitch: -8 }, side: { u: 0, v: 3, d: 13, h: 2.4, pitch: 2, turn: 90 }, crown: { u: 0, v: -9, d: 6, h: 1.7, pitch: 38 },
+  meadow: { u: 2, v: -26, d: 5.5, h: 2.2, pitch: -12, hero: true }, stone: { u: 0.4, v: -4.4, d: 5, h: 1.7, pitch: -10, hero: true }, foot: { u: 0.5, v: 1, d: 11, h: 3, pitch: -4 }, close: { u: 0, v: -0.2, d: 4, h: 1.6, pitch: -8 }, side: { u: 0, v: 3, d: 13, h: 2.4, pitch: 2, turn: 90 }, line: { u: 0, v: -3, d: 62, h: 7, pitch: 7, fov: 62, hero: true }, crown: { u: 0, v: -9, d: 6, h: 1.7, pitch: 38 },
 };
 const viewOf = (q: URLSearchParams): (typeof VIEWS)[string] => VIEWS[q.get('view') ?? '40'] ?? VIEWS['40']!;
 
@@ -132,7 +133,8 @@ export async function worldArt(q: URLSearchParams): Promise<WorldArt> {
   let meshes: THREE.InstancedMesh[] = [];
   /** Ours at the same places, in the sizes the game gives them there. */
   const KINDS: Readonly<Partial<Record<Kind, ScatterKind>>> = { oak: (q.get('as') ?? 'oak') as ScatterKind, stump: 'stump', boulder: 'boulder' };
-  const ours: ScatterProp[] = spots.flatMap((p): ScatterProp[] => { const kind = KINDS[p.kind]; const d = kind && growthDef(kind); if (!kind || !d || who === 'none' || (who === 'theirs' && q.get('under') === '0')) return [];
+  const line = (q.get('line') ?? '').split(',').filter(Boolean).map((w, i, l) => { const [kind = '', s = '1', seed = '0'] = w.split(':'), [x, z] = at((i - (l.length - 1) / 2) * Number(q.get('gap') ?? 18), 0); return { kind, x, z, s: Number(s), seed: 7919 * (Number(seed) || i + 1) }; }), strewn = (k: string): boolean => /^(hazel|thicket|heatherbush)$/.test(k);
+  const ours: ScatterProp[] = line.length ? line.filter((p) => !strewn(p.kind)).map((p) => { const kind = p.kind as ScatterKind, d = growthDef(kind); return { kind, x: p.x, z: p.z, r: d.r * p.s, h: d.h * p.s, s: p.s, yaw: p.seed % 6, seed: p.seed }; }) : spots.flatMap((p): ScatterProp[] => { const kind = KINDS[p.kind]; const d = kind && growthDef(kind); if (!kind || !d || who === 'none' || (who === 'theirs' && q.get('under') === '0')) return [];
     // Whoever is not ours stands here as well, as large as he is and drawn as large as a pinhead: then the same things grow round his foot, and the same shade lies under him from afar.
     if (who === 'theirs') return [{ kind, x: p.x, z: p.z, r: p.kind === 'oak' ? 0.62 * p.s : p.s, h: p.kind === 'oak' ? 16.7 * p.s : 1, s: 0.0005, yaw: 0, seed: p.seed }];
     const s = p.kind === 'oak' ? (kind === 'mossoak' ? 0.6 + ((p.s - 0.88) / 0.3) * 0.22 : 0.85 + ((p.s - 0.88) / 0.3) * 0.2) : p.kind === 'stump' ? p.s * 0.6 : p.s * 0.8; return [{ kind, x: p.x, z: p.z, r: d.r * s, h: d.h * s, s, yaw: p.yaw, seed: p.seed }]; });
@@ -142,7 +144,8 @@ export async function worldArt(q: URLSearchParams): Promise<WorldArt> {
     trees: (all) => (cx, cz) => [...all(cx, cz).filter((p) => !bare(p.x, p.z)), ...ours.filter((p) => cellOf(p.x) === cx && cellOf(p.z) === cz)],
     stand(object, models) {
       object.add(group);
-      if (who === 'ours') for (const p of stands) if (p.kind === 'bush') { const l = lieOf(contHeight, p.x, p.z, 0.8), as = p.seed % 3 ? 'hazel' : 'thicket'; models.add(as, formOf(as, p.s, p.seed), p.x, l.y - 0.05, p.z, p.yaw, p.s, p.s, p.s, 24, 90, 1, l, undefined, 'strewn'); }
+      for (const p of line) if (strewn(p.kind)) { const kind = p.kind as 'hazel', l = lieOf(contHeight, p.x, p.z, 0.8); models.add(kind, formOf(kind, p.s, p.seed), p.x, l.y - 0.05, p.z, 0, p.s, p.s, p.s, 24, 90, 1, l, undefined, 'strewn'); }
+      if (who === 'ours' && !line.length) for (const p of stands) if (p.kind === 'bush') { const l = lieOf(contHeight, p.x, p.z, 0.8), as = p.seed % 3 ? 'hazel' : 'thicket'; models.add(as, formOf(as, p.s, p.seed), p.x, l.y - 0.05, p.z, p.yaw, p.s, p.s, p.s, 24, 90, 1, l, undefined, 'strewn'); }
     },
     view(s) { const w = viewOf(s), [x, z] = at(w.u, w.v); for (const [k, v] of Object.entries({ d: w.d, h: w.h, pitch: w.pitch, fov: w.fov ?? 58, hero: w.hero ? 'warrior' : '0' })) if (!s.has(k)) s.set(k, String(v)); return { x, z, yaw: HILL.up + ((w.turn ?? 0) * Math.PI) / 180 }; },
     look(s, eye) {
