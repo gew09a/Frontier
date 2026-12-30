@@ -18,6 +18,8 @@ export interface Role {
   rim?: string; rimStrength?: number;
   /** A colour laid over all of it and how much of it. Takes the place of the enemy's own. */
   tint?: CharacterDesc['tint'];
+  /** What flies hangs so high over the ground, metres at scale 1, until it is dead. */
+  lift?: number;
   /** Hue of whatever glows on it, eyes and runes. Left out: as delivered. */
   light?: string;
 }

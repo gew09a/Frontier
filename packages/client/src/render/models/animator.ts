@@ -12,6 +12,14 @@ import { art, trackOf } from './store.ts';
 
 /** What a body can do by itself, by the names of the delivery. `gaits`: from slow to fast; none for whoever is rooted to the spot. */
 export interface Moves { readonly idle: Motion; readonly gaits: readonly Motion[]; readonly attack: readonly Motion[]; readonly hit: Motion | null; readonly death: Motion; /** Everything there is, by name. */ readonly all: ReadonlyMap<string, Motion> }
+/** Whoever was made for peace and has to fight all the same: what of his looks most like a blow, when it lands, and how much of it is one; seconds. */
+const INSTEAD: readonly (readonly [clip: string, blow: number, secs: number])[] = [['peck', 0.62, 1.1], ['bark', 0.23, 0.9]];
+function makeshift(all: ReadonlyMap<string, Motion>): Motion[] {
+  const of = (m: Motion, blow: number, secs: number): Motion => ({ ...m, loop: false, blow, secs: Math.min(secs, m.secs) });
+  for (const [n, blow, secs] of INSTEAD) { const m = all.get(n); if (m) return [of(m, blow, secs)]; }
+  // A frog jumps at him.
+  const leap = all.has('croak') ? all.get('run') : undefined; return leap ? [of(leap, 0.42, leap.secs)] : [];
+}
 const known = new Map<string, Moves | null>(), setOf = (d: Dressed): string => `${d.skeleton}/${d.moves}`;
 export function movesOf(d: Dressed): Moves | null {
   let m = known.get(setOf(d));
@@ -21,6 +29,7 @@ export function movesOf(d: Dressed): Moves | null {
     const get = (n: string): Motion | null => all.get(n) ?? null, some = (...n: string[]): Motion[] => n.map(get).filter((x): x is Motion => x !== null), idle = get('idle'), death = get('death');
     // Without these two a body cannot be put into the world.
     m = idle && death ? { idle, death, all, hit: get('hit'), gaits: some('walk', 'trot', 'run'), attack: d.rig.people ? some('one_hand.swing_1', 'one_hand.swing_2', 'one_hand.swing_3') : some('attack_1', 'attack_2', 'attack_3') } : null;
+    if (m && m.attack.length === 0 && !d.rig.people) m = { ...m, attack: makeshift(all) };
     known.set(setOf(d), m);
   }
   return m;
