@@ -381,7 +381,7 @@ The first zone of a continent that is drawn as a whole (docs/CONTINENT.md; `scri
 - **It moves** when wagons are on their way to a place (`holds`): the old one is dropped and lies in ruins for an hour and a half, the new one is dug in five steps over 55 minutes, by people with spades.
 - **A stretch is a fight for five.** Two outposts by their fires, a guard before the gate, three up on decks, six behind. When the guard is down the gate goes up, and nine seconds later those behind come out (`sally`); when they are down one gets through for 20 minutes, for 60 if somebody sets fire to it (F beside the gate). It is manned again when nobody of ours has been near.
 - **Watch fire.** If one of those up on the wall still stands after 40 seconds of fighting without a break, three from the nearest outpost of the next stretch come. Shoot them first, or step back in between. Once those behind the gate are out nobody lights it any more.
-- **Cut off** is whoever stands on ground behind their line: no waking up, no horn, no wagons, and after 55 seconds in a fight dogs. `FOOTHOLDS` are the exceptions (a siege camp).
+- **Cut off** is whoever stands on ground behind their line: no waking up, no horn, no wagons. `FOOTHOLDS` are the exceptions (a siege camp).
 - **Their own go through.** The gate opens for columns of the war and for whoever says so in `COMING` (`coming.ts`).
 - **Numbers until somebody is near.** Parties walk on as a number of metres; men are made at the edge of sight and put away behind it. Killing them costs the war no troops.
 - To try it out: `/line list`, `goto 0`, `open`, `burn`, `shut`, `ours 0`, `meet` (beside whoever is about nearest). Bots: `tests/bots/frontLine.ts` (a party at a stretch), `frontWalk.ts` (whom one meets). Pictures: `/preview.html?mode=continent&world=frontline&hero=0&line=0&ahead=52&h=9` (`line-look.ts`).
@@ -413,6 +413,33 @@ Power is gear and ends at 170. What people look for beyond that are **marks**: s
 **None of them makes anybody stronger**, for the band of 40 to 50 % is for everything together. `WORLD=frontline npx tsx tests/bots/frontMarks.ts` lets somebody fight until he falls, with and without each, in four different fights. Best gear is 1.445 of the crude kit; with the strongest three marks (of all 105 trios, each class) at most 1.48 on average and 1.59 in the fight they suit. A lining halves one kind of harm for a third less harm done: in a fight of nothing else it is worth 1.05 to 1.07 alone, 0.8 everywhere else, so one changes into it; it is made for whoever holds a shield or heals. `packages/server/test/frontMarks.test.ts` holds them to it. **A further mark** is an entry in `list.ts` and one in `stuff.ts`, and a sign in `client/src/render/vfx/data/skills/marks.ts`.
 
 **What land is good for** (`gear/shares.ts`): every place of ours puts eight pieces a day by (`PACE.share`), of what it lives on, for whoever has done something for it within the week (`gear/worked.ts`: a deed of the war there, a quest of its people, trouble or a hall beside it), taken at any bench (Trades, Stores). A share is to make things of: it can be neither handed over nor sold (`InventoryState.kept`; whoever builds another way of giving asks `freeOf` in `shared/src/barter.ts`); what is made of it can. **What wears out:** a made piece lasts 8 hours of fighting at the first step, 14, 24 and 40 at the next ones (`PACE.lastsH`). Measured (`tests/bots/frontUpkeep.ts`): of an hour in which people take a place, 7 to 12 minutes are fighting for each of them; the dead have 20 to 45 pieces an hour on them for him. With a quarter of the time in a fight, three places keep a person in everyday gear.
+
+## Behind the lines
+
+A prototype out of the owner's notes of 30 December 2026 ("Core ethos", "Incursions into Vhar territory", "Feints"), behind a switch: `DEEP=1` when a server starts, or `/deep on` and `/deep off` at any moment. Off (as it is by default, `DEEP.byDefault`) the game is what it was; tests hold it to that. The rules are in `shared/src/frontline/deep/`, the flesh in `server/src/world/frontline/deep/` (one line in `parts.ts`), and every number in `tuning.ts` and `blows.ts`.
+
+| | where |
+|---|---|
+| **The gap.** 4 % for every 10 of power instead of 11, at most 30: what the gear itself holds does most of it. No word "Impossible" (`standsTo`) | `GAP_DEEP`, `gapNow` in `gear/power.ts` |
+| **The heavy blow.** Whoever has 20 of power or more above the one he fights winds up for one every few seconds, drawn on the ground (1.2 to 1.5 s): out of it, and he is off balance, stunned for 1 to 2.2 s and hurt 30 % more. It grows with the gap (`blowWorth`, `openFor`). One for each way of fighting; whoever has a drawn blow of his own keeps to that. Never between equals, so an even fight is the same fight; never in the halls | `blows.ts`; server `deep/blows.ts`, asked by `sim/ai/abilities.ts` and `sim/combat/telegraphs.ts` |
+| **The runner.** One of a squad that finds us behind its line may run for the next post: who and how often `runner.ts` (alone one in three, of three or more three in four, patrols and watches more often); dogs, slaves, officers and whoever is out with orders do not. He blows his horn for 1.2 s, then runs 6 m/s (we: 6.6). Somebody 0.7 s at his back has him: he turns and fights, and does not run again. Slows and stuns only hold him up. Out of sight he is a number that runs on | the legs `sim/ai/runner.ts` (state `runs`), the rest server `deep/runner.ts` |
+| **The answer.** He gets through: the place wakes (`bell`), and men set out for where we were seen, there after 65 to 115 s. 1 to 3 of us seen: 4 to 6 men; 4 to 7: a hunting party of 9 to 13 with hounds, which go after us from there; 8 to 14: a column of 18 to 27; 15 and more: an army of 45 to 80 out of two to four places | `answer.ts`; server `deep/alarm.ts`, `hunts.ts` |
+| **They are missing there.** Out of the nearest places that can spare them (deeds `sent`, `back`): camps and quarters are emptier at once. They look for two and a half minutes, go home on foot and are there again; who falls is gone. Columns and armies are on everybody's map, and the place says how many are away | `war/theirs.ts` (`sendOut`), `ui/atlas/signs.ts` |
+| **Everything it asks of the front**: whose ground, the next post, the men of a place, how to take them and give them back. The net of small posts goes in there and nowhere else | server `deep/front.ts` |
+| A way on foot across country, from the coarse land: 5 to 15 ms, so one in a step | `ways.ts` |
+
+**Measured** (tables: `tests/bots/frontDeep.ts`, `frontRunner.ts`, `frontAnswer.ts`, `frontDeepLoad.ts`; held by `server/test/frontDeep.test.ts`, `frontRunner.test.ts`):
+MEASURED
+
+| Type | What happens |
+|---|---|
+| `/deep on`, `/deep off` | For everybody on this server, at once; off, whoever is out is back home |
+| `/deep goto`, `/deep goto 3` | Behind their line, beside the way of a patrol, a watch or hunters |
+| `/deep run` | The nearest of them runs for help now |
+| `/deep alarm`, `/deep alarm 20` | As if one had got through, with so many of us seen |
+| `/deep list` | Whether one is behind the line, the next posts, who runs, who is out for us, and what each place could send |
+
+**Not there yet:** keeping from being seen (crouching, grass and woods, noise, night), what one loses when one falls over there, and scouts or people who speak of an army that has left. The game master does not know of any of it.
 
 ## Trouble behind the lines
 
