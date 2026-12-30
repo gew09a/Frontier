@@ -6,6 +6,7 @@ export interface Ground {
   /** What feet have made of it: nothing, a track, a road. */ readonly feet: Uint8Array;
   /** From the middle of a trodden square to where the track really runs, in sixteenths of a metre. */ readonly aside: Int8Array;
   /** The least level of the place it lies in; 0: nobody's. */ readonly level: Uint8Array;
+  /** Ground that one had better walk round: `at`: whose a square is, by a number of its own, 0: nobody's; `more`: by that number, what a metre costs more there, in eighths of a metre of road. It can change at any time (Guide.forget). */ danger?: { readonly at: Uint8Array; readonly more: Uint8Array };
   /** What a metre costs here, in eighths of a metre of road; SHUT: nobody gets through; 0: nobody has looked yet. */ readonly price: Uint8Array;
   /** 1: a gate, an arch, a bridge. Here one keeps to the middle of the way. */ readonly narrow: Uint8Array;
   /** 1: part of a house stands in it. Two streets with a row of houses between them can touch in squares of this size. */ readonly built: Uint8Array;
@@ -42,7 +43,7 @@ export interface Search {
 /** The cheapest way over it, wherever that is along roads and wherever across a meadow (A*). In pieces: one of three kilometres takes longer than a frame. */
 export function createSearch(g: Ground): Search {
   const n = g.w * g.h, { price, high, feet, built, level: levels } = g, rise = g.climb * 10, cost = new Float32Array(n), back = new Uint8Array(n), seen = new Uint8Array(n);
-  let run = 0, strict = true, goal = -1, start = -1, gx = 0, gz = 0, over = 99, looked = 0, size = 0, ends: readonly [Point, Point] = [{ x: 0, z: 0 }, { x: 0, z: 0 }], heapC = new Float32Array(4096), heapI = new Int32Array(4096);
+  let run = 0, strict = true, sentTo = 0, goal = -1, start = -1, gx = 0, gz = 0, over = 99, looked = 0, size = 0, ends: readonly [Point, Point] = [{ x: 0, z: 0 }, { x: 0, z: 0 }], heapC = new Float32Array(4096), heapI = new Int32Array(4096);
   const of = (p: Point): number => { const i = Math.floor((p.x - g.x) / g.cell), k = Math.floor((p.z - g.z) / g.cell); return i < 0 || k < 0 || i >= g.w || k >= g.h ? -1 : k * g.w + i; };
   const push = (c: number, i: number): void => {
     if (size === heapC.length) { const c2 = new Float32Array(size * 2), i2 = new Int32Array(size * 2); c2.set(heapC); i2.set(heapI); heapC = c2; heapI = i2; }
@@ -64,6 +65,8 @@ export function createSearch(g: Ground): Search {
   const sheer = (i: number, k: number, d: number): boolean => g.sheer !== undefined && ((d < 4 ? g.sheer[i]! >> d : g.sheer[k]! >> (d - 4)) & 1) === 1;
   /** A worn track is no stair: where the ground has been looked at closely enough to say so, a wall is one to it as well. Only what has been paved goes up it. */
   const walls = (i: number, k: number): boolean => (feet[i] !== ROAD || feet[k] !== ROAD) && g.sheer !== undefined && (g.sheer[i]! & g.sheer[k]! & FINELY) > 0;
+  /** Nobody who is sent in there is led round it. */
+  const dangerAt = (k: number): number => { const d = g.danger?.at[k] ?? 0; return d !== 0 && d !== sentTo ? g.danger!.more[d]! : 0; };
   /** One square, and what one gets to from it. */
   function visit(i: number): void {
     const x = i % g.w, z = (i - x) / g.w, c = cost[i]!, here = price[i]! || g.survey(i), y = high[i]!;
@@ -74,7 +77,7 @@ export function createSearch(g: Ground): Search {
       // Along a road it goes up as steeply as it likes: there are steps.
       if (p >= WILD || here >= WILD || walls(i, k)) { if (sheer(i, k, d) || (Math.abs(high[k]! - y) > rise * long && !(g.sheer && g.sheer[i]! & g.sheer[k]! & FINELY))) continue; if (across && (walled(z * g.w + nx) || walled(nz * g.w + x))) continue; }
       if (strict && (built[i] || built[k]) && i !== start && k !== goal && !g.street?.(i, d) && !free(i, k)) continue;
-      const e = c + ((p + (levels[k]! >= over ? THERE[feet[k] as 0]! : 0)) / 8) * long; if (old && e >= cost[k]!) continue;
+      const e = c + ((p + (levels[k]! >= over ? THERE[feet[k] as 0]! : 0) + dangerAt(k)) / 8) * long; if (old && e >= cost[k]!) continue;
       seen[k] = run; cost[k] = e; back[k] = d; push(e + left(nx, nz), k);
     }
     const r = g.rides.get(i); if (r === undefined || (seen[r] === run && c + RIDE_M >= cost[r]!)) return;
@@ -88,7 +91,7 @@ export function createSearch(g: Ground): Search {
 
   return {
     get looked() { return looked; },
-    begin(from, to, level) { over = level + TOO_STRONG; ends = [{ x: from.x, z: from.z }, { x: to.x, z: to.z }]; start = of(from); goal = of(to); strict = true; looked = 0; if (start < 0) goal = -1; if (goal >= 0) again(); },
+    begin(from, to, level) { over = level + TOO_STRONG; ends = [{ x: from.x, z: from.z }, { x: to.x, z: to.z }]; start = of(from); goal = of(to); strict = true; looked = 0; if (start < 0) goal = -1; sentTo = goal < 0 ? 0 : g.danger?.at[goal] ?? 0; if (goal >= 0) again(); },
     step(ms) {
       if (goal < 0) return []; const [a, b] = ends, till = performance.now() + ms;
       while (g.write(Math.min(a.x, b.x) - ROUND_M, Math.min(a.z, b.z) - ROUND_M, Math.max(a.x, b.x) + ROUND_M, Math.max(a.z, b.z) + ROUND_M)) if (performance.now() > till) return null;

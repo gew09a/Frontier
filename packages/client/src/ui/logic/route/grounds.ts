@@ -27,7 +27,7 @@ interface Sheet extends Ground {
 interface Walls { at(x: number, z: number): number; look(x: number, z: number, high: Float32Array): void; /** Squares too large for their passes: looked at cell by cell, from this corner on, one square of rim included. */ cells?(x: number, z: number, p: Passes): void }
 /** What a wall is to somebody who wants to get up beside it as well: feet need a tenth to spare. */
 const SPARE = 0.9;
-interface Making { cell: number; walls: Walls; bounds: Bounds; climb: number; rides?: ReadonlyMap<number, number>; /** Heights and depths of a block and one square round it, `BLOCK + 2` each way. */ look(x: number, z: number, high: Float32Array, wet: Float32Array): void; /** Not for longer than one sees it there. */ held?(x: number, z: number): boolean; /** Work to be done before anybody walks in there, in pieces of a millisecond or so. */ wanted(x0: number, z0: number, x1: number, z1: number): Iterator<void> | null }
+interface Making { /** What a metre of wild ground costs more than its slope and its water say. */ wilder?: number; cell: number; walls: Walls; bounds: Bounds; climb: number; rides?: ReadonlyMap<number, number>; /** Heights and depths of a block and one square round it, `BLOCK + 2` each way. */ look(x: number, z: number, high: Float32Array, wet: Float32Array): void; /** Not for longer than one sees it there. */ held?(x: number, z: number): boolean; /** Work to be done before anybody walks in there, in pieces of a millisecond or so. */ wanted(x0: number, z0: number, x1: number, z1: number): Iterator<void> | null }
 
 function sheetOf(m: Making): Sheet {
   const { cell, bounds: b } = m, w = Math.ceil((b.maxX - b.minX) / cell), h = Math.ceil((b.maxZ - b.minZ) / cell), n = w * h, side = BLOCK + 2;
@@ -93,7 +93,7 @@ function sheetOf(m: Making): Sheet {
         sheer[at] = wall === Infinity ? 0 : passes ? FINELY | passes.shut(q) : wallsOf(r, c, wall);
         // Where only part of a square can be stood in, that part is what one walks on: beside the lava, along the foot of a wall.
         if (fine) { steep = passes.steep[q]!; if (wet === Infinity) wet = 0; if (!f) { const to = passes.stand(q); aside[at * 2] = to < 0 ? 0 : (((to % CELLS) + 0.5) / CELLS - 0.5) * cell * 16; aside[at * 2 + 1] = to < 0 ? 0 : ((Math.floor(to / CELLS) + 0.5) / CELLS - 0.5) * cell * 16; } }
-        price[at] = f ? PRICE[f as 1] : wet === Infinity ? SHUT : more >= WORST ? WORST : Math.min(WORST - 1, WILD + 1 + steep * STEEP + (wet > SWIM_M ? SWIM : wet * WET) + more + (m.held?.(b.minX + (i0 + c + 0.5) * cell, b.minZ + (k0 + r + 0.5) * cell) ? HOST : 0));
+        price[at] = f ? PRICE[f as 1] : wet === Infinity ? SHUT : more >= WORST ? WORST : Math.min(WORST - 1, WILD + 1 + (m.wilder ?? 0) + steep * STEEP + (wet > SWIM_M ? SWIM : wet * WET) + more + (m.held?.(b.minX + (i0 + c + 0.5) * cell, b.minZ + (k0 + r + 0.5) * cell) ? HOST : 0));
       }
       return price[i]!;
     },
@@ -103,10 +103,11 @@ function sheetOf(m: Making): Sheet {
 }
 
 /** The Aldermark: its roads and rivers at once, what people have made of a country when somebody first wants to walk there. Nothing is asked for that this client does not have already. */
-export function aldermarkGround(): Ground {
+/** `wilder`: where something lives behind every bush, and nothing on a road. */
+export function aldermarkGround(wilder = 0): Ground {
   const rides = new Map<number, number>(), done = new Set<string>(), n = (BLOCK + 2) ** 2, seen: GroundSamples = { height: new Float32Array(n), waterKind: new Uint8Array(n), waterLevel: new Float32Array(n) }, side = (BLOCK + 2) * CELLS + 1, fine: GroundSamples = { height: new Float32Array(0), waterKind: new Uint8Array(side * side), waterLevel: new Float32Array(side * side) }; let begun = false;
   const s = sheetOf({
-    cell: 8, bounds: CONTINENT_BOUNDS, climb: CONTINENT_CLIMB * 0.9, rides,
+    cell: 8, wilder, bounds: CONTINENT_BOUNDS, climb: CONTINENT_CLIMB * 0.9, rides,
     walls: {
       at: wallIn, look() { /* cell by cell, below */ },
       // A hand beside the corners of the land: on them it would keep every tile of it in mind, and forget those that feet are walking on.

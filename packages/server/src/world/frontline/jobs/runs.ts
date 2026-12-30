@@ -43,11 +43,12 @@ export function runRows(busy: (zone: Zone, job: string) => boolean): Row[] {
 }
 
 // ── Set going ───────────────────────────────────────────────────────────────────
-const fresh = (zone: Zone, job: HoldJob | WalkJob, at: { x: number; z: number }): Run => ({ job, crew: new Map(), at: { x: at.x, z: at.z }, lots: 0, foes: new Set(), nextAt: zone.now + RUN.firstMs, sentAt: zone.now, nearAt: zone.now, hurt: 0, text: '', goneAt: null, walker: null });
+const fresh = (zone: Zone, job: HoldJob | WalkJob, at: { x: number; z: number }): Run => ({ job, crew: new Map(), fell: new Set(), at: { x: at.x, z: at.z }, lots: 0, foes: new Set(), nextAt: zone.now + RUN.firstMs, sentAt: zone.now, nearAt: zone.now, hurt: 0, text: '', goneAt: null, walker: null });
 function say(zone: Zone, r: Run, text: string): void { r.text = text; for (const [id, tale] of r.crew) { const p = zone.players.get(id); if (p) sayTo(p, r, tale); } }
 const sayTo = (p: PlayerEntity, r: Run, tale: string): void => { p.outbox.push({ t: 'scene', tale, text: r.text || null, ...(r.text ? { title: TALES[tale]!.name, at: { x: Math.round(r.at.x), z: Math.round(r.at.z), r: RUN.thereM } } : {}) }); };
 function join(zone: Zone, r: Run): void {
   for (const id of r.crew.keys()) { const p = zone.players.get(id); if (!p) r.crew.delete(id); else if (!wants(p, r.job.id)) { p.outbox.push({ t: 'scene', tale: r.crew.get(id)!, text: null }); r.crew.delete(id); } }
+  for (const id of r.crew.keys()) { const p = zone.players.get(id); if (p?.state === 'dead' && metresTo(p, r.at) < RUN.thereM) r.fell.add(id); }
   for (const p of zone.players.values()) if (!r.crew.has(p.id) && p.state !== 'dead' && metresTo(p, r.at) < RUN.joinM) { const w = wants(p, r.job.id); if (w) { r.crew.set(p.id, w.tale); if (r.text) sayTo(p, r, w.tale); } }
 }
 
@@ -137,8 +138,8 @@ const sayNew = (zone: Zone, r: Run, text: string): void => { if (r.text !== text
 const quiet = (zone: Zone, r: Run): void => { if (r.nextAt - zone.now > RUN.breathMs) sayNew(zone, r, 'Take a moment to rest'); };
 
 function succeed(zone: Zone, r: Run): boolean {
-  // Whoever has just fallen beside it has done his part as well.
-  const all = [...r.crew.keys()].map((id) => zone.players.get(id)).filter((p): p is PlayerEntity => p !== undefined && metresTo(p, r.at) < RUN.thereM);
+  // Whoever has fallen beside it has done his part as well, wherever he has woken up.
+  const all = [...r.crew.keys()].map((id) => zone.players.get(id)).filter((p): p is PlayerEntity => p !== undefined && (r.fell.has(p.id) || metresTo(p, r.at) < RUN.thereM));
   say(zone, r, ''); for (const p of all) { credit(p, r.job.id); if (r.job.kind === 'hold') tell(p, r.job.holds); }
   const who = r.walker && zone.npcs.get(r.walker.id); if (who && r.job.kind === 'walk') emitAt(zone, { e: 'say', id: who.id, text: r.job.who.there }, who.move.x, who.move.z);
   if (r.walker) r.walker.moves = false; r.crew.clear();
