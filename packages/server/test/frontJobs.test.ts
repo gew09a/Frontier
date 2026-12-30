@@ -8,7 +8,7 @@ import type { Zone } from '../src/sim/zone.ts';
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
 const load = async () => ({
   s: await import('@frontier/shared'), f: await import('@frontier/shared/frontline'), land: await import('../src/world/land.ts'), world: await import('../src/sim/world.ts'), tele: await import('../src/sim/teleport.ts'), death: await import('../src/sim/combat/death.ts'),
-  inter: await import('../src/world/interact.ts'), tales: await import('../src/world/vale/tales.ts'), jobs: await import('../src/world/frontline/jobs/state.ts'), party: await import('../src/world/party/parties.ts'), rows: await import('../src/db/tales.ts'), dmg: await import('../src/sim/combat/damage.ts'), rules: await import('../src/sim/combat/rules.ts'), dev: await import('../src/dev/frontCommands.ts'), st: await import('../src/world/frontline/war/state.ts'), feet: await import('./frontFeet.ts'),
+  inter: await import('../src/world/interact.ts'), tales: await import('../src/world/vale/tales.ts'), jobs: await import('../src/world/frontline/jobs/state.ts'), party: await import('../src/world/party/parties.ts'), rows: await import('../src/db/tales.ts'), dmg: await import('../src/sim/combat/damage.ts'), rules: await import('../src/sim/combat/rules.ts'), dev: await import('../src/dev/frontCommands.ts'), toJob: await import('../src/world/frontline/jobs/dev.ts'), st: await import('../src/world/frontline/war/state.ts'), feet: await import('./frontFeet.ts'),
 });
 let m: Awaited<ReturnType<typeof load>>;
 beforeAll(async () => { m = await load(); m.land.installRealLand(); }, 120_000);
@@ -161,4 +161,13 @@ describe('tracks', () => {
     const g = game(), job = m.f.jobOf('cargo') as Parameters<typeof m.f.trailOf>[0], l = m.f.trailOf(job); ours(g, 9); take(g.p, 'cargo', [4]); const end = l.at(-1)!; m.tele.teleportPlayer(g.zone, g.p, end.x + 2, end.z); expect(g.until(() => things(g, 'cargo').some((e) => m.jobs.partOf(e)!.n === 4), 20_000)).toBe(true);
     const chest = things(g, 'cargo').find((e) => m.jobs.partOf(e)!.n === 4)!; expect(chest.name).toBe('Hidden Chest'); press(g, g.p, chest); expect(have(g.p, 'cargo')).toBe(5);
   });
+});
+
+it('the dev command leads to each of them, with a quest that asks for it', () => {
+  const g = game(); expect(m.toJob.devJob(g.zone, g.p, undefined).split('\n')).toHaveLength(m.f.JOBS.length);
+  m.f.JOBS.forEach((j, i) => {
+    const said = m.toJob.devJob(g.zone, g.p, i + 1), tale = Object.values(m.s.TALES).find((t) => t.goals.some((q) => q.t === 'war' && q.job === j.id))!;
+    expect(said === tale.name || said.includes(`/node phase front ${j.node}`), `${j.id}: ${said}`).toBe(true); expect(m.tales.findTale(g.p, tale.id) !== null && m.tales.findTale(g.p, tale.id) !== undefined).toBe(said === tale.name);
+  });
+  expect(m.toJob.devJob(g.zone, g.p, 99)).toContain(`${m.f.JOBS.length}`);
 });
