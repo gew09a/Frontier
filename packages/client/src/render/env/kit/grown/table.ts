@@ -56,10 +56,10 @@ export const GROWN: Readonly<Partial<Record<ScatterKind | DressKind, GrownRow>>>
 };
 /**
  * What covers the ground: a tuft of theirs in the place of one of ours, in the country's own colours (continent/cover.ts). `size`: so many times larger than
- * delivered; `light`: so much lighter than the grey in its picture.
+ * delivered; `light`: so much lighter than the grey in its picture. (Their tall grass is a stand of ripe ears, painted yellow for good: a whole meadow of it is a corn field.)
  */
 export const GROWN_COVER: Readonly<Partial<Record<CoverId, { model: string; size: number; light: number; wind: number }>>> = {
-  tallgrass: { model: 'tall_grass_a', size: 0.85, light: 2.1, wind: 0.2 }, fern: { model: 'fern_a', size: 1.05, light: 2.8, wind: 0.08 }, reeds: { model: 'reeds_a', size: 0.92, light: 2.4, wind: 0.12 },
+  tallgrass: { model: 'grass_tuft_a', size: 1.25, light: 3.2, wind: 0.2 }, fern: { model: 'fern_a', size: 1.05, light: 2.8, wind: 0.08 }, reeds: { model: 'reeds_a', size: 0.92, light: 2.4, wind: 0.12 },
 };
 
 /** Half as broad and as high as ours is at size 1: what a model has to be made to fit. Bushes have nothing to bump into. */
