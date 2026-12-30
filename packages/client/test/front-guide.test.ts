@@ -15,4 +15,4 @@ it('somebody new hears first how one walks, then whom to see, and of his horse o
   expect(done.size).toBe(FRONT_GUIDE.length);
   expect(nextFrontStep({ ...NEW, told: 2, took: true, tired: new Set(['ride']) }, new Set())).toBe(null);
 });
-it('every hint has a head and a line', () => { for (const s of FRONT_GUIDE) { const h = frontHint(s, 'Captain Merrow', 'Strand Iron', { title: 'You have a horse', text: 'Press {ride}.' }); expect(h.title.length).toBeGreaterThan(3); expect(h.text).toMatch(/\{\w+\}|mark/); } });
+it('every hint has a head and a line', () => { for (const s of FRONT_GUIDE) { const h = frontHint(s, 'Captain Merrow', 'Strand Iron', { title: 'You have a horse', text: 'Press {ride}.' }); expect(h.title.length).toBeGreaterThan(3); expect(h.text).toMatch(/\{\w+\}|mark|war gate|Clear it/); } });

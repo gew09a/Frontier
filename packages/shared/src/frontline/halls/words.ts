@@ -39,7 +39,7 @@ export function sayHall(plan: FrontPlan, n: HallNews): { text: string; loud: Lou
   const s = SAID[h.gift], whom = servedBy(plan, h);
   switch (n.t) {
     // The last one says it all by itself.
-    case 'cleared': return n.done >= n.of ? null : { text: `${h.name} has been cleared. ${s.lacks(whom)} for ${forHow(HALL.cold)}. ${n.counted ? `Cleared ${n.done} of ${n.of} times` : `Still ${n.done} of ${n.of}: another group has to clear it, or you on another day`}.`, loud: 'land' };
+    case 'cleared': return n.done >= n.of ? null : { text: `${h.name} has been cleared. ${s.lacks(whom)} for ${forHow(HALL.cold)}. ${n.counted ? `Cleared ${n.done} of ${n.of} times` : `Still ${n.done} of ${n.of}, because the same group cleared it recently`}.`, loud: 'land' };
     case 'broken': return { text: `${h.name} has been shut down for good. ${s.broken(whom)}.`, loud: 'all' };
     case 'warm': return { text: `${s.warm} at ${the(h.name)}.`, loud: 'land', bad: true };
     case 'quiet': return null;

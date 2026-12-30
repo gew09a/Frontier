@@ -58,7 +58,7 @@ export function objections({ plan, war: w, trouble: q, council: c }: Table, o: O
   const out: string[] = [], no = (t: string): void => { out.push(t); }, name = (id: NodeId): string => nodeOf(plan, id).name;
   for (const id of o.type === 'aim' ? [o.from, o.at] : o.type === 'rift' ? [] : o.type === 'raid' || o.type === 'rumour' ? [o.node] : [o.from, o.to]) if (!isNode(plan, id)) return [`There is no place called ${id}.`];
   if (HEAVY.has(o.type) && deathsPerHour(c, w.now) > MASTER.struggling) no(`Players are dying ${Math.round(deathsPerHour(c, w.now))} times per hour of play. Nothing that makes it harder is allowed right now.`);
-  if (HEAVY.has(o.type) && !beginning) { const most = lastThatFits(MASTER.atOnce, w.online).most, on = c.orders.filter((r) => r.status === 'running' && HEAVY.has(r.order.type)).length; if (on >= most) no(`${on} orders are already running. That is the limit for ${w.online} players online.`); }
+  if (HEAVY.has(o.type) && !beginning) { const most = lastThatFits(MASTER.atOnce, w.online).most, on = c.orders.filter((r) => r.status === 'running' && HEAVY.has(r.order.type)).length; if (on >= most) no(`No more orders can run at the same time while ${w.online} players are online.`); }
   const ours = (id: NodeId): boolean => isOurs(w.nodes[id]);
   const marches = (from: NodeId, to: NodeId, men: number, most: number): void => {
     if (nodeOf(plan, to).ring === 0) no('The portal itself can\'t be attacked.');

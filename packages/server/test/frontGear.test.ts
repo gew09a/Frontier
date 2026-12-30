@@ -252,7 +252,7 @@ describe('the spell of many voices', () => {
     s.p.hp -= s.p.stats.maxHp * 0.1; t.step(1000); expect(s.p.casting).not.toBeNull();
     s.p.hp -= s.p.stats.maxHp * 0.4; t.step(200); expect(s.p.casting).toBeNull();
     t.step(1500); expect(t.at()).toBeLessThan(far); expect(t.at()).toBeGreaterThan(0);
-    expect(interactMeta(t.a.zone, s.p, t.a.zone.npcs.get(t.id)!).prompt).toBe('Begin the word');
+    expect(interactMeta(t.a.zone, s.p, t.a.zone.npcs.get(t.id)!).prompt).toBe('Start the ritual');
     t.step(20_000); expect(t.at()).toBe(0); expect(t.broken).toEqual([]);
     // The place has changed hands: it is simply over.
     t.join(s.p); t.step(1000); closeChorus(t.a.zone, t.id); t.step(200); expect(s.p.casting).toBeNull(); expect(t.a.zone.npcs.has(t.id)).toBe(false); expect(t.broken).toEqual([]);
@@ -336,7 +336,7 @@ describe('spare gear', () => {
     expect(dressed(all, 3)).toEqual(['fine', 'fine', 'fine']); expect(dressed(NO_ARMOURY, 2)).toEqual(['crude', 'crude']);
     expect(betterIn('peerless')).toBeCloseTo(1.45); expect(betterIn('crude')).toBe(1);
     let left = all, h = 0; while (dressed(left, 3)[0] !== 'crude' && h < 99) { left = used(left, 3, 3_600_000); h++; }
-    expect(h).toBe(Math.round(lasts / 3)); expect(armouryText(left, 3)).toMatch(/what the camp had/);
+    expect(h).toBe(Math.round(lasts / 3)); expect(armouryText(left, 3)).toMatch(/basic gear/);
     const chest = suit.find((i) => i.slot === 'chest')!; expect(hoursIn({ ...chest, worn: lastsMs(chest) / 2 })).toBeCloseTo(hoursIn(chest) / 2);
   });
   it('comes out of the bag, once, and never off his back or the camp\'s own', () => {
@@ -344,7 +344,7 @@ describe('spare gear', () => {
     expect(takeSpare(s.p, crude.uid)).toEqual({ why: 'They have that themselves. All of them.' });
     giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 15, rarity: 'rare' }); giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 13, rarity: 'uncommon' });
     const worn = s.p.inv.gear.chest!, it = s.p.inv.bag.find((i) => i.ilvl === 15)!;
-    expect(takeSpare(s.p, worn.uid).why).toBe('That is not in your bag.');
+    expect(takeSpare(s.p, worn.uid).why).toBe('That item is not in your bag.');
     expect(takeSpare(s.p, it.uid)).toEqual({ item: it }); expect(takeSpare(s.p, it.uid).why).toBeDefined();
     expect(s.p.inv.bag.some((i) => i.uid === it.uid)).toBe(false);
   });

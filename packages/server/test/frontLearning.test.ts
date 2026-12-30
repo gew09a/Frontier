@@ -37,7 +37,7 @@ describe('what there is to learn', () => {
       } else {
         expect(l.found!.ways.some((w) => w.every((a) => !TOGETHER.has(a.what))), l.abil).toBe(true);
         // And whoever has friends finds one that is theirs, or the same.
-        expect(whereFound(l.found!), l.abil).toMatch(/^(On|In|At|Where|Behind) .+/);
+        expect(whereFound(l.found!), l.abil).toMatch(/^(From|In|At) .+/);
       }
     }
   });
