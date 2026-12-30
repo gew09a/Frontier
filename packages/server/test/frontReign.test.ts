@@ -22,14 +22,15 @@ describe('whose land it is', () => {
 });
 
 describe('a mountain of steps', () => {
-  const stood = theirs.flatMap((n) => layout(n, state()).structures.filter((q) => q.kind in STEPPED).map((q) => ({ n, q }))), world = (n: NodeDef): LandCollision => { const w = collisionForZone(CONTINENT) as LandCollision; w.put('it', layoutBuilt(layout(n, state()))); return w; };
+  /** Asked for only when the land lies there. */
+  const stood = (): { n: NodeDef; q: Structure }[] => theirs.flatMap((n) => layout(n, state()).structures.filter((q) => q.kind in STEPPED).map((q) => ({ n, q }))), world = (n: NodeDef): LandCollision => { const w = collisionForZone(CONTINENT) as LandCollision; w.put('it', layoutBuilt(layout(n, state()))); return w; };
   /** Straight on for so long: where he is then, and how far up. */
   const walk = (w: LandCollision, q: Structure, from: readonly [number, number], to: readonly [number, number], seconds: number): { up: number; u: number; v: number } => {
     const c = Math.cos(q.yaw), s = Math.sin(q.yaw), at = ([u, v]: readonly [number, number]): [number, number] => [q.x + u * c + v * s, q.z - u * s + v * c], [x, z] = at(from), [tx, tz] = at(to), m = createMoveState(x, z, 0, w);
     for (let i = 0; i < seconds * 60; i++) { const l = Math.hypot(tx - m.x, tz - m.z); if (l < 0.3) break; stepMovement(m, { seq: i, mx: (tx - m.x) / l, mz: (tz - m.z) / l, yaw: 0, jump: false }, 7, w); }
     const dx = m.x - q.x, dz = m.z - q.z; return { up: m.y - contHeight(q.x, q.z), u: dx * c - dz * s, v: dx * s + dz * c };
   };
-  it('stands in the town and in the war camp', () => { expect(stood.map(({ q }) => q.kind).sort()).toEqual(['vhar_pyre', 'vhar_temple']); });
-  it('has a stair that feet get up, to the fire on top', () => { for (const { n, q } of stood) { const s = STEPPED[q.kind]!, r = walk(world(n), q, [0, stairOf(s).foot + 1.5], [0, stairOf(s).top - 1], 30); expect(r.up, q.kind).toBeCloseTo(s.high, 1); } }, 60_000);
-  it('and no other way up, nor through', () => { for (const { n, q } of stood) { const s = STEPPED[q.kind]!, { hx } = steppedTier(s, 0), w = world(n); for (const e of [-1, 1]) { const r = walk(w, q, [e * (hx + 1.6), s.back], [0, s.back], 6); expect(Math.abs(r.u), `${q.kind} from the side`).toBeGreaterThan(hx - 0.2); expect(r.up).toBeLessThan(1); } } }, 60_000);
+  it('stands in the town and in the war camp', () => { expect(stood().map(({ q }) => q.kind).sort()).toEqual(['vhar_pyre', 'vhar_temple']); });
+  it('has a stair that feet get up, to the fire on top', () => { for (const { n, q } of stood()) { const s = STEPPED[q.kind]!, r = walk(world(n), q, [0, stairOf(s).foot + 1.5], [0, stairOf(s).top - 1], 30); expect(r.up, q.kind).toBeCloseTo(s.high, 1); } }, 60_000);
+  it('and no other way up, nor through', () => { for (const { n, q } of stood()) { const s = STEPPED[q.kind]!, { hx } = steppedTier(s, 0), w = world(n); for (const e of [-1, 1]) { const r = walk(w, q, [e * (hx + 1.6), s.back], [0, s.back], 6); expect(Math.abs(r.u), `${q.kind} from the side`).toBeGreaterThan(hx - 0.2); expect(r.up).toBeLessThan(1); } } }, 60_000);
 });
