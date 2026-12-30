@@ -2,7 +2,7 @@ import type { RegionId } from '../../continent/api.ts';
 import type { Family, MaterialDef } from '../../crafts/types.ts';
 import type { Rarity } from '../../items/types.ts';
 import type { Good } from '../types.ts';
-import { LAND_GOODS, type LandFamily, type LandGoods } from './goods/index.ts';
+import { LAND_GOODS, homeNow, type LandFamily, type LandGoods } from './goods/index.ts';
 
 /**
  * What a land gives (the lists: goods/). Four steps in each of four families, numbered 1, 5, 9 and 13 as a hand would be in the old world. The first
@@ -16,7 +16,7 @@ export const stepOfStuff = (m: Pick<MaterialDef, 'needs'>): number => Math.max(0
 /** So far above what a stuff needs is the hand that makes it one strength better; the best is the best. */
 export const FRONT_STEP = 3;
 const FAMILIES: readonly LandFamily[] = ['metal', 'timber', 'fibre', 'hide'];
-export const materialsOf = (g: LandGoods): MaterialDef[] => FAMILIES.flatMap((family) => g.rows[family].map(([id, name, word, region, lean, palettes, good, desc], i) => ({ id, name, family, word, region: region as RegionId | null, ilvl: STRENGTH[i]!, needs: STEP_RANKS[i]!, lean, palettes, good, desc })));
+export const materialsOf = (g: LandGoods): MaterialDef[] => FAMILIES.flatMap((family) => g.rows[family].map(([id, name, word, region, lean, palettes, good, desc], i) => ({ id, name, family, word, region: (region === null ? null : homeNow(region)) as RegionId | null, ilvl: STRENGTH[i]!, needs: STEP_RANKS[i]!, lean, palettes, good, desc })));
 
 const BY_LAND: readonly { goods: LandGoods; list: readonly MaterialDef[] }[] = LAND_GOODS.map((goods) => ({ goods, list: materialsOf(goods) }));
 export const FRONT_MATERIALS: readonly MaterialDef[] = BY_LAND.flatMap((l) => l.list);

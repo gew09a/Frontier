@@ -6,8 +6,8 @@ import { nodeId, type Good, type LandDef, type LandId, type NarrowDef, type Node
 const spot = ([x, z, yaw]: readonly [number, number, number]): Spot => ({ x, z, yaw });
 /** `mark`: a kind of the building kit (realm/wonders/kinds.ts), `giant` or `portal`. */
 export interface Said { name: string; blurb: string; ring: NodeDef['ring']; good: Good; mark: string; /** What stood there before us (places/), and who commands it (foes.ts). */ place?: PlaceKind; lord?: string }
-/** Off the roads: its name on the map, what it is, and the number of the node it lies near. `yaw`: which way it looks; the mouth of a cave knows it from the map. */
-export type WildSaid = readonly [at: keyof typeof LAID_SPOTS, kind: WildDef['kind'], near: number, yaw?: number];
+/** Off the roads: its name, what it is, and the number of the node it lies near. `yaw`: which way it looks. `spot`: where it is and how much room it has; left out: where the map has made room for something of that name (and there the mouth of a cave knows which way it looks). */
+export type WildSaid = readonly [at: string, kind: WildDef['kind'], near: number, yaw?: number, spot?: readonly [x: number, z: number, r: number]];
 /** Which number a place on the map has, and in which land. */
 const NODE_OF = new Map<string, NodeId>(Object.entries(LAID_LANDS).flatMap(([land, places]) => places.map((p, i) => [p, nodeId(land, i)] as const)));
 
@@ -32,7 +32,7 @@ export function land(s: LandSaid, seedOf: (n: number) => string = (n) => nodeId(
       };
     }),
     ways: out.filter(home).map(way), gates: out.filter((w) => !home(w)).map(way),
-    wilds: s.wilds.map(([at, kind, near, yaw = 0]): WildDef => { const [x, z, r, out]: readonly [x: number, z: number, r: number, yaw?: number] = LAID_SPOTS[at]; return { id: `w_${at}`, kind, near: nodeId(s.id, near), x, z, yaw: out ?? yaw, r }; }),
+    wilds: s.wilds.map(([at, kind, near, yaw = 0, own]): WildDef => { const spot: readonly [x: number, z: number, r: number, yaw?: number] | undefined = own ?? LAID_SPOTS[at as keyof typeof LAID_SPOTS]; if (!spot) throw new Error(`${s.id}: nobody has said where ${at} is`); const [x, z, r, out] = spot; return { id: `w_${at}`, kind, near: nodeId(s.id, near), x, z, yaw: out ?? yaw, r }; }),
     wayside: s.wayside.map(([a, b, kind, k]) => ({ a: nodeId(s.id, a), b: typeof b === 'number' ? nodeId(s.id, b) : b, kind, ...(k === undefined ? {} : { s: k }) })),
     ...(posts.length ? { pickets: posts.map((p, n): PicketDef => ({ id: `p_${n}`, x: p.x, z: p.z, yaw: p.yaw, r: p.r, near: NODE_OF.get(p.near)!, ...(p.way ? { way: [NODE_OF.get(p.way[0])!, NODE_OF.get(p.way[1])!] as const } : {}) })) } : {}),
     ...(open.length ? { narrows: open.map(({ id, a, b, between, way: w }): NarrowDef => ({ id, a: { x: a[0], z: a[1] }, b: { x: b[0], z: b[1] }, between, ...(w ? { way: [NODE_OF.get(w[0])!, NODE_OF.get(w[1])!] as const } : {}) })) } : {}),

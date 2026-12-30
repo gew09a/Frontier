@@ -3,7 +3,7 @@ import type { LandGoods } from './types.ts';
 /** What the Far Shore gives. Ids are saved with people's stores: never rename one. */
 export const SHORE_GOODS: LandGoods = {
   land: 'shore', countries: ['f_strand', 'f_longgrass', 'f_bellows', 'f_underbough', 'f_shoulder', 'f_seat', 'f_teeth', 'f_fen', 'f_falls', 'f_drums', 'f_steps'],
-  also: { f_strand: ['red_flax'], f_teeth: ['strand_iron', 'wreck_oak'], f_fen: ['red_flax', 'wreck_oak'], f_falls: ['bellows_iron', 'bough_wood', 'gale_pine'], f_drums: ['gate_iron', 'lantern_silk'], f_steps: ['gale_pine', 'lantern_silk', 'bark_cotton'], f_longgrass: ['strand_iron'] },
+  also: { f_strand: ['red_flax'], f_teeth: ['strand_iron', 'wreck_oak'], f_fen: ['red_flax', 'wreck_oak'], f_falls: ['bellows_iron', 'bough_wood', 'gale_pine'], f_drums: ['gate_iron', 'lantern_silk'], f_steps: ['gale_pine', 'lantern_silk', 'bark_cotton'], f_longgrass: ['strand_iron', 'wreck_oak'], f_underbough: ['bellows_iron'] },
   best: 'On their captains and warlords, on beasts nobody comes home from, and a little of it round the High Seat',
   old: [
     { id: 'grandfather_salt', in: 'f_strand', has: 'salt_horn', draft: { name: 'Old Salt Golem', title: 'Was Here Before the Sea', kind: 'brute', rank: 'elite', body: 'ram', scale: 1.55, tint: ['#d6d2c4', 0.55], abilities: ['e_trample', 'e_heavy_blow'] } },
@@ -26,7 +26,7 @@ export const SHORE_GOODS: LandGoods = {
       ['seat_iron', 'Seat Iron', 'High Seat', 'f_seat', 'crit', ['crimson', 'gold', 'blackiron'], 'It rings when nobody touches it.', 'Eight people in this whole land were allowed to wear it. We are not asking.'],
     ],
     timber: [
-      ['wreck_oak', 'Black Fir', 'Fir', 'f_strand', 'hp', ['walnut', 'iron', 'rust'], 'It bends for nobody, and least of all for the wind.', 'It stands all round the portal, and some of it lies about already. The slim ones come down for anybody with an axe.'],
+      ['wreck_oak', 'Beech', 'Beech', 'f_strand', 'hp', ['walnut', 'iron', 'rust'], 'Items made from it have a little more health.', 'Cut from the trees around Portal Camp.'],
       ['bough_wood', 'Boughwood', 'Boughwood', 'f_underbough', 'power', ['walnut', 'bronze', 'verdigris'], 'One branch, and six people to carry it.', 'What a tree of that size calls a twig. It came down in the night and nobody slept after that.'],
       ['gale_pine', 'Gale Pine', 'Gale Pine', 'f_shoulder', 'haste', ['steel', 'bronze', 'walnut'], 'It would rather be moving.', 'It grows in the wind up there, bent double. Cut it, and it straightens. Stand back.'],
       ['oath_ash', 'Oath Ash', 'Oath Ash', 'f_seat', 'crit', ['crimson', 'gold', 'silver'], 'They swear by it. Now so do we.', 'From the grove where their lords are made. Every trunk has a name cut into it, and we cannot read any of them.'],
