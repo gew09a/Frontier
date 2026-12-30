@@ -24,6 +24,6 @@ export const FRONT_FOOTPRINTS: Readonly<Record<FrontStructureKind, Footprint>> =
   vhar_loft: { k: 'box', hx: 3.45, hz: 3.2, h: 12 }, vhar_row: { k: 'box', hx: 4.7, hz: 3.5, h: 8 }, vhar_great: { k: 'box', hx: 5.8, hz: 9.2, h: 14 }, vhar_stakes: { k: 'box', hx: 2.6, hz: 0.9, h: 1.4 },
   vhar_wargate: { k: 'gate', open: 1.9, hx: 4.4, hz: 0.9, h: 6 }, vhar_wargate_high: { k: 'gate', open: 2.5, hx: 6.1, hz: 1.1, h: 9 }, vhar_wargate_great: { k: 'gate', open: 3.2, hx: 8.2, hz: 1.3, h: 12 },
   old_wall: { k: 'box', hx: 2.5, hz: 1.2, h: 5.2 }, old_tower: { k: 'circle', r: 2.7, h: 8 }, old_watchtower: { k: 'circle', r: 2.7, h: 12 }, old_gate: { k: 'gate', open: 3, hx: 6.5, hz: 2.5, h: 9 }, old_shut_gate: { k: 'box', hx: 6.5, hz: 2.5, h: 9 }, old_bridgehead: { k: 'gate', open: 3.3, hx: 5.5, hz: 3, h: 5 },
-  field_palisade: { k: 'box', hx: 2.5, hz: 0.5, h: 2.6 }, field_half_palisade: { k: 'box', hx: 2.5, hz: 0.7, h: 1.3 }, field_gate: { k: 'gate', open: 2.5, hx: 4.2, hz: 0.6, h: 4.5 }, field_lookout: { k: 'circle', r: 1.8, h: 6 },
+  field_palisade: { k: 'box', hx: 2.5, hz: 0.7, h: 2.6 }, field_half_palisade: { k: 'box', hx: 2.5, hz: 0.7, h: 1.3 }, field_gate: { k: 'gate', open: 2.5, hx: 4.2, hz: 0.6, h: 4.5 }, field_lookout: { k: 'circle', r: 1.8, h: 6 },
   field_stakes: { k: 'box', hx: 2.6, hz: 0.9, h: 1.2 }, field_barricade: { k: 'box', hx: 2.7, hz: 0.9, h: 1.2 }, field_cart: { k: 'box', hx: 1, hz: 1.6, h: 1.1 }, field_stumps: { k: 'circle', r: 0.5, h: 0.5 },
 };

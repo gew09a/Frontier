@@ -45,9 +45,9 @@ function log(y: Yard, r: Rng, d: Detail, a: V3, b: V3, w: number, o: { stubs?: n
   y.cut.push(lie(join(face(l, w * 0.85, d ? 4 : 9), xf(face(0, w * 1.05, d ? 4 : 9), { r: [Math.PI, 0, 0] }))));
   if (!d) for (let i = 0; i < (o.stubs ?? 1); i++) { const t = 0.15 + r() * 0.7, q = r() * TAU, k = 0.12 + r() * 0.26; bark.push(lie(tube([[Math.sin(q) * w * 0.6, l * t, Math.cos(q) * w * 0.6], [Math.sin(q) * (w + k), l * t + k * 0.7, Math.cos(q) * (w + k)]], [0.045, 0.032], 5))); }
 }
-/** Earth thrown up in a long heap: its height across it by `rise`, from `z0` to `z1`, lumpy, and open at both ends for the next one. */
+/** Earth thrown up in a long heap: its height across it by `rise`, from `z0` to `z1`, lumpy, and open at both ends for the next one; there it is lower, as heaps are that have been thrown up side by side. */
 function heap(r: Rng, d: Detail, x0: number, x1: number, z0: number, z1: number, rise: (t: number) => number, rough = 0.1): Poly {
-  const m = d ? 3 : 14, n = d ? 4 : 8, at = Array.from({ length: (m + 1) * (n + 1) }, (_, k) => { const i = Math.floor(k / (n + 1)), j = k % (n + 1), edge = i === 0 || i === m || j === 0 || j === n ? 0 : 1; return [x0 + ((x1 - x0) * i) / m + (r() - 0.5) * 0.16 * edge, rise(j / n) + (r() - 0.45) * rough * 2 * edge * (d ? 0.4 : 1), z1 + ((z0 - z1) * j) / n + (r() - 0.5) * 0.12 * edge] as V3; });
+  const m = d ? 3 : 14, n = d ? 4 : 8, at = Array.from({ length: (m + 1) * (n + 1) }, (_, k) => { const i = Math.floor(k / (n + 1)), j = k % (n + 1), edge = i === 0 || i === m || j === 0 || j === n ? 0 : 1, end = d ? 1 : [0.42, 0.8][Math.min(i, m - i)] ?? 1, h = rise(j / n); return [x0 + ((x1 - x0) * i) / m + (r() - 0.5) * 0.16 * edge, (h > 0 ? h * end : h) + (r() - 0.45) * rough * 2 * edge * (d ? 0.4 : 1), z1 + ((z0 - z1) * j) / n + (r() - 0.5) * 0.12 * edge] as V3; });
   return skin(m, n, (i, j) => at[i * (n + 1) + j]!, 22);
 }
 const clods = (r: Rng, n: number, x: number, z0: number, z1: number, y = 0.02): Poly[] => Array.from({ length: n }, () => { const s = 0.045 + r() ** 2 * 0.13; return xf(rock(r, s, { detail: 0, cuts: 2 }), { p: [(r() * 2 - 1) * x, y + s * 0.4, z0 + r() * (z1 - z0)] }); });
@@ -129,7 +129,7 @@ export function fieldLookout(v: number, d: Detail): Prop {
 /** Before a wall: a trench, what came out of it, and stakes in both, cut to a point where they stand. */
 export function fieldStakes(v: number, d: Detail): Prop {
   const r = mulberry32(v * 3 + 3907), y = yard(), out: Prop = [], n = d ? 5 : 10;
-  out.push(part(heap(r, d, -2.62, 2.62, -1.05, 0.95, (t) => -0.12 + 0.98 * Math.sin(Math.min(1, t * 0.98 + 0.02) * Math.PI) ** 1.25, 0.12), EARTH), part(xf(block(5.24, 0.1, 1.25, { bev: 0 }), { p: [0, 0.06, 1.5] }), PIT), part(heap(r, d, -2.62, 2.62, 2.0, 2.65, (t) => -0.1 + 0.34 * Math.sin(t * Math.PI), 0.07), EARTH));
+  out.push(part(heap(r, d, -2.62, 2.62, -1.05, 0.95, (t) => -0.12 + 0.98 * Math.sin(Math.min(1, t * 0.98 + 0.02) * Math.PI) ** 1.25, 0.12), EARTH), part(xf(block(5.24, 0.3, 1.25, { bev: 0 }), { p: [0, 0.02, 1.5] }), PIT), part(heap(r, d, -2.62, 2.62, 2.0, 2.65, (t) => -0.1 + 0.34 * Math.sin(t * Math.PI), 0.07), EARTH));
   for (let i = 0; i < n; i++) { const far = i % 3 === 2, x = -2.4 + ((i + 0.5) * 4.8) / n, k = 1.5 + r() * 0.8, a: V3 = [x, far ? -0.1 : 0.25, far ? 1.35 : 0.2], b: V3 = [x + (r() - 0.5) * 0.5, a[1] + k * (0.62 + r() * 0.16), a[2] + k * 0.72]; stake(y, r, d, a, b, 0.075 + r() * 0.035); }
   if (d) return [...sold(y), ...out]; out.push(part(join(...clods(r, 13, 2.5, 0.8, 2.8)), EARTH)); y.cut.push(chips(r, 9, 1.6, 0.35, [0, 0, 2.7]));
   if (v) spade(y, [-1.5, 0.72, -0.25], [0.25, 0.4, 0.2]); else { log(y, r, d, [0.7, 0.62, -0.85], [2.3, 0.6, -0.72], 0.08); log(y, r, d, [0.9, 0.2, -1.2], [2.4, 0.22, -1.05], 0.075); } return [...sold(y), ...out];

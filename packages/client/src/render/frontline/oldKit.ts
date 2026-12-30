@@ -23,16 +23,16 @@ const BLACK: Paint = { c: '#17161a', v: 0, top: 0, surf: 'none' }, COALS: Paint 
 type Stain = readonly [x: number, y: number];
 /** Five facets to a stone (ashlar): its face, and the four slopes into the joints. Green grows from below, first in the joints; from above come the dark streaks, under every gap between two teeth. */
 const aged = (seed: number, o: { from?: readonly string[]; stains?: readonly Stain[]; moss?: number; wept?: boolean } = {}): Paint => ({ v: 0.03, top: 0.1, /* Fine and grey, like granite: the pictures called stone and brick have joints of their own. */ surf: 'earth', fade: [-0.1, 2.4, 0.7], c: (f) => {
-  const s = Math.floor(f.g / 5), joint = f.g % 5 > 0, a = dice(s + seed), b = dice(s * 3.7 + seed + 41), of = o.from ?? STONES, wet = Math.max(0, 1 - f.y / 1.7) * (o.moss ?? 1); let c: string = of[Math.floor(a * of.length)]!;
+  const s = Math.floor(f.g / 5), joint = f.g % 5 > 0, a = dice(s + seed), b = dice(s * 3.7 + seed + 41), of = o.from ?? STONES, wet = Math.max(0, 1 - f.y / 2.5) * (0.75 + 0.5 * dice(Math.round(f.x * 0.9) * 3 + Math.round(f.z * 0.9) * 7 + seed)) * (o.moss ?? 1); let c: string = of[Math.floor(a * of.length)]!;
   if (joint) c = mix(c, DIRT, 0.62);
   if (f.ny > 0.75 && b < 0.6) return mix(c, MOSS, 0.6);
   if (o.stains && f.nz > 0.3) for (const [x, y] of o.stains) if (Math.abs(f.x - x) < 0.36 && f.y < y && f.y > y - 1.5) c = mix(c, RUSTY, joint ? 0.4 : 0.12);
-  if (o.wept && f.y > 2.3 && Math.abs(((f.x + 25) / 1.667) % 1 - 0.5) > 0.34) c = mix(c, DAMP, 0.1 + 0.25 * a);
-  if (b < wet * (joint ? 1.5 : 0.85)) c = mix(c, MOSS, joint ? 0.75 : 0.5); if (f.y < 0.5) c = mix(c, DAMP, 0.4); else if (b > 0.93) c = mix(c, '#a09b80', 0.4); return c;
+  if (o.wept && f.y > 2.3 && Math.abs(((f.x + 25) / 1.667) % 1 - 0.5) > 0.34) c = mix(c, DAMP, 0.18 + 0.3 * a);
+  if (b < wet * (joint ? 1.5 : 0.85)) c = mix(c, MOSS, joint ? 0.75 : 0.5); if (f.y < 0.5) c = mix(c, DAMP, 0.45); else if (b > 0.93) c = mix(c, '#a09b80', 0.4); else if (b > 0.83) c = mix(c, DAMP, 0.32); return c;
 } });
 
 /** A face to lay stones on: `u` runs to the right as one stands before it, `y` up. */
-type Skin = (u: number, y: number) => V3;
+type Skin = ((u: number, y: number) => V3) & { /** Where it turns, for one that runs all the way round. */ corners?: readonly number[] };
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], along = (a: V3, n: V3, k: number): V3 => [a[0] + n[0] * k, a[1] + n[1] * k, a[2] + n[2] * k];
 const outward = (at: Skin, a: number, b: number, y0: number, y1: number): V3 => { const m = (a + b) / 2, h = (y0 + y1) / 2, u = sub(at(b, h), at(a, h)), v = sub(at(m, y1), at(m, y0)), n: V3 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1; return [n[0] / l, n[1] / l, n[2] / l]; };
 /** One stone, or one plate of iron: its face stands `out` before the skin, its edges slope back over `e` metres. */
@@ -45,15 +45,16 @@ function panel(o: Poly, at: Skin, a: number, b: number, y0: number, y1: number, 
 }
 const plates = (): Poly => ({ p: [], f: [], g: [], crease: 20 });
 type Course = readonly [y0: number, y1: number, stones: number];
+/** From one corner to the next, all the way round: a stone ends at every corner, or the courses would cut it off, each a little differently. */
+const sides = (at: Skin): (readonly [number, number])[] => { const c = at.corners ?? [0.125, 0.375, 0.625, 0.875]; return c.map((a, i) => [a, i + 1 < c.length ? c[i + 1]! : c[0]! + 1] as const); };
 /** Courses of dressed stone, no two of a length. `ring`: they run all the way round. `not`: where none are. */
 function ashlar(r: Rng, at: Skin, u0: number, u1: number, rows: readonly Course[], o: { proud?: number; ring?: boolean; not?: (u: number, y: number) => boolean } = {}): Poly {
   const out = plates(), proud = o.proud ?? 0.05;
-  rows.forEach(([y0, y1, n], j) => {
-    const w = (u1 - u0) / n, wide = (): number => (r() - 0.5) * 0.34 * w, cut: number[] = [];
-    if (o.ring) { const off = r(); for (let i = 0; i < n; i++) cut.push(u0 + (i + off) * w + wide()); cut.push(cut[0]! + (u1 - u0)); }
-    else { cut.push(u0); for (let i = j % 2 ? 0.5 : 1; i < n - 0.1; i++) cut.push(u0 + i * w + wide()); cut.push(u1); }
+  const runs = o.ring ? sides(at) : [[u0, u1] as const];
+  rows.forEach(([y0, y1, all], j) => runs.forEach(([a0, a1], q) => {
+    const n = o.ring ? Math.max(1, Math.round(all * (a1 - a0))) : all, w = (a1 - a0) / n, cut = [a0]; for (let i = (j + q) % 2 ? 0.5 : 1; i < n - 0.1; i++) cut.push(a0 + (i + (r() - 0.5) * 0.34) * w); cut.push(a1);
     for (let i = 0; i + 1 < cut.length; i++) { const a = cut[i]!, b = cut[i + 1]!, h = r() < 0.07 ? 0.004 : proud * (0.45 + r()), t = (r() - 0.5) * 0.022; if (!o.not?.((a + b) / 2, (y0 + y1) / 2)) panel(out, at, a, b, y0, y1, 0.035 + r() * 0.02, h, t); }
-  });
+  }));
   return out;
 }
 /** So many courses of the same height. */
@@ -62,7 +63,8 @@ const courses = (y0: number, y1: number, k: number, n: number): Course[] => Arra
 function round(half: (y: number) => readonly [number, number], sq: number, mid: readonly [number, number] = [0, 0]): Skin {
   const N = 128, [x0, z0] = half(0), on = (a: number, rx: number, rz: number): [number, number] => { const m = superR(a, sq); return [Math.sin(a) * m * rx, Math.cos(a) * m * rz]; }, len = [0];
   for (let i = 1; i <= N; i++) { const p = on(((i - 1) / N) * TAU, x0, z0), q = on((i / N) * TAU, x0, z0); len.push(len[i - 1]! + Math.hypot(q[0] - p[0], q[1] - p[1])); }
-  return (u, y) => { const s = (u - Math.floor(u)) * len[N]!; let i = 0; while (i < N - 1 && len[i + 1]! < s) i++; const a = ((i + (s - len[i]!) / (len[i + 1]! - len[i]!)) / N) * TAU, [rx, rz] = half(y), [x, z] = on(a, rx, rz); return [mid[0] + x, y, mid[1] + z]; };
+  const skin: Skin = (u, y) => { const s = (u - Math.floor(u)) * len[N]!; let i = 0; while (i < N - 1 && len[i + 1]! < s) i++; const a = ((i + (s - len[i]!) / (len[i + 1]! - len[i]!)) / N) * TAU, [rx, rz] = half(y), [x, z] = on(a, rx, rz); return [mid[0] + x, y, mid[1] + z]; };
+  skin.corners = [1, 3, 5, 7].map((i) => len[(i * N) / 8]! / len[N]!); return skin;
 }
 /** The head of a rivet, a hand across. */
 function rivet(o: Poly, at: Skin, u: number, y: number, s = 0.075, out = 0.07): void {
@@ -70,6 +72,8 @@ function rivet(o: Poly, at: Skin, u: number, y: number, s = 0.075, out = 0.07): 
   for (const [a, b] of [[-i, -s], [i, -s], [i, s], [-i, s]] as const) o.p.push(...along(at(u + a, y + b), n, out)); o.p.push(...along(at(u, y), n, out + s * 0.8));
   for (let q = 0; q < 4; q++) { o.f.push(k + q, k + ((q + 1) % 4), k + 4); o.g.push(g + q); }
 }
+/** A hoop of iron round a tower, in so many plates to a side, a rivet in each. */
+const band = (o: Poly, at: Skin, y: number, h: number, n: number): void => { for (const [a, b] of sides(at)) for (let i = 0; i < n; i++) { const w = (b - a) / n; panel(o, at, a + i * w, a + (i + 1) * w, y, y + h, 0.012, 0.11); rivet(o, at, a + (i + 0.5) * w, y + h / 2, h * 0.32, 0.11); } };
 /** What stands on a wall: broad, and sloped at the top so that nothing lies on it. Its foot at `p`, its outside to `yaw`. */
 const tooth = (p: V3, w: number, h: number, t: number, yaw = 0): Poly => ({ ...xf(join(loft4([{ y: -0.05, rx: w / 2, rz: t / 2 }, { y: h * 0.6, rx: w / 2 - 0.02, rz: t / 2 - 0.01 }]), loft4([{ y: h * 0.6, rx: w / 2 + 0.05, rz: t / 2 + 0.05 }, { y: h * 0.76, rx: w / 2 + 0.05, rz: t / 2 + 0.05 }, { y: h, rx: w * 0.42, rz: t * 0.2, z: -t * 0.2 }])), { p, r: [0, yaw, 0] }), crease: 15 });
 const TEETH = (seed: number): Paint => ({ ...aged(seed, { moss: 0 }), v: 0.06, c: (f) => { const i = Math.floor(f.g / 16), c = STONES[Math.floor(dice(i * 1.7 + seed + (f.g % 16 < 6 ? 0 : 9)) * STONES.length)]!; return f.ny > 0.35 && dice(i + seed) < 0.75 ? mix(c, MOSS, 0.55) : c; } });
@@ -84,10 +88,13 @@ const cresset = (p: V3, d: Detail): Prop => [part(xf(join(loft([{ y: 0, r: 0.1 }
 /** Grass and fern that have found a joint. */
 const weeds = (r: Rng, at: readonly V3[], s = 0.42): Prop => { const p = card('tussock', at[0]!, [0, 1, 0.25], [r() - 0.5, 0.1, 1], s, s); at.slice(1).forEach((q, i) => card(i % 3 === 1 ? 'frond' : 'tussock', q, [(r() - 0.5) * 0.4, 1, 0.35], [r() - 0.5, 0.1, 1], s * (0.7 + r() * 0.6), s * (0.7 + r() * 0.6), p)); return [part(p, { c: (f) => (f.g % 6 < 2 ? '#6a6f3f' : f.g % 6 < 4 ? '#55603a' : '#7b7748'), v: 0.1, top: 0 })]; };
 
+/** Ivy, up whatever it has been let up: `n` tufts from the ground to `high`, thinner as they go. */
+const ivy = (r: Rng, at: Skin, u: number, wide: number, high: number, n: number): Prop[number] => { let p: Poly | undefined; for (let i = 0; i < n; i++) { const t = ((i + r()) / n) ** 1.25, y = t * high, a = u + ((r() - 0.5) * 2 * (1 - t * 0.55) + 0.35 * Math.sin(t * 5)) * wide, q = outward(at, a - 0.01, a + 0.01, y, y + 0.05), s = 0.62 + r() * 0.42; p = card(i % 3 ? 'broadleaf' : 'bigleaf', along(at(a, y), q, 0.09 + r() * 0.06), [(r() - 0.5) * 0.9, 1, (r() - 0.5) * 0.2], [q[0] + (r() - 0.5) * 0.5, 0.25, q[2] + (r() - 0.5) * 0.5], s, s, p); } return part(p!, { c: (f) => (f.g % 8 < 2 ? '#5b6b3a' : f.g % 8 < 6 ? '#3d4c2c' : '#4b5b31'), v: 0.12, top: 0.05 }); };
+
 // ── The wall ────────────────────────────────────────────────────────────────────
 const DECK = 4.95, foot = (y: number): number => (y < 2 ? 1.44 - (y + 1.1) * 0.142 : 1.0 - (y - 2) * 0.03), FRONT: Skin = (u, y) => [u, y, foot(y)], BACK: Skin = (u, y) => [-u, y, -0.95], LEDGE: Skin = (u, y) => [u, y, 1.12 - (y - 2) * 0.5], BREAST: Skin = (u, y) => [u, y, 1.32];
 /** What is behind the stones, `k` metres in, and its two ends where nothing goes on. Well behind: from afar a finger's breadth is no distance at all. */
-const body = (k: number): Poly => join(extrude([[1.43 - k, -1.1], [0.98 - k, 2.05], [k - 0.95, 2.05], [k - 0.95, -1.1]], -2.49, 2.49), extrude([[0.98 - k, 2.0], [0.9 - k, DECK + 0.06], [k - 0.95, DECK + 0.06], [k - 0.95, 2.0]], -2.49, 2.49), extrude([[1.31 - k * 0.6, DECK], [1.31 - k * 0.6, 5.5], [0.74, 5.5], [0.74, DECK]], -2.5, 2.5));
+const body = (k: number): Poly => join(extrude([[1.39 - k, -0.7], [0.98 - k, 2.05], [k - 0.95, 2.05], [k - 0.95, -0.7]], -2.49, 2.49), extrude([[0.98 - k, 2.0], [0.9 - k, DECK + 0.06], [k - 0.95, DECK + 0.06], [k - 0.95, 2.0]], -2.49, 2.49), extrude([[1.31 - k * 0.6, DECK], [1.31 - k * 0.6, 5.5], [0.74, 5.5], [0.74, DECK]], -2.5, 2.5));
 /** Five metres of it. 0 iron clamps from the ledge to the breastwork, 1 mended where somebody once came through, 2 a pier and two anchors, 3 a slit, and a tooth that has gone. */
 export function oldWall(v: number, d: Detail): Prop {
   const r = mulberry32(v + 4711), out: Prop = [], teeth = [-1.667, 0, 1.667];
@@ -105,6 +112,7 @@ export function oldWall(v: number, d: Detail): Prop {
   if (clamps.length) out.push(part(join(...clamps.map((x) => xf(block(0.36, 0.07, 0.72, { bev: 0 }), { p: [x, 5.53, 1.06] }))), IRON));
   // An anchor: the end of a bar that goes right through the wall, and the cross that holds it.
   for (const [x, y] of ties) { out.push(part(join(...[-1, 1].map((s) => xf(block(0.19, 1.2, 0.08, { bev: 0 }), { p: [x, y, foot(y) + 0.13], r: [0, 0, s * 0.785] })), xf(loft([{ y: 0, r: 0.2 }, { y: 0.16, r: 0.07 }], { n: 4 }), { r: [Math.PI / 2, 0, 0], p: [x, y, foot(y) + 0.15] })), IRON)); }
+  if (v === 0) out.push(ivy(r, FRONT, 0.35, 0.75, 4.3, 26)); if (v === 3) out.push(ivy(r, FRONT, -1.75, 0.6, 3.0, 18));
   out.push(...weeds(r, [[-2.1 + v * 0.3, 2.2, 1.06], [0.9 - v * 0.5, 2.22, 1.05], [1.9, 5.5, 1.2], [-1.2, 0, 1.4], [0.4 + v * 0.4, 0, 1.42], [2.2, 0, 1.4], [-2.2, 0.6, 1.24]]));
   if (v === 1) {
     // Smaller stone, paler, from another quarry; cramps along its edge, and what was left over lies at the foot.
@@ -115,7 +123,7 @@ export function oldWall(v: number, d: Detail): Prop {
   if (v === 2) { const pier: Skin = (u, y) => [1.85 + u * 0.52, y, 1.95 - (y + 1.1) * 0.16]; out.push(part(join(ashlar(r, pier, -1, 1, [[-1.1, 0.35, 1], ...courses(0.35, 4.3, 6, 2)], { proud: 0.06 }), ...[-1, 1].map((s) => ashlar(r, (u, y): V3 => [1.85 + s * 0.52, y, (s > 0 ? 1 - u : u) * (1.95 - (y + 1.1) * 0.16 - 0.8) + 0.8], 0, 1, [[-1.1, 0.35, 1], ...courses(0.35, 4.3, 6, 1)], { proud: 0.05 }))), aged(140)), part(extrude([[0.85, 4.25], [1.14, 4.25], [0.85, 4.7]], 1.3, 2.4), TEETH(3))); }
   if (v === 3) {
     out.push(part(xf(block(0.17, 1.15, 0.1, { bev: 0 }), { p: [-0.45, 3.35, foot(3.35) + 0.05] }), BLACK), part(join(...[-1, 1].map((s) => xf(block(0.2, 1.4, 0.16), { p: [-0.45 + s * 0.2, 3.35, foot(3.35) + 0.05] })), xf(block(0.66, 0.2, 0.18), { p: [-0.45, 4.06, foot(4) + 0.05] })), aged(61, { moss: 0 })));
-    out.push(part(join(xf(tooth([0, 0, 0], 0.7, 0.3, 0.5), { p: [0.05, 5.52, 1.02], r: [0, 0.1, 0] }), xf(rock(r, 0.34, { detail: 0, cuts: 5 }), { p: [0.3, 0.12, 1.9] }), xf(rock(r, 0.22, { detail: 0, cuts: 5 }), { p: [-0.35, 0.08, 1.8] })), aged(66)));
+    out.push(part(join(xf(tooth([0, 0, 0], 0.7, 0.3, 0.5), { p: [0.05, 5.52, 1.02], r: [0, 0.1, 0] }), xf(rock(r, 0.34, { detail: 0, cuts: 5 }), { p: [0.3, 0.12, 1.72] }), xf(rock(r, 0.22, { detail: 0, cuts: 5 }), { p: [-0.35, 0.08, 1.68] })), aged(66)));
   }
   return out;
 }
@@ -126,14 +134,14 @@ interface Keep { /** Its middle. */ at?: readonly [number, number]; sq: number; 
 function tower(k: Keep, d: Detail): Prop {
   const r = mulberry32(k.seed), at = round(k.half, k.sq, k.at), wide = (y: number): readonly [number, number] => { const [x, z] = k.half(y); return [x + k.out, z + k.out]; }, head = round(() => wide(k.neck), k.sq, k.at), [mx, mz] = k.at ?? [0, 0], out: Prop = [], ring = (y: number, more: number): { y: number; rx: number; rz: number; sq: number } => { const [x, z] = y >= k.neck + 0.4 ? wide(k.neck) : k.half(y); return { y, rx: x + more, rz: z + more, sq: k.sq }; };
   const teeth = (paint: Paint): Prop[number] => part(join(...Array.from({ length: k.teeth }, (_, i) => { const u = (i + 0.5) / k.teeth, p = head(u, 0), n = outward(head, u - 0.02, u + 0.02, 0, 1); return tooth([p[0] - n[0] * 0.3, k.top, p[2] - n[2] * 0.3], 1.12, 1.02, 0.56, Math.atan2(n[0], n[2])); }).map(bare)), paint);
-  if (d) return [part(bare(xf(loft([ring(-1.1, 0), ring(k.foot, 0), ring(k.neck, 0), ring(k.neck + 0.45, 0), ring(k.top, 0)], { n: 8, cut: true }), { p: [mx, 0, mz] })), FAR(k.top)), teeth(FAR(40))];
+  if (d) return [part(bare(xf(loft([ring(-1.1, 0), ring(k.foot, 0), ring(k.neck, 0), ring(k.neck + 0.45, 0), ring(k.top, 0)], { n: 8, cut: true, phase: 0 }), { p: [mx, 0, mz] })), FAR(k.top)), teeth(FAR(40))];
   const h = (k.neck - k.foot - 0.2) / 0.56, rows = Math.max(3, Math.round(h)), LIP = round((y) => { const [x, z] = k.half(k.foot); return [x + 0.14 - (y - k.foot) * 0.5, z + 0.14 - (y - k.foot) * 0.5]; }, k.sq, k.at);
   out.push(part(join(ashlar(r, at, 0, 1, [[-1.1, 0.3, k.stones - 2], ...courses(0.3, k.foot, Math.max(2, Math.round(k.foot / 0.66)), k.stones - 2)], { ring: true, proud: 0.07 }), ashlar(r, LIP, 0, 1, [[k.foot - 0.02, k.foot + 0.22, k.stones - 3]], { ring: true, proud: 0.03 }), ashlar(r, at, 0, 1, courses(k.foot + 0.2, k.neck, rows, k.stones), { ring: true }), ashlar(r, head, 0, 1, courses(k.neck + 0.45, k.top, 2, k.stones - 1), { ring: true })), aged(k.seed)));
-  // Where the courses do not quite meet one looks into the dark, and not through it.
-  out.push(part(xf(loft([ring(-1.1, -0.3), ring(k.foot, -0.26), ring(k.neck + 0.1, -0.26), { ...ring(k.neck + 0.46, -0.3) }, ring(k.top - 0.05, -0.3)], { n: 12, cut: true }), { p: [mx, 0, mz] }), { c: '#3b3b38', v: 0.05, surf: 'earth' }));
+  // Where the courses do not quite meet one looks into the dark, and not through it. It ends higher than the stones do: by that whoever measures (kit/base.ts) knows where the tower stands.
+  out.push(part(xf(loft([ring(-0.7, -0.06), ring(k.foot, -0.06), ring(k.neck, -0.06), ring(k.neck + 0.46, -0.06), ring(k.top - 0.05, -0.06)], { n: 16, cut: true, phase: 0 }), { p: [mx, 0, mz] }), { c: '#3b3b38', v: 0.05, surf: 'earth' }));
   // What carries the head, and what one stands on up there.
-  out.push(part(xf(join(loft([ring(k.neck, -0.02), { ...ring(k.neck + 0.46, -0.02) }], { n: 16, capTop: false, capBot: false }), loft([ring(k.top - 0.32, -0.3), ring(k.top - 0.3, -0.3)], { n: 12 }), loft([ring(k.top - 0.02, 0.05), ring(k.top + 0.03, 0.02)], { n: 16 })), { p: [mx, 0, mz] }), { ...FAR(k.top), surf: 'earth', c: (f) => (f.ny < -0.2 ? '#474844' : '#6a6b64') }), teeth(TEETH(k.seed)));
-  const iron = plates(), n = Math.round(k.stones * 0.8) * 2; for (const y of k.bands) for (let i = 0; i < n; i++) { panel(iron, at, i / n, (i + 1) / n, y, y + 0.3, 0.012, 0.12); if (i % 2) rivet(iron, at, (i + 0.5) / n, y + 0.15, 0.095, 0.12); } if (n && k.bands.length) out.push(part(iron, IRON));
+  out.push(part(xf(join(loft([ring(k.neck, -0.02), { ...ring(k.neck + 0.52, 0.0) }], { n: 16, cut: true, phase: 0, capTop: false, capBot: false }), loft([ring(k.top - 0.32, -0.3), ring(k.top - 0.3, -0.3)], { n: 16, cut: true, phase: 0 }), loft([ring(k.top - 0.02, 0.0), ring(k.top + 0.03, -0.03)], { n: 16, cut: true, phase: 0 })), { p: [mx, 0, mz] }), { ...FAR(k.top), surf: 'earth', c: (f) => (f.ny < -0.2 ? '#474844' : '#6a6b64') }), teeth(TEETH(k.seed)));
+  const iron = plates(); for (const y of k.bands) band(iron, at, y, 0.3, Math.round(k.stones / 3)); if (k.bands.length) out.push(part(iron, IRON));
   const dark = plates(), jamb = plates(); for (const [u, y] of k.slits) { const w = 0.012; panel(jamb, at, u - w * 2.2, u + w * 2.2, y - 0.72, y + 0.72, 0.05, 0.12); panel(dark, (a, b) => along(at(a, b), outward(at, u - w, u + w, y - 0.1, y + 0.1), 0.11), u - w * 0.9, u + w * 0.9, y - 0.56, y + 0.56, 0.01, 0.012); } if (k.slits.length) out.push(part(jamb, { ...aged(k.seed + 5), c: '#7c7d76' }), part(dark, BLACK));
   return out;
 }
@@ -141,7 +149,7 @@ const lean = (r0: number, foot: number, r1: number, top: number, r2: number) => 
 /** Where a wall turns, or ends: hardly taller than it, and as broad as a house. */
 export function oldTower(v: number, d: Detail): Prop {
   const out = tower({ sq: 0.62, half: lean(2.72, 2.1, 2.32, 6.4, 2.16), foot: 2.1, neck: 6.4, top: 7.9, out: 0.4, stones: 15, teeth: 8, bands: v ? [4.2] : [3.2, 5.5], slits: [[0, 4.9], [0.25, 4.9], [0.75, 4.9]].map(([u, y]) => [u! + 0.0001, v ? y! - 1.4 : y! - 0.55] as const), seed: 300 + v * 13 }, d);
-  if (v) out.push(...cresset([0, 6.6, 3.0], d)); return out;
+  if (v) out.push(...cresset([0, 6.6, 3.0], d)); else if (!d) out.push(ivy(mulberry32(71), round(lean(2.72, 2.1, 2.32, 6.4, 2.16), 0.62), 0.09, 0.055, 6.2, 34)); return out;
 }
 /** Over a pass: twice the height, on four piers, and on top a fire that the next one can see. */
 export function oldWatchtower(v: number, d: Detail): Prop {
@@ -199,11 +207,11 @@ export function oldBridgehead(_v: number, d: Detail): Prop {
   const out: Prop = [], r = mulberry32(83), half = (y: number): readonly [number, number] => { const k = y < 1.5 ? (1.5 - Math.max(-1.1, y)) * 0.13 : (1.5 - Math.min(y, 4.4)) * 0.03; return [0.98 + k * 0.7, 1.08 + k]; };
   for (const s of [-1, 1]) {
     const x = s * 4.45, at = round(half, 0.7, [x, 1.35]), rail = (k: number): Skin => (u, y) => [x - s * 0.35 + k * (0.36 - (y + 1.1) * 0.02), y, k > 0 ? 1.0 - u : u - 3.4], cap = loft4([{ y: 4.4, rx: 1.08, rz: 1.16 }, { y: 4.72, rx: 1.12, rz: 1.2 }, { y: 5.35, rx: 0.42, rz: 0.46 }]);
-    if (d) out.push(part(bare(join(xf(loft([{ y: -1.1, rx: 1.24, rz: 1.45, sq: 0.8 }, { y: 1.5, rx: 0.98, rz: 1.08, sq: 0.8 }, { y: 4.4, rx: 0.92, rz: 1.0, sq: 0.8 }], { n: 8, cut: true }), { p: [x, 0, 1.35] }), xf(cap, { p: [x, 0, 1.35] }), xf(block(0.66, 2.35, 3.2, { y0: -1.1, bev: 0 }), { p: [x - s * 0.35, 0, -1.7] }))), FAR(4)));
+    if (d) out.push(part(bare(join(xf(loft([{ y: -1.1, rx: 1.24, rz: 1.45, sq: 0.8 }, { y: 1.5, rx: 0.98, rz: 1.08, sq: 0.8 }, { y: 4.4, rx: 0.92, rz: 1.0, sq: 0.8 }], { n: 8, cut: true, phase: 0 }), { p: [x, 0, 1.35] }), xf(cap, { p: [x, 0, 1.35] }), xf(block(0.66, 2.35, 3.2, { y0: -1.1, bev: 0 }), { p: [x - s * 0.35, 0, -1.7] }))), FAR(4)));
     else {
       out.push(part(join(ashlar(r, at, 0, 1, [[-1.1, 0.3, 8], ...courses(0.3, 1.5, 2, 8), ...courses(1.5, 4.4, 5, 8)], { ring: true, proud: 0.06 }), ashlar(r, rail(1), 0, 4.4, [[-1.1, 0.3, 4], [0.3, 0.72, 4], [0.72, 1.1, 4]]), ashlar(r, rail(-1), 0, 4.4, [[-1.1, 0.3, 4], [0.3, 0.72, 4], [0.72, 1.1, 4]])), aged(800 + s)));
-      out.push(part(xf(cap, { p: [x, 0, 1.35] }), TEETH(4)), part(join(xf(block(0.92, 0.24, 4.3, { bev: 0.05 }), { p: [x - s * 0.35, 1.2, -1.4], r: [0, 0.01, 0.01] }), xf(block(0.8, 2.4, 0.5, { y0: -1.1 }), { p: [x - s * 0.35, 0, -3.35] })), { ...aged(810), c: (f) => (f.ny > 0.7 ? '#696c50' : '#767770') }));
-      const iron = plates(); for (const y of [2.0, 3.7]) for (let i = 0; i < 10; i++) { panel(iron, at, i / 10, (i + 1) / 10, y, y + 0.22, 0.015, 0.09); rivet(iron, at, (i + 0.5) / 10, y + 0.11, 0.065, 0.09); } out.push(part(iron, IRON));
+      out.push(part(xf(loft([-0.7, 1.5, 4.42].map((y) => { const [rx, rz] = half(y); return { y, rx: rx - 0.06, rz: rz - 0.06, sq: 0.7 }; }), { n: 16, cut: true, phase: 0 }), { p: [x, 0, 1.35] }), { c: '#3b3b38', v: 0.05, surf: 'earth' }), part(xf(cap, { p: [x, 0, 1.35] }), TEETH(4)), part(join(xf(block(0.92, 0.24, 4.3, { bev: 0.05 }), { p: [x - s * 0.35, 1.2, -1.4], r: [0, 0.01, 0.01] }), xf(block(0.8, 2.0, 0.5, { y0: -0.7 }), { p: [x - s * 0.35, 0, -3.35] })), { ...aged(810), c: (f) => (f.ny > 0.7 ? '#696c50' : '#767770') }));
+      const iron = plates(); for (const y of [2.0, 3.7]) band(iron, at, y, 0.24, 2); out.push(part(iron, IRON));
     }
     out.push(...cresset([x, 3.0, 3.0], d));
   }
