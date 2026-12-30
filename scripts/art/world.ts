@@ -31,7 +31,7 @@ export function cornersOf(glb: Glb): LandCorners {
 
 /** `read`: a file of the delivery. `keep`: writes one of ours and says what it is called. */
 export function packLand(read: (file: string) => Uint8Array, props: readonly Prop[], sheets: Sheets, keep: (name: string, b: Uint8Array) => string, no: (why: string) => void): LandIndex {
-  const out: LandIndex = { models: {}, sheets: [] }, wide = (png: string): number => { const b = read(png); return new DataView(b.buffer, b.byteOffset).getUint32(16); };
+  const out: LandIndex = { models: {}, sheets: [] }, wide = (png: string): number => { const b = read(png), v = new DataView(b.buffer, b.byteOffset, b.byteLength); if (b.length < 26 || v.getUint32(12) !== 0x49484452) throw new Error(`${png}: not a .png`); return Math.max(v.getUint32(16), v.getUint32(20)); };
   /** The place of a picture in the list. Found by what it is, not by who wears it. */
   const sheetOf = (base: string, normal: string | undefined, mask: string | undefined, cut: boolean): number => {
     const id = base.replace(/^.*textures\//, '').replace(/_?basecolor/, '').replace(/\.png$/, '').replace(/[/_]+$/, '').replace(/[/]/g, '.'), had = out.sheets.findIndex((s) => s.id === id); if (had >= 0) return had;
@@ -44,7 +44,7 @@ export function packLand(read: (file: string) => Uint8Array, props: readonly Pro
     const solid = Object.keys(p.maps).find((k) => k !== 'leaves' && !/_(normal|mask)$/.test(k)), maskOf = (name: string): string | undefined => p.maps[`${name}_mask`] ?? ((name === 'leaves') === has[1] ? p.mask : undefined);
     if (has[0] && !solid) throw new Error('no picture for what is not leaves'); if (has[1] && !p.maps.leaves) throw new Error('no picture for its leaves');
     const place = (name: string | undefined, there: boolean, cut: boolean): number => (there && name ? sheetOf(p.maps[name]!, p.maps[`${name}_normal`], maskOf(name), cut) : -1);
-    const m: LandModel = { file: '', levels: [], sheets: [place(solid, has[0]!, false), place('leaves', has[1]!, true)], colours: [p.colours.R ?? (has[1] ? null : p.colours.A ?? null), p.colours.G ?? p.colours.B ?? null, p.colours.A ?? null], neutral: p.neutral ?? '#b1b1b1' };
+    const m: LandModel = { file: '', levels: [], sheets: [place(solid, has[0]!, false), place('leaves', has[1]!, true)], colours: [p.colours.R ?? null, p.colours.G ?? null, p.colours.B ?? null, p.colours.A ?? null], neutral: p.neutral ?? '#b1b1b1', high: Number(levels[0]!.position.reduce((a, v, i) => (i % 3 === 1 ? Math.max(a, v) : a), 0).toFixed(3)), girth: p.girth ?? null };
     for (const l of levels) { const b = writeLand(l); m.levels.push({ at, verts: l.leaf.length, tris: l.index.length / 3 }); parts.push(b); at += b.length; }
     const all = new Uint8Array(at); let o = 0; for (const b of parts) { all.set(b, o); o += b.length; }
     m.file = keep(`land_${p.id}`, all); out.models[p.id] = m;

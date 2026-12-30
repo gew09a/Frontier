@@ -23,24 +23,28 @@ const PARS = /* glsl */`
 uniform sampler2DArray uLandPaint, uLandDye, uLandBump;
 /** What is not there is black: read between two points, the colour is that of what is there. */
 vec4 landAt( vec3 at ) { vec4 c = texture( uLandPaint, at ); return vec4( c.rgb / max( c.a, 0.02 ), c.a ); }
-/** Colour of a point: what the mask calls leaves, stone or bark takes the first dye, and moss and berries take the second one. */
-vec3 landDyed( vec3 page, vec3 at, vec3 one, vec3 two ) { vec4 k = texture( uLandDye, at ); return page * mix( vec3( 1.0 ), one, max( k.r, k.a ) ) * mix( vec3( 1.0 ), two, max( k.g, k.b ) ); }
+/** Colour of a point. On a sheet of leaves (z 1) the mask says red for leaves and green for berries. Elsewhere it says blue for moss and green for cut wood, whose colour travels in z (bake.ts), and where there is none for stone once more. */
+vec3 landDyed( vec3 page, vec3 at, float z, vec3 one, vec3 two ) {
+  vec4 k = texture( uLandDye, at ); if ( z > 0.5 && z < 1.5 ) return page * mix( vec3( 1.0 ), one, k.r ) * mix( vec3( 1.0 ), two, k.g );
+  vec3 cut = one; if ( z > 1.5 ) { float q = floor( z - 1.5 ); cut = vec3( floor( q / 2048.0 ), floor( mod( q, 2048.0 ) / 32.0 ), mod( q, 32.0 ) ) / vec3( 31.0, 63.0, 31.0 ); cut *= cut; }
+  return page * mix( vec3( 1.0 ), one, max( k.r, k.a ) ) * mix( vec3( 1.0 ), two, k.b ) * mix( vec3( 1.0 ), cut, k.g );
+}
 `;
 export const LAND_PARS = LAND ? PARS : '';
 /** In front of what is asked of our own layers (toon.ts). */
 export const LAND_WEAR = LAND ? /* glsl */`if ( vTexN.w > ${from} ) {
   vec3 at = vec3( vTex.xy, floor( vTexN.w - ${LAND_LAYER.toFixed(1)} + 0.5 ) ); vec4 page = landAt( at ); if ( page.a < 0.5 ) discard;
-  vec3 two = vTexN.xyz / 127.0; diffuseColor.rgb = landDyed( page.rgb, at, diffuseColor.rgb, two * two );
-  kitBump = vec3( texture( uLandBump, at ).rg * 2.0 - 1.0, 1.0 ); grown = step( 0.5, vTex.z ); sGloss = 0.10 * ( 1.0 - grown );
+  vec3 two = vTexN.xyz / 127.0; diffuseColor.rgb = landDyed( page.rgb, at, vTex.z, diffuseColor.rgb, two * two );
+  kitBump = vec3( texture( uLandBump, at ).rg * 2.0 - 1.0, 1.0 ); grown = step( abs( vTex.z - 1.0 ), 0.5 ); sGloss = 0.10 * ( 1.0 - grown );
 } else ` : '';
 /** Theirs have one side where ours have two: of ours the wrong one is left out, for a batch in which both stand. */
-export const LAND_SIDES = LAND ? /* glsl */`if ( ! gl_FrontFacing && ( vTexN.w < ${from} || vTex.z < 0.5 ) ) discard;` : '';
+export const LAND_SIDES = LAND ? /* glsl */`if ( ! gl_FrontFacing && ( vTexN.w < ${from} || abs( vTex.z - 1.0 ) > 0.5 ) ) discard;` : '';
 /** Leaves of theirs, for whoever treats leaves in another way. */
-export const LAND_LEAF = LAND ? ` || ( vTexN.w > ${from} && vTex.z > 0.5 )` : '';
+export const LAND_LEAF = LAND ? ` || ( vTexN.w > ${from} && abs( vTex.z - 1.0 ) < 0.5 )` : '';
 /** In a shadow, where all one has is `card`. */
 export const LAND_HOLES = LAND ? `if ( vCard.w > ${from} && texture( uLandPaint, vec3( vCard.xy, floor( vCard.w - ${LAND_LAYER.toFixed(1)} + 0.5 ) ) ).a < 0.5 ) discard;` : '';
 /** For the picture of a tree from afar (continent/impostor.ts). */
-export const LAND_PORTRAIT = LAND ? /* glsl */`if ( vTexN.w > ${from} ) { vec3 at = vec3( vTex.xy, floor( vTexN.w - ${LAND_LAYER.toFixed(1)} + 0.5 ) ); vec4 page = landAt( at ); if ( page.a < 0.5 ) discard; vec3 two = vTexN.xyz / 127.0; c = landDyed( page.rgb, at, c, two * two ); } else ` : '';
+export const LAND_PORTRAIT = LAND ? /* glsl */`if ( vTexN.w > ${from} ) { vec3 at = vec3( vTex.xy, floor( vTexN.w - ${LAND_LAYER.toFixed(1)} + 0.5 ) ); vec4 page = landAt( at ); if ( page.a < 0.5 ) discard; vec3 two = vTexN.xyz / 127.0; c = landDyed( page.rgb, at, vTex.z, c, two * two ); } else ` : '';
 
 /** Painted, and not on the card yet. */
 const waiting: LandPage[] = [], sent = new WeakMap<object, number>();
