@@ -32,10 +32,10 @@ const ALL_GREAT: readonly GreatOne[] = [
   { id: 'longest', in: ['falls', 'steps', 'high', 'fen'], power: 158, pace: 2, seen: 'The Great Serpent has been seen near {at}.', gone: 'The Great Serpent has gone back underground.',
     keeps: { warrior: ['greatsword', 'Serpent Fang Greatsword'], mage: ['orb', 'Serpent Eye Orb'], ranger: ['crossbow', 'Serpent Bone Crossbow'] },
     draft: { name: 'Great Serpent', kind: 'brute', body: 'sand_worm', scale: 3, tint: ['#4a5a5a', 0.45], abilities: ['g_front', 'g_under', 'g_rain', 'g_long_breath', 'g_call_eels'], hide: 'mail' } },
-  // The first that the Vhar ever gave to their gods, and it was given back. It goes from altar to altar, and nobody has told it to stop.
-  { id: 'offering', in: ['wood', 'high', 'grass'], power: 155, pace: 1.7, seen: 'The Old Offering has been seen near {at}.', gone: 'The Old Offering has gone back to its altar.',
+  // The first that the Vhar ever gave to their gods, and it was given back. It drags itself from altar to altar, and nobody has told it to stop.
+  { id: 'offering', in: ['wood', 'high', 'grass'], power: 155, pace: 1.1, seen: 'The Old Offering has been seen near {at}.', gone: 'The Old Offering has gone back to its altar.',
     keeps: { warrior: ['greatsword', 'Sacrificial Greatsword'], mage: ['orb', 'Blood Orb'], ranger: ['bow', 'Black Horn Bow'] },
-    draft: { name: 'The Old Offering', kind: 'brute', body: 'worldboss', scale: 3.2, tint: ['#5a1f1c', 0.5], abilities: ['g_ring', 'g_under', 'g_fire_rain', 'g_call_hands'], school: 'fire', hide: 'leather' } },
+    draft: { name: 'The Old Offering', kind: 'brute', body: 'worldboss', scale: 3.2, speed: 2.4, chase: 4.2, tint: ['#5a1f1c', 0.5], abilities: ['g_ring', 'g_under', 'g_fire_rain', 'g_call_hands'], school: 'fire', hide: 'leather' } },
   { id: 'ninth_guest', rests: true, in: ['seat', 'drums'], power: 172, pace: 2.1, seen: 'The Bone Colossus has been seen near {at}.', gone: 'The Bone Colossus has fallen apart.',
     keeps: { warrior: ['greatsword', 'Colossus Greatsword'], mage: ['staff', 'Colossus Staff'], ranger: ['bow', 'Colossus Bow'] },
     draft: { name: 'Bone Colossus', kind: 'brute', body: 'wyrm', scale: 1.1, tint: ['#6a1f1c', 0.75], abilities: ['g_breath', 'g_front', 'g_fire_rain', 'g_ring', 'g_long_breath', 'g_call_drakes'], school: 'fire', hide: 'stone' } },
