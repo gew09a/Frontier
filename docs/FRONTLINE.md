@@ -517,6 +517,21 @@ Prisoners let out, camps set on fire, somebody walked home, a spot held, tracks 
 | `/job` | Which there are |
 | `/job 4` | One has the quest that asks for the fourth and stands before it. If its place has to be ours first, it says so |
 
+**Played from giver to reward.** `scripts/frontline/play-quests.sh [runs 6] [quests: all, or mill_hands,wolf] [first seed 1]` has bots play these quests and prints a table (`tests/bots/frontPlay.ts`). Where `/tmp/bin/cloud` is it takes half an hour to an hour on twelve machines, on one machine many hours. Nobody helps them: they walk or ride to the giver, follow the arrow of the page (it is the page's own code), press what their class has, eat, fall, wake up where one wakes up and come back. They wear what the place asks for. A quest for one is played by each class; one for one to three by each class and by three; one for five by one who holds, one who mends and three who hit. Of three seeds one plays well, one is on his first evenings, one never steps out of anything; of four seeds one plays by night.
+
+| Column | Says |
+|---|---|
+| done | how many of the runs got the reward within an hour (`MOST=60`) |
+| no death | how many of them at the first try: nobody fell, and nothing had to be begun again |
+| deaths, lost | on average: how often somebody fell; how often a hold or a walk was lost |
+| min | from yes to the reward: the shortest and the longest run |
+| walk, fight, rest | minutes of that on the way, in a fight, getting one's breath back |
+| went wrong | where a run ended that did not finish, where the arrow pointed at nothing, where somebody was stuck for 25 seconds |
+
+One quest step by step: `TRACE=1 WORLD=frontline npx tsx tests/bots/frontPlay.ts wolf mage 1 5` (quest, who, runs, first seed). The same seed is not quite the same run each time: judge by several. **After every change of the land play them all again**, and tune how many come, when, and how far one walks (`jobs/list.ts`), not the strength of the enemies.
+
+**The arrow keeps out of their places** (`client/src/ui/frontline/avoid.ts`): a road runs from place to place, and the bots showed that it led whoever was sent behind the front through every checkpoint and through the middle of a garrison. Places that are theirs, manned checkpoints and the open enemy areas cost more on the way there now, and wild ground a little more than a road, unless one is sent there. When a place changes hands every way is looked for again.
+
 To look at one without a server: `/preview.html?mode=continent&world=frontline&job=<id>[&n=0][&done=<seconds since>][&gone=<metres walked>]&ahead=8`. `tests/e2e/m20-jobs.spec.ts` plays one of each kind in the page.
 
 ## Not there
