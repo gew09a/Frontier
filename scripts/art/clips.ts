@@ -34,6 +34,8 @@ export function clipsOf(glb: Glb, b: Bones, e: Entry, note: (s: string) => void)
       }
     }
     const apart = (p: Quat, q: Quat): number => 2 * Math.acos(Math.min(1, Math.abs(p[0] * q[0] + p[1] * q[1] + p[2] * q[2] + p[3] * q[3])));
+    // Nobody turns a joint by a third of a circle in a thirtieth of a second: that is a leg that has been turned inside out.
+    for (const [i, l] of turnOf) for (let k = 1; k < n; k++) { const a = apart(l[k - 1]!, l[k]!); if (a > 1.6) note(`${name}: ${b.bones[i]!.name} turns by ${Math.round((a * 180) / Math.PI)} degrees between frame ${k - 1} and ${k}`); }
     const still: ArtClip['still'] = [], turns: number[] = [], moves: number[] = [];
     for (const [i, l] of turnOf) if (l.every((q) => apart(q, l[0]!) < 0.002)) { if (apart(l[0]!, [0, 0, 0, 1]) > 0.002) still.push([i, ...l[0]!.map((x) => Number(x.toFixed(5))) as Quat]); } else turns.push(i);
     for (const [i, l] of moveOf) if (l.some((m) => Math.hypot(...m) > 0.0005)) moves.push(i);

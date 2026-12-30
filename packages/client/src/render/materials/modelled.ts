@@ -73,7 +73,10 @@ vec4 dressed = vec4( 0.0, 0.0, 1.0, 0.5 );
 const COLOUR = /* glsl */`
 {
   vec4 p = painted(); dressed.x = p.w;
-  diffuseColor.rgb = mix( max( vec3( 0.0 ), mix( vec3( dot( p.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) ), p.rgb, uTaste.y ) ) * uTaste.x, p.rgb, p.w );
+  vec3 c = max( vec3( 0.0 ), mix( vec3( dot( p.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) ), p.rgb, uTaste.y ) ) * uTaste.x;
+  // Pale skin and fair hair keep their shape instead of burning out in one colour.
+  float top = max( c.r, max( c.g, c.b ) ); if ( top > 0.42 ) c *= ( 0.42 + 0.40 * ( 1.0 - exp( ( 0.42 - top ) / 0.40 ) ) ) / top;
+  diffuseColor.rgb = mix( c, p.rgb, p.w );
 }
 `;
 const NORMAL = /* glsl */`

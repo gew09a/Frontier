@@ -58,7 +58,7 @@ export function createModelAnimator(d: Dressed, m: Moves, inst: SkeletonInstance
   const none = newPose(), sec = rig.extras.length ? newSecondary(rig, seed) : null, secIn: SecondaryInput = { dt: 0, fwd: 0, side: 0, vy: 0, yaw: 0, dead: 0, cast: 0, used: null };
   let time = ((seed % 97) / 97) * m.idle.secs, phase = (seed % 13) / 13, going = 0, running = false, twist = 0, steps = 0;
   let fade = 1, fadeS = 0.1, pending = false, fresh = true;
-  let action: Motion | null = null, actionT = 0, contactIn = -1, blowNo = 0, lent = false, lentS = 0;
+  let action: Motion | null = null, actionT = 0, contactIn = -1, blowNo = 0, lent = false, lentS = 0, lifted = 0;
   let castKind: string | null = null, castP = 0, castLevel = 0, castLent = false;
   let hitT = 9, hitK = 1, dead = false, deadT = 0, deadLevel = 0, stunned = false, hurry = 1, busy = false, burden = false, riding = false;
   const turn = (secs: number): void => { if (!fresh) { pending = true; fadeS = secs; } };
@@ -140,9 +140,10 @@ export function createModelAnimator(d: Dressed, m: Moves, inst: SkeletonInstance
       }
       if (pending) { copyStance(last, from); fade = 0; pending = false; }
       if (fade < 1) { fade = Math.min(1, fade + dt / fadeS); const k = smooth(0, 1, fade); copyStance(base, other); copyStance(from, base); blend(base, other, k); }
-      copyStance(base, last); fresh = false;
-      wear(base, inst.bones, rig.rest, B.hips); if (borrowed) borrowed.root(inst.root, from2 * (dead ? 0 : 1)); else inst.root.quaternion.setFromAxisAngle(UP, twist);
+      copyStance(base, last);
+      wear(base, inst.bones, rig.rest, B.hips); if (borrowed) { lifted += ((dead ? 0 : from2) - lifted) * (fresh ? 1 : 1 - Math.exp(-dt * 16)); borrowed.root(inst.root, lifted < 0.003 ? 0 : lifted); } else inst.root.quaternion.setFromAxisAngle(UP, twist);
       if (sec) { secIn.dt = dt; secIn.fwd = speed * Math.cos(g.moveAngle); secIn.side = speed * Math.sin(g.moveAngle) * going; secIn.vy = g.vy; secIn.yaw = g.yaw; secIn.dead = deadLevel; secIn.cast = castLevel; updateSecondary(rig, inst, sec, none, secIn); }
+      fresh = false;
     },
   };
   /** What is in `other` over what the body does; whoever is on his way keeps his legs to himself. */

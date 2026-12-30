@@ -13,6 +13,8 @@ export interface Motion {
   at(sec: number, out: Stance): void;
 }
 
+/** Cosine of half of a hundred and forty degrees, in the numbers of a clip. */
+const LEAPS = 0.34 * 32767 * 32767;
 /** `tall`: hips over the ground of whoever moves, and of whom the clip was made for: longer legs carry the hips further. */
 export function motionOf(clip: ArtClip, track: Track, rig: ModelRig, tall = 1): Motion {
   const joints = rig.rig.names.length, still = newStance(joints), n = clip.turns.length, to = clip.turns.map((b) => rig.to[b]! * 4), { turns, moves } = track, last = clip.keys - 1, hips = clip.moves.findIndex((b) => rig.to[b] === rig.rig.index.hips), wide = clip.moves.length;
@@ -21,14 +23,16 @@ export function motionOf(clip: ArtClip, track: Track, rig: ModelRig, tall = 1): 
     secs: clip.secs, loop: clip.loop, speed: clip.speed ?? 0, blow: clip.blow ?? clip.secs * 0.35,
     at(sec, out) {
       out.q.set(still.q);
-      const x = (clip.loop ? (((sec % clip.secs) + clip.secs) % clip.secs) / clip.secs : Math.max(0, Math.min(1, sec / clip.secs))) * last, a = Math.min(last, Math.floor(x)), b = Math.min(last, a + 1), f = x - a, g = 1 - f, q = out.q;
+      const x = (clip.loop ? (((sec % clip.secs) + clip.secs) % clip.secs) / clip.secs : Math.max(0, Math.min(1, sec / clip.secs))) * last, a = Math.min(last, Math.floor(x)), b = Math.min(last, a + 1), f0 = x - a, q = out.q;
       for (let i = 0, o = a * n * 4, p = b * n * 4; i < n; i++, o += 4, p += 4) {
+        // Half way between two that have nothing to do with each other lies nothing: then the nearer one.
+        const near = turns[o]! * turns[p]! + turns[o + 1]! * turns[p + 1]! + turns[o + 2]! * turns[p + 2]! + turns[o + 3]! * turns[p + 3]! > LEAPS, f = near ? f0 : Math.round(f0), g = 1 - f;
         let v0 = turns[o]! * g + turns[p]! * f, v1 = turns[o + 1]! * g + turns[p + 1]! * f, v2 = turns[o + 2]! * g + turns[p + 2]! * f, v3 = turns[o + 3]! * g + turns[p + 3]! * f;
         const l = 1 / (Math.hypot(v0, v1, v2, v3) || 1), k = to[i]!; v0 *= l; v1 *= l; v2 *= l; v3 *= l;
         q[k] = v0; q[k + 1] = v1; q[k + 2] = v2; q[k + 3] = v3;
       }
       if (hips < 0) { out.t.fill(0); return; }
-      const o = (a * wide + hips) * 3, p = (b * wide + hips) * 3;
+      const f = f0, g = 1 - f, o = (a * wide + hips) * 3, p = (b * wide + hips) * 3;
       for (let c = 0; c < 3; c++) out.t[c] = (moves[o + c]! * g + moves[p + c]! * f) * MOVE_STEP * tall;
     },
   };
