@@ -2,7 +2,7 @@ import { HALLS } from '../halls/list.ts';
 import { newHalls } from '../halls/rules.ts';
 import { wireHalls, type WireHall } from '../halls/wire.ts';
 import { FRONT_PLAN } from '../plan.ts';
-import { linksOf } from '../paths.ts';
+import { linkBetween, linksOf } from '../paths.ts';
 import type { WireTrouble } from '../incidents/wire.ts';
 import { newWar } from '../state.ts';
 import { WAR } from '../tuning.ts';
@@ -47,4 +47,5 @@ export const isNear = (v: FrontNow, id: NodeId): boolean => linksOf(FRONT_PLAN, 
 /** Pickets of theirs on the roads round a place. */
 export const picketsBy = (v: FrontNow, id: NodeId): readonly PicketDef[] => picketsRound(FRONT_PLAN, id).filter((p) => (v.pickets[p.id] ?? 'them') === 'them');
 /** The line they hold for this place against one of ours: on which side of it we stand, and whether there is a way through just now. */
-export const lineBefore = (v: FrontNow, id: NodeId): readonly { from: NodeId; open: boolean }[] => v.lines.flatMap((l) => { const [a, b] = l.id.split('|') as [NodeId, NodeId], from = a === id ? b : a; return l.held === id && !l.ruin && isHeld(v, from) ? [{ from, open: l.open?.some(([, look]) => look !== 'sally') ?? false }] : []; });
+/** `road`: one leads through it. Two grounds may meet where none does; those come last, for no wagon ever goes that way and no siege camp stands there. */
+export const lineBefore = (v: FrontNow, id: NodeId): readonly { from: NodeId; open: boolean; road: boolean }[] => v.lines.flatMap((l) => { const [a, b] = l.id.split('|') as [NodeId, NodeId], from = a === id ? b : a; return l.held === id && !l.ruin && isHeld(v, from) ? [{ from, open: l.open?.some(([, look]) => look !== 'sally') ?? false, road: linkBetween(FRONT_PLAN, from, id) !== null }] : []; }).sort((a, b) => Number(b.road) - Number(a.road));

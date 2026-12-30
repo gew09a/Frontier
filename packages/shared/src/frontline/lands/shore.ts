@@ -6,11 +6,11 @@ export const SHORE: LandDef = land({
   id: 'shore', name: 'The Saltmouth Coast', blurb: 'A green coast between the sea and the mountains, held by the Vhar.', people: 'the Vhar',
   // One country in five kinds of ground. Those that were here before (fire, dry hills, ...) are not on this map: whatever belonged to them lies in gear/goods/index.ts, `STANDS_IN`, or rests.
   countries: [
-    { id: 'f_strand', name: 'The Shore', power: [85, 115], blurb: 'Beaches, dunes and low cliffs along the western sea.' },
-    { id: 'f_longgrass', name: 'The Farmland', power: [88, 140], blurb: 'Fields and pastures between the villages.' },
-    { id: 'f_underbough', name: 'The Greenwood', power: [95, 145], blurb: 'Broadleaf forest on the hills of the coast.' },
-    { id: 'f_fen', name: 'The River Marsh', power: [88, 150], blurb: 'Wet ground along the river.' },
-    { id: 'f_shoulder', name: 'The Foothills', power: [115, 160], blurb: 'Fir forest and heath below the mountains.' },
+    { id: 'f_strand', name: 'The Shore', power: [85, 120], blurb: 'Beaches, dunes and low cliffs along the western sea.' },
+    { id: 'f_longgrass', name: 'The Farmland', power: [88, 155], blurb: 'Fields and pastures between the villages.' },
+    { id: 'f_underbough', name: 'The Greenwood', power: [95, 150], blurb: 'Broadleaf forest on the hills of the coast.' },
+    { id: 'f_fen', name: 'The River Marsh', power: [88, 155], blurb: 'Wet ground along the river.' },
+    { id: 'f_shoulder', name: 'The Foothills', power: [115, 165], blurb: 'Fir forest and heath below the mountains.' },
   ],
   nodes: [
     { name: 'Portal Camp', blurb: 'Our camp around the portal.', ring: 0, good: 'salt', mark: 'portal', moved: { yard: [-153.3, -848.3, 2.32], workshop: [-142.3, -830.3, -1.77], board: [-150.3, -863.3, 0.3] } },

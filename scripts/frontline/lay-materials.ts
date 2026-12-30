@@ -3,7 +3,7 @@
  * changed: what one can still get to stays where it is, with its number. Like scripts/crafts/lay.ts, which does it for the Aldermark.
  */
 import { existsSync, writeFileSync } from 'node:fs';
-import { biomeAt, contHeight, contRoadDistance, contRoads, contSlope, hashString, regionAt, waterAt } from '../../packages/shared/src/index.ts';
+import { biomeAt, cellGround, contHeight, contRoadDistance, contRoads, contSlope, hashString, regionAt, waterAt } from '../../packages/shared/src/index.ts';
 import { bordersOf, COUNTERS, FRONT_CAVES, frontCell, FRONT_MATERIALS, FRONT_PLAN, HALLS, HAUNTS, homeNow, LAND_GOODS, roundsOf, settleFrontline } from '../../packages/shared/src/frontline/index.ts';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { onFoot } from '../../packages/server/test/frontFeet.ts';
@@ -28,6 +28,8 @@ const places = [{ x: FRONT_PLAN.portal.x, z: FRONT_PLAN.portal.z, r: 75 }, ...FR
 const CELL = 64, stands = (x: number, z: number): boolean => frontCell(Math.floor(x / CELL), Math.floor(z / CELL)).clears.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + 1.5);
 /** The lines, too, whoever holds them: what lies under a wall nobody can dig up. */
 const line = bordersOf(FRONT_PLAN).flatMap((b) => b.stretches.flatMap((q) => q.points)), clear = (x: number, z: number): boolean => line.every((q) => Math.hypot(q.x - x, q.z - z) > 9);
+/** Nor so close to a trunk or a stone that one cannot get at it. Asked last: the growth of a square is some work. */
+const among = (s: { x: number; z: number }): boolean => { for (const dx of [-1, 0, 1]) for (const dz of [-1, 0, 1]) for (const p of cellGround(Math.floor(s.x / CELL) + dx, Math.floor(s.z / CELL) + dz).scatter) if (Math.hypot(p.x - s.x, p.z - s.z) < p.r + 1.9) return true; return false; };
 /** Round the camp nobody is sent to the edge of a cliff or under it: he walks straight at what he sees. */
 const NEAR_M = 560, plain = (x: number, z: number): boolean => {
   const { x: hx, z: hz } = FRONT_PLAN.portal, d = Math.hypot(hx - x, hz - z); if (d > NEAR_M) return true; if (contHeight(x, z) < 3) return false;
@@ -54,7 +56,7 @@ const FAR_M = [0, 750, 1300, 0], FIRST = { near: 120, far: 430, each: 12, apart:
 const lies: { m: (typeof FRONT_MATERIALS)[number]; c: string; most: number }[] = [];
 for (const m of FRONT_MATERIALS) if (m.region) lies.push({ m, c: m.region as string, most: many(byStep(m.id), m.region as string, 1) });
 for (const g of LAND_GOODS) for (const [c, ids] of Object.entries(g.also ?? {})) if (homeNow(c) === c) for (const id of ids) lies.push({ m: FRONT_MATERIALS.find((m) => m.id === id)!, c, most: many(byStep(id), c, 0.5) });
-for (const { m, c } of lies) { const kept = (old[c]?.[m.id] ?? []).filter((r) => free(r[1], r[2]) && regionAt(r[1], r[2]) === c && off({ x: r[1], z: r[2] }) > FAR_M[byStep(m.id)]! && likes(m.family, r[1], r[2]) > 0); (out[c] ??= {})[m.id] = kept.slice(); for (const r of kept) all.push({ x: r[1], z: r[2] }); }
+for (const { m, c } of lies) { const kept = (old[c]?.[m.id] ?? []).filter((r) => free(r[1], r[2]) && regionAt(r[1], r[2]) === c && off({ x: r[1], z: r[2] }) > FAR_M[byStep(m.id)]! && likes(m.family, r[1], r[2]) > 0 && !among({ x: r[1], z: r[2] })); (out[c] ??= {})[m.id] = kept.slice(); for (const r of kept) all.push({ x: r[1], z: r[2] }); }
 // The best of a land lies round its main place, and nowhere else.
 const BY_SEAT = 620, seats = FRONT_PLAN.nodes.filter((n) => n.ring === 4);
 const want = lies.map(({ m, c, most }) => ({ m, c, most, step: byStep(m.id), used: Math.max(0, ...(old[c]?.[m.id] ?? []).map((r) => r[0])), spots: spots.filter((s) => s.country === c && off(s) > FAR_M[byStep(m.id)]! && (byStep(m.id) < 3 || seats.some((n) => Math.hypot(n.x - s.x, n.z - s.z) < BY_SEAT))).map((s) => ({ ...s, v: likes(m.family, s.x, s.z) * (0.5 + 0.5 * luck(m.id, s.x, s.z)) })).filter((s) => s.v > 0).sort((a, b) => b.v - a.v) }));
@@ -62,7 +64,7 @@ const put = (o: (typeof want)[number], i: number): void => { const s = o.spots.s
 for (const id of new Set(want.filter((o) => o.step === 0).map((o) => o.m.id))) {
   const of = want.filter((o) => o.m.id === id), near = (): Row[] => of.flatMap((o) => out[o.c]![id]!).filter((r) => { const d = off({ x: r[1], z: r[2] }); return d > FIRST.near && d < FIRST.far; });
   for (let n = near(); n.length < FIRST.each; n = near()) {
-    const best = of.flatMap((o) => { const i = o.spots.findIndex((s) => off(s) > FIRST.near && off(s) < FIRST.far && n.every((r) => Math.hypot(r[1] - s.x, r[2] - s.z) > FIRST.apart) && all.every((q) => Math.hypot(q.x - s.x, q.z - s.z) > 13)); return i < 0 ? [] : [{ o, i, v: o.spots[i]!.v }]; }).sort((a, b) => b.v - a.v)[0];
+    const best = of.flatMap((o) => { const i = o.spots.findIndex((s) => off(s) > FIRST.near && off(s) < FIRST.far && n.every((r) => Math.hypot(r[1] - s.x, r[2] - s.z) > FIRST.apart) && all.every((q) => Math.hypot(q.x - s.x, q.z - s.z) > 13) && !among(s)); return i < 0 ? [] : [{ o, i, v: o.spots[i]!.v }]; }).sort((a, b) => b.v - a.v)[0];
     if (!best) break; put(best.o, best.i);
   }
 }
@@ -71,7 +73,7 @@ for (let more = true; more;) {
   for (const o of want) {
     const mine = out[o.c]![o.m.id]!;
     if (mine.length >= o.most) continue;
-    const i = o.spots.findIndex((s) => mine.every((r) => Math.hypot(r[1] - s.x, r[2] - s.z) > APART[o.step]!) && all.every((q) => Math.hypot(q.x - s.x, q.z - s.z) > 13));
+    const i = o.spots.findIndex((s) => mine.every((r) => Math.hypot(r[1] - s.x, r[2] - s.z) > APART[o.step]!) && all.every((q) => Math.hypot(q.x - s.x, q.z - s.z) > 13) && !among(s));
     if (i < 0) { o.spots.length = 0; continue; }
     put(o, i); more = true;
   }

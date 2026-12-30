@@ -92,7 +92,8 @@ describe('the country', () => {
 describe('the great ones', () => {
   it('each have a way of their own over ground they can walk, a good way long, away from places and the portal', () => {
     const { GREAT_ONES, FRONT_PLAN, layTrail, natureOf } = m.f, laid = GREAT_ONES.map((g) => { const it = layTrail(g); let r = it.next(); while (!r.done) r = it.next(); return { g, way: r.value }; });
-    expect(laid.filter((l) => l.way).length).toBeGreaterThanOrEqual(5);
+    // Every one that is about has a country here; the others rest (great.ts).
+    expect(laid.length).toBeGreaterThanOrEqual(4); for (const l of laid) expect(l.way, l.g.id).not.toBeNull();
     for (const { g, way } of laid) {
       if (!way) { console.log(`${g.id}: no country for it in this land`); continue; }
       let long = 0, own = 0; way.forEach((p, i) => { const q = way[(i + 1) % way.length]!, d = Math.hypot(q.x - p.x, q.z - p.z); long += d; expect(d, g.id).toBeLessThan(80); if (g.in.includes(natureOf(m.s.regionAt(p.x, p.z)!, m.s.biomeAt(p.x, p.z)))) own++; expect(Math.hypot(p.x - FRONT_PLAN.portal.x, p.z - FRONT_PLAN.portal.z)).toBeGreaterThan(240); for (const n of FRONT_PLAN.nodes) expect(Math.hypot(p.x - n.x, p.z - n.z), g.id).toBeGreaterThan(n.r + 30); });
@@ -169,7 +170,8 @@ describe('the caves', () => {
     for (const d of all) {
       const q = d.plan.mouths[0]!, s = Math.sin(q.yaw), c = Math.cos(q.yaw); g.to(q.x - s * 9, q.z - c * 9); g.step(2500); calm();
       expect(sheetOf(p.move.x), d.def.id).toBe(0); expect(walk([[q.x - s * 3, q.z - c * 3], [q.x + s * 3, q.z + c * 3], ...d.plan.line.slice(1, -1), [d.plan.rooms.heart.x + (d.plan.line.at(-2)![0] - d.plan.rooms.heart.x) * 0.25, d.plan.rooms.heart.z + (d.plan.line.at(-2)![1] - d.plan.rooms.heart.z) * 0.25]]), d.def.id).toBeNull(); expect(sheetOf(p.move.x), d.def.id).toBe(1); g.step(3000);
-      const here = [...zone.enemies.values()].filter((e) => isUnder(e.move.x)); expect(here.length, d.def.id).toBeGreaterThan(4 + d.people); for (const e of here) expect(zone.underland!.open(e.home.x, e.home.z) && !zone.underland!.rock(e.home.x, e.home.z), `${d.def.id}: ${e.def.name}`).toBe(true);
+      // Those of the one before may still be there: two caves can be of one kind.
+      const { heart } = d.plan.rooms, here = [...zone.enemies.values()].filter((e) => isUnder(e.move.x) && Math.hypot(trueX(e.move.x) - heart.x, e.move.z - heart.z) < 200); expect(here.length, d.def.id).toBeGreaterThan(4 + d.people); for (const e of here) expect(zone.underland!.open(e.home.x, e.home.z) && !zone.underland!.rock(e.home.x, e.home.z), `${d.def.id}: ${e.def.name}`).toBe(true);
       const last = here.find((e) => e.def.id === m.f.lastId(d.nature, d.people))!; expect(last, d.def.id).toBeDefined();
       delveFell(zone, last, [p]); expect(p.front!.did!.cave, d.def.id).toBe(++done); const one = delveSpoils(last, p, () => 0)!, two = delveSpoils(last, p, () => 0)!, sum = (o: typeof one) => Object.values(o.goods).reduce((a, v) => a + v, 0); expect(sum(one), d.def.id).toBeGreaterThanOrEqual(5); expect(one.items.length).toBe(1); expect(sum(two)).toBe(1); expect(two.items).toEqual([]);
       g.to(onSheet(d.plan.rooms.side.x, 1), d.plan.rooms.side.z); g.step(200); expect(zone.underland!.rock(p.move.x, p.move.z), `${d.def.id}: side`).toBe(false);

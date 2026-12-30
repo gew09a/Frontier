@@ -130,7 +130,7 @@ export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }, 
     case 'watch': return at(g.at!, 7);
     case 'picket': { const p = nearest(picketsBy(v, id!)); return p ? at(p, 26) : null; }
     case 'breach': return at(gapTo(v, id!), 24);
-    case 'bring': { const from = n!.siege?.from ?? lineBefore(v, id!).find((o) => o.open)?.from ?? lineBefore(v, id!)[0]?.from ?? linksOf(FRONT_PLAN, id!).find((o) => isHeld(v, o.to))?.to, q = from && siegeSpot(FRONT_PLAN, id!, from); return q ? at(siegeHands(q), 5) : at(gapTo(v, id!), 24); }
+    case 'bring': { const from = n!.siege?.from ?? lineBefore(v, id!).find((o) => o.open && o.road)?.from ?? lineBefore(v, id!).find((o) => o.road)?.from ?? linksOf(FRONT_PLAN, id!).find((o) => isHeld(v, o.to))?.to, q = from && siegeSpot(FRONT_PLAN, id!, from); return q ? at(siegeHands(q), 5) : at(gapTo(v, id!), 24); }
     case 'defend': return at(d!.banner, 14);
     case 'spare': return at(d!.plots.find((p) => p.kind === 'barracks') ?? d!, 7);
     case 'plot': case 'build': return at(d!.plots.find((p) => p.kind === (g.plot ?? nextPlot(n!.plots))) ?? d!, 9);

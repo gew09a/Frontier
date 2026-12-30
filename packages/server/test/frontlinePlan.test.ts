@@ -56,7 +56,8 @@ describe('the first land', () => {
   });
   it('keeps what stands for good off the roads, and there is something by every road', () => {
     installLand(land); const all = [], bad: string[] = []; for (let x = -44; x < 44; x++) for (let z = -52; z < 38; z++) all.push(...frontCell(x, z).structures);
-    for (const q of all) if (land.road(q.x, q.z) < 1.5 || (land.water(q.x, q.z)?.depth ?? 0) > 0.1) bad.push(`${q.kind} at ${q.x.toFixed(0)} ${q.z.toFixed(0)}`);
+    // The gate of a road out of the land stands across its road: it is shut until the land behind it opens.
+    for (const q of all) if (q.kind !== 'old_shut_gate' && land.road(q.x, q.z) < 1.5 || (land.water(q.x, q.z)?.depth ?? 0) > 0.1) bad.push(`${q.kind} at ${q.x.toFixed(0)} ${q.z.toFixed(0)}`);
     expect(bad).toEqual([]);
     for (const w of FRONT_WAYS) { const p = w.points.slice(Math.floor(w.points.length * 0.25), Math.ceil(w.points.length * 0.78)); expect(all.some((q) => p.some(([x, z]) => Math.hypot(q.x - x, q.z - z) < 48)), `${w.a}-${w.b}`).toBe(true); }
   });
