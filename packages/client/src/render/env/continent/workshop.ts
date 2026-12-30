@@ -1,4 +1,5 @@
-import { CAVES, behind, beside, builtOver, cellGround, contHeight, clearOfWonders, findCell, insideHouse, layTown, planOf, townOf, townPieces, wornIn, type Land, type Mouth, type RegionId } from '@frontier/shared';
+import { AT_HOME, CAVES, behind, beside, builtOver, cellGround, contHeight, clearOfWonders, findCell, insideHouse, layTown, planOf, townOf, townPieces, wornIn, type Land, type Mouth, type RegionId } from '@frontier/shared';
+import { roundSteps } from '../../../ui/atlas/round.ts';
 import { chartSteps } from '../../../ui/map/land/chart.ts';
 import { dressCell } from '../kit/biomes/dressing.ts';
 import { bankCell, cooled, footCell, roadsideCell, warm } from './banks.ts';
@@ -34,6 +35,6 @@ export function createWorkshop(land: Land, trees: TreesOf = (cx, cz) => cellGrou
     wear: (o, out) => wearOf(land, trees, o, out),
     near: (i, j, out) => plantNear(land, trees, i, j, out),
     far: (i, j, out) => plantFar(land, i, j, out),
-    chart: (o) => chartSteps(land, o),
+    chart: (o) => (AT_HOME || o.whole ? chartSteps : roundSteps)(land, o),
   };
 }

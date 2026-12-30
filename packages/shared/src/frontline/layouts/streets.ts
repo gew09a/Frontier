@@ -11,7 +11,7 @@ import { streetsOf, type Stage, type ThingKey } from '../places/streets.ts';
 import { depthOf, isNode } from '../theatre.ts';
 import type { NodeDef } from '../types.ts';
 import { inside } from '../../war/layoutGround.ts';
-import { by, far, isTown, keepAt, round, spot, type Crossing, type Desk, type Pt, type Ring, type View, type When } from './desk.ts';
+import { by, far, isTown, keepBoxes, round, spot, type Crossing, type Desk, type Pt, type Ring, type View, type When } from './desk.ts';
 import type { FrontFoe } from './types.ts';
 
 /**
@@ -42,7 +42,7 @@ export function streets(s: Desk, ring: Ring): Laid {
   const b = n.banner, c = n.captain, theirs = (v: View): boolean => !v.ours && v.flag === 'them', awake = (v: View): boolean => theirs(v) && v.ready >= 1;
   /** There while the stage is theirs; then what is left of it, until our wagons come. */
   const upTo = (k: Stage, left: StructureKind | null = null, from: (v: View) => boolean = awake): When => (v) => (v.ours && v.growth >= 1 ? false : v.ours || v.won > k ? left ?? false : from(v));
-  if (isTown(n)) { const k = keepAt(n); s.keep(k.x, k.z, 8.5, 8.5, k.yaw); }
+  if (isTown(n)) s.boxes.push(...keepBoxes(n));
   const solid: Box[] = [...s.boxes, ...ring.pieces.map((q): Box => ({ x: q.x, z: q.z, hx: 2.6 * q.s, hz: 1, yaw: q.yaw }))];
   /** Everything of a town's fight stands behind its wall. */
   const good = (p: Pt, r: number): boolean => inside(ring.line, p.x, p.z) && depthAt(p.x, p.z) < 0.12 && unevenness(p.x, p.z, Math.max(1, r)) < 0.9 + r * 0.5 && !solid.some((q) => beyondBox(q, p.x, p.z) < r);
@@ -76,7 +76,7 @@ export function streets(s: Desk, ring: Ring): Laid {
     const o = on(m), front = on(m - 5); for (const k of [-1, 1]) { set('field_barricade', by(front, k * 4.4, 0), front.yaw + k * 0.22, upTo(0, 'host_palisade_burnt')); set(k > 0 === (i === 0) ? 'cart' : 'shield_rail', by(front, k * 8.4, -1), front.yaw + k * 0.5, upTo(0)); set('field_stakes', by(front, k * 5, 3.4), front.yaw + k * 0.2, upTo(0, null, (v) => theirs(v) && v.ready >= 2)); }
     // A deck beside the road, on the side where there is room for one.
     const side = [i ? 1 : -1, i ? -1 : 1].flatMap((k) => [6.6, 7.6, 8.8].map((r) => by(o, k * r, -0.5))).find((p) => { const box: Box = { x: p.x, z: p.z, yaw: o.yaw, ...sizeOf('scaffold') }; return inside(ring.line, p.x, p.z) && open(box) && !solid.some((q) => touch(q, box, 0.3)) && depthAt(p.x, p.z) < 0.1 && unevenness(p.x, p.z, 2) < 1.1; });
-    if (side) { set('scaffold', side, o.yaw, upTo(0, null, theirs)); high.set(i, { ...side, yaw: atan2(front.x - side.x, front.z - side.z) }); s.set('war_banner', by({ ...side, yaw: o.yaw }, i ? 2.8 : -2.8, 0.4), o.yaw, upTo(0, null, theirs)); }
+    if (side) { set('scaffold', side, o.yaw, upTo(0, null, theirs)); high.set(i, { ...side, yaw: atan2(front.x - side.x, front.z - side.z) }); s.set('vhar_banner', by({ ...side, yaw: o.yaw }, i ? 2.8 : -2.8, 0.4), o.yaw, upTo(0, null, theirs)); }
   }
   // What they mean to pour over whoever comes: it hangs behind the first barricade, on the other side.
   const kettle = [1, -1].flatMap((k) => [4.6, 5.8, 7, 8.5, 10.5].flatMap((r) => [3.5, 6, 1, 9, 12, 15].map((m) => by(on(first + m), k * r, 0)))).find((p) => good(p, 1.3) && set('watch_kettle', p, on(first).yaw, doneOr('pitch', 'char_ring'))); if (kettle) thing('pitch', { ...kettle, yaw: on(first).yaw + Math.PI }, 1.2);

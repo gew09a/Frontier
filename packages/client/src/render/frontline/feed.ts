@@ -1,9 +1,11 @@
 import { CELL_M, cellKey, cellOf, levelSeat, contHeight, type Structure } from '@frontier/shared';
-import { holds, inAHaunt, layout, layoutKey, type FrontPlan, type LayoutMore, type NodeDef, type NodeId, type NodeLayout, type NodeState } from '@frontier/shared/frontline';
+import { holds, inAHaunt, isLaid, keepAt, layout, layoutKey, placeOf, type FrontPlan, type LayoutMore, type NodeDef, type NodeId, type NodeLayout, type NodeState } from '@frontier/shared/frontline';
 import { structureFeed } from '../env/continent/feed.ts';
 import { BLEAK } from '../env/continent/bleak.ts';
 import { marvels } from '../env/continent/marvels.ts';
+import { createHorizon, type Pyre } from './horizon.ts';
 import { createPortal } from './portal.ts';
+import { fireOf } from './templeKit.ts';
 
 /**
  * The nodes of the second world, for the picture. Whoever keeps the war's state says what each node is like; this lays out what somebody can
@@ -37,8 +39,15 @@ export function showFront(plan: FrontPlan, stateOf: (id: NodeId) => NodeView | n
   });
   const bleak = (x: number, z: number): boolean => theirGround(plan, stateOf, x, z); BLEAK.push(bleak);
   marvels.add(createPortal(plan.portal, levelSeat({ kind: 'front_portal', ...plan.portal, s: 1 }, contHeight).y));
+  // Smoke over whatever is theirs, seen from the next country; over what we have taken there is none. A temple stands there whoever has it.
+  const horizon = createHorizon(); marvels.add(horizon); const ground = (p: { x: number; z: number }): number => contHeight(p.x, p.z);
+  const smoke = (): void => {
+    const all: Pyre[] = [], temples: { x: number; y: number; z: number; yaw: number }[] = [];
+    for (const n of plan.nodes) { if (n.ring === 0) continue; const s = stateOf(n.id)?.state, kind = placeOf(n), k = kind === 'town' ? keepAt(n) : null; if (k) temples.push({ x: k.x, y: ground(k), z: k.z, yaw: k.yaw }); if (!s || s.phase !== 'enemy') continue; if (k) { const [, y, z] = fireOf('vhar_temple'); all.push({ id: n.id, x: k.x + Math.sin(k.yaw) * z, y: ground(k) + y, z: k.z + Math.cos(k.yaw) * z, size: 'temple' }); } else { /* Out of what burns there, as soon as anybody knows where that is; until then nobody is near enough to ask. */ const at = (met.has(n.id) && isLaid(n) ? of(n)?.structures.find((q) => q.kind === 'vhar_pyre' || q.kind === 'vhar_altar') : undefined) ?? n.banner; all.push({ id: n.id, x: at.x, y: ground(at) + (kind === 'warcamp' ? 12 : 3), z: at.z, size: kind as Exclude<typeof kind, 'town'> }); } }
+    horizon.set(all, temples);
+  }; smoke();
   // By what the scenery was last told, never by what somebody has asked for: the ground of all nodes is asked for each time one of them changes, and then the next one would count as done.
   const wordOf = (n: NodeDef): string => { const s = stateOf(n.id); return s ? layoutKey(n, s.state, s.more) : ''; }; for (const n of plan.nodes) shown.set(n.id, wordOf(n));
   const look = (n: NodeDef): void => { const word = wordOf(n), now = late.has(n.id) && !wait?.(n.id); if (now) { late.delete(n.id); meet(n); } if (shown.get(n.id) === word && !now) return; shown.set(n.id, word); structureFeed.invalidateAround(n.x, n.z, reach(n)); };
-  return { changed(id) { for (const n of plan.nodes) if (id === undefined || n.id === id) look(n); }, dispose() { BLEAK.splice(BLEAK.indexOf(bleak), 1); structureFeed.remove('front'); marvels.remove('portal'); } };
+  return { changed(id) { for (const n of plan.nodes) if (id === undefined || n.id === id) look(n); smoke(); }, dispose() { BLEAK.splice(BLEAK.indexOf(bleak), 1); structureFeed.remove('front'); marvels.remove('portal'); marvels.remove('horizon'); } };
 }

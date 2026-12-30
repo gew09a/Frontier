@@ -4,6 +4,7 @@ import type { Built } from '../../continent/collision.ts';
 import { FOOTPRINTS, structureColliders, type Structure, type StructureKind } from '../../frontier/layout.ts';
 import type { Collider } from '../../world.ts';
 import { restOf } from '../../sense/lean.ts';
+import { decksOf } from '../stepped.ts';
 import type { NodeDef, NodeState, PlotKind } from '../types.ts';
 import { inside } from '../../war/layoutGround.ts';
 import { far, ringOf, type Desk, type Ring, type SquadGround, type View, type When } from './desk.ts';
@@ -17,6 +18,7 @@ import { PLACE_SIZE } from '../size.ts';
 import { STREET, streetsOf } from '../places/streets.ts';
 
 export { mainGate, postOf } from './streets.ts';
+export { keepAt } from './desk.ts';
 
 export type { FrontFoe, FrontPerson, FrontPost, FrontThing, FrontThingKind, LayoutMore, NodeLayout } from './types.ts';
 
@@ -91,4 +93,4 @@ const SIGHT_M = 1.6, LOW_M = 1.5;
 /** A pole, a brazier, a post: whatever does not hide anybody at its own size does not hide him because it is drawn half as large again. Their banner did, for whoever stood behind it. */
 const seenPast = (c: Collider): Collider => { const f = c.h < SIGHT_M ? undefined : FOOTPRINTS[c.tag as StructureKind]; return f?.k === 'circle' && f.h < SIGHT_M ? { ...c, h: LOW_M } : c; };
 /** Walls for feet and cleared ground, the same list on both sides; its name is `front:<id>`. */
-export const layoutBuilt = (l: NodeLayout): Built => ({ colliders: structureColliders(l.structures, restOf(contHeight)).map(seenPast), clears: l.scatterCleared });
+export const layoutBuilt = (l: NodeLayout): Built => { const decks = l.structures.flatMap((q) => decksOf(q, contHeight(q.x, q.z))); return { colliders: structureColliders(l.structures, restOf(contHeight)).map(seenPast), clears: l.scatterCleared, ...(decks.length ? { decks } : {}) }; };

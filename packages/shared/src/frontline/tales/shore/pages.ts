@@ -9,7 +9,7 @@ import { COUNTRY, HILL, LAMP, THRESHOLD } from './nodes.ts';
 /**
  * The first evening: nine pages, one after the other. Whoever has come through has nothing, and so has everybody else: supper first, and then straight in among
  * those of theirs who are at work in the wood (haunts.ts, the third page), where nothing is won but beams; with those a weapon that was meant to be one, a lamp that
- * must not go out, how much country there is, a second bed, two more things to wear. And then those who count us. About an hour; and then the captain has three roads
+ * must not go out, how much country there is, a second bed, three more things to wear. And then those who count us. About an hour; and then the captain has three roads
  * to choose from (chain.ts).
  */
 const HIDES = frontHides(COUNTRY[THRESHOLD]).map(([, id]) => id), WOOD = ['wreck_oak'], IRON = ['strand_iron'], ROUND = place(THRESHOLD, '_round');
@@ -25,11 +25,11 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
     ],
   }),
   quest(THRESHOLD, 'pot', {
-    page: 2, name: 'Food for the Camp', giver: 'shore:hanna', after: ['muster'], open: ALWAYS, deeds: 50, goods: { stew: 3, potion: 1 }, takes: { of: ['game_meat'], n: 8, good: 'grain' },
-    text: 'We brought very little food through the portal, and it will be gone by tomorrow. There are goats and deer all around the camp.\n\nHunt them and bring me eight pieces of meat.',
+    page: 2, name: 'Food for the Camp', giver: 'shore:hanna', after: ['muster'], open: ALWAYS, deeds: 50, goods: { stew: 3, potion: 1 }, takes: { of: ['game_meat'], n: 10, good: 'grain' },
+    text: 'We brought very little food through the portal, and it will be gone by tomorrow. There are goats and deer all around the camp.\n\nHunt them and bring me ten pieces of meat.',
     wait: 'Look for goats along the shore and deer in the forest. Any game will do.',
     done: 'This will feed the camp tonight. Take some stew with you, it helps between fights.',
-    goals: [{ t: 'gather', of: ['game_meat'], count: 8, label: 'Meat from wild animals', area: ROUND }],
+    goals: [{ t: 'gather', of: ['game_meat'], count: 10, label: 'Meat from wild animals', area: ROUND }],
   }),
   quest(THRESHOLD, 'blankets', {
     aside: true, name: 'Hides for the Wounded', giver: 'front:healer', after: ['pot'], open: ALWAYS, deeds: 60, goods: { potion: 2, [HIDES[0]!]: 2 }, takes: { of: HIDES, n: 10, good: 'hides' },
@@ -39,7 +39,7 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [{ t: 'gather', of: HIDES, count: 10, label: 'Animal hides', area: ROUND }],
   }),
   quest(THRESHOLD, 'first', {
-    page: 4, name: 'A Proper Weapon', giver: 'front:smith', after: ['felling'], open: ALWAYS, deeds: 60, goods: { potion: 2, [IRON[0]!]: 4, [WOOD[0]!]: 4 },
+    page: 4, name: 'A Proper Weapon', giver: 'front:smith', after: ['felling'], open: ALWAYS, deeds: 60, goods: { potion: 2, [IRON[0]!]: 8, [WOOD[0]!]: 4 },
     text: 'The weapon you were given won\'t last, and it won\'t get through Vhar armor.\n\nCut beech in the woods, mine iron from the rocks, and craft a better one at my bench.',
     wait: 'Trees you can cut have a pale ring around the trunk. Iron shows as gray lumps in the rock. Then use the bench here.',
     done: 'Good work. It will wear down with use, so come back to the bench to repair it.',
@@ -63,7 +63,7 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [{ t: 'explore', area: place(THRESHOLD, HILL), r: 14, label: 'Climb the hill south of the camp' }],
   }),
   quest(THRESHOLD, 'bed', {
-    page: 7, name: 'Set Up Camp', giver: 'shore:hamo', after: ['hill'], open: ALWAYS, deeds: 60, goods: { game_meat: 4, potion: 2 },
+    page: 7, name: 'Set Up Camp', giver: 'shore:hamo', after: ['hill'], open: ALWAYS, deeds: 60, goods: { game_meat: 4, potion: 2, [IRON[0]!]: 6 },
     text: 'If you\'re badly hurt out there, you\'ll be brought back here and have to walk the whole way again. A camp of your own saves you the trip.\n\nGather hides and wood, then set up a camp away from here.',
     wait: 'Use the camp kit in your bag. Pick flat ground off the road, well away from this camp.',
     done: 'Good. If you fall near your camp, you\'ll wake up there. You can also cook and craft at it.',
@@ -74,10 +74,10 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   quest(THRESHOLD, 'three', {
     page: 8, name: 'Armor Up', giver: 'front:smith', after: ['bed'], open: ALWAYS, deeds: 90, goods: { potion: 3, [IRON[0]!]: 6, [HIDES[0]!]: 4 },
-    text: 'You have a decent weapon now, but that clothing won\'t stop an axe.\n\nCraft two pieces of armor. Start with the chest or legs, they protect you the most.',
+    text: 'You have a decent weapon now, but that clothing won\'t stop an axe.\n\nCraft three pieces of armor. Start with the chest or legs, they protect you the most.',
     wait: 'You need iron, hides or flax, depending on the piece. Flax grows in the meadows around the camp.',
     done: 'That will hold. Keep replacing the old pieces as you find better materials.',
-    goals: [war('made', THRESHOLD, 'Craft two pieces of armor', 2)],
+    goals: [war('made', THRESHOLD, 'Craft three pieces of armor', 3)],
   }),
   quest(THRESHOLD, 'counted', {
     page: 9, name: 'Vhar Lookouts', giver: 'front:scout', ender: 'front:captain', after: ['three'], open: ALWAYS, deeds: 100, goods: { potion: 4 }, gear: { slot: 'hands', ilvl: 13, rarity: 'uncommon' },
