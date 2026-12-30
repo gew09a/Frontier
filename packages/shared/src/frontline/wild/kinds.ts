@@ -52,7 +52,7 @@ export const WILD_ROWS: readonly WildRow[] = [
   row('shawl', ['high', 'falls', 'salt'], 'swarm', [3, 5], { name: 'Cave Bat', kind: 'swarm', body: 'harpy', scale: 0.85, tint: ['#7a5a4a', 0.5], abilities: ['e_dive', 'e_screech'] }, { often: 0.7 }),
   row('hearth_drake', ['seat', 'drums'], 'swarm', [4, 6], { name: 'Ember Drake', kind: 'swarm', body: 'drakeling', scale: 0.78, tint: ['#7a2f2a', 0.6], abilities: ['e_leap_at'], school: 'fire' }),
   row('candle_beetle', ['seat', 'drums'], 'swarm', [5, 7], { name: 'Fire Beetle', kind: 'swarm', body: 'beetle', scale: 0.72, tint: ['#a8643a', 0.5], abilities: ['e_lunge'] }),
-  row('eel_thief', ['field', 'fen', 'steps'], 'swarm', [4, 7], { name: 'Sea Eagle', kind: 'swarm', body: 'bogling', scale: 0.85, tint: ['#6f7a58', 0.35], abilities: ['e_bog_leap'] }),
+  row('eel_thief', ['field', 'fen', 'steps'], 'swarm', [4, 7], { name: 'Marsh Thief', kind: 'swarm', body: 'bogling', scale: 0.85, tint: ['#6f7a58', 0.35], abilities: ['e_bog_leap'] }),
 
   // ── Sits about and picks at things ──
   row('gravel_gull', ['strand', 'salt'], 'flock', [5, 8], { name: 'Great Gull', kind: 'swift', body: 'carrion_bird', scale: 0.62, tint: ['#d8d8d0', 0.65], abilities: ['e_dive'] }),

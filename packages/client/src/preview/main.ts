@@ -35,6 +35,7 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  *   ?mode=kit[&set=ashen]                        the reusable prop kit on a line
  *   …&models=old                                 as if nobody had made any models by hand
  *   ?mode=art[&list=m.guard~run~0.2~40;…]        models made by hand, if there are any (npm run art); see art-mode.ts
+ *   ?mode=beasts&rows=wolf,bear|stag              creatures of the game in a row beside a person, as large as they are; see beast-mode.ts
  */
 const q = new URLSearchParams(location.search);
 const num = (k: string, d: number) => { const v = q.get(k); return v === null ? d : Number(v); };
@@ -185,6 +186,8 @@ if (mode === 'unit') {
   (await import('./army-mode.ts')).armyScene({ q, scene, camera, renderer });
 } else if (mode === 'wild') {
   (await import('./wild-mode.ts')).wildScene({ q, scene, camera, renderer });
+} else if (mode === 'beasts') {
+  (await import('./beast-mode.ts')).beastScene(q, renderer);
 } else if (mode === 'art') {
   await (await import('./art-mode.ts')).artScene({ q, scene, camera, renderer });
 } else if (mode === 'print') {
