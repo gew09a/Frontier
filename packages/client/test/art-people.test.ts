@@ -20,10 +20,10 @@ async function cast(): Promise<typeof import('../src/render/models/cast/people.t
 describe('people are put together out of words', () => {
   it('from what somebody has on, each piece in its own colour, and nothing that is not there', async () => {
     const { hero, personFor } = await cast(), r = hero('warrior', 5, { chest: 'chest/footman/iron', legs: 'legs/warforged/crimson', back: 'back/furred/wine', hands: 'hands/footman/iron', mainhand: 'mainhand/sword_plain/iron', offhand: 'offhand/shield_fine/steel' }), body = r.worn[0]!.startsWith('human_f') ? '_human_f' : '';
-    expect(r.worn).toEqual(expect.arrayContaining([`town_guard_chest${body}`, `scale_mail_legs${body}`, `town_guard_hands${body}`, 'worn_sword', 'worn_shield'])); expect(r.worn.every((w) => pieces[w.split('@')[0]!])).toBe(true);
+    expect(r.worn).toEqual(expect.arrayContaining([`town_guard_chest${body}`, `scale_mail_legs${body}`, `town_guard_hands${body}`, `ranger_leather_shoulders${body}`, 'worn_sword', 'worn_shield'])); expect(r.worn.every((w) => pieces[w.split('@')[0]!])).toBe(true);
     expect(r.coats![`town_guard_chest${body}`]!.cloth).not.toBe(r.coats![`scale_mail_legs${body}`]!.cloth);
-    // Nothing over the shoulders: then there is an arm in the sleeve.
-    expect(r.worn.some((w) => w.endsWith('_upper_arms@shown'))).toBe(true); expect(hero('mage', 5, null).worn.some((w) => w.endsWith('@shown'))).toBe(false);
+    // A cloak is a cape. Nothing over the shoulders: then there is an arm in the sleeve.
+    expect(r.worn.some((w) => w.endsWith('_upper_arms@shown'))).toBe(false); expect(hero('warrior', 5, { chest: 'chest/footman/iron' }).worn.some((w) => w.endsWith('_upper_arms@shown'))).toBe(true); expect(hero('mage', 5, null).worn.some((w) => w.endsWith('@shown'))).toBe(false);
     // The same words are the same role, and a name decides who is under it.
     const who = { kind: 'player', def: 'mage', seed: 77, gear: null } as const; expect(personFor('mage', who)!.role).toBe(personFor('mage', { ...who })!.role);
     expect(new Set(Array.from({ length: 40 }, (_, i) => hero('ranger', i * 7919, null).worn[0]!.slice(0, 7))).size).toBe(2);

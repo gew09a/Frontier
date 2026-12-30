@@ -119,11 +119,15 @@ export function hero(classId: ClassId, seed: number, looks: CharacterDesc['gear'
     // Gloves and a hat there are only of one kind so far.
     clothes[s] = { set: (s === 'hands' && kind !== 'cloth') || (s === 'head' && kind === 'mail') ? 'town_guard' : set, dye: dyeOf(style.startsWith('classic') ? palette : paletteId) };
   }
+  // The one cape there is comes with a hood and a pauldron: whoever has a cloak wears that, in its colours, and nobody sees what is under it.
+  if (worn.back) { const { cloth, leather } = dyeOf(worn.back.split('/')[2] ?? ''), under = clothes.shoulders; clothes.shoulders = { set: 'ranger_leather', dye: { ...(typeof under === 'object' ? under.dye : {}), ...(cloth ? { cloth } : {}), ...(leather ? { leather } : {}) } }; }
+  // An archer without arrows is a man with a stick.
+  if (!tool && /^mainhand\/(bow|crossbow)/.test(worn.mainhand ?? '')) clothes.back = { set: 'ranger_leather', dye: dyeOf(worn.offhand?.split('/')[2] ?? 'walnut') };
   for (const s of ['mainhand', 'offhand'] as const) {
     const look = s === 'mainhand' ? tool ?? worn[s] : tool ? undefined : worn[s]; if (!look) continue;
     const [, style = ''] = look.split('/'), kind = describeLook(look).style.kind, arm = (tool && s === 'mainhand' ? undefined : ARMS[style.replace(/_.*$/, '')] ?? ARMS[kind]) ?? oldArm(look);
     // Both hands are taken, whatever the server says the other one holds.
-    if (s === 'offhand' && holds.some((h) => ['greatsword', 'staff', 'greataxe', 'maul', 'bow'].includes(art()?.pieces[h]?.weapon ?? ''))) continue;
+    if (s === 'offhand' && (kind === 'quiver' || holds.some((h) => ['greatsword', 'staff', 'greataxe', 'maul', 'bow'].includes(art()?.pieces[h]?.weapon ?? '')))) continue;
     if (arm) holds.push(arm);
   }
   const crate = pack ? oldArm('pack') : null; if (crate) holds.push(crate);

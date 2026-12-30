@@ -40,7 +40,7 @@ Look at it: `preview.html?mode=art&list=m.folk_captain~idle~0~25;e.front:spear~a
 | Points of a page | 1024 | 512 | 256 |
 | Where the card cannot read them packed | 59 MB | 22 MB | 15 MB |
 
-That is fixed (`store.ts`, `PLANS`): 48 pages, a creature takes one and a third, a man in one outfit about three, and whoever wears the same shares them. When it is full, whoever has not been seen for longest goes; if all are in sight, the newcomer keeps his old body and is asked for again.
+That is fixed (`store.ts`, `PLANS`): 48 pages, a creature takes one and a third, a man in one outfit about four, and whoever wears the same shares them. When it is full, whoever has not been seen for longest goes; if all are in sight, the newcomer keeps his old body and is asked for again.
 
 Nothing is loaded before somebody needs it. Whoever comes into sight is asked for, nearest first, two at a time; the kinds of a country come behind them, before one meets them. The old body stands there until then, and the new one is woven in over it, never in the middle of a blow (`game/Actors.ts`). Behind the loading screen eight at a time, and it waits for them up to four seconds.
 
