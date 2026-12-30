@@ -32,8 +32,8 @@ interface Kept extends Dressed, Needs { users: number; last: number }
 /** Colours somebody picked: skin, hair, cloth … (the words of the delivery) → #rrggbb. */
 export type Picked = Readonly<Record<string, string>>;
 
-/** Two at a time: whoever is nearest is not to wait for ten others. Bodies nobody wears, at most, however much room there is in the book. */
-const AT_ONCE = 2, SPARE = 40;
+/** Two at a time: whoever is nearest is not to wait for ten others. Behind the loading screen nobody is waiting for the nearest, but for all of them. Bodies nobody wears, at most, however much room there is in the book. */
+const AT_ONCE = 2, HURRIED = 8, SPARE = 40;
 /** `far` of whoever is only expected: behind everybody one can see. */
 export const EXPECTED = 1e4;
 /** Not asked for again so soon, ms: there was no room; it could not be read. */
@@ -43,7 +43,9 @@ const asks = new Map<string, { worn: readonly string[]; far: number }>(), gone: 
 const now = (): number => performance.now(), keyOf = (worn: readonly string[]): string => worn.join('+');
 const rigFor = (index: ArtIndex, name: string): ModelRig => { let r = rigs.get(name); if (!r) rigs.set(name, (r = modelRig(index.skeletons[name]!))); return r; };
 /** Whoever has been there since then came with the country one is in, and does not give way to somebody who is only expected. */
-let arrived = 0, busy = 0;
+let arrived = 0, busy = 0, most = AT_ONCE;
+/** Nobody sees the world yet. */
+export function hurry(on: boolean): void { const next = on ? HURRIED : AT_ONCE; if (next !== most) { most = next; work(); } }
 
 /** What is ready, or null; then `dress` or `ask` fetches it. */
 export const dressed = (worn: readonly string[]): Dressed | null => made.get(keyOf(worn)) ?? null;
@@ -69,7 +71,7 @@ function giveUp(before: number): boolean {
 }
 
 /**
- * What somebody has on, as words: `worn_sword`, the id of a piece. `worn_sword@back_weapon`: on the back and not in the hand. `blood_levy@bare`: without what he usually holds. `=mainhand/axe_plain/iron`: one of ours (oldArms.ts). `town_guard_chest~2`: in the second of
+ * What somebody has on, as words: `worn_sword`, the id of a piece. `worn_sword@back_weapon`: on the back and not in the hand. `blood_levy@bare`: without what he usually holds. `human_m_upper_arms@shown`: also under a shirt that says it hides them. `=mainhand/axe_plain/iron`: one of ours (oldArms.ts). `town_guard_chest~2`: in the second of
  * the coats of colours he brings along (cast/index.ts), so that every piece can be dyed by itself.
  */
 export interface Worn { readonly id: string; readonly grip?: string; readonly coat: number }
@@ -83,7 +85,7 @@ export function dress(worn: readonly string[], far = 0): Promise<Dressed | null>
   // Whoever comes in one piece has a weapon of his own.
   for (const { id, coat, grip: how } of [...all]) if (how !== 'bare') for (const [grip, what] of Object.entries(index.pieces[id]!.holds ?? {})) if (index.pieces[what]) all.push({ id: what, grip, coat });
   const on = coming.get(key), before = far >= EXPECTED ? arrived : Infinity; if (on) { on.far = Math.min(on.far, far); return on.done; }
-  const shown = shownOf(index, all.map((w) => w.id)).map((x) => ({ ...x, grip: all[x.at]!.grip, coat: all[x.at]!.coat })), pieces = shown.map(({ id }) => index.pieces[id]!), body = pieces.filter((p) => p.kind !== 'weapon'), skeleton = (body[0] ?? pieces[0]!).skeleton, moves = pieces.find((p) => p.moves)?.moves ?? 'human';
+  const shown = shownOf(index, all.map((w) => w.id), all.flatMap((w, i) => (w.grip === 'shown' ? [i] : []))).map((x) => ({ ...x, grip: all[x.at]!.grip, coat: all[x.at]!.coat })), pieces = shown.map(({ id }) => index.pieces[id]!), body = pieces.filter((p) => p.kind !== 'weapon'), skeleton = (body[0] ?? pieces[0]!).skeleton, moves = pieces.find((p) => p.moves)?.moves ?? 'human';
   const rows: Row[] = [], files = [...new Set([...pieces.flatMap((p) => p.file || []), ...Object.values(index.moves[moves]?.clips ?? {}).map((c) => c.file)])];
   for (const [i, p] of pieces.entries()) for (const { skin } of p.levels) if (!rows.some((r) => r.skin === skin && r.coat === shown[i]!.coat)) rows.push({ skin, coat: shown[i]!.coat });
   const skins = [...new Set(rows.map((r) => r.skin))], grip = gripOf(pieces.flatMap((p, i) => (p.weapon && shown[i]!.grip !== 'back_weapon' ? [p.weapon] : [])));
@@ -121,7 +123,7 @@ export function ask(worn: readonly string[], far: number): boolean {
   return false;
 }
 function work(): void {
-  while (busy < AT_ONCE && asks.size > 0) {
+  while (busy < most && asks.size > 0) {
     let key = '', best: { worn: readonly string[]; far: number } | null = null; for (const [k, a] of asks) if (!best || a.far < best.far) { key = k; best = a; }
     asks.delete(key); busy++;
     void dress(best!.worn, best!.far).finally(() => { busy--; work(); });

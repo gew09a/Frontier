@@ -12,7 +12,7 @@ import { FRONT_PLAN } from '@frontier/shared/frontline';
 import { createFirstLook } from './firstLook.ts';
 import { lensWorld } from '../render/lensWorld.ts';
 import { createRanks, fieldRanks } from '../render/characters/ranks.ts';
-import { castPaints, castPump, castReady, castWaits } from '../render/models/cast/index.ts';
+import { castHurry, castPaints, castPump, castReady, castWaits } from '../render/models/cast/index.ts';
 import { createCharacter, expectAll, hurryTailors, isExpected } from '../render/characters/index.ts';
 import { allowWeather, spareWeather } from '../render/env/showers.ts';
 import { createRenderer } from '../render/Renderer.ts';
@@ -371,7 +371,7 @@ export function createGame(o: GameOptions) {
     if (me) {
       combat.update(state.serverNow());
       deathFlow.update(now);
-      hurryTailors(arriving > 0);
+      hurryTailors(arriving > 0); castHurry(arriving > 0);
       actors.update(dt, arriving > 0);
       if (arriving === 0 && !PLAIN) larder.idle();
       spent('actors');

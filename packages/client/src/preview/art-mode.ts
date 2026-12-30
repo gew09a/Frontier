@@ -8,7 +8,7 @@ import { createCharacter } from '../render/characters/index.ts';
 import { definitionFor } from '../render/characters/registry.ts';
 import { modelled, partFor, wornBy, type Role } from '../render/models/cast/index.ts';
 import { BEASTS } from '../render/models/cast/beasts.ts';
-import { hero, PEOPLE } from '../render/models/cast/people.ts';
+import { hero, PEOPLE, person, type Body, type Person } from '../render/models/cast/people.ts';
 import { movesOf } from '../render/models/animator.ts';
 import { dress, dressed } from '../render/models/dress.ts';
 import { newStance, wear } from '../render/models/motion.ts';
@@ -32,13 +32,15 @@ function roleOf(name: string): Role {
 }
 
 async function someone(who: string, anim: string, t: number): Promise<FrontierCharacter> {
-  const [, kind = 'm', rest = 'guard'] = /^([mueph])\.(.+)$/.exec(who) ?? [], own = /^([\w:-]+)(?:\((.*)\))?$/.exec(rest) ?? [rest, rest], [name = 'guard', ...less] = own[1]!.split('-');
+  const [, kind = 'm', rest = 'guard'] = /^([muephc])\.(.+)$/.exec(who) ?? [], own = /^([\w:-]+)(?:\((.*)\))?$/.exec(rest) ?? [rest, rest], [name = 'guard', ...less] = own[1]!.split('-');
   const desc = { kind: name in ENEMIES ? 'enemy' : name === 'warrior' ? 'player' : 'npc', def: name, seed: 3, scale: scaleOf(name), level: 1 } as const;
   let v: FrontierCharacter;
   // Somebody as he is met in the game: his own scale, his own tint.
   if (kind === 'e') { const id = rest, e = (ENEMIES as Readonly<Record<string, { body?: string; tint?: readonly [string, number] }>>)[id]!, p = partFor(e.body ?? id, { kind: 'enemy', def: id }, e.tint); if (p) await dress(wornBy(p.role).worn); v = createCharacter({ kind: 'enemy', def: id, seed: 3, scale: scaleOf(id), level: 1 }); simulate(v, id, anim, t); return v; }
   // A player in these things: h.warrior!<seed>!<look>!<look>…, looks as items have them (mainhand/axe_plain/iron).
   if (kind === 'h') { const [cls, seed, ...looks] = rest.split('!') as [string, string, ...string[]], who = { kind: 'player', def: cls, seed: Number(seed) * 7919, scale: 1, level: 1, gear: looks.length ? Object.fromEntries(looks.map((l) => [l.split('/')[0]!, l])) : null } as const, p = partFor(cls, who)!; await dress(wornBy(p.role).worn); v = createCharacter(who); simulate(v, cls, anim, t); return v; }
+  // Clothes to try: c.human_f!chest=ashen_cloth!legs=ranger_leather!cloth=7a6a4a!hair=hair_bun!hold=worn_sword
+  if (kind === 'c') { const [body, ...rest2] = rest.split('!') as [Body, ...string[]], all = rest2.map((r) => r.split('=') as [string, string]), of = (k: string): string | undefined => all.find(([n]) => n === k)?.[1], slots = Object.fromEntries(all.filter(([k]) => /^(head|shoulders|back|chest|wrists|hands|waist|legs|feet)$/.test(k))), role = person({ body, clothes: slots, beard: of('beard') ?? null, hair: of('hair') === 'none' ? null : of('hair'), holds: of('hold') ? [of('hold')!] : [], colours: Object.fromEntries(['cloth', 'leather', 'metal', 'skin'].flatMap((k) => (of(k) ? [[k, `#${of(k)}`]] : []))) } as Person); await dress(wornBy(role).worn); v = createCharacterView(modelled(rest, role)!, { kind: 'npc', def: 'villager', seed: 3, scale: 1, level: 1 }); simulate(v, 'villager', anim, t); return v; }
   if (kind === 'p') { const [id, hex, k, height, light] = rest.split('!') as [string, string, string, string, string?], role: Role = { worn: [id], height: Number(height), ...(light ? { light: `#${light}` } : {}) }; await dress(role.worn); v = createCharacterView(modelled(rest, role, Number(k) ? [`#${hex}`, Number(k)] : undefined)!, { kind: 'enemy', def: 'skeleton', seed: 3, scale: 1, level: 1 }); simulate(v, 'skeleton', anim, t); return v; }
   if (kind === 'u') v = createCharacterView(definitionFor(name, desc.kind), desc);
   else {

@@ -43,21 +43,22 @@ export interface Book {
   readonly stats: { readonly bytes: number; readonly layers: number; readonly most: number; readonly full: number };
 }
 
-/** Unpacks one after the other, away from the picture where that is possible. */
+/** Unpacks them away from the picture, where that is possible: two helpers, or one where there are only two cores. */
+const HELPERS = typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 2) > 2 ? 2 : 1;
 function createPainter(): (o: Omit<Order, 'id'>) => Promise<Painted> {
-  const waits = new Map<number, { o: Order; done: (p: Painted) => void; fail: (e: unknown) => void }>(); let worker: Worker | null = null, n = 0, tried = false;
-  const alone = (): void => { worker?.terminate(); worker = null; for (const w of waits.values()) paint(w.o).then(w.done, w.fail); waits.clear(); };
+  const waits = new Map<number, { o: Order; done: (p: Painted) => void; fail: (e: unknown) => void }>(); let workers: Worker[] = [], n = 0, tried = false;
+  const alone = (): void => { for (const w of workers) w.terminate(); workers = []; for (const w of waits.values()) paint(w.o).then(w.done, w.fail); waits.clear(); };
+  const hire = (): Worker => {
+    const worker = new Worker(new URL('./paint.worker.ts', import.meta.url), { type: 'module' }); worker.onerror = alone;
+    worker.onmessage = ({ data }: MessageEvent<{ id: number; p?: Painted; error?: string }>) => { const w = waits.get(data.id); waits.delete(data.id); if (data.p) w?.done(data.p); else w?.fail(new Error(data.error)); };
+    return worker;
+  };
   return (order) => new Promise((done, fail) => {
     const o: Order = { ...order, id: n++ };
-    if (!tried && typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined') {
-      try {
-        worker = new Worker(new URL('./paint.worker.ts', import.meta.url), { type: 'module' }); worker.onerror = alone;
-        worker.onmessage = ({ data }: MessageEvent<{ id: number; p?: Painted; error?: string }>) => { const w = waits.get(data.id); waits.delete(data.id); if (data.p) w?.done(data.p); else w?.fail(new Error(data.error)); };
-      } catch { /* then here */ }
-    }
+    if (!tried && typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined') try { workers = Array.from({ length: HELPERS }, hire); } catch { /* then here */ }
     tried = true;
-    if (!worker) { paint(o).then(done, fail); return; }
-    waits.set(o.id, { o, done, fail }); worker.postMessage(o);
+    if (workers.length === 0) { paint(o).then(done, fail); return; }
+    waits.set(o.id, { o, done, fail }); workers[o.id % workers.length]!.postMessage(o);
   });
 }
 
