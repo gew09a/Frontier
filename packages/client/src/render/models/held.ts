@@ -14,15 +14,18 @@ export function stow(inst: SkeletonInstance, rig: Rig, grip: number, back: numbe
   at.sub(place).applyQuaternion(turn); to.premultiply(turn);
   g.position.lerp(at, w); g.quaternion.slerp(to, w);
 }
-/** The string goes with the hand that draws it, as far as it goes: `pull`, seen from the hand that holds the bow. `on`: it has got hold of it. Answers how far it is drawn, 0..1. */
-export function draw(inst: SkeletonInstance, rig: Rig, string: number, bow: number, hand: number, pull: readonly number[], on: boolean, was: number, dt: number): number {
-  let k = Math.max(0, was - dt * 14);
+/**
+ * The middle of the string goes where the hand is that draws it. `pull`: which way that is, seen from the hand that holds the bow; `on`: it has got hold of it; `last`: where it was then.
+ * `was`: what this has answered in the last picture: how much of the string's way it has gone, 0..1.
+ */
+export function draw(inst: SkeletonInstance, rig: Rig, string: number, bow: number, hand: number, pull: readonly number[], last: THREE.Vector3, on: boolean, was: number, dt: number): number {
+  const k = on ? Math.min(1, was + dt * 9) : Math.max(0, was - dt * 16), s = inst.bones[string]!.position;
   if (on) {
-    standing(inst, rig, bow, place, turn); standing(inst, rig, hand, at, to); at.sub(place).applyQuaternion(turn.invert());
-    const l2 = pull[0]! ** 2 + pull[1]! ** 2 + pull[2]! ** 2; k = Math.max(0, Math.min(1.25, (at.x * pull[0]! + at.y * pull[1]! + at.z * pull[2]!) / l2 - NOCK));
+    standing(inst, rig, bow, place, turn); standing(inst, rig, hand, at, to);
+    last.copy(at.sub(place).applyQuaternion(turn.invert())).sub(step.set(pull[0]!, pull[1]!, pull[2]!).multiplyScalar(NOCK)).clampLength(0, FARTHEST_M);
   }
-  inst.bones[string]!.position.copy(step.set(pull[0]!, pull[1]!, pull[2]!).multiplyScalar(k));
+  s.copy(last).multiplyScalar(k);
   return k;
 }
-/** The string stands so far off from the grip as it is, in shares of its way: nobody has to draw it that far. */
-const NOCK = 0.4;
+/** The string stands so far off from the grip as it is, in shares of its way; and nobody has longer arms than that. */
+const NOCK = 0.4, FARTHEST_M = 0.62;

@@ -78,6 +78,8 @@ const ARMS: Readonly<Record<string, string>> = { sword: 'worn_sword', offblade: 
 /** An item's four colours in the words of a delivery. */
 const dyeOf = (palette: string): Picked => { const p = paletteOf(palette); return { cloth: p.main, 'second color: trim': p.trim, leather: p.hide, metal: p.metal }; };
 
+/** Players, too? Until every one of their garments has somebody who has made it, one may want them as ever: `&players=old`, `&players=new`. */
+const PLAYERS = ((): boolean => { const asked = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('players'); return asked ? asked === 'new' : true; })();
 /** Whoever plays: his face and hair come from his name, as ever, and everything else from what he has on. `tool`: instead of what is in his hands; `pack`: a crate on his back. */
 export function hero(classId: ClassId, seed: number, looks: CharacterDesc['gear'], tool: string | null = null, pack = false): Role {
   const who = personOf(seed, classId), body: Body = who.jaw < 0.95 ? 'human_f' : 'human_m', worn = looks ?? CLASSIC[classId], clothes: Clothes = {}, holds: string[] = [];
@@ -123,6 +125,7 @@ const once = (key: string, make: Make): Role => { let r = kept.get(key); if (!r)
 /** By his name, his body, and what the server says he has on. Null: he has clothes on that nobody has made yet. */
 export function personFor(body: string, desc: Pick<CharacterDesc, 'kind' | 'gear' | 'def'> & Partial<Pick<CharacterDesc, 'seed' | 'tool' | 'pack'>>, tint?: CharacterDesc['tint']): Part | null {
   const { def, kind } = desc, part = (name: string, make: Make): Part | null => { const role = once(name, make); return role.worn.length > 0 ? { name, role } : null; };
+  if (kind === 'player' && !PLAYERS) return null;
   if (kind === 'player') { const looks = desc.gear ? JSON.stringify(desc.gear) : ''; return part(`${def}/${desc.seed ?? 0}/${looks}/${desc.tool ?? ''}/${desc.pack ? 1 : 0}`, () => hero(def as ClassId, desc.seed ?? 0, desc.gear, desc.tool ?? null, desc.pack)); }
   if (body.startsWith('ours.')) { const who = OURS[body.slice(5)], k = Math.max(0, Math.min(2, Number(desc.gear?.kit?.split('/')[1]) || 0)); return who ? part(`${body}/${k}`, () => who(k)) : null; }
   if (kind === 'npc') { const make = tint ? undefined : TOWN[body]; return make ? part(body, make) : null; }

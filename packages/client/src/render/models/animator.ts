@@ -87,7 +87,7 @@ export function createModelAnimator(d: Dressed, m: Moves, inst: SkeletonInstance
   const borrowed: Borrowed | null = ours && people ? createBorrowed(d.rig, m.idle, ours, scale, seed) : null;
   // A beast's arms are legs.
   const four = rig.index.frontLegL !== undefined, legs = new Float32Array(n), whole = new Float32Array(n).fill(1); for (const [name, i] of Object.entries(rig.index)) if (i > 0 && (WALKS.test(name) || SKIRTS.test(name)) && !(four && ARMS.has(i))) legs[i] = 1; if (four) for (const i of ARMS) legs[i] = 1;
-  const share = new Float32Array(n), arms = people ? limbs(rig) : null, carried = newStance(n, loose), carryShare = new Float32Array(n);
+  const drawnTo = new THREE.Vector3(), share = new Float32Array(n), arms = people ? limbs(rig) : null, carried = newStance(n, loose), carryShare = new Float32Array(n);
   const clipOf = (name: string): Motion | null => m.all.get(name) ?? null, fly = clipOf('fly'), reeling = clipOf('stunned'), jump = people ? clipOf('jump') : null, fall = clipOf('fall'), land = clipOf('land');
   /** What he has in his hands may change; everything else about him stays. */
   let hands = handsFor(m, d.grip), { pull } = d;
@@ -139,7 +139,7 @@ export function createModelAnimator(d: Dressed, m: Moves, inst: SkeletonInstance
     dead(on, instant) {
       if (on === dead && !instant) return;
       dead = on; deadT = instant && on ? 60 : 0; action = null; castKind = null; lent = castLent = false; hitT = 9;
-      if (instant) { fresh = true; fade = 1; } else turn(on ? 0.12 : 0.3);
+      if (instant) { fresh = true; fade = 1; pending = false; } else turn(on ? 0.12 : 0.3);
     },
     update(dt, g: MotionInput) {
       time += dt; const speed = g.speed / scale; let from2 = 0;
@@ -204,7 +204,7 @@ export function createModelAnimator(d: Dressed, m: Moves, inst: SkeletonInstance
       // Nobody swims with a sword in his hand.
       const wet = slung && !dead && (g.swim ?? 0) > 0 ? 1 : 0; away += (wet - away) * (1 - Math.exp(-dt * 9)); if (slung && away > 0.01) for (const grip of [rig.index.gripR!, rig.index.gripL!]) if (grip) { inst.bones[grip]!.position.copy(rested(rig, grip)); stow(inst, rig, grip, rig.index.back!, away > 0.99 ? 1 : away); } else if (slung && wasAway) for (const grip of [rig.index.gripR!, rig.index.gripL!]) if (grip) inst.bones[grip]!.position.copy(rested(rig, grip));
       wasAway = away > 0.01;
-      if (pull && rig.index.string) drawn = draw(inst, rig, rig.index.string, rig.index.gripL!, rig.index.gripR!, pull, hands.grip === 'bow' && ((action?.top !== undefined && actionT > action.top * 0.45 && actionT < action.blow) || (castKind !== null && !castLent && castT > 0.35)), drawn, dt);
+      if (pull && rig.index.string) drawn = draw(inst, rig, rig.index.string, rig.index.gripL!, rig.index.gripR!, pull, drawnTo, hands.grip === 'bow' && ((action?.top !== undefined && actionT > action.top * 0.45 && actionT < action.blow) || (castKind !== null && !castLent && castT > 0.35)), drawn, dt);
       if (sec) { secIn.dt = dt; secIn.fwd = speed * Math.cos(g.moveAngle); secIn.side = speed * Math.sin(g.moveAngle) * going; secIn.vy = g.vy; secIn.yaw = g.yaw; secIn.dead = deadLevel; secIn.cast = castLevel; updateSecondary(rig, inst, sec, none, secIn); }
       fresh = false;
     },
