@@ -28,9 +28,11 @@ function make(id: string, look: string): boolean {
   const crate = look === 'pack', left = look.startsWith('offhand'), rig = rigOf('warrior'), frame = FRAMES.warrior, g = crate ? null : garment(left ? 'offhand' : 'mainhand', look, 'warrior');
   const build = (b: Tailor): void => { if (g) g.piece.build(b); else carryPack(b); }, p = sew({ rig, home: frame, frame, pal: g?.pal ?? paletteOf('undyed'), with: { skirt: false, bulk: false, cloak: false, hooded: false }, held: g !== null }, build);
   const from = rig.index[crate ? 'carry' : left ? 'gripL' : 'gripR']!, on = new Set([from, ...rig.names.flatMap((n, i) => (rig.parent[i] === from && !n.startsWith('glow') ? [i] : []))]);
+  // A crate hangs a hand lower on a painted back than on ours, whose heads are larger.
+  const zero = [0, 1, 2].map((k) => rig.rest[from * 3 + k]! + (crate && k === 1 ? 0.16 : 0));
   // What hangs elsewhere, a quiver on the back, is no arm.
-  const corners = cut(p, [...p.idx, ...p.fine], on, rig.rest.subarray(from * 3, from * 3 + 3)); if (corners.index.length === 0) return false;
-  const picture = colours(p, corners.at), levels = [corners, cut(p, [...p.idx], on, rig.rest.subarray(from * 3, from * 3 + 3))].map((c) => ({ ...c.c, uv: Uint16Array.from(c.at.flatMap((v) => { const n = picture.of(v); return [(((n % ACROSS) + 0.5) / ACROSS) * 65535, ((Math.floor(n / ACROSS) + 0.5) / ACROSS) * 65535]; })) }));
+  const corners = cut(p, [...p.idx, ...p.fine], on, zero); if (corners.index.length === 0) return false;
+  const picture = colours(p, corners.at), levels = [corners, cut(p, [...p.idx], on, zero)].map((c) => ({ ...c.c, uv: Uint16Array.from(c.at.flatMap((v) => { const n = picture.of(v); return [(((n % ACROSS) + 0.5) / ACROSS) * 65535, ((Math.floor(n / ACROSS) + 0.5) / ACROSS) * 65535]; })) }));
   lend(id, { kind: 'weapon', skeleton: 'human', file: '', levels: levels.map((c) => ({ at: 0, verts: c.uv.length / 2, tris: c.index.length / 3, skin: id })), hides: [], grip: crate ? 'back_weapon' : left ? 'grip_l' : 'grip_r', ...(g?.weapon ? { weapon: g.weapon } : {}) }, levels, picture.flat);
   return true;
 }

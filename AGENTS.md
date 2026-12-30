@@ -33,6 +33,7 @@ scripts/          dev startup, doctor, verify runners. No shell syntax, no npx: 
 | `npm test` | Vitest (needs PostgreSQL: `npm run db:up`) |
 | `npm run test:e2e` | Playwright |
 | `npm run bots` | load test |
+| `npm run art` | packs models made by hand, if you have some: [docs/art.md](docs/art.md). They never go into git |
 | `npm run build`, `npm start` | production build, production server |
 | `npm run smoke:production` | checks the two above |
 | `npm run verify` | everything; `-- --list` shows the parts |

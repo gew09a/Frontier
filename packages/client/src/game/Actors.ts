@@ -20,8 +20,8 @@ const BUILDING = 0.15, BUILDING_MOST_MS = 8;
 /** Seconds to come into sight: out of a door, out of the air, and at the edge of what one can see; and to go again. */
 const COMES_S = 0.45, COMES_AFAR_S = 1.4, GOES_S = 0.5;
 const FOOTSTEP_RANGE = 24;
-/** Pictures between two looks whether somebody's better body has come; and seconds for which the old one stays while the new one is woven in over it. */
-const LOOKS_EVERY = 16, STAYS_S = 0.3;
+/** Seconds between two looks whether somebody's better body has come; how many a second change over, so that a slow machine is through as soon as a quick one; and seconds for which the old one stays while the new one is woven in over it. */
+const LOOKS_S = 0.25, CHANGES_A_SECOND = 60, STAYS_S = 0.3;
 /** The square of how much further off somebody has to be who gives up his body for somebody nearer. */
 const GIVES_WAY = 1.25;
 /**
@@ -121,7 +121,7 @@ export function createActors(d: ActorsDeps): Actors {
       // Players keep their look across sessions; enemies vary per instance.
       const seed = hashString(e.kind === 'player' ? e.name : `${e.def}:${e.id}`);
       // My own clothes are made at once: the first thing I see must not be an empty meadow. Everybody else's in slices.
-      const view = d.createCharacter({ kind: e.kind, def: e.def, seed, scale: e.scale, level: e.level, ...(e.kind === 'player' ? { gear: e.net.gear ?? null, later: !e.isSelf } : e.net.gear ? { gear: e.net.gear } : {}) }, e.kind === 'enemy' || e.kind === 'npc' ? d.ranks : null);
+      const view = d.createCharacter({ kind: e.kind, def: e.def, seed, scale: e.scale, level: e.level, ...(e.kind === 'player' ? { gear: e.net.gear ?? null, later: !e.isSelf } : { ...(e.kind === 'npc' ? { name: e.name } : {}), ...(e.net.gear ? { gear: e.net.gear } : {}) }) }, e.kind === 'enemy' || e.kind === 'npc' ? d.ranks : null);
       e.shownGear = e.net.gear;
       view.object.position.set(e.x, e.y, e.z);
       view.object.rotation.y = e.yaw;
@@ -167,16 +167,17 @@ export function createActors(d: ActorsDeps): Actors {
     v.setHighlight(false); v.setCasting(null); v.object.matrixAutoUpdate = true;
     going.add({ v, left: GOES_S * e.there + (changes ? STAYS_S : 0), vx: e.vx, vz: e.vz, speed: e.state === 'dead' ? 0 : e.speed, from: e.there, after: changes ? e : null });
   };
-  let changed = false;
+  /** So many may still change over in this picture. */
+  let changes = 0;
   /**
-   * The body somebody has made for him by hand has come (render/models): he changes over, one a picture, and not while he does anything that one would see
+   * The body somebody has made for him by hand has come (render/models): he changes over, not all in one picture, and not while he does anything that one would see
    * break off. In front of one's eyes the new one is woven in over the old one; the server hears nothing of it.
    */
   const renew = (e: GameEntity, v: FrontierCharacter, far: number, covered: boolean): boolean => {
-    if (!v.awaits || e.state === 'dead' || e.mount !== null || (!covered && (changed || (frameNo + e.id) % LOOKS_EVERY !== 0))) return false;
+    if (!v.awaits || e.state === 'dead' || e.mount !== null || (!covered && (changes <= 0 || (frameNo + e.id) % Math.max(1, Math.round(LOOKS_S / frameS)) !== 0))) return false;
     if (!v.awaits(far) || v.winding || e.cast || (e.isSelf && state.cast)) return false;
     bounds.center.set(e.x, e.y + v.height * 0.5, e.z); bounds.radius = v.height;
-    const seen = !covered && frustum.intersectsSphere(bounds), was = e.there; changed = true;
+    const seen = !covered && frustum.intersectsSphere(bounds), was = e.there; changes--;
     drop(e, seen, true); e.view = build(e); e.there = seen ? 0 : was;
     e.shownState = null; e.shownDoing = null; e.shownStun = e.shownCast = e.shownCarry = false; e.shownTool = null; e.footfalls = 0; ghosts.delete(e.id); lying.delete(e.id);
     if (state.hoverId === e.id) e.view?.setHighlight(true);
@@ -322,7 +323,7 @@ export function createActors(d: ActorsDeps): Actors {
       let budget = VIEWS_PER_FRAME;
       const until = performance.now() + (covered ? COVERED_MS : Math.min(BUILDING_MOST_MS, dt * 1000 * BUILDING)), serverNow = state.serverNow();
       const meX = state.me?.x ?? 0, meZ = state.me?.z ?? 0;
-      frameNo++; changed = false;
+      frameNo++; changes = Math.max(1, Math.round(CHANGES_A_SECOND * frameS));
       frameS += (dt - frameS) * 0.05;
       frustum.setFromProjectionMatrix(toClip.multiplyMatrices(d.camera.projectionMatrix, d.camera.matrixWorldInverse));
       for (const e of state.entities.values()) {

@@ -1,17 +1,20 @@
 import type { Motion } from './motion.ts';
 
 /** What somebody has in his hands decides how he stands, strikes and casts; nothing else about him does. */
-export type Grip = 'fists' | 'one' | 'shield' | 'two' | 'pole' | 'staff' | 'bow';
-const LONG: ReadonlySet<string> = new Set(['polearm', 'greataxe', 'maul']);
+export type Grip = 'fists' | 'one' | 'shield' | 'off' | 'two' | 'pole' | 'staff' | 'wand' | 'bow';
+const LONG: ReadonlySet<string> = new Set(['polearm', 'greataxe', 'greathammer', 'maul']);
+/** For the left hand, and nobody strikes with it: it is held up before one, or a lantern would hang at the knee and a book be read by the grass. */
+const SHOWN: ReadonlySet<string> = new Set(['book', 'tome', 'orb', 'idol', 'torch', 'lantern', 'horn']);
 /** `weapons`: kinds of what is in his hands, not of what hangs on his back. */
 export function gripOf(weapons: readonly string[]): Grip {
   if (weapons.includes('bow')) return 'bow';
   // Whatever is heavy at its far end stands beside one, and is not dragged along the ground.
   if (weapons.some((w) => LONG.has(w))) return 'pole';
   if (weapons.includes('greatsword')) return 'two';
-  if (weapons.some((w) => w === 'staff' || w === 'wand' || w === 'orb' || w === 'tome')) return 'staff';
+  if (weapons.includes('staff')) return 'staff';
+  if (weapons.includes('wand')) return 'wand';
   if (weapons.includes('shield')) return 'shield';
-  return weapons.length ? 'one' : 'fists';
+  return weapons.some((w) => SHOWN.has(w)) ? 'off' : weapons.length ? 'one' : 'fists';
 }
 
 /** What people do with their hands. Whatever is missing here is shown the way our own people do it (borrowed.ts). */
@@ -42,8 +45,8 @@ export function handsOf(all: ReadonlyMap<string, Motion>, grip: Grip): Hands {
   if (grip === 'shield') does(['bash'], some('one_hand.bash'));
   const [draw, drawn, loose] = some('bow.draw', 'bow.hold', 'bow.release'), [raise, held, cast] = some('staff.cast_start', 'staff.cast_loop', 'staff.cast_end');
   if (grip === 'bow' && draw && drawn && loose) { does(['attack', 'attack2', 'shoot', 'throw'], [after(draw, loose)]); for (const k of ['shoot', 'channel', 'throw']) casts.set(k, { start: draw, hold: drawn }); }
-  if (grip === 'staff' && raise && held && cast) { does(CASTS, [after(raise, cast)]); for (const k of CASTS) casts.set(k, { start: raise, hold: held }); }
+  if ((grip === 'staff' || grip === 'wand' || grip === 'off') && raise && held && cast) { does(CASTS, [after(raise, cast)]); for (const k of CASTS) casts.set(k, { start: raise, hold: held }); }
   const upright: Carry | null = (grip === 'staff' || grip === 'pole') && raise ? { as: raise, right: true, left: false } : null, long: Carry | null = (grip === 'two' || grip === 'pole') && two[0] ? { as: two[0], right: true, left: true } : null;
-  const up = get('one_hand.shield_idle'), shield: Carry | null = grip === 'shield' && up ? { as: up, right: false, left: true } : null;
-  return { grip, acts, casts, ease: upright, alert: long ?? upright ?? shield, ready: (grip === 'shield' ? get('one_hand.shield_idle') : null) ?? get('idle_combat'), run: grip === 'shield' ? get('one_hand.shield_run') : null };
+  const up = get('one_hand.shield_idle'), shield: Carry | null = (grip === 'shield' || grip === 'off') && up ? { as: up, right: false, left: true } : null;
+  return { grip, acts, casts, ease: upright ?? (grip === 'off' ? shield : null), alert: long ?? upright ?? shield, ready: (grip === 'shield' || grip === 'off' ? get('one_hand.shield_idle') : null) ?? get('idle_combat'), run: grip === 'shield' || grip === 'off' ? get('one_hand.shield_run') : null };
 }

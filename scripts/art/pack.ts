@@ -24,13 +24,18 @@ import { readGlb, type Glb } from './glb.ts';
 import { readManifest, type Entry } from './manifest.ts';
 import { groundSpeed } from './soles.ts';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..'), args = process.argv.slice(2), said = args.indexOf('--out');
-const out = resolve(said >= 0 ? args.splice(said, 2)[1] ?? '' : join(root, 'packages', 'client', 'public', 'assets', 'art')), art = resolve(args[0] ?? process.env.ART_DIR ?? join(root, '..', 'frontier-art'));
+/** Bodies nobody in the game has. Each of them has clothes of its own, 4.5 MB of them. `--without none` takes them all along. */
+const NOBODY = ['orc_f', 'goblin_m'];
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..'), args = process.argv.slice(2), option = (name: string): string | undefined => { const i = args.indexOf(`--${name}`); return i < 0 ? undefined : args.splice(i, 2)[1] ?? ''; };
+const to = option('out'), without = new Set((option('without') ?? NOBODY.join()).split(','));
+const out = resolve(to ?? join(root, 'packages', 'client', 'public', 'assets', 'art')), art = resolve(args[0] ?? process.env.ART_DIR ?? join(root, '..', 'frontier-art'));
 if (!existsSync(join(art, 'manifest.json'))) { console.error(`[art] no delivery in ${art}: there is no manifest.json. Say where it is: npm run art -- <folder>`); process.exit(1); }
 
 const openGlb = (path: string): Glb => readGlb(readFileSync(path), path);
-const { ready, waiting, refused } = readManifest(JSON.parse(readFileSync(join(art, 'manifest.json'), 'utf8')) as unknown), notes: string[] = [];
+const { ready: all, waiting, refused } = readManifest(JSON.parse(readFileSync(join(art, 'manifest.json'), 'utf8')) as unknown), ready = all.filter((e) => !without.has(whose(e) ?? '')), notes: string[] = [];
 const index: ArtIndex = { v: ART_VERSION, skeletons: {}, moves: {}, skins: {}, pieces: {} }, work = mkdtempSync(join(tmpdir(), 'frontier-art-')), files = new Map<string, string>();
+/** The body a thing was made for, or whose it is; a creature by its own name. Null: anybody's. */
+function whose(e: Entry): string | null { return e.kind === 'weapon' || e.kind === 'animation' ? null : e.fits[0] ?? e.body ?? e.files[0]!.split('/').at(-2) ?? null; }
 const print = (b: Uint8Array): string => createHash('sha256').update(b).digest('hex').slice(0, 10);
 const keep = (name: string, b: Uint8Array): string => { const f = `${name}-${print(b)}`.replace(/[^\w.-]/g, '_'); return f; };
 const put = (name: string, end: string, b: Uint8Array): string => { const f = `${keep(name, b)}.${end}`; writeFileSync(join(work, f), b); files.set(f, f); return f; };
@@ -55,6 +60,11 @@ function buildOf(glb: Glb, family: string, body: string): Bones {
 // Pictures: one job for each set of them, whoever wears it.
 interface Job { id: string; size: number; job: Record<string, unknown> }
 const jobs = new Map<string, Job>();
+/**
+ * How wide a picture gets, at most. A coat fills the screen in the character window; a sword, a cloak or a bag has a finger's breadth of it, and a whole page of the book
+ * (render/models/book.ts) for each of them would leave no room for the coats.
+ */
+const MOST: Readonly<Record<string, number>> = { weapon: 512, hair: 512, 'armor head': 512, 'armor back': 512, 'armor bag': 256 };
 const wide = (png: string): number => { const b = readFileSync(png); if (b.length < 26 || b.readUInt32BE(12) !== 0x49484452) throw new Error(`${png}: not a .png`); return Math.max(b.readUInt32BE(16), b.readUInt32BE(20)); };
 function skinOf(glb: Glb, file: string, e: Entry): string {
   const m = glb.doc.materials?.[glb.doc.meshes?.[0]?.primitives[0]?.material ?? 0], picture = (t: { index: number } | undefined, what: string): string | null => {
@@ -67,8 +77,10 @@ function skinOf(glb: Glb, file: string, e: Entry): string {
   const base = picture(m?.pbrMetallicRoughness?.baseColorTexture, 'base'), normal = picture(m?.normalTexture, 'normal'), glow = picture(m?.emissiveTexture, 'glow'), mask = e.mask ? join(art, e.mask) : null;
   if (!base) throw new Error(`${file}: no base colour`);
   const id = base.startsWith(work) ? basename(file, '.glb') : base.slice(art.length + 1).replace(/\.png$/, '').replace(/basecolor/, '').split(/[/\\]/).slice(1).join('.').replace(/[._]+$/, '').replace(/\._?/, '.');
-  if (jobs.has(id)) return id;
-  const size = 2 ** Math.round(Math.log2(Math.min(1024, wide(base)))), maps = normal ?? mask ?? glow, outBase = join(work, `${id}.base`), outMaps = join(work, `${id}.maps`);
+  const size = 2 ** Math.round(Math.log2(Math.min(MOST[e.slot ? `${e.kind} ${e.slot}` : e.kind] ?? 1024, wide(base)))), known = jobs.get(id);
+  // A hat may share the picture of the coat that belongs to it: then the coat decides.
+  if (known) { if (size > known.size) index.skins[id]!.size = known.size = known.job.size = size; return id; }
+  const maps = normal ?? mask ?? glow, outBase = join(work, `${id}.base`), outMaps = join(work, `${id}.maps`);
   jobs.set(id, { id, size, job: { base, size, outBase, ...(maps ? { outMaps } : {}), ...(normal ? { normal } : {}), ...(glow && !mask ? { glow } : mask ? { mask } : {}) } });
   if (glow && mask) notes.push(`${id}: has light of its own and a colour mask; the mask is used, the light is not`);
   const usual = (h: string | undefined): number => (h ? parseInt(h.slice(1, 3), 16) / 255 : 1);
@@ -87,7 +99,7 @@ const rank = (e: Entry): number => (e.kind === 'body' ? 0 : 1);
 for (const e of [...ready].sort((a, b) => rank(a) - rank(b))) {
   if (e.kind === 'animation') continue;
   try {
-    const family = e.skeleton ?? 'human', body = e.fits[0] ?? e.body ?? e.files[0]!.split('/').at(-2) ?? family, b = e.kind === 'weapon' ? bonesOf(family) : buildOf(openGlb(join(art, e.files[0]!)), family, body), grip = e.kind === 'weapon' ? (e.hand === 'left' ? 'grip_l' : 'grip_r') : undefined, held = grip ? b.roles[grip] : undefined;
+    const family = e.skeleton ?? 'human', body = whose(e) ?? family, b = e.kind === 'weapon' ? bonesOf(family) : buildOf(openGlb(join(art, e.files[0]!)), family, body), grip = e.kind === 'weapon' ? (e.hand === 'left' ? 'grip_l' : 'grip_r') : undefined, held = grip ? b.roles[grip] : undefined;
     if (grip && held === undefined) throw new Error(`no bone for ${grip}`);
     let pull: Piece['pull'];
     const say = (s: string): void => { notes.push(`${e.id}: ${s}`); }, levels = e.files.map((f) => { const glb = openGlb(join(art, f)), mesh = readMesh(glb, b, held, say), string = held === undefined ? null : stringOf(glb, b, held, mesh, say); if (string) pull ??= string; return { mesh, skin: skinOf(glb, f, e) }; });
@@ -99,7 +111,17 @@ for (const e of [...ready].sort((a, b) => rank(a) - rank(b))) {
     if (e.kind === 'body') regions.set(e.id, levels[0]!.mesh);
     if (e.kind === 'enemy' || (e.kind === 'body' && e.region === 'feet')) { const m = piece.moves ?? 'human'; if (!whole.has(m)) whole.set(m, { mesh: levels[0]!.mesh, bones: b }); if (e.kind === 'enemy' && m !== 'human' && !bundleOf.has(m)) bundleOf.set(m, name); }
     for (const { mesh, skin } of levels) piece.levels.push({ at: into(name, writeCorners(mesh), piece), verts: mesh.uv.length / 2, tris: mesh.index.length / 3, skin });
+    if (e.flat) piece.flat = true;
+    if (e.over) piece.over = true;
+    if (e.notWith.length) piece.without = e.notWith;
+    if (e.itemScale) b.items = e.itemScale;
     index.pieces[e.id] = piece;
+    // Hair under a hat and hair over a cloak: the same hair again, one piece for each way it can lie.
+    if (e.kind === 'hair') for (const shapes of [['under_hat'], ['over_cape'], ['over_cape', 'under_hat']]) if (shapes.every((s) => e.shapes.includes(s))) {
+      const form: Piece = { ...piece, levels: [] }, id = `${e.id}.${shapes.join('.')}`; delete form.forms;
+      e.files.forEach((f, i) => { const mesh = readMesh(openGlb(join(art, f)), b, held, () => {}, shapes); form.levels.push({ at: into(name, writeCorners(mesh), form), verts: mesh.uv.length / 2, tris: mesh.index.length / 3, skin: levels[i]!.skin }); });
+      index.pieces[id] = form; (piece.forms ??= {})[shapes.length > 1 ? 'both' : shapes[0] === 'under_hat' ? 'hat' : 'cape'] = id;
+    }
   } catch (err) { refused.push(`${e.id}: ${(err as Error).message}`); }
 }
 /** The set a creature names, or the first there is for its skeleton. Whoever is built like a person moves like one. */
@@ -130,7 +152,7 @@ for (const e of ready) {
 }
 for (const p of Object.entries(index.pieces)) if (p[1].kind === 'enemy' && !index.moves[p[1].moves ?? '']) { refused.push(`${p[0]}: there are no moves called ${p[1].moves}`); delete index.pieces[p[0]]; }
 for (const [name, b] of bundles) { const file = put(name, 'pack', gzipSync(Buffer.concat(b.parts), { level: 9 })); for (const o of b.owners) o.file = file; }
-for (const [name, b] of Object.entries(bones)) index.skeletons[name] = { family: b.family, bones: b.bones, roles: b.roles };
+for (const [name, b] of Object.entries(bones)) index.skeletons[name] = { family: b.family, bones: b.bones, roles: b.roles, ...(b.items ? { items: b.items } : {}) };
 
 // Pictures. What was made of the same pictures before is taken from there: they take longest.
 const old = existsSync(out) ? readdirSync(out) : [], fresh: Record<string, unknown>[] = [];

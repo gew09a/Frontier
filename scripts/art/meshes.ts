@@ -33,13 +33,17 @@ export function readSkeleton(glb: Glb, family: string, roles: Readonly<Record<st
   return { name: family, family, bones: list, roles: known, named, rest };
 }
 
-/** The first mesh of a file, on our bones. `held`: a thing without bones, held at this one, and then its corners lie as that bone sees them. */
-export function readMesh(glb: Glb, b: Bones, held: number | undefined, note: (s: string) => void): Corners {
+/** The first mesh of a file, on our bones. `held`: a thing without bones, held at this one, and then its corners lie as that bone sees them. `shapes`: those of its second shapes that it is to have for good. */
+export function readMesh(glb: Glb, b: Bones, held: number | undefined, note: (s: string) => void, shapes: readonly string[] = []): Corners {
   const meshes = glb.doc.meshes ?? [], p = meshes[0]?.primitives[0]; if (!p) throw new Error('no mesh');
   if (meshes.length > 1 || meshes[0]!.primitives.length > 1) note('more than one mesh or material in a file; only the first is used');
   if (p.mode !== undefined && p.mode !== 4) throw new Error('not made of triangles');
   const get = (k: string): Float64Array | null => (p.attributes[k] === undefined ? null : glb.read(p.attributes[k]!)), pos = get('POSITION')!, nor = get('NORMAL'), uv = get('TEXCOORD_0'), tan = get('TANGENT'), n = pos.length / 3;
   if (!nor || !uv) throw new Error('normals or texture coordinates are missing');
+  for (const s of shapes) {
+    const t = p.targets?.[meshes[0]!.extras?.targetNames?.indexOf(s) ?? -1]; if (!t) throw new Error(`there is no shape ${s}`);
+    for (const [to, what] of [[pos, 'POSITION'], [nor, 'NORMAL']] as const) if (t[what] !== undefined) glb.read(t[what]).forEach((v, i) => { to[i]! += v; });
+  }
   if (n > 65535) throw new Error(`${n} corners; 65535 at most`);
   const bone = new Uint8Array(n * 4), weight = new Uint8Array(n * 4), turn = held === undefined ? NONE : b.rest[held]!;
   if (held === undefined) {
