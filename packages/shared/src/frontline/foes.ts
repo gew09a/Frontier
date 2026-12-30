@@ -37,7 +37,7 @@ const RANKS: Readonly<Record<string, EnemyDraft>> = {
 const OFFERED: Readonly<Record<string, EnemyDraft>> = {
   imp: { ...RANKS.hound!, name: 'Blood Imp', body: 'cinderling', scale: 1.02, tint: [RED, 0.6], carries: 'raider', loot: 'scant' },
   war_bear: { ...RANKS.breaker!, name: 'Vhar War Bear', body: 'bear', tint: [SOOT, 0.55], carries: 'wolf' },
-  altar: { ...RANKS.breaker!, name: 'Altar Walker', body: 'crab_giant', tint: [SOOT, 0.6] },
+  altar: { ...RANKS.breaker!, name: 'Altar Walker', body: 'stone_elemental', tint: [SOOT, 0.45] },
   pyre: { ...RANKS.singer!, name: 'Pyre Elemental', body: 'fire_elemental', tint: undefined, carries: 'none' },
   possessed: { ...RANKS.axe!, name: 'Possessed Soldier', body: 'cutthroat', tint: [BONE, 0.45] },
 };
