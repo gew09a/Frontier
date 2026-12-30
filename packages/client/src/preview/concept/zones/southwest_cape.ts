@@ -8,7 +8,7 @@ import { at, dice, fuse, grove, limb, many, mix, paint, smooth, soft, solid, sun
 /** Southwest Cape: white and ochre towers of rock in a deep blue sea, red roofs on top, rope bridges full of flags, and people under wings of cloth. */
 type Unit = NonNullable<Concept['units']>[number];
 const RAD = Math.PI / 180, FLAGS = ['#e8452f', '#f7c331', '#1f9bb8', '#ffffff', '#f08a2c', '#3f63b8'] as const, FOLK = ['folk_fisher', 'folk_farmwife', 'folk_child', 'folk_peddler', 'folk_huntress', 'folk_carter', 'ranger', 'folk_grocer'] as const;
-const NOON = { haze: '#cfe6f2', mid: '#86bfe6', high: '#2a6fc0', cloud: '#ffffff', under: '#a9bccd', sun: '#fff0cc', sky: '#c4e0f6', soil: '#d8c79a', sunI: 3.25, hemiI: 2.05, cover: 0.2, sight: 5200, mist: 0, mistTop: 30, keep: 1, tint: '#ffffff', motes: 0, beams: 0, rain: 0, wind: 1.4, gold: 1, snow: 0, aurora: 0, storm: 0 };
+const NOON = { haze: '#a9a49c', mid: '#6f7f8c', high: '#34485c', cloud: '#e2c8a4', under: '#454b58', sun: '#ffc887', sky: '#aab8c4', soil: '#a08e6c', sunI: 4.1, hemiI: 1.75, cover: 0.72, sight: 5200, mist: 0, mistTop: 30, keep: 1, tint: '#ffffff', motes: 0, beams: 0, rain: 0, wind: 1.4, gold: 1, snow: 0, aurora: 0, storm: 0 };
 interface Things { homes: Stand[]; plants: Plant[]; grass: Stand[]; flags: Stand[]; units: Unit[]; out: THREE.Object3D[]; lights: Shine[] }
 const things = (units: Unit[]): Things => ({ homes: [], plants: [], grass: [], flags: [], units, out: [], lights: [] });
 /** A village on top of a rock: houses in two rings with a green in the middle, walls, bushes, flags, people. */
@@ -26,7 +26,7 @@ const all = (w: Things, town = SOUTH): THREE.Object3D[] => [...w.out, ...hamlet(
 const feet = (l: readonly Stack[]) => l.map((s) => ({ x: s.x, z: s.z, r: s.r * 0.98 }));
 
 function hero(): Concept {
-  const t0 = 0.40, yaw = -78, sun = sunAt(t0, yaw), units: Unit[] = [];
+  const t0 = 0.715, yaw = 52, sun = sunAt(t0, yaw), units: Unit[] = [];
   return { land: { x: -4900, z: -4700, yaw, y: 0 }, sight: 14000, unit: 4, shade: 330, shadeAt: { x: 0, y: 60, z: 210 }, mood: NOON, units,
     build: () => {
       const w = things(units), Z = stack(16, -6, 30, 88, 9), A = stack(92, 132, 44, 104, 1), B = stack(-10, 214, 25, 110, 2, { foot: 1.2 }), K = stack(-128, 176, 48, 96, 3), D = stack(74, 372, 46, 118, 4), E = stack(-118, 400, 40, 142, 5), F = stack(-330, 340, 56, 92, 6), G = stack(250, 330, 48, 110, 7), rest = [stack(-30, 640, 52, 126, 8), stack(330, 640, 60, 120, 10), stack(-330, 700, 50, 146, 11), stack(170, 860, 60, 134, 12), stack(-150, 1000, 64, 120, 13), stack(-640, 620, 60, 100, 14), stack(-560, 1000, 70, 140, 15), stack(480, 1080, 70, 128, 16), stack(-46, 118, 8, 60, 17, { foot: 1.5 }), stack(26, 300, 9, 84, 18, { foot: 1.5 }), stack(-210, 270, 10, 70, 19, { foot: 1.5 }), stack(160, 236, 9, 66, 20, { foot: 1.5 }), stack(-226, 128, 12, 78, 21, { foot: 1.4 })], main = [Z, A, B, K, D, E, F, G];
@@ -40,7 +40,7 @@ function hero(): Concept {
       flyers(w, [[-17, 109, 46, -32, 0.42, '#f7c331', '#e8452f', 1.25], [34, 122, 118, 60, -0.3, '#1f9bb8', '#ffffff'], [-58, 92, 128, -110, 0.42, '#ffffff', '#3f63b8'], [22, 84, 176, 170, -0.4, '#f08a2c', '#ffffff'], [-90, 132, 250, -60, 0.3, '#e8452f', '#f7c331'], [-176, 112, 250, 30, 0.3, '#1f9bb8', '#f7c331'], [130, 140, 260, -80, 0.35, '#ffffff', '#e8452f'], [10, 150, 330, 100, -0.3, '#f7c331', '#3f63b8']]);
       const d = dice(6), kites: Stand[][] = [[], [], []]; for (let i = 0; i < 26; i++) { const s = [A, K, D, E, F, G][i % 6]!, p = s.at(d() * 6.28, 0.5); kites[i % 3]!.push({ at: [p[0] + 14 * (d() - 0.3), p[1] + 22 + 26 * d(), p[2] + 10 * d()], yaw: Math.PI + 0.6 * (d() - 0.5), tilt: [0.3, 0.5 * (d() - 0.5)], s: 1.5 + d() }); } w.out.push(...[['#e8452f', '#f7c331'], ['#1f9bb8', '#ffffff'], ['#f08a2c', '#3f63b8']].map(([a, b], i) => many(kite(a!, b!, i), kites[i]!)));
       w.out.push(many(sailboat(), [[-40, 150, 0.6], [-190, 230, 2.2], [40, 270, -0.8], [-60, 310, 1.4], [170, 420, 0.4], [-250, 480, 2.0], [-20, 520, -1.0], [-420, 560, 0.8], [60, 700, 1.9], [240, 780, 0.2], [-90, 860, -0.7]].map(([x, z, a]) => ({ at: [x!, 1.4, z!] as P3, yaw: a!, s: 1.5 }))));
-      w.out.push(sea(feet([...main, ...rest]), { deep: '#0f57a0', shallow: '#3fc4c4', low: '#a9d4ee', high: '#3f86cc', ripple: 16, rough: 0.05, sun, glitter: 0.4 }), ...main.map((s) => s.mesh), ...rest.map((s) => s.mesh), birds(Array.from({ length: 34 }, () => ({ at: [mix(-120, 110, d()), 60 + 70 * d(), 70 + 220 * d()] as P3, yaw: d() * 6.28, s: 2.6 + 1.4 * d(), tilt: [0, 0.8 * (d() - 0.5)] as const }))));
+      w.out.push(sea(feet([...main, ...rest]), { deep: '#1c4258', shallow: '#4f9c9a', low: '#a7a59c', high: '#4b6478', ripple: 16, rough: 0.05, sun, glitter: 0.4 }), ...main.map((s) => s.mesh), ...rest.map((s) => s.mesh), birds(Array.from({ length: 34 }, () => ({ at: [mix(-120, 110, d()), 60 + 70 * d(), 70 + 220 * d()] as P3, yaw: d() * 6.28, s: 2.6 + 1.4 * d(), tilt: [0, 0.8 * (d() - 0.5)] as const }))));
       return all(w);
     },
     shots: { hero: { x: 2, y: 100.5, z: -5, yaw: 0, pitch: -8.5, fov: 48, t: t0 } } };
