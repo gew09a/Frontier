@@ -22,7 +22,7 @@ export function bake(kind: string, m: LandModel, c: LandCorners, { row, look, si
   // On the sheet of leaves green is berries; elsewhere it is the wood where it was cut, or stone once more.
   const [r, g, b, a] = m.colours, leaves = dye(l.main ?? r), berries = dye(l.berries ?? g), bark = dye(l.bark ?? (leafy ? a : l.main ?? a)), moss = dye(l.moss ?? b), wood = leafy || !g || g === a ? 0 : third(dye(g));
   // The trunk as broad as what one bumps into; what was cut off flat as high as ours.
-  const trunk = ours && row.fit === 'tree' && m.girth ? ours.r / (m.girth * k) : 1, boughs = m.boughs ?? m.high * 0.27, top = ours && row.fit === 'stump' ? (row.tall ?? ours.h) / k : 0, more = top ? Math.max(1, (top - FOOT_M) / (m.high - FOOT_M)) : 1;
+  const trunk = ours && row.fit === 'tree' && m.girth ? ours.r / (m.girth * k) : 1, /* Lowest leaves may hang down to the ground. */ boughs = Math.max(m.boughs ?? 0, m.high * 0.16), top = ours && row.fit === 'stump' ? (row.tall ?? ours.h) / k : 0, more = top ? Math.max(1, (top - FOOT_M) / (m.high - FOOT_M)) : 1;
   const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), fx = new Float32Array(n * 3), tex = new Float32Array(n * 3), layer = new Int8Array(n * 4), edge = new Int16Array(n * 4);
   for (let i = 0; i < n; i++) {
     const at = i * 3, o = i * 4, leaf = c.leaf[i] === 1, deep = c.grow[o + 2]! / 255; let x = c.position[at]!, y = c.position[at + 1]!, z = c.position[at + 2]!, v = c.uv[i * 2 + 1]!;
