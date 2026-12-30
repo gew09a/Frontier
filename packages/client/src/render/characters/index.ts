@@ -2,6 +2,7 @@ import { ENEMIES, THINGS, type ThingId } from '@frontier/shared';
 import type { CharacterDesc, CreateCharacter } from '../../contracts.ts';
 import { frontOver } from '../env/kit/fronts/index.ts';
 import { DOOR } from './bodies/fixtures.ts';
+import { isSmoky, smoking } from '../frontline/smoulder.ts';
 import { harnessed, TEAM } from '../frontline/team.ts';
 import { wornOf } from '../frontline/wear/index.ts';
 import type { Ranks } from './ranks.ts';
@@ -24,5 +25,6 @@ export const createCharacter = ((desc: CharacterDesc, ranks: Ranks | null = null
   // A whole building goes with it.
   if (desc.def.startsWith(DOOR)) { const front = frontOver(desc.def.slice(DOOR.length)), there = view.setThere; view.object.add(front); view.setThere = (share) => { there.call(view, share); front.visible = share > 0.02; }; }
   if (desc.def.startsWith(TEAM)) return harnessed(view, desc, createCharacter);
+  if (isSmoky(desc.def)) return smoking(view, desc.def);
   return view;
 }) satisfies CreateCharacter;
