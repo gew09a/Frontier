@@ -89,6 +89,52 @@ export const HAUNTS: readonly Haunt[] = [
       { enemy: 'old_mother', more: 4, doing: 'sleep', at: [[0, -31]], backMs: 240_000 },
     ],
   },
+  // ── On the plains: for whoever wears something he has made himself ──
+  {
+    id: 'rows', node: 'shore.0' as NodeId, name: 'The Red Rows', blurb: 'They take the flax with the roots. Next year there will be none, and that seems to be the idea.', x: -1448, z: 212, yaw: -1.17, r: 58, power: 103,
+    clears: [[0, 0, 32], [-28, 8, 24], [28, 6, 24], [0, -32, 24], [0, 34, 20], [-30, -22, 18], [30, -22, 18]],
+    things: [
+      ...([[-24, 16], [-12, 17], [0, 16], [12, 17], [24, 16], [-26, 2], [-13, 1], [13, 2], [26, 1], [-24, -13], [24, -12]] as const).map(([r, a], i) => ['host_rack', r, a, (i % 3) * 0.12 - 0.1, 1] as const),
+      ['host_wagon', 6, 30, 0.6], ['host_wagon', -36, -6, 1.7], ['campfire', 0, -20], ['war_tent', -9, -34, 0.3], ['war_tent', 5, -37, -0.1], ['war_tent', 18, -32, -0.6], ['crates', -18, -28, 0.4], ['barrels', 13, -24, 0.1], ['vhar_mast', 0, -27], ['vhar_post', -2, 46], ['spike_wall', 14, 43, -0.2], ['spike_wall', -17, 43, 0.2],
+    ],
+    foes: [
+      { enemy: 'gleaner', roam: 4, at: [[-19, 22], [-6, 22], [8, 22], [20, 22], [-32, 8], [-19, 7], [19, 7], [33, 6], [-32, -10], [32, -12], [0, 6]] },
+      { enemy: 'row_caller', roam: 2, at: [[-9, 11], [12, 10], [-20, -6], [18, -7], [0, 36]] },
+      { enemy: 'gleaner', pair: true, more: 1, doing: 'talk', at: [[2, 27.5], [4.5, 26.5]] },
+      { enemy: 'gleaner', pair: true, more: 2, doing: 'sit', by: [[0, -20]], at: [[-3, -22.5], [3, -23]] },
+      { enemy: 'mother_tow', more: 4, doing: 'warm', by: [[0, -20]], at: [[0, -31]], backMs: 240_000 },
+    ],
+  },
+  {
+    id: 'droves', node: 'shore.0' as NodeId, name: 'The Droves', blurb: 'Every goat for two miles, in one place, and none of them asked.', x: -1544, z: 468, yaw: -1.5, r: 54, power: 102,
+    clears: [[0, 0, 30], [-26, 4, 22], [27, -4, 22], [0, -30, 22], [2, 30, 18]],
+    things: [
+      ['vhar_fence', -10, 12, 0.1], ['vhar_fence', -3, 13, 0], ['vhar_fence', 4, 12.6, -0.1], ['vhar_fence', -14, 6, 1.4], ['vhar_fence', 9, 6, 1.7], ['vhar_fence', -10, -2, 0.1], ['vhar_fence', 4, -2.4, -0.1], ['bone_pile', 20, 6, 0.4], ['vhar_hide', 26, -8, -0.7], ['vhar_hide', 30, 0, -1.2], ['vhar_hide', -28, -8, 0.8], ['host_pots', 14, -12],
+      ['campfire', 0, -16], ['war_tent', -10, -30, 0.4], ['war_tent', 4, -34, 0], ['war_tent', 17, -28, -0.5], ['host_wagon', -24, 14, 0.9], ['vhar_mast', -3, -23], ['vhar_post', 1, 40], ['spike_wall', 17, 36, -0.3], ['spike_wall', -15, 37, 0.3],
+    ],
+    foes: [
+      { enemy: 'drover', roam: 6, at: [[-22, 22], [16, 22], [-34, 4], [34, 8], [-20, -8], [22, -14], [0, 26], [36, -10]] },
+      { enemy: 'drove_dog', roam: 7, at: [[-6, 20], [10, 16], [-20, 8], [16, 0], [-34, -12], [0, -8]] },
+      { enemy: 'drover', pair: true, more: 1, doing: 'sit', by: [[0, -16]], at: [[-3, -18.5], [3, -18.5]] },
+      { enemy: 'drove_dog', pair: true, doing: 'feed', at: [[19, 8], [21.5, 8.5]] },
+      { enemy: 'hask', more: 4, doing: 'watch', by: [[0, 5]], at: [[-3, -28]], backMs: 240_000 },
+    ],
+  },
+  {
+    id: 'picked', node: 'shore.0' as NodeId, name: 'The Picked Field', blurb: 'There was a battle. Then came those who live off battles, and they are not done.', x: -1048, z: 852, yaw: -1.8, r: 60, power: 107,
+    clears: [[0, 0, 34], [-30, 10, 25], [30, 8, 25], [0, -34, 25], [0, 36, 20], [-32, -20, 19], [32, -20, 19]],
+    things: [
+      ['host_palisade_burnt', -12, 26, 0.2], ['host_palisade_burnt', 14, 27, -0.3], ['host_tent_burnt', -26, 8, 0.8], ['host_tent_burnt', 25, 10, -0.6], ['host_tent_burnt', 10, -10, 0.2], ['host_engine_burnt', -8, -6, 0.9], ['host_engine_burnt', 32, -14, -1], ['host_tower_burnt', -30, -20, 0.5, 0.9],
+      ['bone_pile', 0, 10, 0.3], ['bone_pile', -16, -14, 1.2, 1.3], ['bone_pile', 18, -2, 2], ['bone_pile', 4, -24, 0.8, 1.3], ['bone_pile', -36, 18, 1.6], ['char_ring', 0, 0], ['char_ring', 20, -26], ['host_stakes', 0, 34, 0], ['host_stakes', -20, 32, 0.3], ['host_stakes', 21, 32, -0.3], ['host_wagon', -4, -38, 0.2], ['crates', 3, -36, 0.5],
+    ],
+    foes: [
+      { enemy: 'picker', roam: 7, at: [[-6, 14], [12, 14], [-22, -4], [26, -6], [-38, 4], [38, 6], [-14, -26], [16, -20], [0, 28]] },
+      { enemy: 'not_relieved', roam: 3, at: [[-18, 22], [20, 22], [-32, 14], [33, 16], [-36, -14], [36, -24], [0, -14], [-6, 40]] },
+      { enemy: 'picker', pair: true, more: 1, doing: 'feed', at: [[-14, -16], [-17.5, -15.5]] },
+      { enemy: 'not_relieved', pair: true, more: 1, doing: 'watch', by: [[0, 30]], at: [[-6, -31], [5, -31]] },
+      { enemy: 'paymaster', more: 4, doing: 'watch', by: [[0, 0]], at: [[-1, -34.5]], backMs: 240_000 },
+    ],
+  },
 ];
 /** From its own measures to those of the land. */
 export const inHaunt = (h: Pick<Haunt, 'x' | 'z' | 'yaw'>, [right, ahead]: readonly [number, number, ...number[]]): { x: number; z: number } => { const s = sin(h.yaw), c = cos(h.yaw); return { x: h.x + right * c + ahead * s, z: h.z - right * s + ahead * c }; };

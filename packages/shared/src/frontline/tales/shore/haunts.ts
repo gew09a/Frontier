@@ -8,7 +8,7 @@ import { COUNTRY, THRESHOLD } from './nodes.ts';
  * What people of ours want done on the grounds nobody fights a war over (../../haunts), and about the beasts between here and there: so many of these, those things
  * off them, the one at the back. No place changes hands for it. One of them is a page of the first evening, so that everybody has stood among them after ten minutes.
  */
-const foe = (...ids: string[]): readonly EnemyId[] => ids.map((id) => `front:${id}` as EnemyId), FELLING = place(THRESHOLD, '_felling'), DIG = place(THRESHOLD, '_scratchings'), GRAVES = place(THRESHOLD, '_graves'), KENNELS = place(THRESHOLD, '_kennels'), IRON = 'strand_iron', ROUND = place(THRESHOLD, '_round');
+const foe = (...ids: string[]): readonly EnemyId[] => ids.map((id) => `front:${id}` as EnemyId), FELLING = place(THRESHOLD, '_felling'), DIG = place(THRESHOLD, '_scratchings'), GRAVES = place(THRESHOLD, '_graves'), KENNELS = place(THRESHOLD, '_kennels'), ROWS = place(THRESHOLD, '_rows'), DROVES = place(THRESHOLD, '_droves'), PICKED = place(THRESHOLD, '_picked'), FLAX = 'red_flax', IRON = 'strand_iron', ROUND = place(THRESHOLD, '_round');
 const YARD = foe('feller', 'hauler', 'barker'), HIDE = frontHides(COUNTRY[THRESHOLD])[0]![1], WOOD = 'wreck_oak';
 export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   quest(THRESHOLD, 'felling', {
@@ -108,5 +108,58 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
     wait: 'Between the tents. She\'s asleep. Then she isn\'t, and there\'s nothing in between.',
     done: 'You carry her skin as if it was heavy. It is, isn\'t it?\n\nPut it over your shoulders. It\'s the warmest thing in the whole camp, and nobody will ever ask you to move up.',
     goals: [{ t: 'kill', enemies: foe('old_mother'), count: 1, label: 'Old Mother', area: KENNELS }],
+  }),
+  // ── The Red Rows ──
+  quest(THRESHOLD, 'rows', {
+    aside: true, name: 'With the Roots', giver: 'shore:lettice', after: ['three'], open: ALWAYS, deeds: 70, goods: { potion: 3, [FLAX]: 8 },
+    text: 'I\'ve sewn banners out of tablecloths. I\'ve sewn them out of trousers. Out on the grass there\'s flax to the horizon, and they\'re pulling it up, with the roots, so that nobody has any.\n\nNot even they want it! Twelve of them. Please.',
+    wait: 'East, where it goes red. They work in rows, and they don\'t look up. The ones who sing do.',
+    done: 'Is that for me? All of that? I\'m going to make one so big you can see it from their side.\n\nWhat shall I put on it? No, don\'t tell me. A cow.',
+    goals: [{ t: 'kill', enemies: foe('gleaner', 'row_caller'), count: 12, label: 'Vhar in the rows', area: ROWS }],
+  }),
+  quest(THRESHOLD, 'combs', {
+    aside: true, name: 'Something with Teeth', giver: 'shore:lettice', after: ['three'], open: ALWAYS, deeds: 60, goods: { potion: 2, [FLAX]: 6 },
+    text: 'One has to comb it, or it\'s only straw. I had a comb for it. It was iron, and it had sixty teeth, and somebody\'s made arrowheads out of it.\n\nThey\'ve got them on their belts, out in the rows. Bring me six. Mind your fingers.',
+    wait: 'It looks as if you wouldn\'t want it near your hair. The gleaners have them.',
+    done: 'Ow. Yes, that\'s it. That\'s a good one, it bites.\n\nI\'ll have thread by tomorrow. Real thread! You\'ve no idea what I\'ve been using. You\'re wearing some of it.',
+    goals: [{ t: 'collect', from: foe('gleaner'), chance: 0.55, count: 6, label: 'Flax combs', area: ROWS }],
+  }),
+  quest(THRESHOLD, 'mother_tow', {
+    aside: true, name: 'When the Good Has Been Combed Out', giver: 'front:scout', after: ['rows'], open: ALWAYS, deeds: 100, goods: { potion: 3, [FLAX]: 8 }, gear: { slot: 'back', ilvl: 14, rarity: 'uncommon' }, hard: true,
+    text: 'There\'s an old woman out there by the fire. When she sings they work, and when she stops they fall over. I watched one fall over. She sang something short, and he got up.\n\nHe didn\'t look as if he\'d wanted to.',
+    calls: 'Don\'t let her finish a verse!',
+    wait: 'By the fire, behind the last row, with two in front of her. If you can shut her up in the middle of it, do.',
+    done: 'They\'ve all sat down, did you see? In the middle of the row. They\'re just sitting there.\n\nShe\'d spun this herself. It\'s the best thing I\'ve seen in this country, and I wish I didn\'t know how it was made.',
+    goals: [{ t: 'kill', enemies: foe('mother_tow'), count: 1, label: 'Mother Tow', area: ROWS }],
+  }),
+  // ── The Droves ──
+  quest(THRESHOLD, 'droves', {
+    aside: true, name: 'Every Goat for Two Miles', giver: 'shore:hanna', after: ['three'], open: ALWAYS, deeds: 70, goods: { potion: 2, stew: 4, [HIDE]: 6 },
+    text: 'You bring me a goat, I make a stew. That\'s how it\'s been. Now they\'ve sent people out with dogs, and they\'re driving the lot off. All of them!\n\nTen of the drovers, and six of the dogs. I\'ve got three hundred people and an onion.',
+    wait: 'On the grass, just past the narrow. You\'ll smell it. It\'s a good smell, if one\'s been brought up with it.',
+    done: 'They\'ve come back! There\'s one in my tent. It\'s eaten the recipe.\n\nSit down. There\'s meat in it today. There\'s so much meat in it that the spoon stands up.',
+    goals: [{ t: 'kill', enemies: foe('drover'), count: 10, label: 'Drovers', area: DROVES }, { t: 'kill', enemies: foe('drove_dog'), count: 6, label: 'Drove Dogs', area: DROVES }],
+  }),
+  quest(THRESHOLD, 'hask', {
+    aside: true, name: 'On What He Has Left', giver: 'shore:kit', after: ['droves'], open: ALWAYS, deeds: 100, goods: { potion: 3, [HIDE]: 8 }, gear: { slot: 'legs', ilvl: 14, rarity: 'uncommon' }, hard: true,
+    text: 'The one with nine fingers came and looked at my horses. In broad daylight. He counted them, and he got to six, and then he counted them again and looked at me.\n\nI don\'t know what he meant by it. I\'d sleep better if he couldn\'t count.',
+    wait: 'By the tents, looking at the pen. He\'s got the axe in the good hand.',
+    done: 'Eight, then. No, I\'m sorry. That wasn\'t funny. It was a bit funny.\n\nHe had these on. They\'ve been sat in for ten years, there\'s nothing left in them that can still pinch.',
+    goals: [{ t: 'kill', enemies: foe('hask'), count: 1, label: 'Nine Finger Hask', area: DROVES }],
+  }),
+  // ── The Picked Field ──
+  quest(THRESHOLD, 'picked', {
+    aside: true, name: 'Over This Bit Already', giver: 'shore:dorcas', after: ['three'], open: ALWAYS, deeds: 80, goods: { potion: 4 },
+    text: 'There\'s a field out there where they fought, before we came. Vhar against somebody. I sent two girls to see whether there was cloth. There was cloth, they said, and there was somebody in it.\n\nAnd something else that picks. Eight of those. Eight of the others.',
+    wait: 'Far out, on the grass, south of the road. It\'s black, and it\'s quiet, and the crows won\'t land on it.',
+    done: 'I\'ve washed your sleeve. It wouldn\'t come out, so I\'ve washed the other one as well, until they matched.\n\nWe\'ll go out tomorrow with spades. Everybody gets a hole of his own. I\'m firm about that.',
+    goals: [{ t: 'kill', enemies: foe('picker'), count: 8, label: 'Pickers', area: PICKED }, { t: 'kill', enemies: foe('not_relieved'), count: 8, label: 'Those who weren\'t relieved', area: PICKED }],
+  }),
+  quest(THRESHOLD, 'paymaster', {
+    aside: true, name: 'Eleven Years of It', giver: 'shore:hollis', after: ['picked'], open: ALWAYS, deeds: 110, goods: { potion: 4 }, gear: { slot: 'ring', ilvl: 15, rarity: 'rare' }, hard: true,
+    text: 'There\'s one out there with a list. I know a list when I see one. He goes from one to the next and reads out a name, and nobody says here.\n\nI\'d want somebody to stop me, if that was me. Bring his list back.',
+    wait: 'On the black field, by the cart. He\'s got the money with him. He\'ll ask what you\'re called. I wouldn\'t.',
+    done: 'Four hundred and eleven. I\'ll read them out tonight, all of them, and I\'ll say here for them. It won\'t take long.\n\nThis was at the bottom of the chest. It\'s got no name against it. I asked, twice.',
+    goals: [{ t: 'kill', enemies: foe('paymaster'), count: 1, label: 'The Paymaster', area: PICKED }],
   }),
 ];
