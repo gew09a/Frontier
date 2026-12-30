@@ -27,7 +27,7 @@ export interface FreeJob extends Hands { readonly kind: 'free'; /** Who is in th
 export interface BurnJob extends Hands { readonly kind: 'burn' }
 /** `waves`: who comes, one lot after the other, by the ids of enemies; drawn up for `made` people, and for more or fewer of them there are more or fewer (`lotFor`). */
 interface Fought extends Row { readonly waves: readonly (readonly string[])[]; readonly made: number; readonly power: number }
-export interface HoldJob extends Fought { readonly kind: 'hold'; readonly spot: Frame; readonly look: HandleId; /** Read by everybody there when it begins, and when it is over. */ readonly begins: string; readonly holds: string; readonly lost: string }
+export interface HoldJob extends Fought { readonly kind: 'hold'; readonly spot: Frame; readonly look: HandleId; /** Metres round it on which nothing grows; left out: as much as one needs to fight. */ readonly bare?: number; /** Read by everybody there when it begins, and when it is over. */ readonly begins: string; readonly holds: string; readonly lost: string }
 export interface WalkJob extends Fought {
   readonly kind: 'walk'; /** Along this road, from so many metres out of its first place to so many. */ readonly road: readonly [NodeId, NodeId]; readonly from: number; readonly to: number;
   /** Who walks there, and what he says when he sets out, when it is over, and on the way when somebody asks. */ readonly who: { readonly name: string; readonly look: string; readonly sets: string; readonly there: string; readonly asked: string };

@@ -21,24 +21,23 @@ type Def = Pick<CharacterDefinition, 'height' | 'radius'> & { extras?: readonly 
 const put = (b: Body, name: string, prop: Prop): void => { for (const { poly, paint: { sway: _sway, ...paint } } of prop) b.part(name, poly, paint); };
 function thing({ extras = [], ...d }: Def): CharacterDefinition { const rig: RigSpec = { ...HERO_RIG, extras: [...extras] }; return { rig, anim: stillAnims(rig, 1200), rim: '#ffe0b0', muzzle: { bone: 'root', at: [0, 0.6, 0] }, glows: [], ...d }; }
 
-const CHAR: Paint = { c: (f) => (f.g % 4 === 1 ? '#3c3634' : f.g % 7 === 3 ? '#575150' : '#282322'), v: 0.12, top: 0.2, surf: 'bark' }, SOOT: Paint = { c: '#2b2725', v: 0.08, top: 0.05, surf: 'earth' }, SACK: Paint = { c: (f) => (f.g % 5 ? '#a08a5c' : '#86744c'), v: 0.08, surf: 'cloth' }, THATCH: Paint = { c: (f) => (f.g % 4 ? '#b39a5c' : '#9a8248'), v: 0.14, top: 0.1, surf: 'thatch' }, SMOKE: Paint = { c: '#57504c', v: 0.04, line: 0 }, DARK: Paint = { ...SAWN, c: '#5b4934' };
+const CHAR: Paint = { c: (f) => (f.g % 4 === 1 ? '#3c3634' : f.g % 7 === 3 ? '#575150' : '#282322'), v: 0.12, top: 0.2, surf: 'bark' }, SOOT: Paint = { c: '#2b2725', v: 0.08, top: 0.05, surf: 'earth' }, SACK: Paint = { c: (f) => (f.g % 5 ? '#a08a5c' : '#86744c'), v: 0.08, surf: 'cloth' }, THATCH: Paint = { c: (f) => (f.g % 4 ? '#b39a5c' : '#9a8248'), v: 0.14, top: 0.1, surf: 'thatch' }, DARK: Paint = { ...SAWN, c: '#5b4934' };
 const scorch = (w: number, d: number): Prop => [part(xf(loft([{ y: -0.12, r: 1 }, { y: 0.04, r: 0.72 }], { n: 13 }), { s: [w, 1, d] }), SOOT)];
 
 // ── Whatever burns ──────────────────────────────────────────────────────────────
-/** Seconds: it burns for so long, and is seen from far off by its smoke until it is there again. */
+/** Seconds: it burns for so long, and has fallen in after so many. Its smoke is smoulder.ts. */
 const BURNS = 42, FALLS = 9;
 /** `whole` as it stands, `after` what is left of it; `at`: where the flames come out, and how large they are. */
-function burning(o: { height: number; radius: number; /** Made when the first of them is seen. */ whole(): Prop; after(): Prop; at: readonly (readonly [x: number, y: number, z: number, size: number])[]; rises: number }): CharacterDefinition {
-  const smoke = [0, 1, 2, 3, 4, 5];
-  return thing({ height: o.height, radius: o.radius, burns: true, extras: [bone('whole', [0, 0, 0], { k: 'gone', after: FALLS, secs: 14 }), bone('after', [0, 0, 0], { k: 'left', after: FALLS - 4, secs: 7 }), ...o.at.map(([x, y, z], i) => bone(`fire${i}`, [x, y, z], { k: 'fire', after: i * 0.7, lasts: BURNS - i * 3 })), ...smoke.map((i) => bone(`smoke${i}`, [0.15 - (i % 3) * 0.15, o.rises, 0.2 - (i % 2) * 0.4], { k: 'smoke', h: 6.5, phase: i / smoke.length }))],
-    build(b) { put(b, 'whole', o.whole()); put(b, 'after', o.after()); o.at.forEach(([, , , size], i) => put(b, `fire${i}`, flames([0, 0, 0], size, 5 + i * 7, 0))); smoke.forEach((i) => b.part(`smoke${i}`, rock(rnd(30 + i), 0.62, { detail: 0, cuts: 0, rough: 0.12 }), SMOKE)); } });
+function burning(o: { height: number; radius: number; /** Made when the first of them is seen. */ whole(): Prop; after(): Prop; at: readonly (readonly [x: number, y: number, z: number, size: number])[] }): CharacterDefinition {
+  return thing({ height: o.height, radius: o.radius, burns: true, extras: [bone('whole', [0, 0, 0], { k: 'gone', after: FALLS, secs: 14 }), bone('after', [0, 0, 0], { k: 'left', after: FALLS - 4, secs: 7 }), ...o.at.map(([x, y, z], i) => bone(`fire${i}`, [x, y, z], { k: 'fire', after: i * 0.7, lasts: BURNS - i * 3 }))],
+    build(b) { put(b, 'whole', o.whole()); put(b, 'after', o.after()); o.at.forEach(([, , , size], i) => put(b, `fire${i}`, flames([0, 0, 0], size, 5 + i * 7, 0))); } });
 }
 const sack = (x: number, y: number, z: number, a: number, s = 1): Poly => xf(loft([{ y: -0.42, rx: 0.12, rz: 0.1 }, { y: -0.26, rx: 0.28, rz: 0.22 }, { y: 0.2, rx: 0.29, rz: 0.23 }, { y: 0.42, rx: 0.13, rz: 0.11 }], { n: 9 }), { p: [x, y, z], r: [Math.PI / 2 - 0.08, a, 0], s });
 /** Sacks and baskets on boards, under a roof of straw: what a village has threshed. */
 const grainStore = (): Prop => {
   const r = rnd(5101), posts = [-1, 1].flatMap((s) => [-1, 1].map((z) => trunk(r, [s * 1.25, 0, z * 1.0], 2.15, 0.09, { tip: 'flat', deep: 0.5, n: 6 }))), roof = [0, 1, 2].map((i) => loft([{ y: 2.0 + i * 0.42, rx: 1.95 - i * 0.62, rz: 1.65 - i * 0.55, sq: 0.8 }, { y: 2.5 + i * 0.42, rx: 1.3 - i * 0.55, rz: 1.05 - i * 0.47, sq: 0.7 }], { n: 16 }));
   return [part(join(...posts), trunkPaint()), part(join(xf(block(2.9, 0.12, 2.3), { p: [0, 0.3, 0] }), ...[-1, 0, 1].map((x) => xf(block(0.18, 0.26, 2.2, { y0: 0 }), { p: [x * 1.1, 0, 0] }))), SAWN), part(join(...roof), THATCH),
-    part(join(sack(-0.8, 0.6, 0.5, 0.1), sack(-0.15, 0.6, 0.55, -0.12), sack(0.5, 0.6, 0.5, 0.2), sack(-0.85, 0.6, -0.45, 0), sack(-0.2, 0.6, -0.4, 0.3), sack(-0.5, 1.02, 0.45, 0.2), sack(0.15, 1.02, 0.5, -0.2), sack(-0.5, 1.02, -0.4, 0.1), sack(-0.15, 1.42, 0.4, 0.15)), SACK),
+    part(join(sack(-0.75, 0.6, 0.62, 1.5), sack(0.2, 0.6, 0.66, 1.66), sack(-0.72, 0.6, 0.1, 1.62), sack(0.22, 0.6, 0.14, 1.48), sack(-0.7, 0.6, -0.5, 1.55), sack(-0.3, 1.0, 0.42, 1.62), sack(0.5, 1.0, 0.36, 1.45), sack(-0.35, 1.0, -0.15, 1.5), sack(0.05, 1.4, 0.2, 1.7)), SACK),
     part(join(xf(loft([{ y: 0, r: 0.3 }, { y: 0.45, r: 0.42 }, { y: 0.5, r: 0.4 }], { n: 12 }), { p: [0.75, 0.36, -0.4] }), xf(loft([{ y: 0, r: 0.24 }, { y: 0.36, r: 0.34 }, { y: 0.4, r: 0.32 }], { n: 12 }), { p: [1.55, 0, 1.25] })), { c: (f) => (f.g % 3 ? '#8a6a3e' : '#6f5431'), v: 0.1, surf: 'thatch' }), part(join(xf(loft([{ y: 0, r: 0.38 }, { y: 0.16, r: 0.06 }], { n: 10 }), { p: [0.75, 0.84, -0.4] }), xf(loft([{ y: 0, r: 0.31 }, { y: 0.14, r: 0.05 }], { n: 10 }), { p: [1.55, 0.38, 1.25] })), { c: '#d6b456', v: 0.14, surf: 'thatch' })];
 };
 const grainBurnt = (): Prop => { const r = rnd(5102); return [...scorch(2.1, 1.8), part(join(...([[-1.25, -1, 1.2], [1.25, -1, 0.6], [-1.25, 1, 0.45], [1.25, 1, 1.5]] as const).map(([x, z, h]) => trunk(r, [x, 0, z], h, 0.075, { deep: 0.5, n: 6, lean: [(r() - 0.5) * 0.3, (r() - 0.5) * 0.3] })), tube([[-1.3, 0.12, 0.4], [0.9, 0.3, -0.5]], [0.08, 0.05], 5), tube([[-0.4, 0.1, -1.1], [0.7, 0.2, 0.9]], [0.07, 0.05], 5)), CHAR), part(join(...([[-0.5, 0.2, 0.62], [0.35, -0.3, 0.55], [0.1, 0.6, 0.4]] as const).map(([x, z, s]) => xf(rock(r, s, { detail: 1, cuts: 0, rough: 0.2, squash: [1.3, 0.42, 1] }), { p: [x, 0.06, z] }))), { c: (f) => (f.g % 5 ? '#332c28' : '#5a4632'), v: 0.16, surf: 'earth' })]; };
@@ -72,18 +71,18 @@ const cage = thing({ height: 2.3, radius: 1.25, extras: [bone('door', [0, 0.26, 
   } });
 const stake = thing({ height: 2.3, radius: 0.5, extras: [bone('rope', [0, 0, 0], { k: 'gone', after: 0, secs: 0.25 }), bone('cut', [0, 0, 0], { k: 'left', after: 0.1, secs: 0.3 })],
   build(b) {
-    const ring = (y: number, w: number): Poly => xf(tube(Array.from({ length: 11 }, (_, i): V3 => [Math.sin((i / 10) * TAU) * w, Math.sin(i * 1.9) * 0.02, Math.cos((i / 10) * TAU) * w * 0.9]), Array.from({ length: 11 }, () => 0.026), 5), { p: [0, y, w * 0.62] });
+    const ring = (y: number, w: number): Poly => xf(tube(Array.from({ length: 11 }, (_, i): V3 => [Math.sin((i / 10) * TAU) * w, Math.sin(i * 1.9) * 0.02, Math.cos((i / 10) * TAU) * w * 1.02]), Array.from({ length: 11 }, () => 0.03), 5), { p: [0, y, 0.34] });
     b.part('root', join(trunk(rnd(5202), [0, 0, 0], 2.35, 0.13, { tip: 'flat', deep: 0.7, n: 8 }), tube([[-0.42, 2.0, 0], [0.42, 2.02, 0]], [0.055], 6)), trunkPaint(2.3)); b.part('root', stones(rnd(5203), 7, 0.28, 0.14), { c: '#7c766a', v: 0.12, surf: 'stone' });
-    b.part('rope', join(ring(1.28, 0.34), ring(1.2, 0.35), ring(1.1, 0.33), ring(0.52, 0.24), ring(0.45, 0.24)), ROPE); b.part('cut', join(tube([[-0.3, 0.03, 0.4], [0.05, 0.05, 0.52], [0.3, 0.03, 0.38], [0.5, 0.03, 0.6]], [0.026], 5), tube([[0.1, 0.03, 0.75], [-0.25, 0.04, 0.68], [-0.4, 0.03, 0.9]], [0.026], 5)), ROPE);
+    b.part('rope', join(ring(1.3, 0.44), ring(1.22, 0.45), ring(1.13, 0.44), ring(0.95, 0.42), ring(0.5, 0.36), ring(0.43, 0.36)), ROPE); b.part('cut', join(tube([[-0.3, 0.03, 0.4], [0.05, 0.05, 0.52], [0.3, 0.03, 0.38], [0.5, 0.03, 0.6]], [0.026], 5), tube([[0.1, 0.03, 0.75], [-0.25, 0.04, 0.68], [-0.4, 0.03, 0.9]], [0.026], 5)), ROPE);
   } });
 
 // ── What is lit, raised or watched over ─────────────────────────────────────────
 const wood = (s: number): Poly => join(...Array.from({ length: 9 }, (_, i) => { const a = i * 0.7, d = 0.34 * s; return tube([[Math.sin(a) * d, 0, Math.cos(a) * d], [Math.sin(a) * 0.08, 0.95 * s, Math.cos(a) * 0.08]], [0.06 * s, 0.045 * s], 5); }));
-const beacon = thing({ height: 3.2, radius: 0.9, burns: true, extras: [bone('fire', [0, 1.55, 0], { k: 'fire', after: 0.1 }), bone('fireB', [0.18, 1.5, 0.12], { k: 'fire', after: 0.5 }), ...[0, 1, 2, 3, 4, 5].map((i) => bone(`smoke${i}`, [0, 2.8, 0], { k: 'smoke', h: 9, phase: i / 6 }))],
+const beacon = thing({ height: 3.2, radius: 0.9, burns: true, extras: [bone('fire', [0, 1.55, 0], { k: 'fire', after: 0.1 }), bone('fireB', [0.18, 1.5, 0.12], { k: 'fire', after: 0.5 })],
   build(b) {
     b.part('root', join(loft([{ y: -0.4, r: 0.95 }, { y: 0.35, r: 0.86 }], { n: 12 }), loft([{ y: 0.35, r: 0.62 }, { y: 0.72, r: 0.56 }], { n: 12 })), { c: (f) => (f.g % 4 === 1 ? '#8b8578' : f.g % 5 === 2 ? '#6d675c' : '#7c7669'), v: 0.1, top: 0.12, surf: 'stone' });
     b.part('root', join(loft([{ y: 0.72, r: 0.1 }, { y: 1.12, r: 0.12 }], { n: 7 }), ...Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * TAU; return tube([polar(a, 0.12, 1.1), polar(a, 0.42, 1.24), polar(a, 0.56, 1.72)], [0.026], 4); }), ...[1.26, 1.7].map((y, i) => tube(Array.from({ length: 15 }, (_, k): V3 => polar((k / 14) * TAU, i ? 0.56 : 0.44, y)), Array.from({ length: 15 }, () => 0.026), 4))), IRON);
-    b.part('root', xf(wood(1), { p: [0, 1.18, 0] }), trunkPaint()); put(b, 'fire', flames([0, 0, 0], 1.9, 21, 0)); put(b, 'fireB', flames([0, 0, 0], 1.2, 27, 0)); for (let i = 0; i < 6; i++) b.part(`smoke${i}`, rock(rnd(40 + i), 0.6, { detail: 0, cuts: 0, rough: 0.12 }), SMOKE);
+    b.part('root', xf(wood(1), { p: [0, 1.18, 0] }), trunkPaint()); put(b, 'fire', flames([0, 0, 0], 1.9, 21, 0)); put(b, 'fireB', flames([0, 0, 0], 1.2, 27, 0));
   } });
 const altar = thing({ height: 1.7, radius: 0.8, burns: true, extras: [bone('flame', [0, 1.28, 0], { k: 'fire', after: 0.05 })],
   build(b) {
@@ -124,9 +123,9 @@ const chest = thing({ height: 0.95, radius: 0.75, extras: [bone('lid', [0, 0.5, 
 
 export const JOB_BODIES: Readonly<Record<string, CharacterDefinition>> = {
   job_cage: cage, job_stake: stake, job_beacon: beacon, job_altar: altar, job_well: well, job_standard: banner, job_litter: litter, job_tracks: tracks, job_ruts: ruts, job_chest: chest,
-  job_tent: burning({ height: 3.2, radius: 2, whole: () => warTent(1, 0), after: () => AFTER_KIT.host_tent_burnt.build(0, 0).slice(0, 3), at: [[0, 1.7, 0.2, 2.6], [-1.1, 0.4, 0.9, 1.7], [1.0, 0.5, -0.6, 1.9], [0.2, 0.2, 1.7, 1.2]], rises: 3 }),
-  job_grain: burning({ height: 3, radius: 1.7, whole: grainStore, after: grainBurnt, at: [[0, 2.3, 0, 2.4], [-0.9, 1.0, 0.6, 1.8], [0.9, 0.8, -0.5, 1.8], [0.2, 0.3, 1.1, 1.2]], rises: 3 }),
-  job_ladders: burning({ height: 1.7, radius: 1.8, whole: ladderStack, after: ladderBurnt, at: [[0, 0.8, 0, 1.8], [-1.4, 0.5, 0.1, 1.4], [1.4, 0.5, 0, 1.4], [0.1, 0.2, 0.9, 1.1]], rises: 1.6 }),
-  job_engine: burning({ height: 3.6, radius: 1.9, whole: thrower, after: throwerBurnt, at: [[0, 1.4, 0.2, 2.6], [-0.8, 0.8, -1.4, 1.7], [0.8, 0.8, 1.3, 1.9], [0, 2.6, 0, 1.3]], rises: 3 }),
-  job_boat: burning({ height: 1.5, radius: 1.7, whole: () => boat(false), after: () => boat(true), at: [[0, 0.6, 0, 2.1], [0, 0.5, -1.5, 1.4], [0.1, 0.5, 1.5, 1.5]], rises: 1.6 }),
+  job_tent: burning({ height: 3.2, radius: 2, whole: () => warTent(1, 0), after: () => AFTER_KIT.host_tent_burnt.build(0, 0).slice(0, 3), at: [[0, 1.7, 0.2, 2.6], [-1.1, 0.4, 0.9, 1.7], [1.0, 0.5, -0.6, 1.9], [0.2, 0.2, 1.7, 1.2]] }),
+  job_grain: burning({ height: 3, radius: 1.7, whole: grainStore, after: grainBurnt, at: [[0, 2.3, 0, 2.4], [-0.9, 1.0, 0.6, 1.8], [0.9, 0.8, -0.5, 1.8], [0.2, 0.3, 1.1, 1.2]] }),
+  job_ladders: burning({ height: 1.7, radius: 1.8, whole: ladderStack, after: ladderBurnt, at: [[0, 0.8, 0, 1.8], [-1.4, 0.5, 0.1, 1.4], [1.4, 0.5, 0, 1.4], [0.1, 0.2, 0.9, 1.1]] }),
+  job_engine: burning({ height: 3.6, radius: 1.9, whole: thrower, after: throwerBurnt, at: [[0, 1.4, 0.2, 2.6], [-0.8, 0.8, -1.4, 1.7], [0.8, 0.8, 1.3, 1.9], [0, 2.6, 0, 1.3]] }),
+  job_boat: burning({ height: 1.5, radius: 1.7, whole: () => boat(false), after: () => boat(true), at: [[0, 0.6, 0, 2.1], [0, 0.5, -1.5, 1.4], [0.1, 0.5, 1.5, 1.5]] }),
 };

@@ -12,7 +12,7 @@ standing('jobs', () => {
   const clears: { x: number; z: number; r: number }[] = [], solids: Collider[] = [], clear = (f: { x: number; z: number }, r: number): void => { clears.push({ x: f.x, z: f.z, r }); };
   for (const j of JOBS) switch (j.kind) {
     case 'free': case 'burn': for (const f of handsAt(j)) solids.push(...solid(f, j.look)); break;
-    case 'hold': clear(j.spot, HOLD_M); solids.push(...solid(j.spot, j.look)); break;
+    case 'hold': clear(j.spot, j.bare ?? HOLD_M); solids.push(...solid(j.spot, j.look)); break;
     case 'walk': clear(walkAt(j, 0), WAIT_M); break;
     case 'trail': { trailOf(j).forEach((f, i, all) => { clear(f, MARK_M); if (j.last && i === all.length - 1) solids.push(...solid(f, j.last)); }); const lair = lairOf(j); if (lair) clear(lair.at, LAIR_M); break; }
   }

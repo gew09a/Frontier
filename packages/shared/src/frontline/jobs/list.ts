@@ -44,7 +44,7 @@ export const JOBS: readonly JobDef[] = [
   // ── Northwatch ──
   { kind: 'free', id: 'stockade', node: STAIR, name: 'The Prison Camp', blurb: 'The Vhar hold prisoners from the villages here.', haunt: 'stockade', look: 'cage', backMs: SOON, who: VILLAGERS, called: 'Villager', says: THANKS,
     at: [[-20, 6, 0.9], [-13, 14, 0.4], [14, 13, -0.4], [21, 4, -1], [-22, -7, 1.3], [22, -9, -1.4], [-6, -20, 0.2], [7, -21, -0.2]] },
-  { kind: 'hold', id: 'beacon', node: STAIR, name: 'The Beacon Hill', blurb: 'An old signal beacon above Northwatch.', spot: atMark(STAIR, 21, 18), look: 'beacon', made: 2, power: 112, begins: 'The beacon is burning. The Vhar have seen it and are coming.', holds: 'The beacon has been seen all along the coast.', lost: 'The beacon has gone out. Light it again.',
+  { kind: 'hold', id: 'beacon', node: STAIR, name: 'The Beacon Hill', blurb: 'An old signal beacon above Northwatch.', spot: atMark(STAIR, 21, 18), look: 'beacon', bare: 22, made: 2, power: 112, begins: 'The beacon is burning. The Vhar have seen it and are coming.', holds: 'The beacon has been seen all along the coast.', lost: 'The beacon has gone out. Light it again.',
     waves: [['front:raider', 'front:raider', 'front:raider'], ['front:raid_hound', 'front:raid_hound', 'front:raid_slinger'], ['front:raider', 'front:raider', 'front:raid_slinger'], ['front:raid_hound', 'front:raider', 'front:raider', 'front:raid_slinger']] },
   // ── Greenfield ──
   { kind: 'burn', id: 'grain', node: MEADOW, name: 'The Grain Depot', blurb: 'The harvest of the villages is stored here for the Vhar army.', haunt: 'depot', look: 'grain', backMs: BURNT, at: [[-18, 8, 0.2], [-9, 15, 0], [10, 15, 0.4], [19, 7, 1], [-21, -6, 0.7], [21, -8, 0.1], [0, -8, 0.5]] },

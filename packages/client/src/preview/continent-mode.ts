@@ -74,7 +74,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     camera.lookAt(cx + dx * Math.cos(pitch), camera.position.y + Math.sin(pitch), cz + dz * Math.cos(pitch));
     camera.updateProjectionMatrix(); camera.updateMatrixWorld(); smokeEye.copy(camera.position);
     cast.clear();
-    const put = (unit: string, px: number, pz: number, a: number, up = 0, /** What it is busy with; or used up, so many seconds ago. */ o: { doing?: string; dead?: number } = {}) => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); simulate(u, unit, o.dead !== undefined ? 'death' : o.doing ? `do:${o.doing}` : 'idle', o.dead ?? 0.3); u.object.position.set(px, high(px, pz) + up + (cave ? 0 : liftAt(px, pz)), pz); u.object.rotation.y = a; cast.add(u.object); };
+    const put = (unit: string, px: number, pz: number, a: number, up = 0, /** What it is busy with; or used up, so many seconds ago. */ o: { doing?: string; dead?: number } = {}) => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); /* What smokes wants to know where. */ u.object.position.set(px, high(px, pz), pz); simulate(u, unit, o.dead !== undefined ? 'death' : o.doing ? `do:${o.doing}` : 'idle', o.dead ?? 0.3); u.object.position.set(px, high(px, pz) + up + (cave ? 0 : liftAt(px, pz)), pz); u.object.rotation.y = a; cast.add(u.object); };
     const hero = s.get('hero') ?? (h > 8 ? '0' : 'warrior');
     if (hero !== '0') { put(hero, x, z, yaw); updateSeeThrough(camera, x, y, z, 1); } else updateSeeThrough(camera, x, y, z, 0);
     if (hold && s.get('men') !== '0') for (const m of hold.men()) put(m.unit, m.x, m.z, m.yaw, (m as { up?: number }).up, m as { doing?: string; dead?: number });
