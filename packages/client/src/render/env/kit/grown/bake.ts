@@ -11,6 +11,8 @@ const C = new THREE.Color(), lin = (hex: string): readonly [number, number, numb
 const smooth = (a: number, b: number, v: number): number => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Of the stump: from here on it is only trunk, and so many pictures of bark go on a metre of it. */
 const FOOT_M = 0.12, BARK_M = 0.2;
+/** A trunk fills so much of what one bumps into. Ours do between 0.62 and 0.92; the light ring around a tree that can be felled (crafts/models.ts) has to lie outside the bark, or nobody finds one. */
+export const TRUNK = 0.86;
 
 /** A colour that travels in the third number of `aTex`, for cut wood: from 2 on, five and six bits each. */
 export const third = (c: readonly [number, number, number]): number => { const q = (v: number, n: number): number => Math.round(Math.sqrt(Math.min(1, v)) * n); return 2 + (q(c[0], 31) << 11) + (q(c[1], 63) << 5) + q(c[2], 31); };
@@ -22,7 +24,7 @@ export function bake(kind: string, m: LandModel, c: LandCorners, { row, look, si
   // On the sheet of leaves green is berries; elsewhere it is the wood where it was cut, or stone once more.
   const [r, g, b, a] = m.colours, leaves = dye(l.main ?? r), berries = dye(l.berries ?? g), bark = dye(l.bark ?? (leafy ? a : l.main ?? a)), moss = dye(l.moss ?? b), wood = leafy || !g || g === a ? 0 : third(dye(g));
   // The trunk as broad as what one bumps into, by less and less up to the middle of the crown, and only the wood itself: a bough is moved outwards with it, not made longer. What was cut off flat is as high as ours.
-  const trunk = ours && row.fit === 'tree' && m.girth ? ours.r / (m.girth * k) : 1, slim = m.high * 0.6, top = ours && row.fit === 'stump' ? (row.tall ?? ours.h) / k : 0, more = top ? Math.max(1, (top - FOOT_M) / (m.high - FOOT_M)) : 1;
+  const trunk = ours && row.fit === 'tree' && m.girth ? (ours.r * TRUNK) / (m.girth * k) : 1, slim = m.high * 0.6, top = ours && row.fit === 'stump' ? (row.tall ?? ours.h) / k : 0, more = top ? Math.max(1, (top - FOOT_M) / (m.high - FOOT_M)) : 1;
   const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), fx = new Float32Array(n * 3), tex = new Float32Array(n * 3), layer = new Int8Array(n * 4), edge = new Int16Array(n * 4);
   for (let i = 0; i < n; i++) {
     const at = i * 3, o = i * 4, leaf = c.leaf[i] === 1, deep = c.grow[o + 2]! / 255; let x = c.position[at]!, y = c.position[at + 1]!, z = c.position[at + 2]!, v = c.uv[i * 2 + 1]!;

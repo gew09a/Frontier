@@ -4,7 +4,7 @@ import { growthDef, type ScatterKind } from '@frontier/shared';
 import { readManifest } from '../../../scripts/art/manifest.ts';
 import { packLand, type Sheets } from '../../../scripts/art/world.ts';
 import { createFoundry, shape } from '../src/render/env/continent/foundry.ts';
-import { bake, third } from '../src/render/env/kit/grown/bake.ts';
+import { bake, third, TRUNK } from '../src/render/env/kit/grown/bake.ts';
 import { readLand, writeLand, type LandCorners, type LandModel } from '../src/render/env/kit/grown/format.ts';
 import { grown, grownName } from '../src/render/env/kit/grown/on.ts';
 import { formOf, GROWN, GROWN_COVER, grownLook, measure, rowOf } from '../src/render/env/kit/grown/table.ts';
@@ -52,16 +52,22 @@ describe('a model made to fit', () => {
   const sizes = (g: THREE.BufferGeometry, low: number, high: number): { r: number; top: number } => { const p = g.getAttribute('position'), t = g.getAttribute('aTex'); let r = 0, top = 0; for (let i = 0; i < p.count; i++) { if (t.getZ(i) > 0.5) continue; top = Math.max(top, p.getY(i)); if (p.getY(i) >= low && p.getY(i) <= high) r = Math.max(r, Math.hypot(p.getX(i), p.getZ(i))); } return { r, top }; };
   it('has a trunk exactly as broad as what one bumps into, and is as high as ours', () => {
     // Whatever the table says of its height: what counts is the model as it is.
-    for (const k of ['oak', 'mossoak', 'beech', 'spruce'] as const) for (const high of [15, 24]) { const g = rowOf(k)!, d = growthDef(k), b = bake(k, model({ high, girth: 0.5 }), post(0.5, high), { row: g, look: 0 }), { r, top } = sizes(b, -0.1, 1.9); expect(r, k).toBeCloseTo(d.r, 1); expect(top, k).toBeCloseTo(d.h, 2); }
+    for (const k of ['oak', 'mossoak', 'beech', 'spruce'] as const) for (const high of [15, 24]) { const g = rowOf(k)!, d = growthDef(k), b = bake(k, model({ high, girth: 0.5 }), post(0.5, high), { row: g, look: 0 }), { r, top } = sizes(b, -0.1, 1.9); expect(r, k).toBeCloseTo(d.r * TRUNK, 1); expect(top, k).toBeCloseTo(d.h, 2); }
     const s = rowOf('stump')!, d = growthDef('stump'), t = sizes(bake('stump', model({ sheets: [0, -1], high: 0.35 }), post(s.looks[0]!.is, 0.35), { row: s, look: 0 }), -0.1, 9); expect(t.r).toBeCloseTo(d.r, 1); expect(t.top).toBeCloseTo(s.tall!, 3); expect(s.tall!).toBeLessThan(d.h);
     const b = rowOf('boulder')!, e = growthDef('boulder'); for (const [i, l] of b.looks.entries()) expect(sizes(bake('boulder', model({ sheets: [0, -1], high: 1.3 }), post(l.is, 1.3), { row: b, look: i }), -0.1, 9).r).toBeCloseTo(e.r, 1);
   });
   it('gets slimmer all the way up, without a step, and a bough stays where it was', () => {
     const g = rowOf('beech')!, tall = post(0.54, 24), b = bake('beech', model({ high: 24, girth: 0.54 }), tall, { row: g, look: 0 }), p = b.getAttribute('position'), k = growthDef('beech').h / 24, rings = new Map<number, number>();
     for (let i = 0; i < tall.leaf.length - 3; i++) { const y = Math.round(p.getY(i) * 10); rings.set(y, Math.max(rings.get(y) ?? 0, Math.hypot(p.getX(i), p.getZ(i)))); }
-    const r = [...rings].sort((x, y) => x[0] - y[0]).map(([, v]) => v); for (let i = 1; i < r.length; i++) { expect(r[i]!).toBeLessThanOrEqual(r[i - 1]! + 1e-6); expect(r[i - 1]! - r[i]!).toBeLessThan(0.16); } expect(r[0]).toBeCloseTo(growthDef('beech').r, 2); expect(r.at(-1)).toBeCloseTo(0.54 * k, 2);
+    const r = [...rings].sort((x, y) => x[0] - y[0]).map(([, v]) => v); for (let i = 1; i < r.length; i++) { expect(r[i]!).toBeLessThanOrEqual(r[i - 1]! + 1e-6); expect(r[i - 1]! - r[i]!).toBeLessThan(0.16); } expect(r[0]).toBeCloseTo(growthDef('beech').r * TRUNK, 2); expect(r.at(-1)).toBeCloseTo(0.54 * k, 2);
     // Six metres out at five metres' height: moved by a hand's breadth or two, never by a metre.
     const c = post(0.54, 24); c.position.set([6, 5, 0], 0); expect(bake('beech', model({ high: 24, girth: 0.54 }), c, { row: g, look: 0 }).getAttribute('position').getX(0) / k).toBeLessThan(6.35);
+  });
+  it('the light ring around a tree one can fell lies outside their bark', async () => {
+    // Its nine corners lie at 0.97 of the collider, so the middles of its sides at 0.91 (render/crafts/models.ts).
+    const { treeProp } = await import('../src/render/crafts/models.ts'), { propGeometry } = await import('../src/render/env/kit/prop.ts'), { FRONT_MATERIALS } = await import('@frontier/shared/frontline');
+    const ring = propGeometry(treeProp(FRONT_MATERIALS.find((m) => m.family === 'timber')!, false)).getAttribute('position'); let out = 0; for (let i = 0; i < ring.count; i++) out = Math.max(out, Math.hypot(ring.getX(i), ring.getZ(i)));
+    expect(out * Math.cos(Math.PI / 9)).toBeGreaterThan(TRUNK + 0.03);
   });
   it('no conifer has branches where one looks and fights', () => {
     for (const k of ['spruce', 'fir', 'larch'] as const) { const c = post(0.5, 27), n = c.leaf.length, at = (y: number): number[] => [0, y, 0, 4, y, 0, 4, y + 1.5, 0]; c.position.set(at(1), (n - 3) * 3); const low = bake(k, model({ high: 27, girth: 0.5 }), c, { row: rowOf(k)!, look: 0 }), wood = c.index.length - 3; c.position.set(at(12), (n - 3) * 3); const high = bake(k, model({ high: 27, girth: 0.5 }), c, { row: rowOf(k)!, look: 0 }); expect(low.index!.count, k).toBe(wood); expect(high.index!.count, k).toBe(wood + 3); }
