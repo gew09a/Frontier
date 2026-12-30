@@ -6,8 +6,8 @@ import { PLAIN } from '../graphics.ts';
  * What a zone does to whatever is in it: the colours of its land, how worn its ground is, and its light on people and beasts. Models made by hand look the
  * same in every zone; that they belong there is the zone's affair. One row for a zone, gentle numbers, and no zone has to take another's colours.
  *
- * On trial: only the second world, and only when the address asks for it, `&palette=1` one step, `&palette=2` two. Without it not one line of any shader is
- * another than before, and the first world stays as it is in any case.
+ * The second world has it. `&palette=0` in the address shows it as it was before, `&palette=2` one step further. The first world stays as it is: there not one line of any shader is
+ * another for it.
  */
 /** Towards which colour a thing goes, how far, and how light what is pale stays; what is dark already keeps most of its light. Never towards grey: in the shade of a cloud that would be violet. */
 type Tone = readonly [to: string, much: number, light: number];
@@ -21,7 +21,7 @@ export interface ZoneLook {
 }
 const COAST = { shade: ['#ffe9d2', 0.75], bounce: ['#b89468', 0.09], edge: ['#ffdca8', 0.16] } as const;
 const ZONES = {
-  // The Saltmouth Coast: brown earth, olive meadows, leaves past their best. A step, and one further.
+  // The Saltmouth Coast: brown earth, olive meadows, leaves past their best. The second row goes a step further (`&palette=2`).
   coast: { ...COAST, earth: ['#7e6a55', 0.66, 0.54], leaf: ['#626245', 0.48, 0.80], wear: 0.8 },
   coast2: { ...COAST, earth: ['#786350', 0.84, 0.43], leaf: ['#5f5e44', 0.68, 0.69], wear: 1, shade: ['#ffe9d2', 0.9] },
   // To be looked at only (`&light=`): a wood in autumn, red and gold, and a marsh. Their land keeps its own colours.
@@ -32,7 +32,7 @@ const ZONES = {
 const ask = (k: string): string | null => (typeof location === 'undefined' ? null : new URLSearchParams(location.search).get(k));
 const chosen = ((): ZoneLook | null => {
   const light = ask('light'); if (light === 'vale' || light === 'marsh') return ZONES[light];
-  if (AT_HOME) return null; const p = ask('palette'); return p === '1' ? ZONES.coast : p === '2' ? ZONES.coast2 : null;
+  if (AT_HOME) return null; const p = ask('palette'); return p === '0' ? null : p === '2' ? ZONES.coast2 : ZONES.coast;
 })();
 export const ZONED = chosen !== null;
 /** The wear in the ground costs a few looks into pictures: not for very weak machines. */
@@ -51,28 +51,20 @@ export function setZone(z: ZoneLook): void {
 if (chosen) setZone(chosen);
 
 /**
- * `usedLand( colour, share )`: the colour as the zone wants it, as light as it was, and how much of its light it keeps. What of that is done is decided when the light has fallen on it
- * (USED_LIT_GLSL): it is the sun that makes pale earth yellow and grass lime. What lies under a cloud or in the shade is muted already and is nearly left alone, or it would turn grey.
+ * `usedLand( colour, share )`: colours of light. Pale earth and lime leaves are what a used land does not have, and they go all the way; what is muted already, dark soil and dark
+ * grass, is nearly left alone and as light as it was: pulled as far it would be grey, and violet in the shade of a cloud.
  */
 export const USED_GLSL = /* glsl */`
 uniform vec4 uEarth, uLeafy;
 uniform vec2 uLight;
-vec3 landWas = vec3( 0.0 );
-vec4 landTo = vec4( 0.0, 0.0, 0.0, 1.0 );
-vec4 usedLand( vec3 c, float share ) {
+vec3 usedLand( vec3 c, float share ) {
   vec3 q = sqrt( max( c, vec3( 0.0 ) ) ); float hi = max( q.r, max( q.g, q.b ) ), d = hi - min( q.r, min( q.g, q.b ) ), light = dot( c, vec3( 0.30, 0.56, 0.14 ) );
   // Round the wheel in sixths: 0 red, 1 yellow, 2 green, 3 where green meets blue.
   float h = q.b >= max( q.r, q.g ) ? 4.0 : q.r >= q.g ? ( q.g - q.b ) / max( d, 0.001 ) : 2.0 + ( q.b - q.r ) / max( d, 0.001 );
-  float land = smoothstep( 0.34, 0.56, h ) * ( 1.0 - smoothstep( 2.35, 2.8, h ) ) * smoothstep( 0.10, 0.30, d / max( hi, 0.02 ) ) * share;
-  float leaf = smoothstep( 0.84, 1.16, h ), down = mix( uLight.x, uLight.y, leaf ); vec4 to = mix( uEarth, uLeafy, leaf );
-  return vec4( mix( c, light * to.rgb, to.w * land ), mix( 1.0, mix( mix( 1.0, down, 0.3 ), down, smoothstep( 0.05, 0.26, light ) ), land ) );
-}
-`;
-/** Before anything shines or glows on it. */
-export const USED_LIT_GLSL = /* glsl */`
-{
-  float sunny = smoothstep( 0.85, 1.35, dot( outgoingLight, vec3( 0.30, 0.56, 0.14 ) ) / max( dot( landWas, vec3( 0.30, 0.56, 0.14 ) ), 0.004 ) );
-  outgoingLight *= mix( vec3( 1.0 ), landTo.rgb / max( landWas, vec3( 0.002 ) ), mix( 0.5, 1.0, sunny ) ) * mix( 1.0, landTo.w, mix( 0.15, 1.0, sunny ) );
+  float land = smoothstep( 0.34, 0.56, h ) * ( 1.0 - smoothstep( 2.35, 2.8, h ) ) * smoothstep( 0.10, 0.30, d / max( hi, 0.02 ) ) * share, leaf = smoothstep( 0.84, 1.16, h );
+  float pale = smoothstep( mix( 0.11, 0.05, leaf ), mix( 0.22, 0.13, leaf ), light ); vec4 to = mix( uEarth, uLeafy, leaf );
+  vec3 muted = c * mix( vec3( 1.06, 0.97, 0.84 ), vec3( 1.0 ), leaf );
+  return mix( c, mix( mix( muted, light * to.rgb, to.w * mix( 0.2, 0.42, leaf ) ), mix( c, light * to.rgb, to.w ) * mix( uLight.x, uLight.y, leaf ), pale ), land );
 }
 `;
 /**
