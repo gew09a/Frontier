@@ -17,13 +17,16 @@ attribute vec4 aPage;
 varying vec4 vTurn;
 varying vec2 vAt;
 flat varying vec4 vPage;
+uniform vec4 uPlace[ 16 ];
 `;
 const ROW = /* glsl */`
+{ int layer = int( aPage.x + 0.5 );
 #ifdef USE_INSTANCING
-  vPage = vec4( aPage.xyz, aRow );
+  vPage = vec4( uPlace[ layer >> 2 ][ layer & 3 ], aPage.yz, aRow );
 #else
-  vPage = vec4( aPage.xyz, -1.0 );
+  vPage = vec4( uPlace[ layer >> 2 ][ layer & 3 ], aPage.yz, -1.0 );
 #endif
+}
   vAt = aAt;
 `;
 const VERT = `${ROW}
@@ -44,6 +47,8 @@ vec4 kept( float bone, int column ) {
 }
 /** Colour of this point, and in w how much of it is light of its own. */
 vec4 painted() {
+  // His picture is not on this card yet.
+  if ( vPage.x < -0.5 ) discard;
   vec3 at = vec3( vAt, vPage.x ), c = texture( uPage, at ).rgb;
   vec4 dye = texture( uDye, at ), first = kept( vPage.y, 0 ), whole = kept( vPage.z, 0 );
   float own = 0.0;

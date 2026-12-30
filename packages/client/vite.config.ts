@@ -29,6 +29,8 @@ function version(): string {
 
 /** Models made by hand, if somebody has packed them (npm run art): the address of their list. Empty: there are none, and the client never asks. */
 function art(): string {
+  // Tests are about the game without them, also where somebody has some.
+  if (process.env.VITEST) return '';
   const at = 'assets/art';
   try { const list = readdirSync(join(import.meta.dirname, 'public', at)).filter((f) => /^index-[0-9a-f]+\.json$/.test(f)); return list.length === 1 ? `/${at}/${list[0]}` : ''; } catch { return ''; }
 }

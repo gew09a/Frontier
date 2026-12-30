@@ -7,7 +7,7 @@ import { readManifest } from '../../../scripts/art/manifest.ts';
 import { instantiateRig, B } from '../src/render/characters/rig.ts';
 import { createModelAnimator, type Moves } from '../src/render/models/animator.ts';
 import { modelRig } from '../src/render/models/bones.ts';
-import { createShelf } from '../src/render/models/book.ts';
+import { createShelf } from '../src/render/models/shelf.ts';
 import type { Dressed } from '../src/render/models/dress.ts';
 import { below, readCorners, readTrack, shownOf, writeCorners, writeTrack, type ArtIndex, type Piece } from '../src/render/models/format.ts';
 import { motionOf, newStance, wear } from '../src/render/models/motion.ts';
@@ -80,8 +80,11 @@ describe('what somebody has on', () => {
     expect(below(c, 1.6).index).toEqual(Uint16Array.from([0, 1, 2])); expect(below(c, 1.6).position).toHaveLength(9); expect(below(c, Infinity)).toBe(c);
   });
   it('finds room for every picture, and none lies on another', () => {
-    const shelf = createShelf(), sizes = [1, 0.5, 0.25, 1, 0.25, 0.5, 0.5, 0.25, 0.5, 0.125], t = sizes.map((s) => shelf.take(s));
+    const shelf = createShelf(4), sizes = [1, 0.5, 0.25, 1, 0.25, 0.5, 0.5, 0.25, 0.5, 0.125], t = sizes.map((s) => shelf.take(s)!);
     t.forEach((a, i) => { expect(a.size).toBe(sizes[i]); expect(a.x + a.size).toBeLessThanOrEqual(1); expect(a.y + a.size).toBeLessThanOrEqual(1); t.forEach((o, k) => { if (k !== i && o.layer === a.layer) expect(a.x + a.size <= o.x || o.x + o.size <= a.x || a.y + a.size <= o.y || o.y + o.size <= a.y).toBe(true); }); });
     expect(shelf.layers).toBe(4);
+    // It is full; what is given back is whole again, however it was cut.
+    expect(shelf.take(1)).toBeNull(); for (const [i, a] of t.entries()) if (a.layer === t[1]!.layer) { shelf.give(a); t[i] = { ...a, size: 0 }; }
+    expect(shelf.take(1)).toEqual({ layer: t[1]!.layer, x: 0, y: 0, size: 1 }); expect(shelf.layers).toBe(4);
   });
 });

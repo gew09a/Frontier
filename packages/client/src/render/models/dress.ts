@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { modelRig, type ModelRig } from './bones.ts';
-import { below, shownOf, type ArtIndex, type MaskChannel } from './format.ts';
-import { art, bundle, cornersOf, pages, skinReady } from './store.ts';
+import { shownOf, type ArtIndex, type MaskChannel } from './format.ts';
+import { PALETTE_ROWS, sew } from './sew.ts';
+import { art, bundle, forgetBundle, NoRoom, pages, skinReady } from './store.ts';
 
 /**
- * Pieces to bodies. Whatever somebody has on, his own skin, his hair and what he holds become one mesh on one skeleton, so he is one draw like
- * everybody else; which page of the book a corner looks into, and whose colours it takes, is written at the corner.
+ * Who is dressed, who is to be, and who has to give up his place. A body with all it has on is fetched when somebody is about to be seen (`ask`), or
+ * ahead of time when one comes into the country it lives in, and stays as long as there is room: the book of pictures (book.ts) has so many pages and
+ * no more. Of those nobody wears at the moment, the one that has not been seen for longest goes first.
  */
 export interface Dressed {
   readonly key: string; readonly rig: ModelRig;
@@ -16,56 +18,101 @@ export interface Dressed {
   readonly skins: readonly string[];
   readonly triangles: number; readonly tall: number;
 }
+/** What lies in the store for him. */
+interface Needs { readonly skins: readonly string[]; readonly files: readonly string[] }
+interface Kept extends Dressed, Needs { users: number; last: number }
 /** Colours somebody picked: skin, hair, cloth … (the words of the delivery) → #rrggbb. */
 export type Picked = Readonly<Record<string, string>>;
-/** Sixteen numbers for the whole body and sixteen for each skin on it: they travel with the bones (characters/rig.ts). */
-export const PALETTE_ROWS = 1;
 
-/** Role of the bone something is held at → joint of the rig. */
-const HOLDS: Readonly<Record<string, string>> = { grip_r: 'gripR', grip_l: 'gripL', back_weapon: 'back' };
-const rigs = new Map<string, ModelRig>(), made = new Map<string, Dressed>(), coming = new Map<string, Promise<Dressed | null>>();
+/** Two at a time: whoever is nearest is not to wait for ten others. Bodies nobody wears, at most, however much room there is in the book. */
+const AT_ONCE = 2, SPARE = 40;
+/** `far` of whoever is only expected: behind everybody one can see. */
+export const EXPECTED = 1e4;
+/** Not asked for again so soon, ms: there was no room; it could not be read. */
+const FULL_MS = 4000, BROKEN_MS = 60_000;
+const rigs = new Map<string, ModelRig>(), made = new Map<string, Kept>(), coming = new Map<string, Needs & { far: number; done: Promise<Dressed | null> }>(), later = new Map<string, { until: number; seen: boolean }>();
+const asks = new Map<string, { worn: readonly string[]; far: number }>(), gone: ((d: Dressed) => void)[] = [];
+const now = (): number => performance.now(), keyOf = (worn: readonly string[]): string => worn.join('+');
 const rigFor = (index: ArtIndex, name: string): ModelRig => { let r = rigs.get(name); if (!r) rigs.set(name, (r = modelRig(index.skeletons[name]!))); return r; };
+/** Whoever has been there since then came with the country one is in, and does not give way to somebody who is only expected. */
+let arrived = 0, busy = 0;
 
-/** What is ready, or null; then `dress` fetches it. */
-export const dressed = (worn: readonly string[]): Dressed | null => made.get(worn.join('+')) ?? null;
+/** What is ready, or null; then `dress` or `ask` fetches it. */
+export const dressed = (worn: readonly string[]): Dressed | null => made.get(keyOf(worn)) ?? null;
+/** Somebody wears it now. The answer gives it back. */
+export function hold(d: Dressed): () => void {
+  const k = d as Kept; let held = true; k.users++;
+  return () => { if (held) { held = false; k.users--; k.last = now(); } };
+}
+/** Called with whoever is gone for good. */
+export const onGone = (f: (d: Dressed) => void): void => { gone.push(f); };
+export const wears = (is: (d: Dressed) => boolean): boolean => { for (const d of made.values()) if (is(d)) return true; return false; };
 
-/** Fetches what is needed and puts it together. Null: there are no models, or one of these is not among them. */
-export function dress(worn: readonly string[]): Promise<Dressed | null> {
-  const key = worn.join('+'), index = art(); if (!index || worn.length === 0 || !worn.every((id) => index.pieces[id])) return Promise.resolve(null);
-  let p = coming.get(key);
-  if (!p) coming.set(key, (p = (async () => {
-    const shown = shownOf(index, worn), pieces = shown.map(({ id }) => index.pieces[id]!), skins = [...new Set(pieces.flatMap((q) => q.levels.map((l) => l.skin)))], skeleton = pieces.find((q) => q.kind !== 'weapon')?.skeleton ?? pieces[0]!.skeleton, moves = pieces.find((q) => q.moves)?.moves ?? 'human';
-    if (pieces.some((q) => q.kind !== 'weapon' && q.skeleton !== skeleton)) throw new Error('its pieces were made for different bodies');
-    await Promise.all([...pieces.map((q) => bundle(q.file)), ...skins.map(skinReady), ...[...new Set(Object.values(index.moves[moves]?.clips ?? {}).map((c) => c.file))].map(bundle)]); await pages().ready();
-    const d = sew(key, index, shown, skins, skeleton, moves); made.set(key, d);
-    return d;
-  })().catch((e: unknown) => { console.warn('[art]', key, e); coming.delete(key); return null; })));
-  return p;
+/** Whoever has not been seen for longest, and not after `before`, goes. False: there is nobody. */
+function giveUp(before: number): boolean {
+  let d: Kept | null = null; for (const k of made.values()) if (k.users === 0 && k.last < before && (!d || k.last < d.last)) d = k;
+  if (!d) return false;
+  made.delete(d.key); for (const g of d.levels) g.dispose();
+  const still = new Set([...made.values(), ...coming.values()].flatMap((k) => [...k.skins, ...k.files]));
+  for (const s of d.skins) if (!still.has(s)) pages().drop(s);
+  for (const f of d.files) if (!still.has(f)) forgetBundle(f);
+  for (const f of gone) f(d);
+  return true;
 }
 
-function sew(key: string, index: ArtIndex, shown: ReturnType<typeof shownOf>, skins: readonly string[], skeleton: string, moves: string): Dressed {
-  const rig = rigFor(index, skeleton), book = pages(), bone0 = rig.rig.names.length + PALETTE_ROWS;
-  const many = Math.max(...shown.map(({ id }) => index.pieces[id]!.levels.length)), levels = Array.from({ length: many }, (_, level) => {
-    const parts = shown.map(({ id, below: under }) => { const p = index.pieces[id]!, l = Math.min(level, p.levels.length - 1), skin = p.levels[l]!.skin; return { c: below(cornersOf(id, l), under), tile: book.at(skin), row: bone0 + skins.indexOf(skin), hand: index.pieces[id]!.kind === 'weapon' ? rig.rig.index[HOLDS[p.grip ?? 'grip_r'] ?? 'gripR'] ?? null : null }; });
-    const n = parts.reduce((a, p) => a + p.c.uv.length / 2, 0), m = parts.reduce((a, p) => a + p.c.index.length, 0);
-    const position = new Float32Array(n * 3), normal = new Int8Array(n * 4), tangent = new Int8Array(n * 4), smooth = new Int8Array(n * 4), at = new Uint16Array(n * 2), page = new Uint8Array(n * 4), bone = new Uint8Array(n * 4), weight = new Uint8Array(n * 4), ix = n > 65535 ? new Uint32Array(m) : new Uint16Array(m);
-    let v = 0, i = 0;
-    for (const { c, tile, row, hand } of parts) {
-      const k = c.uv.length / 2; position.set(c.position, v * 3); if (hand !== null) for (let q = 0; q < k * 3; q++) position[v * 3 + q]! += rig.rig.rest[hand * 3 + (q % 3)]!; normal.set(c.normal, v * 4); tangent.set(c.tangent, v * 4); smooth.set(c.smooth, v * 4); weight.set(c.weight, v * 4);
-      for (let q = 0; q < k; q++) {
-        at[(v + q) * 2] = Math.round((tile.x + (c.uv[q * 2]! / 65535) * tile.size) * 65535); at[(v + q) * 2 + 1] = Math.round((tile.y + (c.uv[q * 2 + 1]! / 65535) * tile.size) * 65535);
-        page[(v + q) * 4] = tile.layer; page[(v + q) * 4 + 1] = row; page[(v + q) * 4 + 2] = bone0 - PALETTE_ROWS;
-        for (let b = 0; b < 4; b++) bone[(v + q) * 4 + b] = hand ?? rig.to[c.bone[q * 4 + b]!]!;
-      }
-      for (let q = 0; q < c.index.length; q++) ix[i + q] = c.index[q]! + v;
-      v += k; i += c.index.length;
-    }
-    const g = new THREE.BufferGeometry(), set = (name: string, a: THREE.TypedArray, size: number, unit: boolean): void => { g.setAttribute(name, new THREE.BufferAttribute(a, size, unit)); };
-    set('position', position, 3, false); set('normal', normal, 4, true); set('aTurn', tangent, 4, true); set('aSmooth', smooth, 4, true); set('aAt', at, 2, true); set('aPage', page, 4, false); set('skinIndex', bone, 4, false); set('skinWeight', weight, 4, true);
-    g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeBoundingBox(); g.computeBoundingSphere(); g.name = `model:${key}:${level}`;
-    return g;
-  });
-  return { key, rig, skeleton, moves, levels, skins, triangles: levels[0]!.index!.count / 3, tall: levels[0]!.boundingBox!.max.y };
+/** Fetches what is needed and puts it together. Null: there are no models, or one of these is not among them, or there is no room. `far`: as in `ask`. */
+export function dress(worn: readonly string[], far = 0): Promise<Dressed | null> {
+  const key = keyOf(worn), index = art(), there = made.get(key); if (there) return Promise.resolve(there);
+  if (!index || worn.length === 0 || !worn.every((id) => index.pieces[id])) return Promise.resolve(null);
+  const on = coming.get(key), before = far >= EXPECTED ? arrived : Infinity; if (on) { on.far = Math.min(on.far, far); return on.done; }
+  const shown = shownOf(index, worn), pieces = shown.map(({ id }) => index.pieces[id]!), body = pieces.filter((p) => p.kind !== 'weapon'), skeleton = (body[0] ?? pieces[0]!).skeleton, moves = pieces.find((p) => p.moves)?.moves ?? 'human';
+  const skins = [...new Set(pieces.flatMap((p) => p.levels.map((l) => l.skin)))], files = [...new Set([...pieces.map((p) => p.file), ...Object.values(index.moves[moves]?.clips ?? {}).map((c) => c.file)])];
+  const done = (async (): Promise<Dressed | null> => {
+    if (body.some((p) => p.skeleton !== skeleton)) throw new Error('its pieces were made for different bodies');
+    await Promise.all([...files.map(bundle), ...skins.map((id) => skinReady(id, () => giveUp(before)))]); await pages().ready(skins);
+    const rig = rigFor(index, skeleton), levels: THREE.BufferGeometry[] = [];
+    // One at a time, and a picture in between: nobody is to feel it.
+    for (let l = 0; l < Math.max(...pieces.map((p) => p.levels.length)); l++) { levels.push(sew(key, index, shown, skins, rig, l, (id) => pages().at(id))); await new Promise((r) => { setTimeout(r, 0); }); }
+    const d: Kept = { key, rig, skeleton, moves, levels, skins, files, triangles: levels[0]!.index!.count / 3, tall: levels[0]!.boundingBox!.max.y, users: 0, last: now() };
+    made.set(key, d); if (made.size > SPARE) { let idle = 0; for (const k of made.values()) if (k.users === 0) idle++; if (idle > SPARE) giveUp(now() - 1000); }
+    return d;
+  })().catch((e: unknown) => {
+    later.set(key, { until: now() + (e instanceof NoRoom ? FULL_MS : BROKEN_MS), seen: before === Infinity }); if (!(e instanceof NoRoom)) console.warn('[art]', key, e);
+    return null;
+  }).finally(() => { coming.delete(key); if (!made.has(key)) { const still = new Set([...made.values(), ...coming.values()].flatMap((k) => k.skins)); for (const s of skins) if (!still.has(s)) pages().drop(s); } });
+  coming.set(key, { skins, files, far, done });
+  return done;
+}
+
+/** True: he is here. Else he is fetched, those nearest first. `far`: metres, or EXPECTED and more. Cheap: may be asked again and again. */
+export function ask(worn: readonly string[], far: number): boolean {
+  const key = keyOf(worn), d = made.get(key); if (d) { d.last = now(); return true; }
+  const c = coming.get(key); if (c) { c.far = Math.min(c.far, far); return false; }
+  const l = later.get(key); if (l && l.until > now() && (l.seen || far >= EXPECTED)) return false;
+  const a = asks.get(key); if (a) a.far = Math.min(a.far, far); else asks.set(key, { worn, far });
+  work();
+  return false;
+}
+function work(): void {
+  while (busy < AT_ONCE && asks.size > 0) {
+    let key = '', best: { worn: readonly string[]; far: number } | null = null; for (const [k, a] of asks) if (!best || a.far < best.far) { key = k; best = a; }
+    asks.delete(key); busy++;
+    void dress(best!.worn, best!.far).finally(() => { busy--; work(); });
+  }
+}
+/** Everybody who lives in the country one has come to, those near by first. Whoever is still expected from the last one is not any more. */
+export function expect(all: readonly (readonly string[])[]): void {
+  arrived = now(); for (const [k, a] of asks) if (a.far >= EXPECTED) asks.delete(k);
+  all.forEach((worn, i) => ask(worn, EXPECTED + i));
+}
+/** Is he on his way? */
+export const isComing = (worn: readonly string[]): boolean => asks.has(keyOf(worn)) || coming.has(keyOf(worn));
+/** Somebody one can see is waited for. */
+export const waiting = (): boolean => { for (const a of asks.values()) if (a.far < EXPECTED) return true; for (const c of coming.values()) if (c.far < EXPECTED) return true; return false; };
+/** For whoever looks after it: bodies here, on their way, and what their corners take, bytes. */
+export function dressStats(): { here: number; worn: number; coming: number; bytes: number } {
+  let worn = 0, bytes = 0; for (const d of made.values()) { if (d.users > 0) worn++; for (const g of d.levels) { bytes += g.index!.array.byteLength; for (const a of Object.values(g.attributes)) bytes += a.array.byteLength; } }
+  return { here: made.size, worn, coming: asks.size + coming.size, bytes };
 }
 
 const CHANNELS: readonly MaskChannel[] = ['R', 'G', 'B', 'A'], colour = new THREE.Color();

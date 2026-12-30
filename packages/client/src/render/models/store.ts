@@ -1,5 +1,6 @@
-import { PLAIN } from '../graphics.ts';
-import { createBook, type Book } from './book.ts';
+import { reads } from '../env/kit/modelled/packed.ts';
+import { OPENED, PLAIN, type Graphics } from '../graphics.ts';
+import { createBook, type Book, type BookPlan } from './book.ts';
 import { ART_VERSION, readCorners, readTrack, type ArtClip, type ArtIndex, type Corners, type Track } from './format.ts';
 
 /**
@@ -25,16 +26,17 @@ export function loadArt(): Promise<ArtIndex | null> {
   }).catch(() => null));
 }
 
-/** A bundle, unpacked. Kept as long as the page: some hundred kilobytes each. */
+/** A bundle, unpacked. Kept until nobody wears anything of it (dress.ts). */
 export function bundle(file: string): Promise<ArrayBuffer> {
   let p = files.get(file);
   if (!p) files.set(file, (p = fetch(address(file)).then(async (r) => {
     if (!r.ok || !r.body) throw new Error(`${file}: ${r.status}`);
     const b = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); here.set(file, b);
     return b;
-  })));
+  }).catch((e: unknown) => { files.delete(file); throw e; })));
   return p;
 }
+export function forgetBundle(file: string): void { files.delete(file); here.delete(file); }
 export const blob = async (file: string): Promise<Blob> => { const r = await fetch(address(file)); if (!r.ok) throw new Error(`${file}: ${r.status}`); return r.blob(); };
 
 /** Only of a bundle that is here. */
@@ -45,15 +47,29 @@ export function cornersOf(piece: string, level: number): Corners {
 export const trackOf = (c: ArtClip): Track => readTrack(here.get(c.file)!, c.at, c);
 
 /**
- * Points of a page. On most screens somebody is two hundred points high, five hundred at the closest: then half of what was painted is as sharp as
- * all of it, and four times as many shirts fit into the same memory. Potato looks at people who are fifty points high. `&page=1024` to compare.
+ * What the pictures of all bodies together may take on the card. A page is a thousand points wide, as it was painted, and half as many at `low`; Potato
+ * looks at people who are fifty points high. Most creatures need a page and a third, so there is room for some thirty kinds at once, and a
+ * country has fewer. Cards that cannot read them packed (phones) get one size less: `&page=1024`, `&pages=8` to compare.
  */
-const wanted = typeof location === 'undefined' ? 0 : Number(new URLSearchParams(location.search).get('page')), fine = typeof screen !== 'undefined' && screen.height * (globalThis.devicePixelRatio || 1) >= 1400;
-const PAGE = wanted >= 256 && wanted <= 1024 ? wanted : PLAIN ? 256 : fine ? 1024 : 512;
-export const pages = (): Book => (book ??= createBook(PAGE, PLAIN ? 1 : 4));
-/** Its pictures, into the book. */
-export async function skinReady(id: string): Promise<void> {
+const PLANS: Readonly<Record<Graphics, readonly [packed: BookPlan, plain: BookPlan]>> = {
+  // 64 MB, else 59.
+  auto: [{ page: 1024, layers: 48, packed: true, sharp: 4 }, { page: 512, layers: 32, packed: false, sharp: 4 }],
+  // 16 MB, else 22.
+  low: [{ page: 512, layers: 48, packed: true, sharp: 4 }, { page: 256, layers: 48, packed: false, sharp: 4 }],
+  // 4 MB, else 15.
+  potato: [{ page: 256, layers: 48, packed: true, sharp: 1 }, { page: 256, layers: 32, packed: false, sharp: 1 }],
+};
+const told = (name: string): number => (typeof location === 'undefined' ? 0 : Number(new URLSearchParams(location.search).get(name)));
+function plan(): BookPlan {
+  const p = PLANS[PLAIN ? 'potato' : OPENED][reads() && !(told('packed') < 0) ? 0 : 1], page = told('page'), layers = told('pages');
+  return { ...p, ...(page >= 256 && page <= 1024 ? { page } : {}), ...(layers > 0 ? { layers } : {}) };
+}
+export const pages = (): Book => (book ??= createBook(plan()));
+/** Its pictures, into the book. `room`: gives a place back that somebody had; false if there is nobody left who could. */
+export async function skinReady(id: string, room: () => boolean): Promise<void> {
   const s = index!.skins[id]!, b = pages(); if (b.has(id)) return;
   const [base, maps] = await Promise.all([blob(s.base), s.maps ? blob(s.maps) : null]);
-  b.add(id, s.size, base, maps, s.glow);
+  while (!b.add(id, s.size, base, maps, s.glow)) if (!room()) throw new NoRoom();
 }
+/** Everybody who has a place in the book is in sight. */
+export class NoRoom extends Error {}
