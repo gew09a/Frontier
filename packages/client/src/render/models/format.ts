@@ -124,11 +124,11 @@ export function readTrack(from: ArrayBuffer, at: number, c: Pick<ArtClip, 'keys'
   return { turns: new Int16Array(from, at, n), moves: new Int16Array(from, second, m), swells: new Int16Array(from, second + four(m * 2), c.keys * c.swells.length * 3) };
 }
 
-/** What is seen of somebody: without what is covered entirely, and of hair under a hat only what is `below` its edge. `worn`: ids of pieces, the body among them. */
-export function shownOf(index: ArtIndex, worn: readonly string[]): { /** Which of them. */ at: number; id: string; below: number }[] {
+/** What is seen of somebody: without what is covered entirely, and of hair under a hat only what is `below` its edge. `worn`: ids of pieces, the body among them. `always`: which of them are drawn even so. */
+export function shownOf(index: ArtIndex, worn: readonly string[], always: readonly number[] = []): { /** Which of them. */ at: number; id: string; below: number }[] {
   const on = worn.flatMap((id) => index.pieces[id] ?? []), hidden = new Set(on.flatMap((p) => p.hides)), out: { at: number; id: string; below: number }[] = [];
   for (const [at, id] of worn.entries()) {
-    const p = index.pieces[id]; if (!p || (p.kind === 'body' && p.region !== undefined && hidden.has(p.region))) continue;
+    const p = index.pieces[id]; if (!p || (!always.includes(at) && p.kind === 'body' && p.region !== undefined && hidden.has(p.region))) continue;
     // Beards and hair are both hair to whoever makes them, but a hat hides only one of them.
     const beard = /beard/.test(id), over = p.kind === 'hair' && hidden.has(beard ? 'beard' : 'hair') ? on.filter((q) => q.hides.includes(beard ? 'beard' : 'hair')).map((q) => q.brim ?? -Infinity) : [];
     out.push({ at, id, below: Math.min(Infinity, ...over) });

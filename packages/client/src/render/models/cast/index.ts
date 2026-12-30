@@ -6,7 +6,7 @@ import { folkAnims } from '../../characters/clips/folk.ts';
 import type { Rig, SkeletonInstance } from '../../characters/rig.ts';
 import { modelPaints } from '../../materials/modelled.ts';
 import { createModelAnimator, forgetMoves, movesOf, type ModelAnimator } from '../animator.ts';
-import { ask, dressStats, dressed, expect, hold, isComing, onGone, paletteOf, waiting, wears, type Dressed, type Picked } from '../dress.ts';
+import { ask, dressStats, dressed, expect, hold, hurry, isComing, onGone, paletteOf, waiting, wears, type Dressed, type Picked } from '../dress.ts';
 import { art, loadArt, pages } from '../store.ts';
 import { beastFor, coat } from './beasts.ts';
 import { deadFor } from './dead.ts';
@@ -63,8 +63,9 @@ export function castAhead(all: readonly { body: string; desc: Who; tint?: Charac
 }
 /** Is his model on its way? */
 export function castComing(body: string, desc: Who, tint?: CharacterDesc['tint']): boolean { const p = art() && partFor(body, desc, tint); return !!p && isComing(wornBy(p.role).worn); }
-/** Is somebody one can see still waited for? */
+/** Is somebody one can see still waited for? Asked behind the loading screen, and then more is fetched at once than otherwise. */
 export const castWaits = (): boolean => art() !== null && waiting();
+export const castHurry = (on: boolean): void => { if (art()) hurry(on); };
 
 /** In the air as long as it lives; and what has wings and no clip for them beats them when it flies. */
 function aloft(a: Animator, inst: SkeletonInstance, rig: Rig, lift: number, beats: number | null): Animator {

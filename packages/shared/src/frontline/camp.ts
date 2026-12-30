@@ -17,8 +17,8 @@ standing('portal camp', () => ({ structures: [{ kind: 'lamp_post', x: LAMP.x, z:
 /** Who is there. Dry, tired, and building already. */
 const person = (id: string, name: string, title: string, look: PersonDef['look'], x: number, z: number, yaw: number, lines: readonly string[]): PersonDef => ({ id: `front:${id}` as PersonDef['id'], name, title, look, area: 'larkwell', ...at(x, z), yaw: home.banner.yaw + yaw, lines });
 export const CAMP_FOLK: readonly PersonDef[] = [
-  person('captain', 'Captain Merrow', 'Captain', 'folk_sergeant', 1.8, -3.6, 0, ['Stay alert. The Vhar could attack at any time.']),
-  person('quartermaster', 'Ansel Pike', 'Quartermaster', 'folk_grocer', 1.2, 10.6, 3, ['Bring me any materials you can spare. The camp needs them.']),
+  person('captain', 'Captain Merrow', 'Captain', 'folk_captain', 1.8, -3.6, 0, ['Stay alert. The Vhar could attack at any time.']),
+  person('quartermaster', 'Ansel Pike', 'Quartermaster', 'folk_grocer_m', 1.2, 10.6, 3, ['Bring me any materials you can spare. The camp needs them.']),
   person('smith', 'Berrit Holt', 'Blacksmith', 'folk_smith', 11, 1.6, -1, ['Bring me iron and I can show you what to make.']),
   person('healer', 'Sister Oda', 'Healer', 'folk_priestess', -9, -5, 0.8, ['Are you hurt? Let me take a look.']),
   person('carter', 'Joss Wender', 'Carter', 'folk_carter', -4.2, 7.4, 1.4, ['The wagons leave as soon as the road is clear.']),
