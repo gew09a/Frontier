@@ -96,3 +96,13 @@ def inside(line, shake):
 def far_from(mask):
     """Metres to the nearest cell that is meant."""
     return cv2.distanceTransform((~mask).astype(np.uint8), cv2.DIST_L2, 5) * CELL if mask.any() else np.full(mask.shape, 1e3, np.float32)
+
+
+def lying(h, win, d, most):
+    """The ground under a camp or a post as people make it: the slope that was there, evened out and never steeper than `most`. A dead level round in a hillside is seen from far off, and is a circle."""
+    X, Z, on = xs[win], zs[win], d < 0
+    x, z, y = X[on] - X[on].mean(), Z[on] - Z[on].mean(), h[win][on]
+    a = np.stack([x, z, np.ones_like(x)], 1)
+    gx, gz, mid = np.linalg.lstsq(a, y, rcond=None)[0] if on.sum() > 3 else (0.0, 0.0, float(np.median(y)))
+    k = min(1.0, most / max(float(np.hypot(gx, gz)), 1e-6))
+    return (mid + k * (gx * (X - X[on].mean()) + gz * (Z - Z[on].mean()))).astype(np.float32)
