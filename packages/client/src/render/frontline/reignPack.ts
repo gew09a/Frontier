@@ -26,7 +26,7 @@ const fire = (x: number, y: number, z: number, size: number, reach: number, k = 
 /** What burns on them, by kind. One lamp for each fire that is worth it. */
 const LIT: Readonly<Partial<Record<StructureKind, readonly Lit[]>>> = {
   vhar_torch: [fire(0, 3.3, 0, 1, 8)], vhar_altar: pair(1.85, 0.7, 0.95, 0.9, 6), vhar_drum: pair(2.7, 1.6, 1.75, 1, 8), vhar_tusk_gate: pair(4.05, 4.3, 0.32, 1.1, 9), vhar_great_tusk_gate: pair(5.9, 6.6, 0.5, 1.8, 13), vhar_firetower: [fire(0, 12.3, 0, 4, 16)],
-  vhar_pyre: [fire(...fireOf('vhar_pyre'), 5, 16, 1), fire(0, 1, 9, 0.6, 9, 0.5)], vhar_temple: [fire(...fireOf('vhar_temple'), 15, 0, 1), ...[2, 14, 26].flatMap((z, i) => pair(4.9, [26.5, 14, 2][i]!, z, 2, i === 2 ? 14 : 0))],
+  vhar_pyre: [fire(...fireOf('vhar_pyre'), 7, 18, 1), fire(0, 1, 11, 0.6, 10, 0.5)], vhar_temple: [fire(...fireOf('vhar_temple'), 17, 0, 1), ...[2, 16, 30].flatMap((z, i) => pair(4.9, [32.4, 18, 3.8][i]!, z, 2, i === 2 ? 14 : 0))],
 };
 const NONE: readonly Lit[] = [];
 /** The lights of a thing by the name it is drawn under, or by its own. */

@@ -22,7 +22,7 @@ export const RANK: Readonly<Record<PlaceKind, Rank>> = {
   post: { arch: 'vhar_tusk_gate', lit: [2, 1], heart: 'vhar_cages', r: 4.6, faces: 3, cages: 0, drum: false, towers: 0, every: 7, lines: 1, odds: 3 },
   works: { arch: 'vhar_tusk_gate', lit: [2, 1], heart: 'vhar_altar', r: 4.4, faces: 5, cages: 1, drum: false, towers: 1, every: 8, lines: 2, odds: 5 },
   village: { arch: 'vhar_tusk_gate', lit: [3, 2], heart: 'vhar_altar', r: 4.8, faces: 6, cages: 1, drum: false, towers: 2, every: 0, lines: 3, odds: 8 },
-  warcamp: { arch: 'vhar_great_tusk_gate', lit: [4, 3], heart: 'vhar_pyre', r: 10, faces: 9, cages: 3, drum: true, towers: 2, every: 5, lines: 2, odds: 8 },
+  warcamp: { arch: 'vhar_great_tusk_gate', lit: [4, 3], heart: 'vhar_pyre', r: 11.6, faces: 9, cages: 3, drum: true, towers: 2, every: 5, lines: 2, odds: 8 },
   town: { arch: 'vhar_great_tusk_gate', lit: [5, 3], heart: 'vhar_altar', r: 4.8, faces: 6, cages: 2, drum: true, towers: 1, every: 0, lines: 3, odds: 8 },
 };
 /** While it is theirs, and until our wagons have come: `burnt` from when our banner stands there. */

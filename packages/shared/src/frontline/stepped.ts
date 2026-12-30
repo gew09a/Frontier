@@ -13,8 +13,8 @@ export interface Stepped {
   /** Where the middle of the mountain is, along z: the stair is before it. */ readonly back: number; /** Up to where the fire stands. */ readonly high: number; readonly tiers: number;
   /** Half the width of the stair, and of the walls beside it that somebody could sit on. */ readonly stair: number; readonly curb: number; /** Rise per metre. */ readonly steep: number;
 }
-const PYRE: Stepped = { foot: [6.2, 5.6], crown: [2.7, 2.5], back: -2.2, high: 7.2, tiers: 4, stair: 1.7, curb: 2.3, steep: 0.98 };
-const TEMPLE: Stepped = { foot: [17.5, 14.5], crown: [6.2, 5.6], back: -13.2, high: 36, tiers: 8, stair: 4.2, curb: 5.6, steep: 1.02 };
+const PYRE: Stepped = { foot: [7.6, 6.8], crown: [3, 2.8], back: -3.1, high: 10, tiers: 4, stair: 1.9, curb: 2.5, steep: 0.98 };
+const TEMPLE: Stepped = { foot: [20, 16.5], crown: [6.6, 6], back: -16.3, high: 44, tiers: 9, stair: 4.2, curb: 5.6, steep: 1.02 };
 export const STEPPED: Readonly<Partial<Record<StructureKind, Stepped>>> = { vhar_pyre: PYRE, vhar_pyre_cold: PYRE, vhar_temple: TEMPLE, vhar_temple_cold: TEMPLE };
 /** The k-th step of the mountain, 0 the lowest: half its width and depth, and how high its top is. They draw in quickly at first and then less. */
 export const steppedTier = (s: Stepped, k: number): { hx: number; hz: number; top: number } => { const t = (k / (s.tiers - 1)) ** 0.86; return { hx: s.foot[0] + (s.crown[0] - s.foot[0]) * t, hz: s.foot[1] + (s.crown[1] - s.foot[1]) * t, top: (s.high * (k + 1)) / s.tiers }; };
