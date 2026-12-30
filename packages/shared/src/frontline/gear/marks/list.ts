@@ -20,14 +20,14 @@ export interface MarkDef {
   /** The colour it has on the thing and in the fight. */ readonly tint: string;
 }
 export const PART_SLOTS: Readonly<Record<MarkPart, readonly ItemSlot[]>> = { weapon: ['mainhand', 'twohand'], chest: ['chest'], feet: ['feet'], lining: ['head', 'hands', 'legs'] };
-export const PART_NAMES: Readonly<Record<MarkPart, string>> = { weapon: 'On a weapon', chest: 'On a chest piece', feet: 'On boots', lining: 'On head, hands and legs' };
+export const PART_NAMES: Readonly<Record<MarkPart, string>> = { weapon: 'Weapon', chest: 'Chest', feet: 'Feet', lining: 'Head, hands and legs' };
 /** So many pieces of a lining there are places for. */
 export const LINED = 3;
 
 // ── The same thing, by whatever name a class has for it. The other weapon's abilities stand for these, and are meant as well (talents/mods.ts). ──
 const LEAP: Readonly<Record<ClassId, readonly [string, string]>> = { warrior: ['rush', 'Rush'], mage: ['blink', 'Blink'], ranger: ['disengage', 'Disengage'] };
-const HUSHES: Readonly<Record<ClassId, readonly [readonly string[], string]>> = { warrior: [['shield_bash', 'hook_and_haul'], 'Shield Bash or Hook and Haul'], mage: [['hush'], 'Hush'], ranger: [['rattling_shot'], 'Rattling Shot'] };
-const GREAT: Readonly<Record<ClassId, readonly [string, string]>> = { warrior: ['shield_slam', 'Shield Slam or Fell'], mage: ['meteor', 'Meteor or The Slow Moon'], ranger: ['aimed_shot', 'Aimed Shot or Through the Lot'] };
+const HUSHES: Readonly<Record<ClassId, readonly [readonly string[], string]>> = { warrior: [['shield_bash', 'hook_and_haul'], 'Shield Bash or Axe Hook'], mage: [['hush'], 'Hush'], ranger: [['rattling_shot'], 'Rattling Shot'] };
+const GREAT: Readonly<Record<ClassId, readonly [string, string]>> = { warrior: ['shield_slam', 'Shield Slam or Felling Blow'], mage: ['meteor', 'Meteor or Frozen Orb'], ranger: ['aimed_shot', 'Aimed Shot or Piercing Bolt'] };
 /** Blows at one enemy. */
 const SINGLE: Readonly<Record<ClassId, readonly string[]>> = { warrior: ['savage_strike', 'shield_bash', 'shield_slam', 'put_down', 'split_plate', 'hobble', 'gut', 'harvest', 'hail'], mage: ['firebolt', 'arcane_blast', 'rime_lance', 'splinters', 'stillness'], ranger: ['quick_shot', 'aimed_shot', 'poison_arrow', 'last_word', 'long_knife', 'flense'] };
 const WIDE: Readonly<Record<ClassId, readonly string[]>> = { warrior: ['cleave', 'reaping_wheel'], mage: ['frost_nova', 'meteor', 'flashfire'], ranger: ['volley', 'through', 'knife_dance'] };
@@ -45,74 +45,74 @@ const LINE = { off: [0, 0.14, 0.3, 0.5] } as const;
 const at = (n: number): 0 | 1 | 2 | 3 => Math.max(0, Math.min(LINED, Math.round(n))) as 0 | 1 | 2 | 3;
 const lining = (id: string, name: string, of: string, tint: string, what: string, mod: 'takenFire' | 'takenShadow', less: number): MarkDef => ({
   id, name, part: 'lining', of, tint,
-  gives: (_, n) => `${what} does you ${pct(LINE.off[at(n)])} less harm`, costs: (_, n) => `You hit ${pct(less * at(n))} less hard`,
+  gives: (_, n) => `${what} damage taken reduced by ${pct(LINE.off[at(n)])}`, costs: (_, n) => `Damage dealt reduced by ${pct(less * at(n))}`,
   mods: (_, n) => [self({ [mod]: -LINE.off[at(n)], done: -less * at(n) })],
 });
 
 export const MARK_LIST: readonly MarkDef[] = [
   // ── How one strikes ──
-  mark({ id: 'spill', name: 'Spill', part: 'weapon', of: 'split_tusk', tint: '#c8552e',
-    gives: `Your blows at one enemy spill over: ${pct(SPILL.share)} of the harm goes to two more beside him`, costs: `Everything you do is ${pct(SPILL.less)} weaker`,
+  mark({ id: 'spill', name: 'Cleave', part: 'weapon', of: 'split_tusk', tint: '#c8552e',
+    gives: `Your single-target attacks also deal ${pct(SPILL.share)} of their damage to two enemies nearby`, costs: `Damage dealt reduced by ${pct(SPILL.less)}`,
     mods: (c) => [...also(SINGLE[c], { t: 'splash', share: SPILL.share, r: 5, max: 2 }), self({ done: -SPILL.less })] }),
-  mark({ id: 'mercy', name: 'Mercy Stroke', part: 'weapon', of: 'ledge_claw', tint: '#d8d2c0',
-    gives: `Whoever has less than 35% of his health left gets ${pct(MERCY.more)} more from you`, costs: `Everybody else gets ${pct(MERCY.less)} less`,
+  mark({ id: 'mercy', name: 'Execution', part: 'weapon', of: 'ledge_claw', tint: '#d8d2c0',
+    gives: `You deal ${pct(MERCY.more)} more damage to enemies below 35% health`, costs: `You deal ${pct(MERCY.less)} less damage to all others`,
     mods: () => [{ t: 'vs', state: 'weak', share: over(MERCY.more, MERCY.less) }, self({ done: -MERCY.less })] }),
-  mark({ id: 'tongue', name: 'Tongue Nail', part: 'weapon', of: 'cut_tongue', tint: '#9a6bd0',
-    gives: (c) => `Cut a cast short with ${HUSHES[c][1]}, and everybody within 6 m of him is stunned for 1.5 sec`, costs: `That takes 8 sec longer to come back, and you hit ${pct(NAIL)} less hard`,
+  mark({ id: 'tongue', name: 'Silence', part: 'weapon', of: 'cut_tongue', tint: '#9a6bd0',
+    gives: (c) => `Interrupting a cast with ${HUSHES[c][1]} stuns all enemies within 6 m for 1.5 sec`, costs: `Its cooldown is 8 sec longer, and damage dealt is reduced by ${pct(NAIL)}`,
     mods: (c) => [proc({ on: 'interrupt', of: HUSHES[c][0], chance: 1, everyMs: 1000, then: [{ t: 'field', field: 'mark_silence' }] }), ability(HUSHES[c][0].slice(0, 1), { cooldownMs: 8000 }), self({ done: -NAIL })] }),
-  mark({ id: 'one_blow', name: 'One Good Blow', part: 'weapon', of: 'great_knuckle', tint: '#e0a03c',
-    gives: (c) => `${GREAT[c][1]} does ${pct(ONE.more[c])} more`, costs: (c) => `It ${c === 'ranger' ? 'costs a quarter more Focus' : 'takes 3 sec longer to come back'}, and everything else you do is ${pct(ONE.less)} weaker`,
+  mark({ id: 'one_blow', name: 'Power', part: 'weapon', of: 'great_knuckle', tint: '#e0a03c',
+    gives: (c) => `${GREAT[c][1]} deals ${pct(ONE.more[c])} more damage`, costs: (c) => `It ${c === 'ranger' ? 'costs 25% more Focus' : 'has a 3 sec longer cooldown'}, and all other damage is reduced by ${pct(ONE.less)}`,
     mods: (c) => [ability([GREAT[c][0]], { might: over(ONE.more[c], ONE.less), ...(c === 'ranger' ? { cost: 0.25 } : { cooldownMs: 3000 }) }), self({ done: -ONE.less })] }),
-  mark({ id: 'bread', name: 'Shared Bread', part: 'weapon', of: 'shared_cup', tint: '#7fc46a',
-    gives: `${pct(BREAD.share)} of the harm your abilities do heals whoever near you is worst off. Yourself too, but less than half as much`, costs: `You do ${pct(BREAD.less)} less of it`,
+  mark({ id: 'bread', name: 'Healing', part: 'weapon', of: 'shared_cup', tint: '#7fc46a',
+    gives: `${pct(BREAD.share)} of your ability damage heals the friend nearby with the lowest health. You are healed for less than half as much`, costs: `Damage dealt reduced by ${pct(BREAD.less)}`,
     mods: (c) => [...also([...SINGLE[c], ...WIDE[c]], { t: 'kindle', share: BREAD.share, r: 25, own: BREAD.own }), self({ done: -BREAD.less })] }),
-  mark({ id: 'counterweight', name: 'Counterweight', part: 'weapon', of: 'dead_weight', tint: '#c9a23a',
-    gives: `Fall below 35% of your health, and you hit 25% harder for 10 sec, once in 45 sec`, costs: `Otherwise you hit ${pct(WEIGHT)} less hard`,
+  mark({ id: 'counterweight', name: 'Desperation', part: 'weapon', of: 'dead_weight', tint: '#c9a23a',
+    gives: 'When you fall below 35% health, you deal 25% more damage for 10 sec. Once every 45 sec', costs: `Otherwise damage dealt is reduced by ${pct(WEIGHT)}`,
     mods: () => [proc({ on: 'low', chance: 1, everyMs: 45_000, then: [{ t: 'aura', aura: 'mark_heavy', on: 'self' }] }), self({ done: -WEIGHT })] }),
-  mark({ id: 'open_ring', name: 'The Open Ring', part: 'weapon', of: 'cold_punch', tint: '#9fb4c0',
-    gives: 'Your critical hits find the gap: for 8 sec he takes 4% more harm from everybody', costs: `You hit ${pct(RING)} less hard`,
+  mark({ id: 'open_ring', name: 'Exposure', part: 'weapon', of: 'cold_punch', tint: '#9fb4c0',
+    gives: 'Your critical hits make the target take 4% more damage for 8 sec', costs: `Damage dealt reduced by ${pct(RING)}`,
     mods: () => [proc({ on: 'crit', chance: 1, everyMs: 1000, then: [{ t: 'aura', aura: 'mark_opened', on: 'target' }] }), self({ done: -RING })] }),
   // ── How one is struck ──
-  mark({ id: 'give_back', name: 'Give It Back', part: 'chest', of: 'salt_horn', tint: '#b8c4c8',
-    gives: 'Whoever hurts you is hurt himself, once a second at most', costs: 'You take 7% more harm',
+  mark({ id: 'give_back', name: 'Thorns', part: 'chest', of: 'salt_horn', tint: '#b8c4c8',
+    gives: 'Enemies that hit you take damage, up to once per second', costs: 'Damage taken increased by 7%',
     mods: () => [proc({ on: 'hurt', chance: 1, everyMs: 1000, then: [{ t: 'damage', base: 2, coeff: 0.13, threat: 1.5 }] }), self({ taken: 0.07 })] }),
-  mark({ id: 'last_candle', name: 'Last Candle', part: 'chest', of: 'unlit_wick', tint: '#ffd27a',
-    gives: 'Fall below 35% of your health, and a light swallows the next blows for 8 sec: up to a ninth of your health. Once a minute', costs: 'You have 10% less health',
+  mark({ id: 'last_candle', name: 'Warding', part: 'chest', of: 'unlit_wick', tint: '#ffd27a',
+    gives: 'When you fall below 35% health, you gain a shield worth 11% of your health for 8 sec. Once per minute', costs: 'Maximum health reduced by 10%',
     mods: () => [proc({ on: 'low', chance: 1, everyMs: 60_000, then: [{ t: 'aura', aura: 'mark_candle', on: 'self' }] }), stats({ hp: -0.1 })] }),
-  mark({ id: 'broad_back', name: 'Broad Back', part: 'chest', of: 'bread_paw', tint: '#a0703c',
-    gives: 'Everything looks at you first: 80% more threat, and you take 9% less harm', costs: 'You hit 12% less hard',
+  mark({ id: 'broad_back', name: 'Guardian', part: 'chest', of: 'bread_paw', tint: '#a0703c',
+    gives: 'Threat increased by 80%, damage taken reduced by 9%', costs: 'Damage dealt reduced by 12%',
     mods: () => [self({ threat: 0.8, taken: -0.09, done: -0.12 })] }),
-  mark({ id: 'nobody', name: 'Nobody There', part: 'chest', of: 'far_eyes_knot', tint: '#5f7f8c',
-    gives: 'Half the threat. Fall below 35% of your health, and whoever is after you forgets nearly all of it, once a minute', costs: 'You have 6% less health',
+  mark({ id: 'nobody', name: 'Shadow', part: 'chest', of: 'far_eyes_knot', tint: '#5f7f8c',
+    gives: 'Threat reduced by 50%. When you fall below 35% health, enemies lose most of their threat on you. Once per minute', costs: 'Maximum health reduced by 6%',
     mods: () => [self({ threat: -0.5 }), proc({ on: 'low', chance: 1, everyMs: 60_000, then: [{ t: 'calm', share: 0.15 }, { t: 'aura', aura: 'mark_unseen', on: 'self' }] }), stats({ hp: -0.06 })] }),
-  mark({ id: 'blood_price', name: 'Blood Price', part: 'chest', of: 'door_chain', tint: '#b02a3a',
-    gives: (c) => `Every blow you take gives you ${BLOOD[c].hurt} ${RES[c]}, once a second at most`, costs: (c) => (c === 'warrior' ? 'Your own blows with the weapon give 4 Rage less' : `${RES[c]} comes back by itself more slowly: ${BLOOD[c].less} a second less`),
+  mark({ id: 'blood_price', name: 'Vengeance', part: 'chest', of: 'door_chain', tint: '#b02a3a',
+    gives: (c) => `Every hit you take gives you ${BLOOD[c].hurt} ${RES[c]}, up to once per second`, costs: (c) => (c === 'warrior' ? 'Your weapon attacks generate 4 less Rage' : `${RES[c]} regeneration reduced by ${BLOOD[c].less} per second`),
     mods: (c) => [proc({ on: 'hurt', chance: 1, everyMs: 1000, then: [{ t: 'resource', amount: BLOOD[c].hurt }] }), self(c === 'warrior' ? { autoGain: -4 } : { regen: -BLOOD[c].less })] }),
   // ── How one moves ──
-  mark({ id: 'restless', name: 'Restless', part: 'feet', of: 'crown_point', tint: '#e0683c',
-    gives: (c) => `${LEAP[c][1]} comes back 5 sec sooner`, costs: 'You have 6% less health',
+  mark({ id: 'restless', name: 'Swiftness', part: 'feet', of: 'crown_point', tint: '#e0683c',
+    gives: (c) => `The cooldown of ${LEAP[c][1]} is reduced by 5 sec`, costs: 'Maximum health reduced by 6%',
     mods: (c) => [ability([LEAP[c][0]], { cooldownMs: -5000 }), stats({ hp: -0.06 })] }),
-  mark({ id: 'cold_feet', name: 'Cold Feet', part: 'feet', of: 'sleepers_heel', tint: '#8fc6e8',
-    gives: (c) => `${LEAP[c][1]} leaves the ground frozen ${c === 'warrior' ? 'where you land' : 'where you stood'}: whoever steps on it within 5 sec wades`, costs: (c) => `${LEAP[c][1]} takes 3 sec longer to come back, and you have 2% less health`,
+  mark({ id: 'cold_feet', name: 'Frost', part: 'feet', of: 'sleepers_heel', tint: '#8fc6e8',
+    gives: (c) => `${LEAP[c][1]} leaves ice on the ground ${c === 'warrior' ? 'where you land' : 'where you stood'} for 5 sec. Enemies on it are slowed`, costs: (c) => `The cooldown of ${LEAP[c][1]} is 3 sec longer, and maximum health is reduced by 2%`,
     mods: (c) => [proc({ on: 'cast', of: [LEAP[c][0]], chance: 1, everyMs: 500, then: [{ t: 'field', field: 'mark_ice' }] }), ability([LEAP[c][0]], { cooldownMs: 3000 }), stats({ hp: -0.02 })] }),
-  mark({ id: 'not_there', name: 'Not Where You Look', part: 'feet', of: 'ninth_ear', tint: '#7d8796',
-    gives: (c) => `One plain blow in fourteen misses you, and every miss brings ${LEAP[c][1]} back 3 sec sooner`, costs: 'You have a third less armour',
+  mark({ id: 'not_there', name: 'Evasion', part: 'feet', of: 'ninth_ear', tint: '#7d8796',
+    gives: (c) => `7% chance to dodge attacks. Every dodge reduces the cooldown of ${LEAP[c][1]} by 3 sec`, costs: 'Armor reduced by 34%',
     mods: (c) => [self({ dodge: 0.07 }), proc({ on: 'dodge', chance: 1, everyMs: 500, then: [{ t: 'cooldown', of: [LEAP[c][0]], ms: 3000 }] }), stats({ armor: -0.34 })] }),
   // ── What one is lined with ──
-  lining('ash_lining', 'Ash Lining', 'singers_ash', '#ff8a3c', 'Fire', 'takenFire', 0.11),
-  lining('night_lining', 'Night Lining', 'eaten_light', '#8a6cff', 'What comes from under the stones', 'takenShadow', 0.06),
+  lining('ash_lining', 'Fire Lining', 'singers_ash', '#ff8a3c', 'Fire', 'takenFire', 0.11),
+  lining('night_lining', 'Shadow Lining', 'eaten_light', '#8a6cff', 'Shadow', 'takenShadow', 0.06),
 ];
 const BLOOD: Readonly<Record<ClassId, { hurt: number; less: number }>> = { warrior: { hurt: 4, less: 0 }, mage: { hurt: 3, less: 1 }, ranger: { hurt: 4, less: 2.5 } };
 
 export const MARK_AURAS: readonly AuraDef[] = [
-  { id: 'mark_candle', name: 'Last Candle', desc: 'A light that swallows blows until it is gone.', school: 'holy', harmful: false, durationMs: 8000, maxStacks: 1, absorb: { base: 0, coeff: 0, hp: 0.11 } },
-  { id: 'mark_unseen', name: 'Nobody There', desc: 'Movement speed {speed}.', school: 'arcane', harmful: false, durationMs: 4000, maxStacks: 1, speedMult: 1.25 },
-  { id: 'mark_heavy', name: 'Counterweight', desc: 'Damage dealt {done}.', school: 'physical', harmful: false, durationMs: 10_000, maxStacks: 1, damageDoneMult: 1.25 / (1 - WEIGHT) },
-  { id: 'mark_opened', name: 'The Open Ring', desc: 'Damage taken {taken}.', school: 'physical', harmful: true, durationMs: 8000, maxStacks: 1, damageTakenMult: 1.04 },
-  { id: 'mark_struck_dumb', name: 'Struck Dumb', desc: 'Stunned.', school: 'arcane', harmful: true, durationMs: 1500, maxStacks: 1, stun: true },
-  { id: 'mark_frozen_ground', name: 'On the Ice', desc: 'Movement speed {speed}.', school: 'frost', harmful: true, durationMs: 1200, maxStacks: 1, speedMult: 0.5 },
+  { id: 'mark_candle', name: 'Warding', desc: 'Absorbs damage.', school: 'holy', harmful: false, durationMs: 8000, maxStacks: 1, absorb: { base: 0, coeff: 0, hp: 0.11 } },
+  { id: 'mark_unseen', name: 'Shadow', desc: 'Movement speed {speed}.', school: 'arcane', harmful: false, durationMs: 4000, maxStacks: 1, speedMult: 1.25 },
+  { id: 'mark_heavy', name: 'Desperation', desc: 'Damage dealt {done}.', school: 'physical', harmful: false, durationMs: 10_000, maxStacks: 1, damageDoneMult: 1.25 / (1 - WEIGHT) },
+  { id: 'mark_opened', name: 'Exposure', desc: 'Damage taken {taken}.', school: 'physical', harmful: true, durationMs: 8000, maxStacks: 1, damageTakenMult: 1.04 },
+  { id: 'mark_struck_dumb', name: 'Stunned', desc: 'Stunned.', school: 'arcane', harmful: true, durationMs: 1500, maxStacks: 1, stun: true },
+  { id: 'mark_frozen_ground', name: 'Slowed', desc: 'Movement speed {speed}.', school: 'frost', harmful: true, durationMs: 1200, maxStacks: 1, speedMult: 0.5 },
 ];
 export const MARK_FIELDS: readonly FieldDef[] = [
-  { id: 'mark_silence', name: 'Tongue Nail', school: 'arcane', r: 6, ms: 300, everyMs: 200, max: 6, for: 'foes', effects: [{ t: 'aura', aura: 'mark_struck_dumb', on: 'target' }] },
-  { id: 'mark_ice', name: 'Cold Feet', school: 'frost', r: 4.5, ms: 5000, everyMs: 500, max: 8, for: 'foes', effects: [{ t: 'aura', aura: 'mark_frozen_ground', on: 'target' }] },
+  { id: 'mark_silence', name: 'Silence', school: 'arcane', r: 6, ms: 300, everyMs: 200, max: 6, for: 'foes', effects: [{ t: 'aura', aura: 'mark_struck_dumb', on: 'target' }] },
+  { id: 'mark_ice', name: 'Frost', school: 'frost', r: 4.5, ms: 5000, everyMs: 500, max: 8, for: 'foes', effects: [{ t: 'aura', aura: 'mark_frozen_ground', on: 'target' }] },
 ];

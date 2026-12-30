@@ -57,11 +57,11 @@ export const firsts = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [war('hall', MEADOW, 'Clear the Granary', 1, { hall: 'tally' })],
   }),
   quest(MEADOW, 'red_crown', {
-    name: 'The Red Stag', giver: 'shore:orrin', open: OURS, aside: true, deeds: 120, hard: true, goods: { stew: 4, [stuff('fibre', 0, MEADOW)]: 8 },
+    name: 'The Great Red Stag', giver: 'shore:orrin', open: OURS, aside: true, deeds: 120, hard: true, goods: { stew: 4, [stuff('fibre', 0, MEADOW)]: 8 },
     text: 'There is a huge red stag on the plains around Greenfield. It has already killed two of our hunters.\n\nBring some friends and kill it.',
     wait: 'The stag moves around. If you can\'t find it, somebody else killed it. Come back in an hour.',
     done: 'That is a big animal. You can keep what you found on it.',
-    goals: [{ t: 'kill', enemies: [RED_CROWN], count: 1, label: 'Red Stag', area: place(MEADOW) }],
+    goals: [{ t: 'kill', enemies: [RED_CROWN], count: 1, label: 'Great Red Stag', area: place(MEADOW) }],
   }),
   // ── The Bellows ──
   quest(BELLOWS, 'shines', {

@@ -47,14 +47,14 @@ export const gapMult = (striker: number, struck: number): number => 1 + Math.max
 export type Stands = 'grey' | 'green' | 'white' | 'yellow' | 'orange' | 'red' | 'skull';
 export interface StandsHow { readonly from: number; readonly id: Stands; /** Arrows: so many up, or down. */ readonly arrows: number; readonly word: string }
 export const STANDS: readonly StandsHow[] = [
-  { from: -Infinity, id: 'grey', arrows: -2, word: 'No danger to you' }, { from: -35, id: 'green', arrows: -1, word: 'Weaker than you' }, { from: -12, id: 'white', arrows: 0, word: 'Your equal' },
-  { from: 8, id: 'yellow', arrows: 1, word: 'Stronger than you' }, { from: 16, id: 'orange', arrows: 2, word: 'Much stronger than you' }, { from: 26, id: 'red', arrows: 3, word: 'You would lose' },
-  { from: 40, id: 'skull', arrows: 0, word: 'Hopeless' },
+  { from: -Infinity, id: 'grey', arrows: -2, word: 'Trivial' }, { from: -35, id: 'green', arrows: -1, word: 'Easy' }, { from: -12, id: 'white', arrows: 0, word: 'Even match' },
+  { from: 8, id: 'yellow', arrows: 1, word: 'Hard' }, { from: 16, id: 'orange', arrows: 2, word: 'Very hard' }, { from: 26, id: 'red', arrows: 3, word: 'Extremely hard' },
+  { from: 40, id: 'skull', arrows: 0, word: 'Impossible' },
 ];
 /** Both as power. */
 export function standsTo(theirs: number, mine: number): StandsHow { const d = theirs - mine; let s = STANDS[0]!; for (const q of STANDS) if (d >= q.from) s = q; return s; }
 /** "You hit 24% weaker, and are hit 24% harder". Empty between equals. */
 export function gapWords(theirs: number, mine: number): string {
   const k = Math.round((gapMult(strengthFor(mine), strengthFor(theirs)) - 1) * 100);
-  return k === 0 ? '' : k < 0 ? `You do ${-k}% less to him, and he does ${-k}% more to you` : `You do ${k}% more to him, and he does ${k}% less to you`;
+  return k === 0 ? '' : k < 0 ? `You deal ${-k}% less damage to it, and it deals ${-k}% more damage to you` : `You deal ${k}% more damage to it, and it deals ${k}% less damage to you`;
 }

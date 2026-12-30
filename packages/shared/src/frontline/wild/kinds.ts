@@ -12,10 +12,10 @@ const night = { when: 'night' } as const;
 export const WILD_ROWS: readonly WildRow[] = [
   // ── Herds: what everybody else lives on ──
   row('tide_goat', ['strand', 'grass', 'salt'], 'herd', [6, 11], { name: 'Shore Goat', kind: 'swift', body: 'goat', tint: ['#8a8f8c', 0.3], abilities: ['e_trample'] }),
-  row('ember_stag', ['grass', 'wood'], 'herd', [5, 9], { name: 'Ember Stag', kind: 'swift', body: 'stag', scale: 1.05, tint: ['#b5502e', 0.4], abilities: ['e_trample', 'e_lunge'] }),
+  row('ember_stag', ['grass', 'wood'], 'herd', [5, 9], { name: 'Red Stag', kind: 'swift', body: 'stag', scale: 1.05, tint: ['#b5502e', 0.4], abilities: ['e_trample', 'e_lunge'] }),
   row('thatchback', ['grass'], 'herd', [4, 7], { name: 'Grass Boar', kind: 'brute', body: 'march_cow', scale: 1.2, tint: ['#b08a48', 0.45], abilities: ['e_trample'] }, { from: 104 }),
-  row('soot_hog', ['fire'], 'herd', [5, 8], { name: 'Soot Boar', kind: 'brute', body: 'boar', scale: 1.1, tint: ['#2e2a2a', 0.55], abilities: ['e_boar_charge'] }),
-  row('clinkerhorn', ['fire', 'strand'], 'herd', [5, 9], { name: 'Emberhorn Ram', kind: 'brute', body: 'ram', scale: 0.95, tint: ['#3a3438', 0.6], abilities: ['e_trample'] }, { from: 102 }),
+  row('soot_hog', ['fire'], 'herd', [5, 8], { name: 'Black Boar', kind: 'brute', body: 'boar', scale: 1.1, tint: ['#2e2a2a', 0.55], abilities: ['e_boar_charge'] }),
+  row('clinkerhorn', ['fire', 'strand'], 'herd', [5, 9], { name: 'Brown Ram', kind: 'brute', body: 'ram', scale: 0.95, tint: ['#3a3438', 0.6], abilities: ['e_trample'] }, { from: 102 }),
   row('moss_hind', ['wood', 'fen', 'falls'], 'herd', [6, 10], { name: 'Forest Deer', kind: 'swift', body: 'stag', scale: 0.88, tint: ['#5a6a3c', 0.42], abilities: ['e_trample'] }),
   row('mast_hog', ['wood'], 'herd', [5, 8], { name: 'Forest Boar', kind: 'brute', body: 'boar', scale: 0.95, tint: ['#6a4a30', 0.35], abilities: ['e_boar_charge'] }, { often: 0.7 }),
   row('ledge_ram', ['high', 'seat', 'falls'], 'herd', [6, 11], { name: 'Mountain Ram', kind: 'brute', body: 'ram', scale: 1.1, tint: ['#7d8796', 0.35], abilities: ['e_trample'] }),
@@ -31,7 +31,7 @@ export const WILD_ROWS: readonly WildRow[] = [
   row('wrack_hound', ['strand', 'salt'], 'pack', [3, 5], { name: 'Wild Dog', kind: 'swift', body: 'hyena', scale: 0.9, tint: ['#6f7a70', 0.45], abilities: ['e_hamstring'] }, { from: 100 }),
   row('low_wolf', ['grass'], 'pack', [3, 5], { name: 'Prairie Wolf', kind: 'swift', body: 'wolf', tint: ['#a8703c', 0.4], abilities: ['e_hamstring'] }),
   row('rattlemane', ['grass'], 'pack', [1, 2], { name: 'Prairie Lion', kind: 'swift', body: 'quillmane', scale: 0.95, tint: ['#a8562e', 0.4], abilities: ['e_pounce', 'e_rend'] }, { from: 108, often: 0.7 }),
-  row('slag_dog', ['fire'], 'pack', [3, 5], { name: 'Cinder Hound', kind: 'swift', body: 'hyena', tint: ['#5a3a30', 0.45], abilities: ['e_hamstring', 'e_rend'] }),
+  row('slag_dog', ['fire'], 'pack', [3, 5], { name: 'Black Hound', kind: 'swift', body: 'hyena', tint: ['#5a3a30', 0.45], abilities: ['e_hamstring', 'e_rend'] }),
   row('bark_bear', ['wood'], 'pack', [1, 2], { name: 'Brown Bear', kind: 'brute', body: 'bear', tint: ['#5d6a44', 0.4], abilities: ['e_maul_swipe'] }),
   row('trunk_wolf', ['wood'], 'pack', [3, 5], { name: 'Forest Wolf', kind: 'swift', body: 'wolf', scale: 1.08, tint: ['#39422f', 0.5], abilities: ['e_hamstring', 'e_leap_at'] }),
   row('stair_cat', ['high', 'falls', 'steps'], 'pack', [1, 2], { name: 'Rock Lynx', kind: 'swift', body: 'gloam_stalker', tint: ['#8f98a6', 0.5], abilities: ['e_pounce', 'e_rend'] }),
@@ -65,7 +65,7 @@ export const WILD_ROWS: readonly WildRow[] = [
   row('hull_crab', ['strand'], 'lone', [1, 1], { name: 'Giant Crab', kind: 'brute', body: 'boat_crab', scale: 0.95, abilities: ['e_sweep_round', 'e_trample'], hide: 'mail' }, { from: 98 }),
   row('rick', ['grass', 'field', 'steps'], 'lone', [1, 1], { name: 'Straw Golem', kind: 'caster', body: 'osier', scale: 1.15, tint: ['#c8a040', 0.55], abilities: ['e_hook', 'e_grave_grasp'], school: 'nature' }),
   row('draught', ['fire'], 'lone', [1, 1], { name: 'Air Wisp', kind: 'caster', body: 'fire_elemental', scale: 0.85, abilities: ['e_firebolt', 'e_eruption'], school: 'fire' }),
-  row('vent_newt', ['fire'], 'lone', [1, 2], { name: 'Vent Newt', kind: 'swift', body: 'salamander', scale: 0.85, abilities: ['e_fire_breath'], school: 'fire' }),
+  row('vent_newt', ['fire'], 'lone', [1, 2], { name: 'Fire Newt', kind: 'swift', body: 'salamander', scale: 0.85, abilities: ['e_fire_breath'], school: 'fire' }),
   row('old_stump', ['wood'], 'lone', [1, 1], { name: 'Treant', kind: 'brute', body: 'treant', scale: 0.58, tint: ['#5a5a3c', 0.3], abilities: ['e_grave_grasp', 'e_ground_slam'], hide: 'stone' }),
   row('grey_uncle', ['wood'], 'lone', [2, 3], { name: 'Gray Bear', kind: 'brute', body: 'giant_ape', scale: 0.72, tint: ['#7a7a70', 0.35], abilities: ['e_rock_toss', 'e_ground_slam'] }),
   row('scree_owl', ['high'], 'lone', [1, 1], { name: 'Mountain Owl', kind: 'swift', body: 'marchwing', scale: 0.85, abilities: ['e_dive', 'e_maul_swipe'] }),
@@ -95,7 +95,7 @@ export const WILD_ROWS: readonly WildRow[] = [
   // ── One sees it from far off, and thinks about it ──
   row('beachcomber', ['strand'], 'giant', [1, 1], { name: 'Drowned Sailor', kind: 'brute', rank: 'elite', body: 'hill_giant', scale: 0.78, tint: ['#6d6a58', 0.35], abilities: ['e_sweep_round', 'e_hurl_rock'] }, { from: 104 }),
   row('cattle_ogre', ['grass', 'field', 'steps'], 'giant', [1, 1], { name: 'Ogre', kind: 'brute', rank: 'elite', body: 'ogre', scale: 1.25, tint: ['#9a5a3c', 0.4], abilities: ['e_heavy_blow', 'e_ground_slam', 'e_hurl_rock'] }, { from: 108 }),
-  row('crust', ['fire'], 'giant', [1, 1], { name: 'Lava Elemental', kind: 'brute', rank: 'elite', body: 'magma_brute', scale: 0.95, abilities: ['e_ground_slam', 'e_fire_breath', 'e_cinderfall'], school: 'fire', hide: 'stone' }),
+  row('crust', ['fire'], 'giant', [1, 1], { name: 'Fire Elemental', kind: 'brute', rank: 'elite', body: 'magma_brute', scale: 0.95, abilities: ['e_ground_slam', 'e_fire_breath', 'e_cinderfall'], school: 'fire', hide: 'stone' }),
   row('seamstress', ['wood'], 'giant', [1, 1], { name: 'Silk Spider', kind: 'brute', rank: 'elite', body: 'silkmother', scale: 0.95, tint: ['#5a6a44', 0.4], abilities: ['e_venom_spray', 'e_web_shot', 'e_pounce'], school: 'nature' }),
   row('great_trunk', ['wood'], 'giant', [1, 1], { name: 'Ancient Treant', kind: 'brute', rank: 'elite', body: 'treant', scale: 1.05, tint: ['#5a5236', 0.3], abilities: ['e_ground_slam', 'e_grave_grasp', 'e_sweep_round'], hide: 'stone' }),
   row('shipless', ['high'], 'giant', [1, 1], { name: 'Drowned Pirate', kind: 'brute', rank: 'elite', body: 'frost_giant', scale: 0.85, tint: ['#cfe0ea', 0.3], abilities: ['e_sweep_round', 'e_hurl_rock', 'e_ground_slam'] }),
@@ -119,13 +119,13 @@ export const WILD_ROWS: readonly WildRow[] = [
   row('uninvited', ['seat', 'drums'], 'pack', [3, 4], { name: 'Wandering Ghost', kind: 'fighter', body: 'revenant', scale: 0.98, tint: ['#7a7a5a', 0.4], abilities: ['e_sweeping_blade', 'e_bone_cleave'], hide: 'mail' }, night),
 
   // ── Of the countries that came to be known later: salt cliffs, fen, falls, terraces, the field of drums ──
-  row('lick_goat', ['salt'], 'herd', [6, 11], { name: 'Salt Goat', kind: 'swift', body: 'goat', scale: 0.95, tint: ['#e6e2d2', 0.55], abilities: ['e_trample'] }),
+  row('lick_goat', ['salt'], 'herd', [6, 11], { name: 'Coast Goat', kind: 'swift', body: 'goat', scale: 0.95, tint: ['#e6e2d2', 0.55], abilities: ['e_trample'] }),
   row('cleft_cat', ['salt'], 'pack', [1, 2], { name: 'Cliff Lynx', kind: 'swift', body: 'gloam_stalker', scale: 0.85, tint: ['#d8d4c8', 0.6], abilities: ['e_pounce'] }),
-  row('salt_mite', ['salt'], 'swarm', [6, 9], { name: 'Salt Mite', kind: 'swarm', body: 'spiderling', scale: 0.85, tint: ['#e8e4da', 0.6], abilities: ['e_leap_at'] }),
-  row('pillar', ['salt'], 'lone', [1, 1], { name: 'Salt Golem', kind: 'brute', body: 'stone_elemental', scale: 0.62, tint: ['#ece8dc', 0.65], abilities: ['e_ground_slam', 'e_rock_toss'], hide: 'stone' }),
+  row('salt_mite', ['salt'], 'swarm', [6, 9], { name: 'Rock Mite', kind: 'swarm', body: 'spiderling', scale: 0.85, tint: ['#e8e4da', 0.6], abilities: ['e_leap_at'] }),
+  row('pillar', ['salt'], 'lone', [1, 1], { name: 'Rock Golem', kind: 'brute', body: 'stone_elemental', scale: 0.62, tint: ['#ece8dc', 0.65], abilities: ['e_ground_slam', 'e_rock_toss'], hide: 'stone' }),
   row('sheep_hawk', ['salt', 'steps', 'drums'], 'lone', [1, 1], { name: 'Giant Hawk', kind: 'swift', body: 'roc', scale: 0.55, tint: ['#8a7a5a', 0.4], abilities: ['e_dive', 'e_screech'] }),
-  row('crust_eel', ['salt'], 'ambush', [1, 2], { name: 'Salt Eel', kind: 'swift', body: 'sand_worm', scale: 0.42, tint: ['#e0d8c0', 0.55], abilities: ['e_rend', 'e_pounce'] }),
-  row('block', ['salt'], 'giant', [1, 1], { name: 'Salt Elemental', kind: 'brute', rank: 'elite', body: 'stone_golem', scale: 0.66, tint: ['#e6e2d2', 0.6], abilities: ['e_ground_slam', 'e_heavy_blow', 'e_rockfall'], hide: 'stone' }),
+  row('crust_eel', ['salt'], 'ambush', [1, 2], { name: 'Giant Eel', kind: 'swift', body: 'sand_worm', scale: 0.42, tint: ['#e0d8c0', 0.55], abilities: ['e_rend', 'e_pounce'] }),
+  row('block', ['salt'], 'giant', [1, 1], { name: 'Earth Elemental', kind: 'brute', rank: 'elite', body: 'stone_golem', scale: 0.66, tint: ['#e6e2d2', 0.6], abilities: ['e_ground_slam', 'e_heavy_blow', 'e_rockfall'], hide: 'stone' }),
   row('cured', ['salt'], 'pack', [3, 5], { name: 'Preserved Dead', kind: 'fighter', body: 'embalmed', tint: ['#d8d0b8', 0.45], abilities: ['e_heavy_blow'], hide: 'bare' }, night),
 
   row('sedge_ox', ['fen'], 'herd', [4, 7], { name: 'Marsh Ox', kind: 'brute', body: 'march_cow', scale: 1.15, tint: ['#4a5236', 0.5], abilities: ['e_trample'] }),
@@ -148,7 +148,7 @@ export const WILD_ROWS: readonly WildRow[] = [
   row('stands_in', ['steps', 'field'], 'lone', [1, 2], { name: 'Scarecrow', kind: 'fighter', body: 'hedge_strawman', scale: 1.08, tint: ['#8a4a2c', 0.35], abilities: ['e_lunge', 'e_sweep_round'], hide: 'bare' }),
   row('wall_builder', ['steps'], 'giant', [1, 1], { name: 'Stone Giant', kind: 'brute', rank: 'elite', body: 'hill_giant', scale: 0.88, tint: ['#8a7a52', 0.4], abilities: ['e_sweep_round', 'e_hurl_rock', 'e_ground_slam'] }),
 
-  row('drum_ox', ['drums'], 'herd', [4, 7], { name: 'Drum Ox', kind: 'brute', body: 'mammoth', scale: 0.7, tint: ['#6a3428', 0.5], abilities: ['e_trample', 'e_ground_slam'] }),
+  row('drum_ox', ['drums'], 'herd', [4, 7], { name: 'Plains Ox', kind: 'brute', body: 'mammoth', scale: 0.7, tint: ['#6a3428', 0.5], abilities: ['e_trample', 'e_ground_slam'] }),
   row('camp_follower', ['drums'], 'pack', [4, 6], { name: 'Camp Rat', kind: 'swift', body: 'hyena', scale: 1.15, tint: ['#5a2c24', 0.45], abilities: ['e_hamstring', 'e_rend'] }),
   row('dust_roll', ['drums'], 'lone', [1, 2], { name: 'Dust Devil', kind: 'caster', body: 'storm_elemental', scale: 0.82, tint: ['#c09a58', 0.7], abilities: ['e_spark', 'e_thunderclap'], school: 'arcane' }),
   row('beats_time', ['drums'], 'giant', [1, 1], { name: 'Giant Woodpecker', kind: 'brute', rank: 'elite', body: 'ogre_shaman', scale: 1.35, tint: ['#9a5a3c', 0.4], abilities: ['e_thunderclap', 'e_rockfall', 'e_ground_slam'] }),

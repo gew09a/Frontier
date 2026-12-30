@@ -13,12 +13,12 @@ export interface KnackDef { readonly id: string; readonly kit: KnackKit; readonl
 const knack = (kit: KnackKit, name: string, text: string, ...mods: TalentMod[]): KnackDef => ({ id: `knack_${kit}`, kit, classId: KITS[kit].classId!, name, text, mods });
 
 const ALL: readonly KnackDef[] = [
-  knack('shield', 'Rim, Then Boss', 'Cut a cast short with Shield Bash, and Shield Slam is ready at once.', proc({ on: 'interrupt', of: ['shield_bash'], chance: 1, everyMs: 1000, then: [{ t: 'cooldown', of: ['shield_slam'] }] })),
-  knack('greataxe', 'Room for the Next', 'Whoever dies by your hand gives you Hook and Haul back at once.', proc({ on: 'kill', chance: 1, everyMs: 1000, then: [{ t: 'cooldown', of: ['hook_and_haul'] }] })),
-  knack('ember', 'Be Elsewhere', 'Let go of a Meteor, and Blink is ready again.', proc({ on: 'cast', of: ['meteor'], chance: 1, everyMs: 1000, then: [{ t: 'cooldown', of: ['blink'] }] })),
-  knack('orb', 'A Wider Night', 'The Slow Moon reaches 1.5 m farther.', ability(['slow_moon'], { radius: 1.5 })),
-  knack('longbow', 'The Long Arm', 'Quick Shot and Aimed Shot carry 4 m farther.', ability(['quick_shot', 'aimed_shot'], { range: 4 })),
-  knack('crossbow', 'And Stay There', 'Whoever Through the Lot throws back limps for 3 sec.', { t: 'also', of: 'through_the_lot', effects: [{ t: 'aura', aura: 'hamstrung', on: 'target' }] }),
+  knack('shield', 'Shield Combo', 'Interrupting a cast with Shield Bash resets the cooldown of Shield Slam.', proc({ on: 'interrupt', of: ['shield_bash'], chance: 1, everyMs: 1000, then: [{ t: 'cooldown', of: ['shield_slam'] }] })),
+  knack('greataxe', 'Relentless Hook', 'Killing an enemy resets the cooldown of Axe Hook.', proc({ on: 'kill', chance: 1, everyMs: 1000, then: [{ t: 'cooldown', of: ['hook_and_haul'] }] })),
+  knack('ember', 'Quick Escape', 'Casting Meteor resets the cooldown of Blink.', proc({ on: 'cast', of: ['meteor'], chance: 1, everyMs: 1000, then: [{ t: 'cooldown', of: ['blink'] }] })),
+  knack('orb', 'Greater Orb', 'The radius of Frozen Orb is increased by 1.5 m.', ability(['slow_moon'], { radius: 1.5 })),
+  knack('longbow', 'Long Range', 'The range of Quick Shot and Aimed Shot is increased by 4 m.', ability(['quick_shot', 'aimed_shot'], { range: 4 })),
+  knack('crossbow', 'Crippling Bolt', 'Enemies knocked back by Piercing Bolt are slowed for 3 sec.', { t: 'also', of: 'through_the_lot', effects: [{ t: 'aura', aura: 'hamstrung', on: 'target' }] }),
 ];
 export const KNACKS: Readonly<Record<string, KnackDef>> = Object.fromEntries(ALL.map((k) => [k.id, k]));
 export const knackOf = (kit: KitId): KnackDef | undefined => KNACKS[`knack_${kit}`];

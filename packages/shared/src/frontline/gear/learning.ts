@@ -45,27 +45,27 @@ export const LESSON_LIST: readonly Lesson[] = [
   taught('warrior', 'shield_slam', 'shore:hamo', [of('fought', 45)], { after: 'put_down' }),
   taught('warrior', 'split_plate', 'front:smith', [of('mailed', 15)], { brings: { family: 'metal', step: 1, n: 20 } }),
   taught('warrior', 'grit', 'shore:toby', [of('old', 3)]),
-  found('warrior', 'defensive_stance', 'A drill book, in a hand nobody here can read. But somebody has drawn little men in the margin, and the last one is still standing.', [of('hall', 2)], [of('cave', 5)]),
+  found('warrior', 'defensive_stance', 'A Vhar training manual. You can\'t read the writing, but the drawings show how to hold a defensive stance.', [of('hall', 2)], [of('cave', 5)]),
   taught('warrior', 'rouse', 'front:captain', [of('horn'), of('fought', 60)], { after: 'shield_slam' }),
   taught('warrior', 'taunt', 'shore:pim', [sorts('beast', 33)]),
-  found('warrior', 'reaping_wheel', 'Cut into the haft of an axe, all the way round: one man, a great many others, and a line that goes through all of them. It only makes sense if one turns it.', [of('captain')], [of('old', 8)]),
+  found('warrior', 'reaping_wheel', 'Carvings on the haft of an axe. They show a warrior striking everybody around him in one swing.', [of('captain')], [of('old', 8)]),
 
   taught('mage', 'ember_brand', 'shore:rufus', [sorts('beast', 21)], { brings: { family: 'fibre', step: 0, n: 12 } }),
   taught('mage', 'frost_nova', 'front:widower', [of('night_out', 3)], { after: 'ember_brand' }),
-  found('mage', 'glass_ward', 'A pane of glass, wrapped in a page. The page says to stand behind it, and not to lean on it.', [of('cache'), of('cave', 3)], [of('hall', 3)]),
+  found('mage', 'glass_ward', 'A pane of enchanted glass, wrapped in a page of instructions for a protective spell.', [of('cache'), of('cave', 3)], [of('hall', 3)]),
   taught('mage', 'hush', 'shore:edwin', [of('singer', 25)]),
   taught('mage', 'rime_lance', 'shore:dorcas', [of('fought', 55)], { brings: { family: 'fibre', step: 1, n: 20 } }),
-  found('mage', 'hoarfrost', 'Scratched into stone at the very back, where it has never been warm. One has to put one\'s hand on it to read it, and then one has understood.', [of('cave', 8)], [of('great', 2)], [of('hall', 8)]),
+  found('mage', 'hoarfrost', 'Words of an old frost spell, carved into the rock at the back of the cave.', [of('cave', 8)], [of('great', 2)], [of('hall', 8)]),
   taught('mage', 'clear_mind', 'front:healer', [of('old', 4)], { brings: { family: 'fibre', step: 1, n: 24 }, after: 'rime_lance' }),
-  found('mage', 'meteor', 'A leaf out of one of their song books. The notes go down, and down, and at the end there is a hole burnt into the page.', [of('captain')], [of('hall', 7)], [of('old', 10)]),
+  found('mage', 'meteor', 'A page from a Vhar spell book. It describes how to call down a meteor.', [of('captain')], [of('hall', 7)], [of('old', 10)]),
 
   taught('ranger', 'volley', 'front:scout', [sorts('beast', 21)], { brings: { family: 'timber', step: 0, n: 30 } }),
   taught('ranger', 'poison_arrow', 'shore:agnes', [sorts('beast', 25)], { brings: { family: 'fibre', step: 0, n: 12 } }),
   taught('ranger', 'rattling_shot', 'shore:edwin', [of('singer', 20)]),
-  found('ranger', 'jaw_trap', 'It lay open in a run that all of them use, with half a boot in it. Somebody has scratched into the iron how one sets it. He has not got to the end.', [of('hound', 40)], [of('den', 3)], [of('cave', 6)]),
+  found('ranger', 'jaw_trap', 'An old jaw trap that still works. You learn how to set it.', [of('hound', 40)], [of('den', 3)], [of('cave', 6)]),
   taught('ranger', 'field_dressing', 'shore:toby', [of('old', 4)]),
-  found('ranger', 'mark_prey', 'A hide with chalk on it. Somebody has marked every place where it went in, and every place where it did not, and drawn a ring round the one that counted.', [of('captain')], [of('picket', 5)], [of('old', 9)]),
-  found('ranger', 'smoke_pot', 'A pot, a lid, and a list of what goes in. At the bottom, in another hand: and then be somewhere else.', [of('hall', 5)], [of('wide_gate', 2)], [of('cave', 10)]),
+  found('ranger', 'mark_prey', 'A drawing of an animal with all of its weak spots marked.', [of('captain')], [of('picket', 5)], [of('old', 9)]),
+  found('ranger', 'smoke_pot', 'A pot and a recipe for thick smoke.', [of('hall', 5)], [of('wide_gate', 2)], [of('cave', 10)]),
 ];
 export const lessonsFor = (c: ClassId): readonly Lesson[] => LESSON_LIST.filter((l) => l.classId === c);
 export const lessonOf = (abil: string): Lesson | undefined => LESSON_LIST.find((l) => l.abil === abil);
@@ -89,8 +89,8 @@ export const foundNow = (c: ClassId, learned: readonly string[], d: DidLog): rea
 
 /** One of a way, in words. */
 const WORDS: Readonly<Partial<Record<Ask['what'], readonly [one: string, many: string]>>> = {
-  captain: ['On whoever commands one of their places', 'On those who command their places'], hall: ['In a hall', 'In the halls'], cave: ['In a cave', 'In the caves'], old: ['On an old beast', 'On the old beasts'], great: ['On a great one', 'On the great ones'],
-  cache: ['In an ancient cache', 'In ancient caches'], den: ['In a den', 'In dens'], picket: ['At one of their pickets', 'At their pickets'], wide_gate: ['Behind a gate of theirs that stands wide open', 'Behind gates of theirs that stand wide open'], hound: ['Where their dogs run', 'Where their dogs run'],
+  captain: ['From a Vhar captain', 'From Vhar captains'], hall: ['In a Vhar hall', 'In Vhar halls'], cave: ['In a cave', 'In caves'], old: ['From an old beast', 'From old beasts'], great: ['From a world boss', 'From world bosses'],
+  cache: ['In an ancient cache', 'In ancient caches'], den: ['In a beast den', 'In beast dens'], picket: ['At a Vhar checkpoint', 'At Vhar checkpoints'], wide_gate: ['At a fully open war gate', 'At fully open war gates'], hound: ['From Vhar hounds', 'From Vhar hounds'],
 };
 export const askWords = (a: Ask): string => { const w = WORDS[a.what] ?? [a.what, a.what]; return a.n > 1 ? `${w[1]} (${a.n})` : w[0]; };
 /** Where it is to be had: "In the halls (3), or in the caves (7)". */
