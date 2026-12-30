@@ -11,7 +11,7 @@ One row for each kind in `packages/client/src/render/env/kit/grown/table.ts`: it
 | Kind | Models | What is done to them |
 |---|---|---|
 | `mossoak`, `oak` | four grown oaks and an old one | Exactly as high as ours. A tree is stretched by a fifth at most and made smaller by a third at most; what is beyond that stays ours. The trunk is made as broad as our collider, by less and less up to the crown |
-| `beech`, `spruce`, `birch` | three each | The same |
+| `beech`, `spruce`, `birch` | three each | The same. Spruce, fir and larch lose the branches below six metres (`bare`): ours have none there, and a wood one sees through must not become a wall |
 | `larch`, `fir`, `fieldelm`, `poplar`, `seapine` | one each | The same |
 | `willow`, `snag`, `hawthorn`, `appletree` | two each | The same |
 | `stump` | four oak stumps | As broad as ours, and as high as ours looks (up to 1.1 m), with more bark, not with longer bark |

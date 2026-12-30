@@ -63,6 +63,9 @@ describe('a model made to fit', () => {
     // Six metres out at five metres' height: moved by a hand's breadth or two, never by a metre.
     const c = post(0.54, 24); c.position.set([6, 5, 0], 0); expect(bake('beech', model({ high: 24, girth: 0.54 }), c, { row: g, look: 0 }).getAttribute('position').getX(0) / k).toBeLessThan(6.35);
   });
+  it('no conifer has branches where one looks and fights', () => {
+    for (const k of ['spruce', 'fir', 'larch'] as const) { const c = post(0.5, 27), n = c.leaf.length, at = (y: number): number[] => [0, y, 0, 4, y, 0, 4, y + 1.5, 0]; c.position.set(at(1), (n - 3) * 3); const low = bake(k, model({ high: 27, girth: 0.5 }), c, { row: rowOf(k)!, look: 0 }), wood = c.index.length - 3; c.position.set(at(12), (n - 3) * 3); const high = bake(k, model({ high: 27, girth: 0.5 }), c, { row: rowOf(k)!, look: 0 }); expect(low.index!.count, k).toBe(wood); expect(high.index!.count, k).toBe(wood + 3); }
+  });
   it('goes into the same batch as ours, bark and leaves in one draw', () => {
     const mine = finish(shape('mossoak', 0, 0)), g = bake('mossoak', model(), post(0.62, 16.7), { row: rowOf('mossoak')!, look: 1 });
     expect(Object.keys(g.attributes).sort()).toEqual(Object.keys(mine.attributes).sort()); for (const k of Object.keys(g.attributes)) { const a = g.getAttribute(k) as THREE.BufferAttribute, b = mine.getAttribute(k) as THREE.BufferAttribute; expect([k, a.itemSize, a.normalized, a.array.constructor.name]).toEqual([k, b.itemSize, b.normalized, b.array.constructor.name]); }

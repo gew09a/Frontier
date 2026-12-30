@@ -39,6 +39,9 @@ export function bake(kind: string, m: LandModel, c: LandCorners, { row, look, si
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('aEdge', new THREE.BufferAttribute(edge, 4)); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   geo.setAttribute('aFx', new THREE.BufferAttribute(fx, 3)); geo.setAttribute('aTex', new THREE.BufferAttribute(tex, 3)); geo.setAttribute('aTexN', new THREE.BufferAttribute(layer, 4));
-  geo.setIndex(new THREE.BufferAttribute(new Uint16Array(c.index), 1)); geo.computeBoundingSphere();
+  // A cluster goes as a whole, by its middle: so every shape of the tree ends at the same height.
+  const low = ours && row.bare ? row.bare : 0, hangs = (t: number): boolean => c.leaf[c.index[t]!] === 1 && pos[c.index[t]! * 3 + 1]! + pos[c.index[t + 1]! * 3 + 1]! + pos[c.index[t + 2]! * 3 + 1]! < low * 3;
+  let index = new Uint16Array(c.index); if (low) { let n_ = 0; for (let t = 0; t < index.length; t += 3) if (!hangs(t)) { index.copyWithin(n_, t, t + 3); n_ += 3; } index = index.slice(0, n_); }
+  geo.setIndex(new THREE.BufferAttribute(index, 1)); geo.computeBoundingSphere();
   return geo;
 }

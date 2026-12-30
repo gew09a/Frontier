@@ -24,6 +24,8 @@ export interface GrownRow {
   tall?: number;
   /** So many metres of the model, from the ground up, go along with a slope, and the rest stays upright. 0: all of it leans, as a rock does. */
   foot: number;
+  /** Leaves that hang lower than this, metres at size 1, are left out. Branches down to the ground make a wall of a wood in which one sees forty metres far today, and whoever fights there has to see. */
+  bare?: number;
   /** Up to which distance its finest shape is shown and from which one its plainest, as shares of the distance at which ours change. */
   near?: number; mid?: number;
   /** How far the tips of its leaves go in the wind, metres. */
@@ -42,8 +44,8 @@ export const GROWN: Readonly<Partial<Record<ScatterKind | DressKind, GrownRow>>>
   oak: tree([...each(OLD, {}, { main: '#98a552' }, { main: '#728f48' }), ...each(OAKS, {})]),
   // One in six has begun to turn, as ours do.
   beech: tree([...each(BEECHES, {}, { main: '#7a9a4a' }), look('beech_grown_a', 23.5, { main: '#b08a3e' })]),
-  spruce: tree(each(SPRUCES, {}, { main: '#668c60' }), { wind: 0.2 }),
-  larch: tree([look('larch_grown_a', 25), look('larch_grown_a', 25, { main: '#b0ac58' })], { wind: 0.24 }), fir: tree([look('fir_grown_a', 26), look('fir_grown_a', 26, { main: '#5c8462' })], { wind: 0.2 }),
+  spruce: tree(each(SPRUCES, {}, { main: '#668c60' }), { wind: 0.2, bare: 6 }),
+  larch: tree([look('larch_grown_a', 25), look('larch_grown_a', 25, { main: '#b0ac58' })], { wind: 0.24, bare: 6 }), fir: tree([look('fir_grown_a', 26), look('fir_grown_a', 26, { main: '#5c8462' })], { wind: 0.2, bare: 6 }),
   birch: tree(each(BIRCHES, {}, { main: '#b0a850' })), willow: tree([look('willow_grown_a', 13.4), look('willow_grown_b', 12.2)], { wind: 0.5 }),
   fieldelm: tree([look('elm_grown_a', 22.2), look('elm_grown_a', 22.2, { main: '#869c50' })], { size: [0.6, 1.2] }), poplar: tree([look('poplar_grown_a', 19.3), look('poplar_grown_a', 19.3, { main: '#98a94e' })]),
   seapine: tree([look('sea_pine_a', 13.6), look('sea_pine_a', 13.6, { main: '#647f4e' })], { size: [0.6, 1.2], wind: 0.24 }), snag: tree([look('dead_tree_a', 14.3), look('dead_tree_b', 12.5)], { wind: 0.05 }),
