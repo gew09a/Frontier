@@ -44,8 +44,12 @@ export function cornersOf(piece: string, level: number): Corners {
 }
 export const trackOf = (c: ArtClip): Track => readTrack(here.get(c.file)!, c.at, c);
 
-/** Potato looks at people who are fifty points high. */
-const PAGE = PLAIN ? 256 : 1024;
+/**
+ * Points of a page. On most screens somebody is two hundred points high, five hundred at the closest: then half of what was painted is as sharp as
+ * all of it, and four times as many shirts fit into the same memory. Potato looks at people who are fifty points high. `&page=1024` to compare.
+ */
+const wanted = typeof location === 'undefined' ? 0 : Number(new URLSearchParams(location.search).get('page')), fine = typeof screen !== 'undefined' && screen.height * (globalThis.devicePixelRatio || 1) >= 1400;
+const PAGE = wanted >= 256 && wanted <= 1024 ? wanted : PLAIN ? 256 : fine ? 1024 : 512;
 export const pages = (): Book => (book ??= createBook(PAGE, PLAIN ? 1 : 4));
 /** Its pictures, into the book. */
 export async function skinReady(id: string): Promise<void> {

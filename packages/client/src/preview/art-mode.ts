@@ -6,7 +6,7 @@ import { taste } from '../render/materials/modelled.ts';
 import { createCharacterView, type FrontierCharacter } from '../render/characters/view.ts';
 import { definitionFor } from '../render/characters/registry.ts';
 import { GUARD_OUTFIT, MAN, modelled, ROLES, type Role } from '../render/models/cast.ts';
-import { dress } from '../render/models/dress.ts';
+import { dress, dressed } from '../render/models/dress.ts';
 import { loadArt, pages } from '../render/models/store.ts';
 import { scaleOf, simulate } from './simulate.ts';
 
@@ -31,6 +31,8 @@ async function someone(who: string, anim: string, t: number): Promise<FrontierCh
     v = createCharacterView(def, desc);
   }
   simulate(v, name, anim, t);
+  // ?level=1: the simpler bodies, however near one looks at them.
+  const level = Number(new URLSearchParams(location.search).get('level') ?? 0); if (kind === 'm' && level) { const p = PARTS[name]!, d = dressed(p.worn); if (d) v.object.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry = d.levels[Math.min(level, d.levels.length - 1)]!; }); }
   return v;
 }
 const deg = Math.PI / 180;

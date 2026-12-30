@@ -26,7 +26,7 @@ export function createShelf(): { take(size: number): Tile; readonly layers: numb
   };
 }
 
-const START = 6, MORE = 4;
+const START = 6, MORE = 2;
 export interface Book {
   /** Where this skin is. It is not there yet: `ready` says when. `size`: of its colours, points. */
   add(id: string, size: number, base: Blob, maps: Blob | null, glow: boolean): Tile;

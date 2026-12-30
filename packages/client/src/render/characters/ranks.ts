@@ -47,6 +47,8 @@ export interface Ranks {
 const THIN_M = [0, 0.055, 0.13] as const;
 /** The third band begins so many times as far off as the second. */
 const THIRD = 1.9;
+/** Bodies made by hand have four times the triangles close by, and simpler ones that somebody has drawn: for them both bands begin sooner. */
+const MADE = [0.42, 1] as const;
 /** So many bodies at most are drawn as they were made; in a throng of more the nearest are. */
 const FINE = 60;
 /** Whoever changes the band has to be this much on the other side: nobody flickers between two. */
@@ -126,9 +128,11 @@ class Regiment {
   readonly bones: Muster; readonly members: Member[] = []; private readonly free: number[] = []; private next = 0;
   /** From near to far: body, ink, shadow. */
   readonly bands: (readonly [body: Rank, ink: Rank, shade: Rank])[] = [];
+  /** Where the second and the third band begin, as shares of `nearM`. */
+  readonly finer: number; readonly middle: number;
   private readonly geometry: THREE.BufferGeometry; private readonly host: THREE.Group; private readonly made: ReadyMade | null;
   /** The simpler bodies are made with the first of a kind, as he is himself: that happens beforehand (game/larder.ts), and nobody has to wait for it later. */
-  constructor(geometry: THREE.BufferGeometry, bones: number, host: THREE.Group, made: ReadyMade | null) { this.geometry = geometry; this.host = host; this.made = made; this.bones = new Muster(bones); if (!made) for (const cell of THIN_M) if (cell) thinned(geometry, cell); }
+  constructor(geometry: THREE.BufferGeometry, bones: number, host: THREE.Group, made: ReadyMade | null) { this.geometry = geometry; this.host = host; this.made = made; this.finer = made ? MADE[0] : 1; this.middle = made ? MADE[1] : THIRD; this.bones = new Muster(bones); if (!made) for (const cell of THIN_M) if (cell) thinned(geometry, cell); }
   band(n: 0 | 1 | 2): readonly [Rank, Rank, Rank] {
     let b = this.bands[n]; if (b) return b;
     const { made } = this, m = made ? { ...materials(), ...made.paints.ranks } : materials(), geometry = made ? made.levels[Math.min(n, made.levels.length - 1)]! : n ? thinned(this.geometry, THIN_M[n]) : this.geometry, send = (gl: THREE.WebGLRenderer): void => { made?.deliver(gl); this.bones.send(gl as unknown as Card); };
@@ -168,6 +172,7 @@ export function createRanks(): Ranks {
       let fine = 0; nearM *= narrow;
       stats.drawn = stats.far = stats.regiments = 0;
       for (const r of all.values()) {
+        const fineM = nearM * r.finer, midM = nearM * r.middle;
         for (const b of r.bands) if (b) for (const q of b) { q.n = 0; q.nearest = Infinity; }
         for (const m of r.members) {
           const { at } = m;
@@ -177,7 +182,7 @@ export function createRanks(): Ranks {
           ball.center.set(x, y + m.middle, z); ball.radius = m.reach;
           const seen = frustum.intersectsSphere(ball);
           if (!seen && !m.shade) continue;
-          const first = m.band > 0 ? nearM - SLACK_M : nearM, second = (m.band > 1 ? nearM - SLACK_M : nearM) * THIRD; m.band = d2 > second * second ? 2 : d2 > first * first ? 1 : 0;
+          const first = m.band > 0 ? fineM - SLACK_M : fineM, second = m.band > 1 ? midM - SLACK_M : midM; m.band = d2 > second * second ? 2 : d2 > first * first ? 1 : 0;
           if (m.bones.dirty || !m.sent) { r.bones.write(m); m.bones.dirty = false; m.sent = true; }
           const [body, line, shade] = r.band(m.band);
           if (seen) {

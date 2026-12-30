@@ -90,13 +90,53 @@ export const moved = (b: Bones, name: string, at: readonly ([number, number, num
 /** Metres between the joints of two, at most. */
 export const farthest = (b: Bones, at: readonly ([number, number, number] | null)[]): number => Math.max(0, ...at.map((p, i) => (p ? Math.hypot(p[0] - b.bones[i]!.at[0], p[1] - b.bones[i]!.at[1], p[2] - b.bones[i]!.at[2]) : 0)));
 
-/** The same with about `share` of its triangles. `open`: its edges may be simplified, too, which shows only from afar. */
-export async function thinner(c: Corners, share: number, open: boolean): Promise<Corners> {
+/** How far beneath another layer something may lie and still count as covered by it, metres. */
+const UNDER_M = 0.045;
+/**
+ * Without what lies under another layer of the same piece: rings under a tabard. Close up nobody sees it, and further off, where both layers have
+ * become coarse, the lower one would come through the upper one in blots. Only where both hang on the same bone, so that no step uncovers it.
+ */
+export function peeled(c: Corners): Corners {
+  const T = facesOf(c), keep = T.filter((t) => !covered(t, T));
+  return keep.length === T.length ? c : only(c, keep.flatMap((t) => t.v));
+}
+/** Share of a region of the body that lies under this piece, 0..1. */
+export function share(piece: Corners, region: Corners): number {
+  const over = facesOf(piece).map((t) => ({ ...t, bone: -1 })), T = facesOf(region).map((t) => ({ ...t, bone: -1 })); let all = 0, under = 0;
+  for (const t of T) { all += t.area; if (covered(t, over)) under += t.area; }
+  return all > 0 ? under / all : 0;
+}
+type Vec = readonly [number, number, number];
+interface Face { v: Vec; p: Vec; q: Vec; r: Vec; e: Vec; f: Vec; n: Vec; mid: Vec; reach: number; bone: number; area: number }
+function facesOf(c: Corners): Face[] {
+  const P = c.position, main = (v: number): number => { let k = 0; for (let q = 1; q < 4; q++) if (c.weight[v * 4 + q]! > c.weight[v * 4 + k]!) k = q; return c.bone[v * 4 + k]!; }, at = (v: number): Vec => [P[v * 3]!, P[v * 3 + 1]!, P[v * 3 + 2]!], gap = (a: Vec, b: Vec): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  return Array.from({ length: c.index.length / 3 }, (_, t) => {
+    const v: Vec = [c.index[t * 3]!, c.index[t * 3 + 1]!, c.index[t * 3 + 2]!], p = at(v[0]), q = at(v[1]), r = at(v[2]), e: Vec = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], f: Vec = [r[0] - p[0], r[1] - p[1], r[2] - p[2]], n: Vec = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = Math.hypot(...n) || 1, mid: Vec = [(p[0] + q[0] + r[0]) / 3, (p[1] + q[1] + r[1]) / 3, (p[2] + q[2] + r[2]) / 3];
+    return { v, p, q, r, e, f, n: [n[0] / l, n[1] / l, n[2] / l], mid, reach: Math.max(gap(p, mid), gap(q, mid), gap(r, mid)), bone: main(v[0]), area: l / 2 };
+  });
+}
+/** Seen from its middle and from near its corners there is something close above it that hangs on the same bone. */
+const covered = (t: Face, by: readonly Face[]): boolean => above(t.mid, t, by) && [t.p, t.q, t.r].every((p) => above([p[0] * 0.94 + t.mid[0] * 0.06, p[1] * 0.94 + t.mid[1] * 0.06, p[2] * 0.94 + t.mid[2] * 0.06], t, by));
+const above = (o: Vec, own: Face, by: readonly Face[]): boolean => by.some((t) => {
+  const { n } = own; if (t === own || t.bone !== own.bone || t.n[0] * n[0] + t.n[1] * n[1] + t.n[2] * n[2] < 0.35 || Math.hypot(t.mid[0] - o[0], t.mid[1] - o[1], t.mid[2] - o[2]) > t.reach + UNDER_M) return false;
+  const h: Vec = [n[1] * t.f[2] - n[2] * t.f[1], n[2] * t.f[0] - n[0] * t.f[2], n[0] * t.f[1] - n[1] * t.f[0]], a = t.e[0] * h[0] + t.e[1] * h[1] + t.e[2] * h[2]; if (Math.abs(a) < 1e-12) return false;
+  const s: Vec = [o[0] - t.p[0], o[1] - t.p[1], o[2] - t.p[2]], u = (s[0] * h[0] + s[1] * h[1] + s[2] * h[2]) / a, x: Vec = [s[1] * t.e[2] - s[2] * t.e[1], s[2] * t.e[0] - s[0] * t.e[2], s[0] * t.e[1] - s[1] * t.e[0]], w = (n[0] * x[0] + n[1] * x[1] + n[2] * x[2]) / a, far = (t.f[0] * x[0] + t.f[1] * x[1] + t.f[2] * x[2]) / a;
+  return u >= -0.01 && w >= -0.01 && u + w <= 1.01 && far > 0.0004 && far < UNDER_M;
+});
+
+/** The same with about `share` of its triangles. `far`: looked at from so far off that seams and small things may go, too. */
+export async function thinner(c: Corners, share: number, far: boolean): Promise<Corners> {
   await MeshoptSimplifier.ready;
-  const n = c.uv.length / 2, more = new Float32Array(n * 5);
+  const n = c.uv.length / 2, more = new Float32Array(n * 5), under = peeled(c);
+  const m = under.uv.length / 2; if (m !== n) return thinner(under, Math.min(1, (share * c.index.length) / under.index.length), far);
   for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) more[i * 5 + k] = c.normal[i * 4 + k]! / 127; more[i * 5 + 3] = c.uv[i * 2]! / 65535; more[i * 5 + 4] = c.uv[i * 2 + 1]! / 65535; }
-  const want = Math.max(12, Math.round((c.index.length / 3) * share)) * 3, [index] = MeshoptSimplifier.simplifyWithAttributes(Uint32Array.from(c.index), c.position, 3, more, 5, [0.3, 0.3, 0.3, 0.6, 0.6], null, want, open ? 0.12 : 0.03, open ? [] : ['LockBorder']);
-  const now = new Int32Array(n).fill(-1), keep: number[] = []; for (const i of index) if (now[i]! < 0) { now[i] = keep.length; keep.push(i); }
+  const want = Math.max(12, Math.round((c.index.length / 3) * share)) * 3, all = Uint32Array.from(c.index), W = far ? [0.1, 0.1, 0.1, 0.5, 0.5] : [0.25, 0.25, 0.25, 1, 1];
+  // In metres, so that a buckle does not lose more than a coat.
+  return only(c, MeshoptSimplifier.simplifyWithAttributes(all, c.position, 3, more, 5, W, null, want, far ? 0.03 : 0.007, far ? ['ErrorAbsolute', 'Prune'] : ['ErrorAbsolute', 'LockBorder'])[0]);
+}
+/** These triangles, and of the corners only those they need. */
+function only(c: Corners, index: ArrayLike<number>): Corners {
+  const now = new Map<number, number>(), keep: number[] = []; for (let i = 0; i < index.length; i++) if (!now.has(index[i]!)) { now.set(index[i]!, keep.length); keep.push(index[i]!); }
   const pick = <T extends Float32Array | Int8Array | Uint8Array | Uint16Array>(a: T, by: number): T => { const o = new (a.constructor as new (n: number) => T)(keep.length * by); keep.forEach((i, k) => { for (let q = 0; q < by; q++) o[k * by + q] = a[i * by + q]!; }); return o; };
-  return { position: pick(c.position, 3), normal: pick(c.normal, 4), tangent: pick(c.tangent, 4), smooth: pick(c.smooth, 4), uv: pick(c.uv, 2), bone: pick(c.bone, 4), weight: pick(c.weight, 4), index: Uint16Array.from(index, (i) => now[i]!) };
+  return { position: pick(c.position, 3), normal: pick(c.normal, 4), tangent: pick(c.tangent, 4), smooth: pick(c.smooth, 4), uv: pick(c.uv, 2), bone: pick(c.bone, 4), weight: pick(c.weight, 4), index: Uint16Array.from(index, (i) => now.get(i)!) };
 }

@@ -17,9 +17,9 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { ART_VERSION, writeCorners, writeTrack, type ArtIndex, type Level, type Piece, type Skin } from '../../packages/client/src/render/models/format.ts';
+import { ART_VERSION, writeCorners, writeTrack, type ArtIndex, type Corners, type Level, type Piece, type Skin } from '../../packages/client/src/render/models/format.ts';
 import { clipsOf } from './clips.ts';
-import { farthest, jointsOf, moved, readMesh, readSkeleton, thinner, type Bones } from './meshes.ts';
+import { farthest, jointsOf, moved, readMesh, readSkeleton, share, thinner, type Bones } from './meshes.ts';
 import { openGlb, type Glb } from './glb.ts';
 import { readManifest, type Entry } from './manifest.ts';
 
@@ -36,6 +36,8 @@ const put = (name: string, end: string, b: Uint8Array): string => { const f = `$
 // Bones. Whoever is built like a person hangs on the one skeleton of people.
 const roles = (JSON.parse(readFileSync(join(art, 'skeleton', 'bones.json'), 'utf8')) as { roles: Record<string, string | null> }).roles, bones: Record<string, Bones> = {};
 const bonesOf = (name = 'human'): Bones => (bones[name] ??= readSkeleton(openGlb(join(art, 'skeleton', name === 'human' ? 'skeleton.glb' : `${name}.glb`)), name, name === 'human' ? roles : null));
+/** So much of a region under a piece, and nothing of it is worth drawing. */
+const HIDDEN = 0.75;
 /** Two joints further apart than this belong to different builds. */
 const SAME_M = 0.002;
 /** A woman or a dwarf has the same bones in other places. Whoever has them where this file has them, or a new one, called after the body. */
@@ -72,6 +74,7 @@ function skinOf(glb: Glb, file: string, e: Entry): string {
 
 // Models, bundled by what is always wanted together: a body, a set of armour, a creature. Heads and hair one by one.
 const bundles = new Map<string, { parts: Uint8Array[]; at: number; levels: Level[]; pieces: Piece[] }>();
+const regions = new Map<string, Corners>();
 const rank = (e: Entry): number => (e.kind === 'body' ? 0 : 1);
 for (const e of [...ready].sort((a, b) => rank(a) - rank(b))) {
   if (e.kind === 'animation') continue;
@@ -85,9 +88,16 @@ for (const e of [...ready].sort((a, b) => rank(a) - rank(b))) {
     const piece: Piece = { kind: e.kind, skeleton, file: '', levels: [], hides: [...e.hides, ...e.hidesAlso], ...(e.region ? { region: e.region } : {}), ...(e.slot ? { slot: e.slot } : {}), ...(e.fits.length ? { fits: e.fits } : {}), ...(e.body ? { body: e.body } : {}), ...(grip ? { grip } : {}) };
     // Two centimetres up inside it nobody sees where the hair ends.
     if (e.slot === 'head' && e.hidesAlso.length) { let y = Infinity; const at = levels[0]!.mesh.position; for (let i = 1; i < at.length; i += 3) y = Math.min(y, at[i]!); piece.brim = Number((y + 0.02).toFixed(3)); }
+    if (e.kind === 'body') regions.set(e.id, levels[0]!.mesh);
     for (const { mesh, skin } of levels) { const bytes = writeCorners(mesh); piece.levels.push({ at: to.at, verts: mesh.uv.length / 2, tris: mesh.index.length / 3, skin }); to.parts.push(bytes); to.at += bytes.length; }
     to.pieces.push(piece); index.pieces[e.id] = piece;
   } catch (err) { refused.push(`${e.id}: ${(err as Error).message}`); }
+}
+// A piece that lies over a whole region and does not say so: then both would be drawn, one inside the other.
+for (const e of ready) {
+  const p = index.pieces[e.id]; if (e.kind !== 'armor' || !p) continue;
+  const own = readMesh(openGlb(join(art, e.files[0]!)), bonesOf(), undefined, () => {});
+  for (const [id, mesh] of regions) { const r = index.pieces[id]!; if (!r.region || r.region === 'head' || p.hides.includes(r.region) || r.skeleton !== p.skeleton) continue; const s = share(own, mesh); if (s > HIDDEN) { p.hides.push(r.region); notes.push(`${e.id} lies over ${Math.round(s * 100)} % of ${r.region} and does not hide it; it is hidden here`); } }
 }
 for (const [name, b] of bundles) { const file = put(name, 'pack', gzipSync(Buffer.concat(b.parts), { level: 9 })); for (const p of b.pieces) p.file = file; }
 
