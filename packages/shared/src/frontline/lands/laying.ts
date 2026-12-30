@@ -1,11 +1,12 @@
 import { LAID, LAID_LANDS, LAID_NARROWS, LAID_PICKETS, LAID_SPOTS, LAID_WAYS, type LaidWay } from '../laid.ts';
 import type { PlaceKind } from '../places/types.ts';
-import { nodeId, type Good, type LandDef, type LandId, type NarrowDef, type NodeDef, type NodeId, type PicketDef, type PlotDef, type Spot, type WayDef, type WildDef } from '../types.ts';
+import { nodeId, type Good, type LandDef, type LandId, type NarrowDef, type NodeDef, type NodeId, type PicketDef, type PlotDef, type PlotKind, type Spot, type WayDef, type WildDef } from '../types.ts';
 
 /** From the map (laid.ts, made together with the lands) to the list of one land: where things are, which roads there are and which of them leave the land comes from there; what they are called and what they give is said in the list. */
 const spot = ([x, z, yaw]: readonly [number, number, number]): Spot => ({ x, z, yaw });
 /** `mark`: a kind of the building kit (realm/wonders/kinds.ts), `giant` or `portal`. */
-export interface Said { name: string; blurb: string; ring: NodeDef['ring']; good: Good; mark: string; /** What stood there before us (places/), and who commands it (foes.ts). */ place?: PlaceKind; lord?: string }
+export interface Said { name: string; blurb: string; ring: NodeDef['ring']; good: Good; mark: string; /** What stood there before us (places/), and who commands it (foes.ts). */ place?: PlaceKind; lord?: string;
+  /** What stands somewhere else than the map has put it, because a road runs there by now. */ moved?: Readonly<Partial<Record<'yard' | PlotKind, readonly [x: number, z: number, yaw: number]>>> }
 /** Off the roads: its name, what it is, and the number of the node it lies near. `yaw`: which way it looks. `spot`: where it is and how much room it has; left out: where the map has made room for something of that name (and there the mouth of a cave knows which way it looks). */
 export type WildSaid = readonly [at: string, kind: WildDef['kind'], near: number, yaw?: number, spot?: readonly [x: number, z: number, r: number]];
 /** Which number a place on the map has, and in which land. */
@@ -27,8 +28,8 @@ export function land(s: LandSaid, seedOf: (n: number) => string = (n) => nodeId(
     nodes: s.nodes.map((q, n): NodeDef => {
       const l = LAID[places[n]!];
       return {
-        id: nodeId(s.id, n), seed: seedOf(n), name: q.name, blurb: q.blurb, x: l.x, z: l.z, r: l.r, ring: q.ring, good: q.good, ...(q.place ? { place: q.place } : {}), ...(q.lord ? { lord: q.lord } : {}), banner: spot(l.banner), captain: spot(l.captain), yard: spot(l.yard), ground: l.ground,
-        camps: l.camps.map(([x, z, a, r]) => ({ x, z, yaw: a, r })), plots: l.plots.map(([k, x, z, a, w, d]): PlotDef => ({ kind: k, x, z, yaw: a, w, d })), landmark: { kind: q.mark, ...spot(l.mark) },
+        id: nodeId(s.id, n), seed: seedOf(n), name: q.name, blurb: q.blurb, x: l.x, z: l.z, r: l.r, ring: q.ring, good: q.good, ...(q.place ? { place: q.place } : {}), ...(q.lord ? { lord: q.lord } : {}), banner: spot(l.banner), captain: spot(l.captain), yard: spot(q.moved?.yard ?? l.yard), ground: l.ground,
+        camps: l.camps.map(([x, z, a, r]) => ({ x, z, yaw: a, r })), plots: l.plots.map(([k, x, z, a, w, d]): PlotDef => ({ kind: k, ...spot(q.moved?.[k] ?? [x, z, a]), w, d })), landmark: { kind: q.mark, ...spot(l.mark) },
       };
     }),
     ways: out.filter(home).map(way), gates: out.filter((w) => !home(w)).map(way),

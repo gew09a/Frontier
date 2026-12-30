@@ -6,6 +6,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { biomeAt, contHeight, contRoadDistance, contRoads, contSlope, hashString, regionAt, waterAt } from '../../packages/shared/src/index.ts';
 import { bordersOf, COUNTERS, FRONT_CAVES, frontCell, FRONT_MATERIALS, FRONT_PLAN, HALLS, HAUNTS, homeNow, LAND_GOODS, settleFrontline } from '../../packages/shared/src/frontline/index.ts';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
+import { onFoot } from '../../packages/server/test/frontFeet.ts';
 
 type Row = readonly [n: number, x: number, z: number, yaw: number];
 const FILE = new URL('../../packages/shared/src/frontline/gear/spots.ts', import.meta.url);
@@ -13,14 +14,10 @@ const old = existsSync(FILE) ? ((await import(FILE.href)) as { FRONT_SPOTS: Read
 installRealLand(); settleFrontline();
 const luck = (...k: (string | number)[]): number => (hashString(k.join(' ')) % 100_003) / 100_003, tenth = (n: number): number => Math.round(n * 10) / 10;
 const roads = contRoads().flatMap((r) => r.points.map((p) => ({ x: p.x, z: p.z })));
-/** So far beyond the outermost roads the land is looked at: to the foot of the mountains. Everywhere one gets on foot from the portal: squares of five metres, never too steep, never through deep water. What lies on an island in the rock is of no use to anybody. */
-const ROUND_M = 1900, STEP_M = 5, all0 = { minX: Math.min(...roads.map((p) => p.x)) - ROUND_M, minZ: Math.min(...roads.map((p) => p.z)) - ROUND_M }, W = Math.ceil((Math.max(...roads.map((p) => p.x)) + ROUND_M - all0.minX) / STEP_M), H = Math.ceil((Math.max(...roads.map((p) => p.z)) + ROUND_M - all0.minZ) / STEP_M), foot = new Uint8Array(W * H);
-{
-  const at = (i: number): [number, number] => [all0.minX + (i % W) * STEP_M, all0.minZ + Math.floor(i / W) * STEP_M], cell = (x: number, z: number): number => Math.round((x - all0.minX) / STEP_M) + W * Math.round((z - all0.minZ) / STEP_M), high = new Float32Array(W * H).fill(NaN), h = (i: number): number => (Number.isNaN(high[i]!) ? high[i] = contHeight(...at(i)) : high[i]!);
-  const q = [cell(FRONT_PLAN.start.x, FRONT_PLAN.start.z)]; foot[q[0]!] = 1;
-  while (q.length) { const i = q.pop()!, c = i % W, r = Math.floor(i / W); for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) { const u = c + dc, v = r + dr, j = v * W + u; if (u < 1 || v < 1 || u >= W - 1 || v >= H - 1 || foot[j] || h(j) - h(i) > 0.62 * STEP_M || (waterAt(...at(j))?.depth ?? 0) > 1) continue; foot[j] = 1; q.push(j); } }
-}
-const reach = (x: number, z: number): boolean => foot[Math.round((x - all0.minX) / STEP_M) + W * Math.round((z - all0.minZ) / STEP_M)] === 1;
+/** So far beyond the outermost roads the land is looked at: to the foot of the mountains. */
+const ROUND_M = 1900;
+/** Everywhere one gets on foot from the portal. What lies on a ledge in the rock is of no use to anybody. */
+const reach = onFoot({ height: contHeight, water: waterAt }).reached;
 // Nothing behind the portal: the camp's wall stands between it and whoever is sent for his first iron, and the arrow would lead him into that wall.
 const places = [{ x: FRONT_PLAN.portal.x, z: FRONT_PLAN.portal.z, r: 75 }, ...FRONT_PLAN.nodes.map((n) => ({ x: n.x, z: n.z, r: n.r + 8 })), ...FRONT_PLAN.nodes.flatMap((n) => [...n.camps.map((c) => ({ x: c.x, z: c.z, r: c.r + 4 })), { x: n.yard.x, z: n.yard.z, r: 18 }]), { ...FRONT_PLAN.portal, r: 24 },
   // Nor among the tents of whoever is at work there, in a den, before the door of a hall or in the mouth of a cave.
@@ -32,8 +29,8 @@ const line = bordersOf(FRONT_PLAN).flatMap((b) => b.stretches.flatMap((q) => q.p
 /** Round the camp nobody is sent to the edge of a cliff or under it: he walks straight at what he sees. */
 const NEAR_M = 560, plain = (x: number, z: number): boolean => {
   const { x: hx, z: hz } = FRONT_PLAN.portal, d = Math.hypot(hx - x, hz - z); if (d > NEAR_M) return true;
-  for (let a = 0; a < 8; a++) for (const r of [7, 14]) if (contSlope(x + Math.sin(a * 0.785) * r, z + Math.cos(a * 0.785) * r, 3) > 0.7) return false;
-  for (let k = 6; k < Math.min(110, d - 80); k += 6) { const u = x + ((hx - x) * k) / d, v = z + ((hz - z) * k) / d; if (contSlope(u, v, 3) > 0.7 || (waterAt(u, v)?.depth ?? 0) > 1.6) return false; }
+  for (let a = 0; a < 8; a++) for (const r of [7, 14, 22]) if (contSlope(x + Math.sin(a * 0.785) * r, z + Math.cos(a * 0.785) * r, 3) > 0.7) return false;
+  for (let k = 6; k < Math.min(200, d - 80); k += 6) { const u = x + ((hx - x) * k) / d, v = z + ((hz - z) * k) / d; if (contSlope(u, v, 3) > 0.7 || (waterAt(u, v)?.depth ?? 0) > 1.6) return false; }
   return true;
 };
 const free = (x: number, z: number): boolean => clear(x, z) && regionAt(x, z) !== null && !waterAt(x, z) && contSlope(x, z, 2) < 0.5 && contRoadDistance(x, z) > 4 && places.every((p) => Math.hypot(p.x - x, p.z - z) > p.r) && !stands(x, z) && plain(x, z) && reach(x, z);

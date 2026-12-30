@@ -26,7 +26,7 @@ export const SHORE_GOODS: LandGoods = {
       ['seat_iron', 'Warlord Iron', 'Warlord', 'f_seat', 'crit', ['crimson', 'gold', 'blackiron'], 'Items made from it have a little more critical strike.', 'Fine iron that only Vhar warlords and captains use.'],
     ],
     timber: [
-      ['wreck_oak', 'Beech', 'Beech', 'f_strand', 'hp', ['walnut', 'iron', 'Cut from the trees around Portal Camp.'], 'Items made from it have a little more health.', 'Cut from fir trees around Portal Camp.'],
+      ['wreck_oak', 'Beech', 'Beech', 'f_strand', 'hp', ['walnut', 'iron', 'rust'], 'Items made from it have a little more health.', 'Cut from the trees around Portal Camp.'],
       ['bough_wood', 'Oak', 'Oak', 'f_underbough', 'power', ['walnut', 'bronze', 'verdigris'], 'Items made from it have a little more attack power.', 'Cut from old oaks farther inland.'],
       ['gale_pine', 'Mountain Pine', 'Pine', 'f_shoulder', 'haste', ['steel', 'bronze', 'walnut'], 'Items made from it have a little more haste.', 'Cut from pines in the hills.'],
       ['oath_ash', 'White Ash', 'White Ash', 'f_seat', 'crit', ['crimson', 'gold', 'silver'], 'Items made from it have a little more critical strike.', 'Rare wood from the groves around Eastgate.'],
