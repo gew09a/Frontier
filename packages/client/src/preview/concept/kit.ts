@@ -1,8 +1,12 @@
 import * as THREE from 'three';
 import { mulberry32 } from '@frontier/shared';
 import { createMeshBuilder } from '../../render/materials/geo/index.ts';
-import { createWorldMaterial } from '../../render/materials/index.ts';
-import { stamp, type Prop } from '../../render/env/kit/prop.ts';
+import { createWorldMaterial, HAZE_GLSL, structureDepthMaterial, worldUniforms } from '../../render/materials/index.ts';
+import { surfaceId, type Surface } from '../../render/materials/surfaces.ts';
+import { hourAt, newHour } from '../../render/env/continent/day.ts';
+import { coverProp } from '../../render/env/kit/biomes/index.ts';
+import type { CoverId } from '../../render/env/kit/biomes/types.ts';
+import { propGeometry, stamp, type Prop } from '../../render/env/kit/prop.ts';
 import { KIT, type KitId } from '../../render/env/kit/structures.ts';
 
 /**
@@ -37,24 +41,70 @@ export function paint(a: Tint, b: Tint = a, o: { size?: number; up?: Tint; from?
   };
 }
 let stuff: THREE.Material | null = null, glow: THREE.Material | null = null;
-const material = (): THREE.Material => (stuff ??= createWorldMaterial({ key: 'concept', surfaced: false, fogBase: 0.15 }));
+const material = (): THREE.Material => { if (!stuff) { stuff = createWorldMaterial({ key: 'concept', fogBase: 0.15 }); } return stuff; };
 /** Any geometry in the material of the world. `bump`: metres it is pushed in and out along its normals, and how large the lumps are. */
-export function solid(g: THREE.BufferGeometry, painter: Painter, o: { bump?: readonly [number, number]; crests?: boolean; flat?: boolean; seed?: number } = {}): THREE.Mesh {
+export function solid(g: THREE.BufferGeometry, painter: Painter, o: { bump?: readonly [number, number]; crests?: boolean; flat?: boolean; seed?: number; /** What it is made of (materials/surfaces.ts), and how many times larger than life its pattern is: 1 beside a man, 4 to 10 on a cliff. */ surf?: Surface; coarse?: number; /** It shines by itself, 0..1; 3.03 a pane with a lamp behind it, 5 a lamp at night. */ glow?: number; both?: boolean } = {}): THREE.Mesh {
   let geo = g; if (!geo.getAttribute('normal')) geo.computeVertexNormals();
   const p = geo.getAttribute('position') as THREE.BufferAttribute, n = geo.getAttribute('normal') as THREE.BufferAttribute, P = new THREE.Vector3(), V = new THREE.Vector3(), c = new THREE.Color(), s = (o.seed ?? 0) * 17.3;
   if (o.bump) { const [much, size] = o.bump; for (let i = 0; i < p.count; i++) { P.fromBufferAttribute(p, i); V.fromBufferAttribute(n, i); const k = o.crests ? crest(P.x / size + s, P.y / size, P.z / size) - 0.45 : fbm(P.x / size + s, P.y / size, P.z / size); P.addScaledVector(V, k * much * 2); p.setXYZ(i, P.x, P.y, P.z); } }
   if (o.flat) geo = geo.toNonIndexed();
   geo.computeVertexNormals(); const q = geo.getAttribute('position'), m = geo.getAttribute('normal'), paints = new Float32Array(q.count * 3);
   for (let i = 0; i < q.count; i++) { painter(P.fromBufferAttribute(q, i), V.fromBufferAttribute(m, i), c); paints[i * 3] = c.r; paints[i * 3 + 1] = c.g; paints[i * 3 + 2] = c.b; }
-  geo.setAttribute('color', new THREE.BufferAttribute(paints, 3)); geo.deleteAttribute('uv'); geo.computeBoundingSphere();
-  const mesh = new THREE.Mesh(geo, material()); mesh.castShadow = mesh.receiveShadow = true; return mesh;
+  geo.setAttribute('color', new THREE.BufferAttribute(paints, 3)); geo.deleteAttribute('uv'); geo.computeBoundingSphere(); wear(geo, o.surf ?? 'none', o.coarse ?? 1, o.glow ?? 0);
+  const mesh = new THREE.Mesh(geo, o.both ? twoSided() : material()); mesh.castShadow = mesh.receiveShadow = true; return mesh;
+}
+let twice: THREE.Material | null = null;
+const twoSided = (): THREE.Material => { if (!twice) { twice = createWorldMaterial({ key: 'concept', fogBase: 0.15 }); twice.side = THREE.DoubleSide; } return twice; };
+/** The surface of a thing whose corners are in metres: the pictures of the world, laid on from three sides. */
+function wear(g: THREE.BufferGeometry, surf: Surface, coarse: number, glow: number): void {
+  const p = g.getAttribute('position'), n = g.getAttribute('normal'), N = p.count, tex = new Float32Array(N * 3), dir = new Int8Array(N * 4), fx = new Float32Array(N * 3), layer = surfaceId(surf);
+  for (let i = 0; i < N; i++) { tex[i * 3] = p.getX(i) / coarse; tex[i * 3 + 1] = p.getY(i) / coarse; tex[i * 3 + 2] = p.getZ(i) / coarse; dir[i * 4] = n.getX(i) * 127; dir[i * 4 + 1] = n.getY(i) * 127; dir[i * 4 + 2] = n.getZ(i) * 127; dir[i * 4 + 3] = layer; fx[i * 3] = glow; }
+  g.setAttribute('aTex', new THREE.BufferAttribute(tex, 3)); g.setAttribute('aTexN', new THREE.BufferAttribute(dir, 4)); g.setAttribute('aFx', new THREE.BufferAttribute(fx, 3));
+}
+/** Several things of `solid` as one, each where one says: a house of a dozen parts is one call, and can stand in a hundred places (`many`). */
+export function fuse(parts: readonly THREE.Mesh[]): THREE.Mesh {
+  const names = [['position', 3], ['normal', 3], ['color', 3], ['aTex', 3], ['aFx', 3]] as const, gs = parts.map((m) => { m.updateMatrix(); const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); g.applyMatrix4(m.matrix); return g; }), N = gs.reduce((s, g) => s + g.getAttribute('position').count, 0), out = new THREE.BufferGeometry();
+  for (const [name, k] of names) { const a = new Float32Array(N * k); let at = 0; for (const g of gs) { const q = g.getAttribute(name); if (q) a.set(q.array as Float32Array, at * k); at += g.getAttribute('position').count; } out.setAttribute(name, new THREE.BufferAttribute(a, k)); }
+  { const a = new Int8Array(N * 4); let at = 0; for (const g of gs) { const q = g.getAttribute('aTexN'), c = g.getAttribute('position').count; if (q) a.set(q.array as Int8Array, at * 4); at += c; } out.setAttribute('aTexN', new THREE.BufferAttribute(a, 4)); }
+  out.computeBoundingSphere(); const m = new THREE.Mesh(out, twoSided()); m.castShadow = m.receiveShadow = true; return m;
+}
+export interface Stand { at: P3; yaw?: number; s?: number; tall?: number; tilt?: readonly [number, number]; tint?: Tint }
+/** One thing in many places. */
+export function many(m: THREE.Mesh, list: readonly Stand[], depth?: THREE.Material): THREE.InstancedMesh {
+  const o = new THREE.InstancedMesh(m.geometry, m.material as THREE.Material, Math.max(1, list.length)), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3(), c = new THREE.Color(), dyed = list.some((l) => l.tint);
+  list.forEach((l, i) => { const s = l.s ?? 1; M.compose(P.set(...l.at), Q.setFromEuler(E.set(l.tilt?.[0] ?? 0, l.yaw ?? 0, l.tilt?.[1] ?? 0, 'YXZ')), S.set(s, s * (l.tall ?? 1), s)); o.setMatrixAt(i, M); if (dyed) o.setColorAt(i, l.tint ? c.copy(col(l.tint)) : c.set(1, 1, 1)); });
+  o.count = list.length; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; if (depth) o.customDepthMaterial = depth; return o;
+}
+let kitStuff: THREE.Material | null = null;
+const kitMaterial = (): THREE.Material => (kitStuff ??= createWorldMaterial({ key: 'concept-kit' })), props = new Map<string, THREE.BufferGeometry>();
+export interface Plant extends Stand { kind: KitId; look?: number }
+/** Trees, rocks, houses of the KIT by the hundred: one call for every kind and look. `far`: the simpler model. `tint` multiplies its colours. */
+export function grove(list: readonly Plant[], far = false): THREE.Group {
+  const by = new Map<string, Plant[]>(), g = new THREE.Group(); for (const p of list) { const k = `${p.kind}:${(p.look ?? 0) % KIT[p.kind].variants}:${far ? 1 : 0}`; by.set(k, [...(by.get(k) ?? []), p]); }
+  for (const [k, l] of by) { const [kind, look, d] = k.split(':') as [KitId, string, string]; let geo = props.get(k); if (!geo) props.set(k, geo = propGeometry(KIT[kind].build(Number(look), Number(d) as 0 | 1))); g.add(many(new THREE.Mesh(geo, kitMaterial()), l, structureDepthMaterial())); }
+  return g;
+}
+/** Tufts of grass, flowers, ferns, reeds (biomes/cover.ts). They are white where they are green: `tint` gives them their green, `bloom` the petals. */
+export function tufts(kind: CoverId, bloom: string, list: readonly Stand[], far = false): THREE.InstancedMesh { const o = many(new THREE.Mesh(propGeometry(coverProp(kind, bloom, far)), leafy()), list, structureDepthMaterial()); o.castShadow = false; return o; }
+let leafStuff: THREE.Material | null = null; const leafy = (): THREE.Material => { if (!leafStuff) { leafStuff = createWorldMaterial({ key: 'concept-leafy', leafy: true }); leafStuff.side = THREE.DoubleSide; } return leafStuff; };
+
+/** Where the sun stands at an hour, seen from a stage that is turned by `yaw` degrees: x left, y up, z ahead. */
+export function sunAt(t: number, yaw = 0): THREE.Vector3 { const d = hourAt(t, newHour()).light.clone(); return d.applyAxisAngle(new THREE.Vector3(0, 1, 0), (-yaw * Math.PI) / 180); }
+const AIR_VERT = /* glsl */`
+vWay = ( vec4( mvPosition.xyz, 0.0 ) * viewMatrix ).xyz;
+{ float d = - mvPosition.z; if ( d > 300.0 ) { float z0 = ( - projectionMatrix[2][2] * 300.0 + projectionMatrix[3][2] ) / 300.0; gl_Position.z = gl_Position.w * ( z0 + ( 0.99999 - z0 ) * min( 1.0, log( d / 300.0 ) / 4.1 ) ); } }`;
+const airUniforms = { uHaze: worldUniforms.uHaze, uHazeSun: worldUniforms.uHazeSun, uHazeDir: worldUniforms.uHazeDir, uTime: worldUniforms.uTime };
+/** The materials of three.js in the haze of this world, and with its depth beyond 300 m (toon.ts): without that a fall half a mile away lies behind its own cliff. */
+export function aired<T extends THREE.Material>(m: T, key: string, more?: (s: THREE.WebGLProgramParametersWithUniforms) => void): T {
+  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, airUniforms); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWay;').replace('#include <project_vertex>', `#include <project_vertex>\n${AIR_VERT}`); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWay;\n${HAZE_GLSL}`).replace('#include <fog_fragment>', '#ifdef USE_FOG\ngl_FragColor.rgb = mix( gl_FragColor.rgb, hazeColour( fogColor, vWay ), hazeOf( vWay, cameraPosition.y ) );\n#endif'); more?.(s); };
+  m.customProgramCacheKey = () => `concept-${key}`; return m;
 }
 /** Something that shines by itself: lamps, lava, crystal, water that glows. */
 export function shining(g: THREE.BufferGeometry, c: Tint, much = 1): THREE.Mesh {
-  glow ??= new THREE.MeshBasicMaterial({ vertexColors: true, fog: true }); const n = g.getAttribute('position').count, a = new Float32Array(n * 3), k = col(c); for (let i = 0; i < n; i++) { a[i * 3] = k.r * much; a[i * 3 + 1] = k.g * much; a[i * 3 + 2] = k.b * much; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return new THREE.Mesh(g, glow);
+  glow ??= aired(new THREE.MeshBasicMaterial({ vertexColors: true, fog: true }), 'shining'); const n = g.getAttribute('position').count, a = new Float32Array(n * 3), k = col(c); for (let i = 0; i < n; i++) { a[i * 3] = k.r * much; a[i * 3 + 1] = k.g * much; a[i * 3 + 2] = k.b * much; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return new THREE.Mesh(g, glow);
 }
 /** Water, ice, mist, glass: one sees through it. */
-export function clear(g: THREE.BufferGeometry, c: Tint, opacity: number): THREE.Mesh { const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: col(c), transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, fog: true })); m.renderOrder = 2; return m; }
+export function clear(g: THREE.BufferGeometry, c: Tint, opacity: number): THREE.Mesh { const m = new THREE.Mesh(g, aired(new THREE.MeshLambertMaterial({ color: col(c), transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, fog: true }), 'clear')); m.renderOrder = 2; return m; }
 export type P3 = readonly [number, number, number];
 /** Along a line, as thick as one says at each of its points: roots, arches, necks, legs, tails, ropes, bridges. */
 export function limb(points: readonly P3[], radii: readonly number[], round = 12, per = 6): THREE.BufferGeometry {
