@@ -9,7 +9,7 @@ import { SHARE_GLSL } from './share.ts';
 import { KIT_LAYER, KIT_PARS, KIT_WEAR, kitUniforms, MODELS } from './kitPage.ts';
 import { LAND, LAND_HOLES, LAND_LEAF, LAND_PARS, LAND_SIDES, LAND_WEAR, landPages } from './landPage.ts';
 import { BLOOM_LAYER, CARD_LAYER, SURFACE_GLSL, surfaceUniforms, thrift } from './surfaces.ts';
-import { USED_GLSL, USED_LIT_GLSL, ZONE_LIGHT_GLSL, ZONED, zoneUniforms } from './used.ts';
+import { USED_GLSL, ZONE_LIGHT_GLSL, ZONED, zoneUniforms } from './used.ts';
 
 /**
  * The cel shader. Three patches on MeshToonMaterial so lights, shadows, fog, skinning and
@@ -548,7 +548,7 @@ ${LAND_WEAR}${KIT_WEAR}if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0
 #endif
 // CONTACT
 #ifndef NO_PALL
-diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) ), diffuseColor.rgb, mix( uPall.w${PAINTED ? ' * uPaint.w' : ''}, 1.0, min( glowing, 1.0 ) ) ) * mix( uPall.rgb, vec3( 1.0 ), min( glowing, 1.0 ) );${ZONED ? '\nlandWas = diffuseColor.rgb; landTo = usedLand( landWas, ( 1.0 - min( glowing, 1.0 ) ) * ( 1.0 - petals ) );' : ''}
+diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) ), diffuseColor.rgb, mix( uPall.w${PAINTED ? ' * uPaint.w' : ''}, 1.0, min( glowing, 1.0 ) ) ) * mix( uPall.rgb, vec3( 1.0 ), min( glowing, 1.0 ) );${ZONED ? '\ndiffuseColor.rgb = usedLand( diffuseColor.rgb, ( 1.0 - min( glowing, 1.0 ) ) * ( 1.0 - petals ) );' : ''}
 #endif
 `;
 
@@ -580,7 +580,7 @@ if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
 }
 #endif
 #ifndef NO_PALL
-diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) ), diffuseColor.rgb, mix( uPall.w${PAINTED ? ' * uPaint.w' : ''}, 1.0, min( glowing, 1.0 ) ) ) * mix( uPall.rgb, vec3( 1.0 ), min( glowing, 1.0 ) );${ZONED ? '\nlandWas = diffuseColor.rgb; landTo = usedLand( landWas, ( 1.0 - min( glowing, 1.0 ) ) * ( 1.0 - petals ) );' : ''}
+diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) ), diffuseColor.rgb, mix( uPall.w${PAINTED ? ' * uPaint.w' : ''}, 1.0, min( glowing, 1.0 ) ) ) * mix( uPall.rgb, vec3( 1.0 ), min( glowing, 1.0 ) );${ZONED ? '\ndiffuseColor.rgb = usedLand( diffuseColor.rgb, ( 1.0 - min( glowing, 1.0 ) ) * ( 1.0 - petals ) );' : ''}
 #endif
 `;
 const WEAR = PLAIN ? PLAIN_WEAR : FULL_WEAR;
@@ -658,7 +658,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
       .replace('#include <alphatest_fragment>', `${WEAR}\n#include <alphatest_fragment>`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = surfBend( normal, gl_FrontFacing ? 1.0 : - 1.0 );' + (MODELS && v.surfaced !== false ? '\nnormal = kitBend( normal );' : ''))
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${SHADE}`)
-      .replace('#include <opaque_fragment>', `${v.pall !== false && ZONED ? USED_LIT_GLSL : ''}${SHINE}\n${GLOW}\n#include <opaque_fragment>`)
+      .replace('#include <opaque_fragment>', `${SHINE}\n${GLOW}\n#include <opaque_fragment>`)
       .replace('#include <fog_fragment>', PAINTED ? `${FOG_FRAG}\n#ifdef SURFACED\nif ( vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)}${MODELS ? ` && vTexN.w < ${(KIT_LAYER - 0.5).toFixed(1)}` : ''}${LAND_LEAF} ) gl_FragColor.a = 1.0 - 0.8 * uInkless;\n#endif${v.leafy ? '\ngl_FragColor.a = 1.0 - uInkless;' : v.seeThrough ? '\n// No line round every pixel of what is coming or going.\nif ( vShare < 1.5 ) gl_FragColor.a = 1.0 - uInkless;' : ''}` : FOG_FRAG);
     if (v.seeThrough) s.fragmentShader = s.fragmentShader.replace('void main() {', `void main() {\n${SHARE_GLSL}`);
     if (v.grounded && !PLAIN) patchContact(s);
