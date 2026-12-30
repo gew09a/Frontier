@@ -16,7 +16,7 @@ import saltmouth as S
 import forms as M
 import frontplan as P
 import water as H
-from frontbase import CELL, N, SEED, X0, Z0, at, away, box, far_from, inside, lobed, part, ridge_of, w, xs, zs
+from frontbase import CELL, N, SEED, X0, Z0, at, away, box, far_from, inside, lobed, lying, part, ridge_of, w, xs, zs
 from frontplan import ALL_WILDS, HOME, LATER, NODES, PLACE
 from native import f32, fbm
 from relief import blur, smooth, warp
@@ -141,8 +141,9 @@ def valley(h, r):
     out = np.maximum(d - hf - 2, 0)
     room = (9 + 3.2 * hf) * (1 + 0.9 * p.noise(30, 150, 3))
     high = lv + 0.9 + 0.045 * out + 0.75 * np.maximum(out - room, 0) + 0.012 * np.maximum(out - room, 0) ** 2
-    if r['deepcut']:
-        k = np.max([smooth(q, 0.6 * q, np.hypot(p.xs - a, p.zs - b)) for a, b, q in r['deepcut']], 0)
+    if S.FINE is not None or r['deepcut']:
+        # Where the land has been shaped its valleys are there, gorges among them: only the bed and its banks are cut.
+        k = 1 if S.FINE is not None else np.max([smooth(q, 0.6 * q, np.hypot(p.xs - a, p.zs - b)) for a, b, q in r['deepcut']], 0)
         tight = lv + 0.9 + 2.6 * np.maximum(out - (3 + 0.3 * room), 0)
         high = high + (tight - high) * k
     was = h[win]
@@ -183,11 +184,11 @@ def lakes(h, rivers):
 
 # ---------------------------------------------------------------- places, camps, the wild
 
-def level(h, x, z, r, y=None, soft=24, seed=0, free=None):
-    """Even ground of a ragged round, `r` metres."""
+def level(h, x, z, r, y=None, soft=24, seed=0, free=None, most=0.0):
+    """Even ground of a ragged round, `r` metres; `most`: how far it may lean with the hill."""
     win, d = lobed(x, z, [(0, 0, r), (0.6 * r * np.sin(seed), 0.6 * r * np.cos(seed), 0.7 * r)], 700 + int(11 * seed), soft + 12)
     if y is None:
-        y = float(np.mean(h[win][d < 0]))
+        y = lying(h, win, d, most)
     h[win] += (y - h[win]) * smooth(soft, 1, d) * (1 if free is None else free[win])
     return win, d
 
@@ -263,7 +264,7 @@ def outer(h, inland, calm, wet):
                 X, Z, d = xs[win], zs[win], np.hypot(xs[win] - x, zs[win] - z)
                 up = np.maximum(h[win] - at(h, x, z) - 4, 0) * (d < 34)
                 yaws[id_] = float(np.arctan2(-(up * (X - x)).sum(), -(up * (Z - z)).sum()))
-            win, d = level(h, x, z, ALL_WILDS[id_][2] if id_ in ALL_WILDS else 14, seed=q + 2.1 * k, soft=9 if id_.startswith('cave') else 24)
+            win, d = level(h, x, z, ALL_WILDS[id_][2] if id_ in ALL_WILDS else 14, seed=q + 2.1 * k, soft=9 if id_.startswith('cave') else 24, most=0.04 if id_.startswith('cave') else 0.13)
             calm[win] = np.maximum(calm[win], 0.9 * smooth(3, -5, d))
     return h, calm, spots, yaws
 
@@ -347,7 +348,7 @@ def ramps(h):
 def terrain():
     """The land as it was worn out of the continent (continent/salt.py), laid into the window: heights, metres from the sea, the rock of its border, and whose ground is whose."""
     q = lambda a: cv2.remap(f32(a), f32((xs - S.O) / S.C), f32((zs - S.O) / S.C), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-    h, land, wall, in_ = q(S.H), q(S.T['land'].astype(np.float32)), q(S.WALL), q(S.IN)
+    h, land, wall, in_ = q(S.RAW), q(S.T['land'].astype(np.float32)), q(S.WALL), q(S.IN)
     dry = (blur(land, 14, CELL) + 5 * w.noise(2, 90, 3) > 0).astype(np.uint8)
     # What is no more than a crumb in the sea is none.
     _n, lab, st, _c = cv2.connectedComponentsWithStats(dry, connectivity=4)
@@ -365,6 +366,9 @@ def terrain():
     h += wild_ * (92 * bent(601, 520, 3) + 34 * bent(606, 210, 2) + close * (18 * bent(602, 110, 3) + 7 * w.noise(603, 44, 3))) + (1 - wild_) * smooth(0.10, 0.24, lean) * (9 * bent(604, 260, 4) + 2.2 * w.noise(605, 70, 3))
     calm = smooth(0.5, 0.2, np.hypot(*np.gradient(blur(h, 30, CELL), CELL)))
     h = np.maximum(h, 1.5) + (2.2 * w.noise(9, 150, 3) + 0.8 * w.noise(11, 45, 3)) * smooth(2, 16, h) * calm + 5 * w.noise(12, 38, 3, mode='ridged') * smooth(0.6, 1.1, np.hypot(*np.gradient(blur(h, 12, CELL), CELL)))
+    # Inside the border it is as saltshape.py draws it, with the unrest of a meadow and of rock.
+    drawn = S.FINE + (1.5 * w.noise(9, 120, 3) + 0.7 * w.noise(11, 45, 3)) * smooth(2, 12, S.FINE) + 5 * w.noise(12, 38, 3, mode='ridged') * smooth(0.65, 1.2, np.hypot(*np.gradient(blur(S.FINE, 9, CELL), CELL)))
+    h = h + (np.maximum(drawn, 1.5) - h) * S.INNER
     wall = np.where(in_ < 0, -wall, wall)
     core = np.clip(1 - np.abs(wall) / 85, 0, 1) * (inland > -20)
     # Five kinds of ground in one country. Wet hollows by the great water; wood where it is damp and on the slopes; the foothills under the border; the shore; and between them the fields.

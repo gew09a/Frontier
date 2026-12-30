@@ -2,6 +2,7 @@
 packages/shared/src/frontline/laid.ts); and a picture of it from above."""
 import json
 import os
+import pickle
 
 import cv2
 import numpy as np
@@ -195,6 +196,8 @@ def write(m, say):
     write_ts(laid, m)
     feet = m['feet']
     np.savez_compressed(os.path.join(CACHE, 'frontline.npz'), h=h, who=who, a=a, steep=steep, inland=m['inland'], feet=feet, lake=m['lake'], core=m['core'])
+    with open(os.path.join(CACHE, 'rivers.pkl'), 'wb') as f:
+        pickle.dump([(r['x'], r['z'], r['half']) for r in m['rivers']], f)
     for r in m['ways']:
         lv = at(h, r['x'], r['z'])
         s = np.abs(np.diff(lv)) / np.maximum(np.diff(H.along(r['x'], r['z'])), 0.1)
