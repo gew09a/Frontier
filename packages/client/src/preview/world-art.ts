@@ -13,7 +13,7 @@ import type { Models } from '../render/env/continent/models.ts';
  *   &lod=0|1|2   one shape at every distance  ·  &only=oak,bush  ·  &tufts=1200   how many tufts of grass  ·  &grass=0   without our own  ·  &hill=x:z:up   a few of each on another hill, `up` the way it rises in degrees
  *   &light=1.8,1.6,1.3   leaves, stone and bark so many times lighter than they were delivered  ·  &under=0   without what grows round every trunk of ours (for counting)
  *   &as=mossoak   which oak of ours stands there (`&land=new` lets the art team's models play them, see env/kit/grown)
- *   &line=beech,spruce:0.8,...   kinds of our scenery in a line instead, each at size 1 or the one given, `&gap=18` metres apart, `&view=line`
+ *   &kinds=beech,spruce:0.8,...   kinds of our scenery in a line instead, each at size 1 or the one given, `&gap=18` metres apart, `&view=line`
  *   &count=1   without the small animals, who come and go
  *   &measure=1   how much of its outline and its light a shape loses to the next
  * Files are fetched from assets/art/world, which is git-ignored; without them this page shows only ours. Nothing of the game uses this.
@@ -133,7 +133,7 @@ export async function worldArt(q: URLSearchParams): Promise<WorldArt> {
   let meshes: THREE.InstancedMesh[] = [];
   /** Ours at the same places, in the sizes the game gives them there. */
   const KINDS: Readonly<Partial<Record<Kind, ScatterKind>>> = { oak: (q.get('as') ?? 'oak') as ScatterKind, stump: 'stump', boulder: 'boulder' };
-  const line = (q.get('line') ?? '').split(',').filter(Boolean).map((w, i, l) => { const [kind = '', s = '1', seed = '0'] = w.split(':'), [x, z] = at((i - (l.length - 1) / 2) * Number(q.get('gap') ?? 18), 0); return { kind, x, z, s: Number(s), seed: 7919 * (Number(seed) || i + 1) }; }), strewn = (k: string): boolean => /^(hazel|thicket|heatherbush)$/.test(k);
+  const line = (q.get('kinds') ?? '').split(',').filter(Boolean).map((w, i, l) => { const [kind = '', s = '1', seed = '0'] = w.split(':'), [x, z] = at((i - (l.length - 1) / 2) * Number(q.get('gap') ?? 18), 0); return { kind, x, z, s: Number(s), seed: 7919 * (Number(seed) || i + 1) }; }), strewn = (k: string): boolean => /^(hazel|thicket|heatherbush)$/.test(k);
   const ours: ScatterProp[] = line.length ? line.filter((p) => !strewn(p.kind)).map((p) => { const kind = p.kind as ScatterKind, d = growthDef(kind); return { kind, x: p.x, z: p.z, r: d.r * p.s, h: d.h * p.s, s: p.s, yaw: p.seed % 6, seed: p.seed }; }) : spots.flatMap((p): ScatterProp[] => { const kind = KINDS[p.kind]; const d = kind && growthDef(kind); if (!kind || !d || who === 'none' || (who === 'theirs' && q.get('under') === '0')) return [];
     // Whoever is not ours stands here as well, as large as he is and drawn as large as a pinhead: then the same things grow round his foot, and the same shade lies under him from afar.
     if (who === 'theirs') return [{ kind, x: p.x, z: p.z, r: p.kind === 'oak' ? 0.62 * p.s : p.s, h: p.kind === 'oak' ? 16.7 * p.s : 1, s: 0.0005, yaw: 0, seed: p.seed }];

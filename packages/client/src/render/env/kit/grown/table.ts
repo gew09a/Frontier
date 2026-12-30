@@ -59,7 +59,7 @@ export const GROWN: Readonly<Partial<Record<ScatterKind | DressKind, GrownRow>>>
  * delivered; `light`: so much lighter than the grey in its picture.
  */
 export const GROWN_COVER: Readonly<Partial<Record<CoverId, { model: string; size: number; light: number; wind: number }>>> = {
-  tallgrass: { model: 'tall_grass_a', size: 0.85, light: 3.8, wind: 0.2 }, fern: { model: 'fern_a', size: 1.05, light: 3.4, wind: 0.08 }, reeds: { model: 'reeds_a', size: 0.92, light: 3.4, wind: 0.12 },
+  tallgrass: { model: 'tall_grass_a', size: 0.85, light: 2.1, wind: 0.2 }, fern: { model: 'fern_a', size: 1.05, light: 2.8, wind: 0.08 }, reeds: { model: 'reeds_a', size: 0.92, light: 2.4, wind: 0.12 },
 };
 
 /** Half as broad and as high as ours is at size 1: what a model has to be made to fit. Bushes have nothing to bump into. */
