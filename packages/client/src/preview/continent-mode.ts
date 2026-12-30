@@ -15,6 +15,7 @@ import { placeHold } from './hold-look.ts';
 import { placeFront, placeGate, placeYard } from './front-look.ts';
 import { placeLine } from './line-look.ts';
 import { placeSet } from './set-look.ts';
+import { air, stage, staged } from './concept/index.ts';
 import { PRACTICE_LAND, PRACTICE_SPOTS } from './practice-land.ts';
 import type { FinesseLevel } from '../render/env/continent/detail.ts';
 import { aroundUniforms } from '../render/materials/contact.ts';
@@ -32,11 +33,13 @@ import { simulate, spawnUnit } from './simulate.ts';
  * &sheet=1: down in the cave that lies there.
  * `h` is metres over the ground, `t` the hour (0.5 noon). Asking for another view of the same page does not build anything twice.
  */
-export async function continentScene({ q, scene, camera, renderer }: EnvModeContext): Promise<void> {
+export async function continentScene({ q: asked, scene, camera, renderer }: EnvModeContext): Promise<void> {
+  let q = asked;
   const practice = q.get('land') === 'practice', tf = performance.now();
   if (practice) installLand(PRACTICE_LAND); else await ensureLand();
   const fetched = Math.round(performance.now() - tf);
   await Promise.all([loadGrounds(), loadGiants()]);
+  q = await staged(q);
   if (!AT_HOME) (await import('../render/frontline/standing.ts')).showStanding();
   // &stage=<n>[,most]: Wethercross as it would be at another stage (with &alone=1, or the worker shows the other one).
   if (q.has('stage')) { const [a, b = 7] = q.get('stage')!.split(',').map(Number) as [number, number?]; showStage(q.get('hub') ?? 'hollowdown:wethercross', a as 5, b as 7); }
@@ -57,7 +60,9 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     if (city) return { x: city.x + Number(s.get('x') ?? 0), z: city.z + Number(s.get('z') ?? 0), yaw: (Number(s.get('yaw') ?? 0) * Math.PI) / 180 };
     return { x: Number(s.get('x') ?? site?.x ?? r?.[0] ?? -2200), z: Number(s.get('z') ?? site?.z ?? r?.[1] ?? 1300), yaw: (Number(s.get('yaw') ?? 0) * Math.PI) / 180 };
   }
-  const look = async (s: URLSearchParams): Promise<object> => {
+  const look = async (said: URLSearchParams): Promise<object> => {
+    const s = await staged(said);
+    await stage(scene, (unit) => { const u = spawnUnit(unit, 7); simulate(u, unit, 'idle', 0.3); return u.object; });
     if ((s.get('look') ?? '') in STYLES) setStyle(s.get('look') as Look);
     hold = placeLine(s) ?? placeGate(s) ?? placeYard(s) ?? placeFront(s) ?? placeHold(s);
     if (s.get('city') !== shown) { city = placeCity(s); shown = s.get('city'); }
@@ -91,7 +96,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     // &quick=1: only counted, not looked at.
     const quick = s.has('quick');
     for (let t = 0; t < (quick ? 0.4 : 7); t += 0.1) env.update(0.1, (clock += 0.1), focus, camera);
-    fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.sky; renderer.toneMappingExposure = env.mood.exposure;
+    fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.sky; renderer.toneMappingExposure = env.mood.exposure; air(fog, camera);
     const t2 = performance.now();
     for (let i = 0; i < (quick ? 2 : 60); i++) env.update(1 / 60, clock += 1 / 60, focus, camera);
     // As if nobody were told from the ground he stands on: to compare.
