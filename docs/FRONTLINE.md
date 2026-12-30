@@ -360,6 +360,32 @@ The first zone of a continent that is drawn as a whole (docs/CONTINENT.md; `scri
 
 - **To change it:** move something in `saltmouth.py`, then `cd scripts/worldgen; python3 frontline.py --pictures --all` (three and a half minutes). The same drawing gives the same land to the byte (the `hash` in `land.json`), so a refactoring of the generator can be checked. Everything hangs on everything: a place moved by ten metres moves the roads round it, and with them banner, yard and pickets there.
 
+## The front: camps that move
+
+`shared/src/frontline/outposts/`. **So far the rules only, with their tests; the world still runs on the line of the next chapter, which this will replace.** What the owner wants (30 December): a loose belt of camps and barricades that grow into something firmer with time, never two walls that face each other; what has been taken has to be held until allies get there and it is joined to our ground; and when the front moves on the old camps are taken apart for the new ones.
+
+| | where |
+|---|---|
+| The land as somebody sees it who looks for a spot to hold: squares of 16 m, how steep, how deep, where one gets on foot from the portal. Rivers and cliffs narrower than a square are looked for by themselves | `field.ts` |
+| What a spot is worth, read off the land alone: crossing, bridge, pass, bend, rise, rim, edge of a wood, open ground; and where the outposts lie, the best first, 210 to 285 m apart, on nobody's ground (`taken.ts`) | `worth.ts`, `sites.ts` |
+| The net: whose ground every square is on foot, who is whose neighbour, the way from one to the next | `net.ts` |
+| What it blocks: the road, bridge or pass beside it, a few metres wide; nothing where there is only a hill | `barricade.ts` |
+| What follows from who has what: who is at the front, who is cut off (`fed`), who is behind their line (`deep`), how far one builds and with how many | `front.ts` |
+| Growing, and being taken apart | `grow.ts` |
+| Who is sent where, and the wagons | `men.ts` |
+| Taken, and only held | `held.ts` |
+| Time passes, people do something, what has happened | `step.ts` (`beginOutposts`, `tendOutposts`, `outpostDeed`) |
+| Whose ground, cut off, the next one of theirs, men of a place: for whoever only asks | `ask.ts` |
+| Every number | `tuning.ts` |
+
+- **Nothing of it is written down on a map.** The net follows from the land, the same on both sides of the wire. Another land gives other outposts with other names, so a saved front carries the net's `key`, and begins anew by who has which place when that has changed.
+- **Stages:** a fire, tents with a barricade, earthworks with stakes and a lookout, a fort. Each wants time at the front (longer where nothing happens), hands and timber. A fort comes only after two days in one place.
+- **Men and timber are finite** and on the road. Men come from the places (`budget`, `garrison`), timber from their stock and from camps that are being taken apart. Whoever stops a wagon stops what would have been built.
+- **Held:** no guards, nothing grows. Two men set out from the nearest outpost or place that can lend them; with them there, and the outpost touching our ground, it is ours. If nobody stays it goes back after half a minute. The others send men to take it back, by who is there. Theirs have to do the same with what they storm.
+- **Cut off:** nobody comes, nothing is built, one man after the other runs off.
+- **With nobody on** nobody marches and nothing falls; what is being built goes on.
+- **To see it:** `scripts/frontline/front-evening.ts` plays an evening by numbers, `front_maps.py` draws it. Tests: `server/test/frontOutposts.test.ts`.
+
 ## The line, and whose ground it is
 
 `shared/src/frontline/line/`, `server/src/world/frontline/line/`. By rule for every land: nothing here names one.
