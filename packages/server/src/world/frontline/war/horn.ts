@@ -45,13 +45,13 @@ function roadTo(f: FrontWar, from: NodeId, to: Pt): Pt[] {
 export function blowHorn(f: FrontWar, p: PlayerEntity): void {
   const { zone } = f, now = zone.now, had = f.squads.get(p.id);
   if (p.state === 'dead' || p.mods.stunned) return;
-  if (had && !had.home) { had.home = true; had.until = now; say(p, 'They turn back.'); return; }
+  if (had && !had.home) { had.home = true; had.until = now; say(p, 'Your soldiers are returning home.'); return; }
   const wait = (f.hornAt.get(selfOf(p)) ?? -Infinity) - now;
-  if (wait > 0) return say(p, `Not again so soon: ${Math.ceil(wait / 1000)} seconds.`, 'error');
-  if (had) return say(p, 'Yours are still on their way home.', 'error');
-  if (cutOff(f.plan, f.war, p.move.x, p.move.z)) return say(p, 'Behind their line nobody hears it but them.', 'error');
+  if (wait > 0) return say(p, `The war horn is on cooldown: ${Math.ceil(wait / 1000)} sec.`, 'error');
+  if (had) return say(p, 'Your soldiers are still on their way home.', 'error');
+  if (cutOff(f.plan, f.war, p.move.x, p.move.z)) return say(p, 'The war horn can\'t be heard behind enemy lines.', 'error');
   const answer = hornAnswers(f.plan, (id) => { const n = f.war.nodes[id]; return { phase: n.phase, gar: Math.ceil(n.garrison - 1e-6), plots: n.plots, ring: nodeOf(f.plan, id).ring }; }, p.move.x, p.move.z);
-  if (!answer) return say(p, 'Nobody hears it who could be spared.', 'error');
+  if (!answer) return say(p, 'There are no soldiers available nearby.', 'error');
   const home = nodeOf(f.plan, answer.node), trail = roadTo(f, answer.node, p.move), s: Squad = { from: answer.node, of: answer.men, men: new Set(), until: now + HORN.forMs, home: false, trail, gone: 0, aloneAt: null, told: '' };
   act(f, { t: 'muster', node: answer.node, n: answer.men });
   const site = f.sites.get(answer.node)!, posts = (site.layout?.posts ?? []).slice(0, Math.ceil(f.war.nodes[answer.node].garrison) + answer.men).reverse();
@@ -64,7 +64,7 @@ export function blowHorn(f: FrontWar, p: PlayerEntity): void {
   }
   f.squads.set(p.id, s); f.hornAt.set(selfOf(p), now + HORN.againMs);
   emitAt(zone, { e: 'horn', id: p.id }, p.move.x, p.move.z);
-  say(p, `${answer.men} from ${home.name} have heard you.`);
+  say(p, `${answer.men} soldiers from ${home.name} are coming to help you.`);
 }
 
 /** Every tick, before the soldiers move: where their man is, and whether it is time. */
@@ -73,16 +73,16 @@ export function tendSquads(f: FrontWar): void {
   for (const [id, s] of f.squads) {
     const p = zone.players.get(id);
     for (const m of s.men) if (!zone.npcs.has(m)) { s.men.delete(m); f.soldiers.delete(m); }
-    if (s.men.size === 0) { f.squads.delete(id); if (p) { say(p, s.home ? 'Yours are home.' : 'None of them is left.', s.home ? 'info' : 'error'); tellSquad(f, p, null); } continue; }
+    if (s.men.size === 0) { f.squads.delete(id); if (p) { say(p, s.home ? 'Your soldiers have returned home.' : 'All of your soldiers have fallen.', s.home ? 'info' : 'error'); tellSquad(f, p, null); } continue; }
     if (!s.home) {
       const inside = p ? null : insideOf(zone, id);
       // Through a door they do not follow. They stand before it until he comes out or their time is up.
-      if (inside) { s.aloneAt = null; if (now >= s.until) { say(inside.p, 'Their time is up. They are needed at home.'); turnBack(f, s); } }
+      if (inside) { s.aloneAt = null; if (now >= s.until) { say(inside.p, 'Your soldiers have to return home.'); turnBack(f, s); } }
       else if (!p || p.state === 'dead') { s.aloneAt ??= now; if (!p || now - s.aloneAt > ALONE_MS) turnBack(f, s); }
       else {
         s.aloneAt = null;
         const last = s.trail.at(-1)!; if (Math.hypot(last.x - p.move.x, last.z - p.move.z) > STEP_M) { s.trail.push({ x: p.move.x, z: p.move.z }); if (s.trail.length > KEPT) { s.trail.shift(); s.gone++; } }
-        if (now >= s.until) { say(p, 'Their time is up. They are needed at home.'); turnBack(f, s); }
+        if (now >= s.until) { say(p, 'Your soldiers have to return home.'); turnBack(f, s); }
       }
     } else if (s.aloneAt === null) turnBack(f, s);
     if (p) tellSquad(f, p, s);

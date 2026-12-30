@@ -153,7 +153,7 @@ function sort(f: FrontWar, s: Site): Sorted {
   l.posts.slice(0, s.wire.gar).forEach((q, i) => figure(`post.${q.key}`, q.x, q.z, q.yaw, nameOfPerson(d.seed, `post.${q.key}`), SOLDIER_BODIES[i % SOLDIER_BODIES.length]!, { job: 'soldier', node: s.id, key: q.key }, (e) => { e.worn = wornIn('crude'); f.soldiers.set(e.id, freshSoldier({ post: { x: e.move.x, z: e.move.z, yaw: q.yaw }, route: q.route ?? null, node: s.id, convoy: null })); }));
   // What one can do something with: the banner of whoever has it, the stores, the shrine. A thing of the layout stands there already; this is only what F finds.
   // The board is somebody one reads (../tales/part.ts).
-  for (const q of l.things) if (q.kind === 'banner' || q.kind === 'stores' || q.kind === 'shrine') thing(q.key, q.kind, q.x, q.z, q.yaw); else if (q.kind === 'wagon') thing(q.key, 'stores', q.x, q.z, q.yaw, 'A Wagon to Be Loaded');
+  for (const q of l.things) if (q.kind === 'banner' || q.kind === 'stores' || q.kind === 'shrine') thing(q.key, q.kind, q.x, q.z, q.yaw); else if (q.kind === 'wagon') thing(q.key, 'stores', q.x, q.z, q.yaw, 'Wagon');
   // Of a town: what decides a stage of it, and who of ours holds those we have.
   if (town && siege) {
     for (const q of l.things) if (q.kind === 'street') { const t = town.things.find((o) => `street.${o.key}` === q.key); if (t) thing(q.key, 'street', q.x, q.z, q.yaw, t.name); }
@@ -175,7 +175,7 @@ const BEASTS: Readonly<Record<string, string>> = { front_ox: 'Ox', front_ox_dark
 /** Who moves in at a former camp. */
 const AFTER: readonly (readonly EnemyId[])[] = [['wolf', 'wolf', 'wolf', 'wolf'], ['cutthroat', 'poacher', 'cutthroat', 'poacher', 'cutthroat'], ['boar', 'boar', 'boar', 'bear'], ['skeleton', 'skeleton', 'skeleton', 'wight']] as const;
 const CALM_BACK_MS = 4 * 60_000;
-const NAMES: Readonly<Record<'banner' | 'stores' | 'shrine' | 'board' | 'plot' | 'barracks' | 'street', (node: string) => string>> = { street: () => '', plot: () => 'Building Ground', barracks: (n) => `Barracks of ${n}`, banner: (n) => `Banner of ${n}`, stores: (n) => `Stores of ${n}`, shrine: () => 'Shrine of the Crossing', board: () => 'War Board' };
+const NAMES: Readonly<Record<'banner' | 'stores' | 'shrine' | 'board' | 'plot' | 'barracks' | 'street', (node: string) => string>> = { street: () => '', plot: () => 'Building Ground', barracks: (n) => `${n} Barracks`, banner: (n) => `${n} Banner`, stores: (n) => `${n} Stores`, shrine: () => 'Shrine', board: () => 'War Board' };
 
 /** The middle of a part of their war camp: it is no camp of the plan, so its fire says where it is. */
 const partAt = (l: NodeLayout, i: number): { x: number; z: number; yaw: number; r: number } | null => { const q = l.things.find((o) => o.key === `camp.${i}`); return q ? { x: q.x, z: q.z, yaw: q.yaw, r: 11 } : null; };

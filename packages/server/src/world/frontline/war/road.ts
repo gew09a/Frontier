@@ -43,7 +43,7 @@ function appear(f: FrontWar, c: ConvoyWar): void {
   const cart: Cart = { wagons: [], guards: [], men: new Set(), at: c.at };
   f.carts.set(c.id, cart);
   if (c.ours) for (let i = 0; i < c.count; i++) {
-    const p = whereIs(f.plan, c, i * GAP_M, spot), e = createNpc(f.zone.nextId(), 'thing', c.kind === 'pioneers' ? 'Wagon of the Pioneers' : 'Supply Wagon', null, p.x, p.z, p.yaw, f.zone.collision, { body: `front_team_${c.kind === 'pioneers' ? 2 : 1}` });
+    const p = whereIs(f.plan, c, i * GAP_M, spot), e = createNpc(f.zone.nextId(), 'thing', c.kind === 'pioneers' ? 'Settlers\' Wagon' : 'Supply Wagon', null, p.x, p.z, p.yaw, f.zone.collision, { body: `front_team_${c.kind === 'pioneers' ? 2 : 1}` });
     e.kind = 'object'; e.wire.k = 'object'; e.awakeUntil = Infinity;
     addEntity(f.zone, giveRole(e, { job: 'wagon', node: c.to, key: `wagon.${i}`, convoy: c.id }));
     cart.wagons.push(e.id);

@@ -57,7 +57,7 @@ export function joinChorus(zone: Zone, p: PlayerEntity, e: NpcEntity, at: number
   if (p.control.moving) { emitAt(zone, { e: 'castStop', src: p.id, abil: DEF.id, reason: 'moved' }, p.move.x, p.move.z, p.id); return; }
   startWork(zone, p, DEF, e.id, at);
   c.share.set(p, { ms: c.share.get(p)?.ms ?? 0, hp: p.hp });
-  if (c.voices + 1 + (c.helpers?.().length ?? 0) < CHORUS.least) p.outbox.push({ t: 'notice', kind: 'info', text: 'One voice alone does nothing. Somebody has to join in.' });
+  if (c.voices + 1 + (c.helpers?.().length ?? 0) < CHORUS.least) p.outbox.push({ t: 'notice', kind: 'info', text: 'You need at least one other player for this ritual.' });
 }
 /** The bar of everybody who is at it, whenever somebody has come or gone. */
 function showBars(zone: Zone, c: Chorus): void {
@@ -78,7 +78,7 @@ export function runChorus(zone: Zone, dt: number): void {
       if (p.casting?.using !== c.id) continue;
       const s = c.share.get(p)!;
       s.hp = Math.max(s.hp, p.hp); s.ms += dt;
-      if (s.hp - p.hp > p.stats.maxHp * CHORUS.loses) { stopCasting(zone, p, 'interrupted'); p.outbox.push({ t: 'notice', kind: 'error', text: 'They have beaten the word out of you.' }); continue; }
+      if (s.hp - p.hp > p.stats.maxHp * CHORUS.loses) { stopCasting(zone, p, 'interrupted'); p.outbox.push({ t: 'notice', kind: 'error', text: 'The ritual was interrupted.' }); continue; }
       speaking.push(p);
     }
     // Nobody of ours begins it for us: helpers fill in where somebody has begun, and stop when nobody is left.

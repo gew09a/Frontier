@@ -35,7 +35,7 @@ function hang(f: FrontWar, s: Site): Gate | null {
   const l = Math.hypot(g.x - d.x, g.z - d.z) || 1, ox = (g.x - d.x) / l, oz = (g.z - d.z) / l;
   // Before the gate, on the road that leads to it.
   const at = road.map(([x, z]) => ({ x, z })).filter((q) => Math.hypot(q.x - d.x, q.z - d.z) > l).sort((a, b) => Math.abs(Math.hypot(a.x - g.x, a.z - g.z) - WARD.outM) - Math.abs(Math.hypot(b.x - g.x, b.z - g.z) - WARD.outM))[0] ?? { x: g.x + ox * WARD.outM, z: g.z + oz * WARD.outM };
-  const e = createNpc(zone.nextId(), 'thing', 'Hung Ward', null, g.x, g.z, Math.atan2(ox, oz), zone.collision, { thing: THINGS['hung_ward' as string as ThingId] });
+  const e = createNpc(zone.nextId(), 'thing', 'Gate Ward', null, g.x, g.z, Math.atan2(ox, oz), zone.collision, { thing: THINGS['hung_ward' as string as ThingId] });
   addEntity(zone, e);
   const gate: Gate = { ward: e.id, circle: 0, x: at.x, z: at.z, inside: { x: g.x - ox * 11, z: g.z - oz * 11 }, spokenAt: null, nextAt: 0, sallies: 0 };
   gate.circle = openChorus(zone, {

@@ -146,7 +146,7 @@ function settleTales(zone: Zone, p: PlayerEntity): void {
     if (!isOver(t, ready, v, p.classId) || p.state === 'dead') continue;
     // No room for what he is owed: another time.
     if (p.inv.bag.length >= INVENTORY_SIZE && taleGifts(t, p.classId).length) continue;
-    if (payTale(zone, p, t, mine)) p.outbox.push({ t: 'notice', kind: 'info', text: ready ? `${PEOPLE[enderOf(t, p.classId)].name} has gone, and has left you what was owed for "${t.name}".` : `The war has overtaken "${t.name}" at ${nodeOf(FRONT_PLAN, t.front.node).name}. You have been paid.` });
+    if (payTale(zone, p, t, mine)) p.outbox.push({ t: 'notice', kind: 'info', text: ready ? `${PEOPLE[enderOf(t, p.classId)].name} is gone. You have received the reward for "${t.name}".` : `The situation at ${nodeOf(FRONT_PLAN, t.front.node).name} has changed. You have received the reward for "${t.name}".` });
   }
 }
 
@@ -160,7 +160,7 @@ export const talesOfTheShore: FrontPart = {
     addLife(zone, counters); addLife(zone, haunts);
   },
   // What one sees there is built (layouts/ours.ts); this is only something to press F on.
-  meta(_zone, p, e) { const d = e.person; return d?.board ? hangs(intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, prompt: 'Read what is posted' })) : null; },
+  meta(_zone, p, e) { const d = e.person; return d?.board ? hangs(intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, prompt: 'Read the orders' })) : null; },
   run(zone) {
     const t = told.get(zone);
     if (!t || zone.now < t.at) return;

@@ -80,7 +80,7 @@ export const picketLife = (f: FrontWar): LifeSource => ({
       } else if (w.by === 'ours') for (let i = 0; i < Math.ceil(w.guard); i++) {
         const a = d.yaw + (i - 1.5) * 1.1, s = { x: d.x + Math.sin(a) * 4.2, z: d.z + Math.cos(a) * 4.2 }; if (!here(s)) continue;
         figures.push({ key: `${d.id}/guard.${i}`, make: (zone) => { const e = createNpc(zone.nextId(), 'guard', nameOfPerson(d.id, `guard.${i}`), null, s.x, s.z, a, zone.collision, { body: SOLDIER_BODIES[i % SOLDIER_BODIES.length]! }); e.worn = wornIn('crude'); f.soldiers.set(e.id, freshSoldier({ post: { x: s.x, z: s.z, yaw: a }, node: null, convoy: null, picket: d.id })); return giveRole(e, { job: 'soldier', node: d.near, key: `picket.${i}` }); } });
-      } else if (here(d)) figures.push({ key: `${d.id}/ground`, make: (zone) => { const e = createNpc(zone.nextId(), 'thing', 'A Burnt Picket', null, d.x, d.z, d.yaw, zone.collision, { body: 'find' }); e.kind = 'object'; e.wire.k = 'object'; return giveRole(e, { job: 'picket', node: d.near, key: d.id }); } });
+      } else if (here(d)) figures.push({ key: `${d.id}/ground`, make: (zone) => { const e = createNpc(zone.nextId(), 'thing', 'Burnt Checkpoint', null, d.x, d.z, d.yaw, zone.collision, { body: 'find' }); e.kind = 'object'; e.wire.k = 'object'; return giveRole(e, { job: 'picket', node: d.near, key: d.id }); } });
     }
     return spawns.length + figures.length ? { spawns, figures } : null;
   },

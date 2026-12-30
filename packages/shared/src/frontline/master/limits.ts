@@ -18,8 +18,8 @@ export const MASTER = {
 export const lastThatFits = <T extends { people: number }>(list: readonly T[], people: number): T => list.filter((o) => people >= o.people).at(-1) ?? list[0]!;
 /** Whom he can send. Each is an enemy of the book (foes.ts beside this). */
 export const LIEUTENANTS: Readonly<Record<string, { name: string; foe: FrontFoeId; said: string }>> = {
-  korl: { name: 'Korl Ash-Hand', foe: 'front:lt_korl', said: 'He counts his men in the evening and does not like it when the number is smaller.' },
-  veshka: { name: 'Veshka Long Night', foe: 'front:lt_veshka', said: 'Nobody has seen her come. They have only seen that she was there.' },
-  dorrum: { name: 'Dorrum', foe: 'front:lt_dorrum', said: 'He broke a gate with his head once. The gate is still in the story, the helmet is not.' },
+  korl: { name: 'Korl', foe: 'front:lt_korl', said: 'He is known for his large warbands.' },
+  veshka: { name: 'Veshka', foe: 'front:lt_veshka', said: 'She is known for her surprise attacks.' },
+  dorrum: { name: 'Dorrum', foe: 'front:lt_dorrum', said: 'He is known for breaking through gates.' },
 };
-export const BOUNTY_WORDS: Readonly<Record<BountyFor, string>> = { hold: 'whoever holds a banner', escort: 'whoever walks a wagon home', camp: 'whoever clears a camp', trouble: 'whoever puts an end to trouble behind the lines' };
+export const BOUNTY_WORDS: Readonly<Record<BountyFor, string>> = { hold: 'holding a banner', escort: 'escorting a wagon', camp: 'destroying a Vhar camp', trouble: 'closing a war gate, clearing a den or a ruin' };

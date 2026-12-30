@@ -34,7 +34,7 @@ export function tendRaids(f: FrontWar): void {
     if (!r) { m.set(w.stretch.id, r = { nextAt: now + FIRST_MS * (0.6 + luckOf(w.stretch.id) * 0.8), men: new Set(), since: 0, home: false, in: at(-14), out: at(8) }); continue; }
     if (now < r.nextAt || r.men.size) continue; r.nextAt = now + EVERY_MS; r.since = now; r.home = false;
     const tier = tierAt(f.plan, f.war, front.held); for (let i = 0; i < MEN; i++) { const s = at(-14 - Math.floor(i / 2) * 2), e = manOf(f, front.held, foeFor(i === 3 ? 'shot' : 'foot', 13, (i * 0.31) % 1) as EnemyId, tier, s.x + z * ((i % 2) - 0.5) * 1.6, s.z - x * ((i % 2) - 0.5) * 1.6, g.yaw, { party: `raid:${w.stretch.id}`, camp: 7_000_000 + Math.floor(luckOf(w.stretch.id) * 1000) }); r.men.add(e.id); go(e, [at(-3), at(8), { x: post.x + x * 3, z: post.z + z * 3 }], i, { x: post.x, z: post.z, from: 1.5, to: 8 }); }
-    for (const p of zone.players.values()) if (Math.hypot(p.move.x - post.x, p.move.z - post.z) < SEEN_M) p.outbox.push({ t: 'notice', kind: 'siege', text: 'Their gate opens. A handful of them is coming at our post.' });
+    for (const p of zone.players.values()) if (Math.hypot(p.move.x - post.x, p.move.z - post.z) < SEEN_M) p.outbox.push({ t: 'notice', kind: 'siege', text: 'The gate is opening. Vhar are attacking our guard post.' });
   }
 }
 COMING.push(function* (f) { for (const r of of(f.zone).values()) for (const k of r.men) { const e = f.zone.enemies.get(k); if (e && e.state !== 'dead') yield e.move; } });

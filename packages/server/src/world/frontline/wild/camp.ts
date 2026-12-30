@@ -52,7 +52,7 @@ ON_PITCH.push(pitchCamp);
 /** The fire, burning or out. */
 function light(zone: Zone, c: Camp, on: boolean): void {
   if (c.fire) removeEntity(zone, c.fire);
-  const e = createNpc(zone.nextId(), 'thing', on ? 'Campfire' : 'Cold Fire', null, c.x, c.z, 0, zone.collision, { body: on ? 'heath_fire' : 'cook_pot' });
+  const e = createNpc(zone.nextId(), 'thing', on ? 'Campfire' : 'Campfire (out)', null, c.x, c.z, 0, zone.collision, { body: on ? 'heath_fire' : 'cook_pot' });
   e.kind = 'object'; e.wire.k = 'object'; addEntity(zone, e); c.fire = e.id; c.lit = on;
 }
 function strike(zone: Zone, c: Camp): void { for (const id of [c.fire, c.bed, c.bench]) if (zone.npcs.has(id)) removeEntity(zone, id); camps.set(zone, camps.get(zone)!.filter((o) => o !== c)); }
@@ -66,11 +66,11 @@ function doesHere(p: PlayerEntity, c: Camp, fire: boolean): Does | null {
   if (!fire) return c.owner === selfOf(p) ? 'pack' : null;
   return !c.lit ? 'light' : (p.inv.goods.game_meat ?? 0) >= OWN_CAMP.meat ? 'cook' : 'douse';
 }
-const WORK: Readonly<Record<Does, { def: AbilityDef; prompt: string }>> = { cook: { def: WORLD_ABILITIES.use_camp_cook, prompt: 'Roast what you have shot' }, douse: { def: WORLD_ABILITIES.use_camp_fire, prompt: 'Put the fire out' }, light: { def: WORLD_ABILITIES.use_camp_fire, prompt: 'Light the fire' }, pack: { def: WORLD_ABILITIES.use_camp_pack, prompt: 'Pack up' } };
+const WORK: Readonly<Record<Does, { def: AbilityDef; prompt: string }>> = { cook: { def: WORLD_ABILITIES.use_camp_cook, prompt: 'Cook meat' }, douse: { def: WORLD_ABILITIES.use_camp_fire, prompt: 'Put the fire out' }, light: { def: WORLD_ABILITIES.use_camp_fire, prompt: 'Light the fire' }, pack: { def: WORLD_ABILITIES.use_camp_pack, prompt: 'Pack up' } };
 export function useCamp(zone: Zone, p: PlayerEntity, e: NpcEntity, at: number): boolean {
   const q = campOf(zone, e); if (!q) return false;
   const does = doesHere(p, q.c, q.fire);
-  if (!does) { emitAt(zone, { e: 'say', id: e.id, text: `This is where ${q.c.name} sleeps.`, aside: true }, e.move.x, e.move.z, p.id); return true; }
+  if (!does) { emitAt(zone, { e: 'say', id: e.id, text: `${q.c.name}'s camp.`, aside: true }, e.move.x, e.move.z, p.id); return true; }
   if (p.casting || p.mods.stunned) return true;
   if (p.self.combat) { refuse(p, 'You can\'t do that in combat.'); return true; }
   startWork(zone, p, WORK[does].def, e.id, at); return true;
@@ -91,7 +91,7 @@ const metas = new Map<string, Record<string, string | number | boolean | null>>(
 export function campMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<string, string | number | boolean | null> | null {
   const q = campOf(zone, e); if (!q) return null;
   const does = doesHere(p, q.c, q.fire), key = does ?? '-'; let m = metas.get(key);
-  if (!m) metas.set(key, m = { use: does ? 'work' : 'talk', usable: true, ms: does ? WORK[does].def.castMs : 0, quest: null, mark: null, ...(does ? { prompt: WORK[does].prompt } : { prompt: 'See whose it is' }) });
+  if (!m) metas.set(key, m = { use: does ? 'work' : 'talk', usable: true, ms: does ? WORK[does].def.castMs : 0, quest: null, mark: null, ...(does ? { prompt: WORK[does].prompt } : { prompt: 'Look at the camp' }) });
   return m;
 }
 /** In his own bed, if it is not too far; the war's own beds are asked first when they are nearer. */
@@ -113,7 +113,7 @@ export function runCamps(zone: Zone): void {
   const dark = isDark();
   for (const c of all) {
     const about = [...zone.players.values()].filter((p) => p.state !== 'dead' && near(p, c, OWN_CAMP.light));
-    if (zone.now > c.until && about.length === 0) { strike(zone, c); for (const p of zone.players.values()) if (selfOf(p) === c.owner) { told(zone, p); tell(p, 'Your camp is gone.'); } continue; }
+    if (zone.now > c.until && about.length === 0) { strike(zone, c); for (const p of zone.players.values()) if (selfOf(p) === c.owner) { told(zone, p); tell(p, 'Your camp has been removed.'); } continue; }
     if (c.guest !== null && !zone.enemies.has(c.guest)) c.guest = null;
     // Held up by a tree on the way it would stand there and rage: once more, from where it is.
     const held = c.guest === null ? undefined : zone.enemies.get(c.guest); if (held?.march?.arrived && held.threat.entries.size === 0 && Math.hypot(held.move.x - c.x, held.move.z - c.z) > 14) { const { x, z } = held.move; held.state = 'idle'; held.march = { ...held.march, path: [{ x, z }, { x: c.x + (x - c.x) * 0.05, z: c.z + (z - c.z) * 0.05 }], next: 1, arrived: false }; }
@@ -145,7 +145,7 @@ function nightAt(zone: Zone, c: Camp, dark: boolean, about: readonly PlayerEntit
     const e = createEnemy(zone.nextId(), ENEMIES[k.enemy as EnemyId], wildStrength(c.x, c.z, country) + 0.8, x, z, a + Math.PI, 8, null, zone.collision);
     e.march = { path: [{ x, z }, { x: c.x + Math.sin(a) * 3, z: c.z + Math.cos(a) * 3 }], next: 1, aside: 0, arrived: false, siege: null, patrol: false, run: 2.2, gate: 0, yard: null, prowlAt: 0 };
     requestState(e, 'march'); addEntity(zone, e); c.guest = e.id;
-    for (const p of about) p.outbox.push({ t: 'notice', kind: 'siege', text: 'Something large has seen your fire, and is coming to see whose it is.' });
+    for (const p of about) p.outbox.push({ t: 'notice', kind: 'siege', text: 'A large beast has noticed your campfire and is coming closer.' });
     return;
   }
 }

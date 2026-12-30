@@ -128,7 +128,7 @@ export function tendEngines(f: FrontWar, s: Site): void {
   const g = gateOf(f, s.id, 9), o = s.layout.stages[0] ?? g, there = [...zone.players.values()].filter((p) => p.state !== 'dead' && Math.min(Math.hypot(p.move.x - g.x, p.move.z - g.z), Math.hypot(p.move.x - o.x, p.move.z - o.z)) < ANSWER.engineM * 0.6 && (zone.now - p.lastCombatAt < 8000 || p.casting !== null)); if (!there.length) return;
   const by = [...zone.enemies.values()].find((e) => { const q = e.state === 'dead' ? null : frontSpawn(e.slot?.spawn); return q?.front === s.id && typeof q.camp_ === 'number' && parts.has(q.camp_); }); if (!by) return;
   t.engineAt = zone.now + ANSWER.engineMs; for (let i = 0; i < parts.size; i++) { const p = there[Math.floor(zone.rng() * there.length)]!, a = zone.rng() * 6.28, r = i ? 3.5 : 0; warnAt(zone, by, ENEMY_ABILITIES.e_cinderfall!, p.move.x + Math.sin(a) * r, p.move.z + Math.cos(a) * r); }
-  if (!t.found) { t.found = true; for (const p of there) p.outbox.push({ t: 'notice', kind: 'siege', text: 'An engine of theirs has found you. It throws as long as its camp before the walls stands.' }); }
+  if (!t.found) { t.found = true; for (const p of there) p.outbox.push({ t: 'notice', kind: 'siege', text: 'A Vhar siege engine is targeting you. Destroy its camp outside the walls to stop it.' }); }
 }
 /** Somebody has seen to one of the things there. */
 export function seeTo(f: FrontWar, id: NodeId, key: ThingKey, p: PlayerEntity): void {
@@ -185,7 +185,7 @@ ON_NEWS.push((f, news: readonly News[]) => {
         // Those who come to the next stage now are those who have run from this one.
         if (n.stage < 2 && n.left > 0) t.from[n.stage + 1] = { from: { ...s.layout.stages[n.stage + 1]! }, until };
         // Whoever has taken it may call again: they have heard that it goes well.
-        const d = nodeOf(f.plan, n.node); for (const p of f.zone.players.values()) if (Math.hypot(p.move.x - d.x, p.move.z - d.z) < d.r && (f.hornAt.get(selfOf(p)) ?? 0) > f.zone.now && !f.squads.has(p.id)) { f.hornAt.delete(selfOf(p)); f.zone.players.get(p.id)?.outbox.push({ t: 'notice', kind: 'info', text: 'They have heard at home that it goes well. The horn can be blown again.' }); }
+        const d = nodeOf(f.plan, n.node); for (const p of f.zone.players.values()) if (Math.hypot(p.move.x - d.x, p.move.z - d.z) < d.r && (f.hornAt.get(selfOf(p)) ?? 0) > f.zone.now && !f.squads.has(p.id)) { f.hornAt.delete(selfOf(p)); f.zone.players.get(p.id)?.outbox.push({ t: 'notice', kind: 'info', text: 'The cooldown of your war horn has been reset.' }); }
       } else if (q.won < 3) t.from[q.won] = { from: gateOf(f, n.node), until };
     } else if (n.t === 'won') { const id = idsOf(f.plan).find((o) => landOf(o) === n.land && nodeOf(f.plan, o).ring === 4); if (id) townFalls(f, id); }
   }

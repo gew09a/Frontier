@@ -41,4 +41,4 @@ export function runMending(zone: Zone, fell: (spawn: FrontSpawn) => void): void 
     emitAt(zone, { e: 'say', id: e.id, text: LINES[Math.floor(zone.rng() * LINES.length)]! }, x, z);
   }
 }
-const LINES = ['Again.', 'That was the first time.', 'It was warm there.', 'I had only just lain down.', 'Who was that?', 'Once more, then.'] as const;
+const LINES = ['I can still fight!', 'The light has healed me!'] as const;

@@ -55,7 +55,7 @@ const againIn = (p: PlayerEntity, id: string): number => (p.crafts.taken[hoardKe
 
 // ── Coming in ───────────────────────────────────────────────────────────────────
 
-const inside = new WeakMap<PlayerEntity, string>(), hoursOf = (ms: number): string => { const h = ms / 3_600_000; return h < 1 ? 'within the hour' : `in ${Math.round(h)} hour${Math.round(h) === 1 ? '' : 's'}`; };
+const inside = new WeakMap<PlayerEntity, string>(), hoursOf = (ms: number): string => { const h = ms / 3_600_000; return h < 1 ? 'in less than an hour' : `in ${Math.round(h)} hour${Math.round(h) === 1 ? '' : 's'}`; };
 export function runDelves(zone: Zone): void {
   if (zone.tick % 20 !== 9 || !zone.underland) return;
   for (const p of zone.players.values()) {
@@ -63,7 +63,7 @@ export function runDelves(zone: Zone): void {
     if (id === undefined) { inside.delete(p); continue; }
     inside.set(p, id); const d = delveById(id); if (!d) continue;
     const left = againIn(p, id);
-    p.outbox.push({ t: 'notice', kind: 'zone', text: `${d.kind.name}: ${FOR_SO_MANY[d.people]}. ${left > 0 ? `You have had what lay in there. There is more ${hoursOf(left)}.` : d.kind.blurb}` });
+    p.outbox.push({ t: 'notice', kind: 'zone', text: `${d.kind.name}: ${FOR_SO_MANY[d.people]}. ${left > 0 ? `You have already looted this cave. It resets ${hoursOf(left)}.` : d.kind.blurb}` });
   }
 }
 
