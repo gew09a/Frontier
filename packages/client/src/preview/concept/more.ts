@@ -113,7 +113,7 @@ export function cliff(path: readonly P2[], o: Cliff): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(at, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 /** A ring of points, for a closed cliff: a mesa, a pillar, a stack in the sea. Runs the way `cliff` wants it. */
-export function ringOf(x: number, z: number, r: number, seed = 1, wild = 0.25, long = 1, turn = 0): P2[] { const n = 14; return Array.from({ length: n }, (_, i) => { const a = (-i / n) * Math.PI * 2, q = r * (1 + wild * 1.6 * soft(Math.sin(a) * 1.3 + seed * 7.1, seed, Math.cos(a) * 1.3)), u = Math.sin(a) * q * long, w = Math.cos(a) * q; return [x + u * Math.cos(turn) + w * Math.sin(turn), z - u * Math.sin(turn) + w * Math.cos(turn)] as P2; }); }
+export function ringOf(x: number, z: number, r: number, seed = 1, wild = 0.25, long = 1, turn = 0): P2[] { const n = 14; return Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, q = r * (1 + wild * 1.6 * soft(Math.sin(a) * 1.3 + seed * 7.1, seed, Math.cos(a) * 1.3)), u = Math.sin(a) * q * long, w = Math.cos(a) * q; return [x + u * Math.cos(turn) + w * Math.sin(turn), z - u * Math.sin(turn) + w * Math.cos(turn)] as P2; }); }
 /** Ground, seas of sand, snow: fine where the eye stands and coarse far out. A fan from (x, z), `yaw` ahead. */
 export function field(o: { x: number; z: number; yaw?: number; half?: number; near?: number; far: number; rings?: number; spokes?: number; h: (x: number, z: number) => number }): THREE.BufferGeometry {
   const R = o.rings ?? 220, S = o.spokes ?? 220, n0 = o.near ?? 1, half = rad(o.half ?? 60), yaw = rad(o.yaw ?? 0), W = S + 1, at = new Float32Array(W * (R + 1) * 3), idx: number[] = [];
