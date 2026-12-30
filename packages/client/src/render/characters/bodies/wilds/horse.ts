@@ -103,10 +103,18 @@ function tack(b: Body, t: Tack): void {
 }
 
 const ANIM = laid(hoofAnims({ k: 1.5, crouch: 0.012, thick: 0.3, tall: 1.25 }, { bow: [0.5, 0.35], rears: true, heavy: 1.1, graze: 1.55 }), 0.05, { hdRz: 0.7, chRz: 0.4, hdRx: 0.2 });
+const wild = (c: Coat, rim: string): CharacterDefinition => ({ rig: RIG, anim: ANIM, height: 2.35, radius: 0.8, rim, rimStrength: 0.7, muzzle: { bone: 'head', at: [0, -0.1, 0.5] }, glows: [], build(b) { horse(b, c); } });
 const ridden = (c: Coat, t: Tack, rim: string): CharacterDefinition => ({ rig: RIG, anim: ANIM, height: 2.35, radius: 0.8, rim, rimStrength: 0.7, muzzle: { bone: 'head', at: [0, -0.1, 0.5] }, glows: [], build(b) { horse(b, c); tack(b, t); } });
 
 export const HORSES: Readonly<Record<string, CharacterDefinition>> = {
   mount_horse_brown: ridden({ back: '#5a3822', flank: '#7e5232', belly: '#96693f', points: '#3b2720', mane: '#2e2020', muzzle: '#5b443a', blaze: '#e9dcc3' }, { rug: '#7a6a4e', trim: '#5c4c36', leather: PAL.leather, dark: PAL.leatherDark, metal: '#8f8a80' }, '#ffe3b8'),
   mount_horse_grey: ridden({ back: '#8d9298', flank: '#b4b8ba', belly: '#d8d8d2', points: '#6a6d74', mane: '#eceae2', muzzle: '#7c7880', dapple: '#cdd0cf', socks: '#e8e6de' }, { rug: PAL.tealDark, trim: PAL.brass, leather: '#6b4630', dark: '#4a3024', metal: PAL.brass, studs: true }, '#e4f0f6'),
   mount_horse_black: ridden({ back: '#1f1d24', flank: '#2f2c35', belly: '#3a3640', points: '#1c1a20', mane: '#17151a', muzzle: '#3c3438', blaze: '#dcd8d2' }, { rug: PAL.crimsonDark, trim: '#d9a441', leather: '#3a2a26', dark: '#241a1a', metal: '#d9a441', long: true, studs: true }, '#d6dcf0'),
+  // Nobody's: with nothing on them.
+  wild_horse_bay: wild({ back: '#6a3a1e', flank: '#94552a', belly: '#b0713e', points: '#2c1d1a', mane: '#241a1a', muzzle: '#4a342c', blaze: '#efe2c8' }, '#ffe3b8'),
+  wild_horse_dun: wild({ back: '#a8844e', flank: '#cfa968', belly: '#e2c890', points: '#4a382c', mane: '#3a2c26', muzzle: '#5e4a3c' }, '#fff0cc'),
+  wild_horse_white: wild({ back: '#cfd0cc', flank: '#eeece4', belly: '#faf6ec', points: '#b8b6b4', mane: '#fffaf0', muzzle: '#9c9496' }, '#ffffff'),
+  wild_horse_grey: wild({ back: '#7c848e', flank: '#a8b0b6', belly: '#cfd0ce', points: '#545a64', mane: '#e6e4dc', muzzle: '#6c6a72', dapple: '#c6ccce', socks: '#e8e6de' }, '#e4f0f6'),
+  wild_horse_black: wild({ back: '#1f1d24', flank: '#35303a', belly: '#443c48', points: '#1c1a20', mane: '#1b181e', muzzle: '#3c3438', socks: '#dcd8d2' }, '#d6dcf0'),
+  wild_horse_red: wild({ back: '#8a4420', flank: '#b8622c', belly: '#cf8248', points: '#8a4420', mane: '#ecc88e', muzzle: '#7a5040', blaze: '#f4e8d2', socks: '#f0e4d0' }, '#ffe0b0'),
 };
