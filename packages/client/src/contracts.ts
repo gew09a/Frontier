@@ -452,6 +452,8 @@ export interface CharacterDesc {
   gear?: Readonly<Partial<Record<string, string>>> | null;
   /** Players: do not make the clothes on the spot. Nobody is seen until they are done, a few frames later. */
   later?: boolean;
+  /** Players: a tool instead of what is in their hands, a look of the wardrobe's own. */
+  tool?: string | null;
   /** Stands on a stage of its own, not in the world: drawn in full however far away the player is. */
   close?: boolean;
   /** Colour laid over the body; left out, the one of the enemy's definition. */

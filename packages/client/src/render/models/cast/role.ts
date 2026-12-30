@@ -10,6 +10,8 @@ export interface Role {
   worn: readonly string[];
   /** What the delivery calls a colour (skin, hair, cloth, leather, metal …) → #rrggbb. Left out: as it was delivered. */
   colours?: Picked;
+  /** Of some pieces only, by id: laid over `colours`. */
+  coats?: Readonly<Record<string, Picked>>;
   /** As tall as he is in the world, metres at scale 1. The server's scale comes on top, so this is about as tall as the old body was (its `height`). */
   height: number;
   /** Where a bite, a spell or a blade begins: a bone, by our name or by that of the delivery, and a place seen from it. Left out: the head of a creature, the hand of a person. */

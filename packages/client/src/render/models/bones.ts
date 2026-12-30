@@ -35,7 +35,10 @@ export function modelRig(s: ArtSkeleton): ModelRig {
   s.bones.forEach((b, i) => { index[b.name] ??= to[i]!; });
   // So that whoever asks for the hand that holds something finds it whatever it is called over there.
   for (const [role, name] of [['grip_r', 'gripR'], ['grip_l', 'gripL'], ['back_weapon', 'back']] as const) { const i = s.roles[role]; if (i !== undefined) index[name] = to[i]!; }
+  // The string of a bow in his left hand: a joint of its own, that only the game knows.
+  if (people && index.gripL !== undefined) { index.string = names.length; names.push('string'); from.push(null); }
   from.forEach((b, i) => {
+    if (i === index.string) { const at = s.bones[s.roles.grip_l!]!.at; parents.push(index.gripL!); rest.push(...at); return; }
     if (b !== null) { const p = s.bones[b]!; parents.push(p.parent < 0 ? -1 : to[p.parent]!); rest.push(...p.at); return; }
     if (i === 0) { parents.push(-1); rest.push(0, 0, 0); return; }
     let up = ABOVE[names[i]!]!; while (base[index[up]!] === null && up !== 'root') up = ABOVE[up]!;

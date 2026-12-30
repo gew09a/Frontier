@@ -5,10 +5,12 @@ import { createFinish } from '../render/finish.ts';
 import { taste } from '../render/materials/modelled.ts';
 import { createCharacterView, type FrontierCharacter } from '../render/characters/view.ts';
 import { definitionFor } from '../render/characters/registry.ts';
-import { modelled, partFor, type Role } from '../render/models/cast/index.ts';
+import { modelled, partFor, wornBy, type Role } from '../render/models/cast/index.ts';
 import { BEASTS } from '../render/models/cast/beasts.ts';
-import { GUARD_OUTFIT, MAN, PEOPLE } from '../render/models/cast/people.ts';
+import { hero, PEOPLE } from '../render/models/cast/people.ts';
+import { movesOf } from '../render/models/animator.ts';
 import { dress, dressed } from '../render/models/dress.ts';
+import { newStance, wear } from '../render/models/motion.ts';
 import { art, loadArt, pages } from '../render/models/store.ts';
 import { scaleOf, simulate } from './simulate.ts';
 
@@ -16,15 +18,15 @@ import { scaleOf, simulate } from './simulate.ts';
  * Models made by hand (npm run art), in our light:
  *   ?mode=art                                     a man with everything on, one without, and the wolf, each beside one of our own for size
  *   ?mode=art&cols=4&list=<who>~<anim>~<t>~<yaw>~<pitch>~<half height>~<up>~<side>~<label>;…    many in one picture
- * `who`: m.guard, m.bare, m.wolf, m.guard(cloth=2c5a5e/hair=1b1512), m.guard-town_guard_head for a piece less; u.wolf is ours. `anim`, `t` as in simulate.ts.
+ * `who`: m.guard, m.bare, m.wolf, m.warrior_3 (a player), m.guard(cloth=2c5a5e/hair=1b1512), m.guard-town_guard_head for a piece less; u.wolf is ours. `anim`, `t` as in simulate.ts, or `clip.bow.draw`: a clip just as it was delivered.
  *   ?mode=art&sheet=<anim>[&from=0&n=28&t=0.2&yaw=35]    every creature of the delivery
  *   &sun=<degrees round>,<height>   &night   &taste=light,colour,warm,hard   &floor=5c6248
  */
 interface Ctx { q: URLSearchParams; scene: THREE.Scene; camera: THREE.PerspectiveCamera; renderer: THREE.WebGLRenderer }
-const PARTS: Readonly<Record<string, Role>> = { ...BEASTS, ...PEOPLE, bare: { ...PEOPLE.guard!, worn: [...MAN] }, unarmed: { ...PEOPLE.guard!, worn: [...MAN, ...GUARD_OUTFIT] } };
-/** By its role, by who it is in the game, or a piece of the delivery just as it is. */
+let parts: Readonly<Record<string, Role>> | null = null;
+/** By its role, by who it is in the game, or a piece of the delivery just as it is. `warrior_3`: a player by that number. */
 function roleOf(name: string): Role {
-  const known = PARTS[name] ?? partFor(name, { kind: 'enemy', def: name })?.role; if (known) return known;
+  parts ??= { ...BEASTS, ...PEOPLE() }; const player = /^(warrior|mage|ranger)_(\d+)$/.exec(name), known = parts[name] ?? (player ? hero(player[1] as 'mage', Number(player[2]) * 7919, null) : partFor(name, { kind: 'enemy', def: name })?.role); if (known) return known;
   const d = dressed([name]); return { worn: [name], height: d?.tall ?? 1 };
 }
 
@@ -34,13 +36,15 @@ async function someone(who: string, anim: string, t: number): Promise<FrontierCh
   let v: FrontierCharacter;
   if (kind === 'u') v = createCharacterView(definitionFor(name, desc.kind), desc);
   else {
-    if (!PARTS[name]) await dress([name]); const p = roleOf(name), role: Role = { ...p, worn: p.worn.filter((id) => !less.includes(id)), colours: { ...p.colours, ...Object.fromEntries((own[2] ?? '').split('/').filter(Boolean).map((c) => { const [k, h] = c.split('='); return [k!, `#${h}`]; })) } };
-    await dress(role.worn); const def = modelled(name, role, role.tint); if (!def) throw new Error(`${who}: there is no such model; npm run art`);
+    if (art()!.pieces[name]) await dress([name]); const p = roleOf(name), role: Role = { ...p, worn: p.worn.filter((id) => !less.includes(id.split('@')[0]!)), colours: { ...p.colours, ...Object.fromEntries((own[2] ?? '').split('/').filter(Boolean).map((c) => { const [k, h] = c.split('='); return [k!, `#${h}`]; })) } };
+    const { worn } = wornBy(role); await dress(worn); let def = modelled(name, role, role.tint); if (!def) throw new Error(`${who}: there is no such model; npm run art`);
+    // clip.<name of the delivery>: the clip as it is, and nothing the game does with it.
+    if (anim.startsWith('clip.')) { const d = dressed(worn)!, motion = movesOf(d)?.all.get(anim.slice(5)), pose = newStance(d.rig.rig.names.length, motion); if (!motion) throw new Error(`no clip ${anim}`); const plain = def.model!; def = { ...def, model: { ...plain, animate: (inst, scale, seed) => { const a = plain.animate(inst, scale, seed); return { ...a, castLevel: 0, deadLevel: 0, update() { motion.at(t, pose); wear(pose, inst.bones, d.rig.rig); } }; } } }; }
     v = createCharacterView(def, desc);
   }
-  simulate(v, name, anim, t);
+  if (!anim.startsWith('clip.')) simulate(v, name, anim, t); else v.update(0, { speed: 0, moveAngle: 0, grounded: true, vy: 0 });
   // ?level=1: the simpler bodies, however near one looks at them.
-  const level = Number(new URLSearchParams(location.search).get('level') ?? 0); if (kind === 'm' && level) { const d = dressed(roleOf(name).worn); if (d) v.object.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry = d.levels[Math.min(level, d.levels.length - 1)]!; }); }
+  const level = Number(new URLSearchParams(location.search).get('level') ?? 0); if (kind === 'm' && level) { const d = dressed(wornBy(roleOf(name)).worn); if (d) v.object.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry = d.levels[Math.min(level, d.levels.length - 1)]!; }); }
   return v;
 }
 const deg = Math.PI / 180;

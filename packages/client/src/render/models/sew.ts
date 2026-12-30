@@ -1,21 +1,25 @@
 import * as THREE from 'three';
 import type { ModelRig } from './bones.ts';
 import type { Tile } from './book.ts';
-import { below, type ArtIndex, type shownOf } from './format.ts';
+import { below, STRING, type ArtIndex } from './format.ts';
 import { cornersOf } from './store.ts';
 
 /** Sixteen numbers for the whole body and sixteen for each skin on it: they travel with the bones (characters/rig.ts). */
 export const PALETTE_ROWS = 1;
 /** Role of the bone something is held at → joint of the rig. */
 const HOLDS: Readonly<Record<string, string>> = { grip_r: 'gripR', grip_l: 'gripL', back_weapon: 'back' };
+/** One piece on somebody. `below`: of hair under a hat, where it begins to show. `grip`: where a weapon is, if not where it is usually held. `row`: whose colours it takes, of the rows behind the bones. */
+export interface Sewn { readonly id: string; readonly below: number; readonly grip?: string | undefined }
+/** Colours of one skin: the same shirt may be on somebody twice, dyed two ways. */
+export interface Row { readonly skin: string; readonly coat: number }
 
 /**
  * Pieces to a body, as simple as `level` says. Whatever somebody has on, his own skin, his hair and what he holds become one mesh on one skeleton, so he
  * is one draw like everybody else; which page of the book a corner looks into, and whose colours it takes, is written at the corner.
  */
-export function sew(name: string, index: ArtIndex, shown: ReturnType<typeof shownOf>, skins: readonly string[], rig: ModelRig, level: number, at0: (skin: string) => Tile): THREE.BufferGeometry {
-  const bone0 = rig.rig.names.length + PALETTE_ROWS;
-  const parts = shown.map(({ id, below: under }) => { const p = index.pieces[id]!, l = Math.min(level, p.levels.length - 1), skin = p.levels[l]!.skin; return { c: below(cornersOf(id, l), under), tile: at0(skin), row: bone0 + skins.indexOf(skin), hand: p.kind === 'weapon' ? rig.rig.index[HOLDS[p.grip ?? 'grip_r'] ?? 'gripR'] ?? null : null }; });
+export function sew(name: string, index: ArtIndex, shown: readonly (Sewn & { coat: number })[], rows: readonly Row[], rig: ModelRig, level: number, at0: (skin: string) => Tile): THREE.BufferGeometry {
+  const bone0 = rig.rig.names.length + PALETTE_ROWS, string = rig.rig.index.string ?? 0;
+  const parts = shown.map(({ id, below: under, grip, coat }) => { const p = index.pieces[id]!, l = Math.min(level, p.levels.length - 1), skin = p.levels[l]!.skin; return { c: below(cornersOf(id, l), under), tile: at0(skin), row: bone0 + rows.findIndex((r) => r.skin === skin && r.coat === coat), hand: p.kind === 'weapon' ? rig.rig.index[HOLDS[grip ?? p.grip ?? 'grip_r'] ?? 'gripR'] ?? null : null }; });
   const n = parts.reduce((a, p) => a + p.c.uv.length / 2, 0), m = parts.reduce((a, p) => a + p.c.index.length, 0);
   const position = new Float32Array(n * 3), normal = new Int8Array(n * 4), tangent = new Int8Array(n * 4), smooth = new Int8Array(n * 4), at = new Uint16Array(n * 2), page = new Uint8Array(n * 4), bone = new Uint8Array(n * 4), weight = new Uint8Array(n * 4), ix = n > 65535 ? new Uint32Array(m) : new Uint16Array(m);
   let v = 0, i = 0;
@@ -24,7 +28,7 @@ export function sew(name: string, index: ArtIndex, shown: ReturnType<typeof show
     for (let q = 0; q < k; q++) {
       at[(v + q) * 2] = Math.round((tile.x + (c.uv[q * 2]! / 65535) * tile.size) * 65535); at[(v + q) * 2 + 1] = Math.round((tile.y + (c.uv[q * 2 + 1]! / 65535) * tile.size) * 65535);
       page[(v + q) * 4] = tile.layer; page[(v + q) * 4 + 1] = row; page[(v + q) * 4 + 2] = bone0 - PALETTE_ROWS;
-      for (let b = 0; b < 4; b++) bone[(v + q) * 4 + b] = hand ?? rig.to[c.bone[q * 4 + b]!]!;
+      for (let b = 0; b < 4; b++) { const own = c.bone[q * 4 + b]!; bone[(v + q) * 4 + b] = hand === null ? rig.to[own]! : own === STRING ? string : hand; }
     }
     for (let q = 0; q < c.index.length; q++) ix[i + q] = c.index[q]! + v;
     v += k; i += c.index.length;

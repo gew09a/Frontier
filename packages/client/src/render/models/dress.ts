@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { modelRig, type ModelRig } from './bones.ts';
 import { shownOf, type ArtIndex, type MaskChannel } from './format.ts';
-import { PALETTE_ROWS, sew } from './sew.ts';
-import { art, bundle, forgetBundle, NoRoom, pages, skinReady } from './store.ts';
+import { gripOf, type Grip } from './hands.ts';
+import { PALETTE_ROWS, sew, type Row } from './sew.ts';
+import { art, bundle, cornersOf, forgetBundle, NoRoom, pages, skinReady } from './store.ts';
 
 /**
  * Who is dressed, who is to be, and who has to give up his place. A body with all it has on is fetched when somebody is about to be seen (`ask`), or
@@ -16,6 +17,12 @@ export interface Dressed {
   /** From near to far. */
   readonly levels: readonly THREE.BufferGeometry[];
   readonly skins: readonly string[];
+  /** Whose colours stand behind the bones, one after the other. */
+  readonly rows: readonly Row[];
+  /** How he holds what he has in his hands. */
+  readonly grip: Grip;
+  /** Of the bow in his hand (Piece.pull). */
+  readonly pull?: readonly number[] | undefined;
   readonly triangles: number; readonly tall: number;
 }
 /** What lies in the store for him. */
@@ -60,20 +67,31 @@ function giveUp(before: number): boolean {
   return true;
 }
 
+/**
+ * What somebody has on, as words: `worn_sword`, the id of a piece. `worn_sword@back_weapon`: on the back and not in the hand. `blood_levy@bare`: without what he usually holds. `town_guard_chest~2`: in the second of
+ * the coats of colours he brings along (cast/index.ts), so that every piece can be dyed by itself.
+ */
+export interface Worn { readonly id: string; readonly grip?: string; readonly coat: number }
+export function wornOf(word: string): Worn { const m = /^([^@~]+)(?:@(\w+))?(?:~(\d+))?$/.exec(word); return { id: m?.[1] ?? word, ...(m?.[2] ? { grip: m[2] } : {}), coat: Number(m?.[3] ?? 0) }; }
+
 /** Fetches what is needed and puts it together. Null: there are no models, or one of these is not among them, or there is no room. `far`: as in `ask`. */
 export function dress(worn: readonly string[], far = 0): Promise<Dressed | null> {
   const key = keyOf(worn), index = art(), there = made.get(key); if (there) return Promise.resolve(there);
-  if (!index || worn.length === 0 || !worn.every((id) => index.pieces[id])) return Promise.resolve(null);
+  const all = worn.map(wornOf); if (!index || all.length === 0 || !all.every(({ id }) => index.pieces[id])) return Promise.resolve(null);
+  // Whoever comes in one piece has a weapon of his own.
+  for (const { id, coat, grip: how } of [...all]) if (how !== 'bare') for (const [grip, what] of Object.entries(index.pieces[id]!.holds ?? {})) if (index.pieces[what]) all.push({ id: what, grip, coat });
   const on = coming.get(key), before = far >= EXPECTED ? arrived : Infinity; if (on) { on.far = Math.min(on.far, far); return on.done; }
-  const shown = shownOf(index, worn), pieces = shown.map(({ id }) => index.pieces[id]!), body = pieces.filter((p) => p.kind !== 'weapon'), skeleton = (body[0] ?? pieces[0]!).skeleton, moves = pieces.find((p) => p.moves)?.moves ?? 'human';
-  const skins = [...new Set(pieces.flatMap((p) => p.levels.map((l) => l.skin)))], files = [...new Set([...pieces.map((p) => p.file), ...Object.values(index.moves[moves]?.clips ?? {}).map((c) => c.file)])];
+  const shown = shownOf(index, all.map((w) => w.id)).map((x) => ({ ...x, grip: all[x.at]!.grip, coat: all[x.at]!.coat })), pieces = shown.map(({ id }) => index.pieces[id]!), body = pieces.filter((p) => p.kind !== 'weapon'), skeleton = (body[0] ?? pieces[0]!).skeleton, moves = pieces.find((p) => p.moves)?.moves ?? 'human';
+  const rows: Row[] = [], files = [...new Set([...pieces.map((p) => p.file), ...Object.values(index.moves[moves]?.clips ?? {}).map((c) => c.file)])];
+  for (const [i, p] of pieces.entries()) for (const { skin } of p.levels) if (!rows.some((r) => r.skin === skin && r.coat === shown[i]!.coat)) rows.push({ skin, coat: shown[i]!.coat });
+  const skins = [...new Set(rows.map((r) => r.skin))], grip = gripOf(pieces.flatMap((p, i) => (p.weapon && shown[i]!.grip !== 'back_weapon' ? [p.weapon] : [])));
   const done = (async (): Promise<Dressed | null> => {
     if (body.some((p) => p.skeleton !== skeleton)) throw new Error('its pieces were made for different bodies');
     await Promise.all([...files.map(bundle), ...skins.map((id) => skinReady(id, () => giveUp(before)))]); await pages().ready(skins);
     const rig = rigFor(index, skeleton), levels: THREE.BufferGeometry[] = [];
     // One at a time, and a picture in between: nobody is to feel it.
-    for (let l = 0; l < Math.max(...pieces.map((p) => p.levels.length)); l++) { levels.push(sew(key, index, shown, skins, rig, l, (id) => pages().at(id))); await new Promise((r) => { setTimeout(r, 0); }); }
-    const d: Kept = { key, rig, skeleton, moves, levels, skins, files, triangles: levels[0]!.index!.count / 3, tall: levels[0]!.boundingBox!.max.y, users: 0, last: now() };
+    for (let l = 0; l < Math.max(...pieces.map((p) => p.levels.length)); l++) { levels.push(sew(key, index, shown, rows, rig, l, (id) => pages().at(id))); await new Promise((r) => { setTimeout(r, 0); }); }
+    const d: Kept = { key, rig, skeleton, moves, levels, skins, rows, grip, pull: pieces.find((p, i) => p.pull && shown[i]!.grip !== 'back_weapon')?.pull, files, triangles: levels[0]!.index!.count / 3, tall: tallOf(index, shown.map((x) => x.id)), users: 0, last: now() };
     made.set(key, d); if (made.size > SPARE) { let idle = 0; for (const k of made.values()) if (k.users === 0) idle++; if (idle > SPARE) giveUp(now() - 1000); }
     return d;
   })().catch((e: unknown) => {
@@ -82,6 +100,13 @@ export function dress(worn: readonly string[], far = 0): Promise<Dressed | null>
   }).finally(() => { coming.delete(key); if (!made.has(key)) { const still = new Set([...made.values(), ...coming.values()].flatMap((k) => k.skins)); for (const s of skins) if (!still.has(s)) pages().drop(s); } });
   coming.set(key, { skins, files, far, done });
   return done;
+}
+
+/** Up to the top of the head: hats, crests and what he holds up do not make him any taller. A creature is as tall as it is. */
+function tallOf(index: ArtIndex, ids: readonly string[]): number {
+  const heads = ids.filter((id) => index.pieces[id]!.kind === 'head'), of = heads.length ? heads : ids.filter((id) => index.pieces[id]!.kind !== 'weapon'); let y = 0;
+  for (const id of of.length ? of : ids) { const { position } = cornersOf(id, 0); for (let i = 1; i < position.length; i += 3) y = Math.max(y, position[i]!); }
+  return y;
 }
 
 /** True: he is here. Else he is fetched, those nearest first. `far`: metres, or EXPECTED and more. Cheap: may be asked again and again. */
@@ -115,21 +140,21 @@ export function dressStats(): { here: number; worn: number; coming: number; byte
   return { here: made.size, worn, coming: asks.size + coming.size, bytes };
 }
 
-const CHANNELS: readonly MaskChannel[] = ['R', 'G', 'B', 'A'], colour = new THREE.Color();
+/** What somebody picks is rubbed into old cloth: so much of its strength goes. What was delivered in a colour stays as it is. */
+const FADED: Readonly<Record<string, number>> = { cloth: 0.34, 'second color: trim': 0.42, leather: 0.15, metal: 0.25, hair: 0.12 };
+const CHANNELS: readonly MaskChannel[] = ['R', 'G', 'B', 'A'], colour = new THREE.Color(), grey = new THREE.Color();
 /**
- * Columns of a skin's sixteen numbers: what its first, second, third and fourth colour is multiplied with; behind the first, 1 if it glows instead, behind the second, 1 if the first is laid over grey.
- * The first sixteen are for all of it: a tint and how much of it, and a hue for whatever glows on it, 1 behind it if there is one.
+ * Columns of a skin's sixteen numbers: what its first, second, third and fourth colour is multiplied with; behind the first, 1 if it glows instead.
+ * `coats`: colours for some of the pieces only, see `wornOf`. The first sixteen are for all of it: a tint and how much of it, and a hue for whatever glows on it, 1 behind it if there is one.
  */
-export function paletteOf(d: Dressed, picked: Picked = {}, tint?: readonly [hex: string, k: number], light?: string): Float32Array {
-  const index = art()!, out = new Float32Array((PALETTE_ROWS + d.skins.length) * 16);
+export function paletteOf(d: Dressed, picked: Picked = {}, tint?: readonly [hex: string, k: number], light?: string, coats: readonly Picked[] = []): Float32Array {
+  const index = art()!, out = new Float32Array((PALETTE_ROWS + d.rows.length) * 16);
   if (tint) { colour.set(tint[0]); out.set([colour.r, colour.g, colour.b, tint[1]]); }
   if (light) { colour.set(light); const most = Math.max(colour.r, colour.g, colour.b, 0.01); out.set([colour.r / most, colour.g / most, colour.b / most, 1], 4); }
-  d.skins.forEach((id, i) => {
-    const s = index.skins[id]!, o = (PALETTE_ROWS + i) * 16, plain = colour.setRGB(s.neutral, s.neutral, s.neutral, THREE.SRGBColorSpace).r;
-    CHANNELS.forEach((c, k) => { const w = s.colours[c]; if (!w) { out.set([1, 1, 1], o + k * 4); return; } colour.set(picked[w.what] ?? w.usual); out.set([colour.r / plain, colour.g / plain, colour.b / plain], o + k * 4); });
+  d.rows.forEach(({ skin, coat }, i) => {
+    const own = coat > 0 ? { ...picked, ...coats[coat - 1] } : picked, s = index.skins[skin]!, o = (PALETTE_ROWS + i) * 16, plain = colour.setRGB(s.neutral, s.neutral, s.neutral, THREE.SRGBColorSpace).r;
+    CHANNELS.forEach((c, k) => { const w = s.colours[c]; if (!w) { out.set([1, 1, 1], o + k * 4); return; } colour.set(own[w.what] ?? w.usual); const pale = own[w.what] ? FADED[w.what] : undefined; if (pale) { const l = 0.2126 * colour.r + 0.7152 * colour.g + 0.0722 * colour.b; colour.lerp(grey.setRGB(l, l, l), pale); } out.set([colour.r / plain, colour.g / plain, colour.b / plain], o + k * 4); });
     out[o + 3] = s.glow ? 1 : 0;
-    // Cloth may have come in a colour of its own; whoever picks another one wants that one, and not the two on top of each other.
-    if (s.colours.R?.what === 'cloth' && picked.cloth) out[o + 7] = 1;
   });
   return out;
 }
