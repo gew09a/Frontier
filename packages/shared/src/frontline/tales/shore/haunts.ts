@@ -8,7 +8,7 @@ import { COUNTRY, THRESHOLD } from './nodes.ts';
  * What people of ours want done on the grounds nobody fights a war over (../../haunts), and about the beasts between here and there: so many of these, those things
  * off them, the one at the back. No place changes hands for it. One of them is a page of the first evening, so that everybody has stood among them after ten minutes.
  */
-const foe = (...ids: string[]): readonly EnemyId[] => ids.map((id) => `front:${id}` as EnemyId), FELLING = place(THRESHOLD, '_felling'), ROUND = place(THRESHOLD, '_round');
+const foe = (...ids: string[]): readonly EnemyId[] => ids.map((id) => `front:${id}` as EnemyId), FELLING = place(THRESHOLD, '_felling'), DIG = place(THRESHOLD, '_scratchings'), GRAVES = place(THRESHOLD, '_graves'), KENNELS = place(THRESHOLD, '_kennels'), IRON = 'strand_iron', ROUND = place(THRESHOLD, '_round');
 const YARD = foe('feller', 'hauler', 'barker'), HIDE = frontHides(COUNTRY[THRESHOLD])[0]![1], WOOD = 'wreck_oak';
 export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   quest(THRESHOLD, 'felling', {
@@ -48,5 +48,65 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
     wait: 'Anything out there with paws that looks at you first. In the wood they\'re grey, and along the shore they\'re the colour of the shore.',
     done: 'Two of them have lain down. Look at that. That one\'s snoring.\n\nThe skins are yours. I don\'t want them in here, he\'d only start again.',
     goals: [{ t: 'kill', enemies: foe('wild_trunk_wolf', 'wild_wrack_hound', 'wild_gull_cat', 'wild_low_wolf', 'wild_bark_bear', 'wild_reed_cat'), count: 8, label: 'Whatever goes round the camp on paws', area: ROUND }],
+  }),
+  // ── The Scratchings ──
+  quest(THRESHOLD, 'scratchings', {
+    aside: true, name: 'Somebody Else\'s Iron', giver: 'front:smith', after: ['felling'], open: ALWAYS, deeds: 60, goods: { potion: 2, [IRON]: 5 },
+    text: 'East of here they\'ve found iron, and they\'re having the hill for it. All day, tick, tick, tick. I hear it in my teeth.\n\nEvery lump they dig up comes back to us with a handle on. Ten of them fewer, please.',
+    wait: 'East, before the grass begins. They\'ve got picks. A pick\'s a very bad weapon, right up to when it isn\'t.',
+    done: 'It\'s stopped. My teeth say thank you.\n\nHere, five pieces, they left them lying about. It\'s good iron. It\'s nearly a pity.',
+    goals: [{ t: 'kill', enemies: foe('digger', 'hauler', 'sifter'), count: 10, label: 'Vhar at the Scratchings', area: DIG }],
+  }),
+  quest(THRESHOLD, 'samples', {
+    aside: true, name: 'What They Put in Their Pockets', giver: 'front:quartermaster', after: ['felling'], open: ALWAYS, deeds: 50, goods: { potion: 2, [IRON]: 4 },
+    text: 'They sift. I\'ve watched them. They throw away iron, good iron, and put something in their pockets, and look round first.\n\nI\'d like five of whatever it is. I don\'t like it when somebody knows more about stones than I do.',
+    wait: 'In the pockets. Off the ones who dig and the ones who sift. The ones who carry never get any, that\'s why they\'re so cross.',
+    done: 'Teeth. They\'re teeth, and they\'re stone, and look at the size.\n\nI\'m going to write down pebbles. If anybody asks you, it was pebbles.',
+    goals: [{ t: 'collect', from: foe('digger', 'sifter'), chance: 0.5, count: 5, label: 'What they put in their pockets', area: DIG }],
+  }),
+  quest(THRESHOLD, 'old_seam', {
+    aside: true, name: 'Follows It Wherever It Goes', giver: 'front:smith', after: ['scratchings'], open: ALWAYS, deeds: 90, goods: { potion: 2, [IRON]: 6 }, gear: { slot: 'wrists', ilvl: 12, rarity: 'uncommon' }, hard: true,
+    text: 'They\'ve got an old one there who smells where it lies. Puts his face to the rock, and says, there. He\'s never wrong.\n\nToday he had his face to our wall. Do you see what I\'m getting at?',
+    calls: 'When he lifts it over his head, don\'t stand there and look at it!',
+    wait: 'At the back, by the tents. He\'s as wide as the pit. When he hits the ground, be somewhere else.',
+    done: 'He\'d have been under my bench in a week.\n\nI\'ve put these together for you while you were gone. If you hadn\'t come back, I\'d have worn them. I had them on already. They\'re warm.',
+    goals: [{ t: 'kill', enemies: foe('old_seam'), count: 1, label: 'Old Seam', area: DIG }],
+  }),
+  // ── The Low Graves ──
+  quest(THRESHOLD, 'graves', {
+    aside: true, name: 'They Won\'t Lie Down', giver: 'front:healer', after: ['felling'], open: ALWAYS, deeds: 60, goods: { potion: 3 },
+    text: 'North by the water there\'s a burial field. Not ours, not the Vhar\'s. Older. They\'ve been getting up since the portal opened, and I think the noise woke them.\n\nTen of them. Be kind about it. Hard, but kind.',
+    wait: 'They\'re still in their best clothes. Somebody had ironed those.',
+    done: 'Thank you. I\'ve spent all day keeping people out of the ground, and all evening asking you to put some back.\n\nThey ought to have had flowers. There aren\'t any. I\'ve sent a turnip.',
+    goals: [{ t: 'kill', enemies: foe('well_dressed', 'hired_mourner'), count: 10, label: 'Laid to rest again', area: GRAVES }],
+  }),
+  quest(THRESHOLD, 'names', {
+    aside: true, name: 'Eleven Words for Late', giver: 'shore:edwin', after: ['felling'], open: ALWAYS, deeds: 50, goods: { potion: 2, stew: 2 },
+    text: 'Each of them has got a little plate round his neck, with a name on. I need them for the book. Nobody\'s written down this language, and those who spoke it are up and about.\n\nSix would do. They won\'t want to give them to you.',
+    wait: 'On a string, under the collar. If it\'s got two names on it, bring it all the same. I\'ll cry later.',
+    done: 'That says baker. That says baker\'s wife. That\'s a short one, that\'s a child or a dog.\n\nI\'ll copy them out, and then you or I will take them back. Me, I think. You\'ve done your half.',
+    goals: [{ t: 'collect', from: foe('well_dressed'), chance: 0.6, count: 6, label: 'Name plates', area: GRAVES }],
+  }),
+  quest(THRESHOLD, 'sexton', {
+    aside: true, name: 'Room for One More', giver: 'front:healer', after: ['graves'], open: ALWAYS, deeds: 90, goods: { potion: 3 }, gear: { slot: 'neck', ilvl: 12, rarity: 'uncommon' }, hard: true,
+    text: 'There\'s one who digs. Every night there\'s another hole, and this morning I counted, and there were as many as we have in the tents.\n\nHe\'s left a stone by each. There\'s nothing on them yet. I\'d like it to stay that way.',
+    wait: 'At the barrow, right at the back, between two who cry for money. He won\'t stop digging when you come. He\'ll only look at how tall you are.',
+    done: 'Then I\'ll have the holes filled in. All of them. I\'m going to stand there and watch.\n\nThis hung on his spade. It\'s been blessed, by somebody, for something. I\'d wear it. I\'d wear anything, just now.',
+    goals: [{ t: 'kill', enemies: foe('sexton'), count: 1, label: 'The Sexton', area: GRAVES }],
+  }),
+  // ── The Kennels ──
+  quest(THRESHOLD, 'kennels', {
+    aside: true, name: 'What They Are Fed', giver: 'front:scout', after: ['first'], open: ALWAYS, deeds: 70, goods: { potion: 3, [HIDE]: 5 },
+    text: 'Beyond the sawmill they breed dogs. For us. Each of them gets one of our boots to sleep on, so that it knows who\'s meant.\n\nI\'m two boots short. Go down and see to eight dogs and four of those who feed them.',
+    wait: 'South, behind the yard. Go in with the wind in your face. If it\'s at your back, they\'ve been expecting you for an hour.',
+    done: 'I went and listened. Nothing. You can hear the sea from up there, did you know?\n\nI\'ve got one boot back. It\'s been slept on. I\'m wearing it anyway.',
+    goals: [{ t: 'kill', enemies: foe('kennel_hound'), count: 8, label: 'Kennel Hounds', area: KENNELS }, { t: 'kill', enemies: foe('houndkeeper'), count: 4, label: 'Houndkeepers', area: KENNELS }],
+  }),
+  quest(THRESHOLD, 'old_mother', {
+    aside: true, name: 'None of Them Are Hers', giver: 'front:scout', after: ['kennels'], open: ALWAYS, deeds: 90, goods: { potion: 3, [HIDE]: 8 }, gear: { slot: 'shoulders', ilvl: 12, rarity: 'uncommon' }, hard: true,
+    text: 'There\'s an old one at the back. She\'s grey, and she lies there, and the young ones bring her things. As long as she\'s there they\'ll get more dogs.\n\nShe looked at me for a long time. I had the feeling she was sorry for me.',
+    wait: 'Between the tents. She\'s asleep. Then she isn\'t, and there\'s nothing in between.',
+    done: 'You carry her skin as if it was heavy. It is, isn\'t it?\n\nPut it over your shoulders. It\'s the warmest thing in the whole camp, and nobody will ever ask you to move up.',
+    goals: [{ t: 'kill', enemies: foe('old_mother'), count: 1, label: 'Old Mother', area: KENNELS }],
   }),
 ];

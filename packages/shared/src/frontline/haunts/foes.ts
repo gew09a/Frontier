@@ -15,4 +15,16 @@ export const FRONT_HAUNT_FOES = Object.fromEntries([
   foe('barker', { name: 'Vhar Barker', title: 'Bark, Not Dogs', kind: 'archer', body: 'poacher', scale: 1.04, tint: ['#7a6a44', 0.5], abilities: ['h_quarrel'], tough: 0.55, fierce: 0.46 }),
   foe('yard_hound', { name: 'Yard Hound', kind: 'swift', body: 'snow_wolf', scale: 0.92, tint: ['#4a3a30', 0.6], abilities: ['e_hamstring'], hide: 'leather', carries: 'wolf', tough: 0.55, fierce: 0.5 }),
   foe('kerf', { name: 'Kerf', title: 'Takes a Little More Each Time', kind: 'fighter', rank: 'elite', body: 'champion', scale: 1.18, tint: ['#8a4a2c', 0.45], abilities: ['e_sweeping_blade', 'e_heavy_blow'], tough: 0.86, fierce: 0.54 }),
+  // The Scratchings.
+  foe('digger', { name: 'Vhar Digger', kind: 'fighter', body: 'cutthroat', scale: 1.08, tint: ['#6a5a50', 0.5], abilities: ['e_heavy_blow'], tough: 0.62, fierce: 0.5 }),
+  foe('sifter', { name: 'Vhar Sifter', title: 'Is Looking for Something Smaller', kind: 'archer', body: 'poacher', scale: 1.02, tint: ['#7a4a38', 0.5], abilities: ['h_quarrel'], tough: 0.55, fierce: 0.46 }),
+  foe('old_seam', { name: 'Old Seam', title: 'Follows It Wherever It Goes', kind: 'brute', rank: 'elite', body: 'brute', scale: 1.25, tint: ['#5a4038', 0.5], abilities: ['e_ground_slam', 'e_heavy_blow'], tough: 0.6, fierce: 0.46 }),
+  // The Low Graves.
+  foe('well_dressed', { name: 'Well Dressed', title: 'For the Occasion', kind: 'fighter', body: 'skeleton', scale: 1.02, tint: ['#a89c84', 0.4], abilities: ['e_bone_cleave'], hide: 'bare', carries: 'bandit', tough: 0.6, fierce: 0.5 }),
+  foe('hired_mourner', { name: 'Hired Mourner', title: 'Was Paid until Sunday', kind: 'caster', body: 'bone_mage', tint: ['#6a6478', 0.4], abilities: ['e_shadow_bolt'], school: 'shadow', hide: 'bare', carries: 'bandit', tough: 0.6, fierce: 0.5 }),
+  foe('sexton', { name: 'The Sexton', title: 'Has Room for One More', kind: 'fighter', rank: 'elite', body: 'revenant', scale: 1.12, tint: ['#5a5a4a', 0.5], abilities: ['e_heavy_blow', 'e_bone_cleave'], hide: 'bare', carries: 'bandit', tough: 0.84, fierce: 0.54 }),
+  // The Kennels.
+  foe('kennel_hound', { name: 'Kennel Hound', kind: 'swift', body: 'hyena', scale: 0.95, tint: ['#5a3a30', 0.5], abilities: ['e_hamstring'], carries: 'wolf', tough: 0.6, fierce: 0.52 }),
+  foe('houndkeeper', { name: 'Vhar Houndkeeper', title: 'Eats after Them', kind: 'fighter', body: 'skirmisher', scale: 1.08, tint: ['#7a5a40', 0.45], abilities: ['e_lunge'], tough: 0.66, fierce: 0.5 }),
+  foe('old_mother', { name: 'Old Mother', title: 'None of Them Are Hers. She Lets Them Think So', kind: 'swift', rank: 'elite', body: 'snow_wolf', scale: 1.4, tint: ['#8a7a70', 0.4], abilities: ['e_hamstring', 'e_leap_at'], carries: 'wolf', tough: 0.84, fierce: 0.54 }),
 ]) as Readonly<Record<FrontFoeId, EnemyDef>>;

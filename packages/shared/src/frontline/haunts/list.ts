@@ -43,6 +43,52 @@ export const HAUNTS: readonly Haunt[] = [
       { enemy: 'kerf', more: 5, doing: 'watch', by: [[0, 0]], at: [[0, -29.5]], backMs: 240_000 },
     ],
   },
+  {
+    id: 'scratchings', node: 'shore.0' as NodeId, name: 'The Scratchings', blurb: 'They have found iron, and are taking the hill apart to see where it goes.', x: -1872, z: 600, yaw: -1.19, r: 56, power: 98,
+    clears: [[0, 0, 30], [-26, -12, 22], [27, -10, 22], [3, -34, 22], [-4, 32, 20], [24, 22, 17]],
+    things: [
+      ['host_pit', 0, -6, 0, 1.3], ['host_crane', -9, -14, 0.5], ['host_slag', -20, -4, 0.3, 1.4], ['host_slag', 22, -14, 1, 1.5], ['host_slag', 14, 12, 0.6, 1.2], ['host_slag', -28, -20, 2, 1.5], ['ore_cart', 8, 4, 0.9], ['ore_cart', -12, 10, 2.2], ['ore_cart', 26, 2, 0.2],
+      ['host_scaffold', 12, -20, 0.2], ['war_tent', -8, -40, 0.3], ['war_tent', 7, -42, -0.2], ['war_tent', 20, -36, -0.6], ['campfire', 3, -32], ['host_rack', -14, -32, 0.5], ['crates', 14, -30, 0.3], ['barrels', -4, 20, 0.2], ['host_wagon', 6, 24, 0.5], ['vhar_mast', 0, -26], ['spike_wall', -14, 40, 0.2], ['spike_wall', 12, 40, -0.2], ['vhar_post', 0, 44],
+    ],
+    foes: [
+      { enemy: 'digger', doing: 'dig', at: [[-19, 2], [20, -8], [16, 17], [-31, -14], [30, -16], [6, 12], [-26, -28], [32, 8]] },
+      { enemy: 'hauler', roam: 8, at: [[-8, 24], [18, 30], [-14, 12], [24, 2]] },
+      { enemy: 'sifter', roam: 2, at: [[-34, 2], [36, -6], [0, 36], [-16, -18]] },
+      { enemy: 'digger', pair: true, doing: 'dig', at: [[-3, -12.5], [4, -12.5]] },
+      { enemy: 'hauler', pair: true, more: 2, doing: 'sit', by: [[3, -32]], at: [[-1, -33.5], [0.5, -35.5]] },
+      { enemy: 'old_seam', more: 4, doing: 'watch', by: [[0, -6]], at: [[9, -36]], backMs: 240_000 },
+    ],
+  },
+  {
+    id: 'graves', node: 'shore.0' as NodeId, name: 'The Low Graves', blurb: 'Somebody buried them well. It has not helped.', x: -2176, z: 296, yaw: 0.257, r: 56, power: 97,
+    clears: [[0, 0, 30], [-24, 10, 22], [26, 6, 23], [-6, -28, 23], [20, -24, 20], [4, 30, 18]],
+    things: [
+      ...([[-8, 12], [-4, 12.4], [0, 12], [4, 12.5], [8, 12], [-9, 5], [-4.5, 5.3], [5, 5], [9.5, 5.4], [-24, 14], [-20, 14.4], [-28, 13.6], [-26, 7], [-22, 7.2], [24, 10], [28, 10.3], [32, 9.6], [26, 3], [30, 3.4], [-10, -20], [-5.5, -20.4], [-1, -20], [18, -18], [22, -18.4], [-12, -27], [24, -25]] as const).map(([r, a], i) => ['gravestone', r, a, ((i * 37) % 9) * 0.06 - 0.24, 0.9 + ((i * 13) % 5) * 0.08] as const),
+      ['barrow_door', -4, -40, 0, 1], ['grave_light', -9, -36], ['grave_light', 2, -36], ['grave_light', 0, 26], ['grave_light', 16, 0], ['bone_pile', 12, -8, 0.4], ['bone_pile', -18, -6, 1.2], ['tomb_column', -12, 30, 0.1], ['tomb_column', 12, 30, -0.1],
+    ],
+    foes: [
+      { enemy: 'well_dressed', roam: 4, at: [[-13, 16], [14, 16], [-30, 18], [36, 14], [-34, 2], [20, 4], [36, -4], [-16, -12], [10, -16], [30, -20], [0, 22], [-22, -26]] },
+      { enemy: 'hired_mourner', roam: 1, at: [[-6, 8], [27, 6.5], [-24, 10], [20, -30]] },
+      { enemy: 'well_dressed', pair: true, more: 1, at: [[-7, -23.5], [-3, -23.5]] },
+      { enemy: 'hired_mourner', pair: true, more: 1, at: [[-10, -34], [3, -34]] },
+      { enemy: 'sexton', more: 4, doing: 'dig', at: [[-4, -32]], backMs: 240_000 },
+    ],
+  },
+  {
+    id: 'kennels', node: 'shore.0' as NodeId, name: 'The Kennels', blurb: 'One hears it before one sees it, and then one is seen.', x: -2096, z: 968, yaw: 3.086, r: 54, power: 100,
+    clears: [[0, 0, 29], [-26, 6, 22], [26, 2, 22], [0, -30, 22], [-20, -22, 19], [22, -22, 18], [0, 30, 18]],
+    things: [
+      ['host_cage', -20, 2, 0.4], ['host_cage', -26, 9, 1.1], ['host_cage', 21, 4, -0.5], ['host_cage', 27, -4, -1.2], ['host_cage', -14, -18, 0.3], ['host_cage', 16, -20, -0.4], ['bone_pile', 0, 4, 0.2, 1.4], ['bone_pile', -10, 14, 0.9], ['bone_pile', 12, 10, 2], ['host_pots', -4, -8], ['campfire', 3, -14],
+      ['vhar_hide', -30, -10, 0.8], ['vhar_hide', 32, -14, -0.8], ['war_tent', -7, -36, 0.2], ['war_tent', 8, -37, -0.2], ['host_rack', 14, -30, -0.4], ['vhar_mast', 0, -24], ['spike_wall', -16, 36, 0.3], ['spike_wall', 16, 36, -0.3], ['vhar_fence', -34, 18, 0.9], ['vhar_fence', 35, 14, -0.9],
+    ],
+    foes: [
+      { enemy: 'kennel_hound', roam: 5, at: [[-12, 24], [14, 26], [-34, 6], [36, 4], [-22, 18], [24, 16], [-34, -18], [34, -22], [2, 12]] },
+      { enemy: 'houndkeeper', roam: 5, at: [[-16, 6], [16, -2], [0, 34], [-22, -14], [24, -14]] },
+      { enemy: 'kennel_hound', pair: true, doing: 'feed', at: [[-2, 5], [2.5, 3]] },
+      { enemy: 'houndkeeper', pair: true, more: 2, doing: 'warm', by: [[3, -14]], at: [[1, -17], [5.5, -16.5]] },
+      { enemy: 'old_mother', more: 4, doing: 'sleep', at: [[0, -31]], backMs: 240_000 },
+    ],
+  },
 ];
 /** From its own measures to those of the land. */
 export const inHaunt = (h: Pick<Haunt, 'x' | 'z' | 'yaw'>, [right, ahead]: readonly [number, number, ...number[]]): { x: number; z: number } => { const s = sin(h.yaw), c = cos(h.yaw); return { x: h.x + right * c + ahead * s, z: h.z - right * s + ahead * c }; };
