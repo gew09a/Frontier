@@ -21,7 +21,7 @@ export interface Runner { readonly id: number; readonly x: number; readonly z: n
 /** A hold, or somebody on the road. */
 export interface Run {
   readonly job: HoldJob | WalkJob;
-  /** Everybody who has a part in it, and for which quest. */ readonly crew: Map<number, string>;
+  /** Everybody who has a part in it, and for which quest. */ readonly crew: Map<number, string>; /** Who of them has been struck down at it: he has done his part, even if he is still on the way back when it is over. */ readonly fell: Set<number>;
   readonly at: { x: number; z: number }; lots: number; readonly foes: Set<number>; nextAt: number; /** When the last lot came. */ sentAt: number; /** When one of them was last near and on his feet. */ nearAt: number; /** 0 to 1. */ hurt: number;
   text: string; /** Over, and gone at this time. */ goneAt: number | null;
   /** `gone`: metres walked; `soldier`: what he fights with. */ walker: { readonly id: number; readonly soldier: Soldier; readonly company: readonly number[]; gone: number; moves: boolean } | null;
