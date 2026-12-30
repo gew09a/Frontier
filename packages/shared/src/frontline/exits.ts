@@ -4,6 +4,8 @@ import { hashString } from '../rng.ts';
 import { standing } from './install.ts';
 import { LAID_EXITS } from './laid.ts';
 
+/** Where the four roads leave the zone; out is against `yaw`. */
+export const EXITS = LAID_EXITS;
 /** The roads out of the zone, where they go through its border: a gate of old stone with its bars down, from rock to rock. It is there so that nobody meets an edge without a reason; it opens when there is a land behind it. */
 standing('exits', () => ({
   structures: LAID_EXITS.flatMap(({ id, x, z, yaw }): Structure[] => {
