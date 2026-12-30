@@ -33,7 +33,7 @@ export function partFor(body: string, desc: Who, tint?: CharacterDesc['tint']): 
   const beast = beastFor(desc.def, body); if (beast) return { name: `${desc.def}/${body}`, role: beast, tint: beast.tint ?? coat(tint) };
   return personFor(body, desc, tint);
 }
-type Who = Pick<CharacterDesc, 'kind' | 'gear' | 'def'> & Partial<Pick<CharacterDesc, 'seed' | 'tool' | 'pack'>>;
+type Who = Pick<CharacterDesc, 'kind' | 'gear' | 'def' | 'name'> & Partial<Pick<CharacterDesc, 'seed' | 'tool' | 'pack'>>;
 /** What he is drawn from, or null: nobody plays him, or he is not here. */
 export function castFor(body: string, desc: Who, tint?: CharacterDesc['tint']): CharacterDefinition | null {
   if (!art()) return null;
@@ -78,6 +78,9 @@ function aloft(a: Animator, inst: SkeletonInstance, rig: Rig, lift: number, beat
 }
 const ALONG = new THREE.Vector3(0, 0, 1);
 
+/** What people do for whom nobody has made a clip: once for each build, however many of them there are. */
+const owns = new WeakMap<Rig, AnimSet>();
+const own = (rig: Rig): AnimSet => { let a = owns.get(rig); if (!a) owns.set(rig, (a = folkAnims(rig.spec, {}))); return a; };
 const bodies = new Map<string, { d: Dressed; def: CharacterDefinition }>();
 onGone((d) => { for (const [k, b] of bodies) if (b.d === d) bodies.delete(k); if (!wears((o) => o.skeleton === d.skeleton && o.moves === d.moves)) forgetMoves(d); });
 /** One body with these things on, or null as long as they are not here. */
@@ -85,7 +88,7 @@ export function modelled(name: string, role: Role, tint?: CharacterDesc['tint'])
   const { worn, coats } = wornBy(role), d = dressed(worn); if (!d) return null;
   const key = `${name}|${d.key}|${JSON.stringify([role.colours ?? {}, coats])}|${tint?.join() ?? ''}|${role.light ?? ''}|${role.lift ?? ''}|${role.flaps ?? ''}|${role.height}|${role.keeps ?? ''}|${role.shade ?? ''}`, known = bodies.get(key); if (known) return known.def;
   const m = movesOf(d); if (!m) return null;
-  const ours: AnimSet | null = d.rig.people ? folkAnims(d.rig.rig.spec, {}) : null, book = pages(), size = role.height / d.tall, lift = (role.lift ?? 0) / size;
+  const ours: AnimSet | null = d.rig.people ? own(d.rig.rig) : null, book = pages(), size = role.height / d.tall, lift = (role.lift ?? 0) / size;
   const model: ModelBody = { rig: d.rig.rig, levels: d.levels, palette: paletteOf(d, role.colours, tint, role.light, coats, role), triangles: d.triangles, paints: modelPaints(book), deliver: (gl) => book.deliver(gl, d.skins), hold: () => hold(d), settle: (a) => (a as Partial<ModelAnimator>).holds?.(d), animate: (inst, scale, seed) => { const a = createModelAnimator(d, m, inst, ours, scale, seed); return lift || role.flaps ? aloft(a, inst, d.rig.rig, lift, role.flaps ? seed : null) : a; } };
   const def: CharacterDefinition = { rig: d.rig.rig.spec, build: () => {}, anim: ours ?? ({} as AnimSet), model, size, height: d.tall + lift, reach: d.levels[0]!.boundingSphere!.radius * 1.4, rim: role.rim ?? '#ffe6cf', rimStrength: role.rimStrength ?? 0.35, muzzle: (role.muzzle as CharacterDefinition['muzzle'] | undefined) ?? { bone: d.rig.people ? 'handR' : 'head', at: d.rig.people ? [0, 0, 0.6] : [0, 0, 0.2] }, glows: [] };
   bodies.set(key, { d, def });

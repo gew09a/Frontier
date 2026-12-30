@@ -32,6 +32,8 @@ Written on 30 December 2026, 09:35, by the Claude that looks after the project, 
 - Fight numbers in the open world stay. In dungeons a bot that plays like a person dies in 50 to 60 of 100 first tries.
 - **Broad talk about how the game should feel is talk.** Nothing is tied down to rules from it. Concrete instructions are done.
 - **One theme for each zone**, natural borders, never an invisible wall. Nothing is locked, no order is required, and going behind the enemy's lines is simply allowed.
+- **Other peoples live under the Empire as slaves** and are used in its blood rituals. Late in a region's quests a people is freed, and from then on everybody can create characters of it; over the years more and more. Elves and dwarves first. Until then: "Enslaved Elf" and "Enslaved Dwarf" fight among the Empire's troops because they are forced to (red names), and there are villages where they still live half free (yellow names: they start nothing). This is his direction, not a set of rules yet; nothing of the freeing is built.
+- **New ways to play are his to decide.** An AI's ideas for activities, calendars and systems are only ideas.
 - **Plain writing.** No joke titles, no riddles, nothing that sounds clever for its own sake.
 - **The world shall feel alive and look different from zone to zone**, with more fantastical things: a forest of giants, floating mountains.
 - No place a circle. Not childish, a touch of grim. Nothing taken from other games.

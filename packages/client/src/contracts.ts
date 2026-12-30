@@ -448,6 +448,8 @@ export interface CharacterView {
 
 export interface CharacterDesc {
   kind: EntityKind; def: string; seed: number; scale: number; level: number;
+  /** Townspeople: what he is called. Whoever has a name looks the same tomorrow (render/models/cast/town.ts). */
+  name?: string;
   /** As in `EntityFull.gear`. Players: slot → look; missing or null: the class as everybody knows it. */
   gear?: Readonly<Partial<Record<string, string>>> | null;
   /** Players: do not make the clothes on the spot. Nobody is seen until they are done, a few frames later. */

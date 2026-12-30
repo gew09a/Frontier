@@ -8,7 +8,7 @@ describe('the list of a delivery', () => {
   it('takes what is ready, and nothing of who made it', () => {
     const { ready, waiting, refused } = readManifest([good, { ...good, id: 'later', status: 'wip' }]);
     expect(refused).toEqual([]); expect(waiting).toBe(1);
-    expect(ready).toEqual([{ id: 'my_set_chest', kind: 'armor', files: good.files, mask: good.mask, slot: 'chest', hides: ['torso'], hidesAlso: ['hair'], fits: ['body_a'], hits: {}, clips: {}, holds: {}, neutral: '#d7d7d7', colours: { R: { what: 'cloth', usual: '#9a7a65' } } }]);
+    expect(ready).toEqual([{ id: 'my_set_chest', kind: 'armor', files: good.files, mask: good.mask, slot: 'chest', hides: ['torso'], hidesAlso: ['hair'], fits: ['body_a'], hits: {}, clips: {}, holds: {}, flat: false, over: false, notWith: [], shapes: [], neutral: '#d7d7d7', colours: { R: { what: 'cloth', usual: '#9a7a65' } } }]);
     expect(JSON.stringify(ready)).not.toMatch(/somebody|ours to use/);
   });
   it('refuses what says nothing of where it comes from or what is allowed', () => {
@@ -22,6 +22,11 @@ describe('the list of a delivery', () => {
     const { ready, refused } = readManifest([null, { ...good, id: 'Bad Name' }, good, good, { ...good, id: 'no_slot', slot: undefined }, { ...good, id: 'odd', type: 'hat' }]);
     expect(ready.map((e) => e.id)).toEqual(['my_set_chest']); expect(refused).toHaveLength(4);
     expect(readManifest({ nothing: 1 }).refused).toEqual(['manifest.json is not a list']);
+  });
+  it('knows what goes with what: hats, cloaks, hair that can lie flat, and how much smaller the things of a small one are', () => {
+    const more = (info: object, e: object = {}) => readManifest([{ ...good, ...e, info }]).ready[0]!;
+    expect(more({ hides_also: ['hair'], hair_under_hat: true })).toMatchObject({ flat: true, over: false }); expect(more({ kind: 'cape', not_with: ['my_set_shoulders', 7] })).toMatchObject({ over: true, notWith: ['my_set_shoulders'] });
+    expect(more({ shape_keys: { under_hat: '1 under a hat' } }, { type: 'hair' }).shapes).toEqual(['under_hat']); expect(more({ item_scale: 0.85 }).itemScale).toBe(0.85); expect(more({ item_scale: 0 }).itemScale).toBeUndefined(); expect(more({ part: 'ears' }, { type: 'head' }).region).toBe('ears');
   });
   it('reads clips: which loop, how fast they go, when a blow lands', () => {
     const { ready } = readManifest([{ id: 'wolf_moves', type: 'animation', files: ['animations/wolf.glb'], skeleton: 'wolf', hits: { attack_1: 20, bad: 'x' }, status: 'ready', origin: 'a', license: 'b', info: { clips: { run: { loop: true, speed: 4.6, frames: 16 }, hit: { loop: false, speed: -1 } } } }]);

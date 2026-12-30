@@ -75,6 +75,12 @@ describe('what somebody has on', () => {
     expect(shownOf(index, ['hair', 'full_beard', 'hood']).map((x) => x.id)).toEqual(['hood']);
     expect(shownOf(index, ['torso', 'nothing_of_that_name']).map((x) => x.id)).toEqual(['torso']);
   });
+  it('lies flat under a hat that lets it, and falls over a cloak', () => {
+    const { pieces: p } = index, more = { pieces: { ...p, long: piece({ kind: 'hair', forms: { hat: 'long.hat', cape: 'long.cape', both: 'long.both' } }), cap: piece({ kind: 'armor', hides: ['hair'], brim: 1.6, flat: true }), cloak: piece({ kind: 'armor', over: true }), ears: piece({ kind: 'head', region: 'ears' }), helmet: piece({ kind: 'armor', hides: ['ears'] }) } } as unknown as ArtIndex, of = (...w: string[]) => shownOf(more, w)[0];
+    expect(of('long', 'cap')).toEqual({ at: 0, id: 'long.hat', below: Infinity }); expect(of('long', 'cloak')).toEqual({ at: 0, id: 'long.cape', below: Infinity }); expect(of('long', 'cloak', 'cap')).toEqual({ at: 0, id: 'long.both', below: Infinity });
+    // Hair that cannot is cut off, and a hat that hides it hides it.
+    expect(of('hair', 'cap')).toEqual({ at: 0, id: 'hair', below: 1.6 }); expect(of('long', 'hood')!.id).toBe('hood'); expect(of('long')!.id).toBe('long'); expect(shownOf(more, ['ears', 'helmet']).map((x) => x.id)).toEqual(['helmet']);
+  });
   it('is cut off at the brim', () => {
     const n = 6, c = { position: Float32Array.from([0, 1, 0, 1, 1, 0, 0, 1.2, 0, 0, 1.9, 0, 1, 1.9, 0, 0, 2, 0]), normal: new Int8Array(n * 4), tangent: new Int8Array(n * 4), smooth: new Int8Array(n * 4), uv: new Uint16Array(n * 2), bone: new Uint8Array(n * 4), weight: new Uint8Array(n * 4), index: Uint16Array.from([0, 1, 2, 3, 4, 5]) };
     expect(below(c, 1.6).index).toEqual(Uint16Array.from([0, 1, 2])); expect(below(c, 1.6).position).toHaveLength(9); expect(below(c, Infinity)).toBe(c);

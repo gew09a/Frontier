@@ -19,7 +19,7 @@ const ABOVE: Readonly<Record<string, string>> = {
   legR: 'hips', shinR: 'legR', footR: 'shinR', legL: 'hips', shinL: 'legL', footL: 'shinL', glowR: 'handR', glowL: 'handL',
 };
 
-export interface ModelRig { rig: Rig; /** Bone of the delivery → joint of the rig. */ to: Uint8Array; people: boolean }
+export interface ModelRig { rig: Rig; /** Bone of the delivery → joint of the rig. */ to: Uint8Array; people: boolean; /** ArtSkeleton.items. */ items: number }
 
 /**
  * A skeleton of a delivery as one of ours: the joints the game asks for by number stand where it looks for them, all others behind. What a
@@ -54,5 +54,5 @@ export function modelRig(s: ArtSkeleton): ModelRig {
   const extras: Rig['extras'] = [], order: number[] = [], done = new Uint8Array(names.length);
   names.forEach((n, i) => { const m = /^sim_\w+?_(\d+)$/.exec(n); if (m) extras.push({ bone: i, slot: extras.length, drive: { k: 'cloth', stiff: Math.max(26, 54 - Number(m[1]) * 12), lift: 0.05, back: 0.04, min: -0.12, max: 1.1 } }); });
   const visit = (i: number): void => { if (done[i]) return; done[i] = 1; if (parents[i]! >= 0) visit(parents[i]!); order.push(i); }; names.forEach((_, i) => visit(i));
-  return { people, to, rig: { spec, names, index, parent: Int16Array.from(parents), rest: Float32Array.from(rest), extras, order: Int16Array.from(order) } };
+  return { people, to, items: s.items ?? 1, rig: { spec, names, index, parent: Int16Array.from(parents), rest: Float32Array.from(rest), extras, order: Int16Array.from(order) } };
 }
