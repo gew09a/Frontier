@@ -75,7 +75,7 @@ function clearViews(own: readonly Structure[], views: readonly (Spot & { yaw: nu
 
 // ── Slopes ──────────────────────────────────────────────────────────────────────
 
-const ROWS = /wall|fence|hedge|stakes|barricade|_rail|palisade/, CLOTH = /tent|market|awning|yurt|hut|pavilion/, FRAME = /rack|frame|scaffold/, LIES = /cliff|rubble|bone|felled|fallen|field|web|cocoon|thorn/;
+const ROWS = /wall|fence|hedge|stakes|barricade|_rail|palisade/, CLOTH = /tent|market|awning|yurt|hut|pavilion/, FRAME = /rack|frame|scaffold/, LIES = /cliff|rubble|bone|felled|fallen|field(?!_)|web|cocoon|thorn/;
 /** How much higher the ground is under one end of it than under the other. Nobody puts anything down right at an edge either: at least a pace of ground each way. */
 function steepUnder(s: Structure): number {
   const p = plateOf(s), least = ROWS.test(s.kind) ? 0 : FRAME.test(s.kind) ? 1.6 : 0.9, hx = Math.max(p.hx, least), hz = Math.max(p.hz, least); let lo = Infinity, hi = -Infinity;
