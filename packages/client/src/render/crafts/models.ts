@@ -159,5 +159,16 @@ export function nodeProp(m: MaterialDef, seed: number, taken: boolean): Prop {
     default: { const g = FAR_GROWTH[m.id]; return m.id === 'nettle' ? nettles(r, taken) : m.id === 'down_wool' ? woolThorn(r, taken) : g?.like === 'thorn' ? woolThorn(r, taken, g) : stalks(r, taken, g); }
   }
 }
+/** Of a tree that stands (metres of trunk: 1, scaled by whoever puts it up): the ring somebody has cut round it, so that one sees which of them can be had; and what is left of it. */
+export function treeProp(m: MaterialDef, taken: boolean): Prop {
+  const r = mulberry32(7), [bark, wood] = BARK[m.id] ?? BARK.lark_ash!;
+  if (!taken) return [part(loft([{ y: 1.14, r: 0.86 }, { y: 1.16, r: 0.97 }, { y: 1.29, r: 0.95 }, { y: 1.31, r: 0.84 }], { n: 9 }), { c: wood, v: 0.1, top: 0.1, surf: 'timber' })];
+  const chips = Array.from({ length: 14 }, (): Poly => { const a = r() * TAU, d = 1.3 + r() * 1.6; return xf(block(0.14 + r() * 0.16, 0.02, 0.24 + r() * 0.2, { bev: 0.006 }), { p: [Math.sin(a) * d, 0.07, Math.cos(a) * d], r: [(r() - 0.5) * 0.4, r() * TAU, (r() - 0.5) * 0.4] }); });
+  return [
+    part(loft([{ y: 0, r: 1.5 }, { y: 0.16, r: 1.14 }, { y: 0.42, r: 1 }, { y: 0.6, r: 0.97 }], { n: 11 }), { c: bark, v: 0.1, top: 0.14, surf: 'bark' }),
+    part(xf(loft([{ y: 0, r: 0.93 }, { y: 0.05, r: 0.86 }], { n: 11 }), { p: [0, 0.58, 0], r: [0.05, 0, 0.04] }), { c: wood, v: 0.1, top: 0.14, surf: 'timber' }),
+    part(join(...chips), { c: wood, v: 0.14, top: 0.1 }),
+  ];
+}
 /** So many of each, so that two beside each other are not twins. */
 export const VARIANTS = 3;

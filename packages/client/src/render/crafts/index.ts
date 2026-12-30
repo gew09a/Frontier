@@ -4,7 +4,7 @@ import type { GameContext, GameModule } from '../../contracts.ts';
 import { craftStore } from '../../game/craftStore.ts';
 import { propGeometrySliced } from '../env/kit/prop.ts';
 import { toonStructureMaterial } from '../materials/index.ts';
-import { nodeProp, VARIANTS } from './models.ts';
+import { nodeProp, treeProp, VARIANTS } from './models.ts';
 
 /**
  * Veins, trunks and patches: drawn from the shared table, not from entities, so that one sees them long before the server speaks
@@ -18,7 +18,8 @@ interface Shown { n: CraftNode; mesh: THREE.Mesh; taken: boolean; /** 0..1: it c
 /** Shared by all zones and sessions: a dozen small shapes. */
 interface Shape { geo: THREE.BufferGeometry | null; next: (() => THREE.BufferGeometry | null) | null }
 const shapes = new Map<string, Shape>();
-const keyOf = (n: CraftNode, taken: boolean): string => `${n.material.id}:${n.seed % VARIANTS}:${taken}`;
+/** A tree that stands is drawn with the wood: here only the ring that says it can be felled, and its stump. */
+const keyOf = (n: CraftNode, taken: boolean): string => n.tree ? `tree:${n.material.id}:${taken}` : `${n.material.id}:${n.seed % VARIANTS}:${taken}`;
 function shape(key: string): Shape {
   let s = shapes.get(key);
   if (!s) shapes.set(key, s = { geo: null, next: null });
@@ -34,11 +35,12 @@ export const createCraftNodes = (ctx: GameContext): GameModule => {
     const key = keyOf(n, taken), s = shape(key);
     if (s.geo) return s.geo;
     waiting.add(key);
-    s.next ??= propGeometrySliced(nodeProp(n.material, (n.seed % VARIANTS) * 31 + 1, taken), SLICE);
+    s.next ??= propGeometrySliced(n.tree ? treeProp(n.material, taken) : nodeProp(n.material, (n.seed % VARIANTS) * 31 + 1, taken), SLICE);
     return null;
   };
   const lie = (s: Shown): void => {
     const { n, mesh } = s, y = ctx.groundHeight(n.x, n.z), e = 0.7, dx = (ctx.groundHeight(n.x + e, n.z) - ctx.groundHeight(n.x - e, n.z)) / (2 * e), dz = (ctx.groundHeight(n.x, n.z + e) - ctx.groundHeight(n.x, n.z - e)) / (2 * e);
+    if (n.tree) { mesh.position.set(n.x, y - 0.05, n.z); mesh.quaternion.setFromAxisAngle(Y, n.yaw); return; }
     // A trunk lies the way the hill lies, what grows stands up; rock is in between.
     const k = n.material.family === 'timber' ? 1 : n.material.family === 'metal' ? 0.5 : 0.25;
     up.set(-dx * k, 1, -dz * k).normalize(); tilt.setFromUnitVectors(Y, up); turn.setFromAxisAngle(Y, n.yaw + (n.material.family === 'timber' ? TRUNK_TURN : 0));
@@ -65,8 +67,8 @@ export const createCraftNodes = (ctx: GameContext): GameModule => {
     }
   };
   const pose = (s: Shown): void => {
-    const g = s.up * s.up * (3 - 2 * s.up), size = s.n.size * (LARGE[s.n.material.family] ?? 1) * (0.2 + 0.8 * g), j = s.shake > 0 ? Math.sin(s.at * 70) * s.shake : 0;
-    s.mesh.scale.set(size * (1 + j * 0.05), size * (1 - j * 0.07), size * (1 + j * 0.05));
+    const g = s.up * s.up * (3 - 2 * s.up), size = s.n.tree ? s.n.tree.r : s.n.size * (LARGE[s.n.material.family] ?? 1) * (0.2 + 0.8 * g), j = s.shake > 0 ? Math.sin(s.at * 70) * s.shake : 0;
+    s.mesh.scale.set(size * (1 + j * 0.05), s.n.tree ? 1 : size * (1 - j * 0.07), size * (1 + j * 0.05));
     s.mesh.updateMatrix(); s.mesh.matrixWorldNeedsUpdate = true;
   };
 

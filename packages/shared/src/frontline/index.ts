@@ -19,6 +19,7 @@ export * from './layouts/index.ts';
 export * from './world.ts';
 export * from './install.ts';
 export * from './haunts/list.ts';
+export * from './gear/trees.ts';
 export * from './plan.ts';
 export * from './war/yards.ts';
 export * from './holds.ts';

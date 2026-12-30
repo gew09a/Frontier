@@ -33,12 +33,17 @@ export function gain(zone: Zone, p: PlayerEntity, id: string, n: number, from: '
 
 // ── Nodes ───────────────────────────────────────────────────────────────────────
 export const grownFor = (p: PlayerEntity, n: CraftNode): boolean => isGrown(p.crafts, n.id, Date.now());
+/** A tree stands in its own way: one looks at the bark, and not at the middle of the trunk. */
+function beforeIt(p: PlayerEntity, e: NpcEntity, r: number): NpcEntity {
+  const dx = e.move.x - p.move.x, dz = e.move.z - p.move.z, d = Math.hypot(dx, dz) || 1, k = Math.max(0, d - r - 0.2) / d;
+  return { ...e, move: { ...e.move, x: p.move.x + dx * k, z: p.move.z + dz * k } };
+}
 export function gatherAt(zone: Zone, p: PlayerEntity, e: NpcEntity, at: number): void {
   const n = e.craft!.node!;
   if (!grownFor(p, n)) return refuse(p, 'You have been here. Give it time.');
   if (Math.hypot(p.move.x - n.x, p.move.z - n.z) > NODE_REACH + REACH_SLACK) return refuse(p, 'Too far away.');
   // Nettles grow along the outside of a wall, too.
-  if (!canSee(zone, p, e)) return refuse(p, 'There is something in the way.');
+  if (!canSee(zone, p, n.tree ? beforeIt(p, e, n.tree.r) : e)) return refuse(p, 'There is something in the way.');
   if (p.engaged) return refuse(p, 'Not with that on your heels.');
   begin(zone, p, WORLD_ABILITIES[abilOf(n.material.family)], e.id, at);
 }
@@ -46,7 +51,7 @@ export function finishGather(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean
   const n = e.craft!.node!;
   if (!grownFor(p, n)) return false;
   setCrafts(p, takeNode(p.crafts, n, Date.now()));
-  gain(zone, p, n.material.id, givesAt(n.material), 'node', n);
+  gain(zone, p, n.material.id, givesAt(n.material) * (n.tree?.gives ?? 1), 'node', n);
   return true;
 }
 

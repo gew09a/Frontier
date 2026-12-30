@@ -123,7 +123,7 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
       pin.look(look); pin.at(at.x * K, at.y * K); pin.shown(true);
     }
     // What there is to take: small, and only where it has grown.
-    for (const n of nodesNear(state.zone ?? '', me.x, me.z, HALF / K + 4)) {
+    for (const n of nodesNear(state.zone ?? '', me.x, me.z, HALF / K + 4).filter((q) => !q.tree)) {
       if (d >= DOTS - 6 || !craftStore.grown(n.id)) continue;
       const at = s.to(n.x, n.z), dot = dots[d++]!; dot.look(`mini__dot is-stuff is-${n.material.family}`); dot.at(at.x * K, at.y * K); dot.shown(true);
     }

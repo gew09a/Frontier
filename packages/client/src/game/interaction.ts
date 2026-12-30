@@ -1,5 +1,5 @@
 import { AT_HOME } from '@frontier/shared';
-import { NODE_REACH, WORK_NEAR } from '@frontier/shared/crafts';
+import { NODE_REACH, nodeById, WORK_NEAR } from '@frontier/shared/crafts';
 import type { InteractMeta } from '@frontier/shared';
 import { between } from './reach.ts';
 import type { GameEntity, GameState } from './State.ts';
@@ -42,6 +42,12 @@ export function useOf(e: GameEntity, state: Pick<GameState, 'quests'>): 'loot' |
 /** To the edge of him, or of it. */
 export const reachTo = (e: GameEntity, me: GameEntity): number => between(me, e) - e.radius;
 
+const BARK_M = 0.2;
+/** A tree stands in its own way: one looks at the bark, and not at the middle of the trunk. */
+function walledOff(e: GameEntity, me: GameEntity, len: number, walled: (x: number, z: number) => boolean): boolean {
+  const tree = typeof e.meta.node === 'string' ? nodeById(e.meta.node)?.tree : undefined, k = tree ? Math.max(0, len - tree.r - BARK_M) / len : 1;
+  return walled(me.x + (e.x - me.x) * k, me.z + (e.z - me.z) * k);
+}
 /** The one thing F would act on now. The prompt shows the same answer. `facing` is where the camera looks. */
 export function findInteractable(state: GameState, facing: number, /** Is there a wall between me and that place? */ walled: (x: number, z: number) => boolean = () => false): number | null {
   const me = state.me;
@@ -61,7 +67,7 @@ export function findInteractable(state: GameState, facing: number, /** Is there 
     if (use === 'talk' && nobody && (awaited || reach > NOBODY_RANGE || (e.x - me.x) * fx + (e.z - me.z) * fz < 0)) continue;
     const dx = e.x - me.x, dz = e.z - me.z, len = Math.hypot(dx, dz) || 1;
     // Work is done with the hands: one stands before it, and on the same side of the wall.
-    if ((use === 'gather' || use === 'craft') && (len > (use === 'craft' ? WORK_NEAR : NODE_REACH) || (use === 'gather' && walled(e.x, e.z)))) continue;
+    if ((use === 'gather' || use === 'craft') && (len > (use === 'craft' ? WORK_NEAR : NODE_REACH) || (use === 'gather' && walledOff(e, me, len, walled)))) continue;
     let score = reach - ((dx * fx + dz * fz) / len) * FACING_M * 0.5;
     score -= WORTH_M[use] ?? WORTH_QUEST_M;
     if (use === 'talk') score += e.meta.mark ? -MARK_M : nobody ? NOBODY_M : 0;

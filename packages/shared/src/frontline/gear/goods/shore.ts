@@ -26,7 +26,7 @@ export const SHORE_GOODS: LandGoods = {
       ['seat_iron', 'Seat Iron', 'High Seat', 'f_seat', 'crit', ['crimson', 'gold', 'blackiron'], 'It rings when nobody touches it.', 'Eight people in this whole land were allowed to wear it. We are not asking.'],
     ],
     timber: [
-      ['wreck_oak', 'Wreck Oak', 'Wreck Oak', 'f_strand', 'hp', ['walnut', 'iron', 'rust'], 'It has been through worse.', 'Somebody\'s ship, long before ours. Whoever it was did not get further than the beach.'],
+      ['wreck_oak', 'Black Fir', 'Fir', 'f_strand', 'hp', ['walnut', 'iron', 'rust'], 'It bends for nobody, and least of all for the wind.', 'It stands all round the portal, and some of it lies about already. The slim ones come down for anybody with an axe.'],
       ['bough_wood', 'Boughwood', 'Boughwood', 'f_underbough', 'power', ['walnut', 'bronze', 'verdigris'], 'One branch, and six people to carry it.', 'What a tree of that size calls a twig. It came down in the night and nobody slept after that.'],
       ['gale_pine', 'Gale Pine', 'Gale Pine', 'f_shoulder', 'haste', ['steel', 'bronze', 'walnut'], 'It would rather be moving.', 'It grows in the wind up there, bent double. Cut it, and it straightens. Stand back.'],
       ['oath_ash', 'Oath Ash', 'Oath Ash', 'f_seat', 'crit', ['crimson', 'gold', 'silver'], 'They swear by it. Now so do we.', 'From the grove where their lords are made. Every trunk has a name cut into it, and we cannot read any of them.'],

@@ -1,5 +1,5 @@
 import { PEOPLE, TALES, armorBase, enderOf, goalOpen, isLastWord, isNext, type ClassId, type TaleDef, type TaleGoal } from '@frontier/shared';
-import { CRAFT_NODES, billOf, cutsFor, isGrown, materialOf, nextToMake, patternOf, type Family } from '@frontier/shared/crafts';
+import { CRAFT_NODES, nodesNear, billOf, cutsFor, isGrown, materialOf, nextToMake, patternOf, type Family } from '@frontier/shared/crafts';
 import { COUNTER, COUNTERS, FRONT_PLAN, FRONT_TALES, OWN_CAMP, finePowerOf, frontMaterial } from '@frontier/shared/frontline';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { canLoot, lootCorpse } from '../../packages/server/src/sim/combat/loot.ts';
@@ -58,8 +58,8 @@ function evening(times: string[]): { errand(by: Errand): boolean; done(): boolea
       };
       const arrow = (): { x: number; z: number } | undefined => { const m = lead.messages.filter((q) => q.t === 'tales').at(-1); return m?.t === 'tales' ? m.log.find((o) => o.id === page.id)?.goals.find((o) => o.g === i) : undefined; };
       const dig = (id: string): boolean => {
-        const to = arrow(), n = CRAFT_NODES.filter((q) => q.material.id === id && isGrown(p.crafts, q.id, Date.now()) && (!to || Math.hypot(q.x - to.x, q.z - to.z) < 6)).sort((x, y) => far(x) - far(y))[0]; if (process.env.TRACE && n && n.id !== at) { at = n.id; tries = 0; console.log(`      ${(now / 60000).toFixed(1)} for ${id}: ${n.id} ${Math.round(far(n))} m off, has ${p.inv.goods[id] ?? 0}`); } if (!n) { lead.halt(); return true; }
-        if (far(n) > 1.7) { go(lead, n); return true; }
+        const to = arrow(), n = [...CRAFT_NODES, ...nodesNear('continent', p.move.x, p.move.z, 130).filter((q) => q.tree)].filter((q) => q.material.id === id && isGrown(p.crafts, q.id, Date.now()) && (!to || Math.hypot(q.x - to.x, q.z - to.z) < 6)).sort((x, y) => far(x) - far(y))[0]; if (process.env.TRACE && n && n.id !== at) { at = n.id; tries = 0; console.log(`      ${(now / 60000).toFixed(1)} for ${id}: ${n.id} ${Math.round(far(n))} m off, has ${p.inv.goods[id] ?? 0}`); } if (!n) { lead.halt(); return true; }
+        if (far(n) > (n.tree ? n.tree.r + 0.95 : 1.7)) { go(lead, n); return true; }
         if (!stand()) return true; const e = [...zone.npcs.values()].find((q) => q.craft?.node?.id === n.id); if (e) interact(zone, p, e.id, now); if (process.env.TRACE && ++tries === 12) console.log(`      ${n.id}: ${e ? `there, ${far(e.move).toFixed(1)} m` : 'NOT THERE'}, ${JSON.stringify(lead.messages.filter((m) => m.t === 'notice').slice(-2))}`); return wait(500);
       };
       const goats = (): boolean => hunt((e) => e.mild, arrow() ?? { x: HOME.x + 260, z: HOME.z + 90 });

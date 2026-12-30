@@ -345,7 +345,7 @@ function growing(zone: Zone, p: PlayerEntity, g: Extract<TaleGoal, { t: 'gather'
     if (best) return [{ x: Math.round(best.home.x), z: Math.round(best.home.z), r: OF_THEM_M }];
     for (const f of HERD_AT) { const at = f(zone, of, x, z, FLOCK_M); if (at) return [at]; }
   } else {
-    const near = nodesNear(zone.def.id, x, z, WALK_M).filter((n) => g.of.includes(n.material.id) && isGrown(p.crafts, n.id, now)), all = near.length && !zone.front ? near : CRAFT_NODES.filter((n) => n.zone === zone.def.id && g.of.includes(n.material.id) && isGrown(p.crafts, n.id, now));
+    const near = nodesNear(zone.def.id, x, z, WALK_M).filter((n) => g.of.includes(n.material.id) && isGrown(p.crafts, n.id, now)), all = near.length && !zone.front ? near : [...CRAFT_NODES.filter((n) => n.zone === zone.def.id && g.of.includes(n.material.id) && isGrown(p.crafts, n.id, now)), ...near.filter((n) => n.tree)];
     const far = zone.front ? (o: { x: number; z: number }): number => d(o) + HOMEWARD * Math.hypot(o.x - home.x, o.z - home.z) : d;
     if (all.length) return [...all].sort((a, b) => far(a) - far(b)).slice(0, zone.front ? 1 : 3).map((n) => ({ x: round(n.x), z: round(n.z), r: 2.5 }));
   }
