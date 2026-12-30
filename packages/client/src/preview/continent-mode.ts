@@ -15,6 +15,7 @@ import { placeHold } from './hold-look.ts';
 import { placeFront, placeGate, placeYard } from './front-look.ts';
 import { placeLine } from './line-look.ts';
 import { placeSet } from './set-look.ts';
+import { placeVeins } from './veins-look.ts';
 import { PRACTICE_LAND, PRACTICE_SPOTS } from './practice-land.ts';
 import type { FinesseLevel } from '../render/env/continent/detail.ts';
 import { aroundUniforms } from '../render/materials/contact.ts';
@@ -29,6 +30,7 @@ import { simulate, spawnUnit } from './simulate.ts';
  * &node=n0,front,1: a node of the second world (with &world=frontline), and the view relative to its banner; see front-look.ts
  * &wargate=<place or number>,<stage 0..2>[,<drums left>]: a war gate of the second world, and the view relative to it (&right=0&ahead=26); its drums and guards stand there unless &men=0
  * &set=<kind>:<right>:<ahead>[:<turned>][:<look>],…: models put down on the land for a look; see set-look.ts
+ * &veins=<metres>: what can be gathered round there; see veins-look.ts
  * &sheet=1: down in the cave that lies there.
  * `h` is metres over the ground, `t` the hour (0.5 noon). Asking for another view of the same page does not build anything twice.
  */
@@ -46,7 +48,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
   const env = await runSteps(practice || q.has('alone') ? continentSteps(zone, { land: theLand(), trees: (cx, cz) => cellGround(cx, cz).scatter }) : continentSteps(zone), hurry, () => {}), created = Math.round(performance.now() - t0);
   scene.add(env.object);
   const fog = new THREE.Fog(0, 1, 2), focus = new THREE.Vector3(), cast = new THREE.Group();
-  scene.fog = fog; scene.add(cast);
+  scene.fog = fog; scene.add(cast); placeVeins(q, scene, zone.spawn);
   let clock = 10;
 
   function spot(s: URLSearchParams): { x: number; z: number; yaw: number } {
