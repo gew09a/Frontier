@@ -5,7 +5,7 @@ import { createMeshBuilder } from '../../render/materials/geo/index.ts';
 import { stamp } from '../../render/env/kit/prop.ts';
 import { KIT, type KitId } from '../../render/env/kit/structures.ts';
 import { simulate, spawnUnit } from '../simulate.ts';
-import { crest, dice, fbm, limb, mix, smooth, soft, type P3, type Painter, type Put, type Tint } from './kit.ts';
+import { crest, dice, fbm, limb, mix, paint, smooth, soft, type P3, type Painter, type Put, type Tint } from './kit.ts';
 
 /**
  * More tools for concept pictures (kit.ts has the first ones): rock with a surface and worn edges, cliffs, ground of one's own, cloth, statues and beasts out of rings, crowds of
@@ -123,14 +123,14 @@ export function field(o: { x: number; z: number; yaw?: number; half?: number; ne
 }
 export interface Ring { /** Its middle, and its two half axes; `pow` 2 is round, more is squarer. */ c: P3; u: P3; v: P3; pow?: number }
 /** A skin over rings: hulls, robes, statues, beasts. */
-export function loft(rings: readonly Ring[], round = 24, per = 6): THREE.BufferGeometry {
+export function loft(rings: readonly Ring[], round = 24, per = 6, open = false): THREE.BufferGeometry {
   const C = spline(rings.map((r) => r.c)), n = rings.length, N = (n - 1) * per, at: number[] = [], idx: number[] = [], c = new V(), cr = (a: number, b: number, d: number, e: number, t: number): number => 0.5 * (2 * b + (d - a) * t + (2 * a - 5 * b + 4 * d - e) * t * t + (3 * b - a - 3 * d + e) * t ** 3), g3 = (k: 'u' | 'v', i: number, t: number): V3 => { const q = (j: number): P3 => rings[Math.min(n - 1, Math.max(0, j))]![k]; return [0, 1, 2].map((e) => cr(q(i - 1)[e]!, q(i)[e]!, q(i + 1)[e]!, q(i + 2)[e]!, t)) as V3; };
   type V3 = [number, number, number];
   for (let k = 0; k <= N; k++) { const w = k / per, i = Math.min(n - 2, Math.floor(w)), t = w - i; C.getPoint(k / N, c); const u = g3('u', i, t), v = g3('v', i, t), e = 2 / mix(rings[i]!.pow ?? 2, rings[i + 1]!.pow ?? 2, t); for (let j = 0; j < round; j++) { const a = (j / round) * Math.PI * 2, x = Math.cos(a), y = Math.sin(a), p = Math.sign(x) * Math.abs(x) ** e, q = Math.sign(y) * Math.abs(y) ** e; at.push(c.x + u[0] * p + v[0] * q, c.y + u[1] * p + v[1] * q, c.z + u[2] * p + v[2] * q); } }
   const a = rings[0]!, b = rings[1]!, turn = new V(...a.u).cross(new V(...a.v)).dot(new V(...b.c).sub(new V(...a.c))) < 0;
   const tri = (x: number, y: number, z: number): void => { if (turn) idx.push(x, z, y); else idx.push(x, y, z); };
   for (let k = 0; k < N; k++) for (let j = 0; j < round; j++) { const p = k * round + j, q = k * round + ((j + 1) % round); tri(p, q, p + round); tri(q, q + round, p + round); }
-  for (const [ring, up] of [[0, false], [N, true]] as const) { const m = at.length / 3; C.getPoint(ring / N, c); at.push(c.x, c.y, c.z); for (let j = 0; j < round; j++) { const p = ring * round + j, q = ring * round + ((j + 1) % round); if (up) tri(p, q, m); else tri(q, p, m); } }
+  if (!open) for (const [ring, up] of [[0, false], [N, true]] as const) { const m = at.length / 3; C.getPoint(ring / N, c); at.push(c.x, c.y, c.z); for (let j = 0; j < round; j++) { const p = ring * round + j, q = ring * round + ((j + 1) % round); if (up) tri(p, q, m); else tri(q, p, m); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 /** A round post out of rings lying level: [height, half width, half depth, squareness?, x?, z?]. */
@@ -218,8 +218,9 @@ const NOISE = `float h_( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q 
 float n_( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( h_( i ), h_( i + vec2( 1, 0 ) ), f.x ), mix( h_( i + vec2( 0, 1 ) ), h_( i + vec2( 1, 1 ) ), f.x ), f.y ); }
 float f_( vec2 p ) { return n_( p ) * 0.5 + n_( p * 2.1 + 3.1 ) * 0.27 + n_( p * 4.4 - 7.0 ) * 0.15 + n_( p * 9.1 + 1.7 ) * 0.08; }`;
 /** Lamps and fires seen from afar: a soft round shine, added to what is behind it. */
-export function halos(list: readonly Puff[], c: Tint, much = 1): THREE.Mesh {
-  const m = new THREE.Mesh(quads(list, c), new THREE.ShaderMaterial({ vertexShader: QUAD.replace('PULL', '0.6'), fragmentShader: `varying vec2 vAt; varying vec4 vMore; varying vec3 vTint_; varying float vFar_; void main() { float r = length( vAt ); if ( r > 1.0 ) discard; float a = pow( 1.0 - r, 2.6 ) + 0.9 * pow( max( 0.0, 1.0 - r * 5.0 ), 1.5 ); gl_FragColor = vec4( vTint_ * a * vMore.z * ${much.toFixed(3)}, 1.0 ); }`, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthWrite: false, transparent: true }));
+/** `through`: nothing hides them, and no floor cuts them off. */
+export function halos(list: readonly Puff[], c: Tint, much = 1, through = false): THREE.Mesh {
+  const m = new THREE.Mesh(quads(list, c), new THREE.ShaderMaterial({ vertexShader: QUAD.replace('PULL', '0.6'), fragmentShader: `varying vec2 vAt; varying vec4 vMore; varying vec3 vTint_; varying float vFar_; void main() { float r = length( vAt ); if ( r > 1.0 ) discard; float a = pow( 1.0 - r, 2.6 ) + 0.9 * pow( max( 0.0, 1.0 - r * 5.0 ), 1.5 ); gl_FragColor = vec4( vTint_ * a * vMore.z * ${much.toFixed(3)}, 1.0 ); }`, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthWrite: false, depthTest: !through, transparent: true }));
   m.frustumCulled = false; m.renderOrder = 30; return m;
 }
 /** Smoke, dust, mist, cloud, spray: round soft heaps, light where the sun (a direction in the picture: right, up, towards one) reaches them. `soft` 0..1: how much they lose themselves at the rim. */
@@ -256,3 +257,78 @@ export const lamp = (c: Tint, much: number, reach: number, x: number, y: number,
 /** Only seen in this shot (or these). */
 export const inShot = <T extends THREE.Object3D>(o: T, ...shots: string[]): T => { o.userData.shots = shots; return o; };
 export { dice, fbm, crest, soft, smooth, mix };
+/** Small things that shine by themselves, joined with whatever they sit on when that is repeated (welded). Boxes: middle, size, colour. */
+export function panes(list: readonly (readonly [x: number, y: number, z: number, w: number, h: number, d: number, c: Tint])[]): THREE.Mesh {
+  const at: number[] = [], k: number[] = [], idx: number[] = [], b = new THREE.BoxGeometry(1, 1, 1).getAttribute('position'), I = new THREE.BoxGeometry(1, 1, 1).getIndex()!, c = new THREE.Color();
+  for (const [x, y, z, w, h, d, tint] of list) { const o = at.length / 3; c.copy(col(tint)); for (let i = 0; i < b.count; i++) { at.push(x + b.getX(i) * w, y + b.getY(i) * h, z + b.getZ(i) * d); k.push(c.r, c.g, c.b); } for (let i = 0; i < I.count; i++) idx.push(I.getX(i) + o); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(k, 3)); g.setIndex(idx);
+  let m = stuffs.get('panes'); if (!m) stuffs.set('panes', m = farther(new THREE.MeshBasicMaterial({ vertexColors: true, fog: true }))); return new THREE.Mesh(g, m);
+}
+export interface House { floors: number; r: number; high: number; /** 4 square, 8 round enough. */ sides?: number; wall: Painter; roof: Painter; pane?: Tint; /** Share of the windows with somebody at home. */ lit?: number; seed?: number; eave?: number; taper?: number; roofHigh?: number; finial?: Tint; surf?: Surface; roofSurf?: Surface; /** A roof over every so many floors. */ tiers?: number; dark?: Tint }
+/** A tower or a house in storeys, with roofs like tents one over the other: small in cost, so there can be a town of them. */
+export function storeys(o: House): THREE.Group {
+  const g = new THREE.Group(), n = o.sides ?? 4, r = dice(o.seed ?? 1), walls: THREE.BufferGeometry[] = [], roofs: THREE.BufferGeometry[] = [], lights: [number, number, number, number, number, number, Tint][] = [], turn = Math.PI / n, eave = o.eave ?? 0.32, tiers = o.tiers ?? 1;
+  const lathe = (p: readonly (readonly [number, number])[]): THREE.BufferGeometry => { const q = new THREE.LatheGeometry(p.map(([a, b]) => new THREE.Vector2(Math.max(0.001, a), b)), n).rotateY(turn).toNonIndexed(); q.deleteAttribute('normal'); q.computeVertexNormals(); return q; };
+  let y = 0, w = o.r / Math.cos(turn); const f = 1 - (o.taper ?? 0.1);
+  for (let k = 0; k < o.floors; k++) {
+    walls.push(lathe([[w * 1.03, y], [w, y + o.high * 0.12], [w * 0.97, y + o.high]]));
+    const ap = w * Math.cos(turn), across = n === 4 ? Math.max(1, Math.round(ap / 1.5)) : 1;
+    for (let s = 0; s < n; s++) { const a = (s / n) * Math.PI * 2, sx = Math.sin(a), cz = Math.cos(a); for (let i = 0; i < across; i++) { const u = ((i + 0.5) / across - 0.5) * ap * 1.75, on = r() < (o.lit ?? 0.6), hot = r(); lights.push([sx * ap * 0.985 + cz * u, y + o.high * 0.52, cz * ap * 0.985 - sx * u, Math.abs(cz) * o.high * 0.2 + 0.14, o.high * 0.46, Math.abs(sx) * o.high * 0.2 + 0.14, on ? col(o.pane ?? '#ffb14a').clone().multiplyScalar(0.5 + 0.75 * hot) : col(o.dark ?? '#17141a')]); } }
+    y += o.high; if ((k + 1) % tiers === 0 && k < o.floors - 1) { roofs.push(lathe([[w * (1 + eave), y - o.high * 0.16], [w * (1 + eave * 0.9), y - o.high * 0.06], [w * f, y + o.high * 0.26]])); w *= f; }
+  }
+  const top = (o.roofHigh ?? 1.1) * w; roofs.push(lathe([[w * (1 + eave), y - o.high * 0.16], [w * (1 + eave * 0.85), y - o.high * 0.04], [w * 0.46, y + top * 0.42], [w * 0.09, y + top], [0, y + top * 1.04]]));
+  g.add(body(joined(walls), o.wall, { surf: o.surf ?? 'stone', grain: 1.6, wear: 0 }), body(joined(roofs), o.roof, { surf: o.roofSurf ?? 'metal', grain: 2, wear: 0 }), panes(lights));
+  if (o.finial) g.add(body(joined([new THREE.SphereGeometry(w * 0.12, 8, 6).translate(0, y + top * 1.06, 0), new THREE.ConeGeometry(w * 0.05, top * 0.5, 6).translate(0, y + top * 1.3, 0)]), (_p, _n, c) => { c.copy(col(o.finial!)); }, { surf: 'metal', wear: 0 }));
+  return g;
+}
+/** A chain with links as long as `link`: along a line that hangs through. */
+export function chain(a: P3, b: P3, sag: number, link: number, painter: Painter, thick = 0.16): THREE.Mesh {
+  const A = new V(...a), B = new V(...b), n = Math.max(3, Math.round(A.distanceTo(B) / (link * 0.72))), g: THREE.BufferGeometry[] = [], at_ = (t: number): THREE.Vector3 => { const p = new V().lerpVectors(A, B, t); p.y -= sag * 4 * t * (1 - t); return p; };
+  for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, p = at_(t), d = at_(Math.min(1, t + 0.01)).sub(at_(Math.max(0, t - 0.01))).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new V(0, 1, 0), d).multiply(new THREE.Quaternion().setFromAxisAngle(new V(0, 1, 0), (i % 2) * Math.PI / 2 + 0.4)), o = new THREE.TorusGeometry(link * 0.3, link * thick * 0.55, 6, 14); o.scale(1, 1.62, 1); o.applyMatrix4(new THREE.Matrix4().compose(p, q, new V(1, 1, 1))); g.push(o); }
+  return body(joined(g), painter, { surf: 'metal', grain: Math.max(1, link / 3), wear: 0.3 });
+}
+/** A bridge from one point to another: a deck, a rail on each side, and ribs that carry it. */
+export function span(a: P3, b: P3, wide: number, painter: Painter, o: { rise?: number; deep?: number; surf?: Surface; rail?: number; every?: number } = {}): THREE.Mesh {
+  const L = Math.hypot(b[0] - a[0], b[2] - a[2]), yaw = Math.atan2(b[0] - a[0], b[2] - a[2]), n = Math.max(6, Math.round(L / 9)), parts: THREE.BufferGeometry[] = [], rise = o.rise ?? L * 0.04, deep = o.deep ?? L * 0.09, y = (t: number): number => mix(a[1], b[1], t) + rise * 4 * t * (1 - t), rail = o.rail ?? 1.2, under = (t: number): number => y(t) - wide * 0.1 - deep * (1 - 4 * t * (1 - t)) ** 1.4;
+  for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, z0 = t0 * L, y0 = y(t0), y1 = y(t1), l = L / n, tilt = Math.atan2(y1 - y0, l), bar = (w: number, h: number, x: number, up: number): void => { const g = new THREE.BoxGeometry(w, h, Math.hypot(l, y1 - y0) * 1.02, 1, 1, 2); g.rotateX(-tilt); g.translate(x, (y0 + y1) / 2 + up, z0 + l / 2); parts.push(g); }; bar(wide, wide * 0.12, 0, -wide * 0.06); for (const s of [-1, 1]) { bar(wide * 0.05, rail, (s * wide) / 2, rail / 2); if (i % (o.every ?? 2) === 0) parts.push(new THREE.BoxGeometry(wide * 0.1, rail * 2, wide * 0.1).translate((s * wide) / 2, y0 + rail, z0)); const g = new THREE.BoxGeometry(wide * 0.16, wide * 0.16, Math.hypot(l, under(t1) - under(t0)) * 1.05); g.rotateX(-Math.atan2(under(t1) - under(t0), l)); g.translate(s * wide * 0.36, (under(t0) + under(t1)) / 2, z0 + l / 2); parts.push(g); const h = y0 - under(t0); if (h > 1) parts.push(new THREE.BoxGeometry(wide * 0.09, h, wide * 0.09).translate(s * wide * 0.36, y0 - h / 2, z0)); } }
+  const g = joined(parts); g.rotateY(yaw); g.translate(a[0], 0, a[2]); return body(g, painter, { surf: o.surf ?? 'stone', grain: Math.max(1.5, wide / 5), wear: 0 });
+}
+/** Everybody different, each where he is said to stand. */
+export function people(list: readonly (readonly [unit: string, x: number, y: number, z: number, deg: number, anim?: string, s?: number])[], size = 1.12): THREE.Group { const g = new THREE.Group(); list.forEach(([u, x, y, z, a, anim, s], i) => g.add(crowd(u, [[anim ?? 'idle', 0.2 + (i % 5) * 0.27]], [{ at: [x, y, z], yaw: rad(a), s: s ?? size }]))); return g; }
+// ── Ice, still water, salt ──
+/** What lies still and smooth gives the sky back: laid over it, the more the flatter one looks. The stage lends it the sky (index.ts). `ripple`: how far it moves, `size`: metres of a wave. */
+export function gloss(g: THREE.BufferGeometry, o: { least?: number; most?: number; ripple?: number; size?: number; bright?: number } = {}): THREE.Mesh { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ visible: false })); m.userData.gloss = { least: 0.06, most: 0.95, ripple: 0.05, size: 14, bright: 1, ...o }; m.renderOrder = 12; m.frustumCulled = false; return m; }
+export function lendSky(root: THREE.Object3D, sky: THREE.Mesh): void {
+  const from = sky.material as THREE.ShaderMaterial;
+  root.traverse((o) => { const s = o.userData.gloss as { least: number; most: number; ripple: number; size: number; bright: number } | undefined; if (!s || !(o instanceof THREE.Mesh)) return; const f = (n: number): string => n.toFixed(4);
+    const m = new THREE.ShaderMaterial({ vertexShader: `varying vec3 vDir, vAtW; void main() { vec4 w_ = modelMatrix * vec4( position, 1.0 ); vAtW = w_.xyz; vDir = w_.xyz - cameraPosition; vDir.y = - vDir.y; vec4 mvPosition = viewMatrix * w_; gl_Position = projectionMatrix * mvPosition; ${FAR} }`, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
+      fragmentShader: from.fragmentShader.replace('varying vec3 vDir;', 'varying vec3 vDir, vAtW;').replace('vec3 d = normalize( vDir );', `vec3 d = normalize( vDir ); d.y = max( d.y, 0.0 ); float flat_ = d.y, dist_ = length( vDir ); vec2 q_ = vAtW.xz / ${f(s.size)}; vec2 r_ = vec2( fbm( q_ ), fbm( q_ + 17.3 ) ) - 0.5; r_ *= ${f(s.ripple)} * ( 0.35 + 0.65 * exp( - dist_ / 600.0 ) ); d.xz += r_ * 1.2; d.y = max( 0.001, d.y + ( r_.x + r_.y ) * 1.4 ); d = normalize( d );`).replace(/\}\s*$/, `gl_FragColor.rgb *= ${f(s.bright)}; gl_FragColor.a = mix( ${f(s.least)}, ${f(s.most)}, pow( 1.0 - clamp( flat_, 0.0, 1.0 ), 4.0 ) ); }`) });
+    m.uniforms = from.uniforms; o.material = m; });
+}
+/** Cracks and frost on ice, crusts on salt: lines between many-sided plates in two sizes, and patches of snow. All of it lies on what is below. */
+export function crackle(g: THREE.BufferGeometry, o: { c?: Tint; size?: number; line?: number; fine?: number; snow?: number; drift?: number; much?: number; seed?: number } = {}): THREE.Mesh {
+  const c = col(o.c ?? '#dcecf4').clone().convertLinearToSRGB(), f = (n: number): string => n.toFixed(4), size = o.size ?? 30;
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: `varying vec3 vAt_; varying float vD_; void main() { vAt_ = position; vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 ); vD_ = length( mvPosition.xyz ); gl_Position = projectionMatrix * mvPosition; ${FAR} }`,
+    fragmentShader: `varying vec3 vAt_; varying float vD_; ${NOISE}
+vec2 c_( vec2 i ) { return vec2( h_( i ), h_( i + 57.3 ) ); }
+float edge_( vec2 p ) { vec2 i = floor( p ), f = fract( p ); float a = 9.0, b = 9.0; for ( int y = -1; y <= 1; y ++ ) for ( int x = -1; x <= 1; x ++ ) { vec2 g = vec2( float( x ), float( y ) ); float d = length( g + c_( i + g ) - f ); if ( d < a ) { b = a; a = d; } else if ( d < b ) b = d; } return b - a; }
+void main() { vec2 p = vAt_.xz + ${f((o.seed ?? 0) * 31.7)} + ( vec2( f_( vAt_.xz / ${f(size * 0.7)} ), f_( vAt_.zx / ${f(size * 0.7)} + 9.0 ) ) - 0.5 ) * ${f(size * 0.55)};
+float e = edge_( p / ${f(size)} ) * ${f(size)}, px = fwidth( e ) + 0.001, w = ${f(o.line ?? 0.5)} * ( 0.4 + 1.2 * n_( vAt_.xz / ${f(size * 0.4)} ) ), a = ( 1.0 - smoothstep( w, w + px * 1.6, e ) ) * min( 1.0, w * 2.0 / px ) + 0.22 * ( 1.0 - smoothstep( 0.0, w * 9.0, e ) );
+float e2 = edge_( p / ${f(size * 0.21)} + 3.0 ) * ${f(size * 0.21)}, px2 = fwidth( e2 ) + 0.001; a += ${f(o.fine ?? 0.4)} * ( 1.0 - smoothstep( w * 0.35, w * 0.35 + px2 * 1.6, e2 ) ) * min( 1.0, w * 0.8 / px2 ) * smoothstep( 0.35, 0.7, n_( vAt_.xz / ${f(size * 1.7)} ) );
+float s = f_( vAt_.xz * vec2( 1.0, 0.42 ) / ${f(o.drift ?? size * 2)} ) + 0.16 * f_( vAt_.xz / 3.1 ); a = max( a * ${f(o.much ?? 0.8)}, smoothstep( ${f(1.02 - (o.snow ?? 0.3))}, ${f(1.12 - (o.snow ?? 0.3))}, s + 0.36 ) * 0.92 );
+gl_FragColor = vec4( vec3( ${f(c.r)}, ${f(c.g)}, ${f(c.b)} ), clamp( a, 0.0, 1.0 ) * exp( - vD_ / 5200.0 ) ); }` })); m.renderOrder = 13; m.frustumCulled = false; return m;
+}
+// ── Ships ──
+export interface Ship { long: number; hull: Painter; trim: Painter; sail?: (u: number, v: number, out: THREE.Color) => void; masts?: number; set?: boolean; seed?: number; belly?: number; lamps?: boolean; runners?: boolean; keel?: number }
+/** A ship, its bow to +z, the water at 0. `set`: sails spread. */
+export function ship(o: Ship): THREE.Group {
+  const g = new THREE.Group(), L = o.long, W = L * 0.13, H = L * 0.13, r = dice(o.seed ?? 1), ringAt = (z: number, w: number, low: number, up: number, pow = 2.4): Ring => ({ c: [0, (low + up) / 2, z], u: [w, 0, 0], v: [0, (up - low) / 2, 0], pow }), k = o.keel ?? 0.45;
+  g.add(body(loft([ringAt(-L * 0.5, W * 0.62, H * 0.35, H * 1.75, 3), ringAt(-L * 0.42, W * 0.86, -H * k * 0.5, H * 1.5, 2.8), ringAt(-L * 0.2, W, -H * k, H * 1.0), ringAt(L * 0.1, W, -H * k, H * 0.9), ringAt(L * 0.32, W * 0.72, -H * k * 0.8, H * 1.08, 2.2), ringAt(L * 0.46, W * 0.26, -H * 0.1, H * 1.36, 2), ringAt(L * 0.52, W * 0.05, H * 0.7, H * 1.5, 2)], 28, 7), (p, n, c) => { o.hull(p, n, c); const y = p.y / H; if (Math.abs(((y * 7) % 1) - 0.5) > 0.42) c.multiplyScalar(0.72); if (y > 0.72 && y < 0.8) o.trim(p, n, c); }, { surf: 'timber', grain: L / 14, wear: 0.4 }));
+  const deck: THREE.BufferGeometry[] = [box(W * 1.3, H * 0.5, L * 0.13, 0, H * 1.75, -L * 0.42, L * 0.04), box(W * 0.8, H * 0.3, L * 0.1, 0, H * 1.02, -L * 0.03, L * 0.04), limb2([[0, H * 1.3, L * 0.46], [0, H * 2.1, L * 0.66]], L * 0.009)], sticks: THREE.BufferGeometry[] = [], n = o.masts ?? 3, lines: [P3, P3, number, number][] = [];
+  for (let i = 0; i < n; i++) { const z = n === 1 ? L * 0.04 : L * (0.27 - (i / (n - 1)) * 0.56), h = L * (n === 1 ? 0.8 : [0.62, 0.74, 0.52][i] ?? 0.5); sticks.push(new THREE.CylinderGeometry(L * 0.006, L * 0.012, h, 8).translate(0, H * 0.8 + h / 2, z)); const tiers = n === 1 ? 1 : 2; for (let t = 0; t < tiers; t++) { const y1 = H * 0.8 + h * (tiers === 1 ? 0.92 : [0.6, 0.95][t]!), y0 = H * 0.8 + h * (tiers === 1 ? 0.2 : [0.2, 0.64][t]!), w1 = L * (0.17 - t * 0.05), w0 = L * (0.2 - t * 0.045); sticks.push(new THREE.CylinderGeometry(L * 0.005, L * 0.005, w1 * 2.15, 6).rotateZ(Math.PI / 2).translate(0, y1, z + L * 0.012)); if (o.set !== false && o.sail) g.add(cloth([[w1, y1, z + L * 0.014], [-w1, y1, z + L * 0.014], [w0, y0, z + L * 0.02], [-w0, y0, z + L * 0.02]], [0, 0, L * 0.075 * (o.belly ?? 1)], o.sail, { n: 12 })); else g.add(body(limb2([[-w1, y1 - 0.2, z], [0, y1 - L * 0.012, z], [w1, y1 - 0.2, z]], L * 0.012), paint('#b8ab92', '#8d8069'), { surf: 'cloth' })); lines.push([[w0 * 0.98, y0, z + L * 0.02], [W * 0.9, H, z - L * 0.06], 0, L * 0.0016], [[-w0 * 0.98, y0, z + L * 0.02], [-W * 0.9, H, z - L * 0.06], 0, L * 0.0016]); } for (const s of [-1, 1]) lines.push([[0, H * 0.8 + h * 0.95, z], [s * W, H * 0.9, z - L * 0.03], 0, L * 0.0018], [[0, H * 0.8 + h * 0.95, z], [s * W, H * 0.9, z + L * 0.03], 0, L * 0.0018]); if (i === 0) lines.push([[0, H * 0.8 + h * 0.95, z], [0, H * 2.05, L * 0.65], 0, L * 0.0018]); if (o.sail && r() < 0.9) g.add(cloth([[0, H * 0.8 + h + L * 0.03, z], [0.1, H * 0.8 + h + L * 0.03, z + L * 0.1], [0, H * 0.8 + h, z], [0.1, H * 0.8 + h + L * 0.012, z + L * 0.095]], [L * 0.01, 0, 0], (_u, v, c) => o.sail!(0.5, v, c), { n: 8, wave: L * 0.006 })); }
+  if (o.runners) for (const s of [-1, 1]) deck.push(limb2([[s * W * 1.5, -H * 0.55, -L * 0.45], [s * W * 1.5, -H * 0.62, L * 0.3], [s * W * 1.5, -H * 0.1, L * 0.5]], L * 0.01), limb2([[s * W * 0.7, H * 0.3, -L * 0.25], [s * W * 1.5, -H * 0.55, -L * 0.25]], L * 0.012), limb2([[s * W * 0.7, H * 0.3, L * 0.2], [s * W * 1.5, -H * 0.55, L * 0.2]], L * 0.012));
+  g.add(body(joined([...deck, ...sticks]), o.trim, { surf: 'timber', grain: L / 20, wear: 0 }), ropes(lines, '#3a3028'));
+  const p: [number, number, number, number, number, number, string][] = []; for (let i = 0; i < 5; i++) p.push([(i - 2) * W * 0.22, H * 1.32, -L * 0.505, W * 0.12, H * 0.2, 0.2, '#ffc068']); g.add(panes(p)); return g;
+}
+/** Everything round one in two colours, for places without a sky: above and below. */
+export function hollow(r: number, at_: P3, up: Tint, down: Tint): THREE.Mesh { const g = new THREE.SphereGeometry(r, 32, 24), p = g.getAttribute('position'), k = new Float32Array(p.count * 3), a = col(up), b = col(down), c = new THREE.Color(); for (let i = 0; i < p.count; i++) { c.copy(b).lerp(a, smooth(-0.7, 0.5, p.getY(i) / r)); k.set([c.r, c.g, c.b], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(k, 3)); const m = new THREE.Mesh(g, farther(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false }))); m.position.set(...at_); m.frustumCulled = false; return m; }

@@ -4,7 +4,7 @@ import { structureFeed } from '../../render/env/continent/feed.ts';
 import { relight, type Mood } from '../../render/env/continent/moods.ts';
 import { LARGE } from '../../render/finish.ts';
 import { worldUniforms } from '../../render/materials/index.ts';
-import { sorted } from './more.ts';
+import { lendSky, sorted } from './more.ts';
 
 /**
  * Concept pictures: ?mode=continent&concept=<file in zones/>&shot=<one of its shots>. A zone that is not built yet is staged on a piece of the continent that has its climate.
@@ -27,6 +27,8 @@ export interface Concept {
   void?: boolean;
   /** The sky is seen again below the horizon, as in still water; how much the water moves, 0..1. Build what stands in it twice. */
   mirror?: number;
+  /** Northern lights that reach down to the horizon (towards -z in the world). */
+  lights?: boolean;
   /** Shadows of clouds over the land, 0..1 (default none: they fall where they like). */
   clouds?: number;
   shade?: Shade; unit?: number; bloom?: number;
@@ -60,6 +62,7 @@ export async function stage(scene: THREE.Object3D, spawn: (unit: string, anim?: 
   for (const o of await now.build({ ground })) g.add(o);
   for (const u of now.units ?? []) { const o = spawn(u.unit, u.anim, u.t), h = new THREE.Group(); h.add(o); o.position.set(0, 0, 0); h.position.set(u.x, u.aloft ? u.y ?? 0 : ground(u.x, u.z) + (u.y ?? 0), u.z); h.rotation.y = ((u.yaw ?? 0) * Math.PI) / 180; h.scale.setScalar(u.s ?? 1); if (u.shots) h.userData.shots = u.shots; g.add(h); }
   scene.add(g); g.updateMatrixWorld(true);
+  scene.traverse((o) => { if (o.name !== 'sky' || !(o instanceof THREE.Mesh)) return; const m = o.material as THREE.ShaderMaterial; if (now!.lights) { m.fragmentShader = m.fragmentShader.replace('smoothstep( 0.02, 0.22, d.y ) * smoothstep( 0.95, 0.45, d.y )', 'smoothstep( 0.0, 0.10, d.y ) * smoothstep( 0.95, 0.45, d.y )').replace('( d.y + 0.22 )', '( d.y + 0.16 )'); m.needsUpdate = true; } lendSky(g, o); });
   if (now.mirror !== undefined) scene.traverse((o) => {
     if (o.name !== 'sky' || !(o instanceof THREE.Mesh)) return; const m = o.material as THREE.ShaderMaterial;
     m.fragmentShader = m.fragmentShader.replace('vec3 d = normalize( vDir );', `vec3 d = normalize( vDir ); float under_ = 0.0; if ( d.y < 0.0 ) { under_ = 1.0; vec2 w_ = d.xz / max( - d.y, 0.004 ); float r_ = ( fbm( w_ * vec2( 1.7, 1.7 ) ) - 0.5 ) * ${now!.mirror!.toFixed(3)} * min( 1.0, - d.y * 6.0 ); d.y = max( 0.0, - d.y + r_ * 0.10 ); d.x += r_ * 0.05; d = normalize( d ); }`).replace('  // At the horizon the sky is the haze', '  col *= mix( 1.0, 0.90, under_ );\n  // At the horizon the sky is the haze'); m.needsUpdate = true;
