@@ -147,6 +147,8 @@ export function createFrontAudio(ctx: GameContext, mix: Mixer, o: { /** Have it 
     // Whoever blows it, and then those who have heard him.
     bus.on('horn', (ev) => {
       const e = state.entities.get(ev.id), own = e !== undefined && e === state.me; if (!e) return;
+      // Somebody of theirs has seen us and runs for help: nobody of ours answers that.
+      if (e.hostile) { say('their_horn', CARRIES.horn, e.x, e.z, { least: 0.3, rate: 1.12, up: 2 }); o.duck(0.35, 1.6); return; }
       if (own) mix.play('war_horn', { gain: 0.85 }); else say('war_horn', CARRIES.horn, e.x, e.z);
       o.duck(0.45, 2.4);
       const { x, z } = e;

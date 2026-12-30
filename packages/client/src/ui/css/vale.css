@@ -219,6 +219,8 @@
 .mini__dot.is-low { background: #98928c; }
 .mini__dot.is-wanted { left: -5px; top: -5px; width: 10px; height: 10px; border-width: 2px; border-color: #ffd15c; outline: 1.500px solid var(--ink); }
 .mini__pin { position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; }
+.mini__pin:is(.is-runner, .is-hunt) { left: -11px; top: -11px; width: 22px; height: 22px; z-index: 2; }
+.mini__pin.is-runner { animation: np-loot .32s infinite alternate ease-in-out; }
 .mini__pin.is-trade { left: -7px; top: -7px; width: 14px; height: 14px; }
 .mini__pin.is-thing { left: -6px; top: -6px; width: 12px; height: 12px; }
 .mini__pin.is-node { left: -17px; top: -17px; width: 34px; height: 34px; }

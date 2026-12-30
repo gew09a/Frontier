@@ -3,6 +3,7 @@ import type { NodeId, Pt, Tier } from '@frontier/shared/frontline';
 import type { RunOrder } from '../../../sim/ai/runner.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import type { Post } from './front.ts';
+import type { Hunt } from './hunts.ts';
 
 /** Somebody on his way for help. As long as anybody can see him he is somebody; further off he is so many metres of his way. */
 export interface Run {
@@ -12,6 +13,6 @@ export interface Run {
 }
 /** Somebody has got through: where we were seen, and what has come of it. */
 export interface Alarm { readonly n: number; readonly at: Pt; readonly place: NodeId; readonly people: number; readonly since: number }
-export interface Deep { runs: Run[]; alarms: Alarm[]; count: number; told: string; /** Squads that have made up their minds, and until when that holds. */ minds: Map<number, number>; stepAt: number }
+export interface Deep { runs: Run[]; alarms: Alarm[]; hunts: Hunt[]; /** Where each of us over there was during the last seconds, the oldest first: what hounds go by. */ trails: Map<number, Pt[]>; count: number; told: string; /** Squads that have made up their minds, and until when that holds. */ minds: Map<number, number>; stepAt: number }
 const all = new WeakMap<Zone, Deep>();
-export const deepIn = (zone: Zone): Deep => { let d = all.get(zone); if (!d) all.set(zone, d = { runs: [], alarms: [], count: 0, told: '', minds: new Map(), stepAt: 0 }); return d; };
+export const deepIn = (zone: Zone): Deep => { let d = all.get(zone); if (!d) all.set(zone, d = { runs: [], alarms: [], hunts: [], trails: new Map(), count: 0, told: '', minds: new Map(), stepAt: 0 }); return d; };

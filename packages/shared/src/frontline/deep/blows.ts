@@ -1,4 +1,5 @@
-import type { AuraDef, EnemyDef } from '../../data/types.ts';
+import type { EnemyDef } from '../../data/enemies.ts';
+import type { AuraDef } from '../../data/types.ts';
 import type { AbilityDraft } from '../../realm/draft.ts';
 
 /**
