@@ -168,19 +168,20 @@ class PoseSkeleton extends THREE.Skeleton {
   }
 }
 
-/** One live skeleton. Bone 0 is detached: its "matrix" carries shader state, not a transform. */
-export function instantiateRig(rig: Rig): SkeletonInstance {
+/** One live skeleton. Bone 0 is detached: its "matrix" carries shader state, not a transform. `more`: sixteen numbers each, behind the bones, that never change; the shaders know what they are (models/dress.ts). */
+export function instantiateRig(rig: Rig, more: Float32Array | null = null): SkeletonInstance {
   const n = rig.names.length, bones: Joint[] = [], { parent, rest, order } = rig;
   for (const i of order) {
     const p = parent[i]!, position = new THREE.Vector3();
     if (p >= 0) position.set(rest[i * 3]! - rest[p * 3]!, rest[i * 3 + 1]! - rest[p * 3 + 1]!, rest[i * 3 + 2]! - rest[p * 3 + 2]!);
     bones[i] = { name: rig.names[i]!, parent: p >= 0 ? bones[p]! : null, position, quaternion: new THREE.Quaternion(), scale: new THREE.Vector3(1, 1, 1) };
   }
-  const skeleton = new PoseSkeleton(n), out = skeleton.boneMatrices as Float32Array;
+  const skeleton = new PoseSkeleton(n + (more?.length ?? 0) / 16), out = skeleton.boneMatrices as Float32Array;
   // Model-space joint origins; the rotation part is shared with `out`.
   const org = new Float32Array(n * 3);
   // Not bone 0: its last number is the affix, and nobody is born with one.
   for (let i = 1; i < n; i++) out[i * 16 + 15] = 1;
+  if (more) out.set(more, n * 16);
 
   return {
     skeleton, bones, root: bones[B.root]!, fx: out.subarray(0, 16),

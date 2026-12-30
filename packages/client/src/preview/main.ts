@@ -33,6 +33,7 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  *   ?mode=surfaces[&cards=1]                     what the world is made of; see surface-mode.ts
  *   ?mode=pops&route=farm                         what snaps while one walks; see pops-mode.ts and scripts/pops.mjs
  *   ?mode=kit[&set=ashen]                        the reusable prop kit on a line
+ *   ?mode=art[&list=m.guard~run~0.2~40;…]        models made by hand, if there are any (npm run art); see art-mode.ts
  */
 const q = new URLSearchParams(location.search);
 const num = (k: string, d: number) => { const v = q.get(k); return v === null ? d : Number(v); };
@@ -178,6 +179,8 @@ if (mode === 'unit') {
   (await import('./army-mode.ts')).armyScene({ q, scene, camera, renderer });
 } else if (mode === 'wild') {
   (await import('./wild-mode.ts')).wildScene({ q, scene, camera, renderer });
+} else if (mode === 'art') {
+  await (await import('./art-mode.ts')).artScene({ q, scene, camera, renderer });
 } else if (mode === 'print') {
   await (await import('./print-mode.ts')).printScene();
 } else if (mode === 'surfaces') {

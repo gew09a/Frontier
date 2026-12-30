@@ -1,0 +1,69 @@
+import * as THREE from 'three';
+import { ENEMIES } from '@frontier/shared';
+import { createLightRig, type LightRig } from '../render/env/lights.ts';
+import { createFinish } from '../render/finish.ts';
+import { taste } from '../render/materials/modelled.ts';
+import { createCharacterView, type FrontierCharacter } from '../render/characters/view.ts';
+import { definitionFor } from '../render/characters/registry.ts';
+import { GUARD_OUTFIT, MAN, modelled, ROLES, type Role } from '../render/models/cast.ts';
+import { dress } from '../render/models/dress.ts';
+import { loadArt, pages } from '../render/models/store.ts';
+import { scaleOf, simulate } from './simulate.ts';
+
+/**
+ * Models made by hand (npm run art), in our light:
+ *   ?mode=art                                     a man with everything on, one without, and the wolf, each beside one of our own for size
+ *   ?mode=art&cols=4&list=<who>~<anim>~<t>~<yaw>~<pitch>~<half height>~<up>~<side>~<label>;…    many in one picture
+ * `who`: m.guard, m.bare, m.wolf, m.guard(cloth=2c5a5e/hair=1b1512), m.guard-town_guard_head for a piece less; u.wolf is ours. `anim`, `t` as in simulate.ts.
+ *   &sun=<degrees round>,<height>   &night   &taste=light,colour,warm,hard   &floor=5c6248
+ */
+interface Ctx { q: URLSearchParams; scene: THREE.Scene; camera: THREE.PerspectiveCamera; renderer: THREE.WebGLRenderer }
+const PARTS: Readonly<Record<string, Role>> = { ...ROLES, bare: { ...ROLES.guard!, worn: [...MAN] }, unarmed: { ...ROLES.guard!, worn: [...MAN, ...GUARD_OUTFIT] } };
+
+async function someone(who: string, anim: string, t: number): Promise<FrontierCharacter> {
+  const [, kind = 'm', rest = 'guard'] = /^([mu])\.(.+)$/.exec(who) ?? [], own = /^([\w-]+)(?:\((.*)\))?$/.exec(rest)!, [name = 'guard', ...less] = own[1]!.split('-');
+  const desc = { kind: name in ENEMIES ? 'enemy' : name === 'warrior' ? 'player' : 'npc', def: name, seed: 3, scale: scaleOf(name), level: 1 } as const;
+  let v: FrontierCharacter;
+  if (kind === 'u') v = createCharacterView(definitionFor(name, desc.kind), desc);
+  else {
+    const p = PARTS[name]!, role: Role = { ...p, worn: p.worn.filter((id) => !less.includes(id)), colours: Object.fromEntries((own[2] ?? '').split('/').filter(Boolean).map((c) => { const [k, h] = c.split('='); return [k!, `#${h}`]; })) };
+    await dress(role.worn); const def = modelled(name, role); if (!def) throw new Error(`${who}: there is no such model; npm run art`);
+    v = createCharacterView(def, desc);
+  }
+  simulate(v, name, anim, t);
+  return v;
+}
+const deg = Math.PI / 180;
+function light(rig: LightRig, q: URLSearchParams): void {
+  const [round, high] = (q.get('sun') ?? '').split(',').map(Number);
+  if (high) { const d = new THREE.Vector3(Math.sin(round! * deg) * Math.cos(high * deg), Math.sin(high * deg), Math.cos(round! * deg) * Math.cos(high * deg)); rig.sun.position.copy(rig.sun.target.position).addScaledVector(d, 60); }
+  if (q.has('night')) { rig.sun.color.set('#a9c4ff'); rig.sun.intensity = 0.9; rig.hemi.color.set('#5670b8'); rig.hemi.groundColor.set('#38406a'); rig.hemi.intensity = 1.0; }
+}
+
+export async function artScene({ q, scene, camera, renderer }: Ctx): Promise<void> {
+  if (!(await loadArt())) { console.error('no models: npm run art, and then a new server'); return; }
+  if (q.has('taste')) taste.uTaste.value.fromArray(q.get('taste')!.split(',').map(Number));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshToonMaterial({ color: `#${q.get('floor') ?? '7d7350'}` })); floor.receiveShadow = true; scene.add(floor); scene.background = new THREE.Color(q.has('night') ? '#1a2440' : '#aeb9b4');
+  if (!q.has('list')) {
+    const row: [string, string, number, number, number][] = [['u.guard', 'idle', 0, -3.9, 20], ['m.guard', 'idle', 0, -2.55, 20], ['m.bare', 'idle', 1, -1.35, 20], ['m.guard', 'run', 0.3, -0.05, 55], ['m.guard', 'attack', 0.24, 1.35, 10], ['m.wolf', 'idle', 0, 3.0, 35], ['u.wolf', 'idle', 0, 4.6, 35]];
+    const rig = createLightRig(8); rig.follow(new THREE.Vector3()); light(rig, q); scene.add(rig.group);
+    for (const [who, anim, t, x, yaw] of row) { const v = await someone(who, anim, t); v.object.position.x = x; v.object.rotation.y = yaw * deg; scene.add(v.object); }
+    camera.fov = 22; camera.updateProjectionMatrix(); camera.position.set(Number(q.get('x') ?? 0.75), 1.75, Number(q.get('far') ?? 12.6)); camera.lookAt(Number(q.get('x') ?? 0.75), 0.98, 0); camera.updateMatrixWorld();
+    Object.assign(window, { __extra: { book: pages().stats } });
+    return;
+  }
+  const list = q.get('list')!.split(';').filter(Boolean), cols = Number(q.get('cols') ?? Math.min(4, list.length)), rows = Math.ceil(list.length / cols), W = Math.floor(innerWidth / cols), H = Math.floor(innerHeight / rows), sheet = document.createElement('canvas');
+  sheet.width = innerWidth; sheet.height = innerHeight; sheet.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh'; document.body.append(sheet);
+  const g = sheet.getContext('2d')!, cam = new THREE.PerspectiveCamera(Number(q.get('fov') ?? 24), W / H, 0.05, 300); renderer.setSize(W, H, false);
+  const finish = createFinish(renderer); finish.setSize(W, H);
+  for (const [i, text] of list.entries()) {
+    const [who = 'm.guard', anim = 'idle', t = '0', yaw = '25', pitch = '8', size = '1.1', up = '', side = '0', label = ''] = text.split('~'), half = Number(size), rig = createLightRig(Math.max(3, half * 2.6)), v = await someone(who, anim, Number(t));
+    const a = Number(yaw) * deg, b = Number(pitch) * deg, at = new THREE.Vector3(Math.cos(a) * Number(side), up === '' ? v.height * 0.5 : Number(up), -Math.sin(a) * Number(side)), d = half / Math.tan((cam.fov * Math.PI) / 360);
+    scene.add(rig.group, v.object); rig.follow(at); light(rig, q);
+    cam.position.set(Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)).multiplyScalar(d).add(at); cam.lookAt(at); cam.updateMatrixWorld();
+    if (q.has('raw')) renderer.render(scene, cam); else finish.render(scene, cam);
+    g.drawImage(renderer.domElement, (i % cols) * W, Math.floor(i / cols) * H, W, H); g.font = '600 12px system-ui'; g.fillStyle = '#fff8e6'; g.shadowColor = '#000'; g.shadowBlur = 3; g.fillText(label || `${who} ${anim} ${t}  ${v.triangles}`, (i % cols) * W + 8, Math.floor(i / cols) * H + H - 8); g.shadowBlur = 0;
+    scene.remove(rig.group, v.object); v.dispose();
+  }
+  Object.assign(window, { __tiled: true, __extra: { book: pages().stats } });
+}

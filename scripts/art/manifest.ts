@@ -1,0 +1,41 @@
+import type { PieceKind } from '../../packages/client/src/render/models/format.ts';
+
+/** The list of a delivery (its SPEC.md says what stands in it), read with care: somebody else writes it. Who made a thing and under which terms stays there; nothing of that goes into the game's files. */
+export interface Entry {
+  id: string; kind: PieceKind | 'animation'; files: string[]; mask?: string; slot?: string; region?: string; hides: string[]; hidesAlso: string[]; fits: string[]; skeleton?: string; hits: Record<string, number>;
+  colours: Record<string, { what: string; usual: string }>; neutral?: string; body?: string; hand?: string; clips: Record<string, { loop?: boolean; speed?: number }>;
+}
+const KINDS = new Set(['body', 'head', 'hair', 'eyes', 'armor', 'weapon', 'enemy', 'animation']);
+const record = (v: unknown): Record<string, unknown> => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+const texts = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+const text = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined);
+/** Within the delivery and nowhere else. */
+const PATH = /^(?!.*(?:^|\/)\.\.?(?:\/|$))[\w][\w./-]*$/, HEX = /^#[0-9a-f]{6}$/i, NAME = /^[a-z][a-z0-9_]*$/;
+
+/** What can be used, and why the rest cannot. Only what is `ready` counts, and only what says where it comes from and what use of it is allowed. */
+export function readManifest(json: unknown): { ready: Entry[]; waiting: number; refused: string[] } {
+  const ready: Entry[] = [], refused: string[] = [], seen = new Set<string>(); let waiting = 0;
+  if (!Array.isArray(json)) return { ready, waiting, refused: ['manifest.json is not a list'] };
+  json.forEach((raw: unknown, i) => {
+    const e = record(raw), id = text(e.id) ?? '', no = (why: string): void => { refused.push(`${id || `entry ${i + 1}`}: ${why}`); };
+    if (e.status !== 'ready') { waiting++; return; }
+    if (!NAME.test(id)) return no('its id has to be lowercase letters, digits and underscores');
+    if (seen.has(id)) return no('there are two of that id');
+    if (!text(e.origin) || !text(e.license)) return no('origin or license is missing');
+    if (typeof e.type !== 'string' || !KINDS.has(e.type)) return no(`unknown type ${String(e.type)}`);
+    const files = texts(e.files), info = record(e.info), c = record(info.colors), mask = text(e.mask);
+    if (files.length === 0 || !files.every((f) => PATH.test(f) && f.endsWith('.glb'))) return no('files have to be .glb inside the delivery');
+    if (mask !== undefined && !(PATH.test(mask) && mask.endsWith('.png'))) return no('mask has to be a .png inside the delivery');
+    if (e.type === 'armor' && !text(e.slot)) return no('armor without a slot');
+    if (e.type === 'body' && !text(e.region)) return no('a body without a region');
+    seen.add(id);
+    const colours: Entry['colours'] = {}, hits: Entry['hits'] = {}, clips: Entry['clips'] = {};
+    for (const k of ['R', 'G', 'B', 'A']) { const x = record(c[k]), usual = text(x.default); if (usual && HEX.test(usual)) colours[k] = { what: text(x.what) ?? '', usual: usual.toLowerCase() }; }
+    for (const [k, v] of Object.entries(record(e.hits))) if (typeof v === 'number' && v >= 0) hits[k] = v;
+    for (const [k, v] of Object.entries(record(info.clips))) { const x = record(v); clips[k] = { ...(typeof x.loop === 'boolean' ? { loop: x.loop } : {}), ...(typeof x.speed === 'number' && x.speed > 0 ? { speed: x.speed } : {}) }; }
+    const neutral = text(c.neutral), skeleton = text(e.skeleton), slot = text(e.slot), region = text(e.region), body = text(info.body), hand = text(info.hand);
+    ready.push({ id, kind: e.type as Entry['kind'], files, hides: texts(e.hides), hidesAlso: [...texts(info.hides_also), ...texts(e.hides_also)], fits: texts(e.fits), hits, colours, clips,
+      ...(mask ? { mask } : {}), ...(slot ? { slot } : {}), ...(region ? { region } : {}), ...(skeleton ? { skeleton } : {}), ...(neutral && HEX.test(neutral) ? { neutral: neutral.toLowerCase() } : {}), ...(body ? { body } : {}), ...(hand ? { hand } : {}) });
+  });
+  return { ready, waiting, refused };
+}

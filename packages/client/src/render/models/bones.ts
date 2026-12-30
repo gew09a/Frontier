@@ -1,0 +1,52 @@
+import { BONE_NAMES, type Rig, type RigSpec } from '../characters/rig.ts';
+import type { ArtSkeleton } from './format.ts';
+
+/** What the game calls a joint (characters/rig.ts) → its role in a delivery's bones.json; for a beast → the names its family uses. */
+const PEOPLE: Readonly<Record<string, string>> = {
+  root: 'root', hips: 'hips', spine: 'spine', chest: 'chest', head: 'head',
+  padR: 'shoulder_r', armR: 'upper_arm_r', foreR: 'forearm_r', handR: 'hand_r', padL: 'shoulder_l', armL: 'upper_arm_l', foreL: 'forearm_l', handL: 'hand_l',
+  legR: 'thigh_r', shinR: 'shin_r', footR: 'foot_r', legL: 'thigh_l', shinL: 'shin_l', footL: 'foot_l',
+};
+/** A beast's forelegs are its arms, as in characters/plans.ts. */
+const BEAST: Readonly<Record<string, string>> = {
+  root: 'root', hips: 'hips', spine: 'spine', chest: 'chest', head: 'head', armR: 'frontLegR', foreR: 'frontShinR', handR: 'frontPawR', armL: 'frontLegL', foreL: 'frontShinL', handL: 'frontPawL',
+  legR: 'backLegR', shinR: 'backShinR', footR: 'backPawR', legL: 'backLegL', shinL: 'backShinL', footL: 'backPawL',
+};
+/** What is not there hangs from what is next above it. */
+const ABOVE: Readonly<Record<string, string>> = {
+  root: 'fx', hips: 'root', spine: 'hips', chest: 'spine', head: 'chest', padR: 'chest', armR: 'padR', foreR: 'armR', handR: 'foreR', padL: 'chest', armL: 'padL', foreL: 'armL', handL: 'foreL',
+  legR: 'hips', shinR: 'legR', footR: 'shinR', legL: 'hips', shinL: 'legL', footL: 'shinL', glowR: 'handR', glowL: 'handL',
+};
+
+export interface ModelRig { rig: Rig; /** Bone of the delivery → joint of the rig. */ to: Uint8Array; people: boolean }
+
+/**
+ * A skeleton of a delivery as one of ours: the joints the game asks for by number stand where it looks for them, all others behind. What a
+ * delivery does not have is there, too, and nothing hangs from it.
+ */
+export function modelRig(s: ArtSkeleton): ModelRig {
+  const people = s.roles.hand_r !== undefined, base: (number | null)[] = BONE_NAMES.map((n) => s.roles[(people ? PEOPLE : BEAST)[n] ?? ''] ?? null);
+  const to = new Uint8Array(s.bones.length).fill(255), names: string[] = [...BONE_NAMES], from: (number | null)[] = [...base], index: Record<string, number> = {}, parents: number[] = [], rest: number[] = [];
+  base.forEach((b, i) => { if (b !== null) to[b] = i; });
+  s.bones.forEach((b, i) => { if (to[i] === 255) { to[i] = names.length; names.push(b.name); from.push(i); } });
+  names.forEach((n, i) => { index[n] = i; });
+  // So that whoever asks for the hand that holds something finds it whatever it is called over there.
+  for (const [role, name] of [['grip_r', 'gripR'], ['grip_l', 'gripL']] as const) { const i = s.roles[role]; if (i !== undefined) index[name] = to[i]!; }
+  from.forEach((b, i) => {
+    if (b !== null) { const p = s.bones[b]!; parents.push(p.parent < 0 ? -1 : to[p.parent]!); rest.push(...p.at); return; }
+    if (i === 0) { parents.push(-1); rest.push(0, 0, 0); return; }
+    let up = ABOVE[names[i]!]!; while (base[index[up]!] === null && up !== 'root') up = ABOVE[up]!;
+    const at = base[index[up]!]; parents.push(index[up]!); rest.push(...(at === null || at === undefined ? ([0, 0, 0] as const) : s.bones[at]!.at));
+  });
+  const joint = (n: string): readonly [number, number, number] => { const i = index[n]!; return [rest[i * 3]!, rest[i * 3 + 1]!, rest[i * 3 + 2]!]; }, apart = (a: string, b: string): number => Math.hypot(...joint(a).map((v, k) => v - joint(b)[k]!));
+  const [hx] = joint('legL'), [sx, sy, sz] = joint('armL');
+  const spec: RigSpec = {
+    hipY: joint('hips')[1], hipW: Math.abs(hx), thigh: apart('legL', 'shinL'), shin: apart('shinL', 'footL'), ankle: joint('footL')[1], toe: 0.15, heel: 0.08,
+    spineY: joint('spine')[1], chestY: joint('chest')[1], neckY: joint('head')[1], neckZ: joint('head')[2], shoulderX: Math.abs(sx), shoulderY: sy, shoulderZ: sz, upperArm: apart('armL', 'foreL'), foreArm: apart('foreL', 'handL'),
+  };
+  // The game moves these itself: a cloak, a sash, long hair.
+  const extras: Rig['extras'] = [], order: number[] = [], done = new Uint8Array(names.length);
+  names.forEach((n, i) => { const m = /^sim_\w+?_(\d+)$/.exec(n); if (m) extras.push({ bone: i, slot: extras.length, drive: { k: 'cloth', stiff: Math.max(26, 54 - Number(m[1]) * 12), lift: 0.05, back: 0.04, min: -0.12, max: 1.1 } }); });
+  const visit = (i: number): void => { if (done[i]) return; done[i] = 1; if (parents[i]! >= 0) visit(parents[i]!); order.push(i); }; names.forEach((_, i) => visit(i));
+  return { people, to, rig: { spec, names, index, parent: Int16Array.from(parents), rest: Float32Array.from(rest), extras, order: Int16Array.from(order) } };
+}

@@ -88,7 +88,7 @@ const FUSE_S = 1.4;
 /** `tint` as in EnemyDef: a colour and how much of it, 0..1. For bodies; clothes have palettes of their own. */
 /** `ranks`: he stands among all who look like him and is drawn with them (ranks.ts), as long as he is like them. */
 export function createCharacterView(def: CharacterDefinition, desc: CharacterDesc, tint?: readonly [hex: string, k: number], ranks: Ranks | null = null): FrontierCharacter {
-  const body = def.wears ? null : bodyFor(def), rig = body?.rig ?? rigOf(def.wears!), inst = instantiateRig(rig), paint = body && desc.kind === 'enemy' ? aired(body.geometry) : body?.geometry, geometry = !paint ? NOBODY : tint ? tinted(paint, tint[0], tint[1]) : paint;
+  const made = def.model ?? null, body = def.wears || made ? null : bodyFor(def), rig = made?.rig ?? body?.rig ?? rigOf(def.wears!), inst = instantiateRig(rig, made?.palette), paint = body && desc.kind === 'enemy' ? aired(body.geometry) : body?.geometry, geometry = made ? made.levels[0]! : !paint ? NOBODY : tint ? tinted(paint, tint[0], tint[1]) : paint;
   const seed = (desc.seed ^ hashString(desc.def)) >>> 0;
   // A few percent of size variation keeps a pack from looking stamped out.
   const jitter = desc.kind === 'player' || desc.scale > 1.3 ? 1 : 0.97 + (seed % 61) / 1000;
@@ -103,17 +103,18 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   // Whoever asks in between where a hand is (sparks, stars round a head) gets the whole body moved, not the hand alone: else the body would count as done for this picture and stay behind.
   object.updateWorldMatrix = (parents, _children, force) => THREE.Object3D.prototype.updateWorldMatrix.call(object, parents, true, force);
 
-  const mesh = new THREE.SkinnedMesh(geometry, toonCharacterMaterial());
-  const ink = new THREE.SkinnedMesh(geometry, outlineMaterial());
+  const mesh = new THREE.SkinnedMesh(geometry, made?.paints.one.paint ?? toonCharacterMaterial());
+  const ink = new THREE.SkinnedMesh(geometry, made?.paints.one.ink ?? outlineMaterial());
   const bounds = new THREE.Sphere(new THREE.Vector3(0, def.height * 0.55, 0), Math.max(def.height * 1.5, (def.reach ?? 0) * 1.6));
-  let member: Member | null = ranks && body ? ranks.enlist(geometry, rig.names.length, { at: object, scale, bones: inst.skeleton, numbers: (inst.skeleton.boneMatrices as Float32Array).subarray(0, rig.names.length * 16), middle: bounds.center.y * scale, reach: bounds.radius * scale }) : null;
+  const lines = rig.names.length + (made?.palette.length ?? 0) / 16;
+  let member: Member | null = ranks && (body || made) ? ranks.enlist(geometry, lines, { at: object, scale, bones: inst.skeleton, numbers: (inst.skeleton.boneMatrices as Float32Array).subarray(0, lines * 16), middle: bounds.center.y * scale, reach: bounds.radius * scale }, made) : null;
   /** Out of the ranks: from now on he has a mesh of his own. */
   const alone = (): void => { if (!member) return; member.leave(); member = null; object.add(model); model.add(mesh, ink); inst.skeleton.dirty = true; };
   // Where a hand of his is, is asked of `model`; but nothing of it is drawn, so nobody has to look into it for every picture.
   if (member) model.parent = object; else { object.add(model); model.add(mesh, ink); }
   // The skeleton works in model space ('detached'), so a character that only moves needs no new matrices.
   const id = new THREE.Matrix4();
-  const send = (gl: THREE.WebGLRenderer): void => inst.skeleton.send(gl);
+  const send = (gl: THREE.WebGLRenderer): void => { made?.deliver(gl); inst.skeleton.send(gl); };
   for (const m of [mesh, ink]) { m.bindMode = THREE.DetachedBindMode; m.bind(inst.skeleton, id); m.matrixAutoUpdate = false; m.onBeforeRender = m.onBeforeShadow = send; }
   model.updateMatrix(); model.matrixAutoUpdate = false;
   mesh.castShadow = true; mesh.receiveShadow = true;
@@ -121,7 +122,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   mesh.boundingSphere = bounds; ink.boundingSphere = bounds;
 
   let ghost = false;
-  const anim = createAnimator(rig, inst, def.anim, scale, seed);
+  const anim = made?.animate(inst, scale, seed) ?? createAnimator(rig, inst, def.anim, scale, seed);
   // Whoever can be fought says so to the shaders: see FOE in toon.ts.
   const fx = inst.fx, rim = tone(def.rim), rimBase = def.rimStrength ?? 0.7, foe = desc.kind === 'enemy' ? FOE : 0;
   // Shader state layout: see toon.ts.
@@ -135,6 +136,8 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   const carry = rig.index.carry === undefined ? null : inst.bones[rig.index.carry]!;
   let carryOn = false, carryT = 0;
 
+  /** Whoever has just become simpler does not become fine again for half a step back. */
+  const nearer = (m: number): number => (made && mesh.geometry !== made.levels[0] ? m : m + 1.5);
   let clothes: Clothes | null = null, fitting: Fitting | null = null, looks: Looks | null = desc.gear ?? null, packed = false, tool: string | null = null;
   const bareLeft = ({ offhand: _, ...rest }: Looks): Looks => rest;
   const putOn = (c: Clothes): void => {
@@ -170,7 +173,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     object,
     height: def.height * scale,
     radius: def.radius !== undefined ? def.radius * scale : ENEMIES[desc.def as EnemyId]?.radius ?? PLAYER_RADIUS,
-    get triangles() { return clothes?.triangles ?? body?.triangles ?? 0; },
+    get triangles() { return clothes?.triangles ?? made?.triangles ?? body?.triangles ?? 0; },
     get dressing() { return fitting !== null; },
     setGear(gear, now = false) { looks = gear; tailor(now); },
     setTool(look) { if (look !== tool) { tool = look; tailor(false); } },
@@ -205,7 +208,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     setDead(on, instant = false) { anim.dead(on, instant); if (on) { casting = false; flash *= 0.5; } if (instant) view.update(0, motionIn); },
     setStunned(on) { anim.stun(on); },
     setDoing(doing) { anim.busy(doing); },
-    setGhost(on) { alone(); mesh.material = on ? ghostCharacterMaterial() : toonCharacterMaterial(); ghost = on; ink.visible = !on; mesh.renderOrder = on ? 4 : 0; mesh.castShadow = !on; },
+    setGhost(on) { alone(); mesh.material = on ? made?.paints.ghost() ?? ghostCharacterMaterial() : made?.paints.one.paint ?? toonCharacterMaterial(); ghost = on; ink.visible = !on; mesh.renderOrder = on ? 4 : 0; mesh.castShadow = !on; },
     vanish(seconds) { gone = seconds; model.visible = false; if (member) member.shown = false; },
     alone,
     flash(strength = 1) { flash = Math.max(flash, Math.min(1, strength)); },
@@ -248,6 +251,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
         ink.visible = (PLAIN ? highlight > 0.02 || highlightTarget > 0 || (foe > 0 && d < PLAIN_INK_M) : d < (foe ? INK_M.foe : INK_M.folk)) && mesh.visible;
         mesh.castShadow = !ghost && d < viewFocus.shade && missing < GONE_STEPS / 2;
         if (member) { member.ink = ink.visible; member.shade = mesh.castShadow; }
+        if (made && !member) { const g = made.levels[Math.min(made.levels.length - 1, d < nearer(12) ? 0 : d < nearer(30) ? 1 : 2)]!; if (mesh.geometry !== g) mesh.geometry = ink.geometry = g; }
         if (clothes) { const g = d < (mesh.geometry === clothes.near ? FINE_M + 2 : FINE_M) ? clothes.near : clothes.far; if (mesh.geometry !== g) mesh.geometry = ink.geometry = g; }
       }
       flash = Math.max(0, flash - dt * 9 * (0.35 + flash));

@@ -14,6 +14,7 @@
     "dev": "node scripts/dev.mjs",
     "dev:embedded": "node scripts/dev.mjs --embedded",
     "sandbox": "node scripts/sandbox.mjs",
+    "art": "node --import tsx scripts/art/pack.ts",
     "start": "node scripts/start.mjs",
     "doctor": "node scripts/doctor.mjs",
     "pack:friend": "node scripts/pack.mjs",

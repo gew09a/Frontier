@@ -3,6 +3,7 @@ import { outlineMaterial, toonCharacterMaterial } from '../materials/index.ts';
 import { inRank } from '../materials/ranked.ts';
 import { sendRows, type Card } from '../straight.ts';
 import { thinned } from './thin.ts';
+import type { ModelBody } from './body.ts';
 
 /**
  * An army is drawn kind by kind, not man by man. Every enemy keeps his own skeleton, his own pose and his own state (view.ts), only he has no mesh
@@ -27,10 +28,12 @@ export interface Member {
   row: number; band: 0 | 1 | 2; sent: boolean;
   leave(): void;
 }
+/** Bodies that came ready made (render/models) bring their simpler shapes and their paints along. */
+export type ReadyMade = Pick<ModelBody, 'levels' | 'paints' | 'deliver'>;
 export interface Ranks {
   /** Belongs into the scene. */
   readonly object: THREE.Group;
-  enlist(geometry: THREE.BufferGeometry, bones: number, m: Pick<Member, 'at' | 'scale' | 'bones' | 'numbers' | 'middle' | 'reach'>): Member;
+  enlist(geometry: THREE.BufferGeometry, bones: number, m: Pick<Member, 'at' | 'scale' | 'bones' | 'numbers' | 'middle' | 'reach'>, made?: ReadyMade | null): Member;
   /** Once for every picture, when everybody has his pose and the camera its place. `nearM`: up to there bodies are drawn as they were made. */
   muster(camera: THREE.PerspectiveCamera, nearM: number): void;
   /** Bodies in the picture, and in how many regiments. */
@@ -121,15 +124,15 @@ class Regiment {
   readonly bones: Muster; readonly members: Member[] = []; private readonly free: number[] = []; private next = 0;
   /** From near to far: body, ink, shadow. */
   readonly bands: (readonly [body: Rank, ink: Rank, shade: Rank])[] = [];
-  private readonly geometry: THREE.BufferGeometry; private readonly host: THREE.Group;
+  private readonly geometry: THREE.BufferGeometry; private readonly host: THREE.Group; private readonly made: ReadyMade | null;
   /** The simpler bodies are made with the first of a kind, as he is himself: that happens beforehand (game/larder.ts), and nobody has to wait for it later. */
-  constructor(geometry: THREE.BufferGeometry, bones: number, host: THREE.Group) { this.geometry = geometry; this.host = host; this.bones = new Muster(bones); for (const cell of THIN_M) if (cell) thinned(geometry, cell); }
+  constructor(geometry: THREE.BufferGeometry, bones: number, host: THREE.Group, made: ReadyMade | null) { this.geometry = geometry; this.host = host; this.made = made; this.bones = new Muster(bones); if (!made) for (const cell of THIN_M) if (cell) thinned(geometry, cell); }
   band(n: 0 | 1 | 2): readonly [Rank, Rank, Rank] {
     let b = this.bands[n]; if (b) return b;
-    const m = materials(), geometry = n ? thinned(this.geometry, THIN_M[n]) : this.geometry, send = (gl: THREE.WebGLRenderer): void => this.bones.send(gl as unknown as Card);
+    const { made } = this, m = made ? { ...materials(), ...made.paints.ranks } : materials(), geometry = made ? made.levels[Math.min(n, made.levels.length - 1)]! : n ? thinned(this.geometry, THIN_M[n]) : this.geometry, send = (gl: THREE.WebGLRenderer): void => { made?.deliver(gl); this.bones.send(gl as unknown as Card); };
     const body = new Rank(geometry, m.paint, this.bones, 'ranks'), line = new Rank(geometry, m.ink, this.bones, 'ranks:ink'), shade = asShade(new Rank(geometry, m.paint, this.bones, 'ranks:shade'));
     body.receiveShadow = true;
-    shade.onBeforeShadow = line.onBeforeRender = send;
+    shade.onBeforeShadow = line.onBeforeRender = send; if (made) body.onBeforeRender = send;
     this.host.add(body, line, shade);
     return (this.bands[n] = b = [body, line, shade]);
   }
@@ -149,8 +152,8 @@ export function createRanks(): Ranks {
   const recruits = recruit(object); let shown = SHOWN, narrow = 1;
   return {
     object, stats,
-    enlist(geometry, bones, m) {
-      let r = all.get(geometry); if (!r) all.set(geometry, (r = new Regiment(geometry, bones, object)));
+    enlist(geometry, bones, m, made = null) {
+      let r = all.get(geometry); if (!r) all.set(geometry, (r = new Regiment(geometry, bones, object, made)));
       return r.enlist(Object.assign(m, { shown: true, ink: true, shade: true, band: 0 as const, sent: false }));
     },
     muster(camera, nearM) {
