@@ -35,11 +35,11 @@ export function createGreatLayer(ui: Ui, pins: HTMLElement): TroubleLayer {
 }
 export function drawGreat(ui: Ui, into: HTMLElement, look: (x: number, z: number) => void): void {
   const list = ui.g.state.great; if (!list.length) return;
-  h('h3', 'mp__h', into, { text: 'Somebody has seen' });
+  h('h3', 'mp__h', into, { text: 'World bosses' });
   for (const g of list) {
     const d = defOf(g.id); if (!d) continue;
     const b = h('button', 'mp__row land__row war__row', into, { type: 'button' }); keepFocusOut(b); div(`mp__icon ${foeIcon(d.id)}`, b);
-    const text = div('', b); div('mp__name', text, d.name); div('mp__sub', text, `For five to ten people.${g.hp < 1 ? ` ${Math.round(g.hp * 100)}% of it is left.` : ''}`);
+    const text = div('', b); div('mp__name', text, d.name); div('mp__sub', text, `For 5 to 10 players.${g.hp < 1 ? ` ${Math.round(g.hp * 100)}% health left.` : ''}`);
     b.addEventListener('click', () => look(g.x, g.z));
   }
 }

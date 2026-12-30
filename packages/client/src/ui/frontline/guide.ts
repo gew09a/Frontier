@@ -51,16 +51,16 @@ export function nextFrontStep(v: FrontGuideView, done: Set<FrontStepId>): FrontS
 /** Text with keys in it: "{walk}" is replaced by key caps. `giver`: who stands under the first golden mark. */
 export function frontHint(s: FrontStepId, giver: string, vein: string, ride: { title: string; text: string }, say: { room?: string | null; helped?: string | null } = {}): { title: string; text: string } {
   switch (s) {
-    case 'walk': return { title: 'Look around', text: 'Walk with {walk} or the arrow keys. Turn with the right mouse button, or {turn}.' };
-    case 'talk': return { title: 'Somebody needs you', text: `${giver} stands under a golden mark. Go there and press {interact}.` };
-    case 'accept': return { title: 'Say yes', text: `Talk to ${giver} again and accept with {enter}. Everybody with a golden mark has something for you.` };
-    case 'follow': return { title: 'Follow the arrow', text: 'The golden arrow, above and at the right, points where you are needed. {map} opens the map.' };
-    case 'take': return { title: vein, text: 'Things are made of this. Stand before it and press {interact}. It goes to your stores and takes no room in your bag. {stores} shows them.' };
+    case 'walk': return { title: 'Moving', text: 'Move with {walk} or the arrow keys. Turn with the right mouse button or {turn}.' };
+    case 'talk': return { title: 'Your first quest', text: `${giver} has a quest for you. Go to the golden marker and press {interact}.` };
+    case 'accept': return { title: 'Accept the quest', text: `Talk to ${giver} and accept the quest with {enter}. Everybody with a golden marker has a quest for you.` };
+    case 'follow': return { title: 'Follow the arrow', text: 'The golden arrow shows where to go next. {map} opens the map.' };
+    case 'take': return { title: vein, text: 'This is a crafting material. Stand in front of it and press {interact}. It goes to your stores and takes no space in your bag. {stores} opens the stores.' };
     case 'ride': return ride;
-    case 'horn': return { title: 'You need not go alone', text: 'Blow the war horn with {horn}: soldiers of ours come, march with you and fight beside you.' };
-    case 'fight': return { title: 'Fight', text: 'Red names are theirs. {targetNext} picks one, {slots} are your attacks. Step out of red ground.' };
-    case 'room': return { title: 'Make room', text: say.room === 'Disengage' ? 'Disengage is on {room}: one leap back, out of his reach. Then shoot while he comes after you.' : `${say.room ?? 'Frost Nova'} is on {room}: it slows whoever stands at you. Then a few steps back, and go on while he wades.` };
-    case 'helped': return { title: 'Somebody helps them', text: `${say.helped ?? 'They are fed by a hall'}. Whoever clears that hall takes it away from them for three hours. Alone, do that first. {map} shows where it is.` };
-    case 'loot': return { title: 'Search the dead', text: 'A beam of light marks what is yours. Stand close and press {interact}.' };
+    case 'horn': return { title: 'Call for help', text: 'Blow the war horn with {horn} to call soldiers. They will fight beside you for a while.' };
+    case 'fight': return { title: 'Combat', text: 'Enemies have red names. {targetNext} selects the next enemy, {slots} are your attacks. Move out of red areas on the ground.' };
+    case 'room': return { title: 'Keep your distance', text: say.room === 'Disengage' ? 'Press {room} to use Disengage. You jump back and can shoot while the enemy comes closer.' : `Press {room} to use ${say.room ?? 'Frost Nova'}. It slows enemies next to you, so you can step back and keep casting.` };
+    case 'helped': return { title: 'Enemy supplies', text: `${say.helped ?? 'The Vhar here are supplied by a hall'}. Clear it to weaken them for three hours. {map} shows where it is.` };
+    case 'loot': return { title: 'Looting', text: 'A beam of light marks loot for you. Stand next to it and press {interact}.' };
   }
 }

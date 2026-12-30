@@ -42,9 +42,9 @@ function pagesThere(c: ClassId, known: Known, me: Parameters<typeof whence>[1] |
   const other = Object.values(KITS).find((k) => k.classId === c && k.id !== kit), have = (def: PlayerAbilityDef): BookLine => ({ def, rank: known[def.id] ?? 0, missing: '', ready: false });
   const lines = later.flatMap((l): BookLine[] => { const def = of(inHand(l.abil)), from = me && whence(l.abil, me); return def ? [{ def, rank: 0, missing: from?.where ?? '', ready: false, from }] : []; });
   return [
-    { id: 'taught', title: 'What you can do', note: `${mine.length} of ${START[c].length + lessonsFor(c).length}. Two of them belong to what you hold: ${KITS[kit].name}`, tree: null, lines: mine.map(have) },
-    ...(lines.length ? [{ id: 'later', title: 'What somebody could show you', note: 'Each has to be asked for, or found. One after the other will do', tree: null, lines }] : []),
-    ...(other ? [{ id: 'other', title: other.name, note: other.blurb, tree: null, lines: other.pair.flatMap((id): BookLine[] => { const def = of(id); return def ? [{ def, rank: 0, missing: has(plainOf(c, id)) ? 'Yours, as soon as you hold one' : 'With one in your hands, once you have learned it', ready: false }] : []; }) }] : []),
+    { id: 'taught', title: 'Your abilities', note: `${mine.length} of ${START[c].length + lessonsFor(c).length}. Two of them depend on your weapon: ${KITS[kit].name}`, tree: null, lines: mine.map(have) },
+    ...(lines.length ? [{ id: 'later', title: 'Abilities you can learn', note: 'Learn them from trainers or find them in the world', tree: null, lines }] : []),
+    ...(other ? [{ id: 'other', title: other.name, note: other.blurb, tree: null, lines: other.pair.flatMap((id): BookLine[] => { const def = of(id); return def ? [{ def, rank: 0, missing: has(plainOf(c, id)) ? 'Available when you equip this weapon' : 'Available with this weapon after you learn it', ready: false }] : []; }) }] : []),
     ...TREES[c].map((tree) => ({ id: tree.id, title: tree.name, note: 'From talents', tree, lines: all.filter((a) => a.talent && homeOf(a.id)?.tree.id === tree.id).map((def): BookLine => ({ ...have(def), missing: known[def.id] ? '' : 'A talent' })) })),
   ];
 }

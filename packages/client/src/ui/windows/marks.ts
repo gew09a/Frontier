@@ -22,7 +22,7 @@ export function createMarksPage(ui: Ui, parent: Element, bench: () => number | n
   const go = h('button', 'btn btn--big craft__make', foot, { type: 'button', tabindex: '-1' }), note = div('craft__note', foot);
   keepFocusOut(go);
   const cells: ItemCell[] = [];
-  const cell = (i: number): ItemCell => cells[i] ??= ((): ItemCell => { const c = createItemCell(ui, things, null, 'left', () => 'Click to choose it'); c.el.addEventListener('click', () => { uid = c.item?.uid ?? null; draw(); }); return c; })();
+  const cell = (i: number): ItemCell => cells[i] ??= ((): ItemCell => { const c = createItemCell(ui, things, null, 'left', () => 'Click to select'); c.el.addEventListener('click', () => { uid = c.item?.uid ?? null; draw(); }); return c; })();
   const lore = (m: MarkDef): 0 | 1 | 2 => loreOf(state.self?.mastery, m.id);
   /** Mine that it could go on, what I wear first. */
   const mine = (m: MarkDef): ItemInstance[] => { const gear = state.inv?.gear ?? emptyGear(); return [...GEAR_SLOTS.map((s) => gear[s]), ...(state.inv?.bag ?? [])].filter((i): i is ItemInstance => !!i && (canCarry(i, m) || (i.mark === m.id))); };
@@ -34,7 +34,7 @@ export function createMarksPage(ui: Ui, parent: Element, bench: () => number | n
     const { m, i } = chosen(), npc = bench();
     if (!i || busy() || lore(m) === 0) return;
     const off = i.mark !== undefined, why = off ? null : markProblem(i, m, state.inv?.goods ?? {}, BEST_STUFF);
-    if (why !== null || npc === null) { ui.g.bus.emit({ e: 'local:notice', text: why === null ? 'Step up to a bench or into a workshop' : MARK_FAILS[why], kind: 'error' }); return; }
+    if (why !== null || npc === null) { ui.g.bus.emit({ e: 'local:notice', text: why === null ? 'You need to be at a bench or in a workshop' : MARK_FAILS[why], kind: 'error' }); return; }
     // The page stays with this one, also where nobody chose it: its rare thing is spent now, and the next that is ready would take its place.
     pick = shown = m.id; begin(); ui.tips.hide();
     intents.mark(npc, i.uid, off ? null : m.id);
@@ -44,8 +44,8 @@ export function createMarksPage(ui: Ui, parent: Element, bench: () => number | n
     const known = lore(m), have = state.inv?.goods[m.of] ?? 0, b = h('button', `marks__row ${sel ? 'is-chosen' : ''} ${known ? '' : 'is-dark'}`, into, { type: 'button', tabindex: '-1' });
     keepFocusOut(b); b.style.setProperty('--mark', m.tint);
     div(`marks__pic ${known ? goodIcon(m.of) : ''}`, b, known ? '' : '?');
-    const t = div('craft__rowText', b); div('marks__name', t, known ? m.name : 'Something');
-    div('craft__rowSub', t, !known ? 'Nobody has told you' : on > 0 ? (m.part === 'lining' ? `You wear ${on} of ${LINED}` : 'You wear it') : have > 0 ? `${have > 1 ? `${have} times ` : ''}ready to be made` : 'You know where');
+    const t = div('craft__rowText', b); div('marks__name', t, known ? m.name : 'Unknown mark');
+    div('craft__rowSub', t, !known ? 'Not discovered yet' : on > 0 ? (m.part === 'lining' ? `You are wearing ${on} of ${LINED}` : 'You are wearing it') : have > 0 ? `${have > 1 ? `${have} times ` : ''}ready to craft` : 'You know the source');
     if (on > 0) b.classList.add('is-worn'); else if (have > 0) b.classList.add('is-ready');
     b.addEventListener('click', () => { pick = m.id; uid = null; draw(); });
   };
@@ -59,19 +59,19 @@ export function createMarksPage(ui: Ui, parent: Element, bench: () => number | n
     mid.replaceChildren(); mid.style.setProperty('--mark', m.tint);
     const r = RARE[m.of]!;
     if (known === 0) {
-      h('h3', 'craft__name', mid, { text: 'Something for ' + { weapon: 'a weapon', chest: 'the chest', feet: 'the feet', lining: 'the lining' }[m.part] });
-      div('craft__said', mid, 'There are people over there who know of it. Boards say things, and so does whoever has been out all night. Or one comes home with it and finds out.');
+      h('h3', 'craft__name', mid, { text: 'Marks for ' + { weapon: 'a weapon', chest: 'the chest', feet: 'the feet', lining: 'the lining' }[m.part] });
+      div('craft__said', mid, 'You can discover new marks by finding rare materials or by reading war boards and talking to people.');
     } else {
       const s = sayMark(m, c);
-      h('h3', 'craft__name', mid, { text: m.name }); div('craft__what', mid, m.part === 'lining' ? `${PART_NAMES[m.part]}. All ${LINED} of them:` : `${PART_NAMES[m.part]}. One mark to a piece`);
+      h('h3', 'craft__name', mid, { text: m.name }); div('craft__what', mid, m.part === 'lining' ? `${PART_NAMES[m.part]}. All ${LINED} of them:` : `${PART_NAMES[m.part]}. One mark per item`);
       div('marks__up', mid, s.up); div('marks__down', mid, s.down);
       if (m.part === 'lining') div('craft__said', mid, [1, 2].map((n) => { const x = sayMark(m, c, n); return `${n === 1 ? 'One piece' : 'Two'}: ${/\d+%/.exec(x.up)![0]} less harm, ${/\d+%/.exec(x.down)![0]} less from you`; }).join('. ') + '.');
-      div('craft__h', mid, 'It takes');
+      div('craft__h', mid, 'Requires');
       const bill = div('craft__bill', mid); line(bill, r.id, r.name, goods[r.id] ?? 0, 1);
       const use = bestBill(goods, BEST_STUFF), had = BEST_STUFF.reduce((n, id) => n + (goods[id] ?? 0), 0), first = Object.keys(use ?? {})[0] ?? BEST_STUFF.find((id) => goods[id]) ?? BEST_STUFF[0]!;
-      line(bill, first, use ? Object.entries(use).map(([id, n]) => `${n} ${materialOf(id)!.name}`).join(', ') : 'Of the best stuff of any land, whatever kind', had, MARK_TAKES);
+      line(bill, first, use ? Object.entries(use).map(([id, n]) => `${n} ${materialOf(id)!.name}`).join(', ') : 'Top quality materials of any kind', had, MARK_TAKES);
       // Holt says that the page says where the rest is to be found, and it said so of the rare thing only.
-      if (!use) div('craft__said marks__where', mid, 'That lies near the main place of a land, and up in the ancient caches.');
+      if (!use) div('craft__said marks__where', mid, 'Found around the main fortress of a region and in ancient caches.');
       div('craft__h', mid, r.name);
       div('craft__said', mid, r.desc);
       div('marks__say', mid, `"${r.said}"`); div('craft__said marks__where', mid, `${whereRare(r, landOf())}.`);
@@ -84,12 +84,12 @@ export function createMarksPage(ui: Ui, parent: Element, bench: () => number | n
     if (i) {
       const has = i.mark ? MARKS[i.mark] : undefined;
       div('marks__thing', what, i.name);
-      if (has) { const s = sayMark(has, c, 1); div('marks__on', what, `${has.name} is on it`).style.setProperty('--mark', has.tint); div('marks__up', what, s.up); div('marks__down', what, s.down); div('is-dim marks__loss', what, `Taken off, ${RARE[has.of]!.name} comes back to you. What it was fixed with does not.`); }
-      else div('is-dim marks__loss', what, 'Nothing is on it yet. A mark goes where the thing goes: worn through, it leaves you only what it was made of.');
-    } else div('is-dim marks__loss', what, known === 0 ? '' : isCrudeOnly(m) ? MARK_FAILS.crude : `Nothing of yours would carry it. It goes ${PART_NAMES[m.part].toLowerCase()}.`);
+      if (has) { const s = sayMark(has, c, 1); div('marks__on', what, `Current mark: ${has.name}`).style.setProperty('--mark', has.tint); div('marks__up', what, s.up); div('marks__down', what, s.down); div('is-dim marks__loss', what, `If you remove it, you get ${RARE[has.of]!.name} back, but not the other materials.`); }
+      else div('is-dim marks__loss', what, 'This item has no mark. If the item breaks, the mark is lost.');
+    } else div('is-dim marks__loss', what, known === 0 ? '' : isCrudeOnly(m) ? MARK_FAILS.crude : `You have no item for this mark. It can be added to: ${PART_NAMES[m.part].toLowerCase()}.`);
     const off = i?.mark !== undefined, why = !i ? 'place' : off ? null : markProblem(i, m, goods, BEST_STUFF), here = bench() !== null;
-    go.textContent = off ? 'Take it off' : 'Put it on'; go.disabled = known === 0 || !i || why !== null || !here || busy();
-    note.textContent = busy() ? 'Working' : known === 0 || !i ? '' : why !== null ? MARK_FAILS[why] : here ? 'It changes nothing else about the thing' : 'Step up to a bench or into a workshop';
+    go.textContent = off ? 'Remove mark' : 'Add mark'; go.disabled = known === 0 || !i || why !== null || !here || busy();
+    note.textContent = busy() ? 'Working' : known === 0 || !i ? '' : why !== null ? MARK_FAILS[why] : here ? 'It changes nothing else about the item' : 'You need to be at a bench or in a workshop';
   }
   const isCrudeOnly = (m: MarkDef): boolean => Object.values(state.inv?.gear ?? {}).some((i) => i && isCrude(i) && canCarry({ ...i, rarity: 'rare', ilvl: 15 }, m));
   /** Which land one stands in, by the country under one's feet: whoever tells one of a captain means the ones here. */
