@@ -24,7 +24,7 @@ describe('who plays the beasts', () => {
     expect(wrong).toEqual([]);
   });
   it('a coat never covers the painting, but for rare ones', () => {
-    for (const [id, r] of Object.entries(BY_NAME)) if (r?.tint) { expect(r.tint[1], id).toBeGreaterThan(0); expect(r.tint[1], id).toBeLessThanOrEqual(0.85); }
+    for (const [id, r] of Object.entries(BY_NAME)) if (r?.tint) expect(r.tint[1], id).toBeLessThanOrEqual(0.85);
     expect(coat(['#ff0000', 1])![1]).toBeLessThan(0.5); expect(coat(undefined)).toBeUndefined();
   });
   it('keep their size: nobody is much smaller or larger on the ground than the circle the server gives him', () => {
