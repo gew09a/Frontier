@@ -16,7 +16,7 @@ const BLEAK_M = 30;
 export function theirGround(plan: FrontPlan, stateOf: (id: NodeId) => NodeView | null, x: number, z: number): boolean {
   const in_ = (ox: number, oz: number, r: number): boolean => (ox - x) ** 2 + (oz - z) ** 2 < (r + BLEAK_M) ** 2;
   if (inAHaunt(x, z, BLEAK_M) || plan.pickets.some((p) => in_(p.x, p.z, p.r)) || plan.wilds.some((w) => w.kind === 'rift' && in_(w.x, w.z, w.r))) return true;
-  return plan.nodes.some((n) => in_(n.x, n.z, n.r + 60) && !holds(stateOf(n.id)?.state) && (n.ground.some(([a, b, r]) => in_(n.x + a, n.z + b, r)) || n.camps.some((c) => in_(c.x, c.z, c.r))));
+  return plan.nodes.some((n) => in_(n.x, n.z, n.r + 60) && !holds(stateOf(n.id)?.state) && ((n.ground ?? [[0, 0, n.r] as const]).some(([a, b, r]) => in_(n.x + a, n.z + b, r)) || n.camps.some((c) => in_(c.x, c.z, c.r))));
 }
 export interface FrontFeed { changed(id?: NodeId): void; dispose(): void }
 export function showFront(plan: FrontPlan, stateOf: (id: NodeId) => NodeView | null, /** Whether a place is to be left out for now, because laying it out would hold up a picture; `changed` says when it can be seen. Left out: never. */ wait?: (id: NodeId) => boolean): FrontFeed {
