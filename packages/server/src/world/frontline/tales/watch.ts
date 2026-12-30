@@ -13,7 +13,7 @@ import { advance, openGoals } from '../../vale/tales.ts';
 const WATCH = {
   /** Metres: as close as that it begins; as far off as that one is still standing by. */ near: 10, by: 40,
   /** They come out of the dark this far off, and take so long to make up their minds. */ from: 36, firstMs: 4000, nextMs: 5000, /** The way takes a quarter of a minute. */ lostMs: 45_000,
-  /** Lot by lot: how they live, and how many of them for one. Each person more brings one more. */ lots: [[['swarm', 2]], [['pack', 2]], [['pack', 1], ['lone', 1]]] as readonly (readonly (readonly [WildWay, number])[])[],
+  /** Lot by lot: how they live, and how many of them for one. Each person more brings one more. */ lots: [[['swarm', 2]], [['pack', 2]], [['swarm', 3]], [['pack', 1], ['lone', 1]]] as readonly (readonly (readonly [WildWay, number])[])[],
   /** So much weaker than what lives there by itself: whoever stands here has had his first weapon for ten minutes. */ less: 0.6,
 } as const;
 interface Watch { x: number; z: number; lot: number; at: number; /** When the last of them came. */ came: number; readonly out: Set<number> }

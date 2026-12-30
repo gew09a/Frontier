@@ -13,10 +13,10 @@ const YARD = foe('feller', 'hauler', 'barker'), HIDE = frontHides(COUNTRY[THRESH
 export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   quest(THRESHOLD, 'felling', {
     page: 3, name: 'Clear the Sawmill', giver: 'shore:sorrel', after: ['pot'], open: ALWAYS, deeds: 60, goods: { potion: 2, [WOOD]: 4 },
-    text: 'I built a sawmill in the woods east of here. The Vhar took it over and are cutting timber for their siege works.\n\nWe need that timber ourselves. Kill eight of the Vhar working there.',
+    text: 'I built a sawmill in the woods east of here. The Vhar took it over and are cutting timber for their siege works.\n\nWe need that timber ourselves. Kill twelve of the Vhar working there.',
     wait: 'The sawmill is east of the camp, across the brook. Take them on one at a time.',
     done: 'That gives us a chance to haul some timber back. Take a share of it.',
-    goals: [{ t: 'kill', enemies: YARD, count: 8, label: 'Vhar at the sawmill', area: FELLING }],
+    goals: [{ t: 'kill', enemies: YARD, count: 12, label: 'Vhar at the sawmill', area: FELLING }],
   }),
   quest(THRESHOLD, 'saws', {
     aside: true, name: 'Stolen Saw Blades', giver: 'shore:sorrel', after: ['pot'], open: ALWAYS, deeds: 50, goods: { potion: 1, [WOOD]: 4 },
