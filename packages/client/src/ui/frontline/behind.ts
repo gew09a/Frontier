@@ -16,8 +16,8 @@ export function createBehind(ui: Ui, parent: HTMLElement): Part {
       const of: Phases = (id) => f.nodes.get(id), id = groundOf(FRONT_PLAN, me.x, me.z), cut = cutOffBy(FRONT_PLAN, of, me.x, me.z);
       // On the sea, or on a mountain nobody owns, it stays as it was.
       if (id !== null && cut !== was) {
-        if (cut) { head('Behind enemy lines'); sub(`${nodeOf(FRONT_PLAN, id).name}. The horn can't be heard from here.`); back(false); show(true, now); }
-        else if (was) { const taken = id === last && holds(of(id)); head(taken ? 'Area secured' : 'Back on friendly ground'); sub(''); back(true); show(true, now); }
+        if (cut) { head('Behind enemy lines'); sub(`${nodeOf(FRONT_PLAN, id).name}. The war horn doesn't work here.`); back(false); show(true, now); }
+        else if (was) { const taken = id === last && holds(of(id)); head(taken ? 'Area secured' : 'You are back in friendly territory'); sub(''); back(true); show(true, now); }
         was = cut;
       }
       if (id !== null) last = id;

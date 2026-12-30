@@ -28,11 +28,11 @@ const hadIt = (c: Caches, p: PlayerEntity, place: string): boolean => c.taken.ge
 export const hadCache = (zone: Zone, p: PlayerEntity, place: string): boolean => { const c = all.get(zone); return !!c && hadIt(c, p, place); };
 const upThere = (p: PlayerEntity, h: Hoard): boolean => p.move.y > h.chest.y - 0.8 && Math.hypot(p.move.x - h.chest.x, p.move.z - h.chest.z) < h.steps.at(-1)!.r + 0.6;
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
-const EMPTY = 'You have been here this week. Whatever fills it takes its time.', BELOW = 'It is up there, and you are down here. That was the idea.';
+const EMPTY = 'You have already opened this cache this week.', BELOW = 'You are too far below the cache. Climb up to it.';
 const DEF = WORLD_ABILITIES.use_find_cache;
 
 const meta = (o: Pick<InteractMeta, 'usable'> & { prompt: string }): InteractMeta => ({ use: 'work', ms: DEF.castMs, quest: null, mark: null, ...o });
-const OPEN = meta({ usable: true, prompt: 'Open it' }), SHUT = meta({ usable: false, prompt: 'Empty until next week' }), LOW = meta({ usable: false, prompt: 'Too high up' });
+const OPEN = meta({ usable: true, prompt: 'Open the cache' }), SHUT = meta({ usable: false, prompt: 'Empty until next week' }), LOW = meta({ usable: false, prompt: 'Too high up' });
 type Meta = Record<string, string | number | boolean | null>;
 
 export const cachesOfTheShore: FrontPart = {
@@ -79,7 +79,7 @@ function open(zone: Zone, c: Caches, p: PlayerEntity, w: WildDef): void {
   const strength = Math.min(TOP_STRENGTH, (f ? levelOf(f.plan, w.near, 0) : 14) + 2), kinds = basesFor(p.classId), items: ItemInstance[] = [rollItem(kinds[Math.floor(zone.rng() * kinds.length)]!.id, strength, rarityAt(strength), zone.rng, randomUUID(), { classId: p.classId })];
   p.inv = changePurse({ ...p.inv, bag: [...p.inv.bag, ...items] }, 0, goods);
   emitAt(zone, { e: 'loot', items, goods, from: 'quest' }, p.move.x, p.move.z, p.id); sendInventory(p);
-  p.outbox.push({ t: 'notice', kind: 'info', text: 'Whoever put it up here never came back for it. You were quicker than he was, by some hundred years.' });
+  p.outbox.push({ t: 'notice', kind: 'info', text: 'You opened the ancient cache.' });
   did(zone, p, 'cache', w.id);
   // What he has now is his only if the week is written down with it.
   if (f) together(f, [p]);

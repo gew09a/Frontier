@@ -119,7 +119,7 @@ export function billOf(p: PatternDef, m: MaterialDef, have: Goods): Line[] {
 }
 export const stuffOf = (bill: readonly Line[]): Record<string, number> => { const out: Record<string, number> = {}; for (const l of bill) for (const [id, n] of l.of) out[id] = (out[id] ?? 0) + n; return out; };
 /** What would do for the line, for telling somebody who has none. */
-export const lineName = (l: Line, m: MaterialDef, i: number): string => (l.rare ? `${l.rare.name}, or anything as rare` : i === 0 ? m.name : sidesOf(l.family, m)[0]?.name ?? l.family);
+export const lineName = (l: Line, m: MaterialDef, i: number): string => (l.rare ? `${l.rare.name} or a material of the same quality` : i === 0 ? m.name : sidesOf(l.family, m)[0]?.name ?? l.family);
 
 export type CraftFail = 'unknown' | 'trade' | 'recipe' | 'hand' | 'cut' | 'short' | 'coins' | 'full';
 /** Why this cannot be made now, or null. The server asks this very question again. */

@@ -32,7 +32,7 @@ export function wearDown(gear: WornGear, ms: number, whole: boolean): Worn {
 }
 /** "Holds for another 7 hours of fighting". */
 export function holdsFor(i: ItemInstance): string {
-  if (isCrude(i)) return 'Never wears out. There is not enough of it';
+  if (isCrude(i)) return 'Never wears out';
   const h = (leftOf(i) * lastsMs(i)) / 3_600_000;
-  return h <= 0 ? 'Comes apart when the fight is over' : h < 1 ? `Holds for another ${Math.max(1, Math.round(h * 60))} minutes of fighting` : `Holds for another ${h < 2 ? 'hour' : `${Math.floor(h)} hours`} of fighting`;
+  return h <= 0 ? 'Breaks at the end of the fight' : h < 1 ? `Lasts for another ${Math.max(1, Math.round(h * 60))} minutes of combat` : `Lasts for another ${h < 2 ? 'hour' : `${Math.floor(h)} hours`} of combat`;
 }

@@ -31,7 +31,7 @@ export const PLACES: Readonly<Record<PlaceKind, PlaceDef>> = {
     lots: [0, 0, 2, 3], corners: 2, fields: 2, folk: 6, dogs: 2, children: 3,
   },
   works: {
-    word: 'Works', homes: [LODGE, WIDE, HUT_LOW, HUT, HIDE, WIDE, LODGE, HUT, HIDE], close: [HUT_LOW, WIDE, HUT, HIDE], racks: 6, masts: 1, pens: 2,
+    word: 'Work camp', homes: [LODGE, WIDE, HUT_LOW, HUT, HIDE, WIDE, LODGE, HUT, HIDE], close: [HUT_LOW, WIDE, HUT, HIDE], racks: 6, masts: 1, pens: 2,
     seat: { kind: 'vhar_hall', hurt: 'burnt_barn' },
     plots: {
       barracks: { pieces: [['vhar_hall', 0, -0.6]], hurt: 'burnt_house' }, workshop: { pieces: [['vhar_furnace', 0, 0]], hurt: 'burnt_house' },
@@ -41,7 +41,7 @@ export const PLACES: Readonly<Record<PlaceKind, PlaceDef>> = {
     lots: [0, 1, 2, 3], corners: 4, fields: 0, folk: 4, dogs: 1, children: 0,
   },
   post: {
-    word: 'Watch', homes: [HUT, LODGE, HIDE, HUT_LOW], close: [HUT_LOW, HIDE, HUT], racks: 5, masts: 1, pens: 1,
+    word: 'Fort', homes: [HUT, LODGE, HIDE, HUT_LOW], close: [HUT_LOW, HIDE, HUT], racks: 5, masts: 1, pens: 1,
     seat: { kind: 'war_tent', s: 1.6, hurt: 'host_tent_burnt' },
     plots: {
       barracks: { pieces: [['vhar_hall', 0, -0.6]], hurt: 'burnt_house' }, workshop: { pieces: [['free_shelter', -1.6, -0.6, 0.1, 1.2], ['weapon_rack', 2.2, -1.2], ['weapon_rack', 2.4, 0.8, 0.3]], hurt: 'rubble' },
@@ -51,7 +51,7 @@ export const PLACES: Readonly<Record<PlaceKind, PlaceDef>> = {
     lots: [1, 1, 2, 3], corners: 1, fields: 0, folk: 2, dogs: 2, children: 0,
   },
   town: {
-    word: 'Town', homes: [HALL, LODGE, HUT, LODGE, WIDE, BYRE, HUT_LOW, LODGE, HUT, HIDE, WIDE, HALL, HUT_LOW, HUT, LODGE, WIDE, BYRE, HUT_LOW, LODGE, HUT, HIDE, WIDE], close: [HUT, HUT_LOW, HIDE, HUT, HUT_LOW], racks: 10, masts: 2, pens: 2,
+    word: 'Fortress', homes: [HALL, LODGE, HUT, LODGE, WIDE, BYRE, HUT_LOW, LODGE, HUT, HIDE, WIDE, HALL, HUT_LOW, HUT, LODGE, WIDE, BYRE, HUT_LOW, LODGE, HUT, HIDE, WIDE], close: [HUT, HUT_LOW, HIDE, HUT, HUT_LOW], racks: 10, masts: 2, pens: 2,
     seat: { kind: 'war_tent', s: 2, hurt: 'host_tent_burnt' },
     plots: {
       barracks: { pieces: [['vhar_hall', 0, -0.6]], hurt: 'burnt_barn' }, workshop: { pieces: [['vhar_furnace', 0, 0]], hurt: 'burnt_house' },

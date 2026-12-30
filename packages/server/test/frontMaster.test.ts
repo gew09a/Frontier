@@ -66,7 +66,7 @@ describe('what an order may do', () => {
     expect(g.against({ type: 'lieutenant', who: 'korl', from: g.from, to: g.one.id, men: can + 1 }).join()).toMatch(/can send/);
     const id = g.propose({ type: 'lieutenant', who: 'korl', from: g.from, to: g.one.id, men: 8 }); expect(g.yes(id).ok).toBe(true);
     const c = g.f.war.convoys.find((o) => o.id === g.record(id).convoy)!; expect(c).toMatchObject({ hostile: true, count: 8, lead: 'front:lt_korl' }); expect(g.f.war.budget[g.from]!).toBeLessThan(had - 5);
-    expect(g.record(id).status).toBe('running'); expect(g.said().some((t) => /Korl Ash-Hand has set out/.test(t))).toBe(true);
+    expect(g.record(id).status).toBe('running'); expect(g.said().some((t) => /Korl has left/.test(t))).toBe(true);
     // He is somebody one meets on the road.
     const at = m.f.whereIs(g.f.plan, c); m.tele.teleportPlayer(g.zone, [...g.zone.players.values()][0]!, at.x + 40, at.z); g.step(6000);
     expect([...g.zone.enemies.values()].filter((e) => e.def.id === ('front:lt_korl' as string))).toHaveLength(1);
@@ -76,12 +76,12 @@ describe('what an order may do', () => {
   it('never at the portal, never more than people can bear, nothing harder while they die like flies', () => {
     const g = game(2), home = g.f.plan.nodes[0]!.id;
     for (const o of [{ type: 'siege', from: g.from, to: home, men: 12 }, { type: 'night', from: g.from, to: home, men: 6, inHours: 8 }, { type: 'aim', from: g.from, at: home, hours: 3 }] as Order[]) expect(g.against(o).length, o.type).toBeGreaterThan(0);
-    expect(g.against({ type: 'siege', from: g.from, to: g.one.id, men: 14 }).join()).toMatch(/3 people/); expect(g.against({ type: 'lieutenant', who: 'korl', from: g.from, to: g.one.id, men: 20 }).join()).toMatch(/too many/);
+    expect(g.against({ type: 'siege', from: g.from, to: g.one.id, men: 14 }).join()).toMatch(/3 players/); expect(g.against({ type: 'lieutenant', who: 'korl', from: g.from, to: g.one.id, men: 20 }).join()).toMatch(/too many/);
     const ok: Order = { type: 'raid', node: g.one.id, hours: 2 }; expect(g.against(ok)).toEqual([]); g.played(60, 12); expect(g.against(ok).join()).toMatch(/dying/); expect(g.against({ type: 'rumour', node: g.one.id, text: 'A good day.', bounty: null })).toEqual([]);
   });
   it('one of the war\'s orders at a time for a few people, and what he wants weighs only as long as he wants it', () => {
     const g = game(2), id = g.propose({ type: 'aim', from: g.from, at: g.one.id, hours: 1 }); expect(g.yes(id).ok).toBe(true); expect(g.f.war.will!.aims).toHaveLength(1);
-    expect(g.against({ type: 'raid', node: g.one.id, hours: 1 }).join()).toMatch(/running already/);
+    expect(g.against({ type: 'raid', node: g.one.id, hours: 1 }).join()).toMatch(/at the same time/);
     g.f.war = { ...g.f.war, now: g.f.war.now + HOUR }; g.step(1500); expect(g.record(id).status).toBe('done'); expect(g.f.war.will).toBeUndefined();
   });
   it('a tear by order is a tear like any other, and its end is written down', () => {
@@ -92,8 +92,8 @@ describe('what an order may do', () => {
 describe('a night attack', () => {
   const night = (g: ReturnType<typeof game>, men: number, inHours = 8): Order => ({ type: 'night', from: g.from, to: g.one.id, men, inHours });
   it('is announced at least four hours before, one in a night, and only where people have played', () => {
-    const g = game(1); expect(g.against(night(g, 6)).join()).toMatch(/Hardly anybody/); g.played(90); expect(g.against(night(g, 6))).toEqual([]); expect(g.against(night(g, 6, 3)).join()).toMatch(/4 hours/); expect(g.against(night(g, 30)).join()).toMatch(/too many|can send/);
-    const id = g.propose(night(g, 6)); expect(g.yes(id).ok).toBe(true); expect(g.said().some((t) => /in about 8 hours they come for/.test(t))).toBe(true); expect(g.record(id).status).toBe('approved');
+    const g = game(1); expect(g.against(night(g, 6)).join()).toMatch(/Too few players/); g.played(90); expect(g.against(night(g, 6))).toEqual([]); expect(g.against(night(g, 6, 3)).join()).toMatch(/4 hours/); expect(g.against(night(g, 30)).join()).toMatch(/too many|can send/);
+    const id = g.propose(night(g, 6)); expect(g.yes(id).ok).toBe(true); expect(g.said().some((t) => /will attack .* in about 8 hours/.test(t))).toBe(true); expect(g.record(id).status).toBe('approved');
     g.step(1500); expect([...g.zone.players.values()][0]!.outbox.some((o) => o.t === 'council' && o.list[0]?.kind === 'night')).toBe(true); expect(g.f.war.convoys.some((c) => c.hostile)).toBe(false);
     expect(g.against({ ...night(g, 6, 12), to: g.two.id } as Order).join()).toMatch(/night/);
   });
@@ -108,7 +108,7 @@ describe('a night attack', () => {
     Object.assign(n(), { garrison: 1, plots: { board: 1, shrine: 1 }, goods: { stone: 30 } });
     let lay = 0;
     for (let i = 0; i < 400 && n().phase !== 'enemy' && g.record(id).status === 'running'; i++) { lay = n().goods.stone!; const r = m.f.advance(g.f.plan, { ...g.f.war, nodes: { ...g.f.war.nodes, [g.one.id]: { ...n(), garrison: Math.min(1, n().garrison) } } }, { now: g.f.war.now + 5000, online: 0 }); g.f.war = r.war; for (const hear of m.st.ON_NEWS) hear(g.f, r.news); }
-    expect(n().phase).toBe('enemy'); expect(lay).toBeGreaterThan(20); expect(n().goods.stone).toBeCloseTo(lay, 0); expect(n().armoury).toEqual(armoury); expect(n().plots.shrine).toBe(0.5); expect(g.record(id)).toMatchObject({ status: 'done', outcome: expect.stringMatching(/has fallen/) });
+    expect(n().phase).toBe('enemy'); expect(lay).toBeGreaterThan(20); expect(n().goods.stone).toBeCloseTo(lay, 0); expect(n().armoury).toEqual(armoury); expect(n().plots.shrine).toBe(0.5); expect(g.record(id)).toMatchObject({ status: 'done', outcome: expect.stringMatching(/was lost/) });
   }, 60_000);
   it('without an order nobody loses anything while he sleeps', () => {
     const g = game(1); let w = m.f.deed(g.f.plan, g.f.war, { t: 'attack', to: g.one.id, men: 12 }).war; for (let t = 0; t < 10 * 60; t += 2) w = m.f.advance(g.f.plan, { ...w, online: 0 }, { now: w.now + 2 * 60_000, online: 0 }).war;

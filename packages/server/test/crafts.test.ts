@@ -56,7 +56,7 @@ describe('at a vein', () => {
     expect(last(s).taken[n.craft!.node!.id]).toBeGreaterThan(NODE_REST_MS - 5000);
     // Pressed again: nothing, and told why.
     s.do({ t: 'interact', id: n.id }); a.run(GATHER_MS + 200);
-    expect(s.p.inv.goods.bloom).toBe(NODE_GIVES); expect(notices(s).at(-1)).toMatch(/Give it time/);
+    expect(s.p.inv.goods.bloom).toBe(NODE_GIVES); expect(notices(s).at(-1)).toMatch(/Come back later/);
   });
   it('has grown again after a while, by the clock on the wall, and not by coming back', () => {
     const { a, s } = setup(), n = nodeOf(a, 'nettle'); calm(a);

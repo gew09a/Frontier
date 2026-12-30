@@ -15,7 +15,7 @@ export function createFirstNews(ui: Ui, toaster: Toaster): Part {
       const x = div('toast__text', t);
       div('toast__name', x, f.name);
       div('toast__sub', x, f.said);
-      if (ev.point) div('toast__sub toast__point', x, `A point for talents (${ui.key('talents')})`);
+      if (ev.point) div('toast__sub toast__point', x, `You earned a talent point (${ui.key('talents')})`);
     }, `first:${f.id}`);
   });
   return { update() {} };
@@ -28,7 +28,7 @@ export const pointsWords = (d: DidLog | undefined): string => `${Math.min(MOST_P
 export function drawFirsts(into: HTMLElement, d: DidLog | undefined): void {
   const done = firstsDone(d).length;
   into.replaceChildren();
-  div('firsts__intro', into, done >= MOST_POINTS ? 'That is all the points there are. The rest one does for its own sake.' : `Each of these is worth a point, the first time. ${MOST_POINTS} are all there are to be had, and it does not matter which ${done > 0 ? 'other ' : ''}ones you do.`);
+  div('firsts__intro', into, done >= MOST_POINTS ? 'You have earned all talent points. The remaining achievements give no more points.' : `Each achievement gives one talent point, up to ${MOST_POINTS}. You can choose which ${done > 0 ? 'other ' : ''}ones to do.`);
   const cols = div('firsts__cols', into);
   for (const part of PARTS) {
     const col = div('firsts__col', cols), all = FIRSTS.filter((f) => f.part === part);

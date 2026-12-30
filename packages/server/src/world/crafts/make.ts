@@ -38,7 +38,7 @@ const askedBy = (p: PlayerEntity, w: Wish): { id: string; i: number } | null => 
 /** Null: it can be done. Otherwise what to tell them. */
 function against(p: PlayerEntity, w: Wish, trade: TradeId, plain = false): string | null {
   const pat = patternOf(w.pattern), m = materialOf(w.of);
-  if (plain && m && m.needs > BENCH_NEEDS) return `${m.name} takes more than a bench under a tent. Somebody has to build a workshop first.`;
+  if (plain && m && m.needs > BENCH_NEEDS) return `You need a workshop to craft with ${m.name}.`;
   if (!pat || !m || pat.trade !== trade) return 'Nobody here knows how that is made.';
   if (w.tale !== undefined && !askedBy(p, w)) return 'Nobody is waiting for that any more.';
   const why = craftProblem({ pattern: w.pattern, of: w.of, cut: w.cut, crafts: p.crafts, goods: p.inv.goods, coins: w.tale === undefined ? p.inv.coins : Infinity, room: w.tale === undefined ? INVENTORY_SIZE - p.inv.bag.length : 1 });
@@ -72,7 +72,7 @@ export function craftAction(zone: Zone, p: PlayerEntity, msg: Msg, at: number): 
   }
   const place = atWork(zone, p, msg.npc);
   if (!place) return refuse(p, `Step up to ${TRADES[trade].place} for that.${TRADES[trade].where ? ` There is one in ${TRADES[trade].where}.` : ''}`);
-  if (p.engaged) return refuse(p, 'Not with that on your heels.');
+  if (p.engaged) return refuse(p, 'You can\'t do that in combat.');
   if (p.casting) return;
   const no = against(p, msg, trade, place.craft?.station?.plain);
   if (no) return refuse(p, no);

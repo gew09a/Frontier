@@ -30,10 +30,10 @@ export function createTroubleLayer(ui: Ui, pins: HTMLElement): TroubleLayer {
 export function drawTroubles(ui: Ui, into: HTMLElement, look: (x: number, z: number) => void): void {
   const list = ui.g.state.trouble, { council } = ui.g.state, now = performance.now(), row = (art: string, head: string, sub: string, x: number, z: number): void => { const b = h('button', 'mp__row land__row war__row', into, { type: 'button' }); keepFocusOut(b); div(`mp__icon ${art}`, b); const text = div('', b); div('mp__name', text, head); div('mp__sub', text, sub); b.addEventListener('click', () => { look(x, z); }); };
   // What is announced comes first: one has to be there in time.
-  if (council.list.length) h('h3', 'mp__h', into, { text: 'Word has it' });
-  for (const w of council.list) { const n = nodeOf(FRONT_PLAN, w.node), left = w.ms - (now - council.at); row(iconClass('mk', w.kind === 'night' ? 'march' : 'wagon'), w.kind === 'night' ? `Tonight: ${n.name}` : `A bounty at ${n.name}`, `${w.text}${left > 60_000 ? `, ${w.kind === 'night' ? 'in' : 'for'} ${inWords(left)}` : w.kind === 'night' ? '. They are on their way' : ''}.`, n.x, n.z); }
+  if (council.list.length) h('h3', 'mp__h', into, { text: 'News' });
+  for (const w of council.list) { const n = nodeOf(FRONT_PLAN, w.node), left = w.ms - (now - council.at); row(iconClass('mk', w.kind === 'night' ? 'march' : 'wagon'), w.kind === 'night' ? `Attack on ${n.name}` : `Bounty at ${n.name}`, `${w.text}${left > 60_000 ? `, ${w.kind === 'night' ? 'in' : 'for'} ${inWords(left)}` : w.kind === 'night' ? '. The attack has started' : ''}.`, n.x, n.z); }
   if (!list.length) return;
-  h('h3', 'mp__h', into, { text: 'Behind the lines' });
+  h('h3', 'mp__h', into, { text: 'Threats behind the front' });
   for (const t of list) {
     const s = troubleBoard(t), p = troubleSpot(FRONT_PLAN, t);
     row(faceOf(t), s.name, `Near ${nodeOf(FRONT_PLAN, t.node).name}. ${s.line}`, p.x, p.z);

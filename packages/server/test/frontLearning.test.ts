@@ -37,7 +37,7 @@ describe('what there is to learn', () => {
       } else {
         expect(l.found!.ways.some((w) => w.every((a) => !TOGETHER.has(a.what))), l.abil).toBe(true);
         // And whoever has friends finds one that is theirs, or the same.
-        expect(whereFound(l.found!), l.abil).toMatch(/^(On|In|At|Where|Behind) .+/);
+        expect(whereFound(l.found!), l.abil).toMatch(/^(From|In|At) .+/);
       }
     }
   });
@@ -103,7 +103,7 @@ describe('learning', () => {
     const mark = p.inv.gear.mainhand!; p.inv = { ...p.inv, gear: { ...p.inv.gear, mainhand: { ...mark, mark: MARK_LIST[0]!.id } } }; p.tales = { ...p.tales, done: ['tale:shore:scales'] };
     p.front = { did: {}, learned: null, mastery: { longbow: 4 * 3_600_000, 'kept:strand_iron': 4 } };
     toldOfLearning(a.zone, p); expect(p.front.learned).toEqual([]); expect(p.front.did).toMatchObject({ marked: 1, hall: 1, 'hall:tally': 1, mastered: 1 }); expect(pointsOf(p.front.did)).toBe(3);
-    expect(said()).toHaveLength(1); expect(said()[0]).toContain('3 points'); toldOfLearning(a.zone, p); expect(said()).toHaveLength(1);
+    expect(said()).toHaveLength(1); expect(said()[0]).toContain('3 talent points'); toldOfLearning(a.zone, p); expect(said()).toHaveLength(1);
   });
 });
 

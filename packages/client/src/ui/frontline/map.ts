@@ -70,14 +70,14 @@ export function createFrontLayer(ui: Ui, sheet: HTMLElement, before: Element, pi
       outposts.refresh();
       for (const m of marks) {
         const n = f.nodes.get(m.d.id); if (!n) continue;
-        const ours = isOurs(n), word = n.fight ? (n.keeping ? 'under attack' : n.fight.planted ? 'banner under attack' : 'no banner yet') : n.phase === 'staging' ? (n.load?.convoy == null ? 'wagons loading' : 'wagons on the road') : n.phase === 'enemy' && n.cap === 'out' ? 'captain out' : n.phase === 'enemy' && n.street?.won ? `${n.street.won} of 3 streets ours` : '', key = `${ours}${n.phase}${word}`;
+        const ours = isOurs(n), word = n.fight ? (n.keeping ? 'under attack' : n.fight.planted ? 'banner under attack' : 'no banner yet') : n.phase === 'staging' ? (n.load?.convoy == null ? 'wagons loading' : 'wagons on the road') : n.phase === 'enemy' && n.cap === 'out' ? 'captain has appeared' : n.phase === 'enemy' && n.street?.won ? `${n.street.won} of 3 streets taken` : '', key = `${ours}${n.phase}${word}`;
         if (key === m.key) continue;
         m.key = key; m.art.className = `land__art ${icon(m.d.id, ours, n.phase === 'staging', !!n.fight)}`; m.sub.textContent = word;
         m.el.classList.toggle('is-ours', ours || n.phase === 'staging'); m.el.classList.toggle('is-hot', !!n.fight);
       }
       if (seen === f.nodes) return;
       seen = f.nodes; drawGround(); far = FRONT_PLAN.lands.filter((l) => known(l.id)).length > 1 ? Math.max(AFAR, whole().k * 1.1) : AFAR;
-      for (const q of lands) { const s = f.lands.find((o) => o.id === q.l.id), n = q.l.nodes.filter((d) => { const o = f.nodes.get(d.id); return o && isOurs(o); }).length, key = `${s?.mode}${n}`; if (key === q.key) continue; q.key = key; q.sub.textContent = !s || s.mode === 'far' ? 'Nobody of ours has been there' : s.mode === 'rest' ? 'Ours, and quiet' : `${n} of ${q.l.nodes.length} places ours`; q.el.className = `land__mark land__whole is-${n === q.l.nodes.length ? 'rest' : s?.mode ?? 'far'}`; }
+      for (const q of lands) { const s = f.lands.find((o) => o.id === q.l.id), n = q.l.nodes.filter((d) => { const o = f.nodes.get(d.id); return o && isOurs(o); }).length, key = `${s?.mode}${n}`; if (key === q.key) continue; q.key = key; q.sub.textContent = !s || s.mode === 'far' ? 'Unexplored' : s.mode === 'rest' ? 'Ours, at peace' : `${n} of ${q.l.nodes.length} places ours`; q.el.className = `land__mark land__whole is-${n === q.l.nodes.length ? 'rest' : s?.mode ?? 'far'}`; }
       for (const r of roads) { const a = f.nodes.get(r.w.a), b = f.nodes.get(r.w.b), n = (a && isOurs(a) ? 1 : 0) + (b && isOurs(b) ? 1 : 0), cls = `land__way ${n === 2 ? 'is-ours' : n === 1 ? 'is-front' : 'is-theirs'}`; if (cls !== r.cls) r.e.setAttribute('class', r.cls = cls); }
     },
     place(toX, toY, k, inside) {
@@ -111,32 +111,32 @@ export function clearOfNodes(id: RegionId, x: number, z: number): number {
   return z;
 }
 
-const MODE_WORDS = { far: 'Nobody of ours has been there', war: 'At war', rest: 'Ours, and quiet' } as const;
+const MODE_WORDS = { far: 'Unexplored', war: 'At war', rest: 'Ours, at peace' } as const;
 /** Beside the map: the land one looks at, how awake they are there and how each place stands; who is on the road in it; then the other lands, a line each. */
 export function drawFront(ui: Ui, into: HTMLElement, at: LandId, look: (x: number, z: number) => void, goTo: (land: LandId) => void, /** What else belongs to this land, after its places. */ also?: () => void): void {
   const f = ui.g.state.front, now = performance.now(), l = FRONT_PLAN.lands.find((o) => o.id === at), s = f?.lands.find((o) => o.id === at);
   if (!f || !l || !s) return;
   const row = (cls: string, art: string, head: string, sub: string, go: () => void, /** Theirs, and so strong. */ power?: number): void => { const b = h('button', `mp__row land__row ${cls}`, into, { type: 'button' }); keepFocusOut(b); div(`mp__icon ${art}`, b); const t = div('', b); div('mp__name', t, head); if (power !== undefined) powerTag(t, power, powerOf(ui.g.state.me?.level ?? 12)); div('mp__sub', t, sub); b.addEventListener('click', go); };
-  if (s.mode === 'far') div('war__word', into, 'Behind the last road we know. Whoever wants to see it has to win the land before it.');
-  else if (s.won) div('war__word', into, s.mode === 'rest' ? 'This land is ours, and so is whatever lies next to it.' : 'This land is ours. The front runs along its edge.');
+  if (s.mode === 'far') div('war__word', into, 'This region is unexplored. Take the region before it first.');
+  else if (s.won) div('war__word', into, s.mode === 'rest' ? 'This region is ours, and there are no Vhar next to it.' : 'This region is ours. The front is at its border.');
   else {
     const fill = div('war__fill', div('war__held', into)); fill.style.width = `${s.alert}%`;
-    div('war__word', into, `They are ${['hardly awake', 'awake', 'on the march', 'coming with everything'][tierOf(s.alert)]!}. ${TIER_WORDS[tierOf(s.alert)]}, for now.`);
+    div('war__word', into, `Alert: ${['low', 'medium', 'high', 'maximum'][tierOf(s.alert)]!}. The Vhar are sending: ${TIER_WORDS[tierOf(s.alert)]!.toLowerCase()}.`);
   }
   const parties = f.convoys.filter((c) => (c.ours || c.hostile) && (landOf(c.from) === at || landOf(c.via.at(-1)!) === at)).sort((a, b) => Number(a.kind === 'supply') - Number(b.kind === 'supply'));
   if (parties.length) h('h3', 'mp__h', into, { text: 'On the road' });
   for (const c of parties) { const p = convoyAt(f, c, now); row(`war__row ${c.ours ? 'is-free' : 'war__march'}`, iconClass('mk', c.ours ? 'wagon' : 'march'), convoyName(c), convoyLine(f, c, now), () => { look(p.x, p.z); }); }
   if (s.mode !== 'far') {
-    h('h3', 'mp__h', into, { text: 'Its places' });
+    h('h3', 'mp__h', into, { text: 'Places' });
     for (const d of l.nodes) { const n = f.nodes.get(d.id); if (n) row(`war__row ${isOurs(n) ? 'is-free' : ''}`, icon(d.id, isOurs(n), n.phase === 'staging', !!n.fight), d.name, standing(f, n, now), () => { look(d.x, d.z); }, isOurs(n) || d.ring === 0 ? undefined : powerOf(levelOf(FRONT_PLAN, d.id, n.tier))); }
   }
   also?.();
   const more = FRONT_PLAN.lands.filter((o) => o !== l);
-  if (more.length) h('h3', 'mp__h', into, { text: 'Other lands' });
+  if (more.length) h('h3', 'mp__h', into, { text: 'Other regions' });
   for (const o of more) { const q = f.lands.find((e) => e.id === o.id); if (!q) continue; const ours = o.nodes.filter((d) => { const n = f.nodes.get(d.id); return n && isOurs(n); }).length; row(`war__row ${q.mode === 'rest' ? 'is-free' : ''}`, iconClass('mk', q.mode === 'rest' ? 'free_fort' : q.mode === 'war' ? 'march' : 'host_stronghold'), o.name, q.mode === 'war' ? `At war. ${ours} of ${o.nodes.length} places ours` : MODE_WORDS[q.mode], () => { goTo(o.id); }); }
 }
 /** Whose it is, and what is left to do there; what the first says already the second need not say again. */
-const standing = (f: FrontView, n: NodeNow, now: number): string => `${PHASE_WORDS[n.keeping ? 'contested' : n.phase]}. ${boardOf(f, n, now).line.replace(/^(The front is next door|At peace)\. /, '')}`;
+const standing = (f: FrontView, n: NodeNow, now: number): string => `${PHASE_WORDS[n.keeping ? 'contested' : n.phase]}. ${boardOf(f, n, now).line.replace(/^(At the front|At peace)\. /, '')}`;
 /** The land one looks at: the one whose places are nearest. */
 export function landNear(x: number, z: number): LandDef { return landAt(FRONT_PLAN, FRONT_PLAN.nodes.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a)).id); }
 /** One node, under the pointer. */
@@ -144,9 +144,9 @@ export function drawNode(ui: Ui, id: NodeId, title: HTMLElement, band: HTMLEleme
   const f = ui.g.state.front, n = f?.nodes.get(id), d = nodeOf(FRONT_PLAN, id);
   title.textContent = nodeName(id); band.className = 'land__band'; blurb.textContent = d.blurb; list.replaceChildren();
   if (!f || !n) return;
-  band.textContent = `${PHASE_WORDS[n.keeping ? 'contested' : n.phase]}. Gives ${d.good}`;
+  band.textContent = `${PHASE_WORDS[n.keeping ? 'contested' : n.phase]}. Produces ${d.good}`;
   if (!isOurs(n) && d.ring > 0) powerTag(list, powerOf(levelOf(FRONT_PLAN, id, n.tier)), powerOf(ui.g.state.me?.level ?? 12));
-  div('mp__blurb', list, `${boardOf(f, n, performance.now()).line.replace(/^(The front is next door|At peace)\. /, '')}.`);
+  div('mp__blurb', list, `${boardOf(f, n, performance.now()).line.replace(/^(At the front|At peace)\. /, '')}.`);
   // Why there are so many of them, or why they get up again.
   const help = n.phase === 'enemy' ? helpFor(ui.g.state.halls.list, id) : null; if (help) div('mp__blurb', list, `${help}.`);
   const goods = Object.entries(n.goods); if (goods.length) div('mp__blurb', list, `In store: ${goods.map(([g, v]) => `${v} ${g}`).join(', ')}.`);

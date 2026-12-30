@@ -20,17 +20,17 @@ export const READ_AGAIN: readonly string[] = [...Object.keys(WORTH), ...FATE, 'w
 /** A place that has changed hands five times gets one line, not five. */
 function fate(name: string, kinds: readonly string[]): { text: string; bad?: true } {
   const last = kinds.filter((k) => k !== KEPT).at(-1), before = kinds.slice(0, kinds.lastIndexOf(last ?? ''));
-  if (last === LOST) return { text: before.includes(TAKEN) ? `${name} was taken, and is lost again.` : `${name} is lost.`, bad: true };
+  if (last === LOST) return { text: before.includes(TAKEN) ? `We took ${name} and lost it again.` : `We lost ${name}.`, bad: true };
   // Taken, and they have come for it since: whoever reads only that it is ours takes the last night for the day it was won.
   const n = kinds.length - 1 - kinds.lastIndexOf(TAKEN), often = n < 2 ? '' : n === 2 ? ' twice' : ` ${n} times`;
-  if (last === TAKEN) return { text: before.includes(LOST) ? (n ? `${name} was lost, is ours again, and has held${often} since.` : `${name} was lost, and is ours again.`) : n ? `${name} is ours, and has held against them${often}.` : `${name} is ours.` };
-  return { text: n > 1 ? `They came for ${name} ${n === 2 ? 'twice' : `${n} times`}. It has held.` : `They came for ${name}. It has held.` };
+  if (last === TAKEN) return { text: before.includes(LOST) ? (n ? `We lost ${name}, took it back and have defended it${often} since.` : `We lost ${name} and took it back.`) : n ? `We took ${name} and have defended it${often}.` : `We took ${name}.` };
+  return { text: n > 1 ? `The Vhar attacked ${name} ${n === 2 ? 'twice' : `${n} times`}. We defended it.` : `The Vhar attacked ${name}. We defended it.` };
 }
 const inARow = (l: readonly string[]): string => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);
 /** Places of ours with one of theirs next door. */
 export function frontRuns(plan: FrontPlan, w: War): string {
   const at = plan.nodes.filter((n) => isOurs(w.nodes[n.id]) && linksOf(plan, n.id).some((l) => !isOurs(w.nodes[l.to]))).map((n) => n.name);
-  if (!at.length) return 'There is nobody left to fight next to anything of ours.';
+  if (!at.length) return 'There are no Vhar next to any of our settlements.';
   return at.length > 4 ? `The front runs at ${at.length} places, from ${at[0]} to ${at.at(-1)}.` : `The front runs at ${inARow(at)}.`;
 }
 /** Oldest first, and last whoever has marched up and waits for somebody to be there (WAR.attack.welcome). Empty: nothing has happened that he would have to know. */
@@ -50,7 +50,7 @@ export function whileAway(plan: FrontPlan, book: readonly BookLine[], ms: number
     }
   }
   const lost = since.filter((l) => l.kind === 'wagonLost');
-  if (lost.length) out.push({ text: lost.length === 1 ? 'A wagon was lost on the road.' : `${lost.length} wagons were lost on the road.`, node: null, ago: now - lost.at(-1)!.at, worth: 1, bad: true });
-  for (const c of w?.convoys ?? []) if (c.hostile && c.halted) { const to = c.via.at(-1)!; out.push({ text: `${Math.ceil(c.count)} of them have lit their fires within sight of ${nodeOf(plan, to).name}, and wait.`, node: to, ago: 0, worth: 8, bad: true }); }
+  if (lost.length) out.push({ text: lost.length === 1 ? 'We lost a wagon on the road.' : `We lost ${lost.length} wagons on the road.`, node: null, ago: now - lost.at(-1)!.at, worth: 1, bad: true });
+  for (const c of w?.convoys ?? []) if (c.hostile && c.halted) { const to = c.via.at(-1)!; out.push({ text: `${Math.ceil(c.count)} Vhar soldiers have set up camp near ${nodeOf(plan, to).name}.`, node: to, ago: 0, worth: 8, bad: true }); }
   return out.sort((a, b) => b.worth - a.worth || a.ago - b.ago).slice(0, AWAY.lines).sort((a, b) => b.ago - a.ago).map(({ worth: _, ...l }) => l);
 }

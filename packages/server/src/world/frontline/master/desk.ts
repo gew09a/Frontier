@@ -32,16 +32,16 @@ export function askCouncil(k: Cabinet, a: CouncilAsk): CouncilAnswer {
   const no = (reason: string): CouncilAnswer => ({ ok: false, reason }), yes = (id?: string): CouncilAnswer => ({ ok: true, view: viewOf(k), ...(id ? { id } : {}) });
   if (a.do === 'look') return yes();
   if (a.do === 'propose') {
-    if (k.c.orders.filter((r) => r.status === 'waiting').length >= WAITING) return no('Say yes or no to what is lying here first.');
+    if (k.c.orders.filter((r) => r.status === 'waiting').length >= WAITING) return no('Approve or reject the waiting order first.');
     const idea = a.order ? { order: a.order, why: a.why?.trim() ?? '' } : advise(tableOf(k), k.f.war);
-    return idea ? yes(putDown(k, idea.order, idea.why, a.order ? 'hand' : 'rules').id) : no('He has looked at everything and would leave it alone for now.');
+    return idea ? yes(putDown(k, idea.order, idea.why, a.order ? 'hand' : 'rules').id) : no('The GM has looked at the situation and has nothing to propose right now.');
   }
   const r = recordOf(k, a.id);
   if (!r) return no('There is no such order.');
   if (r.status !== 'waiting') return no(`This has been decided already: ${r.status}.`);
   if (a.do === 'edit') { set(k, r, { order: a.order, by: 'hand' }); return yes(r.id); }
   if (a.do === 'no') { set(k, r, { status: 'rejected', note: a.note?.trim() || null, decidedAt: Date.now() }); return yes(r.id); }
-  if (!same(r.order, a.order)) return no('Somebody has changed this order in the meantime. Look at it again.');
+  if (!same(r.order, a.order)) return no('Somebody has changed this order in the meantime. Please look at it again.');
   const against = objections(tableOf(k), r.order);
   if (against.length) return no(against.join(' '));
   set(k, r, { note: a.note?.trim() || null, decidedAt: Date.now() });

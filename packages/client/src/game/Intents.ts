@@ -287,7 +287,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       const { me, inv } = state; if (!me || !inv || me.state === 'dead' || !HORSES) return;
       const mine = STEEDS.filter((s) => inv.goods[s.good]), it = mine.find((s) => s.good === favourite()) ?? mine.at(-1);
       if (!it) { bus.emit({ e: 'local:notice', text: me.level < RIDE.level ? `From level ${RIDE.level} on you can have a horse` : 'You have no horse. The stables in Larkwell and in Wethercross sell them', kind: 'error' }); return; }
-      if (state.self?.combat && !isSteed(me.mount)) { bus.emit({ e: 'local:notice', text: 'Not with that on your heels', kind: 'error' }); return; }
+      if (state.self?.combat && !isSteed(me.mount)) { bus.emit({ e: 'local:notice', text: 'You can\'t do that in combat', kind: 'error' }); return; }
       intents.useGood(it.good);
     },
     respawn() { send({ t: 'respawn' }); },

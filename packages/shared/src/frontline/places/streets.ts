@@ -43,10 +43,10 @@ export const STREET = {
 } as const;
 
 const THINGS = {
-  pitch: { key: 'pitch', stage: 0, name: 'Pitch Cauldron', prompt: 'Tip it over', said: 'The pitch runs down their own street, and it burns.' },
-  beacon: { key: 'beacon', stage: 1, name: 'War Beacon', prompt: 'Put it out', calls: { share: 0.08, everyMs: 40_000 }, holds: true, said: 'The beacon is out. Nobody comes to it any more.' },
-  store: { key: 'store', stage: 2, name: 'Winter Store', prompt: 'Set fire to it', thins: 0.34, said: 'Their winter is burning. Some of them run to save it.' },
-  bell: { key: 'bell', stage: 2, name: 'Alarm Bell', prompt: 'Cut the rope', calls: { share: 0.08, everyMs: 45_000 }, said: 'The bell is down. Nobody else will come.' },
+  pitch: { key: 'pitch', stage: 0, name: 'Pitch Cauldron', prompt: 'Tip it over', said: 'The burning pitch runs down the street.' },
+  beacon: { key: 'beacon', stage: 1, name: 'War Beacon', prompt: 'Put it out', calls: { share: 0.08, everyMs: 40_000 }, holds: true, said: 'The beacon is out. It won\'t call any more Vhar.' },
+  store: { key: 'store', stage: 2, name: 'Winter Store', prompt: 'Set it on fire', thins: 0.34, said: 'The stores are burning. Some of the Vhar are trying to save them.' },
+  bell: { key: 'bell', stage: 2, name: 'Alarm Bell', prompt: 'Cut the rope', calls: { share: 0.08, everyMs: 45_000 }, said: 'The bell is down. It won\'t call any more Vhar.' },
 } as const satisfies Record<ThingKey, StreetThing>;
 /** A heavy one and somebody who shoots are never a pair for one alone (as in alert.ts). */
 const FEW: readonly [readonly Kind[], readonly Kind[], readonly Kind[]] = [
@@ -58,17 +58,17 @@ const stage = (k: Stage, name: string, line: string, said: string): StreetStage 
 export const STREETS: Readonly<Partial<Record<PlaceKind, StreetsDef>>> = {
   town: {
     stages: [
-      stage(0, 'barricaded street', 'Break the barricade. Mind the slingers above it, and the pitch', 'The street is ours. They run back to their yard.'),
-      stage(1, 'beacon yard', 'They rally to a beacon. Put it out, or it goes on calling', 'The yard is ours. What is left of them runs for the last ring.'),
-      stage(2, 'last ring', 'The last ring. Its bell calls more of them until it is down', 'The last ring is broken. Those who have the say come out.'),
+      stage(0, 'barricaded street', 'Break the barricade. Watch out for the slingers and the pitch', 'We have taken the street. The Vhar are falling back to the beacon yard.'),
+      stage(1, 'beacon yard', 'Put out the beacon, or more Vhar will come', 'We have taken the beacon yard. The Vhar are falling back to the inner walls.'),
+      stage(2, 'inner walls', 'Cut down the bell, or more Vhar will come', 'We have taken the inner walls. The Vhar leaders have appeared.'),
     ],
     things: [THINGS.pitch, THINGS.beacon, THINGS.store, THINGS.bell],
   },
   warcamp: {
     stages: [
-      stage(0, 'line of wagons', 'Break the line of wagons. Mind the slingers above it, and the pitch', 'The line is ours. They run back to the drill ground.'),
-      stage(1, 'drill ground', 'They rally to a beacon. Put it out, or it goes on calling', 'The drill ground is ours. What is left of them runs for the stakes.'),
-      stage(2, 'stakes', 'The stakes before the big tent. A bell calls more of them until it is down', 'The stakes are down. Those who have the say come out.'),
+      stage(0, 'line of wagons', 'Break through the wagons. Watch out for the slingers and the pitch', 'We have broken through the wagons. The Vhar are falling back to the drill ground.'),
+      stage(1, 'drill ground', 'Put out the beacon, or more Vhar will come', 'We have taken the drill ground. The Vhar are falling back to the big tent.'),
+      stage(2, 'last barricade', 'Cut down the bell, or more Vhar will come', 'We have broken through to the big tent. The Vhar leaders have appeared.'),
     ],
     things: [THINGS.pitch, THINGS.beacon, THINGS.store, THINGS.bell],
   },

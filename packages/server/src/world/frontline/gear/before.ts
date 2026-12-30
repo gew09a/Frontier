@@ -33,5 +33,5 @@ export function toldOfLearning(zone: Zone, p: PlayerEntity): void {
   p.front = { ...p.front, did, learned: [] };
   refreshBuild(p);
   p.saveNow = true;
-  p.outbox.push({ t: 'notice', kind: 'heard', text: `Nobody over here asks for your rank any more, only for what you can do. You begin with four things. The book (P) says who teaches the rest, and where it lies about.${points > 0 ? ` What you have done counts: ${points} ${points === 1 ? 'point' : 'points'} for talents (N).` : ''}` });
+  p.outbox.push({ t: 'notice', kind: 'heard', text: `You start with four abilities. Your ability book (P) shows where to learn more.${points > 0 ? ` You have ${points} talent ${points === 1 ? 'point' : 'points'} to spend (N).` : ''}` });
 }

@@ -66,7 +66,7 @@ describe('the list of marks', () => {
     }
   });
   it('is found with somebody in this land, by name', () => {
-    for (const r of RARES) { expect(whoHas(r, 'shore')).not.toBe(''); expect(whereRare(r, 'shore')).not.toMatch(/undefined|nobody one/); }
+    for (const r of RARES) { expect(whoHas(r, 'shore')).not.toBe(''); expect(whereRare(r, 'shore')).not.toMatch(/undefined|none that/); }
     for (const o of OLD_ONES) expect(raresOn(o.enemy).map((r) => r.id)).toEqual([o.has]);
     // Every hall is good for one, and no hall is meant that is not there.
     for (const h of HALLS) expect([h.id, hallRares(h.id).length > 0]).toEqual([h.id, true]);
@@ -88,12 +88,12 @@ describe('at the bench', () => {
   };
   it('takes the rare thing and three of the best, once to a piece, and gives only the rare thing back', () => {
     const { s, say } = bench(), chest = (): ItemInstance => s.p.inv.gear.chest!, was = { ...chest() };
-    expect(say({ do: 'mark', uid: chest().uid, mark: 'give_back' })).toMatch(/not got the thing/);
+    expect(say({ do: 'mark', uid: chest().uid, mark: 'give_back' })).toMatch(/don't have the rare material/);
     s.p.inv = { ...s.p.inv, goods: { salt_horn: 1 } };
-    expect(say({ do: 'mark', uid: chest().uid, mark: 'give_back' })).toMatch(/3 pieces of the best/);
+    expect(say({ do: 'mark', uid: chest().uid, mark: 'give_back' })).toMatch(/3 pieces of top quality/);
     // Of whatever kind, from more than one if it has to be.
     s.p.inv = { ...s.p.inv, goods: { salt_horn: 1, spill: 1, [BEST_STUFF[0]!]: 1, [BEST_STUFF[1]!]: MARK_TAKES } };
-    expect(say({ do: 'mark', uid: s.p.inv.gear.head!.uid, mark: 'give_back' })).toMatch(/does not belong/);
+    expect(say({ do: 'mark', uid: s.p.inv.gear.head!.uid, mark: 'give_back' })).toMatch(/can't add this mark/);
     expect(say({ do: 'mark', uid: chest().uid, mark: 'give_back' })).toBe('');
     expect(chest()).toEqual({ ...was, mark: 'give_back' });
     expect([s.p.inv.goods.salt_horn ?? 0, s.p.inv.goods[BEST_STUFF[1]!] ?? 0, s.p.inv.goods[BEST_STUFF[0]!]]).toEqual([0, 0, 1]);
@@ -106,7 +106,7 @@ describe('at the bench', () => {
     const { s, say, npc } = bench(); let k = 0;
     s.p.inv = { ...s.p.inv, goods: { salt_horn: 1, [BEST_STUFF[0]!]: 9 }, gear: crudeKit('warrior', () => `crude${k++}`).gear };
     expect(isCrude(s.p.inv.gear.chest!)).toBe(true);
-    expect(say({ do: 'mark', uid: s.p.inv.gear.chest!.uid, mark: 'give_back' })).toMatch(/camp's own/);
+    expect(say({ do: 'mark', uid: s.p.inv.gear.chest!.uid, mark: 'give_back' })).toMatch(/crafted items/);
     expect(clientMsgSchema.parse({ t: 'craft', do: 'mark', npc, uid: 'x', mark: 'spill' })).toMatchObject({ do: 'mark', mark: 'spill' });
   });
   it('is saved with the thing and comes back, and comes out of what is worn through', () => {
@@ -176,7 +176,7 @@ describe('hearsay', () => {
     const { a, s } = field('mage'), marn = { id: 'shore:marn' } as never, board = { id: 'shore:board', board: true } as never;
     expect(hearsay(s.p, marn, a.now)).toBeNull(); did(a.zone, s.p, 'made');
     const first = hearsay(s.p, marn, a.now, 'shore')!; expect(first).toMatch(/for a mark/); expect(hearsay(s.p, marn, a.now + 60_000)).toBeNull();
-    expect(hearsay(s.p, board, a.now)).toMatch(/^Below the notices/); expect(Object.keys(s.p.front!.mastery).filter((k) => k.startsWith('mark:')).length).toBe(2);
+    expect(hearsay(s.p, board, a.now)).toMatch(/^There is a note/); expect(Object.keys(s.p.front!.mastery).filter((k) => k.startsWith('mark:')).length).toBe(2);
     expect(hearsay(s.p, marn, a.now + 3_700_000)).not.toBeNull();
   });
 });
@@ -233,12 +233,12 @@ describe('a share', () => {
   it('is put by only for whoever has done something for the place, within the week', () => {
     const { s, zone, one, two, take, all } = there();
     // Ours, but nobody there has ever heard of him: nothing, from none of them.
-    expect(take(T)).toMatch(/Nobody has put anything by for you/); expect(all()).toBe(0);
+    expect(take(T)).toMatch(/no share for you/); expect(all()).toBe(0);
     for (const tell of ON_DEED) tell(zone, s.p, 'load', one);
     const now = Date.now(); expect(take(now)).toBe(''); expect(all()).toBe(SHARE.each);
-    expect(take(now + 1000)).toMatch(/for today/); expect(take(now + DAY)).toBe(''); expect(all()).toBe(2 * SHARE.each);
+    expect(take(now + 1000)).toMatch(/share today/); expect(take(now + DAY)).toBe(''); expect(all()).toBe(2 * SHARE.each);
     // A week without a hand for them, and it goes to somebody else; a deed at the other place brings that one's, and not this one's.
-    expect(take(now + 8 * DAY)).toMatch(/Nobody has put anything by/);
+    expect(take(now + 8 * DAY)).toMatch(/no share for you/);
     workedFor(s.p, two, now + 8 * DAY); expect(take(now + 8 * DAY)).toBe(''); expect(all()).toBe(3 * SHARE.each);
   }, 60_000);
   it('can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go', () => {

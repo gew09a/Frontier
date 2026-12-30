@@ -16,12 +16,12 @@ export function writeMastery(zone: Zone, p: PlayerEntity, fought: ReadonlyMap<Ki
   for (const kit of woken) {
     did(zone, p, 'mastered', kit);
     emitAt(zone, { e: 'learned', abil: knackOf(kit)!.id, rank: 1 }, p.move.x, p.move.z, p.id);
-    p.outbox.push({ t: 'notice', kind: 'info', text: `${KITS[kit].name}: you know it now. ${knackOf(kit)!.text}` });
+    p.outbox.push({ t: 'notice', kind: 'info', text: `${KITS[kit].name} mastered. ${knackOf(kit)!.text}` });
   }
 }
 /** Dev: this well he knows what is in his hands, in percent. */
 export function setMastery(zone: Zone, p: PlayerEntity, kit: KitId, share: number, whole: number): string {
-  if (!p.front || !knackOf(kit)) return 'There is nothing in that to know.';
+  if (!p.front || !knackOf(kit)) return 'This weapon can\'t be mastered.';
   p.front = { ...p.front, mastery: { ...p.front.mastery, [kit]: 0 } };
   writeMastery(zone, p, new Map([[kit, Math.max(1, share * whole)]]));
   return isAwake(p.front.mastery, kit) ? knackOf(kit)!.text : `${KITS[kit].name}: ${Math.round(share * 100)} %.`;

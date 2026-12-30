@@ -28,7 +28,7 @@ export function tendSiegeCamps(f: FrontWar): void {
     if ((had?.key ?? '') === key) continue;
     for (const id of had?.ids ?? []) removeEntity(zone, id);
     if (!near || !at) { m.delete(d.id); continue; }
-    const e: NpcEntity = createNpc(zone.nextId(), 'thing', n.before ? `Siege Camp before ${d.name}` : `Ground for a Siege Camp before ${d.name}`, null, at.x, at.z, at.yaw, zone.collision, { body: n.before ? 'front_team_1' : 'find' });
+    const e: NpcEntity = createNpc(zone.nextId(), 'thing', n.before ? `Siege Camp at ${d.name}` : `Building Ground for a Siege Camp at ${d.name}`, null, at.x, at.z, at.yaw, zone.collision, { body: n.before ? 'front_team_1' : 'find' });
     e.kind = 'object'; e.wire.k = 'object'; e.awakeUntil = Infinity; addEntity(zone, giveRole(e, { job: 'siege', node: d.id, key: 'camp' })); m.set(d.id, { key, ids: [e.id] });
   }
 }

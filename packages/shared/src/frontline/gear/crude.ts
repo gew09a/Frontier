@@ -11,19 +11,19 @@ import { BASE_LEVEL } from './scale.ts';
  */
 type Row = readonly [base: string, name: string, style: string, palette: string];
 const JEWELS: Readonly<Partial<Record<GearSlot, Row>>> = {
-  neck: ['amulet', 'Key to a House', 'jewel', 'iron'], finger1: ['ring', 'Loop of Fence Wire', 'jewel', 'iron'], finger2: ['ring', 'Somebody\'s Wedding Ring', 'jewel', 'bronze'],
-  trinket1: ['charm', 'Handful of Home', 'jewel', 'bronze'], trinket2: ['ember', 'Tinderbox', 'jewel', 'iron'],
+  neck: ['amulet', 'Iron Key', 'jewel', 'iron'], finger1: ['ring', 'Wire Ring', 'jewel', 'iron'], finger2: ['ring', 'Bronze Ring', 'jewel', 'bronze'],
+  trinket1: ['charm', 'Small Charm', 'jewel', 'bronze'], trinket2: ['ember', 'Tinderbox', 'jewel', 'iron'],
 };
 const SUIT: Readonly<Record<ClassId, { armor: ArmorClass; style: string; palette: string; cloak: string; words: readonly string[] }>> = {
-  warrior: { armor: 'mail', style: 'scrap', palette: 'iron', cloak: 'undyed', words: ['Dented Helm', 'Odd Pauldrons', 'Patched Hauberk', 'Tin Vambraces', 'Stiff Gauntlets', 'Rope Girdle', 'Short Chausses', 'Wet Sabatons'] },
-  mage: { armor: 'cloth', style: 'rags', palette: 'slate', cloak: 'undyed', words: ['Smoky Cowl', 'Blanket Mantle', 'Singed Robe', 'Frayed Cuffs', 'Fingerless Gloves', 'String Sash', 'Two Trouser Legs', 'Wet Shoes'] },
-  ranger: { armor: 'leather', style: 'hide', palette: 'moss', cloak: 'undyed', words: ['Greasy Hood', 'Saddle Spaulders', 'Stitched Jerkin', 'Strap Bracers', 'Worn Gloves', 'Harness Belt', 'Muddy Breeches', 'Wet Boots'] },
+  warrior: { armor: 'mail', style: 'scrap', palette: 'iron', cloak: 'undyed', words: ['Dented Helm', 'Old Pauldrons', 'Patched Hauberk', 'Tin Bracers', 'Worn Gauntlets', 'Rope Belt', 'Old Leggings', 'Old Boots'] },
+  mage: { armor: 'cloth', style: 'rags', palette: 'slate', cloak: 'undyed', words: ['Old Hood', 'Wool Mantle', 'Worn Robe', 'Worn Cuffs', 'Wool Gloves', 'Rope Sash', 'Wool Trousers', 'Old Shoes'] },
+  ranger: { armor: 'leather', style: 'hide', palette: 'moss', cloak: 'undyed', words: ['Leather Hood', 'Leather Spaulders', 'Leather Jerkin', 'Leather Bracers', 'Leather Gloves', 'Leather Belt', 'Leather Breeches', 'Leather Boots'] },
 };
 /** The first is in the hands, the other in the bag: whoever wants to know how it feels should not have to ask. */
 const ARMS: Readonly<Record<ClassId, readonly (readonly Row[])[]>> = {
-  warrior: [[['sword', 'Crude Sword', 'sword_crude', 'iron'], ['shield', 'Crate Lid', 'shield_crude', 'walnut']], [['greataxe', 'Crude Great Axe', 'greataxe_crude', 'iron']]],
-  mage: [[['staff', 'Crude Staff', 'staff_crude', 'walnut']], [['wand', 'Crude Wand', 'wand_crude', 'walnut'], ['orb', 'Bottle Glass Orb', 'orb_crude', 'iron']]],
-  ranger: [[['bow', 'Crude Bow', 'bow_crude', 'walnut'], ['quiver', 'Sack of Arrows', 'quiver_crude', 'walnut']], [['crossbow', 'Door Bolt and Spring', 'crossbow_crude', 'iron']]],
+  warrior: [[['sword', 'Crude Sword', 'sword_crude', 'iron'], ['shield', 'Crude Shield', 'shield_crude', 'walnut']], [['greataxe', 'Crude Great Axe', 'greataxe_crude', 'iron']]],
+  mage: [[['staff', 'Crude Staff', 'staff_crude', 'walnut']], [['wand', 'Crude Wand', 'wand_crude', 'walnut'], ['orb', 'Glass Orb', 'orb_crude', 'iron']]],
+  ranger: [[['bow', 'Crude Bow', 'bow_crude', 'walnut'], ['quiver', 'Crude Quiver', 'quiver_crude', 'walnut']], [['crossbow', 'Crude Crossbow', 'crossbow_crude', 'iron']]],
 };
 function crude(c: ClassId, [base, name, style, palette]: Row, uid: string): ItemInstance {
   const b = ITEM_BASES[base]!;
@@ -32,7 +32,7 @@ function crude(c: ClassId, [base, name, style, palette]: Row, uid: string): Item
 export function crudeKit(c: ClassId, uid: () => string): { gear: Record<GearSlot, ItemInstance | null>; bag: ItemInstance[] } {
   const gear = emptyGear(), s = SUIT[c], put = (i: ItemInstance, at: GearSlot): void => { gear[at] = i; };
   ARMOR_SLOTS.forEach((slot, n) => put(crude(c, [armorBase(s.armor, slot), s.words[n]!, s.style, s.palette], uid()), slot));
-  put(crude(c, ['cloak', 'Tent Cloth', 'tatter', s.cloak], uid()), 'back');
+  put(crude(c, ['cloak', 'Old Cloak', 'tatter', s.cloak], uid()), 'back');
   for (const [at, row] of Object.entries(JEWELS)) put(crude(c, row, uid()), at as GearSlot);
   const [mine, other] = ARMS[c].map((rows) => rows.map((r) => crude(c, r, uid())));
   for (const i of mine!) put(i, i.slot === 'offhand' ? 'offhand' : 'mainhand');

@@ -32,7 +32,7 @@ describe('what a thing takes', () => {
   it('is more of it the better it is, and from the third step on a little of the rarest', () => {
     const need = (id: string): number => at(id, {}).reduce((n, l) => n + l.need, 0);
     expect(need('strand_iron')).toBeLessThan(need('bellows_iron')); expect(need('bellows_iron')).toBeLessThan(need('gate_iron'));
-    expect(at('bellows_iron', {}).length).toBe(2); const l = at('gate_iron', {}); expect(l.length).toBe(3); expect(l[2]!.need).toBe(PACE.rare.large); expect(lineName(l[2]!, materialOf('gate_iron')!, 2)).toMatch(/anything as rare/);
+    expect(at('bellows_iron', {}).length).toBe(2); const l = at('gate_iron', {}); expect(l.length).toBe(3); expect(l[2]!.need).toBe(PACE.rare.large); expect(lineName(l[2]!, materialOf('gate_iron')!, 2)).toMatch(/material of the same quality/);
   });
   it('and nothing is counted twice: what holds it together is not the rare thing as well', () => {
     // Hide enough for the grip only of the rarest kind, and two pieces of it more: only then is there something left over.

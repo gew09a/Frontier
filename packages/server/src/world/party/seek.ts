@@ -28,21 +28,21 @@ export function seek(w: World, p: PlayerEntity, tale: string | null): void {
   const all = of(w), me = whoIs(p);
   if (tale === null) { if (all.delete(me)) tellSeekers(w); return; }
   const d = TALES[tale], many = d?.front ? forHowMany(d.group) : null;
-  if (!d || !many || !p.tales.active.some((t) => t.id === tale)) return note(p, 'That needs nobody but you.', 'error');
-  if (!mayTake(p)) return note(p, 'Only the leader can look for others.', 'error');
+  if (!d || !many || !p.tales.active.some((t) => t.id === tale)) return note(p, 'You don\'t need a group for this quest.', 'error');
+  if (!mayTake(p)) return note(p, 'Only the party leader can look for others.', 'error');
   all.set(me, { p, tale, until: w.now + SEEK.forMs });
   tellSeekers(w);
   if (w.now < (calledAt.get(p) ?? -Infinity) + SEEK.callMs) return;
   calledAt.set(p, w.now);
-  for (const o of people(w)) if (o !== p && !apart(w, p, o)) tell(o, { t: 'chat', from: '', text: `${p.name} is looking for others: ${d.name}. ${many}. It is in your log (L).`, ch: 'system' });
+  for (const o of people(w)) if (o !== p && !apart(w, p, o)) tell(o, { t: 'chat', from: '', text: `${p.name} is looking for players: ${d.name}. ${many}. Join from the quest log (L).`, ch: 'system' });
 }
 
 /** To somebody who is looking: he has said yes to everybody already. */
 export function joinSeeker(w: World, p: PlayerEntity, id: number): void {
   const s = [...of(w).values()].find((x) => x.p.id === id);
-  if (!s || s.p === p || apart(w, p, s.p) || !mayTake(s.p)) return note(p, 'There is nobody there any more.', 'error');
-  if (p.party) return note(p, p.party === s.p.party ? 'You are together already.' : 'You are in a party. Leave it first.', 'error');
-  if (withHim(s.p) >= PARTY_MAX) return note(p, 'That party is full. Go there all the same: whoever fights there counts.', 'error');
+  if (!s || s.p === p || apart(w, p, s.p) || !mayTake(s.p)) return note(p, 'This group no longer exists.', 'error');
+  if (p.party) return note(p, p.party === s.p.party ? 'You are already in the same party.' : 'You are already in a party. Leave it first.', 'error');
+  if (withHim(s.p) >= PARTY_MAX) return note(p, 'This party is full. You can still go there and take part.', 'error');
   joinOpen(w, s.p, p); of(w).delete(whoIs(p));
   tellSeekers(w);
 }

@@ -11,7 +11,7 @@ export const placeOf = (n: Pick<NodeDef, 'place' | 'ring'>): PlaceKind => n.plac
 
 /** How awake a place of theirs is. One sees it, and it marches in: asleep (people at work, two guards), warned (barricades, militia, the children gone), held (soldiers, towers, patrols), besieged (they expect us). */
 export type Ready = 0 | 1 | 2 | 3;
-export const READY_WORDS = ['Asleep', 'Warned', 'Held', 'Ready for a siege'] as const;
+export const READY_WORDS = ['Unprepared', 'On alert', 'Reinforced', 'Ready for a siege'] as const;
 
 /** Something that stands there: so far right of the middle, so far ahead of it, turned by so much. */
 export type Piece = readonly [kind: StructureKind, right: number, ahead: number, yaw?: number, s?: number];

@@ -48,8 +48,8 @@ export function bestBill(goods: Readonly<Record<string, number>>, best: readonly
   return null;
 }
 export const MARK_FAILS: Readonly<Record<MarkFail, string>> = {
-  mark: 'Nobody knows that mark.', place: 'It does not belong on that.', crude: 'The camp\'s own would not hold it. It has to be something that was made.', had: 'There is a mark on it already. Take that one off first.',
-  rare: 'You have not got the thing it is made of.', best: `It takes ${MARK_TAKES} pieces of the best stuff there is, of whatever kind.`,
+  mark: 'This mark does not exist.', place: 'You can\'t add this mark to that item.', crude: 'You can only add marks to crafted items.', had: 'This item already has a mark. Remove it first.',
+  rare: 'You don\'t have the rare material for this mark.', best: `You need ${MARK_TAKES} pieces of top quality materials. Any kind will do.`,
 };
 /** With it, and without it: nothing else about the thing changes. */
 export const withMark = (i: ItemInstance, id: string): ItemInstance => ({ ...i, mark: id });

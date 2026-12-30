@@ -34,8 +34,8 @@ function warnings(k: Cabinet): WireWarning[] {
   const now = k.f.war.now;
   return k.c.orders.flatMap((r): WireWarning[] => {
     const o = r.order;
-    if (o.type === 'night' && (r.status === 'approved' || r.status === 'running')) return [{ node: o.to, kind: 'night', text: `They have said they will come for ${nodeOf(k.f.plan, o.to).name}`, ms: Math.max(0, (r.dueAt ?? now) - now) }];
-    if (o.type === 'rumour' && o.bounty && r.status === 'running') return [{ node: o.node, kind: 'bounty', text: `${o.bounty.pieces} pieces of good stuff, once, for ${BOUNTY_WORDS[o.bounty.for]}`, ms: Math.max(0, r.until! - now) }];
+    if (o.type === 'night' && (r.status === 'approved' || r.status === 'running')) return [{ node: o.to, kind: 'night', text: `The Vhar have announced an attack on ${nodeOf(k.f.plan, o.to).name}`, ms: Math.max(0, (r.dueAt ?? now) - now) }];
+    if (o.type === 'rumour' && o.bounty && r.status === 'running') return [{ node: o.node, kind: 'bounty', text: `Reward: ${o.bounty.pieces} pieces of high quality materials, once, for ${BOUNTY_WORDS[o.bounty.for]}`, ms: Math.max(0, r.until! - now) }];
     return [];
   });
 }
@@ -56,7 +56,7 @@ function bounty(zone: Zone, p: PlayerEntity, what: BountyFor): void {
     const key = p.characterId ?? p.name, had = r.paid ?? []; if (had.includes(key)) continue;
     // What he gets and the note that he has had them are written down together, or a restart would pay him again.
     r.paid = [...had, key]; k!.changed.add(r.id); const m = frontMaterial(OWN[p.classId], 1, regionAt(p.move.x, p.move.z)); p.inv = changePurse(p.inv, 0, { [m.id]: o.bounty.pieces }); sendInventory(p); together(k!.f, [p]);
-    p.outbox.push({ t: 'notice', kind: 'info', text: `Somebody has kept his word: ${o.bounty.pieces} pieces of ${m.name}, as promised.` });
+    p.outbox.push({ t: 'notice', kind: 'info', text: `You received the bounty: ${o.bounty.pieces} ${m.name}.` });
   }
 }
 ON_DEED.push((zone, p, deed) => { const what = deed === 'held' ? 'hold' : deed === 'escort' || deed === 'camp' ? deed : null; if (what) bounty(zone, p, what); });

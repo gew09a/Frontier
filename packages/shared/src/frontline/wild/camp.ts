@@ -21,7 +21,7 @@ export const OWN_CAMP = {
 export function whyNoCamp(x: number, z: number, others: readonly { x: number; z: number }[]): string | null {
   if (regionAt(x, z) === null) return 'You can\'t set up a camp here.';
   if (waterAt(x, z)) return 'You can\'t set up a camp in water.';
-  if (hypot(x - FRONT_PLAN.portal.x, z - FRONT_PLAN.portal.z) < OWN_CAMP.portal) return 'Too close to the Portal Camp.';
+  if (hypot(x - FRONT_PLAN.portal.x, z - FRONT_PLAN.portal.z) < OWN_CAMP.portal) return 'Too close to Portal Camp.';
   if (FRONT_PLAN.nodes.some((n) => hypot(n.x - x, n.z - z) < n.r + OWN_CAMP.place)) return 'Too close to a settlement.';
   if (contRoadDistance(x, z) < OWN_CAMP.road) return 'You can\'t set up a camp on a road.';
   if (contSlope(x, z, 3) > 0.4) return 'The ground is too steep.';

@@ -37,8 +37,8 @@ describe('a place of theirs', () => {
     expect(run(false)).toBeGreaterThan(0.9); expect(run(true)).toBeLessThan(0.45);
   });
   it('wants a siege camp and rams if ten are meant for it, and a town wants its feeders ours or besieged', () => {
-    const g = game(3); g.war.lands.field!.restUntil = 1e15; expect(whyNotCamp(FIELD, g.war, VILLAGE)).toMatch(/next door/); own(g, POST); expect(whyInside(FIELD, g.war, VILLAGE)).toBe('camp');
-    expect(whyNotCamp(FIELD, g.war, VILLAGE)).toMatch(/picket/); const way = linksOf(FIELD, VILLAGE).find((l) => l.to === POST)!.way; for (const p of picketsOn(FIELD, way)) g.do({ t: 'picket', picket: p.id, worth: 99 }); expect(whyNotCamp(FIELD, g.war, VILLAGE)).toBeNull();
+    const g = game(3); g.war.lands.field!.restUntil = 1e15; expect(whyNotCamp(FIELD, g.war, VILLAGE)).toMatch(/settlement next to/); own(g, POST); expect(whyInside(FIELD, g.war, VILLAGE)).toBe('camp');
+    expect(whyNotCamp(FIELD, g.war, VILLAGE)).toMatch(/checkpoint/); const way = linksOf(FIELD, VILLAGE).find((l) => l.to === POST)!.way; for (const p of picketsOn(FIELD, way)) g.do({ t: 'picket', picket: p.id, worth: 99 }); expect(whyNotCamp(FIELD, g.war, VILLAGE)).toBeNull();
     g.do({ t: 'dig', node: VILLAGE }); g.do({ t: 'bring', node: VILLAGE, n: 12 }); g.pass(HOUR, there(POST)); const b = g.war.nodes[VILLAGE].before!; expect(b.given).toBe(campNeeds(FIELD, VILLAGE)); expect(b.built).toBe(1); expect(said(g, 'campUp')).toHaveLength(1);
     g.pass(30 * MIN, there(POST)); expect(g.war.nodes[VILLAGE].before!.engines + (said(g, 'wagonLost').length ? 1 : 0)).toBeGreaterThanOrEqual(1);
     own(g, ...idsOf(FIELD).filter((o) => ![SEAT, 'field.6', 'field.7'].includes(o) && nodeOf(FIELD, o).ring > 0)); besiege(g, SEAT); expect(whyInside(FIELD, g.war, SEAT)).toBe('fed'); own(g, 'field.6'); besiege(g, 'field.7'); expect(whyInside(FIELD, g.war, SEAT)).toBe('ward');
@@ -52,7 +52,7 @@ describe('a place of theirs', () => {
 
 describe('a picket', () => {
   it('has the road: theirs keep our pioneers from it, ours their columns, and burnt it is manned again', () => {
-    const g = game(5), p = picketsRound(FIELD, POST).find((q) => q.way!.includes('field.0' as NodeId))!, q = (): War['pickets'][string] => g.war.pickets[p.id]!; expect(q().men).toBe(PLACE_SIZE.picket.stands); expect(whyNotMan(FIELD, g.war, p.id)).toMatch(/theirs/);
+    const g = game(5), p = picketsRound(FIELD, POST).find((q) => q.way!.includes('field.0' as NodeId))!, q = (): War['pickets'][string] => g.war.pickets[p.id]!; expect(q().men).toBe(PLACE_SIZE.picket.stands); expect(whyNotMan(FIELD, g.war, p.id)).toMatch(/Vhar/);
     g.do({ t: 'picket', picket: p.id, worth: 5 }); g.pass(20 * MIN, { online: 1, round: { [p.id]: 1 } }); expect(q().men).toBe(PLACE_SIZE.picket.stands - 5); g.pass(HOUR); expect(q().men).toBe(PLACE_SIZE.picket.stands);
     g.do({ t: 'picket', picket: p.id, worth: 99 }); expect(q().by).toBe('none');
     // The camp at the portal has built with what it had: whoever is to stay out there needs something in the stores.

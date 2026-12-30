@@ -81,13 +81,13 @@ export function tendWrecks(f: FrontWar): void {
 export function caught(f: FrontWar, r: { for: NodeId; good: Good; n: number }, earners: readonly PlayerEntity[]): void {
   if (r.n < 1) return;
   act(f, { t: 'give', node: r.for, good: r.good, n: r.n }); together(f, earners);
-  for (const p of earners) { share(p, r.good, 2); say(p, `He had ${r.n} ${r.good} on his back. It goes on to ${nodeOf(f.plan, r.for).name}, and some of it stays with you.`); }
+  for (const p of earners) { share(p, r.good, 2); say(p, `You saved ${r.n} ${r.good} for ${nodeOf(f.plan, r.for).name} and received a part of it.`); }
 }
 /** Somebody has gone through the wreck. False: there is nothing left in it. */
 export function salvage(f: FrontWar, p: PlayerEntity, e: NpcEntity): boolean {
   const w = f.wrecks.get(e.id); if (!w || w.n <= 0) return false;
   const n = Math.min(2, w.n); w.n -= n;
   act(f, { t: 'give', node: w.to, good: w.good, n }); share(p, w.good, 1); together(f, [p]);
-  say(p, w.n > 0 ? `${n} ${w.good} saved for ${nodeOf(f.plan, w.to).name}. There is more in it.` : `The last of it: ${n} ${w.good} for ${nodeOf(f.plan, w.to).name}.`);
+  say(p, w.n > 0 ? `You saved ${n} ${w.good} for ${nodeOf(f.plan, w.to).name}. There is more left.` : `You saved the last ${n} ${w.good} for ${nodeOf(f.plan, w.to).name}.`);
   return true;
 }

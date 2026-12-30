@@ -39,14 +39,14 @@ describe('the war horn', () => {
     // Down the road, as far as he goes.
     const way = g.f.plan.ways.find((w) => w.a === 'shore.0' && w.b === 'shore.1')!, at = way.points[Math.floor(way.points.length * 0.6)]!; g.to(at[0], at[1]);
     expect(g.until(() => g.mine().length === 4 && g.mine().every((e) => Math.hypot(e.move.x - g.p.move.x, e.move.z - g.p.move.z) < 9), 120_000), g.mine().map((e) => Math.round(Math.hypot(e.move.x - g.p.move.x, e.move.z - g.p.move.z))).join(' ')).toBe(true);
-    g.told(); g.horn(); expect(g.told()).toEqual(['They turn back.']);
+    g.told(); g.horn(); expect(g.told()).toEqual(['Your soldiers are returning home.']);
     expect(g.until(() => g.mine().length === 0, 240_000)).toBe(true); g.step(1000);
     expect(g.node('shore.1').garrison).toBeGreaterThan(9); expect(g.f.squads.size).toBe(0);
-    g.told(); g.horn(); expect(g.told()[0]).toMatch(/^Not again so soon/);
+    g.told(); g.horn(); expect(g.told()[0]).toMatch(/^The war horn is on cooldown/);
   }, 120_000);
   it('is answered by nobody where nobody can be spared, or nobody is near enough', () => {
     const g = game(), d = g.d('shore.1'); g.ours('shore.1', { garrison: 2, plots: {} }); g.f.war.nodes['shore.0' as NodeId].garrison = 5; g.to(d.x, d.z); g.told(); g.horn();
-    expect(g.mine()).toEqual([]); expect(g.told()).toContain('Nobody hears it who could be spared.');
+    expect(g.mine()).toEqual([]); expect(g.told()).toContain('There are no soldiers available nearby.');
   }, 60_000);
   it('brings men who hold an enemy, fall, are helped up, and are lost if nobody does', () => {
     const g = game(), d = g.d('shore.1'); g.ours('shore.1'); g.to(d.yard.x, d.yard.z); g.step(3000); g.horn(); g.step(4000);

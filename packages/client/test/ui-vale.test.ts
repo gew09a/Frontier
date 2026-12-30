@@ -129,7 +129,7 @@ describe('tales in the log', () => {
     expect(isErrand(tale('welcome'))).toBe(true);
     expect(taleTask(wire('welcome', 'ready'), tale('welcome'), 'mage')).toBe(tale('welcome').goals[0]!.label);
     // Nobody returns to somebody he has never met; and where the quest has words of its own for the last way, they stand there.
-    expect(taleTask(wire('orders', 'ready', [4]), tale('orders'), 'mage')).toBe(`Go and see ${PEOPLE.hobb.name}`);
+    expect(taleTask(wire('orders', 'ready', [4]), tale('orders'), 'mage')).toBe(`Talk to ${PEOPLE.hobb.name}`);
     expect(taleTask(wire('bees', 'ready', [1, 0]), tale('bees'), 'mage')).toBe('Carry the basket to Dilys Cobb'); expect([tale('bees'), tale('welcome'), tale('boars'), tale('assessor')].map(isOnTheWay)).toEqual([true, true, false, false]);
   });
   it('counts, and leaves out the count of one', () => {

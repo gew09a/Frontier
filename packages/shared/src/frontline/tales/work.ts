@@ -64,7 +64,7 @@ const AT_ONCE: ReadonlySet<Work> = new Set<Work>(['load', 'bring', 'raid', 'colu
 const PEACEFUL: ReadonlySet<Work> = new Set<Work>(['stuff', 'hunt', 'walk', 'load', 'quiet', 'bring']);
 const MOST = 3;
 /** What there is to be done there, in one line. */
-const TODO: Readonly<Record<TroubleKind, string>> = { rift: 'Bring down {what} near {here}', den: 'Empty {what} near {here}', ruin: 'Quieten {what} near {here}' };
+const TODO: Readonly<Record<TroubleKind, string>> = { rift: 'Close the war gate at {what}', den: 'Kill the beast in {what}', ruin: 'Put the dead to rest in {what}' };
 
 const boards = new Map<string, TaleDef[]>();
 let hung: { v: FrontNow | null; ids: Map<string, ReadonlySet<string>> } = { v: null, ids: new Map() };
@@ -83,9 +83,9 @@ export function isPosted(t: TaleDef, v: FrontNow, standsOpen: (t: TaleDef) => bo
 }
 
 export const boardId = (book: Pick<LandBook, 'land'>, node: NodeId): string => `${book.land}:board${numberOf(node)}`;
-export const boardsOf = (book: LandBook, nodes: readonly NodeDef[]): PersonRow[] => nodes.map((d) => ({ id: boardId(book, d.id), name: 'War Board', title: `What ${d.name.replace(/^The /, 'the ')} needs just now`, look: 'quest_board', node: d.id, at: 'notices', board: true, lines: ['Several hands, all of them in a hurry. Somebody has drawn a goat.'] }));
+export const boardsOf = (book: LandBook, nodes: readonly NodeDef[]): PersonRow[] => nodes.map((d) => ({ id: boardId(book, d.id), name: 'War Board', title: 'Orders', look: 'quest_board', node: d.id, at: 'notices', board: true, lines: ['The latest orders are posted here.'] }));
 
-const STUFF: readonly { good: Good; word: string }[] = [{ good: 'timber', word: 'wood' }, { good: 'iron', word: 'iron' }, { good: 'hides', word: 'hide' }, { good: 'grain', word: 'fibre' }];
+const STUFF: readonly { good: Good; word: string }[] = [{ good: 'timber', word: 'wood' }, { good: 'iron', word: 'iron' }, { good: 'hides', word: 'hides' }, { good: 'grain', word: 'fiber' }];
 const REPEAT_MIN = 55;
 /** Everything that could ever hang on the board of this node. */
 export function workOf(book: LandBook, plan: FrontPlan, d: NodeDef, pen: Pen): TaleDef[] {
@@ -97,19 +97,19 @@ export function workOf(book: LandBook, plan: FrontPlan, d: NodeDef, pen: Pen): T
   };
   for (const l of linksOf(plan, on)) {
     const b = nodeAt(l.to), tail = `_${numberOf(b.id)}`; if (b.ring === 0) continue;
-    hang('thin', b, tail, { open: THEIRS, keep: THEIRS, group: FEW, goals: [{ t: 'kill', enemies: THEM, count: 8, label: `Vhar before ${the(b)}`, area: place(b.id, '_camp0') }] });
-    hang('picket', b, tail, { open: THEIRS, keep: THEIRS, group: FEW, deeds: 60 + 20 * b.ring, goals: [{ ...war('picket', b.id, `Take a picket on a road to ${the(b)}`), fresh: true } as Draft['goals'][number]] });
-    if (!inTheOpen(plan, b.id)) hang('breach', b, tail, { open: THEIRS, keep: THEIRS, group: groupOf('line'), deeds: 90 + 20 * b.ring, goals: [{ ...war('breach', b.id, `Break their line before ${the(b)}`), fresh: true } as Draft['goals'][number]] });
-    if (campNeeds(plan, b.id) > 0) hang('bring', b, tail, { open: THEIRS, keep: THEIRS, deeds: 40 + 15 * b.ring, goals: [{ ...war('bring', b.id, `Bring goods to our siege camp before ${the(b)}`), fresh: true } as Draft['goals'][number]] });
-    hang('fire', b, tail, { open: THEIRS, keep: THEIRS, group: groupOf(placeOf(b)), deeds: 60 + 20 * b.ring, goals: [{ ...war('camp', b.id, `Break a camp before ${the(b)}`), fresh: true } as Draft['goals'][number]] });
-    hang('column', b, tail, { open: THEIRS, keep: THEIRS, deeds: 100 + 20 * b.ring, group: 10, goals: [war('stop', b.id, `Stop the soldiers who are to hold ${the(b)}`)] });
+    hang('thin', b, tail, { open: THEIRS, keep: THEIRS, group: FEW, goals: [{ t: 'kill', enemies: THEM, count: 8, label: `Vhar around ${the(b)}`, area: place(b.id, '_camp0') }] });
+    hang('picket', b, tail, { open: THEIRS, keep: THEIRS, group: FEW, deeds: 60 + 20 * b.ring, goals: [{ ...war('picket', b.id, `Clear a Vhar checkpoint on a road to ${the(b)}`), fresh: true } as Draft['goals'][number]] });
+    if (!inTheOpen(plan, b.id)) hang('breach', b, tail, { open: THEIRS, keep: THEIRS, group: groupOf('line'), deeds: 90 + 20 * b.ring, goals: [{ ...war('breach', b.id, `Break the Vhar line at ${the(b)}`), fresh: true } as Draft['goals'][number]] });
+    if (campNeeds(plan, b.id) > 0) hang('bring', b, tail, { open: THEIRS, keep: THEIRS, deeds: 40 + 15 * b.ring, goals: [{ ...war('bring', b.id, `Bring materials to our siege camp at ${the(b)}`), fresh: true } as Draft['goals'][number]] });
+    hang('fire', b, tail, { open: THEIRS, keep: THEIRS, group: groupOf(placeOf(b)), deeds: 60 + 20 * b.ring, goals: [{ ...war('camp', b.id, `Destroy a camp around ${the(b)}`), fresh: true } as Draft['goals'][number]] });
+    hang('column', b, tail, { open: THEIRS, keep: THEIRS, deeds: 100 + 20 * b.ring, group: 10, goals: [war('stop', b.id, `Stop the soldiers marching to ${the(b)}`)] });
     hang('load', b, tail, { open: ['taken'], goals: [war('load', b.id, `Load the wagons for ${the(b)}`, 5)] });
   }
-  for (const l of linksOf(plan, on)) { const b = nodeAt(l.to), who = OUTLAWS[(Number(no) + Number(numberOf(b.id))) % OUTLAWS.length]!; hang('thief', d, `_${numberOf(b.id)}`, { open: OURS, keep: OURS, deeds: 90, board: { work: 'thief', on, to: b.id }, goals: [{ t: 'kill', enemies: [who.id as EnemyId], count: 1, label: `Find ${who.name} on the road to ${the(b)}`, area: place(on, wayPart(b.id)) }] }, { place: the(b), thief: who.name }); }
-  hang('walk', d, '', { open: OURS, keep: OURS, group: FEW, deeds: 90, goals: [{ t: 'war', act: 'walk', count: 1, label: 'See a wagon safely to where it is going', area: place(on, '_yard') }] });
-  if (d.ring > 0) hang('raid', d, '', { open: AT_FRONT, keep: OURS, group: 5, deeds: 90 + 20 * d.ring, goals: [{ t: 'war', act: 'raid', count: 1, label: `Stop them on the road to ${the(d)}`, area: place(on) }] });
-  for (const s of STUFF) { const of = [0, 1, 2].map((k) => frontMaterial(FAMILY_OF[s.good], k, countryIn(book, plan, on)).id), n = 6; hang('stuff', d, `_${s.good}`, { open: OURS, keep: OURS, takes: { of, n, good: s.good }, goals: [{ t: 'gather', of, count: n, label: `${s.word[0]!.toUpperCase()}${s.word.slice(1)} for the stores of ${the(d)}`, area: place(on) }] }, { stuff: s.word, n: NUMBER[n]! }); }
-  if (d.camps.length) hang('hunt', d, '', { open: AT_PEACE, keep: AT_PEACE, goals: [{ t: 'kill', enemies: STRAYS, count: 6, label: `Whatever prowls round ${the(d)}`, area: place(on, '_camp0') }] });
+  for (const l of linksOf(plan, on)) { const b = nodeAt(l.to), who = OUTLAWS[(Number(no) + Number(numberOf(b.id))) % OUTLAWS.length]!; hang('thief', d, `_${numberOf(b.id)}`, { open: OURS, keep: OURS, deeds: 90, board: { work: 'thief', on, to: b.id }, goals: [{ t: 'kill', enemies: [who.id as EnemyId], count: 1, label: `Kill ${who.name} on the road to ${the(b)}`, area: place(on, wayPart(b.id)) }] }, { place: the(b), thief: who.name }); }
+  hang('walk', d, '', { open: OURS, keep: OURS, group: FEW, deeds: 90, goals: [{ t: 'war', act: 'walk', count: 1, label: 'Escort a wagon to its destination', area: place(on, '_yard') }] });
+  if (d.ring > 0) hang('raid', d, '', { open: AT_FRONT, keep: OURS, group: 5, deeds: 90 + 20 * d.ring, goals: [{ t: 'war', act: 'raid', count: 1, label: `Stop the warband on the road to ${the(d)}`, area: place(on) }] });
+  for (const s of STUFF) { const of = [0, 1, 2].map((k) => frontMaterial(FAMILY_OF[s.good], k, countryIn(book, plan, on)).id), n = 6; hang('stuff', d, `_${s.good}`, { open: OURS, keep: OURS, takes: { of, n, good: s.good }, goals: [{ t: 'gather', of, count: n, label: `${s.word[0]!.toUpperCase()}${s.word.slice(1)} for the stores at ${the(d)}`, area: place(on) }] }, { stuff: s.word, n: NUMBER[n]! }); }
+  if (d.camps.length) hang('hunt', d, '', { open: AT_PEACE, keep: AT_PEACE, goals: [{ t: 'kill', enemies: STRAYS, count: 6, label: `Creatures around ${the(d)}`, area: place(on, '_camp0') }] });
   for (const w of plan.wilds) if (w.near === on && w.kind !== 'cache' && w.kind !== 'cave') {
     const kind = w.kind, what = calledHere(w, plan.wilds), pay = { rift: 130, den: 90, ruin: 110 }[kind];
     hang(kind, d, `_${w.id}`, { ...(kind === 'den' ? {} : { group: FEW }), /* The dead only knock where the army has gone. */ open: kind === 'ruin' ? AT_PEACE : OURS, deeds: pay + 15 * d.ring, board: { work: kind, on, wild: w.id }, goals: [war('trouble', on, fill(TODO[kind], { what, here: the(d) }), 1, { wild: w.id })] }, { what });
