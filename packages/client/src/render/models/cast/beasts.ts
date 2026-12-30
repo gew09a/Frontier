@@ -23,12 +23,12 @@ const wolf = as('grey_wolf', 1.32, 'head', [0, -0.04, 0.3]), bear = as('cave_bea
 const stag = as('stag', 2.4, 'head', [0, 0, 0.25], { keeps: WHITE, tint: ['#70503a', 0.5], shade: 0.8 }), goat = as('goat', 1.3, 'head', [0, 0, 0.2], { keeps: WHITE }), rat = as('dire_rat', 1.1, 'head', [0, 0, 0.3]), bat = as('giant_bat', 1.5, 'head', [0, 0, 0.15], { lift: 0.7 }), hound = as('hound', 1.2, 'head', [0, 0, 0.15], { keeps: WHITE });
 const crab = as('shore_crab', 1.55, 'root', [0, 0.4, 0.5]), hulk = as('barrel_crab', 2, 'root', [0, 0.6, 0.7]), spider = as('cave_spider', 1.2, 'fangL', [0, 0, 0.1]), brood = as('broodmother', 1.5, 'head', [0, 0, 0.2]), beetle = as('horned_beetle', 1.35, 'head', [0, 0, 0.4]), scorpion = as('sand_scorpion', 1.75, 'root', [0, 0.5, 0.8]);
 const slime = as('green_slime', 1.15, 'root', [0, 0.4, 0.6], { rim: GREEN }), king = as('king_slime', 1.45, 'head', [0, 0, 0.5], { rim: GREEN }), mud = as('mud_goo', 2, 'head', [0, 0, 0.3]), ember = as('ember_slime', 1.35, 'head', [0, 0, 0.4], { rim: EMBER }), frost = as('frost_slime', 1.5, 'head', [0, 0, 0.4], { rim: COLD });
-const digger = as('kobold_digger', 1.55, 'handR', [0, 0, 0.3]), slinger = as('kobold_slinger', 1.5, 'handR', [0, 0, 0.2]), trapper = as('kobold_trapper', 1.7, 'handR', [0, 0, 0.4]), candle = as('kobold_candle_shaman', 2.2, 'gripR', [0, 0.9, 0], { rim: EMBER }), chief = as('kobold_chief', 2.2, 'handR', [0, 0, 0.3]);
+const digger = as('kobold_digger', 1.55, 'handR', [0, 0, 0.3]), slinger = as('kobold_slinger', 1.5, 'handR', [0, 0, 0.2]), trapper = as('kobold_trapper', 1.7, 'handR', [0, 0, 0.4]), candle = as('kobold_candle_shaman', 2.2, 'gripR', [0, 0.4, 0], { rim: EMBER }), chief = as('kobold_chief', 2.2, 'handR', [0, 0, 0.3]);
 const lizard = as('lizard_spearman', 2.05, 'handR', [0, 0, 0.6]), harpy = as('harpy', 1.95, 'head', [0, 0, 0.2]), griffin = as('griffin', 2.4, 'head', [0, 0, 0.3]), toad = as('toad_thief', 1.5, 'handR', [0, 0, 0.3], { rim: GREEN });
 const wyvern = as('wyvern', 2.8, 'head', [0, 0, 0.45]), drake = as('elder_drake', 3.3, 'head', [0, 0, 0.6]);
 const sprout = as('thornling', 2.1, 'handR', [0, 0, 0.2], { rim: GREEN }), stump = as('old_stump', 4, 'chest', [0, 0.3, 0.5], { rim: GREEN }), mole = as('tunnel_mole', 1.6, 'head', [0, 0, 0.3]);
 /** Of the Empire's own beasts these belong to the wilds as well. */
-const vulture = as('carrion_vulture', 1.6, 'head', [0, 0, 0.3]), tick = as('blood_tick', 0.95, 'head', [0, 0, 0.15]), gore = as('gore_stag', 2.75, 'head', [0, 0, 0.3], { rim: '#ff9a7a', rimStrength: 0.7 });
+const vulture = as('carrion_vulture', 1.6, 'head', [0, 0.05, 0.2]), tick = as('blood_tick', 0.95, 'head', [0, 0, 0.15]), gore = as('gore_stag', 2.75, 'head', [0, 0, 0.3], { rim: '#ff9a7a', rimStrength: 0.7 });
 const crow = as('crow', 1.25, 'head', [0, 0, 0.06], { keeps: 0.2 }), cock = as('rooster', 1.3, 'head', [0, 0, 0.08]), hen = as('chicken', 0.62, 'head', [0, 0, 0.08]), frog = as('frog', 1.15, 'head', [0, 0, 0.1], { rim: GREEN, tint: ['#5c5a40', 0.6], shade: 0.6, keeps: 0 });
 
 const each = (ids: readonly string[], r: Role | null): Record<string, Role | null> => Object.fromEntries(ids.map((id) => [id, r]));
@@ -90,6 +90,7 @@ export const SMALL: Readonly<Record<string, Small>> = {
   ...small(bird, 1.9, 'jay', 'jayFly'), ...small(dyed(bird, '#8a7050', 0.8), 1.9, 'sparrow', 'sparrowFly'), ...small(dyed(tall(bird, 0.36), '#7f848e', 0.8, 0.7), 1.4, 'pigeon', 'pigeonFly'), ...small(black, 1.4, 'crow', 'crowFly'),
   ...small(hens, 1.2, 'hen', 'henPeck'), ...small(dyed(hens, '#8a4a2c', 0.7, 0.6, { keeps: 0 }), 1.2, 'henRed', 'henRedPeck'), ...small(duck, 1.4, 'drake'), ...small(dyed(duck, '#8a6a48', 0.75), 1.4, 'duck'),
   ...small(farm('cow', 1.5), 1, 'cow', 'cowGraze'), ...small(farm('sheep', 1), 1, 'sheep'), ...small(goat, 1.1, 'goat'), ...small(farm('pig', 0.85), 1, 'pig'),
+  ...small(tall(rat, 0.42), 1, 'rat'), ...small(tall(vulture, 0.95), 1, 'vulture'),
   ...small(farm('hound', 0.95), 1.05, 'dog', 'dogRun'), ...small(cat, 1.25, 'catSit', 'catWalk', 'catLoaf'), ...small(dyed(cat, '#8d9096', 0.9), 1.25, 'greySit', 'greyWalk', 'greyLoaf'), ...small(horse, 0.98, 'horse', 'horseLow'), ...small(dyed(horse, '#a39e94', 0.8, 0.9), 0.98, 'greyHorse', 'greyHorseLow'),
 };
 

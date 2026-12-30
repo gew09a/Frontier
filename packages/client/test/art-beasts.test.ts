@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { ENEMIES, type EnemyDef } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { FRONT_BEASTS } from '../../shared/src/frontline/gear/beasts.ts';
+import { FRONT_PLAN } from '@frontier/shared/frontline';
+import { theirGround } from '../src/render/frontline/feed.ts';
 import { createHerd } from '../src/render/env/vale/herd.ts';
 import { BODIES, BY_NAME, beastFor, coat } from '../src/render/models/cast/beasts.ts';
 import { KNOWN_CHARACTERS } from '../src/render/characters/registry.ts';
@@ -39,5 +41,10 @@ describe('small animals on their stage', () => {
     for (const id of [a, b]) { herd.setGeometryIdAt(id, 7); herd.becomes(id, 'rabbit', false); herd.setMatrixAt(id, new THREE.Matrix4()); }
     herd.update(0.1); expect(herd.plays('rabbit')).toBe(false); expect(seen).toEqual([{ on: true, g: 7 }, { on: false, g: 7 }]); expect(herd.object.children).toHaveLength(0);
     herd.setVisibleAt(b, true); herd.update(0.1); expect(seen[1]!.on).toBe(true); herd.dispose();
+  });
+  it('keep away from what the Empire holds, and come back when it is ours', () => {
+    const [home, next] = [FRONT_PLAN.nodes[0]!, FRONT_PLAN.nodes[2]!], held = (ours: readonly string[]) => (id: string) => ({ state: { phase: ours.includes(id) ? 'pacified' : 'enemy' } }) as never;
+    expect(theirGround(FRONT_PLAN, held([home.id]), home.x, home.z)).toBe(false); expect(theirGround(FRONT_PLAN, held([home.id]), next.x, next.z)).toBe(true); expect(theirGround(FRONT_PLAN, held([home.id, next.id]), next.x, next.z)).toBe(false);
+    for (const c of next.camps) expect(theirGround(FRONT_PLAN, held([home.id]), c.x, c.z)).toBe(true);
   });
 });
