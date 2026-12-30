@@ -4,6 +4,7 @@ import { createMeshBuilder } from '../../render/materials/geo/index.ts';
 import { createWorldMaterial } from '../../render/materials/index.ts';
 import { stamp, type Prop } from '../../render/env/kit/prop.ts';
 import { KIT, type KitId } from '../../render/env/kit/structures.ts';
+import { deep } from './air.ts';
 
 /**
  * For concept pictures of zones that are not built yet: large, simple forms put on a piece of real land, in the light and the material of the game. Whatever is good here
@@ -51,10 +52,10 @@ export function solid(g: THREE.BufferGeometry, painter: Painter, o: { bump?: rea
 }
 /** Something that shines by itself: lamps, lava, crystal, water that glows. */
 export function shining(g: THREE.BufferGeometry, c: Tint, much = 1): THREE.Mesh {
-  glow ??= new THREE.MeshBasicMaterial({ vertexColors: true, fog: true }); const n = g.getAttribute('position').count, a = new Float32Array(n * 3), k = col(c); for (let i = 0; i < n; i++) { a[i * 3] = k.r * much; a[i * 3 + 1] = k.g * much; a[i * 3 + 2] = k.b * much; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return new THREE.Mesh(g, glow);
+  glow ??= deep(new THREE.MeshBasicMaterial({ vertexColors: true, fog: true })); const n = g.getAttribute('position').count, a = new Float32Array(n * 3), k = col(c); for (let i = 0; i < n; i++) { a[i * 3] = k.r * much; a[i * 3 + 1] = k.g * much; a[i * 3 + 2] = k.b * much; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return new THREE.Mesh(g, glow);
 }
 /** Water, ice, mist, glass: one sees through it. */
-export function clear(g: THREE.BufferGeometry, c: Tint, opacity: number): THREE.Mesh { const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: col(c), transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, fog: true })); m.renderOrder = 2; return m; }
+export function clear(g: THREE.BufferGeometry, c: Tint, opacity: number): THREE.Mesh { const m = new THREE.Mesh(g, deep(new THREE.MeshLambertMaterial({ color: col(c), transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, fog: true }))); m.renderOrder = 2; return m; }
 export type P3 = readonly [number, number, number];
 /** Along a line, as thick as one says at each of its points: roots, arches, necks, legs, tails, ropes, bridges. */
 export function limb(points: readonly P3[], radii: readonly number[], round = 12, per = 6): THREE.BufferGeometry {

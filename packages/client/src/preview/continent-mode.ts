@@ -15,7 +15,8 @@ import { placeHold } from './hold-look.ts';
 import { placeFront, placeGate, placeYard } from './front-look.ts';
 import { placeLine } from './line-look.ts';
 import { placeSet } from './set-look.ts';
-import { air, stage, staged } from './concept/index.ts';
+import { air, cloudsea, shaded, stage, staged } from './concept/index.ts';
+import { airNow } from './concept/air.ts';
 import { PRACTICE_LAND, PRACTICE_SPOTS } from './practice-land.ts';
 import type { FinesseLevel } from '../render/env/continent/detail.ts';
 import { aroundUniforms } from '../render/materials/contact.ts';
@@ -50,7 +51,7 @@ export async function continentScene({ q: asked, scene, camera, renderer }: EnvM
   scene.add(env.object);
   const fog = new THREE.Fog(0, 1, 2), focus = new THREE.Vector3(), cast = new THREE.Group();
   scene.fog = fog; scene.add(cast);
-  let clock = 10;
+  let clock = 10, stood = 0;
 
   function spot(s: URLSearchParams): { x: number; z: number; yaw: number } {
     const at = s.get('at'), site = at ? siteById(at) : undefined, r = at && (REGION_IDS as readonly string[]).includes(at) ? spotIn(at as RegionId) : null;
@@ -62,7 +63,7 @@ export async function continentScene({ q: asked, scene, camera, renderer }: EnvM
   }
   const look = async (said: URLSearchParams): Promise<object> => {
     const s = await staged(said);
-    await stage(scene, (unit) => { const u = spawnUnit(unit, 7); simulate(u, unit, 'idle', 0.3); return u.object; });
+    await stage(scene, (said_) => { const [unit, anim = 'idle', t = '0.3'] = said_.split('#') as [string, string?, string?], u = spawnUnit(unit, 7 + (stood++ * 13) % 89); simulate(u, unit, anim, Number(t) + (anim === 'idle' ? 0 : (stood * 0.37) % 1)); return u.object; });
     if ((s.get('look') ?? '') in STYLES) setStyle(s.get('look') as Look);
     hold = placeLine(s) ?? placeGate(s) ?? placeYard(s) ?? placeFront(s) ?? placeHold(s);
     if (s.get('city') !== shown) { city = placeCity(s); shown = s.get('city'); }
@@ -99,6 +100,7 @@ export async function continentScene({ q: asked, scene, camera, renderer }: EnvM
     fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.sky; renderer.toneMappingExposure = env.mood.exposure; air(fog, camera);
     const t2 = performance.now();
     for (let i = 0; i < (quick ? 2 : 60); i++) env.update(1 / 60, clock += 1 / 60, focus, camera);
+    airNow(env, fog, cloudsea()); shaded(env.sun, camera);
     // As if nobody were told from the ground he stands on: to compare.
     if (s.has('alike')) aroundUniforms.uAround.value.w = 0;
     return { x: Math.round(x), y: Math.round(y), z: Math.round(z), fetchMs: fetched, createMs: created, helped: env.labour.helped, settleMs: settled, built, updateMs: +((performance.now() - t2) / 60).toFixed(3), slots: env.terrain.stats.slots, ...env.models.stats, ...env.woods.stats, portraits: env.portraits.made, home: env.air.mix.home };
