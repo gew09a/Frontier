@@ -84,7 +84,10 @@ void main() { vec3 way = vAt - cameraPosition, V = - normalize( way ); float d =
     if (busy || !(camera instanceof THREE.PerspectiveCamera)) return; busy = true;
     // Seen from under the water, upside down: x and z stay, y is turned over.
     const y = level.setFromMatrixPosition(w.matrixWorld).y + (g.boundingBox ?? (g.computeBoundingBox(), g.boundingBox!)).max.y, look = new THREE.Vector3(), p = new THREE.Vector3(); camera.getWorldPosition(p); camera.getWorldDirection(look); eye.fov = camera.fov; eye.aspect = camera.aspect; eye.near = camera.near; eye.far = camera.far; eye.updateProjectionMatrix(); eye.position.set(p.x, 2 * y - p.y, p.z); eye.lookAt(eye.position.x + look.x, eye.position.y - look.y, eye.position.z + look.z); eye.updateMatrixWorld(true); u.uMat.value.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse);
-    const size = gl.getDrawingBufferSize(new THREE.Vector2()); rt.setSize(size.x >> 1, size.y >> 1); const was = gl.getRenderTarget(), shadows = gl.shadowMap.autoUpdate, seen = w.visible; gl.shadowMap.autoUpdate = false; w.visible = false; gl.setRenderTarget(rt); gl.clear(); gl.render(scene, eye); gl.setRenderTarget(was); gl.shadowMap.autoUpdate = shadows; w.visible = seen; busy = false;
+    const size = gl.getDrawingBufferSize(new THREE.Vector2()); rt.setSize(size.x >> 1, size.y >> 1); const was = gl.getRenderTarget(), shadows = gl.shadowMap.autoUpdate, seen = w.visible; gl.shadowMap.autoUpdate = false; w.visible = false;
+    // The land and the sea of the game lie between this eye and what it is to see: only the sky of it stays.
+    const off: THREE.Object3D[] = []; for (const c of scene.children) if (c.name !== 'concept') c.traverse((o) => { if (o.visible && o.name !== 'sky' && ((o as THREE.Mesh).isMesh || (o as THREE.Points).isPoints)) { o.visible = false; off.push(o); } });
+    gl.setRenderTarget(rt); gl.clear(); gl.render(scene, eye); for (const o of off) o.visible = true; gl.setRenderTarget(was); gl.shadowMap.autoUpdate = shadows; w.visible = seen; busy = false;
   }; }
   return w;
 }
