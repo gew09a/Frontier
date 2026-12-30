@@ -49,6 +49,8 @@ TWO_CAMPS = ('gullstair', 'saltteeth', 'deafwater')
 LINKS = [('threshold', 'gullstair'), ('threshold', 'redmeadow'), ('threshold', 'saltteeth'), ('gullstair', 'redmeadow'), ('redmeadow', 'bellows'), ('redmeadow', 'longbridge'), ('bellows', 'deafwater'), ('bellows', 'longbridge'), ('longbridge', 'deafwater'), ('deafwater', 'windgate'), ('longbridge', 'coldlantern'),
          ('longbridge', 'saltteeth'), ('longbridge', 'underbough'), ('saltteeth', 'tanpits'), ('tanpits', 'underbough'), ('underbough', 'coldlantern'), ('tanpits', 'stepfield'), ('underbough', 'drumfield'), ('windgate', 'coldlantern'), ('windgate', 'highseat'), ('coldlantern', 'highseat'), ('stepfield', 'drumfield'), ('drumfield', 'highseat')]
 # The emperor's road: from the port to the gate in the east.
+# Where the four roads out of the zone go through its border, as the map of the continent has it: name, from which place, where. Until the land behind is built a shut gate stands in them.
+EXITS = [('eastgate', 'highseat', 2943, 615), ('moor_pass', 'bellows', 2687, -2585), ('coast_road', 'gullstair', -3329, -1625), ('cape_road', 'stepfield', 255, 3687)]
 PAVED = {('saltteeth', 'tanpits'), ('tanpits', 'underbough'), ('underbough', 'coldlantern'), ('coldlantern', 'highseat')}
 
 
