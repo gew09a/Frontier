@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { JOBS } from '@frontier/shared/frontline';
 import { approach, dev, walkTo } from './frontier.ts';
-import { read, snap, watchErrors } from './helpers.ts';
+import { read, snap, watchErrors, withEyesOpen } from './helpers.ts';
 import { BASE_URL, startPersistentGame, type PersistentGame } from './persistent.ts';
 
 /** Cages, fires, somebody on the road, a spot that is held and tracks, as somebody sees them who plays: F, the bar, the tracker, the arrow. */
@@ -22,7 +22,8 @@ async function before(page: Page, job: string, name: string): Promise<void> {
   await page.waitForTimeout(3000);
 }
 /** A picture of this very moment; `snap` takes seconds, as it changes the quality first. */
-const shot = (page: Page, name: string): Promise<unknown> => page.screenshot({ path: `tests/e2e/screenshots/${name}.png` });
+const shot = (page: Page, name: string): Promise<unknown> => withEyesOpen(page, () => page.screenshot({ path: `tests/e2e/screenshots/${name}.png` }));
+const sign = (page: Page, quest: string): Promise<void> => expect(page.locator('.sign--event', { hasText: quest })).toBeVisible({ timeout: 20_000 });
 async function clear(page: Page): Promise<void> {
   for (const id of await read(page, (d) => d.entities.filter((e) => e.kind === 'enemy' && e.state !== 'dead' && e.distance < 45).map((e) => e.id))) await dev(page, { k: 'kill', id });
   await page.waitForTimeout(600);
@@ -55,12 +56,12 @@ test('people let out, ladders burnt, a family walked home, a grave light held, t
   await dev(page, { k: 'god', on: true });
 
   await before(page, 'mill_hands', 'Cage'); await clear(page);
-  await use(page, 'Cage'); await page.waitForTimeout(700); await shot(page, 'jobs-cage');
+  await use(page, 'Cage'); await shot(page, 'jobs-cage');
   await expect.poll(() => parts(page, 'mill_hands'), { timeout: 20_000 }).toEqual([1]);
   await snap(page, 'jobs-freed');
 
   await before(page, 'ladders', 'Siege Ladders'); await clear(page);
-  await use(page, 'Siege Ladders'); await page.waitForTimeout(900); await shot(page, 'jobs-torch');
+  await use(page, 'Siege Ladders'); await shot(page, 'jobs-torch');
   await expect.poll(() => parts(page, 'ladders'), { timeout: 20_000 }).toEqual([1]);
   await page.waitForTimeout(3000); await snap(page, 'jobs-fire');
 
@@ -73,6 +74,7 @@ test('people let out, ladders burnt, a family walked home, a grave light held, t
   // Somebody on the road: he sets out when he is asked, walks, and is set upon.
   await before(page, 'refugees', 'Marta Hale');
   await use(page, 'Marta Hale');
+  await sign(page, 'Refugees on the North Road');
   const from = (await near(page, 'Marta Hale'))!;
   await expect.poll(async () => { const now = await near(page, 'Marta Hale'); return now ? Math.hypot(now.x - from.x, now.z - from.z) : 0; }, { timeout: 60_000 }).toBeGreaterThan(8);
   await shot(page, 'jobs-walk');
@@ -86,8 +88,9 @@ test('people let out, ladders burnt, a family walked home, a grave light held, t
   expect(await parts(page, 'refugees')).toEqual([1]);
 
   await before(page, 'blessing', 'Grave Light'); await clear(page);
-  await use(page, 'Grave Light');
+  await use(page, 'Grave Light'); await sign(page, 'Bless the Burial Ground');
   await expect.poll(foesNear(page), { timeout: 60_000 }).toBeGreaterThan(0);
   await page.waitForTimeout(2500); await shot(page, 'jobs-hold');
+  await expect(page.locator('.sign--event', { hasText: 'Wave' })).toBeVisible();
   expect(real(errors)).toEqual([]);
 });
