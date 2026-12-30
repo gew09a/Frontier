@@ -1,7 +1,7 @@
 # The Crossing, part four begins (2026-12-29, evening)
 - **As full as Briarvale.** Between the herds and packs every 23 metres stands somebody by himself (`shared/src/frontline/wild/country.ts`, `singles`): 20 living within 60 m where there were 5, the next one that fights is 14 m away and not 44. Packs are two or three. Every beast has twice the hide.
 - **A wood under the mountains.** Round the portal firs, heath and clearings; on the Long Grass groves. Only what grows was changed (`scripts/worldgen/farshore.py`, `GROWS`), no height and no place.
-- **The Felling** (`shared/src/frontline/haunts`): a lumber yard full of theirs, one by one, that no war is fought over. A further ground is a row there and quests in `tales/<land>/haunts.ts`; `tests/bots/frontHaunts.ts` says what each of them costs.
+- **Four grounds no war is fought over** (`shared/src/frontline/haunts`), full of theirs or of the dead, one by one: the Felling, the Scratchings, the Low Graves, the Kennels, with thirteen quests. A further ground is a row there and quests in `tales/<land>/haunts.ts`; `tests/bots/frontHaunts.ts` says what each of them costs.
 - **Quests that are no errands**: kill so many, things off them, somebody with a name. The third page of the first evening leads there.
 - **A bench at one's own camp**, as good as the one at the portal. The crafting window opens anywhere with K.
 
