@@ -1,3 +1,4 @@
+import { castStats } from '../render/models/cast/index.ts';
 import { NODES } from '@frontier/shared';
 import type { ClientEvent } from '../contracts.ts';
 import type { Game } from '../game/Game.ts';
@@ -123,6 +124,7 @@ export function installGameDebug(game: Game): GameDebug {
     get size() { return [Math.floor(renderer.width * renderer.pixelRatio), Math.floor(renderer.height * renderer.pixelRatio)] as const; },
     get cpu() { return { ...game.cpu }; },
     stands(r) { const p = state.me; return p ? game.standsWithin(p.x, p.z, r) : 0; },
+    get models() { return castStats(); },
     get drawCalls() { return renderer.stats.drawCalls; },
     get triangles() { return renderer.stats.triangles; },
     get pixelRatio() { return renderer.pixelRatio; },
