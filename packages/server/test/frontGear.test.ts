@@ -277,7 +277,7 @@ describe('making', () => {
     expect(s.p.inv.goods.bellows_iron).toBe(60 - costAt(patternOf('smith:greataxe')!.bill[0]![1], 1));
     // One piece too few is too few, and it says so.
     const wood = costAt(patternOf('woodwright:bow')!.bill[0]![1], 1), hold = (n: number): void => { s.p.inv = { ...s.p.inv, goods: { ...s.p.inv.goods, bough_wood: n } }; };
-    hold(wood - 1); expect(make('woodwright:bow', 'bough_wood')).toMatch(new RegExp(`short of Boughwood: ${wood - 1} of ${wood}`)); hold(wood);
+    hold(wood - 1); expect(make('woodwright:bow', 'bough_wood')).toMatch(new RegExp(`short of Oak: ${wood - 1} of ${wood}`)); hold(wood);
     expect(make('woodwright:bow', 'bough_wood')).toBe('');
     expect(s.p.inv.bag.at(-1)!.base).toBe('bow');
     // Not yet, and not here.
@@ -341,7 +341,7 @@ describe('spare gear', () => {
   });
   it('comes out of the bag, once, and never off his back or the camp\'s own', () => {
     const { a, s } = fighter('mage'), crude = s.p.inv.bag[0]!;
-    expect(takeSpare(s.p, crude.uid)).toEqual({ why: 'They have that themselves. All of them.' });
+    expect(takeSpare(s.p, crude.uid)).toEqual({ why: 'The soldiers already have this basic gear.' });
     giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 15, rarity: 'rare' }); giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 13, rarity: 'uncommon' });
     const worn = s.p.inv.gear.chest!, it = s.p.inv.bag.find((i) => i.ilvl === 15)!;
     expect(takeSpare(s.p, worn.uid).why).toBe('That item is not in your bag.');
@@ -355,11 +355,11 @@ describe('wear', () => {
     const { a, s } = fighter('warrior');
     giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 16, rarity: 'rare' });
     const told = (): string[] => { const t = s.p.outbox.flatMap((m) => (m.t === 'notice' ? [m.text] : [])); s.p.outbox.length = 0; return t; }, chest = s.p.inv.gear.chest!, lasts = lastsMs(chest); expect(lasts).toBeGreaterThan(lastsMs({ ilvl: 13 }));
-    writeWear(s.p, lasts * 0.76, true); expect(told().filter((t) => t.includes('a quarter')).length).toBeGreaterThan(5);
-    writeWear(s.p, lasts * 0.15, true); expect(told().some((t) => t.includes('A tenth'))).toBe(true);
+    writeWear(s.p, lasts * 0.76, true); expect(told().filter((t) => t.includes('25% durability')).length).toBeGreaterThan(5);
+    writeWear(s.p, lasts * 0.15, true); expect(told().some((t) => t.includes('10% durability'))).toBe(true);
     writeWear(s.p, lasts, false); expect(s.p.inv.gear.chest!.uid).toBe(chest.uid);
     writeWear(s.p, 0, true);
-    expect(told().some((t) => t.startsWith(`${chest.name} has come apart. You keep`))).toBe(true);
+    expect(told().some((t) => t.startsWith(`${chest.name} has broken. You get`))).toBe(true);
     // The camp's own in its place, everywhere, and that one lasts.
     expect(strengthOf(s.p.inv.gear)).toBe(12); expect(s.p.level).toBe(12);
     expect(s.p.inv.goods.bellows_iron ?? 0).toBeGreaterThan(5);

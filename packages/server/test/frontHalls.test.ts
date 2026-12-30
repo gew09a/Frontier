@@ -145,14 +145,14 @@ describe('one of them in the land', () => {
     p.lastInputAt = -1e9; expect([...m.play.playing(land)]).toEqual([]);
     p.outbox.length = 0; m.world.leaveCopy(g.world, p); g.step(500); expect(p.outbox.some((o) => o.t === 'squad' && o.squad?.up === men)).toBe(true); expect(squad.home).toBe(false);
     // Their time runs on in there as well.
-    expect(g.enter()).toBe(true); squad.until = land.now + 1000; g.step(2500); expect(squad.home).toBe(true); expect(g.said().some((s) => /Their time is up/.test(s))).toBe(true);
+    expect(g.enter()).toBe(true); squad.until = land.now + 1000; g.step(2500); expect(squad.home).toBe(true); expect(g.said().some((s) => /have to return home/.test(s))).toBe(true);
   }, 60_000);
 
   it('gear is gear in there too: a weapon off the field has its blows and no more, and a rare thing says what it is good for', () => {
     const g = game(), { p } = g; g.step(200); expect(g.enter()).toBe(true); const zone = g.zone(), maul = Object.values(m.f.ARMS)[0]!, held = () => p.activeAuras.find((a) => a.def.id === maul.aura);
     m.aura.applyAura(zone, p, maul.aura, m.combat.snapshotAttacker(p), zone.now); const had = held()!.stacks; expect(had).toBeGreaterThan(1); g.step(100);
     m.arms.strikeWithArms(zone, p, { id: 'maul_crush', impactDelayMs: 0 }); g.step(200); expect(held()!.stacks).toBe(had - 1);
-    const { id, name } = m.f.hallRares(g.d.id)[0]!; p.inv = { ...p.inv, goods: { ...p.inv.goods, [id]: 1 } }; g.step(1300); expect(g.said().some((s) => s.startsWith(`${name}: good for a mark`))).toBe(true);
+    const { id, name } = m.f.hallRares(g.d.id)[0]!; p.inv = { ...p.inv, goods: { ...p.inv.goods, [id]: 1 } }; g.step(1300); expect(g.said().some((s) => s.startsWith(`${name}: can be used for the`))).toBe(true);
   }, 60_000);
 
   it('to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left', () => {
@@ -182,7 +182,7 @@ describe('one of them in the land', () => {
 
   it('broken, somebody else lives there, and whoever is still at it finishes what he has begun', () => {
     const g = game(), { p, d, h } = g; g.step(200); expect(g.enter()).toBe(true); const old = g.zone(); m.world.leaveCopy(g.world, p); g.step(200);
-    m.dev.runHallCommand(g.world, p, { k: 'hall', do: 'clear', n: 2 }); expect(h.q[d.id]!.brokenAt).not.toBeNull(); expect(g.said().some((s) => /broken for good/.test(s))).toBe(true);
+    m.dev.runHallCommand(g.world, p, { k: 'hall', do: 'clear', n: 2 }); expect(h.q[d.id]!.brokenAt).not.toBeNull(); expect(g.said().some((s) => /shut down for good/.test(s))).toBe(true);
     expect(g.enter()).toBe(true); expect(g.zone()).toBe(old); g.slay('weigher'); g.slay('hoistman'); g.step(200); m.world.leaveCopy(g.world, p); g.step(200);
     expect(g.enter()).toBe(true); expect(p.zoneId).toBe(d.lives[1]); g.slay('weigher'); g.slay('hoistman'); g.step(1200); expect(h.q[d.id]!.ever).toBe(4); m.world.leaveCopy(g.world, p); expect(p.zoneId).toBe('continent'); expect(Math.hypot(p.move.x - d.at.x, p.move.z - d.at.z)).toBeLessThan(m.s.DOORSTEP_M + 1);
   }, 60_000);

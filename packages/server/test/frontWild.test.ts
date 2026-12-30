@@ -118,7 +118,7 @@ describe('the great ones', () => {
     expect(g.p.outbox.some((o) => o.t === 'great' && o.list.length > 0)).toBe(true);
     const { items, goods } = greatSpoils(e, g.p, () => 0)!; expect(items[0]!.name).toBe(m.f.greatOf(e.def.id)!.keeps.warrior[1]); expect(items[0]!.rarity).toBe('legendary'); expect(Object.keys(goods).length).toBeGreaterThanOrEqual(3);
     e.credit.add(g.p.id); die(g.zone, e, g.p.id); g.step(3000);
-    clock.mockRestore(); expect(g.p.outbox.some((o) => o.t === 'notice' && /has fallen in .* to Orla/.test(o.text))).toBe(true); expect(greatNow(g.zone)[i]!.about).toBe(false); expect([...g.zone.enemies.values()].some((o) => o.def.id === e.def.id && o.state !== 'dead')).toBe(false);
+    clock.mockRestore(); expect(g.p.outbox.some((o) => o.t === 'notice' && /has been killed in .* by Orla/.test(o.text))).toBe(true); expect(greatNow(g.zone)[i]!.about).toBe(false); expect([...g.zone.enemies.values()].some((o) => o.def.id === e.def.id && o.state !== 'dead')).toBe(false);
   }, 120_000);
 });
 

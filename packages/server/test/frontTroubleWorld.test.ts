@@ -34,7 +34,7 @@ describe('trouble in the world', () => {
   it('a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid', () => {
     const g = game(), { h, zone, p } = g; m.war.act(h.f, { t: 'phase', node: h.f.plan.nodes[2]!.id, to: 'front' });
     const r = m.dev.runTroubleCommand(g.world, p, { k: 'trouble', do: 'open', id: 'rift' }); expect(r.ok, r.text).toBe(true);
-    const t = h.q.list[0]!, at = m.f.wildOf(h.f.plan, t.place)!; expect(g.said().some((s) => /Drums near .*our side of the front/.test(s))).toBe(true); expect(p.outbox.some((o) => o.t === 'trouble' && o.list.length === 1)).toBe(true);
+    const t = h.q.list[0]!, at = m.f.wildOf(h.f.plan, t.place)!; expect(g.said().some((s) => /opened a war gate near .*behind our front/.test(s))).toBe(true); expect(p.outbox.some((o) => o.t === 'trouble' && o.list.length === 1)).toBe(true);
     g.to(at.x + 4, at.z + 2); expect(g.until(() => g.posts(t.id).length === 3, 20_000), `${g.of(t.id).length}`).toBe(true);
     // Everybody who is about stands on the ground and not in a stone, and the posts are not on top of anybody.
     for (const e of g.of(t.id)) { expect(Math.abs(e.move.y - zone.collision.height(e.move.x, e.move.z))).toBeLessThan(1.5); expect(m.s.waterAt(e.move.x, e.move.z)).toBeFalsy(); }
@@ -49,7 +49,7 @@ describe('trouble in the world', () => {
     g.step(60_000); expect(h.live.get(t.id)!.pressed.size).toBeLessThanOrEqual(6);
     const goods = Object.values(p.inv.goods).reduce((a, b) => a + b, 0);
     for (const e of g.posts(t.id)) { g.slay(e); g.step(1500); }
-    expect(h.q.list).toEqual([]); expect(Object.values(p.inv.goods).reduce((a, b) => a + b, 0)).toBeGreaterThanOrEqual(goods + 8); expect(g.said().some((s) => /has come down/.test(s))).toBe(true);
+    expect(h.q.list).toEqual([]); expect(Object.values(p.inv.goods).reduce((a, b) => a + b, 0)).toBeGreaterThanOrEqual(goods + 8); expect(g.said().some((s) => /has been closed/.test(s))).toBe(true);
     expect(h.live.size).toBe(0); expect(g.until(() => g.of(t.id).every((e) => e.threat.entries.size > 0), 40_000)).toBe(true);
   }, 120_000);
 

@@ -175,7 +175,7 @@ const BEASTS: Readonly<Record<string, string>> = { front_ox: 'Ox', front_ox_dark
 /** Who moves in at a former camp. */
 const AFTER: readonly (readonly EnemyId[])[] = [['wolf', 'wolf', 'wolf', 'wolf'], ['cutthroat', 'poacher', 'cutthroat', 'poacher', 'cutthroat'], ['boar', 'boar', 'boar', 'bear'], ['skeleton', 'skeleton', 'skeleton', 'wight']] as const;
 const CALM_BACK_MS = 4 * 60_000;
-const NAMES: Readonly<Record<'banner' | 'stores' | 'shrine' | 'board' | 'plot' | 'barracks' | 'street', (node: string) => string>> = { street: () => '', plot: () => 'Building Ground', barracks: (n) => `${n} Barracks`, banner: (n) => `${n} Banner`, stores: (n) => `${n} Stores`, shrine: () => 'Shrine', board: () => 'War Board' };
+const NAMES: Readonly<Record<'banner' | 'stores' | 'shrine' | 'board' | 'plot' | 'barracks' | 'street', (node: string) => string>> = { street: () => '', plot: () => 'Building Ground', barracks: (n) => `Barracks of ${n}`, banner: (n) => `Banner of ${n}`, stores: (n) => `Stores of ${n}`, shrine: () => 'Shrine', board: () => 'War Board' };
 
 /** The middle of a part of their war camp: it is no camp of the plan, so its fire says where it is. */
 const partAt = (l: NodeLayout, i: number): { x: number; z: number; yaw: number; r: number } | null => { const q = l.things.find((o) => o.key === `camp.${i}`); return q ? { x: q.x, z: q.z, yaw: q.yaw, r: 11 } : null; };

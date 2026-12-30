@@ -66,7 +66,7 @@ describe('what an order may do', () => {
     expect(g.against({ type: 'lieutenant', who: 'korl', from: g.from, to: g.one.id, men: can + 1 }).join()).toMatch(/can send/);
     const id = g.propose({ type: 'lieutenant', who: 'korl', from: g.from, to: g.one.id, men: 8 }); expect(g.yes(id).ok).toBe(true);
     const c = g.f.war.convoys.find((o) => o.id === g.record(id).convoy)!; expect(c).toMatchObject({ hostile: true, count: 8, lead: 'front:lt_korl' }); expect(g.f.war.budget[g.from]!).toBeLessThan(had - 5);
-    expect(g.record(id).status).toBe('running'); expect(g.said().some((t) => /Korl Ash-Hand has set out/.test(t))).toBe(true);
+    expect(g.record(id).status).toBe('running'); expect(g.said().some((t) => /Korl has left/.test(t))).toBe(true);
     // He is somebody one meets on the road.
     const at = m.f.whereIs(g.f.plan, c); m.tele.teleportPlayer(g.zone, [...g.zone.players.values()][0]!, at.x + 40, at.z); g.step(6000);
     expect([...g.zone.enemies.values()].filter((e) => e.def.id === ('front:lt_korl' as string))).toHaveLength(1);
@@ -93,7 +93,7 @@ describe('a night attack', () => {
   const night = (g: ReturnType<typeof game>, men: number, inHours = 8): Order => ({ type: 'night', from: g.from, to: g.one.id, men, inHours });
   it('is announced at least four hours before, one in a night, and only where people have played', () => {
     const g = game(1); expect(g.against(night(g, 6)).join()).toMatch(/Too few players/); g.played(90); expect(g.against(night(g, 6))).toEqual([]); expect(g.against(night(g, 6, 3)).join()).toMatch(/4 hours/); expect(g.against(night(g, 30)).join()).toMatch(/too many|can send/);
-    const id = g.propose(night(g, 6)); expect(g.yes(id).ok).toBe(true); expect(g.said().some((t) => /in about 8 hours they come for/.test(t))).toBe(true); expect(g.record(id).status).toBe('approved');
+    const id = g.propose(night(g, 6)); expect(g.yes(id).ok).toBe(true); expect(g.said().some((t) => /will attack .* in about 8 hours/.test(t))).toBe(true); expect(g.record(id).status).toBe('approved');
     g.step(1500); expect([...g.zone.players.values()][0]!.outbox.some((o) => o.t === 'council' && o.list[0]?.kind === 'night')).toBe(true); expect(g.f.war.convoys.some((c) => c.hostile)).toBe(false);
     expect(g.against({ ...night(g, 6, 12), to: g.two.id } as Order).join()).toMatch(/night/);
   });
