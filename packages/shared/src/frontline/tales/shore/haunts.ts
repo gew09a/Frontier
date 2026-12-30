@@ -13,8 +13,8 @@ const YARD = foe('feller', 'hauler', 'barker'), HIDE = frontHides(COUNTRY[THRESH
 export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   quest(THRESHOLD, 'felling', {
     page: 3, name: 'Clear the Sawmill', giver: 'shore:sorrel', after: ['pot'], open: ALWAYS, deeds: 60, goods: { potion: 2, [WOOD]: 4 },
-    text: 'I built a sawmill in the forest south of here. The Vhar took it over and are cutting timber for their siege works.\n\nWe need that timber ourselves. Kill eight of the Vhar working there.',
-    wait: 'The sawmill is south of the camp in the fir forest. Take them on one at a time.',
+    text: 'I built a sawmill in the woods east of here. The Vhar took it over and are cutting timber for their siege works.\n\nWe need that timber ourselves. Kill eight of the Vhar working there.',
+    wait: 'The sawmill is east of the camp, across the brook. Take them on one at a time.',
     done: 'That gives us a chance to haul some timber back. Take a share of it.',
     goals: [{ t: 'kill', enemies: YARD, count: 8, label: 'Vhar at the sawmill', area: FELLING }],
   }),
@@ -49,8 +49,8 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   // ── The Scratchings ──
   quest(THRESHOLD, 'scratchings', {
     aside: true, name: 'The Iron Diggings', giver: 'front:smith', after: ['felling'], open: ALWAYS, deeds: 60, goods: { potion: 2, [IRON]: 5 },
-    text: 'The Vhar are digging iron out of the hills to the east. Every load becomes weapons they\'ll use against us.\n\nKill ten of the workers there.',
-    wait: 'The diggings are east of the camp, before the grassland starts.',
+    text: 'The Vhar are digging for iron north of the camp. Every load becomes weapons they\'ll use against us.\n\nKill ten of the workers there.',
+    wait: 'The diggings are north of the camp, between the two roads.',
     done: 'That will slow them down. Here, take some of the ore.',
     goals: [{ t: 'kill', enemies: foe('digger', 'hauler', 'sifter'), count: 10, label: 'Vhar at the diggings', area: DIG }],
   }),
@@ -71,8 +71,8 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   // ── The Low Graves ──
   quest(THRESHOLD, 'graves', {
     aside: true, name: 'The Restless Dead', giver: 'front:healer', after: ['felling'], open: ALWAYS, deeds: 60, goods: { potion: 3 },
-    text: 'There is an old burial ground on the shore to the north. The dead there have been rising since the portal opened.\n\nPut ten of them to rest before they reach the camp.',
-    wait: 'The burial ground is north of here, by the water.',
+    text: 'There is an old burial ground on the shore to the west. The dead there have been rising since the portal opened.\n\nPut ten of them to rest before they reach the camp.',
+    wait: 'The burial ground is west of here, near the mouth of the river.',
     done: 'Thank you. May they stay at rest this time.',
     goals: [{ t: 'kill', enemies: foe('well_dressed', 'hired_mourner'), count: 10, label: 'Restless dead', area: GRAVES }],
   }),
@@ -94,7 +94,7 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   quest(THRESHOLD, 'kennels', {
     aside: true, name: 'The Vhar Kennels', giver: 'front:scout', after: ['first'], open: ALWAYS, deeds: 70, goods: { potion: 3, [HIDE]: 5 },
     text: 'The Vhar breed war hounds past the sawmill, and they use them to hunt our scouts. Two of mine didn\'t come back.\n\nKill eight hounds and four of their keepers.',
-    wait: 'The kennels are south of the sawmill.',
+    wait: 'The kennels are southeast of the sawmill.',
     done: 'That gives my scouts some room. Well done.',
     goals: [{ t: 'kill', enemies: foe('kennel_hound'), count: 8, label: 'Kennel Hounds', area: KENNELS }, { t: 'kill', enemies: foe('houndkeeper'), count: 4, label: 'Houndkeepers', area: KENNELS }],
   }),
@@ -108,8 +108,8 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   // ── The Red Rows ──
   quest(THRESHOLD, 'rows', {
     aside: true, name: 'The Flax Fields', giver: 'shore:lettice', after: ['three'], open: ALWAYS, deeds: 70, goods: { potion: 3, [FLAX]: 8 },
-    text: 'The Vhar are clearing the flax fields to the east, and it\'s the only cloth we can make here.\n\nKill twelve of them before it\'s all gone.',
-    wait: 'The flax fields are on the grassland to the east. Watch out for the flamecallers.',
+    text: 'The Vhar are clearing the flax fields to the northeast, and it\'s the only cloth we can make here.\n\nKill twelve of them before it\'s all gone.',
+    wait: 'The flax fields are on the farmland south of Greenfield. Watch out for the flamecallers.',
     done: 'That saved a good part of the harvest. This is your share.',
     goals: [{ t: 'kill', enemies: foe('gleaner', 'row_caller'), count: 12, label: 'Vhar in the flax fields', area: ROWS }],
   }),
@@ -131,7 +131,7 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   quest(THRESHOLD, 'droves', {
     aside: true, name: 'Stolen Herds', giver: 'shore:hanna', after: ['three'], open: ALWAYS, deeds: 70, goods: { potion: 2, stew: 4, [HIDE]: 6 },
     text: 'The Vhar are driving all the game off the grassland. If they keep at it, we won\'t have any meat left.\n\nKill ten of the drovers and six of their hounds.',
-    wait: 'They are on the grassland, east of the narrow pass.',
+    wait: 'They are on the pastures south of the camp, east of the coast road.',
     done: 'The herds are coming back already. We\'ll eat well tonight.',
     goals: [{ t: 'kill', enemies: foe('drover'), count: 10, label: 'Vhar Drovers', area: DROVES }, { t: 'kill', enemies: foe('drove_dog'), count: 6, label: 'Herding Hounds', area: DROVES }],
   }),
@@ -145,8 +145,8 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   // ── The Picked Field ──
   quest(THRESHOLD, 'picked', {
     aside: true, name: 'The Old Battlefield', giver: 'shore:dorcas', after: ['three'], open: ALWAYS, deeds: 80, goods: { potion: 4 },
-    text: 'There was a battle on the grassland before we came. Ghouls are feeding on the dead, and some of the fallen soldiers have risen.\n\nKill eight ghouls and put eight of the soldiers to rest.',
-    wait: 'The battlefield is far out on the grassland, south of the road.',
+    text: 'There was a battle on the farmland before we came. Ghouls are feeding on the dead, and some of the fallen soldiers have risen.\n\nKill eight ghouls and put eight of the soldiers to rest.',
+    wait: 'The battlefield is far to the east, just before Longbridge.',
     done: 'Good. We\'ll go out and bury them properly.',
     goals: [{ t: 'kill', enemies: foe('picker'), count: 8, label: 'Scavenger Ghouls', area: PICKED }, { t: 'kill', enemies: foe('not_relieved'), count: 8, label: 'Fallen Soldiers', area: PICKED }],
   }),

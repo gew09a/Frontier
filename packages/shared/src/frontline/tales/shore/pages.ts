@@ -40,11 +40,11 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   quest(THRESHOLD, 'first', {
     page: 4, name: 'A Proper Weapon', giver: 'front:smith', after: ['felling'], open: ALWAYS, deeds: 60, goods: { potion: 2, [IRON[0]!]: 4, [WOOD[0]!]: 4 },
-    text: 'The weapon you were given won\'t last, and it won\'t get through Vhar armor.\n\nCut black fir in the forest, mine iron from the rocks, and craft a better one at my bench.',
+    text: 'The weapon you were given won\'t last, and it won\'t get through Vhar armor.\n\nCut beech in the woods, mine iron from the rocks, and craft a better one at my bench.',
     wait: 'Trees you can cut have a pale ring around the trunk. Iron shows as gray lumps in the rock. Then use the bench here.',
     done: 'Good work. It will wear down with use, so come back to the bench to repair it.',
     goals: [
-      { t: 'gather', of: WOOD, count: costAt(8, 0), label: 'Black fir', area: ROUND }, { t: 'gather', of: IRON, count: costAt(4, 0), label: 'Iron ore', area: ROUND },
+      { t: 'gather', of: WOOD, count: costAt(8, 0), label: 'Beech', area: ROUND }, { t: 'gather', of: IRON, count: costAt(4, 0), label: 'Iron ore', area: ROUND },
       war('made', THRESHOLD, 'Craft a weapon at the bench', 1, { stage: 1, only: 'weapon' }),
     ],
   }),
@@ -59,7 +59,7 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
     page: 6, name: 'Scout the Coast', giver: 'front:scout', after: ['lamp'], open: ALWAYS, deeds: 60, goods: { potion: 2, stew: 2 },
     text: 'We need to know where the Vhar are. There is a bare hill to the south along the coast with a clear view inland.\n\nClimb it and look for their camps.',
     wait: 'Follow the coast south and climb the hill.',
-    done: 'There are three camps: Northwatch on the cliffs to the north, Greenfield in the farmland to the east, and Saltmouth on the coast to the south. The captain needs to hear this.',
+    done: 'There are three camps: Northwatch in the hills to the northwest, Greenfield in the farmland to the northeast, and Saltmouth on the coast to the south. The captain needs to hear this.',
     goals: [{ t: 'explore', area: place(THRESHOLD, HILL), r: 14, label: 'Climb the hill south of the camp' }],
   }),
   quest(THRESHOLD, 'bed', {
@@ -68,20 +68,20 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
     wait: 'Use the camp kit in your bag. Pick flat ground off the road, well away from this camp.',
     done: 'Good. If you fall near your camp, you\'ll wake up there. You can also cook and craft at it.',
     goals: [
-      { t: 'gather', of: HIDES, count: 6, label: 'Animal hides', area: ROUND }, { t: 'gather', of: WOOD, count: 4, label: 'Black fir', area: ROUND },
+      { t: 'gather', of: HIDES, count: 6, label: 'Animal hides', area: ROUND }, { t: 'gather', of: WOOD, count: 4, label: 'Beech', area: ROUND },
       { t: 'war', act: 'did', what: 'own_camp', count: 1, label: 'Set up your own camp', area: ROUND, stage: 1 },
     ],
   }),
   quest(THRESHOLD, 'three', {
     page: 8, name: 'Armor Up', giver: 'front:smith', after: ['bed'], open: ALWAYS, deeds: 90, goods: { potion: 3, [IRON[0]!]: 6, [HIDES[0]!]: 4 },
     text: 'You have a decent weapon now, but that clothing won\'t stop an axe.\n\nCraft two pieces of armor. Start with the chest or legs, they protect you the most.',
-    wait: 'You need iron, hides or flax, depending on the piece. Flax grows on the grassland to the east.',
+    wait: 'You need iron, hides or flax, depending on the piece. Flax grows in the meadows around the camp.',
     done: 'That will hold. Keep replacing the old pieces as you find better materials.',
     goals: [war('made', THRESHOLD, 'Craft two pieces of armor', 2)],
   }),
   quest(THRESHOLD, 'counted', {
     page: 9, name: 'Vhar Lookouts', giver: 'front:scout', ender: 'front:captain', after: ['three'], open: ALWAYS, deeds: 100, goods: { potion: 4 }, gear: { slot: 'hands', ilvl: 13, rarity: 'uncommon' },
-    text: 'Vhar lookouts are watching our camp from the north, the east and the south. They report every patrol we send out.\n\nKill all three.',
+    text: 'Vhar lookouts are watching our camp from the west, the north and the east. They report every patrol we send out.\n\nKill all three.',
     wait: 'Each one sits alone on high ground overlooking the camp.',
     done: 'Good, they can\'t see us coming now.\n\nThere are three Vhar camps blocking the roads out of here. Choose which one we attack first.',
     goals: [{ t: 'kill', enemies: [COUNTER as EnemyId], count: 3, label: 'Vhar Lookouts', area: ROUND }],

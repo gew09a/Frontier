@@ -3,7 +3,7 @@ import type { LandGoods } from './types.ts';
 /** What the Saltmouth Coast gives. Ids are saved with people's stores: never rename one. */
 export const SHORE_GOODS: LandGoods = {
   land: 'shore', countries: ['f_strand', 'f_longgrass', 'f_bellows', 'f_underbough', 'f_shoulder', 'f_seat', 'f_teeth', 'f_fen', 'f_falls', 'f_drums', 'f_steps'],
-  also: { f_strand: ['red_flax'], f_teeth: ['strand_iron', 'wreck_oak'], f_fen: ['red_flax', 'wreck_oak'], f_falls: ['bellows_iron', 'bough_wood', 'gale_pine'], f_drums: ['gate_iron', 'lantern_silk'], f_steps: ['gale_pine', 'lantern_silk', 'bark_cotton'], f_longgrass: ['strand_iron'] },
+  also: { f_strand: ['red_flax'], f_teeth: ['strand_iron', 'wreck_oak'], f_fen: ['red_flax', 'wreck_oak'], f_falls: ['bellows_iron', 'bough_wood', 'gale_pine'], f_drums: ['gate_iron', 'lantern_silk'], f_steps: ['gale_pine', 'lantern_silk', 'bark_cotton'], f_longgrass: ['strand_iron', 'wreck_oak'], f_underbough: ['bellows_iron'] },
   best: 'Dropped by Vhar captains, warlords and old beasts. Small amounts can be found around Eastgate',
   old: [
     { id: 'grandfather_salt', in: 'f_strand', has: 'salt_horn', draft: { name: 'Old Coast Ram', kind: 'brute', rank: 'elite', body: 'ram', scale: 1.55, tint: ['#d6d2c4', 0.55], abilities: ['e_trample', 'e_heavy_blow'] } },
@@ -26,7 +26,7 @@ export const SHORE_GOODS: LandGoods = {
       ['seat_iron', 'Warlord Iron', 'Warlord', 'f_seat', 'crit', ['crimson', 'gold', 'blackiron'], 'Items made from it have a little more critical strike.', 'Fine iron that only Vhar warlords and captains use.'],
     ],
     timber: [
-      ['wreck_oak', 'Black Fir', 'Fir', 'f_strand', 'hp', ['walnut', 'iron', 'rust'], 'Items made from it have a little more health.', 'Cut from fir trees around Portal Camp.'],
+      ['wreck_oak', 'Beech', 'Beech', 'f_strand', 'hp', ['walnut', 'iron', 'rust'], 'Items made from it have a little more health.', 'Cut from the trees around Portal Camp.'],
       ['bough_wood', 'Oak', 'Oak', 'f_underbough', 'power', ['walnut', 'bronze', 'verdigris'], 'Items made from it have a little more attack power.', 'Cut from old oaks farther inland.'],
       ['gale_pine', 'Mountain Pine', 'Pine', 'f_shoulder', 'haste', ['steel', 'bronze', 'walnut'], 'Items made from it have a little more haste.', 'Cut from pines in the hills.'],
       ['oath_ash', 'White Ash', 'White Ash', 'f_seat', 'crit', ['crimson', 'gold', 'silver'], 'Items made from it have a little more critical strike.', 'Rare wood from the groves around Eastgate.'],

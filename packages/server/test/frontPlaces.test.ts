@@ -51,7 +51,8 @@ describe('a place of theirs', () => {
 
 describe('how it wakes', () => {
   const run = (w: War, ms: number, online = 1): { war: War; said: string[] } => { const said: string[] = []; for (let t = 0; t < ms; t += 5000) { const r = advance(FRONT_PLAN, w, { now: w.now + 5000, online }); w = r.war; said.push(...r.news.map((n) => n.t)); } return { war: w, said }; };
-  const near = theirs.find((n) => n.ring === 1)!, mid = theirs.find((n) => n.ring === 2)!, seat = theirs.find(isSeat)!;
+  /** Next to the portal, and with a road further in. */
+  const near = theirs.find((n) => n.ring === 1 && FRONT_PLAN.ways.some((w) => (w.a === n.id || w.b === n.id) && theirs.some((o) => o.ring === 2 && (w.a === o.id || w.b === o.id))))!, mid = theirs.find((n) => n.ring === 2)!, seat = theirs.find(isSeat)!;
   it('sleeps until a camp has fallen, rings a bell, and is held only when soldiers have marched there', () => {
     let { war, said } = run(newWar(FRONT_PLAN, 0), 10 * MIN); expect(war.nodes[near.id]!.ready).toBe(0); expect(said).not.toContain('bell');
     while (war.nodes[near.id]!.camps[0]!.men > 0) war = deed(FRONT_PLAN, war, { t: 'camp', node: near.id, camp: 0 }).war;

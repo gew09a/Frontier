@@ -1,63 +1,46 @@
 # HANDOFF: to whoever goes on with Frontier
 
-Written on 26 December 2026, 19:25, by the Claude that looks after the project, for the next one that does. Read this, then AGENTS.md and the end of STATUS.md. **Write this page anew whenever work stops.** It is public: no addresses, no names of players, no secrets.
+Written on 30 December 2026, 09:35, by the Claude that looks after the project, for the next one that does. Read this, then AGENTS.md, docs/FRONTLINE.md (the manual of the second game mode) and the top of STATUS.md. **Write this page anew whenever work stops.** It is public: no addresses, no names of players, no secrets.
 
 ## Now
-**Everything stands still until the owner says go** (about Wednesday, 30 December; his usage limit). No agents, no scheduled work. When it goes on: one or two agents, not four.
+**All work goes into the second game mode, The Crossing** (`WORLD=frontline`, `packages/shared/src/frontline`). The first world stays as it is, online and in the package.
 
 | | State |
 |---|---|
-| `source` | what the owner has on his computer (c61b7b689) plus these pages for guests. All tests green on c61b7b689 |
-| `live` | what is online: 9da9dbc2d. **A push here is an update for real players** |
-| `main` | finished Windows builds, no code (of 9da9dbc2d) |
-| `save/railway-next` | e373cd72f. Ready to go online: smooth handover at an update, Potato graphics, the report on slowness. WITHOUT the new land. Tests and smoke green. Waits for the owner's yes |
-| `save/big` | 55180b646 = c61b7b689 + saved characters are put on good ground when the land under them has changed, less memory (server), first visit 13.2 → 4.1 MB. Its author ran all tests; not looked at again and not delivered |
-| `save/settle2` | half done: the Riven, Skerrow, the Highmarch on new land |
-| `save/earth` | half done: new land for six gentle countries |
-| `save/lag`, `save/online` | trials that hunt the lag (`tests/bots/grown.ts`, `soak.ts`) |
+| `source` | what the owner has on his computer |
+| `live` | what is online: 3b42e8df0. **A push here is an update for real players.** Nothing of the Crossing goes there until the owner says so |
+| `main` | finished Windows builds, no code |
 
-`save/settle2`, `save/earth`, `save/lag` and `save/online` were stopped in the middle and **nobody has reviewed them**: read before you join.
+**What the Crossing is.** Players come through a portal onto a continent that an empire, the Vhar, took eighty years ago. They push the front inland zone by zone. The first zone, the Saltmouth Coast, is being made now.
+
+**What stands:**
+- **The Saltmouth Coast on its own ground** (`scripts/worldgen/frontline.py`, `saltmouth.py`, `frontroads.py`): 7 by 4.7 km between sea and mountains, one climate, roads that connect every place, bridges, farmland round the villages, a border nobody can climb out of, four roads out with a shut stone gate at each.
+- **Two sets of fortification.** Old: stone and metal, for towns, gates, checkpoints on the paved road. New: timber, quickly put up by this war, for villages, posts and camps.
+- **All texts written plainly.** No jokes in titles, no riddles.
+- **The continent on paper**: docs/CONTINENT.md, 30 zones with natural borders.
 
 ## Next, in this order
-
-### 1 · The lag on the public server (not found)
-**What is known.** It begins 10 to 18 minutes after a start, twice so far (once mild, once bad: steps of 50 ms in the middle, up to 1.5 s, with five players), goes down slowly afterwards, stays with one idle player, and a restart ends it. Memory is flat, so nothing piles up. Three database timeouts at the start of the bad one: the process stood still for seconds. In the mild one nobody had been on the continent yet, so **it can be met in Briarvale**.
-
-**Ruled out by playing it:** fights by the hundred in five countries, every site of the continent, idling in many spots, whole abbey runs for 1, 3 and 5, the Underfold, searches for ways that do not exist, 8 players for 8 minutes with a database, 1 GB and one processor, half a processor, all 40 settlements in every stage on old and new land (388 states, all at rest).
-
-**Two leads, untried:**
-1. *What fights leave behind:* the dead who are to come back and cannot because somebody stands near, tried again in every step. Fits the slow fall and the 10 to 18 minutes.
-2. *The hour of the day:* a day is 48 minutes (`shared/src/day.ts`). In the evening townsfolk go home (`server/src/world/realm/day.ts`, the vale's own folk): ways worked out again and again. Let somebody stand in Larkwell through a whole day, with fights before it.
-
-**Best next step:** put `save/railway-next` online (his yes). When steps get slow it logs lines with `[slow]`: which part, a profile of four seconds, stolen time of the machine. Then it is reading instead of guessing.
-
-### 2 · Deliver `save/big` to the owner
-Needs a STATUS entry, complete tests and the browser specs on the joined commit. After that the new land may go online too: before it, characters who logged out in the Cinderlands, the Wyrmspine or Stormcrown could wake up inside a rock.
-
-### 3 · The new land, the rest (docs/WORLD_RULES.md, docs/SETTLE.md)
-Done and delivered: Cinderlands, Wyrmspine, Stormcrown.
-- **`save/settle2`:** after the second round the Highmarch had 0 of 582 things out of reach, the Riven 1 of 561, Skerrow 52 of 577 (reachable, but far on foot from the nearest stone; the last commit adds stones, its run was not read). Then: tests, pictures, join.
-- **`save/earth`:** the land of Frostmere, Gloamwood, the Pale Waste, the Amberveldt, Jadewater and the Sunscar, one commit each. They get one last pass with the better rules for walls (no faint rings round cliffs, tall slopes in steps), then they are settled one by one. After them Sallowfen, Elderwood, Dawnreach, Hollowdown. Briarvale only gets the climbing limit.
-- Every plan in `assets/realm` hangs on the land's hash: after any change of the land all sixteen are baked again, on the joined tree.
-
-### 4 · Smaller things
-- Ask how fast Potato runs on the children's Chromebooks, once it is online.
-- Read what players send with the feedback button (lines with `[feedback]` in the server's log) and make a list for the owner. **Nothing on it is done without his yes.**
-- His to decide (until then all stays as it is): may boss loot be traded until it is worn? Does the abbey's quest go on giving somebody alone an epic? Do named enemies in the open go on dropping epics for somebody alone? Does the Rich world style go on or go? What is step two of the crafts?
-- Later, by his word: more dungeons, themed cities of other peoples, an underwater country, more caves. Far off: docs/VISION.md, not to be begun.
+1. **The zone book**: a page per zone with pictures, story, creatures, landmarks, towns, things to do without the war. The owner reads it, then says which zones come next.
+2. **Models from the art team** (a private repository): loader, characters with bones, armor per body. The format is settled and the first test delivery plays in the game. Model files never go into this repository.
+3. **The Saltmouth Coast to the end**: landmarks that fit a natural coast, more kinds of quests (free a village, escort, defend, burn supplies), patrols, one set of beasts for the whole zone, the map of zone and continent in the game.
+4. **The game master** (the "GM"): who moves the war and stages events. It proposes and a person approves; nothing it says changes the live world by itself.
+5. Everything the first world still waits for (the lag that begins 10 to 18 minutes after a start: with the `[slow]` lines in the log it is reading now, not guessing).
 
 ## What the owner has ruled
 - **Railway:** big updates only at night with nobody on, or when he says so. Quick repairs only when he asks. His own copy gets every finished piece at once.
-- **How characters look is closed for good.** Not a line more on it.
 - Feedback of players is information. He decides.
 - Fight numbers in the open world stay. In dungeons a bot that plays like a person dies in 50 to 60 of 100 first tries.
+- **Broad talk about how the game should feel is talk.** Nothing is tied down to rules from it. Concrete instructions are done.
+- **One theme for each zone**, natural borders, never an invisible wall. Nothing is locked, no order is required, and going behind the enemy's lines is simply allowed.
+- **Plain writing.** No joke titles, no riddles, nothing that sounds clever for its own sake.
+- **The world shall feel alive and look different from zone to zone**, with more fantastical things: a forest of giants, floating mountains.
 - No place a circle. Not childish, a touch of grim. Nothing taken from other games.
 - Rich is a switch and off by default.
 - He wants pictures before something large is rolled out, honest times, and to be told before his game has to be closed.
 
 ## How it is done
 - **To the owner:** STATUS entry, all tests and browser specs green on that very commit, look through the diff for secrets, fast-forward `source`, bring it to his folder (his game has to be closed), compare the tree's hash there. His folder has an old `package-lock.json` change and an untracked folder of his own: leave both.
-- **Online:** push the wanted commit to `live` and redeploy the service **by its full commit hash**. Never "latest commit": that takes `main`, which has no code, and the build fails. Setting variables: without triggering a deploy. Migrations run by themselves and only go forward; the last one is 020, 017 was never used. Afterwards read the log until players are back. No paid plan, no public database, no passwords typed and no accounts made there.
+- **Online:** push the wanted commit to `live` and redeploy the service **by its full commit hash**. Never "latest commit": that takes `main`, which has no code, and the build fails. Setting variables: without triggering a deploy. Migrations run by themselves and only go forward; the last one of the first world is 022, 017 was never used; the Crossing has a schema of its own, 501 to 506, the next one is 507. Afterwards read the log until players are back. No paid plan, no public database, no passwords typed and no accounts made there.
 - **Tests:** two cores are too few for the whole suite. The helper that spreads it over GitHub's machines is `scripts/keeper/cloud.py` (`tests`, `e2e`, `run 'name::command'`); it pushes branches `ci/*` and reads results from `ci-results`.
 - **Agents:** each its own worktree and branch, its own files, a report after every step. Offers are joined one at a time: merge, types, plans (`scripts/realm/bake.ts --check`), then tests on the joined state. Their word is never the owner's.
 - Weak tests, so that nobody loses an hour: `m7-resilience` and `m13-feedback` were flaky and are mended on `save/railway-next` and later.

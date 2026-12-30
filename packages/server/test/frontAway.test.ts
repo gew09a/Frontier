@@ -35,8 +35,9 @@ describe('what somebody reads who has been away', () => {
   it('knows where the front runs', () => {
     const w = newWar(FRONT_PLAN, 0, 1);
     expect(frontRuns(FRONT_PLAN, w)).toBe(`The front runs at ${name('shore.0')}.`);
-    for (const id of ['shore.1', 'shore.2', 'shore.9'] as const) w.nodes[id].phase = 'front';
-    expect(frontRuns(FRONT_PLAN, w)).toBe(`The front runs at ${name('shore.1')}, ${name('shore.2')} and ${name('shore.9')}.`);
+    // Northwatch has a road of theirs only as long as Greenfield is not ours.
+    for (const id of ['shore.1', 'shore.9'] as const) w.nodes[id].phase = 'front'; expect(frontRuns(FRONT_PLAN, w)).toBe(`The front runs at ${name('shore.0')}, ${name('shore.1')} and ${name('shore.9')}.`); w.nodes['shore.2'].phase = 'front';
+    expect(frontRuns(FRONT_PLAN, w)).toBe(`The front runs at ${name('shore.2')} and ${name('shore.9')}.`);
   });
 });
 describe('what is called out when the head of a place falls', () => {
