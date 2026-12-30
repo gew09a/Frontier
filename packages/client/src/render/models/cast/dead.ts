@@ -27,7 +27,7 @@ const wisp = role('grave_wisp', 2.3, { bone: 'jaw', at: [0, -0.2, 0.12] }, GREEN
 const lich = role('lich', 3, { bone: 'gripR', at: [0, 0.45, 0] }, '#cdefff', 0.7);
 const wyvern = role('wyvern', 2.75, { bone: 'jaw', at: [0, -0.02, 0.5] }, '#f2f0c8', 0.35);
 const elder = role('elder_drake', 2.95, { bone: 'jaw', at: [0, 0, 0.66] }, '#ffe2c4', 0.4);
-const shroud = as(mummy, { height: 1.96, rim: WET, tint: ['#4f7a64', 0.5], light: '#b6f58a' });
+const shroud = as(mummy, { height: 1.96, rim: WET, tint: ['#4f7a64', 0.34], light: '#b6f58a' });
 /** What the Empire of the Vhar has bled, bound and sewn together. */
 const BLOOD = '#ffc4ae';
 const celebrant = role('goat_celebrant', 2.45, { bone: 'head', at: [0, -0.1, 0.3] }, BLOOD, 0.45);
