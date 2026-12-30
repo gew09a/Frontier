@@ -35,11 +35,11 @@ function herd(line: readonly P3[], n: number, wide: number, seed: number, high: 
 /** Within how much of a line one is: 1 on it, 0 further off than `wide`. */
 const near = (line: readonly P3[], wide: number) => { const pts = new THREE.CatmullRomCurve3(line.map((p) => new THREE.Vector3(...p))).getSpacedPoints(60); return (x: number, z: number): number => { let d = 1e9; for (const p of pts) d = Math.min(d, Math.hypot(p.x - x, p.z - z)); return smooth(wide, wide * 0.55, d); }; };
 const dust = (l: readonly Who[], seed: number, tint: string, o = 0.3): Puff[] => { const r = dice(seed); return l.flatMap((w) => Array.from({ length: 3 }, (_, i): Puff => ({ at: [w.at[0] - Math.sin(w.yaw ?? 0) * (2 + i * 3.4) + r() - 0.5, w.at[1] + 0.5 + i * 0.5, w.at[2] - Math.cos(w.yaw ?? 0) * (2 + i * 3.4) + r() - 0.5], w: 1.9 + i * 1.5, h: 1.2 + i * 0.9, o: o * (1 - i / 4), c: tint }))); };
-const DAY = { haze: '#cdd9e6', mid: '#9cc3e2', high: '#1f64b4', cloud: '#ffffff', under: '#a3afc4', sun: '#fff0c6', sky: '#c8dbf4', soil: '#a287a0', sunI: 8.2, hemiI: 2.8, cover: 0.5, sight: 5200, mist: 0, mistTop: 20, keep: 1, tint: '#ffffff', motes: 0, beams: 0, rain: 0, wind: 1.6, gold: 0.4, aurora: 0 };
+const DAY = { haze: '#c4b4ae', mid: '#7f8ea6', high: '#33496c', cloud: '#e8d8c8', under: '#4c4c60', sun: '#ffd596', sky: '#a8b8d4', soil: '#86707c', sunI: 11, hemiI: 2.2, cover: 0.86, sight: 5200, mist: 0, mistTop: 20, keep: 1, tint: '#ffffff', motes: 0, beams: 0, rain: 0, wind: 1.6, gold: 0.4, aurora: 0 };
 
 const LINE: P3[] = [[-150, 0, 330], [-78, 0, 210], [-46, 0, 130], [-26, 0, 78], [4, 0, 44], [44, 0, 30], [78, 0, 30]];
 function hero(): Concept {
-  const t0 = 0.315, yaw = 8, units: Unit[] = [], seats: [number, number, number][] = [[56, 176, 62], [-128, 262, 66], [-14, 430, 74], [330, 700, 74], [-430, 720, 80]];
+  const t0 = 0.275, yaw = 16, units: Unit[] = [], seats: [number, number, number][] = [[56, 176, 62], [-128, 262, 66], [-14, 430, 74], [330, 700, 74], [-430, 720, 80]];
   const high = (x: number, z: number): number => { let y = ridge(x, z); for (const [a, b, r] of seats) { const d = Math.hypot(x - a, z - b) / r; if (d < 1.4) y = mix(y, ridge(a, b) + 5 - 5 * d * d, smooth(1.4, 0.5, d)); } return y; };
   return { land: { x: 5000, z: 4950, yaw, y: 0 }, sight: 14000, shade: 330, shadeAt: { x: 0, y: 20, z: 190 }, unit: 4, clouds: 0.85, mood: DAY, units,
     build: () => {
@@ -59,8 +59,8 @@ function hero(): Concept {
 }
 /** Highmoor: fourteen houses in the shelter of an arm. */
 function two(): Concept {
-  const t0 = 0.712, yaw = 236, units: Unit[] = [], G: P3 = [-6, 9, 150], S = 1.34, road = (z: number): number => -16 - 10 * Math.sin(z / 34) - 0.10 * z, high = (x: number, z: number): number => mix(12, ridge(x, z), smooth(90, 240, Math.hypot(x + 20, z - 90))) + 0.9 * fbm(x / 24, 1, z / 24, 3) + 3 * smooth(100, 135, z) - 2.4 * smooth(22, 0, Math.abs(x + 40)) * smooth(30, 0, z);
-  return { land: { x: -4900, z: -4700, yaw, y: 0 }, sight: 12000, shade: 190, shadeAt: { x: -10, y: 20, z: 105 }, unit: 3, clouds: 0.3, mood: { ...DAY, haze: '#f0d9c8', mid: '#c3c3da', high: '#5b7fb8', cloud: '#ffeeda', under: '#b2a4b4', sun: '#ffcf8c', sky: '#d6dcf4', soil: '#b08c92', sunI: 6.6, hemiI: 3.7, cover: 0.42, gold: 0.7 }, units,
+  const t0 = 0.765, yaw = 236, units: Unit[] = [], G: P3 = [-6, 9, 150], S = 1.34, road = (z: number): number => -16 - 10 * Math.sin(z / 34) - 0.10 * z, high = (x: number, z: number): number => mix(12, ridge(x, z), smooth(90, 240, Math.hypot(x + 20, z - 90))) + 0.9 * fbm(x / 24, 1, z / 24, 3) + 3 * smooth(100, 135, z) - 2.4 * smooth(22, 0, Math.abs(x + 40)) * smooth(30, 0, z);
+  return { land: { x: -4900, z: -4700, yaw, y: 0 }, sight: 12000, shade: 190, shadeAt: { x: -10, y: 20, z: 105 }, unit: 3, clouds: 0.3, mood: { ...DAY, haze: '#c89c84', mid: '#8a7c90', high: '#33405f', cloud: '#e8b890', under: '#54485a', sun: '#ffb468', sky: '#aab0d0', soil: '#8a6a70', sunI: 8.5, hemiI: 2.4, cover: 0.72, gold: 0.7 }, units,
     build: () => {
       const w = (x: number, z: number): number => smooth(3.4, 2.0, Math.abs(x - road(z))) * smooth(118, 106, z), out: THREE.Object3D[] = [country(high, moor({ path: w }), { near: 1.0, far: 7000, wide: 66, rings: 460, rays: 400, tex: 2 })], r = dice(6), lights: Shine[] = [];
       const q = sitter('guarding', 5, G, Math.PI, S, { step: 0.62 }, 18); out.push(...q.objects); const far = sitter('sitting', 8, [250, ridge(250, 560), 560], 2.7, 0.9, { step: 1.3 }); out.push(far.objects[0]!);
