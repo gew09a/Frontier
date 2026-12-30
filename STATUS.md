@@ -3,6 +3,7 @@
 - **A wood under the mountains.** Round the portal firs, heath and clearings; on the Long Grass groves. Only what grows was changed (`scripts/worldgen/farshore.py`, `GROWS`), no height and no place.
 - **Four grounds no war is fought over** (`shared/src/frontline/haunts`), full of theirs or of the dead, one by one: the Felling, the Scratchings, the Low Graves, the Kennels, with thirteen quests. A further ground is a row there and quests in `tales/<land>/haunts.ts`; `tests/bots/frontHaunts.ts` says what each of them costs.
 - **Quests that are no errands**: kill so many, things off them, somebody with a name. The third page of the first evening leads there.
+- **A new look for the whole HUD** (`packages/client/src/ui/css/glass.css`, loaded last): dark glass, hairlines, one accent, the letters of Inter (licence beside them). Abilities, gear and goods keep their painted pictures. Crafting has a button of its own among those on the right (K).
 - **A bench at one's own camp**, as good as the one at the portal. The crafting window opens anywhere with K.
 
 # STATUS

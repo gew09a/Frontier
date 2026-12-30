@@ -9,16 +9,16 @@ import { tipText, tipTitle } from '../parts/tooltip.ts';
 import type { HudId } from '../../input/bindings.ts';
 
 /** Buttons in the corner, for people who have not learnt the keys yet. */
-export function createMenu(ui: Ui, openMap: () => void, openTown: () => void): Part {
+export function createMenu(ui: Ui, openMap: () => void, openTown: () => void, openCraft: () => void): Part {
   const el = div('menu', ui.layers.dock);
-  const add = (id: string, glyph: string, name: string, key: HudId | null, what: string | (() => string), family: 'gl' | 'mk' | 'fd' = 'gl') => {
+  const add = (id: string, glyph: string, name: string, key: HudId | null, what: string | (() => string), family: 'gl' | 'mk' | 'fd' | 'sv' = 'gl') => {
     const b = h('button', 'menu__b', el, { type: 'button', tabindex: '-1', 'aria-label': name });
     keepFocusOut(b);
     div(`menu__art ${iconClass(family, glyph)}`, b);
     const cap = textOf(div('keycap menu__key', b));
     // Esc is the one that stays what it is.
     ui.onKeys(() => cap(key ? ui.key(key) : 'Esc'));
-    b.addEventListener('click', () => { if (id === 'map') openMap(); else if (id === 'town') openTown(); else ui.windows.toggle(id); });
+    b.addEventListener('click', () => { if (id === 'map') openMap(); else if (id === 'town') openTown(); else if (id === 'craft') openCraft(); else ui.windows.toggle(id); });
     ui.tips.attach(b, (into) => { tipTitle(into, name); tipText(into, typeof what === 'string' ? what : what()); return true; }, 'left');
     return b;
   };
@@ -31,6 +31,7 @@ export function createMenu(ui: Ui, openMap: () => void, openTown: () => void): P
   add('log', 'log', 'Quests', 'log', 'Everything you have promised, and what it was about');
   add('character', 'person', 'Character', 'character', 'Your gear and stats');
   add('bag', 'bag', 'Bag', 'bag', 'What you carry, and what is in your purse');
+  add('craft', 'weapons', 'Crafting', 'stores', 'What you can make, what it takes, and how much of that you have. It opens anywhere; making it takes a bench', 'sv');
   const book = add('spellbook', 'book', 'Abilities', 'spellbook', () => (lessons > 0 ? `All you can do. Your trainer has something new for you` : 'All you can do, and what is still to come'));
   const tree = add('talents', 'talents', 'Talents', 'talents', () => (points > 0 ? `${points} ${points === 1 ? 'point' : 'points'} to spend` : 'What you have made of yourself'));
   const friends = add('friends', 'friends', 'Friends', 'friends', () => (asks > 0 ? `${asks === 1 ? 'Somebody' : `${asks} people`} would like to be your friend` : 'Who of them is here, and who else is playing'));
