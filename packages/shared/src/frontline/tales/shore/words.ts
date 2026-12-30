@@ -30,7 +30,7 @@ export const WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
       name: 'Settlers for Northwatch',
       text: 'We need people at Northwatch before the Vhar come back. Two wagons are waiting at the portal.\n\nHelp load them, then escort them up the north road.',
       wait: 'The wagons are in the yard at Portal Camp. Stay close to them on the road.',
-      done: 'We made it. I\'m Marn Askew, and I\'ll be running this place. Thank you for bringing us here.',
+      done: 'Thank you for bringing us here. I\'m Marn Askew, and I\'m in charge of the fort now.',
     },
     build: {
       name: 'Wood for Northwatch',
@@ -62,7 +62,7 @@ export const WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
       name: 'Settlers for Greenfield',
       text: 'We want to send people to Greenfield so the fields don\'t go to waste. The wagons are being loaded now.\n\nHelp load them, then escort them along the east road.',
       wait: 'The wagons are in the yard. Stay with them until they reach Greenfield.',
-      done: 'So this is Greenfield. I\'m Nessa Coyle. I\'ll be in charge here, and I also tan hides.',
+      done: 'Thank you for the escort. I\'m Nessa Coyle, and I\'m in charge of the village now.',
     },
     build: {
       name: 'Wood for Greenfield',
@@ -100,7 +100,7 @@ export const WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
       name: 'Smiths for Northwood Mill',
       text: 'Our smiths can use the forges at Northwood Mill, but they need their tools there.\n\nHelp load the wagons, then escort them to the mill.',
       wait: 'The wagons are in the yard. They are heavy, so they move slowly.',
-      done: 'These are good forges. I\'m Gudrun Pell. I\'ll have them running by tomorrow.',
+      done: 'I\'m Gudrun Pell, the new smith here. I\'ll have the forges running by tomorrow.',
     },
     build: {
       name: 'Wood for the Mill',
@@ -138,7 +138,7 @@ export const WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
       name: 'Workers for the Quarry',
       text: 'We have stonecutters and carpenters who can work at Stonehill Quarry, but the road is dangerous.\n\nHelp load the wagons, then escort them there.',
       wait: 'The wagons are in the yard. Stay with them on the road.',
-      done: 'That\'s a good quarry. I\'m Wat Hollin. We\'ll start cutting as soon as the tents are up.',
+      done: 'I\'m Wat Hollin, the foreman. We\'ll start cutting as soon as the tents are up.',
     },
     build: {
       name: 'Wood for the Quarry',
@@ -214,7 +214,7 @@ export const WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
       name: 'Miners for Highridge',
       text: 'Our miners are ready to leave for Highridge Mine. They have a lot of tools and need protection.\n\nHelp load the wagons, then escort them into the hills.',
       wait: 'The wagons are in the yard. Stay with them on the road.',
-      done: 'That was a long climb. I\'m Alder Garth. We\'ll have the mine working again soon.',
+      done: 'I\'m Alder Garth, the foreman. We\'ll have the mine working again soon.',
     },
     build: {
       name: 'Wood for Highridge Mine',
@@ -252,7 +252,7 @@ export const WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
       name: 'Settlers for Eastbrook',
       text: 'The people of Eastbrook need food and blankets, and we need the village as a base in the east.\n\nHelp load the wagons, then escort them there.',
       wait: 'The wagons are in the yard. It\'s safer to travel by day.',
-      done: 'What a pretty village. I\'m Lotte Hythe. Thank you for bringing us here safely.',
+      done: 'Thank you for bringing us here safely. I\'m Lotte Hythe, and I\'m in charge of the village now.',
     },
     build: {
       name: 'Wood for Eastbrook',
@@ -264,7 +264,7 @@ export const WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
       name: 'Lights in the Old Camps',
       text: 'At night we see lights in the old Vhar camps, but no soldiers have been there for days.\n\nFind out what it is and kill eight of them.',
       wait: 'The old camps are around the village.',
-      done: 'So it was only wild animals and undead. That\'s bad enough. Thank you.',
+      done: 'Thank you. The people here can sleep again.',
     },
   },
   [SEAT]: {

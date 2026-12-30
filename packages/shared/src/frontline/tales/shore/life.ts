@@ -14,7 +14,7 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
     name: 'Noise from the Horns', giver: 'shore:dob', open: OURS, keep: OURS, deeds: 50, goods: { potion: 2, stew: 2 },
     text: 'There are giant horns on the cliff above the fort, left over from some huge beast. Last night a strange noise came out of one of them.\n\nGo up and take a look inside.',
     wait: 'The horns are on the cliff above the fort.',
-    done: 'It was only a gull\'s nest? That\'s a relief. We can go on working up there.',
+    done: 'It was only a gull\'s nest? Then we can go on working up there.',
     goals: [{ t: 'explore', area: place(STAIR, '_mark'), r: 14, label: 'Search the giant horns' }],
   }),
   quest(STAIR, 'eggs', {
@@ -131,7 +131,7 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
     name: 'The Standing Stones', giver: 'shore:enoch', open: OURS, keep: OURS, deeds: 80, goods: { potion: 3 },
     text: 'There is a strange noise coming from the standing stones near the mine. The miners are worried about it.\n\nGo there and find out what it is.',
     wait: 'The standing stones are near the mine.',
-    done: 'Just the wind in a crack? I\'ll tell the miners. Thank you.',
+    done: 'It was just the wind? Thank you, I\'ll tell the miners.',
     goals: [{ t: 'explore', area: place(WINDGATE, '_mark'), r: 14, label: 'Search the standing stones' }],
   }),
   quest(WINDGATE, 'blown_in', {
@@ -146,7 +146,7 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
     name: 'The Strange Light', giver: 'shore:steward7', open: OURS, keep: OURS, deeds: 80, goods: { stew: 4 },
     text: 'The light near the village burns every night, but nobody lights it. I think it is some kind of magic.\n\nGo up to it and tell me what you see.',
     wait: 'You can see the light from the village.',
-    done: 'So nobody was there. It must be an old spell. I\'ll write that down.',
+    done: 'Then it must be an old spell. I\'ll write that down.',
     goals: [{ t: 'explore', area: place(LANTERN, '_mark'), r: 14, label: 'Examine the light' }],
   }),
   quest(LANTERN, 'dug_up', {
@@ -161,7 +161,7 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
     name: 'The Stone Throne', giver: 'shore:steward8', open: OURS, keep: OURS, deeds: 90, goods: { stew: 4 },
     text: 'One of my workers saw somebody near the warlord\'s stone throne last night. It could be a Vhar spy.\n\nGo there and look around.',
     wait: 'The stone throne is inside the fortress.',
-    done: 'Nobody there? Then he has left already. I\'ll put a guard on it tonight.',
+    done: 'Then he has left already. I\'ll put a guard on it tonight.',
     goals: [{ t: 'explore', area: place(SEAT, '_mark'), r: 14, label: 'Search the stone throne' }],
   }),
   quest(SEAT, 'under_it', {
@@ -176,7 +176,7 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
     name: 'Looking for Ilse', giver: 'front:widower', ender: 'shore:sparr', after: ['first'], open: OURS, aside: true, deeds: 30,
     text: 'My wife Ilse went through the portal before me, and I can\'t find her in the camp. Somebody told me she went north.\n\nPlease ask for her at Northwatch.',
     wait: 'Talk to Mary Sparr at Northwatch.',
-    done: 'Ilse Harbin? Yes, she was here. She left with the first wagon to Greenfield.',
+    done: 'Yes, Ilse Harbin was here. She left with the first wagon to Greenfield.',
     goals: [{ t: 'talk', label: 'Ask Mary Sparr at Northwatch' }],
   }),
   quest(MEADOW, 'asked_names', {
@@ -190,14 +190,14 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
     name: 'Ilse at Longbridge', giver: 'shore:amery', ender: 'shore:ilse', after: ['asked_names'], open: OURS, aside: true, deeds: 40,
     text: 'Ilse Harbin said she wanted to settle at Longbridge. The village is safe now, so you should find her there.\n\nTell her that her husband is alive.',
     wait: 'Look for Ilse Harbin at Longbridge.',
-    done: 'He\'s alive? Thank you! I have been so worried about him.',
+    done: 'He\'s alive? I have been so worried about him.',
     goals: [{ t: 'talk', label: 'Find Ilse Harbin at Longbridge' }],
   }),
   quest(THRESHOLD, 'goat', {
     name: 'Good News for Harbin', giver: 'shore:ilse', ender: 'front:widower', after: ['kept_place'], open: OURS, aside: true, deeds: 60, goods: { stew: 5, potion: 3 },
     text: 'I have a house for us here at Longbridge. Please tell my husband to come as soon as he can.',
     wait: 'Old Harbin is at Portal Camp, next to the portal.',
-    done: 'You found her! Thank you. I\'ll leave with the next wagon.',
+    done: 'You found her! I\'ll leave with the next wagon.',
     goals: [{ t: 'talk', label: 'Talk to Old Harbin at Portal Camp' }],
   }),
 ];

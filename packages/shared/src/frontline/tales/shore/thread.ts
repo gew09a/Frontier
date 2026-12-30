@@ -15,14 +15,14 @@ export const thread = ({ quest }: Pen): readonly TaleDef[] => [
     name: 'Report to the Captain', giver: 'shore:marn', ender: 'front:captain', after: ['wagon_1'], open: OURS, leads: true, deeds: 30,
     text: 'Now that Northwatch is ours, the captain needs to know. He is planning the next attack.\n\nGo to Portal Camp and report to Captain Merrow.',
     wait: 'Captain Merrow is at Portal Camp, near the banner.',
-    done: 'Northwatch is ours? That is the first good news since we came here. Now we can plan the next step.',
+    done: 'That is the first good news since we came here. Now we can plan the next step.',
     goals: [{ t: 'talk', label: 'Report to Captain Merrow' }],
   }),
   quest(MEADOW, 'three_smokes', {
     name: 'Choose the Next Target', giver: 'shore:wil', ender: 'front:captain', after: ['counted'], open: OURS, theirs: MIDDLE, leads: true, group: 10, deeds: 150, goods: { potion: 4, stew: 4 },
     text: 'We are strong enough to attack one of the larger places now. We need iron from Northwood Mill, stone from Stonehill Quarry and grain from Longbridge.\n\nChoose one of them and take it.',
     wait: 'Take Northwood Mill, Stonehill Quarry or Longbridge. A scout is waiting near each of them.',
-    done: 'Well done. That gives us what we need to go on. The other two are still in Vhar hands.',
+    done: 'Well done. The other two are still in Vhar hands.',
     ends: {
       iron: { done: 'With Northwood Mill we can make our own weapons and armor. The other two places are still in Vhar hands.' },
       timber: { done: 'With Stonehill Quarry we can build real walls. The other two places are still in Vhar hands.' },
@@ -45,7 +45,7 @@ export const thread = ({ quest }: Pen): readonly TaleDef[] => [
     name: 'The Fall of Eastgate', giver: 'front:captain', after: ['counted', 'two_gates'], open: UNTIL_OURS, ours: GATES, least: 2, leads: true, group: 20, deeds: 300, goods: { potion: 6, stew: 6 },
     text: 'Eastgate is the last Vhar stronghold on the Saltmouth Coast. Their warlord commands everything from there.\n\nGather a raid of twenty, storm the fortress and kill him.',
     wait: 'Destroy the camps outside, break through the gate, take the three streets and kill the warlord.',
-    done: 'The warlord is dead and the coast is ours. I never thought we would get this far.\n\nOrla Ashdown at Eastgate has something to show you. Go and talk to her.',
+    done: 'The warlord is dead, and the coast is ours.\n\nOrla Ashdown at Eastgate wants to talk to you about it.',
     goals: [war('ours', SEAT, 'Take Eastgate')],
   }),
 ];

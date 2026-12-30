@@ -9,33 +9,33 @@ export const NOTICES: Readonly<Record<Work, readonly Notice[]>> = {
   ],
   picket: [
     { name: 'Clear the Checkpoint', text: 'The Vhar have a checkpoint on a road to {place}. It protects their supply wagons.\n\nGet behind their line and clear it. This is a job for one to three people.', wait: 'The checkpoint is beside the road, behind the Vhar line.', done: 'Their wagons have no protection there now.' },
-    { name: 'Behind Enemy Lines', text: 'We need somebody to slip past the Vhar line and clear a checkpoint on a road to {place}.\n\nGo alone or in a small group, so they don\'t notice you.', wait: 'Go around the line, or through the gate when it opens for a wagon.', done: 'Good to see you back.' },
+    { name: 'Checkpoint near {place}', text: 'We need somebody to slip past the Vhar line and clear a checkpoint on a road to {place}.\n\nGo alone or in a small group, so they don\'t notice you.', wait: 'Go around the line, or through the gate when it opens for a wagon.', done: 'Good to see you back.' },
   ],
   breach: [
-    { name: 'Break the Line', text: 'The Vhar line at {place} is closed again, and our wagons can\'t get through.\n\nGather a group of five and break through the gate.', wait: 'Attack the gate where the road goes through the line.', done: 'The road is open again.' },
+    { name: 'The Line at {place}', text: 'The Vhar line at {place} is closed again, and our wagons can\'t get through.\n\nGather a group of five and break through the gate.', wait: 'Attack the gate where the road goes through the line.', done: 'The road is open again.' },
     { name: 'Open the Road', text: 'The Vhar have repaired their line at {place}. We have to open the road again.\n\nGather a group of five and defeat the guards at the gate.', wait: 'If the watch fire is lit, more Vhar will come to help.', done: 'Well done. Our wagons are already on their way.' },
   ],
   bring: [
     { name: 'Siege Camp Supplies', text: 'Our siege camp at {place} is running out of materials.\n\nBring iron, wood, hides or meat to its stores.', wait: 'The siege camp is beside the road, on our side of {place}.', done: 'The builders can continue.' },
-    { name: 'Materials Needed', text: 'The builders at our siege camp near {place} can\'t continue without materials.\n\nBring them iron, wood, hides or meat.', wait: 'Hand the materials in at the stores of the siege camp.', done: 'Thank you, that is what they needed.' },
+    { name: 'Materials for the Siege Camp', text: 'The builders at our siege camp near {place} can\'t continue without materials.\n\nBring them iron, wood, hides or meat.', wait: 'Hand the materials in at the stores of the siege camp.', done: 'Thank you, that is what they needed.' },
   ],
   fire: [
-    { name: 'Destroy a Camp', text: 'The Vhar camps around {place} send patrols against our roads every day.\n\nPick one of the camps and destroy it.', wait: 'Any of the camps around {place} will do.', done: 'That is one camp less to worry about.' },
+    { name: 'Camps at {place}', text: 'The Vhar camps around {place} send patrols against our roads every day.\n\nPick one of the camps and destroy it.', wait: 'Any of the camps around {place} will do.', done: 'That is one camp less to worry about.' },
     { name: 'Attack at {place}', text: 'We want to keep the Vhar at {place} busy so they can\'t prepare an attack.\n\nDestroy one of their camps.', wait: 'The camps are around {place}. Kill everybody in one of them.', done: 'They will need time to recover from that.' },
   ],
   load: [
-    { name: 'Load the Wagons', text: 'The wagons for {place} are here in the yard, and we don\'t have enough people to load them.\n\nLend us a hand.', wait: 'The wagons are in the yard.', done: 'Thank you. The wagons can leave sooner now.' },
-    { name: 'Help in the Yard', text: 'Our settlers are waiting to leave for {place}, but the wagons aren\'t loaded yet.\n\nGo to the yard and help load them.', wait: 'The crates are next to the wagons in the yard.', done: 'All of the wagons are loaded now.' },
+    { name: 'Wagons for {place}', text: 'The wagons for {place} are here in the yard, and we don\'t have enough people to load them.\n\nLend us a hand.', wait: 'The wagons are in the yard.', done: 'Thank you. The wagons can leave sooner now.' },
+    { name: 'Load the Wagons', text: 'Our settlers are waiting to leave for {place}, but the wagons aren\'t loaded yet.\n\nGo to the yard and help load them.', wait: 'The crates are next to the wagons in the yard.', done: 'All of the wagons are loaded now.' },
   ],
   walk: [
     { name: 'Escort a Wagon', text: 'Our supply wagons are often attacked on the road.\n\nStay with one of them until it reaches its destination.', wait: 'Any of our supply wagons will do. They leave from the yards of our towns.', done: 'The wagon arrived safely.' },
     { name: 'Guard the Supplies', text: 'The Vhar have robbed several of our wagons, and the drivers are afraid to go without protection.\n\nEscort one of them to its destination.', wait: 'Stay close to the wagon until it arrives.', done: 'The driver spoke well of you.' },
   ],
   raid: [
-    { name: 'Raiders on the Road', text: 'A Vhar warband is on the road and heading for {place}.\n\nStop it before it gets here.', wait: 'Look for the warband on the road to {place}.', done: 'You kept us safe today.' },
+    { name: 'Raiders near {place}', text: 'A Vhar warband is on the road and heading for {place}.\n\nStop it before it gets here.', wait: 'Look for the warband on the road to {place}.', done: 'You kept us safe today.' },
   ],
   column: [
-    { name: 'Stop the Column', text: 'Vhar soldiers are marching to {place} to strengthen the garrison.\n\nGather a group and stop them before they arrive.', wait: 'The soldiers are on the road to {place}.', done: 'The garrison will get no help from them.' },
+    { name: 'Soldiers for {place}', text: 'Vhar soldiers are marching to {place} to strengthen the garrison.\n\nGather a group and stop them before they arrive.', wait: 'The soldiers are on the road to {place}.', done: 'The garrison will get no help from them.' },
     { name: 'No Help for {place}', text: 'The Vhar at {place} have asked for more soldiers, and they are already on the way.\n\nGather a group and attack them on the road.', wait: 'Look for the soldiers on the Vhar side of {place}.', done: 'That makes our next attack a lot easier.' },
   ],
   stuff: [

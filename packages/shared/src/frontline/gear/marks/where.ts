@@ -43,7 +43,7 @@ export function whereRare(r: RareDef, land?: string): string {
     case 'old': return `Dropped by ${who}. It roams ${list(OLD_ONES.filter((o) => o.has === r.id).map((o) => (REGIONS[o.in as keyof typeof REGIONS]?.name ?? 'an unknown region').replace(/^The /, 'the ')))} and moves every hour`;
     case 'foe': return `${who}: ${r.from.met}`;
     case 'hall': return `${who}: can drop when the hall is cleared. The chance is higher in a group of five`;
-    case 'cache': return `${who}: once a week`;
+    case 'cache': return `${who}: can be opened once a week`;
     case 'captain': return `Dropped by Vhar captains: ${who || 'none that you know of'}`;
   }
 }

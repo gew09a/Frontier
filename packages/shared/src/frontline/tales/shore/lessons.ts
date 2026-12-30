@@ -53,14 +53,14 @@ const SAID: Readonly<Record<string, Words>> = {
     name: 'Training: Split Plate',
     text: 'Every armor has a weak spot, even the heavy mail of the Vhar. I can show you where to hit it.\n\nBring me iron and fight some of their armored soldiers.',
     wait: 'Vhar brutes, shieldbearers and warcallers wear heavy mail.',
-    done: 'This is good iron. Look here, where the plates meet. Hit the same spot again and again until it breaks.',
+    done: 'This is good iron. Look for the place where two plates meet and hit it until it breaks.',
   },
   // ── For whoever makes it hot or cold ──
   ember_brand: {
     name: 'Training: Ember Brand',
     text: 'I work with fire every night, and I can teach you to set an enemy on fire from a distance.\n\nBring me flax for my lamps, and hunt different kinds of beasts to practice on.',
     wait: 'Flax grows on open ground. Each beast has to be a different kind.',
-    done: 'Good flax. Now don\'t throw the fire at him. Hold it on him until he burns by himself.',
+    done: 'Good flax. Now hold the fire on your enemy until he burns by himself.',
   },
   hush: {
     name: 'Training: Hush',
@@ -97,7 +97,7 @@ const SAID: Readonly<Record<string, Words>> = {
     name: 'Training: Volley',
     text: 'You\'re good against one enemy, but the Vhar never come alone. I can teach you to hit all of them at once.\n\nBring me fir wood for arrows and hunt different kinds of beasts.',
     wait: 'There is fir in the forest around Portal Camp. Each beast has to be a different kind.',
-    done: 'These will make good arrows. Don\'t aim at one of them. Shoot high and let the arrows come down on all of them.',
+    done: 'These will make good arrows. Shoot high and let them come down on the whole group.',
   },
   rattling_shot: {
     name: 'Training: Rattling Shot',
@@ -109,7 +109,7 @@ const SAID: Readonly<Record<string, Words>> = {
     name: 'Training: Field Dressing',
     text: 'Many soldiers bleed to death because nobody taught them how to bandage a wound. I\'ll teach you.\n\nFirst kill some of the old beasts out there. They cause the worst wounds I see.',
     wait: 'There is one old beast in each part of the country. They move around.',
-    done: 'Good, that will save some lives. Now hold this end and wrap it tight. You can do it while you walk.',
+    done: 'Good, that will save some lives. Now wrap the bandage tight, and keep moving while you do it.',
   },
 };
 

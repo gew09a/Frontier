@@ -52,7 +52,7 @@ export const FIVE_WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
       name: 'Scout Saltmouth',
       text: 'Saltmouth is the port at the mouth of the river, south of here. The Vhar bring in supplies there by ship.\n\nCass Merriday is watching the town. Find her.',
       wait: 'Follow the south road along the coast. Cass is just before Saltmouth.',
-      done: 'I\'m glad you found me. The town is badly guarded on this side. They never expected an attack from land.',
+      done: 'The town is badly guarded on this side. They never expected an attack from land.',
     },
     picket: {
       name: 'Checkpoint on the South Road',
@@ -76,7 +76,7 @@ export const FIVE_WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
       name: 'Settlers for Saltmouth',
       text: 'We are sending fishermen and salt workers to Saltmouth. They need protection on the road.\n\nHelp load the wagons, then escort them along the coast.',
       wait: 'The wagons are in the yard. Stay with them on the south road.',
-      done: 'The sea air is good for me. I\'m Jory Wick. We\'ll have fresh fish for the camp by tomorrow.',
+      done: 'I\'m Jory Wick, and I\'m in charge here now. We\'ll send fresh fish to the camp by tomorrow.',
     },
     build: {
       name: 'Wood for Saltmouth',
@@ -114,7 +114,7 @@ export const FIVE_WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
       name: 'Tanners for Southwood',
       text: 'Our tanners want to use the pits at Southwood Camp. We need the leather for armor.\n\nHelp load the wagons, then escort them into the forest.',
       wait: 'The wagons are in the yard. Stay with them on the road.',
-      done: 'The pits are in good condition. I\'m Hesper Coyle. We can start working right away.',
+      done: 'I\'m Hesper Coyle, the head tanner. The pits are in good condition, so we can start right away.',
     },
     build: {
       name: 'Wood for Southwood Camp',
@@ -134,7 +134,7 @@ export const FIVE_WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
       name: 'Scout the War Camp',
       text: 'The main Vhar army in this region is gathering at their war camp in the east. We need to know how strong it is.\n\nRill Hathaway is watching it. Find her.',
       wait: 'Follow the road east. Rill is hiding just before the war camp.',
-      done: 'Look at all those tents. If they march west, we can\'t stop them. We have to attack first.',
+      done: 'If this army marches west, we can\'t stop it. We have to attack first.',
     },
     camps: {
       name: 'Outside the War Camp',
@@ -161,7 +161,7 @@ export const FIVE_WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
       done: 'Good. We\'ll close the biggest gap first.',
     },
     after: {
-      name: 'The Dead of the War Camp',
+      name: 'Undead at the War Camp',
       text: 'Many soldiers died here, and some of them have risen from their graves. Wolves have come for the rest.\n\nKill eight of them.',
       wait: 'Look in the old camps around us.',
       done: 'It\'s quiet at night now. Thank you.',
@@ -190,7 +190,7 @@ export const FIVE_WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
       name: 'Settlers for Southford',
       text: 'We are sending farmers to Southford with tools and seed.\n\nHelp load the wagons, then escort them there.',
       wait: 'The wagons are in the yard. It\'s a long way, so stay close to them.',
-      done: 'This is good soil. I\'m Lorne. We\'ll have something to send back to you before long.',
+      done: 'I\'m Lorne Hatch. This is good soil, and we\'ll send you a part of the harvest.',
     },
     build: {
       name: 'Wood for Southford',
@@ -228,7 +228,7 @@ export const FIVE_WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
       name: 'Settlers for Riverwatch',
       text: 'Riverwatch needs a garrison and supplies before the Vhar come back.\n\nHelp load the wagons, then escort them up the valley.',
       wait: 'The wagons are in the yard. Stay with them on the road.',
-      done: 'It\'s loud here, but the view is beautiful. I\'m Martha Quill. I\'ll be in charge.',
+      done: 'Thank you for the escort. I\'m Martha Quill, and I\'m in charge of the fort now.',
     },
     build: {
       name: 'Wood for Riverwatch',

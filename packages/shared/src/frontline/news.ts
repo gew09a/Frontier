@@ -92,7 +92,7 @@ export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?:
     case 'manned': return { text: n.ready >= 3 ? `The Vhar at ${name(n.node)} are ready for a siege.` : `Vhar soldiers have arrived at ${name(n.node)}.`, loud: 'near', bad: true, place: n.node };
     case 'won': { const next = aheadOf(plan, n.land).map((l) => l.name); return { text: `${landDef(plan, n.land).name} is ours.${next.length ? ` The road to ${next.join(' and ')} is open.` : ''}`, loud: 'all' }; }
     // That the war has come into a new one everybody has heard already, when the one before it fell.
-    case 'land': return n.mode === 'far' || n.was === 'far' ? null : n.mode === 'rest' ? { text: `There are no Vhar left in ${landDef(plan, n.land).name}.`, loud: 'land' } : { text: `The Vhar have returned to ${landDef(plan, n.land).name}.`, loud: 'all', bad: true };
+    case 'land': return n.mode === 'far' || n.was === 'far' ? null : n.mode === 'rest' ? { text: `${landDef(plan, n.land).name} is at peace. There are no Vhar left nearby.`, loud: 'land' } : { text: `The Vhar have returned to ${landDef(plan, n.land).name}.`, loud: 'all', bad: true };
     case 'supplied': return null;
   }
 }

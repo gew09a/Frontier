@@ -50,7 +50,7 @@ export const BY_KIND: Readonly<Partial<Record<PlaceKind, NodeWords>>> = {
       name: 'Scout {place}',
       text: '{place} is the strongest Vhar fortress in this region. It has high walls and a large garrison.\n\nFind our scout on the road there and learn all you can about the defenses.',
       wait: 'The scout is beside the road, within sight of {place}.',
-      done: 'It is bigger than anything we have attacked so far. We\'ll have to do it one step at a time.',
+      done: 'It is bigger than anything we have attacked so far. We have to take it one step at a time.',
     },
     camps: {
       name: 'Outside the Walls',
