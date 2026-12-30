@@ -3,7 +3,7 @@
 import { readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { installLand, type Land } from '@frontier/shared';
-import { EXITS, FRONT_PLAN, HAUNTS, groundOf, groundsFor, type NodeId } from '@frontier/shared/frontline';
+import { EXITS, FRONT_PLAN, HAUNTS, groundOf, groundsFor, outside, type NodeId, type Phases } from '@frontier/shared/frontline';
 import { CONTINENT_SHEET, MOST, between, closer, fromX, fromY, keepIn, stepOf, toX, toY, wholeContinent, wholeZone, zoneShare, type Eye, type Hole } from '../src/ui/atlas/camera.ts';
 import { frontOf, smooth } from '../src/ui/atlas/ink.ts';
 import { setNames, type Tag } from '../src/ui/atlas/labels.ts';
@@ -77,6 +77,10 @@ describe('whose ground it is', () => {
   it('knows on which side of the front ours are', () => {
     const ours = new Set<NodeId>(['shore.0', 'shore.1', 'shore.2', 'shore.9']), f = frontOf(frontRuns((id) => ({ phase: ours.has(id) ? 'front' : 'enemy' })), (n) => ours.has(FRONT_PLAN.nodes[n]!.id)); expect(f.runs.length).toBeGreaterThan(0);
     let right = 0, all = 0; for (const r of f.runs) for (let i = 4; i < r.points.length - 4; i += 7) { const [ax, az] = r.points[i - 1]!, [bx, bz] = r.points[i + 1]!, l = Math.hypot(bx - ax, bz - az) || 1, id = groundOf(FRONT_PLAN, r.points[i]![0] + ((bz - az) / l) * 60 * r.ours, r.points[i]![1] - ((bx - ax) / l) * 60 * r.ours); if (!id) continue; all++; if (ours.has(id)) right++; } expect(right / all).toBeGreaterThan(0.85);
+  });
+  it('has the ground before their line on the right side on the first day, when all but the portal is theirs', () => {
+    const of: Phases = (id) => ({ phase: id === 'shore.0' ? 'front' : 'enemy' }), before = outside(FRONT_PLAN, of), f = frontOf(frontRuns(of), (n) => before(FRONT_PLAN.nodes[n]!.id)); expect(f.runs.length).toBeGreaterThan(0);
+    let right = 0, all = 0; for (const r of f.runs) for (let i = 4; i < r.points.length - 4; i += 7) { const [ax, az] = r.points[i - 1]!, [bx, bz] = r.points[i + 1]!, l = Math.hypot(bx - ax, bz - az) || 1, id = groundOf(FRONT_PLAN, r.points[i]![0] + ((bz - az) / l) * 60 * r.ours, r.points[i]![1] - ((bx - ax) / l) * 60 * r.ours); if (!id) continue; all++; if (before(id)) right++; } expect(right / all).toBeGreaterThan(0.85);
   });
   it('keeps the ends of a line where they are when it is smoothed', () => { const run = Array.from({ length: 20 }, (_, i) => [i * 10, i % 2 ? 6 : 0] as const), s = smooth(run); expect(s[0]).toEqual(run[0]); expect(s.at(-1)).toEqual(run.at(-1)); expect(Math.max(...s.slice(5, 15).map((p) => Math.abs(p[1] - 3)))).toBeLessThan(1); });
 });

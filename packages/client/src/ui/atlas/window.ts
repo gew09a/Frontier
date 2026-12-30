@@ -7,7 +7,8 @@ import { isOurs } from '../frontline/words.ts';
 import { bearing } from '../logic/compass.ts';
 import { createPartyMarks } from '../map/marks.ts';
 import { createMates } from '../map/mates.ts';
-import { FRONT_COUNTRIES, FRONT_PLAN, HAUNTS } from '@frontier/shared/frontline';
+import { FRONT_COUNTRIES, FRONT_PLAN, HAUNTS, outside, type NodeId } from '@frontier/shared/frontline';
+import type { NodeNow } from '../../contracts.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
 import { between, closer, fromX, fromY, keepIn, near, stepOf, toX, toY, wholeContinent, wholeZone, zoneShare, type Eye, type Hole, type Level, type Step } from './camera.ts';
@@ -56,7 +57,7 @@ export function createAtlas(ui: Ui, mount: HTMLElement, tracking: Tracking): Par
     const steps = [button(headline, 'atlas__crumb', 'Continent map', 'Continent', () => { go('continent'); }), button(headline, 'atlas__crumb', 'Zone map', HOME_ZONE, () => { go('zone'); })] as const;
     button(tools, 'atlas__tool', 'Zoom in', '+', () => { zoom(1.6); }); button(tools, 'atlas__tool', 'Zoom out', '−', () => { zoom(1 / 1.6); });
     button(tools, 'atlas__tool is-me', 'My position', '', () => { const me = state.me; if (me) look(me.x, me.z); }).append(div(iconClass('mk', 'arrow')));
-    key.innerHTML = '<div><span class="is-ours"></span>Ours<span class="is-theirs"></span>Vhar<i></i>Front line</div><div><b></b>Main city<b class="is-last"></b>Capital<i class="is-road"></i>Main road<em>All other zones are held by the Vhar</em></div>';
+    key.innerHTML = '<div><span class="is-ours"></span>Ours<span class="is-theirs"></span>Vhar<i></i>Vhar defense line</div><div><b></b>Main city<b class="is-last"></b>Capital<i class="is-road"></i>Main road<em>All other zones are held by the Vhar</em></div>';
     // Names of kinds of country, of the sea and, one step back, of the zones.
     const says = [
       ...made.names.map((n) => ({ el: div('atlas__area', names, FRONT_COUNTRIES.find((c) => (c.id as string) === n.id)?.name.replace(/^The /, '') ?? ''), x: n.x, z: n.z, on: 'zone' as Level, room: n.room, w: (FRONT_COUNTRIES.find((c) => (c.id as string) === n.id)?.name.length ?? 8) * 10, px: n.x, pz: n.z, there: true })),
@@ -108,11 +109,11 @@ export function createAtlas(ui: Ui, mount: HTMLElement, tracking: Tracking): Par
     const c = p.sheets.continent; if (c && !p.zones.length) for (const z of c.zones) { const el = div(`atlas__zone ${z.name === HOME_ZONE ? 'is-home' : ''}`, p.names); for (const w of z.name.length > 11 ? [z.name.slice(0, z.name.lastIndexOf(' ')), z.name.slice(z.name.lastIndexOf(' ') + 1)] : [z.name]) div('', el, w); if (z.name === HOME_ZONE) { heldBar = div('', div('atlas__held', el)); heldBy = div('atlas__heldby', el); } p.zones.push({ el, x: z.at[0] * 10, z: z.at[1] * 10, name: z.name }); }
     if (f && heldBar && heldBy) { const all = FRONT_PLAN.nodes.length, own = [...f.nodes.values()].filter(isOurs).length; heldBar.style.width = `${(own / all) * 100}%`; heldBy.textContent = `${own} of ${all} places ours`; }
     if (level !== 'zone' || !landInstalled()) return;
-    if (f && warOf !== f.nodes) { warOf = f.nodes; const own = FRONT_PLAN.nodes.map((d) => { const n = f.nodes.get(d.id); return n !== undefined && isOurs(n); }); p.sheets.tint((n) => (own[n] ? 1 : 2)); front = frontOf(frontRuns((id) => f.nodes.get(id)), (n) => own[n]!); alongFront = front.runs.flatMap((r) => every(r.points)); along = [...contRoads().flatMap((r) => every(r.points.map((q) => [q.x, q.z] as const))), ...alongFront]; inked = ''; fronts++; }
+    if (f && warOf !== f.nodes) { warOf = f.nodes; const own = FRONT_PLAN.nodes.map((d) => { const n = f.nodes.get(d.id); return n !== undefined && isOurs(n); }); p.sheets.tint((n) => (own[n] ? 1 : 2)); const of = (id: NodeId): NodeNow | undefined => f.nodes.get(id), before = outside(FRONT_PLAN, of); front = frontOf(frontRuns(of), (n) => before(FRONT_PLAN.nodes[n]!.id)); alongFront = front.runs.flatMap((r) => every(r.points)); along = [...contRoads().flatMap((r) => every(r.points.map((q) => [q.x, q.z] as const))), ...alongFront]; inked = ''; fronts++; }
     if (f) { p.board.set('places', placeSigns(ui, f, look)); p.board.set('posts', outpostSigns(f)); }
      p.board.set('wild', wildSigns(ui));
     areas = [...HAUNTS.map((q): Area => ({ x: q.x, z: q.z, r: q.r * 1.25, look: 'foes' })), ...quests(tracking).filter((t) => tracking.pinned.includes(t.id) || t === tracking.followed).sort((a) => (a === tracking.followed ? 1 : -1)).flatMap((t) => (t === tracking.followed ? t.t.goals : t.t.goals.slice(0, 1)).map((q): Area => ({ x: q.x, z: q.z, r: q.r, look: t === tracking.followed ? 'followed' : 'quest' })))];
-    const t = tracking.followed, aim = t ? tracking.aim(t) : null; p.board.set('people', peopleSigns(state, met, aim)); p.board.set('goal', t && aim && Number.isFinite(aim.x) && aim.r !== Infinity ? [{ key: 'goal', x: aim.x, z: aim.z, look: 'is-goal', icon: iconClass('mk', t.ready ? 'ready' : 'goal'), size: 27, from: 0, dx: 0, dy: -15, tip: (card) => { div('atlas__cardhead', card, t.name); } }] : []);
+    const t = tracking.followed, aim = t ? tracking.aim(t) : null; p.board.set('people', peopleSigns(state, met, aim)); p.board.set('goal', t && aim && Number.isFinite(aim.x) && aim.r !== Infinity ? [{ key: 'goal', x: aim.x, z: aim.z, look: 'is-goal', icon: iconClass('mk', t.ready ? 'ready' : 'goal'), size: 27, from: 0, dx: 0, dy: FRONT_PLAN.nodes.some((d) => Math.hypot(d.x - aim.x, d.z - aim.z) < d.r) && stepOf(eye.k, hole) < 2 ? -27 : -15, tip: (card) => { div('atlas__cardhead', card, t.name); } }] : []);
     const was = p.side.scrollTop; drawSide(ui, tracking, p.side, look); p.side.scrollTop = was; void now;
   };
   let moving = false, heldBar: HTMLElement | null = null, heldBy: HTMLElement | null = null; const houses = createHouses();
