@@ -19,13 +19,13 @@ export const OWN_CAMP = {
 } as const;
 /** Why not here; null: one may. */
 export function whyNoCamp(x: number, z: number, others: readonly { x: number; z: number }[]): string | null {
-  if (regionAt(x, z) === null) return 'There is no ground for it here.';
-  if (waterAt(x, z)) return 'Everybody would wake up wet.';
-  if (hypot(x - FRONT_PLAN.portal.x, z - FRONT_PLAN.portal.z) < OWN_CAMP.portal) return 'There are beds enough at the portal. Go further out.';
-  if (FRONT_PLAN.nodes.some((n) => hypot(n.x - x, n.z - z) < n.r + OWN_CAMP.place)) return 'Too close to a place. Somebody would come and ask.';
-  if (contRoadDistance(x, z) < OWN_CAMP.road) return 'Not on the road.';
-  if (contSlope(x, z, 3) > 0.4) return 'Too steep. One would roll out of bed.';
-  if (others.some((o) => hypot(o.x - x, o.z - z) < OWN_CAMP.other)) return 'Somebody else sleeps here already. There is room at his fire.';
+  if (regionAt(x, z) === null) return 'You can\'t set up a camp here.';
+  if (waterAt(x, z)) return 'You can\'t set up a camp in water.';
+  if (hypot(x - FRONT_PLAN.portal.x, z - FRONT_PLAN.portal.z) < OWN_CAMP.portal) return 'Too close to the Portal Camp.';
+  if (FRONT_PLAN.nodes.some((n) => hypot(n.x - x, n.z - z) < n.r + OWN_CAMP.place)) return 'Too close to a settlement.';
+  if (contRoadDistance(x, z) < OWN_CAMP.road) return 'You can\'t set up a camp on a road.';
+  if (contSlope(x, z, 3) > 0.4) return 'The ground is too steep.';
+  if (others.some((o) => hypot(o.x - x, o.z - z) < OWN_CAMP.other)) return 'Too close to another player\'s camp.';
   return null;
 }
 /** The fire a step before him, the bed behind it, its open side to the fire, and the bench beside both. */

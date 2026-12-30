@@ -6,7 +6,7 @@ import type { NodeId, SquadId, Stretch } from '@frontier/shared/frontline';
 
 /** The line and the ground behind it as somebody sees them who stands there. The world has to be named before the first module of the game is loaded. */
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
-const load = async () => ({ s: await import('@frontier/shared'), f: await import('@frontier/shared/frontline'), land: await import('../src/world/land.ts'), world: await import('../src/sim/world.ts'), tele: await import('../src/sim/teleport.ts'), part: await import('../src/world/frontline/line/part.ts'), traffic: await import('../src/world/frontline/line/traffic.ts'), ours: await import('../src/world/frontline/line/ours.ts'), hunt: await import('../src/world/frontline/line/hunt.ts'), state: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), coming: await import('../src/world/frontline/line/coming.ts'), death: await import('../src/sim/combat/death.ts') });
+const load = async () => ({ s: await import('@frontier/shared'), f: await import('@frontier/shared/frontline'), land: await import('../src/world/land.ts'), world: await import('../src/sim/world.ts'), tele: await import('../src/sim/teleport.ts'), part: await import('../src/world/frontline/line/part.ts'), traffic: await import('../src/world/frontline/line/traffic.ts'), ours: await import('../src/world/frontline/line/ours.ts'), state: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), coming: await import('../src/world/frontline/line/coming.ts'), death: await import('../src/sim/combat/death.ts') });
 let m: Awaited<ReturnType<typeof load>>;
 beforeAll(async () => { m = await load(); m.land.installRealLand(); }, 120_000);
 
@@ -47,11 +47,12 @@ describe('the line, where somebody stands before it', () => {
 });
 
 describe('ground that is theirs, and ground that is ours', () => {
-  it('has their people about, as numbers until somebody is near, and dogs after whoever is noticed', () => {
+  it('has their people about, as numbers until somebody is near, and nobody sent after whoever fights there', () => {
     const g = game(), id = g.f.plan.nodes.find((n) => n.ring === 2 && !m.f.outside(g.f.plan, m.f.phasesOf(g.f.war))(n.id))!.id, round = m.f.roundsOf(g.f.plan, id).find((r) => r.id.endsWith('/patrol0'))!;
     g.step(500); expect([...g.zone.enemies.values()].some((e) => e.slot && 'party' in e.slot.spawn)).toBe(false);
     g.to(round.path[1]!.x, round.path[1]!.z); expect(m.f.cutOff(g.f.plan, g.f.war, g.p.move.x, g.p.move.z)).toBe(true); g.step(3000); expect(m.traffic.partiesNear(g.f, round.path[1]!.x, round.path[1]!.z, 700).length).toBeGreaterThan(3);
-    g.step(m.f.HUNT.after + 5000, () => { g.p.lastCombatAt = g.zone.now; }); const out = m.hunt.huntsNow(g.zone); expect(out.length).toBe(1); expect(out[0]!.men).toBeGreaterThanOrEqual(m.f.HUNT.men[0]);
+// Nobody is sent after whoever fights there: only those who are there anyway.
+    const before = [...g.zone.enemies.keys()].length; g.step(60_000, () => { g.p.lastCombatAt = g.zone.now; }); expect([...g.zone.enemies.values()].some((e) => e.slot && 'party' in e.slot.spawn && String((e.slot.spawn as { party?: string }).party).startsWith('hunt:'))).toBe(false); expect(before).toBeGreaterThan(0);
   }, 120_000);
   it('is left by all of them when the place is ours, and our own people are about instead', () => {
     const g = game(), id: NodeId = g.f.plan.nodes.find((n) => n.ring === 1)!.id, r = m.f.roundsOf(g.f.plan, id).find((q) => q.kind === 'gang')!, at = r.path[0]!; g.to(at.x + 40, at.z); g.step(6000);

@@ -10,7 +10,6 @@ import { ON_PITCH } from '../../pitch.ts';
 import { changePurse, spendOn } from '../../purse.ts';
 import { isDark } from '../../vale/night.ts';
 import { did } from '../gear/did.ts';
-import { isCutOff } from '../line/part.ts';
 import { selfOf } from '../war/state.ts';
 
 /** Camps of people's own (shared/src/frontline/wild/camp.ts). They are kept in mind only: a server that starts again has forgotten them, and the way to a new one is short. */
@@ -29,14 +28,14 @@ function billOf(p: PlayerEntity): Record<string, number> | null {
 const levelHere = (zone: Zone, x: number, z: number, y: number): boolean => { const at = resolveCollisions(zone.collision, x, z, 1); return Math.hypot(at.x - x, at.z - z) < 0.5 && contSlope(x, z) < 0.45 && !waterAt(x, z) && Math.abs(zone.collision.height(x, z) - y) < 1.6; };
 
 export function pitchCamp(zone: Zone, p: PlayerEntity): void {
-  const all = camps.get(zone); if (!zone.front || !all) return refuse(p, 'Not in here.');
-  if (p.self.combat) return refuse(p, 'Not with that on your heels.');
-  if (p.mount !== null) return refuse(p, 'Get off first.');
-  const { x, y, z } = p.move, mine = selfOf(p), why = isCutOff(zone, p.move) ? 'Not behind their line. One fire, and they would be here before the water boils.' : whyNoCamp(x, z, all.filter((c) => c.owner !== mine)); if (why) return refuse(p, why);
-  const bill = billOf(p); if (!bill) return refuse(p, `It takes ${OWN_CAMP.bill.hide} hides and ${OWN_CAMP.bill.timber} pieces of timber, of whatever kind.`);
+  const all = camps.get(zone); if (!zone.front || !all) return refuse(p, 'You can\'t set up a camp in here.');
+  if (p.self.combat) return refuse(p, 'You can\'t do that in combat.');
+  if (p.mount !== null) return refuse(p, 'Dismount first.');
+  const { x, y, z } = p.move, mine = selfOf(p), why = whyNoCamp(x, z, all.filter((c) => c.owner !== mine)); if (why) return refuse(p, why);
+  const bill = billOf(p); if (!bill) return refuse(p, `You need ${OWN_CAMP.bill.hide} hides and ${OWN_CAMP.bill.timber} timber of any kind.`);
   let at: ReturnType<typeof campSpots> | null = null;
   for (let i = 0; i < 12 && !at; i++) { const q = campSpots(x, z, p.move.yaw + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.52); if ([q.fire, q.bed, q.bench].every((s) => levelHere(zone, s.x, s.z, y))) at = q; }
-  if (!at) return refuse(p, 'There is not enough level ground here for a bed, a bench and a fire.');
+  if (!at) return refuse(p, 'There isn\'t enough level ground here.');
   p.inv = spendOn(p.inv, 0, bill); sendInventory(p);
   for (const c of all.filter((o) => o.owner === mine)) strike(zone, c);
   const bed = createNpc(zone.nextId(), 'thing', `${p.name}'s Camp`, null, at.bed.x, at.bed.z, at.bed.yaw, zone.collision, { body: 'own_camp' });
@@ -46,7 +45,7 @@ export function pitchCamp(zone: Zone, p: PlayerEntity): void {
   const bench = createNpc(zone.nextId(), 'station', station.name, null, at.bench.x, at.bench.z, at.bench.yaw, zone.collision, { craft: { station } }); addEntity(zone, bench);
   const c: Camp = { owner: mine, name: p.name, x: at.fire.x, z: at.fire.z, wake: at.wake, fire: 0, bed: bed.id, bench: bench.id, until: zone.now + OWN_CAMP.lastsMs, lit: true, seenAt: null, night: false, guest: null };
   all.push(c); light(zone, c, true); told(zone, p);
-  tell(p, 'It holds. Whoever sits at the fire has his breath back sooner, there is a bench to work at, and you wake up here if it goes wrong nearby.');
+  tell(p, 'Camp set up. You recover faster at the fire, you can craft at the bench, and you respawn here if you die nearby.');
   did(zone, p, 'own_camp');
 }
 ON_PITCH.push(pitchCamp);
@@ -73,7 +72,7 @@ export function useCamp(zone: Zone, p: PlayerEntity, e: NpcEntity, at: number): 
   const does = doesHere(p, q.c, q.fire);
   if (!does) { emitAt(zone, { e: 'say', id: e.id, text: `This is where ${q.c.name} sleeps.`, aside: true }, e.move.x, e.move.z, p.id); return true; }
   if (p.casting || p.mods.stunned) return true;
-  if (p.self.combat) { refuse(p, 'Not with that on your heels.'); return true; }
+  if (p.self.combat) { refuse(p, 'You can\'t do that in combat.'); return true; }
   startWork(zone, p, WORK[does].def, e.id, at); return true;
 }
 export function finishCamp(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean | null {
@@ -83,7 +82,7 @@ export function finishCamp(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean |
   if (does === 'pack') {
     // Half of it is still good.
     const back = Object.entries(OWN_CAMP.bill).map(([family, n]) => [FRONT_MATERIALS.filter((m) => m.family === family).sort((a, b) => a.ilvl - b.ilvl)[0]!.id, Math.floor(n! / 2)] as const);
-    strike(zone, c); p.inv = changePurse(p.inv, 0, Object.fromEntries(back)); sendInventory(p); told(zone, p); tell(p, 'Rolled up. Half of it will do another time.'); return true;
+    strike(zone, c); p.inv = changePurse(p.inv, 0, Object.fromEntries(back)); sendInventory(p); told(zone, p); tell(p, 'Camp packed up. You got half of the materials back.'); return true;
   }
   light(zone, c, does === 'light'); c.seenAt = null; for (const o of zone.players.values()) if (selfOf(o) === c.owner) told(zone, o);
   return true;
@@ -98,8 +97,8 @@ export function campMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<stri
 /** In his own bed, if it is not too far; the war's own beds are asked first when they are nearer. */
 export function campWake(zone: Zone, x: number, z: number, p: PlayerEntity | null): { x: number; z: number; yaw: number } | null {
   const mine = p && camps.get(zone)?.find((c) => c.owner === selfOf(p));
-  // One that has come to lie behind their line still stands, but nobody wakes up in it.
-  return mine && Math.hypot(mine.x - x, mine.z - z) < OWN_CAMP.wake && !isCutOff(zone, mine) ? mine.wake : null;
+  // Behind their line as well: nothing is to stand in the way of whoever wants to go there (the owner, 30 December).
+  return mine && Math.hypot(mine.x - x, mine.z - z) < OWN_CAMP.wake ? mine.wake : null;
 }
 
 // ── What goes on there ──────────────────────────────────────────────────────────
@@ -114,7 +113,7 @@ export function runCamps(zone: Zone): void {
   const dark = isDark();
   for (const c of all) {
     const about = [...zone.players.values()].filter((p) => p.state !== 'dead' && near(p, c, OWN_CAMP.light));
-    if (zone.now > c.until && about.length === 0) { strike(zone, c); for (const p of zone.players.values()) if (selfOf(p) === c.owner) { told(zone, p); tell(p, 'The wind has had your camp.'); } continue; }
+    if (zone.now > c.until && about.length === 0) { strike(zone, c); for (const p of zone.players.values()) if (selfOf(p) === c.owner) { told(zone, p); tell(p, 'Your camp is gone.'); } continue; }
     if (c.guest !== null && !zone.enemies.has(c.guest)) c.guest = null;
     // Held up by a tree on the way it would stand there and rage: once more, from where it is.
     const held = c.guest === null ? undefined : zone.enemies.get(c.guest); if (held?.march?.arrived && held.threat.entries.size === 0 && Math.hypot(held.move.x - c.x, held.move.z - c.z) > 14) { const { x, z } = held.move; held.state = 'idle'; held.march = { ...held.march, path: [{ x, z }, { x: c.x + (x - c.x) * 0.05, z: c.z + (z - c.z) * 0.05 }], next: 1, arrived: false }; }

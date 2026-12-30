@@ -1,5 +1,5 @@
 export * from './types.ts';
-export { BUSY, HUNT, LINE } from './tuning.ts';
+export { BUSY, LINE } from './tuning.ts';
 export { FOOTHOLDS, cutOff, cutOffBy, groundOf, groundsFor, holds, outside, phasesOf, whose, whoseIs, type Phases } from './whose.ts';
 export { bordersOf, borderOf, stretchOf, stretchesIn, LINE_DEEP_M, TRACE_M, type Border, type Stretch, type TracePoint } from './borders.ts';
 export { worksOf, standsOf, worksBuilt, viewKey, squadOf, SQUADS, type LinePost, type LineView, type SquadId, type Works } from './works.ts';

@@ -18,9 +18,3 @@ export const BUSY = {
   /** All of them have fallen: others come after so long; whoever is missing from one that has got away is made up for after so long. */ again: 28 * MIN, mended: 12 * MIN,
   /** A place is ours: for so long there are still some of theirs about who have not got away. */ strays: 25 * MIN,
 } as const satisfies Record<string, unknown>;
-/** Those who come after somebody who has been noticed behind the line. */
-export const HUNT = {
-  men: [3, 6], dogs: 2, mps: 5.1, /** From the first alarm until they are on their way, and until the next ones are. */ after: 55_000, next: 4 * MIN,
-  /** So far off they begin, and after so long without seeing anybody, or so far from him, they turn back. */ from: 105, tires: 2.5 * MIN, loses: 190,
-  /** Nobody has seen him for so long: they have forgotten him. */ forgets: 3 * MIN,
-} as const;

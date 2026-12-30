@@ -134,15 +134,15 @@ describe('a camp of one\'s own', () => {
   };
   it('takes hides and timber, stands outside the places, and there is one for each', async () => {
     const g = await pitched(); expect(g.p.inv.goods.camp_kit).toBe(1); g.say();
-    g.kit(); expect(g.say().join()).toMatch(/It takes 6 hides and 4 pieces of timber/);
-    // Behind their line there is none to be had, whatever one has in the bag.
-    g.to(g.deep.x, g.deep.z); g.step(1500); g.say(); g.quiet(); g.say(); g.kit(); expect(g.say().join()).toMatch(/Not behind their line/); g.to(g.at.x, g.at.z); g.step(1500); g.quiet(); g.say();
+    g.kit(); expect(g.say().join()).toMatch(/You need 6 hides and 4 timber/);
+    // Behind their line as well.
+    g.to(g.deep.x, g.deep.z); g.step(1500); g.quiet(); g.say(); g.kit(); expect(g.say().join()).toMatch(/You need 6 hides/); g.to(g.at.x, g.at.z); g.step(1500); g.quiet(); g.say();
     g.give({ [g.hide]: 14, [g.wood]: 9 }); g.kit(); expect(g.p.inv.goods[g.hide]).toBe(8); expect(g.p.inv.goods[g.wood]).toBe(5); expect(g.p.inv.goods.camp_kit).toBe(1);
     const beds = () => [...g.zone.npcs.values()].filter((e) => e.wire.d === 'own_camp'); expect(beds().length).toBe(1); expect(g.p.outbox.some((o) => o.t === 'own_camp' && o.camp !== null)).toBe(true);
     // With a bench to work at, as good as the one at the portal, and one only.
     const benches = () => [...g.zone.npcs.values()].filter((e) => e.craft?.station?.id.startsWith('camp:')); expect(benches().length).toBe(1); expect(benches()[0]!.craft!.station!.plain).toBe(true);
     g.kit(); expect(beds().length).toBe(1); expect(benches().length).toBe(1); expect(g.p.inv.goods[g.hide]).toBe(2);
-    const { portal, nodes } = m.f.FRONT_PLAN; expect(m.f.whyNoCamp(portal.x + 20, portal.z, [])).toMatch(/beds enough/); expect(m.f.whyNoCamp(nodes[2]!.x, nodes[2]!.z, [])).toMatch(/Too close to a place/);
+    const { portal, nodes } = m.f.FRONT_PLAN; expect(m.f.whyNoCamp(portal.x + 20, portal.z, [])).toMatch(/Portal Camp/); expect(m.f.whyNoCamp(nodes[2]!.x, nodes[2]!.z, [])).toMatch(/Too close to a settlement/);
   }, 60_000);
   it('gives one his breath back, roasts what one has shot, wakes one up, and is packed up again', async () => {
     const { frontUse, frontFinish, frontMeta, frontWake } = await import('../src/world/frontline/settle.ts'), g = await pitched(); g.give({ [g.hide]: 6, [g.wood]: 4, game_meat: 5 }); g.kit();
