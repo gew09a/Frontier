@@ -77,7 +77,7 @@ const NAMED: Readonly<Record<string, Role>> = {
   'front:cave_field_last': as(scarecrow, { height: 2.2 }), 'front:wild_rick': as(scarecrow, { height: 2.2 }),
   'front:burnt_heap': as(golem, { height: 2.75, rim: EMBER, light: '#ff7a24' }),
   'front:burnt_sweeper': role('fire_imp', 1.6, { bone: 'flame', at: [0, 0.08, 0.05] }, EMBER, 0.45),
-  'front:wild_left_to_guard': as(king, { height: 2.95, rim: '#ffe0a0', tint: ['#9a9484', 0.6] }), 'front:stone_sleeper': as(king, { height: 2.95, rim: '#ffe0a0', tint: ['#9a9484', 0.6] }), 'front:great_ninth_guest': as(bones, { height: 6.6, rim: BLOOD, light: '#ff4a2a' }),
+  'front:wild_left_to_guard': as(king, { height: 2.95, rim: '#ffe0a0', tint: ['#9a9484', 0.6] }), 'front:stone_sleeper': as(king, { height: 2.95, rim: '#ffe0a0', tint: ['#9a9484', 0.6] }), 'front:great_offering': role('old_offering', 2.7, { bone: 'head', at: [0, -0.3, 0.6] }, BLOOD, 0.45), 'front:great_ninth_guest': as(bones, { height: 6.6, rim: BLOOD, light: '#ff4a2a' }),
   'front:burnt_hand': as(footman, { light: '#ff8a3c' }), 'front:burnt_carrier': as(footman, { light: '#ff8a3c' }), 'front:burnt_bellows': as(ghoul, { light: '#ff8a3c' }), 'front:burnt_stoker': as(mage, { light: '#ff8a3c' }),
   // Brothers were laid down in their shrouds, and came up in them. Their abbot kept his staff.
   drowned_brother: shroud, drowned_novice: shroud, abbot: as(lich, { height: 2.2, rim: WET, tint: ['#6f8a5a', 0.45], light: '#b6f58a' }),
@@ -97,10 +97,10 @@ const EMPIRE: readonly (readonly [Role, ...string[]])[] = [
   // Who has been made larger than people are.
   [flesh, 'breaker', 'lamp_often'], [fiend, 'varruk', 'murk', 'brannoch', 'old_seam', 'lt_dorrum', 'hobrek', 'gatebreaker'], [as(fiend, { height: 2.2 }), 'hammer_smith'],
   [embraced, 'lamp_mended', 'possessed'], [role('blood_imp', 1.5, { bone: 'handR', at: [0, -0.1, 0.05] }, BLOOD, 0.4), 'imp'],
-  [role('war_bear', 2.2, { bone: 'jaw', at: [0, -0.1, 0.2] }, BLOOD, 0.35), 'war_bear'], [role('altar_walker', 2.45, { bone: 'jaw', at: [0, 0, 0.4] }, BLOOD, 0.35), 'altar', [hound, 'hound', 'yard_hound', 'kennel_hound', 'lamp_hound'], [pyre, 'the_light', 'pyre'],
+  [role('war_bear', 2.2, { bone: 'jaw', at: [0, -0.1, 0.2] }, BLOOD, 0.35), 'war_bear'], [role('altar_walker', 2.45, { bone: 'jaw', at: [0, 0, 0.4] }, BLOOD, 0.35), 'altar'], [hound, 'hound', 'yard_hound', 'kennel_hound', 'lamp_hound'], [pyre, 'the_light', 'pyre'],
 ];
 const VHAR: Readonly<Record<string, Role>> = Object.fromEntries(EMPIRE.flatMap(([r, ...who]) => who.map((id) => [`front:${id}`, r])));
-const OFFERED: ReadonlySet<string> = new Set(['scapegoat', 'thrice_offered', 'handling', 'blood_elemental']);
+const OFFERED: ReadonlySet<string> = new Set(['scapegoat', 'thrice_offered', 'handling', 'blood_elemental', 'old_offering']);
 /** Of these the beasts are in charge (beasts.ts): they are called after an animal and have the body of a stone, or of mud. */
 const NOT_OURS: ReadonlySet<string> = new Set(['front:wild_lodger', 'front:wild_nugget', 'front:wild_churn', 'front:wild_grey_uncle']);
 /** Dead of whom there are several at a time, though their body is that of a knight: a crown on each of them would be a joke. */
