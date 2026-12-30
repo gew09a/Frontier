@@ -22,7 +22,7 @@ import { man, picketFell, tendPicket } from './war/pickets.ts';
 import { attack, launch } from './war/press.ts';
 import { arrive, march } from './war/road.ts';
 import { gone, ringOf, seatAt, send, spend, total, type Acted, type Around, type Step } from './war/step.ts';
-import { backToThem, callOut, campManFell, kindAt, less, menAt, quarterManFell, sayFell, stormOf, theirs, wholeAt, whyInside, type Why } from './war/theirs.ts';
+import { backToThem, callOut, campManFell, kindAt, less, menAt, quarterManFell, sayFell, sendOut, stormOf, theirs, wholeAt, whyInside, type Why } from './war/theirs.ts';
 import { beginLoading, loading, moveIn, roomAt, settle, yardFor } from './war/wagons.ts';
 
 /**
@@ -104,6 +104,8 @@ export type Deed =
   /** Somebody in the place itself, and not in a camp before it, is fighting or has fallen: they ring the bell. */ | { t: 'bell'; node: NodeId }
   /** Trouble behind the lines (incidents/): so many come at a banner of ours out of a place of the wild; so much of what lies there is gone; and which places have such a door at their back. */
   | { t: 'breach'; node: NodeId; men: number; by: string } | { t: 'robbed'; node: NodeId; n: number } | { t: 'behind'; nodes: readonly NodeId[] }
+  /** Behind the lines (deep/): so many set out from there to look for people of ours, and are missing there; so many of them are back. */
+  | { t: 'sent'; node: NodeId; men: number } | { t: 'back'; node: NodeId; men: number }
   /** What the halls give them just now (halls/). */ | { t: 'gifts'; gifts: Gifts }
   /** The game master (master/): men out of the troops there, by road, as many as there are at most; and what they want at the moment. */
   | { t: 'order'; from: NodeId; to: NodeId; men: number; lead?: string; night?: true } | { t: 'will'; will: Will }
@@ -208,6 +210,8 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
     case 'gifts': w.gifts = d.gifts; break;
     case 'behind': if (d.nodes.length) w.behind = [...d.nodes]; else delete w.behind; break;
     case 'pitch': { const n = w.nodes[d.node]; if (n.phase === 'enemy' && seatAt(s, d.node)) { n.answer = { nextAt: now + 60_000, column: -1 }; cameToCamp(s, d.node, -1); } break; }
+    case 'sent': if (w.nodes[d.node].phase === 'enemy') sendOut(w, d.node, d.men); break;
+    case 'back': if (w.nodes[d.node].phase === 'enemy') w.budget[d.node] = Math.min(wholeAt(plan, d.node), menAt(w, d.node) + d.men); break;
     case 'bell': { const n = w.nodes[d.node]; if (n.phase !== 'enemy') break; n.alert = Math.max(n.alert, ROUSE.warnAt); stirUp(plan, w, d.node, WAR.alert.man, now); rouse(rousing(s), d.node, n); break; }
     case 'wake': { const n = w.nodes[d.node]; if (n.phase === 'enemy') { n.ready = d.to; n.readyAt = now; n.stirredAt = now; n.column = null; n.alert = d.to ? Math.max(n.alert, ROUSE.warnAt * 2) : 0; } break; }
     case 'phase': setPhase(s, d.node, d.to); break;

@@ -7,6 +7,7 @@ import { inTown } from '../safe.ts';
 import { girth, terrain, type Zone } from '../zone.ts';
 import { continueCast, tryAbility } from './abilities.ts';
 import { losesNerve, noticed } from './nerve.ts';
+import { NOTICES, RUNNING } from './runner.ts';
 import { currentFoe } from './senses.ts';
 import { steerToward } from './steering.ts';
 import { atWallsEnd, roundabout } from './wayRound.ts';
@@ -133,12 +134,14 @@ export const alertState: AiState = {
     e.state = 'combat';
   },
   tick(zone, e) {
+    if (zone.front && RUNNING.get(e)?.ended === null) return 'runs';
     const foe = currentFoe(zone, e);
     if (!foe) return 'evade';
     e.ai.lookYaw = yawTo(e, foe);
     e.ai.usefulAt = zone.now;
     if (zone.now < e.ai.reactAt) return null;
     noticed(zone, e, foe);
+    if (zone.front) for (const n of NOTICES) if (n(zone, e, foe)) return 'runs';
     // Nobody opens with everything at once: abilities and first swings start a little apart.
     e.nextAbilityAt = Math.max(e.nextAbilityAt, zone.now + 200 + zone.rng() * 600);
     e.nextSwingAt = Math.max(e.nextSwingAt, zone.now + zone.rng() * 300);

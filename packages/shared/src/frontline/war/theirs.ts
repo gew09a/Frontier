@@ -112,6 +112,16 @@ export function backToThem(s: Step, id: NodeId, strong: number): void {
   weigh(n);
 }
 
+// ── Some of them go out, and come back ─────────────────────────────────────────
+
+/** So many leave: out of the camps and the quarters where most stand, so that whoever comes by sees who is missing. An officer stays, and no camp is given up for it. */
+const STAYS = 0.35;
+export function sendOut(w: War, id: NodeId, men: number): void {
+  const n = w.nodes[id], all = [...n.camps, ...n.quarters]; less(w, id, men);
+  for (let left = men; left > 0;) { const c = [...all].filter((q) => q.men - 1 >= Math.max(1, q.full * STAYS)).sort((a, b) => b.men - a.men)[0]; if (!c) break; const k = Math.min(1, left); c.men -= k; left -= k; }
+  weigh(n);
+}
+
 // ── One of them has fallen ──────────────────────────────────────────────────────
 
 const less = (w: War, id: NodeId, much: number): void => { w.budget[id] = Math.max(0, menAt(w, id) - much); };

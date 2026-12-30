@@ -28,7 +28,10 @@ export const DEEP_ABILITIES: Readonly<Record<string, AbilityDraft>> = {
   /** Whatever goes on four legs: away from where it comes down. */
   d_leap: { ...base, like: 'e_heavy_blow', name: 'Leap', school: 'physical', target: 'none', area: { k: 'aroundTarget', r: 2.6, maxTargets: 8 }, range: 9, castMs: 1200, cooldownMs: 3600, effects: [{ t: 'dash', dir: 'forward', distance: 8, seconds: 0.34, hop: 2.6 }, { t: 'damage', base: 11, coeff: 1.7 }], fx: { cast: 'dash', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 2.6 }, at: 'target' }, ai: { ...first, maxRange: 8 } },
 };
+/** On whoever runs for help: the page hangs its sign on it. */
+export const RUNS_AURA = 'front_runs';
 export const DEEP_AURAS: readonly AuraDef[] = [
+  { id: RUNS_AURA, name: 'Running for Help', desc: 'Runs to the next post to raise the alarm. Catch up with him or kill him to stop him.', school: 'physical', harmful: false, durationMs: 0, maxStacks: 1 },
   { id: BLOWS.open, name: 'Off Balance', desc: 'Missed a heavy attack. Stunned, and takes 30% more damage.', school: 'physical', harmful: true, durationMs: 2200, maxStacks: 1, stun: true, damageTakenMult: 1.3 },
 ];
 /** Which one he has, by how he fights: null, he has something of the kind already, or is too great for it. `legs`: it goes on four. */
