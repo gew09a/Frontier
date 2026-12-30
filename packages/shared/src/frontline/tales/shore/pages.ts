@@ -39,7 +39,7 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [{ t: 'gather', of: HIDES, count: 10, label: 'Animal hides', area: ROUND }],
   }),
   quest(THRESHOLD, 'first', {
-    page: 4, name: 'A Proper Weapon', giver: 'front:smith', after: ['felling'], open: ALWAYS, deeds: 60, goods: { potion: 2, [IRON[0]!]: 4, [WOOD[0]!]: 4 },
+    page: 4, name: 'A Proper Weapon', giver: 'front:smith', after: ['felling'], open: ALWAYS, deeds: 60, goods: { potion: 2, [IRON[0]!]: 8, [WOOD[0]!]: 4 },
     text: 'The weapon you were given won\'t last, and it won\'t get through Vhar armor.\n\nCut beech in the woods, mine iron from the rocks, and craft a better one at my bench.',
     wait: 'Trees you can cut have a pale ring around the trunk. Iron shows as gray lumps in the rock. Then use the bench here.',
     done: 'Good work. It will wear down with use, so come back to the bench to repair it.',
@@ -63,7 +63,7 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [{ t: 'explore', area: place(THRESHOLD, HILL), r: 14, label: 'Climb the hill south of the camp' }],
   }),
   quest(THRESHOLD, 'bed', {
-    page: 7, name: 'Set Up Camp', giver: 'shore:hamo', after: ['hill'], open: ALWAYS, deeds: 60, goods: { game_meat: 4, potion: 2 },
+    page: 7, name: 'Set Up Camp', giver: 'shore:hamo', after: ['hill'], open: ALWAYS, deeds: 60, goods: { game_meat: 4, potion: 2, [IRON[0]!]: 6 },
     text: 'If you\'re badly hurt out there, you\'ll be brought back here and have to walk the whole way again. A camp of your own saves you the trip.\n\nGather hides and wood, then set up a camp away from here.',
     wait: 'Use the camp kit in your bag. Pick flat ground off the road, well away from this camp.',
     done: 'Good. If you fall near your camp, you\'ll wake up there. You can also cook and craft at it.',
