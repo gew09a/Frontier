@@ -13,7 +13,7 @@ const meet = (a: Pt[], b: Pt[]): boolean => ![a, b].some((q) => q.some((p, i) =>
 const uneven = (s: Spot, w: number, d: number): number => { const h: number[] = []; for (let a = -1; a <= 1; a += 0.25) for (let b = -1; b <= 1; b += 0.25) h.push(land.height(s.x + Math.cos(s.yaw) * a * w / 2 + Math.sin(s.yaw) * b * d / 2, s.z - Math.sin(s.yaw) * a * w / 2 + Math.cos(s.yaw) * b * d / 2)); return Math.max(...h) - Math.min(...h); };
 
 /** Where somebody on foot gets to from the portal: squares of two metres, never up anything steeper than 0.84, never through deep water. */
-const X0 = -2700, Z0 = -3160, N = 2700, M = 2700, seen = new Uint8Array(N * M);
+const X0 = -3000, Z0 = -3900, N = 3300, M = 3900, seen = new Uint8Array(N * M);
 {
   const q = [Math.round((FRONT_PLAN.start.x - X0) / 2) + N * Math.round((FRONT_PLAN.start.z - Z0) / 2)], high = new Float32Array(N * M).fill(NaN), at = (i: number): number => (Number.isNaN(high[i]!) ? high[i] = land.height(X0 + 2 * (i % N), Z0 + 2 * Math.floor(i / N)) : high[i]!);
   seen[q[0]!] = 1;

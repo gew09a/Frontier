@@ -29,7 +29,14 @@ const places = [{ x: FRONT_PLAN.portal.x, z: FRONT_PLAN.portal.z, r: 75 }, ...FR
 const CELL = 64, stands = (x: number, z: number): boolean => frontCell(Math.floor(x / CELL), Math.floor(z / CELL)).clears.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + 1.5);
 /** The lines, too, whoever holds them: what lies under a wall nobody can dig up. */
 const line = bordersOf(FRONT_PLAN).flatMap((b) => b.stretches.flatMap((q) => q.points)), clear = (x: number, z: number): boolean => line.every((q) => Math.hypot(q.x - x, q.z - z) > 9);
-const free = (x: number, z: number): boolean => clear(x, z) && regionAt(x, z) !== null && !waterAt(x, z) && contSlope(x, z, 2) < 0.5 && contRoadDistance(x, z) > 4 && places.every((p) => Math.hypot(p.x - x, p.z - z) > p.r) && !stands(x, z) && reach(x, z);
+/** Round the camp nobody is sent to the edge of a cliff or under it: he walks straight at what he sees. */
+const NEAR_M = 560, plain = (x: number, z: number): boolean => {
+  const { x: hx, z: hz } = FRONT_PLAN.portal, d = Math.hypot(hx - x, hz - z); if (d > NEAR_M) return true;
+  for (let a = 0; a < 8; a++) for (const r of [7, 14]) if (contSlope(x + Math.sin(a * 0.785) * r, z + Math.cos(a * 0.785) * r, 3) > 0.7) return false;
+  for (let k = 6; k < Math.min(110, d - 80); k += 6) { const u = x + ((hx - x) * k) / d, v = z + ((hz - z) * k) / d; if (contSlope(u, v, 3) > 0.7 || (waterAt(u, v)?.depth ?? 0) > 1.6) return false; }
+  return true;
+};
+const free = (x: number, z: number): boolean => clear(x, z) && regionAt(x, z) !== null && !waterAt(x, z) && contSlope(x, z, 2) < 0.5 && contRoadDistance(x, z) > 4 && places.every((p) => Math.hypot(p.x - x, p.z - z) > p.r) && !stands(x, z) && plain(x, z) && reach(x, z);
 const steep = (x: number, z: number): number => { let m = 0; for (let a = 0; a < 8; a++) m = Math.max(m, contSlope(x + Math.sin(a * 0.785) * 8, z + Math.cos(a * 0.785) * 8, 3)); return m; };
 const likes = (family: string, x: number, z: number): number => {
   const near = contRoadDistance(x, z) < 60 ? 1.25 : 1, wood = /broadleaf|oldgrowth|conifer|taiga|gloam|jungle/.test(biomeAt(x, z)), s = contSlope(x, z, 3);
