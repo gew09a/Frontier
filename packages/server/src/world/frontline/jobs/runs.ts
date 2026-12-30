@@ -92,7 +92,7 @@ function straight(zone: Zone, x: number, z: number, to: { x: number; z: number }
   return true;
 }
 function sendLot(zone: Zone, r: Run, crew: readonly PlayerEntity[]): void {
-  const lot = lotFor(r.job.waves[r.lots]!, r.job.made, crew.length); r.lots++; r.sentAt = zone.now;
+  const lot = lotFor(r.job.waves[r.lots]!, r.job.made, crew.length); r.lots++; r.sentAt = zone.now; r.nextAt = zone.now + RUN.breathMs;
   let turn = zone.rng() * Math.PI * 2; for (let tries = 0; tries < 30; tries++, turn += 0.61) if (straight(zone, r.at.x + Math.sin(turn) * RUN.outM, r.at.z + Math.cos(turn) * RUN.outM, r.at)) break;
   lot.forEach((enemy, k) => {
     // Two groups when there are many, from both sides of the road.
