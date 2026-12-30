@@ -2,10 +2,15 @@ import type { PieceKind } from '../../packages/client/src/render/models/format.t
 
 /** The list of a delivery (its SPEC.md says what stands in it), read with care: somebody else writes it. Who made a thing and under which terms stays there; nothing of that goes into the game's files. */
 export interface Entry {
+  /** `slot`: where it is worn; `bag`: it goes with whatever is worn there. */
   id: string; kind: PieceKind | 'animation'; files: string[]; mask?: string; slot?: string; region?: string; hides: string[]; hidesAlso: string[]; fits: string[]; skeleton?: string; hits: Record<string, number>;
   colours: Record<string, { what: string; usual: string }>; neutral?: string; body?: string; hand?: string; /** Of a weapon: what it is. */ weapon?: string; clips: Record<string, { loop?: boolean; speed?: number }>;
   /** Of a creature: its set of moves, and what it holds, bone → weapon. */
   moves?: string; holds: Record<string, string>;
+  /** Of what sits on a head: the hair is pressed flat under it instead of gone. Of anything: long hair falls over it. What has to come off for it. */
+  flat: boolean; over: boolean; notWith: string[];
+  /** Of hair: names of its other shapes. Of a body: how large whatever it holds is beside a man's. */
+  shapes: string[]; itemScale?: number;
 }
 const KINDS = new Set(['body', 'head', 'hair', 'eyes', 'armor', 'weapon', 'enemy', 'animation']);
 const record = (v: unknown): Record<string, unknown> => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
@@ -36,8 +41,8 @@ export function readManifest(json: unknown): { ready: Entry[]; waiting: number; 
     for (const [k, v] of Object.entries(record(e.hits))) if (typeof v === 'number' && v >= 0) hits[k] = v;
     for (const [k, v] of Object.entries(record(info.weapons))) if (typeof v === 'string' && NAME.test(v)) holds[k] = v;
     for (const [k, v] of Object.entries(record(info.clips))) { const x = record(v); clips[k] = { ...(typeof x.loop === 'boolean' ? { loop: x.loop } : {}), ...(typeof x.speed === 'number' && x.speed > 0 ? { speed: x.speed } : {}) }; }
-    const neutral = text(c.neutral), skeleton = text(e.skeleton), slot = text(e.slot), region = text(e.region), body = text(info.body), hand = text(info.hand), weapon = text(info.weapon);
-    ready.push({ id, kind: e.type as Entry['kind'], files, hides: texts(e.hides), hidesAlso: [...texts(info.hides_also), ...texts(e.hides_also)], fits: texts(e.fits), hits, colours, clips, holds, ...(moves ? { moves } : {}),
+    const neutral = text(c.neutral), skeleton = text(e.skeleton), slot = text(info.extra) ?? text(e.slot), region = text(e.region) ?? (e.type === 'head' ? text(info.part) : undefined), body = text(info.body), hand = text(info.hand), weapon = text(info.weapon), scale = info.item_scale;
+    ready.push({ id, kind: e.type as Entry['kind'], files, hides: texts(e.hides), hidesAlso: [...texts(info.hides_also), ...texts(e.hides_also)], fits: texts(e.fits), hits, colours, clips, holds, flat: info.hair_under_hat === true, over: info.kind === 'cape' || info.hair_over === true, notWith: texts(info.not_with), shapes: Object.keys(record(info.shape_keys)), ...(typeof scale === 'number' && scale > 0.2 && scale < 5 ? { itemScale: scale } : {}), ...(moves ? { moves } : {}),
       ...(mask ? { mask } : {}), ...(slot ? { slot } : {}), ...(region ? { region } : {}), ...(skeleton ? { skeleton } : {}), ...(neutral && HEX.test(neutral) ? { neutral: neutral.toLowerCase() } : {}), ...(body ? { body } : {}), ...(hand ? { hand } : {}), ...(weapon ? { weapon } : {}) });
   });
   return { ready, waiting, refused };

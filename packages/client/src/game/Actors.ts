@@ -121,7 +121,7 @@ export function createActors(d: ActorsDeps): Actors {
       // Players keep their look across sessions; enemies vary per instance.
       const seed = hashString(e.kind === 'player' ? e.name : `${e.def}:${e.id}`);
       // My own clothes are made at once: the first thing I see must not be an empty meadow. Everybody else's in slices.
-      const view = d.createCharacter({ kind: e.kind, def: e.def, seed, scale: e.scale, level: e.level, ...(e.kind === 'player' ? { gear: e.net.gear ?? null, later: !e.isSelf } : e.net.gear ? { gear: e.net.gear } : {}) }, e.kind === 'enemy' || e.kind === 'npc' ? d.ranks : null);
+      const view = d.createCharacter({ kind: e.kind, def: e.def, seed, scale: e.scale, level: e.level, ...(e.kind === 'player' ? { gear: e.net.gear ?? null, later: !e.isSelf } : { ...(e.kind === 'npc' ? { name: e.name } : {}), ...(e.net.gear ? { gear: e.net.gear } : {}) }) }, e.kind === 'enemy' || e.kind === 'npc' ? d.ranks : null);
       e.shownGear = e.net.gear;
       view.object.position.set(e.x, e.y, e.z);
       view.object.rotation.y = e.yaw;
