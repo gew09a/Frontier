@@ -230,6 +230,8 @@ const FRAG = /* glsl */`
   // The same pictures many times larger: slow drifts of tone, so that no meadow is a carpet.
   vec4 drift = texture( uSurfTint, vec3( wp / 31.0, float( SURF_EARTH ) ) );
   float n = drift.a, wide = texture( uSurfTint, vec3( wp.yx / 97.0 + 0.37, float( SURF_STONE ) ) ).a, vast = texture( uSurfTint, vec3( wp / 610.0 + 0.11, float( SURF_STONE ) ) ).a;
+  // From a kilometre off a picture of thirty metres would be seen side by side all over a mountain: there larger ones take its place.
+  { float away = smoothstep( 500.0, 1500.0, length( vWorld - cameraPosition ) ); if ( away > 0.004 ) { n = mix( n, texture( uSurfTint, vec3( wp.yx / 263.0 + 0.61, float( SURF_EARTH ) ) ).a, away ); wide = mix( wide, texture( uSurfTint, vec3( wp / 431.0 + 0.23, float( SURF_STONE ) ) ).a, away ); } }
 
   // The two pictures that count most here, one laid over the other by the height of their own stones.
   // From which side it is seen. Mostly the rounded normal says so, and the triangle itself only puts in a word near by: on a narrow cliff the rounded one looks
