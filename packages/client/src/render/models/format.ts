@@ -4,7 +4,7 @@
  *
  * Everything lies under /assets with its own print in its name, so a browser keeps it for good and asks once.
  */
-export const ART_VERSION = 2;
+export const ART_VERSION = 3;
 
 export type MaskChannel = 'R' | 'G' | 'B' | 'A';
 /** One set of pictures. `size`: of the colours, a power of two. */
@@ -37,6 +37,8 @@ export interface Piece {
   fits?: string[];
   /** Of heads and hair: which body it belongs to. */
   body?: string;
+  /** Of what sits on a head and hides the hair: its lowest edge, metres. Hair below that still shows, or everybody would look shaved. */
+  brim?: number;
   /** Of weapons: the role of the bone it is held at. */
   grip?: string;
 }
@@ -112,14 +114,22 @@ export function readTrack(from: ArrayBuffer, at: number, c: Pick<ArtClip, 'keys'
   return { turns: new Int16Array(from, at, n), moves: new Int16Array(from, at + four(n * 2), c.keys * c.moves.length * 3) };
 }
 
-/** What somebody wears, with all that lies under it: what is covered entirely is left out. `worn`: ids of pieces, the body among them. */
-export function shownOf(index: ArtIndex, worn: readonly string[]): string[] {
-  const hidden = new Set(worn.flatMap((id) => index.pieces[id]?.hides ?? []));
-  return worn.filter((id) => {
-    const p = index.pieces[id]; if (!p) return false;
-    if (p.kind === 'body') return p.region === undefined || !hidden.has(p.region);
+/** What is seen of somebody: without what is covered entirely, and of hair under a hat only what is `below` its edge. `worn`: ids of pieces, the body among them. */
+export function shownOf(index: ArtIndex, worn: readonly string[]): { id: string; below: number }[] {
+  const on = worn.flatMap((id) => index.pieces[id] ?? []), hidden = new Set(on.flatMap((p) => p.hides)), out: { id: string; below: number }[] = [];
+  for (const id of worn) {
+    const p = index.pieces[id]; if (!p || (p.kind === 'body' && p.region !== undefined && hidden.has(p.region))) continue;
     // Beards and hair are both hair to whoever makes them, but a hat hides only one of them.
-    if (p.kind === 'hair') return !hidden.has(/beard/.test(id) ? 'beard' : 'hair');
-    return true;
-  });
+    const beard = /beard/.test(id), over = p.kind === 'hair' && hidden.has(beard ? 'beard' : 'hair') ? on.filter((q) => q.hides.includes(beard ? 'beard' : 'hair')).map((q) => q.brim ?? -Infinity) : [];
+    out.push({ id, below: Math.min(Infinity, ...over) });
+  }
+  return out.filter((x) => x.below > -Infinity);
+}
+/** The triangles of it that lie below, and of its corners only those they need. */
+export function below(c: Corners, y: number): Corners {
+  if (y === Infinity) return c;
+  const index: number[] = []; for (let i = 0; i < c.index.length; i += 3) { const t = [c.index[i]!, c.index[i + 1]!, c.index[i + 2]!]; if (t.every((v) => c.position[v * 3 + 1]! < y)) index.push(...t); }
+  const at = new Map<number, number>(), keep: number[] = []; for (const v of index) if (!at.has(v)) { at.set(v, keep.length); keep.push(v); }
+  const pick = <T extends Float32Array | Int8Array | Uint8Array | Uint16Array>(a: T, by: number): T => { const o = new (a.constructor as new (n: number) => T)(keep.length * by); keep.forEach((v, k) => { for (let q = 0; q < by; q++) o[k * by + q] = a[v * by + q]!; }); return o; };
+  return { position: pick(c.position, 3), normal: pick(c.normal, 4), tangent: pick(c.tangent, 4), smooth: pick(c.smooth, 4), uv: pick(c.uv, 2), bone: pick(c.bone, 4), weight: pick(c.weight, 4), index: Uint16Array.from(index, (v) => at.get(v)!) };
 }

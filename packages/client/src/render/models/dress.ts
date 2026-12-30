@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { modelRig, type ModelRig } from './bones.ts';
-import { shownOf, type ArtIndex, type MaskChannel } from './format.ts';
+import { below, shownOf, type ArtIndex, type MaskChannel } from './format.ts';
 import { art, bundle, cornersOf, pages, skinReady } from './store.ts';
 
 /**
@@ -32,7 +32,7 @@ export function dress(worn: readonly string[]): Promise<Dressed | null> {
   const key = worn.join('+'), index = art(); if (!index || worn.length === 0 || !worn.every((id) => index.pieces[id])) return Promise.resolve(null);
   let p = coming.get(key);
   if (!p) coming.set(key, (p = (async () => {
-    const shown = shownOf(index, worn), pieces = shown.map((id) => index.pieces[id]!), skins = [...new Set(pieces.flatMap((q) => q.levels.map((l) => l.skin)))], skeleton = pieces[0]!.skeleton, family = index.skeletons[skeleton]!.family;
+    const shown = shownOf(index, worn), pieces = shown.map(({ id }) => index.pieces[id]!), skins = [...new Set(pieces.flatMap((q) => q.levels.map((l) => l.skin)))], skeleton = pieces[0]!.skeleton, family = index.skeletons[skeleton]!.family;
     if (pieces.some((q) => q.skeleton !== skeleton)) throw new Error('its pieces were made for different bodies');
     await Promise.all([...pieces.map((q) => bundle(q.file)), ...skins.map(skinReady), ...[...new Set(Object.values(index.clips[family] ?? {}).map((c) => c.file))].map(bundle)]); await pages().ready();
     const d = sew(key, index, shown, skins, skeleton, family); made.set(key, d);
@@ -41,10 +41,10 @@ export function dress(worn: readonly string[]): Promise<Dressed | null> {
   return p;
 }
 
-function sew(key: string, index: ArtIndex, shown: readonly string[], skins: readonly string[], skeleton: string, family: string): Dressed {
+function sew(key: string, index: ArtIndex, shown: ReturnType<typeof shownOf>, skins: readonly string[], skeleton: string, family: string): Dressed {
   const rig = rigFor(index, skeleton), book = pages(), bone0 = rig.rig.names.length + PALETTE_ROWS;
-  const many = Math.max(...shown.map((id) => index.pieces[id]!.levels.length)), levels = Array.from({ length: many }, (_, level) => {
-    const parts = shown.map((id) => { const p = index.pieces[id]!, l = Math.min(level, p.levels.length - 1), skin = p.levels[l]!.skin; return { c: cornersOf(id, l), tile: book.at(skin), row: bone0 + skins.indexOf(skin) }; });
+  const many = Math.max(...shown.map(({ id }) => index.pieces[id]!.levels.length)), levels = Array.from({ length: many }, (_, level) => {
+    const parts = shown.map(({ id, below: under }) => { const p = index.pieces[id]!, l = Math.min(level, p.levels.length - 1), skin = p.levels[l]!.skin; return { c: below(cornersOf(id, l), under), tile: book.at(skin), row: bone0 + skins.indexOf(skin) }; });
     const n = parts.reduce((a, p) => a + p.c.uv.length / 2, 0), m = parts.reduce((a, p) => a + p.c.index.length, 0);
     const position = new Float32Array(n * 3), normal = new Int8Array(n * 4), tangent = new Int8Array(n * 4), smooth = new Int8Array(n * 4), at = new Uint16Array(n * 2), page = new Uint8Array(n * 4), bone = new Uint8Array(n * 4), weight = new Uint8Array(n * 4), ix = n > 65535 ? new Uint32Array(m) : new Uint16Array(m);
     let v = 0, i = 0;

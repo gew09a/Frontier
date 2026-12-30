@@ -18,8 +18,8 @@ export interface Role {
 }
 export const MAN = ['human_m_torso', 'human_m_neck', 'human_m_upper_arms', 'human_m_forearms', 'human_m_hands', 'human_m_hips', 'human_m_thighs', 'human_m_shins', 'human_m_feet', 'human_m_face', 'human_m_hair_waves', 'human_m_beard_full'] as const;
 export const GUARD_OUTFIT = ['town_guard_chest', 'town_guard_shoulders', 'town_guard_wrists', 'town_guard_waist', 'town_guard_legs', 'town_guard_feet', 'town_guard_hands', 'town_guard_head'] as const;
-const wolf: Role = { worn: ['grey_wolf'], height: 1.32, muzzle: { bone: 'head', at: [0, -0.04, 0.3] }, rim: '#ffe2c0', rimStrength: 0.5 };
-const guard: Role = { worn: [...MAN, ...GUARD_OUTFIT, 'worn_sword'], height: 1.96, muzzle: { bone: 'handR', at: [0, 0, 0.95] }, rim: '#ffe6bd', rimStrength: 0.55 };
+const wolf: Role = { worn: ['grey_wolf'], height: 1.32, muzzle: { bone: 'head', at: [0, -0.04, 0.3] }, rim: '#ffe2c0', rimStrength: 0.4 };
+const guard: Role = { worn: [...MAN, ...GUARD_OUTFIT, 'worn_sword'], height: 1.96, muzzle: { bone: 'handR', at: [0, 0, 0.95] }, rim: '#ffe6bd', rimStrength: 0.35 };
 export const ROLES: Readonly<Record<string, Role>> = { wolf, guard };
 
 const bodies = new Map<string, CharacterDefinition>();

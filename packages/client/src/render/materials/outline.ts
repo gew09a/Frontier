@@ -42,7 +42,7 @@ export function createOutlineMaterial(by?: { name: string; uniforms: Record<stri
   m.onBeforeCompile = (s) => {
     s.uniforms.uBodies = styleUniforms.uBodies; if (by) Object.assign(s.uniforms, by.uniforms);
     s.vertexShader = ranked(s.vertexShader)
-      .replace('void main() {', `${by ? `${PARS.replace('attribute vec3 aFx;', 'const vec3 aFx = vec3( 0.0, 0.0, 0.72 );')}${by.vertexPars}` : PARS}\nvoid main() {`)
+      .replace('void main() {', `${by ? `${PARS.replace('attribute vec3 aFx;', 'const vec3 aFx = vec3( 0.0, 0.0, 0.58 );')}${by.vertexPars}` : PARS}\nvoid main() {`)
       // MeshBasicMaterial already builds skinMatrix when USE_SKINNING is defined.
       .replace('#include <project_vertex>', `#include <project_vertex>\n${BODY}${by?.vertex ?? ''}`);
     s.fragmentShader = s.fragmentShader

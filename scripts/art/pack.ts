@@ -83,6 +83,8 @@ for (const e of [...ready].sort((a, b) => rank(a) - rank(b))) {
     const name = e.kind === 'hair' || e.kind === 'head' ? e.id : dirname(e.files[0]!).split('/').slice(1).join('_') || e.id;
     let to = bundles.get(name); if (!to) bundles.set(name, (to = { parts: [], at: 0, levels: [], pieces: [] }));
     const piece: Piece = { kind: e.kind, skeleton, file: '', levels: [], hides: [...e.hides, ...e.hidesAlso], ...(e.region ? { region: e.region } : {}), ...(e.slot ? { slot: e.slot } : {}), ...(e.fits.length ? { fits: e.fits } : {}), ...(e.body ? { body: e.body } : {}), ...(grip ? { grip } : {}) };
+    // Two centimetres up inside it nobody sees where the hair ends.
+    if (e.slot === 'head' && e.hidesAlso.length) { let y = Infinity; const at = levels[0]!.mesh.position; for (let i = 1; i < at.length; i += 3) y = Math.min(y, at[i]!); piece.brim = Number((y + 0.02).toFixed(3)); }
     for (const { mesh, skin } of levels) { const bytes = writeCorners(mesh); piece.levels.push({ at: to.at, verts: mesh.uv.length / 2, tris: mesh.index.length / 3, skin }); to.parts.push(bytes); to.at += bytes.length; }
     to.pieces.push(piece); index.pieces[e.id] = piece;
   } catch (err) { refused.push(`${e.id}: ${(err as Error).message}`); }

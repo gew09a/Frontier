@@ -87,6 +87,7 @@ vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
 `;
 /** What the sun does not reach leans warm, never grey. */
 const LIGHT = /* glsl */`
+float shone = clamp( dot( reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, vec3( 0.3333 ) ) / max( 0.02, dot( diffuseColor.rgb, vec3( 0.3333 ) ) ) * 0.9, 0.05, 1.0 );
 {
   float lit = dot( reflectedLight.directDiffuse, vec3( 0.3333 ) ) / max( 1e-4, dot( reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, vec3( 0.3333 ) ) ), ruddy = 1.0 - smoothstep( 0.50, 0.72, diffuseColor.g / max( diffuseColor.r, 0.01 ) );
   outgoingLight *= mix( vec3( 1.0 ), vec3( 1.10, 0.96, 0.90 ), uTaste.z * ruddy * ( 1.0 - smoothstep( 0.10, 0.60, lit ) ) );
@@ -94,7 +95,7 @@ const LIGHT = /* glsl */`
 `;
 
 /** How light, how full in colour, how warm in the shade, how hard the edge of the shade. */
-export const taste = { uTaste: { value: new THREE.Vector4(1.3, 0.92, 1, 0) } };
+export const taste = { uTaste: { value: new THREE.Vector4(1.24, 1.16, 1, 0) } };
 export interface ModelPaints { one: { paint: THREE.Material; ink: THREE.Material }; ranks: { paint: THREE.Material; ink: THREE.Material }; ghost(): THREE.Material }
 let made: ModelPaints | null = null;
 /** For one body, and a second set for many at once, as for our own (toonCharacterMaterial). */

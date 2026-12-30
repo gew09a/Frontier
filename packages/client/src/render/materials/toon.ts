@@ -207,6 +207,10 @@ const SKIN_FRAG_OUT = /* glsl */`
     float up = 0.55 + 0.45 * dot( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz, sn );
     // Forty metres off a body is a few dark pixels in front of dark leaves. The further away, the broader and paler its lit edge.
     float rim = smoothstep( 0.63 - 0.16 * farOff, 0.69 - 0.09 * farOff, f ) * up * ( 1.0 - clamp( glow, 0.0, 1.0 ) );
+#ifdef MODELLED
+    // Painted edges are light already: a finer one, and only as bright as the light there is.
+    rim *= mix( smoothstep( 0.74, 0.86, f ), 1.0, farOff ) * shone;
+#endif
     outgoingLight += vRim.rgb * rim * rimK * ${PAINTED ? 'uBodies.x' : '1.0'} * ( 0.22 + 0.05 * farOff + diffuseColor.rgb );
     outgoingLight += diffuseColor.rgb * vState.z * 0.35;
   }
