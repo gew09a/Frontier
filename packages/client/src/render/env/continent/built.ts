@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CELL_M, WONDER_KINDS, type WonderKind, FOOTPRINTS, PIERS, STANDS, gateSeat, leanAt, leanOf, levelSeat, reachOf, regionAt, waterAt, type Stand, type StructureKind } from '@frontier/shared';
+import { STEPPED } from '@frontier/shared/frontline';
 import { TOWN_FOOTPRINTS } from '@frontier/shared/town';
 import { smoothstep } from '../noise.ts';
 import { KIT, structureScale, type KitId } from '../kit/structures.ts';
@@ -98,6 +99,8 @@ export function seatOfBuilt(b: Built, height: (x: number, z: number) => number):
   // A lantern on its crook is no thing of any plan: a pole, and upright.
   if (!(kind in STANDS) && b.y === undefined) return { y: height(b.x, b.z) + (b.lift ?? 0), right: 0, front: 0, foot: 0 };
   if (b.y !== undefined) return { y: b.y, right: b.lean ?? 0, front: b.tilt ?? 0, foot: 0, ...(how === 'lies' ? { stiff: true } : {}) };
+  // One walks up on it, and what feet stand on is reckoned from the ground in its middle.
+  if (kind in STEPPED) return { y: height(b.x, b.z) + (b.lift ?? 0), right: 0, front: 0, foot: 0 };
   const lift = b.lift ?? 0, up = AFLOAT[kind] ?? (isWonder(kind) ? (WONDER_KINDS[kind] as WonderKind).float : undefined);
   if (up !== undefined) { const r = reachOf(kind); let level = -Infinity; for (const v of [0, r[3] * 0.8, r[2] * 0.8]) { const w = waterAt(b.x + Math.sin(b.yaw) * v, b.z + Math.cos(b.yaw) * v); if (w) level = Math.max(level, w.level); } if (level > height(b.x, b.z) - 1.2 && level > -Infinity) return { y: level + up + lift, right: 0, front: 0, foot: 0 }; }
   const small = lieOfThing(height, kind, b.x, b.z, b.s);
