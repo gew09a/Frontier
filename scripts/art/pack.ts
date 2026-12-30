@@ -164,12 +164,13 @@ for (const j of jobs.values()) {
   if (!need.every((f) => old.includes(f))) fresh.push({ ...j.job, outBase: join(work, s.base), ...(s.maps ? { outMaps: join(work, s.maps) } : {}) });
 }
 // What stands in the land wears sheets that whole families share.
-const land = packLand(art, props, { job(id, { cut, size, ...from }) {
+const land = packLand((f) => readFileSync(join(art, f)), props, { job(id, { cut, size, ...of }) {
+  const from = Object.fromEntries(Object.entries(of).map(([k, f]) => [k, join(art, f)])) as typeof of;
   const key = print(Buffer.concat([Buffer.from(`${PICTURES} ${size} ${cut ? 'cut' : ''}`), ...Object.values(from).map((f) => readFileSync(f))])), base = `land_${id}-${key}.webp`, maps = from.normal || from.mask ? `land_${id}.maps-${key}.webp` : null, need = [base, ...(maps ? [maps] : [])];
   for (const f of need) files.set(f, f);
   if (!need.every((f) => old.includes(f))) fresh.push({ ...from, size, cut, outBase: join(work, base), ...(maps ? { outMaps: join(work, maps) } : {}) });
   return { base, maps };
-} }, put, (why) => { refused.push(why); }), stands = Object.keys(land.models).length;
+} }, (name, b) => put(name, 'pack', gzipSync(b, { level: 9 })), (why) => { refused.push(why); }), stands = Object.keys(land.models).length;
 if (stands > 0) index.land = land;
 if (fresh.length > 0) {
   const lines = fresh.map((j) => JSON.stringify(j)).join('\n'), run = ['python3', 'python', 'py'].map((p) => ({ p, r: spawnSync(p, [join(root, 'scripts', 'art', 'pictures.py')], { input: lines, encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 26 }) })).find((x) => x.r.error === undefined && !/was not found/.test(x.r.stderr));

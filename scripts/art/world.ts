@@ -1,6 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { gzipSync } from 'node:zlib';
 import { writeLand, type LandCorners, type LandIndex, type LandModel } from '../../packages/client/src/render/env/kit/grown/format.ts';
 import { readGlb, type Glb } from './glb.ts';
 import type { Prop } from './manifest.ts';
@@ -32,24 +29,25 @@ export function cornersOf(glb: Glb): LandCorners {
   return c;
 }
 
-/** `keep`: writes a file and says what it is called. */
-export function packLand(art: string, props: readonly Prop[], sheets: Sheets, keep: (name: string, end: string, b: Uint8Array) => string, no: (why: string) => void): LandIndex {
-  const out: LandIndex = { models: {}, sheets: [] }, wide = (png: string): number => readFileSync(join(art, png)).readUInt32BE(16);
+/** `read`: a file of the delivery. `keep`: writes one of ours and says what it is called. */
+export function packLand(read: (file: string) => Uint8Array, props: readonly Prop[], sheets: Sheets, keep: (name: string, b: Uint8Array) => string, no: (why: string) => void): LandIndex {
+  const out: LandIndex = { models: {}, sheets: [] }, wide = (png: string): number => { const b = read(png); return new DataView(b.buffer, b.byteOffset).getUint32(16); };
   /** The place of a picture in the list. Found by what it is, not by who wears it. */
   const sheetOf = (base: string, normal: string | undefined, mask: string | undefined, cut: boolean): number => {
     const id = base.replace(/^.*textures\//, '').replace(/_?basecolor/, '').replace(/\.png$/, '').replace(/[/_]+$/, '').replace(/[/]/g, '.'), had = out.sheets.findIndex((s) => s.id === id); if (had >= 0) return had;
-    const size = 2 ** Math.min(10, Math.round(Math.log2(wide(base)))), f = sheets.job(id, { base: join(art, base), ...(normal ? { normal: join(art, normal) } : {}), ...(mask ? { mask: join(art, mask) } : {}), size, cut });
+    const size = 2 ** Math.min(10, Math.round(Math.log2(wide(base)))), f = sheets.job(id, { base, ...(normal ? { normal } : {}), ...(mask ? { mask } : {}), size, cut });
     return out.sheets.push({ id, size, base: f.base, maps: f.maps, cut }) - 1;
   };
   for (const p of props) try {
-    const levels = p.files.map((f) => cornersOf(readGlb(readFileSync(join(art, f)), f))), parts: Uint8Array[] = [], has = KINDS.map((_, k) => levels.some((l) => l.leaf.includes(k))); let at = 0;
+    const levels = p.files.map((f) => cornersOf(readGlb(read(f), f))), parts: Uint8Array[] = [], has = KINDS.map((_, k) => levels.some((l) => l.leaf.includes(k))); let at = 0;
     // The bark of a bush is called bark, the stone of a rock stone: whatever is not leaves is the solid one.
     const solid = Object.keys(p.maps).find((k) => k !== 'leaves' && !/_(normal|mask)$/.test(k)), maskOf = (name: string): string | undefined => p.maps[`${name}_mask`] ?? ((name === 'leaves') === has[1] ? p.mask : undefined);
     if (has[0] && !solid) throw new Error('no picture for what is not leaves'); if (has[1] && !p.maps.leaves) throw new Error('no picture for its leaves');
     const place = (name: string | undefined, there: boolean, cut: boolean): number => (there && name ? sheetOf(p.maps[name]!, p.maps[`${name}_normal`], maskOf(name), cut) : -1);
     const m: LandModel = { file: '', levels: [], sheets: [place(solid, has[0]!, false), place('leaves', has[1]!, true)], colours: [p.colours.R ?? (has[1] ? null : p.colours.A ?? null), p.colours.G ?? p.colours.B ?? null, p.colours.A ?? null], neutral: p.neutral ?? '#b1b1b1' };
     for (const l of levels) { const b = writeLand(l); m.levels.push({ at, verts: l.leaf.length, tris: l.index.length / 3 }); parts.push(b); at += b.length; }
-    m.file = keep(`land_${p.id}`, 'pack', gzipSync(Buffer.concat(parts), { level: 9 })); out.models[p.id] = m;
+    const all = new Uint8Array(at); let o = 0; for (const b of parts) { all.set(b, o); o += b.length; }
+    m.file = keep(`land_${p.id}`, all); out.models[p.id] = m;
   } catch (e) { no(`${p.id}: ${(e as Error).message}`); }
   return out;
 }

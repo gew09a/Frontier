@@ -1,8 +1,4 @@
 import * as THREE from 'three';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { gunzipSync } from 'node:zlib';
 import { afterEach, describe, expect, it } from 'vitest';
 import { growthDef } from '@frontier/shared';
 import { readManifest } from '../../../scripts/art/manifest.ts';
@@ -95,14 +91,12 @@ describe('packing what stands in the land', () => {
     expect(props.map((p) => [p.id, p.ready])).toEqual([['oak', false], ['beech', true]]); expect(ready).toEqual([]); expect(waiting).toBe(1); expect(refused).toHaveLength(3); expect(JSON.stringify(props)).not.toMatch(/somebody|ours to use/);
   });
   it('lets two kinds of tree lie on one sheet of leaves', () => {
-    const art = mkdtempSync(join(tmpdir(), 'land-')), put = (f: string, b: Uint8Array): void => { mkdirSync(dirname(join(art, f)), { recursive: true }); writeFileSync(join(art, f), b); }, png = new Uint8Array(33); new DataView(png.buffer).setUint32(16, 1024);
-    try {
-      const { props } = readManifest([entry('oak'), entry('beech')]); for (const p of props) { for (const f of p.files) put(f, glb(true)); for (const f of [...Object.values(p.maps), p.mask!]) put(f, png); }
+    const art = new Map<string, Uint8Array>(), png = new Uint8Array(33); new DataView(png.buffer).setUint32(16, 1024);
+      const { props } = readManifest([entry('oak'), entry('beech')]); for (const p of props) { for (const f of p.files) art.set(f, glb(true)); for (const f of [...Object.values(p.maps), p.mask!]) art.set(f, png); }
       const kept_ = new Map<string, Uint8Array>(), jobs: string[] = [], sheets: Sheets = { job(id, j) { jobs.push(id); expect(j.cut).toBe(id.endsWith('leaves')); expect(j.mask).toMatch(j.cut ? /leaves_mask/ : /bark_mask/); return { base: `${id}.webp`, maps: null }; } }, bad: string[] = [];
-      const land = packLand(art, props, sheets, (name, end, b) => { kept_.set(`${name}.${end}`, b); return `${name}.${end}`; }, (w) => { bad.push(w); });
+      const land = packLand((f) => art.get(f)!, props, sheets, (name, b) => { kept_.set(name, b); return name; }, (w) => { bad.push(w); });
       expect(bad).toEqual([]); expect(land.sheets.map((s) => s.id)).toEqual(['oak.bark', 'wood.leaves', 'beech.bark']); expect(jobs).toHaveLength(3); expect(land.models.oak!.sheets).toEqual([0, 1]); expect(land.models.beech!.sheets).toEqual([2, 1]);
-      const m = land.models.oak!, raw = gunzipSync(kept_.get(m.file)!), b = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length) as ArrayBuffer; for (const l of m.levels) { const c = readLand(b, l); expect(Math.max(...c.index)).toBeLessThan(c.leaf.length); expect(new Set(c.leaf)).toEqual(new Set([0, 1])); }
-    } finally { rmSync(art, { recursive: true, force: true }); }
+      const m = land.models.oak!, b = kept_.get(m.file)!.buffer as ArrayBuffer; for (const l of m.levels) { const c = readLand(b, l); expect(Math.max(...c.index)).toBeLessThan(c.leaf.length); expect(new Set(c.leaf)).toEqual(new Set([0, 1])); }
   });
 });
 
