@@ -14,6 +14,8 @@ const as = (r: Role, change: Partial<Role>): Role => ({ ...r, ...change });
 const role = (model: string, height: number, muzzle: NonNullable<Role['muzzle']>, rim: string, rimStrength: number, tint?: Tint): Role => ({ worn: [model], height, muzzle, rim, rimStrength, ...(tint ? { tint } : {}) });
 
 const footman = role('skeleton_footman', 1.92, { bone: 'gripR', at: [-0.2, -0.42, 0.3] }, COLD, 0.5);
+/** Arrows in his ribs and somebody's thigh for a club: whoever has a load to carry, or fell where he stood. */
+const rattler = role('rattlebones', 2, { bone: 'handR', at: [-0.12, -0.5, 0.15] }, COLD, 0.5);
 const mage = role('bone_mage', 2.18, { bone: 'flame', at: [0, 0.08, 0] }, COLD, 0.5);
 const king = role('barrow_king', 2.75, { bone: 'axe', at: [-0.3, 0.9, 0.1] }, COLD, 0.6);
 const digger = role('zombie_gravedigger', 2.75, { bone: 'lantern', at: [0, -0.18, 0.06] }, '#dce6b8', 0.45);
@@ -78,7 +80,8 @@ const NAMED: Readonly<Record<string, Role>> = {
   'front:burnt_heap': as(golem, { height: 2.75, rim: EMBER, light: '#ff7a24' }),
   'front:burnt_sweeper': role('fire_imp', 1.6, { bone: 'flame', at: [0, 0.08, 0.05] }, EMBER, 0.45),
   'front:wild_left_to_guard': as(king, { height: 2.95, rim: '#ffe0a0', tint: ['#9a9484', 0.6] }), 'front:stone_sleeper': as(king, { height: 2.95, rim: '#ffe0a0', tint: ['#9a9484', 0.6] }), 'front:great_offering': role('old_offering', 2.7, { bone: 'head', at: [0, -0.3, 0.6] }, BLOOD, 0.45), 'front:great_ninth_guest': as(bones, { height: 6.6, rim: BLOOD, light: '#ff4a2a' }),
-  'front:burnt_hand': as(footman, { light: '#ff8a3c' }), 'front:burnt_carrier': as(footman, { light: '#ff8a3c' }), 'front:burnt_bellows': as(ghoul, { light: '#ff8a3c' }), 'front:burnt_stoker': as(mage, { light: '#ff8a3c' }),
+  'front:burnt_hand': as(footman, { light: '#ff8a3c' }), 'front:burnt_carrier': as(rattler, { light: '#ff8a3c' }), 'front:burnt_bellows': as(ghoul, { light: '#ff8a3c' }), 'front:burnt_stoker': as(mage, { light: '#ff8a3c' }),
+  mill_carrier: rattler, 'front:shift_carrier': rattler, 'front:not_relieved': rattler, 'dawnreach:footsore': rattler, sergeant_nobody: rattler, 'palewaste:f_kings_hound': role('bone_hound', 1.6, { bone: 'jaw', at: [0, -0.05, 0.3] }, ICE, 0.5),
   // Brothers were laid down in their shrouds, and came up in them. Their abbot kept his staff.
   drowned_brother: shroud, drowned_novice: shroud, abbot: as(lich, { height: 2.2, rim: WET, tint: ['#6f8a5a', 0.45], light: '#b6f58a' }),
   precentor: { ...role('choir', 2.78, { bone: 'bell', at: [0, -0.5, 0.1] }, WET, 0.6), light: '#a8dcf0' },
