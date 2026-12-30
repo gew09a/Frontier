@@ -121,6 +121,8 @@ export function* natives(s: Desk, ring: Ring): Generator<void, Natives> {
     for (const k of [-1, 1]) { s.put('field_barricade', by(g, k * 5.6, 5.5), g.yaw + k * 0.3, from(1)); s.put(k > 0 ? 'cart' : 'shield_rail', by(g, k * 8.2, 2.6), g.yaw + k * 0.5, from(1)); s.put('field_stakes', by(g, k * 6, 10), g.yaw + k * 0.25, from(2)); s.put('field_stakes', by(g, k * 10.4, 8), g.yaw + k * 0.5, from(3)); s.put('vhar_post', by(g, k * 5.8, -2.4), g.yaw, (v) => enemys(v) && v.ready < def.wall.gates, 1.1); s.put('ember_brazier', by(g, k * 5, -5.4), 0, from(1)); }
     foe(`watch.${i}`, 'foot', by(g, 2.4, 2.5), g.yaw, { roam: 1.2, steps: [0, 3], pair: 10 + i }); if (i === 0) foe('watch.also', 'shot', by(g, -2.4, 2), g.yaw, { roam: 1.2, steps: [0, 3], pair: 10 });
     if (i > 0) foe(`militia.${i}.0`, 'levy', by(g, -2.4, 2.4), g.yaw, { roam: 1.5, steps: [1, 1], pair: 10 + i }); foe(`gate.${i}`, 'shot', by(g, i ? -2.4 : 0.4, 0.6), g.yaw, { roam: 1.2, steps: [2, 3], pair: 10 + i }); foe(`gate.${i}.heavy`, 'heavy', by(g, 0, 7), g.yaw, { roam: 1, steps: [3, 3], pair: 10 + i });
+    // The only way in is held by two of them.
+    if (ring.gates.length === 1) foe(`gate.${i}.heavy.1`, 'heavy', by(g, 2.2, 8.2), g.yaw, { roam: 1, steps: [3, 3], pair: 10 + i });
   });
   const bell = n.plots.find((p) => p.kind === 'board'); if (bell) { foe('bell', 'levy', by(bell, 0, 2.6), bell.yaw + Math.PI, { roam: 0, steps: [1, 2], pair: 30, habit: { doing: 'hammer', x: bell.x, z: bell.z } }); foe('bell.also', 'levy', by(bell, 1.8, 3.2), bell.yaw, { roam: 2, steps: [1, 1], pair: 30 }); }
   // Held: those who have marched in walk the roads outside, two by two.

@@ -8,7 +8,8 @@ import type { Deed, NodeId, War, WireTrouble } from '@frontier/shared/frontline'
 vi.hoisted(() => { (globalThis as { frontierWorld?: string }).frontierWorld = 'frontline'; });
 const load = async () => ({ f: await import('@frontier/shared/frontline'), a: await import('../src/audio/frontline/index.ts'), far: await import('../src/audio/frontline/far.ts'), sites: await import('../src/audio/frontline/sites.ts'), bank: await import('../src/audio/bank.ts'), dsp: await import('../src/audio/dsp.ts'), front: await import('../src/audio/frontline/bank.ts'), space: await import('../src/audio/space.ts'), places: await import('../src/audio/frontline/places.ts'), hands: await import('../src/audio/frontline/hands.ts'), work: await import('../src/audio/frontline/work.ts') });
 let m: Awaited<ReturnType<typeof load>>;
-beforeAll(async () => { m = await load(); }, 60_000);
+/** On the real land: how high a place lies decides whether the wind is heard there. The files are read by server code, which the client must not be compiled against. */
+beforeAll(async () => { m = await load(); (await import(/* @vite-ignore */ new URL('../../server/src/world/land.ts', import.meta.url).href) as { installRealLand(): void }).installRealLand(); }, 120_000);
 
 interface Note { s: number; name: SoundName; /** Metres from me, and towards where. */ d: number; x: number; z: number; /** As it arrives. */ level: number }
 function stand(at: { x: number; z: number }) {

@@ -70,7 +70,8 @@ function work(s: Stretch, held: NodeId): Works {
     const end = dir > 0 ? to : -from; let a = half - 0.1, n = 0; const mine = decks.filter((d) => d * dir > 0).map((d) => d * dir).sort((p, q) => p - q);
     while (a < end - 0.8) {
       const deck = mine[0] !== undefined && a >= mine[0] - 3.6, l = deck ? 4 : Math.min(4.9, Math.max(1.6, end - a)), m = (a + l / 2) * dir; if (deck) mine.shift(); a += l; n++;
-      const p0 = frame(m - l / 2), p1 = frame(m + l / 2), p = { x: (p0.x + p1.x) / 2, z: (p0.z + p1.z) / 2 }, f = frame(m); if (f.shut || depthAt(p.x, p.z) > 1.1) continue;
+      const p0 = frame(m - l / 2), p1 = frame(m + l / 2), p = { x: (p0.x + p1.x) / 2, z: (p0.z + p1.z) / 2 }, f = frame(m); // A brook no wider than half a length is no water that shuts anything: the wall goes on over it.
+      if ([-0.45, 0, 0.45].every((k) => frame(m + k * l).shut) || depthAt(p.x, p.z) > 1.4) continue;
       const dx = p1.x - p0.x, dz = p1.z - p0.z, L = hypot(dx, dz) || 1; let yaw = atan2(-dz / L, dx / L); if (Math.abs(atan2(f.fx, f.fz) - yaw) > 1.6 && Math.abs(atan2(f.fx, f.fz) - yaw) < 4.7) yaw += Math.PI;
       const burnt = n <= 3, late = n % 3 === 0 ? 3 : 2, dug = a < 27 ? 2 : late;
       if (solid.some((q) => beyondBox(q, p.x, p.z) < -0.4)) continue;

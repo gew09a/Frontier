@@ -95,8 +95,8 @@ const SAID: Readonly<Record<string, Words>> = {
   },
   volley: {
     name: 'Training: Volley',
-    text: 'You\'re good against one enemy, but the Vhar never come alone. I can teach you to hit all of them at once.\n\nBring me fir wood for arrows and hunt different kinds of beasts.',
-    wait: 'There is fir in the forest around Portal Camp. Each beast has to be a different kind.',
+    text: 'You\'re good against one enemy, but the Vhar never come alone. I can teach you to hit all of them at once.\n\nBring me beech wood for arrows and hunt different kinds of beasts.',
+    wait: 'There are beeches in the woods around Portal Camp. Each beast has to be a different kind.',
     done: 'These will make good arrows. Shoot high and let them come down on the whole group.',
   },
   rattling_shot: {

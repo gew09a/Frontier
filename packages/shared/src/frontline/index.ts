@@ -41,6 +41,7 @@ export { quartersOf, type Quarter } from './places/quarters.ts';
 export { PLACES } from './places/kinds.ts';
 export { PLACE_SIZE, SLIGHTLY, type PlaceSize, type SizeOf } from './size.ts';
 export { groundR, lobesOf, sizesOf, type GroundKind, type Lobe, type Squad, type SquadMan } from './places/grounds.ts';
+export { isTaken } from './taken.ts';
 export * from './incidents/index.ts';
 export * from './master/index.ts';
 export * from './halls/index.ts';

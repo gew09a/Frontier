@@ -1,4 +1,5 @@
 import { CELL_M, hashString, mulberry32, regionAt, type EnemyId } from '@frontier/shared';
+import { CRAFT_NODES } from '@frontier/shared/crafts';
 import { FRONT_PLAN, OLD_ONES, THE_GROUND, TOP_STRENGTH, spanOf, stageNow, whoIn, wildOf, wildStrength } from '@frontier/shared/frontline';
 import { addLife, stir, type CellSpawn } from '../../../sim/regions.ts';
 import type { Zone } from '../../../sim/zone.ts';
@@ -23,7 +24,7 @@ const toWay = (x: number, z: number): number => {
   }
   return d;
 };
-/** Where it is in this stretch of time: level, quiet, and a walk from the next way. Tried out beside the ways of its country until one is right, so a dozen lands cost no more than one. */
+/** Where it is in this stretch of time: level, quiet, and a walk from the next way. Tried out beside the ways of its country until one is right, so a dozen lands cost no more than one; and beside what people gather there, for a country may lie where hardly a way goes. */
 /** Whoever has just come through is out for goats with a crate lid on his arm: none of them within so many metres of the portal. */
 const FAR_FROM_HOME_M = 480;
 function lairFor(id: string, country: string, span: number): Lair | null {
@@ -35,10 +36,11 @@ function lairFor(id: string, country: string, span: number): Lair | null {
   }
   return null;
 }
-const ways = new Map<string, (readonly [number, number])[]>();
+const ways = new Map<string, (readonly [number, number])[]>(), beds = new Map<string, readonly (readonly [number, number])[]>();
 function besides(country: string): readonly (readonly [number, number])[] {
   if (ways.size === 0) for (const w of FRONT_PLAN.ways) for (const p of w.points) { const c = regionAt(p[0], p[1]); if (c !== null) { const l = ways.get(c); if (l) l.push(p); else ways.set(c, [p]); } }
-  return ways.get(country) ?? [];
+  let l = beds.get(country); if (!l) beds.set(country, l = [...(ways.get(country) ?? []).filter((_, i) => i % 6 === 0), ...CRAFT_NODES.filter((n) => n.country === country).map((n) => [n.x, n.z] as const)]);
+  return l;
 }
 export function settleWild(zone: Zone): void {
   if (!zone.life) return;

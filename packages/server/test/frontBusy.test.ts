@@ -22,7 +22,7 @@ function game() {
   };
   return g;
 }
-const first = (g: ReturnType<typeof game>): Stretch => m.f.bordersOf(g.f.plan).find((b) => g.f.war.line!.fronts[b.id])!.stretches.find((s) => s.road)!;
+const first = (g: ReturnType<typeof game>): Stretch => m.f.bordersOf(g.f.plan).find((b) => g.f.war.line!.fronts[b.id] && b.stretches.some((s) => s.road))!.stretches.find((s) => s.road)!;
 
 describe('the line, where somebody stands before it', () => {
   it('is manned, comes out when its guard is down, is open when those are down too, and can be burnt', () => {
@@ -33,7 +33,7 @@ describe('the line, where somebody stands before it', () => {
     g.step(17_000); const back = g.men(st, 'back'); expect(back.length).toBe(m.f.SQUADS.back.length); for (const e of back) expect((e.move.x - w.gate.x) * out.x + (e.move.z - w.gate.z) * out.z, 'before the gate').toBeGreaterThan(0);
     for (const e of back) g.kill(e); g.step(1500); expect(g.look(st)).toBe('open'); expect(g.men(st, 'wall')).toEqual([]);
     // What is left of it burns, for whoever takes the time.
-    const thing = [...g.zone.npcs.values()].find((e) => e.name === 'Works of the Vhar')!; expect(thing).toBeDefined(); expect(m.part.lineOfTheShore.finish!(g.zone, g.p, thing)).toBe(true); g.step(1200); expect(g.look(st)).toBe('burnt');
+    const thing = [...g.zone.npcs.values()].find((e) => e.name === 'Vhar Barricade')!; expect(thing).toBeDefined(); expect(m.part.lineOfTheShore.finish!(g.zone, g.p, thing)).toBe(true); g.step(1200); expect(g.look(st)).toBe('burnt');
     // Gone from there for as long as it takes, and it stands as before.
     g.to(g.f.plan.portal.x, g.f.plan.portal.z); g.step(1000); g.f.war = { ...g.f.war, now: g.f.war.now + m.f.LINE.burnt + 1000 }; g.step(2000); expect(g.look(st)).toBe('whole');
     g.to(w.gate.x + out.x * 80, w.gate.z + out.z * 80); g.step(30_000); expect(g.men(st).length).toBe(w.posts.filter((q) => q.squad !== 'dig').length);
@@ -41,7 +41,7 @@ describe('the line, where somebody stands before it', () => {
   it('opens for a column of their own and shuts behind it', () => {
     const g = game(), st = first(g), gate = st.points[st.gate]!; g.to(gate.x + 60, gate.z); g.step(3000); expect(g.look(st)).toBe('whole');
     let there = true; m.coming.COMING.push(() => (there ? [gate] : [])); g.step(1500);
-    const said = (): boolean => { const l = [...g.p.outbox].reverse().find((q) => q.t === 'line'); return l?.t === 'line' && (l.list.find((q) => q.id === st.border)?.open?.some(([n, how]) => n === st.n && how === 'sally') ?? false); }, shut = (): number => g.zone.collision.query(gate.x, gate.z, 1).filter((c) => c.tag === 'spike_wall' && Math.hypot(c.x - gate.x, c.z - gate.z) < 2.6).length;
+    const said = (): boolean => { const l = [...g.p.outbox].reverse().find((q) => q.t === 'line'); return l?.t === 'line' && (l.list.find((q) => q.id === st.border)?.open?.some(([n, how]) => n === st.n && how === 'sally') ?? false); }, shut = (): number => g.zone.collision.query(gate.x, gate.z, 1).filter((c) => (c.tag === 'field_stakes' || c.tag === 'field_barricade') && Math.hypot(c.x - gate.x, c.z - gate.z) < 2.6).length;
     expect(said()).toBe(true); expect(shut()).toBe(0); there = false; g.step(12_000); expect(said()).toBe(false); expect(shut()).toBeGreaterThan(0);
   });
 });

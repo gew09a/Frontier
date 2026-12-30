@@ -22,9 +22,9 @@ describe('whose ground a spot is', () => {
 });
 
 describe('the line', () => {
-  it('runs behind the places next to the portal on the first morning, and nobody there is cut off', () => {
+  it('runs behind the places next to the portal on the first morning, and beside its own ground only where that meets one no road leads to; nobody there is cut off', () => {
     const s = first(); expect(Object.keys(s.fronts).length).toBeGreaterThan(2);
-    for (const [id, f] of Object.entries(s.fronts)) { expect(id).not.toContain(`${home}|`); expect(next).not.toContain(f.held); expect(viewAt(s, bordersOf(plan).find((b) => b.id === id)!.stretches[0]!, 0)).toMatchObject({ step: 4, look: 'whole' }); }
+    for (const [id, f] of Object.entries(s.fronts)) { if (id.startsWith(`${home}|`)) expect(next, id).not.toContain(id.slice(home.length + 1)); expect(f.held).not.toBe(home); expect(next).not.toContain(f.held); expect(viewAt(s, bordersOf(plan).find((b) => b.id === id)!.stretches[0]!, 0)).toMatchObject({ step: 4, look: 'whole' }); }
     for (const n of plan.nodes) expect(cutOffBy(plan, ours(), n.x, n.z), n.name).toBe(n.id !== home && !next.includes(n.id));
   });
   it('is dug anew before the next places when one is taken, over an hour, and lies in ruins where nobody needs it any more', () => {
