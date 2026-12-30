@@ -5,7 +5,7 @@ import { createCardPool, newPatch, type Patch } from '../src/render/env/continen
 
 /** A card that has every picture already and counts what it is sent. */
 const sent: { tex: object; row: number; rows: number }[] = [];
-const card = { properties: { get: (o: object) => ({ __webglTexture: o }) }, state: { bindTexture(_t: number, tex: object) { last = tex; }, pixelStorei() { /* nothing to remember */ } }, getContext: () => ({ texSubImage2D: (...a: number[]) => { sent.push({ tex: last, row: a[3]!, rows: a[5]! }); } }) };
+const card = { properties: { get: (o: object) => ({ __webglTexture: o }) }, state: { activeTexture() {}, bindTexture(_t: number, tex: object) { last = tex; }, pixelStorei() { /* nothing to remember */ } }, getContext: () => ({ texSubImage2D: (...a: number[]) => { sent.push({ tex: last, row: a[3]!, rows: a[5]! }); } }) };
 let last: object = {};
 const eye = new THREE.PerspectiveCamera(58, 1.8, 0.1, 5000), quad = new THREE.PlaneGeometry(2, 2);
 const pool = (room: number, feet = false): ReturnType<typeof createCardPool> => createCardPool(new THREE.MeshBasicMaterial(), quad, room, feet);
