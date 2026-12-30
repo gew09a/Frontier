@@ -48,6 +48,19 @@ Models made by others (`npm run art`) stand in for bodies of our own. This is th
 
 Bold: new enemies. The first five fight exactly as whoever they stand in for (`OFFERED` in `shared/frontline/foes.ts`): `foeFor` sends an imp for a hound in one of four, a war bear for a brute in three of ten, a pyre for a shaman in one of five, a possessed one for a soldier in one of twelve from level 14, an altar for a brute in one of five from level 15. War gates let them through too. The wild ones are lines in `frontline/wild/kinds.ts`, the great one in `wild/great.ts`.
 
+## Elves and dwarves the Vhar hold as slaves (The Crossing)
+
+`cast/slaves.ts`. Bodies `elf_f` and `dwarf_m` of the delivery, as tall as 1.9 and 1.5 m in the world whatever the scale of the one they stand in for. Barefoot, ragged trousers and sash (monk), the elf a villager's shirt, the dwarf nothing on his chest; dirty skin, undyed cloth, no helmet, no armor. Collar and cuffs are ours (`models/irons.ts`, one piece per body), until there are some in a delivery.
+
+| Enemy | Stands in for | In the hands |
+|---|---|---|
+| Enslaved Elf: elf_sling, elf_spear | Vhar Slinger, Spearman | bow_hunting, villager_pitchfork |
+| Enslaved Elf: elf_feller, elf_gleaner | Vhar Feller, Harvester | axe_hatchet, nothing |
+| Enslaved Dwarf: dwarf_axe, dwarf_spear | Vhar Axeman, Spearman | axe_hatchet, villager_pitchfork |
+| Enslaved Dwarf: dwarf_digger, dwarf_hauler | Vhar Digger, Hauler | our pick, nothing |
+
+Same numbers as whoever they stand in for, and they count for him in every quest, lesson and drop. About one in eight of the ordinary troops (`orSlave` in `shared/frontline/foes.ts`): never two side by side, so no squad is made of slaves alone; dwarves where iron and stone are dug, elves where trees are felled, half and half elsewhere. Not among captains, heavy ones, shamans, militia, villagers in their houses, nor at war gates and in halls. Test: `server/test/frontSlaves.test.ts`.
+
 ## Whose name says something else than his body
 
 `NAMED` in dead.ts: the Gravedigger, the Drowned Sailor and the Undead Foreman (zombie_gravedigger), the Ghoul King (ghoul), the Elder Fire Drake (elder_drake), the Undead Captain, Undead Guard and Stone Sleeper (barrow_king), Straw Golem, Harvest Wraith, Straw Giant and Reaper (scarecrow), the Plains Banshee (grave_wisp, red light), the Slag Golem (rock_golem, orange light), the Bone Colossus (bone_golem), a Cinder Imp (fire_imp), the brothers of the Abbey (mummy, wet green). Their voices still go by the body: a Straw Giant bells like a stag.
