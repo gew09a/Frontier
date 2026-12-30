@@ -32,17 +32,24 @@ function round(w: Wall, a: Point, b: Point): { first: Point; long: number } {
   for (let i = 0; i < n; i++) if (open[i]) for (const dir of [1, n - 1]) { let long = len(a, w.out[i]!); for (let k = 0, j = i; k < n; k++) { if (last[j]) { const all = long + len(w.out[j]!, b); if (all < best.long) best = { first: w.out[i]!, long: all }; break; } const next = (j + dir) % n; long += len(w.out[j]!, w.out[next]!); j = next; } }
   return best;
 }
+/** Past which place, and to where, he has been sent straight on. */
+let straight: { of: NodeDef['id']; to: Point } | null = null;
 let was: { mx: number; mz: number; tx: number; tz: number; to: Point | null } | null = null;
 /** Where to go first, or null: straight on. `via`: where the way there leads next, as if there were no wall; it is what counts as long as both are outside. */
 export function byGate(nodes: { get(id: NodeDef['id']): WireNode | undefined } | undefined, me: Point, goal: Point, via: Point = goal): Point | null {
   if (!nodes) return null;
-  const d = FRONT_PLAN.nodes.find((n) => len(me, n) < n.r + NEAR_M); if (!d || !walled(nodes.get(d.id))) return null;
+  const d = FRONT_PLAN.nodes.find((n) => len(me, n) < n.r + NEAR_M); if (!d || !walled(nodes.get(d.id))) { straight = null; return null; }
   const w = wallOf(d), mine = behindWall(d, me), its = behindWall(d, goal), over = behindWall(d, via);
   // The road over the land runs right through the camp: whoever follows it again behind the first corner is led back in by it, and round and round. So as long
   // as the wall stands between him and where he is going it is the wall that counts, and the road only where it keeps to his side of it.
   if (mine && its) return over ? null : goal;
   // Nor back to where the wall stands before him again: one was led to and fro between two corners.
-  if (!mine && !its && !shut(w, me, goal)) return over || shut(w, me, via) || shut(w, via, goal) ? goal : null;
+  // And what has been said once holds: off the road the way over the land leads back to it from every step anew, now through the camp and now not, and the arrow turned
+  // to and fro on one spot.
+  if (!mine && !its && !shut(w, me, goal)) {
+    const same = straight !== null && straight.of === d.id && len(straight.to, goal) < 1; if (!same && !over && !shut(w, me, via) && !shut(w, via, goal)) return null;
+    if (!same) straight = { of: d.id, to: { x: goal.x, z: goal.z } }; return goal;
+  }
   const mx = Math.round(me.x * 2), mz = Math.round(me.z * 2), tx = Math.round(goal.x * 2), tz = Math.round(goal.z * 2); if (was && was.mx === mx && was.mz === mz && was.tx === tx && was.tz === tz) return was.to;
   was = { mx, mz, tx, tz, to: find(w, mine, its, me, goal) }; return was.to;
 }

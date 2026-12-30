@@ -41,14 +41,16 @@ function led(from: { x: number; z: number }, to: { x: number; z: number }): { go
   }
   return { gone: Math.round(gone), through, left: Math.round(Math.hypot(to.x - me.x, to.z - me.z)) };
 }
+/** Five spots round the camp, one on every side of it where there is land: metres east and south of it. */
+const ROUND = [[-250, -60], [-120, -330], [230, -250], [60, 290], [330, 80]].map(([x, z]) => ({ x: FRONT_HOME.x + x!, z: FRONT_HOME.z + z! }));
 it('does not lead in circles round the camp, whatever the road says', () => {
-  const rise = PLACES['front:shore.0_hill' as keyof typeof PLACES]!, homes = ['front:scout', 'shore:hamo', 'front:smith', 'shore:rufus'].map(P), all = [rise, { x: -2177, z: 669 }, { x: -1915, z: 534 }, { x: -2114, z: 180 }, { x: -2031, z: 610 }, { x: -2273, z: 798 }], bad: string[] = [];
+  const rise = PLACES['front:shore.0_hill' as keyof typeof PLACES]!, homes = ['front:scout', 'shore:hamo', 'front:smith', 'shore:rufus'].map(P), all = [rise, ...ROUND], bad: string[] = [];
   for (const h of homes) for (const o of all) for (const [a, b] of [[h, o], [o, h]] as const) { const r = led(a, b), air = Math.hypot(a.x - b.x, a.z - b.z); if (r.left > 3 || r.through > 1 || r.gone > air * 1.5 + /* once along the wall to the gate */ 160) bad.push(`${Math.round(a.x)},${Math.round(a.z)} to ${Math.round(b.x)},${Math.round(b.z)}: ${r.gone} m for ${Math.round(air)}, ${r.through} times through the wall, ${r.left} left`); }
   expect(bad).toEqual([]);
 }, 200_000);
 
 it('nor from one trunk to the next with the camp between them', () => {
-  const round = CRAFT_NODES.filter((n) => /wreck_oak|strand_iron|red_flax/.test(n.id) && Math.hypot(n.x - FRONT_HOME.x, n.z - FRONT_HOME.z) < 260).map(({ x, z }) => ({ x, z })), herd = { x: -2032, z: 670 }, bad: string[] = [];
+  const round = CRAFT_NODES.filter((n) => /wreck_oak|strand_iron|red_flax/.test(n.id) && Math.hypot(n.x - FRONT_HOME.x, n.z - FRONT_HOME.z) < 260).map(({ x, z }) => ({ x, z })), herd = ROUND[3]!, bad: string[] = [];
   for (const a of [herd, ...round]) for (const b of round) { const air = Math.hypot(a.x - b.x, a.z - b.z); if (air < 90) continue; const r = led(a, b); if (r.left > 3 || r.through > 0 || r.gone > air * 1.5 + 120) bad.push(`${Math.round(a.x)},${Math.round(a.z)} to ${Math.round(b.x)},${Math.round(b.z)}: ${r.gone} m for ${Math.round(air)}, ${r.through} times through the wall, ${r.left} left`); }
   expect(bad).toEqual([]);
 }, 400_000);

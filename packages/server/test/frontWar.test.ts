@@ -81,10 +81,10 @@ describe('node 1, with flesh on it', () => {
   }, 240_000);
 
   it('is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one\'s', () => {
-    const g = game(), { f } = g, [first, second] = f.plan.lands as [(typeof f.plan.lands)[number], (typeof f.plan.lands)[number]], at = first.nodes[1]!, d = first.nodes[3]!, kits = (at: string): [string, string][] => g.alive().filter((e) => e.def.id.startsWith('front:') && m.people.frontSpawn(e.slot?.spawn)?.front === at && !m.people.frontSpawn(e.slot?.spawn)!.officer).map((e) => [e.def.id, e.wire.gear?.kit ?? '-']);
+    const g = game(), { f } = g, first = f.plan.lands[0]!, /* Out of the land ahead, whether it is on the map yet or not (people.ts). */ next = f.plan.lands[1]?.id ?? 'beyond', at = first.nodes[1]!, d = first.nodes[3]!, kits = (at: string): [string, string][] => g.alive().filter((e) => e.def.id.startsWith('front:') && m.people.frontSpawn(e.slot?.spawn)?.front === at && !m.people.frontSpawn(e.slot?.spawn)!.officer).map((e) => [e.def.id, e.wire.gear?.kit ?? '-']);
     g.to(at.camps[0]!.x + 20, at.camps[0]!.z); g.step(3000); expect(kits(at.id).length).toBeGreaterThan(3); for (const [who, kit] of kits(at.id)) expect(kit, who).toBe(`${first.id}/0`);
     m.dev.runFrontCommand(g.world, g.p, { k: 'war', do: 'alert', n: 100, id: d.id }); m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: 'wake', n: 3, id: d.id }); g.to(d.banner.x + 6, d.banner.z); g.step(6000);
-    const after = kits(d.id); expect(after.length).toBeGreaterThan(5); for (const [who, kit] of after) expect(kit, who).toBe(`${who === 'front:shield' ? second.id : first.id}/2`); expect(after.map(([who]) => who)).toContain('front:shield');
+    const after = kits(d.id); expect(after.length).toBeGreaterThan(5); for (const [who, kit] of after) expect(kit, who).toBe(`${who === 'front:shield' ? next : first.id}/2`); expect(after.map(([who]) => who)).toContain('front:shield');
   }, 120_000);
 
   it('at peace has wolves and thieves where the camps were, and no soldier of theirs', () => {
@@ -115,7 +115,9 @@ describe('node 1, with flesh on it', () => {
   }, 120_000);
 
   it('goes on in the next land: by a word of whoever tries it out one stands before it, and what is far away is nobody\'s work', () => {
-    const g = game(), { f } = g, [first, second] = f.plan.lands as [(typeof f.plan.lands)[number], (typeof f.plan.lands)[number]], at = second.nodes[0]!;
+    const g = game(), { f } = g, [first, second] = f.plan.lands as [(typeof f.plan.lands)[number], (typeof f.plan.lands)[number] | undefined];
+    // Only one land is open: there is no next one yet.
+    if (!second) { expect(f.plan.lands.every((l) => l.gates.length === 0)).toBe(true); return; } const at = second.nodes[0]!;
     expect(m.dev.runFrontCommand(g.world, g.p, { k: 'war', do: 'before', id: at.id }).ok).toBe(true); g.step(3000);
     for (const n of first.nodes) expect(m.f.isOurs(f.war.nodes[n.id]), n.name).toBe(true);
     expect(f.war.lands[first.id]!.mode).toBe('war'); expect(f.war.lands[second.id]!.mode).toBe('war');

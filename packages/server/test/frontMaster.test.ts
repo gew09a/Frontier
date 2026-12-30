@@ -17,7 +17,8 @@ function game(people = 1) {
   let now = 0;
   const step = (ms: number): void => { for (let t = 0; t < ms; t += 50) { for (const p of players) p.lastInputAt = now; m.world.tickWorld(world, now += 50); for (const q of zone.faults.splice(0)) throw new Error(q.what, { cause: q.err }); } };
   for (const p of players) p.god = true; step(2000);
-  const [, one, two] = f.plan.nodes; for (const n of [one!, two!]) m.war.act(f, { t: 'phase', node: n.id, to: 'front' });
+  // Two next to the portal that have places of theirs behind them, or there is nobody who could come.
+  const [one, two] = f.plan.nodes.filter((n) => n.ring === 1 && m.f.linksOf(f.plan, n.id).some((l) => m.f.nodeOf(f.plan, l.to).ring > 1)); for (const n of [one!, two!]) m.war.act(f, { t: 'phase', node: n.id, to: 'front' });
   for (const n of [one!, two!]) f.war.nodes[n.id].ownSince -= 10 * HOUR;
   const ask = (q: Parameters<typeof m.desk.askCouncil>[1]): CouncilAnswer => m.desk.askCouncil(k, q), record = (id: string) => k.c.orders.find((r) => r.id === id)!;
   /** From the enemy next to the first place, with most men. */

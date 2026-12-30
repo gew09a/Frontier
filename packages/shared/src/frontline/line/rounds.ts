@@ -3,6 +3,7 @@ import { contRoadDistance, theLand } from '../../continent/index.ts';
 import { hashString, mulberry32 } from '../../rng.ts';
 import { linksOf, pointsFrom } from '../paths.ts';
 import { depthOf, homeOf, nodeOf } from '../theatre.ts';
+import { isTaken } from '../taken.ts';
 import type { FrontPlan, NodeId } from '../types.ts';
 import { bordersOf } from './borders.ts';
 import { groundOf } from './whose.ts';
@@ -34,8 +35,8 @@ export function roundsOf(plan: FrontPlan, id: NodeId): readonly Round[] { let m 
 function work(plan: FrontPlan, id: NodeId): Round[] {
   const d = nodeOf(plan, id), rng = mulberry32(hashString(`rounds ${d.seed}`)), out: Round[] = [], add = (kind: RoundKind, n: number, path: readonly Pt[], loop: boolean, to?: NodeId): void => { if (path.length > 1) out.push({ id: `${id}/${kind}${n}`, of: id, kind, path, length: lengthOf(path, loop), loop, ...(to ? { to } : {}) }); };
   const walls = bordersOf(plan).filter((b) => b.a === id || b.b === id).flatMap((b) => b.stretches.flatMap((s) => s.points.filter((_, i) => i % 6 === 0)));
-  /** On his own ground, not in the place itself, not in the line, and where one can stand. */
-  const good = (p: Pt): boolean => { if (groundOf(plan, p.x, p.z) !== id || hypot(p.x - d.x, p.z - d.z) < d.r + 26 || walls.some((w) => hypot(w.x - p.x, w.z - p.z) < 55)) return false; const q = lie(p.x, p.z); return q.slope < 0.45 && q.deep < 0.3; };
+  /** On his own ground, not in the place itself, not in the line, nor among those who are out there already, and where one can stand. */
+  const good = (p: Pt): boolean => { if (groundOf(plan, p.x, p.z) !== id || hypot(p.x - d.x, p.z - d.z) < d.r + 26 || walls.some((w) => hypot(w.x - p.x, w.z - p.z) < 55) || isTaken(plan, p.x, p.z, 16)) return false; const q = lie(p.x, p.z); return q.slope < 0.45 && q.deep < 0.3; };
   /** A round about the place, so far out; where a corner of it cannot be reached it is cut. */
   const ring = (from: number, to: number, turn: number, sweep: number, n: number): Pt[] => {
     const p: Pt[] = []; for (let i = 0; i < n; i++) { const a = turn + (sweep * i) / n; for (let k = 0; k < 7; k++) { const r = d.r + from + (to - from) * rng(), b = a + (rng() - 0.5) * 0.35, q = { x: Math.round(d.x + sin(b) * r), z: Math.round(d.z + cos(b) * r) }; if (good(q) && (!p.length || open(p[p.length - 1]!, q))) { p.push(q); break; } } } return p;
