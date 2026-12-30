@@ -116,13 +116,13 @@ varying vec2 vP; varying vec3 vC; void main() { float r = length( vP ), o = max(
 }
 
 /** Still or running water of our own, wherever the land has none: it mirrors the sky, and the sun on its waves. Flat, y as laid. `wave`: how rough, 0..1. */
-export function water(g: THREE.BufferGeometry, o: { deep?: string; shallow?: string; wave?: number; size?: number; alpha?: number; glow?: string; low?: string; high?: string; sun?: number } = {}): THREE.Mesh {
-  const own = { uNoise: { value: noise() }, uDeep: { value: new THREE.Color(o.deep ?? '#1d4a52') }, uShallow: { value: new THREE.Color(o.shallow ?? '#3f8482') }, uWave: { value: o.wave ?? 0.5 }, uSize: { value: o.size ?? 1 }, uAlpha: { value: o.alpha ?? 1 }, uGlow: { value: new THREE.Color(o.glow ?? '#000000') }, uShine: { value: o.sun ?? 1 }, ...(o.high ? { uHigh: { value: new THREE.Color(o.high).convertLinearToSRGB() } } : {}), uLow: o.low ? { value: new THREE.Color(o.low).convertLinearToSRGB() } : shared.uFogC };
+export function water(g: THREE.BufferGeometry, o: { deep?: string; shallow?: string; wave?: number; size?: number; alpha?: number; glow?: string; low?: string; high?: string; sun?: number; /** How much of the sky it gives back, 1 as water does; less, and one sees further down. */ mirror?: number } = {}): THREE.Mesh {
+  const own = { uMirror: { value: o.mirror ?? 1 }, uNoise: { value: noise() }, uDeep: { value: new THREE.Color(o.deep ?? '#1d4a52') }, uShallow: { value: new THREE.Color(o.shallow ?? '#3f8482') }, uWave: { value: o.wave ?? 0.5 }, uSize: { value: o.size ?? 1 }, uAlpha: { value: o.alpha ?? 1 }, uGlow: { value: new THREE.Color(o.glow ?? '#000000') }, uShine: { value: o.sun ?? 1 }, ...(o.high ? { uHigh: { value: new THREE.Color(o.high).convertLinearToSRGB() } } : {}), uLow: o.low ? { value: new THREE.Color(o.low).convertLinearToSRGB() } : shared.uFogC };
   const m = new THREE.ShaderMaterial({ name: 'concept-water', uniforms: { ...shared, ...own }, transparent: (o.alpha ?? 1) < 1, depthWrite: true, side: THREE.DoubleSide, vertexShader: /* glsl */`
 varying vec3 vW;
 ${SQUEEZE}
 void main() { vec4 w = modelMatrix * vec4( position, 1.0 ); vW = w.xyz; vec4 mv = viewMatrix * w; gl_Position = projectionMatrix * mv; squeeze( - mv.z ); }`, fragmentShader: /* glsl */`
-varying vec3 vW; uniform sampler2D uNoise; uniform vec3 uDeep, uShallow, uGlow, uSunDir, uSunC, uHigh, uLow; uniform float uWave, uSize, uAlpha, uShine, uTime, uNight;
+varying vec3 vW; uniform sampler2D uNoise; uniform vec3 uDeep, uShallow, uGlow, uSunDir, uSunC, uHigh, uLow; uniform float uWave, uSize, uAlpha, uShine, uTime, uNight, uMirror;
 ${HAZE_GLSL}
 ${HAZED}
 vec3 disp( vec3 c ) { return pow( max( c, vec3( 0.0 ) ), vec3( 0.4545 ) ); }
@@ -132,7 +132,7 @@ void main() {
   #define SLOPE( q, ch ) vec2( texture2D( uNoise, q + vec2( E, 0.0 ) ).ch - texture2D( uNoise, q - vec2( E, 0.0 ) ).ch, texture2D( uNoise, q + vec2( 0.0, E ) ).ch - texture2D( uNoise, q - vec2( 0.0, E ) ).ch )
   vec2 s = SLOPE( a, r ) * 1.5 + SLOPE( b, r ).yx * 1.1 + SLOPE( c, g ) * 0.6 * exp( - d / 160.0 );
   vec3 n = normalize( vec3( - s.x * uWave, 0.22 + 0.25 * smoothstep( 100.0, 1800.0, d ), - s.y * uWave ) ), r = reflect( v, n ); r.y = abs( r.y );
-  float f = 0.03 + 0.92 * pow( 1.0 - max( dot( - v, n ), 0.0 ), 4.0 ), patch_ = texture2D( uNoise, p / 210.0 ).r;
+  float f = ( 0.03 + 0.92 * pow( 1.0 - max( dot( - v, n ), 0.0 ), 4.0 ) ) * uMirror, patch_ = texture2D( uNoise, p / 210.0 ).r;
   vec3 body = disp( mix( uDeep, uShallow, smoothstep( 0.35, 0.75, patch_ ) ) ), sky = mix( uLow, uHigh, smoothstep( 0.02, 0.6, r.y ) );
   vec3 col = mix( body, sky, clamp( f, 0.0, 1.0 ) ) + disp( uGlow ) * 0.5 * f; float h = max( dot( r, uSunDir ), 0.0 ); col += uSunC * ( pow( h, 420.0 ) * 1.1 + pow( h, 40.0 ) * 0.22 ) * uShine;
   gl_FragColor = vec4( hazed( col, way ), mix( uAlpha, 1.0, clamp( f * 1.3, 0.0, 1.0 ) ) );
