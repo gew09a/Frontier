@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { sendSquare, type Card } from '../straight.ts';
+import { diary } from './diary.ts';
+import { pace } from './pace.ts';
 import { paint, sizesOf, SMALLEST, type Flat, type Order, type Painted } from './paint.ts';
 import { createShelf, type Tile } from './shelf.ts';
 
@@ -43,8 +45,8 @@ export interface Book {
   readonly stats: { readonly bytes: number; readonly layers: number; readonly most: number; readonly full: number };
 }
 
-/** Unpacks them away from the picture, where that is possible: two helpers, or one where there are only two cores. */
-const HELPERS = typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 2) > 2 ? 2 : 1;
+/** Unpacks them away from the picture, where that is possible: one helper for every two cores, three at most. It is what a camp waits for longest once pictures are quick. */
+const HELPERS = typeof navigator === 'undefined' ? 1 : Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) >> 1));
 function createPainter(): (o: Omit<Order, 'id'>) => Promise<Painted> {
   const waits = new Map<number, { o: Order; done: (p: Painted) => void; fail: (e: unknown) => void }>(); let workers: Worker[] = [], n = 0, tried = false;
   const alone = (): void => { for (const w of workers) w.terminate(); workers = []; for (const w of waits.values()) paint(w.o).then(w.done, w.fail); waits.clear(); };
@@ -90,7 +92,7 @@ export function createBook(plan: BookPlan): Book {
     c.on.add(l); c.place[l.tile.layer] = layer;
   };
   /** On the card of the world everything lies where it lies in the book. */
-  const settle = (gl: THREE.WebGLRenderer, l: Leaf): void => { send(gl, first, l, l.points!, l.tile.layer); l.points = null; waiting--; };
+  const settle = (gl: THREE.WebGLRenderer, l: Leaf): void => { send(gl, first, l, l.points!, l.tile.layer); l.points = null; waiting--; diary.sent(l.id); };
   /** On a small one: the page is given a place, somebody else's if there is none left. */
   const seat = (c: Copy, layer: number): number => {
     let at = c.holds.findIndex((h) => h.layer === layer); if (at < 0 && c.holds.length < FEW) at = c.holds.push({ layer, at: 0 }) - 1;
@@ -112,7 +114,7 @@ export function createBook(plan: BookPlan): Book {
     drop(id) { const l = leaves.get(id); if (!l) return; leaves.delete(id); if (l.points) waiting--; first.on.delete(l); shelf.give(l.tile); },
     async ready(ids) { await Promise.all(ids.map((id) => { const l = leaves.get(id); return !l || l.points || first.on.has(l) ? undefined : fetch(l); })); },
     pump(gl) {
-      if (cards.get(gl) !== first) cards.set(gl, first);
+      pace.turn(performance.now()); diary.turn(); if (cards.get(gl) !== first) cards.set(gl, first);
       hold(gl, first); if (waiting === 0) return;
       for (const l of leaves.values()) if (l.points) { settle(gl, l); return; }
     },

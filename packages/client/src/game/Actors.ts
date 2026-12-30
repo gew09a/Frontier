@@ -121,7 +121,7 @@ export function createActors(d: ActorsDeps): Actors {
       // Players keep their look across sessions; enemies vary per instance.
       const seed = hashString(e.kind === 'player' ? e.name : `${e.def}:${e.id}`);
       // My own clothes are made at once: the first thing I see must not be an empty meadow. Everybody else's in slices.
-      const view = d.createCharacter({ kind: e.kind, def: e.def, seed, scale: e.scale, level: e.level, ...(e.kind === 'player' ? { gear: e.net.gear ?? null, later: !e.isSelf } : { ...(e.kind === 'npc' ? { name: e.name } : {}), ...(e.net.gear ? { gear: e.net.gear } : {}) }) }, e.kind === 'enemy' || e.kind === 'npc' ? d.ranks : null);
+      const view = d.createCharacter({ kind: e.kind, def: e.def, seed, scale: e.scale, level: e.level, ...(e.kind === 'player' ? { gear: e.net.gear ?? null, later: !e.isSelf, wait: !e.isSelf && e.mount === null } : { wait: e.mount === null, ...(e.kind === 'npc' ? { name: e.name } : {}), ...(e.net.gear ? { gear: e.net.gear } : {}) }) }, e.kind === 'enemy' || e.kind === 'npc' ? d.ranks : null);
       e.shownGear = e.net.gear;
       view.object.position.set(e.x, e.y, e.z);
       view.object.rotation.y = e.yaw;
@@ -146,6 +146,8 @@ export function createActors(d: ActorsDeps): Actors {
   /** Up on its mount, or down from it: from then on both are one view. */
   const seat = (e: GameEntity, v: FrontierCharacter): FrontierCharacter => {
     if (e.seatedOn !== null) v = (v as Mounted).dismount();
+    // There has to be somebody to sit up there.
+    if (e.mount !== null && v.awaits && v.dressing) { away(v); v = build(e) ?? v; }
     e.seatedOn = e.mount; e.moved = true;
     // Whoever sits goes where the saddle goes.
     v.object.matrixAutoUpdate = true;
@@ -174,7 +176,7 @@ export function createActors(d: ActorsDeps): Actors {
    * break off. In front of one's eyes the new one is woven in over the old one; the server hears nothing of it.
    */
   const renew = (e: GameEntity, v: FrontierCharacter, far: number, covered: boolean): boolean => {
-    if (!v.awaits || e.state === 'dead' || e.mount !== null || (!covered && (changes <= 0 || (frameNo + e.id) % Math.max(1, Math.round(LOOKS_S / frameS)) !== 0))) return false;
+    if (!v.awaits || (e.state === 'dead' && !v.dressing) || e.mount !== null || (!covered && (changes <= 0 || (!v.dressing && (frameNo + e.id) % Math.max(1, Math.round(LOOKS_S / frameS)) !== 0)))) return false;
     if (!v.awaits(far) || v.winding || e.cast || (e.isSelf && state.cast)) return false;
     bounds.center.set(e.x, e.y + v.height * 0.5, e.z); bounds.radius = v.height;
     const seen = !covered && frustum.intersectsSphere(bounds), was = e.there; changes--;

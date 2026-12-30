@@ -454,6 +454,8 @@ export interface CharacterDesc {
   gear?: Readonly<Partial<Record<string, string>>> | null;
   /** Players: do not make the clothes on the spot. Nobody is seen until they are done, a few frames later. */
   later?: boolean;
+  /** If a better body is on its way (render/models), nobody is made in its place: he comes into sight with that one, a moment later. */
+  wait?: boolean;
   /** Players: a tool instead of what is in their hands, a look of the wardrobe's own. */
   tool?: string | null;
   /** Players: a crate on the back. */

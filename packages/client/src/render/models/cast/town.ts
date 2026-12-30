@@ -1,7 +1,7 @@
 import { hashString } from '@frontier/shared';
 import type { Picked } from '../dress.ts';
 import { sexOf } from './names.ts';
-import { lend, person, suit, type Body, type Clothes, type Slot } from './person.ts';
+import { lend, person, suit, type Clothes, type Human, type Slot } from './person.ts';
 import type { Role } from './role.ts';
 
 /**
@@ -11,9 +11,9 @@ import type { Role } from './role.ts';
  */
 export type Make = () => Role;
 /** One way to dress. `bare`: a man without hair. `shaved`, `beard`: always; left out, his name decides. */
-interface Cut { readonly clothes: Clothes; readonly holds?: readonly string[]; readonly bare?: true; readonly beard?: boolean }
+interface Cut { readonly clothes: Clothes; readonly holds?: readonly string[]; readonly bare?: true; readonly beard?: boolean; /** Always this face. */ readonly face?: string }
 interface Trade {
-  readonly body: Body; readonly cuts: readonly Cut[];
+  readonly body: Human; readonly cuts: readonly Cut[];
   /** What it is dyed with, one of these. Left out: whatever people have. */
   readonly cloth?: readonly string[];
   /** Always so. */
@@ -26,9 +26,12 @@ const inSteel: Partial<Role> = { rim: '#ffe6bd', rimStrength: 0.35 };
 /** Old cloth: walnut, slate, moss, ochre, plum, ash, sage, rust, indigo, linen. */
 const CLOTH = ['#6b5640', '#525a64', '#5e6040', '#86703e', '#54424e', '#5c5a58', '#667058', '#7a5138', '#444a58', '#8c7e66'], DARK = ['#4a4038', '#3f4a52', '#46483a', '#4c3e46'], LINEN = ['#a89a80', '#9a8c74', '#8f8a7c'], HIDE = ['#64493f', '#7a5a42', '#4f3c34', '#85694a'];
 const HAIR = ['#3b2a22', '#54392f', '#262026', '#4a3226', '#6a4c34', '#5c3226', '#645c54'], GREY = ['#8f867a', '#736c64', '#a39a8c'];
+/** Three faces for each body, and the second of them is no longer young: one in five has it, and then his hair may be grey. */
+const FACES = ['face', 'face_c', 'face', 'face_c', 'face_b'], AGED = 'face_b';
+export const faceOf = (who: number): string => pick(FACES, who, 12);
 /** How it is cut; what is there more than once is there more often. */
-export const CUTS: Readonly<Record<Body, readonly string[]>> = { human_m: ['hair_waves', 'hair_waves', 'hair_shag', 'hair_shag', 'hair_tail', 'hair_rows', 'hair_long'], human_f: ['hair_bun', 'hair_bun', 'hair_waves', 'hair_long', 'hair_long', 'hair_tail', 'hair_rows', 'hair_shag'] };
-export const SKIN: Readonly<Record<Body, readonly string[]>> = { human_m: ['#9c7059', '#ad7f62', '#80563f', '#a87a5a', '#b98a6c', '#6a4634'], human_f: ['#b18265', '#a87358', '#c0937a', '#8a5c44', '#b98a6c', '#734c38'] };
+export const CUTS: Readonly<Record<Human, readonly string[]>> = { human_m: ['hair_waves', 'hair_waves', 'hair_shag', 'hair_shag', 'hair_tail', 'hair_rows', 'hair_long'], human_f: ['hair_bun', 'hair_bun', 'hair_waves', 'hair_long', 'hair_long', 'hair_tail', 'hair_rows', 'hair_shag'] };
+export const SKIN: Readonly<Record<Human, readonly string[]>> = { human_m: ['#9c7059', '#ad7f62', '#80563f', '#a87a5a', '#b98a6c', '#6a4634'], human_f: ['#b18265', '#a87358', '#c0937a', '#8a5c44', '#b98a6c', '#734c38'] };
 
 /** All of a set but these, and others in their place. */
 const but = (set: string, not: readonly Slot[], more: Clothes = {}): Clothes => ({ ...suit(set, not), ...more });
@@ -43,7 +46,7 @@ const HAMMER = 'blacksmith_hammer', PICK = '=mainhand/tool_pick/iron';
 export const TOWN: Readonly<Record<string, Trade>> = {
   guard: { body: 'human_m', cloth: [TEAL], cuts: [{ clothes: suit('town_guard'), holds: ['sword_arming'] }, { clothes: but('town_guard', ['head'], { head: 'helm_kettle' }), holds: ['polearm_spear'] }] },
   // Whoever speaks for the crossing: scales, a cloak, and no hat to hide under.
-  folk_captain: { body: 'human_m', colours: { cloth: '#3f556b', metal: '#98a0a8', hair: '#6c645c' }, cuts: [{ clothes: { ...suit('scale_mail'), back: 'cape_royal', waist: 'town_guard', wrists: 'town_guard', hands: 'town_guard' }, holds: ['sword_knight'], beard: true }] },
+  folk_captain: { body: 'human_m', colours: { cloth: '#3f556b', metal: '#98a0a8', hair: '#6c645c' }, cuts: [{ clothes: { ...suit('scale_mail'), back: 'cape_royal', waist: 'town_guard', wrists: 'town_guard', hands: 'town_guard' }, holds: ['sword_knight'], beard: true, face: 'face_b' }] },
   folk_sergeant: { body: 'human_m', cloth: [TEAL, '#3f556b'], cuts: [{ clothes: but('fighter', ['head']), holds: ['sword_arming', 'shield_heater'] }, { clothes: but('town_guard', ['head'], { back: 'cape_traveler' }), holds: ['axe_horseman', 'worn_shield'] }] },
   folk_corporal: { body: 'human_m', cloth: ['#5a6a3c', TEAL, '#5c5a58'], cuts: [{ clothes: but('town_guard', ['shoulders', 'head'], { head: 'helm_kettle' }), holds: ['sword_falchion'] }, { clothes: but('fighter', ['shoulders', 'head'], { head: 'helm_cap' }), holds: ['mace_round'] }] },
   folk_knight: { body: 'human_f', cloth: ['#6e2c3a', '#3f556b'], colours: { metal: '#9aa2ac' }, cuts: [{ clothes: but('fighter', ['head'], { back: 'cape_red' }), holds: ['greatsword_zweihander'] }, { clothes: but('scale_mail', []), holds: ['iron_greatsword'] }] },
@@ -66,7 +69,7 @@ export const TOWN: Readonly<Record<string, Trade>> = {
   folk_peddler: { body: 'human_m', cuts: [{ clothes: suit('merchant', ['back']), holds: ['merchant_staff'] }, { clothes: but('villager', ['shoulders'], { back: 'pack_rucksack', bag: 'bag_bedroll' }) }, { clothes: but('merchant', ['head', 'shoulders'], { head: 'villager', back: 'pack_leather' }), holds: ['merchant_staff'] }] },
   villager: { body: 'human_m', cuts: [{ clothes: suit('villager') }, { clothes: SMOCK }, { clothes: SHIRT }] },
   merchant: { body: 'human_m', cloth: ['#5a3a52', '#3f4a66', '#5e6040'], cuts: [{ clothes: but('merchant', [], { bag: 'bag_purse' }) }, { clothes: but('merchant', ['shoulders'], { back: 'pack_chest' }), holds: ['merchant_ledger'] }] },
-  elder: { body: 'human_m', colours: { hair: '#a39a8c' }, cloth: ['#6a6456', '#5c5a58', '#54424e'], cuts: [{ clothes: but('ashen_cloth', [], { back: 'cape_traveler' }), holds: ['staff_crook'], beard: true }, { clothes: but('merchant', ['head']), holds: ['merchant_staff'], beard: true }] },
+  elder: { body: 'human_m', colours: { hair: '#a39a8c' }, cloth: ['#6a6456', '#5c5a58', '#54424e'], cuts: [{ clothes: but('ashen_cloth', [], { back: 'cape_traveler' }), holds: ['staff_crook'], beard: true, face: 'face_b' }, { clothes: but('merchant', ['head']), holds: ['merchant_staff'], beard: true, face: 'face_b' }] },
   pilgrim: { body: 'human_m', cloth: ['#6b5a42', '#5c5a58'], cuts: [{ clothes: but('monk', ['hands'], { back: 'cape_traveler' }), holds: ['staff_crook'] }] },
   pilgrim_wife: { body: 'human_f', cloth: ['#7a6a56', '#54424e'], cuts: [{ clothes: { ...GOWN, shoulders: 'villager', bag: 'bag_pouch', back: 'cape_traveler' } }] },
   pilgrim_porter: { body: 'human_m', cuts: [{ clothes: { ...SMOCK, head: 'villager', back: 'pack_rucksack', bag: 'bag_bedroll' } }] },
@@ -77,12 +80,13 @@ const OVER: readonly Slot[] = ['shoulders', 'head', 'back', 'bag'];
 /** A number out of his name for each thing that is asked about him: `what` keeps one answer from deciding the next. */
 const pick = <T>(all: readonly T[], who: number, what: number): T => all[hashString(`${who} ${what}`) % all.length]!;
 /** `who`: whatever stays the same about him. `old`: his hair has turned. `cut`: this one, to look at. */
-export function townsman(t: Trade, who: number, as: Body = t.body, old = false, cut?: number): Role {
+export function townsman(t: Trade, who: number, as: Human = t.body, old = false, cut?: number): Role {
   const c = t.cuts[(cut ?? hashString(`${who} 0`)) % t.cuts.length]!, main = pick(t.cloth ?? CLOTH, who, 1), over: Picked = { cloth: t.cloth === undefined ? pick(CLOTH, who, 2) : main, leather: pick(HIDE, who, 3) };
   const clothes: Clothes = Object.fromEntries(Object.entries(c.clothes).map(([s, set]) => [s, OVER.includes(s as Slot) && !t.colours ? { set: typeof set === 'string' ? set : set.set, dye: over } : set]));
+  const face = c.face ?? (old ? AGED : faceOf(who)), grey = old || (face === AGED && hashString(`${who} 13`) % 3 === 0);
   const role = person({
-    body: as, clothes, holds: lend(c.holds ?? []), beard: c.beard ?? hashString(`${who} 4`) % 5 < 3 ? (hashString(`${who} 10`) % 5 ? 'beard_full' : 'beard_braids') : null, hair: c.bare && as === 'human_m' ? null : t.colours?.hair ? undefined : pick(CUTS[as], who, 11),
-    colours: { cloth: main, 'second color: trim': pick(LINEN, who, 5), leather: pick(HIDE, who, 6), hair: pick(old ? GREY : HAIR, who, 7), skin: pick(SKIN[as], who, 8), ...t.colours },
+    body: as, face, clothes, holds: lend(c.holds ?? []), beard: c.beard ?? hashString(`${who} 4`) % 5 < 3 ? (hashString(`${who} 10`) % 5 ? 'beard_full' : 'beard_braids') : null, hair: c.bare && as === 'human_m' ? null : t.colours?.hair ? undefined : pick(CUTS[as], who, 11),
+    colours: { cloth: main, 'second color: trim': pick(LINEN, who, 5), leather: pick(HIDE, who, 6), hair: pick(grey ? GREY : HAIR, who, 7), skin: pick(SKIN[as], who, 8), ...t.colours },
   }, inSteel);
   // Nobody is exactly as tall as his neighbour; the captain is as he is.
   return t.colours ? role : { ...role, height: Number((role.height * (0.965 + (hashString(`${who} 9`) % 7) * 0.0117)).toFixed(3)) };
@@ -94,14 +98,13 @@ export function trade(word: string, name: string | undefined): Make | null {
 }
 
 const dyed = (c: Clothes, dye: Picked): Clothes => Object.fromEntries(Object.entries(c).map(([s, w]) => [s, { set: typeof w === 'string' ? w : w.set, dye }]));
-/** A row of soldiers is one draw for every body in it, so there are three of them: his beard under a hat, clean under a cap, and a woman. Hair and skin are everybody's own. */
-const KINDS = 3;
-const HATS = ['town_guard', 'helm_cap', 'helm_kettle'] as const, UNDER = ['hair_waves', 'hair_tail', 'hair_long'] as const;
+/** A row of soldiers is one draw for every body in it, so there are six of them: three men, bearded under a hat, clean under a cap, old under a broad brim, and three women; the old ones are fewer. Hair and skin are everybody's own. */
+const KINDS = [['face', 'town_guard', 'hair_waves', 'beard_full'], ['face_c', 'helm_cap', 'hair_tail', null], ['face_b', 'helm_kettle', 'hair_shag', 'beard_full'], ['face', 'helm_kettle', 'hair_long', null], ['face_c', 'helm_cap', 'hair_rows', null], ['face_b', 'town_guard', 'hair_bun', null]] as const;
 /** Soldiers of the crossing: `k`, how much our people have brought to their barracks (shared frontline/worn.ts). What has not been handed out yet is not on them. `who`: as in `townsman`. */
 export function soldier(word: string, k: number, who: number, sex: 'm' | 'f' | null): Role | null {
   const holds = ARMS[word]; if (!holds) return null;
-  const kind = sex === 'f' ? 2 : hashString(`${who} 4`) % (sex ? KINDS - 1 : KINDS), body = kind === 2 ? 'human_f' : 'human_m';
-  const line: Clothes = { ...(k > 1 ? { ...suit('scale_mail'), hands: 'town_guard' } : suit('town_guard', k > 0 ? ['shoulders'] : ['shoulders', 'wrists', 'hands'])), head: HATS[kind]! };
-  return person({ body, hair: UNDER[kind]!, beard: kind === 0 ? 'beard_full' : null, clothes: dyed(line, CROSSING), holds, colours: { hair: pick(HAIR, who, 7), skin: pick(SKIN[body], who, 8) } }, { ...inSteel, rim: '#dbe8ff' });
+  const n = hashString(`${who} 4`), which = [0, 1, 0, 1, 2][n % 5]!, at = sex === 'f' || (sex === null && n % 2) ? 3 + which : which, [face, hat, hair, beard] = KINDS[at]!, body = at > 2 ? 'human_f' : 'human_m';
+  const line: Clothes = { ...(k > 1 ? { ...suit('scale_mail'), hands: 'town_guard' } : suit('town_guard', k > 0 ? ['shoulders'] : ['shoulders', 'wrists', 'hands'])), head: hat };
+  return person({ body, face, hair, beard, clothes: dyed(line, CROSSING), holds, colours: { hair: pick(HAIR, who, 7), skin: pick(SKIN[body], who, 8) } }, { ...inSteel, rim: '#dbe8ff' });
 }
 export const ARMS: Readonly<Record<string, readonly string[]>> = { sword: ['worn_sword', 'worn_shield'], spear: ['polearm_spear'], bill: ['billhook'] };

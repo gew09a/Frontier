@@ -1,7 +1,7 @@
 import { CAVE_PARS, caveUniforms } from '../dungeon/material.ts';
 import * as THREE from 'three';
 import { mulberry32 } from '@frontier/shared';
-import { createWorldMaterial, PAINTED, styleUniforms } from '../../materials/index.ts';
+import { createWorldMaterial, DEAD_GLSL, PAINTED, styleUniforms, USED, ZONED, zoneUniforms } from '../../materials/index.ts';
 import { BLOOM_LAYER, SURFACES } from '../../materials/surfaces.ts';
 import { WAY_GLSL } from '../frontier/way.ts';
 import { bladeShare, bladeUniforms } from '../blades.ts';
@@ -149,7 +149,9 @@ const PLACE = /* glsl */`
     // Pale at the tips where the wind goes over it.
     float up = smoothstep( 0.05, 0.34, position.y ), gust = smoothstep( 0.35, 1.0, sin( dot( b, vec2( 0.21, 0.09 ) ) - uTime * 1.1 + cHash( floor( b * 0.08 ) ) * 3.0 ) ) * smoothstep( 1.0, 2.0, uGrass.z );
     paint = mix( paint, paint * vec3( 1.55, 1.38, 1.02 ) + vec3( 0.03, 0.03, 0.012 ), up * uGrassy * ( uGrass.w * 0.6 + gust * 0.5 ) );
-  }` : ''}
+${USED ? `    // Dead where the ground says so (materials/used.ts), and single dead ones everywhere.
+    { float dead = max( deadGrass( drift.a, wide, fine_, max( smoothstep( 0.02, 0.35, wear.x ), smoothstep( 5.0, 2.0, road ) ) ), 0.8 * uUsed * step( 0.86, dice ) ); paint = mix( paint, dot( paint, vec3( 0.30, 0.56, 0.14 ) ) * STRAW, dead * uGrassy * 0.72 ); }
+` : ''}  }` : ''}
   if ( color.r > 0.55 && color.g < 0.12 && color.b > 0.55 ) vColor.rgb = petal.rgb * petal.rgb * color.r;
   else if ( min( color.r, min( color.g, color.b ) ) > 0.28 ) vColor.rgb = color.rgb * paint;
   else vColor.rgb = color.rgb;
@@ -192,11 +194,11 @@ export function createGroundCover(patch: Patch, /** Who fetches somebody else's 
     const mat = createWorldMaterial({
       key: 'continent-cover', leafy: true,
       patch: (sh) => {
-        Object.assign(sh.uniforms, patchUniforms, caveUniforms, { uCover: focus, uNear: landUniforms.uNear, uNearAt: landUniforms.uNearAt, uCrop: { value: crop }, uWideCrop: { value: mode }, uSpan: { value: far } }, PAINTED ? { uKeep: keep, uStony: { value: STONY.has(id) ? 1 : 0 }, ...feetUniforms, ...wearUniforms, ...bladeUniforms, uGrass: styleUniforms.uGrass, uGrassy: { value: id === 'plumes' ? 0.45 : id === 'tallgrass' ? 0.75 : GRASSY.has(id) ? 1 : 0 } } : {});
+        Object.assign(sh.uniforms, patchUniforms, caveUniforms, ZONED ? { uEarth: zoneUniforms.uStraw } : {}, { uCover: focus, uNear: landUniforms.uNear, uNearAt: landUniforms.uNearAt, uCrop: { value: crop }, uWideCrop: { value: mode }, uSpan: { value: far } }, PAINTED ? { uKeep: keep, uStony: { value: STONY.has(id) ? 1 : 0 }, ...feetUniforms, ...wearUniforms, ...bladeUniforms, uGrass: styleUniforms.uGrass, uGrassy: { value: id === 'plumes' ? 0.45 : id === 'tallgrass' ? 0.75 : GRASSY.has(id) ? 1 : 0 } } : {});
         // Lit from above whichever side one sees: a blade of grass has no dark side.
         if (PAINTED) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;');
         sh.vertexShader = spotted(sh.vertexShader)
-          .replace('void main() {', `${PARS}\nvec3 vCoverPetal;\nvoid main() {`)
+          .replace('void main() {', `${PARS}${USED ? DEAD_GLSL : ''}\nvec3 vCoverPetal;\nvoid main() {`)
           .replace('#include <color_vertex>', `#include <color_vertex>\n${PLACE}`)
           .replace('vTex = aTex; vTexN = aTexN;', `vTex = aTex; vTexN = aTexN; if ( aTexN.w > ${(BLOOM_LAYER - 0.5).toFixed(1)} ) vTexN.xyz = max( vCoverPetal * 127.0, vec3( 1.0 ) );`)
           .replace('#include <project_vertex>', `vec3 wpos = mat3( instanceMatrix ) * transformed * vSpot.z${PAINTED ? ' * vec3( uBlades.x, mix( 1.0, uGrass.x, uGrassy ), uBlades.x )' : ''} + vPos;\nvec4 mvPosition = viewMatrix * vec4( wpos, 1.0 );\ngl_Position = projectionMatrix * mvPosition;`)

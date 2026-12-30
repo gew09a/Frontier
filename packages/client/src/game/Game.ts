@@ -29,7 +29,7 @@ import { canBuildAhead, createDoorAhead } from './doorAhead.ts';
 import { createDeathFlow } from './combat/deathFlow.ts';
 import { goingOurselves } from './looks.ts';
 import { createCore } from './core.ts';
-import { createLarder } from './larder.ts';
+import { createLarder, type Kind } from './larder.ts';
 import type { LaunchParams } from './params.ts';
 import { createModuleHost } from './moduleHost.ts';
 import { createPicker } from './Picker.ts';
@@ -259,7 +259,7 @@ export function createGame(o: GameOptions) {
   };
   let arriving = 0, coveredAt = 0, covered = 0;
   const cover = (on: boolean): void => { if (on && arriving === 0) { coveredAt = performance.now(); covered = 0; } arriving = on ? COVERED_PICTURES : 0; };
-  const kindOf = (kind: EnemyId, kit?: string): CharacterDesc => ({ kind: 'enemy', def: kind, seed: 1, scale: ENEMIES[kind].scale, level: 1, ...(kit ? { gear: { kit } } : {}) });
+  const kindOf = (kind: Kind, kit?: string): CharacterDesc => ({ ...(kind.startsWith('npc:') ? { kind: 'npc', def: kind.slice(4), scale: 1 } : { kind: 'enemy', def: kind, scale: ENEMIES[kind as EnemyId].scale }), seed: 1, level: 1, ...(kit ? { gear: { kit } } : {}) });
   const larder = createLarder(() => (state.me && state.zone ? { zone: state.zone, x: state.me.x, z: state.me.z } : null), (kind, kit) => createCharacter(kindOf(kind, kit), ranks).dispose(), { ahead: (all) => expectAll(all.map(([kind, kit]) => kindOf(kind, kit))), waits: (kind, kit) => isExpected(kindOf(kind, kit)) });
   /** Bodies of whoever lives here are made beforehand, except where there is no room to keep any that may never be met. */
   const stocked = (ms: number): boolean => PLAIN || larder.work(ms);

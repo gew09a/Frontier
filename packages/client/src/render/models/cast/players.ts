@@ -1,4 +1,4 @@
-import type { ClassId } from '@frontier/shared';
+import { hashString, type ClassId } from '@frontier/shared';
 import type { CharacterDesc } from '../../../contracts.ts';
 import { personOf } from '../../characters/outfits/body/person.ts';
 import { describeLook } from '../../characters/outfits/contract.ts';
@@ -7,11 +7,12 @@ import { paletteOf } from '../../characters/outfits/palettes.ts';
 import type { Picked } from '../dress.ts';
 import { oldArm } from '../oldArms.ts';
 import { art } from '../store.ts';
-import { person, type Body, type Clothes, type Person, type Slot } from './person.ts';
+import { person, type Clothes, type Human, type Person, type Slot } from './person.ts';
 import type { Role } from './role.ts';
 import { armFor, cloakFor, clothFor } from './wardrobe.ts';
 
 const SLOTS: readonly Slot[] = ['chest', 'shoulders', 'wrists', 'waist', 'legs', 'feet', 'hands', 'head'];
+const GREY: ReadonlySet<string> = new Set(['#8d8780', '#d6cfc0']);
 /** Our cuts and beards, and which of theirs that is. A bald woman does not exist, and stubble nobody has made. */
 const CUTS: Readonly<Record<string, string>> = { crop: 'hair_waves', swept: 'hair_waves', knot: 'hair_bun', braid: 'hair_rows', tail: 'hair_tail', bob: 'hair_shag', curls: 'hair_shag', long: 'hair_long' }, BEARDS: Readonly<Record<string, string>> = { full: 'beard_full', goatee: 'beard_full', long: 'beard_braids' };
 /** Our skins and our hair are flat colours in the sun; on a painted face with light and shadow of its own they would glow. */
@@ -27,7 +28,7 @@ const dyeOf = (palette: string): Picked => { const p = paletteOf(palette); retur
 export const PLAYERS = ((): boolean => { const asked = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('players'); return asked ? asked === 'new' : true; })();
 /** Whoever plays: his face and hair come from his name, as ever, and everything else from what he has on. `tool`: instead of what is in his hands; `pack`: a crate on his back. */
 export function hero(classId: ClassId, seed: number, looks: CharacterDesc['gear'], tool: string | null = null, pack = false): Role {
-  const who = personOf(seed, classId), body: Body = who.jaw < 0.95 ? 'human_f' : 'human_m', worn = looks ?? CLASSIC[classId], clothes: Clothes = {}, holds: string[] = [], dyes: Record<string, Picked> = {}; let light: string | undefined;
+  const who = personOf(seed, classId), body: Human = who.jaw < 0.95 ? 'human_f' : 'human_m', worn = looks ?? CLASSIC[classId], clothes: Clothes = {}, holds: string[] = [], dyes: Record<string, Picked> = {}; let light: string | undefined;
   const lookOf = (s: string): { style: string; dye: Picked } | null => { const look = worn[s]; if (!look) return null; const [, style = '', palette = ''] = look.split('/'); return { style, dye: dyeOf(style.includes('classic') ? palette : describeLook(look).paletteId) }; };
   for (const s of SLOTS) { const l = lookOf(s), set = l && clothFor(l.style, s); if (l && set) clothes[s] = { set, dye: l.dye }; }
   const back = lookOf('back'), cloak = back && cloakFor(back.style); if (back && cloak) clothes.back = { set: cloak, dye: back.dye };
@@ -43,6 +44,8 @@ export function hero(classId: ClassId, seed: number, looks: CharacterDesc['gear'
     const lit = l && describeLook(look).palette.glow; if (lit && s === 'mainhand') light = lit;
   }
   const crate = pack ? oldArm('pack') : null; if (crate) holds.push(crate);
-  return person({ body, hair: body === 'human_m' && who.cut === 'bald' ? null : CUTS[who.cut] ?? undefined, beard: BEARDS[who.beard] ?? null, clothes, holds, dyes, colours: { skin: PAINTED[who.skin] ?? who.skin, hair: PAINTED[who.hair] ?? who.hair, iris: who.eyes } } as Person, { rim: '#ffe6cf', rimStrength: 0.4, ...(light ? { light } : {}) });
+  // Whoever has grey hair has the face for it, and of the others one in six.
+  const age = hashString(`${seed} face`), face = GREY.has(who.hair) || age % 6 === 0 ? 'face_b' : age % 2 ? 'face_c' : 'face';
+  return person({ body, face, hair: body === 'human_m' && who.cut === 'bald' ? null : CUTS[who.cut] ?? undefined, beard: BEARDS[who.beard] ?? null, clothes, holds, dyes, colours: { skin: PAINTED[who.skin] ?? who.skin, hair: PAINTED[who.hair] ?? who.hair, iris: who.eyes } } as Person, { rim: '#ffe6cf', rimStrength: 0.4, ...(light ? { light } : {}) });
 }
 

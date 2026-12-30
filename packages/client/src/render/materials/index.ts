@@ -18,3 +18,4 @@ export function applyRendererGrade(renderer: THREE.WebGLRenderer, exposure = 1):
   renderer.shadowMap.type = THREE.PCFShadowMap;
 }
 export { BUILDS, BUILT, byBuilt, byGrown, FLOWERS, GROWN, GROWS, LAND_GLSL, landTone, OTHER, SKY_FADE, WAY, type Way } from './way.ts';
+export { DEAD_GLSL, USED, ZONED, zoneHour, zoneUniforms, type ZoneLook } from './used.ts';

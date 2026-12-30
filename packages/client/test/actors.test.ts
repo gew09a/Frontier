@@ -141,6 +141,10 @@ describe('a better body that comes later', () => {
     // And that was it.
     const n = made.length; for (let i = 0; i < 60; i++) actors.update(DT); expect(made).toHaveLength(n);
   });
+  it('whoever is nobody until then has it in the very picture in which it comes, dead or alive', () => {
+    const { actors, state, made, here } = field(-8); for (let i = 0; i < 3; i++) actors.update(DT); const nobody = state.entities.get(2)!.view as unknown as { dressing: boolean; gone: boolean }; nobody.dressing = true; state.entities.get(2)!.there = 0; for (let i = 0; i < 20; i++) actors.update(DT);
+    state.entities.get(2)!.state = 'dead'; here.is = true; actors.update(DT); actors.update(DT); expect(nobody.gone).toBe(true); expect(made.at(-1)!.better).toBe(true); expect(made.at(-1)!.there).toBeLessThan(0.5);
+  });
   it('not while he is about to strike, and at once where nobody looks', () => {
     const near = field(-8); for (let i = 0; i < 30; i++) near.actors.update(DT); const old = near.made.at(-1)!; old.winding = true; near.here.is = true;
     for (let i = 0; i < 60; i++) near.actors.update(DT); expect(near.made.at(-1)).toBe(old); old.winding = false; for (let i = 0; i < 20; i++) near.actors.update(DT); expect(near.made.at(-1)!.better).toBe(true);

@@ -91,7 +91,8 @@ const FUSE_S = 1.4;
 
 /** `tint` as in EnemyDef: a colour and how much of it, 0..1. For bodies; clothes have palettes of their own. */
 /** `ranks`: he stands among all who look like him and is drawn with them (ranks.ts), as long as he is like them. */
-export function createCharacterView(def: CharacterDefinition, desc: CharacterDesc, tint?: readonly [hex: string, k: number], ranks: Ranks | null = null): FrontierCharacter {
+/** `nobody`: there is nothing to be seen of him yet, and nothing is made for him; his body is on its way (index.ts). */
+export function createCharacterView(def: CharacterDefinition, desc: CharacterDesc, tint?: readonly [hex: string, k: number], ranks: Ranks | null = null, nobody = false): FrontierCharacter {
   let made = def.model ?? null, letGo = made?.hold();
   const body = def.wears || made ? null : bodyFor(def), rig = made?.rig ?? body?.rig ?? rigOf(def.wears!), inst = instantiateRig(rig, made?.palette, made?.other ? COATS : 0), paint = body && desc.kind === 'enemy' ? aired(body.geometry) : body?.geometry, geometry = made ? made.levels[0]! : !paint ? NOBODY : tint ? tinted(paint, tint[0], tint[1]) : paint;
   const seed = (desc.seed ^ hashString(desc.def)) >>> 0;
@@ -159,7 +160,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   };
   const tailor = (now: boolean): void => {
     if (made?.other) { ordered = made.other(looks, tool, packed); const next = ordered?.() ?? null; if (next) { wearOther(next); ordered = null; } return; }
-    if (!def.wears) return;
+    if (!def.wears || nobody) return;
     cancel(fitting);
     // With a tool in the right hand the left one is empty: nobody breaks rock with a shield on.
     fitting = order(def.wears, desc.seed, tool ? bareLeft({ ...(looks ?? CLASSIC[def.wears]), mainhand: tool }) : looks, { pack: packed, now });
@@ -184,7 +185,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     height: def.height * scale,
     radius: def.radius !== undefined ? def.radius * scale : ENEMIES[desc.def as EnemyId]?.radius ?? PLAYER_RADIUS,
     get triangles() { return clothes?.triangles ?? made?.triangles ?? body?.triangles ?? 0; },
-    get dressing() { return fitting !== null; },
+    get dressing() { return nobody || fitting !== null; },
     setGear(gear, now = false) { looks = gear; tailor(now); },
     setTool(look) { if (look !== tool) { tool = look; tailor(false); } },
     get footfalls() { return anim.footfalls; }, get blows() { return anim.blows; }, get strokes() { return anim.strokes; },

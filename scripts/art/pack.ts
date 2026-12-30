@@ -26,7 +26,7 @@ import { groundSpeed } from './soles.ts';
 import { packLand } from './world.ts';
 
 /** Bodies nobody in the game has. Each of them has clothes of its own, 4.5 MB of them. `--without none` takes them all along; `land` among them leaves out trees and rocks. */
-const NOBODY = ['orc_f', 'goblin_m'];
+const NOBODY = ['orc_f', 'orc_m', 'goblin_m', 'goblin_f'];
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..'), args = process.argv.slice(2), option = (name: string): string | undefined => { const i = args.indexOf(`--${name}`); return i < 0 ? undefined : args.splice(i, 2)[1] ?? ''; };
 const to = option('out'), without = new Set((option('without') ?? NOBODY.join()).split(','));
 const out = resolve(to ?? join(root, 'packages', 'client', 'public', 'assets', 'art')), art = resolve(args[0] ?? process.env.ART_DIR ?? join(root, '..', 'frontier-art'));
@@ -62,10 +62,10 @@ function buildOf(glb: Glb, family: string, body: string): Bones {
 interface Job { id: string; size: number; job: Record<string, unknown> }
 const jobs = new Map<string, Job>();
 /**
- * How wide a picture gets, at most. A coat fills the screen in the character window; a sword, a cloak or a bag has a finger's breadth of it, and a whole page of the book
+ * How wide a picture gets, at most. A coat fills the screen in the character window; a face, a sword, a cloak or a bag has a finger's breadth of it, and a whole page of the book
  * (render/models/book.ts) for each of them would leave no room for the coats.
  */
-const MOST: Readonly<Record<string, number>> = { weapon: 512, hair: 512, 'armor head': 512, 'armor back': 512, 'armor bag': 256 };
+const MOST: Readonly<Record<string, number>> = { weapon: 512, hair: 512, head: 512, 'armor head': 512, 'armor back': 512, 'armor bag': 256 };
 const wide = (png: string): number => { const b = readFileSync(png); if (b.length < 26 || b.readUInt32BE(12) !== 0x49484452) throw new Error(`${png}: not a .png`); return Math.max(b.readUInt32BE(16), b.readUInt32BE(20)); };
 function skinOf(glb: Glb, file: string, e: Entry): string {
   const m = glb.doc.materials?.[glb.doc.meshes?.[0]?.primitives[0]?.material ?? 0], picture = (t: { index: number } | undefined, what: string): string | null => {
@@ -117,11 +117,11 @@ for (const e of [...ready].sort((a, b) => rank(a) - rank(b))) {
     if (e.notWith.length) piece.without = e.notWith;
     if (e.itemScale) b.items = e.itemScale;
     index.pieces[e.id] = piece;
-    // Hair under a hat and hair over a cloak: the same hair again, one piece for each way it can lie.
-    if (e.kind === 'hair') for (const shapes of [['under_hat'], ['over_cape'], ['over_cape', 'under_hat']]) if (shapes.every((s) => e.shapes.includes(s))) {
+    // Hair under a hat and hair over a cloak, a headband on a bald head: the same again, one piece for each way it can lie.
+    if (e.kind === 'hair' || e.slot === 'head') for (const shapes of [['under_hat'], ['over_cape'], ['over_cape', 'under_hat'], ['no_hair']]) if (shapes.every((s) => e.shapes.includes(s))) {
       const form: Piece = { ...piece, levels: [] }, id = `${e.id}.${shapes.join('.')}`; delete form.forms;
       e.files.forEach((f, i) => { const mesh = readMesh(openGlb(join(art, f)), b, held, () => {}, shapes); form.levels.push({ at: into(name, writeCorners(mesh), form), verts: mesh.uv.length / 2, tris: mesh.index.length / 3, skin: levels[i]!.skin }); });
-      index.pieces[id] = form; (piece.forms ??= {})[shapes.length > 1 ? 'both' : shapes[0] === 'under_hat' ? 'hat' : 'cape'] = id;
+      index.pieces[id] = form; (piece.forms ??= {})[shapes.length > 1 ? 'both' : ({ under_hat: 'hat', over_cape: 'cape', no_hair: 'bald' } as const)[shapes[0] as 'no_hair']] = id;
     }
   } catch (err) { refused.push(`${e.id}: ${(err as Error).message}`); }
 }
