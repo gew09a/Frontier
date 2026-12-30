@@ -1,5 +1,6 @@
 """Roads of the second world: each looks for its own way through the land as it lies, is laid into it, and goes over water by ford or bridge. Then what stands beside them:
 the outer camps once more, what one knows a place by, and the pickets."""
+import os
 import itertools
 
 import cv2
@@ -14,6 +15,8 @@ from native import f32, fbm, road
 from relief import blur, smooth
 
 CROSS = []
+# The lines of the roads laid so far, by their number: whoever comes to a bridge that is there goes over it and builds none beside it.
+DONE = {}
 # Deeper than this under the edge of its banks a brook is not waded through: there is a bridge from edge to edge.
 GORGE = 5.0
 
@@ -49,6 +52,22 @@ def lay(h, extra, rivers):
         # Which of its points lie on a road that is there.
         cat = lambda k: np.concatenate([l[k] for l in lines]) if lines else np.zeros(0)
         px, pz, pl = cat('x'), cat('z'), cat('level')
+        pf, pn = cat('flag'), np.concatenate([np.full(len(l['x']), i) for i, l in enumerate(lines)]) if lines else np.zeros(0)
+
+        def ashore(k, to):
+            """Nobody turns off on a bridge: from there on along its road to that end of it which is nearer to where one means to go, and which points one comes by."""
+            if k < 0 or pf[k] != 2:
+                return k, []
+            ends = []
+            for step in (-1, 1):
+                j, past, by = k, 0, []
+                while past < 2 and 0 <= j + step < len(px) and pn[j + step] == pn[k]:
+                    j += step
+                    by.append(j)
+                    past += pf[j] != 2
+                if past:
+                    ends.append((float(np.hypot(px[j] - to[0], pz[j] - to[1])), j, by))
+            return min(ends)[1:] if ends else (k, [])
         near = np.array([int(np.argmin(np.hypot(px - u, pz - v))) if len(px) else -1 for u, v in zip(x, z)])
         flat = np.array([len(px) > 0 and np.hypot(px[n] - u, pz[n] - v) < 9 for n, u, v in zip(near, x, z)])
         runs = lambda: [list(v) for _k, v in itertools.groupby(range(len(x)), key=lambda i: flat[i])]
@@ -61,6 +80,15 @@ def lay(h, extra, rivers):
                 chain += [(px[k], pz[k]) for k in dict.fromkeys(near[r])]
                 continue
             X, Z, lo, hi = x[r], z[r], near[r[0] - 1] if q else -1, near[r[-1] + 1] if q < len(all_) - 1 else -1
+            (lo, on), (hi, off) = ashore(lo, (X[min(6, len(X) - 1)], Z[min(6, len(X) - 1)])), ashore(hi, (X[max(len(X) - 7, 0)], Z[max(len(X) - 7, 0)]))
+            for by in (on, off):
+                # What of its own way still ran beside that bridge is left out.
+                if by:
+                    deck = [k for k in np.flatnonzero((pf == 2) & (pn == pn[by[0]])) if np.hypot(px[k] - px[by[0]], pz[k] - pz[by[0]]) < 70]
+                    clear_ = np.min([np.hypot(X - px[k], Z - pz[k]) for k in deck], 0) > 13
+                    if clear_.sum() > 3:
+                        X, Z = X[clear_], Z[clear_]
+            chain += [(px[k], pz[k]) for k in on]
             if q:
                 X, Z = np.r_[px[lo], X], np.r_[pz[lo], Z]
             if q < len(all_) - 1:
@@ -68,6 +96,7 @@ def lay(h, extra, rivers):
             l = line_of(X, Z, pl[lo] if q else PLACE[a][3], pl[hi] if q < len(all_) - 1 else PLACE[b][3], rivers, h, len(lines), (a, b) in P.PAVED)
             lines.append(l)
             chain += list(zip(l['x'], l['z']))
+            chain += [(px[k], pz[k]) for k in off[::-1]]
         cx, cz = np.array(chain, float).T
         keep = np.r_[True, np.hypot(np.diff(cx), np.diff(cz)) > 2]
         cx, cz = H.resample([cx[keep], cz[keep]], 6)
@@ -86,6 +115,24 @@ def line_of(x, z, y0, y1, rivers, h, no, paved):
         if len(X) < 3 or np.abs(np.diff(at(h, X, Z))).max() < 3.2:
             break
     x, z = H.resample([X, Z], 6)
+    shared = []
+    for c in Dr.Road.crossings(dict(x=x, z=z), rivers):
+        near = [e for e in CROSS if np.hypot(e['x'] - c['x'], e['z'] - c['z']) < 16]
+        if near:
+            e = min(near, key=lambda e: np.hypot(e['x'] - c['x'], e['z'] - c['z']))
+            # Metre by metre along with it over the whole length, and only then each its own way.
+            ex, ez = H.resample(list(DONE[e['road']]), 1)
+            q, p = int(np.argmin(np.hypot(ex - e['x'], ez - e['z']))), int(np.argmin(np.hypot(x - e['x'], z - e['z'])))
+            a, b, c_, d_ = max(p - 3, 0), min(p + 3, len(x) - 1), max(q - 18, 0), min(q + 18, len(ex) - 1)
+            turn = 1 if (x[b] - x[a]) * (ex[d_] - ex[c_]) + (z[b] - z[a]) * (ez[d_] - ez[c_]) > 0 else -1
+            run, full = H.along(x, z) - H.along(x, z)[p], e['reach'] + 8
+            for i in np.flatnonzero(np.abs(run) < full + 40):
+                o = int(np.clip(q + turn * round(float(run[i])), 0, len(ex) - 1))
+                k = float(smooth(full + 40, full, abs(run[i])))
+                x[i], z[i] = x[i] + (ex[o] - x[i]) * k, z[i] + (ez[o] - z[i]) * k
+            shared.append(e)
+    if shared:
+        x, z = H.resample([x, z], 6)
     s = H.along(x, z)
     was = at(h, x, z).astype(float)
     lv, half, flag = H.ease(was, 5), np.full(len(x), 2.9 if paved else 2.4), np.zeros(len(x), np.uint8)
@@ -103,9 +150,15 @@ def line_of(x, z, y0, y1, rivers, h, no, paved):
             reach, deck, f = c['half'] + 8, c['level'] + 2.3 + 0.05 * c['half'], 2
         else:
             reach, deck, f = c['half'] + 2.5, c['level'] - 0.17, 1
+        same = next((e for e in shared if np.hypot(e['x'] - c['x'], e['z'] - c['z']) < 16), None)
+        if same:
+            deck, reach, f = same['deck'], same['reach'], 2 if same['bridge'] else 1
         k = np.abs(s - t) <= max(reach, 5)
         lv[k], flag[k], fixed[k] = deck, f, True
-        CROSS.append(dict(c, road=no, deck=deck, reach=reach, bridge=f == 2))
+        CROSS.append(dict(same, road=no, again=True) if same else dict(c, road=no, deck=deck, reach=reach, bridge=f == 2))
+    if shared and os.environ.get('SHARED'):
+        print('  shared', no, [(round(e['x']), round(e['z']), e['road'], round(e['deck'], 1)) for e in shared], [(round(float(c['x'])), round(float(c['z']))) for c in Dr.Road.crossings(dict(x=x, z=z), rivers)], [(int(a), int(b), round(float(l), 1), int(f)) for a, b, l, f in zip(x, z, lv, flag) if min(np.hypot(a - e['x'], b - e['z']) for e in shared) < 30])
+    DONE[no] = (x.copy(), z.copy())
     return dict(x=x, z=z, level=Dr.Road.limit(lv, s, 0.2, fixed, 300), half=half, flag=flag, paved=paved, dug=True)
 
 
