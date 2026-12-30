@@ -353,9 +353,18 @@ def terrain():
     _n, lab, st, _c = cv2.connectedComponentsWithStats(dry, connectivity=4)
     dry[st[lab, cv2.CC_STAT_AREA] < 60] = 0
     inland = ((cv2.distanceTransform(dry, cv2.DIST_L2, 5) - cv2.distanceTransform(1 - dry, cv2.DIST_L2, 5)) * CELL).astype(np.float32)
+    # The continent was drawn in cells of thirty metres, and its water ran along them: that is smoothed away on every slope, and the land gets the crests and gullies no map of a continent has. Outside the border nobody walks, there it is all mountain.
+    lean = blur(np.hypot(*np.gradient(blur(h, 40, CELL), CELL)).astype(np.float32), 50, CELL)
+    beyond, high = smooth(20, 220, -in_), smooth(0.28, 0.7, lean) * smooth(40, 130, h)
+    wild_ = np.maximum(high, 0.75 * beyond * smooth(20, 90, h))
+    h += (blur(h, 26, CELL) - h) * smooth(0.06, 0.18, lean)
+    h += (blur(h, 60, CELL) - h) * smooth(0.0, 0.6, wild_)
+    bent = lambda k, m, o: w.noise(k, m, o, mode='ridged') - 0.42
+    h += wild_ * (74 * bent(601, 420, 5) + 30 * bent(602, 150, 4) + 8 * w.noise(603, 44, 3)) + (1 - wild_) * smooth(0.10, 0.24, lean) * (9 * bent(604, 260, 4) + 2.2 * w.noise(605, 70, 3))
     calm = smooth(0.5, 0.2, np.hypot(*np.gradient(blur(h, 30, CELL), CELL)))
     h = np.maximum(h, 1.5) + (2.2 * w.noise(9, 150, 3) + 0.8 * w.noise(11, 45, 3)) * smooth(2, 16, h) * calm + 5 * w.noise(12, 38, 3, mode='ridged') * smooth(0.6, 1.1, np.hypot(*np.gradient(blur(h, 12, CELL), CELL)))
-    core = np.clip(1 - wall / 85, 0, 1) * (inland > -20)
+    wall = np.where(in_ < 0, -wall, wall)
+    core = np.clip(1 - np.abs(wall) / 85, 0, 1) * (inland > -20)
     # Five kinds of ground in one country. Wet hollows by the great water; wood where it is damp and on the slopes; the foothills under the border; the shore; and between them the fields.
     soft, water = blur(h, 60, CELL), far_from(q(S.ACC) > 9000)
     slope = blur(np.hypot(*np.gradient(blur(h, 12, CELL), CELL)).astype(np.float32), 70, CELL)
@@ -371,7 +380,7 @@ def terrain():
     who[wood > 0.30] = of('f_underbough')
     who[(inland < 190 + 60 * n2) & (soft < 45)] = of('f_strand')
     who[(water < 170 + 90 * n2) & (soft < 34) & (slope < 0.09) & (inland > 160)] = of('f_fen')
-    who[(soft > 105 + 22 * n1) | (wall < 430 + 120 * n2)] = of('f_shoulder')
+    who[(soft > 105 + 22 * n1) | (np.abs(wall) < 430 + 120 * n2)] = of('f_shoulder')
     for _k in range(3):
         votes = [blur((who == i + 1).astype(np.float32), 34, CELL) for i in range(len(P.COUNTRIES))]
         who = (np.argmax(votes, 0) + 1).astype(np.uint8)
@@ -389,7 +398,7 @@ def make():
     reach = np.where(top < 12, 90, 12 + top / 1.6)
     lip = 3 + 9 * smooth(-0.3, 0.3, w.noise(21, 130, 2))
     # Where the mountains reach the sea they go straight down into it: no strand runs round their foot.
-    sheer = smooth(300, 170, within) * (inland > -200)
+    sheer = smooth(300, 170, np.abs(within)) * (inland > -200)
     lip, reach, under = lip * (1 - sheer), reach * (1 - sheer) + 5 * sheer, np.where(inland < 0, under - 12 * sheer, under)
     h = under + (top - under) * smooth(lip, lip + reach, inland)
     say('coast')

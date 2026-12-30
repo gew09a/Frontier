@@ -278,11 +278,14 @@ def roads(m, say):
     say(len(posts), 'pickets')
     gates = doors(h, posts, d_road, np.minimum(dry, 1e3), outside, marks, feet & (calm < 0.3), lines)
     h = spine(h, m['core'], d_road, inland)
-    # A band of cliff goes along the mountains, half-way up and all the way round: there is nowhere to step over it.
-    b = m['border'] + 15 * w.noise(72, 210, 2)
+    # A band of cliff goes along the mountains, half-way up and all the way round, and the land behind stays as high: there is nowhere to step over it.
+    b = m['border'] + 15 * w.noise(72, 210, 2) + 13 * w.noise(74, 64, 3)
     # From one point of the map to the next, with none in between: over a half-way point one could go up along it as on a ramp.
     foot = blur(h, 25, CELL)
-    h = np.where((b < 116) & (inland > -8), np.maximum(h, foot) + 24 + 5 * w.noise(73, 60, 2), h)
+    band = (b < 116) & (inland > -8)
+    # Measured from the highest ground before it, so that no knoll reaches up to the edge.
+    before = cv2.dilate(np.where(band, -50, h).astype(np.float32), np.ones((7, 7), np.uint8))
+    h = np.where(band, np.maximum(np.maximum(h, foot), before) + 25 + 9 * w.noise(73, 90, 3), h)
     narrows = gaps(h, m['core'])
     for n in narrows:
         print(f"  narrow {n['id']}: {n['long']:.0f} m")
