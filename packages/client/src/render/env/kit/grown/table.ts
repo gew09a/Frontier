@@ -14,8 +14,10 @@ export interface GrownRow {
   size: readonly [least: number, most: number];
   /** So broad is whatever one bumps into, half of it, in metres of the model: that becomes exactly as broad as ours. Without it everything is as broad as it is high. */
   girth?: number;
-  /** `trunk`: only the trunk grows broader, up to the height where the boughs begin, metres. `all`: all of it, and what is cut off flat is made as high as ours. `even`: larger or smaller as a whole, by its breadth. */
+  /** `trunk`: only the trunk grows broader, up to the height where the boughs begin, metres. `all`: all of it, and what is cut off flat is made as high as `tall`. `even`: larger or smaller as a whole, by its breadth. */
   fit: { trunk: number } | 'all' | 'even';
+  /** So high ours looks at size 1, metres, where that is not what one bumps into: our stumps are lower than their collider, and nobody should see them grow. */
+  tall?: number;
   /** So many metres of the model, from the ground up, go along with a slope, and the rest stays upright. 0: all of it leans, as a rock does. */
   foot: number;
   /** Colours, one row for each look it comes in: leaves or stone, then what else its mask knows (moss, berries), then bark. Null: as delivered. */
@@ -31,7 +33,7 @@ const OAK: GrownRow['looks'] = [['#829d4c', '#6c7a3a', '#816b57'], ['#728f48', '
 export const GROWN: Readonly<Partial<Record<ScatterKind | DressKind, GrownRow>>> = {
   mossoak: { model: 'oak_grown_a', high: 16.7, size: [0.8, 1.2], girth: 0.62, fit: { trunk: 4.5 }, foot: 2.2, looks: OAK, wind: 0.34 },
   oak: { model: 'oak_grown_a', high: 16.7, size: [0.8, 1.2], girth: 0.62, fit: { trunk: 4.5 }, foot: 2.2, looks: OAK, wind: 0.34 },
-  stump: { model: 'oak_grown_a_stump', high: 0.35, size: [0, 9], girth: 0.7, fit: 'all', foot: 0.3, looks: [[null, '#6c7a3a', '#816b57'], [null, '#64743a', '#7a6857']] },
+  stump: { model: 'oak_grown_a_stump', high: 0.35, size: [0, 9], girth: 0.7, fit: 'all', tall: 1.3, foot: 0.3, looks: [[null, '#6c7a3a', '#816b57'], [null, '#64743a', '#7a6857']] },
   boulder: { model: 'boulder_a', high: 1.29, size: [0, 9], girth: 0.95, fit: 'even', foot: 0, looks: STONE },
   hazel: { model: 'hawthorn_a', high: 1.95, size: [0, 9], girth: 1.45, fit: 'even', foot: 1.6, looks: [['#739a4f', '#a3281f', '#716054'], ['#83a04c', '#a3281f', '#716054'], ['#688c4c', '#8c2a22', '#6a5a50']], wind: 0.16, near: 0.42, mid: 1 },
   thicket: { model: 'hawthorn_a', high: 1.95, size: [0, 9], girth: 1.6, fit: 'even', foot: 1.6, looks: [['#5c7c40', '#7a2434', '#665648'], ['#6c7a40', '#7a2434', '#665648']], wind: 0.16, near: 0.42, mid: 1 },

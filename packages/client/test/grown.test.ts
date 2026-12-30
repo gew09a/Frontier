@@ -45,7 +45,7 @@ describe('a model made to fit', () => {
   const sizes = (g: THREE.BufferGeometry, low: number, high: number): { r: number; top: number } => { const p = g.getAttribute('position'), t = g.getAttribute('aTex'); let r = 0, top = 0; for (let i = 0; i < p.count; i++) { if (t.getZ(i) > 0.5) continue; top = Math.max(top, p.getY(i)); if (p.getY(i) >= low && p.getY(i) <= high) r = Math.max(r, Math.hypot(p.getX(i), p.getZ(i))); } return { r, top }; };
   it('has a trunk exactly as broad as what one bumps into, and is as high as ours', () => {
     for (const k of ['oak', 'mossoak'] as const) { const g = rowOf(k)!, d = growthDef(k), b = bake(k, model(), post(g.girth!, g.high), { row: g, look: 0 }), { r, top } = sizes(b, -0.1, 2.5); expect(r, k).toBeCloseTo(d.r, 1); expect(top, k).toBeCloseTo(d.h, 3); }
-    const s = rowOf('stump')!, d = growthDef('stump'), t = sizes(bake('stump', model({ sheets: [0, -1] }), post(s.girth!, s.high), { row: s, look: 0 }), -0.1, 9); expect(t.r).toBeCloseTo(d.r, 1); expect(t.top).toBeCloseTo(d.h, 3);
+    const s = rowOf('stump')!, d = growthDef('stump'), t = sizes(bake('stump', model({ sheets: [0, -1] }), post(s.girth!, s.high), { row: s, look: 0 }), -0.1, 9); expect(t.r).toBeCloseTo(d.r, 1); expect(t.top).toBeCloseTo(s.tall!, 3); expect(s.tall!).toBeLessThan(d.h);
     const b = rowOf('boulder')!, e = growthDef('boulder'); expect(sizes(bake('boulder', model({ sheets: [0, -1] }), post(b.girth!, b.high), { row: b, look: 0 }), -0.1, 9).r).toBeCloseTo(e.r, 1);
   });
   it('goes into the same batch as ours, bark and leaves in one draw', () => {
@@ -57,7 +57,7 @@ describe('a model made to fit', () => {
   });
   it('a stump is a stump all the way up: what is made higher takes more bark, not longer bark', () => {
     const s = rowOf('stump')!, low = post(s.girth!, s.high), g = bake('stump', model({ sheets: [0, -1] }), low, { row: s, look: 0 }), k = measure('stump', s); let top = -1; for (let i = 0; i < low.leaf.length - 3; i++) if (top < 0 || low.position[i * 3 + 1]! > low.position[top * 3 + 1]!) top = i;
-    expect(g.getAttribute('aTex').getY(top) - low.uv[top * 2 + 1]!).toBeCloseTo((growthDef('stump').h / k - s.high) * 0.2, 3);
+    expect(g.getAttribute('aTex').getY(top) - low.uv[top * 2 + 1]!).toBeCloseTo((s.tall! / k - s.high) * 0.2, 3);
   });
   it('comes out of its file as it went in', () => {
     const c = post(0.6, 16), b = writeLand(c), r = readLand(new Uint8Array([...new Uint8Array(8), ...b]).buffer, { at: 8, verts: c.leaf.length, tris: c.index.length / 3 });

@@ -18,7 +18,7 @@ export function bake(kind: string, m: LandModel, c: LandCorners, { row, look, si
   const dye = (hex: string | null | undefined): readonly [number, number, number] => { if (!hex) return [1, 1, 1]; const d = lin(hex); return [d[0] / grey[0], d[1] / grey[1], d[2] / grey[2]]; };
   const main = dye(dyes[0] ?? m.colours[0]), second = dye(dyes[1] ?? m.colours[1]), bark = m.sheets[1] < 0 && !dyes[2] ? main : dye(dyes[2] ?? m.colours[2]);
   // The trunk as broad as what one bumps into; what was cut off flat as high.
-  const trunk = ours && row.girth && typeof row.fit === 'object' ? ours.r / (row.girth * k) : 1, boughs = typeof row.fit === 'object' ? row.fit.trunk : 1, top = ours && row.fit === 'all' ? ours.h / k : 0, more = top ? (top - FOOT_M) / (row.high - FOOT_M) : 1;
+  const trunk = ours && row.girth && typeof row.fit === 'object' ? ours.r / (row.girth * k) : 1, boughs = typeof row.fit === 'object' ? row.fit.trunk : 1, top = ours && row.fit === 'all' ? (row.tall ?? ours.h) / k : 0, more = top ? (top - FOOT_M) / (row.high - FOOT_M) : 1;
   const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), fx = new Float32Array(n * 3), tex = new Float32Array(n * 3), layer = new Int8Array(n * 4), edge = new Int16Array(n * 4);
   for (let i = 0; i < n; i++) {
     const a = i * 3, b = i * 4, leaf = c.leaf[i] === 1, deep = c.grow[b + 2]! / 255; let x = c.position[a]!, y = c.position[a + 1]!, z = c.position[a + 2]!, v = c.uv[i * 2 + 1]!;
