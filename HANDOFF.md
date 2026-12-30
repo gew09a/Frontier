@@ -20,7 +20,7 @@ Written on 30 December 2026, 09:35, by the Claude that looks after the project, 
 - **The continent on paper**: docs/CONTINENT.md, 30 zones with natural borders.
 
 ## Next, in this order
-1. **The zone book**: a page per zone with pictures, story, creatures, landmarks, towns, things to do without the war. The owner reads it, then says which zones come next.
+1. **The zone book**: a page per zone with pictures, story, creatures, landmarks, towns. The owner goes through it zone by zone; nothing in it changes before he says so. **Its "things to do without the Empire" are ideas an AI wrote down, not decided and not to be built from.**
 2. **Models from the art team** (a private repository): loader, characters with bones, armor per body. The format is settled and the first test delivery plays in the game. Model files never go into this repository.
 3. **The Saltmouth Coast to the end**: landmarks that fit a natural coast, more kinds of quests (free a village, escort, defend, burn supplies), patrols, one set of beasts for the whole zone, the map of zone and continent in the game.
 4. **The game master** (the "GM"): who moves the war and stages events. It proposes and a person approves; nothing it says changes the live world by itself.
