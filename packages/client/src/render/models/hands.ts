@@ -2,12 +2,13 @@ import type { Motion } from './motion.ts';
 
 /** What somebody has in his hands decides how he stands, strikes and casts; nothing else about him does. */
 export type Grip = 'fists' | 'one' | 'shield' | 'two' | 'pole' | 'staff' | 'bow';
-const TWO: ReadonlySet<string> = new Set(['greatsword', 'greataxe', 'maul']);
+const LONG: ReadonlySet<string> = new Set(['polearm', 'greataxe', 'maul']);
 /** `weapons`: kinds of what is in his hands, not of what hangs on his back. */
 export function gripOf(weapons: readonly string[]): Grip {
   if (weapons.includes('bow')) return 'bow';
-  if (weapons.includes('polearm')) return 'pole';
-  if (weapons.some((w) => TWO.has(w))) return 'two';
+  // Whatever is heavy at its far end stands beside one, and is not dragged along the ground.
+  if (weapons.some((w) => LONG.has(w))) return 'pole';
+  if (weapons.includes('greatsword')) return 'two';
   if (weapons.some((w) => w === 'staff' || w === 'wand' || w === 'orb' || w === 'tome')) return 'staff';
   if (weapons.includes('shield')) return 'shield';
   return weapons.length ? 'one' : 'fists';

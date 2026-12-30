@@ -43,9 +43,11 @@ function cut(p: Pack, index: readonly number[], on: ReadonlySet<number>, zero: A
   return { at, index: out, c: { position, normal: four(p.nor), tangent: new Int8Array(n * 4), smooth: four(p.smo), uv: new Uint16Array(n * 2), bone: new Uint8Array(n * 4), weight: Uint8Array.from({ length: n * 4 }, (_, i) => (i % 4 ? 0 : 255)), index: Uint16Array.from(out) } };
 }
 const c = new THREE.Color();
+/** Beside painted steel and wood ours is gaudy: less colour, less light. */
+const DULL = 0.3, DARK = 0.72;
 /** Every colour on it once, in a square of its own, and beside it what of that is light. */
 function colours(p: Pack, at: readonly number[]): { flat: Flat; of(corner: number): number } {
-  const key = (v: number, bits: number): string => { c.setRGB(p.col[v * 3]! / 65535, p.col[v * 3 + 1]! / 65535, p.col[v * 3 + 2]! / 65535).convertLinearToSRGB(); const f = (x: number): number => Math.round(Math.max(0, Math.min(1, x)) * ((1 << bits) - 1)); return `${f(c.r)},${f(c.g)},${f(c.b)},${p.fx[v * 4]! > 100 ? 1 : 0}`; };
+  const key = (v: number, bits: number): string => { c.setRGB(p.col[v * 3]! / 65535, p.col[v * 3 + 1]! / 65535, p.col[v * 3 + 2]! / 65535); if (p.fx[v * 4]! <= 100) { const l = (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) * DARK; c.setRGB(c.r * DARK * (1 - DULL) + l * DULL, c.g * DARK * (1 - DULL) + l * DULL, c.b * DARK * (1 - DULL) + l * DULL); } c.convertLinearToSRGB(); const f = (x: number): number => Math.round(Math.max(0, Math.min(1, x)) * ((1 << bits) - 1)); return `${f(c.r)},${f(c.g)},${f(c.b)},${p.fx[v * 4]! > 100 ? 1 : 0}`; };
   let bits = 7, all = new Map<string, number>(); for (; bits > 2; bits--) { all = new Map(); for (const v of at) { const k = key(v, bits); if (!all.has(k)) all.set(k, all.size); } if (all.size <= ACROSS * ACROSS) break; }
   const d = new Uint8Array(ACROSS * ACROSS * 4).fill(255), lit = new Uint8Array(ACROSS * ACROSS * 4), full = (1 << bits) - 1; let shines = false;
   for (const [k, n] of all) { const [r, g, b, l] = k.split(',').map(Number) as [number, number, number, number]; [r, g, b].forEach((x, q) => { d[n * 4 + q] = Math.round((x / full) * 255); if (l) lit[n * 4 + q] = d[n * 4 + q]!; }); if (l) shines = true; }

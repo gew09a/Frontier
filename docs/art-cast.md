@@ -52,7 +52,9 @@ Look at them: `preview.html?world=frontline&mode=beasts&rows=front:wild_low_wolf
 | `hound`, `hound_pale` (Nine, Turnip, a ranger's dog) | hound | 1.2 | only on our side |
 | `lost_hen` | chicken | 0.62 | |
 
-**Small animals** that are there for the eye only (`render/env/vale/herd.ts`): rabbit, squirrel, frog, deer, sparrow, jay, pigeon, crow, hen, duck, cow, dog, cat and horse are played by the models; sheep, goats, pigs and a fox are new and come only where the models are. Geese, gulls, butterflies and fish stay ours.
+**Small animals** that are there for the eye only (`render/env/vale/herd.ts`): rabbit, squirrel, frog, deer, sparrow, jay, pigeon, crow, hen, duck, cow, dog, cat and horse are played by the models; sheep, goats, pigs, a fox, small rats and small vultures are new and come only where the models are. Geese, gulls, butterflies and fish stay ours.
+
+**On the Empire's ground nothing pretty hops about.** Round the places they hold, their camps, haunts, pickets and gates (`theirGround` in `render/frontline/feed.ts`, up to 30 m beyond) only crows, rats and vultures stand (`GRIM` in `render/env/continent/smalls.ts`). Once a place is ours, the others may come back. Their dogs are enemies and stand there as such; none are added for the eye.
 
 **Without attack of their own:** crow and rooster peck, the dog barks, the frog leaps at one (`makeshift` in `models/animator.ts`).
 
