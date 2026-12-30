@@ -20,7 +20,7 @@ import { gzipSync } from 'node:zlib';
 import { ART_VERSION, readTrack, writeCorners, writeTrack, type ArtIndex, type Corners, type Level, type Piece, type Skin } from '../../packages/client/src/render/models/format.ts';
 import { clipsOf } from './clips.ts';
 import { farthest, jointsOf, moved, readMesh, readSkeleton, share, thinner, type Bones } from './meshes.ts';
-import { openGlb, type Glb } from './glb.ts';
+import { readGlb, type Glb } from './glb.ts';
 import { readManifest, type Entry } from './manifest.ts';
 import { groundSpeed } from './soles.ts';
 
@@ -28,6 +28,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..'), args = p
 const out = resolve(said >= 0 ? args.splice(said, 2)[1] ?? '' : join(root, 'packages', 'client', 'public', 'assets', 'art')), art = resolve(args[0] ?? process.env.ART_DIR ?? join(root, '..', 'frontier-art'));
 if (!existsSync(join(art, 'manifest.json'))) { console.error(`[art] no delivery in ${art}: there is no manifest.json. Say where it is: npm run art -- <folder>`); process.exit(1); }
 
+const openGlb = (path: string): Glb => readGlb(readFileSync(path), path);
 const { ready, waiting, refused } = readManifest(JSON.parse(readFileSync(join(art, 'manifest.json'), 'utf8')) as unknown), notes: string[] = [];
 const index: ArtIndex = { v: ART_VERSION, skeletons: {}, clips: {}, skins: {}, pieces: {} }, work = mkdtempSync(join(tmpdir(), 'frontier-art-')), files = new Map<string, string>();
 const print = (b: Uint8Array): string => createHash('sha256').update(b).digest('hex').slice(0, 10);

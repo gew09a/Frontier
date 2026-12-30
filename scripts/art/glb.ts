@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-
 /** As much of glTF 2.0 as a delivery uses: plain arrays, one file, nothing packed. What it does not know it says by name instead of guessing. */
 export interface GlbNode { name?: string; children?: number[]; translation?: number[]; rotation?: number[]; scale?: number[]; matrix?: number[]; mesh?: number; skin?: number }
 interface Accessor { bufferView?: number; byteOffset?: number; componentType: number; normalized?: boolean; count: number; type: string; sparse?: unknown }
@@ -14,11 +12,12 @@ const WIDE: Readonly<Record<string, number>> = { SCALAR: 1, VEC2: 2, VEC3: 3, VE
 const KIND = { 5120: [1, 'getInt8', 127], 5121: [1, 'getUint8', 255], 5122: [2, 'getInt16', 32767], 5123: [2, 'getUint16', 65535], 5125: [4, 'getUint32', 1], 5126: [4, 'getFloat32', 1] } as const;
 
 export interface Glb { doc: GlbDoc; read(accessor: number): Float64Array; wide(accessor: number): number; bytes(view: number): Uint8Array; parent: Int32Array }
-export function openGlb(path: string): Glb {
-  const file = readFileSync(path);
-  if (file.length < 200 && file.toString('utf8', 0, 40).startsWith('version https://git-lfs')) throw new Error(`${path}: only the pointer of a large file; run git lfs pull`);
-  if (file.length < 20 || file.readUInt32LE(0) !== 0x46546c67) throw new Error(`${path}: not a .glb`);
-  const n = file.readUInt32LE(12), doc = JSON.parse(file.toString('utf8', 20, 20 + n)) as GlbDoc, bin = file.subarray(28 + n);
+/** `path`: only to say whose fault it is. */
+export function readGlb(file: Uint8Array, path: string): Glb {
+  const head = new DataView(file.buffer, file.byteOffset, file.byteLength), text = (from: number, to: number): string => new TextDecoder().decode(file.subarray(from, to));
+  if (file.length < 200 && text(0, 40).startsWith('version https://git-lfs')) throw new Error(`${path}: only the pointer of a large file; run git lfs pull`);
+  if (file.length < 20 || head.getUint32(0, true) !== 0x46546c67) throw new Error(`${path}: not a .glb`);
+  const n = head.getUint32(12, true), doc = JSON.parse(text(20, 20 + n)) as GlbDoc, bin = file.subarray(28 + n);
   if (doc.extensionsRequired?.length) throw new Error(`${path}: needs ${doc.extensionsRequired.join(', ')}; deliveries come without`);
   const parent = new Int32Array(doc.nodes.length).fill(-1); doc.nodes.forEach((x, i) => { for (const c of x.children ?? []) parent[c] = i; });
   return {
