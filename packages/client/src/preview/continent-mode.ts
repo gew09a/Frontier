@@ -15,7 +15,7 @@ import { placeHold } from './hold-look.ts';
 import { placeFront, placeGate, placeYard } from './front-look.ts';
 import { placeLine } from './line-look.ts';
 import { placeSet } from './set-look.ts';
-import { air, cloudsea, emptied, shaded, stage, staged } from './concept/index.ts';
+import { air, cloudsea, emptied, exposed, shaded, stage, staged } from './concept/index.ts';
 import { airNow } from './concept/air.ts';
 import { PRACTICE_LAND, PRACTICE_SPOTS } from './practice-land.ts';
 import type { FinesseLevel } from '../render/env/continent/detail.ts';
@@ -100,7 +100,7 @@ export async function continentScene({ q: asked, scene, camera, renderer }: EnvM
     fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.sky; renderer.toneMappingExposure = env.mood.exposure; air(fog, camera);
     const t2 = performance.now();
     for (let i = 0; i < (quick ? 2 : 60); i++) env.update(1 / 60, clock += 1 / 60, focus, camera);
-    airNow(env, fog, cloudsea(), emptied()); shaded(env.sun, camera);
+    airNow(env, fog, cloudsea(), emptied()); shaded(env.sun, camera); if (exposed()) renderer.toneMappingExposure = exposed()!;
     // As if nobody were told from the ground he stands on: to compare.
     if (s.has('alike')) aroundUniforms.uAround.value.w = 0;
     return { x: Math.round(x), y: Math.round(y), z: Math.round(z), fetchMs: fetched, createMs: created, helped: env.labour.helped, settleMs: settled, built, updateMs: +((performance.now() - t2) / 60).toFixed(3), slots: env.terrain.stats.slots, ...env.models.stats, ...env.woods.stats, portraits: env.portraits.made, home: env.air.mix.home };
