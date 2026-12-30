@@ -21,12 +21,14 @@ export const steppedTier = (s: Stepped, k: number): { hx: number; hz: number; to
 /** Along z: where the stair ends on top, and where it begins on the ground. */
 export const stairOf = (s: Stepped): { top: number; foot: number } => { const top = s.back + s.crown[1]; return { top, foot: top + s.high / s.steep }; };
 
+const TOE_M = 1.5;
 interface At { readonly kind: string; readonly x: number; readonly z: number; readonly yaw: number }
 /** What one stands on there, over the ground `y`. Nothing for whatever is no such mountain. */
 export function decksOf(o: At, y: number): Deck[] {
   const s = STEPPED[o.kind as StructureKind]; if (!s) return []; const c = cos(o.yaw), n = sin(o.yaw), at = (v: number): [number, number] => [o.x + n * v, o.z + c * v], out: Deck[] = [];
   for (let k = 0; k < s.tiers; k++) { const t = steppedTier(s, k); out.push(deckOf(...at(s.back), t.hx, t.hz, o.yaw, y + t.top, 0)); }
-  const { top, foot } = stairOf(s), long = foot - top; out.push(deckOf(...at((top + foot) / 2), s.curb, long / 2, o.yaw, y + s.high / 2, -s.steep));
+  // It goes on under the ground for a little: the land before it may lie a hand lower than in the middle, and nobody steps up on to an edge that high.
+  const { top, foot } = stairOf(s), long = foot + TOE_M - top; out.push(deckOf(...at((top + foot + TOE_M) / 2), s.curb, long / 2, o.yaw, y + s.high - (long / 2) * s.steep, -s.steep));
   return out;
 }
 /** For whoever cannot climb: arrows, eyes, those who look for a way round. Each stands on the step it is part of (`top: 0`), so that nobody on the stair ever feels it. */
