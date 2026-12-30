@@ -25,7 +25,7 @@ import { readManifest, type Entry } from './manifest.ts';
 import { groundSpeed } from './soles.ts';
 import { packLand } from './world.ts';
 
-/** Bodies nobody in the game has. Each of them has clothes of its own, 4.5 MB of them. `--without none` takes them all along. */
+/** Bodies nobody in the game has. Each of them has clothes of its own, 4.5 MB of them. `--without none` takes them all along; `land` among them leaves out trees and rocks. */
 const NOBODY = ['orc_f', 'goblin_m'];
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..'), args = process.argv.slice(2), option = (name: string): string | undefined => { const i = args.indexOf(`--${name}`); return i < 0 ? undefined : args.splice(i, 2)[1] ?? ''; };
 const to = option('out'), without = new Set((option('without') ?? NOBODY.join()).split(','));
@@ -33,7 +33,7 @@ const out = resolve(to ?? join(root, 'packages', 'client', 'public', 'assets', '
 if (!existsSync(join(art, 'manifest.json'))) { console.error(`[art] no delivery in ${art}: there is no manifest.json. Say where it is: npm run art -- <folder>`); process.exit(1); }
 
 const openGlb = (path: string): Glb => readGlb(readFileSync(path), path);
-const { ready: all, props, waiting, refused } = readManifest(JSON.parse(readFileSync(join(art, 'manifest.json'), 'utf8')) as unknown), ready = all.filter((e) => !without.has(whose(e) ?? '')), notes: string[] = [];
+const { ready: all, props: stand, waiting, refused } = readManifest(JSON.parse(readFileSync(join(art, 'manifest.json'), 'utf8')) as unknown), ready = all.filter((e) => !without.has(whose(e) ?? '')), props = without.has('land') ? [] : stand, notes: string[] = [];
 const index: ArtIndex = { v: ART_VERSION, skeletons: {}, moves: {}, skins: {}, pieces: {} }, work = mkdtempSync(join(tmpdir(), 'frontier-art-')), files = new Map<string, string>();
 /** The body a thing was made for, or whose it is; a creature by its own name. Null: anybody's. */
 function whose(e: Entry): string | null { return e.kind === 'weapon' || e.kind === 'animation' ? null : e.fits[0] ?? e.body ?? e.files[0]!.split('/').at(-2) ?? null; }

@@ -7,7 +7,7 @@ Somebody makes models, clips and pictures for us; this page says how they get in
 ## A delivery gets in
 
 1. Fetch it beside this repository, into `../frontier-art` (`git lfs pull` if files open as three lines of text).
-2. `npm run art` (or `npm run art -- <folder>`; needs Python with Pillow). Five minutes the first time, less than one afterwards: pictures are kept by what they were made of. Bodies nobody in the game has are left out with all their clothes (`NOBODY` in `pack.ts`, 4.5 MB each); `--without none` takes everything along.
+2. `npm run art` (or `npm run art -- <folder>`; needs Python with Pillow). Five minutes the first time, less than one afterwards: pictures are kept by what they were made of. Bodies nobody in the game has are left out with all their clothes (`NOBODY` in `pack.ts`, 4.5 MB each); `--without none` takes everything along, `--without orc_f,goblin_m,land` leaves out trees and rocks as well.
 3. Read what it says. `refused` was left out and why; `note` is for whoever made it: a foot that slides, a bone nobody knows.
 4. Start `npm run dev` anew: which list there is, is looked up when the page is built. Exactly one `index-*.json` may lie in the folder; when it is copied, replace the folder.
 
@@ -59,12 +59,12 @@ Measured on a machine with two cores and no graphics card, files on its own disk
 | | |
 |---|---|
 | A creature, from asking to being there | 0.13 to 0.29 s |
-| 47 people of a camp, 39 different bodies | 5.6 s, behind the loading screen 4.0 s |
+| 47 people of a camp, 45 different bodies | 3.8 s, behind the loading screen 4.7 s |
 | The same camp in the game | 58 bodies worn at once, 55 MB of corners, 41 of 48 pages |
 | Longest the page stood still for it | 33 ms |
 | Working out a pose | 9 µs a wolf, about 23 µs a player |
 | 30 players, each in other things | 104 draws, 1.3 million triangles, 34 MB of corners, 29 pages; ours 104 and 0.7 |
 | 150 wolves | 26 draws, 0.5 million triangles; ours 0.9 |
-| To download | 70 MB all of it; a wolf 0.3, the first person 1.8, the 22 people one meets first in the camp 7.9 together |
+| To download | 83 MB all of it, 8 of that trees and rocks ([art-land.md](art-land.md)); a wolf 0.3, the first person 1.8, the 22 people one meets first in the camp 7.9 together |
 
 Of a kind with no more than eight in the picture all are as detailed as the nearest (`ranks.ts`, `FEW`): fewer draws for a few triangles. From nine on there are three bands.

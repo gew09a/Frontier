@@ -26,6 +26,8 @@ const inSteel: Partial<Role> = { rim: '#ffe6bd', rimStrength: 0.35 };
 /** Old cloth: walnut, slate, moss, ochre, plum, ash, sage, rust, indigo, linen. */
 const CLOTH = ['#6b5640', '#525a64', '#5e6040', '#86703e', '#54424e', '#5c5a58', '#667058', '#7a5138', '#444a58', '#8c7e66'], DARK = ['#4a4038', '#3f4a52', '#46483a', '#4c3e46'], LINEN = ['#a89a80', '#9a8c74', '#8f8a7c'], HIDE = ['#64493f', '#7a5a42', '#4f3c34', '#85694a'];
 const HAIR = ['#3b2a22', '#54392f', '#262026', '#4a3226', '#6a4c34', '#5c3226', '#645c54'], GREY = ['#8f867a', '#736c64', '#a39a8c'];
+/** How it is cut; what is there more than once is there more often. */
+export const CUTS: Readonly<Record<Body, readonly string[]>> = { human_m: ['hair_waves', 'hair_waves', 'hair_shag', 'hair_shag', 'hair_tail', 'hair_rows', 'hair_long'], human_f: ['hair_bun', 'hair_bun', 'hair_waves', 'hair_long', 'hair_long', 'hair_tail', 'hair_rows', 'hair_shag'] };
 export const SKIN: Readonly<Record<Body, readonly string[]>> = { human_m: ['#9c7059', '#ad7f62', '#80563f', '#a87a5a', '#b98a6c', '#6a4634'], human_f: ['#b18265', '#a87358', '#c0937a', '#8a5c44', '#b98a6c', '#734c38'] };
 
 /** All of a set but these, and others in their place. */
@@ -79,7 +81,7 @@ export function townsman(t: Trade, who: number, as: Body = t.body, old = false, 
   const c = t.cuts[(cut ?? hashString(`${who} 0`)) % t.cuts.length]!, main = pick(t.cloth ?? CLOTH, who, 1), over: Picked = { cloth: t.cloth === undefined ? pick(CLOTH, who, 2) : main, leather: pick(HIDE, who, 3) };
   const clothes: Clothes = Object.fromEntries(Object.entries(c.clothes).map(([s, set]) => [s, OVER.includes(s as Slot) && !t.colours ? { set: typeof set === 'string' ? set : set.set, dye: over } : set]));
   const role = person({
-    body: as, clothes, holds: lend(c.holds ?? []), beard: c.beard ?? hashString(`${who} 4`) % 5 < 3 ? 'beard_full' : null, ...(c.bare && as === 'human_m' ? { hair: null } : {}),
+    body: as, clothes, holds: lend(c.holds ?? []), beard: c.beard ?? hashString(`${who} 4`) % 5 < 3 ? (hashString(`${who} 10`) % 5 ? 'beard_full' : 'beard_braids') : null, hair: c.bare && as === 'human_m' ? null : t.colours?.hair ? undefined : pick(CUTS[as], who, 11),
     colours: { cloth: main, 'second color: trim': pick(LINEN, who, 5), leather: pick(HIDE, who, 6), hair: pick(old ? GREY : HAIR, who, 7), skin: pick(SKIN[as], who, 8), ...t.colours },
   }, inSteel);
   // Nobody is exactly as tall as his neighbour; the captain is as he is.
@@ -94,12 +96,12 @@ export function trade(word: string, name: string | undefined): Make | null {
 const dyed = (c: Clothes, dye: Picked): Clothes => Object.fromEntries(Object.entries(c).map(([s, w]) => [s, { set: typeof w === 'string' ? w : w.set, dye }]));
 /** A row of soldiers is one draw for every body in it, so there are three of them: his beard under a hat, clean under a cap, and a woman. Hair and skin are everybody's own. */
 const KINDS = 3;
-const HATS = ['town_guard', 'helm_cap', 'helm_kettle'] as const;
+const HATS = ['town_guard', 'helm_cap', 'helm_kettle'] as const, UNDER = ['hair_waves', 'hair_tail', 'hair_long'] as const;
 /** Soldiers of the crossing: `k`, how much our people have brought to their barracks (shared frontline/worn.ts). What has not been handed out yet is not on them. `who`: as in `townsman`. */
 export function soldier(word: string, k: number, who: number, sex: 'm' | 'f' | null): Role | null {
   const holds = ARMS[word]; if (!holds) return null;
   const kind = sex === 'f' ? 2 : hashString(`${who} 4`) % (sex ? KINDS - 1 : KINDS), body = kind === 2 ? 'human_f' : 'human_m';
   const line: Clothes = { ...(k > 1 ? { ...suit('scale_mail'), hands: 'town_guard' } : suit('town_guard', k > 0 ? ['shoulders'] : ['shoulders', 'wrists', 'hands'])), head: HATS[kind]! };
-  return person({ body, beard: kind === 0 ? 'beard_full' : null, clothes: dyed(line, CROSSING), holds, colours: { hair: pick(HAIR, who, 7), skin: pick(SKIN[body], who, 8) } }, { ...inSteel, rim: '#dbe8ff' });
+  return person({ body, hair: UNDER[kind]!, beard: kind === 0 ? 'beard_full' : null, clothes: dyed(line, CROSSING), holds, colours: { hair: pick(HAIR, who, 7), skin: pick(SKIN[body], who, 8) } }, { ...inSteel, rim: '#dbe8ff' });
 }
 export const ARMS: Readonly<Record<string, readonly string[]>> = { sword: ['worn_sword', 'worn_shield'], spear: ['polearm_spear'], bill: ['billhook'] };
