@@ -42,7 +42,7 @@ export const cut = (a: number, b: number, k: number): number => -join(-a, -b, k)
 let skinned: THREE.Material | null = null;
 export type Wear = (p: THREE.Vector3, n: THREE.Vector3, out: THREE.Color, i: number) => Surface;
 /** Paint and material for any geometry that has an index: `wear` paints each point and says what it is made of. `tex`: how many times larger than life the picture of that is laid on. */
-export function skin(g: THREE.BufferGeometry, wear: Wear, o: { tex?: number; shadow?: boolean } = {}): THREE.Mesh {
+export function skin(g: THREE.BufferGeometry, wear: Wear, o: { tex?: number; shadow?: boolean; /** How much a place shines by itself, 0..1. */ glow?: (p: THREE.Vector3, n: THREE.Vector3, i: number) => number } = {}): THREE.Mesh {
   if (!g.getAttribute('normal')) g.computeVertexNormals();
   const p = g.getAttribute('position'), n = g.getAttribute('normal'), I = g.index!, k = 1 / (o.tex ?? 1), N = p.count, P = new THREE.Vector3(), M = new THREE.Vector3(), c = new THREE.Color(), made = new Uint8Array(N), paints = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) { made[i] = SURFACES.indexOf(wear(P.fromBufferAttribute(p, i), M.fromBufferAttribute(n, i), c, i) as (typeof SURFACES)[number]) + 1; paints[i * 3] = c.r; paints[i * 3 + 1] = c.g; paints[i * 3 + 2] = c.b; }
@@ -50,7 +50,7 @@ export function skin(g: THREE.BufferGeometry, wear: Wear, o: { tex?: number; sha
   const own = new Map<number, number>(), from: number[] = [], lay: number[] = [], idx = new Uint32Array(I.count);
   for (let t = 0; t < I.count; t += 3) { const a = I.getX(t), b = I.getX(t + 1), d = I.getX(t + 2), l = made[b] === made[d] ? made[b]! : made[a]!; for (let j = 0; j < 3; j++) { const v = [a, b, d][j]!, key = v * 32 + l; let w = own.get(key); if (w === undefined) { own.set(key, (w = from.length)); from.push(v); lay.push(l); } idx[t + j] = w; } }
   const m = from.length, at = new Float32Array(m * 3), nn = new Float32Array(m * 3), cc = new Float32Array(m * 3), tx = new Float32Array(m * 3), tn = new Int16Array(m * 4), fx = new Float32Array(m * 3);
-  for (let i = 0; i < m; i++) { const v = from[i]!; P.fromBufferAttribute(p, v); M.fromBufferAttribute(n, v); at.set([P.x, P.y, P.z], i * 3); nn.set([M.x, M.y, M.z], i * 3); cc.set([paints[v * 3]!, paints[v * 3 + 1]!, paints[v * 3 + 2]!], i * 3); tx.set([P.x * k, P.y * k, P.z * k], i * 3); tn.set([M.x * 127, M.y * 127, M.z * 127, lay[i]!], i * 4); }
+  for (let i = 0; i < m; i++) { const v = from[i]!; P.fromBufferAttribute(p, v); M.fromBufferAttribute(n, v); at.set([P.x, P.y, P.z], i * 3); nn.set([M.x, M.y, M.z], i * 3); cc.set([paints[v * 3]!, paints[v * 3 + 1]!, paints[v * 3 + 2]!], i * 3); tx.set([P.x * k, P.y * k, P.z * k], i * 3); tn.set([M.x * 127, M.y * 127, M.z * 127, lay[i]!], i * 4); if (o.glow) fx[i * 3] = o.glow(P, M, v); }
   const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(at, 3)); q.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); q.setAttribute('color', new THREE.BufferAttribute(cc, 3)); q.setAttribute('aTex', new THREE.BufferAttribute(tx, 3)); q.setAttribute('aTexN', new THREE.BufferAttribute(tn, 4)); q.setAttribute('aFx', new THREE.BufferAttribute(fx, 3)); q.setAttribute('aEdge', new THREE.BufferAttribute(new Float32Array(m * 4), 4)); q.setIndex(new THREE.BufferAttribute(idx, 1)); q.computeBoundingSphere();
   const mesh = new THREE.Mesh(q, (skinned ??= createWorldMaterial({ key: 'concept-skin', fogBase: 0.15 }))); mesh.castShadow = o.shadow !== false; mesh.receiveShadow = true; return mesh;
 }
@@ -78,3 +78,5 @@ export function earth(m: Mass | null, e: Earth, o: { size?: number; bands?: numb
     return n.y > 0.42 ? 'stone' : e.wall ?? 'stone';
   };
 }
+/** No ground where there is water: there the sky and all that stands is seen once more. */
+export function bottomless(m: THREE.Mesh, under = -0.5): THREE.Mesh { const g = m.geometry, p = g.getAttribute('position'), I = g.index!, keep: number[] = []; for (let t = 0; t < I.count; t += 3) { const a = I.getX(t), b = I.getX(t + 1), c = I.getX(t + 2); if (Math.max(p.getY(a), p.getY(b), p.getY(c)) > under) keep.push(a, b, c); } g.setIndex(keep); return m; }
