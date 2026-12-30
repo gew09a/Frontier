@@ -27,7 +27,7 @@ const wisp = role('grave_wisp', 2.3, { bone: 'jaw', at: [0, -0.2, 0.12] }, GREEN
 const lich = role('lich', 3, { bone: 'gripR', at: [0, 0.45, 0] }, '#cdefff', 0.7);
 const wyvern = role('wyvern', 2.75, { bone: 'jaw', at: [0, -0.02, 0.5] }, '#f2f0c8', 0.35);
 const elder = role('elder_drake', 2.95, { bone: 'jaw', at: [0, 0, 0.66] }, '#ffe2c4', 0.4);
-const shroud = as(mummy, { height: 1.96, rim: WET, tint: ['#4f7a64', 0.7], light: '#b6f58a' });
+const shroud = as(mummy, { height: 1.96, rim: WET, tint: ['#4f7a64', 0.5], light: '#b6f58a' });
 /** What the Empire of the Vhar has bled, bound and sewn together. */
 const BLOOD = '#ffc4ae';
 const celebrant = role('goat_celebrant', 2.45, { bone: 'head', at: [0, -0.1, 0.3] }, BLOOD, 0.45);
@@ -97,10 +97,10 @@ const EMPIRE: readonly (readonly [Role, ...string[]])[] = [
   // Who has been made larger than people are.
   [flesh, 'breaker', 'lamp_often'], [fiend, 'varruk', 'murk', 'brannoch', 'old_seam', 'lt_dorrum', 'hobrek', 'gatebreaker'], [as(fiend, { height: 2.2 }), 'hammer_smith'],
   [embraced, 'lamp_mended', 'possessed'], [role('blood_imp', 1.5, { bone: 'handR', at: [0, -0.1, 0.05] }, BLOOD, 0.4), 'imp'],
-  [role('war_bear', 2.2, { bone: 'jaw', at: [0, -0.1, 0.2] }, BLOOD, 0.35), 'war_bear'], [role('altar_walker', 2.45, { bone: 'jaw', at: [0, 0, 0.4] }, BLOOD, 0.35), 'altar'], [hound, 'hound', 'yard_hound', 'kennel_hound', 'lamp_hound'], [pyre, 'the_light', 'pyre'],
+  [role('war_bear', 2.2, { bone: 'jaw', at: [0, -0.1, 0.2] }, BLOOD, 0.35), 'war_bear'], [role('altar_walker', 2.45, { bone: 'jaw', at: [0, 0, 0.4] }, BLOOD, 0.35), 'altar'], [hound, 'hound', 'yard_hound', 'kennel_hound', 'lamp_hound'], [pyre, 'pyre'],
 ];
 const VHAR: Readonly<Record<string, Role>> = Object.fromEntries(EMPIRE.flatMap(([r, ...who]) => who.map((id) => [`front:${id}`, r])));
-const OFFERED: ReadonlySet<string> = new Set(['scapegoat', 'thrice_offered', 'handling', 'blood_elemental', 'old_offering']);
+const OFFERED: ReadonlySet<string> = new Set(['scapegoat', 'thrice_offered', 'handling', 'blood_elemental', 'old_offering', 'bone_golem']);
 /** Of these the beasts are in charge (beasts.ts): they are called after an animal and have the body of a stone, or of mud. */
 const NOT_OURS: ReadonlySet<string> = new Set(['front:wild_lodger', 'front:wild_nugget', 'front:wild_churn', 'front:wild_grey_uncle']);
 /** Dead of whom there are several at a time, though their body is that of a knight: a crown on each of them would be a joke. */
