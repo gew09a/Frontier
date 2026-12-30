@@ -1,6 +1,8 @@
 import type { FrontStructureKind } from '@frontier/shared/frontline';
 import type { KitEntry } from '../env/kit/structures.ts';
 import { drum } from './drumKit.ts';
+import { fieldBarricade, fieldCart, fieldGate, fieldHalfPalisade, fieldLookout, fieldPalisade, fieldStakes, fieldStumps } from './fieldKit.ts';
+import { oldBridgehead, oldGate, oldShutGate, oldTower, oldWall, oldWatchtower } from './oldKit.ts';
 import { portalFrame } from './portalKit.ts';
 import { fence, furnace, greathall, hall, mast, maw, painted, perch, rampart, rowhouse, seat, stakes, stretcher, towerhouse } from './nativeKit.ts';
 import { standingWagon } from './wagon.ts';
@@ -13,4 +15,7 @@ export const FRONT_KIT: Readonly<Record<FrontStructureKind, KitEntry>> = { front
   vhar_loft: { variants: 3, build: towerhouse, plume: () => ({ at: [0, 12, 0], size: 0.5, soot: 0.35 }) }, vhar_row: { variants: 3, build: rowhouse, plume: (v) => ({ at: [v * 2.6 - 2.6, 8.3, 0], size: 0.55, soot: 0.3 }) }, vhar_great: { variants: 3, build: greathall, plume: () => ({ at: [0, 14.2, 0], size: 1, soot: 0.4 }) }, vhar_stakes: { variants: 2, build: stakes },
   // The smoke over it is what one sees first: pale, because half of it is chalk.
   vhar_wargate: { variants: 1, build: (_v, d) => wargate(0, d), plume: () => ({ at: [0, 5.4, 0], size: 0.9, soot: 0.22 }) }, vhar_wargate_high: { variants: 1, build: (_v, d) => wargate(1, d), plume: () => ({ at: [0, 8, 0], size: 1.35, soot: 0.26 }) }, vhar_wargate_great: { variants: 1, build: (_v, d) => wargate(2, d), plume: () => ({ at: [0, 11.2, 0], size: 1.9, soot: 0.3 }) },
+  // Stone that has always stood there, and timber that has not: the two are never to be taken for each other.
+  old_wall: { variants: 4, build: oldWall }, old_tower: { variants: 2, build: oldTower }, old_watchtower: { variants: 1, build: oldWatchtower, plume: () => ({ at: [0, 14, 0], size: 0.5, soot: 0.6 }) }, old_gate: { variants: 1, build: oldGate }, old_shut_gate: { variants: 1, build: oldShutGate }, old_bridgehead: { variants: 1, build: oldBridgehead },
+  field_palisade: { variants: 3, build: fieldPalisade }, field_half_palisade: { variants: 2, build: fieldHalfPalisade }, field_gate: { variants: 1, build: fieldGate }, field_lookout: { variants: 2, build: fieldLookout }, field_stakes: { variants: 2, build: fieldStakes }, field_barricade: { variants: 2, build: fieldBarricade }, field_cart: { variants: 2, build: fieldCart }, field_stumps: { variants: 3, build: fieldStumps },
 };

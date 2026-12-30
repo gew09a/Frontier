@@ -113,6 +113,19 @@ What stood in the country before we came. A node names a kind (`place`) and whoe
 
 **What it looks like.** What the Vhar build stands in `client/src/render/frontline/nativeKit.ts` (`vhar_hall`, `_mast`, `_post`, `_fence`, `_hide`, `_furnace`, `_loft` and `_row` where they live close together, and for a main place `_great`, `_wall`, `_gate`, `_tower`, `_stakes`, `_seat`): whole trunks, laced hides, tusks, ochre, chalk and soot. Kinds and footprints in `kinds.ts`, their lights in `nativeLit.ts`; huts are the north's `hide_hut`. Nothing with the Host's white hand belongs there. What makes a village of the houses (trodden ground, fences, posts, hides hung up) is `layouts/lived.ts`; it comes last and keeps off every door, gate, road and pair of feet. Of the huts about the middle (`close`) every other one goes when our wagons come.
 
+**Two kinds of fortification, never to be taken for each other.** What the Vhar have had for generations is dressed stone and iron (`oldKit.ts`, kinds `old_…`): towns, gates of the land, passes, bridges. What they have thrown up in weeks because we came is raw timber and wet earth (`fieldKit.ts`, kinds `field_…`): the lowland, crossings, the ground before the old walls. No hide, horn or paint on either. Sizes in `kinds.ts`; outside is +z.
+
+| Stone | | Timber | |
+|---|---|---|---|
+| `old_wall` | 5 m long, on the ground of `vhar_wall`; 0 clamped and ivied, 1 mended, 2 pier and anchors, 3 slit and a lost tooth | `field_palisade` | 5 m long; 0 plain, 1 gap stuffed with brushwood, 2 patched with boards |
+| `old_tower` | where a wall turns or ends; 0 ivy, 1 a fire basket | `field_half_palisade` | the end of one still being built; one shoots over it |
+| `old_gate`, `old_shut_gate` | the same gatehouse, 6 m clear; bars up and leaves open, or bars down: then nobody gets through | `field_gate` | 5 m clear, its leaves stand open |
+| `old_watchtower` | alone over a pass, a beacon on top | `field_lookout` | four trunks and a floor |
+| `old_bridgehead` | at the end of a bridge, the river behind it (-z) | `field_stakes`, `field_barricade` | before a wall; across a road |
+| | | `field_cart`, `field_stumps` | what was left lying: beside whatever is of timber |
+
+To look at any model on the land without a layout: `/preview.html?mode=continent&world=frontline&hero=0&d=0&h=1.8&x=-1550&z=518&yaw=180&set=old_gate:-8:27,field_palisade:6:15:-8:1` (kind : metres right : metres ahead : turned : which look; `preview/set-look.ts`).
+
 **As large as it is.** Every circle of the level ground the map has drawn (`NodeDef.ground`) is a quarter of a post or a works. A village, a war camp and a town have a `core` instead: a square where the roads meet, a lane round it and one further out, alleys, houses wall to wall on both sides of all of them, small ones behind, two quarters by which one comes, two at the sides, the square, and on the far side whoever commands. A town has a gate before the gate, a ditch with stakes, a gate in every lane that leads on to the next quarters, and a wall round the lords' ground; a village pens and fields round it. Order on the ground: lanes, borders, squads, houses, the rest; what comes later makes room. One squad always has ground beside a lane, for its officer, before any other; `guard` and `patrol` stand in the lanes themselves.
 
 **Where they stand.** `squadsOf(node, key, men, officer)` hands out exactly so many places, squad by squad, always the same ones: `q0`… the quarters, `st0` to `st2` the thirds of the way through a town or a war camp, `c0`… the camps outside. With each: what they are at while nobody has woken them (`habit`), the round of a patrol (`way`), and the door out of which whoever is missing comes (`door`).
