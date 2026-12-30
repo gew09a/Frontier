@@ -11,7 +11,7 @@ import { createOrbitCamera } from '../render/camera.ts';
 import { FRONT_PLAN } from '@frontier/shared/frontline';
 import { createFirstLook } from './firstLook.ts';
 import { lensWorld } from '../render/lensWorld.ts';
-import { createRanks } from '../render/characters/ranks.ts';
+import { createRanks, fieldRanks } from '../render/characters/ranks.ts';
 import { castPaints, castReady } from '../render/models/cast/index.ts';
 import { createCharacter, hurryTailors } from '../render/characters/index.ts';
 import { allowWeather, spareWeather } from '../render/env/showers.ts';
@@ -185,7 +185,7 @@ export function createGame(o: GameOptions) {
     onZoom: (steps) => { if (state.connected) orbit.zoom(steps); },
   });
 
-  const ranks = createRanks(); scene.add(ranks.object);
+  const ranks = createRanks(); scene.add(ranks.object); fieldRanks.now = ranks;
   // Models made by hand, if there are any: fetched while somebody types his name.
   void castReady();
   const actors = createActors({ scene, camera, state, bus, createCharacter, ranks, isHeld: (id) => director.isHeld(id), sees: (x, z, sheet) => env?.sees?.(x, z, sheet) ?? true });
@@ -461,7 +461,7 @@ export function createGame(o: GameOptions) {
       input.dispose();
       modules.unmount();
       actors.clear();
-      ranks.dispose();
+      ranks.dispose(); fieldRanks.now = null;
       ring.dispose();
       renderer.setEnvironment(null);
       loader.dispose();

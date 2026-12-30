@@ -12,12 +12,12 @@ function stage() {
     addInstance: (g: number) => all.push({ on: true, model: g, x: 0, y: 0, z: 0 }) - 1, setVisibleAt: (i: number, v: boolean) => { all[i]!.on = v; }, setGeometryIdAt: (i: number, g: number) => { all[i]!.model = g; },
     setMatrixAt: (i: number, m: THREE.Matrix4) => { all[i]!.x = m.elements[12]!; all[i]!.y = m.elements[13]!; all[i]!.z = m.elements[14]!; },
   };
-  const company = createCompany(mesh as unknown as THREE.BatchedMesh, ids, { height: valeHeight, who: (x, z) => whoLives(x, z), clear: (x, z, r) => dryFor(x, z, r) && valeRoadDistance(x, z) > 2.5 });
+  const company = createCompany(mesh, ids, { height: valeHeight, who: (x, z) => whoLives(x, z), clear: (x, z, r) => dryFor(x, z, r) && valeRoadDistance(x, z) > 2.5 });
   return { company, near: (x: number, z: number, m: number) => all.filter((b) => b.on && Math.hypot(b.x - x, b.z - z) < m).map((b) => ({ ...b, name: names[b.model]! })) };
 }
 
 describe('small animals keep one company', () => {
-  it('knows a model for each of them', () => { for (const k of Object.values(SPECIES)) for (const m of [k.still, k.low, k.moving]) expect(MODELS).toHaveProperty(m); });
+  it('knows a model for each of them', () => { for (const k of Object.values(SPECIES)) if (!k.made) for (const m of [k.still, k.low, k.moving]) expect(MODELS).toHaveProperty(m); });
 
   it('is there along every road of the vale, and changes with the ground', () => {
     const s = stage(), kinds = new Set<string>(); let t = 0, with_ = 0, all = 0, most = 0;

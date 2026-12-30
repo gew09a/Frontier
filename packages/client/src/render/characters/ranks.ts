@@ -152,6 +152,8 @@ class Regiment {
   dispose(): void { for (const b of this.bands) if (b) for (const r of b) { this.host.remove(r); r.dispose(); } this.bones.texture.dispose(); }
 }
 
+/** Those who are drawn with the world, for whoever puts somebody into it and is not asked by the game (env/vale/herd.ts). */
+export const fieldRanks: { now: Ranks | null } = { now: null };
 export function createRanks(): Ranks {
   const object = new THREE.Group(), all = new Map<THREE.BufferGeometry, Regiment>(), frustum = new THREE.Frustum(), clip = new THREE.Matrix4(), ball = new THREE.Sphere(), stats = { drawn: 0, far: 0, regiments: 0 };
   object.name = 'ranks'; object.matrixAutoUpdate = false;

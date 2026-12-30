@@ -68,14 +68,17 @@ function sew(key: string, index: ArtIndex, shown: ReturnType<typeof shownOf>, sk
   return { key, rig, skeleton, moves, levels, skins, triangles: levels[0]!.index!.count / 3, tall: levels[0]!.boundingBox!.max.y };
 }
 
+/** `keeps`: whatever is lighter than that (0..1, linear light) keeps its own colour under a tint: horns, teeth, claws. `shade`: how light the rest is, 1 as painted. */
+export interface Coat { readonly keeps?: number; readonly shade?: number }
 const CHANNELS: readonly MaskChannel[] = ['R', 'G', 'B', 'A'], colour = new THREE.Color();
 /**
  * Columns of a skin's sixteen numbers: what its first, second, third and fourth colour is multiplied with; behind the first, 1 if it glows instead, behind the second, 1 if the first is laid over grey.
  * The first sixteen are for all of it: a tint and how much of it, and a hue for whatever glows on it, 1 behind it if there is one.
  */
-export function paletteOf(d: Dressed, picked: Picked = {}, tint?: readonly [hex: string, k: number], light?: string): Float32Array {
+export function paletteOf(d: Dressed, picked: Picked = {}, tint?: readonly [hex: string, k: number], light?: string, coat: Coat = {}): Float32Array {
   const index = art()!, out = new Float32Array((PALETTE_ROWS + d.skins.length) * 16);
-  if (tint) { colour.set(tint[0]); out.set([colour.r, colour.g, colour.b, tint[1]]); }
+  // A tint of more than all of it bleaches, one below nothing darkens: the same as `shade`, said shorter.
+  if (tint) { const k = tint[1]; colour.set(tint[0]); out.set([colour.r, colour.g, colour.b, k < 0 ? 1 : Math.min(1, k)]); out.set([coat.keeps ?? 0, coat.shade ?? (k > 1 ? k : k < 0 ? -k : 1)], 8); }
   if (light) { colour.set(light); const most = Math.max(colour.r, colour.g, colour.b, 0.01); out.set([colour.r / most, colour.g / most, colour.b / most, 1], 4); }
   d.skins.forEach((id, i) => {
     const s = index.skins[id]!, o = (PALETTE_ROWS + i) * 16, plain = colour.setRGB(s.neutral, s.neutral, s.neutral, THREE.SRGBColorSpace).r;

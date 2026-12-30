@@ -9,6 +9,7 @@ import { dist } from '../noise.ts';
 import { QuickBatch } from '../quickBatch.ts';
 import { COMPANY_SIZE, createCompany, type Species } from './company.ts';
 import { CROWS } from './dressing.ts';
+import { createHerd } from './herd.ts';
 import { TROUT, createTrout } from './trout.ts';
 
 /**
@@ -60,7 +61,7 @@ const SEEN = 85;
 const solid = VALE_STRUCTURES.map((s) => { const f = FOOTPRINTS[s.kind]; return { x: s.x, z: s.z, r: f.k === 'none' ? 0 : f.k === 'circle' ? f.r * s.s : Math.hypot(f.hx, f.hz) * s.s }; }).filter((s) => s.r > 0);
 export const clear = (x: number, z: number, r: number): boolean => { for (const s of solid) if ((s.x - x) ** 2 + (s.z - z) ** 2 < (s.r + r) ** 2) return false; return true; };
 
-export interface Life { readonly mesh: THREE.BatchedMesh; update(dt: number, time: number, x: number, z: number): void; dispose(): void }
+export interface Life { readonly mesh: THREE.BatchedMesh; /** Those with bones; at the origin of the scene. */ readonly herd: THREE.Group; update(dt: number, time: number, x: number, z: number): void; dispose(): void }
 
 function population(): Beast[] {
   const r = mulberry32(1206), out: Beast[] = [];
@@ -111,16 +112,18 @@ export function* lifeSteps(): Steps<Life> {
   mesh.customDepthMaterial = new THREE.MeshDepthMaterial();
   mesh.name = 'life'; mesh.castShadow = mesh.receiveShadow = true;
   for (const [k, g] of geos) { ids[k] = mesh.addGeometry(g); g.dispose(); }
-  for (const b of beasts) { b.id = mesh.addInstance(ids[b.still]); mesh.setVisibleAt(b.id, false); b.y = valeHeight(b.x, b.z); }
+  // Whoever has been made by hand steps in for ours (herd.ts).
+  const herd = createHerd(mesh);
+  for (const b of beasts) { b.id = herd.addInstance(ids[b.still]); herd.setVisibleAt(b.id, false); b.y = valeHeight(b.x, b.z); }
 
-  const company = createCompany(mesh, ids, { height: valeHeight, who: (x, z) => whoLives(x, z, hours.night), clear: (x, z, r) => dryFor(x, z, r) && valeRoadDistance(x, z) > 2.5 }), leaps = createLeaps(mesh, ids.fish, ids.ripple), trout = createTrout(mesh, ids.fish);
+  const company = createCompany(herd, ids, { height: valeHeight, who: (x, z) => whoLives(x, z, hours.night), clear: (x, z, r) => dryFor(x, z, r) && valeRoadDistance(x, z) > 2.5 }), leaps = createLeaps(mesh, ids.fish, ids.ripple), trout = createTrout(mesh, ids.fish);
 
   // Decoration may roll its own dice: nobody else ever sees these animals.
   const dice = mulberry32(77), M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), E = new THREE.Euler(0, 0, 0, 'YXZ');
   const show = (b: Beast, model: Model | null): void => {
     if (b.shown === model) return;
-    if ((b.shown === null) !== (model === null)) mesh.setVisibleAt(b.id, model !== null);
-    if (model) mesh.setGeometryIdAt(b.id, ids[model]);
+    if ((b.shown === null) !== (model === null)) herd.setVisibleAt(b.id, model !== null);
+    if (model) herd.setGeometryIdAt(b.id, ids[model]);
     b.shown = model;
   };
   const turn = (b: Beast, to: number, k: number): void => { const d = to - b.yaw; b.yaw += Math.atan2(Math.sin(d), Math.cos(d)) * Math.min(1, k); };
@@ -145,7 +148,7 @@ export function* lifeSteps(): Steps<Life> {
   };
 
   return {
-    mesh,
+    mesh, herd: herd.object,
     update(dt, time, px, pz) {
       company.update(dt, time, px, pz); leaps(dt, px, pz); trout(dt, time, px, pz);
       for (let i = 0; i < beasts.length; i++) {
@@ -180,16 +183,18 @@ export function* lifeSteps(): Steps<Life> {
         }
         if (b.state === 'gone' || Math.min(near, home) > SEEN) { show(b, null); continue; }
         const runs = b.state === 'flee' && b.age > 0, walks = b.state === 'walk';
-        let lift = 0, pitch = 0, roll = 0;
+        let lift = 0, pitch = 0, roll = 0; const own = herd.plays(b.still);
         if (b.kind === 'bird' && runs) { lift = Math.min(16, b.age * 3.6 + b.age * b.age * 0.35); pitch = -0.25; roll = Math.sin(b.age * 2 + b.seed * 6) * 0.25; }
-        else if (b.kind === 'grazer' && runs) { const h = b.age * (b.speed > 7 ? 7.5 : 11); lift = Math.abs(Math.sin(h)) * (b.speed > 7 ? 0.42 : 0.24); pitch = -Math.cos(h) * 0.22 * Math.sign(Math.sin(h)); }
+        else if (own) { /* He knows how to walk. */ } else if (b.kind === 'grazer' && runs) { const h = b.age * (b.speed > 7 ? 7.5 : 11); lift = Math.abs(Math.sin(h)) * (b.speed > 7 ? 0.42 : 0.24); pitch = -Math.cos(h) * 0.22 * Math.sign(Math.sin(h)); }
         else if (b.kind === 'hen' && (walks || runs)) { const h = time * (runs ? 22 : 12) + b.seed * 9; lift = Math.abs(Math.sin(h)) * (runs ? 0.07 : 0.022); roll = Math.sin(h) * 0.09; }
         else if (b.kind === 'dog' && walks) lift = Math.abs(Math.sin(time * 13)) * 0.03;
         show(b, runs || (walks && b.kind !== 'hen' && !(b.kind === 'bird')) ? b.moving : b.state === 'low' ? b.low : b.still);
-        mesh.setMatrixAt(b.id, M.compose(P.set(b.x, b.y + lift, b.z), Q.setFromEuler(E.set(pitch, b.yaw, roll)), S.setScalar(b.scale)));
+        herd.becomes(b.id, b.shown!, b.state === 'low');
+        herd.setMatrixAt(b.id, M.compose(P.set(b.x, b.y + lift, b.z), Q.setFromEuler(E.set(pitch, b.yaw, roll)), S.setScalar(b.scale)));
       }
+      herd.update(dt);
     },
-    dispose() { mesh.dispose(); mat.dispose(); },
+    dispose() { herd.dispose(); mesh.dispose(); mat.dispose(); },
   };
 }
 
