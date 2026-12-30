@@ -1,3 +1,4 @@
+import { cameDown } from '../../world/frontline/deep/blows.ts';
 import { insideShape, isUnder, type EnemyAbilityDef, type TelegraphShape } from '@frontier/shared';
 import { isAloft, round2, round3, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
 import { everySince } from '../trail.ts';
@@ -83,10 +84,13 @@ export function runTelegraphs(zone: Zone): void {
       if (dueAt > zone.now || t.judged.has(p.id)) continue;
       t.judged.add(p.id);
       if (t.struck?.has(p.id)) continue;
-      try { if (p.state !== 'dead' && !isAloft(p) && offLevel(zone, p, t.y) <= upTo(t.shape) && wasCaught(t, p, dueAt) && !behindDoor(zone, t.x, t.z, p)) { t.struck?.add(p.id); applyEffects(zone, t.by, t.payload, p); } } catch (err) { takeOut(zone, p, `${t.abil} landing`, err); }
+      try { if (p.state !== 'dead' && !isAloft(p) && offLevel(zone, p, t.y) <= upTo(t.shape) && wasCaught(t, p, dueAt) && !behindDoor(zone, t.x, t.z, p)) { t.struck?.add(p.id); t.caught = true; applyEffects(zone, t.by, t.payload, p); } } catch (err) { takeOut(zone, p, `${t.abil} landing`, err); }
     }
   }
-  zone.telegraphs = zone.telegraphs.filter((t) => !t.committed || t.end + MAX_COMPENSATION_MS > zone.now);
+  zone.telegraphs = zone.telegraphs.filter((t) => {
+    if (!t.committed || t.end + MAX_COMPENSATION_MS > zone.now) return true;
+    cameDown(zone, t, t.caught === true); return false;
+  });
 }
 
 /** How far above and below its middle a warning strikes, in water: as far as it does to the side, but not along a whole line. */
