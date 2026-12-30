@@ -26,7 +26,7 @@ interface Ctx { q: URLSearchParams; scene: THREE.Scene; camera: THREE.Perspectiv
 let parts: Readonly<Record<string, Role>> | null = null;
 /** By its role, by who it is in the game, or a piece of the delivery just as it is. `warrior_3`: a player by that number. */
 function roleOf(name: string): Role {
-  parts ??= { ...BEASTS, ...PEOPLE() }; const player = /^(warrior|mage|ranger)_(\d+)$/.exec(name), known = parts[name] ?? (player ? hero(player[1] as 'mage', Number(player[2]) * 7919, null) : partFor(name, { kind: 'enemy', def: name })?.role); if (known) return known;
+  parts ??= { ...BEASTS, ...PEOPLE() }; const player = /^(warrior|mage|ranger)_(\d+)$/.exec(name), known = parts[name] ?? (player ? hero(player[1] as 'mage', Number(player[2]) * 7919, null) : partFor((ENEMIES as Readonly<Record<string, { body?: string }>>)[name]?.body ?? name, { kind: 'enemy', def: name })?.role); if (known) return known;
   const d = dressed([name]); return { worn: [name], height: d?.tall ?? 1 };
 }
 

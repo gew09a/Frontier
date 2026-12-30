@@ -49,10 +49,14 @@ const THIN_M = [0, 0.055, 0.13] as const;
 const THIRD = 1.9;
 /** Bodies made by hand have four times the triangles close by, and simpler ones that somebody has drawn: for them both bands begin sooner. */
 const MADE = [0.42, 1] as const;
+/** Of a kind made by hand of which there are no more than so many, all look like the nearest one: a few thousand triangles more, and three draws instead of nine. */
+const FEW = 8;
 /** So many bodies at most are drawn as they were made; in a throng of more the nearest are. */
 const FINE = 60;
 /** Whoever changes the band has to be this much on the other side: nobody flickers between two. */
 const SLACK_M = 2;
+/** `d2`: how far off, squared; `was`: the band he was in. */
+function bandOf(was: number, d2: number, fineM: number, midM: number): 0 | 1 | 2 { const first = was > 0 ? fineM - SLACK_M : fineM, second = was > 1 ? midM - SLACK_M : midM; return d2 > second * second ? 2 : d2 > first * first ? 1 : 0; }
 const ROOM = 32;
 const ID = new THREE.Matrix4();
 
@@ -130,6 +134,8 @@ class Regiment {
   readonly bands: (readonly [body: Rank, ink: Rank, shade: Rank])[] = [];
   /** Where the second and the third band begin, as shares of `nearM`. */
   readonly finer: number; readonly middle: number;
+  /** Where the nearest was last. */
+  band0: 0 | 1 | 2 = 0;
   private readonly geometry: THREE.BufferGeometry; private readonly host: THREE.Group; private readonly made: ReadyMade | null;
   /** The simpler bodies are made with the first of a kind, as he is himself: that happens beforehand (game/larder.ts), and nobody has to wait for it later. */
   constructor(geometry: THREE.BufferGeometry, bones: number, host: THREE.Group, made: ReadyMade | null) { this.geometry = geometry; this.host = host; this.made = made; this.finer = made ? MADE[0] : 1; this.middle = made ? MADE[1] : THIRD; this.bones = new Muster(bones); if (!made) for (const cell of THIN_M) if (cell) thinned(geometry, cell); }
@@ -152,6 +158,8 @@ class Regiment {
   dispose(): void { for (const b of this.bands) if (b) for (const r of b) { this.host.remove(r); r.geometry.dispose(); r.dispose(); } this.bones.texture.dispose(); }
 }
 
+/** Those who are drawn with the world, for whoever puts somebody into it and is not asked by the game (env/vale/herd.ts). */
+export const fieldRanks: { now: Ranks | null } = { now: null };
 export function createRanks(): Ranks {
   const object = new THREE.Group(), all = new Map<THREE.BufferGeometry, Regiment>(), frustum = new THREE.Frustum(), clip = new THREE.Matrix4(), ball = new THREE.Sphere(), stats = { drawn: 0, far: 0, regiments: 0 };
   object.name = 'ranks'; object.matrixAutoUpdate = false;
@@ -178,6 +186,7 @@ export function createRanks(): Ranks {
       stats.drawn = stats.far = stats.regiments = 0;
       for (const r of all.values()) {
         const fineM = nearM * r.finer, midM = nearM * r.middle;
+        let few = r.finer < 1; if (few) { let n = 0, least = Infinity; for (const m of r.members) if (m.shown && m.at.visible) { const p = m.at.position; n++; least = Math.min(least, (p.x - ex) ** 2 + (p.y - ey) ** 2 + (p.z - ez) ** 2); } if (n > FEW) few = false; else r.band0 = bandOf(r.band0, least, fineM, midM); }
         for (const b of r.bands) if (b) for (const q of b) { q.n = 0; q.nearest = Infinity; }
         for (const m of r.members) {
           const { at } = m;
@@ -187,7 +196,7 @@ export function createRanks(): Ranks {
           ball.center.set(x, y + m.middle, z); ball.radius = m.reach;
           const seen = frustum.intersectsSphere(ball);
           if (!seen && !m.shade) continue;
-          const first = m.band > 0 ? fineM - SLACK_M : fineM, second = m.band > 1 ? midM - SLACK_M : midM; m.band = d2 > second * second ? 2 : d2 > first * first ? 1 : 0;
+          m.band = few ? r.band0 : bandOf(m.band, d2, fineM, midM);
           if (m.bones.dirty || !m.sent) { r.bones.write(m); m.bones.dirty = false; m.sent = true; }
           const [body, line, shade] = r.band(m.band);
           if (seen) {
