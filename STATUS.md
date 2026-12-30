@@ -1,3 +1,8 @@
+# The Crossing: one sees whose land it is (2026-12-30, noon)
+- **The Empire's look in the game** (`shared/src/frontline/layouts/reign.ts`, `client/src/render/frontline/empireKit.ts`, docs/FRONTLINE.md "Whose land it is"): torn red banners, tusk gates, fire towers, masks, cages, altars at every place of theirs by its rank; Eastgate has a temple 57 m high whose stair one can walk up, the war camp a smaller one with a fire that never goes out and a great drum. Smoke over all their places is seen across the zone, red light at night. When a place is ours the cloth is burnt, then all of it is gone, and the temples are cold.
+- The models are a first idea; the art team's will take their place one kind at a time in `FRONT_KIT`.
+- Two ritual sites as open enemy areas (The Ritual Ground, The Fire Hill), without quests so far.
+
 # The Crossing: plain words, and a continent on paper (2026-12-30, morning)
 - Names, job titles, first evening's quests and the seven grounds are written plainly (30 quests; the other 880 or so are still the old texts). Nobody has a phrase under his name any more; enemies show only their rank. `realm/jobs.ts` says who is what.
 - Our own unfinished wall sections 500 m from the portal are gone.
