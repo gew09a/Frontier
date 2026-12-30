@@ -1,3 +1,4 @@
+import { AT_HOME } from '../which.ts';
 import type { HomeScatterKind, ScatterKind } from '../frontier/layout.ts';
 import type { BiomeId, RegionId } from './api.ts';
 
@@ -136,7 +137,7 @@ const GROWTH_IN: Partial<Record<RegionId, Partial<Record<BiomeId, BiomeGrowth>>>
   jadewater: { meadow: b(8, 0.6, 45, [['treefern', 0.36, 0.45, 0.75], ['boulder', 0.34, 0.5, 1.2], ['log', 0.3, 0.7, 1.1]]) },
 };
 /** The second world's countries (frontline/lands/): where there is forest it is a wall of trees, and one sees the next clearing only when one stands in it. */
-const WATERSIDE = b(12, 0.72, 50, [['poplar', 0.34, 0.7, 1.05], ['fieldelm', 0.22, 0.7, 1], ['hawthorn', 0.14, 0.7, 1.1], ['willow', 0.1, 0.75, 1.05], ['log', 0.1, 0.7, 1.1], ['stump', 0.1, 0.4, 0.7]]);
+const WATERSIDE = b(12, 0.72, 50, [['mossoak', 0.24, 0.5, 0.85], ['fieldelm', 0.22, 0.7, 1], ['poplar', 0.16, 0.7, 1], ['hawthorn', 0.14, 0.7, 1.1], ['willow', 0.1, 0.75, 1.05], ['log', 0.1, 0.7, 1.1], ['stump', 0.1, 0.4, 0.7]]);
 const FRONT_GROWTH: Readonly<Record<string, Partial<Record<BiomeId, BiomeGrowth>>>> = {
   f_strand: { marsh: WATERSIDE, meadow: b(3, 0.85, 90, [['seapine', 0.4, 0.7, 1.1], ['hawthorn', 0.3, 0.7, 1.1], ['boulder', 0.3, 0.6, 1.3]]), heath: b(6, 0.7, 60, [['hawthorn', 0.4, 0.6, 1.1], ['seapine', 0.2, 0.6, 1], ['boulder', 0.4, 0.6, 1.4]]), broadleaf: b(44, 0.4, 56, [['mossoak', 0.38, 0.6, 1.05], ['beech', 0.36, 0.7, 1.05], ['oak', 0.1, 0.85, 1.05], ['stump', 0.04, 0.5, 0.9], ['log', 0.05, 0.7, 1.1], ['boulder', 0.07, 0.6, 1.4]]) },
   // Open fields with a tree here and there, and small woods that end where the field begins.
@@ -152,4 +153,6 @@ const FRONT_GROWTH: Readonly<Record<string, Partial<Record<BiomeId, BiomeGrowth>
   },
   f_steps: { oldgrowth: b(46, 0.35, 50, [['mossoak', 0.4, 0.7, 1.1], ['beech', 0.34, 0.75, 1.1], ['redwood', 0.06, 0.7, 0.9], ['log', 0.1, 0.8, 1.2], ['boulder', 0.1, 0.7, 1.4]]) },
 };
+/** What a wood is drawn with from kilometres away, where nobody asks any more whose country it is. */
+export const growthAfar = (biome: BiomeId): BiomeGrowth => (AT_HOME ? undefined : ['f_longgrass', 'f_fen', 'f_shoulder', 'f_strand'].map((r) => FRONT_GROWTH[r]?.[biome]).find((g) => g)) ?? BIOME_GROWTH[biome];
 export const growthOf = (biome: BiomeId, region: RegionId | null | undefined): BiomeGrowth => (region ? (GROWTH_IN[region] ?? FRONT_GROWTH[region])?.[biome] : undefined) ?? BIOME_GROWTH[biome];

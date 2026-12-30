@@ -1,4 +1,4 @@
-import { BIOME_GROWTH, CELL_M, FARMED, FOLD_M, copseAt, foldOf, groveAt, growthDef, growthOf, newBiomeMix, openedAt, standsFirm, wallBy, type BiomeGrowth, type BiomeId, type Land, type ScatterKind, type ScatterProp } from '@frontier/shared';
+import { BIOME_GROWTH, CELL_M, FARMED, FOLD_M, copseAt, foldOf, groveAt, growthAfar, growthDef, growthOf, newBiomeMix, openedAt, standsFirm, wallBy, type BiomeGrowth, type BiomeId, type Land, type ScatterKind, type ScatterProp } from '@frontier/shared';
 
 /**
  * Which cards stand where: squares of single trees near the player, squares of groves further out, as
@@ -38,7 +38,7 @@ export const cardFrom = (p: Pick<ScatterProp, 'h' | 'seed'>): number => { const 
 export const LOOKS = 2;
 
 /** Trees that make up the look of a country from afar, with their odds and usual size. */
-export const treesOf = (b: BiomeId): readonly (readonly [ScatterKind, number, number])[] => BIOME_GROWTH[b].kinds.filter(([k]) => growthDef(k).h > 5.5).map(([k, w, lo = 0.85, hi = 1.2]) => [k, w * Math.min(1, growthDef(k).h / 14), (lo + hi) / 2]);
+export const treesOf = (b: BiomeId): readonly (readonly [ScatterKind, number, number])[] => growthAfar(b).kinds.filter(([k]) => growthDef(k).h > 5.5).map(([k, w, lo = 0.85, hi = 1.2]) => [k, w * Math.min(1, growthDef(k).h / 14), (lo + hi) / 2]);
 /** Share of what grows somewhere that is a tree, and no stump or stone. `own`: kinds a country has for itself, bent and small, go by the size they have there. */
 const shares = new Map<BiomeGrowth, number>();
 function woodShare(g: BiomeGrowth, own: boolean): number {

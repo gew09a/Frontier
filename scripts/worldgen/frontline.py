@@ -360,7 +360,9 @@ def terrain():
     h += (blur(h, 26, CELL) - h) * smooth(0.06, 0.18, lean)
     h += (blur(h, 60, CELL) - h) * smooth(0.0, 0.6, wild_)
     bent = lambda k, m, o: w.noise(k, m, o, mode='ridged') - 0.42
-    h += wild_ * (74 * bent(601, 420, 5) + 30 * bent(602, 150, 4) + 8 * w.noise(603, 44, 3)) + (1 - wild_) * smooth(0.10, 0.24, lean) * (9 * bent(604, 260, 4) + 2.2 * w.noise(605, 70, 3))
+    # What is finer than eighty metres stands only where one comes near it: from three kilometres off the picture of it is a weave.
+    close = smooth(320, 60, -in_)
+    h += wild_ * (92 * bent(601, 520, 3) + 34 * bent(606, 210, 2) + close * (18 * bent(602, 110, 3) + 7 * w.noise(603, 44, 3))) + (1 - wild_) * smooth(0.10, 0.24, lean) * (9 * bent(604, 260, 4) + 2.2 * w.noise(605, 70, 3))
     calm = smooth(0.5, 0.2, np.hypot(*np.gradient(blur(h, 30, CELL), CELL)))
     h = np.maximum(h, 1.5) + (2.2 * w.noise(9, 150, 3) + 0.8 * w.noise(11, 45, 3)) * smooth(2, 16, h) * calm + 5 * w.noise(12, 38, 3, mode='ridged') * smooth(0.6, 1.1, np.hypot(*np.gradient(blur(h, 12, CELL), CELL)))
     wall = np.where(in_ < 0, -wall, wall)
