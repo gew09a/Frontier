@@ -43,7 +43,7 @@ const likes = (family: string, x: number, z: number): number => {
   // Nothing grows on the bare beach.
   if (family !== 'metal' && biomeAt(x, z) === 'beach') return 0;
   const near = contRoadDistance(x, z) < 60 ? 1.25 : 1, wood = /broadleaf|oldgrowth|conifer|taiga|gloam|jungle/.test(biomeAt(x, z)), s = contSlope(x, z, 3);
-  return near * (family === 'metal' ? (steep(x, z) > 0.7 ? 2.5 : steep(x, z) > 0.45 ? 1.4 : 0.15) : family === 'timber' ? (s < 0.32 ? (wood ? 2 : 0.6) : 0) : s < 0.4 ? (wood ? 0.7 : 1) : 0);
+  return near * (family === 'metal' ? (steep(x, z) > 0.7 ? 2.5 : steep(x, z) > 0.45 ? 1.4 : steep(x, z) > 0.3 ? 0.6 : 0.15) : family === 'timber' ? (s < 0.32 ? (wood ? 2 : 0.6) : 0) : s < 0.4 ? (wood ? 0.7 : 1) : 0);
 };
 const xs = roads.map((p) => p.x), zs = roads.map((p) => p.z), box = { minX: Math.min(...xs) - ROUND_M, maxX: Math.max(...xs) + ROUND_M, minZ: Math.min(...zs) - ROUND_M, maxZ: Math.max(...zs) + ROUND_M }, STEP = 14;
 const spots: { x: number; z: number; country: string }[] = [];
@@ -54,7 +54,7 @@ const km2 = (c: string): number => (spots.filter((s) => s.country === c).length 
 /** Whoever has just come through finds only the plainest near by: nothing better within so many metres of the portal. And of that there is enough round the camp, wherever the countries lie (`FIRST`). */
 const FAR_M = [0, 750, 1300, 0], FIRST = { near: 120, far: 430, each: 12, apart: 42 } as const,
   /** What the first evening asks most of lies together, as it does in nature: ore along a rocky slope, flax in one corner of a meadow. So he finds the place once and fills his bag there, instead of running from one lump to the next all round the camp. Whoever makes mail wants 67 of iron before that evening is over, whoever makes cloth 49 of flax, and what he has taken is not there again until it is over. */
-  HEAPS: Readonly<Partial<Record<string, { heaps: number; each: number }>>> = { metal: { heaps: 3, each: 9 }, fibre: { heaps: 3, each: 7 } }, HEAP = { near: 140, far: 320, r: 44, apart: 13, others: 110 } as const, home = FRONT_PLAN.portal, off = (s: { x: number; z: number }): number => Math.hypot(s.x - home.x, s.z - home.z);
+  HEAPS: Readonly<Partial<Record<string, { heaps: number; each: number }>>> = { metal: { heaps: 3, each: 9 }, fibre: { heaps: 3, each: 7 } }, HEAP = { near: 140, far: 360, r: 44, apart: 13, others: 85, /** Rock comes out of a slope, and not out of a flat meadow: no ground that is worth less to it. */ least: { metal: 0.3 } as Readonly<Partial<Record<string, number>>> } as const, home = FRONT_PLAN.portal, off = (s: { x: number; z: number }): number => Math.hypot(s.x - home.x, s.z - home.z);
 const lies: { m: (typeof FRONT_MATERIALS)[number]; c: string; most: number }[] = [];
 for (const m of FRONT_MATERIALS) if (m.region) lies.push({ m, c: m.region as string, most: many(byStep(m.id), m.region as string, 1) });
 for (const g of LAND_GOODS) for (const [c, ids] of Object.entries(g.also ?? {})) if (homeNow(c) === c) for (const id of ids) lies.push({ m: FRONT_MATERIALS.find((m) => m.id === id)!, c, most: many(byStep(id), c, 0.5) });
@@ -71,18 +71,18 @@ for (const id of new Set(want.filter((o) => o.step === 0).map((o) => o.m.id))) {
   }
 }
 for (const id of new Set(want.filter((o) => o.step === 0).map((o) => o.m.id))) {
-  const of = want.filter((o) => o.m.id === id), h = HEAPS[of[0]!.m.family], had: { x: number; z: number }[] = []; if (!h) continue;
+  const of = want.filter((o) => o.m.id === id), h = HEAPS[of[0]!.m.family], least = HEAP.least[of[0]!.m.family] ?? 0, had: { x: number; z: number }[] = []; if (!h) continue;
   const all1 = (): Row[] => of.flatMap((o) => out[o.c]![id]!), close = (a: { x: number; z: number }, x: number, z: number, r: number): boolean => Math.hypot(a.x - x, a.z - z) < r;
   // Those from the last time first.
   for (const [, x, z] of all1()) { const d = off({ x, z }); if (d > HEAP.near && d < HEAP.far && all1().filter((r) => close({ x, z }, r[1], r[2], HEAP.r)).length >= h.each && had.every((q) => !close(q, x, z, HEAP.others))) had.push({ x, z }); }
   while (had.length < h.heaps) {
-    const may = of.flatMap((o) => o.spots.filter((s) => off(s) > HEAP.near && off(s) < HEAP.far + HEAP.r)).filter((s) => all.every((q) => !close(q, s.x, s.z, HEAP.apart)) && !among(s));
+    const may = of.flatMap((o) => o.spots.filter((s) => s.v >= least && off(s) > HEAP.near && off(s) < HEAP.far + HEAP.r)).filter((s) => all.every((q) => !close(q, s.x, s.z, HEAP.apart)) && !among(s));
     // The richest ground for it, and of two as good the one nearer to the camp.
     const worth = (c: { x: number; z: number }): number => may.filter((s) => close(s, c.x, c.z, HEAP.r)).sort((a, b) => b.v - a.v).slice(0, h.each * 2).reduce((n, s) => n + s.v, 0) * (1.6 - off(c) / HEAP.far);
     const at = may.filter((s) => off(s) < HEAP.far && had.every((q) => !close(q, s.x, s.z, HEAP.others))).map((s) => ({ s, w: worth(s) })).sort((a, b) => b.w - a.w)[0]?.s; if (!at) break;
     had.push({ x: at.x, z: at.z });
     for (let n = all1().filter((r) => close(at, r[1], r[2], HEAP.r)).length; n < h.each; n++) {
-      const best = of.flatMap((o) => { const i = o.spots.findIndex((s) => close(at, s.x, s.z, HEAP.r) && all.every((q) => !close(q, s.x, s.z, HEAP.apart)) && !among(s)); return i < 0 ? [] : [{ o, i, v: o.spots[i]!.v }]; }).sort((a, b) => b.v - a.v)[0];
+      const best = of.flatMap((o) => { const i = o.spots.findIndex((s) => s.v >= least && close(at, s.x, s.z, HEAP.r) && all.every((q) => !close(q, s.x, s.z, HEAP.apart)) && !among(s)); return i < 0 ? [] : [{ o, i, v: o.spots[i]!.v }]; }).sort((a, b) => b.v - a.v)[0];
       if (!best) break; put(best.o, best.i);
     }
   }

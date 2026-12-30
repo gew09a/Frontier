@@ -52,6 +52,8 @@ They run by the code of the Aldermark (`server/src/world/vale/tales.ts`, `realm/
 
 What a newcomer is sent for has to be got to, and be quiet. `client/test/front-way.test.ts` walks from the portal to every trunk, vein and flax bed near it, to the rise and to the three who count, by the arrow of the page and with the feet of the game; `frontTales` looks that no node of the land lies under a wall. The arrow goes from one heap to the next by how near it is and how near to home (`HOMEWARD` in `vale/tales.ts`): by nearness alone he dug himself out to the Salt Teeth. Whoever moves a place, a line or a nest runs both.
 
+**What the first evening asks most of lies in heaps** (`HEAPS` in `scripts/frontline/lay-materials.ts`): seven to nine lumps of ore on each of three slopes (two along the edge above the shore, one below Lookout Hill), seven beds of flax in each of three corners of the meadows, 140 to 340 m from the portal, and ore never on flat ground (`HEAP.least`). The evening takes up to 67 of iron or 49 of flax from one person, a lump gives 2, and what he has taken is not there again until the evening is over; with twelve lumps spread round the camp, as it was until 30 December, a warrior ran up to 880 m for the next one. Whoever asks for more of something on these nine pages, or moves the portal, looks at that number first. Timber needs nothing of the kind: more than sixty trees that can be felled stand within 260 m (`server/test/frontTrees.test.ts`). To see it: `/preview.html?mode=continent&world=frontline&hero=0&x=-300&z=-800&yaw=-130&h=22&pitch=-18&veins=300`.
+
 Rules that hold for all of them, and are tested (`server/test/frontTales.test.ts` plays every one):
 - A scout lies before a node while it is theirs (`lookout`), on our side of the line and of the picket, and stands at its banner afterwards; settlers are there as long as it is ours. So whoever gives a quest is where the arrow says.
 - `open` says how the node has to stand for it to be told, `keep` for how long whoever has it keeps it. When the war ends that, or nobody is left to hear of it, it is paid in full and leaves the log.
@@ -65,7 +67,7 @@ Rules that hold for all of them, and are tested (`server/test/frontTales.test.ts
 
 **A new land** needs nothing: it has a lookout, a steward, six quests and a board at every node as soon as it is in the list of lands (a test plays one with an empty book). Whoever wants to write about it makes a folder like `larder/`, the smaller of the two, and puts its book into `WRITTEN` in `index.ts`. The step by which one comes into a land may be written out in its book (`own`, `go_0`), so that the road there is part of it.
 
-`tests/bots/frontEvening.ts` plays the first evening alone, each class, by the arrow (`TRACE=1`, `START=8` from that page on, `MOST=60` minutes). Whole evenings of 29 December, one run each, power by hand at the end 103 to 104: warrior 57 min and no death, mage 69 and 3, ranger 94 and none; a person reads, looks about and gets lost, so rather twice that.
+@@EVENING@@
 
 `tests/bots/frontPages.ts` is older than the nine pages and still plays the old ones; it wants to be rewritten or thrown away. It plays the captain's orders, or the quests of any node of the shore, with real fights, and says how long it took.
 
