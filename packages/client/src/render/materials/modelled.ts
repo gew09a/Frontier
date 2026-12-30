@@ -47,7 +47,7 @@ vec4 painted() {
   vec3 at = vec3( vAt, vPage.x ), c = texture( uPage, at ).rgb;
   vec4 dye = texture( uDye, at ), first = kept( vPage.y, 0 ), whole = kept( vPage.z, 0 );
   float own = 0.0;
-  if ( first.w > 0.5 ) { own = smoothstep( 0.10, 0.45, max( dye.r, max( dye.g, dye.b ) ) ); c = mix( c, dye.rgb, own ); }
+  if ( first.w > 0.5 ) { vec4 hue = kept( vPage.z, 1 ); if ( hue.w > 0.5 ) dye.rgb = hue.rgb * max( dye.r, max( dye.g, dye.b ) ); own = smoothstep( 0.10, 0.45, max( dye.r, max( dye.g, dye.b ) ) ); c = mix( c, dye.rgb, own ); }
   else {
     vec4 second = kept( vPage.y, 1 );
     // What is coloured already under a colour somebody has picked: only how light it is counts then, and what is hardly coloured (a badge, a hem) stays pale.

@@ -5,7 +5,7 @@ import { DOOR } from './bodies/fixtures.ts';
 import { harnessed, TEAM } from '../frontline/team.ts';
 import { wornOf } from '../frontline/wear/index.ts';
 import type { Ranks } from './ranks.ts';
-import { castFor } from '../models/cast.ts';
+import { castFor } from '../models/cast/index.ts';
 import { definitionFor } from './registry.ts';
 import { createCharacterView, type FrontierCharacter } from './view.ts';
 

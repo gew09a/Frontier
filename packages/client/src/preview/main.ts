@@ -52,7 +52,7 @@ if (!q.has('plain')) await loadSurfaces();
 if (MODELS) await (await import('../render/env/kit/modelled/index.ts')).parts();
 
 // Models made by hand, where there are any (npm run art); &models=old without them.
-await (await import('../render/models/cast.ts')).castReady();
+await (await import('../render/models/cast/index.ts')).castReady();
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(24, innerWidth / innerHeight, 0.1, 600);

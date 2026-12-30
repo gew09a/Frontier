@@ -3,9 +3,10 @@
   {"base": path, "size": n, "outBase": path, "outMaps": path, "normal": path?, "mask": path?, "glow": path?}
 Colours go out as WebP, a power of two wide. Slopes and masks go out as six grey pictures in one, half as wide each: along u, along v and metal
 above, red, green and blue (cloth, second cloth and leather, or light of its own) below. Grey, because a packer that saves on colour smears one into the other.
-Needs Pillow. Says how many bytes came out of it.
+Needs Pillow.
 """
 import json, sys
+from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 
 def grey(path, size, bands, usual):
@@ -13,8 +14,7 @@ def grey(path, size, bands, usual):
     im = Image.open(path); have = im.split(); im.close()
     return [(have[i] if i < len(have) else Image.new('L', have[0].size, usual[k])).resize((size, size), Image.LANCZOS if have[0].size[0] > size else Image.BICUBIC) for k, i in enumerate(bands)]
 
-for line in sys.stdin:
-    if not line.strip(): continue
+def make(line):
     j = json.loads(line); n = j['size']; half = n // 2
     base = Image.open(j['base']).convert('RGB')
     if base.size != (n, n): base = base.resize((n, n), Image.LANCZOS)
@@ -24,4 +24,8 @@ for line in sys.stdin:
         sheet = Image.new('L', (half * 3, half * 2))
         for k, im in enumerate((u, v, a, r, g, b)): sheet.paste(im, ((k % 3) * half, (k // 3) * half))
         sheet.convert('RGB').save(j['outMaps'], 'WEBP', quality=90, method=6)
-    print('ok', flush=True)
+
+if __name__ == '__main__':
+    lines = [l for l in sys.stdin if l.strip()]
+    with ProcessPoolExecutor() as pool:
+        for _ in pool.map(make, lines, chunksize=4): pass

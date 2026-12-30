@@ -12,7 +12,7 @@ import { FRONT_PLAN } from '@frontier/shared/frontline';
 import { createFirstLook } from './firstLook.ts';
 import { lensWorld } from '../render/lensWorld.ts';
 import { createRanks } from '../render/characters/ranks.ts';
-import { castPaints, castReady } from '../render/models/cast.ts';
+import { castPaints, castReady } from '../render/models/cast/index.ts';
 import { createCharacter, hurryTailors } from '../render/characters/index.ts';
 import { allowWeather, spareWeather } from '../render/env/showers.ts';
 import { createRenderer } from '../render/Renderer.ts';

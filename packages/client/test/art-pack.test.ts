@@ -27,22 +27,22 @@ function beast(): { file: Uint8Array; nodes: THREE.Object3D[]; pose(k: number): 
   doc.skins!.push({ joints: nodes.map((_, i) => i), inverseBindMatrices: add(f(inverse.flatMap((m) => m.elements)), 'MAT4') });
   doc.meshes!.push({ name: 'beast', primitives: [{ attributes: { POSITION: add(f(corners.flatMap((c) => c.p.toArray())), 'VEC3'), NORMAL: add(f(corners.flatMap(() => [0, 1, 0])), 'VEC3'), TEXCOORD_0: add(f(corners.flatMap((_, i) => [i / 12, 0.5])), 'VEC2'), JOINTS_0: add(Uint8Array.from(corners.flatMap((c) => c.j)), 'VEC4'), WEIGHTS_0: add(f(corners.flatMap((c) => c.w)), 'VEC4') }, indices: add(Uint16Array.from(corners.map((_, i) => i)), 'SCALAR') }] });
   doc.nodes.push({ name: 'beast', mesh: 0, skin: 0 });
-  const time = add(f(Array.from({ length: FRAMES }, (_, k) => k / 30)), 'SCALAR'), turn = (b: number, k: number): THREE.Quaternion => new THREE.Quaternion().fromArray(BONES[b]![3] ?? [0, 0, 0, 1]).multiply(spun(k, b)), hips = (k: number): number[] => [0.02 * k, 0.8 - 0.01 * k, -0.3];
-  doc.animations!.push({ name: 'run', samplers: [...[1, 3, 4, 5].map((b) => ({ input: time, output: add(f(Array.from({ length: FRAMES }, (_, k) => turn(b, k).toArray()).flat()), 'VEC4') })), { input: time, output: add(f(Array.from({ length: FRAMES }, (_, k) => hips(k)).flat()), 'VEC3') }], channels: [...[1, 3, 4, 5].map((b, i) => ({ sampler: i, target: { node: b, path: 'rotation' } })), { sampler: 4, target: { node: 1, path: 'translation' } }] });
+  const time = add(f(Array.from({ length: FRAMES }, (_, k) => k / 30)), 'SCALAR'), turn = (b: number, k: number): THREE.Quaternion => new THREE.Quaternion().fromArray(BONES[b]![3] ?? [0, 0, 0, 1]).multiply(spun(k, b)), hips = (k: number): number[] => [0.02 * k, 0.8 - 0.01 * k, -0.3], swell = (k: number): number[] => [1 + 0.1 * k, 1, 1 - 0.05 * k];
+  doc.animations!.push({ name: 'run', samplers: [...[1, 3, 4, 5].map((b) => ({ input: time, output: add(f(Array.from({ length: FRAMES }, (_, k) => turn(b, k).toArray()).flat()), 'VEC4') })), { input: time, output: add(f(Array.from({ length: FRAMES }, (_, k) => hips(k)).flat()), 'VEC3') }, { input: time, output: add(f(Array.from({ length: FRAMES }, (_, k) => swell(k)).flat()), 'VEC3') }], channels: [...[1, 3, 4, 5].map((b, i) => ({ sampler: i, target: { node: b, path: 'rotation' } })), { sampler: 4, target: { node: 1, path: 'translation' } }, { sampler: 5, target: { node: 3, path: 'scale' } }] });
   const text = new TextEncoder().encode(JSON.stringify(doc)), json = new Uint8Array((text.length + 3) & ~3).fill(32); json.set(text);
   const all = [new Uint8Array(Uint32Array.of(0x46546c67, 2, 28 + json.length + at, json.length, 0x4e4f534a).buffer), json, new Uint8Array(Uint32Array.of(at, 0x004e4942).buffer), ...parts], file = new Uint8Array(all.reduce((a, x) => a + x.length, 0)); let to = 0; for (const x of all) { file.set(x, to); to += x.length; }
-  return { file, nodes, corners, pose(k) { for (const b of [1, 3, 4, 5]) nodes[b]!.quaternion.copy(turn(b, k)); nodes[1]!.position.fromArray(hips(k)); nodes[0]!.updateMatrixWorld(true); } };
+  return { file, nodes, corners, pose(k) { for (const b of [1, 3, 4, 5]) nodes[b]!.quaternion.copy(turn(b, k)); nodes[1]!.position.fromArray(hips(k)); nodes[3]!.scale.fromArray(swell(k)); nodes[0]!.updateMatrixWorld(true); } };
 }
 const entry = readManifest([{ id: 'moves', type: 'animation', files: ['a.glb'], hits: { run: 6 }, status: 'ready', origin: 'a', license: 'b', info: { clips: { run: { loop: true, speed: 2 } } } }]).ready[0]!;
 
 describe('a body made by hand', () => {
   const b = beast(), glb = readGlb(b.file, 'beast.glb'), bones = readSkeleton(glb, 'beast', null), said: string[] = [], c = readMesh(glb, bones, undefined, (s) => said.push(s)), [clip] = clipsOf(glb, bones, entry, (s) => said.push(s));
-  const packed = writeCorners(c), back = readCorners(packed.buffer as ArrayBuffer, packed.byteOffset, 12, 4), bytes = writeTrack(clip!.turns, clip!.moves), art = { ...clip!.clip, file: '', at: 0 }, rig = modelRig(bones), motion = motionOf(art, readTrack(bytes.buffer as ArrayBuffer, bytes.byteOffset, art), rig);
+  const packed = writeCorners(c), back = readCorners(packed.buffer as ArrayBuffer, packed.byteOffset, 12, 4), bytes = writeTrack(clip!.turns, clip!.moves, clip!.swells), art = { ...clip!.clip, file: '', at: 0 }, rig = modelRig(bones), motion = motionOf(art, readTrack(bytes.buffer as ArrayBuffer, bytes.byteOffset, art), rig);
   it('stands and moves in the game exactly as it was made', () => {
     expect(said).toEqual([]);
-    const inst = instantiateRig(rig.rig), pose = newStance(rig.rig.names.length), rest = glb.read(glb.doc.skins![0]!.inverseBindMatrices!), v = new THREE.Vector3(), one = new THREE.Vector3(); let worst = 0;
+    const inst = instantiateRig(rig.rig), pose = newStance(rig.rig.names.length, motion), rest = glb.read(glb.doc.skins![0]!.inverseBindMatrices!), v = new THREE.Vector3(), one = new THREE.Vector3(); let worst = 0;
     for (let k = 0; k < FRAMES - 1; k++) {
-      b.pose(k); motion.at(k / 30, pose); wear(pose, inst.bones, rig.rig.rest, B.hips); inst.commit();
+      b.pose(k); motion.at(k / 30, pose); wear(pose, inst.bones, rig.rig); inst.commit();
       b.corners.forEach((o, i) => {
         const should = new THREE.Vector3(), is = new THREE.Vector3();
         for (let q = 0; q < 2; q++) { should.addScaledVector(one.copy(o.p).applyMatrix4(new THREE.Matrix4().fromArray(rest, o.j[q]! * 16)).applyMatrix4(b.nodes[o.j[q]!]!.matrixWorld), o.w[q]!); is.addScaledVector(inst.carry(rig.to[back.bone[i * 4 + q]!]!, back.position[i * 3]!, back.position[i * 3 + 1]!, back.position[i * 3 + 2]!, v), back.weight[i * 4 + q]! / 255); }
@@ -56,8 +56,8 @@ describe('a body made by hand', () => {
     expect(back.index).toEqual(c.index); expect(back.uv).toEqual(c.uv);
   });
   it('its blow lands in the moment the server has named, whether there is much time or little', () => {
-    const still = { ...motion, at: (_: number, out: ReturnType<typeof newStance>) => { out.t.fill(0); } }, moves: Moves = { idle: still, run: motion, walk: null, hit: null, death: still, attack: [{ ...motion, loop: false, secs: 0.4, blow: 0.2 }] };
-    const d = { rig, levels: [], skins: [], key: '', skeleton: '', family: '', triangles: 0, tall: 1 } as unknown as Dressed, g = { speed: 0, moveAngle: 0, grounded: true, vy: 0, yaw: 0 };
+    const still = { ...motion, at: (_: number, out: ReturnType<typeof newStance>) => { out.t.fill(0); } }, moves: Moves = { idle: still, gaits: [motion], all: new Map(), hit: null, death: still, attack: [{ ...motion, loop: false, secs: 0.4, blow: 0.2 }] };
+    const d = { rig, levels: [], skins: [], key: '', skeleton: '', moves: '', triangles: 0, tall: 1 } as unknown as Dressed, g = { speed: 0, moveAngle: 0, grounded: true, vy: 0, yaw: 0 };
     for (const contact of [0.06, 0.2, 0.9]) {
       const a = createModelAnimator(d, moves, instantiateRig(rig.rig), null, 1, 3); a.update(0.1, g); a.strike('attack', contact, false);
       let t = 0; while (a.winding && t < 3) { a.update(1 / 120, g); t += 1 / 120; }

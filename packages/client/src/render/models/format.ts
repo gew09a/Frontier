@@ -4,7 +4,7 @@
  *
  * Everything lies under /assets with its own print in its name, so a browser keeps it for good and asks once.
  */
-export const ART_VERSION = 3;
+export const ART_VERSION = 4;
 
 export type MaskChannel = 'R' | 'G' | 'B' | 'A';
 /** One set of pictures. `size`: of the colours, a power of two. */
@@ -39,8 +39,10 @@ export interface Piece {
   body?: string;
   /** Of what sits on a head and hides the hair: its lowest edge, metres. Hair below that still shows, or everybody would look shaved. */
   brim?: number;
-  /** Of weapons: the role of the bone it is held at. */
+  /** Of weapons: the role of the bone it is held at. Its corners lie as that hand sees them, not in the space of a body. */
   grip?: string;
+  /** Of creatures, and of whoever is one piece from head to foot: whose moves are its own, and what it holds, role of the bone → weapon. */
+  moves?: string; holds?: Record<string, string>;
 }
 export interface ArtBone { name: string; /** Place in the list; -1 the first. */ parent: number; /** Standing still, in the space of the body, metres. */ at: [number, number, number] }
 /**
@@ -58,11 +60,13 @@ export interface ArtClip {
   blow?: number;
   /** Bones that turn, in the order in which they are written; those that only stand differently: bone and turn. */
   turns: number[]; still: [bone: number, x: number, y: number, z: number, w: number][];
-  /** Bones that are also moved. */
-  moves: number[];
+  /** Bones that are also moved, and bones that grow and shrink: slime, flames. */
+  moves: number[]; swells: number[];
 }
-/** `clips`: by family, then by name; what is done with a weapon has its group in front: one_hand.swing_1. */
-export interface ArtIndex { v: number; skeletons: Record<string, ArtSkeleton>; clips: Record<string, Record<string, ArtClip>>; skins: Record<string, Skin>; pieces: Record<string, Piece> }
+/** What somebody can do. `tall`: how high the hips of whoever it was made for are over the ground; longer legs carry them further. */
+export interface ArtMoves { tall: number; clips: Record<string, ArtClip> }
+/** `moves`: `human` for all people, else by the name a creature gives (Piece.moves). What is done with a weapon has its group in front: one_hand.swing_1. */
+export interface ArtIndex { v: number; skeletons: Record<string, ArtSkeleton>; moves: Record<string, ArtMoves>; skins: Record<string, Skin>; pieces: Record<string, Piece> }
 
 /** Corners of a piece, one array for each thing a vertex has. All of it in the space of the body at rest. */
 export interface Corners {
@@ -99,19 +103,19 @@ export function readCorners(from: ArrayBuffer, at: number, verts: number, tris: 
 
 /** Metres in a whole step of a bone's place. */
 export const MOVE_STEP = 1 / 8192;
-/** The numbers of a clip as they lie in the bundle: for every picture first the turns (four numbers each), then the places (three each). */
-export interface Track { readonly turns: Int16Array; readonly moves: Int16Array }
-export const clipBytes = (c: Pick<ArtClip, 'keys' | 'turns' | 'moves'>): number => four(c.keys * c.turns.length * 8) + four(c.keys * c.moves.length * 6);
-export function writeTrack(turns: Float32Array, moves: Float32Array): Uint8Array {
-  const a = new Int16Array(four(turns.length * 2) / 2), b = new Int16Array(four(moves.length * 2) / 2), out = new Uint8Array(a.byteLength + b.byteLength);
-  for (let i = 0; i < turns.length; i++) a[i] = Math.round(Math.max(-1, Math.min(1, turns[i]!)) * 32767);
-  for (let i = 0; i < moves.length; i++) b[i] = Math.round(moves[i]! / MOVE_STEP);
-  out.set(new Uint8Array(a.buffer)); out.set(new Uint8Array(b.buffer), a.byteLength);
+/** The numbers of a clip as they lie in the bundle: for every picture first the turns (four numbers each), then the places and the sizes (three each; a size as the power of two it is). */
+export const SWELL = 14;
+const SMALL = 2 ** -13;
+export interface Track { readonly turns: Int16Array; readonly moves: Int16Array; readonly swells: Int16Array }
+export function writeTrack(turns: Float32Array, moves: Float32Array, swells: Float32Array = new Float32Array(0)): Uint8Array {
+  const part = (l: Float32Array, number: (v: number) => number): Int16Array => { const a = new Int16Array(four(l.length * 2) / 2); for (let i = 0; i < l.length; i++) a[i] = Math.max(-32767, Math.min(32767, Math.round(number(l[i]!)))); return a; };
+  const all = [part(turns, (v) => v * 32767), part(moves, (v) => v / MOVE_STEP), part(swells, (v) => (Math.log2(Math.max(v, SMALL)) / SWELL) * 32767)], out = new Uint8Array(all.reduce((a, x) => a + x.byteLength, 0)); let at = 0;
+  for (const a of all) { out.set(new Uint8Array(a.buffer), at); at += a.byteLength; }
   return out;
 }
-export function readTrack(from: ArrayBuffer, at: number, c: Pick<ArtClip, 'keys' | 'turns' | 'moves'>): Track {
-  const n = c.keys * c.turns.length * 4;
-  return { turns: new Int16Array(from, at, n), moves: new Int16Array(from, at + four(n * 2), c.keys * c.moves.length * 3) };
+export function readTrack(from: ArrayBuffer, at: number, c: Pick<ArtClip, 'keys' | 'turns' | 'moves' | 'swells'>): Track {
+  const n = c.keys * c.turns.length * 4, m = c.keys * c.moves.length * 3, second = at + four(n * 2);
+  return { turns: new Int16Array(from, at, n), moves: new Int16Array(from, second, m), swells: new Int16Array(from, second + four(m * 2), c.keys * c.swells.length * 3) };
 }
 
 /** What is seen of somebody: without what is covered entirely, and of hair under a hat only what is `below` its edge. `worn`: ids of pieces, the body among them. */

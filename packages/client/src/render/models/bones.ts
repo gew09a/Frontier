@@ -7,10 +7,11 @@ const PEOPLE: Readonly<Record<string, string>> = {
   padR: 'shoulder_r', armR: 'upper_arm_r', foreR: 'forearm_r', handR: 'hand_r', padL: 'shoulder_l', armL: 'upper_arm_l', foreL: 'forearm_l', handL: 'hand_l',
   legR: 'thigh_r', shinR: 'shin_r', footR: 'foot_r', legL: 'thigh_l', shinL: 'shin_l', footL: 'foot_l',
 };
-/** A beast's forelegs are its arms, as in characters/plans.ts. */
-const BEAST: Readonly<Record<string, string>> = {
-  root: 'root', hips: 'hips', spine: 'spine', chest: 'chest', head: 'head', armR: 'frontLegR', foreR: 'frontShinR', handR: 'frontPawR', armL: 'frontLegL', foreL: 'frontShinL', handL: 'frontPawL',
-  legR: 'backLegR', shinR: 'backShinR', footR: 'backPawR', legL: 'backLegL', shinL: 'backShinL', footL: 'backPawL',
+/** Of everything else, what it may be called: the first that is there and is not something else already. A beast's forelegs are its arms, as in characters/plans.ts, a bird's wings are, too, and slime is all hips. */
+const OTHERS: Readonly<Record<string, readonly string[]>> = {
+  root: ['root'], hips: ['hips', 'body', 'arm', 'stem1'], spine: ['spine', 'body', 'stem2'], chest: ['chest', 'body', 'abdomen', 'stem3'], head: ['head', 'hood', 'lid', 'hand', 'eyeL'], padR: ['padR', 'shoR'], padL: ['padL', 'shoL'],
+  armR: ['frontLegR', 'armR', 'wingR'], foreR: ['frontShinR', 'foreR', 'wristR', 'wtipR', 'clawR'], handR: ['frontPawR', 'frontHoofR', 'handR', 'tipR', 'wendR', 'pinR'], armL: ['frontLegL', 'armL', 'wingL'], foreL: ['frontShinL', 'foreL', 'wristL', 'wtipL', 'clawL'], handL: ['frontPawL', 'frontHoofL', 'handL', 'tipL', 'wendL', 'pinL'],
+  legR: ['backLegR', 'legR'], shinR: ['backShinR', 'shinR'], footR: ['backPawR', 'backHoofR', 'footR'], legL: ['backLegL', 'legL'], shinL: ['backShinL', 'shinL'], footL: ['backPawL', 'backHoofL', 'footL'],
 };
 /** What is not there hangs from what is next above it. */
 const ABOVE: Readonly<Record<string, string>> = {
@@ -25,13 +26,15 @@ export interface ModelRig { rig: Rig; /** Bone of the delivery → joint of the 
  * delivery does not have is there, too, and nothing hangs from it.
  */
 export function modelRig(s: ArtSkeleton): ModelRig {
-  const people = s.roles.hand_r !== undefined, base: (number | null)[] = BONE_NAMES.map((n) => s.roles[(people ? PEOPLE : BEAST)[n] ?? ''] ?? null);
+  const people = s.roles.hand_r !== undefined, taken = new Set<number>(), base: (number | null)[] = BONE_NAMES.map((n) => { for (const o of people ? [PEOPLE[n] ?? ''] : OTHERS[n] ?? []) { const i = s.roles[o]; if (i !== undefined && !taken.has(i)) { taken.add(i); return i; } } return null; });
   const to = new Uint8Array(s.bones.length).fill(255), names: string[] = [...BONE_NAMES], from: (number | null)[] = [...base], index: Record<string, number> = {}, parents: number[] = [], rest: number[] = [];
   base.forEach((b, i) => { if (b !== null) to[b] = i; });
   s.bones.forEach((b, i) => { if (to[i] === 255) { to[i] = names.length; names.push(b.name); from.push(i); } });
   names.forEach((n, i) => { index[n] = i; });
+  // Every bone goes by the name it has over there, too: a muzzle may be a jaw or a fang.
+  s.bones.forEach((b, i) => { index[b.name] ??= to[i]!; });
   // So that whoever asks for the hand that holds something finds it whatever it is called over there.
-  for (const [role, name] of [['grip_r', 'gripR'], ['grip_l', 'gripL']] as const) { const i = s.roles[role]; if (i !== undefined) index[name] = to[i]!; }
+  for (const [role, name] of [['grip_r', 'gripR'], ['grip_l', 'gripL'], ['back_weapon', 'back']] as const) { const i = s.roles[role]; if (i !== undefined) index[name] = to[i]!; }
   from.forEach((b, i) => {
     if (b !== null) { const p = s.bones[b]!; parents.push(p.parent < 0 ? -1 : to[p.parent]!); rest.push(...p.at); return; }
     if (i === 0) { parents.push(-1); rest.push(0, 0, 0); return; }
@@ -41,8 +44,8 @@ export function modelRig(s: ArtSkeleton): ModelRig {
   const joint = (n: string): readonly [number, number, number] => { const i = index[n]!; return [rest[i * 3]!, rest[i * 3 + 1]!, rest[i * 3 + 2]!]; }, apart = (a: string, b: string): number => Math.hypot(...joint(a).map((v, k) => v - joint(b)[k]!));
   const [hx] = joint('legL'), [sx, sy, sz] = joint('armL');
   const spec: RigSpec = {
-    hipY: joint('hips')[1], hipW: Math.abs(hx), thigh: apart('legL', 'shinL'), shin: apart('shinL', 'footL'), ankle: joint('footL')[1], toe: 0.2, heel: 0.085,
-    spineY: joint('spine')[1], chestY: joint('chest')[1], neckY: joint('head')[1], neckZ: joint('head')[2], shoulderX: Math.abs(sx), shoulderY: sy, shoulderZ: sz, upperArm: apart('armL', 'foreL'), foreArm: apart('foreL', 'handL'),
+    hipY: joint('hips')[1], hipW: Math.abs(hx), thigh: apart('legL', 'shinL') || 0.4, shin: apart('shinL', 'footL') || 0.4, ankle: joint('footL')[1], toe: 0.2, heel: 0.085,
+    spineY: joint('spine')[1], chestY: joint('chest')[1], neckY: joint('head')[1], neckZ: joint('head')[2], shoulderX: Math.abs(sx), shoulderY: sy, shoulderZ: sz, upperArm: apart('armL', 'foreL') || 0.3, foreArm: apart('foreL', 'handL') || 0.3,
   };
   // The game moves these itself: a cloak, a sash, long hair.
   const extras: Rig['extras'] = [], order: number[] = [], done = new Uint8Array(names.length);

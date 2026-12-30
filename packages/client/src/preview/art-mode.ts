@@ -5,9 +5,11 @@ import { createFinish } from '../render/finish.ts';
 import { taste } from '../render/materials/modelled.ts';
 import { createCharacterView, type FrontierCharacter } from '../render/characters/view.ts';
 import { definitionFor } from '../render/characters/registry.ts';
-import { GUARD_OUTFIT, MAN, modelled, ROLES, type Role } from '../render/models/cast.ts';
+import { modelled, partFor, type Role } from '../render/models/cast/index.ts';
+import { BEASTS } from '../render/models/cast/beasts.ts';
+import { GUARD_OUTFIT, MAN, PEOPLE } from '../render/models/cast/people.ts';
 import { dress, dressed } from '../render/models/dress.ts';
-import { loadArt, pages } from '../render/models/store.ts';
+import { art, loadArt, pages } from '../render/models/store.ts';
 import { scaleOf, simulate } from './simulate.ts';
 
 /**
@@ -15,10 +17,16 @@ import { scaleOf, simulate } from './simulate.ts';
  *   ?mode=art                                     a man with everything on, one without, and the wolf, each beside one of our own for size
  *   ?mode=art&cols=4&list=<who>~<anim>~<t>~<yaw>~<pitch>~<half height>~<up>~<side>~<label>;…    many in one picture
  * `who`: m.guard, m.bare, m.wolf, m.guard(cloth=2c5a5e/hair=1b1512), m.guard-town_guard_head for a piece less; u.wolf is ours. `anim`, `t` as in simulate.ts.
+ *   ?mode=art&sheet=<anim>[&from=0&n=28&t=0.2&yaw=35]    every creature of the delivery
  *   &sun=<degrees round>,<height>   &night   &taste=light,colour,warm,hard   &floor=5c6248
  */
 interface Ctx { q: URLSearchParams; scene: THREE.Scene; camera: THREE.PerspectiveCamera; renderer: THREE.WebGLRenderer }
-const PARTS: Readonly<Record<string, Role>> = { ...ROLES, bare: { ...ROLES.guard!, worn: [...MAN] }, unarmed: { ...ROLES.guard!, worn: [...MAN, ...GUARD_OUTFIT] } };
+const PARTS: Readonly<Record<string, Role>> = { ...BEASTS, ...PEOPLE, bare: { ...PEOPLE.guard!, worn: [...MAN] }, unarmed: { ...PEOPLE.guard!, worn: [...MAN, ...GUARD_OUTFIT] } };
+/** By its role, by who it is in the game, or a piece of the delivery just as it is. */
+function roleOf(name: string): Role {
+  const known = PARTS[name] ?? partFor(name, { kind: 'enemy', def: name })?.role; if (known) return known;
+  const d = dressed([name]); return { worn: [name], height: d?.tall ?? 1 };
+}
 
 async function someone(who: string, anim: string, t: number): Promise<FrontierCharacter> {
   const [, kind = 'm', rest = 'guard'] = /^([mu])\.(.+)$/.exec(who) ?? [], own = /^([\w-]+)(?:\((.*)\))?$/.exec(rest)!, [name = 'guard', ...less] = own[1]!.split('-');
@@ -26,13 +34,13 @@ async function someone(who: string, anim: string, t: number): Promise<FrontierCh
   let v: FrontierCharacter;
   if (kind === 'u') v = createCharacterView(definitionFor(name, desc.kind), desc);
   else {
-    const p = PARTS[name]!, role: Role = { ...p, worn: p.worn.filter((id) => !less.includes(id)), colours: { ...p.colours, ...Object.fromEntries((own[2] ?? '').split('/').filter(Boolean).map((c) => { const [k, h] = c.split('='); return [k!, `#${h}`]; })) } };
+    if (!PARTS[name]) await dress([name]); const p = roleOf(name), role: Role = { ...p, worn: p.worn.filter((id) => !less.includes(id)), colours: { ...p.colours, ...Object.fromEntries((own[2] ?? '').split('/').filter(Boolean).map((c) => { const [k, h] = c.split('='); return [k!, `#${h}`]; })) } };
     await dress(role.worn); const def = modelled(name, role, role.tint); if (!def) throw new Error(`${who}: there is no such model; npm run art`);
     v = createCharacterView(def, desc);
   }
   simulate(v, name, anim, t);
   // ?level=1: the simpler bodies, however near one looks at them.
-  const level = Number(new URLSearchParams(location.search).get('level') ?? 0); if (kind === 'm' && level) { const p = PARTS[name]!, d = dressed(p.worn); if (d) v.object.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry = d.levels[Math.min(level, d.levels.length - 1)]!; }); }
+  const level = Number(new URLSearchParams(location.search).get('level') ?? 0); if (kind === 'm' && level) { const d = dressed(roleOf(name).worn); if (d) v.object.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry = d.levels[Math.min(level, d.levels.length - 1)]!; }); }
   return v;
 }
 const deg = Math.PI / 180;
@@ -46,7 +54,7 @@ export async function artScene({ q, scene, camera, renderer }: Ctx): Promise<voi
   if (!(await loadArt())) { console.error('no models: npm run art, and then a new server'); return; }
   if (q.has('taste')) taste.uTaste.value.fromArray(q.get('taste')!.split(',').map(Number));
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshToonMaterial({ color: `#${q.get('floor') ?? '7d7350'}` })); floor.receiveShadow = true; scene.add(floor); scene.background = new THREE.Color(q.has('night') ? '#1a2440' : '#aeb9b4');
-  if (!q.has('list')) {
+  if (!q.has('list') && !q.has('sheet')) {
     const row: [string, string, number, number, number][] = [['u.guard', 'idle', 0, -3.9, 20], ['m.guard', 'idle', 0, -2.55, 20], ['m.bare', 'idle', 1, -1.35, 20], ['m.guard', 'run', 0.3, -0.05, 55], ['m.guard', 'attack', 0.24, 1.35, 10], ['m.wolf', 'idle', 0, 3.0, 35], ['u.wolf', 'idle', 0, 4.6, 35]];
     const rig = createLightRig(8); rig.follow(new THREE.Vector3()); light(rig, q); scene.add(rig.group);
     for (const [who, anim, t, x, yaw] of row) { const v = await someone(who, anim, t); v.object.position.x = x; v.object.rotation.y = yaw * deg; scene.add(v.object); }
@@ -54,7 +62,10 @@ export async function artScene({ q, scene, camera, renderer }: Ctx): Promise<voi
     Object.assign(window, { __extra: { book: pages().stats } });
     return;
   }
-  const list = q.get('list')!.split(';').filter(Boolean), cols = Number(q.get('cols') ?? Math.min(4, list.length)), rows = Math.ceil(list.length / cols), W = Math.floor(innerWidth / cols), H = Math.floor(innerHeight / rows), sheet = document.createElement('canvas');
+  // ?sheet=idle&from=0&n=28: every creature of the delivery, one after the other, doing this.
+  const index = art()!, sheetOf = q.get('sheet'), creatures = Object.keys(index.pieces).filter((k) => index.pieces[k]!.kind === 'enemy').slice(Number(q.get('from') ?? 0)).slice(0, Number(q.get('n') ?? 28));
+  if (sheetOf) for (const id of creatures) await dress([id]);
+  const list = sheetOf ? creatures.map((id) => { const d = dressed([id]), r = d?.levels[0]!.boundingSphere!.radius ?? 1; return `m.${id}~${sheetOf}~${q.get('t') ?? '0.2'}~${q.get('yaw') ?? 35}~8~${(r * 1.05).toFixed(2)}~${((d?.tall ?? 1) * 0.5).toFixed(2)}~0~${id} ${(d?.tall ?? 0).toFixed(2)} m`; }) : q.get('list')!.split(';').filter(Boolean), cols = Number(q.get('cols') ?? Math.min(4, list.length)), rows = Math.ceil(list.length / cols), W = Math.floor(innerWidth / cols), H = Math.floor(innerHeight / rows), sheet = document.createElement('canvas');
   sheet.width = innerWidth; sheet.height = innerHeight; sheet.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh'; document.body.append(sheet);
   const g = sheet.getContext('2d')!, cam = new THREE.PerspectiveCamera(Number(q.get('fov') ?? 24), W / H, 0.05, 300); renderer.setSize(W, H, false);
   const finish = createFinish(renderer); finish.setSize(W, H);

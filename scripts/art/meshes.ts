@@ -33,7 +33,7 @@ export function readSkeleton(glb: Glb, family: string, roles: Readonly<Record<st
   return { name: family, family, bones: list, roles: known, named, rest };
 }
 
-/** The first mesh of a file, on our bones. `held`: a thing without bones, held at this one. */
+/** The first mesh of a file, on our bones. `held`: a thing without bones, held at this one, and then its corners lie as that bone sees them. */
 export function readMesh(glb: Glb, b: Bones, held: number | undefined, note: (s: string) => void): Corners {
   const meshes = glb.doc.meshes ?? [], p = meshes[0]?.primitives[0]; if (!p) throw new Error('no mesh');
   if (meshes.length > 1 || meshes[0]!.primitives.length > 1) note('more than one mesh or material in a file; only the first is used');
@@ -41,7 +41,7 @@ export function readMesh(glb: Glb, b: Bones, held: number | undefined, note: (s:
   const get = (k: string): Float64Array | null => (p.attributes[k] === undefined ? null : glb.read(p.attributes[k]!)), pos = get('POSITION')!, nor = get('NORMAL'), uv = get('TEXCOORD_0'), tan = get('TANGENT'), n = pos.length / 3;
   if (!nor || !uv) throw new Error('normals or texture coordinates are missing');
   if (n > 65535) throw new Error(`${n} corners; 65535 at most`);
-  const bone = new Uint8Array(n * 4), weight = new Uint8Array(n * 4), turn = held === undefined ? NONE : b.rest[held]!, at = held === undefined ? [0, 0, 0] : b.bones[held]!.at;
+  const bone = new Uint8Array(n * 4), weight = new Uint8Array(n * 4), turn = held === undefined ? NONE : b.rest[held]!;
   if (held === undefined) {
     const skin = glb.doc.skins?.[0], j = get('JOINTS_0'), w = get('WEIGHTS_0'); if (!skin || !j || !w) throw new Error('it hangs on no bones');
     const to = skin.joints.map((q) => { const name = glb.doc.nodes[q]!.name ?? '', i = b.named.get(name); if (i === undefined) throw new Error(`bone ${name} is not in the skeleton`); return i; });
@@ -59,7 +59,7 @@ export function readMesh(glb: Glb, b: Bones, held: number | undefined, note: (s:
   const place = new Map<string, number[]>(), key = (i: number): string => `${Math.round(pos[i * 3]! * 1e4)},${Math.round(pos[i * 3 + 1]! * 1e4)},${Math.round(pos[i * 3 + 2]! * 1e4)}`;
   for (let i = 0; i < n; i++) {
     const q = turned(turn, [pos[i * 3]!, pos[i * 3 + 1]!, pos[i * 3 + 2]!]), m = turned(turn, [nor[i * 3]!, nor[i * 3 + 1]!, nor[i * 3 + 2]!]);
-    for (let k = 0; k < 3; k++) position[i * 3 + k] = q[k]! + at[k]!;
+    for (let k = 0; k < 3; k++) position[i * 3 + k] = q[k]!;
     byte(normal, i, m);
     if (tan) { byte(tangent, i, turned(turn, [tan[i * 4]!, tan[i * 4 + 1]!, tan[i * 4 + 2]!])); tangent[i * 4 + 3] = tan[i * 4 + 3]! < 0 ? -127 : 127; }
     const s = place.get(key(i)) ?? [0, 0, 0]; for (let k = 0; k < 3; k++) s[k]! += m[k]!; place.set(key(i), s);

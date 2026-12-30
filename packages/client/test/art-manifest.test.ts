@@ -8,7 +8,7 @@ describe('the list of a delivery', () => {
   it('takes what is ready, and nothing of who made it', () => {
     const { ready, waiting, refused } = readManifest([good, { ...good, id: 'later', status: 'wip' }]);
     expect(refused).toEqual([]); expect(waiting).toBe(1);
-    expect(ready).toEqual([{ id: 'my_set_chest', kind: 'armor', files: good.files, mask: good.mask, slot: 'chest', hides: ['torso'], hidesAlso: ['hair'], fits: ['body_a'], hits: {}, clips: {}, neutral: '#d7d7d7', colours: { R: { what: 'cloth', usual: '#9a7a65' } } }]);
+    expect(ready).toEqual([{ id: 'my_set_chest', kind: 'armor', files: good.files, mask: good.mask, slot: 'chest', hides: ['torso'], hidesAlso: ['hair'], fits: ['body_a'], hits: {}, clips: {}, holds: {}, neutral: '#d7d7d7', colours: { R: { what: 'cloth', usual: '#9a7a65' } } }]);
     expect(JSON.stringify(ready)).not.toMatch(/somebody|ours to use/);
   });
   it('refuses what says nothing of where it comes from or what is allowed', () => {

@@ -4,6 +4,8 @@ import type { PieceKind } from '../../packages/client/src/render/models/format.t
 export interface Entry {
   id: string; kind: PieceKind | 'animation'; files: string[]; mask?: string; slot?: string; region?: string; hides: string[]; hidesAlso: string[]; fits: string[]; skeleton?: string; hits: Record<string, number>;
   colours: Record<string, { what: string; usual: string }>; neutral?: string; body?: string; hand?: string; clips: Record<string, { loop?: boolean; speed?: number }>;
+  /** Of a creature: its set of moves, and what it holds, bone → weapon. */
+  moves?: string; holds: Record<string, string>;
 }
 const KINDS = new Set(['body', 'head', 'hair', 'eyes', 'armor', 'weapon', 'enemy', 'animation']);
 const record = (v: unknown): Record<string, unknown> => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
@@ -29,12 +31,13 @@ export function readManifest(json: unknown): { ready: Entry[]; waiting: number; 
     if (e.type === 'armor' && !text(e.slot)) return no('armor without a slot');
     if (e.type === 'body' && !text(e.region)) return no('a body without a region');
     seen.add(id);
-    const colours: Entry['colours'] = {}, hits: Entry['hits'] = {}, clips: Entry['clips'] = {};
+    const colours: Entry['colours'] = {}, hits: Entry['hits'] = {}, clips: Entry['clips'] = {}, holds: Entry['holds'] = {}, moves = text(info.moves);
     for (const k of ['R', 'G', 'B', 'A']) { const x = record(c[k]), usual = text(x.default); if (usual && HEX.test(usual)) colours[k] = { what: text(x.what) ?? '', usual: usual.toLowerCase() }; }
     for (const [k, v] of Object.entries(record(e.hits))) if (typeof v === 'number' && v >= 0) hits[k] = v;
+    for (const [k, v] of Object.entries(record(info.weapons))) if (typeof v === 'string' && NAME.test(v)) holds[k] = v;
     for (const [k, v] of Object.entries(record(info.clips))) { const x = record(v); clips[k] = { ...(typeof x.loop === 'boolean' ? { loop: x.loop } : {}), ...(typeof x.speed === 'number' && x.speed > 0 ? { speed: x.speed } : {}) }; }
     const neutral = text(c.neutral), skeleton = text(e.skeleton), slot = text(e.slot), region = text(e.region), body = text(info.body), hand = text(info.hand);
-    ready.push({ id, kind: e.type as Entry['kind'], files, hides: texts(e.hides), hidesAlso: [...texts(info.hides_also), ...texts(e.hides_also)], fits: texts(e.fits), hits, colours, clips,
+    ready.push({ id, kind: e.type as Entry['kind'], files, hides: texts(e.hides), hidesAlso: [...texts(info.hides_also), ...texts(e.hides_also)], fits: texts(e.fits), hits, colours, clips, holds, ...(moves ? { moves } : {}),
       ...(mask ? { mask } : {}), ...(slot ? { slot } : {}), ...(region ? { region } : {}), ...(skeleton ? { skeleton } : {}), ...(neutral && HEX.test(neutral) ? { neutral: neutral.toLowerCase() } : {}), ...(body ? { body } : {}), ...(hand ? { hand } : {}) });
   });
   return { ready, waiting, refused };
