@@ -1,3 +1,9 @@
+# The Crossing: models by hand (2026-12-30, afternoon)
+- **People, creatures and players are models of the art team now** wherever there is one (`client/src/render/models`, the casts in `models/cast/*.ts`): players of all three classes, our soldiers and guards, the townspeople in the clothes of their trade, all 72 enemies of the front, the small animals. Who has no model yet looks as before. The model files are not in this repository; without them the game looks as it did.
+- **Loaded on demand**, nearest first, within a fixed budget; behind the loading screen everybody changes at once.
+- **Enslaved Elf and Enslaved Dwarf** among the Vhar's troops, about one in eight (`frontline/foes.ts`, test `frontSlaves.test.ts`): each fights exactly as the one he stands in for and counts for him. Nothing about freeing them is built.
+- Not measured: a real graphics card.
+
 # The Crossing: one sees whose land it is (2026-12-30, noon)
 - **The Empire's look in the game** (`shared/src/frontline/layouts/reign.ts`, `client/src/render/frontline/empireKit.ts`, docs/FRONTLINE.md "Whose land it is"): torn red banners, tusk gates, fire towers, masks, cages, altars at every place of theirs by its rank; Eastgate has a temple 57 m high whose stair one can walk up, the war camp a smaller one with a fire that never goes out and a great drum. Smoke over all their places is seen across the zone, red light at night. When a place is ours the cloth is burnt, then all of it is gone, and the temples are cold.
 - The models are a first idea; the art team's will take their place one kind at a time in `FRONT_KIT`.
