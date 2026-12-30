@@ -85,7 +85,8 @@ function reach(g: Game, t: TaleDef, goal: TaleGoal, i: number): void {
   const at = g.wire(t.id)?.goals.find((o) => o.g === i);
   // A night outside is wherever one likes.
   if (goal.t !== 'use' && !(goal.t === 'war' && goal.what === 'night_out')) expect(at, `${t.id}: the arrow has nowhere to go for "${goal.label}"`).toBeDefined();
-  if (at) expect(g.f.plan.nodes.some((n) => Math.hypot(n.x - at.x, n.z - at.z) < 700), `${t.id}: ${JSON.stringify(at)}`).toBe(true);
+  // The longest road is two kilometres, and nothing of the wild that somebody is sent to lies further from its place than one.
+  if (at) expect(g.f.plan.nodes.some((n) => Math.hypot(n.x - at.x, n.z - at.z) < 1100), `${t.id}: ${JSON.stringify(at)}`).toBe(true);
   switch (goal.t) {
     case 'talk': meet(g, goal.who!); if (goal.say) { const e = [...g.zone.npcs.values()].find((q) => q.person?.id === goal.who)!; m.talk.answer(g.zone, g.p, e.id, t.id, i); g.step(100); } break;
     case 'gather': for (let n = 0; n < 40 && open(); n++) m.gather.gain(g.zone, g.p, goal.of[0]!, 1, 'node', g.p.move); break;

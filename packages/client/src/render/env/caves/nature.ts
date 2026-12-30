@@ -54,7 +54,7 @@ export const GROWS: Readonly<Record<Nature, Grows>> = {
   wood: { floor: [caps('#d08a4a', 0.35, 0.7), caps('#b8c07a', 0.2, 0.3)], roof: [fingers('#5a4628'), fingers('#4d6234', 'moss')], shines: { c: [0.62, 0.42, 0.16], reach: 5.5 } },
   falls: { floor: [spires('#6fb4c4', 'ice', 0.28, 1.3), drips('#8a9aa0', 'stone', false)], roof: [drips('#8a9aa0', 'stone', true)], shines: { c: [0.22, 0.52, 0.66], reach: 7 } },
   steps: { floor: [jars, caps('#d8c860', 0.25, 0.35)], roof: [fingers('#6a5a34')] },
-  high: { floor: [spires('#b8dcf0', 'ice', 0.3, 1.7), drips('#cfe0ec', 'ice', false, 0.1)], roof: [drips('#cfe4f2', 'ice', true, 0.12)], shines: { c: [0.36, 0.52, 0.78], reach: 7.5 } },
+  high: { floor: [spires('#7f8488', 'stone', 0, 1.1), drips('#9a9c98', 'stone', false)], roof: [drips('#9a9c98', 'stone', true)] },
   drums: { floor: [drum, ribs('#d2c2a0', 'bone', 0.9)], roof: [stoneDown] },
   seat: { floor: [stoneUp, jars], roof: [drips('#8f8a80', 'stone', true)] },
   field: { floor: [jars, caps('#c8a878', 0, 0.4)], roof: [fingers('#5e4a2c')] },

@@ -4,6 +4,7 @@
  */
 import type { PowerList } from './gear/power.ts';
 import type { PlaceKind, Ready } from './places/types.ts';
+import type { Nature } from './wild/types.ts';
 export type LandId = string;
 /** `<land>.<n>`, for ever: it stands in saved games. The name one reads is data. */
 export type NodeId = `${string}.${number}`;
@@ -43,7 +44,7 @@ export interface PicketDef extends Spot { /** `p_<n>`, for ever, as with a node.
  */
 export interface NarrowDef { /** Its name, for ever. */ id: string; a: { readonly x: number; readonly z: number }; b: { readonly x: number; readonly z: number }; way?: readonly [NodeId, NodeId]; /** The countries on its two sides. */ between: readonly [string, string] }
 /** What lies between the nodes. A `cave` is a mouth in the rock, and looks out of it; on `rift` ground the enemy raises his gates. */
-export interface WildDef extends Spot { id: string; kind: 'den' | 'cache' | 'ruin' | 'rift' | 'cave'; near: NodeId; r: number }
+export interface WildDef extends Spot { id: string; kind: 'den' | 'cache' | 'ruin' | 'rift' | 'cave'; near: NodeId; r: number; /** Of a cave: what sort it is, where that is not simply what the country over it is. */ cave?: Nature }
 /** What stands by a road from before the war, halfway between two nodes. `kind`: of the building kit. */
 export interface WaysideDef { a: NodeId; b: NodeId; kind: string; s?: number }
 /** A piece of a land with a light, a ground and growth of its own. Its id stands in land.json and in people's stores: never use one again for something else. */

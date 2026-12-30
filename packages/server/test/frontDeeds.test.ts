@@ -50,7 +50,8 @@ describe('the war horn', () => {
   }, 60_000);
   it('brings men who hold an enemy, fall, are helped up, and are lost if nobody does', () => {
     const g = game(), d = g.d('shore.1'); g.ours('shore.1'); g.to(d.yard.x, d.yard.z); g.step(3000); g.horn(); g.step(4000);
-    const e = g.foe('front:axe', g.p.move.x + 7, g.p.move.z); m.threat.addThreatTo(g.zone, e, g.p.id, 5);
+    // Beside one of them, or one of the guards of the place is quicker.
+    const by = g.mine()[0]!, e = g.foe('front:axe', by.move.x + 2.5, by.move.z); m.threat.addThreatTo(g.zone, e, g.p.id, 5);
     expect(g.until(() => e.ai.state === 'scuffle', 8000)).toBe(true); expect(g.mine().some((s) => s.id === e.duel!.by)).toBe(true);
     m.death.die(g.zone, e, g.p.id);
     const [a, b] = g.mine() as [NpcEntity, NpcEntity]; for (const s of [a, b]) { s.state = 'dead'; g.f.soldiers.get(s.id)!.downUntil = g.zone.now + 60_000; }

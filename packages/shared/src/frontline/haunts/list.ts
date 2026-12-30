@@ -22,7 +22,7 @@ export interface Haunt {
 const BLOCKS: readonly At[] = [[6, 9], [-7, 18], [19, -5], [-25, -5], [31, -12], [-38, 14], [36, 16], [-20, 30], [22, 31], [-44, -14]];
 export const HAUNTS: readonly Haunt[] = [
   {
-    id: 'felling', node: 'shore.0' as NodeId, name: 'The Sawmill', blurb: 'A sawmill in the forest, taken by the Vhar.', x: -2048, z: 824, yaw: -2.915, r: 62, power: 97,
+    id: 'felling', node: 'shore.0' as NodeId, name: 'The Sawmill', blurb: 'A sawmill in the forest, taken by the Vhar.', x: 180, z: -790, yaw: -1.8, r: 62, power: 97,
     clears: [[0, 0, 34], [-29, 14, 25], [31, 8, 25], [0, -33, 27], [2, 40, 21], [-37, -15, 20], [36, -19, 20]],
     things: [
       ['campfire', 0, 0], ['log_pile', -14, 5, 0.1, 1.4], ['log_pile', -14, 9.5, 0, 1.4], ['log_pile', -19.5, 7.5, 0.05, 1.4], ['log_pile', 15, 10, 1.5, 1.4], ['log_pile', 19.5, 10.5, 1.55, 1.4], ['log_pile', 27, 4, 1.4, 1.4], ['log_pile', -33, 21, 0.7, 1.4], ['log_pile', 30, 24, -0.6, 1.4],
@@ -44,7 +44,7 @@ export const HAUNTS: readonly Haunt[] = [
     ],
   },
   {
-    id: 'scratchings', node: 'shore.0' as NodeId, name: 'The Iron Diggings', blurb: 'The Vhar are digging for iron here.', x: -1872, z: 600, yaw: -1.19, r: 56, power: 98,
+    id: 'scratchings', node: 'shore.0' as NodeId, name: 'The Iron Diggings', blurb: 'The Vhar are digging for iron here.', x: -120, z: -1290, yaw: -0.2, r: 56, power: 98,
     clears: [[0, 0, 30], [-26, -12, 22], [27, -10, 22], [3, -34, 22], [-4, 32, 20], [24, 22, 17]],
     things: [
       ['host_pit', 0, -6, 0, 1.3], ['host_crane', -9, -14, 0.5], ['host_slag', -20, -4, 0.3, 1.4], ['host_slag', 22, -14, 1, 1.5], ['host_slag', 14, 12, 0.6, 1.2], ['host_slag', -28, -20, 2, 1.5], ['ore_cart', 8, 4, 0.9], ['ore_cart', -12, 10, 2.2], ['ore_cart', 26, 2, 0.2],
@@ -60,7 +60,7 @@ export const HAUNTS: readonly Haunt[] = [
     ],
   },
   {
-    id: 'graves', node: 'shore.0' as NodeId, name: 'The Old Burial Ground', blurb: 'The dead are rising here.', x: -2176, z: 296, yaw: 0.257, r: 56, power: 97,
+    id: 'graves', node: 'shore.0' as NodeId, name: 'The Old Burial Ground', blurb: 'The dead are rising here.', x: -680, z: -970, yaw: 1.38, r: 56, power: 97,
     clears: [[0, 0, 30], [-24, 10, 22], [26, 6, 23], [-6, -28, 23], [20, -24, 20], [4, 30, 18]],
     things: [
       ...([[-8, 12], [-4, 12.4], [0, 12], [4, 12.5], [8, 12], [-9, 5], [-4.5, 5.3], [5, 5], [9.5, 5.4], [-24, 14], [-20, 14.4], [-28, 13.6], [-26, 7], [-22, 7.2], [24, 10], [28, 10.3], [32, 9.6], [26, 3], [30, 3.4], [-10, -20], [-5.5, -20.4], [-1, -20], [18, -18], [22, -18.4], [-12, -27], [24, -25]] as const).map(([r, a], i) => ['gravestone', r, a, ((i * 37) % 9) * 0.06 - 0.24, 0.9 + ((i * 13) % 5) * 0.08] as const),
@@ -75,7 +75,7 @@ export const HAUNTS: readonly Haunt[] = [
     ],
   },
   {
-    id: 'kennels', node: 'shore.0' as NodeId, name: 'The Kennels', blurb: 'The Vhar breed war hounds here.', x: -2096, z: 968, yaw: 3.086, r: 54, power: 100,
+    id: 'kennels', node: 'shore.0' as NodeId, name: 'The Kennels', blurb: 'The Vhar breed war hounds here.', x: 330, z: -600, yaw: -2.05, r: 54, power: 100,
     clears: [[0, 0, 29], [-26, 6, 22], [26, 2, 22], [0, -30, 22], [-20, -22, 19], [22, -22, 18], [0, 30, 18]],
     things: [
       ['host_cage', -20, 2, 0.4], ['host_cage', -26, 9, 1.1], ['host_cage', 21, 4, -0.5], ['host_cage', 27, -4, -1.2], ['host_cage', -14, -18, 0.3], ['host_cage', 16, -20, -0.4], ['bone_pile', 0, 4, 0.2, 1.4], ['bone_pile', -10, 14, 0.9], ['bone_pile', 12, 10, 2], ['host_pots', -4, -8], ['campfire', 3, -14],
@@ -91,7 +91,7 @@ export const HAUNTS: readonly Haunt[] = [
   },
   // ── On the plains: for whoever wears something he has made himself ──
   {
-    id: 'rows', node: 'shore.0' as NodeId, name: 'The Flax Fields', blurb: 'Vhar workers are stripping the flax.', x: -1448, z: 212, yaw: -1.17, r: 58, power: 103,
+    id: 'rows', node: 'shore.0' as NodeId, name: 'The Flax Fields', blurb: 'Vhar workers are stripping the flax.', x: 370, z: -1300, yaw: -0.94, r: 58, power: 103,
     clears: [[0, 0, 32], [-28, 8, 24], [28, 6, 24], [0, -32, 24], [0, 34, 20], [-30, -22, 18], [30, -22, 18]],
     things: [
       ...([[-24, 16], [-12, 17], [0, 16], [12, 17], [24, 16], [-26, 2], [-13, 1], [13, 2], [26, 1], [-24, -13], [24, -12]] as const).map(([r, a], i) => ['host_rack', r, a, (i % 3) * 0.12 - 0.1, 1] as const),
@@ -106,7 +106,7 @@ export const HAUNTS: readonly Haunt[] = [
     ],
   },
   {
-    id: 'droves', node: 'shore.0' as NodeId, name: 'The Drovers\' Camp', blurb: 'The Vhar gather stolen herds here.', x: -1544, z: 468, yaw: -1.5, r: 54, power: 102,
+    id: 'droves', node: 'shore.0' as NodeId, name: 'The Drovers\' Camp', blurb: 'The Vhar gather stolen herds here.', x: 220, z: -180, yaw: -2.6, r: 54, power: 102,
     clears: [[0, 0, 30], [-26, 4, 22], [27, -4, 22], [0, -30, 22], [2, 30, 18]],
     things: [
       ['vhar_fence', -10, 12, 0.1], ['vhar_fence', -3, 13, 0], ['vhar_fence', 4, 12.6, -0.1], ['vhar_fence', -14, 6, 1.4], ['vhar_fence', 9, 6, 1.7], ['vhar_fence', -10, -2, 0.1], ['vhar_fence', 4, -2.4, -0.1], ['bone_pile', 20, 6, 0.4], ['vhar_hide', 26, -8, -0.7], ['vhar_hide', 30, 0, -1.2], ['vhar_hide', -28, -8, 0.8], ['host_pots', 14, -12],
@@ -121,7 +121,7 @@ export const HAUNTS: readonly Haunt[] = [
     ],
   },
   {
-    id: 'picked', node: 'shore.0' as NodeId, name: 'The Old Battlefield', blurb: 'Ghouls and fallen soldiers haunt this field.', x: -1048, z: 852, yaw: -1.8, r: 60, power: 107,
+    id: 'picked', node: 'shore.0' as NodeId, name: 'The Old Battlefield', blurb: 'Ghouls and fallen soldiers haunt this field.', x: 1050, z: -730, yaw: -1.69, r: 60, power: 107,
     clears: [[0, 0, 34], [-30, 10, 25], [30, 8, 25], [0, -34, 25], [0, 36, 20], [-32, -20, 19], [32, -20, 19]],
     things: [
       ['host_palisade_burnt', -12, 26, 0.2], ['host_palisade_burnt', 14, 27, -0.3], ['host_tent_burnt', -26, 8, 0.8], ['host_tent_burnt', 25, 10, -0.6], ['host_tent_burnt', 10, -10, 0.2], ['host_engine_burnt', -8, -6, 0.9], ['host_engine_burnt', 32, -14, -1], ['host_tower_burnt', -30, -20, 0.5, 0.9],
