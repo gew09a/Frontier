@@ -136,7 +136,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   sky.scale.setScalar(3.5);
   const sunk = createSunk(), over = [sky, air.object, puffs.mesh];
   object.add(terrain.object, ways.object, foliage.object, water.object, hills.object, batch.mesh, puffs.mesh, air.object, rain.mesh, sky, lights.group, sunk.object);
-  if (life) object.add(life.mesh); else { puffs.mesh.removeFromParent(); rain.mesh.removeFromParent(); }
+  if (life) object.add(life.mesh, life.herd); else { puffs.mesh.removeFromParent(); rain.mesh.removeFromParent(); }
 
   const eye = new THREE.Vector3(), mood: EnvironmentView['mood'] = { sky: new THREE.Color('#8a969a'), fog: new THREE.Color('#8f9893'), fogNear: 26, fogFar: 330, exposure: 1 };
   const weather = createValeMood(sky, lights, mood, water.sky);

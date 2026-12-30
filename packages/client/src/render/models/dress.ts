@@ -140,6 +140,8 @@ export function dressStats(): { here: number; worn: number; coming: number; byte
   return { here: made.size, worn, coming: asks.size + coming.size, bytes };
 }
 
+/** `keeps`: whatever is lighter than that (0..1, linear light) keeps its own colour under a tint: horns, teeth, claws. `shade`: how light the rest is, 1 as painted. */
+export interface Coat { readonly keeps?: number; readonly shade?: number }
 /** What somebody picks is rubbed into old cloth: so much of its strength goes. What was delivered in a colour stays as it is. */
 const FADED: Readonly<Record<string, number>> = { cloth: 0.34, 'second color: trim': 0.42, leather: 0.15, metal: 0.25, hair: 0.12 };
 const CHANNELS: readonly MaskChannel[] = ['R', 'G', 'B', 'A'], colour = new THREE.Color(), grey = new THREE.Color();
@@ -147,9 +149,10 @@ const CHANNELS: readonly MaskChannel[] = ['R', 'G', 'B', 'A'], colour = new THRE
  * Columns of a skin's sixteen numbers: what its first, second, third and fourth colour is multiplied with; behind the first, 1 if it glows instead.
  * `coats`: colours for some of the pieces only, see `wornOf`. The first sixteen are for all of it: a tint and how much of it, and a hue for whatever glows on it, 1 behind it if there is one.
  */
-export function paletteOf(d: Dressed, picked: Picked = {}, tint?: readonly [hex: string, k: number], light?: string, coats: readonly Picked[] = []): Float32Array {
+export function paletteOf(d: Dressed, picked: Picked = {}, tint?: readonly [hex: string, k: number], light?: string, coats: readonly Picked[] = [], whole: Coat = {}): Float32Array {
   const index = art()!, out = new Float32Array((PALETTE_ROWS + d.rows.length) * 16);
-  if (tint) { colour.set(tint[0]); out.set([colour.r, colour.g, colour.b, tint[1]]); }
+  // A tint of more than all of it bleaches, one below nothing darkens: the same as `shade`, said shorter.
+  if (tint) { const k = tint[1]; colour.set(tint[0]); out.set([colour.r, colour.g, colour.b, k < 0 ? 1 : Math.min(1, k)]); out.set([whole.keeps ?? 0, whole.shade ?? (k > 1 ? k : k < 0 ? -k : 1)], 8); }
   if (light) { colour.set(light); const most = Math.max(colour.r, colour.g, colour.b, 0.01); out.set([colour.r / most, colour.g / most, colour.b / most, 1], 4); }
   d.rows.forEach(({ skin, coat }, i) => {
     const own = coat > 0 ? { ...picked, ...coats[coat - 1] } : picked, s = index.skins[skin]!, o = (PALETTE_ROWS + i) * 16, plain = colour.setRGB(s.neutral, s.neutral, s.neutral, THREE.SRGBColorSpace).r;

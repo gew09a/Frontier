@@ -56,11 +56,11 @@ vec4 painted() {
   else {
     c *= mix( vec3( 1.0 ), first.rgb, dye.r ) * mix( vec3( 1.0 ), kept( vPage.y, 1 ).rgb, dye.g ) * mix( vec3( 1.0 ), kept( vPage.y, 2 ).rgb, dye.b ) * mix( vec3( 1.0 ), kept( vPage.y, 3 ).rgb, dye.a );
   }
-  // A tint moves the hue and leaves every plane as light as it was against the next (characters/tint.ts does the same to our own). More than all of it, and it is bleached besides: 2.5 is two and a half times as light. Less than nothing, and all of it is tinted and darker: -0.4 leaves less than half of the light.
-  if ( whole.w != 0.0 ) {
-    const vec3 L = vec3( 0.2126, 0.7152, 0.0722 );
-    float l = dot( c, L ), t = max( 0.02, dot( whole.rgb, L ) ), bend = clamp( 1.0 - 0.27 * log2( t / 0.16 ), 0.66, 1.22 );
-    c = mix( c, min( vec3( 1.0 ), whole.rgb / t * pow( max( l, 1e-4 ), bend ) ), ( whole.w < 0.0 ? 1.0 : min( 1.0, whole.w ) ) * ( 1.0 - own ) ) * mix( whole.w < 0.0 ? -whole.w : max( 1.0, whole.w ), 1.0, own );
+  // A tint moves the hue and leaves every plane as light as it was against the next (characters/tint.ts does the same to our own). What is light on a dark body is horn, tooth and claw, and keeps its own colour (coat.x: from which lightness on); the rest may also be paler or darker (coat.y).
+  if ( whole.w > 0.0 ) {
+    const vec3 L = vec3( 0.2126, 0.7152, 0.0722 ); vec4 coat = kept( vPage.z, 2 );
+    float l = dot( c, L ), t = max( 0.02, dot( whole.rgb, L ) ), bend = clamp( 1.0 - 0.27 * log2( t / 0.16 ), 0.66, 1.22 ), fur = ( 1.0 - own ) * ( coat.x > 0.0 ? 1.0 - smoothstep( coat.x, coat.x * 2.0, l ) : 1.0 );
+    c = mix( c, min( vec3( 1.0 ), whole.rgb / t * pow( max( l, 1e-4 ), bend ) ), min( 1.0, whole.w ) * fur ) * mix( 1.0, coat.y > 0.0 ? coat.y : 1.0, fur );
   }
   return vec4( c, own );
 }

@@ -5,15 +5,16 @@ import { createWorldMaterial } from '../../materials/index.ts';
 import { propGeometry } from '../kit/prop.ts';
 import { QuickBatch } from '../quickBatch.ts';
 import { COMPANY_SIZE, SPECIES, createCompany, type Species } from '../vale/company.ts';
+import { createHerd } from '../vale/herd.ts';
 import { MODELS } from '../vale/life.ts';
 
 /**
  * Rabbits, gulls, frogs: Briarvale's small animals (vale/company.ts), and what the big land answers when they ask who
  * lives here. For the eye only: the server knows nothing of them. A few dozen bodies at the most, one draw call.
  */
-export interface Smalls { readonly mesh: THREE.BatchedMesh; update(dt: number, time: number, x: number, z: number): void; dispose(): void }
+export interface Smalls { /** All of them, at the origin of the scene. */ readonly object: THREE.Group; update(dt: number, time: number, x: number, z: number): void; dispose(): void }
 
-const FIELD: readonly Species[] = ['rabbit', 'sparrow', 'crow', 'deer'], WOOD: readonly Species[] = ['squirrel', 'jay', 'deer', 'rabbit'], WET: readonly Species[] = ['frog', 'crow', 'jay'], SHORE: readonly Species[] = ['gull'], COLD: readonly Species[] = ['rabbit', 'crow', 'deer'], DRY: readonly Species[] = ['sparrow', 'rabbit', 'crow', 'deer'], BARE: readonly Species[] = ['crow'], GREEN: readonly Species[] = ['cow', 'goose', 'hen'], FARM: readonly Species[] = ['hen', 'goose', 'sparrow'], TOWN: readonly Species[] = ['pigeon', 'hen', 'sparrow'], NONE: readonly Species[] = [];
+const FIELD: readonly Species[] = ['rabbit', 'sparrow', 'crow', 'deer'], WOOD: readonly Species[] = ['squirrel', 'jay', 'deer', 'rabbit', 'fox'], WET: readonly Species[] = ['frog', 'crow', 'jay'], SHORE: readonly Species[] = ['gull'], COLD: readonly Species[] = ['rabbit', 'crow', 'deer'], DRY: readonly Species[] = ['sparrow', 'rabbit', 'crow', 'deer'], BARE: readonly Species[] = ['crow'], GREEN: readonly Species[] = ['cow', 'sheep', 'goose', 'goat', 'hen'], FARM: readonly Species[] = ['hen', 'pig', 'goose', 'goat', 'sparrow'], TOWN: readonly Species[] = ['pigeon', 'hen', 'sparrow'], NONE: readonly Species[] = [];
 /** The likeliest first. On lava, ice and stormy rock nothing small dares to be. */
 const LIVES: Readonly<Record<BiomeId, readonly Species[]>> = {
   meadow: FIELD, downs: FIELD, broadleaf: WOOD, oldgrowth: WOOD, marsh: WET, mangrove: WET, beach: SHORE, seacliff: SHORE, heath: FIELD,
@@ -36,7 +37,7 @@ if ( aFx.z > 1.5 ) {
 const STEEP = 0.7, TREE = 0.5;
 
 export function createSmalls(land: Pick<Land, 'height' | 'biome' | 'road' | 'water'>, trees: (cx: number, cz: number) => readonly ScatterProp[], free: (x: number, z: number, r: number) => boolean): Smalls {
-  const names = [...new Set(Object.values(SPECIES).flatMap((k) => [k.still, k.low, k.moving]))] as (keyof typeof MODELS)[], geos = names.map((n) => propGeometry(MODELS[n]())), ids: Record<string, number> = {};
+  const names = [...new Set(Object.values(SPECIES).flatMap((k) => (k.made ? [] : [k.still, k.low, k.moving])))] as (keyof typeof MODELS)[], geos = names.map((n) => propGeometry(MODELS[n]())), ids: Record<string, number> = {};
   const mat = createWorldMaterial({ key: 'smalls', patch: (s) => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `${LIMBS}\n#include <project_vertex>`); } });
   const mesh = new QuickBatch(COMPANY_SIZE, geos.reduce((n, g) => n + g.getAttribute('position').count, 0), geos.reduce((n, g) => n + g.index!.count, 0), mat);
   // A shadow material of its own: the one three.js lends to everybody is the people's, and would be made ready for the other kind twice in every frame.
@@ -49,7 +50,8 @@ export function createSmalls(land: Pick<Land, 'height' | 'biome' | 'road' | 'wat
     const h = (hubs ??= BOOKS.flatMap((b) => [...(planOf(b.id)?.places.values() ?? [])].flatMap((p) => (p.hub ? [p.hub] : [])))).find((o) => (o.square.x - x) ** 2 + (o.square.z - z) ** 2 < o.r * o.r); if (!h) return null;
     const t = h.town && h.town.stage <= 4 && townIsLaid(h) ? townOf(h) : null; return !t ? TOWN : t.market && withinRim(t.market.rim, x, z) ? GREEN : FARM;
   };
-  const company = createCompany(mesh, ids, {
+  const herd = createHerd(mesh), object = new THREE.Group(); object.name = 'small things'; object.add(mesh, herd.object);
+  const company = createCompany(herd, ids, {
     height: land.height,
     who: (x, z) => (land.water(x, z) !== null ? NONE : among(x, z) ?? LIVES[land.biome(x, z)]),
     clear(x, z, r) {
@@ -58,5 +60,5 @@ export function createSmalls(land: Pick<Land, 'height' | 'biome' | 'road' | 'wat
       return trees(Math.floor(x / 64), Math.floor(z / 64)).every((t) => (t.x - x) ** 2 + (t.z - z) ** 2 > (t.r + r + TREE) ** 2);
     },
   });
-  return { mesh, update: (dt, time, x, z) => { company.update(dt, time, x, z); }, dispose() { mesh.dispose(); mat.dispose(); } };
+  return { object, update: (dt, time, x, z) => { company.update(dt, time, x, z); herd.update(dt); }, dispose() { herd.dispose(); mesh.dispose(); mat.dispose(); } };
 }

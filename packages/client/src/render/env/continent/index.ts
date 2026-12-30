@@ -128,7 +128,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   if (giants) above.add(giants.object);
   if (surveyor) surveyor.onLaid = () => built.complete();
   const smalls = createSmalls(land, trees, built.free);
-  if (!PLAIN) above.add(smalls.mesh);
+  if (!PLAIN) above.add(smalls.object);
   // One of everything that may only turn up later, never drawn: whoever gets the shaders ready finds it here, and nobody waits for a shader at the first river.
   const samples = new THREE.Group(), speck = new THREE.BufferGeometry();
   speck.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); samples.visible = false; samples.name = 'samples';
@@ -189,7 +189,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       const up = eye.y - land.height(eye.x, eye.z), low = PLAIN ? 0 : 1 - Math.min(1, Math.max(0, (up - 26) / 22)); air.mood.viewHigh = up;
       if (low > 0) { patch.update(eye.x, eye.z); feet?.update(eye.x, eye.z); wear?.update(eye.x, eye.z); }
       // From a griffon nobody sees a rabbit.
-      smalls.mesh.visible = low > 0;
+      smalls.object.visible = low > 0;
       if (low > 0) smalls.update(dt, timeSec, focus.x, focus.z);
       probe.after?.('animals');
       if (!PLAIN) cover.update(eye.x, eye.z, low * fine.cover, fine.green, camera ?? null, fine.edge);
