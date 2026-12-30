@@ -78,6 +78,8 @@ describe('what somebody has on', () => {
   it('lies flat under a hat that lets it, and falls over a cloak', () => {
     const { pieces: p } = index, more = { pieces: { ...p, long: piece({ kind: 'hair', forms: { hat: 'long.hat', cape: 'long.cape', both: 'long.both' } }), cap: piece({ kind: 'armor', hides: ['hair'], brim: 1.6, flat: true }), cloak: piece({ kind: 'armor', over: true }), ears: piece({ kind: 'head', region: 'ears' }), helmet: piece({ kind: 'armor', hides: ['ears'] }) } } as unknown as ArtIndex, of = (...w: string[]) => shownOf(more, w)[0];
     expect(of('long', 'cap')).toEqual({ at: 0, id: 'long.hat', below: Infinity }); expect(of('long', 'cloak')).toEqual({ at: 0, id: 'long.cape', below: Infinity }); expect(of('long', 'cloak', 'cap')).toEqual({ at: 0, id: 'long.both', below: Infinity });
+    // A headband made to sit over hair closes in on a bald head.
+    const band = { pieces: { ...more.pieces, band: piece({ kind: 'armor', forms: { bald: 'band.bald' } }) } } as unknown as ArtIndex; expect(shownOf(band, ['long', 'band']).map((x) => x.id)).toEqual(['long', 'band']); expect(shownOf(band, ['torso', 'band']).map((x) => x.id)).toEqual(['torso', 'band.bald']);
     // Hair that cannot is cut off, and a hat that hides it hides it.
     expect(of('hair', 'cap')).toEqual({ at: 0, id: 'hair', below: 1.6 }); expect(of('long', 'hood')!.id).toBe('hood'); expect(of('long')!.id).toBe('long'); expect(shownOf(more, ['ears', 'helmet']).map((x) => x.id)).toEqual(['helmet']);
   });
