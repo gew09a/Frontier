@@ -70,15 +70,12 @@ for z,v in sorted(Z.items(),key=lambda q:q[1][0]):
     p(f"\n### {z} ({pw(v[0])})\n- **Seat:** {v[1]}, {v[2]}. **Towns:** {', '.join(t[0] for t in v[10])}.\n- **Gives:** {v[7]}. **Lives on:** {v[8]}\n- **Defense:** {v[9]}\n- **Ways out:** "+'; '.join(f"{l[2]} ({l[3]}) to {other(l,z)}" for l in near[z])+'.')
 p("""
 ## Behind the lines
-This is to be encouraged: good loot and resources, freely given, because it makes for good stories.
-- **The pay is in the place.** Everything behind the front drops what its own zone drops, whoever takes it. A weak group that gets a chest out of a zone far ahead of it keeps what is in it, and may wear it.
-- **More the deeper it is.** The farther from the nearest ground of ours, the better the chests, stores and officers pay.
-- **Targets everywhere, each worth a trip:** supply wagons, barges, depots, pay chests, officers on the road, prisoners, siege yards, signal towers. Few guards in the rear, because the soldiers are at the front.
-- **It counts in the war.** A burnt depot or a lost wagon train weakens the zone it was meant for, for hours. Freed prisoners fight for us.
-- **Ways in beside the gates:** a bad path over the ridge, a cave through it, a landing beach at night. They are not on the map until somebody finds them. Fine for five people, useless for an army.
-- **Somewhere to stay:** the camp players can already set up works behind the lines too, with its fire and bench. The enemy looks for it after a while.
-- **Getting home is half of it.** What goes into the bag is safe. Heavy things (crates, wagons, siege parts, prisoners) are worth the most and have to be brought back to ground of ours, and the enemy knows they are gone.
-- **Everybody hears of it.** A big raid goes into the war news with the names of those who did it.
+Allowed, not arranged. There is no raid system, and nothing is made easier or harder for whoever goes there.
+- **Nothing stands in the way.** No warning that turns people back, no level needed to enter, fight, open a chest or wear what was in it.
+- **The world there is simply real.** Wagons, depots, camps and officers exist because the enemy needs them, and are guarded as well as the enemy would guard them. No bonus for being far from home, no thinner guards.
+- **What is there can be taken and kept,** and it is what that zone gives everybody.
+- **What players can do at home they can do there:** set up a camp, craft, gather, fall and get up at their own fire.
+- **What they break is broken.** A wagon train that does not arrive is missing where it was going, by the same supply rule as everywhere.
 
 ## What this asks of the game
 - **The enemy reacts to where players are,** not to where a story says they should be. Each command sends its reserves to whatever is under attack, and tries to take back what was lost.
