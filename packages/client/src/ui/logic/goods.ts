@@ -23,8 +23,8 @@ export function useRefusal(d: GoodDef, me: Eater): string | null {
   if (d.kind === 'rare') return 'A mark is made of it, at any bench';
   if (!d.effect) return 'Nobody eats that. Merchants pay for it';
   if (me.level < d.minLevel) return `${d.name} is for level ${d.minLevel} and up`;
-  if (d.kind === 'camp') return me.combat ? 'Not with that on your heels' : null;
-  if (d.kind === 'horse') return me.combat && !me.riding ? 'Not with that on your heels' : null;
+  if (d.kind === 'camp') return me.combat ? 'You can\'t do that in combat' : null;
+  if (d.kind === 'horse') return me.combat && !me.riding ? 'You can\'t do that in combat' : null;
   if (d.kind === 'food' && me.combat) return 'You cannot eat in a fight';
   if (me.wait > 0) return d.kind === 'food' ? 'You are still chewing' : `Another draught in ${Math.ceil(me.wait / 1000)} sec`;
   if (!me.hurt && d.effect.t !== 'aura') return 'You are not hurt';

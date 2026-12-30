@@ -57,7 +57,7 @@ function takeOn(zone: Zone, p: PlayerEntity, talents: Talents): void {
 /** The player has confirmed a preview. The whole set comes at once and is judged as a whole. */
 export function learnTalents(zone: Zone, p: PlayerEntity, talents: Talents): void {
   if (p.state === 'dead') return;
-  if (p.self.combat || p.casting) return refuse(p, 'Not in the middle of a fight.');
+  if (p.self.combat || p.casting) return refuse(p, 'You can\'t do that in combat.');
   if (!onlyAdds(p.talents, talents)) return refuse(p, 'What is learned is learned. A trainer can help you forget.');
   if (buildProblem(p.classId, schoolingOf(p), talents)) return refuse(p, 'That does not add up.');
   if (pointsSpent(talents) === pointsSpent(p.talents)) return;
@@ -70,7 +70,7 @@ export function learnTalents(zone: Zone, p: PlayerEntity, talents: Talents): voi
 export function respec(zone: Zone, p: PlayerEntity): void {
   // Over there nobody has a trainer: whoever changes his mind by the fire has changed it.
   if (AT_HOME && (p.trainerOpen === null || p.state === 'dead' || personInReach(zone, p, p.trainerOpen)?.person?.trainer !== p.classId)) return refuse(p, 'Speak with your trainer first.');
-  if (p.self.combat) return refuse(p, 'Not in the middle of a fight.');
+  if (p.self.combat) return refuse(p, 'You can\'t do that in combat.');
   if (pointsSpent(p.talents) === 0) return refuse(p, 'There is nothing to forget.');
   const cost = respecCost(schoolingOf(p));
   if (p.inv.coins < cost) return refuse(p, `Forgetting costs ${coinText(cost)}.`);

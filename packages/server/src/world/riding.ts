@@ -49,7 +49,7 @@ const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'no
 /** Why not here, or not now. */
 function whyNot(zone: Zone, p: PlayerEntity): string | null {
   if (!HORSES) return 'There are no horses here.';
-  if (p.self.combat) return 'Not with that on your heels.';
+  if (p.self.combat) return 'You can\'t do that in combat.';
   if (p.carrying !== null) return 'Your hands are full.';
   if (zone.dungeon || isUnder(p.move.x)) return 'It takes one look down there, and no.';
   if (p.move.mode !== ON_FOOT) return 'It can swim. It would rather not.';

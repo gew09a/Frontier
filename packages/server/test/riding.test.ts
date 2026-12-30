@@ -47,7 +47,7 @@ describe.runIf(HORSES)('horses', () => {
   });
   it('are not climbed by somebody who walks off, who is in a fight, or who is not ten', () => {
     const { a, s } = field(); call(s); a.run(600); s.input.mx = 1; a.run(300); s.halt(); a.run(2000); expect(s.p.mount).toBeNull();
-    hit(a, s, 0.02); a.run(100); expect(s.p.self.combat).toBe(true); call(s); a.run(2000); expect(s.p.mount).toBeNull(); expect(said(s).at(-1)).toContain('heels');
+    hit(a, s, 0.02); a.run(100); expect(s.p.self.combat).toBe(true); call(s); a.run(2000); expect(s.p.mount).toBeNull(); expect(said(s).at(-1)).toContain('in combat');
     const young = field([], 9); call(young.s); young.a.run(2000); expect(young.s.p.mount).toBeNull();
     // A blow in between.
     const b = field(); call(b.s); b.a.run(700); hit(b.a, b.s, 0.02); b.a.run(2000); expect(b.s.p.mount).toBeNull();

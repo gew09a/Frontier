@@ -72,7 +72,7 @@ export function craftAction(zone: Zone, p: PlayerEntity, msg: Msg, at: number): 
   }
   const place = atWork(zone, p, msg.npc);
   if (!place) return refuse(p, `Step up to ${TRADES[trade].place} for that.${TRADES[trade].where ? ` There is one in ${TRADES[trade].where}.` : ''}`);
-  if (p.engaged) return refuse(p, 'Not with that on your heels.');
+  if (p.engaged) return refuse(p, 'You can\'t do that in combat.');
   if (p.casting) return;
   const no = against(p, msg, trade, place.craft?.station?.plain);
   if (no) return refuse(p, no);

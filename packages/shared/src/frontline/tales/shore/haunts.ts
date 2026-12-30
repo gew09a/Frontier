@@ -41,7 +41,7 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   quest(THRESHOLD, 'followers', {
     aside: true, name: 'Predators Near Camp', giver: 'shore:kit', after: ['muster'], open: ALWAYS, deeds: 50, goods: { potion: 2, [HIDE]: 4 },
-    text: 'Wolves and other predators have followed us to the camp, and they\'re after the horses. I\'ve already lost sleep over it, and soon I\'ll lose a horse.\n\nKill eight of them.',
+    text: 'Wolves and other predators have followed us to the camp, and they\'re after the horses. They have already killed one of them.\n\nKill eight of the predators.',
     wait: 'Wolves roam the forest. Lynxes and wild dogs hunt along the shore.',
     done: 'The horses are calmer already. Keep the hides.',
     goals: [{ t: 'kill', enemies: foe('wild_trunk_wolf', 'wild_wrack_hound', 'wild_gull_cat', 'wild_low_wolf', 'wild_bark_bear', 'wild_reed_cat'), count: 8, label: 'Predators near the camp', area: ROUND }],

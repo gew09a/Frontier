@@ -33,7 +33,7 @@ export function createTalentWindow(ui: Ui): Part {
   const button = (cls2: string, text: string, act: () => void) => { const b = h('button', `btn ${cls2}`, foot, { type: 'button', text }); keepFocusOut(b); b.addEventListener('click', act); return b; };
   const forget = button('btn--plain tal__forget', '', () => { if (!asking) { asking = true; dirty = true; return; } asking = false; intents.respec(); });
   const undo = button('btn--plain', 'Undo', () => { if (asking) asking = false; else draft = learned; dirty = true; });
-  const learn = button('btn--learn', 'Learn', () => { if (state.self?.combat) { ui.g.bus.emit({ e: 'local:notice', text: 'Not in the middle of a fight', kind: 'error' }); return; } intents.learnTalents(draft); });
+  const learn = button('btn--learn', 'Learn', () => { if (state.self?.combat) { ui.g.bus.emit({ e: 'local:notice', text: 'You can\'t do that in combat', kind: 'error' }); return; } intents.learnTalents(draft); });
   const forgetShown = shownOf(forget), undoShown = shownOf(undo), learnShown = shownOf(learn);
   const cost = coinRow(foot), costShown = shownOf(cost.el);
 
