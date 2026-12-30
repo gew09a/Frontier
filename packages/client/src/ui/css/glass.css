@@ -92,3 +92,17 @@
 .hud .figure { border: 1px solid var(--line); border-radius: 10px; background: radial-gradient(ellipse at 50% 40%, #3a4349, #12171b 78%); }
 .hud .doll__mid { border: 1px solid var(--line); border-radius: 10px; box-shadow: none; background: radial-gradient(ellipse at 50% 38%, #39434a, #10151a 80%); }
 .hud .craft__best { color: #10210f; background: #8fcf8a; border-radius: 4px; font-weight: 600; }
+
+/* ── Before the game: the way in, and one's characters (game/account/account.css) ── */
+.hud .acct__logo, .hud .stage__name { color: #f4f1ea; font-weight: 700; letter-spacing: -.03em; text-shadow: 0 2px 14px rgb(0 0 0 / .65), 0 1px 2px rgb(0 0 0 / .7); } .hud .stage__what { text-shadow: 0 1px 3px #000; font-weight: 500; }
+.hud .field__box { height: 42px; background: rgb(0 0 0 / .34); border: 1px solid var(--line-2); border-radius: 8px; box-shadow: none; overflow: hidden; } .hud .field__box:has(.field__input:focus) { outline: 2px solid var(--accent); outline-offset: -1px; }
+.hud .field__input { font-weight: 500; font-size: 16px; } .hud .field__input:autofill { box-shadow: inset 0 0 0 40px #1a2025; -webkit-text-fill-color: var(--bone); }
+.hud .field.is-bad .field__box { border-color: #c9523f; } .hud .field.is-bad .field__note { color: #ef8d76; } .hud .field__label { font-weight: 500; color: var(--bone-dim); font-size: 13.5px; }
+.hud .link { font-weight: 600; text-decoration-thickness: 1px; } .hud .link:hover { color: var(--accent); }
+.hud .line { font-weight: 500; background: var(--glass-2); border: 1px solid var(--line-2); border-radius: 8px; } .hud .line--bad { background: rgb(150 48 36 / .55); border-color: rgb(220 90 68 / .6); }
+.hud :is(.roster .pick, .class-card) { border: 1px solid transparent; border-radius: 9px; background: var(--glass-2); } .hud :is(.roster .pick, .class-card):hover { background: var(--glass-3); }
+.hud :is(.roster .pick, .class-card):has(input:checked) { background: rgb(216 180 106 / .17); border-color: rgb(216 180 106 / .6); transform: none; }
+.hud .pick:has(input:checked) :is(.pick__what, .pick__when), .hud .class-card:has(input:checked) :is(.class-card__role, .class-card__blurb) { color: var(--bone-dim); } .hud .pick__name, .hud .class-card__name { font-size: 16px; font-weight: 600; }
+.hud .acct button:focus-visible, .hud .acct input:focus-visible, .hud .pick:has(input:focus-visible), .hud .class-card:has(input:focus-visible) { outline: 2px solid var(--accent); }
+.hud .stage__bar { border: 0; border-radius: 6px; height: 6px; background: rgb(0 0 0 / .5); } .hud .stage__fill { background: var(--accent); }
+.hud .btn--small { padding: 4px 10px; border-bottom-width: 0; }
