@@ -1,15 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ART_VERSION, type ArtIndex, type Piece } from '../src/render/models/format.ts';
 import { gripOf, handsOf } from '../src/render/models/hands.ts';
+import { armFor, cloakFor, clothFor } from '../src/render/models/cast/wardrobe.ts';
 import type { Motion } from '../src/render/models/motion.ts';
+import { STYLES } from '@frontier/shared';
 
 const REGIONS = ['torso', 'neck', 'upper_arms', 'forearms', 'hands', 'hips', 'thighs', 'shins', 'feet', 'face'], SLOTS = ['chest', 'shoulders', 'wrists', 'waist', 'legs', 'feet'];
 const piece = (p: Partial<Piece>): Piece => ({ kind: 'armor', skeleton: 'human', file: 'x.pack', levels: [], hides: [], ...p });
-/** A delivery of names only: two bodies, five suits, a cloak, a few weapons. */
+/** A delivery of names only: two bodies, six suits, two cloaks, a few weapons. */
 const pieces: Record<string, Piece> = Object.fromEntries([
   ...['human_m', 'human_f'].flatMap((b) => REGIONS.map((r) => [`${b}_${r}`, piece({ kind: r === 'face' ? 'head' : 'body', region: r })])), ...['human_m_hair_waves', 'human_m_beard_full', 'human_f_hair_bun'].map((h) => [h, piece({ kind: 'hair' })]),
-  ...['town_guard', 'ashen_cloth', 'ranger_leather', 'scale_mail', 'villager'].flatMap((s) => SLOTS.flatMap((x) => [[`${s}_${x}`, piece({ slot: x })], [`${s}_${x}_human_f`, piece({ slot: x })]])), ...['town_guard_hands', 'town_guard_head', 'town_guard_hands_human_f', 'town_guard_head_human_f', 'villager_head', 'bag_pouch_waist'].map((x) => [x, piece({})]), ['cape_royal_back', piece({ slot: 'back', without: ['villager_shoulders'] })],
-  ...Object.entries({ worn_sword: 'sword', iron_greatsword: 'greatsword', worn_staff: 'staff', ranger_bow: 'bow', worn_shield: 'shield', billhook: 'polearm', sword_cleaver: 'sword' }).map(([k, w]) => [k, piece({ kind: 'weapon', weapon: w })]), ['blood_levy', piece({ kind: 'enemy', moves: 'human', holds: { grip_r: 'billhook' } })], ['blood_archer', piece({ kind: 'enemy' })], ['tithe_captain', piece({ kind: 'enemy' })],
+  ...['town_guard', 'ashen_cloth', 'ranger_leather', 'scale_mail', 'villager', 'ironclad'].flatMap((s) => SLOTS.flatMap((x) => [[`${s}_${x}`, piece({ slot: x })], [`${s}_${x}_human_f`, piece({ slot: x })]])), ...['town_guard_hands', 'town_guard_head', 'town_guard_hands_human_f', 'town_guard_head_human_f', 'villager_head', 'bag_pouch_waist'].map((x) => [x, piece({})]), ['cape_royal_back', piece({ slot: 'back', without: ['villager_shoulders'] })], ...['cape_wolf_back', 'quiver_leather_back', 'cape_ranger_back'].flatMap((x) => [[x, piece({ slot: 'back' })], [`${x}_human_f`, piece({ slot: 'back' })]]),
+  ...Object.entries({ worn_sword: 'sword', iron_greatsword: 'greatsword', worn_staff: 'staff', ranger_bow: 'bow', worn_shield: 'shield', billhook: 'polearm', sword_cleaver: 'sword', sword_arming: 'sword', shield_heater: 'shield' }).map(([k, w]) => [k, piece({ kind: 'weapon', weapon: w })]), ['blood_levy', piece({ kind: 'enemy', moves: 'human', holds: { grip_r: 'billhook' } })], ['blood_archer', piece({ kind: 'enemy' })], ['tithe_captain', piece({ kind: 'enemy' })],
 ]);
 async function cast(): Promise<typeof import('../src/render/models/cast/people.ts') & typeof import('../src/render/models/cast/players.ts') & typeof import('../src/render/models/cast/person.ts')> {
   vi.resetModules(); vi.stubGlobal('__ART__', '/assets/art/index.json'); vi.stubGlobal('fetch', async () => Response.json({ v: ART_VERSION, skeletons: {}, moves: {}, skins: {}, pieces } satisfies ArtIndex));
@@ -20,13 +22,20 @@ async function cast(): Promise<typeof import('../src/render/models/cast/people.t
 describe('people are put together out of words', () => {
   it('from what somebody has on, each piece in its own colour, and nothing that is not there', async () => {
     const { hero, personFor } = await cast(), r = hero('warrior', 5, { chest: 'chest/footman/iron', legs: 'legs/warforged/crimson', back: 'back/furred/wine', hands: 'hands/footman/iron', mainhand: 'mainhand/sword_plain/iron', offhand: 'offhand/shield_fine/steel' }), body = r.worn[0]!.startsWith('human_f') ? '_human_f' : '';
-    expect(r.worn).toEqual(expect.arrayContaining([`town_guard_chest${body}`, `scale_mail_legs${body}`, `town_guard_hands${body}`, `ranger_leather_shoulders${body}`, 'worn_sword', 'worn_shield'])); expect(r.worn.every((w) => pieces[w.split('@')[0]!])).toBe(true);
-    expect(r.coats![`town_guard_chest${body}`]!.cloth).not.toBe(r.coats![`scale_mail_legs${body}`]!.cloth);
-    // A cloak is a cape. Nothing over the shoulders: then there is an arm in the sleeve.
-    expect(r.worn.some((w) => w.endsWith('_upper_arms@shown'))).toBe(false); expect(hero('warrior', 5, { chest: 'chest/footman/iron' }).worn.some((w) => w.endsWith('_upper_arms@shown'))).toBe(true); expect(hero('mage', 5, null).worn.some((w) => w.endsWith('@shown'))).toBe(false);
+    expect(r.worn).toEqual(expect.arrayContaining([`town_guard_chest${body}`, `ironclad_legs${body}`, `town_guard_hands${body}`, `cape_wolf_back${body}`, 'sword_arming', 'shield_heater'])); expect(r.worn.every((w) => pieces[w.split('@')[0]!])).toBe(true);
+    expect(r.coats![`town_guard_chest${body}`]!.cloth).not.toBe(r.coats![`ironclad_legs${body}`]!.cloth); expect(r.coats!.sword_arming!.metal).toMatch(/^#9/);
+    // Arrows hang over a cloak. Nothing over the shoulders: then there is an arm in the sleeve.
+    expect(hero('ranger', 5, null).worn.some((w) => /^quiver_leather_back(_human_f)?@over$/.test(w))).toBe(true); expect(hero('warrior', 5, { chest: 'chest/footman/iron' }).worn.some((w) => w.endsWith('_upper_arms@shown'))).toBe(true); expect(hero('mage', 5, null).worn.some((w) => w.endsWith('@shown'))).toBe(false);
     // The same words are the same role, and a name decides who is under it.
     const who = { kind: 'player', def: 'mage', seed: 77, gear: null } as const; expect(personFor('mage', who)!.role).toBe(personFor('mage', { ...who })!.role);
     expect(new Set(Array.from({ length: 40 }, (_, i) => hero('ranger', i * 7919, null).worn[0]!.slice(0, 7))).size).toBe(2);
+  });
+  it('whatever an item looks like, there is something for it, and what is special looks like its family', () => {
+    for (const s of Object.values(STYLES)) {
+      if (['cloth', 'leather', 'mail'].includes(s.kind)) for (const slot of ['chest', 'head', 'hands']) expect(clothFor(s.id, slot), s.id).toMatch(/^[a-z_]+$/);
+      else if (s.kind === 'cloak') expect(cloakFor(s.id), s.id).toMatch(/^cape_/); else if (s.kind !== 'jewel') expect(armFor(s.id), s.id).toMatch(/^[a-z_]+(@grip_l)?$/);
+    }
+    expect(clothFor('cinderplate', 'chest')).toBe(clothFor('kingsguard', 'chest')); expect(clothFor('no_such_thing', 'chest')).toBeUndefined(); expect(armFor('jewel')).toBeNull(); expect(armFor('greataxe_winter')).toBe(armFor('greataxe_runed'));
   });
   it('a name decides which way somebody dresses, his hair, his skin and how tall he is, and it is the same tomorrow', async () => {
     const { personFor } = await cast(), npc = (name: string) => personFor('folk_farmer', { kind: 'npc', def: 'folk_farmer', name })!.role, names = Array.from({ length: 30 }, (_, i) => `Farmer ${i}`), all = names.map(npc);
@@ -48,7 +57,7 @@ describe('people are put together out of words', () => {
 describe('what is in the hands', () => {
   const clip = (secs: number, blow = 0): Motion => ({ secs, loop: false, speed: 0, blow, moved: [], swelled: [], at() {} }), all = new Map(Object.entries({ 'bow.draw': clip(0.9), 'bow.hold': clip(2), 'bow.release': clip(0.8, 0.03), 'staff.cast_start': clip(0.6), 'staff.cast_loop': clip(1.6), 'staff.cast_end': clip(1, 0.2), 'one_hand.swing_1': clip(1, 0.4), 'one_hand.bash': clip(1, 0.3), 'one_hand.shield_idle': clip(2), 'two_hand.swing_1': clip(1.4, 0.6) }));
   it('says how he holds it', () => {
-    expect([['sword'], ['sword', 'shield'], ['greatsword'], ['maul'], ['greathammer'], ['polearm'], ['bow'], ['wand', 'orb'], ['staff'], ['axe'], ['book'], ['mace', 'tool'], []].map((w) => gripOf(w))).toEqual(['one', 'shield', 'two', 'pole', 'pole', 'pole', 'bow', 'wand', 'staff', 'one', 'off', 'one', 'fists']);
+    expect([['sword'], ['sword', 'shield'], ['greatsword'], ['maul'], ['greathammer'], ['polearm'], ['bow'], ['wand', 'orb'], ['wand'], ['staff'], ['axe'], ['book'], ['mace', 'tool'], []].map((w) => gripOf(w))).toEqual(['one', 'shield', 'two', 'pole', 'pole', 'pole', 'bow', 'off', 'wand', 'staff', 'one', 'off', 'one', 'fists']);
   });
   it('and what he does with it: a shot is drawn first and then let go, a blow has the clip of its weapon, and for the rest he has none', () => {
     const bow = handsOf(all, 'bow'), shot = bow.acts.get('shoot')![0]!; expect(shot.secs).toBeCloseTo(1.7); expect(shot.blow).toBeCloseTo(0.93); expect(shot.top).toBe(0.9); expect(bow.acts.get('bash')).toBeUndefined(); expect(bow.casts.get('channel')!.start.secs).toBe(0.9);

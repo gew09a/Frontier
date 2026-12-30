@@ -12,9 +12,9 @@ export function gripOf(weapons: readonly string[]): Grip {
   if (weapons.some((w) => LONG.has(w))) return 'pole';
   if (weapons.includes('greatsword')) return 'two';
   if (weapons.includes('staff')) return 'staff';
-  if (weapons.includes('wand')) return 'wand';
   if (weapons.includes('shield')) return 'shield';
-  return weapons.some((w) => SHOWN.has(w)) ? 'off' : weapons.length ? 'one' : 'fists';
+  if (weapons.some((w) => SHOWN.has(w))) return 'off';
+  return weapons.includes('wand') ? 'wand' : weapons.length ? 'one' : 'fists';
 }
 
 /** What people do with their hands. Whatever is missing here is shown the way our own people do it (borrowed.ts). */
