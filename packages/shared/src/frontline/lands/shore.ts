@@ -28,7 +28,7 @@ export const SHORE: LandDef = land({
     { name: 'Highridge Mine', blurb: 'An iron mine below the eastern mountains.', ring: 3, good: 'iron', mark: 'north_stones', place: 'post', lord: 'urda' },
     { name: 'Eastbrook', blurb: 'A village by the river.', ring: 3, good: 'herbs', mark: 'cape_light', place: 'village', lord: 'lampwright' },
     { name: 'Eastgate', blurb: 'The fortress that guards the road east.', ring: 4, good: 'iron', mark: 'stone_chair', place: 'town', lord: 'maugrim' },
-    { name: 'Saltmouth', blurb: 'A port town at the mouth of the river.', ring: 1, good: 'salt', mark: 'needle_stack', place: 'post', lord: 'yrsa' },
+    { name: 'Saltmouth', blurb: 'A port town at the mouth of the river.', ring: 1, good: 'salt', mark: 'needle_stack', place: 'village', lord: 'yrsa' },
     { name: 'Southwood Camp', blurb: 'A Vhar logging camp in the southern woods.', ring: 2, good: 'hides', mark: 'tipped_vat', place: 'works', lord: 'murk' },
     { name: 'Vhar War Camp', blurb: 'The main camp of the Vhar army on the coast.', ring: 3, good: 'horn', mark: 'colossus_feet', place: 'warcamp', lord: 'harrak' },
     { name: 'Southford', blurb: 'A village in the southern valley.', ring: 3, good: 'grain', mark: 'letter_elm', place: 'village', lord: 'ilsk' },

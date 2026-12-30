@@ -19,6 +19,8 @@ SHORE = nd.distance_transform_edt(~SEA) * C
 cell = lambda x, z: (int(round((z - O) / C)), int(round((x - O) / C)))
 
 SIZE_OF = dict(threshold='camp', gullstair='post', redmeadow='village', bellows='works', underbough='works', longbridge='village', windgate='post', coldlantern='village', highseat='town', saltteeth='village', tanpits='works', drumfield='warcamp', stepfield='village', deafwater='post')
+# Where people live off the land: how far their fields reach, metres.
+FARMS = dict(redmeadow=560, longbridge=620, coldlantern=480, stepfield=520, saltteeth=340, highseat=460)
 # About where, which way the gate looks (0 south, 90 east), how the level ground is turned.
 ABOUT = dict(threshold=(-100, -900, 80, 0), gullstair=(-930, -1700, -40, 20), redmeadow=(450, -1700, -90, 0), bellows=(1400, -2350, -80, 60), underbough=(1750, 960, -70, 0), longbridge=(1450, -800, -80, 75), windgate=(2750, -760, 250, -30), coldlantern=(2100, 60, -60, 30), highseat=(2300, 640, -90, 0), saltteeth=(300, 900, 0, 80),
              tanpits=(1050, 1480, -30, -40), drumfield=(2000, 1650, -90, 15), stepfield=(1200, 2650, -80, -60), deafwater=(2300, -1500, 200, 0))

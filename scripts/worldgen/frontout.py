@@ -186,7 +186,7 @@ def write(m, say):
     for id_, x, z, y, yaw, lobes in NODES:
         # Nothing grows on the level ground of a node.
         cx, cz = np.mean([l[0] for l in lobes]) + x, np.mean([l[1] for l in lobes]) + z
-        sites.append(dict(id=id_, kind='camp', region=region(x, z), x=round(float(cx), 1), z=round(float(cz), 1), yaw=round(float(np.radians(yaw)), 3), r=round(float(max(np.hypot(l[0] + x - cx, l[1] + z - cz) + l[2] for l in lobes))), name=NAMES[id_]))
+        sites.append(dict(id=id_, kind='camp', region=region(x, z), x=round(float(cx), 1), z=round(float(cz), 1), yaw=round(float(np.radians(yaw)), 3), r=round(float(max(np.hypot(l[0] + x - cx, l[1] + z - cz) + l[2] for l in lobes))), name=NAMES[id_], **({'farm': S.FARMS[id_]} if id_ in S.FARMS else {})))
     for c in m['cross']:
         if c['bridge']:
             sites.append(dict(id=f'f_bridge_{len(sites)}', kind='bridge', region=region(c['x'], c['z']), x=round(c['x'], 1), z=round(c['z'], 1), yaw=round(c['yaw'], 3), r=round(c['reach'], 1), level=round(c['deck'], 2)))
