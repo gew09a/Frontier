@@ -48,7 +48,7 @@ export const WILD_ROWS: readonly WildRow[] = [
   row('clinker', ['fire'], 'swarm', [6, 9], { name: 'Cinder Imp', kind: 'swarm', body: 'cinderling', scale: 0.66, abilities: [], school: 'fire' }),
   row('thimble_spinner', ['wood'], 'swarm', [4, 6], { name: 'Forest Spider', kind: 'swarm', body: 'spinner', scale: 0.62, tint: ['#6a7a4a', 0.4], abilities: ['e_venom_bite'] }),
   row('withy', ['wood'], 'swarm', [3, 5], { name: 'Thorn Sapling', kind: 'swarm', body: 'osier', scale: 0.66, tint: ['#5a6a34', 0.35], abilities: ['e_hook'], school: 'nature' }, { often: 0.8 }),
-  row('icicle', ['high'], 'swarm', [5, 7], { name: 'Ice Sprite', kind: 'swarm', body: 'frost_elemental', scale: 0.46, tint: ['#e8f4ff', 0.4], abilities: ['e_lunge'], school: 'frost' }),
+  row('icicle', ['high'], 'swarm', [5, 7], { name: 'Stone Beetle', kind: 'swarm', body: 'beetle', scale: 0.62, tint: ['#8a8c88', 0.55], abilities: ['e_lunge'] }),
   row('shawl', ['high', 'falls', 'salt'], 'swarm', [3, 5], { name: 'Cave Bat', kind: 'swarm', body: 'harpy', scale: 0.85, tint: ['#7a5a4a', 0.5], abilities: ['e_dive', 'e_screech'] }, { often: 0.7 }),
   row('hearth_drake', ['seat', 'drums'], 'swarm', [4, 6], { name: 'Ember Drake', kind: 'swarm', body: 'drakeling', scale: 0.78, tint: ['#7a2f2a', 0.6], abilities: ['e_leap_at'], school: 'fire' }),
   row('candle_beetle', ['seat', 'drums'], 'swarm', [5, 7], { name: 'Fire Beetle', kind: 'swarm', body: 'beetle', scale: 0.72, tint: ['#a8643a', 0.5], abilities: ['e_lunge'] }),
@@ -79,7 +79,7 @@ export const WILD_ROWS: readonly WildRow[] = [
   row('tongs', ['fire', 'drums'], 'ambush', [2, 3], { name: 'Cave Scorpion', kind: 'swift', body: 'scorpion', scale: 0.85, tint: ['#2a2630', 0.6], abilities: ['e_venom_bite'] }),
   row('furrow', ['fire', 'seat', 'field', 'drums', 'steps'], 'ambush', [1, 2], { name: 'Burrowing Worm', kind: 'brute', body: 'sand_worm', scale: 0.6, tint: ['#5a3028', 0.5], abilities: ['e_maul_swipe', 'e_pounce'] }, { from: 125, often: 0.8 }),
   row('root_adder', ['wood', 'falls', 'fen'], 'ambush', [2, 3], { name: 'Root Adder', kind: 'swift', body: 'serpent_giant', scale: 0.45, tint: ['#4a4a2a', 0.6], abilities: ['e_venom_bite', 'e_leap_at'], school: 'nature' }),
-  row('old_miner', ['high', 'seat'], 'ambush', [2, 3], { name: 'Undead Miner', kind: 'fighter', body: 'frost_dead', scale: 0.98, abilities: ['e_heavy_blow'], hide: 'bare', school: 'frost' }),
+  row('old_miner', ['high', 'seat'], 'ambush', [2, 3], { name: 'Undead Miner', kind: 'fighter', body: 'ghoul', scale: 0.98, tint: ['#7d756a', 0.5], abilities: ['e_heavy_blow'], hide: 'bare' }),
 
   // ── Where it is wet ──
   row('backwash', ['strand', 'grass', 'high', 'wood', 'falls', 'fen', 'salt'], 'water', [1, 2], { name: 'Water Elemental', kind: 'caster', body: 'water_elemental', scale: 0.72, abilities: ['e_brine_bolt', 'e_geyser'], school: 'frost' }),
@@ -98,24 +98,24 @@ export const WILD_ROWS: readonly WildRow[] = [
   row('crust', ['fire'], 'giant', [1, 1], { name: 'Fire Elemental', kind: 'brute', rank: 'elite', body: 'magma_brute', scale: 0.95, abilities: ['e_ground_slam', 'e_fire_breath', 'e_cinderfall'], school: 'fire', hide: 'stone' }),
   row('seamstress', ['wood'], 'giant', [1, 1], { name: 'Silk Spider', kind: 'brute', rank: 'elite', body: 'silkmother', scale: 0.95, tint: ['#5a6a44', 0.4], abilities: ['e_venom_spray', 'e_web_shot', 'e_pounce'], school: 'nature' }),
   row('great_trunk', ['wood'], 'giant', [1, 1], { name: 'Ancient Treant', kind: 'brute', rank: 'elite', body: 'treant', scale: 1.05, tint: ['#5a5236', 0.3], abilities: ['e_ground_slam', 'e_grave_grasp', 'e_sweep_round'], hide: 'stone' }),
-  row('shipless', ['high'], 'giant', [1, 1], { name: 'Drowned Pirate', kind: 'brute', rank: 'elite', body: 'frost_giant', scale: 0.85, tint: ['#cfe0ea', 0.3], abilities: ['e_sweep_round', 'e_hurl_rock', 'e_ground_slam'] }),
+  row('shipless', ['high'], 'giant', [1, 1], { name: 'Hill Giant', kind: 'brute', rank: 'elite', body: 'hill_giant', scale: 0.85, tint: ['#8d8f8a', 0.35], abilities: ['e_sweep_round', 'e_hurl_rock', 'e_ground_slam'] }),
   row('footstool', ['seat'], 'giant', [1, 1], { name: 'Stone Golem', kind: 'brute', rank: 'elite', body: 'stone_golem', scale: 0.72, tint: ['#3a3540', 0.55], abilities: ['e_ground_slam', 'e_rockfall', 'e_heavy_blow'], hide: 'stone' }),
 
   // ── By night ──
-  row('drift_man', ['strand', 'field', 'fen'], 'pack', [3, 5], { name: 'Frozen Dead', kind: 'fighter', body: 'drowned', scale: 1, tint: ['#4f6a68', 0.4], abilities: ['e_heavy_blow'], hide: 'bare', school: 'frost' }, night),
+  row('drift_man', ['strand', 'field', 'fen'], 'pack', [3, 5], { name: 'Drowned Fisherman', kind: 'fighter', body: 'drowned', scale: 1, tint: ['#4f6a68', 0.4], abilities: ['e_heavy_blow'], hide: 'bare', school: 'frost' }, night),
   row('wet_light', ['strand', 'field', 'fen'], 'lone', [1, 2], { name: 'Marsh Wisp', kind: 'caster', body: 'bog_wraith', scale: 0.85, tint: ['#4a5a6a', 0.5], abilities: ['e_shadow_bolt', 'e_grave_grasp'], school: 'shadow' }, night),
   row('tide_jelly', ['strand'], 'swarm', [3, 5], { name: 'Giant Jellyfish', kind: 'swarm', body: 'ooze', scale: 0.5, tint: ['#6fa0b8', 0.6], abilities: ['e_rot_breath'], school: 'nature', hide: 'bare' }, night),
   row('grass_widow', ['grass'], 'lone', [1, 2], { name: 'Plains Banshee', kind: 'caster', body: 'shade', tint: ['#8f3a4a', 0.5], abilities: ['e_shadow_bolt', 'e_wail'], school: 'shadow' }, night),
   row('night_mower', ['grass', 'field', 'steps', 'drums'], 'pack', [2, 4], { name: 'Reaper', kind: 'swift', body: 'gloam_stalker', scale: 1.05, tint: ['#3a2a2e', 0.55], abilities: ['e_pounce', 'e_rend'], school: 'shadow' }, night),
   row('spark_midge', ['grass', 'wood', 'field', 'fen', 'steps'], 'swarm', [3, 5], { name: 'Spark Midges', kind: 'swarm', body: 'sprite_swarm', scale: 0.8, tint: ['#ff8a3c', 0.6], abilities: ['e_candle_flick'], school: 'fire' }, night),
   row('raker', ['fire', 'seat', 'drums'], 'pack', [3, 5], { name: 'Ash Ghoul', kind: 'swift', body: 'ghoul', tint: ['#b04a30', 0.6], abilities: ['e_leap_at', 'e_rend'], hide: 'bare' }, night),
-  row('flue_bats', ['fire', 'high', 'strand', 'salt', 'falls'], 'swarm', [3, 5], { name: 'Fire Bats', kind: 'swarm', body: 'bat_swarm', scale: 0.9, tint: ['#4a3030', 0.5], abilities: ['e_screech'] }, night),
+  row('flue_bats', ['fire', 'high', 'strand', 'salt', 'falls'], 'swarm', [3, 5], { name: 'Night Bats', kind: 'swarm', body: 'bat_swarm', scale: 0.9, tint: ['#4a3030', 0.5], abilities: ['e_screech'] }, night),
   row('banked_smith', ['fire'], 'lone', [1, 1], { name: 'Burnt Smith', kind: 'fighter', body: 'revenant', scale: 1.1, tint: ['#8a2f2a', 0.6], abilities: ['e_heavy_blow', 'e_bone_cleave'], school: 'fire', hide: 'mail' }, night),
   row('lantern_moth', ['wood', 'field', 'fen', 'steps'], 'swarm', [3, 5], { name: 'Lantern Moth', kind: 'swarm', body: 'moth_giant', scale: 0.72, tint: ['#e0c070', 0.5], abilities: ['e_rot_breath'], school: 'nature' }, night),
   row('punk_light', ['wood', 'falls', 'fen'], 'lone', [1, 2], { name: 'Forest Wisp', kind: 'caster', body: 'bog_wraith', scale: 0.95, tint: ['#5f8f5a', 0.5], abilities: ['e_shadow_bolt', 'e_rot_breath'], school: 'nature' }, night),
   row('under_cat', ['wood'], 'pack', [2, 3], { name: 'Shadow Lynx', kind: 'swift', body: 'gloam_stalker', scale: 1.05, tint: ['#24352a', 0.55], abilities: ['e_pounce', 'e_hamstring'], school: 'shadow' }, night),
-  row('last_caravan', ['high'], 'pack', [4, 6], { name: 'Undead Trader', kind: 'fighter', body: 'frost_dead', abilities: ['e_heavy_blow', 'e_frost_ring'], hide: 'bare', school: 'frost' }, night),
-  row('cold_hymn', ['high', 'seat', 'drums'], 'lone', [1, 1], { name: 'Frost Wraith', kind: 'caster', body: 'hollow_choir', scale: 0.85, tint: ['#8fa0b8', 0.4], abilities: ['e_shadow_bolt', 'e_wail'], school: 'shadow' }, night),
+  row('last_caravan', ['high'], 'pack', [4, 6], { name: 'Undead Trader', kind: 'fighter', body: 'embalmed', tint: ['#6e5f4c', 0.5], abilities: ['e_heavy_blow', 'e_rend'], hide: 'bare' }, night),
+  row('cold_hymn', ['high', 'seat', 'drums'], 'lone', [1, 1], { name: 'Hill Wraith', kind: 'caster', body: 'hollow_choir', scale: 0.85, tint: ['#8fa0b8', 0.4], abilities: ['e_shadow_bolt', 'e_wail'], school: 'shadow' }, night),
   row('uninvited', ['seat', 'drums'], 'pack', [3, 4], { name: 'Wandering Ghost', kind: 'fighter', body: 'revenant', scale: 0.98, tint: ['#7a7a5a', 0.4], abilities: ['e_sweeping_blade', 'e_bone_cleave'], hide: 'mail' }, night),
 
   // ── Of the countries that came to be known later: salt cliffs, fen, falls, terraces, the field of drums ──

@@ -7,7 +7,7 @@ import type { Nature } from './types.ts';
 export interface Delve { readonly def: DelveDef; readonly plan: DelvePlan; readonly nature: Nature; readonly kind: CaveKind; /** It is made for so many. */ readonly people: 1 | 2 | 3; /** In power. */ readonly power: number }
 /** Whoever has cleared one finds its hoard filled again after so long; whoever sits on it is back much sooner, and has little on him. */
 export const DELVE = { againMs: 8 * 3_600_000, lastBackMs: 12 * 60_000, backMs: 15 * 60_000, /** For one up to here, for two up to there, beyond it for three (power). */ one: 119, two: 141, /** So much more than the country over it. */ more: 4 } as const;
-const natureAt = (w: DelveDef['wild']): Nature => natureOf(regionAt(w.x, w.z) ?? '', biomeAt(w.x, w.z));
+const natureAt = (w: DelveDef['wild']): Nature => w.cave ?? natureOf(regionAt(w.x, w.z) ?? '', biomeAt(w.x, w.z));
 ASKS.wet = (w) => CAVE_KINDS[natureAt(w)].wet === true;
 let known: { of: number; all: readonly Delve[] } | null = null;
 export function theDelves(): readonly Delve[] {

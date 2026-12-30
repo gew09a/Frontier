@@ -28,14 +28,14 @@ export const SHORE: LandDef = land({
     { name: 'Southford', blurb: 'A village in the southern valley.', ring: 3, good: 'grain', mark: 'letter_elm', place: 'village', lord: 'ilsk' },
     { name: 'Riverwatch', blurb: 'A Vhar watch post above the river.', ring: 2, good: 'stone', mark: 'listening_horn', place: 'post', lord: 'hush' },
   ],
-  // Each near the place it belongs to, off the roads and off the lines, spread over the whole coast (server/test/frontSpots.test.ts looks). Two caves lie where the map has made room for them.
+  // Each near the place it belongs to, off the roads and off the lines, spread over the whole coast (server/test/frontSpots.test.ts looks). Two caves lie where the map has made room for them. Last: what sort of cave it is, or the hills would have six old mines.
   wilds: [
     ['den_cliff', 'den', 1, 2.39, [-1380, -1030, 20]], ['den_slag', 'den', 3, -0.44, [1620, -2780, 20]], ['den_bough', 'den', 4, 1.35, [1160, 870, 20]], ['den_hollow', 'den', 4, 0.69, [1140, 290, 20]],
     ['den_grass', 'den', 5, -1.55, [1880, -810, 20]], ['den_shoulder', 'den', 7, 0.39, [1950, -310, 20]], ['den_seat', 'den', 8, -0.81, [2710, 250, 20]], ['den_salt', 'den', 9, -3.07, [330, 1330, 20]],
     ['den_fen', 'den', 10, -2.53, [1320, 1940, 20]], ['den_drums', 'den', 11, -2.8, [2080, 2310, 20]], ['den_steps', 'den', 12, -2.41, [1700, 3220, 20]], ['den_falls', 'den', 13, -1.23, [2950, -1730, 20]],
-    ['cave_sea', 'cave', 0, -1.53, [-500, -802, 12]], ['cave_anvil', 'cave', 0, -1.06, [412, -112, 12]], ['cave_roots', 'cave', 1, 0.07, [-1342, -2054, 12]], ['cave_falls', 'cave', 13, 0.23, [2336, -1844, 12]],
-    ['cave_north', 'cave', 3, 2.55, [866, -2738, 12]], ['cave_drums', 'cave', 11, -2.3, [2222, 1322, 12]], ['cave_steps', 'cave', 12, 1.63, [636, 3018, 12]], ['cave_east', 'cave', 6, -2.6, [2982, -446, 12]],
-    ['cave_slag', 'cave', 1], ['cave_gorge', 'cave', 1],
+    ['cave_sea', 'cave', 0, -1.53, [-500, -802, 12]], ['cave_anvil', 'cave', 0, -1.06, [412, -112, 12]], ['cave_roots', 'cave', 1, 0.07, [-1342, -2054, 12], 'grass'], ['cave_falls', 'cave', 13, 0.23, [2336, -1844, 12]],
+    ['cave_north', 'cave', 3, 2.55, [866, -2738, 12], 'drums'], ['cave_drums', 'cave', 11, -2.3, [2222, 1322, 12], 'drums'], ['cave_steps', 'cave', 12, 1.63, [636, 3018, 12]], ['cave_east', 'cave', 6, -2.6, [2982, -446, 12]],
+    ['cave_slag', 'cave', 1], ['cave_gorge', 'cave', 1, undefined, undefined, 'salt'],
     ['ruin_strand', 'ruin', 1, -0.45, [-500, -2330, 22]], ['ruin_grass', 'ruin', 2, 0.39, [200, -2310, 22]], ['ruin', 'ruin', 4, 0.43, [1560, 630, 22]], ['ruin_shoulder', 'ruin', 6, -3.03, [2810, -120, 22]],
     ['ruin_fen', 'ruin', 10, 2.22, [500, 1840, 22]], ['ruin_drums', 'ruin', 11, -2.43, [2360, 2250, 22]],
     ['rift_strand', 'rift', 0, -0.02, [-130, -1470, 15]], ['rift_grass', 'rift', 2, -1.59, [920, -1690, 15]], ['rift_slag', 'rift', 3, -2.07, [1790, -2070, 15]], ['rift_bough', 'rift', 4, 2.54, [1510, 1320, 15]],
