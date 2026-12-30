@@ -17,9 +17,9 @@ export type ValePersonId =
 export type PersonId = ValePersonId | RealmId;
 
 export type Service = 'trade' | 'train' | 'rest' | /** The coach. */ 'travel' | /** Straight to a dungeon: only on servers that take dev commands. */ 'delve' | /** Somebody who has to be taken somewhere: go now. */ 'lead' | /** His anvil, her bench. */ 'craft';
-/** Body to draw. The client knows these ids; see render/characters. */
+/** Body to draw. The client knows these ids; see render/characters. `_f` or `_m` behind it, where somebody is not what most of that trade are: folk_warden_m. */
 export type Look =
-  | 'folk_reeve' | 'folk_sergeant' | 'folk_knight' | 'folk_magister' | 'folk_huntress' | 'folk_smith' | 'folk_armorer' | 'folk_innkeeper' | 'folk_grocer' | 'folk_priestess' | 'folk_child'
+  | 'folk_reeve' | 'folk_captain' | 'folk_sergeant' | 'folk_knight' | 'folk_magister' | 'folk_huntress' | 'folk_smith' | 'folk_armorer' | 'folk_innkeeper' | 'folk_grocer' | 'folk_priestess' | 'folk_child'
   | 'folk_farmer' | 'folk_farmwife' | 'folk_trapper' | 'folk_fisher' | 'folk_miner' | 'folk_warden' | 'folk_corporal' | 'folk_monk' | 'folk_peddler' | 'folk_carter'
   /** Whatever else the registry knows. */
   | (string & {});
