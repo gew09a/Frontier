@@ -31,6 +31,8 @@ const FOE_M = 42;
 /** The land follows my feet on every fourth frame or so; what moves on it, less often still. */
 const LAND_MS = 60, DOTS_MS = 200;
 const DOTS = 40, PINS = 24;
+/** Whoever is out for us shows on it from so far away. */
+const HUNT_M = 320;
 /** Metres of the way there that are dotted on it, from my feet on. */
 const TRAIL_M = 130;
 
@@ -123,6 +125,10 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
       const at = s.to(e.x, e.z), pin = pins[p++]!;
       pin.look(look); pin.at(at.x * K, at.y * K); pin.shown(true);
     }
+    // Whoever runs for help, and whoever is out for us: at the rim, where he is too far away for this map.
+    const out = (x: number, z: number, look: string): void => { if (p >= PINS) return; const at = atRim(x, z), pin = pins[p++]!; pin.look(`mini__pin ${look}`); pin.at(at.x, at.y); pin.shown(true); };
+    for (const r of state.deep.runs) { const e = state.entities.get(r.id); if (e && e.state !== 'dead') out(e.x, e.z, `is-runner ${iconClass('mk', 'runner')}`); }
+    for (const q of state.deep.hunts) if (!q.home && Math.hypot(q.x - me.x, q.z - me.z) < HUNT_M) out(q.x, q.z, `is-hunt ${iconClass('mk', 'march')}`);
     // What there is to take: small, and only where it has grown.
     for (const n of nodesNear(state.zone ?? '', me.x, me.z, HALF / K + 4).filter((q) => !q.tree)) {
       if (d >= DOTS - 6 || !craftStore.grown(n.id)) continue;

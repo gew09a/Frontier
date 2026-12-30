@@ -1,5 +1,5 @@
 import { callOf } from '../logic/schooling.ts';
-import { GAP, finePowerOf } from '@frontier/shared/frontline';
+import { deepOn, finePowerOf, gapNow } from '@frontier/shared/frontline';
 import { AT_HOME, armorMitigation, CLASSES, CLASS_ROLES, GEAR_SLOTS, STAT_CAP, hashString, isRating, placesOf, swapPlaces, visibleGear, wearProblem, type GearRole, type GearSlot, type StatId } from '@frontier/shared';
 import type { Portrait } from '../../render/portrait.ts';
 import { div, h, keepFocusOut, textOf, type Writer } from '../dom.ts';
@@ -28,7 +28,7 @@ export function createCharacterWindow(ui: Ui, drag: Drag): Part {
   const roles = div('stats__roles', wish);
   const ilvl = div('who__ilvl', who), ilvlText = textOf(div('who__ilvln', ilvl));
   div('', ilvl, AT_HOME ? 'item level' : 'power');
-  ui.tips.attach(ilvl, (into) => { tipTitle(into, AT_HOME ? 'Average item level' : 'Your power'); tipText(into, AT_HOME ? 'Average of all sixteen slots. Empty slots count as zero.' : `The average power of all sixteen gear slots. Basic gear has 100 power, the best gear has 170. For every 10 power an enemy has more than you, you deal ${GAP.per10 * 100}% less damage to it and it deals ${GAP.per10 * 100}% more damage to you. Craft better gear at a bench to increase it.`); return true; }, 'right');
+  ui.tips.attach(ilvl, (into) => { tipTitle(into, AT_HOME ? 'Average item level' : 'Your power'); tipText(into, AT_HOME ? 'Average of all sixteen slots. Empty slots count as zero.' : `The average power of all sixteen gear slots. Basic gear has 100 power, the best gear has 170. For every 10 power an enemy has more than you, you deal ${Math.round(gapNow().per10 * 100)}% less damage to it and it deals ${Math.round(gapNow().per10 * 100)}% more damage to you.${deepOn() ? ' Enemies far above you also wind up for heavy attacks, which you can step out of.' : ''} Craft better gear at a bench to increase it.`); return true; }, 'right');
 
   // ── The figure, with everything it wears around it ──
   const main = div('sheet', win.body), doll = div('doll', main);

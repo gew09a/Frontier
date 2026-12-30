@@ -24,6 +24,8 @@ export const WAR_ICONS: Readonly<Record<string, string>> = {
   /** A wagon of ours, under its sheet. */
   wagon: inked(p('#e8dfc8', 'M8 36C6 8 20 8 32 9C46 8 58 8 56 36z') + p('#b9ac8c', 'M36 9C50 8 58 10 56 36H42C46 22 44 14 36 9z') + p('#8a5f38', 'M5 35H59V44H5z') + p('#5f3f22', 'M5 41H59V44H5z'), 6) + inked(p('#7a5435', 'M8 50A9 9 0 1 0 26 50A9 9 0 1 0 8 50z') + p('#7a5435', 'M38 50A9 9 0 1 0 56 50A9 9 0 1 0 38 50z'), 5) + p('#2b221e', 'M14 50A3 3 0 1 0 20 50A3 3 0 1 0 14 50zM44 50A3 3 0 1 0 50 50A3 3 0 1 0 44 50z'),
   ...Object.fromEntries((Object.keys(DRAW) as HoldKind[]).flatMap((k) => [[`host_${k}`, DRAW[k](HOST)], [`free_${k}`, DRAW[k](FREE)]])),
+  /** Somebody of theirs who runs for help: a horn on a red ground. */
+  runner: inked(p('#c9321f', 'M32 3L61 32L32 61L3 32z') + p('#8f1f17', 'M61 32L32 61L3 32z'), 6) + inked(p('#fbf0d2', 'M14 24C28 22 36 28 40 38L52 48L42 52C28 50 18 42 14 24z') + p('#d9b777', 'M14 24C22 38 32 45 42 52C28 50 16 42 14 24z') + p('#e2a33a', 'M37 35L44 31L55 44L49 51z'), 4),
   /** A party on the road: the banner, going forward. */
   march: inked(line('#4a3420', 5, 'M14 62V5') + p('#d0453a', 'M16 6H60L50 21L60 36H16z') + p('#94262a', 'M16 24H52L60 36H16z'), 6) + hand('#fbf7ee', 33, 23, 0.95),
 };

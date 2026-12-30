@@ -11,4 +11,16 @@ export const DEEP = {
     /** So many at once in a land; whoever is in a fight already told of goes on fighting: reported not further off than this, and not longer ago. */ atOnce: 12, toldM: 260, toldMs: 3 * MIN,
     /** Without a step forward for so long he looks for another way; and after so many of those he has got lost and is one of the others again. */ stuckMs: 2500, tries: 4,
   },
+  /**
+   * Who comes, by how many of us he has seen who got through: a handful, a hunting party with hounds, a column, an army. `least` men for `from` people, and `each` for
+   * everybody more. They are taken out of the nearest places that can spare them, and are missing there until they are back.
+   */
+  answer: {
+    patrol: { from: 1, least: 4, each: 1, most: 6, places: 1 }, hunters: { from: 4, least: 9, each: 1, most: 13, places: 1 }, column: { from: 8, least: 18, each: 1.5, most: 30, places: 2 }, army: { from: 15, least: 45, each: 1.5, most: 80, places: 4 },
+    /** Of an army no place gives more than this share as long as there is another. */ share: 0.4, /** Nobody comes from further off than this, on foot. */ reach: 2600,
+    /** They come at a run, and go home at a walk. */ mps: 4.6, home: 2.2,
+    /** Nobody is there before so long after the alarm; and to get up and fall in takes this at least. */ soonestMs: 60 * S, musterMs: 12 * S,
+    /** So long they look for us where we were seen, and so far round it; whoever is seen meanwhile keeps them there. */ searchMs: 150 * S, about: 55, /** Hounds go after us from there, as far as this. */ scent: 260,
+    /** So many at once in a land. */ atOnce: 8,
+  },
 } as const;

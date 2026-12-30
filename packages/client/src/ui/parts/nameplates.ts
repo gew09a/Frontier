@@ -248,6 +248,8 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
   seeQuests();
   ui.on('local:quests', seeQuests);
   const signOf = (e: ClientEntity): string => {
+    // Behind the lines: he runs for help.
+    if (e.kind === 'enemy') { for (const r of state.deep.runs) if (r.id === e.id && e.state !== 'dead') return 'runner'; return ''; }
     if (e.kind !== 'npc' && e.kind !== 'object') return '';
     const at = e.def === 'elder' && busyAt.size > 0 ? nodeAt(e.x, e.z) : null;
     return markOf(e, state.quests.carrying !== null, at !== null && busyAt.has(at));
@@ -292,7 +294,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
           const many = kept && !isTarget && state.hoverId !== e.id && e.hostile && e.state !== 'dead' && !(e.cast !== null && e.cast.target === me.id);
           if (many) after.count(dist);
           // What I came for shows from across the town.
-          const sign = signOf(e), fade = isTarget ? 1 : kept && (e.hostile || e.kind === 'player') ? plateFade(dist, FOE_NEAR_M * (many ? after.share : 1), FOE_FAR_M * (many ? after.share : 1)) : sign && sign !== 'bank' && sign !== 'hand' ? plateFade(dist, 45, 65) : e.hostile && e.state !== 'dead' ? (ENEMIES[e.def as EnemyId]?.still ? plateFade(dist, STILL_NEAR_M, STILL_FAR_M) : plateFade(dist, FOE_NEAR_M * foes.share, FOE_FAR_M * foes.share)) : e.kind === 'player' ? plateFade(dist, FRIEND_NEAR_M * friends.share, FRIEND_FAR_M * friends.share) : plateFade(dist);
+          const sign = signOf(e), fade = isTarget ? 1 : sign === 'runner' ? plateFade(dist, 95, 120) : kept && (e.hostile || e.kind === 'player') ? plateFade(dist, FOE_NEAR_M * (many ? after.share : 1), FOE_FAR_M * (many ? after.share : 1)) : sign && sign !== 'bank' && sign !== 'hand' ? plateFade(dist, 45, 65) : e.hostile && e.state !== 'dead' ? (ENEMIES[e.def as EnemyId]?.still ? plateFade(dist, STILL_NEAR_M, STILL_FAR_M) : plateFade(dist, FOE_NEAR_M * foes.share, FOE_FAR_M * foes.share)) : e.kind === 'player' ? plateFade(dist, FRIEND_NEAR_M * friends.share, FRIEND_FAR_M * friends.share) : plateFade(dist);
           if (fade <= 0 || !sight(e)) continue;
           const dead = e.state === 'dead';
           if (!ui.g.project(e.x, e.y + (dead ? 0.9 : (e.view?.height ?? 1.9) + HEADROOM), e.z, at)) continue;

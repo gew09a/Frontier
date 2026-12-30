@@ -1,3 +1,4 @@
+export * from './answer.ts';
 export * from './blows.ts';
 export * from './runner.ts';
 export * from './switch.ts';
