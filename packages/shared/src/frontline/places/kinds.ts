@@ -52,7 +52,8 @@ export const PLACES: Readonly<Record<PlaceKind, PlaceDef>> = {
   },
   town: {
     word: 'Fortress', homes: [HALL, LODGE, HUT, LODGE, WIDE, BYRE, HUT_LOW, LODGE, HUT, HIDE, WIDE, HALL, HUT_LOW, HUT, LODGE, WIDE, BYRE, HUT_LOW, LODGE, HUT, HIDE, WIDE], close: [HUT, HUT_LOW, HIDE, HUT, HUT_LOW], racks: 10, masts: 2, pens: 2,
-    seat: { kind: 'war_tent', s: 2, hurt: 'host_tent_burnt' },
+    // Before the stair of the temple, and nothing in the way of the eye.
+    seat: { kind: 'vhar_altar', hurt: 'rubble' },
     plots: {
       barracks: { pieces: [['vhar_hall', 0, -0.6]], hurt: 'burnt_barn' }, workshop: { pieces: [['vhar_furnace', 0, 0]], hurt: 'burnt_house' },
       palisade: { pieces: [['host_dump', -3.6, 0], ['host_rack', 0.4, 0.2], ['host_dump', 4, 0, 0.3]], hurt: 'rubble' }, shrine: { pieces: BONES, hurt: 'bone_pile' }, board: { pieces: BELL, hurt: null },
