@@ -496,6 +496,8 @@ M in the second world is a window of its own, `client/src/ui/atlas/`; the Alderm
 | The words: seas, ways out, a line on each zone | `words.ts` |
 | The ground of the small round map, in the same colours | `round.ts` (a worker paints it), `onRound.ts`: houses, and whose ground one stands on, as the colour of the rim |
 
+**Two things that are not the same:** the colour says who holds the ground, the line where the Vhar have dug in (`outside` in `line/whose.ts`). On the first day the three places next to the portal are theirs and lie before their line.
+
 **Only the land is painted ahead.** Whatever people have put on it is read from the data, so a place that is moved is right on the map at once. When the land itself has been made anew a test says so (`client/test/atlas.test.ts`, "show the land as it is"), and the sheet is painted again:
 
 ```

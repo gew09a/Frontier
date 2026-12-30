@@ -33,7 +33,8 @@ export function* roundSteps(land: Land, o: ChartOrder): Generator<number, Chart,
     if (w) { const shore = !W[q - 1] || !W[q + 1] || !W[q - N] || !W[q + N], c = w === 1 ? SHOAL : RIVER; for (let a = 0; a < 3; a++) col[p * 3 + a] = c[a]!; if (w === 1) put(p, SHELF, Math.min(1, Math.max(0, -H[q]! / 7))); if (shore) put(p, w === 1 ? COAST : BANK, 0.7); continue; }
     const gx = (H[q + 1]! - H[q - 1]!) / (2 * step), gz = (H[q + N]! - H[q - N]!) / (2 * step), lit = ((gx * 0.5 + gz * 0.5 + 0.72) / Math.sqrt(1 + gx * gx + gz * gz)) / 0.72; times(p, Math.max(0.62, Math.min(1.24, 1 + (lit - 1) * 0.8)));
     if (W[q - 1] || W[q + 1] || W[q - N] || W[q + N]) put(p, BANK, 0.55);
-    if (way[p]! < 0) put(p, ROAD, 0.9); else if (way[p]! < 1.1) put(p, RIM, 0.62);
+    // A pixel on the edge is as much road as lies in it: no steps.
+    const w_ = way[p]!; if (w_ < 1.9) { put(p, RIM, 0.62 * Math.min(1, 1.9 - w_)); if (w_ < 0.5) put(p, ROAD, 0.92 * Math.min(1, 0.5 - w_)); }
   }
   yield 0.8;
   // Every tree and rock there is, from the back to the front, each with its shadow.
