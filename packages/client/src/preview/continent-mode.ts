@@ -17,6 +17,7 @@ import { placeJob } from './job-look.ts';
 import { placeLine } from './line-look.ts';
 import { placeSet } from './set-look.ts';
 import { placeVeins } from './veins-look.ts';
+import { worldArt } from './world-art.ts';
 import { PRACTICE_LAND, PRACTICE_SPOTS } from './practice-land.ts';
 import type { FinesseLevel } from '../render/env/continent/detail.ts';
 import { aroundUniforms } from '../render/materials/contact.ts';
@@ -33,6 +34,7 @@ import { simulate, spawnUnit } from './simulate.ts';
  * &job=<id>[&n=0][&done=<seconds>]: a cage, a tent to burn, somebody on the road, and the view relative to it; see job-look.ts
  * &set=<kind>:<right>:<ahead>[:<turned>][:<look>],…: models put down on the land for a look; see set-look.ts
  * &veins=<metres>: what can be gathered round there; see veins-look.ts
+ * &art=theirs|ours|none&view=5|40|150|400|meadow|stone|crown (with &world=frontline&alone=1): trees, rocks and bushes of the art team, or ours at the same places; see world-art.ts
  * &sheet=1: down in the cave that lies there.
  * `h` is metres over the ground, `t` the hour (0.5 noon). Asking for another view of the same page does not build anything twice.
  */
@@ -45,15 +47,17 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
   // &stage=<n>[,most]: Wethercross as it would be at another stage (with &alone=1, or the worker shows the other one).
   if (q.has('stage')) { const [a, b = 7] = q.get('stage')!.split(',').map(Number) as [number, number?]; showStage(q.get('hub') ?? 'hollowdown:wethercross', a as 5, b as 7); }
   let city = placeCity(q), shown = q.get('city'), hold = placeJob(q) ?? placeLine(q) ?? placeGate(q) ?? placeYard(q) ?? placeFront(q) ?? placeHold(q);
+  const art = q.has('art') ? await worldArt(q) : null, wild = (cx: number, cz: number) => cellGround(cx, cz).scatter;
   const hurry = (): number => 60, t0 = performance.now(), zone = { ...ZONES.continent, spawn: spot(q) };
   placeSet(q, zone.spawn);
-  const env = await runSteps(practice || q.has('alone') ? continentSteps(zone, { land: theLand(), trees: (cx, cz) => cellGround(cx, cz).scatter }) : continentSteps(zone), hurry, () => {}), created = Math.round(performance.now() - t0);
-  scene.add(env.object);
+  const env = await runSteps(practice || q.has('alone') ? continentSteps(zone, { land: theLand(), trees: art ? art.trees(wild) : wild }) : continentSteps(zone), hurry, () => {}), created = Math.round(performance.now() - t0);
+  scene.add(env.object); art?.stand(scene, env.models);
   const fog = new THREE.Fog(0, 1, 2), focus = new THREE.Vector3(), cast = new THREE.Group();
   scene.fog = fog; scene.add(cast); placeVeins(q, scene, zone.spawn);
   let clock = 10;
 
   function spot(s: URLSearchParams): { x: number; z: number; yaw: number } {
+    if (art) return art.view(s);
     const at = s.get('at'), site = at ? siteById(at) : undefined, r = at && (REGION_IDS as readonly string[]).includes(at) ? spotIn(at as RegionId) : null;
     const st = city && s.has('stand') ? city.stand(s.get('stand')!) : null;
     if (st) return { x: st.x, z: st.z, yaw: st.yaw + (Number(s.get('yaw') ?? 0) * Math.PI) / 180 };
@@ -98,9 +102,13 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.sky; renderer.toneMappingExposure = env.mood.exposure;
     const t2 = performance.now();
     for (let i = 0; i < (quick ? 2 : 60); i++) env.update(1 / 60, clock += 1 / 60, focus, camera);
+    const stands = { ...art?.look(s, camera.position), ...(s.has('measure') ? art?.measure(renderer) : {}) };
+    if (art) for (const o of env.object.getObjectsByProperty('name', 'foliage')) o.visible = s.get('grass') !== '0';
+    // Rabbits come and go: whoever counts wants them out of it.
+    if (art) for (const o of env.object.getObjectsByProperty('name', 'small things')) o.visible = !s.has('count');
     // As if nobody were told from the ground he stands on: to compare.
     if (s.has('alike')) aroundUniforms.uAround.value.w = 0;
-    return { x: Math.round(x), y: Math.round(y), z: Math.round(z), fetchMs: fetched, createMs: created, helped: env.labour.helped, settleMs: settled, built, updateMs: +((performance.now() - t2) / 60).toFixed(3), slots: env.terrain.stats.slots, ...env.models.stats, ...env.woods.stats, portraits: env.portraits.made, home: env.air.mix.home };
+    return { ...stands, x: Math.round(x), y: Math.round(y), z: Math.round(z), fetchMs: fetched, createMs: created, helped: env.labour.helped, settleMs: settled, built, updateMs: +((performance.now() - t2) / 60).toFixed(3), slots: env.terrain.stats.slots, ...env.models.stats, ...env.woods.stats, portraits: env.portraits.made, home: env.air.mix.home };
   };
   function spotIn(id: RegionId): readonly [number, number] {
     if (practice) return PRACTICE_SPOTS[id];
