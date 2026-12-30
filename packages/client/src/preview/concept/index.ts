@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { cellOf, contHeight } from '@frontier/shared';
 import { structureFeed } from '../../render/env/continent/feed.ts';
-import { MOODS, PLACE_MOODS, type Mood } from '../../render/env/continent/moods.ts';
+import { relight, type Mood } from '../../render/env/continent/moods.ts';
+import { LARGE } from '../../render/finish.ts';
+import { worldUniforms } from '../../render/materials/index.ts';
+import { lendSky, sorted } from './more.ts';
 
 /**
  * Concept pictures: ?mode=continent&concept=<file in zones/>&shot=<one of its shots>. A zone that is not built yet is staged on a piece of the continent that has its climate.
@@ -10,6 +13,8 @@ import { MOODS, PLACE_MOODS, type Mood } from '../../render/env/continent/moods.
 export interface Shot { /** Where the eye is. */ x: number; y: number; z: number; /** Degrees: 0 looks ahead, + turns to the left; + looks up. */ yaw?: number; pitch?: number; fov?: number; /** 0..1: 0.25 sunrise, 0.5 noon, 0.75 dusk, 0 midnight. */ t?: number; /** Clouds, rain, wet ground, 0..1 each. */ rain?: readonly [number, number, number];
   /** Shadows of the sun as far as `half` metres round a place `ahead` of the eye (default the eye itself), instead of only at one's feet. */
   shade?: { half: number; ahead?: number; aside?: number; high?: number; size?: number; hard?: number };
+  /** How large things are, times a man's world: for the shade in corners. */ unit?: number; bloom?: number; exposure?: number; /** Shadows of clouds over the land, 0..1. */ clouds?: number;
+  /** All below this height over the spot lies in water: how thick it is, and how strong the net of light on it (10 and more: large). */ sunk?: { level: number; thick: number; net: number };
   /** What is different for this one picture: another place, another light, other people, another scene. */
   own?: Partial<Omit<Concept, 'shots'>> }
 export interface Stage { /** How high the land lies there, in metres over the spot. */ ground(x: number, z: number): number;
@@ -41,7 +46,8 @@ const world = (l: Concept['land'], x: number, z: number): { x: number; z: number
 export async function staged(q: URLSearchParams): Promise<URLSearchParams> {
   const want = q.get('concept'); if (!want) return q;
   const file = (await FILES[`./zones/${want}.ts`]!()).default, called = q.get('shot') ?? Object.keys(file.shots)[0]!, shot = file.shots[called]!;
-  if (want !== id || (called !== name && (shot.own || eye?.own))) { id = want; now = { ...file, ...shot.own }; group?.removeFromParent(); group = null; if (now.mood) for (const m of [...Object.values(MOODS), ...Object.values(PLACE_MOODS)]) Object.assign(m, now.mood); }
+  if (want !== id || (called !== name && (shot.own || eye?.own))) { id = want; now = { ...file, ...shot.own }; group?.removeFromParent(); group = null; }
+  if (now!.mood) relight(now!.mood);
   eye = shot; name = called;
   const c = now!, p = world(c.land, shot.x, shot.z), out = new URLSearchParams(q), base = contHeight(c.land.x, c.land.z);
   if (!fed) { fed = true; structureFeed.add({ id: 'concept', structures: (cx, cz) => [].filter(() => cellOf(cx) === cz), clears: () => (now?.bare ?? []).map((b) => ({ ...world(now!.land, b.x, b.z), r: b.r })) }); }
@@ -57,16 +63,19 @@ export async function stage(scene: THREE.Object3D, spawn: (unit: string) => THRE
   const more: NonNullable<Concept['units']>[number][] = [], put: Stage['put'] = (unit, x, y, z, yaw, s) => { more.push({ unit, x, y, z, yaw: ((yaw ?? 0) * 180) / Math.PI, aloft: true, s }); };
   for (const o of await now.build({ ground, shot: name, eye: eye!, put })) g.add(o);
   for (const u of [...(now.units ?? []), ...more]) { const o = spawn(u.unit), h = new THREE.Group(); h.add(o); o.position.set(0, 0, 0); h.position.set(u.x, u.aloft ? u.y ?? 0 : ground(u.x, u.z) + (u.y ?? 0), u.z); h.rotation.y = ((u.yaw ?? 0) * Math.PI) / 180; h.scale.setScalar(u.s ?? 1); g.add(h); }
-  scene.add(g); g.updateMatrixWorld(true);
+  scene.add(g); g.updateMatrixWorld(true); scene.traverse((o) => { if (o.name === 'sky' && o instanceof THREE.Mesh) lendSky(g, o); });
   if (now.bare) for (const b of now.bare) { const p = world(l, b.x, b.z); structureFeed.invalidateAround(p.x, p.z, b.r + 64); }
 }
 export const cloudsea = (): boolean => now?.cloudsea ?? !now;
 export const emptied = (): boolean => now?.empty ?? false;
 /** Shadows of the sun over a wide piece of the picture. Last of all, when the light has found its place. */
 export function shaded(sun: THREE.DirectionalLight, camera: THREE.PerspectiveCamera): void {
+  if (now && group && eye) { worldUniforms.uShade.value.x *= eye.clouds ?? 0; LARGE.unit = eye.unit ?? 1; LARGE.bloom = eye.bloom ?? 1; if (eye.sunk) worldUniforms.uSunk.value.set(eye.sunk.net, group.position.y + eye.sunk.level, 3.1, eye.sunk.thick); group.updateMatrixWorld(true); sorted(group, camera); }
   if (!now || !eye?.shade) return;
   const { half, ahead = 0, aside = 0, high = 0, size = 4096, hard = 1.4 } = eye.shade, d = sun.position.clone().sub(sun.target.position).normalize(), c = sun.shadow.camera, f = camera.getWorldDirection(new THREE.Vector3()).setY(0).normalize(), at = camera.position.clone().addScaledVector(f, ahead).add(new THREE.Vector3(f.z, 0, -f.x).multiplyScalar(aside)); at.y += high;
   sun.target.position.copy(at); sun.position.copy(at).addScaledVector(d, half * 2); c.left = c.bottom = -half; c.right = c.top = half; c.near = 5; c.far = half * 4; c.updateProjectionMatrix();
   sun.shadow.mapSize.set(size, size); sun.shadow.map?.dispose(); sun.shadow.map = null; sun.shadow.bias = -0.00025; sun.shadow.normalBias = (half * 2 / size) * 1.6; sun.shadow.radius = hard; sun.shadow.intensity = 0.86; sun.updateMatrixWorld(); sun.target.updateMatrixWorld();
 }
 export const air = (fog: THREE.Fog, camera: THREE.PerspectiveCamera): void => { if (!now) return; camera.far = Math.max(camera.far, now.sight ?? 6000); camera.updateProjectionMatrix(); if (now.haze) { fog.near = now.haze[0]; fog.far = now.haze[1]; } };
+
+export const exposed = (): number | undefined => eye?.exposure;
