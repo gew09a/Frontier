@@ -1,5 +1,6 @@
 import type { CharacterDesc } from '../../../contracts.ts';
 import type { Part, Role } from './role.ts';
+import { slaveFor } from './slaves.ts';
 
 /**
  * The dead, demons, giants, what has been built and got up, and the kin of dragons: which body of the game (EnemyDef.body) is played by which model
@@ -14,6 +15,8 @@ const as = (r: Role, change: Partial<Role>): Role => ({ ...r, ...change });
 const role = (model: string, height: number, muzzle: NonNullable<Role['muzzle']>, rim: string, rimStrength: number, tint?: Tint): Role => ({ worn: [model], height, muzzle, rim, rimStrength, ...(tint ? { tint } : {}) });
 
 const footman = role('skeleton_footman', 1.92, { bone: 'gripR', at: [-0.2, -0.42, 0.3] }, COLD, 0.5);
+/** Arrows in his ribs and somebody's thigh for a club: whoever has a load to carry, or fell where he stood. */
+const rattler = role('rattlebones', 2, { bone: 'handR', at: [-0.12, -0.5, 0.15] }, COLD, 0.5);
 const mage = role('bone_mage', 2.18, { bone: 'flame', at: [0, 0.08, 0] }, COLD, 0.5);
 const king = role('barrow_king', 2.75, { bone: 'axe', at: [-0.3, 0.9, 0.1] }, COLD, 0.6);
 const digger = role('zombie_gravedigger', 2.75, { bone: 'lantern', at: [0, -0.18, 0.06] }, '#dce6b8', 0.45);
@@ -33,7 +36,7 @@ const BLOOD = '#ffc4ae';
 const celebrant = role('goat_celebrant', 2.45, { bone: 'head', at: [0, -0.1, 0.3] }, BLOOD, 0.45);
 const whisperer = role('pact_whisperer', 2.35, { bone: 'head', at: [0, -0.2, 0.3] }, BLOOD, 0.5);
 const fiend = role('horned_fiend', 2.45, { bone: 'handR', at: [0.05, -0.55, 0.1] }, BLOOD, 0.5);
-const flesh = role('flesh_golem', 2.42, { bone: 'handL', at: [0, -0.5, 0.12] }, BLOOD, 0.4);
+const flesh = role('flesh_golem', 2.42, { bone: 'handR', at: [0.05, -0.6, 0.05] }, BLOOD, 0.4);
 const hound = role('blood_hound', 1.42, { bone: 'jaw', at: [0, -0.05, 0.16] }, BLOOD, 0.4);
 const embraced = role('embraced', 2.2, { bone: 'handR', at: [0, -0.25, 0.06] }, BLOOD, 0.4);
 const bones = role('bone_golem', 3, { bone: 'handL', at: [0, -0.45, 0.3] }, COLD, 0.45);
@@ -78,7 +81,8 @@ const NAMED: Readonly<Record<string, Role>> = {
   'front:burnt_heap': as(golem, { height: 2.75, rim: EMBER, light: '#ff7a24' }),
   'front:burnt_sweeper': role('fire_imp', 1.6, { bone: 'flame', at: [0, 0.08, 0.05] }, EMBER, 0.45),
   'front:wild_left_to_guard': as(king, { height: 2.95, rim: '#ffe0a0', tint: ['#9a9484', 0.6] }), 'front:stone_sleeper': as(king, { height: 2.95, rim: '#ffe0a0', tint: ['#9a9484', 0.6] }), 'front:great_offering': role('old_offering', 2.7, { bone: 'head', at: [0, -0.3, 0.6] }, BLOOD, 0.45), 'front:great_ninth_guest': as(bones, { height: 6.6, rim: BLOOD, light: '#ff4a2a' }),
-  'front:burnt_hand': as(footman, { light: '#ff8a3c' }), 'front:burnt_carrier': as(footman, { light: '#ff8a3c' }), 'front:burnt_bellows': as(ghoul, { light: '#ff8a3c' }), 'front:burnt_stoker': as(mage, { light: '#ff8a3c' }),
+  'front:burnt_hand': as(footman, { light: '#ff8a3c' }), 'front:burnt_carrier': as(rattler, { light: '#ff8a3c' }), 'front:burnt_bellows': as(ghoul, { light: '#ff8a3c' }), 'front:burnt_stoker': as(mage, { light: '#ff8a3c' }),
+  mill_carrier: rattler, 'front:shift_carrier': rattler, 'front:not_relieved': rattler, 'dawnreach:footsore': rattler, sergeant_nobody: rattler, 'palewaste:f_kings_hound': role('bone_hound', 1.6, { bone: 'jaw', at: [0, -0.05, 0.3] }, ICE, 0.5),
   // Brothers were laid down in their shrouds, and came up in them. Their abbot kept his staff.
   drowned_brother: shroud, drowned_novice: shroud, abbot: as(lich, { height: 2.2, rim: WET, tint: ['#6f8a5a', 0.45], light: '#b6f58a' }),
   precentor: { ...role('choir', 2.78, { bone: 'bell', at: [0, -0.5, 0.1] }, WET, 0.6), light: '#a8dcf0' },
@@ -115,6 +119,7 @@ export function over(under: Tint | undefined, top: Tint | undefined): Tint | und
 
 /** Who plays this enemy, or null if nobody of ours does. */
 export function deadFor(body: string, enemy: string, tint?: CharacterDesc['tint']): Part | null {
+  const slave = slaveFor(enemy); if (slave) return slave;
   const id = enemy.replace(/_last\d$/, '_last'), named = NAMED[id] ?? VHAR[enemy], r = named ?? (body === 'revenant' && RANK_AND_FILE.has(enemy) ? PLAIN_KNIGHT : DEAD[body]); if (!r || NOT_OURS.has(enemy)) return null;
   // The old bodies were told apart by their colour alone. What has been painted for the Vhar has colours of its own, and a breath of the other is enough.
   const t = over(r.tint, tint && (VHAR[enemy] || OFFERED.has(r.worn[0]!)) ? [tint[0], tint[1] * 0.35] : tint); return { name: named ? id : body, role: r, ...(t ? { tint: t } : {}) };

@@ -53,9 +53,9 @@ if (!q.has('plain')) await loadSurfaces();
 if (MODELS) await (await import('../render/env/kit/modelled/index.ts')).parts();
 
 // Models made by hand, where there are any (npm run art); &models=old without them.
-const { castPump, castReady, missed } = await import('../render/models/cast/index.ts'), { dress } = await import('../render/models/dress.ts'), CAST = `cast ${location.search}`;
+const { castPump, castReady, missed } = await import('../render/models/cast/index.ts'), { dress } = await import('../render/models/dress.ts'), { irons } = await import('../render/models/irons.ts'), CAST = `cast ${location.search}`;
 // Who is in the picture is known when it has been put up: so it is put up twice, the second time with everybody's model at hand.
-if (await castReady()) { castPump(renderer); for (const worn of JSON.parse(sessionStorage.getItem(CAST) ?? '[]') as string[][]) await dress(worn); }
+if (await castReady()) { castPump(renderer); for (const build of ['elf_f', 'dwarf_m']) irons(build); for (const worn of JSON.parse(sessionStorage.getItem(CAST) ?? '[]') as string[][]) await dress(worn); }
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(24, innerWidth / innerHeight, 0.1, 600);

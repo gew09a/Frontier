@@ -19,7 +19,7 @@ export function placeJob(s: URLSearchParams): { view(s: URLSearchParams): { x: n
     view(q) { const p = spots(job.id)[Number(q.get('n') ?? 0)]!, yaw = p.yaw, c = Math.cos(yaw), n = Math.sin(yaw), right = Number(q.get('right') ?? 0), ahead = Number(q.get('ahead') ?? 8); return { x: p.x + c * right + n * ahead, z: p.z - n * right + c * ahead, yaw: yaw + Math.PI + (Number(q.get('yaw') ?? 0) * Math.PI) / 180 }; },
     men() {
       const h = job.kind === 'free' || job.kind === 'burn' ? HAUNTS.find((o) => o.id === job.haunt) : undefined, lair = job.kind === 'trail' ? lairOf(job) : null, foe = (enemy: string, x: number, z: number, yaw: number, doing?: string): Unit => ({ unit: ENEMIES[enemy as EnemyId].id, x, z, yaw, ...(doing ? { doing } : {}) });
-      return [...list.flatMap((id, i) => units(id, i === 0, num('n', 0), s.has('done') ? num('done', 0) : null)), ...(h?.foes ?? []).flatMap((f, k) => f.at.map((a, i) => { const p = inHaunt(h!, a); return foe(foeOf(f.enemy), p.x, p.z, (i * 2.1 + k) % 6.28, f.doing); })), ...(lair?.foes ?? []).map((f, i) => foe(f.enemy, f.x, f.z, i * 1.7))];
+      return [...list.flatMap((id, i) => units(id, i === 0, num('n', 0), s.has('done') ? num('done', 0) : null)), ...(h?.foes ?? []).flatMap((f, k) => f.at.map((a, i) => { const p = inHaunt(h!, a); return foe(foeOf(i === f.at.length - 1 ? f.last ?? f.enemy : f.enemy), p.x, p.z, (i * 2.1 + k) % 6.28, f.doing); })), ...(lair?.foes ?? []).map((f, i) => foe(f.enemy, f.x, f.z, i * 1.7))];
     },
   };
 }

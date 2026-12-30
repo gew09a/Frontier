@@ -115,7 +115,7 @@ export function tendPush(f: FrontWar, s: Site): void {
   const tier = tierAt(plan, f.war, s.id), level = levelOf(plan, s.id, tier), want = Math.ceil(push.men), kinds = muster(tier, Math.max(2, want), false), door = nearestTo(zone, next.x, next.z) > 16 ? next : doorNear(f, s, next) ?? next; let way: Pt[] | null = null;
   for (let i = men.length; i < want; i++) {
     const a = Math.atan2(to.x - door.x, to.z - door.z), r = ((i % 3) - 1) * 1.8, b = Math.floor(i / 3) * 1.9, x = door.x + Math.cos(a) * r - Math.sin(a) * b, z = door.z - Math.sin(a) * r - Math.cos(a) * b;
-    const e = createEnemy(zone.nextId(), ENEMIES[foeFor(kinds[i % kinds.length]!, level, luckOf(`${s.id}:push${push.stage}:${i}`)) as EnemyId], level, x, z, a, 0, null, zone.collision);
+    const e = createEnemy(zone.nextId(), ENEMIES[foeFor(kinds[i % kinds.length]!, level, luckOf(`${s.id}:push${push.stage}:${i}`), { land: landOf(s.id), man: i, good: nodeOf(plan, s.id).good }) as EnemyId], level, x, z, a, 0, null, zone.collision);
     way ??= wayTo(f, door, to);
     e.worn = wornBy(plan, landOf(s.id), e.def.id, tier); e.awakeUntil = Infinity; e.march = { path: [{ x, z }, ...way], next: 1, aside: r * 0.6, arrived: false, siege: `push:${s.id}`, patrol: false, run: 4.6, gate: 0, yard: { x: to.x, z: to.z, from: 1.5, to: 8 }, prowlAt: 0 }; requestState(e, 'march'); addEntity(zone, e);
     f.foes.set(e.id, { t: 'push', node: s.id });

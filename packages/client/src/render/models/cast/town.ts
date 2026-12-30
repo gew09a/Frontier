@@ -24,9 +24,9 @@ interface Trade {
 const TEAL = '#336f6c', CROSSING: Picked = { cloth: '#5d7894' };
 const inSteel: Partial<Role> = { rim: '#ffe6bd', rimStrength: 0.35 };
 /** Old cloth: walnut, slate, moss, ochre, plum, ash, sage, rust, indigo, linen. */
-const CLOTH = ['#6b5640', '#4d5a6b', '#5e6040', '#86703e', '#54424e', '#5c5a58', '#667058', '#7a5138', '#3f4a66', '#8c7e66'], DARK = ['#4a4038', '#3f4a52', '#46483a', '#4c3e46'], LINEN = ['#a89a80', '#9a8c74', '#8f8a7c'], HIDE = ['#64493f', '#7a5a42', '#4f3c34', '#85694a'];
+const CLOTH = ['#6b5640', '#525a64', '#5e6040', '#86703e', '#54424e', '#5c5a58', '#667058', '#7a5138', '#444a58', '#8c7e66'], DARK = ['#4a4038', '#3f4a52', '#46483a', '#4c3e46'], LINEN = ['#a89a80', '#9a8c74', '#8f8a7c'], HIDE = ['#64493f', '#7a5a42', '#4f3c34', '#85694a'];
 const HAIR = ['#3b2a22', '#54392f', '#262026', '#4a3226', '#6a4c34', '#5c3226', '#645c54'], GREY = ['#8f867a', '#736c64', '#a39a8c'];
-const SKIN: Readonly<Record<Body, readonly string[]>> = { human_m: ['#9c7059', '#ad7f62', '#80563f', '#a87a5a', '#b98a6c', '#6a4634'], human_f: ['#b18265', '#a87358', '#c0937a', '#8a5c44', '#b98a6c', '#734c38'] };
+export const SKIN: Readonly<Record<Body, readonly string[]>> = { human_m: ['#9c7059', '#ad7f62', '#80563f', '#a87a5a', '#b98a6c', '#6a4634'], human_f: ['#b18265', '#a87358', '#c0937a', '#8a5c44', '#b98a6c', '#734c38'] };
 
 /** All of a set but these, and others in their place. */
 const but = (set: string, not: readonly Slot[], more: Clothes = {}): Clothes => ({ ...suit(set, not), ...more });

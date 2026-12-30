@@ -1,6 +1,7 @@
 import type { EnemyId } from '../../../data/enemies.ts';
 import type { TaleDef } from '../../../realm/tale.ts';
 import { frontHides } from '../../gear/materials.ts';
+import { allWho } from '../../haunts/foes.ts';
 import { ALWAYS, place, type Pen } from '../write.ts';
 import { COUNTRY, THRESHOLD } from './nodes.ts';
 
@@ -8,7 +9,7 @@ import { COUNTRY, THRESHOLD } from './nodes.ts';
  * What people of ours want done on the grounds nobody fights a war over (../../haunts), and about the beasts between here and there: so many of these, those things
  * off them, the one at the back. No place changes hands for it. One of them is a page of the first evening, so that everybody has stood among them after ten minutes.
  */
-const foe = (...ids: string[]): readonly EnemyId[] => ids.map((id) => `front:${id}` as EnemyId), FELLING = place(THRESHOLD, '_felling'), DIG = place(THRESHOLD, '_scratchings'), GRAVES = place(THRESHOLD, '_graves'), KENNELS = place(THRESHOLD, '_kennels'), ROWS = place(THRESHOLD, '_rows'), DROVES = place(THRESHOLD, '_droves'), PICKED = place(THRESHOLD, '_picked'), FLAX = 'red_flax', IRON = 'strand_iron', ROUND = place(THRESHOLD, '_round');
+const foe = (...ids: string[]): readonly EnemyId[] => ids.flatMap(allWho).map((id) => `front:${id}` as EnemyId), FELLING = place(THRESHOLD, '_felling'), DIG = place(THRESHOLD, '_scratchings'), GRAVES = place(THRESHOLD, '_graves'), KENNELS = place(THRESHOLD, '_kennels'), ROWS = place(THRESHOLD, '_rows'), DROVES = place(THRESHOLD, '_droves'), PICKED = place(THRESHOLD, '_picked'), FLAX = 'red_flax', IRON = 'strand_iron', ROUND = place(THRESHOLD, '_round');
 const YARD = foe('feller', 'hauler', 'barker'), HIDE = frontHides(COUNTRY[THRESHOLD])[0]![1], WOOD = 'wreck_oak';
 export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   quest(THRESHOLD, 'felling', {

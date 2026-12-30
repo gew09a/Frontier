@@ -34,7 +34,7 @@ function send(f: FrontWar, id: NodeId, i: number, of: number, from: readonly Nod
   if (l) for (let m = FROM_M; m > 8; m -= 12) { const p = pointOn(plan, l.way, side!, l.length - m); way.push({ x: p.x, z: p.z }); }
   else { const b = f.war.nodes[id].contest!.by, w = b === undefined ? undefined : f.plan.wilds.find((q) => q.id === b), a = w ? Math.atan2(w.x - d.banner.x, w.z - d.banner.z) + ((i % 3) - 1) * 0.12 : d.captain.yaw + Math.PI + (i % 3) * 0.4; way.push({ x: d.x + Math.sin(a) * FROM_M, z: d.z + Math.cos(a) * FROM_M }); }
   const p = way[0]!, q = way[1] ?? d.banner, yaw = Math.atan2(q.x - p.x, q.z - p.z), row = Math.floor(i / 3) * 2.2, aside = ((i % 3) - 1) * 2, x = p.x + Math.cos(yaw) * aside - Math.sin(yaw) * row, z = p.z - Math.sin(yaw) * aside - Math.cos(yaw) * row;
-  const e = createEnemy(zone.nextId(), ENEMIES[(behindOf(f.plan, f.war.nodes[id].contest!.by, i) ?? foeFor(muster(tier, Math.max(1, of), false)[i % Math.max(1, of)]!, level, luckOf(`${id}:${f.war.nodes[id].contest!.wave}:${i}`))) as EnemyId], level, x, z, yaw, 0, null, zone.collision);
+  const e = createEnemy(zone.nextId(), ENEMIES[(behindOf(f.plan, f.war.nodes[id].contest!.by, i) ?? foeFor(muster(tier, Math.max(1, of), false)[i % Math.max(1, of)]!, level, luckOf(`${id}:${f.war.nodes[id].contest!.wave}:${i}`), { land: landOf(side ?? id), man: i })) as EnemyId], level, x, z, yaw, 0, null, zone.collision);
   e.worn = wornBy(plan, landOf(side ?? id), e.def.id, tier);
   addEntity(zone, e);
   orders(f, id, e, way, aside);

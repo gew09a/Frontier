@@ -71,7 +71,7 @@ function giveUp(before: number): boolean {
 }
 
 /**
- * What somebody has on, as words: `worn_sword`, the id of a piece. `worn_sword@back_weapon`: on the back and not in the hand. `blood_levy@bare`: without what he usually holds. `human_m_upper_arms@shown`: also under a shirt that says it hides them. `=mainhand/axe_plain/iron`: one of ours (oldArms.ts). `town_guard_chest~2`: in the second of
+ * What somebody has on, as words: `worn_sword`, the id of a piece. `worn_sword@back_weapon`: on the back and not in the hand. `blood_levy@bare`: without what he usually holds. `human_m_upper_arms@shown`: also under a shirt that says it hides them. `quiver_iron_back@over`: over a cloak. `=mainhand/axe_plain/iron`: one of ours (oldArms.ts). `town_guard_chest~2`: in the second of
  * the coats of colours he brings along (cast/index.ts), so that every piece can be dyed by itself.
  */
 export interface Worn { readonly id: string; readonly grip?: string; readonly coat: number }
@@ -147,7 +147,7 @@ export function dressStats(): { here: number; worn: number; coming: number; byte
 /** `keeps`: whatever is lighter than that (0..1, linear light) keeps its own colour under a tint: horns, teeth, claws. `shade`: how light the rest is, 1 as painted. */
 export interface Coat { readonly keeps?: number; readonly shade?: number }
 /** What somebody picks is rubbed into old cloth: so much of its strength goes. What was delivered in a colour stays as it is. */
-const FADED: Readonly<Record<string, number>> = { cloth: 0.34, 'second color: trim': 0.42, leather: 0.15, metal: 0.25, hair: 0.12 };
+const FADED: Readonly<Record<string, number>> = { cloth: 0.34, 'second color: trim': 0.42, leather: 0.15, metal: 0.25, hair: 0.3 };
 const CHANNELS: readonly MaskChannel[] = ['R', 'G', 'B', 'A'], colour = new THREE.Color(), grey = new THREE.Color();
 /** `hex` rubbed in as `what`, in `to`. */
 function rubbed(what: string, hex: string, to: THREE.Color): THREE.Color { to.set(hex); const pale = FADED[what]; if (!pale) return to; const l = 0.2126 * to.r + 0.7152 * to.g + 0.0722 * to.b; return to.lerp(grey.setRGB(l, l, l), pale); }

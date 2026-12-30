@@ -44,7 +44,7 @@ function fight(f: FrontWar, d: PicketDef, far: number): void {
   for (const [k, r] of f.foes) if (r.t === 'march' && men.length < Math.ceil(w.fight.left) && !f.war.convoys.some((o) => o.id === r.convoy)) { const e = zone.enemies.get(k); if (e && e.state !== 'dead' && Math.hypot(e.move.x - d.x, e.move.z - d.z) < 120) { f.foes.set(k, { t: 'picket', picket: d.id }); f.stragglers.delete(k); march(e, d); men.push(e); } }
   const from = nodeOf(plan, w.fight.from), tier = tierAt(plan, f.war, from.id), level = levelOf(plan, from.id, tier, 'scout'), a = Math.atan2(from.x - d.x, from.z - d.z), want = Math.ceil(w.fight.left - 1e-6);
   for (let i = men.length; i < want; i++) {
-    const side = ((i % 3) - 1) * 2.2, back = FROM_M + Math.floor(i / 3) * 2.4, x = d.x + Math.sin(a) * back + Math.cos(a) * side, z = d.z + Math.cos(a) * back - Math.sin(a) * side, id = foeFor(muster(tier, want, false)[i % want]!, level, luckOf(`${d.id}:${i}`));
+    const side = ((i % 3) - 1) * 2.2, back = FROM_M + Math.floor(i / 3) * 2.4, x = d.x + Math.sin(a) * back + Math.cos(a) * side, z = d.z + Math.cos(a) * back - Math.sin(a) * side, id = foeFor(muster(tier, want, false)[i % want]!, level, luckOf(`${d.id}:${i}`), { land: landOf(from.id), man: i });
     const e = createEnemy(zone.nextId(), ENEMIES[id as EnemyId], level, x, z, a + Math.PI, 0, null, zone.collision); e.worn = wornBy(plan, landOf(from.id), id, tier); e.awakeUntil = Infinity; addEntity(zone, e); march(e, d); f.foes.set(e.id, { t: 'picket', picket: d.id });
   }
 }
@@ -74,7 +74,7 @@ export const picketLife = (f: FrontWar): LifeSource => ({
         const near = nodeOf(plan, d.near); p.spots ??= squadSpots(f.zone, { x: d.x, z: d.z, r: d.r + 14 }, sizes.length, { x: d.x * 2 - near.x, z: d.z * 2 - near.z }, [], 3, 9);
         p.alive.forEach((up, k) => {
           if (!up) return; const { squad, at } = inSquad(sizes, k), q = p.spots![squad % Math.max(1, p.spots!.length)]; if (!q) return; const s = placeIn(q, at, sizes[squad]!); if (!here(s)) return;
-          const enemy = foeFor(muster(tier, sizes[squad]!, false)[at % sizes[squad]!]!, level, luckOf(`${d.id}.${k}`)) as EnemyId, spawn: FrontSpawn = { key: `${d.id}.${k}`, front: d.near, camp_: 'captain', man: k, picket: d.id, enemy, worn: wornBy(plan, landOf(d.near), enemy, tier, 0), x: s.x, z: s.z, level, roam: 2.5, respawnMs: 24 * 3_600_000 };
+          const enemy = foeFor(muster(tier, sizes[squad]!, false)[at % sizes[squad]!]!, level, luckOf(`${d.id}.${k}`), { land: landOf(d.near), man: k, good: near.good }) as EnemyId, spawn: FrontSpawn = { key: `${d.id}.${k}`, front: d.near, camp_: 'captain', man: k, picket: d.id, enemy, worn: wornBy(plan, landOf(d.near), enemy, tier, 0), x: s.x, z: s.z, level, roam: 2.5, respawnMs: 24 * 3_600_000 };
           spawns.push({ ...spawn, ...({ camp: 9000 + squad }) });
         });
       } else if (w.by === 'ours') for (let i = 0; i < Math.ceil(w.guard); i++) {

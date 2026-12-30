@@ -1,4 +1,4 @@
-import { FRONT_PLAN as plan, SOLDIER_BODIES, TROUBLES, captainOf, foeFor, foesAt, homeOf, layout, linksOf, lobesOf, nodeOf, placeOf, siegeSpot, squadsOf, streetsOf, PLACE_SIZE, type Growth, type LayoutMore, type NodeState, type Phase, type PlotKind, type Spot, type WireNode } from '@frontier/shared/frontline';
+import { FRONT_PLAN as plan, SOLDIER_BODIES, TROUBLES, captainOf, foeFor, orSlave, foesAt, homeOf, layout, linksOf, lobesOf, nodeOf, placeOf, siegeSpot, squadsOf, streetsOf, PLACE_SIZE, type Growth, type LayoutMore, type NodeState, type Phase, type PlotKind, type Spot, type WireNode } from '@frontier/shared/frontline';
 import { ENEMIES, type EnemyId } from '@frontier/shared';
 import { troubleGround } from '../game/troubleGround.ts';
 import { showFront, type FrontFeed } from '../render/frontline/feed.ts';
@@ -13,8 +13,8 @@ import { showWargates } from '../render/frontline/wargates.ts';
 const PLOTS: readonly PlotKind[] = ['palisade', 'barracks', 'workshop', 'shrine', 'board'];
 /** Everybody who stands in the quarters, about as the rules will have it (places/quarters.ts): `&nosquads=1` leaves them out. */
 function crowd(node: (typeof plan.nodes)[number]): { unit: string; x: number; z: number; yaw: number }[] {
-  const lobes = lobesOf(node), town = streetsOf(node) !== null, { stands } = PLACE_SIZE[placeOf(node)], keys = town ? [[0, 0.21], [1, 0.25], [2, 0.3]].map(([k, q]) => [`st${k}`, Math.round(stands * q!)] as const) : lobes.map((o, i) => [`q${i}`, Math.round((stands * 0.68 * (o.last ? 1.35 : 1)) / (lobes.length + 0.35))] as const), kinds = ['front:spear', 'front:axe', 'front:spear', 'front:slinger', 'front:axe', 'front:singer', 'front:spear', 'front:breaker'];
-  return keys.flatMap(([key, men]) => squadsOf(node, key, men, key !== 'q0').flatMap((q, k) => q.men.map((m, i) => ({ unit: q.kind === 'hard' && i === 0 ? 'front:caller' : kinds[(i * 3 + k) % kinds.length]!, x: m.x, z: m.z, yaw: m.yaw }))));
+  const lobes = lobesOf(node), town = streetsOf(node) !== null, { stands } = PLACE_SIZE[placeOf(node)], keys = town ? [[0, 0.21], [1, 0.25], [2, 0.3]].map(([k, q]) => [`st${k}`, Math.round(stands * q!)] as const) : lobes.map((o, i) => [`q${i}`, Math.round((stands * 0.68 * (o.last ? 1.35 : 1)) / (lobes.length + 0.35))] as const), kinds = ['front:spear', 'front:axe', 'front:spear', 'front:slinger', 'front:axe', 'front:singer', 'front:spear', 'front:breaker'] as const;
+  return keys.flatMap(([key, men]) => squadsOf(node, key, men, key !== 'q0').flatMap((q, k) => q.men.map((m, i) => ({ unit: q.kind === 'hard' && i === 0 ? 'front:caller' : orSlave(kinds[(i * 3 + k) % kinds.length]!, Math.abs(m.x * 7.3) % 1, { land: 'shore', man: i, good: node.good }), x: m.x, z: m.z, yaw: m.yaw }))));
 }
 let feed: FrontFeed | null = null, now: { id: string; state: NodeState; more: LayoutMore } | null = null;
 const enemy: NodeState = { phase: 'enemy', since: 0, until: null, weak: 0, captain: 'hidden', alert: 0, garrison: 0, growth: 0, goods: {}, plots: {} };
