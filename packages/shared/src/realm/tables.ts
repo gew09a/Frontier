@@ -29,8 +29,8 @@ function standing(region: RegionId, row: Omit<PersonDef, 'x' | 'z' | 'yaw'>): Pe
 }
 /** Under the name a job, and nothing else (jobs.ts). Where somebody stands may be worked out late: that is carried over as it is. */
 const plain = (p: PersonDef): PersonDef => Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(p), title: { value: plainTitle(p), enumerable: true, writable: false, configurable: true } }) as PersonDef;
-/** And in the Crossing an ordinary sentence when there is nothing to do for him, whatever the war is like. */
-const ordinary = (p: PersonDef): PersonDef => { const job = plainTitle(p); return Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(p), title: { value: job, enumerable: true }, lines: { value: plainLines(job), enumerable: true }, after: { value: undefined, enumerable: false } }) as PersonDef; };
+/** And in the Crossing a sentence of his own when there is nothing to do for him, whatever the war is like; one that suits his job for whoever has none. */
+const ordinary = (p: PersonDef): PersonDef => { const job = plainTitle(p); return Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(p), title: { value: job, enumerable: true }, lines: { value: p.lines.length ? p.lines : plainLines(job), enumerable: true }, after: { value: undefined, enumerable: false } }) as PersonDef; };
 export const PEOPLE: Readonly<Record<PersonId, PersonDef>> = Object.fromEntries([
   ...Object.values(VALE_PEOPLE), ...BOOKS.flatMap((b) => Object.values(b.people).map(({ draft: _draft, ...row }) => standing(b.id, row))),
 ].map((p) => [p.id, plain(p)]).concat(AT_HOME ? [] : FRONT_PEOPLE.map((p) => [p.id, ordinary(p)]))) as Record<PersonId, PersonDef>;
