@@ -1,8 +1,9 @@
 import type * as THREE from 'three';
 import type { CharacterDesc } from '../../../contracts.ts';
-import type { AnimSet } from '../../characters/animator.ts';
+import type { Animator, AnimSet } from '../../characters/animator.ts';
 import type { CharacterDefinition, ModelBody } from '../../characters/body.ts';
 import { folkAnims } from '../../characters/clips/folk.ts';
+import type { SkeletonInstance } from '../../characters/rig.ts';
 import { modelPaints } from '../../materials/modelled.ts';
 import { createModelAnimator, forgetMoves, movesOf } from '../animator.ts';
 import { ask, dressStats, dressed, expect, hold, isComing, onGone, paletteOf, waiting, wears, type Dressed } from '../dress.ts';
@@ -47,16 +48,23 @@ export function castComing(body: string, desc: Who, tint?: CharacterDesc['tint']
 /** Is somebody one can see still waited for? */
 export const castWaits = (): boolean => art() !== null && waiting();
 
+/** In the air as long as it lives. */
+function hung(a: Animator, inst: SkeletonInstance, rest: number, lift: number): Animator {
+  const { update } = a;
+  a.update = (dt, g) => { update.call(a, dt, g); inst.root.position.y = rest + lift * (1 - a.deadLevel); };
+  return a;
+}
+
 const bodies = new Map<string, { d: Dressed; def: CharacterDefinition }>();
 onGone((d) => { for (const [k, b] of bodies) if (b.d === d) bodies.delete(k); if (!wears((o) => o.skeleton === d.skeleton && o.moves === d.moves)) forgetMoves(d); });
 /** One body with these things on, or null as long as they are not here. */
 export function modelled(name: string, role: Role, tint?: CharacterDesc['tint']): CharacterDefinition | null {
   const d = dressed(role.worn); if (!d) return null;
-  const key = `${name}|${d.key}|${JSON.stringify(role.colours ?? {})}|${tint?.join() ?? ''}|${role.light ?? ''}`, known = bodies.get(key); if (known) return known.def;
+  const key = `${name}|${d.key}|${JSON.stringify(role.colours ?? {})}|${tint?.join() ?? ''}|${role.light ?? ''}|${role.lift ?? ''}`, known = bodies.get(key); if (known) return known.def;
   const m = movesOf(d); if (!m) return null;
-  const ours: AnimSet | null = d.rig.people ? folkAnims(d.rig.rig.spec, {}) : null, book = pages(), size = role.height / d.tall;
-  const model: ModelBody = { rig: d.rig.rig, levels: d.levels, palette: paletteOf(d, role.colours, tint, role.light), triangles: d.triangles, paints: modelPaints(book), deliver: (gl) => book.deliver(gl, d.skins), hold: () => hold(d), animate: (inst, scale, seed) => createModelAnimator(d, m, inst, ours, scale, seed) };
-  const def: CharacterDefinition = { rig: d.rig.rig.spec, build: () => {}, anim: ours ?? ({} as AnimSet), model, size, height: d.tall, reach: d.levels[0]!.boundingSphere!.radius * 1.4, rim: role.rim ?? '#ffe6cf', rimStrength: role.rimStrength ?? 0.35, muzzle: (role.muzzle as CharacterDefinition['muzzle'] | undefined) ?? { bone: d.rig.people ? 'handR' : 'head', at: d.rig.people ? [0, 0, 0.6] : [0, 0, 0.2] }, glows: [] };
+  const ours: AnimSet | null = d.rig.people ? folkAnims(d.rig.rig.spec, {}) : null, book = pages(), size = role.height / d.tall, lift = (role.lift ?? 0) / size;
+  const model: ModelBody = { rig: d.rig.rig, levels: d.levels, palette: paletteOf(d, role.colours, tint, role.light), triangles: d.triangles, paints: modelPaints(book), deliver: (gl) => book.deliver(gl, d.skins), hold: () => hold(d), animate: (inst, scale, seed) => { const a = createModelAnimator(d, m, inst, ours, scale, seed); return lift ? hung(a, inst, d.rig.rig.rest[4]!, lift) : a; } };
+  const def: CharacterDefinition = { rig: d.rig.rig.spec, build: () => {}, anim: ours ?? ({} as AnimSet), model, size, height: d.tall + lift, reach: d.levels[0]!.boundingSphere!.radius * 1.4, rim: role.rim ?? '#ffe6cf', rimStrength: role.rimStrength ?? 0.35, muzzle: (role.muzzle as CharacterDefinition['muzzle'] | undefined) ?? { bone: d.rig.people ? 'handR' : 'head', at: d.rig.people ? [0, 0, 0.6] : [0, 0, 0.2] }, glows: [] };
   bodies.set(key, { d, def });
   return def;
 }
