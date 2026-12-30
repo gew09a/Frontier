@@ -29,6 +29,12 @@ describe('the way there', () => {
     // Somebody who is sent in there is led there all the same.
     expect(there(find(s, at(0, 2), at(5, 2), 3))).toBeGreaterThan(0);
   });
+  it('goes round a camp of theirs even where the road runs through it, but to whoever is in it by the road', () => {
+    const g = drawn(['...........', '...........', '...........', '===========', '...........', '...........', '...........']), camp = (p: Point): boolean => Math.hypot(p.x - 55, p.z - 35) < 22, s = createSearch(g); at1 = Uint8Array.from({ length: g.w * g.h }, (_, i) => (camp({ x: (i % g.w) * 10 + 5, z: Math.floor(i / g.w) * 10 + 5 }) ? 1 : 0)); g.danger = { at: at1, more: Uint8Array.of(0, 70) };
+    expect(find(s, at(0, 3), at(10, 3)).filter(camp)).toEqual([]); expect(find(s, at(0, 3), at(5, 3)).every((p) => p.z === 35)).toBe(true);
+    // Whoever stands in it is led out of it, and once it is nobody's any more the road is a road again.
+    expect(find(s, at(5, 3), at(10, 3)).length).toBeGreaterThan(2); at1.fill(0); expect(find(s, at(0, 3), at(10, 3)).every((p) => p.z === 35)).toBe(true);
+  });
 });
 
 /** Somebody with real feet between real walls, who does nothing but walk where the arrow points, and hops when he is held up. Metres he has walked; Infinity if he never gets there. */

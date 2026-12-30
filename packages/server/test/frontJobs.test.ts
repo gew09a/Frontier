@@ -114,6 +114,14 @@ describe('a spot that is held', () => {
   it('more of them come for more people, and fewer for a group that is not all there', () => {
     const lot = ['a', 'b', 'c', 'd', 'e']; expect([1, 2, 3].map((n) => m.f.lotFor(['a', 'b'], 1, n).length)).toEqual([2, 3, 4]); expect([3, 5, 10].map((n) => m.f.lotFor(lot, 5, n).length)).toEqual([3, 5, 9]); expect(m.f.lotFor(lot, 5, 40).length).toBeLessThanOrEqual(14);
   });
+  it('counts for whoever fell at it as well, even if he is still on the way back when it is over', () => {
+    const g = game(), [lamp] = at(g, g.p, 'blessing') as [NpcEntity]; const sue = g.more('Sue'); for (const p of [g.p, sue]) { take(p, 'blessing'); stand(g, p, lamp.move, 4); } g.step(100); press(g, g.p, lamp); expect(g.until(() => foes(g, 'blessing').length > 0, 10_000)).toBe(true);
+    sue.god = false; m.death.die(g.zone, sue, null); g.step(1000); expect(sue.state).toBe('dead'); m.death.respawn(g.zone, sue); g.step(1000); expect(Math.hypot(sue.move.x - lamp.move.x, sue.move.z - lamp.move.z)).toBeGreaterThan(200);
+    expect(g.until(() => { slay(g, g.p, 'blessing'); return have(g.p, 'blessing') === 1; }, 120_000)).toBe(true); expect(have(sue, 'blessing')).toBe(1);
+    // Whoever only walks away from it has not.
+    const tom = g.more('Tom'), ann = g.more('Ann'); g.step(18_000); for (const p of [tom, ann]) { take(p, 'blessing'); stand(g, p, lamp.move, 4); } g.step(100); press(g, tom, things(g, 'blessing')[0]!); expect(g.until(() => foes(g, 'blessing').length > 0, 10_000)).toBe(true);
+    m.tele.teleportPlayer(g.zone, ann, lamp.move.x + 120, lamp.move.z); expect(g.until(() => { slay(g, tom, 'blessing'); return have(tom, 'blessing') === 1; }, 120_000)).toBe(true); expect(have(ann, 'blessing')).toBe(0);
+  });
   it('is lost when nobody stands by it any more, and nothing is lost by that', () => {
     const g = game(); ours(g, 2); const [well] = at(g, g.p, 'well') as [NpcEntity]; take(g.p, 'well'); stand(g, g.p, well.move, 3); g.step(100); press(g, g.p, well); expect(g.until(() => foes(g, 'well').length > 0, 10_000)).toBe(true);
     m.tele.teleportPlayer(g.zone, g.p, well.move.x + 90, well.move.z); expect(g.until(() => !m.jobs.jobsIn(g.zone)!.runs.has('well'), 30_000)).toBe(true); expect(have(g.p, 'well')).toBe(0); expect(well.state).toBe('idle');
