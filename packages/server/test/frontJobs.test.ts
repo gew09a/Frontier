@@ -19,7 +19,7 @@ function game(): Game {
   const come = (name: string): PlayerEntity => { const p = m.world.spawnPlayer(zone, name, 'warrior'); p.god = true; said.set(p, []); return p; }, p = come('Orla');
   const g: Game = {
     world, zone, p, said, more: come,
-    step(ms) { for (let t = 0; t < ms; t += 50) { now += 50; for (const q of zone.players.values()) q.lastInputAt = now; m.world.tickWorld(world, now); for (const q of zone.faults.splice(0)) throw new Error(q.what, { cause: q.err }); for (const q of zone.players.values()) for (const o of q.outbox.splice(0)) if (o.t === 'notice') said.get(q)!.push(o.text); else if (o.t === 'scene') said.get(q)!.push(`[${o.text ?? ''}]`); } },
+    step(ms) { for (let t = 0; t < ms; t += 50) { now += 50; for (const q of zone.players.values()) q.lastInputAt = now; m.world.tickWorld(world, now); for (const q of zone.faults.splice(0)) throw new Error(q.what, { cause: q.err }); for (const q of zone.players.values()) for (const o of q.outbox.splice(0)) if (o.t === 'notice') said.get(q)!.push(o.text); else if (o.t === 'scene') { said.get(q)!.push(`[${o.text ?? ''}]`); /* The sign at the top of the screen says which quest it is. */ if (o.text) expect(o.title).toBe(m.s.TALES[o.tale]!.name); } } },
     until(ok, ms) { for (let t = 0; t < ms; t += 250) { if (ok()) return true; g.step(250); } return ok(); },
   };
   g.step(1500); return g;

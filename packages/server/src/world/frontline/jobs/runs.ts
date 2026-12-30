@@ -1,4 +1,4 @@
-import { ENEMIES, WORLD_ABILITIES, addThreat, contSlope, resolveCollisions, waterAt, type EnemyId } from '@frontier/shared';
+import { ENEMIES, TALES, WORLD_ABILITIES, addThreat, contSlope, resolveCollisions, waterAt, type EnemyId } from '@frontier/shared';
 import { HANDLES, JOBS, lotFor, strengthFor, walkAt, walkLength, type HoldJob, type WalkJob } from '@frontier/shared/frontline';
 import { requestState } from '../../../sim/ai/types.ts';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
@@ -45,7 +45,7 @@ export function runRows(busy: (zone: Zone, job: string) => boolean): Row[] {
 // ── Set going ───────────────────────────────────────────────────────────────────
 const fresh = (zone: Zone, job: HoldJob | WalkJob, at: { x: number; z: number }): Run => ({ job, crew: new Map(), at: { x: at.x, z: at.z }, lots: 0, foes: new Set(), nextAt: zone.now + RUN.firstMs, sentAt: zone.now, nearAt: zone.now, hurt: 0, text: '', goneAt: null, walker: null });
 function say(zone: Zone, r: Run, text: string): void { r.text = text; for (const [id, tale] of r.crew) { const p = zone.players.get(id); if (p) sayTo(p, r, tale); } }
-const sayTo = (p: PlayerEntity, r: Run, tale: string): void => { p.outbox.push({ t: 'scene', tale, text: r.text || null, ...(r.text ? { at: { x: Math.round(r.at.x), z: Math.round(r.at.z), r: RUN.thereM } } : {}) }); };
+const sayTo = (p: PlayerEntity, r: Run, tale: string): void => { p.outbox.push({ t: 'scene', tale, text: r.text || null, ...(r.text ? { title: TALES[tale]!.name, at: { x: Math.round(r.at.x), z: Math.round(r.at.z), r: RUN.thereM } } : {}) }); };
 function join(zone: Zone, r: Run): void {
   for (const id of r.crew.keys()) { const p = zone.players.get(id); if (!p) r.crew.delete(id); else if (!wants(p, r.job.id)) { p.outbox.push({ t: 'scene', tale: r.crew.get(id)!, text: null }); r.crew.delete(id); } }
   for (const p of zone.players.values()) if (!r.crew.has(p.id) && p.state !== 'dead' && metresTo(p, r.at) < RUN.joinM) { const w = wants(p, r.job.id); if (w) { r.crew.set(p.id, w.tale); if (r.text) sayTo(p, r, w.tale); } }
