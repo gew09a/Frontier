@@ -58,7 +58,7 @@ function thunder(stage: Stage): THREE.Object3D[] {
   const h: Height = (x, z) => land(9)(x, z) + 13 * Math.exp(-(((x - 6) / 50) ** 2) - ((z - 74) / 26) ** 2) + 3 * smooth(16, 3, Math.hypot(x, z)), out: THREE.Object3D[] = [country(h, paintLand({ gold: ['#8d7746', '#6f5b38', '#a88f58'], track: (x, z) => smooth(20, 6, Math.hypot(x - 6, z - 72)) * 0.8 }), { tex: 2.2 }), ...spread(wheatShapes(), field(h, 30000, { to: 190, from: 2.2, power: 1.8, s: [0.85, 1.25], grow: 0.9, keep: (x, z) => 1 - smooth(20, 6, Math.hypot(x - 6, z - 72)) }))];
   out.push(...herd([{ at: [6, h(6, 72) - 0.2, 72], yaw: -2.0, s: 2.5 }])); const r = dice(3), sp: Spot[] = []; for (let i = 0; i < 26; i++) { const x = -150 + 300 * r(), z = 150 + 190 * r(); sp.push({ at: [x, h(x, z), z], yaw: -1.2 + 0.5 * r(), s: 1 }); } out.push(...herd(sp));
   ([['folk_huntress@mount_horse_grey#idle', -9.5, 26, 0.35], ['warrior@mount_horse_black#idle', -14, 30, 0.5], ['ranger@mount_horse_brown#idle', 14.5, 27, -0.2], ['mage@mount_horse_grey#idle', 18.5, 31, -0.3]] as const).forEach(([u, x, z, a]) => stage.put(u, x, h(x, z), z, a));
-  for (const [x, y, z, i] of [[40, 40, 120, 26000], [-60, 30, 130, 12000]] as const) { const l = new THREE.PointLight('#a9c0ff', i, 400, 2); l.position.set(x, y + h(x, z), z); out.push(l); }
+  for (const [x, y, z, i] of [[40, 40, 120, 26000], [-60, 30, 130, 12000], [-34, 26, 34, 9000]] as const) { const l = new THREE.PointLight('#a9c0ff', i, 400, 2); l.position.set(x, y + h(x, z), z); out.push(l); }
   out.push(...bolt([70, 460, 760], [36, h(36, 700), 700], 2.0, 3), ...bolt([-190, 520, 1300], [-260, h(-260, 1250), 1250], 2.6, 8), ...bolt([330, 480, 1500], [300, h(300, 1450), 1450], 2.4, 5));
   const cl: Puff[] = []; for (const [x, y, z, w, k] of [[0, 560, 1700, 640, 1], [-900, 600, 1900, 700, 2], [900, 600, 1900, 700, 3], [300, 900, 2400, 900, 4], [-500, 900, 2400, 900, 5]] as const) cl.push(...bank(x, y, z, w, 170, k, 14, 0.95)); out.push(clouds(cl, { fade: 5, lit: '#8f9fc0', under: '#1f2738', flat: 0.8 }), birds([10, 60, 130], 46, 120, 40, 1.4, 2, '#15171c')); return out;
 }
@@ -69,7 +69,7 @@ const concept: Concept = {
   shots: {
     hero: { x: 0, y: 8.4, z: 0, yaw: 2, pitch: 5, fov: 38, t: 0.715, unit: 3, shade: { half: 130, ahead: 95 } },
     two: { x: 0, y: 4.6, z: 0, yaw: 0, pitch: 3.5, fov: 52, t: 0.775, shade: { half: 110, ahead: 80 }, own: { build: camp, land: { x: -3640, z: 3000, yaw: -42 }, mood: { ...MOOD, cover: 0.42, gold: 1.1, haze: '#e6b98a', sight: 3600 } } },
-    three: { x: 0, y: 5.6, z: 0, yaw: 2, pitch: 14.5, fov: 47, t: 0.755, unit: 3, shade: { half: 130, ahead: 80 }, own: { build: thunder, land: { x: -3640, z: 3000, yaw: -28 }, mood: { ...MOOD, haze: '#6d7a8e', mid: '#46546e', high: '#232d42', cloud: '#a7b2c8', under: '#2c3548', sun: '#d9deef', sky: '#a3b2d0', soil: '#6d6452', sunI: 3.4, hemiI: 2.4, cover: 0.95, storm: 1, gold: 0.1, sight: 2600, wind: 2.4 } } },
+    three: { x: 0, y: 5.6, z: 0, yaw: 2, pitch: 11.5, fov: 48, t: 0.755, unit: 3, shade: { half: 130, ahead: 80 }, own: { build: thunder, land: { x: -3640, z: 3000, yaw: -28 }, mood: { ...MOOD, haze: '#6d7a8e', mid: '#46546e', high: '#232d42', cloud: '#a7b2c8', under: '#2c3548', sun: '#d9deef', sky: '#a3b2d0', soil: '#6d6452', sunI: 3.4, hemiI: 2.4, cover: 0.95, storm: 1, gold: 0.1, sight: 2600, wind: 2.4 } } },
   },
 };
 export default concept;
