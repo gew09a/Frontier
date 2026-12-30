@@ -58,7 +58,7 @@ Look at them: `preview.html?world=frontline&mode=beasts&rows=front:wild_low_wolf
 
 **Models nobody plays yet**, because nobody in the game is one: basilisk, gnoll_raider, mimic, sporeling, snapjaw, turnip_biter, pot_gremlin, moss_snail, giant_bumblebee, owl. The horse is no mount yet: it has neither saddle nor bridle.
 
-**Bodies that still need a model**, most seen first. The number is a rough measure for the wilds of the front: heads one meets of it, landscape by landscape, added up (all wolves together: 25). Nothing is counted there that lives only in the Aldermark or in caves.
+**Bodies that still need a model**, most seen first. The number is a rough measure for the wilds of the front: heads one meets of it, landscape by landscape, added up (all wolves together: 14). Nothing is counted there that lives only in the Aldermark or in caves.
 
 | Heads | Body | Creatures | What it is |
 |---|---|---|---|
