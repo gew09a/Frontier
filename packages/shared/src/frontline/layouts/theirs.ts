@@ -57,7 +57,7 @@ function seat(s: Desk): void {
 export function* theirs(node: Desk['node'], ring: Ring): Generator<void, { desk: Desk; stands: readonly Box[] }> {
   const s = desk(node, 'theirs'); if (node.ring === 0) return { desk: s, stands: [] };
   const b = node.banner, held = until((v) => v.ours || v.flag !== 'them'); s.keep(b.x, b.z, 7);
-  s.part('banner'); s.set('vhar_banner', b, b.yaw, (v) => v.flag === 'them', 1.3); for (const k of [0, 1, 2]) s.put('vhar_post', round(b, b.yaw + k * 2.1 + 1, 3.6), b.yaw + k * 2.1 + 1, held); s.things.push({ it: { key: 'banner', kind: 'banner', of: 'them', ...b }, when: (v) => v.flag === 'them' }); s.clears.push({ it: { x: b.x, z: b.z, r: 10 }, when: () => true });
+  s.part('banner'); s.set('vhar_banner', b, b.yaw, (v) => v.flag === 'them', 1.8); for (const k of [0, 1, 2]) s.put('vhar_post', round(b, b.yaw + k * 2.1 + 1, 3.6), b.yaw + k * 2.1 + 1, held); s.things.push({ it: { key: 'banner', kind: 'banner', of: 'them', ...b }, when: (v) => v.flag === 'them' }); s.clears.push({ it: { x: b.x, z: b.z, r: 10 }, when: () => true });
   s.part('seat'); seat(s); node.camps.forEach((c, i) => { s.part(`camp:${i}`); camp(s, i, c); });
   yield; return { desk: s, ...(yield* natives(s, ring)) };
 }

@@ -6,17 +6,17 @@ import { part, type Prop } from '../env/kit/prop.ts';
 
 /**
  * What the Vhar build. They follow herds, and everything they own was an animal or a tree: whole trunks that cross over the ridge and are never
- * sawn off, hides laced over them, tusks at every door, and paint of three colours, ochre, chalk and soot. No white wall, no chimney, no straight edge.
+ * sawn off, hides laced over them, tusks at every door, and paint of three colours: the red of dried blood, chalk and soot. No white wall, no chimney, no straight edge.
  */
 const TAU = Math.PI * 2;
 const BARK: Paint = { c: (f) => (f.g % 5 === 2 ? '#5d4c3c' : f.g % 7 === 3 ? '#382e26' : '#4a3c30'), v: 0.1, top: 0.12, fade: [-0.2, 1.6, 0.7], surf: 'bark' };
 const POLE: Paint = { c: (f) => (f.g % 5 === 1 ? '#75604a' : '#5f4d3b'), v: 0.1, top: 0.12, surf: 'bark' };
 const IVORY: Paint = { c: (f) => (f.y < 0.7 ? '#93866a' : '#cfc3a2'), v: 0.07, top: 0.1, surf: 'bone' }, BONE: Paint = { c: '#c6ba9a', v: 0.08, top: 0.12, surf: 'bone' };
-const OCHRE: Paint = { c: '#8a3823', v: 0.12, top: 0.05, surf: 'none' }, CHALK: Paint = { c: '#c9bfa8', v: 0.09, top: 0.05, surf: 'none' }, SOOT: Paint = { c: '#241f1c', v: 0.06, top: 0, surf: 'none' }, DARK: Paint = { c: '#120e0b', v: 0, top: 0, surf: 'none' }, /** Boards in the shade of a roof: dark, and still boards. */ SHADE: Paint = { c: (f) => (f.g % 3 ? '#4b3a2a' : '#3f3023'), v: 0.12, top: 0.2, fade: [0, 9, 0.8], surf: 'timber' };
+const OCHRE: Paint = { c: '#76180f', glow: 0.06, v: 0.12, top: 0.05, surf: 'none' }, CHALK: Paint = { c: '#b9ad92', v: 0.09, top: 0.05, surf: 'none' }, SOOT: Paint = { c: '#241f1c', v: 0.06, top: 0, surf: 'none' }, DARK: Paint = { c: '#120e0b', v: 0, top: 0, surf: 'none' }, /** Boards in the shade of a roof: dark, and still boards. */ SHADE: Paint = { c: (f) => (f.g % 3 ? '#4b3a2a' : '#3f3023'), v: 0.12, top: 0.2, fade: [0, 9, 0.8], surf: 'timber' };
 const LASH: Paint = { c: '#93794f', v: 0.12, surf: 'none' }, MUDDY: Paint = { c: (f) => (f.g % 4 === 1 ? '#5a4a38' : '#4b3e30'), v: 0.08, top: 0.08, surf: 'earth' }, SOD: Paint = { c: (f) => (f.g % 4 === 1 ? '#6c6a40' : '#575a38'), v: 0.08, top: 0.1, surf: 'turf' };
 const EMBER: Paint = { c: '#ff9a3c', glow: 0.9, v: 0, top: 0, surf: 'none' }, COAL: Paint = { c: '#d8601e', glow: 0.75, v: 0.1, top: 0, surf: 'none' };
 /** Hides come off different beasts: light, middling, dark, and one that has been painted. */
-const HIDES: readonly Paint[] = ['#a08560', '#84694a', '#66503a', '#7c4a35'].map((c): Paint => ({ c: (f) => (f.g % 6 === 2 ? shade(c, 0.86) : f.g % 9 === 4 ? shade(c, 1.1) : c), v: 0.07, top: 0.08, fade: [0, 1.4, 0.72], surf: 'cloth' }));
+const HIDES: readonly Paint[] = ['#7d6548', '#63492f', '#46352a', '#6e1f15'].map((c): Paint => ({ c: (f) => (f.g % 6 === 2 ? shade(c, 0.86) : f.g % 9 === 4 ? shade(c, 1.1) : c), v: 0.07, top: 0.08, fade: [0, 1.4, 0.72], surf: 'cloth' }));
 function shade(c: string, k: number): string { return `#${[1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(c.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('')}`; }
 
 /** A sheet over any form, turned away from `inside`. */

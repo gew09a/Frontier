@@ -18,6 +18,7 @@ import { PLACE_SIZE } from '../size.ts';
 import { STREET, streetsOf } from '../places/streets.ts';
 
 export { mainGate, postOf } from './streets.ts';
+export { keepAt } from './desk.ts';
 
 export type { FrontFoe, FrontPerson, FrontPost, FrontThing, FrontThingKind, LayoutMore, NodeLayout } from './types.ts';
 

@@ -31,3 +31,5 @@ const LIT: Readonly<Partial<Record<StructureKind, readonly Lit[]>>> = {
 const NONE: readonly Lit[] = [];
 /** The lights of a thing by the name it is drawn under, or by its own. */
 export const reignLights = (id: string, look: number): readonly Lit[] => LIT[id as StructureKind] ?? LIT[looks.get(id as ReignPackId)?.[look]?.kind as StructureKind] ?? NONE;
+/** Every kind that says whose land it is, for whoever measures them. */
+export const REIGN_KINDS = [...PACKED.reign_small, ...PACKED.reign_large, 'vhar_temple', 'vhar_temple_cold'] as const;

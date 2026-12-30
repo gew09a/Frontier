@@ -14,10 +14,10 @@ import { hides, pole, ring, tusk } from './nativeKit.ts';
 const TAU = Math.PI * 2;
 export const TARRED: Paint = { c: (f) => (f.g % 5 === 2 ? '#43301f' : f.g % 7 === 3 ? '#1f1712' : '#30231a'), v: 0.12, top: 0.14, surf: 'bark' }, /** Where the axe has been: the heart of the trunk. */ HEART: Paint = { c: '#8a6c47', v: 0.1, top: 0.1, surf: 'timber' }, PLANK: Paint = { c: (f) => (f.g % 3 ? '#41301f' : '#33261a'), v: 0.12, top: 0.16, surf: 'timber' };
 export const TUSK: Paint = { c: (f) => (f.y < 0.8 ? '#7a6448' : f.y < 2.4 ? '#b8a681' : '#d8cba9'), v: 0.08, top: 0.1, surf: 'bone' }, TOOTH: Paint = { c: '#cfc09c', v: 0.1, top: 0.1, surf: 'bone' }, IRON: Paint = { c: (f) => (f.g % 6 === 1 ? '#4c3427' : '#2b282b'), v: 0.12, top: 0.24, surf: 'metal' }, BRONZE: Paint = { c: '#8a6a3c', v: 0.12, top: 0.22, surf: 'metal' }, CORD: Paint = { c: '#7d6644', v: 0.12, surf: 'none' };
-export const BLACKSTONE: Paint = { c: (f) => (f.g % 5 === 1 ? '#4d474b' : f.g % 7 === 2 ? '#332d31' : '#3f393d'), v: 0.12, top: 0.18, surf: 'stone' }, /** What has run down there for eighty years. */ STAIN: Paint = { c: '#3c0a08', v: 0.12, top: 0, surf: 'none' };
+export const BLACKSTONE: Paint = { c: (f) => (f.g % 5 === 1 ? '#4d474b' : f.g % 7 === 2 ? '#332d31' : '#3f393d'), v: 0.12, top: 0.18, surf: 'stone' }, /** What has run down there for eighty years. */ STAIN: Paint = { c: '#260908', v: 0.12, top: 0, surf: 'none' };
 /** The cloth carries a little light of its own: red is red from the next hill on. */
-const RED: Paint = { c: (f) => (f.g % 5 === 1 ? '#6d120d' : f.g % 7 === 3 ? '#8d1a12' : '#7d150f'), glow: 0.14, v: 0.09, top: 0.04, surf: 'cloth' }, INK: Paint = { c: '#140d0d', v: 0.05, top: 0, surf: 'none' };
-export const REDPAINT: Paint = { c: '#74160f', glow: 0.08, v: 0.12, top: 0.05, surf: 'none' };
+const RED: Paint = { c: (f) => (f.g % 5 === 1 ? '#5c100c' : f.g % 7 === 3 ? '#7b1811' : '#6b130d'), glow: 0.1, v: 0.09, top: 0.04, surf: 'cloth' }, INK: Paint = { c: '#140d0d', v: 0.05, top: 0, surf: 'none' };
+export const REDPAINT: Paint = { c: '#6a140e', glow: 0.08, v: 0.12, top: 0.05, surf: 'none' };
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 export const cone = (a: V3, b: V3, r: number, n = 5): Poly => tube([a, [lerp(a[0], b[0], 0.55), lerp(a[1], b[1], 0.55), lerp(a[2], b[2], 0.55)], b], [r, r * 0.6, 0.004], n);
@@ -136,7 +136,7 @@ export function maskPost(v: number, d: Detail): Prop {
 /** `vhar_shackles`: iron, a ring, and nobody in it. */
 export function shackles(v: number, d: Detail): Prop {
   const H = [2.2, 2.7][v]!, out: Prop = [...spike([0, -0.6, 0], [0.05, H, 0], 0.17, d, 7)]; if (d) return out;
-  out.push(part(join(ring([0.02, H * 0.62, 0], 0.19, 0.16, 8), ring([0.01, H * 0.2, 0], 0.2, 0.12, 8), hoop([0, H * 0.62, 0.22], 0.1, 0.025, 8, [Math.PI / 2, 0, 0]), ...[-1, 1].flatMap((s) => [chain([0, H * 0.58, 0.24], [s * 0.55, 0.12, 0.7 + s * 0.1], 0.05, 0.2), hoop([s * 0.62, 0.07, 0.8 + s * 0.1], 0.11, 0.024, 8)])), IRON), part(loft([{ y: 0, r: 0.75 }, { y: 0.025, r: 0.6 }], { n: 9 }), STAIN)); return out;
+  out.push(part(join(ring([0.02, H * 0.62, 0], 0.19, 0.16, 8), ring([0.01, H * 0.2, 0], 0.2, 0.12, 8), hoop([0, H * 0.62, 0.22], 0.1, 0.025, 8, [Math.PI / 2, 0, 0]), ...[-1, 1].flatMap((s) => [chain([0, H * 0.58, 0.24], [s * 0.55, 0.12, 0.7 + s * 0.1], 0.05, 0.2), hoop([s * 0.62, 0.07, 0.8 + s * 0.1], 0.11, 0.024, 8)])), IRON)); return out;
 }
 /** `vhar_streamers`: over a lane from pole to pole, higher than a rider: teeth, bells, scraps of red. One walks under it. */
 export function streamers(v: number, d: Detail): Prop {
@@ -154,7 +154,7 @@ export function cages(v: number, d: Detail): Prop {
     bars.push(d ? tube([[x, y + h, 0], [x, H, 0]], [0.04], 3) : chain([x, y + h, 0], [x, H - 0.1, 0], 0, 0.2)); floor.push(xf(loft([{ y: 0, r: r * 0.9 }, { y: 0.08, r: r * 0.95 }], { n: d ? 5 : 10 }), { p: [x, y, 0] }));
   }
   out.push(part(join(...bars), IRON), part(join(...floor), PLANK)); if (d) return out;
-  out.push(part(join(...[0, 1, 2].map((i) => xf(loft([{ y: 0, r: 0.6 }, { y: 0.02, r: 0.45 }], { n: 8 }), { p: [(i - 1) * 2.15, 0.01, 0.05] }))), STAIN), part(join(...[-1, 1].map((s) => ring([s * X, H, 0], 0.2, 0.36, 8, [0, 0, Math.PI / 2]))), CORD), ...ribbons([-X, H - 0.1, 0.1], 1.3, 3, d, v), ...ribbons([X, H - 0.1, 0.1], 1.1, 2, d, v + 3)); return out;
+  out.push(part(join(...[-1, 1].map((s) => ring([s * X, H, 0], 0.2, 0.36, 8, [0, 0, Math.PI / 2]))), CORD), ...ribbons([-X, H - 0.1, 0.1], 1.3, 3, d, v), ...ribbons([X, H - 0.1, 0.1], 1.1, 2, d, v + 3)); return out;
 }
 /** `vhar_tusk`: one, by a road or at a corner. */
 export function loneTusk(v: number, d: Detail): Prop { const H = [4.6, 5.8][v]!, s = v ? 1 : -1; return [...greatTusk(0, 0, H, s, d, v), ...(d ? [] : ribbons([s * H * 0.115, H * 0.52, 0.2], 1.2, 3, d, v))]; }

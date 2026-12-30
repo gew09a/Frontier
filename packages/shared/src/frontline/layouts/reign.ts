@@ -21,9 +21,9 @@ export interface Rank {
 export const RANK: Readonly<Record<PlaceKind, Rank>> = {
   post: { arch: 'vhar_tusk_gate', lit: [2, 1], heart: 'vhar_cages', r: 4.6, faces: 3, cages: 0, drum: false, towers: 0, every: 7, lines: 1, odds: 3 },
   works: { arch: 'vhar_tusk_gate', lit: [2, 1], heart: 'vhar_altar', r: 4.4, faces: 5, cages: 1, drum: false, towers: 1, every: 8, lines: 2, odds: 5 },
-  village: { arch: 'vhar_tusk_gate', lit: [3, 2], heart: 'vhar_altar', r: 4.8, faces: 6, cages: 1, drum: false, towers: 1, every: 0, lines: 3, odds: 8 },
+  village: { arch: 'vhar_tusk_gate', lit: [3, 2], heart: 'vhar_altar', r: 4.8, faces: 6, cages: 1, drum: false, towers: 2, every: 0, lines: 3, odds: 8 },
   warcamp: { arch: 'vhar_great_tusk_gate', lit: [4, 3], heart: 'vhar_pyre', r: 10, faces: 9, cages: 3, drum: true, towers: 2, every: 5, lines: 2, odds: 8 },
-  town: { arch: 'vhar_great_tusk_gate', lit: [5, 3], heart: 'vhar_altar', r: 4.8, faces: 6, cages: 2, drum: true, towers: 2, every: 0, lines: 3, odds: 8 },
+  town: { arch: 'vhar_great_tusk_gate', lit: [5, 3], heart: 'vhar_altar', r: 4.8, faces: 6, cages: 2, drum: true, towers: 1, every: 0, lines: 3, odds: 8 },
 };
 /** While it is theirs, and until our wagons have come: `burnt` from when our banner stands there. */
 export const ruled = (burnt: StructureKind | boolean): When => (v: View) => (v.ours && v.growth >= 1 ? false : v.flag === 'us' ? burnt : true);
@@ -43,7 +43,7 @@ function onRoad(g: At, out: number): At | null {
   const c = o; let yaw = g.yaw, best = Infinity; for (let k = -14; k <= 14; k++) { const a = g.yaw + k * 0.07, e = [-6, -3, 3, 6].reduce((m, r) => { const p = round(c, a, r); return m + contRoadDistance(p.x, p.z); }, 0) + Math.abs(k) * 0.01; if (e < best) { best = e; yaw = a; } } return { ...c, yaw };
 }
 
-export function reign(s: Desk, ring: Ring, h: ReturnType<typeof hearts>, o: { readonly doors: readonly Pt[]; readonly lanes: readonly Pt[]; readonly homes: readonly (Pt & { r: number })[] }): void {
+export function reign(s: Desk, ring: Ring, h: ReturnType<typeof hearts>, o: { readonly doors: readonly Pt[]; readonly lanes: readonly Pt[]; readonly homes: readonly (Pt & { r: number })[]; /** Lengths of the wall within, and which of the outer one has come down. */ readonly inner: readonly (At & { s: number })[]; readonly breach: number | null }): void {
   const n = s.node, kind = placeOf(n), rank = RANK[kind], on = ruled(true), cloth = ruled('vhar_burnt_banner'), gone = ruled(false), main = mainGate(n, ring.gates);
   const feet: Pt[] = [...s.foes.flatMap(({ it }) => [it, ...(it.route ?? [])]), ...s.people.map(({ it }) => it), ...o.doors, ...s.things.map(({ it }) => it)];
   /** Whether something of this size may stand there: on dry ground, on nobody's toes, in no lane, no door and no wall. */
@@ -66,17 +66,21 @@ export function reign(s: Desk, ring: Ring, h: ReturnType<typeof hearts>, o: { re
   // ── The ways in ──
   s.part('ways in'); ring.gates.forEach((g, i) => {
     const first = i === main, great = kind === 'town' || kind === 'warcamp'; let hung = 0;
-    for (const e of [-1, 1]) for (const [r, a] of [[kind === 'town' ? 8.4 : 7, 3], [kind === 'town' ? 9.6 : 8.4, 4.4], [6.2, 7.6]] as const) if (put('vhar_banner', by(g, e * r, a), g.yaw, cloth, great ? 1.25 : 1.05)) { hung++; break; }
+    for (const e of [-1, 1]) for (const [r, a] of [[kind === 'town' ? 8.4 : 7, 3], [kind === 'town' ? 9.6 : 8.4, 4.4], [6.2, 7.6]] as const) if (put('vhar_banner', by(g, e * r, a), g.yaw, cloth, great ? 1.35 : 1.25)) { hung++; break; }
     // The tusks stand where the road is by then: as near as whatever lies before the gate allows. No other place on it is a way in more than this one.
     if (first) for (const d of kind === 'town' ? [31, 34, 37, 28, 41, 45] : [15, 17, 13, 19, 22, 26, 30]) { const p = onRoad(g, d); if (p && (rank.arch === 'vhar_great_tusk_gate' ? over(rank.arch, p, 4.2, 1.1, gone) : over(rank.arch, p, 3.1, 0.65, gone))) { for (const e of [-1, 1]) { put('vhar_spikes', by(p, e * (great ? 9.4 : 7.4), -0.6), p.yaw + e * 0.12, gone); if (great) put('vhar_tusk', by(p, e * 12.8, 1), p.yaw, gone); } s.clears.push({ it: { x: p.x, z: p.z, r: 11 }, when: () => true }); break; } }
-    for (let k = 0, d = first ? (kind === 'town' ? 38 : 21) : 11; k < rank.lit[first ? 0 : 1]; k++, d += 9.5) { const p = onRoad(g, d); if (!p) continue; for (const e of [-1, 1]) for (let u = 2.6; u < 7; u += 0.35) { const q = by(p, e * u, 0); if (contRoadDistance(q.x, q.z) > 0.9) { put('vhar_torch', q, p.yaw, gone); break; } } }
+    for (let k = 0, d = first ? (kind === 'town' ? 38 : 21) : 11; k < rank.lit[first ? 0 : 1]; k++, d += 9.5) { const p = onRoad(g, d); if (!p) continue; for (const e of [-1, 1]) for (let u = 2.6; u < 7; u += 0.35) { const q = by(p, e * u, 0); if (contRoadDistance(q.x, q.z) > 1.35) { put('vhar_torch', q, p.yaw, gone); break; } } }
     if (hung < 2 && first) put('vhar_tusk', by(g, 9.5, 8), g.yaw, gone);
-    if (first) for (const [k, e] of [1, -1].entries()) if (k < rank.towers) for (const [r, a] of [[11, -7], [11, 9], [14, -8], [9, -12], [16, 10]] as const) if (put('vhar_firetower', by(g, e * r, kind === 'town' ? Math.abs(a) + 22 : a), g.yaw, gone)) break;
+    // High fires: beside this gate, in a camp on both sides of it; the second one of a village by the gate farthest from here.
+    const last = !great && rank.towers > 1 && ring.gates.length > 1 && i === ring.gates.map((q, k) => ({ k, d: far(q, ring.gates[main]!) })).sort((p, q) => q.d - p.d)[0]!.k;
+    if (first || last) for (const [k, e] of [1, -1].entries()) if (k < (great ? rank.towers : 1)) for (const [r, a] of [[11, -7], [11, 9], [14, -8], [9, -12], [16, 10]] as const) if (put('vhar_firetower', by(g, e * r, kind === 'town' ? Math.abs(a) + 22 : a), g.yaw, gone)) break;
   });
   // Lines over the ways that lead in, where nobody's roof is in the way.
   s.part('lines'); let lines = 0; for (const g of [ring.gates[main]!, ...ring.gates.filter((_, i) => i !== main)].filter(Boolean)) for (const d of [-13, -19, -26, -34, 24, 9]) { if (lines >= rank.lines) break; const p = onRoad({ ...g, yaw: d < 0 ? g.yaw + Math.PI : g.yaw }, Math.abs(d)); if (p && over('vhar_streamers', p, 5.2, 0.2, gone)) { lines++; break; } }
 
   // ── Along its walls ──
+  // Down a wall of stone, theirs or the old kings': on every third length, inside and out. Where the wall lets nobody through no banner of theirs is missing.
+  if (kind === 'town') { s.part('hangings'); [...ring.pieces.map((q, i) => ({ q, i, breach: i === o.breach })), ...o.inner.map((q, i) => ({ q, i, breach: false }))].forEach(({ q, i, breach }) => { if (!breach && i % 3 === 1 && q.s > 0.8 && contRoadDistance(q.x, q.z) > 4) s.set('vhar_hanging', q, q.yaw, gone).seed = i; }); for (const g of ring.gates) for (const e of [-1, 1]) s.set('vhar_hanging', by(g, e * 4.75, 2.75), g.yaw, gone).seed = 3; }
   if (rank.every) { s.part('walls'); ring.pieces.forEach((q, i) => { if (i % rank.every === 2) put('vhar_banner', by(q, 0, -1.9), q.yaw, cloth, 1.15); }); }
 
   // ── Between the houses ──
