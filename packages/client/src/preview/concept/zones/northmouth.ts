@@ -24,7 +24,7 @@ function bridge(b: Bricks, from: number, to: number, o: { seed?: number; houses?
   b.tone = ([x, y, z], c) => { const f = fbm(x / 9, y / 9, z / 9, 3); c.multiplyScalar(1 + 0.2 * f); if (y < 8) c.lerp(C('#5a6a4a'), 0.6 * smooth(7, 0.5, y + 4 * f)); };
   for (const s of [-1, 1]) archBridge(b, [s * 14.5, DECK, from], [s * 14.5, DECK, to], { wide: 15, arches: n, deep: DECK + 10, stone: STONE, wall: 0, thick: 5, pier: 0.27, tex: 2.6 });
   for (let i = 0; i <= n; i++) { const z = from + i * SPAN; b.box(0, DECK - 6, z, 14.2, 5.4, 9, STONE, 'brick', { tex: 2.4 }); for (const s of [-1, 1]) { const x = s * 25; b.drum(x, -10, z, 6.2, 5.2, 18, STONE, 'brick', { n: 10, tex: 2.4 }); b.drum(x, 8, z, 5.6, 1.2, 6, '#8f8270', 'brick', { n: 10, tex: 2.4 }); b.box(s * 22.6, DECK - 9, z, 2.2, 6, 8, STONE, 'brick', { head: 1.5, tex: 2 }); } }
-  for (const s of [-1, 1]) for (let z = from; z < to; z += 25) { b.box(s * 22.4, DECK - 1.6, z + 12.5, 1.2, 1.6, 25, '#c0b098', 'stone', { tex: 2 }); for (let k = 0; k < 4; k++) { b.box(s * 23.2, DECK - 3.2, z + 3 + k * 6.2, 2.6, 3.2, 0.7, '#5a4030', 'timber', { head: 1.4 }); } } b.tone = null; b.box(0, DECK - 0.9, (from + to) / 2, 15, 0.9, to - from, '#9a8a74', 'cobble', { tex: 1.8 });
+  for (const s of [-1, 1]) for (let z = from; z < to; z += 25) { b.box(s * 22.4, DECK - 1.6, z + 12.5, 1.2, 1.6, 25, '#c0b098', 'stone', { tex: 2 }); for (let k = 0; k < 4; k++) { b.box(s * 23.2, DECK - 3.2, z + 3 + k * 6.2, 2.6, 3.2, 0.7, '#5a4030', 'timber', { head: 1.4 }); } } b.tone = null; for (let z = from; z < to; z += 12.5) b.box(0, DECK - 0.9, z + 6.25, 15, 0.9, 12.5, '#9a8a74', 'cobble', { tex: 1.8 });
   if (o.houses === false) return { objects: out, lamps, puffs, homes };
   const kept = (z: number): boolean => z > k0 && z < k1;
   // Houses, one leaning on the next.
@@ -111,7 +111,7 @@ const concept: Concept = {
   shots: {
     hero: { x: 0, y: 11, z: 0, yaw: -4, pitch: 6.2, fov: 39, t: 0.763, shade: { half: 620, ahead: 520, high: 20, size: 8192 }, unit: 5, bloom: 1.3 },
     two: { x: 1.4, y: 5.4, z: 0, yaw: 0, pitch: 9.5, fov: 60, t: 0.97, shade: { half: 110, ahead: 80, size: 4096 }, unit: 1.8, bloom: 1.5, own: { build: under, land: { x: -8000, z: 0, yaw: 30 }, mood: { ...MOOD, haze: '#22406a', mid: '#1c3560', high: '#0c1a3a', cloud: '#4a6294', under: '#1c2c4c', sun: '#a8c4f4', sky: '#7fa0dc', soil: '#7a6458', sunI: 2.8, hemiI: 2.9, sight: 1100, mist: 420, mistTop: 6, gold: 0, cover: 0.2 } } },
-    three: { x: 11.5, y: DECK + 7.6, z: 341, yaw: -9, pitch: 5.5, fov: 60, t: 0.835, shade: { half: 90, ahead: 50, high: 6, size: 8192 }, unit: 1.8, bloom: 1.4, own: { build: market, land: { x: -8000, z: 0, yaw: -40 }, mood: { ...MOOD, haze: '#5f6a92', mid: '#4a4f80', high: '#1c2350', cloud: '#9a7a92', under: '#2a2c48', sun: '#a8b4e8', sky: '#8a98d0', soil: '#7a6a70', sunI: 2.6, hemiI: 2.7, sight: 3000, gold: 0.2 } } },
+    three: { x: 11.5, y: DECK + 8.2, z: 340, yaw: -8, pitch: 13.5, fov: 66, t: 0.835, shade: { half: 90, ahead: 50, high: 6, size: 8192 }, unit: 1.8, bloom: 1.4, own: { build: market, land: { x: -8000, z: 0, yaw: -40 }, mood: { ...MOOD, haze: '#5f6a92', mid: '#4a4f80', high: '#1c2350', cloud: '#9a7a92', under: '#2a2c48', sun: '#a8b4e8', sky: '#8a98d0', soil: '#7a6a70', sunI: 2.6, hemiI: 2.7, sight: 3000, gold: 0.2 } } },
 
   },
 };
