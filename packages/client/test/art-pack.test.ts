@@ -57,7 +57,7 @@ describe('a body made by hand', () => {
   });
   it('its blow lands in the moment the server has named, whether there is much time or little', () => {
     const still = { ...motion, at: (_: number, out: ReturnType<typeof newStance>) => { out.t.fill(0); } }, moves: Moves = { idle: still, gaits: [motion], all: new Map(), hit: null, death: still, attack: [{ ...motion, loop: false, secs: 0.4, blow: 0.2 }] };
-    const d = { rig, levels: [], skins: [], key: '', skeleton: '', moves: '', triangles: 0, tall: 1 } as unknown as Dressed, g = { speed: 0, moveAngle: 0, grounded: true, vy: 0, yaw: 0 };
+    const d = { rig, levels: [], skins: [], rows: [], grip: 'fists', key: '', skeleton: '', moves: '', triangles: 0, tall: 1 } as unknown as Dressed, g = { speed: 0, moveAngle: 0, grounded: true, vy: 0, yaw: 0 };
     for (const contact of [0.06, 0.2, 0.9]) {
       const a = createModelAnimator(d, moves, instantiateRig(rig.rig), null, 1, 3); a.update(0.1, g); a.strike('attack', contact, false);
       let t = 0; while (a.winding && t < 3) { a.update(1 / 120, g); t += 1 / 120; }
@@ -71,7 +71,7 @@ describe('what somebody has on', () => {
   const index = { pieces: { torso: piece({ region: 'torso' }), feet: piece({ region: 'feet' }), hair: piece({ kind: 'hair' }), full_beard: piece({ kind: 'hair' }), shirt: piece({ kind: 'armor', hides: ['torso'] }), hat: piece({ kind: 'armor', hides: ['hair'], brim: 1.6 }), hood: piece({ kind: 'armor', hides: ['hair', 'beard'] }) } } as unknown as ArtIndex;
   it('hides what lies under it, and of the hair only what is in the hat', () => {
     expect(shownOf(index, ['torso', 'feet', 'shirt']).map((x) => x.id)).toEqual(['feet', 'shirt']);
-    expect(shownOf(index, ['hair', 'full_beard', 'hat'])).toEqual([{ id: 'hair', below: 1.6 }, { id: 'full_beard', below: Infinity }, { id: 'hat', below: Infinity }]);
+    expect(shownOf(index, ['hair', 'full_beard', 'hat'])).toEqual([{ at: 0, id: 'hair', below: 1.6 }, { at: 1, id: 'full_beard', below: Infinity }, { at: 2, id: 'hat', below: Infinity }]);
     expect(shownOf(index, ['hair', 'full_beard', 'hood']).map((x) => x.id)).toEqual(['hood']);
     expect(shownOf(index, ['torso', 'nothing_of_that_name']).map((x) => x.id)).toEqual(['torso']);
   });

@@ -13,6 +13,8 @@ export const looseOf = (all: readonly (Loose | null)[]): Loose => ({ moved: [...
 
 export interface Motion extends Loose {
   readonly secs: number; readonly loop: boolean; readonly speed: number; readonly blow: number;
+  /** Seconds, where one waits with it raised; left out: a little more than half way to the blow. */
+  readonly top?: number;
   /** The whole body as the clip has it at this moment. */
   at(sec: number, out: Stance): void;
 }

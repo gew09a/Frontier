@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { ART_VERSION, readTrack, writeCorners, writeTrack, type ArtIndex, type Corners, type Piece, type Skin } from '../../packages/client/src/render/models/format.ts';
 import { clipsOf } from './clips.ts';
-import { farthest, jointsOf, moved, readMesh, readSkeleton, share, thinner, type Bones } from './meshes.ts';
+import { farthest, jointsOf, moved, readMesh, readSkeleton, share, stringOf, thinner, type Bones } from './meshes.ts';
 import { readGlb, type Glb } from './glb.ts';
 import { readManifest, type Entry } from './manifest.ts';
 import { groundSpeed } from './soles.ts';
@@ -89,10 +89,11 @@ for (const e of [...ready].sort((a, b) => rank(a) - rank(b))) {
   try {
     const family = e.skeleton ?? 'human', body = e.fits[0] ?? e.body ?? e.files[0]!.split('/').at(-2) ?? family, b = e.kind === 'weapon' ? bonesOf(family) : buildOf(openGlb(join(art, e.files[0]!)), family, body), grip = e.kind === 'weapon' ? (e.hand === 'left' ? 'grip_l' : 'grip_r') : undefined, held = grip ? b.roles[grip] : undefined;
     if (grip && held === undefined) throw new Error(`no bone for ${grip}`);
-    const levels = e.files.map((f) => { const glb = openGlb(join(art, f)); return { mesh: readMesh(glb, b, held, (s) => notes.push(`${e.id}: ${s}`)), skin: skinOf(glb, f, e) }; });
+    let pull: Piece['pull'];
+    const say = (s: string): void => { notes.push(`${e.id}: ${s}`); }, levels = e.files.map((f) => { const glb = openGlb(join(art, f)), mesh = readMesh(glb, b, held, say), string = held === undefined ? null : stringOf(glb, b, held, mesh, say); if (string) pull ??= string; return { mesh, skin: skinOf(glb, f, e) }; });
     if (levels.length === 1 && levels[0]!.mesh.index.length > 3 * 60) for (const [share, open] of [[0.45, false], [0.12, true]] as const) levels.push({ mesh: await thinner(levels[0]!.mesh, share, open), skin: levels[0]!.skin });
     const name = e.kind === 'hair' || e.kind === 'head' ? e.id : dirname(e.files[0]!).split('/').slice(1).join('_') || e.id, holds = Object.fromEntries(Object.entries(e.holds).flatMap(([bone, what]) => { const r = Object.entries(b.roles).find(([, k]) => k === b.named.get(bone))?.[0]; if (r) return [[r, what]]; notes.push(`${e.id} holds ${what} at ${bone}, and there is no such bone`); return []; }));
-    const piece: Piece = { kind: e.kind, skeleton: b.name, file: '', levels: [], hides: [...new Set([...e.hides, ...e.hidesAlso])], ...(e.region ? { region: e.region } : {}), ...(e.slot ? { slot: e.slot } : {}), ...(e.fits.length ? { fits: e.fits } : {}), ...(e.body ? { body: e.body } : {}), ...(grip ? { grip } : {}), ...(e.kind === 'enemy' ? { moves: movesFor(e) } : {}), ...(Object.keys(holds).length ? { holds } : {}) };
+    const piece: Piece = { kind: e.kind, skeleton: b.name, file: '', levels: [], hides: [...new Set([...e.hides, ...e.hidesAlso])], ...(e.region ? { region: e.region } : {}), ...(e.slot ? { slot: e.slot } : {}), ...(e.fits.length ? { fits: e.fits } : {}), ...(e.body ? { body: e.body } : {}), ...(grip ? { grip } : {}), ...(e.weapon ? { weapon: e.weapon } : {}), ...(pull ? { pull } : {}), ...(e.kind === 'enemy' ? { moves: movesFor(e) } : {}), ...(Object.keys(holds).length ? { holds } : {}) };
     // Two centimetres up inside it nobody sees where the hair ends.
     if (e.slot === 'head' && e.hidesAlso.length) { let y = Infinity; const at = levels[0]!.mesh.position; for (let i = 1; i < at.length; i += 3) y = Math.min(y, at[i]!); piece.brim = Number((y + 0.02).toFixed(3)); }
     if (e.kind === 'body') regions.set(e.id, levels[0]!.mesh);

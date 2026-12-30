@@ -1,5 +1,5 @@
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
-import type { ArtSkeleton, Corners } from '../../packages/client/src/render/models/format.ts';
+import { STRING, type ArtSkeleton, type Corners } from '../../packages/client/src/render/models/format.ts';
 import type { Glb } from './glb.ts';
 
 export type Quat = [x: number, y: number, z: number, w: number];
@@ -70,6 +70,22 @@ export function readMesh(glb: Glb, b: Bones, held: number | undefined, note: (s:
   for (let i = 0; i < n * 2; i++) { const v = uv[i]!; if (v < -0.001 || v > 1.001) out++; uvs[i] = Math.round(Math.max(0, Math.min(1, v)) * 65535); }
   if (out > 0) note(`${out} texture coordinates lie outside the picture and are cut off at its edge`);
   return { position, normal, tangent, smooth, uv: uvs, bone, weight, index };
+}
+
+/**
+ * A bow has a second shape, drawn. It is only its string that moves then, all of it the same way and its middle furthest: so that is a joint of its own (STRING), and
+ * every corner hangs on it as far as it goes along. Null: the thing has one shape, or one that is not made like that.
+ */
+export function stringOf(glb: Glb, b: Bones, held: number, c: Corners, note: (s: string) => void): [number, number, number] | null {
+  const t = glb.doc.meshes?.[0]?.primitives[0]?.targets?.[0]?.POSITION; if (t === undefined) return null;
+  const d = glb.read(t), n = d.length / 3; let far = 0; for (let i = 0; i < n; i++) if (Math.hypot(d[i * 3]!, d[i * 3 + 1]!, d[i * 3 + 2]!) > Math.hypot(d[far * 3]!, d[far * 3 + 1]!, d[far * 3 + 2]!)) far = i;
+  const pull = [d[far * 3]!, d[far * 3 + 1]!, d[far * 3 + 2]!], l2 = pull[0]! ** 2 + pull[1]! ** 2 + pull[2]! ** 2; if (l2 < 1e-6) return null; let off = 0;
+  for (let i = 0; i < n; i++) {
+    const k = Math.max(0, Math.min(1, (d[i * 3]! * pull[0]! + d[i * 3 + 1]! * pull[1]! + d[i * 3 + 2]! * pull[2]!) / l2)); off = Math.max(off, Math.hypot(d[i * 3]! - pull[0]! * k, d[i * 3 + 1]! - pull[1]! * k, d[i * 3 + 2]! - pull[2]! * k));
+    const w = Math.round(k * 255); c.bone[i * 4 + 1] = w ? STRING : 0; c.weight[i * 4 + 1] = w; c.weight[i * 4] = 255 - w;
+  }
+  if (off > 0.01) note(`its second shape bends in more than one direction, up to ${(off * 100).toFixed(1)} cm of that are left out`);
+  return turned(b.rest[held]!, pull).map((v) => Number(v.toFixed(4))) as [number, number, number];
 }
 
 /** Where the joints of a file are, in the order of the skeleton; null for a joint it does not have. Turned joints would need clips of their own, so they have to be as they are in the skeleton. */

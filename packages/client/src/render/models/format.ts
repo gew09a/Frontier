@@ -41,9 +41,15 @@ export interface Piece {
   brim?: number;
   /** Of weapons: the role of the bone it is held at. Its corners lie as that hand sees them, not in the space of a body. */
   grip?: string;
+  /** Of weapons: sword, greatsword, polearm, staff, bow, shield. Says how it is held and what is done with it. */
+  weapon?: string;
+  /** Of a bow: how far the middle of its string comes back, metres, as the hand sees it. Its corners hang on STRING as far as they go along. */
+  pull?: [number, number, number];
   /** Of creatures, and of whoever is one piece from head to foot: whose moves are its own, and what it holds, role of the bone → weapon. */
   moves?: string; holds?: Record<string, string>;
 }
+/** Among the bones of a weapon's corners: not one of the body's, but its string. */
+export const STRING = 254;
 export interface ArtBone { name: string; /** Place in the list; -1 the first. */ parent: number; /** Standing still, in the space of the body, metres. */ at: [number, number, number] }
 /**
  * `family`: whose clips move it. People of another build have the same bones in other places: a skeleton of their own, of the family of people.
@@ -119,13 +125,13 @@ export function readTrack(from: ArrayBuffer, at: number, c: Pick<ArtClip, 'keys'
 }
 
 /** What is seen of somebody: without what is covered entirely, and of hair under a hat only what is `below` its edge. `worn`: ids of pieces, the body among them. */
-export function shownOf(index: ArtIndex, worn: readonly string[]): { id: string; below: number }[] {
-  const on = worn.flatMap((id) => index.pieces[id] ?? []), hidden = new Set(on.flatMap((p) => p.hides)), out: { id: string; below: number }[] = [];
-  for (const id of worn) {
+export function shownOf(index: ArtIndex, worn: readonly string[]): { /** Which of them. */ at: number; id: string; below: number }[] {
+  const on = worn.flatMap((id) => index.pieces[id] ?? []), hidden = new Set(on.flatMap((p) => p.hides)), out: { at: number; id: string; below: number }[] = [];
+  for (const [at, id] of worn.entries()) {
     const p = index.pieces[id]; if (!p || (p.kind === 'body' && p.region !== undefined && hidden.has(p.region))) continue;
     // Beards and hair are both hair to whoever makes them, but a hat hides only one of them.
     const beard = /beard/.test(id), over = p.kind === 'hair' && hidden.has(beard ? 'beard' : 'hair') ? on.filter((q) => q.hides.includes(beard ? 'beard' : 'hair')).map((q) => q.brim ?? -Infinity) : [];
-    out.push({ id, below: Math.min(Infinity, ...over) });
+    out.push({ at, id, below: Math.min(Infinity, ...over) });
   }
   return out.filter((x) => x.below > -Infinity);
 }

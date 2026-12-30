@@ -4,8 +4,10 @@ import { bc1, bc3, bc5, half, type Page } from '../env/kit/modelled/blocks.ts';
  * Painted pictures as the card wants them: every size it may ask for, from what they are to a few points, so that it never has to make any itself, and
  * a page can be filled one skin at a time. It takes a tenth of a second for each: a helper thread does it (paint.worker.ts).
  */
+/** A picture of a few plain squares, not a file: it is made as large as it has to be without smoothing anything. `lit`: what of it shines. */
+export interface Flat { w: number; h: number; d: Uint8Array; lit?: Uint8Array }
 export interface Order {
-  id: number; base: Blob; /** See Skin.maps. */ maps: Blob | null; glow: boolean;
+  id: number; base: Blob | Flat; /** See Skin.maps. */ maps: Blob | null; glow: boolean;
   /** Points of the colours; the others are half as wide. */
   wide: number;
   /** How many sizes the page has. */
@@ -32,9 +34,11 @@ const smaller = (p: Page, sizes: number, linear: boolean, write: (p: Page) => Ui
 const plain = ({ d }: Page): Uint8Array<ArrayBuffer> => new Uint8Array(d);
 const two = ({ w, h, d }: Page): Uint8Array<ArrayBuffer> => { const o = new Uint8Array(w * h * 2); for (let i = 0; i < w * h; i++) { o[i * 2] = d[i * 4]!; o[i * 2 + 1] = d[i * 4 + 1]!; } return o; };
 
+function larger(d: Uint8Array, { w, h }: Flat, W: number): Uint8Array { const o = new Uint8Array(W * W * 4); for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const a = (y * W + x) * 4, b = (Math.floor((y / W) * h) * w + Math.floor((x / W) * w)) * 4; for (let k = 0; k < 4; k++) o[a + k] = d[b + k]!; } return o; }
+
 export async function paint(o: Order): Promise<Painted> {
-  const w = o.wide, h = w / 2, dye = new Uint8Array(h * h * 4), bump = new Uint8Array(h * h * 4).fill(128);
-  const base = smaller({ w, h: w, d: await pointsOf(o.base, w, w) }, o.colours, false, o.packed ? bc1 : plain);
+  const w = o.wide, h = w / 2, flat = o.base instanceof Blob ? null : o.base, dye = flat?.lit ? larger(flat.lit, flat, h) : new Uint8Array(h * h * 4), bump = new Uint8Array(h * h * 4).fill(128);
+  const base = smaller({ w, h: w, d: flat ? larger(flat.d, flat, w) : await pointsOf(o.base as Blob, w, w) }, o.colours, false, o.packed ? bc1 : plain);
   if (o.maps) {
     const from = await pointsOf(o.maps, h * 3, h * 2), row = h * 3 * 4, low = h * row, one = h * 4;
     for (let y = 0; y < h; y++) for (let x = 0; x < h; x++) {

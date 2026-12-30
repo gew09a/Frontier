@@ -140,6 +140,8 @@ export interface SkeletonInstance {
   root: Joint;
   /** 16 floats read by the shaders: see toon.ts for the layout. */
   fx: Float32Array;
+  /** Other numbers behind the bones (`more`). */
+  recolour(to: Float32Array): void;
   /** Joints to matrices, in model space. Call after posing; the upload happens when it is next drawn. */
   commit(): void;
   /** Where a point given in the rest pose has gone with its bone, in model space. */
@@ -168,15 +170,15 @@ class PoseSkeleton extends THREE.Skeleton {
   }
 }
 
-/** One live skeleton. Bone 0 is detached: its "matrix" carries shader state, not a transform. `more`: sixteen numbers each, behind the bones, that never change; the shaders know what they are (models/dress.ts). */
-export function instantiateRig(rig: Rig, more: Float32Array | null = null): SkeletonInstance {
+/** One live skeleton. Bone 0 is detached: its "matrix" carries shader state, not a transform. `more`: sixteen numbers each, behind the bones, that hardly ever change (`recolour`); the shaders know what they are (models/dress.ts). `room`: for so many of them, if there may be more later. */
+export function instantiateRig(rig: Rig, more: Float32Array | null = null, room = 0): SkeletonInstance {
   const n = rig.names.length, bones: Joint[] = [], { parent, rest, order } = rig;
   for (const i of order) {
     const p = parent[i]!, position = new THREE.Vector3();
     if (p >= 0) position.set(rest[i * 3]! - rest[p * 3]!, rest[i * 3 + 1]! - rest[p * 3 + 1]!, rest[i * 3 + 2]! - rest[p * 3 + 2]!);
     bones[i] = { name: rig.names[i]!, parent: p >= 0 ? bones[p]! : null, position, quaternion: new THREE.Quaternion(), scale: new THREE.Vector3(1, 1, 1) };
   }
-  const skeleton = new PoseSkeleton(n + (more?.length ?? 0) / 16), out = skeleton.boneMatrices as Float32Array;
+  const skeleton = new PoseSkeleton(n + Math.max(room, (more?.length ?? 0) / 16)), out = skeleton.boneMatrices as Float32Array;
   // Model-space joint origins; the rotation part is shared with `out`.
   const org = new Float32Array(n * 3);
   // Not bone 0: its last number is the affix, and nobody is born with one.
@@ -184,6 +186,7 @@ export function instantiateRig(rig: Rig, more: Float32Array | null = null): Skel
   if (more) out.set(more, n * 16);
 
   return {
+    recolour(to) { out.set(to.length > out.length - n * 16 ? to.subarray(0, out.length - n * 16) : to, n * 16); skeleton.dirty = true; },
     skeleton, bones, root: bones[B.root]!, fx: out.subarray(0, 16),
     commit() {
       for (let k = 0; k < n; k++) {
