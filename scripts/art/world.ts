@@ -44,7 +44,7 @@ export function packLand(read: (file: string) => Uint8Array, props: readonly Pro
     const solid = Object.keys(p.maps).find((k) => k !== 'leaves' && !/_(normal|mask)$/.test(k)), maskOf = (name: string): string | undefined => p.maps[`${name}_mask`] ?? ((name === 'leaves') === has[1] ? p.mask : undefined);
     if (has[0] && !solid) throw new Error('no picture for what is not leaves'); if (has[1] && !p.maps.leaves) throw new Error('no picture for its leaves');
     const place = (name: string | undefined, there: boolean, cut: boolean): number => (there && name ? sheetOf(p.maps[name]!, p.maps[`${name}_normal`], maskOf(name), cut) : -1);
-    const m: LandModel = { file: '', levels: [], sheets: [place(solid, has[0]!, false), place('leaves', has[1]!, true)], colours: [p.colours.R ?? null, p.colours.G ?? null, p.colours.B ?? null, p.colours.A ?? null], neutral: p.neutral ?? '#b1b1b1', high: Number(levels[0]!.position.reduce((a, v, i) => (i % 3 === 1 ? Math.max(a, v) : a), 0).toFixed(3)), girth: p.girth ?? null, boughs: p.boughs ?? null };
+    const m: LandModel = { file: '', levels: [], sheets: [place(solid, has[0]!, false), place('leaves', has[1]!, true)], colours: [p.colours.R ?? null, p.colours.G ?? null, p.colours.B ?? null, p.colours.A ?? null], neutral: p.neutral ?? '#b1b1b1', high: Number(levels[0]!.position.reduce((a, v, i) => (i % 3 === 1 ? Math.max(a, v) : a), 0).toFixed(3)), girth: p.girth ?? null };
     for (const l of levels) { const b = writeLand(l); m.levels.push({ at, verts: l.leaf.length, tris: l.index.length / 3 }); parts.push(b); at += b.length; }
     const all = new Uint8Array(at); let o = 0; for (const b of parts) { all.set(b, o); o += b.length; }
     m.file = keep(`land_${p.id}`, all); out.models[p.id] = m;

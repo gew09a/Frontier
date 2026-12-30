@@ -6,8 +6,8 @@ export interface LandModel {
   sheets: [solid: number, leaves: number];
   /** Colours it was delivered in: what its mask calls red (leaves), green (berries, or cut wood where there are no leaves), blue (moss) and the rest (bark, stone). */
   colours: [r: string | null, g: string | null, b: string | null, a: string | null];
-  /** Metres: how high it is, half as broad as whatever one bumps into, and where its boughs begin; null: nobody says. */
-  high: number; girth: number | null; boughs: number | null;
+  /** Metres: how high it is, and half as broad as whatever one bumps into; null: nobody says. */
+  high: number; girth: number | null;
   /** The grey that stands for them in the pictures. */
   neutral: string;
 }

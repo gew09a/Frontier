@@ -16,7 +16,7 @@ export interface Look extends Dyes {
 }
 export interface GrownRow {
   looks: readonly Look[];
-  /** `tree`: as high as ours, and its trunk as broad as what one bumps into, up to where the boughs begin. `stump`: as broad as ours, and as high as `tall`. `even`: larger or smaller as a whole, by its breadth. */
+  /** `tree`: as high as ours, and its trunk as broad as what one bumps into. `stump`: as broad as ours, and as high as `tall`. `even`: larger or smaller as a whole, by its breadth. */
   fit: 'tree' | 'stump' | 'even';
   /** So many times as large as it was delivered it may be. */
   size: readonly [least: number, most: number];

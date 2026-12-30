@@ -10,7 +10,7 @@ One row for each kind in `packages/client/src/render/env/kit/grown/table.ts`: it
 
 | Kind | Models | What is done to them |
 |---|---|---|
-| `mossoak`, `oak` | four grown oaks and an old one | Exactly as high as ours. A tree is stretched by a fifth at most and made smaller by a third at most; what is beyond that stays ours. The trunk grows as broad as our collider up to the first boughs |
+| `mossoak`, `oak` | four grown oaks and an old one | Exactly as high as ours. A tree is stretched by a fifth at most and made smaller by a third at most; what is beyond that stays ours. The trunk is made as broad as our collider, by less and less up to the crown |
 | `beech`, `spruce`, `birch` | three each | The same |
 | `larch`, `fir`, `fieldelm`, `poplar`, `seapine` | one each | The same |
 | `willow`, `snag`, `hawthorn`, `appletree` | two each | The same |
@@ -19,7 +19,7 @@ One row for each kind in `packages/client/src/render/env/kit/grown/table.ts`: it
 | `hazel`; `thicket`; `heatherbush` | hawthorn bushes; brambles and hawthorn; heather | The same |
 | what covers the ground: `tallgrass`, `fern`, `reeds` | grass tuft, fern, reeds | In the colours of the country. The lawn under it stays ours |
 
-**A new kind or shape** needs its model in the delivery, `npm run art`, and a line in the row. The size by which it is chosen (`is`) is written down because the helper who plants the far pictures has not seen the model; how high it really is, how broad its trunk and where its boughs begin the packer measures or reads.
+**A new kind or shape** needs its model in the delivery, `npm run art`, and a line in the row. The size by which it is chosen (`is`) is written down because the helper who plants the far pictures has not seen the model; how high it really is and how broad its trunk the packer measures or reads.
 
 **Colours** are as delivered unless the row says otherwise (`main`, `berries`, `moss`, `bark`). Every shape of a common tree comes in two or three, because no tree of ours has the colour of its neighbour.
 

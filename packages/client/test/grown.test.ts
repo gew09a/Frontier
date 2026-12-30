@@ -21,7 +21,7 @@ function post(r: number, h: number): LandCorners {
   const g = new THREE.CylinderGeometry(r, r, h, 12, 8), n = g.getAttribute('position').count, at = Array.from(g.getAttribute('position').array, (v, i) => (i % 3 === 1 ? v + h / 2 : v)), flag = [0, h * 0.5, 0, 2, h * 0.5, 0, 2, h, 0];
   return { position: Float32Array.from([...at, ...flag]), normal: new Int8Array((n + 3) * 4).map((_, i) => (i % 4 === 0 ? 127 : 0)), grow: new Uint8Array((n + 3) * 4).map((_, i) => [128, 60, 255, 0][i % 4]!), uv: Float32Array.from({ length: (n + 3) * 2 }, (_, i) => (i % 2 ? i * 0.1 - 3 : 0.5)), leaf: new Uint8Array(n + 3).fill(1, n), index: Uint16Array.from([...g.index!.array, n, n + 1, n + 2]) };
 }
-const model = (over: Partial<LandModel> = {}): LandModel => ({ file: '', levels: [], sheets: [0, 1], colours: ['#5a6d33', null, '#5d6b30', '#6b5847'], neutral: '#b1b1b1', high: 16.7, girth: 0.62, boughs: 4.5, ...over });
+const model = (over: Partial<LandModel> = {}): LandModel => ({ file: '', levels: [], sheets: [0, 1], colours: ['#5a6d33', null, '#5d6b30', '#6b5847'], neutral: '#b1b1b1', high: 16.7, girth: 0.62, ...over });
 
 describe('who is played by a model of the land', () => {
   it('nobody, unless one asks for it', () => {
@@ -52,9 +52,16 @@ describe('a model made to fit', () => {
   const sizes = (g: THREE.BufferGeometry, low: number, high: number): { r: number; top: number } => { const p = g.getAttribute('position'), t = g.getAttribute('aTex'); let r = 0, top = 0; for (let i = 0; i < p.count; i++) { if (t.getZ(i) > 0.5) continue; top = Math.max(top, p.getY(i)); if (p.getY(i) >= low && p.getY(i) <= high) r = Math.max(r, Math.hypot(p.getX(i), p.getZ(i))); } return { r, top }; };
   it('has a trunk exactly as broad as what one bumps into, and is as high as ours', () => {
     // Whatever the table says of its height: what counts is the model as it is.
-    for (const k of ['oak', 'mossoak', 'beech', 'spruce'] as const) for (const high of [15, 24]) { const g = rowOf(k)!, d = growthDef(k), b = bake(k, model({ high, girth: 0.5, boughs: 5 }), post(0.5, high), { row: g, look: 0 }), { r, top } = sizes(b, -0.1, 1.9); expect(r, k).toBeCloseTo(d.r, 1); expect(top, k).toBeCloseTo(d.h, 2); }
+    for (const k of ['oak', 'mossoak', 'beech', 'spruce'] as const) for (const high of [15, 24]) { const g = rowOf(k)!, d = growthDef(k), b = bake(k, model({ high, girth: 0.5 }), post(0.5, high), { row: g, look: 0 }), { r, top } = sizes(b, -0.1, 1.9); expect(r, k).toBeCloseTo(d.r, 1); expect(top, k).toBeCloseTo(d.h, 2); }
     const s = rowOf('stump')!, d = growthDef('stump'), t = sizes(bake('stump', model({ sheets: [0, -1], high: 0.35 }), post(s.looks[0]!.is, 0.35), { row: s, look: 0 }), -0.1, 9); expect(t.r).toBeCloseTo(d.r, 1); expect(t.top).toBeCloseTo(s.tall!, 3); expect(s.tall!).toBeLessThan(d.h);
     const b = rowOf('boulder')!, e = growthDef('boulder'); for (const [i, l] of b.looks.entries()) expect(sizes(bake('boulder', model({ sheets: [0, -1], high: 1.3 }), post(l.is, 1.3), { row: b, look: i }), -0.1, 9).r).toBeCloseTo(e.r, 1);
+  });
+  it('gets slimmer all the way up, without a step, and a bough stays where it was', () => {
+    const g = rowOf('beech')!, tall = post(0.54, 24), b = bake('beech', model({ high: 24, girth: 0.54 }), tall, { row: g, look: 0 }), p = b.getAttribute('position'), k = growthDef('beech').h / 24, rings = new Map<number, number>();
+    for (let i = 0; i < tall.leaf.length - 3; i++) { const y = Math.round(p.getY(i) * 10); rings.set(y, Math.max(rings.get(y) ?? 0, Math.hypot(p.getX(i), p.getZ(i)))); }
+    const r = [...rings].sort((x, y) => x[0] - y[0]).map(([, v]) => v); for (let i = 1; i < r.length; i++) { expect(r[i]!).toBeLessThanOrEqual(r[i - 1]! + 1e-6); expect(r[i - 1]! - r[i]!).toBeLessThan(0.16); } expect(r[0]).toBeCloseTo(growthDef('beech').r, 2); expect(r.at(-1)).toBeCloseTo(0.54 * k, 2);
+    // Six metres out at five metres' height: moved by a hand's breadth or two, never by a metre.
+    const c = post(0.54, 24); c.position.set([6, 5, 0], 0); expect(bake('beech', model({ high: 24, girth: 0.54 }), c, { row: g, look: 0 }).getAttribute('position').getX(0) / k).toBeLessThan(6.35);
   });
   it('goes into the same batch as ours, bark and leaves in one draw', () => {
     const mine = finish(shape('mossoak', 0, 0)), g = bake('mossoak', model(), post(0.62, 16.7), { row: rowOf('mossoak')!, look: 1 });
@@ -102,7 +109,7 @@ describe('packing what stands in the land', () => {
   const entry = (id: string, more: object = {}) => ({ id, type: 'prop', category: 'tree', files: [`world/trees/${id}_lod0.glb`, `world/trees/${id}_lod1.glb`], maps: { bark: `world/textures/${id}/bark_basecolor.png`, bark_mask: `world/textures/${id}/bark_mask.png`, leaves: 'world/textures/wood/leaves_basecolor.png' }, mask: 'world/textures/wood/leaves_mask.png', info: { trunk: 0.62, crown: [7, 4.5, 16.7], colors: { neutral: '#b1b1b1', R: { default: '#5a6d33' }, A: { default: '#6b5847' } } }, status: 'wip', origin: 'made by somebody', license: 'ours to use', ...more });
   it('takes them while they are still being made, and says so', () => {
     const { props, ready, refused, waiting } = readManifest([entry('oak'), entry('beech', { status: 'ready' }), entry('elm', { status: 'idea' }), entry('ash', { license: '' }), entry('yew', { files: ['../yew.glb'] }), entry('fir', { maps: { bark: '/etc/bark.png' } })]);
-    expect(props.map((p) => [p.id, p.ready])).toEqual([['oak', false], ['beech', true]]); expect(props[0]).toMatchObject({ girth: 0.62, boughs: 4.5 }); expect(ready).toEqual([]); expect(waiting).toBe(1); expect(refused).toHaveLength(3); expect(JSON.stringify(props)).not.toMatch(/somebody|ours to use/);
+    expect(props.map((p) => [p.id, p.ready])).toEqual([['oak', false], ['beech', true]]); expect(props[0]).toMatchObject({ girth: 0.62 }); expect(ready).toEqual([]); expect(waiting).toBe(1); expect(refused).toHaveLength(3); expect(JSON.stringify(props)).not.toMatch(/somebody|ours to use/);
   });
   it('lets two kinds of tree lie on one sheet of leaves', () => {
     const art = new Map<string, Uint8Array>(), png = new Uint8Array(33); new DataView(png.buffer).setUint32(16, 1024); new DataView(png.buffer).setUint32(12, 0x49484452);
@@ -110,7 +117,7 @@ describe('packing what stands in the land', () => {
       const kept_ = new Map<string, Uint8Array>(), jobs: string[] = [], sheets: Sheets = { job(id, j) { jobs.push(id); expect(j.cut).toBe(id.endsWith('leaves')); expect(j.mask).toMatch(j.cut ? /leaves_mask/ : /bark_mask/); return { base: `${id}.webp`, maps: null }; } }, bad: string[] = [];
       const land = packLand((f) => art.get(f)!, props, sheets, (name, b) => { kept_.set(name, b); return name; }, (w) => { bad.push(w); });
       expect(bad).toEqual([]); expect(land.sheets.map((s) => s.id)).toEqual(['oak.bark', 'wood.leaves', 'beech.bark']); expect(jobs).toHaveLength(3); expect(land.models.oak!.sheets).toEqual([0, 1]); expect(land.models.beech!.sheets).toEqual([2, 1]);
-      expect(land.models.oak).toMatchObject({ high: 6, girth: 0.62, boughs: 4.5 });
+      expect(land.models.oak).toMatchObject({ high: 6, girth: 0.62 });
       const m = land.models.oak!, b = kept_.get(m.file)!.buffer as ArrayBuffer; for (const l of m.levels) { const c = readLand(b, l); expect(Math.max(...c.index)).toBeLessThan(c.leaf.length); expect(new Set(c.leaf)).toEqual(new Set([0, 1])); }
   });
   it('leaves out a model whose picture has not been fetched, and packs the rest', () => {

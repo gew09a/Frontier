@@ -13,7 +13,7 @@ export interface Entry {
   shapes: string[]; itemScale?: number;
 }
 /** What stands in the land. `maps`: its pictures, by what they show (bark, bark_normal, leaves, ...). `ready`: whoever made it calls it finished. */
-export interface Prop { id: string; files: string[]; maps: Record<string, string>; mask?: string; colours: Record<string, string>; neutral?: string; ready: boolean; /** Metres: half its trunk at a meter's height, or half of what one bumps into; and where the boughs begin. */ girth?: number; boughs?: number }
+export interface Prop { id: string; files: string[]; maps: Record<string, string>; mask?: string; colours: Record<string, string>; neutral?: string; ready: boolean; /** Metres: half its trunk at a meter's height, or half of what one bumps into. */ girth?: number }
 const KINDS = new Set(['body', 'head', 'hair', 'eyes', 'armor', 'weapon', 'enemy', 'animation']);
 const record = (v: unknown): Record<string, unknown> => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 const texts = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
@@ -32,12 +32,12 @@ export function readManifest(json: unknown): { ready: Entry[]; props: Prop[]; wa
     if (seen.has(id)) return no('there are two of that id');
     if (!text(e.origin) || !text(e.license)) return no('origin or license is missing');
     if (e.type === 'prop') {
-      const files = texts(e.files), maps: Prop['maps'] = {}, c = record(record(e.info).colors), colours: Prop['colours'] = {}, mask = text(e.mask), neutral = text(c.neutral), info = record(e.info), first = (v: unknown, i: number): number | undefined => { const x = Array.isArray(v) ? (v[i] as unknown) : i === 0 ? v : undefined; return typeof x === 'number' && x > 0 ? x : undefined; }, girth = first(info.trunk, 0) ?? first(info.round, 0), boughs = first(info.crown, 1);
+      const files = texts(e.files), maps: Prop['maps'] = {}, c = record(record(e.info).colors), colours: Prop['colours'] = {}, mask = text(e.mask), neutral = text(c.neutral), info = record(e.info), first = (v: unknown): number | undefined => { const x = Array.isArray(v) ? (v[0] as unknown) : v; return typeof x === 'number' && x > 0 ? x : undefined; }, girth = first(info.trunk) ?? first(info.round);
       if (files.length === 0 || !files.every((f) => PATH.test(f) && f.endsWith('.glb'))) return no('files have to be .glb inside the delivery');
       for (const [k, v] of Object.entries(record(e.maps))) { if (typeof v !== 'string' || !PATH.test(v) || !v.endsWith('.png')) return no(`${k} has to be a .png inside the delivery`); maps[k] = v; }
       if (mask !== undefined && !(PATH.test(mask) && mask.endsWith('.png'))) return no('mask has to be a .png inside the delivery');
       for (const k of ['R', 'G', 'B', 'A']) { const usual = text(record(c[k]).default); if (usual && HEX.test(usual)) colours[k] = usual.toLowerCase(); }
-      seen.add(id); props.push({ id, files, maps, colours, ready: e.status === 'ready', ...(mask ? { mask } : {}), ...(neutral && HEX.test(neutral) ? { neutral: neutral.toLowerCase() } : {}), ...(girth ? { girth } : {}), ...(boughs ? { boughs } : {}) }); return;
+      seen.add(id); props.push({ id, files, maps, colours, ready: e.status === 'ready', ...(mask ? { mask } : {}), ...(neutral && HEX.test(neutral) ? { neutral: neutral.toLowerCase() } : {}), ...(girth ? { girth } : {}) }); return;
     }
     if (typeof e.type !== 'string' || !KINDS.has(e.type)) return no(`unknown type ${String(e.type)}`);
     const files = texts(e.files), info = record(e.info), c = record(info.colors), mask = text(e.mask);

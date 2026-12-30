@@ -21,12 +21,12 @@ export function bake(kind: string, m: LandModel, c: LandCorners, { row, look, si
   const dye = (hex: string | null | undefined): readonly [number, number, number] => { if (!hex) return [1, 1, 1]; const d = lin(hex); return [d[0] / grey[0], d[1] / grey[1], d[2] / grey[2]]; };
   // On the sheet of leaves green is berries; elsewhere it is the wood where it was cut, or stone once more.
   const [r, g, b, a] = m.colours, leaves = dye(l.main ?? r), berries = dye(l.berries ?? g), bark = dye(l.bark ?? (leafy ? a : l.main ?? a)), moss = dye(l.moss ?? b), wood = leafy || !g || g === a ? 0 : third(dye(g));
-  // The trunk as broad as what one bumps into; what was cut off flat as high as ours.
-  const trunk = ours && row.fit === 'tree' && m.girth ? ours.r / (m.girth * k) : 1, /* Lowest leaves may hang down to the ground. */ boughs = Math.max(m.boughs ?? 0, m.high * 0.16), top = ours && row.fit === 'stump' ? (row.tall ?? ours.h) / k : 0, more = top ? Math.max(1, (top - FOOT_M) / (m.high - FOOT_M)) : 1;
+  // The trunk as broad as what one bumps into, by less and less up to the middle of the crown, and only the wood itself: a bough is moved outwards with it, not made longer. What was cut off flat is as high as ours.
+  const trunk = ours && row.fit === 'tree' && m.girth ? ours.r / (m.girth * k) : 1, slim = m.high * 0.6, top = ours && row.fit === 'stump' ? (row.tall ?? ours.h) / k : 0, more = top ? Math.max(1, (top - FOOT_M) / (m.high - FOOT_M)) : 1;
   const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), fx = new Float32Array(n * 3), tex = new Float32Array(n * 3), layer = new Int8Array(n * 4), edge = new Int16Array(n * 4);
   for (let i = 0; i < n; i++) {
     const at = i * 3, o = i * 4, leaf = c.leaf[i] === 1, deep = c.grow[o + 2]! / 255; let x = c.position[at]!, y = c.position[at + 1]!, z = c.position[at + 2]!, v = c.uv[i * 2 + 1]!;
-    if (!leaf && trunk !== 1) { const f = 1 + (trunk - 1) * (1 - smooth(boughs * 0.45, boughs, y)); x *= f; z *= f; }
+    if (!leaf && trunk !== 1) { const out = Math.hypot(x, z) || 1, f = 1 + (Math.min(out, m.girth!) / out) * (trunk - 1) * (1 - smooth(0, slim, y)); x *= f; z *= f; }
     // Its picture is not stretched along with it: the cut lies on another part of the page, and stays as it is.
     if (more !== 1 && y > FOOT_M) { const to = FOOT_M + (y - FOOT_M) * more; if (c.uv[i * 2]! < 0.751) v += (to - y) * BARK_M; y = to; }
     pos[at] = x * k; pos[at + 1] = y * k; pos[at + 2] = z * k;
