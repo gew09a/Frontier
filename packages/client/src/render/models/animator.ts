@@ -49,6 +49,8 @@ const RUSH = 2.2;
 const UP = 1.2, DOWN = 0.85;
 /** Whoever is sent along faster than his clip goes first takes longer steps, up to so much, and then quicker ones, up to so much, and only so many a second for legs of a metre. Past that he slides: a wheel of legs looks worse. */
 const LONGER = 1.45, QUICKER = 2, ROUND_S = 0.42;
+/** Six legs and more may whir: a spider whose legs are a blur looks right, and hers are short and her steps cannot be stretched. */
+const WHIRS = 3.3, MANY = /^l(eg)?\d/;
 /** What somebody is busy with → a clip for it, if there is one. */
 const PASTIMES: Readonly<Record<string, readonly string[]>> = { graze: ['graze', 'peck', 'nibble', 'sniff'], eat: ['graze', 'peck', 'nibble', 'sniff'], howl: ['howl', 'bark'], sleep: ['sleep'], sit: ['sit'], drink: ['graze', 'peck'] };
 /** Blows with a blade; everything else people do with their hands the game shows as it always did, until there are clips for it. */
@@ -84,7 +86,7 @@ export function createModelAnimator(d: Dressed, m: Moves, inst: SkeletonInstance
   const turn = (secs: number): void => { if (!fresh) { pending = true; fadeS = secs; } };
   if (m.hit) m.hit.at(0, start);
   // How the legs are on average in each gait: a longer step swings further to both sides of that. Not where legs also move from their places, or they would come off.
-  const middles = loose.moved.some((i) => i !== B.hips && legs[i]) ? null : m.gaits.map((g) => meanOf(g, n, loose)), legM = Math.max(0.2, rig.rest[B.hips * 3 + 1]!), roundS = ROUND_S * Math.sqrt(legM);
+  const middles = loose.moved.some((i) => i !== B.hips && legs[i]) ? null : m.gaits.map((g) => meanOf(g, n, loose)), legM = Math.max(0.2, rig.rest[B.hips * 3 + 1]!), whirs = rig.names.some((x) => MANY.test(x)), quicker = whirs ? WHIRS : QUICKER, roundS = ROUND_S * Math.sqrt(legM) * (whirs ? 0.4 : 1);
   /** Is there a clip of theirs for it? */
   const own = (a: string): boolean => m.attack.length > 0 && (!people || BLADE.has(a));
 
@@ -136,7 +138,7 @@ export function createModelAnimator(d: Dressed, m: Moves, inst: SkeletonInstance
         if (going > 0 && gaits.length > 0) {
           const back = Math.abs(g.moveAngle) > 1.75 ? -1 : 1, gait = gaits[gear]!, was = phase, feet = four && gear === 0 ? 4 : 2, fast = gait.speed > 0 ? speed / gait.speed : 1, long = middles && gait.speed > 0 ? clamp(0.6 + 0.4 * fast, 1, LONGER) : 1;
           // Whoever floats or hops at a pace of his own does it in his own time, whatever the ground does under him.
-          const rounds = gait.speed > 0 ? Math.min(fast / long / gait.secs, Math.max(1 / gait.secs, Math.min(QUICKER / gait.secs, 1 / roundS))) / hurry : clamp(speed / 2, 1, 1.5) / gait.secs;
+          const rounds = gait.speed > 0 ? Math.min(fast / long / gait.secs, Math.max(1 / gait.secs, Math.min(quicker / gait.secs, 1 / roundS))) / hurry : clamp(speed / 2, 1, 1.5) / gait.secs;
           phase += back * rounds * dt; if (alone < 0.5 && Math.floor(phase * feet) !== Math.floor(was * feet)) steps++;
           gait.at(phase * gait.secs, other);
           if (long > 1.01) { gait.at(phase * gait.secs, third); add(other, middles![gear]!, third, long - 1, legs); }
