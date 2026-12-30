@@ -12,13 +12,12 @@ import numpy as np
 from scipy.interpolate import RBFInterpolator
 
 import drawn as Dr
-import farshore as S
+import saltmouth as S
 import forms as M
 import frontplan as P
 import water as H
 from frontbase import CELL, N, SEED, X0, Z0, at, away, box, far_from, inside, lobed, part, ridge_of, w, xs, zs
-from frontlands import LATER
-from frontplan import ALL_WILDS, HOME, NODES, PLACE
+from frontplan import ALL_WILDS, HOME, LATER, NODES, PLACE
 from native import f32, fbm
 from relief import blur, smooth, warp
 
@@ -311,8 +310,10 @@ def strewn(h, who, inland, wet, clear):
     for c, kinds in P.STANDS.items():
         # The first land's countries run up into the mountains, and up there nobody goes.
         mine = who == P.COUNTRIES.index(c) + 1
-        there = mine & (inland > 30) & ((zs > -1300) | (c not in S.COUNTRIES))
+        there = mine & (inland > 30)
         r, q = np.nonzero(there)
+        if len(r) < 400:
+            continue
         win = np.s_[max(r.min() - 40, 0):r.max() + 40, max(q.min() - 40, 0):q.max() + 40]
         p, free = part(win), np.minimum(clear[win], far_from(~mine[win]) - 6)
         area, own, n = float(there.sum()) * 25 / 1e6, h[win].copy(), []
@@ -343,38 +344,55 @@ def ramps(h):
 
 # ---------------------------------------------------------------- all of it
 
+def terrain():
+    """The land as it was worn out of the continent (continent/salt.py), laid into the window: heights, metres from the sea, the rock of its border, and whose ground is whose."""
+    q = lambda a: cv2.remap(f32(a), f32((xs - S.O) / S.C), f32((zs - S.O) / S.C), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    h, land, wall, in_ = q(S.H), q(S.T['land'].astype(np.float32)), q(S.WALL), q(S.IN)
+    dry = (blur(land, 14, CELL) + 5 * w.noise(2, 90, 3) > 0).astype(np.uint8)
+    # What is no more than a crumb in the sea is none.
+    _n, lab, st, _c = cv2.connectedComponentsWithStats(dry, connectivity=4)
+    dry[st[lab, cv2.CC_STAT_AREA] < 60] = 0
+    inland = ((cv2.distanceTransform(dry, cv2.DIST_L2, 5) - cv2.distanceTransform(1 - dry, cv2.DIST_L2, 5)) * CELL).astype(np.float32)
+    calm = smooth(0.5, 0.2, np.hypot(*np.gradient(blur(h, 30, CELL), CELL)))
+    h = np.maximum(h, 1.5) + (2.2 * w.noise(9, 150, 3) + 0.8 * w.noise(11, 45, 3)) * smooth(2, 16, h) * calm + 5 * w.noise(12, 38, 3, mode='ridged') * smooth(0.6, 1.1, np.hypot(*np.gradient(blur(h, 12, CELL), CELL)))
+    core = np.clip(1 - wall / 85, 0, 1) * (inland > -20)
+    # Five kinds of ground in one country. Wet hollows by the great water; wood where it is damp and on the slopes; the foothills under the border; the shore; and between them the fields.
+    soft, water = blur(h, 60, CELL), far_from(q(S.ACC) > 9000)
+    slope = blur(np.hypot(*np.gradient(blur(h, 12, CELL), CELL)).astype(np.float32), 70, CELL)
+    n1, n2 = w.noise(410, 620, 4), w.noise(411, 190, 3)
+    wood = 0.55 * n1 + 0.22 * n2 + 0.9 * smooth(0.10, 0.26, slope) - 0.5 * smooth(260, 90, inland)
+    for id_, x, z, _y, _a, l in NODES:
+        # Where people live the wood has gone, but for those who live off it.
+        far = {'village': 520, 'town': 420, 'camp': 260}.get(S.SIZE_OF[id_], 0)
+        if far:
+            wood -= 0.9 * np.exp(-(np.hypot(xs - x, zs - z) / far) ** 2)
+    of = lambda c: P.COUNTRIES.index(c) + 1
+    who = np.full(h.shape, of('f_longgrass'), np.uint8)
+    who[wood > 0.30] = of('f_underbough')
+    who[(inland < 190 + 60 * n2) & (soft < 45)] = of('f_strand')
+    who[(water < 170 + 90 * n2) & (soft < 34) & (slope < 0.09) & (inland > 160)] = of('f_fen')
+    who[(soft > 105 + 22 * n1) | (wall < 430 + 120 * n2)] = of('f_shoulder')
+    for _k in range(3):
+        votes = [blur((who == i + 1).astype(np.float32), 34, CELL) for i in range(len(P.COUNTRIES))]
+        who = (np.argmax(votes, 0) + 1).astype(np.uint8)
+    return h.astype(np.float32), inland, core.astype(np.float32), wall, who
+
+
 def make():
-    coast = inside([S.COAST, *(c for L in LATER for c in L.get('coast', []))], ((26, 260, 1), (12, 90, 2), (5, 34, 3)))
-    isles = np.full(xs.shape, -1e4, np.float32)
-    for q, (x, z, r) in enumerate(S.ISLES):
-        win, d = lobed(x, z, [(0, 0, r), (0.7 * r * np.sin(q * 1.7), 0.7 * r * np.cos(q * 1.7), 0.6 * r)], 960 + q)
-        isles[win] = np.maximum(isles[win], np.where(d < 0, -d, -7 * d))
-    inland = np.maximum(coast, isles)
     rivers = rivers_()
-    who = countries(rivers)
-    g, within = beyond(ground())
-    core = np.zeros_like(g)
-    wall, sheer = mountains(within)
-    rise = np.maximum(rock(np.zeros_like(g), core=core), wall)
-    for x, z, r in S.SHEER:
-        win = box(x, z, r)
-        sheer[win] = np.maximum(sheer[win], smooth(r, r - 60, np.hypot(xs[win] - x, zs[win] - z)))
-    # A stack is what is left of a cliff.
-    stack = smooth(0, 4, isles) * (coast < isles)
-    top = g + rise
-    top = top + (16 + 26 * w.noise(22, 260, 2) + 5 * w.noise(23, 40, 2) - top) * stack
-    say('rock')
-    # The sea: a strand where the land is low, a wall where it is high.
+    g, inland, core, within, who = terrain()
+    top, rise = g, np.maximum(120 * core, 0)
+    say('the land as it is')
+    # The sea: a strand where the land is low, a cliff where it is high.
     under = np.where(inland > 0, 0.5 + 0.02 * inland, np.maximum(0.16 * inland, -9 + 0.045 * inland)) + 0.8 * w.noise(20, 60, 3) * smooth(4, -20, inland)
-    under = np.maximum(under - 7 * sheer * smooth(46, 14, inland), -34)
-    reach = np.where(top < 9, 80, 9 + top / 2.1)
-    reach = np.where(isles > coast, 7, reach)
+    under = np.maximum(under, -34)
+    reach = np.where(top < 12, 90, 12 + top / 1.6)
     lip = 3 + 9 * smooth(-0.3, 0.3, w.noise(21, 130, 2))
-    lip = np.where(isles > coast, 1, lip)
+    # Where the mountains reach the sea they go straight down into it: no strand runs round their foot.
+    sheer = smooth(300, 170, within) * (inland > -200)
+    lip, reach, under = lip * (1 - sheer), reach * (1 - sheer) + 5 * sheer, np.where(inland < 0, under - 12 * sheer, under)
     h = under + (top - under) * smooth(lip, lip + reach, inland)
-    for k, e in enumerate(P.EDGES):
-        h = Dr.edge(w, h, dict(e, gather=0, rag=10, wild=10, sink=0.3, hang=2.5), 20 + k)
-    say('coast and steps')
+    say('coast')
     clear = np.full(h.shape, 170, np.float32)
     for q, n in enumerate(NODES):
         win, d = lobed(n[1], n[2], n[5], 300 + q, 180)
@@ -428,7 +446,7 @@ def make():
     h = filled(h, rise, wet, inland, keep)
     h = ramps(no_traps(h))
     say('walls and slopes')
-    return dict(h=h.astype(np.float32), inland=inland, calm=calm, rivers=rivers, outside=outside, yaws=yaws, wet=wet, stands=stands, rise=rise, core=core, who=who, lake=lake, lakes=lake_list)
+    return dict(h=h.astype(np.float32), inland=inland, calm=calm, rivers=rivers, outside=outside, yaws=yaws, wet=wet, stands=stands, rise=rise, core=core, who=who, border=within, lake=lake, lakes=lake_list)
 
 
 def main():

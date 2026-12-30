@@ -11,7 +11,7 @@ import sys
 import cv2
 import numpy as np
 
-from farshore import NODES
+from saltmouth import NODES
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 CACHE, PICTURES = os.environ.get('WORLDGEN_CACHE', '/tmp/worldgen-cache'), os.environ.get('WORLDGEN_PICTURES', '/tmp/w-logs/worldgen')

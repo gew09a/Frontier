@@ -6,7 +6,7 @@ import os
 import cv2
 import numpy as np
 
-import farshore as S
+import saltmouth as S
 import frontplan as P
 import pack
 import water as H
@@ -51,7 +51,7 @@ def grown(m):
     for v in share.values():
         v *= 1 - high
     share['snowpeak'] += 1.5 * high
-    share['scree'] += 1.1 * smooth(190, 270, h) * (1 - high) * (1 - smooth(-0.1, 0.3, n1)) * (zs < -1100)
+    share['scree'] += 1.1 * smooth(190, 270, h) * (1 - high) * (1 - smooth(-0.1, 0.3, n1)) 
     sand = smooth(34, 12, inland) * smooth(6, 2.4, h)
     for v in share.values():
         v *= 1 - sand
@@ -210,7 +210,7 @@ def write(m, say):
     for c in m['cross']:
         print(f"  {'bridge' if c['bridge'] else 'ford'} at ({c['x']:.0f}, {c['z']:.0f}), {c['deck'] - c['level']:.1f} m over the water, {2 * c['reach']:.0f} m long")
     land = m['inland'] > 8
-    walk_, there = land & feet, zs > -1300
+    walk_, there = land & feet, m['border'] > 60
     print(f"  land south of the mountains {(land & there).sum() * 25 / 1e6:.2f} km2, reached on foot {(walk_ & there).sum() * 25 / 1e6:.2f} km2; all lands {walk_.sum() * 25 / 1e6:.2f}; between walkable and wall (0.6 to 1.2): {100 * ((steep > 0.6) & (steep < 1.2) & land & there).sum() / (land & there).sum():.1f} %")
 
 
@@ -251,7 +251,7 @@ def write_ts(laid, m):
 
 def picture(m, say):
     from atlas import COLOUR
-    h, scale = m['h'], 1.7
+    h, scale = m['h'], 1.2
     a = m['a'] if 'a' in m else grown(m)[0]
     rgb = np.array([COLOUR[b] for b in BIOMES], np.float32)[:, ::-1][a]
     gz, gx = np.gradient(h, CELL)
@@ -263,7 +263,7 @@ def picture(m, say):
     for i, l in enumerate(m['lakes']):
         rgb[(m['lake'] == i + 1) & (h < l['level'])] = dict(lava=(30, 90, 240), swamp=(96, 112, 78)).get(l['kind'], (150, 110, 60))
     whole = '--all' in os.sys.argv
-    c = np.s_[(0 if whole else 380):1200, 60:1240]
+    c = np.s_[50:-50, 130:-50]
     im = cv2.resize(np.clip(rgb, 0, 255).astype(np.uint8)[c], None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
     q = lambda x, z: (int(((x - X0) / CELL - c[1].start) * scale), int(((z - Z0) / CELL - c[0].start) * scale))
     def word(text, x, z, size, col=(255, 255, 255)):
@@ -301,10 +301,10 @@ def picture(m, say):
         word(k, x, z - 28, 0.36, col)
     for c_ in COUNTRIES:
         hs = [(x, z) for n, x, z in P.HEARTS if n == c_]
-        if c_ != 'f_larder' or whole:
+        if hs and (c_ != 'f_larder' or whole):
             word(S.CALLED.get(c_, c_).upper(), np.mean([p[0] for p in hs]), np.mean([p[1] for p in hs]) + 90, 0.5, (190, 235, 255))
     for i, (k, x, z, *_r) in enumerate(NODES):
-        if whole or z > -1700:
+        if True:
             word(f'{i} {NAMES[k]}' + (f' ({S.SIZE_OF[k]})' if k in S.SIZE_OF else ''), x, z - 14, 0.52)
     y = im.shape[0]
     cv2.putText(im, '1 km', (24, y - 26), cv2.FONT_HERSHEY_SIMPLEX, .6, (255, 255, 255), 1, cv2.LINE_AA)

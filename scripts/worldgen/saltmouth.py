@@ -1,0 +1,181 @@
+"""The first land behind the portal: the Saltmouth Coast. Not drawn: cut out of the continent (continent/, docs/CONTINENT.md) with its heights, its water and its border of mountains. What is said here is
+only where people have settled on it, which roads join them, and what grows. Same fields as farshore.py had; metres on the map, x to the east, z to the south."""
+import os
+
+import numpy as np
+from scipy import ndimage as nd
+
+from farshore import CAMP, LOBES, lobes
+
+T = {k: v for k, v in np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'continent', 'salt.npz')).items()}
+H, WALL, IN, ACC, REC, O, C = [T[k].astype(np.float32) if k not in ('rec',) else T[k] for k in ('h', 'wall', 'd_in', 'acc', 'rec', 'X0', 'CELL')]
+O, C, M = float(O), float(C), H.shape[0]
+G = O + C * np.arange(M)
+SEA = T['land'] < 0
+SMOOTH = nd.gaussian_filter(H, 3)
+STEEP = np.hypot(*np.gradient(SMOOTH, C))
+STREAM = nd.distance_transform_edt(~((ACC > 1500) & ~SEA)) * C
+SHORE = nd.distance_transform_edt(~SEA) * C
+cell = lambda x, z: (int(round((z - O) / C)), int(round((x - O) / C)))
+
+SIZE_OF = dict(threshold='camp', gullstair='post', redmeadow='village', bellows='works', underbough='works', longbridge='village', windgate='post', coldlantern='village', highseat='town', saltteeth='village', tanpits='works', drumfield='warcamp', stepfield='village', deafwater='post')
+# About where, which way the gate looks (0 south, 90 east), how the level ground is turned.
+ABOUT = dict(threshold=(-100, -900, 80, 0), gullstair=(-930, -1700, -40, 20), redmeadow=(450, -1700, -90, 0), bellows=(1400, -2350, -80, 60), underbough=(1750, 960, -70, 0), longbridge=(1450, -800, -80, 75), windgate=(2750, -760, 250, -30), coldlantern=(2100, 60, -60, 30), highseat=(2300, 640, -90, 0), saltteeth=(300, 900, 0, 80),
+             tanpits=(1050, 1480, -30, -40), drumfield=(2000, 1650, -90, 15), stepfield=(1200, 2650, -80, -60), deafwater=(2300, -1500, 200, 0))
+
+
+def settle(id_, x, z, yaw, turn):
+    """The levellest dry ground near by that is as large as the place."""
+    l = lobes(SIZE_OF[id_], turn)
+    r = max((a * a + b * b) ** .5 + q for a, b, q in l)
+    X, Z = np.meshgrid(G, G)
+    k = 0.62 * r / C
+    rough = np.sqrt(np.maximum(nd.uniform_filter(H ** 2, int(2 * k) + 1) - nd.uniform_filter(H, int(2 * k) + 1) ** 2, 0))
+    d = np.hypot(X - x, Z - z)
+    cost = rough * 9 + 0.30 * d + 4 * np.maximum(0.8 * r - STREAM, 0) + 6 * np.maximum(r + 25 - SHORE, 0) + 5 * np.maximum(r + 260 - WALL, 0)
+    cost[(d > 420) | SEA | (IN < 0)] = 1e9
+    j, i = np.unravel_index(int(np.argmin(cost)), cost.shape)
+    y = float(np.median(H[max(j - 6, 0):j + 7, max(i - 6, 0):i + 7]))
+    return id_, float(G[i]), float(G[j]), round(max(y, 6.0), 1), yaw, l
+
+
+NODES = [settle(k, *v) for k, v in ABOUT.items()]
+_AT = {n[0]: n[1:3] for n in NODES}
+ORDER = ('threshold', 'gullstair', 'redmeadow', 'bellows', 'underbough', 'longbridge', 'windgate', 'coldlantern', 'highseat', 'saltteeth', 'tanpits', 'drumfield', 'stepfield', 'deafwater')
+assert tuple(_AT) == ORDER
+TWO_CAMPS = ('gullstair', 'saltteeth', 'deafwater')
+LINKS = [('threshold', 'gullstair'), ('threshold', 'redmeadow'), ('threshold', 'saltteeth'), ('gullstair', 'redmeadow'), ('redmeadow', 'bellows'), ('redmeadow', 'longbridge'), ('bellows', 'deafwater'), ('bellows', 'longbridge'), ('longbridge', 'deafwater'), ('deafwater', 'windgate'), ('longbridge', 'coldlantern'),
+         ('longbridge', 'saltteeth'), ('longbridge', 'underbough'), ('saltteeth', 'tanpits'), ('tanpits', 'underbough'), ('underbough', 'coldlantern'), ('tanpits', 'stepfield'), ('underbough', 'drumfield'), ('windgate', 'coldlantern'), ('windgate', 'highseat'), ('coldlantern', 'highseat'), ('stepfield', 'drumfield'), ('drumfield', 'highseat')]
+# The emperor's road: from the port to the gate in the east.
+PAVED = {('saltteeth', 'tanpits'), ('tanpits', 'underbough'), ('underbough', 'coldlantern'), ('coldlantern', 'highseat')}
+
+
+def way(a, b):
+    """A few points a road would go by: round hills, and over water where it is narrow."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import dijkstra
+    k = 2
+    s, wet, w = STEEP[::k, ::k], nd.maximum_filter(ACC, 3)[::k, ::k], np.minimum(WALL, SHORE)[::k, ::k]
+    c = 1 + (s / .13) ** 2 + 5 * np.clip((np.log10(np.maximum(wet, 1)) - 2.9) / .6, 0, 2.5) + 6 * (w < 60)
+    c[nd.binary_dilation(SEA, iterations=3)[::k, ::k] | (IN < 40)[::k, ::k]] = 1e6
+    n = c.shape[0]
+    idx, R, Q, V = np.arange(n * n).reshape(n, n), [], [], []
+    for dy, dx in ((0, 1), (1, 0), (1, 1), (1, -1), (1, 2), (2, 1), (1, -2), (2, -1)):
+        A, B = idx[:n - dy, max(0, -dx):n - max(0, dx)], idx[dy:, max(0, dx):n - max(0, -dx)]
+        R.append(A.ravel()); Q.append(B.ravel()); V.append((c.ravel()[A] + c.ravel()[B]).ravel() / 2 * np.hypot(dy, dx))
+    way.graph = way.graph if hasattr(way, 'graph') else coo_matrix((np.concatenate(V), (np.concatenate(R), np.concatenate(Q))), (n * n, n * n)).tocsr()
+    f = lambda p: cell(*p)[0] // k * n + cell(*p)[1] // k
+    _d, P = dijkstra(way.graph, directed=False, indices=f(_AT[a]), return_predecessors=True)
+    t, out = f(_AT[b]), []
+    while t >= 0:
+        out.append((float(G[t % n * k]), float(G[t // n * k])))
+        t = P[t]
+    out = np.array(out[::-1])
+    m = max(1, int(round(len(out) * C * k / 330)))
+    return [tuple(out[int(i)]) for i in np.linspace(0, len(out) - 1, m + 1)[1:-1]]
+
+
+VIA = {l: way(*l) for l in LINKS}
+
+
+# ---------------------------------------------------------------- water: as it runs off the land
+def streams():
+    out, taken = [], {}
+    names = iter(['Saltmouth River', 'Camp Brook', 'North Brook', 'Mill Stream', 'East Brook', 'Quarry Brook', 'South River', 'Ford Brook', 'Moor Stream', 'Stony Brook', 'Reed Brook', 'Gate Stream', 'Long Brook', 'Vale Brook', 'Ridge Brook', 'Cold Brook', 'Marsh Brook', 'West Brook', 'Low Brook', 'High Brook'])
+    # None goes through the mountains yet: what is behind them is not made.
+    ok = (IN > 60) & (WALL > 170) & ~SEA
+    # Mouths first, the greatest water before the smaller; each followed up to where it is no more than a ditch.
+    ups = {}
+    big = np.flatnonzero(((ACC > 700) & ok).ravel())
+    for i in big:
+        ups.setdefault(int(REC.ravel()[i]), []).append(int(i))
+    A = ACC.ravel()
+    starts = [(int(i), None) for i in big if SEA.ravel()[REC.ravel()[i]] or not ok.ravel()[REC.ravel()[i]]]
+    todo = sorted(starts, key=lambda q: -A[q[0]])
+    while todo:
+        todo.sort(key=lambda q: -A[q[0]])
+        i, into = todo.pop(0)
+        path = [i]
+        while path[-1] in ups:
+            u = sorted(ups[path[-1]], key=lambda q: -A[q])
+            path.append(u[0])
+            todo += [(q, path[-2]) for q in u[1:]]
+        if len(path) * C < 420 or A[i] < 1500 or (into is None and not SEA.ravel()[REC.ravel()[i]]):
+            continue
+        p = path[::-1] + [int(REC.ravel()[i])]
+        x, z = np.array([G[q % M] for q in p]), np.array([G[q // M] for q in p])
+        if into is None:
+            # Out into the sea, so that its mouth is one.
+            d = np.array([x[-1] - x[-8], z[-1] - z[-8]]); d = d / (np.hypot(*d) + 1e-6)
+            x, z = np.r_[x, x[-1] + 70 * d[0]], np.r_[z, z[-1] + 70 * d[1]]
+        for f in (nd.gaussian_filter1d,):
+            X, Z = f(x, 5, mode='nearest'), f(z, 5, mode='nearest')
+        X[0], Z[0], X[-1], Z[-1] = x[0], z[0], x[-1], z[-1]
+        s = np.r_[0, np.cumsum(np.hypot(np.diff(X), np.diff(Z)))]
+        lv = np.array([float(SMOOTH[min(max(int((b - O) / C), 0), M - 1), min(max(int((a - O) / C), 0), M - 1)]) for a, b in zip(X, Z)]) - 1.2
+        lv = np.minimum.accumulate(np.maximum(lv, 0))
+        if into is None:
+            lv[-1] = 0
+        k = np.unique(np.r_[0, np.searchsorted(s, np.arange(90, s[-1] - 40, 90)), len(s) - 1])
+        hw = lambda a: float(np.clip(0.055 * a ** 0.5, 1.3, 12))
+        out.append(dict(name=next(names), pts=[(round(float(X[q]), 1), round(float(Z[q]), 1)) for q in k], levels=[(round(float(s[q])), round(float(lv[q]), 2)) for q in k], half=(hw(A[p[0]]), hw(A[i])), falls=0, sea=into is None))
+        if len(out) == 18:
+            break
+    return out
+
+
+RIVERS = streams()
+
+# ---------------------------------------------------------------- off the roads
+KINDS = {'den_grass': 18, 'den_shoulder': 18, 'den_cliff': 17, 'den_salt': 17, 'den_slag': 18, 'den_fen': 17, 'den_bough': 18, 'den_hollow': 20, 'den_falls': 18, 'den_drums': 20, 'den_steps': 17, 'den_seat': 20,
+         'cave_sea': 12, 'cave_anvil': 12, 'cave_slag': 12, 'cave_falls': 12, 'cave_roots': 12, 'cave_gorge': 12, 'cave_steps': 12, 'cave_drums': 12,
+         'ruin': 22, 'ruin_strand': 22, 'ruin_grass': 22, 'ruin_fen': 20, 'ruin_shoulder': 22, 'ruin_drums': 22,
+         'rift_strand': 15, 'rift_grass': 15, 'rift_bough': 15, 'rift_salt': 15, 'rift_fen': 15, 'rift_slag': 15, 'rift_shoulder': 15, 'rift_steps': 15, 'cache': 20, 'cache_teeth': 20, 'cache_anvil': 20, 'cache_falls': 20}
+
+
+def wilds():
+    """Spread over the land, each as far from the others and from people as there is room: caves where it goes up steeply."""
+    X, Z = np.meshgrid(G, G)
+    room = np.full(H.shape, 1e4, np.float32)
+    for id_, x, z, _y, _a, l in NODES:
+        room = np.minimum(room, np.hypot(X - x, Z - z) - (150 if id_ == 'threshold' else 60))
+    for v in VIA.values():
+        for x, z in v:
+            room = np.minimum(room, 2.2 * np.hypot(X - x, Z - z))
+    up = nd.maximum_filter(SMOOTH, 9) - SMOOTH
+    good = (IN > 330) & (SHORE > 90) & (STREAM > 45) & (WALL > 330)
+    flat, foot = good & (STEEP < .16), (IN > 200) & (SHORE > 60) & (STREAM > 40) & (up > 14) & (STEEP < .3)
+    out = {}
+    for id_ in sorted(KINDS, key=lambda k: not k.startswith('cave')):
+        f = np.where(foot if id_.startswith('cave') else flat, np.minimum(room, 900), -1)
+        # The first of them near the portal, the later ones further out: their numbers go with the way.
+        j, i = np.unravel_index(int(np.argmax(f)), f.shape)
+        out[id_] = (float(G[i]), float(G[j]), KINDS[id_])
+        room = np.minimum(room, np.hypot(X - G[i], Z - G[j]) * (1.15 if id_.startswith('cave') else 1))
+    return {k: out[k] for k in KINDS}
+
+
+WILDS = wilds()
+_by = lambda id_, dx, dz: (_AT[id_][0] + dx, _AT[id_][1] + dz)
+DOORS = {'tally': _by('redmeadow', 330, 60), 'hammer': _by('bellows', -60, 330), 'lamp': _by('coldlantern', -330, 0)}
+HILLS = [(*_by('gullstair', 420, 260), 'gullstair'), (*_by('longbridge', -330, 330), 'longbridge'), (*_by('coldlantern', -380, 260), 'coldlantern'), (*_by('drumfield', -380, 200), 'drumfield')]
+MARKS = {
+    'gullstair': (8, 84, 170, None), 'redmeadow': (14, 132, 230, None), 'bellows': (9, 114, 210, None), 'underbough': (12, 120, 240, None), 'longbridge': (7, 124, 220, None), 'windgate': (13, 92, 200, None), 'coldlantern': (8, 126, 220, None), 'highseat': (17, 226, 350, None),
+    'saltteeth': (10, 124, 220, None), 'tanpits': (9, 114, 210, None), 'drumfield': (14, 142, 250, None), 'stepfield': (10, 130, 230, None), 'deafwater': (9, 86, 190, None),
+}
+
+COUNTRIES = ['f_strand', 'f_longgrass', 'f_bellows', 'f_underbough', 'f_shoulder', 'f_seat', 'f_teeth', 'f_fen', 'f_falls', 'f_drums', 'f_steps']
+# One country in five kinds of ground; the others rest until their own zones are made.
+USED = dict(f_strand='The Shore', f_longgrass='The Farmland', f_underbough='The Greenwood', f_shoulder='The Foothills', f_fen='The Marsh')
+CALLED = USED
+HEARTS, COAST, ISLES, GROUND, BORDERS, MASSES, NARROWS, TORS, EDGES, LAKES, RAMPS, HOLLOWS, SHEER, NORTH = [], [], [], [], [], [], [], [], [], [], [], [], [], []
+GROWS = dict(
+    f_strand=[('meadow', 0.9, {}), ('heath', 0.55, dict(sway=-1.1)), ('broadleaf', 0.8, dict(patches=(0.12, 0.34))), ('seacliff', 1.5, dict(shore=(60, 20), low=(12, 26)))],
+    f_longgrass=[('meadow', 1.0, {}), ('broadleaf', 0.95, dict(patches=(0.16, 0.36)))],
+    f_underbough=[('broadleaf', 1.2, {}), ('meadow', 0.6, dict(spots=(0.2, 0.45)))],
+    f_shoulder=[('conifer', 1.0, dict(sway=0.6)), ('heath', 0.75, dict(sway=-1.0)), ('alpine', 0.9, dict(low=(150, 230)))],
+    f_fen=[('marsh', 1.2, {}), ('meadow', 0.7, dict(patches=(0.05, 0.3)))],
+)
+ROCKS = dict(f_strand='seacliff', f_longgrass='scree', f_underbough='scree', f_shoulder='scree', f_fen='scree')
+_S = dict(kind='whaleback', least=60, high=(4, 10), long=(30, 70), slim=(0.36, 0.55), turn=None, free=1)
+STANDS = dict(f_strand=[dict(_S, many=5)], f_longgrass=[dict(_S, many=4)], f_underbough=[dict(_S, many=7)], f_shoulder=[dict(_S, many=10, high=(6, 16), long=(36, 90))])

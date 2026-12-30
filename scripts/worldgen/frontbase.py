@@ -7,8 +7,8 @@ import numpy as np
 from native import f32, fbm
 from relief import smooth, warp
 
-CELL, SEED, N = 5.0, 90210, 1281
-X0, Z0 = -3200.0, -3600.0
+CELL, SEED, N = 5.0, 90210, 1701
+X0, Z0 = -4250.0, -4250.0
 xs, zs = [a.astype(np.float32) for a in np.meshgrid(X0 + CELL * np.arange(N), Z0 + CELL * np.arange(N))]
 
 

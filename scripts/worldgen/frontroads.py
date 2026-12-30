@@ -278,7 +278,11 @@ def roads(m, say):
     say(len(posts), 'pickets')
     gates = doors(h, posts, d_road, np.minimum(dry, 1e3), outside, marks, feet & (calm < 0.3), lines)
     h = spine(h, m['core'], d_road, inland)
-    h = no_traps(h)
+    # A band of cliff goes along the mountains, half-way up and all the way round: there is nowhere to step over it.
+    b = m['border'] + 15 * w.noise(72, 210, 2)
+    # From one point of the map to the next, with none in between: over a half-way point one could go up along it as on a ramp.
+    foot = blur(h, 25, CELL)
+    h = np.where((b < 116) & (inland > -8), np.maximum(h, foot) + 24 + 5 * w.noise(73, 60, 2), h)
     narrows = gaps(h, m['core'])
     for n in narrows:
         print(f"  narrow {n['id']}: {n['long']:.0f} m")

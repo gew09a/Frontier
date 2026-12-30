@@ -1,7 +1,8 @@
 """All drawings of the second world as one: the Far Shore (farshore.py) and the lands behind it (frontlands.py), in the order in which one comes to them. What is laid
 for a later land moves nothing in those before it."""
-import farshore as S
-from frontlands import LATER
+import saltmouth as S
+# The lands behind it (frontlands.py) rest until their zones are made: every way out of this one is shut.
+LATER = []
 
 ALL = [dict(id='shore', borders=[], narrows=S.NARROWS, tors=S.TORS, lakes=S.LAKES, ramps=S.RAMPS, hills=S.HILLS, doors=S.DOORS, stands=S.STANDS, nodes=S.NODES, roads=S.LINKS, via=S.VIA, paved=S.PAVED, wilds=S.WILDS, marks=S.MARKS, masses=S.MASSES, edges=S.EDGES, rivers=S.RIVERS, hollows=S.HOLLOWS), *LATER]
 NODES, LINKS, VIA, PAVED, MARKS, MASSES, EDGES, RIVERS, HOLLOWS, LANDS, WILDS_OF = [], [], {}, set(), {}, [], [], [], [], {}, {}
@@ -28,7 +29,7 @@ for L in ALL:
     RIVERS += L.get('rivers', [])
     HOLLOWS += L.get('hollows', [])
 # Lands whose borders are drawn: they get pickets on their roads.
-SHUT = {L['id'] for L in ALL if L.get('narrows')}
+SHUT = {L['id'] for L in ALL}
 COUNTRIES = [*S.COUNTRIES, *(L['country'] for L in LATER)]
 HEARTS = [*S.HEARTS, *((L['country'], x, z) for L in LATER for x, z in L['hearts'])]
 GROWS = {**S.GROWS, **{L['country']: L['grows'] for L in LATER}}
