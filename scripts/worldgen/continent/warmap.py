@@ -118,7 +118,7 @@ def war():
     for z,(x,y) in seats.items(): seat(d,x*S,y*S,K.ZONES[z][1] in HQ,K.ZONES[z][1]=='Vharrak'); boxes.append((x*S-22,y*S-22,x*S+22,y*S+22))
     x,y=.287*n*S,.492*n*S; d.ellipse((x-24,y-24,x+24,y+24),fill=(14,14,18,255)); d.ellipse((x-18,y-18,x+18,y+18),fill=(70,150,240,255)); boxes.append((x-24,y-24,x+24,y+24)); label(d,x,y,[('Portal Camp',font(36),(190,224,255))],24)
     for z in sorted(names,key=lambda z:K.ZONES[z][1]!='Vharrak'):
-        v=K.ZONES[z]; a,b=K.power(v[0]); mk=(who==num[z])&(X<1.185)&(Y<.955); dt=nd.distance_transform_edt(mk); L=z.split(' '); L=[' '.join(L[:-1]),L[-1]] if len(z)>12 else [z]; big=v[1]=='Vharrak'; f1,f2=font(34),font(29,'Regular'); rows=[(t,f1,(255,248,226)) for t in L]+[(f'{a} to {b}',f2,(255,226,150))]; W_=max(d.textlength(t,font=f) for t,f,_ in rows); H_=34*len(rows); best=None; ys,xs=np.nonzero(dt>3); st=max(1,len(ys)//900)
+        v=K.ZONES[z]; mk=(who==num[z])&(X<1.185)&(Y<.955); dt=nd.distance_transform_edt(mk); L=z.split(' '); L=[' '.join(L[:-1]),L[-1]] if len(z)>12 else [z]; big=v[1]=='Vharrak'; f1,f2=font(34),font(29,'Regular'); rows=[(t,f1,(255,248,226)) for t in L]+[(K.step(v[0]),f2,(255,226,150))]; W_=max(d.textlength(t,font=f) for t,f,_ in rows); H_=34*len(rows); best=None; ys,xs=np.nonzero(dt>3); st=max(1,len(ys)//900)
         for y,x in zip(ys[::st],xs[::st]):
             q=(x*S-W_/2,y*S-H_/2,x*S+W_/2,y*S+H_/2); o=hit(q)*1.5-dt[y,x]*30
             if best is None or o<best[0]: best=(o,q)
@@ -133,7 +133,7 @@ def war():
         def go(x,y): ln(c)(x,y); d.polygon([(x+30,y),(x-6,y-20),(x-6,y+20)],fill=c+(255,),outline=(14,14,18,255),width=3)
         return go
     legend(d,[(ar(c),nm+' of our advance') for (nm,_),c in zip(K.ROUTES,AC)],620,n*S-360)
-    text(d,1.335*n*S,.50*n*S,'Uncharted',font(84,'Italic'),(58,52,42),(140,132,114),2); text(d,40,46,'The numbers are the power a player needs there',font(34,'Italic'),anchor='lm'); return im
+    text(d,1.335*n*S,.50*n*S,'Uncharted',font(84,'Italic'),(58,52,42),(140,132,114),2); text(d,40,46,'The steps are the order of difficulty, 1 at the portal, 10 at the capital',font(34,'Italic'),anchor='lm'); return im
 # ── three: supply ──
 def supply():
     global boxes; boxes=[]; im,d=start(False); arr=np.asarray(im).astype(float); W=np.kron(who,np.ones((S,S),int)); inl=np.isin(W,[num[q[0]] for q in K.INLAND]); lum=arr.mean(-1,keepdims=True); arr=np.where((W>=0)[...,None],arr*.55+lum*.30,arr); arr=np.where(inl[...,None],arr*.86+np.array([60,34,20.])*.30,arr); arr=arr*(1-g)+paper*g; im=Image.fromarray(np.clip(arr,0,255).astype(np.uint8)); d=ImageDraw.Draw(im,'RGBA')

@@ -67,7 +67,8 @@ FLOWS=[('grain',['Kingsford Fields','Great Marsh','Range Foothills','High Peaks'
 # Zones without a coast: what they live on from outside, and where that can be cut
 INLAND=[('Eastwood Vale','carts from Kingsford','Kings Pass'),('Western Moors','carts from Midfield','Western Gate'),('Central Plains','weapons from Kingsford and Northmouth','Grain Road, Northmouth Road'),('Kingsford Fields','barges from Northmouth, weapons from Rangefort','Marshgate, or Northmouth itself'),('Great Marsh','barges from Northmouth','the river at Barge Landing'),('Range Foothills','barges to Foothill Landing, grain from Kingsford','East Causeway and the river'),
  ('High Peaks','carts from Rangefort in the west and Stonefort in the east','both gates of the High Pass'),('Floating Mountains','carts from Rangefort and Stonebridge','Sky Pass and Lower Lifts'),('Western Steppe','weapons from Eastwatch','Steppe Bridge'),('Dry Hills','carts from Redrock and Eastwatch','Desert Gate and Eastwatch Road'),('Drywater Steppe','barges from Frosthaven','the river at Rivermeet'),('Eastwatch','barges from Frosthaven, weapons from Redrock','River Bridge and Mesa Pass'),('Mesa Desert','barges from Redcliff past the capital','the Sea Gate'),('Fire Lands','barges and carts from Redcliff; grain comes by sea from Southport and Frosthaven','Redcliff harbor')]
-power=lambda t:(100+30*(t-1),100+30*t)
+# only the order in which zones come; how a player grows stronger is not decided yet (owner, 30 December)
+step=lambda t: f'step {t}'
 
 import numpy as np, json
 from scipy import ndimage as nd

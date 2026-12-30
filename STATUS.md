@@ -1,7 +1,7 @@
 # The Crossing: plain words, and a continent on paper (2026-12-30, morning)
 - Names, job titles, first evening's quests and the seven grounds are written plainly (30 quests; the other 880 or so are still the old texts). Nobody has a phrase under his name any more; enemies show only their rank. `realm/jobs.ts` says who is what.
 - Our own unfinished wall sections 500 m from the portal are gone.
-- **docs/CONTINENT.md** says how the continent hangs together: 30 zones, the ways between them, seats, supply, lines of defense, power 100 to 400, the capital. Made from `scripts/worldgen/continent/campaign.py`.
+- **docs/CONTINENT.md** says how the continent hangs together: 30 zones, the ways between them, seats, supply, lines of defense, order of difficulty, the capital. Made from `scripts/worldgen/continent/campaign.py`.
 - `scripts/worldgen/continent/`: a continent made from plates, wear, wind and rain, split into zones along natural borders. Only pictures so far; the game's land is still the old one.
 
 # The Crossing, part four begins (2026-12-29, evening)

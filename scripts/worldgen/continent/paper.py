@@ -1,6 +1,6 @@
 import pickle, campaign as K
 w=pickle.load(open('campaign.pkl','rb')); Z=K.ZONES; near={z:[l for l in K.LINKS if z in l[:2]] for z in Z}; o=[]; p=o.append
-other=lambda l,z: l[0] if l[1]==z else l[1]; pw=lambda t:'{} to {}'.format(*K.power(t))
+other=lambda l,z: l[0] if l[1]==z else l[1]; pw=lambda t: K.step(t)
 p(f"""# The continent: zones, roads, war and supply
 
 Plan of 30 December 2026. {len(Z)} zones, {len(K.LINKS)} ways between them. Everything here is made from one table, `scripts/worldgen/continent/campaign.py`; the roads and gates were worked out on the land, so they run where a road would run. All names are working names.
@@ -11,14 +11,14 @@ Pictures: `docs/continent/roads.jpg`, `docs/continent/war.jpg`, `docs/continent/
 - **We arrive at the far western end**, through the portal on the Saltmouth Coast. The capital, Vharrak, is at the other end of the emperor's road. That is the final target.
 - **Three routes lead there:** north along the coast, straight through the center, and south along the Inner Sea. They meet at the capital.
 - **Four lines of defense** lie across them: the Western Range, the Great River, the Great Range, and the ring around the capital.
-- **Power goes from 100 to 400**, 30 for each step away from the portal.
+- **Difficulty goes in ten steps**, from the portal to the capital. How players grow stronger along the way is not decided yet.
 
 ## How a zone works
 1. **A zone has a seat:** a city or fortress. Whoever holds the seat holds the zone.
 2. **Every way into the next zone goes through one point:** a pass, a gate, a bridge or a causeway. There is a garrison on it.
 3. **A gate opens for good when two things are ours:** the seat on our side and the gate itself. Until then the fortress is the end of the road, and the mountains or the river do the rest. No invisible walls.
 4. **Between seat and gates lie towns, farms, camps and patrols.** They are fought over every day, whoever holds the seat.
-5. **A zone we hold is never quiet.** The enemy comes back by sea, over the passes and out of the uncharted land, always at the power of that zone. So a new player still has a war on the Saltmouth Coast when others are at the Great Range.
+5. **A zone we hold is never quiet.** The enemy comes back by sea, over the passes and out of the uncharted land, always as strong as that zone. So a new player still has a war on the Saltmouth Coast when others are at the Great Range.
 
 ## How the empire is organized
 Five commands. Each has a reserve army that marches to any zone of its own that is under attack. When the city of a command falls, its zones get no more reserves.
@@ -36,7 +36,7 @@ p("""
 ## Our three routes""")
 for nm,r in K.ROUTES: p(f"- **{nm}:** {', '.join(r)}.")
 p("""
-No route can be finished without help from another. The center cannot hold Kingsford while barges still come from Northmouth. The south cannot land at Redcliff while the southern fleet is in Southport. The High Pass costs far less when somebody stands behind it. With hundreds of players there are always several fronts open at different power, and each of them helps the others.
+No route can be finished without help from another. The center cannot hold Kingsford while barges still come from Northmouth. The south cannot land at Redcliff while the southern fleet is in Southport. The High Pass costs far less when somebody stands behind it. With hundreds of players there are always several fronts open at different difficulty, and each of them helps the others.
 
 ## Supply
 **Coastal zones** live on ships. They are cut off by taking the port or by sinking what goes in and out.
@@ -55,12 +55,12 @@ p("""
 - **Rangefort** is the only place in the west where iron becomes weapons. Without it everything comes over the High Pass.
 - **Redcliff** feeds the capital. As long as ships come in, Vharrak cannot be starved.
 
-## Power
-| Power | Zones |
+## Order of difficulty
+| Step | Zones |
 |---|---|""")
 for t in range(1,11): p(f"| {pw(t)} | {', '.join(z for z in Z if Z[z][0]==t)} |")
 p("""
-Today the whole game ends at 170. So the first three steps are roughly what exists now, spread over real land. Each later step needs its own materials and its own equipment. The Fire Lands are the end for now. Icebay, the Eastern Woods and the steppe are where the map can go on later.
+This is only an order. What strength looks like, whether tiers of gear or something else, is open, and nothing in the land depends on it: each zone gets one entry in a table. The Fire Lands are the end for now. Icebay, the Eastern Woods and the steppe are where the map can go on later.
 
 ## Zone by zone""")
 for z,v in sorted(Z.items(),key=lambda q:q[1][0]):
