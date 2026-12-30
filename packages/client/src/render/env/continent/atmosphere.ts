@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { EnvironmentView } from '../../../contracts.ts';
-import { PAINTED, style, worldUniforms } from '../../materials/index.ts';
+import { PAINTED, style, worldUniforms, zoneHour } from '../../materials/index.ts';
 import { styled, styledWind } from '../styled.ts';
 import { dayClock, hourAt, newHour, type Hour } from './day.ts';
 import { lightUniforms } from './light.ts';
@@ -118,7 +118,7 @@ export function createAtmosphere(inside: () => boolean = () => false): Atmospher
       c.copy(haze).lerp(sun.color, 0.55).multiplyScalar(1.05).convertLinearToSRGB();
       worldUniforms.uHazeSun.value.set(Math.min(1, c.r), Math.min(1, c.g), Math.min(1, c.b), (0.34 + 0.4 * glow) * (1 - m.cover * 0.6) * (1 - night * 0.7) * (1 - dusk));
       worldUniforms.uHazeDir.value.copy(moonlit ? hour.moon : hour.sun);
-      worldUniforms.uPall.value.set(m.tint.r, m.tint.g, m.tint.b, m.keep);
+      worldUniforms.uPall.value.set(m.tint.r, m.tint.g, m.tint.b, m.keep); zoneHour(Math.max(gold, glow));
       worldUniforms.uWind.value.z = m.wind * (0.7 + 0.4 * Math.sin(worldUniforms.uTime.value * 0.31) + 0.2 * Math.sin(worldUniforms.uTime.value * 0.83));
       if (PAINTED) styledWind();
       worldUniforms.uFogLift.value = 0; worldUniforms.uFogNorth.value.w = 0;
