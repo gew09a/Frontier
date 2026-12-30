@@ -1,19 +1,25 @@
-"""The first land behind the portal: the Saltmouth Coast. Not drawn: cut out of the continent (continent/, docs/CONTINENT.md) with its heights, its water and its border of mountains. What is said here is
-only where people have settled on it, which roads join them, and what grows. Same fields as farshore.py had; metres on the map, x to the east, z to the south."""
+"""The first land behind the portal: the Saltmouth Coast. Cut out of the continent (continent/, docs/CONTINENT.md) with its coast and its border of mountains, and given its shape by saltshape.py (the tools
+are zoneform.py's). What is said here is where people have settled on it, which roads join them, and what grows. Same fields as farshore.py had; metres on the map, x to the east, z to the south."""
 import os
 
 import numpy as np
 from scipy import ndimage as nd
 
+import saltshape
+import zoneform
 from farshore import CAMP, LOBES, lobes
 
 T = {k: v for k, v in np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'continent', 'salt.npz')).items()}
-H, WALL, IN, ACC, REC, O, C = [T[k].astype(np.float32) if k not in ('rec',) else T[k] for k in ('h', 'wall', 'd_in', 'acc', 'rec', 'X0', 'CELL')]
-O, C, M = float(O), float(C), H.shape[0]
+# As the continent has it; and as it has been shaped, on the five metres of the finished land and on the ten that are enough to look for places and ways.
+RAW, WALL, IN, O, C = [T[k].astype(np.float32) for k in ('h', 'wall', 'd_in', 'X0', 'CELL')]
+O, C, M = float(O), float(C), RAW.shape[0]
 G = O + C * np.arange(M)
 SEA = T['land'] < 0
+FINE, INNER = zoneform.of_zone(RAW, SEA, IN, WALL, O, C, saltshape)
+H = FINE[::2, ::2]
+ACC, REC = zoneform.runoff(H, SEA, saltshape.SPRINGS, O, C)
 SMOOTH = nd.gaussian_filter(H, 3)
-STEEP = np.hypot(*np.gradient(SMOOTH, C))
+STEEP = np.hypot(*np.gradient(nd.gaussian_filter(H, 1.2), C))
 STREAM = nd.distance_transform_edt(~((ACC > 1500) & ~SEA)) * C
 SHORE = nd.distance_transform_edt(~SEA) * C
 cell = lambda x, z: (int(round((z - O) / C)), int(round((x - O) / C)))
@@ -22,8 +28,8 @@ SIZE_OF = dict(threshold='camp', gullstair='post', redmeadow='village', bellows=
 # Where people live off the land: how far their fields reach, metres.
 FARMS = dict(redmeadow=560, longbridge=620, coldlantern=480, stepfield=520, saltteeth=340, highseat=460)
 # About where, which way the gate looks (0 south, 90 east), how the level ground is turned.
-ABOUT = dict(threshold=(-100, -900, 80, 0), gullstair=(-930, -1700, -40, 20), redmeadow=(450, -1700, -90, 0), bellows=(1400, -2350, -80, 60), underbough=(1750, 960, -70, 0), longbridge=(1450, -800, -80, 75), windgate=(2750, -760, 250, -30), coldlantern=(2100, 60, -60, 30), highseat=(2300, 640, -90, 0), saltteeth=(300, 900, 0, 80),
-             tanpits=(1050, 1480, -30, -40), drumfield=(2000, 1650, -90, 15), stepfield=(1200, 2650, -80, -60), deafwater=(2300, -1500, 200, 0))
+ABOUT = dict(threshold=(-140, -860, 80, 0), gullstair=(-740, -1390, 150, 20), redmeadow=(360, -1610, 200, 0), bellows=(1400, -2330, -80, 60), underbough=(1730, 990, -70, 0), longbridge=(1480, -830, -80, 75), windgate=(2790, -760, 270, -30), coldlantern=(2110, 60, -60, 30), highseat=(2300, 640, -90, 0), saltteeth=(300, 900, 0, 80),
+             tanpits=(990, 1450, -30, -40), drumfield=(1880, 1620, -90, 15), stepfield=(1190, 2650, -80, -60), deafwater=(2210, -1440, 200, 0))
 
 
 def settle(id_, x, z, yaw, turn):
@@ -34,8 +40,8 @@ def settle(id_, x, z, yaw, turn):
     k = 0.62 * r / C
     rough = np.sqrt(np.maximum(nd.uniform_filter(H ** 2, int(2 * k) + 1) - nd.uniform_filter(H, int(2 * k) + 1) ** 2, 0))
     d = np.hypot(X - x, Z - z)
-    cost = rough * 9 + 0.30 * d + 4 * np.maximum(0.8 * r - STREAM, 0) + 6 * np.maximum(r + 25 - SHORE, 0) + 5 * np.maximum(r + 260 - WALL, 0)
-    cost[(d > 420) | SEA | (IN < 0)] = 1e9
+    cost = rough * 9 + 2.2 * d + 4 * np.maximum(0.8 * r - STREAM, 0) + 6 * np.maximum(r + 25 - SHORE, 0) + 5 * np.maximum(r + 260 - WALL, 0)
+    cost[(d > 180) | SEA | (IN < 0)] = 1e9
     j, i = np.unravel_index(int(np.argmin(cost)), cost.shape)
     y = float(np.median(H[max(j - 6, 0):j + 7, max(i - 6, 0):i + 7]))
     return id_, float(G[i]), float(G[j]), round(max(y, 6.0), 1), yaw, l
@@ -51,6 +57,10 @@ LINKS = [('threshold', 'gullstair'), ('threshold', 'redmeadow'), ('threshold', '
 # The emperor's road: from the port to the gate in the east.
 # Where the four roads out of the zone go through its border, as the map of the continent has it: name, from which place, where. Until the land behind is built a shut gate stands in them.
 EXITS = [('eastgate', 'highseat', 2943, 615), ('moor_pass', 'bellows', 2687, -2585), ('coast_road', 'gullstair', -3329, -1625), ('cape_road', 'stepfield', 255, 3687)]
+# On the way there it goes by these.
+EXIT_VIA = {'coast_road': [(-1022, -1560), (-1142, -1560), (-1500, -1590), (-1680, -1690), (-1850, -1830), (-2230, -1960)]}
+# Bridges from rim to rim over a gorge: where they begin and end. Such a one is as high as the lower rim.
+BRIDGES = [(2366, -1436, 2474, -1444), (-1142, -1560, -1022, -1560)]
 PAVED = {('saltteeth', 'tanpits'), ('tanpits', 'underbough'), ('underbough', 'coldlantern'), ('coldlantern', 'highseat')}
 
 
@@ -79,7 +89,13 @@ def way(a, b):
     return [tuple(out[int(i)]) for i in np.linspace(0, len(out) - 1, m + 1)[1:-1]]
 
 
-VIA = {l: way(*l) for l in LINKS}
+# Where a road goes on purpose: up the Edge there are only a few ways, and over the gorge one bridge.
+THROUGH = {('threshold', 'gullstair'): [(-370, -1000), (-545, -1150), (-700, -1280)], ('threshold', 'redmeadow'): [(60, -1020), (200, -1210), (300, -1430)], ('redmeadow', 'longbridge'): [(740, -1620), (960, -1500), (1190, -1270), (1330, -1040)],
+           ('bellows', 'longbridge'): [(1330, -2000), (1180, -1700), (1010, -1470), (1190, -1270), (1330, -1040)], ('longbridge', 'deafwater'): [(1720, -1040), (1930, -1220), (2110, -1370)], ('deafwater', 'windgate'): [(2366, -1436), (2474, -1444), (2590, -1290), (2640, -1050)],
+           ('windgate', 'coldlantern'): [(2700, -520), (2570, -260), (2400, -40)], ('tanpits', 'stepfield'): [(1060, 1780), (1125, 2050), (1085, 2400)], ('longbridge', 'saltteeth'): [(1330, -560), (1090, -190), (1060, 220), (880, 640), (560, 830)], ('underbough', 'drumfield'): [(1500, 1010), (1435, 1105), (1520, 1330), (1660, 1470)],
+           ('stepfield', 'drumfield'): [(1430, 2560), (1580, 2450), (1720, 2280), (1790, 2080), (1850, 1880)], ('drumfield', 'highseat'): [(2190, 1440), (2360, 1190), (2160, 1000), (2060, 890)],
+           ('coldlantern', 'highseat'): [(1985, 420), (1960, 700), (2130, 860)], ('windgate', 'highseat'): [(2700, -520), (2570, -260), (2400, -40), (1985, 420), (1960, 700), (2130, 860)]}
+VIA = {l: THROUGH.get(l) or way(*l) for l in LINKS}
 
 
 # ---------------------------------------------------------------- water: as it runs off the land
@@ -87,7 +103,7 @@ def streams():
     out, taken = [], {}
     names = iter(['Saltmouth River', 'Camp Brook', 'North Brook', 'Mill Stream', 'East Brook', 'Quarry Brook', 'Green River', 'Ford Brook', 'Moor Stream', 'Stony Brook', 'Reed Brook', 'Gate Stream', 'Long Brook', 'Vale Brook', 'Ridge Brook', 'Cold Brook', 'Marsh Brook', 'West Brook', 'Low Brook', 'High Brook'])
     # None goes through the mountains yet: what is behind them is not made.
-    ok = (IN > 60) & (WALL > 170) & ~SEA
+    ok = ((IN > 60) | (SHORE < 200)) & (WALL > 170) & ~SEA
     # Mouths first, the greatest water before the smaller; each followed up to where it is no more than a ditch.
     ups = {}
     big = np.flatnonzero(((ACC > 700) & ok).ravel())
@@ -113,16 +129,16 @@ def streams():
             d = np.array([x[-1] - x[-8], z[-1] - z[-8]]); d = d / (np.hypot(*d) + 1e-6)
             x, z = np.r_[x, x[-1] + 70 * d[0]], np.r_[z, z[-1] + 70 * d[1]]
         for f in (nd.gaussian_filter1d,):
-            X, Z = f(x, 5, mode='nearest'), f(z, 5, mode='nearest')
+            X, Z = f(x, 3, mode='nearest'), f(z, 3, mode='nearest')
         X[0], Z[0], X[-1], Z[-1] = x[0], z[0], x[-1], z[-1]
         s = np.r_[0, np.cumsum(np.hypot(np.diff(X), np.diff(Z)))]
-        lv = np.array([float(SMOOTH[min(max(int((b - O) / C), 0), M - 1), min(max(int((a - O) / C), 0), M - 1)]) for a, b in zip(X, Z)]) - 1.2
+        lv = nd.gaussian_filter1d(np.array([float(H[q // M, q % M]) for q in p] + [0.0] * (len(X) - len(p))), 1, mode='nearest') - 1.0
         lv = np.minimum.accumulate(np.maximum(lv, 0))
         if into is None:
             lv[-1] = 0
-        k = np.unique(np.r_[0, np.searchsorted(s, np.arange(90, s[-1] - 40, 90)), len(s) - 1])
+        k = np.unique(np.r_[0, np.searchsorted(s, np.arange(45, s[-1] - 20, 45)), len(s) - 1])
         hw = lambda a: float(np.clip(0.055 * a ** 0.5, 1.3, 12))
-        out.append(dict(name=next(names), pts=[(round(float(X[q]), 1), round(float(Z[q]), 1)) for q in k], levels=[(round(float(s[q])), round(float(lv[q]), 2)) for q in k], half=(hw(A[p[0]]), hw(A[i])), falls=0, sea=into is None))
+        out.append(dict(name=next(names), pts=[(round(float(X[q]), 1), round(float(Z[q]), 1)) for q in k], levels=[(round(float(a), 1), round(float(b), 2)) for a, b in zip(s, lv)], half=(hw(A[p[0]]), hw(A[i])), falls=0, sea=into is None))
         if len(out) == 18:
             break
     return out
@@ -161,8 +177,8 @@ def wilds():
 
 WILDS = wilds()
 _by = lambda id_, dx, dz: (_AT[id_][0] + dx, _AT[id_][1] + dz)
-DOORS = {'tally': _by('redmeadow', 330, 60), 'hammer': _by('bellows', -60, 330), 'lamp': _by('coldlantern', -330, 0)}
-HILLS = [(*_by('gullstair', 420, 260), 'gullstair'), (*_by('longbridge', -330, 330), 'longbridge'), (*_by('coldlantern', -380, 260), 'coldlantern'), (*_by('drumfield', -380, 200), 'drumfield')]
+DOORS = {'tally': _by('redmeadow', 330, 60), 'hammer': _by('bellows', -60, 330), 'lamp': _by('coldlantern', -170, -330)}
+HILLS = [(*_by('gullstair', 330, -130), 'gullstair'), (*_by('longbridge', -330, 330), 'longbridge'), (*_by('coldlantern', -380, 260), 'coldlantern'), (*_by('drumfield', -380, 200), 'drumfield')]
 MARKS = {
     'gullstair': (8, 84, 170, None), 'redmeadow': (14, 132, 230, None), 'bellows': (9, 114, 210, None), 'underbough': (12, 120, 240, None), 'longbridge': (7, 124, 220, None), 'windgate': (13, 92, 200, None), 'coldlantern': (8, 126, 220, None), 'highseat': (17, 226, 350, None),
     'saltteeth': (10, 124, 220, None), 'tanpits': (9, 114, 210, None), 'drumfield': (14, 142, 250, None), 'stepfield': (10, 130, 230, None), 'deafwater': (9, 86, 190, None),

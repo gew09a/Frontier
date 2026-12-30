@@ -1,0 +1,252 @@
+"""The pencils a zone of the continent is given its shape with: high country that breaks off in an edge, gorges and combes cut into it, rocky hills, terraces, coves and stacks at the sea. What is drawn
+stands in a file of data per zone (saltshape.py); nothing here knows which zone it is. Metres on the map, x to the east, z to the south; every form works on any grid, so the ten metres places are looked
+for on and the five metres of the finished land are the same land."""
+import hashlib
+import os
+
+import cv2
+import numpy as np
+from scipy.interpolate import RBFInterpolator
+
+from native import CACHE, carve, f32, fbm, flood, gather, line_field, slump
+from relief import smooth, warp
+
+SEED = 90210
+
+
+def curve(pts, step=12.0):
+    """A smooth line through the points of a drawing; whatever else a point carries goes along with it."""
+    p = np.array(pts, float)
+    if len(p) < 3:
+        return p
+    q = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]])
+    out = []
+    for i in range(1, len(q) - 2):
+        a, b, c, d = q[i - 1:i + 3]
+        t = np.linspace(0, 1, max(2, int(np.hypot(*(c - b)[:2]) / step)), endpoint=False)[:, None]
+        s = 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2 + (3 * b - a - 3 * c + d) * t ** 3)
+        # Only the way is rounded; heights and widths go straight from one point to the next, or a brook would run uphill.
+        s[:, 2:] = (b + (c - b) * t)[:, 2:]
+        out.append(s)
+    return np.vstack([*out, p[-1:]])
+
+
+class Sheet:
+    """The grid one draws on: where its points are, and a window of it round whatever is drawn."""
+    def __init__(self, xs, zs):
+        self.xs, self.zs, self.x0, self.z0 = xs, zs, float(xs[0, 0]), float(zs[0, 0])
+        self.cell = float(xs[0, 1] - xs[0, 0])
+
+    def box(self, pts, far):
+        n, p = self.xs.shape, np.asarray(pts, float)
+        lo = [int(np.clip((v.min() - far - o) / self.cell, 0, m - 2)) for v, o, m in ((p[:, 1], self.z0, n[0]), (p[:, 0], self.x0, n[1]))]
+        hi = [int(np.clip(np.ceil((v.max() + far - o) / self.cell), 1, m - 1)) for v, o, m in ((p[:, 1], self.z0, n[0]), (p[:, 0], self.x0, n[1]))]
+        return np.s_[lo[0]:hi[0] + 1, lo[1]:hi[1] + 1]
+
+    def noise(self, win, seed, wave, octaves=3, **k):
+        return fbm(self.xs[win], self.zs[win], SEED + seed, wave, octaves, **k)
+
+    def shaken(self, win, seed, steps):
+        """The map pushed about: what is drawn in it gets bays, buttresses and clefts. steps: (metres, wave)."""
+        X, Z = self.xs[win], self.zs[win]
+        for k, (much, wave) in enumerate(steps):
+            X, Z = warp(X, Z, SEED + 5000 + seed + 11 * k, much, wave, 3)
+        return X, Z
+
+    def lie(self, pts, far, seed, steps=()):
+        """Round a line: the window, metres to it, and all that its points carry."""
+        c = curve(pts)
+        win = self.box(c, far)
+        X, Z = self.shaken(win, seed, steps)
+        cols = [line_field(X, Z, [[(a[0], a[1], a[k]) for a in c]], 1e5) for k in range(2, c.shape[1])]
+        return win, cols[0][0], [v for _d, v in cols]
+
+
+def lay(sheet, win, pins, smoothing=2e-4):
+    """An even ground through heights somebody has named: (x, z, y)."""
+    p = np.array(pins, float)
+    f = RBFInterpolator(p[:, :2] / 1000, p[:, 2], kernel='thin_plate_spline', smoothing=smoothing)
+    X, Z = sheet.xs[win], sheet.zs[win]
+    k = max(1, int(40 / sheet.cell))
+    ax, az = np.append(X[0, ::k], X[0, -1]), np.append(Z[::k, 0], Z[-1, 0])
+    small = f(np.stack([v.ravel() for v in np.meshgrid(ax, az)], 1) / 1000).reshape(len(az), len(ax))
+    at = lambda v, a: np.interp(v, a, np.arange(len(a)))
+    U, V = np.meshgrid(at(X[0], ax), at(Z[:, 0], az))
+    return cv2.remap(f32(small), f32(U), f32(V), cv2.INTER_LINEAR if min(small.shape) < 4 else cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+
+
+# ---------------------------------------------------------------- forms
+
+def table(sheet, h, t, k):
+    """High country and the edge in which it ends.
+
+    pins: how high it lies, (x, z, y); rim: its outline, (x, z, how wide the slope below is, which share of the height breaks off as a crag at the top); rag: how far the edge leaves its line.
+    Below the crag the slope begins steep and runs out, as fallen ground does. Where the land outside is as high as the high country there is no edge."""
+    c = curve(np.vstack([t['rim'], t['rim'][:1]]), 20)
+    far = max(q[2] for q in t['rim']) + 120
+    win, rag = sheet.box(c, far), t.get('rag', 26)
+    X, Z = sheet.shaken(win, 40 * k, ((rag, 430), (0.5 * rag, 170), (0.24 * rag, 64), (0.10 * rag, 27)))
+    seg = lambda q: line_field(X, Z, [[(a[0], a[1], a[q]) for a in c]], 1e5)
+    (d, wide), (_d, crag) = seg(2), seg(3)
+    inside = np.zeros(sheet.xs.shape, np.uint8)
+    cv2.fillPoly(inside, [np.round(np.stack([(c[:, 0] - sheet.x0), (c[:, 1] - sheet.z0)], 1) / sheet.cell * 16).astype(np.int32)], 1, shift=4)
+    put = cv2.remap(inside, f32((X - sheet.x0) / sheet.cell), f32((Z - sheet.z0) / sheet.cell), cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE)
+    d = np.where(put > 0, d, -d)
+    top = lay(sheet, win, t['pins']) + t.get('roll', 12.0) * sheet.noise(win, 5100 + k, 460, 4) + 3 * sheet.noise(win, 5130 + k, 140, 3)
+    was = h[win]
+    drop = np.maximum(top - was, 0)
+    # How much of it is crag goes up and down along the edge, and here and there it is a slope of grass.
+    share = np.clip(crag * (1 + 1.1 * sheet.noise(win, 5160 + k, 170, 3)), 0, 0.88)
+    share = share * smooth(5, 14, share * drop)
+    wall = np.maximum(share * drop / 2.7, 0.01)
+    wide = wide * np.clip(0.55 + drop / 130, 0.5, 1.25) * (1 + 0.5 * sheet.noise(win, 5190 + k, 210, 2))
+    out = np.maximum(-d, 0)
+    below = np.clip(1 - np.maximum(out - wall, 0) / wide, 0, 1)
+    face = np.where(out < wall, 1 - share * out / wall, (1 - share) * below ** 1.75)
+    h[win] = was + drop * np.where(d >= 0, 1, face)
+    return h
+
+
+def cut(sheet, h, v, k):
+    """A valley, a combe, a gorge: down to the floor that is named, never banked up. line: (x, z, y, half the width of its floor, how steep its sides are: 0.4 grass, over 1.2 rock)."""
+    # A height that is not named is that of the ground there: so a way up ends level, wherever the hills of chance have put its upper end.
+    def ground(x, z):
+        c, r = (x - sheet.x0) / sheet.cell, (z - sheet.z0) / sheet.cell
+        win = np.s_[max(int(r) - 4, 0):int(r) + 5, max(int(c) - 4, 0):int(c) + 5]
+        return float(np.median(h[win]))
+    line = [(p[0], p[1], ground(p[0], p[1]) if p[2] is None else p[2], p[3], p[4]) for p in v['line']]
+    win, d, (y, half, side) = sheet.lie(line, v.get('far', 260), 300 + 40 * k, v.get('shake', ((10, 120), (4, 42))))
+    half = half * (1 + 0.5 * sheet.noise(win, 5400 + k, 130, 2))
+    side = side * (1 + 0.55 * sheet.noise(win, 5430 + k, 90, 2))
+    out = np.maximum(d - half, 0)
+    # The foot of a side is easy, then it goes up; high above the floor a rock wall leans back.
+    up = 0.10 * np.minimum(d, 60) + np.where(side < 1.1, side * np.maximum(out - 2, 0) ** 1.08, side * np.maximum(out - 4, 0))
+    floor = y + up
+    was = h[win]
+    if v.get('bank'):
+        # Where it comes out of the edge its floor runs on as a spur of the slope, and the road with it.
+        was = np.maximum(was, np.where(d < 160, y - v['bank'] * np.maximum(out - 2, 0) + 0.02 * d, -1e3))
+    s = 5.0
+    # Rounded where side and land meet: nobody has cut it with a knife. Rock keeps its edge.
+    soft = np.where(side < 1.1, s * np.clip(1 - np.abs(floor - was) / (2 * s), 0, 1) ** 2, 0)
+    h[win] = np.where(d < v.get('far', 260) - 10, np.minimum(was, floor) - 0.5 * soft, h[win])
+    return h
+
+
+def ridge(sheet, h, r, k):
+    """A rocky hill or a row of them. line: (x, z, how high over the land, half its width); steep: which side breaks off, degrees (0 south, 90 east); crag: how much of it is rock."""
+    pts = r['line'] if len(r['line']) > 1 else [r['line'][0], (r['line'][0][0] + 1, r['line'][0][1] + 1, *r['line'][0][2:])]
+    far = max(p[3] for p in pts) * 1.3 + 60
+    c = np.array(pts, float)
+    win, d, (high, half) = sheet.lie(pts, far, 700 + 40 * k, ((0.20 * c[:, 3].max(), 190), (0.10 * c[:, 3].max(), 70), (5, 30)))
+    X, Z, a = sheet.xs[win], sheet.zs[win], np.radians(r.get('steep', 270))
+    # Which side of the crest one is on: against the height of the line itself, sampled one way.
+    mid = lambda col: line_field(X, Z, [[(p[0], p[1], p[col]) for p in curve(pts)]], 1e5)[1]
+    to = ((X - mid(0)) * np.sin(a) + (Z - mid(1)) * np.cos(a)) / np.maximum(d, 6)
+    lean = smooth(0.15, 0.75, to)
+    wide = half * (1 - 0.55 * lean * r.get('crag', 0.5) * 1.4)
+    u = np.clip(1 - d / np.maximum(wide, 1), 0, 1)
+    rough = r.get('crag', 0.5)
+    body = u ** (1.25 - 0.45 * lean * rough)
+    knobs = 1 + rough * (0.34 * sheet.noise(win, 5600 + k, 58, 3, mode='ridged') + 0.26 * sheet.noise(win, 5630 + k, 120, 2)) * smooth(0.25, 0.7, u)
+    h[win] += high * body * knobs / (1 + 0.16 * rough)
+    return h
+
+
+def terraces(sheet, h, t, k):
+    """A slope people have cut into steps to plough it: level strips with a bank between them, and gaps where a cart gets up. field: outline; step: how high a bank is."""
+    p = np.array(t['field'], float)
+    win = sheet.box(p, 80)
+    m = np.zeros(sheet.xs.shape, np.uint8)
+    cv2.fillPoly(m, [np.round(np.stack([(p[:, 0] - sheet.x0), (p[:, 1] - sheet.z0)], 1) / sheet.cell * 16).astype(np.int32)], 1, shift=4)
+    in_ = cv2.distanceTransform(m, cv2.DIST_L2, 5)[win] * sheet.cell
+    s, was = t['step'], cv2.GaussianBlur(h, (0, 0), 14 / sheet.cell)[win]
+    q = was / s + 0.35 * sheet.noise(win, 5700 + k, 240, 2)
+    f = q - np.floor(q)
+    flat = (np.floor(q) + 0.16 * f + 0.84 * smooth(0.70, 0.96, f) - (q - was / s)) * s
+    much = smooth(4, 40, in_) * smooth(-0.30, -0.16, sheet.noise(win, 5730 + k, 130, 2))
+    h[win] += (flat - h[win]) * much
+    return h
+
+
+def stacks(sheet, h, some, inland):
+    """Rocks in the sea: (x, z, half their length, half their width, turned, how high). Walls all round, green on top."""
+    for k, (x, z, long, wide, turn, high) in enumerate(some):
+        win = sheet.box([(x, z)], 2 * long + 40)
+        X, Z = sheet.shaken(win, 1500 + 7 * k, ((0.35 * wide, 40), (0.16 * wide, 17)))
+        a = np.radians(turn)
+        u, v = (X - x) * np.sin(a) + (Z - z) * np.cos(a), (X - x) * np.cos(a) - (Z - z) * np.sin(a)
+        e = 1 - np.hypot(u / long, v / wide)
+        body = np.minimum(4.2 * e * wide, high * (0.86 + 0.14 * np.clip(e, 0, 1)) * (1 + 0.12 * sheet.noise(win, 5800 + k, 24, 2)))
+        h[win] = np.where(e > -0.35, np.maximum(h[win], np.where(e > 0, body - 1.5, -3 + 5 * e)), h[win])
+    return h
+
+
+def worn(sheet, h, inner, base, w, still=()):
+    """What rain has done to it since: brooks cut back into every edge, slopes get folds, high country valleys of its own. steps and k: how long and how hard; creep: how round soil makes it."""
+    c = sheet.cell
+    k = w['k'] * inner * np.clip(1 + 1.3 * sheet.noise(np.s_[:, :], 5900, 300, 3), 0.25, 2.2)
+    for x, z, r in still:
+        win = sheet.box([(x, z)], 1.6 * r)
+        k[win] *= 0.08 + 0.92 * smooth(0.8 * r, 1.5 * r, np.hypot(sheet.xs[win] - x, sheet.zs[win] - z))
+    out = h
+    for q in range(w['steps']):
+        out = carve(out, c, np.zeros_like(h), k, np.ones_like(h), base, np.full_like(h, w['creep']), w.get('m', 0.4), 1.0, 1, 0.12, SEED + 77 + q)
+    # Rock falls from what has become too steep, and lies below.
+    out = slump(out, c, np.full_like(h, w['talus']), base, 8)
+    return h + (out - h) * inner
+
+
+def runoff(h, sea, springs=(), o=0.0, c=10.0):
+    """How much land drains through every cell, in cells, and which cell each runs on to."""
+    base = sea.astype(np.uint8)
+    base[[0, -1]] = base[:, [0, -1]] = 1
+    _filled, recv, order = flood(h, base, 1e-3)
+    rain = np.ones(h.shape, np.float32)
+    for x, z in springs:
+        rain[int(round((z - o) / c)), int(round((x - o) / c))] += 1700
+    return gather(recv, order, rain), recv
+
+
+def of_zone(raw, sea, within, wall, o, c, Z):
+    """The shape of a zone on a grid twice as fine as the continent's piece of it, kept until its drawing or the tools change; and where the drawing counts."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    key = hashlib.sha1(b''.join(open(f, 'rb').read() for f in (Z.__file__, os.path.join(here, 'zoneform.py'), os.path.join(here, 'native.py'))) + raw.tobytes()).hexdigest()[:12]
+    kept, n = os.path.join(CACHE, f'shape-{key}.npz'), 2 * raw.shape[0] - 1
+    if os.path.exists(kept):
+        q = np.load(kept)
+        return q['h'], q['inner']
+    xs, zs = [a.astype(np.float32) for a in np.meshgrid(o + c / 2 * np.arange(n), o + c / 2 * np.arange(n))]
+    fine = lambda a, how=cv2.INTER_CUBIC: cv2.remap(f32(a), f32((xs - o) / c), f32((zs - o) / c), how, borderMode=cv2.BORDER_REPLICATE)
+    water = fine(sea, cv2.INTER_LINEAR) > 0.5
+    # How far one is inside the border of rock. The coast is no such border: the drawing holds up to the water and on under it, so that a cliff is as high as the land behind it.
+    out = fine((within < 0) & ~sea, cv2.INTER_LINEAR) > 0.5
+    inner = smooth(*Z.BORDER, np.where(out, -1, 1) * fine(wall, cv2.INTER_LINEAR)).astype(np.float32)
+    h = shaped(fine(cv2.GaussianBlur(raw, (0, 0), 2.5)), xs, zs, inner, water.astype(np.uint8), Z)
+    np.savez(kept, h=h, inner=inner)
+    return h, inner
+
+
+def shaped(h, xs, zs, inner, base, Z):
+    """The zone as it is drawn, laid into the land the continent has given: `inner` is 1 well inside its border and nought where the mountains begin. Low country first, then the high country over it, then what is cut into both."""
+    s, all_ = Sheet(xs, zs), np.s_[:, :]
+    # What the rain has made of the continent stays as a gentle swell under the drawing.
+    swell = h - cv2.GaussianBlur(f32(h), (0, 0), 170 / s.cell)
+    low = lay(s, all_, Z.LOW) + Z.SWELL * np.clip(swell, -14, 14) + Z.ROLL * s.noise(all_, 5090, 420, 3) + Z.HUMPS * s.noise(all_, 5091, 150, 3)
+    g = (h + (low - h) * inner).astype(np.float32)
+    for k, t in enumerate(Z.TABLES):
+        g = table(s, g, t, k)
+    # In the mountains the drawing says nothing: it goes over into them.
+    g = np.maximum(g, h) * (1 - inner) + g * inner
+    for k, r in enumerate(Z.RIDGES):
+        g = ridge(s, g, r, k)
+    for k, t in enumerate(Z.TERRACES):
+        g = terraces(s, g, t, k)
+    for k, v in enumerate(Z.CUTS):
+        g = cut(s, g, v, k)
+    g = worn(s, g.astype(np.float32), inner, base, Z.WEAR, Z.STILL)
+    # What has been silted up again and has to be open: the river, the ways through an edge.
+    for k, v in enumerate(Z.CUTS):
+        if v.get('open', True):
+            g = cut(s, g, v, k)
+    return g.astype(np.float32)
