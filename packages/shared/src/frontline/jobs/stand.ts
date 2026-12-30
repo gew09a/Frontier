@@ -18,3 +18,7 @@ standing('jobs', () => {
   }
   return { structures: [], clears, solids };
 });
+
+/** Bare earth, for the picture only: tracks can be seen there and not in high grass, and around a cage or a light people have trodden the grass down. Not on a beach. */
+const TRACK_M = 2.6, TROD_M = 2.2;
+export const jobEarth = (): readonly { x: number; z: number; r: number }[] => JOBS.flatMap((j) => (j.kind === 'walk' || ('haunt' in j && j.haunt === 'landing') ? [] : j.kind === 'trail' ? trailOf(j).map((f) => ({ x: f.x, z: f.z, r: TRACK_M })) : (j.kind === 'hold' ? [j.spot] : handsAt(j)).map((f) => ({ x: f.x, z: f.z, r: HANDLES[j.look].r + TROD_M }))));

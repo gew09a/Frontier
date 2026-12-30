@@ -1,4 +1,5 @@
 # The Crossing: the Saltmouth Coast (2026-12-30)
+- **24 quests that are neither killing nor gathering**: prisoners let out, camps set on fire, people and wagons walked along a road, spots held against waves, tracks followed. Five kinds the system can do in general (`shared/src/frontline/jobs`), four small camps by the roads, `/job` to get to each. See docs/FRONTLINE.md, "Work that is not killing or gathering".
 - **A new land under everything.** The first zone is a piece of the drawn continent now: 7 by 4.7 km between sea and mountains, one climate, farmland round the villages, real mountains as its border, four roads out with a shut stone gate each. All fourteen places, wild places, beasts, ore, wood, herbs, quests and the first evening stand on new spots; a test looks at every one of them (`server/test/frontSpots.test.ts`).
 - **Two kinds of fortification**: old ones of stone and iron on the paved road and round the town, quick ones of raw timber wherever this war has reached.
 - **Every text of the Crossing written plainly** (about 900 quests, all names, job titles, notices, war news). Whoever has nothing to ask says one sentence of his own.

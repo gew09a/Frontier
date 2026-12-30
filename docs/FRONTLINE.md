@@ -494,6 +494,31 @@ Whoever commands a place, and every officer, is as tough as the group his place 
 
 **One or two alone** can do pickets, scouts and patrols, hurt a place from its edges, bring goods to a siege camp, clear halls, and everything that is not the war. A place they do not get.
 
+## Work that is not killing or gathering
+
+Prisoners let out, camps set on fire, somebody walked home, a spot held, tracks followed: `shared/src/frontline/jobs/` says what and where, `server/src/world/frontline/jobs/` is the flesh (one line in `parts.ts`), `shared/src/frontline/tales/shore/jobs.ts` the quests that ask for it. None of it is required for anything and none of it changes who owns a place.
+
+| Kind | How it goes | If it goes wrong |
+|---|---|---|
+| `free` | F at a cage or a stake for a few seconds, a hit interrupts it; whoever was in there runs. It counts for everybody of the group who stands near | The cage is shut again after a while, never under somebody's nose |
+| `burn` | F with a torch; it burns, smokes, lies there black, and is there again later | As above |
+| `walk` | Somebody who waits by a road sets out when he is asked, at a walk, is set upon two or three times, fights a little himself and waits for whoever falls behind | He falls or is left alone: the quest stays, and he can be asked again at once |
+| `hold` | F lights, plants or tends it; then lot after lot. Everybody who stands by has a part in it, asked or not | Nobody is left there: the quest stays, and it can be begun again |
+| `trail` | F at one set of tracks after the other, the arrow goes on to the next; at the end somebody or something | Nothing to lose |
+
+**For how many.** A lot in `list.ts` is drawn up for `made` people; `lotFor` takes from it or adds to it by who is there. What one person has to do it with: `WORLD=frontline npx tsx tests/bots/frontJobs.ts 0 8` plays every lot of the walks and holds for one to three.
+
+**Where.** Never by a bare number: `anchor.ts` counts metres along a road (`byRoad`), off a place or a haunt. `frontJobs.test.ts` looks at each spot: dry, level, reached on foot, off the roads, clear of doors and of everything else that lives there. `stand.ts` keeps trees off it and says what one bumps into, to the server and the page alike.
+
+**A further one** is a row in `list.ts` (the arrow, the map and the card follow from it) and a quest with `job('<id>', '<what the tracker says>')` in `tales/<land>/jobs.ts`. A further thing to put one's hand to is a line in `HANDLES` (`types.ts`) and a body in `client/src/render/frontline/jobBodies.ts`. Cages and fires stand in a haunt; four small camps by the roads (`haunts/list.ts`: prison camp, grain depot, boat landing, siege yard) are there for nothing else.
+
+| Type | What happens |
+|---|---|
+| `/job` | Which there are |
+| `/job 4` | One has the quest that asks for the fourth and stands before it. If its place has to be ours first, it says so |
+
+To look at one without a server: `/preview.html?mode=continent&world=frontline&job=<id>[&n=0][&done=<seconds since>][&gone=<metres walked>]&ahead=8`. `tests/e2e/m20-jobs.spec.ts` plays one of each kind in the page.
+
 ## Not there
 
 The tales, finds, towns, holds, waystones, traders and dungeons of the Aldermark. Its enemies, items and trades are there, as material.
