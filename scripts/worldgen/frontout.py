@@ -22,6 +22,73 @@ NAMES = json.load(open(os.path.join(HERE, 'frontline.names.json')))
 BIOMES = ['meadow', 'oldgrowth', 'beach', 'seacliff', 'heath', 'alpine', 'scree', 'tundra', 'snowpeak', 'steppe', 'savanna', 'badlands', 'ashland', 'stormrock', 'conifer', 'marsh', 'blight', 'broadleaf']
 
 
+def climate(m):
+    """What grows where, out of height, water, wind and what the ground is made of, and not out of whose country it is: the first go of 29 December.
+
+    The wind comes from the sea in the west, and what it carries falls where it has to climb: woods on the seaward side, grass in the lee, and the high east is dry.
+    Every hundred metres are colder; over the tree line it is meadow, then moor, then stone. The fire mountain has buried what lies round it, and most of what lies
+    behind it in the wind. By the rivers it is always green. A country has a say in it only as people have who live there: they burn the plains for their herds."""
+    h, inland, who = m['h'], m['inland'], m['who']
+    soft = blur(h, 45, CELL)
+    gz, gx = np.gradient(blur(h, 6, CELL), CELL)
+    steep, lie = np.hypot(gx, gz), blur(h, 70, CELL) - h
+    n1, n2, n3 = w.noise(410, 210, 4), w.noise(411, 60, 3), w.noise(412, 320, 3)
+    # Rain, along the wind, column by column from the west.
+    wide, rain, q = blur(np.maximum(h, 0), 90, CELL), np.zeros(h.shape, np.float32), np.full(h.shape[0], 1.0, np.float32)
+    for i in range(1, h.shape[1]):
+        up, sea = np.maximum(wide[:, i] - wide[:, i - 1], 0), h[:, i] <= 0
+        falls = q * np.minimum(0.0011 * CELL / 5 + 0.021 * up, 0.2)
+        rain[:, i] = falls
+        q = np.where(sea, np.minimum(1, q + 0.004 * CELL), q - falls)
+    rain = blur(rain, 120, CELL); rain = rain / np.percentile(rain[h > 1], 88)
+    water = far_from(m['wet'])
+    moist = np.clip(0.62 * np.clip(rain, 0, 1.3) + 0.42 * smooth(130, 14, water) + 0.3 * smooth(2, 9, lie) - 0.22 * smooth(2, 9, -lie) + 0.10 * n1 + 0.07 * n2, 0, 1.4)
+    # The fire mountain, and its ash to leeward.
+    dx, dz = xs + 800, zs + 1020
+    ash = np.maximum(np.exp(-np.hypot(dx, dz) / 260), 0.95 * np.exp(-np.abs(dz - 0.42 * dx - 60) / 210) * smooth(-120, 60, dx) * smooth(1050, 260, dx)) + 0.05 * n1
+    line = 158 + 11 * n1 + 6 * n2
+    cold, high = smooth(-46, 4, soft - line), smooth(line.min(), 1, np.zeros_like(h)) * 0 + smooth(-6, 16, soft - line)
+    is_ = {c: cv2.GaussianBlur((who == i + 1).astype(np.float32), (0, 0), 9) for i, c in enumerate(COUNTRIES)}
+    burnt = np.clip(is_['f_longgrass'] + 0.6 * is_['f_drums'] + 0.5 * is_['f_seat'], 0, 1)
+    wood = smooth(0.30, 0.50, moist - 0.16 * burnt + 0.10 * n3) * (1 - high) * (1 - smooth(0.3, 0.55, ash))
+    warm = smooth(92, 48, soft)
+    share = {b: np.zeros(h.shape, np.float32) for b in BIOMES}
+    share['broadleaf'] = 1.15 * wood * warm * (1 - is_['f_strand'])
+    share['conifer'] = 1.15 * wood * np.maximum(1 - warm, is_['f_strand']) * (1 - 0.45 * cold)
+    share['oldgrowth'] = 1.5 * wood * smooth(0.72, 0.95, moist + 0.32 * is_['f_underbough']) * (1 - cold)
+    open_ = 1 - wood
+    share['meadow'] = open_ * (1 - high) * (0.95 * smooth(0.26, 0.46, moist) + 0.6 * smooth(80, 20, water)) * smooth(84, 44, soft)
+    share['steppe'] = open_ * (1 - high) * 0.9 * smooth(0.46, 0.22, moist) * (1 - 0.45 * smooth(70, 130, soft))
+    share['downs' if 'downs' in BIOMES else 'steppe'] += 0
+    share['heath'] = open_ * (1 - 0.6 * high) * (0.62 * smooth(24, 60, soft) * smooth(0.2, 0.42, moist) + 0.55 * smooth(3, 12, -lie) + 0.8 * smooth(0.16, 0.3, ash) * smooth(0.62, 0.36, ash))
+    share['alpine'] = (high * (0.35 + smooth(0.28, 0.5, moist)) + 0.85 * open_ * (1 - high) * smooth(72, 118, soft) * smooth(0.12, 0.34, moist)) * smooth(196, 176, soft)
+    share['tundra'] = high * (0.45 + 0.6 * smooth(0.5, 0.25, moist)) * smooth(line.min() + 4, line.max() + 14, soft)
+    share['marsh'] = 1.6 * smooth(11, 6, soft) * smooth(0.12, 0.03, blur(steep, 30, CELL)) * smooth(120, 260, inland + 260 * is_['f_fen']) * smooth(0.45, 0.7, moist) * (0.3 + is_['f_fen'])
+    share['seacliff'] = 1.5 * smooth(85, 25, inland) * smooth(10, 22, h)
+    share['ashland'] = 1.6 * smooth(0.42, 0.62, ash); share['badlands'] = 0.9 * smooth(0.3, 0.44, ash) * smooth(0.72, 0.5, ash) * (0.4 + smooth(-0.1, 0.25, n2))
+    share['blight'] = 0.9 * is_['f_seat'] * smooth(0.14, 0.34, n3); share['stormrock'] = 0.7 * is_['f_seat'] * smooth(188, 206, soft)
+    # Walls are rock, of one sort in one place: dark by the fire mountain, grey in the hills, pale along the southern sea.
+    wall, fire, south = smooth(0.75, 1.15, steep), smooth(1100, 700, np.hypot(dx, dz)), smooth(700, 1100, zs)
+    for v in share.values():
+        v *= 1 - 0.85 * wall
+    share['badlands'] += 1.6 * wall * fire; share['scree'] += 1.6 * wall * (1 - fire) * (1 - south); share['seacliff'] += 1.6 * wall * south * (1 - fire)
+    top = smooth(250, 330, h + 40 * n1)
+    for v in share.values():
+        v *= 1 - top
+    share['snowpeak'] += 1.5 * top; share['scree'] += 1.1 * smooth(196, 262, h + 10 * n2) * (1 - top) * (zs < -1100)
+    sand = smooth(34, 12, inland) * smooth(6, 2.4, h)
+    for v in share.values():
+        v *= 1 - sand
+    share['beach'] += 2 * sand
+    stack = np.maximum(np.stack([share[b] for b in BIOMES]), 0) + 1e-6
+    order = np.argsort(-stack, 0)[:2]
+    a, b = order[0].astype(np.uint8), order[1].astype(np.uint8)
+    wa, wb = np.take_along_axis(stack, order[:1], 0)[0], np.take_along_axis(stack, order[1:], 0)[0]
+    share_a = np.clip(np.round(255 * wa / np.maximum(wa + wb, 1e-6)), 128, 255)
+    crag = np.clip(255 * (0.75 * wall + 0.5 * smooth(150, 260, h) * smooth(0.3, 0.7, steep)), 0, 255)
+    return a, b, share_a, crag, steep
+
+
 def grown(m):
     """Two biomes and their shares for every spot, by country, height, water and chance."""
     h, inland, who = m['h'], m['inland'], m['who']
@@ -164,7 +231,7 @@ def places(m):
 
 def write(m, say):
     h, who = m['h'], m['who']
-    a, b, wa, crag, steep = grown(m)
+    a, b, wa, crag, steep = (climate if os.environ.get('CLIMATE') else grown)(m)
     m.update(a=a, steep=steep)
     laid = m['laid'] = places(m)
     say('places')
