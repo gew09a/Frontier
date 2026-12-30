@@ -109,11 +109,11 @@ export function cliff(path: readonly P2[], o: Cliff): THREE.BufferGeometry {
     }
     for (let k = 1; k <= K; k++) { const f = (k / K) ** 1.4, x = o.closed ? mix(rx, mid.x, f) : rx - ox * cap * f, z = o.closed ? mix(rz, mid.z, f) : rz - oz * cap * f, q = (i + (M + k) * W) * 3; at[q] = x; at[q + 1] = ry + (o.top ? o.top(x, z) * smooth(0, 0.25, f) : 0) + rough * 0.16 * fbm(x / (wide * 0.5), 2, z / (wide * 0.5)) * smooth(0, 0.1, f); at[q + 2] = z; }
   }
-  for (let j = 0; j < M + K; j++) for (let i = 0; i < N; i++) { const a = i + j * W, b = a + 1, c = a + W, d = c + 1; idx.push(a, c, b, b, c, d); }
+  for (let j = 0; j < M + K; j++) for (let i = 0; i < N; i++) { const a = i + j * W, b = a + 1, c = a + W, d = c + 1; idx.push(a, b, c, b, d, c); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(at, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 /** A ring of points, for a closed cliff: a mesa, a pillar, a stack in the sea. Runs the way `cliff` wants it. */
-export function ringOf(x: number, z: number, r: number, seed = 1, wild = 0.25, long = 1, turn = 0): P2[] { const n = 14; return Array.from({ length: n }, (_, i) => { const a = (-i / n) * Math.PI * 2, q = r * (1 + wild * 1.6 * soft(Math.sin(a) * 1.3 + seed * 7.1, seed, Math.cos(a) * 1.3)), u = Math.sin(a) * q * long, w = Math.cos(a) * q; return [x + u * Math.cos(turn) + w * Math.sin(turn), z - u * Math.sin(turn) + w * Math.cos(turn)] as P2; }); }
+export function ringOf(x: number, z: number, r: number, seed = 1, wild = 0.25, long = 1, turn = 0): P2[] { const n = 14; return Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, q = r * (1 + wild * 1.6 * soft(Math.sin(a) * 1.3 + seed * 7.1, seed, Math.cos(a) * 1.3)), u = Math.sin(a) * q * long, w = Math.cos(a) * q; return [x + u * Math.cos(turn) + w * Math.sin(turn), z - u * Math.sin(turn) + w * Math.cos(turn)] as P2; }); }
 /** Ground, seas of sand, snow: fine where the eye stands and coarse far out. A fan from (x, z), `yaw` ahead. */
 export function field(o: { x: number; z: number; yaw?: number; half?: number; near?: number; far: number; rings?: number; spokes?: number; h: (x: number, z: number) => number }): THREE.BufferGeometry {
   const R = o.rings ?? 220, S = o.spokes ?? 220, n0 = o.near ?? 1, half = rad(o.half ?? 60), yaw = rad(o.yaw ?? 0), W = S + 1, at = new Float32Array(W * (R + 1) * 3), idx: number[] = [];

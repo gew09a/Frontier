@@ -10,7 +10,7 @@ import { lendSky, sorted } from './more.ts';
  * Concept pictures: ?mode=continent&concept=<file in zones/>&shot=<one of its shots>. A zone that is not built yet is staged on a piece of the continent that has its climate.
  * Everything is said in metres round one spot: +z ahead, +x to the LEFT, y over the ground at that spot.
  */
-export interface Shot { /** Where the eye is. */ x: number; y: number; z: number; /** Degrees: 0 looks ahead, + turns to the left; + looks up. */ yaw?: number; pitch?: number; fov?: number; /** 0..1: 0.25 sunrise, 0.5 noon, 0.75 dusk, 0 midnight. */ t?: number; /** Clouds, rain, wet ground, 0..1 each. */ rain?: readonly [number, number, number]; /** What is different in the air for this one. */ mood?: Partial<Mood>; shade?: Shade; /** How large things are, times a man's world: for the shade in corners. */ unit?: number; bloom?: number; exposure?: number }
+export interface Shot { /** Where the eye is. */ x: number; y: number; z: number; /** Degrees: 0 looks ahead, + turns to the left; + looks up. */ yaw?: number; pitch?: number; fov?: number; /** 0..1: 0.25 sunrise, 0.5 noon, 0.75 dusk, 0 midnight. */ t?: number; /** Clouds, rain, wet ground, 0..1 each. */ rain?: readonly [number, number, number]; /** What is different in the air for this one. */ mood?: Partial<Mood>; shade?: Shade; /** How large things are, times a man's world: for the shade in corners. */ unit?: number; bloom?: number; exposure?: number; /** Another spot or another way to look for this one: the sun then stands elsewhere. */ land?: { x: number; z: number; yaw: number }; mirror?: number }
 /** Where the sun throws real shadows: a square of 2 x `half` metres round a point, as fine as 8192 dots allow. */
 export interface Shade { x: number; z: number; y?: number; half: number }
 export interface Stage { /** How high the land lies there, in metres over the spot. */ ground(x: number, z: number): number }
@@ -34,7 +34,7 @@ export interface Concept {
   mood?: Partial<Mood>;
   /** People and beasts of the game standing about: their unit names as in simulate.ts. `y`: over the ground, or over the spot if `aloft`. */
   units?: readonly { unit: string; x: number; z: number; yaw?: number; y?: number; aloft?: boolean; s?: number; /** What he does (simulate.ts), and at which second of it. */ anim?: string; t?: number; shots?: readonly string[] }[];
-  build(stage: Stage): THREE.Object3D[] | Promise<THREE.Object3D[]>;
+  build(stage: Stage, /** Which picture is wanted: whatever is not in it need not be built. */ shot: string): THREE.Object3D[] | Promise<THREE.Object3D[]>;
   shots: Readonly<Record<string, Shot>>;
 }
 const FILES = import.meta.glob<{ default: Concept }>('./zones/*.ts');
@@ -45,6 +45,7 @@ export async function staged(q: URLSearchParams): Promise<URLSearchParams> {
   const want = q.get('concept'); if (!want) return q;
   if (want !== id) { id = want; now = (await FILES[`./zones/${want}.ts`]!()).default; group = null; }
   shotName = q.get('shot') ?? Object.keys(now!.shots)[0]!;
+  const own = now!.shots[shotName]!; if (own.land || own.mirror !== undefined) now = { ...now!, land: own.land ?? now!.land, mirror: own.mirror ?? now!.mirror };
   const c = now!, shot = c.shots[shotName]!, p = world(c.land, shot.x, shot.z), out = new URLSearchParams(q), base = c.sea ? 0 : contHeight(c.land.x, c.land.z);
   relight({ ...c.mood, ...shot.mood });
   if (!fed) { fed = true; structureFeed.add({ id: 'concept', structures: (cx, cz) => [].filter(() => cellOf(cx) === cz), clears: () => (now?.bare ?? []).map((b) => ({ ...world(now!.land, b.x, b.z), r: b.r })) }); }
@@ -57,7 +58,7 @@ export async function stage(scene: THREE.Object3D, spawn: (unit: string, anim?: 
   const l = now.land, base = now.sea ? 0 : contHeight(l.x, l.z), g = new THREE.Group(); group = g;
   g.position.set(l.x, base, l.z); g.rotation.y = (l.yaw * Math.PI) / 180;
   const ground = (x: number, z: number): number => { const p = world(l, x, z); return contHeight(p.x, p.z) - base; };
-  for (const o of await now.build({ ground })) g.add(o);
+  for (const o of await now.build({ ground }, shotName)) g.add(o);
   for (const u of now.units ?? []) { const o = spawn(u.unit, u.anim, u.t), h = new THREE.Group(); h.add(o); o.position.set(0, 0, 0); h.position.set(u.x, u.aloft ? u.y ?? 0 : ground(u.x, u.z) + (u.y ?? 0), u.z); h.rotation.y = ((u.yaw ?? 0) * Math.PI) / 180; h.scale.setScalar(u.s ?? 1); if (u.shots) h.userData.shots = u.shots; g.add(h); }
   scene.add(g); g.updateMatrixWorld(true);
   scene.traverse((o) => { if (o.name === 'sky' && o instanceof THREE.Mesh) lendSky(g, o); });
