@@ -21,7 +21,7 @@ const SIGNS = /_sign$|_trim$|grave|stone$|stones$|shrine|waystone|cairn|barrow|s
 const AGE: readonly (readonly [RegExp, Age])[] = [[/^castle_|^throne|ruin|broken|^red_tower|burnt|_cold$|rubble/, 'ruined'], [/crypt|grave|barrow|abbey|old_|fallen|drowned|sunk|tomb/, 'sunk']];
 const ageOf = (kind: string): Age => AGE.find(([r]) => r.test(kind))?.[1] ?? 'kept';
 /** Landmarks are rocks and giants as often as not; and so are these. */
-const WHOLE = /^wonders_|^mark_|^reign_(small|large)$|^vhar_(altar|spikes|drum|tusk|great_tusk|firetower|pyre|temple)|^(f_idol|f_carved|f_asking|f_ore|f_bottle|penny_hand|faceless_lord|ear_stone|aunt_stone|tomb_guardian|angel_statue|colossus_head|temple_face)$/;
+const WHOLE = /^wonders_|^mark_|^(f_idol|f_carved|f_asking|f_ore|f_bottle|penny_hand|faceless_lord|ear_stone|aunt_stone|tomb_guardian|angel_statue|colossus_head|temple_face)$/;
 /** Blocks that stood for an arch, or for somebody. */
 const STEPS: Readonly<Record<string, (S: Solid) => boolean>> = { castle_gate: (S) => (S.m.as === 'block' && S.stuff === 'ashlar' && S.lo[1] > 4.1 && S.lo[1] < 4.95 && S.hi[1] < 5.8), stone_gate: (S) => (S.m.as === 'block' && S.stuff === 'ashlar' && S.lo[1] > 4.4 && S.lo[1] < 4.95 && S.hi[1] < 5.65), abbey_tomb: (S) => S.m.as === 'loft' || S.m.as === 'rock' || (S.lo[1] > 0.88 && S.s[0] < 0.6) };
 /** What a building has besides, that no block in it could say. */
@@ -37,6 +37,8 @@ function also(h: Heap, kind: string, v: number, d: 0 | 1): void {
 }
 /** Not made by anybody's hands: it grew, or it lay there. */
 const WILD: ReadonlySet<string> = new Set([...GROWTH_KINDS, 'tree', 'pine', 'deadtree', 'boulder', 'obsidian', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', 'cliff', 'bramble', 'hedge', 'high_hedge', 'topiary', 'fallen_oak', 'ivy', 'flower_bed', 'field', 'crop_row', 'grain', 'lavender', 'stook', 'bones', 'bone_pile', 'cocoon', 'web_wall', 'web_veil', 'web_gate', 'silk_shroud', 'silk_tree', 'thorn_wall', 'thorn_arch', 'leaf_drift', 'tall_fern', 'candle_cluster', 'campfire', 'ringed_trunk', 'named_tree', 'gold_tree', 'great_stump', 'moth_tree', 'root_plate', 'driftwood', 'cut_face', 'peat_bank', 'reed_stand']);
+/** What says whose land it is brings its own shapes: tusks, cloth and great blocks, for which there are no parts. The art team's models take their place (frontline/kit.ts). */
+const REIGN = /^reign_(small|large)$|^vhar_(banner|burnt_banner|hanging|torch|mask|shackles|streamers|cages|tusk|altar|spikes|drum|tusk_gate|great_tusk_gate|firetower|pyre|pyre_cold|temple|temple_cold)$/;
 /** The shapes, once; from then on whoever makes models asks here first. */
 export const shapes = async (): Promise<void> => { await load(); joiner.carved = (k, v, d) => carved(k as KitId, v, d); joiner.piece = carvedPiece; joiner.heap = (far, seed) => new Heap(far, seed); };
 /** Shapes and page: for whoever has no helper. */
@@ -48,7 +50,7 @@ export { wear };
 /** The ground has given way under one corner; the door still opens. */
 const settle = (x: number, y: number, z: number): [number, number, number] => { const k = Math.min(1, Math.max(0, (y - 0.4) / 2.6)); return [x + 0.075 * k * (y - 0.4) * 0.5, y - 0.10 * k * (0.5 + x / 5.4) - 0.05 * k * (z > 0 ? 0 : -z / 3), z + 0.02 * k * y]; };
 export function carved(kind: KitId, v: number, d: 0 | 1): THREE.BufferGeometry | null {
-  if (WILD.has(kind)) return null;
+  if (WILD.has(kind) || REIGN.test(kind)) return null;
   const room = /_rooms?$|_in$|_work$/.test(kind), h = new Heap(d === 1, v * 131 + kind.length * 17 + 5), thing = THINGS[kind], root = ROOT[kind]; if (root) h.lay('block', { to: [root, 0.95, root], p: [0, -0.52, 0], c: '#6f6a60' }); if (thing) { thing(h, v); return h.build(); }
   const told: Told[] = []; let share: number;
   making.on = true; carver.all = told; carver.told = (t, p = [0, 0, 0], yaw = 0) => { told.push(t); return [part(known({ p: [], f: [], g: [] }, { as: 'told', size: [1, 1, 1], told: told.length - 1, at: (x, y, z) => { const q = rotate([x, y, z], [0, yaw, 0]); return [q[0] + p[0], q[1] + p[1], q[2] + p[2]]; } }), { c: '#000000' })]; };

@@ -14,7 +14,7 @@ import { mountain } from './templeKit.ts';
 export interface Pyre { readonly id: string; readonly x: number; readonly y: number; readonly z: number; readonly size: PyreSize }
 export type PyreSize = 'temple' | 'warcamp' | 'works' | 'village' | 'post';
 /** How high the smoke goes up, how wide it is where it begins, how black; how large the fire looks; from where on it is this one's smoke and no longer that of the things. */
-const LOOKS: Readonly<Record<PyreSize, { high: number; wide: number; soot: number; fire: number; from: number }>> = { temple: { high: 330, wide: 9, soot: 1, fire: 24, from: 620 }, warcamp: { high: 230, wide: 6.5, soot: 0.85, fire: 13, from: 300 }, works: { high: 140, wide: 4, soot: 0.8, fire: 6, from: 260 }, village: { high: 105, wide: 2.8, soot: 0.55, fire: 6, from: 240 }, post: { high: 70, wide: 2, soot: 0.5, fire: 4.5, from: 220 } };
+const LOOKS: Readonly<Record<PyreSize, { high: number; wide: number; soot: number; fire: number; from: number }>> = { temple: { high: 420, wide: 15, soot: 1, fire: 26, from: 560 }, warcamp: { high: 300, wide: 11, soot: 0.95, fire: 15, from: 240 }, works: { high: 200, wide: 7.5, soot: 0.9, fire: 8, from: 170 }, village: { high: 170, wide: 6, soot: 0.8, fire: 8, from: 150 }, post: { high: 110, wide: 4, soot: 0.7, fire: 6, from: 170 } };
 const PUFFS = 26;
 const VERT = /* glsl */`
 attribute vec3 iAt; attribute vec4 iLook; attribute vec4 iWhat; // high, wide, soot, from | which of its column, phase, fire, seed
@@ -25,10 +25,13 @@ void main() {
   if ( fire > 0.0 ) { size = max( fire * ( 0.94 + 0.06 * sin( uTime * 6.0 + seed * 9.0 ) * sin( uTime * 3.7 ) ), d * 0.011 ); a = smoothstep( 90.0, 400.0, d ) * ( 0.10 + 0.90 * uNight ); }
   else {
     p.y += iLook.x * pow( k, 0.92 ); float drift = iLook.x * 0.55 * pow( k, 1.5 ); p.xz += vec2( 0.93, 0.36 ) * drift + iLook.y * vec2( sin( seed * 40.0 + uTime * 0.13 ), cos( seed * 23.0 + uTime * 0.11 ) ) * ( 0.25 + 1.1 * k );
-    size = iLook.y * ( 0.75 + 5.4 * k ); a = smoothstep( 0.0, 0.05, k ) * pow( 1.0 - k, 0.85 ) * smoothstep( iLook.w, iLook.w * 1.6, d ) * 0.62;
+    size = iLook.y * ( 0.75 + 5.4 * k ); a = smoothstep( 0.0, 0.05, k ) * pow( 1.0 - k, 0.85 ) * smoothstep( iLook.w, iLook.w * 1.6, d ) * 0.74;
   }
   vC = vec4( iLook.z, k, fire, seed ); vMore = vec2( a, d ); vec4 mv = viewMatrix * vec4( p, 1.0 ); mv.xy += position.xy * size; if ( fire > 0.0 ) mv.z += min( size, d * 0.3 );
-  gl_Position = projectionMatrix * mv; if ( a < 0.004 ) gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );
+  gl_Position = projectionMatrix * mv; float z = - mv.z;
+  // As everything on this land that lies further off than that (toon.ts): or it would lie behind the hills it stands before.
+  if ( z > 300.0 ) { float z0 = ( - projectionMatrix[2][2] * 300.0 + projectionMatrix[3][2] ) / 300.0; gl_Position.z = gl_Position.w * ( z0 + ( 0.99999 - z0 ) * min( 1.0, log( z / 300.0 ) / 4.1 ) ); }
+  if ( a < 0.004 ) gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );
 }`;
 const FRAG = /* glsl */`
 varying vec2 vP; varying vec4 vC; varying vec2 vMore; uniform float uTime, uNight; uniform vec3 uSkyLow;

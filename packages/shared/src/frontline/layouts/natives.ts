@@ -140,7 +140,7 @@ export function* natives(s: Desk, ring: Ring): Generator<void, Natives> {
   for (const { q } of corners) { if (stood.length >= wall.towers[3] || stood.some((p) => far(p, q) < 24)) continue; const d = far(ring.mid, q), t = { x: q.x + ((ring.mid.x - q.x) / d) * 2.7, z: q.z + ((ring.mid.z - q.z) / d) * 2.7 }, k = stood.length; if (s.put(wall.tower, t, atan2(q.x - ring.mid.x, q.z - ring.mid.z), wall.stays ? () => true : till((v) => k < wall.towers[v.ready], k % 2 ? 'host_tower_burnt' : null))) { stood.push(q); /* At its foot, where nothing else is. */ const foot = [0, 0.7, -0.7, 1.3, -1.3].map((a) => round(t, atan2(ring.mid.x - q.x, ring.mid.z - q.z) + a, 2.8)); foe(`tower.${k}`, 'shot', foot.find((p) => !s.boxes.some((b) => (b.x !== t.x || b.z !== t.z) && Math.abs(b.x - p.x) < 16 && Math.abs(b.z - p.z) < 16 && beyondBox(b, p.x, p.z) < 0.9)) ?? foot[0]!, atan2(q.x - ring.mid.x, q.z - ring.mid.z), { roam: 1.5, steps: [2, 3], pair: 50 + k }); } }
   if (Q_?.core && wall.share[0] >= 0.7) outworks();
   if (town) { s.part('keep'); const k = keepAt(n), all = keepBoxes(n); s.set('vhar_temple', k, k.yaw, (v) => (v.ours || v.flag === 'us' ? 'vhar_temple_cold' : true), 1); stands.push(...all); for (const q of all) s.clears.push({ it: { x: q.x, z: q.z, r: Math.max(q.hx, q.hz) + 4 }, when: () => true }); }
-  if (grand.heart?.kind === 'vhar_pyre') stands.push({ ...grand.heart.at, hx: 6.6, hz: 9 });
+  if (grand.heart?.kind === 'vhar_pyre') stands.push({ ...grand.heart.at, hx: 8, hz: 11.4 });
 
   // Tents of those who have marched in, each lot round its own fire.
   for (let i = 0; i < (Q_?.core ? 0 : def.lots[3]); i++) {

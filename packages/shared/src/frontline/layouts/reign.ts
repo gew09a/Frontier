@@ -22,7 +22,7 @@ export const RANK: Readonly<Record<PlaceKind, Rank>> = {
   post: { arch: 'vhar_tusk_gate', lit: [2, 1], heart: 'vhar_cages', r: 4.6, faces: 3, cages: 0, drum: false, towers: 0, every: 7, lines: 1, odds: 3 },
   works: { arch: 'vhar_tusk_gate', lit: [2, 1], heart: 'vhar_altar', r: 4.4, faces: 5, cages: 1, drum: false, towers: 1, every: 8, lines: 2, odds: 5 },
   village: { arch: 'vhar_tusk_gate', lit: [3, 2], heart: 'vhar_altar', r: 4.8, faces: 6, cages: 1, drum: false, towers: 2, every: 0, lines: 3, odds: 8 },
-  warcamp: { arch: 'vhar_great_tusk_gate', lit: [4, 3], heart: 'vhar_pyre', r: 10, faces: 9, cages: 3, drum: true, towers: 2, every: 5, lines: 2, odds: 8 },
+  warcamp: { arch: 'vhar_great_tusk_gate', lit: [4, 3], heart: 'vhar_pyre', r: 11.6, faces: 9, cages: 3, drum: true, towers: 2, every: 5, lines: 2, odds: 8 },
   town: { arch: 'vhar_great_tusk_gate', lit: [5, 3], heart: 'vhar_altar', r: 4.8, faces: 6, cages: 2, drum: true, towers: 1, every: 0, lines: 3, odds: 8 },
 };
 /** While it is theirs, and until our wagons have come: `burnt` from when our banner stands there. */
@@ -66,14 +66,14 @@ export function reign(s: Desk, ring: Ring, h: ReturnType<typeof hearts>, o: { re
   // ── The ways in ──
   s.part('ways in'); ring.gates.forEach((g, i) => {
     const first = i === main, great = kind === 'town' || kind === 'warcamp'; let hung = 0;
-    for (const e of [-1, 1]) for (const [r, a] of [[kind === 'town' ? 8.4 : 7, 3], [kind === 'town' ? 9.6 : 8.4, 4.4], [6.2, 7.6]] as const) if (put('vhar_banner', by(g, e * r, a), g.yaw, cloth, great ? 1.35 : 1.25)) { hung++; break; }
+    for (const e of [-1, 1]) for (const [r, a] of [[kind === 'town' ? 8.4 : 7, 3], [kind === 'town' ? 9.6 : 8.4, 4.4], [6.2, 7.6]] as const) if (put('vhar_banner', by(g, e * r, a), g.yaw, cloth, first ? 1.65 : 1.3)) { hung++; break; }
     // The tusks stand where the road is by then: as near as whatever lies before the gate allows. No other place on it is a way in more than this one.
     if (first) for (const d of kind === 'town' ? [31, 34, 37, 28, 41, 45] : [15, 17, 13, 19, 22, 26, 30]) { const p = onRoad(g, d); if (p && (rank.arch === 'vhar_great_tusk_gate' ? over(rank.arch, p, 4.2, 1.1, gone) : over(rank.arch, p, 3.1, 0.65, gone))) { for (const e of [-1, 1]) { put('vhar_spikes', by(p, e * (great ? 9.4 : 7.4), -0.6), p.yaw + e * 0.12, gone); if (great) put('vhar_tusk', by(p, e * 12.8, 1), p.yaw, gone); } s.clears.push({ it: { x: p.x, z: p.z, r: 11 }, when: () => true }); break; } }
     for (let k = 0, d = first ? (kind === 'town' ? 38 : 21) : 11; k < rank.lit[first ? 0 : 1]; k++, d += 9.5) { const p = onRoad(g, d); if (!p) continue; for (const e of [-1, 1]) for (let u = 2.6; u < 7; u += 0.35) { const q = by(p, e * u, 0); if (contRoadDistance(q.x, q.z) > 1.35) { put('vhar_torch', q, p.yaw, gone); break; } } }
     if (hung < 2 && first) put('vhar_tusk', by(g, 9.5, 8), g.yaw, gone);
     // High fires: beside this gate, in a camp on both sides of it; the second one of a village by the gate farthest from here.
     const last = !great && rank.towers > 1 && ring.gates.length > 1 && i === ring.gates.map((q, k) => ({ k, d: far(q, ring.gates[main]!) })).sort((p, q) => q.d - p.d)[0]!.k;
-    if (first || last) for (const [k, e] of [1, -1].entries()) if (k < (great ? rank.towers : 1)) for (const [r, a] of [[11, -7], [11, 9], [14, -8], [9, -12], [16, 10]] as const) if (put('vhar_firetower', by(g, e * r, kind === 'town' ? Math.abs(a) + 22 : a), g.yaw, gone)) break;
+    if (first || last) for (const [k, e] of [1, -1].entries()) if (k < (great ? rank.towers : 1)) for (const [r, a] of [[11.6, -7], [11.6, 9], [14, -8], [9.6, -12], [16, 10]] as const) if (put('vhar_firetower', by(g, e * r, kind === 'town' ? Math.abs(a) + 22 : a), g.yaw, gone, 1.35)) break;
   });
   // Lines over the ways that lead in, where nobody's roof is in the way.
   s.part('lines'); let lines = 0; for (const g of [ring.gates[main]!, ...ring.gates.filter((_, i) => i !== main)].filter(Boolean)) for (const d of [-13, -19, -26, -34, 24, 9]) { if (lines >= rank.lines) break; const p = onRoad({ ...g, yaw: d < 0 ? g.yaw + Math.PI : g.yaw }, Math.abs(d)); if (p && over('vhar_streamers', p, 5.2, 0.2, gone)) { lines++; break; } }
@@ -82,6 +82,12 @@ export function reign(s: Desk, ring: Ring, h: ReturnType<typeof hearts>, o: { re
   // Down a wall of stone, theirs or the old kings': on every third length, inside and out. Where the wall lets nobody through no banner of theirs is missing.
   if (kind === 'town') { s.part('hangings'); [...ring.pieces.map((q, i) => ({ q, i, breach: i === o.breach })), ...o.inner.map((q, i) => ({ q, i, breach: false }))].forEach(({ q, i, breach }) => { if (!breach && i % 3 === 1 && q.s > 0.8 && contRoadDistance(q.x, q.z) > 4) s.set('vhar_hanging', q, q.yaw, gone).seed = i; }); for (const g of ring.gates) for (const e of [-1, 1]) s.set('vhar_hanging', by(g, e * 4.75, 2.75), g.yaw, gone).seed = 3; }
   if (rank.every) { s.part('walls'); ring.pieces.forEach((q, i) => { if (i % rank.every === 2) put('vhar_banner', by(q, 0, -1.9), q.yaw, cloth, 1.15); }); }
+
+  // ── Before its walls ── Where an army lies, and where people are driven up in crowds, there is no meadow any more: beaten earth, ash, stumps of what grew there.
+  if (kind === 'warcamp' || kind === 'town') {
+    s.part('worn'); const worn: When = (v) => !v.peace, wide = kind === 'warcamp' ? 30 : 24, n_ = ring.line.length; let k = 0;
+    ring.line.forEach((a, i) => { const b = ring.line[(i + 1) % n_]!, L = far(a, b), m = Math.max(1, Math.round(L / 7)), out = atan2(a.x + b.x - 2 * ring.mid.x, a.z + b.z - 2 * ring.mid.z); for (let j = 0; j < m; j++) { const t = (j + 0.5) / m, w = wide * s.dice(0.72, 1.12); for (let d = 4; d < w; d += 6.4) { const p = round({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }, out + s.dice(-0.2, 0.2), d + s.dice(-1.4, 1.4)); if (depthAt(p.x, p.z) > 0 || contRoadDistance(p.x, p.z) < 1) continue; const edge = d + 6.4 >= w; s.yards.push({ it: { x: p.x, z: p.z, r: s.dice(4.4, 5.8) * (edge ? 0.72 : 1), grade: s.dice(0.33, 0.37) }, when: worn }); if (j % 2 === 0) s.clears.push({ it: { x: p.x, z: p.z, r: 6.5 }, when: worn }); if (++k % 9 === 0 && !edge) put((['field_stumps', 'char_ring', 'bone_pile', 'field_stumps', 'vhar_mask', 'field_stumps', 'vhar_shackles'] as const)[(k / 9) % 7]!, p, s.rng() * 6.28, gone, s.dice(0.9, 1.3)); } } });
+  }
 
   // ── Between the houses ──
   s.part('about'); let cages = 0, odds = 0; const about = (at: Pt, from: number, to: number): Pt => round(at, s.rng() * 6.2832, from + s.rng() * (to - from));

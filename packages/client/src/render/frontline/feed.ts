@@ -1,5 +1,5 @@
 import { CELL_M, cellKey, cellOf, levelSeat, contHeight, type Structure } from '@frontier/shared';
-import { keepAt, layout, layoutKey, placeOf, type FrontPlan, type LayoutMore, type NodeDef, type NodeId, type NodeLayout, type NodeState } from '@frontier/shared/frontline';
+import { isLaid, keepAt, layout, layoutKey, placeOf, type FrontPlan, type LayoutMore, type NodeDef, type NodeId, type NodeLayout, type NodeState } from '@frontier/shared/frontline';
 import { structureFeed } from '../env/continent/feed.ts';
 import { marvels } from '../env/continent/marvels.ts';
 import { createHorizon, type Pyre } from './horizon.ts';
@@ -33,7 +33,7 @@ export function showFront(plan: FrontPlan, stateOf: (id: NodeId) => NodeView | n
   const horizon = createHorizon(); marvels.add(horizon); const ground = (p: { x: number; z: number }): number => contHeight(p.x, p.z);
   const smoke = (): void => {
     const all: Pyre[] = [], temples: { x: number; y: number; z: number; yaw: number }[] = [];
-    for (const n of plan.nodes) { if (n.ring === 0) continue; const s = stateOf(n.id)?.state, kind = placeOf(n), k = kind === 'town' ? keepAt(n) : null; if (k) temples.push({ x: k.x, y: ground(k), z: k.z, yaw: k.yaw }); if (!s || s.phase !== 'enemy') continue; if (k) { const [, y, z] = fireOf('vhar_temple'); all.push({ id: n.id, x: k.x + Math.sin(k.yaw) * z, y: ground(k) + y, z: k.z + Math.cos(k.yaw) * z, size: 'temple' }); } else all.push({ id: n.id, x: n.banner.x, y: ground(n.banner) + (kind === 'warcamp' ? 9 : 5), z: n.banner.z, size: kind as Exclude<typeof kind, 'town'> }); }
+    for (const n of plan.nodes) { if (n.ring === 0) continue; const s = stateOf(n.id)?.state, kind = placeOf(n), k = kind === 'town' ? keepAt(n) : null; if (k) temples.push({ x: k.x, y: ground(k), z: k.z, yaw: k.yaw }); if (!s || s.phase !== 'enemy') continue; if (k) { const [, y, z] = fireOf('vhar_temple'); all.push({ id: n.id, x: k.x + Math.sin(k.yaw) * z, y: ground(k) + y, z: k.z + Math.cos(k.yaw) * z, size: 'temple' }); } else { /* Out of what burns there, as soon as anybody knows where that is; until then nobody is near enough to ask. */ const at = (met.has(n.id) && isLaid(n) ? of(n)?.structures.find((q) => q.kind === 'vhar_pyre' || q.kind === 'vhar_altar') : undefined) ?? n.banner; all.push({ id: n.id, x: at.x, y: ground(at) + (kind === 'warcamp' ? 12 : 3), z: at.z, size: kind as Exclude<typeof kind, 'town'> }); } }
     horizon.set(all, temples);
   }; smoke();
   // By what the scenery was last told, never by what somebody has asked for: the ground of all nodes is asked for each time one of them changes, and then the next one would count as done.

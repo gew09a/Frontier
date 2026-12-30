@@ -39,4 +39,9 @@ export const FRONT_HAUNT_FOES = Object.fromEntries([
   foe('picker', { name: 'Scavenger Ghoul', kind: 'swift', body: 'ghoul', scale: 0.96, tint: ['#6a5a50', 0.5], abilities: ['e_leap_at'], hide: 'bare', carries: 'bandit', tough: 0.58, fierce: 0.5 }),
   foe('not_relieved', { name: 'Fallen Soldier', kind: 'fighter', body: 'skeleton', scale: 1.08, tint: ['#7a3a30', 0.4], abilities: ['e_bone_cleave'], hide: 'bare', carries: 'bandit', tough: 0.62, fierce: 0.45 }),
   foe('paymaster', { name: 'Captain Morn', kind: 'fighter', rank: 'elite', body: 'revenant', scale: 1.16, tint: ['#8a6a3a', 0.5], abilities: ['e_heavy_blow', 'e_bone_cleave'], hide: 'bare', carries: 'bandit', tough: 0.7, fierce: 0.47 }),
+  // The Ritual Ground, the Fire Hill.
+  foe('acolyte', { name: 'Vhar Acolyte', kind: 'caster', body: 'cultist', scale: 1.04, tint: ['#6a1a14', 0.55], abilities: ['h_ember'], school: 'fire', tough: 0.58, fierce: 0.44 }),
+  foe('cage_guard', { name: 'Vhar Cage Guard', kind: 'fighter', body: 'skirmisher', scale: 1.16, tint: ['#4a2a22', 0.5], abilities: ['e_lunge'], tough: 0.68, fierce: 0.5 }),
+  foe('blood_priest', { name: 'High Priest Vorrak', kind: 'caster', rank: 'elite', body: 'cultist', scale: 1.28, tint: ['#7a1410', 0.55], abilities: ['h_ember', 'e_rend'], school: 'fire', tough: 0.72, fierce: 0.44 }),
+  foe('fire_keeper', { name: 'Fire Keeper Ulgra', kind: 'fighter', rank: 'elite', body: 'champion', scale: 1.2, tint: ['#6a2a1a', 0.5], abilities: ['e_sweeping_blade', 'e_heavy_blow'], tough: 0.84, fierce: 0.52 }),
 ]) as Readonly<Record<FrontFoeId, EnemyDef>>;
