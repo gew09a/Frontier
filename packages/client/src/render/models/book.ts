@@ -1,113 +1,132 @@
 import * as THREE from 'three';
-import type { Card } from '../straight.ts';
+import { sendSquare, type Card } from '../straight.ts';
+import { paint, sizesOf, SMALLEST, type Order, type Painted } from './paint.ts';
+import { createShelf, type Tile } from './shelf.ts';
 
+export type { Tile } from './shelf.ts';
 /**
  * The painted skins of all modelled bodies, as the pages of one book: three pictures with many layers each, so that a man, his shirt, his helmet
  * and his sword are one draw however they were put together, and so that everybody who wears the same shirt looks into the same page.
  *
- * A page is as wide as the largest skin. Smaller ones share one: halves, quarters. What a skin was made of is kept (some hundred kilobytes), not its
- * points: if the book has to grow, or the card has forgotten everything, the pictures are unpacked once more.
+ * It has a fixed number of pages (`BookPlan`): that is all the memory modelled bodies ever take for their pictures. Whoever wants a place when it is
+ * full waits until somebody gives his up (dress.ts). Smaller skins share a page: halves, quarters.
+ *
+ * What a skin was made of is kept (some hundred kilobytes), not its points: if the card has forgotten everything they are unpacked once more. Of what
+ * one sees in the world everything is on the card. A doll in a window draws on a card of its own; that one has a few pages, for whoever stands there.
  */
-export interface Tile { layer: number; /** Within the page, 0..1. */ x: number; y: number; size: number }
-interface Leaf { id: string; tile: Tile; base: Blob; maps: Blob | null; glow: boolean; /** Points waiting to be sent. */ points: Points | null; coming: Promise<void> | null }
-interface Points { base: ImageBitmap; dye: Uint8Array<ArrayBuffer> | null; bump: Uint8Array<ArrayBuffer> | null; wide: number }
+export interface BookPlan { /** Points of a page. */ page: number; layers: number; /** In blocks the card reads as they are. */ packed: boolean; sharp: number }
+interface Leaf { id: string; tile: Tile; base: Blob; maps: Blob | null; glow: boolean; /** Waiting to be sent. */ points: Painted | null; coming: Promise<Painted> | null }
+type Three = readonly [THREE.Texture, THREE.Texture, THREE.Texture];
+/** What one card has. `place`: page of the book → where it is on this card, -1 not there; then nothing is drawn that looks into it. */
+interface Copy { main: boolean; pictures: Three; raw: unknown; on: Set<Leaf>; place: Float32Array; /** Of a small one: whose page is where, and when it was last looked at. */ holds: { layer: number; at: number }[] }
 
-/** Free places. `take` cuts a square out of the smallest that is large enough. */
-export function createShelf(): { take(size: number): Tile; readonly layers: number } {
-  const free: Tile[] = []; let layers = 0;
-  return {
-    get layers() { return layers; },
-    take(size) {
-      let best = -1; for (let i = 0; i < free.length; i++) if (free[i]!.size >= size && (best < 0 || free[i]!.size < free[best]!.size)) best = i;
-      let t: Tile = best >= 0 ? free.splice(best, 1)[0]! : { layer: layers++, x: 0, y: 0, size: 1 };
-      while (t.size / 2 >= size) { const h = t.size / 2, { layer, x, y } = t; free.push({ layer, x: x + h, y, size: h }, { layer, x, y: y + h, size: h }, { layer, x: x + h, y: y + h, size: h }); t = { layer, x, y, size: h }; }
-      return t;
-    },
-  };
-}
+/** Pages of a card that shows a single person. */
+const FEW = 14;
+/** As many as the shader has numbers for (materials/modelled.ts). */
+export const MOST_LAYERS = 64;
 
-const START = 6, MORE = 2;
 export interface Book {
-  /** Where this skin is. It is not there yet: `ready` says when. `size`: of its colours, points. */
-  add(id: string, size: number, base: Blob, maps: Blob | null, glow: boolean): Tile;
+  /** A place for this skin, or null: there is none. Its points come by themselves: `ready` says when. `size`: of its colours, points. */
+  add(id: string, size: number, base: Blob, maps: Blob | null, glow: boolean): Tile | null;
   has(id: string): boolean;
-  /** Of one that was added. */
   at(id: string): Tile;
-  /** Every picture that was added is unpacked and can be drawn. */
-  ready(): Promise<void>;
-  /** Just before something with a page of this book is drawn. */
-  deliver(gl: THREE.WebGLRenderer): void;
-  readonly uniforms: { readonly uPage: { value: THREE.DataArrayTexture }; readonly uDye: { value: THREE.DataArrayTexture }; readonly uBump: { value: THREE.DataArrayTexture } };
-  /** Bytes on the card, and pages in use. */
-  readonly stats: { readonly bytes: number; readonly layers: number };
+  /** Nobody wears it any more. */
+  drop(id: string): void;
+  /** These are unpacked and can be drawn. */
+  ready(ids: readonly string[]): Promise<void>;
+  /** The card the world is drawn with: it gets all of the book. Then once for every picture: sends what has come, one skin at a time. */
+  pump(gl: THREE.WebGLRenderer): void;
+  /** Just before something with these skins is drawn. */
+  deliver(gl: THREE.WebGLRenderer, skins: readonly string[]): void;
+  readonly uniforms: { readonly uPage: { value: THREE.Texture }; readonly uDye: { value: THREE.Texture }; readonly uBump: { value: THREE.Texture }; readonly uPlace: { value: Float32Array } };
+  /** Bytes on the card of the world, pages begun and pages there may be, and the share of them that is taken. */
+  readonly stats: { readonly bytes: number; readonly layers: number; readonly most: number; readonly full: number };
 }
 
-/** `page`: points of a page. `less`: that many times fewer than were painted, for weak machines. */
-export function createBook(page: number, sharp: number): Book {
-  const leaves = new Map<string, Leaf>(), shelf = createShelf(); let room = START;
-  /** Every card has a copy of its own: the world has one, the doll in a window another. What is on it, and in which room. */
-  const cards = new WeakMap<object, { tex: unknown; on: Set<string> }>();
-  const layered = (size: number, layers: number, format: THREE.PixelFormat, coloured: boolean): THREE.DataArrayTexture => {
-    const t = new THREE.DataArrayTexture(null, size, size, layers); t.format = format; t.type = THREE.UnsignedByteType; if (coloured) t.colorSpace = THREE.SRGBColorSpace;
-    // Only room for now: what goes into it is sent page by page.
-    t.source.dataReady = false; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = sharp; t.needsUpdate = true;
+/** Unpacks one after the other, away from the picture where that is possible. */
+function createPainter(): (o: Omit<Order, 'id'>) => Promise<Painted> {
+  const waits = new Map<number, { o: Order; done: (p: Painted) => void; fail: (e: unknown) => void }>(); let worker: Worker | null = null, n = 0, tried = false;
+  const alone = (): void => { worker?.terminate(); worker = null; for (const w of waits.values()) paint(w.o).then(w.done, w.fail); waits.clear(); };
+  return (order) => new Promise((done, fail) => {
+    const o: Order = { ...order, id: n++ };
+    if (!tried && typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined') {
+      try {
+        worker = new Worker(new URL('./paint.worker.ts', import.meta.url), { type: 'module' }); worker.onerror = alone;
+        worker.onmessage = ({ data }: MessageEvent<{ id: number; p?: Painted; error?: string }>) => { const w = waits.get(data.id); waits.delete(data.id); if (data.p) w?.done(data.p); else w?.fail(new Error(data.error)); };
+      } catch { /* then here */ }
+    }
+    tried = true;
+    if (!worker) { paint(o).then(done, fail); return; }
+    waits.set(o.id, { o, done, fail }); worker.postMessage(o);
+  });
+}
+
+export function createBook(plan: BookPlan): Book {
+  const { page, packed } = plan, leaves = new Map<string, Leaf>(), shelf = createShelf(plan.layers), painter = createPainter(), cards = new WeakMap<object, Copy>();
+  const sheet = (wide: number, layers: number, k: number): THREE.Texture => {
+    const sizes = Array.from({ length: sizesOf(wide) }, (_, i) => ({ data: null as never, width: wide >> i, height: wide >> i }));
+    const t = packed ? new THREE.CompressedArrayTexture(sizes, wide, wide, layers, k === 0 ? THREE.RGB_S3TC_DXT1_Format : k === 1 ? THREE.RGBA_S3TC_DXT5_Format : (THREE.RED_GREEN_RGTC2_Format as THREE.CompressedPixelFormat)) : new THREE.DataArrayTexture(null, wide, wide, layers);
+    if (!packed) { t.format = k === 2 ? THREE.RGFormat : THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.mipmaps = sizes; }
+    if (k === 0) t.colorSpace = THREE.SRGBColorSpace;
+    // Only room for now: what goes into it is sent square by square.
+    t.source.dataReady = false; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = false; t.anisotropy = plan.sharp; t.needsUpdate = true;
     return t;
   };
-  const bound = (layers: number): THREE.DataArrayTexture[] => [layered(page, layers, THREE.RGBAFormat, true), layered(page / 2, layers, THREE.RGBAFormat, false), layered(page / 2, layers, THREE.RGFormat, false)];
-  const [a, b, c] = bound(room) as [THREE.DataArrayTexture, THREE.DataArrayTexture, THREE.DataArrayTexture], uniforms = { uPage: { value: a }, uDye: { value: b }, uBump: { value: c } };
-  const unpack = (l: Leaf): Promise<void> => (l.coming ??= points(l, page).then((p) => { l.points = p; }).finally(() => { l.coming = null; }));
-  const at = new THREE.Vector3();
+  const three = (layers: number): Three => [sheet(page, layers, 0), sheet(page / 2, layers, 1), sheet(page / 2, layers, 2)], most = Math.min(MOST_LAYERS, plan.layers), all = three(most);
+  const nowhere = (): Float32Array => new Float32Array(MOST_LAYERS).fill(-1), first: Copy = { main: true, pictures: all, raw: null, on: new Set(), place: nowhere(), holds: [] };
+  const uniforms = { uPage: { value: all[0] }, uDye: { value: all[1] }, uBump: { value: all[2] }, uPlace: { value: first.place } };
+  let current: Copy = first, waiting = 0, clock = 0;
+  const show = (c: Copy): void => { if (c === current) return; current = c; uniforms.uPage.value = c.pictures[0]; uniforms.uDye.value = c.pictures[1]; uniforms.uBump.value = c.pictures[2]; uniforms.uPlace.value = c.place; };
+  const unpack = (l: Leaf): Promise<Painted> => (l.coming ??= painter({ base: l.base, maps: l.maps, glow: l.glow, wide: l.tile.size * page, colours: sizesOf(page), others: sizesOf(page / 2), packed }).finally(() => { l.coming = null; }));
+  /** Keeps them for the card of the world. */
+  const fetch = async (l: Leaf): Promise<void> => { const p = await unpack(l); if (!l.points && leaves.get(l.id) === l) { l.points = p; waiting++; } };
+  const rawOf = (gl: THREE.WebGLRenderer, c: Copy): unknown => ((gl as unknown as Card).properties.get(c.pictures[0]) as { __webglTexture?: unknown }).__webglTexture;
+  /** Rooms on this card; anew if it has forgotten them. */
+  const hold = (gl: THREE.WebGLRenderer, c: Copy): void => { if (c.raw !== null && rawOf(gl, c) === c.raw) return; for (const t of c.pictures) gl.initTexture(t); c.raw = rawOf(gl, c) ?? null; c.on.clear(); c.place.fill(-1); c.holds.length = 0; };
+  const send = (gl: THREE.WebGLRenderer, c: Copy, l: Leaf, p: Painted, layer: number): void => {
+    const card = gl as unknown as Card;
+    c.pictures.forEach((t, k) => { const whole = k === 0 ? page : page / 2; [p.base, p.dye, p.bump][k]!.forEach((d, i) => { const w = whole >> i; sendSquare(card, t, i, l.tile.x * w, l.tile.y * w, layer, l.tile.size * w, d); }); });
+    c.on.add(l); c.place[l.tile.layer] = layer;
+  };
+  /** On the card of the world everything lies where it lies in the book. */
+  const settle = (gl: THREE.WebGLRenderer, l: Leaf): void => { send(gl, first, l, l.points!, l.tile.layer); l.points = null; waiting--; };
+  /** On a small one: the page is given a place, somebody else's if there is none left. */
+  const seat = (c: Copy, layer: number): number => {
+    let at = c.holds.findIndex((h) => h.layer === layer); if (at < 0 && c.holds.length < FEW) at = c.holds.push({ layer, at: 0 }) - 1;
+    if (at < 0) { at = 0; c.holds.forEach((h, i) => { if (h.at < c.holds[at]!.at) at = i; }); const was = c.holds[at]!.layer; c.place[was] = -1; for (const l of leaves.values()) if (l.tile.layer === was) c.on.delete(l); c.holds[at]!.layer = layer; }
+    c.holds[at]!.at = clock;
+    return at;
+  };
   return {
     uniforms,
-    get stats() { const full = page * page * 4 + (page / 2) ** 2 * 6; return { bytes: Math.round(full * (4 / 3) * room), layers: shelf.layers }; },
+    get stats() { const points = page * page * (packed ? 0.5 : 4) + (page / 2) ** 2 * (packed ? 2 : 6); return { bytes: Math.round(points * (4 / 3) * most), layers: shelf.layers, most, full: shelf.full }; },
     has: (id) => leaves.has(id),
     at: (id) => leaves.get(id)!.tile,
     add(id, size, base, maps, glow) {
       const old = leaves.get(id); if (old) return old.tile;
-      const l: Leaf = { id, tile: shelf.take(Math.min(1, size / 1024)), base, maps, glow, points: null, coming: null }; leaves.set(id, l);
-      if (shelf.layers > room) { room += MORE; const old2 = Object.values(uniforms).map((u) => u.value), next = bound(room); uniforms.uPage.value = next[0]!; uniforms.uDye.value = next[1]!; uniforms.uBump.value = next[2]!; for (const t of old2) t.dispose(); }
-      void unpack(l).catch(() => {});
-      return l.tile;
+      const tile = shelf.take(Math.max(SMALLEST, Math.min(1, size / 1024))); if (!tile) return null;
+      const l: Leaf = { id, tile, base, maps, glow, points: null, coming: null }; leaves.set(id, l);
+      return tile;
     },
-    async ready() { await Promise.all([...leaves.values()].map((l) => (l.points ? undefined : l.coming))); },
-    deliver(gl) {
-      const at0 = (gl as unknown as Card).properties, on = (t: THREE.Texture): unknown => (at0.get(t) as { __webglTexture?: unknown }).__webglTexture, all = [uniforms.uPage.value, uniforms.uDye.value, uniforms.uBump.value];
+    drop(id) { const l = leaves.get(id); if (!l) return; leaves.delete(id); if (l.points) waiting--; first.on.delete(l); shelf.give(l.tile); },
+    async ready(ids) { await Promise.all(ids.map((id) => { const l = leaves.get(id); return !l || l.points || first.on.has(l) ? undefined : fetch(l); })); },
+    pump(gl) {
+      if (cards.get(gl) !== first) cards.set(gl, first);
+      hold(gl, first); if (waiting === 0) return;
+      for (const l of leaves.values()) if (l.points) { settle(gl, l); return; }
+    },
+    deliver(gl, skins) {
       let c = cards.get(gl);
-      // New, or the card has forgotten it. Whatever was in there has to come again.
-      if (!c || c.tex !== on(all[0]!)) { for (const t of all) gl.initTexture(t); cards.set(gl, (c = { tex: on(all[0]!), on: new Set() })); }
-      if (c.on.size === leaves.size) return;
-      const now: Leaf[] = []; for (const l of leaves.values()) if (!c.on.has(l.id)) { if (l.points) now.push(l); else void unpack(l).catch(() => {}); }
-      if (now.length === 0) return;
-      all.forEach((t, k) => {
-        now.forEach((l, i) => {
-          const p = l.points!, size = k === 0 ? page : page / 2, wide = k === 0 ? p.wide : p.wide / 2, from = k === 0 ? new THREE.Texture(p.base) : new THREE.DataTexture((k === 1 ? p.dye : p.bump) ?? flat(wide, k), wide, wide, k === 1 ? THREE.RGBAFormat : THREE.RGFormat);
-          // Smaller and smaller copies are made once, with the last of them.
-          t.generateMipmaps = i === now.length - 1; at.set(l.tile.x * size, l.tile.y * size, l.tile.layer); gl.copyTextureToTexture(from, t, null, at);
-        });
-        t.generateMipmaps = true;
-      });
-      for (const l of now) { c.on.add(l.id); l.points!.base.close(); l.points = null; }
+      if (!c) cards.set(gl, (c = { main: false, pictures: three(FEW), raw: null, on: new Set(), place: nowhere(), holds: [] }));
+      hold(gl, c); show(c);
+      if (!c.main) { clock++; for (const id of skins) { const l = leaves.get(id), h = l && c.holds.find((x) => x.layer === l.tile.layer); if (h) h.at = clock; } }
+      for (const id of skins) {
+        const l = leaves.get(id); if (!l || c.on.has(l)) continue;
+        if (c.main) { if (l.points) settle(gl, l); else if (!l.coming) void fetch(l).catch(() => {}); }
+        else if (l.points) send(gl, c, l, l.points, seat(c, l.tile.layer));
+        // Whoever has closed the window meanwhile has no card any more.
+        else if (!l.coming) { const mine = c; void unpack(l).then((p) => { if (leaves.get(id) === l && rawOf(gl, mine) === mine.raw) send(gl, mine, l, p, seat(mine, l.tile.layer)); }).catch(() => {}); }
+      }
     },
   };
-}
-
-/** No colour to pick anywhere, or no slope. */
-function flat(wide: number, k: number): Uint8Array<ArrayBuffer> { return new Uint8Array(wide * wide * (k === 1 ? 4 : 2)).fill(k === 1 ? 0 : 128); }
-
-async function points(l: Leaf, page: number): Promise<Points> {
-  const wide = Math.round(l.tile.size * page), options = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' } as const;
-  const base = await createImageBitmap(l.base, { ...options, resizeWidth: wide, resizeHeight: wide, resizeQuality: 'high' });
-  if (!l.maps) return { base, dye: null, bump: null, wide };
-  const half = wide / 2, sheet = await createImageBitmap(l.maps, { ...options, resizeWidth: half * 3, resizeHeight: half * 2, resizeQuality: 'high' }), canvas = document.createElement('canvas'); canvas.width = half * 3; canvas.height = half * 2;
-  const g = canvas.getContext('2d', { willReadFrequently: true }); if (!g) throw new Error('no 2d canvas');
-  g.drawImage(sheet, 0, 0); sheet.close();
-  const from = g.getImageData(0, 0, half * 3, half * 2).data, dye = new Uint8Array(half * half * 4), bump = new Uint8Array(half * half * 2), W = half * 3 * 4, low = half * W;
-  // What a packer leaves of black is not quite black.
-  const clean = (v: number): number => (v < 6 ? 0 : v > 249 ? 255 : v);
-  for (let y = 0; y < half; y++) for (let x = 0; x < half; x++) {
-    const o = y * half + x, s = y * W + x * 4, w = half * 4;
-    bump[o * 2] = from[s]!; bump[o * 2 + 1] = from[s + w]!;
-    dye[o * 4] = clean(from[low + s]!); dye[o * 4 + 1] = clean(from[low + s + w]!); dye[o * 4 + 2] = clean(from[low + s + 2 * w]!); dye[o * 4 + 3] = l.glow ? 0 : clean(from[s + 2 * w]!);
-  }
-  return { base, dye, bump, wide };
 }

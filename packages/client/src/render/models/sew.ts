@@ -1,0 +1,36 @@
+import * as THREE from 'three';
+import type { ModelRig } from './bones.ts';
+import type { Tile } from './book.ts';
+import { below, type ArtIndex, type shownOf } from './format.ts';
+import { cornersOf } from './store.ts';
+
+/** Sixteen numbers for the whole body and sixteen for each skin on it: they travel with the bones (characters/rig.ts). */
+export const PALETTE_ROWS = 1;
+/** Role of the bone something is held at → joint of the rig. */
+const HOLDS: Readonly<Record<string, string>> = { grip_r: 'gripR', grip_l: 'gripL', back_weapon: 'back' };
+
+/**
+ * Pieces to a body, as simple as `level` says. Whatever somebody has on, his own skin, his hair and what he holds become one mesh on one skeleton, so he
+ * is one draw like everybody else; which page of the book a corner looks into, and whose colours it takes, is written at the corner.
+ */
+export function sew(name: string, index: ArtIndex, shown: ReturnType<typeof shownOf>, skins: readonly string[], rig: ModelRig, level: number, at0: (skin: string) => Tile): THREE.BufferGeometry {
+  const bone0 = rig.rig.names.length + PALETTE_ROWS;
+  const parts = shown.map(({ id, below: under }) => { const p = index.pieces[id]!, l = Math.min(level, p.levels.length - 1), skin = p.levels[l]!.skin; return { c: below(cornersOf(id, l), under), tile: at0(skin), row: bone0 + skins.indexOf(skin), hand: p.kind === 'weapon' ? rig.rig.index[HOLDS[p.grip ?? 'grip_r'] ?? 'gripR'] ?? null : null }; });
+  const n = parts.reduce((a, p) => a + p.c.uv.length / 2, 0), m = parts.reduce((a, p) => a + p.c.index.length, 0);
+  const position = new Float32Array(n * 3), normal = new Int8Array(n * 4), tangent = new Int8Array(n * 4), smooth = new Int8Array(n * 4), at = new Uint16Array(n * 2), page = new Uint8Array(n * 4), bone = new Uint8Array(n * 4), weight = new Uint8Array(n * 4), ix = n > 65535 ? new Uint32Array(m) : new Uint16Array(m);
+  let v = 0, i = 0;
+  for (const { c, tile, row, hand } of parts) {
+    const k = c.uv.length / 2; position.set(c.position, v * 3); if (hand !== null) for (let q = 0; q < k * 3; q++) position[v * 3 + q]! += rig.rig.rest[hand * 3 + (q % 3)]!; normal.set(c.normal, v * 4); tangent.set(c.tangent, v * 4); smooth.set(c.smooth, v * 4); weight.set(c.weight, v * 4);
+    for (let q = 0; q < k; q++) {
+      at[(v + q) * 2] = Math.round((tile.x + (c.uv[q * 2]! / 65535) * tile.size) * 65535); at[(v + q) * 2 + 1] = Math.round((tile.y + (c.uv[q * 2 + 1]! / 65535) * tile.size) * 65535);
+      page[(v + q) * 4] = tile.layer; page[(v + q) * 4 + 1] = row; page[(v + q) * 4 + 2] = bone0 - PALETTE_ROWS;
+      for (let b = 0; b < 4; b++) bone[(v + q) * 4 + b] = hand ?? rig.to[c.bone[q * 4 + b]!]!;
+    }
+    for (let q = 0; q < c.index.length; q++) ix[i + q] = c.index[q]! + v;
+    v += k; i += c.index.length;
+  }
+  const g = new THREE.BufferGeometry(), set = (what: string, a: THREE.TypedArray, size: number, unit: boolean): void => { g.setAttribute(what, new THREE.BufferAttribute(a, size, unit)); };
+  set('position', position, 3, false); set('normal', normal, 4, true); set('aTurn', tangent, 4, true); set('aSmooth', smooth, 4, true); set('aAt', at, 2, true); set('aPage', page, 4, false); set('skinIndex', bone, 4, false); set('skinWeight', weight, 4, true);
+  g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeBoundingBox(); g.computeBoundingSphere(); g.name = `model:${name}:${level}`;
+  return g;
+}

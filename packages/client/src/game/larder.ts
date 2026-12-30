@@ -35,24 +35,35 @@ function kindsAt(zone: ZoneId, x: number, z: number): Stock[] {
   return [...all.filter((id) => id.startsWith(region)), ...all.filter((id) => id.startsWith(HOST))];
 }
 
-export function createLarder(where: () => { zone: ZoneId; x: number; z: number } | null, make: (kind: EnemyId, kit?: string) => void): Larder {
+/**
+ * Whoever has a model somebody made by hand (render/models) need not be made, only fetched. `ahead`: these will be wanted, the first of them soonest. `waits`: his is on its way, so
+ * leave him for later; if it does not come, he is made as ever.
+ */
+export interface Fetched { ahead(all: readonly (readonly [kind: EnemyId, kit?: string])[]): void; waits(kind: EnemyId, kit?: string): boolean }
+
+export function createLarder(where: () => { zone: ZoneId; x: number; z: number } | null, make: (kind: EnemyId, kit?: string) => void, fetched: Fetched | null = null): Larder {
   const made = new Set<Stock>();
   let queue: Stock[] = [], here = '', frame = 0;
   const look = (): void => {
     const at = where(), name = at ? `${at.zone}/${at.zone === 'continent' ? regionAt(at.x, at.z) : ''}` : '';
     if (name === here) return;
     here = name;
-    queue = at ? kindsAt(at.zone, at.x, at.z).filter((k) => !made.has(k)) : [];
+    const all = at ? kindsAt(at.zone, at.x, at.z) : [];
+    fetched?.ahead(all.map(apart)); queue = all.filter((k) => !made.has(k));
   };
-  const one = (): void => {
-    const k = queue.shift()!;
+  const apart = (k: Stock): [EnemyId, string?] => k.split('|') as [EnemyId, string?];
+  /** False: all that are left are on their way. */
+  const one = (): boolean => {
+    const i = fetched ? queue.findIndex((q) => !fetched.waits(...apart(q))) : 0; if (i < 0) return false;
+    const k = queue.splice(i, 1)[0]!;
     made.add(k);
     // Whoever cannot be made will say so when he is met.
-    const [kind, kit] = k.split('|') as [EnemyId, string?];
+    const [kind, kit] = apart(k);
     try { make(kind, ...(kit ? [kit] as const : [])); } catch { /* see Actors.build */ }
+    return true;
   };
   return {
-    work(ms) { look(); for (const stop = performance.now() + ms; queue.length > 0 && performance.now() < stop;) one(); return queue.length === 0; },
+    work(ms) { look(); for (const stop = performance.now() + ms; queue.length > 0 && performance.now() < stop;) if (!one()) return true; return queue.length === 0; },
     idle() { if (++frame % EVERY !== 0) return; look(); if (queue.length > 0) one(); },
   };
 }

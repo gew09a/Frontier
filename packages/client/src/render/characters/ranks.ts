@@ -149,7 +149,7 @@ class Regiment {
     this.members.push(one);
     return one;
   }
-  dispose(): void { for (const b of this.bands) if (b) for (const r of b) { this.host.remove(r); r.dispose(); } this.bones.texture.dispose(); }
+  dispose(): void { for (const b of this.bands) if (b) for (const r of b) { this.host.remove(r); r.geometry.dispose(); r.dispose(); } this.bones.texture.dispose(); }
 }
 
 export function createRanks(): Ranks {
@@ -159,7 +159,12 @@ export function createRanks(): Ranks {
   return {
     object, stats,
     enlist(geometry, bones, m, made = null) {
-      let r = all.get(geometry); if (!r) all.set(geometry, (r = new Regiment(geometry, bones, object, made)));
+      let r = all.get(geometry);
+      if (!r) {
+        const mine = r = new Regiment(geometry, bones, object, made); all.set(geometry, mine);
+        // Bodies that came ready made go again when nobody of that kind is about any more.
+        if (made) { const end = (): void => { geometry.removeEventListener('dispose', end); mine.dispose(); all.delete(geometry); }; geometry.addEventListener('dispose', end); }
+      }
       return r.enlist(Object.assign(m, { shown: true, ink: true, shade: true, band: 0 as const, sent: false }));
     },
     drill(made) { if (drilled) return; drilled = true; if (shown === 0) for (const r of recruits) r.visible = true; shown = SHOWN; recruits.push(...recruit(object, made)); },
