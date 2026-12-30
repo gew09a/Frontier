@@ -64,7 +64,7 @@ export function pointOut(ui: Ui, surface: HTMLElement, size: () => { w: number; 
   let down = { x: 0, y: 0 }, shows: ZoneId | null = null;
   const placeAt = (e: MouseEvent): { px: number; py: number; x: number; z: number } | null => {
     // A map of another land than the one I am in: only the one who runs the game opens that, and not to show his party something.
-    if (!state.party || !state.zoneDef || (shows !== null && shows !== state.zone) || (e.target instanceof Element && e.target.closest('.land__tools'))) return null;
+    if (!state.party || !state.zoneDef || (shows !== null && shows !== state.zone) || (e.target instanceof Element && e.target.closest('.land__tools, .atlas__tools, .atlas__side, .atlas__head'))) return null;
     const r = surface.getBoundingClientRect(), s = size(), px = ((e.clientX - r.left) / r.width) * s.w - surface.clientLeft, py = ((e.clientY - r.top) / r.height) * s.h - surface.clientTop, p = fromMap(to, px, py), b = state.zoneDef.bounds;
     return p.x >= b.minX && p.x <= b.maxX && p.z >= b.minZ && p.z <= b.maxZ ? { px, py, ...p } : null;
   };

@@ -1,0 +1,72 @@
+import { FRONT_PLAN, groundsFor } from '@frontier/shared/frontline';
+import { div, h } from '../dom.ts';
+import { CONTINENT_SHEET, ZONE_SHEET, toX, toY, zoneShare, type Eye, type Hole } from './camera.ts';
+
+/** The painted sheets (scripts/worldgen/atlas): the zone, four pieces of it twice as fine, and the continent. Fetched when the map is opened for the first time, the fine ones when somebody looks closely, the continent when somebody steps back. */
+const at = (name: string): string => ({
+  zone: new URL('./sheets/saltmouth.webp', import.meta.url).href, f00: new URL('./sheets/saltmouth-00.webp', import.meta.url).href, f01: new URL('./sheets/saltmouth-01.webp', import.meta.url).href, f10: new URL('./sheets/saltmouth-10.webp', import.meta.url).href, f11: new URL('./sheets/saltmouth-11.webp', import.meta.url).href,
+  land: new URL('./sheets/saltmouth-land.webp', import.meta.url).href, continent: new URL('./sheets/continent.webp', import.meta.url).href, lines: new URL('./sheets/continent.json', import.meta.url).href,
+} as Record<string, string>)[name]!;
+/** Metres to a pixel of the sheet of the zone and of its fine pieces, and where these begin (FINE in zone.py). */
+const COARSE = 5, FINE = 2.5, FINE_AT = { x: -3500, z: -4100, w: 1520, h: 1640 };
+export interface Continent {
+  readonly zones: readonly { readonly name: string; readonly at: readonly [number, number]; /** Metres round `at` that are its own. */ readonly room: number; readonly seat: readonly [number, number]; readonly rings: readonly (readonly number[])[] }[];
+  readonly borders: readonly (readonly number[])[]; /** All measures but `room` in tens of metres. `size`: 3 the emperor's road, 2 large, 1 small, 0 to a village. */ readonly roads: readonly { readonly size: 0 | 1 | 2 | 3; readonly p: readonly number[] }[]; readonly rivers: readonly (readonly number[])[];
+}
+export interface Sheets {
+  place(e: Eye, o: Hole, /** Device pixels to one of the HUD's. */ dense: number): void;
+  /** Whose ground is whose: `side` of the n-th place of the plan, 1 ours, 2 theirs. */ tint(side: (node: number) => 0 | 1 | 2): void;
+  /** The zone can be seen. */ readonly ready: boolean; /** The continent and its lines, once they are there. */ readonly continent: Continent | null; fetchContinent(): void;
+}
+type Rgb = readonly [number, number, number];
+const OURS: Rgb = [64, 196, 206], THEIRS: Rgb = [214, 66, 40];
+/** Strength of the colour far from any border and right at the front, and how many metres it takes to fade. */
+const FAR = { 1: 30, 2: 15 } as const, NEAR = { 1: 98, 2: 92 } as const, FADE_M = 240;
+/** Its own grid: all of the zone, 32 m apart. */
+const GRID = 275, GRID_M = 32, GRID_AT = -4400;
+
+/** Twice over the grid, there and back: every point hears from its neighbours what is nearest. */
+function reach(n: number, ask: (i: number, of: number, metres: number) => void): void {
+  for (let i = n + 1; i < n * n - n; i++) { ask(i, i - 1, 1); ask(i, i - n, 1); ask(i, i - n - 1, 1.414); ask(i, i - n + 1, 1.414); }
+  for (let i = n * n - n - 2; i > n; i--) { ask(i, i + 1, 1); ask(i, i + n, 1); ask(i, i + n + 1, 1.414); ask(i, i + n - 1, 1.414); }
+}
+/** The place each point of the grid belongs to; whatever belongs to none, a mountain or the sea, to the nearest: the mask says where any of it is seen. */
+export function spread(g: ReturnType<typeof groundsFor>): Int16Array {
+  const n = GRID, out = new Int16Array(n * n).fill(-1), far = new Float32Array(n * n).fill(1e6);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const c = Math.round((GRID_AT + (i + 0.5) * GRID_M - g.x0) / g.step), r = Math.round((GRID_AT + (j + 0.5) * GRID_M - g.z0) / g.step), o = c < 0 || r < 0 || c >= g.n || r >= g.n ? -1 : g.owner[r * g.n + c]!; if (o >= 0) { out[j * n + i] = o; far[j * n + i] = 0; } }
+  for (let k = 0; k < 2; k++) reach(n, (i, j, w) => { const v = far[j]! + w; if (v < far[i]!) { far[i] = v; out[i] = out[j]!; } });
+  for (let i = 0; i < out.length; i++) if (out[i]! < 0) out[i] = 0;
+  return out;
+}
+
+export function createSheets(view: HTMLElement, failed: () => void): Sheets {
+  const land = div('atlas__sheet is-continent', view), zone = div('atlas__sheet is-zone', view), whose = h('canvas', 'atlas__whose', zone);
+  let ready = false, asked = false, lines: Continent | null = null, shown = false; const fine: HTMLImageElement[] = []; let owner: Int16Array | null = null;
+  const picture = (into: HTMLElement, name: string, box: { x: number; y: number; w: number; h: number }): HTMLImageElement => { const i = h('img', '', null, { alt: '', draggable: 'false' }); i.style.cssText = `left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px`; i.decoding = 'async'; i.src = at(name); into.insertBefore(i, into === zone ? whose : null); return i; };
+  const base = picture(zone, 'zone', { x: 0, y: 0, w: (ZONE_SHEET.x1 - ZONE_SHEET.x0) / COARSE, h: (ZONE_SHEET.z1 - ZONE_SHEET.z0) / COARSE });
+  // The mask as well: a sheet without anybody's colour on it would say that nobody holds anything.
+  const mask = new Image(); mask.src = at('land'); Promise.all([base.decode(), mask.decode()]).then(() => { ready = true; }, failed);
+  const self: Sheets = {
+    get ready() { return ready; }, get continent() { return shown ? lines : null; },
+    fetchContinent() {
+      if (asked) return; asked = true; const s = CONTINENT_SHEET, img = picture(land, 'continent', { x: 0, y: 0, w: 2400, h: (2400 * (s.z1 - s.z0)) / (s.x1 - s.x0) });
+      void Promise.all([fetch(at('lines')).then((r) => r.json() as Promise<Continent>), img.decode()]).then(([c]) => { lines = c; shown = true; }, () => { asked = false; img.remove(); failed(); });
+    },
+    place(e, o, dense) {
+      const put = (el: HTMLElement, x: number, z: number, scale: number): void => { el.style.transform = `translate(${toX(e, o, x).toFixed(2)}px,${toY(e, o, z).toFixed(2)}px) scale(${scale.toFixed(6)})`; }, share = zoneShare(e.k, o);
+      zone.hidden = share <= 0; land.hidden = share >= 1; zone.style.opacity = share.toFixed(3);
+      if (share > 0) put(zone, ZONE_SHEET.x0, ZONE_SHEET.z0, e.k * COARSE); if (share < 1) put(land, CONTINENT_SHEET.x0, CONTINENT_SHEET.z0, (e.k * (CONTINENT_SHEET.x1 - CONTINENT_SHEET.x0)) / 2400);
+      if (!fine.length && e.k * COARSE * dense > 1.25) for (const [i, name] of ['f00', 'f01', 'f10', 'f11'].entries()) { const w = (FINE_AT.w * FINE) / COARSE, hh = (FINE_AT.h * FINE) / COARSE, img = picture(zone, name, { x: (FINE_AT.x - ZONE_SHEET.x0) / COARSE + (i % 2) * w, y: (FINE_AT.z - ZONE_SHEET.z0) / COARSE + Math.floor(i / 2) * hh, w, h: hh }); img.classList.add('is-fine'); fine.push(img); void img.decode().then(() => { img.classList.add('is-there'); }, () => { img.remove(); }); }
+    },
+    tint(side) {
+      const g = groundsFor(FRONT_PLAN), N = GRID, cx = whose.getContext('2d'); if (!cx) return;
+      if (whose.width !== N) { whose.width = whose.height = N; const px = 1 / COARSE; whose.style.cssText = `left:${(GRID_AT - ZONE_SHEET.x0) * px}px;top:${(GRID_AT - ZONE_SHEET.z0) * px}px;width:${N * GRID_M * px}px;height:${N * GRID_M * px}px;mask-image:url(${at('land')});mask-size:100% 100%`; }
+      if (!owner) owner = spread(g);
+      const of = new Uint8Array(N * N), far = new Float32Array(N * N).fill(1e6); for (let i = 0; i < of.length; i++) of[i] = side(owner[i]!);
+      for (let i = N; i < of.length - N; i++) if (of[i - 1] !== of[i] || of[i + 1] !== of[i] || of[i - N] !== of[i] || of[i + N] !== of[i]) far[i] = 0;
+      reach(N, (i, j, w) => { const v = far[j]! + w; if (v < far[i]!) far[i] = v; });
+      const img = cx.createImageData(N, N); for (let i = 0; i < of.length; i++) { const s = of[i] as 0 | 1 | 2; if (!s) continue; const c = s === 1 ? OURS : THEIRS; img.data[i * 4] = c[0]; img.data[i * 4 + 1] = c[1]; img.data[i * 4 + 2] = c[2]; img.data[i * 4 + 3] = FAR[s] + (NEAR[s] - FAR[s]) * Math.exp(-((far[i]! * GRID_M) / FADE_M)); } cx.putImageData(img, 0, 0);
+    },
+  };
+  return self;
+}

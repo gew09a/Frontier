@@ -22,9 +22,12 @@ function stand(f: Fake): void {
   Object.assign(f.state, { zone: 'continent', zoneDef: ZONES.continent, world: null, finds: new Map(), war: { holds: new Map(), marches: [], marchesAt: 0 }, front, great: [], ownCamp: null, trouble: [] });
   f.stand(num('x', 330), num('z', -1480), num('yaw', 2.2));
 }
-const settled = (): boolean => !document.querySelector('.land__wait:not([hidden])');
-const closer = (n: number): void => { for (let i = 0; i < n; i++) document.querySelector<HTMLElement>('.land__tool')?.click(); };
+const settled = (): boolean => { const w = document.querySelector('.atlas__wait'); return w !== null && (w as HTMLElement).hidden && (!q.has('out') || document.querySelector('.atlas__zone') !== null) && [...document.querySelectorAll<HTMLImageElement>('.atlas img')].every((i) => i.complete && (!i.classList.contains('is-fine') || i.classList.contains('is-there'))); };
+const press = (label: string, n = 1): void => { for (let i = 0; i < n; i++) document.querySelector<HTMLElement>(`.atlas [aria-label="${label}"]`)?.click(); };
+/** Points at the zone of the continent of that name, or at a sign of the map. */
+const point = (what: string): void => { const el = [...document.querySelectorAll<HTMLElement>('.atlas__zone, .sig')].find((e) => !e.hidden && (e.innerText.replace(/\s+/g, ' ').startsWith(what) || e.getAttribute('aria-label') === what)); if (!el) return; const r = (el.querySelector('.sig__art') ?? el).getBoundingClientRect(), at = { bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }; el.dispatchEvent(new PointerEvent('pointerenter', at)); (el.classList.contains('sig') ? el : document.querySelector('.win--atlas .win__body')!).dispatchEvent(new PointerEvent('pointermove', at)); };
 export const MAP_SCENES: Record<string, Scene> = {
-  frontmap: { freeze: 2600, before: ensureLand, done: settled, run(f, at, open) { stand(f); at(100, () => open('KeyM')); if (q.has('all')) at(400, () => document.querySelectorAll<HTMLElement>('.land__tool')[3]?.click()); at(500, () => closer(num('zoom', 0))); } },
+  /** &zoom=1 or 2: steps closer round where I stand; &out=1: the continent; &over=<name>: what is under the pointer. */
+  frontmap: { freeze: 3600, before: ensureLand, done: settled, run(f, at, open) { stand(f); at(100, () => open('KeyM')); at(900, () => { if (q.has('me')) press('My position'); press('Zoom in', num('zoom', 0)); if (q.has('out')) press('Continent map'); }); at(3300, () => { if (q.has('over')) point(q.get('over')!); }); } },
   fronthud: { freeze: 5000, before: ensureLand, run(f) { stand(f); } },
 };

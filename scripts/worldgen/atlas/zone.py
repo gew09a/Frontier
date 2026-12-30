@@ -91,7 +91,8 @@ col += np.clip(-shade, 0, 1)[..., None] * np.float32([-10, -2, 14]) + np.clip(sh
 # A little quieter than the ground itself: signs and names have to stand on it.
 def quiet(c, k=.82):
     grey = c.mean(-1, keepdims=True)
-    return 128 * np.maximum((grey + (c - grey) * k) / 128, 0) ** 1.04 * .97
+    c = np.maximum(grey + (c - grey) * k, 0)
+    return c + 16 * np.exp(-((c - 62) / 46) ** 2)          # deep woods a little lighter: names lie on them too
 col = quiet(col)
 
 # ---- the unknown: haze over land, deep water over the sea, and no line between the two. Everything beyond the zone sinks into it, so a sheet has no edge
@@ -133,14 +134,29 @@ def save(name, a, q):
     cv2.imwrite(f, np.clip(a, 0, 255).astype(np.uint8)[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, q])
     print(name, a.shape[1], 'x', a.shape[0], round(os.path.getsize(f) / 1024), 'KB')
 gx, gz = np.meshgrid(np.arange(int(W2 / K)) * K + K / 2 - W2 / 2, np.arange(int(H2 / K)) * K + K / 2 - H2 / 2)
-sheet = unknown(gx, gz); half = cv2.remap(blur(col, .9), ((gx - X0) / S).astype(np.float32), ((gz - Z0) / S).astype(np.float32), cv2.INTER_LINEAR)
+sheet = unknown(gx, gz); half = cv2.remap(blur(col, .55), ((gx - X0) / S).astype(np.float32), ((gz - Z0) / S).astype(np.float32), cv2.INTER_LINEAR)
 sheet = mix(sheet, half, ((np.abs(gx) < 4200) & (np.abs(gz) < 4200)).astype(np.float32))
-save('saltmouth.webp', sheet, 74)
+# A breath of grain: without it still water and haze break into steps when the picture is packed.
+sheet += (blur(np.random.default_rng(7).standard_normal(sheet.shape[:2]), .8) * 3.2)[..., None]
+save('saltmouth.webp', sheet, 84)
+# Where colour may lie that says whose ground it is: on the land of the zone, up into its mountains, ten metres to a pixel.
+al = cv2.remap(soft(-190, 60, ragged) * (1 - m), ((np.arange(880) * 10. - 4395 - X0) / S).astype(np.float32)[None].repeat(880, 0), ((np.arange(880) * 10. - 4395 - Z0) / S).astype(np.float32)[:, None].repeat(880, 1), cv2.INTER_AREA) * 255
+f = os.path.join(OUT, 'saltmouth-land.webp'); cv2.imwrite(f, np.dstack([np.full((880, 880, 3), 255, np.uint8), np.clip(al, 0, 255).astype(np.uint8)]), [cv2.IMWRITE_WEBP_QUALITY, 60]); print('saltmouth-land.webp', round(os.path.getsize(f) / 1024), 'KB')
 FINE = dict(x0=-3500, z0=-4100, w=1520, h=1640)    # pixels of one piece, as fine as the ground was asked
 for r in (0, 1):
     for c in (0, 1):
         i, j = int((FINE['x0'] - X0) / S) + c * FINE['w'], int((FINE['z0'] - Z0) / S) + r * FINE['h']
-        save(f'saltmouth-{r}{c}.webp', col[j:j + FINE['h'], i:i + FINE['w']], 60)
-json.dump(dict(land=json.load(open(os.path.join(HERE, '..', '..', '..', 'packages', 'shared', 'assets', 'frontline', 'land.json')))['hash']), open(os.path.join(OUT, 'made.json'), 'w'))
+        save(f'saltmouth-{r}{c}.webp', col[j:j + FINE['h'], i:i + FINE['w']], 70)
+# Where the name of a kind of country can stand: in the thick of it, and once more where there is a second piece as large.
+q, names = G['regions'], []; reg = np.fromfile(f'{SRC}/region.u8', np.uint8).reshape(q['n'], q['n']); at = X0 + q['step'] * np.arange(q['n']); inside = cv2.remap(IN, np.tile(((at - X0) / S).astype(np.float32), (q['n'], 1)), np.tile(((at - Z0) / S).astype(np.float32)[:, None], (1, q['n'])), cv2.INTER_LINEAR) > 0
+taken = np.full(reg.shape, 1e9, np.float32); gj, gi = np.indices(reg.shape)
+for x, z, r in G['places']: taken = np.minimum(taken, np.hypot((at[gi] - x) * .55, (at[gj] - z) * 1.25) - r)
+for i, c in enumerate(G['countries']):
+    most = blur((reg == i + 1) & inside, 6); room = np.minimum(cv2.distanceTransform((most > .5).astype(np.uint8), cv2.DIST_L2, 5) * q['step'], np.clip(taken, 0, 700))
+    for _ in range(2):
+        j, k = np.unravel_index(int(room.argmax()), room.shape)
+        if room[j, k] < 170: break
+        names.append(dict(id=c, x=int(at[k]), z=int(at[j]), room=int(room[j, k]))); room = np.where(np.hypot(gi - k, gj - j) * q['step'] < 2600, 0, room)
+json.dump(dict(land=json.load(open(os.path.join(HERE, '..', '..', '..', 'packages', 'shared', 'assets', 'frontline', 'land.json')))['hash'], names=names), open(os.path.join(OUT, 'zone.json'), 'w')); print(names)
 cv2.imwrite(f'{SRC}/sheet.jpg', np.clip(sheet, 0, 255).astype(np.uint8)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 90])
 cv2.imwrite(f'{SRC}/fine.jpg', col[1900:2700, 1700:2900].astype(np.uint8)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 90])
