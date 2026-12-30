@@ -9,7 +9,7 @@ import type { Role } from './role.ts';
  */
 export type Body = 'human_m' | 'human_f';
 /** What the sleeves of a shirt are made of, by the words of a delivery. */
-const SLEEVES: Readonly<Record<string, string>> = { villager: 'second color: trim', merchant: 'second color: trim', blacksmith: 'second color: trim', ranger_leather: 'second color: trim', ashen_cloth: 'cloth' };
+const SLEEVES: Readonly<Record<string, string>> = { villager: 'second color: trim', merchant: 'second color: trim', blacksmith: 'second color: trim', ranger_leather: 'second color: trim', ashen_cloth: 'cloth', rogue: 'cloth', fighter: 'cloth' };
 const REGIONS = ['torso', 'neck', 'upper_arms', 'forearms', 'hands', 'hips', 'thighs', 'shins', 'feet', 'face'] as const;
 /** How tall, metres, up to the top of the head. */
 const TALL: Readonly<Record<Body, number>> = { human_m: 1.92, human_f: 1.82 };
@@ -49,5 +49,5 @@ export function person(as: Person, more: Partial<Role> = {}): Role {
   return { worn: [...worn, ...(p.holds ?? [])].filter((id) => here(id.split('@')[0]!)), height: TALL[p.body], coats, muzzle: { bone: 'handR', at: [0, 0, 0.6] }, ...(p.colours ? { colours: p.colours } : {}), ...more };
 }
 
-/** `=<look>`: one of our own weapons, lent (oldArms.ts). */
-export const lend = (holds: readonly string[]): string[] => holds.flatMap((h) => (h.startsWith('=') ? oldArm(h.slice(1)) ?? [] : h));
+/** What there is of it. `=<look>`: one of our own weapons, lent (oldArms.ts). */
+export const lend = (holds: readonly string[]): string[] => holds.flatMap((h) => (h.startsWith('=') ? oldArm(h.slice(1)) ?? [] : here(h.split('@')[0]!) ? h : []));

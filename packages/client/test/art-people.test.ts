@@ -5,11 +5,11 @@ import type { Motion } from '../src/render/models/motion.ts';
 
 const REGIONS = ['torso', 'neck', 'upper_arms', 'forearms', 'hands', 'hips', 'thighs', 'shins', 'feet', 'face'], SLOTS = ['chest', 'shoulders', 'wrists', 'waist', 'legs', 'feet'];
 const piece = (p: Partial<Piece>): Piece => ({ kind: 'armor', skeleton: 'human', file: 'x.pack', levels: [], hides: [], ...p });
-/** A delivery of names only: two bodies, five suits, a cloak, five weapons. */
+/** A delivery of names only: two bodies, five suits, a cloak, a few weapons. */
 const pieces: Record<string, Piece> = Object.fromEntries([
   ...['human_m', 'human_f'].flatMap((b) => REGIONS.map((r) => [`${b}_${r}`, piece({ kind: r === 'face' ? 'head' : 'body', region: r })])), ...['human_m_hair_waves', 'human_m_beard_full', 'human_f_hair_bun'].map((h) => [h, piece({ kind: 'hair' })]),
   ...['town_guard', 'ashen_cloth', 'ranger_leather', 'scale_mail', 'villager'].flatMap((s) => SLOTS.flatMap((x) => [[`${s}_${x}`, piece({ slot: x })], [`${s}_${x}_human_f`, piece({ slot: x })]])), ...['town_guard_hands', 'town_guard_head', 'town_guard_hands_human_f', 'town_guard_head_human_f', 'villager_head', 'bag_pouch_waist'].map((x) => [x, piece({})]), ['cape_royal_back', piece({ slot: 'back', without: ['villager_shoulders'] })],
-  ...Object.entries({ worn_sword: 'sword', iron_greatsword: 'greatsword', worn_staff: 'staff', ranger_bow: 'bow', worn_shield: 'shield', billhook: 'polearm' }).map(([k, w]) => [k, piece({ kind: 'weapon', weapon: w })]), ['blood_levy', piece({ kind: 'enemy', moves: 'human', holds: { grip_r: 'billhook' } })], ['blood_archer', piece({ kind: 'enemy' })], ['tithe_captain', piece({ kind: 'enemy' })],
+  ...Object.entries({ worn_sword: 'sword', iron_greatsword: 'greatsword', worn_staff: 'staff', ranger_bow: 'bow', worn_shield: 'shield', billhook: 'polearm', sword_cleaver: 'sword' }).map(([k, w]) => [k, piece({ kind: 'weapon', weapon: w })]), ['blood_levy', piece({ kind: 'enemy', moves: 'human', holds: { grip_r: 'billhook' } })], ['blood_archer', piece({ kind: 'enemy' })], ['tithe_captain', piece({ kind: 'enemy' })],
 ]);
 async function cast(): Promise<typeof import('../src/render/models/cast/people.ts') & typeof import('../src/render/models/cast/players.ts') & typeof import('../src/render/models/cast/person.ts')> {
   vi.resetModules(); vi.stubGlobal('__ART__', '/assets/art/index.json'); vi.stubGlobal('fetch', async () => Response.json({ v: ART_VERSION, skeletons: {}, moves: {}, skins: {}, pieces } satisfies ArtIndex));
@@ -41,7 +41,7 @@ describe('people are put together out of words', () => {
   it('a trade may be a man or a woman, the Host has what it was delivered with or something else, and whoever nobody plays has nobody', async () => {
     const { personFor } = await cast(), npc = (def: string) => personFor(def, { kind: 'npc', def }), foe = (def: string, body: string) => personFor(body, { kind: 'enemy', def });
     expect(npc('folk_warden')!.role.worn[0]).toMatch(/^human_f/); expect(npc('folk_warden_m')!.role.worn[0]).toMatch(/^human_m/); expect(npc('folk_captain')!.role.worn).toContain('cape_royal_back'); expect(npc('folk_child')).toBeNull(); expect(npc('hound')).toBeNull();
-    expect(foe('front:spear', 'skirmisher')!.role.worn).toEqual(['blood_levy']); expect(foe('front:shield', 'skirmisher')!.role.worn).toEqual(['blood_levy@bare', 'worn_sword', 'worn_shield']); expect(foe('front:outlaw_ned', 'poacher')).toBeNull(); expect(foe('crab', 'crab_giant')).toBeNull();
+    expect(foe('front:spear', 'skirmisher')!.role.worn).toEqual(['blood_levy']); expect(foe('front:shield', 'skirmisher')!.role.worn).toEqual(['blood_levy@bare', 'sword_cleaver']); expect(foe('front:outlaw_ned', 'poacher')!.role.worn).toContain('ranger_leather_chest'); expect(foe('crab', 'crab_giant')).toBeNull();
   });
 });
 
