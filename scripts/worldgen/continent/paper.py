@@ -1,0 +1,74 @@
+import pickle, campaign as K
+w=pickle.load(open('campaign.pkl','rb')); Z=K.ZONES; near={z:[l for l in K.LINKS if z in l[:2]] for z in Z}; o=[]; p=o.append
+other=lambda l,z: l[0] if l[1]==z else l[1]; pw=lambda t:'{} to {}'.format(*K.power(t))
+p(f"""# The continent: zones, roads, war and supply
+
+Plan of 30 December 2026. {len(Z)} zones, {len(K.LINKS)} ways between them. Everything here is made from one table, `scripts/worldgen/continent/campaign.py`; the roads and gates were worked out on the land, so they run where a road would run. All names are working names.
+Pictures: `docs/continent/roads.jpg`, `docs/continent/war.jpg`, `docs/continent/supply.jpg`.
+
+## The short version
+- **One empire, the Vhar.** They came from the uncharted east, crossed the Great Range and conquered the old kingdom in the west, whose royal city was Kingsford. Their capital is in the east.
+- **We arrive at the far western end**, through the portal on the Saltmouth Coast. The capital, Vharrak, is at the other end of the emperor's road. That is the final target.
+- **Three routes lead there:** north along the coast, straight through the center, and south along the Inner Sea. They meet at the capital.
+- **Four lines of defense** lie across them: the Western Range, the Great River, the Great Range, and the ring around the capital.
+- **Power goes from 100 to 400**, 30 for each step away from the portal.
+
+## How a zone works
+1. **A zone has a seat:** a city or fortress. Whoever holds the seat holds the zone.
+2. **Every way into the next zone goes through one point:** a pass, a gate, a bridge or a causeway. There is a garrison on it.
+3. **A gate opens for good when two things are ours:** the seat on our side and the gate itself. Until then the fortress is the end of the road, and the mountains or the river do the rest. No invisible walls.
+4. **Between seat and gates lie towns, farms, camps and patrols.** They are fought over every day, whoever holds the seat.
+5. **A zone we hold is never quiet.** The enemy comes back by sea, over the passes and out of the uncharted land, always at the power of that zone. So a new player still has a war on the Saltmouth Coast when others are at the Great Range.
+
+## How the empire is organized
+Five commands. Each has a reserve army that marches to any zone of its own that is under attack. When the city of a command falls, its zones get no more reserves.
+
+| Command | City | Zones |
+|---|---|---|""")
+for c,(nm,city) in K.COMMAND.items(): p(f"| {nm} | {city} | {', '.join(z for z in Z if Z[z][6]==c)} |")
+p("""
+**The four lines**
+1. **Western Range.** Crossed by the Pine Pass, Northgate, the Western Gate, Kings Pass, the Timber Pass and the Timber Road on the coast. Kings Pass is the strongest and is not meant to be stormed from the west. It falls when Kingsford falls behind it, and then the emperor's road is open from the portal to Kingsford.
+2. **Great River and Great Marsh.** Only one bridge, at Northmouth, and three causeways that meet at Marshgate.
+3. **Great Range.** The High Pass has a gate at each end. In the north there is only the Cliff Road, in the south only the Gulf Road and the Sky Pass. Whoever comes round through the north or south can take the eastern gate from behind and cut the pass off.
+4. **Capital ring.** Desert Gate and Mesa Pass in the north, Redcliff harbor in the south. Then the city's own two gates.
+
+## Our three routes""")
+for nm,r in K.ROUTES: p(f"- **{nm}:** {', '.join(r)}.")
+p("""
+No route can be finished without help from another. The center cannot hold Kingsford while barges still come from Northmouth. The south cannot land at Redcliff while the southern fleet is in Southport. The High Pass costs far less when somebody stands behind it. With hundreds of players there are always several fronts open at different power, and each of them helps the others.
+
+## Supply
+**Coastal zones** live on ships. They are cut off by taking the port or by sinking what goes in and out.
+
+**Zones without a coast** live on rivers, roads and what they grow themselves:
+
+| Zone | Lives on | Cut it here |
+|---|---|---|""")
+for z,a,b in K.INLAND: p(f"| {z} | {a} | {b} |")
+p("""
+**What it does.** A zone that is cut off gets no reserves and no new weapons. The longer it lasts, the fewer men stand on its walls, and the weaker its gates. Never below half, so that a siege stays a fight. The same holds for us: a zone of ours with no way back to a port or to the portal cannot rebuild what it loses.
+
+**What everything hangs on**
+- **Northmouth** feeds the whole Great River. Without it Kingsford, the marsh and the foothills are on their own.
+- **Kingsford Fields and Central Plains** feed the army of the west.
+- **Rangefort** is the only place in the west where iron becomes weapons. Without it everything comes over the High Pass.
+- **Redcliff** feeds the capital. As long as ships come in, Vharrak cannot be starved.
+
+## Power
+| Power | Zones |
+|---|---|""")
+for t in range(1,11): p(f"| {pw(t)} | {', '.join(z for z in Z if Z[z][0]==t)} |")
+p("""
+Today the whole game ends at 170. So the first three steps are roughly what exists now, spread over real land. Each later step needs its own materials and its own equipment. The Fire Lands are the end for now. Icebay, the Eastern Woods and the steppe are where the map can go on later.
+
+## Zone by zone""")
+for z,v in sorted(Z.items(),key=lambda q:q[1][0]):
+    p(f"\n### {z} ({pw(v[0])})\n- **Seat:** {v[1]}, {v[2]}. **Towns:** {', '.join(t[0] for t in v[10])}.\n- **Gives:** {v[7]}. **Lives on:** {v[8]}\n- **Defense:** {v[9]}\n- **Ways out:** "+'; '.join(f"{l[2]} ({l[3]}) to {other(l,z)}" for l in near[z])+'.')
+p("""
+## Still open
+- **Scale.** At 61 by 41 km the zones are too big to fill. A fifth smaller gives 49 by 33 km and zones of mostly 10 to 40 km2. The largest eastern ones run off the map's edge.
+- **Too small.** The Fire Lands (8 km2) and Eastwatch (6 km2) are too small for what they are meant to be. Both take land from the Mesa Desert and the steppe when it is their turn.
+- **Red borders.** Some borders around the Great Marsh and in the steppe are still open ground and need hills, water or dense forest before those zones are built.
+- **Ships.** Sea lanes are only supply for now. Whether players can sail is a decision for later.""")
+open('CONTINENT.md','w').write('\n'.join(o)+'\n')
