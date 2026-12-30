@@ -11,20 +11,23 @@ const spots = (t: Tag): Spot[] => ([
 const at = (t: Tag, s: Spot): Rect => ({ x0: t.x + s.dx, y0: t.y + s.dy, x1: t.x + s.dx + t.w, y1: t.y + s.dy + t.h });
 export const over = (a: Rect, b: Rect): number => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) + AIR) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) + AIR);
 
-/** Where each name goes, in the order given; null: no room. `also`: other things nothing may lie on. */
-export function setNames(tags: readonly Tag[], also: readonly Rect[] = []): (Spot | null)[] {
+/** A line under so much of a name, and it is the better for not being there. */
+const CROSSED = 0.34;
+/** Where each name goes, in the order given; null: no room. `also`: other things nothing may lie on. `lines`: points along whatever a name should not run into, px apart from each other: roads, the front. */
+export function setNames(tags: readonly Tag[], also: readonly Rect[] = [], lines: readonly (readonly [x: number, y: number])[] = [], apart = 1): (Spot | null)[] {
   const out: (Spot | null)[] = tags.map(() => null), taken: Rect[] = [...also], marks = tags.map((t): Rect => ({ x0: t.x - t.r, y0: t.y - t.r, x1: t.x + t.r, y1: t.y + t.r }));
   for (const i of tags.map((_, n) => n).sort((a, b) => tags[b]!.rank - tags[a]!.rank || a - b)) {
     const t = tags[i]!; if (t.w <= 0) continue;
-    let best: Spot | null = null, least = Infinity;
+    let best: Spot | null = null, least = Infinity, hard = 0, crossed = 0;
     for (const s of spots(t)) {
       const box = at(t, s); let bad = 0;
       for (const q of taken) bad += over(box, q);
       // Another's mark under it hides more than half a letter of another name.
       for (const [n, q] of marks.entries()) if (n !== i) bad += over(box, q) * 1.5;
-      if (bad < least) { least = bad; best = s; } if (bad === 0) break;
+      let on = 0; for (const [x, y] of lines) if (x > box.x0 && x < box.x1 && y > box.y0 && y < box.y1) on++;
+      const all = bad + (on * apart * t.h) / 3; if (all < least) { least = all; best = s; hard = bad; crossed = (on * apart) / t.w; } if (all === 0) break;
     }
-    if (!best || (least > 0 && !t.must)) continue;
+    if (!best || (!t.must && (hard > 0 || crossed > CROSSED))) continue;
     out[i] = best; taken.push(at(t, best));
   }
   return out;

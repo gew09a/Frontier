@@ -1,5 +1,5 @@
-"""The map of the Saltmouth Coast, painted from what the game itself knows of the ground (ground.ts): relief, growth, every tree, fields, houses, sea.
-Roads, rivers and names are not on it: the window draws them, so they are sharp from near and from afar.
+"""The map of the Saltmouth Coast, painted from what the game itself knows of the ground (ground.ts): relief, growth, every tree, fields, sea.
+Only the land. Roads, rivers, places, houses and names come from the game's own data and are drawn by the window, so they are sharp from near and never out of date.
     WORLD=frontline node --import tsx scripts/worldgen/atlas/ground.ts /tmp/atlas-ground && python3 scripts/worldgen/atlas/zone.py /tmp/atlas-ground"""
 import json, os, sys
 import cv2, numpy as np
@@ -63,24 +63,9 @@ LEAF = np.array([rgb(c) for c in ('#000000', '#4c6233', '#566d38', '#44592f', '#
 col = mix(col, f3('#465a35'), soft(.12, .5, blur((leaf > 0).astype(np.float32), 9)) * (1 - wood) * .7)
 col = mix(col, LEAF[leaf], wood * (.42 + .46 * soft(.10, .42, blur((leaf > 0).astype(np.float32), 9))))
 
-# ---- where people live: trodden ground, and houses as large as they are
-yard = np.zeros((N, N), np.float32)
-for x, z, q in G['places']:
-    i, j = px(x, z); cv2.circle(yard, (int(i), int(j)), int(q / S), 1, -1)
-yard = soft(.25, .8, blur(yard, 7) + .12 * fine)
-col = mix(col, f3('#a08f66'), yard * .6 * (1 - wood))
-roof = np.zeros((N, N), np.uint8)
-ROOFS = {**dict.fromkeys(('hide_hut', 'vhar_hall', 'vhar_loft', 'vhar_row', 'vhar_great', 'byre', 'burrow_hut', 'host_pavilion', 'host_forge', 'vhar_seat', 'vhar_furnace'), 1), **dict.fromkeys(('old_tower', 'old_wall', 'old_gate'), 2), **dict.fromkeys(('field_palisade', 'war_tent', 'tent', 'free_shelter'), 3)}
-for kind, x, z, yaw, hx, hz in (q for l in G['built'].values() for q in l):
-    if kind not in ROOFS: continue
-    c, s = np.cos(yaw), np.sin(yaw)
-    p = np.array([px(x + c * a + s * b, z - s * a + c * b) for a, b in ((-hx, -hz), (hx, -hz), (hx, hz), (-hx, hz))])
-    cv2.fillPoly(roof, [(p * 16).astype(np.int32)], ROOFS[kind], cv2.LINE_8, 4)
-col = np.where((roof > 0)[..., None], np.array([[0, 0, 0], rgb('#6d4d35'), rgb('#8f8c84'), rgb('#8a7350')], np.float32)[roof], col)
-
-# ---- light over ground, crowns and roofs; shadows are cool, light is warm
+# ---- light over ground and crowns; shadows are cool, light is warm
 lit = relief(H, S, 1.35) * .62 + relief(blur(H, 5), S, 1.5) * .38
-near = relief(blur(H, .6) + blur(crown, .7) * .9 + (roof > 0) * 5, S, 1.1)
+near = relief(blur(H, .6) + blur(crown, .7) * .9, S, 1.1)
 hollow = np.clip((blur(H, 24) - blur(H, 2)) / 42, -1, 1)
 shade = (lit - 1) * 1.0 + (near - 1) * (.30 + .20 * wood) - .20 * hollow
 # Mountains must not shout: the steeper it gets the less light and dark still grow.
@@ -143,16 +128,17 @@ save('saltmouth.webp', sheet, 84)
 al = cv2.remap(soft(-190, 60, ragged) * (1 - m), ((np.arange(880) * 10. - 4395 - X0) / S).astype(np.float32)[None].repeat(880, 0), ((np.arange(880) * 10. - 4395 - Z0) / S).astype(np.float32)[:, None].repeat(880, 1), cv2.INTER_AREA) * 255
 f = os.path.join(OUT, 'saltmouth-land.webp'); cv2.imwrite(f, np.dstack([np.full((880, 880, 3), 255, np.uint8), np.clip(al, 0, 255).astype(np.uint8)]), [cv2.IMWRITE_WEBP_QUALITY, 60]); print('saltmouth-land.webp', round(os.path.getsize(f) / 1024), 'KB')
 FINE = dict(x0=-3500, z0=-4100, w=1520, h=1640)    # pixels of one piece, as fine as the ground was asked
+# From near it is looked at larger than it is painted: so its edges are drawn a little harder.
+sharp = col + .7 * (col - blur(col, 1.1))
 for r in (0, 1):
     for c in (0, 1):
         i, j = int((FINE['x0'] - X0) / S) + c * FINE['w'], int((FINE['z0'] - Z0) / S) + r * FINE['h']
-        save(f'saltmouth-{r}{c}.webp', col[j:j + FINE['h'], i:i + FINE['w']], 70)
+        save(f'saltmouth-{r}{c}.webp', sharp[j:j + FINE['h'], i:i + FINE['w']], 74)
 # Where the name of a kind of country can stand: in the thick of it, and once more where there is a second piece as large.
 q, names = G['regions'], []; reg = np.fromfile(f'{SRC}/region.u8', np.uint8).reshape(q['n'], q['n']); at = X0 + q['step'] * np.arange(q['n']); inside = cv2.remap(IN, np.tile(((at - X0) / S).astype(np.float32), (q['n'], 1)), np.tile(((at - Z0) / S).astype(np.float32)[:, None], (1, q['n'])), cv2.INTER_LINEAR) > 0
-taken = np.full(reg.shape, 1e9, np.float32); gj, gi = np.indices(reg.shape)
-for x, z, r in G['places']: taken = np.minimum(taken, np.hypot((at[gi] - x) * .55, (at[gj] - z) * 1.25) - r)
+gj, gi = np.indices(reg.shape)
 for i, c in enumerate(G['countries']):
-    most = blur((reg == i + 1) & inside, 6); room = np.minimum(cv2.distanceTransform((most > .5).astype(np.uint8), cv2.DIST_L2, 5) * q['step'], np.clip(taken, 0, 700))
+    most = blur((reg == i + 1) & inside, 6); room = np.minimum(cv2.distanceTransform((most > .5).astype(np.uint8), cv2.DIST_L2, 5) * q['step'], 700)
     for _ in range(2):
         j, k = np.unravel_index(int(room.argmax()), room.shape)
         if room[j, k] < 170: break

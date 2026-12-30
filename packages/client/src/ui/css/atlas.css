@@ -5,7 +5,7 @@
 .hud .win--atlas .win__x { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: rgb(13 17 20 / .72); box-shadow: inset 0 0 0 1px var(--line); opacity: 1; }
 .atlas { position: relative; overflow: hidden; cursor: grab; touch-action: none; user-select: none; background: linear-gradient(90deg, #1f3946 45%, #3e484d 58%); }
 .atlas:not(.is-continent) { background: #1c2a32; } .atlas.is-held { cursor: grabbing; } .atlas.is-continent { cursor: default; } .atlas.is-continent.is-home { cursor: pointer; }
-.atlas__sheet { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; pointer-events: none; } .atlas__sheet[hidden] { display: none; }
+.atlas__sheet { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; } .atlas__sheet.is-moving { will-change: transform; } .atlas__sheet[hidden] { display: none; }
 .atlas__sheet img { position: absolute; max-width: none; } .atlas__sheet .is-fine { opacity: 0; transition: opacity .25s; } .atlas__sheet .is-there { opacity: 1; }
 .atlas__sheet.is-continent img { mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); } .atlas__sheet.is-zone > img:first-child { mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
 .atlas__whose { position: absolute; }
@@ -16,10 +16,11 @@
 
 /* Names: of the country wide apart and quiet, of places strong. A soft dark edge, so that they can be read on wood and field alike. */
 .atlas__area, .atlas__zone, .sig__name { text-shadow: 0 0 2px rgb(9 13 15 / .95), 0 0 3px rgb(9 13 15 / .9), 0 1px 4px rgb(9 13 15 / .8); }
-.atlas__area { font: 600 11.5px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: rgb(240 236 220 / .66); }
+.atlas__area { font: 600 12px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: rgb(246 242 228 / .86); }
 .atlas__area.is-sea { font: italic 500 14px/1 var(--sans); letter-spacing: .14em; text-transform: none; color: rgb(170 211 222 / .82); text-shadow: none; } .atlas__area.is-wide { font-size: 17px; letter-spacing: .3em; }
 .atlas__area.is-blank { font: 500 17px/1 var(--sans); letter-spacing: .42em; color: rgb(220 226 226 / .38); text-shadow: none; }
 .atlas__zone { text-align: center; font: 600 12.5px/1.16 var(--sans); letter-spacing: .01em; color: rgb(240 238 228 / .92); } .atlas__zone.is-over { color: #fff; }
+.atlas__held { width: 74px; height: 5px; margin: 5px auto 3px; border-radius: 3px; background: #ee6a49; box-shadow: 0 0 0 1.5px rgb(9 13 15 / .8); overflow: hidden; } .atlas__held > div { height: 100%; background: #4fd0d6; } .atlas__heldby { font: 600 11.5px/1.2 var(--sans); color: #fff; }
 .atlas__zone.is-home { font-size: 15px; font-weight: 700; color: #ffdc8a; }
 
 /* Signs: a dark disc with a ring in the colour of whoever holds it. */
@@ -46,9 +47,10 @@
 .hud .atlas__crumb:hover { color: var(--bone); } .hud .atlas__crumb.is-here { color: #16130c; background: var(--accent); }
 .atlas__tools { position: absolute; right: calc(292px + 12px); bottom: 12px; z-index: 5; display: grid; gap: 6px; } .atlas.is-continent .atlas__tools { right: 12px; }
 .hud .atlas__tool { background: rgb(13 17 20 / .82); box-shadow: inset 0 0 0 1px var(--line); width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 9px; font: 500 20px/1 var(--sans); color: var(--bone); cursor: pointer; pointer-events: auto; } .hud .atlas__tool:hover { background: rgb(48 57 64 / .92); } .atlas__tool .ic { width: 18px; height: 18px; }
-.atlas__key { position: absolute; left: 12px; bottom: 12px; z-index: 5; display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border-radius: 9px; font: 500 12px/1 var(--sans); color: var(--bone); pointer-events: none; } .atlas__key[hidden] { display: none; }
-.atlas__key span { width: 11px; height: 11px; border-radius: 50%; margin-left: 6px; } .atlas__key span:first-child { margin-left: 0; } .atlas__key .is-ours { background: #12464b; box-shadow: 0 0 0 2px #4fd0d6; } .atlas__key .is-theirs { background: #5a1d11; box-shadow: 0 0 0 2px #ee6a49; } .atlas__key i { width: 22px; height: 3px; margin-left: 6px; border-radius: 2px; background: #ff7a4f; box-shadow: 0 0 0 1.5px rgb(20 8 5 / .8); }
-.atlas__side { position: absolute; right: 0; top: 0; bottom: 0; width: 292px; z-index: 5; box-sizing: border-box; padding: 14px 14px 14px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .2) transparent; pointer-events: auto; cursor: default; background: rgb(13 17 20 / .88); } .atlas__side[hidden] { display: none; }
+.atlas__key { position: absolute; left: 12px; bottom: 12px; z-index: 5; padding: 0 12px; border-radius: 9px; font: 500 12px/1 var(--sans); color: var(--bone); pointer-events: none; } .atlas__key > div { display: flex; align-items: center; gap: 7px; height: 28px; } .atlas:not(.is-continent) .atlas__key > div:last-child, .atlas.is-continent .atlas__key > div:first-child { display: none; }
+.atlas__key b { width: 8px; height: 8px; rotate: 45deg; margin-left: 6px; background: #e9e2cd; box-shadow: 0 0 0 1.5px rgb(16 20 22 / .8); } .atlas__key b:first-child { margin-left: 2px; } .atlas__key b.is-last { background: #ff7a4f; } .atlas__key em { margin-left: 6px; font-style: normal; color: #ff9b80; }
+.atlas__key span { width: 11px; height: 11px; border-radius: 50%; margin-left: 6px; } .atlas__key span:first-child { margin-left: 0; } .atlas__key .is-ours { background: #12464b; box-shadow: 0 0 0 2px #4fd0d6; } .atlas__key .is-theirs { background: #5a1d11; box-shadow: 0 0 0 2px #ee6a49; } .atlas__key i { width: 22px; height: 3px; margin-left: 6px; border-radius: 2px; background: #ff7a4f; box-shadow: 0 0 0 1.5px rgb(20 8 5 / .8); } .atlas__key i.is-road { background: #f1d9a0; }
+.atlas__side { position: absolute; right: 0; top: 0; bottom: 0; width: 292px; z-index: 5; box-sizing: border-box; padding: 14px 14px 14px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .2) transparent; pointer-events: auto; cursor: default; background: rgb(13 17 20 / .93); } .atlas__side[hidden] { display: none; }
 /* Its title stands beside the cross. */
 .atlas__title { margin: 0 40px 13px 0; font: 600 17px/1.2 var(--sans); color: #fff; }
 .hud .atlas .pwp.con-white { color: #e8e2cf; } .hud .atlas .pwp.con-yellow { color: #ffd36b; } .hud .atlas .pwp.con-orange { color: #ffad66; } .hud .atlas .pwp:is(.con-red, .con-skull) { color: #ff8a6a; } .hud .atlas .pwp.con-grey { color: #a9aaa6; } .hud .atlas .pwp.con-green { color: #8fcf8a; }
@@ -64,3 +66,11 @@
 .atlas__cardhead { font: 600 14.5px/1.25 var(--sans); color: #fff; } .atlas__cardband { font: 600 12.5px/1.35 var(--sans); color: var(--c, #c9c4b4); } .atlas__cardband.is-ours { --c: #4fd0d6; } .atlas__cardband.is-theirs { --c: #ee6a49; } .atlas__cardband.is-hot { --c: #ffc14d; }
 .atlas__cardline, .atlas__cardlist .mp__blurb { margin-top: 3px; font: 500 12.5px/1.4 var(--sans); color: var(--bone); } .atlas__cardline.is-dim { color: var(--bone-dim); }
 .atlas__wait { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: #1b262d; font: 500 15px/1 var(--sans); color: var(--bone-dim); } .atlas__wait[hidden] { display: none; }
+
+/* The small round map in the same glass: one hair-line round it, and within it the colour of whoever holds the ground I stand on. */
+.hud.is-front .mini__hole { inset: 4px; background: #1c2a32; }
+.hud.is-front .mini__rim { border: 0; background: none; box-shadow: inset 0 0 0 1px var(--line-2), inset 0 0 0 4px rgb(13 17 20 / .88), inset 0 0 0 5.5px var(--held, rgb(255 255 255 / .16)), inset 0 0 14px 5px rgb(8 11 13 / .45), 0 2px 10px rgb(0 0 0 / .4); }
+.hud.is-front .mini[data-held=ours] { --held: #4fd0d6; } .hud.is-front .mini[data-held=theirs] { --held: #ee6a49; }
+.hud.is-front .mini__n { top: -4px; width: 18px; height: 18px; font: 600 11px/18px var(--sans); color: var(--bone); background: rgb(13 17 20 / .92); border: 0; border-radius: 50%; box-shadow: 0 0 0 1px var(--line-2); }
+.hud.is-front .mini__front .is-ink { stroke: rgb(20 8 5 / .8); stroke-width: 6px; } .hud.is-front .mini__front .is-dots { stroke: #ff7a4f; stroke-width: 2.8px; }
+.hud.is-front .mini__ring { border: 1.5px solid #ffd36b; border-radius: 50%; background: rgb(255 204 92 / .2); }

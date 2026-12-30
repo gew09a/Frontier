@@ -1,6 +1,6 @@
 import { nodesNear } from '@frontier/shared/crafts';
 import { craftStore } from '../../game/craftStore.ts';
-import { groundOf, onSheet, NODE_IDS, NODES, PEOPLE, isDungeon, teaches, type PersonId } from '@frontier/shared';
+import { AT_HOME, groundOf, onSheet, NODE_IDS, NODES, PEOPLE, isDungeon, teaches, type PersonId } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import { div, flagOf, h, keepFocusOut, placeOf, shownOf } from '../dom.ts';
 import { iconClass, shopIcon } from '../icons/index.ts';
@@ -10,6 +10,7 @@ import { spotOfPerson, strangers } from '../map/crowd.ts';
 import { createLiveSheet, type LiveSheet } from '../map/land/sheet.ts';
 import { mapPaper } from '../map/paper.ts';
 import { frontNear, runsNow } from '../frontline/behind.ts';
+import { frontHouses, holderAt } from '../atlas/onRound.ts';
 import { HALL_K, hallSheet } from '../map/hallPaper.ts';
 import { hallPages, pageWith } from '../map/widePaper.ts';
 import { createMarks, pointOut } from '../map/marks.ts';
@@ -69,7 +70,7 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
   let usedDots = 0, usedPins = 0;
 
   /** The continent has no paper of its own; a piece of it is painted wherever I am. */
-  const continent = (): Sheet => { const live = createLiveSheet(); return { paper: () => 'none', w: live.size, h: live.size, to: (x, z) => ({ x: x - live.at.x, y: z - live.at.z }), live }; };
+  const continent = (): Sheet => { const live = createLiveSheet(AT_HOME ? undefined : frontHouses(() => state.front)); return { paper: () => 'none', w: live.size, h: live.size, to: (x, z) => ({ x: x - live.at.x, y: z - live.at.z }), live }; };
   let sheet: Sheet | null = null, ground: Sheet | null = null, zone = '', nextLand = 0, nextDots = 0, turn = NaN, icon = 'goal', K = OPEN_K;
   /** In a wide dungeon: the page of the plan I am on. */
   const pageNow = (): string => { const me = state.me; if (!me || !isDungeon(zone) || hallPages(zone).length < 2) return ''; const r = groundOf(zone).roomAt(onSheet(me.x, me.sheet), me.z)?.id; return r === undefined ? page : pageWith(zone, r).id; };
@@ -172,7 +173,10 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
 
   /** The front, where it comes near: whoever sees it here knows how far he may go. */
   let frontSaid = '';
+  let holder = '';
   const drawFront = (s: Sheet): void => {
+    // The rim says on whose ground I stand.
+    if (!AT_HOME) { const who = zone === 'continent' ? holderAt(state.front, state.me!.x, state.me!.z) : ''; if (who !== holder) { holder = who; el.dataset.held = who; } }
     const me = state.me!, f = state.front, d = f && zone === 'continent' ? frontNear(runsNow(f.nodes), me.x, me.z, HALF / K + 20).map((r) => `M${r.map(([x, z]) => { const p = s.to(x, z); return `${(p.x * K).toFixed(1)} ${(p.y * K).toFixed(1)}`; }).join('L')}`).join('') : '';
     if (d !== frontSaid) { frontSaid = d; for (const e of frontLine) e.setAttribute('d', d); }
   };

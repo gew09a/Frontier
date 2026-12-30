@@ -9,7 +9,7 @@ import { HOME_ZONE } from './words.ts';
 export interface Area { readonly x: number; readonly z: number; readonly r: number; readonly look: 'quest' | 'followed' | 'foes' }
 /** The front as it runs, and on which side of every run ours are: 1 to its left, -1 to its right. */
 export interface Front { readonly runs: readonly { readonly points: Run; readonly ours: 1 | -1 }[] }
-export interface Scene { readonly step: Step; readonly front: Front; readonly areas: readonly Area[]; readonly hover: string | null; readonly continent: Continent | null; /** Whether anything lies there already: signs and their names come first. */ readonly free: (x: number, y: number, w: number, h: number) => boolean }
+export interface Scene { readonly step: Step; readonly front: Front; readonly areas: readonly Area[]; readonly hover: string | null; readonly continent: Continent | null; /** Houses where people live, metres: only from near. */ readonly houses: readonly Path2D[]; /** Another word whenever names have to be set anew; and whether anything lies there already: signs and their names come first. */ readonly set: string; readonly free: (x: number, y: number, w: number, h: number) => boolean }
 
 const DARK = 'rgb(16 20 22 / .72)', WATER = '#679aa9', BANK = 'rgb(22 42 50 / .6)', PAVED = '#f0e3c0', TRACK = '#d9c693', ROAD_RIM = 'rgb(36 27 17 / .82)', THEIRS = '#ff7a4f', GOLD = '#ffd36b';
 const TOOTH_PX = 30;
@@ -32,10 +32,11 @@ const pathOf = (pts: readonly (readonly [number, number])[], close = false): Pat
 /** Whether the front runs through a piece of the map. */
 export const crosses = (f: Front, e: Eye, o: Hole, x: number, y: number, w: number, h: number): boolean => f.runs.some((r) => r.points.some(([px, pz]) => Math.abs(toX(e, o, px) - x) < w / 2 && Math.abs(toY(e, o, pz) - y) < h / 2));
 
+interface Letter { readonly c: string; readonly w: number; readonly x: number; readonly z: number; readonly turn: number }
 export interface Ink { draw(e: Eye, o: Hole, scale: number, s: Scene): void; /** The zone of the continent under a point of the land, or null. */ zoneAt(x: number, z: number, c: Continent): string | null }
 export function createInk(canvas: HTMLCanvasElement): Ink {
   const g = canvas.getContext('2d')!;
-  let water: { p: Path2D; half: number }[] | null = null, roads: { p: Path2D; paved: boolean }[] = [], names: { text: string; line: (readonly [number, number])[] }[] = [], big: { rings: { name: string; p: Path2D }[]; veil: Path2D; roads: Path2D[]; rivers: Path2D; borders: Path2D } | null = null, bigOf: Continent | null = null;
+  let water: { p: Path2D; half: number }[] | null = null, roads: { p: Path2D; paved: boolean }[] = [], names: { text: string; long: number; line: (readonly [number, number])[] }[] = [], big: { rings: { name: string; p: Path2D }[]; veil: Path2D; roads: Path2D[]; rivers: Path2D; borders: Path2D } | null = null, bigOf: Continent | null = null, letters: Letter[] = [], setAs = '';
   const lay = (): void => {
     if (water) return;
     water = []; names = [];
@@ -43,21 +44,28 @@ export function createInk(canvas: HTMLCanvasElement): Ink {
       const p = r.points, third = Math.max(4, Math.ceil(p.length / 5));
       for (let i = 0; i < p.length - 1; i += third) { const piece = p.slice(i, i + third + 1); water.push({ p: pathOf(piece.map((q) => [q.x, q.z] as const)), half: piece[Math.floor(piece.length / 2)]!.half }); }
       const long = p.slice(1).reduce((m, q, i) => m + Math.hypot(q.x - p[i]!.x, q.z - p[i]!.z), 0);
-      if (long > 1500) names.push({ text: r.name, line: p.filter((_, i) => i % 6 === 0).map((q) => [q.x, q.z] as const) });
+      if (long > 1500) names.push({ text: r.name, long, line: p.filter((_, i) => i % 6 === 0).map((q) => [q.x, q.z] as const) });
     }
+    names.sort((a, b) => b.long - a.long);
     roads = contRoads().map((r) => ({ p: pathOf(smooth(r.points.map((q) => [q.x, q.z] as const), 2)), paved: r.paved })).sort((a, b) => Number(a.paved) - Number(b.paved));
   };
-  /** Letters along a line, upright, where it is straightest; nothing where it is too short for them. */
-  const along = (text: string, line: readonly (readonly [number, number])[], e: Eye, o: Hole, size: number, free: Scene['free']): void => {
-    const pts = line.map(([x, z]) => [toX(e, o, x), toY(e, o, z)] as [number, number]), want = [...text].reduce((m, c) => m + g.measureText(c).width + 1.4, 0), cum = [0];
-    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1]! + Math.hypot(pts[i]![0] - pts[i - 1]![0], pts[i]![1] - pts[i - 1]![1]));
-    const all = cum.at(-1)!; if (all < want * 1.5) return;
-    const point = (m: number): [number, number] => { let i = 1; while (i < cum.length - 1 && cum[i]! < m) i++; const t = (m - cum[i - 1]!) / (cum[i]! - cum[i - 1]! || 1), a = pts[i - 1]!, b = pts[i]!; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
-    let best = -1, bend = 1.12;
-    for (let m = all * 0.12; m + want < all * 0.94; m += want / 4) { const a = point(m), b = point(m + want), c = point(m + want / 2), q = want / Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1])), off = Math.abs((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / want / 22, bad = q + off; if (Math.min(a[0], b[0]) > 10 && Math.max(a[0], b[0]) < o.w - o.pad - 10 && Math.min(a[1], b[1]) > 20 && Math.max(a[1], b[1]) < o.h - 20 && bad < bend + 0.35 && (best < 0 || bad < bend) && [0, 0.25, 0.5, 0.75, 1].every((t) => { const p = point(m + want * t); return free(p[0], p[1], 22, 18); })) { bend = bad; best = m; } }
-    if (best < 0) return;
-    const back = point(best + want)[0] < point(best)[0]; let m = back ? best + want : best;
-    for (const c of text) { const w = g.measureText(c).width + 1.4, mid = m + (back ? -w / 2 : w / 2), a = point(mid - 3), b = point(mid + 3), p = point(mid), turn = Math.atan2(b[1] - a[1], b[0] - a[0]) + (back ? Math.PI : 0); g.save(); g.translate(p[0], p[1]); g.rotate(turn); g.strokeText(c, -w / 2, -size * 0.42); g.fillText(c, -w / 2, -size * 0.42); g.restore(); m += back ? -w : w; }
+  /**
+   * Letters along a river, upright, where it runs straightest and nothing else lies: at the same spot however the map is pushed. Null: nowhere.
+   * The line is taken a little smoother than it runs, or every bend would shake the letters.
+   */
+  const along = (n: { text: string; line: readonly (readonly [number, number])[] }, e: Eye, o: Hole, free: Scene['free']): Letter[] | null => {
+    const { k } = e, w = [...n.text].map((c) => g.measureText(c).width + 1.6), want = w.reduce((a, b) => a + b, 0), line = smooth(n.line, 4), cum = [0];
+    for (let i = 1; i < line.length; i++) cum.push(cum[i - 1]! + Math.hypot(line[i]![0] - line[i - 1]![0], line[i]![1] - line[i - 1]![1]) * k);
+    const all = cum.at(-1)!; if (all < want * 1.4) return null;
+    let from = 1; const point = (m: number): [number, number] => { let i = from; while (i > 1 && cum[i - 1]! > m) i--; while (i < cum.length - 1 && cum[i]! < m) i++; from = i; const t = (m - cum[i - 1]!) / (cum[i]! - cum[i - 1]! || 1), a = line[i - 1]!, b = line[i]!; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+    let best: Letter[] | null = null, least = Infinity;
+    for (let m0 = all * 0.06; m0 + want < all * 0.96; m0 += Math.max(14, want / 5)) {
+      const back = point(m0 + want)[0] < point(m0)[0], set: Letter[] = []; let m = back ? m0 + want : m0, was = NaN, bend = 0, sharp = 0;
+      for (const [i, c] of [...n.text].entries()) { const mid = m + (back ? -w[i]! / 2 : w[i]! / 2), a = point(mid - 9), b = point(mid + 9), p = point(mid), turn = Math.atan2(b[1] - a[1], b[0] - a[0]) + (back ? Math.PI : 0), d = Number.isNaN(was) ? 0 : Math.abs(Math.atan2(Math.sin(turn - was), Math.cos(turn - was))); bend += d; sharp = Math.max(sharp, d); was = turn; set.push({ c, w: w[i]!, x: p[0], z: p[1], turn }); m += back ? -w[i]! : w[i]!; }
+      if (sharp > 0.2 || bend > 1.3 || bend >= least || !set.every((q, i) => i % 2 === 1 || free(toX(e, o, q.x), toY(e, o, q.z), 18, 18))) continue;
+      least = bend; best = set;
+    }
+    return best;
   };
   const teeth = (f: Front, e: Eye, o: Hole): void => {
     g.beginPath();
@@ -83,6 +91,7 @@ export function createInk(canvas: HTMLCanvasElement): Ink {
     const wide = (paved: boolean): number => (paved ? Math.max(2.1, Math.min(6, 8 * k)) : Math.max(1.15, Math.min(4, 5.5 * k)));
     for (const r of roads) stroke(r.p, ROAD_RIM, wide(r.paved) + (r.paved ? 2 : 1.5), k);
     for (const r of roads) stroke(r.p, r.paved ? PAVED : TRACK, wide(r.paved), k);
+    if (s.step === 2) for (const p of s.houses) { g.fillStyle = 'rgb(74 50 33 / .92)'; g.fill(p); stroke(p, 'rgb(30 20 13 / .55)', 0.8, k); }
     for (const a of s.areas) {
       if (a.look === 'foes' && s.step === 0) continue;
       const r = Math.max(a.r, (a.look === 'foes' ? 9 : 11) / k); g.beginPath(); g.arc(a.x, a.z, r, 0, Math.PI * 2);
@@ -96,7 +105,15 @@ export function createInk(canvas: HTMLCanvasElement): Ink {
       world(e, o, scale); stroke(p, THEIRS, 2.8, k);
     }
     flat(scale);
-    if (s.step > 0) { const size = s.step === 1 ? 11 : 12.5; g.font = `italic 500 ${size}px Inter, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.lineWidth = 3; g.strokeStyle = 'rgb(14 28 34 / .75)'; g.fillStyle = '#b7dbe3'; for (const n of names) along(n.text, n.line, e, o, size, s.free); }
+    if (s.step > 0) {
+      const size = s.step === 1 ? 11 : 12.5; g.font = `italic 500 ${size}px Inter, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      if (setAs !== s.set) {
+        setAs = s.set; letters = []; const free: Scene['free'] = (x, y, w, h) => s.free(x, y, w, h) && letters.every((q) => Math.abs(toX(e, o, q.x) - x) > 24 || Math.abs(toY(e, o, q.z) - y) > 20);
+        for (const n of names) if (s.step === 2 || n.long > 2300) letters.push(...(along(n, e, o, free) ?? []));
+      }
+      g.lineWidth = 3; g.strokeStyle = 'rgb(14 28 34 / .75)'; g.fillStyle = '#b7dbe3';
+      for (const q of letters) { const x = toX(e, o, q.x), y = toY(e, o, q.z); if (x < -20 || y < -20 || x > o.w + 20 || y > o.h + 20) continue; g.save(); g.translate(x, y); g.rotate(q.turn); g.strokeText(q.c, -q.w / 2, -size * 0.42); g.fillText(q.c, -q.w / 2, -size * 0.42); g.restore(); }
+    }
     g.globalAlpha = 1;
   };
   const layBig = (c: Continent): NonNullable<typeof big> => {
