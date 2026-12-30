@@ -29,6 +29,8 @@ export function arch(p: P3, q: P3, h: number, thick: number, seed: number, rock:
 export function sea(rocks: readonly { x: number; z: number; r: number }[], o: Wet & { y?: number; to?: number }): THREE.Mesh { const R = 210, A = 300, pos: number[] = [], sh: number[] = [], idx: number[] = []; for (let j = 0; j < R; j++) { const r = 3 * ((o.to ?? 7000) / 3) ** (j / (R - 1)); for (let i = 0; i < A; i++) { const w = (i / A) * Math.PI * 2, x = Math.sin(w) * r, z = Math.cos(w) * r; pos.push(x, o.y ?? 1.3, z); let s = 0; for (const k of rocks) { const d = Math.hypot(x - k.x, z - k.z) - k.r; s = Math.max(s, 0.98 * smooth(9, 0, d + 4 * soft(x / 11, 1, z / 11)), 0.6 * smooth(k.r * 1.1 + 26, 2, d)); } sh.push(s); } } for (let j = 0; j < R - 1; j++) for (let i = 0; i < A; i++) { const a = j * A + i, b = j * A + ((i + 1) % A); idx.push(a, a + A, b, b, a + A, b + A); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aShore', new THREE.Float32BufferAttribute(sh, 1)); g.setIndex(idx); return water(g, o); }
 
 export interface Town { wall: Tint; wall2: Tint; roof: Tint; roof2: Tint; wood: Tint; pane: Tint; lit?: boolean }
+/** The same after eighty years of tolls: whitewash gone grey, shutters nobody paints. */
+export const WORN: Town = { wall: '#d3c6ae', wall2: '#a3957e', roof: '#93402f', roof2: '#5f3029', wood: '#4a5358', pane: '#2a3036' };
 export const SOUTH: Town = { wall: '#fdf6e6', wall2: '#efe0c2', roof: '#d8583a', roof2: '#a93c2a', wood: '#2f7fa8', pane: '#3b5566' };
 /** A plain house with a gabled roof, `w` broad, `l` deep, with shutters. */
 export function house(seed: number, w: number, l: number, floors: number, t: Town = SOUTH): THREE.Mesh {
