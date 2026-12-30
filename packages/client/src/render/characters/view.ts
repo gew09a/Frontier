@@ -61,6 +61,8 @@ export interface FrontierCharacter extends CharacterView {
   readonly strokes: number;
   /** Count of loud moments in what it is busy with (`setDoing`). */
   readonly blows: number;
+  /** Left out: this is what he looks like. Else a better body is on its way (render/models), and it is asked for this way: true, it is here, and he should be made again. `far`: metres from where one looks. */
+  awaits?(far: number): boolean;
 }
 
 const built = new Map<CharacterDefinition, BuiltBody>();
@@ -88,7 +90,7 @@ const FUSE_S = 1.4;
 /** `tint` as in EnemyDef: a colour and how much of it, 0..1. For bodies; clothes have palettes of their own. */
 /** `ranks`: he stands among all who look like him and is drawn with them (ranks.ts), as long as he is like them. */
 export function createCharacterView(def: CharacterDefinition, desc: CharacterDesc, tint?: readonly [hex: string, k: number], ranks: Ranks | null = null): FrontierCharacter {
-  const made = def.model ?? null, body = def.wears || made ? null : bodyFor(def), rig = made?.rig ?? body?.rig ?? rigOf(def.wears!), inst = instantiateRig(rig, made?.palette), paint = body && desc.kind === 'enemy' ? aired(body.geometry) : body?.geometry, geometry = made ? made.levels[0]! : !paint ? NOBODY : tint ? tinted(paint, tint[0], tint[1]) : paint;
+  const made = def.model ?? null, letGo = made?.hold(), body = def.wears || made ? null : bodyFor(def), rig = made?.rig ?? body?.rig ?? rigOf(def.wears!), inst = instantiateRig(rig, made?.palette), paint = body && desc.kind === 'enemy' ? aired(body.geometry) : body?.geometry, geometry = made ? made.levels[0]! : !paint ? NOBODY : tint ? tinted(paint, tint[0], tint[1]) : paint;
   const seed = (desc.seed ^ hashString(desc.def)) >>> 0;
   // A few percent of size variation keeps a pack from looking stamped out.
   const jitter = desc.kind === 'player' || desc.scale > 1.3 ? 1 : 0.97 + (seed % 61) / 1000;
@@ -296,7 +298,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
       object.removeFromParent();
       // Geometry and materials are shared; only the bone texture belongs to this instance.
       member?.leave(); member = null;
-      inst.skeleton.dispose();
+      inst.skeleton.dispose(); letGo?.();
       cancel(fitting); fitting = null;
       if (clothes) { giveBack(clothes); clothes = null; }
     },

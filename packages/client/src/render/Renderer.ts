@@ -38,6 +38,8 @@ export interface GraphicsBackend {
   /** Draw what has never been drawn once, out of sight, for about so many ms; true when there is nothing left (see priming.ts). */
   prime(root: THREE.Object3D, fog: THREE.Fog, camera: THREE.Camera, ms: number): boolean;
   upload(textures: readonly THREE.Texture[]): void;
+  /** For whatever fills pictures on the card itself, bit by bit (render/models/book.ts). */
+  send(work: (gl: THREE.WebGLRenderer) => void): void;
   setSize(width: number, height: number, pixelRatio: number): void;
   setShadows(on: boolean): void;
   setExposure(v: number): void;
@@ -96,6 +98,7 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
     },
     prime(root, fog, camera, ms) { return (primer ??= createPrimer(gl)).work(root, fog, camera, ms); },
     upload(textures) { for (const t of textures) gl.initTexture(t); },
+    send(work) { work(gl); },
     setSize(w, h, ratio) {
       gl.setPixelRatio(ratio);
       gl.setSize(w, h, false);
@@ -149,6 +152,8 @@ export interface Renderer {
   readonly building: boolean;
   /** Compile whatever is in the scene now and has not been drawn, such as effects waiting for their first use. */
   warm(): void;
+  /** As in GraphicsBackend; not while the card is gone. */
+  send(work: (gl: THREE.WebGLRenderer) => void): void;
   /** For tests and tools: how high the land and what is built on it reach into the sky, per column, as a share of the picture. */
   skyline(columns: number): number[];
   /** The graphics card has forgotten everything (driver reset, laptop switching cards). Nothing is drawn until it is back. */
@@ -298,6 +303,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
     prime(ms) { return !ahead || lost || backend.prime(scene, fog, camera, ms); },
     get building() { return building; },
     warm() { void backend.compile(scene, camera); },
+    send(work) { if (!lost) backend.send(work); },
     skyline(columns) {
       const rows = Math.round(columns / camera.aspect), hidden: THREE.Object3D[] = [];
       const hide = (o: THREE.Object3D) => { if (o.visible) { o.visible = false; hidden.push(o); } };

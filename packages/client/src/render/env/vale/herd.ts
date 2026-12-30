@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { fieldRanks } from '../../characters/ranks.ts';
 import { createCharacterView, type FrontierCharacter } from '../../characters/view.ts';
 import { SMALL } from '../../models/cast/beasts.ts';
-import { modelled, type Role } from '../../models/cast/index.ts';
-import { dress } from '../../models/dress.ts';
+import { missed, modelled, type Role } from '../../models/cast/index.ts';
+import { ask } from '../../models/dress.ts';
 import { art } from '../../models/store.ts';
 
 /**
@@ -24,22 +24,24 @@ export interface Herd extends Stage {
   plays(name: string): boolean; becomes(id: number, name: string, busy: boolean): void;
   update(dt: number): void; dispose(): void;
 }
-interface Part { role: Role; usual: number; idle: FrontierCharacter[] }
+interface Part { role: Role; usual: number; /** Off the stage, and since when: they come back, or they give their model back. */ idle: FrontierCharacter[]; since: number }
 interface Slot { name: string; busy: boolean; on: boolean; m: THREE.Matrix4; view: FrontierCharacter | null; part: Part | null; x: number; z: number; speed: number; fresh: boolean; batch: boolean }
 /** Nobody walks as fast as that: he was put somewhere else. */
 const LEAP_M = 3;
+/** Whoever is further than that away from the player is nobody here; so nobody who can be fought waits for a rabbit. And how long a kind that is not to be seen keeps its place, seconds. */
+const FAR_M = 60, KEEPS_S = 20;
 const P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), E = new THREE.Euler(0, 0, 0, 'YXZ');
 
 export function createHerd(mesh: Pick<THREE.BatchedMesh, 'addInstance' | 'setVisibleAt' | 'setGeometryIdAt' | 'setMatrixAt'>): Herd {
   const object = new THREE.Group(), slots = new Map<number, Slot>(), parts = new Map<string, Part | null>(), motion = { speed: 0, moveAngle: 0, grounded: true, vy: 0, flying: false };
-  object.name = 'herd';
+  let clock = 0; object.name = 'herd';
   const partOf = (name: string): Part | null => {
     let p = parts.get(name);
-    if (p === undefined) { const s = Object.hasOwn(SMALL, name) ? SMALL[name]! : null, same = s && [...parts.values()].find((o) => o?.role === s.role); parts.set(name, (p = s ? { role: s.role, usual: s.usual, idle: same ? same.idle : [] } : null)); }
+    if (p === undefined) { const s = Object.hasOwn(SMALL, name) ? SMALL[name]! : null, same = s && [...parts.values()].find((o) => o?.role === s.role); parts.set(name, (p = same ?? (s ? { role: s.role, usual: s.usual, idle: [], since: 0 } : null))); }
     return p;
   };
-  const here = (p: Part | null): boolean => { if (!p || !art()) return false; if (modelled('small', p.role, p.role.tint)) return true; void dress(p.role.worn); return false; };
-  const leave = (s: Slot): void => { if (!s.view) return; s.view.object.visible = false; s.part!.idle.push(s.view); s.view = s.part = null; };
+  const here = (p: Part | null): boolean => { if (!p || !art()) return false; if (ask(p.role.worn, FAR_M) && modelled('small', p.role, p.role.tint)) return true; missed.set(p.role.worn.join('+'), p.role.worn); return false; };
+  const leave = (s: Slot): void => { if (!s.view) return; s.view.object.visible = false; s.part!.idle.push(s.view); s.part!.since = clock; s.view = s.part = null; };
   const batch = (id: number, s: Slot, on: boolean): void => { if (s.batch !== on) { s.batch = on; mesh.setVisibleAt(id, on); } };
   return {
     object,
@@ -50,6 +52,7 @@ export function createHerd(mesh: Pick<THREE.BatchedMesh, 'addInstance' | 'setVis
     setMatrixAt(id, m) { slots.get(id)!.m.copy(m); mesh.setMatrixAt(id, m); },
     plays: (name) => here(partOf(name)),
     update(dt) {
+      clock += dt; for (const p of parts.values()) if (p && p.idle.length > 0 && clock - p.since > KEEPS_S) for (const v of p.idle.splice(0)) v.dispose();
       for (const [id, s] of slots) {
         if (!s.on) continue;
         const p = partOf(s.name);
