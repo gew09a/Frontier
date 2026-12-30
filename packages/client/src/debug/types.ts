@@ -93,6 +93,8 @@ export interface GameDebug {
   readonly cpu: DebugCpu;
   /** How many built things stand within r metres of the player and are drawn. Only in the big land; elsewhere 0. */
   stands(r: number): number;
+  /** Bodies made by hand (render/models): here, on their way, and what they take; null where there are none. */
+  readonly models: object | null;
   readonly drawCalls: number;
   readonly triangles: number;
   readonly pixelRatio: number;

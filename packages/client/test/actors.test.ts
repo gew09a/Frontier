@@ -114,3 +114,37 @@ describe('what people wear', () => {
     expect(dressed).toHaveLength(made + 1); expect(dressed.at(-1)!.looks).toEqual([{ kit: 'ours/2' }]); expect(state.entities.get(7)!.view).not.toBe(was); expect(state.entities.get(8)!.view).toBe(other);
   });
 });
+
+describe('a better body that comes later', () => {
+  /** Bodies that wait for a better one until `here` says so. */
+  function field(z: number) {
+    const camera = new THREE.PerspectiveCamera(58, 16 / 9, 0.1, 900); camera.position.set(0, 4, 9); camera.lookAt(0, 1, 0); camera.updateMatrixWorld();
+    const state = new GameState({ serverNow: () => 0, ping: () => 0, gcdStart: () => 0, gcdEnd: () => 0, cooldownEnd: () => 0, cast: () => null, queued: () => null }); state.setZone('sandbox'); state.selfId = 1;
+    const made: { better: boolean; there: number; gone: boolean; combat: boolean; object: THREE.Object3D; winding: boolean }[] = [], here = { is: false }, asked: number[] = [], noop = (): void => {}, scene = new THREE.Scene();
+    const actors = createActors({
+      scene, camera, state, bus: createEventBus(), isHeld: () => false,
+      createCharacter(desc) {
+        const v = { better: desc.kind === 'enemy' && here.is, there: 1, gone: false, combat: false, winding: false, object: new THREE.Group(), height: 1.8, radius: 0.45, footfalls: 0, setDead: noop, setStunned: noop, setCasting: noop, setHighlight: noop, setCombat(on: boolean) { v.combat = on; }, setThere(k: number) { v.there = k; }, dispose() { v.gone = true; }, update: noop, ...(desc.kind === 'enemy' && !here.is ? { awaits: (far: number) => { asked.push(far); return here.is; } } : {}) };
+        made.push(v);
+        return v as unknown as FrontierCharacter;
+      },
+    });
+    const full = (id: number, k: 'player' | 'enemy', z0: number): EntityFull => ({ id, k, d: k === 'player' ? 'warrior' : 'wolf', n: `E${id}`, lvl: 1, x: 0, z: z0, h: 0, yaw: 0, hp: 1, mhp: 1, st: 'combat', tgt: null, cast: null, auras: [], spd: 0 });
+    state.enter(full(1, 'player', 0), 0, 0); state.enter(full(2, 'enemy', z), 0, 0);
+    return { actors, state, made, here, asked, scene };
+  }
+  it('is asked for from the first moment, and put on without a gap: the old one stays until the new one is there', () => {
+    const { actors, state, made, here, asked } = field(-8); for (let i = 0; i < 60; i++) actors.update(DT);
+    expect(asked[0]).toBeCloseTo(8, 3); const old = made.find((m) => !m.better && 'awaits' in m)!; expect(old.there).toBe(1);
+    here.is = true; let least = 2; for (let i = 0; i < 90; i++) { actors.update(DT); const now = made.at(-1)!; if (now.better) least = Math.min(least, Math.max(now.there, old.gone ? 0 : old.there)); }
+    expect(least).toBeGreaterThan(0.6); expect(old.gone).toBe(true); expect(made.at(-1)).toMatchObject({ better: true, there: 1, combat: true }); expect(state.entities.get(2)!.view).toBe(made.at(-1));
+    // And that was it.
+    const n = made.length; for (let i = 0; i < 60; i++) actors.update(DT); expect(made).toHaveLength(n);
+  });
+  it('not while he is about to strike, and at once where nobody looks', () => {
+    const near = field(-8); for (let i = 0; i < 30; i++) near.actors.update(DT); const old = near.made.at(-1)!; old.winding = true; near.here.is = true;
+    for (let i = 0; i < 60; i++) near.actors.update(DT); expect(near.made.at(-1)).toBe(old); old.winding = false; for (let i = 0; i < 20; i++) near.actors.update(DT); expect(near.made.at(-1)!.better).toBe(true);
+    const behind = field(30); for (let i = 0; i < 30; i++) behind.actors.update(DT); const was = behind.made.at(-1)!; behind.here.is = true; for (let i = 0; i < 20; i++) behind.actors.update(DT);
+    expect(was.gone).toBe(true); expect(behind.made.at(-1)).toMatchObject({ better: true, there: 1 });
+  });
+});
