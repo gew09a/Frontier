@@ -61,12 +61,12 @@ const HERO: readonly Spec[] = [
   { x: 74, z: 116, grade: 'near', thick: 58 }, { x: -140, z: 100, grade: 'near', thick: 58, leaves: false }, { x: -62, z: 350, grade: 'lean', dye: VIOLET, thick: 56 }, { x: 66, z: 470, grade: 'lean', season: 'new', thick: 57 }, { x: -262, z: 400, grade: 'lean', dye: RED },
   { x: 268, z: 330, grade: 'lean' }, { x: 205, z: 620, grade: 'far', season: 'new' }, { x: -84, z: 700, grade: 'far', dye: GOLD }, { x: -290, z: 720, grade: 'far', season: 'new' }, { x: -470, z: 560, grade: 'far' }, { x: 420, z: 640, grade: 'far' }, { x: 60, z: 930, grade: 'far', season: 'new' }, { x: -190, z: 1010, grade: 'far', dye: ROSE }, { x: 300, z: 980, grade: 'far' }, { x: -480, z: 1000, grade: 'far' }, { x: -20, z: 1290, grade: 'far' }, { x: 560, z: 1000, grade: 'far' }, { x: 260, z: 1350, grade: 'far' }, { x: -380, z: 1380, grade: 'far' }, { x: -720, z: 860, grade: 'far' },
 ];
-const MOOD = { haze: '#e2efbe', mid: '#b4dcc4', high: '#63a8bc', cloud: '#fffbe6', under: '#b4c4b0', sun: '#ffe6a4', sky: '#dcefd0', soil: '#c2c878', sunI: 5.2, hemiI: 4.4, cover: 0.3, sight: 1500, mist: 620, mistTop: 46, keep: 1, tint: '#ffffff', motes: 1, beams: 1, rain: 0, wind: 0.5, gold: 0.4 };
+const MOOD = { haze: '#cfe4b8', mid: '#b4dcc4', high: '#63a8bc', cloud: '#fffbe6', under: '#b4c4b0', sun: '#ffe6a4', sky: '#dcefd0', soil: '#c2c878', sunI: 3.55, hemiI: 2.6, cover: 0.3, sight: 1900, mist: 900, mistTop: 46, keep: 1, tint: '#ffffff', motes: 1, beams: 1, rain: 0, wind: 0.5, gold: 0.4 };
 
 function hero(): Concept {
   const SUN = sunAt(T, YAW), high = trees(HERO), units: Unit[] = [];
   return {
-    land: { x: -4900, z: -4700, yaw: YAW, y: 0 }, sight: 9000, shade: 430, shadeAt: { x: 0, z: 260 }, mood: MOOD,
+    land: { x: -4900, z: -4700, yaw: YAW, y: 0 }, sight: 9000, unit: 5, shade: 430, shadeAt: { x: 0, z: 260 }, mood: MOOD,
     units,
     build: () => {
       const g = HERO.map((t) => giant({ ...t, high: t.high ?? 330 }, high)), A = g[0]!, B = g[1]!, C = g[2]!, D = g[3]!, w = town(), out: THREE.Object3D[] = g.map((q) => q.object);
@@ -83,7 +83,7 @@ function hero(): Concept {
       // High bridges from tree to tree.
       line(w, wayAlong(bridgeLine(A.at(318 * RAD, 119, 16), C.at(62 * RAD, 128, 4), 9), 6, { deep: 3, seed: 8 }), 12, 0.6); line(w, wayAlong(bridgeLine(C.at(120 * RAD, 112, 3), D.at(222 * RAD, 122, 4), 7), 6, { deep: 3, seed: 9 }), 14, 0.4); line(w, wayAlong(bridgeLine(B.at(60 * RAD, 98, 14), g[4]!.at(112 * RAD, 100, 6), 12), 6, { deep: 3, seed: 10 }), 14, 0.4);
       out.push(floor(high, 2600), stream(-40, 900, 8.6, SUN), ...under(high, HERO, 620, 900, 5), ...raised(w));
-      const shafts: Beam[] = ([[10, 190, 15], [-46, 240, 20], [-98, 230, 13], [30, 300, 22], [-150, 300, 18], [-30, 420, 28], [-190, 210, 12], [120, 330, 24], [-6, 140, 9]] as const).map(([x, z, r], i) => ({ at: [x, high(x, z), z], r, long: 300, much: 0.7 + 0.4 * ((i * 0.618) % 1) })); out.push(beams(shafts, SUN, '#fff0b4', 0.26));
+      const shafts: Beam[] = ([[10, 190, 15], [-46, 240, 20], [-98, 230, 13], [30, 300, 22], [-150, 300, 18], [-30, 420, 28], [-190, 210, 12], [120, 330, 24], [-6, 140, 9]] as const).map(([x, z, r], i) => ({ at: [x, high(x, z), z], r, long: 300, much: 0.7 + 0.4 * ((i * 0.618) % 1) })); out.push(beams(shafts, SUN, '#fff0b4', 0.15));
       out.push(mist([[-60, 22, 260, 120, 46], [90, 24, 330, 150, 60], [-190, 26, 360, 170, 60], [0, 30, 560, 260, 90], [-300, 34, 640, 260, 100], [260, 34, 700, 260, 100]].map(([x, y, z, a, b]) => ({ at: [x!, y!, z!] as P3, wide: a!, high: b! })), '#f3f8d8', 0.32));
       const d = dice(4); out.push(birds(Array.from({ length: 46 }, () => { const k = d(); return { at: [mix(30, -130, k) + 34 * (d() - 0.5), 66 + 40 * d() + 30 * k, 150 + 120 * d()] as P3, yaw: -1.9 + 0.7 * d(), s: 7 + 4 * d(), tilt: [0.1 * d(), 0.5 * (d() - 0.5)] as const }; })), falling(420, [[-46, 30, 14], [50, 74, 120]], ['#e6b8ff', '#ffc4dc', '#ffe9a0', '#c8e07a'], 0.17));
       return out;
@@ -98,7 +98,7 @@ const TOWN: readonly Spec[] = [
 function two(): Concept {
   const t0 = 0.695, yaw = 206, sun = sunAt(t0, yaw), high = trees(TOWN), units: Unit[] = [];
   return {
-    land: { x: -4900, z: -4700, yaw, y: 0 }, sight: 9000, shade: 260, shadeAt: { x: 0, y: 110, z: 140 }, mood: { ...MOOD, haze: '#ffe6b8', mid: '#e6d2b4', high: '#8fb4c0', sun: '#ffdb98', sky: '#fff0d8', soil: '#e6d49a', sunI: 6.4, hemiI: 5.4, sight: 1000, mist: 700, gold: 0.55 }, units,
+    land: { x: -4900, z: -4700, yaw, y: 0 }, sight: 9000, unit: 5, shade: 260, shadeAt: { x: 0, y: 110, z: 140 }, mood: { ...MOOD, haze: '#f2dcae', mid: '#e6d2b4', high: '#8fb4c0', sun: '#ffdb98', sky: '#fff0d8', soil: '#e6d49a', sunI: 3.8, hemiI: 2.7, sight: 1300, mist: 1000, gold: 0.55 }, units,
     build: () => {
       const g = TOWN.map((t) => giant({ ...t, high: t.high ?? 330 }, high)), A = g[0]!, B = g[1]!, w = town(), out: THREE.Object3D[] = g.map((q) => q.object), Y = 118;
       const a1 = settle(w, A, 262 * RAD, Y, 20, 11, { homes: 4, hall: true, tree: '#ffa8cc', silk: true }), b1 = settle(w, B, 118 * RAD, Y + 3, 20, 12, { homes: 4, tree: '#ffd0e2', silk: true });
@@ -111,7 +111,7 @@ function two(): Concept {
       const folk = ['ranger', 'folk_priestess', 'mage', 'folk_huntress', 'folk_scholar', 'folk_child', 'folk_magister', 'folk_carter']; [0.1, 0.16, 0.27, 0.36, 0.44, 0.47, 0.63, 0.78, 0.86].forEach((t, i) => units.push(walks(over, folk[i % 8]!, t, ((i * 0.618) % 1) * 1.3 - 0.65, { s: 1.15, back: i % 2 === 0, anim: i === 4 || i === 5 ? 'idle' : 'walk' }))); [0.2, 0.5, 0.7].forEach((t, i) => units.push(walks(high1, folk[(i + 3) % 8]!, t, 0.2, { s: 1.15 }), walks(low, folk[(i + 5) % 8]!, t + 0.1, -0.2, { s: 1.15 })));
       for (const [i, q] of [a1, b1, a3, b3].entries()) for (let k = 0; k < 4; k++) { const p = q.rim(i * 2 + k * 1.3 + 2.4, 0.72); units.push({ unit: folk[(i + k * 3) % 8]!, x: p[0], y: p[1] + 0.05, z: p[2], aloft: true, s: 1.15, yaw: k * 90 + i * 40, time: k * 0.4 }); }
       out.push(floor(high, 2200), stream(60, 900, 8.6, sun), ...under(high, TOWN, 420, 700, 8), ...raised(w));
-      out.push(beams([[-20, 170, 12], [-46, 230, 16], [40, 250, 20], [-90, 300, 22], [10, 380, 26], [-10, 110, 8]].map(([x, z, r]) => ({ at: [x!, 14, z!] as P3, r: r!, long: 420 })), sun, '#ffdf9e', 0.36), mist([[-20, 40, 330, 170, 90], [80, 60, 460, 220, 120], [-160, 50, 480, 220, 110], [0, 30, 240, 140, 50]].map(([x, y, z, a, b]) => ({ at: [x!, y!, z!] as P3, wide: a!, high: b! })), '#fff0cf', 0.36));
+      out.push(beams([[-20, 170, 12], [-46, 230, 16], [40, 250, 20], [-90, 300, 22], [10, 380, 26], [-10, 110, 8]].map(([x, z, r]) => ({ at: [x!, 14, z!] as P3, r: r!, long: 420 })), sun, '#ffdf9e', 0.17), mist([[-20, 40, 330, 170, 90], [80, 60, 460, 220, 120], [-160, 50, 480, 220, 110], [0, 30, 240, 140, 50]].map(([x, y, z, a, b]) => ({ at: [x!, y!, z!] as P3, wide: a!, high: b! })), '#fff0cf', 0.26));
       const d = dice(9); out.push(falling(520, [[-44, 96, 10], [44, 160, 130]], ['#ffc4dc', '#ffb0cf', '#fff0f4', '#ffe9a0'], 0.2), birds(Array.from({ length: 22 }, () => ({ at: [mix(-60, 60, d()), 130 + 50 * d(), 190 + 90 * d()] as P3, yaw: 1.2 + d(), s: 5 + 3 * d(), tilt: [0, 0.4 * (d() - 0.5)] as const }))));
       return out;
     },
@@ -125,7 +125,7 @@ const GLIDE: readonly Spec[] = [
 function three(): Concept {
   const t0 = 0.33, yaw = -10, sun = sunAt(t0, yaw), high = trees(GLIDE), units: Unit[] = [];
   return {
-    land: { x: -4900, z: -4700, yaw, y: 0 }, sight: 9000, shade: 260, shadeAt: { x: 0, y: 70, z: 120 }, mood: { ...MOOD, haze: '#d6f0d2', mid: '#a8dcd0', high: '#5fb0c4', sun: '#fff0bc', sight: 1000, mist: 700, hemiI: 5 }, units,
+    land: { x: -4900, z: -4700, yaw, y: 0 }, sight: 9000, unit: 5, shade: 260, shadeAt: { x: 0, y: 70, z: 120 }, mood: { ...MOOD, haze: '#cbe8cc', mid: '#a8dcd0', high: '#5fb0c4', sun: '#fff0bc', sight: 1500, mist: 1000, sunI: 3.5, hemiI: 2.6 }, units,
     build: () => {
       const g = GLIDE.map((t) => giant({ ...t, high: t.high ?? 330 }, high)), A = g[0]!, B = g[1]!, w = town(), out: THREE.Object3D[] = g.map((q) => q.object);
       const over = wayAlong([[-60, 74, -4], [-34, 73.5, 14], [-8, 74, 30], [16, 75.5, 40], A.at(226 * RAD, 78, 3)], 7, { deep: 4, seed: 4 }); line(w, over, 7, 1.8); settle(w, B, 122 * RAD, 96, 16, 21, { homes: 3, tree: '#ffb6d6', silk: true }); settle(w, B, 160 * RAD, 70, 14, 22, { homes: 3, silk: true }); settle(w, B, 92 * RAD, 128, 13, 23, { homes: 2 }); upRoad(w, B, 150 * RAD, 1.4, 40, 128, 9, { every: 10 });
@@ -134,7 +134,7 @@ function three(): Concept {
       for (const u of units) if (u.yaw === undefined) delete u.yaw;
       const o = owl_({ nod: 0.34, look: 0.12 }); out.push(at(o, -9, 96, 36, 0, 32)); o.rotation.set(-0.30, Math.PI + 0.26, 0.26, 'YXZ');
       for (const [i, [a, y]] of ([[262, 82], [254, 91], [266, 101], [257, 113]] as const).entries()) { const p = A.at(a * RAD, y, 0.2), n = a; units.push({ unit: 'ranger@beetle', x: p[0], y: p[1], z: p[2], aloft: true, yaw: n + 180, pitch: -90, s: 2.4, anim: 'walk', time: i * 0.7 }); }
-      out.push(floor(high, 2200), stream(0, 900, 8.6, sun), ...under(high, GLIDE, 420, 700, 8), ...raised(w)); out.push(beams([[-40, 120, 10], [0, 170, 16], [-70, 230, 20], [60, 240, 20], [-20, 330, 26], [-130, 330, 24]].map(([x, z, r]) => ({ at: [x!, 14, z!] as P3, r: r!, long: 330 })), sun, '#fff6c8', 0.3), mist([[-20, 34, 300, 170, 80], [80, 44, 420, 220, 110], [-160, 40, 440, 220, 100], [0, 26, 190, 120, 40]].map(([x, y, z, a, b]) => ({ at: [x!, y!, z!] as P3, wide: a!, high: b! })), '#eefbe6', 0.34), falling(300, [[-44, 60, 8], [40, 120, 110]], ['#fff0f4', '#e6b8ff', '#ffe9a0', '#cfe88a'], 0.2));
+      out.push(floor(high, 2200), stream(0, 900, 8.6, sun), ...under(high, GLIDE, 420, 700, 8), ...raised(w)); out.push(beams([[-40, 120, 10], [0, 170, 16], [-70, 230, 20], [60, 240, 20], [-20, 330, 26], [-130, 330, 24]].map(([x, z, r]) => ({ at: [x!, 14, z!] as P3, r: r!, long: 330 })), sun, '#fff6c8', 0.16), mist([[-20, 34, 300, 170, 80], [80, 44, 420, 220, 110], [-160, 40, 440, 220, 100], [0, 26, 190, 120, 40]].map(([x, y, z, a, b]) => ({ at: [x!, y!, z!] as P3, wide: a!, high: b! })), '#eefbe6', 0.24), falling(300, [[-44, 60, 8], [40, 120, 110]], ['#fff0f4', '#e6b8ff', '#ffe9a0', '#cfe88a'], 0.2));
       return out;
     },
     shots: { three: { x: -10, y: 83, z: -8, yaw: 3, pitch: 5, fov: 56, t: t0 } },
