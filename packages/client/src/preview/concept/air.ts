@@ -141,3 +141,16 @@ void main() {
 }
 /** Makes any other material stand at the right depth among the things of the world. */
 export function deep<T extends THREE.Material>(m: T): T { m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('void main() {', `${SQUEEZE}\nvoid main() {`).replace('#include <fog_vertex>', '#include <fog_vertex>\nsqueeze( - mvPosition.z );'); }; m.customProgramCacheKey = () => `concept-deep-${m.type}`; return m; }
+/** What stands at a still water, once more upside down: put it under a `water` of some `alpha`. Not for people (their bones do not follow). */
+export function mirrored(list: readonly THREE.Object3D[], y = 0): THREE.Group { const g = new THREE.Group(); for (const o of list) { const c = o.clone(true); c.traverse((q) => { q.castShadow = false; q.receiveShadow = false; if (q instanceof THREE.InstancedMesh) q.frustumCulled = false; }); g.add(c); } g.scale.y = -1; g.position.y = 2 * y; return g; }
+/** Rings of light on water: where, how wide, how many. */
+export function ripples(list: readonly { at: P3; r: number; n?: number; k?: number }[], colour: string, strength = 1): THREE.Mesh {
+  const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1], 3)); g.setIndex([0, 2, 1, 0, 3, 2]); g.instanceCount = list.length; g.setAttribute('aAt', new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap((l) => [...l.at, l.r])), 4)); g.setAttribute('aN', new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap((l) => [l.n ?? 4, l.k ?? 1])), 2));
+  const m = new THREE.ShaderMaterial({ name: 'concept-ripples', uniforms: { uC: { value: new THREE.Color(colour).multiplyScalar(strength) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: /* glsl */`
+attribute vec4 aAt; attribute vec2 aN; varying vec2 vP; varying vec2 vN;
+${SQUEEZE}
+void main() { vP = position.xz; vN = aN; vec4 mv = viewMatrix * modelMatrix * vec4( aAt.xyz + vec3( position.x, 0.0, position.z ) * aAt.w, 1.0 ); gl_Position = projectionMatrix * mv; squeeze( - mv.z ); }`, fragmentShader: /* glsl */`
+varying vec2 vP; varying vec2 vN; uniform vec3 uC; void main() { float r = length( vP ); if ( r > 1.0 ) discard; float w = fract( r * vN.x - 0.15 ), line = pow( 1.0 - abs( w * 2.0 - 1.0 ), 9.0 ), a = ( line * ( 1.0 - r ) + 0.10 * pow( 1.0 - r, 3.0 ) ) * vN.y; gl_FragColor = vec4( uC * a, 1.0 );
+#include <colorspace_fragment>
+}` }), mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 4; return mesh;
+}
