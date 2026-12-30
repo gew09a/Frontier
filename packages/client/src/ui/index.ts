@@ -42,12 +42,14 @@ import './css/friends.css';
 import './css/feedback.css';
 import './css/devTools.css';
 import './css/glass.css';
+import './css/atlas.css';
 import { createCalendar } from './calendar.ts';
 import { div, flagOf } from './dom.ts';
 import { installIcons } from './icons/index.ts';
 import { installKeys } from './keys.ts';
 import { keyLabel } from './logic/format.ts';
 import { createLandMap } from './map/land/window.ts';
+import { createAtlas } from './atlas/window.ts';
 import { createMapWindow } from './map/window.ts';
 import { createHallMap } from './map/hallWindow.ts';
 import { createValeMap } from './map/valeWindow.ts';
@@ -214,7 +216,7 @@ export const createHud: CreateModule = (g): GameModule => {
     tracking, interrupt, createScreenEdge(ui), createVeins(ui), createNameplates(ui, interrupt, tracking, () => boss.id, createPlateSight(g.state, sight)), createCombatText(ui),
     player, calmly(createBoons(ui, player.el, calendar)), createTargetFrame(ui, interrupt, () => boss.id), hotbar, calmly(createXpBar(ui)), createCastBar(ui), createBreathBar(ui),
     createPrompt(ui), ...(AT_HOME ? [] : [createHornHint(ui), createDepotWindow(ui), createAwayWindow(ui), createFirstNews(ui, toaster), createBehind(ui, layers.dock)]), createVoice(ui), announcer, createFeats(ui, column, AT_HOME ? null : announcer), compass, boss, siege, calmly(sign), calmly(townSign), calmly(warSign), calmly(eventSign), calmly(createAreaSign(ui, signAt, stack, announcer, () => townSign.shown || warSign.shown || eventSign.shown)), calmly(createMinimap(ui, corner, tracking, openMap, sight)), calmly(createHalls(ui, corner)), calmly(createTracker(ui, questList, tracking)), calmly(createTownWork(ui, questList, town.open)), calmly(createPinned(ui, corner)), moments, chat, createGuide(ui), createPartyFrames(ui), createPartyMenu(ui, (name) => chat.begin(`/w ${name} `)), createPageWindow(ui), createRumors(ui), createPerf(ui), death,
-    createCharacterWindow(ui, drag), /* These open the bag, and it must not stand there empty for a frame. */ bank, shop, barter, createBagWindow(ui, bank, shop, barter, eating, drag, toBar, craft.stores), createLoot(ui, toaster), toaster, offers, talk, craft, trainer, ways, folk, town, meet, createFindsWindow(ui), createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createLandMap(ui, mapSheet, tracking), createHallMap(ui, mapSheet), createLogWindow(ui, tracking, openMap), createSpellbook(ui, toBar), createTalentWindow(ui), createFriendsWindow(ui, chat), feedback, createMenu(ui, openMap, town.open, craft.toggle),
+    createCharacterWindow(ui, drag), /* These open the bag, and it must not stand there empty for a frame. */ bank, shop, barter, createBagWindow(ui, bank, shop, barter, eating, drag, toBar, craft.stores), createLoot(ui, toaster), toaster, offers, talk, craft, trainer, ways, folk, town, meet, createFindsWindow(ui), createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), (AT_HOME ? createLandMap : createAtlas)(ui, mapSheet, tracking), createHallMap(ui, mapSheet), createLogWindow(ui, tracking, openMap), createSpellbook(ui, toBar), createTalentWindow(ui), createFriendsWindow(ui, chat), feedback, createMenu(ui, openMap, town.open, craft.toggle),
   ];
   createDevTools(ui);
   createSettingsWindow(ui, { rescale: resize, bindings });

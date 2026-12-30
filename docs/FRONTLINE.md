@@ -319,7 +319,7 @@ A **land** has nodes, ways, wilds, a people, countries, and gates: ways whose ot
 - **A land is won** when its main place (ring 4) falls. Nobody leads those who still sit in it: they march nowhere, and half of them run in two hours. If the main place is lost again, so is the land.
 - Numbers: `tuning.ts` (`lands`, `column`). The rules one by one: `packages/server/test/frontRules.test.ts`; an assault with flesh on it: `frontAssault.test.ts`.
 - The server looks after what stands at a node only while somebody is within 330 m of it, and lays out the next land's nodes one by one before anybody gets there.
-- The map (M): from afar each land with its name and how much of it is ours, close by its places; whose ground is whose, and the front as a line (`client/src/ui/frontline/theatre.ts`). A land nobody has stood before shows its name and nothing else.
+- The map (M): the zone as one painted sheet, and one step back the continent it belongs to ("The map", below).
 
 ## The Saltmouth Coast on the ground
 
@@ -506,3 +506,26 @@ To look at one without a server: `/preview.html?mode=continent&world=frontline&j
 ## Not there
 
 The tales, finds, towns, holds, waystones, traders and dungeons of the Aldermark. Its enemies, items and trades are there, as material.
+
+## The map
+
+M in the second world is a window of its own, `client/src/ui/atlas/`; the Aldermark keeps its old one (`ui/map/land/`). Zone and continent lie in the same metres, so one is a closer look at the other (`camera.ts`).
+
+| | where |
+|---|---|
+| The painted sheets: the zone, four pieces of it twice as fine, where colour may lie, the continent | `atlas/sheets/`, made by `scripts/worldgen/atlas/`. Fetched when somebody opens the map, the fine ones when he looks closely, the continent when he steps back; each under 400 KB |
+| Roads, rivers, the front, areas, borders of zones | drawn by `ink.ts`, sharp from near and from afar |
+| Places, ways out, quests, dungeons, enemy areas, caves, whoever is on the road | `signs.ts`, out of what the game knows; `from` says from which of three steps on a sign is there |
+| Houses, from near | `houses.ts`, from the layouts one walks through |
+| Names: each beside its sign, none over another, off the roads; without room it is left out | `labels.ts`, `marks.ts` |
+| The words: seas, ways out, a line on each zone | `words.ts` |
+| The ground of the small round map, in the same colours | `round.ts` (a worker paints it), `onRound.ts`: houses, and whose ground one stands on, as the colour of the rim |
+
+**Only the land is painted ahead.** Whatever people have put on it is read from the data, so a place that is moved is right on the map at once. When the land itself has been made anew a test says so (`client/test/atlas.test.ts`, "show the land as it is"), and the sheet is painted again:
+
+```
+WORLD=frontline node --import tsx scripts/worldgen/atlas/ground.ts /tmp/atlas-ground
+python3 scripts/worldgen/atlas/zone.py /tmp/atlas-ground
+```
+
+`continent.py` paints the continent and needs what the scripts in `scripts/worldgen/continent/` leave in their folder. To look at it: `/ui-preview.html?world=frontline&scene=frontmap` with `&zoom=1`, `&me=1`, `&out=1`, `&over=<name>`, `&ours=1,2,9`; `scene=fronthud&x=440&z=-1640` for the round one.
