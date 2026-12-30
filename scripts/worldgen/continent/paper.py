@@ -4,6 +4,7 @@ other=lambda l,z: l[0] if l[1]==z else l[1]; pw=lambda t: K.step(t)
 p(f"""# The continent: zones, roads, war and supply
 
 Plan of 30 December 2026. {len(Z)} zones, {len(K.LINKS)} ways between them. Everything here is made from one table, `scripts/worldgen/continent/campaign.py`; the roads and gates were worked out on the land, so they run where a road would run. All names are working names.
+**What is settled and what is not.** The land, the zones, the roads and the cities are a first draft the owner likes as a starting point. Everything about how the war, supply, garrisons and difficulty would work is only an idea, written down so that it is not lost. None of it is decided, and nothing is to be built from it.
 Pictures: `docs/continent/roads.jpg`, `docs/continent/war.jpg`, `docs/continent/supply.jpg`.
 
 ## The short version
@@ -13,7 +14,7 @@ Pictures: `docs/continent/roads.jpg`, `docs/continent/war.jpg`, `docs/continent/
 - **Four lines of defense** lie across them: the Western Range, the Great River, the Great Range, and the ring around the capital.
 - **Difficulty goes in ten steps**, from the portal to the capital. How players grow stronger along the way is not decided yet.
 
-## How a zone works
+## Ideas: how a zone could work
 1. **A zone has a seat:** a city or fortress. Whoever holds the seat holds the zone.
 2. **Every way into the next zone goes through one point:** a pass, a gate, a bridge or a causeway. There is a garrison on it.
 3. **No way is ever locked.** A gate is a garrison. It can be stormed, slipped past or taken from behind, from either side, by anybody, on the first day. The mountains only decide where the ways are. The one exception is land that is not built yet: its gate stays shut until it is.
@@ -21,7 +22,7 @@ Pictures: `docs/continent/roads.jpg`, `docs/continent/war.jpg`, `docs/continent/
 5. **Between seat and gates lie towns, farms, camps and patrols.** They are fought over every day, whoever holds the seat.
 6. **A zone we hold is never quiet.** The enemy comes back by sea, over the passes and out of the uncharted land, always as strong as that zone. So a new player still has a war on the Saltmouth Coast when others are at the Great Range.
 
-## How the empire is organized
+## Ideas: how the empire could be organized
 Five commands. Each has a reserve army that marches to any zone of its own that is under attack. When the city of a command falls, its zones get no more reserves.
 
 | Command | City | Zones |
@@ -41,7 +42,7 @@ for nm,r in K.ROUTES: p(f"- **{nm}:** {', '.join(r)}.")
 p("""
 What happens on one of them helps the others. Without Northmouth no barges reach Kingsford. With the southern fleet gone, Redcliff is easier to land at. The High Pass costs far less when somebody stands behind it. With hundreds of players there are always several fronts open at different difficulty, and each of them helps the others.
 
-## Supply
+## Ideas: supply
 **Coastal zones** live on ships. They are cut off by taking the port or by sinking what goes in and out.
 
 **Zones without a coast** live on rivers, roads and what they grow themselves:
@@ -69,19 +70,6 @@ This is only an order. What strength looks like, whether tiers of gear or someth
 for z,v in sorted(Z.items(),key=lambda q:q[1][0]):
     p(f"\n### {z} ({pw(v[0])})\n- **Seat:** {v[1]}, {v[2]}. **Towns:** {', '.join(t[0] for t in v[10])}.\n- **Gives:** {v[7]}. **Lives on:** {v[8]}\n- **Defense:** {v[9]}\n- **Ways out:** "+'; '.join(f"{l[2]} ({l[3]}) to {other(l,z)}" for l in near[z])+'.')
 p("""
-## Behind the lines
-Allowed, not arranged. There is no raid system, and nothing is made easier or harder for whoever goes there.
-- **Nothing stands in the way.** No warning that turns people back, no level needed to enter, fight, open a chest or wear what was in it.
-- **The world there is simply real.** Wagons, depots, camps and officers exist because the enemy needs them, and are guarded as well as the enemy would guard them. No bonus for being far from home, no thinner guards.
-- **What is there can be taken and kept,** and it is what that zone gives everybody.
-- **What players can do at home they can do there:** set up a camp, craft, gather, fall and get up at their own fire.
-- **What they break is broken.** A wagon train that does not arrive is missing where it was going, by the same supply rule as everywhere.
-
-## What this asks of the game
-- **The enemy reacts to where players are,** not to where a story says they should be. Each command sends its reserves to whatever is under attack, and tries to take back what was lost.
-- **Every zone stands on its own.** Its quests, seat and gates work whether it is the second zone to fall or the twentieth. No quest needs another zone to be free.
-- **Seats can fall in any order,** the capital included. If a few hundred players want to try Vharrak in the first week, they may. It should simply be a very bad idea.
-
 ## Still open
 - **Scale.** At 61 by 41 km the zones are too big to fill. A fifth smaller gives 49 by 33 km and zones of mostly 10 to 40 km2. The largest eastern ones run off the map's edge.
 - **Too small.** The Fire Lands (8 km2) and Eastwatch (6 km2) are too small for what they are meant to be. Both take land from the Mesa Desert and the steppe when it is their turn.
