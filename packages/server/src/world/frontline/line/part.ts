@@ -48,7 +48,7 @@ function spawnsIn(f: FrontWar, s: Stretch, cx: number, cz: number, out: CellSpaw
   const down = f.war.line!.stretches[s.id]?.fallen, tier: Tier = tierAt(f.plan, f.war, v.held), level = (levelOf(f.plan, v.held, tier) + levelOf(f.plan, v.held, tier, 'scout')) / 2;
   for (const p of worksOf(s, v.held).posts) {
     if (p.from > v.step || v.step > (p.to ?? 4) || Math.floor(p.x / CELL_M) !== cx || Math.floor(p.z / CELL_M) !== cz || down?.includes(p.man) || (p.squad === 'wall' && v.look !== 'whole' && v.look !== 'sally')) continue;
-    const role = WHO[p.squad][p.man - FIRST[p.squad]]![tier > 0 ? 1 : 0], key = `${s.id}.${p.man}`, enemy = foeFor(role, level, luckOf(key)) as EnemyId;
+    const role = WHO[p.squad][p.man - FIRST[p.squad]]![tier > 0 ? 1 : 0], key = `${s.id}.${p.man}`, enemy = foeFor(role, level, luckOf(key), { land: landOf(v.held), man: p.man }) as EnemyId;
     out.push({ key, line: s.id, man: p.man, squad: p.squad, stage: 0, enemy, worn: wornBy(f.plan, landOf(v.held), enemy, tier), x: p.x, z: p.z, level, roam: p.roam, respawnMs: NEVER_MS, ...({ camp: campNo(s, p.squad) }), ...(p.up !== undefined ? { up: p.up } : {}), ...(p.route ? { route: p.route } : {}), ...(p.fire ? { habit: { doing: p.squad === 'dig' ? (p.man % 2 ? 'hammer' : 'dig') : 'sit', ...p.fire } } : {}) } as LineSpawn);
   }
 }

@@ -9,7 +9,7 @@ import { overHere } from '../worth.ts';
  * third of his health (tests/bots/frontHaunts.ts). They belong to no place and count for no war. No imports of quests here: the book of all enemies takes them in.
  */
 const foe = (id: string, d: Omit<EnemyDraft, 'level' | 'carries'> & Partial<Pick<EnemyDraft, 'carries'>>): readonly [FrontFoeId, EnemyDef] => { const key = `front:${id}` as FrontFoeId; return [key, overHere(enemyFrom('cinderlands', key, { level: 12, hide: 'leather', ...d, carries: d.carries ?? 'raider' }))]; };
-export const FRONT_HAUNT_FOES = Object.fromEntries([
+const WORKERS = Object.fromEntries([
   foe('feller', { name: 'Vhar Feller', kind: 'fighter', body: 'cutthroat', scale: 1.1, tint: ['#8a5a34', 0.45], abilities: ['e_heavy_blow'], tough: 0.6, fierce: 0.5 }),
   foe('hauler', { name: 'Vhar Hauler', kind: 'fighter', body: 'skirmisher', scale: 1.16, tint: ['#6a4a38', 0.4], abilities: ['e_lunge'], tough: 0.7, fierce: 0.48 }),
   foe('barker', { name: 'Vhar Skinner', kind: 'archer', body: 'poacher', scale: 1.04, tint: ['#7a6a44', 0.5], abilities: ['h_quarrel'], tough: 0.55, fierce: 0.46 }),
@@ -53,3 +53,8 @@ export const FRONT_HAUNT_FOES = Object.fromEntries([
   foe('blood_priest', { name: 'High Priest Vorrak', kind: 'caster', rank: 'elite', body: 'cultist', scale: 1.28, tint: ['#7a1410', 0.55], abilities: ['h_ember', 'e_rend'], school: 'fire', tough: 0.72, fierce: 0.44 }),
   foe('fire_keeper', { name: 'Fire Keeper Ulgra', kind: 'fighter', rank: 'elite', body: 'champion', scale: 1.2, tint: ['#6a2a1a', 0.5], abilities: ['e_sweeping_blade', 'e_heavy_blow'], tough: 0.84, fierce: 0.52 }),
 ]) as Readonly<Record<FrontFoeId, EnemyDef>>;
+/** Elves and dwarves who are made to work here (../foes.ts), and whose place each of them has: he fights exactly as that one does, has the same things on him, and counts as one of them wherever somebody counts. */
+const IN_PLACE_OF = { elf_feller: 'feller', elf_gleaner: 'gleaner', dwarf_hauler: 'hauler', dwarf_digger: 'digger' } as const;
+export const FRONT_HAUNT_FOES: Readonly<Record<FrontFoeId, EnemyDef>> = { ...WORKERS, ...Object.fromEntries(Object.entries(IN_PLACE_OF).map(([id, of]) => { const key: FrontFoeId = `front:${id}`, dwarf = id.startsWith('dwarf_'); return [key, { ...WORKERS[`front:${of}`]!, id: key as EnemyDef['id'], name: dwarf ? 'Enslaved Dwarf' : 'Enslaved Elf' }]; })) };
+/** All who do this work, by the name of one: him and whoever is made to do it for him. */
+export const allWho = (work: string): readonly string[] => [work, ...Object.entries(IN_PLACE_OF).filter(([, of]) => of === work).map(([id]) => id)];

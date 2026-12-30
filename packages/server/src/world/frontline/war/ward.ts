@@ -80,7 +80,7 @@ function sally(f: FrontWar, id: NodeId, g: Gate): void {
   const tier = tierAt(plan, f.war, id), level = levelOf(plan, id, tier), kinds = muster(tier, men, false), yaw = Math.atan2(g.x - g.inside.x, g.z - g.inside.z);
   for (let i = 0; i < men; i++) {
     const aside = ((i % 3) - 1) * 1.7, back = Math.floor(i / 3) * 1.8, x = g.inside.x + Math.cos(yaw) * aside - Math.sin(yaw) * back, z = g.inside.z - Math.sin(yaw) * aside - Math.cos(yaw) * back;
-    const e = createEnemy(zone.nextId(), ENEMIES[foeFor(kinds[i]!, level, luckOf(`${id}:sally${g.sallies}:${i}`)) as EnemyId], level, x, z, yaw, 0, null, zone.collision);
+    const e = createEnemy(zone.nextId(), ENEMIES[foeFor(kinds[i]!, level, luckOf(`${id}:sally${g.sallies}:${i}`), { land: landOf(id), man: i, good: nodeOf(plan, id).good }) as EnemyId], level, x, z, yaw, 0, null, zone.collision);
     e.march = { path: [{ x, z }, { x: g.x + (x - g.x) * 0.15, z: g.z + (z - g.z) * 0.15 }], next: 1, aside: 0, arrived: false, siege: `gate:${id}`, patrol: false, run: 5, gate: 0, yard: { x: g.x, z: g.z, from: 1.5, to: 6 }, prowlAt: 0 };
     e.worn = wornBy(plan, landOf(id), e.def.id, tier); e.awakeUntil = Infinity; requestState(e, 'march'); addEntity(zone, e);
     f.foes.set(e.id, { t: 'gate', node: id });

@@ -34,7 +34,7 @@ export function callArmy(zone: Zone, at: { x: number; z: number; yaw: number }, 
     const men = Math.min(SQUAD, left), kinds = muster(tier, men, men >= 4), camp = 900_000 + mine.size + q; left -= men;
     for (let i = 0; i < men; i++) {
       const file = ((i % 4) - 1.5) * FILE_M, rank = Math.floor(i / 4) * RANK_M, x = cx + cos * file + sin * rank, z = cz - sin * file + cos * rank;
-      const id = (AT_HOME || !f ? OLD_HOST[(q + i) % OLD_HOST.length]! : foeFor(kinds[i]!, o.level ?? 13, ((q * 31 + i * 17) % 97) / 97)) as EnemyId, def = ENEMIES[id], p = resolveCollisions(zone.collision, x, z, def.radius), level = o.level ?? (AT_HOME ? def.level : 13);
+      const id = (AT_HOME || !f ? OLD_HOST[(q + i) % OLD_HOST.length]! : foeFor(kinds[i]!, o.level ?? 13, ((q * 31 + i * 17) % 97) / 97, { land: 'shore', man: i })) as EnemyId, def = ENEMIES[id], p = resolveCollisions(zone.collision, x, z, def.radius), level = o.level ?? (AT_HOME ? def.level : 13);
       const slot = createSlot({ enemy: id, x: p.x, z: p.z, level, roam: 1.2, ...(land && f ? { worn: wornBy(f.plan, land, id, tier) } : {}), ...({ camp }) });
       const e = createEnemy(zone.nextId(), def, level, p.x, p.z, at.yaw + Math.PI, 1.2, slot, zone.collision);
       addEntity(zone, e); mine.add(e); all.push(e);

@@ -14,7 +14,7 @@ import { rareSpoils } from './marks.ts';
  * What he more often has is stuff: the straps, the iron, the shaft of his spear. The best stuff only their best people have.
  */
 type Rank = EnemyEntity['def']['rank'];
-const AT_WORK: Readonly<Partial<Record<string, Family>>> = { 'front:feller': 'timber', 'front:hauler': 'timber', 'front:barker': 'timber', 'front:kerf': 'timber', 'front:digger': 'metal', 'front:sifter': 'metal', 'front:old_seam': 'metal', 'front:gleaner': 'fibre', 'front:row_caller': 'fibre', 'front:mother_tow': 'fibre', 'front:drover': 'hide' };
+const AT_WORK: Readonly<Partial<Record<string, Family>>> = { 'front:feller': 'timber', 'front:elf_feller': 'timber', 'front:hauler': 'timber', 'front:dwarf_hauler': 'timber', 'front:barker': 'timber', 'front:kerf': 'timber', 'front:digger': 'metal', 'front:dwarf_digger': 'metal', 'front:sifter': 'metal', 'front:old_seam': 'metal', 'front:gleaner': 'fibre', 'front:elf_gleaner': 'fibre', 'front:row_caller': 'fibre', 'front:mother_tow': 'fibre', 'front:drover': 'hide' };
 const FINDS: Readonly<Record<Rank, { /** How much better than its owner a finished thing is. */ plus: number; /** Pieces of stuff of his own strength, least and most. */ stuff: readonly [number, number]; how: keyof typeof PACE.spoils; /** Of the fourth step. */ best: number }>> = {
   normal: { plus: 0, stuff: [1, 2], how: 'normal', best: 0 }, elite: { plus: 1, stuff: [2, 3], how: 'elite', best: 0 },
   champion: { plus: 2, stuff: [4, 6], how: 'lord', best: 3 }, boss: { plus: 2, stuff: [8, 12], how: 'lord', best: 10 },
