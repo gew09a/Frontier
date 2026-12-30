@@ -1,0 +1,76 @@
+/* The map of the second world (ui/atlas): the painting fills the window, everything else lies on it as glass. */
+.hud .win--atlas { left: 50%; top: 50%; translate: -50% -50%; padding: 0; border: 0; border-image: none; border-radius: 14px; overflow: hidden; background: #1b262d; box-shadow: 0 0 0 1px rgb(255 255 255 / .16), 0 18px 60px rgb(0 0 0 / .6); }
+.hud .win--atlas .win__body { padding: 0; }
+.hud .win--atlas .win__head { position: absolute; z-index: 6; right: 10px; top: 9px; margin: 0; padding: 0; } .win--atlas .win__title { display: none; }
+.hud .win--atlas .win__x { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: rgb(13 17 20 / .72); box-shadow: inset 0 0 0 1px var(--line); opacity: 1; }
+.atlas { position: relative; overflow: hidden; cursor: grab; touch-action: none; user-select: none; background: linear-gradient(90deg, #1f3946 45%, #3e484d 58%); }
+.atlas:not(.is-continent) { background: #1c2a32; } .atlas.is-held { cursor: grabbing; } .atlas.is-continent { cursor: default; } .atlas.is-continent.is-home { cursor: pointer; }
+.atlas__sheet { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; } .atlas__sheet.is-moving { will-change: transform; } .atlas__sheet[hidden] { display: none; }
+.atlas__sheet img { position: absolute; max-width: none; } .atlas__sheet .is-fine { opacity: 0; transition: opacity .25s; } .atlas__sheet .is-there { opacity: 1; }
+.atlas__sheet.is-continent img { mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); } .atlas__sheet.is-zone > img:first-child { mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.atlas__whose { position: absolute; }
+.atlas__ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.atlas::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 70px rgb(8 12 15 / .55); }
+.atlas__names, .atlas__signs { position: absolute; inset: 0; pointer-events: none; } .atlas__signs[hidden] { display: none; }
+.atlas__names > * { position: absolute; left: 0; top: 0; white-space: nowrap; }
+
+/* Names: of the country wide apart and quiet, of places strong. A soft dark edge, so that they can be read on wood and field alike. */
+.atlas__area, .atlas__zone, .sig__name { text-shadow: 0 0 2px rgb(9 13 15 / .95), 0 0 3px rgb(9 13 15 / .9), 0 1px 4px rgb(9 13 15 / .8); }
+.atlas__area { font: 600 12px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: rgb(246 242 228 / .86); }
+.atlas__area.is-sea { font: italic 500 14px/1 var(--sans); letter-spacing: .14em; text-transform: none; color: rgb(170 211 222 / .82); text-shadow: none; } .atlas__area.is-wide { font-size: 17px; letter-spacing: .3em; }
+.atlas__area.is-blank { font: 500 17px/1 var(--sans); letter-spacing: .42em; color: rgb(220 226 226 / .38); text-shadow: none; }
+.atlas__zone { text-align: center; font: 600 12.5px/1.16 var(--sans); letter-spacing: .01em; color: rgb(240 238 228 / .92); } .atlas__zone.is-over { color: #fff; }
+.atlas__held { width: 74px; height: 5px; margin: 5px auto 3px; border-radius: 3px; background: #ee6a49; box-shadow: 0 0 0 1.5px rgb(9 13 15 / .8); overflow: hidden; } .atlas__held > div { height: 100%; background: #4fd0d6; } .atlas__heldby { font: 600 11.5px/1.2 var(--sans); color: #fff; }
+.atlas__zone.is-home { font-size: 15px; font-weight: 700; color: #ffdc8a; }
+
+/* Signs: a dark disc with a ring in the colour of whoever holds it. */
+.hud .sig { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; --c: #c9c4b4; color: #f4f1e8; }
+.sig.is-ours { --c: #4fd0d6; } .sig.is-theirs { --c: #ee6a49; } .sig.is-hot { --c: #ffc14d; } .sig.is-foes { --c: #ee6a49; } .sig.is-hall { --c: #b89cf0; } .sig.is-cave { --c: #a9b3b6; } .sig.is-mine { --c: #8fd88a; } .sig.is-boss, .sig.is-threat { --c: #ff5a3c; }
+.sig__art { position: absolute; display: grid; place-items: center; border-radius: 50%; background-color: rgb(14 18 21 / .88); box-shadow: 0 0 0 2px var(--c), 0 0 0 3.5px rgb(9 13 15 / .75), 0 2px 6px rgb(0 0 0 / .5); transition: scale .12s; }
+.sig__art svg { width: 62%; height: 62%; } .sig.is-place .sig__art { color: #fff; } .hud .sig:hover .sig__art { scale: 1.14; }
+.sig.is-ours.is-place .sig__art { background: #12464b; } .sig.is-theirs.is-place .sig__art { background: #5a1d11; } .sig.is-young .sig__art { background: rgb(14 18 21 / .88); }
+.sig.is-out .sig__art { background: rgb(14 18 21 / .8); box-shadow: 0 0 0 1.5px rgb(240 236 220 / .75), 0 0 0 3px rgb(9 13 15 / .6); }
+.sig.is-asks .sig__art, .sig.is-trade .sig__art, .sig.is-goal .sig__art { background-color: transparent; border-radius: 0; box-shadow: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .8)); } .sig.is-goal { z-index: 3; pointer-events: none; }
+.sig.is-foes .sig__art, .sig.is-cave .sig__art { box-shadow: 0 0 0 1.5px var(--c), 0 0 0 3px rgb(9 13 15 / .6); color: var(--c); }
+.sig.is-picket .sig__art { background: none; box-shadow: none; color: var(--c); filter: drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px rgb(0 0 0 / .9)); } .sig.is-picket .sig__art svg { width: 100%; height: 100%; } .sig.is-none { --c: #a9aaa6; }
+.sig.is-moving .sig__art { border-radius: 6px; } .sig.is-boss .sig__art { border-radius: 50%; background: #4a130b; }
+.sig.is-hot .sig__art { animation: atlas-hot 1.2s ease-in-out infinite; } @keyframes atlas-hot { 50% { box-shadow: 0 0 0 3px var(--c), 0 0 0 4.5px rgb(9 13 15 / .75), 0 0 16px 3px var(--c); } }
+.sig__name { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none; font: 500 12px/15px var(--sans); color: #e7e4da; } .sig__name[hidden] { display: none; }
+.sig.is-place .sig__name { font-weight: 600; font-size: 13px; color: #fff; } .sig.is-town .sig__name { font-weight: 700; font-size: 14.5px; line-height: 17px; } .sig .sig__sub { font: 500 12px/14px var(--sans); color: var(--c); }
+.sig.is-out .sig__name { font-style: italic; color: rgb(240 236 220 / .85); } .sig.is-foes .sig__name { color: #ffb8a2; } .sig.is-hall .sig__name { color: #d9caff; }
+.atlas .atlas__me { z-index: 4; pointer-events: none; } .atlas .atlas__me::before { left: -13px; top: -13px; width: 26px; height: 26px; border-width: 2.5px; background: rgb(13 17 20 / .35); } .atlas .atlas__me .map__arrow { left: -10px; top: -11px; width: 20px; height: 20px; }
+
+/* What lies on it as glass. */
+.atlas__side, .atlas__card, .atlas__key, .atlas__tools > *, .hud .atlas__crumb { background: rgb(13 17 20 / .8); box-shadow: inset 0 0 0 1px var(--line); }
+.atlas__head { position: absolute; left: 12px; top: 10px; z-index: 5; display: flex; gap: 2px; }
+.hud .atlas__crumb { height: 32px; padding: 0 14px; border: 0; font: 600 13.5px/1 var(--sans); color: var(--bone-dim); cursor: pointer; pointer-events: auto; } .atlas__crumb:first-child { border-radius: 9px 0 0 9px; } .atlas__crumb:last-child { border-radius: 0 9px 9px 0; }
+.hud .atlas__crumb:hover { color: var(--bone); } .hud .atlas__crumb.is-here { color: #16130c; background: var(--accent); }
+.atlas__tools { position: absolute; right: calc(292px + 12px); bottom: 12px; z-index: 5; display: grid; gap: 6px; } .atlas.is-continent .atlas__tools { right: 12px; }
+.hud .atlas__tool { background: rgb(13 17 20 / .82); box-shadow: inset 0 0 0 1px var(--line); width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 9px; font: 500 20px/1 var(--sans); color: var(--bone); cursor: pointer; pointer-events: auto; } .hud .atlas__tool:hover { background: rgb(48 57 64 / .92); } .atlas__tool .ic { width: 18px; height: 18px; }
+.atlas__key { position: absolute; left: 12px; bottom: 12px; z-index: 5; padding: 0 12px; border-radius: 9px; font: 500 12px/1 var(--sans); color: var(--bone); pointer-events: none; } .atlas__key > div { display: flex; align-items: center; gap: 7px; height: 28px; } .atlas:not(.is-continent) .atlas__key > div:last-child, .atlas.is-continent .atlas__key > div:first-child { display: none; }
+.atlas__key b { width: 8px; height: 8px; rotate: 45deg; margin-left: 6px; background: #e9e2cd; box-shadow: 0 0 0 1.5px rgb(16 20 22 / .8); } .atlas__key b:first-child { margin-left: 2px; } .atlas__key b.is-last { background: #ff7a4f; } .atlas__key em { margin-left: 6px; font-style: normal; color: #ff9b80; }
+.atlas__key span { width: 11px; height: 11px; border-radius: 50%; margin-left: 6px; } .atlas__key span:first-child { margin-left: 0; } .atlas__key .is-ours { background: #12464b; box-shadow: 0 0 0 2px #4fd0d6; } .atlas__key .is-theirs { background: #5a1d11; box-shadow: 0 0 0 2px #ee6a49; } .atlas__key i { width: 22px; height: 3px; margin-left: 6px; border-radius: 2px; background: #ff7a4f; box-shadow: 0 0 0 1.5px rgb(20 8 5 / .8); } .atlas__key i.is-road { background: #f1d9a0; }
+.atlas__side { position: absolute; right: 0; top: 0; bottom: 0; width: 292px; z-index: 5; box-sizing: border-box; padding: 14px 14px 14px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .2) transparent; pointer-events: auto; cursor: default; background: rgb(13 17 20 / .93); } .atlas__side[hidden] { display: none; }
+/* Its title stands beside the cross. */
+.atlas__title { margin: 0 40px 13px 0; font: 600 17px/1.2 var(--sans); color: #fff; }
+.hud .atlas .pwp.con-white { color: #e8e2cf; } .hud .atlas .pwp.con-yellow { color: #ffd36b; } .hud .atlas .pwp.con-orange { color: #ffad66; } .hud .atlas .pwp:is(.con-red, .con-skull) { color: #ff8a6a; } .hud .atlas .pwp.con-grey { color: #a9aaa6; } .hud .atlas .pwp.con-green { color: #8fcf8a; }
+.atlas__bar { height: 6px; border-radius: 3px; background: rgb(238 106 73 / .75); overflow: hidden; } .atlas__bar > div { height: 100%; background: #4fd0d6; box-shadow: 2px 0 0 rgb(13 17 20 / .9); }
+.atlas__stand { margin-top: 8px; font: 600 13.5px/1.35 var(--sans); color: var(--bone); } .atlas__stand.is-dim { margin-top: 2px; font-weight: 500; font-size: 12.5px; color: var(--bone-dim); }
+.atlas__side :is(.atlas__h, .mp__h) { margin: 16px 0 6px; padding: 0; border: 0; font: 600 12px/1 var(--sans); letter-spacing: .05em; text-transform: uppercase; color: var(--bone-dim); }
+.hud .atlas__row { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 6px 7px; border: 0; border-radius: 8px; background: none; text-align: left; color: var(--bone); cursor: pointer; --c: #c9c4b4; } .hud .atlas__row:hover { background: var(--glass-3); } .hud .atlas__row.is-followed { background: rgb(216 180 106 / .16); }
+.atlas__row.is-ours { --c: #4fd0d6; } .atlas__row.is-theirs { --c: #ee6a49; } .atlas__row.is-hot { --c: #ffc14d; }
+.atlas__rowart { flex: none; width: 20px; height: 20px; margin: 1px 0 0; display: grid; place-items: center; color: var(--c); } .atlas__rowart svg { width: 17px; height: 17px; }
+.atlas__rowtext { flex: 1; min-width: 0; } .atlas__rowname { display: flex; justify-content: space-between; gap: 8px; font: 600 13.5px/1.3 var(--sans); } .atlas__rowname .pwp { flex: none; font-size: 12px; } .atlas__rowsub { font: 500 12px/1.35 var(--sans); color: var(--bone-dim); }
+.atlas__side .mp__row { margin-bottom: 4px; }
+.atlas__card { position: absolute; left: 0; top: 0; z-index: 7; width: max-content; max-width: 270px; padding: 9px 12px 10px; border-radius: 10px; background: rgb(13 17 20 / .93); pointer-events: none; } .atlas__card[hidden] { display: none; }
+.atlas__cardhead { font: 600 14.5px/1.25 var(--sans); color: #fff; } .atlas__cardband { font: 600 12.5px/1.35 var(--sans); color: var(--c, #c9c4b4); } .atlas__cardband.is-ours { --c: #4fd0d6; } .atlas__cardband.is-theirs { --c: #ee6a49; } .atlas__cardband.is-hot { --c: #ffc14d; }
+.atlas__cardline, .atlas__cardlist .mp__blurb { margin-top: 3px; font: 500 12.5px/1.4 var(--sans); color: var(--bone); } .atlas__cardline.is-dim { color: var(--bone-dim); }
+.atlas__wait { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: #1b262d; font: 500 15px/1 var(--sans); color: var(--bone-dim); } .atlas__wait[hidden] { display: none; }
+
+/* The small round map in the same glass: one hair-line round it, and within it the colour of whoever holds the ground I stand on. */
+.hud.is-front .mini__hole { inset: 4px; background: #1c2a32; }
+.hud.is-front .mini__rim { border: 0; background: none; box-shadow: inset 0 0 0 1px var(--line-2), inset 0 0 0 4px rgb(13 17 20 / .88), inset 0 0 0 5.5px var(--held, rgb(255 255 255 / .16)), inset 0 0 14px 5px rgb(8 11 13 / .45), 0 2px 10px rgb(0 0 0 / .4); }
+.hud.is-front .mini[data-held=ours] { --held: #4fd0d6; } .hud.is-front .mini[data-held=theirs] { --held: #ee6a49; }
+.hud.is-front .mini__n { top: -4px; width: 18px; height: 18px; font: 600 11px/18px var(--sans); color: var(--bone); background: rgb(13 17 20 / .92); border: 0; border-radius: 50%; box-shadow: 0 0 0 1px var(--line-2); }
+.hud.is-front .mini__front .is-ink { stroke: rgb(20 8 5 / .8); stroke-width: 6px; } .hud.is-front .mini__front .is-dots { stroke: #ff7a4f; stroke-width: 2.8px; }
+.hud.is-front .mini__ring { border: 1.5px solid #ffd36b; border-radius: 50%; background: rgb(255 204 92 / .2); }

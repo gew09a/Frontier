@@ -85,7 +85,7 @@ VIA = {l: way(*l) for l in LINKS}
 # ---------------------------------------------------------------- water: as it runs off the land
 def streams():
     out, taken = [], {}
-    names = iter(['Saltmouth River', 'Camp Brook', 'North Brook', 'Mill Stream', 'East Brook', 'Quarry Brook', 'South River', 'Ford Brook', 'Moor Stream', 'Stony Brook', 'Reed Brook', 'Gate Stream', 'Long Brook', 'Vale Brook', 'Ridge Brook', 'Cold Brook', 'Marsh Brook', 'West Brook', 'Low Brook', 'High Brook'])
+    names = iter(['Saltmouth River', 'Camp Brook', 'North Brook', 'Mill Stream', 'East Brook', 'Quarry Brook', 'Green River', 'Ford Brook', 'Moor Stream', 'Stony Brook', 'Reed Brook', 'Gate Stream', 'Long Brook', 'Vale Brook', 'Ridge Brook', 'Cold Brook', 'Marsh Brook', 'West Brook', 'Low Brook', 'High Brook'])
     # None goes through the mountains yet: what is behind them is not made.
     ok = (IN > 60) & (WALL > 170) & ~SEA
     # Mouths first, the greatest water before the smaller; each followed up to where it is no more than a ditch.

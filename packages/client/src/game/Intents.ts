@@ -1,5 +1,6 @@
 import { onSheet } from '@frontier/shared';
 import { nodeById } from '@frontier/shared/crafts';
+import { HANDLES } from '@frontier/shared/frontline';
 import {
   DIVING, DUNGEONS, FINDS, GOODS, HORSES, RIDE, STEEDS, THINGS, WORLD_ABILITIES, apart, arrivalMs, chargeAt, goodOf, isSteed, lineOfSightBlocked,
   type FindId, type Ability, type CastFailReason, type ClientMsg, type CollisionWorld,
@@ -25,7 +26,7 @@ import { toolFor, usedToolOn } from './tools.ts';
 /** Between two pings, and between two moves of my waypoint. Slower than the server allows, so that nothing I have seen myself do is lost on the way. */
 const PING_GAP_MS = 600;
 /** What the server calls the wait before a thing gives way. */
-const CHANNEL_OF: Readonly<Record<string, string>> = { supply_crate: 'use_crate', siege_engine: 'use_engine', war_standard: 'use_standard', ...Object.fromEntries(['lever', 'wheel', 'chest', 'shrine', 'bell', 'thing'].map((k) => [`fixture_${k}`, 'use_fixture'])), ...Object.fromEntries(Object.keys(THINGS).map((t) => [t, `use_${t}`])) };
+const CHANNEL_OF: Readonly<Record<string, string>> = { supply_crate: 'use_crate', siege_engine: 'use_engine', war_standard: 'use_standard', ...Object.fromEntries(['lever', 'wheel', 'chest', 'shrine', 'bell', 'thing'].map((k) => [`fixture_${k}`, 'use_fixture'])), ...Object.fromEntries(Object.keys(THINGS).map((t) => [t, `use_${t}`])), ...Object.fromEntries(Object.values(HANDLES).map((h) => [h.body, h.work])) };
 
 export interface GameIntents extends Intents {
   /** The hide of a beast I have beaten. */

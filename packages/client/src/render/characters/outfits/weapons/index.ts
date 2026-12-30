@@ -21,7 +21,7 @@ export function weaponPiece(style: string, kind: WeaponType, _slot: Slot): Piece
 
 /** Weapons only the wardrobe knows: what the classes carried before there were any others. */
 const OWN: Readonly<Record<string, { kind: WeaponType; piece: Piece }>> = {
-  tool_pick: { kind: 'axe', piece: TOOLS.tool_pick }, tool_hatchet: { kind: 'axe', piece: TOOLS.tool_hatchet }, tool_hook: { kind: 'dagger', piece: TOOLS.tool_hook }, tool_knife: { kind: 'dagger', piece: TOOLS.tool_knife }, tool_hammer: { kind: 'mace', piece: TOOLS.tool_hammer }, tool_awl: { kind: 'dagger', piece: TOOLS.tool_awl },
+  tool_pick: { kind: 'axe', piece: TOOLS.tool_pick }, tool_hatchet: { kind: 'axe', piece: TOOLS.tool_hatchet }, tool_hook: { kind: 'dagger', piece: TOOLS.tool_hook }, tool_knife: { kind: 'dagger', piece: TOOLS.tool_knife }, tool_hammer: { kind: 'mace', piece: TOOLS.tool_hammer }, tool_awl: { kind: 'dagger', piece: TOOLS.tool_awl }, tool_torch: { kind: 'mace', piece: TOOLS.tool_torch },
   sword_classic: { kind: 'sword', piece: classicSword }, shield_classic: { kind: 'shield', piece: classicShield }, staff_classic: { kind: 'staff', piece: classicStaff }, bow_classic: { kind: 'bow', piece: classicBow }, quiver_classic: { kind: 'quiver', piece: classicQuiver },
 };
 export const ownWeapon = (style: string): { kind: WeaponType; piece: Piece } | undefined => (Object.hasOwn(OWN, style) ? OWN[style] : undefined);

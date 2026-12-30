@@ -13,8 +13,10 @@ import type { EnvModeContext } from './env-mode.ts';
 import { placeCity } from './city-mode.ts';
 import { placeHold } from './hold-look.ts';
 import { placeFront, placeGate, placeYard } from './front-look.ts';
+import { placeJob } from './job-look.ts';
 import { placeLine } from './line-look.ts';
 import { placeSet } from './set-look.ts';
+import { placeVeins } from './veins-look.ts';
 import { PRACTICE_LAND, PRACTICE_SPOTS } from './practice-land.ts';
 import type { FinesseLevel } from '../render/env/continent/detail.ts';
 import { aroundUniforms } from '../render/materials/contact.ts';
@@ -28,7 +30,9 @@ import { simulate, spawnUnit } from './simulate.ts';
  * &hold=<kind>[,free|host[,strength]]: a hold of the Host's at &at or &x=&z=, and the view relative to it; see hold-look.ts
  * &node=n0,front,1: a node of the second world (with &world=frontline), and the view relative to its banner; see front-look.ts
  * &wargate=<place or number>,<stage 0..2>[,<drums left>]: a war gate of the second world, and the view relative to it (&right=0&ahead=26); its drums and guards stand there unless &men=0
+ * &job=<id>[&n=0][&done=<seconds>]: a cage, a tent to burn, somebody on the road, and the view relative to it; see job-look.ts
  * &set=<kind>:<right>:<ahead>[:<turned>][:<look>],…: models put down on the land for a look; see set-look.ts
+ * &veins=<metres>: what can be gathered round there; see veins-look.ts
  * &sheet=1: down in the cave that lies there.
  * `h` is metres over the ground, `t` the hour (0.5 noon). Asking for another view of the same page does not build anything twice.
  */
@@ -40,13 +44,13 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
   if (!AT_HOME) (await import('../render/frontline/standing.ts')).showStanding();
   // &stage=<n>[,most]: Wethercross as it would be at another stage (with &alone=1, or the worker shows the other one).
   if (q.has('stage')) { const [a, b = 7] = q.get('stage')!.split(',').map(Number) as [number, number?]; showStage(q.get('hub') ?? 'hollowdown:wethercross', a as 5, b as 7); }
-  let city = placeCity(q), shown = q.get('city'), hold = placeLine(q) ?? placeGate(q) ?? placeYard(q) ?? placeFront(q) ?? placeHold(q);
+  let city = placeCity(q), shown = q.get('city'), hold = placeJob(q) ?? placeLine(q) ?? placeGate(q) ?? placeYard(q) ?? placeFront(q) ?? placeHold(q);
   const hurry = (): number => 60, t0 = performance.now(), zone = { ...ZONES.continent, spawn: spot(q) };
   placeSet(q, zone.spawn);
   const env = await runSteps(practice || q.has('alone') ? continentSteps(zone, { land: theLand(), trees: (cx, cz) => cellGround(cx, cz).scatter }) : continentSteps(zone), hurry, () => {}), created = Math.round(performance.now() - t0);
   scene.add(env.object);
   const fog = new THREE.Fog(0, 1, 2), focus = new THREE.Vector3(), cast = new THREE.Group();
-  scene.fog = fog; scene.add(cast);
+  scene.fog = fog; scene.add(cast); placeVeins(q, scene, zone.spawn);
   let clock = 10;
 
   function spot(s: URLSearchParams): { x: number; z: number; yaw: number } {
@@ -59,7 +63,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
   }
   const look = async (s: URLSearchParams): Promise<object> => {
     if ((s.get('look') ?? '') in STYLES) setStyle(s.get('look') as Look);
-    hold = placeLine(s) ?? placeGate(s) ?? placeYard(s) ?? placeFront(s) ?? placeHold(s);
+    hold = placeJob(s) ?? placeLine(s) ?? placeGate(s) ?? placeYard(s) ?? placeFront(s) ?? placeHold(s);
     if (s.get('city') !== shown) { city = placeCity(s); shown = s.get('city'); }
     placeSet(s, spot(s));
     const num = (k: string, d: number) => Number(s.get(k) ?? d), { x, z, yaw } = spot(s), d = num('d', 7.5), h = num('h', 3.3), pitch = (num('pitch', -9) * Math.PI) / 180, sheet = num('sheet', 0), cave = sheet > 0 ? underlandOf('continent', contHeight)?.caveAt(onSheet(x, sheet), z) : null, high = (px: number, pz: number): number => (cave ? caveFloor(cave.sheet, px, pz) : Math.max(contHeight(px, pz), giants.giantFloor(px, pz))), y = high(x, z), dx = Math.sin(yaw), dz = Math.cos(yaw);
@@ -72,10 +76,10 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     camera.lookAt(cx + dx * Math.cos(pitch), camera.position.y + Math.sin(pitch), cz + dz * Math.cos(pitch));
     camera.updateProjectionMatrix(); camera.updateMatrixWorld(); smokeEye.copy(camera.position);
     cast.clear();
-    const put = (unit: string, px: number, pz: number, a: number, up = 0) => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); simulate(u, unit, 'idle', 0.3); u.object.position.set(px, high(px, pz) + up + (cave ? 0 : liftAt(px, pz)), pz); u.object.rotation.y = a; cast.add(u.object); };
+    const put = (unit: string, px: number, pz: number, a: number, up = 0, /** What it is busy with; or used up, so many seconds ago. */ o: { doing?: string; dead?: number } = {}) => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); /* What smokes wants to know where. */ u.object.position.set(px, high(px, pz), pz); simulate(u, unit, o.dead !== undefined ? 'death' : o.doing ? `do:${o.doing}` : 'idle', o.dead ?? 0.3); u.object.position.set(px, high(px, pz) + up + (cave ? 0 : liftAt(px, pz)), pz); u.object.rotation.y = a; cast.add(u.object); };
     const hero = s.get('hero') ?? (h > 8 ? '0' : 'warrior');
     if (hero !== '0') { put(hero, x, z, yaw); updateSeeThrough(camera, x, y, z, 1); } else updateSeeThrough(camera, x, y, z, 0);
-    if (hold && s.get('men') !== '0') for (const m of hold.men()) put(m.unit, m.x, m.z, m.yaw, (m as { up?: number }).up);
+    if (hold && s.get('men') !== '0') for (const m of hold.men()) put(m.unit, m.x, m.z, m.yaw, (m as { up?: number }).up, m as { doing?: string; dead?: number });
     for (const id of (s.get('fronts') ?? '').split(',').filter(Boolean)) { const f = siteById(id) ?? (isDungeon(id) ? doorPlace(id) : undefined); if (f) put(`door_${id}`, f.x, f.z, f.yaw); }
     for (const [q, far, up] of [['row', 'far', 0], ['row2', 'far2', 0]] as const) if (s.has(q)) { const l = s.get(q)!.split(','), gap = Number(s.get('gap') ?? 1.7) * (q === 'row2' ? Number(s.get('wide') ?? 1) : 1), d0 = Number(s.get(far) ?? 8) + up; l.forEach((u, i) => { const a = (i - (l.length - 1) / 2) * gap; put(u, x + dx * d0 + dz * a, z + dz * d0 - dx * a, yaw + Math.PI + 0.35); }); }
     const off = (s.get('off') ?? '8,16,25').split(',').map(Number);

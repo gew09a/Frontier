@@ -3,6 +3,17 @@
 - The models are a first idea; the art team's will take their place one kind at a time in `FRONT_KIT`.
 - Two ritual sites as open enemy areas (The Ritual Ground, The Fire Hill), without quests so far.
 
+# The Crossing: the Saltmouth Coast (2026-12-30)
+- **A new land under everything.** The first zone is a piece of the drawn continent now: 7 by 4.7 km between sea and mountains, one climate, farmland round the villages, real mountains as its border, four roads out with a shut stone gate each. All fourteen places, wild places, beasts, ore, wood, herbs, quests and the first evening stand on new spots; a test looks at every one of them (`server/test/frontSpots.test.ts`).
+- **Two kinds of fortification**: old ones of stone and iron on the paved road and round the town, quick ones of raw timber wherever this war has reached.
+- **Every text of the Crossing written plainly** (about 900 quests, all names, job titles, notices, war news). Whoever has nothing to ask says one sentence of his own.
+- **Landmarks that belong to a coast**: windmill, lighthouse, beacon tower, chapels, old trees, quarry crane instead of horns, bones and stone thrones.
+- **Behind the lines** one may go anywhere; nothing is locked, no order is required.
+- **24 quests of kinds there were not yet** (`shared/src/frontline/jobs`): free prisoners from cages, burn tents and stores, walk somebody home, hold a spot against waves, follow a trail. Most for one, some for two or three, three for five. None is required for anything.
+- **The map** (M): the Saltmouth Coast as one painted sheet with everything that happens on it, three steps of zoom, and one step out the whole continent with its zones; the small map in the same colours.
+- **The first evening flows again**: ore on slopes and flax in patches near the camp, more to fight on the way, less running for one lump of iron. Scripted: warrior 48 to 52 min, mage 40 to 42, ranger 36 to 40; a person rather twice that.
+- Checked: all 19 test jobs of the whole repository green; the real client at a dozen places without an error; both start screens. Nobody has played the new quests by hand yet.
+
 # The Crossing: plain words, and a continent on paper (2026-12-30, morning)
 - Names, job titles, first evening's quests and the seven grounds are written plainly (30 quests; the other 880 or so are still the old texts). Nobody has a phrase under his name any more; enemies show only their rank. `realm/jobs.ts` says who is what.
 - Our own unfinished wall sections 500 m from the portal are gone.

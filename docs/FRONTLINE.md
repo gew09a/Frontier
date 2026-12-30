@@ -1,6 +1,6 @@
 # The second world: The Crossing
 
-A war for a land, node by node. The design is the owner's (his page of 28 December); this page says how it is built. Working title of the mode "The Crossing", of its land "The Far Shore"; in the code it is `frontline`. There will be many lands. A land has an id (`shore`), a node is `<land>.<n>` for ever, and code never writes one down: it asks the plan.
+A war for a land, node by node. The design is the owner's (his page of 28 December); this page says how it is built. Working title of the mode "The Crossing", of its first land "The Saltmouth Coast" (in older notes "The Far Shore"); in the code it is `frontline`. There will be many lands. A land has an id (`shore`), a node is `<land>.<n>` for ever, and code never writes one down: it asks the plan.
 
 ## The frame, and why
 
@@ -52,6 +52,8 @@ They run by the code of the Aldermark (`server/src/world/vale/tales.ts`, `realm/
 
 What a newcomer is sent for has to be got to, and be quiet. `client/test/front-way.test.ts` walks from the portal to every trunk, vein and flax bed near it, to the rise and to the three who count, by the arrow of the page and with the feet of the game; `frontTales` looks that no node of the land lies under a wall. The arrow goes from one heap to the next by how near it is and how near to home (`HOMEWARD` in `vale/tales.ts`): by nearness alone he dug himself out to the Salt Teeth. Whoever moves a place, a line or a nest runs both.
 
+**What the first evening asks most of lies in heaps** (`HEAPS` in `scripts/frontline/lay-materials.ts`): seven to nine lumps of ore on each of three slopes (two along the edge above the shore, one below Lookout Hill), seven beds of flax in each of three corners of the meadows, 140 to 340 m from the portal, and ore never on flat ground (`HEAP.least`). The evening takes up to 67 of iron or 49 of flax from one person, a lump gives 2, and what he has taken is not there again until the evening is over; with twelve lumps spread round the camp, as it was until 30 December, a warrior ran up to 880 m for the next one. Whoever asks for more of something on these nine pages, or moves the portal, looks at that number first. Timber needs nothing of the kind: more than sixty trees that can be felled stand within 260 m (`server/test/frontTrees.test.ts`). To see it: `/preview.html?mode=continent&world=frontline&hero=0&x=-300&z=-800&yaw=-130&h=22&pitch=-18&veins=300`.
+
 Rules that hold for all of them, and are tested (`server/test/frontTales.test.ts` plays every one):
 - A scout lies before a node while it is theirs (`lookout`), on our side of the line and of the picket, and stands at its banner afterwards; settlers are there as long as it is ours. So whoever gives a quest is where the arrow says.
 - `open` says how the node has to stand for it to be told, `keep` for how long whoever has it keeps it. When the war ends that, or nobody is left to hear of it, it is paid in full and leaves the log.
@@ -65,7 +67,7 @@ Rules that hold for all of them, and are tested (`server/test/frontTales.test.ts
 
 **A new land** needs nothing: it has a lookout, a steward, six quests and a board at every node as soon as it is in the list of lands (a test plays one with an empty book). Whoever wants to write about it makes a folder like `larder/`, the smaller of the two, and puts its book into `WRITTEN` in `index.ts`. The step by which one comes into a land may be written out in its book (`own`, `go_0`), so that the road there is part of it.
 
-`tests/bots/frontEvening.ts` plays the first evening alone, each class, by the arrow (`TRACE=1`, `START=8` from that page on, `MOST=60` minutes). Whole evenings of 29 December, one run each, power by hand at the end 103 to 104: warrior 57 min and no death, mage 69 and 3, ranger 94 and none; a person reads, looks about and gets lost, so rather twice that.
+`tests/bots/frontEvening.ts` plays the first evening alone, each class, by the arrow (`TRACE=1`, `START=8` from that page on, `MOST=60` minutes, `SEED=2` only that one). Whole evenings of 30 December on the Saltmouth Coast, seeds 1 and 2, power by hand at the end 104 to 105: warrior 48 to 52 min and 2 deaths, mage 40 to 42 and none or 1, ranger 36 to 40 and none; first weapon 3 to 5 minutes after it was asked for, armor 7 to 11 (mage, ranger) and 13 to 14 (warrior). A person reads, looks about and gets lost, so rather twice that. Evenings measured before that day are too long by 25 minutes each time a tree was wanted: the bot knew only the trees within 130 m, the arrow those within 240, and then it stood still until one had grown again.
 
 `tests/bots/frontPages.ts` is older than the nine pages and still plays the old ones; it wants to be rewritten or thrown away. It plays the captain's orders, or the quests of any node of the shore, with real fights, and says how long it took.
 
@@ -333,25 +335,31 @@ A **land** has nodes, ways, wilds, a people, countries, and gates: ways whose ot
 - **A land is won** when its main place (ring 4) falls. Nobody leads those who still sit in it: they march nowhere, and half of them run in two hours. If the main place is lost again, so is the land.
 - Numbers: `tuning.ts` (`lands`, `column`). The rules one by one: `packages/server/test/frontRules.test.ts`; an assault with flesh on it: `frontAssault.test.ts`.
 - The server looks after what stands at a node only while somebody is within 330 m of it, and lays out the next land's nodes one by one before anybody gets there.
-- The map (M): from afar each land with its name and how much of it is ours, close by its places; whose ground is whose, and the front as a line (`client/src/ui/frontline/theatre.ts`). A land nobody has stood before shows its name and nothing else.
+- The map (M): the zone as one painted sheet, and one step back the continent it belongs to ("The map", below).
 
-## The Far Shore on the ground
+## The Saltmouth Coast on the ground
 
-Drawn anew on 29 December: five kilometres from the black strand to the cliffs behind the High Seat, 14.6 km2 of land south of the mountains, fourteen places, eleven countries. In the plan (`lands/`, made from `laid.ts`):
+The first zone of a continent that is drawn as a whole (docs/CONTINENT.md; `scripts/worldgen/continent/`). It is cut out of that map, not invented for itself: `scripts/worldgen/saltmouth.py` says where places, farms and ways out lie, `frontline.py` makes the ground, `frontroads.py` the roads, `frontout.py` writes `assets/frontline/land.{bin,json}` and `shared/src/frontline/laid.ts`. 7 by 4.7 km, 28.8 km2 of it land one can walk on; sea in the west, mountains north and east, low hills south.
+
+- **One theme.** Mild farmland between sea and mountains, the same light everywhere (`moods.ts`, `COAST`). Its countries (Shore, Farmland, Greenwood, River Marsh, Foothills) differ in ground and growth, never in climate.
+- **The border is mountain or sea.** Rock too steep to stand on all along it, measured, not a wall one cannot see: `python3 scripts/worldgen/frontline.py --all` says how much land can be reached on foot, and none of it lies outside.
+- **Four roads out** (`frontline/exits.ts`, `LAID_EXITS`): to the Western Cape, the Western Moors, the Eastwood Vale and the Southwest Cape. Each goes through the rock at a stone gate that is shut as long as the next zone is not built.
+- **Roads:** the old one is paved (Saltmouth, Eastgate, the way east), the others are tracks. Two of them that share a bridge share it whole, and where one meets another both are as high (`DONE`).
+- **Farms** round the villages (`FARMS`): fields, hedges, orchards.
+- **Landmarks** stand beside every place, from before the war (`mark` in `lands/shore.ts`): windmill, lighthouse, beacon tower, chapels, very old trees, a quarry crane.
 
 | | what |
 |---|---|
 | `NodeDef.ground` | level ground of a place as lobes, as much as its size wants (`size.ts`, `room`); `roomOf(n)` in `theatre.ts` says how far it reaches |
-| `LandDef.narrows` | where the border between two countries is open: `a`, `b` (just inside the rock), the road that goes through, the countries on both sides. 177 to 410 m, one on every road, and one more where only a river goes. The rest of every border is rock, cliff, river bank or sea |
+| `LandDef.narrows` | where the border between two countries is open. The Saltmouth Coast has none: its countries lie open to each other, and the line runs along whole borders |
 | `LandDef.pickets` | one beside nearly every road, a few on hills |
 | `wilds` | 12 dens, 10 mouths of caves (`cave`, `yaw` looks out of the rock), 6 ruins, 8 places for war gates (`rift`), 5 caches. Nearly all say in `lands/shore.ts` where they are; `server/test/frontSpots.test.ts` looks whether they lie dry, level, off the roads and lines, spread out, and where one gets on foot |
 | `taken.ts` | ground that belongs to somebody already (grounds of their own, wilds, doors, mouths of caves): patrols, thieves and beasts keep off it |
 | `CountryDef.power` | grows with the way from the portal |
 | `LAID_DOORS` | level ground before the doors of the halls |
 
-- **Nothing of theirs within 900 m of the portal by road.** The three narrows nearest to it (`stair`, `door`, `neck`) lie 450 to 550 m out.
-- **A few hard ways round are meant:** over a crest, or through the sea. `python3 scripts/worldgen/frontline_round.py` says which there are and how far from the nearest narrow. One that begins close by a narrow gets a block of rock (`TORS`).
-- **To change it:** move something in `farshore.py`, then as under "How to add a land", step 2. The same drawing gives the same land to the byte (the `hash` in `land.json`), so a refactoring of the generator can be checked. Everything hangs on everything: a place moved by ten metres moves the roads round it, and with them banner, yard and pickets there.
+- **To change it:** move something in `saltmouth.py`, then `cd scripts/worldgen; python3 frontline.py --pictures --all` (three and a half minutes). The same drawing gives the same land to the byte (the `hash` in `land.json`), so a refactoring of the generator can be checked. Everything hangs on everything: a place moved by ten metres moves the roads round it, and with them banner, yard and pickets there.
+
 ## The line, and whose ground it is
 
 `shared/src/frontline/line/`, `server/src/world/frontline/line/`. By rule for every land: nothing here names one.
@@ -489,3 +497,28 @@ Whoever commands a place, and every officer, is as tough as the group his place 
 ## Not there
 
 The tales, finds, towns, holds, waystones, traders and dungeons of the Aldermark. Its enemies, items and trades are there, as material.
+
+## The map
+
+M in the second world is a window of its own, `client/src/ui/atlas/`; the Aldermark keeps its old one (`ui/map/land/`). Zone and continent lie in the same metres, so one is a closer look at the other (`camera.ts`).
+
+| | where |
+|---|---|
+| The painted sheets: the zone, four pieces of it twice as fine, where colour may lie, the continent | `atlas/sheets/`, made by `scripts/worldgen/atlas/`. Fetched when somebody opens the map, the fine ones when he looks closely, the continent when he steps back; each under 400 KB |
+| Roads, rivers, the front, areas, borders of zones | drawn by `ink.ts`, sharp from near and from afar |
+| Places, ways out, quests, dungeons, enemy areas, caves, whoever is on the road | `signs.ts`, out of what the game knows; `from` says from which of three steps on a sign is there |
+| Houses, from near | `houses.ts`, from the layouts one walks through |
+| Names: each beside its sign, none over another, off the roads; without room it is left out | `labels.ts`, `marks.ts` |
+| The words: seas, ways out, a line on each zone | `words.ts` |
+| The ground of the small round map, in the same colours | `round.ts` (a worker paints it), `onRound.ts`: houses, and whose ground one stands on, as the colour of the rim |
+
+**Two things that are not the same:** the colour says who holds the ground, the line where the Vhar have dug in (`outside` in `line/whose.ts`). On the first day the three places next to the portal are theirs and lie before their line.
+
+**Only the land is painted ahead.** Whatever people have put on it is read from the data, so a place that is moved is right on the map at once. When the land itself has been made anew a test says so (`client/test/atlas.test.ts`, "show the land as it is"), and the sheet is painted again:
+
+```
+WORLD=frontline node --import tsx scripts/worldgen/atlas/ground.ts /tmp/atlas-ground
+python3 scripts/worldgen/atlas/zone.py /tmp/atlas-ground
+```
+
+`continent.py` paints the continent and needs what the scripts in `scripts/worldgen/continent/` leave in their folder. To look at it: `/ui-preview.html?world=frontline&scene=frontmap` with `&zoom=1`, `&me=1`, `&out=1`, `&over=<name>`, `&ours=1,2,9`; `scene=fronthud&x=440&z=-1640` for the round one.
