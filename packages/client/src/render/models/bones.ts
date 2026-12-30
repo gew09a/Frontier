@@ -41,7 +41,7 @@ export function modelRig(s: ArtSkeleton): ModelRig {
   const joint = (n: string): readonly [number, number, number] => { const i = index[n]!; return [rest[i * 3]!, rest[i * 3 + 1]!, rest[i * 3 + 2]!]; }, apart = (a: string, b: string): number => Math.hypot(...joint(a).map((v, k) => v - joint(b)[k]!));
   const [hx] = joint('legL'), [sx, sy, sz] = joint('armL');
   const spec: RigSpec = {
-    hipY: joint('hips')[1], hipW: Math.abs(hx), thigh: apart('legL', 'shinL'), shin: apart('shinL', 'footL'), ankle: joint('footL')[1], toe: 0.15, heel: 0.08,
+    hipY: joint('hips')[1], hipW: Math.abs(hx), thigh: apart('legL', 'shinL'), shin: apart('shinL', 'footL'), ankle: joint('footL')[1], toe: 0.2, heel: 0.085,
     spineY: joint('spine')[1], chestY: joint('chest')[1], neckY: joint('head')[1], neckZ: joint('head')[2], shoulderX: Math.abs(sx), shoulderY: sy, shoulderZ: sz, upperArm: apart('armL', 'foreL'), foreArm: apart('foreL', 'handL'),
   };
   // The game moves these itself: a cloak, a sash, long hair.

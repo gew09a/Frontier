@@ -17,11 +17,12 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { ART_VERSION, writeCorners, writeTrack, type ArtIndex, type Corners, type Level, type Piece, type Skin } from '../../packages/client/src/render/models/format.ts';
+import { ART_VERSION, readTrack, writeCorners, writeTrack, type ArtIndex, type Corners, type Level, type Piece, type Skin } from '../../packages/client/src/render/models/format.ts';
 import { clipsOf } from './clips.ts';
 import { farthest, jointsOf, moved, readMesh, readSkeleton, share, thinner, type Bones } from './meshes.ts';
 import { openGlb, type Glb } from './glb.ts';
 import { readManifest, type Entry } from './manifest.ts';
+import { groundSpeed } from './soles.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..'), args = process.argv.slice(2), said = args.indexOf('--out');
 const out = resolve(said >= 0 ? args.splice(said, 2)[1] ?? '' : join(root, 'packages', 'client', 'public', 'assets', 'art')), art = resolve(args[0] ?? process.env.ART_DIR ?? join(root, '..', 'frontier-art'));
@@ -101,6 +102,12 @@ for (const e of ready) {
 }
 for (const [name, b] of bundles) { const file = put(name, 'pack', gzipSync(Buffer.concat(b.parts), { level: 9 })); for (const p of b.pieces) p.file = file; }
 
+/** Whose soles are looked at to see how fast a clip really walks: the feet of people, all of a creature. */
+const soles = new Map<string, Corners[]>();
+for (const e of ready) if (e.kind === 'enemy' || (e.kind === 'body' && e.region === 'feet')) { const f = e.skeleton ?? 'human'; try { if (!soles.has(f)) soles.set(f, [readMesh(openGlb(join(art, e.files[0]!)), bonesOf(f), undefined, () => {})]); } catch { /* it has been said above */ } }
+/** What a clip says of its speed may be so far off before the ground is believed instead. */
+const OFF = 0.06;
+
 // Clips: all of one skeleton together.
 const moves = new Map<string, { parts: Uint8Array[]; at: number }>();
 for (const e of ready) {
@@ -108,7 +115,8 @@ for (const e of ready) {
   const skeleton = e.skeleton ?? 'human', b = bonesOf(skeleton), group = basename(e.files[0]!, '.glb'), front = /^(one_hand|two_hand|bow|staff|wand)$/.test(group) ? `${group}.` : ''; let to = moves.get(skeleton); if (!to) moves.set(skeleton, (to = { parts: [], at: 0 }));
   try {
     for (const f of e.files) for (const c of clipsOf(openGlb(join(art, f)), b, e, (s) => notes.push(`${e.id}: ${s}`))) {
-      const bytes = writeTrack(c.turns, c.moves); (index.clips[skeleton] ??= {})[front + c.name] = { ...c.clip, file: '', at: to.at }; to.parts.push(bytes); to.at += bytes.length;
+      const bytes = writeTrack(c.turns, c.moves), said = c.clip.speed, soled = said && soles.has(skeleton) ? groundSpeed({ family: b.family, bones: b.bones, roles: b.roles }, { ...c.clip, file: '', at: 0 }, readTrack(bytes.buffer as ArrayBuffer, bytes.byteOffset, c.clip), soles.get(skeleton)!) : 0;
+      if (said && soled > 0 && Math.abs(soled / said - 1) > OFF) { c.clip.speed = Number(soled.toFixed(2)); notes.push(`${e.id}: ${c.name} says ${said} m/s, but the feet that stand on the ground go ${soled.toFixed(2)} m/s; that is what the game uses`); } (index.clips[skeleton] ??= {})[front + c.name] = { ...c.clip, file: '', at: to.at }; to.parts.push(bytes); to.at += bytes.length;
     }
   } catch (err) { refused.push(`${e.id}: ${(err as Error).message}`); }
 }

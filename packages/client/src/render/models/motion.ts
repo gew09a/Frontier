@@ -48,10 +48,11 @@ export function blend(into: Stance, b: Stance, k: number, share: Float32Array | 
 const HIPS = 2;
 
 /** On top of `into`: what lies between `from` and `to`, `k` of it. For a jolt that goes through a body whatever it is doing. */
-export function add(into: Stance, from: Stance, to: Stance, k: number): void {
+export function add(into: Stance, from: Stance, to: Stance, k: number, share: Float32Array | null = null): void {
   if (k <= 0) return;
   const p = into.q, a = from.q, b = to.q;
   for (let o = 0; o < p.length; o += 4) {
+    if (share && share[o >> 2]! <= 0) continue;
     // The turn from one to the other, seen from the joint, and then a share of it.
     const ax = -a[o]!, ay = -a[o + 1]!, az = -a[o + 2]!, aw = a[o + 3]!, bx = b[o]!, by = b[o + 1]!, bz = b[o + 2]!, bw = b[o + 3]!;
     let x = aw * bx + ax * bw + ay * bz - az * by, y = aw * by - ax * bz + ay * bw + az * bx, z = aw * bz + ax * by - ay * bx + az * bw, w = aw * bw - ax * bx - ay * by - az * bz;
@@ -60,7 +61,7 @@ export function add(into: Stance, from: Stance, to: Stance, k: number): void {
     const px = p[o]!, py = p[o + 1]!, pz = p[o + 2]!, pw = p[o + 3]!;
     p[o] = pw * x + px * w + py * z - pz * y; p[o + 1] = pw * y - px * z + py * w + pz * x; p[o + 2] = pw * z + px * y - py * x + pz * w; p[o + 3] = pw * w - px * x - py * y - pz * z;
   }
-  for (let c = 0; c < 3; c++) into.t[c] = into.t[c]! + (to.t[c]! - from.t[c]!) * k;
+  if (!share) for (let c = 0; c < 3; c++) into.t[c] = into.t[c]! + (to.t[c]! - from.t[c]!) * k;
 }
 
 /** Onto the joints. */

@@ -7,7 +7,7 @@ import { B, type SkeletonInstance } from '../characters/rig.ts';
 import { newSecondary, updateSecondary, type SecondaryInput } from '../characters/secondary.ts';
 import { createBorrowed, type Borrowed } from './borrowed.ts';
 import type { Dressed } from './dress.ts';
-import { add, blend, copyStance, motionOf, newStance, wear, type Motion } from './motion.ts';
+import { add, blend, copyStance, motionOf, newStance, wear, type Motion, type Stance } from './motion.ts';
 import { art, trackOf } from './store.ts';
 
 /** What a family can do by itself, by the names of the delivery. */
@@ -30,10 +30,20 @@ const clamp = (x: number, a = 0, b = 1): number => Math.min(b, Math.max(a, x)), 
 const TOP = 0.55;
 /** A blow is never hurried more than so much; what does not fit of the wind-up is left out. */
 const RUSH = 2.2;
+/**
+ * A walk may be stretched so far, and hurried so far, before it has to become a run: two gaits half and half are no gait, their feet go through the
+ * ground. Metres a second at which one becomes the other, up and down again: whoever goes just as fast does not change his mind at every step.
+ */
+const STRETCH = 1.4, PEOPLE_RUN = [2.6, 2.2] as const, BEASTS_RUN = [2.7, 2.3] as const;
 /** Blows with a blade; everything else people do with their hands the game shows as it always did, until there are clips for it. */
 const BLADE: ReadonlySet<string> = new Set(['attack', 'attack2', 'cut', 'swing', 'slam']);
 const LEGS = ['legR', 'shinR', 'footR', 'legL', 'shinL', 'footL', 'skirtF', 'skirtB', 'skirtL', 'skirtR'], FORELEGS = ['armR', 'foreR', 'handR', 'armL', 'foreL', 'handL'];
 
+function meanOf(m: Motion, n: number): Stance {
+  const out = newStance(n), one = newStance(n), N = 24; m.at(0, out);
+  for (let k = 1; k < N; k++) { m.at((k / N) * m.secs, one); blend(out, one, 1 / (k + 1)); }
+  return out;
+}
 const yawed = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
 
 /**
@@ -46,13 +56,15 @@ export function createModelAnimator(d: Dressed, m: Moves, inst: SkeletonInstance
   const legs = new Float32Array(n), whole = new Float32Array(n).fill(1); for (const name of people ? LEGS : [...LEGS, ...FORELEGS]) { const i = rig.index[name]; if (i !== undefined) legs[i] = 1; }
   const share = new Float32Array(n);
   const none = newPose(), sec = rig.extras.length ? newSecondary(rig, seed) : null, secIn: SecondaryInput = { dt: 0, fwd: 0, side: 0, vy: 0, yaw: 0, dead: 0, cast: 0, used: null };
-  let time = ((seed % 97) / 97) * m.idle.secs, phase = (seed % 13) / 13, going = 0, twist = 0, steps = 0;
+  let time = ((seed % 97) / 97) * m.idle.secs, phase = (seed % 13) / 13, going = 0, running = false, twist = 0, steps = 0;
   let fade = 1, fadeS = 0.1, pending = false, fresh = true;
   let action: Motion | null = null, actionT = 0, contactIn = -1, blowNo = 0, lent = false, lentS = 0;
   let castKind: string | null = null, castP = 0, castLevel = 0, castLent = false;
   let hitT = 9, hitK = 1, dead = false, deadT = 0, deadLevel = 0, stunned = false, hurry = 1, busy = false, burden = false, riding = false;
   const turn = (secs: number): void => { if (!fresh) { pending = true; fadeS = secs; } };
   if (m.hit) m.hit.at(0, start);
+  // How the legs are on average while it walks: a longer step swings further to both sides of that.
+  const middle = m.walk ? meanOf(m.walk, n) : null;
   /** Is there a clip of theirs for it? */
   const own = (a: string): boolean => m.attack.length > 0 && (!people || BLADE.has(a));
 
@@ -96,15 +108,17 @@ export function createModelAnimator(d: Dressed, m: Moves, inst: SkeletonInstance
         const moving = !g.swim && !riding ? smooth(0, 0.35, speed) : 0; going += (moving - going) * (1 - Math.exp(-dt * 14)); if (going < 0.002) going = 0;
         m.idle.at(time, base);
         // Without a walk of their own people borrow one below a run.
-        const w = m.walk ? smooth(m.walk.speed * 1.35, m.run.speed * 0.72, speed) : 1, alone = m.walk === null && borrowed !== null ? 1 - smooth(2.0, 2.8, speed) : 0;
+        const [up, down] = people ? PEOPLE_RUN : BEASTS_RUN, fast = running ? speed > down : speed > up; if (fast !== running) { running = fast; if (going > 0.3) turn(0.22); }
+        const alone = m.walk === null && borrowed !== null && !running ? 1 : 0;
         if (going > 0) {
-          const back = Math.abs(g.moveAngle) > 1.75 ? -1 : 1, stride = (m.walk ? m.walk.speed * m.walk.secs * (1 - w) + m.run.speed * m.run.secs * w : m.run.speed * m.run.secs) * hurry, was = phase, feet = people || w > 0.5 ? 2 : 4;
+          const back = Math.abs(g.moveAngle) > 1.75 ? -1 : 1, gait = m.walk && !running ? m.walk : m.run, long = gait === m.walk ? clamp(0.6 + (0.4 * speed) / Math.max(0.1, gait.speed), 1, STRETCH) : 1, stride = gait.speed * gait.secs * long * hurry, was = phase, feet = people || running ? 2 : 4;
           phase += (back * speed * dt) / Math.max(0.1, stride); if (alone < 0.5 && Math.floor(phase * feet) !== Math.floor(was * feet)) steps++;
-          if (m.walk && w < 1) { m.walk.at(phase * m.walk.secs, other); if (w > 0) { m.run.at(phase * m.run.secs, third); blend(other, third, w); } } else m.run.at(phase * m.run.secs, other);
+          gait.at(phase * gait.secs, other);
+          if (long > 1.01 && middle) { gait.at(phase * gait.secs, third); add(other, middle, third, long - 1, legs); }
           blend(base, other, going);
-          let a = g.moveAngle; if (back < 0) a -= Math.sign(a) * Math.PI; twist += (clamp(a, -1.1, 1.1) * going - twist) * (1 - Math.exp(-dt * 12));
+          let a = g.moveAngle; if (back < 0) a -= Math.sign(a) * Math.PI; twist += (clamp(a, -1.35, 1.35) * going - twist) * (1 - Math.exp(-dt * 12));
         } else twist *= Math.exp(-dt * 12);
-        if (Math.abs(twist) > 0.01) sidle(base.q, twist);
+        if (people && Math.abs(twist) > 0.01) sidle(base.q, twist);
         from2 = borrowed ? Math.max(stunned || busy || riding || burden || !g.grounded || (g.swim ?? 0) > 0 ? 1 : 0, alone * going) : 0;
         const lend = lent || castLent;
         if (borrowed && (from2 > 0 || lend || borrowed.on)) {
@@ -127,7 +141,7 @@ export function createModelAnimator(d: Dressed, m: Moves, inst: SkeletonInstance
       if (pending) { copyStance(last, from); fade = 0; pending = false; }
       if (fade < 1) { fade = Math.min(1, fade + dt / fadeS); const k = smooth(0, 1, fade); copyStance(base, other); copyStance(from, base); blend(base, other, k); }
       copyStance(base, last); fresh = false;
-      wear(base, inst.bones, rig.rest, B.hips); borrowed?.root(inst.root, from2 * (dead ? 0 : 1));
+      wear(base, inst.bones, rig.rest, B.hips); if (borrowed) borrowed.root(inst.root, from2 * (dead ? 0 : 1)); else inst.root.quaternion.setFromAxisAngle(UP, twist);
       if (sec) { secIn.dt = dt; secIn.fwd = speed * Math.cos(g.moveAngle); secIn.side = speed * Math.sin(g.moveAngle) * going; secIn.vy = g.vy; secIn.yaw = g.yaw; secIn.dead = deadLevel; secIn.cast = castLevel; updateSecondary(rig, inst, sec, none, secIn); }
     },
   };
