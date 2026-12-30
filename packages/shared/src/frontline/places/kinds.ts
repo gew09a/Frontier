@@ -27,7 +27,7 @@ export const PLACES: Readonly<Record<PlaceKind, PlaceDef>> = {
       barracks: { pieces: [['vhar_hall', 0, -0.6]], hurt: 'burnt_house' }, workshop: { pieces: [['free_shelter', -1.6, -0.6, 0.1, 1.2], ['vhar_hide', 2.4, -1.4, 0.2], ['chop_block', 1.8, 1.2]], hurt: 'rubble' },
       palisade: { pieces: [['haystack', -3.2, 0.2], ['haystack', -0.4, -0.6, 1], ['hand_cart', 2.6, 0.4, 1.2]], hurt: null }, shrine: { pieces: BONES, hurt: 'bone_pile' }, board: { pieces: BELL, hurt: null },
     },
-    wall: { kind: 'spike_wall', gate: 'spike_gate', share: [0, 0.12, 0.5, 1], gates: 2, tower: 'host_tower', towers: [0, 0, 2, 3] },
+    wall: { kind: 'field_palisade', gate: 'field_gate', share: [0, 0.12, 0.5, 1], gates: 2, tower: 'field_lookout', towers: [0, 0, 2, 3] },
     lots: [0, 0, 2, 3], corners: 2, fields: 2, folk: 6, dogs: 2, children: 3,
   },
   works: {
@@ -37,7 +37,7 @@ export const PLACES: Readonly<Record<PlaceKind, PlaceDef>> = {
       barracks: { pieces: [['vhar_hall', 0, -0.6]], hurt: 'burnt_house' }, workshop: { pieces: [['vhar_furnace', 0, 0]], hurt: 'burnt_house' },
       palisade: { pieces: [['ore_cart', -4, 0, 0.6], ['cut_stones', 0, -0.4], ['ore_cart', 3.6, 0.4, -0.5]], hurt: null }, shrine: { pieces: BONES, hurt: 'bone_pile' }, board: { pieces: BELL, hurt: null },
     },
-    wall: { kind: 'spike_wall', gate: 'spike_gate', share: [0.25, 0.4, 0.8, 1], gates: 0, tower: 'host_tower', towers: [1, 1, 2, 4] },
+    wall: { kind: 'field_palisade', gate: 'field_gate', share: [0.25, 0.4, 0.8, 1], gates: 0, tower: 'field_lookout', towers: [1, 1, 2, 4] },
     lots: [0, 1, 2, 3], corners: 4, fields: 0, folk: 4, dogs: 1, children: 0,
   },
   post: {
@@ -45,9 +45,9 @@ export const PLACES: Readonly<Record<PlaceKind, PlaceDef>> = {
     seat: { kind: 'war_tent', s: 1.6, hurt: 'host_tent_burnt' },
     plots: {
       barracks: { pieces: [['vhar_hall', 0, -0.6]], hurt: 'burnt_house' }, workshop: { pieces: [['free_shelter', -1.6, -0.6, 0.1, 1.2], ['weapon_rack', 2.2, -1.2], ['weapon_rack', 2.4, 0.8, 0.3]], hurt: 'rubble' },
-      palisade: { pieces: [['host_tower', 0, 0]], hurt: 'host_tower_burnt' }, shrine: { pieces: BONES, hurt: 'bone_pile' }, board: { pieces: BELL, hurt: null },
+      palisade: { pieces: [['field_lookout', 0, 0]], hurt: 'host_tower_burnt' }, shrine: { pieces: BONES, hurt: 'bone_pile' }, board: { pieces: BELL, hurt: null },
     },
-    wall: { kind: 'spike_wall', gate: 'spike_gate', share: [0.4, 0.55, 0.9, 1], gates: 0, tower: 'host_tower', towers: [1, 2, 3, 4] },
+    wall: { kind: 'field_palisade', gate: 'field_gate', share: [0.4, 0.55, 0.9, 1], gates: 0, tower: 'field_lookout', towers: [1, 2, 3, 4] },
     lots: [1, 1, 2, 3], corners: 1, fields: 0, folk: 2, dogs: 2, children: 0,
   },
   town: {
@@ -57,7 +57,7 @@ export const PLACES: Readonly<Record<PlaceKind, PlaceDef>> = {
       barracks: { pieces: [['vhar_hall', 0, -0.6]], hurt: 'burnt_barn' }, workshop: { pieces: [['vhar_furnace', 0, 0]], hurt: 'burnt_house' },
       palisade: { pieces: [['host_dump', -3.6, 0], ['host_rack', 0.4, 0.2], ['host_dump', 4, 0, 0.3]], hurt: 'rubble' }, shrine: { pieces: BONES, hurt: 'bone_pile' }, board: { pieces: BELL, hurt: null },
     },
-    wall: { kind: 'vhar_wall', gate: 'vhar_gate', share: [1, 1, 1, 1], gates: 0, tower: 'vhar_tower', towers: [16, 16, 16, 16], stays: true },
+    wall: { kind: 'old_wall', gate: 'old_gate', share: [1, 1, 1, 1], gates: 0, tower: 'old_tower', towers: [16, 16, 16, 16], stays: true },
     lots: [1, 2, 3, 4], corners: 2, fields: 2, folk: 8, dogs: 2, children: 4,
   },
   warcamp: {
@@ -65,9 +65,9 @@ export const PLACES: Readonly<Record<PlaceKind, PlaceDef>> = {
     seat: { kind: 'host_pavilion', hurt: 'host_tent_burnt' },
     plots: {
       barracks: { pieces: [['war_tent', -3, -0.6], ['war_tent', 1.6, -0.8, 0.2], ['host_rack', 4.6, 1.6]], hurt: 'host_tent_burnt' }, workshop: { pieces: [['host_forge', 0, 0]], hurt: 'burnt_house' },
-      palisade: { pieces: [['host_tower', 0, 0]], hurt: 'host_tower_burnt' }, shrine: { pieces: BONES, hurt: 'bone_pile' }, board: { pieces: [['host_board', 0, -0.4], ['ember_brazier', 1.9, 0.2]], hurt: null },
+      palisade: { pieces: [['field_lookout', 0, 0]], hurt: 'host_tower_burnt' }, shrine: { pieces: BONES, hurt: 'bone_pile' }, board: { pieces: [['host_board', 0, -0.4], ['ember_brazier', 1.9, 0.2]], hurt: null },
     },
-    wall: { kind: 'spike_wall', gate: 'spike_gate', share: [0.7, 0.8, 1, 1], gates: 0, tower: 'host_tower', towers: [2, 2, 4, 4] },
+    wall: { kind: 'field_palisade', gate: 'field_gate', share: [0.7, 0.8, 1, 1], gates: 0, tower: 'field_lookout', towers: [2, 2, 4, 4] },
     lots: [3, 3, 4, 5], corners: 0, fields: 0, folk: 0, dogs: 2, children: 0,
   },
 };

@@ -19,7 +19,7 @@ export interface LandSaid extends Omit<LandDef, 'nodes' | 'ways' | 'gates' | 'wi
 export function land(s: LandSaid, seedOf: (n: number) => string = (n) => nodeId(s.id, n)): LandDef {
   const places: readonly (keyof typeof LAID)[] = LAID_LANDS[s.id as keyof typeof LAID_LANDS], mine = (id: LandId, w: LaidWay): boolean => NODE_OF.get(w.a)!.startsWith(`${id}.`), home = (w: LaidWay): boolean => NODE_OF.get(w.b)!.startsWith(`${s.id}.`);
   if (places?.length !== s.nodes.length) throw new Error(`${s.id}: ${s.nodes.length} nodes in its list, ${places?.length ?? 0} on the map`);
-  const way = (w: LaidWay): WayDef => ({ a: NODE_OF.get(w.a)!, b: NODE_OF.get(w.b)!, points: w.points }), out = LAID_WAYS.filter((w) => mine(s.id, w));
+  const way = (w: LaidWay): WayDef => ({ a: NODE_OF.get(w.a)!, b: NODE_OF.get(w.b)!, points: w.points, ...(w.paved ? { paved: true } : {}) }), out = LAID_WAYS.filter((w) => mine(s.id, w));
   const open = LAID_NARROWS.filter((q) => s.countries.some((c) => c.id === q.between[0]));
   const posts = LAID_PICKETS.filter((p) => NODE_OF.get(p.near)!.startsWith(`${s.id}.`));
   return {

@@ -38,8 +38,8 @@ export const QUARTERS: Readonly<Record<PlaceKind, { readonly themes: readonly Th
   post: { themes: ['drill', 'stores', 'kraal'], homes: 3, middle: 3, officers: 1, fields: 0 },
   works: { themes: ['craft', 'kin', 'craft', 'stores'], homes: 8, middle: 6, officers: 2, fields: 0, between: 'vhar_fence' },
   village: { themes: ['kraal', 'kin', 'craft', 'kin'], homes: 6, middle: 3, officers: 2, fields: 16, between: 'barricade', core: { R: 80, square: 0.27, rows: 0.7, lords: 25, hub: 'market', seat: 'chief', most: 80, gap: [0.2, 1.1] } },
-  warcamp: { themes: ['tents', 'tents', 'stores', 'kraal'], homes: 4, middle: 3, officers: 3, fields: 0, inner: 'spike_wall', core: { R: 82, square: 0.3, rows: 0.92, lords: 28, hub: 'drill', seat: 'chief', most: 110, gap: [0.3, 1.6] } },
-  town: { themes: ['stores', 'kraal', 'craft', 'kin'], homes: 9, middle: 4, officers: 3, fields: 5, inner: 'vhar_wall', between: 'spike_wall', core: { R: 84, square: 0.32, rows: 0.97, lords: 35, hub: 'market', seat: 'lords', most: 175, gap: [0.1, 0.4] } },
+  warcamp: { themes: ['tents', 'tents', 'stores', 'kraal'], homes: 4, middle: 3, officers: 3, fields: 0, inner: 'field_palisade', core: { R: 82, square: 0.3, rows: 0.92, lords: 28, hub: 'drill', seat: 'chief', most: 110, gap: [0.3, 1.6] } },
+  town: { themes: ['stores', 'kraal', 'craft', 'kin'], homes: 9, middle: 4, officers: 3, fields: 5, inner: 'old_wall', between: 'field_palisade', core: { R: 84, square: 0.32, rows: 0.97, lords: 35, hub: 'market', seat: 'lords', most: 175, gap: [0.1, 0.4] } },
 };
 export interface Lobe { readonly x: number; readonly z: number; readonly r: number; readonly theme: ThemeId; readonly last: boolean; /** Of a place with streets: the stage it belongs to. */ readonly stage: 0 | 1 | 2 }
 const made = new WeakMap<NodeDef, readonly Lobe[]>();
