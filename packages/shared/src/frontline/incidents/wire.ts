@@ -12,6 +12,6 @@ export const wireTroubles = (q: Troubles): WireTrouble[] => q.list.map((t) => ({
 /** On the board over it, for whoever stands there. */
 export function troubleBoard(t: WireTrouble): { name: string; line: string; bar: number } {
   const s = stageNow(t), done = t.of - t.left, all = t.of + (s.keeper ? 1 : 0);
-  return { name: s.name, line: t.keeper === 'out' && t.left === 0 ? 'Whoever has come out has to go down' : `${s.todo}${t.of > 1 ? `: ${t.left} of ${t.of} left` : ''}${s.friends ? '. Better not alone' : ''}`, bar: (done + (t.keeper === 'dead' ? 1 : 0)) / all };
+  return { name: s.name, line: t.keeper === 'out' && t.left === 0 ? 'Kill the leader' : `${s.todo}${t.of > 1 ? `: ${t.left} of ${t.of} left` : ''}${s.friends ? '. You will need a group' : ''}`, bar: (done + (t.keeper === 'dead' ? 1 : 0)) / all };
 }
 export const troubleSpot = (plan: FrontPlan, t: Pick<Trouble, 'place'>): { x: number; z: number; r: number } => plan.wilds.find((w) => w.id === t.place) ?? { x: 0, z: 0, r: 0 };

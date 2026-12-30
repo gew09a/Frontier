@@ -59,7 +59,7 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
     page: 6, name: 'Scout the Coast', giver: 'front:scout', after: ['lamp'], open: ALWAYS, deeds: 60, goods: { potion: 2, stew: 2 },
     text: 'We need to know where the Vhar are. There is a bare hill to the south along the coast with a clear view inland.\n\nClimb it and look for their camps.',
     wait: 'Follow the coast south and climb the hill.',
-    done: 'Three camps: one on the cliffs to the north, one in the grassland to the east, and one at the salt pans in the south. The captain needs to hear this.',
+    done: 'There are three camps: Northwatch on the cliffs to the north, Greenfield in the farmland to the east, and Saltmouth on the coast to the south. The captain needs to hear this.',
     goals: [{ t: 'explore', area: place(THRESHOLD, HILL), r: 14, label: 'Climb the hill south of the camp' }],
   }),
   quest(THRESHOLD, 'bed', {

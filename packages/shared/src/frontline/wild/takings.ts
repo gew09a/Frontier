@@ -7,9 +7,9 @@ import type { Good } from '../types.ts';
  */
 export interface FieldGood { readonly id: string; readonly name: string; readonly desc: string; readonly kind: 'food' | 'junk'; /** Of one's health, out of a fight. */ readonly eat?: number; /** In the stores of a place: so many of them make one of this. */ readonly store?: { readonly good: Good; readonly pieces: number } }
 export const FIELD_GOODS: readonly FieldGood[] = [
-  { id: 'game_meat', name: 'Game Meat', desc: 'Raw. Restores 20% of your health over 10 sec, and nobody will watch you eat it. A fire makes something better of it, and so do the stores of any place of ours.', kind: 'food', eat: 0.2, store: { good: 'grain', pieces: 3 } },
-  { id: 'camp_roast', name: 'Camp Roast', desc: 'Off your own fire. Restores all of your health over 10 sec. Only out of combat.', kind: 'food', eat: 1 },
-  { id: 'beast_bone', name: 'Good Bone', desc: 'Long, sound, and nobody is using it. The stores of a place of ours make hooks, needles and horns of it.', kind: 'junk', store: { good: 'horn', pieces: 3 } },
+  { id: 'game_meat', name: 'Game Meat', desc: 'Raw. Restores 20% of your health over 10 sec. Can be cooked at a campfire or handed in at the stores of any friendly settlement.', kind: 'food', eat: 0.2, store: { good: 'grain', pieces: 3 } },
+  { id: 'camp_roast', name: 'Roast Meat', desc: 'Restores all of your health over 10 sec. Can\'t be used in combat.', kind: 'food', eat: 1 },
+  { id: 'beast_bone', name: 'Animal Bone', desc: 'Can be handed in at the stores of any friendly settlement.', kind: 'junk', store: { good: 'horn', pieces: 3 } },
 ];
 /** One of a good of a place, and what it takes for it, for whatever is no material to make gear of. */
 export const fieldStore = (id: string): { good: Good; pieces: number } | null => FIELD_GOODS.find((g) => g.id === id)?.store ?? null;
