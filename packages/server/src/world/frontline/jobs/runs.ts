@@ -16,7 +16,7 @@ import { askAgain, credit, entityOf, givePart, metresTo, refuse, tell, wants, ty
  */
 const RUN = {
   /** Metres: whoever is this near joins, and counts as being there; so long nobody may be. */ joinM: 34, thereM: 42, aloneMs: 15_000,
-  /** Before the first lot, between two of them, longer when everybody is badly hurt, and the longest a lot waits for the one before it. */ firstMs: 3500, breathMs: 4500, restMs: 16_000, lotMs: 45_000, hurt: 0.55,
+  /** Before the first lot, between two of them, longer when everybody is badly hurt, and the longest a lot waits for the one before it. */ firstMs: 3500, breathMs: 4500, restMs: 22_000, lotMs: 45_000, hurt: 0.65,
   /** They come out of the country so far off. */ outM: 25,
   /** A lamp nobody stands by: one of them has it out in so many seconds. */ gnawS: 22, gnawM: 5,
   /** Metres a second on the road; he waits when nobody is nearer than this. */ pace: 2.8, heelM: 20,
