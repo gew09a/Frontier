@@ -54,10 +54,7 @@ vec4 painted() {
   float own = 0.0;
   if ( first.w > 0.5 ) { vec4 hue = kept( vPage.z, 1 ); if ( hue.w > 0.5 ) dye.rgb = hue.rgb * max( dye.r, max( dye.g, dye.b ) ); own = smoothstep( 0.10, 0.45, max( dye.r, max( dye.g, dye.b ) ) ); c = mix( c, dye.rgb, own ); }
   else {
-    vec4 second = kept( vPage.y, 1 );
-    // What is coloured already under a colour somebody has picked: only how light it is counts then, and what is hardly coloured (a badge, a hem) stays pale.
-    if ( second.w > 0.5 ) { float hi = max( c.r, max( c.g, c.b ) ), full = hi > 0.0 ? 1.0 - min( c.r, min( c.g, c.b ) ) / hi : 0.0, k = smoothstep( 0.30, 0.55, full ); c = mix( c, vec3( hi * 1.45 ), dye.r * k ); first.rgb = mix( mix( first.rgb, vec3( dot( first.rgb, vec3( 0.3333 ) ) ) + 0.55, 0.8 ), first.rgb, k ); }
-    c *= mix( vec3( 1.0 ), first.rgb, dye.r ) * mix( vec3( 1.0 ), second.rgb, dye.g ) * mix( vec3( 1.0 ), kept( vPage.y, 2 ).rgb, dye.b ) * mix( vec3( 1.0 ), kept( vPage.y, 3 ).rgb, dye.a );
+    c *= mix( vec3( 1.0 ), first.rgb, dye.r ) * mix( vec3( 1.0 ), kept( vPage.y, 1 ).rgb, dye.g ) * mix( vec3( 1.0 ), kept( vPage.y, 2 ).rgb, dye.b ) * mix( vec3( 1.0 ), kept( vPage.y, 3 ).rgb, dye.a );
   }
   // A tint moves the hue and leaves every plane as light as it was against the next (characters/tint.ts does the same to our own). More than all of it, and it is bleached besides: 2.5 is two and a half times as light. Less than nothing, and all of it is tinted and darker: -0.4 leaves less than half of the light.
   if ( whole.w != 0.0 ) {

@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 import { createMeshBuilder, finely, mirrorX, xf, type Paint, type Poly, type V3, type WeightFn, type Weights } from '../materials/geo/index.ts';
 import type { ClassId } from '@frontier/shared';
+import type { CharacterDesc } from '../../contracts.ts';
 import type { AnimSet, Animator } from './animator.ts';
 import { B, createRig, type BoneName, type Rig, type RigSpec, type SkeletonInstance } from './rig.ts';
 
@@ -39,6 +40,10 @@ export interface CharacterDefinition {
 
 /** A body that came ready made, with its own bones, clips and pictures. */
 export interface ModelBody {
+  /** Whoever changes his clothes: asks for what he is drawn from in these things, on the same skeleton. The answer is asked until it says so; null: not here yet. Left out: he never does. */
+  readonly other?: (looks: CharacterDesc['gear'], tool: string | null, pack: boolean) => (() => ModelBody | null) | null;
+  /** He has these in his hands now: said to the one that moves him. */
+  settle?(a: Animator): void;
   readonly rig: Rig;
   /** From near to far, and how the numbers behind the bones are filled that say whose colours these are. */
   readonly levels: readonly THREE.BufferGeometry[]; readonly palette: Float32Array;

@@ -7,7 +7,7 @@ import { PLAIN } from '../graphics.ts';
 import { outlineMaterial, SCHOOL_GLOW, tone, toonCharacterMaterial, viewFocus } from '../materials/index.ts';
 import { createAnimator } from './animator.ts';
 import type { RideMotion } from './clips/ride.ts';
-import { buildBody, type BuiltBody, type CharacterDefinition } from './body.ts';
+import { buildBody, type BuiltBody, type CharacterDefinition, type ModelBody } from './body.ts';
 import { CLASSIC, cancel, giveBack, order, rigOf, warmClassic, work, type Clothes, type Fitting } from './outfits/dress.ts';
 import type { Looks } from './outfits/types.ts';
 import type { Member, Ranks } from './ranks.ts';
@@ -82,6 +82,8 @@ const AFFIX_RIM: Readonly<Record<MobAffix, string>> = { swift: '#b4fff2', burnin
 const FINE_M = PLAIN ? 9 : 24;
 /** Every body with a line round it is drawn twice. A very weak machine draws it round whoever can be fought and is near, and round whoever is meant (setHighlight). */
 const PLAIN_INK_M = 18;
+/** Colours of so many things at once: a body, its hair, nine garments, two weapons, a crate, and some to spare. */
+const COATS = 32;
 /** Before the first clothes are ready there is nothing to draw. */
 const NOBODY = new THREE.BufferGeometry();
 /** Burning Death goes off this long after the body falls; see the ability's castMs. */
@@ -90,7 +92,8 @@ const FUSE_S = 1.4;
 /** `tint` as in EnemyDef: a colour and how much of it, 0..1. For bodies; clothes have palettes of their own. */
 /** `ranks`: he stands among all who look like him and is drawn with them (ranks.ts), as long as he is like them. */
 export function createCharacterView(def: CharacterDefinition, desc: CharacterDesc, tint?: readonly [hex: string, k: number], ranks: Ranks | null = null): FrontierCharacter {
-  const made = def.model ?? null, letGo = made?.hold(), body = def.wears || made ? null : bodyFor(def), rig = made?.rig ?? body?.rig ?? rigOf(def.wears!), inst = instantiateRig(rig, made?.palette), paint = body && desc.kind === 'enemy' ? aired(body.geometry) : body?.geometry, geometry = made ? made.levels[0]! : !paint ? NOBODY : tint ? tinted(paint, tint[0], tint[1]) : paint;
+  let made = def.model ?? null, letGo = made?.hold();
+  const body = def.wears || made ? null : bodyFor(def), rig = made?.rig ?? body?.rig ?? rigOf(def.wears!), inst = instantiateRig(rig, made?.palette, made?.other ? COATS : 0), paint = body && desc.kind === 'enemy' ? aired(body.geometry) : body?.geometry, geometry = made ? made.levels[0]! : !paint ? NOBODY : tint ? tinted(paint, tint[0], tint[1]) : paint;
   const seed = (desc.seed ^ hashString(desc.def)) >>> 0;
   // A few percent of size variation keeps a pack from looking stamped out.
   const jitter = desc.kind === 'player' || desc.scale > 1.3 ? 1 : 0.97 + (seed % 61) / 1000;
@@ -107,8 +110,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
 
   const mesh = new THREE.SkinnedMesh(geometry, made?.paints.one.paint ?? toonCharacterMaterial());
   const ink = new THREE.SkinnedMesh(geometry, made?.paints.one.ink ?? outlineMaterial());
-  const bounds = new THREE.Sphere(new THREE.Vector3(0, def.height * 0.55, 0), Math.max(def.height * 1.5, (def.reach ?? 0) * 1.6));
-  const lines = rig.names.length + (made?.palette.length ?? 0) / 16;
+  const lines = rig.names.length + (made?.palette.length ?? 0) / 16, bounds = new THREE.Sphere(new THREE.Vector3(0, def.height * 0.55, 0), Math.max(def.height * 1.5, (def.reach ?? 0) * 1.6));
   let member: Member | null = ranks && (body || made) ? ranks.enlist(geometry, lines, { at: object, scale, bones: inst.skeleton, numbers: (inst.skeleton.boneMatrices as Float32Array).subarray(0, lines * 16), middle: bounds.center.y * scale, reach: bounds.radius * scale }, made) : null;
   /** Out of the ranks: from now on he has a mesh of his own. */
   const alone = (): void => { if (!member) return; member.leave(); member = null; object.add(model); model.add(mesh, ink); inst.skeleton.dirty = true; };
@@ -135,7 +137,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   const lights = ['glowR', 'glowL', 'glowS'].flatMap((n) => { const i = rig.index[n]; return i === undefined ? [] : [inst.bones[i]!]; });
   const glowing = (names: readonly string[] | undefined) => { for (const l of lights) l.scale.setScalar(0.0001); return (names ?? ['glowR', 'glowL']).map((n) => inst.bones[rig.index[n]!]!); };
   let glows = glowing(def.glows);
-  const carry = rig.index.carry === undefined ? null : inst.bones[rig.index.carry]!;
+  const carry = made || rig.index.carry === undefined ? null : inst.bones[rig.index.carry]!;
   let carryOn = false, carryT = 0;
 
   /** Whoever has just become simpler does not become fine again for half a step back. */
@@ -150,7 +152,13 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     anim.restyle(c.anims, c.used);
     if (old) giveBack(old);
   };
+  /** Of a modelled one: what he has ordered, until it is here. */
+  let ordered: (() => ModelBody | null) | null = null;
+  const wearOther = (next: ModelBody): void => {
+    const back = next.hold(); letGo?.(); letGo = back; made = next; inst.recolour(next.palette); mesh.geometry = ink.geometry = next.levels[0]!; next.settle?.(anim); inst.skeleton.dirty = true;
+  };
   const tailor = (now: boolean): void => {
+    if (made?.other) { ordered = made.other(looks, tool, packed); const next = ordered?.() ?? null; if (next) { wearOther(next); ordered = null; } return; }
     if (!def.wears) return;
     cancel(fitting);
     // With a tool in the right hand the left one is empty: nobody breaks rock with a shield on.
@@ -233,12 +241,13 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     setCarrying(on) {
       carryOn = on; anim.burden(on);
       // The crate is only part of the mesh once somebody has picked one up.
-      if (on && !packed) { packed = true; tailor(false); }
+      if (made?.other ? on !== packed : on && !packed) { packed = on; tailor(false); }
     },
     setHighlight(on) { highlightTarget = on ? 1 : 0; },
     update(dt, motion) {
       if (disposed) return;
       if (gone > 0 && (gone -= dt) <= 0) { model.visible = true; if (member) member.shown = true; }
+      if (ordered) { const next = ordered(); if (next) { wearOther(next); ordered = null; } }
       if (fitting) {
         work(fitting);
         if (fitting.clothes) { putOn(fitting.clothes); fitting = null; } else if (fitting.failed) fitting = null;

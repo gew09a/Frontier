@@ -1,7 +1,8 @@
 import { reads } from '../env/kit/modelled/packed.ts';
 import { OPENED, PLAIN, type Graphics } from '../graphics.ts';
 import { createBook, type Book, type BookPlan } from './book.ts';
-import { ART_VERSION, readCorners, readTrack, type ArtClip, type ArtIndex, type Corners, type Track } from './format.ts';
+import { ART_VERSION, readCorners, readTrack, type ArtClip, type ArtIndex, type Corners, type Piece, type Track } from './format.ts';
+import type { Flat } from './paint.ts';
 
 /**
  * Models somebody has made by hand, if there are any: they lie in a folder git does not see (scripts/art/pack.ts). Whether it is there is known when
@@ -39,8 +40,15 @@ export function bundle(file: string): Promise<ArrayBuffer> {
 export function forgetBundle(file: string): void { files.delete(file); here.delete(file); }
 export const blob = async (file: string): Promise<Blob> => { const r = await fetch(address(file)); if (!r.ok) throw new Error(`${file}: ${r.status}`); return r.blob(); };
 
+/** Things that are not in the delivery but made here, and used like any other piece (oldArms.ts). */
+const lent = new Map<string, { levels: readonly Corners[]; picture: Flat }>();
+export function lend(id: string, piece: Piece, levels: readonly Corners[], picture: Flat): void {
+  index!.pieces[id] = piece; index!.skins[id] = { size: 256, base: '', maps: null, glow: picture.lit !== undefined, neutral: 1, colours: {} }; lent.set(id, { levels, picture });
+}
+
 /** Only of a bundle that is here. */
 export function cornersOf(piece: string, level: number): Corners {
+  const own = lent.get(piece); if (own) return own.levels[Math.min(level, own.levels.length - 1)]!;
   const p = index!.pieces[piece]!, l = p.levels[Math.min(level, p.levels.length - 1)]!;
   return readCorners(here.get(p.file)!, l.at, l.verts, l.tris);
 }
@@ -68,7 +76,7 @@ export const pages = (): Book => (book ??= createBook(plan()));
 /** Its pictures, into the book. `room`: gives a place back that somebody had; false if there is nobody left who could. */
 export async function skinReady(id: string, room: () => boolean): Promise<void> {
   const s = index!.skins[id]!, b = pages(); if (b.has(id)) return;
-  const [base, maps] = await Promise.all([blob(s.base), s.maps ? blob(s.maps) : null]);
+  const own = lent.get(id)?.picture, [base, maps] = own ? [own, null] : await Promise.all([blob(s.base), s.maps ? blob(s.maps) : null]);
   while (!b.add(id, s.size, base, maps, s.glow)) if (!room()) throw new NoRoom();
 }
 /** Everybody who has a place in the book is in sight. */

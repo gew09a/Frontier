@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { sendSquare, type Card } from '../straight.ts';
-import { paint, sizesOf, SMALLEST, type Order, type Painted } from './paint.ts';
+import { paint, sizesOf, SMALLEST, type Flat, type Order, type Painted } from './paint.ts';
 import { createShelf, type Tile } from './shelf.ts';
 
 export type { Tile } from './shelf.ts';
@@ -15,7 +15,7 @@ export type { Tile } from './shelf.ts';
  * one sees in the world everything is on the card. A doll in a window draws on a card of its own; that one has a few pages, for whoever stands there.
  */
 export interface BookPlan { /** Points of a page. */ page: number; layers: number; /** In blocks the card reads as they are. */ packed: boolean; sharp: number }
-interface Leaf { id: string; tile: Tile; base: Blob; maps: Blob | null; glow: boolean; /** Waiting to be sent. */ points: Painted | null; coming: Promise<Painted> | null }
+interface Leaf { id: string; tile: Tile; base: Blob | Flat; maps: Blob | null; glow: boolean; /** Waiting to be sent. */ points: Painted | null; coming: Promise<Painted> | null }
 type Three = readonly [THREE.Texture, THREE.Texture, THREE.Texture];
 /** What one card has. `place`: page of the book → where it is on this card, -1 not there; then nothing is drawn that looks into it. */
 interface Copy { main: boolean; pictures: Three; raw: unknown; on: Set<Leaf>; place: Float32Array; /** Of a small one: whose page is where, and when it was last looked at. */ holds: { layer: number; at: number }[] }
@@ -27,7 +27,7 @@ export const MOST_LAYERS = 64;
 
 export interface Book {
   /** A place for this skin, or null: there is none. Its points come by themselves: `ready` says when. `size`: of its colours, points. */
-  add(id: string, size: number, base: Blob, maps: Blob | null, glow: boolean): Tile | null;
+  add(id: string, size: number, base: Blob | Flat, maps: Blob | null, glow: boolean): Tile | null;
   has(id: string): boolean;
   at(id: string): Tile;
   /** Nobody wears it any more. */

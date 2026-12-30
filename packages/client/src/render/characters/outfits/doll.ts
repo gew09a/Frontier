@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { ClassId } from '@frontier/shared';
 import { applyRendererGrade } from '../../materials/index.ts';
+import { castFor, castSoon } from '../../models/cast/index.ts';
 import { definitionFor } from '../registry.ts';
 import { createCharacterView, type FrontierCharacter } from '../view.ts';
 import type { Looks } from './types.ts';
@@ -56,10 +57,12 @@ export function createDoll(canvas: HTMLCanvasElement, o: DollOptions): Doll {
   const shade = new THREE.Mesh(new THREE.CircleGeometry(0.62, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#0d0a12', transparent: true, opacity: 0.34, depthWrite: false }));
   scene.add(sun, back, new THREE.HemisphereLight('#b9c2e4', '#a07f6c', 1.9), shade);
 
-  let { classId, seed } = o, looks = o.looks ?? null, yaw = o.yaw ?? 0.35, spin = 0, held: number | null = null, view: FrontierCharacter | null = null, raf = 0, last = 0, since = FRAME_S, w = 0, h = 0, gone = false;
+  let modelled = false, soon: ((far: number) => boolean) | null = null, { classId, seed } = o, looks = o.looks ?? null, yaw = o.yaw ?? 0.35, spin = 0, held: number | null = null, view: FrontierCharacter | null = null, raf = 0, last = 0, since = FRAME_S, w = 0, h = 0, gone = false;
   const stand = (): void => {
     view?.dispose();
-    view = createCharacterView(definitionFor(classId, 'player'), { kind: 'player', def: classId, seed, scale: 1, level: 1, gear: looks, close: true });
+    const who = { kind: 'player', def: classId, seed, scale: 1, level: 1, gear: looks, close: true } as const, made = castFor(classId, who);
+    // Whoever is a model in the world is one here, too; until it has come he stands there as ever.
+    view = createCharacterView(made ?? definitionFor(classId, 'player'), who); modelled = made !== null; soon = null;
     view.setCombat(o.ready ?? false);
     scene.add(view.object);
     since = FRAME_S;
@@ -77,6 +80,7 @@ export function createDoll(canvas: HTMLCanvasElement, o: DollOptions): Doll {
   let seen = false;
   const draw = (dt: number): void => {
     if (!view || w < 2 || gone) return;
+    if (!modelled) { soon ??= castSoon(classId, { kind: 'player', def: classId, seed, gear: looks }); if (soon?.(0)) stand(); }
     view.object.rotation.y = yaw;
     view.update(Math.min(0.1, dt), STILL);
     since = 0;
@@ -110,8 +114,8 @@ export function createDoll(canvas: HTMLCanvasElement, o: DollOptions): Doll {
   raf = requestAnimationFrame((t) => { last = t; frame(t); });
   return {
     drawn: true, resize,
-    setLooks(next) { looks = next; view?.setGear(next); },
-    setWho(c, n, l) { looks = l; if (c === classId && n === seed) { view?.setGear(l); return; } classId = c; seed = n; stand(); },
+    setLooks(next) { looks = next; soon = null; view?.setGear(next); },
+    setWho(c, n, l) { looks = l; soon = null; if (c === classId && n === seed) { view?.setGear(l); return; } classId = c; seed = n; stand(); },
     turn(by) { yaw += by; },
     dispose() {
       cancelAnimationFrame(raf);
