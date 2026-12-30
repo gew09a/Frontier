@@ -13,8 +13,10 @@ interface Band { bone: string; at: V3; round: V3; side: number; front: number; h
 const NECK: Readonly<Record<string, Omit<Band, 'bone'>>> = {
   elf_f: { at: [0, 1.436, -0.03], round: [0, 0.96, 0.28], side: 0.056, front: 0.066, high: 0.019, thick: 0.011 },
   dwarf_m: { at: [0, 1.065, -0.028], round: [0, 0.94, 0.34], side: 0.098, front: 0.098, high: 0.024, thick: 0.014 },
+  elf_m: { at: [0, 1.521, -0.037], round: [0, 0.96, 0.28], side: 0.086, front: 0.067, high: 0.021, thick: 0.012 },
+  dwarf_f: { at: [0, 1.012, -0.01], round: [0, 0.94, 0.34], side: 0.068, front: 0.066, high: 0.022, thick: 0.013 },
 };
-const WRIST: Readonly<Record<string, { down: number; wide: number; high: number; thick: number }>> = { elf_f: { down: 0.84, wide: 0.034, high: 0.022, thick: 0.008 }, dwarf_m: { down: 0.8, wide: 0.052, high: 0.027, thick: 0.011 } };
+const WRIST: Readonly<Record<string, { down: number; wide: number; high: number; thick: number }>> = { elf_f: { down: 0.84, wide: 0.034, high: 0.022, thick: 0.008 }, dwarf_m: { down: 0.8, wide: 0.052, high: 0.027, thick: 0.011 }, elf_m: { down: 0.84, wide: 0.044, high: 0.024, thick: 0.009 }, dwarf_f: { down: 0.8, wide: 0.048, high: 0.025, thick: 0.01 } };
 /** Iron that is never oiled: three sorts of dark, and an edge worn bright. */
 const IRON = [[52, 50, 51], [62, 57, 55], [70, 54, 44], [104, 100, 97]] as const, ACROSS = 4;
 

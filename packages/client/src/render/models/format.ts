@@ -47,8 +47,8 @@ export interface Piece {
   over?: boolean;
   /** What has to come off for it. */
   without?: string[];
-  /** Of hair: the same under a hat, over a cloak, and both. */
-  forms?: { hat?: string; cape?: string; both?: string };
+  /** Of hair: the same under a hat, over a cloak, and both. Of what sits on a head: the same where there is no hair under it. */
+  forms?: { hat?: string; cape?: string; both?: string; bald?: string };
   /** Of weapons: the role of the bone it is held at. Its corners lie as that hand sees them, not in the space of a body. */
   grip?: string;
   /** Of weapons: sword, greatsword, polearm, staff, bow, shield. Says how it is held and what is done with it. */
@@ -142,7 +142,7 @@ export function shownOf(index: ArtIndex, worn: readonly string[], always: readon
     // Beards and hair are both hair to whoever makes them, but a hat hides only one of them.
     const beard = /beard/.test(id), what = beard ? 'beard' : 'hair', flat = p.forms?.hat !== undefined && on.some((q) => q.flat), cape = on.some((q) => q.over) ? (flat ? p.forms?.both : p.forms?.cape) : undefined;
     const over = p.kind === 'hair' && hidden.has(what) ? on.filter((q) => q.hides.includes(what) && !(q.flat && flat)).map((q) => q.brim ?? -Infinity) : [];
-    out.push({ at, id: cape ?? (flat ? p.forms!.hat! : id), below: Math.min(Infinity, ...over) });
+    out.push({ at, id: cape ?? (flat ? p.forms!.hat! : p.forms?.bald && !on.some((q) => q.kind === 'hair' && q !== p && q.forms) ? p.forms.bald : id), below: Math.min(Infinity, ...over) });
   }
   return out.filter((x) => x.below > -Infinity);
 }

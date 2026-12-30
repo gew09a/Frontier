@@ -6,11 +6,12 @@ import { folkAnims } from '../../characters/clips/folk.ts';
 import type { Rig, SkeletonInstance } from '../../characters/rig.ts';
 import { modelPaints } from '../../materials/modelled.ts';
 import { createModelAnimator, forgetMoves, movesOf, type ModelAnimator } from '../animator.ts';
-import { ask, dressStats, dressed, expect, hold, hurry, isComing, onGone, paletteOf, waiting, wears, type Dressed, type Picked } from '../dress.ts';
+import { ask, dressStats, dressed, expect, hold, hurry, isComing, onGone, paletteOf, sinceLast, waiting, wears, type Dressed, type Picked } from '../dress.ts';
 import { art, loadArt, pages } from '../store.ts';
 import { beastFor, coat } from './beasts.ts';
 import { deadFor } from './dead.ts';
 import { personFor } from './people.ts';
+import { isSlave, SLAVES_ALIKE, slaveFor } from './slaves.ts';
 import type { Part, Role } from './role.ts';
 
 export type { Part, Role } from './role.ts';
@@ -29,6 +30,7 @@ export function wornBy(role: Role): { worn: readonly string[]; coats: readonly P
 
 /** Who somebody is played by, whether his model is here or not. Whoever goes by his own name comes before whoever goes by his body. */
 export function partFor(body: string, desc: Who, tint?: CharacterDesc['tint']): Part | null {
+  const slave = isSlave(desc.def) ? slaveFor(desc.def, desc.seed) : null; if (slave) return slave;
   const dead = deadFor(body, desc.def, tint); if (dead) return dead;
   const beast = beastFor(desc.def, body); if (beast) return { name: `${desc.def}/${body}`, role: beast, tint: beast.tint ?? coat(tint) };
   return personFor(body, desc, tint);
@@ -57,14 +59,19 @@ export function castSoon(body: string, desc: Who, tint?: CharacterDesc['tint']):
 }
 /** Whoever was made the old way because his model was not here, so far: a picture of a scene (preview/main.ts) is taken when they are. */
 export const missed = new Map<string, readonly string[]>();
+/** Some are not all alike, and who will be met of them nobody knows: then all there are. */
+const alike = (desc: Who): Who[] => (isSlave(desc.def) ? Array.from({ length: SLAVES_ALIKE * 3 }, (_, seed) => ({ ...desc, seed })) : [desc]);
 /** Everybody who lives in a country, before the first of them is met. */
 export function castAhead(all: readonly { body: string; desc: Who; tint?: CharacterDesc['tint'] }[]): void {
-  if (art()) expect(all.flatMap(({ body, desc, tint }) => { const p = partFor(body, desc, tint); return p ? [wornBy(p.role).worn] : []; }));
+  if (art()) expect(all.flatMap(({ body, desc, tint }) => alike(desc).flatMap((d) => { const p = partFor(body, d, tint); return p ? [wornBy(p.role).worn] : []; })));
 }
 /** Is his model on its way? */
 export function castComing(body: string, desc: Who, tint?: CharacterDesc['tint']): boolean { const p = art() && partFor(body, desc, tint); return !!p && isComing(wornBy(p.role).worn); }
 /** Is somebody one can see still waited for? Asked behind the loading screen, and then more is fetched at once than otherwise. */
 export const castWaits = (): boolean => art() !== null && waiting();
+/** Bodies keep coming. */
+export const castFlows = (): boolean => sinceLast() < FLOW_MS;
+const FLOW_MS = 1500;
 export const castHurry = (on: boolean): void => { if (art()) hurry(on); };
 
 /** In the air as long as it lives; and what has wings and no clip for them beats them when it flies. */

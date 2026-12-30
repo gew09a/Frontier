@@ -43,6 +43,15 @@ describe('people are put together out of words', () => {
     // Each way to dress is a body to be sewn; colours are not.
     expect(new Set(all.map((r) => r.worn.join())).size).toBeLessThanOrEqual(9); expect(new Set(all.map((r) => JSON.stringify([r.worn, r.colours, r.height]))).size).toBeGreaterThan(27); for (const r of all) expect(Math.abs(r.height / 1.92 - 1)).toBeLessThan(0.04);
   });
+  it('there are three faces for everybody, the old one for whoever is called old; the enslaved are men and women, and each of them has irons and ears', async () => {
+    const more = ['human_m', 'human_f', 'elf_f', 'elf_m', 'dwarf_m', 'dwarf_f'].flatMap((b) => ['face', 'face_b', 'face_c', ...(b.startsWith('human') ? [] : ['ears', 'ears_b', 'ears_c', 'torso', 'neck'])].map((f) => [`${b}_${f}`, piece({ kind: 'head', skeleton: b, ...(f.startsWith('ears') ? { region: 'ears' } : {}) })])); for (const [id, p] of more) pieces[id as string] ??= p as Piece;
+    const { personFor, person } = await cast(), { slaveFor, SLAVES_ALIKE } = await import('../src/render/models/cast/slaves.ts'), faces = (n: string) => personFor('folk_farmer', { kind: 'npc', def: 'folk_farmer', name: n })!.role.worn.find((w) => w.includes('_face'))!;
+    expect(new Set(Array.from({ length: 40 }, (_, i) => faces(`Farmer ${i}`)))).toEqual(new Set(['human_m_face', 'human_m_face_b', 'human_m_face_c'])); expect(faces('Old Perkin')).toBe('human_m_face_b');
+    expect(new Set(Array.from({ length: 40 }, (_, i) => personFor('ours.spear', { kind: 'npc', def: 'ours.spear', seed: i, name: `Maud ${i}` })!.role.worn.join())).size).toBeLessThanOrEqual(3);
+    const elves = Array.from({ length: 60 }, (_, i) => slaveFor('front:elf_spear', i)!); expect(new Set(elves.map((e) => e.name)).size).toBe(SLAVES_ALIKE); expect(new Set(elves.map((e) => e.role.worn[0]))).toEqual(new Set(['elf_f_torso', 'elf_m_torso']));
+    for (const { role } of elves) { const face = role.worn.find((w) => w.includes('_face'))!; expect(role.worn).toContain(face.replace('_face', '_ears')); } expect(slaveFor('front:spear', 1)).toBeNull();
+    expect(person({ body: 'dwarf_f', face: 'face_c' }).worn).toEqual(expect.arrayContaining(['dwarf_f_face_c', 'dwarf_f_ears_c']));
+  });
   it('a cloak takes the place of what does not fit under it, a bag hangs beside the belt, and an arm in a sleeve is of its cloth', async () => {
     const { person } = await cast(), r = person({ body: 'human_m', clothes: { chest: { set: 'ashen_cloth', dye: { cloth: '#808080' } }, shoulders: 'villager', back: 'cape_royal', waist: 'villager', bag: 'bag_pouch' } });
     expect(r.worn).toEqual(expect.arrayContaining(['cape_royal_back', 'villager_waist', 'bag_pouch_waist', 'human_m_upper_arms@shown'])); expect(r.worn).not.toContain('villager_shoulders'); expect(r.coats!['human_m_upper_arms@shown']).toEqual({ skin: '#808080' });

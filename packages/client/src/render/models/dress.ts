@@ -47,7 +47,7 @@ const asks = new Map<string, { worn: readonly string[]; far: number }>(), gone: 
 const now = (): number => performance.now(), keyOf = (worn: readonly string[]): string => worn.join('+');
 const rigFor = (index: ArtIndex, name: string): ModelRig => { let r = rigs.get(name); if (!r) rigs.set(name, (r = modelRig(index.skeletons[name]!))); return r; };
 /** Whoever has been there since then came with the country one is in, and does not give way to somebody who is only expected. */
-let arrived = 0, busy = 0, most = AT_ONCE;
+let arrived = 0, moved = -Infinity, busy = 0, most = AT_ONCE;
 /** Nobody sees the world yet. */
 export function hurry(on: boolean): void { const next = on ? HURRIED : AT_ONCE; if (next !== most) { most = next; pace.hurry(on); work(); } }
 
@@ -96,14 +96,15 @@ export function dress(worn: readonly string[], far = 0): Promise<Dressed | null>
   const skins = [...new Set(rows.map((r) => r.skin))], grip = gripOf(pieces.flatMap((p, i) => (p.weapon && shown[i]!.grip !== 'back_weapon' ? [p.weapon] : [])));
   const done = (async (): Promise<Dressed | null> => {
     if (body.some((p) => p.skeleton !== skeleton)) throw new Error('its pieces were made for different bodies');
-    const bundles = files.map(bundle), placed = skins.map((id) => skinReady(id, () => giveUp(expected ? arrived : Infinity), !expected));
+    // Even to ask for two dozen files takes a few milliseconds.
+    const came = <T>(x: T): T => { moved = now(); return x; }, bundles = files.map((f) => pace.work(() => bundle(f)).then(came)), placed = skins.map((id) => pace.work(() => skinReady(id, () => giveUp(expected ? arrived : Infinity), !expected)).then(came));
     if (diary.on) { diary.note(key, 'begun'); void Promise.all(bundles).then(() => diary.note(key, 'files'), () => {}); void Promise.all(placed).then(() => diary.note(key, 'placed'), () => {}); }
     await Promise.all([...bundles, ...placed]); await pages().ready(skins); diary.note(key, 'painted');
     const rig = rigFor(index, skeleton), levels: THREE.BufferGeometry[] = [];
     // One at a time, and only as many before the next picture as nobody feels.
     for (let l = 0; l < Math.max(...pieces.map((p) => p.levels.length)); l++) levels.push(await pace.work(() => sew(key, index, shown, rows, rig, l, (id) => pages().at(id))));
     const d: Kept = { key, rig, skeleton, moves, levels, skins, rows, grip, pull: pieces.find((p, i) => p.pull && shown[i]!.grip !== 'back_weapon')?.pull?.map((v) => v * rig.items), files, triangles: levels[0]!.index!.count / 3, tall: tallOf(index, shown.map((x) => x.id)), users: 0, last: now(), wanted: 0 };
-    made.set(key, d); diary.note(key, 'here'); if (made.size > SPARE) { let idle = 0; for (const k of made.values()) if (k.users === 0) idle++; if (idle > SPARE) giveUp(now() - 1000); }
+    made.set(key, d); moved = now(); diary.note(key, 'here'); if (made.size > SPARE) { let idle = 0; for (const k of made.values()) if (k.users === 0) idle++; if (idle > SPARE) giveUp(now() - 1000); }
     return d;
   })().catch((e: unknown) => {
     diary.note(key, e instanceof NoRoom ? 'full' : 'failed'); later.set(key, { until: now() + (e instanceof NoRoom ? FULL_MS : BROKEN_MS), seen: !expected }); if (!(e instanceof NoRoom)) console.warn('[art]', key, e);
@@ -143,6 +144,8 @@ export function expect(all: readonly (readonly string[])[]): void {
 }
 /** Is he on his way? */
 export const isComing = (worn: readonly string[]): boolean => asks.has(keyOf(worn)) || coming.has(keyOf(worn));
+/** So long ago something came, a file, a picture, a whole body, ms: as long as it goes on it pays to wait. */
+export const sinceLast = (): number => now() - moved;
 /** Somebody one can see is waited for. */
 export const waiting = (): boolean => { for (const a of asks.values()) if (a.far < EXPECTED) return true; for (const c of coming.values()) if (c.far < EXPECTED) return true; return false; };
 /** For whoever looks after it: bodies here, on their way, what their corners take, bytes, and how many pages of the book are on somebody at the moment: more than there are cannot be. */

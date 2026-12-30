@@ -15,11 +15,14 @@ export interface Larder {
 
 /** Pictures between two of them while somebody plays. */
 const EVERY = 40;
-/** One kind, and what it has on where that is not always the same. */
-type Stock = `${EnemyId}` | `${EnemyId}|${string}`;
+/** One kind, and what it has on where that is not always the same. `npc:`: somebody of ours. */
+export type Kind = EnemyId | `npc:${string}`;
+type Stock = Kind | `${Kind}|${string}`;
 /** The Host is everywhere. */
 const HOST = 'host:';
 
+/** In every camp, and nobody has made models of them: ours of them are made before one gets there. */
+const CAMP: readonly Kind[] = ['npc:folk_child', 'npc:front_ox', 'npc:front_ox_dark', 'npc:mount_horse_brown', 'npc:mount_horse_grey'];
 /** Of the second world: soldiers, by how many there are of each, in the colours of the land one is in and with more or less on. */
 const SOLDIERS: readonly EnemyId[] = ['front:spear', 'front:axe', 'front:slinger', 'front:hound', 'front:singer', 'front:militia', 'front:caller', 'front:hand', 'front:breaker', 'front:shield', 'front:elder', 'front:dog', 'front:elf_spear', 'front:dwarf_axe', 'front:elf_sling', 'front:dwarf_spear'] as EnemyId[];
 function soldiersAt(x: number, z: number): Stock[] {
@@ -30,7 +33,7 @@ function soldiersAt(x: number, z: number): Stock[] {
 function kindsAt(zone: ZoneId, x: number, z: number): Stock[] {
   if (zone === 'briarvale') return [...new Set([...BRIARVALE.spawns].sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z)).map((s) => s.enemy))];
   if (zone !== 'continent') return [];
-  if (!AT_HOME) return soldiersAt(x, z);
+  if (!AT_HOME) return [...CAMP, ...soldiersAt(x, z)];
   const region = `${regionAt(x, z)}:`, all = Object.keys(ENEMIES) as EnemyId[];
   return [...all.filter((id) => id.startsWith(region)), ...all.filter((id) => id.startsWith(HOST))];
 }
@@ -39,9 +42,9 @@ function kindsAt(zone: ZoneId, x: number, z: number): Stock[] {
  * Whoever has a model somebody made by hand (render/models) need not be made, only fetched. `ahead`: these will be wanted, the first of them soonest. `waits`: his is on its way, so
  * leave him for later; if it does not come, he is made as ever.
  */
-export interface Fetched { ahead(all: readonly (readonly [kind: EnemyId, kit?: string])[]): void; waits(kind: EnemyId, kit?: string): boolean }
+export interface Fetched { ahead(all: readonly (readonly [kind: Kind, kit?: string])[]): void; waits(kind: Kind, kit?: string): boolean }
 
-export function createLarder(where: () => { zone: ZoneId; x: number; z: number } | null, make: (kind: EnemyId, kit?: string) => void, fetched: Fetched | null = null): Larder {
+export function createLarder(where: () => { zone: ZoneId; x: number; z: number } | null, make: (kind: Kind, kit?: string) => void, fetched: Fetched | null = null): Larder {
   const made = new Set<Stock>();
   let queue: Stock[] = [], here = '', frame = 0;
   const look = (): void => {
@@ -51,7 +54,7 @@ export function createLarder(where: () => { zone: ZoneId; x: number; z: number }
     const all = at ? kindsAt(at.zone, at.x, at.z) : [];
     fetched?.ahead(all.map(apart)); queue = all.filter((k) => !made.has(k));
   };
-  const apart = (k: Stock): [EnemyId, string?] => k.split('|') as [EnemyId, string?];
+  const apart = (k: Stock): [Kind, string?] => k.split('|') as [Kind, string?];
   /** False: all that are left are on their way. */
   const one = (): boolean => {
     const i = fetched ? queue.findIndex((q) => !fetched.waits(...apart(q))) : 0; if (i < 0) return false;

@@ -1,3 +1,5 @@
+import { diary } from './diary.ts';
+
 /**
  * How fast bodies are made: by the clock, not by pictures. Fetching one and putting it together is a dozen short errands, and between two of them the page has to be free. A machine that
  * draws sixty pictures a second is free all the time; one that takes a seventh of a second for a picture is free once in each, and with two bodies at a time a whole camp stood there in its
@@ -19,6 +21,6 @@ export const pace = {
   /** Does something on the page as soon as there is time for it before the next picture. */
   async work<T>(f: () => T): Promise<T> {
     while (spent >= Math.max(LEAST_MS, picture * share)) await new Promise<void>((go) => { waiting.push(go); setTimeout(() => { spent = 0; go(); }, Math.max(ALONE_MS, picture * 2)); });
-    const from = performance.now(); try { return f(); } finally { spent += performance.now() - from; }
+    const from = performance.now(); try { return f(); } finally { const ms = performance.now() - from; spent += ms; diary.took('making a body', ms); }
   },
 };
