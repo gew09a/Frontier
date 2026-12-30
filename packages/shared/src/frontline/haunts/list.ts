@@ -33,7 +33,7 @@ export const HAUNTS: readonly Haunt[] = [
       ['campfire', 0, 0], ['log_pile', -14, 5, 0.1, 1.4], ['log_pile', -14, 9.5, 0, 1.4], ['log_pile', -19.5, 7.5, 0.05, 1.4], ['log_pile', 15, 10, 1.5, 1.4], ['log_pile', 19.5, 10.5, 1.55, 1.4], ['log_pile', 27, 4, 1.4, 1.4], ['log_pile', -33, 21, 0.7, 1.4], ['log_pile', 30, 24, -0.6, 1.4],
       ['log_pile', -27, 27, 0.3, 1.5], ['log_pile', 12, 33, 1.2, 1.5], ['log_pile', 40, 8, 0.2, 1.4], ['log_pile', -41, -8, 1.3, 1.5], ['log_pile', -9, 41, 0.9, 1.3], ['log_pile', 25, -9, 0.8, 1.4], ['cord_wood', 41, 20, 0.5], ['cord_wood', -36, 26, 1], ['cord_wood', -9, -12, 0], ['cord_wood', -5.4, -12.2, 0.05], ['cord_wood', 11, -14, 0.2], ['cord_wood', 34, -20, 1.2], ['host_wagon', 3, 27, 0.35], ['host_wagon', -29, -1, 1.9], ['host_scaffold', -34, 4, 0.4],
       ...BLOCKS.map(([r, a], i) => ['chop_block', r, a, i * 1.3] as const),
-      ['war_tent', -13, -31, 0.45], ['war_tent', 0, -36, 0], ['war_tent', 13, -31, -0.45], ['war_tent', -28, -25, 0.9], ['vhar_mast', 0, -24], ['vhar_hide', 25, -27, -0.9], ['host_rack', -7, -25, 0.3], ['host_pots', 5, -22], ['crates', 20, -19, 0.4], ['barrels', 22.5, -16.5],
+      ['war_tent', -13, -31, 0.45], ['war_tent', 0, -36, 0], ['war_tent', 13, -31, -0.45], ['war_tent', -28, -25, 0.9], ['vhar_mast', 0, -24], ['vhar_banner', 3.8, -24.6, 0, 1.5], ['vhar_torch', -2.8, -21.8], ['vhar_hide', 25, -27, -0.9], ['host_rack', -7, -25, 0.3], ['host_pots', 5, -22], ['crates', 20, -19, 0.4], ['barrels', 22.5, -16.5],
       ['spike_wall', -13, 47, 0.15], ['spike_wall', 15, 46, -0.15], ['spike_wall', -38, 33, 0.7], ['spike_wall', 41, 29, -0.8], ['vhar_post', 1, 50], ['host_slag', -44, 4],
     ],
     foes: [
@@ -53,7 +53,7 @@ export const HAUNTS: readonly Haunt[] = [
     clears: [[0, 0, 30], [-26, -12, 22], [27, -10, 22], [3, -34, 22], [-4, 32, 20], [24, 22, 17]],
     things: [
       ['host_pit', 0, -6, 0, 1.3], ['host_crane', -9, -14, 0.5], ['host_slag', -20, -4, 0.3, 1.4], ['host_slag', 22, -14, 1, 1.5], ['host_slag', 14, 12, 0.6, 1.2], ['host_slag', -28, -20, 2, 1.5], ['ore_cart', 8, 4, 0.9], ['ore_cart', -12, 10, 2.2], ['ore_cart', 26, 2, 0.2],
-      ['host_scaffold', 12, -20, 0.2], ['war_tent', -8, -40, 0.3], ['war_tent', 7, -42, -0.2], ['war_tent', 20, -36, -0.6], ['campfire', 3, -32], ['host_rack', -14, -32, 0.5], ['crates', 14, -30, 0.3], ['barrels', -4, 20, 0.2], ['host_wagon', 6, 24, 0.5], ['vhar_mast', 0, -26], ['spike_wall', -14, 40, 0.2], ['spike_wall', 12, 40, -0.2], ['vhar_post', 0, 44],
+      ['host_scaffold', 12, -20, 0.2], ['war_tent', -8, -40, 0.3], ['war_tent', 7, -42, -0.2], ['war_tent', 20, -36, -0.6], ['campfire', 3, -32], ['host_rack', -14, -32, 0.5], ['crates', 14, -30, 0.3], ['barrels', -4, 20, 0.2], ['host_wagon', 6, 24, 0.5], ['vhar_mast', 0, -26], ['vhar_banner', 3.8, -26.6, 0, 1.5], ['vhar_torch', -2.8, -23.8], ['spike_wall', -14, 40, 0.2], ['spike_wall', 12, 40, -0.2], ['vhar_post', 0, 44],
     ],
     foes: [
       { enemy: 'digger', doing: 'dig', at: [[-19, 2], [20, -8], [16, 17], [-31, -14], [30, -16], [6, 12], [-26, -28], [32, 8]] },
@@ -84,7 +84,7 @@ export const HAUNTS: readonly Haunt[] = [
     clears: [[0, 0, 29], [-26, 6, 22], [26, 2, 22], [0, -30, 22], [-20, -22, 19], [22, -22, 18], [0, 30, 18]],
     things: [
       ['host_cage', -20, 2, 0.4], ['host_cage', -26, 9, 1.1], ['host_cage', 21, 4, -0.5], ['host_cage', 27, -4, -1.2], ['host_cage', -14, -18, 0.3], ['host_cage', 16, -20, -0.4], ['bone_pile', 0, 4, 0.2, 1.4], ['bone_pile', -10, 14, 0.9], ['bone_pile', 12, 10, 2], ['host_pots', -4, -8], ['campfire', 3, -14],
-      ['vhar_hide', -30, -10, 0.8], ['vhar_hide', 32, -14, -0.8], ['war_tent', -7, -36, 0.2], ['war_tent', 8, -37, -0.2], ['host_rack', 14, -30, -0.4], ['vhar_mast', 0, -24], ['spike_wall', -16, 36, 0.3], ['spike_wall', 16, 36, -0.3], ['vhar_fence', -34, 18, 0.9], ['vhar_fence', 35, 14, -0.9],
+      ['vhar_hide', -30, -10, 0.8], ['vhar_hide', 32, -14, -0.8], ['war_tent', -7, -36, 0.2], ['war_tent', 8, -37, -0.2], ['host_rack', 14, -30, -0.4], ['vhar_mast', 0, -24], ['vhar_banner', 3.8, -24.6, 0, 1.5], ['vhar_torch', -2.8, -21.8], ['spike_wall', -16, 36, 0.3], ['spike_wall', 16, 36, -0.3], ['vhar_fence', -34, 18, 0.9], ['vhar_fence', 35, 14, -0.9],
     ],
     foes: [
       { enemy: 'kennel_hound', roam: 5, at: [[-12, 24], [14, 26], [-34, 6], [36, 4], [-22, 18], [24, 16], [-34, -18], [34, -22], [2, 12]] },
@@ -100,7 +100,7 @@ export const HAUNTS: readonly Haunt[] = [
     clears: [[0, 0, 32], [-28, 8, 24], [28, 6, 24], [0, -32, 24], [0, 34, 20], [-30, -22, 18], [30, -22, 18]],
     things: [
       ...([[-24, 16], [-12, 17], [0, 16], [12, 17], [24, 16], [-26, 2], [-13, 1], [13, 2], [26, 1], [-24, -13], [24, -12]] as const).map(([r, a], i) => ['host_rack', r, a, (i % 3) * 0.12 - 0.1, 1] as const),
-      ['host_wagon', 6, 30, 0.6], ['host_wagon', -36, -6, 1.7], ['campfire', 0, -20], ['war_tent', -9, -34, 0.3], ['war_tent', 5, -37, -0.1], ['war_tent', 18, -32, -0.6], ['crates', -18, -28, 0.4], ['barrels', 13, -24, 0.1], ['vhar_mast', 0, -27], ['vhar_post', -2, 46], ['spike_wall', 14, 43, -0.2], ['spike_wall', -17, 43, 0.2],
+      ['host_wagon', 6, 30, 0.6], ['host_wagon', -36, -6, 1.7], ['campfire', 0, -20], ['war_tent', -9, -34, 0.3], ['war_tent', 5, -37, -0.1], ['war_tent', 18, -32, -0.6], ['crates', -18, -28, 0.4], ['barrels', 13, -24, 0.1], ['vhar_mast', 0, -27], ['vhar_banner', 3.8, -27.6, 0, 1.5], ['vhar_torch', -2.8, -24.8], ['vhar_post', -2, 46], ['spike_wall', 14, 43, -0.2], ['spike_wall', -17, 43, 0.2],
     ],
     foes: [
       { enemy: 'gleaner', roam: 4, at: [[-19, 22], [-6, 22], [8, 22], [20, 22], [-32, 8], [-19, 7], [19, 7], [33, 6], [-32, -10], [32, -12], [0, 6]] },
@@ -115,7 +115,7 @@ export const HAUNTS: readonly Haunt[] = [
     clears: [[0, 0, 30], [-26, 4, 22], [27, -4, 22], [0, -30, 22], [2, 30, 18]],
     things: [
       ['vhar_fence', -10, 12, 0.1], ['vhar_fence', -3, 13, 0], ['vhar_fence', 4, 12.6, -0.1], ['vhar_fence', -14, 6, 1.4], ['vhar_fence', 9, 6, 1.7], ['vhar_fence', -10, -2, 0.1], ['vhar_fence', 4, -2.4, -0.1], ['bone_pile', 20, 6, 0.4], ['vhar_hide', 26, -8, -0.7], ['vhar_hide', 30, 0, -1.2], ['vhar_hide', -28, -8, 0.8], ['host_pots', 14, -12],
-      ['campfire', 0, -16], ['war_tent', -10, -30, 0.4], ['war_tent', 4, -34, 0], ['war_tent', 17, -28, -0.5], ['host_wagon', -24, 14, 0.9], ['vhar_mast', -3, -23], ['vhar_post', 1, 40], ['spike_wall', 17, 36, -0.3], ['spike_wall', -15, 37, 0.3],
+      ['campfire', 0, -16], ['war_tent', -10, -30, 0.4], ['war_tent', 4, -34, 0], ['war_tent', 17, -28, -0.5], ['host_wagon', -24, 14, 0.9], ['vhar_mast', -3, -23], ['vhar_banner', 0.8, -23.6, 0, 1.5], ['vhar_torch', -5.8, -20.8], ['vhar_post', 1, 40], ['spike_wall', 17, 36, -0.3], ['spike_wall', -15, 37, 0.3],
     ],
     foes: [
       { enemy: 'drover', roam: 6, at: [[-22, 22], [16, 22], [-34, 4], [34, 8], [-20, -8], [22, -14], [0, 26], [36, -10]] },
@@ -145,7 +145,7 @@ export const HAUNTS: readonly Haunt[] = [
     id: 'stockade', node: STAIR, name: 'The Prison Camp', blurb: 'The Vhar hold prisoners from the villages here.', ...byRoad(STAIR, MEADOW, 493, 46), r: 36, power: 108,
     clears: [[0, 0, 28], [-17, -8, 16], [17, -8, 16], [0, 18, 16]],
     things: [
-      ['campfire', 0, -4], ['war_tent', -10, -27, 0.3], ['war_tent', 11, -27, -0.3], ['vhar_mast', 0, -14], ['host_rack', -8, -12, 0.4], ['crates', 9, -13, 0.3], ['barrels', 11.5, -11],
+      ['campfire', 0, -4], ['war_tent', -10, -27, 0.3], ['war_tent', 11, -27, -0.3], ['vhar_mast', 0, -14], ['vhar_banner', 3.8, -14.6, 0, 1.5], ['vhar_torch', -2.8, -11.8], ['host_rack', -8, -12, 0.4], ['crates', 9, -13, 0.3], ['barrels', 11.5, -11],
       ['spike_wall', -9, 27, 0.1], ['spike_wall', 9, 27, -0.1], ['spike_wall', -21, 21, 0.7], ['spike_wall', 22, 20, -0.7], ['vhar_fence', -28, 6, 1.4], ['vhar_fence', 28, 6, 1.7], ['vhar_post', 0, 32],
     ],
     foes: [
@@ -159,7 +159,7 @@ export const HAUNTS: readonly Haunt[] = [
     id: 'depot', node: MEADOW, name: 'The Grain Depot', blurb: 'The harvest of the villages is stored here for the Vhar army.', ...byRoad(MEADOW, BELLOWS, 392, -43), r: 36, power: 108,
     clears: [[0, 0, 28], [-16, -8, 16], [16, -8, 16], [0, 18, 16]],
     things: [
-      ['host_wagon', 4, 2, 0.6], ['host_wagon', -12, -1, 1.4], ['sack_heap', 12, 1, 0.3], ['sack_heap', -5, 7, 1.1], ['sack_heap', 6, -16, 0.4], ['crates', -13, -14, 0.2], ['campfire', 0, -18], ['war_tent', -9, -28, 0.3], ['war_tent', 9, -28, -0.3], ['vhar_mast', 0, -24],
+      ['host_wagon', 4, 2, 0.6], ['host_wagon', -12, -1, 1.4], ['sack_heap', 12, 1, 0.3], ['sack_heap', -5, 7, 1.1], ['sack_heap', 6, -16, 0.4], ['crates', -13, -14, 0.2], ['campfire', 0, -18], ['war_tent', -9, -28, 0.3], ['war_tent', 9, -28, -0.3], ['vhar_mast', 0, -24], ['vhar_banner', 3.8, -24.6, 0, 1.5], ['vhar_torch', -2.8, -21.8],
       ['spike_wall', -13, 27, 0.2], ['spike_wall', 14, 27, -0.2], ['vhar_post', 0, 31], ['vhar_fence', -28, 4, 1.4], ['vhar_fence', 28, 2, 1.7],
     ],
     foes: [
@@ -173,7 +173,7 @@ export const HAUNTS: readonly Haunt[] = [
     id: 'landing', node: TEETH, name: 'The Boat Landing', blurb: 'The Vhar land supplies on this beach.', ...off(TEETH, -250, -86, -1.57), r: 34, power: 108,
     clears: [[0, 0, 26], [-16, -8, 15], [16, -8, 15], [0, 17, 15]],
     things: [
-      ['campfire', 0, -6], ['crates', -8, 3, 0.4], ['barrels', -5.5, 5], ['crates', 9, 2, 0.1], ['sack_heap', 6, 6, 0.9], ['fish_rack', -14, 1, 1.2], ['host_wagon', 5, -13, 1.2], ['war_tent', -12, -26, 0.4], ['war_tent', 2, -29, 0], ['vhar_mast', 0, -20], ['vhar_post', 14, -26],
+      ['campfire', 0, -6], ['crates', -8, 3, 0.4], ['barrels', -5.5, 5], ['crates', 9, 2, 0.1], ['sack_heap', 6, 6, 0.9], ['fish_rack', -14, 1, 1.2], ['host_wagon', 5, -13, 1.2], ['war_tent', -12, -26, 0.4], ['war_tent', 2, -29, 0], ['vhar_mast', 0, -20], ['vhar_banner', 3.8, -20.6, 0, 1.5], ['vhar_torch', -2.8, -17.8], ['vhar_post', 14, -26],
     ],
     foes: [
       { enemy: 'hauler', roam: 5, at: [[-12, 13], [6, 12], [17, 12], [-19, 3], [21, 1]] },
@@ -187,7 +187,7 @@ export const HAUNTS: readonly Haunt[] = [
     id: 'siegeyard', node: BOUGH, name: 'The Siege Yard', blurb: 'The Vhar build siege engines here.', ...byRoad(BOUGH, PITS, 488, -47), r: 40, power: 130,
     clears: [[0, 0, 32], [-20, -10, 18], [20, -10, 18], [0, 20, 18]],
     things: [
-      ['log_pile', -9, 4, 0.2, 1.4], ['log_pile', 10, 3, 1.4, 1.4], ['chop_block', -6, 9], ['chop_block', 8, 10], ['host_scaffold', -14, -8, 0.6], ['host_crane', 13, -14, -0.4], ['campfire', 0, -14], ['war_tent', -16, -33, 0.4], ['war_tent', 0, -36, 0], ['war_tent', 16, -33, -0.4], ['vhar_mast', 0, -28], ['host_rack', -7, -24, 0.3],
+      ['log_pile', -9, 4, 0.2, 1.4], ['log_pile', 10, 3, 1.4, 1.4], ['chop_block', -6, 9], ['chop_block', 8, 10], ['host_scaffold', -14, -8, 0.6], ['host_crane', 13, -14, -0.4], ['campfire', 0, -14], ['war_tent', -16, -33, 0.4], ['war_tent', 0, -36, 0], ['war_tent', 16, -33, -0.4], ['vhar_mast', 0, -28], ['vhar_banner', 3.8, -28.6, 0, 1.5], ['vhar_torch', -2.8, -25.8], ['host_rack', -7, -24, 0.3],
       ['spike_wall', -16, 32, 0.2], ['spike_wall', 17, 32, -0.2], ['spike_wall', -31, 20, 0.8], ['spike_wall', 32, 19, -0.8], ['vhar_post', 0, 37],
     ],
     foes: [

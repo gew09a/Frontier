@@ -43,11 +43,12 @@ function onRoad(g: At, out: number): At | null {
   const c = o; let yaw = g.yaw, best = Infinity; for (let k = -14; k <= 14; k++) { const a = g.yaw + k * 0.07, e = [-6, -3, 3, 6].reduce((m, r) => { const p = round(c, a, r); return m + contRoadDistance(p.x, p.z); }, 0) + Math.abs(k) * 0.01; if (e < best) { best = e; yaw = a; } } return { ...c, yaw };
 }
 
-export function reign(s: Desk, ring: Ring, h: ReturnType<typeof hearts>, o: { readonly doors: readonly Pt[]; readonly lanes: readonly Pt[]; readonly homes: readonly (Pt & { r: number })[]; /** Lengths of the wall within, and which of the outer one has come down. */ readonly inner: readonly (At & { s: number })[]; readonly breach: number | null }): void {
+/** Piece by piece, as everything a place is laid out with (layouts/index.ts). */
+export function* reign(s: Desk, ring: Ring, h: ReturnType<typeof hearts>, o: { readonly doors: readonly Pt[]; readonly lanes: readonly Pt[]; readonly homes: readonly (Pt & { r: number })[]; /** Lengths of the wall within, and which of the outer one has come down. */ readonly inner: readonly (At & { s: number })[]; readonly breach: number | null }): Generator<void> {
   const n = s.node, kind = placeOf(n), rank = RANK[kind], on = ruled(true), cloth = ruled('vhar_burnt_banner'), gone = ruled(false), main = mainGate(n, ring.gates);
-  const feet: Pt[] = [...s.foes.flatMap(({ it }) => [it, ...(it.route ?? [])]), ...s.people.map(({ it }) => it), ...o.doors, ...s.things.map(({ it }) => it)];
+  const feet: Pt[] = [...s.foes.flatMap(({ it }) => [it, ...(it.route ?? [])]), ...s.people.map(({ it }) => it), ...o.doors, ...s.things.map(({ it }) => it), ...s.squads.flatMap((q) => [...q.slots, q.door])].map(({ x, z }) => ({ x, z }));
   /** Whether something of this size may stand there: on dry ground, on nobody's toes, in no lane, no door and no wall. */
-  const open = (b: Box, lane = 1.5): boolean => { const R = b.hx + b.hz + 3; return depthAt(b.x, b.z) < 0.25 && unevenness(b.x, b.z, Math.max(1, b.hx, b.hz)) < 1 + Math.max(b.hx, b.hz) * 0.4 && [...feet, ...s.squads.flatMap((q) => [...q.slots, q.door])].every((p) => Math.abs(p.x - b.x) > R || Math.abs(p.z - b.z) > R || beyondBox(b, p.x, p.z) > 0.8) && o.lanes.every((p) => Math.abs(p.x - b.x) > R || Math.abs(p.z - b.z) > R || beyondBox(b, p.x, p.z) > lane) && !s.boxes.some((q) => Math.abs(q.x - b.x) < 30 && Math.abs(q.z - b.z) < 30 && touch(q, b, 0.25)); };
+  const open = (b: Box, lane = 1.5): boolean => { const R = b.hx + b.hz + 3; return !s.boxes.some((q) => Math.abs(q.x - b.x) < 30 && Math.abs(q.z - b.z) < 30 && touch(q, b, 0.25)) && feet.every((p) => Math.abs(p.x - b.x) > R || Math.abs(p.z - b.z) > R || beyondBox(b, p.x, p.z) > 0.8) && o.lanes.every((p) => Math.abs(p.x - b.x) > R || Math.abs(p.z - b.z) > R || beyondBox(b, p.x, p.z) > lane) && depthAt(b.x, b.z) < 0.25 && unevenness(b.x, b.z, Math.max(1, b.hx, b.hz)) < 1 + Math.max(b.hx, b.hz) * 0.4; };
   const put = (k: StructureKind, at: Pt, yaw: number, when: When, size = 1, lane = 1.5): boolean => { const b: Box = { x: at.x, z: at.z, yaw, ...sizeOf(k, size) }; if (contRoadDistance(at.x, at.z) < Math.min(b.hx, b.hz) + 0.55 || !open(b, lane)) return false; s.set(k, at, yaw, when, size); s.boxes.push(b); return true; };
   /** Something one goes through: only its feet stand on the ground. */
   const over = (k: 'vhar_tusk_gate' | 'vhar_great_tusk_gate' | 'vhar_streamers', at: At, clear: number, foot: number, when: When): boolean => { const legs = [-1, 1].map((e): Box => ({ ...by(at, e * (clear + foot), 0), yaw: at.yaw, hx: foot, hz: 0.8 })); if (legs.some((q) => contRoadDistance(q.x, q.z) < foot + 0.3 || !open(q, 0.6))) return false; s.set(k, at, at.yaw, when); s.boxes.push(...legs); return true; };
@@ -63,6 +64,7 @@ export function reign(s: Desk, ring: Ring, h: ReturnType<typeof hearts>, o: { re
   }
   if (h.drum) { const d = h.drum; s.set('vhar_drum', d, d.yaw, gone); for (const e of [-1, 1]) put('vhar_mask', by(d, e * 4.4, 1.4), d.yaw, gone); s.clears.push({ it: { x: d.x, z: d.z, r: 6 }, when: () => true }); s.yards.push({ it: { x: d.x, z: d.z, r: 4.6, grade: 0.37 }, when: () => true }); }
 
+  yield;
   // ── The ways in ──
   s.part('ways in'); ring.gates.forEach((g, i) => {
     const first = i === main, great = kind === 'town' || kind === 'warcamp'; let hung = 0;
@@ -75,22 +77,26 @@ export function reign(s: Desk, ring: Ring, h: ReturnType<typeof hearts>, o: { re
     const last = !great && rank.towers > 1 && ring.gates.length > 1 && i === ring.gates.map((q, k) => ({ k, d: far(q, ring.gates[main]!) })).sort((p, q) => q.d - p.d)[0]!.k;
     if (first || last) for (const [k, e] of [1, -1].entries()) if (k < (great ? rank.towers : 1)) for (const [r, a] of [[11.6, -7], [11.6, 9], [14, -8], [9.6, -12], [16, 10]] as const) if (put('vhar_firetower', by(g, e * r, kind === 'town' ? Math.abs(a) + 22 : a), g.yaw, gone, 1.35)) break;
   });
+  yield;
   // Lines over the ways that lead in, where nobody's roof is in the way.
   s.part('lines'); let lines = 0; for (const g of [ring.gates[main]!, ...ring.gates.filter((_, i) => i !== main)].filter(Boolean)) for (const d of [-13, -19, -26, -34, 24, 9]) { if (lines >= rank.lines) break; const p = onRoad({ ...g, yaw: d < 0 ? g.yaw + Math.PI : g.yaw }, Math.abs(d)); if (p && over('vhar_streamers', p, 5.2, 0.2, gone)) { lines++; break; } }
 
+  yield;
   // ── Along its walls ──
   // Down a wall of stone, theirs or the old kings': on every third length, inside and out. Where the wall lets nobody through no banner of theirs is missing.
   if (kind === 'town') { s.part('hangings'); [...ring.pieces.map((q, i) => ({ q, i, breach: i === o.breach })), ...o.inner.map((q, i) => ({ q, i, breach: false }))].forEach(({ q, i, breach }) => { if (!breach && i % 3 === 1 && q.s > 0.8 && contRoadDistance(q.x, q.z) > 4) s.set('vhar_hanging', q, q.yaw, gone).seed = i; }); for (const g of ring.gates) for (const e of [-1, 1]) s.set('vhar_hanging', by(g, e * 4.75, 2.75), g.yaw, gone).seed = 3; }
   if (rank.every) { s.part('walls'); ring.pieces.forEach((q, i) => { if (i % rank.every === 2) put('vhar_banner', by(q, 0, -1.9), q.yaw, cloth, 1.15); }); }
 
+  yield;
   // ── Before its walls ── Where an army lies, and where people are driven up in crowds, there is no meadow any more: beaten earth, ash, stumps of what grew there.
   if (kind === 'warcamp' || kind === 'town') {
-    s.part('worn'); const worn: When = (v) => !v.peace, wide = kind === 'warcamp' ? 30 : 24, n_ = ring.line.length; let k = 0;
-    ring.line.forEach((a, i) => { const b = ring.line[(i + 1) % n_]!, L = far(a, b), m = Math.max(1, Math.round(L / 7)), out = atan2(a.x + b.x - 2 * ring.mid.x, a.z + b.z - 2 * ring.mid.z); for (let j = 0; j < m; j++) { const t = (j + 0.5) / m, w = wide * s.dice(0.72, 1.12); for (let d = 4; d < w; d += 6.4) { const p = round({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }, out + s.dice(-0.2, 0.2), d + s.dice(-1.4, 1.4)); if (depthAt(p.x, p.z) > 0 || contRoadDistance(p.x, p.z) < 1) continue; const edge = d + 6.4 >= w; s.yards.push({ it: { x: p.x, z: p.z, r: s.dice(4.4, 5.8) * (edge ? 0.72 : 1), grade: s.dice(0.33, 0.37) }, when: worn }); if (j % 2 === 0) s.clears.push({ it: { x: p.x, z: p.z, r: 6.5 }, when: worn }); if (++k % 9 === 0 && !edge) put((['field_stumps', 'char_ring', 'bone_pile', 'field_stumps', 'vhar_mask', 'field_stumps', 'vhar_shackles'] as const)[(k / 9) % 7]!, p, s.rng() * 6.28, gone, s.dice(0.9, 1.3)); } } });
+    s.part('worn'); const worn: When = (v) => !v.peace, wide = kind === 'warcamp' ? 46 : 28, n_ = ring.line.length; let k = 0;
+    ring.line.forEach((a, i) => { const b = ring.line[(i + 1) % n_]!, L = far(a, b), m = Math.max(1, Math.round(L / 9.5)), out = atan2(a.x + b.x - 2 * ring.mid.x, a.z + b.z - 2 * ring.mid.z); for (let j = 0; j < m; j++) { const t = (j + 0.5) / m, w = wide * s.dice(0.72, 1.12); for (let d = 5; d < w; d += 9) { const p = round({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }, out + s.dice(-0.2, 0.2), d + s.dice(-1.8, 1.8)); if (depthAt(p.x, p.z) > 0 || contRoadDistance(p.x, p.z) < 1) continue; const edge = d + 9 >= w; s.yards.push({ it: { x: p.x, z: p.z, r: s.dice(6.2, 8.2) * (edge ? 0.7 : 1), grade: s.dice(0.33, 0.37) }, when: worn }); s.clears.push({ it: { x: p.x, z: p.z, r: edge ? 5 : 8 }, when: worn }); if (++k % 6 === 0 && !edge) put((['field_stumps', 'char_ring', 'bone_pile', 'field_stumps', 'vhar_mask', 'field_stumps', 'vhar_shackles'] as const)[(k / 6) % 7]!, p, s.rng() * 6.28, gone, s.dice(0.9, 1.3)); } } });
   }
 
+  yield;
   // ── Between the houses ──
   s.part('about'); let cages = 0, odds = 0; const about = (at: Pt, from: number, to: number): Pt => round(at, s.rng() * 6.2832, from + s.rng() * (to - from));
-  for (let i = 0; i < 160 && cages < rank.cages; i++) { const p = about(cages ? { x: n.x, z: n.z } : n.banner, cages ? 14 : 8, cages ? n.r * 0.5 : 26); if (put('vhar_cages', p, atan2(n.banner.x - p.x, n.banner.z - p.z) + s.dice(-0.3, 0.3), gone, 1, 2)) { cages++; s.yards.push({ it: { ...p, r: 3.6, grade: 0.36 }, when: () => true }); } }
-  const what = ['vhar_banner', 'vhar_mask', 'vhar_torch', 'vhar_banner', 'vhar_shackles', 'vhar_tusk', 'vhar_torch', 'vhar_mask'] as const; for (let i = 0; i < 200 && odds < rank.odds; i++) { const home = o.homes[(i * 7 + 2) % Math.max(1, o.homes.length)]; if (!home) break; const p = about(home, home.r * 0.8, home.r + 4), k = what[odds % what.length]!; if (put(k, p, atan2(n.banner.x - p.x, n.banner.z - p.z) + s.dice(-0.4, 0.4), k === 'vhar_banner' ? cloth : gone, 1, 1.2)) odds++; }
+  for (let i = 0; i < 160 && cages < rank.cages; i++) { if (i % 40 === 39) yield; const p = about(cages ? { x: n.x, z: n.z } : n.banner, cages ? 14 : 8, cages ? n.r * 0.5 : 26); if (put('vhar_cages', p, atan2(n.banner.x - p.x, n.banner.z - p.z) + s.dice(-0.3, 0.3), gone, 1, 2)) { cages++; s.yards.push({ it: { ...p, r: 3.6, grade: 0.36 }, when: () => true }); } }
+  const what = ['vhar_banner', 'vhar_mask', 'vhar_torch', 'vhar_banner', 'vhar_shackles', 'vhar_tusk', 'vhar_torch', 'vhar_mask'] as const; for (let i = 0; i < 200 && odds < rank.odds; i++) { if (i % 60 === 59) yield; const home = o.homes[(i * 7 + 2) % Math.max(1, o.homes.length)]; if (!home) break; const p = about(home, home.r * 0.8, home.r + 4), k = what[odds % what.length]!; if (put(k, p, atan2(n.banner.x - p.x, n.banner.z - p.z) + s.dice(-0.4, 0.4), k === 'vhar_banner' ? cloth : gone, 1, 1.2)) odds++; }
 }

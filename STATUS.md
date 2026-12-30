@@ -1,3 +1,8 @@
+# The Crossing: one sees whose land it is (2026-12-30, noon)
+- **The Empire's look in the game** (`shared/src/frontline/layouts/reign.ts`, `client/src/render/frontline/empireKit.ts`, docs/FRONTLINE.md "Whose land it is"): torn red banners, tusk gates, fire towers, masks, cages, altars at every place of theirs by its rank; Eastgate has a temple 57 m high whose stair one can walk up, the war camp a smaller one with a fire that never goes out and a great drum. Smoke over all their places is seen across the zone, red light at night. When a place is ours the cloth is burnt, then all of it is gone, and the temples are cold.
+- The models are a first idea; the art team's will take their place one kind at a time in `FRONT_KIT`.
+- Two ritual sites as open enemy areas (The Ritual Ground, The Fire Hill), without quests so far.
+
 # The Crossing: the Saltmouth Coast (2026-12-30)
 - **24 quests that are neither killing nor gathering**: prisoners let out, camps set on fire, people and wagons walked along a road, spots held against waves, tracks followed. Five kinds the system can do in general (`shared/src/frontline/jobs`), four small camps by the roads, `/job` to get to each. See docs/FRONTLINE.md, "Work that is not killing or gathering".
 - **A new land under everything.** The first zone is a piece of the drawn continent now: 7 by 4.7 km between sea and mountains, one climate, farmland round the villages, real mountains as its border, four roads out with a shut stone gate each. All fourteen places, wild places, beasts, ore, wood, herbs, quests and the first evening stand on new spots; a test looks at every one of them (`server/test/frontSpots.test.ts`).
