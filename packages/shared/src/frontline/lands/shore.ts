@@ -14,19 +14,19 @@ export const SHORE: LandDef = land({
   ],
   nodes: [
     { name: 'Portal Camp', blurb: 'Our camp around the portal.', ring: 0, good: 'salt', mark: 'portal', moved: { yard: [-153.3, -848.3, 2.32], workshop: [-142.3, -830.3, -1.77], board: [-150.3, -863.3, 0.3] } },
-    { name: 'Northwatch', blurb: 'A Vhar watch post in the hills above the coast.', ring: 1, good: 'stone', mark: 'great_horns', place: 'post', lord: 'orsk' },
-    { name: 'Greenfield', blurb: 'A farming village held by the Vhar.', ring: 1, good: 'grain', mark: 'rib_pair', place: 'village', lord: 'hekka' },
-    { name: 'Northwood Mill', blurb: 'A sawmill at the edge of the northern woods.', ring: 2, good: 'timber', mark: 'stacked_hearths', place: 'works', lord: 'varruk' },
-    { name: 'Stonehill Quarry', blurb: 'A stone quarry in the hills.', ring: 2, good: 'stone', mark: 'threaded_rock', place: 'works', lord: 'sedge' },
-    { name: 'Longbridge', blurb: 'A village at the crossroads in the middle of the coast.', ring: 2, good: 'grain', mark: 'barge_scale', place: 'village', lord: 'ghent' },
+    { name: 'Northwatch', blurb: 'A Vhar watch post in the hills above the coast.', ring: 1, good: 'stone', mark: 'poplar_beacon', place: 'post', lord: 'orsk' },
+    { name: 'Greenfield', blurb: 'A farming village held by the Vhar.', ring: 1, good: 'grain', mark: 'windmill', place: 'village', lord: 'hekka' },
+    { name: 'Northwood Mill', blurb: 'A sawmill at the edge of the northern woods.', ring: 2, good: 'timber', mark: 'oak_tower', place: 'works', lord: 'varruk' },
+    { name: 'Stonehill Quarry', blurb: 'A stone quarry in the hills.', ring: 2, good: 'stone', mark: 'tread_crane', place: 'works', lord: 'sedge' },
+    { name: 'Longbridge', blurb: 'A village at the crossroads in the middle of the coast.', ring: 2, good: 'grain', mark: 'chapel', place: 'village', lord: 'ghent' },
     { name: 'Highridge Mine', blurb: 'An iron mine below the eastern mountains.', ring: 3, good: 'iron', mark: 'north_stones', place: 'post', lord: 'urda' },
-    { name: 'Eastbrook', blurb: 'A village by the river.', ring: 3, good: 'herbs', mark: 'cape_light', place: 'village', lord: 'lampwright' },
-    { name: 'Eastgate', blurb: 'The fortress that guards the road east.', ring: 4, good: 'iron', mark: 'stone_chair', place: 'town', lord: 'maugrim' },
-    { name: 'Saltmouth', blurb: 'A port town at the mouth of the river.', ring: 1, good: 'salt', mark: 'needle_stack', place: 'village', lord: 'yrsa' },
-    { name: 'Southwood Camp', blurb: 'A Vhar logging camp in the southern woods.', ring: 2, good: 'hides', mark: 'tipped_vat', place: 'works', lord: 'murk' },
-    { name: 'Vhar War Camp', blurb: 'The main camp of the Vhar army on the coast.', ring: 3, good: 'horn', mark: 'colossus_feet', place: 'warcamp', lord: 'harrak' },
+    { name: 'Eastbrook', blurb: 'A village by the river.', ring: 3, good: 'herbs', mark: 'salt_chapel', place: 'village', lord: 'lampwright' },
+    { name: 'Eastgate', blurb: 'The fortress that guards the road east.', ring: 4, good: 'iron', mark: 'castle_tower', place: 'town', lord: 'maugrim' },
+    { name: 'Saltmouth', blurb: 'A port town at the mouth of the river.', ring: 1, good: 'salt', mark: 'cape_light', place: 'village', lord: 'yrsa' },
+    { name: 'Southwood Camp', blurb: 'A Vhar logging camp in the southern woods.', ring: 2, good: 'hides', mark: 'heart_oak', place: 'works', lord: 'murk' },
+    { name: 'Vhar War Camp', blurb: 'The main camp of the Vhar army on the coast.', ring: 3, good: 'horn', mark: 'unfinished_broch', place: 'warcamp', lord: 'harrak' },
     { name: 'Southford', blurb: 'A village in the southern valley.', ring: 3, good: 'grain', mark: 'letter_elm', place: 'village', lord: 'ilsk' },
-    { name: 'Riverwatch', blurb: 'A Vhar watch post above the river.', ring: 2, good: 'stone', mark: 'listening_horn', place: 'post', lord: 'hush' },
+    { name: 'Riverwatch', blurb: 'A Vhar watch post above the river.', ring: 2, good: 'stone', mark: 'broken_tower', place: 'post', lord: 'hush' },
   ],
   // Each near the place it belongs to, off the roads and off the lines, spread over the whole coast (server/test/frontSpots.test.ts looks). Two caves lie where the map has made room for them. Last: what sort of cave it is, or the hills would have six old mines.
   wilds: [
@@ -44,6 +44,6 @@ export const SHORE: LandDef = land({
     ['cache_west', 'cache', 1, 1.07, [-2450, -2450, 20]],
   ],
   wayside: [
-    [0, 1, 'wreck_prow'], [0, 2, 'tusk_pair'], [0, 9, 'crab_hull'], [1, 2, 'lying_lion'], [2, 3, 'obelisk'], [2, 5, 'antler_seat'], [3, 13, 'slag_sitter'], [3, 5, 'horn_arch'], [5, 13, 'listening_horn'], [13, 6, 'hammer_rock'], [5, 7, 'verse_cairn'], [5, 9, 'locked_well'], [5, 4, 'threaded_rock'], [9, 10, 'resting_lamps'], [10, 4, 'seated_giant'], [4, 7, 'moss_chair'], [10, 12, 'licked_salt'], [4, 11, 'swept_mouth'], [6, 7, 'helmet_nest'], [6, 8, 'hung_stones'], [7, 8, 'wall_throne'], [12, 11, 'carved_cliff'], [11, 8, 'jaw_row'],
+    [0, 1, 'old_stone', 2.2], [0, 2, 'ruin_house', 1.2], [0, 9, 'wreck_prow'], [1, 2, 'burnt_frame'], [2, 3, 'market_cross', 1.6], [2, 5, 'dovecote', 1.6], [3, 13, 'tor_stack'], [3, 5, 'chimney_stack', 1.3], [5, 13, 'broken_tower'], [13, 6, 'old_stone', 2.6], [5, 7, 'great_bell'], [5, 9, 'tithe_barn'], [5, 4, 'crypt'], [9, 10, 'market_cross', 1.6], [10, 4, 'tor_stack'], [4, 7, 'stave_church'], [10, 12, 'dovecote', 1.6], [4, 11, 'gibbet', 1.3], [6, 7, 'ruin_house', 1.2], [6, 8, 'watch_beacon'], [7, 8, 'round_tower'], [12, 11, 'burnt_frame'], [11, 8, 'gibbet', 1.3],
   ],
 }, (n) => `n${n}`);
