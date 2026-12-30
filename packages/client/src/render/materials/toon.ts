@@ -363,9 +363,10 @@ float sunkNoise( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3
 vec3 underWater( vec3 c, vec3 p, float facing ) {
   float d = uSunk.y - p.y;
   if ( d < 0.0 ) return c;
-  vec2 q = p.xz + p.y * 0.35;
+  // Concept pictures of a whole town under water say 10 and more: a wider net that reaches the bottom.
+  float wide = step( 5.0, uSunk.x ); vec2 q = ( p.xz + p.y * 0.35 ) * mix( 1.0, 0.24, wide );
   float net = 1.0 - 3.4 * abs( sunkNoise( q * 0.85 + vec2( uSunk.z * 0.30, uSunk.z * 0.07 ) ) - sunkNoise( q * 0.85 + vec2( 4.0 - uSunk.z * 0.11, 9.0 + uSunk.z * 0.26 ) ) );
-  net = smoothstep( 0.45, 0.95, net ) * uSunk.x * exp( - d * 0.13 ) * smoothstep( 0.05, 0.6, d ) * facing;
+  net = smoothstep( 0.45, 0.95, net ) * ( uSunk.x - 10.0 * wide ) * exp( - d * mix( 0.13, 0.014, wide ) ) * smoothstep( 0.05, 0.6, d ) * facing;
   // Deeper than that nothing gets any redder or darker: one still has to see what one is doing.
   return c * exp( - min( d, 13.0 ) * uSunk.w * vec3( 1.0, 0.34, 0.26 ) ) * ( 1.0 + 0.95 * net ) + vec3( 0.020, 0.032, 0.026 ) * net;
 }
