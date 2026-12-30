@@ -8,6 +8,7 @@ import { patchSeeThrough } from '../seeThrough.ts';
 import { SHARE_GLSL } from './share.ts';
 import { KIT_LAYER, KIT_PARS, KIT_WEAR, kitUniforms, MODELS } from './kitPage.ts';
 import { BLOOM_LAYER, CARD_LAYER, SURFACE_GLSL, surfaceUniforms, thrift } from './surfaces.ts';
+import { USED_GLSL, USED_LIT_GLSL, ZONE_LIGHT_GLSL, ZONED, zoneUniforms } from './used.ts';
 
 /**
  * The cel shader. Three patches on MeshToonMaterial so lights, shadows, fog, skinning and
@@ -452,7 +453,7 @@ export function createCharacterMaterial(by?: Modelled): THREE.MeshToonMaterial {
   m.name = by?.name ?? 'toon-character';
   if (by) m.defines = { ...m.defines, MODELLED: '' };
   m.onBeforeCompile = (s) => {
-    if (by) Object.assign(s.uniforms, by.uniforms);
+    if (by) Object.assign(s.uniforms, by.uniforms, ZONED ? zoneUniforms : {});
     s.uniforms.uSunk = worldUniforms.uSunk; Object.assign(s.uniforms, giantShade, { uShade: worldUniforms.uShade });
     if (PAINTED) { s.uniforms.uBodies = styleUniforms.uBodies; s.uniforms.uAround = aroundUniforms.uAround; }
     s.vertexShader = ranked(s.vertexShader)
@@ -460,9 +461,9 @@ export function createCharacterMaterial(by?: Modelled): THREE.MeshToonMaterial {
       .replace('#include <fog_vertex>', `#include <fog_vertex>\n${SKIN_BODY}${by?.vertex ?? ''}`);
     s.fragmentShader = (by ? s.fragmentShader.replace('#include <gradientmap_pars_fragment>', `uniform vec4 uBodies;\n${by.ramp}`).replace('#include <lights_fragment_begin>', SOFT_LIGHTS) : patchRamp(s.fragmentShader, false))
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${UNDER_GIANT}`)
-      .replace('void main() {', `${SKIN_FRAG_PARS}\n${SUNK_GLSL}\n${SHADE_GLSL}\n${GIANT_GLSL}${PAINTED ? 'uniform vec4 uAround;\n' : ''}${by?.pars ?? ''}\nvoid main() {`)
+      .replace('void main() {', `${SKIN_FRAG_PARS}\n${SUNK_GLSL}\n${SHADE_GLSL}\n${GIANT_GLSL}${PAINTED ? 'uniform vec4 uAround;\n' : ''}${by?.pars ?? ''}${by && ZONED ? 'uniform vec4 uZoneShade, uZoneBounce, uZoneEdge;' : ''}\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${by?.colour ?? ''}${SKIN_FRAG_COLOR}`)
-      .replace('#include <opaque_fragment>', `${by?.light ?? ''}${SKIN_FRAG_OUT}\n#include <opaque_fragment>`)
+      .replace('#include <opaque_fragment>', `${by?.light ?? ''}${by && ZONED ? ZONE_LIGHT_GLSL : ''}${SKIN_FRAG_OUT}\n#include <opaque_fragment>`)
       .replace('#include <normal_fragment_maps>', by ? `#include <normal_fragment_maps>\n${by.normal}` : PAINTED ? '#include <normal_fragment_maps>\nnormal = normalize( mix( normal, normalize( vSmooth ), 0.72 - 0.35 * uBodies.y ) );' : '#include <normal_fragment_maps>')
       // The air swallows a hill before it swallows whoever stands in front of it.
       .replace('#include <fog_fragment>', SKIN_FOG);
@@ -508,7 +509,7 @@ ${KIT_WEAR}if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
       // The colour travels as its square root, or dark ones would come in steps. Only the bloom glows, never the leaves.
       vec3 b = vTexN.xyz / 127.0;
       diffuseColor.rgb = mix( diffuseColor.rgb, b * b * ( 0.35 + 0.5 * k.x ), k.z );
-      glowing *= k.z;
+      glowing *= k.z;${ZONED ? ' petals = k.z;' : ''}
     }
   } else {
   int l = int( vTexN.w - 0.5 );
@@ -546,7 +547,7 @@ ${KIT_WEAR}if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
 #endif
 // CONTACT
 #ifndef NO_PALL
-diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) ), diffuseColor.rgb, mix( uPall.w${PAINTED ? ' * uPaint.w' : ''}, 1.0, min( glowing, 1.0 ) ) ) * mix( uPall.rgb, vec3( 1.0 ), min( glowing, 1.0 ) );
+diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) ), diffuseColor.rgb, mix( uPall.w${PAINTED ? ' * uPaint.w' : ''}, 1.0, min( glowing, 1.0 ) ) ) * mix( uPall.rgb, vec3( 1.0 ), min( glowing, 1.0 ) );${ZONED ? '\nlandWas = diffuseColor.rgb; landTo = usedLand( landWas, ( 1.0 - min( glowing, 1.0 ) ) * ( 1.0 - petals ) );' : ''}
 #endif
 `;
 
@@ -564,7 +565,7 @@ if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
     if ( k.y < 0.0 ) discard;
     ${PAINTED ? 'grown = 1.0; k.x = mix( 1.0, k.x, uLeaf.x );' : ''}
     diffuseColor.rgb *= k.x;
-    if ( vTexN.w > ${(BLOOM_LAYER - 0.5).toFixed(1)} ) { vec3 b = vTexN.xyz / 127.0; diffuseColor.rgb = mix( diffuseColor.rgb, b * b * ( 0.35 + 0.5 * k.x ), k.z ); glowing *= k.z; }
+    if ( vTexN.w > ${(BLOOM_LAYER - 0.5).toFixed(1)} ) { vec3 b = vTexN.xyz / 127.0; diffuseColor.rgb = mix( diffuseColor.rgb, b * b * ( 0.35 + 0.5 * k.x ), k.z ); glowing *= k.z; ${ZONED ? 'petals = k.z; ' : ''}}
   } else {
     int l = int( vTexN.w - 0.5 );
     ${PAINTED ? 'if ( l == SURF_LEAF || l == SURF_MOSS ) grown = 1.0;' : ''}
@@ -578,7 +579,7 @@ if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
 }
 #endif
 #ifndef NO_PALL
-diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) ), diffuseColor.rgb, mix( uPall.w${PAINTED ? ' * uPaint.w' : ''}, 1.0, min( glowing, 1.0 ) ) ) * mix( uPall.rgb, vec3( 1.0 ), min( glowing, 1.0 ) );
+diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) ), diffuseColor.rgb, mix( uPall.w${PAINTED ? ' * uPaint.w' : ''}, 1.0, min( glowing, 1.0 ) ) ) * mix( uPall.rgb, vec3( 1.0 ), min( glowing, 1.0 ) );${ZONED ? '\nlandWas = diffuseColor.rgb; landTo = usedLand( landWas, ( 1.0 - min( glowing, 1.0 ) ) * ( 1.0 - petals ) );' : ''}
 #endif
 `;
 const WEAR = PLAIN ? PLAIN_WEAR : FULL_WEAR;
@@ -640,7 +641,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
     s.uniforms.uFogNorth = worldUniforms.uFogNorth;
     s.uniforms.uPall = worldUniforms.uPall; s.uniforms.uSunk = worldUniforms.uSunk;
     s.uniforms.uHaze = worldUniforms.uHaze; s.uniforms.uHazeSun = worldUniforms.uHazeSun; s.uniforms.uHazeDir = worldUniforms.uHazeDir; s.uniforms.uShade = worldUniforms.uShade;
-    Object.assign(s.uniforms, surfaceUniforms, giantShade); if (MODELS) Object.assign(s.uniforms, kitUniforms); s.uniforms.uInkless = styleUniforms.uInkless; s.uniforms.uLeaf = styleUniforms.uLeaf;
+    Object.assign(s.uniforms, surfaceUniforms, giantShade); if (ZONED) Object.assign(s.uniforms, zoneUniforms); if (MODELS) Object.assign(s.uniforms, kitUniforms); s.uniforms.uInkless = styleUniforms.uInkless; s.uniforms.uLeaf = styleUniforms.uLeaf;
     const defines = `${thrift.on ? '#define THRIFTY\n' : ''}${PAINTED ? `#define GROWN ${v.leafy ? '1.0' : '0.0'}\n` : ''}${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}${v.seeThrough ? '#define EARTHY\n#define SHARED\nvarying float vShare;\n' : ''}`;
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${defines}${WORLD_PARS}\n${SPIN_FN}\nvoid main() {`)
@@ -650,11 +651,11 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
       .replace('#include <project_vertex>', `#include <project_vertex>\n${FAR_BODY}`)
       .replace('#include <fog_vertex>', FOG_VERT.replace('FOG_BASE', (v.fogBase ?? 0).toFixed(3)));
     s.fragmentShader = patchRamp(s.fragmentShader, true)
-      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0, paned = 0.0;\nuniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${PAINTED ? 'uniform float uInkless;' : ''}\n${HAZE_GLSL}\n${SUNK_GLSL}\n${SHADE_GLSL}\n${GIANT_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\nvarying float vEarth;\n${PAINTED && !PLAIN ? 'varying vec4 vEdge;' : ''}\n#endif\n${SURFACE_GLSL}${v.surfaced === false ? '' : KIT_PARS}\nvoid main() {`)
+      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0, paned = 0.0;\n${ZONED ? `float petals = 0.0;${USED_GLSL}` : ''}uniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${PAINTED ? 'uniform float uInkless;' : ''}\n${HAZE_GLSL}\n${SUNK_GLSL}\n${SHADE_GLSL}\n${GIANT_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\nvarying float vEarth;\n${PAINTED && !PLAIN ? 'varying vec4 vEdge;' : ''}\n#endif\n${SURFACE_GLSL}${v.surfaced === false ? '' : KIT_PARS}\nvoid main() {`)
       .replace('#include <alphatest_fragment>', `${WEAR}\n#include <alphatest_fragment>`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = surfBend( normal, gl_FrontFacing ? 1.0 : - 1.0 );' + (MODELS && v.surfaced !== false ? '\nnormal = kitBend( normal );' : ''))
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${SHADE}`)
-      .replace('#include <opaque_fragment>', `${SHINE}\n${GLOW}\n#include <opaque_fragment>`)
+      .replace('#include <opaque_fragment>', `${v.pall !== false && ZONED ? USED_LIT_GLSL : ''}${SHINE}\n${GLOW}\n#include <opaque_fragment>`)
       .replace('#include <fog_fragment>', PAINTED ? `${FOG_FRAG}\n#ifdef SURFACED\nif ( vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)}${MODELS ? ` && vTexN.w < ${(KIT_LAYER - 0.5).toFixed(1)}` : ''} ) gl_FragColor.a = 1.0 - 0.8 * uInkless;\n#endif${v.leafy ? '\ngl_FragColor.a = 1.0 - uInkless;' : v.seeThrough ? '\n// No line round every pixel of what is coming or going.\nif ( vShare < 1.5 ) gl_FragColor.a = 1.0 - uInkless;' : ''}` : FOG_FRAG);
     if (v.seeThrough) s.fragmentShader = s.fragmentShader.replace('void main() {', `void main() {\n${SHARE_GLSL}`);
     if (v.grounded && !PLAIN) patchContact(s);

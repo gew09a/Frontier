@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PLAIN } from '../../graphics.ts';
-import { createWorldMaterial, inLook, LAND_GLSL, OTHER, PAINTED, PUDDLE_GLSL } from '../../materials/index.ts';
+import { createWorldMaterial, DEAD_GLSL, inLook, LAND_GLSL, OTHER, PAINTED, PUDDLE_GLSL, USED } from '../../materials/index.ts';
 import { LATE } from '../../order.ts';
 import { WAY_GLSL } from '../frontier/way.ts';
 import { CAVE_PARS, caveHole, caveUniforms } from '../dungeon/material.ts';
@@ -107,7 +107,7 @@ uniform float uHeat, uUnderEnd;
 uniform mediump sampler2DArray uUnder;
 uniform float uTime, uNight, uShimmer;
 uniform vec3 uSkyLow;
-${PAINTED ? DIRT_GLSL : ''}
+${PAINTED ? DIRT_GLSL : ''}${USED ? DEAD_GLSL : ''}
 ${BASALT_GLSL}
 vec3 landGlow = vec3( 0.0 );
 float mirror = 0.0;
@@ -221,6 +221,28 @@ const CARTS = /* glsl */`if ( road < 3.4 && dist < 88.0 && grade < 0.5 ) {
       // Between the wheels, where only the horse goes.
       worn *= 1.0 - 0.62 * cart * step( 0.004, own_ ) * ( 1.0 - smoothstep( 0.10, 0.30, own_ ) ) * ( 1.0 - smoothstep( 0.0, 1.0, road ) ) * ( 1.0 - snowy_ ) * smoothstep( 0.40, 0.55, wide * 0.5 + drift.g * 0.5 );
     }`;
+
+/**
+ * A land that is used (materials/used.ts). Bare earth is no smooth floor: damp dark stains with frayed rims, dust trodden pale between them, its own drawing deeper, and the tops of
+ * small stones where they have worked their way up. In the meadows the grass is dead in places, the more the nearer to where people go, and here and there it is gone.
+ */
+const WORN_LAND = /* glsl */`{
+    float open_ = ( 1.0 - steep ) * ( 1.0 - snowy_ ), tuft_ = texture( uSurfTint, vec3( wp / 4.7 + 0.43, float( SURF_EARTH ) ) ).a, bare_ = worn * ( 1.0 - smoothstep( 0.36, 0.60, grade ) ) * open_ * uUsed;
+    if ( bare_ > 0.01 ) {
+      float small_ = texture( uSurfTint, vec3( wp.yx / 1.9 + 0.57, float( SURF_EARTH ) ) ).a, by_ = 1.0 - smoothstep( 40.0, 140.0, dist );
+      float stain = smoothstep( 0.47, 0.60, n * 0.34 + tuft_ * 0.42 + mix( 0.5, small_, by_ ) * 0.24 ), dust_ = smoothstep( 0.50, 0.66, wide * 0.40 + ( 1.0 - tuft_ ) * 0.60 );
+      col *= mix( vec3( 1.0 ), vec3( 0.62, 0.57, 0.55 ), stain * bare_ * 0.85 ); col *= 1.0 + 0.14 * dust_ * ( 1.0 - stain ) * bare_;
+      s.tint = max( vec3( 0.25 ), mix( vec3( 1.0 ), s.tint, 1.0 + 0.9 * bare_ * by_ ) ); s.slope *= 1.0 + 0.5 * bare_; gloss = mix( gloss, 0.62, stain * bare_ * 0.5 );
+      float lie_ = smoothstep( 0.46, 0.60, small_ * 0.45 + drift.g * 0.55 ) * bare_ * ( 1.0 - smoothstep( 22.0, 60.0, dist ) );
+      if ( lie_ > 0.02 ) { Surf peb = groundFlat( GR_GRAVEL, wp ); float k = smoothstep( 0.56, 0.70, peb.h ) * lie_; col = mix( col, mix( vRock, vec3( dot( vRock, vec3( 0.34, 0.50, 0.16 ) ) ), 0.4 ) * ( 0.62 + 0.60 * peb.h ), k * 0.85 ); s.slope = mix( s.slope, peb.slope, k ); }
+    }
+    float grassy_ = turfy * open_ * ( 1.0 - worn ) * mid_;
+    if ( grassy_ > 0.01 ) {
+      float dead = deadGrass( n, wide, tuft_, max( smoothstep( 0.02, 0.35, wear.x ), smoothstep( 5.0, 2.0, road ) ) ), lum = dot( col, vec3( 0.30, 0.56, 0.14 ) );
+      col = mix( col, lum * STRAW, dead * grassy_ * 0.62 ); col = mix( col, lum * vec3( 1.22, 0.90, 0.62 ) * 0.86, smoothstep( 0.80, 1.0, dead ) * grassy_ * smoothstep( 0.52, 0.62, tuft_ ) * 0.7 );
+    }
+  }
+  `;
 
 const FRAG = /* glsl */`
 #include <color_fragment>
@@ -396,7 +418,7 @@ const FRAG = /* glsl */`
     vec3 dirt = mix( vTone * vec3( 0.80, 0.70, 0.60 ), mix( vec3( 0.150, 0.108, 0.074 ), vec3( 0.262, 0.196, 0.138 ), clamp( n * 0.8 + wide * 0.4 - 0.1, 0.0, 1.0 ) ), 0.62 * ( 1.0 - vMore.x * 0.7 ) );
     float rut = ( 1.0 - smoothstep( 0.10, 0.42, abs( road - 0.92 - ( n - 0.5 ) * 0.5 ) ) ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 26.0, 90.0, dist ) );
     ${PAINTED ? 'dirt = landDirt( vTone, clamp( n * 0.9 + wide * 0.4 - 0.15, 0.0, 1.0 ), snowy_, vMore.x, rut * 0.6 + 0.35 * n );' : ''}
-    dirt *= 1.0 - ${inLook('0.32', '0.34')} * rut;
+    dirt *= 1.0 - ${inLook('0.32', '0.34')} * rut;${USED ? '\n    dirt *= 1.0 - 0.34 * uUsed * rut * smoothstep( 0.36, 0.56, drift.g * 0.5 + wide * 0.5 );' : ''}
     ${PAINTED ? CARTS : ''}
     ${PAINTED ? `// Small stones thrown to the side, along both rims.
     float thrown = smoothstep( 1.35, 2.2, road + ( n - 0.5 ) * 1.2 ) * smoothstep( 0.44, 0.62, drift.g * 0.5 + wide * 0.5 ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 30.0, 90.0, dist ) ) * ( 1.0 - snowy_ );
@@ -413,7 +435,7 @@ const FRAG = /* glsl */`
     }
     col = mix( col, dirt, t ); s = surfOver( s, under, lies, ${inLook('0.34', '0.22')} ); gloss = mix( gloss, wet, t ); landGlow *= 1.0 - t;
   }
-  ${PAINTED ? DRIFTED + AT_FEET : ''}
+  ${PAINTED ? DRIFTED + AT_FEET : ''}${USED && PAINTED ? WORN_LAND : ''}
   // Chalk, where somebody has cut a picture into the hill. Asked only inside its box, so it costs nobody else anything.
   vec2 fig = abs( wp - uFigureBox.xy );
   if ( uFigureN > 0 && fig.x < uFigureBox.z && fig.y < uFigureBox.w ) {
