@@ -62,7 +62,7 @@ export async function continentScene({ q: asked, scene, camera, renderer }: EnvM
   }
   const look = async (said: URLSearchParams): Promise<object> => {
     const s = await staged(said);
-    await stage(scene, (unit) => { const u = spawnUnit(unit, 7); simulate(u, unit, 'idle', 0.3); return u.object; });
+    await stage(scene, (unit, anim, time) => { const u = spawnUnit(unit, 7); simulate(u, unit, anim, time); return u.object; });
     if ((s.get('look') ?? '') in STYLES) setStyle(s.get('look') as Look);
     hold = placeLine(s) ?? placeGate(s) ?? placeYard(s) ?? placeFront(s) ?? placeHold(s);
     if (s.get('city') !== shown) { city = placeCity(s); shown = s.get('city'); }
