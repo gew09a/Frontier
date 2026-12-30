@@ -6,7 +6,7 @@ import { folkAnims } from '../../characters/clips/folk.ts';
 import type { SkeletonInstance } from '../../characters/rig.ts';
 import { modelPaints } from '../../materials/modelled.ts';
 import { createModelAnimator, forgetMoves, movesOf } from '../animator.ts';
-import { ask, dressStats, dressed, expect, hold, isComing, onGone, paletteOf, waiting, wears, type Dressed } from '../dress.ts';
+import { ask, dressStats, dressed, expect, hold, isComing, onGone, paletteOf, waiting, wears, type Dressed, type Picked } from '../dress.ts';
 import { art, loadArt, pages } from '../store.ts';
 import { beastFor } from './beasts.ts';
 import { deadFor } from './dead.ts';
@@ -15,13 +15,25 @@ import type { Part, Role } from './role.ts';
 
 export type { Part, Role } from './role.ts';
 
+/** Pieces that are dyed by themselves say which of his coats of colours is theirs (dress.ts, wornOf). */
+const fits = new WeakMap<Role, { worn: readonly string[]; coats: readonly Picked[] }>();
+export function wornBy(role: Role): { worn: readonly string[]; coats: readonly Picked[] } {
+  let f = fits.get(role);
+  if (!f) {
+    const keys: string[] = [], coats: Picked[] = [];
+    const worn = role.worn.map((id) => { const own = role.coats?.[id]; if (!own) return id; const key = JSON.stringify(own); let n = keys.indexOf(key); if (n < 0) { n = keys.push(key) - 1; coats.push(own); } return `${id}~${n + 1}`; });
+    fits.set(role, (f = { worn, coats }));
+  }
+  return f;
+}
+
 /** Who somebody is played by, whether his model is here or not. Whoever goes by his own name comes before whoever goes by his body. */
-export function partFor(body: string, desc: Pick<CharacterDesc, 'kind' | 'gear' | 'def'>, tint?: CharacterDesc['tint']): Part | null {
+export function partFor(body: string, desc: Who, tint?: CharacterDesc['tint']): Part | null {
   const dead = deadFor(body, desc.def, tint); if (dead) return dead;
   const beast = beastFor(desc.def, body); if (beast) return { name: `${desc.def}/${body}`, role: beast, tint: beast.tint ?? tint };
   return personFor(body, desc, tint);
 }
-type Who = Pick<CharacterDesc, 'kind' | 'gear' | 'def'>;
+type Who = Pick<CharacterDesc, 'kind' | 'gear' | 'def'> & Partial<Pick<CharacterDesc, 'seed' | 'tool'>>;
 /** What he is drawn from, or null: nobody plays him, or he is not here. */
 export function castFor(body: string, desc: Who, tint?: CharacterDesc['tint']): CharacterDefinition | null {
   if (!art()) return null;
@@ -34,17 +46,17 @@ export function castFor(body: string, desc: Who, tint?: CharacterDesc['tint']): 
  */
 export function castSoon(body: string, desc: Who, tint?: CharacterDesc['tint']): ((far: number) => boolean) | null {
   const p = art() && partFor(body, desc, tint); if (!p) return null;
-  missed.set(p.role.worn.join('+'), p.role.worn);
-  return (far) => ask(p.role.worn, far) && modelled(p.name, p.role, p.tint ?? p.role.tint) !== null;
+  const { worn } = wornBy(p.role); missed.set(worn.join('+'), worn);
+  return (far) => ask(worn, far) && modelled(p.name, p.role, p.tint ?? p.role.tint) !== null;
 }
 /** Whoever was made the old way because his model was not here, so far: a picture of a scene (preview/main.ts) is taken when they are. */
 export const missed = new Map<string, readonly string[]>();
 /** Everybody who lives in a country, before the first of them is met. */
 export function castAhead(all: readonly { body: string; desc: Who; tint?: CharacterDesc['tint'] }[]): void {
-  if (art()) expect(all.flatMap(({ body, desc, tint }) => { const p = partFor(body, desc, tint); return p ? [p.role.worn] : []; }));
+  if (art()) expect(all.flatMap(({ body, desc, tint }) => { const p = partFor(body, desc, tint); return p ? [wornBy(p.role).worn] : []; }));
 }
 /** Is his model on its way? */
-export function castComing(body: string, desc: Who, tint?: CharacterDesc['tint']): boolean { const p = art() && partFor(body, desc, tint); return !!p && isComing(p.role.worn); }
+export function castComing(body: string, desc: Who, tint?: CharacterDesc['tint']): boolean { const p = art() && partFor(body, desc, tint); return !!p && isComing(wornBy(p.role).worn); }
 /** Is somebody one can see still waited for? */
 export const castWaits = (): boolean => art() !== null && waiting();
 
@@ -59,11 +71,11 @@ const bodies = new Map<string, { d: Dressed; def: CharacterDefinition }>();
 onGone((d) => { for (const [k, b] of bodies) if (b.d === d) bodies.delete(k); if (!wears((o) => o.skeleton === d.skeleton && o.moves === d.moves)) forgetMoves(d); });
 /** One body with these things on, or null as long as they are not here. */
 export function modelled(name: string, role: Role, tint?: CharacterDesc['tint']): CharacterDefinition | null {
-  const d = dressed(role.worn); if (!d) return null;
-  const key = `${name}|${d.key}|${JSON.stringify(role.colours ?? {})}|${tint?.join() ?? ''}|${role.light ?? ''}|${role.lift ?? ''}`, known = bodies.get(key); if (known) return known.def;
+  const { worn, coats } = wornBy(role), d = dressed(worn); if (!d) return null;
+  const key = `${name}|${d.key}|${JSON.stringify([role.colours ?? {}, coats])}|${tint?.join() ?? ''}|${role.light ?? ''}|${role.lift ?? ''}`, known = bodies.get(key); if (known) return known.def;
   const m = movesOf(d); if (!m) return null;
   const ours: AnimSet | null = d.rig.people ? folkAnims(d.rig.rig.spec, {}) : null, book = pages(), size = role.height / d.tall, lift = (role.lift ?? 0) / size;
-  const model: ModelBody = { rig: d.rig.rig, levels: d.levels, palette: paletteOf(d, role.colours, tint, role.light), triangles: d.triangles, paints: modelPaints(book), deliver: (gl) => book.deliver(gl, d.skins), hold: () => hold(d), animate: (inst, scale, seed) => { const a = createModelAnimator(d, m, inst, ours, scale, seed); return lift ? hung(a, inst, d.rig.rig.rest[4]!, lift) : a; } };
+  const model: ModelBody = { rig: d.rig.rig, levels: d.levels, palette: paletteOf(d, role.colours, tint, role.light, coats), triangles: d.triangles, paints: modelPaints(book), deliver: (gl) => book.deliver(gl, d.skins), hold: () => hold(d), animate: (inst, scale, seed) => { const a = createModelAnimator(d, m, inst, ours, scale, seed); return lift ? hung(a, inst, d.rig.rig.rest[4]!, lift) : a; } };
   const def: CharacterDefinition = { rig: d.rig.rig.spec, build: () => {}, anim: ours ?? ({} as AnimSet), model, size, height: d.tall + lift, reach: d.levels[0]!.boundingSphere!.radius * 1.4, rim: role.rim ?? '#ffe6cf', rimStrength: role.rimStrength ?? 0.35, muzzle: (role.muzzle as CharacterDefinition['muzzle'] | undefined) ?? { bone: d.rig.people ? 'handR' : 'head', at: d.rig.people ? [0, 0, 0.6] : [0, 0, 0.2] }, glows: [] };
   bodies.set(key, { d, def });
   return def;
