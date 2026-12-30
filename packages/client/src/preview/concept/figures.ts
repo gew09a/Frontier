@@ -91,13 +91,14 @@ export function sitterHead(o: { step?: number; seed?: number; crown?: number; wo
 /** Puts what was made round 0 where a head is. */
 export function headed(at: P3, look: readonly [number, number, number], s: number): THREE.Matrix4 { return new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion().setFromEuler(new THREE.Euler(-look[1], look[0], look[2], 'YXZ')), new THREE.Vector3(s, s, s)); }
 export interface Statue { group: THREE.Group; /** Its skin as one sees it, in its own metres: to plant on, to stand on. */ skins: THREE.BufferGeometry[]; eyes: P3[]; body: Mass }
-export interface Hide { rock: string; rock2: string; rock3: string; moss: string; moss2: string; /** How much of it is overgrown, 0..1. */ green?: number; tex?: number; bands?: number; warm?: string }
+export interface Hide { rock: string; rock2: string; rock3: string; moss: string; moss2: string; /** How much of it is overgrown, 0..1. */ green?: number; tex?: number; bands?: number; /** Where it has been wetted again and again, and has gone dark: places and how far round them, in its own metres. */ stain?: readonly (readonly [at: P3, r: number])[] }
+const STAIN = new THREE.Color('#3a100c');
 /** Paint for old stone that has things growing on it. `size`: metres of its patches. */
 export function weathered(m: Mass, h: Hide, size: number, far: number): Wear {
   const A = new THREE.Color(h.rock), B = new THREE.Color(h.rock2), C = new THREE.Color(h.rock3), G = new THREE.Color(h.moss), H = new THREE.Color(h.moss2), t = new THREE.Color(), g = h.green ?? 0.5, b = h.bands ?? size * 0.6;
   return (p, n, out) => { const a = fbm(p.x / size, p.y / size, p.z / size, 3), f = soft(p.x / (size * 0.18), p.y / (size * 0.18), p.z / (size * 0.18)), sky = open(m, p, n, far), bed = soft(p.x / (size * 3), p.y / b + 0.5 * a, p.z / (size * 3)), wet = soft(p.x / (size * 0.16), p.y / (size * 2.2), p.z / (size * 0.16));
     out.copy(A).lerp(B, smooth(-0.35, 0.35, bed)).lerp(C, 0.7 * smooth(0.05, 0.5, a + 0.35 * f)).multiplyScalar((0.30 + 0.70 * sky) * (1 - 0.24 * smooth(0.1, 0.6, wet)) * (1 + 0.12 * f) * (1 - 0.2 * smooth(-0.1, -0.8, n.y)));
-    const k = smooth(0.62 - 0.55 * g, 0.86 - 0.45 * g, n.y * 0.75 + 0.45 * a + 0.22 * f + 0.12); if (k > 0.02) { t.copy(G).lerp(H, smooth(-0.3, 0.4, f + a)).multiplyScalar((0.42 + 0.58 * sky) * (0.94 + 0.12 * f)); out.lerp(t, k); } return k > 0.6 ? 'moss' : 'stone'; };
+    if (h.stain) for (const [q, r] of h.stain) { const d = Math.hypot(p.x - q[0], (p.y - q[1]) * 0.8, p.z - q[2]) / r; if (d < 1.4) out.lerp(STAIN, 0.86 * smooth(1.25, 0.55, d + 0.35 * f - 0.25 * smooth(0.1, 0.6, wet) * smooth(0, 1, n.y < 0.5 ? 1 : 0))); } const k = (h.stain?.some(([q, r]) => Math.hypot(p.x - q[0], p.y - q[1], p.z - q[2]) < r) ? 0.15 : 1) * smooth(0.62 - 0.55 * g, 0.86 - 0.45 * g, n.y * 0.75 + 0.45 * a + 0.22 * f + 0.12); if (k > 0.02) { t.copy(G).lerp(H, smooth(-0.3, 0.4, f + a)).multiplyScalar((0.42 + 0.58 * sky) * (0.94 + 0.12 * f)); out.lerp(t, k); } return k > 0.6 ? 'moss' : 'stone'; };
 }
 /** Somebody of stone, whole: body, head, eyes. `s`: how many metres one of his 100 is. */
 export function statue(j: Joints, head: Mass, headSize: number, hide: Hide, o: Build & { eyes?: readonly P3[]; eye?: string; eyeR?: number; teeth?: readonly [P3, P3, P3][]; ground?: Bone[] } = {}): Statue {
@@ -106,6 +107,8 @@ export function statue(j: Joints, head: Mass, headSize: number, hide: Hide, o: B
   for (const t of o.teeth ?? []) { const m = solid(limb(t, [0.085, 0.07, 0.015], 9, 5), paint('#d9cfae', '#a99c74', { size: 0.3 }), { surf: 'bone', coarse: 0.3 }); m.applyMatrix4(at); g.add(m); }
   const hs = head.geometry.clone().applyMatrix4(at); return { group: g, skins: [b.geometry, hs], eyes, body: b };
 }
+/** From a statue's own metres to those of the picture. */
+export const stands = (at0: P3, yaw: number, s: number) => (p: P3): P3 => [at0[0] + (p[0] * Math.cos(yaw) + p[2] * Math.sin(yaw)) * s, at0[1] + p[1] * s, at0[2] + (p[2] * Math.cos(yaw) - p[0] * Math.sin(yaw)) * s];
 /** Places on a skin that look up enough for something to grow there. `s`, `at`, `yaw`: how that thing stands in the picture. */
 export function growing(skins: readonly THREE.BufferGeometry[], n: number, seed: number, o: { at?: P3; yaw?: number; s?: number; up?: number; tilt?: readonly [number, number]; ok?: (x: number, y: number, z: number, ny: number) => boolean } = {}): { at: P3; ny: number; k: number }[] {
   const r = dice(seed * 41 + 3), out: { at: P3; ny: number; k: number }[] = [], total = skins.reduce((a, g) => a + g.getAttribute('position').count, 0), s = o.s ?? 1, c = Math.cos(o.yaw ?? 0), d = Math.sin(o.yaw ?? 0), [ax, ay, az] = o.at ?? [0, 0, 0];
