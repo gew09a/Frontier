@@ -36,6 +36,8 @@ const NEAR_M = 560, plain = (x: number, z: number): boolean => {
 const free = (x: number, z: number): boolean => clear(x, z) && regionAt(x, z) !== null && !waterAt(x, z) && contSlope(x, z, 2) < 0.5 && contRoadDistance(x, z) > 4 && places.every((p) => Math.hypot(p.x - x, p.z - z) > p.r) && !stands(x, z) && plain(x, z) && reach(x, z);
 const steep = (x: number, z: number): number => { let m = 0; for (let a = 0; a < 8; a++) m = Math.max(m, contSlope(x + Math.sin(a * 0.785) * 8, z + Math.cos(a * 0.785) * 8, 3)); return m; };
 const likes = (family: string, x: number, z: number): number => {
+  // Nothing grows on the bare beach.
+  if (family !== 'metal' && biomeAt(x, z) === 'beach') return 0;
   const near = contRoadDistance(x, z) < 60 ? 1.25 : 1, wood = /broadleaf|oldgrowth|conifer|taiga|gloam|jungle/.test(biomeAt(x, z)), s = contSlope(x, z, 3);
   return near * (family === 'metal' ? (steep(x, z) > 0.7 ? 2.5 : steep(x, z) > 0.45 ? 1.4 : 0.15) : family === 'timber' ? (s < 0.32 ? (wood ? 2 : 0.6) : 0) : s < 0.4 ? (wood ? 0.7 : 1) : 0);
 };
@@ -50,7 +52,7 @@ const FAR_M = [0, 750, 1300, 0], FIRST = { near: 120, far: 430, each: 12, apart:
 const lies: { m: (typeof FRONT_MATERIALS)[number]; c: string; most: number }[] = [];
 for (const m of FRONT_MATERIALS) if (m.region) lies.push({ m, c: m.region as string, most: many(byStep(m.id), m.region as string, 1) });
 for (const g of LAND_GOODS) for (const [c, ids] of Object.entries(g.also ?? {})) if (homeNow(c) === c) for (const id of ids) lies.push({ m: FRONT_MATERIALS.find((m) => m.id === id)!, c, most: many(byStep(id), c, 0.5) });
-for (const { m, c } of lies) { const kept = (old[c]?.[m.id] ?? []).filter((r) => free(r[1], r[2]) && regionAt(r[1], r[2]) === c && off({ x: r[1], z: r[2] }) > FAR_M[byStep(m.id)]!); (out[c] ??= {})[m.id] = kept.slice(); for (const r of kept) all.push({ x: r[1], z: r[2] }); }
+for (const { m, c } of lies) { const kept = (old[c]?.[m.id] ?? []).filter((r) => free(r[1], r[2]) && regionAt(r[1], r[2]) === c && off({ x: r[1], z: r[2] }) > FAR_M[byStep(m.id)]! && likes(m.family, r[1], r[2]) > 0); (out[c] ??= {})[m.id] = kept.slice(); for (const r of kept) all.push({ x: r[1], z: r[2] }); }
 // The best of a land lies round its main place, and nowhere else.
 const BY_SEAT = 620, seats = FRONT_PLAN.nodes.filter((n) => n.ring === 4);
 const want = lies.map(({ m, c, most }) => ({ m, c, most, step: byStep(m.id), used: Math.max(0, ...(old[c]?.[m.id] ?? []).map((r) => r[0])), spots: spots.filter((s) => s.country === c && off(s) > FAR_M[byStep(m.id)]! && (byStep(m.id) < 3 || seats.some((n) => Math.hypot(n.x - s.x, n.z - s.z) < BY_SEAT))).map((s) => ({ ...s, v: likes(m.family, s.x, s.z) * (0.5 + 0.5 * luck(m.id, s.x, s.z)) })).filter((s) => s.v > 0).sort((a, b) => b.v - a.v) }));
