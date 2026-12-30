@@ -87,7 +87,7 @@ export const WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
     camps: {
       name: 'Camps at Northwood Mill',
       text: 'The Vhar guard Northwood Mill with {n} camps.\n\nBring a group of {size} and destroy all of them. The work won\'t stop until the guards are gone.',
-      wait: 'All {n} camps are around the mill.',
+      wait: 'The {n} camps are around the mill.',
       done: 'That was the last of the guards. Only {captain} and the workers are left.',
     },
     captain: {
@@ -125,7 +125,7 @@ export const WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
     camps: {
       name: 'Camps at Stonehill Quarry',
       text: 'There are {n} Vhar camps around Stonehill Quarry. The soldiers guard the stone and the road.\n\nBring a group of {size} and destroy the camps.',
-      wait: 'All {n} camps are close to the quarry.',
+      wait: 'The {n} camps are close to the quarry.',
       done: 'The guards are gone. Now we can go into the quarry.',
     },
     captain: {
@@ -163,7 +163,7 @@ export const WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
     camps: {
       name: 'Camps at Longbridge',
       text: 'The Vhar have {n} camps around Longbridge. We have to defeat them before we can take the bridge.\n\nBring a group of {size} and destroy all of them.',
-      wait: 'All {n} camps are near the village.',
+      wait: 'The {n} camps are near the village.',
       done: 'That\'s all of them. Now we go for the bridge.',
     },
     captain: {
@@ -201,7 +201,7 @@ export const WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
     camps: {
       name: 'Camps at Highridge Mine',
       text: 'There are {n} Vhar camps around Highridge Mine.\n\nBring a group of {size} and destroy them. We can\'t get to the mine while the guards are there.',
-      wait: 'All {n} camps are near the mine.',
+      wait: 'The {n} camps are near the mine.',
       done: 'The camps are gone, and the road to the mine is open.',
     },
     captain: {
@@ -239,7 +239,7 @@ export const WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
     camps: {
       name: 'Camps at Eastbrook',
       text: 'There are {n} Vhar camps around Eastbrook.\n\nBring a group of {size} and destroy them before we go into the village.',
-      wait: 'All {n} camps are outside the village.',
+      wait: 'The {n} camps are outside the village.',
       done: 'Nobody is left out there. Now we have to deal with the sorcerer.',
     },
     captain: {
@@ -278,7 +278,7 @@ export const WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
       name: 'Camps at Eastgate',
       text: 'There are {n} camps outside the walls of Eastgate. We can\'t reach the gate while they are there.\n\nBring a group of {size} and destroy all of them.',
       late: 'The {n} camps outside Eastgate are already destroyed.\n\nThe Vhar are closing the gate and building barricades in the streets. {captain} is still in there.',
-      wait: 'All {n} camps are in front of the walls.',
+      wait: 'The {n} camps are in front of the walls.',
       done: 'The camps are gone. The Vhar are closing the gate and building barricades in the streets.',
     },
     captain: {

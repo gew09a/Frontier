@@ -63,7 +63,7 @@ export const FIVE_WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
     camps: {
       name: 'Camps at Saltmouth',
       text: 'There are {n} Vhar camps around Saltmouth.\n\nBring a group of {size} and destroy them, so nobody can attack us from behind when we go into the town.',
-      wait: 'All {n} camps are around the town.',
+      wait: 'The {n} camps are around the town.',
       done: 'The camps are gone. Now we can get into Saltmouth.',
     },
     captain: {
@@ -101,7 +101,7 @@ export const FIVE_WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
     camps: {
       name: 'Guards at Southwood Camp',
       text: 'The Vhar have {n} camps of soldiers around Southwood Camp.\n\nBring a group of {size} and destroy them, so we can get to the workers.',
-      wait: 'All {n} camps are in the forest around Southwood Camp.',
+      wait: 'The {n} camps are in the forest around Southwood Camp.',
       done: 'The soldiers are gone. Only {captain} is left.',
     },
     captain: {
@@ -139,7 +139,7 @@ export const FIVE_WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
     camps: {
       name: 'Outside the War Camp',
       text: 'There are {n} smaller camps around the Vhar War Camp. They guard the roads that lead to it.\n\nBring a group of {size} and destroy them.',
-      wait: 'All {n} camps are around the war camp.',
+      wait: 'The {n} camps are around the war camp.',
       done: 'Now the war camp is on its own.',
     },
     captain: {
@@ -177,7 +177,7 @@ export const FIVE_WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
     camps: {
       name: 'Camps at Southford',
       text: 'The Vhar have {n} camps around Southford.\n\nBring a group of {size} and destroy them. Try not to damage the fields, people here need the harvest.',
-      wait: 'All {n} camps are around the village.',
+      wait: 'The {n} camps are around the village.',
       done: 'The soldiers are gone, and most of the harvest is safe.',
     },
     captain: {
@@ -215,7 +215,7 @@ export const FIVE_WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
     camps: {
       name: 'Camps at Riverwatch',
       text: 'There are {n} Vhar camps around Riverwatch.\n\nBring a group of {size} and destroy them before we attack the fort.',
-      wait: 'All {n} camps are around the fort.',
+      wait: 'The {n} camps are around the fort.',
       done: 'The camps are gone, and I don\'t think the fort has noticed yet.',
     },
     captain: {

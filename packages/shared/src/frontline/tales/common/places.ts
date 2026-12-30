@@ -13,7 +13,7 @@ export const BY_KIND: Readonly<Partial<Record<PlaceKind, NodeWords>>> = {
     camps: {
       name: 'Soldiers at {place}',
       text: 'The soldiers at {place} are in {n} camps around the village. We have to defeat them before we go in.\n\nBring a group of {size} and destroy the camps.',
-      wait: 'All {n} camps are outside the village.',
+      wait: 'The {n} camps are outside the village.',
       done: 'The soldiers are gone. That leaves the village and {captain}.',
     },
   },
@@ -55,7 +55,7 @@ export const BY_KIND: Readonly<Partial<Record<PlaceKind, NodeWords>>> = {
     camps: {
       name: 'Outside the Walls',
       text: 'The Vhar have {n} camps outside the walls of {place}. We can\'t reach the gate while they are there.\n\nBring a group of {size} and destroy them.',
-      wait: 'All {n} camps are outside the walls.',
+      wait: 'The {n} camps are outside the walls.',
       done: 'The way to the gate is clear. The Vhar are building barricades in the streets.',
       late: 'The {n} camps outside {place} are already destroyed. The Vhar inside have seen it.\n\nThey are building barricades in the streets. {captain} is still in there.',
     },
