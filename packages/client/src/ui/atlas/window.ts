@@ -118,7 +118,7 @@ export function createAtlas(ui: Ui, mount: HTMLElement, tracking: Tracking): Par
   let moving = false, heldBar: HTMLElement | null = null, heldBy: HTMLElement | null = null; const houses = createHouses();
   const place = (): void => {
     const p = parts!, o = now_(), dense = ui.scale * Math.min(2, window.devicePixelRatio || 1), step = (step_ = stepOf(eye.k, hole)) as Step, share = zoneShare(eye.k, o), key = `${eye.x}|${eye.z}|${eye.k}|${o.w}|${o.h}|${o.pad}|${dense}|${hover}|${p.sheets.continent !== null}|${areas.map((a) => a.x + a.look).join()}`; moved = false;
-    p.sheets.place(eye, o, dense, moving); const still = share > 0.98; p.signs.style.opacity = still ? '1' : '0'; p.signs.classList.toggle('is-off', !still); if (still) p.board.place(eye, o, step, moving);
+    p.sheets.place(eye, o, dense, moving); const still = share > 0.98; p.signs.hidden = !still; if (still) p.board.place(eye, o, step, moving);
     // A name of a country gives way: to signs, to their names and to the front, by a few steps within its country; else it is left out.
     const anew = settled !== `${step}|${Math.round(Math.log(eye.k) * 60)}|${warOf === null}|${fronts}`; if (anew && still) settled = `${step}|${Math.round(Math.log(eye.k) * 60)}|${warOf === null}|${fronts}`;
     const placed = new Set<object>();

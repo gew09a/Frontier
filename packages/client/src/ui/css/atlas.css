@@ -11,7 +11,7 @@
 .atlas__whose { position: absolute; }
 .atlas__ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .atlas::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 70px rgb(8 12 15 / .55); }
-.atlas__names, .atlas__signs { position: absolute; inset: 0; pointer-events: none; } .atlas__signs { transition: opacity .15s; } .atlas__signs.is-off * { pointer-events: none !important; }
+.atlas__names, .atlas__signs { position: absolute; inset: 0; pointer-events: none; } .atlas__signs[hidden] { display: none; }
 .atlas__names > * { position: absolute; left: 0; top: 0; white-space: nowrap; }
 
 /* Names: of the country wide apart and quiet, of places strong. A soft dark edge, so that they can be read on wood and field alike. */

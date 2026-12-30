@@ -1,4 +1,5 @@
 // @vitest-environment node
+// @ts-expect-error node types are not part of the client build
 import { readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { installLand, type Land } from '@frontier/shared';
