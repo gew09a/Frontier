@@ -31,7 +31,7 @@ export function armyScene({ q, scene, camera, renderer }: Ctx): void {
   const n = num('n', 300), across = Math.max(3, Math.round(Math.sqrt((n / 8) * 2.4)));
   for (let i = 0; i < n; i++) {
     const s = Math.floor(i / 8), row = Math.floor(s / across), cx = ((s % across) - (across - 1) / 2) * 13 + (row % 2 ? 6.5 : 0), cz = -(num('from', 6) + row * 12 + (s % 3) * 1.6), k = i % 8;
-    put(who[k % who.length]!, i * 31 + 5, cx + ((k % 4) - 1.5) * 1.9 + rng() * 0.3, cz - Math.floor(k / 4) * 2.2, rng() * 0.5 - 0.25, ANIMS[Math.floor(rng() * ANIMS.length)]!, rng() * 0.4, q.has('alone'));
+    put(who[i % who.length]!, i * 31 + 5, cx + ((k % 4) - 1.5) * 1.9 + rng() * 0.3, cz - Math.floor(k / 4) * 2.2, rng() * 0.5 - 0.25, ANIMS[Math.floor(rng() * ANIMS.length)]!, rng() * 0.4, q.has('alone'));
   }
   const t0 = performance.now(); for (let i = 0; i < 20; i++) ranks.muster(camera, near); const each = (performance.now() - t0) / 20;
   // What it takes to work out everybody's pose once.
