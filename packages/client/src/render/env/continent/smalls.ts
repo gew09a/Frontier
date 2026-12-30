@@ -4,6 +4,7 @@ import { withinRim } from '@frontier/shared/town';
 import { createWorldMaterial } from '../../materials/index.ts';
 import { propGeometry } from '../kit/prop.ts';
 import { QuickBatch } from '../quickBatch.ts';
+import { isBleak } from './bleak.ts';
 import { COMPANY_SIZE, SPECIES, createCompany, type Species } from '../vale/company.ts';
 import { createHerd } from '../vale/herd.ts';
 import { MODELS } from '../vale/life.ts';
@@ -14,7 +15,7 @@ import { MODELS } from '../vale/life.ts';
  */
 export interface Smalls { /** All of them, at the origin of the scene. */ readonly object: THREE.Group; update(dt: number, time: number, x: number, z: number): void; dispose(): void }
 
-const FIELD: readonly Species[] = ['rabbit', 'sparrow', 'crow', 'deer'], WOOD: readonly Species[] = ['squirrel', 'jay', 'deer', 'rabbit', 'fox'], WET: readonly Species[] = ['frog', 'crow', 'jay'], SHORE: readonly Species[] = ['gull'], COLD: readonly Species[] = ['rabbit', 'crow', 'deer'], DRY: readonly Species[] = ['sparrow', 'rabbit', 'crow', 'deer'], BARE: readonly Species[] = ['crow'], GREEN: readonly Species[] = ['cow', 'sheep', 'goose', 'goat', 'hen'], FARM: readonly Species[] = ['hen', 'pig', 'goose', 'goat', 'sparrow'], TOWN: readonly Species[] = ['pigeon', 'hen', 'sparrow'], NONE: readonly Species[] = [];
+const FIELD: readonly Species[] = ['rabbit', 'sparrow', 'crow', 'deer'], WOOD: readonly Species[] = ['squirrel', 'jay', 'deer', 'rabbit', 'fox'], WET: readonly Species[] = ['frog', 'crow', 'jay'], SHORE: readonly Species[] = ['gull'], COLD: readonly Species[] = ['rabbit', 'crow', 'deer'], DRY: readonly Species[] = ['sparrow', 'rabbit', 'crow', 'deer'], BARE: readonly Species[] = ['crow'], GREEN: readonly Species[] = ['cow', 'sheep', 'goose', 'goat', 'hen'], FARM: readonly Species[] = ['hen', 'pig', 'goose', 'goat', 'sparrow'], TOWN: readonly Species[] = ['pigeon', 'hen', 'sparrow'], NONE: readonly Species[] = [], GRIM: readonly Species[] = ['crow', 'rat', 'vulture'];
 /** The likeliest first. On lava, ice and stormy rock nothing small dares to be. */
 const LIVES: Readonly<Record<BiomeId, readonly Species[]>> = {
   meadow: FIELD, downs: FIELD, broadleaf: WOOD, oldgrowth: WOOD, marsh: WET, mangrove: WET, beach: SHORE, seacliff: SHORE, heath: FIELD,
@@ -53,7 +54,7 @@ export function createSmalls(land: Pick<Land, 'height' | 'biome' | 'road' | 'wat
   const herd = createHerd(mesh), object = new THREE.Group(); object.name = 'small things'; object.add(mesh, herd.object);
   const company = createCompany(herd, ids, {
     height: land.height,
-    who: (x, z) => (land.water(x, z) !== null ? NONE : among(x, z) ?? LIVES[land.biome(x, z)]),
+    who: (x, z) => (land.water(x, z) !== null ? NONE : isBleak(x, z) ? GRIM : among(x, z) ?? LIVES[land.biome(x, z)]),
     clear(x, z, r) {
       if (land.road(x, z) < 1.5 || !free(x, z, r) || land.water(x, z) !== null) return false;
       if (Math.hypot(land.height(x + 1.5, z) - land.height(x - 1.5, z), land.height(x, z + 1.5) - land.height(x, z - 1.5)) > STEEP * 3) return false;

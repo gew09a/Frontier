@@ -1,6 +1,7 @@
 import { CELL_M, cellKey, cellOf, levelSeat, contHeight, type Structure } from '@frontier/shared';
-import { layout, layoutKey, type FrontPlan, type LayoutMore, type NodeDef, type NodeId, type NodeLayout, type NodeState } from '@frontier/shared/frontline';
+import { holds, inAHaunt, layout, layoutKey, type FrontPlan, type LayoutMore, type NodeDef, type NodeId, type NodeLayout, type NodeState } from '@frontier/shared/frontline';
 import { structureFeed } from '../env/continent/feed.ts';
+import { BLEAK } from '../env/continent/bleak.ts';
 import { marvels } from '../env/continent/marvels.ts';
 import { createPortal } from './portal.ts';
 
@@ -9,6 +10,14 @@ import { createPortal } from './portal.ts';
  * see. Say `changed` whenever a node's state may have: what is new rises while one looks, what is gone sinks, and nothing happens if nothing did.
  */
 export interface NodeView { state: NodeState; more?: LayoutMore }
+/** So far round their places nothing hops about that belongs into a meadow, metres. */
+const BLEAK_M = 30;
+/** Is this theirs: the level ground of a place they hold, a camp of it, a yard where they work, a picket on a road, ground on which they raise their gates? */
+export function theirGround(plan: FrontPlan, stateOf: (id: NodeId) => NodeView | null, x: number, z: number): boolean {
+  const in_ = (ox: number, oz: number, r: number): boolean => (ox - x) ** 2 + (oz - z) ** 2 < (r + BLEAK_M) ** 2;
+  if (inAHaunt(x, z, BLEAK_M) || plan.pickets.some((p) => in_(p.x, p.z, p.r)) || plan.wilds.some((w) => w.kind === 'rift' && in_(w.x, w.z, w.r))) return true;
+  return plan.nodes.some((n) => in_(n.x, n.z, n.r + 60) && !holds(stateOf(n.id)?.state) && (n.ground.some(([a, b, r]) => in_(n.x + a, n.z + b, r)) || n.camps.some((c) => in_(c.x, c.z, c.r))));
+}
 export interface FrontFeed { changed(id?: NodeId): void; dispose(): void }
 export function showFront(plan: FrontPlan, stateOf: (id: NodeId) => NodeView | null, /** Whether a place is to be left out for now, because laying it out would hold up a picture; `changed` says when it can be seen. Left out: never. */ wait?: (id: NodeId) => boolean): FrontFeed {
   // A layout keeps within the reach of its node and of its camps.
@@ -26,9 +35,10 @@ export function showFront(plan: FrontPlan, stateOf: (id: NodeId) => NodeView | n
     clears: (cx, cz) => { const x = (cx + 0.5) * CELL_M, z = (cz + 0.5) * CELL_M; return at(cx, cz).flatMap((n) => of(n)?.scatterCleared.filter((c) => Math.abs(c.x - x) < CELL_M / 2 + c.r && Math.abs(c.z - z) < CELL_M / 2 + c.r) ?? []); },
     yards: () => plan.nodes.flatMap((n) => (met.has(n.id) ? of(n)?.yards ?? [] : [])),
   });
+  const bleak = (x: number, z: number): boolean => theirGround(plan, stateOf, x, z); BLEAK.push(bleak);
   marvels.add(createPortal(plan.portal, levelSeat({ kind: 'front_portal', ...plan.portal, s: 1 }, contHeight).y));
   // By what the scenery was last told, never by what somebody has asked for: the ground of all nodes is asked for each time one of them changes, and then the next one would count as done.
   const wordOf = (n: NodeDef): string => { const s = stateOf(n.id); return s ? layoutKey(n, s.state, s.more) : ''; }; for (const n of plan.nodes) shown.set(n.id, wordOf(n));
   const look = (n: NodeDef): void => { const word = wordOf(n), now = late.has(n.id) && !wait?.(n.id); if (now) { late.delete(n.id); meet(n); } if (shown.get(n.id) === word && !now) return; shown.set(n.id, word); structureFeed.invalidateAround(n.x, n.z, reach(n)); };
-  return { changed(id) { for (const n of plan.nodes) if (id === undefined || n.id === id) look(n); }, dispose() { structureFeed.remove('front'); marvels.remove('portal'); } };
+  return { changed(id) { for (const n of plan.nodes) if (id === undefined || n.id === id) look(n); }, dispose() { BLEAK.splice(BLEAK.indexOf(bleak), 1); structureFeed.remove('front'); marvels.remove('portal'); } };
 }

@@ -11,7 +11,7 @@ import type { Stage } from './herd.ts';
  * It asks its country three things (`CompanyLand`), so any land can have one. The models are the caller's: one
  * BatchedMesh with everything small in it, one draw call.
  */
-export type Species = 'rabbit' | 'squirrel' | 'frog' | 'deer' | 'sparrow' | 'jay' | 'crow' | 'pigeon' | 'gull' | 'hen' | 'goose' | 'cow' | 'sheep' | 'goat' | 'pig' | 'fox';
+export type Species = 'rabbit' | 'squirrel' | 'frog' | 'deer' | 'sparrow' | 'jay' | 'crow' | 'pigeon' | 'gull' | 'hen' | 'goose' | 'cow' | 'sheep' | 'goat' | 'pig' | 'fox' | 'rat' | 'vulture';
 export interface CompanyLand {
   height(x: number, z: number): number;
   /** Who might be met here, the likeliest first; empty where nothing small dares to be. */
@@ -37,6 +37,8 @@ export const SPECIES: Readonly<Record<Species, Kind>> = {
   sheep: { n: 4, still: 'sheep', low: 'sheep', moving: 'sheep', size: 1, spread: 4, shy: 3.2, pace: 3.4, bound: 0, hop: 0, made: true },
   goat: { n: 3, still: 'goat', low: 'goat', moving: 'goat', size: 1, spread: 4, shy: 2.2, pace: 3.6, bound: 0, hop: 0, made: true },
   pig: { n: 3, still: 'pig', low: 'pig', moving: 'pig', size: 1, spread: 2.6, shy: 1.6, pace: 2.8, bound: 0, hop: 0, made: true },
+  rat: { n: 3, still: 'rat', low: 'rat', moving: 'rat', size: 1, spread: 2.2, shy: 4.5, pace: 4.5, bound: 0, hop: 0, made: true },
+  vulture: { n: 2, still: 'vulture', low: 'vulture', moving: 'vulture', size: 1, spread: 2.4, shy: 5, pace: 3.2, bound: 0, hop: 0, made: true },
   fox: { n: 1, still: 'fox', low: 'fox', moving: 'fox', size: 1, spread: 3, shy: 10, pace: 6.5, bound: 0, hop: 0, made: true },
 };
 /** Groups, and the most there are of one: six times six bodies to move, and seldom more than twenty of them there. */

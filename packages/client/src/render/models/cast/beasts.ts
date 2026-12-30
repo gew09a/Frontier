@@ -90,6 +90,7 @@ export const SMALL: Readonly<Record<string, Small>> = {
   ...small(bird, 1.9, 'jay', 'jayFly'), ...small(dyed(bird, '#8a7050', 0.8), 1.9, 'sparrow', 'sparrowFly'), ...small(dyed(tall(bird, 0.36), '#7f848e', 0.8, 0.7), 1.4, 'pigeon', 'pigeonFly'), ...small(black, 1.4, 'crow', 'crowFly'),
   ...small(hens, 1.2, 'hen', 'henPeck'), ...small(dyed(hens, '#8a4a2c', 0.7, 0.6, { keeps: 0 }), 1.2, 'henRed', 'henRedPeck'), ...small(duck, 1.4, 'drake'), ...small(dyed(duck, '#8a6a48', 0.75), 1.4, 'duck'),
   ...small(farm('cow', 1.5), 1, 'cow', 'cowGraze'), ...small(farm('sheep', 1), 1, 'sheep'), ...small(goat, 1.1, 'goat'), ...small(farm('pig', 0.85), 1, 'pig'),
+  ...small(tall(rat, 0.42), 1, 'rat'), ...small(tall(vulture, 0.95), 1, 'vulture'),
   ...small(farm('hound', 0.95), 1.05, 'dog', 'dogRun'), ...small(cat, 1.25, 'catSit', 'catWalk', 'catLoaf'), ...small(dyed(cat, '#8d9096', 0.9), 1.25, 'greySit', 'greyWalk', 'greyLoaf'), ...small(horse, 0.98, 'horse', 'horseLow'), ...small(dyed(horse, '#a39e94', 0.8, 0.9), 0.98, 'greyHorse', 'greyHorseLow'),
 };
 
