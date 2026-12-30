@@ -2,8 +2,8 @@ import { DEEP } from './tuning.ts';
 
 /** Who comes when somebody of theirs has got through: by how many of us he has seen. Pure. */
 export type AnswerKind = 'patrol' | 'hunters' | 'column' | 'army';
-export interface Answer { readonly kind: AnswerKind; readonly men: number; /** Out of so many places at most. */ readonly places: number }
-export function answerFor(people: number): Answer {
+export interface HuntPlan { readonly kind: AnswerKind; readonly men: number; /** Out of so many places at most. */ readonly places: number }
+export function answerFor(people: number): HuntPlan {
   const n = Math.max(1, Math.round(people)), a = DEEP.answer; let kind: AnswerKind = 'patrol'; for (const k of ['patrol', 'hunters', 'column', 'army'] as const) if (n >= a[k].from) kind = k;
   const { least, each, most, places } = a[kind]; return { kind, men: Math.min(most, Math.round(least + each * (n - a[kind].from))), places };
 }
@@ -12,7 +12,7 @@ export interface Sender<T> { readonly id: T; /** So many could go. */ readonly s
  * Who sends how many: the nearest place all of them, if it has so many; else what it has, and the next one the rest. Nobody comes from places that are too far
  * off or hardly manned, so an answer may turn out smaller than it should be: men are not without end.
  */
-export function sendersFor<T>(a: Answer, from: readonly Sender<T>[]): { id: T; men: number; far: number }[] {
+export function sendersFor<T>(a: HuntPlan, from: readonly Sender<T>[]): { id: T; men: number; far: number }[] {
   const out: { id: T; men: number; far: number }[] = []; let left = a.men;
   // An army is drawn together: no single place gives all of it as long as there is another.
   const cap = a.places > 1 ? Math.ceil(a.men * DEEP.answer.share) : a.men;

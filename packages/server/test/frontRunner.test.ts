@@ -38,10 +38,10 @@ describe('the answer', () => {
     for (const r of [few, many]) { expect(r.thereS).toBeGreaterThanOrEqual(55); expect(r.thereS).toBeLessThan(240); expect(r.left).toBe(0); }
   }, 120_000);
   it('off with the switch, and everybody is where he was', () => {
-    const a = createArena(CONTINENT, 4, { start: 'continent' }), { zone } = a; switchDeep(zone, true); const f = warIn(zone)!, d = deepIn(zone), at = spotsBehind(f, 1, 4)[0]!, s = a.join('ranger'), had = Object.values(f.war.budget).reduce((x, y) => x + y!, 0)!; teleportPlayer(zone, s.p, at.x, at.z, 0); s.p.god = true; a.run(1000);
+    const a = createArena(CONTINENT, 4, { start: 'continent' }), { zone } = a; switchDeep(zone, true); const f = warIn(zone)!, living = (): number => Object.values(f.war.budget).reduce<number>((x, y) => x + (y ?? 0), 0), d = deepIn(zone), at = spotsBehind(f, 1, 4)[0]!, s = a.join('ranger'), had = living(); teleportPlayer(zone, s.p, at.x, at.z, 0); s.p.god = true; a.run(1000);
     expect(behind(f, at.x, at.z)).toBe(true); const to = postsNear(f, at.x, at.z, 5000)[0]!;
     raise(f, d, { n: ++d.count, to, way: [], order: null, id: null, at: 0, movedAt: a.now, who: { enemy: 'front:spear', of: to.place, tier: 0, hp: 1 }, saw: new Set([s.p.id]), where: at, since: a.now, tries: 0 }, 20); a.run(3000);
-    expect(Object.values(f.war.budget).reduce((x, y) => x + y!, 0)!).toBeLessThan(had - 40); expect(f.war.nodes[to.place].ready).toBeGreaterThan(0);
-    switchDeep(zone, false); expect(d.hunts.length + d.runs.length + d.alarms.length).toBe(0); expect(menAt(f.war, to.place as NodeId)).toBeGreaterThan(0); expect(Object.values(f.war.budget).reduce((x, y) => x + y!, 0)!).toBeGreaterThan(had - 2);
+    expect(living()).toBeLessThan(had - 40); expect(f.war.nodes[to.place].ready).toBeGreaterThan(0);
+    switchDeep(zone, false); expect(d.hunts.length + d.runs.length + d.alarms.length).toBe(0); expect(menAt(f.war, to.place as NodeId)).toBeGreaterThan(0); expect(living()).toBeGreaterThan(had - 2);
   }, 60_000);
 });
