@@ -8,7 +8,7 @@ import type { Models } from '../render/env/continent/models.ts';
 /**
  * Trees, rocks and plants of the art team set down in the real land, and ours at the same places, to compare: ?mode=continent&world=frontline&alone=1
  *   &art=theirs|ours|none   who stands there (one page for each; `none`: the bare hill, to count from)
- *   &view=5|40|150|400|meadow|stone|slope|row   from how many metres, or what one looks at
+ *   &view=5|40|150|400|meadow|stone|crown|close|foot|side   from how many metres, or what one looks at
  *   &lod=0|1|2   one shape at every distance  ·  &only=oak,bush  ·  &tufts=1200   how many tufts of grass  ·  &grass=0   without our own  ·  &hill=x:z:up   a few of each on another hill, `up` the way it rises in degrees
  *   &light=1.8,1.6,1.3   leaves, stone and bark so many times lighter than they were delivered  ·  &under=0   without what grows round every trunk of ours (for counting)
  *   &count=1   without the small animals, who come and go
