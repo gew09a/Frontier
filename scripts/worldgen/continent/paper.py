@@ -9,16 +9,17 @@ Pictures: `docs/continent/roads.jpg`, `docs/continent/war.jpg`, `docs/continent/
 ## The short version
 - **One empire, the Vhar.** They came from the uncharted east, crossed the Great Range and conquered the old kingdom in the west, whose royal city was Kingsford. Their capital is in the east.
 - **We arrive at the far western end**, through the portal on the Saltmouth Coast. The capital, Vharrak, is at the other end of the emperor's road. That is the final target.
-- **Three routes lead there:** north along the coast, straight through the center, and south along the Inner Sea. They meet at the capital.
+- **Players go where they want.** Nothing is locked and there is no required order. Difficulty makes three ways easier than the others: north along the coast, through the center, and south along the Inner Sea.
 - **Four lines of defense** lie across them: the Western Range, the Great River, the Great Range, and the ring around the capital.
 - **Difficulty goes in ten steps**, from the portal to the capital. How players grow stronger along the way is not decided yet.
 
 ## How a zone works
 1. **A zone has a seat:** a city or fortress. Whoever holds the seat holds the zone.
 2. **Every way into the next zone goes through one point:** a pass, a gate, a bridge or a causeway. There is a garrison on it.
-3. **A gate opens for good when two things are ours:** the seat on our side and the gate itself. Until then the fortress is the end of the road, and the mountains or the river do the rest. No invisible walls.
-4. **Between seat and gates lie towns, farms, camps and patrols.** They are fought over every day, whoever holds the seat.
-5. **A zone we hold is never quiet.** The enemy comes back by sea, over the passes and out of the uncharted land, always as strong as that zone. So a new player still has a war on the Saltmouth Coast when others are at the Great Range.
+3. **No way is ever locked.** A gate is a garrison. It can be stormed, slipped past or taken from behind, from either side, by anybody, on the first day. The mountains only decide where the ways are. The one exception is land that is not built yet: its gate stays shut until it is.
+4. **Going deep is allowed, staying there is hard.** Whoever breaks through five zones ahead can raid, burn and steal. To hold a seat there he needs a line back for supply, and the enemy's reserves come for him first.
+5. **Between seat and gates lie towns, farms, camps and patrols.** They are fought over every day, whoever holds the seat.
+6. **A zone we hold is never quiet.** The enemy comes back by sea, over the passes and out of the uncharted land, always as strong as that zone. So a new player still has a war on the Saltmouth Coast when others are at the Great Range.
 
 ## How the empire is organized
 Five commands. Each has a reserve army that marches to any zone of its own that is under attack. When the city of a command falls, its zones get no more reserves.
@@ -28,15 +29,17 @@ Five commands. Each has a reserve army that marches to any zone of its own that 
 for c,(nm,city) in K.COMMAND.items(): p(f"| {nm} | {city} | {', '.join(z for z in Z if Z[z][6]==c)} |")
 p("""
 **The four lines**
-1. **Western Range.** Crossed by the Pine Pass, Northgate, the Western Gate, Kings Pass, the Timber Pass and the Timber Road on the coast. Kings Pass is the strongest and is not meant to be stormed from the west. It falls when Kingsford falls behind it, and then the emperor's road is open from the portal to Kingsford.
+1. **Western Range.** Crossed by the Pine Pass, Northgate, the Western Gate, Kings Pass, the Timber Pass and the Timber Road on the coast. Kings Pass has the strongest garrison, because the emperor's road runs through it. Taking it from behind, out of Kingsford, is much easier than from the west.
 2. **Great River and Great Marsh.** Only one bridge, at Northmouth, and three causeways that meet at Marshgate.
 3. **Great Range.** The High Pass has a gate at each end. In the north there is only the Cliff Road, in the south only the Gulf Road and the Sky Pass. Whoever comes round through the north or south can take the eastern gate from behind and cut the pass off.
 4. **Capital ring.** Desert Gate and Mesa Pass in the north, Redcliff harbor in the south. Then the city's own two gates.
 
-## Our three routes""")
+## The three easiest ways east
+Not a plan for the players, only where difficulty rises most evenly.
+""")
 for nm,r in K.ROUTES: p(f"- **{nm}:** {', '.join(r)}.")
 p("""
-No route can be finished without help from another. The center cannot hold Kingsford while barges still come from Northmouth. The south cannot land at Redcliff while the southern fleet is in Southport. The High Pass costs far less when somebody stands behind it. With hundreds of players there are always several fronts open at different difficulty, and each of them helps the others.
+What happens on one of them helps the others. Without Northmouth no barges reach Kingsford. With the southern fleet gone, Redcliff is easier to land at. The High Pass costs far less when somebody stands behind it. With hundreds of players there are always several fronts open at different difficulty, and each of them helps the others.
 
 ## Supply
 **Coastal zones** live on ships. They are cut off by taking the port or by sinking what goes in and out.
@@ -66,6 +69,11 @@ This is only an order. What strength looks like, whether tiers of gear or someth
 for z,v in sorted(Z.items(),key=lambda q:q[1][0]):
     p(f"\n### {z} ({pw(v[0])})\n- **Seat:** {v[1]}, {v[2]}. **Towns:** {', '.join(t[0] for t in v[10])}.\n- **Gives:** {v[7]}. **Lives on:** {v[8]}\n- **Defense:** {v[9]}\n- **Ways out:** "+'; '.join(f"{l[2]} ({l[3]}) to {other(l,z)}" for l in near[z])+'.')
 p("""
+## What this asks of the game
+- **The enemy reacts to where players are,** not to where a story says they should be. Each command sends its reserves to whatever is under attack, and tries to take back what was lost.
+- **Every zone stands on its own.** Its quests, seat and gates work whether it is the second zone to fall or the twentieth. No quest needs another zone to be free.
+- **Seats can fall in any order,** the capital included. If a few hundred players want to try Vharrak in the first week, they may. It should simply be a very bad idea.
+
 ## Still open
 - **Scale.** At 61 by 41 km the zones are too big to fill. A fifth smaller gives 49 by 33 km and zones of mostly 10 to 40 km2. The largest eastern ones run off the map's edge.
 - **Too small.** The Fire Lands (8 km2) and Eastwatch (6 km2) are too small for what they are meant to be. Both take land from the Mesa Desert and the steppe when it is their turn.

@@ -132,7 +132,7 @@ def war():
     def ar(c): 
         def go(x,y): ln(c)(x,y); d.polygon([(x+30,y),(x-6,y-20),(x-6,y+20)],fill=c+(255,),outline=(14,14,18,255),width=3)
         return go
-    legend(d,[(ar(c),nm+' of our advance') for (nm,_),c in zip(K.ROUTES,AC)],620,n*S-360)
+    legend(d,[(ar(c),'Easiest way: '+nm.split(' ')[0].lower()) for (nm,_),c in zip(K.ROUTES,AC)],620,n*S-360)
     text(d,1.335*n*S,.50*n*S,'Uncharted',font(84,'Italic'),(58,52,42),(140,132,114),2); text(d,40,46,'The steps are the order of difficulty, 1 at the portal, 10 at the capital',font(34,'Italic'),anchor='lm'); return im
 # ── three: supply ──
 def supply():
