@@ -6,6 +6,7 @@ import { troubleOfTheShore } from './incidents/run.ts';
 import { lineOfTheShore } from './line/part.ts';
 import { masterOfTheShore } from './master/run.ts';
 import type { FrontPart } from './settle.ts';
+import { jobsOfTheShore } from './jobs/part.ts';
 import { talesOfTheShore } from './tales/part.ts';
 import { newsForTheReturned } from './war/away.ts';
 import { bookOfTheWar, warOfTheShore } from './war/run.ts';
@@ -22,6 +23,7 @@ export const PARTS: readonly FrontPart[] = [
   cachesOfTheShore,
   hallsOfTheShore,
   masterOfTheShore,
+  jobsOfTheShore,
   talesOfTheShore,
   newsForTheReturned,
   // Last: whatever has happened in a step is written down as one.

@@ -3,6 +3,8 @@ import type { Doing } from '../../data/pastimes.ts';
 import type { Structure, StructureKind } from '../../frontier/layout.ts';
 import type { FrontFoeId } from '../foes.ts';
 import { standing } from '../install.ts';
+import { byRoad, off } from '../jobs/anchor.ts';
+import { BELLOWS, BOUGH, MEADOW, PITS, STAIR, TEETH } from '../tales/shore/nodes.ts';
 import type { NodeId } from '../types.ts';
 
 /**
@@ -133,6 +135,67 @@ export const HAUNTS: readonly Haunt[] = [
       { enemy: 'picker', pair: true, more: 1, doing: 'feed', at: [[-14, -16], [-17.5, -15.5]] },
       { enemy: 'not_relieved', pair: true, more: 1, doing: 'watch', by: [[0, 30]], at: [[-6, -31], [5, -31]] },
       { enemy: 'paymaster', more: 4, doing: 'watch', by: [[0, 0]], at: [[-1, -34.5]], backMs: 240_000 },
+    ],
+  },
+  // ── Small camps further out, beside the roads: people of the country are held there, and what the Vhar have taken from them (jobs/) ──
+  {
+    id: 'stockade', node: STAIR, name: 'The Prison Camp', blurb: 'The Vhar hold prisoners from the villages here.', ...byRoad(STAIR, MEADOW, 493, 46), r: 36, power: 108,
+    clears: [[0, 0, 28], [-17, -8, 16], [17, -8, 16], [0, 18, 16]],
+    things: [
+      ['campfire', 0, -4], ['war_tent', -10, -27, 0.3], ['war_tent', 11, -27, -0.3], ['vhar_mast', 0, -14], ['host_rack', -8, -12, 0.4], ['crates', 9, -13, 0.3], ['barrels', 11.5, -11],
+      ['spike_wall', -9, 27, 0.1], ['spike_wall', 9, 27, -0.1], ['spike_wall', -21, 21, 0.7], ['spike_wall', 22, 20, -0.7], ['vhar_fence', -28, 6, 1.4], ['vhar_fence', 28, 6, 1.7], ['vhar_post', 0, 32],
+    ],
+    foes: [
+      { enemy: 'hauler', roam: 5, at: [[-14, 2], [14, 0], [0, 24], [0, 8]] },
+      { enemy: 'yard_hound', doing: 'sleep', at: [[-17, 20], [18, 19], [-25, -14]] },
+      { enemy: 'barker', roam: 2, at: [[-26, 2], [27, -2]] },
+      { enemy: 'hauler', pair: true, more: 2, doing: 'sit', by: [[0, -4]], at: [[-3, -6.5], [3, -6.5]] },
+    ],
+  },
+  {
+    id: 'depot', node: MEADOW, name: 'The Grain Depot', blurb: 'The harvest of the villages is stored here for the Vhar army.', ...byRoad(MEADOW, BELLOWS, 392, -43), r: 36, power: 108,
+    clears: [[0, 0, 28], [-16, -8, 16], [16, -8, 16], [0, 18, 16]],
+    things: [
+      ['host_wagon', 4, 2, 0.6], ['host_wagon', -12, -1, 1.4], ['sack_heap', 12, 1, 0.3], ['sack_heap', -5, 7, 1.1], ['sack_heap', 6, -16, 0.4], ['crates', -13, -14, 0.2], ['campfire', 0, -18], ['war_tent', -9, -28, 0.3], ['war_tent', 9, -28, -0.3], ['vhar_mast', 0, -24],
+      ['spike_wall', -13, 27, 0.2], ['spike_wall', 14, 27, -0.2], ['vhar_post', 0, 31], ['vhar_fence', -28, 4, 1.4], ['vhar_fence', 28, 2, 1.7],
+    ],
+    foes: [
+      { enemy: 'gleaner', roam: 5, at: [[-13, 21], [4, 21], [16, 20], [-25, 2], [25, 0], [8, 8]] },
+      { enemy: 'row_caller', roam: 2, at: [[-14, 3], [14, -14]] },
+      { enemy: 'yard_hound', doing: 'sleep', at: [[-22, 15], [25, 13]] },
+      { enemy: 'hauler', pair: true, more: 2, doing: 'sit', by: [[0, -18]], at: [[-3, -20.5], [3, -20.5]] },
+    ],
+  },
+  {
+    id: 'landing', node: TEETH, name: 'The Boat Landing', blurb: 'The Vhar land supplies on this beach.', ...off(TEETH, -250, -86, -1.57), r: 34, power: 108,
+    clears: [[0, 0, 26], [-16, -8, 15], [16, -8, 15], [0, 17, 15]],
+    things: [
+      ['campfire', 0, -6], ['crates', -8, 3, 0.4], ['barrels', -5.5, 5], ['crates', 9, 2, 0.1], ['sack_heap', 6, 6, 0.9], ['fish_rack', -14, 1, 1.2], ['host_wagon', 5, -13, 1.2], ['war_tent', -12, -26, 0.4], ['war_tent', 2, -29, 0], ['vhar_mast', 0, -20], ['vhar_post', 14, -26],
+    ],
+    foes: [
+      { enemy: 'hauler', roam: 5, at: [[-12, 13], [6, 12], [17, 12], [-19, 3], [21, 1]] },
+      { enemy: 'barker', roam: 2, at: [[-3, 14], [24, -9], [-24, -8]] },
+      { enemy: 'hauler', pair: true, more: 1, doing: 'warm', by: [[0, -6]], at: [[-3, -8], [3, -8]] },
+      { enemy: 'yard_hound', doing: 'sleep', at: [[12, -20], [-13, -14]] },
+    ],
+  },
+  {
+    // For a party of five: they stand in threes, and they are soldiers.
+    id: 'siegeyard', node: BOUGH, name: 'The Siege Yard', blurb: 'The Vhar build siege engines here.', ...byRoad(BOUGH, PITS, 488, -47), r: 40, power: 130,
+    clears: [[0, 0, 32], [-20, -10, 18], [20, -10, 18], [0, 20, 18]],
+    things: [
+      ['log_pile', -9, 4, 0.2, 1.4], ['log_pile', 10, 3, 1.4, 1.4], ['chop_block', -6, 9], ['chop_block', 8, 10], ['host_scaffold', -14, -8, 0.6], ['host_crane', 13, -14, -0.4], ['campfire', 0, -14], ['war_tent', -16, -33, 0.4], ['war_tent', 0, -36, 0], ['war_tent', 16, -33, -0.4], ['vhar_mast', 0, -28], ['host_rack', -7, -24, 0.3],
+      ['spike_wall', -16, 32, 0.2], ['spike_wall', 17, 32, -0.2], ['spike_wall', -31, 20, 0.8], ['spike_wall', 32, 19, -0.8], ['vhar_post', 0, 37],
+    ],
+    foes: [
+      { enemy: 'spear', pair: true, at: [[-15, 17], [-13, 19.5], [-17, 19.5]] },
+      { enemy: 'axe', pair: true, at: [[14, 17], [16.5, 19], [12.5, 19.5]] },
+      { enemy: 'spear', pair: true, at: [[-22, -2], [-20, 0.5], [-24, 0.5]] },
+      { enemy: 'slinger', pair: true, at: [[21, -2], [23.5, 0.5], [19, 0.5]] },
+      { enemy: 'shield', pair: true, more: 2, at: [[-2.5, 4], [2.5, 4]] },
+      { enemy: 'axe', pair: true, more: 2, doing: 'sit', by: [[0, -14]], at: [[-3, -16.5], [0, -17.5], [3, -16.5]] },
+      { enemy: 'breaker', more: 2, doing: 'watch', by: [[0, 0]], at: [[0, -25]], backMs: 240_000 },
+      { enemy: 'hound', doing: 'sleep', at: [[-28, -16], [29, -15]] },
     ],
   },
 ];
