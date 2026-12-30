@@ -170,9 +170,9 @@ USED = dict(f_strand='The Shore', f_longgrass='The Farmland', f_underbough='The 
 CALLED = USED
 HEARTS, COAST, ISLES, GROUND, BORDERS, MASSES, NARROWS, TORS, EDGES, LAKES, RAMPS, HOLLOWS, SHEER, NORTH = [], [], [], [], [], [], [], [], [], [], [], [], [], []
 GROWS = dict(
-    f_strand=[('meadow', 0.9, {}), ('heath', 0.55, dict(sway=-1.1)), ('broadleaf', 0.8, dict(patches=(0.12, 0.34))), ('seacliff', 1.5, dict(shore=(60, 20), low=(12, 26)))],
-    f_longgrass=[('meadow', 1.0, {}), ('broadleaf', 0.95, dict(patches=(0.16, 0.36)))],
-    f_underbough=[('broadleaf', 1.2, {}), ('meadow', 0.6, dict(spots=(0.2, 0.45)))],
+    f_strand=[('meadow', 0.9, {}), ('heath', 0.55, dict(sway=-1.1)), ('broadleaf', 1.3, dict(patches=(0.30, 0.42))), ('seacliff', 1.5, dict(shore=(60, 20), low=(12, 26)))],
+    f_longgrass=[('meadow', 1.0, {}), ('broadleaf', 1.5, dict(patches=(0.30, 0.40)))],
+    f_underbough=[('broadleaf', 1.2, {}), ('meadow', 1.6, dict(spots=(0.34, 0.46)))],
     f_shoulder=[('conifer', 1.0, dict(sway=0.6)), ('heath', 0.75, dict(sway=-1.0)), ('alpine', 0.9, dict(low=(150, 230)))],
     f_fen=[('marsh', 1.2, {}), ('meadow', 0.7, dict(patches=(0.05, 0.3)))],
 )
