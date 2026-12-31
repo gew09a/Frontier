@@ -1,10 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/atlas.test.ts (17 tests) 498ms
+ ✓ packages/server/test/frontTrees.test.ts (3 tests) 346ms
 
  Test Files  1 passed (1)
-      Tests  17 passed (17)
-   Start at  21:48:06
-   Duration  4.69s (transform 72%, import 17%, tests 11%)
+      Tests  3 passed (3)
+   Start at  21:48:10
+   Duration  5.14s (transform 76%, import 17%, tests 7%)
 
