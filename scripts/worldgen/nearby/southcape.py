@@ -48,14 +48,14 @@ ROADS = [
 ]
 COUNTRIES = ['f_southcape']
 TINT = dict(chalkdown='#949158', chalkcliff='#a9a176', meadow='#7a8248', beach='#e2d6b4')
-ROCK, ROCK_TINT = 'chalkcliff', '#d8ceb5'
+ROCK, ROCK_TINT = 'chalkcliff', '#e8e1d0'
 FALLEN = 0.35
 
 
 def grows(g):
     s = g['smooth']; rim = s(120, 40, g['inland']) * s(20, 40, g['h'])
     green = s(30, 6, g['water']) + s(2, 8, g['lie']) * s(60, 40, g['h'])
-    wood = s(0.3, 0.42, 0.7 * g['n1'] + 0.5 * g['n2']) * s(220, 420, g['inland']) * s(80, 60, g['h'])
+    wood = s(0.3, 0.42, 0.7 * g['n1'] + 0.5 * g['n2']) * s(220, 420, g['inland']) * s(80, 60, g['h']) * s(36, 18, g['tall'])
     return np.zeros(g['h'].shape, np.uint8), dict(chalkdown=1.0 + 0 * rim, chalkcliff=1.3 * rim, meadow=0.8 * green, broadleaf=1.3 * wood)
 
 

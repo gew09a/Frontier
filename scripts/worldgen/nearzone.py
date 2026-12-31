@@ -96,7 +96,7 @@ def flats(h, Z, inland):
     U, V = warp(xs, zs, SEED + 940, 40, 160, 3)
     from native import fbm
     run = np.abs(fbm(U, V, SEED + 941, 420, 4)); bars = fbm(U, V, SEED + 942, 90, 3)
-    sand = 0.34 + 0.42 * bars - 1.7 * smooth(0.10, 0.0, run)
+    sand = 0.17 + 0.44 * bars - 1.7 * smooth(0.10, 0.0, run)
     k = smooth(30, -120, d) * smooth(26, 4, inland)
     return (h + (np.maximum(h, sand) - h) * k).astype(np.float32)
 
