@@ -1,12 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontDoor.test.ts (6 tests) 642ms
-   ✓ the door to the second world (6)
-     ✓ does not wait for ever for one that is there and says nothing 316ms
+ ✓ packages/client/test/crags.test.ts (8 tests) 174ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  12:59:16
-   Duration  818ms (tests 88%, transform 8%, import 4%)
+      Tests  8 passed (8)
+   Start at  12:59:12
+   Duration  7.35s (transform 82%, import 16%, tests 2%)
 
