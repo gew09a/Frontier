@@ -141,6 +141,12 @@ export const PACE = {
   },
   /** With more of us on more of them come: once more as often and one more attack at once for every `per` of us, and `fresh` men more in an hour for each. A quiet server is left as it is. `ours`: one more party of our men on the road for so many. */
   crowd: { per: 40, fresh: 4, ours: 8 },
+  /**
+   * "Where the players push, more show up to solidify the new front and push back" (the owner, 31 December). A zone gives away `day` of its outposts within a day, and `first` more on the first one, before
+   * anybody further inland gets up for it. For every time as much again that we take they are so much more: men at each post, how many come and how often, how many attacks at once, how well
+   * armed, men in an hour from further inland. So how long a zone takes goes by this number, however many of us are on, and whoever is too few for it is left alone by it.
+   */
+  surge: { day: 0.05, first: 0.05, most: 4, men: 0.15, come: 0.15, often: 0.4, more: 1, tier: 0.6, fresh: 90 },
   /** In the ground of a town that is still theirs they come so many times as many, and so much sooner than elsewhere: whoever wants to keep that ground needs the town. */
   walls: { come: 1.3, pull: 4 },
   /** A town that is shut in lives on what it has in store (`MESH.siege`). With full stores `full` times as many men stand in it as with none: one can storm it at any time, but whoever has starved it first has it much easier. */

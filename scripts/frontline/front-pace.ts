@@ -34,7 +34,7 @@ interface Group { n: number; x: number; z: number; until: number; do: 'think' | 
 interface Raid { place: NodeId; groups: Group[]; until: number; need: number }
 let groups: Group[] = [], raids: Raid[] = [], day = { won: 0, lost: 0, took: 0, gone: 0 }; const falls: string[] = [];
 const war = (id: OutpostId): F.OutpostWar => w.front!.posts[id]!, days = (): string => (w.now / 24 / HOUR).toFixed(1);
-let layOf: unknown = null, kept: F.Lay | null = null; const lay = (): F.Lay => { if (layOf !== w.front) { layOf = w.front; kept = F.layNow(F.frontOf(plan, w)!); } return kept!; }, answers = () => F.answersFor(net, lay().side, w.front!.crowd ?? 0), tierOf = (land: string): number => answers()[land]?.tier ?? 0;
+let layOf: unknown = null, kept: F.Lay | null = null; const lay = (): F.Lay => { if (layOf !== w.front) { layOf = w.front; kept = F.layNow(F.frontOf(plan, w)!); } return kept!; }, answers = () => F.answersFor(net, lay().side, w.front!.crowd ?? 0, w.front!), tierOf = (land: string): number => answers()[land]?.tier ?? 0;
 const tell = (s: string): void => { falls.push(`${days()} ${s}`); if (process.env.LOG) console.log(`  ${days()} ${s}`); }, act = (d: Deed): void => { const r = deed(plan, w, d); w = r.war; hear(r.news); };
 function hear(news: readonly F.News[]): void {
   for (const n of news) if (n.t === 'outpost') { if (n.by === 'ours' && n.why === 'joined') day.won++; else if (n.was === 'ours' && n.by !== 'ours') day.lost++; } else if (n.t === 'outpostTaken' && n.by === 'theirs' && n.was === 'ours') day.lost++; else if (n.t === 'lost') { day.gone++; tell(`LOST ${nodeOf(plan, n.node).name}`); }
