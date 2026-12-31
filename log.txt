@@ -1,56 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/client/test/feel.test.ts (4 tests | 1 failed) 29653ms
-   ❯ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 28982ms
-     × at 60 ms round trip: no rollbacks, and numbers land with the blow 29247ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 29418ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 29648ms
+ ✓ packages/client/test/edges.test.ts (6 tests) 42293ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17938ms
+     ✓ ranger at 0 ms round trip 14448ms
+     ✓ mage at 120 ms round trip 19685ms
+     ✓ ranger at 120 ms round trip 15371ms
+     ✓ mage at 200 ms round trip 20827ms
+     ✓ ranger at 200 ms round trip 15482ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  20:12:17
+   Duration  49.40s (tests 86%, transform 12%, import 2%)
 
- FAIL  packages/client/test/feel.test.ts > feel > at 60 ms round trip: no rollbacks, and numbers land with the blow
-AssertionError: expected [ Array(1) ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "
-+ 28906 <- result 8 queued
-+ 29048    {\"e\":\"local:cast\",\"abil\":\"cleave\",\"target\":null,\"instant\":true}
-+ 29202 <- result 8 ok
-+ 29781 -> {\"t\":\"cast\",\"req\":9,\"abil\":\"cleave\",\"target\":null,\"seq\":502}
-+ 29900 <- result 9 queued
-+ 30031    {\"e\":\"local:cast\",\"abil\":\"cleave\",\"target\":null,\"instant\":true}
-+ 30197 <- result 9 ok
-+ 30786 -> {\"t\":\"cast\",\"req\":10,\"abil\":\"shield_slam\",\"target\":495,\"seq\":562}
-+ 30898 <- result 10 queued
-+ 31030    {\"e\":\"local:cast\",\"abil\":\"shield_slam\",\"target\":495,\"instant\":true}
-+ 31090 -> {\"t\":\"cast\",\"req\":11,\"abil\":\"taunt\",\"target\":495,\"seq\":580}
-+ 31106    {\"e\":\"local:cast\",\"abil\":\"taunt\",\"target\":495,\"instant\":true}
-+ 31201 <- result 10 gcd
-+ 31201    {\"e\":\"local:rollback\",\"abil\":\"shield_slam\"}
-+    taunt:gcd after 96 ms, target brute combat hp 20, res 15",
-+ ]
-
- ❯ packages/client/test/feel.test.ts:155:29
-    153|         // second makes every packet late by itself, and says nothing …
-    154|         if (r.frameMs > 25) continue;
-    155|         expect(r.rollbacks).toEqual([]);
-       |                             ^
-    156|         // One frame at the median. The tail is late packets, which a …
-    157|         expect(pct(0.5)).toBeLessThan(17);
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 3 passed (4)
-   Start at  20:12:14
-   Duration  37.37s (tests 80%, transform 17%, import 3%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/client/test/feel.test.ts,title=packages/client/test/feel.test.ts > feel > at 60 ms round trip%3A no rollbacks%2C and numbers land with the blow,line=155,column=29::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "%0A+ 28906 <- result 8 queued%0A+ 29048    {\"e\":\"local:cast\",\"abil\":\"cleave\",\"target\":null,\"instant\":true}%0A+ 29202 <- result 8 ok%0A+ 29781 -> {\"t\":\"cast\",\"req\":9,\"abil\":\"cleave\",\"target\":null,\"seq\":502}%0A+ 29900 <- result 9 queued%0A+ 30031    {\"e\":\"local:cast\",\"abil\":\"cleave\",\"target\":null,\"instant\":true}%0A+ 30197 <- result 9 ok%0A+ 30786 -> {\"t\":\"cast\",\"req\":10,\"abil\":\"shield_slam\",\"target\":495,\"seq\":562}%0A+ 30898 <- result 10 queued%0A+ 31030    {\"e\":\"local:cast\",\"abil\":\"shield_slam\",\"target\":495,\"instant\":true}%0A+ 31090 -> {\"t\":\"cast\",\"req\":11,\"abil\":\"taunt\",\"target\":495,\"seq\":580}%0A+ 31106    {\"e\":\"local:cast\",\"abil\":\"taunt\",\"target\":495,\"instant\":true}%0A+ 31201 <- result 10 gcd%0A+ 31201    {\"e\":\"local:rollback\",\"abil\":\"shield_slam\"}%0A+    taunt:gcd after 96 ms, target brute combat hp 20, res 15",%0A+ ]%0A%0A ❯ packages/client/test/feel.test.ts:155:29%0A%0A
