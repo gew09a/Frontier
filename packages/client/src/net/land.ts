@@ -1,19 +1,21 @@
-import { AT_HOME, bringPlans, decodeLand, installLand, planKey, settleRealm, type Land, type LandMeta } from '@frontier/shared';
+import { AT_HOME, NEAR_SHOWN, bringPlans, decodeLand, installLand, planKey, settleRealm, type Land, type LandMeta } from '@frontier/shared';
 import type { LandData } from '@frontier/shared';
 import { NEAR_LANDS, coastFrom, joinNeighbors, settleFrontline } from '@frontier/shared/frontline';
 import type { NearLines } from '@frontier/shared';
 import binUrl from '../../../shared/assets/continent/land.bin?url';
 import metaUrl from '../../../shared/assets/continent/land.json?url';
 import frontBin from '../../../shared/assets/frontline/land.bin?url';
-import frontMeta from '../../../shared/assets/frontline/land.json?url';
 import { fetchPlans } from './realm.ts';
+import frontMeta from '../../../shared/assets/frontline/land.json?url';
+/** The zone this page shows alone, on its own metres (preview: `&land=`), or nothing. */
+const near = (file: string): string | null => (NEAR_SHOWN ? nearFile(NEAR_SHOWN, file) : null);
 
 async function inflate(bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array> {
   return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
 }
 
 /** The land of this page's world over the wire. No DOM: works in a Web Worker, which then has a land of its own. */
-export const fetchLand = async (): Promise<Land> => coastFrom(decodeLand(...await fetchFiles(AT_HOME ? metaUrl : frontMeta, AT_HOME ? binUrl : frontBin)));
+export const fetchLand = async (): Promise<Land> => coastFrom(decodeLand(...await fetchFiles(AT_HOME ? metaUrl : near('land.json') ?? frontMeta, AT_HOME ? binUrl : near('land.bin') ?? frontBin)));
 const get = async (url: string): Promise<Response> => { const r = await fetch(url); if (!r.ok) throw new Error(`the land could not be fetched: ${r.status}`); return r; };
 async function fetchFiles(metaAt: string, binAt: string): Promise<[LandMeta, Record<string, Uint8Array>]> {
   const [meta, blob] = await Promise.all([get(metaAt).then((r) => r.json() as Promise<LandMeta>), get(binAt).then((r) => r.arrayBuffer())]);
@@ -40,7 +42,7 @@ export async function fetchNeighbor(id: string): Promise<LandData> {
 let coming: Promise<Land> | null = null;
 /** Fetches it once, with everything people have put on it, in place of the made-up one. Tried again after a failure. */
 export function ensureLand(): Promise<Land> {
-  if (!AT_HOME) return coming ??= fetchLand().then(withNeighbors).then((l) => { installLand(l); settleFrontline(); return l; }).catch((e: unknown) => { coming = null; throw e; });
+  if (!AT_HOME) return coming ??= fetchLand().then(withNeighbors).then((l) => { installLand(l); if (!NEAR_SHOWN) settleFrontline(); return l; }).catch((e: unknown) => { coming = null; throw e; });
   return coming ??= Promise.all([fetchLand(), fetchPlans()]).then(([l, plans]) => {
     bringPlans(plans); installLand(l);
     const old = plans.filter((p) => p.key !== planKey(p.region)).map((p) => p.region);

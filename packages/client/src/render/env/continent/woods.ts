@@ -180,7 +180,7 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
     const again = s.count > 0;
     stats.cards += n - s.count; s.count = n; s.busy = false;
     if (probe.late && n && !again) { const d = reach(size, s.i, s.j), to = s.far ? woodUniforms.uWoodEnd.value.y : woodUniforms.uWoodEnd.value.x; if (d < to) probe.late(s.far ? 'groves' : 'cards', d, to, (s.i + 0.5) * size, (s.j + 0.5) * size); }
-    for (const q of a.subjects) s.owners.push('grove' in q ? portraits.grove(q.grove) : portraits.tree(q.kind, q.variant));
+    for (const q of a.subjects) s.owners.push('grove' in q ? portraits.grove(q.grove, q.of) : portraits.tree(q.kind, q.variant));
     for (let i = 0; i < n; i++) { s.own[i] = s.far || free(a.at[i * 4]!, a.at[i * 4 + 2]!, 1) ? s.what[i * 4]! : 255; s.what[i * 4] = 255; }
     poolOf(s).put(s.patch, n, a.at, s.what, s.far ? a.foot : null); if (!n) return;
     s.patch.ball.center.set((s.i + 0.5) * size, (a.lo + a.hi) / 2, (s.j + 0.5) * size); s.patch.ball.radius = Math.sqrt(2 * size * size + (a.hi - a.lo) ** 2) / 2 + 20;

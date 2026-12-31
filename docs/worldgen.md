@@ -111,6 +111,20 @@ With `NEAR=1` (second world only, off by default) `theLand()` is several lands i
 - `nearland.py` makes a first rough Eastwood Vale, only so that there is ground.
 - Tests: `server/test/nearBorder.test.ts`, `client/test/near-way.test.ts`; `WORLD=frontline NEAR=1 npx tsx tests/bots/frontBorder.ts` walks over and back against a real server, with delay. Pictures: `/preview.html?mode=continent&world=frontline&near=1&x=2952&z=625&yaw=236&h=2.2&hero=0&d=0`.
 
+## The zones round the coast
+Eastwood Vale, Western Moors, Western Cape, Southwest Cape: `python3 nearzone.py eastwood` (`moors`, `westcape`, `southcape`), half a minute each, with `WORLDGEN_CACHE` set.
+
+| | |
+|---|---|
+| Cut out | `continent/near.py` writes `continent/near/<zone>.npz` out of the continent's working files (`CONTINENT_WORK`) |
+| Drawn | `nearby/<zone>.py`: the words of `saltshape.py`, and `PASSES` (ways through the border), `POOLS`, `BAYS`, `FLATS` (sand the tide leaves), `ROADS`, `LANES` (no trees where one is to see something), `grows` (which ground carries what) |
+| Made | `nearzone.py` (shape, water, roads), `nearout.py` (growth, files, a map with views drawn without a browser: `WORLDGEN_PICTURES`/shape-<zone>.jpg) |
+| Written | `packages/shared/assets/frontline/<zone>/land.{bin,json}`: the coast's format on a grid of its own; `at` in land.json is where its nought lies on the coast's map, whole cells of 64 m |
+
+- **The strip:** up to 180 m inside the zone the ground is the coast's to the centimetre, read from its land.bin; until 450 m it goes over into the zone's own. When the coast's land changes near its border, make the zones again. Between two of these zones nothing is shared yet.
+- **Look:** new kinds of ground in `shared/src/continent/nearBiomes.ts` (a table without words for one takes those of the ground it is like), light in `client/src/render/frontline/moods.ts`, what the zone does to its colours and to people in `client/src/render/materials/used.ts`.
+- **To see one:** preview `?mode=continent&world=frontline&land=eastwood&x=&z=&yaw=`; `&goods=` for the raw goods.
+
 ## Moving something
 - Coast, crests, valleys, lakes, volcanoes, lagoons, delta arms, river names: `sketch.py`, in metres. Needs `grow`.
 - A country's own landforms: its paragraph in `shape.py`. Needs `shape`.

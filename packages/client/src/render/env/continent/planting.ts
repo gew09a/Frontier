@@ -1,4 +1,4 @@
-import { BIOME_GROWTH, CELL_M, FARMED, FOLD_M, copseAt, foldOf, groveAt, growthAfar, growthDef, growthOf, newBiomeMix, openedAt, standsFirm, wallBy, type BiomeGrowth, type BiomeId, type Land, type ScatterKind, type ScatterProp } from '@frontier/shared';
+import { BIOME_GROWTH, CELL_M, FARMED, FOLD_M, copseAt, foldOf, groveAt, growthAfar, growthDef, growthOf, newBiomeMix, openedAt, ownAfar, standsFirm, wallBy, type BiomeGrowth, type BiomeId, type Land, type RegionId, type ScatterKind, type ScatterProp } from '@frontier/shared';
 import { formOf } from '../kit/grown/table.ts';
 
 /**
@@ -16,7 +16,7 @@ export const GROVE_STEP = 21;
 export const NEAR_ROOM = 1400, FAR_ROOM = Math.ceil(FAR_M / GROVE_STEP + 1) ** 2;
 
 /** What a card shows: a kind and its look, or the grove of a country. */
-export type Subject = { kind: ScatterKind; variant: number } | { grove: BiomeId };
+export type Subject = { kind: ScatterKind; variant: number } | { grove: BiomeId; /** Of a country that has other trees on such ground than the rest. */ of?: RegionId };
 export interface Planted {
   /** Foot of the tree and its scale, four numbers each. */
   at: Float32Array;
@@ -39,7 +39,7 @@ export const cardFrom = (p: Pick<ScatterProp, 'h' | 'seed'>): number => { const 
 export const LOOKS = 2;
 
 /** Trees that make up the look of a country from afar, with their odds and usual size. */
-export const treesOf = (b: BiomeId): readonly (readonly [ScatterKind, number, number])[] => growthAfar(b).kinds.filter(([k]) => growthDef(k).h > 5.5).map(([k, w, lo = 0.85, hi = 1.2]) => [k, w * Math.min(1, growthDef(k).h / 14), (lo + hi) / 2]);
+export const treesOf = (b: BiomeId, of?: RegionId): readonly (readonly [ScatterKind, number, number])[] => growthAfar(b, of).kinds.filter(([k]) => growthDef(k).h > 5.5).map(([k, w, lo = 0.85, hi = 1.2]) => [k, w * Math.min(1, growthDef(k).h / 14), (lo + hi) / 2]);
 /** Share of what grows somewhere that is a tree, and no stump or stone. `own`: kinds a country has for itself, bent and small, go by the size they have there. */
 const shares = new Map<BiomeGrowth, number>();
 function woodShare(g: BiomeGrowth, own: boolean): number {
@@ -142,7 +142,7 @@ function deepAt(land: PlantLand, x: number, z: number): number {
 /** Groves of a square of a kilometre, dealt out by how wooded the country is. */
 export function* plantFar(land: PlantLand, i: number, j: number, out: Planted): Generator<number, Planted, void> {
   begin(out);
-  const mix = newBiomeMix(), known = new Map<BiomeId, number>(), i0 = Math.floor((i * FAR_M) / GROVE_STEP), j0 = Math.floor((j * FAR_M) / GROVE_STEP), per = Math.ceil(FAR_M / GROVE_STEP), x0 = i * FAR_M, z0 = j * FAR_M;
+  const mix = newBiomeMix(), known = new Map<string, number>(), i0 = Math.floor((i * FAR_M) / GROVE_STEP), j0 = Math.floor((j * FAR_M) / GROVE_STEP), per = Math.ceil(FAR_M / GROVE_STEP), x0 = i * FAR_M, z0 = j * FAR_M;
   const laid = new Float32Array(LAID_N * LAID_N);
   if (land.sampleGrid) land.sampleGrid(x0, z0, LAID, LAID_N, { height: laid }); else for (let o = 0; o < laid.length; o++) laid[o] = land.height(x0 + (o % LAID_N) * LAID, z0 + Math.floor(o / LAID_N) * LAID);
   yield 0;
@@ -157,10 +157,10 @@ export function* plantFar(land: PlantLand, i: number, j: number, out: Planted): 
       const lie = [at(0, 0), at(-FOLD_M, 0), at(FOLD_M, 0), at(0, -FOLD_M), at(0, FOLD_M)] as const, open = (standsFirm(biome, region) ? copseAt(x, z, foldOf(...lie)) : groveAt(biome, x, z, foldOf(...lie), region)) * openedAt(biome, wallBy(...lie), region), farm = FARMED.has(biome) ? land.field?.(x, z) ?? null : null;
       // In farmland a grove is a piece of hedge with its trees, and there are few of them.
       const full = farm ? (farm.edge < 9 ? 0.22 : 0) : Math.min(1, (g.per * open * woodShare(g, g !== BIOME_GROWTH[biome])) / 34);
-      if (((h >> 24) & 255) / 255 > full || !treesOf(biome).length || land.road(x, z) < 9) continue;
+      if (((h >> 24) & 255) / 255 > full) continue; const of = ownAfar(biome, region); if (!treesOf(biome, of).length || land.road(x, z) < 9) continue;
       if (deepAt(land, x, z) > 0.9) continue;
-      let s = known.get(biome);
-      if (s === undefined) { s = out.subjects.push({ grove: biome }) - 1; known.set(biome, s); }
+      const key = of ? `${biome} ${of}` : biome; let s = known.get(key);
+      if (s === undefined) { s = out.subjects.push(of ? { grove: biome, of } : { grove: biome }) - 1; known.set(key, s); }
       const y = groundAt(laid, u, v, 1), n = out.count * 2;
       // A grove is as wide as a house is long: on a slope its lower half would hang in the air.
       const slope = Math.hypot(groundAt(laid, Math.min(FAR_M, u + 8), v, 1) - groundAt(laid, Math.max(0, u - 8), v, 1), groundAt(laid, u, Math.min(FAR_M, v + 8), 1) - groundAt(laid, u, Math.max(0, v - 8), 1)) / 16, sink = 1.2 + Math.min(6, slope * 8);
