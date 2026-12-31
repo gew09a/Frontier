@@ -60,4 +60,5 @@ const tick = () => {
   if (hold === 0 && clock > 600) window.__ready = true;
   requestAnimationFrame(tick);
 };
-if (q.has('icons')) { showIcons(q.get('icons')!); window.__ready = true; } else requestAnimationFrame(tick);
+// `icons=old` and `icons=new` say which drawings (icons/weathered.ts); anything else is a list of families to look at.
+if (q.has('icons') && !/^(old|new)$/.test(q.get('icons')!)) { showIcons(q.get('icons')!); window.__ready = true; } else requestAnimationFrame(tick);
