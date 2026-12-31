@@ -1,28 +1,74 @@
-bash: line 1: /war_fast_12:15000+45000+60000: No such file or directory
-node:events:497
-      throw er; // Unhandled 'error' event
-      ^
 
-Error: write EPIPE
-    at afterWriteDispatched (node:internal/stream_base_commons:159:15)
-    at writeGeneric (node:internal/stream_base_commons:150:3)
-    at Socket._writeGeneric (node:net:967:11)
-    at Socket._write (node:net:979:8)
-    at writeOrBuffer (node:internal/streams/writable:572:12)
-    at _write (node:internal/streams/writable:501:10)
-    at Writable.write (node:internal/streams/writable:510:10)
-    at console.value (node:internal/console/constructor:303:16)
-    at console.log (node:internal/console/constructor:405:26)
-    at <anonymous> (/tmp/w-logs/away/ours/tour.mts:18:106)
-Emitted 'error' event on Socket instance at:
-    at Socket.onerror (node:internal/streams/readable:1028:14)
-    at Socket.emit (node:events:519:28)
-    at emitErrorNT (node:internal/streams/destroy:170:8)
-    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
-    at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
-  errno: -32,
-  code: 'EPIPE',
-  syscall: 'write'
-}
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-Node.js v22.23.5
+ ❯ packages/server/test/frontTales.test.ts (25 tests | 2 failed) 108330ms
+   ❯ every quest there is (11)
+     ✓ counts no other camps in words than there are 3ms
+     ✓ leads to nothing that lies under a wall 17782ms
+     ✓ leads whoever wants something rare to the camps before a captain, and to him when they are gone 277ms
+     ✓ says what it wants, short enough to be read 8ms
+     ✓ nobody has two names, and nobody at the portal stands in anything, however far it has grown 15ms
+     ✓ gives everybody a plain job and an ordinary sentence 5ms
+     × can be had, done and handed in, as written and as made for every node 32242ms
+     ✓ hangs on no board that cannot be done, and what hangs there can 25365ms
+     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 8572ms
+     ✓ puts the thief where the arrow goes, for as long as somebody is after him 5666ms
+     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 7365ms
+   ✓ the first evening (4)
+     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 548ms
+     ✓ from the bare rise one sees the smoke of all three places, and from where they count us, us 53ms
+     ✓ leads to a herd for meat, counts what is on it, and what is in the stores no longer counts when it has gone 76ms
+     ✓ things come for the lamp lot by lot as long as somebody stands by it, and when he has fallen they begin again 268ms
+   ✓ the way of a place (5)
+     ✓ Rook gets up when the last camp has fallen: he waits before the place, not behind whoever comes from there 110ms
+     ✓ whoever comes when a place is ours already is not sent there, nor asked to break its camps 52ms
+     ✓ whoever has walked the wagons there waits for those on them to get down, and is not paid off before 120ms
+     ✓ whoever is told of somebody who lies there dead already is told that, not to kill him 74ms
+     ✓ what somebody else has done meanwhile is done 239ms
+   ❯ what one really does (5)
+     ✓ counts: goods, a hammer, spare gear, the horn 194ms
+     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 560ms
+     × leads whoever wants hides to beasts that have them on, and on to the next herd when these are gone 143ms
+     ✓ asks in every land for what that land has 2ms
+     ✓ leads to the old beast wherever it is this hour, and into its den when it has gone home 481ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/frontTales.test.ts > every quest there is > can be had, done and handed in, as written and as made for every node
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "tale:shore:red_crown: tale:shore:red_crown: {\"x\":-2137,\"z\":-2646,\"r\":24,\"g\":0}: expected false to be true // Object.is equality",
++ ]
+
+ ❯ packages/server/test/frontTales.test.ts:211:18
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/server/test/frontTales.test.ts > what one really does > leads whoever wants hides to beasts that have them on, and on to the next herd when these are gone
+AssertionError: expected 14.0356688476182 to be greater than 40
+ ❯ packages/server/test/frontTales.test.ts:388:60
+    386|     g.to(first.x + 30, first.z); expect(g.until(() => herd().length > …
+    387|     for (const e of [...g.zone.enemies.values()]) if (Math.hypot(e.hom…
+    388|     expect(Math.hypot(at().x - first.x, at().z - first.z)).toBeGreater…
+       |                                                            ^
+    389|   }, 120_000);
+    390|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 23 passed (25)
+   Start at  14:47:32
+   Duration  108.64s (tests 100%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > every quest there is > can be had%2C done and handed in%2C as written and as made for every node,line=211,column=18::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "tale:shore:red_crown: tale:shore:red_crown: {\"x\":-2137,\"z\":-2646,\"r\":24,\"g\":0}: expected false to be true // Object.is equality",%0A+ ]%0A%0A ❯ packages/server/test/frontTales.test.ts:211:18%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > what one really does > leads whoever wants hides to beasts that have them on%2C and on to the next herd when these are gone,line=388,column=60::AssertionError: expected 14.0356688476182 to be greater than 40%0A ❯ packages/server/test/frontTales.test.ts:388:60%0A%0A
