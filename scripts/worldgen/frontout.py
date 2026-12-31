@@ -12,6 +12,7 @@ import frontplan as P
 import pack
 import water as H
 from frontbase import CELL, N, SEED, X0, Z0, at, box, far_from, lobed, w, xs, zs
+from frontground import old_wood
 from frontplan import ALL_WILDS, COUNTRIES, HOME, LANDS, MARKS, NODES
 from native import fbm
 from relief import blur, smooth
@@ -53,6 +54,11 @@ def grown(m):
         share['conifer'] -= gone
         share['heath'] += 0.8 * gone
         share['meadow'] += 0.3 * gone
+    # A few stands of very old trees, far apart, with nothing small between them.
+    old = old_wood()
+    for b in ('broadleaf', 'meadow', 'conifer', 'heath'):
+        share[b] *= 1 - 0.9 * old
+    share['oldgrowth'] += 1.3 * old * smooth(0.6, 0.35, steep)
     # Whatever the country: walls are rock, high tops snow, the sea's edge sand, and beside standing water it is green and wet.
     wall = smooth(0.75, 1.15, steep)
     damp = smooth(30, 4, far_from((m['lake'] > 0) & np.isin(m['lake'], [i + 1 for i, l in enumerate(m['lakes']) if l['kind'] != 'lava']))) * smooth(0.5, 0.2, steep)
