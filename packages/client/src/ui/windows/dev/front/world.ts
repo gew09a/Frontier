@@ -26,7 +26,7 @@ export const WAR_GATE: readonly (readonly [text: string, cmd: () => War])[] = [[
 /** The war itself: for a server that runs for building the game, where the server answers these (dev/own.ts). */
 export function warGroups(ui: Ui, page: HTMLElement): void {
   const send = (cmd: DevCommand): void => ui.g.intents.dev(cmd);
-  const a = group(page, 'A place in the war'), place = choice(a, 'Place', nodeChoice()), men = number(a, 'Attackers', 1, 40, 8);
+  const a = group(page, 'A place in the war'), place = choice(a, 'Place', nodeChoice(), nodeChoice()[1]![0]), men = number(a, 'Attackers', 1, 40, 8);
   for (const [text, cmd] of AT_PLACE) button(a, text, () => send(cmd(place.value, men.value)), true);
   const b = group(page, 'The war'), alert = number(b, 'Alert, 0 to 100', 0, 100, 60);
   button(b, 'Set the alert', () => send({ k: 'war', do: 'alert', n: alert.value }), true);
