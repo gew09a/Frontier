@@ -1,31 +1,49 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
-harbour: 8995 m round
-slow_thunder: 4660 m round
-nine_oaks: 3325 m round
-longest: 3794 m round
-offering: 6294 m round
+ ❯ packages/client/test/front-ears.test.ts (13 tests | 1 failed) 22527ms
+   ❯ the war by ear (13)
+     ✓ renders every sound clean: finite, centred, at its level, without a click in front or behind 14902ms
+     ✓ has everything made that it will need, and is silent while nothing happens 19ms
+     ✓ is nearly silent far away, and never louder than it is 16ms
+     ✓ rings when a village has noticed us, in haste and then not any more 32ms
+     ✓ brings a banner up, drums before every wave from where it will come, and horns when the place is ours 68ms
+     ✓ lets one hear a wagon before one sees it, going by, and gone 799ms
+     ✓ answers a horn from the garrison that has heard it, and later than it was blown 5ms
+     ✓ drums where a war gate stands, a blow for each drum that is left, louder and lower the longer nobody comes, and says when it is down 46ms
+     ✓ is heard from the next hill, now and then, and not beyond that 51ms
+     ✓ works where wagons are loaded and walls go up, with rests, and nowhere else 20ms
+     × knows by ear whose place it is and what has become of it 65ms
+     ✓ swings a hammer at what is there: wood, stone, iron, or a bell 7ms
+     ✓ hears nothing of it all under the ground 16ms
+ ✓ packages/client/test/crags.test.ts (8 tests) 194ms
 
- ✓ packages/server/test/frontWild.test.ts (16 tests) 29947ms
-   ✓ the country (7)
-     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 8670ms
-     ✓ has others about by night, and nobody close by is seen to change 1531ms
-     ✓ sits at the edge of the firelight after dark, and looks in 514ms
-     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 353ms
-     ✓ fills up again where no army is any more, with some that are seen nowhere else 386ms
-   ✓ the great ones (3)
-     ✓ none of them stands anywhere for good 3928ms
-     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 580ms
-   ✓ a camp of one's own (3)
-     ✓ takes hides and timber, stands outside the places, and there is one for each 465ms
-     ✓ by night draws something large, and says so 358ms
-   ✓ the caves (1)
-     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 4224ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- Test Files  1 passed (1)
-      Tests  16 passed (16)
-   Start at  14:47:30
-   Duration  30.21s (tests 100%)
+ FAIL  packages/client/test/front-ears.test.ts > the war by ear > knows by ear whose place it is and what has become of it
+AssertionError: expected 68 to be 51 // Object.is equality
 
+- Expected
++ Received
+
+- 51
++ 68
+
+ ❯ packages/client/test/front-ears.test.ts:147:103
+    145|     const q = stand({ x: n.banner.x + 30, z: n.banner.z }); q.pass(120…
+    146|     // Whoever fights hears the fight.
+    147|     q.me.state = 'combat'; q.pass(4); const then = q.notes.length; q.p…
+       |                                                                                                       ^
+    148|   });
+    149|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 20 passed (21)
+   Start at  14:47:34
+   Duration  26.59s (tests 86%, transform 9%, import 5%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/front-ears.test.ts,title=packages/client/test/front-ears.test.ts > the war by ear > knows by ear whose place it is and what has become of it,line=147,column=103::AssertionError: expected 68 to be 51 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 51%0A+ 68%0A%0A ❯ packages/client/test/front-ears.test.ts:147:103%0A%0A
