@@ -1,4 +1,4 @@
-import { cutOff, footWay, idsOf, isBesieged, isKey, siteNo, letsGo, menAt, nodeOf, outpostNet, outpostOf, placeBefore, siteName, wholeAt, type NodeId, type OutpostId, type Pt, type SiteId } from '@frontier/shared/frontline';
+import { cutOff, nearAt, footWay, idsOf, isBesieged, isKey, siteNo, letsGo, menAt, nodeOf, outpostNet, outpostOf, placeBefore, siteName, wholeAt, type NodeId, type OutpostId, type Pt, type SiteId } from '@frontier/shared/frontline';
 import type { EnemyEntity } from '../../../sim/entities.ts';
 import { frontIn, outpostSpawn, postsOf } from '../outposts/state.ts';
 import { leavesPlace } from '../outposts/yards.ts';
@@ -13,7 +13,7 @@ import type { FrontWar } from '../war/state.ts';
 export interface Post extends Pt { readonly id: string; readonly name: string; readonly place: NodeId }
 
 /** A spot of theirs where nobody of ours belongs. */
-export const behind = (f: FrontWar, x: number, z: number): boolean => cutOff(f.plan, f.war, x, z);
+export const behind = (f: FrontWar, x: number, z: number): boolean => nearAt(x, z) === null && cutOff(f.plan, f.war, x, z);
 /** In one of their places, or at its walls: there everybody hears it when somebody shouts, and the place has its own bell. */
 export const atPlace = (f: FrontWar, x: number, z: number): boolean => f.plan.nodes.some((n) => f.war.nodes[n.id].phase === 'enemy' && (Math.hypot(n.x - x, n.z - z) < n.r + 20 || n.camps.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + 24)));
 const theirs = (f: FrontWar, id: NodeId): boolean => f.war.nodes[id].phase === 'enemy';

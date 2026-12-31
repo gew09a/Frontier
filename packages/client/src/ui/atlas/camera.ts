@@ -1,3 +1,5 @@
+import { NEAR_ON } from '@frontier/shared';
+
 /** Where one looks at the map from. Metres of the land in the middle, and px per metre. The zone and the continent lie in the same metres, so one is a closer look at the other. */
 export interface Eye { readonly x: number; readonly z: number; readonly k: number }
 /** The hole one looks through, px, and how much of its right side the list covers: the middle of the map is the middle of what is left. */
@@ -7,7 +9,7 @@ interface Box { readonly x0: number; readonly z0: number; readonly x1: number; r
 
 /** The sheet of the zone, metres (scripts/worldgen/atlas/zone.py), and what of it may come to the middle. */
 export const ZONE_SHEET: Box = { x0: -8000, z0: -4400, x1: 8000, z1: 4400 };
-const ZONE_ROAM: Box = { x0: -5000, z0: -4400, x1: 5000, z1: 4400 };
+const ZONE_ROAM: Box = { x0: -5000, z0: -4400, x1: NEAR_ON ? 8000 : 5000, z1: 4400 };
 /** Of the continent (continent.py): one and a half times 32768 m wide. */
 const M = 32768, CX = 0.3135, CY = 0.533;
 export const CONTINENT_SHEET: Box = { x0: -CX * M, z0: -CY * M, x1: (1.5 - CX) * M, z1: (1 - CY) * M };

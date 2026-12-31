@@ -1,13 +1,14 @@
 import type { FieldSpot } from './fields.ts';
 import type { ScatterProp } from '../frontier/layout.ts';
 import type { Bounds } from '../world.ts';
+import { LAND_HALF } from '../frontline/near/switch.ts';
 
 /**
  * The Aldermark, as everybody else sees it. Pure: the server, prediction and the pictures ask the same
  * functions and get the same numbers. What stands behind them is installed once (see `installLand`);
  * until then a made-up land answers, so that nobody has to wait for the real one.
  */
-export const CONTINENT_BOUNDS: Bounds = { minX: -5120, maxX: 5120, minZ: -5120, maxZ: 5120 };
+export const CONTINENT_BOUNDS: Bounds = { minX: -LAND_HALF, maxX: LAND_HALF, minZ: -LAND_HALF, maxZ: LAND_HALF };
 export const SEA_LEVEL = 0;
 /** Trees, enemies and people are worked out per cell of this size, from the cell's own seed. */
 export const CELL_M = 64;

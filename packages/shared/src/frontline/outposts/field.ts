@@ -1,4 +1,5 @@
 import { hypot } from '../../exact.ts';
+import { theCoast } from '../near/here.ts';
 import { contHeight, contRoadDistance, contSites, regionAt, theLand, waterAt } from '../../continent/index.ts';
 import { CONTINENT_BOUNDS as B, type BiomeId } from '../../continent/api.ts';
 import { LAID_EXITS } from '../laid.ts';
@@ -41,12 +42,12 @@ export function fieldOf(plan: FrontPlan): Field {
 }
 function work(plan: FrontPlan): Field {
   const xs = plan.nodes.map((n) => n.x), zs = plan.nodes.map((n) => n.z), snap = (v: number): number => Math.floor(v / FIELD_M) * FIELD_M;
-  const x0 = snap(Math.max(B.minX, Math.min(...xs) - MARGIN)), z0 = snap(Math.max(B.minZ, Math.min(...zs) - MARGIN)), n = Math.ceil(Math.max(Math.min(B.maxX, Math.max(...xs) + MARGIN) - x0, Math.min(B.maxZ, Math.max(...zs) + MARGIN) - z0) / FIELD_M) + 1, N = n * n, l = theLand();
+  const x0 = snap(Math.max(B.minX, Math.min(...xs) - MARGIN)), z0 = snap(Math.max(B.minZ, Math.min(...zs) - MARGIN)), n = Math.ceil(Math.max(Math.min(B.maxX, Math.max(...xs) + MARGIN) - x0, Math.min(B.maxZ, Math.max(...zs) + MARGIN) - z0) / FIELD_M) + 1, N = n * n, l = theCoast();
   const height = new Float32Array(N), water = new Float32Array(N), road = new Float32Array(N), wood = new Float32Array(N), deep = new Float32Array(N), cost = new Float32Array(N), shut = new Uint8Array(N), ids = new Uint8Array(3 * N), parts = new Float32Array(3 * N);
   if (l.sampleGrid && l.biomeNames) { l.sampleGrid(x0, z0, FIELD_M, n, { height, waterLevel: water, road, biomeIds: ids, biomeWeights: parts }); const is = l.biomeNames.map((b) => (WOODS.has(b) ? 1 : 0)); for (let i = 0; i < N; i++) wood[i] = is[ids[3 * i]!]! * parts[3 * i]! + is[ids[3 * i + 1]!]! * parts[3 * i + 1]! + is[ids[3 * i + 2]!]! * parts[3 * i + 2]!; }
-  else for (let i = 0; i < N; i++) { const x = x0 + (i % n) * FIELD_M, z = z0 + Math.floor(i / n) * FIELD_M; height[i] = contHeight(x, z); water[i] = waterAt(x, z)?.level ?? NaN; road[i] = contRoadDistance(x, z); wood[i] = WOODS.has(l.biome(x, z)) ? 1 : 0; }
+  else for (let i = 0; i < N; i++) { const x = x0 + (i % n) * FIELD_M, z = z0 + Math.floor(i / n) * FIELD_M; height[i] = l.height(x, z); water[i] = l.water(x, z)?.level ?? NaN; road[i] = l.road(x, z); wood[i] = WOODS.has(l.biome(x, z)) ? 1 : 0; }
   const open = new Float32Array(N), countries = plan.lands.some((q) => q.countries.length > 0);
-  for (let i = 0; i < N; i++) { deep[i] = water[i]! > height[i]! ? water[i]! - height[i]! : 0; const on = road[i]! < FIELD_M * 0.6; open[i] = on ? 0.75 : deep[i]! > WADE_M ? 0 : deep[i]! > 0.3 ? 1.8 : 1; if (open[i]! > 0 && countries && regionAt(x0 + (i % n) * FIELD_M, z0 + Math.floor(i / n) * FIELD_M) === null) open[i] = 0; }
+  for (let i = 0; i < N; i++) { deep[i] = water[i]! > height[i]! ? water[i]! - height[i]! : 0; const on = road[i]! < FIELD_M * 0.6; open[i] = on ? 0.75 : deep[i]! > WADE_M ? 0 : deep[i]! > 0.3 ? 1.8 : 1; if (open[i]! > 0 && countries && l.region(x0 + (i % n) * FIELD_M, z0 + Math.floor(i / n) * FIELD_M) === null) open[i] = 0; }
   if (countries) for (const e of LAID_EXITS) for (let i = cellOf({ n, x0, z0 }, e.x - GATE_M, e.z - GATE_M), k = 0; k < 36 && i >= 0; k++) { const j = i + Math.floor(k / 6) * n + (k % 6); if (j < N) open[j] = 0; }
   // A cliff between two squares is not seen from their middles: where it goes up at all it is looked at every four metres. A road has been made to be walked.
   for (let r = 0; r < n - 1; r++) for (let c = 1; c < n - 1; c++) {

@@ -27,6 +27,8 @@ let most = 3000;
 export function setCellSource(fn: CellSource): void { source = fn; cells.clear(); }
 /** The land under them has changed. */
 export function forgetCells(): void { cells.clear(); }
+/** Only under these. */
+export function forgetCellsIn(there: (cx: number, cz: number) => boolean): void { for (const k of [...cells.keys()]) if (there(Math.floor(k / 8192) - 4096, (k % 8192) - 4096)) cells.delete(k); }
 /** How many cells to remember. A browser looks at a few hundred at a time, a server at whatever its players are near. */
 export function keepCells(n: number): void { most = n; }
 

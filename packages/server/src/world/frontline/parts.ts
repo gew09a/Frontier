@@ -1,3 +1,4 @@
+import { neighborsOfTheShore } from './near.ts';
 import { firstCamp } from './firstCamp.ts';
 import { behindTheLines } from './deep/part.ts';
 import { gearOfTheShore } from './gear/part.ts';
@@ -17,6 +18,8 @@ import { wildOfTheShore } from './wild/part.ts';
 
 /** What the second world is made of on the server, in the order in which it is settled and runs. One line each. */
 export const PARTS: readonly FrontPart[] = [
+  // First: the ground beyond the border, where somebody comes near it.
+  neighborsOfTheShore,
   firstCamp,
   warOfTheShore,
   // The front that moves, or the line that stands: never both (shared frontline/outposts/switch.ts).
