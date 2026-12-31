@@ -1,40 +1,18 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontline-layouts.test.ts (7 tests | 1 failed) 6213ms
-   ❯ what stands at a node (7)
-     ✓ is the same whoever asks, and keys are never used twice 138ms
-     ✓ has one banner at most, and foes only while it is theirs 1ms
-     ✓ leaves everything where it was when more comes 0ms
-     ✓ keeps the road free of walls 1ms
-     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1620ms
-     × lets a wagon and its oxen through on every way there is, whoever has built what 4450ms
-     ✓ says another word only when something changes 1ms
+ ✓ packages/server/test/frontHalls.test.ts (19 tests) 13365ms
+   ✓ what they are inside (6)
+     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 3602ms
+   ✓ a shrine (1)
+     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 915ms
+   ✓ one of them in the land (6)
+     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 513ms
+     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 591ms
+     ✓ and whoever stands in the camp then sees them get up and go, one after the other 614ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  packages/server/test/frontline-layouts.test.ts > what stands at a node > lets a wagon and its oxen through on every way there is, whoever has built what
-AssertionError: expected [ …(2) ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "shore.12 enemy: 0.62 m to field_stakes on the way shore.10-shore.12 at 1061,2498",
-+   "shore.5 enemy: 0.64 m to barricade on the way shore.2-shore.5 at 1475,-911",
-+ ]
-
- ❯ packages/server/test/frontline-layouts.test.ts:47:71
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 6 passed (7)
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
    Start at  14:46:36
-   Duration  11.76s (tests 53%, transform 38%, import 9%)
+   Duration  13.56s (tests 99%, transform 1%)
 
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontline-layouts.test.ts,title=packages/server/test/frontline-layouts.test.ts > what stands at a node > lets a wagon and its oxen through on every way there is%2C whoever has built what,line=47,column=71::AssertionError: expected [ …(2) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "shore.12 enemy: 0.62 m to field_stakes on the way shore.10-shore.12 at 1061,2498",%0A+   "shore.5 enemy: 0.64 m to barricade on the way shore.2-shore.5 at 1475,-911",%0A+ ]%0A%0A ❯ packages/server/test/frontline-layouts.test.ts:47:71%0A%0A
