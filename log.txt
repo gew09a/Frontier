@@ -1,8 +1,14 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[warning] THREE.WARNING: Multiple instances of Three.js being imported.
-gate_out {"calls":120,"triangles":778475,"programs":20,"geometries":158,"x":2846,"y":215,"z":549,"fetchMs":124,"createMs":6367,"helped":true,"settleMs":312,"built":0,"updateMs":0.07,"slots":125,"kinds":80,"items":2692,"vertices":533961,"near":50,"far":36,"cards":33361,"portraits":57,"home":"f_should
-gate_back {"calls":169,"triangles":912744,"spent":{"land":1046,"rivers":22,"bridges":30,"foliage":283,"things":101,"woods":31,"small things":4,"air":1},"drawn":{"land":53,"woods":2,"small things":1,"bridges":4,"things":32,"foliage":26,"air":1,"rivers":9,"puffs":1,"drift":2},"x":2952,"y":244,"z":625,
-vale {"calls":112,"triangles":816703,"spent":{"land":1012,"rivers":15,"bridges":18,"foliage":294,"things":165,"woods":31,"air":1},"drawn":{"land":38,"woods":2,"small things":1,"things":15,"foliage":21,"air":1,"rivers":2,"puffs":1,"drift":2},"x":3300,"y":246,"z":760,"fetchMs":124,"createMs":6367,"hel
-line_high {"calls":103,"triangles":477762,"spent":{"land":1079,"rivers":22,"bridges":30,"things":138,"woods":35,"small things":6,"air":1},"drawn":{"land":48,"woods":2,"small things":1,"things":13,"air":1,"rivers":3,"puffs":1,"drift":1},"x":2830,"y":174,"z":470,"fetchMs":124,"createMs":6367,"helped":
-late {"calls":103,"triangles":477762,"spent":{"land":1079,"rivers":22,"bridges":30,"things":138,"woods":35,"small things":6,"air":1},"drawn":{"land":48,"woods":2,"small things":1,"things":13,"air":1,"rivers":3,"puffs":1,"drift":1},"x":2830,"y":174,"z":470,"fetchMs":124,"createMs":6367,"helped":true,
-back_high {"calls":118,"triangles":563544,"spent":{"land":1012,"rivers":15,"bridges":18,"things":105,"woods":36,"small things":3,"air":1},"drawn":{"land":51,"woods":2,"bridges":3,"things":16,"air":1,"rivers":9,"puffs":1,"drift":2},"x":3250,"y":253,"z":800,"fetchMs":124,"createMs":6367,"helped":true,
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 6107ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1244ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 562ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1440ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  20:12:19
+   Duration  13.36s (tests 46%, transform 45%, import 9%)
+
