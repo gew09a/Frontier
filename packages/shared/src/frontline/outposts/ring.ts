@@ -3,6 +3,7 @@ import { landOf, type LandId } from '../types.ts';
 import type { Lay } from './front.ts';
 import { RING } from './tuning.ts';
 import type { Net, Side } from './types.ts';
+export { standing } from './mesh/keys.ts';
 
 /** What an outpost of theirs is for: a camp, on ground that matters (mesh/); a small node of the ring, held; or one that is empty while the ring is long, and that patrols go by. */
 export type Rank = 'held' | 'camp' | 'between';

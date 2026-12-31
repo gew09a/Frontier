@@ -89,7 +89,7 @@ while (w.now < end) {
     while (on < want) { let r = rnd(), n = 1; for (const q of GUESS.sizes) { if (r < q) break; r -= q; n++; } n = Math.min(5, n, want - on); const at = rnd() < 0.3 || !own.length ? plan.portal : own[Math.floor(rnd() * own.length)]!; groups.push({ n, x: at.x, z: at.z, until: w.now + between(...GUESS.stays) * MIN, do: 'think', at: null, busy: w.now + between(1, 6) * MIN, met: false }); on += n; }
     raid(on);
   }
-  const online = groups.reduce((m, g) => m + g.n, 0), ms = online ? 15_000 : 60_000, near: Partial<Record<NodeId, number>> = {}, posts = { near: {} as Partial<Record<OutpostId, number>>, seen: new Set<string>() };
+  const online = groups.reduce((m, g) => m + g.n, 0), ms = online ? 30_000 : 60_000, near: Partial<Record<NodeId, number>> = {}, posts = { near: {} as Partial<Record<OutpostId, number>>, seen: new Set<string>() };
   for (const g of groups) if (g.at && w.now >= g.busy) { posts.near[g.at] = (posts.near[g.at] ?? 0) + g.n; if (war(g.at).fight) posts.seen.add(g.at); } for (const r of raids) near[r.place] = r.groups.reduce((m, g) => m + g.n, 0);
   // A place of ours is attacked: some of those who are on go there, and stand as well as others do. And now and then somebody brings a place what it needs, or lends a hand with its walls.
   const acted: Partial<Record<NodeId, { foes: number; friends: number }>> = {}; for (const n of plan.nodes) { const c = w.nodes[n.id].contest; if (c?.why === 'keeping' && c.left > 0 && online >= 6) { const go = Math.min(online * GUESS.saves, 12); act({ t: 'foe', node: n.id, worth: (ms / 1000 / (GUESS.kill * 1.3)) * go }); near[n.id] = Math.round(go); acted[n.id] = { foes: Math.max(0, Math.min(10, c.left) - go * 0.8), friends: go }; } }
