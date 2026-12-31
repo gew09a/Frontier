@@ -1,10 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontSeek.test.ts (3 tests) 5776ms
+ ✓ packages/client/test/front-way.test.ts (3 tests) 16921ms
+   ✓ the way the arrow leads (3)
+     ✓ leads from the camp to everything a newcomer is sent for 7162ms
+     ✓ and from each heap to the next ones, from whichever side he comes 2843ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1891ms
 
  Test Files  1 passed (1)
       Tests  3 passed (3)
-   Start at  19:30:32
-   Duration  5.91s (tests 99%, transform 1%)
+   Start at  19:30:15
+   Duration  17.08s (tests 100%)
 
