@@ -1,122 +1,80 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontlinePlan.test.ts (5 tests | 3 failed) 1108ms
-   ❯ the first land (5)
-     ✓ has its nodes in their order, land after land, and none hangs on one road alone 2ms
-     × has ways of 700 to 2200 m, and never one that is steep, under water or broken off, bridges among them 128ms
-     × builds on level ground, and nothing in anything else or in the road 15ms
-     × keeps what stands for good off the roads, and there is something by every road 319ms
-     ✓ lets nobody out over the mountains, on whichever side 643ms
+ ❯ packages/server/test/frontJobs.test.ts (17 tests | 1 failed) 24930ms
+   ❯ where they are (1)
+     × on dry, level ground one gets to, off the roads, and nobody else has it 6313ms
+   ✓ people let out of cages (2)
+     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 4010ms
+     ✓ once for both of a party, and not for somebody who is nobody's friend 551ms
+   ✓ things set on fire (2)
+     ✓ burn, count once, stay black for a while, and are there again 1035ms
+     ✓ and who owns the place is what it was 472ms
+   ✓ a spot that is held (5)
+     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 540ms
+     ✓ more of them come for more people, and fewer for a group that is not all there 1ms
+     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 715ms
+     ✓ is over even if one of them hangs behind a rock where nobody gets to him 441ms
+     ✓ is lost when nobody stands by it any more, and nothing is lost by that 473ms
+   ✓ somebody walked along a road (4)
+     ✓ goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 1119ms
+     ✓ fights a little himself, and when he falls one asks him again 552ms
+     ✓ gets back onto the road even if something stands all round him 326ms
+     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 537ms
+   ✓ tracks (2)
+     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 300ms
+     ✓ end at a chest where nobody lives 371ms
+   ✓ the dev command leads to each of them, with a quest that asks for it 135ms
+ ✓ packages/client/test/used-land.test.ts (4 tests) 2995ms
+   ✓ a land that is used (4)
+     ✓ is never in the first world, and can be switched off 1585ms
+     ✓ goes further with the second strength, and stays gentle on people 662ms
+     ✓ leaves what one looks for its own colours, and lifts beasts only where the ground is dark 513ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/frontlinePlan.test.ts > the first land > has ways of 700 to 2200 m, and never one that is steep, under water or broken off, bridges among them
-AssertionError: expected [ 'shore.0-shore.1 climbs 0.38', …(8) ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "shore.0-shore.1 climbs 0.38",
-+   "shore.3-shore.5: a step of 0.5 m at 1457 -894",
-+   "shore.3-shore.5: a step of 0.6 m at 1458 -894",
-+   "shore.5-shore.9 is 2702 m long",
-+   "shore.5-shore.4 is 2415 m long",
-+   "shore.5-shore.4: a step of 0.5 m at 1263 -182",
-+   "shore.6-shore.8 is 2572 m long",
-+   "shore.11-shore.8: a step of 0.4 m at 2319 1143",
-+   "shore.11-shore.8 climbs 0.45",
-+ ]
-
- ❯ packages/server/test/frontlinePlan.test.ts:37:17
-     35|       const wet = p.filter((q) => (land.water(...q)?.depth ?? 0) > 0.5…
-     36|     }
-     37|     expect(bad).toEqual([]);
-       |                 ^
-     38|   });
-     39|   it('builds on level ground, and nothing in anything else or in the r…
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
-
- FAIL  packages/server/test/frontlinePlan.test.ts > the first land > builds on level ground, and nothing in anything else or in the road
-AssertionError: expected [ 'shore.0 yard in the road', …(18) ] to deeply equal []
+ FAIL  packages/server/test/frontJobs.test.ts > where they are > on dry, level ground one gets to, off the roads, and nobody else has it
+AssertionError: expected [ …(22) ] to deeply equal []
 
 - Expected
 + Received
 
 - []
 + [
-+   "shore.0 yard in the road",
-+   "shore.0 barracks in the road",
-+   "shore.0 board in the road",
-+   "shore.2 camp 1: 4.1 m uneven",
-+   "shore.2 camp 2: 3.9 m uneven",
-+   "shore.5 camp 0: 3.1 m uneven",
-+   "shore.5 camp 1: 3.8 m uneven",
-+   "shore.7 camp 0: 4.0 m uneven",
-+   "shore.8 camp 0: 3.0 m uneven",
-+   "shore.8 camp 1: 4.0 m uneven",
-+   "shore.8 camp 2: 3.0 m uneven",
-+   "shore.9 camp 0: 3.1 m uneven",
-+   "shore.9 camp 1: 3.5 m uneven",
-+   "shore.10 camp 0: 3.1 m uneven",
-+   "shore.11 camp 0: 6.1 m uneven",
-+   "shore.11 camp 1: 3.0 m uneven",
-+   "shore.12 camp 0: 3.1 m uneven",
-+   "shore.12 camp 2: 3.6 m uneven",
-+   "shore.13 camp 1: 3.5 m uneven",
++   "horse lair at 34, -611: steep 0.57",
++   "horse front:hill_bear at 34, -606: steep 0.49",
++   "scouts 0 at 348, -626: steep 0.46",
++   "miners 2 at -97, -1271: steep 0.63",
++   "miners 4 at -86, -1295: steep 0.60",
++   "grain 2 at 658, -1802: wet",
++   "grain 4 at 687, -1778: wet",
++   "grain 5 at 645, -1780: steep 0.65",
++   "well at 693, -1729: steep 0.42",
++   "boats 1 at 33, 805: steep 0.41",
++   "boats 2 at 30, 816: steep 0.66",
++   "fishermen 1 at 56, 831: steep 0.63",
++   "engines 1 at 1406, 742: steep 0.44",
++   "engines 2 at 1417, 723: steep 0.46",
++   "engines 5 at 1391, 720: steep 0.46",
++   "engines 6 at 1370, 710: steep 0.45",
++   "carpenters 1 at 1423, 710: steep 0.42",
++   "carpenters 3 at 1361, 718: in the road",
++   "carpenters 4 at 1403, 692: steep 0.47",
++   "wolf 2 at 1602, 583: steep 0.40",
++   "wolf 3 at 1576, 505: steep 0.42",
++   "wounded at 2008, 308: steep 0.47",
 + ]
 
- ❯ packages/server/test/frontlinePlan.test.ts:55:17
-     53|     }
-     54|     for (const w of FRONT_WILDS) if (!reached(w.x, w.z)) bad.push(`${w…
-     55|     expect(bad).toEqual([]);
-       |                 ^
-     56|   });
-     57|   it('keeps what stands for good off the roads, and there is something…
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
-
- FAIL  packages/server/test/frontlinePlan.test.ts > the first land > keeps what stands for good off the roads, and there is something by every road
-AssertionError: expected [ 'front_drum at 274 -407', …(13) ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "front_drum at 274 -407",
-+   "front_drum at 273 -412",
-+   "sack_heap at 672 -1792",
-+   "host_wagon at 678 -1783",
-+   "bone_pile at 1066 -744",
-+   "crates at 1085 -723",
-+   "chop_block at 1406 728",
-+   "ear_stone at 1509 1332",
-+   "vhar_post at 1501 1311",
-+   "f_ribs at 1622 -2771",
-+   "bone_pile at 1624 -2780",
-+   "f_nest at 1624 -2788",
-+   "f_nest at 1629 -2787",
-+   "f_bones at 1620 -2777",
-+ ]
-
- ❯ packages/server/test/frontlinePlan.test.ts:61:17
+ ❯ packages/server/test/frontJobs.test.ts:56:17
 
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 
- Test Files  1 failed (1)
-      Tests  3 failed | 2 passed (5)
-   Start at  12:59:09
-   Duration  9.33s (import 53%, transform 35%, tests 12%)
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 20 passed (21)
+   Start at  12:58:55
+   Duration  28.30s (tests 99%)
 
 
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontlinePlan.test.ts,title=packages/server/test/frontlinePlan.test.ts > the first land > has ways of 700 to 2200 m%2C and never one that is steep%2C under water or broken off%2C bridges among them,line=37,column=17::AssertionError: expected [ 'shore.0-shore.1 climbs 0.38', …(8) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "shore.0-shore.1 climbs 0.38",%0A+   "shore.3-shore.5: a step of 0.5 m at 1457 -894",%0A+   "shore.3-shore.5: a step of 0.6 m at 1458 -894",%0A+   "shore.5-shore.9 is 2702 m long",%0A+   "shore.5-shore.4 is 2415 m long",%0A+   "shore.5-shore.4: a step of 0.5 m at 1263 -182",%0A+   "shore.6-shore.8 is 2572 m long",%0A+   "shore.11-shore.8: a step of 0.4 m at 2319 1143",%0A+   "shore.11-shore.8 climbs 0.45",%0A+ ]%0A%0A ❯ packages/server/test/frontlinePlan.test.ts:37:17%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontlinePlan.test.ts,title=packages/server/test/frontlinePlan.test.ts > the first land > builds on level ground%2C and nothing in anything else or in the road,line=55,column=17::AssertionError: expected [ 'shore.0 yard in the road', …(18) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "shore.0 yard in the road",%0A+   "shore.0 barracks in the road",%0A+   "shore.0 board in the road",%0A+   "shore.2 camp 1: 4.1 m uneven",%0A+   "shore.2 camp 2: 3.9 m uneven",%0A+   "shore.5 camp 0: 3.1 m uneven",%0A+   "shore.5 camp 1: 3.8 m uneven",%0A+   "shore.7 camp 0: 4.0 m uneven",%0A+   "shore.8 camp 0: 3.0 m uneven",%0A+   "shore.8 camp 1: 4.0 m uneven",%0A+   "shore.8 camp 2: 3.0 m uneven",%0A+   "shore.9 camp 0: 3.1 m uneven",%0A+   "shore.9 camp 1: 3.5 m uneven",%0A+   "shore.10 camp 0: 3.1 m uneven",%0A+   "shore.11 camp 0: 6.1 m uneven",%0A+   "shore.11 camp 1: 3.0 m uneven",%0A+   "shore.12 camp 0: 3.1 m uneven",%0A+   "shore.12 camp 2: 3.6 m uneven",%0A+   "shore.13 camp 1: 3.5 m uneven",%0A+ ]%0A%0A ❯ packages/server/test/frontlinePlan.test.ts:55:17%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontlinePlan.test.ts,title=packages/server/test/frontlinePlan.test.ts > the first land > keeps what stands for good off the roads%2C and there is something by every road,line=61,column=17::AssertionError: expected [ 'front_drum at 274 -407', …(13) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "front_drum at 274 -407",%0A+   "front_drum at 273 -412",%0A+   "sack_heap at 672 -1792",%0A+   "host_wagon at 678 -1783",%0A+   "bone_pile at 1066 -744",%0A+   "crates at 1085 -723",%0A+   "chop_block at 1406 728",%0A+   "ear_stone at 1509 1332",%0A+   "vhar_post at 1501 1311",%0A+   "f_ribs at 1622 -2771",%0A+   "bone_pile at 1624 -2780",%0A+   "f_nest at 1624 -2788",%0A+   "f_nest at 1629 -2787",%0A+   "f_bones at 1620 -2777",%0A+ ]%0A%0A ❯ packages/server/test/frontlinePlan.test.ts:61:17%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontJobs.test.ts,title=packages/server/test/frontJobs.test.ts > where they are > on dry%2C level ground one gets to%2C off the roads%2C and nobody else has it,line=56,column=17::AssertionError: expected [ …(22) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "horse lair at 34, -611: steep 0.57",%0A+   "horse front:hill_bear at 34, -606: steep 0.49",%0A+   "scouts 0 at 348, -626: steep 0.46",%0A+   "miners 2 at -97, -1271: steep 0.63",%0A+   "miners 4 at -86, -1295: steep 0.60",%0A+   "grain 2 at 658, -1802: wet",%0A+   "grain 4 at 687, -1778: wet",%0A+   "grain 5 at 645, -1780: steep 0.65",%0A+   "well at 693, -1729: steep 0.42",%0A+   "boats 1 at 33, 805: steep 0.41",%0A+   "boats 2 at 30, 816: steep 0.66",%0A+   "fishermen 1 at 56, 831: steep 0.63",%0A+   "engines 1 at 1406, 742: steep 0.44",%0A+   "engines 2 at 1417, 723: steep 0.46",%0A+   "engines 5 at 1391, 720: steep 0.46",%0A+   "engines 6 at 1370, 710: steep 0.45",%0A+   "carpenters 1 at 1423, 710: steep 0.42",%0A+   "carpenters 3 at 1361, 718: in the road",%0A+   "carpenters 4 at 1403, 692: steep 0.47",%0A+   "wolf 2 at 1602, 583: steep 0.40",%0A+   "wolf 3 at 1576, 505: steep 0.42",%0A+   "wounded at 2008, 308: steep 0.47",%0A+ ]%0A%0A ❯ packages/server/test/frontJobs.test.ts:56:17%0A%0A
