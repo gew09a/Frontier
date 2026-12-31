@@ -1,4 +1,4 @@
-import { FRONT_PLAN, HAUNTS, WALL_PACE_M, frontNow, hasNet, outpostNet, paceWall, planOfWall, type NodeId, type PostNow, type PostSize, type WireNode, type WirePicket } from '@frontier/shared/frontline';
+import { FRONT_PLAN, HAUNTS, frontNow, hasNet, outpostNet, paceWall, planOfWall, type NodeId, type PostNow, type PostSize, type WireNode, type WirePicket } from '@frontier/shared/frontline';
 import { BARRED, type Ground, type Point } from '../logic/route/search.ts';
 
 /**
@@ -19,7 +19,7 @@ export const WILDER = 4;
 /** So many metres to each side of the middle of the road our barricade has its gate, for squares as large as these. */
 const GATE_M = 9;
 /** So near to a post of their ring one goes past it and has to look out; so far ahead one hears of it. */
-const PAST_M = 110, AHEAD_M = 700;
+const PAST_M = 110, AHEAD_M = 900;
 
 /** What of theirs lies on a way: it leads through a post, or between two of their ring. */
 export type Past = 'watch' | 'post' | 'camp' | 'between';
@@ -43,8 +43,9 @@ export function createAvoid(g: Ground): Avoid {
   };
   /** The squares a stretch of our barricade lies in, but for those at its gates. It follows from its name, so it is worked out once. */
   const walls = new Map<string, readonly number[]>(), wallOf = (id: string): readonly number[] => {
-    let l = walls.get(id); if (l) return l; const p = planOfWall(outpostNet(FRONT_PLAN), id), paces = p ? paceWall(p) : [], out = new Set<number>(), gates = paces.filter((q) => q.road < -0.3), near = GATE_M / WALL_PACE_M;
-    for (const q of paces) if (!q.shut && !gates.some((o) => Math.hypot(o.x - q.x, o.z - q.z) < near)) { const i = squareAt(q.x, q.z); if (i >= 0) out.add(i); }
+    let l = walls.get(id); if (l) return l; const p = planOfWall(outpostNet(FRONT_PLAN), id), paces = p ? paceWall(p) : [], out = new Set<number>(), gates = paces.filter((q) => q.road < -0.3), near = GATE_M;
+    // Two of them that only touch at a corner let somebody through between them: the one beside both belongs to it as well.
+    let old = -1; for (const q of paces) { const i = q.shut || gates.some((o) => Math.hypot(o.x - q.x, o.z - q.z) < near) ? -1 : squareAt(q.x, q.z); if (i >= 0) { out.add(i); if (old >= 0 && old % g.w !== i % g.w && Math.floor(old / g.w) !== Math.floor(i / g.w)) out.add(Math.floor(old / g.w) * g.w + (i % g.w)); } old = i; }
     walls.set(id, l = [...out]); return l;
   };
   return {

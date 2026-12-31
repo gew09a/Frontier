@@ -1,5 +1,5 @@
 import { CELL_M, type EnemyId } from '@frontier/shared';
-import { builtOf, foeFor, landOf, levelOf, muster, outpostLook, thingsAt, postTier, viewKeyOf, wornBy, yardOf, type OutpostDef, type OutpostId, type YardPost } from '@frontier/shared/frontline';
+import { MESH, builtOf, foeFor, isCampGround, landOf, levelOf, muster, outpostLook, thingsAt, postTier, viewKeyOf, wornBy, yardOf, type OutpostDef, type OutpostId, type YardPost } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
 import type { EnemyEntity } from '../../../sim/entities.ts';
 import { requestState } from '../../../sim/ai/types.ts';
@@ -68,7 +68,7 @@ export const campLife = (f: FrontWar): LifeSource => ({
 });
 /** Two at the fire are one fight, whoever stands watch another: nobody has to take all of them at once. */
 function theirs(f: FrontWar, c: Camp, no: number, k: number, p: YardPost, fire: { x: number; z: number }, busy: boolean): OutpostSpawn {
-  const { plan } = f, of = placeBy(f, c.d), tier = postTier(plan, f.war, of), level = levelOf(plan, of, tier, 'scout'), role = muster(tier, Math.max(3, c.men.length), false)[k % Math.max(3, c.men.length)]!, enemy = foeFor(role, level, luckOf(`${c.d.id}.${no}`), { land: landOf(of), man: k }) as EnemyId;
+  const { plan } = f, of = placeBy(f, c.d), tier = postTier(plan, f.war, of), level = levelOf(plan, of, tier, 'scout') - (tier === 0 && !isCampGround(plan, c.d) ? MESH.node.weaker : 0), role = muster(tier, Math.max(3, c.men.length), false)[k % Math.max(3, c.men.length)]!, enemy = foeFor(role, level, luckOf(`${c.d.id}.${no}`), { land: landOf(of), man: k }) as EnemyId;
   const habit = p.doing === 'walk' ? {} : busy && p.doing === 'sit' && k > 0 ? { habit: { doing: HAMMERS[k % HAMMERS.length]!, x: p.x + Math.sin(p.yaw) * -1, z: p.z + Math.cos(p.yaw) * -1 } } : { habit: { doing: p.doing === 'sit' ? ('sit' as const) : ('watch' as const), ...(p.doing === 'sit' ? { x: fire.x, z: fire.z } : { x: p.x + Math.sin(p.yaw) * 6, z: p.z + Math.cos(p.yaw) * 6 }) } };
   return { key: `${c.d.id}.${no}`, outpost: c.d.id, man: k, stage: 0, enemy, worn: wornBy(plan, landOf(of), enemy, tier), x: p.x, z: p.z, level, roam: p.doing === 'watch' ? 1.5 : 0.8, respawnMs: NEVER_MS, ...habit, ...(p.route ? { route: p.route } : {}), ...({ camp: Math.round(c.d.x * 7919 + c.d.z * 104_729) * 8 + p.pack }) };
 }
