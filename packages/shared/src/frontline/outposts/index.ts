@@ -16,7 +16,7 @@ export { layOf, wantOf, yields, type Lay } from './front.ts';
 export { ranksOf, type Rank } from './ring.ts';
 export { backed, backingOf, gatesOf, type Backing } from './mesh/mesh.ts';
 export { isKey } from './mesh/keys.ts';
-export { chainBetween } from './mesh/spread.ts';
+export { ringRound } from './mesh/spread.ts';
 export { chainOut, siegeStep, slowAt } from './mesh/cut.ts';
 export { grownBy } from './mesh/want.ts';
 export { sharesOf as groundShares } from './mesh/push.ts';
