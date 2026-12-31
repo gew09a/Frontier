@@ -1,47 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/landSense.test.ts (20 tests) 45098ms
-   ✓ hollowdown (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 4472ms
-   ✓ sallowfen (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1801ms
-   ✓ elderwood (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2817ms
-   ✓ skerrow (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2065ms
-   ✓ dawnreach (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3279ms
-   ✓ highmarch (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2029ms
-   ✓ amberveldt (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2960ms
-   ✓ jadewater (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2880ms
-   ✓ sunscar (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2180ms
-   ✓ frostmere (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2416ms
-   ✓ gloamwood (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1393ms
-   ✓ palewaste (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1831ms
-   ✓ cinderlands (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2589ms
-   ✓ stormcrown (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1297ms
-   ✓ wyrmspine (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 957ms
-   ✓ riven (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1221ms
-   ✓ hollowdown, thing by thing (1)
-     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2388ms
-   ✓ sallowfen, thing by thing (1)
-     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 1636ms
-   ✓ knows how much ground every kind of thing covers 4343ms
+ ✓ packages/client/test/feel.test.ts (4 tests) 27215ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 26610ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 26805ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 27048ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 27212ms
 
  Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  16:09:24
-   Duration  51.31s (tests 88%, transform 10%, import 2%)
+      Tests  4 passed (4)
+   Start at  16:09:48
+   Duration  33.13s (tests 82%, transform 15%, import 3%)
 
