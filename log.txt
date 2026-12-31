@@ -1,23 +1,27 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
+ ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 12792ms
+   ✓ trouble in the world (5)
+     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 5425ms
+     ✓ whoever lets go of a post has his breath back before it mends 624ms
+     ✓ a road through the gate: they come at the banner of the place beside it out of its side 460ms
+     ✓ a den and a ruin have somebody in them, and end when he is down 450ms
+ ✓ packages/server/test/frontLine.test.ts (9 tests) 1107ms
+   ✓ the line (5)
+     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 751ms
+ ✓ packages/client/test/front-wear.test.ts (8 tests) 6009ms
+   ✓ the Vhar (4)
+     ✓ are told apart by their outline alone, rank by rank 660ms
+     ✓ have more on the graver it is, and other colours in another land 375ms
+   ✓ our soldiers (2)
+     ✓ are known from every Vhar by his outline, and cold against warm 985ms
+   ✓ everybody in his clothes (2)
+     ✓ stays within what a body may cost, and says how tall he is 573ms
+     ✓ fights, falls and lies on the ground without a broken bone 304ms
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
-4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (8 tests) 221906ms
-   ✓ prediction on the continent (5)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 211234ms
-     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 9806ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 830ms
-
- Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  15:44:22
-   Duration  229.89s (tests 97%, transform 2%, import 1%)
+ Test Files  3 passed (3)
+      Tests  22 passed (22)
+   Start at  15:47:53
+   Duration  21.30s (tests 95%, import 5%)
 
