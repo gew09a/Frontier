@@ -15,7 +15,7 @@ from saltmouth import NODES
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 CACHE, PICTURES = os.environ.get('WORLDGEN_CACHE', '/tmp/worldgen-cache'), os.environ.get('WORLDGEN_PICTURES', '/tmp/w-logs/worldgen')
-N, X0, Z0, STEP = 2701, -2700, -3160, 2
+N, X0, Z0, STEP = 3501, -3200, -3500, 2
 HOME, NORTH = NODES[0][1:3], -1420
 SOURCE = '''#include <stdint.h>
 #include <stdlib.h>
@@ -37,6 +37,14 @@ def spread(h, shut, start, back):
     return seen > 0
 
 
+def inside():
+    """Well within the zone's border."""
+    import saltmouth as S
+    q = lambda a: cv2.resize(a.astype(np.float32), None, fx=S.C / STEP, fy=S.C / STEP, interpolation=cv2.INTER_LINEAR)
+    c0, r0 = int((X0 - S.O) / STEP), int((Z0 - S.O) / STEP)
+    return (q(np.where(S.IN < 0, -S.WALL, S.WALL)) > 150)[r0:r0 + N, c0:c0 + N]
+
+
 def main():
     out, m = os.path.join(CACHE, 'feet'), N * N
     if '--keep' not in sys.argv:
@@ -55,6 +63,7 @@ def main():
         return sorted([(int(st[i][4]) * STEP ** 2, int(mid[i][0] * STEP + X0), int(mid[i][1] * STEP + Z0)) for i in range(1, k) if st[i][4] * STEP ** 2 > least], reverse=True)[:40]
 
     print(f'reached on foot {there.sum() * STEP ** 2 / 1e6:.2f} km2; no way out (m2, x, z): {spots(trap, 40)}; over the mountains beside the pass: {int(there[int((NORTH - Z0) / STEP), :int((1560 - X0) / STEP)].sum())}; holes in the sea: {spots(dry & (h < -0.3), 120)}')
+    print('not reached, dry and level (m2, x, z):', spots(~there & dry & (h > 1) & inside(), 400))
     where = [float(a) for a in sys.argv[1:] if a != '--keep']
     if where:
         c, r = int((where[0] - X0) / STEP), int((where[1] - Z0) / STEP)

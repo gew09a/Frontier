@@ -7,7 +7,7 @@ import { FRONT_NODES } from './plan.ts';
  * What one knows a place by from the next one: a windmill, a lighthouse, a tower, a very old tree. Which one: `mark` in the list of a land; where: laid.ts, the land was made level for it.
  * They were there before the war and stay whoever wins.
  */
-const SIZE: Readonly<Partial<Record<StructureKind, number>>> = { great_horns: 1.7, windmill: 1.7, castle_tower: 1.6, tread_crane: 1.6, broken_tower: 1.3, chapel: 1.15 };
+const SIZE: Readonly<Partial<Record<StructureKind, number>>> = { great_horns: 1.7, windmill: 1.7, castle_tower: 2.3, tread_crane: 1.6, broken_tower: 1.3, chapel: 1.15 };
 const isKind = (k: string): k is StructureKind => Object.hasOwn(FOOTPRINTS, k);
 standing('landmarks', () => {
   const marks = FRONT_NODES.flatMap(({ landmark: m }) => (isKind(m.kind) ? [{ kind: m.kind, x: m.x, z: m.z, yaw: m.yaw }] : []));

@@ -61,7 +61,8 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     const at = s.get('at'), site = at ? siteById(at) : undefined, r = at && (REGION_IDS as readonly string[]).includes(at) ? spotIn(at as RegionId) : null;
     const st = city && s.has('stand') ? city.stand(s.get('stand')!) : null;
     if (st) return { x: st.x, z: st.z, yaw: st.yaw + (Number(s.get('yaw') ?? 0) * Math.PI) / 180 };
-    if (hold) return hold.view(s);
+    // With a spot of its own one sees the places of the second world from there; without, one stands before the one that is named.
+    if (hold && !(s.has('node') && s.has('x'))) return hold.view(s);
     if (city) return { x: city.x + Number(s.get('x') ?? 0), z: city.z + Number(s.get('z') ?? 0), yaw: (Number(s.get('yaw') ?? 0) * Math.PI) / 180 };
     return { x: Number(s.get('x') ?? site?.x ?? r?.[0] ?? -2200), z: Number(s.get('z') ?? site?.z ?? r?.[1] ?? 1300), yaw: (Number(s.get('yaw') ?? 0) * Math.PI) / 180 };
   }
