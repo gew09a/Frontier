@@ -54,11 +54,11 @@ describe('the building kit', () => {
     // A fallen roof lies around its chimney, knee high; one steps over it.
     const STREWN: ReadonlySet<StructureKind> = new Set(['chimney_stack']);
     // Shafts, ropes, awnings, branches, roots and what lies about: one walks through, over or under them. The body itself is what stops one. (One walks up the temple: server/test/frontReign.test.ts does.)
-    const TRAILING: ReadonlySet<StructureKind> = new Set(['vhar_temple', 'vhar_temple_cold', 'vhar_stakes', 'field_barricade', 'field_stakes', 'field_half_palisade', 'field_stumps', 'unlit_tree', 'boring_bar', 'great_stump', 'barrel_stack', 'heart_oak', 'oak_tower', 'named_tree', 'long_table', 'bramble', 'dug_pit', 'fallen_oak', 'tithe_scale', 'tithe_desk', 'drawn_clamp', 'pay_wagon', 'cage_wagon', 'cut_face', 'stone_sled', 'web_veil', 'silk_shroud', 'ferry_post', 'hull_house', 'sash_mast', 'grave_light', 'war_table', 'drying_sail', 'topiary', 'ogre_table', 'hay_cover', 'harvest_wagon', 'mill_wheel', 'reed_bittern', 'sunk_coach', 'root_plate', 'sunk_house', 'lantern_tree', 'great_bell', 'sluice']);
+    const TRAILING: ReadonlySet<StructureKind> = new Set(['ours_bank', 'ours_abatis', 'ours_spikes', 'ours_wagon', 'vhar_temple', 'vhar_temple_cold', 'vhar_stakes', 'field_barricade', 'field_stakes', 'field_half_palisade', 'field_stumps', 'unlit_tree', 'boring_bar', 'great_stump', 'barrel_stack', 'heart_oak', 'oak_tower', 'named_tree', 'long_table', 'bramble', 'dug_pit', 'fallen_oak', 'tithe_scale', 'tithe_desk', 'drawn_clamp', 'pay_wagon', 'cage_wagon', 'cut_face', 'stone_sled', 'web_veil', 'silk_shroud', 'ferry_post', 'hull_house', 'sash_mast', 'grave_light', 'war_table', 'drying_sail', 'topiary', 'ogre_table', 'hay_cover', 'harvest_wagon', 'mill_wheel', 'reed_bittern', 'sunk_coach', 'root_plate', 'sunk_house', 'lantern_tree', 'great_bell', 'sluice']);
     for (const k of VALE_ONLY) {
       // The large things in the middles of places have a test of their own for this, limbs and all (wonder-models.test.ts).
       if (k in WONDER_KINDS) continue;
-      const f = FOOTPRINTS[k], loose = TRAILING.has(k) ? 12 : 0;
+      const f = FOOTPRINTS[k], loose = TRAILING.has(k) ? 12 : /* Props and stakes lean out of our own line, ropes and shafts out of the camp. */ /^(ours|refuge)_/.test(k) ? 0.4 : 0;
       // The continent's places are measured in places.test.ts, where their rubble is.
       if (f.k === 'none' || f.k === 'gate' || k in PLACE_FOOTPRINTS || k in HOST_FOOTPRINTS || k in FIND_FOOTPRINTS || k === 'crane' || k === 'silk_tree') continue; // A crane's jib is four metres up; a silk tree's threads are pegged out all round it.
       for (let v = 0; v < KIT[k].variants; v++) {
