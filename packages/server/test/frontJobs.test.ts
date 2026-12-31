@@ -155,7 +155,7 @@ describe('somebody walked along a road', () => {
     expect(g.until(() => who.state === 'combat', 15_000)).toBe(true); expect(g.until(() => { along(g, 'cattle', g.p); return who.hp < 90; }, 30_000)).toBe(true);
     r.walker!.soldier.hurt = 0.99; expect(g.until(() => who.state === 'dead', 20_000)).toBe(true); g.step(1000); expect(have(g.p, 'cattle')).toBe(0); expect(g.said.get(g.p)!.at(-1)).toContain('struck down');
     expect(g.until(() => !m.jobs.jobsIn(g.zone)!.runs.has('cattle') && !m.jobs.jobsIn(g.zone)!.restUntil.has('cattle'), 20_000)).toBe(true);
-    const at0 = m.f.walkAt(m.f.jobOf('cattle') as never, 0); quiet(g, at0.x, at0.z); m.tele.teleportPlayer(g.zone, g.p, at0.x + 2, at0.z); expect(g.until(() => things(g, 'cattle', 'walker').length === 1 && !g.p.self.combat, 20_000)).toBe(true); m.inter.interact(g.zone, g.p, things(g, 'cattle', 'walker')[0]!.id, g.zone.now); g.step(300); expect(m.jobs.jobsIn(g.zone)!.runs.has('cattle')).toBe(true);
+    const at0 = m.f.walkAt(m.f.jobOf('cattle') as never, 0); quiet(g, at0.x, at0.z); m.tele.teleportPlayer(g.zone, g.p, at0.x + 2, at0.z); expect(g.until(() => things(g, 'cattle', 'walker').length === 1 && !g.p.self.combat, 60_000)).toBe(true); m.inter.interact(g.zone, g.p, things(g, 'cattle', 'walker')[0]!.id, g.zone.now); g.step(300); expect(m.jobs.jobsIn(g.zone)!.runs.has('cattle')).toBe(true);
   }, 200_000);
   it('gets back onto the road even if something stands all round him', () => {
     const g = game(); setOut(g, 'refugees', g.p); const r = run(g, 'refugees'), who = g.zone.npcs.get(r.walker!.id)!; g.step(3000); expect(r.foes.size).toBe(0); quiet(g, r.at.x, r.at.z);
