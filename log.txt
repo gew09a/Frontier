@@ -1,14 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-way-ring.test.ts (3 tests) 18516ms
-   ✓ the arrow and the ring round the portal (3)
-     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 3294ms
-     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 5110ms
-     ✓ where there is no gap it leads through the weakest one, and says so 884ms
+ ✓ packages/client/test/front-way.test.ts (3 tests) 17085ms
+   ✓ the way the arrow leads (3)
+     ✓ leads from the camp to everything a newcomer is sent for 7273ms
+     ✓ and from each heap to the next ones, from whichever side he comes 2362ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1747ms
 
  Test Files  1 passed (1)
       Tests  3 passed (3)
-   Start at  19:18:55
-   Duration  18.73s (tests 100%)
+   Start at  19:18:59
+   Duration  17.24s (tests 100%)
 
