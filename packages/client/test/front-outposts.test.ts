@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 /** The front that moves as the page has it, out of nothing but what the server sends. No outpost is known by its name here. */
-vi.hoisted(() => { (globalThis as { frontierWorld?: string }).frontierWorld = 'frontline'; process.env.FRONT = '1'; });
-const load = async () => ({ s: await import('@frontier/shared'), f: await import('@frontier/shared/frontline'), land: await import('../../server/src/world/land.ts'), g: await import('../src/game/outpostGround.ts'), w: await import('../src/ui/frontline/post.ts') });
+vi.hoisted(() => { (globalThis as { frontierWorld?: string }).frontierWorld = 'frontline'; (globalThis as unknown as { process: { env: Record<string, string> } }).process.env.FRONT = '1'; });
+const load = async () => ({ s: await import('@frontier/shared'), f: await import('@frontier/shared/frontline'), land: await import(/* @vite-ignore */ new URL('../../server/src/world/land.ts', import.meta.url).href) as { installRealLand(): unknown }, g: await import('../src/game/outpostGround.ts'), w: await import('../src/ui/frontline/post.ts') });
 let m: Awaited<ReturnType<typeof load>>, open: ReturnType<typeof first>;
 function first() {
   const plan = m.f.FRONT_PLAN, war = m.f.newWar(plan, 0, 7), o = m.f.openFront(plan, war, null), front = m.f.frontOf(plan, { ...war, front: o })!, net = JSON.parse(JSON.stringify(m.f.wireNet(plan)));
