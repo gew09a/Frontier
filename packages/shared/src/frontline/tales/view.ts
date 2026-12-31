@@ -5,7 +5,7 @@ import { placeBefore } from '../outposts/ask.ts';
 import { hasNet, netOf, postOf } from '../outposts/net.ts';
 import { FRONT_ON } from '../outposts/switch.ts';
 import type { OutpostDef } from '../outposts/types.ts';
-import type { WireOutpost } from '../outposts/wire.ts';
+import type { WireOurs, WireOutpost } from '../outposts/wire.ts';
 import { FRONT_PLAN } from '../plan.ts';
 import { linkBetween, linksOf } from '../paths.ts';
 import type { WireTrouble } from '../incidents/wire.ts';
@@ -23,8 +23,10 @@ import type { Stand } from './terms.ts';
  * (told.ts) are handed it and never ask for it themselves.
  */
 /** `of`: the place it stands before. */
-export interface PostNow { readonly id: string; readonly x: number; readonly z: number; readonly of: NodeId; /** In the ring round us, and not behind it. */ readonly front: boolean }
-export interface FrontNow { readonly nodes: Readonly<Record<NodeId, WireNode>>; readonly convoys: readonly WireConvoy[]; /** The halls (halls/). */ readonly halls: readonly WireHall[]; /** Trouble behind the lines (incidents/). */ readonly trouble: readonly WireTrouble[]; /** Whose each picket is; one nobody has said anything about is theirs. */ readonly pickets: Readonly<Record<string, WirePicket['by']>>; /** Lines that stand (line/). */ readonly lines: readonly WireLine[]; /** Outposts of theirs with somebody in them, where the front moves (outposts/); null: it does not, or nobody has said anything yet. */ readonly posts: readonly PostNow[] | null; /** Of the real clock: boards change with it. */ readonly hour: number }
+export interface PostNow { readonly id: string; readonly x: number; readonly z: number; readonly of: NodeId; /** In the ring round us, and not behind it. */ readonly front: boolean; /** How many sit there, about: one or two, a small post, a camp. */ readonly size: PostSize }
+export type PostSize = 'watch' | 'post' | 'camp';
+const sizeOf = (men: number): PostSize => (men < 3 ? 'watch' : men < 7 ? 'post' : 'camp');
+export interface FrontNow { readonly nodes: Readonly<Record<NodeId, WireNode>>; readonly convoys: readonly WireConvoy[]; /** The halls (halls/). */ readonly halls: readonly WireHall[]; /** Trouble behind the lines (incidents/). */ readonly trouble: readonly WireTrouble[]; /** Whose each picket is; one nobody has said anything about is theirs. */ readonly pickets: Readonly<Record<string, WirePicket['by']>>; /** Lines that stand (line/). */ readonly lines: readonly WireLine[]; /** Outposts of theirs with somebody in them, where the front moves (outposts/); null: it does not, or nobody has said anything yet. */ readonly posts: readonly PostNow[] | null; /** Stretches of our own line that stand (`WallId`); left out: nobody has said anything of it. */ readonly works?: readonly string[]; /** Of the real clock: boards change with it. */ readonly hour: number }
 
 /** Until somebody has said something it is the first morning. */
 const dawn = (): FrontNow => { const w = newWar(FRONT_PLAN, 0, 1); return { nodes: Object.fromEntries(FRONT_PLAN.nodes.map(({ id }) => [id, wireNode(FRONT_PLAN, w, id)])) as Record<NodeId, WireNode>, convoys: [], halls: wireHalls(newHalls(HALLS), 1, 0), trouble: [], pickets: {}, lines: [], posts: null, hour: hourNow() }; };
@@ -39,9 +41,13 @@ export function tellOfTrouble(trouble: readonly WireTrouble[]): void { now = { .
 export function tellPickets(list: readonly WirePicket[]): void { if (list.length) now = { ...frontNow(), pickets: { ...frontNow().pickets, ...Object.fromEntries(list.map((p) => [p.id, p.by])) } }; }
 /** Of the front that moves: whoever of theirs sits somewhere. Told anew only when that has changed. */
 export function tellPosts(plan: FrontPlan, posts: Iterable<{ readonly d: OutpostDef; readonly w: WireOutpost }>): void {
-  const list: PostNow[] = []; for (const { d, w } of posts) if (w.by === 'theirs' && w.men >= 1) list.push({ id: d.id, x: d.x, z: d.z, of: placeBefore(plan, d), front: w.front === true }); const was = frontNow().posts;
-  if (!was || was.length !== list.length || list.some((p, i) => was[i]!.id !== p.id || was[i]!.front !== p.front)) now = { ...frontNow(), posts: list };
+  const list: PostNow[] = []; for (const { d, w } of posts) if (w.by === 'theirs' && w.men >= 1) list.push({ id: d.id, x: d.x, z: d.z, of: placeBefore(plan, d), front: w.front === true, size: sizeOf(w.men) }); const was = frontNow().posts;
+  if (!was || was.length !== list.length || list.some((p, i) => was[i]!.id !== p.id || was[i]!.front !== p.front || was[i]!.size !== p.size)) now = { ...frontNow(), posts: list };
 }
+/** Of our own line round our ground (outposts/ours): the stretches of it that stand. */
+export function tellWorks(line: WireOurs): void { const works = line.flatMap(([id, level]) => (level >= WORKS_STAND ? [id] : [])).sort(), was = frontNow().works; if (!was || was.join() !== works.join()) now = { ...frontNow(), works }; }
+/** In eighths of the whole: from here on nobody walks straight across it. */
+const WORKS_STAND = 4;
 export function tellLines(lines: readonly WireLine[]): void { now = { ...frontNow(), lines }; }
 export function tellFront(nodes: Iterable<WireNode>, convoys: readonly WireConvoy[] = frontNow().convoys): void { now = { ...frontNow(), nodes: { ...frontNow().nodes, ...Object.fromEntries([...nodes].map((n) => [n.id, n])) }, convoys, hour: hourNow() }; }
 

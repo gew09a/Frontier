@@ -1,5 +1,7 @@
 import { cutOff, footWay, idsOf, isBesieged, isKey, siteNo, letsGo, menAt, nodeOf, outpostNet, outpostOf, placeBefore, siteName, wholeAt, type NodeId, type OutpostId, type Pt, type SiteId } from '@frontier/shared/frontline';
-import { postsOf } from '../outposts/state.ts';
+import type { EnemyEntity } from '../../../sim/entities.ts';
+import { frontIn, outpostSpawn, postsOf } from '../outposts/state.ts';
+import { leavesPlace } from '../outposts/yards.ts';
 import { act } from '../war/run.ts';
 import type { FrontWar } from '../war/state.ts';
 
@@ -47,5 +49,9 @@ export function takeMen(f: FrontWar, id: SiteId, men: number): void { act(f, isP
 export function giveBack(f: FrontWar, id: SiteId, men: number, fell: number): void { if (men + fell > 0) act(f, isPost(id) ? { t: 'front', d: { t: 'back', id, n: men, fell } } : { t: 'back', node: id, men, fell }); }
 /** The server has come up again, and whoever was out when it went down is out for nobody: they are at home. */
 export function allHome(f: FrontWar): void { for (const id of idsOf(f.plan)) { const away = f.war.nodes[id].hunts?.away ?? 0; if (away > 0) giveBack(f, id, away, 0); } for (const [id, w] of Object.entries(f.war.front?.posts ?? {})) if (w.lent) giveBack(f, id as OutpostId, w.lent, 0); }
+/** One of those who sit in the ring round us: everybody knows where the front is, so nobody there runs to tell. Or everyone who tries his hand at one of their small posts would have six more on him. */
+export const inRing = (f: FrontWar, e: EnemyEntity): boolean => { const q = outpostSpawn(e.slot?.spawn); return q !== null && frontIn(f.zone)?.wires.get(q.outpost)?.front === true; };
+/** He has run away from his fire for good, and is missing there like one who has fallen. Otherwise nobody is left to be seen, and still nobody can raise a banner over it. */
+export function leftPost(f: FrontWar, e: EnemyEntity): void { const q = outpostSpawn(e.slot?.spawn); if (!q) return; leavesPlace(f, q.outpost, q.man); act(f, { t: 'front', d: { t: 'fell', id: q.outpost, n: 1 } }); }
 /** How somebody walks from one spot to another over there. */
 export const wayTo = (a: Pt, b: Pt): Pt[] | null => footWay(a, b);

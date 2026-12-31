@@ -2,14 +2,17 @@ import type { EnemyId } from '../../../data/enemies.ts';
 import type { TaleDef } from '../../../realm/tale.ts';
 import { frontHides } from '../../gear/materials.ts';
 import { allWho } from '../../haunts/foes.ts';
+import { FRONT_ON } from '../../outposts/switch.ts';
 import { ALWAYS, place, type Pen } from '../write.ts';
-import { COUNTRY, THRESHOLD } from './nodes.ts';
+import { COUNTRY, FIELDS, THRESHOLD } from './nodes.ts';
 
 /**
  * What people of ours want done on the grounds nobody fights a war over (../../haunts), and about the beasts between here and there: so many of these, those things
  * off them, the one at the back. No place changes hands for it. One of them is a page of the first evening, so that everybody has stood among them after ten minutes.
  */
 const foe = (...ids: string[]): readonly EnemyId[] => ids.flatMap(allWho).map((id) => `front:${id}` as EnemyId), FELLING = place(THRESHOLD, '_felling'), DIG = place(THRESHOLD, '_scratchings'), GRAVES = place(THRESHOLD, '_graves'), KENNELS = place(THRESHOLD, '_kennels'), ROWS = place(THRESHOLD, '_rows'), DROVES = place(THRESHOLD, '_droves'), PICKED = place(THRESHOLD, '_picked'), FLAX = 'red_flax', IRON = 'strand_iron', ROUND = place(THRESHOLD, '_round');
+/** What lies beyond their ring comes when somebody has a weapon, armor and an hour behind him (the ninth page); and he is told that there is somebody in the way. */
+const beyond = (before: string): string[] => [FRONT_ON ? 'counted' : before], past = (words: string): string => (FRONT_ON ? words : '');
 const YARD = foe('feller', 'hauler', 'barker'), HIDE = frontHides(COUNTRY[THRESHOLD])[0]![1], WOOD = 'wreck_oak';
 export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   quest(THRESHOLD, 'felling', {
@@ -93,9 +96,9 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   // ── The Kennels ──
   quest(THRESHOLD, 'kennels', {
-    aside: true, name: 'The Vhar Kennels', giver: 'front:scout', after: ['first'], open: ALWAYS, deeds: 70, goods: { potion: 3, [HIDE]: 5 },
-    text: 'The Vhar breed war hounds past the sawmill, and they use them to hunt our scouts. Two of mine didn\'t come back.\n\nKill eight hounds and four of their keepers.',
-    wait: 'The kennels are southeast of the sawmill.',
+    aside: true, name: 'The Vhar Kennels', giver: 'front:scout', after: beyond('first'), open: ALWAYS, deeds: 70, goods: { potion: 3, [HIDE]: 5 },
+    text: `The Vhar breed war hounds past the sawmill, and they use them to hunt our scouts. Two of mine didn't come back.\n\nKill eight hounds and four of their keepers.${past(' Their posts stand all around us, so pass between two of them where nobody sees you.')}`,
+    wait: `The kennels are southeast of the sawmill.${past(' Stay well away from the Vhar campfires on the way.')}`,
     done: 'That gives my scouts some room. Well done.',
     goals: [{ t: 'kill', enemies: foe('kennel_hound'), count: 8, label: 'Kennel Hounds', area: KENNELS }, { t: 'kill', enemies: foe('houndkeeper'), count: 4, label: 'Houndkeepers', area: KENNELS }],
   }),
@@ -108,21 +111,21 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   // ── The Red Rows ──
   quest(THRESHOLD, 'rows', {
-    aside: true, name: 'The Flax Fields', giver: 'shore:lettice', after: ['three'], open: ALWAYS, deeds: 70, goods: { potion: 3, [FLAX]: 8 },
+    aside: true, name: 'The Flax Fields', giver: 'shore:lettice', after: beyond('three'), open: ALWAYS, ...FIELDS, deeds: 70, goods: { potion: 3, [FLAX]: 8 },
     text: 'The Vhar are clearing the flax fields to the northeast, and it\'s the only cloth we can make here.\n\nKill twelve of them before it\'s all gone.',
-    wait: 'The flax fields are on the farmland south of Greenfield. Watch out for the flamecallers.',
+    wait: `The flax fields are on the farmland south of Greenfield. Watch out for the flamecallers.`,
     done: 'That saved a good part of the harvest. This is your share.',
     goals: [{ t: 'kill', enemies: foe('gleaner', 'row_caller'), count: 12, label: 'Vhar in the flax fields', area: ROWS }],
   }),
   quest(THRESHOLD, 'combs', {
-    aside: true, name: 'Flax Combs', giver: 'shore:lettice', after: ['three'], open: ALWAYS, deeds: 60, goods: { potion: 2, [FLAX]: 6 },
+    aside: true, name: 'Flax Combs', giver: 'shore:lettice', after: beyond('three'), open: ALWAYS, ...FIELDS, deeds: 60, goods: { potion: 2, [FLAX]: 6 },
     text: 'I need combs to turn flax into thread, and mine was lost in the crossing. The Vhar harvesters use the same kind.\n\nBring me six.',
     wait: 'The harvesters in the flax fields carry them.',
     done: 'These will do. I can start on proper cloth.',
     goals: [{ t: 'collect', from: foe('gleaner'), chance: 0.55, count: 6, label: 'Flax combs', area: ROWS }],
   }),
   quest(THRESHOLD, 'mother_tow', {
-    aside: true, name: 'Matron Urla', giver: 'front:scout', after: ['rows'], open: ALWAYS, deeds: 100, goods: { potion: 3, [FLAX]: 8 }, gear: { slot: 'back', ilvl: 14, rarity: 'uncommon' }, hard: true,
+    aside: true, name: 'Matron Urla', giver: 'front:scout', after: ['rows'], open: ALWAYS, ...FIELDS, deeds: 100, goods: { potion: 3, [FLAX]: 8 }, gear: { slot: 'back', ilvl: 14, rarity: 'uncommon' }, hard: true,
     text: 'A Vhar witch named Urla drives the workers in the flax fields. Her songs keep them on their feet until they die.\n\nKill her. Interrupt her songs if you can.',
     wait: 'She is by the fire behind the last row, with two guards.',
     done: 'Without her the fields will be empty for a while. This cloak was hers.',
@@ -130,9 +133,9 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   // ── The Droves ──
   quest(THRESHOLD, 'droves', {
-    aside: true, name: 'Stolen Herds', giver: 'shore:hanna', after: ['three'], open: ALWAYS, deeds: 70, goods: { potion: 2, stew: 4, [HIDE]: 6 },
+    aside: true, name: 'Stolen Herds', giver: 'shore:hanna', after: beyond('three'), open: ALWAYS, deeds: 70, goods: { potion: 2, stew: 4, [HIDE]: 6 },
     text: 'The Vhar are driving all the game off the grassland. If they keep at it, we won\'t have any meat left.\n\nKill ten of the drovers and six of their hounds.',
-    wait: 'They are on the pastures south of the camp, east of the coast road.',
+    wait: `They are on the pastures south of the camp, east of the coast road.${past(' Pass between the Vhar posts to get there.')}`,
     done: 'The herds are coming back already. We\'ll eat well tonight.',
     goals: [{ t: 'kill', enemies: foe('drover'), count: 10, label: 'Vhar Drovers', area: DROVES }, { t: 'kill', enemies: foe('drove_dog'), count: 6, label: 'Herding Hounds', area: DROVES }],
   }),
@@ -145,9 +148,9 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   // ── The Picked Field ──
   quest(THRESHOLD, 'picked', {
-    aside: true, name: 'The Old Battlefield', giver: 'shore:dorcas', after: ['three'], open: ALWAYS, deeds: 80, goods: { potion: 4 },
+    aside: true, name: 'The Old Battlefield', giver: 'shore:dorcas', after: beyond('three'), open: ALWAYS, deeds: 80, goods: { potion: 4 },
     text: 'There was a battle on the farmland before we came. Ghouls are feeding on the dead, and some of the fallen soldiers have risen.\n\nKill eight ghouls and put eight of the soldiers to rest.',
-    wait: 'The battlefield is far to the east, just before Longbridge.',
+    wait: `The battlefield is far to the east, just before Longbridge.${past(' Pass between the Vhar posts to get there.')}`,
     done: 'Good. We\'ll go out and bury them properly.',
     goals: [{ t: 'kill', enemies: foe('picker'), count: 8, label: 'Scavenger Ghouls', area: PICKED }, { t: 'kill', enemies: foe('not_relieved'), count: 8, label: 'Fallen Soldiers', area: PICKED }],
   }),

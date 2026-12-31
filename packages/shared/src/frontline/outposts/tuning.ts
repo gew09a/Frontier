@@ -89,7 +89,7 @@ export const MESH = {
     after: [0, 0, 0, 3 * HOUR, 36 * HOUR], takes: [0, 1 * MIN, 10 * MIN, 20 * HOUR, 40 * HOUR], hot: 2,
     /** On the first morning they have been there for so long. */ stood: 2 * HOUR,
   },
-  node: { /** At a fire; where there is fighting; at most. */ men: 3, hot: 4, most: 6, /** How far one is built: a fire and one tent, which comes after so long. */ top: 1.25, after: 40 * MIN, /** In one party from the camp. */ party: 3 },
+  node: { /** Whoever sits there is so much weaker than those in a camp, in strength, as long as the land is quiet: one careful player in what he has made on his first evening can take them one after the other. */ weaker: 0.9, /** At a fire; where there is fighting; at most. */ men: 3, hot: 4, most: 6, /** How far one is built: a fire and one tent, which comes after so long. */ top: 1.25, after: 40 * MIN, /** In one party from the camp. */ party: 3 },
   /** Nobody backs it any more: so long they wait for another camp to take them over, then one goes in so long. A camp whose town is lost and that finds no other goes as a whole after `camp`, back to the next one. */
   dry: { holds: 12 * MIN, leaves: 3 * MIN, camp: 30 * MIN },
   /** A few men out of a small node go against the nearest of ours, once in so long in all of the zone, and once more as often for every `per` of us who are on; with nobody on not at all. The node keeps one. */

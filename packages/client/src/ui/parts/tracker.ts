@@ -11,6 +11,7 @@ import { manyWith, sameAim } from '../logic/seek.ts';
 import { MOST_TRACKED } from '../logic/tracked.ts';
 import { countryOfTask, type Task, type Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
+import type { Past } from '../frontline/avoid.ts';
 
 interface Row {
   el: HTMLButtonElement; id: string; shown: Writer<boolean>; followed: Writer<boolean>; ready: Writer<boolean>; siege: Writer<boolean>; long: Writer<boolean>; here: Writer<boolean>; away: Writer<boolean>;
@@ -18,7 +19,7 @@ interface Row {
   name: Writer<string>; what: Writer<string>; count: Writer<string>; far: Writer<string>;
   steps: HTMLElement; made: number; done: number;
   /** The task these words were written for. A changed one is a new object. */
-  of: Task | null; mine: boolean; carrying: string | null; /** The stone it goes on from, if it goes by stone. */ by: string; /** Which of its goals the words are about. */ at: number | undefined; /** Friends who are not through with it yet. */ mates: string;
+  of: Task | null; mine: boolean; carrying: string | null; /** The stone it goes on from, if it goes by stone. */ by: string; /** Which of its goals the words are about. */ at: number | undefined; /** Friends who are not through with it yet. */ mates: string; /** What of theirs lies on the way there, in words. */ past: string;
 }
 
 /** Opens the log of everything (ui/keys.ts). */
@@ -29,6 +30,8 @@ const BOXES = 8;
 const LINE_PX = 38, CARD_PX = 96, KEEP_PX = 224;
 /** So many letters have no room beside the buttons at full size. */
 const LONG = 22;
+/** What the arrow leads past or through: he is told before he stands in front of it. */
+const PAST: Readonly<Record<Past, string>> = { between: 'Pass between the Vhar posts', watch: 'Two Vhar guard the way', post: 'A Vhar post is in the way', camp: 'A Vhar camp is in the way' };
 /** Between the tracker and the column of buttons in the corner. On a small screen the lines stand beside it, and not under it. */
 const MENU_GAP_PX = 8;
 
@@ -62,7 +65,7 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
     const steps = div('quest__steps', foot), count2 = textOf(div('quest__count quest__count--foot', foot)), far = textOf(div('quest__far', foot));
     const row: Row = {
       el, id: '', shown: shownOf(el), followed: flagOf(el, 'is-followed'), ready: flagOf(el, 'is-ready'), siege: flagOf(el, 'is-siege'), long: flagOf(el, 'is-long'), here: flagOf(el, 'is-here'), away: flagOf(el, 'is-away'),
-      arrow, turn: NaN, name, what, count: (v) => { count(v); count2(v); }, far, steps, made: 0, done: -1, of: null, mine: false, carrying: null, by: '', at: undefined, mates: '',
+      arrow, turn: NaN, name, what, count: (v) => { count(v); count2(v); }, far, steps, made: 0, done: -1, of: null, mine: false, carrying: null, by: '', at: undefined, mates: '', past: '',
     };
     el.addEventListener('click', () => { if (row.id) tracking.follow(row.id); });
     return row;
@@ -98,7 +101,7 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
       const { t, d } = task, line = openLine(t, d, r.at), total = !task.ready && line.of > 1 ? line.of : 0;
       const scene = state.scenes.get(t.id), what = taleTask(t, d, state.classId ?? 'warrior', r.at), hint = makeHint(t, d, state.classId ?? 'warrior', state.inv, r.at);
       const word = scene ? null : waitsForWord(t, d), size = d.front ? forHowMany(d.group) : null, many = size && manyWith(size, sameAim(d, state.seekers, (id) => id === state.me?.id || (state.party?.members.some((m) => m.id === id) ?? false)));
-      r.what(r.mates ? `${r.mates}. ${what}` : scene ? `${what}. ${scene.text}` : word ? `${what}. Tell ${word} when you are ready` : r.by ? `${what}. By waystone to ${r.by}` : hint ? `${what}. ${hint}` : many && !task.ready ? `${many}: ${what[0]!.toLowerCase()}${what.slice(1)}` : what);
+      r.what(r.mates ? `${r.mates}. ${what}` : scene ? `${what}. ${scene.text}` : word ? `${what}. Tell ${word} when you are ready` : r.by ? `${what}. By waystone to ${r.by}` : r.past ? `${what}. ${r.past}` : hint ? `${what}. ${hint}` : many && !task.ready ? `${many}: ${what[0]!.toLowerCase()}${what.slice(1)}` : what);
       r.count(task.ready ? (isOnTheWay(d) ? '' : 'Done') : countText(line));
       steps(r, total, line.have, fresh);
       r.siege(false);
@@ -138,9 +141,9 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
         left--;
         r.shown(true);
         r.away(false);
-        const fresh = r.id !== task.id, was = r.by, at = r.at, mates = r.mates;
-        if (slow || fresh) { const s = tracking.by(task); r.by = s ? siteName(s) : ''; r.at = tracking.at(task); r.mates = task.ready && task.kind === 'tale' && state.party ? matesLeft(task.d, state.mateTales, state.party.members) : ''; }
-        if (fresh || r.at !== at || r.mates !== mates || r.of !== task || r.mine !== mine || r.by !== was || r.carrying !== carrying || slow && task.kind === 'quest') {
+        const fresh = r.id !== task.id, was = r.by, at = r.at, mates = r.mates, past = r.past;
+        if (slow || fresh) { const s = tracking.by(task); r.by = s ? siteName(s) : ''; r.at = tracking.at(task); r.mates = task.ready && task.kind === 'tale' && state.party ? matesLeft(task.d, state.mateTales, state.party.members) : ''; const q = mine ? tracking.past(task) : null; r.past = q ? PAST[q] : ''; }
+        if (fresh || r.past !== past || r.at !== at || r.mates !== mates || r.of !== task || r.mine !== mine || r.by !== was || r.carrying !== carrying || slow && task.kind === 'quest') {
           r.id = task.id; r.of = task; r.mine = mine; r.carrying = carrying;
           r.followed(mine);
           r.ready(task.ready && !(task.kind === 'tale' && isOnTheWay(task.d)));
@@ -165,7 +168,7 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
         r.far(AT_HOME ? `In ${countryOfTask(task)}` : 'Anywhere');
         if (r.of === task && !r.mine) continue;
         const fresh = r.id !== task.id;
-        r.id = task.id; r.of = task; r.mine = false; r.carrying = carrying; r.by = r.mates = ''; r.at = undefined;
+        r.id = task.id; r.of = task; r.mine = false; r.carrying = carrying; r.by = r.mates = r.past = ''; r.at = undefined;
         r.followed(false);
         r.ready(task.ready && !(task.kind === 'tale' && isOnTheWay(task.d)));
         write(r, task, false, fresh);

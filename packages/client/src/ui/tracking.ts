@@ -8,7 +8,7 @@ import { aldermarkGround, valeGround } from './logic/route/grounds.ts';
 import { goalFrom, leadBelow } from './logic/route/below.ts';
 import { createGuide, type Guide, type Lead } from './logic/route/guide.ts';
 import { loadPins, MOST_TRACKED, pin, savePins, settlePins, unpin } from './logic/tracked.ts';
-import { WILDER, createAvoid, type Avoid } from './frontline/avoid.ts';
+import { WILDER, createAvoid, type Avoid, type Past } from './frontline/avoid.ts';
 import { byGate } from './frontline/gates.ts';
 import { nextOnTheShore } from './frontline/next.ts';
 import type { Ui } from './ui.ts';
@@ -58,6 +58,8 @@ export interface Tracking {
   update(): void;
   /** The way itself, as far as it is known. */
   way(task: Task): ReturnType<Guide['way']>;
+  /** What of theirs lies on that way from here on, in the second world: a post it leads through, or two of them between which it does. */
+  past(task: Task): Past | null;
   /** Which of its goals that is: the card says what the arrow goes to, and not the first of four. */
   at(task: Task): number | undefined;
   /** On the continent it can be a long way there. When a waystone spares me most of it, the arrow goes to the stone, and this is the one to ask it for. */
@@ -256,6 +258,7 @@ export function createTracking(ui: Ui): Tracking {
       const ms = Math.min(WORK_MS[1], Math.max(WORK_MS[0], (now - last) * WORK_SHARE)); last = now; guides.get(zone ?? '')?.work(ms, now);
     },
     way: (task) => guides.get(zone ?? '')?.way(task.id) ?? null,
+    past(task) { const w = avoid && zone === 'continent' && !state.me?.sheet && state.me?.mode !== FLYING ? guides.get(zone)?.way(task.id) : null; return w ? avoid!.past(w.line, w.at) : null; },
     get tasks() { fresh(); return tasks; },
     get elsewhere() { fresh(); return elsewhere; },
     get followed() { fresh(); return followed; },

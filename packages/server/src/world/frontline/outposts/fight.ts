@@ -9,10 +9,10 @@ import { lendHand, luckOf, type FrontWar } from '../war/state.ts';
 import { fighting } from './bands.ts';
 import { fights, frontIn, isUp, outpostSpawn, placeBy, warOf, type Camp, type Front } from './state.ts';
 import { cameAt } from './ours/walls.ts';
-import { holderOf, walkTo } from './yards.ts';
+import { holderOf, leavesPlace, walkTo } from './yards.ts';
 
 /** What is fought over an outpost while somebody can see it: they come for one of ours; one of us stands where they have been thrown out, until our banner is up. */
-const SEEN_M = 170, UNSEEN_M = 215, /** Out of the dark, so far away. */ FROM_M = 75, RUN = 4.2, /** Whoever is so near is there, for the rules. */ HERE_M = 60, /** And so near to the fire one puts up a banner. */ BANNER_M = 14, FREE_M = 26;
+const SEEN_M = 170, UNSEEN_M = 215, /** Out of the dark, so far away. */ FROM_M = 75, RUN = 4.2, /** Whoever is so near is there, for the rules. */ HERE_M = 60, /** And so near to the fire one puts up a banner. */ BANNER_M = 14, FREE_M = 26, /** So long nobody has to be seen there before nobody counts. */ BARE_MS = 6000, /** Whoever has come for one and is still further off than this after so long will not come any more. */ LATE_M = 90, LATE_MS = 75_000;
 const upIn = (f: FrontWar, c: Camp): EnemyEntity[] => { const out: EnemyEntity[] = []; for (const id of c.foes) { const e = f.zone.enemies.get(id); if (!e) { c.foes.delete(id); f.foes.delete(id); } else if (e.state !== 'dead') out.push(e); } return out; };
 const near = (p: PlayerEntity, d: { x: number; z: number }, m: number): boolean => Math.hypot(p.move.x - d.x, p.move.z - d.z) < m;
 
@@ -29,10 +29,12 @@ export function tendFights(f: FrontWar, o: Front): void {
   const { zone, plan } = f;
   for (const c of o.camps.values()) {
     const w = warOf(f).posts[c.d.id]!, men = upIn(f, c), far = Math.min(Infinity, ...[...zone.players.values()].map((p) => Math.hypot(p.move.x - c.d.x, p.move.z - c.d.z)));
-    if (!w.fight) { if (c.foes.size) over(f, o, c, men); continue; }
+    if (!w.fight) { delete c.late; if (c.foes.size) over(f, o, c, men); continue; }
     if (far > (men.length ? UNSEEN_M : SEEN_M)) { for (const e of men) if (!fights(e)) { c.foes.delete(e.id); f.foes.delete(e.id); removeEntity(zone, e.id); } continue; }
     const net = outpostNet(plan), post = outpostOf(net, w.fight.from as OutpostId), from = post ?? nodeOf(plan, w.fight.from as never), of = post ? placeBy(f, post) : nodeOf(plan, w.fight.from as never).id, tier = postTier(plan, f.war, of), level = levelOf(plan, of, tier, 'scout'), a = Math.atan2(from.x - c.d.x, from.z - c.d.z), want = Math.ceil(w.fight.left - 1e-6);
     for (const e of men) if (e.march?.siege !== `outpost:${c.d.id}` && !fights(e)) at(f, c, e);
+    // Whoever hangs back somewhere, at blows with something else, takes nothing from anybody; and as long as he counted nobody of ours could join it.
+    c.late ??= new Map(); for (const e of men) { if (Math.hypot(e.move.x - c.d.x, e.move.z - c.d.z) < LATE_M) { c.late.delete(e.id); continue; } const since = c.late.get(e.id) ?? zone.now; c.late.set(e.id, since); if (zone.now - since < LATE_MS) continue; c.late.delete(e.id); c.foes.delete(e.id); f.foes.delete(e.id); leaveHim(f, e); act(f, { t: 'front', d: { t: 'foe', id: c.d.id, n: 1 } }); }
     for (let i = men.length; i < want; i++) {
       const side = ((i % 3) - 1) * 2.4, back = FROM_M + Math.floor(i / 3) * 2.6, x = c.d.x + Math.sin(a) * back + Math.cos(a) * side, z = c.d.z + Math.cos(a) * back - Math.sin(a) * side, id = foeFor(muster(tier, want, want > 4 && tier > 0)[i % want]!, level, luckOf(`${c.d.id}:${zone.tick}:${i}`), { land: landOf(of), man: i }) as EnemyId;
       const e = createEnemy(zone.nextId(), ENEMIES[id], level, x, z, a + Math.PI, 0, null, zone.collision); e.worn = wornBy(plan, landOf(of), id, tier); addEntity(zone, e); c.foes.add(e.id); f.foes.set(e.id, { t: 'outpost', id: c.d.id }); at(f, c, e);
@@ -54,12 +56,17 @@ export function tendBanners(f: FrontWar, o: Front, dt: number): void {
   for (const id of o.raise.keys()) if (!o.camps.has(id)) o.raise.delete(id);
   for (const c of o.camps.values()) {
     const { d } = c, w = warOf(f).posts[d.id]!, had = o.raise.get(d.id) ?? 0; if (holderOf(c) === 'ours' || w.by === 'ours' || w.held?.by === 'ours') { o.raise.delete(d.id); continue; }
-    const who = [...zone.players.values()].filter((p) => p.state !== 'dead' && isActive(zone, p) && near(p, d, BANNER_M)), free = w.men < 0.5 && !w.fight && !isWatched(f, c);
+    const who = [...zone.players.values()].filter((p) => p.state !== 'dead' && isActive(zone, p) && near(p, d, BANNER_M));
+    // Some are counted there, and nobody is to be seen: they are gone, whatever has become of them.
+    if (who.length && w.men >= 0.5 && !w.fight && !isManned(f, c)) { c.bare ??= zone.now; if (zone.now - c.bare > BARE_MS) { delete c.bare; const n = Math.ceil(w.men); c.men.forEach((_, i) => leavesPlace(f, d.id, i)); act(f, { t: 'front', d: { t: 'fell', id: d.id, n } }); } } else delete c.bare;
+    const free = w.men < 0.5 && !w.fight && !isWatched(f, c);
     // As long as he stands there nothing is lost: with one of theirs before him it only stops.
     const now = who.length ? had + (free ? dt / Math.max(TAKE.least, TAKE.ms / (1 + 0.5 * (who.length - 1))) : 0) : Math.max(0, had - dt / 40_000);
     if (now >= 1) { o.raise.delete(d.id); lendHand(f, `post:${d.id}`, who); act(f, { t: 'front', d: { t: 'raise', id: d.id } }); } else if (now > 0) o.raise.set(d.id, now); else o.raise.delete(d.id);
   }
 }
+/** One of those who belong here is alive, and not far. */
+const isManned = (f: FrontWar, c: Camp): boolean => f.zone.grid.query(c.d.x, c.d.z, HERE_M, []).some((e) => e.kind === 'enemy' && isUp(e) && outpostSpawn((e as EnemyEntity).slot?.spawn)?.outpost === c.d.id);
 /** Somebody of theirs who belongs here, or is after one of us, still stands near it. What the wild sends is nobody's soldier. */
 function isWatched(f: FrontWar, c: Camp): boolean {
   for (const e of f.zone.grid.query(c.d.x, c.d.z, FREE_M, [])) if (e.kind === 'enemy' && isUp(e)) { const q = e as EnemyEntity; if (!q.friend && !q.mild && (outpostSpawn(q.slot?.spawn)?.outpost === c.d.id || f.foes.has(q.id) || (q.threat.entries.size > 0 && q.slot !== null && ('party' in q.slot.spawn || 'front' in q.slot.spawn)))) return true; }

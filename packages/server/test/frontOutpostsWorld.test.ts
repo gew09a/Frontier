@@ -43,6 +43,12 @@ describe('the front, where somebody stands before it', () => {
     let onFoot = 0, least = Infinity; for (let i = 0; i < 260 && g.war(d.id).held; i++) { g.step(4000, () => { for (const e of [...g.zone.enemies.values()]) if (e.state !== 'dead' && g.f.foes.get(e.id)?.t === 'outpost') g.kill(e); }); const men = [...g.f.soldiers].filter(([, s]) => s.band === band.id); onFoot = Math.max(onFoot, men.length); for (const [k] of men) { const e = g.zone.npcs.get(k)!; least = Math.min(least, Math.hypot(e.move.x - d.x, e.move.z - d.z)); } }
     expect(g.war(d.id).held).toBeUndefined(); expect(g.war(d.id).by).toBe('ours'); expect(onFoot).toBeGreaterThan(0); expect(least).toBeLessThan(30); g.step(6000); expect(g.ours(d.id).length).toBeGreaterThan(0);
   }, 240_000);
+  it('counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted', async () => {
+    const front = await import('../src/world/frontline/deep/front.ts'), { removeEntity } = await import('../src/sim/zone.ts'), g = game(), d = g.fire(); g.to(d.x + 40, d.z + 20); g.step(4000); const men = g.theirs(d.id), n = g.war(d.id).men; expect(men.length).toBeGreaterThan(1); expect(men.every((e) => front.inRing(g.f, e))).toBe(true);
+    front.leftPost(g.f, men[0]!); removeEntity(g.zone, men[0]!.id); expect(g.war(d.id).men).toBeCloseTo(n - 1, 5); g.step(1500); expect(g.theirs(d.id).length).toBe(n - 1);
+    // The others are gone as well, and nobody has said so.
+    for (const e of g.theirs(d.id)) removeEntity(g.zone, e.id); expect(g.war(d.id).men).toBeGreaterThan(0.5); const y = m.f.yardOf(g.f.plan, d, 'theirs'); g.to(y.fire.x + 3, y.fire.z + 3); g.step(9000); expect(g.war(d.id).men).toBe(0); expect(g.o.raise.get(d.id) ?? 0).toBeGreaterThan(0);
+  }, 120_000);
   it('comes back to them if nobody stays', () => {
     const g = game(), d = g.fire(); g.to(d.x + 40, d.z); g.step(3000); for (const e of g.theirs(d.id)) g.kill(e); g.to(d.x + 3, d.z + 3); g.step(27_000); expect(g.war(d.id).held?.by).toBe('ours'); const w = g.f.war.front!; w.bands = w.bands.filter((b) => b.side !== 'ours');
     g.to(d.x + 900, d.z); g.step(40_000); expect(g.war(d.id)).toMatchObject({ by: 'theirs' }); expect(g.war(d.id).held).toBeUndefined();
