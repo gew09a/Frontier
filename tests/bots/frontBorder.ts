@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { PLAYER_SPEED, theLand } from '@frontier/shared';
-import { NEAR_LANDS, metersTo, nearArrives, nearAt } from '@frontier/shared/frontline';
+import { EXITS, NEAR_LANDS, nearArrives, nearAt } from '@frontier/shared/frontline';
 import { fetchNeighbor, installRealLand } from '../../packages/server/src/world/land.ts';
 import { createBot } from './client.ts';
 
@@ -12,9 +12,9 @@ import { createBot } from './client.ts';
  */
 const n = NEAR_LANDS.find((l) => l.id === (process.argv[2] ?? 'eastwood')); if (!n) throw new Error('WORLD=frontline NEAR=1 has to be set'); const far = Number(process.argv[3] ?? 500), trips = (process.argv[4] ?? '0,100,200').split(',').map(Number);
 installRealLand();
-type P = { x: number; z: number }; const d = (a: P, b: P): number => Math.hypot(a.x - b.x, a.z - b.z), gate = theLand().roads.filter((r) => r.points.some((p) => metersTo(n, p.x, p.z) < 1)), ours = gate.find((r) => nearAt(r.points[0]!.x, r.points[0]!.z) === null || nearAt(r.points.at(-1)!.x, r.points.at(-1)!.z) === null)!.points, theirs = theLand().roads.at(-1)!.points;
+type P = { x: number; z: number }; const d = (a: P, b: P): number => Math.hypot(a.x - b.x, a.z - b.z), exit = EXITS.find((e) => e.id === n.exit)!, by = theLand().roads.filter((r) => r.points.some((p) => d(p, exit) < 8)), theirs = by.find((r) => d(r.points[0]!, exit) < 20 && nearAt(r.points.at(-1)!.x, r.points.at(-1)!.z) !== null)!.points, ours = by.find((r) => r.points !== theirs)!.points;
 const end = theirs[0]!, coast = d(ours[0]!, end) > d(ours.at(-1)!, end) ? ours : [...ours].reverse(), take = (l: readonly P[], most: number): P[] => { const out: P[] = []; let m = 0; for (let i = 0; i < l.length && m < most; i++) { if (i) m += d(l[i - 1]!, l[i]!); out.push(l[i]!); } return out; };
-const way = [...take([...coast].reverse(), 260).reverse(), ...take(theirs.slice(2), far)], server = spawn(process.execPath, ['--import', 'tsx', 'packages/server/src/main.ts', '--ephemeral'], { cwd: fileURLToPath(new URL('../..', import.meta.url)), stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, WORLD: 'frontline', NEAR: '1', DEV_COMMANDS: '1', DATABASE_URL: '', OPENAI_API_KEY: '', REQUIRE_PERSISTENCE: '0', START_ZONE: 'continent', PORT: '0' } });
+const way = [...take([...coast].reverse().slice(5), 260).reverse(), ...take(theirs.slice(6), far)], server = spawn(process.execPath, ['--import', 'tsx', 'packages/server/src/main.ts', '--ephemeral'], { cwd: fileURLToPath(new URL('../..', import.meta.url)), stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, WORLD: 'frontline', NEAR: '1', DEV_COMMANDS: '1', DATABASE_URL: '', OPENAI_API_KEY: '', REQUIRE_PERSISTENCE: '0', START_ZONE: 'continent', PORT: '0' } });
 const at = await new Promise<{ url: string }>((done, no) => { let said = ''; for (const o of [server.stdout, server.stderr]) o.on('data', (b: Buffer) => { said += String(b); const m = /listening on http(:\/\/[\d.:]+)/.exec(said); if (m) done({ url: `ws${m[1]}/ws` }); }); server.once('exit', () => { no(new Error(said.slice(-2000))); }); }); nearArrives(n.id, await fetchNeighbor(n.id)); let bad = 0;
 for (const ms of trips) {
   const bot = await createBot({ url: at.url, name: `Border${'abc'[trips.indexOf(ms) % 3]}`, latencyMs: ms, jitterMs: ms / 10, joinTimeoutMs: 20_000 }), wait = (t: number): Promise<void> => new Promise((r) => { setTimeout(r, t); }), seen: string[] = [];
