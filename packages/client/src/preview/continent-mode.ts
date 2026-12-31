@@ -1,7 +1,7 @@
 import { NEAR_M } from '@frontier/shared/frontline';
 import { neighborsFor } from '../game/nearLand.ts';
 import * as THREE from 'three';
-import { AT_HOME, giants, REGION_IDS, ZONES, caveFloor, contHeight, onSheet, underlandOf, contSites, installLand, liftAt, showStage, doorPlace, isDungeon, siteById, theLand, cellGround, type RegionId } from '@frontier/shared';
+import { AT_HOME, NEAR_SHOWN, giants, REGION_IDS, ZONES, caveFloor, contHeight, onSheet, underlandOf, contSites, installLand, liftAt, showStage, doorPlace, isDungeon, siteById, theLand, cellGround, type RegionId } from '@frontier/shared';
 import { ensureLand } from '../net/land.ts';
 import { runSteps } from '../steps.ts';
 import { smokeEye } from '../render/env/frontier/puffs.ts';
@@ -19,6 +19,7 @@ import { placeJob } from './job-look.ts';
 import { placeLine } from './line-look.ts';
 import { placeSet } from './set-look.ts';
 import { placeVeins } from './veins-look.ts';
+import { placeGoods } from './near-look.ts';
 import { worldArt } from './world-art.ts';
 import { PRACTICE_LAND, PRACTICE_SPOTS } from './practice-land.ts';
 import type { FinesseLevel } from '../render/env/continent/detail.ts';
@@ -37,6 +38,7 @@ import { simulate, spawnUnit } from './simulate.ts';
  * &set=<kind>:<right>:<ahead>[:<turned>][:<look>],…: models put down on the land for a look; see set-look.ts
  * &veins=<metres>: what can be gathered round there; see veins-look.ts
  * &art=theirs|ours|none&view=5|40|150|400|meadow|stone|crown (with &world=frontline&alone=1): trees, rocks and bushes of the art team, or ours at the same places; see world-art.ts
+ * &land=eastwood|moors|westcape|southcape (with &world=frontline): one of the zones round the Saltmouth Coast, on its own grid (shared/frontline/near/zones.ts)
  * &sheet=1: down in the cave that lies there.
  * `h` is metres over the ground, `t` the hour (0.5 noon). Asking for another view of the same page does not build anything twice.
  */
@@ -45,7 +47,8 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
   if (practice) installLand(PRACTICE_LAND); else await ensureLand();
   const fetched = Math.round(performance.now() - tf);
   await Promise.all([loadGrounds(), loadGiants()]);
-  if (!AT_HOME) (await import('../render/frontline/standing.ts')).showStanding();
+  if (NEAR_SHOWN === 'westcape') (await import('./near-look.ts')).showWalls();
+  if (!AT_HOME && !NEAR_SHOWN) (await import('../render/frontline/standing.ts')).showStanding();
   // &stage=<n>[,most]: Wethercross as it would be at another stage (with &alone=1, or the worker shows the other one).
   if (q.has('stage')) { const [a, b = 7] = q.get('stage')!.split(',').map(Number) as [number, number?]; showStage(q.get('hub') ?? 'hollowdown:wethercross', a as 5, b as 7); }
   let city = placeCity(q), shown = q.get('city'), hold = placeJob(q) ?? placeLine(q) ?? placeGate(q) ?? placeYard(q) ?? placeFront(q) ?? placeHold(q);
@@ -76,7 +79,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     hold = placeJob(s) ?? placeLine(s) ?? placeGate(s) ?? placeYard(s) ?? placeFront(s) ?? placeHold(s);
     if (s.get('city') !== shown) { city = placeCity(s); shown = s.get('city'); }
     placeSet(s, spot(s));
-    placeVeins(s, scene, spot(s));
+    placeVeins(s, scene, spot(s)); placeGoods(s, scene, spot(s));
     const num = (k: string, d: number) => Number(s.get(k) ?? d), { x, z, yaw } = spot(s), d = num('d', 7.5), h = num('h', 3.3), pitch = (num('pitch', -9) * Math.PI) / 180, sheet = num('sheet', 0), cave = sheet > 0 ? underlandOf('continent', contHeight)?.caveAt(onSheet(x, sheet), z) : null, high = (px: number, pz: number): number => (cave ? caveFloor(cave.sheet, px, pz) : Math.max(contHeight(px, pz), giants.giantFloor(px, pz))), y = high(x, z), dx = Math.sin(yaw), dz = Math.cos(yaw);
     dayClock.fixed = num('t', 0.42);
     // The sky stays open in pictures unless one asks: how far it has closed, how hard it falls, how wet the ground is.

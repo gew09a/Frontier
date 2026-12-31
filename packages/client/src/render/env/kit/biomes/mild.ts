@@ -94,6 +94,25 @@ export const rowan = (v: number, l: Level): Prop => leafy({
   bark: bark('#6b645c', '#8a8278'), card: 'bough', bloom: v === 2 ? ['#e8e2d0', 0.4] : ['#d8401e', 0.8, 'berries'], clump: 1.05, flat: 0.75, n: 14, size: 1.1, fill: 2, heart: 0.22, sway: 0.03,
 }, 3800 + v * 31, l);
 
-export const MILD: Readonly<Record<'redwood' | 'mossoak' | 'chestnut' | 'fieldelm' | 'poplar' | 'hawthorn' | 'appletree' | 'rowan', WildEntry>> = {
-  redwood: three(redwood), mossoak: three(mossoak), chestnut: three(chestnut), fieldelm: three(fieldelm), poplar: three(poplar), hawthorn: three(hawthorn), appletree: three(appletree), rowan: three(rowan),
+/** Eastwood Vale: the same oak, beech and birch in the month in which they burn. No two neighbours are of one colour, and none is as bright as a flower. */
+const RED: readonly Leaves[] = [['#451a14', '#8c3220', '#b65a2e'], ['#54241a', '#a04628', '#c47838'], ['#5a3818', '#9c622a', '#c69142']], GOLD: readonly Leaves[] = [['#5c4016', '#a5782c', '#d3aa4c'], ['#643618', '#aa5e2a', '#d09246'], ['#4e2219', '#8a4029', '#b5693c']];
+export const redoak = (v: number, l: Level): Prop => leafy({
+  h: 24, girth: 1.0, from: 0.31, top: 0.62, limbs: 9, reach: 0.4, rise: [0.45, 1.15], crook: 0.95, sub: 2, droop: 0.06, flare: 0.7, cone: 0.25, leaf: RED[v % 3]!, bark: bark('#463a30', '#5b4c3e', '#5a5a34'), card: 'bough', clump: 2.5, flat: 0.5, n: 13, size: 2.3, inner: 0.3, fill: 3, ridge: ridges(mulberry32(v + 7), 5, 0.3),
+  extra: (_b, r) => [part(join(...roots(r, 6, 1.0, 1.6, 0.3, 0.45)), { c: '#473a2e', v: 0.08, surf: 'bark' })],
+}, 3900 + v * 13, l);
+export const goldbeech = (v: number, l: Level): Prop => leafy({
+  h: 24, girth: 0.82, from: 0.36, top: 0.7, limbs: 9, reach: 0.29, rise: [0.32, 1.4], crook: 0.4, sub: 1, cone: 0.32, leaf: GOLD[v % 3]!, bark: bark('#6b675e', '#7d786e', '#66664c'), card: 'bough', clump: 2.6, flat: 0.7, n: 16, size: 2.5, heart: 0.46, fill: 5, ridge: ridges(mulberry32(v + 5), 4, 0.34),
+}, 4000 + v * 19, l);
+export const goldbirch = (v: number, l: Level): Prop => leafy({
+  h: 19, girth: 0.34, from: 0.4, top: 0.86, limbs: 10, reach: 0.18, rise: [0.6, 1.5], crook: 0.4, sub: 1, cone: 0.45, leaf: v === 2 ? ['#6a4418', '#b07a2c', '#d8a848'] : ['#6b5a1c', '#ad9032', '#d8bd58'], bark: bark('#b9b4a6', '#cfcabc', '#4a463f'), card: 'bough', clump: 1.5, flat: 0.8, n: 14, size: 1.5, fill: 2, heart: 0.3, sway: 0.03,
+}, 4100 + v * 17, l);
+
+/** The hawthorn of the capes, late in the year: no blossom, few berries, and leaner than the one on the downs. */
+export const windthorn = (v: number, l: Level): Prop => leafy({
+  h: 6.5, girth: 0.3, from: 0.44, top: 0.62, limbs: 8, reach: 0.36, rise: [0.3, 0.7], crook: 1, sub: 1, lean: [0.44 + v * 0.05, 0.04], cone: 0.2, flare: 0.8, leaf: v === 1 ? ['#3e4630', '#626a48', '#868a62'] : ['#383f2c', '#59614a', '#7d8260'],
+  bark: bark('#4e463e', '#6e675e'), card: 'bough', ...(v === 2 ? { bloom: ['#9a3a26', 0.3, 'berries'] as const } : {}), clump: 1.05, flat: 0.5, n: 13, size: 1.0, fill: 2, heart: 0.36, sway: 0.03,
+}, 3650 + v * 23, l);
+
+export const MILD: Readonly<Record<'windthorn' | 'redoak' | 'goldbeech' | 'goldbirch' | 'redwood' | 'mossoak' | 'chestnut' | 'fieldelm' | 'poplar' | 'hawthorn' | 'appletree' | 'rowan', WildEntry>> = {
+  redwood: three(redwood), mossoak: three(mossoak), chestnut: three(chestnut), fieldelm: three(fieldelm), poplar: three(poplar), hawthorn: three(hawthorn), appletree: three(appletree), rowan: three(rowan), redoak: three(redoak), goldbeech: three(goldbeech), goldbirch: three(goldbirch), windthorn: three(windthorn),
 };

@@ -1,0 +1,51 @@
+"""Where the zones round the coast lie on its map, and the line round each: python3 nearlaid.py, after nearzone.py. Writes packages/shared/src/frontline/near/laid.ts.
+
+Towards the coast the line follows the border the continent has given, bulges out round each pass that has been opened (there the zone's own ground has to hold at once), and at the gate it goes straight
+through between the towers. Towards each other they meet half-way. Outside it takes in all that is to be seen from within, as far as the map goes."""
+import importlib
+import json
+import os
+
+import cv2
+import numpy as np
+from scipy.ndimage import map_coordinates
+
+import nearout
+
+HERE = os.path.dirname(os.path.abspath(__file__)); SHARED = os.path.join(HERE, '..', '..', 'packages', 'shared'); ASSETS = os.path.join(SHARED, 'assets', 'frontline')
+ZONES, CELL, EDGE, REACH, MEET = ('eastwood', 'moors', 'westcape', 'southcape'), 8.0, 8128, 4130, 40
+g = np.arange(-EDGE, EDGE + 1, CELL); X, Z = [a.astype(np.float32) for a in np.meshgrid(g, g)]
+take = lambda a, x, z, half, cell, out=0.0: map_coordinates(a, [(z + half) / cell, (x + half) / cell], order=1, mode='constant', cval=out)
+grown = lambda m, metres: cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_L2, 5) * CELL <= metres
+
+_m, _maps, coast = nearout.read_all(ASSETS)
+got = {}
+for name in ZONES:
+    meta, _maps, h = nearout.read_all(os.path.join(ASSETS, name)); ox, oz = meta['at']; T = np.load(os.path.join(HERE, 'continent', 'near', name + '.npz')); u, v = X - ox, Z - oz
+    n = T['coast'].shape[0]; step = 8500 / (n - 1); there = np.maximum(np.abs(u), np.abs(v)) < REACH
+    theirs = take(T['coast'].astype(np.float32), u, v, 4250, step, 255.0); own = take(T['d_in'].astype(np.float32), u, v, 4250, step, -1e4)
+    near = np.maximum(np.abs(X), np.abs(Z)) < 4040; differs = there & near & (theirs > 60) & (np.abs(take(h, u, v, 5120, 5.0) - take(coast, X, Z, 5120, 5.0)) > 1.5)
+    p = importlib.import_module('nearby.' + name).PASSES[0]; gx, gz = p[1][0] + ox, p[1][1] + oz; got[name] = dict(at=(ox, oz), there=there, coast=theirs, own=own, differs=differs, gate=(gx, gz))
+# Which way the coast's road goes through its gate: the line lies across it.
+meta = json.load(open(os.path.join(ASSETS, 'land.json'))); import zlib
+l = next(q for q in meta['layers'] if q['name'] == 'roads'); v = np.frombuffer(zlib.decompress(open(os.path.join(ASSETS, 'land.bin'), 'rb').read()[l['at']:l['at'] + l['bytes']]), '<i2').reshape(4, -1) / 5
+out = {}
+for k, name in enumerate(ZONES):
+    q = got[name]; gx, gz = q['gate']; i = int(np.argmin(np.hypot(v[0] - gx, v[1] - gz))); d = np.array([v[0][i + 2] - v[0][i - 1], v[1][i + 2] - v[1][i - 1]]); d /= np.hypot(*d); q['gate'] = gx, gz = float(v[0][i]), float(v[1][i])
+    along, across = (X - gx) * d[0] + (Z - gz) * d[1], (Z - gz) * d[0] - (X - gx) * d[1]
+    bulge = grown(q['differs'], 34) | ((along > 0) & (along < 90) & (np.abs(across) < 14 + 0.8 * along)); bulge &= ~((along < 0) & (np.hypot(X - gx, Z - gz) < 160))
+    mine = q['there'] & ((q['coast'] < 128) | bulge); others = np.max([np.where(got[o]['there'], got[o]['own'], -1e4) for o in ZONES if o != name], 0); mine &= (q['own'] > others - 2 * MEET) | bulge
+    mine = cv2.morphologyEx(mine.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)) | (bulge & (np.hypot(X - gx, Z - gz) < 90)).astype(np.uint8)
+    lines, _h = cv2.findContours(mine, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); line = max(lines, key=cv2.contourArea); line = cv2.approxPolyDP(line, 22 / CELL, True).reshape(-1, 2) * CELL - EDGE
+    # At the gate to the metre: what the grid has there goes, two corners across the road come in.
+    a, b = [((np.array([gx, gz]) + s * 13 * np.array([-d[1], d[0]])).round(1)) for s in (-1, 1)]; far = np.hypot(line[:, 0] - gx, line[:, 1] - gz) > 40; keep = [tuple(p) for p in line]; j = int(np.argmin(np.hypot(line[:, 0] - gx, line[:, 1] - gz)))
+    keep = [*keep[j:], *keep[:j]]; far = np.r_[far[j:], far[:j]]; s, e = int(np.argmax(far)), len(far) - int(np.argmax(far[::-1])); keep = keep[s:e]
+    if np.hypot(*(np.array(keep[-1]) - a)) > np.hypot(*(np.array(keep[-1]) - b)): a, b = b, a
+    out[name] = [*[[round(float(x), 1), round(float(z), 1)] for x, z in [*keep, a, b]]]; q['mine'] = mine; print(name, len(out[name]), 'corners, gate', (gx, gz), 'km2', round(float(mine.sum()) * CELL**2 / 1e6, 1))
+num = lambda v: str(int(v)) if v == int(v) else str(v)
+with open(os.path.join(SHARED, 'src', 'frontline', 'near', 'laid.ts'), 'w') as f:
+    f.write("/** Written by scripts/worldgen/nearlaid.py: where the middle of a neighbor's file lies, and the line round its ground. */\nexport const LAID_NEAR = {\n" + ''.join(f"  {n}: {{ at: [{got[n]['at'][0]}, {got[n]['at'][1]}], area: [{', '.join(f'[{num(x)}, {num(z)}]' for x, z in out[n])}] }},\n" for n in ZONES) + "} as const;\n")
+im = np.zeros((*X.shape, 3), np.uint8); im[np.maximum(np.abs(X), np.abs(Z)) < 4100] = (60, 60, 60)
+for n, c in zip(ZONES, ((60, 90, 200), (160, 70, 140), (110, 150, 90), (200, 190, 160))): im[got[n]['mine'] > 0] = im[got[n]['mine'] > 0] // 2 + np.array(c, np.uint8) // 2; im[got[n]['differs']] = (0, 0, 255)
+for n in ZONES: cv2.polylines(im, [((np.array(out[n]) + EDGE) / CELL).round().astype(np.int32)], True, (255, 255, 255), 2); cv2.circle(im, tuple(int((t + EDGE) / CELL) for t in got[n]['gate']), 9, (0, 255, 255), 2)
+cv2.imwrite(os.path.join(os.environ.get('WORLDGEN_PICTURES', '/tmp'), 'areas.jpg'), im[::2, ::2])

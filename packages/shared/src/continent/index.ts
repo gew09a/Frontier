@@ -1,3 +1,4 @@
+export { alike, NEAR_LIKE, type NearBiome, type OldBiome } from './nearBiomes.ts';
 import { hypot } from '../exact.ts';
 import { CELL_M, type BiomeId, type BiomeMix, type Land, type RegionId, type RoadLine, type Site, type WaterAt } from './api.ts';
 import { isUnder, trueX } from '../caves/under.ts';

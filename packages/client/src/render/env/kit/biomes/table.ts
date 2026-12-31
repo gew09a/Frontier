@@ -1,3 +1,4 @@
+import { alike } from '@frontier/shared';
 import type { BiomeId } from '@frontier/shared';
 import type { CoverId, DressKind } from './types.ts';
 
@@ -30,8 +31,10 @@ export interface CoverPart {
 
 const c = (id: CoverId, n: number, scale: readonly [number, number], tint: readonly [string, string], more: Omit<CoverPart, 'id' | 'n' | 'scale' | 'tint'> = {}): CoverPart => ({ id, n, scale, tint, ...more });
 
+/** Short blades in the ground's own colour, under all the rest (bold.ts has the same). */
+const lawn = (thick: number, dark: string, light: string, more: Omit<CoverPart, 'id' | 'n' | 'scale' | 'tint'> = {}): CoverPart => c('lawn', Math.round(thick * 6800), [0.75, 1.4], [dark, light], { ground: 0.5, ...more });
 /** What covers the ground, as it looked at first. How it does now: bold.ts; which of them holds: covers.ts. */
-export const PLAIN_COVER: Readonly<Record<BiomeId, readonly CoverPart[]>> = {
+export const PLAIN_COVER: Readonly<Record<BiomeId, readonly CoverPart[]>> = alike({
   meadow: [c('grass', 3600, [0.8, 1.7], ['#4f6a2c', '#86a04a'], { ground: 0.4 }), c('tallgrass', 1500, [0.7, 1.6], ['#5e7434', '#a3ab5a'], { patch: 0.45, patchM: 12 }), c('flowers', 900, [0.8, 1.5], ['#4c6a30', '#6d8a40'], { bloom: ['#d8412f', '#f0e9d2', '#5b78c8', '#e8bd3c'], patch: 0.7, patchM: 11 })],
   downs: [c('turfgrass', 4200, [0.7, 1.3], ['#6d7a3c', '#a9ac62'], { ground: 0.5 }), c('tallgrass', 700, [0.5, 1.1], ['#8d8a4c', '#c2b876'], { patch: 0.7, patchM: 14 }), c('flowers', 520, [0.55, 1], ['#6d7a3c', '#8d9550'], { bloom: ['#f2ead0', '#e6c84a', '#a37bb8'], patch: 0.6, patchM: 7 })],
   broadleaf: [c('bells', 2200, [0.8, 1.5], ['#3f5c2c', '#5b7a3c'], { bloom: ['#5a5fc4', '#7a72d6'], patch: 0.55, patchM: 13 }), c('fern', 420, [0.7, 1.4], ['#3d5a24', '#7c9440'], { patch: 0.6, patchM: 8 }), c('grass', 900, [0.6, 1.2], ['#4c6428', '#7f9442'], { patch: 0.5, patchM: 11 }), c('litter', 700, [0.7, 1.4], ['#6b4a28', '#a07a42'], { patch: 0.2, patchM: 6 })],
@@ -63,9 +66,19 @@ export const PLAIN_COVER: Readonly<Record<BiomeId, readonly CoverPart[]>> = {
   stormrock: [c('turfgrass', 1300, [0.7, 1.3], ['#5c6a5c', '#8a9684'], { patch: 0.6, patchM: 9 }), c('pebbles', 900, [0.6, 2.6], ['#4a525e', '#7c8694']), c('moss', 300, [0.7, 1.6], ['#5c6a48', '#8c985c'], { patch: 0.7 })],
   badlands: [c('pebbles', 900, [0.6, 2.4], ['#7e4a34', '#b48058']), c('tallgrass', 240, [0.5, 1], ['#9a8058', '#c4a878'], { patch: 0.8, patchM: 7 }), c('thornweed', 420, [0.8, 1.6], ['#5a3e34', '#8a6450'], { patch: 0.5 })],
   rift: [c('tallgrass', 900, [0.6, 1.4], ['#2c5a60', '#5cb0a4'], { patch: 0.65, patchM: 9 }), c('glowcaps', 160, [0.8, 1.5], ['#4a3e66', '#6e5c94'], { bloom: ['#f07ad0', '#7ae0f0'], patch: 0.8, patchM: 6 }), c('pebbles', 800, [0.6, 2.4], ['#3e3a4c', '#6e6884'])],
-};
+}, {
+  copperwood: [lawn(0.35, '#5c4a28', '#8e753c', { patch: 0.4, patchM: 9 }), c('litter', 2500, [0.7, 1.35], ['#6a2f1b', '#ad652d'], { patch: 0.1 }), c('fern', 520, [0.7, 1.3], ['#64391c', '#a87238'], { patch: 0.55, patchM: 9 }), c('moss', 300, [0.9, 2], ['#474726', '#716f38'], { patch: 0.6, patchM: 7 })],
+  valemead: [lawn(0.8, '#5c5530', '#938650', { patch: 0.15, patchM: 14 }), c('tallgrass', 1500, [0.6, 1.4], ['#75663a', '#b89c60'], { patch: 0.45, patchM: 13 }), c('fern', 640, [0.7, 1.3], ['#6a3c1e', '#a86c36'], { patch: 0.6, patchM: 12 }), c('litter', 900, [0.7, 1.3], ['#7a3a1f', '#ad6a32'], { patch: 0.45, patchM: 10 }), c('pebbles', 140, [0.6, 1.8], ['#6c6a68', '#98948c'], { patch: 0.5 }), c('flowers', 220, [0.7, 1.2], ['#6c6a34', '#8c8444'], { bloom: ['#8a4a6a', '#e0d8c0'], patch: 0.7, patchM: 8 })],
+  larchwood: [lawn(0.45, '#545130', '#85804a', { patch: 0.4, patchM: 9 }), c('litter', 1700, [0.6, 1.2], ['#664622', '#a27c3c'], { patch: 0.1 }), c('moss', 700, [0.9, 2.2], ['#464f2a', '#70783c'], { patch: 0.5, patchM: 8 }), c('fern', 420, [0.7, 1.2], ['#5a4822', '#96793a'], { patch: 0.6, patchM: 9 })],
+  moorheath: [lawn(0.6, '#625b40', '#989064', { patch: 0.2, patchM: 11 }), c('heather', 4000, [0.7, 1.4], ['#4c3b38', '#705648'], { bloom: ['#774a78', '#93678e', '#84483c'], patch: 0.22, patchM: 15 }), c('tallgrass', 1300, [0.6, 1.2], ['#98947c', '#d2ceb8'], { patch: 0.45, patchM: 12 }), c('pebbles', 220, [0.6, 2], ['#74737a', '#9c9a98'])],
+  silvergrass: [lawn(1, '#8a876c', '#c2bea2', { ground: 0.25 }), c('plumes', 3200, [0.6, 1.15], ['#99967c', '#cfccb4'], { bloom: ['#e2e0d0', '#cac8b6'], patch: 0.25, patchM: 22 }), c('tallgrass', 2300, [0.6, 1.25], ['#96937a', '#dad6be'], { patch: 0.2, patchM: 15 }), c('heather', 700, [0.6, 1.1], ['#4c3b38', '#705648'], { bloom: ['#774a78', '#84483c'], patch: 0.7, patchM: 12 })],
+  sheepdown: [lawn(0.95, '#626a4e', '#979b78', { ground: 0.4 }), c('tallgrass', 1300, [0.5, 1.1], ['#85825e', '#bcb792'], { patch: 0.45, patchM: 14 }), c('fern', 260, [0.6, 1], ['#5f4a2c', '#8f7444'], { patch: 0.75, patchM: 10 }), c('clover', 500, [0.7, 1.3], ['#4e6238', '#74864c'], { patch: 0.6, patchM: 7 }), c('pebbles', 120, [0.6, 1.6], ['#73757a', '#9ea09e'])],
+  wetsand: [c('pebbles', 300, [0.5, 1.5], ['#6f675c', '#a0968a'], { patch: 0.7, patchM: 9 })],
+  chalkdown: [lawn(1, '#69713e', '#a5a364'), c('tallgrass', 950, [0.5, 1.1], ['#948c56', '#cec088'], { patch: 0.55, patchM: 13 }), c('flowers', 460, [0.6, 1.1], ['#6c7640', '#8e9450'], { bloom: ['#e8e2d0', '#8a7ab0'], patch: 0.6, patchM: 8 }), c('pebbles', 220, [0.5, 1.6], ['#b4ab96', '#dcd4be'], { patch: 0.4 })],
+  chalkcliff: [lawn(0.8, '#6c7846', '#a6a56a', { patch: 0.2, patchM: 9 }), c('heather', 500, [0.5, 0.9], ['#6a7048', '#86885a'], { bloom: ['#b87a9a', '#d6cfc0'], patch: 0.65, patchM: 6 }), c('tallgrass', 900, [0.5, 1.1], ['#908a5c', '#ccc08c'], { patch: 0.5, patchM: 10 }), c('pebbles', 600, [0.6, 2], ['#b6ad98', '#e0d8c2'])],
+});
 
-export const BIOME_DRESS: Readonly<Record<BiomeId, readonly DressOdds[]>> = {
+export const BIOME_DRESS: Readonly<Record<BiomeId, readonly DressOdds[]>> = alike({
   meadow: [['hazel', 7, 0.7, 1.3, 0.7], ['stones', 4, 0.6, 1.3, 0.3], ['twigs', 2, 0.7, 1.1, 0]],
   downs: [['gorse', 7, 0.6, 1.2, 0.9], ['hazel', 5, 0.6, 1.1, 0.7], ['stones', 9, 0.6, 1.4, 0.5], ['skull', 0.4, 0.8, 1, 0]],
   broadleaf: [['hazel', 20, 0.7, 1.4, 0.6], ['fernclump', 12, 0.7, 1.2, 0.6], ['mushrooms', 9, 0.8, 1.7, 0.6], ['mossstones', 8, 0.7, 1.4, 0.3], ['twigs', 8, 0.7, 1.3, 0]],
@@ -97,4 +110,10 @@ export const BIOME_DRESS: Readonly<Record<BiomeId, readonly DressOdds[]>> = {
   stormrock: [['stones', 26, 0.7, 2, 0.4], ['crystalbuds', 5, 0.6, 1.2, 0.7], ['dwarfpine', 5, 0.5, 0.9, 0.7]],
   badlands: [['redstones', 34, 0.6, 2, 0.4], ['bones', 7, 0.8, 1.8, 0.4], ['skull', 1.6, 0.9, 1.6, 0], ['thornbush', 7, 0.5, 1.1, 0.6], ['tumbleweed', 1.4, 0.7, 1.2, 0]],
   rift: [['crystalbuds', 30, 0.6, 1.8, 0.6], ['blackstones', 18, 0.7, 1.9, 0.4], ['firecrack', 5, 0.7, 1.4, 0.8], ['icechips', 7, 0.6, 1.3, 0.8]],
-};
+}, {
+  valemead: [['hazel', 5, 0.7, 1.2, 0.7], ['fernclump', 6, 0.7, 1.1, 0.7], ['stones', 9, 0.6, 1.6, 0.4], ['twigs', 5, 0.7, 1.2, 0]],
+  copperwood: [['hazel', 9, 0.7, 1.2, 0.7], ['fernclump', 6, 0.7, 1.1, 0.6], ['mushrooms', 9, 0.8, 1.7, 0.6], ['mossstones', 12, 0.7, 1.7, 0.3], ['twigs', 14, 0.7, 1.4, 0]],
+  moorheath: [['heatherbush', 46, 0.7, 1.5, 0.45], ['stones', 14, 0.7, 1.8, 0.4], ['skull', 0.5, 0.8, 1, 0]], silvergrass: [['stones', 7, 0.6, 1.6, 0.4], ['heatherbush', 8, 0.6, 1.1, 0.7], ['skull', 0.6, 0.8, 1.1, 0]],
+  sheepdown: [['stones', 8, 0.6, 1.4, 0.5], ['gorse', 3, 0.5, 0.9, 0.9]], wetsand: [['shells', 14, 0.7, 1.3, 0.6], ['driftwood', 6, 0.6, 1.4, 0.4], ['seaweed', 26, 0.6, 1.5, 0.5], ['stones', 6, 0.6, 1.3, 0.7]],
+  chalkdown: [['stones', 9, 0.6, 1.4, 0.5], ['gorse', 3, 0.5, 0.9, 0.9]],
+});

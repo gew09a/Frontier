@@ -1,4 +1,5 @@
 import type { FieldSpot } from './fields.ts';
+import type { NearBiome } from './nearBiomes.ts';
 import type { ScatterProp } from '../frontier/layout.ts';
 import type { Bounds } from '../world.ts';
 import { LAND_HALF } from '../frontline/near/switch.ts';
@@ -27,7 +28,9 @@ export type BiomeId =
   // Dry, behind the spine.
   | 'steppe' | 'scrub' | 'savanna' | 'dunes' | 'mesa' | 'saltflat' | 'oasis' | 'jungle'
   // Where something is wrong.
-  | 'gloam' | 'blight' | 'ashland' | 'lavafield' | 'stormrock' | 'badlands' | 'rift';
+  | 'gloam' | 'blight' | 'ashland' | 'lavafield' | 'stormrock' | 'badlands' | 'rift'
+  // Round the Saltmouth Coast.
+  | NearBiome;
 
 export interface RegionDef { id: RegionId; name: string; levels: readonly [number, number]; blurb: string }
 
