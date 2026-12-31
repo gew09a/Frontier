@@ -1,21 +1,26 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/frontTales.test.ts (25 tests) 97671ms
-   ✓ every quest there is (11)
-     ✓ leads to nothing that lies under a wall 15894ms
-     ✓ can be had, done and handed in, as written and as made for every node 29342ms
-     ✓ hangs on no board that cannot be done, and what hangs there can 23291ms
-     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 7620ms
-     ✓ puts the thief where the arrow goes, for as long as somebody is after him 4869ms
-     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 6477ms
-   ✓ the first evening (4)
-     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 493ms
-   ✓ what one really does (5)
-     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 503ms
-
- Test Files  1 passed (1)
-      Tests  25 passed (25)
-   Start at  18:37:51
-   Duration  97.95s (tests 100%)
-
+RUN {"quest":"blessing","who":"three","seed":1,"hour":12,"power":100,"done":true,"paid":true,"minutes":2.7333333333333334,"toGiver":0.10083333333333333,"deaths":1,"wipes":0,"lost":0,"ways":79100,"metres":842.176025019209,"fights":47150,"rests":8600,"hands":1,"waits":29150,"arrow":[],"stuck":[],"fell":["warrior in lot 5 at -440,-939: well_dressed 11.5, well_dressed 11.5, well_dressed 11.5"],"words":[],"end":""}
+RUN {"quest":"blessing","who":"three","seed":2,"hour":16,"power":100,"done":true,"paid":true,"minutes":3.3,"toGiver":0.10083333333333333,"deaths":0,"wipes":0,"lost":0,"ways":63250,"metres":834.7768409631072,"fights":79700,"rests":8100,"hands":1,"waits":46950,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"blessing","who":"three","seed":3,"hour":23,"power":100,"done":true,"paid":true,"minutes":2.7733333333333334,"toGiver":0.10083333333333333,"deaths":0,"wipes":0,"lost":0,"ways":78750,"metres":1045.1068822224731,"fights":52000,"rests":7600,"hands":1,"waits":28050,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"blessing","who":"three","seed":4,"hour":8,"power":100,"done":true,"paid":true,"minutes":2.7458333333333336,"toGiver":0.10083333333333333,"deaths":0,"wipes":0,"lost":0,"ways":78550,"metres":816.7817122522187,"fights":48400,"rests":8500,"hands":1,"waits":29300,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"drover_tents","who":"mage","seed":1,"hour":12,"power":109,"done":true,"paid":true,"minutes":8.207500000000001,"toGiver":0.13333333333333333,"deaths":1,"wipes":1,"lost":0,"ways":246700,"metres":2999.2630042801247,"fights":169150,"rests":51750,"hands":4,"waits":19200,"arrow":[],"stuck":[],"fell":["mage with 3, 12 m off at 190,-139: hask 12.6"],"words":[],"end":""}
+RUN {"quest":"drover_tents","who":"mage","seed":2,"hour":16,"power":109,"done":true,"paid":true,"minutes":5.171666666666666,"toGiver":0.13333333333333333,"deaths":1,"wipes":1,"lost":0,"ways":80100,"metres":1101.7923411500349,"fights":133050,"rests":68200,"hands":4,"waits":23500,"arrow":[],"stuck":[],"fell":["mage with 4, 845 m off at 238,-150: wild_rattlemane 13"],"words":[],"end":""}
+RUN {"quest":"drover_tents","who":"mage","seed":3,"hour":23,"power":109,"done":true,"paid":true,"minutes":6.185833333333333,"toGiver":0.13333333333333333,"deaths":0,"wipes":0,"lost":0,"ways":151600,"metres":2154.69437545542,"fights":159850,"rests":42350,"hands":4,"waits":16850,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"drover_tents","who":"mage","seed":4,"hour":8,"power":109,"done":true,"paid":true,"minutes":4.664999999999999,"toGiver":0.13333333333333333,"deaths":1,"wipes":1,"lost":0,"ways":97200,"metres":1190.0457307965596,"fights":112400,"rests":43500,"hands":4,"waits":21400,"arrow":[],"stuck":[],"fell":["mage with 4, 853 m off at 241,-142: wild_rattlemane 13"],"words":[],"end":""}
+RUN {"quest":"ladders","who":"mage","seed":1,"hour":12,"power":100,"done":true,"paid":true,"minutes":4.701666666666666,"toGiver":0.10416666666666667,"deaths":0,"wipes":0,"lost":0,"ways":84600,"metres":1006.9725649949262,"fights":139650,"rests":39400,"hands":5,"waits":17700,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"ladders","who":"mage","seed":2,"hour":16,"power":100,"done":true,"paid":true,"minutes":5.914166666666667,"toGiver":0.10416666666666667,"deaths":0,"wipes":0,"lost":0,"ways":84650,"metres":985.4317513720308,"fights":149100,"rests":100050,"hands":5,"waits":20250,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"ladders","who":"mage","seed":3,"hour":23,"power":100,"done":true,"paid":true,"minutes":4.691666666666666,"toGiver":0.10416666666666667,"deaths":0,"wipes":0,"lost":0,"ways":85400,"metres":1009.808073996665,"fights":128050,"rests":48050,"hands":5,"waits":19300,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"ladders","who":"mage","seed":4,"hour":8,"power":100,"done":true,"paid":true,"minutes":4.879166666666666,"toGiver":0.10416666666666667,"deaths":0,"wipes":0,"lost":0,"ways":68250,"metres":1002.6181922552546,"fights":145850,"rests":61150,"hands":5,"waits":16800,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"scouts","who":"warrior","seed":1,"hour":12,"power":101,"done":true,"paid":true,"minutes":5.7475,"toGiver":0.04083333333333333,"deaths":1,"wipes":1,"lost":0,"ways":166450,"metres":2144.9987381462442,"fights":122200,"rests":40350,"hands":3,"waits":10400,"arrow":[],"stuck":[],"fell":["warrior with 0, 76 m off at 207,-473: wild_low_wolf 12.1, wild_low_wolf 12.2, axe 13.5, hound 13.5, slinger 13.5"],"words":[],"end":""}
+RUN {"quest":"scouts","who":"warrior","seed":2,"hour":16,"power":101,"done":true,"paid":true,"minutes":6.0775,"toGiver":0.04083333333333333,"deaths":1,"wipes":1,"lost":0,"ways":173600,"metres":2121.8679179370392,"fights":133550,"rests":40300,"hands":3,"waits":11800,"arrow":[],"stuck":[],"fell":["warrior with 0, 76 m off at 209,-472: wild_scapegoat 12, wild_low_wolf 12.1, axe 13.5, hound 13.5, slinger 13.5"],"words":[],"end":""}
+RUN {"quest":"scouts","who":"warrior","seed":3,"hour":23,"power":101,"done":true,"paid":true,"minutes":5.845,"toGiver":0.04083333333333333,"deaths":1,"wipes":1,"lost":0,"ways":175250,"metres":2180.3634629851645,"fights":124850,"rests":33250,"hands":3,"waits":12000,"arrow":[],"stuck":[],"fell":["warrior with 0, 75 m off at 209,-474: wild_low_wolf 12.1, axe 13.5, hound 13.5, slinger 13.5"],"words":[],"end":""}
+RUN {"quest":"scouts","who":"warrior","seed":4,"hour":8,"power":101,"done":true,"paid":true,"minutes":6.5216666666666665,"toGiver":0.04083333333333333,"deaths":1,"wipes":1,"lost":0,"ways":234650,"metres":2338.724527542394,"fights":107300,"rests":32600,"hands":3,"waits":11300,"arrow":[],"stuck":[],"fell":["warrior with 0, 72 m off at 210,-478: wild_low_wolf 12.1, axe 13.5, hound 13.5, slinger 13.5"],"words":[],"end":""}
+RUN {"quest":"beacon","who":"ranger","seed":1,"hour":12,"power":112,"done":true,"paid":true,"minutes":2.4200000000000004,"toGiver":0.03,"deaths":0,"wipes":0,"lost":0,"ways":37000,"metres":464.71191766919605,"fights":48450,"rests":0,"hands":1,"waits":59750,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"beacon","who":"ranger","seed":2,"hour":16,"power":112,"done":true,"paid":true,"minutes":2.5733333333333337,"toGiver":0.03,"deaths":0,"wipes":0,"lost":0,"ways":34800,"metres":406.59551142965387,"fights":51650,"rests":7900,"hands":1,"waits":60050,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"beacon","who":"ranger","seed":3,"hour":23,"power":112,"done":true,"paid":true,"minutes":2.6700000000000004,"toGiver":0.03,"deaths":0,"wipes":0,"lost":0,"ways":36850,"metres":475.26940894937854,"fights":54050,"rests":9400,"hands":1,"waits":59900,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"beacon","who":"ranger","seed":4,"hour":8,"power":112,"done":true,"paid":true,"minutes":3.7533333333333334,"toGiver":0.03,"deaths":1,"wipes":1,"lost":1,"ways":39450,"metres":739.8626258886338,"fights":82050,"rests":7850,"hands":2,"waits":90750,"arrow":[],"stuck":[],"fell":["ranger in lot 3 at -835,-1252: raider 13.2"],"words":["1.9 The beacon has gone out"],"end":""}
+quest         who      wear  done    no death  deaths  lost  min          walk   fight  rest   metres  what went wrong
+ladders       mage     100   4/4     4/4       0.0     0.0   4.7-5.9      1.3    2.3    1.0    1001    
+scouts        warrior  101   4/4     0/4       1.0     0.0   5.7-6.5      3.1    2.0    0.6    2196    
+blessing      three    100   4/4     3/4       0.3     0.0   2.7-3.3      1.2    0.9    0.1    885     
+drover_tents  mage     109   4/4     1/4       0.8     0.0   4.7-8.2      2.4    2.4    0.9    1861    
+beacon        ranger   112   4/4     3/4       0.3     0.3   2.4-3.8      0.6    1.0    0.1    522     
