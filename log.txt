@@ -1,3 +1,17 @@
-day 39.0: 98/1242 outposts (+89 -191), 0/13 places (+0 -0), men 114 : 592, in their places 1174, answer 1.1 1.0 1.1 tier 0, hungry 0, 1868 s
-day 40.0: 122/1242 outposts (+89 -144), 0/13 places (+0 -0), men 178 : 588, in their places 960, answer 1.1 1.1 1.2 tier 0, hungry 1, 1908 s
-N 5 seed 1: not ours after 40 days. 2346 hours played. 
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 99626ms
+   ✓ settlements on the real land (6)
+     ✓ there are some forty places the land suggests, and every one has room for a town 11794ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 57461ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 7125ms
+     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 19570ms
+     ✓ is worked out in pieces that no tick feels 1334ms
+     ✓ is the same every time, on both sides 1637ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  15:07:13
+   Duration  106.86s (tests 93%, transform 6%, import 1%)
+
