@@ -1,19 +1,11 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/frontOutpostsWorld.test.ts (9 tests) 26536ms
-   ✓ the front, where somebody stands before it (9)
-     ✓ has taken the place of the line and of the checkpoints 7449ms
-     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 3257ms
-     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 780ms
-     ✓ comes back to them if nobody stays 1627ms
-     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 1076ms
-     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 403ms
-     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2918ms
-     ✓ is told in small pieces while nothing happens 892ms
-
- Test Files  1 passed (1)
-      Tests  9 passed (9)
-   Start at  19:30:24
-   Duration  26.77s (tests 100%)
-
+RUN {"quest":"mill_hands","who":"warrior","seed":1,"hour":12,"power":100,"done":true,"paid":true,"minutes":6.370833333333334,"toGiver":0.16583333333333333,"deaths":1,"wipes":1,"lost":0,"ways":136700,"metres":1682.101244202466,"fights":173300,"rests":51950,"hands":4,"waits":14600,"arrow":[],"stuck":[],"fell":["warrior with 0, 9 m off at 150,-764: barker 11.7"],"words":[],"end":""}
+RUN {"quest":"mill_hands","who":"warrior","seed":2,"hour":16,"power":100,"done":true,"paid":true,"minutes":5.216666666666667,"toGiver":0.16583333333333333,"deaths":1,"wipes":1,"lost":0,"ways":131800,"metres":1555.1119066639023,"fights":117950,"rests":41450,"hands":4,"waits":16300,"arrow":[],"stuck":[],"fell":["warrior with 0, 6 m off at 162,-758: barker 11.7"],"words":[],"end":""}
+RUN {"quest":"mill_hands","who":"warrior","seed":3,"hour":23,"power":100,"done":true,"paid":true,"minutes":4.293333333333333,"toGiver":0.16583333333333333,"deaths":0,"wipes":0,"lost":0,"ways":96350,"metres":1140.7891360431063,"fights":104450,"rests":38300,"hands":4,"waits":18000,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"mill_hands","who":"warrior","seed":4,"hour":8,"power":100,"done":true,"paid":true,"minutes":6.546666666666667,"toGiver":0.16583333333333333,"deaths":2,"wipes":2,"lost":0,"ways":168000,"metres":1942.1310440707368,"fights":153550,"rests":41000,"hands":4,"waits":19400,"arrow":[],"stuck":[],"fell":["warrior with 0, 3 m off at 161,-763: hauler 11.7","warrior with 3, 12 m off at 184,-777: hauler 11.7, barker 11.7"],"words":[],"end":""}
+RUN {"quest":"grain","who":"warrior","seed":1,"hour":12,"power":126,"done":true,"paid":true,"minutes":8.680000000000001,"toGiver":0.6491666666666667,"deaths":0,"wipes":0,"lost":0,"ways":296100,"metres":3434.2307188013256,"fights":168500,"rests":36900,"hands":7,"waits":18800,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"grain","who":"warrior","seed":2,"hour":16,"power":126,"done":true,"paid":true,"minutes":9.614166666666666,"toGiver":0.7383333333333333,"deaths":0,"wipes":0,"lost":0,"ways":251650,"metres":3366.237225992101,"fights":234050,"rests":70650,"hands":6,"waits":20050,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"grain","who":"warrior","seed":3,"hour":23,"power":126,"done":true,"paid":true,"minutes":8.134166666666665,"toGiver":0.7216666666666667,"deaths":0,"wipes":0,"lost":0,"ways":289650,"metres":3391.9231518449346,"fights":146400,"rests":31950,"hands":7,"waits":19650,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"grain","who":"warrior","seed":4,"hour":8,"power":126,"done":true,"paid":true,"minutes":8.539166666666667,"toGiver":0.6633333333333333,"deaths":0,"wipes":0,"lost":0,"ways":287900,"metres":3397.3908424405,"fights":174800,"rests":30850,"hands":6,"waits":18350,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+quest         who      wear  done    no death  deaths  lost  min          walk   fight  rest   metres  what went wrong
+mill_hands    warrior  100   4/4     1/4       1.0     0.0   4.3-6.5      2.2    2.3    0.7    1580    
+grain         warrior  126   4/4     4/4       0.0     0.0   8.1-9.6      4.7    3.0    0.7    3397    
