@@ -1,7 +1,29 @@
-first {"x":-189,"z":-876,"n":56,"near":["Wren","Old Harbin","Edda Kettle","Liss Thorne","Hollis Wray","Agnes Lidd","Dorcas Penn","Kit Farrow","Silas Sorrel","Petra Bell","Dorrit Ashcombe","Sander Tuck","Field Bench","Ysa Yarrow"]}
-debug has ready,player,target,inventory,cooldowns,gcdRemaining,cast,queued,zone,dungeon,serverNow,node,world,bar,talents,quests,vale,bank,interactId,siege,modifiers,headOnScreen,entities,camera,bodies,astray,frames,fps,frameMs,cardMs,size,cpu,stands,models,diary,drawCalls,triangles,pixelRatio,skyline,net,events,refusals,scene,dev,towns,war,civic,castAbility,setTarget,targetNearest,loot,interact,equip,respawn,look,setMove,fly,frozen,freezeOn,quality,still,resetNetStats,screenPos true ["connected","ping","jitter","tick","tickRate","reconError","corrections","correctionsPerSec","commands","pendingCommands","interpDelay","bufferDepth","bytesIn","bytesPerSec"]
-coast {"x":2300,"z":545,"n":2,"near":["Wren","Beech"]}
-gate {"x":2880,"z":572,"n":15,"near":["Wren","Black Crow","Mountain Pine","Black Crow","Black Crow","Mountain Ram","Mountain Wolf","Mountain Ram","Mountain Ram","Mountain Pine","Mountain Ram","Mountain Ram","Mountain Pine"]}
-walked {"x":2880,"z":572,"n":15,"near":["Wren","Black Crow","Mountain Pine","Black Crow","Black Crow","Mountain Wolf","Mountain Ram","Mountain Ram","Mountain Ram","Mountain Pine","Mountain Ram","Mountain Ram","Mountain Pine"]} {"connected":true,"ping":218.49999999998545,"jitter":251.53499999999912,"tick":1860,"tickRate":20,"reconError":{"last":0,"avg":1.6620652442544829e-7,"max":0.000006466567474285155},"corrections":0,"correctionsPerSec":0,"commands":57,"pendingCommands":0,"interpDelay":181.91235700000834,"bufferDepth":4,"bytesIn":483528,"bytesPerSec":6012.196341097566}
-vale {"x":3300,"z":760,"n":25,"near":["Wren","Brown Bear","Forest Deer","Forest Deer","Forest Deer","Forest Deer","Forest Deer","Forest Deer","Forest Deer","Forest Deer","Forest Deer","Forest Deer","Forest Deer","Brown Bear"]}
-errors 0 []
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ tests/integration/reach.test.ts (18 tests) 448233ms
+   ✓ where nobody climbs any more (18)
+     ✓ everything there is to do in hollowdown can be reached from its town on foot, and one gets back 23147ms
+     ✓ everything there is to do in sallowfen can be reached from its town on foot, and one gets back 12977ms
+     ✓ everything there is to do in elderwood can be reached from its town on foot, and one gets back 18229ms
+     ✓ everything there is to do in dawnreach can be reached from its town on foot, and one gets back 22112ms
+     ✓ everything there is to do in cinderlands can be reached from its town on foot, and one gets back 26453ms
+     ✓ everything there is to do in wyrmspine can be reached from its town on foot, and one gets back 17566ms
+     ✓ everything there is to do in stormcrown can be reached from its town on foot, and one gets back 24325ms
+     ✓ everything there is to do in riven can be reached from its town on foot, and one gets back 18816ms
+     ✓ everything there is to do in skerrow can be reached from its town on foot, and one gets back 19003ms
+     ✓ everything there is to do in highmarch can be reached from its town on foot, and one gets back 33593ms
+     ✓ everything there is to do in amberveldt can be reached from its town on foot, and one gets back 33632ms
+     ✓ everything there is to do in jadewater can be reached from its town on foot, and one gets back 30807ms
+     ✓ everything there is to do in sunscar can be reached from its town on foot, and one gets back 23498ms
+     ✓ everything there is to do in frostmere can be reached from its town on foot, and one gets back 22491ms
+     ✓ everything there is to do in gloamwood can be reached from its town on foot, and one gets back 13338ms
+     ✓ everything there is to do in palewaste can be reached from its town on foot, and one gets back 19474ms
+     ✓ nobody stands or walks his round where feet do not get to, on land that was made for it 30344ms
+     ✓ the arrow on the map knows a good way to every place from the settlements round it 58423ms
+
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+   Start at  20:12:36
+   Duration  453.01s (tests 99%, transform 1%)
+
