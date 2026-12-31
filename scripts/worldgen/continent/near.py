@@ -45,8 +45,9 @@ def cut(zone):
     L.erode(N, N, h, np.ascontiguousarray(sea.astype(np.uint8)), np.ones((N, N), np.float32), f(up * 8), f(np.exp(.5 * W(11, 530)) * (1 + 3 * vale) * .03), CELL, 1., 46, .45, .03, .6, soft.ctypes.data)
     h = np.where(sea, 0, h).astype(np.float32)
     os.makedirs(os.path.join(HERE, 'near'), exist_ok=True)
-    small = lambda a: np.round(a * 5).clip(-32000, 32000).astype(np.int16)
-    np.savez_compressed(os.path.join(HERE, 'near', zone + '.npz'), h=small(h), land=small(land * SC), d_in=small(inside), wall=small(wall), coast=np.round(255 * np.clip(coast / np.maximum(mine + others, .03), 0, 1)).astype(np.uint8), at=at, X0=g[0], CELL=CELL)
+    # Heights to half a metre; what is smooth, every twenty metres (nearzone.zone makes them whole again).
+    small = lambda a, s=1: np.round(a[::2, ::2] / s).clip(-32000, 32000).astype(np.int16)
+    np.savez_compressed(os.path.join(HERE, 'near', zone + '.npz'), h=np.round(h * 2).astype(np.int16), land=small(land * SC), d_in=small(inside), wall=small(wall), coast=np.round(255 * np.clip(coast / np.maximum(mine + others, .03), 0, 1)).astype(np.uint8)[::2, ::2], at=at, X0=g[0], CELL=CELL)
     q = h[m0 & ~sea]
     low = np.argsort(np.where(edge & (nd.maximum_filter(sea, 60) == 0), h, 1e9).ravel())[:1]
     print(zone, 'km2', round(q.size * CELL ** 2 / 1e6, 1), 'heights', [int(np.percentile(q, p)) for p in (5, 25, 50, 75, 95, 100)], 'lowest of its border', [(int(g[i % N]), int(g[i // N]), int(h.ravel()[i])) for i in low])

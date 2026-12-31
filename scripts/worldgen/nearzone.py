@@ -59,7 +59,7 @@ def pool(Z, X, Y):
 
 def shape(Z, T):
     """Mountains outside, the drawing inside, as frontground.terrain does it for the coast."""
-    q = lambda k: T[k].astype(np.float32) / 5
+    q = lambda k: T[k].astype(np.float32)
     raw, land10, in10, wall10 = q('h'), q('land'), q('d_in'), q('wall')
     # Bays the sea has bitten out of the coast.
     X10, Y10 = [a.astype(np.float32) for a in np.meshgrid(G10, G10)]; X10, Y10 = warp(X10, Y10, SEED + 950, 46, 260, 3)
@@ -96,7 +96,7 @@ def flats(h, Z, inland):
     U, V = warp(xs, zs, SEED + 940, 40, 160, 3)
     from native import fbm
     run = np.abs(fbm(U, V, SEED + 941, 420, 4)); bars = fbm(U, V, SEED + 942, 90, 3)
-    sand = 0.34 + 0.42 * bars - 1.7 * smooth(0.10, 0.0, run)
+    sand = 0.17 + 0.44 * bars - 1.7 * smooth(0.10, 0.0, run)
     k = smooth(30, -120, d) * smooth(26, 4, inland)
     return (h + (np.maximum(h, sand) - h) * k).astype(np.float32)
 
@@ -119,7 +119,7 @@ def streams(Z, fine, sea10, h):
     sink = sea10 | lake10
     acc, rec = zoneform.runoff(H10, sink, Z.SPRINGS, -4250.0, 10.0)
     T, A, R, S_ = Z.T, acc.ravel(), rec.ravel(), sink.ravel()
-    ok = ((T['d_in'] / 5 > 60) & (T['wall'] / 5 > getattr(Z, 'NEAR_WALL', 150))) & ~sink
+    ok = ((T['d_in'] > 60) & (T['wall'] > getattr(Z, 'NEAR_WALL', 150))) & ~sink
     ups, big = {}, np.flatnonzero(((acc > 700) & ok).ravel())
     for i in big:
         ups.setdefault(int(R[i]), []).append(int(i))
@@ -308,6 +308,8 @@ def make(Z):
 def zone(name):
     Z = importlib.import_module(f'nearby.{name}')
     Z.T = {k: v for k, v in np.load(os.path.join(HERE, 'continent', 'near', name + '.npz')).items()}
+    whole = lambda a: cv2.remap(f32(a), f32(np.meshgrid(np.arange(851) / 2, np.arange(851) / 2)[0]), f32(np.meshgrid(np.arange(851) / 2, np.arange(851) / 2)[1]), cv2.INTER_LINEAR)
+    Z.T = dict(at=Z.T['at'], h=Z.T['h'] / 2.0, **{k: whole(Z.T[k]) for k in ('land', 'd_in', 'wall', 'coast')})
     Z.CROSS = []
     return Z
 
