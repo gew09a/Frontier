@@ -1,21 +1,18 @@
-heaps of strand_iron -514,-884 (312 m): 9; 78,-804 (289 m): 9; -1,-985 (228 m): 9
-heaps of red_flax -188,-1024 (147 m): 7; -371,-868 (169 m): 8; -208,-720 (158 m): 7
-f_strand strand_iron 34 of 30
-f_shoulder bellows_iron 61 of 61
-f_shoulder gate_iron 61 of 61
-f_shoulder seat_iron 10 of 10
-f_strand wreck_oak 30 of 30
-f_underbough bough_wood 71 of 71
-f_shoulder gale_pine 61 of 61
-f_shoulder oath_ash 10 of 10
-f_longgrass red_flax 110 of 110
-f_underbough bark_cotton 71 of 71
-f_shoulder lantern_silk 61 of 61
-f_shoulder banner_thread 10 of 10
-f_strand red_flax 26 of 15
-f_fen red_flax 15 of 15
-f_fen wreck_oak 15 of 15
-f_longgrass strand_iron 55 of 55
-f_longgrass wreck_oak 55 of 55
-f_underbough bellows_iron 35 of 35
-97386 free spots
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontHalls.test.ts (19 tests) 11600ms
+   ✓ what they are inside (6)
+     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 2954ms
+   ✓ a shrine (1)
+     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 854ms
+   ✓ one of them in the land (6)
+     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 471ms
+     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 420ms
+     ✓ and whoever stands in the camp then sees them get up and go, one after the other 607ms
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  14:29:10
+   Duration  11.77s (tests 99%, transform 1%)
+
