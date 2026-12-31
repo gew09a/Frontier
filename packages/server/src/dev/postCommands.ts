@@ -8,7 +8,7 @@ import { act } from '../world/frontline/war/run.ts';
 import { warIn } from '../world/frontline/war/state.ts';
 
 /** `/post …`: about the nearest outpost of the front that moves, without the fight for it. The caller has checked that dev commands are enabled. */
-const STAGE = ['nothing built', 'a campfire', 'a camp with a barricade', 'earthworks', 'a fort'] as const, FROM_M = 62;
+const STAGE = ['nothing built', 'a campfire', 'a camp with a barricade', 'earthworks', 'a fort'] as const, FROM_M = 40;
 type Answer = { ok: boolean; text: string };
 export function runPostCommand(world: World, p: PlayerEntity, cmd: Extract<FrontDevCommand, { k: 'post' }>): Answer {
   const zone = zoneOf(world, p), f = warIn(zone), no = (text: string): Answer => ({ ok: false, text });
