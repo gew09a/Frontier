@@ -1,14 +1,42 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-way.test.ts (3 tests) 12610ms
-   ✓ the way the arrow leads (3)
-     ✓ leads from the camp to everything a newcomer is sent for 5464ms
-     ✓ and from each heap to the next ones, from whichever side he comes 2324ms
-     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1164ms
+ ❯ packages/server/test/frontlinePlan.test.ts (5 tests | 1 failed) 1574ms
+   ❯ the first land (5)
+     ✓ has its nodes in their order, land after land, and none hangs on one road alone 2ms
+     × has ways of 700 to 2700 m, and never one that is steep, under water or broken off, bridges among them 134ms
+     ✓ builds on level ground, and nothing in anything else or in the road 16ms
+     ✓ keeps what stands for good off the roads, and there is something by every road 513ms
+     ✓ lets nobody out over the mountains, on whichever side 907ms
 
- Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  14:29:13
-   Duration  12.73s (tests 100%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/frontlinePlan.test.ts > the first land > has ways of 700 to 2700 m, and never one that is steep, under water or broken off, bridges among them
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "shore.11-shore.8 is under water at 2346.8 1135.2",
++ ]
+
+ ❯ packages/server/test/frontlinePlan.test.ts:37:17
+     35|       const wet = p.filter((q) => (land.water(...q)?.depth ?? 0) > 0.5…
+     36|     }
+     37|     expect(bad).toEqual([]);
+       |                 ^
+     38|   });
+     39|   it('builds on level ground, and nothing in anything else or in the r…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  14:29:23
+   Duration  11.87s (import 55%, transform 32%, tests 13%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontlinePlan.test.ts,title=packages/server/test/frontlinePlan.test.ts > the first land > has ways of 700 to 2700 m%2C and never one that is steep%2C under water or broken off%2C bridges among them,line=37,column=17::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "shore.11-shore.8 is under water at 2346.8 1135.2",%0A+ ]%0A%0A ❯ packages/server/test/frontlinePlan.test.ts:37:17%0A%0A
