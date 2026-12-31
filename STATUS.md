@@ -1,3 +1,7 @@
+# The Crossing: the dev panel (2026-12-31)
+- The window "Developer" has this world's own pages: gear by power, its places and front, its quests (docs/FRONTLINE.md, "Trying it out"). The rights are as they were: what moves the war is answered on a server for building the game and refused online, also to the owner.
+- Its main buttons could not be clicked in either world since the glass look: they jumped away when pressed. Mended.
+
 # The Crossing: our own line (2026-12-31)
 - **Our side of the front is barricaded all the way round our ground and manned at all times** (docs/FRONTLINE.md, "Our own line"; behind FRONT=1): banks, baskets of earth, wagons on their side, logs, platforms with archers, towers, gates on the roads, camps behind it, a reserve at the portal. Whoever falls is pulled back and helped up, or is missing.
 - It moves only behind the players: the new stretch is built first, then the old one is taken apart. Where nobody is left they break through.
