@@ -1,20 +1,86 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9: the map, the game clock and quests are as they were, and no time has passed
-kill -9: 9 nodes, day 2.195 (was 2.123, 3 s down), quest at 3/6, turned-in quest on cooldown for 295 s
-
-stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9 in the very moment a quest is turned in: player, quest and town always agree
-kill -9 while turning in a quest, 6 times: 3 stored completely, 3 not at all, 0 in between
-
- ✓ tests/integration/restart-world.test.ts (3 tests) 104673ms
-   ✓ restart: the living world (3)
-     ✓ kill -9: the map, the game clock and quests are as they were, and no time has passed 27619ms
-     ✓ kill -9 in the very moment a quest is turned in: player, quest and town always agree 62344ms
-     ✓ graceful: the map is stored to the last point of experience 14488ms
+ ✓ packages/server/test/realm.test.ts (52 tests) 244010ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 6150ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2934ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2504ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 16635ms
+     ✓ has something for the other two classes as well 1374ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12544ms
+     ✓ has something for the other two classes as well 1898ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10520ms
+     ✓ has something for the other two classes as well 1047ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10399ms
+     ✓ has something for the other two classes as well 1358ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 14373ms
+     ✓ has something for the other two classes as well 2023ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11807ms
+     ✓ has something for the other two classes as well 1563ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13423ms
+     ✓ has something for the other two classes as well 2232ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 19747ms
+     ✓ has something for the other two classes as well 1404ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10391ms
+     ✓ has something for the other two classes as well 1286ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13886ms
+     ✓ has something for the other two classes as well 1470ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9584ms
+     ✓ has something for the other two classes as well 1404ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9206ms
+     ✓ has something for the other two classes as well 1245ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13534ms
+     ✓ has something for the other two classes as well 1281ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9131ms
+     ✓ has something for the other two classes as well 1161ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6864ms
+     ✓ has something for the other two classes as well 913ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9667ms
+     ✓ has something for the other two classes as well 1505ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 2665ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 674ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 655ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 675ms
+   ✓ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1160ms
+     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1994ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1377ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 2093ms
+     ✓ a wave has somebody for each of those who are there 730ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 1644ms
+   ✓ the log (4)
+     ✓ has room for so many and no more 658ms
+     ✓ always has room for the next page of the thread, and for nothing beside it 556ms
+     ✓ gives nobody the quest of another class 579ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 546ms
+     ✓ a stable takes one to every stone one has touched, its own included 677ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 647ms
 
  Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  18:57:27
-   Duration  112.29s (tests 93%, transform 6%, import 1%)
+      Tests  52 passed (52)
+   Start at  18:56:37
+   Duration  249.98s (tests 98%, transform 2%)
 
