@@ -1,25 +1,44 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontCache.test.ts (2 tests | 1 failed) 15844ms
-   ❯ an ancient cache (2)
-     × has a way up in every land that has one, stone by stone, and no stone can be left out 4578ms
-     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 1844ms
+ ❯ packages/server/test/frontStreets.test.ts (12 tests | 1 failed) 15403ms
+   ✓ what stands in the streets (4)
+     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 829ms
+     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 504ms
+     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 3917ms
+     ✓ is gone when the place is ours, but for what the fight has left 152ms
+   ✓ the way through by rules alone (7)
+     ✓ goes from stage to stage: whoever is left runs to the next, and they come once for what they have lost 101ms
+     ✓ what is ours stays ours for twenty minutes without anybody, and as long as somebody is about 222ms
+     ✓ half a stage that nobody can get at does not keep everybody waiting for ever 26ms
+     ✓ nothing of it is lost at night: with nobody of ours on at all the time stands still, and nobody hangs the ward again 157ms
+     ✓ whoever leaves a camp standing before the walls has its men at his back 18ms
+     ✓ there are as many of them whoever comes, and a stage does not break as long as its officer stands 16ms
+     ✓ comes back from paper as it was 10ms
+   ❯ the way through while somebody is there (1)
+     × they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 1375ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/frontCache.test.ts > an ancient cache > has a way up in every land that has one, stone by stone, and no stone can be left out
-AssertionError: w_cache_teeth front_drum 328.0,-384.0 r0.8 top 0.5 | front_drum 327.8,-388.0 r1.7 top 2.3 | front_drum 322.1,-391.1 r3.0 top 3.9 | front_drum 314.6,-386.5 r3.8 top 5.0 | front_drum 315.0,-375.0 r5.4 top 7.2: expected -Infinity to be close to 12.94796085357666, received difference is Infinity, but expected 0.5
- ❯ packages/server/test/frontCache.test.ts:26:183
+ FAIL  packages/server/test/frontStreets.test.ts > the way through while somebody is there > they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/server/test/frontStreets.test.ts:139:119
 
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 
  Test Files  1 failed (1)
-      Tests  1 failed | 1 passed (2)
-   Start at  13:59:07
-   Duration  16.07s (tests 99%, transform 1%)
+      Tests  1 failed | 11 passed (12)
+   Start at  13:59:10
+   Duration  15.72s (tests 99%, transform 1%)
 
 
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontCache.test.ts,title=packages/server/test/frontCache.test.ts > an ancient cache > has a way up in every land that has one%2C stone by stone%2C and no stone can be left out,line=26,column=183::AssertionError: w_cache_teeth front_drum 328.0,-384.0 r0.8 top 0.5 | front_drum 327.8,-388.0 r1.7 top 2.3 | front_drum 322.1,-391.1 r3.0 top 3.9 | front_drum 314.6,-386.5 r3.8 top 5.0 | front_drum 315.0,-375.0 r5.4 top 7.2: expected -Infinity to be close to 12.94796085357666, received difference is Infinity, but expected 0.5%0A ❯ packages/server/test/frontCache.test.ts:26:183%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontStreets.test.ts,title=packages/server/test/frontStreets.test.ts > the way through while somebody is there > they stand in what is there%2C run when it breaks%2C come back for it once%2C and with the last three the land falls,line=139,column=119::AssertionError: expected false to be true // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- true%0A+ false%0A%0A ❯ packages/server/test/frontStreets.test.ts:139:119%0A%0A
