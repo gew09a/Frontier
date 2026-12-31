@@ -1,5 +1,6 @@
 import { between, roll } from '../dice.ts';
 import { MASTER } from '../master/limits.ts';
+import { openToThem } from '../outposts/war.ts';
 import { linksOf } from '../paths.ts';
 import { PLACE_SIZE } from '../size.ts';
 import { isOurs, isWon, type ConvoyWar, type War } from '../state.ts';
@@ -16,6 +17,9 @@ export const restOf = (w: War, land: LandDef): number => Math.max(WAR.press.leas
 /** How large a party is that sets out from there. */
 export const partyOf = (plan: FrontPlan, from: NodeId): number => (PLACE_SIZE[kindAt(plan, from)].people <= 5 ? WAR.press.five : WAR.press.ten);
 
+/** With the front: no more than those who are on could hope to stop. An attack made for ten does not come at four people at five in the morning. */
+export const partyFor = (men: number, online: number): number => Math.max(Math.min(men, WAR.press.few), Math.min(men, Math.round(online * WAR.press.each)));
+
 /** Once a minute for every land there is war in. */
 export function attack(s: Step, l: LandDef): void {
   const { w, plan, now } = s, q = w.lands[l.id]!, mine = (id: NodeId): boolean => landOf(id) === l.id; if (w.online === 0 || q.mode !== 'war' || q.wonAt !== null || now < q.restUntil || now - w.onlineSince < WAR.press.welcome) return;
@@ -24,9 +28,9 @@ export function attack(s: Step, l: LandDef): void {
   const from = (to: NodeId): NodeId | undefined => linksOf(plan, to).filter((k) => w.nodes[k.to].phase === 'enemy' && !isWon(w, landOf(k.to)) && menAt(w, k.to) > wholeAt(plan, k.to) * 0.3 && !isBesieged(w.nodes[k.to], now) && !isCut(plan, w, k.way)).sort((a, b) => menAt(w, b.to) - menAt(w, a.to))[0]?.to;
   const aims = (w.will?.aims ?? []).filter((o) => o.until > now), list: { weight: number; go: () => ConvoyWar | null }[] = [];
   for (const n of l.nodes) {
-    const o = w.nodes[n.id]; if (n.ring === 0 || o.phase !== 'front' || now - o.ownSince < WAR.press.grace) continue;
+    const o = w.nodes[n.id]; if (n.ring === 0 || o.phase !== 'front' || now - o.ownSince < WAR.press.grace || (w.front && !openToThem(plan, w, n.id))) continue;
     // Whoever holds a picket on the road there has to be thrown off it first: they go for him, and not past him.
-    const by = from(n.id); if (!by) continue; const men = partyOf(plan, by);
+    const by = from(n.id); if (!by) continue; const men = w.front ? partyFor(partyOf(plan, by), w.online) : partyOf(plan, by);
     // They know where people are hungry. Whoever has set his mind on something looks at that first, and at the rest with half an eye.
     list.push({ weight: (1 + Math.max(0, 1 - lastsAt(plan, o, n.id))) * (aims.length ? (aims.some((a) => a.at === n.id) ? MASTER.aimed : MASTER.elsewhere) : 1), go: () => { launch(s, by, n.id, men); return s.w.convoys.at(-1)!; } });
   }

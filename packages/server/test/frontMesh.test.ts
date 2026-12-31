@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installLand } from '@frontier/shared';
-import { FRONT_PLAN as plan, MESH, POST, backed, backingOf, beginOutposts, copyOutposts, gatesOf, grownBy, homeOf, isKey, layOf, neighbours, newWar, outpostDeed, outpostNet, ranksOf, siegeStep, siteNo, slowAt, tendOutposts, type NodeId, type OutpostId, type OutpostNews, type OutpostsAround, type OutpostsWar, type OutpostWar, type Places } from '@frontier/shared/frontline';
+import { FRONT_PLAN as plan, MESH, POST, backed, backingOf, beginOutposts, copyOutposts, deed, gatesOf, grownBy, homeOf, isKey, layOf, neighbours, newWar, openFront, openToThem, outpostDeed, outpostNet, partyFor, ranksOf, siegeStep, siteNo, slowAt, tendOutposts, type NodeId, type OutpostId, type OutpostNews, type OutpostsAround, type OutpostsWar, type OutpostWar, type Places, type War } from '@frontier/shared/frontline';
 import { readLand } from '../src/world/land.ts';
 
 /** Small nodes hang on camps, camps on towns, towns on each other and on the roads out of the zone; and what happens when one of these ties is cut (shared outposts/mesh/). */
@@ -80,4 +80,16 @@ describe('the empire', () => {
   it('gets slowly harder with the days on which somebody plays, up to a ceiling, and stands still while nobody does', () => {
     const day = 24 * 60 * MIN, row = [0, 1, 4, 10, 30, 90].map((d) => grownBy({ age: d * day })); for (const k of ['fresh', 'camp', 'patrols', 'tier'] as const) { const v = row.map((q) => q[k]); expect(v).toEqual([...v].sort((a, b) => a - b)); } expect(row.at(-1)!.camp).toBe(MESH.empire.camp.at(-1)); const f = field(); f.pass(3, 0); expect(f.o.age ?? 0).toBe(0); f.pass(3, 2); expect(f.o.age).toBeGreaterThan(MIN); expect(ranksOf).toBeTypeOf('function'); expect(POST.watch).toBe(2);
   });
+});
+
+describe('a place of ours behind our line', () => {
+  /** The war itself with the front in it: Greenfield is ours, and the ring round it, as far as `gap` says. */
+  const war60 = (gap: boolean): War => {
+    let w = newWar(plan, 0, 3); w = { ...w, front: openFront(plan, w, null) }; w = deed(plan, w, { t: 'phase', node: TOWN, to: 'front' }).war; const n = net(), d = plan.nodes.find((q) => q.id === TOWN)!, home = homeOf(plan);
+    // All between the portal and the town, and 700 m round it.
+    n.sites.forEach((s) => { if (s.post && (Math.hypot(s.x - d.x, s.z - d.z) < 700 || Math.hypot(s.x - home.x, s.z - home.z) < 700)) Object.assign(w.front!.posts[s.post.id]!, { by: 'ours', men: 8, built: 3 }); });
+    if (gap) n.sites.forEach((s) => { if (s.post && Math.hypot(s.x - d.x, s.z - d.z) < 760 && Math.hypot(s.x - home.x, s.z - home.z) > Math.hypot(d.x - home.x, d.z - home.z)) Object.assign(w.front!.posts[s.post.id]!, { by: 'theirs', men: 4, built: 1 }); }); return w;
+  };
+  it('is out of their reach as long as the ring round it is ours, and open to them where it is not', () => { expect(openToThem(plan, war60(false), TOWN)).toBe(false); expect(openToThem(plan, war60(true), TOWN)).toBe(true); });
+  it('is never attacked by more than those who are on could hope to stop', () => { expect(partyFor(15, 60)).toBe(15); expect(partyFor(15, 4)).toBeLessThanOrEqual(6); expect(partyFor(8, 1)).toBeLessThanOrEqual(5); });
 });

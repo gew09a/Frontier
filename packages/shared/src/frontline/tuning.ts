@@ -81,7 +81,7 @@ export const WAR = {
   // ── What comes back ───────────────────────────────────────────────────────────
   /** They want back what they have lost. Each attack is made for a group, five where a small place sends it, ten where a large one does: so many march up, and as many again and a few more come after them, in so many lots. One after the other, and only while somebody is on. */
   press: {
-    five: 8, ten: 15, lots: 3, grows: 1.15, /** Before a picket of ours: for one to three. */ picket: 7,
+    five: 8, ten: 15, lots: 3, grows: 1.15, /** With the front (outposts/): so many for each of us who is on, and never fewer than `few`. */ each: 1.5, few: 5, /** Before a picket of ours: for one to three. */ picket: 7,
     /** So long between two of them in a land, and so much less for every place we have there; never less than `least`. */ rest: 50 * MIN, sooner: 2 * MIN, least: 26 * MIN, /** At most so many at once, and one more from so many places of ours on. */ atOnce: 1, more: 8,
     /** What has just become ours is left alone for so long. */ grace: 45 * MIN, /** A picket of ours is as good an aim as so much of a place. */ pickets: 0.5,
     /** Whoever comes back finds nobody at the gates yet; those who are on their way wait so far off. */ welcome: 10 * MIN, waitM: 120,

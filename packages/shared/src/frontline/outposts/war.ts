@@ -67,6 +67,13 @@ const sits = (o: OutpostsWar, p: RoadPost, side: 'ours' | 'theirs'): boolean => 
 /** Theirs beside it: no wagon of ours gets through. Ours beside it: no column of theirs. */
 export const roadHeldBy = (plan: FrontPlan, o: OutpostsWar, way: number, side: 'ours' | 'theirs'): boolean => postsOnRoads(plan)[way]!.some((p) => sits(o, p, side));
 
+/** They can come at a place of ours: their ground touches it, or open ground nobody of ours holds leads there. Whoever has closed the ring round it has it behind his line, and no siege passes that. */
+export function openToThem(plan: FrontPlan, w: War, id: NodeId): boolean {
+  const f = frontIn(plan, w); if (!f) return true; const net = netOf(plan), l = layNow(f), first = net.sites.findIndex((q) => q.id === id), seen = new Set([first]); if (first < 0) return true;
+  for (const i of seen) for (const j of net.near[i]!) { if (seen.has(j) || l.side[j] === 'ours') continue; if (l.side[j] === 'theirs' && l.fed[j]) return true; seen.add(j); }
+  return false;
+}
+
 // ── Whose ground, and who is cut off ────────────────────────────────────────────
 const frontIn = (plan: FrontPlan, w: object): Front | null => { const o = (w as Partial<War>).front; return o ? { plan, o, p: placesOf(plan, w as War) } : null; };
 export const frontOf = (plan: FrontPlan, w: War): Front | null => frontIn(plan, w);

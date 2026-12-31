@@ -25,7 +25,7 @@ export { barricadeOf, type Barricade } from './barricade.ts';
 export { etaMs, leftOf as metresLeft, legOf, paceOf } from './men.ts';
 export { beginOutposts, outpostDeed, outpostsFrom, tendOutposts, type OutpostDeed, type OutpostNews, type OutpostsAround } from './step.ts';
 export { siteName } from './names.ts';
-export { frontOf, openFront, placesOf, postsOnRoads, postsRound, roadHeldBy, postTier, type RoadPost } from './war.ts';
+export { frontOf, openFront, openToThem, placesOf, postsOnRoads, postsRound, roadHeldBy, postTier, type RoadPost } from './war.ts';
 export { YARD_R, standsAt, thingsAt, viewKeyOf, yardOf, type Post as YardPost, type Yard, type YardItem, type YardView } from './yard.ts';
 export { bandKey, placeOnWay, metresAlong, outpostLook, squareOf, takeNet, wayOfBand, whereBand, wireBands, wireNet, wireOurs, wireOutposts, wireShut, type WireOurs, type OutpostServerMsg, type WireShut, type WireBand, type WireNet, type WireOutpost } from './wire.ts';
 export { hasNet } from './net.ts';
