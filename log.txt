@@ -1,55 +1,82 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/war.test.ts > what comes of it > costs next to nothing with nobody near
-war: 0.0050 ms a tick, 167 columns
+ ✓ packages/server/test/finds.test.ts (93 tests) 287118ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 4312ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1807ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1172ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 723ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2225ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1707ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2765ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 809ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3468ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1952ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3482ms
+     ✓ give at least nine tenths of the country a reason within 100 m 502ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1836ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 4238ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1429ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 6426ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 5269ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2347ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1271ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2621ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1091ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1388ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1063ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 6714ms
+     ✓ give at least nine tenths of the country a reason within 100 m 630ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 730ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2853ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1138ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2941ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 881ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2084ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 536ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 4920ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1172ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 1578ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 7283ms
+     ✓ finds and settles everything there is in hollowdown 17731ms
+     ✓ finds and settles everything there is in sallowfen 6165ms
+     ✓ finds and settles everything there is in elderwood 10112ms
+     ✓ finds and settles everything there is in skerrow 7288ms
+     ✓ finds and settles everything there is in dawnreach 18610ms
+     ✓ finds and settles everything there is in highmarch 14726ms
+     ✓ finds and settles everything there is in amberveldt 17025ms
+     ✓ finds and settles everything there is in jadewater 30128ms
+     ✓ finds and settles everything there is in sunscar 13959ms
+     ✓ finds and settles everything there is in frostmere 11326ms
+     ✓ finds and settles everything there is in gloamwood 7288ms
+     ✓ finds and settles everything there is in palewaste 7595ms
+     ✓ finds and settles everything there is in cinderlands 11509ms
+     ✓ finds and settles everything there is in stormcrown 7180ms
+     ✓ finds and settles everything there is in wyrmspine 4813ms
+     ✓ finds and settles everything there is in riven 9439ms
+     ✓ is told by whoever knew the name on a stone, once 1163ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1567ms
 
- ✓ packages/server/test/war.test.ts (13 tests) 13121ms
-   ✓ a hold (2)
-     ✓ stands there with soldiers in it, and falls when its captain and its fire do 2464ms
-   ✓ the Host (6)
-     ✓ comes back, and nobody has to be there for it 920ms
-     ✓ is seen marching, storms the place, and loses if somebody stands in the way 971ms
-     ✓ has patrols and wagons on its roads, only as long as both ends are its own 1791ms
-     ✓ a patrol is at most one level above the place it walks past, whoever has sent it 1596ms
-     ✓ nor does anybody on the road bring the strength of his own country over the border 797ms
-     ✓ starves where its supply is cut, and recovers where it is not 328ms
-   ✓ what comes of it (5)
-     ✓ no settlement begins at a founding site before the camp there is gone; then it takes the place over 1333ms
-     ✓ makes the goods of a country cheaper, one gate after the other 321ms
-     ✓ does not kill whoever comes back into the middle of it before they can see anything 577ms
-     ✓ is the same world after a restart, down to who is on the road 682ms
-     ✓ costs next to nothing with nobody near 557ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46395ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 551ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9620ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 943ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35140ms
- ✓ packages/server/test/frontLine.test.ts (9 tests) 1170ms
-   ✓ the line (5)
-     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 779ms
- ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 1535ms
-   ✓ the first land (5)
-     ✓ keeps what stands for good off the roads, and there is something by every road 515ms
-     ✓ lets nobody out over the mountains, on whichever side 859ms
- ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 6016ms
-   ✓ what stands at a node (7)
-     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1635ms
-     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 4241ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 680ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 9417ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 1402ms
-     ✓ keep out of towns and off waystones, and out of deep water 7510ms
- ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 1731ms
-   ✓ the second world (4)
-     ✓ clears the ground the portal stands on, the same for whoever asks 838ms
-
- Test Files  8 passed (8)
-      Tests  52 passed (52)
-   Start at  16:14:26
-   Duration  99.09s (tests 81%, import 12%, transform 6%)
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  16:11:14
+   Duration  295.88s (tests 97%, transform 2%)
 
