@@ -74,6 +74,22 @@ All of them lie in one map, `shared/assets/frontline/land.*`, made by `frontline
 - After every change, in this order: `python3 frontline_feet.py`, `python3 frontline_round.py`, `WORLD=frontline npx tsx scripts/frontline/lay-materials.ts` and `cave-check.ts`, `packages/server/test/frontlinePlan.test.ts` and `frontline-layouts.test.ts`.
 - What stands for good is `landmarks.ts`, `wayside.ts` and `giants.ts` in `shared/src/frontline`; the mountain in the air is `client/src/render/frontline/aloft.ts` and has no walls, because nobody gets there.
 
+## How a zone of the second world gets its shape
+The continent (`continent/`, docs/CONTINENT.md) gives a zone its coast, its border of mountains and a gentle swell. Its own shape is drawn, in a file of data: `saltshape.py` for the Saltmouth Coast. The tools are in `zoneform.py` and know no zone.
+
+| | |
+|---|---|
+| 1. Cut out | `continent/salt.py` writes `salt.npz`: 8.5 km at 10 m, heights, metres to the border (`wall`, `d_in`), sea. A further zone needs a file like it |
+| 2. Shape | `zoneform.of_zone`: `LOW` (heights of the low country) with `ROLL` and `HUMPS`; `TABLES` (high country with an edge); `RIDGES`; `TERRACES`; `CUTS` (valleys, gorges, ways up); then `WEAR`, rain for some rounds; the `CUTS` once more; `PATHS`. Kept in the cache until drawing or tools change |
+| 3. Water | runs off that shape by itself (`streams` in `saltmouth.py`); `SPRINGS` start a brook, `FALLS` say where one goes over an edge at once |
+| 4. Places, roads | `saltmouth.py`: `ABOUT`, `LINKS`, `THROUGH` (which way up a road takes), `BRIDGES` from rim to rim |
+| 5. Growth | `WOODS`, `OPEN`, `FENS`, `HEATHS` (`frontground.py`); faces, rims and tops stay open; `views.ts` keeps lines of sight free of trees |
+
+- **An edge holds only if somebody has looked.** `rim` gives each stretch the share of its height that is crag: 0.7 and more is a wall, under 0.5 it is grass and everybody walks up. `least` is the height it has at least, however low the high country rolls there. `forms.crisp` gives walls gaps so that a land is no maze; `closed(..., tall)` keeps it off faces over about 25 m.
+- **A narrow is one only if the ground beside it is shut.** `python3 frontline_feet.py`, then `python3 frontline_narrows.py`: every stretch of road or path under 26 m wide, and how long the way round is when it is barred from wall to wall. A few metres more means it is none.
+- **What counts as shut:** on ground steeper than 0.84 nobody gets higher, whichever way he goes (`movement.ts`). A test that only compares neighbouring heights lets people climb a cliff aslant.
+- **Not general yet:** `frontline.py`, `frontroads.py`, `frontout.py` and `frontground.py` import `saltmouth` and `saltshape` by name. A second zone needs that made a choice; `zoneform.py` needs nothing.
+
 ## Moving something
 - Coast, crests, valleys, lakes, volcanoes, lagoons, delta arms, river names: `sketch.py`, in metres. Needs `grow`.
 - A country's own landforms: its paragraph in `shape.py`. Needs `shape`.
