@@ -6,19 +6,24 @@ Models of the art team in the place of ours, behind a switch: `?land=new` in the
 
 ## Who plays whom
 
-One row for each kind in `packages/client/src/render/env/kit/grown/table.ts`. No row: ours stays.
+One row for each kind in `packages/client/src/render/env/kit/grown/table.ts`: its models, from which to which size, colours. No row: ours stays. Of several models one is taken that fits the size of the tree, and among those the seed decides, so the same tree always looks the same.
 
-| Kind | Model | What is done to it |
+| Kind | Models | What is done to them |
 |---|---|---|
-| `mossoak`, `oak` | oak_grown_a | From 13.4 to 20 m only: a tree is stretched by a fifth at most. Whatever is higher stays ours, so no wood gets lower. On the coast that is half of all oaks. The trunk grows broader up to the first boughs |
-| `stump` | oak_grown_a_stump | As broad as ours and made as high as ours looks (up to 1.1 m), with more bark, not with longer bark |
-| `boulder` | boulder_a | Larger or smaller as a whole, all sizes |
-| `hazel`, `thicket` | hawthorn_a | The same |
-| `tallgrass` (what covers the ground) | grass_tuft_a | In the colours of the country. The lawn under it stays ours |
+| `mossoak`, `oak` | four grown oaks and an old one | Exactly as high as ours. A tree is stretched by a fifth at most and made smaller by a third at most; what is beyond that stays ours. The trunk is made as broad as our collider, by less and less up to the crown |
+| `beech`, `spruce`, `birch` | three each | The same. Spruce, fir and larch lose the branches below eight or nine metres (`bare`): ours have none there, and a wood one sees through must not become a wall |
+| `larch`, `fir`, `fieldelm`, `poplar`, `seapine` | one each | The same |
+| `willow`, `snag`, `hawthorn`, `appletree` | two each | The same |
+| `stump` | four oak stumps | As broad as ours, and as high as ours looks (up to 1.1 m), with more bark, not with longer bark |
+| `boulder` | five, by size | Larger or smaller as a whole |
+| `hazel`; `thicket`; `heatherbush` | hawthorn bushes; brambles and hawthorn; heather | The same |
+| what covers the ground: `tallgrass`, `fern`, `reeds` | grass tuft, fern, reeds | In the colours of the country. The lawn under it stays ours |
 
-**A new kind** needs its model in the delivery, `npm run art`, and a row: which model, its height, from which to which size, how broad its trunk is, its colours. `high` is written down because the helper who plants the far pictures has not seen the model.
+**A new kind or shape** needs its model in the delivery, `npm run art`, and a line in the row. The size by which it is chosen (`is`) is written down because the helper who plants the far pictures has not seen the model; how high it really is and how broad its trunk the packer measures or reads.
 
-**Colours** are ours to choose: leaves or stone, a second one (moss, berries), bark. Each row has two or three looks. The colours they come in are a third as bright as our meadow.
+**Colours** are as delivered unless the row says otherwise (`main`, `berries`, `moss`, `bark`). Every shape of a common tree comes in two or three, because no tree of ours has the colour of its neighbour.
+
+**Delivered and not placed anywhere:** young trees and saplings with their logs (nobody of ours is that small), fallen logs (ours are short and thick, theirs long and thin), small stones, slabs, sea stacks, cliff pieces, flowers, wheat, tall grass (its ears are painted yellow and take no colour), mushrooms, iron veins, the Empire's things, and the ground textures.
 
 ## How it works
 
@@ -31,3 +36,39 @@ One row for each kind in `packages/client/src/render/env/kit/grown/table.ts`. No
 ## What it costs
 
 SOON
+
+## The Empire's things
+
+Banners, tents, walls, gates, towers, altar, drum, cages, braziers (`world/empire` of the delivery, 16 models on one sheet) play 25 of our kinds in The Crossing, behind the same switch. The old world keeps its own.
+
+- **Who plays what:** one row for each kind in `client/src/render/frontline/artKit.ts`, one entry for each of its looks: which models, how large, where, in which colours, what is left out, what burns. No row: ours stays. Where something stands and what one bumps into is the server's; the model is made to fit our collider.
+- **Four colours on one sheet** (hide, cloth, bone, wood; iron and stone keep theirs): every triangle lies in one area of the mask, so the packer writes the colour's number into its corners (`scripts/art/areas.ts`) and `castThing` (`kit/grown/thing.ts`) paints them.
+- **Fire is ours.** Their bowls are empty; `fires` puts a flame, a light and, on towers, the smoke there.
+- **Lots stay:** they are cast into the same batches as ours (`reignPack.ts`), three shapes each. Not one draw call more.
+- **States:** a burnt banner is theirs without its cloth, charred, with a rag; the altar turns to rubble; cold pyre and cold temple are ours.
+- **Gates** are moved apart in the middle (`spread`) and stand in the ground up to their first step, for the stones their tusks stand in are nearer to each other than the feet of our collider.
+
+**For camps that grow and are taken apart again** (steps as in `shared/src/frontline/outposts`), metres along the front:
+
+| Step | Theirs, by the art team | Still ours |
+|---|---|---|
+| fire | `vhar_post` | `campfire`, `log_pile`, `sack_heap` |
+| camp | `war_tent`, `vhar_banner`, `vhar_torch`, `field_barricade` 5.4 | `pelt_rack` |
+| works | `field_half_palisade` 5.0 (one shoots over it), `field_lookout`, `vhar_mask` | `field_stakes`, `field_stumps`, `bone_pile` |
+| fort | `field_palisade` 5.0, `field_gate` 8.4 (5 clear), `host_tower`, `vhar_cages`, `vhar_spikes` 5.0 | `vhar_mast`, `weapon_rack` |
+
+Lengths of `field_palisade`, `field_half_palisade` and `vhar_spikes` join end to end at exactly 5.0, outside is +z. Nothing is made for "half put up": a `field_half_palisade` says it for a wall, a tent is there or not. **Missing for our side:** everything (tent, banner, barricade, palisade, gate, watchtower, wagon); the art team knows. **Missing for theirs:** cloth to hang down a wall (cut out of their banner for now), tusks, streamers, shackles, pyre, temple, houses, stakes in earth, what is left after a fire.
+
+Triangles for one, near / between / far, mean of its looks (ours: near / far):
+
+| | theirs | ours |
+|---|---|---|
+| `war_tent` (266 on the coast) | 2264 / 730 / 308 | 722 / 72 |
+| `field_palisade` (225) | 1018 / 501 / 160 | 3327 / 223 |
+| `vhar_banner` (187) | 982 / 341 / 120 | 1631 / 164 |
+| `vhar_post` (169) | 990 / 274 / 103 | 1996 / 196 |
+| `ember_brazier` (149) | 1368 / 608 / 238 | 1262 / 88 |
+| `vhar_mask` (119) | 1638 / 459 / 138 | 1775 / 180 |
+| `vhar_altar` | 5242 / 2156 / 682 | 5729 / 508 |
+| `vhar_great_tusk_gate` | 8625 / 3287 / 1011 | 19112 / 802 |
+| `vhar_firetower` | 5785 / 2636 / 840 | 7018 / 414 |

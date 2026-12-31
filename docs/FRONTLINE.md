@@ -123,7 +123,7 @@ What stood in the country before we came. A node names a kind (`place`) and whoe
 | Ours | as soon as our banner stands the cloth is burnt; when our wagons have come all of it is gone. Stone stays, cold and with our colours: `vhar_temple_cold`, `vhar_pyre_cold` |
 | Kinds and footprints, one kind for each thing | `kinds.ts`, `ReignStructureKind` |
 | The two one walks up on: decks for the steps, a slope for the stair | `stepped.ts`, numbers only; whoever draws them keeps to those. `server/test/frontReign.test.ts` walks up |
-| How they look | `client/src/render/frontline/empireKit.ts`, `templeKit.ts`: **a first idea; the art team decides how art looks.** A model of theirs takes the place of one entry in `FRONT_KIT` (`kit.ts`), and nothing else has to know |
+| How they look | `client/src/render/frontline/empireKit.ts`, `templeKit.ts`: **a first idea; the art team decides how art looks.** With `?land=new` 25 kinds are played by theirs: one row each in `artKit.ts`, and nothing else has to know ([art-land.md](art-land.md), "The Empire's things") |
 | In few draw calls | `reignPack.ts`: three lots, the older small kinds of theirs among them; their lights as well |
 | Smoke by day and red light by night, from the next country, one draw call for all places; the temple beyond the distance at which buildings are drawn | `horizon.ts` (not in Potato) |
 | The slow drum at temple and war camp | `client/src/audio/frontline/drums.ts` |

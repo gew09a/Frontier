@@ -4,8 +4,10 @@ export interface LandModel {
   file: string; /** From near to far. */ levels: LandLevel[];
   /** Places in the list of sheets: bark or stone, leaves; -1: it has none. */
   sheets: [solid: number, leaves: number];
-  /** Colours it was delivered in: for leaves or stone, for what else the mask knows, for the bark. */
-  colours: [main: string | null, second: string | null, bark: string | null];
+  /** Colours it was delivered in: what its mask calls red (leaves), green (berries, or cut wood where there are no leaves), blue (moss) and the rest (bark, stone). */
+  colours: [r: string | null, g: string | null, b: string | null, a: string | null];
+  /** Metres: how high it is, and half as broad as whatever one bumps into; null: nobody says. */
+  high: number; girth: number | null;
   /** The grey that stands for them in the pictures. */
   neutral: string;
 }
@@ -13,7 +15,7 @@ export interface LandModel {
 export interface LandSheet { id: string; size: number; base: string; maps: string | null; cut: boolean }
 export interface LandIndex { models: Record<string, LandModel>; sheets: LandSheet[] }
 
-/** `grow`: how much it moves in the wind, a die for every cluster of leaves, how light it is there, where snow would lie. `leaf`: 1 on the sheet of leaves. */
+/** `grow`: how much it moves in the wind, a die for every cluster of leaves, how light it is there, where snow would lie. `leaf`: 1 on the sheet of leaves; 0 not; of a set of things (scripts/art/areas.ts) twice the number of its colour, 1 to 4, and 0 for iron and stone. */
 export interface LandCorners { position: Float32Array; normal: Int8Array; grow: Uint8Array; uv: Float32Array; leaf: Uint8Array; index: Uint16Array }
 const four = (n: number): number => (n + 3) & ~3;
 const boxed = (v: Float32Array, n: number): { box: Float32Array; short: Uint16Array } => {
