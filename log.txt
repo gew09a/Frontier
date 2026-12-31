@@ -1,18 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-ears.test.ts (13 tests) 15351ms
-   ✓ the war by ear (13)
-     ✓ renders every sound clean: finite, centred, at its level, without a click in front or behind 9900ms
-     ✓ lets one hear a wagon before one sees it, going by, and gone 453ms
- ✓ packages/client/test/front-outposts.test.ts (6 tests) 2798ms
- ✓ packages/client/test/front-feed.test.ts (6 tests) 1514ms
-   ✓ nodes in the picture (6)
-     ✓ lays out the land we have a foot in, and of the others only what somebody comes near to 1295ms
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 66ms
+ ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 75498ms
+   ✓ settlements on the real land (6)
+     ✓ there are some forty places the land suggests, and every one has room for a town 8941ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 43661ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 5467ms
+     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 14687ms
+     ✓ is worked out in pieces that no tick feels 977ms
+     ✓ is the same every time, on both sides 1258ms
 
- Test Files  4 passed (4)
-      Tests  31 passed (31)
-   Start at  16:51:27
-   Duration  23.10s (tests 87%, import 7%, transform 7%)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  16:50:32
+   Duration  81.42s (tests 93%, transform 6%, import 1%)
 
