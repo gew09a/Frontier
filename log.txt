@@ -1,16 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontPlaces.test.ts (8 tests) 3777ms
-   ✓ a place of theirs (4)
-     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1751ms
-     ✓ lets a wagon through on every way in every state 521ms
-   ✓ how it wakes (3)
-     ✓ forgets again when nobody comes 344ms
-     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 1064ms
+ ✓ packages/server/test/frontSpots.test.ts (6 tests) 6764ms
+   ✓ what has a spot of its own on this land (6)
+     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 307ms
+     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 466ms
 
  Test Files  1 passed (1)
-      Tests  8 passed (8)
+      Tests  6 passed (6)
    Start at  21:48:09
-   Duration  9.13s (transform 47%, tests 42%, import 11%)
+   Duration  12.23s (tests 56%, transform 36%, import 8%)
 
