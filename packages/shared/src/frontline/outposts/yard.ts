@@ -40,7 +40,7 @@ const THEIRS: readonly (readonly Thing[])[] = [
 /** What is left of one that has been taken down. */
 const LEFT: readonly Thing[] = [['char_ring', 0, 0], ['field_stumps', -5.8, -4, 0.3], ['field_stumps', 6.4, -6, 1.2], ['field_stakes', -6.8, 12.6, 0.6], ['rubble', 3, -7.4, 0.4, 0.7], ['field_stumps', 9.8, 1.6, 2]];
 export const YARD_R = 34;
-const SENTRY_M = 18;
+const SENTRY = [15, 9] as const;
 
 let land: unknown = null; const made = new Map<string, Yard>();
 export type Lies = Pick<YardView, 'face' | 'strong'>;
@@ -92,7 +92,7 @@ function work(plan: FrontPlan, p: OutpostDef, side: Side, how: Lies): Yard {
     else if ('round' in q) { const way = q.round.map(([r, a]) => near(at(r, a), 0.7, 5)).filter((v): v is Pt => v !== null); if (way.length > 1) man(way[0]!, yaw, 'walk', q.pack, way); }
     else man(near(at(...q.at)), face(q.look), 'watch', q.pack);
   }
-  /* The one on watch stands so far out that whoever takes him on does not have the two at the fire on him as well. */ else { sits(0); sits(1); man(near(at(2.5, SENTRY_M)), yaw, 'watch', 1); guard(-1); if (round.length > 1) man(round[0]!, yaw, 'walk', 4, round); else guard(1); sits(2); guard(1); man(near(at(-10.5, -4)), yaw - 1.2 * flip, 'watch', 5); man(near(at(10.5, -5)), yaw + 1.2 * flip, 'watch', 5); man(near(at(-3, -10.4)), yaw + Math.PI, 'watch', 6); }
+  /* The one on watch stands so far to one side that whoever takes him on does not have the two at the fire on him as well; and not further ahead, or he would stand before our barricade. */ else { sits(0); sits(1); man(near(at(...SENTRY)), yaw, 'watch', 1); guard(-1); if (round.length > 1) man(round[0]!, yaw, 'walk', 4, round); else guard(1); sits(2); guard(1); man(near(at(-10.5, -4)), yaw - 1.2 * flip, 'watch', 5); man(near(at(10.5, -5)), yaw + 1.2 * flip, 'watch', 5); man(near(at(-3, -10.4)), yaw + Math.PI, 'watch', 6); }
   const all = [...items, ...marks], clears = [{ x: p.x, z: p.z, r: camp ? CAMP_R : 15 }, ...(bar ? [{ x: bar.x, z: bar.z, r: 9 }] : [])];
   return { items: all, posts, clears, hands, fire: { ...fire, yaw }, r: Math.max(YARD_R, ...all.map((q) => hypot(q.it.x - p.x, q.it.z - p.z) + 4)) };
 }
