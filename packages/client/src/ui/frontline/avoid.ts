@@ -1,4 +1,5 @@
-import { FRONT_PLAN, HAUNTS, frontNow, hasNet, outpostNet, paceWall, planOfWall, roomOf, type NodeId, type PostNow, type PostSize, type WireNode, type WirePicket } from '@frontier/shared/frontline';
+import { contRoadDistance } from '@frontier/shared';
+import { FRONT_PLAN, HAUNTS, frontNow, hasNet, outpostNet, outpostOf, paceWall, planOfWall, roomOf, type NodeId, type OutpostId, type PostNow, type PostSize, type WireNode, type WirePicket } from '@frontier/shared/frontline';
 import { BARRED, type Ground, type Point } from '../logic/route/search.ts';
 
 /**
@@ -13,7 +14,7 @@ const PLACE_M = 20, PICKET_M = 40, HAUNT_M = 6, /** From the middle of one of th
 /** Of an outpost, from its fire: so far off somebody there sees who goes by; and so much further out one had better keep if there is room. */
 const SEEN_M: Readonly<Record<PostSize, number>> = { watch: 27, post: 32, camp: 46 }, WIDER_M = 18;
 /** What a metre in there costs more, in eighths of a metre of road: a road through the middle of a garrison is no road at all; past a lumber yard one gets, but the long way round it is short. */
-const GARRISON = 70, YARD = 220, CAMP = 24, POST: Readonly<Record<PostSize, number>> = { watch: 45, post: 80, camp: 220 }, NEAR = 24;
+const GARRISON = 70, YARD = 220, CAMP = 24, POST: Readonly<Record<PostSize, number>> = { watch: 45, post: 80, camp: 220 }, NEAR = 24, /** Tents and fences of ours behind the barricade; who keeps to the road there is not held up. */ OURS = 48, OURS_M = 24;
 /** Off the roads there is a beast every twenty metres, and on them none: so much more a metre of meadow costs here than in the first world. */
 export const WILDER = 4;
 /** So many metres to each side of the middle of the road our barricade has its gate, for squares as large as these. */
@@ -39,9 +40,9 @@ export function createAvoid(g: Ground): Avoid {
   const squareAt = (x: number, z: number): number => { const i = Math.floor((x - g.x) / g.cell), k = Math.floor((z - g.z) / g.cell); return i < 0 || k < 0 || i >= g.w || k >= g.h ? -1 : k * g.w + i; };
   let more: number[] = [0];
   /** Where two of them reach, the worse one counts. */
-  const ring = (o: Point, r: number, id: number): void => {
+  const ring = (o: Point, r: number, id: number, roads = true): void => {
     const i0 = Math.max(0, Math.floor((o.x - r - g.x) / g.cell)), i1 = Math.min(g.w - 1, Math.floor((o.x + r - g.x) / g.cell)), k0 = Math.max(0, Math.floor((o.z - r - g.z) / g.cell)), k1 = Math.min(g.h - 1, Math.floor((o.z + r - g.z) / g.cell));
-    for (let k = k0; k <= k1; k++) for (let i = i0; i <= i1; i++) if ((g.x + (i + 0.5) * g.cell - o.x) ** 2 + (g.z + (k + 0.5) * g.cell - o.z) ** 2 < r * r && more[at[k * g.w + i]!]! < more[id]!) at[k * g.w + i] = id;
+    for (let k = k0; k <= k1; k++) for (let i = i0; i <= i1; i++) if ((g.x + (i + 0.5) * g.cell - o.x) ** 2 + (g.z + (k + 0.5) * g.cell - o.z) ** 2 < r * r && (roads || contRoadDistance(g.x + (i + 0.5) * g.cell, g.z + (k + 0.5) * g.cell) > g.cell / 2) && more[at[k * g.w + i]!]! < more[id]!) at[k * g.w + i] = id;
   };
   /** The squares a stretch of our barricade lies in, but for those at its gates. It follows from its name, so it is worked out once. */
   const walls = new Map<string, readonly number[]>(), wallOf = (id: string): readonly number[] => {
@@ -56,6 +57,7 @@ export function createAvoid(g: Ground): Avoid {
       more = [0, ...all.map((o) => o.more)]; for (const [n, o] of all.entries()) if (now[n] === '1') ring(o, o.r, n + 1);
       const near = more.push(NEAR) - 1; for (const p of posts) ring(p, SEEN_M[p.size] + WIDER_M, near);
       for (const p of posts) ring(p, SEEN_M[p.size], more.push(POST[p.size]) - 1);
+      const own = more.push(OURS) - 1; for (const id of works) for (const o of planOfWall(outpostNet(FRONT_PLAN), id)?.on ?? []) { const q = outpostOf(outpostNet(FRONT_PLAN), o.id as OutpostId); if (q) ring(q, OURS_M, own, false); }
       const barred = more.push(BARRED) - 1; for (const id of works) for (const i of wallOf(id)) at[i] = barred;
       g.danger = { at, more: Uint8Array.from(more) }; return true;
     },
