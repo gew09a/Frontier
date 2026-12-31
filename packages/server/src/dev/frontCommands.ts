@@ -32,7 +32,7 @@ function describe(f: FrontWar, id: NodeId): string {
 /** Whoever stands before it. */
 function fallCamps(f: FrontWar, id: NodeId): void { f.war.nodes[id].camps.forEach((c, camp) => { if (c.men > 0) act(f, { t: 'camp', node: id, camp, worth: Math.ceil(c.men) }); }); }
 
-export function runFrontCommand(world: World, p: PlayerEntity, cmd: FrontDevCommand): Answer {
+export function runFrontCommand(world: World, p: PlayerEntity, cmd: Extract<FrontDevCommand, { k: 'node' | 'war' }>): Answer {
   const zone = zoneOf(world, p), f = warIn(zone);
   if (!f) return no('There is no such war here. It is in the other world: The Crossing.');
   if (cmd.k === 'node') {

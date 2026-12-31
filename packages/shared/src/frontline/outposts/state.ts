@@ -4,7 +4,7 @@ import type { Net, OutpostId, Side, SiteId } from './types.ts';
 /** One outpost in the war. Plain JSON. */
 export interface OutpostWar {
   /** Whose it is; null: nobody's, or only held. */ by: Side | null; /** Since when. */ at: number;
-  men: number; /** 0 to 4: how far it has grown (tuning.ts, `Stage`). */ built: number; /** Loads of timber and canvas that lie there and are not built in yet, or not yet on a wagon. */ stuff: number;
+  men: number; /** So many of them are out after somebody behind their line (deep/), and come back if they can. */ lent?: number; /** 0 to 4: how far it has grown (tuning.ts, `Stage`). */ built: number; /** Loads of timber and canvas that lie there and are not built in yet, or not yet on a wagon. */ stuff: number;
   /** Since when it has been at the front, and since when it is behind it. */ front?: number; rear?: number; /** What stood there and has been taken down, or is just coming down: how far it had grown, and when somebody last pulled at it. */ trace?: { was: number; at: number };
   /** What still stands there of whoever had it before: his tents do not vanish when the banner changes, whoever has it now clears them away. */ ruin?: { of: Side; built: number };
   /** How much has happened here lately: they send more, and build higher. */ heat: number;
