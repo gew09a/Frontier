@@ -50,6 +50,10 @@ export interface ServerConfig {
   dm: DmConfig;
   /** Start the second world beside this one (neighbour.ts). Off unless somebody asks for it: it wants a quarter of a gigabyte more. */
   secondWorld: boolean;
+  /** Trees, plants and buildings of the art team, where the page has any (LAND=new). The page hears of it from /api/config. */
+  newLand: boolean;
+  /** Everybody keeps the bodies we have made ourselves, also where the page has the art team's: the first world online and in a package, unless FIRST_WORLD_ART says otherwise. */
+  oldBodies: boolean;
   /** Where a client in development writes down once a minute how smoothly it ran. Null: nowhere, and nobody is asked. */
   frameLog: string | null;
   /** Built client to serve, or null (Vite serves it in dev). */
@@ -119,6 +123,9 @@ function flag(env: NodeJS.ProcessEnv, name: string, fallback: boolean): boolean 
   throw new ConfigError(`${name} must be on or off, got "${raw}"`);
 }
 
+/** `new` or `old`, as in the address of a page, or on and off like everything else. */
+const newLand = (env: NodeJS.ProcessEnv): boolean => (env.LAND === 'new' ? true : env.LAND === 'old' ? false : flag(env, 'LAND', false));
+
 /** Settings from `.env` in the project folder. Real environment variables win. */
 export function loadEnvFile(file = fileURLToPath(new URL('../../../.env', import.meta.url))): void {
   let bytes: Buffer;
@@ -136,6 +143,7 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): Ser
   const production = env.NODE_ENV === 'production';
   const ephemeral = argv.includes('--ephemeral');
   if (ephemeral && flag(env, 'REQUIRE_PERSISTENCE', false)) throw new ConfigError('--ephemeral is refused because REQUIRE_PERSISTENCE is on: this run is about saving.');
+  const artHere = !AT_HOME || flag(env, 'FIRST_WORLD_ART', !production);
   const config: ServerConfig = {
     port: int(env, 'PORT', 8787, 65535),
     // Dev listens on this machine only: dev commands and a password-less sandbox are not for the LAN.
@@ -165,6 +173,7 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): Ser
       openAiKey: env.OPENAI_API_KEY?.trim() || null, openAiModel: env.OPENAI_MODEL || DM_DEFAULTS.openAiModel, openAiBaseUrl: apiAddress(env, 'OPENAI_BASE_URL', DM_DEFAULTS.openAiBaseUrl),
     },
     secondWorld: AT_HOME && flag(env, 'SECOND_WORLD', false),
+    newLand: artHere && newLand(env), oldBodies: !artHere,
     frameLog: flag(env, 'DEV_COMMANDS', !production) ? fileURLToPath(new URL('../../../perf.log', import.meta.url)) : null,
     staticDir: production ? fileURLToPath(new URL('../../client/dist', import.meta.url)) : null,
   };

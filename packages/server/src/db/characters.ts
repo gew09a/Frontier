@@ -119,6 +119,8 @@ export interface CharacterStore {
   list(accountId: string): Promise<CharacterSummary[]>;
   /** Only the ids, for waiting until their saves are through. */
   ids(accountId: string): Promise<string[]>;
+  /** Under which names this account is known: here, and from the second world also in the first. Where both have a name, whoever has it in the first world is meant. */
+  known(accountId: string): Promise<{ name: string }[]>;
   create(accountId: string, name: string, classId: ClassId, zone: ZoneId): Promise<CharacterSummary>;
   /** Null unless it exists, is not deleted and belongs to this account. */
   find(accountId: string, id: string): Promise<{ id: string; name: string; /** Seconds since it was last saved. Null: never played. */ away: number | null } | null>;
@@ -158,6 +160,12 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
 
     async ids(accountId) {
       return (await db.query<{ id: string }>('select id from characters where account_id = $1 and deleted_at is null', [accountId])).rows.map((r) => r.id);
+    },
+
+    async known(accountId) {
+      const here = 'select c.name from characters c where c.account_id = $1 and c.deleted_at is null';
+      return (await db.query<{ name: string }>(WORLD_SCHEMA ? `${here} and not exists (select 1 from public.characters o where o.name_key = c.name_key and o.deleted_at is null and o.account_id <> $1)
+        union select o.name from public.characters o where o.account_id = $1 and o.deleted_at is null` : here, [accountId])).rows;
     },
 
     create: (accountId, name, classId, zone) => db.tx(async (sql) => {
