@@ -1,4 +1,4 @@
-import { cos, sin } from '../../exact.ts';
+import { cos, hypot, sin } from '../../exact.ts';
 import { contRoadDistance, contSlope } from '../../continent/index.ts';
 import type { Structure, StructureKind } from '../../frontier/layout.ts';
 import { hashString } from '../../rng.ts';
@@ -43,7 +43,10 @@ KEPT_FREE.push((plan) => plan.ways.flatMap((w) => [siegeSpot(plan, w.a, w.b), si
 // ── Our siege camp, down the road from the place it is meant for ────────────────
 /** Beside the road from `from`, on the more level side of it, looking at the place. */
 export function siegeSpot(plan: FrontPlan, id: NodeId, from: NodeId): { x: number; z: number; yaw: number } | null {
-  const l = linkBetween(plan, from, id); if (!l) return null; const p = pointOn(plan, l.way, from, Math.max(l.length * 0.5, l.length - nodeOf(plan, id).r - WAR.siege.outM)), side = (k: number): { x: number; z: number } => ({ x: p.x + cos(p.yaw) * 17 * k, z: p.z - sin(p.yaw) * 17 * k }), a = side(1), b = side(-1);
+  const l = linkBetween(plan, from, id); if (!l) return null; const n = nodeOf(plan, id), out = n.r + WAR.siege.outM;
+  // Outside is meant as the crow flies: a road that winds up to a place is long before it is away from it.
+  let m = l.length - out, p = pointOn(plan, l.way, from, Math.max(l.length * 0.5, m)); while (m > l.length * 0.5 && hypot(p.x - n.x, p.z - n.z) < out - 6) p = pointOn(plan, l.way, from, Math.max(l.length * 0.5, m -= 8));
+  const side = (k: number): { x: number; z: number } => ({ x: p.x + cos(p.yaw) * 17 * k, z: p.z - sin(p.yaw) * 17 * k }), a = side(1), b = side(-1);
   return { ...(contSlope(a.x, a.z, 8) <= contSlope(b.x, b.z, 8) ? a : b), yaw: p.yaw };
 }
 /** Behind their line, and all the same not cut off from us. The page has the camp as `siege`, the rules as `before`. */
