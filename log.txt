@@ -1,16 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontPower.test.ts (8 tests) 3229ms
-   ✓ what gear can do and what it cannot (2)
-     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 1483ms
-     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 1722ms
- ✓ packages/client/test/crags.test.ts (8 tests) 136ms
- ✓ packages/server/test/frontAway.test.ts (6 tests) 7ms
- ✓ packages/shared/test/frontTales.test.ts (3 tests) 36ms
+ ✓ tests/integration/sameEverywhere.test.ts (1 test) 319337ms
+   ✓ what both sides work out (1)
+     ✓ is the same with other sines: all towns, the lie of the land, what grows there, and all plans 319336ms
 
- Test Files  4 passed (4)
-      Tests  25 passed (25)
-   Start at  15:53:18
-   Duration  13.44s (transform 54%, tests 26%, import 20%)
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:48:17
+   Duration  319.47s (tests 100%)
 
