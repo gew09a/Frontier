@@ -87,7 +87,15 @@ function twoLegs(s: RigSpec): Set {
     // At war with something nobody else can see: a cut, a cut, a jump.
     play: k(1500, { ...guard, rx: -0.3, ry: 0.1, rz: 0.3, rh: 0.1, rp: -0.4, rr: 0, re: 0.6, lx: 0.28, ly: 0.1, lz: 0.34, lh: -0.2, lp: 0, lr: 0, le: 0.4 }, [{ t: 0.14, e: 'out', ry: 0.5, rp: -1.6, chRy: -0.4 }, { t: 0.26, e: 'in3', ry: -0.1, rz: 0.56, rp: 0.5, chRy: 0.45 }, { t: 0.42, e: 'out', rx: 0.1, ry: 0.4, rp: -1.2, chRy: 0.5 }, { t: 0.54, e: 'in3', rx: -0.42, ry: 0, rz: 0.5, rp: 0.4, chRy: -0.35 }, { t: 0.66, hipY: -0.2, rootY: 0 }, { t: 0.78, e: 'out', rootY: 0.24, hipY: 0, ry: 0.5, ly: 0.4 }, { t: 0.92, e: 'in', rootY: 0, hipY: -0.16 }]),
     sweep: k(1800, { ...stoop, hipY: -0.05, spRx: 0.24, rx: -0.2, ry: 0.06, rz: 0.36, rh: 0.5, rp: 0.9, rr: 0, re: 0.4, lx: 0.12, ly: -0.12, lz: 0.42, lh: -0.4, lp: 0, lr: 0, le: 0.3 }, [{ t: 0.35, e: 'in', chRy: 0.4, rh: 0.9, rx: -0.06, lx: 0.26 }, { t: 0.5, chRy: 0.42 }, { t: 0.85, chRy: -0.25, rh: 0.2, rx: -0.3, lx: 0.06 }]),
-    hammer: k(1100, { spRx: 0.16, hdRx: 0.08, rx: -0.22, ry: 0.0, rz: 0.44, rh: 0.15, rp: 0.1, rr: 0, re: 0.4, lx: 0.16, ly: -0.12, lz: 0.44, lh: -0.5, lp: 0, lr: 0, le: 0.3 }, [{ t: 0.4, e: 'out', spRx: 0.02, chRx: -0.05, ry: 0.42, rz: 0.24, rp: -1.3 }, { t: 0.58, e: 'in3', spRx: 0.24, ry: -0.08, rz: 0.48, rp: 0.18 }, { t: 0.68, ry: 0.02, rp: 0 }]),
+// One end of a long saw: pull, and let the other one pull.
+    saw: k(1500, { ...stoop, hipY: -0.13, spRx: 0.3, fRz: -0.2, fLz: 0.24, rx: -0.14, ry: -0.08, rz: 0.5, rh: 0.1, rp: -0.4, rr: 0, re: 0.4, lx: 0.12, ly: -0.06, lz: 0.5, lh: -0.1, lp: -0.4, lr: 0, le: 0.4 }, [
+      { t: 0.45, e: 'io', hipZ: -0.2, spRx: 0.1, chRx: 0.02, hdRx: -0.06, rz: 0.24, lz: 0.24, ry: -0.02, ly: 0.0 }, { t: 0.55, hipZ: -0.2, spRx: 0.1, rz: 0.24, lz: 0.24, ry: -0.02, ly: 0.0 }]),
+    // On a rope, leaning back, one hand over the other.
+    haul: k(2400, { hipY: -0.15, hipZ: -0.2, spRx: -0.12, chRx: -0.04, hdRx: 0.04, fRz: 0.34, fLz: -0.08, fRx: -0.06, fLx: 0.08, rx: -0.08, ry: -0.04, rz: 0.56, rh: 0.1, rp: -0.6, rr: 0, re: 0.3, lx: 0.06, ly: -0.1, lz: 0.3, lh: -0.1, lp: -0.6, lr: 0, le: 0.4 }, [
+      { t: 0.24, e: 'io', rz: 0.24, ry: -0.1, lz: 0.58, ly: 0.0, hipZ: -0.28, spRx: -0.2, chRy: 0.12 }, { t: 0.5, rz: 0.58, ry: 0.0, lz: 0.26, ly: -0.1, hipZ: -0.18, spRx: -0.1, chRy: -0.12 }, { t: 0.74, rz: 0.24, ry: -0.1, lz: 0.58, ly: 0.0, hipZ: -0.28, spRx: -0.2, chRy: 0.1 }]),
+    // Over here: the arm up, and down again towards where they are to go.
+    beckon: k(2600, { spRx: 0.04, hdRx: -0.04, lx: 0.3, ly: -0.2, lz: 0.2, lh: 0, lp: 0, lr: 0, le: 0.3 }, [{ t: 0.14, e: 'out', lx: 0.34, ly: 0.62, lz: 0.16, chRy: 0.12, le: 0.5 }, { t: 0.26, lx: 0.1, ly: 0.58, lz: 0.36, chRy: 0 }, { t: 0.38, lx: 0.36, ly: 0.62, lz: 0.14, chRy: 0.12 }, { t: 0.5, lx: 0.1, ly: 0.56, lz: 0.38 }, { t: 0.68, e: 'out', lx: 0.56, ly: 0.12, lz: 0.4, chRy: 0.34, hdRy: 0.24 }, { t: 0.84, lx: 0.54, ly: 0.08, lz: 0.36, chRy: 0.3 }]),
+        hammer: k(1100, { spRx: 0.16, hdRx: 0.08, rx: -0.22, ry: 0.0, rz: 0.44, rh: 0.15, rp: 0.1, rr: 0, re: 0.4, lx: 0.16, ly: -0.12, lz: 0.44, lh: -0.5, lp: 0, lr: 0, le: 0.3 }, [{ t: 0.4, e: 'out', spRx: 0.02, chRx: -0.05, ry: 0.42, rz: 0.24, rp: -1.3 }, { t: 0.58, e: 'in3', spRx: 0.24, ry: -0.08, rz: 0.48, rp: 0.18 }, { t: 0.68, ry: 0.02, rp: 0 }]),
   };
 }
 

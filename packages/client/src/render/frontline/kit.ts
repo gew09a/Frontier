@@ -7,6 +7,8 @@ import { portalFrame } from './portalKit.ts';
 import { altar, burntStandard, cages, firetower, greatDrum, hanging, loneTusk, maskPost, shackles, spikes, standard, streamers, torch, tuskGate } from './empireKit.ts';
 import { fireOf, mountain } from './templeKit.ts';
 import { fence, furnace, greathall, hall, mast, maw, painted, perch, rampart, rowhouse, seat, stakes, stretcher, towerhouse } from './nativeKit.ts';
+import { bell, house, names, pen, wall as firstWall } from './refugeHouse.ts';
+import { halfTent, kitchen as commonKitchen, saved, sawpit, tent as wornTent } from './refugeKit.ts';
 import { standingWagon } from './wagon.ts';
 import { wargate } from './wargateKit.ts';
 
@@ -25,4 +27,8 @@ export const FRONT_KIT: Readonly<Record<FrontStructureKind, KitEntry>> = { front
   // Stone that has always stood there, and timber that has not: the two are never to be taken for each other.
   old_wall: { variants: 4, build: oldWall }, old_tower: { variants: 2, build: oldTower }, old_watchtower: { variants: 1, build: oldWatchtower, plume: () => ({ at: [0, 14, 0], size: 0.5, soot: 0.6 }) }, old_gate: { variants: 1, build: oldGate }, old_shut_gate: { variants: 1, build: oldShutGate }, old_bridgehead: { variants: 1, build: oldBridgehead },
   field_palisade: { variants: 3, build: fieldPalisade }, field_half_palisade: { variants: 2, build: fieldHalfPalisade }, field_gate: { variants: 1, build: fieldGate }, field_lookout: { variants: 2, build: fieldLookout }, field_stakes: { variants: 2, build: fieldStakes }, field_barricade: { variants: 2, build: fieldBarricade }, field_cart: { variants: 2, build: fieldCart }, field_stumps: { variants: 3, build: fieldStumps },
+  // A people that has fled, putting itself up.
+  refuge_tent: { variants: 4, build: wornTent }, refuge_half_tent: { variants: 2, build: halfTent }, refuge_house_1: { variants: 3, build: (v, d) => house(1, v, d) }, refuge_house_2: { variants: 3, build: (v, d) => house(2, v, d) }, refuge_house_3: { variants: 3, build: (v, d) => house(3, v, d) },
+  refuge_house_4: { variants: 3, build: (v, d) => house(4, v, d), plume: (v) => ({ at: [(v % 2 ? -1 : 1) * [3.1, 2.9, 3.4][v % 3]!, 4.1, -0.1], size: 0.4, soot: 0.35 }) }, refuge_wall: { variants: 2, build: firstWall }, refuge_saw: { variants: 1, build: sawpit }, refuge_kitchen: { variants: 1, build: commonKitchen, plume: () => ({ at: [-0.4, 2.3, -1.6], size: 0.6, soot: 0.4 }) },
+  refuge_saved: { variants: 4, build: saved }, refuge_bell: { variants: 1, build: bell }, refuge_names: { variants: 1, build: names }, refuge_pen: { variants: 1, build: pen },
 };
