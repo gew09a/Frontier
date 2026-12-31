@@ -6,7 +6,7 @@ import { frontCell } from '../install.ts';
 import { LAID_DOORS } from '../laid.ts';
 import { groundOf } from '../line/whose.ts';
 import { roomOf } from '../theatre.ts';
-import { isTaken } from '../taken.ts';
+import { isTaken, KEPT_FREE } from '../taken.ts';
 import type { FrontPlan } from '../types.ts';
 import { cellOf, FIELD_M, lieAt, steepAt, xOf, zOf, type Field } from './field.ts';
 import { NET } from './tuning.ts';
@@ -28,7 +28,8 @@ export function outpostsOf(plan: FrontPlan, f: Field): OutpostDef[] {
   const out: { i: number; x: number; z: number; apart: number }[] = [], grid = new Map<number, number[]>(), box = (x: number, z: number): number => (Math.floor(x / 400) + 64) * 256 + Math.floor(z / 400) + 64;
   const nearest = (x: number, z: number): number => { let d = Infinity; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const k of grid.get(box(x + a * 400, z + b * 400)) ?? []) d = Math.min(d, hypot(out[k]!.x - x, out[k]!.z - z)); return d; };
   const places = plan.nodes.map((d) => ({ x: d.x, z: d.z, r: roomOf(d) + (d.ring === 0 ? NET.offHome : NET.offPlace), camps: d.camps }));
-  const free = (x: number, z: number): boolean => groundOf(plan, x, z) !== null && !places.some((p) => hypot(p.x - x, p.z - z) < p.r || p.camps.some((c) => hypot(c.x - x, c.z - z) < c.r + 45)) && !DOORS.some((d) => hypot(d.x - x, d.z - z) < 50) && !isTaken(plan, x, z, NET.room) && !built(x, z);
+  const kept = KEPT_FREE.flatMap((q) => q(plan));
+  const free = (x: number, z: number): boolean => groundOf(plan, x, z) !== null && !kept.some((q) => hypot(q.x - x, q.z - z) < q.r) && !places.some((p) => hypot(p.x - x, p.z - z) < p.r || p.camps.some((c) => hypot(c.x - x, c.z - z) < c.r + 45)) && !DOORS.some((d) => hypot(d.x - x, d.z - z) < 50) && !isTaken(plan, x, z, NET.room) && !built(x, z);
   const put = (i: number, apart: number): boolean => { const x = xOf(f, i), z = zOf(f, i); if (nearest(x, z) < apart || !free(x, z)) return false; const k = out.push({ i, x, z, apart }) - 1, b = box(x, z), l = grid.get(b); if (l) l.push(k); else grid.set(b, [k]); return true; };
   // What is worth something by itself, then whatever closes a gap.
   for (const i of order) { const l = LIES[lie[i]!]!; if (worth[i]! < 2.4) break; put(i, l === 'rise' || l === 'rim' || l === 'wood' ? NET.wide : NET.near); }

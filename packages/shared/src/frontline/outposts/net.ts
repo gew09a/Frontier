@@ -80,6 +80,13 @@ export const isPlace = (net: Net, site: number): boolean => net.sites[site]!.pos
 /** Whoever lives at the other end. */
 export const across = (l: Link, site: number): number => (l.a === site ? l.b : l.a);
 export const neighbours = (net: Net, site: number): readonly number[] => net.near[site]!;
+/** Whose ground meets whose at all, a cliff or a bank between them or not: men up there see whoever stands below, and are part of the ring all the same. Read off the squares, so a page has it too. */
+const touching = new WeakMap<Net, readonly (readonly number[])[]>(), TOUCH = 3;
+export function besides(net: Net): readonly (readonly number[])[] {
+  const had = touching.get(net); if (had) return had; const n = net.grid[0], { owner } = net, much = new Map<number, number>(), out: number[][] = net.sites.map(() => []);
+  for (let i = 0; i < owner.length - n; i++) { const a = owner[i]!; if (a < 0) continue; for (const j of [i % n < n - 1 ? i + 1 : -1, i + n]) { const b = j < 0 ? -1 : owner[j]!; if (b < 0 || b === a) continue; const k = Math.min(a, b) * 8192 + Math.max(a, b); much.set(k, (much.get(k) ?? 0) + 1); } }
+  for (const [k, m] of much) if (m >= TOUCH) { const a = Math.floor(k / 8192), b = k % 8192; out[a]!.push(b); out[b]!.push(a); } touching.set(net, out); return out;
+}
 /** The site on whose ground a spot lies; -1: nobody gets there. */
 export function siteAt(plan: FrontPlan, x: number, z: number): number { const net = netOf(plan), [n, x0, z0] = net.grid, i = cellOf({ n, x0, z0 }, x, z); return i < 0 ? -1 : net.owner[i]!; }
 export const placeOfPost = (net: Net, id: OutpostId): NodeId | null => postOf(net, id)?.of ?? null;
@@ -103,6 +110,8 @@ function wayOf(plan: FrontPlan, link: number): Way {
 }
 /** Metres from the one to the other. */
 export const metresOf = (plan: FrontPlan, link: number): number => wayOf(plan, link).length;
+/** All of them at once, before anybody is there: else the first time somebody is sent anywhere costs a step of the server two tenths of a second. */
+export function measureWays(plan: FrontPlan): void { netOf(plan).links.forEach((_, k) => { wayOf(plan, k); }); }
 export function footway(plan: FrontPlan, link: number): { readonly points: readonly (readonly [x: number, z: number])[]; readonly length: number } {
   const w = wayOf(plan, link), points = w.points ??= w.raw.map(([x, z]) => (lieAt(x, z).deep > 0.8 && contRoadDistance(x, z) > -0.5 ? bridgeAt(x, z) : [x, z] as const)); return { points, length: w.length };
 }

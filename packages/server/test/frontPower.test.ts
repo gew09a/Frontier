@@ -5,7 +5,7 @@ const before = vi.hoisted(() => { const g = globalThis as { frontierWorld?: stri
 afterAll(() => { (globalThis as { frontierWorld?: string }).frontierWorld = before; });
 
 import { CLASS_IDS, ENEMIES, REGIONS, REGION_IDS, type EnemyId } from '@frontier/shared';
-import { FRONT_PLAN, GAP, STANDS, crudeKit, finePowerOf, gapMult, landAt, levelOf, nodeOf, powerAt, powerOf, standsTo, strengthFor, strengthOf } from '@frontier/shared/frontline';
+import { FRONT_PLAN, STANDS, crudeKit, deepOn, gapNow, finePowerOf, gapMult, landAt, levelOf, nodeOf, powerAt, powerOf, standsTo, strengthFor, strengthOf } from '@frontier/shared/frontline';
 import { createEnemy } from '../src/sim/entities.ts';
 import { damage, heal } from '../src/sim/combat/damage.ts';
 import { recalcStats } from '../src/sim/combat/progression.ts';
@@ -32,8 +32,8 @@ describe('who has how much', () => {
 
 describe('what lies between two', () => {
   it('is the same share both ways, and has an end', () => {
-    expect(gapMult(strengthFor(100), strengthFor(130))).toBeCloseTo(1 - 3 * GAP.per10); expect(gapMult(strengthFor(130), strengthFor(100))).toBeCloseTo(1 + 3 * GAP.per10);
-    expect(gapMult(12, 12)).toBe(1); expect(gapMult(strengthFor(100), strengthFor(180))).toBeCloseTo(1 - GAP.most);
+    expect(gapMult(strengthFor(100), strengthFor(130))).toBeCloseTo(1 - 3 * gapNow().per10); expect(gapMult(strengthFor(130), strengthFor(100))).toBeCloseTo(1 + 3 * gapNow().per10);
+    expect(gapMult(12, 12)).toBe(1); expect(gapMult(strengthFor(100), strengthFor(180))).toBeCloseTo(1 - gapNow().most);
   });
   it('counts between a player and an enemy, both ways, and between nobody else; and never for healing', () => {
     const mean = (n: number, f: () => number): number => { let s = 0; for (let i = 0; i < n; i++) s += f(); return s / n; };
@@ -41,7 +41,7 @@ describe('what lies between two', () => {
     s.p.inv = { ...s.p.inv, gear: crudeKit('warrior', () => 'x').gear }; recalcStats(s.p); expect(s.p.level).toBe(12);
     const weak = foe(100), strong = foe(130), spec = { base: 100, coeff: 0, school: 'fire' as const, abil: null, kind: 'dot' as const };
     const deal = (e: ReturnType<typeof foe>): number => mean(400, () => damage(a.zone, snapshotAttacker(s.p), e, spec)), take = (e: ReturnType<typeof foe>): number => mean(400, () => { s.p.hp = s.p.stats.maxHp = 1e6; return damage(a.zone, snapshotAttacker(e), s.p, spec); });
-    expect(deal(strong) / deal(weak)).toBeCloseTo(1 - 3 * GAP.per10, 1); expect(take(strong) / take(weak)).toBeCloseTo(1 + 3 * GAP.per10, 1);
+    expect(deal(strong) / deal(weak)).toBeCloseTo(1 - 3 * gapNow().per10, 1); expect(take(strong) / take(weak)).toBeCloseTo(1 + 3 * gapNow().per10, 1);
     const mend = (level: number): number => { o.p.level = level; return mean(400, () => { s.p.hp = 1; return heal(a.zone, snapshotAttacker(o.p), s.p, { base: 100, coeff: 0, abil: 'arcane_mend', kind: 'hot' }); }); };
     expect(mend(19) / mend(12)).toBeCloseTo(1, 1);
   });
@@ -65,7 +65,7 @@ describe('what gear can do and what it cannot', () => {
   it('crude: small beasts yes, a scout is close, a soldier of a post is a loss', () => {
     for (const c of CLASS_IDS) {
       const w = { power: 100, rank: 1 }, beast = fight(c, w, one('front:wild_tide_goat', 90), 9), scout = fight(c, w, footOf(1, 120), 36), post = fight(c, w, footOf(1, 130), 36);
-      expect([c, beast.wins, beast.left > 0.6]).toEqual([c, 1, true]); /* With a longbow one has the better of him by now, but not for nothing. */ expect([c, scout.wins > 0.4 && (scout.wins < 1 || c === 'ranger'), scout.left < 0.55, scout.wins]).toEqual([c, true, true, scout.wins]); expect([c, post.wins <= 0.34, post.wins]).toEqual([c, true, post.wins]);
+      expect([c, beast.wins, beast.left > 0.6]).toEqual([c, 1, true]); /* With a longbow one has the better of him by now, but not for nothing. */ expect([c, scout.wins > 0.4 && (scout.wins < 1 || c === 'ranger'), scout.left < (deepOn() ? 0.75 : 0.55), scout.wins]).toEqual([c, true, true, scout.wins]); /* Behind the lines (DEEP) gear holds less of a gap, and he can be beaten. */ expect([c, post.wins <= (deepOn() ? 0.85 : 0.34), post.wins]).toEqual([c, true, post.wins]);
     }
   }, 60_000);
   it('of their own power: one is a fight, a squad never; and three people who keep together have that squad', () => {

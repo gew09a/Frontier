@@ -18,6 +18,26 @@ export const PICKET_IN_THE_OPEN: Words = {
   wait: 'The checkpoint is beside the road to {place}.',
   done: 'Good. Our patrols can use the road again.',
 };
+/** Where the front moves (outposts/): their ring lies between us and the place, and where it lies is another matter every day. */
+export const RING_WORDS: readonly Words[] = [
+  {
+    name: 'Break Their Ring',
+    text: 'The Vhar have surrounded us, and their outposts block the way to {place}.\n\nPick one and clear it. Stand at the fire until our banner is up, and hold the spot until our soldiers arrive.',
+    wait: 'Look for the smoke of their campfires. Clear an outpost near {place}.',
+    done: 'Good. That is one hole in their ring, and our soldiers are using it already.',
+  }, {
+    name: 'An Outpost near {place}',
+    text: 'A few Vhar soldiers sit at every fire in front of {place}, and patrols walk between them.\n\nClear one of these outposts. The others nearby will send help, so be quick.',
+    wait: 'The outposts are marked on your map. Clear one near {place}.',
+    done: 'Well done. They will try to close the gap, so let\'s keep pushing.',
+  }, {
+    name: 'Push the Front',
+    text: 'Every outpost we take moves our lines closer to {place}.\n\nTake one from the Vhar. A small group is enough for a campfire. Bring more people for a camp with a barricade.',
+    wait: 'Clear a Vhar outpost near {place}.',
+    done: 'Our people are already setting up camp there.',
+  },
+];
+export const RING_GO = 'The scout is beside the road to {place}, on our side of the Vhar outposts.';
 /** From theirs to ours, in the words of whoever happens to lie before it. Nothing here may be true of one place only. */
 export const EVERYWHERE: WordPool = {
   go: [

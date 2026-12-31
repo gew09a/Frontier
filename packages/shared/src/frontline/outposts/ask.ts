@@ -4,7 +4,7 @@ import type { FrontPlan, NodeId } from '../types.ts';
 import { layOf, type Lay } from './front.ts';
 import { netOf, siteAt, siteNo } from './net.ts';
 import type { OutpostsWar, Places } from './state.ts';
-import type { OutpostId, Side } from './types.ts';
+import type { OutpostDef, OutpostId, Side } from './types.ts';
 
 /** What anybody else may ask of the front: whose ground a spot is, whether one is cut off there, and where the next outpost is. Whoever only asks needs nothing else of this folder. */
 export interface Front { readonly plan: FrontPlan; readonly o: OutpostsWar; readonly p: Places }
@@ -21,5 +21,7 @@ export function nextSite(f: Front, x: number, z: number, side: Side, manned = fa
   net.sites.forEach((s, i) => { if (l.side[i] !== side) return; const far = hypot(s.x - x, s.z - z); if (best && far >= best.far) return; const men = s.post ? f.o.posts[s.post.id]!.men : f.p.men(s.id as NodeId); if (manned && men < 0.5) return; best = { id: s.id, x: s.x, z: s.z, far, men }; });
   return best;
 }
+/** The place of theirs an outpost stands before: that of its ground, and in the portal's own ground the nearest. */
+export function placeBefore(plan: FrontPlan, d: OutpostDef): NodeId { const own = plan.nodes.find((n) => n.id === d.of); if (own && own.ring > 0) return own.id; let best = own?.id ?? plan.nodes[0]!.id, m = Infinity; for (const n of plan.nodes) { const q = hypot(n.x - d.x, n.z - d.z); if (n.ring > 0 && q < m) { m = q; best = n.id; } } return best; }
 /** How many live at a place, and how many of them it could send away. */
 export const menOf = (f: Front, place: NodeId): { all: number; spare: number } => ({ all: f.p.men(place), spare: Math.max(0, Math.floor(f.p.spare(place))) });

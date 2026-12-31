@@ -1,5 +1,5 @@
 import { hypot } from '../../exact.ts';
-import { stirUp, tierOf } from '../alert.ts';
+import { stirUp, tierAt, tierOf, type Tier } from '../alert.ts';
 import { BY_OUTPOSTS } from '../line/whose.ts';
 import { isOurs, isWon, type War } from '../state.ts';
 import { homeOf } from '../theatre.ts';
@@ -7,9 +7,9 @@ import { WAR } from '../tuning.ts';
 import { landOf, type FrontPlan, type NodeId } from '../types.ts';
 import type { Step } from '../war/step.ts';
 import { wholeAt } from '../war/theirs.ts';
-import { cutOffAt, groundAt, type Front } from './ask.ts';
+import { cutOffAt, groundAt, layNow, type Front } from './ask.ts';
 import { netOf } from './net.ts';
-import { reachOf } from './pace.ts';
+import { answersFor, fedShare, reachOf } from './pace.ts';
 import type { OutpostsWar, Places } from './state.ts';
 import { beginOutposts, outpostDeed, outpostsFrom, tendOutposts, type OutpostDeed, type OutpostNews, type OutpostsAround } from './step.ts';
 import { MEN } from './tuning.ts';
@@ -20,17 +20,24 @@ import type { OutpostId } from './types.ts';
 export const placesOf = (plan: FrontPlan, w: War, near?: Partial<Record<NodeId, number>>): Places => ({
   side(id) { const n = w.nodes[id]; return n.phase === 'enemy' ? (isWon(w, landOf(id)) ? null : 'theirs') : isOurs(n) || n.phase === 'staging' ? 'ours' : null; },
   men: (id) => (w.nodes[id].phase === 'enemy' ? w.budget[id] ?? 0 : w.nodes[id].garrison),
-  spare: (id) => (w.nodes[id].phase === 'enemy' ? ((near?.[id] ?? 0) > 0 && w.now - w.nodes[id].aboutAt < WAR.place.holds ? 0 : (w.budget[id] ?? 0) - wholeAt(plan, id) * MEN.keeps.share) : w.nodes[id].garrison - (id === homeOf(plan).id ? MEN.keeps.ours : MEN.keeps.place)),
+  spare: (id, urgent) => (w.nodes[id].phase === 'enemy' ? ((near?.[id] ?? 0) > 0 && w.now - w.nodes[id].aboutAt < WAR.place.holds ? 0 : (w.budget[id] ?? 0) - wholeAt(plan, id) * fedShare(w.front, id) * (urgent ? MEN.keeps.reserve : MEN.keeps.share)) : w.nodes[id].garrison - (id === homeOf(plan).id ? MEN.keeps.ours : MEN.keeps.place)),
   move(id, n) { if (w.nodes[id].phase === 'enemy') w.budget[id] = Math.max(0, (w.budget[id] ?? 0) + n); else w.nodes[id].garrison = Math.max(0, w.nodes[id].garrison + n); },
   reach() { return reachOf(plan, this.side); },
   // Wherever most are missing; no place ever holds more than it is made for.
-  fresh(land, n) { let best: NodeId | null = null, lack = 0.5; for (const d of plan.nodes) if (landOf(d.id) === land && w.nodes[d.id].phase === 'enemy') { const m = 1 - (w.budget[d.id] ?? 0) / Math.max(1, wholeAt(plan, d.id)); if (m * wholeAt(plan, d.id) > lack) { lack = m * wholeAt(plan, d.id); best = d.id; } } if (best) w.budget[best] = Math.min(wholeAt(plan, best), (w.budget[best] ?? 0) + n); },
+  fresh(land, n) { let best: NodeId | null = null, lack = 0.5; for (const d of plan.nodes) if (landOf(d.id) === land && w.nodes[d.id].phase === 'enemy') { const m = wholeAt(plan, d.id) * fedShare(w.front, d.id) - (w.budget[d.id] ?? 0); if (m > lack) { lack = m; best = d.id; } } if (best) w.budget[best] = Math.min(wholeAt(plan, best), (w.budget[best] ?? 0) + n); },
 });
 /** How seriously the land takes us: that of the land in which the war is, the loudest of them. */
 const alarmOf = (w: War): number => Object.values(w.lands).reduce((m, l) => (l.mode === 'war' ? Math.max(m, tierOf(l.alert)) : m), 0);
 const around = (s: Step, news: OutpostNews[]): OutpostsAround => ({ now: s.now, online: s.w.online > 0 && s.now - s.w.onlineSince >= WELCOME_MS ? s.w.online : 0, alarm: alarmOf(s.w), dice: s.w, near: s.a.posts?.near ?? {}, seen: s.a.posts?.seen ?? new Set(), news });
 /** Whoever comes back to an empty server finds everything where it was for a moment. */
 const WELCOME_MS = 5000;
+
+/** How well led and armed whoever comes out of a place to the outposts is: as in the place itself, and never less than how the zone answers by now (tuning.ts, `PACE.answer.tier`). */
+export function postTier(plan: FrontPlan, w: War, of: NodeId): Tier {
+  const own = tierAt(plan, w, of), f = frontIn(plan, w); if (!f) return own; let all = tiers.get(f.o); if (!all) { const ans = answersFor(netOf(plan), layNow(f).side, f.o.crowd ?? w.online); tiers.set(f.o, all = Object.fromEntries(Object.entries(ans).map(([l, a]) => [l, a.tier]))); }
+  return Math.min(3, Math.max(own, all[landOf(of)] ?? 0)) as Tier;
+}
+const tiers = new WeakMap<OutpostsWar, Readonly<Record<string, number>>>();
 
 /** Once a step. */
 export function tendFront(s: Step): void { if (!s.w.front) return; const news: OutpostNews[] = []; tendOutposts(s.plan, s.w.front, placesOf(s.plan, s.w, s.a.near), s.dt, around(s, news)); hear(s, news); }

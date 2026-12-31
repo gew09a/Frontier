@@ -13,7 +13,7 @@ import type { OutpostId, Side } from './types.ts';
 export const OTHER: Readonly<Record<Side, Side>> = { ours: 'theirs', theirs: 'ours' };
 export type HeldEnd = 'joined' | 'back';
 export function hold(s: Round, w: OutpostWar, by: Side, men: number): void {
-  leaves(w, by); const was = w.held ? w.held.was : w.by; Object.assign(w, { by: null, at: s.now, men, built: Math.min(w.built, TAKE.left), stuff: (w.stuff + loadsIn(w.built) - loadsIn(Math.min(w.built, TAKE.left))) * STRIP.loot, held: { by, was: was === by ? OTHER[by] : was, at: s.now, nextAt: s.now + TAKE.first } } satisfies Partial<OutpostWar>); delete w.fight; delete w.idle;
+  leaves(w, by); const was = w.held ? w.held.was : w.by; Object.assign(w, { by: null, at: s.now, men, built: Math.min(w.built, TAKE.left), stuff: (w.stuff + loadsIn(w.built) - loadsIn(Math.min(w.built, TAKE.left))) * STRIP.loot, held: { by, was: was === by ? OTHER[by] : was, at: s.now, nextAt: s.now + TAKE.first } } satisfies Partial<OutpostWar>); delete w.fight; delete w.idle; delete w.lent;
 }
 /** Once a step, for one that is held. `here`: how many of us are there. */
 export function tendHeld(s: Round, i: number, w: OutpostWar, here: number, out: (b: Band) => void): HeldEnd | null {

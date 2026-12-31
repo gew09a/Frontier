@@ -1,3 +1,4 @@
+import { FRONT_ON } from '../outposts/switch.ts';
 import type { ClassId } from '../../data/types.ts';
 import { haveOf, isMet, type Ask, type DidLog } from './did.ts';
 
@@ -90,7 +91,7 @@ export const foundNow = (c: ClassId, learned: readonly string[], d: DidLog): rea
 /** One of a way, in words. */
 const WORDS: Readonly<Partial<Record<Ask['what'], readonly [one: string, many: string]>>> = {
   captain: ['From a Vhar captain', 'From Vhar captains'], hall: ['In a Vhar hall', 'In Vhar halls'], cave: ['In a cave', 'In caves'], old: ['From an old beast', 'From old beasts'], great: ['From a world boss', 'From world bosses'],
-  cache: ['In an ancient cache', 'In ancient caches'], den: ['In a beast den', 'In beast dens'], picket: ['At a Vhar checkpoint', 'At Vhar checkpoints'], wide_gate: ['At a fully open war gate', 'At fully open war gates'], hound: ['From Vhar hounds', 'From Vhar hounds'],
+  cache: ['In an ancient cache', 'In ancient caches'], den: ['In a beast den', 'In beast dens'], picket: FRONT_ON ? ['At a Vhar outpost', 'At Vhar outposts'] : ['At a Vhar checkpoint', 'At Vhar checkpoints'], wide_gate: ['At a fully open war gate', 'At fully open war gates'], hound: ['From Vhar hounds', 'From Vhar hounds'],
 };
 export const askWords = (a: Ask): string => { const w = WORDS[a.what] ?? [a.what, a.what]; return a.n > 1 ? `${w[1]} (${a.n})` : w[0]; };
 /** Where it is to be had: "In the halls (3), or in the caves (7)". */

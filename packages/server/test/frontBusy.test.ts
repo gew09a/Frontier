@@ -4,8 +4,8 @@ import type { World } from '../src/sim/world.ts';
 import type { Zone } from '../src/sim/zone.ts';
 import type { NodeId, SquadId, Stretch } from '@frontier/shared/frontline';
 
-/** The line and the ground behind it as somebody sees them who stands there. The world has to be named before the first module of the game is loaded. */
-vi.hoisted(() => { process.env.WORLD = 'frontline'; });
+/** The old line and the ground behind it as somebody sees them who stands there: with FRONT off, whatever the server is started with; where the front moves there is no such line. The world has to be named before the first module of the game is loaded. */
+vi.hoisted(() => { process.env.WORLD = 'frontline'; process.env.FRONT = '0'; });
 const load = async () => ({ s: await import('@frontier/shared'), f: await import('@frontier/shared/frontline'), land: await import('../src/world/land.ts'), world: await import('../src/sim/world.ts'), tele: await import('../src/sim/teleport.ts'), part: await import('../src/world/frontline/line/part.ts'), traffic: await import('../src/world/frontline/line/traffic.ts'), ours: await import('../src/world/frontline/line/ours.ts'), state: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), coming: await import('../src/world/frontline/line/coming.ts'), death: await import('../src/sim/combat/death.ts') });
 let m: Awaited<ReturnType<typeof load>>;
 beforeAll(async () => { m = await load(); m.land.installRealLand(); }, 120_000);

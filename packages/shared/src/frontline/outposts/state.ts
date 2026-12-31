@@ -4,7 +4,7 @@ import type { Net, OutpostId, Side, SiteId } from './types.ts';
 /** One outpost in the war. Plain JSON. */
 export interface OutpostWar {
   /** Whose it is; null: nobody's, or only held. */ by: Side | null; /** Since when. */ at: number;
-  men: number; /** 0 to 4: how far it has grown (tuning.ts, `Stage`). */ built: number; /** Loads of timber and canvas that lie there and are not built in yet, or not yet on a wagon. */ stuff: number;
+  men: number; /** So many of them are out after somebody behind their line (deep/), and come back if they can. */ lent?: number; /** 0 to 4: how far it has grown (tuning.ts, `Stage`). */ built: number; /** Loads of timber and canvas that lie there and are not built in yet, or not yet on a wagon. */ stuff: number;
   /** Since when it has been at the front, and since when it is behind it. */ front?: number; rear?: number; /** What stood there and has been taken down, or is just coming down: how far it had grown, and when somebody last pulled at it. */ trace?: { was: number; at: number };
   /** What still stands there of whoever had it before: his tents do not vanish when the banner changes, whoever has it now clears them away. */ ruin?: { of: Side; built: number };
   /** How much has happened here lately: they send more, and build higher. */ heat: number;
@@ -18,7 +18,7 @@ export interface OutpostWar {
 }
 /** Some of them on the way from one site to the next, on foot. */
 export interface Band {
-  id: number; side: Side; /** To stay there; to join one that is held to their own ground; to take one of the others'; with a wagon, to stay; home. */ job: 'man' | 'join' | 'take' | 'haul' | 'home'; /** Loads on their wagon, or on their backs. */ load: number; men: number; /** How many set out, and from where. */ came: number; home: SiteId;
+  id: number; side: Side; /** To stay there; to join one that is held to their own ground; to take one of the others'; with a wagon, to stay; home. */ job: 'man' | 'join' | 'take' | 'haul' | 'home' | /** Along the line, from one strong point to the next and back. */ 'round'; /** How often they have turned: each time their way is another one. */ turn?: number; /** Loads on their wagon, or on their backs. */ load: number; men: number; /** How many set out, and from where. */ came: number; home: SiteId;
   /** The last site they passed, those to come, and metres on the way to the next. */ from: SiteId; via: SiteId[]; at: number;
 }
 export interface OutpostsWar {
@@ -35,6 +35,6 @@ export function copyOutposts(o: OutpostsWar): OutpostsWar {
   return { ...o, posts, stock: { ...o.stock }, ...(o.tide ? { tide: { ...o.tide, day: [...o.tide.day] } } : {}), ...(o.food ? { food: { ...o.food } } : {}), bands: o.bands.map((b) => ({ ...b, via: [...b.via] })) };
 }
 /** What the front has to know of the places: whose each is (null: fought over), how many live there, how many of them can be spared, and somebody who comes or goes. */
-export interface Places { side(id: NodeId): Side | null; men(id: NodeId): number; spare(id: NodeId): number; move(id: NodeId, n: number): void; /** Places in whose ground our men can stay (pace.ts, `reachOf`); left out: everywhere. */ reach?(): ReadonlySet<NodeId>; /** So many men come to their places in a zone from further inland. */ fresh?(land: string, n: number): void }
+export interface Places { side(id: NodeId): Side | null; men(id: NodeId): number; /** `urgent`: we have broken in on its ground, and its reserve may go. */ spare(id: NodeId, urgent?: boolean): number; move(id: NodeId, n: number): void; /** Places in whose ground our men can stay (pace.ts, `reachOf`); left out: everywhere. */ reach?(): ReadonlySet<NodeId>; /** So many men come to their places in a zone from further inland. */ fresh?(land: string, n: number): void }
 export const sideOf = (net: Net, o: OutpostsWar, p: Pick<Places, 'side'>, site: number): Side | null => { const s = net.sites[site]!; return s.post ? (o.posts[s.post.id]?.by ?? null) : p.side(s.id as NodeId); };
 export const warAt = (net: Net, o: OutpostsWar, site: number): OutpostWar | null => { const p = net.sites[site]!.post; return p ? o.posts[p.id] ?? null : null; };

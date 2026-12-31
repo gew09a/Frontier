@@ -1,5 +1,5 @@
 import { ENEMIES, OUT_OF_SIGHT_M, type EnemyId } from '@frontier/shared';
-import { SOLDIER_BODIES, placeOnWay, foeFor, landOf, levelOf, metresAlong, muster, nodeOf, outpostNet, outpostOf, tierAt, wayOfBand, wornBy, wornIn, type Band, type NodeId, type OutpostId } from '@frontier/shared/frontline';
+import { SOLDIER_BODIES, placeOnWay, foeFor, landOf, levelOf, metresAlong, muster, nodeOf, outpostNet, outpostOf, postTier, wayOfBand, wornBy, wornIn, type Band, type NodeId, type OutpostId } from '@frontier/shared/frontline';
 import { createEnemy, createNpc, type EnemyEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity } from '../../../sim/zone.ts';
 import { nameOfPerson } from '../../settlements/people.ts';
@@ -24,6 +24,8 @@ export function tendBands(f: FrontWar, o: Front): void {
   for (const b of warOf(f).bands) {
     known.add(b.id); const c = o.columns.get(b.id), at = metresAlong(plan, b), way = wayOfBand(plan, b), p = placeOnWay(way, at, spot), far = nearestTo(zone, p.x, p.z);
     if (!c) { if (far < APPEAR_M && (zone.land?.warm(p.x, p.z, 14, 1) ?? 0) === 0) appear(f, o, b, at, way); continue; }
+    // A patrol that has turned round: the same men, on another way.
+    if (c.turn !== (b.turn ?? 0)) { c.turn = b.turn ?? 0; c.way = way; c.at = at; c.to = b.via.at(-1)!; for (const [id, k] of c.men) { const e = zone.enemies.get(id); if (isUp(e) && !fights(e)) onward(f, c, e, k, at); } }
     c.load = b.load; if (far > VANISH_M && !fighting(f, c)) { vanish(f, o, b.id); continue; }
     // Numbers have decided something where nobody was at blows here: whoever goes last has stayed behind.
     if (!fighting(f, c)) { const up = upOf(f, c); for (let n = up.length; n > Math.ceil(b.men - 1e-6) && n > 0; n--) drop(f, c, up[n - 1]!); }
@@ -40,11 +42,11 @@ function onward(f: FrontWar, c: Column, e: EnemyEntity, k: number, at: number): 
 }
 
 function appear(f: FrontWar, o: Front, b: Band, at: number, way: Column['way']): void {
-  const { zone, plan } = f, c: Column = { side: b.side, men: new Map(), cart: null, at, way, load: b.load, to: b.via.at(-1)!, job: b.job }, n = Math.max(1, Math.ceil(b.men - 1e-6)), cart = b.job === 'haul'; o.columns.set(b.id, c);
+  const { zone, plan } = f, c: Column = { side: b.side, men: new Map(), cart: null, at, way, load: b.load, to: b.via.at(-1)!, turn: b.turn ?? 0, job: b.job }, n = Math.max(1, Math.ceil(b.men - 1e-6)), cart = b.job === 'haul'; o.columns.set(b.id, c);
   if (cart) {
     const p = placeOnWay(way, at + CART_M, { x: 0, z: 0, yaw: 0 }), e = createNpc(zone.nextId(), 'thing', b.side === 'ours' ? 'Supply Wagon' : 'Vhar Wagon', null, p.x, p.z, p.yaw, zone.collision, { body: b.side === 'ours' ? 'front_team_1' : 'front_team_3' }); e.kind = 'object'; e.wire.k = 'object'; e.awakeUntil = Infinity; addEntity(zone, e); c.cart = e.id;
   }
-  const home = homeOfBand(f, b), tier = tierAt(plan, f.war, home), level = levelOf(plan, home, tier, 'scout'), kinds = muster(tier, Math.max(3, n), b.job === 'take' && n > 4 && tier > 0);
+  const home = homeOfBand(f, b), tier = postTier(plan, f.war, home), level = levelOf(plan, home, tier, 'scout'), kinds = muster(tier, Math.max(3, n), b.job === 'take' && n > 4 && tier > 0);
   for (let i = 0; i < n; i++) {
     const [aside, behind] = place(i, n, cart), p = placeOnWay(way, at - behind, spot), x = p.x + Math.cos(p.yaw) * aside, z = p.z - Math.sin(p.yaw) * aside;
     if (b.side === 'ours') {
