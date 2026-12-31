@@ -1,29 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/reach.test.ts (18 tests) 380045ms
-   ✓ where nobody climbs any more (18)
-     ✓ everything there is to do in hollowdown can be reached from its town on foot, and one gets back 19822ms
-     ✓ everything there is to do in sallowfen can be reached from its town on foot, and one gets back 10886ms
-     ✓ everything there is to do in elderwood can be reached from its town on foot, and one gets back 15534ms
-     ✓ everything there is to do in dawnreach can be reached from its town on foot, and one gets back 18628ms
-     ✓ everything there is to do in cinderlands can be reached from its town on foot, and one gets back 23056ms
-     ✓ everything there is to do in wyrmspine can be reached from its town on foot, and one gets back 15444ms
-     ✓ everything there is to do in stormcrown can be reached from its town on foot, and one gets back 21224ms
-     ✓ everything there is to do in riven can be reached from its town on foot, and one gets back 16407ms
-     ✓ everything there is to do in skerrow can be reached from its town on foot, and one gets back 16740ms
-     ✓ everything there is to do in highmarch can be reached from its town on foot, and one gets back 29495ms
-     ✓ everything there is to do in amberveldt can be reached from its town on foot, and one gets back 29138ms
-     ✓ everything there is to do in jadewater can be reached from its town on foot, and one gets back 26616ms
-     ✓ everything there is to do in sunscar can be reached from its town on foot, and one gets back 20141ms
-     ✓ everything there is to do in frostmere can be reached from its town on foot, and one gets back 18871ms
-     ✓ everything there is to do in gloamwood can be reached from its town on foot, and one gets back 10961ms
-     ✓ everything there is to do in palewaste can be reached from its town on foot, and one gets back 16091ms
-     ✓ nobody stands or walks his round where feet do not get to, on land that was made for it 24886ms
-     ✓ the arrow on the map knows a good way to every place from the settlements round it 46103ms
+ ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 80463ms
+   ✓ settlements on the real land (6)
+     ✓ there are some forty places the land suggests, and every one has room for a town 9188ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 46295ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 5705ms
+     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 16328ms
+     ✓ is worked out in pieces that no tick feels 1064ms
+     ✓ is the same every time, on both sides 1350ms
 
  Test Files  1 passed (1)
-      Tests  18 passed (18)
-   Start at  16:05:17
-   Duration  384.12s (tests 99%, transform 1%)
+      Tests  6 passed (6)
+   Start at  16:10:29
+   Duration  86.20s (tests 93%, transform 5%, import 1%)
 
