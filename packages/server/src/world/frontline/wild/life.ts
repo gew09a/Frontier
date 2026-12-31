@@ -1,7 +1,7 @@
 import { atOurLine } from '../outposts/ours/men.ts';
 import { CELL_M, ENEMIES, hashString, kindOfBody, mulberry32, regionAt, wildGround, type Doing, type EnemyId } from '@frontier/shared';
 import { hideOf } from '@frontier/shared/crafts';
-import { FRONT_PLAN, THE_GROUND, TILE_M, WILD_KINDS, whose, wildTile, type WildGroup, type WildKind } from '@frontier/shared/frontline';
+import { onNear, FRONT_PLAN, THE_GROUND, TILE_M, WILD_KINDS, whose, wildTile, type WildGroup, type WildKind } from '@frontier/shared/frontline';
 import { addCellHook, addLife, stir, type CellSpawn } from '../../../sim/regions.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import { isDark } from '../../vale/night.ts';
@@ -103,6 +103,7 @@ export function runLife(zone: Zone): void {
 /** Herds stay where they are for good, by day and by night, so each cell is asked once. Only what is worth the way: whoever wants hides wants a flock. */
 interface HerdSpot { x: number; z: number; n: number; hide: string }
 const spots = new Map<string, HerdSpot[]>();
+onNear(() => { spots.clear(); });
 function spotsIn(cx: number, cz: number): readonly HerdSpot[] {
   const key = `${cx},${cz}`; let had = spots.get(key);
   if (!had) spots.set(key, had = groupsIn(cx, cz, { dark: false, ours: false }).flatMap((g) => { const { level } = g.ones[0]!, hide = g.kind.way === 'herd' ? hideOf(ENEMIES[g.kind.enemy as EnemyId], level, regionAt(g.x, g.z))?.id : undefined; return hide ? [{ x: Math.round(g.x), z: Math.round(g.z), n: g.ones.length, hide }] : []; }));
