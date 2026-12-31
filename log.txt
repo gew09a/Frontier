@@ -1,20 +1,37 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontHalls.test.ts (19 tests) 17681ms
-   ✓ what they are inside (6)
-     ✓ each can be played from the door to the last of them, in both lives, and nobody of the old world is in it 306ms
-     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 4784ms
-   ✓ a shrine (1)
-     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1052ms
-   ✓ one of them in the land (6)
-     ✓ a door one goes through, a fight, and out again before it 345ms
-     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 650ms
-     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 733ms
-     ✓ and whoever stands in the camp then sees them get up and go, one after the other 966ms
+ ❯ packages/client/test/front-ears.test.ts (13 tests | 1 failed) 16036ms
+   ❯ the war by ear (13)
+     ✓ renders every sound clean: finite, centred, at its level, without a click in front or behind 10025ms
+     ✓ has everything made that it will need, and is silent while nothing happens 13ms
+     ✓ is nearly silent far away, and never louder than it is 11ms
+     ✓ rings when a village has noticed us, in haste and then not any more 19ms
+     ✓ brings a banner up, drums before every wave from where it will come, and horns when the place is ours 45ms
+     ✓ lets one hear a wagon before one sees it, going by, and gone 524ms
+     ✓ answers a horn from the garrison that has heard it, and later than it was blown 4ms
+     ✓ drums where a war gate stands, a blow for each drum that is left, louder and lower the longer nobody comes, and says when it is down 31ms
+     ✓ is heard from the next hill, now and then, and not beyond that 35ms
+     ✓ works where wagons are loaded and walls go up, with rests, and nowhere else 13ms
+     × knows by ear whose place it is and what has become of it 45ms
+     ✓ swings a hammer at what is there: wood, stone, iron, or a bell 3ms
+     ✓ hears nothing of it all under the ground 7ms
+ ✓ packages/client/test/crags.test.ts (8 tests) 106ms
 
- Test Files  1 passed (1)
-      Tests  19 passed (19)
-   Start at  13:59:11
-   Duration  17.93s (tests 99%, transform 1%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/client/test/front-ears.test.ts > the war by ear > knows by ear whose place it is and what has become of it
+AssertionError: expected 50 to be less than 40
+ ❯ packages/client/test/front-ears.test.ts:145:149
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 20 passed (21)
+   Start at  13:59:05
+   Duration  18.81s (tests 87%, transform 9%, import 5%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/front-ears.test.ts,title=packages/client/test/front-ears.test.ts > the war by ear > knows by ear whose place it is and what has become of it,line=145,column=149::AssertionError: expected 50 to be less than 40%0A ❯ packages/client/test/front-ears.test.ts:145:149%0A%0A
