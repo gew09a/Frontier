@@ -1,8 +1,2 @@
-POST ranger o340 rim seed 1: not cleared; empty after -, banner -, end 20.0 min; 0 falls, 3 sat there, at most 1 at once; also came: wild_low_wolf, men sent for it
-POST ranger o941 rim seed 2: OURS; empty after 3.7, banner 4.7, end 6.7 min; 1 falls, 3 sat there, at most 3 at once; also came: wild_chaff_tick, wild_spark_midge, wild_low_wolf, men sent for it
-POST ranger o156 rise seed 3: not cleared; empty after -, banner -, end 20.0 min; 3 falls, 3 sat there, at most 2 at once; also came: wild_rick, great_slow_thunder, wild_grass_widow
-POST ranger o543 rise seed 4: not cleared; empty after -, banner -, end 11.9 min; 6 falls, 3 sat there, at most 3 at once; also came: wild_night_mower, wild_low_wolf, men sent for it
-POST ranger o1036 open seed 5: OURS; empty after 2.8, banner 3.6, end 4.6 min; 1 falls, 3 sat there, at most 3 at once; also came: wild_rick, men sent for it
-POST ranger o273 rise seed 6: not cleared; empty after -, banner -, end 20.0 min; 0 falls, 3 sat there, at most 0 at once
-POST ranger o784 rim seed 7: OURS; empty after 2.0, banner 2.8, end 3.8 min; 0 falls, 3 sat there, at most 2 at once; also came: wild_low_wolf, wild_rick
-POST ranger o155 rise seed 8: not cleared; empty after -, banner -, end 20.0 min; 0 falls, 3 sat there, at most 0 at once
+packages/server/test/frontDev.test.ts(63,136): error TS7053: Element implicitly has an 'any' type because expression of type '"front:quartermaster"' can't be used to index type 'Readonly<Record<PersonId, PersonDef>>'.
+  Property 'front:quartermaster' does not exist on type 'Readonly<Record<PersonId, PersonDef>>'.
