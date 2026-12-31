@@ -24,6 +24,12 @@ describe('what a server has said of its world', () => {
     // Switched off again on the server.
     expect((await page('frontline')).asTold({})).toBe(false); expect((await page('frontline')).asTold({})).toBe(true); expect(reloads).toBe(2);
   });
+  it('our own bodies are kept where the server says so, and nothing is asked for', async () => {
+    let asked = 0; vi.stubGlobal('__ART__', '/assets/art/index-0.json'); vi.stubGlobal('fetch', async () => { asked++; return new Response('', { status: 404 }); });
+    kept.setItem('frontier.said', JSON.stringify({ aldermark: { old: true } }));
+    await page(); await (await import('../src/render/models/store.ts')).loadArt(); expect(asked).toBe(0);
+    await page('frontline'); await (await import('../src/render/models/store.ts')).loadArt(); expect(asked).toBe(1);
+  });
   it('is kept for each world by itself', async () => {
     (await page('frontline')).asTold({ front: true }); (await page()).asTold({ old: true });
     expect((await page()).said()).toMatchObject({ old: true, front: false }); expect((await page('frontline')).said()).toMatchObject({ old: false, front: true });

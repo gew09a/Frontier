@@ -12,7 +12,7 @@ import { KIT_LAYER, MODELS } from './kitPage.ts';
  * such a sheet. `?land=new`, and only where carved parts are drawn (kitPage.ts); else no shader has a letter more than before.
  */
 /** `&land=new` or `&land=old`; without a word it is as the server has said (LAND=new; game/said.ts), and where there is none, as the start script has it (scripts/tried.mjs). */
-export const LAND = MODELS && ART_AT !== '' && (new URLSearchParams(location.search).get('land') ?? (said().land ? 'new' : import.meta.env.VITE_LAND)) === 'new';
+export const LAND = MODELS && ART_AT !== '' && (new URLSearchParams(location.search).get('land') ?? (said().land ? 'new' : (import.meta as { env?: { VITE_LAND?: string } }).env?.VITE_LAND)) === 'new';
 if (typeof document !== 'undefined') { grown.on = LAND; grown.small = OPENED === 'low'; }
 /** The first of the sheets. Whatever lies below it is ours. */
 export const LAND_LAYER = KIT_LAYER + 1;

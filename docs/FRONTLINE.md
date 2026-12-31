@@ -23,7 +23,13 @@ Measured on 28 December (sources through tsx, no players): the Aldermark's serve
 | How the game is started | Second world |
 |---|---|
 | `npm run dev`, `npm run dev:embedded`, `npm run sandbox` | on; `-- --one-world` or `SECOND_WORLD=0` leaves it out |
-| `npm start`, the Windows package | off, until `SECOND_WORLD=1` is set |
+| `npm start` (online), the Windows package | off, until `SECOND_WORLD=1` is set. Off: nobody sees it, nothing of it runs, no table of it is made |
+
+**What is being tried** (`scripts/tried.mjs`) is on in development and off in `npm start`. There the environment of the server switches it, each by itself and without a new build: `DEEP=1`, `FRONT=1`, `LAND=new`. The page hears of it from `/api/config` of its world, remembers it and is laid out anew once if it was laid out for something else (`client/src/game/said.ts`, `asTold` in `worlds.ts`). In `npm start` the first world keeps its own bodies, trees and houses also where the art team's are in the build, until `FIRST_WORLD_ART=1`.
+
+**The owner's tools** (`DEV_CHARACTERS`) go by who has the name in the first world, and hold in both.
+
+**What it costs:** `node --import tsx tests/production/both.ts` after `npm run build` (both worlds, people in both, memory and steps; `LIMIT=1024,1` for a small container).
 
 **One database, one account.** The second world has a schema of its own, `frontline`, with the same tables as `public`, brought up to date by the same migrations and by those in `migrations/frontline` (numbered from 501), so every query and every rule about saving holds there without a word changed. Accounts and logins are `public`'s (`db/worldSchema.ts` says how). Characters, their things, their place, friends and feedback are kept apart.
 
