@@ -1,3 +1,15 @@
-}
 
-Node.js v22.23.5
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 17035ms
+   ✓ trouble in the world (5)
+     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 7258ms
+     ✓ whoever lets go of a post has his breath back before it mends 693ms
+     ✓ a road through the gate: they come at the banner of the place beside it out of its side 503ms
+     ✓ a den and a ruin have somebody in them, and end when he is down 568ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  12:59:13
+   Duration  17.25s (tests 99%)
+
