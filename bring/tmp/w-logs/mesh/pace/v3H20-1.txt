@@ -1,0 +1,106 @@
+  0.4 failed at Greenfield, chance 0.63
+day 1.0: 107/1242 outposts (+477 -869), 0/13 places (+0 -0), men 31 : 240, in their places 990, answer 1.1 1.1 1.4 tier 0, hungry 0, 70 s
+  1.4 took Saltmouth (village, chance 0.82)
+  1.5 LOST Saltmouth
+day 2.0: 183/1242 outposts (+368 -1008), 0/13 places (+1 -1), men 59 : 254, in their places 918, answer 1.2 1.1 1.6 tier 0, hungry 1, 143 s
+  2.1 took Saltmouth (village, chance 0.75)
+  2.5 LOST Saltmouth
+day 3.0: 181/1242 outposts (+343 -690), 0/13 places (+1 -1), men 85 : 393, in their places 896, answer 1.2 1.1 1.4 tier 0, hungry 0, 219 s
+  3.2 failed at Saltmouth, chance 0.65
+  3.3 failed at Saltmouth, chance 0.61
+day 4.0: 164/1242 outposts (+283 -554), 0/13 places (+0 -0), men 62 : 428, in their places 888, answer 1.2 1.1 1.3 tier 0, hungry 0, 290 s
+  4.2 took Saltmouth (village, chance 0.75)
+  4.3 LOST Saltmouth
+day 5.0: 150/1242 outposts (+260 -520), 0/13 places (+1 -1), men 57 : 408, in their places 978, answer 1.2 1.1 1.3 tier 0, hungry 0, 360 s
+day 6.0: 137/1242 outposts (+295 -704), 0/13 places (+0 -0), men 62 : 471, in their places 898, answer 1.2 1.1 1.3 tier 0, hungry 0, 441 s
+  6.3 took Greenfield (village, chance 0.65)
+  6.4 took Northwatch (post, chance 0.23)
+  6.6 LOST Greenfield
+  6.6 LOST Northwatch
+day 7.0: 126/1242 outposts (+224 -976), 0/13 places (+2 -2), men 84 : 612, in their places 1040, answer 1.1 1.1 1.3 tier 0, hungry 0, 520 s
+  7.3 took Saltmouth (village, chance 0.83)
+  7.4 LOST Saltmouth
+  7.4 took Northwatch (post, chance 0.35)
+  7.8 failed at Greenfield, chance 0.32
+day 8.0: 288/1242 outposts (+425 -794), 1/13 places (+2 -1), men 54 : 456, in their places 1007, answer 1.6 1.5 2.8 tier 1, hungry 0, 609 s
+  8.9 took Greenfield (village, chance 0.42)
+day 9.0: 340/1242 outposts (+434 -922), 2/13 places (+1 -0), men 48 : 411, in their places 938, answer 1.4 1.3 1.8 tier 1, hungry 0, 690 s
+day 10.0: 364/1242 outposts (+347 -798), 2/13 places (+0 -0), men 82 : 900, in their places 931, answer 1.4 1.3 1.6 tier 1, hungry 0, 771 s
+  10.2 LOST Greenfield
+  10.6 LOST Northwatch
+day 11.0: 345/1242 outposts (+264 -725), 0/13 places (+0 -2), men 254 : 1005, in their places 1373, answer 1.4 1.3 1.6 tier 1, hungry 1, 845 s
+  11.3 took Saltmouth (village, chance 0.72)
+day 12.0: 328/1242 outposts (+188 -348), 1/13 places (+1 -0), men 408 : 762, in their places 979, answer 1.4 1.3 1.5 tier 1, hungry 2, 931 s
+  12.3 failed at Longbridge, chance 0.50
+day 13.0: 304/1242 outposts (+201 -394), 1/13 places (+0 -0), men 506 : 999, in their places 910, answer 1.4 1.2 1.5 tier 1, hungry 2, 1015 s
+  13.1 failed at Longbridge, chance 0.59
+  13.2 took Longbridge (village, chance 0.70)
+  13.3 failed at Southwood Camp, chance 0.22
+  13.3 LOST Saltmouth
+  13.6 LOST Longbridge
+day 14.0: 299/1242 outposts (+186 -550), 0/13 places (+1 -2), men 396 : 863, in their places 1016, answer 1.4 1.2 1.5 tier 1, hungry 2, 1099 s
+  14.1 failed at Greenfield, chance 0.55
+  14.2 took Greenfield (village, chance 0.71)
+  14.3 took Northwatch (post, chance 0.53)
+day 15.0: 475/1242 outposts (+492 -1282), 2/13 places (+2 -0), men 194 : 359, in their places 814, answer 2.0 1.8 3.5 tier 2, hungry 0, 1210 s
+  15.2 failed at Saltmouth, chance 0.12
+  15.4 failed at Saltmouth, chance 0.15
+  15.4 LOST Greenfield
+day 16.0: 420/1242 outposts (+374 -943), 1/13 places (+0 -1), men 111 : 345, in their places 979, answer 1.5 1.3 2.0 tier 1, hungry 1, 1312 s
+  16.0 took Greenfield (village, chance 0.75)
+  16.3 failed at Saltmouth, chance 0.49
+  16.6 LOST Greenfield
+  16.6 LOST Northwatch
+day 17.0: 322/1242 outposts (+254 -1040), 0/13 places (+1 -2), men 216 : 737, in their places 1150, answer 1.4 1.3 1.5 tier 1, hungry 1, 1409 s
+  17.2 took Saltmouth (village, chance 0.67)
+  17.2 took Northwatch (post, chance 0.73)
+  17.9 LOST Saltmouth
+day 18.0: 358/1242 outposts (+258 -514), 1/13 places (+2 -1), men 168 : 746, in their places 906, answer 1.4 1.3 1.6 tier 1, hungry 0, 1491 s
+day 19.0: 424/1242 outposts (+260 -469), 1/13 places (+0 -0), men 354 : 711, in their places 947, answer 1.5 1.4 1.7 tier 1, hungry 2, 1597 s
+  19.2 failed at Greenfield, chance 0.69
+  19.3 took Saltmouth (village, chance 0.69)
+day 20.0: 426/1242 outposts (+183 -410), 2/13 places (+1 -0), men 587 : 661, in their places 1108, answer 1.5 1.3 1.7 tier 1, hungry 1, 1686 s
+  20.0 failed at Greenfield, chance 0.43
+  20.2 failed at Greenfield, chance 0.59
+  20.4 LOST Saltmouth
+  20.4 took Greenfield (village, chance 0.51)
+day 21.0: 439/1242 outposts (+228 -575), 2/13 places (+1 -1), men 437 : 690, in their places 889, answer 1.5 1.4 1.7 tier 1, hungry 0, 1773 s
+  21.3 took Northwood Mill (works, chance 0.64)
+day 22.0: 531/1242 outposts (+522 -1062), 3/13 places (+1 -0), men 100 : 416, in their places 834, answer 1.8 1.5 2.6 tier 1, hungry 0, 1858 s
+  22.3 failed at Longbridge, chance 0.58
+  22.4 failed at Longbridge, chance 0.41
+  22.5 LOST Northwood Mill
+  22.6 LOST Greenfield
+  23.0 took Greenfield (village, chance 0.75)
+day 23.0: 497/1242 outposts (+396 -949), 2/13 places (+1 -2), men 134 : 585, in their places 826, answer 1.6 1.4 2.1 tier 1, hungry 0, 1947 s
+  23.3 took Saltmouth (village, chance 0.51)
+  23.3 LOST Saltmouth
+day 24.0: 531/1242 outposts (+323 -638), 2/13 places (+1 -1), men 211 : 689, in their places 879, answer 1.6 1.4 1.8 tier 1, hungry 1, 2030 s
+  24.0 failed at Northwood Mill, chance 0.35
+  24.2 failed at Northwood Mill, chance 0.27
+  24.3 took Northwood Mill (works, chance 0.76)
+day 25.0: 598/1242 outposts (+197 -351), 3/13 places (+1 -0), men 538 : 596, in their places 774, answer 1.7 1.5 1.9 tier 1, hungry 0, 2103 s
+  25.3 took Longbridge (village, chance 0.60)
+day 26.0: 702/1242 outposts (+272 -414), 4/13 places (+1 -0), men 435 : 482, in their places 748, answer 2.0 1.7 2.6 tier 2, hungry 0, 2170 s
+  26.1 took Riverwatch (post, chance 0.63)
+  26.4 LOST Riverwatch
+  26.5 LOST Northwood Mill
+  26.6 LOST Longbridge
+day 27.0: 654/1242 outposts (+244 -625), 2/13 places (+1 -3), men 426 : 551, in their places 1175, answer 1.8 1.5 1.9 tier 1, hungry 1, 2248 s
+  27.0 took Northwood Mill (works, chance 0.61)
+  27.2 took Saltmouth (village, chance 0.58)
+  27.4 failed at Longbridge, chance 0.51
+  28.0 failed at Riverwatch, chance 0.05
+day 28.0: 713/1242 outposts (+120 -145), 4/13 places (+2 -0), men 308 : 443, in their places 666, answer 1.8 1.5 2.0 tier 2, hungry 1, 2307 s
+  28.1 took Longbridge (village, chance 0.64)
+  28.2 failed at Riverwatch, chance 0.65
+  28.2 failed at Riverwatch, chance 0.66
+  28.3 took Riverwatch (post, chance 0.66)
+  28.5 LOST Saltmouth
+  28.9 failed at Highridge Mine, chance 0.56
+  28.9 took Highridge Mine (post, chance 0.65)
+day 29.0: 841/1242 outposts (+390 -707), 6/13 places (+3 -1), men 295 : 289, in their places 573, answer 2.2 1.9 3.5 tier 2, hungry 0, 2381 s
+  29.1 took Eastbrook (village, chance 0.50)
+  29.3 took Saltmouth (village, chance 0.62)
+day 30.0: 968/1242 outposts (+302 -491), 8/13 places (+2 -0), men 375 : 276, in their places 336, answer 2.4 2.0 3.6 tier 3, hungry 1, 2443 s
+N 20 seed 1: not ours after 30 days. 7203 hours played. 1.4 took Saltmouth (village, chance 0.82); 1.5 LOST Saltmouth; 2.1 took Saltmouth (village, chance 0.75); 2.5 LOST Saltmouth; 4.2 took Saltmouth (village, chance 0.75); 4.3 LOST Saltmouth; 6.3 took Greenfield (village, chance 0.65); 6.4 took Northwatch (post, chance 0.23); 6.6 LOST Greenfield; 6.6 LOST Northwatch; 7.3 took Saltmouth (village, chance 0.83); 7.4 LOST Saltmouth; 7.4 took Northwatch (post, chance 0.35); 8.9 took Greenfield (village, chance 0.42); 10.2 LOST Greenfield; 10.6 LOST Northwatch; 11.3 took Saltmouth (village, chance 0.72); 13.2 took Longbridge (village, chance 0.70); 13.3 LOST Saltmouth; 13.6 LOST Longbridge; 14.2 took Greenfield (village, chance 0.71); 14.3 took Northwatch (post, chance 0.53); 15.4 LOST Greenfield; 16.0 took Greenfield (village, chance 0.75); 16.6 LOST Greenfield; 16.6 LOST Northwatch; 17.2 took Saltmouth (village, chance 0.67); 17.2 took Northwatch (post, chance 0.73); 17.9 LOST Saltmouth; 19.3 took Saltmouth (village, chance 0.69); 20.4 LOST Saltmouth; 20.4 took Greenfield (village, chance 0.51); 21.3 took Northwood Mill (works, chance 0.64); 22.5 LOST Northwood Mill; 22.6 LOST Greenfield; 23.0 took Greenfield (village, chance 0.75); 23.3 took Saltmouth (village, chance 0.51); 23.3 LOST Saltmouth; 24.3 took Northwood Mill (works, chance 0.76); 25.3 took Longbridge (village, chance 0.60); 26.1 took Riverwatch (post, chance 0.63); 26.4 LOST Riverwatch; 26.5 LOST Northwood Mill; 26.6 LOST Longbridge; 27.0 took Northwood Mill (works, chance 0.61); 27.2 took Saltmouth (village, chance 0.58); 28.1 took Longbridge (village, chance 0.64); 28.3 took Riverwatch (post, chance 0.66); 28.5 LOST Saltmouth; 28.9 took Highridge Mine (post, chance 0.65); 29.1 took Eastbrook (village, chance 0.50); 29.3 took Saltmouth (village, chance 0.62)
