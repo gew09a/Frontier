@@ -1,10 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/waiting.test.ts (4 tests) 21ms
+ ✓ packages/client/test/near-way.test.ts (2 tests) 10874ms
+   ✓ Eastgate (2)
+     ✓ is led through in both directions, also by an arrow that was there before 2566ms
 
  Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  23:34:47
-   Duration  6.47s (transform 83%, import 17%)
+      Tests  2 passed (2)
+   Start at  23:34:43
+   Duration  11.07s (tests 99%)
 
