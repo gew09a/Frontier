@@ -25,6 +25,8 @@ export interface Ground {
   glow?: number;
   /** The ground has come apart, and pieces of other worlds lie side by side. */
   torn?: number;
+  /** The tide has just left it: a film of water lies on it wherever it is low, 0..1. */
+  wet?: number;
 }
 const g = (pale: string, deep: string, rock: string, beds: number, of: Ground['of'], more: Partial<Ground> = {}): Ground => ({ pale, deep, rock, beds, of, ...more });
 
@@ -64,7 +66,7 @@ export const GROUNDS: Readonly<Record<BiomeId, Ground>> = alike({
   copperwood: g('#7a5530', '#523820', '#77767a', 0.45, { litter: 0.85, turf: 0.15 }, { wood: 0.92, crown: '#8c4a26' }), valemead: g('#80703f', '#5c4f2c', '#77767a', 0.45, { turf: 0.9, litter: 0.1 }, { wood: 0.08, crown: '#865828' }),
   larchwood: g('#6a5934', '#463c24', '#717074', 0.5, { litter: 0.8, turf: 0.2 }, { wood: 0.9, crown: '#766830' }),
   moorheath: g('#786258', '#554350', '#69696e', 0.35, { turf: 1 }), silvergrass: g('#a8a389', '#7d785f', '#69696e', 0.4, { turf: 1 }),
-  sheepdown: g('#868a68', '#62684e', '#6b7076', 0.6, { turf: 1 }, { wood: 0.03, crown: '#566038' }), wetsand: g('#857c6c', '#605a4f', '#5f5a50', 0.3, { sand: 1 }),
+  sheepdown: g('#868a68', '#62684e', '#6b7076', 0.6, { turf: 1 }, { wood: 0.03, crown: '#566038' }), wetsand: g('#a0957f', '#7a7160', '#5f5a50', 0.3, { sand: 1 }, { wet: 1 }),
   chalkdown: g('#949158', '#6d7243', '#e6dfce', 0.9, { turf: 0.9, gravel: 0.1 }, { wood: 0.03, crown: '#667040' }), chalkcliff: g('#a8a076', '#807d54', '#e8e1d0', 1, { turf: 0.7, gravel: 0.3 }, { wood: 0.05, crown: '#5f6c40' }),
 });
 
@@ -72,7 +74,7 @@ export const GROUNDS: Readonly<Record<BiomeId, Ground>> = alike({
 export const driftNear = (x: number, z: number): number => fbm(x * 0.021 + 3, z * 0.021), driftFar = (x: number, z: number): number => fbm(x * 0.0041 - 7, z * 0.0041 + 11);
 
 // ── The same as rows of numbers, for mixing ──
-export const PALE = 0, DEEP = 3, ROCK = 6, BEDS = 9, OF = 10, WOOD = 18, CROWN = 19, SNOW = 22, GLOW = 23, TORN = 24, FIELDS = 25;
+export const PALE = 0, DEEP = 3, ROCK = 6, BEDS = 9, OF = 10, WOOD = 18, CROWN = 19, SNOW = 22, GLOW = 23, TORN = 24, WET = 25, FIELDS = 26;
 const rows = new Map<string, Float32Array>();
 /** As the light adds up, not as the screen shows it. */
 const linear = (hex: string, into: Float32Array, at: number): void => { for (let i = 0; i < 3; i++) { const v = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255; into[at + i] = v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; } };
@@ -81,7 +83,7 @@ export function paintSoil(bold: boolean): void {
   for (const [id, d] of Object.entries(GROUNDS) as [BiomeId, Ground][]) {
     const r = new Float32Array(FIELDS), sum = Object.values(d.of).reduce((a, b) => a + b, 0), [pale, deep, rock] = (bold ? BOLD_SOIL[id] : undefined) ?? [d.pale, d.deep, d.rock];
     linear(pale, r, PALE); linear(deep, r, DEEP); linear(rock ?? d.rock, r, ROCK);
-    r[BEDS] = d.beds; r[WOOD] = d.wood ?? 0; r[SNOW] = d.snow ?? 900; r[GLOW] = d.glow ?? 0; r[TORN] = d.torn ?? 0;
+    r[BEDS] = d.beds; r[WOOD] = d.wood ?? 0; r[SNOW] = d.snow ?? 900; r[GLOW] = d.glow ?? 0; r[TORN] = d.torn ?? 0; r[WET] = d.wet ?? 0;
     LAYERS.forEach((l, i) => { r[OF + i] = (d.of[l] ?? 0) / sum; });
     linear(d.crown ?? deep, r, CROWN);
     rows.set(id, r);

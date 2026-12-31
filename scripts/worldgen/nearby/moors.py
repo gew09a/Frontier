@@ -44,6 +44,9 @@ CUTS = [
     dict(name='a clough in the Edge', shake=((10, 90), (4, 34)), line=[(-1500, 1050, None, 10, .5), (-1540, 860, 176, 8, 1.6), (-1520, 700, 138, 9, 2.0), (-1450, 520, 108, 16, .8), (-1380, 380, 96, 30, .4)]),
 ]
 TERRACES, PATHS, STACKS = [], [], []
+# What stands on the crest of the combs when wind and frost have done their work: single blades of rock, each as high as a church, black against the sky. (x, z, half its length, half its width, turned, how high)
+FINS = [(400, -590, 44, 13, 125, 62), (505, -668, 58, 15, 118, 104), (610, -735, 40, 12, 134, 70), (715, -830, 62, 16, 138, 128), (800, -930, 48, 13, 146, 92), (905, -1000, 40, 12, 128, 58),
+        (-1500, -175, 40, 12, 118, 52), (-1390, -232, 52, 14, 110, 84), (-1275, -330, 38, 11, 138, 58)]
 _H, _B, _S = dict(kind="kopje", least=50, high=(4, 13), long=(24, 70), slim=(.4, .62), turn=None, free=1), dict(kind="cuesta", least=60, high=(5, 13), long=(50, 110), slim=(.26, .4), turn=None, free=1), dict(kind="whaleback", least=60, high=(4, 10), long=(30, 80), slim=(.3, .48), turn=None, free=1)
 STANDS = [dict(_H, many=5), dict(_B, many=2), dict(_S, many=2)]
 BLOCKS = [('kopje', x, z, l, w, t, h) for x, z, l, w, t, h in ((-640, 740, 34, 20, 40, 15), (-160, 660, 28, 18, 110, 12), (140, 470, 36, 20, 80, 14), (-1000, 590, 30, 20, 10, 13), (-1240, 560, 26, 16, 60, 10), (1130, 90, 26, 16, 20, 11), (1260, -190, 32, 20, 130, 14), (470, 560, 24, 16, 10, 9), (900, 480, 28, 18, 70, 12), (330, 420, 20, 14, 30, 8))]

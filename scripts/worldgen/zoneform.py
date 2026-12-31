@@ -226,8 +226,8 @@ def terraces(sheet, h, t, k):
     return h
 
 
-def stacks(sheet, h, some):
-    """Rocks in the sea: (x, z, half their length, half their width, turned, how high). What the sea has left of a head: a wall all round, broken into blocks that stand at different heights, a step half way up on one side, a top that leans, and rubble at the foot."""
+def stacks(sheet, h, some, inland=False):
+    """Rocks in the sea (or, `inland`, standing out of open ground): (x, z, half their length, half their width, turned, how high). What the sea has left of a head: a wall all round, broken into blocks that stand at different heights, a step half way up on one side, a top that leans, and rubble at the foot."""
     for k, (x, z, long, wide, turn, high) in enumerate(some):
         win = sheet.box([(x, z)], 2 * long + 60)
         X, Z = sheet.shaken(win, 1500 + 7 * k, ((0.55 * wide, 46), (0.30 * wide, 19)))
@@ -248,7 +248,8 @@ def stacks(sheet, h, some):
         body = np.minimum(top, 9.0 * np.maximum(e, 0) * wide)
         # What has come down lies round it and comes out of the water here and there.
         rubble = -3.2 + 3.4 * smooth(-0.95, 0.0, e) + 2.6 * sheet.noise(win, 5830 + k, 13, 2, mode='ridged') * smooth(-0.8, -0.1, e)
-        h[win] = np.where(e > -0.95, np.maximum(h[win], np.where(e > 0, np.maximum(body - 1.2, rubble), rubble)), h[win])
+        stands = np.where(e > 0, np.maximum(body - 1.2, rubble), rubble) + (cv2.GaussianBlur(h, (0, 0), 60 / sheet.cell)[win] if inland else 0)
+        h[win] = np.where(e > -0.95, np.maximum(h[win], stands), h[win])
     return h
 
 
