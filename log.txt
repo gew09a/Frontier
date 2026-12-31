@@ -1,14 +1,18 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-way-ring.test.ts (3 tests) 19493ms
-   ✓ the arrow and the ring round the portal (3)
-     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 3871ms
-     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 5135ms
-     ✓ where there is no gap it leads through the weakest one, and says so 912ms
+ ✓ packages/server/test/frontHalls.test.ts (19 tests) 14419ms
+   ✓ what they are inside (6)
+     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 3751ms
+   ✓ a shrine (1)
+     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 907ms
+   ✓ one of them in the land (6)
+     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 511ms
+     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 609ms
+     ✓ and whoever stands in the camp then sees them get up and go, one after the other 1108ms
 
  Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  21:48:04
-   Duration  19.70s (tests 100%)
+      Tests  19 passed (19)
+   Start at  21:48:11
+   Duration  14.62s (tests 99%, transform 1%)
 
