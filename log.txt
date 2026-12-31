@@ -1,14 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/two-worlds.test.ts (3 tests) 48232ms
-   ✓ two worlds (3)
-     ✓ one account, characters apart, saved apart, and the first one goes on without the second 16181ms
-     ✓ as it is online: each says what is on in it, and the owner is known in both by his name in the first 26376ms
-     ✓ is not there unless somebody asks for it 5628ms
+ ✓ tests/integration/startup.test.ts (4 tests) 70337ms
+   ✓ the server refuses to start when it could not save (4)
+     ✓ without a database configured 7266ms
+     ✓ with a database that is not there, does not exist, or does not know us, without printing the password 14676ms
+     ✓ with an outdated schema in production, unless told to migrate; in development it just migrates 41228ms
+     ✓ as a sandbox, in production or where saving is the point 7086ms
 
  Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  12:22:25
-   Duration  54.60s (tests 88%, transform 9%, import 2%)
+      Tests  4 passed (4)
+   Start at  12:22:33
+   Duration  76.57s (tests 92%, transform 7%, import 1%)
 
