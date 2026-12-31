@@ -224,6 +224,9 @@ PATHS = [
     dict(name='down to the cove at the cape', line=[(400, 2600), (330, 2530), (235, 2470), (80, 2432)]),
     dict(name='down to the southern cove', line=[(520, 1540), (440, 1560), (340, 1620), (230, 1658)]),
     dict(name='down to the cove before Saltmouth', line=[(260, 340), (200, 325), (85, 300), (-50, 292)]),
+    # From the road below the camp past the sawmill and the kennels to the old battlefield, and on to the road at Longbridge; and from there up through the dell to Greenfield.
+    dict(name='to the old battlefield', line=[(66, -690), (230, -700), (430, -715), (620, -760), (800, -765), (960, -790), (1130, -830), (1345, -735)], level=True),
+    dict(name='into the dell', line=[(720, -780), (720, -900), (670, -1010), (640, -1090), (610, -1200), (562, -1284)], level=True),
     dict(name='over the ford', line=[(1050, 700), (1180, 740), (1270, 720), (1370, 720), (1500, 760)], level=True, ford=True),
 ]
 
