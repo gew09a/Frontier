@@ -52,12 +52,13 @@ export function tendBanners(f: FrontWar, o: Front, dt: number): void {
   for (const c of o.camps.values()) {
     const { d } = c, w = warOf(f).posts[d.id]!, had = o.raise.get(d.id) ?? 0; if (holderOf(c) === 'ours' || w.by === 'ours' || w.held?.by === 'ours') { o.raise.delete(d.id); continue; }
     const who = [...zone.players.values()].filter((p) => p.state !== 'dead' && isActive(zone, p) && near(p, d, BANNER_M)), free = w.men < 0.5 && !w.fight && !isWatched(f, c);
-    const now = who.length && free ? had + dt / Math.max(TAKE.least, TAKE.ms / (1 + 0.5 * (who.length - 1))) : Math.max(0, had - dt / 40_000);
+    // As long as he stands there nothing is lost: with one of theirs before him it only stops.
+    const now = who.length ? had + (free ? dt / Math.max(TAKE.least, TAKE.ms / (1 + 0.5 * (who.length - 1))) : 0) : Math.max(0, had - dt / 40_000);
     if (now >= 1) { o.raise.delete(d.id); lendHand(f, `post:${d.id}`, who); act(f, { t: 'front', d: { t: 'raise', id: d.id } }); } else if (now > 0) o.raise.set(d.id, now); else o.raise.delete(d.id);
   }
 }
-/** Somebody of theirs who belongs here, or is after one of us, still stands near it. */
+/** Somebody of theirs who belongs here, or is after one of us, still stands near it. What the wild sends is nobody's soldier. */
 function isWatched(f: FrontWar, c: Camp): boolean {
-  for (const e of f.zone.grid.query(c.d.x, c.d.z, FREE_M, [])) if (e.kind === 'enemy' && isUp(e)) { const q = e as EnemyEntity; if (!q.friend && !q.mild && (outpostSpawn(q.slot?.spawn)?.outpost === c.d.id || f.foes.has(q.id) || q.threat.entries.size > 0)) return true; }
+  for (const e of f.zone.grid.query(c.d.x, c.d.z, FREE_M, [])) if (e.kind === 'enemy' && isUp(e)) { const q = e as EnemyEntity; if (!q.friend && !q.mild && (outpostSpawn(q.slot?.spawn)?.outpost === c.d.id || f.foes.has(q.id) || (q.threat.entries.size > 0 && q.slot !== null && ('party' in q.slot.spawn || 'front' in q.slot.spawn)))) return true; }
   return false;
 }

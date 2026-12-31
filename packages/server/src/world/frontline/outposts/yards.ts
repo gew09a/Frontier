@@ -58,8 +58,8 @@ export const campLife = (f: FrontWar): LifeSource => ({
     }
     return spawns.length + figures.length ? { spawns, figures } : null;
   },
-  // What is hungry keeps away from a fire with people round it.
-  owns: (x, z) => { const o = frontIn(f.zone); return o !== undefined && reaching(f, Math.floor(x / CELL_M), Math.floor(z / CELL_M)).some((d) => { const w = o.wires.get(d.id); return w !== undefined && w.men > 0 && Math.hypot(d.x - x, d.z - z) < 48; }); },
+  // What is hungry keeps away from where people have a fire, also while it is being fought over: nothing moves in behind the back of whoever has just thrown them out.
+  owns: (x, z) => { const o = frontIn(f.zone); return o !== undefined && reaching(f, Math.floor(x / CELL_M), Math.floor(z / CELL_M)).some((d) => { const w = o.wires.get(d.id); return w !== undefined && (w.men > 0 || w.lvl > 0 || w.held !== undefined) && Math.hypot(d.x - x, d.z - z) < 52; }); },
 });
 /** Two at the fire are one fight, whoever stands watch another: nobody has to take all of them at once. */
 function theirs(f: FrontWar, c: Camp, no: number, k: number, p: YardPost, fire: { x: number; z: number }, busy: boolean): OutpostSpawn {
