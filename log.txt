@@ -1,12 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontLine.test.ts (9 tests) 1426ms
-   ✓ the line (5)
-     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 968ms
+ ✓ packages/server/test/frontSpots.test.ts (6 tests) 6773ms
+   ✓ what has a spot of its own on this land (6)
+     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 308ms
+     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 465ms
 
  Test Files  1 passed (1)
-      Tests  9 passed (9)
-   Start at  14:46:36
-   Duration  8.30s (transform 62%, import 20%, tests 17%)
+      Tests  6 passed (6)
+   Start at  14:46:40
+   Duration  11.35s (tests 60%, transform 33%, import 7%)
 
