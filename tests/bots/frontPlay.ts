@@ -245,7 +245,7 @@ export function play(quest: string, who: string, seed: number): Played {
 
     if (took < 0 && all.every((s) => entry(s))) { took = a.now; r.toGiver = (a.now - began) / 60_000; purse = goodsOf(team[0]!.p); say('has the quest'); for (const s of team) mind.get(s)!.eyes.t.follow(t.id); }
     if (took >= 0) for (const s of team) { const e = mind.get(s)!.eyes.t; if (e.followed?.id !== t.id && taskOf(s)) e.follow(t.id); }
-    if (took < 0) { for (const s of all) { if (entry(s)) continue; meet(s, t.giver, 'accept'); } return false; }
+    if (took < 0) { for (const s of all) { if (entry(s)) { mind.get(s)!.long.at = a.now; continue; } meet(s, t.giver, 'accept'); } return false; }
     if (allReady) { if (!lastDone) { lastDone = a.now; say('all of it done, back to who pays'); } if (entry(team[0]!)) purse = goodsOf(team[0]!.p); r.ways += 50; for (const s of all) if (entry(s)) { const who = enderOf(t, s.p.classId), k = taskOf(s); if (k && len(s.p.move, spotOf(who, frontNow()) ?? PEOPLE[who]) > 14) move(s); else meet(s, who, 'turnin'); } return false; }
 
     const i = t.goals.findIndex((g, n) => !isLastWord(g) && goalOpen(t, entry(lead)?.parts ?? [], n)), g = t.goals[i]; if (!g) { r.waits += 50; return false; }
