@@ -134,7 +134,8 @@ export function ringOf(n: NodeDef, half = 2.5, gate = 3.7): Ring {
   for (let i = 0; i < line.length && line.length > 4;) { const a = line[i]!, b = line[(i + 1) % line.length]!; if (far(a, b) < 13) { const m = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }; line = line.filter((_, k) => k !== (i + 1) % line.length).map((p) => (p === a ? m : p)); i = 0; } else i++; }
   if (drawn.length) line = squared(line);
   // A road that comes at a slant lies along the wall for a while: there the wall stands in its verge, and one goes through the gate. Only where a road has no gate of its own does it stay open.
-  const gates: Crossing[] = [], pieces: (Spot & { s: number; rank: number })[] = [];
+  // Where our people come out no road goes, but thousands walk from there to the banner every day: the wall has a gate where that way crosses it. It is the last of them all, so that those on the roads keep their numbers.
+  const gates: Crossing[] = [], pieces: (Spot & { s: number; rank: number })[] = [], from_ = n.landmark.kind === 'portal' ? n.landmark : null; let way: Crossing | null = null;
   line.forEach((a, edge) => {
     const b = line[(edge + 1) % line.length]!, L = far(a, b), dx = (b.x - a.x) / L, dz = (b.z - a.z) / L; let nx = dz, nz = -dx; if (nx * ((a.x + b.x) / 2 - mid.x) + nz * ((a.z + b.z) / 2 - mid.z) < 0) { nx = -nx; nz = -nz; }
     const yaw = atan2(nx, nz), on: [number, number][] = [];
@@ -143,10 +144,16 @@ export function ringOf(n: NodeDef, half = 2.5, gate = 3.7): Ring {
     const wanted = on.map(([p]) => p).filter((t, i, l) => i === 0 || t - l[i - 1]! > gate * 2 + 1);
     // Two gates side by side are one too many; and where there is none after all the wall goes on.
     const doors = wanted.filter((t) => { const p = { x: a.x + dx * t, z: a.z + dz * t }; if (gates.some((g) => far(g, p) < gate * 2 + 1)) return false; gates.push({ ...p, yaw: facingRoad(p, yaw), edge, t }); return true; });
+    if (from_ && !way) {
+      const ux = n.banner.x - from_.x, uz = n.banner.z - from_.z, fx = from_.x - a.x, fz = from_.z - a.z, det = dx * uz - dz * ux, t0 = det ? (fx * uz - fz * ux) / det : -1, k = det ? (fx * dz - fz * dx) / det : -1, room = gate + 0.6;
+      // Not in a corner: there it moves along the wall until its posts have something to stand beside.
+      if (k > 0 && k < 1 && t0 >= 0 && t0 <= L && L > room * 2) { const t = Math.max(room, Math.min(L - room, t0)), p = { x: a.x + dx * t, z: a.z + dz * t }; if (!gates.some((g) => far(g, p) < gate * 2 + 1)) { way = { ...p, yaw, edge, t }; doors.push(t); doors.sort((q, w) => q - w); } }
+    }
     let from = 0; for (const to of [...doors.map((t) => [t - gate + 0.15, t + gate - 0.15] as const), [L, L] as const]) {
       const l = to[0] - from; if (l > 0.8) { const m = Math.max(1, Math.round(l / (half * 1.94))), step = l / m; for (let i = 0; i < m; i++) { const t = from + step * (i + 0.5), x = a.x + dx * t, z = a.z + dz * t; if (depthAt(x, z) > 0.9) continue; if (contRoadDistance(x, z) >= 0.9 || gates.some((g) => far(g, { x, z }) < gate + 11)) { pieces.push({ x, z, yaw, s: Math.max(0.55, Math.min(1.15, (step * 1.03) / (half * 2))), rank: 0 }); continue; } for (const e of [-0.25, 0.25]) { const X = x + dx * step * e, Z = z + dz * step * e; if (contRoadDistance(X, Z) >= 0.55) pieces.push({ x: X, z: Z, yaw, s: 0.55, rank: 0 }); } } } from = to[1];
     }
   });
+  if (way) gates.push(way);
   // Beside a gate the wall ends where the wheels go: a length that reaches into the road is cut to what stands clear of it, or left out.
   for (let i = pieces.length - 1; i >= 0; i--) {
     const q = pieces[i]!, g = gates.find((o) => far(o, q) < gate + 9); if (!g) continue;

@@ -81,8 +81,8 @@ export function refuge(s: Desk, ring: Ring): void {
 
   // ── Whoever has no more than canvas ──
   s.part('refuge:tents'); [[21, -9, 4.4], [-31, 34, 1.2]].forEach(([r, a, yaw], i) => { const q = place(at(r!, a!), to + yaw!, ROOM.half, 16); if (!q) return; put('refuge_half_tent', q, i, 2); worn(by(q, 0, 0.6), 3.4); sides.push(by(q, 0, 4.6)); extra(2 + i * 4, `ropes.${i}.0`, i ? 'folk_fisher' : 'pilgrim', by(q, -0.62, 3.95), q.yaw + Math.PI - 0.08, 'haul'); extra(2 + i * 5, `ropes.${i}.1`, i ? 'folk_farmwife' : 'villager', by(q, 0.62, 4.3), q.yaw + Math.PI + 0.08, 'haul'); });
-  const spread: readonly (readonly [number, number, number])[] = [[28, 26, 3.6], [33, 28, 4.4], [27, 31, 2.9], [41, 9, 4.4], [-24, 20, 1.4], [-27, 25, 2.1], [15, -12, 5.2], [44, 20, 3.9]]; spread.forEach(([r, a, yaw], i) => { const q = place(at(r, a), to + yaw, ROOM.tent, 12, 0.2); if (!q) return; put('refuge_tent', q, i, 4, (v) => v.ours && (i < 6 || v.growth >= 2)); worn(by(q, 0, 1.4), 2.3); sides.push(by(q, 0, 3)); });
-  s.part('refuge:pen'); const pen = place(at(50, 3), to + 4.3, ROOM.pen, 18);
+  const spread: readonly (readonly [number, number, number])[] = [[28, 26, 3.6], [33, 28, 4.4], [27, 31, 2.9], [41, 9, 4.4], [-24, 20, 1.4], [-27, 25, 2.1], [15, -12, 5.2], [44, 20, 3.9], [36, 6, 4.0], [46, 12, 3.4], [47, -3, 4.6], [31, 22, 3.1], [-30, 7, 1.0], [-36, 14, 1.9], [-41, 27, 0.6], [-36, 40, 1.3], [27, -20, 5.4], [52, 18, 3.7], [-29, 48, 0.4], [40, 28, 2.7]]; spread.forEach(([r, a, yaw], i) => { const q = place(at(r, a), to + yaw, ROOM.tent, i < 8 ? 12 : 21, 0.2); if (!q) return; put('refuge_tent', q, i, 4, (v) => v.ours && (i < 16 || v.growth >= 2)); worn(by(q, 0, 1.4), 2.3); sides.push(by(q, 0, 3)); });
+  s.part('refuge:pen'); const pen = place(at(40, -14), to + 4.3, ROOM.pen, 18);
   if (pen) { put('refuge_pen', pen, 0, 1); worn(pen, 3.7); sides.push(by(pen, 0, 3.8)); ([['march_cow', -1.4, -0.4, 14], ['goat', 0.9, 0.7, 10], ['goat', 1.7, -0.9, 18]] as const).forEach(([look, x, z, rank], i) => extra(rank, `pen.${i}`, look, by(pen, x, z), pen.yaw + 0.8 + i * 2.1, 'graze')); }
 
   // ── What they would not leave behind ──
