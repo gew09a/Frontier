@@ -1,2 +1,17 @@
-packages/server/test/frontDev.test.ts(63,136): error TS7053: Element implicitly has an 'any' type because expression of type '"front:quartermaster"' can't be used to index type 'Readonly<Record<PersonId, PersonDef>>'.
-  Property 'front:quartermaster' does not exist on type 'Readonly<Record<PersonId, PersonDef>>'.
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
+slowest way: 195 ms
+
+ ✓ packages/server/test/frontDev.test.ts (4 tests) 18318ms
+   ✓ the dev panel in The Crossing (4)
+     ✓ lets the owner go anywhere online, and never move the war the others play in 2275ms
+ ✓ packages/client/test/dev-front.test.ts (2 tests) 315ms
+   ✓ sends only what the server understands 309ms
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  17:46:59
+   Duration  20.20s (tests 93%, import 5%, transform 1%)
+
