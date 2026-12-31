@@ -1,47 +1,7 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ tests/integration/landSense.test.ts (20 tests) 66141ms
-   ✓ hollowdown (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 6561ms
-   ✓ sallowfen (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2475ms
-   ✓ elderwood (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 4202ms
-   ✓ skerrow (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2989ms
-   ✓ dawnreach (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 5057ms
-   ✓ highmarch (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3009ms
-   ✓ amberveldt (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 4142ms
-   ✓ jadewater (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 4591ms
-   ✓ sunscar (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3148ms
-   ✓ frostmere (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3620ms
-   ✓ gloamwood (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2028ms
-   ✓ palewaste (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2752ms
-   ✓ cinderlands (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3844ms
-   ✓ stormcrown (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1864ms
-   ✓ wyrmspine (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1372ms
-   ✓ riven (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1801ms
-   ✓ hollowdown, thing by thing (1)
-     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 3340ms
-   ✓ sallowfen, thing by thing (1)
-     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2460ms
-   ✓ knows how much ground every kind of thing covers 6054ms
-
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  21:07:26
-   Duration  75.49s (tests 88%, transform 10%, import 2%)
-
+[error] Failed to load resource: the server responded with a status of 404 (Not Found)
+[warning] THREE.WARNING: Multiple instances of Three.js being imported.
+fall {"calls":131,"triangles":764276,"programs":25,"geometries":98,"x":800,"y":145,"z":-1110,"fetchMs":109,"createMs":4657,"helped":true,"settleMs":186,"built":0,"updateMs":0.097,"slots":129,"kinds":22,"items":2981,"vertices":101939,"near":50,"far":41,"cards":64365,"portraits":40,"home":"f_eastwood"
+wood {"calls":133,"triangles":1010228,"spent":{"land":1113,"rivers":30,"bridges":50,"foliage":260,"things":115,"woods":51,"drift":1,"small things":2,"air":1},"drawn":{"land":48,"woods":2,"small things":1,"bridges":5,"things":16,"foliage":22,"rest":1,"air":1,"rivers":5,"puffs":1,"drift":2},"x":700,"y
+camp {"calls":140,"triangles":877632,"spent":{"land":1113,"rivers":30,"falls":1,"bridges":56,"foliage":255,"things":93,"woods":63,"drift":1,"small things":1,"air":1},"drawn":{"land":45,"woods":2,"small things":1,"things":17,"foliage":22,"rest":5,"air":1,"rivers":5,"puffs":1,"drift":3},"x":170,"y":13
+gorge {"calls":134,"triangles":884358,"spent":{"land":1106,"rivers":18,"bridges":36,"foliage":267,"things":92,"woods":55,"drift":1,"small things":3,"air":1},"drawn":{"land":54,"woods":2,"small things":1,"things":13,"foliage":22,"rest":1,"air":1,"rivers":4,"puffs":1,"drift":2},"x":-385,"y":150,"z":13
+shelf {"calls":122,"triangles":869983,"spent":{"land":1075,"rivers":17,"falls":1,"bridges":34,"foliage":268,"things":65,"woods":53,"drift":1,"small things":3,"air":1},"drawn":{"land":59,"woods":2,"small things":1,"bridges":5,"things":7,"foliage":17,"rest":1,"air":1,"rivers":5,"puffs":1,"drift":2},"x
