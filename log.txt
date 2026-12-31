@@ -1,17 +1,20 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 89292ms
-   ✓ settlements on the real land (6)
-     ✓ there are some forty places the land suggests, and every one has room for a town 10550ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 51538ms
-     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 6342ms
-     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 17506ms
-     ✓ is worked out in pieces that no tick feels 1205ms
-     ✓ is the same every time, on both sides 1497ms
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9: the map, the game clock and quests are as they were, and no time has passed
+kill -9: 9 nodes, day 2.176 (was 2.116, 3 s down), quest at 3/6, turned-in quest on cooldown for 296 s
+
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9 in the very moment a quest is turned in: player, quest and town always agree
+kill -9 while turning in a quest, 6 times: 2 stored completely, 4 not at all, 0 in between
+
+ ✓ tests/integration/restart-world.test.ts (3 tests) 89712ms
+   ✓ restart: the living world (3)
+     ✓ kill -9: the map, the game clock and quests are as they were, and no time has passed 25324ms
+     ✓ kill -9 in the very moment a quest is turned in: player, quest and town always agree 51701ms
+     ✓ graceful: the map is stored to the last point of experience 12619ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  23:14:29
-   Duration  96.78s (tests 92%, transform 6%, import 1%)
+      Tests  3 passed (3)
+   Start at  23:14:33
+   Duration  96.12s (tests 93%, transform 5%, import 1%)
 
