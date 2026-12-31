@@ -1,48 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/shared/test/nearLands.test.ts (7 tests | 3 failed) 241ms
-   ❯ the zones round the coast (7)
-     ✓ are shown to nobody who has not asked 1ms
-     ✓ eastwood: a sound file, on whole cells, with the ground of the coast where the road comes in 58ms
-     × moors: a sound file, on whole cells, with the ground of the coast where the road comes in 51ms
-     × westcape: a sound file, on whole cells, with the ground of the coast where the road comes in 48ms
-     × southcape: a sound file, on whole cells, with the ground of the coast where the road comes in 34ms
-     ✓ has not one tree on the moors 46ms
-     ✓ have one raw good each, and one of each kind 0ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 2578ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1087ms
+     ✓ keeps its distance across the borders of cells 1281ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  20:48:46
+   Duration  6.88s (transform 51%, tests 38%, import 11%)
 
- FAIL  packages/shared/test/nearLands.test.ts > the zones round the coast > moors: a sound file, on whole cells, with the ground of the coast where the road comes in
-AssertionError: 2630, -2590: expected 7.8799999999999955 to be less than 0.03
- ❯ packages/shared/test/nearLands.test.ts:29:193
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
-
- FAIL  packages/shared/test/nearLands.test.ts > the zones round the coast > westcape: a sound file, on whole cells, with the ground of the coast where the road comes in
-AssertionError: -3210, -1660: expected 9.720000000000027 to be less than 0.03
- ❯ packages/shared/test/nearLands.test.ts:29:193
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
-
- FAIL  packages/shared/test/nearLands.test.ts > the zones round the coast > southcape: a sound file, on whole cells, with the ground of the coast where the road comes in
-AssertionError: 215, 3305: expected 0.4000000000000057 to be less than 0.03
- ❯ packages/shared/test/nearLands.test.ts:29:193
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
-
-
- Test Files  1 failed (1)
-      Tests  3 failed | 4 passed (7)
-   Start at  20:48:42
-   Duration  578ms (tests 48%, transform 31%, import 21%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/test/nearLands.test.ts,title=packages/shared/test/nearLands.test.ts > the zones round the coast > moors%3A a sound file%2C on whole cells%2C with the ground of the coast where the road comes in,line=29,column=193::AssertionError: 2630, -2590: expected 7.8799999999999955 to be less than 0.03%0A ❯ packages/shared/test/nearLands.test.ts:29:193%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/test/nearLands.test.ts,title=packages/shared/test/nearLands.test.ts > the zones round the coast > westcape%3A a sound file%2C on whole cells%2C with the ground of the coast where the road comes in,line=29,column=193::AssertionError: -3210, -1660: expected 9.720000000000027 to be less than 0.03%0A ❯ packages/shared/test/nearLands.test.ts:29:193%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/test/nearLands.test.ts,title=packages/shared/test/nearLands.test.ts > the zones round the coast > southcape%3A a sound file%2C on whole cells%2C with the ground of the coast where the road comes in,line=29,column=193::AssertionError: 215, 3305: expected 0.4000000000000057 to be less than 0.03%0A ❯ packages/shared/test/nearLands.test.ts:29:193%0A%0A
