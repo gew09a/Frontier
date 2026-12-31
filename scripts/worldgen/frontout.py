@@ -207,6 +207,8 @@ def write(m, say):
     np.savez_compressed(os.path.join(CACHE, 'frontline.npz'), h=h, who=who, a=a, steep=steep, inland=m['inland'], feet=feet, lake=m['lake'], core=m['core'])
     with open(os.path.join(CACHE, 'rivers.pkl'), 'wb') as f:
         pickle.dump([(r['x'], r['z'], r['half']) for r in m['rivers']], f)
+    with open(os.path.join(CACHE, 'roads.pkl'), 'wb') as f:
+        pickle.dump([(r['x'], r['z'], r['half'], bool(r.get('path'))) for r in m['roads']], f)
     for r in m['ways']:
         lv = at(h, r['x'], r['z'])
         s = np.abs(np.diff(lv)) / np.maximum(np.diff(H.along(r['x'], r['z'])), 0.1)

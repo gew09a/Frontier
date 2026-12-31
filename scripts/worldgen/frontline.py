@@ -15,7 +15,7 @@ import drawn as Dr
 import saltmouth as S
 import forms as M
 import frontplan as P
-from frontground import terrain
+from frontground import drawn_ways, terrain
 import water as H
 from frontbase import CELL, N, SEED, X0, Z0, at, away, box, far_from, inside, lobed, lying, part, ridge_of, w, xs, zs
 from frontplan import ALL_WILDS, HOME, LATER, NODES, PLACE
@@ -128,7 +128,8 @@ def rivers_():
     # What flows into another ends where it meets it, at its height.
     for k, r in enumerate(rivers):
         if r['mouth'] == 'river':
-            o = min((o for o in rivers if o is not r and o['mouth'] == 'sea'), key=lambda o: np.hypot(o['x'] - r['x'][-1], o['z'] - r['z'][-1]).min())
+            # The nearest, and of two that are as near the greater one: a brook runs into a brook as well as into the river.
+            o = min((o for o in rivers if o is not r), key=lambda o: np.hypot(o['x'] - r['x'][-1], o['z'] - r['z'][-1]).min() - 3 * float(o['half'][-1]))
             i = int(np.argmin(np.hypot(o['x'] - r['x'][-1], o['z'] - r['z'][-1])))
             r['x'][-1], r['z'][-1] = o['x'][i], o['z'][i]
             r['level'] = np.maximum(r['level'], o['level'][i])
@@ -145,7 +146,10 @@ def valley(h, r):
     if S.FINE is not None or r['deepcut']:
         # Where the land has been shaped its valleys are there, gorges among them: only the bed and its banks are cut.
         k = 1 if S.FINE is not None else np.max([smooth(q, 0.6 * q, np.hypot(p.xs - a, p.zs - b)) for a, b, q in r['deepcut']], 0)
-        tight = lv + 0.9 + 2.6 * np.maximum(out - (3 + 0.3 * room), 0)
+        # Rock stands steep beside it, earth lies as earth does.
+        rocky = (np.hypot(*np.gradient(blur(h[win].astype(np.float32), 5, CELL), CELL)) > 0.95).astype(np.float32)
+        bank = 0.6 + 2.0 * smooth(0.15, 0.6, blur(cv2.dilate(rocky, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25))), 14, CELL)) if S.FINE is not None else 2.6
+        tight = lv + 0.9 + bank * np.maximum(out - (3 + 0.3 * room), 0)
         high = high + (tight - high) * k
     was = h[win]
     least = lv + 0.55 + (was - lv - 0.55) * smooth(8, 60, out)
@@ -373,6 +377,8 @@ def make():
     for x, z, r in [v for v in ALL_WILDS.values()] + [(l[3], l[4], l[5]) for l in P.LAKES]:
         win = box(x, z, r + 180)
         clear[win] = np.minimum(clear[win], np.hypot(xs[win] - x, zs[win] - z) - r - 16)
+    path_far, dug, faces = drawn_ways()
+    clear = np.minimum(clear, path_far - 12)
     narrow = np.full(h.shape, 1e3, np.float32)
     for x, z in [np.array(n[1:3], float).T for n in P.NARROWS]:
         # A line of works will stand here: the ground is even, a stone's throw before and behind it.
@@ -411,7 +417,8 @@ def make():
     h = np.clip(h, cv2.erode(was, round_) - 0.5, cv2.dilate(was, round_) + 0.5)
     h = closed(h, was)
     h = M.crumbs(h, hold)
-    h = filled(h, rise, wet, inland, keep)
+    h = h + (was - h) * faces
+    h = filled(h, rise, wet, inland, np.maximum(keep, dug))
     h = ramps(no_traps(h))
     say('walls and slopes')
     return dict(h=h.astype(np.float32), inland=inland, calm=calm, rivers=rivers, outside=outside, yaws=yaws, wet=wet, stands=stands, rise=rise, core=core, who=who, bare=bare, border=within, lake=lake, lakes=lake_list)

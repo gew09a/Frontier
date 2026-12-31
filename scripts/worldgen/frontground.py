@@ -2,6 +2,7 @@
 import cv2
 import numpy as np
 
+import drawn as Dr
 import frontplan as P
 import saltmouth as S
 import saltshape as Z
@@ -9,6 +10,7 @@ from frontbase import CELL, SEED, box, far_from, w, xs, zs
 from frontplan import NODES
 from native import f32
 from relief import blur, smooth, warp
+from zoneform import along
 
 
 def terrain():
@@ -75,3 +77,23 @@ def grounds(h, inland, wall, water):
         votes = [blur((who == i + 1).astype(np.float32), 24, CELL) for i in range(len(P.COUNTRIES))]
         who = (np.argmax(votes, 0) + 1).astype(np.uint8)
     return who, bare.astype(np.float32)
+
+
+def drawn_ways():
+    """Metres to the nearest path, where a valley or a way has been cut (0 to 1), and how much of its drawn face the ground keeps (0 to 1): the shelf of every path, and the rock on both sides of a narrow. What evens out half-steep ground would open them again."""
+    far, keep, dug = np.full(xs.shape, 1e3, np.float32), np.zeros(xs.shape, np.float32), np.zeros(xs.shape, np.float32)
+    for p in Z.PATHS:
+        x, z, _t = along(p['line'], 6)
+        win, d, _s, _c = Dr.lie(w, x, z, [x], 60)
+        far[win] = np.minimum(far[win], d)
+    keep = np.maximum(keep, smooth(24, 7, far))
+    for v in Z.CUTS:
+        x, z = Dr.curve(*np.array([p[:2] for p in v['line']], float).T, 6)
+        win, d, _s, _c = Dr.lie(w, x, z, [x], 90)
+        dug[win] = np.maximum(dug[win], smooth(62, 34, d))
+        for a, b in zip(v['line'][:-1], v['line'][1:]):
+            if max(a[4], b[4]) >= 1.4:
+                x, z = np.linspace([a[0], a[1]], [b[0], b[1]], 5).T
+                win, d, _s, _c = Dr.lie(w, x, z, [x], 90)
+                keep[win] = np.maximum(keep[win], smooth(max(a[3], b[3]) + 48, max(a[3], b[3]) + 18, d))
+    return far, np.maximum(dug, keep), keep

@@ -133,6 +133,30 @@ def cut(sheet, h, v, k):
     return h
 
 
+def along(pts, step=6.0):
+    """A path from its drawing: points every few metres, and how far along it each lies."""
+    c = curve([(p[0], p[1]) for p in pts], step)
+    s = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))]
+    t = np.linspace(0, s[-1], max(3, int(s[-1] / step) + 1))
+    return np.interp(t, s, c[:, 0]), np.interp(t, s, c[:, 1]), t
+
+
+def path(sheet, h, p, k):
+    """A path feet have worn: a shelf two men wide in the hillside, rising evenly from one end to the other. level: it only follows what is cut there already."""
+    if p.get('level'):
+        return h
+    x, z, t = along(p['line'], 10.0)
+    at = lambda a, b: float(np.median(h[max(int((b - sheet.z0) / sheet.cell) - 1, 0):, max(int((a - sheet.x0) / sheet.cell) - 1, 0):][:3, :3]))
+    y0, y1 = at(x[0], z[0]), at(x[-1], z[-1])
+    y = y0 + (y1 - y0) * t / t[-1]
+    win, d, (lv,) = sheet.lie(np.stack([x, z, y], 1), 70, 0)
+    out = np.maximum(d - 2.6, 0)
+    was = h[win]
+    # Cut into the slope above, banked up below; both as steep as earth and stones will lie.
+    h[win] = np.where(d < 60, np.clip(was, lv - 1.05 * out, lv + 1.5 * out), was)
+    return h
+
+
 def ridge(sheet, h, r, k):
     """A rocky hill or a row of them. line: (x, z, how high over the land, half its width); steep: which side breaks off, degrees (0 south, 90 east); crag: how much of it is rock."""
     pts = r['line'] if len(r['line']) > 1 else [r['line'][0], (r['line'][0][0] + 1, r['line'][0][1] + 1, *r['line'][0][2:])]
@@ -249,4 +273,6 @@ def shaped(h, xs, zs, inner, base, Z):
     for k, v in enumerate(Z.CUTS):
         if v.get('open', True):
             g = cut(s, g, v, k)
+    for k, p in enumerate(Z.PATHS):
+        g = path(s, g, p, k)
     return g.astype(np.float32)

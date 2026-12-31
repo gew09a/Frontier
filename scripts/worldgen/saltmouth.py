@@ -28,7 +28,7 @@ SIZE_OF = dict(threshold='camp', gullstair='post', redmeadow='village', bellows=
 # Where people live off the land: how far their fields reach, metres.
 FARMS = dict(redmeadow=560, longbridge=620, coldlantern=480, stepfield=520, saltteeth=340, highseat=460)
 # About where, which way the gate looks (0 south, 90 east), how the level ground is turned.
-ABOUT = dict(threshold=(-140, -860, 80, 0), gullstair=(-740, -1390, 150, 20), redmeadow=(360, -1610, 200, 0), bellows=(1400, -2330, -80, 60), underbough=(1730, 990, -70, 0), longbridge=(1480, -830, -80, 75), windgate=(2790, -760, 270, -30), coldlantern=(2110, 60, -60, 30), highseat=(2300, 640, -90, 0), saltteeth=(300, 900, 0, 80),
+ABOUT = dict(threshold=(-140, -860, 80, 0), gullstair=(-740, -1390, 150, 20), redmeadow=(360, -1610, 200, 0), bellows=(1400, -2330, -80, 60), underbough=(1730, 990, -70, 0), longbridge=(1480, -830, -80, 75), windgate=(2790, -760, 270, -30), coldlantern=(2110, 60, -60, 30), highseat=(2290, 650, -90, 0), saltteeth=(300, 900, 0, 80),
              tanpits=(990, 1450, -30, -40), drumfield=(1880, 1620, -90, 15), stepfield=(1190, 2650, -80, -60), deafwater=(2210, -1440, 200, 0))
 
 
@@ -41,7 +41,7 @@ def settle(id_, x, z, yaw, turn):
     rough = np.sqrt(np.maximum(nd.uniform_filter(H ** 2, int(2 * k) + 1) - nd.uniform_filter(H, int(2 * k) + 1) ** 2, 0))
     d = np.hypot(X - x, Z - z)
     cost = rough * 9 + 2.2 * d + 4 * np.maximum(0.8 * r - STREAM, 0) + 6 * np.maximum(r + 25 - SHORE, 0) + 5 * np.maximum(r + 260 - WALL, 0)
-    cost[(d > 180) | SEA | (IN < 0)] = 1e9
+    cost[(d > 60) | SEA | (IN < 0)] = 1e9
     j, i = np.unravel_index(int(np.argmin(cost)), cost.shape)
     y = float(np.median(H[max(j - 6, 0):j + 7, max(i - 6, 0):i + 7]))
     return id_, float(G[i]), float(G[j]), round(max(y, 6.0), 1), yaw, l
@@ -60,7 +60,7 @@ EXITS = [('eastgate', 'highseat', 2943, 615), ('moor_pass', 'bellows', 2687, -25
 # On the way there it goes by these.
 EXIT_VIA = {'coast_road': [(-1022, -1560), (-1142, -1560), (-1500, -1590), (-1680, -1690), (-1850, -1830), (-2230, -1960)]}
 # Bridges from rim to rim over a gorge: where they begin and end. Such a one is as high as the lower rim.
-BRIDGES = [(2366, -1436, 2474, -1444), (-1142, -1560, -1022, -1560)]
+BRIDGES = [(2366, -1436, 2474, -1444), (-1142, -1560, -1022, -1560), (1462, -902, 1374, -800)]
 PAVED = {('saltteeth', 'tanpits'), ('tanpits', 'underbough'), ('underbough', 'coldlantern'), ('coldlantern', 'highseat')}
 
 
@@ -90,11 +90,11 @@ def way(a, b):
 
 
 # Where a road goes on purpose: up the Edge there are only a few ways, and over the gorge one bridge.
-THROUGH = {('threshold', 'gullstair'): [(-370, -1000), (-545, -1150), (-700, -1280)], ('threshold', 'redmeadow'): [(60, -1020), (200, -1210), (300, -1430)], ('redmeadow', 'longbridge'): [(740, -1620), (960, -1500), (1190, -1270), (1330, -1040)],
+THROUGH = {('threshold', 'gullstair'): [(-370, -1000), (-545, -1150), (-700, -1280)], ('threshold', 'redmeadow'): [(60, -1020), (200, -1210), (295, -1420)], ('redmeadow', 'longbridge'): [(740, -1620), (960, -1500), (1190, -1270), (1330, -1040)],
            ('bellows', 'longbridge'): [(1330, -2000), (1180, -1700), (1010, -1470), (1190, -1270), (1330, -1040)], ('longbridge', 'deafwater'): [(1720, -1040), (1930, -1220), (2110, -1370)], ('deafwater', 'windgate'): [(2366, -1436), (2474, -1444), (2590, -1290), (2640, -1050)],
-           ('windgate', 'coldlantern'): [(2700, -520), (2570, -260), (2400, -40)], ('tanpits', 'stepfield'): [(1060, 1780), (1125, 2050), (1085, 2400)], ('longbridge', 'saltteeth'): [(1330, -560), (1090, -190), (1060, 220), (880, 640), (560, 830)], ('underbough', 'drumfield'): [(1500, 1010), (1435, 1105), (1520, 1330), (1660, 1470)],
-           ('stepfield', 'drumfield'): [(1430, 2560), (1580, 2450), (1720, 2280), (1790, 2080), (1850, 1880)], ('drumfield', 'highseat'): [(2190, 1440), (2360, 1190), (2160, 1000), (2060, 890)],
-           ('coldlantern', 'highseat'): [(1985, 420), (1960, 700), (2130, 860)], ('windgate', 'highseat'): [(2700, -520), (2570, -260), (2400, -40), (1985, 420), (1960, 700), (2130, 860)]}
+           ('windgate', 'coldlantern'): [(2700, -520), (2570, -260), (2400, -40)], ('tanpits', 'stepfield'): [(1060, 1780), (1125, 2050), (1085, 2400)], ('longbridge', 'saltteeth'): [(1462, -902), (1374, -800), (1300, -600), (1090, -190), (1060, 220), (880, 640), (560, 830)], ('longbridge', 'underbough'): [(1462, -902), (1374, -800), (1340, -600), (1480, -330), (1530, 60), (1510, 300), (1600, 520)], ('underbough', 'drumfield'): [(1500, 1010), (1435, 1105), (1520, 1330), (1660, 1470)],
+           ('stepfield', 'drumfield'): [(1430, 2560), (1580, 2450), (1720, 2280), (1790, 2080), (1850, 1880)], ('drumfield', 'highseat'): [(2190, 1440), (2360, 1190), (2170, 1000), (2090, 905), (2150, 850)],
+           ('coldlantern', 'highseat'): [(1915, 600), (1960, 780), (2010, 900), (2090, 905), (2150, 850)], ('windgate', 'highseat'): [(2700, -520), (2570, -260), (2400, -40), (2150, 180), (1915, 600), (1960, 780), (2010, 900), (2090, 905), (2150, 850)]}
 VIA = {l: THROUGH.get(l) or way(*l) for l in LINKS}
 
 
@@ -184,11 +184,12 @@ MARKS = {
     'saltteeth': (10, 124, 220, None), 'tanpits': (9, 114, 210, None), 'drumfield': (14, 142, 250, None), 'stepfield': (10, 130, 230, None), 'deafwater': (9, 86, 190, None),
 }
 
+LAKES = saltshape.POOLS
 COUNTRIES = ['f_strand', 'f_longgrass', 'f_bellows', 'f_underbough', 'f_shoulder', 'f_seat', 'f_teeth', 'f_fen', 'f_falls', 'f_drums', 'f_steps']
 # One country in five kinds of ground; the others rest until their own zones are made.
 USED = dict(f_strand='The Shore', f_longgrass='The Farmland', f_underbough='The Greenwood', f_shoulder='The Foothills', f_fen='The Marsh')
 CALLED = USED
-HEARTS, COAST, ISLES, GROUND, BORDERS, MASSES, NARROWS, TORS, EDGES, LAKES, RAMPS, HOLLOWS, SHEER, NORTH = [], [], [], [], [], [], [], [], [], [], [], [], [], []
+HEARTS, COAST, ISLES, GROUND, BORDERS, MASSES, NARROWS, TORS, EDGES, _LAKES, RAMPS, HOLLOWS, SHEER, NORTH = [], [], [], [], [], [], [], [], [], [], [], [], [], []
 GROWS = dict(
     f_strand=[('meadow', 0.9, {}), ('heath', 0.55, dict(sway=-1.1)), ('broadleaf', 1.3, dict(patches=(0.30, 0.42))), ('seacliff', 1.5, dict(shore=(60, 20), low=(12, 26)))],
     f_longgrass=[('meadow', 1.0, {}), ('broadleaf', 1.5, dict(patches=(0.30, 0.40)))],
