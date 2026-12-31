@@ -1,8 +1,15 @@
-nobody there: a step 1.4 ms (p95 5.82, most 5362.17)
-20 along the front
-15 s: a step 10.28 ms (p95 23.55, p99 33.72, most 47.34) of 50; 9 kB/s each; 17 known, 10 foes; fallen 0; 0 lost
-30 s: a step 7.49 ms (p95 18.76, p99 31.82, most 36.03) of 50; 10 kB/s each; 27 known, 15 foes; fallen 0; 0 lost
-45 s: a step 7.05 ms (p95 16.48, p99 28.91, most 35.51) of 50; 10 kB/s each; 30 known, 19 foes; fallen 0; 0 lost
-60 s: a step 6.4 ms (p95 15.29, p99 30.98, most 35.38) of 50; 10 kB/s each; 28 known, 15 foes; fallen 0; 0 lost
-75 s: a step 7.32 ms (p95 17.96, p99 29.23, most 52.94) of 50; 11 kB/s each; 23 known, 10 foes; fallen 0; 0 lost
-90 s: a step 7.11 ms (p95 15.93, p99 26.17, most 32.31) of 50; 11 kB/s each; 20 known, 10 foes; fallen 0; 0 lost
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/aldermark.test.ts (14 tests) 75525ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 69588ms
+     ✓ remembers who was killed, also while nobody is there 1034ms
+   ✓ getting about (6)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3836ms
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  15:03:17
+   Duration  82.54s (tests 92%, transform 7%, import 1%)
+
