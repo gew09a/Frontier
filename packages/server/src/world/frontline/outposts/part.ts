@@ -27,7 +27,9 @@ export const outpostsOfTheShore: FrontPart = {
   },
   run(zone) {
     const f = warIn(zone), o = frontIn(zone); if (!f || !o || !f.war.front) return;
-    if (zone.now >= o.stepAt) { const dt = o.stepAt === 0 ? STEP_MS : Math.min(5000, zone.now - o.stepAt + STEP_MS); o.stepAt = zone.now + STEP_MS; tendBanners(f, o, dt * f.fast); look(f, o); tendBands(f, o); tendFights(f, o); tendCamps(f, o); tellFront(f, o); tendTraffic(f); }
+    if (zone.now >= o.stepAt) { const dt = o.stepAt === 0 ? STEP_MS : Math.min(5000, zone.now - o.stepAt + STEP_MS); /* A quarter of a second beside the step of the war itself, from the second time on. */ o.stepAt = zone.now + (o.stepAt === 0 ? STEP_MS * 1.25 : STEP_MS); o.halfAt = zone.now + STEP_MS / 4; tendBanners(f, o, dt * f.fast); look(f, o); tellFront(f, o); tendTraffic(f); }
+    // What of it is flesh and timber, in a step of its own.
+    else if (o.halfAt > 0 && zone.now >= o.halfAt) { o.halfAt = 0; tendBands(f, o); tendFights(f, o); tendCamps(f, o); }
     buildCamps(f, o); rollBands(f); rollGoing(f); walkIn(zone, o); rollCarts(f); tendOurs(f);
   },
   arrived(zone, p) { const f = warIn(zone), o = frontIn(zone); if (f && o) tellNewcomer(f, o, p); },
