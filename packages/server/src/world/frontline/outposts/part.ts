@@ -1,4 +1,4 @@
-import { FRONT_ON, homeOf, openFront, type NodeId, type OutpostId } from '@frontier/shared/frontline';
+import { FRONT_ON, homeOf, measureWays, openFront, type NodeId, type OutpostId } from '@frontier/shared/frontline';
 import { createNpc, type EnemyEntity, type PlayerEntity } from '../../../sim/entities.ts';
 import { addLife } from '../../../sim/regions.ts';
 import { addEntity, removeEntity } from '../../../sim/zone.ts';
@@ -22,7 +22,7 @@ export const outpostsOfTheShore: FrontPart = {
   id: 'outposts',
   settle(zone) {
     const f = warIn(zone); if (!f || !FRONT_ON) return;
-    const { line: _, ...war } = f.war; f.war = { ...war, front: openFront(f.plan, f.war, f.war.front) }; const o = openIn(zone); look(f, o); addLife(zone, campLife(f)); beginOurs(f);
+    const { line: _, ...war } = f.war; f.war = { ...war, front: openFront(f.plan, f.war, f.war.front) }; measureWays(f.plan); const o = openIn(zone); look(f, o); addLife(zone, campLife(f)); beginOurs(f);
   },
   run(zone) {
     const f = warIn(zone), o = frontIn(zone); if (!f || !o || !f.war.front) return;

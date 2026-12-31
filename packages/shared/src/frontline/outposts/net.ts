@@ -110,6 +110,8 @@ function wayOf(plan: FrontPlan, link: number): Way {
 }
 /** Metres from the one to the other. */
 export const metresOf = (plan: FrontPlan, link: number): number => wayOf(plan, link).length;
+/** All of them at once, before anybody is there: else the first time somebody is sent anywhere costs a step of the server two tenths of a second. */
+export function measureWays(plan: FrontPlan): void { netOf(plan).links.forEach((_, k) => { wayOf(plan, k); }); }
 export function footway(plan: FrontPlan, link: number): { readonly points: readonly (readonly [x: number, z: number])[]; readonly length: number } {
   const w = wayOf(plan, link), points = w.points ??= w.raw.map(([x, z]) => (lieAt(x, z).deep > 0.8 && contRoadDistance(x, z) > -0.5 ? bridgeAt(x, z) : [x, z] as const)); return { points, length: w.length };
 }

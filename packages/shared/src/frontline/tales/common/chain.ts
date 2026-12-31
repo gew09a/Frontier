@@ -22,17 +22,17 @@ export const PICKET_IN_THE_OPEN: Words = {
 export const RING_WORDS: readonly Words[] = [
   {
     name: 'Break Their Ring',
-    text: 'The Vhar have surrounded us. Their outposts stand within sight of each other, all the way around, and some of them block the way to {place}.\n\nPick one and clear it. Then stand at the fire until our banner is up, and hold the spot until our soldiers arrive.',
+    text: 'The Vhar have surrounded us, and their outposts block the way to {place}.\n\nPick one and clear it. Stand at the fire until our banner is up, and hold the spot until our soldiers arrive.',
     wait: 'Look for the smoke of their campfires. Clear an outpost near {place}.',
     done: 'Good. That is one hole in their ring, and our soldiers are using it already.',
   }, {
     name: 'An Outpost near {place}',
-    text: 'We can\'t get to {place} while the Vhar hold the ground in front of it. A few soldiers sit at every fire, and patrols walk between them.\n\nClear one of the outposts. The others nearby will send help, so be quick.',
+    text: 'A few Vhar soldiers sit at every fire in front of {place}, and patrols walk between them.\n\nClear one of these outposts. The others nearby will send help, so be quick.',
     wait: 'The outposts are marked on your map. Clear one near {place}.',
     done: 'Well done. They will try to close the gap, so let\'s keep pushing.',
   }, {
     name: 'Push the Front',
-    text: 'Our lines end well before {place}. Every outpost we take moves them forward.\n\nTake one from the Vhar. A small group is enough for a campfire. Bring more people for a camp with a barricade.',
+    text: 'Every outpost we take moves our lines closer to {place}.\n\nTake one from the Vhar. A small group is enough for a campfire. Bring more people for a camp with a barricade.',
     wait: 'Clear a Vhar outpost near {place}.',
     done: 'Our people are already setting up camp there.',
   },
