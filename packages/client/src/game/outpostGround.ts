@@ -1,5 +1,5 @@
 import { CELL_M, type Structure } from '@frontier/shared';
-import { FRONT_PLAN, YARD_R, alongWay, builtOf, frontLines, hasNet, outpostLook, outpostNet, outpostOf, pageFront, siteName, takeNet, thingsAt, viewKeyOf, type Front, type OutpostDef, type OutpostId, type OutpostServerMsg, type Phases, type WireBand, type WireOutpost } from '@frontier/shared/frontline';
+import { FRONT_PLAN, YARD_R, placeOnWay, builtOf, frontLines, hasNet, outpostLook, outpostNet, outpostOf, pageFront, siteName, takeNet, thingsAt, viewKeyOf, type Front, type OutpostDef, type OutpostId, type OutpostServerMsg, type Phases, type WireBand, type WireOutpost } from '@frontier/shared/frontline';
 import { landBuilt } from './landCollision.ts';
 
 /**
@@ -49,7 +49,7 @@ export const outposts = {
   near(x: number, z: number, m: number): OutpostDef | null { let best: OutpostDef | null = null, far = m; for (const d of list) { const q = Math.hypot(d.x - x, d.z - z); if (q < far) { far = q; best = d; } } return best; },
   bands: (): Iterable<BandNow> => bands.values(),
   /** Where they are by now: told now and then, reckoned in between. */
-  bandAt(b: BandNow, now: number): { x: number; z: number; yaw: number } { return alongWay(b.way, metres(b, now), { x: 0, z: 0, yaw: 0 }); },
+  bandAt(b: BandNow, now: number): { x: number; z: number; yaw: number } { return placeOnWay(b.way, metres(b, now), { x: 0, z: 0, yaw: 0 }); },
   /** ms until they are there, if nobody holds them up. */ bandEta: (b: BandNow, now: number): number => ((b.long - metres(b, now)) / (b.mps || 2.2)) * 1000,
   /** Once per frame: at most one of them is laid out. */
   work(x: number, z: number): void {
