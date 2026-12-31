@@ -1,10 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/cards.test.ts (3 tests) 305ms
+ ✓ packages/client/test/waiting.test.ts (4 tests) 21ms
 
  Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  23:34:44
-   Duration  7.21s (transform 80%, import 15%, tests 4%)
+      Tests  4 passed (4)
+   Start at  23:34:47
+   Duration  6.47s (transform 83%, import 17%)
 
