@@ -1,5 +1,5 @@
 import { between, roll } from '../../dice.ts';
-import { landOf, type NodeId } from '../../types.ts';
+import type { NodeId } from '../../types.ts';
 import { isHomely } from '../first.ts';
 import { setOut, type Round } from '../men.ts';
 import { siteNo } from '../net.ts';
@@ -71,4 +71,3 @@ function towns(s: Round, a: OutpostsAround): void {
 }
 /** Of ours in the ground of a place, next to theirs: the one nearest to its walls. */
 function nearestOurs(s: Round, id: NodeId): number { const { net, l } = s, at = net.sites[siteNo(net, id)]!; let best = -1, m = Infinity; net.sites.forEach((q, i) => { if (q.post?.of !== id || l.side[i] !== 'ours' || !net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j])) return; const d = Math.abs(q.x - at.x) + Math.abs(q.z - at.z); if (d < m) { m = d; best = i; } }); return best; }
-export const zoneOfSite = (s: Round, i: number): string | null => { const q = s.net.sites[i]!; return q.post ? q.post.of && landOf(q.post.of) : landOf(q.id as NodeId); };

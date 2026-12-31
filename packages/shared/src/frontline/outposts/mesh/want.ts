@@ -21,7 +21,7 @@ export function theirWant(net: Net, o: OutpostsWar, l: Lay, i: number, alarm: nu
     return { stage, men: Math.min(q.most, Math.round(q.men[stage]! * much * grownBy(o).camp)) };
   }
   // Behind the front: a crossing or a bridge keeps its fire, what has been built on good ground stays, with a few to look after it.
-  if (!l.front[i]) return had >= 2 && isKey(net, i) ? { stage: had, men: POST.fort } : post.road && post.worth >= POST.watchWorth ? { stage: 1, men: POST.watch } : { stage: 0, men: 0 };
+  const holds = post.road && post.worth >= POST.watchWorth; if (!l.front[i]) return had >= 2 && (isKey(net, i) || (had >= 4 && holds)) ? { stage: had, men: POST.fort } : holds ? { stage: 1, men: POST.watch } : { stage: 0, men: 0 };
   if (l.rank[i] === 'between' || yields(net, o, l, i)) return { stage: 0, men: 0 };
   if (w.heat < HEAT.calm && !hot && w.built < 1.5 && (isHushed(net, i) || isGap(net, i))) return { stage: 0, men: 0 };
   const q = MESH.node; return { stage: hot || w.built > 1.01 || now - (w.front ?? now) >= q.after ? q.top : 1, men: Math.min(q.most, Math.round((w.heat >= HEAT.calm ? q.hot : q.men) * Math.sqrt(much))) };

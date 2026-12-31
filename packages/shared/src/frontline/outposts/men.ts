@@ -110,7 +110,7 @@ export function haul(s: Round, side: Side): void {
 }
 /** What can be fetched from an outpost behind the front: one wagon with a driver as soon as it is worth the way, and with the last of it whoever is left there and not wanted. */
 function cartload(s: Round, i: number, w: OutpostWar): { load: number; men: number } | null {
-  if (s.l.front[i] || w.fight || w.held || w.stuff < STUFF.least || w.men < 1) return null; const want = wants(s, i), down = w.built <= want.stage + 0.01;
+  if (s.l.front[i] || s.l.camp[i] || w.fight || w.held || w.stuff < STUFF.least || w.men < 1) return null; const want = wants(s, i), down = w.built <= want.stage + 0.01;
   return down ? { load: Math.min(w.stuff, STUFF.wagon * 2), men: Math.max(1, Math.floor(w.men - want.men)) } : w.stuff >= STUFF.wagon * 0.6 && w.men >= STRIP.hands ? { load: Math.min(w.stuff, STUFF.wagon), men: 1 } : null;
 }
 

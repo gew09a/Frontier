@@ -24,8 +24,8 @@ export function partsOf(net: Net, side: Sides): Int32Array {
   const part = new Int32Array(side.length).fill(-1); let n = 0; for (let s = 0; s < side.length; s++) { if (side[s] !== 'theirs' || part[s]! >= 0) continue; const list = [s]; part[s] = n; for (const i of list) for (const j of net.near[i]!) if (side[j] === 'theirs' && part[j]! < 0) { part[j] = n; list.push(j); } n++; }
   return part;
 }
-/** Where the roads out of the zone go through its border: the site there. */
-const gates = new WeakMap<Net, readonly number[]>(), GATE_M = 420;
+/** Where the roads out of the zone go through its border: the nearest site; the road along the coast begins far beyond the last of them. */
+const gates = new WeakMap<Net, readonly number[]>(), GATE_M = 1400;
 export function gatesOf(net: Net): readonly number[] { let g = gates.get(net); if (!g) gates.set(net, g = LAID_EXITS.flatMap((e) => { let best = -1, m = GATE_M; net.sites.forEach((s, i) => { const d = hypot(s.x - e.x, s.z - e.z); if (s.post && d < m) { m = d; best = i; } }); return best < 0 ? [] : [best]; })); return g; }
 
 export interface Backing {

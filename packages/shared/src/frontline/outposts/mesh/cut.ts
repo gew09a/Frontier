@@ -29,7 +29,7 @@ export function tendCut(s: Round, i: number, w: OutpostWar, here: number): Fate 
   const { net, l, now, dt } = s, q = MESH.cut; w.cut ??= now; delete w.dry; const holds = l.camp[i] ? q.camp[Math.min(4, Math.floor(w.built + 0.01)) as 0] : q.node, gone = now - w.cut;
   if (gone < holds) { if (w.men >= q.least && q.tries.some((t) => gone >= t * holds && gone - dt < t * holds)) breakOut(s, i, Math.floor(w.men / 2)); return w.men < 0.5 && here === 0 && w.built <= 0 ? 'starved' : null; }
   if (w.men < 0.5) return here === 0 ? 'starved' : null; w.gives ??= Math.max(1, Math.round(w.men)); if (!every(s, q.leaves, i)) return null;
-  if (w.men > w.gives * (1 - q.slaves / 10) + 0.01) { w.men = Math.max(0, w.men - 1); return 'goes'; }
+  if (w.men > w.gives - Math.floor((w.gives * q.slaves) / 10) + 0.01) { w.men = Math.max(0, w.men - 1); return 'goes'; }
   // Those who are left do not wait for the end.
   const way = spread(net, [i], () => true, 900, (j) => (l.side[j] === 'ours' ? 1 : 1.2)); let aim = -1; way.far.forEach((m, j) => { if (l.side[j] === 'ours' && net.sites[j]!.post && (aim < 0 || m < way.far[aim]!)) aim = j; });
   const chain = aim < 0 ? [] : chainTo(way, aim), first = chain.findIndex((j) => l.side[j] === 'ours'); if (first < 1) { w.men = Math.max(0, w.men - 1); return null; }
