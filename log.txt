@@ -1,62 +1,82 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontPlaces.test.ts (8 tests | 2 failed) 4945ms
-   ❯ a place of theirs (4)
-     ✓ is of a kind, and the lands have every kind there is 2ms
-     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1977ms
-     × lets a wagon through on every way in every state 864ms
-     ✓ shows more of itself with every step, and the children are gone after the first 6ms
-   ❯ how it wakes (3)
-     × sleeps until a camp has fallen, rings a bell, and is held only when soldiers have marched there 97ms
-     ✓ forgets again when nobody comes 509ms
-     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 1485ms
-   ✓ poles (1)
-     ✓ stop feet and no shots, however large they are drawn 1ms
+ ❯ packages/client/test/front-way.test.ts (3 tests | 2 failed) 23459ms
+   ❯ the way the arrow leads (3)
+     × leads from the camp to everything a newcomer is sent for 12235ms
+     × and from each heap to the next ones, from whichever side he comes 4880ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1606ms
+ ✓ packages/client/test/front-guide.test.ts (2 tests) 4ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/frontPlaces.test.ts > a place of theirs > lets a wagon through on every way in every state
-AssertionError: expected [ …(7) ] to deeply equal []
+ FAIL  packages/client/test/front-way.test.ts > the way the arrow leads > leads from the camp to everything a newcomer is sent for
+AssertionError: expected [ …(5) ] to deeply equal []
 
 - Expected
 + Received
 
 - []
 + [
-+   "Southford, ready 0: 0.65 m to field_stakes",
-+   "Southford, ready 1: 0.65 m to field_stakes",
-+   "Southford, ready 2: 0.65 m to field_stakes",
-+   "Southford, ready 3: 0.65 m to field_stakes",
-+   "Southford, contested: 0.65 m to field_stakes",
-+   "Southford, staging: 0.65 m to field_stakes",
-+   "Southford, theirs again: 0.65 m to field_stakes",
++   "f_strand:strand_iron_88: 637 m for 359",
++   "f_strand:strand_iron_129: Infinity m for 362",
++   "f_strand:strand_iron_132: Infinity m for 362",
++   "f_longgrass:red_flax_159: Infinity m for 365",
++   "f_longgrass:strand_iron_76: Infinity m for 416",
 + ]
 
- ❯ packages/server/test/frontPlaces.test.ts:41:19
-     39|       if (least < 1.2) tight.push(`${n.name}, ${name}: ${least.toFixed…
-     40|     }
-     41|     expect(tight).toEqual([]);
-       |                   ^
-     42|   }, 30_000);
-     43|   it('shows more of itself with every step, and the children are gone …
+ ❯ packages/client/test/front-way.test.ts:27:144
+
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
 
- FAIL  packages/server/test/frontPlaces.test.ts > how it wakes > sleeps until a camp has fallen, rings a bell, and is held only when soldiers have marched there
-AssertionError: expected 1 to be greater than or equal to 2
- ❯ packages/server/test/frontPlaces.test.ts:63:117
+ FAIL  packages/client/test/front-way.test.ts > the way the arrow leads > and from each heap to the next ones, from whichever side he comes
+AssertionError: expected [ …(25) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "f_strand:strand_iron_129 to f_strand:strand_iron_88: Infinity m for 115",
++   "f_strand:strand_iron_132 to f_strand:strand_iron_129: Infinity m for 14",
++   "f_strand:strand_iron_135 to f_strand:strand_iron_129: Infinity m for 27",
++   "f_strand:strand_iron_129 to f_strand:strand_iron_130: Infinity m for 17",
++   "f_strand:strand_iron_132 to f_strand:strand_iron_130: Infinity m for 23",
++   "f_strand:strand_iron_135 to f_strand:strand_iron_130: Infinity m for 23",
++   "f_strand:strand_iron_134 to f_strand:strand_iron_131: Infinity m for 18",
++   "f_strand:strand_iron_135 to f_strand:strand_iron_131: Infinity m for 33",
++   "f_strand:strand_iron_129 to f_strand:strand_iron_131: Infinity m for 34",
++   "f_strand:strand_iron_129 to f_strand:strand_iron_133: Infinity m for 17",
++   "f_strand:strand_iron_132 to f_strand:strand_iron_133: Infinity m for 31",
++   "f_strand:strand_iron_135 to f_strand:strand_iron_133: Infinity m for 42",
++   "f_strand:strand_iron_130 to f_strand:strand_iron_134: Infinity m for 27",
++   "f_strand:strand_iron_135 to f_strand:strand_iron_134: Infinity m for 28",
++   "f_strand:strand_iron_132 to f_strand:strand_iron_134: Infinity m for 41",
++   "f_strand:strand_iron_129 to f_strand:strand_iron_134: Infinity m for 42",
++   "f_strand:strand_iron_134 to f_strand:red_flax_15: Infinity m for 139",
++   "f_longgrass:strand_iron_75 to f_longgrass:red_flax_159: Infinity m for 203",
++   "f_longgrass:red_flax_49 to f_longgrass:red_flax_159: Infinity m for 206",
++   "f_longgrass:red_flax_165 to f_longgrass:red_flax_159: Infinity m for 208",
++   "f_longgrass:red_flax_160 to f_longgrass:red_flax_159: Infinity m for 225",
++   "f_longgrass:red_flax_157 to f_longgrass:strand_iron_76: Infinity m for 209",
++   "f_longgrass:red_flax_172 to f_longgrass:strand_iron_76: Infinity m for 249",
++   "f_longgrass:red_flax_169 to f_longgrass:strand_iron_76: Infinity m for 253",
++   "f_longgrass:red_flax_171 to f_longgrass:strand_iron_76: Infinity m for 256",
++ ]
+
+ ❯ packages/client/test/front-way.test.ts:32:17
 
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
 
 
- Test Files  1 failed (1)
-      Tests  2 failed | 6 passed (8)
-   Start at  13:39:02
-   Duration  11.37s (transform 46%, tests 44%, import 10%)
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 3 passed (5)
+   Start at  13:39:03
+   Duration  23.73s (tests 100%)
 
 
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontPlaces.test.ts,title=packages/server/test/frontPlaces.test.ts > a place of theirs > lets a wagon through on every way in every state,line=41,column=19::AssertionError: expected [ …(7) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "Southford, ready 0: 0.65 m to field_stakes",%0A+   "Southford, ready 1: 0.65 m to field_stakes",%0A+   "Southford, ready 2: 0.65 m to field_stakes",%0A+   "Southford, ready 3: 0.65 m to field_stakes",%0A+   "Southford, contested: 0.65 m to field_stakes",%0A+   "Southford, staging: 0.65 m to field_stakes",%0A+   "Southford, theirs again: 0.65 m to field_stakes",%0A+ ]%0A%0A ❯ packages/server/test/frontPlaces.test.ts:41:19%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/front-way.test.ts,title=packages/client/test/front-way.test.ts > the way the arrow leads > leads from the camp to everything a newcomer is sent for,line=27,column=144::AssertionError: expected [ …(5) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "f_strand:strand_iron_88: 637 m for 359",%0A+   "f_strand:strand_iron_129: Infinity m for 362",%0A+   "f_strand:strand_iron_132: Infinity m for 362",%0A+   "f_longgrass:red_flax_159: Infinity m for 365",%0A+   "f_longgrass:strand_iron_76: Infinity m for 416",%0A+ ]%0A%0A ❯ packages/client/test/front-way.test.ts:27:144%0A%0A
 
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontPlaces.test.ts,title=packages/server/test/frontPlaces.test.ts > how it wakes > sleeps until a camp has fallen%2C rings a bell%2C and is held only when soldiers have marched there,line=63,column=117::AssertionError: expected 1 to be greater than or equal to 2%0A ❯ packages/server/test/frontPlaces.test.ts:63:117%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/front-way.test.ts,title=packages/client/test/front-way.test.ts > the way the arrow leads > and from each heap to the next ones%2C from whichever side he comes,line=32,column=17::AssertionError: expected [ …(25) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "f_strand:strand_iron_129 to f_strand:strand_iron_88: Infinity m for 115",%0A+   "f_strand:strand_iron_132 to f_strand:strand_iron_129: Infinity m for 14",%0A+   "f_strand:strand_iron_135 to f_strand:strand_iron_129: Infinity m for 27",%0A+   "f_strand:strand_iron_129 to f_strand:strand_iron_130: Infinity m for 17",%0A+   "f_strand:strand_iron_132 to f_strand:strand_iron_130: Infinity m for 23",%0A+   "f_strand:strand_iron_135 to f_strand:strand_iron_130: Infinity m for 23",%0A+   "f_strand:strand_iron_134 to f_strand:strand_iron_131: Infinity m for 18",%0A+   "f_strand:strand_iron_135 to f_strand:strand_iron_131: Infinity m for 33",%0A+   "f_strand:strand_iron_129 to f_strand:strand_iron_131: Infinity m for 34",%0A+   "f_strand:strand_iron_129 to f_strand:strand_iron_133: Infinity m for 17",%0A+   "f_strand:strand_iron_132 to f_strand:strand_iron_133: Infinity m for 31",%0A+   "f_strand:strand_iron_135 to f_strand:strand_iron_133: Infinity m for 42",%0A+   "f_strand:strand_iron_130 to f_strand:strand_iron_134: Infinity m for 27",%0A+   "f_strand:strand_iron_135 to f_strand:strand_iron_134: Infinity m for 28",%0A+   "f_strand:strand_iron_132 to f_strand:strand_iron_134: Infinity m for 41",%0A+   "f_strand:strand_iron_129 to f_strand:strand_iron_134: Infinity m for 42",%0A+   "f_strand:strand_iron_134 to f_strand:red_flax_15: Infinity m for 139",%0A+   "f_longgrass:strand_iron_75 to f_longgrass:red_flax_159: Infinity m for 203",%0A+   "f_longgrass:red_flax_49 to f_longgrass:red_flax_159: Infinity m for 206",%0A+   "f_longgrass:red_flax_165 to f_longgrass:red_flax_159: Infinity m for 208",%0A+   "f_longgrass:red_flax_160 to f_longgrass:red_flax_159: Infinity m for 225",%0A+   "f_longgrass:red_flax_157 to f_longgrass:strand_iron_76: Infinity m for 209",%0A+   "f_longgrass:red_flax_172 to f_longgrass:strand_iron_76: Infinity m for 249",%0A+   "f_longgrass:red_flax_169 to f_longgrass:strand_iron_76: Infinity m for 253",%0A+   "f_longgrass:red_flax_171 to f_longgrass:strand_iron_76: Infinity m for 256",%0A+ ]%0A%0A ❯ packages/client/test/front-way.test.ts:32:17%0A%0A
