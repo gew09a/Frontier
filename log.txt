@@ -1,57 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/shared/test/nearLands.test.ts (7 tests | 4 failed) 304ms
-   ❯ the zones round the coast (7)
-     ✓ are shown to nobody who has not asked 1ms
-     × eastwood: a sound file, on whole cells, with the ground of the coast where the road comes in 82ms
-     × moors: a sound file, on whole cells, with the ground of the coast where the road comes in 59ms
-     × westcape: a sound file, on whole cells, with the ground of the coast where the road comes in 50ms
-     × southcape: a sound file, on whole cells, with the ground of the coast where the road comes in 54ms
-     ✓ has not one tree on the moors 56ms
-     ✓ have one raw good each, and one of each kind 0ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 4149ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1724ms
+     ✓ keeps its distance across the borders of cells 2063ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  20:55:28
+   Duration  10.26s (transform 49%, tests 41%, import 10%)
 
- FAIL  packages/shared/test/nearLands.test.ts > the zones round the coast > eastwood: a sound file, on whole cells, with the ground of the coast where the road comes in
-AssertionError: 2835, 555: expected 13.699999999999989 to be less than 0.03
- ❯ packages/shared/test/nearLands.test.ts:29:193
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
-
- FAIL  packages/shared/test/nearLands.test.ts > the zones round the coast > moors: a sound file, on whole cells, with the ground of the coast where the road comes in
-AssertionError: 2650, -2570: expected 21.52000000000004 to be less than 0.03
- ❯ packages/shared/test/nearLands.test.ts:29:193
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
-
- FAIL  packages/shared/test/nearLands.test.ts > the zones round the coast > westcape: a sound file, on whole cells, with the ground of the coast where the road comes in
-AssertionError: -3190, -1640: expected 131.21999999999997 to be less than 0.03
- ❯ packages/shared/test/nearLands.test.ts:29:193
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
-
- FAIL  packages/shared/test/nearLands.test.ts > the zones round the coast > southcape: a sound file, on whole cells, with the ground of the coast where the road comes in
-AssertionError: 235, 3345: expected 0.2599999999999909 to be less than 0.03
- ❯ packages/shared/test/nearLands.test.ts:29:193
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
-
-
- Test Files  1 failed (1)
-      Tests  4 failed | 3 passed (7)
-   Start at  20:55:36
-   Duration  750ms (tests 46%, transform 34%, import 19%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/test/nearLands.test.ts,title=packages/shared/test/nearLands.test.ts > the zones round the coast > eastwood%3A a sound file%2C on whole cells%2C with the ground of the coast where the road comes in,line=29,column=193::AssertionError: 2835, 555: expected 13.699999999999989 to be less than 0.03%0A ❯ packages/shared/test/nearLands.test.ts:29:193%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/test/nearLands.test.ts,title=packages/shared/test/nearLands.test.ts > the zones round the coast > moors%3A a sound file%2C on whole cells%2C with the ground of the coast where the road comes in,line=29,column=193::AssertionError: 2650, -2570: expected 21.52000000000004 to be less than 0.03%0A ❯ packages/shared/test/nearLands.test.ts:29:193%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/test/nearLands.test.ts,title=packages/shared/test/nearLands.test.ts > the zones round the coast > westcape%3A a sound file%2C on whole cells%2C with the ground of the coast where the road comes in,line=29,column=193::AssertionError: -3190, -1640: expected 131.21999999999997 to be less than 0.03%0A ❯ packages/shared/test/nearLands.test.ts:29:193%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/test/nearLands.test.ts,title=packages/shared/test/nearLands.test.ts > the zones round the coast > southcape%3A a sound file%2C on whole cells%2C with the ground of the coast where the road comes in,line=29,column=193::AssertionError: 235, 3345: expected 0.2599999999999909 to be less than 0.03%0A ❯ packages/shared/test/nearLands.test.ts:29:193%0A%0A
