@@ -1,1 +1,20 @@
-N 20 seed 1: not ours after 24 days. 5734 hours played. 2.4 took Saltmouth (village, chance 0.63); 3.3 LOST Saltmouth; 4.3 took Saltmouth (village, chance 0.70); 4.7 LOST Saltmouth; 5.2 took Saltmouth (village, chance 0.33); 5.3 LOST Saltmouth; 7.3 took Saltmouth (village, chance 0.24); 7.3 LOST Saltmouth; 8.2 took Saltmouth (village, chance 0.58); 8.3 LOST Saltmouth; 8.8 took Saltmouth (village, chance 0.59); 9.3 LOST Saltmouth; 10.2 took Saltmouth (village, chance 0.61); 10.9 LOST Saltmouth; 13.3 took Saltmouth (village, chance 0.29); 13.3 LOST Saltmouth; 14.4 took Saltmouth (village, chance 0.72); 14.6 LOST Saltmouth; 15.1 took Saltmouth (village, chance 0.82); 15.3 LOST Saltmouth; 16.1 took Saltmouth (village, chance 0.67); 16.3 LOST Saltmouth; 17.4 took Saltmouth (village, chance 0.54); 17.5 LOST Saltmouth; 18.4 took Saltmouth (village, chance 0.52); 19.5 LOST Saltmouth; 20.4 took Saltmouth (village, chance 0.63); 20.7 LOST Saltmouth; 21.3 took Saltmouth (village, chance 0.83); 21.6 LOST Saltmouth; 22.8 took Saltmouth (village, chance 0.30); 23.3 LOST Saltmouth
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontLearning.test.ts (12 tests) 1048ms
+   ✓ what there is to learn (4)
+     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 993ms
+ ✓ packages/server/test/frontTrouble.test.ts (11 tests) 736ms
+   ✓ a war gate (4)
+     ✓ makes a place at peace a place at the front, and gives it its peace back 594ms
+ ✓ packages/client/test/front-way.test.ts (3 tests) 13997ms
+   ✓ the way the arrow leads (3)
+     ✓ leads from the camp to everything a newcomer is sent for 8410ms
+     ✓ and from each heap to the next ones, from whichever side he comes 2726ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1890ms
+
+ Test Files  3 passed (3)
+      Tests  26 passed (26)
+   Start at  15:54:19
+   Duration  24.27s (tests 66%, transform 27%, import 7%)
+
