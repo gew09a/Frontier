@@ -1,3 +1,0 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[warning] THREE.WARNING: Multiple instances of Three.js being imported.
-pass_south {"calls":118,"triangles":811535,"programs":23,"geometries":117,"x":-990,"y":102,"z":-1375,"fetchMs":461,"createMs":4474,"helped":true,"settleMs":311,"built":0,"updateMs":0.102,"slots":133,"kinds":30,"items":1157,"vertices":95284,"near":49,"far":40,"cards":14148,"portraits":56,"home":"f_southcape"}

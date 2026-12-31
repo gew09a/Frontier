@@ -1,3 +1,31 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[warning] THREE.WARNING: Multiple instances of Three.js being imported.
-pass_south {"calls":118,"triangles":811535,"programs":23,"geometries":117,"x":-990,"y":102,"z":-1375,"fetchMs":461,"createMs":4474,"helped":true,"settleMs":311,"built":0,"updateMs":0.102,"slots":133,"kinds":30,"items":1157,"vertices":95284,"near":49,"far":40,"cards":14148,"portraits":56,"home":"f_so
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | tests/integration/restart-siege.test.ts > restart: sieges > kill -9 in the middle of an assault: meter, stage, deeds, quests, modifiers and the clock are as they were
+kill -9: siege of stonewake in assault, meter 13.8, day 3.34, 2.9 points by this player, 1 modifier, clock at 45 days per hour
+
+stdout | tests/integration/restart-siege.test.ts > restart: sieges > kill -9 in the very moment a siege is decided: siege, map, modifiers and every reward, or nothing
+kill -9 while a siege is decided, 4 times: 2 stored completely, 2 not at all, 0 in between
+
+ ✓ tests/integration/restart-siege.test.ts (3 tests) 81439ms
+   ✓ restart: sieges (3)
+     ✓ kill -9 in the middle of an assault: meter, stage, deeds, quests, modifiers and the clock are as they were 28372ms
+     ✓ kill -9 after a siege that nobody fought, with things in the bank: nobody has won or lost anything, and the bank is as it was 13638ms
+     ✓ kill -9 in the very moment a siege is decided: siege, map, modifiers and every reward, or nothing 39290ms
+ ✓ packages/server/test/slowness.test.ts (10 tests) 3134ms
+   ✓ a server that cannot keep up writes down why: how slow, who is where without a name, what a step is made of, and which function eats the time 740ms
+   ✓ the profiler holds everybody up, so it is only asked where the game is at fault and a step has time to spare 451ms
+   ✓ after something that took long in one go it names the part of the step in which it happens again, in one line, and how much of it was the collector 541ms
+   ✓ the real piece of work is small, and the collector is seen 391ms
+   ✓ says how much was taken from us and which thread has worked 302ms
+ ✓ packages/server/test/crowd.test.ts (5 tests) 2592ms
+   ✓ of three hundred who run at him everything but their feet is known in the same step, and of their feet it is known how old the news is 1468ms
+   ✓ whoever is after me, or is my target, is told of in every step 327ms
+   ✓ when they have gone, or stand still, everybody is where he is 420ms
+ ✓ packages/client/test/front-wagon.test.ts (2 tests) 198ms
+
+ Test Files  4 passed (4)
+      Tests  20 passed (20)
+   Start at  21:02:41
+   Duration  99.00s (tests 89%, transform 7%, import 4%)
+
