@@ -1,29 +1,8 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ tests/integration/reach.test.ts (18 tests) 456421ms
-   ✓ where nobody climbs any more (18)
-     ✓ everything there is to do in hollowdown can be reached from its town on foot, and one gets back 23718ms
-     ✓ everything there is to do in sallowfen can be reached from its town on foot, and one gets back 13215ms
-     ✓ everything there is to do in elderwood can be reached from its town on foot, and one gets back 18681ms
-     ✓ everything there is to do in dawnreach can be reached from its town on foot, and one gets back 22320ms
-     ✓ everything there is to do in cinderlands can be reached from its town on foot, and one gets back 27000ms
-     ✓ everything there is to do in wyrmspine can be reached from its town on foot, and one gets back 18068ms
-     ✓ everything there is to do in stormcrown can be reached from its town on foot, and one gets back 25030ms
-     ✓ everything there is to do in riven can be reached from its town on foot, and one gets back 19298ms
-     ✓ everything there is to do in skerrow can be reached from its town on foot, and one gets back 19354ms
-     ✓ everything there is to do in highmarch can be reached from its town on foot, and one gets back 34457ms
-     ✓ everything there is to do in amberveldt can be reached from its town on foot, and one gets back 33988ms
-     ✓ everything there is to do in jadewater can be reached from its town on foot, and one gets back 31772ms
-     ✓ everything there is to do in sunscar can be reached from its town on foot, and one gets back 24172ms
-     ✓ everything there is to do in frostmere can be reached from its town on foot, and one gets back 22915ms
-     ✓ everything there is to do in gloamwood can be reached from its town on foot, and one gets back 13585ms
-     ✓ everything there is to do in palewaste can be reached from its town on foot, and one gets back 19876ms
-     ✓ nobody stands or walks his round where feet do not get to, on land that was made for it 30758ms
-     ✓ the arrow on the map knows a good way to every place from the settlements round it 58209ms
-
- Test Files  1 passed (1)
-      Tests  18 passed (18)
-   Start at  17:22:03
-   Duration  461.11s (tests 99%, transform 1%)
-
+POST mage o340 rim seed 1: not cleared; empty after -, banner -, end 6.9 min; 6 falls, 3 sat there, at most 4 at once; also came: wild_night_mower, wild_grass_widow, wild_low_wolf, a patrol, men sent for it
+POST mage o941 rim seed 2: OURS; empty after 5.3, banner 5.9, end 7.8 min; 2 falls, 3 sat there, at most 2 at once; also came: wild_low_wolf, wild_spark_midge, men sent for it
+POST mage o156 rise seed 3: not cleared; empty after -, banner -, end 20.0 min; 1 falls, 3 sat there, at most 2 at once; also came: wild_rick, great_slow_thunder
+POST mage o543 rise seed 4: OURS; empty after 3.3, banner 3.7, end 5.8 min; 2 falls, 3 sat there, at most 3 at once; also came: men of o711, wild_low_wolf, men sent for it
+POST mage o1036 open seed 5: OURS; empty after 4.6, banner 5.5, end 6.5 min; 2 falls, 3 sat there, at most 3 at once; also came: men sent for it
+POST mage o273 rise seed 6: not cleared; empty after -, banner -, end 20.0 min; 0 falls, 3 sat there, at most 0 at once
+POST mage o784 rim seed 7: OURS; empty after 1.8, banner 2.5, end 3.5 min; 0 falls, 3 sat there, at most 1 at once; also came: wild_grass_widow
+POST mage o155 rise seed 8: not cleared; empty after -, banner -, end 20.0 min; 0 falls, 3 sat there, at most 0 at once
