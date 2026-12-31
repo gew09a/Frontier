@@ -1,20 +1,29 @@
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+> frontier@0.1.0 smoke:production
+> node --import tsx tests/production/smoke.ts
 
-stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9: the map, the game clock and quests are as they were, and no time has passed
-kill -9: 9 nodes, day 2.176 (was 2.110, 3 s down), quest at 3/6, turned-in quest on cooldown for 296 s
-
-stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9 in the very moment a quest is turned in: player, quest and town always agree
-kill -9 while turning in a quest, 6 times: 2 stored completely, 4 not at all, 0 in between
-
- ✓ tests/integration/restart-world.test.ts (3 tests) 95597ms
-   ✓ restart: the living world (3)
-     ✓ kill -9: the map, the game clock and quests are as they were, and no time has passed 25887ms
-     ✓ kill -9 in the very moment a quest is turned in: player, quest and town always agree 55792ms
-     ✓ graceful: the map is stored to the last point of experience 13762ms
-
- Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  19:41:24
-   Duration  102.67s (tests 93%, transform 6%, import 1%)
-
+  ok  refuses to run without a database (--ephemeral)
+  ok  refuses a database without tables, and says what to do
+  ok  npm run db:migrate prepares it
+  ok  serves the built client
+  ok  with its script, to be kept for ever
+  ok  the dashboard comes with a strict policy
+  ok  says that it saves and that there are no dev commands
+  ok  no admin API with a short token, and the log says why
+  ok  dev commands do nothing
+  ok  stops when asked, with everything saved
+  ok  with a strong token there is an admin API, for whoever has it
+  ok  the character is still there
+  ok  a new player gets from the front page into the world, in a real browser
+  ok  the dashboard opens under its policy
+  ok  neither of them has anything to complain about
+  ok  no key in the log
+  ok  two worlds, and what is tried is on in the second alone
+  ok  the link opens the second world, and its page is laid out as its server says
+      start screen: 8.1 MB
+      in the world: 11.9 MB
+  ok  name, class, play: he is in the second world
+      a minute later: 12.3 MB
+  ok  the server goes and comes, and he stands where he stood, without touching a key
+  ok  nothing broke on the page
+Production smoke: 21 checks passed
