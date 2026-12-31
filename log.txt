@@ -1,76 +1,71 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontTales.test.ts (25 tests | 2 failed) 80943ms
-   ❯ every quest there is (11)
-     ✓ counts no other camps in words than there are 3ms
-     ✓ leads to nothing that lies under a wall 13696ms
-     ✓ leads whoever wants something rare to the camps before a captain, and to him when they are gone 220ms
-     ✓ says what it wants, short enough to be read 7ms
-     ✓ nobody has two names, and nobody at the portal stands in anything, however far it has grown 13ms
-     ✓ gives everybody a plain job and an ordinary sentence 3ms
-     × can be had, done and handed in, as written and as made for every node 24497ms
-     ✓ hangs on no board that cannot be done, and what hangs there can 18684ms
-     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 6091ms
-     ✓ puts the thief where the arrow goes, for as long as somebody is after him 4016ms
-     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 5362ms
-   ✓ the first evening (4)
-     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 383ms
-     ✓ from the bare rise one sees the smoke of all three places, and from where they count us, us 31ms
-     ✓ leads to a herd for meat, counts what is on it, and what is in the stores no longer counts when it has gone 49ms
-     ✓ things come for the lamp lot by lot as long as somebody stands by it, and when he has fallen they begin again 157ms
-   ✓ the way of a place (5)
-     ✓ Rook gets up when the last camp has fallen: he waits before the place, not behind whoever comes from there 82ms
-     ✓ whoever comes when a place is ours already is not sent there, nor asked to break its camps 34ms
-     ✓ whoever has walked the wagons there waits for those on them to get down, and is not paid off before 86ms
-     ✓ whoever is told of somebody who lies there dead already is told that, not to kill him 50ms
-     ✓ what somebody else has done meanwhile is done 160ms
-   ❯ what one really does (5)
-     ✓ counts: goods, a hammer, spare gear, the horn 127ms
-     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 441ms
-     × leads whoever wants hides to beasts that have them on, and on to the next herd when these are gone 93ms
-     ✓ asks in every land for what that land has 1ms
-     ✓ leads to the old beast wherever it is this hour, and into its den when it has gone home 187ms
+ ❯ packages/server/test/frontOutposts.test.ts (32 tests | 2 failed) 78749ms
+   ✓ where the outposts lie (3)
+     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 2628ms
+     ✓ joins each of them to its neighbours by ways one can walk, and leaves nobody alone 235ms
+     ✓ is the same every time, and another one on another land 2542ms
+   ❯ what an outpost blocks (1)
+     × is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1396ms
+   ✓ the first morning (2)
+     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 711ms
+     ✓ is another one where the land has long been awake: earthworks and forts, each by itself 3ms
+   ✓ taking an outpost (5)
+     ✓ wants the guards gone first; then it is held and not ours, and nothing grows there 71ms
+     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 410ms
+     ✓ goes back if whoever holds it leaves 39ms
+     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 749ms
+     ✓ works the same way for them: what they have stormed goes back to us if none of them is left before the others come 14ms
+   ❯ the front (12)
+     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 4060ms
+     ✓ builds nothing without timber 156ms
+     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 2026ms
+     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1044ms
+     ✓ goes back where theirs would only wait to be cut off: they take the camp down and are gone 214ms
+     ✓ gives whoever takes a camp a part of what stood there, and the rest burns 3ms
+     × stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1232ms
+     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 747ms
+     ✓ is not manned behind the front, but for a crossing or a bridge 7ms
+     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 498ms
+     ✓ never comes back to the portal 4794ms
+     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 17100ms
+   ✓ the ring as it gets longer (2)
+     ✓ is held man by man while it is short, and then by strong points on the best ground, with barricades and patrols between them 4268ms
+     ✓ closes where we have broken in: within minutes there are men behind the gap, on better ground if there is any 155ms
+   ✓ what is saved, and what others ask (3)
+     ✓ comes back as it was, and begins anew on another land 53ms
+     ✓ gives a place that was ours already the ground round it 2ms
+     ✓ says whose ground it is, where the next one of theirs sits, and who is behind their line 2ms
+   ✓ how long it takes (4)
+     ✓ answers more the more of the zone we have and the more of us are on, and hardly at all in the beginning 0ms
+     ✓ lets our men go no further than one road past the last place we have 25ms
+     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 31167ms
+     ✓ starves a town only while the ground round it is ours, and feeds it again when it is not 2393ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/frontTales.test.ts > every quest there is > can be had, done and handed in, as written and as made for every node
-AssertionError: expected [ …(3) ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "tale:shore:learn_grit: tale:shore:learn_grit: {\"x\":-1952,\"z\":-1192,\"r\":24,\"g\":0}: expected false to be true // Object.is equality",
-+   "tale:shore:learn_clear_mind: tale:shore:learn_clear_mind: {\"x\":-1952,\"z\":-1192,\"r\":24,\"g\":0}: expected false to be true // Object.is equality",
-+   "tale:shore:learn_field_dressing: tale:shore:learn_field_dressing: {\"x\":-1952,\"z\":-1192,\"r\":24,\"g\":0}: expected false to be true // Object.is equality",
-+ ]
-
- ❯ packages/server/test/frontTales.test.ts:211:18
+ FAIL  packages/server/test/frontOutposts.test.ts > what an outpost blocks > is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill
+AssertionError: o730: expected 2.9348684402877754 to be less than 0.5
+ ❯ packages/server/test/frontOutposts.test.ts:50:206
 
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
 
- FAIL  packages/server/test/frontTales.test.ts > what one really does > leads whoever wants hides to beasts that have them on, and on to the next herd when these are gone
-AssertionError: expected 14.0356688476182 to be greater than 40
- ❯ packages/server/test/frontTales.test.ts:388:60
-    386|     g.to(first.x + 30, first.z); expect(g.until(() => herd().length > …
-    387|     for (const e of [...g.zone.enemies.values()]) if (Math.hypot(e.hom…
-    388|     expect(Math.hypot(at().x - first.x, at().z - first.z)).toBeGreater…
-       |                                                            ^
-    389|   }, 120_000);
-    390|
+ FAIL  packages/server/test/frontOutposts.test.ts > the front > stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there
+AssertionError: expected 2 to be greater than 2
+ ❯ packages/server/test/frontOutposts.test.ts:116:517
+
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
 
 
  Test Files  1 failed (1)
-      Tests  2 failed | 23 passed (25)
-   Start at  14:29:12
-   Duration  81.22s (tests 100%)
+      Tests  2 failed | 30 passed (32)
+   Start at  14:29:17
+   Duration  82.72s (tests 95%, transform 4%, import 1%)
 
 
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > every quest there is > can be had%2C done and handed in%2C as written and as made for every node,line=211,column=18::AssertionError: expected [ …(3) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "tale:shore:learn_grit: tale:shore:learn_grit: {\"x\":-1952,\"z\":-1192,\"r\":24,\"g\":0}: expected false to be true // Object.is equality",%0A+   "tale:shore:learn_clear_mind: tale:shore:learn_clear_mind: {\"x\":-1952,\"z\":-1192,\"r\":24,\"g\":0}: expected false to be true // Object.is equality",%0A+   "tale:shore:learn_field_dressing: tale:shore:learn_field_dressing: {\"x\":-1952,\"z\":-1192,\"r\":24,\"g\":0}: expected false to be true // Object.is equality",%0A+ ]%0A%0A ❯ packages/server/test/frontTales.test.ts:211:18%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontOutposts.test.ts,title=packages/server/test/frontOutposts.test.ts > what an outpost blocks > is the road%2C the bridge or the pass beside it%2C a few steps wide%2C and nothing at all where there is only a hill,line=50,column=206::AssertionError: o730: expected 2.9348684402877754 to be less than 0.5%0A ❯ packages/server/test/frontOutposts.test.ts:50:206%0A%0A
 
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > what one really does > leads whoever wants hides to beasts that have them on%2C and on to the next herd when these are gone,line=388,column=60::AssertionError: expected 14.0356688476182 to be greater than 40%0A ❯ packages/server/test/frontTales.test.ts:388:60%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontOutposts.test.ts,title=packages/server/test/frontOutposts.test.ts > the front > stands on both sides of open country%3A new fires of theirs behind the gap%2C sent for from the places there,line=116,column=517::AssertionError: expected 2 to be greater than 2%0A ❯ packages/server/test/frontOutposts.test.ts:116:517%0A%0A
