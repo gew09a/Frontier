@@ -1,17 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 108602ms
-   ✓ settlements on the real land (6)
-     ✓ there are some forty places the land suggests, and every one has room for a town 12672ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 62076ms
-     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 7974ms
-     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 21983ms
-     ✓ is worked out in pieces that no tick feels 1459ms
-     ✓ is the same every time, on both sides 1792ms
+ ✓ packages/server/test/frontPower.test.ts (8 tests) 3229ms
+   ✓ what gear can do and what it cannot (2)
+     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 1483ms
+     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 1722ms
+ ✓ packages/client/test/crags.test.ts (8 tests) 136ms
+ ✓ packages/server/test/frontAway.test.ts (6 tests) 7ms
+ ✓ packages/shared/test/frontTales.test.ts (3 tests) 36ms
 
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  15:50:38
-   Duration  116.39s (tests 93%, transform 6%, import 1%)
+ Test Files  4 passed (4)
+      Tests  25 passed (25)
+   Start at  15:53:18
+   Duration  13.44s (transform 54%, tests 26%, import 20%)
 
