@@ -1,0 +1,63 @@
+  0.2 failed at Northwatch, chance 0.26
+  0.3 failed at Northwatch, chance 0.29
+  0.3 failed at Northwatch, chance 0.42
+  0.4 took Northwatch (post, chance 0.42)
+day 1.0: 203/1248 outposts (+511 -870), 1/13 places (+1 -0), men 53 : 371, in their places 1119, answer 2.4 2.2 5.8 tier 2, hungry 0, 78 s
+  1.6 LOST Northwatch at 8 o'clock, 4 on, ours for 29.7 h, contested keeping, 15 of theirs, wave 3 of 3, 8 soldiers, ring 0.21
+  2.0 took Northwatch (post, chance 0.52)
+day 2.0: 188/1248 outposts (+418 -1079), 1/13 places (+1 -1), men 57 : 387, in their places 975, answer 1.2 1.1 1.6 tier 0, hungry 0, 164 s
+day 3.0: 163/1248 outposts (+330 -2420), 1/13 places (+0 -0), men 141 : 555, in their places 964, answer 1.2 1.1 1.3 tier 0, hungry 0, 242 s
+day 4.0: 133/1248 outposts (+313 -820), 1/13 places (+0 -0), men 98 : 426, in their places 1167, answer 1.1 1.1 1.3 tier 0, hungry 0, 325 s
+  4.3 failed at Greenfield, chance 0.75
+day 5.0: 101/1248 outposts (+306 -764), 1/13 places (+0 -0), men 58 : 547, in their places 1159, answer 1.1 1.1 1.3 tier 0, hungry 0, 412 s
+  5.3 took Greenfield (village, chance 0.64)
+day 6.0: 223/1248 outposts (+297 -582), 2/13 places (+1 -0), men 118 : 945, in their places 1357, answer 2.5 2.3 5.4 tier 3, hungry 0, 501 s
+  6.4 LOST Greenfield at 3 o'clock, 2 on, ours for 26.6 h, contested keeping, 13 of theirs, wave 3 of 3, 8 soldiers, ring 0.39
+day 7.0: 287/1248 outposts (+327 -895), 1/13 places (+0 -1), men 158 : 871, in their places 1060, answer 1.8 1.7 3.0 tier 1, hungry 0, 601 s
+  7.8 took Greenfield (village, chance 0.57)
+day 8.0: 320/1248 outposts (+434 -4162), 2/13 places (+1 -0), men 129 : 333, in their places 810, answer 1.4 1.3 1.8 tier 1, hungry 0, 704 s
+  8.3 LOST Greenfield at 2 o'clock, 9 on, ours for 12.3 h, contested keeping, 8 of theirs, wave 2 of 3, 10 soldiers, ring 0.40
+day 9.0: 297/1248 outposts (+475 -1237), 1/13 places (+0 -1), men 153 : 377, in their places 930, answer 1.4 1.2 1.7 tier 1, hungry 1, 802 s
+  9.1 took Greenfield (village, chance 0.71)
+  9.4 LOST Greenfield at 3 o'clock, 2 on, ours for 6.9 h, contested keeping, 19 of theirs, wave 3 of 3, 9 soldiers, ring 0.41
+day 10.0: 138/1248 outposts (+303 -1536), 1/13 places (+1 -1), men 190 : 691, in their places 1014, answer 1.2 1.1 1.3 tier 0, hungry 0, 887 s
+day 11.0: 137/1248 outposts (+304 -925), 1/13 places (+0 -0), men 101 : 543, in their places 1062, answer 1.1 1.1 1.3 tier 0, hungry 0, 974 s
+day 12.0: 88/1248 outposts (+297 -936), 1/13 places (+0 -0), men 98 : 669, in their places 1203, answer 1.1 1.0 1.2 tier 0, hungry 0, 1067 s
+day 13.0: 229/1248 outposts (+324 -689), 1/13 places (+0 -0), men 26 : 1012, in their places 1338, answer 2.5 2.4 5.4 tier 3, hungry 0, 1156 s
+day 14.0: 272/1248 outposts (+284 -794), 1/13 places (+0 -0), men 102 : 796, in their places 1072, answer 1.3 1.2 1.5 tier 1, hungry 0, 1255 s
+  14.4 took Saltmouth (village, chance 0.52)
+day 15.0: 312/1248 outposts (+447 -1642), 2/13 places (+1 -0), men 39 : 758, in their places 912, answer 1.7 1.5 2.8 tier 1, hungry 0, 1363 s
+  15.3 LOST Saltmouth at 1 o'clock, 10 on, ours for 21.6 h, contested keeping, 23 of theirs, wave 3 of 3, 16 soldiers, ring 0.00
+day 16.0: 327/1248 outposts (+418 -1125), 1/13 places (+0 -1), men 95 : 529, in their places 907, answer 1.4 1.3 1.8 tier 1, hungry 1, 1460 s
+  16.1 took Greenfield (village, chance 0.40)
+  16.3 LOST Greenfield at 1 o'clock, 5 on, ours for 5.2 h, contested keeping, 34 of theirs, wave 3 of 3, 9 soldiers, ring 0.43
+day 17.0: 295/1248 outposts (+281 -974), 1/13 places (+1 -1), men 218 : 733, in their places 1316, answer 1.4 1.2 1.5 tier 1, hungry 0, 1545 s
+day 18.0: 182/1248 outposts (+300 -876), 1/13 places (+0 -0), men 216 : 710, in their places 1017, answer 1.2 1.1 1.4 tier 0, hungry 0, 1622 s
+  18.2 took Saltmouth (village, chance 0.52)
+  18.4 failed at Greenfield, chance 0.57
+  18.8 LOST Saltmouth at 12 o'clock, 4 on, ours for 13.9 h, contested keeping, 16 of theirs, wave 3 of 3, 9 soldiers, ring 0.47
+day 19.0: 146/1248 outposts (+260 -659), 1/13 places (+1 -1), men 83 : 558, in their places 1161, answer 1.2 1.1 1.3 tier 0, hungry 0, 1710 s
+  19.3 took Saltmouth (village, chance 0.29)
+  19.3 LOST Saltmouth at 1 o'clock, 7 on, ours for 1.0 h, contested keeping, 9 of theirs, wave 2 of 3, 10 soldiers, ring 0.53
+day 20.0: 130/1248 outposts (+308 -958), 1/13 places (+1 -1), men 57 : 894, in their places 1590, answer 1.1 1.1 1.3 tier 0, hungry 0, 1812 s
+  20.4 failed at Saltmouth, chance 0.43
+day 21.0: 276/1248 outposts (+302 -557), 1/13 places (+0 -0), men 152 : 905, in their places 1103, answer 2.2 2.1 4.3 tier 2, hungry 0, 1914 s
+  21.8 took Greenfield (village, chance 0.50)
+day 22.0: 370/1248 outposts (+466 -3674), 2/13 places (+1 -0), men 113 : 692, in their places 939, answer 2.4 2.2 5.3 tier 2, hungry 0, 2019 s
+  22.3 LOST Greenfield at 2 o'clock, 9 on, ours for 13.4 h, contested keeping, 10 of theirs, wave 2 of 3, 10 soldiers, ring 0.32
+day 23.0: 348/1248 outposts (+452 -1410), 1/13 places (+0 -1), men 48 : 487, in their places 1001, answer 1.4 1.3 1.8 tier 1, hungry 0, 2117 s
+  23.1 took Greenfield (village, chance 0.68)
+  23.4 LOST Greenfield at 3 o'clock, 3 on, ours for 5.8 h, contested keeping, 16 of theirs, wave 3 of 3, 9 soldiers, ring 0.53
+day 24.0: 198/1248 outposts (+300 -860), 1/13 places (+1 -1), men 215 : 693, in their places 999, answer 1.2 1.1 1.4 tier 0, hungry 0, 2196 s
+  24.2 took Greenfield (village, chance 0.72)
+  24.5 LOST Greenfield at 5 o'clock, 1 on, ours for 6.3 h, contested keeping, 16 of theirs, wave 3 of 3, 9 soldiers, ring 0.43
+day 25.0: 174/1248 outposts (+319 -1033), 1/13 places (+1 -1), men 147 : 753, in their places 960, answer 1.2 1.1 1.3 tier 0, hungry 0, 2285 s
+  25.2 failed at Greenfield, chance 0.68
+  25.4 failed at Greenfield, chance 0.58
+day 26.0: 124/1248 outposts (+250 -872), 1/13 places (+0 -0), men 83 : 817, in their places 1112, answer 1.1 1.1 1.3 tier 0, hungry 0, 2378 s
+day 27.0: 97/1248 outposts (+297 -1053), 1/13 places (+0 -0), men 47 : 820, in their places 1455, answer 1.1 1.0 1.2 tier 0, hungry 0, 2470 s
+day 28.0: 268/1248 outposts (+304 -521), 1/13 places (+0 -0), men 79 : 981, in their places 1177, answer 2.6 2.4 5.6 tier 3, hungry 0, 2570 s
+  28.5 failed at Greenfield, chance 0.07
+day 29.0: 306/1248 outposts (+384 -1130), 1/13 places (+0 -0), men 31 : 524, in their places 942, answer 1.4 1.3 1.8 tier 1, hungry 0, 2668 s
+day 30.0: 349/1248 outposts (+395 -824), 1/13 places (+0 -0), men 74 : 531, in their places 984, answer 1.8 1.6 3.1 tier 1, hungry 0, 2759 s
+N 20 seed 1: not ours after 30 days. 7108 hours played. 0.4 took Northwatch (post, chance 0.42); 1.6 LOST Northwatch at 8 o'clock, 4 on, ours for 29.7 h, contested keeping, 15 of theirs, wave 3 of 3, 8 soldiers, ring 0.21; 2.0 took Northwatch (post, chance 0.52); 5.3 took Greenfield (village, chance 0.64); 6.4 LOST Greenfield at 3 o'clock, 2 on, ours for 26.6 h, contested keeping, 13 of theirs, wave 3 of 3, 8 soldiers, ring 0.39; 7.8 took Greenfield (village, chance 0.57); 8.3 LOST Greenfield at 2 o'clock, 9 on, ours for 12.3 h, contested keeping, 8 of theirs, wave 2 of 3, 10 soldiers, ring 0.40; 9.1 took Greenfield (village, chance 0.71); 9.4 LOST Greenfield at 3 o'clock, 2 on, ours for 6.9 h, contested keeping, 19 of theirs, wave 3 of 3, 9 soldiers, ring 0.41; 14.4 took Saltmouth (village, chance 0.52); 15.3 LOST Saltmouth at 1 o'clock, 10 on, ours for 21.6 h, contested keeping, 23 of theirs, wave 3 of 3, 16 soldiers, ring 0.00; 16.1 took Greenfield (village, chance 0.40); 16.3 LOST Greenfield at 1 o'clock, 5 on, ours for 5.2 h, contested keeping, 34 of theirs, wave 3 of 3, 9 soldiers, ring 0.43; 18.2 took Saltmouth (village, chance 0.52); 18.8 LOST Saltmouth at 12 o'clock, 4 on, ours for 13.9 h, contested keeping, 16 of theirs, wave 3 of 3, 9 soldiers, ring 0.47; 19.3 took Saltmouth (village, chance 0.29); 19.3 LOST Saltmouth at 1 o'clock, 7 on, ours for 1.0 h, contested keeping, 9 of theirs, wave 2 of 3, 10 soldiers, ring 0.53; 21.8 took Greenfield (village, chance 0.50); 22.3 LOST Greenfield at 2 o'clock, 9 on, ours for 13.4 h, contested keeping, 10 of theirs, wave 2 of 3, 10 soldiers, ring 0.32; 23.1 took Greenfield (village, chance 0.68); 23.4 LOST Greenfield at 3 o'clock, 3 on, ours for 5.8 h, contested keeping, 16 of theirs, wave 3 of 3, 9 soldiers, ring 0.53; 24.2 took Greenfield (village, chance 0.72); 24.5 LOST Greenfield at 5 o'clock, 1 on, ours for 6.3 h, contested keeping, 16 of theirs, wave 3 of 3, 9 soldiers, ring 0.43

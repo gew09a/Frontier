@@ -1,17 +1,1 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 100735ms
-   ✓ settlements on the real land (6)
-     ✓ there are some forty places the land suggests, and every one has room for a town 12064ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 58955ms
-     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 6806ms
-     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 19128ms
-     ✓ is worked out in pieces that no tick feels 1378ms
-     ✓ is the same every time, on both sides 1735ms
-
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  17:19:48
-   Duration  108.29s (tests 93%, transform 6%, import 1%)
-
+N 20 seed 1: not ours after 30 days. 7108 hours played. 0.4 took Northwatch (post, chance 0.42); 1.6 LOST Northwatch at 8 o'clock, 4 on, ours for 29.7 h, contested keeping, 15 of theirs, wave 3 of 3, 8 soldiers, ring 0.21; 2.0 took Northwatch (post, chance 0.52); 5.3 took Greenfield (village, chance 0.64); 6.4 LOST Greenfield at 3 o'clock, 2 on, ours for 26.6 h, contested keeping, 13 of theirs, wave 3 of 3, 8 soldiers, ring 0.39; 7.8 took Greenfield (village, chance 0.57); 8.3 LOST Greenfield at 2 o'clock, 9 on, ours for 12.3 h, contested keeping, 8 of theirs, wave 2 of 3, 10 soldiers, ring 0.40; 9.1 took Greenfield (village, chance 0.71); 9.4 LOST Greenfield at 3 o'clock, 2 on, ours for 6.9 h, contested keeping, 19 of theirs, wave 3 of 3, 9 soldiers, ring 0.41; 14.4 took Saltmouth (village, chance 0.52); 15.3 LOST Saltmouth at 1 o'clock, 10 on, ours for 21.6 h, contested keeping, 23 of theirs, wave 3 of 3, 16 soldiers, ring 0.00; 16.1 took Greenfield (village, chance 0.40); 16.3 LOST Greenfield at 1 o'clock, 5 on, ours for 5.2 h, contested keeping, 34 of theirs, wave 3 of 3, 9 soldiers, ring 0.43; 18.2 took Saltmouth (village, chance 0.52); 18.8 LOST Saltmouth at 12 o'clock, 4 on, ours for 13.9 h, contested keeping, 16 of theirs, wave 3 of 3, 9 soldiers, ring 0.47; 19.3 took Saltmouth (village, chance 0.29); 19.3 LOST Saltmouth at 1 o'clock, 7 on, ours for 1.0 h, contested keeping, 9 of theirs, wave 2 of 3, 10 soldiers, ring 0.53; 21.8 took Greenfield (village, chance 0.50); 22.3 LOST Greenfield at 2 o'clock, 9 on, ours for 13.4 h, contested keeping, 10 of theirs, wave 2 of 3, 10 soldiers, ring 0.32; 23.1 took Greenfield (village, chance 0.68); 23.4 LOST Greenfield at 3 o'clock, 3 on, ours for 5.8 h, contested keeping, 16 of theirs, wave 3 of 3, 9 soldiers, ring 0.53; 24.2 took Greenfield (village, chance 0.72); 24.5 LOST Greenfield at 5 o'clock, 1 on, ours for 6.3 h, contested keeping, 16 of theirs, wave 3 of 3, 9 soldiers, ring 0.43
