@@ -18,3 +18,5 @@ export function spread(net: Net, starts: Iterable<number>, may: (site: number) =
 }
 /** From whoever it is to this site, in order, both included. */
 export function chainTo(s: Pick<Spread, 'from' | 'next'>, site: number): number[] { const out: number[] = []; if (s.from[site]! < 0) return out; for (let i = site; i >= 0; i = s.next[i]!) out.push(i); return out.reverse(); }
+/** The shortest way from one site to another, whoever has the ground. */
+export const chainBetween = (net: Net, a: number, b: number): number[] => chainTo(spread(net, [a], () => true, 1e6), b);
