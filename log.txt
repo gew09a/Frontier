@@ -1,1 +1,29 @@
-N 20 seed 1: not ours after 30 days. 7203 hours played. 1.4 took Saltmouth (village, chance 0.82); 1.5 LOST Saltmouth; 2.1 took Saltmouth (village, chance 0.75); 2.5 LOST Saltmouth; 4.2 took Saltmouth (village, chance 0.75); 4.3 LOST Saltmouth; 6.3 took Greenfield (village, chance 0.65); 6.4 took Northwatch (post, chance 0.23); 6.6 LOST Greenfield; 6.6 LOST Northwatch; 7.3 took Saltmouth (village, chance 0.83); 7.4 LOST Saltmouth; 7.4 took Northwatch (post, chance 0.35); 8.9 took Greenfield (village, chance 0.42); 10.2 LOST Greenfield; 10.6 LOST Northwatch; 11.3 took Saltmouth (village, chance 0.72); 13.2 took Longbridge (village, chance 0.70); 13.3 LOST Saltmouth; 13.6 LOST Longbridge; 14.2 took Greenfield (village, chance 0.71); 14.3 took Northwatch (post, chance 0.53); 15.4 LOST Greenfield; 16.0 took Greenfield (village, chance 0.75); 16.6 LOST Greenfield; 16.6 LOST Northwatch; 17.2 took Saltmouth (village, chance 0.67); 17.2 took Northwatch (post, chance 0.73); 17.9 LOST Saltmouth; 19.3 took Saltmouth (village, chance 0.69); 20.4 LOST Saltmouth; 20.4 took Greenfield (village, chance 0.51); 21.3 took Northwood Mill (works, chance 0.64); 22.5 LOST Northwood Mill; 22.6 LOST Greenfield; 23.0 took Greenfield (village, chance 0.75); 23.3 took Saltmouth (village, chance 0.51); 23.3 LOST Saltmouth; 24.3 took Northwood Mill (works, chance 0.76); 25.3 took Longbridge (village, chance 0.60); 26.1 took Riverwatch (post, chance 0.63); 26.4 LOST Riverwatch; 26.5 LOST Northwood Mill; 26.6 LOST Longbridge; 27.0 took Northwood Mill (works, chance 0.61); 27.2 took Saltmouth (village, chance 0.58); 28.1 took Longbridge (village, chance 0.64); 28.3 took Riverwatch (post, chance 0.66); 28.5 LOST Saltmouth; 28.9 took Highridge Mine (post, chance 0.65); 29.1 took Eastbrook (village, chance 0.50); 29.3 took Saltmouth (village, chance 0.62)
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ tests/integration/reach.test.ts (18 tests) 498874ms
+   ✓ where nobody climbs any more (18)
+     ✓ everything there is to do in hollowdown can be reached from its town on foot, and one gets back 26055ms
+     ✓ everything there is to do in sallowfen can be reached from its town on foot, and one gets back 14537ms
+     ✓ everything there is to do in elderwood can be reached from its town on foot, and one gets back 20262ms
+     ✓ everything there is to do in dawnreach can be reached from its town on foot, and one gets back 24220ms
+     ✓ everything there is to do in cinderlands can be reached from its town on foot, and one gets back 29585ms
+     ✓ everything there is to do in wyrmspine can be reached from its town on foot, and one gets back 19741ms
+     ✓ everything there is to do in stormcrown can be reached from its town on foot, and one gets back 27292ms
+     ✓ everything there is to do in riven can be reached from its town on foot, and one gets back 21305ms
+     ✓ everything there is to do in skerrow can be reached from its town on foot, and one gets back 21400ms
+     ✓ everything there is to do in highmarch can be reached from its town on foot, and one gets back 37352ms
+     ✓ everything there is to do in amberveldt can be reached from its town on foot, and one gets back 37430ms
+     ✓ everything there is to do in jadewater can be reached from its town on foot, and one gets back 34793ms
+     ✓ everything there is to do in sunscar can be reached from its town on foot, and one gets back 26670ms
+     ✓ everything there is to do in frostmere can be reached from its town on foot, and one gets back 25092ms
+     ✓ everything there is to do in gloamwood can be reached from its town on foot, and one gets back 15001ms
+     ✓ everything there is to do in palewaste can be reached from its town on foot, and one gets back 22143ms
+     ✓ nobody stands or walks his round where feet do not get to, on land that was made for it 33564ms
+     ✓ the arrow on the map knows a good way to every place from the settlements round it 62427ms
+
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+   Start at  16:10:52
+   Duration  503.73s (tests 99%, transform 1%)
+
