@@ -1,1 +1,23 @@
-N 60 seed 1: the coast is ours after 8 days. 5819 hours played. 0.3 took Saltmouth (village, chance 0.35); 0.5 LOST Saltmouth; 1.0 took Saltmouth (village, chance 0.71); 1.2 took Greenfield (village, chance 0.72); 1.3 took Northwatch (post, chance 0.45); 1.4 LOST Saltmouth; 1.9 took Longbridge (village, chance 0.48); 1.9 took Northwood Mill (works, chance 0.70); 2.1 took Saltmouth (village, chance 0.69); 2.3 took Riverwatch (post, chance 0.62); 2.6 LOST Longbridge; 2.6 LOST Greenfield; 2.6 LOST Northwood Mill; 2.7 LOST Northwatch; 2.9 took Northwatch (post, chance 0.69); 3.1 took Northwood Mill (works, chance 0.75); 3.4 took Greenfield (village, chance 0.65); 4.1 took Longbridge (village, chance 0.64); 4.3 took Highridge Mine (post, chance 0.66); 4.8 took Eastbrook (village, chance 0.50); 5.0 took Southwood Camp (works, chance 0.54); 5.3 took Southford (village, chance 0.53); 6.0 took Stonehill Quarry (works, chance 0.56); 6.3 took Vhar War Camp (warcamp, chance 0.56); 7.4 took Eastgate (town, chance 0.55)
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontReign.test.ts (5 tests) 2401ms
+   ✓ whose land it is (2)
+     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1880ms
+   ✓ a mountain of steps (3)
+     ✓ has a stair that feet get up, to the fire on top 332ms
+ ✓ packages/client/test/front-feed.test.ts (6 tests) 2615ms
+   ✓ nodes in the picture (6)
+     ✓ lays out the land we have a foot in, and of the others only what somebody comes near to 2249ms
+ ✓ tests/integration/front-halls.test.ts (1 test) 25466ms
+   ✓ the halls (1)
+     ✓ are as they were when the server comes back 25280ms
+ ✓ packages/server/test/frontBench.test.ts (1 test) 10528ms
+   ✓ the workshop of every place (1)
+     ✓ has a bench one gets near enough to, on foot, from the road side of the house 9218ms
+
+ Test Files  4 passed (4)
+      Tests  13 passed (13)
+   Start at  15:41:13
+   Duration  52.27s (tests 79%, transform 14%, import 6%)
+
