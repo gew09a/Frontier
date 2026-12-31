@@ -80,13 +80,14 @@ The continent (`continent/`, docs/CONTINENT.md) gives a zone its coast, its bord
 | | |
 |---|---|
 | 1. Cut out | `continent/salt.py` writes `salt.npz`: 8.5 km at 10 m, heights, metres to the border (`wall`, `d_in`), sea. A further zone needs a file like it |
-| 2. Shape | `zoneform.of_zone`: `LOW` (heights of the low country) with `ROLL` and `HUMPS`; `TABLES` (high country with an edge); `RIDGES`; `TERRACES`; `CUTS` (valleys, gorges, ways up); then `WEAR`, rain for some rounds; the `CUTS` once more; `PATHS`. Kept in the cache until drawing or tools change |
+| 2. Shape | `zoneform.of_zone`: `LOW` (heights of the low country) with `ROLL` and `HUMPS`; `TABLES` (high country with an edge); `FOLDS` (long backs side by side); `RIDGES`; `SPINES` (a comb of rock with a crest to walk along); `CUTS` (valleys, gorges, ways up); then `WEAR`, rain for some rounds; `TERRACES`; the `CUTS` once more; `PATHS`. In `frontline.py` come `BLOCKS` (heaps and beds of rock), `STACKS` (rocks in the sea). Kept in the cache until drawing or tools change |
 | 3. Water | runs off that shape by itself (`streams` in `saltmouth.py`); `SPRINGS` start a brook, `FALLS` say where one goes over an edge at once |
 | 4. Places, roads | `saltmouth.py`: `ABOUT`, `LINKS`, `THROUGH` (which way up a road takes), `BRIDGES` from rim to rim |
-| 5. Growth | `WOODS`, `OPEN`, `FENS`, `HEATHS` (`frontground.py`); faces, rims and tops stay open; `views.ts` keeps lines of sight free of trees |
+| 5. Growth | `WOODS`, `OLD` (a few very old trees far apart), `OPEN`, `FENS`, `HEATHS` (`frontground.py`); faces, rims and tops stay open; `views.ts` keeps lines of sight free of trees |
 
 - **An edge holds only if somebody has looked.** `rim` gives each stretch the share of its height that is crag: 0.7 and more is a wall, under 0.5 it is grass and everybody walks up. `least` is the height it has at least, however low the high country rolls there. `forms.crisp` gives walls gaps so that a land is no maze; `closed(..., tall)` keeps it off faces over about 25 m.
 - **A narrow is one only if the ground beside it is shut.** `python3 frontline_feet.py`, then `python3 frontline_narrows.py`: every stretch of road or path under 26 m wide, and how long the way round is when it is barred from wall to wall. A few metres more means it is none.
+- **What stands on a rock is seen from below only if the ground falls away from under its walls** to where the crag begins (the pins of `the rock of Eastgate`). A level top up to the rim hides everything on it. `keep` on a table saves such a shoulder from `forms.crisp`; `SOFT` and `LOBES_OF` in `saltmouth.py` say how far a place evens its ground.
 - **What counts as shut:** on ground steeper than 0.84 nobody gets higher, whichever way he goes (`movement.ts`). A test that only compares neighbouring heights lets people climb a cliff aslant.
 - **Not general yet:** `frontline.py`, `frontroads.py`, `frontout.py` and `frontground.py` import `saltmouth` and `saltshape` by name. A second zone needs that made a choice; `zoneform.py` needs nothing.
 
