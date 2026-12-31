@@ -1,16 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontRunner.test.ts (5 tests) 12371ms
-   ✓ somebody runs for help (2)
-     ✓ whoever goes after him at once has him, and no alarm is raised 5217ms
-     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 1075ms
-   ✓ the answer (2)
-     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 5481ms
-     ✓ off with the switch, and everybody is where he was 410ms
+ ✓ packages/server/test/frontStreets.test.ts (12 tests) 15136ms
+   ✓ what stands in the streets (4)
+     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 645ms
+     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 455ms
+     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 2925ms
+   ✓ the way through while somebody is there (1)
+     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 4843ms
 
  Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  14:46:41
-   Duration  18.43s (tests 67%, transform 26%, import 6%)
+      Tests  12 passed (12)
+   Start at  14:46:44
+   Duration  15.32s (tests 99%, transform 1%)
 
