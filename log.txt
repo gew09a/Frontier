@@ -1,1 +1,28 @@
-9259 things looked at
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontMarks.test.ts (21 tests) 28168ms
+   ✓ strength (3)
+     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 8964ms
+     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 9909ms
+     ✓ a lining is worth it where that harm is, and nowhere else 340ms
+   ✓ a share (2)
+     ✓ is put by only for whoever has done something for the place, within the week 4580ms
+     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 4153ms
+ ✓ packages/server/test/frontWar.test.ts (5 tests) 14274ms
+   ✓ node 1, with flesh on it (5)
+     ✓ falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 10723ms
+     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 950ms
+     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 470ms
+     ✓ is fought over again as soon as the first of a warband stands before the banner 764ms
+ ✓ packages/client/test/front-wild.test.ts (2 tests) 3933ms
+   ✓ what lives in the country (1)
+     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 3376ms
+   ✓ the caves (1)
+     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 555ms
+
+ Test Files  3 passed (3)
+      Tests  28 passed (28)
+   Start at  16:00:31
+   Duration  55.07s (tests 85%, transform 13%, import 3%)
+
