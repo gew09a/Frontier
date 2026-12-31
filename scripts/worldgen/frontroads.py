@@ -66,6 +66,10 @@ def lay(h, extra, rivers):
             win = box(np.array([p[0], q[0]]), np.array([p[1], q[1]]), 420)
             oc, or_ = win[1].start, win[0].start
             f = lambda v: (cell(*v)[0] - oc, cell(*v)[1] - or_)
+            if p in getattr(S, 'STRAIGHT', ()) and q in S.STRAIGHT:
+                n = max(abs(cell(*p)[0] - cell(*q)[0]), abs(cell(*p)[1] - cell(*q)[1]))
+                c += [cell(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n) for k in range(1 if c else 0, n + 1)]
+                continue
             way = road(seen[win], shut[win], used[win], CELL, f(p), f(q), getattr(S, 'EASY', {}).get((a, b), 0.13), 1.2)
             assert way is not None, (a, b)
             c += [(int(v[0]) + oc, int(v[1]) + or_) for v in way[1 if c else 0:]]
@@ -132,6 +136,9 @@ def lay(h, extra, rivers):
         cx, cz = H.resample([cx[keep], cz[keep]], 6)
         X, Z = H.ease(cx, 1.2), H.ease(cz, 1.2)
         X[[0, -1]], Z[[0, -1]] = cx[[0, -1]], cz[[0, -1]]
+        # Rounded, but never beside the road: where it bends sharply a wagon would cut the corner through whatever stands there.
+        k = np.minimum(1, 1.1 / np.maximum(np.hypot(X - cx, Z - cz), 1e-6))
+        X, Z = cx + (X - cx) * k, cz + (Z - cz) * k
         ways.append(dict(x=X, z=Z, ends=(a, b), long=float(H.along(X, Z)[-1]), paved=(a, b) in P.PAVED))
     ways.sort(key=lambda q: LINKS.index(q['ends']))
     return lines, ways
@@ -431,7 +438,7 @@ def roads(m, say):
             win = box(x, z, 60)
             r = ALL_WILDS[id_][2] if id_ in ALL_WILDS else 14
             d = np.hypot(xs[win] - x, zs[win] - z) - r
-            h[win] += (lying(h, win, d, 0.04 if id_.startswith('cave') else 0.09) - h[win]) * smooth(7 if id_.startswith('cave') else 16, 1, d) * smooth(2, 9, d_road[win])
+            h[win] += (lying(h, win, d, 0.04 if id_.startswith('cave') else 0.08) - h[win]) * smooth(7 if id_.startswith('cave') else 16, 1, d) * smooth(2, 9, d_road[win])
     dry = far_from(wet | (inland < 10))
     marks = {}
     for id_, (room, lo, hi, way) in P.MARKS.items():

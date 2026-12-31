@@ -38,7 +38,7 @@ export const JOBS: readonly JobDef[] = [
     who: { name: 'Edda Brook', look: 'folk_farmwife', sets: 'Good, let\'s go. Keep the Vhar away from my cattle.', there: 'All of them made it. Thank you!', asked: 'Keep walking. It isn\'t far now.' },
     with: [{ body: 'front_ox', name: 'Cow', aside: -1.4, behind: 3 }, { body: 'front_ox_dark', name: 'Cow', aside: 1.3, behind: 4.4 }, { body: 'front_ox', name: 'Cow', aside: -0.6, behind: 7.2 }] },
   { kind: 'burn', id: 'drover_tents', node: THRESHOLD, name: 'The Drovers\' Camp', blurb: 'The Vhar gather stolen herds here.', haunt: 'droves', look: 'tent', backMs: BURNT, at: [[-29, 7, 0.9], [24, 13, -0.8], [30, -14, -1.1], [-24, -16, 0.8], [12, -22, -0.4], [-16, -36, 0.3]] },
-  { kind: 'trail', id: 'nest', node: THRESHOLD, name: 'The Old Battlefield', blurb: 'Ghouls and fallen soldiers haunt this field.', from: haunt('picked', -30, 52), to: off(BRIDGE, -918, -326), look: 'tracks', marks: 4,
+  { kind: 'trail', id: 'nest', node: THRESHOLD, name: 'The Old Battlefield', blurb: 'Ghouls and fallen soldiers haunt this field.', from: haunt('picked', -30, 52), to: off(BRIDGE, -890, -177), look: 'tracks', marks: 4,
     says: ['Something was dragged through the grass here. There are claw marks on both sides.', 'A torn boot. The trail goes on.', 'The smell is getting worse.', 'Gnawed bones. The nest is right ahead.'],
     lair: { name: 'The Ghoul Nest', blurb: 'Ghouls drag the dead of the battlefield here.', power: 107, foes: [['front:ghoul_queen', 0, -6], ['front:picker', -7, -2], ['front:picker', 7, -3]] } },
   // ── Northwatch ──

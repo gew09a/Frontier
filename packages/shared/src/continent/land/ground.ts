@@ -28,7 +28,7 @@ export interface Ground {
 }
 
 export function createGround(data: LandData): Ground {
-  const { height: H, heightN: hn, mapN: mn, meta, biomeA, biomeB, biomeW, calm, crag, rivers: riv, roads, beds } = data, hc = (2 * HALF_M) / (hn - 1), mc = (2 * HALF_M) / (mn - 1), { low, step } = meta;
+  const { height: H, heightN: hn, mapN: mn, meta, biomeA, biomeB, biomeW, calm, crag, rivers: riv, roads, beds } = data, hc = (2 * HALF_M) / (hn - 1), mc = (2 * HALF_M) / (mn - 1), { low, step } = meta, firm = meta.firm === true;
   const nearRiver = indexLines(riv, (h) => h + BANK), nearRoad = indexLines(roads, (h) => h + 40);
   const tex = meta.biomes.map((b) => TEXTURE[b]), rough = Float32Array.from(tex, (t) => t.rough), rock = Float32Array.from(tex, (t) => t.rock), tuft = Float32Array.from(tex, (t) => t.tuft), ripple = Float32Array.from(tex, (t) => t.ripple);
 
@@ -129,7 +129,7 @@ export function createGround(data: LandData): Ground {
     // What feet have worn: into the slope above as steep as earth will stand, its spoil below, and nothing else of the hill is touched.
     if (dug[q.piece]! === 2) {
       const off = out < 0 ? 0 : out, low = lv - 1.05 * off, up = lv + 1.6 * off, to = h < low ? low : h > up ? up : h, r = nearest(riv, nearRiver, tile, x, z);
-      return h + (to - h) * (1 - soft(11, SHOULDER, out)) * (r.piece >= 0 ? soft(0.5, 4, r.d - r.half) : 1);
+      return h + (to - h) * (1 - soft(11, SHOULDER, out)) * (r.piece >= 0 && !(firm && out <= 0) ? soft(0.5, 4, r.d - r.half) : 1);
     }
     // All of `q` is asked before the river is: both answers lie in the same place.
     const across = q.d / q.half;
@@ -137,7 +137,7 @@ export function createGround(data: LandData): Ground {
     const high = h - lv, cut = dug[q.piece]! === 1;
     let w = 1 - (cut ? soft(0.4, Math.min(SHOULDER, 2.4 + 2.6 * Math.abs(high)), out) : soft(0.6, SHOULDER, out));
     // A bank of earth beside a river ends where the river begins.
-    const r = nearest(riv, nearRiver, tile, x, z); if (r.piece >= 0) w *= soft(0.5, 5, r.d - r.half);
+    const r = nearest(riv, nearRiver, tile, x, z); if (r.piece >= 0 && !(firm && out <= 0)) w *= soft(0.5, 5, r.d - r.half);
     const crown = cut ? (out < 0 ? 0.12 * (1 - across * across) : high > 0.4 && out < 1.8 ? -0.22 : 0) : out < 0 ? 0.06 : 0;
     return h + (lv + crown - h) * w;
   }
