@@ -1,2 +1,1 @@
-packages/client/src/ui/icons/index.ts(55,47): error TS2345: Argument of type 'string' is not assignable to parameter of type '`ab-${string}` | `mn-${string}`'.
-packages/client/src/ui/icons/index.ts(55,98): error TS2345: Argument of type 'string' is not assignable to parameter of type '`ab-${string}` | `mn-${string}`'.
+types clean
