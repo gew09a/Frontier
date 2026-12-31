@@ -1,4 +1,5 @@
 import { growthDef, type ScatterKind } from '@frontier/shared';
+import type { CragAny } from '@frontier/shared/frontline';
 import type { CoverId, DressKind } from '../biomes/types.ts';
 import { grown } from './on.ts';
 
@@ -26,6 +27,8 @@ export interface GrownRow {
   foot: number;
   /** Leaves that hang lower than this, metres at size 1, are left out. Branches down to the ground make a wall of a wood in which one sees forty metres far today, and whoever fights there has to see. */
   bare?: number;
+  /** Square metres of leaves ours has at size 1, near and from afar, every leaf counted once: so much of theirs is kept (bake.ts). */
+  leaves?: readonly [near: number, far: number];
   /** Up to which distance its finest shape is shown and from which one its plainest, as shares of the distance at which ours change. */
   near?: number; mid?: number;
   /** How far the tips of its leaves go in the wind, metres. */
@@ -34,26 +37,30 @@ export interface GrownRow {
 const look = (model: string, is: number, dyes: Dyes = {}): Look => ({ model, is, ...dyes });
 /** No tree of ours is of one colour with its neighbours: every shape comes in these, too. */
 const each = (shapes: readonly (readonly [string, number])[], ...dyes: Dyes[]): Look[] => dyes.flatMap((d) => shapes.map(([m, is]) => look(m, is, d)));
-const tree = (looks: readonly Look[], more: Partial<GrownRow> = {}): GrownRow => ({ looks, fit: 'tree', size: [0.65, 1.2], foot: 2.2, wind: 0.34, ...more });
+const tree = (looks: readonly Look[], leaves: readonly [number, number], more: Partial<GrownRow> = {}): GrownRow => ({ looks, leaves, fit: 'tree', size: [0.65, 1.2], foot: 2.2, wind: 0.34, ...more });
+
+const crag = (m: string): GrownRow => ({ looks: [look(`${m}_a`, 1), look(`${m}_b`, 1)], fit: 'even', size: [0, 9], foot: 0 });
 
 const OAKS = [['oak_grown_a', 16.7], ['oak_grown_b', 18.4], ['oak_grown_c', 14.8], ['oak_grown_d', 19.1]] as const, OLD = [['oak_old_a', 23.7]] as const;
 const BEECHES = [['beech_grown_a', 23.5], ['beech_grown_b', 27], ['beech_grown_c', 20.1]] as const, SPRUCES = [['spruce_grown_a', 27], ['spruce_grown_b', 32], ['spruce_grown_c', 23.5]] as const, BIRCHES = [['birch_grown_a', 14.5], ['birch_grown_b', 17.1], ['birch_grown_c', 12]] as const;
 
-export const GROWN: Readonly<Partial<Record<ScatterKind | DressKind, GrownRow>>> = {
-  mossoak: tree([...each(OAKS, {}, { main: '#98a552' }), ...each(OLD, {}, { main: '#728f48' })]),
-  oak: tree([...each(OLD, {}, { main: '#98a552' }, { main: '#728f48' }), ...each(OAKS, {})]),
+export const GROWN: Readonly<Partial<Record<ScatterKind | DressKind | CragAny, GrownRow>>> = {
+  mossoak: tree([...each(OAKS, {}, { main: '#98a552' }), ...each(OLD, {}, { main: '#728f48' })], [2090, 1900]),
+  oak: tree([...each(OLD, {}, { main: '#98a552' }, { main: '#728f48' }), ...each(OAKS, {})], [1840, 1370]),
   // One in six has begun to turn, as ours do.
-  beech: tree([...each(BEECHES, {}, { main: '#7a9a4a' }), look('beech_grown_a', 23.5, { main: '#b08a3e' })]),
-  spruce: tree(each(SPRUCES, {}, { main: '#668c60' }), { wind: 0.2, bare: 9 }),
-  larch: tree([look('larch_grown_a', 25), look('larch_grown_a', 25, { main: '#b0ac58' })], { wind: 0.24, bare: 8 }), fir: tree([look('fir_grown_a', 26), look('fir_grown_a', 26, { main: '#5c8462' })], { wind: 0.2, bare: 9 }),
-  birch: tree(each(BIRCHES, {}, { main: '#b0a850' })), willow: tree([look('willow_grown_a', 13.4), look('willow_grown_b', 12.2)], { wind: 0.5 }),
-  fieldelm: tree([look('elm_grown_a', 22.2), look('elm_grown_a', 22.2, { main: '#869c50' })], { size: [0.6, 1.2] }), poplar: tree([look('poplar_grown_a', 19.3), look('poplar_grown_a', 19.3, { main: '#98a94e' })]),
-  seapine: tree([look('sea_pine_a', 13.6), look('sea_pine_a', 13.6, { main: '#647f4e' })], { size: [0.6, 1.2], wind: 0.24 }), snag: tree([look('dead_tree_a', 14.3), look('dead_tree_b', 12.5)], { wind: 0.05 }),
-  hawthorn: tree([look('hawthorn_tree_a', 5.9), look('hawthorn_tree_b', 6.9)], { foot: 1.3, wind: 0.2 }), appletree: tree([look('apple_blossom_a', 5.7), look('apple_blossom_b', 5.4)], { foot: 1.4, wind: 0.2 }),
+  beech: tree([...each(BEECHES, {}, { main: '#7a9a4a' }), look('beech_grown_a', 23.5, { main: '#b08a3e' })], [2370, 2090]),
+  spruce: tree(each(SPRUCES, {}, { main: '#668c60' }), [560, 230], { wind: 0.2, bare: 9 }),
+  larch: tree([look('larch_grown_a', 25), look('larch_grown_a', 25, { main: '#b0ac58' })], [300, 120], { wind: 0.24, bare: 8 }), fir: tree([look('fir_grown_a', 26), look('fir_grown_a', 26, { main: '#5c8462' })], [1330, 700], { wind: 0.2, bare: 9 }),
+  birch: tree(each(BIRCHES, {}, { main: '#b0a850' }), [400, 270]), willow: tree([look('willow_grown_a', 13.4), look('willow_grown_b', 12.2)], [800, 590], { wind: 0.5 }),
+  fieldelm: tree([look('elm_grown_a', 22.2), look('elm_grown_a', 22.2, { main: '#869c50' })], [2350, 1540], { size: [0.6, 1.2] }), poplar: tree([look('poplar_grown_a', 19.3), look('poplar_grown_a', 19.3, { main: '#98a94e' })], [1130, 760]),
+  seapine: tree([look('sea_pine_a', 13.6), look('sea_pine_a', 13.6, { main: '#647f4e' })], [560, 360], { size: [0.6, 1.2], wind: 0.24 }), snag: tree([look('dead_tree_a', 14.3), look('dead_tree_b', 12.5)], [130, 60], { wind: 0.05 }),
+  hawthorn: tree([look('hawthorn_tree_a', 5.9), look('hawthorn_tree_b', 6.9)], [330, 250], { foot: 1.3, wind: 0.2 }), appletree: tree([look('apple_blossom_a', 5.7), look('apple_blossom_b', 5.4)], [350, 250], { foot: 1.4, wind: 0.2 }),
   stump: { looks: [look('oak_grown_a_stump', 0.78), look('oak_grown_b_stump', 0.8), look('oak_grown_c_stump', 0.77), look('oak_grown_d_stump', 0.76)], fit: 'stump', size: [0, 9], tall: 1.3, foot: 0.3 },
   boulder: { looks: [look('boulder_a', 0.99), look('boulder_b', 0.97), look('boulder_c', 0.82), look('boulder_large_a', 1.69), look('boulder_large_b', 1.99), look('boulder_a', 0.99, { main: '#85857f' }), look('boulder_large_a', 1.69, { main: '#9a958a' })], fit: 'even', size: [0.65, 1.2], foot: 0 },
   hazel: { looks: [look('hawthorn_a', 1.45), look('hawthorn_b', 1.5), look('hawthorn_a', 1.45, { main: '#83a04c' }), look('hawthorn_b', 1.5, { main: '#688c4c' })], fit: 'even', size: [0, 9], foot: 1.6, wind: 0.16, near: 0.42, mid: 1 },
   thicket: { looks: [look('bramble_a', 1.5), look('bramble_b', 1.7), look('hawthorn_a', 1.6, { main: '#5c7c40' })], fit: 'even', size: [0, 9], foot: 0.9, wind: 0.1, near: 0.42, mid: 1 },
+  // One for each look of shared/frontline/cragsBuilt.ts, in its order and as large as delivered: the walls one bumps into are theirs.
+  cliff_low: crag('cliff_4'), cliff_mid: crag('cliff_8'), cliff_high: crag('cliff_16'), sea_stack: crag('sea_stack'),
   heatherbush: { looks: [look('heather_a', 0.7), look('heather_b', 0.9)], fit: 'even', size: [0, 9], foot: 0.4, wind: 0.05 },
 };
 /**
@@ -65,7 +72,7 @@ export const GROWN_COVER: Readonly<Partial<Record<CoverId, { model: string; size
 };
 
 /** Half as broad and as high as ours is at size 1: what a model has to be made to fit. Bushes have nothing to bump into. */
-const BUSHES: Readonly<Partial<Record<string, readonly [r: number, h: number]>>> = { hazel: [1.05, 1.35], thicket: [1.35, 1.3], heatherbush: [0.7, 0.55] };
+const BUSHES: Readonly<Partial<Record<string, readonly [r: number, h: number]>>> = { hazel: [1.05, 1.35], thicket: [1.35, 1.3], heatherbush: [0.7, 0.55], cliff_low: [1, 1], cliff_mid: [1, 1], cliff_high: [1, 1], sea_stack: [1, 1] };
 export function oursOf(kind: string): { r: number; h: number } { const b = BUSHES[kind]; if (b) return { r: b[0], h: b[1] }; const d = growthDef(kind as ScatterKind); return { r: d.r, h: d.h }; }
 /** So many times as large as delivered a look stands there at size 1. `is`: what the packer has measured, if one knows it. */
 export function measure(kind: string, g: GrownRow, l: Look, is = l.is): number { const o = oursOf(kind); return (g.fit === 'tree' ? o.h : o.r) / is; }
