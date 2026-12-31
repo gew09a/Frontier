@@ -1,31 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontJobs.test.ts (17 tests) 34515ms
-   ✓ where they are (1)
-     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 8150ms
-   ✓ people let out of cages (2)
-     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 5672ms
-     ✓ once for both of a party, and not for somebody who is nobody's friend 560ms
-   ✓ things set on fire (2)
-     ✓ burn, count once, stay black for a while, and are there again 2017ms
-     ✓ and who owns the place is what it was 600ms
-   ✓ a spot that is held (5)
-     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 810ms
-     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 1013ms
-     ✓ is over even if one of them hangs behind a rock where nobody gets to him 732ms
-     ✓ is lost when nobody stands by it any more, and nothing is lost by that 836ms
-   ✓ somebody walked along a road (4)
-     ✓ goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 1640ms
-     ✓ fights a little himself, and when he falls one asks him again 934ms
-     ✓ gets back onto the road even if something stands all round him 600ms
-     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 867ms
-   ✓ tracks (2)
-     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 658ms
-     ✓ end at a chest where nobody lives 606ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (9 tests) 26536ms
+   ✓ the front, where somebody stands before it (9)
+     ✓ has taken the place of the line and of the checkpoints 7449ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 3257ms
+     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 780ms
+     ✓ comes back to them if nobody stays 1627ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 1076ms
+     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 403ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2918ms
+     ✓ is told in small pieces while nothing happens 892ms
 
  Test Files  1 passed (1)
-      Tests  17 passed (17)
-   Start at  19:30:15
-   Duration  34.78s (tests 100%)
+      Tests  9 passed (9)
+   Start at  19:30:24
+   Duration  26.77s (tests 100%)
 
