@@ -1,134 +1,127 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontDeeds.test.ts (11 tests) 18685ms
-   ✓ the war horn (4)
-     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 6030ms
-     ✓ brings men who hold an enemy, fall, are helped up, and are lost if nobody does 477ms
-   ✓ a wagon that is lost (2)
-     ✓ lies there with something in it, and those who have the rest run for home 771ms
-     ✓ does not stand there for ever because one of them has been drawn away and lain down 510ms
-   ✓ the ward in the gate of a main place (1)
-     ✓ keeps their lord inside until several voices have spoken it down 1355ms
-   ✓ a column on its way to a captain who has fallen (1)
-     ✓ turns round, is home again by the rules, and does not come on top of the waves 939ms
-   ✓ our siege camp before a place of theirs (1)
-     ✓ is marked out, fed and built by hand, gets its rams from the workshop behind it, and is where one wakes up 389ms
- ✓ packages/server/test/frontAudit.test.ts (10 tests) 13698ms
-   ✓ nothing twice, nothing lost (6)
-     ✓ what somebody gives to a place, or has of it, is stored together with it 5477ms
-     ✓ a mark somebody walked away from is not put on when he makes something else 575ms
-   ✓ trust nothing (4)
-     ✓ whoever goes and comes back cannot blow the horn sooner for it 5993ms
-     ✓ a maul has its eight blows in a hall as well, and not one more 301ms
- ❯ packages/server/test/frontOutpostsWorld.test.ts (7 tests | 1 failed) 12400ms
-   ❯ the front, where somebody stands before it (7)
-     ✓ has taken the place of the line and of the checkpoints 5500ms
-     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 2855ms
-     ✓ comes back to them if nobody stays 1169ms
-     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 671ms
-     × is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 327ms
-     ✓ is saved with the war, only what has changed, and is the same when it is read again 238ms
-     ✓ is told in small pieces while nothing happens 547ms
- ✓ packages/server/test/frontDeep.test.ts (16 tests) 5502ms
-   ✓ how far skill carries (2)
-     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1708ms
-     ✓ an even fight is the same fight 397ms
-   ✓ who comes (5)
-     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 3308ms
- ❯ packages/client/test/front-outposts.test.ts (5 tests | 1 failed) 3600ms
-   ❯ the front that moves, on the page (5)
-     ✓ says nothing before the net has come 2ms
-     ✓ knows whose ground is whose as the server does 31ms
-     ✓ draws the line between their ground and all other, and has it worked out in a moment 31ms
-     × builds the same yards as the server, and says what there is to do 28ms
-     ✓ lets those on the road walk on between two words of the server 2ms
- ❯ packages/server/test/frontRunner.test.ts (5 tests | 2 failed) 20106ms
-   ❯ ways across country (1)
-     × lead from every place to the next one, round what one does not walk up 134ms
-   ❯ somebody runs for help (2)
-     ✓ whoever goes after him at once has him, and no alarm is raised 7972ms
-     × whoever lets him go has the alarm on his neck, and men who are missing at home 706ms
-   ✓ the answer (2)
-     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 10689ms
-     ✓ off with the switch, and everybody is where he was 604ms
+ ✓ packages/server/test/frontOutposts.test.ts (31 tests) 61556ms
+   ✓ where the outposts lie (3)
+     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 2427ms
+     ✓ is the same every time, and another one on another land 2555ms
+   ✓ what an outpost blocks (1)
+     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1311ms
+   ✓ the first morning (2)
+     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 649ms
+   ✓ taking an outpost (5)
+     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 370ms
+     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 654ms
+   ✓ the front (12)
+     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 3236ms
+     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 1558ms
+     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 898ms
+     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1014ms
+     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 342ms
+     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 496ms
+     ✓ never comes back to the portal 4261ms
+     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 13785ms
+   ✓ the ring as it gets longer (2)
+     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 3441ms
+   ✓ how long it takes (3)
+     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 23672ms
+ ✓ packages/server/test/frontRules.test.ts (15 tests) 2555ms
+   ✓ a place of theirs (5)
+     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 385ms
+   ✓ what we hold (5)
+     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 395ms
+     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 488ms
+ ❯ packages/server/test/frontWar.test.ts (5 tests | 2 failed) 7044ms
+   ❯ node 1, with flesh on it (5)
+     × falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 2961ms
+     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 852ms
+     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 486ms
+     × is fought over again as soon as the first of a warband stands before the banner 384ms
+     ✓ goes on in the next land: by a word of whoever tries it out one stands before it, and what is far away is nobody's work 13ms
+ ✓ packages/server/test/frontMesh.test.ts (12 tests) 20899ms
+   ✓ the levels (4)
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 1915ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 9159ms
+   ✓ what is cut off (4)
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 430ms
+     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 4799ms
+   ✓ what they do against us (2)
+     ✓ leaves us alone with nobody on but for a few 3813ms
+ ❯ packages/client/test/atlas.test.ts (17 tests | 1 failed) 501ms
+   ✓ looking at the map (4)
+     ✓ leaves what lies under the pointer where it is 1ms
+     ✓ stays within the sheet and within reason 0ms
+     ✓ fills the window with the continent, whatever its shape 0ms
+     ✓ shows more the closer one comes, and one map or the other 1ms
+   ✓ names on the map (3)
+     ✓ never lie on one another 1ms
+     ✓ give way by rank, but for those that have to be there 0ms
+     ✓ keep off a road beside them, and are left out where it runs all through them 0ms
+   ❯ the painted sheets (5)
+     × show the land as it is 5ms
+     ✓ are small enough to be fetched when somebody opens the map 1ms
+     ✓ know thirty zones, each with a line of plain words 1ms
+     ✓ say of every road out where it leads 0ms
+     ✓ have the zone where the continent has it: every place of ours lies in it 0ms
+   ✓ whose ground it is (4)
+     ✓ gives every point of the zone to a place, and the owned ones to their own 149ms
+     ✓ knows on which side of the front ours are 110ms
+     ✓ has the ground before their line on the right side on the first day, when all but the portal is theirs 1ms
+     ✓ keeps the ends of a line where they are when it is smoothed 0ms
+   ✓ the ground under the round map (1)
+     ✓ has water blue, woods darker than fields, and roads on it 226ms
+ ✓ packages/server/test/frontPace.test.ts (8 tests) 123ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/client/test/front-outposts.test.ts > the front that moves, on the page > builds the same yards as the server, and says what there is to do
-AssertionError: expected 'Watchpoint for 1 player. 2 soldiers' to match /^Campfire for 1 player\. \d soldiers$/
+ FAIL  packages/client/test/atlas.test.ts > the painted sheets > show the land as it is
+AssertionError: expected '39516b30' to be '80aa5c21' // Object.is equality
 
-- Expected:
-/^Campfire for 1 player\. \d soldiers$/
+Expected: "80aa5c21"
+Received: "39516b30"
 
-+ Received:
-"Watchpoint for 1 player. 2 soldiers"
-
- ❯ packages/client/test/front-outposts.test.ts:27:59
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
-
- FAIL  packages/server/test/frontOutpostsWorld.test.ts > the front, where somebody stands before it > is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there
-AssertionError: expected 'The alarm has been raised at the outp…' to match /A patrol of \d men is coming from the…/
-
-- Expected:
-/A patrol of \d men is coming from the outpost/
-
-+ Received:
-"The alarm has been raised at the outpost at the crossroads southeast of Portal Camp. They are coming to where you were seen. A patrol of 4 men is coming from the camp at the crossroads southeast of Portal Camp."
-
- ❯ packages/server/test/frontOutpostsWorld.test.ts:65:171
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
-
- FAIL  packages/server/test/frontRunner.test.ts > ways across country > lead from every place to the next one, round what one does not walk up
-AssertionError: expected [ 'shore.7', false ] to deeply equal [ 'shore.7', true ]
-
-- Expected
-+ Received
-
-  [
-    "shore.7",
--   true,
-+   false,
-  ]
-
- ❯ packages/server/test/frontRunner.test.ts:26:185
+ ❯ packages/client/test/atlas.test.ts:59:106
 
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
 
- FAIL  packages/server/test/frontRunner.test.ts > somebody runs for help > whoever lets him go has the alarm on his neck, and men who are missing at home
-AssertionError: expected [ false, null ] to deeply equal [ true, 'through' ]
+ FAIL  packages/server/test/frontWar.test.ts > node 1, with flesh on it > falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll
+AssertionError: expected 'hidden' to be 'out' // Object.is equality
 
-- Expected
-+ Received
+Expected: "out"
+Received: "hidden"
 
-  [
--   true,
--   "through",
-+   false,
-+   null,
-  ]
+ ❯ packages/server/test/frontWar.test.ts:52:25
+     50|       for (const e of within()) if (!chief.includes(e)) g.slay(e); if …
+     51|     }
+     52|     expect(n().captain).toBe('out');
+       |                         ^
+     53|     g.to(d.captain.x + 12, d.captain.z); const captain = () => g.alive…
+     54|     expect(g.until(() => captain() !== undefined, 20_000)).toBe(true);…
 
- ❯ packages/server/test/frontRunner.test.ts:32:202
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  packages/server/test/frontWar.test.ts > node 1, with flesh on it > is fought over again as soon as the first of a warband stands before the banner
+AssertionError: expected 160.7763847354119 to be greater than 177
+ ❯ packages/server/test/frontWar.test.ts:109:119
+    107|     expect(g.until(() => f.war.nodes['shore.1'].contest?.why === 'keep…
+    108|     // Whoever falls for it wakes up down our road and runs back.
+    109|     const up = m.hands.wakeAt(g.zone, d.banner.x, d.banner.z)!, far = …
+       |                                                                                                                       ^
+    110|     expect(f.war.convoys.filter((o) => o.hostile)).toEqual([]); g.step…
+    111|     const men = [...f.foes.values()].filter((r) => r.t === 'banner').l…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
 
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+ Test Files  2 failed | 4 passed (6)
+      Tests  3 failed | 85 passed (88)
+   Start at  14:15:25
+   Duration  99.86s (tests 93%, transform 4%, import 3%)
 
 
- Test Files  3 failed | 3 passed (6)
-      Tests  4 failed | 50 passed (54)
-   Start at  14:15:39
-   Duration  77.17s (tests 97%, import 3%, transform 1%)
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/atlas.test.ts,title=packages/client/test/atlas.test.ts > the painted sheets > show the land as it is,line=59,column=106::AssertionError: expected '39516b30' to be '80aa5c21' // Object.is equality%0A%0AExpected: "80aa5c21"%0AReceived: "39516b30"%0A%0A ❯ packages/client/test/atlas.test.ts:59:106%0A%0A
 
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontWar.test.ts,title=packages/server/test/frontWar.test.ts > node 1%2C with flesh on it > falls camp by camp%2C its captain comes out%2C a banner is planted%2C waves come up the roads%2C and wagons roll,line=52,column=25::AssertionError: expected 'hidden' to be 'out' // Object.is equality%0A%0AExpected: "out"%0AReceived: "hidden"%0A%0A ❯ packages/server/test/frontWar.test.ts:52:25%0A%0A
 
-::error file=/home/runner/work/Frontier/Frontier/packages/client/test/front-outposts.test.ts,title=packages/client/test/front-outposts.test.ts > the front that moves%2C on the page > builds the same yards as the server%2C and says what there is to do,line=27,column=59::AssertionError: expected 'Watchpoint for 1 player. 2 soldiers' to match /^Campfire for 1 player\. \d soldiers$/%0A%0A- Expected:%0A/^Campfire for 1 player\. \d soldiers$/%0A%0A+ Received:%0A"Watchpoint for 1 player. 2 soldiers"%0A%0A ❯ packages/client/test/front-outposts.test.ts:27:59%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontOutpostsWorld.test.ts,title=packages/server/test/frontOutpostsWorld.test.ts > the front%2C where somebody stands before it > is where somebody of theirs runs for help who has found us behind their line%3A the nearest fire with men%2C and some of them come out and are missing there,line=65,column=171::AssertionError: expected 'The alarm has been raised at the outp…' to match /A patrol of \d men is coming from the…/%0A%0A- Expected:%0A/A patrol of \d men is coming from the outpost/%0A%0A+ Received:%0A"The alarm has been raised at the outpost at the crossroads southeast of Portal Camp. They are coming to where you were seen. A patrol of 4 men is coming from the camp at the crossroads southeast of Portal Camp."%0A%0A ❯ packages/server/test/frontOutpostsWorld.test.ts:65:171%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontRunner.test.ts,title=packages/server/test/frontRunner.test.ts > ways across country > lead from every place to the next one%2C round what one does not walk up,line=26,column=185::AssertionError: expected [ 'shore.7', false ] to deeply equal [ 'shore.7', true ]%0A%0A- Expected%0A+ Received%0A%0A  [%0A    "shore.7",%0A-   true,%0A+   false,%0A  ]%0A%0A ❯ packages/server/test/frontRunner.test.ts:26:185%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontRunner.test.ts,title=packages/server/test/frontRunner.test.ts > somebody runs for help > whoever lets him go has the alarm on his neck%2C and men who are missing at home,line=32,column=202::AssertionError: expected [ false, null ] to deeply equal [ true, 'through' ]%0A%0A- Expected%0A+ Received%0A%0A  [%0A-   true,%0A-   "through",%0A+   false,%0A+   null,%0A  ]%0A%0A ❯ packages/server/test/frontRunner.test.ts:32:202%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontWar.test.ts,title=packages/server/test/frontWar.test.ts > node 1%2C with flesh on it > is fought over again as soon as the first of a warband stands before the banner,line=109,column=119::AssertionError: expected 160.7763847354119 to be greater than 177%0A ❯ packages/server/test/frontWar.test.ts:109:119%0A%0A
