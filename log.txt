@@ -1,3 +1,86 @@
-  39.2 failed at Saltmouth, chance 0.40
-day 40.0: 142/1242 outposts (+199 -438), 0/13 places (+0 -0), men 39 : 717, in their places 947, answer 1.2 1.1 1.3 tier 0, hungry 1, 2180 s
-N 20 seed 2: not ours after 40 days. 9373 hours played. 1.3 took Greenfield (village, chance 0.78); 1.6 LOST Greenfield; 2.3 took Saltmouth (village, chance 0.84); 2.5 LOST Saltmouth; 5.2 took Saltmouth (village, chance 0.81); 5.3 LOST Saltmouth; 6.4 took Saltmouth (village, chance 0.24); 6.4 LOST Saltmouth; 8.1 took Saltmouth (village, chance 0.77); 8.3 LOST Saltmouth; 9.2 took Greenfield (village, chance 0.71); 9.3 LOST Greenfield; 10.2 took Saltmouth (village, chance 0.82); 10.8 LOST Saltmouth; 11.2 took Saltmouth (village, chance 0.83); 11.7 LOST Saltmouth; 12.3 took Saltmouth (village, chance 0.82); 12.9 LOST Saltmouth; 13.2 took Saltmouth (village, chance 0.67); 13.2 LOST Saltmouth; 14.1 took Saltmouth (village, chance 0.55); 14.3 LOST Saltmouth; 15.3 took Saltmouth (village, chance 0.34); 15.3 LOST Saltmouth; 15.9 took Saltmouth (village, chance 0.59); 16.2 took Greenfield (village, chance 0.71); 16.3 LOST Saltmouth; 16.6 LOST Greenfield; 17.0 took Greenfield (village, chance 0.13); 17.2 took Northwatch (post, chance 0.49); 17.2 LOST Greenfield; 17.8 LOST Northwatch; 18.4 took Saltmouth (village, chance 0.69); 18.7 LOST Saltmouth; 20.0 took Saltmouth (village, chance 0.66); 20.3 LOST Saltmouth; 21.1 took Saltmouth (village, chance 0.53); 21.3 LOST Saltmouth; 22.0 took Saltmouth (village, chance 0.75); 22.4 LOST Saltmouth; 23.0 took Saltmouth (village, chance 0.82); 23.6 LOST Saltmouth; 24.0 took Saltmouth (village, chance 0.55); 24.3 LOST Saltmouth; 26.0 took Saltmouth (village, chance 0.46); 26.3 LOST Saltmouth; 28.2 took Saltmouth (village, chance 0.71); 28.3 LOST Saltmouth; 29.9 took Saltmouth (village, chance 0.70); 30.3 took Greenfield (village, chance 0.79); 30.3 LOST Saltmouth; 30.4 LOST Greenfield; 31.2 took Greenfield (village, chance 0.64); 31.3 LOST Greenfield; 32.2 took Saltmouth (village, chance 0.78); 32.3 LOST Saltmouth; 33.0 took Saltmouth (village, chance 0.26); 33.3 LOST Saltmouth; 34.3 took Saltmouth (village, chance 0.73); 34.8 LOST Saltmouth; 35.0 took Saltmouth (village, chance 0.38); 35.3 LOST Saltmouth; 36.0 took Saltmouth (village, chance 0.44); 36.3 LOST Saltmouth; 38.2 took Saltmouth (village, chance 0.78); 38.9 LOST Saltmouth
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/realm.test.ts (52 tests) 231545ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 5922ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2493ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2550ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 16552ms
+     ✓ has something for the other two classes as well 1327ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12130ms
+     ✓ has something for the other two classes as well 1842ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10213ms
+     ✓ has something for the other two classes as well 1048ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8671ms
+     ✓ has something for the other two classes as well 1357ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 14192ms
+     ✓ has something for the other two classes as well 1830ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11310ms
+     ✓ has something for the other two classes as well 1490ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12778ms
+     ✓ has something for the other two classes as well 2298ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 19251ms
+     ✓ has something for the other two classes as well 1315ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9639ms
+     ✓ has something for the other two classes as well 1175ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13417ms
+     ✓ has something for the other two classes as well 1391ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8594ms
+     ✓ has something for the other two classes as well 1341ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8902ms
+     ✓ has something for the other two classes as well 1163ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13063ms
+     ✓ has something for the other two classes as well 1180ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8378ms
+     ✓ has something for the other two classes as well 1057ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6488ms
+     ✓ has something for the other two classes as well 857ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8684ms
+     ✓ has something for the other two classes as well 1344ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 2533ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 580ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 600ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 618ms
+   ✓ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1372ms
+     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1798ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1290ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 1963ms
+     ✓ a wave has somebody for each of those who are there 677ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 1315ms
+   ✓ the log (4)
+     ✓ has room for so many and no more 587ms
+     ✓ always has room for the next page of the thread, and for nothing beside it 500ms
+     ✓ gives nobody the quest of another class 528ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 492ms
+     ✓ a stable takes one to every stone one has touched, its own included 630ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 621ms
+
+ Test Files  1 passed (1)
+      Tests  52 passed (52)
+   Start at  15:07:54
+   Duration  237.44s (tests 98%, transform 2%)
+
