@@ -1,4 +1,0 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[warning] THREE.WARNING: Multiple instances of Three.js being imported.
-beach {"calls":118,"triangles":700815,"programs":22,"geometries":101,"x":575,"y":1,"z":1330,"fetchMs":81,"createMs":4327,"helped":true,"settleMs":124,"built":0,"updateMs":0.078,"slots":125,"kinds":23,"items":1339,"vertices":118447,"near":51,"far":42,"cards":7174,"portraits":33,"home":"f_southcape"}
-camp {"calls":119,"triangles":683603,"spent":{"land":1216,"rivers":12,"bridges":13,"foliage":253,"things":29,"woods":6,"small things":1,"air":1},"drawn":{"land":46,"woods":2,"small things":1,"things":13,"foliage":17,"rest":5,"air":1,"rivers":3,"puffs":1,"drift":1},"x":700,"y":41,"z":560,"fetchMs":81,"createMs":4327,"helped":true,"settleMs":1332,"built":48,"updateMs":0.085,"slots":173,"kinds":26,"items":709,"vertices":345195,"near":52,"far":43,"cards":10117,"portraits":34,"home":"f_southcape"}
