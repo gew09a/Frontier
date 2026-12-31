@@ -26,6 +26,7 @@ import { runTownCommand } from './townCommands.ts';
 import { runWarCommand } from './warCommands.ts';
 import { runFrontCommand } from './frontCommands.ts';
 import { runPicketCommand } from './picketCommands.ts';
+import { runPostCommand } from './postCommands.ts';
 import { runDeepCommand } from './deepCommands.ts';
 import { runLineCommand } from './lineCommands.ts';
 import { runHallCommand } from './hallCommands.ts';
@@ -59,6 +60,7 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: PlainDevComman
     case 'trouble': { const r = runTroubleCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'hall': { const r = runHallCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'picket': { const r = runPicketCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
+    case 'post': { const r = runPostCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'deep': { const r = runDeepCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'line': { const r = runLineCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'node': case 'war': { const r = runFrontCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }

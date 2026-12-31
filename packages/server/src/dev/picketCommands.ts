@@ -4,12 +4,15 @@ import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
 import { setOut } from '../sim/zone.ts';
 import { act } from '../world/frontline/war/run.ts';
+import { runPostCommand } from './postCommands.ts';
 import { warIn } from '../world/frontline/war/state.ts';
 
 /** `/picket …`: whose the nearest one is, without the fight for it. The caller has checked that dev commands are enabled. */
 export function runPicketCommand(world: World, p: PlayerEntity, cmd: Extract<FrontDevCommand, { k: 'picket' }>): { ok: boolean; text: string } {
   const zone = zoneOf(world, p), f = warIn(zone), no = (text: string) => ({ ok: false, text }), yes = (text: string) => ({ ok: true, text });
   if (!f) return no('There is no such war here. It is in the other world: The Crossing.');
+  // Where the front moves there are outposts instead.
+  if (f.war.front) return runPostCommand(world, p, { k: 'post', do: cmd.do });
   const far = (q: PicketDef): number => Math.hypot(q.x - p.move.x, q.z - p.move.z), d = cmd.id ? f.plan.pickets.find((q) => q.id === cmd.id) : [...f.plan.pickets].sort((a, b) => far(a) - far(b))[0];
   if (!d) return no(`There is no such checkpoint. ${f.plan.pickets.map((q) => q.id).join(', ')}`);
   const w = f.war.pickets[d.id]!, what = (): string => `${picketName(f.plan, d.id)} (${d.id}): ${f.war.pickets[d.id]!.by}, ${Math.ceil(f.war.pickets[d.id]!.men)} of theirs, ${Math.ceil(f.war.pickets[d.id]!.guard)} of ours`;

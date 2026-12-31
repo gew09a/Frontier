@@ -1,5 +1,5 @@
 import { CELL_M, type EnemyId } from '@frontier/shared';
-import { SOLDIER_BODIES, builtOf, foeFor, landOf, levelOf, muster, outpostLook, thingsAt, tierAt, viewKeyOf, wornBy, wornIn, yardOf, type OutpostDef, type OutpostId, type YardPost } from '@frontier/shared/frontline';
+import { SOLDIER_BODIES, builtOf, foeFor, landOf, levelOf, muster, outpostLook, thingsAt, postTier, viewKeyOf, wornBy, wornIn, yardOf, type OutpostDef, type OutpostId, type YardPost } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
 import { createNpc, type EnemyEntity } from '../../../sim/entities.ts';
 import { requestState } from '../../../sim/ai/types.ts';
@@ -24,7 +24,7 @@ export function tendCamps(f: FrontWar, o: Front): void {
     else if (far > GONE_M && c.foes.size === 0) { if (c.built && zone.land) buildOn(zone, `post:${d.id}`, null); o.camps.delete(d.id); continue; }
     c.wire = o.wires.get(d.id) ?? emptyWire(d.id); const w = warOf(f).posts[d.id]!; if (Math.abs(w.built - c.was) > 1e-4) { c.was = w.built; c.busyUntil = zone.now + BUSY_MS; }
     seat(f, o, c);
-    const side = holderOf(c), life = `${side}|${c.men.join()}|${side === 'theirs' ? tierAt(f.plan, f.war, placeBy(f, d)) : ''}|${works(f, c) ? 1 : 0}`;
+    const side = holderOf(c), life = `${side}|${c.men.join()}|${side === 'theirs' ? postTier(f.plan, f.war, placeBy(f, d)) : ''}|${works(f, c) ? 1 : 0}`;
     if (life !== c.life) { c.life = life; stir(zone, d.x, d.z, 40); }
   }
 }
@@ -63,7 +63,7 @@ export const campLife = (f: FrontWar): LifeSource => ({
 });
 /** Two at the fire are one fight, whoever stands watch another: nobody has to take all of them at once. */
 function theirs(f: FrontWar, c: Camp, no: number, k: number, p: YardPost, fire: { x: number; z: number }, busy: boolean): OutpostSpawn {
-  const { plan } = f, of = placeBy(f, c.d), tier = tierAt(plan, f.war, of), level = levelOf(plan, of, tier, 'scout'), role = muster(tier, Math.max(3, c.men.length), false)[k % Math.max(3, c.men.length)]!, enemy = foeFor(role, level, luckOf(`${c.d.id}.${no}`), { land: landOf(of), man: k }) as EnemyId;
+  const { plan } = f, of = placeBy(f, c.d), tier = postTier(plan, f.war, of), level = levelOf(plan, of, tier, 'scout'), role = muster(tier, Math.max(3, c.men.length), false)[k % Math.max(3, c.men.length)]!, enemy = foeFor(role, level, luckOf(`${c.d.id}.${no}`), { land: landOf(of), man: k }) as EnemyId;
   const habit = p.doing === 'walk' ? {} : busy && p.doing === 'sit' && k > 0 ? { habit: { doing: HAMMERS[k % HAMMERS.length]!, x: p.x + Math.sin(p.yaw) * -1, z: p.z + Math.cos(p.yaw) * -1 } } : { habit: { doing: p.doing === 'sit' ? ('sit' as const) : ('watch' as const), ...(p.doing === 'sit' ? { x: fire.x, z: fire.z } : { x: p.x + Math.sin(p.yaw) * 6, z: p.z + Math.cos(p.yaw) * 6 }) } };
   return { key: `${c.d.id}.${no}`, outpost: c.d.id, man: k, stage: 0, enemy, worn: wornBy(plan, landOf(of), enemy, tier), x: p.x, z: p.z, level, roam: p.doing === 'watch' ? 1.5 : 0.8, respawnMs: NEVER_MS, ...habit, ...(p.route ? { route: p.route } : {}), ...({ camp: Math.round(c.d.x * 7919 + c.d.z * 104_729) * 8 + p.pack }) };
 }
