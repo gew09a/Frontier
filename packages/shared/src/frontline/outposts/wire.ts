@@ -2,7 +2,6 @@ import { atan2 } from '../../exact.ts';
 import { contSites, theLand } from '../../continent/index.ts';
 import { roomOf } from '../theatre.ts';
 import type { FrontPlan } from '../types.ts';
-import { fieldOf } from './field.ts';
 import { layNow, type Front } from './ask.ts';
 import { etaMs, linkBetween, paceOf } from './men.ts';
 import { footway, giveNet, netOf } from './net.ts';
@@ -15,11 +14,11 @@ import type { YardView } from './yard.ts';
  * The front on the wire. The net is worked out once, by the server when it starts, and sent to whoever comes in: a page never works it out, so nobody waits for it and nobody can have another one.
  * It says for which land it is.
  */
-export interface WireNet { readonly land: string; readonly key: string; /** Squares to a side, the first of them, and metres to one. */ readonly grid: readonly [n: number, x0: number, z0: number, step: number]; /** x, z in tenths, what it sits on, what it is worth in tenths, beside a road, in whose ground (number of the place, -1). */ readonly posts: readonly (readonly [number, number, number, number, 0 | 1, number])[]; /** Neighbours, two numbers each. */ readonly links: readonly number[]; /** Whose ground each square is: runs of the same, packed. */ readonly owner: string }
+export interface WireNet { readonly land: string; readonly key: string; /** Squares to a side, the first of them, and metres to one. */ readonly grid: Net['grid']; /** x, z in tenths, what it sits on, what it is worth in tenths, beside a road, in whose ground (number of the place, -1). */ readonly posts: readonly (readonly [number, number, number, number, 0 | 1, number])[]; /** Neighbours, two numbers each. */ readonly links: readonly number[]; /** Whose ground each square is: runs of the same, packed. */ readonly owner: string }
 const packed = new WeakMap<Net, WireNet>();
 export function wireNet(plan: FrontPlan): WireNet {
-  const net = netOf(plan), had = packed.get(net); if (had) return had; const f = fieldOf(plan), no = new Map(plan.nodes.map((n, i) => [n.id, i]));
-  const w: WireNet = { land: theLand().hash ?? '', key: net.key, grid: [f.n, f.x0, f.z0, 16], posts: net.sites.flatMap((s) => (s.post ? [[Math.round(s.x * 10), Math.round(s.z * 10), LIES.indexOf(s.post.lie), Math.round(s.post.worth * 10), s.post.road ? 1 : 0, s.post.of ? no.get(s.post.of)! : -1] as const] : [])), links: net.links.flatMap((l) => [l.a, l.b]), owner: pack(net.owner) };
+  const net = netOf(plan), had = packed.get(net); if (had) return had; const no = new Map(plan.nodes.map((n, i) => [n.id, i]));
+  const w: WireNet = { land: theLand().hash ?? '', key: net.key, grid: net.grid, posts: net.sites.flatMap((s) => (s.post ? [[Math.round(s.x * 10), Math.round(s.z * 10), LIES.indexOf(s.post.lie), Math.round(s.post.worth * 10), s.post.road ? 1 : 0, s.post.of ? no.get(s.post.of)! : -1] as const] : [])), links: net.links.flatMap((l) => [l.a, l.b]), owner: pack(net.owner) };
   packed.set(net, w); return w;
 }
 /** Three bytes in four letters: this package knows neither Node nor a browser. */
@@ -33,7 +32,7 @@ function unpack(text: string, n: number): Int16Array { const s = bytes(text), ou
 export function takeNet(plan: FrontPlan, w: WireNet): Net {
   const places: Site[] = plan.nodes.map((d) => ({ id: d.id, x: d.x, z: d.z, room: roomOf(d), post: null })), sites: Site[] = [...places, ...w.posts.map(([x, z, lie, worth, road, of], k): Site => { const id: OutpostId = `o${k}`; return { id, x: x / 10, z: z / 10, room: 0, post: { id, x: x / 10, z: z / 10, lie: LIES[lie]!, worth: worth / 10, road: road === 1, of: of < 0 ? null : plan.nodes[of]!.id } }; })];
   const links: Link[] = [], of: number[][] = sites.map(() => []); for (let i = 0; i + 1 < w.links.length; i += 2) { const a = w.links[i]!, b = w.links[i + 1]!; of[a]!.push(links.length); of[b]!.push(links.length); links.push({ id: `${sites[a]!.id}|${sites[b]!.id}` as LinkId, a, b, m: 0, ends: [], at: [-1, -1] }); }
-  const net: Net = { key: w.key, sites, links, of, near: of.map((l, i) => l.map((k) => (links[k]!.a === i ? links[k]!.b : links[k]!.a))), owner: unpack(w.owner, w.grid[0] * w.grid[0]), back: new Int32Array(0) }; giveNet(plan, contSites(), net); return net;
+  const net: Net = { key: w.key, grid: w.grid, sites, links, of, near: of.map((l, i) => l.map((k) => (links[k]!.a === i ? links[k]!.b : links[k]!.a))), owner: unpack(w.owner, w.grid[0] * w.grid[0]), back: new Int32Array(0) }; giveNet(plan, contSites(), net); return net;
 }
 /** The square a spot lies in, on the grid of the net. */
 export const squareOf = ([n, x0, z0, step]: WireNet['grid'], x: number, z: number): number => { const c = Math.round((x - x0) / step), r = Math.round((z - z0) / step); return c < 0 || r < 0 || c >= n || r >= n ? -1 : r * n + c; };

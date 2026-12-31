@@ -44,7 +44,7 @@ function work(plan: FrontPlan, f: Field): Net {
     const ends = [...p.ends].map(([site, q]): LinkEnd => ({ site, x: q.x / q.n, z: q.z / q.n })); mine[a]!.push(links.length); mine[b]!.push(links.length);
     links.push({ id: `${sites[a]!.id}|${sites[b]!.id}` as LinkId, a, b, m: Math.round(p.m + room), ends, at: p.at });
   }
-  return { key: hashString(posts.map((p) => `${p.x},${p.z}`).join(';')).toString(36), sites, links, of: mine, near: mine.map((l, i) => l.map((k) => across(links[k]!, i))), owner, back };
+  return { key: hashString(posts.map((p) => `${p.x},${p.z}`).join(';')).toString(36), grid: [f.n, f.x0, f.z0, FIELD_M], sites, links, of: mine, near: mine.map((l, i) => l.map((k) => across(links[k]!, i))), owner, back };
 }
 function fillSmall(f: Field, owner: Int16Array): void {
   const { n } = f, seen = new Uint8Array(owner.length), list: number[] = [];
@@ -81,7 +81,7 @@ export const isPlace = (net: Net, site: number): boolean => net.sites[site]!.pos
 export const across = (l: Link, site: number): number => (l.a === site ? l.b : l.a);
 export const neighbours = (net: Net, site: number): readonly number[] => net.near[site]!;
 /** The site on whose ground a spot lies; -1: nobody gets there. */
-export function siteAt(plan: FrontPlan, x: number, z: number): number { const net = netOf(plan), i = cellOf(fieldOf(plan), x, z); return i < 0 ? -1 : net.owner[i]!; }
+export function siteAt(plan: FrontPlan, x: number, z: number): number { const net = netOf(plan), [n, x0, z0] = net.grid, i = cellOf({ n, x0, z0 }, x, z); return i < 0 ? -1 : net.owner[i]!; }
 export const placeOfPost = (net: Net, id: OutpostId): NodeId | null => postOf(net, id)?.of ?? null;
 
 /** Over deep water there is only the road: the middle of the nearest one. */
