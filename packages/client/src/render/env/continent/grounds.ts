@@ -1,4 +1,4 @@
-import type { BiomeId, BiomeMix, Crop } from '@frontier/shared';
+import { alike, type BiomeId, type BiomeMix, type Crop } from '@frontier/shared';
 import { BOLD_SOIL } from '../kit/biomes/bold.ts';
 import { fbm } from '../noise.ts';
 
@@ -28,7 +28,7 @@ export interface Ground {
 }
 const g = (pale: string, deep: string, rock: string, beds: number, of: Ground['of'], more: Partial<Ground> = {}): Ground => ({ pale, deep, rock, beds, of, ...more });
 
-export const GROUNDS: Readonly<Record<BiomeId, Ground>> = {
+export const GROUNDS: Readonly<Record<BiomeId, Ground>> = alike({
   meadow: g('#7d8644', '#4f6332', '#6f6a5c', 0.3, { turf: 1 }, { wood: 0.08, crown: '#51662f', snow: 380 }),
   downs: g('#93924f', '#64733a', '#b5ae9a', 0.35, { turf: 1 }, { wood: 0.06, crown: '#5c6a34' }),
   broadleaf: g('#66703c', '#46552d', '#6b6556', 0.3, { turf: 0.42, litter: 0.58 }, { wood: 0.9, crown: '#55692f', snow: 380 }),
@@ -60,7 +60,13 @@ export const GROUNDS: Readonly<Record<BiomeId, Ground>> = {
   stormrock: g('#666d77', '#484f5a', '#4f5561', 0.6, { gravel: 0.75, turf: 0.25 }, { snow: 430 }),
   badlands: g('#a8917a', '#806d5e', '#92745a', 0.95, { cracked: 0.6, gravel: 0.4 }, { snow: 400 }),
   rift: g('#7b6f78', '#51474f', '#5a4d5c', 0.5, { cracked: 0.5, crust: 0.3, gravel: 0.2 }, { glow: 0.12, torn: 1 }),
-};
+}, {
+  copperwood: g('#7a5530', '#523820', '#77767a', 0.45, { litter: 0.85, turf: 0.15 }, { wood: 0.92, crown: '#8c4a26' }), valemead: g('#8c7e48', '#645b30', '#77767a', 0.45, { turf: 0.9, litter: 0.1 }, { wood: 0.08, crown: '#865828' }),
+  larchwood: g('#6a5934', '#463c24', '#717074', 0.5, { litter: 0.8, turf: 0.2 }, { wood: 0.9, crown: '#766830' }),
+  moorheath: g('#786258', '#554350', '#69696e', 0.35, { turf: 1 }), silvergrass: g('#99947a', '#6d6850', '#69696e', 0.4, { turf: 1 }),
+  sheepdown: g('#7c8757', '#586440', '#6b7076', 0.6, { turf: 1 }, { wood: 0.03, crown: '#566038' }), wetsand: g('#8c7f68', '#6c6352', '#5f5a50', 0.3, { sand: 1 }),
+  chalkdown: g('#949158', '#6d7243', '#d6cdb6', 0.9, { turf: 0.9, gravel: 0.1 }, { wood: 0.03, crown: '#667040' }), chalkcliff: g('#a29b6c', '#7a7950', '#d8ceb5', 1, { turf: 0.7, gravel: 0.3 }, { wood: 0.05, crown: '#5f6c40' }),
+});
 
 /** The colour of a meadow drifts from pale to deep, over tens of metres and over hundreds. */
 export const driftNear = (x: number, z: number): number => fbm(x * 0.021 + 3, z * 0.021), driftFar = (x: number, z: number): number => fbm(x * 0.0041 - 7, z * 0.0041 + 11);

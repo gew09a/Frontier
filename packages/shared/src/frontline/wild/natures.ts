@@ -1,3 +1,4 @@
+import { alike } from '../../continent/nearBiomes.ts';
 import { hypot } from '../../exact.ts';
 import type { BiomeId } from '../../continent/api.ts';
 import { hashString } from '../../rng.ts';
@@ -9,10 +10,10 @@ import type { Nature } from './types.ts';
 
 /** Countries that are something of their own, whatever grows there. Any other goes by what grows on the spot, so a country drawn tomorrow needs no line. */
 const OF_COUNTRY: Readonly<Record<string, Nature>> = { f_strand: 'strand', f_longgrass: 'grass', f_bellows: 'fire', f_underbough: 'wood', f_shoulder: 'high', f_teeth: 'salt', f_fen: 'fen', f_falls: 'falls', f_steps: 'steps', f_drums: 'drums', f_seat: 'seat', f_larder: 'field' };
-const OF_BIOME: Readonly<Record<BiomeId, Nature>> = {
+const OF_BIOME: Readonly<Record<BiomeId, Nature>> = alike({
   meadow: 'field', downs: 'field', oasis: 'field', marsh: 'fen', broadleaf: 'wood', oldgrowth: 'wood', mangrove: 'fen', jungle: 'wood', conifer: 'wood', taiga: 'wood', beach: 'strand', seacliff: 'strand', heath: 'strand', saltflat: 'salt',
   alpine: 'high', tundra: 'high', glacier: 'high', scree: 'high', snowpeak: 'high', steppe: 'grass', scrub: 'grass', savanna: 'grass', dunes: 'grass', mesa: 'fire', badlands: 'fire', ashland: 'fire', lavafield: 'fire', gloam: 'seat', blight: 'seat', stormrock: 'seat', rift: 'seat',
-};
+});
 /** A patch of these is what it is, in any country. */
 const STRONG: ReadonlySet<BiomeId> = new Set<BiomeId>(['oldgrowth', 'jungle', 'ashland', 'lavafield', 'marsh', 'snowpeak', 'glacier']);
 /** Where everybody begins and on the plains behind it, wood is wood: wolves and hinds under the trees, goats and flax outside of them. */
