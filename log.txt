@@ -1,15 +1,126 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 17035ms
-   ✓ trouble in the world (5)
-     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 7258ms
-     ✓ whoever lets go of a post has his breath back before it mends 693ms
-     ✓ a road through the gate: they come at the banner of the place beside it out of its side 503ms
-     ✓ a den and a ruin have somebody in them, and end when he is down 568ms
+ ❯ packages/server/test/frontTales.test.ts (25 tests | 5 failed) 103592ms
+   ❯ every quest there is (11)
+     ✓ counts no other camps in words than there are 3ms
+     × leads to nothing that lies under a wall 15869ms
+     ✓ leads whoever wants something rare to the camps before a captain, and to him when they are gone 289ms
+     ✓ says what it wants, short enough to be read 9ms
+     ✓ nobody has two names, and nobody at the portal stands in anything, however far it has grown 13ms
+     ✓ gives everybody a plain job and an ordinary sentence 4ms
+     ✓ can be had, done and handed in, as written and as made for every node 32461ms
+     ✓ hangs on no board that cannot be done, and what hangs there can 24616ms
+     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 7279ms
+     × puts the thief where the arrow goes, for as long as somebody is after him 4967ms
+     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 7368ms
+   ❯ the first evening (4)
+     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 510ms
+     × from the bare rise one sees the smoke of all three places, and from where they count us, us 55ms
+     ✓ leads to a herd for meat, counts what is on it, and what is in the stores no longer counts when it has gone 76ms
+     ✓ things come for the lamp lot by lot as long as somebody stands by it, and when he has fallen they begin again 236ms
+   ✓ the way of a place (5)
+     ✓ Rook gets up when the last camp has fallen: he waits before the place, not behind whoever comes from there 108ms
+     ✓ whoever comes when a place is ours already is not sent there, nor asked to break its camps 56ms
+     ✓ whoever has walked the wagons there waits for those on them to get down, and is not paid off before 123ms
+     ✓ whoever is told of somebody who lies there dead already is told that, not to kill him 72ms
+     ✓ what somebody else has done meanwhile is done 221ms
+   ❯ what one really does (5)
+     ✓ counts: goods, a hammer, spare gear, the horn 182ms
+     × leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 190ms
+     × leads whoever wants hides to beasts that have them on, and on to the next herd when these are gone 131ms
+     ✓ asks in every land for what that land has 1ms
+     ✓ leads to the old beast wherever it is this hour, and into its den when it has gone home 316ms
+ ✓ packages/client/test/open-land.test.ts (2 tests) 4ms
 
- Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  12:59:13
-   Duration  17.25s (tests 99%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/frontTales.test.ts > every quest there is > leads to nothing that lies under a wall
+AssertionError: expected [ …(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "f_strand:wreck_oak_58 at -1752.7, -963",
++   "f_underbough:bellows_iron_17 at -1874.7, -1765.7",
++   "f_fen:red_flax_26 at 1602.6, 2847.6",
++ ]
+
+ ❯ packages/server/test/frontTales.test.ts:160:57
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  packages/server/test/frontTales.test.ts > every quest there is > puts the thief where the arrow goes, for as long as somebody is after him
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "tale:shore:thief_4_11: hangs on a slope of 0.71",
++   "tale:shore:thief_11_4: hangs on a slope of 0.71",
++ ]
+
+ ❯ packages/server/test/frontTales.test.ts:259:18
+    257|       if (!m.tales.isReady(m.tales.findTale(g.p, t.id)!)) lost.push(`$…
+    258|     }
+    259|     expect(lost).toEqual([]);
+       |                  ^
+    260|   }, 600_000);
+    261|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  packages/server/test/frontTales.test.ts > the first evening > from the bare rise one sees the smoke of all three places, and from where they count us, us
+AssertionError: expected 2 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 2
+
+ ❯ packages/server/test/frontTales.test.ts:295:124
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  packages/server/test/frontTales.test.ts > what one really does > leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons
+AssertionError: to where our siege camp is to stand: expected 139.8070098385628 to be greater than 227
+ ❯ packages/server/test/frontTales.test.ts:377:173
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  packages/server/test/frontTales.test.ts > what one really does > leads whoever wants hides to beasts that have them on, and on to the next herd when these are gone
+AssertionError: expected 33.97057550292606 to be greater than 40
+ ❯ packages/server/test/frontTales.test.ts:388:60
+    386|     g.to(first.x + 30, first.z); expect(g.until(() => herd().length > …
+    387|     for (const e of [...g.zone.enemies.values()]) if (Math.hypot(e.hom…
+    388|     expect(Math.hypot(at().x - first.x, at().z - first.z)).toBeGreater…
+       |                                                            ^
+    389|   }, 120_000);
+    390|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  5 failed | 22 passed (27)
+   Start at  12:58:22
+   Duration  106.09s (tests 98%, import 1%, transform 1%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > every quest there is > leads to nothing that lies under a wall,line=160,column=57::AssertionError: expected [ …(3) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "f_strand:wreck_oak_58 at -1752.7, -963",%0A+   "f_underbough:bellows_iron_17 at -1874.7, -1765.7",%0A+   "f_fen:red_flax_26 at 1602.6, 2847.6",%0A+ ]%0A%0A ❯ packages/server/test/frontTales.test.ts:160:57%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > every quest there is > puts the thief where the arrow goes%2C for as long as somebody is after him,line=259,column=18::AssertionError: expected [ …(2) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "tale:shore:thief_4_11: hangs on a slope of 0.71",%0A+   "tale:shore:thief_11_4: hangs on a slope of 0.71",%0A+ ]%0A%0A ❯ packages/server/test/frontTales.test.ts:259:18%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > the first evening > from the bare rise one sees the smoke of all three places%2C and from where they count us%2C us,line=295,column=124::AssertionError: expected 2 to be 3 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 3%0A+ 2%0A%0A ❯ packages/server/test/frontTales.test.ts:295:124%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > what one really does > leads whoever is to take a place on%2C once he has been told how%3A to its camps%2C its captain%2C its banner and the wagons,line=377,column=173::AssertionError: to where our siege camp is to stand: expected 139.8070098385628 to be greater than 227%0A ❯ packages/server/test/frontTales.test.ts:377:173%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > what one really does > leads whoever wants hides to beasts that have them on%2C and on to the next herd when these are gone,line=388,column=60::AssertionError: expected 33.97057550292606 to be greater than 40%0A ❯ packages/server/test/frontTales.test.ts:388:60%0A%0A
