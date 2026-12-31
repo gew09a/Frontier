@@ -47,7 +47,7 @@ describe('node 1, with flesh on it', () => {
     for (const [i, q] of m.f.quartersOf(d).entries()) {
       g.to(q.x + 6, q.z); const within = () => g.alive().filter((e) => m.people.frontSpawn(e.slot?.spawn)?.quarter === i && m.people.frontSpawn(e.slot?.spawn)?.front === 'shore.1'); expect(g.until(() => within().length >= Math.floor(n().quarters[i]!.men * 0.9), 20_000), `${q.name}: ${within().length} of ${n().quarters[i]!.men}`).toBe(true);
       const chief = within().filter((e) => m.people.frontSpawn(e.slot?.spawn)!.officer); expect(chief).toHaveLength(q.officer ? 1 : 0); expect(n().captain).toBe('hidden');
-      for (const e of within()) if (!chief.includes(e)) g.slay(e); if (chief.length) { expect(n().quarters[i]!.men).toBe(1); g.slay(chief[0]!); } expect(n().quarters[i]!.men).toBe(0);
+      /* One or the other comes later, from the far end of the place. */ g.until(() => { for (const e of within()) if (!chief.includes(e)) g.slay(e); return n().quarters[i]!.men <= chief.length; }, 60_000); if (chief.length) { expect(n().quarters[i]!.men).toBe(1); g.slay(chief[0]!); } expect(n().quarters[i]!.men).toBe(0);
     }
     expect(n().captain).toBe('out');
     g.to(d.captain.x + 12, d.captain.z); const captain = () => g.alive().find((e) => m.people.frontSpawn(e.slot?.spawn)?.captain);

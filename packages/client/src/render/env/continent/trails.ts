@@ -1,8 +1,8 @@
-import { CELL_M, roll, type BiomeId, type Land, type RoadLine } from '@frontier/shared';
+import { AT_HOME, CELL_M, roll, type BiomeId, type Land, type RoadLine } from '@frontier/shared';
 import type { DressKind, DressProp } from '../kit/biomes/index.ts';
 
 /**
- * What lies along a path that feet have worn (RoadLine.path; scripts/worldgen/trails.py finds its line): steps of rock or logs where it climbs, a low dry wall or a few
+ * What lies along a path that feet have worn (RoadLine.path; scripts/worldgen/trails.py finds its line), and along a cart road where it goes round a hill: steps of rock or logs where it climbs, a low dry wall or a few
  * blocks on the outer side of a bend with a drop behind it, and down the slope what has been thrown out when it was cut. No colliders, nothing higher than a knee.
  */
 type Ground = Pick<Land, 'height' | 'road' | 'water' | 'biome' | 'roads'>;
@@ -20,7 +20,8 @@ function trailsOf(roads: readonly RoadLine[]): Trails {
   let t = known.get(roads); if (t) return t; t = { steps: new Map(), bends: new Map(), sides: new Map() };
   let n = 0;
   for (const r of roads) {
-    if (!r.path) continue;
+    // Of a cart road only what lies beside it, where it goes round a hill; a paved one is kept in order.
+    if (!r.path && (AT_HOME || r.paved)) continue; const round = r.path ? ROUND_M : ROUND_M * 1.7;
     const x: number[] = [], z: number[] = [], y: number[] = [], h: number[] = [];
     for (let i = 0; i + 1 < r.points.length; i++) {
       const a = r.points[i]!, b = r.points[i + 1]!, m = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.z - a.z) / FINE));
@@ -31,10 +32,10 @@ function trailsOf(roads: readonly RoadLine[]): Trails {
     for (let i = 1; i < last; i++, n++) {
       const [ux, uz] = way(i, 3), at = (to: number, off = 0): Spot => ({ x: x[i]! - uz * off, z: z[i]! + ux * off, ux, uz, half: h[i]!, y: y[i]!, n, to });
       const g = (y[clip(i + 4)]! - y[clip(i - 4)]!) / ((clip(i + 4) - clip(i - 4)) * FINE), up = Math.sign(g);
-      if (Math.abs(g) > CLIMB) { risen += Math.abs(g) * FINE; if (risen >= RISE) { risen -= RISE; add(t.steps, at(up)); } } else risen = RISE * 0.5;
-      const k = Math.round(ROUND_M / FINE), [ax, az] = way(i - k, 4), [bx, bz] = way(i + k, 4), turn = Math.atan2(ax * bz - az * bx, ax * bx + az * bz);
+      if (r.path && Math.abs(g) > CLIMB) { risen += Math.abs(g) * FINE; if (risen >= RISE) { risen -= RISE; add(t.steps, at(up)); } } else risen = RISE * 0.5;
+      const k = Math.round(round / FINE), [ax, az] = way(i - k, 4), [bx, bz] = way(i + k, 4), turn = Math.atan2(ax * bz - az * bx, ax * bx + az * bz);
       // Pieces of the wall are as long as they are; on the outer side of a bend there is more to walk round than in its middle.
-      along += FINE * (1 + Math.min(1.2, Math.abs(turn) / (2 * ROUND_M) * (h[i]! + 0.5)));
+      along += FINE * (1 + Math.min(1.2, Math.abs(turn) / (2 * round) * (h[i]! + 0.5)));
       if (Math.abs(turn) > BEND && along >= 1.42) { along = 0; add(t.bends, at(turn > 0 ? -1 : 1, (turn > 0 ? -1 : 1) * (h[i]! + 0.42))); }
       if (n % 4 === 0) add(t.sides, at(0));
     }

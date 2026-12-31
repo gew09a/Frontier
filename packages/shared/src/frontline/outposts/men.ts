@@ -89,8 +89,11 @@ export function patrol(s: Round): void {
   // First the strong points themselves.
   const strong = net.sites.map((_, i) => i).filter((i) => l.rank[i] === 'strong' && l.front[i]), held = strong.filter((i) => warAt(net, o, i)!.men >= 3); if (held.length < strong.length * 0.5) return;
   // Where the nearest one is furthest away.
-  const at = on.map((b) => net.sites[siteNo(net, b.via[0] ?? b.from)]!), far = (i: number): number => at.reduce((m, q) => Math.min(m, Math.abs(q.x - net.sites[i]!.x) + Math.abs(q.z - net.sites[i]!.z)), 1e6), to = held.sort((a, b) => far(b) - far(a) || a - b)[0]; if (to === undefined) return;
-  const from = sourceFor(s, 'theirs', to, RING.men), via = roundFrom(net, l, to); if (!from || via.length < 2) return; const b = setOut(s, 'theirs', 'round', from.from, from.next, to, Math.min(RING.men, from.men)); b.via.push(...via.map((j) => net.sites[j]!.id));
+  const at = on.map((b) => net.sites[siteNo(net, b.via[0] ?? b.from)]!), far = (i: number): number => at.reduce((m, q) => Math.min(m, Math.abs(q.x - net.sites[i]!.x) + Math.abs(q.z - net.sites[i]!.z)), 1e6), best = held.map((i) => [i, far(i)] as const).sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+  // Nobody to send there, or nowhere to walk from it: then from the next one, and not from none at all for ever.
+  for (const [to] of best.slice(0, 6)) {
+    const from = sourceFor(s, 'theirs', to, RING.men), via = roundFrom(net, l, to); if (!from || via.length < 2) continue; const b = setOut(s, 'theirs', 'round', from.from, from.next, to, Math.min(RING.men, from.men)); b.via.push(...via.map((j) => net.sites[j]!.id)); return;
+  }
 }
 /** Wagons: what lies at an outpost behind the front goes to the nearest one in front that wants to build, and only what it lacks then is fetched from a place. What nobody needs goes home. */
 export function haul(s: Round, side: Side): void {
