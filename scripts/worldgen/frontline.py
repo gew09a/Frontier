@@ -13,6 +13,8 @@ from scipy.interpolate import RBFInterpolator
 
 import drawn as Dr
 import saltmouth as S
+import saltshape
+import zoneform
 import forms as M
 import frontplan as P
 from frontground import drawn_ways, terrain
@@ -420,6 +422,8 @@ def make():
     h = h + (was - h) * faces
     h = filled(h, rise, wet, inland, np.maximum(keep, dug))
     h = ramps(no_traps(h))
+    # Rocks in the sea before the cliffs. Last, for they are to stay as steep as they are drawn.
+    h = zoneform.stacks(zoneform.Sheet(xs, zs), h, saltshape.STACKS)
     say('walls and slopes')
     return dict(h=h.astype(np.float32), inland=inland, calm=calm, rivers=rivers, outside=outside, yaws=yaws, wet=wet, stands=stands, rise=rise, core=core, who=who, bare=bare, border=within, lake=lake, lakes=lake_list)
 

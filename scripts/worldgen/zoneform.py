@@ -193,7 +193,7 @@ def terraces(sheet, h, t, k):
     return h
 
 
-def stacks(sheet, h, some, inland):
+def stacks(sheet, h, some):
     """Rocks in the sea: (x, z, half their length, half their width, turned, how high). Walls all round, green on top."""
     for k, (x, z, long, wide, turn, high) in enumerate(some):
         win = sheet.box([(x, z)], 2 * long + 40)
