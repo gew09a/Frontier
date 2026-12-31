@@ -1,1 +1,4 @@
-types clean
+packages/server/src/dev/frontCommands.ts(35,87): error TS2366: Function lacks ending return statement and return type does not include 'undefined'.
+packages/server/src/dev/frontCommands.ts(100,49): error TS2339: Property 'id' does not exist on type '{ k: "post"; do: "attack" | "goto" | "grow" | "list" | "none" | "ours" | "them" | "wagon"; n?: number | undefined; } | { k: "war"; do: "alert" | "attack" | "away" | "before" | "fast" | "goods" | "raid" | "reset" | "wreck"; id?: string | undefined; n?: number | undefined; }'.
+  Property 'id' does not exist on type '{ k: "post"; do: "attack" | "goto" | "grow" | "list" | "none" | "ours" | "them" | "wagon"; n?: number | undefined; }'.
+typesdone
