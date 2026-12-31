@@ -1,1 +1,20 @@
-N 20 seed 1: the coast is ours after 10 days. 2718 hours played. 0.3 took Greenfield (village, chance 0.66); 0.7 took Northwatch (post, chance 0.36); 1.0 took Northwood Mill (works, chance 0.76); 1.3 took Longbridge (village, chance 0.72); 1.3 took Riverwatch (post, chance 0.74); 1.4 LOST Longbridge; 1.5 LOST Greenfield; 1.6 LOST Northwood Mill; 1.8 took Greenfield (village, chance 0.61); 2.0 took Northwood Mill (works, chance 0.75); 2.1 took Saltmouth (village, chance 0.55); 2.3 LOST Saltmouth; 2.3 took Longbridge (village, chance 0.63); 2.8 took Highridge Mine (post, chance 0.49); 3.2 took Saltmouth (village, chance 0.64); 3.3 LOST Saltmouth; 3.9 LOST Highridge Mine; 4.1 took Highridge Mine (post, chance 0.66); 4.4 took Eastbrook (village, chance 0.52); 4.9 LOST Eastbrook; 5.0 LOST Longbridge; 5.1 took Saltmouth (village, chance 0.50); 5.3 took Longbridge (village, chance 0.66); 6.1 took Eastbrook (village, chance 0.52); 6.6 LOST Highridge Mine; 6.6 LOST Eastbrook; 6.8 took Highridge Mine (post, chance 0.46); 7.2 took Eastbrook (village, chance 0.65); 7.9 took Southwood Camp (works, chance 0.53); 8.4 took Southford (village, chance 0.56); 9.1 took Stonehill Quarry (works, chance 0.55); 9.2 took Vhar War Camp (warcamp, chance 0.56); 9.5 took Eastgate (town, chance 0.49)
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9: the map, the game clock and quests are as they were, and no time has passed
+kill -9: 9 nodes, day 2.209 (was 2.126, 3 s down), quest at 3/6, turned-in quest on cooldown for 295 s
+
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9 in the very moment a quest is turned in: player, quest and town always agree
+kill -9 while turning in a quest, 6 times: 3 stored completely, 3 not at all, 0 in between
+
+ ✓ tests/integration/restart-world.test.ts (3 tests) 114690ms
+   ✓ restart: the living world (3)
+     ✓ kill -9: the map, the game clock and quests are as they were, and no time has passed 28968ms
+     ✓ kill -9 in the very moment a quest is turned in: player, quest and town always agree 69395ms
+     ✓ graceful: the map is stored to the last point of experience 16160ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  15:36:15
+   Duration  123.70s (tests 93%, transform 6%, import 1%)
+
