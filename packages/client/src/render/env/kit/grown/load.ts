@@ -43,7 +43,7 @@ export interface Grown { pages: LandPage[]; shape(): THREE.BufferGeometry }
 export async function fetchGrown(kind: string, look: number, d: 0 | 1 | 2, small = grown.small): Promise<Grown | null> {
   const row = rowOf(kind), l = row && (await landIndex()), m = l?.models[row!.looks[look % row!.looks.length]!.model]; if (!row || !l || !m) return null;
   const b = await pack(m.file), pages = await pagesOf(l, m, small), last = m.levels.length - 1, level = m.levels[d === 0 ? 0 : d === 2 ? Math.min(1, last) : last]!;
-  return { pages, shape: () => bake(kind, m, readLand(b, level), { row, look }) };
+  return { pages, shape: () => bake(kind, m, readLand(b, level), { row, look, d }) };
 }
 /** A tuft for the ground's own cover, plain grey: the ground says its colour. */
 export async function fetchCover(id: CoverId, d: 0 | 1 | 2, small = grown.small): Promise<Grown | null> {
