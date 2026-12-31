@@ -1,12 +1,13 @@
-import type { FrontPlan, NodeId } from '../types.ts';
+import type { FrontPlan, LandId, NodeId } from '../types.ts';
 import { wantOf, waysTo, weightOf, type Lay } from './front.ts';
 import { linkNo, metresOf, netOf, siteNo } from './net.ts';
 import { warAt, type Band, type OutpostsWar, type OutpostWar, type Places } from './state.ts';
-import { CLASH, HEAT, MEN, POST, STRIP, STUFF, TAKE, type Stage } from './tuning.ts';
+import { answerAt, type Answer } from './pace.ts';
+import { CLASH, HEAT, MEN, PACE, POST, STRIP, STUFF, TAKE, type Stage } from './tuning.ts';
 import type { Net, Side, SiteId } from './types.ts';
 
 /** Who is sent where, and who is on the road. Nobody comes out of nothing: whoever stands at an outpost has come on foot from a place, or from an outpost that could spare him; and what he builds with has come on a wagon. */
-export interface Round { readonly plan: FrontPlan; readonly net: Net; readonly o: OutpostsWar; readonly p: Places; readonly l: Lay; readonly now: number; readonly dt: number; readonly alarm: number }
+export interface Round { readonly plan: FrontPlan; readonly net: Net; readonly o: OutpostsWar; readonly p: Places; readonly l: Lay; readonly now: number; readonly dt: number; readonly alarm: number; /** How each zone answers (pace.ts). */ readonly ans: Readonly<Record<LandId, Answer>> }
 export const linkBetween = (net: Net, a: SiteId, b: SiteId): number => { const k = linkNo(net, `${a}|${b}`); return k >= 0 ? k : linkNo(net, `${b}|${a}`); };
 export const legOf = (plan: FrontPlan, b: Pick<Band, 'from' | 'via'>): number => { const k = b.via[0] ? linkBetween(netOf(plan), b.from, b.via[0]) : -1; return k < 0 ? 0 : metresOf(plan, k); };
 /** A wagon is slower than men with nothing but their packs. */
@@ -18,7 +19,9 @@ export const etaMs = (plan: FrontPlan, b: Pick<Band, 'from' | 'via' | 'at' | 'jo
 const STAY: ReadonlySet<Band['job']> = new Set(['man', 'join', 'haul']);
 export const coming = (o: OutpostsWar, id: SiteId, side: Side): number => o.bands.reduce((m, b) => (b.side === side && STAY.has(b.job) && b.via.at(-1) === id ? m + b.men : m), 0);
 const bringing = (o: OutpostsWar, id: SiteId, side: Side): number => o.bands.reduce((m, b) => (b.side === side && STAY.has(b.job) && b.via.at(-1) === id ? m + b.load : m), 0);
-export const wants = (s: Round, i: number): { stage: Stage; men: number } => wantOf(s.net, s.o, s.l, i, s.alarm, s.now);
+export const wants = (s: Round, i: number): { stage: Stage; men: number } => wantHere(s, i);
+/** With what the zone answers by now: more men at each of theirs, and nobody thinks any more that it is quiet. */
+function wantHere(s: Round, i: number): { stage: Stage; men: number } { const a = answerAt(s.net, s.ans, i); return wantOf(s.net, s.o, s.l, i, Math.max(s.alarm, a.tier), s.now, a.men); }
 /** Something still stands there that has to come down, or lies there to be loaded: as long as that is so two of them stay. */
 const busy = (s: Round, i: number, w: OutpostWar): boolean => !s.l.front[i] && (w.built > wants(s, i).stage + 0.01 || w.stuff >= STUFF.least);
 /** More of them there than are wanted, who may leave. */
@@ -46,7 +49,7 @@ export function sourceFor(s: Round, side: Side, to: number, least: number, o: { 
 }
 /** Left by the others, or never anybody's, beside ground of this side: some go there when it has been empty for a while. Theirs do not go back into a corner they have just left. */
 function openTo(s: Round, i: number, w: OutpostWar, side: Side): boolean {
-  const { net, l, o } = s; if (l.side[i] !== null || w.held || s.now - w.at < TAKE.empty || o.bands.some((b) => b.via.at(-1) === net.sites[i]!.id)) return false;
+  const { net, l, o } = s; if (l.side[i] !== null || (side === 'ours' && !l.reach[i]) || w.held || s.now - w.at < TAKE.empty || o.bands.some((b) => b.via.at(-1) === net.sites[i]!.id)) return false;
   const own = net.near[i]!.filter((j) => l.side[j] === side && l.fed[j]).length; return own >= (side === 'ours' ? 1 : 2);
 }
 /** Once in a while, for both sides: whoever is wanted somewhere is sent there, the most important first; whoever nobody wants goes home. */
@@ -55,10 +58,10 @@ export function look(s: Round, side: Side): void {
   net.sites.forEach((q, i) => {
     const w = warAt(net, o, i); if (!w) return; if (l.side[i] !== side) { if (openTo(s, i, w, side)) list.push({ i, men: MEN.least, v: weightOf(net, o, l, i, 0) }); return; } const want = wants(s, i).men;
     if (w.men > want + 0.5) w.idle ??= s.now; else delete w.idle;
-    const lack = Math.round(want - w.men - coming(o, q.id, side)); if (lack > 0 && l.fed[i]) list.push({ i, men: lack, v: weightOf(net, o, l, i, want) });
+    const lack = Math.round(want - w.men - coming(o, q.id, side)); if (lack > 0 && l.fed[i] && (side === 'theirs' || l.reach[i])) list.push({ i, men: lack, v: weightOf(net, o, l, i, want) });
   });
   list.sort((a, b) => b.v - a.v || a.i - b.i);
-  let sent = 0; const about = (): number => o.bands.filter((b) => b.side === side && b.job === 'man').length, most = MEN.about[side] + (side === 'theirs' ? s.alarm * 3 : 0);
+  let sent = 0; const about = (): number => o.bands.filter((b) => b.side === side && b.job === 'man').length, most = MEN.about[side] + (side === 'theirs' ? s.alarm * 3 + 2 * Math.max(0, ...Object.values(s.ans).map((a) => a.more)) : Math.floor((o.crowd ?? 0) / PACE.crowd.ours));
   for (const { i, men, v } of list) {
     if (sent >= MEN.atOnce || about() >= most) break;
     const least = Math.min(men, MEN.least), from = sourceFor(s, side, i, least) ?? sourceFor(s, side, i, least, { than: v }); if (!from) continue; const n = Math.min(men, from.men, MEN.most[side]); setOut(s, side, 'man', from.from, from.next, i, n, packs(s, from.from, n)); sent++;
