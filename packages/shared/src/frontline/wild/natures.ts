@@ -1,6 +1,8 @@
 import { hypot } from '../../exact.ts';
 import type { BiomeId } from '../../continent/api.ts';
 import { hashString } from '../../rng.ts';
+import { LAID_EXITS } from '../laid.ts';
+import { NEAR_LANDS } from '../near/lands.ts';
 import { FRONT_PLAN } from '../plan.ts';
 import { strengthFor } from '../size.ts';
 import type { LandDef } from '../types.ts';
@@ -47,6 +49,7 @@ function reachOf(country: string): Reach | null {
       const from = i === 0 ? FRONT_PLAN.portal : l.nodes[0]!, seat = l.nodes.find((n) => n.ring === 4) ?? l.nodes.at(-1)!, [near, far] = i === 0 ? WILD_POWER.first : WILD_POWER.later;
       for (const c of l.countries) by.set(c.id, { x: from.x, z: from.z, d: Math.max(1, hypot(seat.x - from.x, seat.z - from.z)), near, far, least: c.power?.[0] ?? 0, most: c.power?.[1] ?? WILD_POWER.most });
     });
+    for (const n of NEAR_LANDS) { const e = LAID_EXITS.find((q) => q.id === n.exit)!; for (const c of n.countries) by.set(c.id, { x: e.x, z: e.z, d: 4000, near: c.power?.[0] ?? WILD_POWER.later[0], far: c.power?.[1] ?? WILD_POWER.later[1], least: c.power?.[0] ?? 0, most: c.power?.[1] ?? WILD_POWER.most }); }
     reaches = { of: FRONT_PLAN, by };
   }
   return reaches.by.get(country) ?? null;

@@ -11,6 +11,7 @@ import { CELL } from './grid.ts';
 import { lightUniforms } from './light.ts';
 import { BASALT_GLSL } from './melt.ts';
 import { NEAR_M, UNDER_N } from './planting.ts';
+import { LAND_HALF } from '@frontier/shared';
 import { WEAR_GLSL, wearUniforms } from './wearNear.ts';
 
 /**
@@ -121,7 +122,7 @@ Surf gritAt( vec3 p, vec3 n ) {
   return Surf( surfTint( c.rgb, SURF_STONE ), c.a, b.b, ( top ? vec3( d.x, 0.0, d.y ) : side_ ? vec3( 0.0, - d.y, d.x ) : vec3( d.x, - d.y, 0.0 ) ) * 2.0 * SURF_STEEP[ SURF_STONE ] );
 }
 vec4 wayAt( vec2 p ) {
-  vec4 far = vec4( texture2D( uFar, ( p + 5120.0 ) / 10240.0 ).r, 0.0, 0.0, 0.0 );
+  vec4 far = vec4( texture2D( uFar, ( p + ${ LAND_HALF.toFixed( 1 ) } ) / ${ ( 2 * LAND_HALF ).toFixed( 1 ) } ).r, 0.0, 0.0, 0.0 );
   vec2 q = ( p - uNearAt.xy ) * uNearAt.w, e = abs( q - 0.5 );
   float in_ = 1.0 - smoothstep( 0.46, 0.495, max( e.x, e.y ) );
   return in_ > 0.0 ? mix( far, texture2D( uNear, q ), in_ ) : far;
@@ -489,7 +490,7 @@ vec3 landGlow = vec3( 0.0 );
 const float mirror = 0.0;
 vec4 wayAt( vec2 p ) {
   vec2 q = ( p - uNearAt.xy ) * uNearAt.w, e = abs( q - 0.5 );
-  return max( e.x, e.y ) < 0.495 ? texture2D( uNear, q ) : vec4( texture2D( uFar, ( p + 5120.0 ) / 10240.0 ).r, 0.0, 0.0, 0.0 );
+  return max( e.x, e.y ) < 0.495 ? texture2D( uNear, q ) : vec4( texture2D( uFar, ( p + ${ LAND_HALF.toFixed( 1 ) } ) / ${ ( 2 * LAND_HALF ).toFixed( 1 ) } ).r, 0.0, 0.0, 0.0 );
 }
 `;
 const PLAIN_FRAG = /* glsl */`

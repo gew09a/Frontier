@@ -1,8 +1,9 @@
-import { keepCells } from '@frontier/shared';
-import { ensureLand } from '../../../net/land.ts';
+import { keepCells, landFrom } from '@frontier/shared';
+import { nearArrives, nearLeaves } from '@frontier/shared/frontline';
+import { ensureLand, fetchNeighbor } from '../../../net/land.ts';
 import type { Steps } from '../../../steps.ts';
 import { paintSoil } from './grounds.ts';
-import { RANK, doTask, goods, type Answers, type Colours, type FromWorker, type ToWorker } from './labour.ts';
+import { RANK, doTask, goods, type Answers, type Colours, type FromWorker, type NearOrder, type ToWorker } from './labour.ts';
 import { createWorkshop } from './workshop.ts';
 
 /**
@@ -11,7 +12,7 @@ import { createWorkshop } from './workshop.ts';
  * must be imported in this file too, or trees will grow through houses. (The regions' books come with
  * '@frontier/shared' and call it themselves.)
  */
-const page = self as unknown as { postMessage(m: FromWorker, t?: Transferable[]): void; onmessage: ((e: MessageEvent<ToWorker | Colours>) => void) | null };
+const page = self as unknown as { postMessage(m: FromWorker, t?: Transferable[]): void; onmessage: ((e: MessageEvent<ToWorker | Colours | NearOrder>) => void) | null };
 interface Job { m: ToWorker; steps: Steps<Answers[keyof Answers]> | null }
 const jobs: Job[] = [];
 /** After this long a job lets others through that matter more. */
@@ -36,7 +37,11 @@ function turn(): void {
 }
 next.port1.onmessage = turn;
 const wake = (): void => { if (asleep && shop) { asleep = false; next.port2.postMessage(0); } };
-page.onmessage = (e) => { if ('bold' in e.data) { paintSoil(e.data.bold); return; } jobs.push({ m: e.data, steps: null }); wake(); };
+/** A neighbor's ground: put in place here first and then handed on, so that everything the page is sent after it has been worked out with it. */
+async function bring({ near, gone }: NearOrder): Promise<void> {
+  try { await ensureLand(); if (gone) { nearLeaves(near); page.postMessage({ near, data: null }); return; } const data = await fetchNeighbor(near); nearArrives(near, landFrom(data)); page.postMessage({ near, data }); } catch (err) { page.postMessage({ near, data: null, error: String(err) }); }
+}
+page.onmessage = (e) => { if ('near' in e.data) { void bring(e.data); return; } if ('bold' in e.data) { paintSoil(e.data.bold); return; } jobs.push({ m: e.data, steps: null }); wake(); };
 
 keepCells(1500);
 ensureLand().then((land) => { shop = createWorkshop(land); page.postMessage({ ready: true }); wake(); }, (err: unknown) => { page.postMessage({ n: 0, error: String(err) }); });
