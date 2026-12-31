@@ -1,10 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontTrees.test.ts (3 tests) 346ms
+ ✓ packages/server/test/frontPlaces.test.ts (8 tests) 3777ms
+   ✓ a place of theirs (4)
+     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1751ms
+     ✓ lets a wagon through on every way in every state 521ms
+   ✓ how it wakes (3)
+     ✓ forgets again when nobody comes 344ms
+     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 1064ms
 
  Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  21:48:10
-   Duration  5.14s (transform 76%, import 17%, tests 7%)
+      Tests  8 passed (8)
+   Start at  21:48:09
+   Duration  9.13s (transform 47%, tests 42%, import 11%)
 
