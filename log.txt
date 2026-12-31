@@ -1,10 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontSeek.test.ts (3 tests) 8219ms
+ ✓ packages/client/test/front-theatre.test.ts (4 tests) 460ms
 
  Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  18:37:52
-   Duration  8.41s (tests 99%, transform 1%)
+      Tests  4 passed (4)
+   Start at  18:37:56
+   Duration  6.54s (transform 75%, import 17%, tests 7%)
 
