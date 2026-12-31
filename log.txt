@@ -1,10 +1,46 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontTrees.test.ts (3 tests) 383ms
+ ❯ packages/server/test/frontHalls.test.ts (19 tests | 1 failed) 9926ms
+   ✓ the rules (6)
+     ✓ a clear takes something away for some hours, and counts once for the same people 3ms
+     ✓ one person alone can break one, in some evenings; a hundred have to come forty times 0ms
+     ✓ what was said with the first clear holds, unless nobody is left to do it; and it never says less than one more 0ms
+     ✓ broken is broken: no gift ever again, and what is cleared there afterwards is nothing to the war 0ms
+     ✓ reads what was saved, and anything else as on the first day 0ms
+     ✓ fed men are more men, and armed ones better 9ms
+   ❯ what they are inside (6)
+     ✓ each can be played from the door to the last of them, in both lives, and nobody of the old world is in it 168ms
+     ✓ an ability has one name, whichever life uses it 1ms
+     ✓ more people never find less 1ms
+     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 2423ms
+     ✓ one gets from the road to every door, whatever stands before it 1ms
+     × the door stands on dry, fairly level ground, clear of roads, places and camps 6ms
+   ✓ a shrine (1)
+     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 757ms
+   ✓ one of them in the land (6)
+     ✓ a door one goes through, a fight, and out again before it 230ms
+     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 427ms
+     ✓ gear is gear in there too: a weapon off the field has its blows and no more, and a rare thing says what it is good for 77ms
+     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 505ms
+     ✓ and whoever stands in the camp then sees them get up and go, one after the other 507ms
+     ✓ broken, somebody else lives there, and whoever is still at it finishes what he has begun 129ms
+ ✓ packages/client/test/front-next.test.ts (9 tests) 564ms
 
- Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  12:58:23
-   Duration  4.66s (transform 75%, import 16%, tests 8%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/frontHalls.test.ts > what they are inside > the door stands on dry, fairly level ground, clear of roads, places and camps
+AssertionError: lamp and what stands there: expected 30 to be greater than 50
+ ❯ packages/server/test/frontHalls.test.ts:90:241
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 27 passed (28)
+   Start at  12:58:19
+   Duration  10.72s (tests 99%, transform 1%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontHalls.test.ts,title=packages/server/test/frontHalls.test.ts > what they are inside > the door stands on dry%2C fairly level ground%2C clear of roads%2C places and camps,line=90,column=241::AssertionError: lamp and what stands there: expected 30 to be greater than 50%0A ❯ packages/server/test/frontHalls.test.ts:90:241%0A%0A
