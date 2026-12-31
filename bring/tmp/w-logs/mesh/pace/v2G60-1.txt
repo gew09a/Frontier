@@ -1,0 +1,57 @@
+  0.3 took Saltmouth (village, chance 0.35)
+  0.3 failed at Northwatch, chance 0.47
+  0.3 failed at Greenfield, chance 0.65
+  0.4 failed at Greenfield, chance 0.21
+  0.5 LOST Saltmouth
+  0.9 failed at Saltmouth, chance 0.72
+day 1.0: 247/1242 outposts (+796 -1209), 0/13 places (+1 -1), men 85 : 309, in their places 868, answer 1.3 1.2 2.6 tier 0, hungry 2, 137 s
+  1.0 took Saltmouth (village, chance 0.71)
+  1.1 failed at Greenfield, chance 0.31
+  1.2 took Greenfield (village, chance 0.72)
+  1.3 took Northwatch (post, chance 0.45)
+  1.4 LOST Saltmouth
+  1.9 took Longbridge (village, chance 0.48)
+  1.9 took Northwood Mill (works, chance 0.70)
+day 2.0: 661/1242 outposts (+901 -1336), 4/13 places (+5 -1), men 155 : 176, in their places 667, answer 1.8 1.5 3.4 tier 1, hungry 1, 327 s
+  2.1 took Saltmouth (village, chance 0.69)
+  2.1 failed at Stonehill Quarry, chance 0.07
+  2.3 took Riverwatch (post, chance 0.62)
+  2.5 failed at Eastbrook, chance 0.47
+  2.6 LOST Longbridge
+  2.6 LOST Greenfield
+  2.6 LOST Northwood Mill
+  2.7 LOST Northwatch
+  2.8 failed at Greenfield, chance 0.61
+  2.9 took Northwatch (post, chance 0.69)
+day 3.0: 655/1242 outposts (+452 -1142), 3/13 places (+3 -4), men 489 : 601, in their places 716, answer 1.8 1.5 2.5 tier 1, hungry 2, 500 s
+  3.0 failed at Greenfield, chance 0.76
+  3.1 took Northwood Mill (works, chance 0.75)
+  3.2 failed at Greenfield, chance 0.66
+  3.2 failed at Longbridge, chance 0.65
+  3.3 failed at Greenfield, chance 0.66
+  3.4 took Greenfield (village, chance 0.65)
+  3.8 failed at Longbridge, chance 0.34
+day 4.0: 753/1242 outposts (+357 -668), 5/13 places (+2 -0), men 389 : 399, in their places 601, answer 1.8 1.6 2.6 tier 2, hungry 1, 635 s
+  4.1 failed at Highridge Mine, chance 0.11
+  4.1 took Longbridge (village, chance 0.64)
+  4.2 failed at Highridge Mine, chance 0.66
+  4.2 failed at Highridge Mine, chance 0.66
+  4.2 failed at Highridge Mine, chance 0.66
+  4.3 failed at Highridge Mine, chance 0.66
+  4.3 took Highridge Mine (post, chance 0.66)
+  4.8 took Eastbrook (village, chance 0.50)
+day 5.0: 955/1242 outposts (+367 -437), 8/13 places (+3 -0), men 142 : 272, in their places 396, answer 2.0 1.7 2.8 tier 2, hungry 1, 740 s
+  5.0 took Southwood Camp (works, chance 0.54)
+  5.1 failed at Stonehill Quarry, chance 0.08
+  5.3 took Southford (village, chance 0.53)
+  5.8 failed at Stonehill Quarry, chance 0.42
+  5.9 failed at Stonehill Quarry, chance 0.51
+  6.0 took Stonehill Quarry (works, chance 0.56)
+day 6.0: 1236/1242 outposts (+284 -205), 11/13 places (+3 -0), men 345 : 0, in their places 35, answer 2.2 1.8 2.9 tier 3, hungry 1, 854 s
+  6.1 failed at Vhar War Camp, chance 0.56
+  6.3 took Vhar War Camp (warcamp, chance 0.56)
+day 7.0: 1236/1242 outposts (+0 -0), 12/13 places (+1 -0), men 622 : 0, in their places 18, answer 2.2 1.8 2.9 tier 3, hungry 1, 918 s
+  7.2 failed at Eastgate, chance 0.49
+  7.4 took Eastgate (town, chance 0.55)
+day 8.0: 1236/1242 outposts (+0 -0), 13/13 places (+1 -0), men 389 : 0, in their places 0, answer 2.2 1.8 3.9 tier 3, hungry 0, 979 s
+N 60 seed 1: the coast is ours after 8 days. 5819 hours played. 0.3 took Saltmouth (village, chance 0.35); 0.5 LOST Saltmouth; 1.0 took Saltmouth (village, chance 0.71); 1.2 took Greenfield (village, chance 0.72); 1.3 took Northwatch (post, chance 0.45); 1.4 LOST Saltmouth; 1.9 took Longbridge (village, chance 0.48); 1.9 took Northwood Mill (works, chance 0.70); 2.1 took Saltmouth (village, chance 0.69); 2.3 took Riverwatch (post, chance 0.62); 2.6 LOST Longbridge; 2.6 LOST Greenfield; 2.6 LOST Northwood Mill; 2.7 LOST Northwatch; 2.9 took Northwatch (post, chance 0.69); 3.1 took Northwood Mill (works, chance 0.75); 3.4 took Greenfield (village, chance 0.65); 4.1 took Longbridge (village, chance 0.64); 4.3 took Highridge Mine (post, chance 0.66); 4.8 took Eastbrook (village, chance 0.50); 5.0 took Southwood Camp (works, chance 0.54); 5.3 took Southford (village, chance 0.53); 6.0 took Stonehill Quarry (works, chance 0.56); 6.3 took Vhar War Camp (warcamp, chance 0.56); 7.4 took Eastgate (town, chance 0.55)
