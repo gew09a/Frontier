@@ -31,7 +31,7 @@ export function tendCamps(f: FrontWar, o: Front): void {
 const works = (f: FrontWar, c: Camp): boolean => f.zone.now < c.busyUntil;
 /** As many as the rules count, the most needed places first. Who has fallen before our eyes is known already. */
 function seat(f: FrontWar, o: Front, c: Camp): void {
-  const side = holderOf(c), n = side ? yardOf(f.plan, c.d, side).posts.length : 0, want = Math.min(n, side ? Math.ceil(warOf(f).posts[c.d.id]!.men - 1e-6) : 0); while (c.men.length < n) c.men.push(0); c.men.length = Math.max(n, 0);
+  const side = holderOf(c), n = side ? placesAt(f, c, side).length : 0, want = Math.min(n, side ? Math.ceil(warOf(f).posts[c.d.id]!.men - 1e-6) : 0); while (c.men.length < n) c.men.push(0); c.men.length = Math.max(n, 0);
   let up = c.men.filter(Boolean).length; for (let i = c.men.length - 1; i >= 0 && up > want; i--) if (c.men[i]) { c.men[i] = 0; up--; } for (let i = 0; i < c.men.length && up < want; i++) if (!c.men[i]) { c.men[i] = ++o.ids; up++; }
 }
 /** Every tick, one new yard at most; what has changed goes at once. */
@@ -53,7 +53,7 @@ export const campLife = (f: FrontWar): LifeSource => ({
   cell(cx, cz): CellLife | null {
     const o = frontIn(f.zone), spawns: CellSpawn[] = [], figures: CellFigure[] = []; if (!o) return null;
     for (const d of reaching(f, cx, cz)) {
-      const c = o.camps.get(d.id), side = c && holderOf(c); if (!c || !side) continue; const y = yardOf(f.plan, d, side), busy = works(f, c);
+      const c = o.camps.get(d.id), side = c && holderOf(c); if (!c || !side) continue; const y = yardOf(f.plan, d, side, c.wire.by || c.wire.held ? outpostLook(c.wire) : {}), busy = works(f, c);
       c.men.forEach((no, k) => { const p = y.posts[k]; if (!no || !p || Math.floor(p.x / CELL_M) !== cx || Math.floor(p.z / CELL_M) !== cz) return; if (side === 'theirs') spawns.push(theirs(f, c, no, k, p, y.fire, busy)); else figures.push(ours(f, c, no, k, p, busy)); });
     }
     return spawns.length + figures.length ? { spawns, figures } : null;

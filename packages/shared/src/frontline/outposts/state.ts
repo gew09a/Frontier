@@ -1,4 +1,5 @@
 import type { NodeId } from '../types.ts';
+import type { WallWar } from './ours/rules.ts';
 import type { Net, OutpostId, Side, SiteId } from './types.ts';
 
 /** One outpost in the war. Plain JSON. */
@@ -7,6 +8,7 @@ export interface OutpostWar {
   men: number; /** So many of them are out after somebody behind their line (deep/), and come back if they can. */ lent?: number; /** 0 to 4: how far it has grown (tuning.ts, `Stage`). */ built: number; /** Loads of timber and canvas that lie there and are not built in yet, or not yet on a wagon. */ stuff: number;
   /** Since when it has been at the front, and since when it is behind it. */ front?: number; rear?: number; /** What stood there and has been taken down, or is just coming down: how far it had grown, and when somebody last pulled at it. */ trace?: { was: number; at: number };
   /** What still stands there of whoever had it before: his tents do not vanish when the banner changes, whoever has it now clears them away. */ ruin?: { of: Side; built: number };
+  /** Of ours (ours/): which way it looks, in sixteenths of a turn; the strong point it belongs to, itself if it is one; and since when that one is lost. */ face?: number; under?: OutpostId; lostAt?: number;
   /** How much has happened here lately: they send more, and build higher. */ heat: number;
   /** Last time somebody fell here. */ hitAt?: number; /** Since when nobody is there, or there are more than are needed. */ idle?: number;
   /**
@@ -26,13 +28,14 @@ export interface OutpostsWar {
   posts: Record<OutpostId, OutpostWar>; bands: Band[]; ids: number;
   /** Loads of timber and canvas in each place, whoever has it. */ stock: Record<NodeId, number>;
   /** When they look round again who is needed where, and when the next attack may set out. */ lookAt: number; pressAt: number; /** Which of the two sides has looked last: they take turns. */ turn: Side;
+  /** Our own line, stretch by stretch (ours/ring.ts says what they are called), and who waits at the portal to go there. Left out: not begun. */ line?: Record<string, WallWar>; reserve?: number;
   /** Of each place of theirs: how much it has left in store, 1 to 0 (pace.ts, `starve`). Left out: all of it. */ food?: Record<NodeId, number>;
   /** How many were ours in every hour of the last day (pace.ts). */ tide?: { day: number[]; at: number }; /** How many of us have been on, evened out. */ crowd?: number;
 }
 /** A copy that may be written to. */
 export function copyOutposts(o: OutpostsWar): OutpostsWar {
   const posts: Record<OutpostId, OutpostWar> = {}; for (const id in o.posts) { const p = o.posts[id as OutpostId]!; posts[id as OutpostId] = { ...p, ...(p.fight ? { fight: { ...p.fight } } : {}), ...(p.held ? { held: { ...p.held } } : {}), ...(p.trace ? { trace: { ...p.trace } } : {}), ...(p.ruin ? { ruin: { ...p.ruin } } : {}) }; }
-  return { ...o, posts, stock: { ...o.stock }, ...(o.tide ? { tide: { ...o.tide, day: [...o.tide.day] } } : {}), ...(o.food ? { food: { ...o.food } } : {}), bands: o.bands.map((b) => ({ ...b, via: [...b.via] })) };
+  return { ...o, posts, stock: { ...o.stock }, ...(o.line ? { line: Object.fromEntries(Object.entries(o.line).map(([k, w]) => [k, { ...w }])) } : {}), ...(o.tide ? { tide: { ...o.tide, day: [...o.tide.day] } } : {}), ...(o.food ? { food: { ...o.food } } : {}), bands: o.bands.map((b) => ({ ...b, via: [...b.via] })) };
 }
 /** What the front has to know of the places: whose each is (null: fought over), how many live there, how many of them can be spared, and somebody who comes or goes. */
 export interface Places { side(id: NodeId): Side | null; men(id: NodeId): number; /** `urgent`: we have broken in on its ground, and its reserve may go. */ spare(id: NodeId, urgent?: boolean): number; move(id: NodeId, n: number): void; /** Places in whose ground our men can stay (pace.ts, `reachOf`); left out: everywhere. */ reach?(): ReadonlySet<NodeId>; /** So many men come to their places in a zone from further inland. */ fresh?(land: string, n: number): void }
