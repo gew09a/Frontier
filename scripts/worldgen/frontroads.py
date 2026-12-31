@@ -272,7 +272,7 @@ def paths(h, rivers, lines, shut):
             # Stones to step on, or a shallow place: nobody has built a bridge here.
             k = np.hypot(x - c['x'], z - c['z']) < c['half'] + 5
             lv[k], flag[k] = c['level'] - 0.3, 1
-        half = trails.wide(x, z, lv, no)
+        half = trails.wide(x, z, lv, no, p.get('ledge'))
         for run in np.split(np.arange(len(x)), np.flatnonzero(np.diff(free.astype(int))) + 1):
             if free[run[0]] and len(run) > 3:
                 r = slice(max(run[0] - 1, 0), run[-1] + 2)
