@@ -1,17 +1,59 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontOutpostsWorld.test.ts (7 tests) 19340ms
-   ✓ the front, where somebody stands before it (7)
-     ✓ has taken the place of the line and of the checkpoints 5739ms
-     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 2760ms
-     ✓ comes back to them if nobody stays 1404ms
-     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 825ms
-     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 380ms
-     ✓ is told in small pieces while nothing happens 639ms
+stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > runs all the way round our ground on the first morning, with nothing left open but water and rock
+open to -68 -520
+open to -48 -518
+open to -40 -552
+open to -22 -552
+open to 6 -531
 
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  14:10:05
-   Duration  19.57s (tests 99%)
+stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
+moved 3 fresh 4 stood after 11 min, gone 2
 
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
+men within 150 m 53 at this stretch of 142 m 25 all living 409 ms a step 3.22
+moved 13 hammers 6
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
+attack: seconds 66 foes 6 down 0 helped 0 lost 0 ran true furthest out 1.91
+
+ ❯ packages/server/test/frontOurLine.test.ts (9 tests | 2 failed) 24414ms
+   ❯ our own line, by the rules (6)
+     × runs all the way round our ground on the first morning, with nothing left open but water and rock 3210ms
+     ✓ is manned far better than theirs, and everybody at it belongs to a strong point 8ms
+     ✓ is the same for whoever knows no more than its name 26ms
+     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 1764ms
+     ✓ bends back where nobody was left, and is dug anew behind it 35ms
+     ✓ gets few new men in a day 4372ms
+   ❯ our own line, where somebody stands behind it (3)
+     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 4982ms
+     × holds a small attack without us, from behind it, and helps up who has gone down 2692ms
+     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1012ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/frontOurLine.test.ts > our own line, by the rules > runs all the way round our ground on the first morning, with nothing left open but water and rock
+AssertionError: expected 0.05263157894736842 to be less than 0.05
+ ❯ packages/server/test/frontOurLine.test.ts:30:59
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
+AssertionError: expected 1.911747469936093 to be less than 1.5
+ ❯ packages/server/test/frontOurLine.test.ts:74:374
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 7 passed (9)
+   Start at  14:10:03
+   Duration  24.59s (tests 100%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontOurLine.test.ts,title=packages/server/test/frontOurLine.test.ts > our own line%2C by the rules > runs all the way round our ground on the first morning%2C with nothing left open but water and rock,line=30,column=59::AssertionError: expected 0.05263157894736842 to be less than 0.05%0A ❯ packages/server/test/frontOurLine.test.ts:30:59%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontOurLine.test.ts,title=packages/server/test/frontOurLine.test.ts > our own line%2C where somebody stands behind it > holds a small attack without us%2C from behind it%2C and helps up who has gone down,line=74,column=374::AssertionError: expected 1.911747469936093 to be less than 1.5%0A ❯ packages/server/test/frontOurLine.test.ts:74:374%0A%0A
