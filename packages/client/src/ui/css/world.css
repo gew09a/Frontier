@@ -76,6 +76,7 @@
 .np__sign:is(.is-offer, .is-ready, .is-active) { display: block; }
 .np__sign:is(.is-hand, .is-crate, .is-travel) { display: block; left: -16px; width: 32px; height: 32px; }
 .np__sign.is-ready, .np__sign.is-hand, .np__sign.is-crate { animation: np-loot .7s infinite alternate ease-in-out; }
+.np__sign.is-runner { display: block; left: -21px; bottom: 46px; width: 42px; height: 42px; animation: np-loot .32s infinite alternate ease-in-out; }
 .hud.is-calm .np__sign { animation: none; }
 .is-mute .np__row { display: none; }
 .is-mute .np__sign { bottom: 6px; }

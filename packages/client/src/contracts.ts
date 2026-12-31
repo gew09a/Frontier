@@ -154,6 +154,7 @@ export interface ClientState {
   readonly squad: SquadView;
   /** What goes on behind the lines over there; elsewhere nothing. */
   readonly trouble: readonly WireTrouble[];
+  /** "Behind the lines" (shared frontline/deep): whether it is on, and who of theirs is after help or after us. */ readonly deep: import('@frontier/shared/frontline').DeepView;
   /** The great ones that are about, and roughly where. */ readonly great: readonly import('@frontier/shared/frontline').WireGreat[];
   /** My own camp, if there is one. */ readonly ownCamp: import('@frontier/shared/frontline').WireOwnCamp | null;
   /** How it stands with the halls over there, and when that was said (performance.now): their cold runs on. */
@@ -365,6 +366,7 @@ export type ClientEvent =
   | { e: 'local:front'; nodes: boolean }
   /** state.trouble has been replaced. */
   | { e: 'local:trouble' }
+  | { e: 'local:deep' }
   /** state.halls has been replaced. */
   | { e: 'local:halls' }
   /** Somebody at a node of ours takes what I have brought. */

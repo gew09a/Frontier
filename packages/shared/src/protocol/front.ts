@@ -3,6 +3,7 @@ import type { NodeId, Phase } from '../frontline/types.ts';
 export type { FrontServerMsg } from '../frontline/wire.ts';
 export type { TroubleServerMsg } from '../frontline/incidents/wire.ts';
 export type { HallServerMsg } from '../frontline/halls/wire.ts';
+export type { DeepServerMsg } from '../frontline/deep/wire.ts';
 export type { AwayServerMsg } from '../frontline/away.ts';
 export type { CouncilServerMsg } from '../frontline/master/types.ts';
 /** `horn`: blown, or with men at one's side they go home (frontline/horn.ts). The others at the yard master, the stores or the barracks of a place of ours: so many pieces of a material, or a piece of gear out of the bag for the soldiers. */
@@ -23,5 +24,7 @@ export type FrontDevCommand =
   | { k: 'hall'; do: 'list' | 'goto' | 'in' | 'clear' | 'warm' | 'break' | 'mend'; id?: string; n?: number }
   /** The line of the Vhar: `goto` before the gate nearest to me, or number `n` of those there are; `open`, `burn`, `shut` the one I stand at; `ours`: before the nearest thing of our own along the border, or number `n`; `meet`: beside the nearest people who work somewhere, or the `n`th lot there is about me. */
   | { k: 'line'; do: 'list' | 'goto' | 'open' | 'burn' | 'shut' | 'ours' | 'meet'; n?: number }
+  /** Behind the lines: the switch; `goto` a spot behind their line with some of theirs about, or number `n`; `run`: the nearest of them runs for help now; `alarm`: as if one had got through, with `n` of us seen. */
+  | { k: 'deep'; do: 'on' | 'off' | 'list' | 'goto' | 'run' | 'alarm'; n?: number }
   | { k: 'war'; do: 'alert' | 'fast' | 'reset' | 'raid' | 'wreck' | 'attack' | 'goods' | 'before' | 'away'; id?: string; n?: number };
 export type { NodeId };

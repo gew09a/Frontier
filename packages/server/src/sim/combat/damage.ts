@@ -1,5 +1,5 @@
 import { AT_HOME, CLASSES, THREAT_PER_HEAL, WEAK_BELOW, rollDamage, rollHeal, talentMods, type School } from '@frontier/shared';
-import { gapMult } from '@frontier/shared/frontline';
+import { DEEP_ABILITIES, blowWorth, gapMult } from '@frontier/shared/frontline';
 import { strikeMult } from '../../world/modifiers.ts';
 import { shaken } from '../../world/riding.ts';
 import { traitsOf, type Entity, type PlayerEntity } from '../entities.ts';
@@ -53,7 +53,8 @@ const ownerOf = (e: Entity): number => (e.kind === 'npc' && e.pack ? e.pack.owne
 function apart(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec): number {
   if (AT_HOME || spec.sure || by.id === 0) return 1;
   const mine = ofPlayers(zone, by.owner, by.kind), his = ofPlayers(zone, ownerOf(dst), dst.kind);
-  return (mine && dst.kind === 'enemy') || (his && by.kind === 'enemy') ? gapMult(by.level, dst.level) : 1;
+  if (!(mine && dst.kind === 'enemy') && !(his && by.kind === 'enemy')) return 1;
+  return gapMult(by.level, dst.level) * (his && spec.abil !== null && Object.hasOwn(DEEP_ABILITIES, spec.abil) ? blowWorth(by.level - dst.level) : 1);
 }
 
 /** The only place hit points go down. Returns what the blow did, what a ward swallowed included. */

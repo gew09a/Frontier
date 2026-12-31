@@ -43,6 +43,7 @@ export function readSlash(line: string): Slash | null {
     case 'trouble': return AT_HOME ? bad('There is such trouble only in The Crossing.') : readTrouble(words);
     case 'hall': return AT_HOME ? bad('There are such halls only in The Crossing.') : readHall(words);
     case 'picket': return AT_HOME ? bad('There are pickets only in The Crossing.') : readPicket(words);
+    case 'deep': { const what = (['on', 'off', 'list', 'goto', 'run', 'alarm'] as const).find((d) => d === (words[0]?.toLowerCase() ?? 'list')), n = Number(words[1]); return AT_HOME ? bad('That is only in The Crossing.') : !what ? bad('/deep takes on, off, list, goto [number], run or alarm [how many of us]') : { t: 'dev', cmd: { k: 'deep', do: what, ...(n >= 0 && n <= 99 ? { n: Math.round(n) } : {}) } }; }
     case 'line': { const what = (['list', 'goto', 'open', 'burn', 'shut', 'ours', 'meet'] as const).find((d) => d === (words[0]?.toLowerCase() ?? 'list')), n = Number(words[1]); return AT_HOME ? bad('There is such a line only in The Crossing.') : !what ? bad('/line takes list, goto [number], open, burn, shut, ours [number] or meet [number]') : { t: 'dev', cmd: { k: 'line', do: what, ...(n >= 0 && n <= 99 ? { n: Math.round(n) } : {}) } }; }
     case 'node': case 'war': return AT_HOME ? bad('There is such a war only in The Crossing.') : name.toLowerCase() === 'node' ? readNode(words) : readFront(words);
     default: return readGearSlash(name.toLowerCase(), words) ?? bad(`There is no /${name}. /help lists what there is.`);

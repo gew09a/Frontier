@@ -1,3 +1,4 @@
+import { deepOn } from '../deep/switch.ts';
 import { PLACE_SIZE, powerOf, strengthFor, type PlaceSize } from '../size.ts';
 
 /**
@@ -37,9 +38,16 @@ export const isPlaceSize = (k: string): k is PlaceSize => Object.hasOwn(PLACE_SI
  * For every 10 of power between them the weaker one does so much less, and takes so much more; and no more than so much. With 8 % somebody in
  * crude gear still won every third fight against a soldier of a post, whom he has to lose against; with 11 % one in nine (tests/bots/frontPower.ts).
  */
-export const GAP = { per10: 0.11, most: 0.45 } as const;
+export interface Gap { readonly per10: number; readonly most: number }
+export const GAP: Gap = { per10: 0.11, most: 0.45 };
+/**
+ * With "behind the lines" on (deep/switch.ts) skill may beat power: what the gear itself holds does nearly all of it, and this only says that a gap is a gap.
+ * Measured with tests/bots/frontDeep.ts: somebody very good in crude gear beats one soldier of the far end of the land in a long fight, and never two.
+ */
+export const GAP_DEEP: Gap = { per10: 0.04, most: 0.3 };
+export const gapNow = (): Gap => (deepOn() ? GAP_DEEP : GAP);
 /** What a blow is worth of what it would be between equals. By strength, as the engine has it. */
-export const gapMult = (striker: number, struck: number): number => 1 + Math.max(-GAP.most, Math.min(GAP.most, ((powerOf(striker) - powerOf(struck)) / 10) * GAP.per10));
+export const gapMult = (striker: number, struck: number): number => { const g = gapNow(); return 1 + Math.max(-g.most, Math.min(g.most, ((powerOf(striker) - powerOf(struck)) / 10) * g.per10)); };
 
 // ── How somebody stands to me ───────────────────────────────────────────────────
 
@@ -51,8 +59,10 @@ export const STANDS: readonly StandsHow[] = [
   { from: 8, id: 'yellow', arrows: 1, word: 'Hard' }, { from: 16, id: 'orange', arrows: 2, word: 'Very hard' }, { from: 26, id: 'red', arrows: 3, word: 'Extremely hard' },
   { from: 40, id: 'skull', arrows: 0, word: 'Impossible' },
 ];
+/** Behind the lines nothing is impossible for whoever is good enough. */
+const DEADLY: StandsHow = { from: 40, id: 'skull', arrows: 0, word: 'Deadly' };
 /** Both as power. */
-export function standsTo(theirs: number, mine: number): StandsHow { const d = theirs - mine; let s = STANDS[0]!; for (const q of STANDS) if (d >= q.from) s = q; return s; }
+export function standsTo(theirs: number, mine: number): StandsHow { const d = theirs - mine; let s = STANDS[0]!; for (const q of STANDS) if (d >= q.from) s = q; return s.id === 'skull' && deepOn() ? DEADLY : s; }
 /** "You hit 24% weaker, and are hit 24% harder". Empty between equals. */
 export function gapWords(theirs: number, mine: number): string {
   const k = Math.round((gapMult(strengthFor(mine), strengthFor(theirs)) - 1) * 100);

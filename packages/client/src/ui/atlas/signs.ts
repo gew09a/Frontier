@@ -19,10 +19,14 @@ export const kindOf = (d: NodeDef): keyof typeof SIZE => (d.ring === 0 ? 'portal
 const said = (title: string, line: string, more = '') => (card: HTMLElement): void => { div('atlas__cardhead', card, title); if (line) div('atlas__cardline', card, line); if (more) div('atlas__cardline is-dim', card, more); };
 export const whoseLook = (f: FrontView | null, d: NodeDef): string => { const n = f?.nodes.get(d.id); return !n ? 'is-theirs' : n.fight ? 'is-hot' : n.phase === 'staging' ? 'is-ours is-young' : isOurs(n) ? 'is-ours' : 'is-theirs'; };
 
+/** So many have left there to hunt us behind their line: as long as they are away the place is weaker. Small parties nobody counts. */
+const awayFrom = (state: ClientState, id: NodeDef['id']): number => state.deep.hunts.reduce((n, h) => n + ((h.kind === 'column' || h.kind === 'army') && h.from.includes(id) ? h.men : 0), 0);
+const HUNTS = { patrol: 'Vhar patrol', hunters: 'Vhar hunting party', column: 'Vhar column', army: 'Vhar army' } as const;
 export function placeSigns(ui: Ui, f: FrontView, look: Look): Sign[] {
   return FRONT_PLAN.nodes.map((d): Sign => {
+    const away = awayFrom(ui.g.state, d.id);
     const n = f.nodes.get(d.id), kind = kindOf(d);
-    const sub = !n ? '' : n.fight ? 'Under attack' : n.phase === 'staging' ? 'Waiting for wagons' : n.phase === 'enemy' && n.cap === 'out' ? 'Captain has appeared' : n.phase === 'enemy' && n.street?.won ? `${n.street.won} of 3 streets taken` : n.siege && n.siege.built >= 1 ? 'Besieged' : '';
+    const sub = !n ? '' : n.fight ? 'Under attack' : n.phase === 'staging' ? 'Waiting for wagons' : n.phase === 'enemy' && n.cap === 'out' ? 'Captain has appeared' : n.phase === 'enemy' && n.street?.won ? `${n.street.won} of 3 streets taken` : n.siege && n.siege.built >= 1 ? 'Besieged' : away ? `${away} men away` : '';
     return { key: d.id, x: d.x, z: d.z, look: `is-place ${kind === 'town' ? 'is-town' : ''} ${whoseLook(f, d)}`, svg: glyph(kind), size: SIZE[kind], from: 0, name: d.name, ...(sub ? { sub } : {}), rank: RANK[kind], must: true, go: () => { look(d.x, d.z); },
       tip(card) { const title = div('atlas__cardhead', card), band = div('', card), blurb = div('atlas__cardline is-dim', card), list = div('atlas__cardlist', card); drawNode(ui, d.id, title, band, blurb, list); band.className = `atlas__cardband ${whoseLook(ui.g.state.front, d)}`; } };
   });
@@ -61,7 +65,9 @@ export function wildSigns(ui: Ui): Sign[] {
 }
 /** What is going on: the great beasts, and trouble behind the lines. */
 export function newsSigns(state: ClientState): Sign[] {
+  const me = state.me;
   return [
+    ...state.deep.hunts.filter((h) => h.kind === 'column' || h.kind === 'army' || (me !== null && Math.hypot(h.x - me.x, h.z - me.z) < 400)).map((h): Sign => ({ key: `hunt ${h.id}`, x: h.x, z: h.z, look: `is-moving is-theirs ${h.home ? '' : 'is-hot'}`, svg: glyph('march'), size: h.kind === 'army' ? 25 : 19, from: 0, tip: said(HUNTS[h.kind], h.home ? `${h.men} men, on the way back to ${nodeOf(FRONT_PLAN, h.from[0]!).name}.` : `${h.men} men from ${nodeOf(FRONT_PLAN, h.from[0]!).name}, hunting our people behind the lines.`) })),
     ...state.great.flatMap((q): Sign[] => { const d = ENEMIES[greatId({ id: q.id }) as keyof typeof ENEMIES]; return [{ key: `great ${q.id}`, x: q.x, z: q.z, look: 'is-moving is-boss', svg: glyph('boss'), size: 25, from: 0, tip: said(d?.name ?? 'World boss', 'World boss for 5 to 10 players.', q.hp < 1 ? `${Math.round(q.hp * 100)}% health left` : '') }]; }),
     ...state.trouble.map((t): Sign => { const p = troubleSpot(FRONT_PLAN, t), b = troubleBoard(t); return { key: `t${t.id}`, x: p.x, z: p.z, look: `is-threat ${t.stage > 0 ? 'is-hot' : ''}`, svg: glyph('threat'), size: 21, from: 0, name: b.name, named: 1, rank: 55, tip: said(b.name, b.line, `Near ${nodeOf(FRONT_PLAN, t.node).name}`) }; }),
   ];

@@ -1,4 +1,5 @@
 import { firstCamp } from './firstCamp.ts';
+import { behindTheLines } from './deep/part.ts';
 import { gearOfTheShore } from './gear/part.ts';
 import { hallsOfTheShore } from './halls/part.ts';
 import { cachesOfTheShore } from './incidents/caches.ts';
@@ -17,6 +18,7 @@ export const PARTS: readonly FrontPart[] = [
   firstCamp,
   warOfTheShore,
   lineOfTheShore,
+  behindTheLines,
   gearOfTheShore,
   wildOfTheShore,
   troubleOfTheShore,

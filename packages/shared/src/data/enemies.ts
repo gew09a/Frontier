@@ -13,6 +13,7 @@ import { FRONT_OFFICERS, OFFICER_ABILITIES } from '../frontline/officers.ts';
 import { FRONT_HAUNT_FOES } from '../frontline/haunts/foes.ts';
 import { FRONT_COUNTER, FRONT_OUTLAWS } from '../frontline/tales/outlaws.ts';
 import { FRONT_BEASTS } from '../frontline/gear/beasts.ts';
+import { DEEP_ABILITIES } from '../frontline/deep/blows.ts';
 import { GREAT_ABILITIES } from '../frontline/wild/abilities.ts';
 import { TROUBLE_FOES } from '../frontline/incidents/foes.ts';
 import { allOverHere } from '../frontline/worth.ts';
@@ -115,7 +116,7 @@ const abilityList: EnemyAbilityDef[] = [
 
 export const ENEMY_ABILITIES: Readonly<Record<string, EnemyAbilityDef>> = Object.fromEntries([
   ...abilityList, ...VALE_ENEMY_ABILITIES, ...PIECES_BUILT.flatMap((d) => d.abilities), ...Object.entries(REALM_ABILITIES).map(([id, a]): EnemyAbilityDef => ({ ...a, id, desc: '' })), ...BOOKS.flatMap((b) => Object.values(b.abilities)),
-  ...HOST_ABILITIES, ...CALL_ABILITIES, ...(AT_HOME ? [] : [...Object.values(OFFICER_ABILITIES), ...Object.entries(GREAT_ABILITIES).map(([id, a]): EnemyAbilityDef => ({ ...a, id, desc: '' }))]),
+  ...HOST_ABILITIES, ...CALL_ABILITIES, ...(AT_HOME ? [] : [...Object.values(OFFICER_ABILITIES), ...Object.entries({ ...GREAT_ABILITIES, ...DEEP_ABILITIES }).map(([id, a]): EnemyAbilityDef => ({ ...a, id, desc: '' }))]),
 ].map((a) => [a.id, !AT_HOME && Object.hasOwn(FRONT_ABILITY_NAMES, a.id) ? { ...a, name: FRONT_ABILITY_NAMES[a.id]! } : a]));
 
 /** Enemies have a name and a rank, and nothing written under it (the owner, 30 December): what the older tables say there stays in them. */
