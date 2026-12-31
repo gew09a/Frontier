@@ -1,7 +1,7 @@
 """The land of a zone beside the Saltmouth Coast: python3 nearzone.py eastwood [--sketch]
 
 What is drawn stands in nearby/<zone>.py, data and nothing else, in the words of saltshape.py; what the continent has given is cut out by continent/near.py. The tools are those of the coast (zoneform.py,
-forms.py, drawn.py, pack.py). Here is only the order in which they are used. Writes packages/shared/assets/frontline/near/<zone>/land.{bin,json}: the same format as the coast's, on a grid of its own;
+forms.py, drawn.py, pack.py). Here is only the order in which they are used. Writes packages/shared/assets/frontline/<zone>/land.{bin,json}: the same format as the coast's, on a grid of its own;
 `at` in land.json says where its nought lies on the map of the coast. Along the border both lands have the same ground: the coast's, up to STRIP metres inside this zone. --sketch: only the picture."""
 import importlib
 import json
@@ -84,6 +84,19 @@ def shape(Z, T):
     return h.astype(np.float32), inland, np.where(in_ < 0, -wall, wall), in_, fine, sea10
 
 
+def flats(h, Z, inland):
+    """Sand the tide has left: hardly over the water and hardly under it, with runnels and pools in it. (x, z, metres round it)."""
+    if not getattr(Z, 'FLATS', None): return h
+    X, Y = warp(xs, zs, SEED + 930, 120, 700, 3); d = np.full(h.shape, 1e4, np.float32)
+    for x, z, r in Z.FLATS: d = np.minimum(d, np.hypot(X - x, Y - z) - r)
+    U, V = warp(xs, zs, SEED + 940, 40, 160, 3)
+    from native import fbm
+    run = np.abs(fbm(U, V, SEED + 941, 330, 3)); bars = fbm(U, V, SEED + 942, 90, 3)
+    sand = 0.34 + 0.42 * bars - 1.5 * smooth(0.09, 0.0, run)
+    k = smooth(30, -120, d) * smooth(26, 4, inland)
+    return (h + (np.maximum(h, sand) - h) * k).astype(np.float32)
+
+
 def passes(h, Z):
     """The ways through the border of rock: a floor of stones between two walls. (x, z, y, half the floor, how steep beside it)."""
     s = zoneform.Sheet(xs, zs)
@@ -136,17 +149,24 @@ def streams(Z, fine, sea10, h):
         hw = lambda a: float(np.clip(0.055 * a ** 0.5, 1.3, getattr(Z, 'WIDEST', 12)))
         r = dict(x=cx, z=cz, level=np.interp(t / t[-1], s / s[-1], lv), half=np.interp(t / t[-1], [0, 1], [hw(A[p[0]]), hw(A[i])]), kind='river', name=f'Brook {len(out) + 1}', young=1, head='spring', mouth='sea' if salt else 'river' if into is not None else 'lake', deepcut=[], into=into)
         r = Dr.bed(r, 40 + len(out), 0.8, 1)
-        for a, b in Z.FALLS:
+        for a, b, broad in Z.FALLS:
             d = np.hypot(r['x'] - a, r['z'] - b)
             if d.min() < 40:
                 s2 = H.along(r['x'], r['z']); t0, near = s2[int(np.argmin(d))], (lambda q: float(np.interp(q, s2, r['level'])))
                 up, low, k = near(t0 - 100), near(t0 + 100), np.abs(s2 - t0) < 100
                 r['level'][k] = np.interp(s2[k], [t0 - 100, t0 - 4, t0 + 4, t0 + 100], [up, up - 0.9, low + 0.9, low])
+                r['half'] = np.maximum(r['half'], broad * smooth(190, 60, np.abs(s2 - t0)))
+                for side in ('bedL', 'bedR'): r[side] = np.maximum(r[side], r['half'] + 1.2)
                 say(f"a fall of {up - low:.0f} m at {a}, {b}")
         out.append(r)
     for r in out:
         if r['mouth'] == 'river':
             o = min((o for o in out if o is not r), key=lambda o: np.hypot(o['x'] - r['x'][-1], o['z'] - r['z'][-1]).min() - 3 * float(o['half'][-1]))
+            # It does not run along beside the other: where it first comes near it, it goes into it.
+            e = np.hypot(r['x'][:, None] - o['x'][None], r['z'][:, None] - o['z'][None]); first = np.flatnonzero(e.min(1) < o['half'][e.argmin(1)] + r['half'] + 16)
+            if len(first) and 12 < first[0] + 3 < len(r['x']):
+                for k_, v in list(r.items()):
+                    if isinstance(v, np.ndarray) and len(v) == len(e): r[k_] = v[:first[0] + 3].copy()
             i = int(np.argmin(np.hypot(o['x'] - r['x'][-1], o['z'] - r['z'][-1])))
             r['x'][-1], r['z'][-1] = o['x'][i], o['z'][i]
             r['level'] = np.maximum(r['level'], o['level'][i])
@@ -218,6 +238,7 @@ def make(Z):
         lip = o.get('strand', 3) + o.get('sway', 9) * smooth(-0.3, 0.3, w.noise(21, 130, 2))
         reach = np.where(h < 12, 90, 12 + h / o.get('cliff', 1.6))
         h = under + (h - under) * smooth(lip, lip + reach, inland)
+    h = flats(h, Z, inland)
     h = passes(h, Z)
     rivers = streams(Z, fine, sea10, h)
     wet, faces = np.zeros(h.shape, bool), np.zeros(h.shape, np.float32)

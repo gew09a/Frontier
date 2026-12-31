@@ -17,6 +17,7 @@ import { placeJob } from './job-look.ts';
 import { placeLine } from './line-look.ts';
 import { placeSet } from './set-look.ts';
 import { placeVeins } from './veins-look.ts';
+import { placeGoods } from './near-look.ts';
 import { worldArt } from './world-art.ts';
 import { PRACTICE_LAND, PRACTICE_SPOTS } from './practice-land.ts';
 import type { FinesseLevel } from '../render/env/continent/detail.ts';
@@ -72,7 +73,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     hold = placeJob(s) ?? placeLine(s) ?? placeGate(s) ?? placeYard(s) ?? placeFront(s) ?? placeHold(s);
     if (s.get('city') !== shown) { city = placeCity(s); shown = s.get('city'); }
     placeSet(s, spot(s));
-    placeVeins(s, scene, spot(s));
+    placeVeins(s, scene, spot(s)); placeGoods(s, scene, spot(s));
     const num = (k: string, d: number) => Number(s.get(k) ?? d), { x, z, yaw } = spot(s), d = num('d', 7.5), h = num('h', 3.3), pitch = (num('pitch', -9) * Math.PI) / 180, sheet = num('sheet', 0), cave = sheet > 0 ? underlandOf('continent', contHeight)?.caveAt(onSheet(x, sheet), z) : null, high = (px: number, pz: number): number => (cave ? caveFloor(cave.sheet, px, pz) : Math.max(contHeight(px, pz), giants.giantFloor(px, pz))), y = high(x, z), dx = Math.sin(yaw), dz = Math.cos(yaw);
     dayClock.fixed = num('t', 0.42);
     // The sky stays open in pictures unless one asks: how far it has closed, how hard it falls, how wet the ground is.
