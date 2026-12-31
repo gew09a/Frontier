@@ -1,50 +1,25 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontLine.test.ts (9 tests | 1 failed) 1444ms
-   ✓ whose ground a spot is (2)
-     ✓ gives every place its own ground, and all of a road to the two at its ends, where the land can be shut 33ms
-     ✓ meets where the land can be shut 0ms
-   ❯ the line (5)
-     ✓ runs behind the places next to the portal on the first morning, and beside its own ground only where that meets one no road leads to; nobody there is cut off 3ms
-     × is dug anew before the next places when one is taken, over an hour, and lies in ruins where nobody needs it any more 7ms
-     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 967ms
-     ✓ stays open for a camp of ours beyond it, as long as that stands and a while longer 15ms
-     ✓ is known to whoever else wants to put something there 1ms
-   ✓ the works (2)
-     ✓ has room for a party's fight in each, on ground one can stand on and in nobody's wall 221ms
-     ✓ is shut as long as it is whole: nobody walks through between the rocks 195ms
+ ❯ packages/server/test/frontCache.test.ts (2 tests | 1 failed) 15844ms
+   ❯ an ancient cache (2)
+     × has a way up in every land that has one, stone by stone, and no stone can be left out 4578ms
+     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 1844ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/frontLine.test.ts > the line > is dug anew before the next places when one is taken, over an hour, and lies in ruins where nobody needs it any more
-AssertionError: expected { held: 'shore.5', step: 4, …(1) } to be null
+ FAIL  packages/server/test/frontCache.test.ts > an ancient cache > has a way up in every land that has one, stone by stone, and no stone can be left out
+AssertionError: w_cache_teeth front_drum 328.0,-384.0 r0.8 top 0.5 | front_drum 327.8,-388.0 r1.7 top 2.3 | front_drum 322.1,-391.1 r3.0 top 3.9 | front_drum 314.6,-386.5 r3.8 top 5.0 | front_drum 315.0,-375.0 r5.4 top 7.2: expected -Infinity to be close to 12.94796085357666, received difference is Infinity, but expected 0.5
+ ❯ packages/server/test/frontCache.test.ts:26:183
 
-- Expected:
-null
-
-+ Received:
-{
-  "held": "shore.5",
-  "look": "ruin",
-  "step": 4,
-}
-
- ❯ packages/server/test/frontLine.test.ts:33:76
-     31|     const s = first(), taken = some(s), held = s.fronts[taken.border]!…
-     32|     // Whoever goes round and has the far one first puts up something …
-     33|     expect(viewAt(tendLine(plan, ours(held), s, 1000, none), taken, 10…
-       |                                                                            ^
-     34|     expect(t.fronts[taken.border]).toBeUndefined(); expect(viewAt(t, t…
-     35|     const fresh = Object.entries(t.fronts).find(([id]) => !s.fronts[id…
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 
  Test Files  1 failed (1)
-      Tests  1 failed | 8 passed (9)
-   Start at  13:59:11
-   Duration  8.03s (transform 62%, import 19%, tests 18%)
+      Tests  1 failed | 1 passed (2)
+   Start at  13:59:07
+   Duration  16.07s (tests 99%, transform 1%)
 
 
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontLine.test.ts,title=packages/server/test/frontLine.test.ts > the line > is dug anew before the next places when one is taken%2C over an hour%2C and lies in ruins where nobody needs it any more,line=33,column=76::AssertionError: expected { held: 'shore.5', step: 4, …(1) } to be null%0A%0A- Expected:%0Anull%0A%0A+ Received:%0A{%0A  "held": "shore.5",%0A  "look": "ruin",%0A  "step": 4,%0A}%0A%0A ❯ packages/server/test/frontLine.test.ts:33:76%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontCache.test.ts,title=packages/server/test/frontCache.test.ts > an ancient cache > has a way up in every land that has one%2C stone by stone%2C and no stone can be left out,line=26,column=183::AssertionError: w_cache_teeth front_drum 328.0,-384.0 r0.8 top 0.5 | front_drum 327.8,-388.0 r1.7 top 2.3 | front_drum 322.1,-391.1 r3.0 top 3.9 | front_drum 314.6,-386.5 r3.8 top 5.0 | front_drum 315.0,-375.0 r5.4 top 7.2: expected -Infinity to be close to 12.94796085357666, received difference is Infinity, but expected 0.5%0A ❯ packages/server/test/frontCache.test.ts:26:183%0A%0A
