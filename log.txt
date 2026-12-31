@@ -1,38 +1,17 @@
+/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/ours/rules.ts:85
+      if ([...want].some((k) => { const q = planOfWall(net, k); return q && near(p, q) && (line[k]!.built < OURS.stands || line[k]!.ruin !== undefined); })) continue;
+                                                                                                    ^
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+TypeError: Cannot read properties of undefined (reading 'built')
+    at <anonymous> (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/ours/rules.ts:85:101)
+    at Array.some (<anonymous>)
+    at tendLine (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/ours/rules.ts:85:21)
+    at tendOutposts (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/step.ts:45:3)
+    at tendFront (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/war.ts:43:100)
+    at advance (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/rules.ts:49:5)
+    at <anonymous> (/home/runner/work/Frontier/Frontier/scripts/frontline/front-pace.ts:94:45)
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
 
- ✓ packages/server/test/frontOutposts.test.ts (32 tests) 156950ms
-   ✓ where the outposts lie (3)
-     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 4293ms
-     ✓ joins each of them to its neighbours by ways one can walk, and leaves nobody alone 407ms
-     ✓ is the same every time, and another one on another land 4595ms
-   ✓ what an outpost blocks (1)
-     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 2201ms
-   ✓ the first morning (2)
-     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 1550ms
-   ✓ taking an outpost (5)
-     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 1032ms
-     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 2176ms
-   ✓ the front (12)
-     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 10926ms
-     ✓ builds nothing without timber 429ms
-     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 6546ms
-     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1896ms
-     ✓ goes back where theirs would only wait to be cut off: they take the camp down and are gone 411ms
-     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 2364ms
-     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 1504ms
-     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 1035ms
-     ✓ never comes back to the portal 9605ms
-     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 29601ms
-   ✓ the ring as it gets longer (2)
-     ✓ is held man by man while it is short, and then by strong points on the best ground, with barricades and patrols between them 8648ms
-     ✓ closes where we have broken in: within minutes there are men behind the gap, on better ground if there is any 320ms
-   ✓ how long it takes (4)
-     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 62469ms
-     ✓ starves a town only while the ground round it is ours, and feeds it again when it is not 4487ms
-
- Test Files  1 passed (1)
-      Tests  32 passed (32)
-   Start at  14:09:56
-   Duration  163.59s (tests 96%, transform 3%, import 1%)
-
+Node.js v22.23.5
