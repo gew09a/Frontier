@@ -1,10 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-guide.test.ts (2 tests) 6ms
+ ✓ packages/shared/test/frontTales.test.ts (3 tests) 56ms
 
  Test Files  1 passed (1)
-      Tests  2 passed (2)
-   Start at  19:30:13
-   Duration  215ms (transform 69%, import 17%, tests 8%, worker 5%)
+      Tests  3 passed (3)
+   Start at  19:30:15
+   Duration  1.78s (transform 84%, import 13%, tests 3%)
 
