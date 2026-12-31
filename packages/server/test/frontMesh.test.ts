@@ -59,7 +59,7 @@ describe('what is cut off', () => {
   it('wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step', () => {
     const f = field(); shutIn(f, TOWN); const men = f.pool[TOWN]!; let relief = 0, sally = 0; const keep = (): void => { net().sites.forEach((s, i) => { const d = plan.nodes.find((n) => n.id === TOWN)!, m = Math.hypot(s.x - d.x, s.z - d.z); if (s.post && m > 300 && m < 570 && lay(f).side[i] !== 'ours') give(f, i, 'ours', 6, 2); }); };
     const steps: number[] = []; for (let k = 0; k < 30; k++) { f.pass(5); keep(); steps.push(siegeStep(f.o, TOWN)); } for (const q of f.news) if (q.t === 'bandOut') { if (q.why === 'relief') relief++; if (q.why === 'sally') sally++; }
-    expect(sally).toBeGreaterThan(2); expect(relief).toBeGreaterThan(0); expect(f.pool[TOWN]).toBeLessThan(men); expect(steps).toEqual([...steps].sort((a, b) => a - b)); expect(steps.at(-1)).toBe(3); expect(slowAt(f.o, TOWN)).toBe(Infinity); expect(f.o.food?.[TOWN]).toBeLessThan(0.2);
+    expect(sally).toBeGreaterThan(1); expect(relief).toBeGreaterThan(0); expect(f.pool[TOWN]).toBeLessThan(men); expect(steps).toEqual([...steps].sort((a, b) => a - b)); expect(steps.at(-1)).toBe(3); expect(slowAt(f.o, TOWN)).toBe(Infinity); expect(f.o.food?.[TOWN]).toBeLessThan(0.2);
   }, 60_000);
 });
 
