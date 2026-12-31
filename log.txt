@@ -1,18 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMesh.test.ts (14 tests) 20750ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 1897ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 9707ms
-   ✓ what is cut off (4)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 465ms
-     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 4193ms
-   ✓ what they do against us (2)
-     ✓ leaves us alone with nobody on but for a few 3699ms
+ ✓ packages/server/test/frontRunner.test.ts (5 tests) 21572ms
+   ✓ somebody runs for help (2)
+     ✓ whoever goes after him at once has him, and no alarm is raised 7937ms
+     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 2282ms
+   ✓ the answer (2)
+     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 10437ms
+     ✓ off with the switch, and everybody is where he was 650ms
 
  Test Files  1 passed (1)
-      Tests  14 passed (14)
-   Start at  18:37:59
-   Duration  24.81s (tests 84%, transform 13%, import 3%)
+      Tests  5 passed (5)
+   Start at  18:37:50
+   Duration  31.29s (tests 69%, transform 25%, import 6%)
 
