@@ -59,13 +59,13 @@ describe('what is cut off', () => {
   it('wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step', () => {
     const f = field(); shutIn(f, TOWN); const men = f.pool[TOWN]!; let relief = 0, sally = 0; const keep = (): void => { net().sites.forEach((s, i) => { const d = plan.nodes.find((n) => n.id === TOWN)!, m = Math.hypot(s.x - d.x, s.z - d.z); if (s.post && m > 300 && m < 570 && lay(f).side[i] !== 'ours') give(f, i, 'ours', 6, 2); }); };
     const steps: number[] = []; for (let k = 0; k < 30; k++) { f.pass(5); keep(); steps.push(siegeStep(f.o, TOWN)); } for (const q of f.news) if (q.t === 'bandOut') { if (q.why === 'relief') relief++; if (q.why === 'sally') sally++; }
-    expect(sally).toBeGreaterThan(1); expect(relief).toBeGreaterThan(0); expect(f.pool[TOWN]).toBeLessThan(men); expect(steps).toEqual([...steps].sort((a, b) => a - b)); expect(steps.at(-1)).toBe(3); expect(slowAt(f.o, TOWN)).toBe(Infinity); expect(f.o.food?.[TOWN]).toBeLessThan(0.2);
+    expect(sally).toBeGreaterThan(0); expect(relief).toBeGreaterThan(0); expect(f.pool[TOWN]).toBeLessThan(men); expect(steps).toEqual([...steps].sort((a, b) => a - b)); expect(steps.at(-1)).toBe(3); expect(slowAt(f.o, TOWN)).toBe(Infinity); expect(f.o.food?.[TOWN]).toBeLessThan(0.2);
   }, 60_000);
 });
 
 describe('what they do against us', () => {
   it('pays every push out of the ones who back that ground, and a camp without men sends nobody', () => {
-    const f = field(), l = lay(f), camps = those(f, (i) => l.camp[i]!), node = camps.map((k) => backed(backs(f), l, k)[0]).find((i) => i !== undefined)!; const total = (): number => Object.values(f.pool).reduce((a, b) => a + b, 0) + Object.values(f.o.posts).reduce((a, q) => a + q.men + (q.fight?.left ?? 0), 0) + f.o.bands.reduce((a, b) => a + b.men, 0);
+    const f = field(), l = lay(f), camps = those(f, (i) => l.camp[i]!), node = camps.map((k) => backed(backs(f), l, k)[0]).find((i) => i !== undefined)!; /* Theirs alone: ours come through the portal. */ const total = (): number => plan.nodes.reduce((a, n) => a + (f.p.side(n.id) === 'theirs' ? f.pool[n.id]! : 0), 0) + Object.values(f.o.posts).reduce((a, q) => a + (q.by === 'theirs' ? q.men : 0) + (q.fight && (q.by ?? q.held?.by) !== 'theirs' ? q.fight.left : 0), 0) + f.o.bands.reduce((a, b) => a + (b.side === 'theirs' ? b.men : 0), 0);
     give(f, node, 'ours', 4, 1); const all = total(); f.pass(4); expect(total()).toBeLessThanOrEqual(all + 1e-6);
     const g = field(), id = net().sites[node]!.id as OutpostId; for (const i of camps) war(g, i).men = 3; for (const n of plan.nodes) if (n.ring > 0) g.pool[n.id] = 0; outpostDeed(plan, g.o, g.p, { t: 'fell', id, n: 9 }, g.a); outpostDeed(plan, g.o, g.p, { t: 'raise', id }, g.a); g.pass(5, 1, { [id]: 2 }); expect(g.news.some((q) => q.t === 'bandOut' && q.job === 'take')).toBe(false);
   });

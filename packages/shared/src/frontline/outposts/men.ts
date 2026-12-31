@@ -39,7 +39,7 @@ export const surplus = (s: Round, i: number): number => { const w = warAt(s.net,
 const fromPortal = (s: Round, side: Side, i: number): boolean => side === 'ours' && s.net.sites[i]!.id === homeOf(s.plan).id && s.o.reserve !== undefined;
 export function setOut(s: Round, side: Side, job: Band['job'], from: number, next: Readonly<Record<number, number>>, to: number, men: number, load = 0): Band {
   const via: SiteId[] = []; for (let i = from; i !== to; ) { i = next[i]!; via.push(s.net.sites[i]!.id); }
-  const w = warAt(s.net, s.o, from), home = s.net.sites[from]!.id; if (w) { w.men -= men; w.stuff = Math.max(0, w.stuff - load); } else { if (fromPortal(s, side, from)) s.o.reserve = Math.max(0, s.o.reserve! - men); else s.p.move(home as NodeId, -men); s.o.stock[home as NodeId] = Math.max(0, (s.o.stock[home as NodeId] ?? 0) - load); }
+  const w = warAt(s.net, s.o, from), home = s.net.sites[from]!.id; if (w) { w.men -= men; w.stuff = Math.max(0, w.stuff - load); } else { /* With nobody waiting there any more whoever keeps the camp goes with a wagon. */ if (fromPortal(s, side, from) && s.o.reserve! >= men) s.o.reserve! -= men; else s.p.move(home as NodeId, -men); s.o.stock[home as NodeId] = Math.max(0, (s.o.stock[home as NodeId] ?? 0) - load); }
   const b: Band = { id: s.o.ids++, side, job, men, came: men, load, home, from: home, via, at: 0 }; s.o.bands.push(b); return b;
 }
 export const metres = (s: Round): ((k: number) => number) => { const all = metresAll(s.plan); return (k) => all[k]!; };
@@ -55,9 +55,11 @@ export function sourceFor(s: Round, side: Side, to: number, least: number, o: { 
   }
   return null;
 }
+/** Ours take no ground by themselves: the line moves behind the players, and with nobody on it stays where it is. */
+export const following = (o: OutpostsWar): boolean => (o.crowd ?? 0) >= 0.5;
 /** Left by the others, or never anybody's, beside ground of this side: some go there when it has been empty for a while. Theirs do not go back into a corner they have just left. */
 export function openTo(s: Round, i: number, w: OutpostWar, side: Side): boolean {
-  const { net, l, o } = s; if (l.side[i] !== null || (side === 'ours' && !l.reach[i]) || w.held || s.now - w.at < TAKE.empty || o.bands.some((b) => b.via.at(-1) === net.sites[i]!.id)) return false;
+  const { net, l, o } = s; if ((side === 'ours' && !following(o)) || l.side[i] !== null || (side === 'ours' && !l.reach[i]) || w.held || s.now - w.at < TAKE.empty || o.bands.some((b) => b.via.at(-1) === net.sites[i]!.id)) return false;
   const own = net.near[i]!.filter((j) => l.side[j] === side && l.fed[j]).length; return own >= (side === 'ours' ? 1 : 2);
 }
 /** So many for whom there is nobody, and it is looked at again the next time. */

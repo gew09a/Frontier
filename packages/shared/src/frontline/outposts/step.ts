@@ -4,7 +4,7 @@ import { landOf, type FrontPlan, type NodeId } from '../types.ts';
 import { layOf, wantOf, yields, type Lay } from './front.ts';
 import { grow, leaves, stir } from './grow.ts';
 import { hold, OTHER, tendHeld } from './held.ts';
-import { blows, etaMs, haul, look, walk, type Round } from './men.ts';
+import { blows, etaMs, following, haul, look, walk, type Round } from './men.ts';
 import { forget, tendCut, tendDry, tendShut } from './mesh/cut.ts';
 import { tendEmpire } from './mesh/empire.ts';
 import { pushTheirs } from './mesh/push.ts';
@@ -116,7 +116,7 @@ function tend(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: OutpostW
   if (w.by === 'theirs') { delete w.cut; delete w.gives; }
   // Ours, cut off: nobody can bring them anything any more.
   if (w.by === 'ours' && !l.fed[i] && !s.low) { const n = Math.floor(now / STARVES) - Math.floor((now - dt) / STARVES); if (n > 0 && w.men > 0) w.men = Math.max(0, w.men - n); if (w.men < 0.5 && here === 0) change(s, a, id, w, null, 'starved', 0); return; }
-  const next = w.by === null && now - w.at >= TAKE.swept ? net.near[i]!.map((j) => l.side[j]) : []; if (next.length > 0) { if (!next.includes('theirs') && next.includes('ours')) change(s, a, id, w, 'ours', 'swept', 0); else if (!next.includes('ours') && net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j])) change(s, a, id, w, 'theirs', 'swept', 0); }
+  const next = w.by === null && now - w.at >= TAKE.swept ? net.near[i]!.map((j) => l.side[j]) : []; if (next.length > 0) { if (!next.includes('theirs') && next.includes('ours') && following(s.o)) change(s, a, id, w, 'ours', 'swept', 0); else if (!next.includes('ours') && net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j])) change(s, a, id, w, 'theirs', 'swept', 0); }
 }
 
 /** Nobody sits out there for ever: one after the other goes home, and somebody has to walk there in his stead. The further it is from a place of ours, the more of them are on their way at any time. */

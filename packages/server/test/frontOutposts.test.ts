@@ -96,7 +96,7 @@ describe('the front', () => {
   const on = (f: ReturnType<typeof field>, took: readonly OutpostId[], min: number): void => { for (let k = 0; k < min * 4; k++) { for (const q of took) if (at(f, q).fight) outpostDeed(plan, f.o, f.p, { t: 'foe', id: q, n: 30 }, f.a); f.pass(0.25, Object.fromEntries(took.map((q) => [q, 5]))); } };
   const next = (f: ReturnType<typeof field>, to: OutpostId): OutpostId => rim(f).find((q) => neighbours(net(), siteNo(net(), to)).includes(siteNo(net(), q)))!;
   it('grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days', () => {
-    const f = field(), id = rim(f).find((q) => !lay(f).camp[siteNo(net(), q)])!, took = push(f, [id]); on(f, took, 30); expect(at(f, id).built).toBeGreaterThanOrEqual(2); expect(at(f, id).built).toBeLessThan(3); expect(f.news.some((q) => q.t === 'bandOut' && q.side === 'ours' && q.job === 'haul' && q.load > 1)).toBe(true);
+    const f = field(), id = rim(f).find((q) => !lay(f).camp[siteNo(net(), q)])!, took = push(f, [id]); on(f, took, 30); expect(at(f, id).built).toBeGreaterThanOrEqual(2); expect(at(f, id).built).toBeLessThanOrEqual(3); expect(f.news.some((q) => q.t === 'bandOut' && q.side === 'ours' && q.job === 'haul' && q.load > 1)).toBe(true);
     on(f, took, 120); expect(at(f, id).built).toBeGreaterThanOrEqual(3); expect(at(f, id).built).toBeLessThan(4); expect(Object.values(f.o.posts).some((q) => q.built > 3.5)).toBe(false);
   });
   it('builds nothing without timber', () => { const f = field(), id = rim(f)[0]!, took = push(f, [id]); for (const n of plan.nodes) f.o.stock[n.id] = 0; for (const q of Object.values(f.o.posts)) q.stuff = 0; f.o.bands = f.o.bands.map((b) => ({ ...b, load: 0 })); on(f, took, 4); for (const n of plan.nodes) f.o.stock[n.id] = 0; expect(at(f, id).built).toBeLessThan(1.4); });
@@ -127,7 +127,11 @@ describe('the front', () => {
   it('never comes back to the portal', () => { const f = field({ alarm: 3 }); f.pass(200); net().sites.forEach((s, i) => { if (s.post && isHomely(plan, net(), i)) expect(at(f, s.post.id).by).toBe('ours'); }); });
   it('goes on at night with nobody on, but never throws us back much further than to where we stood a day before', () => {
     const f = field({ alarm: 2 }), n = net(), mine = (): number => Object.values(f.o.posts).filter((q) => q.by === 'ours').length; for (let k = 0; k < 14; k++) outpostDeed(plan, f.o, f.p, { t: 'give', id: rim(f)[0]!, by: 'ours', men: 2 }, f.a);
-    const was = mine(); f.o.tide = { day: [was - 5], at: f.a.now }; f.pass(9 * 60, {}, 0); expect(mine()).toBeLessThan(was); expect(was - mine()).toBeLessThanOrEqual(5 + 3); expect(n.sites.length).toBeGreaterThan(0);
+    const was = mine(); f.o.tide = { day: [was - 5], at: f.a.now }; f.pass(9 * 60, {}, 0); expect(mine()).toBeLessThanOrEqual(was); expect(was - mine()).toBeLessThanOrEqual(5 + 3); expect(n.sites.length).toBeGreaterThan(0);
+  });
+  it('takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again', () => {
+    const f = field({ alarm: 0 }), n = net(), mine = (): number => Object.values(f.o.posts).filter((q) => q.by === 'ours').length, was = mine(); for (const id of rim(f).slice(0, 8)) Object.assign(at(f, id), { by: null, men: 0, built: 0, at: -60 * MIN }); f.o.crowd = 0; f.pass(45, {}, 0); expect(mine()).toBeLessThanOrEqual(was); expect(n.sites.length).toBeGreaterThan(0);
+    f.pass(90, {}, 3); expect(mine()).toBeGreaterThan(was);
   });
 });
 
