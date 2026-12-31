@@ -311,8 +311,8 @@ def make(Z):
     side = cv2.distanceTransform((mine < 0.5).astype(np.uint8), cv2.DIST_L2, 5) * CELL
     k = smooth(STRIP[1], STRIP[0], side) * c['there']
     h = (h + (c['h'] - h) * k).astype(np.float32)
-    # Where the coast's road ends the pass goes on, and does not first climb what the coast has there.
-    ex, ez = Z.PASSES[0][1][:2]; on = np.maximum(smooth(STRIP[0], STRIP[0] + 45, side), smooth(60, 110, np.hypot(xs - ex, zs - ez)) * smooth(5, 45, side))
+    # Right behind the gate the coast has a wall of rock with a slot for its road: from twenty metres on the pass is open, on this side of the gate nothing changes.
+    ex, ez = Z.PASSES[0][1][:2]; on = np.maximum(smooth(STRIP[0], STRIP[0] + 45, side), smooth(18, 55, np.hypot(xs - ex, zs - ez)) * smooth(-1, 12, (xs - ex) * (Z.PASSES[0][2][0] - ex) / 50 + (zs - ez) * (Z.PASSES[0][2][1] - ez) / 50))
     h = (h + (passes(h.copy(), Z) - h) * on).astype(np.float32)
     lines = ways(h, Z, rivers, wet, np.zeros(h.shape, bool))
     m = dict(h=h, inland=inland, wall=wall, in_=in_, wet=wet, lake=lake, lakes=lakes, rivers=rivers, roads=lines, coast=c, side=side, there=c['there'])
