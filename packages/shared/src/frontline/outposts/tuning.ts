@@ -78,16 +78,16 @@ export const PACE = {
   answer: {
     share: [0, 0.08, 0.2, 0.4, 0.65, 0.9],
     /** So many times as many men at each of their posts at the front. */ men: [1, 1.1, 1.3, 1.6, 1.9, 2.2],
-    /** So many times as many come for one of ours. */ come: [1, 1.1, 1.35, 1.7, 2.1, 2.5],
-    /** So many times as often (`PRESS.rest` is once). */ often: [1, 1.2, 1.6, 2.2, 2.8, 3.2],
+    /** So many times as many come for one of ours. */ come: [1, 1.05, 1.2, 1.4, 1.6, 1.8],
+    /** So many times as often (`PRESS.rest` is once). */ often: [1, 1.1, 1.25, 1.5, 1.8, 2],
     /** How well led and armed they are at least, whole numbers: 0 levies, 1 soldiers, 2 veterans, 3 the army. */ tier: [0, 0, 1, 1.6, 2.2, 3],
-    /** Men who come from further inland, in an hour, to the places that have too few. */ fresh: [0, 8, 20, 40, 60, 80],
+    /** Men who come from further inland, in an hour, to the places that have too few. */ fresh: [0, 5, 12, 25, 40, 50],
     /** How much of the crowd they notice (`crowd`). */ crowd: [0.3, 0.6, 0.8, 1, 1.1, 1.2],
   },
   /** With more of us on more of them come: once more as often and one more attack at once for every `per` of us, and `fresh` men more in an hour for each. A quiet server is left as it is. `ours`: one more party of our men on the road for so many. */
-  crowd: { per: 28, fresh: 6, ours: 8 },
+  crowd: { per: 40, fresh: 4, ours: 8 },
   /** In the ground of a town that is still theirs they come so many times as many, and so much sooner than elsewhere: whoever wants to keep that ground needs the town. */
-  walls: { come: 1.6, pull: 4 },
+  walls: { come: 1.3, pull: 4 },
   /**
    * A town of theirs lives on what comes in past the outposts round it. While `ring` of those in its ground are ours nothing does, and what it has in store lasts so many days, by kind of place
    * (times the weight of the zone); with the ring open again it is full after `fills` days. With full stores `full` times as many men stand in it as with none: one can storm it at any time, but
