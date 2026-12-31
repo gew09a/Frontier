@@ -1,26 +1,5 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/frontOutpostsWorld.test.ts (7 tests) 17197ms
-   ✓ the front, where somebody stands before it (7)
-     ✓ has taken the place of the line and of the checkpoints 5229ms
-     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 2774ms
-     ✓ comes back to them if nobody stays 1297ms
-     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 812ms
-     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 316ms
-     ✓ is told in small pieces while nothing happens 682ms
- ✓ packages/client/test/wear.test.ts (8 tests) 7844ms
-   ✓ the edge of a wood (1)
-     ✓ has something tall in it, knows how tall that is, and keeps it four metres off every way 680ms
-   ✓ the skirts of walls and houses (1)
-     ✓ are the same for everybody, keep off the roads, and never stand before a door 6840ms
- ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 5440ms
-   ✓ what stands at a node (7)
-     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1445ms
-     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 3863ms
-
- Test Files  3 passed (3)
-      Tests  22 passed (22)
-   Start at  15:55:27
-   Duration  32.69s (tests 94%, import 5%, transform 1%)
-
+first {"x":-189,"z":-876,"n":63,"draws":161,"tris":555846,"near":["Wren","Barnaby Kettle","Old Harbin","Dunstan Bell","Hollis Wray","Agnes Lidd","Dorcas Penn","Kit Farrow","Silas Sorrel","Petra Bell","Field Bench","Marten Eastman","Colm Pike","Ysa Yarrow"]}
+s0-gate7in {"x":74,"z":-532,"n":42,"draws":151,"tris":558377,"near":["Wren","Nele Nettle","Elspet Kettle","Elspet Cooper","Imke Barrow","Tilda Fuller","Colm Yarrow","Dunstan Thorne","Jessa Inkpen","Theda Hedges","Jessa Osier","Maud Marsh","Gerrit Grist","Anselm Joiner"]}
+no strong_o1112:20000
+drawn {"draws":151,"tris":558377,"bodies":[{"id":375,"kind":"object","def":"node","distance":39.12147747721186,"afar":false,"there":0,"dead":false,"pixels":48.99363729462598,"onScreen":false},{"id":374,"kind":"object","def":"node","distance":44.10260763265593,"afar":false,"there":0,"dead":false,"pixels":13.290751706466832,"onScreen":true},{"id":376,"kind":"npc","def":"folk_smith","distance":14.855386228570463,"afar":false,"there":1,"dead":false,"pixels":72.24304829171474,"onScreen":true},{"id":387,"kind":"npc","def":"ours.spear","distance":22.818891296467548,"afar":false,"there":1,"dead":false,"pixels":102.17385846952934,"onScreen":false},{"id":378,"kind":"npc","def":"ours.bow","distance":43.05449
+errors 0 []
