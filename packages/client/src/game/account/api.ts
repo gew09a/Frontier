@@ -2,7 +2,7 @@ import { apiPath } from '../worlds.ts';
 import { CLASS_IDS, type ClassId, type FeedbackRequest, type FrameReport, type ZoneId } from '@frontier/shared';
 
 /** HTTP side of the game: accounts and characters. Everything in the world itself goes over the socket. */
-export interface ServerInfo { ephemeral: boolean; dev: boolean; /** Where new characters begin. */ startZone: ZoneId; /** It wants to be told how smoothly we run; see debug/frameLog.ts. */ frames?: boolean; /** The worlds that can be reached through this server. */ worlds?: string[] }
+export interface ServerInfo { ephemeral: boolean; dev: boolean; /** Where new characters begin. */ startZone: ZoneId; /** It wants to be told how smoothly we run; see debug/frameLog.ts. */ frames?: boolean; /** The worlds that can be reached through this server. */ worlds?: string[]; /** The front that moves is on there. */ front?: boolean }
 export interface Account { id: string; username: string }
 export interface Character { id: string; name: string; classId: ClassId; level: number; zone: ZoneId; createdAt: string; lastPlayedAt: string | null; /** Slot → look. */ gear: Readonly<Record<string, string>> }
 export interface Roster { characters: Character[]; max: number }

@@ -1,5 +1,5 @@
 import type { IncomingMessage } from 'node:http';
-import type { ZoneId } from '@frontier/shared';
+import { FRONT_ON, type ZoneId } from '@frontier/shared';
 import { MAX_CHARACTERS, createCharacterSchema, deleteCharacterSchema, loginSchema, nameKey, registerSchema } from '@frontier/shared/validation';
 import type { Identity } from '../auth/accounts.ts';
 import { createLoginGuard } from '../auth/loginGuard.ts';
@@ -32,7 +32,7 @@ export interface ApiOptions extends FeedbackOptions {
 
 /** Accounts and characters over HTTP. What happens in the world itself goes over the socket. */
 export function addApiRoutes(router: Router, o: ApiOptions): void {
-  router.add('GET', '/api/config', ({ res }) => sendJson(res, 200, { ephemeral: o.persistence === null, dev: o.devCommands, startZone: o.startZone, ...(o.worlds.length > 1 ? { worlds: o.worlds } : {}), ...(o.frames ? { frames: true } : {}) }));
+  router.add('GET', '/api/config', ({ res }) => sendJson(res, 200, { ephemeral: o.persistence === null, dev: o.devCommands, startZone: o.startZone, ...(o.worlds.length > 1 ? { worlds: o.worlds } : {}), ...(o.frames ? { frames: true } : {}), ...(FRONT_ON ? { front: true } : {}) }));
 
   const limits = {
     register: createRateLimiter({ perMinute: 2, burst: 10 }, o.rateLimitScale),

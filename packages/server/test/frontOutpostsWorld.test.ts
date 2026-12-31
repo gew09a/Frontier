@@ -1,0 +1,60 @@
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import type { EnemyEntity, NpcEntity, PlayerEntity } from '../src/sim/entities.ts';
+import type { World } from '../src/sim/world.ts';
+import type { Zone } from '../src/sim/zone.ts';
+import type { OutpostDef, OutpostId, OutpostServerMsg } from '@frontier/shared/frontline';
+
+/** The front that moves as somebody sees it who stands there. World and front have to be named before the first module of the game is loaded. No outpost is known by its name here: on another land they lie elsewhere. */
+vi.hoisted(() => { process.env.WORLD = 'frontline'; process.env.FRONT = '1'; });
+const load = async () => ({ s: await import('@frontier/shared'), f: await import('@frontier/shared/frontline'), land: await import('../src/world/land.ts'), world: await import('../src/sim/world.ts'), tele: await import('../src/sim/teleport.ts'), state: await import('../src/world/frontline/war/state.ts'), death: await import('../src/sim/combat/death.ts'), run: await import('../src/world/frontline/war/run.ts'), o: await import('../src/world/frontline/outposts/state.ts'), wreck: await import('../src/world/frontline/war/wreck.ts') });
+let m: Awaited<ReturnType<typeof load>>;
+beforeAll(async () => { m = await load(); m.land.installRealLand(); }, 120_000);
+
+function game() {
+  const world: World = m.world.createWorld([m.s.CONTINENT], 3, 0, { start: 'continent' }), zone: Zone = world.startZone, p: PlayerEntity = m.world.spawnPlayer(zone, 'Orla', 'warrior'); p.god = true; let now = 0;
+  const f = m.state.warIn(zone)!, o = m.o.frontIn(zone)!, said: OutpostServerMsg[] = [], notices: string[] = [];
+  return {
+    zone, p, f, o, said, notices,
+    step(ms: number, each: () => void = () => {}) { for (let t = 0; t < ms; t += 50) { p.lastInputAt = now; each(); m.world.tickWorld(world, now += 50); for (const q of p.outbox.splice(0)) { if (q.t === 'outposts') said.push(q); if (q.t === 'notice') notices.push(q.text); } for (const q of zone.faults.splice(0)) throw new Error(q.what, { cause: q.err }); } },
+    to(x: number, z: number) { m.tele.teleportPlayer(zone, p, x, z); },
+    kill(e: EnemyEntity) { e.credit.add(p.id); m.death.die(zone, e, p.id); },
+    war: (id: OutpostId) => f.war.front!.posts[id]!,
+    theirs: (id: OutpostId): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state !== 'dead' && m.o.outpostSpawn(e.slot?.spawn)?.outpost === id),
+    ours: (id: OutpostId): NpcEntity[] => [...f.soldiers].filter(([, s]) => s.outpost === id).map(([k]) => zone.npcs.get(k)!),
+    /** The nearest one to the portal with a fire of theirs and three men. */
+    fire: (): OutpostDef => m.o.postNear(f, f.plan.portal.x, f.plan.portal.z, (id) => { const w = f.war.front!.posts[id]!; return w.by === 'theirs' && w.men >= 2 && w.built >= 1 && w.built < 2; })!,
+  };
+}
+
+describe('the front, where somebody stands before it', () => {
+  it('has taken the place of the line and of the checkpoints', () => {
+    const g = game(); expect(g.f.plan.pickets).toEqual([]); expect(g.f.war.line).toBeUndefined(); g.step(1500); expect(g.said[0]?.net?.posts.length).toBeGreaterThan(100); expect(g.said[0]?.full).toBe(true);
+    // The page has the same net and lays out the same yards out of it.
+    const post = g.fire(), own = m.f.yardOf(g.f.plan, post, 'theirs'), other = { ...g.f.plan }, net = m.f.takeNet(other, JSON.parse(JSON.stringify(g.said[0]!.net))), same = net.sites.find((q) => q.id === post.id)!.post!; expect(same).toEqual(post); expect(m.f.yardOf(other, same, 'theirs')).toEqual(own);
+  }, 120_000);
+  it('is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours', () => {
+    const g = game(), d = g.fire(); g.to(d.x + 40, d.z + 20); g.step(4000);
+    expect(g.theirs(d.id).length).toBe(Math.ceil(g.war(d.id).men)); expect(g.theirs(d.id).length).toBeLessThanOrEqual(3);
+    for (const e of g.theirs(d.id)) g.kill(e); g.step(2000); expect(g.war(d.id).men).toBe(0); expect(g.war(d.id).by).toBe('theirs');
+    const y = m.f.yardOf(g.f.plan, d, 'theirs'); g.to(y.fire.x + 3, y.fire.z + 3); g.step(30_000); expect(g.o.raise.get(d.id)).toBeGreaterThan(0.3); g.step(34_000);
+    expect(g.war(d.id).held).toMatchObject({ by: 'ours', was: 'theirs' }); expect(g.notices.join(' ')).toContain('Hold it until our soldiers arrive');
+    // They set out from the nearest of ours, and are seen on the road.
+    g.step(5000); const band = g.f.war.front!.bands.find((b) => b.job === 'join' && b.via.at(-1) === d.id)!; expect(band).toBeDefined(); expect(g.said.some((q) => q.bands?.some((b) => b.id === band.id && (b.way?.length ?? 0) > 3))).toBe(true);
+    let onFoot = 0, least = Infinity; for (let i = 0; i < 260 && g.war(d.id).held; i++) { g.step(4000, () => { for (const e of [...g.zone.enemies.values()]) if (e.state !== 'dead' && g.f.foes.get(e.id)?.t === 'outpost') g.kill(e); }); const men = [...g.f.soldiers].filter(([, s]) => s.band === band.id); onFoot = Math.max(onFoot, men.length); for (const [k] of men) { const e = g.zone.npcs.get(k)!; least = Math.min(least, Math.hypot(e.move.x - d.x, e.move.z - d.z)); } }
+    expect(g.war(d.id).held).toBeUndefined(); expect(g.war(d.id).by).toBe('ours'); expect(onFoot).toBeGreaterThan(0); expect(least).toBeLessThan(30); g.step(6000); expect(g.ours(d.id).length).toBeGreaterThan(0);
+  }, 240_000);
+  it('comes back to them if nobody stays', () => {
+    const g = game(), d = g.fire(); g.to(d.x + 40, d.z); g.step(3000); for (const e of g.theirs(d.id)) g.kill(e); g.to(d.x + 3, d.z + 3); g.step(66_000); expect(g.war(d.id).held?.by).toBe('ours');
+    g.to(d.x + 900, d.z); g.step(40_000); expect(g.war(d.id)).toMatchObject({ by: 'theirs' }); expect(g.war(d.id).held).toBeUndefined();
+  }, 120_000);
+  it('sends wagons one can stop, and what was on them is there for whoever has stopped them', () => {
+    const g = game(), front = g.f.war.front!; let id = 0;
+    // There has been fighting: they build, and what they build with has to come from somewhere.
+    for (const w of Object.values(front.posts)) if (w.by === 'theirs' && w.men > 0) w.heat = 3;
+    g.f.fast = 20; for (let i = 0; i < 120 && !id; i++) { g.step(5000); id = g.f.war.front!.bands.find((b) => b.side === 'theirs' && b.job === 'haul' && b.load >= 1)?.id ?? 0; } expect(front).toBeDefined(); expect(id, 'a wagon of theirs').toBeGreaterThan(0); g.f.fast = 1;
+    const at = (): { x: number; z: number } => m.f.whereBand(g.f.plan, g.f.war.front!.bands.find((b) => b.id === id)!), p = at(); g.to(p.x + 45, p.z + 45); g.step(4000); const c = g.o.columns.get(id)!; expect(c).toBeDefined(); expect(c.cart).not.toBeNull(); expect(c.men.size).toBeGreaterThan(0);
+    const was = { ...g.zone.npcs.get(c.cart!)!.move }; g.step(5000); const now = g.zone.npcs.get(c.cart!)!.move; expect(Math.hypot(now.x - was.x, now.z - was.z)).toBeGreaterThan(4);
+    for (const k of c.men.keys()) g.kill(g.zone.enemies.get(k)!); g.step(1500); expect(g.f.war.front!.bands.some((b) => b.id === id)).toBe(false); const wreck = [...g.f.wrecks.keys()].map((k) => g.zone.npcs.get(k)!)[0]!; expect(wreck.name).toBe('Vhar Wagon');
+  }, 240_000);
+  it('is told in small pieces while nothing happens', () => { const g = game(), d = g.fire(); g.to(d.x + 40, d.z); g.step(8000); const n = g.said.length; g.step(30_000); const size = g.said.slice(n).reduce((s, q) => s + JSON.stringify(q).length, 0); expect(size / 30).toBeLessThan(900); }, 120_000);
+});

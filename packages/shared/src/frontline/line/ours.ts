@@ -1,3 +1,4 @@
+import { FRONT_ON } from '../outposts/switch.ts';
 import { atan2, cos, hypot, sin } from '../../exact.ts';
 import { contRoadDistance, contSites, contSlope } from '../../continent/index.ts';
 import type { Structure, StructureKind } from '../../frontier/layout.ts';
@@ -19,6 +20,8 @@ export interface OurWorks { readonly structures: readonly Structure[]; readonly 
 
 /** All there are, as things stand. */
 export function oursAt(plan: FrontPlan, of: Phases): OurWork[] {
+  // Where the front moves (outposts/) nobody sits before a gate of theirs: there is none.
+  if (FRONT_ON) return [];
   const out = outside(plan, of), home = homeOf(plan).id, mine = (id: NodeId): boolean => id === home || holds(of(id)), list: OurWork[] = [];
   for (const b of bordersOf(plan)) {
     const a = mine(b.a), z = mine(b.b); if (a === z) continue; const own = a ? b.a : b.b;

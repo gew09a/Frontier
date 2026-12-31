@@ -10,6 +10,7 @@ import { spotOfPerson, strangers } from '../map/crowd.ts';
 import { createLiveSheet, type LiveSheet } from '../map/land/sheet.ts';
 import { mapPaper } from '../map/paper.ts';
 import { frontNear, runsNow } from '../frontline/behind.ts';
+import { dotsNear } from '../frontline/post.ts';
 import { frontHouses, holderAt } from '../atlas/onRound.ts';
 import { HALL_K, hallSheet } from '../map/hallPaper.ts';
 import { hallPages, pageWith } from '../map/widePaper.ts';
@@ -134,6 +135,8 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
       if (d >= DOTS - 6 || !craftStore.grown(n.id)) continue;
       const at = s.to(n.x, n.z), dot = dots[d++]!; dot.look(`mini__dot is-stuff is-${n.material.family}`); dot.at(at.x * K, at.y * K); dot.shown(true);
     }
+    // The front near me: camps in the colour of whoever has them, and who is on the road between them.
+    if (zone === 'continent') for (const q of dotsNear(me.x, me.z, HALF / K + 6, performance.now())) { if (d >= DOTS) break; const at = s.to(q.x, q.z), dot = dots[d++]!; dot.look(`mini__dot is-post is-${q.look}`); dot.at(at.x * K, at.y * K); dot.shown(true); }
     // My party: the same mark as on the big map. Whoever is further away than this map reaches is a dot at its rim that points to him, and whoever is behind a door of this land stands at the door.
     let n = 0;
     const put = (k: ReturnType<typeof mark>, m: { classId: string; dead: boolean }, spot: { x: number; z: number; exact: boolean }, cls: string): void => {

@@ -48,5 +48,6 @@ export * from './incidents/index.ts';
 export * from './master/index.ts';
 export * from './halls/index.ts';
 export * from './line/index.ts';
+export * from './outposts/index.ts';
 export * from './jobs/index.ts';
 export * from './deep/index.ts';

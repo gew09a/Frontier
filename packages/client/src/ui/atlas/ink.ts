@@ -22,11 +22,11 @@ export function smooth(run: Run, by = 5): Run {
  * Which side of each run lies before their line: asked a little to both sides of it, all the way along. `before` is the rule of the war (`outside`), not who holds a place:
  * on the first day what lies next to the portal is theirs and before the line all the same.
  */
-export function frontOf(runs: readonly Run[], before: (node: number) => boolean): Front {
+export function frontOf(runs: readonly Run[], before: (node: number) => boolean, /** Where the front moves it is asked of the spot itself. */ spot?: (x: number, z: number) => boolean | null): Front {
   const g = groundsFor(FRONT_PLAN), at = (x: number, z: number): number => { const c = Math.round((x - g.x0) / g.step), r = Math.round((z - g.z0) / g.step); return c < 0 || r < 0 || c >= g.n || r >= g.n ? -1 : g.owner[r * g.n + c]!; };
   return { runs: runs.map((run) => {
     const points = smooth(run); let left = 0;
-    for (let i = 1; i < points.length; i += 3) { const [ax, az] = points[i - 1]!, [bx, bz] = points[i]!, l = Math.hypot(bx - ax, bz - az) || 1, nx = ((bz - az) / l) * 40, nz = (-(bx - ax) / l) * 40, a = at(ax + nx, az + nz), b = at(ax - nx, az - nz); left += (a >= 0 && before(a) ? 1 : 0) - (b >= 0 && before(b) ? 1 : 0); }
+    for (let i = 1; i < points.length; i += 3) { const [ax, az] = points[i - 1]!, [bx, bz] = points[i]!, l = Math.hypot(bx - ax, bz - az) || 1, nx = ((bz - az) / l) * 40, nz = (-(bx - ax) / l) * 40, a = at(ax + nx, az + nz), b = at(ax - nx, az - nz); left += spot ? Number(spot(ax + nx, az + nz) === true) - Number(spot(ax - nx, az - nz) === true) : (a >= 0 && before(a) ? 1 : 0) - (b >= 0 && before(b) ? 1 : 0); }
     return { points, ours: left >= 0 ? 1 : -1 } as const;
   }) };
 }

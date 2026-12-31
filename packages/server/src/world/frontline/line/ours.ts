@@ -1,5 +1,5 @@
 import { CELL_M, OUT_OF_SIGHT_M } from '@frontier/shared';
-import { SOLDIER_BODIES, builtOf, holds, homeOf, idsOf, nodeOf, onRound, ourWorks, oursAt, phasesOf, roundsOf, spotsOf, wornIn, type NodeId, type OurWork, type Round } from '@frontier/shared/frontline';
+import { SOLDIER_BODIES, builtOf, holds, homeOf, idsOf, nodeOf, onRound, ourWorks, oursAt, phasesOf, roundsOf, spotsOf, whose, wornIn, type NodeId, type OurWork, type Round } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
 import { createNpc, type NpcEntity } from '../../../sim/entities.ts';
 import { addLife, stir, type CellFigure } from '../../../sim/regions.ts';
@@ -73,7 +73,7 @@ function about(f: FrontWar, o: Ours): void {
     for (const r of roundsOf(plan, id)) {
       if (!comes(f, r)) continue; let p = o.parties.get(r.id); if (!p) o.parties.set(r.id, p = { r, at: luckOf(`${r.id} ours`) * r.length * 2, flesh: null, cart: null });
       if (!p.flesh) p.at += MPS[r.kind]!; const q = onRound(r, MPS[r.kind] === 0 ? 0 : p.at, spot), far = nearestTo(zone, q.x, q.z);
-      if (p.flesh && far > VANISH_M) put(f, p); else if (!p.flesh && far < APPEAR_M && (zone.land?.warm(q.x, q.z, 14, 1) ?? 0) === 0) appear(f, p);
+      if (p.flesh && far > VANISH_M) put(f, p); else if (!p.flesh && far < APPEAR_M && !(f.war.front && whose(plan, f.war, q.x, q.z) === 'theirs') && (zone.land?.warm(q.x, q.z, 14, 1) ?? 0) === 0) appear(f, p);
     }
   }
 }
