@@ -1,79 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontPlaces.test.ts (8 tests | 2 failed) 3686ms
-   ❯ a place of theirs (4)
-     ✓ is of a kind, and the lands have every kind there is 2ms
-     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1635ms
-     × lets a wagon through on every way in every state 535ms
-     ✓ shows more of itself with every step, and the children are gone after the first 4ms
-   ❯ how it wakes (3)
-     × sleeps until a camp has fallen, rings a bell, and is held only when soldiers have marched there 78ms
-     ✓ forgets again when nobody comes 372ms
-     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 1057ms
-   ✓ poles (1)
-     ✓ stop feet and no shots, however large they are drawn 1ms
+ ✓ packages/client/test/front-way.test.ts (3 tests) 12610ms
+   ✓ the way the arrow leads (3)
+     ✓ leads from the camp to everything a newcomer is sent for 5464ms
+     ✓ and from each heap to the next ones, from whichever side he comes 2324ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1164ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  14:29:13
+   Duration  12.73s (tests 100%)
 
- FAIL  packages/server/test/frontPlaces.test.ts > a place of theirs > lets a wagon through on every way in every state
-AssertionError: expected [ …(24) ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "Longbridge, ready 0: 0.68 m to barricade",
-+   "Longbridge, ready 1: 0.68 m to barricade",
-+   "Longbridge, ready 2: 0.68 m to barricade",
-+   "Longbridge, ready 3: 0.68 m to barricade",
-+   "Longbridge, contested: 0.68 m to barricade",
-+   "Longbridge, staging: 0.68 m to barricade",
-+   "Longbridge, theirs again: 0.68 m to barricade",
-+   "Vhar War Camp, ready 0: -0.00 m to vhar_loft",
-+   "Vhar War Camp, ready 1: -0.00 m to vhar_loft",
-+   "Vhar War Camp, ready 2: -0.00 m to vhar_loft",
-+   "Vhar War Camp, ready 3: -0.00 m to vhar_loft",
-+   "Vhar War Camp, contested: -0.00 m to vhar_loft",
-+   "Vhar War Camp, staging: -0.00 m to burnt_house",
-+   "Vhar War Camp, ours 1: -0.00 m to burnt_house",
-+   "Vhar War Camp, ours 2: -0.00 m to townhouse",
-+   "Vhar War Camp, ours 3: -0.00 m to townhouse",
-+   "Vhar War Camp, theirs again: -0.00 m to vhar_loft",
-+   "Southford, ready 0: 0.65 m to field_stakes",
-+   "Southford, ready 1: 0.65 m to field_stakes",
-+   "Southford, ready 2: 0.65 m to field_stakes",
-+   "Southford, ready 3: 0.65 m to field_stakes",
-+   "Southford, contested: 0.65 m to field_stakes",
-+   "Southford, staging: 0.65 m to field_stakes",
-+   "Southford, theirs again: 0.65 m to field_stakes",
-+ ]
-
- ❯ packages/server/test/frontPlaces.test.ts:41:19
-     39|       if (least < 1.2) tight.push(`${n.name}, ${name}: ${least.toFixed…
-     40|     }
-     41|     expect(tight).toEqual([]);
-       |                   ^
-     42|   }, 30_000);
-     43|   it('shows more of itself with every step, and the children are gone …
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
- FAIL  packages/server/test/frontPlaces.test.ts > how it wakes > sleeps until a camp has fallen, rings a bell, and is held only when soldiers have marched there
-AssertionError: expected 1 to be greater than or equal to 2
- ❯ packages/server/test/frontPlaces.test.ts:63:117
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
-
-
- Test Files  1 failed (1)
-      Tests  2 failed | 6 passed (8)
-   Start at  14:29:19
-   Duration  9.08s (transform 48%, tests 41%, import 11%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontPlaces.test.ts,title=packages/server/test/frontPlaces.test.ts > a place of theirs > lets a wagon through on every way in every state,line=41,column=19::AssertionError: expected [ …(24) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "Longbridge, ready 0: 0.68 m to barricade",%0A+   "Longbridge, ready 1: 0.68 m to barricade",%0A+   "Longbridge, ready 2: 0.68 m to barricade",%0A+   "Longbridge, ready 3: 0.68 m to barricade",%0A+   "Longbridge, contested: 0.68 m to barricade",%0A+   "Longbridge, staging: 0.68 m to barricade",%0A+   "Longbridge, theirs again: 0.68 m to barricade",%0A+   "Vhar War Camp, ready 0: -0.00 m to vhar_loft",%0A+   "Vhar War Camp, ready 1: -0.00 m to vhar_loft",%0A+   "Vhar War Camp, ready 2: -0.00 m to vhar_loft",%0A+   "Vhar War Camp, ready 3: -0.00 m to vhar_loft",%0A+   "Vhar War Camp, contested: -0.00 m to vhar_loft",%0A+   "Vhar War Camp, staging: -0.00 m to burnt_house",%0A+   "Vhar War Camp, ours 1: -0.00 m to burnt_house",%0A+   "Vhar War Camp, ours 2: -0.00 m to townhouse",%0A+   "Vhar War Camp, ours 3: -0.00 m to townhouse",%0A+   "Vhar War Camp, theirs again: -0.00 m to vhar_loft",%0A+   "Southford, ready 0: 0.65 m to field_stakes",%0A+   "Southford, ready 1: 0.65 m to field_stakes",%0A+   "Southford, ready 2: 0.65 m to field_stakes",%0A+   "Southford, ready 3: 0.65 m to field_stakes",%0A+   "Southford, contested: 0.65 m to field_stakes",%0A+   "Southford, staging: 0.65 m to field_stakes",%0A+   "Southford, theirs again: 0.65 m to field_stakes",%0A+ ]%0A%0A ❯ packages/server/test/frontPlaces.test.ts:41:19%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontPlaces.test.ts,title=packages/server/test/frontPlaces.test.ts > how it wakes > sleeps until a camp has fallen%2C rings a bell%2C and is held only when soldiers have marched there,line=63,column=117::AssertionError: expected 1 to be greater than or equal to 2%0A ❯ packages/server/test/frontPlaces.test.ts:63:117%0A%0A
