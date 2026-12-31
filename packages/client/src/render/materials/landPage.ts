@@ -46,7 +46,7 @@ export const LAND_HOLES = LAND ? `if ( vCard.w > ${from} && texture( uLandPaint,
 /** For the picture of a tree from afar (continent/impostor.ts). */
 export const LAND_PORTRAIT = LAND ? /* glsl */`if ( vTexN.w > ${from} ) { vec3 at = vec3( vTex.xy, floor( vTexN.w - ${LAND_LAYER.toFixed(1)} + 0.5 ) ); vec4 page = landAt( at ); if ( page.a < 0.5 ) discard; vec3 two = vTexN.xyz / 127.0; c = landDyed( page.rgb, at, vTex.z, c, two * two ); } else ` : '';
 
-/** Painted, and not on the card yet. */
+/** Painted, and not on the card yet. Not sharpened towards the horizon: nobody sees a difference on bark or leaves, and a wood of them cost a third more by it. */
 const waiting: LandPage[] = [], sent = new WeakMap<object, number>();
 export function landArrived(p: LandPage): void {
   if (landPages.uLandPaint.value.userData.land !== true) {
@@ -55,7 +55,7 @@ export function landArrived(p: LandPage): void {
       const t = p.packed ? new THREE.CompressedArrayTexture(sizes, wide, wide, p.of, k === 0 ? THREE.RGBA_S3TC_DXT1_Format : k === 1 ? THREE.RGBA_S3TC_DXT5_Format : (THREE.RED_GREEN_RGTC2_Format as THREE.CompressedPixelFormat)) : new THREE.DataArrayTexture(null, wide, wide, p.of);
       if (!p.packed) { t.format = k === 2 ? THREE.RGFormat : THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.mipmaps = sizes; }
       if (k === 0) t.colorSpace = THREE.SRGBColorSpace;
-      t.source.dataReady = false; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = false; t.anisotropy = 4; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.userData = { land: true }; t.needsUpdate = true;
+      t.source.dataReady = false; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.userData = { land: true }; t.needsUpdate = true;
       return t;
     };
     landPages.uLandPaint.value = room(p.wide, 0); landPages.uLandDye.value = room(p.wide / 2, 1); landPages.uLandBump.value = room(p.wide / 2, 2);

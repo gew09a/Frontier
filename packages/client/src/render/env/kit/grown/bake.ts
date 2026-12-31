@@ -44,7 +44,7 @@ export function bake(kind: string, m: LandModel, c: LandCorners, { row, look, d 
   geo.setIndex(new THREE.BufferAttribute(crown ?? new Uint16Array(c.index), 1)); if (crown) compact(geo); geo.computeBoundingSphere();
   return geo;
 }
-/** The card works out every leaf that lies behind another one. So a crown has as much of them as ours of its kind, and a little more, because theirs have more air between them. */
+/** The card works out every leaf that lies behind another one. So a crown has as much of them as ours of its kind, and a broad one a little more, because theirs have more air between them. */
 export const FULLER = 1.25;
 /**
  * Which leaves a tree of theirs keeps, wood first and then from outside to inside. Theirs came with three to four times as many square metres as ours, thirty layers one behind
@@ -65,7 +65,7 @@ function prune(c: LandCorners, pos: Float32Array, row: GrownRow, d: 0 | 1 | 2): 
   const sprays = [...all.values()].filter((s) => { s.x /= s.n; s.y /= s.n; s.z /= s.n; s.light /= s.n; return s.y >= (row.bare ?? 0); }); if (!sprays.length) return new Uint16Array(wood);
   const mid = (q: 'x' | 'y' | 'z'): readonly [number, number] => { let lo = Infinity, hi = -Infinity; for (const s of sprays) { lo = Math.min(lo, s[q]); hi = Math.max(hi, s[q]); } return [(lo + hi) / 2, Math.max(0.1, (hi - lo) / 2)]; }, [mx, rx] = mid('x'), [my, ry] = mid('y'), [mz, rz] = mid('z');
   for (const s of sprays) s.out = row.bare ? s.die : Math.hypot((s.x - mx) / rx, (s.y - my) / ry, (s.z - mz) / rz) + s.light + s.die * 0.3;
-  sprays.sort((a, b) => b.out - a.out); let left = (row.leaves?.[d === 1 ? 1 : 0] ?? Infinity) * FULLER; const kept: number[] = wood;
+  sprays.sort((a, b) => b.out - a.out); let left = (row.leaves?.[d === 1 ? 1 : 0] ?? Infinity) * (row.bare ? 1 : FULLER); const kept: number[] = wood;
   for (const s of sprays) { if (left <= 0) break; left -= s.area; kept.push(...s.tris); }
   return new Uint16Array(kept);
 }
