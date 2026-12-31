@@ -1,30 +1,58 @@
-it answers after 7.4 s
-the second world after 14.5 s
-at rest, 1 min   memory 767 MB = 488 (heap after a sweep 188 (most 188), most in all 493) + 279 (heap after a sweep 78 (most 78), most in all 284)
-                 first: 0 on, step 0.4 mean 1 p95 1 p99 1 max; second: 0 on, step 0.2 mean 1 p95 2 p99 4 max
-10 and 40 are there after 94.8 s
-1 min            memory 977 MB = 513 (heap after a sweep 200 (most 200), most in all 569) + 464 (heap after a sweep 106 (most 106), most in all 464)
-                 first: 10 on, step 3.6 mean 6 p95 9 p99 14 max; second: 40 on, step 9.2 mean 14 p95 20 p99 28 max
-2 min            memory 843 MB = 416 (heap after a sweep 201 (most 201), most in all 569) + 427 (heap after a sweep 105 (most 106), most in all 465)
-                 first: 10 on, step 3.1 mean 4 p95 6 p99 10 max; second: 40 on, step 8.8 mean 13 p95 16 p99 26 max
-3 min            memory 867 MB = 438 (heap after a sweep 201 (most 201), most in all 569) + 429 (heap after a sweep 106 (most 106), most in all 465)
-                 first: 10 on, step 3.0 mean 4 p95 5 p99 10 max; second: 40 on, step 9.1 mean 13 p95 16 p99 30 max
-4 min            memory 870 MB = 440 (heap after a sweep 201 (most 201), most in all 569) + 430 (heap after a sweep 108 (most 108), most in all 465)
-                 first: 10 on, step 3.0 mean 4 p95 6 p99 14 max; second: 40 on, step 8.5 mean 12 p95 15 p99 88 max
-5 min            memory 853 MB = 421 (heap after a sweep 202 (most 202), most in all 569) + 432 (heap after a sweep 109 (most 109), most in all 465)
-                 first: 10 on, step 2.9 mean 4 p95 5 p99 10 max; second: 40 on, step 8.1 mean 13 p95 15 p99 20 max
-6 min            memory 870 MB = 435 (heap after a sweep 202 (most 202), most in all 569) + 435 (heap after a sweep 110 (most 110), most in all 465)
-                 first: 10 on, step 3.0 mean 4 p95 5 p99 12 max; second: 40 on, step 9.3 mean 14 p95 17 p99 22 max
-  aldermark {"there":10,"falls":0,"blows":11,"kb":41486}
-  frontline {"there":13,"falls":234,"blows":1193,"kb":80834}
-  frontline {"there":13,"falls":447,"blows":2034,"kb":134574}
-  frontline {"there":14,"falls":459,"blows":2281,"kb":156779}
-all gone         memory 871 MB = 436 (heap after a sweep 202 (most 202), most in all 569) + 435 (heap after a sweep 110 (most 110), most in all 465)
-                 first: 0 on, step 1.8 mean 4 p95 5 p99 12 max; second: 0 on, step 5.4 mean 11 p95 16 p99 19 max
-ended with 0 after 0.2 s, started again 0 times
-  [server] failed to start: error: relation "public.accounts" does not exist
-  [server] the second world has ended (exit code 1); starting it again in 3 s. The first one goes on.
-  [The Crossing] [slow] once a part of a step took more than 50 ms in one go: runFront in continent 140
-  [server] [slow] once a part of a step took more than 50 ms in one go: runLife in continent 56
-  [The Crossing] [slow] once a part of a step took more than 50 ms in one go: runFront in continent 76
-  [The Crossing] [slow] once a part of a step took more than 50 ms in one go: runFront in continent 76
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
+harbour: 9143 m round
+slow_thunder: 5983 m round
+nine_oaks: 3325 m round
+longest: 3784 m round
+offering: 4489 m round
+
+ ❯ packages/server/test/frontWild.test.ts (16 tests | 1 failed) 27784ms
+   ✓ the list of what lives there (2)
+     ✓ has six kinds and more for every sort of country by day, others by night, and a name for everybody 7ms
+     ✓ grows stronger with the way from the portal, and beside it is weaker than whoever has just come through 1ms
+   ✓ the country (7)
+     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 8254ms
+     ✓ has others about by night, and nobody close by is seen to change 1538ms
+     ✓ sits at the edge of the firelight after dark, and looks in 793ms
+     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 421ms
+     ✓ fills up again where no army is any more, with some that are seen nowhere else 500ms
+     ✓ has meat, bones and what it is made of on it, thinly, and the stores take it 4ms
+     ✓ tells whoever wants hides where the next herd is, and that herd is there 290ms
+   ✓ the great ones (3)
+     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 308ms
+     ✓ none of them stands anywhere for good 3334ms
+     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 604ms
+   ✓ a camp of one's own (3)
+     ✓ takes hides and timber, stands outside the places, and there is one for each 578ms
+     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 382ms
+     ✓ by night draws something large, and says so 445ms
+   ❯ the caves (1)
+     × can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 2118ms
+ ✓ packages/client/test/front-theatre.test.ts (4 tests) 410ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/frontWild.test.ts > the caves > can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once
+AssertionError: w_cave_north: Thorn Sapling: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/server/test/frontWild.test.ts:174:381
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 19 passed (20)
+   Start at  12:58:21
+   Duration  29.60s (tests 96%, import 3%, transform 1%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontWild.test.ts,title=packages/server/test/frontWild.test.ts > the caves > can each be walked with the keys from the grass to the end%2C everybody in them stands on ground with room round him%2C and whoever sits there leaves his hoard once,line=174,column=381::AssertionError: w_cave_north: Thorn Sapling: expected false to be true // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- true%0A+ false%0A%0A ❯ packages/server/test/frontWild.test.ts:174:381%0A%0A
