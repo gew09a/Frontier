@@ -1,13 +1,47 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/growth.test.ts (7 tests) 2578ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 1087ms
-     ✓ keeps its distance across the borders of cells 1281ms
+ ❯ packages/client/test/grown.test.ts (20 tests | 1 failed) 961ms
+   ✓ who is played by a model of the land (4)
+     ✓ nobody, unless one asks for it 23ms
+     ✓ only kinds there are, with looks to choose from 12ms
+     ✓ no tree is stretched by more than a fifth: what is higher stays one of ours, and no wood gets lower 59ms
+     ✓ every look of a kind is seen somewhere, and one place always shows the same one 63ms
+   ❯ a model made to fit (10)
+     ✓ has a trunk exactly as broad as what one bumps into, and is as high as ours 25ms
+     ✓ gets slimmer all the way up, without a step, and a bough stays where it was 4ms
+     ✓ a crown has no more leaves than ours, loses those that lie deepest, and brings no corner nobody needs 42ms
+     × those numbers are what our own trees have 423ms
+     ✓ the light ring around a tree one can fell lies outside their bark 46ms
+     ✓ no conifer has branches where one looks and fights 3ms
+     ✓ goes into the same batch as ours, bark and leaves in one draw 42ms
+     ✓ a stump is a stump all the way up: what is made higher takes more bark, not longer bark 1ms
+     ✓ knows cut wood from berries: the same green in the mask, on another sheet 4ms
+     ✓ comes out of its file as it went in 12ms
+   ✓ leaves with holes between them (2)
+     ✓ are packed with their holes, and keep their colour at the edge 85ms
+     ✓ do not get thinner or darker with every step away from the tree 80ms
+   ✓ packing what stands in the land (3)
+     ✓ takes them while they are still being made, and says so 2ms
+     ✓ lets two kinds of tree lie on one sheet of leaves 11ms
+     ✓ leaves out a model whose picture has not been fetched, and packs the rest 5ms
+   ✓ when a model is asked for and is not there (1)
+     ✓ ours stands in its place 15ms
 
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  20:48:46
-   Duration  6.88s (transform 51%, tests 38%, import 11%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/client/test/grown.test.ts > a model made to fit > those numbers are what our own trees have
+AssertionError: redoak 0: 1941: expected 149.36715055120771 to be less than or equal to 62.699999999999996
+ ❯ packages/client/test/grown.test.ts:89:87
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  20:48:45
+   Duration  9.39s (transform 75%, import 14%, tests 10%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/grown.test.ts,title=packages/client/test/grown.test.ts > a model made to fit > those numbers are what our own trees have,line=89,column=87::AssertionError: redoak 0: 1941: expected 149.36715055120771 to be less than or equal to 62.699999999999996%0A ❯ packages/client/test/grown.test.ts:89:87%0A%0A
