@@ -1,5 +1,6 @@
 import { hypot } from '../../exact.ts';
 import { across, besides } from './net.ts';
+import { ourLay, ourWant, type OurLay } from './ours/rules.ts';
 import { isGap, isHushed } from './first.ts';
 import { ranksOf, type Rank } from './ring.ts';
 import { sideOf, warAt, type OutpostsWar, type Places } from './state.ts';
@@ -13,6 +14,7 @@ export interface Lay {
   /** Theirs: a way over ground of theirs leads to a place of theirs. Ours: to the portal or a place of ours. */ readonly fed: readonly boolean[];
   /** Our men can get there to stay: no town of theirs lies in between. */ readonly reach: readonly boolean[];
   /** Behind their line, for whoever comes from the portal: 0 ours or open ground, 1 the first row of theirs, 2 and more behind it. */ readonly deep: readonly number[];
+  /** Our own line (ours/). */ readonly ours: OurLay;
   /** What theirs are for in the ring round us (ring.ts). */ readonly rank: readonly Rank[];
 }
 export function layOf(net: Net, o: OutpostsWar, p: Pick<Places, 'side' | 'reach'>, home: number): Lay {
@@ -27,7 +29,7 @@ export function layOf(net: Net, o: OutpostsWar, p: Pick<Places, 'side' | 'reach'
   for (const i of way) for (const j of next(i)) if (deep[j] === Infinity && side[j] !== 'theirs') { deep[j] = 0; way.push(j); }
   for (let row = way; row.length;) { const then: number[] = []; for (const i of row) for (const j of next(i)) if (deep[j] === Infinity) { deep[j] = deep[i]! + 1; then.push(j); } row = then; }
   const to = p.reach?.(), reach = net.sites.map((s) => !to || !s.post || s.post.of === null || to.has(s.post.of));
-  return { side, front, fed, deep, reach, rank: ranksOf(net, o, side, front, fed) };
+  return { side, front, fed, deep, reach, rank: ranksOf(net, o, side, front, fed), ours: ourLay(net, o, side) };
 }
 /** Theirs, sticking out into ground that is no longer theirs, with one way back at most: they do not wait there until they are cut off, but take it apart and go. A crossing they hold. */
 export function yields(net: Net, o: OutpostsWar, l: Lay, i: number): boolean {
@@ -38,6 +40,7 @@ export function yields(net: Net, o: OutpostsWar, l: Lay, i: number): boolean {
 /** How far they mean to build there, and with how many. It goes by how long it has stood at the front, and by what happens there. `alarm`: 0 to 3, how seriously the whole land takes us; `much`: so many times as many of theirs (pace.ts). */
 export function wantOf(net: Net, o: OutpostsWar, l: Lay, i: number, alarm: number, now: number, much = 1): { stage: Stage; men: number } {
   const w = warAt(net, o, i), post = net.sites[i]!.post, side = l.side[i]; if (!w || !post || !side) return { stage: 0, men: 0 };
+  if (side === 'ours') return ourWant(l, i, post.id, w, post.worth, post.road, now);
   const rank = l.rank[i]!;
   if (!l.front[i] && rank !== 'strong') return post.worth < POST.watchWorth || !post.road ? { stage: 0, men: 0 } : w.built >= 3.9 ? { stage: 4, men: POST.fort } : { stage: 1, men: POST.watch };
   if (yields(net, o, l, i)) return { stage: 0, men: 0 };

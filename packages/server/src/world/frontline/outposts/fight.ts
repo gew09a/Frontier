@@ -8,6 +8,7 @@ import { act } from '../war/run.ts';
 import { lendHand, luckOf, type FrontWar } from '../war/state.ts';
 import { fighting } from './bands.ts';
 import { fights, frontIn, isUp, outpostSpawn, placeBy, warOf, type Camp, type Front } from './state.ts';
+import { cameAt } from './ours/walls.ts';
 import { holderOf, walkTo } from './yards.ts';
 
 /** What is fought over an outpost while somebody can see it: they come for one of ours; one of us stands where they have been thrown out, until our banner is up. */
@@ -38,7 +39,9 @@ export function tendFights(f: FrontWar, o: Front): void {
     }
   }
 }
-const at = (f: FrontWar, c: Camp, e: EnemyEntity): void => walkTo(f.zone, e, [{ x: c.d.x, z: c.d.z }], RUN, `outpost:${c.d.id}`, ((e.id % 3) - 1) * 1.7, { x: c.d.x, z: c.d.z, from: 2, to: 11 });
+/** Before our line they do not run at the fire but at the barricade, all at one spot. */
+const at = (f: FrontWar, c: Camp, e: EnemyEntity): void => { const b = holderOf(c) === 'ours' ? cameAt(f, c.d.id, e.move) : null; if (b) { const k = ((e.id % 5) - 2) * 1.5, x = b.x + Math.cos(b.yaw) * k, z = b.z - Math.sin(b.yaw) * k; walkTo(f.zone, e, [{ x, z }], RUN, `outpost:${c.d.id}`, 0, { x: b.x, z: b.z, from: 0, to: 4 }); return; } atFire(f, c, e); };
+const atFire = (f: FrontWar, c: Camp, e: EnemyEntity): void => walkTo(f.zone, e, [{ x: c.d.x, z: c.d.z }], RUN, `outpost:${c.d.id}`, ((e.id % 3) - 1) * 1.7, { x: c.d.x, z: c.d.z, from: 2, to: 11 });
 /** It is decided. If it is theirs now they stay and sit down; otherwise whoever is left of them goes. */
 function over(f: FrontWar, o: Front, c: Camp, men: readonly EnemyEntity[]): void {
   const w = warOf(f).posts[c.d.id]!, stays = w.by === 'theirs' || w.held?.by === 'theirs';

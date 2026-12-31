@@ -16,20 +16,20 @@ const OAKEN: Paint = { c: (f) => (f.g % 7 === 2 ? '#6b5743' : f.g % 7 === 4 ? '#
 const CUT: Paint = { c: (f) => (f.g % 4 === 1 ? '#ccab78' : f.g % 5 === 2 ? '#e6d2a6' : '#d9bf91'), v: 0.05, top: 0.06, surf: 'plaster' }, SPLIT: Paint = { c: (f) => (f.g % 5 === 2 ? '#a98455' : f.g % 7 === 3 ? '#8a6a45' : '#b9935f'), v: 0.09, top: 0.1, surf: 'timber' };
 const CORD: Paint = { c: '#b59c68', v: 0.12, surf: 'none' }, STEEL: Paint = { c: (f) => (f.g % 3 ? '#77746e' : '#56524e'), v: 0.06, top: 0.2, surf: 'metal' };
 /** Dug this week: dark and red-brown, and on top of it what has begun to dry. */
-const EARTH: Paint = { c: (f) => (f.g % 5 === 2 ? '#46362a' : f.g % 7 === 3 ? '#6d5744' : f.ny > 0.93 && f.g % 3 ? '#74604b' : '#594537'), v: 0.14, top: 0.1, surf: 'earth' }, PIT: Paint = { c: (f) => (f.g % 3 ? '#33251a' : '#3d2d20'), v: 0.08, top: 0, surf: 'mud' };
-const WILTED: Paint = { c: (f) => (f.g % 6 < 2 ? '#6c6a38' : f.g % 6 < 4 ? '#7d7440' : '#565c33'), v: 0.12, top: 0.05, round: true };
+export const EARTH: Paint = { c: (f) => (f.g % 5 === 2 ? '#46362a' : f.g % 7 === 3 ? '#6d5744' : f.ny > 0.93 && f.g % 3 ? '#74604b' : '#594537'), v: 0.14, top: 0.1, surf: 'earth' }, PIT: Paint = { c: (f) => (f.g % 3 ? '#33251a' : '#3d2d20'), v: 0.08, top: 0, surf: 'mud' };
+export const WILTED: Paint = { c: (f) => (f.g % 6 < 2 ? '#6c6a38' : f.g % 6 < 4 ? '#7d7440' : '#565c33'), v: 0.12, top: 0.05, round: true };
 
 /** What the trees have become, sorted by what it is painted with, so that a wall is a handful of parts and not a hundred. */
-interface Yard { oak: Poly[]; red: Poly[]; pale: Poly[]; cut: Poly[]; split: Poly[]; cord: Poly[]; steel: Poly[] }
-const yard = (): Yard => ({ oak: [], red: [], pale: [], cut: [], split: [], cord: [], steel: [] });
+export interface Yard { oak: Poly[]; red: Poly[]; pale: Poly[]; cut: Poly[]; split: Poly[]; cord: Poly[]; steel: Poly[] }
+export const yard = (): Yard => ({ oak: [], red: [], pale: [], cut: [], split: [], cord: [], steel: [] });
 const PAINTS = { oak: OAKEN, red: REDDISH, pale: PALE, cut: CUT, split: SPLIT, cord: CORD, steel: STEEL } as const;
-const sold = (y: Yard): Prop => (Object.keys(PAINTS) as (keyof Yard)[]).flatMap((k) => (y[k].length ? [part(join(...y[k]), PAINTS[k])] : []));
+export const sold = (y: Yard): Prop => (Object.keys(PAINTS) as (keyof Yard)[]).flatMap((k) => (y[k].length ? [part(join(...y[k]), PAINTS[k])] : []));
 const barkOf = (y: Yard, r: Rng): Poly[] => { const k = r(); return k < 0.55 ? y.oak : k < 0.86 ? y.red : y.pale; };
 /** A round face of cut wood, looking up. */
 const face = (y: number, w: number, n: number): Poly => { const p: number[] = [0, y, 0], f: number[] = [], g: number[] = []; for (let i = 0; i < n; i++) { const a = (i / n) * TAU, x = Math.sin(a) * w, z = Math.cos(a) * w; p.push(x, y, z); f.push(0, i + 1, ((i + 1) % n) + 1); g.push(0); } return { p, f, g }; };
 interface Tree { /** Metres to the side its top is of its foot. */ lean?: readonly [number, number]; tip?: 'axe' | 'saw' | 'torn'; deep?: number; stubs?: number }
 /** A trunk, stood on end: crooked, with the stumps of its branches on it. The axe goes round it three or four times, and not very evenly. */
-function trunk(y: Yard, r: Rng, d: Detail, at: V3, h: number, w: number, o: Tree = {}): void {
+export function trunk(y: Yard, r: Rng, d: Detail, at: V3, h: number, w: number, o: Tree = {}): void {
   const [lx, lz] = o.lean ?? [0, 0], bow = (r() - 0.5) * 0.2, bow2 = (r() - 0.5) * 0.14, deep = o.deep ?? 0.9, tip = o.tip ?? 'axe', e = tip === 'axe' ? 0.42 + r() * 0.3 : 0, n = d ? 5 : 7, bark = barkOf(y, r), mid = (t: number): [number, number] => [at[0] + lx * t + Math.sin(t * 3.1) * bow, at[2] + lz * t + Math.sin(t * 2.7) * bow2], put = (t: number, k: number) => { const [x, z] = mid(t); return { y: at[1] + h * t, r: w * k, x, z }; }, phase = r() * 3, up = 1 - e / h;
   const [fx, fz] = mid(0), [tx, tz] = mid(up);
   bark.push(loft([{ y: at[1] - deep, r: w * 1.1, x: fx, z: fz }, put(0.02, 1.08), ...(d ? [] : [put(0.3, 0.97 + r() * 0.08), put(0.62, 0.92 + r() * 0.08)]), put(up, 0.86)], { n, phase, capBot: false, capTop: false, straight: true }));
@@ -39,27 +39,27 @@ function trunk(y: Yard, r: Rng, d: Detail, at: V3, h: number, w: number, o: Tree
   if (!d) for (let i = 0; i < (o.stubs ?? 1); i++) { const t = 0.2 + r() * 0.62, [x, z] = mid(t), a = r() * TAU, l = 0.14 + r() * 0.2, s = 0.032 + r() * 0.022, X = Math.sin(a), Z = Math.cos(a), b: V3 = [x + X * (w * 0.92 + l), at[1] + h * t + l * 0.55, z + Z * (w * 0.92 + l)]; bark.push(tube([[x + X * w * 0.6, at[1] + h * t, z + Z * w * 0.6], b], [s * 1.25, s], 5)); }
 }
 /** A log that lies, or leans, from one place to another; both ends as the saw has left them. */
-function log(y: Yard, r: Rng, d: Detail, a: V3, b: V3, w: number, o: { stubs?: number; bend?: number } = {}): void {
+export function log(y: Yard, r: Rng, d: Detail, a: V3, b: V3, w: number, o: { stubs?: number; bend?: number } = {}): void {
   const u: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...u), n = d ? 4 : 7, bend = (o.bend ?? 0.05) * (r() > 0.5 ? 1 : -1), pitch = Math.acos(Math.max(-1, Math.min(1, u[1] / l))), yaw = Math.atan2(u[0], u[2]), lie = (p: Poly): Poly => xf(p, { p: a, r: [pitch, yaw, 0] }), bark = barkOf(y, r);
   bark.push(lie(loft([{ y: 0, r: w * 1.05 }, ...(d ? [] : [{ y: l * 0.35, r: w * 0.98, x: bend }, { y: l * 0.7, r: w * 0.93, x: bend * 0.7 }]), { y: l, r: w * 0.85 }], { n, phase: r() * 3, capBot: false, capTop: false, straight: true })));
   y.cut.push(lie(join(face(l, w * 0.85, d ? 4 : 9), xf(face(0, w * 1.05, d ? 4 : 9), { r: [Math.PI, 0, 0] }))));
   if (!d) for (let i = 0; i < (o.stubs ?? 1); i++) { const t = 0.15 + r() * 0.7, q = r() * TAU, k = 0.12 + r() * 0.26; bark.push(lie(tube([[Math.sin(q) * w * 0.6, l * t, Math.cos(q) * w * 0.6], [Math.sin(q) * (w + k), l * t + k * 0.7, Math.cos(q) * (w + k)]], [0.045, 0.032], 5))); }
 }
 /** Earth thrown up in a long heap: its height across it by `rise`, from `z0` to `z1`, lumpy, and open at both ends for the next one; there it is lower, as heaps are that have been thrown up side by side. */
-function heap(r: Rng, d: Detail, x0: number, x1: number, z0: number, z1: number, rise: (t: number) => number, rough = 0.1): Poly {
+export function heap(r: Rng, d: Detail, x0: number, x1: number, z0: number, z1: number, rise: (t: number) => number, rough = 0.1): Poly {
   const m = d ? 3 : 14, n = d ? 4 : 8, at = Array.from({ length: (m + 1) * (n + 1) }, (_, k) => { const i = Math.floor(k / (n + 1)), j = k % (n + 1), edge = i === 0 || i === m || j === 0 || j === n ? 0 : 1, end = d ? 1 : [0.42, 0.8][Math.min(i, m - i)] ?? 1, h = rise(j / n); return [x0 + ((x1 - x0) * i) / m + (r() - 0.5) * 0.16 * edge, (h > 0 ? h * end : h) + (r() - 0.45) * rough * 2 * edge * (d ? 0.4 : 1), z1 + ((z0 - z1) * j) / n + (r() - 0.5) * 0.12 * edge] as V3; });
   return skin(m, n, (i, j) => at[i * (n + 1) + j]!, 22);
 }
-const clods = (r: Rng, n: number, x: number, z0: number, z1: number, y = 0.02): Poly[] => Array.from({ length: n }, () => { const s = 0.045 + r() ** 2 * 0.13; return xf(rock(r, s, { detail: 0, cuts: 2 }), { p: [(r() * 2 - 1) * x, y + s * 0.4, z0 + r() * (z1 - z0)] }); });
+export const clods = (r: Rng, n: number, x: number, z0: number, z1: number, y = 0.02): Poly[] => Array.from({ length: n }, () => { const s = 0.045 + r() ** 2 * 0.13; return xf(rock(r, s, { detail: 0, cuts: 2 }), { p: [(r() * 2 - 1) * x, y + s * 0.4, z0 + r() * (z1 - z0)] }); });
 /** Twigs with the leaves still on, going brown. */
-const boughs = (r: Rng, kind: Card, list: readonly (readonly [V3, up: V3, size: number])[]): Prop[number] => { const p = card(kind, ...first(r, list[0]!)); for (const q of list.slice(1)) card(kind, ...first(r, q), p); return part(p, WILTED); };
+export const boughs = (r: Rng, kind: Card, list: readonly (readonly [V3, up: V3, size: number])[]): Prop[number] => { const p = card(kind, ...first(r, list[0]!)); for (const q of list.slice(1)) card(kind, ...first(r, q), p); return part(p, WILTED); };
 const first = (r: Rng, [at, up, s]: readonly [V3, V3, number]): [V3, V3, V3, number, number] => { const a = r() * TAU; return [at, up, [Math.sin(a), 0.25, Math.cos(a)], s, s * 1.05]; };
 /** Tools stand where they were stuck. `at` is where the iron meets the ground. */
-function spade(y: Yard, at: V3, r: V3): void { const t = (p: Poly): Poly => xf(p, { p: at, r }); y.split.push(t(tube([[0, 0.12, 0], [0, 1.18, 0]], [0.026, 0.022], 5)), t(xf(block(0.26, 0.04, 0.045, { bev: 0 }), { p: [0, 1.19, 0] }))); y.steel.push(t(block(0.23, 0.34, 0.03, { y0: -0.14, tx: 1.1, bev: 0 }))); }
+export function spade(y: Yard, at: V3, r: V3): void { const t = (p: Poly): Poly => xf(p, { p: at, r }); y.split.push(t(tube([[0, 0.12, 0], [0, 1.18, 0]], [0.026, 0.022], 5)), t(xf(block(0.26, 0.04, 0.045, { bev: 0 }), { p: [0, 1.19, 0] }))); y.steel.push(t(block(0.23, 0.34, 0.03, { y0: -0.14, tx: 1.1, bev: 0 }))); }
 /** Its edge at `at`, its haft away from there. */
-function axe(y: Yard, at: V3, r: V3, s = 1): void { const t = (p: Poly): Poly => xf(p, { p: at, r, s }); y.steel.push(t(xf(block(0.045, 0.22, 0.2, { bev: 0, tz: 0.6, tx: 0.3 }), { r: [Math.PI, 0, 0], p: [0, 0.11, 0] }))); y.split.push(t(tube([[0, 0.17, -0.06], [0, 0.2, 0.4], [0, 0.14, 0.82]], [0.027, 0.024, 0.03], 5))); }
+export function axe(y: Yard, at: V3, r: V3, s = 1): void { const t = (p: Poly): Poly => xf(p, { p: at, r, s }); y.steel.push(t(xf(block(0.045, 0.22, 0.2, { bev: 0, tz: 0.6, tx: 0.3 }), { r: [Math.PI, 0, 0], p: [0, 0.11, 0] }))); y.split.push(t(tube([[0, 0.17, -0.06], [0, 0.2, 0.4], [0, 0.14, 0.82]], [0.027, 0.024, 0.03], 5))); }
 /** Yellow all over the ground, wherever somebody has swung an axe. */
-const chips = (r: Rng, n: number, x: number, z: number, at: V3 = [0, 0, 0]): Poly => join(...Array.from({ length: n }, () => { const s = 0.04 + r() * 0.07, a = r() * TAU, q = Math.sqrt(r()); return xf(block(s * 2, 0.018, s, { bev: 0 }), { p: [at[0] + Math.sin(a) * x * q, 0.035 + at[1], at[2] + Math.cos(a) * z * q], r: [(r() - 0.5) * 0.5, r() * TAU, (r() - 0.5) * 0.4] }); }));
+export const chips = (r: Rng, n: number, x: number, z: number, at: V3 = [0, 0, 0]): Poly => join(...Array.from({ length: n }, () => { const s = 0.04 + r() * 0.07, a = r() * TAU, q = Math.sqrt(r()); return xf(block(s * 2, 0.018, s, { bev: 0 }), { p: [at[0] + Math.sin(a) * x * q, 0.035 + at[1], at[2] + Math.cos(a) * z * q], r: [(r() - 0.5) * 0.5, r() * TAU, (r() - 0.5) * 0.4] }); }));
 const TIPS = ['axe', 'axe', 'saw', 'axe', 'torn', 'axe', 'saw'] as const;
 /** Logs side by side from `x0` to `x1`: how many, how high they are here and there. */
 function row(y: Yard, r: Rng, d: Detail, x0: number, x1: number, n: number, high: (i: number) => number, wide = 0.21): V3[] {
@@ -135,7 +135,7 @@ export function fieldStakes(v: number, d: Detail): Prop {
   if (v) spade(y, [-1.5, 0.72, -0.25], [0.25, 0.4, 0.2]); else { log(y, r, d, [0.7, 0.62, -0.85], [2.3, 0.6, -0.72], 0.08); log(y, r, d, [0.9, 0.2, -1.2], [2.4, 0.22, -1.05], 0.075); } return [...sold(y), ...out];
 }
 /** A pole with a point, from where it stands to where it hurts. */
-function stake(y: Yard, r: Rng, d: Detail, a: V3, b: V3, w: number): void {
+export function stake(y: Yard, r: Rng, d: Detail, a: V3, b: V3, w: number): void {
   const m = 0.76, c: V3 = [a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m, a[2] + (b[2] - a[2]) * m]; barkOf(y, r).push(tube([[a[0] - (b[0] - a[0]) * 0.3, a[1] - (b[1] - a[1]) * 0.3, a[2] - (b[2] - a[2]) * 0.3], c], [w * 1.1, w * 0.95], 5)); y.cut.push(tube([c, b], [w * 0.96, 0.012], d ? 3 : 5));
 }
 /** Across a road, against wagons and whoever rides: two trunks with their branches on, stakes tied through them, a cart on its side. */
@@ -153,7 +153,7 @@ export function fieldBarricade(v: number, d: Detail): Prop {
   out.push(part(join(heap(r, d, -2.7, 2.7, -0.9, 0.6, (t) => -0.12 + 0.3 * Math.sin(t * Math.PI), 0.07), ...clods(r, 9, 2.7, 0.7, 1.4)), EARTH)); return [...sold(y), ...out];
 }
 /** A rim in one piece, six spokes, a nave. Its middle at `p`, its axle along z. */
-function wheel(y: Yard, d: Detail, to: (p: Poly) => Poly, p: V3, r: number): void {
+export function wheel(y: Yard, d: Detail, to: (p: Poly) => Poly, p: V3, r: number): void {
   const n = d ? 7 : 14; y.oak.push(to(join(tube(Array.from({ length: n + 1 }, (_, i): V3 => [p[0] + Math.sin((i / n) * TAU) * r, p[1] + Math.cos((i / n) * TAU) * r, p[2]]), [0.055], 4), ...Array.from({ length: d ? 2 : 3 }, (_, i) => xf(block(0.07, r * 1.96, 0.05, { bev: 0 }), { p, r: [0, 0, (i * Math.PI) / (d ? 2 : 3)] })), xf(loft([{ y: -0.1, r: 0.1 }, { y: 0.1, r: 0.1 }], { n: d ? 5 : 8 }), { p, r: [Math.PI / 2, 0, 0] }))));
 }
 /** Two wheels, its shafts on the ground, the last load still on it. */

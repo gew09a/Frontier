@@ -25,7 +25,7 @@ export const RING = {
  */
 export type Stage = 0 | 1 | 2 | 3 | 4;
 export const POST = {
-  /** Who stands there, by stage: of theirs, and of ours. */ men: { theirs: [0, 4, 6, 8, 12], ours: [0, 3, 4, 6, 8] },
+  /** Who stands there, by stage: of theirs, and of ours, who have the places at the barricade on top of it (ours/tuning.ts). */ men: { theirs: [0, 4, 6, 8, 12], ours: [0, 4, 4, 5, 6] },
   /** So long it has to have been at the front before it may become that: where there is fighting, or the land is awake; and where nothing happens. */ after: { hot: [0, 0, 5 * MIN, 35 * MIN, 48 * HOUR], calm: [0, 0, 6 * HOUR, 48 * HOUR, Infinity] },
   /** So long the building of it takes with as many hands as are meant for it, and so many loads of timber and canvas. */ takes: [0, 1 * MIN, 8 * MIN, 22 * MIN, 5 * HOUR], loads: [0, 0.5, 3, 8, 24],
   /** A crossing or a bridge behind the front keeps its fire and two men; a fort there stays, with so many. */ watch: 2, watchWorth: 9, fort: 3,
