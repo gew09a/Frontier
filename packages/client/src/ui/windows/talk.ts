@@ -256,7 +256,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     if (!again) { waiting = null; open = ev.said ? null : firstPage(all); shownPage = ''; chosen = favourite(all); ui.windows.toggle('talk', true); }
     draw();
   });
-  ui.on('local:tales', () => { if (state.tales.log.some((t) => t.status === 'ready' && Object.hasOwn(TALES, t.id) && taleGifts(TALES[t.id]!, state.classId ?? 'warrior').length > 0)) figure.soon(); logIsNewer = true; if (waiting?.id) waiting.heard = true; else if (win.open) draw(); });
+  ui.on('local:tales', () => { logIsNewer = true; if (waiting?.id) waiting.heard = true; else if (win.open) draw(); });
   ui.on('local:inventory', () => { if (win.open && !waiting) draw(); });
   // It has a name of its own only once it is mine.
   ui.on('loot', (ev) => { if (!wish || ev.from !== 'quest') return; const w = wish, mine = performance.now() < w.until ? ev.items.find((i) => i.name === w.name && i.base === w.base) : undefined; wish = null; if (mine) intents.equip(mine.uid); });
