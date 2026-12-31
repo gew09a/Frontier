@@ -1,6 +1,27 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[warning] THREE.WARNING: Multiple instances of Three.js being imported.
-fall_below {"calls":133,"triangles":714013,"programs":24,"geometries":156,"x":-400,"y":41,"z":-1085,"fetchMs":547,"createMs":10576,"helped":true,"settleMs":557,"built":0,"updateMs":0.153,"slots":125,"kinds":84,"items":1870,"vertices":573644,"near":49,"far":41,"cards":19551,"portraits":37,"home":"f_l
-fall_top {"calls":150,"triangles":1089463,"spent":{"land":1142,"rivers":27,"bridges":42,"foliage":283,"things":158,"woods":27,"small things":4,"air":1},"drawn":{"land":50,"woods":2,"small things":1,"bridges":2,"things":34,"foliage":18,"rest":1,"air":1,"rivers":6,"falls":1,"puffs":1,"drift":2},"x":-3
-gate_bend {"calls":143,"triangles":1059331,"spent":{"land":1151,"rivers":29,"bridges":42,"foliage":286,"things":140,"woods":22,"small things":1,"air":1},"drawn":{"land":47,"woods":2,"small things":1,"bridges":1,"things":25,"foliage":22,"rest":1,"air":1,"rivers":5,"puffs":1,"drift":2},"x":2376,"y":81
-clough_up {"calls":155,"triangles":1107071,"spent":{"land":1134,"rivers":18,"bridges":56,"foliage":281,"things":157,"woods":22,"small things":1,"air":1},"drawn":{"land":48,"woods":2,"small things":1,"things":35,"foliage":22,"rest":1,"air":1,"rivers":3,"puffs":1,"drift":1},"x":1984,"y":91,"z":1257,"f
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 1 test using 1 worker
+
+(node:3807) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m20-jobs.spec.ts:40:1 › people let out, ladders burnt, a family walked home, a grave light held, tracks followed (7.4m)
+
+  Slow test file: tests/e2e/m20-jobs.spec.ts (7.4m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 passed (8.3m)
