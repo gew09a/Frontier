@@ -1,6 +1,7 @@
 import { AT_HOME } from '../which.ts';
 import type { HomeScatterKind, ScatterKind } from '../frontier/layout.ts';
 import type { BiomeId, RegionId } from './api.ts';
+import { alike } from './nearBiomes.ts';
 
 /**
  * What grows and lies about on the continent: how thick it is where one bumps into it, how tall, how
@@ -9,7 +10,7 @@ import type { BiomeId, RegionId } from './api.ts';
  */
 export type GrowthKind =
   // Trees and large plants of the mild country
-  | 'redwood' | 'mossoak' | 'chestnut' | 'fieldelm' | 'poplar' | 'hawthorn' | 'appletree' | 'rowan' | 'mangrove' | 'bogcypress' | 'seapine'
+  | 'redwood' | 'mossoak' | 'chestnut' | 'fieldelm' | 'poplar' | 'hawthorn' | 'appletree' | 'rowan' | 'redoak' | 'goldbeech' | 'goldbirch' | 'mangrove' | 'bogcypress' | 'seapine'
   // of the cold
   | 'spruce' | 'larch' | 'snowfir' | 'tundrabirch' | 'stormpine'
   // of the dry
@@ -45,7 +46,7 @@ export interface GrowthDef {
 const g = (r: number, h: number, gap: number, slope: number, more: Partial<GrowthDef> = {}): GrowthDef => ({ r, h, gap, slope, ...more });
 
 export const GROWTH: Readonly<Record<GrowthKind, GrowthDef>> = {
-  redwood: g(2.2, 56, 9, 0.8), mossoak: g(1.15, 24, 9, 0.8), chestnut: g(1, 24, 6.6, 0.8), fieldelm: g(0.7, 16, 8, 0.7), poplar: g(0.5, 24, 5, 0.6), hawthorn: g(0.45, 6.5, 6, 0.8, { wind: true }), appletree: g(0.4, 6.4, 6, 0.4), rowan: g(0.32, 8.5, 6, 0.9),
+  redwood: g(2.2, 56, 9, 0.8), mossoak: g(1.15, 24, 9, 0.8), chestnut: g(1, 24, 6.6, 0.8), fieldelm: g(0.7, 16, 8, 0.7), poplar: g(0.5, 24, 5, 0.6), hawthorn: g(0.45, 6.5, 6, 0.8, { wind: true }), appletree: g(0.4, 6.4, 6, 0.4), rowan: g(0.32, 8.5, 6, 0.9), redoak: g(1.1, 24, 8.4, 0.8), goldbeech: g(0.95, 24, 6.8, 0.8), goldbirch: g(0.42, 19, 5.6, 0.9),
   mangrove: g(1.5, 11, 6.5, 0.5, { wet: [0, 1.1] }), bogcypress: g(1.4, 27, 7, 0.4, { wet: [0, 1.3] }), seapine: g(0.6, 12, 7, 0.9, { wind: true }),
   spruce: g(0.6, 30, 5.6, 1), larch: g(0.6, 25, 6.4, 1), snowfir: g(0.7, 27, 6.4, 0.9), tundrabirch: g(0.35, 5, 5, 0.7), stormpine: g(0.7, 19, 8, 1, { wind: true }),
   olive: g(0.8, 8, 7, 0.7), juniper: g(0.6, 7, 6.5, 1), umbrella: g(0.55, 11, 11, 0.5), bottletree: g(1.9, 16, 13, 0.4), drythorn: g(0.4, 5.5, 5.5, 0.8), saguaro: g(0.45, 7, 5.5, 0.7), cactus: g(1, 3.6, 4.5, 0.7), datepalm: g(0.4, 13, 4.6, 0.5),
@@ -85,7 +86,7 @@ export interface BiomeGrowth {
 const b = (per: number, grove: number, groveM: number, kinds: readonly GrowthOdds[], sets?: BiomeGrowth['sets']): BiomeGrowth => ({ per, grove, groveM, kinds, ...(sets ? { sets } : {}) });
 
 /** Each country keeps to a handful of kinds: that is what makes it a country, and what keeps the models of one place few. */
-export const BIOME_GROWTH: Readonly<Record<BiomeId, BiomeGrowth>> = {
+export const BIOME_GROWTH: Readonly<Record<BiomeId, BiomeGrowth>> = alike({
   // ── Wet and mild ──
   meadow: b(9, 0.85, 90, [['fieldelm', 0.42, 0.85, 1.3], ['poplar', 0.2, 0.85, 1.25], ['appletree', 0.16, 0.9, 1.2], ['chestnut', 0.12, 0.85, 1.15], ['boulder', 0.1, 0.6, 1.1]]),
   downs: b(8, 0.8, 70, [['hawthorn', 0.44, 0.8, 1.35], ['fieldelm', 0.22, 0.8, 1.15], ['beech', 0.12, 0.8, 1], ['menhir', 0.05, 0.7, 1.1], ['boulder', 0.17, 0.5, 1.2]], [['stonering', 0.12], ['avenue', 0.05]]),
@@ -121,7 +122,19 @@ export const BIOME_GROWTH: Readonly<Record<BiomeId, BiomeGrowth>> = {
   stormrock: b(20, 0.5, 45, [['crag', 0.3, 0.7, 1.6], ['basalt', 0.24, 0.7, 1.5], ['stormpine', 0.24, 0.8, 1.15], ['fulgurite', 0.14, 0.7, 1.5], ['crystal', 0.08, 0.5, 0.9]]),
   badlands: b(9, 0.86, 60, [['hoodoo', 0.3, 0.6, 1.6], ['mesarock', 0.24, 0.6, 1.4], ['petrified', 0.18, 0.7, 1.3], ['dragonrib', 0.1, 0.6, 1.2], ['vertebra', 0.1, 0.8, 1.5], ['burnttree', 0.08, 0.6, 0.9]], [['dragon', 0.5]]),
   rift: b(19, 0.8, 46, [['riftrock', 0.32, 0.7, 1.5], ['crystal', 0.36, 0.6, 1.7], ['petrified', 0.08, 0.7, 1.2], ['fulgurite', 0.1, 0.8, 1.6], ['basalt', 0.14, 0.7, 1.3]], [['rampart', 0.2]]),
-};
+}, {
+  // Eastwood Vale: oak, beech and birch, all of them red, copper or gold.
+  copperwood: b(58, 0.22, 64, [['redoak', 0.36, 0.65, 1.1], ['goldbeech', 0.32, 0.75, 1.1], ['goldbirch', 0.14, 0.8, 1.15], ['stump', 0.03, 0.5, 0.9], ['log', 0.07, 0.7, 1.2], ['boulder', 0.08, 0.6, 1.6]]),
+  valemead: b(3, 0.88, 110, [['redoak', 0.3, 0.7, 1.05], ['goldbirch', 0.26, 0.8, 1.1], ['hawthorn', 0.2, 0.8, 1.2], ['boulder', 0.24, 0.5, 1.4]]),
+  larchwood: b(56, 0.35, 60, [['spruce', 0.44, 0.75, 1.25], ['larch', 0.2, 0.85, 1.1], ['goldbirch', 0.14, 0.8, 1.1], ['goldbeech', 0.08, 0.7, 0.95], ['snag', 0.04, 0.8, 1.1], ['boulder', 0.1, 0.9, 1.8]]),
+  // The Western Moors: not one tree. What stands up is stone.
+  moorheath: b(6, 0.75, 60, [['tor', 0.28, 0.7, 1.5], ['menhir', 0.08, 0.7, 1.15], ['boulder', 0.64, 0.5, 1.7]], [['stonering', 0.12], ['avenue', 0.05]]),
+  silvergrass: b(2.4, 0.85, 80, [['tor', 0.32, 0.5, 1.2], ['boulder', 0.56, 0.5, 1.5], ['menhir', 0.12, 0.6, 1]], [['stonering', 0.05]]),
+  // The Western Cape: thorns bent by the wind, one here and one there.
+  sheepdown: b(3, 0.8, 80, [['hawthorn', 0.5, 0.6, 1.1], ['boulder', 0.42, 0.5, 1.3], ['fieldelm', 0.08, 0.6, 0.8]]), wetsand: b(1.5, 0.7, 60, [['boulder', 0.6, 0.5, 1.3], ['log', 0.4, 0.6, 1]]),
+  // The Southwest Cape.
+  chalkdown: b(2.6, 0.85, 90, [['seapine', 0.42, 0.6, 1], ['hawthorn', 0.3, 0.5, 0.9], ['boulder', 0.28, 0.5, 1.2]]), chalkcliff: b(7, 0.6, 60, [['seapine', 0.4, 0.7, 1.1], ['boulder', 0.6, 0.6, 1.5]]),
+});
 
 /** Where a country's ground carries something else than the same ground does elsewhere. */
 const GROWTH_IN: Partial<Record<RegionId, Partial<Record<BiomeId, BiomeGrowth>>>> = {

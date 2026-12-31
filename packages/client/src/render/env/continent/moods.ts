@@ -158,7 +158,7 @@ export function clouded(m: MoodNow, kind: WeatherKind, sky: number, fall: number
 
 /** Points of a small star around the player at which the country is asked. */
 const STAR = 13, NIGH = 7;
-const WOODS: ReadonlySet<BiomeId> = new Set(['broadleaf', 'oldgrowth', 'mangrove', 'conifer', 'taiga', 'jungle']);
+const WOODS: ReadonlySet<BiomeId> = new Set(['broadleaf', 'oldgrowth', 'mangrove', 'conifer', 'taiga', 'jungle', 'copperwood', 'larchwood']);
 export function createMoodMix(region: (x: number, z: number) => RegionId | null = regionAt, biome: (x: number, z: number) => BiomeId = biomeAt, place: (region: RegionId, x: number, z: number) => string | null = placeHere): MoodMix {
   const want = new Float32Array(COUNT), have = new Float32Array(COUNT), now = {} as Record<string, THREE.Color | number>;
   for (const k of COLOURS) now[k] = new THREE.Color();
