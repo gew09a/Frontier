@@ -1,0 +1,1 @@
+{"id": "n-front-30-210223-711", "jobs": [{"name": "types", "cmd": " npx tsc --noEmit -p packages/client &&  echo types clean"}], "bring": [], "minutes": 10, "trees": ["big", "concept-c", "crowd", "delve-mill", "devtools-m", "figures", "form", "n-climate", "n-front", "n-land", "next", "play-base", "play-now", "play-pay", "trial", "trial2", "voice", "wildsb", "x"]}
