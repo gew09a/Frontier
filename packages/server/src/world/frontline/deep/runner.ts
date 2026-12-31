@@ -77,6 +77,8 @@ export function tendRuns(f: FrontWar, d: Deep): void {
 }
 /** He does not run any more, and is where he is. */
 function stop(zone: Zone, d: Deep, r: Run, e: EnemyEntity): void { RUNNING.delete(e); sign(zone, e, false); e.home.x = e.move.x; e.home.z = e.move.z; drop(d, r); }
+/** The switch is off: whoever runs stops where he is, and fights like the others. */
+export function endRuns(zone: Zone, d: Deep): void { for (const r of [...d.runs]) { const e = r.id === null ? undefined : zone.enemies.get(r.id); if (e) { stop(zone, d, r, e); if (e.state === 'combat') requestState(e, 'chase'); } } d.runs = []; }
 /** Among his own: nobody has to look for him any more, and he goes when nobody looks. */
 function stay(f: FrontWar, e: EnemyEntity): void { clearThreat(e.threat); e.credit.clear(); e.target = null; e.state = 'idle'; e.march = null; e.roam = 3; requestState(e, 'idle'); if (!partyOf(e)) f.stragglers.add(e.id); }
 /** Something stands in his way that the map does not know: a closer look for a way round it, a little every tick, and each time to a spot further on. */
