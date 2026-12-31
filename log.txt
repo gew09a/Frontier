@@ -1,1 +1,10 @@
-types clean
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/atlas.test.ts (17 tests) 498ms
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  21:48:06
+   Duration  4.69s (transform 72%, import 17%, tests 11%)
+
