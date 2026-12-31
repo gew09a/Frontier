@@ -1,1 +1,2 @@
-types clean
+day 1.0: 442/1242 outposts (+647 -771), 1/13 places (+1 -0), men -10 : 299, in their places 826, answer 1.5 1.4 3.0 tier 1, hungry 0, 956 s
+day 2.0: 566/1242 outposts (+420 -717), 3/13 places (+3 -1), men -34 : 109, in their places 720, answer 1.7 1.4 3.3 tier 1, hungry 0, 1981 s
