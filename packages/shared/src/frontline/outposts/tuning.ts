@@ -81,19 +81,19 @@ export const PACE = {
     /** So many times as many come for one of ours. */ come: [1, 1.1, 1.35, 1.7, 2.1, 2.5],
     /** So many times as often (`PRESS.rest` is once). */ often: [1, 1.2, 1.6, 2.2, 2.8, 3.2],
     /** How well led and armed they are at least, whole numbers: 0 levies, 1 soldiers, 2 veterans, 3 the army. */ tier: [0, 0, 1, 1.6, 2.2, 3],
-    /** Men who come from further inland, in an hour, to the places that have too few. */ fresh: [0, 3, 8, 16, 26, 34],
-    /** How much of the crowd they notice (`crowd`). */ crowd: [0.15, 0.4, 0.7, 1, 1.2, 1.3],
+    /** Men who come from further inland, in an hour, to the places that have too few. */ fresh: [0, 8, 20, 40, 60, 80],
+    /** How much of the crowd they notice (`crowd`). */ crowd: [0.3, 0.6, 0.8, 1, 1.1, 1.2],
   },
   /** With more of us on more of them come: once more as often and one more attack at once for every `per` of us, and `fresh` men more in an hour for each. A quiet server is left as it is. `ours`: one more party of our men on the road for so many. */
-  crowd: { per: 12, fresh: 3, ours: 8 },
+  crowd: { per: 28, fresh: 6, ours: 8 },
   /** In the ground of a town that is still theirs they come so many times as many, and so much sooner than elsewhere: whoever wants to keep that ground needs the town. */
-  walls: { come: 1.3, pull: 4 },
+  walls: { come: 1.6, pull: 4 },
   /**
    * A town of theirs lives on what comes in past the outposts round it. While `ring` of those in its ground are ours nothing does, and what it has in store lasts so many days, by kind of place
    * (times the weight of the zone); with the ring open again it is full after `fills` days. With full stores `full` times as many men stand in it as with none: one can storm it at any time, but
    * whoever has starved it first has it much easier. So a town is won by holding the ground round it, day and night.
    */
-  siege: { ring: 0.55, days: { post: 0.12, works: 1, village: 1.2, warcamp: 2, town: 3 }, fills: 0.6, full: 1.9 },
+  siege: { ring: 0.6, days: { post: 0.2, works: 1.6, village: 2, warcamp: 3, town: 4.5 }, fills: 2.5, full: 2.8 },
   /** One of our men at an outpost goes home after so long, and sooner the further the nearest place of ours is: after half as long at `far` metres. Somebody has to walk there in his stead. */
   tires: { after: 18 * HOUR, far: 1400 },
   /** What they take where none of us is: never more than `share` of what we have won in a day (forgotten by half in `day`, losses in `night`), but `least` at any rate. With nobody on at all they come only once in so many times the pause. */
