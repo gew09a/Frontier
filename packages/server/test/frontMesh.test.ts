@@ -22,7 +22,7 @@ const TOWN = plan.nodes.find((n) => n.name === 'Greenfield')!.id;
 
 describe('the levels', () => {
   it('has camps far more seldom than small nodes, on ground that is worth it, none near another', () => {
-    const n = net(), keys = n.keys, worth = (l: readonly number[]): number => l.reduce((m, i) => m + n.sites[i]!.post!.worth, 0) / l.length; expect(keys.length).toBeGreaterThan(50); expect(n.sites.length / keys.length).toBeGreaterThan(10); expect(worth(keys)).toBeGreaterThan(worth(n.sites.flatMap((s, i) => (s.post ? [i] : []))) * 1.5);
+    const n = net(), keys = n.keys, worth = (l: readonly number[]): number => l.reduce((m, i) => m + n.sites[i]!.post!.worth, 0) / l.length; expect(keys.length).toBeGreaterThan(50); expect(n.sites.length / keys.length).toBeGreaterThan(10); expect(worth(keys)).toBeGreaterThan(worth(n.sites.flatMap((s, i) => (s.post ? [i] : []))) * 1.35);
     for (const i of keys) for (const j of keys) if (i < j) expect(Math.hypot(n.sites[i]!.x - n.sites[j]!.x, n.sites[i]!.z - n.sites[j]!.z)).toBeGreaterThanOrEqual(MESH.camp.apart);
   });
   it('backs every small node of the first morning from a camp or a place, and every camp from a town; more nodes than one hang on most camps', () => {

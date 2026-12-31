@@ -66,6 +66,12 @@ describe('the front, where somebody stands before it', () => {
       switchDeep(g.zone, false); expect(g.war(h.from as OutpostId).lent).toBeUndefined(); expect(g.war(h.from as OutpostId).men).toBeCloseTo(less + h.set, 5);
     } finally { switchDeep(g.zone, false); }
   }, 120_000);
+  it('is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone', () => {
+    const g = game(), net = m.f.outpostNet(g.f.plan), camps = net.keys.map((i) => net.sites[i]!.post!).filter((d) => g.war(d.id).camp !== undefined || g.war(d.id).men >= 8); expect(camps.length).toBeGreaterThan(3); let d: OutpostDef | null = null, held: EnemyEntity[] = [];
+    for (const c of camps) { g.war(c.id).men = 20; g.to(c.x + 60, c.z); g.step(2500); expect(g.theirs(c.id).length, c.id).toBeGreaterThan(14); held = g.theirs(c.id).filter((e) => /:(elf|dwarf)_/.test(e.def.id)); if (held.length) { d = c; break; } } expect(d).not.toBeNull();
+    const n = g.theirs(d!.id).length; for (const hear of m.state.ON_NEWS) hear(g.f, [{ t: 'outpostGoes', id: d!.id }]); const free = (): NpcEntity | undefined => [...g.zone.npcs.values()].find((e) => e.wire.n === 'Elf' || e.wire.n === 'Dwarf' || /^front:(elf|dwarf)_/.test(e.wire.d)), first = free()!; expect(first).toBeDefined(); const from = { x: first.move.x, z: first.move.z }; g.war(d!.id).men--; g.step(1500); expect(g.theirs(d!.id).length).toBeLessThan(n);
+    g.step(8000); const now = free(); if (now) expect(Math.hypot(now.move.x - from.x, now.move.z - from.z)).toBeGreaterThan(5); g.to(d!.x + 900, d!.z + 900); g.step(3000); g.step(200_000); expect(free()).toBeUndefined();
+  }, 200_000);
   it('is saved with the war, only what has changed, and is the same when it is read again', async () => {
     const { changeOf, warFrom } = await import('../src/world/frontline/war/save.ts'), g = game(); g.step(3000); const was = g.f.war, one = changeOf(was, null, []), c = JSON.parse(JSON.stringify(one)) as typeof one, o = c.outposts!; expect(o.anew).toBe(true);
     const saved = { lands: c.lands, budget: c.budget, now: c.now, next: c.next, nodes: c.nodes!, convoys: [...c.convoys!], more: c.more!, outposts: { ...o.rest, key: o.key, posts: o.posts } }, again = m.f.openFront(g.f.plan, warFrom(g.f.plan, saved), warFrom(g.f.plan, saved).front); expect(again).toEqual(JSON.parse(JSON.stringify(was.front)));
