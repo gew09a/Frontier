@@ -1,17 +1,42 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/route.test.ts (14 tests) 22308ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1431ms
-   ✓ the Aldermark (8)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 596ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 18383ms
-     ✓ leads out of every town by each of its gates, and never round by another one 489ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 863ms
+ ❯ packages/client/test/front-way.test.ts (4 tests | 1 failed) 13995ms
+   ❯ the way the arrow leads (4)
+     ✓ leads from the camp to everything a newcomer is sent for 5841ms
+     ✓ and from each heap to the next ones, from whichever side he comes 1935ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1337ms
+     × leads round the hairpin below Eastgate, and not over the scarp between its legs, on foot and on a horse 171ms
 
- Test Files  1 passed (1)
-      Tests  14 passed (14)
-   Start at  21:50:02
-   Duration  26.78s (tests 84%, transform 14%, import 3%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/client/test/front-way.test.ts > the way the arrow leads > leads round the hairpin below Eastgate, and not over the scarp between its legs, on foot and on a horse
+AssertionError: expected [ Array(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "up at 1: stands at 2778, 508",
++   "up at 1.6: stands at 2778, 508",
++ ]
+
+ ❯ packages/client/test/front-way.test.ts:55:17
+     53|       if (off > 8) bad.push(`${a === low ? 'up' : 'down'} at ${pace}: …
+     54|     }
+     55|     expect(bad).toEqual([]);
+       |                 ^
+     56|   }, 240_000);
+     57| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  21:49:57
+   Duration  14.16s (tests 100%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/front-way.test.ts,title=packages/client/test/front-way.test.ts > the way the arrow leads > leads round the hairpin below Eastgate%2C and not over the scarp between its legs%2C on foot and on a horse,line=55,column=17::AssertionError: expected [ Array(2) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "up at 1: stands at 2778, 508",%0A+   "up at 1.6: stands at 2778, 508",%0A+ ]%0A%0A ❯ packages/client/test/front-way.test.ts:55:17%0A%0A
