@@ -9,6 +9,17 @@ export const NET = {
 } as const;
 
 /**
+ * The ring round us (the owner, 31 December): as long as it is short every node of it is manned, men within sight of each other. The longer it gets the further apart are those they hold with
+ * more men and with works, on the ground that is worth it; between them there are barricades across the ways, and patrols that walk from one to the next.
+ */
+export const RING = {
+  /** So many nodes at the front of a zone: up to the first all of them are held alike; from there on two strong ones have one between them at least, and from the second number on two. */ short: 40, long: 90,
+  /** At a strong one so many times as many men, and it grows so much sooner; at a barricade between them so many stand watch. */ strong: 1.3, sooner: 1.6, watch: 2,
+  /** One patrol for so many nodes between strong ones, so many men in each, over so many nodes before it turns round; at most so many in a zone. */ per: 5, men: 4, legs: 9, most: 16,
+  /** Where we have broken in they do not dig in at the very next node if there is better ground right behind it: by so much it has to be better. What a river, a ridge or the edge of a wood is worth then, on top of what the spot is worth anyway. */ better: 2, ground: { open: 0, wood: 2.5, rim: 4, rise: 3, road: 0, bend: 0, pass: 3, crossing: 1, bridge: 4 },
+} as const;
+
+/**
  * What one grows into, each a place by itself: a cold spot; a fire with a few men; tents and a barricade across whatever it watches; earthworks, stakes and a lookout; and where the front
  * has stood still for days a fort with a palisade and a tower. Never a wall from one to the next (the owner, 30 December): between them lies open country.
  */
@@ -36,7 +47,7 @@ export const MEN = {
   mps: 2.3, /** They look round for who is needed where once in so long, and so many parties set out at once at most, and are on the road together. */ look: 10 * S, atOnce: 4, about: { theirs: 28, ours: 10 },
   /** In one party. */ least: 2, most: { theirs: 6, ours: 4 },
   /** Nobody comes from further off than this. */ far: 3200, /** With nobody to spare anywhere, an outpost that matters so much less gives men to another. */ gives: 4,
-  /** What a place keeps at home: of theirs, a share of what it has when it is whole; ours, so many at the portal and in any other place. */ keeps: { share: 0.62, ours: 9, place: 5 },
+  /** What a place keeps at home: of theirs, a share of what it has when it is whole; ours, so many at the portal and in any other place. */ keeps: { share: 0.62, /** And where we have broken in on its ground: its reserve goes. */ reserve: 0.42, ours: 9, place: 5 },
 } as const;
 export const HEAT = {
   /** Where they have lost one, the next ones hear of it, and those behind them. */ next: 1, second: 0.45, /** One of theirs has fallen there. */ man: 0.06, most: 4, /** Half of it is forgotten in so long. */ half: 70 * MIN,

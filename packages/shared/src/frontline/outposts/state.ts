@@ -18,7 +18,7 @@ export interface OutpostWar {
 }
 /** Some of them on the way from one site to the next, on foot. */
 export interface Band {
-  id: number; side: Side; /** To stay there; to join one that is held to their own ground; to take one of the others'; with a wagon, to stay; home. */ job: 'man' | 'join' | 'take' | 'haul' | 'home'; /** Loads on their wagon, or on their backs. */ load: number; men: number; /** How many set out, and from where. */ came: number; home: SiteId;
+  id: number; side: Side; /** To stay there; to join one that is held to their own ground; to take one of the others'; with a wagon, to stay; home. */ job: 'man' | 'join' | 'take' | 'haul' | 'home' | /** Along the line, from one strong point to the next and back. */ 'round'; /** How often they have turned: each time their way is another one. */ turn?: number; /** Loads on their wagon, or on their backs. */ load: number; men: number; /** How many set out, and from where. */ came: number; home: SiteId;
   /** The last site they passed, those to come, and metres on the way to the next. */ from: SiteId; via: SiteId[]; at: number;
 }
 export interface OutpostsWar {
@@ -35,6 +35,6 @@ export function copyOutposts(o: OutpostsWar): OutpostsWar {
   return { ...o, posts, stock: { ...o.stock }, ...(o.tide ? { tide: { ...o.tide, day: [...o.tide.day] } } : {}), ...(o.food ? { food: { ...o.food } } : {}), bands: o.bands.map((b) => ({ ...b, via: [...b.via] })) };
 }
 /** What the front has to know of the places: whose each is (null: fought over), how many live there, how many of them can be spared, and somebody who comes or goes. */
-export interface Places { side(id: NodeId): Side | null; men(id: NodeId): number; spare(id: NodeId): number; move(id: NodeId, n: number): void; /** Places in whose ground our men can stay (pace.ts, `reachOf`); left out: everywhere. */ reach?(): ReadonlySet<NodeId>; /** So many men come to their places in a zone from further inland. */ fresh?(land: string, n: number): void }
+export interface Places { side(id: NodeId): Side | null; men(id: NodeId): number; /** `urgent`: we have broken in on its ground, and its reserve may go. */ spare(id: NodeId, urgent?: boolean): number; move(id: NodeId, n: number): void; /** Places in whose ground our men can stay (pace.ts, `reachOf`); left out: everywhere. */ reach?(): ReadonlySet<NodeId>; /** So many men come to their places in a zone from further inland. */ fresh?(land: string, n: number): void }
 export const sideOf = (net: Net, o: OutpostsWar, p: Pick<Places, 'side'>, site: number): Side | null => { const s = net.sites[site]!; return s.post ? (o.posts[s.post.id]?.by ?? null) : p.side(s.id as NodeId); };
 export const warAt = (net: Net, o: OutpostsWar, site: number): OutpostWar | null => { const p = net.sites[site]!.post; return p ? o.posts[p.id] ?? null : null; };

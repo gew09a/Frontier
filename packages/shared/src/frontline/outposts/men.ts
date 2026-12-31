@@ -1,13 +1,14 @@
 import type { FrontPlan, LandId, NodeId } from '../types.ts';
 import { wantOf, waysTo, weightOf, type Lay } from './front.ts';
 import { linkNo, metresOf, netOf, siteNo } from './net.ts';
+import { roundFrom } from './ring.ts';
 import { warAt, type Band, type OutpostsWar, type OutpostWar, type Places } from './state.ts';
 import { answerAt, type Answer } from './pace.ts';
-import { CLASH, HEAT, MEN, PACE, POST, STRIP, STUFF, TAKE, type Stage } from './tuning.ts';
+import { CLASH, HEAT, MEN, PACE, POST, RING, STRIP, STUFF, TAKE, type Stage } from './tuning.ts';
 import type { Net, Side, SiteId } from './types.ts';
 
 /** Who is sent where, and who is on the road. Nobody comes out of nothing: whoever stands at an outpost has come on foot from a place, or from an outpost that could spare him; and what he builds with has come on a wagon. */
-export interface Round { readonly plan: FrontPlan; readonly net: Net; readonly o: OutpostsWar; readonly p: Places; readonly l: Lay; readonly now: number; readonly dt: number; readonly alarm: number; /** How each zone answers (pace.ts). */ readonly ans: Readonly<Record<LandId, Answer>>; /** It has gone back as far as it may in a day (pace.ts, `atFloor`). */ readonly low?: boolean }
+export interface Round { readonly plan: FrontPlan; readonly net: Net; readonly o: OutpostsWar; readonly p: Places; readonly l: Lay; readonly now: number; readonly dt: number; readonly alarm: number; /** How each zone answers (pace.ts). */ readonly ans: Readonly<Record<LandId, Answer>>; /** It has gone back as far as it may in a day (pace.ts, `atFloor`). */ readonly low?: boolean; /** Places on whose ground we have broken in just now. */ readonly urgent?: ReadonlySet<NodeId> }
 export const linkBetween = (net: Net, a: SiteId, b: SiteId): number => { const k = linkNo(net, `${a}|${b}`); return k >= 0 ? k : linkNo(net, `${b}|${a}`); };
 export const legOf = (plan: FrontPlan, b: Pick<Band, 'from' | 'via'>): number => { const k = b.via[0] ? linkBetween(netOf(plan), b.from, b.via[0]) : -1; return k < 0 ? 0 : metresOf(plan, k); };
 /** A wagon is slower than men with nothing but their packs. */
@@ -26,7 +27,7 @@ function wantHere(s: Round, i: number): { stage: Stage; men: number } { const a 
 const busy = (s: Round, i: number, w: OutpostWar): boolean => !s.l.front[i] && (w.built > wants(s, i).stage + 0.01 || w.stuff >= STUFF.least);
 /** More of them there than are wanted, who may leave. */
 function spareAt(s: Round, i: number): number {
-  const w = warAt(s.net, s.o, i); if (!w) return s.p.spare(s.net.sites[i]!.id as NodeId);
+  const w = warAt(s.net, s.o, i); if (!w) { const id = s.net.sites[i]!.id as NodeId; return s.p.spare(id, s.urgent?.has(id)); }
   return w.fight || w.idle === undefined || s.now - w.idle < POST.stays ? 0 : w.men - Math.max(wants(s, i).men, busy(s, i, w) ? STRIP.hands : 0);
 }
 export function setOut(s: Round, side: Side, job: Band['job'], from: number, next: Int32Array, to: number, men: number, load = 0): Band {
@@ -77,6 +78,20 @@ function homeward(s: Round, side: Side, i: number): { to: number; next: Int32Arr
   const { order, next } = waysTo(s.net, s.l, side, i, metres(s)), to = order.find((j) => s.net.sites[j]!.post === null); if (to === undefined) return null;
   const back = new Int32Array(next.length).fill(-1); for (let j = to; j !== i; j = next[j]!) back[next[j]!] = j; return { to, next: back };
 }
+// ── Along the line ─────────────────────────────────────────────────────────────
+/** At the end of their round: back the way along the line, or another one if it has moved. */
+function turnRound(s: Round, b: Band, i: number): boolean {
+  const via = roundFrom(s.net, s.l, i); if (via.length < 2) return false; b.at = 0; b.from = s.net.sites[i]!.id; b.via = via.map((j) => s.net.sites[j]!.id); b.turn = (b.turn ?? 0) + 1; return true;
+}
+/** Where the line is too long to hold all of it some walk along it, from the strong points. */
+export function patrol(s: Round): void {
+  const { net, o, l } = s, gone = net.sites.map((_, i) => i).filter((i) => l.rank[i] === 'between'), on = o.bands.filter((b) => b.job === 'round'); if (!gone.length || on.length >= Math.min(RING.most, Math.ceil(gone.length / RING.per))) return;
+  // First the strong points themselves.
+  const strong = net.sites.map((_, i) => i).filter((i) => l.rank[i] === 'strong' && l.front[i]), held = strong.filter((i) => warAt(net, o, i)!.men >= 3); if (held.length < strong.length * 0.5) return;
+  // Where the nearest one is furthest away.
+  const at = on.map((b) => net.sites[siteNo(net, b.via[0] ?? b.from)]!), far = (i: number): number => at.reduce((m, q) => Math.min(m, Math.abs(q.x - net.sites[i]!.x) + Math.abs(q.z - net.sites[i]!.z)), 1e6), to = held.sort((a, b) => far(b) - far(a) || a - b)[0]; if (to === undefined) return;
+  const from = sourceFor(s, 'theirs', to, RING.men), via = roundFrom(net, l, to); if (!from || via.length < 2) return; const b = setOut(s, 'theirs', 'round', from.from, from.next, to, Math.min(RING.men, from.men)); b.via.push(...via.map((j) => net.sites[j]!.id));
+}
 /** Wagons: what lies at an outpost behind the front goes to the nearest one in front that wants to build, and only what it lacks then is fetched from a place. What nobody needs goes home. */
 export function haul(s: Round, side: Side): void {
   const { net, o, l } = s, list: { i: number; need: number; v: number }[] = []; if (o.bands.filter((b) => b.side === side && b.job === 'haul').length >= STUFF.about) return;
@@ -125,7 +140,7 @@ export function walk(s: Round, seen: ReadonlySet<string>, arrive: (b: Band, site
     if (foe && leg - b.at < CLASH.meet) { if (!seen.has(b.via[0]!)) blows(b, w, s.dt, 1, CLASH.gives[Math.min(4, Math.floor(w.built)) as 0]); continue; }
     b.at += (paceOf(b) * s.dt) / 1000;
     for (let m = leg; b.at >= m && !done.has(b); m = legOf(plan, b)) {
-      const i = siteNo(net, b.via[0]!), last = b.via.length === 1; if (i < 0 || last || (s.l.side[i] !== b.side && b.job !== 'join')) { done.add(b); if (i >= 0) arrive(b, i); } else { b.at -= m; b.from = b.via.shift()!; }
+      const i = siteNo(net, b.via[0]!), last = b.via.length === 1; if (last && b.job === 'round' && i >= 0 && s.l.side[i] === b.side && turnRound(s, b, i)) continue; if (i < 0 || last || (s.l.side[i] !== b.side && b.job !== 'join')) { done.add(b); if (i >= 0) arrive(b, i); } else { b.at -= m; b.from = b.via.shift()!; }
     }
   }
   o.bands = o.bands.filter((b) => b.men >= 0.5 && !done.has(b));

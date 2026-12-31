@@ -62,14 +62,16 @@ export function wireBands(f: Front, known: ReadonlySet<number>, stands: (b: Band
   const net = netOf(f.plan), l = layNow(f), ours = net.sites.filter((s, i) => l.side[i] === 'ours' || (s.post && f.o.posts[s.post.id]!.held?.by === 'ours'));
   return f.o.bands.flatMap((b): WireBand[] => {
     const p = whereBand(f.plan, b); if (b.side === 'theirs' && b.job !== 'take' && !ours.some((s) => Math.abs(s.x - p.x) < SEEN_M && Math.abs(s.z - p.z) < SEEN_M)) return [];
-    return [{ id: b.id, side: b.side, job: b.job, men: Math.ceil(b.men), load: Math.round(b.load), at: Math.round(gone(f.plan, b) + b.at), mps: stands(b) ? 0 : paceOf(b), to: b.via.at(-1)!, ...(known.has(b.id) ? {} : { way: wayOfBand(f.plan, b).flatMap(([x, z]) => [Math.round(x), Math.round(z)]) }) }];
+    return [{ id: b.id, side: b.side, job: b.job, men: Math.ceil(b.men), load: Math.round(b.load), at: Math.round(gone(f.plan, b) + b.at), mps: stands(b) ? 0 : paceOf(b), to: b.via.at(-1)!, ...(known.has(bandKey(b)) ? {} : { way: wayOfBand(f.plan, b).flatMap(([x, z]) => [Math.round(x), Math.round(z)]) }) }];
   });
 }
+/** Another number whenever its way is another one: only then it goes over the wire again. */
+export const bandKey = (b: Pick<Band, 'id' | 'turn'>): number => b.id * 256 + ((b.turn ?? 0) % 256);
 /** All of its way from where it set out, as it was then: whoever draws it does not have to know which part is done. */
 interface Way { points: readonly (readonly [number, number])[]; /** Metres to the end of every leg, by the site there. */ legs: ReadonlyMap<string, number> }
 const ways = new Map<string, Way>();
 function fullWay(plan: FrontPlan, b: Band): Way {
-  const key = `${netOf(plan).key}:${b.id}:${b.home}:${b.via.at(-1)}`, had = ways.get(key); if (had) return had;
+  const key = `${netOf(plan).key}:${b.id}:${b.turn ?? 0}:${b.home}:${b.via.at(-1)}`, had = ways.get(key); if (had) return had;
   const points: (readonly [number, number])[] = [], legs = new Map<string, number>([[b.from, 0]]); let from: SiteId = b.from, m = 0;
   for (const id of b.via) { const net = netOf(plan), k = linkBetween(net, from, id); if (k < 0) break; const w = footway(plan, k), p = net.sites[net.links[k]!.a]!.id === from ? w.points : [...w.points].reverse(); points.push(...(points.length ? p.slice(1) : p)); m += w.length; legs.set(id, m); from = id; }
   if (ways.size > 200) ways.delete(ways.keys().next().value!); const way = { points, legs }; ways.set(key, way); return way;

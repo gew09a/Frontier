@@ -20,7 +20,7 @@ import type { OutpostId } from './types.ts';
 export const placesOf = (plan: FrontPlan, w: War, near?: Partial<Record<NodeId, number>>): Places => ({
   side(id) { const n = w.nodes[id]; return n.phase === 'enemy' ? (isWon(w, landOf(id)) ? null : 'theirs') : isOurs(n) || n.phase === 'staging' ? 'ours' : null; },
   men: (id) => (w.nodes[id].phase === 'enemy' ? w.budget[id] ?? 0 : w.nodes[id].garrison),
-  spare: (id) => (w.nodes[id].phase === 'enemy' ? ((near?.[id] ?? 0) > 0 && w.now - w.nodes[id].aboutAt < WAR.place.holds ? 0 : (w.budget[id] ?? 0) - wholeAt(plan, id) * fedShare(w.front, id) * MEN.keeps.share) : w.nodes[id].garrison - (id === homeOf(plan).id ? MEN.keeps.ours : MEN.keeps.place)),
+  spare: (id, urgent) => (w.nodes[id].phase === 'enemy' ? ((near?.[id] ?? 0) > 0 && w.now - w.nodes[id].aboutAt < WAR.place.holds ? 0 : (w.budget[id] ?? 0) - wholeAt(plan, id) * fedShare(w.front, id) * (urgent ? MEN.keeps.reserve : MEN.keeps.share)) : w.nodes[id].garrison - (id === homeOf(plan).id ? MEN.keeps.ours : MEN.keeps.place)),
   move(id, n) { if (w.nodes[id].phase === 'enemy') w.budget[id] = Math.max(0, (w.budget[id] ?? 0) + n); else w.nodes[id].garrison = Math.max(0, w.nodes[id].garrison + n); },
   reach() { return reachOf(plan, this.side); },
   // Wherever most are missing; no place ever holds more than it is made for.

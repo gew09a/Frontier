@@ -20,11 +20,11 @@ describe('the front that moves', () => {
     // Far from where anybody begins: that it is ours, and a camp, nobody can have worked out anew.
     const said = (): string => (one.bot.messages as readonly { t: string; text?: string }[]).filter((q) => q.t === 'notice').at(-1)?.text ?? '';
     one.bot.send({ t: 'dev', cmd: { k: 'post', do: 'goto', n: 12 } }); await until('the way there', () => /\(o\d+, /.test(said()), 20_000); const mine = /\((o\d+), /.exec(said())![1]!;
-    await until('him to be there', async () => { one.bot.send({ t: 'dev', cmd: { k: 'post', do: 'list' } }); await sleep(400); return said().includes(`(${mine}, 6`); }, 30_000);
-    one.bot.send({ t: 'dev', cmd: { k: 'post', do: 'ours' } }); one.bot.send({ t: 'dev', cmd: { k: 'post', do: 'grow' } }); await until('it to be ours', () => { const w = one.posts().get(mine as WireOutpost['id']); return w?.by === 'ours' && w.lvl >= 12; }, 20_000);
-    await until('it to be written down', async () => (await saved()).some((r) => r.id === mine && r.by === 'ours' && r.built >= 3), 20_000);
+    await until('him to be there', async () => { one.bot.send({ t: 'dev', cmd: { k: 'post', do: 'list' } }); await sleep(400); return said().includes(`(${mine}, 4`); }, 30_000);
+    one.bot.send({ t: 'dev', cmd: { k: 'post', do: 'ours' } }); one.bot.send({ t: 'dev', cmd: { k: 'post', do: 'grow' } }); await until('it to be ours', () => { const w = one.posts().get(mine as WireOutpost['id']); return w?.by === 'ours' && w.lvl >= 8; }, 20_000);
+    await until('it to be written down', async () => (await saved()).some((r) => r.id === mine && r.by === 'ours' && r.built >= 2), 20_000);
     one.s.process.kill('SIGKILL'); expect((await one.s.exited).signal).toBe('SIGKILL'); const was = await saved(), bands = (await sql(db, "select state -> 'bands' as bands, net from frontline.front_net"))[0] as { bands: { id: number }[]; net: string };
-    const two = await server(), now = two.posts(); expect(now.get(mine as WireOutpost['id'])).toMatchObject({ by: 'ours' }); expect(now.get(mine as WireOutpost['id'])!.lvl).toBeGreaterThanOrEqual(12);
+    const two = await server(), now = two.posts(); expect(now.get(mine as WireOutpost['id'])).toMatchObject({ by: 'ours' }); expect(now.get(mine as WireOutpost['id'])!.lvl).toBeGreaterThanOrEqual(7);
     // Whoever had men has them still; nobody has begun at the beginning.
     for (const r of was) { const w = now.get(r.id); if (r.by === 'ours') expect([r.id, w?.by]).toEqual([r.id, 'ours']); if (r.by === 'theirs' && r.men >= 2) expect([r.id, w?.by, Math.abs((w?.men ?? 0) - r.men) <= 3]).toEqual([r.id, 'theirs', true]); }
     expect((await sql(db, "select state -> 'bands' as bands from frontline.front_net"))[0]!.bands.length + 6).toBeGreaterThanOrEqual(bands.bands.length);

@@ -5,7 +5,8 @@ import type { FrontChange, FrontOutposts, FrontSaved } from '../types.ts';
 const REST = ['dice', 'onlineSince', 'pickets'] as const;
 /** Of the front that moves: what belongs to all of it, and whoever has changed since the last time; after the first morning, or on another land, all of them. */
 function outpostsOf(o: OutpostsWar, was: OutpostsWar | undefined): FrontOutposts {
-  const { key, posts, ...rest } = o, anew = was?.key !== key; return { key, anew, rest, posts: anew ? posts : Object.fromEntries(Object.entries(posts).filter(([id, p]) => JSON.stringify(p) !== JSON.stringify(was!.posts[id as keyof typeof posts]))) };
+  const same = (a: object, b: object | undefined): boolean => { if (!b) return false; const p = a as Record<string, unknown>, q = b as Record<string, unknown>; for (const k in p) if (p[k] !== q[k] && (typeof p[k] !== 'object' || JSON.stringify(p[k]) !== JSON.stringify(q[k]))) return false; for (const k in q) if (!(k in p)) return false; return true; };
+  const { key, posts, ...rest } = o, anew = was?.key !== key; return { key, anew, rest, posts: anew ? posts : Object.fromEntries(Object.entries(posts).filter(([id, p]) => !same(p, was!.posts[id as keyof typeof posts]))) };
 }
 /** A war written down before this one was fought by other rules, on another land: it begins anew. Characters are not touched. */
 const EDITION = 3;

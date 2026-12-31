@@ -5,13 +5,13 @@ import { landOf, type FrontPlan, type NodeId } from '../types.ts';
 import { layOf, wantOf, yields, type Lay } from './front.ts';
 import { grow, leaves, stir } from './grow.ts';
 import { hold, OTHER, tendHeld } from './held.ts';
-import { blows, etaMs, haul, look, setOut, sourceFor, walk, type Round } from './men.ts';
+import { blows, etaMs, haul, look, patrol, setOut, sourceFor, walk, type Round } from './men.ts';
 import { netOf, siteNo } from './net.ts';
 import { isHomely, isSettled, newOutposts } from './first.ts';
 import { copyOutposts, warAt, type Band, type OutpostsWar, type OutpostWar, type Places } from './state.ts';
 import { answerAt, answersFor, atFloor, ebb, sizeOfZone, starve } from './pace.ts';
-import { CLASH, MEN, PACE, POST, PRESS, STARVES, TAKE } from './tuning.ts';
-import type { OutpostId, Side } from './types.ts';
+import { CLASH, HEAT, MEN, PACE, POST, PRESS, STARVES, TAKE } from './tuning.ts';
+import type { Net, OutpostId, Side } from './types.ts';
 
 /**
  * The front by rules alone: `tendOutposts` lets time pass, `outpostDeed` is what people have done. Both write to what they are given (a copy, `copyOutposts`) and say what has happened.
@@ -42,8 +42,10 @@ export function tendOutposts(plan: FrontPlan, o: OutpostsWar, p: Places, dt: num
   grow(s, (id, what, stage) => a.news.push({ t: what === 'grown' ? 'outpostGrown' : 'outpostStripped', id, by: o.posts[id]!.by!, stage }));
   walk(s, a.seen ?? NOBODY, (b, i) => arrive(s, a, b, i));
   net.sites.forEach((q, i) => { const w = warAt(net, o, i); if (w) tend(s, a, q.id as OutpostId, i, w); });
-  if (now >= o.lookAt) { o.lookAt = now + MEN.look / 2; o.turn = o.turn === 'ours' ? 'theirs' : 'ours'; const was = o.ids, fresh: Round = { ...s, l: layOf(net, o, p, home) }; haul(fresh, o.turn); look(fresh, o.turn); for (const b of o.bands) if (b.id >= was) a.news.push(outOf(s.plan, b)); if (now >= o.pressAt) press(fresh, a); }
+  if (now >= o.lookAt) { o.lookAt = now + MEN.look / 2; o.turn = o.turn === 'ours' ? 'theirs' : 'ours'; const was = o.ids, fresh: Round = { ...s, l: layOf(net, o, p, home), urgent: brokenIn(net, o) }; haul(fresh, o.turn); if (o.turn === 'theirs') patrol(fresh); look(fresh, o.turn); for (const b of o.bands) if (b.id >= was) a.news.push(outOf(s.plan, b)); if (now >= o.pressAt) press(fresh, a); }
 }
+/** On whose ground there is fighting now: the place behind it gives what it has kept back. */
+function brokenIn(net: Net, o: OutpostsWar): ReadonlySet<NodeId> { const out = new Set<NodeId>(); for (const s of net.sites) if (s.post?.of && (o.posts[s.post.id]?.heat ?? 0) >= HEAT.hot) out.add(s.post.of); return out; }
 const NOBODY: ReadonlySet<string> = new Set();
 const outOf = (plan: FrontPlan, b: Band): OutpostNews => ({ t: 'bandOut', ms: etaMs(plan, b), band: b.id, side: b.side, job: b.job, men: b.men, load: b.load, from: b.home, to: b.via.at(-1)! });
 
@@ -53,7 +55,7 @@ function change(s: Round, a: OutpostsAround, id: OutpostId, w: OutpostWar, by: S
 }
 /** Thrown out: whoever has lost it hears of it, those behind him as well; and whoever has it now has to hold it. */
 function taken(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: OutpostWar, by: Side, men: number): void {
-  const was = w.held ? w.held.was : w.by; hold(s, w, by, men); stir(s, i, OTHER[by]); stir(s, i, by, 0.5); w.heat = Math.max(w.heat, 1); a.news.push({ t: 'outpostTaken', id, by, was });
+  const was = w.held ? w.held.was : w.by; hold(s, w, by, men); /* Theirs look round at once for who is to close it. */ if (by === 'ours') { s.o.lookAt = s.now; s.o.turn = 'ours'; } stir(s, i, OTHER[by]); stir(s, i, by, 0.5); w.heat = Math.max(w.heat, 1); a.news.push({ t: 'outpostTaken', id, by, was });
 }
 function arrive(s: Round, a: OutpostsAround, b: Band, i: number): void {
   const { net, o, p } = s, q = net.sites[i]!, w = warAt(net, o, i), id = q.id as OutpostId;

@@ -34,9 +34,9 @@ describe('the front, where somebody stands before it', () => {
   }, 120_000);
   it('is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours', () => {
     const g = game(), d = g.fire(); g.to(d.x + 40, d.z + 20); g.step(4000);
-    expect(g.theirs(d.id).length).toBe(Math.ceil(g.war(d.id).men)); expect(g.theirs(d.id).length).toBeLessThanOrEqual(3);
+    expect(g.theirs(d.id).length).toBe(Math.ceil(g.war(d.id).men)); expect(g.theirs(d.id).length).toBeLessThanOrEqual(6);
     for (const e of g.theirs(d.id)) g.kill(e); g.step(2000); expect(g.war(d.id).men).toBe(0); expect(g.war(d.id).by).toBe('theirs');
-    const y = m.f.yardOf(g.f.plan, d, 'theirs'); g.to(y.fire.x + 3, y.fire.z + 3); g.step(30_000); expect(g.o.raise.get(d.id)).toBeGreaterThan(0.3); g.step(34_000);
+    const y = m.f.yardOf(g.f.plan, d, 'theirs'); g.to(y.fire.x + 3, y.fire.z + 3); g.step(12_000); expect(g.o.raise.get(d.id)).toBeGreaterThan(0.3); g.step(15_000);
     expect(g.war(d.id).held).toMatchObject({ by: 'ours', was: 'theirs' }); expect(g.notices.join(' ')).toContain('Hold it until our soldiers arrive');
     // They set out from the nearest of ours, and are seen on the road.
     g.step(5000); const band = g.f.war.front!.bands.find((b) => b.job === 'join' && b.via.at(-1) === d.id)!; expect(band).toBeDefined(); expect(g.said.some((q) => q.bands?.some((b) => b.id === band.id && (b.way?.length ?? 0) > 3))).toBe(true);
@@ -44,7 +44,7 @@ describe('the front, where somebody stands before it', () => {
     expect(g.war(d.id).held).toBeUndefined(); expect(g.war(d.id).by).toBe('ours'); expect(onFoot).toBeGreaterThan(0); expect(least).toBeLessThan(30); g.step(6000); expect(g.ours(d.id).length).toBeGreaterThan(0);
   }, 240_000);
   it('comes back to them if nobody stays', () => {
-    const g = game(), d = g.fire(); g.to(d.x + 40, d.z); g.step(3000); for (const e of g.theirs(d.id)) g.kill(e); g.to(d.x + 3, d.z + 3); g.step(66_000); expect(g.war(d.id).held?.by).toBe('ours');
+    const g = game(), d = g.fire(); g.to(d.x + 40, d.z); g.step(3000); for (const e of g.theirs(d.id)) g.kill(e); g.to(d.x + 3, d.z + 3); g.step(27_000); expect(g.war(d.id).held?.by).toBe('ours'); const w = g.f.war.front!; w.bands = w.bands.filter((b) => b.side !== 'ours');
     g.to(d.x + 900, d.z); g.step(40_000); expect(g.war(d.id)).toMatchObject({ by: 'theirs' }); expect(g.war(d.id).held).toBeUndefined();
   }, 120_000);
   it('sends wagons one can stop, and what was on them is there for whoever has stopped them', () => {

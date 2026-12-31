@@ -1,4 +1,4 @@
-import { outpostLook, viewKeyOf, wireBands, wireNet, wireOutposts, frontOf, type OutpostId, type OutpostServerMsg, type WireOutpost } from '@frontier/shared/frontline';
+import { bandKey, outpostLook, viewKeyOf, wireBands, wireNet, wireOutposts, frontOf, type OutpostId, type OutpostServerMsg, type WireOutpost } from '@frontier/shared/frontline';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { FrontWar } from '../war/state.ts';
 import { fighting } from './bands.ts';
@@ -16,11 +16,11 @@ export function tellFront(f: FrontWar, o: Front): void {
   const list: WireOutpost[] = [];
   for (const [id, w] of o.wires) { const text = textOf(f, w); if (o.told.get(id) !== text) { o.told.set(id, text); list.push(w); } }
   for (const id of o.told.keys()) if (!o.wires.has(id)) { o.told.delete(id); list.push(emptyWire(id)); }
-  const road = f.zone.now >= o.bandsAt || warOf(f).bands.some((b) => !o.toldBands.has(b.id)) ? roadOf(f, o) : null; if (road) o.bandsAt = f.zone.now + ROAD_MS;
+  const road = f.zone.now >= o.bandsAt || warOf(f).bands.some((b) => !o.toldBands.has(bandKey(b))) ? roadOf(f, o) : null; if (road) o.bandsAt = f.zone.now + ROAD_MS;
   if (list.length || road) f.tell({ t: 'outposts', full: false, list, ...(road ? { bands: road } : {}) } satisfies OutpostServerMsg);
 }
 function roadOf(f: FrontWar, o: Front): NonNullable<OutpostServerMsg['bands']> | null {
-  const list = wireBands(frontOf(f.plan, f.war)!, o.toldBands, (b) => { const c = o.columns.get(b.id); return c !== undefined && fighting(f, c); }); const text = JSON.stringify(list); o.toldBands = new Set(list.map((b) => b.id)); if (text === o.toldRoad) return null; o.toldRoad = text; return list;
+  const list = wireBands(frontOf(f.plan, f.war)!, o.toldBands, (b) => { const c = o.columns.get(b.id); return c !== undefined && fighting(f, c); }); const text = JSON.stringify(list); { const told = new Set(list.map((b) => b.id)); o.toldBands = new Set(warOf(f).bands.filter((b) => told.has(b.id)).map(bandKey)); } if (text === o.toldRoad) return null; o.toldRoad = text; return list;
 }
 export function tellNewcomer(f: FrontWar, o: Front, p: PlayerEntity): void {
   const q = frontOf(f.plan, f.war); if (!q) return; if (!o.wires.size) look(f, o);
