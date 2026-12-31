@@ -73,8 +73,6 @@ export function wallPlan(net: Net, site: (id: string) => number, id: WallId): Wa
   }
   if (ends.length < 2) return null; if (w[2]) { const s = net.sites[site(w[2].split('.')[0]!)]; if (!s) return null; on.push({ id: s.id, end: 0 }); } return { id, from: ends[0]!, to: ends[1]!, on, open: [open[0]!, open[1]!] };
 }
-/** The same stretch, whichever way its outposts look. */
-export const bareOf = (id: WallId): string => id.replace(/\.\d+/g, '').split('~').sort().join('~');
 /** As the crow flies: how long it is, and so how many belong to it. */
 export const wallLength = (p: WallPlan): number => far(p.from, p.to);
 /** Men at the barricade, from each of its ends. */

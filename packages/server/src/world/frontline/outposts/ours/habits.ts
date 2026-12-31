@@ -33,7 +33,7 @@ function alarm(f: FrontWar, c: Camp, own: readonly Man[], others: readonly Man[]
   const crier = own.find((m) => up(m) && far(m) < 60); if (crier && foes.length > 0 && !own.some((m) => m.s.errand?.for === 'alarm')) emitAt(zone, { e: 'say', id: crier.e.id, text: CALLS[Math.floor(zone.now / 1000) % CALLS.length]!, aside: true }, crier.e.move.x, crier.e.move.z);
   let n = own.filter((m) => m.s.errand?.for === 'alarm').length; const go = (m: Man, most: number): void => {
     if (!up(m) || m.s.help !== undefined || m.s.up !== undefined || m.s.errand?.for === 'alarm' || far(m) < 9 || n >= most) return; const i = n++, a = (i % 2 ? 1 : -1) * (1.1 + Math.floor(i / 2) * 1.5), row = i > 9 ? 1.3 : 0;
-    m.s.errand = { for: 'alarm', until: zone.now + 20_000 }; m.s.route = null; m.s.doing = null; m.s.cover = { yaw: at.yaw }; m.s.post = { x: at.x + k * a - s * (4.5 + row), z: at.z - s * a - k * (4.5 + row), yaw: at.yaw };
+    m.s.errand = { for: 'alarm', until: zone.now + 20_000 }; m.s.route = null; m.s.doing = null; m.s.cover = { yaw: at.yaw, in: 1.8 + row }; m.s.post = { x: at.x + k * a - s * (4.5 + row), z: at.z - s * a - k * (4.5 + row), yaw: at.yaw };
   };
   const want = 4 + foes.length * 2; for (const m of [...own].sort((p, q) => far(p) - far(q))) go(m, want); for (const m of others) go(m, want + 4); for (const m of [...own, ...others]) if (m.s.errand?.for === 'alarm') m.s.errand.until = zone.now + 8000;
 }
@@ -48,7 +48,7 @@ const pick = <T>(zone: Zone, l: readonly T[]): T | undefined => l[Math.floor(zon
 function fidget(zone: Zone, c: Camp, m: Man): void {
   const { s, e } = m; if (s.errand?.for === 'mends' && zone.now > s.errand.until) { const q = s.errand; delete s.errand; s.doing = null; s.post = { ...q.back! }; return; }
   if (!calm(m) || e.spd > 0 || s.doing !== null || s.up !== undefined && zone.rng() < 0.5) return; const r = zone.rng();
-  if (r < 0.1 && s.cover) { e.doing = null; s.post.yaw = s.cover.yaw + (zone.rng() - 0.5) * 1.7; } else if (r < 0.125 && s.cover && !s.cover.bow && s.up === undefined) { const back = { ...s.post }, a = (zone.rng() - 0.5) * 3; s.errand = { for: 'mends', until: zone.now + 11_000 + zone.rng() * 9000, back }; s.doing = 'hammer'; s.post = { x: back.x + Math.cos(s.cover.yaw) * a + Math.sin(s.cover.yaw) * 0.25, z: back.z - Math.sin(s.cover.yaw) * a + Math.cos(s.cover.yaw) * 0.25, yaw: s.cover.yaw }; } void c;
+  if (r < 0.1 && s.cover) { e.doing = null; s.post.yaw = s.cover.yaw + (zone.rng() - 0.5) * 1.7; } else if (r < 0.125 && s.cover && s.cover.in < 3 && !s.cover.bow && s.up === undefined) { const back = { ...s.post }, a = (zone.rng() - 0.5) * 3; s.errand = { for: 'mends', until: zone.now + 11_000 + zone.rng() * 9000, back }; s.doing = 'hammer'; s.post = { x: back.x + Math.cos(s.cover.yaw) * a + Math.sin(s.cover.yaw) * 0.25, z: back.z - Math.sin(s.cover.yaw) * a + Math.cos(s.cover.yaw) * 0.25, yaw: s.cover.yaw }; } void c;
 }
 /** Whoever is down: the nearest who can leaves his place, pulls him back from the line, and gets him on his feet. */
 function care(f: FrontWar, c: Camp, men: readonly Man[]): void {
