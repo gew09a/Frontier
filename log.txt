@@ -1,29 +1,563 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/reach.test.ts (18 tests) 623300ms
-   ✓ where nobody climbs any more (18)
-     ✓ everything there is to do in hollowdown can be reached from its town on foot, and one gets back 31960ms
-     ✓ everything there is to do in sallowfen can be reached from its town on foot, and one gets back 18020ms
-     ✓ everything there is to do in elderwood can be reached from its town on foot, and one gets back 25198ms
-     ✓ everything there is to do in dawnreach can be reached from its town on foot, and one gets back 30198ms
-     ✓ everything there is to do in cinderlands can be reached from its town on foot, and one gets back 37350ms
-     ✓ everything there is to do in wyrmspine can be reached from its town on foot, and one gets back 24982ms
-     ✓ everything there is to do in stormcrown can be reached from its town on foot, and one gets back 34371ms
-     ✓ everything there is to do in riven can be reached from its town on foot, and one gets back 26770ms
-     ✓ everything there is to do in skerrow can be reached from its town on foot, and one gets back 26649ms
-     ✓ everything there is to do in highmarch can be reached from its town on foot, and one gets back 46899ms
-     ✓ everything there is to do in amberveldt can be reached from its town on foot, and one gets back 47401ms
-     ✓ everything there is to do in jadewater can be reached from its town on foot, and one gets back 42751ms
-     ✓ everything there is to do in sunscar can be reached from its town on foot, and one gets back 33197ms
-     ✓ everything there is to do in frostmere can be reached from its town on foot, and one gets back 31549ms
-     ✓ everything there is to do in gloamwood can be reached from its town on foot, and one gets back 18633ms
-     ✓ everything there is to do in palewaste can be reached from its town on foot, and one gets back 27416ms
-     ✓ nobody stands or walks his round where feet do not get to, on land that was made for it 41745ms
-     ✓ the arrow on the map knows a good way to every place from the settlements round it 78207ms
+ ❯ tests/integration/ownDesk.test.ts (15 tests | 15 failed) 1085ms
+   ❯ the desk of the owner (15)
+     × is nobody else's: no trace of it on entering, no answer to any of its commands, no list 241ms
+     × goes by the right alone: a server for building the game does not give it to everybody, and without a name nobody has it 56ms
+     × shows everybody who is playing once a second, without accounts, until it is turned off 44ms
+     × goes to somebody, brings him, heals him, frees him, and writes down whom 45ms
+     × is seen by nobody if he likes, nor heard, and is seen again when he leaves it 44ms
+     × looks over a shoulder: the pictures come from there, his own body stays and nobody sees it, and afterwards all is as before 52ms
+     × keeps somebody from writing for a while, wherever he writes, and takes it back 49ms
+     × sends somebody out, who can come back in, and never himself 88ms
+     × fells with one blow, is not noticed, and none of it is left when he comes back 51ms
+     × calls enemies up by name and sends them away again, takes one off the ground, and no more than so many 50ms
+     × holds the sky over everybody, for those who come later as well, and gives it back when he leaves 52ms
+     × says something to everybody, which the log only counts, and sees how the server is doing 50ms
+     × reads what players have written, as they wrote it and without their account 46ms
+     × begins a dungeon anew for everybody in it 44ms
+     × sets a quest back as if it had never been 49ms
+ ❯ tests/integration/ownAccounts.test.ts (7 tests | 7 failed) 2430ms
+   ❯ the accounts, for the one who runs the game (5)
+     × are nobody else's: a stranger who sends the command gets no answer, no list and no notice 374ms
+     × say who is here, who was, what they play, and nothing one could log in with or be found by 285ms
+     × come a page at a time, and are found, sorted and sifted by the database 284ms
+     × hold with twenty thousand of them 340ms
+     × are not worth waiting for: with the database stuck the page is told so, and playing and saving go on 282ms
+   ❯ time played (2)
+     × is counted with the ordinary saves, goes on where it was, and is not made up for the time before 253ms
+     × does not trouble a server that knows nothing of it 60ms
+ ❯ tests/integration/ownDev.test.ts (3 tests | 3 failed) 454ms
+   ❯ dev commands of the owner alone (3)
+     × give him level, gear and money, with every character of his account, and are written down 268ms
+     × never reach the world the others play in 51ms
+     × are nobody else's: not another account's, not for a name that looks like it, and the name cannot be had 43ms
 
- Test Files  1 passed (1)
-      Tests  18 passed (18)
-   Start at  16:51:12
-   Duration  629.65s (tests 99%, transform 1%)
+⎯⎯⎯⎯⎯⎯ Failed Tests 25 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  tests/integration/ownAccounts.test.ts > the accounts, for the one who runs the game > are nobody else's: a stranger who sends the command gets no answer, no list and no notice
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ table tests/integration/ownAccounts.test.ts:24:72
+ ❯ tests/integration/ownAccounts.test.ts:37:40
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/25]⎯
+
+ FAIL  tests/integration/ownAccounts.test.ts > the accounts, for the one who runs the game > say who is here, who was, what they play, and nothing one could log in with or be found by
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ table tests/integration/ownAccounts.test.ts:24:72
+ ❯ tests/integration/ownAccounts.test.ts:50:44
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/25]⎯
+
+ FAIL  tests/integration/ownAccounts.test.ts > the accounts, for the one who runs the game > come a page at a time, and are found, sorted and sifted by the database
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ table tests/integration/ownAccounts.test.ts:24:72
+ ❯ tests/integration/ownAccounts.test.ts:91:30
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/25]⎯
+
+ FAIL  tests/integration/ownAccounts.test.ts > the accounts, for the one who runs the game > hold with twenty thousand of them
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ table tests/integration/ownAccounts.test.ts:24:72
+ ❯ tests/integration/ownAccounts.test.ts:121:30
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/25]⎯
+
+ FAIL  tests/integration/ownAccounts.test.ts > the accounts, for the one who runs the game > are not worth waiting for: with the database stuck the page is told so, and playing and saving go on
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ table tests/integration/ownAccounts.test.ts:24:72
+ ❯ tests/integration/ownAccounts.test.ts:134:44
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/25]⎯
+
+ FAIL  tests/integration/ownAccounts.test.ts > time played > is counted with the ordinary saves, goes on where it was, and is not made up for the time before
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ tests/integration/ownAccounts.test.ts:166:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/25]⎯
+
+ FAIL  tests/integration/ownAccounts.test.ts > time played > does not trouble a server that knows nothing of it
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ tests/integration/ownAccounts.test.ts:187:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/25]⎯
+
+ FAIL  tests/integration/ownDesk.test.ts > the desk of the owner > is nobody else's: no trace of it on entering, no answer to any of its commands, no list
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ table tests/integration/ownDesk.test.ts:21:39
+ ❯ tests/integration/ownDesk.test.ts:34:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/25]⎯
+
+ FAIL  tests/integration/ownDesk.test.ts > the desk of the owner > goes by the right alone: a server for building the game does not give it to everybody, and without a name nobody has it
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ tests/integration/ownDesk.test.ts:51:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/25]⎯
+
+ FAIL  tests/integration/ownDesk.test.ts > the desk of the owner > shows everybody who is playing once a second, without accounts, until it is turned off
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ table tests/integration/ownDesk.test.ts:21:39
+ ❯ tests/integration/ownDesk.test.ts:59:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/25]⎯
+
+ FAIL  tests/integration/ownDesk.test.ts > the desk of the owner > goes to somebody, brings him, heals him, frees him, and writes down whom
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ table tests/integration/ownDesk.test.ts:21:39
+ ❯ tests/integration/ownDesk.test.ts:72:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/25]⎯
+
+ FAIL  tests/integration/ownDesk.test.ts > the desk of the owner > is seen by nobody if he likes, nor heard, and is seen again when he leaves it
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ table tests/integration/ownDesk.test.ts:21:39
+ ❯ tests/integration/ownDesk.test.ts:89:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/25]⎯
+
+ FAIL  tests/integration/ownDesk.test.ts > the desk of the owner > looks over a shoulder: the pictures come from there, his own body stays and nobody sees it, and afterwards all is as before
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ table tests/integration/ownDesk.test.ts:21:39
+ ❯ tests/integration/ownDesk.test.ts:103:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/25]⎯
+
+ FAIL  tests/integration/ownDesk.test.ts > the desk of the owner > keeps somebody from writing for a while, wherever he writes, and takes it back
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ table tests/integration/ownDesk.test.ts:21:39
+ ❯ tests/integration/ownDesk.test.ts:139:32
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/25]⎯
+
+ FAIL  tests/integration/ownDesk.test.ts > the desk of the owner > sends somebody out, who can come back in, and never himself
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ table tests/integration/ownDesk.test.ts:21:39
+ ❯ tests/integration/ownDesk.test.ts:158:32
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/25]⎯
+
+ FAIL  tests/integration/ownDesk.test.ts > the desk of the owner > fells with one blow, is not noticed, and none of it is left when he comes back
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ table tests/integration/ownDesk.test.ts:21:39
+ ❯ tests/integration/ownDesk.test.ts:170:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/25]⎯
+
+ FAIL  tests/integration/ownDesk.test.ts > the desk of the owner > calls enemies up by name and sends them away again, takes one off the ground, and no more than so many
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ table tests/integration/ownDesk.test.ts:21:39
+ ❯ tests/integration/ownDesk.test.ts:187:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/25]⎯
+
+ FAIL  tests/integration/ownDesk.test.ts > the desk of the owner > holds the sky over everybody, for those who come later as well, and gives it back when he leaves
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ table tests/integration/ownDesk.test.ts:21:39
+ ❯ tests/integration/ownDesk.test.ts:211:32
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/25]⎯
+
+ FAIL  tests/integration/ownDesk.test.ts > the desk of the owner > says something to everybody, which the log only counts, and sees how the server is doing
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ table tests/integration/ownDesk.test.ts:21:39
+ ❯ tests/integration/ownDesk.test.ts:226:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/25]⎯
+
+ FAIL  tests/integration/ownDesk.test.ts > the desk of the owner > reads what players have written, as they wrote it and without their account
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ table tests/integration/ownDesk.test.ts:21:39
+ ❯ tests/integration/ownDesk.test.ts:240:32
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/25]⎯
+
+ FAIL  tests/integration/ownDesk.test.ts > the desk of the owner > begins a dungeon anew for everybody in it
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ table tests/integration/ownDesk.test.ts:21:39
+ ❯ tests/integration/ownDesk.test.ts:252:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/25]⎯
+
+ FAIL  tests/integration/ownDesk.test.ts > the desk of the owner > sets a quest back as if it had never been
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ table tests/integration/ownDesk.test.ts:21:39
+ ❯ tests/integration/ownDesk.test.ts:267:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/25]⎯
+
+ FAIL  tests/integration/ownDev.test.ts > dev commands of the owner alone > give him level, gear and money, with every character of his account, and are written down
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ tests/integration/ownDev.test.ts:17:41
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/25]⎯
+
+ FAIL  tests/integration/ownDev.test.ts > dev commands of the owner alone > never reach the world the others play in
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ tests/integration/ownDev.test.ts:32:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/25]⎯
+
+ FAIL  tests/integration/ownDev.test.ts > dev commands of the owner alone > are nobody else's: not another account's, not for a name that looks like it, and the name cannot be had
+error: relation "public.accounts" does not exist
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50
+     48|        from pg_constraint c join pg_class f on f.oid = c.confrelid joi…
+     49|        where c.contype = 'f' and f.relnamespace = $1::regnamespace and…
+     50|     for (const { tab, name, def } of loose.rows) await client.query(`a…
+       |                                                  ^
+     51|   }
+     52| }
+ ❯ connect packages/server/src/db/migrate.ts:65:16
+ ❯ openPersistence packages/server/src/db/persistence.ts:63:5
+ ❯ startServer packages/server/src/server.ts:169:28
+ ❯ boot tests/integration/support.ts:104:18
+ ❯ tests/integration/ownDev.test.ts:41:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/25]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  25 failed (25)
+   Start at  17:03:28
+   Duration  15.92s (transform 47%, import 27%, tests 26%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownAccounts.test.ts > the accounts%2C for the one who runs the game > are nobody else's%3A a stranger who sends the command gets no answer%2C no list and no notice,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ table tests/integration/ownAccounts.test.ts:24:72%0A ❯ tests/integration/ownAccounts.test.ts:37:40%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownAccounts.test.ts > the accounts%2C for the one who runs the game > say who is here%2C who was%2C what they play%2C and nothing one could log in with or be found by,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ table tests/integration/ownAccounts.test.ts:24:72%0A ❯ tests/integration/ownAccounts.test.ts:50:44%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownAccounts.test.ts > the accounts%2C for the one who runs the game > come a page at a time%2C and are found%2C sorted and sifted by the database,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ table tests/integration/ownAccounts.test.ts:24:72%0A ❯ tests/integration/ownAccounts.test.ts:91:30%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownAccounts.test.ts > the accounts%2C for the one who runs the game > hold with twenty thousand of them,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ table tests/integration/ownAccounts.test.ts:24:72%0A ❯ tests/integration/ownAccounts.test.ts:121:30%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownAccounts.test.ts > the accounts%2C for the one who runs the game > are not worth waiting for%3A with the database stuck the page is told so%2C and playing and saving go on,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ table tests/integration/ownAccounts.test.ts:24:72%0A ❯ tests/integration/ownAccounts.test.ts:134:44%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownAccounts.test.ts > time played > is counted with the ordinary saves%2C goes on where it was%2C and is not made up for the time before,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ tests/integration/ownAccounts.test.ts:166:15%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownAccounts.test.ts > time played > does not trouble a server that knows nothing of it,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ tests/integration/ownAccounts.test.ts:187:15%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownDesk.test.ts > the desk of the owner > is nobody else's%3A no trace of it on entering%2C no answer to any of its commands%2C no list,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ table tests/integration/ownDesk.test.ts:21:39%0A ❯ tests/integration/ownDesk.test.ts:34:29%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownDesk.test.ts > the desk of the owner > goes by the right alone%3A a server for building the game does not give it to everybody%2C and without a name nobody has it,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ tests/integration/ownDesk.test.ts:51:15%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownDesk.test.ts > the desk of the owner > shows everybody who is playing once a second%2C without accounts%2C until it is turned off,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ table tests/integration/ownDesk.test.ts:21:39%0A ❯ tests/integration/ownDesk.test.ts:59:29%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownDesk.test.ts > the desk of the owner > goes to somebody%2C brings him%2C heals him%2C frees him%2C and writes down whom,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ table tests/integration/ownDesk.test.ts:21:39%0A ❯ tests/integration/ownDesk.test.ts:72:36%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownDesk.test.ts > the desk of the owner > is seen by nobody if he likes%2C nor heard%2C and is seen again when he leaves it,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ table tests/integration/ownDesk.test.ts:21:39%0A ❯ tests/integration/ownDesk.test.ts:89:22%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownDesk.test.ts > the desk of the owner > looks over a shoulder%3A the pictures come from there%2C his own body stays and nobody sees it%2C and afterwards all is as before,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ table tests/integration/ownDesk.test.ts:21:39%0A ❯ tests/integration/ownDesk.test.ts:103:22%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownDesk.test.ts > the desk of the owner > keeps somebody from writing for a while%2C wherever he writes%2C and takes it back,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ table tests/integration/ownDesk.test.ts:21:39%0A ❯ tests/integration/ownDesk.test.ts:139:32%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownDesk.test.ts > the desk of the owner > sends somebody out%2C who can come back in%2C and never himself,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ table tests/integration/ownDesk.test.ts:21:39%0A ❯ tests/integration/ownDesk.test.ts:158:32%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownDesk.test.ts > the desk of the owner > fells with one blow%2C is not noticed%2C and none of it is left when he comes back,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ table tests/integration/ownDesk.test.ts:21:39%0A ❯ tests/integration/ownDesk.test.ts:170:29%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownDesk.test.ts > the desk of the owner > calls enemies up by name and sends them away again%2C takes one off the ground%2C and no more than so many,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ table tests/integration/ownDesk.test.ts:21:39%0A ❯ tests/integration/ownDesk.test.ts:187:22%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownDesk.test.ts > the desk of the owner > holds the sky over everybody%2C for those who come later as well%2C and gives it back when he leaves,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ table tests/integration/ownDesk.test.ts:21:39%0A ❯ tests/integration/ownDesk.test.ts:211:32%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownDesk.test.ts > the desk of the owner > says something to everybody%2C which the log only counts%2C and sees how the server is doing,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ table tests/integration/ownDesk.test.ts:21:39%0A ❯ tests/integration/ownDesk.test.ts:226:29%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownDesk.test.ts > the desk of the owner > reads what players have written%2C as they wrote it and without their account,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ table tests/integration/ownDesk.test.ts:21:39%0A ❯ tests/integration/ownDesk.test.ts:240:32%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownDesk.test.ts > the desk of the owner > begins a dungeon anew for everybody in it,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ table tests/integration/ownDesk.test.ts:21:39%0A ❯ tests/integration/ownDesk.test.ts:252:22%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownDesk.test.ts > the desk of the owner > sets a quest back as if it had never been,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ table tests/integration/ownDesk.test.ts:21:39%0A ❯ tests/integration/ownDesk.test.ts:267:19%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownDev.test.ts > dev commands of the owner alone > give him level%2C gear and money%2C with every character of his account%2C and are written down,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ tests/integration/ownDev.test.ts:17:41%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownDev.test.ts > dev commands of the owner alone > never reach the world the others play in,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ tests/integration/ownDev.test.ts:32:19%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/src/db/worldSchema.ts,title=tests/integration/ownDev.test.ts > dev commands of the owner alone > are nobody else's%3A not another account's%2C not for a name that looks like it%2C and the name cannot be had,line=50,column=50::error: relation "public.accounts" does not exist%0A ❯ node_modules/pg/lib/client.js:694:17%0A ❯ inOwnSchema packages/server/src/db/worldSchema.ts:50:50%0A ❯ connect packages/server/src/db/migrate.ts:65:16%0A ❯ openPersistence packages/server/src/db/persistence.ts:63:5%0A ❯ startServer packages/server/src/server.ts:169:28%0A ❯ boot tests/integration/support.ts:104:18%0A ❯ tests/integration/ownDev.test.ts:41:19%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { length: 113, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'namespace.c', routine: 'RangeVarGetRelidExtended' }%0A
