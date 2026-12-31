@@ -12,7 +12,7 @@ import type { Net, OutpostId } from './types.ts';
 /** Round the portal it is ours from the first morning on, and they never come so far. */
 export const isHomely = (plan: FrontPlan, net: Net, site: number): boolean => { const home = homeOf(plan), s = net.sites[site]!; return s.id === home.id || (s.post !== null && hypot(s.x - home.x, s.z - home.z) < BEGIN.quiet); };
 /** Whether this one is one of the gaps of the first days: never on a road, there somebody always sits. */
-export const isGap = (net: Net, site: number): boolean => { const p = net.sites[site]!.post; return p !== null && !p.road && (p.lie === 'open' || p.lie === 'wood' || hashString(`gap ${p.id}`) % 100 < BEGIN.gaps); };
+export const isGap = (net: Net, site: number): boolean => { const p = net.sites[site]!.post; return p !== null && !p.road && hashString(`gap ${p.id}`) % 100 < (p.lie === 'open' || p.lie === 'wood' ? BEGIN.bare : BEGIN.gaps); };
 /**
  * Spots at which somebody who has only just arrived has something to do, and nothing to fear (tales/shore/nodes.ts puts them in here). As long as nobody fights near them no outpost within
  * `BEGIN.hush` of one has a fire: not theirs, or he would have three of them on him, and not ours, or his scouts would be dead before he comes.
@@ -20,6 +20,8 @@ export const isGap = (net: Net, site: number): boolean => { const p = net.sites[
 export const HUSHED: { readonly x: number; readonly z: number }[] = [];
 const hushed = new WeakMap<Net, ReadonlySet<number>>();
 export function isHushed(net: Net, site: number): boolean { let h = hushed.get(net); if (!h) hushed.set(net, h = new Set(net.sites.flatMap((s, i) => (s.post && HUSHED.some((q) => hypot(q.x - s.x, q.z - s.z) < BEGIN.hush) ? [i] : [])))); return h.has(site); }
+/** Whether they have had time to pitch tents there before the first morning. */
+export const isSettled = (net: Net, site: number): boolean => { const p = net.sites[site]!.post; return p !== null && p.road && hashString(`camp ${p.id}`) % 100 < BEGIN.camps; };
 export const stuffKind = (n: NodeDef): keyof typeof STUFF.holds => (n.ring === 0 ? 'home' : placeOf(n));
 /** Ours round the portal and round every place that is ours, all the rest theirs; nobody there yet (step.ts, `beginOutposts`). */
 export function newOutposts(plan: FrontPlan, p: Pick<Places, 'side'>, now: number): OutpostsWar {
