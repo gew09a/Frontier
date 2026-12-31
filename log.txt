@@ -1,21 +1,15 @@
-heaps of strand_iron -514,-884 (312 m): 9; 78,-804 (289 m): 9; -1,-985 (228 m): 9
-heaps of red_flax -188,-1024 (147 m): 7; -371,-868 (169 m): 8; -157,-718 (166 m): 7
-f_strand strand_iron 34 of 30
-f_shoulder bellows_iron 61 of 61
-f_shoulder gate_iron 61 of 61
-f_shoulder seat_iron 10 of 10
-f_strand wreck_oak 30 of 30
-f_underbough bough_wood 71 of 71
-f_shoulder gale_pine 61 of 61
-f_shoulder oath_ash 10 of 10
-f_longgrass red_flax 110 of 110
-f_underbough bark_cotton 71 of 71
-f_shoulder lantern_silk 61 of 61
-f_shoulder banner_thread 10 of 10
-f_strand red_flax 26 of 15
-f_fen red_flax 15 of 15
-f_fen wreck_oak 15 of 15
-f_longgrass strand_iron 55 of 55
-f_longgrass wreck_oak 55 of 55
-f_underbough bellows_iron 35 of 35
-97394 free spots
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/server/test/frontAssault.test.ts > a post > stands full of squads, falls quarter by quarter with its officer, and is ours after three waves
+67 5 5 5 5 5 5 5 5 5 6 5 6 5 officers Vhar Master Slinger gap 15.0
+
+ ✓ packages/server/test/frontAssault.test.ts (1 test) 10340ms
+   ✓ a post (1)
+     ✓ stands full of squads, falls quarter by quarter with its officer, and is ours after three waves 4373ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:59:05
+   Duration  10.46s (tests 100%)
+
