@@ -1,0 +1,87 @@
+  0.2 took Northwatch (post, chance 0.22)
+  0.6 LOST Northwatch at 7 o'clock, 7 on, ours for 9.8 h, contested keeping, 13 of theirs, wave 2 of 3, 10 soldiers, ring 0.01
+  0.9 failed at Northwatch, chance 0.27
+  1.0 failed at Northwatch, chance 0.28
+day 1.0: 225/1248 outposts (+809 -1539), 0/13 places (+1 -1), men 64 : 545, in their places 1095, answer 2.2 2.1 7.8 tier 2, hungry 1, 128 s
+  1.0 failed at Northwatch, chance 0.22
+  1.1 took Northwatch (post, chance 0.35)
+  1.3 failed at Greenfield, chance 0.47
+  1.5 failed at Greenfield, chance 0.01
+day 2.0: 293/1248 outposts (+742 -1550), 1/13 places (+1 -0), men 33 : 315, in their places 961, answer 1.6 1.5 4.2 tier 1, hungry 1, 255 s
+  2.0 took Greenfield (village, chance 0.28)
+  2.4 failed at Saltmouth, chance 0.17
+  2.4 LOST Greenfield at 4 o'clock, 3 on, ours for 9.6 h, contested keeping, 51 of theirs, wave 3 of 3, 10 soldiers, ring 0.37
+day 3.0: 284/1248 outposts (+581 -1379), 1/13 places (+1 -1), men 90 : 493, in their places 946, answer 1.3 1.2 1.9 tier 1, hungry 0, 382 s
+  3.1 took Greenfield (village, chance 0.69)
+  3.2 failed at Saltmouth, chance 0.53
+  3.4 took Saltmouth (village, chance 0.20)
+  3.4 LOST Saltmouth at 4 o'clock, 4 on, ours for 1.4 h, contested keeping, 27 of theirs, wave 3 of 3, 8 soldiers, ring 0.50
+  3.8 LOST Greenfield at 12 o'clock, 10 on, ours for 15.6 h, contested keeping, 7 of theirs, wave 3 of 3, 9 soldiers, ring 0.32
+day 4.0: 201/1248 outposts (+445 -1500), 1/13 places (+2 -2), men 41 : 775, in their places 1104, answer 1.2 1.2 1.8 tier 0, hungry 0, 509 s
+  4.4 failed at Greenfield, chance 0.32
+day 5.0: 248/1248 outposts (+434 -972), 1/13 places (+0 -0), men 26 : 904, in their places 1118, answer 1.7 1.6 3.6 tier 1, hungry 0, 626 s
+  5.4 failed at Greenfield, chance 0.22
+day 6.0: 325/1248 outposts (+488 -2163), 1/13 places (+0 -0), men 38 : 841, in their places 1014, answer 1.7 1.5 3.2 tier 1, hungry 0, 748 s
+  6.0 failed at Greenfield, chance 0.29
+  6.3 took Greenfield (village, chance 0.65)
+day 7.0: 435/1248 outposts (+525 -1046), 2/13 places (+1 -0), men 78 : 607, in their places 818, answer 2.2 1.9 4.8 tier 2, hungry 0, 874 s
+  7.3 failed at Longbridge, chance 0.14
+  7.9 failed at Saltmouth, chance 0.41
+day 8.0: 525/1248 outposts (+774 -1583), 2/13 places (+0 -0), men 52 : 246, in their places 808, answer 2.2 1.9 6.5 tier 2, hungry 1, 1036 s
+  8.1 took Saltmouth (village, chance 0.46)
+  8.4 failed at Longbridge, chance 0.04
+  8.4 LOST Greenfield at 4 o'clock, 9 on, ours for 51.6 h, contested keeping, 8 of theirs, wave 2 of 3, 10 soldiers, ring 0.55
+  8.9 took Greenfield (village, chance 0.74)
+day 9.0: 526/1248 outposts (+727 -1607), 3/13 places (+2 -1), men 74 : 279, in their places 710, answer 1.6 1.4 3.2 tier 1, hungry 1, 1194 s
+  9.0 took Longbridge (village, chance 0.38)
+  9.2 took Northwood Mill (works, chance 0.56)
+  9.3 took Riverwatch (post, chance 0.54)
+  9.3 LOST Saltmouth at 1 o'clock, 11 on, ours for 29.9 h, contested keeping, 10 of theirs, wave 3 of 3, 10 soldiers, ring 0.26
+  9.4 LOST Riverwatch at 3 o'clock, 4 on, ours for 3.0 h, contested keeping, 27 of theirs, wave 3 of 3, 10 soldiers, ring 0.29
+  9.5 LOST Longbridge at 5 o'clock, 3 on, ours for 11.4 h, contested keeping, 16 of theirs, wave 3 of 3, 9 soldiers, ring 0.15
+day 10.0: 516/1248 outposts (+617 -1403), 3/13 places (+3 -3), men 159 : 520, in their places 902, answer 1.6 1.4 2.2 tier 1, hungry 0, 1338 s
+  10.2 took Riverwatch (post, chance 0.65)
+  10.3 failed at Longbridge, chance 0.55
+  10.4 failed at Longbridge, chance 0.44
+day 11.0: 559/1248 outposts (+566 -1207), 4/13 places (+1 -0), men 104 : 501, in their places 721, answer 1.9 1.6 3.2 tier 2, hungry 0, 1474 s
+  11.3 failed at Longbridge, chance 0.51
+  11.4 failed at Longbridge, chance 0.16
+  11.7 LOST Riverwatch at 9 o'clock, 6 on, ours for 34.6 h, contested keeping, 12 of theirs, wave 2 of 3, 11 soldiers, ring 0.91
+day 12.0: 539/1248 outposts (+604 -1382), 3/13 places (+0 -1), men 73 : 663, in their places 772, answer 1.6 1.4 2.3 tier 1, hungry 0, 1622 s
+  12.2 failed at Riverwatch, chance 0.66
+  12.3 took Riverwatch (post, chance 0.66)
+  12.3 took Longbridge (village, chance 0.41)
+  12.8 failed at Saltmouth, chance 0.01
+day 13.0: 620/1248 outposts (+492 -984), 5/13 places (+2 -0), men 143 : 1056, in their places 825, answer 2.6 2.2 5.6 tier 3, hungry 0, 1749 s
+  13.4 took Saltmouth (village, chance 0.57)
+  13.4 LOST Riverwatch at 4 o'clock, 4 on, ours for 27.8 h, contested keeping, 26 of theirs, wave 3 of 3, 9 soldiers, ring 0.35
+  13.9 took Riverwatch (post, chance 0.52)
+day 14.0: 774/1248 outposts (+585 -1009), 6/13 places (+2 -1), men 420 : 567, in their places 701, answer 3.2 2.7 7.5 tier 3, hungry 0, 1877 s
+  14.4 failed at Highridge Mine, chance 0.09
+  14.5 LOST Saltmouth at 6 o'clock, 5 on, ours for 27.2 h, contested keeping, 16 of theirs, wave 3 of 3, 8 soldiers, ring 0.45
+  14.8 took Highridge Mine (post, chance 0.55)
+day 15.0: 912/1248 outposts (+809 -1572), 6/13 places (+1 -1), men 222 : 216, in their places 650, answer 3.5 2.9 11.6 tier 3, hungry 2, 2038 s
+  15.0 took Saltmouth (village, chance 0.49)
+  15.1 failed at Eastbrook, chance 0.53
+  15.2 took Eastbrook (village, chance 0.55)
+  15.4 failed at Stonehill Quarry, chance 0.24
+  15.6 LOST Saltmouth at 7 o'clock, 8 on, ours for 12.4 h, contested keeping, 18 of theirs, wave 3 of 3, 9 soldiers, ring 0.43
+day 16.0: 943/1248 outposts (+548 -1221), 7/13 places (+2 -1), men 364 : 252, in their places 445, answer 2.0 1.7 3.8 tier 2, hungry 2, 2173 s
+  16.1 failed at Saltmouth, chance 0.64
+  16.1 took Stonehill Quarry (works, chance 0.63)
+  16.2 failed at Saltmouth, chance 0.56
+  16.3 failed at Saltmouth, chance 0.56
+day 17.0: 938/1248 outposts (+359 -824), 8/13 places (+1 -0), men 443 : 578, in their places 382, answer 2.0 1.7 2.8 tier 2, hungry 1, 2286 s
+  17.1 took Saltmouth (village, chance 0.65)
+  17.1 failed at Southwood Camp, chance 0.07
+day 18.0: 967/1248 outposts (+340 -698), 9/13 places (+1 -0), men 211 : 470, in their places 222, answer 2.2 1.8 3.2 tier 2, hungry 0, 2397 s
+  18.2 took Southwood Camp (works, chance 0.62)
+day 19.0: 1035/1248 outposts (+350 -701), 10/13 places (+1 -0), men 134 : 417, in their places 149, answer 2.7 2.2 4.9 tier 3, hungry 1, 2513 s
+  19.4 took Vhar War Camp (warcamp, chance 0.38)
+day 20.0: 1077/1248 outposts (+392 -837), 11/13 places (+1 -0), men 52 : 403, in their places 87, answer 2.4 2.0 3.7 tier 3, hungry 1, 2640 s
+  20.2 failed at Eastgate, chance 0.55
+  20.5 took Eastgate (town, chance 0.66)
+day 21.0: 1189/1248 outposts (+347 -770), 12/13 places (+1 -0), men 169 : 73, in their places 60, answer 3.2 2.6 6.7 tier 3, hungry 0, 2761 s
+  21.2 took Southford (village, chance 0.54)
+day 22.0: 1246/1248 outposts (+57 -28), 13/13 places (+1 -0), men 407 : 0, in their places 0, answer 3.0 2.4 7.6 tier 3, hungry 0, 2824 s
+N 60 seed 2: the coast is ours after 22 days. 15344 hours played. 0.2 took Northwatch (post, chance 0.22); 0.6 LOST Northwatch at 7 o'clock, 7 on, ours for 9.8 h, contested keeping, 13 of theirs, wave 2 of 3, 10 soldiers, ring 0.01; 1.1 took Northwatch (post, chance 0.35); 2.0 took Greenfield (village, chance 0.28); 2.4 LOST Greenfield at 4 o'clock, 3 on, ours for 9.6 h, contested keeping, 51 of theirs, wave 3 of 3, 10 soldiers, ring 0.37; 3.1 took Greenfield (village, chance 0.69); 3.4 took Saltmouth (village, chance 0.20); 3.4 LOST Saltmouth at 4 o'clock, 4 on, ours for 1.4 h, contested keeping, 27 of theirs, wave 3 of 3, 8 soldiers, ring 0.50; 3.8 LOST Greenfield at 12 o'clock, 10 on, ours for 15.6 h, contested keeping, 7 of theirs, wave 3 of 3, 9 soldiers, ring 0.32; 6.3 took Greenfield (village, chance 0.65); 8.1 took Saltmouth (village, chance 0.46); 8.4 LOST Greenfield at 4 o'clock, 9 on, ours for 51.6 h, contested keeping, 8 of theirs, wave 2 of 3, 10 soldiers, ring 0.55; 8.9 took Greenfield (village, chance 0.74); 9.0 took Longbridge (village, chance 0.38); 9.2 took Northwood Mill (works, chance 0.56); 9.3 took Riverwatch (post, chance 0.54); 9.3 LOST Saltmouth at 1 o'clock, 11 on, ours for 29.9 h, contested keeping, 10 of theirs, wave 3 of 3, 10 soldiers, ring 0.26; 9.4 LOST Riverwatch at 3 o'clock, 4 on, ours for 3.0 h, contested keeping, 27 of theirs, wave 3 of 3, 10 soldiers, ring 0.29; 9.5 LOST Longbridge at 5 o'clock, 3 on, ours for 11.4 h, contested keeping, 16 of theirs, wave 3 of 3, 9 soldiers, ring 0.15; 10.2 took Riverwatch (post, chance 0.65); 11.7 LOST Riverwatch at 9 o'clock, 6 on, ours for 34.6 h, contested keeping, 12 of theirs, wave 2 of 3, 11 soldiers, ring 0.91; 12.3 took Riverwatch (post, chance 0.66); 12.3 took Longbridge (village, chance 0.41); 13.4 took Saltmouth (village, chance 0.57); 13.4 LOST Riverwatch at 4 o'clock, 4 on, ours for 27.8 h, contested keeping, 26 of theirs, wave 3 of 3, 9 soldiers, ring 0.35; 13.9 took Riverwatch (post, chance 0.52); 14.5 LOST Saltmouth at 6 o'clock, 5 on, ours for 27.2 h, contested keeping, 16 of theirs, wave 3 of 3, 8 soldiers, ring 0.45; 14.8 took Highridge Mine (post, chance 0.55); 15.0 took Saltmouth (village, chance 0.49); 15.2 took Eastbrook (village, chance 0.55); 15.6 LOST Saltmouth at 7 o'clock, 8 on, ours for 12.4 h, contested keeping, 18 of theirs, wave 3 of 3, 9 soldiers, ring 0.43; 16.1 took Stonehill Quarry (works, chance 0.63); 17.1 took Saltmouth (village, chance 0.65); 18.2 took Southwood Camp (works, chance 0.62); 19.4 took Vhar War Camp (warcamp, chance 0.38); 20.5 took Eastgate (town, chance 0.66); 21.2 took Southford (village, chance 0.54)
