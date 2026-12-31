@@ -56,6 +56,16 @@ describe('the front, where somebody stands before it', () => {
     const was = { ...g.zone.npcs.get(c.cart!)!.move }; g.step(5000); const now = g.zone.npcs.get(c.cart!)!.move; expect(Math.hypot(now.x - was.x, now.z - was.z)).toBeGreaterThan(4);
     for (const k of c.men.keys()) g.kill(g.zone.enemies.get(k)!); g.step(1500); expect(g.f.war.front!.bands.some((b) => b.id === id)).toBe(false); const wreck = [...g.f.wrecks.keys()].map((k) => g.zone.npcs.get(k)!)[0]!; expect(wreck.name).toBe('Vhar Wagon');
   }, 240_000);
+  it('is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there', async () => {
+    const front = await import('../src/world/frontline/deep/front.ts'), { raise } = await import('../src/world/frontline/deep/alarm.ts'), { deepIn } = await import('../src/world/frontline/deep/state.ts'), { switchDeep } = await import('../src/world/frontline/deep/part.ts'); const g = game(); g.step(1500); switchDeep(g.zone, true);
+    try {
+      const net = m.f.outpostNet(g.f.plan), l = m.f.layNow(m.f.frontOf(g.f.plan, g.f.war)!), i = net.sites.findIndex((s, k) => s.post && l.deep[k] === 2 && front.postsWithMen(g.f, s.x, s.z, 500).length > 0), at = net.sites[i]!; expect(front.behind(g.f, at.x, at.z)).toBe(true);
+      const to = front.postsNear(g.f, at.x, at.z, 900)[0]!; expect(to.id).toMatch(/^o\d+$/); expect(g.war(to.id as OutpostId).men).toBeGreaterThanOrEqual(1); expect(to.name).toMatch(/^the outpost /);
+      g.to(at.x + 5, at.z); g.step(500); const d = deepIn(g.zone); raise(g.f, d, { n: ++d.count, to, way: [], order: null, id: null, at: 0, movedAt: g.zone.now, who: { enemy: 'front:spear' as never, of: to.place, tier: 0, hp: 1 }, saw: new Set([g.p.id]), where: at, since: g.zone.now, tries: 0, search: null }, 1);
+      const h = d.hunts[0]!; expect(h.from).toMatch(/^o\d+$/); const w = g.war(h.from as OutpostId); expect(w.lent).toBe(h.men); g.step(400); expect(g.notices.join(' ')).toMatch(/A patrol of \d men is coming from the outpost/); const less = g.war(h.from as OutpostId).men;
+      switchDeep(g.zone, false); expect(g.war(h.from as OutpostId).lent).toBeUndefined(); expect(g.war(h.from as OutpostId).men).toBeCloseTo(less + h.set, 5);
+    } finally { switchDeep(g.zone, false); }
+  }, 120_000);
   it('is saved with the war, only what has changed, and is the same when it is read again', async () => {
     const { changeOf, warFrom } = await import('../src/world/frontline/war/save.ts'), g = game(); g.step(3000); const was = g.f.war, one = changeOf(was, null, []), c = JSON.parse(JSON.stringify(one)) as typeof one, o = c.outposts!; expect(o.anew).toBe(true);
     const saved = { lands: c.lands, budget: c.budget, now: c.now, next: c.next, nodes: c.nodes!, convoys: [...c.convoys!], more: c.more!, outposts: { ...o.rest, key: o.key, posts: o.posts } }, again = m.f.openFront(g.f.plan, warFrom(g.f.plan, saved), warFrom(g.f.plan, saved).front); expect(again).toEqual(JSON.parse(JSON.stringify(was.front)));

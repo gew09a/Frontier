@@ -21,7 +21,7 @@ export function whyNotCamp(plan: FrontPlan, w: War, id: NodeId): string | null {
   if (campNeeds(plan, id) === 0) return 'You don\'t need a siege camp here. A group of five can take this place.';
   if (oursBeside(plan, w, id).length === 0) return 'You need a settlement next to this place first.';
   if (oursBeside(plan, w, id).every((l) => !roadOpen(plan, w, l.way))) return 'The Vhar line behind you is still closed. Break through it first.';
-  return campFrom(plan, w, id) === null ? 'There is a Vhar checkpoint on the road behind you. Clear it first.' : null;
+  return campFrom(plan, w, id) === null ? (w.front ? 'There is a Vhar outpost on the road behind you. Clear it first.' : 'There is a Vhar checkpoint on the road behind you. Clear it first.') : null;
 }
 export function beginCamp(s: Step, id: NodeId): void {
   const from = campFrom(s.plan, s.w, id); if (whyNotCamp(s.plan, s.w, id) !== null || !from) return;

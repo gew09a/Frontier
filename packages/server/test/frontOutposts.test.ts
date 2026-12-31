@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { contRoadDistance, contSlope, depthAt, installLand, STUB_LAND } from '@frontier/shared';
-import { BEGIN, NET, RING, FRONT_PACE, FRONT_PLAN as plan, pressAnswer, reachOf, ringOf, townStrength, MEN, POST, STRIP, STUFF, TAKE, barricadeOf, beginOutposts, copyOutposts, cutOffAt, etaMs, footway, groundAt, homeOf, isHomely, isTaken, layOf, loadsIn, neighbours, newWar, nextSite, outpostAt, outpostDeed, outpostNet, outpostsFrom, roomOf, siteNo, tendOutposts, type NodeId, type OutpostId, type OutpostNews, type OutpostsAround, type OutpostsWar, type Places } from '@frontier/shared/frontline';
+import { BEGIN, NET, RING, advance, fedShare, openFront, wholeAt, FRONT_PACE, FRONT_PLAN as plan, pressAnswer, reachOf, ringOf, townStrength, MEN, POST, STRIP, STUFF, TAKE, barricadeOf, beginOutposts, copyOutposts, cutOffAt, etaMs, footway, groundAt, homeOf, isHomely, isTaken, layOf, loadsIn, neighbours, newWar, nextSite, outpostAt, outpostDeed, outpostNet, outpostsFrom, roomOf, siteNo, tendOutposts, type NodeId, type OutpostId, type OutpostNews, type OutpostsAround, type OutpostsWar, type Places } from '@frontier/shared/frontline';
 import { readLand } from '../src/world/land.ts';
 import { FIELD } from './frontField.ts';
 
@@ -163,6 +163,10 @@ describe('how long it takes', () => {
     const home = homeOf(plan).id, reach = reachOf(plan, (id) => (id === home ? 'ours' : 'theirs')), next = plan.ways.flatMap((w) => (w.a === home ? [w.b] : w.b === home ? [w.a] : [])); expect([...reach].sort()).toEqual([home, ...new Set(next)].sort()); expect(reachOf(plan, (id) => (id === home || next.includes(id) ? 'ours' : 'theirs')).size).toBeGreaterThan(reach.size);
     // Whoever takes one beyond that holds it alone: nobody sets out for it.
     const f = field(); f.p.reach = () => reach; const n = net(), far = n.sites.find((s) => s.post?.of && !reach.has(s.post.of))!.post!.id, gate = rim(f).find((id) => reach.has(n.sites[siteNo(n, id)]!.post!.of!))!; take(f, far); take(f, gate); f.pass(0.2, { [far]: 3, [gate]: 3 }); expect(f.o.bands.some((b) => b.job === 'join' && b.via.at(-1) === far)).toBe(false); expect(f.o.bands.some((b) => b.job === 'join' && b.via.at(-1) === gate)).toBe(true);
+  });
+  it('leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food', () => {
+    const id = plan.nodes.find((d) => d.ring === 2)!.id; let w = newWar(plan, 0, 1); w = { ...w, front: openFront(plan, w, null) }; const whole = wholeAt(plan, id), feet = (): number => { const n = w.nodes[id]; return [...n.camps, ...n.quarters].reduce((m, c) => m + c.men, 0); }, full = feet(); expect(fedShare(w.front, id)).toBe(1);
+    const pass = (food: number, min: number): void => { for (let k = 0; k < min * 6; k++) { w.front!.food = { ...w.front!.food, [id]: food }; w = advance(plan, w, { now: w.now + 10_000, online: 1 }).war; } }; pass(0, 30); expect(w.budget[id]).toBeLessThanOrEqual(Math.ceil(whole / FRONT_PACE.siege.full)); expect(feet()).toBeLessThan(full * 0.5); const least = feet(); pass(1, 20 * 60); expect(feet()).toBeGreaterThan(least * 1.2);
   });
   it('starves a town only while the ground round it is ours, and feeds it again when it is not', () => {
     const f = field(), n = net(), town = plan.nodes.find((d) => d.ring === 1)!, round = n.sites.flatMap((s) => (s.post?.of === town.id ? [s.post.id] : [])); f.pass(30); expect(f.o.food?.[town.id]).toBeUndefined(); expect(townStrength(f.o, town.id)).toBe(FRONT_PACE.siege.full);

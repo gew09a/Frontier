@@ -159,6 +159,7 @@ describe('our siege camp before a place of theirs', () => {
     const road = m.f.linkBetween(f.plan, from, id)!, theirs = m.f.picketsOn(f.plan, road.way); for (const q of m.f.linksOf(f.plan, id)) if (q.to !== from) for (const p of m.f.picketsOn(f.plan, q.way)) f.war.pickets[p.id]!.by = 'them';
     const spot = m.f.siegeHands(m.f.siegeSpot(f.plan, id, from)!); f.war.nodes['shore.0' as NodeId].phase = 'front';
     for (const p of theirs) f.war.pickets[p.id] = { ...f.war.pickets[p.id]!, by: 'none', men: 0, since: f.war.now };
+    /* Where the front moves outposts sit beside it instead. */ if (m.f.FRONT_ON) for (const p of m.f.postsOnRoads(f.plan)[road.way]!) m.run.act(f, { t: 'front', d: { t: 'give', id: p.id, by: null } });
     g.to(spot.x + 1, spot.z); expect(g.until(() => !!g.thing('siege', id), 8000)).toBe(true); expect(m.f.whyNotCamp(f.plan, f.war, id)).toBeNull();
     const press = (e: NpcEntity, done: () => boolean): void => { g.to(e.move.x + 1, e.move.z); g.step(200); m.inter.interact(g.zone, g.p, e.id, g.zone.now); expect(g.p.casting?.def.id).toMatch(/^use_front_/); expect(g.until(done, 12_000)).toBe(true); };
     press(g.thing('siege', id)!, () => g.node(id).before !== undefined); expect(n().from).toBe(from); g.step(1500);

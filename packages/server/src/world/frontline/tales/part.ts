@@ -1,5 +1,5 @@
 import { CELL_M, INVENTORY_SIZE, PEOPLE, TALES, contSlope, enderOf, goalCountOf, resolveCollisions, taleGifts, wildGround } from '@frontier/shared';
-import { CAMP_FOLK, COUNTER, FRONT_MATERIALS, FRONT_PEOPLE, FRONT_PLAN, OLD_ONES, RARES, forgeSpot, frontNow, isOver, isThere, kindsDid, type Did, nodeOf, shownBy, spotOf, tellFront, tellLines, tellPickets, whyNoCamp, wireConvoys, wireLines, wirePickets, picketsBy, picketsRound, type NodeId } from '@frontier/shared/frontline';
+import { CAMP_FOLK, COUNTER, FRONT_MATERIALS, FRONT_PEOPLE, FRONT_PLAN, OLD_ONES, RARES, forgeSpot, frontNow, isOver, isThere, kindsDid, type Did, nodeOf, shownBy, spotOf, tellFront, tellLines, tellPickets, whyNoCamp, wireConvoys, wireLines, wirePickets, picketsBy, isBefore, type NodeId } from '@frontier/shared/frontline';
 import { CRAFT_NODES, nodesNear, isGrown, nextToMake, shortOf } from '@frontier/shared/crafts';
 import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';
 import { addLife, stir, type CellFigure } from '../../../sim/regions.ts';
@@ -62,7 +62,7 @@ ON_DEED.push((_zone, p, deed, node) => {
   // Wagons are loaded in one place for another.
   if (deed === 'load') { const v = frontNow(); return credit(p, COUNTS.load, (g) => g === undefined || v.nodes[g].load?.from === node); }
   // A picket belongs to the places at both ends of its road.
-  if (deed === 'picket') return credit(p, COUNTS.picket, (g) => g === undefined || picketsRound(FRONT_PLAN, g).some((q) => q.id === node));
+  if (deed === 'picket') return credit(p, COUNTS.picket, (g) => g === undefined || isBefore(node!, g));
   credit(p, COUNTS[deed], (g) => g === undefined || g === node);
 });
 // Whoever has cleared a hall is still inside, and hears of it there.

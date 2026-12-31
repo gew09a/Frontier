@@ -22,7 +22,7 @@ export function layOf(net: Net, o: OutpostsWar, p: Pick<Places, 'side' | 'reach'
   const at = net.sites[home]!, homely = net.sites.map((s, i) => side[i] === 'ours' && s.post !== null && hypot(s.x - at.x, s.z - at.z) < BEGIN.quiet);
   net.sites.forEach((s, i) => { if ((!s.post && side[i] !== null) || homely[i]) { fed[i] = true; list.push(i); } });
   for (const i of list) for (const j of next(i)) if (!fed[j] && side[j] === side[i]) { fed[j] = true; list.push(j); }
-  const deep = new Array<number>(n).fill(Infinity), way = [home]; deep[home] = 0; homely.forEach((q, i) => { if (q) { deep[i] = 0; way.push(i); } });
+  const deep = new Array<number>(n).fill(Infinity), way = [home]; deep[home] = 0; net.sites.forEach((s, i) => { /* A place of ours is ours, with a way back to it or without. */ if (i !== home && (homely[i] || (s.post === null && side[i] === 'ours'))) { deep[i] = 0; way.push(i); } });
   // First all one gets to without passing one of theirs, then row after row of theirs.
   for (const i of way) for (const j of next(i)) if (deep[j] === Infinity && side[j] !== 'theirs') { deep[j] = 0; way.push(j); }
   for (let row = way; row.length;) { const then: number[] = []; for (const i of row) for (const j of next(i)) if (deep[j] === Infinity) { deep[j] = deep[i]! + 1; then.push(j); } row = then; }

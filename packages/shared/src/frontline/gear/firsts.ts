@@ -1,3 +1,4 @@
+import { FRONT_ON } from '../outposts/switch.ts';
 import { haveOf, isMet, type Ask, type DidLog } from './did.ts';
 
 /**
@@ -26,8 +27,8 @@ export const FIRSTS: readonly FirstDef[] = [
   first('out', 'cache', 'Treasure Hunter', 'cache', 1, 'Climb up to an ancient cache and open it.', 'The cache fills up again after a week.'),
   first('out', 'beasts', 'Big Hunter', 'beast', 40, 'Kill 40 different kinds of creatures.', 'You know most of the creatures in this country.', true),
   // ── Against them ──
-  first('against', 'picket', 'Road Clear', 'picket', 1, 'Clear a Vhar checkpoint.', 'One road less for the Vhar to use.'),
-  first('against', 'pickets', 'Roads Clear', 'picket', 6, 'Clear six different Vhar checkpoints.', 'The Vhar have a hard time moving supplies now.', true),
+  first('against', 'picket', 'Road Clear', 'picket', 1, FRONT_ON ? 'Clear a Vhar outpost.' : 'Clear a Vhar checkpoint.', FRONT_ON ? 'One hole more in their lines.' : 'One road less for the Vhar to use.'),
+  first('against', 'pickets', 'Roads Clear', 'picket', 6, FRONT_ON ? 'Clear six different Vhar outposts.' : 'Clear six different Vhar checkpoints.', 'The Vhar have a hard time moving supplies now.', true),
   first('against', 'camp', 'Camp Destroyed', 'camp', 1, 'Help destroy a Vhar camp.', 'That is one camp less around our target.'),
   first('against', 'captain', 'Captain Down', 'captain', 1, 'Help kill a Vhar captain.', 'Captains carry rare materials for marks.'),
   first('against', 'ward', 'Ward Breaker', 'ward', 1, 'Break the ward on a fortress gate.', 'The way into the fortress is open.'),

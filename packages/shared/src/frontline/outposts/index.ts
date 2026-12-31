@@ -19,4 +19,4 @@ export { YARD_R, standsAt, thingsAt, viewKeyOf, yardOf, type Post as YardPost, t
 export { bandKey, placeOnWay, metresAlong, outpostLook, squareOf, takeNet, wayOfBand, whereBand, wireBands, wireNet, wireOutposts, type OutpostServerMsg, type WireBand, type WireNet, type WireOutpost } from './wire.ts';
 export { hasNet } from './net.ts';
 export { frontLines, pageFront, theirsAt } from './page.ts';
-export { cutOffAt, groundAt, layNow, menOf, nextSite, type Front } from './ask.ts';
+export { cutOffAt, groundAt, layNow, menOf, nextSite, placeBefore, type Front } from './ask.ts';

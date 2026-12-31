@@ -1,4 +1,4 @@
-import { bandKey, outpostLook, viewKeyOf, wireBands, wireNet, wireOutposts, frontOf, type OutpostId, type OutpostServerMsg, type WireOutpost } from '@frontier/shared/frontline';
+import { bandKey, outpostNet, outpostOf, tellPosts, outpostLook, viewKeyOf, wireBands, wireNet, wireOutposts, frontOf, type OutpostId, type OutpostServerMsg, type WireOutpost } from '@frontier/shared/frontline';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { FrontWar } from '../war/state.ts';
 import { fighting } from './bands.ts';
@@ -11,7 +11,7 @@ const LATE_MS = 8000;
 const textOf = (f: FrontWar, w: WireOutpost): string => JSON.stringify({ ...w, due: w.due === undefined ? null : w.due === 0 ? 0 : Math.round((f.war.now + w.due) / LATE_MS) });
 
 /** Once a second, after the rules: what is known of all of them now. */
-export function look(f: FrontWar, o: Front): void { const q = frontOf(f.plan, f.war); if (q) o.wires = new Map(wireOutposts(q, o.raise).map((w) => [w.id, w])); }
+export function look(f: FrontWar, o: Front): void { const q = frontOf(f.plan, f.war); if (!q) return; const list = wireOutposts(q, o.raise), net = outpostNet(f.plan); o.wires = new Map(list.map((w) => [w.id, w])); tellPosts(f.plan, list.flatMap((w) => { const d = outpostOf(net, w.id); return d ? [{ d, w }] : []; })); }
 export function tellFront(f: FrontWar, o: Front): void {
   const list: WireOutpost[] = [];
   for (const [id, w] of o.wires) { const text = textOf(f, w); if (o.told.get(id) !== text) { o.told.set(id, text); list.push(w); } }

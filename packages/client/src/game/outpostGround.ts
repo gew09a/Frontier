@@ -1,5 +1,5 @@
 import { CELL_M, type Structure } from '@frontier/shared';
-import { FRONT_PLAN, YARD_R, placeOnWay, builtOf, frontLines, hasNet, outpostLook, outpostNet, outpostOf, pageFront, siteName, takeNet, thingsAt, viewKeyOf, type Front, type OutpostDef, type OutpostId, type OutpostServerMsg, type Phases, type WireBand, type WireOutpost } from '@frontier/shared/frontline';
+import { FRONT_PLAN, YARD_R, placeOnWay, builtOf, frontLines, hasNet, outpostLook, outpostNet, outpostOf, pageFront, siteName, takeNet, tellPosts, thingsAt, viewKeyOf, type Front, type OutpostDef, type OutpostId, type OutpostServerMsg, type Phases, type WireBand, type WireOutpost } from '@frontier/shared/frontline';
 import { landBuilt } from './landCollision.ts';
 
 /**
@@ -37,6 +37,7 @@ export const outposts = {
     const before = m.full ? list.map((d) => [d, keyOf(d.id)] as const) : m.list.flatMap((w) => { const d = outpostOf(outpostNet(FRONT_PLAN), w.id); return d ? [[d, keyOf(d.id)] as const] : []; }), whose = JSON.stringify(m.list.map((w) => [posts.get(w.id)?.by, posts.get(w.id)?.held]));
     if (m.full) posts = new Map(); for (const w of m.list) posts.set(w.id, { ...w, said: now });
     for (const [d, was] of before) if (keyOf(d.id) !== was) { if (built.has(d.id)) build(d); for (const tell of watching) tell(d.x, d.z, YARD_R); }
+    tellPosts(FRONT_PLAN, list.map((d) => ({ d, w: wireOf(d.id) })));
     if (m.bands) bands = new Map(m.bands.flatMap((b) => { const had = bands.get(b.id), way = b.way ? pairs(b.way) : had?.way; return way ? [[b.id, { ...b, way, long: b.way ? lengthOf(way) : had!.long, said: now }] as const] : []; }));
     if (m.full || JSON.stringify(m.list.map((w) => [w.by, w.held])) !== whose) changed();
     const word = outposts.fires().map((f) => f.id + f.by).join(); if (word !== burning) { burning = word; for (const tell of stoking) tell(); }
