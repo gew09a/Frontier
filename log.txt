@@ -1,26 +1,26 @@
-RUN {"quest":"refugees","who":"mage","seed":1,"hour":12,"power":100,"done":true,"paid":true,"minutes":3.7875,"toGiver":0.21083333333333334,"deaths":0,"wipes":0,"lost":0,"ways":54750,"metres":915.7198659051653,"fights":39250,"rests":0,"hands":1,"waits":133250,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"refugees","who":"mage","seed":2,"hour":16,"power":100,"done":true,"paid":true,"minutes":4.3575,"toGiver":0.21083333333333334,"deaths":0,"wipes":0,"lost":0,"ways":54700,"metres":858.4141656180949,"fights":38200,"rests":0,"hands":1,"waits":168550,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"refugees","who":"mage","seed":3,"hour":23,"power":100,"done":true,"paid":true,"minutes":4.126666666666667,"toGiver":0.21083333333333334,"deaths":0,"wipes":0,"lost":0,"ways":54600,"metres":917.3778312950154,"fights":42100,"rests":0,"hands":1,"waits":150900,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"refugees","who":"mage","seed":4,"hour":8,"power":100,"done":true,"paid":true,"minutes":4.456666666666667,"toGiver":0.21083333333333334,"deaths":0,"wipes":0,"lost":0,"ways":54900,"metres":911.8787712712459,"fights":44100,"rests":0,"hands":1,"waits":168400,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"blessing","who":"mage","seed":1,"hour":12,"power":100,"done":true,"paid":true,"minutes":3.5025,"toGiver":0.095,"deaths":0,"wipes":0,"lost":0,"ways":79450,"metres":875.2223641889102,"fights":58300,"rests":7900,"hands":1,"waits":64500,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"blessing","who":"mage","seed":2,"hour":16,"power":100,"done":true,"paid":true,"minutes":7.498333333333334,"toGiver":0.095,"deaths":2,"wipes":2,"lost":2,"ways":126650,"metres":1685.4937879387792,"fights":147200,"rests":9100,"hands":3,"waits":156750,"arrow":[],"stuck":[],"fell":["mage in lot 3 at -437,-966: hired_mourner 11.5","mage in lot 3 at -444,-952: hired_mourner 11.5"],"words":["2.3 The lamp has gone out","3.9 The lamp has gone out"],"end":""}
-RUN {"quest":"blessing","who":"mage","seed":3,"hour":23,"power":100,"done":true,"paid":true,"minutes":3.4549999999999996,"toGiver":0.095,"deaths":0,"wipes":0,"lost":0,"ways":81750,"metres":920.8631764465364,"fights":61200,"rests":0,"hands":1,"waits":64350,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"blessing","who":"mage","seed":4,"hour":8,"power":100,"done":true,"paid":true,"minutes":3.733333333333333,"toGiver":0.095,"deaths":0,"wipes":0,"lost":0,"ways":78650,"metres":909.2677947776525,"fights":63750,"rests":0,"hands":1,"waits":81600,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"ladders","who":"ranger","seed":1,"hour":12,"power":100,"done":true,"paid":true,"minutes":5.683333333333333,"toGiver":0.10416666666666667,"deaths":1,"wipes":1,"lost":0,"ways":110600,"metres":1593.5192670235108,"fights":162800,"rests":31600,"hands":5,"waits":30200,"arrow":[],"stuck":[],"fell":["ranger with 1, 33 m off at 165,-728: hauler 11.7"],"words":[],"end":""}
-RUN {"quest":"ladders","who":"ranger","seed":2,"hour":16,"power":100,"done":true,"paid":true,"minutes":5.480833333333333,"toGiver":0.10416666666666667,"deaths":0,"wipes":0,"lost":0,"ways":81550,"metres":1119.2951183149423,"fights":149450,"rests":73100,"hands":5,"waits":23850,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"ladders","who":"ranger","seed":3,"hour":23,"power":100,"done":true,"paid":true,"minutes":5.5175,"toGiver":0.10416666666666667,"deaths":1,"wipes":1,"lost":0,"ways":110000,"metres":1549.549916478363,"fights":153150,"rests":34350,"hands":5,"waits":27750,"arrow":[],"stuck":[],"fell":["ranger with 1, 15 m off at 154,-754: barker 11.7, elf_feller 11.7"],"words":[],"end":""}
-RUN {"quest":"ladders","who":"ranger","seed":4,"hour":8,"power":100,"done":true,"paid":true,"minutes":5.3741666666666665,"toGiver":0.10416666666666667,"deaths":0,"wipes":0,"lost":0,"ways":82700,"metres":1140.06285628158,"fights":168100,"rests":47650,"hands":5,"waits":23100,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"grain","who":"warrior","seed":1,"hour":12,"power":126,"done":true,"paid":true,"minutes":8.531666666666666,"toGiver":0.58,"deaths":0,"wipes":0,"lost":0,"ways":290500,"metres":3365.442273648412,"fights":165350,"rests":38700,"hands":5,"waits":16850,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"grain","who":"warrior","seed":2,"hour":16,"power":126,"done":true,"paid":true,"minutes":8.1375,"toGiver":0.58,"deaths":1,"wipes":1,"lost":0,"ways":259700,"metres":2786.5711533805193,"fights":171350,"rests":34100,"hands":5,"waits":17600,"arrow":[],"stuck":[],"fell":["warrior with 5, 696 m off at 160,-1712: axe 13.5, spear 13.5, dwarf_spear 13.5"],"words":[],"end":""}
-RUN {"quest":"grain","who":"warrior","seed":3,"hour":23,"power":126,"done":true,"paid":true,"minutes":8.104166666666666,"toGiver":0.58,"deaths":1,"wipes":1,"lost":0,"ways":254850,"metres":2957.702878769026,"fights":150050,"rests":56800,"hands":6,"waits":18950,"arrow":[],"stuck":[],"fell":["warrior with 5, 697 m off at 153,-1714: axe 13.5, spear 13.5, dwarf_spear 13.5"],"words":[],"end":""}
-RUN {"quest":"grain","who":"warrior","seed":4,"hour":8,"power":126,"done":true,"paid":true,"minutes":8.9625,"toGiver":0.58,"deaths":0,"wipes":0,"lost":0,"ways":298500,"metres":3324.1060547245957,"fights":167550,"rests":53900,"hands":6,"waits":17400,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"scouts","who":"mage","seed":1,"hour":12,"power":101,"done":true,"paid":true,"minutes":6.2716666666666665,"toGiver":0.04083333333333333,"deaths":1,"wipes":1,"lost":0,"ways":172550,"metres":2154.850400175358,"fights":129800,"rests":55250,"hands":3,"waits":13100,"arrow":[],"stuck":[],"fell":["mage with 0, 65 m off at 219,-478: wild_low_wolf 12.1, axe 13.5, hound 13.5, slinger 13.5"],"words":[],"end":""}
-RUN {"quest":"scouts","who":"mage","seed":2,"hour":16,"power":101,"done":true,"paid":true,"minutes":6.645833333333333,"toGiver":0.04083333333333333,"deaths":2,"wipes":2,"lost":0,"ways":252200,"metres":2663.312806520948,"fights":78200,"rests":40150,"hands":3,"waits":17700,"arrow":[],"stuck":[],"fell":["mage with 0, 74 m off at 204,-479: wild_low_wolf 12.1, axe 13.5, hound 13.5, slinger 13.5","mage with 2, 21 m off at 300,-528: houndkeeper 12.2"],"words":[],"end":""}
-RUN {"quest":"scouts","who":"mage","seed":3,"hour":23,"power":101,"done":true,"paid":true,"minutes":5.324166666666667,"toGiver":0.04083333333333333,"deaths":1,"wipes":1,"lost":0,"ways":180600,"metres":2131.2435805606524,"fights":78350,"rests":42700,"hands":3,"waits":12450,"arrow":[],"stuck":[],"fell":["mage with 0, 56 m off at 229,-481: wild_low_wolf 12.1, axe 13.5, hound 13.5, slinger 13.5"],"words":[],"end":""}
-RUN {"quest":"scouts","who":"mage","seed":4,"hour":8,"power":101,"done":true,"paid":true,"minutes":6.404166666666667,"toGiver":0.04083333333333333,"deaths":1,"wipes":1,"lost":0,"ways":215100,"metres":2277.978357630414,"fights":104100,"rests":49400,"hands":3,"waits":10150,"arrow":[],"stuck":["109,-529 on the way to 95,-533"],"fell":["mage with 0, 66 m off at 219,-477: wild_low_wolf 12.1, axe 13.5, hound 13.5, slinger 13.5"],"words":[],"end":""}
-quest         who      wear  done    no death  deaths  lost  min          walk   fight  rest   metres  what went wrong
-ladders       ranger   100   4/4     2/4       0.5     0.0   5.4-5.7      1.6    2.6    0.8    1351    
-refugees      mage     100   4/4     4/4       0.0     0.0   3.8-4.5      0.9    0.7    0.0    901     
-scouts        mage     101   4/4     0/4       1.3     0.0   5.3-6.6      3.4    1.6    0.8    2307    stuck 109,-529 on the way to 95,-533
-blessing      mage     100   4/4     3/4       0.5     0.5   3.5-7.5      1.5    1.4    0.1    1098    
-grain         warrior  126   4/4     2/4       0.5     0.0   8.1-9.0      4.6    2.7    0.8    3108    
+warrior seed 1: all nine after 51.1 min, 3 deaths, power 104.2, lowest 1%
+   0.1 enemy
+   0.2 Report for Duty: yes
+   0.7 Report for Duty: done, power 100
+   0.8 Food for the Camp: yes
+   4.6 Food for the Camp: done, power 100
+   4.8 Clear the Sawmill: yes
+   7.0 warrior falls
+   7.0 nobody left
+   11.6 warrior falls
+   11.6 nobody left
+   13.5 warrior falls
+   13.5 nobody left
+   16.4 Clear the Sawmill: done, power 100
+   16.6 A Proper Weapon: yes
+   20.5 A Proper Weapon: done, power 101.7
+   20.7 Guard the Shore Lamp: yes
+   24.3 Guard the Shore Lamp: done, power 101.7
+   24.7 Scout the Coast: yes
+   26.7 Scout the Coast: done, power 101.7
+   27.1 Set Up Camp: yes
+   28.2 Set Up Camp: done, power 101.7
+   28.5 Armor Up: yes
+   45.3 Armor Up: done, power 104.2
+   45.5 Vhar Lookouts: yes
+   50.9 Vhar Lookouts: done, power 104.2
