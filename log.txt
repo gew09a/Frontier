@@ -1,86 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontPlaces.test.ts (8 tests | 3 failed) 3508ms
-   ❯ a place of theirs (4)
-     ✓ is of a kind, and the lands have every kind there is 2ms
-     × has houses that stay where they are whoever has it, and nobody stands in a wall 1569ms
-     × lets a wagon through on every way in every state 515ms
-     ✓ shows more of itself with every step, and the children are gone after the first 4ms
-   ❯ how it wakes (3)
-     × sleeps until a camp has fallen, rings a bell, and is held only when soldiers have marched there 64ms
-     ✓ forgets again when nobody comes 338ms
-     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 1013ms
-   ✓ poles (1)
-     ✓ stop feet and no shots, however large they are drawn 1ms
- ✓ packages/client/test/front-guide.test.ts (2 tests) 3ms
+ ✓ packages/server/test/frontSlaves.test.ts (5 tests) 35ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  12:59:04
+   Duration  4.47s (transform 83%, import 16%, tests 1%)
 
- FAIL  packages/server/test/frontPlaces.test.ts > a place of theirs > has houses that stay where they are whoever has it, and nobody stands in a wall
-AssertionError: expected [ Array(1) ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "Eastbrook, ready 0: folk.0 in barricade",
-+ ]
-
- ❯ packages/server/test/frontPlaces.test.ts:32:19
-     30|       }
-     31|     }
-     32|     expect(wrong).toEqual([]);
-       |                   ^
-     33|   }, 30_000);
-     34|   it('lets a wagon through on every way in every state', () => {
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
-
- FAIL  packages/server/test/frontPlaces.test.ts > a place of theirs > lets a wagon through on every way in every state
-AssertionError: expected [ …(7) ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "Southford, ready 0: 0.45 m to field_stakes",
-+   "Southford, ready 1: 0.45 m to field_stakes",
-+   "Southford, ready 2: 0.45 m to field_stakes",
-+   "Southford, ready 3: 0.45 m to field_stakes",
-+   "Southford, contested: 0.45 m to field_stakes",
-+   "Southford, staging: 0.45 m to field_stakes",
-+   "Southford, theirs again: 0.45 m to field_stakes",
-+ ]
-
- ❯ packages/server/test/frontPlaces.test.ts:41:19
-     39|       if (least < 1.2) tight.push(`${n.name}, ${name}: ${least.toFixed…
-     40|     }
-     41|     expect(tight).toEqual([]);
-       |                   ^
-     42|   }, 30_000);
-     43|   it('shows more of itself with every step, and the children are gone …
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
-
- FAIL  packages/server/test/frontPlaces.test.ts > how it wakes > sleeps until a camp has fallen, rings a bell, and is held only when soldiers have marched there
-AssertionError: expected 1 to be greater than or equal to 2
- ❯ packages/server/test/frontPlaces.test.ts:63:117
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
-
-
- Test Files  1 failed | 1 passed (2)
-      Tests  3 failed | 7 passed (10)
-   Start at  12:58:54
-   Duration  8.59s (transform 47%, tests 42%, import 12%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontPlaces.test.ts,title=packages/server/test/frontPlaces.test.ts > a place of theirs > has houses that stay where they are whoever has it%2C and nobody stands in a wall,line=32,column=19::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "Eastbrook, ready 0: folk.0 in barricade",%0A+ ]%0A%0A ❯ packages/server/test/frontPlaces.test.ts:32:19%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontPlaces.test.ts,title=packages/server/test/frontPlaces.test.ts > a place of theirs > lets a wagon through on every way in every state,line=41,column=19::AssertionError: expected [ …(7) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "Southford, ready 0: 0.45 m to field_stakes",%0A+   "Southford, ready 1: 0.45 m to field_stakes",%0A+   "Southford, ready 2: 0.45 m to field_stakes",%0A+   "Southford, ready 3: 0.45 m to field_stakes",%0A+   "Southford, contested: 0.45 m to field_stakes",%0A+   "Southford, staging: 0.45 m to field_stakes",%0A+   "Southford, theirs again: 0.45 m to field_stakes",%0A+ ]%0A%0A ❯ packages/server/test/frontPlaces.test.ts:41:19%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontPlaces.test.ts,title=packages/server/test/frontPlaces.test.ts > how it wakes > sleeps until a camp has fallen%2C rings a bell%2C and is held only when soldiers have marched there,line=63,column=117::AssertionError: expected 1 to be greater than or equal to 2%0A ❯ packages/server/test/frontPlaces.test.ts:63:117%0A%0A
