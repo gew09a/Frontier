@@ -1,19 +1,36 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMesh.test.ts (14 tests) 29088ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2573ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 13800ms
-   ✓ what is cut off (4)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 593ms
-     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 5717ms
-   ✓ what they do against us (2)
-     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 320ms
-     ✓ leaves us alone with nobody on but for a few 5388ms
+ ✓ packages/server/test/frontOutposts.test.ts (33 tests) 117599ms
+   ✓ where the outposts lie (3)
+     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 4376ms
+     ✓ joins each of them to its neighbours by ways one can walk, and leaves nobody alone 428ms
+     ✓ is the same every time, and another one on another land 4451ms
+   ✓ what an outpost blocks (1)
+     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 2464ms
+   ✓ the first morning (2)
+     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 1292ms
+   ✓ taking an outpost (5)
+     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 684ms
+     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 1208ms
+   ✓ the front (13)
+     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 6014ms
+     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 3666ms
+     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1525ms
+     ✓ goes back where theirs would only wait to be cut off: they take the camp down and are gone 309ms
+     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1934ms
+     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 626ms
+     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 966ms
+     ✓ never comes back to the portal 7758ms
+     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 23344ms
+     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 5430ms
+   ✓ the ring as it gets longer (2)
+     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 6021ms
+   ✓ how long it takes (4)
+     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 44265ms
 
  Test Files  1 passed (1)
-      Tests  14 passed (14)
-   Start at  21:50:02
-   Duration  34.58s (tests 84%, transform 13%, import 3%)
+      Tests  33 passed (33)
+   Start at  21:49:55
+   Duration  124.19s (tests 95%, transform 4%, import 1%)
 
