@@ -53,7 +53,7 @@ describe('our own line, by the rules', () => {
     fewer(); g.step(6 * MIN); expect(g.o.posts[id]!.men + g.o.bands.filter((b) => b.via.at(-1) === id).reduce((n, b) => n + b.men, 0)).toBeGreaterThan(8);
     Object.assign(g.o.posts[strong]!, { by: 'theirs', men: 8, built: 1 }); fewer(); g.o.bands = []; g.step(6 * MIN); if (g.o.posts[id]!.by === 'ours') { expect(g.o.posts[id]!.under).toBe(strong); expect(g.o.posts[id]!.men).toBeLessThanOrEqual(5); expect(g.o.bands.filter((b) => b.side === 'ours' && b.via.at(-1) === id)).toHaveLength(0); g.step(25 * MIN); if (g.o.posts[id]!.by === 'ours') expect(g.o.posts[id]!.under).not.toBe(strong); }
   });
-  it('gets few new men in a day', () => { const g = rules(); g.o.reserve = 0; for (const w of Object.values(g.o.posts)) if (w.by === 'ours') w.men = Math.max(0, w.men - 3); const men = (): number => g.men(g.o, 'ours') + g.o.reserve! + g.o.bands.reduce((n, b) => n + (b.side === 'ours' ? b.men : 0), 0), was = men(); g.step(120 * MIN); expect(men() - was).toBeLessThan(6); });
+  it('gets one man after the other through the portal, and no more', () => { const g = rules(); g.o.reserve = 0; for (const w of Object.values(g.o.posts)) if (w.by === 'ours') w.men = Math.max(0, w.men - 3); const men = (): number => g.men(g.o, 'ours') + g.o.reserve! + g.o.bands.reduce((n, b) => n + (b.side === 'ours' ? b.men : 0), 0), was = men(); g.step(120 * MIN); expect(men() - was).toBeLessThan((120 * MIN) / OURS.fresh + 1); });
 });
 
 function game() {
