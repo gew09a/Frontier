@@ -1,13 +1,3 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/frontSpots.test.ts (6 tests) 6773ms
-   ✓ what has a spot of its own on this land (6)
-     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 308ms
-     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 465ms
-
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  14:46:40
-   Duration  11.35s (tests 60%, transform 33%, import 7%)
-
+  9.5 took Eastgate (town, chance 0.56)
+day 10.0: 1241/1242 outposts (+0 -0), 13/13 places (+1 -0), men 318 : 0, in their places 0, answer 2.2 1.8 2.9 tier 3, hungry 0, 709 s
+N 60 seed 1: the coast is ours after 10 days. 7583 hours played. 0.3 took Saltmouth (village, chance 0.57); 0.4 LOST Saltmouth; 1.1 took Saltmouth (village, chance 0.75); 1.3 took Greenfield (village, chance 0.63); 1.4 took Northwatch (post, chance 0.42); 1.4 LOST Saltmouth; 2.1 took Saltmouth (village, chance 0.68); 2.2 took Northwood Mill (works, chance 0.72); 2.3 took Longbridge (village, chance 0.73); 2.4 LOST Longbridge; 2.4 LOST Greenfield; 2.5 LOST Northwood Mill; 2.5 LOST Northwatch; 2.6 LOST Saltmouth; 3.2 took Greenfield (village, chance 0.75); 3.3 took Northwatch (post, chance 0.76); 3.4 took Saltmouth (village, chance 0.74); 3.6 LOST Saltmouth; 4.5 LOST Greenfield; 4.5 LOST Northwatch; 4.7 took Northwatch (post, chance 0.71); 5.0 took Greenfield (village, chance 0.63); 5.3 took Northwood Mill (works, chance 0.76); 5.6 LOST Greenfield; 5.6 LOST Northwood Mill; 5.8 took Greenfield (village, chance 0.62); 7.0 took Northwood Mill (works, chance 0.74); 7.2 took Riverwatch (post, chance 0.64); 7.3 took Longbridge (village, chance 0.58); 7.3 took Saltmouth (village, chance 0.55); 7.4 LOST Longbridge; 7.7 took Highridge Mine (post, chance 0.66); 7.8 took Southwood Camp (works, chance 0.53); 7.9 took Longbridge (village, chance 0.65); 8.0 took Eastbrook (village, chance 0.66); 8.2 took Southford (village, chance 0.56); 8.5 took Stonehill Quarry (works, chance 0.42); 8.8 took Vhar War Camp (warcamp, chance 0.56); 9.5 took Eastgate (town, chance 0.56)

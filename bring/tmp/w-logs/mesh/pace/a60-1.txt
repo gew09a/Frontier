@@ -1,0 +1,70 @@
+  0.3 took Saltmouth (village, chance 0.57)
+  0.4 LOST Saltmouth
+  0.8 failed at Greenfield, chance 0.19
+day 1.0: 213/1242 outposts (+709 -1096), 0/13 places (+1 -1), men 64 : 200, in their places 903, answer 1.3 1.2 2.5 tier 0, hungry 1, 68 s
+  1.1 took Saltmouth (village, chance 0.75)
+  1.1 failed at Greenfield, chance 0.28
+  1.3 took Greenfield (village, chance 0.63)
+  1.4 took Northwatch (post, chance 0.42)
+  1.4 LOST Saltmouth
+  1.9 failed at Saltmouth, chance 0.19
+day 2.0: 534/1242 outposts (+731 -1195), 2/13 places (+3 -1), men 53 : 182, in their places 845, answer 1.6 1.4 3.2 tier 1, hungry 1, 159 s
+  2.1 took Saltmouth (village, chance 0.68)
+  2.2 took Northwood Mill (works, chance 0.72)
+  2.3 took Longbridge (village, chance 0.73)
+  2.4 failed at Southwood Camp, chance 0.07
+  2.4 LOST Longbridge
+  2.4 LOST Greenfield
+  2.5 LOST Northwood Mill
+  2.5 LOST Northwatch
+  2.6 LOST Saltmouth
+day 3.0: 379/1242 outposts (+435 -1654), 0/13 places (+3 -5), men 55 : 734, in their places 908, answer 1.5 1.3 2.1 tier 1, hungry 0, 249 s
+  3.1 failed at Saltmouth, chance 0.75
+  3.1 failed at Northwatch, chance 0.72
+  3.2 failed at Northwatch, chance 0.76
+  3.2 took Greenfield (village, chance 0.75)
+  3.2 failed at Saltmouth, chance 0.74
+  3.3 took Northwatch (post, chance 0.76)
+  3.4 took Saltmouth (village, chance 0.74)
+  3.6 LOST Saltmouth
+  3.8 failed at Saltmouth, chance 0.02
+day 4.0: 389/1242 outposts (+321 -716), 2/13 places (+3 -1), men 46 : 432, in their places 913, answer 1.5 1.3 2.0 tier 1, hungry 0, 322 s
+  4.4 failed at Longbridge, chance 0.49
+  4.5 LOST Greenfield
+  4.5 LOST Northwatch
+  4.6 failed at Northwatch, chance 0.62
+  4.7 took Northwatch (post, chance 0.71)
+  4.8 failed at Greenfield, chance 0.61
+day 5.0: 368/1242 outposts (+403 -997), 1/13 places (+1 -2), men 22 : 520, in their places 1032, answer 1.4 1.3 2.0 tier 1, hungry 1, 398 s
+  5.0 took Greenfield (village, chance 0.63)
+  5.3 took Northwood Mill (works, chance 0.76)
+  5.6 LOST Greenfield
+  5.6 LOST Northwood Mill
+  5.8 took Greenfield (village, chance 0.62)
+day 6.0: 446/1242 outposts (+515 -1000), 2/13 places (+3 -2), men 29 : 291, in their places 942, answer 1.5 1.4 2.2 tier 1, hungry 0, 472 s
+  6.8 failed at Saltmouth, chance 0.44
+day 7.0: 590/1242 outposts (+504 -879), 2/13 places (+0 -0), men 66 : 242, in their places 763, answer 1.7 1.5 2.4 tier 1, hungry 1, 555 s
+  7.0 took Northwood Mill (works, chance 0.74)
+  7.2 took Riverwatch (post, chance 0.64)
+  7.3 took Longbridge (village, chance 0.58)
+  7.3 took Saltmouth (village, chance 0.55)
+  7.4 failed at Highridge Mine, chance 0.07
+  7.4 LOST Longbridge
+  7.5 failed at Highridge Mine, chance 0.07
+  7.7 took Highridge Mine (post, chance 0.66)
+  7.8 took Southwood Camp (works, chance 0.53)
+  7.9 took Longbridge (village, chance 0.65)
+day 8.0: 1066/1242 outposts (+728 -765), 8/13 places (+7 -1), men 308 : 166, in their places 353, answer 2.1 1.8 4.0 tier 2, hungry 1, 637 s
+  8.0 took Eastbrook (village, chance 0.66)
+  8.1 failed at Stonehill Quarry, chance 0.30
+  8.2 took Southford (village, chance 0.56)
+  8.2 failed at Stonehill Quarry, chance 0.51
+  8.3 failed at Stonehill Quarry, chance 0.56
+  8.4 failed at Stonehill Quarry, chance 0.56
+  8.5 took Stonehill Quarry (works, chance 0.42)
+  8.8 took Vhar War Camp (warcamp, chance 0.56)
+day 9.0: 1241/1242 outposts (+133 -51), 12/13 places (+4 -0), men 624 : 0, in their places 22, answer 2.2 1.8 3.9 tier 3, hungry 0, 681 s
+  9.2 failed at Eastgate, chance 0.45
+  9.5 took Eastgate (town, chance 0.56)
+day 10.0: 1241/1242 outposts (+0 -0), 13/13 places (+1 -0), men 318 : 0, in their places 0, answer 2.2 1.8 2.9 tier 3, hungry 0, 709 s
+N 60 seed 1: the coast is ours after 10 days. 7583 hours played. 0.3 took Saltmouth (village, chance 0.57); 0.4 LOST Saltmouth; 1.1 took Saltmouth (village, chance 0.75); 1.3 took Greenfield (village, chance 0.63); 1.4 took Northwatch (post, chance 0.42); 1.4 LOST Saltmouth; 2.1 took Saltmouth (village, chance 0.68); 2.2 took Northwood Mill (works, chance 0.72); 2.3 took Longbridge (village, chance 0.73); 2.4 LOST Longbridge; 2.4 LOST Greenfield; 2.5 LOST Northwood Mill; 2.5 LOST Northwatch; 2.6 LOST Saltmouth; 3.2 took Greenfield (village, chance 0.75); 3.3 took Northwatch (post, chance 0.76); 3.4 took Saltmouth (village, chance 0.74); 3.6 LOST Saltmouth; 4.5 LOST Greenfield; 4.5 LOST Northwatch; 4.7 took Northwatch (post, chance 0.71); 5.0 took Greenfield (village, chance 0.63); 5.3 took Northwood Mill (works, chance 0.76); 5.6 LOST Greenfield; 5.6 LOST Northwood Mill; 5.8 took Greenfield (village, chance 0.62); 7.0 took Northwood Mill (works, chance 0.74); 7.2 took Riverwatch (post, chance 0.64); 7.3 took Longbridge (village, chance 0.58); 7.3 took Saltmouth (village, chance 0.55); 7.4 LOST Longbridge; 7.7 took Highridge Mine (post, chance 0.66); 7.8 took Southwood Camp (works, chance 0.53); 7.9 took Longbridge (village, chance 0.65); 8.0 took Eastbrook (village, chance 0.66); 8.2 took Southford (village, chance 0.56); 8.5 took Stonehill Quarry (works, chance 0.42); 8.8 took Vhar War Camp (warcamp, chance 0.56); 9.5 took Eastgate (town, chance 0.56)
