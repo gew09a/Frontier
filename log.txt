@@ -1,14 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-way.test.ts (4 tests) 22287ms
-   ✓ the way the arrow leads (4)
-     ✓ leads from the camp to everything a newcomer is sent for 9718ms
-     ✓ and from each heap to the next ones, from whichever side he comes 3057ms
-     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 2594ms
+ ✓ packages/server/test/nearBorder.test.ts (9 tests) 44087ms
+   ✓ without the switch (1)
+     ✓ there is the coast alone, in the frame it always had 1135ms
+   ✓ Eastwood Vale behind Eastgate (8)
+     ✓ leaves the coast as it is to the bit, before its ground is there and after 4300ms
+     ✓ has no step along its whole border, nor have the others 15031ms
+     ✓ is entered by an open gate, on a road that goes on, and the other neighbors have theirs 1069ms
+     ✓ has trees where they are drawn, none on the road, and beasts of its own 7786ms
+     ✓ is theirs, far behind their lines, and the war on the coast does not know that it is there 396ms
+     ✓ comes when somebody walks up to it, is under whoever is put right into it, and whoever falls there wakes up on the coast 5288ms
 
  Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  23:04:12
-   Duration  22.55s (tests 100%)
+      Tests  9 passed (9)
+   Start at  23:04:10
+   Duration  44.29s (tests 100%)
 
