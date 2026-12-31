@@ -1,27 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontJobs.test.ts (17 tests) 22277ms
-   ✓ where they are (1)
-     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 6262ms
-   ✓ people let out of cages (2)
-     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 3682ms
-     ✓ once for both of a party, and not for somebody who is nobody's friend 394ms
-   ✓ things set on fire (2)
-     ✓ burn, count once, stay black for a while, and are there again 973ms
-     ✓ and who owns the place is what it was 314ms
-   ✓ a spot that is held (5)
-     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 375ms
-     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 472ms
-     ✓ is over even if one of them hangs behind a rock where nobody gets to him 323ms
-     ✓ is lost when nobody stands by it any more, and nothing is lost by that 414ms
-   ✓ somebody walked along a road (4)
-     ✓ goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 1038ms
-     ✓ fights a little himself, and when he falls one asks him again 439ms
-     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 413ms
+ ✓ packages/server/test/frontRunner.test.ts (5 tests) 12371ms
+   ✓ somebody runs for help (2)
+     ✓ whoever goes after him at once has him, and no alarm is raised 5217ms
+     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 1075ms
+   ✓ the answer (2)
+     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 5481ms
+     ✓ off with the switch, and everybody is where he was 410ms
 
  Test Files  1 passed (1)
-      Tests  17 passed (17)
-   Start at  14:46:35
-   Duration  22.48s (tests 100%)
+      Tests  5 passed (5)
+   Start at  14:46:41
+   Duration  18.43s (tests 67%, transform 26%, import 6%)
 
