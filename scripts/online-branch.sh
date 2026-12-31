@@ -33,6 +33,8 @@ elif [ ! -d "$REMOTE" ]; then die "neither a repository on GitHub nor a folder o
 
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 git init -q --bare "$TMP/repo"; echo "$(cd "$(git -C "$HERE" rev-parse --git-common-dir)" && pwd)/objects" > "$TMP/repo/objects/info/alternates"
+# What is asked of the store next door is this one commit. Its branches are nobody's business here, and some of them may not be whole.
+git --git-dir="$TMP/repo" config core.alternateRefsCommand true; git --git-dir="$TMP/repo" config push.negotiate false
 g() { git --git-dir="$TMP/repo" "$@"; }
 export GIT_INDEX_FILE=$TMP/index
 g read-tree "$COMMIT"

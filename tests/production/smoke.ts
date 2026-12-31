@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { connect as dial, createServer, type AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
@@ -110,6 +111,47 @@ async function inTheBrowser(): Promise<void> {
   } finally { await browser.close(); }
 }
 
+/** Bytes that go to the page, as they go over the line: whatever asked for them, a helper of the page as well. */
+async function counted(): Promise<{ http: string; bytes(): number; close(): void }> {
+  let n = 0;
+  const s = createServer((page) => { const game = dial(Number(PORT), '127.0.0.1'); game.on('data', (d: Buffer) => { n += d.length; }); page.pipe(game).pipe(page); for (const [a, b] of [[page, game], [game, page]] as const) { a.on('error', () => b.destroy()); a.on('close', () => b.destroy()); } });
+  await new Promise<void>((r) => { s.listen(0, '127.0.0.1', r); });
+  return { http: `http://127.0.0.1:${(s.address() as AddressInfo).port}`, bytes: () => n, close: () => { s.close(); } };
+}
+
+/** A guest with a link: name, class, play. And the server goes and comes back while he stands there. */
+async function theSecondWorld(): Promise<void> {
+  const on = { SECOND_WORLD: '1', FRONT: '1', DEEP: '1', LAND: 'new' }, there = async (): Promise<any> => { for (let i = 0; i < 300; i++) { const r = await fetch(`${HTTP}/frontline/api/config`).catch(() => null); if (r?.ok) return r.json(); await new Promise((d) => { setTimeout(d, 200); }); } throw new Error('the second world did not come up'); };
+  let s = start(on); await up(s);
+  const says = await there(), first = await (await fetch(`${HTTP}/api/config`)).json();
+  check('two worlds, and what is tried is on in the second alone', first.worlds?.length === 2 && first.old === true && !first.land && says.front === true && says.land === true && !says.old, { first, says });
+  const line = await counted(), browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  try {
+    const page = await browser.newPage(), said: string[] = [], mb = (n: number): string => `${(n / 1e6).toFixed(1)} MB`; let loads = 0;
+    page.on('pageerror', (e) => said.push(e.message)); page.on('domcontentloaded', () => { loads++; });
+    await page.goto(`${line.http}/?world=frontline`);
+    await page.getByRole('button', { name: 'Create an account' }).click();
+    check('the link opens the second world, and its page is laid out as its server says', await page.evaluate(() => { const g = globalThis as unknown as { frontierWorld?: string; frontierFront?: unknown; frontierSaid?: { frontline?: { land?: boolean } } }; return g.frontierWorld === 'frontline' && g.frontierFront === true && g.frontierSaid?.frontline?.land === true; }) && loads <= 2, loads);
+    console.log(`      start screen: ${mb(line.bytes())}`);
+    await page.getByLabel('Username').fill('smoke.guest');
+    await page.getByLabel('Password', { exact: true }).fill('a long enough password');
+    await page.keyboard.press('Enter');
+    await page.locator('.class-card', { hasText: 'Warrior' }).click();
+    await page.getByLabel('Name').fill('Guestling');
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: /^Play/ }).click();
+    const inside = (): Promise<unknown> => page.waitForFunction(() => { const d = window.__GAME_DEBUG__; return d?.ready && d.net.connected && d.zone === 'continent'; }, null, { timeout: 180_000 });
+    await inside(); console.log(`      in the world: ${mb(line.bytes())}`);
+    check('name, class, play: he is in the second world', true);
+    await page.waitForTimeout(60_000); console.log(`      a minute later: ${mb(line.bytes())}`);
+    const before = await page.evaluate(() => ({ ...window.__GAME_DEBUG__!.player! })); await stop(s); s = start(on); await up(s); await there(); await inside();
+    const after = await page.evaluate(() => ({ ...window.__GAME_DEBUG__!.player! }));
+    check('the server goes and comes, and he stands where he stood, without touching a key', Math.hypot(before.x - after.x, before.z - after.z) < 3, { before, after });
+    await page.goto(`${line.http}/?world=aldermark`); await page.getByRole('radio', { name: /^The Aldermark/ }).waitFor();
+    check('nothing broke on the page', said.length === 0, said);
+  } finally { await browser.close(); line.close(); await stop(s); }
+}
+
 async function main(): Promise<void> {
   if (!existsSync(join(root, 'packages/client/dist/admin.html'))) throw new Error('there is no built client: npm run build');
   const admin = await connect();
@@ -138,6 +180,7 @@ async function main(): Promise<void> {
     await inTheBrowser();
     check('no key in the log', !s.output().includes(STRONG), 'the token');
     await stop(s);
+    await theSecondWorld();
   } finally {
     for (const r of running) { r.child.kill('SIGKILL'); await r.exited; }
     await admin.query(`drop database if exists ${DB} with (force)`).catch(() => {});

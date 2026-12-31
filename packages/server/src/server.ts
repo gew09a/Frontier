@@ -252,8 +252,8 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     const ok = db !== false && loop.running && performance.now() - loop.lastTickAt < 1000 && (lastFailedTick < 0 || world.tick - lastFailedTick > 100);
     return {
       ok, db, unsaved: persistence?.saver.unsaved ?? 0, tick: world.tick, players: playerCount(world),
-      tickMs: { mean: r(d.mean), p95: r(d.p95), max: r(d.max) },
-      interval: { mean: r(i.mean), p95: r(i.p95), max: r(i.max) },
+      tickMs: { mean: r(d.mean), p95: r(d.p95), p99: r(d.p99), max: r(d.max) },
+      interval: { mean: r(i.mean), p95: r(i.p95), p99: r(i.p99), max: r(i.max) },
       uptime: r((performance.now() - startedAt) / 1000),
     };
   };
