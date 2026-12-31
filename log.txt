@@ -1,15 +1,1 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/feel.test.ts (4 tests) 25943ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 25297ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 25492ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 25650ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 25940ms
-
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  15:17:47
-   Duration  30.69s (tests 85%, transform 12%, import 3%)
-
+N 60 seed 2: not ours after 24 days. 16904 hours played. 0.3 took Saltmouth (village, chance 0.55); 0.4 LOST Saltmouth; 1.0 took Saltmouth (village, chance 0.69); 1.4 LOST Saltmouth; 2.1 took Saltmouth (village, chance 0.73); 2.3 LOST Saltmouth; 3.0 took Saltmouth (village, chance 0.68); 3.2 took Greenfield (village, chance 0.60); 3.4 LOST Saltmouth; 3.4 took Northwatch (post, chance 0.40); 3.4 LOST Greenfield; 3.7 LOST Northwatch; 4.1 took Saltmouth (village, chance 0.37); 4.4 LOST Saltmouth; 5.4 took Northwatch (post, chance 0.34); 5.8 took Greenfield (village, chance 0.40); 6.3 LOST Greenfield; 6.4 LOST Northwatch; 7.3 took Greenfield (village, chance 0.72); 7.3 took Northwatch (post, chance 0.43); 9.4 took Northwood Mill (works, chance 0.46); 9.5 LOST Northwood Mill; 9.6 LOST Greenfield; 9.6 LOST Northwatch; 9.8 took Northwatch (post, chance 0.71); 10.0 took Greenfield (village, chance 0.75); 10.7 LOST Greenfield; 10.7 LOST Northwatch; 11.1 took Saltmouth (village, chance 0.74); 11.2 took Greenfield (village, chance 0.74); 11.2 took Northwatch (post, chance 0.43); 11.4 LOST Saltmouth; 12.3 LOST Greenfield; 12.4 took Longbridge (village, chance 0.53); 12.5 LOST Longbridge; 13.3 took Greenfield (village, chance 0.58); 13.4 LOST Greenfield; 13.4 LOST Northwatch; 13.6 took Northwatch (post, chance 0.71); 13.7 LOST Northwatch; 14.0 took Saltmouth (village, chance 0.77); 14.3 took Greenfield (village, chance 0.71); 14.3 took Northwatch (post, chance 0.47); 14.7 took Longbridge (village, chance 0.50); 15.2 took Northwood Mill (works, chance 0.76); 15.4 took Riverwatch (post, chance 0.47); 15.4 LOST Longbridge; 15.5 LOST Riverwatch; 15.5 LOST Saltmouth; 16.3 took Riverwatch (post, chance 0.61); 16.4 LOST Riverwatch; 16.5 LOST Northwood Mill; 16.5 LOST Greenfield; 16.6 LOST Northwatch; 16.8 took Northwatch (post, chance 0.73); 17.1 took Greenfield (village, chance 0.75); 17.2 took Saltmouth (village, chance 0.71); 17.5 LOST Saltmouth; 17.6 LOST Greenfield; 17.6 LOST Northwatch; 17.7 took Northwatch (post, chance 0.76); 18.2 took Greenfield (village, chance 0.76); 18.2 took Saltmouth (village, chance 0.73); 18.4 LOST Saltmouth; 18.7 LOST Greenfield; 18.8 LOST Northwatch; 19.2 took Northwatch (post, chance 0.76); 19.4 took Greenfield (village, chance 0.76); 19.8 took Saltmouth (village, chance 0.53); 20.4 took Northwood Mill (works, chance 0.67); 20.4 LOST Saltmouth; 21.5 LOST Greenfield; 21.6 LOST Northwood Mill; 21.7 took Greenfield (village, chance 0.62); 22.0 took Northwood Mill (works, chance 0.76); 23.1 took Longbridge (village, chance 0.64); 23.3 took Riverwatch (post, chance 0.46); 23.4 LOST Longbridge; 23.4 LOST Riverwatch
