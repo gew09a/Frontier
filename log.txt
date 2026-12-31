@@ -1,86 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realm.test.ts (52 tests) 330650ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 9789ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 3954ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 3892ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 23842ms
-     ✓ has something for the other two classes as well 1936ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 17987ms
-     ✓ has something for the other two classes as well 2512ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14583ms
-     ✓ has something for the other two classes as well 1420ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12211ms
-     ✓ has something for the other two classes as well 1812ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 19816ms
-     ✓ has something for the other two classes as well 2618ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 16111ms
-     ✓ has something for the other two classes as well 2129ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 18353ms
-     ✓ has something for the other two classes as well 3039ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 27908ms
-     ✓ has something for the other two classes as well 1848ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13505ms
-     ✓ has something for the other two classes as well 1450ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 18812ms
-     ✓ has something for the other two classes as well 1859ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12433ms
-     ✓ has something for the other two classes as well 1743ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12235ms
-     ✓ has something for the other two classes as well 1644ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 18321ms
-     ✓ has something for the other two classes as well 1617ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11902ms
-     ✓ has something for the other two classes as well 1460ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9763ms
-     ✓ has something for the other two classes as well 1159ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12641ms
-     ✓ has something for the other two classes as well 1861ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 3507ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 813ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 842ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 881ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1400ms
-     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 2473ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1792ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 2711ms
-     ✓ a wave has somebody for each of those who are there 933ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 1809ms
-   ✓ the log (4)
-     ✓ has room for so many and no more 1177ms
-     ✓ always has room for the next page of the thread, and for nothing beside it 717ms
-     ✓ gives nobody the quest of another class 740ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 703ms
-     ✓ a stable takes one to every stone one has touched, its own included 894ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 831ms
+ ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 108602ms
+   ✓ settlements on the real land (6)
+     ✓ there are some forty places the land suggests, and every one has room for a town 12672ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 62076ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 7974ms
+     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 21983ms
+     ✓ is worked out in pieces that no tick feels 1459ms
+     ✓ is the same every time, on both sides 1792ms
 
  Test Files  1 passed (1)
-      Tests  52 passed (52)
-   Start at  15:45:37
-   Duration  338.84s (tests 98%, transform 2%)
+      Tests  6 passed (6)
+   Start at  15:50:38
+   Duration  116.39s (tests 93%, transform 6%, import 1%)
 
