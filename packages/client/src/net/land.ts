@@ -6,8 +6,8 @@ import frontBin from '../../../shared/assets/frontline/land.bin?url';
 import { fetchPlans } from './realm.ts';
 import frontMeta from '../../../shared/assets/frontline/land.json?url';
 /** The land files of the zones round the coast, by their addresses: none is fetched before somebody looks at it. */
-const NEAR = import.meta.glob<string>('../../../shared/assets/frontline/near/*/land.*', { query: '?url', import: 'default', eager: true });
-const near = (file: string): string | null => (NEAR_SHOWN ? NEAR[`../../../shared/assets/frontline/near/${NEAR_SHOWN}/${file}`] ?? null : null);
+const NEAR = import.meta.glob<string>('../../../shared/assets/frontline/{eastwood,moors,westcape,southcape}/land.*', { query: '?url', import: 'default', eager: true });
+const near = (file: string): string | null => (NEAR_SHOWN ? NEAR[`../../../shared/assets/frontline/${NEAR_SHOWN}/${file}`] ?? null : null);
 
 async function inflate(bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array> {
   return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
