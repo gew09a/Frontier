@@ -1,20 +1,3 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/shared/test/vale.test.ts (27 tests) 2323ms
-   ✓ who and what is where (12)
-     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1354ms
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 365ms
- ✓ packages/server/test/gates.test.ts (6 tests) 28437ms
-   ✓ the ways to a town (6)
-     ✓ reach every gate of the realm that one can get to 444ms
-     ✓ cross no water in a town that is too deep for a cart, except over boards 5294ms
-     ✓ lead away from the gates of what people found, too, over ground one can walk 22162ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 6ms
- ✓ packages/client/test/turns.test.ts (2 tests) 37ms
-
- Test Files  4 passed (4)
-      Tests  43 passed (43)
-   Start at  21:02:54
-   Duration  40.18s (tests 77%, transform 12%, import 11%)
-
+[error] Failed to load resource: the server responded with a status of 404 (Not Found)
+[warning] THREE.WARNING: Multiple instances of Three.js being imported.
+pass_west {"calls":132,"triangles":818911,"programs":23,"geometries":119,"x":1905,"y":317,"z":3157,"fetchMs":93,"createMs":4649,"helped":true,"settleMs":62,"built":0,"updateMs":0.062,"slots":129,"kinds":24,"items":1585,"vertices":89401,"near":45,"far":33,"cards":5691,"portraits":54,"home":"f_westcap
