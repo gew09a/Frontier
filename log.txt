@@ -1,4 +1,16 @@
-first {"x":-189,"z":-876,"n":63,"draws":179,"tris":596654,"near":["Wren","Barnaby Kettle","Old Harbin","Dunstan Bell","Hollis Wray","Agnes Lidd","Dorcas Penn","Kit Farrow","Silas Sorrel","Petra Bell","Field Bench","Marten Eastman","Colm Pike","Ysa Yarrow"]}
-s0-gate4out {"x":133,"z":-1155,"n":32,"draws":170,"tris":631950,"near":["Wren","Iron","Verra Barrow","Liss Hedges","Tilda Eastman","Quent Quill","Oswin Tuck","Beech","Hilde Vickers","Rikard Farrow","Verra Nettle","Gerrit Underhill","Sander Mercer","Bertha Osier"]}
-drawn {"draws":173,"tris":638420,"bodies":[{"id":375,"kind":"object","def":"node","distance":48.04468258819074,"afar":false,"there":0,"dead":false,"pixels":27.715364693902558,"onScreen":false},{"id":376,"kind":"object","def":"node","distance":36.98483182332992,"afar":false,"there":0,"dead":false,"pixels":19.69139132435302,"onScreen":true},{"id":374,"kind":"object","def":"node","distance":17.69208862740633,"afar":false,"there":0,"dead":false,"pixels":46.21347472604423,"onScreen":false},{"id":379,"kind":"object","def":"node","distance":53.705719295061996,"afar":false,"there":0,"dead":false,"pixels":11.314014612467354,"onScreen":true},{"id":378,"kind":"object","def":"node","distance":60.5953127642724
-errors 0 []
+nobody there: a step 0.89 ms (p95 4.86, most 5451.38)
+60 along the front
+[slow] once a part of a step took more than 50 ms in one go: runFront in continent 59
+15 s: a step 16.13 ms (p95 27.06, p99 45.23, most 48.87) of 50; 11 kB/s each; 19 known, 6 foes; fallen 0; 0 lost
+30 s: a step 13.37 ms (p95 29.07, p99 42.07, most 54.95) of 50; 11 kB/s each; 29 known, 11 foes; fallen 0; 0 lost
+45 s: a step 12.74 ms (p95 27.43, p99 45, most 74.69) of 50; 12 kB/s each; 27 known, 12 foes; fallen 0; 0 lost
+60 s: a step 12.96 ms (p95 30.44, p99 53.84, most 56.26) of 50; 11 kB/s each; 20 known, 4 foes; fallen 0; 0 lost
+[slow] once a part of a step took more than 50 ms in one go: runFront in continent 60
+75 s: a step 12.42 ms (p95 27.76, p99 44.35, most 55.95) of 50; 12 kB/s each; 14 known, 2 foes; fallen 0; 0 lost
+90 s: a step 12.18 ms (p95 24.5, p99 41.53, most 46.03) of 50; 12 kB/s each; 13 known, 2 foes; fallen 0; 0 lost
+105 s: a step 12.92 ms (p95 26.18, p99 50.34, most 54.9) of 50; 12 kB/s each; 13 known, 1 foes; fallen 0; 0 lost
+120 s: a step 12.13 ms (p95 24.14, p99 37.47, most 40.2) of 50; 10 kB/s each; 13 known, 0 foes; fallen 0; 0 lost
+(node:2975) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [ChildProcess]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+135 s: a step 12.64 ms (p95 27.64, p99 43.46, most 53.77) of 50; 10 kB/s each; 11 known, 0 foes; fallen 0; 0 lost
+150 s: a step 12.33 ms (p95 25.82, p99 40.69, most 54.99) of 50; 9 kB/s each; 11 known, 0 foes; fallen 0; 0 lost
