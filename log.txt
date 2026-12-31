@@ -1,19 +1,41 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontOutpostsWorld.test.ts (9 tests) 20702ms
-   ✓ the front, where somebody stands before it (9)
-     ✓ has taken the place of the line and of the checkpoints 5579ms
-     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 2512ms
-     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 614ms
-     ✓ comes back to them if nobody stays 1297ms
-     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 811ms
-     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 321ms
-     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2210ms
-     ✓ is told in small pieces while nothing happens 657ms
+ ❯ packages/server/test/frontRunner.test.ts (5 tests | 1 failed) 17592ms
+   ✓ ways across country (1)
+     ✓ lead from every place to the next one, round what one does not walk up 236ms
+   ❯ somebody runs for help (2)
+     ✓ whoever goes after him at once has him, and no alarm is raised 7246ms
+     × whoever lets him go has the alarm on his neck, and men who are missing at home 950ms
+   ✓ the answer (2)
+     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 8559ms
+     ✓ off with the switch, and everybody is where he was 598ms
 
- Test Files  1 passed (1)
-      Tests  9 passed (9)
-   Start at  21:48:10
-   Duration  20.89s (tests 100%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/frontRunner.test.ts > somebody runs for help > whoever lets him go has the alarm on his neck, and men who are missing at home
+AssertionError: expected [ false, null ] to deeply equal [ true, 'through' ]
+
+- Expected
++ Received
+
+  [
+-   true,
+-   "through",
++   false,
++   null,
+  ]
+
+ ❯ packages/server/test/frontRunner.test.ts:32:202
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  21:48:08
+   Duration  26.20s (tests 67%, transform 27%, import 6%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontRunner.test.ts,title=packages/server/test/frontRunner.test.ts > somebody runs for help > whoever lets him go has the alarm on his neck%2C and men who are missing at home,line=32,column=202::AssertionError: expected [ false, null ] to deeply equal [ true, 'through' ]%0A%0A- Expected%0A+ Received%0A%0A  [%0A-   true,%0A-   "through",%0A+   false,%0A+   null,%0A  ]%0A%0A ❯ packages/server/test/frontRunner.test.ts:32:202%0A%0A
