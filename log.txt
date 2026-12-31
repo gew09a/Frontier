@@ -1,12 +1,4 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ tests/integration/front-moving.test.ts (1 test) 42302ms
-   ✓ the front that moves (1)
-     ✓ kill -9: whose every outpost is, what stands there and who is on the road are as they were; and with another net it begins anew 42118ms
-
- Test Files  1 passed (1)
-      Tests  1 passed (1)
-   Start at  14:15:34
-   Duration  49.35s (tests 86%, transform 12%, import 2%)
-
+packages/client/src/audio/frontline/torn.ts(21,304): error TS2353: Object literal may only specify known properties, and 'after' does not exist in type 'Say'.
+packages/client/src/audio/frontline/torn.ts(21,467): error TS2353: Object literal may only specify known properties, and 'after' does not exist in type 'Say'.
+packages/client/src/render/frontline/refuge/index.ts(40,19): error TS2304: Cannot find name 'folkAt'.
+packages/client/src/render/frontline/refuge/index.ts(42,139): error TS7006: Parameter 'q' implicitly has an 'any' type.
