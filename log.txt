@@ -1,20 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 1360ms
-   ✓ the first land (5)
-     ✓ keeps what stands for good off the roads, and there is something by every road 472ms
-     ✓ lets nobody out over the mountains, on whichever side 739ms
-stdout | packages/server/test/frontAssault.test.ts > a post > stands full of squads, falls quarter by quarter with its officer, and is ours after three waves
-67 5 5 5 5 5 5 5 5 5 6 5 6 5 officers Vhar Master Slinger gap 15.0
+ ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 67620ms
+   ✓ settlements on the real land (6)
+     ✓ there are some forty places the land suggests, and every one has room for a town 7746ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 38627ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 5082ms
+     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 13430ms
+     ✓ is worked out in pieces that no tick feels 1051ms
+     ✓ is the same every time, on both sides 1242ms
 
- ✓ packages/server/test/frontAssault.test.ts (1 test) 7883ms
-   ✓ a post (1)
-     ✓ stands full of squads, falls quarter by quarter with its officer, and is ours after three waves 5563ms
- ✓ packages/server/test/frontPace.test.ts (8 tests) 149ms
-
- Test Files  3 passed (3)
-      Tests  14 passed (14)
-   Start at  15:56:46
-   Duration  19.96s (tests 48%, import 34%, transform 18%)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  15:56:36
+   Duration  73.01s (tests 93%, transform 6%, import 1%)
 
