@@ -16,41 +16,11 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 5 tests using 1 worker
+Running 2 tests using 1 worker
 
 (node:3060) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m7-resilience.spec.ts:31:3 › M7 when things go wrong › a browser without WebGL 2 is told so (4.0s)
-  ✘  2 tests/e2e/m7-resilience.spec.ts:45:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself (21.2s)
-(node:3468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  3 tests/e2e/m7-resilience.spec.ts:71:3 › M7 when things go wrong › half a minute in another tab: no backlog, no jump, keys still work (39.4s)
-  ✓  4 tests/e2e/m7-resilience.spec.ts:112:3 › M7 when things go wrong › the window changes size (4.0s)
-  ✓  5 tests/e2e/m7-resilience.spec.ts:135:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (33.2s)
+  ✓  1 tests/e2e/m7-renewal.spec.ts:15:1 › a page that was open during an update loads itself anew, once, and the player stands where he stood @smoke (1.6m)
+  ✓  2 tests/e2e/m7-renewal.spec.ts:62:1 › a page that arrives without its script asks for it again, and says so (6.0s)
 
-
-  1) tests/e2e/m7-resilience.spec.ts:45:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself 
-
-    Error: expect(received).toBeGreaterThan(expected)
-
-    Expected: > 338.5
-    Received:   66
-
-      64 |     await page.waitForTimeout(1500);
-      65 |     const after = await pictureStats(page, await withEyesOpen(page, () => page.screenshot({ path: 'tests/e2e/screenshots/m7-context-back.png' })));
-    > 66 |     expect(after.colours).toBeGreaterThan(before.colours * 0.5);
-         |                           ^
-      67 |     expect(after.spread).toBeGreaterThan(before.spread * 0.6);
-      68 |     expect(errors.filter((e) => !/context lost/i.test(e))).toEqual([]);
-      69 |   });
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m7-resilience.spec.ts:66:27
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m7-resilience-M7-when-thin-f5f06-icture-comes-back-by-itself/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m7-resilience-M7-when-thin-f5f06-icture-comes-back-by-itself/error-context.md
-
-  1 failed
-    tests/e2e/m7-resilience.spec.ts:45:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself 
-  4 passed (2.5m)
+  2 passed (2.7m)
