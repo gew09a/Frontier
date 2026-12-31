@@ -106,7 +106,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     port: opts.port ?? 0, host: opts.host ?? '127.0.0.1', production,
     startZone: opts.startZone ?? null, ephemeral: opts.ephemeral ?? false, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production, waitForWorld: opts.waitForWorld ?? production, builtAt: opts.builtAt ?? 0,
     dbDownLimitMs: opts.dbDownLimitMs ?? 60_000, trustProxy: opts.trustProxy ?? false, rateLimitScale: opts.rateLimitScale ?? 1, maxSocketsPerAddress: opts.maxSocketsPerAddress ?? MAX_SOCKETS_PER_ADDRESS, devCommands: opts.devCommands ?? !production, devCharacters: opts.devCharacters ?? [],
-    simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, dayMs: opts.dayMs ?? 3_600_000, townRaids: opts.townRaids ?? false, secondWorld: opts.secondWorld ?? false, frameLog: opts.frameLog ?? null, staticDir: opts.staticDir ?? null, adminToken: opts.adminToken ?? null, dm: { ...DM_DEFAULTS, ...opts.dm },
+    simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, dayMs: opts.dayMs ?? 3_600_000, townRaids: opts.townRaids ?? false, secondWorld: opts.secondWorld ?? false, newLand: opts.newLand ?? false, oldBodies: opts.oldBodies ?? false, frameLog: opts.frameLog ?? null, staticDir: opts.staticDir ?? null, adminToken: opts.adminToken ?? null, dm: { ...DM_DEFAULTS, ...opts.dm },
   };
   assertRunnable(config);
   const log = opts.log ?? ((line: string) => console.log(`[server] ${line}`));
@@ -199,6 +199,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   addApiRoutes(router, {
     persistence, devCommands: config.devCommands, devCharacters: config.devCharacters, frames: config.frameLog !== null, trustProxy: config.trustProxy, rateLimitScale: config.rateLimitScale,
     worlds: opts.neighbour ? [WORLD.id, opts.neighbour.world] : [WORLD.id],
+    newLand: config.newLand, oldBodies: config.oldBodies,
     startZone: world.startZone.def.id, accepting: () => closing === undefined,
     whereabouts: (id) => whereabouts(world, id),
     // Without the name every other line begins with: these begin with a mark of their own, and no other line does.

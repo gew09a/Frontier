@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig } from 'vite';
 
@@ -22,6 +22,8 @@ const port = Number(process.env.CLIENT_PORT ?? 5173);
 
 /** What feedback says about which game somebody has played: the commit, or when there is none around, the minute it was built. */
 function version(): string {
+  // Built from a branch that scripts/online-branch.sh has made: then it is that commit of ours it was made from.
+  try { const from = readFileSync(join(import.meta.dirname, '..', '..', '.made-from'), 'utf8').trim(); if (/^[0-9a-f]{40}$/.test(from)) return from.slice(0, 9); } catch { /* from the sources themselves */ }
   const told = process.env.RAILWAY_GIT_COMMIT_SHA;
   if (told && /^[0-9a-f]{9,40}$/i.test(told)) return told.slice(0, 9);
   try { return execFileSync('git', ['rev-parse', '--short=9', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true }).trim(); } catch { return `built ${new Date().toISOString().slice(0, 16)}`; }

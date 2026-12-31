@@ -6,6 +6,7 @@ import { createLoginGuard } from '../auth/loginGuard.ts';
 import type { Persistence } from '../db/persistence.ts';
 import { createRateLimiter, type RateLimiter } from '../net/rateLimit.ts';
 import { bearerToken, clientAddress, networkOf, readBody } from '../net/validate.ts';
+import { ownsOneOf } from '../dev/own.ts';
 import { ApiError, RENEWING, UNAVAILABLE } from './errors.ts';
 import { feedbackHandler, type FeedbackOptions } from './feedback.ts';
 import { sendJson, type RouteContext, type Router } from './router.ts';
@@ -22,6 +23,8 @@ export interface ApiOptions extends FeedbackOptions {
   rateLimitScale: number;
   /** The worlds that can be reached through this server, its own first. */
   worlds: readonly string[];
+  /** What a page has to know of this world before it is laid out (client game/worlds.ts): the art team's land, and our own bodies in spite of theirs. */
+  newLand: boolean; oldBodies: boolean;
   /** Zone new characters start in. */
   startZone: ZoneId;
   /** False while the server is stopping. */
@@ -32,7 +35,7 @@ export interface ApiOptions extends FeedbackOptions {
 
 /** Accounts and characters over HTTP. What happens in the world itself goes over the socket. */
 export function addApiRoutes(router: Router, o: ApiOptions): void {
-  router.add('GET', '/api/config', ({ res }) => sendJson(res, 200, { ephemeral: o.persistence === null, dev: o.devCommands, startZone: o.startZone, ...(o.worlds.length > 1 ? { worlds: o.worlds } : {}), ...(o.frames ? { frames: true } : {}), ...(FRONT_ON ? { front: true } : {}) }));
+  router.add('GET', '/api/config', ({ res }) => sendJson(res, 200, { ephemeral: o.persistence === null, dev: o.devCommands, startZone: o.startZone, ...(o.worlds.length > 1 ? { worlds: o.worlds } : {}), ...(o.frames ? { frames: true } : {}), ...(FRONT_ON ? { front: true } : {}), ...(o.newLand ? { land: true } : {}), ...(o.oldBodies ? { old: true } : {}) }));
 
   const limits = {
     register: createRateLimiter({ perMinute: 2, burst: 10 }, o.rateLimitScale),
@@ -105,7 +108,7 @@ export function addApiRoutes(router: Router, o: ApiOptions): void {
     const { accountId } = await signedIn(req, p);
     const { name, classId } = await readBody(req, createCharacterSchema);
     // Also when he who had it has deleted it: with this name come commands nobody else should have.
-    if (o.devCharacters.includes(nameKey(name))) throw new ApiError('name_taken', `The name "${name}" is taken.`);
+    if (o.devCharacters.includes(nameKey(name)) && !ownsOneOf(o.devCharacters.filter((n) => n === nameKey(name)), await p.characters.known(accountId))) throw new ApiError('name_taken', `The name "${name}" is taken.`);
     sendJson(res, 201, { character: await p.characters.create(accountId, name, classId, o.startZone) });
   });
 

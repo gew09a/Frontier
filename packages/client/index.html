@@ -9,8 +9,9 @@
     <script>
       // Which of the game's two worlds this page is (game/worlds.ts): said before the first module runs, because most of a world is laid out by then.
       try { frontierWorld = new URLSearchParams(location.search).get('world') || sessionStorage.getItem('frontier.game') || localStorage.getItem('frontier.game') || undefined; } catch (e) { /* a browser that keeps nothing: the old one */ }
-      // Which front that world has, as its server has said the last time (game/worlds.ts).
-      try { frontierFront = new URLSearchParams(location.search).get('front') || sessionStorage.getItem('frontier.front') || undefined; } catch (e) { /* then the old one */ }
+      // What the servers of both have said of themselves the last time (game/said.ts), and with it which front that world has.
+      try { frontierSaid = JSON.parse(localStorage.getItem('frontier.said') || '{}') || {}; } catch (e) { frontierSaid = {}; }
+      try { frontierFront = new URLSearchParams(location.search).get('front') || (frontierSaid[frontierWorld] || {}).front || undefined; } catch (e) { /* then the old one */ }
     </script>
     <script>
       // A part of the page that does not arrive, because the server is just being replaced: without it there is no game, and nobody else is there yet to try again.
