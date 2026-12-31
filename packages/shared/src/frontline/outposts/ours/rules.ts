@@ -82,7 +82,7 @@ export function tendLine(s: Round): void {
     if (!held) { if (w.built > 0.15) w.ruin = now; else delete line[id]; continue; }
     if (!want.has(id)) {
       // Behind the front: it stays until there is something to stand behind further out, and then its timber goes there.
-      if ([...want].some((k) => { const q = planOfWall(net, k); return q && near(p, q) && (line[k]!.built < OURS.stands || line[k]!.ruin !== undefined); })) continue;
+      if ([...want].some((k) => { const q = planOfWall(net, k); return q && near(p, q) && ((line[k]?.built ?? 0) < OURS.stands || line[k]?.ruin !== undefined); })) continue;
       const much = Math.min(w.built, dt / OURS.strips), at = war(p.on[0]!.id); w.built -= much; if (at) at.stuff += loadsOf(p) * much * OURS.saves; if (w.built <= 1e-6) delete line[id]; continue;
     }
     if (w.built >= 1 || fight) continue; const men = p.on.reduce((m, q) => m + (war(q.id)?.men ?? 0), 0); if (men < 2) continue;
