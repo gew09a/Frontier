@@ -1,6 +1,1 @@
-packages/shared/test/nearLands.test.ts(1,30): error TS2591: Cannot find name 'node:fs'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
-packages/shared/test/nearLands.test.ts(2,31): error TS2591: Cannot find name 'node:url'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
-packages/shared/test/nearLands.test.ts(3,29): error TS2591: Cannot find name 'node:zlib'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
-packages/shared/test/nearLands.test.ts(14,29): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
-packages/shared/test/nearLands.test.ts(14,70): error TS2304: Cannot find name 'URL'.
-packages/shared/test/nearLands.test.ts(14,111): error TS2339: Property 'url' does not exist on type 'ImportMeta'.
+types clean
