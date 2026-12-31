@@ -175,7 +175,7 @@ def lakes(h, rivers):
     """Standing water in a bed of its own, its shore a hand's breadth over it. Where a river runs through, it stands as high as the river."""
     of, wet, out = np.zeros(h.shape, np.uint8), np.zeros(h.shape, bool), []
     for q, (name, kind, level, x, z, a, b, turn) in enumerate(P.LAKES):
-        win = box(x, z, a + 90)
+        win = box(x, z, a + 170)
         X, Z = warp(xs[win], zs[win], SEED + 900 + 7 * q, 0.24 * b, 1.7 * b, 3)
         c, s = np.cos(np.radians(turn)), np.sin(np.radians(turn))
         u, v = (X - x) * s + (Z - z) * c, (X - x) * c - (Z - z) * s
@@ -185,9 +185,15 @@ def lakes(h, rivers):
             e = np.hypot(r['x'] - x, r['z'] - z)
             if e.min() < 0.8 * b:
                 level = float(r['level'][int(np.argmin(e))]) + 0.05
+        if level is None:
+            # Full to where it would run over.
+            level = round(float(np.percentile(h[win][(d > 1) & (d < 12)], 8)) - 0.3, 2)
         deep = (1.2 if kind == 'swamp' else 5.0) + 0.03 * b
         under = level - 0.25 - deep * smooth(0, -0.6 * b, d)
         shore = level + 0.35 + 0.03 * np.maximum(d, 0) + (2.4 if kind == 'lava' else 0.42) * np.maximum(d - (4 if kind == 'lava' else 16), 0)
+        if kind == 'lake':
+            # A tarn lies where rock comes down to it: that stays, a few steps from the water.
+            shore = level + 0.35 + 0.03 * np.maximum(d, 0) + 2.4 * np.maximum(d - 5, 0)
         was = h[win]
         high = np.minimum(np.maximum(was, level + 0.4), shore) if kind != 'swamp' else np.maximum(was, level + 0.35)
         new = np.where(d < 0, under, np.where(d < 14, high, np.minimum(was, shore) + (np.maximum(was, level + 0.35) - was) * smooth(40, 14, d)))
@@ -281,7 +287,7 @@ def outer(h, inland, calm, wet):
                 X, Z, d = xs[win], zs[win], np.hypot(xs[win] - x, zs[win] - z)
                 up = np.maximum(h[win] - at(h, x, z) - 4, 0) * (d < 34)
                 yaws[id_] = float(np.arctan2(-(up * (X - x)).sum(), -(up * (Z - z)).sum()))
-            win, d = level(h, x, z, ALL_WILDS[id_][2] if id_ in ALL_WILDS else 14, seed=q + 2.1 * k, soft=9 if id_.startswith('cave') else 24, most=0.04 if id_.startswith('cave') else 0.13)
+            win, d = level(h, x, z, ALL_WILDS[id_][2] if id_ in ALL_WILDS else 14, seed=q + 2.1 * k, soft=9 if id_.startswith('cave') else 24 if id_ in PLACE else 52, most=0.04 if id_.startswith('cave') else 0.13)
             calm[win] = np.maximum(calm[win], 0.9 * smooth(3, -5, d))
     return h, calm, spots, yaws
 
@@ -348,6 +354,10 @@ def strewn(h, who, inland, wet, clear):
             n.append(f"{len(some)} {s['kind']}")
         h[win] = own
         say(c, f'{area:.2f} km2:', ', '.join(n))
+    # And those that are drawn by hand.
+    for q, (kind, x, z, long, wide, turn, high) in enumerate(saltshape.BLOCKS):
+        b, up, _in = shape(w, dict(kind=kind, x=x, z=z, long=long, wide=wide, high=high, turn=np.radians(turn), bend=0.3 * (-1) ** q, seed=7919 * (q + 3), free=1))
+        h[b] += up * smooth(0, 14, clear[b] + 24)
     return h, blur(keep, 8, CELL)
 
 
@@ -409,7 +419,7 @@ def make():
     # Places: level, and nobody sees where it stops.
     calm = np.zeros_like(h)
     for q, (_id, x, z, y, _yaw, lobes) in enumerate(NODES):
-        soft = 80 if q else 60
+        soft = S.SOFT.get(_id, 80 if q else 60)
         win, d = lobed(x, z, lobes, 300 + q)
         h[win] += (y + 0.4 * part(win).noise(320 + q, 60, 2) - h[win]) * smooth(soft, 2, d)
         calm[win] = np.maximum(calm[win], smooth(4, -8, d))
