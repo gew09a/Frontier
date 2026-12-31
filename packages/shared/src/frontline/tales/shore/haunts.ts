@@ -4,7 +4,7 @@ import { frontHides } from '../../gear/materials.ts';
 import { allWho } from '../../haunts/foes.ts';
 import { FRONT_ON } from '../../outposts/switch.ts';
 import { ALWAYS, place, type Pen } from '../write.ts';
-import { COUNTRY, THRESHOLD } from './nodes.ts';
+import { COUNTRY, FIELDS, THRESHOLD } from './nodes.ts';
 
 /**
  * What people of ours want done on the grounds nobody fights a war over (../../haunts), and about the beasts between here and there: so many of these, those things
@@ -111,21 +111,21 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   // ── The Red Rows ──
   quest(THRESHOLD, 'rows', {
-    aside: true, name: 'The Flax Fields', giver: 'shore:lettice', after: beyond('three'), open: ALWAYS, deeds: 70, goods: { potion: 3, [FLAX]: 8 },
+    aside: true, name: 'The Flax Fields', giver: 'shore:lettice', after: beyond('three'), open: ALWAYS, ...FIELDS, deeds: 70, goods: { potion: 3, [FLAX]: 8 },
     text: 'The Vhar are clearing the flax fields to the northeast, and it\'s the only cloth we can make here.\n\nKill twelve of them before it\'s all gone.',
-    wait: `The flax fields are on the farmland south of Greenfield. Watch out for the flamecallers.${past(' Pass between the Vhar posts to get there.')}`,
+    wait: `The flax fields are on the farmland south of Greenfield. Watch out for the flamecallers.`,
     done: 'That saved a good part of the harvest. This is your share.',
     goals: [{ t: 'kill', enemies: foe('gleaner', 'row_caller'), count: 12, label: 'Vhar in the flax fields', area: ROWS }],
   }),
   quest(THRESHOLD, 'combs', {
-    aside: true, name: 'Flax Combs', giver: 'shore:lettice', after: beyond('three'), open: ALWAYS, deeds: 60, goods: { potion: 2, [FLAX]: 6 },
+    aside: true, name: 'Flax Combs', giver: 'shore:lettice', after: beyond('three'), open: ALWAYS, ...FIELDS, deeds: 60, goods: { potion: 2, [FLAX]: 6 },
     text: 'I need combs to turn flax into thread, and mine was lost in the crossing. The Vhar harvesters use the same kind.\n\nBring me six.',
     wait: 'The harvesters in the flax fields carry them.',
     done: 'These will do. I can start on proper cloth.',
     goals: [{ t: 'collect', from: foe('gleaner'), chance: 0.55, count: 6, label: 'Flax combs', area: ROWS }],
   }),
   quest(THRESHOLD, 'mother_tow', {
-    aside: true, name: 'Matron Urla', giver: 'front:scout', after: ['rows'], open: ALWAYS, deeds: 100, goods: { potion: 3, [FLAX]: 8 }, gear: { slot: 'back', ilvl: 14, rarity: 'uncommon' }, hard: true,
+    aside: true, name: 'Matron Urla', giver: 'front:scout', after: ['rows'], open: ALWAYS, ...FIELDS, deeds: 100, goods: { potion: 3, [FLAX]: 8 }, gear: { slot: 'back', ilvl: 14, rarity: 'uncommon' }, hard: true,
     text: 'A Vhar witch named Urla drives the workers in the flax fields. Her songs keep them on their feet until they die.\n\nKill her. Interrupt her songs if you can.',
     wait: 'She is by the fire behind the last row, with two guards.',
     done: 'Without her the fields will be empty for a while. This cloak was hers.',

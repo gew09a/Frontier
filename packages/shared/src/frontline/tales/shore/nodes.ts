@@ -1,3 +1,4 @@
+import { FRONT_ON } from '../../outposts/switch.ts';
 import { nodeId, type NodeId } from '../../types.ts';
 import type { SpotRow } from '../book.ts';
 import { HUSHED } from '../../outposts/first.ts';
@@ -23,3 +24,5 @@ export const SPOTS: readonly SpotRow[] = [
 export const COUNTERS: readonly { readonly x: number; readonly z: number }[] = [{ x: -457, z: -893 }, { x: -64, z: -1119 }, { x: 118, z: -1015 }];
 // None of the front's fires sits beside these as long as nobody fights there (outposts/first.ts).
 HUSHED.push(LAMP, ...SPOTS.filter((s) => s.part === HILL), ...COUNTERS);
+/** With their ring round us the flax fields lie between the camps before Greenfield and its fence: nobody gets there before that village is ours. */
+export const FIELDS: { readonly ours?: readonly NodeId[] } = FRONT_ON ? { ours: [MEADOW] } : {};

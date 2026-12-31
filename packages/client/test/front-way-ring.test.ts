@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 /** The arrow with their ring round the portal (outposts/): out by our gates, between two small posts or through the weakest of them, and never through a camp. */
-vi.hoisted(() => { (globalThis as { frontierWorld?: string }).frontierWorld = 'frontline'; process.env.WORLD = 'frontline'; process.env.FRONT = '1'; });
+vi.hoisted(() => { Object.assign(globalThis, { frontierWorld: 'frontline', frontierFront: true }); });
 const load = async () => ({ f: await import('@frontier/shared/frontline'), g: await import('../src/ui/logic/route/guide.ts'), at: await import('../src/ui/logic/route/grounds.ts'), a: await import('../src/ui/frontline/avoid.ts') });
 let m: Awaited<ReturnType<typeof load>>, home: P, outposts: Parameters<typeof m.f.tellPosts>[1];
 interface P { x: number; z: number }

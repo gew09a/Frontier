@@ -76,6 +76,8 @@ export function play(quest: string, who: string, seed: number): Played {
   began = a.now;
   // Whatever lies nearer to the portal is ours by the time somebody gets here, with a wall, a workshop and somewhere to wake up, and the place itself if they only ask for this once it is.
   const ours = new Set<NodeId>(f.plan.nodes.filter((n) => n.ring > 0 && landOf(n.id) === landOf(at.id) && (n.ring < at.ring || (n.id === at.id && !t.front!.open.includes('theirs')))).map((n) => n.id)), beside = [...linksOf(f.plan, at.id)].map((l) => nodeOf(f.plan, l.to));
+  // And what has to be ours before anybody speaks of it.
+  for (const id of t.front.ours ?? []) ours.add(id);
   // A scout only waits before a place of theirs if one of ours is next to it.
   if (at.ring > 0 && !beside.some((n) => n.ring === 0 || ours.has(n.id))) ours.add(beside.sort((x, y) => x.ring - y.ring)[0]!.id);
   for (const n of f.plan.nodes) if (ours.has(n.id)) { act(f, { t: 'phase', node: n.id, to: 'front' }); Object.assign(f.war.nodes[n.id], { growth: 2, garrison: 24, plots: { board: 1, shrine: 1, palisade: 1, barracks: 1, workshop: 1 } }); }

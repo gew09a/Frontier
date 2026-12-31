@@ -4,9 +4,10 @@ import { frontHides, frontMaterial } from '../../gear/materials.ts';
 import { HAUNTS } from '../../haunts/list.ts';
 import { jobOf, jobPart, lairPart } from '../../jobs/lay.ts';
 import type { NodeId } from '../../types.ts';
-import { FEW } from '../size.ts';
+import { FRONT_ON } from '../../outposts/switch.ts';
+import { FEW, TRIO } from '../size.ts';
 import { ALWAYS, OURS, place, type Pen } from '../write.ts';
-import { BELLOWS, BOUGH, BRIDGE, COUNTRY, LANTERN, MEADOW, STAIR, TEETH, THRESHOLD } from './nodes.ts';
+import { BELLOWS, BOUGH, BRIDGE, COUNTRY, LANTERN, MEADOW, STAIR, FIELDS, TEETH, THRESHOLD } from './nodes.ts';
 
 /**
  * Quests that are neither killing nor gathering: people let out of cages, things burnt, somebody walked home, a spot held, tracks followed (../../jobs says where and how).
@@ -73,7 +74,7 @@ export const jobs = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [job('blessing', 'Light the blessed lamp and defend it')],
   }),
   quest(THRESHOLD, 'flax_hands', {
-    aside: true, name: 'The Flax Workers', giver: 'shore:lettice', after: ['rows'], open: ALWAYS, deeds: 80, goods: { potion: 2, [stuff('fibre', 0, THRESHOLD)]: 8 },
+    aside: true, name: 'The Flax Workers', giver: 'shore:lettice', after: ['rows'], open: ALWAYS, ...FIELDS, deeds: 80, goods: { potion: 2, [stuff('fibre', 0, THRESHOLD)]: 8 },
     text: 'The Vhar make the villagers harvest the flax. Whoever is too slow gets tied to a post and left there.\n\nFree five of them.',
     wait: 'They are tied to posts between the rows in the flax fields.',
     done: 'Their families have worked those fields for the Empire for eighty years. They want to stay and help us.',
@@ -94,7 +95,7 @@ export const jobs = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [job('drover_tents', 'Tents burned', 4)],
   }),
   quest(THRESHOLD, 'nest', {
-    aside: true, name: 'The Ghoul Nest', giver: 'shore:dorcas', after: ['picked'], open: ALWAYS, group: FEW, deeds: 110, goods: { potion: 4 }, gear: { slot: 'wrists', ilvl: 14, rarity: 'uncommon' }, hard: true,
+    aside: true, name: 'The Ghoul Nest', giver: 'shore:dorcas', after: ['picked'], open: ALWAYS, group: FRONT_ON ? TRIO : FEW, deeds: 110, goods: { potion: 4 }, gear: { slot: 'wrists', ilvl: 14, rarity: 'uncommon' }, hard: true,
     text: 'We wanted to bury the dead on the battlefield, but some of the bodies are gone. Something drags them away.\n\nFollow the tracks and destroy whatever is at the end.',
     wait: 'The tracks start at the edge of the old battlefield.',
     done: 'A nest full of ghouls. We buried what was left, and I washed these for you.',

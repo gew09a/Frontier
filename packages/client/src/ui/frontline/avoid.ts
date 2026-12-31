@@ -1,4 +1,4 @@
-import { FRONT_PLAN, HAUNTS, frontNow, hasNet, outpostNet, paceWall, planOfWall, type NodeId, type PostNow, type PostSize, type WireNode, type WirePicket } from '@frontier/shared/frontline';
+import { FRONT_PLAN, HAUNTS, frontNow, hasNet, outpostNet, paceWall, planOfWall, roomOf, type NodeId, type PostNow, type PostSize, type WireNode, type WirePicket } from '@frontier/shared/frontline';
 import { BARRED, type Ground, type Point } from '../logic/route/search.ts';
 
 /**
@@ -9,11 +9,11 @@ import { BARRED, type Ground, type Point } from '../logic/route/search.ts';
  */
 interface Front { readonly nodes: { get(id: NodeId): Pick<WireNode, 'phase'> | undefined }; readonly pickets?: { get(id: string): Pick<WirePicket, 'by'> | undefined } | undefined }
 /** Metres beyond the edge within which somebody would come: of a place, of a checkpoint, of a camp in the open. */
-const PLACE_M = 20, PICKET_M = 40, HAUNT_M = 6;
+const PLACE_M = 20, PICKET_M = 40, HAUNT_M = 6, /** From the middle of one of the camps before it. */ YARD_M = 62, /** From the last house of a place. */ FENCE_M = 34;
 /** Of an outpost, from its fire: so far off somebody there sees who goes by; and so much further out one had better keep if there is room. */
 const SEEN_M: Readonly<Record<PostSize, number>> = { watch: 27, post: 32, camp: 46 }, WIDER_M = 18;
 /** What a metre in there costs more, in eighths of a metre of road: a road through the middle of a garrison is no road at all; past a lumber yard one gets, but the long way round it is short. */
-const GARRISON = 70, CAMP = 24, POST: Readonly<Record<PostSize, number>> = { watch: 45, post: 80, camp: 220 }, NEAR = 24;
+const GARRISON = 70, YARD = 220, CAMP = 24, POST: Readonly<Record<PostSize, number>> = { watch: 45, post: 80, camp: 220 }, NEAR = 24;
 /** Off the roads there is a beast every twenty metres, and on them none: so much more a metre of meadow costs here than in the first world. */
 export const WILDER = 4;
 /** So many metres to each side of the middle of the road our barricade has its gate, for squares as large as these. */
@@ -31,6 +31,8 @@ export function createAvoid(g: Ground): Avoid {
   const at = new Uint16Array(g.w * g.h); let was = '', posts: readonly PostNow[] = [];
   const all = [
     ...FRONT_PLAN.nodes.map((n) => ({ x: n.x, z: n.z, r: n.r + PLACE_M, more: GARRISON, theirs: (f: Front) => f.nodes.get(n.id)?.phase === 'enemy' })),
+    // The place itself, and the camps that stand before it on their own, full of soldiers: rather by a long way round than along their fences.
+    ...FRONT_PLAN.nodes.flatMap((n) => [{ x: n.x, z: n.z, r: roomOf(n) + FENCE_M }, ...n.camps.map((c) => ({ x: c.x, z: c.z, r: YARD_M }))].map((c) => ({ ...c, more: YARD, theirs: (f: Front) => f.nodes.get(n.id)?.phase === 'enemy' }))),
     ...(FRONT_PLAN.pickets ?? []).map((q) => ({ x: q.x, z: q.z, r: q.r + PICKET_M, more: GARRISON, theirs: (f: Front) => { const by = f.pickets?.get(q.id)?.by; return by === 'them' || by === 'line'; } })),
     ...HAUNTS.map((h) => ({ x: h.x, z: h.z, r: h.r + HAUNT_M, more: CAMP, theirs: () => true })),
   ];
