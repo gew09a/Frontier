@@ -12,6 +12,7 @@ import { createBot, type Bot } from './client.ts';
  *   WORLD=frontline npx tsx tests/bots/frontCrowd.ts [players 20] [seconds 90] [node 1]
  *   WORLD=frontline npx tsx tests/bots/frontCrowd.ts --join=ws://127.0.0.1:5391/frontline/ws [players] [seconds] [node]     beside a game that is running, to be looked at
  *   … --front         FRONT=1: not at a banner but all along the front, three before each outpost of theirs, and nothing can fell them: they take it, hold it, and are attacked
+ *   PROF=<folder>     the server writes down where its time goes (for Chrome's developer tools)
  *   … --quarter=2     not at the banner but in that quarter of a place of theirs, and nothing can fell them: what an assault looks like
  */
 if (AT_HOME) throw new Error('WORLD=frontline, or there is no banner to stand at');
@@ -59,7 +60,7 @@ if (process.argv.includes('--serve')) {
 } else if (join) {
   const c = await crowd(join); console.log(`${c.bots.length} are there.`); await wait(seconds * 1000); console.log(`fallen ${c.falls()} times, ${c.bots.filter((b) => b.closed).length} lost`); await c.stop(); process.exit(0);
 } else {
-  const child = fork(fileURLToPath(import.meta.url), ['--serve'], { execArgv: ['--import', 'tsx'], env: { ...process.env, DATABASE_URL: '', NODE_ENV: '' } }), answer = <T>(): Promise<T> => new Promise((ok, no) => { child.once('message', (m) => ok(m as T)); child.once('exit', () => no(new Error('the server is gone'))); });
+  const child = fork(fileURLToPath(import.meta.url), ['--serve'], { execArgv: ['--import', 'tsx', ...(process.env.PROF ? ['--cpu-prof', `--cpu-prof-dir=${process.env.PROF}`] : [])], env: { ...process.env, DATABASE_URL: '', NODE_ENV: '' } }), answer = <T>(): Promise<T> => new Promise((ok, no) => { child.once('message', (m) => ok(m as T)); child.once('exit', () => no(new Error('the server is gone'))); });
   const { port } = await answer<{ port: number }>(); child.send('on'); await wait(8000); const calm = answer<number[]>(); child.send('off'); const idle = (await calm).sort((a, b) => a - b);
   console.log(`nobody there: a step ${at(idle, 0.5)} ms (p95 ${at(idle, 0.95)}, most ${at(idle, 1)})`);
   const c = await crowd(`ws://127.0.0.1:${port}/ws`), step = 15; console.log(front ? `${players} along the front` : `${players} at ${nodeOf(FRONT_PLAN, `${FRONT_PLAN.lands[0]!.id}.${number}`).name}`);
@@ -67,5 +68,5 @@ if (process.argv.includes('--serve')) {
     const before = c.bots.map((b) => b.bytes.in), t0 = performance.now(); child.send('on'); await wait(step * 1000); const got = answer<number[]>(); child.send('off'); const l = (await got).sort((a, b) => a - b), s = (performance.now() - t0) / 1000, kb = c.bots.map((b, i) => (b.bytes.in - before[i]!) / 1024 / s), foes = [...c.bots[0]!.entities.values()].filter((e) => e.k === 'enemy' && e.st !== 'dead').length;
     console.log(`${t + step} s: a step ${at(l, 0.5)} ms (p95 ${at(l, 0.95)}, p99 ${at(l, 0.99)}, most ${at(l, 1)}) of 50; ${Math.round(kb.reduce((a, b) => a + b, 0) / kb.length)} kB/s each; ${c.bots[0]!.entities.size} known, ${foes} foes; fallen ${c.falls()}; ${c.bots.filter((b) => b.closed).length} lost`);
   }
-  await c.stop(); child.kill(); process.exit(0);
+  await c.stop(); if (process.env.PROF) { child.disconnect(); await wait(15_000); } child.kill(); process.exit(0);
 }
