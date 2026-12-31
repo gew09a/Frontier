@@ -43,7 +43,7 @@ describe('http', () => {
     await sleep(300);
     const body = await health(s.http);
     expect(body).toMatchObject({ ok: true, players: 0, tick: expect.any(Number), uptime: expect.any(Number) });
-    expect(Object.keys(body.tickMs)).toEqual(['mean', 'p95', 'max']);
+    expect(Object.keys(body.tickMs)).toEqual(['mean', 'p95', 'p99', 'max']);
     expect(Object.keys(body.interval)).toEqual(['mean', 'p95']);
     expect((await fetch(`${s.http}/api/secrets`)).status).toBe(404);
     const ws = new WebSocket(`ws://127.0.0.1:${s.port}/other`);

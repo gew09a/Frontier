@@ -6,7 +6,7 @@ import { TICK_MS } from '@frontier/shared';
  * one tick never leaks into the next; the tick callback gets the SCHEDULED time, which makes
  * simulated time perfectly even no matter how noisy the machine is.
  */
-export interface LoopStats { mean: number; p95: number; max: number }
+export interface LoopStats { mean: number; p95: number; /** One in a hundred takes longer. */ p99: number; max: number }
 
 export interface Loop {
   start(): void;
@@ -91,11 +91,11 @@ function createSamples(size: number): Samples {
     push(v) { buf[count++ % size] = v; },
     summary() {
       const n = Math.min(count, size);
-      if (n === 0) return { mean: 0, p95: 0, max: 0 };
+      if (n === 0) return { mean: 0, p95: 0, p99: 0, max: 0 };
       const sorted = buf.slice(0, n).sort();
       let sum = 0;
       for (const v of sorted) sum += v;
-      return { mean: sum / n, p95: sorted[Math.min(n - 1, Math.floor(n * 0.95))]!, max: sorted[n - 1]! };
+      return { mean: sum / n, p95: sorted[Math.min(n - 1, Math.floor(n * 0.95))]!, p99: sorted[Math.min(n - 1, Math.floor(n * 0.99))]!, max: sorted[n - 1]! };
     },
   };
 }

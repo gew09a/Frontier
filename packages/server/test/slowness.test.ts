@@ -14,12 +14,12 @@ const sleep = (ms: number): Promise<void> => new Promise((r) => { setTimeout(r, 
 const until = async (done: () => boolean): Promise<void> => { for (let i = 0; i < 2000 && !done(); i++) await sleep(5); };
 const well: Pace = { now: 0.1, p95: 0.2, best: 0.1, times: 1, kept: 0.01, collector: 0.01, longest: 12 };
 const yard = (p: Partial<Pace> = {}): Yardstick => ({ pace: () => ({ ...well, ...p }), swept: () => 0, sweeps: () => 'nothing', stop() {} });
-const loop = (d: LoopStats): { duration(): LoopStats; interval(): LoopStats } => ({ duration: () => d, interval: () => ({ mean: 90, p95: 300, max: 950 }) });
+const loop = (d: LoopStats): { duration(): LoopStats; interval(): LoopStats } => ({ duration: () => d, interval: () => ({ mean: 90, p95: 300, p99: 300, max: 950 }) });
 afterEach(() => timeSystems(null));
 
 it('a server that cannot keep up writes down why: how slow, who is where without a name, what a step is made of, and which function eats the time', async () => {
   const world = createWorld([SANDBOX], 1, 0), lines: string[] = [], p = spawnPlayer(world.startZone, 'Isolde', 'mage');
-  const slow = watchSlowness({ world, loop: loop({ mean: 20, p95: 40, max: 45 }), log: (l) => lines.push(l), lookEveryMs: 40, profileMs: 400, fewSteps: 3, yard: yard() });
+  const slow = watchSlowness({ world, loop: loop({ mean: 20, p95: 40, p99: 40, max: 45 }), log: (l) => lines.push(l), lookEveryMs: 40, profileMs: 400, fewSteps: 3, yard: yard() });
   let now = 0; const load = setInterval(() => { theCulprit(25); tickWorld(world, now += 50); timing()?.(WHOLE_WORLD, '', 5); timing()?.('telling the players', '', 30); }, 30);
   for (let i = 0; i < 100 && !lines.some((l) => l.includes('with all below')); i++) await sleep(50);
   clearInterval(load); slow.stop();
@@ -34,14 +34,14 @@ it('a server that cannot keep up writes down why: how slow, who is where without
 }, 20_000);
 it('the profiler holds everybody up, so it is only asked where the game is at fault and a step has time to spare', async () => {
   for (const [mean, pace, asked] of [[20, {}, true], [30, {}, false], [20, { times: 2.1 }, false]] as const) {
-    const world = createWorld([SANDBOX], 1, 0), lines: string[] = [], slow = watchSlowness({ world, loop: loop({ mean, p95: 40, max: 45 }), log: (l) => lines.push(l), lookEveryMs: 20, profileMs: 60, fewSteps: 1, yard: yard(pace) });
+    const world = createWorld([SANDBOX], 1, 0), lines: string[] = [], slow = watchSlowness({ world, loop: loop({ mean, p95: 40, p99: 40, max: 45 }), log: (l) => lines.push(l), lookEveryMs: 20, profileMs: 60, fewSteps: 1, yard: yard(pace) });
     let now = 0; for (let i = 0; i < 100 && !lines.some((l) => l.includes(asked ? 'with all below' : 'of one processor')); i++) { tickWorld(world, now += 50); timing()?.(WHOLE_WORLD, '', 5); await sleep(30); }
     slow.stop();
     expect([mean, lines.some((l) => l.includes('itself:'))]).toEqual([mean, asked]);
   }
 }, 30_000);
 it('a quick one says nothing but how things stand, now and then', async () => {
-  const lines: string[] = [], slow = watchSlowness({ world: createWorld([SANDBOX], 1, 0), loop: loop({ mean: 3, p95: 6, max: 80 }), log: (l) => lines.push(l), lookEveryMs: 10, pulseMs: 60, yard: yard() });
+  const lines: string[] = [], slow = watchSlowness({ world: createWorld([SANDBOX], 1, 0), loop: loop({ mean: 3, p95: 6, p99: 6, max: 80 }), log: (l) => lines.push(l), lookEveryMs: 10, pulseMs: 60, yard: yard() });
   await sleep(200); slow.stop();
   expect(lines.length).toBeGreaterThan(0);
   expect(lines.filter((l) => !l.startsWith('[pace] a step takes 3.0 ms'))).toEqual([]);
@@ -53,7 +53,7 @@ it('tells the machine from the game and from the collector', () => {
   expect(verdict(well, 48)).toMatch(/^it is the game/);
 });
 it('after something that took long in one go it names the part of the step in which it happens again, in one line, and how much of it was the collector', async () => {
-  const world = createWorld([SANDBOX], 1, 0), lines: string[] = [], slow = watchSlowness({ world, loop: loop({ mean: 5, p95: 9, max: 1475 }), log: (l) => lines.push(l), lookEveryMs: 10, yard: { ...yard(), swept: () => 120 } });
+  const world = createWorld([SANDBOX], 1, 0), lines: string[] = [], slow = watchSlowness({ world, loop: loop({ mean: 5, p95: 9, p99: 9, max: 1475 }), log: (l) => lines.push(l), lookEveryMs: 10, yard: { ...yard(), swept: () => 120 } });
   await sleep(40);
   // Something in the middle of a step that works for a fifth of a second.
   const { slots } = world.startZone; let now = 0;

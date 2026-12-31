@@ -59,6 +59,32 @@ describe('two worlds', () => {
     expect((await fetch(`${again.http}/api/characters`, { headers: { authorization: `Bearer ${token}` } })).status).toBe(401);
   }, 240_000);
 
+  it('as it is online: each says what is on in it, and the owner is known in both by his name in the first', async () => {
+    const db = await createDatabase('worlds_online'), name = 'Ownername';
+    const s = spawnServer({ DATABASE_URL: db, NODE_ENV: 'production', HOST: '127.0.0.1', AUTO_MIGRATE: '1', RATE_LIMIT_SCALE: '100', SECOND_WORLD: '1', FRONT: '1', LAND: 'new', DEV_CHARACTERS: 'someone,ownername' }), { http, api } = await ready(s);
+    await up(http);
+    // The first one stays as it always was.
+    const first = await (await fetch(`${http}/api/config`)).json(); expect(first).toMatchObject({ dev: false, old: true, worlds: ['aldermark', 'frontline'] }); expect(first).not.toHaveProperty('land');
+    const there = (await next(http, '/api/config')).data; expect(there).toMatchObject({ dev: false, front: true, land: true }); expect(there).not.toHaveProperty('old');
+    const owner = await api.register('theowner'), other = await api.register('somebody');
+    // From before the name was set aside.
+    await sql(db, `insert into public.characters (account_id, name, name_key, class_id, zone) select id, '${name}', 'ownername', 'warrior', 'briarvale' from public.accounts where username = 'theowner'`);
+    expect((await next(http, '/api/characters', other.token, { name, classId: 'mage' })).status).toBe(409);
+    const his = await next(http, '/api/characters', owner.token, { name, classId: 'ranger' }); expect(his.status).toBe(201);
+    const alt = await next(http, '/api/characters', owner.token, { name: 'Quietly', classId: 'mage' }), stranger = await next(http, '/api/characters', other.token, { name: 'Stranger', classId: 'mage' });
+    const url = `${http.replace('http', 'ws')}/frontline/ws`;
+    for (const [token, c, may] of [[owner.token, his, true], [owner.token, alt, true], [other.token, stranger, false]] as const) {
+      const b = await createBot({ url, token, characterId: c.data.character.id, joinTimeoutMs: 20_000 }); cleanup(() => b.close());
+      expect((b.messages.find((m) => m.t === 'welcome') as { dev?: boolean }).dev === true).toBe(may);
+      await b.close();
+    }
+    // And one who had the name over there before it was set aside comes by nothing.
+    await sql(db, `update frontline.characters set name = 'Someone', name_key = 'someone' where name = 'Stranger'`);
+    await sql(db, `insert into public.characters (account_id, name, name_key, class_id, zone) select id, 'Someone', 'someone', 'warrior', 'briarvale' from public.accounts where username = 'theowner'`);
+    const b = await createBot({ url, token: other.token, characterId: stranger.data.character.id, joinTimeoutMs: 20_000 }); cleanup(() => b.close());
+    expect(b.messages.find((m) => m.t === 'welcome')).not.toHaveProperty('dev', true);
+  }, 240_000);
+
   it('is not there unless somebody asks for it', async () => {
     const s = await ready(spawnServer({ START_ZONE: 'sandbox', REQUIRE_PERSISTENCE: '' }, ['--ephemeral']));
     expect(await (await fetch(`${s.http}/api/config`)).json()).not.toHaveProperty('worlds');
