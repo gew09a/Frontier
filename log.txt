@@ -1,47 +1,8 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ tests/integration/landSense.test.ts (20 tests) 62306ms
-   ✓ hollowdown (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 6403ms
-   ✓ sallowfen (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2508ms
-   ✓ elderwood (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3898ms
-   ✓ skerrow (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2867ms
-   ✓ dawnreach (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 4867ms
-   ✓ highmarch (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2820ms
-   ✓ amberveldt (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3874ms
-   ✓ jadewater (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3907ms
-   ✓ sunscar (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2951ms
-   ✓ frostmere (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3416ms
-   ✓ gloamwood (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1872ms
-   ✓ palewaste (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2493ms
-   ✓ cinderlands (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3596ms
-   ✓ stormcrown (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1827ms
-   ✓ wyrmspine (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1347ms
-   ✓ riven (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1805ms
-   ✓ hollowdown, thing by thing (1)
-     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 3313ms
-   ✓ sallowfen, thing by thing (1)
-     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2523ms
-   ✓ knows how much ground every kind of thing covers 5355ms
-
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  15:01:28
-   Duration  70.99s (tests 88%, transform 10%, import 2%)
-
+nobody there: a step 1.4 ms (p95 5.82, most 5362.17)
+20 along the front
+15 s: a step 10.28 ms (p95 23.55, p99 33.72, most 47.34) of 50; 9 kB/s each; 17 known, 10 foes; fallen 0; 0 lost
+30 s: a step 7.49 ms (p95 18.76, p99 31.82, most 36.03) of 50; 10 kB/s each; 27 known, 15 foes; fallen 0; 0 lost
+45 s: a step 7.05 ms (p95 16.48, p99 28.91, most 35.51) of 50; 10 kB/s each; 30 known, 19 foes; fallen 0; 0 lost
+60 s: a step 6.4 ms (p95 15.29, p99 30.98, most 35.38) of 50; 10 kB/s each; 28 known, 15 foes; fallen 0; 0 lost
+75 s: a step 7.32 ms (p95 17.96, p99 29.23, most 52.94) of 50; 11 kB/s each; 23 known, 10 foes; fallen 0; 0 lost
+90 s: a step 7.11 ms (p95 15.93, p99 26.17, most 32.31) of 50; 11 kB/s each; 20 known, 10 foes; fallen 0; 0 lost
