@@ -1,14 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontLearning.test.ts (12 tests) 671ms
-   ✓ what there is to learn (4)
-     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 633ms
- ✓ packages/shared/test/feedback.test.ts (6 tests) 10ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 9ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 496ms
+ ✓ packages/server/test/frontAway.test.ts (6 tests) 9ms
+ ✓ packages/client/test/looks.test.ts (7 tests) 10ms
+ ✓ packages/client/test/near-way.test.ts (2 tests) 3437ms
+   ✓ Eastgate (2)
+     ✓ is led through in both directions, also by an arrow that was there before 1839ms
 
- Test Files  3 passed (3)
-      Tests  21 passed (21)
+ Test Files  4 passed (4)
+      Tests  30 passed (30)
    Start at  21:02:34
-   Duration  6.98s (transform 68%, import 22%, tests 10%)
+   Duration  12.47s (transform 45%, tests 33%, import 22%)
 
