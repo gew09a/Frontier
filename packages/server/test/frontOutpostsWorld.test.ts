@@ -60,9 +60,9 @@ describe('the front, where somebody stands before it', () => {
     const front = await import('../src/world/frontline/deep/front.ts'), { raise } = await import('../src/world/frontline/deep/alarm.ts'), { deepIn } = await import('../src/world/frontline/deep/state.ts'), { switchDeep } = await import('../src/world/frontline/deep/part.ts'); const g = game(); g.step(1500); switchDeep(g.zone, true);
     try {
       const net = m.f.outpostNet(g.f.plan), l = m.f.layNow(m.f.frontOf(g.f.plan, g.f.war)!), i = net.sites.findIndex((s, k) => s.post && l.deep[k] === 2 && front.postsWithMen(g.f, s.x, s.z, 500).length > 0), at = net.sites[i]!; expect(front.behind(g.f, at.x, at.z)).toBe(true);
-      const to = front.postsNear(g.f, at.x, at.z, 900)[0]!; expect(to.id).toMatch(/^o\d+$/); expect(g.war(to.id as OutpostId).men).toBeGreaterThanOrEqual(1); expect(to.name).toMatch(/^the outpost /);
+      const to = front.postsNear(g.f, at.x, at.z, 900)[0]!; expect(to.id).toMatch(/^o\d+$/); expect(g.war(to.id as OutpostId).men).toBeGreaterThanOrEqual(1); expect(to.name).toMatch(/^the (outpost|camp) /);
       g.to(at.x + 5, at.z); g.step(500); const d = deepIn(g.zone); raise(g.f, d, { n: ++d.count, to, way: [], order: null, id: null, at: 0, movedAt: g.zone.now, who: { enemy: 'front:spear' as never, of: to.place, tier: 0, hp: 1 }, saw: new Set([g.p.id]), where: at, since: g.zone.now, tries: 0, search: null }, 1);
-      const h = d.hunts[0]!; expect(h.from).toMatch(/^o\d+$/); const w = g.war(h.from as OutpostId); expect(w.lent).toBe(h.men); g.step(400); expect(g.notices.join(' ')).toMatch(/A patrol of \d men is coming from the outpost/); const less = g.war(h.from as OutpostId).men;
+      const h = d.hunts[0]!; expect(h.from).toMatch(/^o\d+$/); const w = g.war(h.from as OutpostId); expect(w.lent).toBe(h.men); g.step(400); expect(g.notices.join(' ')).toMatch(/A patrol of \d men is coming from the (outpost|camp) /); const less = g.war(h.from as OutpostId).men;
       switchDeep(g.zone, false); expect(g.war(h.from as OutpostId).lent).toBeUndefined(); expect(g.war(h.from as OutpostId).men).toBeCloseTo(less + h.set, 5);
     } finally { switchDeep(g.zone, false); }
   }, 120_000);
