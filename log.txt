@@ -1,8 +1,47 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[warning] THREE.WARNING: Multiple instances of Three.js being imported.
-tarn_a {"calls":131,"triangles":676829,"programs":24,"geometries":151,"x":95,"y":94,"z":-2640,"fetchMs":119,"createMs":5167,"helped":true,"settleMs":370,"built":0,"updateMs":0.112,"slots":121,"kinds":73,"items":1340,"vertices":211058,"near":48,"far":37,"cards":31469,"portraits":54,"home":"f_longgras
-tarn_b {"calls":127,"triangles":703257,"spent":{"land":1065,"rivers":27,"bridges":5,"foliage":282,"things":24,"woods":35,"small things":3,"air":1},"drawn":{"land":41,"woods":2,"small things":1,"things":19,"foliage":26,"rest":1,"air":1,"rivers":4,"falls":1,"puffs":1,"drift":2},"x":45,"y":99,"z":-2572
-tarn_c {"calls":146,"triangles":733611,"spent":{"land":1169,"rivers":27,"bridges":10,"foliage":276,"things":29,"woods":27,"small things":1,"air":1,"caves":76},"drawn":{"land":50,"woods":2,"small things":1,"things":17,"foliage":26,"rest":1,"air":1,"rivers":3,"falls":1,"puffs":1,"drift":2},"x":160,"y"
-heath_on {"calls":130,"triangles":762869,"spent":{"land":1143,"rivers":18,"bridges":36,"foliage":284,"things":71,"woods":18,"small things":2,"air":1},"drawn":{"land":39,"woods":2,"small things":1,"things":18,"foliage":22,"rest":1,"air":1,"rivers":4,"puffs":1,"drift":1},"x":2331,"y":131,"z":1226,"fet
-road_edge {"calls":134,"triangles":809089,"spent":{"land":1236,"rivers":27,"bridges":36,"foliage":285,"things":37,"woods":8,"small things":2,"air":1},"drawn":{"land":60,"woods":2,"small things":1,"things":19,"foliage":18,"rest":1,"air":1,"rivers":4,"puffs":1,"drift":2},"x":-655,"y":85,"z":-1240,"fet
-ramp {"calls":163,"triangles":856090,"spent":{"land":1202,"rivers":29,"bridges":59,"foliage":269,"things":48,"woods":28,"small things":8,"air":1},"drawn":{"land":68,"woods":2,"bridges":5,"things":21,"foliage":22,"rest":1,"air":1,"rivers":8,"puffs":1,"drift":2},"x":1893,"y":51,"z":640,"fetchMs":119,"
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ tests/integration/landSense.test.ts (20 tests) 45697ms
+   ✓ hollowdown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4952ms
+   ✓ sallowfen (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1699ms
+   ✓ elderwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2737ms
+   ✓ skerrow (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2114ms
+   ✓ dawnreach (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3399ms
+   ✓ highmarch (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2122ms
+   ✓ amberveldt (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2901ms
+   ✓ jadewater (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2893ms
+   ✓ sunscar (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2160ms
+   ✓ frostmere (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2350ms
+   ✓ gloamwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1357ms
+   ✓ palewaste (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1774ms
+   ✓ cinderlands (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2715ms
+   ✓ stormcrown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1336ms
+   ✓ wyrmspine (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 971ms
+   ✓ riven (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1312ms
+   ✓ hollowdown, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2258ms
+   ✓ sallowfen, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 1727ms
+   ✓ knows how much ground every kind of thing covers 4376ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  15:18:49
+   Duration  52.30s (tests 88%, transform 10%, import 2%)
+
