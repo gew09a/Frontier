@@ -1,16 +1,47 @@
-nobody there: a step 0.89 ms (p95 4.86, most 5451.38)
-60 along the front
-[slow] once a part of a step took more than 50 ms in one go: runFront in continent 59
-15 s: a step 16.13 ms (p95 27.06, p99 45.23, most 48.87) of 50; 11 kB/s each; 19 known, 6 foes; fallen 0; 0 lost
-30 s: a step 13.37 ms (p95 29.07, p99 42.07, most 54.95) of 50; 11 kB/s each; 29 known, 11 foes; fallen 0; 0 lost
-45 s: a step 12.74 ms (p95 27.43, p99 45, most 74.69) of 50; 12 kB/s each; 27 known, 12 foes; fallen 0; 0 lost
-60 s: a step 12.96 ms (p95 30.44, p99 53.84, most 56.26) of 50; 11 kB/s each; 20 known, 4 foes; fallen 0; 0 lost
-[slow] once a part of a step took more than 50 ms in one go: runFront in continent 60
-75 s: a step 12.42 ms (p95 27.76, p99 44.35, most 55.95) of 50; 12 kB/s each; 14 known, 2 foes; fallen 0; 0 lost
-90 s: a step 12.18 ms (p95 24.5, p99 41.53, most 46.03) of 50; 12 kB/s each; 13 known, 2 foes; fallen 0; 0 lost
-105 s: a step 12.92 ms (p95 26.18, p99 50.34, most 54.9) of 50; 12 kB/s each; 13 known, 1 foes; fallen 0; 0 lost
-120 s: a step 12.13 ms (p95 24.14, p99 37.47, most 40.2) of 50; 10 kB/s each; 13 known, 0 foes; fallen 0; 0 lost
-(node:2975) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [ChildProcess]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
-(Use `node --trace-warnings ...` to show where the warning was created)
-135 s: a step 12.64 ms (p95 27.64, p99 43.46, most 53.77) of 50; 10 kB/s each; 11 known, 0 foes; fallen 0; 0 lost
-150 s: a step 12.33 ms (p95 25.82, p99 40.69, most 54.99) of 50; 9 kB/s each; 11 known, 0 foes; fallen 0; 0 lost
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ tests/integration/landSense.test.ts (20 tests) 62306ms
+   ✓ hollowdown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 6403ms
+   ✓ sallowfen (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2508ms
+   ✓ elderwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3898ms
+   ✓ skerrow (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2867ms
+   ✓ dawnreach (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4867ms
+   ✓ highmarch (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2820ms
+   ✓ amberveldt (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3874ms
+   ✓ jadewater (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3907ms
+   ✓ sunscar (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2951ms
+   ✓ frostmere (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3416ms
+   ✓ gloamwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1872ms
+   ✓ palewaste (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2493ms
+   ✓ cinderlands (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3596ms
+   ✓ stormcrown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1827ms
+   ✓ wyrmspine (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1347ms
+   ✓ riven (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1805ms
+   ✓ hollowdown, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 3313ms
+   ✓ sallowfen, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2523ms
+   ✓ knows how much ground every kind of thing covers 5355ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  15:01:28
+   Duration  70.99s (tests 88%, transform 10%, import 2%)
+
