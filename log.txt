@@ -1,21 +1,11 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/frontTales.test.ts (25 tests) 75253ms
-   ✓ every quest there is (11)
-     ✓ leads to nothing that lies under a wall 12326ms
-     ✓ can be had, done and handed in, as written and as made for every node 22970ms
-     ✓ hangs on no board that cannot be done, and what hangs there can 17296ms
-     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 5374ms
-     ✓ puts the thief where the arrow goes, for as long as somebody is after him 3554ms
-     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 5107ms
-   ✓ the first evening (4)
-     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 382ms
-   ✓ what one really does (5)
-     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 433ms
-
- Test Files  1 passed (1)
-      Tests  25 passed (25)
-   Start at  19:30:22
-   Duration  75.48s (tests 100%)
-
+RUN {"quest":"nest","who":"three","seed":1,"hour":12,"power":109,"done":true,"paid":true,"minutes":7.5025,"toGiver":0.20416666666666666,"deaths":0,"wipes":0,"lost":0,"ways":203350,"metres":2269.468419475254,"fights":167850,"rests":53100,"hands":4,"waits":25650,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"nest","who":"three","seed":2,"hour":16,"power":109,"done":true,"paid":true,"minutes":7.979166666666667,"toGiver":0.20416666666666666,"deaths":0,"wipes":0,"lost":0,"ways":199400,"metres":2190.5596395927487,"fights":181500,"rests":72250,"hands":4,"waits":25400,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"nest","who":"three","seed":3,"hour":23,"power":109,"done":true,"paid":true,"minutes":9.345833333333333,"toGiver":0.20416666666666666,"deaths":2,"wipes":0,"lost":0,"ways":206000,"metres":2691.3744302469,"fights":266200,"rests":60300,"hands":4,"waits":28050,"arrow":[],"stuck":[],"fell":["ranger with 4/1, 777 m off at 574,-1046: wild_bark_bear 12.7, wild_bark_bear 12.7","mage with 4/1, 775 m off at 573,-1042: wild_bark_bear 12.7"],"words":[],"end":""}
+RUN {"quest":"nest","who":"three","seed":4,"hour":8,"power":109,"done":true,"paid":true,"minutes":8.454999999999998,"toGiver":0.20416666666666666,"deaths":0,"wipes":0,"lost":0,"ways":205150,"metres":2280.9543285709915,"fights":221700,"rests":55850,"hands":4,"waits":24350,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"stockade","who":"three","seed":1,"hour":12,"power":108,"done":true,"paid":true,"minutes":11.8925,"toGiver":0.5833333333333334,"deaths":2,"wipes":0,"lost":0,"ways":287200,"metres":2718.685628877409,"fights":168600,"rests":23800,"hands":6,"waits":233550,"arrow":[],"stuck":["-405,-1174 on the way to -372,-1184","-393,-1179 on the way to -372,-1184"],"fell":["warrior with 6, 237 m off at -357,-1251: wild_rick 11.7, spear 13.5","ranger with 6, 220 m off at -358,-1234: "],"words":[],"end":""}
+RUN {"quest":"stockade","who":"three","seed":2,"hour":16,"power":108,"done":true,"paid":true,"minutes":12.519166666666665,"toGiver":0.5833333333333334,"deaths":1,"wipes":0,"lost":0,"ways":497550,"metres":3601.909021909202,"fights":104250,"rests":40300,"hands":6,"waits":108700,"arrow":[],"stuck":["-392,-1180 on the way to -390,-1179","-392,-1179 on the way to -385,-1181","-382,-1179 on the way to -380,-1183","-408,-1162 on the way to -406,-1162","-406,-1164 on the way to -409,-1167","-406,-1166 on the way to -405,-1175"],"fell":["mage with 6, 380 m off at -319,-1390: axe 13.5, spear 13.5"],"words":[],"end":""}
+RUN {"quest":"stockade","who":"three","seed":3,"hour":23,"power":108,"done":true,"paid":true,"minutes":21.655833333333334,"toGiver":0.5833333333333334,"deaths":2,"wipes":0,"lost":0,"ways":869150,"metres":7225.68678867323,"fights":198650,"rests":24800,"hands":6,"waits":206350,"arrow":[],"stuck":["-389,-1182 on the way to -392,-1177","-379,-1174 on the way to -372,-1184","-394,-1178 on the way to -357,-1188","-381,-1178 on the way to -380,-1183","-389,-1180 on the way to -357,-1188"],"fell":["warrior with 0, 54 m off at -329,-1403: hand 13.5","mage with 0, 113 m off at -318,-1341: "],"words":[],"end":""}
+RUN {"quest":"stockade","who":"three","seed":4,"hour":8,"power":108,"done":true,"paid":true,"minutes":9.854999999999999,"toGiver":0.5833333333333334,"deaths":1,"wipes":0,"lost":0,"ways":407500,"metres":3523.9841856520225,"fights":128900,"rests":23600,"hands":6,"waits":30850,"arrow":[],"stuck":["-386,-1176 on the way to -382,-1173","-392,-1180 on the way to -392,-1178"],"fell":["ranger with 6, 336 m off at -317,-1345: "],"words":[],"end":""}
+quest         who      wear  done    no death  deaths  lost  min          walk   fight  rest   metres  what went wrong
+nest          three    109   4/4     3/4       0.5     0.0   7.5-9.3      3.4    3.5    1.0    2358    
+stockade      three    108   4/4     0/4       1.5     0.0   9.9-21.7     8.6    2.5    0.5    4268    stuck -405,-1174 on the way to -372,-1184; stuck -393,-1179 on the way to -372,-1184; stuck -392,-1180 on the way to -390,-1179; stuck -392,-1179 on the way to -385,-1181; and 11 more
