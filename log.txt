@@ -1,8 +1,8 @@
-POST warrior o340 rim seed 1: cleared, not held; empty after 1.8, banner -, end 8.5 min; 6 falls, 3 sat there, at most 6 at once; also came: wild_low_wolf, wild_night_mower, wild_grass_widow, men sent for it, a patrol
-POST warrior o941 rim seed 2: cleared, not held; empty after 8.1, banner -, end 11.2 min; 6 falls, 3 sat there, at most 4 at once, lost again 1; also came: wild_chaff_tick, wild_spark_midge, wild_low_wolf, wild_thatchback, men sent for it
-POST warrior o156 rise seed 3: not cleared; empty after -, banner -, end 20.0 min; 0 falls, 3 sat there, at most 1 at once; also came: wild_rick
-POST warrior o543 rise seed 4: OURS; empty after 2.0, banner 2.4, end 4.2 min; 0 falls, 3 sat there, at most 2 at once; also came: wild_low_wolf, men sent for it
-POST warrior o1036 open seed 5: OURS; empty after 1.4, banner 3.6, end 4.7 min; 1 falls, 3 sat there, at most 3 at once; also came: men sent for it, wild_rick
-POST warrior o273 rise seed 6: not cleared; empty after -, banner -, end 20.0 min; 0 falls, 3 sat there, at most 0 at once
-POST warrior o784 rim seed 7: OURS; empty after 8.1, banner 8.5, end 9.5 min; 4 falls, 3 sat there, at most 5 at once; also came: wild_low_wolf, wild_rick
-POST warrior o155 rise seed 8: not cleared; empty after -, banner -, end 20.0 min; 0 falls, 3 sat there, at most 0 at once
+POST ranger o340 rim seed 1: not cleared; empty after -, banner -, end 20.0 min; 0 falls, 3 sat there, at most 2 at once; also came: wild_low_wolf, men sent for it
+POST ranger o941 rim seed 2: OURS; empty after 6.5, banner 7.2, end 9.2 min; 3 falls, 3 sat there, at most 3 at once; also came: wild_chaff_tick, wild_spark_midge, wild_low_wolf, men sent for it
+POST ranger o156 rise seed 3: not cleared; empty after -, banner -, end 20.0 min; 3 falls, 3 sat there, at most 2 at once; also came: wild_rick, great_slow_thunder, wild_grass_widow
+POST ranger o543 rise seed 4: held, nobody came; empty after 3.0, banner 19.7, end 20.0 min; 5 falls, 3 sat there, at most 3 at once, lost again 2; also came: wild_low_wolf, men sent for it, wild_rick
+POST ranger o1036 open seed 5: OURS; empty after 3.1, banner 3.5, end 4.5 min; 1 falls, 3 sat there, at most 3 at once; also came: men sent for it
+POST ranger o273 rise seed 6: not cleared; empty after -, banner -, end 20.0 min; 0 falls, 3 sat there, at most 0 at once
+POST ranger o784 rim seed 7: OURS; empty after 2.0, banner 2.7, end 3.9 min; 0 falls, 3 sat there, at most 2 at once; also came: wild_low_wolf, wild_rick
+POST ranger o155 rise seed 8: not cleared; empty after -, banner -, end 20.0 min; 0 falls, 3 sat there, at most 0 at once
