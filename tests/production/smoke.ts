@@ -121,7 +121,7 @@ async function counted(): Promise<{ http: string; bytes(): number; close(): void
 
 /** A guest with a link: name, class, play. And the server goes and comes back while he stands there. */
 async function theSecondWorld(): Promise<void> {
-  const on = { SECOND_WORLD: '1', FRONT: '1', DEEP: '1', LAND: 'new' }, there = async (): Promise<any> => { for (let i = 0; i < 300; i++) { const r = await fetch(`${HTTP}/frontline/api/config`).catch(() => null); if (r?.ok) return r.json(); await new Promise((d) => { setTimeout(d, 200); }); } throw new Error('the second world did not come up'); };
+  const on = { AUTO_MIGRATE: '1', SECOND_WORLD: '1', FRONT: '1', DEEP: '1', LAND: 'new' }, there = async (): Promise<any> => { for (let i = 0; i < 300; i++) { const r = await fetch(`${HTTP}/frontline/api/config`).catch(() => null); if (r?.ok) return r.json(); await new Promise((d) => { setTimeout(d, 200); }); } throw new Error('the second world did not come up'); };
   let s = start(on); await up(s);
   const says = await there(), first = await (await fetch(`${HTTP}/api/config`)).json();
   check('two worlds, and what is tried is on in the second alone', first.worlds?.length === 2 && first.old === true && !first.land && says.front === true && says.land === true && !says.old, { first, says });
