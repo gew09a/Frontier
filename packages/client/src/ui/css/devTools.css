@@ -64,3 +64,6 @@
 .hud .dcell { position: relative; width: 42px; height: 42px; padding: 2px; margin: 0; background: var(--parch-hi); border: 2px solid var(--parch-lo); cursor: pointer; } .hud .dcell:hover { border-color: var(--ink); }
 .dcell__art { width: 100%; height: 100%; }
 .dline--acts { grid-template-columns: minmax(0, 1fr) auto; } .dline__acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+/* Pressed, a button loses its margin (glass.css): one that stands at the right would jump away from under the hand and never be clicked. And two that were written on parchment, on dark glass. */
+.hud .win--dev .dev__row .btn:not(.btn--plain):active, .hud .win--dev .dman__acts .dman__kick:active { margin-left: auto; } .hud .win--dev .dev__steps .btn:active { margin: 0; }
+.hud .dev__warn { color: var(--ink-bad); } .hud .arow__me { color: var(--on-parch); }
