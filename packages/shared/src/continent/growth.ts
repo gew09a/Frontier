@@ -1,4 +1,4 @@
-import { AT_HOME } from '../which.ts';
+import { AT_HOME, NEAR_SHOWN, NEAR_ZONES } from '../which.ts';
 import type { HomeScatterKind, ScatterKind } from '../frontier/layout.ts';
 import type { BiomeId, RegionId } from './api.ts';
 import { alike } from './nearBiomes.ts';
@@ -176,5 +176,5 @@ const FRONT_GROWTH: Readonly<Record<string, Partial<Record<BiomeId, BiomeGrowth>
   f_steps: { oldgrowth: b(46, 0.35, 50, [['mossoak', 0.4, 0.7, 1.1], ['beech', 0.34, 0.75, 1.1], ['redwood', 0.06, 0.7, 0.9], ['log', 0.1, 0.8, 1.2], ['boulder', 0.1, 0.7, 1.4]]) },
 };
 /** What a wood is drawn with from kilometres away, where nobody asks any more whose country it is. */
-export const growthAfar = (biome: BiomeId): BiomeGrowth => (AT_HOME ? undefined : ['f_longgrass', 'f_fen', 'f_shoulder', 'f_strand'].map((r) => FRONT_GROWTH[r]?.[biome]).find((g) => g)) ?? BIOME_GROWTH[biome];
+export const growthAfar = (biome: BiomeId): BiomeGrowth => (AT_HOME ? undefined : (NEAR_SHOWN ? NEAR_ZONES[NEAR_SHOWN].countries.map((c) => c.id as string) : ['f_longgrass', 'f_fen', 'f_shoulder', 'f_strand']).map((r) => FRONT_GROWTH[r]?.[biome]).find((g) => g)) ?? BIOME_GROWTH[biome];
 export const growthOf = (biome: BiomeId, region: RegionId | null | undefined): BiomeGrowth => (region ? (GROWTH_IN[region] ?? FRONT_GROWTH[region])?.[biome] : undefined) ?? BIOME_GROWTH[biome];

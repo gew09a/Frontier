@@ -101,7 +101,7 @@ export const redoak = (v: number, l: Level): Prop => leafy({
   extra: (_b, r) => [part(join(...roots(r, 6, 1.0, 1.6, 0.3, 0.45)), { c: '#473a2e', v: 0.08, surf: 'bark' })],
 }, 3900 + v * 13, l);
 export const goldbeech = (v: number, l: Level): Prop => leafy({
-  h: 24, girth: 0.82, from: 0.36, top: 0.7, limbs: 11, reach: 0.29, rise: [0.32, 1.4], crook: 0.4, sub: 1, cone: 0.32, leaf: GOLD[v % 3]!, bark: bark('#6b675e', '#7d786e', '#66664c'), card: 'bough', clump: 2.6, flat: 0.7, n: 16, size: 2.5, heart: 0.46, fill: 5, ridge: ridges(mulberry32(v + 5), 4, 0.34),
+  h: 24, girth: 0.82, from: 0.36, top: 0.7, limbs: 9, reach: 0.29, rise: [0.32, 1.4], crook: 0.4, sub: 1, cone: 0.32, leaf: GOLD[v % 3]!, bark: bark('#6b675e', '#7d786e', '#66664c'), card: 'bough', clump: 2.6, flat: 0.7, n: 16, size: 2.5, heart: 0.46, fill: 5, ridge: ridges(mulberry32(v + 5), 4, 0.34),
 }, 4000 + v * 19, l);
 export const goldbirch = (v: number, l: Level): Prop => leafy({
   h: 19, girth: 0.34, from: 0.4, top: 0.86, limbs: 10, reach: 0.18, rise: [0.6, 1.5], crook: 0.4, sub: 1, cone: 0.45, leaf: v === 2 ? ['#6a4418', '#b07a2c', '#d8a848'] : ['#6b5a1c', '#ad9032', '#d8bd58'], bark: bark('#b9b4a6', '#cfcabc', '#4a463f'), card: 'bough', clump: 1.5, flat: 0.8, n: 14, size: 1.5, fill: 2, heart: 0.3, sway: 0.03,
