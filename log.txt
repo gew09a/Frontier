@@ -1,7 +1,13 @@
-first {"x":-189,"z":-876,"n":56,"near":["Wren","Old Harbin","Edda Kettle","Liss Thorne","Hollis Wray","Agnes Lidd","Dorcas Penn","Kit Farrow","Silas Sorrel","Petra Bell","Sander Tuck","Field Bench","Ysa Yarrow","Quent Quill"]}
-debug has ready,player,target,inventory,cooldowns,gcdRemaining,cast,queued,zone,dungeon,serverNow,node,world,bar,talents,quests,vale,bank,interactId,siege,modifiers,headOnScreen,entities,camera,bodies,astray,frames,fps,frameMs,cardMs,size,cpu,stands,models,diary,drawCalls,triangles,pixelRatio,skyline,net,events,refusals,scene,dev,towns,war,civic,castAbility,setTarget,targetNearest,loot,interact,equip,respawn,look,setMove,fly,frozen,freezeOn,quality,still,resetNetStats,screenPos true ["connected","ping","jitter","tick","tickRate","reconError","corrections","correctionsPerSec","commands","pendingCommands","interpDelay","bufferDepth","bytesIn","bytesPerSec"]
-coast uncovered after 0.7 s {"x":2300,"z":545,"n":2,"near":["Wren","Beech"]}
-gate uncovered after 23.3 s {"x":2908,"z":590,"n":26,"near":["Wren","Mountain Ram","Rock
-walked {"x":3000,"z":650,"n":26,"near":["Wren","Beech","Beech","Orchard Boar","Beech","Beech","Beech","Beech","Beech","Orchard Boar","Beech","Beech","Beech","Beech"]} {"connected":true,"ping":78.59999999999127,"jitter":10.025,"tick":3297,"tickRate":20,"reconError":{"last":0,"avg":3.0316887336519706e-7,"max":0.0000065417039517526294},"corrections":0,"correctionsPerSec":0,"commands":1097,"pendingCommands":0,"interpDelay":110,"bufferDepth":2,"bytesIn":809845,"bytesP
-back {"x":2905,"z":587,"n":26,"near":["Wren","Black Crow","Black  {"connected":true,"ping":63.10000000000582,"jitter":8.564999999993598,"tick":4269,"tickRate":20,"reconError":{"last":0,"avg":2.2235534807285487e-7,"max":0.000006486016897882908},"corrections":0,"correctionsPerSec":0,"commands":2228,"pendingCommands":4,"interpDelay":110,"bufferDepth":2,"bytesIn":1091
-errors 0 []
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 4007ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 470ms
+     ✓ the first enemy forgives everything, an elite does not 937ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  20:34:55
+   Duration  9.27s (transform 47%, tests 44%, import 9%)
+
