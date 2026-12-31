@@ -1,37 +1,40 @@
-it answers after 8.0 s
-the second world after 15.3 s
-at rest, 1 min   memory 757 MB = 494 (heap after a sweep 190 (most 190), most in all 494) + 263 (heap after a sweep 79 (most 79), most in all 272)
-                 first: 0 on, step 0.2 mean 1 p95 1 p99 1 max; second: 0 on, step 0.2 mean 1 p95 2 p99 126 max
-                 660 MB | usage_usec 33326684, nr_periods 753, nr_throttled 109, throttled_usec 9928503 | max 0, oom_kill 0 | workingset_refault_file 0, pgmajfault 0
-10 and 40 are there after 95.2 s
-1 min            memory 891 MB = 455 (heap after a sweep 201 (most 201), most in all 569) + 436 (heap after a sweep 105 (most 105), most in all 437)
-                 first: 10 on, step 3.2 mean 6 p95 9 p99 17 max; second: 40 on, step 7.8 mean 12 p95 18 p99 48 max
-                 796 MB | usage_usec 81448276, nr_periods 1552, nr_throttled 173, throttled_usec 14879958 | max 0, oom_kill 0 | workingset_refault_file 0, pgmajfault 0
-2 min            memory 886 MB = 472 (heap after a sweep 201 (most 201), most in all 569) + 414 (heap after a sweep 105 (most 105), most in all 437)
-                 first: 10 on, step 2.7 mean 4 p95 6 p99 11 max; second: 40 on, step 7.5 mean 11 p95 15 p99 26 max
-                 791 MB | usage_usec 103965473, nr_periods 2152, nr_throttled 174, throttled_usec 14881669 | max 0, oom_kill 0 | workingset_refault_file 0, pgmajfault 0
-3 min            memory 887 MB = 473 (heap after a sweep 201 (most 201), most in all 569) + 414 (heap after a sweep 105 (most 105), most in all 437)
-                 first: 10 on, step 2.2 mean 3 p95 5 p99 8 max; second: 40 on, step 6.2 mean 9 p95 12 p99 21 max
-                 793 MB | usage_usec 122543837, nr_periods 2752, nr_throttled 174, throttled_usec 14881669 | max 0, oom_kill 0 | workingset_refault_file 0, pgmajfault 0
-4 min            memory 838 MB = 423 (heap after a sweep 201 (most 201), most in all 569) + 415 (heap after a sweep 108 (most 108), most in all 437)
-                 first: 10 on, step 2.9 mean 4 p95 7 p99 11 max; second: 40 on, step 7.7 mean 11 p95 15 p99 71 max
-                 741 MB | usage_usec 144949048, nr_periods 3352, nr_throttled 177, throttled_usec 14969957 | max 0, oom_kill 0 | workingset_refault_file 0, pgmajfault 0
-5 min            memory 852 MB = 436 (heap after a sweep 202 (most 202), most in all 569) + 416 (heap after a sweep 108 (most 108), most in all 437)
-                 first: 10 on, step 3.9 mean 5 p95 9 p99 16 max; second: 40 on, step 9.6 mean 13 p95 16 p99 68 max
-                 756 MB | usage_usec 171108571, nr_periods 3952, nr_throttled 179, throttled_usec 15150418 | max 0, oom_kill 0 | workingset_refault_file 0, pgmajfault 0
-6 min            memory 855 MB = 439 (heap after a sweep 202 (most 202), most in all 569) + 416 (heap after a sweep 109 (most 109), most in all 437)
-                 first: 10 on, step 3.8 mean 5 p95 8 p99 15 max; second: 40 on, step 10.5 mean 14 p95 18 p99 34 max
-                 759 MB | usage_usec 198111266, nr_periods 4553, nr_throttled 182, throttled_usec 15162751 | max 0, oom_kill 0 | workingset_refault_file 0, pgmajfault 0
-  aldermark {"there":10,"falls":0,"blows":0,"kb":42094}
-  frontline {"there":13,"falls":251,"blows":982,"kb":80945}
-  frontline {"there":13,"falls":444,"blows":2049,"kb":135148}
-  frontline {"there":14,"falls":461,"blows":2254,"kb":153451}
-all gone         memory 856 MB = 440 (heap after a sweep 202 (most 202), most in all 569) + 416 (heap after a sweep 109 (most 109), most in all 437)
-                 first: 0 on, step 2.3 mean 4 p95 6 p99 13 max; second: 0 on, step 6.1 mean 12 p95 15 p99 32 max
-                 760 MB | usage_usec 200874398, nr_periods 4853, nr_throttled 182, throttled_usec 15162751 | max 0, oom_kill 0 | workingset_refault_file 0, pgmajfault 0
-ended with 0 after 0.2 s, started again 0 times
-  [server] failed to start: error: relation "public.accounts" does not exist
-  [server] the second world has ended (exit code 1); starting it again in 3 s. The first one goes on.
-  [The Crossing] [slow] 5 times a part of a step took more than 50 ms in one go, 2 different ones: runFront in continent 84, telling the players 54
-  [server] [slow] 9 times a part of a step took more than 50 ms in one go, 2 different ones: runLife in continent 56 (the collector 44 of it), runRealm in continent 56
-  [The Crossing] [slow] once a part of a step took more than 50 ms in one go: runFront in continent 63
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ❯ packages/server/test/frontMaster.test.ts (14 tests | 1 failed) 12546ms
+   ✓ the desk (4)
+     ✓ a proposal changes nothing, whatever it is; neither does a no 3567ms
+     ✓ a yes is for the order the person has seen, and only if it can still be done 162ms
+     ✓ shows sums and places, and nobody's name 440ms
+     ✓ where there is a desk nobody says yes in the chat 133ms
+   ✓ what an order may do (4)
+     ✓ men come from where they are and are missing there; nobody sends more than he has 813ms
+     ✓ never at the portal, never more than people can bear, nothing harder while they die like flies 131ms
+     ✓ one of the war's orders at a time for a few people, and what he wants weighs only as long as he wants it 210ms
+     ✓ a tear by order is a tear like any other, and its end is written down 126ms
+   ❯ a night attack (3)
+     ✓ is announced at least four hours before, one in a night, and only where people have played 202ms
+     × can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone 186ms
+     ✓ without an order nobody loses anything while he sleeps 199ms
+   ✓ the plain master (3)
+     ✓ always proposes something that can be done, by how people are doing 127ms
+     ✓ pays a bounty once to everybody, also after a restart, and tells the desk nothing of whom 125ms
+     ✓ writes down what comes back from the database, and leaves out what he cannot read 119ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/frontMaster.test.ts > a night attack > can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone
+AssertionError: expected 17.469086204489283 to be greater than 20
+ ❯ packages/server/test/frontMaster.test.ts:112:50
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed (14)
+   Start at  12:58:26
+   Duration  12.76s (tests 99%, transform 1%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontMaster.test.ts,title=packages/server/test/frontMaster.test.ts > a night attack > can take a place while nobody is on; goods and gear in store are safe%2C walls are damaged and not gone,line=112,column=50::AssertionError: expected 17.469086204489283 to be greater than 20%0A ❯ packages/server/test/frontMaster.test.ts:112:50%0A%0A
