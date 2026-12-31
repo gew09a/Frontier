@@ -1,21 +1,15 @@
-RUN {"quest":"beacon","who":"warrior","seed":1,"hour":12,"power":112,"done":true,"paid":true,"minutes":3.0833333333333335,"toGiver":0.03,"deaths":0,"wipes":0,"lost":0,"ways":37000,"metres":487.0828180867833,"fights":62000,"rests":8300,"hands":1,"waits":77700,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"beacon","who":"warrior","seed":2,"hour":16,"power":112,"done":true,"paid":true,"minutes":2.8183333333333334,"toGiver":0.03,"deaths":0,"wipes":0,"lost":0,"ways":34350,"metres":448.8867237322197,"fights":64400,"rests":10550,"hands":1,"waits":59800,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"beacon","who":"warrior","seed":3,"hour":23,"power":112,"done":true,"paid":true,"minutes":2.4783333333333335,"toGiver":0.03,"deaths":0,"wipes":0,"lost":0,"ways":36400,"metres":461.7617477992667,"fights":59900,"rests":9850,"hands":1,"waits":42550,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"beacon","who":"warrior","seed":4,"hour":8,"power":112,"done":true,"paid":true,"minutes":2.404166666666667,"toGiver":0.03,"deaths":0,"wipes":0,"lost":0,"ways":35100,"metres":457.28902664645756,"fights":57700,"rests":8950,"hands":1,"waits":42500,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"beacon","who":"ranger","seed":1,"hour":12,"power":112,"done":true,"paid":true,"minutes":2.5683333333333334,"toGiver":0.03,"deaths":0,"wipes":0,"lost":0,"ways":34600,"metres":498.4820825413871,"fights":51350,"rests":8300,"hands":1,"waits":59850,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"beacon","who":"ranger","seed":2,"hour":16,"power":112,"done":true,"paid":true,"minutes":2.6633333333333336,"toGiver":0.03,"deaths":0,"wipes":0,"lost":0,"ways":36350,"metres":405.0592872336115,"fights":45950,"rests":0,"hands":1,"waits":77500,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"beacon","who":"ranger","seed":3,"hour":23,"power":112,"done":true,"paid":true,"minutes":2.7950000000000004,"toGiver":0.03,"deaths":0,"wipes":0,"lost":0,"ways":38000,"metres":509.97503571763815,"fights":51900,"rests":0,"hands":1,"waits":77800,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"beacon","who":"ranger","seed":4,"hour":8,"power":112,"done":true,"paid":true,"minutes":2.395,"toGiver":0.03,"deaths":0,"wipes":0,"lost":0,"ways":37550,"metres":495.8084133768358,"fights":53000,"rests":10700,"hands":1,"waits":42450,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"beacon","who":"mage","seed":1,"hour":12,"power":112,"done":true,"paid":true,"minutes":2.789166666666667,"toGiver":0.03,"deaths":0,"wipes":0,"lost":0,"ways":35050,"metres":437.5052958900746,"fights":61700,"rests":10350,"hands":1,"waits":60250,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"beacon","who":"mage","seed":2,"hour":16,"power":112,"done":true,"paid":true,"minutes":2.6700000000000004,"toGiver":0.03,"deaths":0,"wipes":0,"lost":0,"ways":35300,"metres":358.85945175273866,"fights":57200,"rests":7700,"hands":1,"waits":60000,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"beacon","who":"mage","seed":3,"hour":23,"power":112,"done":true,"paid":true,"minutes":2.895,"toGiver":0.03,"deaths":0,"wipes":0,"lost":0,"ways":35400,"metres":435.58806533625835,"fights":53500,"rests":7100,"hands":1,"waits":77700,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"beacon","who":"mage","seed":4,"hour":8,"power":112,"done":true,"paid":true,"minutes":2.91,"toGiver":0.03,"deaths":0,"wipes":0,"lost":0,"ways":35350,"metres":438.79690978125205,"fights":54550,"rests":7300,"hands":1,"waits":77400,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"beacon","who":"three","seed":1,"hour":12,"power":112,"done":true,"paid":true,"minutes":2.2125,"toGiver":0.0375,"deaths":1,"wipes":0,"lost":0,"ways":38450,"metres":361.52740961409546,"fights":52150,"rests":0,"hands":1,"waits":42150,"arrow":[],"stuck":[],"fell":["warrior in lot 3 at -817,-1274: raider 13.2, raider 13.2, raid_slinger 13.2, raider 13.2"],"words":[],"end":""}
-RUN {"quest":"beacon","who":"three","seed":2,"hour":16,"power":112,"done":true,"paid":true,"minutes":3.6425,"toGiver":0.0375,"deaths":6,"wipes":1,"lost":1,"ways":40100,"metres":676.340094824186,"fights":111150,"rests":0,"hands":2,"waits":67200,"arrow":[],"stuck":[],"fell":["warrior in lot 3 at -797,-1245: raider 13.2, raider 13.2, raid_slinger 13.2, raider 13.2","mage in lot 3 at -803,-1255: raider 13.2, raider 13.2, raid_slinger 13.2","mage in lot 3 at -803,-1255: raider 13.2, raid_slinger 13.2","warrior in lot 3 at -798,-1244: raider 13.2, raid_slinger 13.2, raider 13.2","mage in lot 4 at -806,-1252: raider 13.2, raid_slinger 13.2","mage in lot 4 at -806,-1252: "],"words":["1.6 The beacon has gone out"],"end":""}
-RUN {"quest":"beacon","who":"three","seed":3,"hour":23,"power":112,"done":true,"paid":true,"minutes":2.1791666666666667,"toGiver":0.0375,"deaths":1,"wipes":0,"lost":0,"ways":35900,"metres":514.3870090070008,"fights":46250,"rests":6300,"hands":1,"waits":42300,"arrow":[],"stuck":[],"fell":["ranger in lot 3 at -810,-1254: raider 13.2, raid_slinger 13.2, raider 13.2"],"words":[],"end":""}
-RUN {"quest":"beacon","who":"three","seed":4,"hour":8,"power":112,"done":true,"paid":true,"minutes":2.1966666666666668,"toGiver":0.0375,"deaths":0,"wipes":0,"lost":0,"ways":36700,"metres":369.53337912555907,"fights":44250,"rests":8300,"hands":1,"waits":42550,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-quest         who      wear  done    no death  deaths  lost  min          walk   fight  rest   metres  what went wrong
-beacon        warrior  112   4/4     4/4       0.0     0.0   2.4-3.1      0.6    1.0    0.2    464     
-beacon        mage     112   4/4     4/4       0.0     0.0   2.7-2.9      0.6    0.9    0.1    418     
-beacon        ranger   112   4/4     4/4       0.0     0.0   2.4-2.8      0.6    0.8    0.1    477     
-beacon        three    112   4/4     1/4       2.0     0.3   2.2-3.6      0.6    1.1    0.1    480     
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/feel.test.ts (4 tests) 27393ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 26718ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 26901ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 27148ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 27390ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  18:56:22
+   Duration  33.61s (tests 82%, transform 15%, import 3%)
+
