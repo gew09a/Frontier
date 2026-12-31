@@ -1,40 +1,79 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontMaster.test.ts (14 tests | 1 failed) 12529ms
-   ✓ the desk (4)
-     ✓ a proposal changes nothing, whatever it is; neither does a no 3816ms
-     ✓ a yes is for the order the person has seen, and only if it can still be done 153ms
-     ✓ shows sums and places, and nobody's name 446ms
-     ✓ where there is a desk nobody says yes in the chat 137ms
-   ✓ what an order may do (4)
-     ✓ men come from where they are and are missing there; nobody sends more than he has 510ms
-     ✓ never at the portal, never more than people can bear, nothing harder while they die like flies 132ms
-     ✓ one of the war's orders at a time for a few people, and what he wants weighs only as long as he wants it 144ms
-     ✓ a tear by order is a tear like any other, and its end is written down 122ms
-   ❯ a night attack (3)
-     ✓ is announced at least four hours before, one in a night, and only where people have played 140ms
-     × can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone 174ms
-     ✓ without an order nobody loses anything while he sleeps 191ms
-   ✓ the plain master (3)
-     ✓ always proposes something that can be done, by how people are doing 123ms
-     ✓ pays a bounty once to everybody, also after a restart, and tells the desk nothing of whom 120ms
-     ✓ writes down what comes back from the database, and leaves out what he cannot read 118ms
+ ❯ packages/server/test/frontPlaces.test.ts (8 tests | 2 failed) 3686ms
+   ❯ a place of theirs (4)
+     ✓ is of a kind, and the lands have every kind there is 2ms
+     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1635ms
+     × lets a wagon through on every way in every state 535ms
+     ✓ shows more of itself with every step, and the children are gone after the first 4ms
+   ❯ how it wakes (3)
+     × sleeps until a camp has fallen, rings a bell, and is held only when soldiers have marched there 78ms
+     ✓ forgets again when nobody comes 372ms
+     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 1057ms
+   ✓ poles (1)
+     ✓ stop feet and no shots, however large they are drawn 1ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/frontMaster.test.ts > a night attack > can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone
-AssertionError: expected 17.241368413271662 to be greater than 20
- ❯ packages/server/test/frontMaster.test.ts:112:50
+ FAIL  packages/server/test/frontPlaces.test.ts > a place of theirs > lets a wagon through on every way in every state
+AssertionError: expected [ …(24) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "Longbridge, ready 0: 0.68 m to barricade",
++   "Longbridge, ready 1: 0.68 m to barricade",
++   "Longbridge, ready 2: 0.68 m to barricade",
++   "Longbridge, ready 3: 0.68 m to barricade",
++   "Longbridge, contested: 0.68 m to barricade",
++   "Longbridge, staging: 0.68 m to barricade",
++   "Longbridge, theirs again: 0.68 m to barricade",
++   "Vhar War Camp, ready 0: -0.00 m to vhar_loft",
++   "Vhar War Camp, ready 1: -0.00 m to vhar_loft",
++   "Vhar War Camp, ready 2: -0.00 m to vhar_loft",
++   "Vhar War Camp, ready 3: -0.00 m to vhar_loft",
++   "Vhar War Camp, contested: -0.00 m to vhar_loft",
++   "Vhar War Camp, staging: -0.00 m to burnt_house",
++   "Vhar War Camp, ours 1: -0.00 m to burnt_house",
++   "Vhar War Camp, ours 2: -0.00 m to townhouse",
++   "Vhar War Camp, ours 3: -0.00 m to townhouse",
++   "Vhar War Camp, theirs again: -0.00 m to vhar_loft",
++   "Southford, ready 0: 0.65 m to field_stakes",
++   "Southford, ready 1: 0.65 m to field_stakes",
++   "Southford, ready 2: 0.65 m to field_stakes",
++   "Southford, ready 3: 0.65 m to field_stakes",
++   "Southford, contested: 0.65 m to field_stakes",
++   "Southford, staging: 0.65 m to field_stakes",
++   "Southford, theirs again: 0.65 m to field_stakes",
++ ]
+
+ ❯ packages/server/test/frontPlaces.test.ts:41:19
+     39|       if (least < 1.2) tight.push(`${n.name}, ${name}: ${least.toFixed…
+     40|     }
+     41|     expect(tight).toEqual([]);
+       |                   ^
+     42|   }, 30_000);
+     43|   it('shows more of itself with every step, and the children are gone …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/server/test/frontPlaces.test.ts > how it wakes > sleeps until a camp has fallen, rings a bell, and is held only when soldiers have marched there
+AssertionError: expected 1 to be greater than or equal to 2
+ ❯ packages/server/test/frontPlaces.test.ts:63:117
 
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
 
 
  Test Files  1 failed (1)
-      Tests  1 failed | 13 passed (14)
-   Start at  14:29:14
-   Duration  12.70s (tests 99%, transform 1%)
+      Tests  2 failed | 6 passed (8)
+   Start at  14:29:19
+   Duration  9.08s (transform 48%, tests 41%, import 11%)
 
 
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontMaster.test.ts,title=packages/server/test/frontMaster.test.ts > a night attack > can take a place while nobody is on; goods and gear in store are safe%2C walls are damaged and not gone,line=112,column=50::AssertionError: expected 17.241368413271662 to be greater than 20%0A ❯ packages/server/test/frontMaster.test.ts:112:50%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontPlaces.test.ts,title=packages/server/test/frontPlaces.test.ts > a place of theirs > lets a wagon through on every way in every state,line=41,column=19::AssertionError: expected [ …(24) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "Longbridge, ready 0: 0.68 m to barricade",%0A+   "Longbridge, ready 1: 0.68 m to barricade",%0A+   "Longbridge, ready 2: 0.68 m to barricade",%0A+   "Longbridge, ready 3: 0.68 m to barricade",%0A+   "Longbridge, contested: 0.68 m to barricade",%0A+   "Longbridge, staging: 0.68 m to barricade",%0A+   "Longbridge, theirs again: 0.68 m to barricade",%0A+   "Vhar War Camp, ready 0: -0.00 m to vhar_loft",%0A+   "Vhar War Camp, ready 1: -0.00 m to vhar_loft",%0A+   "Vhar War Camp, ready 2: -0.00 m to vhar_loft",%0A+   "Vhar War Camp, ready 3: -0.00 m to vhar_loft",%0A+   "Vhar War Camp, contested: -0.00 m to vhar_loft",%0A+   "Vhar War Camp, staging: -0.00 m to burnt_house",%0A+   "Vhar War Camp, ours 1: -0.00 m to burnt_house",%0A+   "Vhar War Camp, ours 2: -0.00 m to townhouse",%0A+   "Vhar War Camp, ours 3: -0.00 m to townhouse",%0A+   "Vhar War Camp, theirs again: -0.00 m to vhar_loft",%0A+   "Southford, ready 0: 0.65 m to field_stakes",%0A+   "Southford, ready 1: 0.65 m to field_stakes",%0A+   "Southford, ready 2: 0.65 m to field_stakes",%0A+   "Southford, ready 3: 0.65 m to field_stakes",%0A+   "Southford, contested: 0.65 m to field_stakes",%0A+   "Southford, staging: 0.65 m to field_stakes",%0A+   "Southford, theirs again: 0.65 m to field_stakes",%0A+ ]%0A%0A ❯ packages/server/test/frontPlaces.test.ts:41:19%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontPlaces.test.ts,title=packages/server/test/frontPlaces.test.ts > how it wakes > sleeps until a camp has fallen%2C rings a bell%2C and is held only when soldiers have marched there,line=63,column=117::AssertionError: expected 1 to be greater than or equal to 2%0A ❯ packages/server/test/frontPlaces.test.ts:63:117%0A%0A
