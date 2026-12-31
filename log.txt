@@ -1,55 +1,57 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontJobs.test.ts (17 tests | 1 failed) 29041ms
-   ❯ where they are (1)
-     × on dry, level ground one gets to, off the roads, and nobody else has it 8218ms
-   ✓ people let out of cages (2)
-     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 4945ms
-     ✓ once for both of a party, and not for somebody who is nobody's friend 529ms
-   ✓ things set on fire (2)
-     ✓ burn, count once, stay black for a while, and are there again 1303ms
-     ✓ and who owns the place is what it was 430ms
-   ✓ a spot that is held (5)
-     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 485ms
-     ✓ more of them come for more people, and fewer for a group that is not all there 1ms
-     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 676ms
-     ✓ is over even if one of them hangs behind a rock where nobody gets to him 442ms
-     ✓ is lost when nobody stands by it any more, and nothing is lost by that 570ms
-   ✓ somebody walked along a road (4)
-     ✓ goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 1301ms
-     ✓ fights a little himself, and when he falls one asks him again 583ms
-     ✓ gets back onto the road even if something stands all round him 286ms
-     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 499ms
-   ✓ tracks (2)
-     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 308ms
-     ✓ end at a chest where nobody lives 335ms
-   ✓ the dev command leads to each of them, with a quest that asks for it 145ms
+stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
+harbour: 8995 m round
+slow_thunder: 4660 m round
+nine_oaks: 3325 m round
+longest: 3132 m round
+offering: 6294 m round
+
+ ❯ packages/server/test/frontWild.test.ts (16 tests | 1 failed) 29850ms
+   ✓ the list of what lives there (2)
+     ✓ has six kinds and more for every sort of country by day, others by night, and a name for everybody 10ms
+     ✓ grows stronger with the way from the portal, and beside it is weaker than whoever has just come through 1ms
+   ✓ the country (7)
+     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 8899ms
+     ✓ has others about by night, and nobody close by is seen to change 1640ms
+     ✓ sits at the edge of the firelight after dark, and looks in 542ms
+     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 296ms
+     ✓ fills up again where no army is any more, with some that are seen nowhere else 428ms
+     ✓ has meat, bones and what it is made of on it, thinly, and the stores take it 4ms
+     ✓ tells whoever wants hides where the next herd is, and that herd is there 218ms
+   ✓ the great ones (3)
+     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 184ms
+     ✓ none of them stands anywhere for good 3551ms
+     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 765ms
+   ✓ a camp of one's own (3)
+     ✓ takes hides and timber, stands outside the places, and there is one for each 481ms
+     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 285ms
+     ✓ by night draws something large, and says so 381ms
+   ❯ the caves (1)
+     × can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 4018ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/frontJobs.test.ts > where they are > on dry, level ground one gets to, off the roads, and nobody else has it
-AssertionError: expected [ …(2) ] to deeply equal []
+ FAIL  packages/server/test/frontWild.test.ts > the caves > can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once
+AssertionError: w_cave_slag: expected '1043.9, -3501.5 on the way to 1046.9,…' to be null
 
-- Expected
-+ Received
+- Expected:
+null
 
-- []
-+ [
-+   "nest 2 at 573, -1066: steep 0.41",
-+   "nest 3 at 612, -1202: wet",
-+ ]
++ Received:
+"1043.9, -3501.5 on the way to 1046.9, -3502.9"
 
- ❯ packages/server/test/frontJobs.test.ts:56:17
+ ❯ packages/server/test/frontWild.test.ts:172:322
 
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 
  Test Files  1 failed (1)
-      Tests  1 failed | 16 passed (17)
+      Tests  1 failed | 15 passed (16)
    Start at  13:59:11
-   Duration  29.33s (tests 99%)
+   Duration  30.11s (tests 100%)
 
 
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontJobs.test.ts,title=packages/server/test/frontJobs.test.ts > where they are > on dry%2C level ground one gets to%2C off the roads%2C and nobody else has it,line=56,column=17::AssertionError: expected [ …(2) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "nest 2 at 573, -1066: steep 0.41",%0A+   "nest 3 at 612, -1202: wet",%0A+ ]%0A%0A ❯ packages/server/test/frontJobs.test.ts:56:17%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontWild.test.ts,title=packages/server/test/frontWild.test.ts > the caves > can each be walked with the keys from the grass to the end%2C everybody in them stands on ground with room round him%2C and whoever sits there leaves his hoard once,line=172,column=322::AssertionError: w_cave_slag: expected '1043.9, -3501.5 on the way to 1046.9,…' to be null%0A%0A- Expected:%0Anull%0A%0A+ Received:%0A"1043.9, -3501.5 on the way to 1046.9, -3502.9"%0A%0A ❯ packages/server/test/frontWild.test.ts:172:322%0A%0A
