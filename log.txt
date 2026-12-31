@@ -1,7 +1,48 @@
-first {"x":-189,"z":-876,"n":56,"near":["Wren","Old Harbin","Edda Kettle","Liss Thorne","Hollis Wray","Agnes Lidd","Dorcas Penn","Kit Farrow","Silas Sorrel","Petra Bell","Sander Tuck","Field Bench","Ysa Yarrow","Quent Quill"]}
-debug has ready,player,target,inventory,cooldowns,gcdRemaining,cast,queued,zone,dungeon,serverNow,node,world,bar,talents,quests,vale,bank,interactId,siege,modifiers,headOnScreen,entities,camera,bodies,astray,frames,fps,frameMs,cardMs,size,cpu,stands,models,diary,drawCalls,triangles,pixelRatio,skyline,net,events,refusals,scene,dev,towns,war,civic,castAbility,setTarget,targetNearest,loot,interact,equip,respawn,look,setMove,fly,frozen,freezeOn,quality,still,resetNetStats,screenPos true ["connected","ping","jitter","tick","tickRate","reconError","corrections","correctionsPerSec","commands","pendingCommands","interpDelay","bufferDepth","bytesIn","bytesPerSec"]
-coast uncovered after 14.5 s {"x":2300,"z":545,"n":2,"near":["Wren","Beech"]}
-gate uncovered after 9.4 s {"x":2908,"z":590,"n":26,"near":["Wren","Mountain Ram","Blac
-walked {"x":3102,"z":718,"n":35,"near":["Wren","Beech","Beech","Beech","Shadow Lynx","Red Stag","Meadow Ram","Beech","Meadow Ram","Thorn Sapling","Shadow Lynx","Beech","Giant Tick","Beech"]} {"connected":true,"ping":54.399999999965075,"jitter":8.179999999996653,"tick":3219,"tickRate":20,"reconError":{"last":0.0000012545775689432048,"avg":4.1215100023608997e-7,"max":0.000006438323847354202},"corrections":0,"correctionsPerSec":0,"commands":2359,"pendingCommands":0,"interpDelay":110,"buffe
-back {"x":2917,"z":595,"n":27,"near":["Wren","Mountain Wolf","Bee {"connected":true,"ping":26.699999999982538,"jitter":11.82999999999447,"tick":4177,"tickRate":20,"reconError":{"last":0.000002125854393852933,"avg":3.946268425577713e-7,"max":0.000006464472484934649},"corrections":0,"correctionsPerSec":0,"commands":4494,"pendingCommands":0,"interpDelay":110,"bufferD
-errors 0 []
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ❯ packages/shared/test/nearLands.test.ts (7 tests | 3 failed) 241ms
+   ❯ the zones round the coast (7)
+     ✓ are shown to nobody who has not asked 1ms
+     ✓ eastwood: a sound file, on whole cells, with the ground of the coast where the road comes in 58ms
+     × moors: a sound file, on whole cells, with the ground of the coast where the road comes in 51ms
+     × westcape: a sound file, on whole cells, with the ground of the coast where the road comes in 48ms
+     × southcape: a sound file, on whole cells, with the ground of the coast where the road comes in 34ms
+     ✓ has not one tree on the moors 46ms
+     ✓ have one raw good each, and one of each kind 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/shared/test/nearLands.test.ts > the zones round the coast > moors: a sound file, on whole cells, with the ground of the coast where the road comes in
+AssertionError: 2630, -2590: expected 7.8799999999999955 to be less than 0.03
+ ❯ packages/shared/test/nearLands.test.ts:29:193
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  packages/shared/test/nearLands.test.ts > the zones round the coast > westcape: a sound file, on whole cells, with the ground of the coast where the road comes in
+AssertionError: -3210, -1660: expected 9.720000000000027 to be less than 0.03
+ ❯ packages/shared/test/nearLands.test.ts:29:193
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  packages/shared/test/nearLands.test.ts > the zones round the coast > southcape: a sound file, on whole cells, with the ground of the coast where the road comes in
+AssertionError: 215, 3305: expected 0.4000000000000057 to be less than 0.03
+ ❯ packages/shared/test/nearLands.test.ts:29:193
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 4 passed (7)
+   Start at  20:48:42
+   Duration  578ms (tests 48%, transform 31%, import 21%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/shared/test/nearLands.test.ts,title=packages/shared/test/nearLands.test.ts > the zones round the coast > moors%3A a sound file%2C on whole cells%2C with the ground of the coast where the road comes in,line=29,column=193::AssertionError: 2630, -2590: expected 7.8799999999999955 to be less than 0.03%0A ❯ packages/shared/test/nearLands.test.ts:29:193%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/shared/test/nearLands.test.ts,title=packages/shared/test/nearLands.test.ts > the zones round the coast > westcape%3A a sound file%2C on whole cells%2C with the ground of the coast where the road comes in,line=29,column=193::AssertionError: -3210, -1660: expected 9.720000000000027 to be less than 0.03%0A ❯ packages/shared/test/nearLands.test.ts:29:193%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/shared/test/nearLands.test.ts,title=packages/shared/test/nearLands.test.ts > the zones round the coast > southcape%3A a sound file%2C on whole cells%2C with the ground of the coast where the road comes in,line=29,column=193::AssertionError: 215, 3305: expected 0.4000000000000057 to be less than 0.03%0A ❯ packages/shared/test/nearLands.test.ts:29:193%0A%0A
