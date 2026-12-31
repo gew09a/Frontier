@@ -4,6 +4,7 @@ import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
 import { setOut } from '../sim/zone.ts';
 import { beforeStone } from '../world/aldermark/ways.ts';
+import { goToFront } from './frontPlaces.ts';
 
 /** Dev commands for getting about in a land this size. */
 
@@ -70,6 +71,8 @@ export function findPlace(text: string): Place | null {
 
 export function goTo(world: World, p: PlayerEntity, to: string): Answer {
   if (!world.zones.has('continent')) return { ok: false, text: 'There is no continent on this server.' };
+  const there = AT_HOME ? null : goToFront(world, p, to);
+  if (there) return there;
   const at = findPlace(to);
   if (!at) return { ok: false, text: `Nothing on the map is called "${to}". Regions: ${REGION_IDS.join(', ')}.` };
   if (p.state === 'dead') return { ok: false, text: 'First you have to get up again.' };
