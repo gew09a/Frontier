@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { MODELS } from './kitPage.ts';
 import { PAINTED } from './look.ts';
-import { usedTone } from './used.ts';
 
 /**
  * Nothing looks put down on a plate: whatever stands somewhere takes up the colour of the ground it stands on, over the lowest
@@ -31,8 +30,7 @@ export function feelGround(x: number, z: number, dt: number): void {
     const a = i * 0.785, r = i === 8 ? 0 : i % 2 ? 9 : 18, px = Math.round((x + Math.sin(a) * r - at.x) * at.z * (width - 1)), pz = Math.round((z + Math.cos(a) * r - at.y) * at.w * (height - 1)), o = (Math.min(height - 1, Math.max(0, pz)) * width + Math.min(width - 1, Math.max(0, px))) * 4;
     for (let c = 0; c < 3; c++) { const v = data[o + c]! * one; sum[c]! += (uSoil.value.y || t.colorSpace === THREE.SRGBColorSpace ? v * v : v) / 9; }
   }
-  // As it looks in this zone, not as it was painted.
-  const [r, g, b] = usedTone(sum[0]!, sum[1]!, sum[2]!), k = u.w ? 1 - Math.exp(-dt * 0.8) : 1; u.set(u.x + (r - u.x) * k, u.y + (g - u.y) * k, u.z + (b - u.z) * k, 1);
+  const k = u.w ? 1 - Math.exp(-dt * 0.8) : 1; u.set(u.x + (sum[0]! - u.x) * k, u.y + (sum[1]! - u.y) * k, u.z + (sum[2]! - u.z) * k, 1);
 }
 export function noSoil(): void { aroundUniforms.uAround.value.w = 0; soilUniforms.uSoil.value.z = 0; soilUniforms.uSoilH.value = soilUniforms.uSoilC.value = null; }
 
