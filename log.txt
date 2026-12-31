@@ -1,13 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/world-choice.test.ts (3 tests) 7134ms
-   ✓ which world (3)
-     ✓ is offered as soon as the server answers, however long that takes 6013ms
-     ✓ can always be left for the first one, also where the second is not there any more 827ms
+ ✓ tests/integration/ownDev.test.ts (3 tests) 2028ms
+   ✓ dev commands of the owner alone (3)
+     ✓ give him level, gear and money, with every character of his account, and are written down 769ms
+     ✓ never reach the world the others play in 398ms
+     ✓ are nobody else's: not another account's, not for a name that looks like it, and the name cannot be had 729ms
 
  Test Files  1 passed (1)
       Tests  3 passed (3)
-   Start at  12:22:15
-   Duration  7.31s (tests 99%, transform 1%)
+   Start at  12:22:19
+   Duration  7.56s (transform 60%, tests 27%, import 13%)
 
