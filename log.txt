@@ -1,6 +1,18 @@
-first {"x":-189,"z":-876,"n":63,"draws":164,"tris":554933,"near":["Wren","Barnaby Kettle","Old Harbin","Dunstan Bell","Hollis Wray","Agnes Lidd","Dorcas Penn","Kit Farrow","Silas Sorrel","Petra Bell","Field Bench","Marten Eastman","Colm Pike","Ysa Yarrow"]}
-s0-near_gate {"x":132,"z":-1138,"n":32,"draws":161,"tris":649361,"near":["Wren","Sunniva Yarrow","Iron","Maud Hawker","Theda Hawker","Verra Pound","Tilda Eastman","Jorun Inkpen","Barnaby Yarrow","Petra Hedges","Beech","Rikard Farrow","Petra Fuller","Elspet Slater"]}
-s1-near_gatein {"x":125,"z":-1114,"n":33,"draws":144,"tris":547893,"near":["Wren","Jorun Inkpen","Petra Hedges","Rikard Farrow","Sunniva Yarrow","Gerrit Underhill","Elspet Slater","Elspet Kettle","Barnaby Bell","Tilda Eastman","Beech","Verra Pound","Theda Hawker","Barnaby Yarrow"]}
-s2-close7 {"x":-470,"z":-1025,"n":20,"draws":152,"tris":741767,"near":["Wren","Petra Thorne","Colm Bell","Ulric Grist","Imke Grist","Imke Loftus","Beech","Ivo Pike","Jessa Lock","Jessa Wainwright","Kester Wainwright","Oswin Rush","Theda Sallow","Clemence Hedges"]}
-drawn {"draws":152,"tris":741767,"bodies":[{"id":662,"kind":"object","def":"node","distance":31.580850938503982,"afar":false,"there":0,"dead":false,"pixels":20.360130866638407,"onScreen":true},{"id":664,"kind":"object","def":"node","distance":54.18272671248647,"afar":false,"there":0,"dead":false,"pixels":0,"onScreen":false},{"id":665,"kind":"object","def":"node","distance":55.99499278506951,"afar":false,"there":0,"dead":false,"pixels":0,"onScreen":false},{"id":666,"kind":"object","def":"node","distance":57.51243343834447,"afar":false,"there":0,"dead":false,"pixels":0,"onScreen":false},{"id":901,"kind":"npc","def":"ours.bow","distance":54.463428096292176,"afar":false,"there":1,"dead":false,"pixels"
-errors 0 []
+day 1.0: 165/1242 outposts (+198 -157), 0/13 places (+0 -0), men 165 : 206, in their places 908, answer 1.2 1.1 1.3 tier 0, hungry 0, 206 s
+/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/ours/rules.ts:85
+      if ([...want].some((k) => { const q = planOfWall(net, k); return q && near(p, q) && (line[k]!.built < OURS.stands || line[k]!.ruin !== undefined); })) continue;
+                                                                                                    ^
+
+TypeError: Cannot read properties of undefined (reading 'built')
+    at <anonymous> (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/ours/rules.ts:85:101)
+    at Array.some (<anonymous>)
+    at tendLine (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/ours/rules.ts:85:21)
+    at tendOutposts (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/step.ts:45:3)
+    at tendFront (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/war.ts:43:100)
+    at advance (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/rules.ts:49:5)
+    at <anonymous> (/home/runner/work/Frontier/Frontier/scripts/frontline/front-pace.ts:94:45)
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.23.5
