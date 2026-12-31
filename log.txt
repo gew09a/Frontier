@@ -1,1 +1,9 @@
-All plans hold.
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+No test files found, exiting with code 1
+
+filter: packages/server/test/front[I-P]
+include: packages/*/test/**/*.test.ts, tests/integration/**/*.test.ts
+exclude:  **/node_modules/**, **/.git/**
+
