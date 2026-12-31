@@ -40,7 +40,7 @@ describe('the war horn', () => {
     const way = g.f.plan.ways.find((w) => w.a === 'shore.0' && w.b === 'shore.1')!, at = way.points[Math.floor(way.points.length * 0.6)]!; g.to(at[0], at[1]);
     expect(g.until(() => g.mine().length === 4 && g.mine().every((e) => Math.hypot(e.move.x - g.p.move.x, e.move.z - g.p.move.z) < 9), 120_000), g.mine().map((e) => Math.round(Math.hypot(e.move.x - g.p.move.x, e.move.z - g.p.move.z))).join(' ')).toBe(true);
     g.told(); g.horn(); expect(g.told()).toEqual(['Your soldiers are returning home.']);
-    expect(g.until(() => g.mine().length === 0, 240_000)).toBe(true); g.step(1000);
+    expect(g.until(() => g.mine().length === 0, 240_000), `still out: ${JSON.stringify(g.mine().map((e) => ({ at: [Math.round(e.move.x), Math.round(e.move.z)], home: [Math.round(d.banner.x), Math.round(d.banner.z)], state: e.state, ai: e.ai.state, duel: e.duel?.by ?? null, near: [...g.zone.npcs.values()].filter((o) => o !== e && Math.hypot(o.move.x - e.move.x, o.move.z - e.move.z) < 25).map((o) => `${o.def.id}:${o.ai.state}`).slice(0, 5) })))}`).toBe(true); g.step(1000);
     expect(g.node('shore.1').garrison).toBeGreaterThan(9); expect(g.f.squads.size).toBe(0);
     g.told(); g.horn(); expect(g.told()[0]).toMatch(/^The war horn is on cooldown/);
   }, 120_000);
