@@ -29,7 +29,7 @@ export const BARRED = 255;
 /** What a metre of that costs, in eighths of a metre of road: over it one gets only if there is no gate anywhere. */
 const OVER_BARS = 4000;
 /** And of a road cut into a scarp: whoever slips off it stands below it, so rather a longer way that is wide. */
-const LEDGE = 24;
+const LEDGE = 12;
 /** So many levels above mine, and I am better off going round. What that adds on wild ground, on a track, and on a road, where people are let be. */
 const TOO_STRONG = 2, THERE = [72, 56, 14] as const;
 /** Squares. Nobody waits for a longer search than this, twice. */
