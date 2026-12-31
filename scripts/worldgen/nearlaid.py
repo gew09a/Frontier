@@ -43,8 +43,9 @@ for k, name in enumerate(ZONES):
     mine = cv2.morphologyEx(mine.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)) | (bulge & (np.hypot(X - gx, Z - gz) < 90)).astype(np.uint8)
     lines, _h = cv2.findContours(mine, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); line = max(lines, key=cv2.contourArea); line = cv2.approxPolyDP(line, 22 / CELL, True).reshape(-1, 2) * CELL - EDGE
     # At the gate to the metre: what the grid has there goes, two corners across the road come in.
-    a, b = [((np.array([gx, gz]) + s * 13 * np.array([-d[1], d[0]])).round(1)) for s in (-1, 1)]; far = np.hypot(line[:, 0] - gx, line[:, 1] - gz) > 40; keep = [tuple(p) for p in line]; j = int(np.argmin(np.hypot(line[:, 0] - gx, line[:, 1] - gz)))
-    keep = [*keep[j:], *keep[:j]]; far = np.r_[far[j:], far[:j]]; s, e = int(np.argmax(far)), len(far) - int(np.argmax(far[::-1])); keep = keep[s:e]
+    a, b = [((np.array([gx, gz]) + s * 13 * np.array([-d[1], d[0]])).round(1)) for s in (-1, 1)]; line = line[np.hypot(line[:, 0] - gx, line[:, 1] - gz) > 40]
+    # They come in where the line runs past the gate, whatever corner of it is the nearest.
+    p, e = line, np.roll(line, -1, 0) - line; t = np.clip(((np.array([gx, gz]) - p) * e).sum(1) / (e * e).sum(1), 0, 1); j = int(np.argmin(np.hypot(*(p + e * t[:, None] - [gx, gz]).T))) + 1; keep = [tuple(q) for q in np.roll(line, -j, 0)]
     if np.hypot(*(np.array(keep[-1]) - a)) > np.hypot(*(np.array(keep[-1]) - b)): a, b = b, a
     out[name] = [*[[round(float(x), 1), round(float(z), 1)] for x, z in [*keep, a, b]]]; q['mine'] = mine; print(name, len(out[name]), 'corners, gate', (gx, gz), 'km2', round(float(mine.sum()) * CELL**2 / 1e6, 1))
 ends = {}
