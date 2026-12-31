@@ -1,34 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
-harbour: 8995 m round
-slow_thunder: 5724 m round
-nine_oaks: 4206 m round
-longest: 3414 m round
-offering: 4535 m round
-
- ✓ packages/server/test/frontWild.test.ts (16 tests) 34877ms
-   ✓ the country (7)
-     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 9583ms
-     ✓ has others about by night, and nobody close by is seen to change 1792ms
-     ✓ sits at the edge of the firelight after dark, and looks in 1073ms
-     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 799ms
-     ✓ fills up again where no army is any more, with some that are seen nowhere else 433ms
-     ✓ tells whoever wants hides where the next herd is, and that herd is there 327ms
-   ✓ the great ones (3)
-     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 479ms
-     ✓ none of them stands anywhere for good 5965ms
-     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 963ms
-   ✓ a camp of one's own (3)
-     ✓ takes hides and timber, stands outside the places, and there is one for each 819ms
-     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 688ms
-     ✓ by night draws something large, and says so 849ms
-   ✓ the caves (1)
-     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 4237ms
+ ✓ packages/server/test/frontMesh.test.ts (14 tests) 29088ms
+   ✓ the levels (4)
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2573ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 13800ms
+   ✓ what is cut off (4)
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 593ms
+     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 5717ms
+   ✓ what they do against us (2)
+     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 320ms
+     ✓ leaves us alone with nobody on but for a few 5388ms
 
  Test Files  1 passed (1)
-      Tests  16 passed (16)
+      Tests  14 passed (14)
    Start at  21:50:02
-   Duration  35.08s (tests 100%)
+   Duration  34.58s (tests 84%, transform 13%, import 3%)
 
