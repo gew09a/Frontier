@@ -1,81 +1,29 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/finds.test.ts (93 tests) 198176ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2505ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1042ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 696ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 412ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1268ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1043ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1518ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 464ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2060ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1175ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2018ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1096ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2478ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 803ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 3784ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 3340ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1535ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 768ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1616ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 676ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 904ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 706ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 4029ms
-     ✓ give at least nine tenths of the country a reason within 100 m 382ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 429ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1750ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 714ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1724ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 554ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1273ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 328ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2982ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 725ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 1008ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 5062ms
-     ✓ finds and settles everything there is in hollowdown 12334ms
-     ✓ finds and settles everything there is in sallowfen 4486ms
-     ✓ finds and settles everything there is in elderwood 7597ms
-     ✓ finds and settles everything there is in skerrow 5120ms
-     ✓ finds and settles everything there is in dawnreach 13524ms
-     ✓ finds and settles everything there is in highmarch 11007ms
-     ✓ finds and settles everything there is in amberveldt 12470ms
-     ✓ finds and settles everything there is in jadewater 20797ms
-     ✓ finds and settles everything there is in sunscar 9328ms
-     ✓ finds and settles everything there is in frostmere 8376ms
-     ✓ finds and settles everything there is in gloamwood 5825ms
-     ✓ finds and settles everything there is in palewaste 5854ms
-     ✓ finds and settles everything there is in cinderlands 8489ms
-     ✓ finds and settles everything there is in stormcrown 5577ms
-     ✓ finds and settles everything there is in wyrmspine 3632ms
-     ✓ finds and settles everything there is in riven 7229ms
-     ✓ is told by whoever knew the name on a stone, once 945ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1174ms
+ ✓ tests/integration/reach.test.ts (18 tests) 521890ms
+   ✓ where nobody climbs any more (18)
+     ✓ everything there is to do in hollowdown can be reached from its town on foot, and one gets back 26853ms
+     ✓ everything there is to do in sallowfen can be reached from its town on foot, and one gets back 15105ms
+     ✓ everything there is to do in elderwood can be reached from its town on foot, and one gets back 21007ms
+     ✓ everything there is to do in dawnreach can be reached from its town on foot, and one gets back 25254ms
+     ✓ everything there is to do in cinderlands can be reached from its town on foot, and one gets back 31223ms
+     ✓ everything there is to do in wyrmspine can be reached from its town on foot, and one gets back 20725ms
+     ✓ everything there is to do in stormcrown can be reached from its town on foot, and one gets back 28613ms
+     ✓ everything there is to do in riven can be reached from its town on foot, and one gets back 22194ms
+     ✓ everything there is to do in skerrow can be reached from its town on foot, and one gets back 22648ms
+     ✓ everything there is to do in highmarch can be reached from its town on foot, and one gets back 39460ms
+     ✓ everything there is to do in amberveldt can be reached from its town on foot, and one gets back 39606ms
+     ✓ everything there is to do in jadewater can be reached from its town on foot, and one gets back 37006ms
+     ✓ everything there is to do in sunscar can be reached from its town on foot, and one gets back 27935ms
+     ✓ everything there is to do in frostmere can be reached from its town on foot, and one gets back 26154ms
+     ✓ everything there is to do in gloamwood can be reached from its town on foot, and one gets back 15538ms
+     ✓ everything there is to do in palewaste can be reached from its town on foot, and one gets back 23177ms
+     ✓ nobody stands or walks his round where feet do not get to, on land that was made for it 34928ms
+     ✓ the arrow on the map knows a good way to every place from the settlements round it 64457ms
 
  Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  15:19:43
-   Duration  204.53s (tests 97%, transform 3%, import 1%)
+      Tests  18 passed (18)
+   Start at  15:14:23
+   Duration  527.04s (tests 99%, transform 1%)
 
