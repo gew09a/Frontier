@@ -77,9 +77,9 @@ function fullWay(plan: FrontPlan, b: Band): Way {
 const gone = (plan: FrontPlan, b: Band): number => fullWay(plan, b).legs.get(b.from) ?? 0;
 export const wayOfBand = (plan: FrontPlan, b: Band): readonly (readonly [number, number])[] => fullWay(plan, b).points;
 /** The point so many metres along a way, and which way one looks there. */
-export function alongWay(points: readonly (readonly [number, number])[], at: number, out = { x: 0, z: 0, yaw: 0 }): { x: number; z: number; yaw: number } {
+export function placeOnWay(points: readonly (readonly [number, number])[], at: number, out = { x: 0, z: 0, yaw: 0 }): { x: number; z: number; yaw: number } {
   let left = Math.max(0, at); for (let i = 1; i < points.length; i++) { const a = points[i - 1]!, b = points[i]!, dx = b[0] - a[0], dz = b[1] - a[1], l = Math.sqrt(dx * dx + dz * dz); if (left <= l || i === points.length - 1) { const t = l > 0 ? Math.min(1, left / l) : 0; out.x = a[0] + dx * t; out.z = a[1] + dz * t; out.yaw = atan2(dx, dz); return out; } left -= l; }
   if (points[0]) { out.x = points[0][0]; out.z = points[0][1]; } return out;
 }
-export const whereBand = (plan: FrontPlan, b: Band, behind = 0, out = { x: 0, z: 0, yaw: 0 }): { x: number; z: number; yaw: number } => alongWay(wayOfBand(plan, b), gone(plan, b) + b.at - behind, out);
+export const whereBand = (plan: FrontPlan, b: Band, behind = 0, out = { x: 0, z: 0, yaw: 0 }): { x: number; z: number; yaw: number } => placeOnWay(wayOfBand(plan, b), gone(plan, b) + b.at - behind, out);
 export const metresAlong = (plan: FrontPlan, b: Band): number => gone(plan, b) + b.at;

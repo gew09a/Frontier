@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { contRoadDistance, contSlope, depthAt, installLand, STUB_LAND } from '@frontier/shared';
-import { BEGIN, FRONT_PACE, FRONT_PLAN as plan, answerFor, reachOf, ringOf, townStrength, MEN, POST, STRIP, STUFF, TAKE, barricadeOf, beginOutposts, copyOutposts, cutOffAt, etaMs, footway, groundAt, homeOf, isHomely, isTaken, layOf, loadsIn, neighbours, newWar, nextSite, outpostAt, outpostDeed, outpostNet, outpostsFrom, roomOf, siteNo, tendOutposts, type NodeId, type OutpostId, type OutpostNews, type OutpostsAround, type OutpostsWar, type Places } from '@frontier/shared/frontline';
+import { BEGIN, FRONT_PACE, FRONT_PLAN as plan, pressAnswer, reachOf, ringOf, townStrength, MEN, POST, STRIP, STUFF, TAKE, barricadeOf, beginOutposts, copyOutposts, cutOffAt, etaMs, footway, groundAt, homeOf, isHomely, isTaken, layOf, loadsIn, neighbours, newWar, nextSite, outpostAt, outpostDeed, outpostNet, outpostsFrom, roomOf, siteNo, tendOutposts, type NodeId, type OutpostId, type OutpostNews, type OutpostsAround, type OutpostsWar, type Places } from '@frontier/shared/frontline';
 import { readLand } from '../src/world/land.ts';
 import { FIELD } from './frontField.ts';
 
@@ -136,7 +136,7 @@ describe('what is saved, and what others ask', () => {
 
 describe('how long it takes', () => {
   it('answers more the more of the zone we have and the more of us are on, and hardly at all in the beginning', () => {
-    const at = (share: number, on: number): ReturnType<typeof answerFor> => answerFor('shore', share, on), first = at(0, 6); expect(first).toMatchObject({ men: 1, come: 1, tier: 0 }); expect(first.rate).toBeLessThan(1.2); expect(first.more).toBe(0);
+    const at = (share: number, on: number): ReturnType<typeof pressAnswer> => pressAnswer('shore', share, on), first = at(0, 6); expect(first).toMatchObject({ men: 1, come: 1, tier: 0 }); expect(first.rate).toBeLessThan(1.2); expect(first.more).toBe(0);
     for (const k of ['men', 'come', 'rate', 'tier', 'fresh'] as const) { const row = [0, 0.1, 0.25, 0.5, 0.75, 1].map((q) => at(q, 30)[k]); expect(row).toEqual([...row].sort((a, b) => a - b)); expect(row.at(-1)).toBeGreaterThan(row[0]!); } expect(at(0.5, 60).rate).toBeGreaterThan(at(0.5, 10).rate * 1.5);
   });
   it('lets our men go no further than one road past the last place we have', () => {
