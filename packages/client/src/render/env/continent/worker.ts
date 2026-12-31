@@ -37,9 +37,11 @@ function turn(): void {
 }
 next.port1.onmessage = turn;
 const wake = (): void => { if (asleep && shop) { asleep = false; next.port2.postMessage(0); } };
-/** A neighbor's ground: put in place here first and then handed on, so that everything the page is sent after it has been worked out with it. */
+/** Sixteen megabytes: handed over they cost the page nothing, copied a picture or two. */
+const buffersOf = (v: unknown, out = new Set<ArrayBuffer>()): ArrayBuffer[] => { if (ArrayBuffer.isView(v)) out.add(v.buffer as ArrayBuffer); else if (v && typeof v === 'object') for (const q of Object.values(v)) buffersOf(q, out); return [...out]; };
+/** A neighbor's ground: put in place here first, a copy of it, and then handed on, so that everything the page is sent after it has been worked out with it. */
 async function bring({ near, gone }: NearOrder): Promise<void> {
-  try { await ensureLand(); if (gone) { nearLeaves(near); page.postMessage({ near, data: null }); return; } const data = await fetchNeighbor(near); nearArrives(near, landFrom(data)); page.postMessage({ near, data }); } catch (err) { page.postMessage({ near, data: null, error: String(err) }); }
+  try { await ensureLand(); if (gone) { nearLeaves(near); page.postMessage({ near, data: null }); return; } const data = await fetchNeighbor(near); nearArrives(near, landFrom(structuredClone(data))); page.postMessage({ near, data }, buffersOf(data)); } catch (err) { page.postMessage({ near, data: null, error: String(err) }); }
 }
 page.onmessage = (e) => { if ('near' in e.data) { void bring(e.data); return; } if ('bold' in e.data) { paintSoil(e.data.bold); return; } jobs.push({ m: e.data, steps: null }); wake(); };
 

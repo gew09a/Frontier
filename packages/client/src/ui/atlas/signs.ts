@@ -1,5 +1,5 @@
 import { ENEMIES, PEOPLE, meantFor, trueX, type PersonId } from '@frontier/shared';
-import { FRONT_PLAN, HALLS, HAUNTS, PLACES, PLACE_SIZE, FOR_SO_MANY, EXITS, greatId, lifeNow, nodeOf, picketName, placeOf, siegeSpot, theDelves, troubleBoard, troubleSpot, type NodeDef } from '@frontier/shared/frontline';
+import { FRONT_PLAN, NEAR_LANDS, HALLS, HAUNTS, PLACES, PLACE_SIZE, FOR_SO_MANY, EXITS, greatId, lifeNow, nodeOf, picketName, placeOf, siegeSpot, theDelves, troubleBoard, troubleSpot, type NodeDef } from '@frontier/shared/frontline';
 import type { ClientState, FrontView } from '../../contracts.ts';
 import { div } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
@@ -33,7 +33,7 @@ export function placeSigns(ui: Ui, f: FrontView, look: Look): Sign[] {
       tip(card) { const title = div('atlas__cardhead', card), band = div('', card), blurb = div('atlas__cardline is-dim', card), list = div('atlas__cardlist', card); drawNode(ui, d.id, title, band, blurb, list); band.className = `atlas__cardband ${whoseLook(ui.g.state.front, d)}`; } };
   });
 }
-export const exitSigns = (): Sign[] => EXITS.map((e): Sign => { const to = EXIT_TO[e.id]!; return { key: e.id, x: e.x, z: e.z, look: 'is-out', svg: glyph('out', (-e.yaw * 180) / Math.PI), size: 22, from: 0, name: to.zone, rank: 75, must: true, side: to.side, tip: said(to.zone, `${to.road} leads there. The gate is closed for now.`) }; });
+export const exitSigns = (): Sign[] => EXITS.map((e): Sign => { const to = EXIT_TO[e.id]!; return { key: e.id, x: e.x, z: e.z, look: 'is-out', svg: glyph('out', (-e.yaw * 180) / Math.PI), size: 22, from: 0, name: to.zone, rank: 75, must: true, side: to.side, tip: said(to.zone, `${to.road} leads there. ${NEAR_LANDS.some((n) => n.exit === e.id) ? 'The gate is open.' : 'The gate is closed for now.'}`) }; });
 /** Whoever has something for me. From afar one sign to a place, close by everybody's own. */
 export function peopleSigns(state: ClientState, met: ReadonlySet<PersonId>, /** Where the quest I follow leads: there its own sign says enough. */ aim: { x: number; z: number } | null): Sign[] {
   const all = peopleOnMap({ seen: state.seen, met, tales: state.tales, level: state.me?.level ?? 1, classId: state.classId ?? 'warrior' }, 'continent').filter(worthAMark), out: Sign[] = [], best = new Map<string, { mark: 'ready' | 'offer'; who: string[]; d: NodeDef }>();
