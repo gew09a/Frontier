@@ -1,10 +1,15 @@
-packages/client/test/icons-weathered.test.ts(38,76): error TS2591: Cannot find name 'node:fs'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
-packages/client/test/icons-weathered.test.ts(38,112): error TS2591: Cannot find name 'node:path'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
-packages/client/test/icons-weathered.test.ts(38,152): error TS2591: Cannot find name 'node:os'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
-scripts/art/icons.ts(1,55): error TS2591: Cannot find name 'node:fs'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
-scripts/art/icons.ts(2,22): error TS2591: Cannot find name 'node:path'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
-scripts/art/icons.ts(10,51): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
-scripts/art/icons.ts(14,36): error TS7006: Parameter 'f' implicitly has an 'any' type.
-scripts/art/icons.ts(14,78): error TS7006: Parameter 'f' implicitly has an 'any' type.
-scripts/art/icons.ts(17,72): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
-scripts/art/icons.ts(17,87): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 5864ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 696ms
+     ✓ mage against one of its own level: wins, and notices 375ms
+     ✓ ranger against one of its own level: wins, and notices 339ms
+     ✓ the first enemy forgives everything, an elite does not 1443ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  13:03:16
+   Duration  12.41s (tests 48%, transform 44%, import 9%)
+
