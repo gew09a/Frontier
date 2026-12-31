@@ -9,6 +9,7 @@ import type { Step } from '../war/step.ts';
 import { wholeAt } from '../war/theirs.ts';
 import { cutOffAt, groundAt, type Front } from './ask.ts';
 import { netOf } from './net.ts';
+import { reachOf } from './pace.ts';
 import type { OutpostsWar, Places } from './state.ts';
 import { beginOutposts, outpostDeed, outpostsFrom, tendOutposts, type OutpostDeed, type OutpostNews, type OutpostsAround } from './step.ts';
 import { MEN } from './tuning.ts';
@@ -21,6 +22,9 @@ export const placesOf = (plan: FrontPlan, w: War, near?: Partial<Record<NodeId, 
   men: (id) => (w.nodes[id].phase === 'enemy' ? w.budget[id] ?? 0 : w.nodes[id].garrison),
   spare: (id) => (w.nodes[id].phase === 'enemy' ? ((near?.[id] ?? 0) > 0 && w.now - w.nodes[id].aboutAt < WAR.place.holds ? 0 : (w.budget[id] ?? 0) - wholeAt(plan, id) * MEN.keeps.share) : w.nodes[id].garrison - (id === homeOf(plan).id ? MEN.keeps.ours : MEN.keeps.place)),
   move(id, n) { if (w.nodes[id].phase === 'enemy') w.budget[id] = Math.max(0, (w.budget[id] ?? 0) + n); else w.nodes[id].garrison = Math.max(0, w.nodes[id].garrison + n); },
+  reach() { return reachOf(plan, this.side); },
+  // Wherever most are missing; no place ever holds more than it is made for.
+  fresh(land, n) { let best: NodeId | null = null, lack = 0.5; for (const d of plan.nodes) if (landOf(d.id) === land && w.nodes[d.id].phase === 'enemy') { const m = 1 - (w.budget[d.id] ?? 0) / Math.max(1, wholeAt(plan, d.id)); if (m * wholeAt(plan, d.id) > lack) { lack = m * wholeAt(plan, d.id); best = d.id; } } if (best) w.budget[best] = Math.min(wholeAt(plan, best), (w.budget[best] ?? 0) + n); },
 });
 /** How seriously the land takes us: that of the land in which the war is, the loudest of them. */
 const alarmOf = (w: War): number => Object.values(w.lands).reduce((m, l) => (l.mode === 'war' ? Math.max(m, tierOf(l.alert)) : m), 0);

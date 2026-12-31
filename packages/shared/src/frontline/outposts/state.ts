@@ -26,13 +26,15 @@ export interface OutpostsWar {
   posts: Record<OutpostId, OutpostWar>; bands: Band[]; ids: number;
   /** Loads of timber and canvas in each place, whoever has it. */ stock: Record<NodeId, number>;
   /** When they look round again who is needed where, and when the next attack may set out. */ lookAt: number; pressAt: number; /** Which of the two sides has looked last: they take turns. */ turn: Side;
+  /** Of each place of theirs: how much it has left in store, 1 to 0 (pace.ts, `starve`). Left out: all of it. */ food?: Record<NodeId, number>;
+  /** What has been won and lost lately (pace.ts). */ tide?: { won: number; lost: number }; /** How many of us have been on, evened out. */ crowd?: number;
 }
 /** A copy that may be written to. */
 export function copyOutposts(o: OutpostsWar): OutpostsWar {
   const posts: Record<OutpostId, OutpostWar> = {}; for (const id in o.posts) { const p = o.posts[id as OutpostId]!; posts[id as OutpostId] = { ...p, ...(p.fight ? { fight: { ...p.fight } } : {}), ...(p.held ? { held: { ...p.held } } : {}), ...(p.trace ? { trace: { ...p.trace } } : {}), ...(p.ruin ? { ruin: { ...p.ruin } } : {}) }; }
-  return { ...o, posts, stock: { ...o.stock }, bands: o.bands.map((b) => ({ ...b, via: [...b.via] })) };
+  return { ...o, posts, stock: { ...o.stock }, ...(o.tide ? { tide: { ...o.tide } } : {}), ...(o.food ? { food: { ...o.food } } : {}), bands: o.bands.map((b) => ({ ...b, via: [...b.via] })) };
 }
 /** What the front has to know of the places: whose each is (null: fought over), how many live there, how many of them can be spared, and somebody who comes or goes. */
-export interface Places { side(id: NodeId): Side | null; men(id: NodeId): number; spare(id: NodeId): number; move(id: NodeId, n: number): void }
+export interface Places { side(id: NodeId): Side | null; men(id: NodeId): number; spare(id: NodeId): number; move(id: NodeId, n: number): void; /** Places in whose ground our men can stay (pace.ts, `reachOf`); left out: everywhere. */ reach?(): ReadonlySet<NodeId>; /** So many men come to their places in a zone from further inland. */ fresh?(land: string, n: number): void }
 export const sideOf = (net: Net, o: OutpostsWar, p: Pick<Places, 'side'>, site: number): Side | null => { const s = net.sites[site]!; return s.post ? (o.posts[s.post.id]?.by ?? null) : p.side(s.id as NodeId); };
 export const warAt = (net: Net, o: OutpostsWar, site: number): OutpostWar | null => { const p = net.sites[site]!.post; return p ? o.posts[p.id] ?? null : null; };

@@ -65,3 +65,37 @@ export const TAKE = {
 export const STARVES = 100 * S;
 /** The first morning: nobody of theirs sits nearer to the portal than this, and they never come so far later on. */
 export const BEGIN = { quiet: 430, /** So many of a hundred of their first outposts are empty, besides those that are only open ground or the edge of a wood: gaps to slip through. */ gaps: 25, /** No fire so near to where the first evening is played. */ hush: 200 } as const;
+
+/**
+ * How long all of it takes: the one block to turn (the owner, 30 December: "I'd hope the first main zone could take days or weeks on launch"). What `scripts/frontline/front-pace.ts` prints
+ * for it stands in docs/FRONTLINE.md. Nothing here forbids anything or makes anybody tougher: the deeper we stand the more of them there are, the more often they come, and the longer is the
+ * way of our own men.
+ */
+export const PACE = {
+  /** How much a zone weighs, by its id: 1 is the first one. 2: they come twice as often, half as many again at a time, with twice the reserves, and our men tire twice as fast. Give the zones further in 1.5 to 3. */
+  zones: { shore: 1 } as Readonly<Record<string, number>>,
+  /** The answer, by which share of the zone's outposts is ours. Every line has one number for each share. */
+  answer: {
+    share: [0, 0.08, 0.2, 0.4, 0.65, 0.9],
+    /** So many times as many men at each of their posts at the front. */ men: [1, 1.1, 1.3, 1.6, 1.9, 2.2],
+    /** So many times as many come for one of ours. */ come: [1, 1.1, 1.35, 1.7, 2.1, 2.5],
+    /** So many times as often (`PRESS.rest` is once). */ often: [1, 1.2, 1.6, 2.2, 2.8, 3.2],
+    /** How well led and armed they are at least, whole numbers: 0 levies, 1 soldiers, 2 veterans, 3 the army. */ tier: [0, 0, 1, 1.6, 2.2, 3],
+    /** Men who come from further inland, in an hour, to the places that have too few. */ fresh: [0, 3, 8, 16, 26, 34],
+    /** How much of the crowd they notice (`crowd`). */ crowd: [0.15, 0.4, 0.7, 1, 1.2, 1.3],
+  },
+  /** With more of us on more of them come: once more as often and one more attack at once for every `per` of us, and `fresh` men more in an hour for each. A quiet server is left as it is. `ours`: one more party of our men on the road for so many. */
+  crowd: { per: 12, fresh: 3, ours: 8 },
+  /** In the ground of a town that is still theirs they come so many times as many, and so much sooner than elsewhere: whoever wants to keep that ground needs the town. */
+  walls: { come: 1.3, pull: 4 },
+  /**
+   * A town of theirs lives on what comes in past the outposts round it. While `ring` of those in its ground are ours nothing does, and what it has in store lasts so many days, by kind of place
+   * (times the weight of the zone); with the ring open again it is full after `fills` days. With full stores `full` times as many men stand in it as with none: one can storm it at any time, but
+   * whoever has starved it first has it much easier. So a town is won by holding the ground round it, day and night.
+   */
+  siege: { ring: 0.55, days: { post: 0.12, works: 1, village: 1.2, warcamp: 2, town: 3 }, fills: 0.6, full: 1.9 },
+  /** One of our men at an outpost goes home after so long, and sooner the further the nearest place of ours is: after half as long at `far` metres. Somebody has to walk there in his stead. */
+  tires: { after: 18 * HOUR, far: 1400 },
+  /** What they take where none of us is: never more than `share` of what we have won in a day (forgotten by half in `day`, losses in `night`), but `least` at any rate. With nobody on at all they come only once in so many times the pause. */
+  night: { share: 1, least: 3, day: 16 * HOUR, night: 9 * HOUR, asleep: 3 },
+} as const;
