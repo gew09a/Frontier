@@ -52,7 +52,7 @@ export function* rows(s: Desk, core: Core, lobes: readonly Lobe[], lanes: readon
   const n = s.node, mid = lobes.at(-1)!, full = core.R * core.rows, lots: Lot[] = [], next = lobes.map(() => 0), floor = new Floor(n, Math.ceil(core.R + 45)), stood = new Stood(s.boxes);
   for (const l of lanes) floor.line(l.points, l.half + (l.road ? 1.1 : 0.2)); floor.line(ring.line, BEHIND, true);
   // The roads as far as anybody builds, not only as far as they are lanes of its core.
-  for (const w of FRONT_PLAN.ways) if (w.a === n.id || w.b === n.id) { const l = w.points.map(([x, z]) => ({ x, z })).filter((p) => far(p, n) > core.R && far(p, n) < core.R + 45); if (l.length > 1) floor.line(l, 3.8); } yield;
+  for (const w of FRONT_PLAN.ways) if (w.a === n.id || w.b === n.id) { const l = w.points.map(([x, z]) => ({ x, z })).filter((p) => far(p, n) > core.R && far(p, n) < core.R + 45); if (l.length > 1) floor.line(l, 3.2); } yield;
   const fits = (b: Box, gap: number): boolean => {
     if (floor.at(b.x, b.z) < Math.min(b.hx, b.hz) || (far(b, n) > full && far(b, mid) > mid.r - 4) || !inside(ring.line, b.x, b.z)) return false;
     for (const [r, a] of RIM) { const p = by(b, r * b.hx, a * b.hz); if (floor.at(p.x, p.z) < 0) return false; }

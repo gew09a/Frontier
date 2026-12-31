@@ -26,12 +26,13 @@ const toWay = (x: number, z: number): number => {
 };
 /** Where it is in this stretch of time: level, quiet, and a walk from the next way. Tried out beside the ways of its country until one is right, so a dozen lands cost no more than one; and beside what people gather there, for a country may lie where hardly a way goes. */
 /** Whoever has just come through is out for goats with a crate lid on his arm: none of them within so many metres of the portal. */
-const FAR_FROM_HOME_M = 480;
+const FAR_FROM_HOME_M = 480,
+  /** Nor behind the last hill, where no place is and nobody ever goes. */ WITHIN_M = 1250;
 function lairFor(id: string, country: string, span: number): Lair | null {
   const rng = mulberry32(hashString(`${id} ${span}`)), beside = besides(country);
   for (let k = 0; k < 240 && beside.length > 0; k++) {
     const [px, pz] = beside[Math.floor(rng() * beside.length)]!, a = rng() * 6.28, d = 70 + rng() * 150, x = Math.round(px + Math.sin(a) * d), z = Math.round(pz + Math.cos(a) * d), here = regionAt(x, z);
-    if (here !== country || toWay(x, z) < 60 || Math.hypot(x - FRONT_PLAN.portal.x, z - FRONT_PLAN.portal.z) < FAR_FROM_HOME_M || !THE_GROUND.free(x, z, false)) continue;
+    if (here !== country || toWay(x, z) < 60 || Math.hypot(x - FRONT_PLAN.portal.x, z - FRONT_PLAN.portal.z) < FAR_FROM_HOME_M || !FRONT_PLAN.nodes.some((n) => Math.hypot(n.x - x, n.z - z) < WITHIN_M) || !THE_GROUND.free(x, z, false)) continue;
     return { x, z, level: Math.min(TOP_STRENGTH, wildStrength(x, z, here) + 1) };
   }
   return null;

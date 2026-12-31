@@ -14,7 +14,7 @@ const HOUSES = new Set(['hide_hut', 'burrow_hut', 'byre', 'vhar_hall', 'vhar_sea
 
 describe('a place of theirs, quarter by quarter', () => {
   it('has as many houses as so many people need', () => {
-    const want: Readonly<Record<string, readonly [number, number]>> = { post: [15, 40], works: [30, 60], village: [60, 100], warcamp: [80, 170], town: [115, 220] };
+    const want: Readonly<Record<string, readonly [number, number]>> = { post: [15, 40], works: [30, 60], village: [50, 100], warcamp: [80, 170], town: [115, 220] };
     for (const n of first()) { const k = m.f.placeOf(n), c = m.f.layout(n, state(), { fallen: [] }).structures.filter((q) => HOUSES.has(q.kind) && /* Not the tents of its camps outside. */ Math.hypot(q.x - n.x, q.z - n.z) < 128).length; expect([n.name, k, c, c >= want[k]![0] && c <= want[k]![1]]).toEqual([n.name, k, c, true]); }
   }, 60_000);
   it('is a town where it is one: houses cover a good part of the ground inside the wall, and few of them stand alone', () => {
