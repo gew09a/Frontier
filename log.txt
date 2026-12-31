@@ -1,25 +1,72 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontCache.test.ts (2 tests | 1 failed) 11053ms
-   ❯ an ancient cache (2)
-     × has a way up in every land that has one, stone by stone, and no stone can be left out 3408ms
-     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 1323ms
+ ❯ packages/client/test/front-ears.test.ts (13 tests | 1 failed) 24588ms
+   ❯ the war by ear (13)
+     ✓ renders every sound clean: finite, centred, at its level, without a click in front or behind 17141ms
+     ✓ has everything made that it will need, and is silent while nothing happens 20ms
+     ✓ is nearly silent far away, and never louder than it is 16ms
+     ✓ rings when a village has noticed us, in haste and then not any more 32ms
+     ✓ brings a banner up, drums before every wave from where it will come, and horns when the place is ours 73ms
+     ✓ lets one hear a wagon before one sees it, going by, and gone 852ms
+     ✓ answers a horn from the garrison that has heard it, and later than it was blown 5ms
+     ✓ drums where a war gate stands, a blow for each drum that is left, louder and lower the longer nobody comes, and says when it is down 84ms
+     ✓ is heard from the next hill, now and then, and not beyond that 70ms
+     ✓ works where wagons are loaded and walls go up, with rests, and nowhere else 22ms
+     × knows by ear whose place it is and what has become of it 49ms
+     ✓ swings a hammer at what is there: wood, stone, iron, or a bell 4ms
+     ✓ hears nothing of it all under the ground 16ms
+ ❯ packages/client/test/atlas.test.ts (17 tests | 1 failed) 854ms
+   ✓ looking at the map (4)
+     ✓ leaves what lies under the pointer where it is 2ms
+     ✓ stays within the sheet and within reason 1ms
+     ✓ fills the window with the continent, whatever its shape 0ms
+     ✓ shows more the closer one comes, and one map or the other 1ms
+   ✓ names on the map (3)
+     ✓ never lie on one another 2ms
+     ✓ give way by rank, but for those that have to be there 0ms
+     ✓ keep off a road beside them, and are left out where it runs all through them 1ms
+   ❯ the painted sheets (5)
+     × show the land as it is 7ms
+     ✓ are small enough to be fetched when somebody opens the map 1ms
+     ✓ know thirty zones, each with a line of plain words 2ms
+     ✓ say of every road out where it leads 1ms
+     ✓ have the zone where the continent has it: every place of ours lies in it 1ms
+   ✓ whose ground it is (4)
+     ✓ gives every point of the zone to a place, and the owned ones to their own 240ms
+     ✓ knows on which side of the front ours are 179ms
+     ✓ has the ground before their line on the right side on the first day, when all but the portal is theirs 1ms
+     ✓ keeps the ends of a line where they are when it is smoothed 0ms
+   ✓ the ground under the round map (1)
+     ✓ has water blue, woods darker than fields, and roads on it 412ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/frontCache.test.ts > an ancient cache > has a way up in every land that has one, stone by stone, and no stone can be left out
-AssertionError: w_cache_teeth front_drum 328.0,-384.0 r0.8 top 0.5 | front_drum 327.8,-388.0 r1.7 top 2.3 | front_drum 322.1,-391.1 r3.0 top 3.9 | front_drum 314.6,-386.5 r3.8 top 5.0 | front_drum 315.0,-375.0 r5.4 top 7.2: expected -Infinity to be close to 12.94796085357666, received difference is Infinity, but expected 0.5
- ❯ packages/server/test/frontCache.test.ts:26:183
+ FAIL  packages/client/test/atlas.test.ts > the painted sheets > show the land as it is
+AssertionError: expected '39516b30' to be 'eb16380f' // Object.is equality
 
+Expected: "eb16380f"
+Received: "39516b30"
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 1 passed (2)
-   Start at  13:39:05
-   Duration  11.22s (tests 99%, transform 1%)
+ ❯ packages/client/test/atlas.test.ts:59:106
 
 
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontCache.test.ts,title=packages/server/test/frontCache.test.ts > an ancient cache > has a way up in every land that has one%2C stone by stone%2C and no stone can be left out,line=26,column=183::AssertionError: w_cache_teeth front_drum 328.0,-384.0 r0.8 top 0.5 | front_drum 327.8,-388.0 r1.7 top 2.3 | front_drum 322.1,-391.1 r3.0 top 3.9 | front_drum 314.6,-386.5 r3.8 top 5.0 | front_drum 315.0,-375.0 r5.4 top 7.2: expected -Infinity to be close to 12.94796085357666, received difference is Infinity, but expected 0.5%0A ❯ packages/server/test/frontCache.test.ts:26:183%0A%0A
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/client/test/front-ears.test.ts > the war by ear > knows by ear whose place it is and what has become of it
+AssertionError: expected 45 to be less than 40
+ ❯ packages/client/test/front-ears.test.ts:145:149
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 28 passed (30)
+   Start at  13:38:59
+   Duration  26.89s (tests 95%, import 4%, transform 1%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/atlas.test.ts,title=packages/client/test/atlas.test.ts > the painted sheets > show the land as it is,line=59,column=106::AssertionError: expected '39516b30' to be 'eb16380f' // Object.is equality%0A%0AExpected: "eb16380f"%0AReceived: "39516b30"%0A%0A ❯ packages/client/test/atlas.test.ts:59:106%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/front-ears.test.ts,title=packages/client/test/front-ears.test.ts > the war by ear > knows by ear whose place it is and what has become of it,line=145,column=149::AssertionError: expected 45 to be less than 40%0A ❯ packages/client/test/front-ears.test.ts:145:149%0A%0A
