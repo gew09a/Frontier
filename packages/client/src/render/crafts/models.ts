@@ -172,3 +172,5 @@ export function treeProp(m: MaterialDef, taken: boolean): Prop {
 }
 /** So many of each, so that two beside each other are not twins. */
 export const VARIANTS = 3;
+/** Larger than life, as everything one is meant to find: a vein has to be seen from the road. */
+export const LARGE: Readonly<Record<string, number>> = { metal: 1.32, timber: 1.12, fibre: 1.22, herb: 1.2 };

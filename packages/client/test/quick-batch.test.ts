@@ -14,7 +14,7 @@ const card = (() => {
   const gl = { TEXTURE_2D: 1, RGBA: 2, FLOAT: 3, NONE: 0, RED_INTEGER: 5, UNSIGNED_INT: 6, TEXTURE0: 100, texSubImage2D: (_t: number, _l: number, _x: number, y: number, w: number, h: number, f: number, k: number, data: Uint32Array, from: number) => { expect([f, k]).toEqual([5, 6]); has.get(bound!)!.copy!.set(data.subarray(from, from + w * h), y * w); rows += h; } };
   return {
     properties: { get: (t: THREE.DataTexture) => { let p = has.get(t); if (!p) has.set(t, p = {}); return p; } }, getContext: () => gl,
-    state: { bindTexture: (_k: number, tex: object) => { bound = [...has].find(([, p]) => p.__webglTexture === tex)![0]; }, pixelStorei() {} },
+    state: { activeTexture() {}, bindTexture: (_k: number, tex: object) => { bound = [...has].find(([, p]) => p.__webglTexture === tex)![0]; }, pixelStorei() {} },
     /** What three.js does when it comes to a texture it does not know yet. */
     draw(t: THREE.DataTexture) { const p = this.properties.get(t); if (!p.__webglTexture) { expect(t.version).toBeGreaterThan(0); p.__webglTexture = {}; p.copy = new Uint32Array(t.image.data as unknown as Uint32Array); rows += t.image.height; } return p.copy!; },
     get rows() { return rows; }, forget() { has.clear(); },
@@ -54,7 +54,7 @@ describe('a batch that knows where its things are', () => {
     // three.js sets the matrices and the list for every batch, but the material only for the first one that wears it.
     const slots = new Map<number, unknown>(), known = new Map<object, { __webglTexture?: object }>(), of = (t: object): { __webglTexture?: object } => { let p = known.get(t); if (!p) known.set(t, p = {}); return p; }; let active = 100, straight = 0;
     const bind = (t: unknown, slot = active): void => { if (slots.get(slot) !== t) { active = slot; slots.set(slot, t); } }, gl = { TEXTURE_2D: 1, RGBA: 2, FLOAT: 3, NONE: 0, RED_INTEGER: 5, UNSIGNED_INT: 6, TEXTURE0: 100, texSubImage2D() { straight++; } };
-    const renderer = { properties: { get: of }, getContext: () => gl, state: { bindTexture: (_k: number, t: object, slot?: number) => bind(t, slot), pixelStorei() {} } }, paint = {}, other = {};
+    const renderer = { properties: { get: of }, getContext: () => gl, state: { activeTexture() {}, bindTexture: (_k: number, t: object, slot?: number) => bind(t, slot), pixelStorei() {} } }, paint = {}, other = {};
     const draw = (m: THREE.BatchedMesh, first: boolean): void => {
       m.intersectsFrustum(see(eye, planes.eye)); (m as unknown as Hooks).onBeforeRender(renderer, null, eye, m.geometry, m.material, null);
       const q = m as unknown as Seen & { _matricesTexture: THREE.DataTexture }; for (const [i, t] of [q._matricesTexture, q._indirectTexture].entries()) { of(t).__webglTexture ??= {}; bind(of(t).__webglTexture, 100 + i); }

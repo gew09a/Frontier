@@ -12,19 +12,21 @@ declare const __ART__: string | undefined;
 export const ART_LIST: string = typeof __ART__ === 'string' ? __ART__ : '';
 
 const off = (): boolean => typeof location !== 'undefined' && new URLSearchParams(location.search).get('models') === 'old';
-let index: ArtIndex | null = null, asked: Promise<ArtIndex | null> | null = null, book: Book | null = null;
+let none = false, index: ArtIndex | null = null, asked: Promise<ArtIndex | null> | null = null, book: Book | null = null;
 const files = new Map<string, Promise<ArrayBuffer>>(), here = new Map<string, ArrayBuffer>();
 const address = (f: string): string => `${ART_LIST.slice(0, ART_LIST.lastIndexOf('/') + 1)}${f}`;
 
 /** What there is, or null: none, not here yet, or it could not be read. */
 export const art = (): ArtIndex | null => index;
+/** There may be something, and nobody knows yet: the list has not come. */
+export const coming = (): boolean => index === null && !none && ART_LIST !== '' && !off();
 /** Asks once. Never fails: without it everybody looks as before. */
 export function loadArt(): Promise<ArtIndex | null> {
   if (ART_LIST === '' || off()) return Promise.resolve(null);
   return (asked ??= fetch(ART_LIST).then(async (r) => {
     const v = r.ok ? ((await r.json()) as ArtIndex) : null;
     return (index = v?.v === ART_VERSION ? v : null);
-  }).catch(() => null));
+  }).catch(() => null).then((v) => { none = v === null; return v; }));
 }
 
 /** A bundle, unpacked. Kept until nobody wears anything of it (dress.ts). */

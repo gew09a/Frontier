@@ -1,7 +1,7 @@
 import { callOf } from '../logic/schooling.ts';
 import { GAP, finePowerOf } from '@frontier/shared/frontline';
 import { AT_HOME, armorMitigation, CLASSES, CLASS_ROLES, GEAR_SLOTS, STAT_CAP, hashString, isRating, placesOf, swapPlaces, visibleGear, wearProblem, type GearRole, type GearSlot, type StatId } from '@frontier/shared';
-import type { Portrait } from '../../render/portrait.ts';
+import { createPortrait, type Portrait } from '../../render/portrait.ts';
 import { div, h, keepFocusOut, textOf, type Writer } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { amount } from '../logic/format.ts';
@@ -56,16 +56,15 @@ export function createCharacterWindow(ui: Ui, drag: Drag): Part {
   drag.target({ el: doll, takes: (item, from) => from === 'bag' && !!state.classId && wearProblem(item, state.classId, state.me?.level ?? 1) === null, drop: (item) => intents.equip(item.uid) });
 
   let portrait: Portrait | null = null, asked = false, turning: number | null = null, drawnGear: unknown = null;
-  /** Made on first opening. A machine that cannot do it shows the emblem behind the canvas and nothing is missing that matters. */
+  /**
+   * On first opening, and here at once: what draws him comes along with the window. Fetched only then it stood in line behind all that a page has to do after a journey, and for many
+   * seconds there was nobody. A machine that cannot do it shows the emblem behind the canvas and nothing is missing that matters.
+   */
   function stage(): void {
     if (asked) return;
     asked = true;
-    import('../../render/portrait.ts').then(({ createPortrait }) => {
-      portrait = createPortrait(canvas);
-      portrait.resize(canvas.clientWidth, canvas.clientHeight);
-      dirty = true;
-      cols.mid.classList.add('is-live');
-    }).catch((err: unknown) => { console.warn('the character window has no figure', err); });
+    portrait = createPortrait(canvas);
+    cols.mid.classList.add('is-live');
   }
   cols.mid.addEventListener('pointerdown', (e) => { if (e.button === 0 && e.target === canvas) { turning = e.clientX; canvas.setPointerCapture(e.pointerId); } });
   cols.mid.addEventListener('pointermove', (e) => { if (turning !== null) { portrait?.turn((e.clientX - turning) * TURN); turning = e.clientX; } });
