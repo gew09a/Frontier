@@ -86,7 +86,9 @@ export function runSoldiers(f: FrontWar, fallen: (s: Soldier) => void): void {
       s.lookAt = zone.now + LOOK_MS;
       const was = s.foe !== null ? zone.enemies.get(s.foe) : undefined;
       const at = placeOf(f, s);
-      if (!was || !isFoe(f, was) || Math.hypot(was.move.x - at.x, was.move.z - at.z) > at.r + 2 || (isHeld(was) && was.duel!.by !== id)) s.foe = foeFor(f, e, s)?.id ?? null;
+      // Sent home, he leaves the fight: whoever he marched with may stay in one for as long as he likes.
+      if (s.squad !== null && f.squads.get(s.squad)?.home) s.foe = null;
+      else if (!was || !isFoe(f, was) || Math.hypot(was.move.x - at.x, was.move.z - at.z) > at.r + 2 || (isHeld(was) && was.duel!.by !== id)) s.foe = foeFor(f, e, s)?.id ?? null;
       beaten(f, e, s, fallen);
       if (s.foe === null && s.squad === null && s.convoy === null && s.job === undefined && e.state === 'idle') remark(zone, e);
     }
