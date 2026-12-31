@@ -1,10 +1,36 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 93ms
+ ❯ packages/client/test/front-ears.test.ts (13 tests | 1 failed) 14901ms
+   ❯ the war by ear (13)
+     ✓ renders every sound clean: finite, centred, at its level, without a click in front or behind 9893ms
+     ✓ has everything made that it will need, and is silent while nothing happens 12ms
+     ✓ is nearly silent far away, and never louder than it is 11ms
+     ✓ rings when a village has noticed us, in haste and then not any more 20ms
+     ✓ brings a banner up, drums before every wave from where it will come, and horns when the place is ours 67ms
+     ✓ lets one hear a wagon before one sees it, going by, and gone 460ms
+     ✓ answers a horn from the garrison that has heard it, and later than it was blown 3ms
+     ✓ drums where a war gate stands, a blow for each drum that is left, louder and lower the longer nobody comes, and says when it is down 34ms
+     ✓ is heard from the next hill, now and then, and not beyond that 30ms
+     ✓ works where wagons are loaded and walls go up, with rests, and nowhere else 14ms
+     × knows by ear whose place it is and what has become of it 26ms
+     ✓ swings a hammer at what is there: wood, stone, iron, or a bell 3ms
+     ✓ hears nothing of it all under the ground 8ms
 
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  14:41:59
-   Duration  6.29s (transform 80%, import 18%, tests 1%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/client/test/front-ears.test.ts > the war by ear > knows by ear whose place it is and what has become of it
+AssertionError: expected 50 to be less than 40
+ ❯ packages/client/test/front-ears.test.ts:145:149
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  14:41:51
+   Duration  15.06s (tests 99%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/front-ears.test.ts,title=packages/client/test/front-ears.test.ts > the war by ear > knows by ear whose place it is and what has become of it,line=145,column=149::AssertionError: expected 50 to be less than 40%0A ❯ packages/client/test/front-ears.test.ts:145:149%0A%0A
