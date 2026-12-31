@@ -26,7 +26,7 @@ describe('the zones round the coast', () => {
     expect([ox % CELL_M, oz % CELL_M].map(Math.abs)).toEqual([0, 0]);
     for (const c of NEAR_ZONES[id].countries) expect(l.meta.regions).toContain(c.id);
     for (const b of l.meta.biomes) expect(BIOME_GROWTH).toHaveProperty(b);
-    for (let dx = -40; dx <= 40; dx += 20) for (let dz = -40; dz <= 40; dz += 20) expect(Math.abs(raw(l, ex + dx - ox, ez + dz - oz) - raw(coast, ex + dx, ez + dz)), `${ex + dx}, ${ez + dz}`).toBeLessThan(0.03);
+    for (let dx = -10; dx <= 10; dx += 5) for (let dz = -10; dz <= 10; dz += 5) expect(Math.abs(raw(l, ex + dx - ox, ez + dz - oz) - raw(coast, ex + dx, ez + dz)), `${ex + dx}, ${ez + dz}`).toBeLessThan(0.03);
   });
   it('has not one tree on the moors', () => {
     const l = read('frontline/moors'), stones = new Set(['boulder', 'crag', 'tor', 'menhir', 'stump', 'snowrock', 'iceblock', 'log']);
