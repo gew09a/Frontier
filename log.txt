@@ -1,13 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontSpots.test.ts (6 tests) 8202ms
-   ✓ what has a spot of its own on this land (6)
-     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 383ms
-     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 572ms
+ ✓ packages/client/test/route.test.ts (14 tests) 22308ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1431ms
+   ✓ the Aldermark (8)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 596ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 18383ms
+     ✓ leads out of every town by each of its gates, and never round by another one 489ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 863ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  21:50:05
-   Duration  14.61s (tests 57%, transform 36%, import 7%)
+      Tests  14 passed (14)
+   Start at  21:50:02
+   Duration  26.78s (tests 84%, transform 14%, import 3%)
 
