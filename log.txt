@@ -1,18 +1,50 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontHalls.test.ts (19 tests) 11600ms
-   ✓ what they are inside (6)
-     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 2954ms
-   ✓ a shrine (1)
-     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 854ms
-   ✓ one of them in the land (6)
-     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 471ms
-     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 420ms
-     ✓ and whoever stands in the camp then sees them get up and go, one after the other 607ms
+ ❯ packages/server/test/frontLine.test.ts (9 tests | 1 failed) 1243ms
+   ✓ whose ground a spot is (2)
+     ✓ gives every place its own ground, and all of a road to the two at its ends, where the land can be shut 29ms
+     ✓ meets where the land can be shut 0ms
+   ❯ the line (5)
+     ✓ runs behind the places next to the portal on the first morning, and beside its own ground only where that meets one no road leads to; nobody there is cut off 3ms
+     × is dug anew before the next places when one is taken, over an hour, and lies in ruins where nobody needs it any more 5ms
+     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 830ms
+     ✓ stays open for a camp of ours beyond it, as long as that stands and a while longer 13ms
+     ✓ is known to whoever else wants to put something there 1ms
+   ✓ the works (2)
+     ✓ has room for a party's fight in each, on ground one can stand on and in nobody's wall 182ms
+     ✓ is shut as long as it is whole: nobody walks through between the rocks 178ms
 
- Test Files  1 passed (1)
-      Tests  19 passed (19)
-   Start at  14:29:10
-   Duration  11.77s (tests 99%, transform 1%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/frontLine.test.ts > the line > is dug anew before the next places when one is taken, over an hour, and lies in ruins where nobody needs it any more
+AssertionError: expected { held: 'shore.5', step: 4, …(1) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "held": "shore.5",
+  "look": "ruin",
+  "step": 4,
+}
+
+ ❯ packages/server/test/frontLine.test.ts:33:76
+     31|     const s = first(), taken = some(s), held = s.fronts[taken.border]!…
+     32|     // Whoever goes round and has the far one first puts up something …
+     33|     expect(viewAt(tendLine(plan, ours(held), s, 1000, none), taken, 10…
+       |                                                                            ^
+     34|     expect(t.fronts[taken.border]).toBeUndefined(); expect(viewAt(t, t…
+     35|     const fresh = Object.entries(t.fronts).find(([id]) => !s.fronts[id…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  14:29:19
+   Duration  6.38s (transform 60%, import 20%, tests 20%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontLine.test.ts,title=packages/server/test/frontLine.test.ts > the line > is dug anew before the next places when one is taken%2C over an hour%2C and lies in ruins where nobody needs it any more,line=33,column=76::AssertionError: expected { held: 'shore.5', step: 4, …(1) } to be null%0A%0A- Expected:%0Anull%0A%0A+ Received:%0A{%0A  "held": "shore.5",%0A  "look": "ruin",%0A  "step": 4,%0A}%0A%0A ❯ packages/server/test/frontLine.test.ts:33:76%0A%0A
