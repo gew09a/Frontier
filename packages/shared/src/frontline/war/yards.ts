@@ -6,6 +6,7 @@ import { FOOTHOLDS } from '../line/whose.ts';
 import { linkBetween, pointOn } from '../paths.ts';
 import { FRONT_PLAN } from '../plan.ts';
 import { standing } from '../install.ts';
+import { KEPT_FREE } from '../taken.ts';
 import { nodeOf } from '../theatre.ts';
 import { WAR } from '../tuning.ts';
 import type { FrontPlan, NodeId, PicketDef } from '../types.ts';
@@ -35,6 +36,9 @@ export const picketYard = (p: PicketDef, by: WirePicket['by']): WarYard => ({ id
 
 // Nothing grows on such a spot, whoever holds it.
 standing('front pickets', () => ({ structures: [], clears: FRONT_PLAN.pickets.map((p) => ({ x: p.x, z: p.z, r: 15 })) }));
+
+// No outpost where a siege camp of ours would come: at both ends of every road.
+KEPT_FREE.push((plan) => plan.ways.flatMap((w) => [siegeSpot(plan, w.a, w.b), siegeSpot(plan, w.b, w.a)].flatMap((q) => (q ? [{ x: q.x, z: q.z, r: 52 }] : []))));
 
 // ── Our siege camp, down the road from the place it is meant for ────────────────
 /** Beside the road from `from`, on the more level side of it, looking at the place. */

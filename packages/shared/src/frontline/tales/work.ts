@@ -18,7 +18,8 @@ import { FRONT_HOME } from '../plan.ts';
 import { numberOf, type FrontPlan, type Good, type NodeDef, type NodeId } from '../types.ts';
 import type { LandBook } from './book.ts';
 import { STRAYS, countryIn } from './chain.ts';
-import { NOTICES } from './common/notices.ts';
+import { NOTICES, RING_NOTICES } from './common/notices.ts';
+import { FRONT_ON } from '../outposts/switch.ts';
 import { oneOf } from './common/names.ts';
 import { OUTLAWS } from './outlaws.ts';
 import { inTheOpen, type PersonRow } from './people.ts';
@@ -92,13 +93,13 @@ export function workOf(book: LandBook, plan: FrontPlan, d: NodeDef, pen: Pen): T
   const on = d.id, no = numberOf(on), giver = boardId(book, on), out: TaleDef[] = [], the = (n: { readonly name: string }): string => n.name.replace(/^The /, 'the '), nodeAt = (id: NodeId): NodeDef => plan.nodes.find((n) => n.id === id)!;
   // Whoever has only just arrived has one golden mark before him, and not two.
   const hang = (work: Work, at: NodeDef, tail: string, q: Pick<Draft, 'open' | 'goals'> & Partial<Draft>, o: Readonly<Record<string, string>> = {}): void => {
-    const id = `${work}_${no}${tail}`, needs = PEACEFUL.has(work) ? book.first : book.ready ?? book.first, w = oneOf(NOTICES[work], `${book.land} ${id}`), say = (s: string): string => fill(s, { place: the(at), here: the(d), ...o }), mine = frontMaterial((['timber', 'metal', 'fibre', 'hide'] as const)[hashString(id) % 4]!, stepFor(levelOf(plan, at.id, 0)), countryIn(book, plan, on));
+    const id = `${work}_${no}${tail}`, needs = PEACEFUL.has(work) ? book.first : book.ready ?? book.first, w = oneOf(FRONT_ON && work === 'picket' ? RING_NOTICES : NOTICES[work], `${book.land} ${id}`), say = (s: string): string => fill(s, { place: the(at), here: the(d), ...o }), mine = frontMaterial((['timber', 'metal', 'fibre', 'hide'] as const)[hashString(id) % 4]!, stepFor(levelOf(plan, at.id, 0)), countryIn(book, plan, on));
     out.push(pen.quest(at.id, id, { name: say(w.name), text: say(w.text), wait: say(w.wait), done: say(w.done), giver, deeds: 40 + 12 * at.ring, goods: { [mine.id]: 3, potion: 1 }, repeat: REPEAT_MIN, ...(needs ? { after: [needs] } : {}), board: { work, on }, ...q }));
   };
   for (const l of linksOf(plan, on)) {
     const b = nodeAt(l.to), tail = `_${numberOf(b.id)}`; if (b.ring === 0) continue;
     hang('thin', b, tail, { open: THEIRS, keep: THEIRS, group: FEW, goals: [{ t: 'kill', enemies: THEM, count: 8, label: `Vhar around ${the(b)}`, area: place(b.id, '_camp0') }] });
-    hang('picket', b, tail, { open: THEIRS, keep: THEIRS, group: FEW, deeds: 60 + 20 * b.ring, goals: [{ ...war('picket', b.id, `Clear a Vhar checkpoint on a road to ${the(b)}`), fresh: true } as Draft['goals'][number]] });
+    hang('picket', b, tail, { open: THEIRS, keep: THEIRS, group: FEW, deeds: 60 + 20 * b.ring, goals: [{ ...war('picket', b.id, FRONT_ON ? `Clear a Vhar outpost near ${the(b)}` : `Clear a Vhar checkpoint on a road to ${the(b)}`), fresh: true } as Draft['goals'][number]] });
     if (!inTheOpen(plan, b.id)) hang('breach', b, tail, { open: THEIRS, keep: THEIRS, group: groupOf('line'), deeds: 90 + 20 * b.ring, goals: [{ ...war('breach', b.id, `Break the Vhar line at ${the(b)}`), fresh: true } as Draft['goals'][number]] });
     if (campNeeds(plan, b.id) > 0) hang('bring', b, tail, { open: THEIRS, keep: THEIRS, deeds: 40 + 15 * b.ring, goals: [{ ...war('bring', b.id, `Bring materials to our siege camp at ${the(b)}`), fresh: true } as Draft['goals'][number]] });
     hang('fire', b, tail, { open: THEIRS, keep: THEIRS, group: groupOf(placeOf(b)), deeds: 60 + 20 * b.ring, goals: [{ ...war('camp', b.id, `Destroy a camp around ${the(b)}`), fresh: true } as Draft['goals'][number]] });

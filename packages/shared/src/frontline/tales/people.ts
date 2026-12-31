@@ -1,3 +1,7 @@
+import { FRONT_ON } from '../outposts/switch.ts';
+import { BEGIN } from '../outposts/tuning.ts';
+import { placeOnWay } from '../outposts/wire.ts';
+import { KEPT_FREE } from '../taken.ts';
 import { linkBetween, linksOf, pointsFrom } from '../paths.ts';
 import { LAID_BRIDGES } from '../laid.ts';
 import { FRONT_PLAN } from '../plan.ts';
@@ -40,14 +44,17 @@ const CORNERS: Readonly<Record<Corner, (d: NodeDef) => Spot>> = { banner: (d) =>
 const ASIDE_M = 5;
 /** The road by which we come to it as long as nothing else is ours. */
 const roadBack = (id: NodeId): { to: NodeId; pts: readonly (readonly [number, number])[] } => { const back = [...linksOf(FRONT_PLAN, id)].sort((a, b) => depthOf(FRONT_PLAN, a.to) - depthOf(FRONT_PLAN, b.to) || a.length - b.length)[0]!; return { to: back.to, pts: pointsFrom(FRONT_PLAN, linkBetween(FRONT_PLAN, id, back.to)!.way, id) }; };
+KEPT_FREE.push((plan) => (plan === FRONT_PLAN ? plan.nodes.filter((n) => n.ring > 0).flatMap((n) => [lookout(n.id), gotUp(n.id)]).map((q) => ({ x: q.x, z: q.z, r: 44 })) : []));
 /** Next to the portal nothing is dug: those places stand in the open (line/whose.ts, `outside`). Everywhere else their line runs across the road. */
-export const inTheOpen = (plan: FrontPlan, id: NodeId): boolean => plan.nodes.some((n) => n.ring === 0 && linksOf(plan, n.id).some((l) => l.to === id));
+export const inTheOpen = (plan: FrontPlan, id: NodeId): boolean => FRONT_ON || plan.nodes.some((n) => n.ring === 0 && linksOf(plan, n.id).some((l) => l.to === id));
 /** Beside that road, on our side of whatever of theirs comes first on it: their line, which runs through the narrow between the two places or about halfway, or in the open the first picket. So whoever is sent to him gets there alone. */
 const BEFORE_LINE_M = 82, BEFORE_PICKET_M = 120;
 const outs = new Map<NodeId, Spot>();
 export function lookout(id: NodeId): Spot {
   const had = outs.get(id); if (had) return had; const d = nodeDef(id);
   const { to, pts } = roadBack(id), gap = FRONT_PLAN.lands.flatMap((l) => l.narrows ?? []).find((q) => q.way && q.way.includes(id) && q.way.includes(to)), seg = pts.map((q, i) => (i ? hypot(q[0] - pts[i - 1]![0], q[1] - pts[i - 1]![1]) : 0)), all = seg.reduce((a, b) => a + b, 0);
+  // Where the front moves: on our side of their ring, not far outside the last place of ours, or as far from the portal as nobody of theirs ever comes.
+  if (FRONT_ON) { const home = nodeDef(to), left = all - Math.min(all * 0.5, home.ring === 0 ? BEGIN.quiet - 110 : roomOf(home) + 42), q = placeOnWay(pts, left), spot = { x: q.x - cos(q.yaw) * ASIDE_M, z: q.z + sin(q.yaw) * ASIDE_M, yaw: q.yaw }; outs.set(id, spot); return spot; }
   let at = all / 2; if (inTheOpen(FRONT_PLAN, id)) at = Math.min(all - 80, ...picketsRound(FRONT_PLAN, id).filter((p) => { const w = FRONT_PLAN.ways[wayOf(FRONT_PLAN, p.id)]!; return (w.a === id && w.b === to) || (w.b === id && w.a === to); }).map((p) => alongFrom(FRONT_PLAN, p.id, id)).map((m) => Math.max(m, roomOf(d) + 40))) + BEFORE_PICKET_M - BEFORE_LINE_M; else if (gap) { const x = (gap.a.x + gap.b.x) / 2, z = (gap.a.z + gap.b.z) / 2; let gone = 0, least = Infinity; pts.forEach((q, i) => { gone += seg[i]!; const d = hypot(q[0] - x, q[1] - z); if (d < least) { least = d; at = gone; } }); }
   let left = Math.min(at + BEFORE_LINE_M, all - 40), i = 1; while (i < pts.length - 1 && left > seg[i]!) left -= seg[i++]!;
   const [ax, az] = pts[i - 1]!, [bx, bz] = pts[i]!, n = seg[i] || 1, dx = (bx - ax) / n, dz = (bz - az) / n, x = ax + dx * left, z = az + dz * left, spot = { x: x - dz * ASIDE_M, z: z + dx * ASIDE_M, yaw: atan2(dx, dz) };

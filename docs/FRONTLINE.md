@@ -279,6 +279,7 @@ Rules, held by `server/test/frontLearning.test.ts`: every ability of a class is 
 | `/war before larder.0`, then `/node goto larder.0` | Everything nearer to the portal than that node is ours, with walls and workshops: so one gets to the second land |
 | `/node camps`, `/node quarter 2`, `/node captain` | Its outer camps fall; so do so many of its quarters, with their officers; its captain falls |
 | `/node siege 3` | Our siege camp before it: 0 marked out, 1 all goods there, 2 it stands, 3 with its rams |
+| `/post goto`, `/post ours`, `/post attack 6`, `/post wagon` | With FRONT=1: before the nearest outpost of theirs; it is ours; they come for it; beside a wagon ("The front") |
 | `/picket goto`, `/picket ours`, `/picket attack` | Before the nearest picket; it is `ours`, `them` or `none`; they come for it |
 | `/node phase front 1` | A node is at once `enemy`, `contested`, `staging`, `front` or `pacified` |
 | `/node wake 2 red_meadow` | How awake a place of theirs is, 0 to 3 |
@@ -362,7 +363,7 @@ The first zone of a continent that is drawn as a whole (docs/CONTINENT.md; `scri
 
 ## The front: camps that move
 
-`shared/src/frontline/outposts/`. **So far the rules only, with their tests; the world still runs on the line of the next chapter, which this will replace.** What the owner wants (30 December): a loose belt of camps and barricades that grow into something firmer with time, never two walls that face each other; what has been taken has to be held until allies get there and it is joined to our ground; and when the front moves on the old camps are taken apart for the new ones.
+`shared/src/frontline/outposts/`. Behind the switch `FRONT=1` (`switch.ts`); with it on it takes the place of the line of the next chapter and of the checkpoints. What the owner wants (31 December): a visible ring of theirs all the way round us, men within sight of each other; where we push, more of them show up and close the line again; the longer it gets the more it is strong points on the ground that matters, with patrols and watchpoints between them. What has been taken has to be held until allies get there.
 
 | | where |
 |---|---|
@@ -370,7 +371,8 @@ The first zone of a continent that is drawn as a whole (docs/CONTINENT.md; `scri
 | What a spot is worth, read off the land alone: crossing, bridge, pass, bend, rise, rim, edge of a wood, open ground; and where the outposts lie, the best first, 210 to 285 m apart, on nobody's ground (`taken.ts`) | `worth.ts`, `sites.ts` |
 | The net: whose ground every square is on foot, who is whose neighbour, the way from one to the next | `net.ts` |
 | What it blocks: the road, bridge or pass beside it, a few metres wide; nothing where there is only a hill | `barricade.ts` |
-| What follows from who has what: who is at the front, who is cut off (`fed`), who is behind their line (`deep`), how far one builds and with how many | `front.ts` |
+| What follows from who has what: who is at the front (also over a cliff: `besides` in `net.ts`), who is cut off (`fed`), who is behind their line (`deep`; a place of ours never is), how far one builds and with how many | `front.ts` |
+| Their ring: up to `RING.short` nodes all of them are held alike; longer, the best ones are strong points and the others lie between them. Where we have broken in they dig in on better ground right behind it, if there is any. Patrols (`round`) walk along it from node to node and turn round | `ring.ts`, `patrol` in `men.ts` |
 | Growing, and being taken apart | `grow.ts` |
 | Who is sent where, and the wagons | `men.ts` |
 | Taken, and only held | `held.ts` |
@@ -384,7 +386,12 @@ The first zone of a continent that is drawn as a whole (docs/CONTINENT.md; `scri
 - **Held:** no guards, nothing grows. Two men set out from the nearest outpost or place that can lend them; with them there, and the outpost touching our ground, it is ours. If nobody stays it goes back after half a minute. The others send men to take it back, by who is there. Theirs have to do the same with what they storm.
 - **Cut off:** nobody comes, nothing is built, one man after the other runs off.
 - **With nobody on** it goes on, but they come only a third as often, and never take more than about what the last day has brought (`PACE.night`).
-- **Behind the switch `FRONT=1`** (`switch.ts`) for the server; the page hears of it from `/api/config`. Off, everything is as it was: line and checkpoints. On, the outposts take their place (`war.ts` ties them to the war, `yard.ts` and `fort.ts` say what stands there, `wire.ts` and `page.ts` what the page knows; server `outposts/`, page `game/outpostGround.ts`, `ui/frontline/post.ts`). **Begun, not finished:** not saved (a restart begins the front anew), quests still speak of checkpoints, no `/front` commands, nobody has looked at it in a browser.
+- **Behind the switch `FRONT=1`** (`switch.ts`) for the server; the page hears of it from `/api/config`. Off, everything is as it was: line and checkpoints. The outposts take their place (`war.ts` ties them to the war, `yard.ts` and `fort.ts` say what stands there, `wire.ts` and `page.ts` what the page knows; server `outposts/`, page `game/outpostGround.ts`, `ui/frontline/post.ts`). 
+- **Saved** with the war: one row for each outpost (`front_outposts`, only those that have changed), one for all of it (`front_net`: key of the net, who is on the road, stock, clocks; migration 507). After a hard stop at most five seconds are missing (`tests/integration/front-moving.test.ts`). Another net, another key: the front begins anew.
+- **Sieges:** of the men a place is made for so many are there as its stores feed (`fedShare`: all with full stores, about a third with none; `leanAt` in `war/theirs.ts`). The troops of the outposts are at least as good as the zone answers by now (`postTier`).
+- **Behind the lines** (`DEEP`): runners run to the nearest outpost with men; a patrol against one to three of us comes out of an outpost that can spare three, and is missing there (`lent`).
+- **Quests:** a checkpoint is an outpost before that place (`placeBefore`, `picketsBy`, `isBefore` in `tales/view.ts`), those of the ring first; quests of the line are not made at all. Their words: `RING_WORDS`, `RING_NOTICES`. Our scouts stand on our side of the ring, and no outpost comes to lie on them or on a siege camp of ours (`KEPT_FREE` in `taken.ts`).
+- **To try it** (`/post`, about the nearest one): `list` what it is, `goto`, `goto 3` before the nearest of theirs with men, or the third after it, `ours`, `them`, `none`, `grow` one stage more, `attack 6` they come for it, `wagon` beside whoever is on the road. `/picket` does the same there. `/war fast 20` makes all of it faster.
 
 ### How long it takes
 
@@ -401,7 +408,7 @@ One block, `PACE` in `outposts/tuning.ts`; what it does is in `pace.ts`. The own
 
 Two runs for each, by numbers alone (30 December, evening, today's coast; 60 means 60 online at the peak of a weekday evening): **60 players** the whole coast after 24 and 30 days; **20** after 36 and 46; **5** a third of the outposts and one place, and no more in 100 days. A third of the outposts falls on the first day already with 20 or 60; the towns are what takes the time. Two groups in the first two hours and twenty minutes: from 6 outposts to about 15. The numbers were chosen after four rounds of such runs.
 
-**To try other numbers** without writing them down: `WORLD=frontline FRONT=1 N=60 DAYS=45 SEED=1 TURN='{"siege":{"ring":0.7}}' npx tsx scripts/frontline/front-pace.ts`. What people do is taken for granted there and stands in its `GUESS`. **Still to be tied in:** the sieges do not read `townStrength` yet, so in the game itself a starved town is no weaker than a full one, and the troops of the outposts do not yet follow `answer.tier`.
+**To try other numbers** without writing them down: `WORLD=frontline FRONT=1 N=60 DAYS=45 SEED=1 TURN='{"siege":{"ring":0.7}}' npx tsx scripts/frontline/front-pace.ts`. What people do is taken for granted there and stands in its `GUESS`. These numbers are from before the ring (31 December) and have to be run again.
 - **To see it:** `scripts/frontline/front-evening.ts` plays an evening by numbers, `front_maps.py` draws it. Tests: `server/test/frontOutposts.test.ts`, in the world `frontOutpostsWorld.test.ts`, on the page `client/test/front-outposts.test.ts`.
 
 ## The line, and whose ground it is

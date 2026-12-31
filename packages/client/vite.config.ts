@@ -35,8 +35,14 @@ function art(): string {
   try { const list = readdirSync(join(import.meta.dirname, 'public', at)).filter((f) => /^index-[0-9a-f]+\.json$/.test(f)); return list.length === 1 ? `/${at}/${list[0]}` : ''; } catch { return ''; }
 }
 
+/** Icons painted for us, out of the same folder: `icon.ab.cleave-<print>.webp` is what the ability `cleave` looks like. */
+function artIcons(): Record<string, string> {
+  if (process.env.VITEST) return {};
+  try { return Object.fromEntries(readdirSync(join(import.meta.dirname, 'public', 'assets/art')).flatMap((f) => { const m = /^icon\.(\w+)\.(\w+)-[0-9a-f]+\.webp$/.exec(f); return m ? [[`${m[1]}-${m[2]}`, `/assets/art/${f}`]] : []; })); } catch { return {}; }
+}
+
 export default defineConfig({
-  define: { __GAME_VERSION__: JSON.stringify(version()), __ART__: JSON.stringify(art()) },
+  define: { __GAME_VERSION__: JSON.stringify(version()), __ART__: JSON.stringify(art()), __ART_ICONS__: JSON.stringify(artIcons()) },
   // Vite allows one dev server per cache directory. Tests bring their own, so they can run next to `npm run dev`.
   cacheDir: process.env.VITE_CACHE_DIR || 'node_modules/.vite',
   server: {

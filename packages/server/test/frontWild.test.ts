@@ -127,7 +127,7 @@ describe('a camp of one\'s own', () => {
   const pitched = async () => {
     const { isCutOff } = await import('../src/world/frontline/line/part.ts');
     const { consumeGood, changePurse } = await import('../src/world/purse.ts'), g = game(), { frontMaterial, whyNoCamp } = m.f; m.night.wallClock.now = () => NOON; g.step(200);
-    const good = spots().filter((s) => whyNoCamp(s.x, s.z, []) === null && m.s.contSlope(s.x, s.z, 3) < 0.2), at = good.find((s) => !isCutOff(g.zone, s))!, deep = good.find((s) => isCutOff(g.zone, s))!; g.to(at.x, at.z); g.step(3000);
+    const good = spots().filter((s) => whyNoCamp(s.x, s.z, []) === null && m.s.contSlope(s.x, s.z, 3) < 0.2), home = m.f.FRONT_PLAN.portal, /* Where the front moves the middle of every road is theirs on the first morning: inside their ring, then. */ near = Array.from({ length: 160 }, (_, i) => { const a = i * 2.4, r = 170 + (i % 8) * 25; return { x: home.x + Math.sin(a) * r, z: home.z + Math.cos(a) * r }; }).filter((s) => m.f.THE_GROUND.free(s.x, s.z, true) && whyNoCamp(s.x, s.z, []) === null && m.s.contSlope(s.x, s.z, 3) < 0.2), at = [...good, ...near].find((s) => !isCutOff(g.zone, s))!, deep = good.find((s) => isCutOff(g.zone, s))!; g.to(at.x, at.z); g.step(3000);
     // The country is full: whoever wants to sleep there clears the ground first. Here it is only told to be quiet.
     const quiet = () => { for (const e of g.zone.enemies.values()) { e.def = { ...e.def, aggroRadius: 0 } as never; e.mild = true; e.threat.entries.clear(); } g.step(9000); }; quiet();
     const say = () => { const t = g.p.outbox.flatMap((o) => (o.t === 'notice' ? [o.text] : [])); g.p.outbox.length = 0; return t; };

@@ -15,6 +15,7 @@ const nodeState = z.object({
 const nodeId = z.string().max(40).regex(/^[a-z][a-z0-9_]*\.\d{1,2}$/);
 const landState = z.object({ alert: num.min(0).max(100), wonAt: num.nullable() }).loose();
 const convoy = z.object({ id: z.number().int(), kind: z.enum(['pioneers', 'supply', 'raiders', 'warband', 'siege']), from: nodeId, to: nodeId, via: z.array(nodeId).max(40), at: num, mps: num, count: num, load: goods, halted: z.boolean() }).loose();
+const outpost = z.object({ by: z.enum(['ours', 'theirs']).nullable(), at: num, men: num.min(0).max(1000), built: num.min(0).max(4), stuff: num, heat: num }).loose();
 const why = (r: { success: boolean; error?: z.ZodError }): string | null => (r.success ? null : (r.error?.issues[0]?.message ?? 'not valid').slice(0, 300));
 
 /** Null: nothing has been saved yet, the war begins. */
@@ -31,9 +32,13 @@ export async function readFront(sql: Sql, log: (line: string) => void): Promise<
   const caches = (await sql<{ character: string; place: string; week: number }>('select character_id as character, place, week from front_caches where week >= $1', [weekOf(Date.now()) - 1])).rows;
   const orders = (await sql<{ state: unknown }>('select state from front_orders order by at desc limit 100')).rows.map((r) => r.state);
   const halls = (await sql<{ state: unknown }>('select state from front_halls')).rows[0]?.state;
+  const net = (await sql<{ net: string; state: object }>('select net, state from front_net')).rows[0];
+  // One that cannot be read is missing, and then the front begins anew: there is no net with holes in it.
+  const posts = net ? sift((await sql<{ id: string; state: unknown }>('select id, state from front_outposts')).rows, (r) => why(outpost.safeParse(r.state))) : null;
+  if (posts) await quarantine(sql, 'front_outposts', posts.bad.map((b) => ({ key: b.row.id, problem: b.problem })), null, log);
   const about = (await sql<{ character: string; day: number }>('select character_id as character, day from front_about where day > $1', [dayOf(Date.now()) - HALL.days])).rows;
   const book = (await sql<{ at: number; node: NodeId | null; kind: string; text: string }>("select extract(epoch from at)::float8 * 1000 as at, node, kind, text from front_history where kind = any($1::text[]) and at > now() - make_interval(days => $2) order by id desc limit $3", [READ_AGAIN, AWAY.days, AWAY.keep])).rows.reverse();
-  return { book, ...(trouble ? { trouble } : {}), ...(halls ? { halls } : {}), about, caches, orders, lands: Object.fromEntries(lands.good.map((r) => [r.id, r.state as LandState])), nodes: Object.fromEntries(nodes.good.map((r) => [r.id, r.state as NodeState])), convoys: convoys.good.map((r) => r.state as Convoy), budget: land.budget, now: land.now, next: land.next, more: land.more };
+  return { book, ...(trouble ? { trouble } : {}), ...(halls ? { halls } : {}), ...(net && posts ? { outposts: { ...net.state, key: net.net, posts: Object.fromEntries(posts.good.map((r) => [r.id, r.state])) } } : {}), about, caches, orders, lands: Object.fromEntries(lands.good.map((r) => [r.id, r.state as LandState])), nodes: Object.fromEntries(nodes.good.map((r) => [r.id, r.state as NodeState])), convoys: convoys.good.map((r) => r.state as Convoy), budget: land.budget, now: land.now, next: land.next, more: land.more };
 }
 
 /** Runs inside the transaction that also stores the world. */
@@ -54,6 +59,11 @@ export async function writeFront(sql: Sql, c: FrontChange): Promise<void> {
   const orders = [...new Map((c.orders ?? []).map((o) => [o.id, o])).values()];
   if (orders.length) await sql("insert into front_orders (id, at, status, state) select id, to_timestamp((state ->> 'at')::float8 / 1000), state ->> 'status', state from jsonb_to_recordset($1::jsonb) as o(id uuid, state jsonb) on conflict (id) do update set status = excluded.status, state = excluded.state, updated_at = now()", [JSON.stringify(orders.map((state) => ({ id: state.id, state })))]);
   if (c.halls) await sql('insert into front_halls (state) values ($1) on conflict (id) do update set state = excluded.state', [JSON.stringify(c.halls)]);
+  if (c.outposts) {
+    const { key, anew, rest, posts } = c.outposts, rows = Object.entries(posts).map(([id, state]) => ({ id, state })); if (anew) await sql('delete from front_outposts');
+    if (rows.length) await sql('insert into front_outposts (id, state) select id, state from jsonb_to_recordset($1::jsonb) as o(id text, state jsonb) on conflict (id) do update set state = excluded.state, updated_at = now()', [JSON.stringify(rows)]);
+    await sql('insert into front_net (net, state) values ($1, $2) on conflict (id) do update set net = excluded.net, state = excluded.state', [key, JSON.stringify(rest)]);
+  }
   // One who has been seen on two days since the last time it could be written is in the list twice: the later day counts.
   if (c.about?.length) await sql('insert into front_about (character_id, day) select a.character_id, a.day from jsonb_to_recordset($1::jsonb) as a(character_id uuid, day integer) join characters c on c.id = a.character_id on conflict (character_id) do update set day = excluded.day', [JSON.stringify([...new Map(c.about.map((a) => [a.character, a.day]))].map(([character_id, day]) => ({ character_id, day })))]);
   // Written without the character: one who has been deleted meanwhile must not hold up the war.

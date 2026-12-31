@@ -12,6 +12,7 @@ import { nextPlot } from '../lend.ts';
 import { seenOf } from '../wire.ts';
 import type { FrontTerms, WarGoal } from './terms.ts';
 import { borderOf } from '../line/index.ts';
+import { FRONT_ON } from '../outposts/switch.ts';
 import { quartersOf } from '../places/quarters.ts';
 import { campNeeds } from '../war/before.ts';
 import { siegeHands, siegeSpot } from '../war/yards.ts';
@@ -40,7 +41,7 @@ function hasSense(g: TaleGoal, v: FrontNow): boolean {
   if (g.t !== 'war') return true;
   switch (g.act) {
     case 'build': return shownBy(g, v) === 0;
-    case 'picket': return picketsBy(v, g.node!).length > 0;
+    case 'picket': return isUntold(v) || picketsBy(v, g.node!).length > 0;
     // Their line stands before it, and nobody has broken it just now.
     case 'breach': { const l = lineBefore(v, g.node!); return l.length > 0 && !l.some((o) => o.open); }
     // Our camp is marked out, or somebody could get there to do it.
@@ -48,6 +49,8 @@ function hasSense(g: TaleGoal, v: FrontNow): boolean {
     default: return true;
   }
 }
+/** The page has not heard yet how the front stands. */
+const isUntold = (v: FrontNow): boolean => FRONT_ON && v.posts === null;
 /** Its turn has come. What came before it is behind him, or the war has gone on without it: nobody is asked to break a camp in the middle of our tents. */
 export function isTold(t: TaleDef, v: FrontNow, find: (id: string) => TaleDef | undefined, done: Is, has: Is): boolean {
   const behind = (id: string): boolean => { const a = find(id); return !a || done(id) || (!has(id) && !isOpen(a, v) && a.after.every(behind)); };
@@ -66,7 +69,7 @@ export function shownBy(g: War, v: FrontNow): number {
     case 'load': return s === 'front' || s === 'peace' || (n.load !== undefined && n.load.convoy !== null) ? all : 0;
     case 'walk': case 'ours': return s === 'front' || s === 'peace' ? all : 0;
     case 'plot': return g.plot && (n.plots[g.plot] ?? 0) >= 1 ? all : 0;
-    case 'picket': return picketsBy(v, n.id).length ? 0 : all;
+    case 'picket': return isUntold(v) || picketsBy(v, n.id).length ? 0 : all;
     case 'breach': return s !== 'theirs' || lineBefore(v, n.id).some((o) => o.open) ? all : 0;
     case 'bring': return s !== 'theirs' || (n.siege?.built ?? 0) >= 1 ? all : 0;
     // Everything there has been built, by whoever's hands.

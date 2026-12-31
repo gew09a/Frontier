@@ -2,6 +2,11 @@ import type { Work } from '../work.ts';
 
 /** What hangs on a war board. `{place}` is where it is to be done, `{here}` where it hangs. */
 export interface Notice { name: string; text: string; wait: string; done: string }
+/** Where the front moves there are outposts instead of checkpoints and of the line. */
+export const RING_NOTICES: readonly Notice[] = [
+  { name: 'Outpost near {place}', text: 'The Vhar hold an outpost near {place}, and our lines can\'t move forward past it.\n\nClear it. One to three people are enough for a campfire.', wait: 'The outposts around {place} are marked on your map.', done: 'Good to see you back.' },
+  { name: 'Push toward {place}', text: 'We want our lines closer to {place}. Every outpost the Vhar lose helps.\n\nTake one of them, and hold it until our soldiers arrive.', wait: 'Look for the smoke of their campfires near {place}.', done: 'Our soldiers have moved up. Well done.' },
+];
 export const NOTICES: Readonly<Record<Work, readonly Notice[]>> = {
   thin: [
     { name: 'Vhar at {place}', text: 'The Vhar are gathering more soldiers around {place}. We have to keep their numbers down until we are ready to attack.\n\nKill eight of them.', wait: 'Look for Vhar around {place}.', done: 'That will slow them down.' },
