@@ -1,27 +1,18 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontTales.test.ts (25 tests) 203729ms
-   ✓ every quest there is (11)
-     ✓ leads to nothing that lies under a wall 22574ms
-     ✓ leads whoever wants something rare to the camps before a captain, and to him when they are gone 404ms
-     ✓ can be had, done and handed in, as written and as made for every node 60535ms
-     ✓ hangs on no board that cannot be done, and what hangs there can 48043ms
-     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 14074ms
-     ✓ puts the thief where the arrow goes, for as long as somebody is after him 8671ms
-     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 33601ms
-   ✓ the first evening (4)
-     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 1252ms
-     ✓ things come for the lamp lot by lot as long as somebody stands by it, and when he has fallen they begin again 670ms
-   ✓ the way of a place (5)
-     ✓ what somebody else has done meanwhile is done 345ms
-   ✓ what one really does (5)
-     ✓ counts: goods, a hammer, spare gear, the horn 419ms
-     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 781ms
-     ✓ leads to the old beast wherever it is this hour, and into its den when it has gone home 421ms
+ ✓ packages/client/test/front-gates.test.ts (5 tests) 251968ms
+   ✓ leads home through a gate from every side, and out again 301ms
+   ✓ does not lead in circles round the camp, whatever the road says 2942ms
+   ✓ nor from one trunk to the next with the camp between them 248700ms
+ ✓ packages/client/test/front-way.test.ts (3 tests) 11582ms
+   ✓ the way the arrow leads (3)
+     ✓ leads from the camp to everything a newcomer is sent for 6967ms
+     ✓ and from each heap to the next ones, from whichever side he comes 2301ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1532ms
 
- Test Files  1 passed (1)
-      Tests  25 passed (25)
-   Start at  17:12:15
-   Duration  204.08s (tests 100%)
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  17:12:32
+   Duration  268.32s (tests 98%, transform 1%)
 
