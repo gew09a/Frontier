@@ -26,8 +26,11 @@ export function tendDry(s: Round, i: number, w: OutpostWar): Fate {
 }
 /** No way over their own ground leads to a place of theirs: they go on for a while, try to get out, and then it is over. The enslaved go; the Vhar do not. */
 export function tendCut(s: Round, i: number, w: OutpostWar, here: number): Fate {
-  const { net, l, now, dt } = s, q = MESH.cut; w.cut ??= now; delete w.dry; const holds = l.camp[i] ? q.camp[Math.min(4, Math.floor(w.built + 0.01)) as 0] : q.node, gone = now - w.cut;
-  if (gone < holds) { if (w.men >= q.least && q.tries.some((t) => gone >= t * holds && gone - dt < t * holds)) breakOut(s, i, Math.floor(w.men / 2)); return w.men < 0.5 && here === 0 && w.built <= 0 ? 'starved' : null; }
+  const { net, l, now, dt } = s, q = MESH.cut; delete w.dry;
+  // Nobody was there: it is empty ground, and only ours if we stand beside it.
+  if (w.men < 0.5 && w.built <= 0 && w.gives === undefined) return here === 0 && net.near[i]!.some((j) => l.side[j] === 'ours') ? 'left' : null;
+  w.cut ??= now; const holds = l.camp[i] ? q.camp[Math.min(4, Math.floor(w.built + 0.01)) as 0] : q.node, gone = now - w.cut;
+  if (gone < holds) { if (w.men >= q.least && q.tries.some((t) => gone >= t * holds && gone - dt < t * holds)) breakOut(s, i, Math.floor(w.men / 2)); return w.men < 0.5 && here === 0 ? 'starved' : null; }
   if (w.men < 0.5) return here === 0 ? 'starved' : null; w.gives ??= Math.max(1, Math.round(w.men)); if (!every(s, q.leaves, i)) return null;
   if (w.men > w.gives - Math.floor((w.gives * q.slaves) / 10) + 0.01) { w.men = Math.max(0, w.men - 1); return 'goes'; }
   // Those who are left do not wait for the end.

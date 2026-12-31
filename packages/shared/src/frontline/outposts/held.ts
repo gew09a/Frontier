@@ -26,9 +26,9 @@ export function tendHeld(s: Round, i: number, w: OutpostWar, here: number, out: 
   // Whoever has stormed it has come on foot too; those who are to stay come after him all the same.
   if (h.came && w.men < 0.5) delete h.came; if (h.came && joined) return 'joined';
   if (!h.came && !far && coming(o, id, h.by) < 0.5 && now - (h.sentAt ?? -Infinity) >= TAKE.follow) { const g = h.by === 'theirs' ? giverFor(s, i, 1, true) : null, from = h.by === 'theirs' ? g && { from: g.from, next: nextOf(g.chain), men: g.can } : sourceFor(s, h.by, i, 1, { lend: true, through: true }); if (from) { const men = Math.min(TAKE.join, from.men); h.sentAt = now; out(setOut(s, h.by, 'join', from.from, from.next, i, men, packs(s, from.from, men))); } }
-  if (now >= h.nextAt && h.by === 'ours') {
+  if (now >= h.nextAt && h.by === 'ours' && (h.tries ?? 0) < TAKE.tries) {
     h.nextAt = now + TAKE.again; if (o.bands.some((b) => b.job === 'take' && b.via.at(-1) === id)) return null;
-    const a = answerAt(net, s.ans, i), men = Math.round((here ? (TAKE.men[here] ?? here * TAKE.each) : Math.max(TAKE.men[0], Math.ceil(w.men) + 1)) * Math.sqrt(a.come)), from = giverFor(s, i, Math.ceil(men * 0.6), true) ?? giverFor(s, i, Math.min(2, men), true); if (from) { const b = setOut(s, 'theirs', 'take', from.from, nextOf(from.chain), i, Math.min(men, from.can)); b.why = 'retake'; out(b); }
+    const a = answerAt(net, s.ans, i), men = Math.round((here ? (TAKE.men[here] ?? here * TAKE.each) : Math.max(TAKE.men[0], Math.ceil(w.men) + 1)) * Math.sqrt(a.come)), from = giverFor(s, i, Math.ceil(men * 0.6), true) ?? giverFor(s, i, Math.min(2, men), true); if (from) { h.tries = (h.tries ?? 0) + 1; const b = setOut(s, 'theirs', 'take', from.from, nextOf(from.chain), i, Math.min(men, from.can)); b.why = 'retake'; out(b); }
   }
   return null;
 }

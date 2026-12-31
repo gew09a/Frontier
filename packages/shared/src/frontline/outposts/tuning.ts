@@ -54,7 +54,7 @@ export const HEAT = {
 export const PRESS = {
   /** So long between two attacks on ours, by how far the alarm has gone; so many at once, and one more for so many of ours at the front. */ rest: [16 * MIN, 12 * MIN, 8 * MIN, 6 * MIN], atOnce: 2, more: 14,
   /** What has just become ours is left alone for so long, and whoever has just come on as well. */ grace: 10 * MIN, welcome: 8 * MIN,
-  /** How many come, by how many of us are there: one, two and so on (the first is never used); and where nobody is, by how far the alarm has gone: fires fall to them then, a camp with all its men holds just so, earthworks hold. */ men: [0, 4, 6, 8, 10, 12], each: 2.2, mostMen: 26, alone: [5, 6, 8, 12],
+  /** How many come, by how many of us are there: one, two and so on (the first is never used); and where nobody is, by how far the alarm has gone: fires fall to them then, a camp with all its men holds just so, earthworks hold. */ men: [0, 4, 6, 8, 10, 12], each: 2.2, mostMen: 26, alone: [3, 5, 8, 12],
 } as const;
 export const CLASH = {
   /** What one man does to those on the other side in a second, as a share of one of them, where nobody looks on. */ blow: 0.0022,
@@ -67,7 +67,7 @@ export const TAKE = {
   /** Then it is held, and no more. Men set out for it at once, so many, from the nearest outpost or place that can lend them; it keeps `keeps` for itself. */ join: 2, keeps: 1, /** If they have not got there, others follow after so long. */ follow: 4 * MIN,
   /** Through ground of the others they go carefully: so much longer do they take for its ways when they look for the best one, more where somebody sits. */ foreign: 1.5, manned: 3,
   /** Nobody of those who hold it is there any more: it goes back after so long. */ alone: 30 * S,
-  /** The others send men to take it back: the first so long after they have lost it, then again and again. As many as it takes for whoever is there: nobody, one, two and so on. */ first: 20 * S, again: 150 * S, men: [2, 2, 4, 5, 7, 9], each: 1.8,
+  /** The others send men to take it back: the first so long after they have lost it, then again and again. As many as it takes for whoever is there: nobody, one, two and so on. */ first: 45 * S, again: 4 * MIN, /** So often for one that is held; after that they leave it to whoever looks after the whole of it (`PRESS`). */ tries: 2, men: [2, 2, 4, 5, 7, 9], each: 1.8,
   /** Nobody's, with none of the others next to it: whoever has the ground round it has it after so long; next to both, whoever sends men there first, but not sooner than `empty`. */ swept: 4 * MIN, empty: 6 * MIN,
 } as const;
 /** Cut off: no way over their own ground leads to a place of theirs. Nobody comes, nothing is built, they fight worse, and one runs off in so long. */

@@ -14,7 +14,7 @@ export interface OutpostWar {
    * Taken, and not yet anybody's: whoever `by` is has thrown out the others and stands there. It is theirs only when men of theirs have come on foot from their own ground and it is joined
    * to that (held.ts); if he leaves before, it goes back to `was`. `alone`: since when nobody of them has been there; `nextAt`: when the others send the next ones to take it back; `came`: the men who are to join it to their own ground are there.
    */
-  held?: { by: Side; was: Side | null; at: number; alone?: number; nextAt: number; came?: true; /** When men last set out to join it. */ sentAt?: number };
+  held?: { by: Side; was: Side | null; at: number; alone?: number; nextAt: number; came?: true; /** When men last set out to join it. */ sentAt?: number; /** How often the others have come for it so far. */ tries?: number };
   /** The others have come for it. */ fight?: { left: number; came: number; from: SiteId; at: number };
 }
 /** Some of them on the way from one site to the next, on foot. */

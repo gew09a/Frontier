@@ -19,6 +19,7 @@ const GUESS = {
   /** Seconds one of us needs for a man of theirs; more for every step of how they are armed, and by what stands there. */ kill: 24, armed: 0.18, dug: [1, 1, 1.15, 1.4, 1.8],
   /** A fight is even against so many for each of us; how long it takes to come back from a lost one. */ even: 3.6, back: 6 * MIN,
   /** They leave before ours are there. Somebody is attacked within reach: they go there. They go for one out of reach of our men. */ walksOff: 0.18, helps: 0.35, strays: 0.06,
+  /** Ground round the place whose ring is nearly closed is worth a longer way to them: so much shorter does it seem. */ rings: 0.5,
   /** Of all who are on so many come along when a place is to be taken; how long it takes to get ready and to fight, in minutes. */
   joins: 0.45, /** And so many when hardly an outpost is left to take. */ idlers: 0.85, ready: { post: 15, works: 70, village: 80, warcamp: 120, town: 180 }, fight: { post: 40, works: 65, village: 75, warcamp: 100, town: 140 },
   /** They have the patience to wait until a town is hungry; of those who are on so many go to a place of ours that is attacked. */ waits: 0.85, saves: 0.25, /** Goods in an hour for each place, from each of those who are on. */ brings: 0.5,
@@ -45,14 +46,16 @@ const rest = (g: Group, ms = between(...GUESS.idle) * 1000): void => { g.do = 't
 function think(g: Group): void {
   const l = lay(), far = (s: { x: number; z: number }): number => Math.hypot(s.x - g.x, s.z - g.z);
   if (rnd() < GUESS.helps) { const hurt = net.sites.flatMap((s) => { const q = s.post && war(s.post.id); return q?.fight && (q.by === 'ours' || q.held?.by === 'ours') && far(s) < 1300 ? [s] : []; }).sort((a, b) => far(a) - far(b))[0]; if (hurt) { walkTo(g, hurt.post!.id); return; } }
-  const strays = rnd() < GUESS.strays, best = net.sites.flatMap((s, i) => { if (!s.post || l.side[i] === 'ours' || war(s.post.id).held?.by === 'ours' || (!strays && !(l.reach[i] && net.near[i]!.some((j) => l.side[j] === 'ours')))) return []; return war(s.post.id).men / (g.n * GUESS.even) > 1.25 ? [] : [{ id: s.post.id, d: far(s) * between(0.7, 1.6) }]; }).sort((a, b) => a.d - b.d)[0];
+  // Most of them close the ring round the place that is next.
+  const reach = F.reachOf(plan, (q) => (isOurs(w.nodes[q]) ? 'ours' : 'theirs')), focus = plan.nodes.filter((n) => w.nodes[n.id].phase === 'enemy' && reach.has(n.id) && w.front!.towns?.[n.id]?.cut === undefined).map((n) => ({ id: n.id, r: ring(n.id) })).sort((a, b) => b.r - a.r)[0]?.id;
+  const strays = rnd() < GUESS.strays, best = net.sites.flatMap((s, i) => { if (!s.post || l.side[i] === 'ours' || war(s.post.id).held?.by === 'ours' || (!strays && !(l.reach[i] && net.near[i]!.some((j) => l.side[j] === 'ours')))) return []; return war(s.post.id).men / (g.n * GUESS.even) > 1.25 ? [] : [{ id: s.post.id, d: far(s) * between(0.7, 1.6) * (s.post.of === focus ? GUESS.rings : 1) }]; }).sort((a, b) => a.d - b.d)[0];
   if (best) walkTo(g, best.id); else rest(g, 5 * MIN);
 }
 function step(g: Group, ms: number): void {
   if (g.do === 'raid' || w.now < g.busy) return; if (g.do === 'think') { think(g); return; }
   const id = g.at!, q = war(id), of = F.outpostOf(net, id)!.of, tier = tierOf(of ? landOf(of) : 'shore'), dug = GUESS.dug[Math.min(4, Math.floor(q.built))]!, speed = (ms / 1000 / (GUESS.kill * (1 + GUESS.armed * tier))) * g.n, ours = q.by === 'ours' || q.held?.by === 'ours';
   if (q.fight && ours) { if (!g.met) { g.met = true; if (loses(Math.max(0, q.fight.left - q.men), g.n, tier)) { beaten(g); return; } } act({ t: 'front', d: { t: 'foe', id, n: speed * 1.2 } }); return; }
-  if (q.by === 'ours') { rest(g); return; } if (q.held?.by === 'ours') { g.met = false; if (g.do !== 'hold') { g.do = 'hold'; if (rnd() < GUESS.walksOff || !lay().reach[F.siteNo(net, id)]) { g.busy = w.now + 3 * MIN; g.do = 'raise'; } return; } return; }
+  if (q.by === 'ours') { if (g.do === 'hold' && rnd() < GUESS.awaits && w.front!.bands.some((b) => b.job === 'take' && b.via.at(-1) === id)) return; rest(g); return; } if (q.held?.by === 'ours') { g.met = false; if (g.do !== 'hold') { g.do = 'hold'; if (rnd() < GUESS.walksOff || !lay().reach[F.siteNo(net, id)]) { g.busy = w.now + 3 * MIN; g.do = 'raise'; } return; } return; }
   if (g.do === 'hold') { rest(g); return; }
   if (q.men >= 0.5) { if (!g.met) { g.met = true; if (loses(q.men * dug, g.n, tier)) { act({ t: 'front', d: { t: 'fell', id, n: Math.floor(q.men * rnd() * 0.7) } }); beaten(g); return; } } act({ t: 'front', d: { t: 'fell', id, n: Math.min(q.men, speed / dug) } }); return; }
   if (g.do === 'fight') { g.do = 'raise'; g.busy = w.now + Math.max(F.TAKE.least, F.TAKE.ms / (1 + 0.5 * (g.n - 1))) + 15_000; return; }

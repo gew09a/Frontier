@@ -1,11 +1,10 @@
-import { hypot } from '../../exact.ts';
 import { across, besides } from './net.ts';
-import { isHushed } from './first.ts';
+import { homely as homelyOf, isHushed } from './first.ts';
 import { campsOf } from './mesh/mesh.ts';
 import { theirWant } from './mesh/want.ts';
 import { ranksOf, type Rank } from './ring.ts';
 import { sideOf, warAt, type OutpostsWar, type Places } from './state.ts';
-import { BEGIN, HEAT, MEN, POST } from './tuning.ts';
+import { HEAT, MEN, POST } from './tuning.ts';
 import type { Net, Side } from './types.ts';
 
 /** What follows from who has what: who stands at the front, who can be reached by his own people, how far one builds there, and who is wanted where. Pure questions, all of the net at once. */
@@ -27,8 +26,8 @@ export function layOf(net: Net, o: OutpostsWar, p: Pick<Places, 'side' | 'reach'
 function work(net: Net, side: readonly (Side | null)[], p: Pick<Places, 'side' | 'reach'>, home: number): Lay {
   const n = net.sites.length, next = (i: number): readonly number[] => net.near[i]!;
   const touch = besides(net), front = side.map((s, i) => s !== null && (next(i).some((j) => side[j] !== s) || touch[i]!.some((j) => side[j] !== s && side[j] !== null))), fed = new Array<boolean>(n).fill(false), list: number[] = [];
-  // Round the portal it is ours whatever happens, also up on a rock to which the only way leads through them.
-  const at = net.sites[home]!, homely = net.sites.map((s, i) => side[i] === 'ours' && s.post !== null && hypot(s.x - at.x, s.z - at.z) < BEGIN.quiet);
+  // Round the portal it is ours whatever happens.
+  const round = homelyOf(net, home), homely = net.sites.map((s, i) => side[i] === 'ours' && s.post !== null && round.has(i));
   net.sites.forEach((s, i) => { if ((!s.post && side[i] !== null) || homely[i]) { fed[i] = true; list.push(i); } });
   for (const i of list) for (const j of next(i)) if (!fed[j] && side[j] === side[i]) { fed[j] = true; list.push(j); }
   const deep = new Array<number>(n).fill(Infinity), way = [home]; deep[home] = 0; net.sites.forEach((s, i) => { /* A place of ours is ours, with a way back to it or without. */ if (i !== home && (homely[i] || (s.post === null && side[i] === 'ours'))) { deep[i] = 0; way.push(i); } });
