@@ -3,7 +3,7 @@ export { fieldOf, type Field } from './field.ts';
 export { netOf as outpostNet, siteNo, siteAt, linkNo, postOf as outpostOf, neighbours, footway, measureWays } from './net.ts';
 export { NET, RING, MESH, POST, STRIP, STUFF, MEN, HEAT, PRESS, CLASH, TAKE, BEGIN, type Stage as OutpostStage } from './tuning.ts';
 export { PACE as FRONT_PACE } from './tuning.ts';
-export { pressAnswer, answersFor, reachOf, ringOf, strengthOf as townStrength, fedShare, type Answer as FrontAnswer } from './pace.ts';
+export { pressAnswer, surgeOf, answersFor, reachOf, ringOf, strengthOf as townStrength, fedShare, type Answer as FrontAnswer } from './pace.ts';
 export { HUSHED, isHomely, isHushed } from './first.ts';
 export { FRONT_ON } from './switch.ts';
 export { OURS } from './ours/tuning.ts';
