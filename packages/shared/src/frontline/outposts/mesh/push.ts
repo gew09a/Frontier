@@ -28,7 +28,7 @@ function pick<T extends { readonly v: number }>(a: OutpostsAround, all: readonly
 function small(s: Round, a: OutpostsAround): void {
   const { net, o, l, now } = s, q = MESH.push; if (a.online <= 0) { o.pushAt = now + q.every; return; } if (now < (o.pushAt ??= now + q.every * 0.5)) return;
   o.pushAt = now + (q.every * between(a.dice, 0.6, 1.4)) / (1 + (o.crowd ?? a.online) / q.per); const aims: { i: number; j: number; men: number; v: number }[] = [];
-  net.sites.forEach((_, i) => { const w = open(s, a, i); if (w) for (const j of net.near[i]!) { const from = l.side[j] === 'theirs' && l.fed[j] && !l.camp[j] ? warAt(net, o, j) : null; if (!from || from.fight || from.men - q.keeps < q.men[0]) continue; aims.push({ i, j, men: Math.min(q.men[1], Math.floor(from.men - q.keeps)), v: 1 + 4 * Math.min(3, w.near) }); } });
+  net.sites.forEach((_, i) => { const w = open(s, a, i); if (w) for (const j of net.near[i]!) { const from = l.side[j] === 'theirs' && l.fed[j] && !l.camp[j] ? warAt(net, o, j) : null; if (!from || from.fight || from.men - q.keeps < q.men[0]) continue; aims.push({ i, j, men: Math.min(q.men[1], Math.floor(from.men - q.keeps)), v: 1 + 4 * Math.min(3, w.near) + (warAt(net, o, i)!.men < 0.5 ? 3 : 0) }); } });
   if (aims.length) { const { i, j, men } = pick(a, aims); go(s, 'push', [j, i], men); }
 }
 /** The larger ones: where we are weak and it is worth something, with as many as it takes for whoever is there; as long as whoever backs that ground has them. */

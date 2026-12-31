@@ -7,7 +7,7 @@ import { PLACE_SIZE, FRONT_PLAN as plan, advance, deed, homeOf, isOurs, landOf, 
  * How long a zone takes, by numbers alone: weeks of the war's clock with so many people, who do not play perfectly. The rules are the real ones, those of the places included; what people do is
  * taken for granted and stands in GUESS, so that everybody can see what the days that come out of it rest on.
  *   WORLD=frontline FRONT=1 N=60 DAYS=40 SEED=1 npx tsx scripts/frontline/front-pace.ts        (OUT=file: a line of JSON for each day; LOG=1: what falls)
- * TURN='{"siege":{"ring":0.7}}' tries other numbers of PACE (outposts/tuning.ts) without writing them down.
+ * TURN='{"MESH":{"siege":{"fills":20}}}' tries other numbers of PACE, MESH, PRESS or TAKE (outposts/tuning.ts) without writing them down.
  * N: so many are on at the peak of a weekday evening. It begins on a Friday at six in the evening. EVENING=1: two groups for two hours and twenty minutes from the first minute on, nobody else.
  */
 const N = Number(process.env.N ?? 60), DAYS = Number(process.env.DAYS ?? 40), SEED = Number(process.env.SEED ?? 1), MIN = 60_000, HOUR = 60 * MIN, ONLY = process.env.EVENING === '1';
@@ -28,7 +28,8 @@ const GUESS = {
 type Kind = keyof typeof GUESS.ready;
 
 let x = (SEED * 2_654_435_761) >>> 0 || 1; const rnd = (): number => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4_294_967_296; }, between = (a: number, b: number): number => a + (b - a) * rnd(), clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
-for (const [k, v] of Object.entries(JSON.parse(process.env.TURN ?? '{}') as Record<string, object>)) Object.assign((F.FRONT_PACE as unknown as Record<string, object>)[k]!, v); installRealLand(); F.settleFrontline(); const net = F.outpostNet(plan); let w: War = newWar(plan, 0, SEED); w = { ...w, front: F.openFront(plan, w, null) };
+const turn = (to: Record<string, unknown>, by: Record<string, unknown>): void => { for (const [k, v] of Object.entries(by)) if (v !== null && typeof v === 'object' && !Array.isArray(v)) turn(to[k] as Record<string, unknown>, v as Record<string, unknown>); else to[k] = v; }; turn({ PACE: F.FRONT_PACE, MESH: F.MESH, PRESS: F.PRESS, TAKE: F.TAKE, OURS: (F as unknown as Record<string, unknown>).OURS }, JSON.parse(process.env.TURN ?? '{}') as Record<string, unknown>);
+installRealLand(); F.settleFrontline(); const net = F.outpostNet(plan); let w: War = newWar(plan, 0, SEED); w = { ...w, front: F.openFront(plan, w, null) };
 interface Group { n: number; x: number; z: number; until: number; do: 'think' | 'fight' | 'raise' | 'hold' | 'raid'; at: OutpostId | null; busy: number; met: boolean }
 interface Raid { place: NodeId; groups: Group[]; until: number; need: number }
 let groups: Group[] = [], raids: Raid[] = [], day = { won: 0, lost: 0, took: 0, gone: 0 }; const falls: string[] = [];

@@ -22,14 +22,20 @@ describe('the front that moves, on the page', () => {
     const { x, z } = open.plan.portal; for (const l of lines) for (const [a, b] of l) expect(Math.hypot(a - x, b - z)).toBeGreaterThan(200); const at = performance.now(); for (let i = 0; i < 5; i++) m.f.frontLines(f); expect((performance.now() - at) / 5).toBeLessThan(80);
   });
   it('builds the same yards as the server, and says what there is to do', () => {
-    const d = m.g.outposts.all().find((q) => { const w = m.g.outposts.now(q.id); return w.by === 'theirs' && w.men >= 2 && w.lvl === 4; })!, cx = Math.floor(d.x / m.s.CELL_M), cz = Math.floor(d.z / m.s.CELL_M), look = m.f.outpostLook(m.g.outposts.now(d.id));
+    const d = m.g.outposts.all().find((q) => { const w = m.g.outposts.now(q.id); return w.by === 'theirs' && w.men >= 2 && w.lvl === 4 && w.front; })!, cx = Math.floor(d.x / m.s.CELL_M), cz = Math.floor(d.z / m.s.CELL_M), look = m.f.outpostLook(m.g.outposts.now(d.id));
     const there = [-1, 0, 1].flatMap((i) => [-1, 0, 1].flatMap((j) => [...m.g.outposts.cell(cx + i, cz + j)])).filter((q) => Math.hypot(q.x - d.x, q.z - d.z) < 40), own = m.f.thingsAt(open.plan, m.f.outpostOf(m.f.outpostNet(open.plan), d.id)!, look).structures; expect(there.length).toBe(own.length); expect(there.some((q) => q.kind === 'campfire')).toBe(true);
-    expect(m.w.postBoard(m.g.outposts.now(d.id), 0).line).toMatch(/^Campfire for 1 player\. \d soldiers$/); const seen: number[] = []; m.g.outposts.watch((x) => { seen.push(x); });
+    expect(m.w.postBoard(m.g.outposts.now(d.id), 0).line).toMatch(/^Watchpoint for 1 player\. \d soldiers$/); const seen: number[] = []; m.g.outposts.watch((x) => { seen.push(x); });
     m.g.outposts.take({ t: 'outposts', full: false, list: [{ id: d.id, held: 'ours', men: 0, lvl: 4, due: 185_000 }] }, 1000); expect(seen).toEqual([d.x]); expect(m.w.postBoard(m.g.outposts.now(d.id), 6000).line).toBe('Hold it. Our soldiers arrive in 3:00'); expect(m.w.groundHere(d.x, d.z)?.side).toBe('held');
     m.g.outposts.take({ t: 'outposts', full: false, list: [{ id: d.id, by: 'ours', men: 2, lvl: 4 }] }, 2000); expect(m.w.groundHere(d.x, d.z)?.side).toBe('ours'); expect(m.w.postSigns(0).find((q) => q.key.endsWith(` ${d.id}`))?.look).toContain('is-ours');
   });
   it('lets those on the road walk on between two words of the server', () => {
     const [a, b] = m.g.outposts.all(); m.g.outposts.take({ t: 'outposts', full: false, list: [], bands: [{ id: 5, side: 'ours', job: 'join', men: 2, load: 0, at: 10, mps: 2, way: [a!.x, a!.z, a!.x + 100, a!.z], to: b!.id }] }, 1000);
     const q = [...m.g.outposts.bands()][0]!; expect(m.g.outposts.bandAt(q, 11_000).x).toBeCloseTo(a!.x + 30, 0); expect(m.w.bandBoard(q, 1000).line).toContain('2 soldiers, to the outpost'); m.g.outposts.take({ t: 'outposts', full: false, list: [], bands: [{ id: 5, side: 'ours', job: 'join', men: 2, load: 0, at: 60, mps: 2, to: b!.id }] }, 20_000); expect(m.g.outposts.bandAt([...m.g.outposts.bands()][0]!, 20_000).x).toBeCloseTo(a!.x + 60, 0);
+  });
+  it('says which camp sends its men to whom, when one points at it, and that a place is cut off', () => {
+    m.g.outposts.take({ t: 'outposts', full: true, net: open.net, list: open.list(), bands: [] }, 0); m.g.outposts.places((id) => m.f.phasesOf(open.war)(id)); const all = m.g.outposts.all(), camp = all.find((d) => m.g.outposts.isCamp(d.id) && m.g.outposts.ties(d.id).to.length > 1)!, t = m.g.outposts.ties(camp.id);
+    expect(m.w.postBoard(m.g.outposts.now(camp.id), 0).line).toMatch(/^Camp for \d players\. \d+ soldiers\. It sends its men to \d+ watchpoints$/); expect(t.from!.post).toBeNull(); for (const q of t.to) expect(m.g.outposts.ties(q.id).from!.id).toBe(camp.id);
+    const sign = m.w.postSigns(0).find((q) => q.key === `post ${camp.id}`)!; expect(sign.from).toBe(0); expect(sign.ties!().length).toBe(t.to.length + 1); expect(sign.size).toBeGreaterThan(m.w.postSigns(0).find((q) => q.key === `post ${t.to[0]!.id}`)!.size);
+    const id = open.plan.nodes.find((n) => n.ring === 1)!.id; expect(m.g.outposts.shut(id)).toBeUndefined(); m.g.outposts.take({ t: 'outposts', full: false, list: [], shut: [{ id, left: 0.5, ms: 75 * 60_000 }] }, 1000); expect(m.g.outposts.shut(id)?.left).toBe(0.5); m.g.outposts.take({ t: 'outposts', full: false, list: [], shut: [] }, 2000); expect(m.g.outposts.shut(id)).toBeUndefined();
   });
 });

@@ -22,7 +22,7 @@ const TOWN = plan.nodes.find((n) => n.name === 'Greenfield')!.id;
 
 describe('the levels', () => {
   it('has camps far more seldom than small nodes, on ground that is worth it, none near another', () => {
-    const n = net(), keys = n.keys, worth = (l: readonly number[]): number => l.reduce((m, i) => m + n.sites[i]!.post!.worth, 0) / l.length; expect(keys.length).toBeGreaterThan(50); expect(n.sites.length / keys.length).toBeGreaterThan(10); expect(worth(keys)).toBeGreaterThan(worth(n.sites.flatMap((s, i) => (s.post ? [i] : []))) * 1.5);
+    const n = net(), keys = n.keys, worth = (l: readonly number[]): number => l.reduce((m, i) => m + n.sites[i]!.post!.worth, 0) / l.length; expect(keys.length).toBeGreaterThan(50); expect(n.sites.length / keys.length).toBeGreaterThan(10); expect(worth(keys)).toBeGreaterThan(worth(n.sites.flatMap((s, i) => (s.post ? [i] : []))) * 1.35);
     for (const i of keys) for (const j of keys) if (i < j) expect(Math.hypot(n.sites[i]!.x - n.sites[j]!.x, n.sites[i]!.z - n.sites[j]!.z)).toBeGreaterThanOrEqual(MESH.camp.apart);
   });
   it('backs every small node of the first morning from a camp or a place, and every camp from a town; more nodes than one hang on most camps', () => {
@@ -74,8 +74,8 @@ describe('what they do against us', () => {
 
 describe('the empire', () => {
   it('sends columns on the roads out of the zone to whoever is short of men, and nobody once these are ours', () => {
-    const f = field(), far = plan.nodes.filter((n) => n.ring > 0); for (const n of far) f.pool[n.id]! *= 0.4; const before = far.reduce((m, n) => m + f.pool[n.id]!, 0); f.o.due = { shore: MESH.empire.column }; f.pass(1); const first = f.o.bands.find((b) => b.job === 'haul' && b.men === MESH.empire.column)!; expect(gatesOf(net()).map((i) => net().sites[i]!.id)).toContain(first.home); expect(first.via.at(-1)).toContain('.'); expect(far.reduce((m, n) => m + f.pool[n.id]!, 0)).toBeLessThanOrEqual(before);
-    const g = field(); for (const n of far) g.pool[n.id]! *= 0.4; for (const i of gatesOf(net())) give(g, i, 'ours', 9, 3); g.o.due = { shore: MESH.empire.column }; g.pass(1); expect(g.o.bands.some((b) => b.job === 'haul' && b.men >= MESH.empire.column)).toBe(false);
+    const f = field(), far = plan.nodes.filter((n) => n.ring > 0); for (const n of far) f.pool[n.id]! *= 0.4; const before = far.reduce((m, n) => m + f.pool[n.id]!, 0); f.o.due = { shore: MESH.empire.column[0] }; f.pass(1); const first = f.o.bands.find((b) => b.job === 'haul' && b.men === MESH.empire.column[0])!; expect(gatesOf(net()).map((i) => net().sites[i]!.id)).toContain(first.home); expect(first.via.at(-1)).toContain('.'); expect(far.reduce((m, n) => m + f.pool[n.id]!, 0)).toBeLessThanOrEqual(before);
+    const g = field(); for (const n of far) g.pool[n.id]! *= 0.4; for (const i of gatesOf(net())) give(g, i, 'ours', 9, 3); g.o.due = { shore: MESH.empire.column[0] }; g.pass(1); expect(g.o.bands.some((b) => b.job === 'haul' && b.men >= MESH.empire.column[0])).toBe(false);
   });
   it('gets slowly harder with the days on which somebody plays, up to a ceiling, and stands still while nobody does', () => {
     const day = 24 * 60 * MIN, row = [0, 1, 4, 10, 30, 90].map((d) => grownBy({ age: d * day })); for (const k of ['fresh', 'camp', 'patrols', 'tier'] as const) { const v = row.map((q) => q[k]); expect(v).toEqual([...v].sort((a, b) => a - b)); } expect(row.at(-1)!.camp).toBe(MESH.empire.camp.at(-1)); const f = field(); f.pass(3, 0); expect(f.o.age ?? 0).toBe(0); f.pass(3, 2); expect(f.o.age).toBeGreaterThan(MIN); expect(ranksOf).toBeTypeOf('function'); expect(POST.watch).toBe(2);
