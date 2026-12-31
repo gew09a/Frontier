@@ -80,6 +80,12 @@ def grounds(h, inland, wall, water):
     return who, bare.astype(np.float32), smooth(0.35, 0.6, heath) * smooth(0.9, 0.3, wood)
 
 
+def old_wood():
+    """Where the trees are very old, 0 to 1."""
+    X, Z_ = warp(xs, zs, SEED + 650, 40, 150, 3)
+    return smooth(0.35, 0.6, drawn_at(Z.OLD, X, Z_)).astype(np.float32)
+
+
 def drawn_ways():
     """Metres to the nearest path, where a valley or a way has been cut (0 to 1), and how much of its drawn face the ground keeps (0 to 1): the shelf of every path, and the rock on both sides of a narrow. What evens out half-steep ground would open them again."""
     far, keep, dug = np.full(xs.shape, 1e3, np.float32), np.zeros(xs.shape, np.float32), np.zeros(xs.shape, np.float32)
@@ -97,4 +103,10 @@ def drawn_ways():
                 x, z = np.linspace([a[0], a[1]], [b[0], b[1]], 5).T
                 win, d, _s, _c = Dr.lie(w, x, z, [x], 90)
                 keep[win] = np.maximum(keep[win], smooth(max(a[3], b[3]) + 48, max(a[3], b[3]) + 18, d))
+    # The banks between the fields stay as they were made.
+    for t in Z.TERRACES:
+        p = np.round(np.stack([(np.array(t['field'], float)[:, 0] - xs[0, 0]), (np.array(t['field'], float)[:, 1] - zs[0, 0])], 1) / CELL).astype(np.int32)
+        m = np.zeros(xs.shape, np.uint8)
+        cv2.fillPoly(m, [p], 1)
+        keep = np.maximum(keep, 0.9 * smooth(5, 40, cv2.distanceTransform(m, cv2.DIST_L2, 5) * CELL))
     return far, np.maximum(dug, keep), keep

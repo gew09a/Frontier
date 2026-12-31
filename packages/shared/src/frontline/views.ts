@@ -5,6 +5,12 @@ import { standing } from './install.ts';
 const VIEWS: readonly (readonly [x0: number, z0: number, x1: number, z1: number, half: number])[] = [
   // The fall over the Edge, from the portal.
   [-115, -900, -62, -1195, 24],
+  // The fortress of Eastgate on its rock: from the road through the marsh, from the road below it, from Eastbrook.
+  [1600, 520, 2050, 645, 22], [1905, 470, 2010, 560, 26], [2120, 120, 2150, 470, 24], [1700, 850, 2040, 740, 22],
+  // The fall over the upper step and its tarn, and the face over the tarn on the head.
+  [40, -2590, 130, -2740, 26], [-1530, -1260, -1575, -1420, 30],
+  // The bay with the tarn in the south.
+  [1310, 2850, 1262, 3010, 26],
 ];
 const STEP = 26;
 export const viewsKept = VIEWS.length;

@@ -7,6 +7,7 @@ import os
 import cv2
 import numpy as np
 from scipy.interpolate import RBFInterpolator
+from scipy.ndimage import gaussian_filter1d
 
 from native import CACHE, carve, f32, fbm, flood, gather, line_field, slump
 from relief import smooth, warp
@@ -150,6 +151,18 @@ def path(sheet, h, p, k):
     if p.get('level'):
         return h
     x, z, t = along(p['line'], 10.0)
+    if p.get('over'):
+        # Along a crest: it seeks the highest ground near by, goes up and down with it, and nothing is dug but its steps.
+        n = np.stack([np.gradient(z), -np.gradient(x)]) / np.maximum(np.hypot(np.gradient(x), np.gradient(z)), 1e-6)
+        look = lambda a, b: h[np.clip(((b - sheet.z0) / sheet.cell).round().astype(int), 0, h.shape[0] - 1), np.clip(((a - sheet.x0) / sheet.cell).round().astype(int), 0, h.shape[1] - 1)].astype(float)
+        aside = np.arange(-36, 37, 4.0)
+        best = aside[np.argmax([gaussian_filter1d(look(x + a * n[0], z + a * n[1]), 1.5) - 0.02 * abs(a) for a in aside], 0)]
+        best = gaussian_filter1d(best, 2.5, mode='nearest') * smooth(0, 40, t) * smooth(0, 40, t[-1] - t)
+        x, z = x + best * n[0], z + best * n[1]
+        win, d, (lv,) = sheet.lie(np.stack([x, z, gaussian_filter1d(look(x, z), 2.0, mode='nearest')], 1), 70, 0)
+        out, was = np.maximum(d - 3.5, 0), h[win]
+        h[win] = np.where(d < 40, np.clip(was, lv - 2.4 * out, lv + 0.42 * out), was)
+        return h
     at = lambda a, b: float(np.median(h[max(int((b - sheet.z0) / sheet.cell) - 1, 0):, max(int((a - sheet.x0) / sheet.cell) - 1, 0):][:3, :3]))
     y0, y1 = at(x[0], z[0]), at(x[-1], z[-1])
     y = y0 + (y1 - y0) * t / t[-1]
@@ -181,6 +194,18 @@ def ridge(sheet, h, r, k):
     return h
 
 
+def folds(sheet, h, some):
+    """Long backs with dales between them, all running one way in one stretch of country and another way in the next: (x, z, metres round it, how high, from one to the next, how much longer than wide, which way they run)."""
+    for k, (x, z, r, high, wave, slim, turn) in enumerate(some):
+        win = sheet.box([(x, z)], 1.9 * r)
+        X, Z = sheet.shaken(win, 2300 + 9 * k, ((0.22 * wave, 2.2 * wave), (0.05 * wave, 0.4 * wave)))
+        a = np.radians(turn)
+        u, v = (X * np.sin(a) + Z * np.cos(a)) / slim, X * np.cos(a) - Z * np.sin(a)
+        back = fbm(u, v, SEED + 5950 + k, wave, 2, mode='ridged') - 0.45
+        h[win] += (high * back * smooth(1.8, 0.7, np.hypot(sheet.xs[win] - x, sheet.zs[win] - z) / r)).astype(np.float32)
+    return h
+
+
 def terraces(sheet, h, t, k):
     """A slope people have cut into steps to plough it: level strips with a bank between them, and gaps where a cart gets up. field: outline; step: how high a bank is."""
     p = np.array(t['field'], float)
@@ -188,25 +213,38 @@ def terraces(sheet, h, t, k):
     m = np.zeros(sheet.xs.shape, np.uint8)
     cv2.fillPoly(m, [np.round(np.stack([(p[:, 0] - sheet.x0), (p[:, 1] - sheet.z0)], 1) / sheet.cell * 16).astype(np.int32)], 1, shift=4)
     in_ = cv2.distanceTransform(m, cv2.DIST_L2, 5)[win] * sheet.cell
-    s, was = t['step'], cv2.GaussianBlur(h, (0, 0), 14 / sheet.cell)[win]
-    q = was / s + 0.35 * sheet.noise(win, 5700 + k, 240, 2)
+    s, was = t['step'], cv2.GaussianBlur(h, (0, 0), 38 / sheet.cell)[win]
+    q = was / s + 0.25 * sheet.noise(win, 5700 + k, 300, 2)
     f = q - np.floor(q)
-    flat = (np.floor(q) + 0.16 * f + 0.84 * smooth(0.70, 0.96, f) - (q - was / s)) * s
-    much = smooth(4, 40, in_) * smooth(-0.30, -0.16, sheet.noise(win, 5730 + k, 130, 2))
+    flat = (np.floor(q) + 0.16 * f + 0.84 * smooth(0.80, 0.97, f) - (q - was / s)) * s
+    much = smooth(4, 50, in_) * smooth(-0.42, -0.30, sheet.noise(win, 5730 + k, 150, 2))
     h[win] += (flat - h[win]) * much
     return h
 
 
 def stacks(sheet, h, some):
-    """Rocks in the sea: (x, z, half their length, half their width, turned, how high). Walls all round, green on top."""
+    """Rocks in the sea: (x, z, half their length, half their width, turned, how high). What the sea has left of a head: a wall all round, broken into blocks that stand at different heights, a step half way up on one side, a top that leans, and rubble at the foot."""
     for k, (x, z, long, wide, turn, high) in enumerate(some):
-        win = sheet.box([(x, z)], 2 * long + 40)
-        X, Z = sheet.shaken(win, 1500 + 7 * k, ((0.35 * wide, 40), (0.16 * wide, 17)))
-        a = np.radians(turn)
+        win = sheet.box([(x, z)], 2 * long + 60)
+        X, Z = sheet.shaken(win, 1500 + 7 * k, ((0.55 * wide, 46), (0.30 * wide, 19)))
+        a, die = np.radians(turn), np.random.default_rng(700 + k).random(6)
         u, v = (X - x) * np.sin(a) + (Z - z) * np.cos(a), (X - x) * np.cos(a) - (Z - z) * np.sin(a)
-        e = 1 - np.hypot(u / long, v / wide)
-        body = np.minimum(4.2 * e * wide, high * (0.86 + 0.14 * np.clip(e, 0, 1)) * (1 + 0.12 * sheet.noise(win, 5800 + k, 24, 2)))
-        h[win] = np.where(e > -0.35, np.maximum(h[win], np.where(e > 0, body - 1.5, -3 + 5 * e)), h[win])
+        # No round one: a wedge, blunt at one end.
+        v = v / (1 - 0.34 * np.clip(u / long, -1, 1))
+        e = 1 - (np.abs(u / long) ** 2.6 + np.abs(v / wide) ** 2.6) ** (1 / 2.6)
+        # Cleft across: each block has a height of its own.
+        joint = u / (0.62 * wide) + 0.35 * v / wide + 3 * die[0]
+        part = np.floor(joint)
+        rise = 0.62 + 0.38 * np.sin(2.4 * part + 6.28 * die[1]) * np.sign(die[2] - 0.3)
+        rise = np.where(np.abs(u / long + 0.25 * (die[3] - 0.5)) < 0.36, np.maximum(rise, 0.94), np.clip(rise, 0.34, 0.86))
+        lean = 0.16 * v / wide * (1 if die[4] > 0.5 else -1) + 0.10 * u / long
+        cleft = 0.80 + 0.20 * smooth(0.02, 0.16, np.minimum(joint - part, 1 - joint + part))
+        step = np.where(v * (1 if die[5] > 0.5 else -1) > 0.45 * wide, 0.62, 1.0)
+        top = high * rise * (1 + lean) * cleft * step * (1 + 0.16 * sheet.noise(win, 5800 + k, 17, 2))
+        body = np.minimum(top, 9.0 * np.maximum(e, 0) * wide)
+        # What has come down lies round it and comes out of the water here and there.
+        rubble = -3.2 + 3.4 * smooth(-0.95, 0.0, e) + 2.6 * sheet.noise(win, 5830 + k, 13, 2, mode='ridged') * smooth(-0.8, -0.1, e)
+        h[win] = np.where(e > -0.95, np.maximum(h[win], np.where(e > 0, np.maximum(body - 1.2, rubble), rubble)), h[win])
     return h
 
 
@@ -266,13 +304,15 @@ def shaped(h, xs, zs, inner, base, Z):
         g = table(s, g, t, k)
     # In the mountains the drawing says nothing: it goes over into them.
     g = np.maximum(g, h) * (1 - inner) + g * inner
+    g = g + (folds(s, g.copy(), getattr(Z, 'FOLDS', [])) - g) * inner
     for k, r in enumerate(Z.RIDGES):
         g = ridge(s, g, r, k)
-    for k, t in enumerate(Z.TERRACES):
-        g = terraces(s, g, t, k)
     for k, v in enumerate(Z.CUTS):
         g = cut(s, g, v, k)
     g = worn(s, g.astype(np.float32), inner, base, Z.WEAR, Z.STILL)
+    # People came after the rain.
+    for k, t in enumerate(Z.TERRACES):
+        g = terraces(s, g, t, k)
     # What has been silted up again and has to be open: the river, the ways through an edge.
     for k, v in enumerate(Z.CUTS):
         if v.get('open', True):
