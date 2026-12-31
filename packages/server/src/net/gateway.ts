@@ -270,7 +270,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     const own = id ? await p.characters.find(who.accountId, id) : null;
     if (!id || !own) return kick(s, 'not_found', 'That character does not exist.');
     s.account = who.accountId;
-    if (opts.devCharacters.length > 0 && ownsOneOf(opts.devCharacters, await p.characters.list(who.accountId))) s.dev = 'own';
+    if (opts.devCharacters.length > 0 && ownsOneOf(opts.devCharacters, await p.characters.known(who.accountId))) s.dev = 'own';
     s.away = own.away;
     // Only now, or a stranger could use up somebody else's tries.
     const wait = joins.take(id);

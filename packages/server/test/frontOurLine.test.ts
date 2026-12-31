@@ -48,6 +48,11 @@ describe('our own line, by the rules', () => {
     const g = rules(), l = g.lay(), i = g.net.sites.findIndex((s, k) => s.post !== null && l.side[k] === 'ours' && l.front[k] && g.o.posts[s.post.id]!.under !== s.id), id = g.net.sites[i]!.id as OutpostId, of = Object.keys(g.o.line!).filter((k) => m.f.planOfWall(g.net, k)!.on.some((q) => q.id === id)); expect(of.length).toBeGreaterThan(0);
     Object.assign(g.o.posts[id]!, { by: 'theirs', men: 6, built: 1 }); g.step(5000); for (const k of of) expect(g.o.line![k]?.ruin, k).toBeDefined(); const fresh = Object.keys(g.o.line!).filter((k) => !of.includes(k) && g.o.line![k]!.built < 0.05); expect(fresh.length).toBeGreaterThan(0);
   });
+  it('is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over', () => {
+    const g = rules(), all = Object.entries(g.o.posts), [id, small] = all.find(([k, w]) => w.by === 'ours' && w.under !== undefined && w.under !== k && w.men > 8)! as [OutpostId, (typeof all)[number][1]], strong = small.under!; const fewer = (): void => { g.o.posts[id]!.men = 5; };
+    fewer(); g.step(6 * MIN); expect(g.o.posts[id]!.men + g.o.bands.filter((b) => b.via.at(-1) === id).reduce((n, b) => n + b.men, 0)).toBeGreaterThan(8);
+    Object.assign(g.o.posts[strong]!, { by: 'theirs', men: 8, built: 1 }); fewer(); g.o.bands = []; g.step(6 * MIN); if (g.o.posts[id]!.by === 'ours') { expect(g.o.posts[id]!.under).toBe(strong); expect(g.o.posts[id]!.men).toBeLessThanOrEqual(5); expect(g.o.bands.filter((b) => b.side === 'ours' && b.via.at(-1) === id)).toHaveLength(0); g.step(25 * MIN); if (g.o.posts[id]!.by === 'ours') expect(g.o.posts[id]!.under).not.toBe(strong); }
+  });
   it('gets few new men in a day', () => { const g = rules(); g.o.reserve = 0; for (const w of Object.values(g.o.posts)) if (w.by === 'ours') w.men = Math.max(0, w.men - 3); const men = (): number => g.men(g.o, 'ours') + g.o.reserve! + g.o.bands.reduce((n, b) => n + (b.side === 'ours' ? b.men : 0), 0), was = men(); g.step(120 * MIN); expect(men() - was).toBeLessThan(6); });
 });
 

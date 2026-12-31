@@ -11,6 +11,7 @@ import { wallsOf } from './fort.ts';
 import { CAMP, CAMP_FIRES, CAMP_POSTS, CAMP_R, CAMP_WALLS, isCampGround } from './mesh/yard.ts';
 import { DECK_M, HANDS, TOWER_M, SMALL, STRONG, type Hand } from './ours/camp.ts';
 import { yawOf } from './ours/ring.ts';
+import { floorOf } from './ours/works.ts';
 import type { OutpostDef, Side } from './types.ts';
 
 /**
@@ -81,8 +82,8 @@ function work(plan: FrontPlan, p: OutpostDef, side: Side, how: Lies): Yard {
   const round = [at(-13, 5), at(-6, 11), at(6, 11.4), at(13, 4.6)].map((q) => near(q, 0.7, 5)).filter((q): q is Pt => q !== null);
   const hands: Yard['hands'] = side === 'theirs' ? [] : HANDS.flatMap((h) => { const t = !h.strong || how.strong ? items.find((q) => q.it.kind === h.at[0]) : undefined; if (!t) return []; const { x, z, yaw: a } = t.it, q = near({ x: x + h.at[1] * cos(a) + h.at[2] * sin(a), z: z - h.at[1] * sin(a) + h.at[2] * cos(a) }, 0.45, 2); return q ? [{ look: h.look, doing: h.doing, x: cm(q.x), z: cm(q.z), yaw: atan2(x - q.x, z - q.z), from: t.from }] : []; });
   // Ours: up on the platform first, two at the fire, one on his round, and as many again at a strong point, who go wherever one is missing.
-  const high = side === 'ours' ? items.find((q) => q.it.kind === 'ours_deck')?.it : undefined; if (high) posts.push({ x: high.x, z: high.z, yaw: high.yaw, doing: 'bow', up: DECK_M, pack: 1 });
-  const top = side === 'ours' && how.strong ? items.find((q) => q.it.kind === 'ours_tower')?.it : undefined; if (top) posts.push({ x: top.x, z: top.z, yaw: top.yaw, doing: 'bow', up: TOWER_M, pack: 1 });
+  const high = side === 'ours' ? items.find((q) => q.it.kind === 'ours_deck')?.it : undefined; if (high) posts.push({ x: high.x, z: high.z, yaw: high.yaw, doing: 'bow', up: floorOf(high, DECK_M), pack: 1 });
+  const top = side === 'ours' && how.strong ? items.find((q) => q.it.kind === 'ours_tower')?.it : undefined; if (top) posts.push({ x: top.x, z: top.z, yaw: top.yaw, doing: 'bow', up: floorOf(top, TOWER_M), pack: 1 });
   const face = (look: number): number => yaw + look * flip, seats = [0, 0];
   if (camp) for (const q of CAMP_POSTS) {
     if ('fire' in q) { const [r, a] = CAMP_FIRES[q.fire], o = at(r, a), t = yaw + 0.7 + seats[q.fire]++ * 1.6; man(near({ x: o.x + sin(t) * 2.7, z: o.z + cos(t) * 2.7 }, 0.5, 3), t + Math.PI, 'sit', q.pack); }

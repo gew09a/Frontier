@@ -6,7 +6,7 @@ import { standing } from '../ring.ts';
 import { warAt, type OutpostsWar, type OutpostWar } from '../state.ts';
 import { POST, type Stage } from '../tuning.ts';
 import type { Net, OutpostId, Side } from '../types.ts';
-import { facesOf, runsOf, wallLength, wallMen, wallPlan, wallsOn, type Run, type WallId, type WallPlan } from './ring.ts';
+import { facesOf, readEnd, runsOf, wallLength, wallMen, wallPlan, wallsOn, type Run, type WallId, type WallPlan } from './ring.ts';
 import { OURS } from './tuning.ts';
 
 /**
@@ -28,8 +28,8 @@ function trace(net: Net, side: readonly (Side | null)[]): { runs: Run[]; faces: 
 const apart = (a: number, b: number): number => { const d = Math.abs(a - b) % 16; return Math.min(d, 16 - d); };
 /** Where it has to run now. An outpost keeps looking where it has looked as long as a stretch hangs on it, and after that until it is plainly the wrong way: nobody carries his tents round for every camp that is taken. */
 export function lineWanted(net: Net, o: OutpostsWar, side: readonly (Side | null)[]): readonly WallId[] {
-  const t = trace(net, side), hangs = new Set(Object.keys(o.line ?? {}).flatMap((k) => k.split('~').map((q) => q.split('.')[0]!))); for (const [i, f] of t.faces) { const w = warAt(net, o, i); if (w && (w.face === undefined || (apart(w.face, f) > 3 && !hangs.has(net.sites[i]!.id)))) w.face = f; }
-  const look = [...t.faces.keys()].map((i) => warAt(net, o, i)?.face ?? t.faces.get(i)!).join(); if (look !== t.look) { t.look = look; t.ids = wallsOn(net, t.runs, (i) => warAt(net, o, i)?.face ?? t.faces.get(i) ?? 0); } return t.ids;
+  const t = trace(net, side), hangs = new Map(Object.keys(o.line ?? {}).flatMap((k) => k.split('~').filter((q) => !q.startsWith('@')).map((q) => { const e = readEnd(q); return [e.id, e.face] as const; }))); for (const [i, f] of t.faces) { const w = warAt(net, o, i); if (w && (w.face === undefined || (apart(w.face, f) > 3 && !hangs.has(net.sites[i]!.id)))) w.face = f; }
+  const face = (i: number): number => warAt(net, o, i)?.face ?? hangs.get(net.sites[i]!.id) ?? t.faces.get(i) ?? 0, look = [...t.faces.keys()].map(face).join(); if (look !== t.look) { t.look = look; t.ids = wallsOn(net, t.runs, face); } return t.ids;
 }
 
 /** What follows from our line for whoever is sent somewhere (front.ts, `Lay`). */

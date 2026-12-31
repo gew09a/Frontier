@@ -1,6 +1,7 @@
 import { AT_HOME, FRONT_ON, WORLD, WORLDS, isWorldId, type WorldId } from '@frontier/shared';
 import { div, h } from '../ui/dom.ts';
 import { reload } from './looks.ts';
+import { remember, said, wordsOf, type Said } from './said.ts';
 
 /**
  * The game's two worlds, as the page knows them. Which one this page is has been settled before its first module ran
@@ -25,11 +26,20 @@ export function goTo(id: WorldId): void {
   reload();
 }
 
-/** The server of this world says which front is fought here (shared frontline/outposts/switch.ts). A page laid out for the other one is loaded anew, once: true, it is on its way. Goes with that switch. */
-export function sameFront(front: boolean): boolean {
-  if (AT_HOME || front === FRONT_ON) return true;
-  try { const key = 'frontier.front'; if (sessionStorage.getItem(key) === (front ? '1' : '0')) return true; sessionStorage.setItem(key, front ? '1' : '0'); } catch { return true; }
-  const url = new URL(location.href); url.searchParams.delete('front'); history.replaceState(null, '', url); reload(); return false;
+/**
+ * The server of this world says which front is fought here (shared frontline/outposts/switch.ts), whose trees stand in it and whose bodies are worn (said.ts). A page that was laid out for
+ * something else is loaded anew, once: false, it is on its way. Where nothing can be kept it stays as it is.
+ */
+export function asTold(info: Said): boolean {
+  const words = wordsOf(info), url = new URL(location.href), asked = !AT_HOME && (info.front === true) !== FRONT_ON && url.searchParams.has('front');
+  let anew = asked;
+  if (remember(WORLD.id, info) && words !== wordsOf(said())) try { const key = 'frontier.told'; anew ||= sessionStorage.getItem(key) !== WORLD.id + words; sessionStorage.setItem(key, WORLD.id + words); } catch { /* then as it is */ }
+  if (!anew) return true;
+  url.searchParams.delete('front'); history.replaceState(null, '', url); reload(); return false;
+}
+/** Asked ahead, while the choice is on the screen: then the page of the other world is laid out the right way at once. */
+async function hear(id: WorldId): Promise<void> {
+  try { const r = await fetch(`${id === 'aldermark' ? '' : `/${id}`}/api/config`, { cache: 'no-store', signal: AbortSignal.timeout(8000) }); if (r.ok) remember(id, (await r.json()) as Said); } catch { /* then it hears it when it gets there */ }
 }
 
 /** Whether there is a second world behind this server. Asked of the first one, also from a page of the second, and asked again until it answers: a page may be there before its server is. */
@@ -55,6 +65,6 @@ export function createWorldChoice(parent: Element): HTMLElement {
     div('worlds__name', b, WORLDS[id].name); div('worlds__line', b, LINE[id]);
     b.addEventListener('click', () => { if (on) return; el.classList.add('is-going'); b.classList.add('is-on'); goTo(id); });
   }
-  void hasSecond().then((yes) => { el.hidden = !yes && AT_HOME; });
+  void hasSecond().then((yes) => { el.hidden = !yes && AT_HOME; if (yes) for (const id of Object.keys(WORLDS) as WorldId[]) if (id !== WORLD.id) void hear(id); });
   return el;
 }

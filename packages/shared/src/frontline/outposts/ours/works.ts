@@ -1,10 +1,11 @@
 import { atan2, cos, hypot, sin } from '../../../exact.ts';
 import { CELL_M } from '../../../continent/api.ts';
-import { contRoadDistance, contSites, contSlope } from '../../../continent/index.ts';
+import { contHeight, contRoadDistance, contSites, contSlope } from '../../../continent/index.ts';
 import type { Structure, StructureKind } from '../../../frontier/layout.ts';
 import { beyondBox, sizeOf, touch, type Box } from '../../../realm/boxes.ts';
 import { depthAt } from '../../../realm/ground.ts';
 import { hashString, mulberry32 } from '../../../rng.ts';
+import { levelSeat } from '../../../sense/lean.ts';
 import { frontCell } from '../../install.ts';
 import type { Net, SiteId } from '../types.ts';
 import { PACE_M, pathOf, type Pace } from './path.ts';
@@ -21,8 +22,10 @@ export interface WallItem { readonly it: Structure; /** There from this much of 
 export interface WallPost { readonly of: SiteId; readonly x: number; readonly z: number; readonly yaw: number; readonly doing: 'watch' | 'sit' | 'walk' | 'bow'; /** Which way is out, and how many metres behind the works he is. */ readonly out: number; readonly in: number; /** Metres above the ground, on a platform. */ readonly up?: number; readonly route?: readonly Spot[]; /** What he sits round. */ readonly fire?: Spot; /** What he looks after when he has nothing better to do: a piece of the line beside him. */ readonly mends?: Spot }
 interface Round { readonly x: number; readonly z: number; readonly r: number }
 export interface WallWorks { readonly plan: WallPlan; readonly items: readonly WallItem[]; /** The most needed first, for each of the outposts it hangs on. */ readonly posts: readonly WallPost[]; readonly clears: readonly Round[]; readonly yards: readonly (Round & { readonly grade: number })[]; readonly gates: readonly (Spot & { readonly yaw: number })[]; readonly mid: Round; readonly paces: readonly Pace[] }
-/** The floor of a platform. */
+/** The floor of a platform, above its own foot. */
 export const DECK_M = 1.9;
+/** And above the ground at its middle: it stands level, whatever the hill does. */
+export const floorOf = (it: Pick<Structure, 'kind' | 'x' | 'z' | 'yaw' | 's'>, high: number): number => Math.round((levelSeat(it, contHeight).y - contHeight(it.x, it.z) + high) * 100) / 100;
 /** And of a tower. */
 export const TOWER_M = 4.6;
 /** What one of them puts across, a few lengths of the same one after the other: `long` metres, there from `from` on. */
@@ -84,10 +87,10 @@ function work(plan: WallPlan): WallWorks {
   const taken: number[] = [], stand = (a: number, back = -1.75): Spot | null => { for (const [da, db] of [[0, 0], [0.9, 0], [-0.9, 0], [0, -0.7], [1.8, -0.5], [-1.8, -0.5], [2.8, 0], [-2.8, 0], [0, -1.6]] as const) { const p = at(a + da, back + db); if (!pace(a + da).shut && free(p) && contRoadDistance(p.x, p.z) > 0.6) return p; } return null; };
   const man = (of: SiteId, k: number, from: number, to: number): void => {
     // Halves of halves: whoever comes next stands where the largest gap is.
-    let f = 0.5, v = 0; for (let q = k + 1; q > 0; q >>= 1, f /= 2) if (q & 1) v += f; const a = from + (to - from) * v, turn = k % 7, here = at(a, 0);
+    let f = 0.5, v = 0; for (let q = k + 1; q > 0; q >>= 1, f /= 2) if (q & 1) v += f; const a = from + (to - from) * v, turn = k % 9, here = at(a, 0);
     if (turn === 4) { const r = [a - 19, a - 6, a + 7, a + 20].map((q) => (q < 3 || q > long - 3 || pace(q).shut ? null : at(q, LANE))).filter((q): q is Spot & { yaw: number } => q !== null && free(q)); if (r.length > 2) { posts.push({ of, x: cm(r[0]!.x), z: cm(r[0]!.z), yaw: here.yaw, out: here.yaw, in: -LANE, doing: 'walk', route: r.map((q) => ({ x: cm(q.x), z: cm(q.z) })) }); return; } }
-    if (turn === 6 || (turn === 3 && k > 6)) { const way = (q: { p: Spot }): number => hypot(q.p.x - here.x, q.p.z - here.z), near = fires.filter((q) => q.seats.length).sort((p, q) => way(p) - way(q))[0]; if (near && way(near) < 45) { const s = near.seats.shift()!; posts.push({ of, x: cm(s.x), z: cm(s.z), yaw: atan2(near.p.x - s.x, near.p.z - s.z), out: here.yaw, in: 13, doing: 'sit', fire: { x: cm(near.p.x), z: cm(near.p.z) } }); return; } }
-    const d = decks.find((q) => Math.abs(q.a - a) < 9 && !taken.includes(q.a)); if (d) { taken.push(d.a); posts.push({ of, x: cm(d.p.x), z: cm(d.p.z), yaw: d.p.yaw, out: d.p.yaw, in: 2.9, doing: 'bow', up: DECK_M }); return; }
+    if (turn === 6) { const way = (q: { p: Spot }): number => hypot(q.p.x - here.x, q.p.z - here.z), near = fires.filter((q) => q.seats.length).sort((p, q) => way(p) - way(q))[0]; if (near && way(near) < 45) { const s = near.seats.shift()!; posts.push({ of, x: cm(s.x), z: cm(s.z), yaw: atan2(near.p.x - s.x, near.p.z - s.z), out: here.yaw, in: 13, doing: 'sit', fire: { x: cm(near.p.x), z: cm(near.p.z) } }); return; } }
+    const d = decks.find((q) => Math.abs(q.a - a) < 9 && !taken.includes(q.a)); if (d) { taken.push(d.a); posts.push({ of, x: cm(d.p.x), z: cm(d.p.z), yaw: d.p.yaw, out: d.p.yaw, in: 2.9, doing: 'bow', up: floorOf({ kind: 'ours_deck', x: cm(d.p.x), z: cm(d.p.z), yaw: d.p.yaw, s: 1 }, DECK_M) }); return; }
     const p = stand(a) ?? stand(a + 4) ?? stand(a - 4) ?? stand(a, LANE); if (!p) return; feet.push(p); const m = at(a + 1.4, -0.4); posts.push({ of, x: cm(p.x), z: cm(p.z), yaw: here.yaw + dice(-0.3, 0.3), out: here.yaw, in: 1.75, doing: 'watch', mends: { x: cm(m.x), z: cm(m.z) } });
   };
   const men = wallMen(plan), cut = men.length > 1 ? long * (men[0]!.men / Math.max(1, men[0]!.men + men[1]!.men)) : long; for (const [i, m] of men.entries()) for (let k = 0; k < m.men; k++) man(m.id, k, i ? cut : 0, i || men.length < 2 ? long : cut);

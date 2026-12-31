@@ -100,13 +100,13 @@ export function offspring(pid: number): number[] {
   return of(pid);
 }
 
-export function container(databaseUrl: string, port: number, o: { tree?: string; env?: Record<string, string> } = {}): Container {
+export function container(databaseUrl: string, port: number, o: { tree?: string; env?: Record<string, string>; /** For Node itself, before the script. */ node?: string[] } = {}): Container {
   const env = { ...process.env, NODE_ENV: '', OPENAI_API_KEY: '', DM_EVERY_DAYS: '', START_ZONE: 'briarvale', AUTO_MIGRATE: '1', RATE_LIMIT_SCALE: '100', ADMIN_TOKEN: '', HOST: '127.0.0.1', PORT: String(port), DATABASE_URL: databaseUrl, ...o.env };
   let text = '', restarts = 0, code: number | null = null, child: ChildProcess, leaving = false, end = (_c: number | null): void => {};
   const gone = new Promise<number | null>((resolve) => { end = resolve; });
   const live = (): void => {
     // A group of its own, so that it can be killed whole.
-    child = spawn(process.execPath, ['scripts/start.mjs'], { cwd: o.tree ?? root, env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+    child = spawn(process.execPath, [...(o.node ?? []), 'scripts/start.mjs'], { cwd: o.tree ?? root, env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
     for (const s of [child.stdout!, child.stderr!]) s.on('data', (d) => { text += d; });
     child.once('exit', (c) => setTimeout(() => {
       // ON_FAILURE, and only for one that is wanted.

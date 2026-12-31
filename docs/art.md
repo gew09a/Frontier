@@ -11,7 +11,7 @@ Somebody makes models, clips and pictures for us; this page says how they get in
 3. Read what it says. `refused` was left out and why; `note` is for whoever made it: a foot that slides, a bone nobody knows.
 4. Start `npm run dev` anew: which list there is, is looked up when the page is built. Exactly one `index-*.json` may lie in the folder; when it is copied, replace the folder.
 
-`npm run build` and `npm run pack:friend` take the folder along. Whatever is built from git does not have it.
+`npm run build` and `npm run pack:friend` take the folder along. Whatever is built from git does not have it. For the server online `scripts/online-branch.sh <commit> <packed folder> <private repository>` makes a branch that has both, in a private repository and nowhere else.
 
 The packer (`scripts/art/`) turns every bone straight at rest, makes simpler bodies where a delivery has none, thins out keys nobody would miss, measures how fast the feet of a gait really go, and puts it all in small bundles whose name is their content.
 
