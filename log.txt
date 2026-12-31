@@ -1,30 +1,44 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontOutpostsWorld.test.ts (7 tests | 1 failed) 18391ms
-   ❯ the front, where somebody stands before it (7)
-     ✓ has taken the place of the line and of the checkpoints 5423ms
-     × is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 2731ms
-     ✓ comes back to them if nobody stays 1403ms
-     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 820ms
-     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 367ms
-     ✓ is saved with the war, only what has changed, and is the same when it is read again 251ms
-     ✓ is told in small pieces while nothing happens 604ms
+ ❯ packages/client/test/front-gates.test.ts (5 tests | 1 failed) 278756ms
+   ✓ leads home through a gate from every side, and out again 245ms
+   ✓ walks round it when it lies between 22ms
+   ✓ goes straight on where no wall stands, and between two who are both within 0ms
+   × does not lead in circles round the camp, whatever the road says 14661ms
+   ✓ nor from one trunk to the next with the camp between them 263825ms
+ ✓ packages/client/test/front-guide.test.ts (2 tests) 4ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/frontOutpostsWorld.test.ts > the front, where somebody stands before it > is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours
-AssertionError: expected 106.58559612243505 to be less than 30
- ❯ packages/server/test/frontOutpostsWorld.test.ts:44:133
+ FAIL  packages/client/test/front-gates.test.ts > does not lead in circles round the camp, whatever the road says
+AssertionError: expected [ …(8) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "-150,-856 to -260,-1190: 0 m for 351, 0 times through the wall, 351 left",
++   "-260,-1190 to -150,-856: 0 m for 351, 0 times through the wall, 351 left",
++   "-158,-813 to -260,-1190: 0 m for 391, 0 times through the wall, 391 left",
++   "-260,-1190 to -158,-813: 0 m for 391, 0 times through the wall, 391 left",
++   "-173,-846 to -260,-1190: 0 m for 355, 0 times through the wall, 355 left",
++   "-260,-1190 to -173,-846: 0 m for 355, 0 times through the wall, 355 left",
++   "-199,-833 to -260,-1190: 0 m for 362, 0 times through the wall, 362 left",
++   "-260,-1190 to -199,-833: 0 m for 362, 0 times through the wall, 362 left",
++ ]
+
+ ❯ packages/client/test/front-gates.test.ts:49:15
 
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 
- Test Files  1 failed (1)
+ Test Files  1 failed | 1 passed (2)
       Tests  1 failed | 6 passed (7)
-   Start at  14:04:01
-   Duration  18.57s (tests 100%)
+   Start at  13:59:54
+   Duration  283.74s (tests 98%, transform 1%)
 
 
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontOutpostsWorld.test.ts,title=packages/server/test/frontOutpostsWorld.test.ts > the front%2C where somebody stands before it > is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot%2C and then it is ours,line=44,column=133::AssertionError: expected 106.58559612243505 to be less than 30%0A ❯ packages/server/test/frontOutpostsWorld.test.ts:44:133%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/front-gates.test.ts,title=packages/client/test/front-gates.test.ts > does not lead in circles round the camp%2C whatever the road says,line=49,column=15::AssertionError: expected [ …(8) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "-150,-856 to -260,-1190: 0 m for 351, 0 times through the wall, 351 left",%0A+   "-260,-1190 to -150,-856: 0 m for 351, 0 times through the wall, 351 left",%0A+   "-158,-813 to -260,-1190: 0 m for 391, 0 times through the wall, 391 left",%0A+   "-260,-1190 to -158,-813: 0 m for 391, 0 times through the wall, 391 left",%0A+   "-173,-846 to -260,-1190: 0 m for 355, 0 times through the wall, 355 left",%0A+   "-260,-1190 to -173,-846: 0 m for 355, 0 times through the wall, 355 left",%0A+   "-199,-833 to -260,-1190: 0 m for 362, 0 times through the wall, 362 left",%0A+   "-260,-1190 to -199,-833: 0 m for 362, 0 times through the wall, 362 left",%0A+ ]%0A%0A ❯ packages/client/test/front-gates.test.ts:49:15%0A%0A
