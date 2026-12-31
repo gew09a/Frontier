@@ -1,15 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/frontAssault.test.ts > a post > stands full of squads, falls quarter by quarter with its officer, and is ours after three waves
-67 5 5 5 5 5 5 5 5 5 6 5 6 5 officers Vhar Master Slinger gap 15.0
+ ✓ packages/client/test/atlas.test.ts (17 tests) 652ms
+   ✓ the ground under the round map (1)
+     ✓ has water blue, woods darker than fields, and roads on it 320ms
+ ✓ packages/client/test/front-way.test.ts (3 tests) 11571ms
+   ✓ the way the arrow leads (3)
+     ✓ leads from the camp to everything a newcomer is sent for 6556ms
+     ✓ and from each heap to the next ones, from whichever side he comes 2702ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1478ms
 
- ✓ packages/server/test/frontAssault.test.ts (1 test) 15535ms
-   ✓ a post (1)
-     ✓ stands full of squads, falls quarter by quarter with its officer, and is ours after three waves 7640ms
-
- Test Files  1 passed (1)
-      Tests  1 passed (1)
-   Start at  14:47:22
-   Duration  15.73s (tests 100%)
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+   Start at  14:47:31
+   Duration  17.05s (tests 72%, transform 22%, import 5%)
 
