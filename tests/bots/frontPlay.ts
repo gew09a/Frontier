@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { CONTINENT, CONTINENT_CLIMB, FLYING, ON_FOOT, PEOPLE, TALES, aggroReach, enderOf, goalOpen, isLastWord, isSteed, regionAt, resolveCollisions, type ClassId, type TaleDef } from '@frontier/shared';
-import { FRONT_PLAN, FRONT_TALES, HAUNTS, frontNow, jobOf, landOf, linksOf, nodeOf, spotOf, standOf, trailOf, walkAt, walkLength, wildPower, handsAt, type JobDef, type NodeId } from '@frontier/shared/frontline';
+import { FRONT_PLAN, FRONT_TALES, HAUNTS, TRIO, frontNow, jobOf, landOf, linksOf, nodeOf, spotOf, standOf, trailOf, walkAt, walkLength, wildPower, handsAt, type JobDef, type NodeId } from '@frontier/shared/frontline';
 import { WILDER, createAvoid, type Avoid } from '../../packages/client/src/ui/frontline/avoid.ts';
 import { aldermarkGround } from '../../packages/client/src/ui/logic/route/grounds.ts';
 import { createGuide, type Guide, type Lead } from '../../packages/client/src/ui/logic/route/guide.ts';
@@ -284,7 +284,7 @@ export function play(quest: string, who: string, seed: number): Played {
 function team5(who: string, i: number, c: ClassId): 'bulwark' | 'hearthkeeper' | undefined { return who !== 'five' ? undefined : i === 0 && c === 'warrior' ? 'bulwark' : i === 1 && c === 'mage' ? 'hearthkeeper' : undefined; }
 
 const QUESTS = FRONT_TALES.filter((t) => t.goals.some((g) => g.t === 'war' && g.act === 'job')).map((t) => t.id.split(':').pop()!);
-const sizesOf = (quest: string): string[] => { const n = TALES[`tale:shore:${quest}`]!.group; return n === 5 ? ['five'] : n === undefined || n === 1 ? ['warrior', 'mage', 'ranger'] : ['warrior', 'mage', 'ranger', 'three']; };
+const sizesOf = (quest: string): string[] => { const n = TALES[`tale:shore:${quest}`]!.group; return n === 5 ? ['five'] : n === TRIO ? ['three'] : n === undefined || n === 1 ? ['warrior', 'mage', 'ranger'] : ['warrior', 'mage', 'ranger', 'three']; };
 
 const mean = (v: readonly number[]): number => (v.length ? v.reduce((x, y) => x + y, 0) / v.length : 0);
 function table(all: readonly Played[]): void {
