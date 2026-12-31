@@ -1,29 +1,23 @@
 
-> frontier@0.1.0 smoke:production
-> node --import tsx tests/production/smoke.ts
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-  ok  refuses to run without a database (--ephemeral)
-  ok  refuses a database without tables, and says what to do
-  ok  npm run db:migrate prepares it
-  ok  serves the built client
-  ok  with its script, to be kept for ever
-  ok  the dashboard comes with a strict policy
-  ok  says that it saves and that there are no dev commands
-  ok  no admin API with a short token, and the log says why
-  ok  dev commands do nothing
-  ok  stops when asked, with everything saved
-  ok  with a strong token there is an admin API, for whoever has it
-  ok  the character is still there
-  ok  a new player gets from the front page into the world, in a real browser
-  ok  the dashboard opens under its policy
-  ok  neither of them has anything to complain about
-  ok  no key in the log
-  ok  two worlds, and what is tried is on in the second alone
-  ok  the link opens the second world, and its page is laid out as its server says
-      start screen: 8.1 MB
-      in the world: 11.9 MB
-  ok  name, class, play: he is in the second world
-      a minute later: 12.3 MB
-  ok  the server goes and comes, and he stands where he stood, without touching a key
-  ok  nothing broke on the page
-Production smoke: 21 checks passed
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 216930ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 206390ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 9676ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 826ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  19:41:21
+   Duration  224.05s (tests 97%, transform 2%, import 1%)
+
