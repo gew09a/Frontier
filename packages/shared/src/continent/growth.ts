@@ -10,7 +10,7 @@ import { alike } from './nearBiomes.ts';
  */
 export type GrowthKind =
   // Trees and large plants of the mild country
-  | 'redwood' | 'mossoak' | 'chestnut' | 'fieldelm' | 'poplar' | 'hawthorn' | 'appletree' | 'rowan' | 'redoak' | 'goldbeech' | 'goldbirch' | 'mangrove' | 'bogcypress' | 'seapine'
+  | 'redwood' | 'mossoak' | 'chestnut' | 'fieldelm' | 'poplar' | 'hawthorn' | 'appletree' | 'rowan' | 'redoak' | 'goldbeech' | 'goldbirch' | 'windthorn' | 'mangrove' | 'bogcypress' | 'seapine'
   // of the cold
   | 'spruce' | 'larch' | 'snowfir' | 'tundrabirch' | 'stormpine'
   // of the dry
@@ -46,7 +46,7 @@ export interface GrowthDef {
 const g = (r: number, h: number, gap: number, slope: number, more: Partial<GrowthDef> = {}): GrowthDef => ({ r, h, gap, slope, ...more });
 
 export const GROWTH: Readonly<Record<GrowthKind, GrowthDef>> = {
-  redwood: g(2.2, 56, 9, 0.8), mossoak: g(1.15, 24, 9, 0.8), chestnut: g(1, 24, 6.6, 0.8), fieldelm: g(0.7, 16, 8, 0.7), poplar: g(0.5, 24, 5, 0.6), hawthorn: g(0.45, 6.5, 6, 0.8, { wind: true }), appletree: g(0.4, 6.4, 6, 0.4), rowan: g(0.32, 8.5, 6, 0.9), redoak: g(1.1, 24, 8.4, 0.8), goldbeech: g(0.95, 24, 6.8, 0.8), goldbirch: g(0.42, 19, 5.6, 0.9),
+  redwood: g(2.2, 56, 9, 0.8), mossoak: g(1.15, 24, 9, 0.8), chestnut: g(1, 24, 6.6, 0.8), fieldelm: g(0.7, 16, 8, 0.7), poplar: g(0.5, 24, 5, 0.6), hawthorn: g(0.45, 6.5, 6, 0.8, { wind: true }), appletree: g(0.4, 6.4, 6, 0.4), rowan: g(0.32, 8.5, 6, 0.9), redoak: g(1.1, 24, 8.4, 0.8), goldbeech: g(0.95, 24, 6.8, 0.8), goldbirch: g(0.42, 19, 5.6, 0.9), windthorn: g(0.45, 6.5, 6, 0.8, { wind: true }),
   mangrove: g(1.5, 11, 6.5, 0.5, { wet: [0, 1.1] }), bogcypress: g(1.4, 27, 7, 0.4, { wet: [0, 1.3] }), seapine: g(0.6, 12, 7, 0.9, { wind: true }),
   spruce: g(0.6, 30, 5.6, 1), larch: g(0.6, 25, 6.4, 1), snowfir: g(0.7, 27, 6.4, 0.9), tundrabirch: g(0.35, 5, 5, 0.7), stormpine: g(0.7, 19, 8, 1, { wind: true }),
   olive: g(0.8, 8, 7, 0.7), juniper: g(0.6, 7, 6.5, 1), umbrella: g(0.55, 11, 11, 0.5), bottletree: g(1.9, 16, 13, 0.4), drythorn: g(0.4, 5.5, 5.5, 0.8), saguaro: g(0.45, 7, 5.5, 0.7), cactus: g(1, 3.6, 4.5, 0.7), datepalm: g(0.4, 13, 4.6, 0.5),
@@ -128,12 +128,12 @@ export const BIOME_GROWTH: Readonly<Record<BiomeId, BiomeGrowth>> = alike({
   valemead: b(3, 0.88, 110, [['redoak', 0.3, 0.7, 1.05], ['goldbirch', 0.26, 0.8, 1.1], ['rowan', 0.2, 0.8, 1.2], ['boulder', 0.24, 0.5, 1.4]]),
   larchwood: b(56, 0.35, 60, [['spruce', 0.44, 0.75, 1.25], ['larch', 0.2, 0.85, 1.1], ['goldbirch', 0.14, 0.8, 1.1], ['goldbeech', 0.08, 0.7, 0.95], ['snag', 0.04, 0.8, 1.1], ['boulder', 0.1, 0.9, 1.8]]),
   // The Western Moors: not one tree. What stands up is stone.
-  moorheath: b(6, 0.75, 60, [['tor', 0.28, 0.7, 1.5], ['menhir', 0.08, 0.7, 1.15], ['boulder', 0.64, 0.5, 1.7]], [['stonering', 0.12], ['avenue', 0.05]]),
-  silvergrass: b(2.4, 0.85, 80, [['tor', 0.32, 0.5, 1.2], ['boulder', 0.56, 0.5, 1.5], ['menhir', 0.12, 0.6, 1]], [['stonering', 0.05]]),
+  moorheath: b(5, 0.75, 60, [['tor', 0.04, 0.9, 1.4], ['crag', 0.2, 0.5, 1.3], ['menhir', 0.05, 0.7, 1.15], ['boulder', 0.71, 0.5, 1.7]], [['stonering', 0.12], ['avenue', 0.05]]),
+  silvergrass: b(2, 0.85, 80, [['crag', 0.2, 0.5, 1.1], ['boulder', 0.72, 0.5, 1.5], ['menhir', 0.08, 0.6, 1]], [['stonering', 0.05]]),
   // The Western Cape: thorns bent by the wind, one here and one there.
-  sheepdown: b(3, 0.8, 80, [['hawthorn', 0.5, 0.6, 1.1], ['boulder', 0.42, 0.5, 1.3], ['fieldelm', 0.08, 0.6, 0.8]]), wetsand: b(1.5, 0.7, 60, [['boulder', 0.6, 0.5, 1.3], ['log', 0.4, 0.6, 1]]),
+  sheepdown: b(2.6, 0.85, 90, [['windthorn', 0.5, 0.6, 1.1], ['boulder', 0.5, 0.5, 1.3]]), wetsand: b(1.5, 0.7, 60, [['boulder', 0.6, 0.5, 1.3], ['log', 0.4, 0.6, 1]]),
   // The Southwest Cape.
-  chalkdown: b(2.6, 0.85, 90, [['seapine', 0.42, 0.6, 1], ['hawthorn', 0.3, 0.5, 0.9], ['boulder', 0.28, 0.5, 1.2]]), chalkcliff: b(7, 0.6, 60, [['seapine', 0.4, 0.7, 1.1], ['boulder', 0.6, 0.6, 1.5]]),
+  chalkdown: b(2.4, 0.85, 90, [['seapine', 0.45, 0.6, 1], ['windthorn', 0.45, 0.5, 0.9], ['boulder', 0.1, 0.5, 1]]), chalkcliff: b(4, 0.6, 60, [['seapine', 0.7, 0.7, 1.1], ['windthorn', 0.3, 0.5, 0.9]]),
 });
 
 /** Where a country's ground carries something else than the same ground does elsewhere. */
@@ -153,6 +153,7 @@ const GROWTH_IN: Partial<Record<RegionId, Partial<Record<BiomeId, BiomeGrowth>>>
 const WATERSIDE = b(12, 0.72, 50, [['mossoak', 0.44, 0.5, 0.9], ['hawthorn', 0.2, 0.7, 1.15], ['fieldelm', 0.1, 0.7, 1], ['poplar', 0.05, 0.7, 1], ['willow', 0.05, 0.75, 1], ['log', 0.08, 0.7, 1.1], ['stump', 0.08, 0.4, 0.7]]);
 /** A few stands of very old oaks, far apart, one's own height through the trunk, with fallen ones between them. */
 const VETERANS = b(15, 0.1, 60, [['mossoak', 0.66, 1.25, 1.75], ['beech', 0.12, 1.05, 1.3], ['log', 0.1, 1.2, 1.8], ['boulder', 0.08, 0.9, 1.8], ['stump', 0.04, 0.9, 1.3]]);
+const MOORSIDE = b(4, 0.7, 50, [['boulder', 0.8, 0.5, 1.3], ['stump', 0.2, 0.3, 0.5]]), BARE_SCREE = b(20, 0.45, 45, [['crag', 0.66, 0.5, 1.5], ['boulder', 0.34, 0.7, 1.7]]), CAPE_CLIFF = b(7, 0.6, 60, [['crag', 0.5, 0.5, 1.1], ['boulder', 0.5, 0.6, 1.4]]);
 const FRONT_GROWTH: Readonly<Record<string, Partial<Record<BiomeId, BiomeGrowth>>>> = {
   f_strand: { oldgrowth: VETERANS, marsh: WATERSIDE, meadow: b(3, 0.85, 90, [['seapine', 0.4, 0.7, 1.1], ['hawthorn', 0.3, 0.7, 1.1], ['boulder', 0.3, 0.6, 1.3]]), heath: b(6, 0.7, 60, [['hawthorn', 0.4, 0.6, 1.1], ['seapine', 0.2, 0.6, 1], ['boulder', 0.4, 0.6, 1.4]]), broadleaf: b(44, 0.4, 56, [['mossoak', 0.38, 0.6, 1.05], ['beech', 0.36, 0.7, 1.05], ['oak', 0.1, 0.85, 1.05], ['stump', 0.04, 0.5, 0.9], ['log', 0.05, 0.7, 1.1], ['boulder', 0.07, 0.6, 1.4]]) },
   // Open fields with a tree here and there, and small woods that end where the field begins.
@@ -160,6 +161,10 @@ const FRONT_GROWTH: Readonly<Record<string, Partial<Record<BiomeId, BiomeGrowth>
   f_underbough: { oldgrowth: VETERANS, marsh: WATERSIDE, broadleaf: b(72, 0.2, 70, [['mossoak', 0.38, 0.6, 1.05], ['beech', 0.36, 0.7, 1.05], ['oak', 0.1, 0.85, 1.05], ['stump', 0.04, 0.5, 0.9], ['log', 0.05, 0.7, 1.1], ['boulder', 0.07, 0.6, 1.4]]), meadow: b(5, 0.8, 60, [['mossoak', 0.4, 0.6, 0.9], ['hawthorn', 0.34, 0.8, 1.2], ['log', 0.1, 0.7, 1.1], ['boulder', 0.16, 0.6, 1.2]]) },
   // Birches by the water instead of willows, for their leaves are off earlier.
   f_eastwood: { marsh: b(16, 0.7, 50, [['goldbirch', 0.5, 0.7, 1.1], ['redoak', 0.16, 0.6, 0.85], ['log', 0.18, 0.7, 1.2], ['stump', 0.06, 0.4, 0.7], ['boulder', 0.1, 0.5, 1.2]]) },
+  // No tree anywhere on the moors, not by the water and not under a wall; on the cape only thorns.
+  f_moor: { marsh: MOORSIDE, scree: BARE_SCREE }, f_moorhigh: { marsh: MOORSIDE, scree: BARE_SCREE },
+  f_westcape: { marsh: b(5, 0.7, 50, [['windthorn', 0.4, 0.6, 1], ['boulder', 0.4, 0.5, 1.2], ['log', 0.2, 0.7, 1]]), scree: BARE_SCREE, seacliff: CAPE_CLIFF }, f_westshore: { scree: BARE_SCREE, seacliff: CAPE_CLIFF, sheepdown: b(1, 0.8, 80, [['boulder', 1, 0.5, 1.2]]) },
+  f_southcape: { beach: b(1.5, 0.6, 60, [['log', 0.6, 0.6, 1], ['boulder', 0.4, 0.5, 1]]), scree: BARE_SCREE },
   f_falls: { conifer: b(78, 0.34, 66, [['spruce', 0.6, 0.7, 1.35], ['fir', 0.18, 0.7, 1.1], ['larch', 0.07, 0.9, 1.15], ['snag', 0.03, 0.8, 1.1], ['log', 0.05, 0.7, 1.1], ['boulder', 0.07, 0.9, 1.8]]), oldgrowth: b(52, 0.25, 60, [['mossoak', 0.4, 0.8, 1.2], ['fir', 0.36, 0.7, 1.1], ['log', 0.12, 0.9, 1.4], ['boulder', 0.12, 1, 1.7]]) },
   f_shoulder: { oldgrowth: VETERANS, marsh: WATERSIDE, conifer: b(66, 0.4, 60, [['spruce', 0.5, 0.75, 1.25], ['fir', 0.14, 0.8, 1.1], ['larch', 0.22, 0.85, 1.15], ['snag', 0.05, 0.8, 1.1], ['boulder', 0.09, 0.9, 1.8]]) },
   f_fen: { oldgrowth: VETERANS, marsh: WATERSIDE, meadow: b(4, 0.8, 70, [['mossoak', 0.7, 0.6, 0.95], ['hawthorn', 0.3, 0.7, 1]]) },
