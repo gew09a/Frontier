@@ -1,1 +1,15 @@
-N 60 seed 1: not ours after 24 days. 16873 hours played. 1.1 took Saltmouth (village, chance 0.81); 1.6 LOST Saltmouth; 2.0 took Saltmouth (village, chance 0.79); 2.5 LOST Saltmouth; 3.2 took Saltmouth (village, chance 0.82); 3.7 LOST Saltmouth; 4.2 took Saltmouth (village, chance 0.76); 4.6 LOST Saltmouth; 6.2 took Saltmouth (village, chance 0.68); 6.4 LOST Saltmouth; 7.0 took Saltmouth (village, chance 0.29); 7.4 LOST Saltmouth; 8.0 took Saltmouth (village, chance 0.68); 8.4 took Southwood Camp (works, chance 0.33); 8.5 LOST Southwood Camp; 9.3 took Longbridge (village, chance 0.52); 9.4 LOST Longbridge; 9.5 LOST Saltmouth; 11.0 took Saltmouth (village, chance 0.74); 11.8 LOST Saltmouth; 13.1 took Saltmouth (village, chance 0.83); 13.7 LOST Saltmouth; 14.2 took Saltmouth (village, chance 0.84); 15.3 took Longbridge (village, chance 0.42); 15.4 LOST Longbridge; 15.4 LOST Saltmouth; 15.8 took Saltmouth (village, chance 0.69); 16.5 LOST Saltmouth; 17.0 took Saltmouth (village, chance 0.70); 17.3 LOST Saltmouth; 18.1 took Saltmouth (village, chance 0.83); 18.5 LOST Saltmouth; 19.0 took Saltmouth (village, chance 0.75); 19.5 LOST Saltmouth; 20.1 took Saltmouth (village, chance 0.78); 20.5 LOST Saltmouth; 20.8 took Saltmouth (village, chance 0.59); 22.5 LOST Saltmouth; 22.8 took Saltmouth (village, chance 0.65); 23.4 took Longbridge (village, chance 0.70); 23.4 LOST Longbridge; 23.5 LOST Saltmouth
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/aldermark.test.ts (14 tests) 51279ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 47247ms
+     ✓ remembers who was killed, also while nobody is there 665ms
+   ✓ getting about (6)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 2656ms
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  15:20:20
+   Duration  56.27s (tests 91%, transform 7%, import 1%)
+
