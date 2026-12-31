@@ -1,10 +1,14 @@
-POST ranger o784 rim seed 1: OURS; empty after 2.3, banner 2.7, end 3.7 min; 0 falls, 3 sat there, at most 2 at once; also came: wild_rick
-POST ranger o273 rise seed 2: not cleared; empty after -, banner -, end 4.0 min; 0 falls, 3 sat there, at most 0 at once
-POST ranger o960 rim seed 3: OURS; empty after 2.7, banner 3.6, end 4.9 min; 2 falls, 3 sat there, at most 4 at once; also came: wild_hull_crab, wild_slipper_crab, wild_chaff_tick, men sent for it
-POST ranger o543 rise seed 4: OURS; empty after 1.6, banner 7.2, end 8.8 min; 1 falls, 3 sat there, at most 2 at once, lost again 1; also came: wild_low_wolf, men sent for it
-POST ranger o1036 open seed 5: OURS; empty after 1.5, banner 3.3, end 4.3 min; 1 falls, 3 sat there, at most 3 at once; also came: men sent for it
-POST ranger o711 road seed 6: OURS; empty after 0.8, banner 1.6, end 2.6 min; 0 falls, 3 sat there, at most 2 at once
-POST ranger o195 pass seed 7: OURS; empty after 1.4, banner 2.0, end 2.9 min; 0 falls, 3 sat there, at most 2 at once
-POST ranger o941 rim seed 8: OURS; empty after 2.0, banner 2.8, end 4.9 min; 0 falls, 3 sat there, at most 3 at once; also came: wild_low_wolf, wild_spark_midge, men sent for it, wild_thatchback
-POST ranger o525 rise seed 9: nobody gets up there from our side
-POST ranger o971 rim seed 10: OURS; empty after 1.4, banner 2.1, end 2.9 min; 0 falls, 3 sat there, at most 2 at once
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/front-way-ring.test.ts (3 tests) 18516ms
+   ✓ the arrow and the ring round the portal (3)
+     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 3294ms
+     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 5110ms
+     ✓ where there is no gap it leads through the weakest one, and says so 884ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  19:18:55
+   Duration  18.73s (tests 100%)
+
