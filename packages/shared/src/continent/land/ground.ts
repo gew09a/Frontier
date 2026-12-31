@@ -36,7 +36,7 @@ export function createGround(data: LandData): Ground {
   const bedKind = new Uint8Array(riv.x.length); beds.shaped.forEach((s, k) => { if (s) bedKind.fill(riv.kinds[k] === 'lava' ? 1 : 2, riv.start[k]!, riv.start[k + 1]!); });
   beds.plain.forEach((p, i) => { if (p) { bedKind[i] = 0; if (i > 0) bedKind[i - 1] = 0; } });
   // Roads that are cut into the hill instead of lying on a broad ramp.
-  const { left: bedL, right: bedR, deep: bedDeep, bank: bedBank } = beds, dug = new Uint8Array(roads.x.length); for (const [k, a, b] of data.dug) dug.fill(1, roads.start[k]! + a, roads.start[k]! + b);
+  const { left: bedL, right: bedR, deep: bedDeep, bank: bedBank } = beds, dug = new Uint8Array(roads.x.length); for (const [k, a, b] of data.dug) dug.fill(roads.kinds[k] === 'path' ? 2 : 1, roads.start[k]! + a, roads.start[k]! + b);
 
   // Bound here once: these run thousands of times for every tile, and an import costs a call to look up in some loaders.
   const sway = swell, soft = smooth, nearest = nearestLine, deepOf = troughDepth, banksOf = troughBank;
@@ -126,6 +126,11 @@ export function createGround(data: LandData): Ground {
     if (bridge) return out < 0.9 ? lv : h;
     if (a !== b && (a === ROAD_FLAG.bridge || b === ROAD_FLAG.bridge)) return out < 0.9 ? lv : lv + (h - lv) * soft(0.9, 5, out);
     if (a === ROAD_FLAG.ford || b === ROAD_FLAG.ford) return lv + (h - lv) * soft(0.4, 4, out);
+    // What feet have worn: into the slope above as steep as earth will stand, its spoil below, and nothing else of the hill is touched.
+    if (dug[q.piece]! === 2) {
+      const off = out < 0 ? 0 : out, low = lv - 1.05 * off, up = lv + 1.6 * off, to = h < low ? low : h > up ? up : h, r = nearest(riv, nearRiver, tile, x, z);
+      return h + (to - h) * (1 - soft(11, SHOULDER, out)) * (r.piece >= 0 ? soft(0.5, 4, r.d - r.half) : 1);
+    }
     // All of `q` is asked before the river is: both answers lie in the same place.
     const across = q.d / q.half;
     // Dug: as far into the hill as the hill is high there, and a ditch where its water comes down.
