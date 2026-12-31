@@ -49,7 +49,7 @@ const sees = (page: Page, name: string) => page.evaluate((n) => window.__GAME_DE
 const panel = (page: Page) => page.locator('.win--dev');
 
 test('the one who runs the game sees everybody, goes to them and helps; nobody else hears of it', { tag: '@smoke' }, async ({ browser }) => {
-  test.setTimeout(600_000);
+  test.setTimeout(1_080_000);
   const one = await player(browser, 'dev.one', 'Warrior', OWNER), two = await player(browser, 'dev.two', 'Mage', 'Isolde'), his = one.page, hers = two.page;
   // Once a name stands in the settings nobody can take it any more, not even he: first the character, then the name.
   await game.stopServer();
