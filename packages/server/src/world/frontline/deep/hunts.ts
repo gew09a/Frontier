@@ -88,7 +88,7 @@ function scent(f: FrontWar, d: Deep, h: Hunt): void {
 /** They are home again, or nobody is left of them. */
 function end(f: FrontWar, d: Deep, h: Hunt): void {
   if (h.flesh) for (const id of h.flesh.keys()) { const e = f.zone.enemies.get(id); if (e && e.state !== 'dead') { clearThreat(e.threat); removeEntity(f.zone, id); } }
-  giveBack(f, h.of, Math.max(0, h.men)); d.hunts = d.hunts.filter((o) => o !== h);
+  giveBack(f, h.of, Math.max(0, h.men), h.set - Math.max(0, h.men)); d.hunts = d.hunts.filter((o) => o !== h);
 }
 /** Everybody back where he belongs, at once: the switch is off, or the server goes. */
 export function callHome(f: FrontWar, d: Deep): void { for (const h of [...d.hunts]) end(f, d, h); }

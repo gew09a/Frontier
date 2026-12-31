@@ -9,6 +9,7 @@ import { BLOWS, DEEP, DEEP_ABILITIES, FRONT_PLAN, GAP, answerFor, blowOf, blowWo
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { PLAYERS, oneOf, twoOf } from '../../../tests/bots/frontDeep.ts';
+import { raids } from '../../../tests/bots/frontRaids.ts';
 import { dress, fight } from '../../../tests/bots/frontPower.ts';
 
 /** "Behind the lines" (shared frontline/deep): with the switch off everything is what it was; with it on skill may beat power, somebody runs for help, and the answer goes by how many we are. */
@@ -95,6 +96,10 @@ describe('who comes', () => {
   it('whoever goes out is missing at home, and there again when he is back', () => {
     const w = newWar(FRONT_PLAN, 0, 1), id = idsOf(FRONT_PLAN).find((n) => w.nodes[n].phase === 'enemy')!, had = menAt(w, id), up = onFeet(w.nodes[id]), out = deed(FRONT_PLAN, w, { t: 'sent', node: id, men: 20 }).war;
     expect(menAt(out, id)).toBe(had - 20); expect(onFeet(out.nodes[id])).toBeCloseTo(up - 20); for (const c of out.nodes[id].camps) expect(c.men).toBeGreaterThan(0);
-    expect(menAt(deed(FRONT_PLAN, out, { t: 'back', node: id, men: 20 }).war, id)).toBe(had); expect(menAt(deed(FRONT_PLAN, w, { t: 'back', node: id, men: 20 }).war, id)).toBe(had);
+    expect(menAt(deed(FRONT_PLAN, out, { t: 'back', node: id, men: 20, fell: 0 }).war, id)).toBe(had); expect(menAt(deed(FRONT_PLAN, w, { t: 'back', node: id, men: 20, fell: 0 }).war, id)).toBe(had);
   });
+  it('raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home', () => {
+    const r = raids(2, 10, 5, 6); expect(r.fell).toBeGreaterThan(500);
+    expect(r.lowest.share).toBeGreaterThanOrEqual(1 - DEEP.men.share - 0.02); expect(r.mean).toBeGreaterThan(1 - DEEP.men.share - 0.02); expect(r.backH).toBeLessThanOrEqual(DEEP.men.mendsMs / 3_600_000 + 0.1);
+  }, 60_000);
 });

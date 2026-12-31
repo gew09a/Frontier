@@ -36,6 +36,7 @@ export interface PicketWar {
 export interface NodeWar extends NodeState {
   ready: Ready; /** Since when it is as awake as that; the party that marches there to wake it further. */ readyAt: number; column: number | null; /** Of a land's main place: what they send against us (places/answer.ts); null: nothing yet. */ answer: Answer | null;
   camps: CampState[]; /** Those within, quarter by quarter (places/quarters.ts), where there are no streets. */ quarters: CampState[]; /** When the next squad spreads out again, and last time one of ours was about: as long as he is what has fallen stays down. */ fillAt: number; aboutAt: number; /** From when on the next column may set out for it. */ sentAt: number;
+  /** Behind the lines (deep/men.ts): of its men so many are out after people of ours, and so many have fallen there and are not replaced yet; left out: none. */ hunts?: { away: number; fallen: number };
   /** Our camp before it. */ before?: SiegeCamp; /** What each of us has done for it since we came: men, and goods. Never leaves the server but to himself. */ shares?: Record<string, readonly [men: number, goods: number]>;
   /** Of a town of theirs: how far we have come through its streets (places/streets.ts); left out: the war has not come there. */ siege?: Siege; contest: Contest | null; loading: Loading | null;
   /** Since when it has been ours, or theirs; last time anything happened there. */ ownSince: number; stirredAt: number;
@@ -95,6 +96,6 @@ export function newWar(plan: FrontPlan, now: number, seed = 1): War {
 /** A copy that may be written to: rules never touch what they are given. */
 export function copyWar(w: War): War {
   const nodes = {} as Record<NodeId, NodeWar>;
-  for (const id of Object.keys(w.nodes) as NodeId[]) { const n = w.nodes[id]; nodes[id] = { ...n, goods: { ...n.goods }, plots: { ...n.plots }, camps: n.camps.map((c) => ({ ...c })), quarters: n.quarters.map((c) => ({ ...c })), ...(n.before ? { before: { ...n.before } } : {}), ...(n.shares ? { shares: { ...n.shares } } : {}), contest: n.contest && { ...n.contest }, answer: n.answer && { ...n.answer }, ...(n.siege ? { siege: copySiege(n.siege) } : {}), loading: n.loading && { ...n.loading } }; }
+  for (const id of Object.keys(w.nodes) as NodeId[]) { const n = w.nodes[id]; nodes[id] = { ...n, goods: { ...n.goods }, plots: { ...n.plots }, camps: n.camps.map((c) => ({ ...c })), quarters: n.quarters.map((c) => ({ ...c })), ...(n.before ? { before: { ...n.before } } : {}), ...(n.hunts ? { hunts: { ...n.hunts } } : {}), ...(n.shares ? { shares: { ...n.shares } } : {}), contest: n.contest && { ...n.contest }, answer: n.answer && { ...n.answer }, ...(n.siege ? { siege: copySiege(n.siege) } : {}), loading: n.loading && { ...n.loading } }; }
   return { ...w, nodes, lands: Object.fromEntries(Object.entries(w.lands).map(([id, l]) => [id, { ...l }])), pickets: Object.fromEntries(Object.entries(w.pickets).map(([id, p]) => [id, { ...p, ...(p.fight ? { fight: { ...p.fight } } : {}) }])), convoys: w.convoys.map((c) => ({ ...c, load: { ...c.load }, ambush: c.ambush && { ...c.ambush } })), budget: { ...w.budget } };
 }

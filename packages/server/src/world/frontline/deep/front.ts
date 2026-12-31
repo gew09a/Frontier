@@ -1,4 +1,4 @@
-import { cutOff, footWay, idsOf, isBesieged, menAt, nodeOf, wholeAt, type NodeId, type Pt } from '@frontier/shared/frontline';
+import { cutOff, footWay, idsOf, isBesieged, letsGo, menAt, nodeOf, wholeAt, type NodeId, type Pt } from '@frontier/shared/frontline';
 import { act } from '../war/run.ts';
 import type { FrontWar } from '../war/state.ts';
 
@@ -24,10 +24,9 @@ export function postsNear(f: FrontWar, x: number, z: number, most: number, least
   }
   return out.sort((a, b) => a.d - b.d).map((q) => q.p);
 }
-/** How many live at a place, and how many of them it could send out just now and still be held; nobody leaves a place that is attacked. The one source of men there is: `takeMen` and `giveBack` go with it. */
-const KEEPS = 0.45;
+/** How many live at a place, and how many of them it lets go just now (shared frontline/deep/men.ts); nobody leaves a place that is attacked. The one source of men there is: `takeMen` and `giveBack` go with it. */
 export function menOf(f: FrontWar, id: NodeId): { all: number; spare: number } {
-  const all = theirs(f, id) ? menAt(f.war, id) : 0; return { all, spare: all === 0 || isBesieged(f.war.nodes[id], f.war.now) ? 0 : Math.max(0, Math.floor(all - wholeAt(f.plan, id) * KEEPS)) };
+  const all = theirs(f, id) ? menAt(f.war, id) : 0; return { all, spare: all === 0 || isBesieged(f.war.nodes[id], f.war.now) ? 0 : letsGo(f.war.nodes[id], wholeAt(f.plan, id), all) };
 }
 /** Their places, the nearest first. */
 export const placesNear = (f: FrontWar, x: number, z: number): NodeId[] => idsOf(f.plan).filter((id) => theirs(f, id)).sort((a, b) => { const p = nodeOf(f.plan, a), q = nodeOf(f.plan, b); return Math.hypot(p.x - x, p.z - z) - Math.hypot(q.x - x, q.z - z); });
@@ -36,6 +35,8 @@ export const placeAt = (f: FrontWar, id: NodeId): Pt & { name: string } => { con
 export function wake(f: FrontWar, id: NodeId): void { act(f, { t: 'bell', node: id }); }
 /** So many set out from there, and are missing; so many of them are back. */
 export function takeMen(f: FrontWar, id: NodeId, men: number): void { act(f, { t: 'sent', node: id, men }); }
-export function giveBack(f: FrontWar, id: NodeId, men: number): void { if (men > 0) act(f, { t: 'back', node: id, men }); }
+export function giveBack(f: FrontWar, id: NodeId, men: number, fell: number): void { if (men + fell > 0) act(f, { t: 'back', node: id, men, fell }); }
+/** The server has come up again, and whoever was out when it went down is out for nobody: they are at home. */
+export function allHome(f: FrontWar): void { for (const id of idsOf(f.plan)) { const away = f.war.nodes[id].hunts?.away ?? 0; if (away > 0) giveBack(f, id, away, 0); } }
 /** How somebody walks from one spot to another over there. */
 export const wayTo = (a: Pt, b: Pt): Pt[] | null => footWay(a, b);

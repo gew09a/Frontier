@@ -1,5 +1,6 @@
 import { pow } from '../../exact.ts';
 import { plentyAt } from '../halls/gifts.ts';
+import { owedTo, replaced } from '../deep/men.ts';
 import { linksOf, route } from '../paths.ts';
 import { freshQuarters } from '../places/quarters.ts';
 import { runForTheGate, sayFell, tendStreets, type Storm } from '../places/storm.ts';
@@ -67,10 +68,11 @@ export const isBesieged = (n: NodeWar, now: number): boolean => (n.before?.built
 
 export function theirs(s: Step, id: NodeId, n: NodeWar): void {
   feed(s, nodeOf(s.plan, id), n, s.a.near?.[id] ?? 0);
-  const { w, now, dt, plan } = s, d = nodeOf(plan, id), whole = wholeAt(plan, id) + (fedMen(w, d) - campMen(d)) * d.camps.length, people = s.a.near?.[id] ?? 0, land = w.lands[landOf(id)]!, have = menAt(w, id), won = isWon(w, landOf(id));
+  const { w, now, dt, plan } = s, d = nodeOf(plan, id), whole = wholeAt(plan, id) + (fedMen(w, d) - campMen(d)) * d.camps.length, people = s.a.near?.[id] ?? 0, land = w.lands[landOf(id)]!, won = isWon(w, landOf(id)); if (n.hunts) w.budget[id] = Math.min(Math.max(menAt(w, id), whole), menAt(w, id) + replaced(n, wholeAt(plan, id), dt));
+  const have = menAt(w, id), owed = owedTo(n);
   if (people > 0) n.aboutAt = now;
   if (won) w.budget[id] = have * pow(0.5, dt / WAR.place.runs);
-  else if (have < whole) w.budget[id] = Math.min(whole, have + (whole * dt) / (land.mode === 'far' ? WAR.place.far : WAR.place.mends));
+  else if (have + owed < whole) w.budget[id] = Math.min(whole - owed, have + (whole * dt) / (land.mode === 'far' ? WAR.place.far : WAR.place.mends));
   const town = streetsOf(d) !== null, hot = isAssault(n, now);
   if (town && land.mode === 'war') tendStreets(stormOf(s), id, n, people);
   if (!hot && !won && land.mode === 'war') fetch(s, id, n);
@@ -92,7 +94,7 @@ function spread(s: Step, id: NodeId, n: NodeWar): void {
 /** A column for whoever is short of men: out of the nearest place deeper in the land that can spare them, for the main place out of the land ahead. One at a time, on the road, where it can be met; and not on a road that we hold. */
 function fetch(s: Step, id: NodeId, n: NodeWar): void {
   const { w, plan, now } = s, { men } = WAR.column, land = landOf(id);
-  if (menAt(w, id) > wholeAt(plan, id) - men * 0.5 || now < Math.max(n.sentAt, n.aboutAt + WAR.column.first)) return;
+  if (menAt(w, id) + owedTo(n) > wholeAt(plan, id) - men * 0.5 || now < Math.max(n.sentAt, n.aboutAt + WAR.column.first)) return;
   if (w.convoys.some((c) => !c.ours && !c.hostile && c.via.at(-1) === id)) return;
   n.sentAt = now + WAR.column.again;
   const theirs_ = (o: NodeId): boolean => w.nodes[o].phase === 'enemy' && !isWon(w, landOf(o)), open = (way: number): boolean => !isCut(plan, w, way), spare = (o: NodeId): boolean => !isBesieged(w.nodes[o], now) && menAt(w, o) - men >= wholeAt(plan, o) * WAR.column.keeps;
@@ -108,7 +110,7 @@ export function backToThem(s: Step, id: NodeId, strong: number): void {
   const { w, now, plan } = s, n = w.nodes[id], d = nodeOf(plan, id), full = campMen(d);
   Object.assign(n, { phase: 'enemy', since: now, until: null, captain: 'hidden', contest: null, loading: null, garrison: 0, growth: 0, ownSince: now, calmSince: null, /* Those who have taken it back are still there; and nobody goes to sleep after a fight. */ ready: strong >= 1 ? 0 : strong > 0.6 ? 2 : (Math.max(1, n.ready) as NodeWar['ready']), readyAt: now, column: null, answer: null, fillAt: now, sentAt: now } satisfies Partial<NodeWar>);
   // What lay in store for our soldiers now lies in theirs.
-  delete n.armoury; delete n.siege; delete n.shares; delete n.hungry; if (strong > 0.6) delete n.before;
+  delete n.armoury; delete n.siege; delete n.shares; delete n.hungry; delete n.hunts; if (strong > 0.6) delete n.before;
   w.budget[id] = wholeAt(plan, id) * strong;
   n.camps = d.camps.map(() => ({ full, men: Math.round(full * strong), hitAt: now })); n.quarters = freshQuarters(d, now).map((c) => ({ ...c, men: Math.round(c.full * strong) }));
   weigh(n);

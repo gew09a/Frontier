@@ -4,7 +4,7 @@ import { NOTICES } from '../../../sim/ai/runner.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import type { FrontPart } from '../settle.ts';
 import { warIn, type FrontWar } from '../war/state.ts';
-import { behind } from './front.ts';
+import { allHome, behind } from './front.ts';
 import { callHome, gatesOpen, tendHunts, wireHunts } from './hunts.ts';
 import { endRuns, notices, tendRuns, walkRuns } from './runner.ts';
 import { deepIn, type Deep } from './state.ts';
@@ -25,7 +25,7 @@ function follow(f: FrontWar, d: Deep): void {
 
 export const behindTheLines: FrontPart = {
   id: 'behind the lines',
-  settle(zone) { if (!NOTICES.includes(notices)) { NOTICES.push(notices); gatesOpen(); } const said = process.env.DEEP; setDeep(said === undefined || said === '' ? DEEP.byDefault : said !== '0'); deepIn(zone); },
+  settle(zone) { if (!NOTICES.includes(notices)) { NOTICES.push(notices); gatesOpen(); } const said = process.env.DEEP; setDeep(said === undefined || said === '' ? DEEP.byDefault : said !== '0'); deepIn(zone); const f = warIn(zone); if (f) allHome(f); },
   run(zone) {
     const f = warIn(zone), d = deepIn(zone); if (!f) return; if (!deepOn()) { if (zone.tick % 20 === 0) tell(zone, d); return; }
     if (d.runs.length) tendRuns(f, d);

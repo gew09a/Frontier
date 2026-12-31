@@ -11,6 +11,8 @@ export const DEEP = {
     /** So many at once in a land; whoever is in a fight already told of goes on fighting: reported not further off than this, and not longer ago. */ atOnce: 12, toldM: 260, toldMs: 3 * MIN,
     /** Without a step forward for so long he looks for another way; and after so many of those he has got lost and is one of the others again. */ stuckMs: 2500, tries: 4,
   },
+  /** Of a place no more than this share may be missing for raids at once, away or fallen; it always keeps so much of its whole number; and the fallen are replaced in so long. */
+  men: { share: 0.25, stays: 0.45, mendsMs: 6 * 60 * MIN },
   /**
    * Who comes, by how many of us he has seen who got through: a handful, a hunting party with hounds, a column, an army. `least` men for `from` people, and `each` for
    * everybody more. They are taken out of the nearest places that can spare them, and are missing there until they are back.
