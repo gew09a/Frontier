@@ -1,27 +1,26 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 12792ms
-   ✓ trouble in the world (5)
-     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 5425ms
-     ✓ whoever lets go of a post has his breath back before it mends 624ms
-     ✓ a road through the gate: they come at the banner of the place beside it out of its side 460ms
-     ✓ a den and a ruin have somebody in them, and end when he is down 450ms
- ✓ packages/server/test/frontLine.test.ts (9 tests) 1107ms
-   ✓ the line (5)
-     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 751ms
- ✓ packages/client/test/front-wear.test.ts (8 tests) 6009ms
-   ✓ the Vhar (4)
-     ✓ are told apart by their outline alone, rank by rank 660ms
-     ✓ have more on the graver it is, and other colours in another land 375ms
-   ✓ our soldiers (2)
-     ✓ are known from every Vhar by his outline, and cold against warm 985ms
-   ✓ everybody in his clothes (2)
-     ✓ stays within what a body may cost, and says how tall he is 573ms
-     ✓ fights, falls and lies on the ground without a broken bone 304ms
+ ✓ packages/client/test/front-gates.test.ts (5 tests) 318605ms
+   ✓ does not lead in circles round the camp, whatever the road says 3764ms
+   ✓ nor from one trunk to the next with the camp between them 314524ms
+ ✓ packages/server/test/frontCache.test.ts (2 tests) 9348ms
+   ✓ an ancient cache (2)
+     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 4523ms
+     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 1680ms
+ ✓ packages/server/test/frontRunner.test.ts (5 tests) 18014ms
+   ✓ somebody runs for help (2)
+     ✓ whoever goes after him at once has him, and no alarm is raised 7123ms
+     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 1936ms
+   ✓ the answer (2)
+     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 8107ms
+     ✓ off with the switch, and everybody is where he was 593ms
+ ✓ tests/integration/front-learning.test.ts (1 test) 4063ms
+   ✓ somebody from before one learned things one by one (1)
+     ✓ keeps what he knows of weapons and marks, has no deeds any more, and is still to be told how it goes 3930ms
 
- Test Files  3 passed (3)
-      Tests  22 passed (22)
-   Start at  15:47:53
-   Duration  21.30s (tests 95%, import 5%)
+ Test Files  4 passed (4)
+      Tests  13 passed (13)
+   Start at  15:44:02
+   Duration  360.65s (tests 97%, transform 2%, import 1%)
 
