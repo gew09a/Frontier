@@ -1,13 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/growth.test.ts (7 tests) 4149ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 1724ms
-     ✓ keeps its distance across the borders of cells 2063ms
+ ✓ packages/client/test/grown.test.ts (20 tests) 1280ms
+   ✓ a model made to fit (10)
+     ✓ those numbers are what our own trees have 872ms
 
  Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  20:55:28
-   Duration  10.26s (transform 49%, tests 41%, import 10%)
+      Tests  20 passed (20)
+   Start at  20:55:32
+   Duration  10.21s (transform 73%, import 14%, tests 13%)
 
