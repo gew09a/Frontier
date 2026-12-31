@@ -1,482 +1,349 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/crafts.test.ts (24 tests) 5805ms
-   ✓ at a vein (6)
-     ✓ two at once for whoever stands there, and it is still there for the next one 3560ms
-   ✓ the first order (1)
-     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 584ms
-   ✓ everything there is to make (2)
-     ✓ is no way to print money: the stuff is not for sale, and a merchant pays little more for the thing than for a few hands full of it 463ms
- ✓ packages/server/test/frontJobs.test.ts (17 tests) 22315ms
-   ✓ where they are (1)
-     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 6525ms
-   ✓ people let out of cages (2)
-     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 4627ms
-     ✓ once for both of a party, and not for somebody who is nobody's friend 513ms
-   ✓ things set on fire (2)
-     ✓ burn, count once, stay black for a while, and are there again 1451ms
-     ✓ and who owns the place is what it was 559ms
-   ✓ a spot that is held (5)
-     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 686ms
-     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 925ms
-     ✓ is over even if one of them hangs behind a rock where nobody gets to him 611ms
-     ✓ is lost when nobody stands by it any more, and nothing is lost by that 704ms
-   ✓ somebody walked along a road (4)
-     ✓ goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 1325ms
-     ✓ fights a little himself, and when he falls one asks him again 848ms
-     ✓ gets back onto the road even if something stands all round him 523ms
-     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 717ms
-   ✓ tracks (2)
-     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 521ms
-     ✓ end at a chest where nobody lives 484ms
- ✓ packages/server/test/frontDeeds.test.ts (11 tests) 8860ms
-   ✓ the war horn (4)
-     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 4465ms
-   ✓ a wagon that is lost (2)
-     ✓ lies there with something in it, and those who have the rest run for home 526ms
-     ✓ does not stand there for ever because one of them has been drawn away and lain down 315ms
-   ✓ the ward in the gate of a main place (1)
-     ✓ keeps their lord inside until several voices have spoken it down 892ms
-   ✓ a column on its way to a captain who has fallen (1)
-     ✓ turns round, is home again by the rules, and does not come on top of the waves 653ms
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
+harbour: 8995 m round
+slow_thunder: 5724 m round
+nine_oaks: 4206 m round
+longest: 3414 m round
+offering: 4535 m round
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 578ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 47370ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 820ms
-     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 459ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 1322ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 1167ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3844ms
-     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 535ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 1607ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 1526ms
-     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 599ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1156ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 714ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1323ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1203ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1426ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1595ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 484ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 1043ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 996ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 2452ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 4733ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 4644ms
-     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 391ms
-     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 402ms
-     ✓ leave the road to whoever travels, and him alone: taken_along 361ms
-     ✓ leave the road to whoever travels, and him alone: carried_home 795ms
-     ✓ leave the road to whoever travels, and him alone: only_the_pin 373ms
-     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 345ms
-     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 369ms
-     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 448ms
-     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 346ms
-     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 366ms
-     ✓ leave the road to whoever travels, and him alone: one_too_many 376ms
-     ✓ stay away by themselves where nobody has watched them yet 1243ms
-     ✓ leave somebody alone who stands about 947ms
- ✓ packages/client/test/admin-logic.test.ts (25 tests) 22ms
-stdout | tests/integration/siege-store.test.ts > the end of a siege > is one moment for siege, town, modifiers, and players both present and absent
-60 sieges decided, the database looked at 3512 times
+ ✓ packages/server/test/frontWild.test.ts (16 tests) 34688ms
+   ✓ the country (7)
+     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 8292ms
+     ✓ has others about by night, and nobody close by is seen to change 2030ms
+     ✓ sits at the edge of the firelight after dark, and looks in 1104ms
+     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 600ms
+     ✓ fills up again where no army is any more, with some that are seen nowhere else 457ms
+     ✓ tells whoever wants hides where the next herd is, and that herd is there 310ms
+   ✓ the great ones (3)
+     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 481ms
+     ✓ none of them stands anywhere for good 4828ms
+     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 1159ms
+   ✓ a camp of one's own (3)
+     ✓ takes hides and timber, stands outside the places, and there is one for each 834ms
+     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 622ms
+     ✓ by night draws something large, and says so 882ms
+   ✓ the caves (1)
+     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 4432ms
+ ✓ packages/server/test/frontStreets.test.ts (12 tests) 13143ms
+   ✓ what stands in the streets (4)
+     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 700ms
+     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 435ms
+     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 3299ms
+   ✓ the way through while somebody is there (1)
+     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 7003ms
+ ✓ packages/server/test/server.test.ts (16 tests) 50991ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 6197ms
+     ✓ serves static files without ever leaving the folder 420ms
+   ✓ packed files (1)
+     ✓ go to whoever takes them, and only as long as they are what the file says 410ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4591ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3513ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 21469ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 786ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4835ms
+     ✓ shows other players running, jumping and stopping 1410ms
+     ✓ bounds a client that sends commands 10x too fast 4368ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 630ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 694ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 533ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 594ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 536ms
+stdout | packages/server/test/war.test.ts > what comes of it > costs next to nothing with nobody near
+war: 0.0042 ms a tick, 167 columns
 
- ✓ tests/integration/siege-store.test.ts (8 tests) 5654ms
-   ✓ sieges in the database (5)
-     ✓ come back as they were, with quests, contributions, modifiers and the clock 553ms
-     ✓ cannot be impossible, nor two undecided ones in one town; calling one off is possible 344ms
-     ✓ outlive the accounts of those who fought in them, and history is only ever told once 302ms
-   ✓ the end of a siege (1)
-     ✓ is one moment for siege, town, modifiers, and players both present and absent 1428ms
-   ✓ rewards for people who were away (2)
-     ✓ are paid once, together with being marked as paid, however often the connection breaks 958ms
-stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
-moved 3 fresh 4 stood after 11 min, gone 1
+ ✓ packages/server/test/war.test.ts (13 tests) 13799ms
+   ✓ a hold (2)
+     ✓ stands there with soldiers in it, and falls when its captain and its fire do 2583ms
+   ✓ the Host (6)
+     ✓ comes back, and nobody has to be there for it 954ms
+     ✓ is seen marching, storms the place, and loses if somebody stands in the way 964ms
+     ✓ has patrols and wagons on its roads, only as long as both ends are its own 2010ms
+     ✓ a patrol is at most one level above the place it walks past, whoever has sent it 1870ms
+     ✓ nor does anybody on the road bring the strength of his own country over the border 862ms
+     ✓ starves where its supply is cut, and recovers where it is not 332ms
+   ✓ what comes of it (5)
+     ✓ no settlement begins at a founding site before the camp there is gone; then it takes the place over 1352ms
+     ✓ makes the goods of a country cheaper, one gate after the other 305ms
+     ✓ does not kill whoever comes back into the middle of it before they can see anything 558ms
+     ✓ is the same world after a restart, down to who is on the road 668ms
+     ✓ costs next to nothing with nobody near 580ms
+ ✓ tests/integration/friends.test.ts (16 tests) 26449ms
+   ✓ friends (13)
+     ✓ are asked, accept, and see each other: who, what, where 1261ms
+     ✓ hear when the other comes and goes, but not of a line that was only lost for a moment 1855ms
+     ✓ are friends with every character of the other, and see the one that is played 1349ms
+     ✓ may refuse, and take back, without anybody being told 911ms
+     ✓ are friends at once when both ask in the same moment 2556ms
+     ✓ are asked while they are away, and find the request when they come, also after the server has started again 997ms
+     ✓ are not announced again when only the server has started anew 1205ms
+     ✓ are taken off both lists 859ms
+     ✓ do not hear of a block, and reach nobody with it: no request, no whisper, no invitation 1380ms
+     ✓ do not hear what somebody they have blocked says to all or to the party, and he does not notice 1414ms
+     ✓ are limited: ten requests in ten minutes, whether they find anybody or not 3040ms
+     ✓ are a hundred at most 861ms
+     ✓ are never told anything about the account 1249ms
+   ✓ who is in the world (1)
+     ✓ is shown to whoever looks, without those who do not want to be seen by strangers 2591ms
+   ✓ whispers (2)
+     ✓ reach one, by the longest name that fits, and say so when somebody is not here 4542ms
+ ✓ packages/server/test/party.test.ts (24 tests) 1496ms
+   ✓ parties (13)
+     ✓ hear where somebody is together with the news that they are in another land, not a moment later 512ms
+ ✓ packages/client/test/outfits.test.ts (208 tests) 6729ms
+   ✓ every look there is (170)
+     ✓ comes in all of its colours 1130ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 499ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 668ms
+     ✓ is shared by everybody who looks the same, and thrown away in the end 349ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (9 tests) 18069ms
+   ✓ the front, where somebody stands before it (9)
+     ✓ has taken the place of the line and of the checkpoints 5870ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 3127ms
+     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 867ms
+     ✓ comes back to them if nobody stays 1556ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 1059ms
+     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 392ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2843ms
+     ✓ is told in small pieces while nothing happens 911ms
+ ✓ packages/server/test/combat.test.ts (14 tests) 187ms
+ ✓ packages/shared/test/diving.test.ts (11 tests) 2558ms
+   ✓ Stillmere's lake (3)
+     ✓ can be waded into, swum across, dived to its bed and left again, from every side 1803ms
+     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 633ms
+ ✓ packages/client/test/atlas.test.ts (17 tests) 678ms
+   ✓ the ground under the round map (1)
+     ✓ has water blue, woods darker than fields, and roads on it 322ms
+ ✓ packages/shared/test/barter.test.ts (24 tests) 110ms
+ ✓ packages/server/test/frontLine.test.ts (9 tests) 1225ms
+   ✓ the line (5)
+     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 802ms
+ ✓ packages/client/test/wear.test.ts (8 tests) 9230ms
+   ✓ the edge of a wood (1)
+     ✓ has something tall in it, knows how tall that is, and keeps it four metres off every way 799ms
+   ✓ the skirts of walls and houses (1)
+     ✓ are the same for everybody, keep off the roads, and never stand before a door 8087ms
+ ✓ packages/client/test/director.test.ts (13 tests) 9ms
+ ✓ packages/server/test/amberPieces.test.ts (9 tests) 7920ms
+   ✓ a line before nothing (3)
+     ✓ has whoever keeps his place at the front in the end 2576ms
+     ✓ has somebody get in when one leaves it, once, and then one is after her 532ms
+     ✓ closes up when one goes away altogether 412ms
+   ✓ the second stamp (2)
+     ✓ has them out for whoever does it 1972ms
+     ✓ is what people never do: whoever runs from one to the next has them all again 1329ms
+   ✓ a horse who has never won (2)
+     ✓ wins, if one lets him 671ms
+     ✓ is beaten by whoever runs 382ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 26376ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7423ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6172ms
+     ✓ a rush at the target lands where the server says (0 ms) 4098ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3367ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4602ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5480ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7399ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6358ms
+     ✓ a rush at the target lands where the server says (140 ms) 3978ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3053ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4009ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5645ms
+stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
+slowest way: 152 ms
 
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
-men within 150 m 85 at this stretch of 139 m 22 all living 346 ms a step 3.47
-moved 29 hammers 9
+ ✓ packages/server/test/frontDev.test.ts (4 tests) 9001ms
+   ✓ the dev panel in The Crossing (4)
+     ✓ lets the owner go anywhere online, and never move the war the others play in 1942ms
+ ✓ tests/integration/talents.test.ts (4 tests) 8851ms
+   ✓ talents and the action bar, saved (4)
+     ✓ come back as they were: the build, what it teaches, and every place of the bar 1670ms
+     ✓ a full character of 50: every place worn, every point spent, and both count after the next login 3843ms
+     ✓ an old character has the usual layout, no talents and all its points 404ms
+     ✓ whatever does not add up is forgotten, its points are free again, and nobody is kept out 2457ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 11ms
+ ✓ packages/server/test/wideDungeon.test.ts (6 tests) 573ms
+ ✓ packages/client/test/front-way-ring.test.ts (3 tests) 11238ms
+   ✓ the arrow and the ring round the portal (3)
+     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 2907ms
+     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 3986ms
+     ✓ where there is no gap it leads through the weakest one, and says so 695ms
+ ✓ tests/integration/outage.test.ts (5 tests) 33034ms
+   ✓ the database goes away while people are playing (5)
+     ✓ refuse: play goes on, nobody new gets in, and everything is saved when it returns 6258ms
+     ✓ silent: play goes on, nobody new gets in, and everything is saved when it returns 10876ms
+     ✓ a dropped connection is repaired without anybody noticing 1192ms
+     ✓ gives up after the limit: players are told, the server stops, and it says who lost something 11934ms
+     ✓ a database that answers but does not store anything counts as an outage too 2627ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
 
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
-attack: seconds 167 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
 
- ✓ packages/server/test/frontOurLine.test.ts (10 tests) 26275ms
-   ✓ our own line, by the rules (7)
-     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 3225ms
-     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 1685ms
-     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1188ms
-     ✓ gets one man after the other through the portal, and no more 3670ms
-   ✓ our own line, where somebody stands behind it (3)
-     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 6004ms
-     ✓ holds a small attack without us, from behind it, and helps up who has gone down 7892ms
-     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1406ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 18789ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 9804ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 2683ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 496ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 5511ms
- ✓ packages/client/test/art-book.test.ts (8 tests) 2002ms
-   ✓ models are fetched when they are wanted, and give way to others (6)
-     ✓ nothing is fetched until somebody is asked for, and whoever is nearest comes first 862ms
- ✓ packages/server/test/frontAudit.test.ts (10 tests) 9693ms
-   ✓ nothing twice, nothing lost (6)
-     ✓ what somebody gives to a place, or has of it, is stored together with it 4009ms
-     ✓ a mark somebody walked away from is not put on when he makes something else 466ms
-   ✓ trust nothing (4)
-     ✓ whoever goes and comes back cannot blow the horn sooner for it 3724ms
- ✓ packages/client/test/route.test.ts (14 tests) 27404ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1916ms
-   ✓ the Aldermark (8)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 689ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 22399ms
-     ✓ leads out of every town by each of its gates, and never round by another one 581ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 1141ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 151ms
- ✓ packages/server/test/caves.test.ts (10 tests) 9502ms
-   ✓ the Underfold (7)
-     ✓ can be walked with the keys from the grass to the heart and out again, by the long way and by the crawl 2959ms
-     ✓ has everybody in it who should be there, on the floor, and nobody else, before one is inside 408ms
-     ✓ lets a fight go through its mouth: they come out after one, and go home again 463ms
-     ✓ gives back whoever dies in it, and whoever comes back finds himself where he was, or before the mouth if there is rock now 431ms
-     ✓ holds a dozen who run in on each other's heels: nobody is held up, not by one who stands in the crawl either, and nobody is lost to the others 792ms
-   ✓ its two quests (3)
-     ✓ can be told from the notes to the scythe by a warrior 2524ms
-     ✓ can be told from the notes to the scythe by a mage 610ms
-     ✓ can be told from the notes to the scythe by a ranger 550ms
- ✓ packages/server/test/land.test.ts (16 tests) 10421ms
-   ✓ the real Aldermark (16)
-     ✓ keeps what every land has to keep 1208ms
-     ✓ is the same land every time 532ms
-     ✓ lays every line once, and on the ground 958ms
-     ✓ holds its water: no lake or river stands above the land beside it 306ms
-     ✓ leads no road through deep water where there is no bridge 798ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 2724ms
-     ✓ has no pit one falls into and never leaves, but where a dungeon lies in it 2757ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 11ms
- ✓ tests/integration/accounts.test.ts (11 tests) 33368ms
-   ✓ registering and logging in (4)
-     ✓ creates an account once per name, whatever the case 908ms
-     ✓ two people asking for the same name at the same moment: one gets it 526ms
-     ✓ answers a wrong password and an unknown user alike, in words and in time 1982ms
-   ✓ login sessions (2)
-     ✓ need a token everywhere, and end by logging out or by running out 590ms
-     ✓ leave nothing in the database or the log that could be used to log in 512ms
-   ✓ rate limits (4)
-     ✓ slow down guessing one password, without locking anyone else out 2661ms
-     ✓ do not let a stranger keep the owner of an account out, from one address or from many 20007ms
-     ✓ keep a place for others when one network floods the login 4931ms
-   ✓ password hashes (1)
-     ✓ are salted, carry their own cost, and are replaced when the cost has gone up 951ms
- ✓ packages/client/test/art-people.test.ts (8 tests) 1540ms
-   ✓ people are put together out of words (6)
-     ✓ from what somebody has on, each piece in its own colour, and nothing that is not there 370ms
-     ✓ a name decides which way somebody dresses, his hair, his skin and how tall he is, and it is the same tomorrow 472ms
- ✓ packages/server/test/open.test.ts (68 tests) 69766ms
-   ✓ the open country of hollowdown (3)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 833ms
-     ✓ has nobody on a ledge one does not get up to 3012ms
-   ✓ the open country of sallowfen (3)
-     ✓ has nobody on a ledge one does not get up to 905ms
-   ✓ the open country of elderwood (3)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 336ms
-     ✓ has nobody on a ledge one does not get up to 1546ms
-   ✓ the open country of skerrow (3)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 436ms
-     ✓ has nobody on a ledge one does not get up to 1873ms
-   ✓ the open country of dawnreach (3)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 522ms
-     ✓ has nobody on a ledge one does not get up to 2517ms
-   ✓ the open country of highmarch (3)
-     ✓ has nobody on a ledge one does not get up to 2743ms
-   ✓ the open country of amberveldt (3)
-     ✓ has nobody on a ledge one does not get up to 2132ms
-   ✓ the open country of jadewater (3)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 416ms
-     ✓ has nobody on a ledge one does not get up to 2039ms
-   ✓ the open country of sunscar (3)
-     ✓ has nobody on a ledge one does not get up to 1597ms
-   ✓ the open country of frostmere (3)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 433ms
-     ✓ has nobody on a ledge one does not get up to 1846ms
-   ✓ the open country of gloamwood (3)
-     ✓ has nobody on a ledge one does not get up to 1004ms
-   ✓ the open country of palewaste (3)
-     ✓ has nobody on a ledge one does not get up to 5280ms
-   ✓ the open country of cinderlands (3)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 432ms
-     ✓ has nobody on a ledge one does not get up to 1991ms
-   ✓ the open country of stormcrown (3)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 401ms
-     ✓ has nobody on a ledge one does not get up to 2023ms
-   ✓ the open country of wyrmspine (3)
-     ✓ has nobody on a ledge one does not get up to 1532ms
-   ✓ the open country of riven (3)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 346ms
-     ✓ has nobody on a ledge one does not get up to 1413ms
-   ✓ those who start nothing (20)
-     ✓ look on when somebody comes, and fight, alone, when they are hit 2439ms
-     ✓ put nobody into a wall, a rock or a house 2505ms
-     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 4528ms
-     ✓ leave the places of a much weaker neighbour in peace 16242ms
-     ✓ let newcomers into skerrow: nobody strong and nobody in wait along the way in 306ms
-     ✓ let newcomers into amberveldt: nobody strong and nobody in wait along the way in 338ms
-     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 353ms
-     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 331ms
- ✓ packages/client/test/flora.test.ts (11 tests) 1731ms
-   ✓ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 1370ms
- ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 8821ms
-   ✓ trouble in the world (5)
-     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 6077ms
-     ✓ whoever lets go of a post has his breath back before it mends 710ms
-     ✓ a road through the gate: they come at the banner of the place beside it out of its side 463ms
-     ✓ a den and a ruin have somebody in them, and end when he is down 452ms
- ✓ packages/client/test/hall-env.test.ts (17 tests | 4 skipped) 20039ms
-   ✓ the building of drowned_abbey (4)
-     ✓ knows which rooms see each other: neighbours always, never one way only 2207ms
-     ✓ can be put up as a world without a graphics card, stays inside its budget, and leaves the lens air wherever one stands 8678ms
-   ✓ the building of sunken_mill (4)
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 910ms
-   ✓ the building of stormglass_light (4)
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 513ms
-   ✓ drowned_abbey, built ahead and thrown away again, leaves the picture of whoever is outside as it is 6135ms
-   ✓ sunken_mill, built ahead and thrown away again, leaves the picture of whoever is outside as it is 574ms
-   ✓ stormglass_light, built ahead and thrown away again, leaves the picture of whoever is outside as it is 458ms
- ✓ tests/integration/feedback.test.ts (6 tests) 14130ms
-   ✓ writing to the developer (4)
-     ✓ stores it with who and where that is, and writes one line without any account 739ms
-     ✓ sends nothing but the words when somebody wants that 355ms
-     ✓ refuses strangers, other people's characters, wrong forms and long bodies, and keeps nothing of them 545ms
-     ✓ takes five in ten minutes and thirty in a day from one account, also all at once and after a new start 660ms
-   ✓ reading it on the desk (1)
-     ✓ lists the newest first, page by page, and keeps a state that nothing else looks at 466ms
-   ✓ a server of its own, as it runs for everybody (1)
-     ✓ writes the line from its first column in production, where the names of all other lines stand 11285ms
- ✓ packages/server/test/frontQuarters.test.ts (7 tests) 6902ms
-   ✓ a place of theirs, quarter by quarter (7)
-     ✓ has as many houses as so many people need 1632ms
-     ✓ is laid out in small pieces to the same end, and is not laid out twice 868ms
-     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 1232ms
-     ✓ lets one walk from a gate to every one of them, asleep and besieged 2258ms
- ✓ tests/integration/morning.test.ts (5 tests) 7113ms
-   ✓ somebody from this morning (5)
-     ✓ three quests under way, half of them for higher levels by now (warrior, level 4) 4594ms
-     ✓ on the old walk round, with a letter to Northwatch (warrior, level 5) 613ms
-     ✓ half round the bounds, asleep among the barrows (warrior, level 6) 555ms
-     ✓ at the lake, with the Barrowfield in the log (warrior, level 7) 608ms
-     ✓ as far as one got that morning (warrior, level 8) 653ms
- ✓ packages/server/test/together.test.ts (7 tests) 27ms
- ✓ packages/server/test/robust.test.ts (5 tests) 26346ms
-   ✓ raw connections (2)
-     ✓ an upgrade that is reset right away does not end the process, on any path 6665ms
-     ✓ one address cannot take all places, nor sit on many without joining 12028ms
-   ✓ one broken thing (3)
-     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1205ms
-     ✓ so is an enemy, and another one takes its place 1148ms
-     ✓ when every tick fails the server says so and stops, instead of pretending 5299ms
- ✓ packages/server/test/realmContent.test.ts (84 tests) 82542ms
-   ✓ the plans of all regions (4)
-     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 16671ms
-     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 687ms
-     ✓ come with the spots at which one is met on the ways, so that no start of the world has to look for them: the same script 2492ms
-   ✓ hollowdown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2528ms
-     ✓ is complete, reachable, readable and fair 2841ms
-   ✓ sallowfen (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 835ms
-     ✓ is complete, reachable, readable and fair 1445ms
-   ✓ elderwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1402ms
-     ✓ is complete, reachable, readable and fair 1338ms
-   ✓ skerrow (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 841ms
-     ✓ is complete, reachable, readable and fair 1921ms
-   ✓ dawnreach (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2390ms
-     ✓ is complete, reachable, readable and fair 2237ms
-   ✓ highmarch (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1425ms
-     ✓ is complete, reachable, readable and fair 3193ms
-   ✓ amberveldt (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2541ms
-     ✓ is complete, reachable, readable and fair 2650ms
-   ✓ jadewater (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2362ms
-     ✓ is complete, reachable, readable and fair 4050ms
-   ✓ sunscar (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1317ms
-     ✓ is complete, reachable, readable and fair 1438ms
-   ✓ frostmere (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2231ms
-     ✓ is complete, reachable, readable and fair 1254ms
-   ✓ gloamwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 887ms
-     ✓ is complete, reachable, readable and fair 1000ms
-   ✓ palewaste (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1034ms
-     ✓ is complete, reachable, readable and fair 5187ms
-   ✓ cinderlands (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1910ms
-     ✓ is complete, reachable, readable and fair 1523ms
-   ✓ stormcrown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1635ms
-     ✓ is complete, reachable, readable and fair 1858ms
-   ✓ wyrmspine (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 735ms
-     ✓ is complete, reachable, readable and fair 1077ms
-   ✓ riven (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1011ms
-     ✓ is complete, reachable, readable and fair 3584ms
- ✓ packages/server/test/waking.test.ts (6 tests) 23602ms
-   ✓ waking up (6)
-     ✓ is never in a country over one's head, on whichever side of a border one has fallen, and whatever stones one has touched 16964ms
-     ✓ is no further away than the nearest fire of the country one has fallen in, if one is strong enough for it, and in no stronger one 525ms
-     ✓ is at any stone one has touched that is near enough, also at those that people have raised, if one is strong enough for its country 3812ms
- ✓ tests/integration/characters.test.ts (6 tests) 3001ms
-   ✓ characters (6)
-     ✓ are created, listed and deleted by their owner 718ms
-     ✓ are listed in what they wear 367ms
-     ✓ have names that are unique whatever the case or alphabet 554ms
-     ✓ stop at six, even when asked for many at once 325ms
-     ✓ belong to one account: nobody else can see, delete, play or disturb them 620ms
-     ✓ leave the world when they are deleted 336ms
- ✓ packages/client/test/evening.test.ts (6 tests) 366ms
- ✓ packages/client/test/stones.test.ts (5 tests) 683ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 69046ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 7643ms
-     ✓ never disagrees with the server about a town that grows around a running player 21433ms
-     ✓ slides out from under a house that goes up right where I stand 6465ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2142ms
-     ✓ never disagrees with the server about a town that grows around a running player 23284ms
-     ✓ slides out from under a house that goes up right where I stand 8077ms
- ✓ packages/server/test/abbeyWays.test.ts (7 tests) 73765ms
-   ✓ what players have found (3)
-     ✓ nobody walks off the end of the street into the vintners' way 379ms
-   ✓ nobody walks past the whole of it (4)
-     ✓ from the lodge there is no way to the harbour but through the toll-house, and that lies behind the town or the vines 40826ms
-     ✓ past Gudgeon one gets as far as the gatehouse 841ms
-     ✓ without the Scrivener nobody is on the night bridge, and without either of them nobody in the church or the cellar 4265ms
-     ✓ without the Precentor nobody goes down, without the lake nobody through it, and without the bell nobody to him who rings it 27412ms
- ✓ tests/integration/front-war.test.ts (1 test) 18229ms
-   ✓ the war for the Far Shore (1)
-     ✓ is as it was when the server comes back 18056ms
- ✓ packages/client/test/town-houses.test.ts (3 tests) 1913ms
-   ✓ the houses of a town (3)
-     ✓ turn no wall without a window to anybody 722ms
-     ✓ wear the colours of their country, walls and roof 544ms
-     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 646ms
- ✓ packages/client/test/places.test.ts (5 tests) 1468ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1415ms
-stdout | tests/integration/restart-dm.test.ts > restart: dungeon master > kill -9 in the very moment a directive is approved: siege, quest, map, modifiers, rumor, status and audit, or nothing
-kill -9 while a directive is approved, 5 times: 1 stored completely, 4 not at all, 0 in between
+ ✓ packages/server/test/refuge.test.ts (5 tests) 2336ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1179ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 968ms
+ ✓ tests/integration/world.test.ts (4 tests) 3174ms
+   ✓ the living world (4)
+     ✓ stores a real quest from the elder to the last row, and counts it 1439ms
+     ✓ stores tiers and strongholds at once, and never a map that breaks its own rules 483ms
+     ✓ remembers in which zone someone was 473ms
+     ✓ has one server: when a second one starts, the first says so and stops 642ms
+ ✓ packages/server/test/planter.test.ts (4 tests) 17891ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 8338ms
+   ✓ for a handful of people (1)
+     ✓ nobody is hired; a crowd gets one, and it goes when they have gone 4199ms
+   ✓ a town nobody has been to since the server started (2)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 2794ms
+     ✓ is laid out before somebody comes in who was there when the server went down, and meanwhile the others play on 2004ms
+ ✓ packages/client/test/potato.test.ts (10 tests) 16561ms
+   ✓ a page opened for a very weak machine (10)
+     ✓ keeps in Briarvale everything one can run into, as far as the fog, and leaves out what covers the ground 6875ms
+     ✓ builds the old Frontier with colours and directions that make sense 3941ms
+     ✓ builds drowned_abbey with colours and directions that make sense 4134ms
+     ✓ builds sunken_mill with colours and directions that make sense 705ms
+     ✓ builds stormglass_light with colours and directions that make sense 547ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1839ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 777ms
+     ✓ draws the whole of it as one well-formed picture 1041ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 20ms
+ ✓ packages/shared/test/named_items.test.ts (6 tests) 63ms
+ ✓ packages/server/test/openRoads.test.ts (6 tests) 107710ms
+   ✓ the roads of the continent (6)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 7561ms
+     ✓ are not the only quiet spots: whatever somebody has to hold is left to those who come for it 776ms
+     ✓ see garrisons only where a hold stands on them 1230ms
+     ✓ are crossed by the Host, and not used by it 1684ms
+     ✓ are walked from end to end, and nobody goes for the traveller 51911ms
+     ✓ are ridden as well, and nobody goes for the rider 44008ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 675ms
+ ✓ packages/client/test/card-pool.test.ts (3 tests) 65ms
+ ✓ packages/client/test/barter.test.ts (5 tests) 9ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 550ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 386ms
+ ✓ packages/server/test/marchwork.test.ts (7 tests) 16670ms
+   ✓ what happens by itself in the Highmarch (7)
+     ✓ has its own ground, dry, and apart from everything else that happens 1112ms
+     ✓ duchess: whoever goes where the arrow points brings it to a good end, whoever stands there does not, and nothing stays behind 3535ms
+     ✓ yard: whoever goes where the arrow points brings it to a good end, whoever stands there does not, and nothing stays behind 1263ms
+     ✓ long_arms: whoever goes where the arrow points brings it to a good end, whoever stands there does not, and nothing stays behind 2317ms
+     ✓ two_gates: whoever goes where the arrow points brings it to a good end, whoever stands there does not, and nothing stays behind 1407ms
+     ✓ third_verse: whoever steps aside is told what was wrong with the song, and whoever stays put is told sorry 1102ms
+     ✓ is for whoever has heard of it, and is of the level 5931ms
+stdout | tests/integration/restart.test.ts > restart > kill -9: level, gear and bag are intact, experience and position at most 5 s old
+kill -9: level 5, 500 xp, 2 in the bag, 1 worn, position 0.000 m off a point of the last 5 s
 
- ✓ tests/integration/restart-dm.test.ts (1 test) 49635ms
-   ✓ restart: dungeon master (1)
-     ✓ kill -9 in the very moment a directive is approved: siege, quest, map, modifiers, rumor, status and audit, or nothing 49082ms
- ✓ packages/client/test/crags.test.ts (8 tests) 157ms
- ✓ packages/server/test/login.test.ts (6 tests) 12ms
- ✓ packages/server/test/frontSlaves.test.ts (5 tests) 46ms
- ✓ packages/server/test/woodwork.test.ts (7 tests) 12291ms
-   ✓ what happens by itself in the Elderwood (7)
-     ✓ lies apart from everything else that happens, and each has its own ground 1098ms
-     ✓ gerald: whoever goes where the arrow points brings it to a good end, whoever stands there does not, and nothing stays behind 2598ms
-     ✓ downhill: whoever goes where the arrow points brings it to a good end, whoever stands there does not, and nothing stays behind 2099ms
-     ✓ window: whoever goes where the arrow points brings it to a good end, whoever stands there does not, and nothing stays behind 1376ms
-     ✓ rounds: whoever keeps still while they have stopped is well, and whoever fidgets is seen to 970ms
-     ✓ is for whoever has heard of it, and is of the level 3797ms
-     ✓ the ones who come to the window and the orderlies are shown, not fought 351ms
- ✓ packages/client/test/lanterns.test.ts (2 tests) 73365ms
-   ✓ lanterns (2)
-     ✓ stand against something solid, in no street and before no door, and leave no high street of a town in the dark 71465ms
-     ✓ light Larkwell: its square, the ground before the old gate, and the ways between 1897ms
- ✓ packages/client/test/audio-helper.test.ts (3 tests) 278ms
- ✓ tests/integration/war.test.ts (2 tests) 29753ms
-   ✓ the war in the database (2)
-     ✓ kill -9 after two holds have been freed: they are free, one is marched on, and the rest is as ever 29211ms
-     ✓ rows that make no sense are put aside, and the rest is loaded 421ms
- ✓ tests/integration/parties.test.ts (2 tests) 4873ms
-   ✓ a party over an update (2)
-     ✓ is there again for whoever comes back, with everybody in it and the same one leading, and for nobody else 2447ms
-     ✓ is forgotten by the time it would have ended anyway, and whoever is deleted meanwhile is missing 2304ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 285ms
- ✓ packages/shared/test/hatbox.test.ts (32 tests) 36ms
- ✓ packages/client/test/dev-desk.test.ts (5 tests) 13ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 13ms
- ✓ tests/integration/front-learning.test.ts (1 test) 1643ms
-   ✓ somebody from before one learned things one by one (1)
-     ✓ keeps what he knows of weapons and marks, has no deeds any more, and is still to be told how it goes 1594ms
- ✓ packages/server/test/dungeonRest.test.ts (9 tests) 24690ms
-   ✓ where one gets up again (9)
-     ✓ drowned_abbey: nobody comes, however long 1 of us stand there 7798ms
-     ✓ drowned_abbey: nobody comes, however long 3 of us stand there 7301ms
-     ✓ drowned_abbey: nobody comes, however long 5 of us stand there 7354ms
-     ✓ sunken_mill: nobody comes, however long 1 of us stand there 474ms
-     ✓ sunken_mill: nobody comes, however long 3 of us stand there 425ms
-     ✓ sunken_mill: nobody comes, however long 5 of us stand there 470ms
-     ✓ stormglass_light: nobody comes, however long 5 of us stand there 302ms
- ✓ packages/server/test/abbeyChoir.test.ts (4 tests) 940ms
-   ✓ the great door (3)
-     ✓ does not fall shut between people and what they fight 595ms
-     ✓ falls shut behind them otherwise, and stands open when nobody is left who goes through 315ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 390ms
- ✓ packages/client/test/ranges.test.ts (5 tests) 524ms
-   ✓ how far things are seen (5)
-     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 518ms
- ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 1849ms
-   ✓ the second world (4)
-     ✓ clears the ground the portal stands on, the same for whoever asks 911ms
- ✓ packages/client/test/built-in.test.ts (20 tests) 5ms
- ✓ packages/client/test/front-theatre.test.ts (4 tests) 369ms
- ✓ packages/client/test/way-back.test.ts (5 tests) 4ms
- ✓ packages/client/test/front-gain.test.ts (3 tests) 4ms
- ✓ packages/server/test/piecesPause.test.ts (1 test) 4905ms
-   ✓ the pause between two events is each player's own: what one has just been through keeps nothing from the other 4904ms
- ✓ packages/client/test/lookout.test.ts (2 tests) 1109ms
-   ✓ the scene behind the login (2)
-     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1104ms
- ✓ packages/client/test/slices.test.ts (4 tests) 4ms
- ✓ packages/shared/test/stormglass_light.test.ts (3 tests) 15ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 979ms
- ✓ packages/client/test/open-land.test.ts (2 tests) 4ms
- ✓ packages/shared/test/exact.test.ts (2 tests) 925ms
-   ✓ sines of our own (2)
-     ✓ are sines: as good as the ones of the language, to the last digits 923ms
- ✓ packages/shared/test/poses.test.ts (2 tests) 120ms
- ✓ packages/server/test/ownSines.test.ts (1 test) 22ms
- ✓ packages/shared/test/continent.test.ts (2 tests) 51ms
- ✓ packages/client/test/chat-log.test.ts (1 test) 2ms
+ ✓ tests/integration/restart.test.ts (6 tests) 131173ms
+   ✓ restart (6)
+     ✓ kill -9: level, gear and bag are intact, experience and position at most 5 s old 32472ms
+     ✓ kill -9 a second after getting something, again and again: it is always there 38812ms
+     ✓ graceful, by a parent asking over IPC: nothing is lost, not even the last moment 14796ms
+     ✓ graceful, by the parent disappearing: nothing is lost, not even the last moment 14965ms
+     ✓ graceful, by SIGTERM: nothing is lost, not even the last moment 14938ms
+     ✓ graceful, by SIGINT: nothing is lost, not even the last moment 15059ms
+ ✓ packages/client/test/crop.test.ts (4 tests) 809ms
+   ✓ what is planted round the player (4)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 785ms
+ ✓ packages/server/test/frontReign.test.ts (5 tests) 1931ms
+   ✓ whose land it is (2)
+     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1505ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 4573ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 3750ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 541ms
+ ✓ tests/integration/crafts.test.ts (1 test) 447ms
+   ✓ what is saved of making things (1)
+     ✓ old characters lose nothing, and what somebody makes and learns comes back as it was 413ms
+ ✓ tests/integration/front-marks.test.ts (1 test) 1973ms
+   ✓ marks in the database (1)
+     ✓ stay on the thing, come off it, and what is known of them is known the next day 1921ms
+ ✓ tests/integration/aldermark.test.ts (3 tests) 13429ms
+   ✓ a character on the continent (3)
+     ✓ is back where they were after a restart, at the far end of the land, and knows the same stones 9590ms
+     ✓ who leaves in the middle of a flight stands on the ground below when they come back 2642ms
+     ✓ a character from before there was a continent knows no stones, and wakes up by the nearest fire if they die there 1071ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 12391ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 6432ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1301ms
+     ✓ one gets through on the road 3544ms
+     ✓ a browser, which knows less, lays out the same 582ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 2481ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 2480ms
+ ✓ packages/server/test/frontBell.test.ts (2 tests) 7363ms
+   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 5448ms
+   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 723ms
+ ✓ packages/client/test/art-figure.test.ts (3 tests) 19ms
+ ✓ packages/server/test/streets.test.ts (2 tests) 371ms
+   ✓ the ways through a town (2)
+     ✓ are the shortest there are, from everywhere, and nobody is sent where there is none 368ms
+ ✓ packages/client/test/stairs.test.ts (5 tests) 308ms
+ ✓ packages/client/test/mates.test.ts (4 tests) 41ms
+ ✓ packages/shared/test/frontTales.test.ts (3 tests) 37ms
+ ✓ packages/server/test/danger.test.ts (3 tests) 214015ms
+   ✓ the danger of a dungeon (3)
+     ✓ beats a person about every other time, and nobody who makes no mistakes 131787ms
+     ✓ beats two, three, four and five as often as one 82222ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2152ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2077ms
+ ✓ packages/client/test/gates-storey.test.ts (4 tests) 478ms
+   ✓ gates stand where they shut (4)
+     ✓ drowned_abbey: each of them on its own storey, and there for whoever is in its room 376ms
+stdout | packages/client/test/abbey-life.test.ts > life in the valley > faces are at windows over the street, and go when one comes near or the bell rings; snails keep to the ground
+-47.2,44.1,11.5 yaw 35 from -54.7,33.4 | -61.6,32.7,12.9 yaw -19 from -57.3,20.5 | 26.9,28.5,4.2 yaw 147 from 19.7,39.4 | -26.0,61.7,7.6 yaw -13 from -23.1,49.0 | 27.8,63.6,4.4 yaw -11 from 30.2,50.8 | 7.9,52.4,5.5 yaw -23 from 13.0,40.4 | -22.7,20.7,4.1 yaw 33 from -29.8,9.8 | 28.3,16.9,3.4 yaw 24 from 23.0,5.1 | -24.6,45.5,6.9 yaw 73 from -37.1,41.7
+-82.5,103.7 -76.8,105.0 -82.2,101.9 -84.8,107.1 -84.2,101.5 -86.0,100.9 -74.0,100.8 -76.5,98.9 -82.7,113.5 -71.9,101.1 -72.0,102.4 -77.2,113.3 -79.0,95.9 -74.2,112.7 -66.3,105.2 -63.5,110.1 -70.2,108.6 -57.9,105.3 -72.0,102.4 -58.8,100.7 -61.5,112.4 -64.1,97.6 -59.1,100.2 -71.9,101.1 -64.0,96.3 -57.8,101.0 -57.6,111.6 -68.0,96.4 -46.5,104.7 -46.6,104.5 -53.3,105.0 -48.0,107.8 -50.4,99.9 -49.6,111.2 -43.3,108.7 -57.9,105.3 -57.8,101.0 -56.4,111.0 -56.0,111.3 -41.5,101.2
 
- Test Files  71 passed (71)
-      Tests  818 passed | 4 skipped (822)
-   Start at  22:03:20
-   Duration  948.62s (tests 92%, import 6%, transform 2%)
+ ✓ packages/client/test/abbey-life.test.ts (2 tests) 121ms
+ ✓ packages/client/test/farLight.test.ts (4 tests) 31ms
+ ✓ packages/client/test/ui-feedback.test.ts (6 tests) 7ms
+ ✓ tests/integration/indoors.test.ts (1 test) 898ms
+   ✓ indoors both sides walk alike (1)
+     ✓ through every room, past every door, whichever stand open 896ms
+ ✓ packages/client/test/icons-weathered.test.ts (3 tests) 1801ms
+   ✓ the drawings of The Crossing (3)
+     ✓ leaves the first world its own, and shows the old ones to whoever asks 1246ms
+ ✓ packages/shared/test/validation.test.ts (2 tests) 14ms
+ ✓ packages/server/test/guestCheck.test.ts (5 tests) 7ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 102ms
+ ✓ packages/client/test/reach.test.ts (3 tests) 4ms
+ ✓ packages/server/test/abbeyFolk.test.ts (3 tests) 1114ms
+   ✓ pilgrims (3)
+     ✓ are never nearer to a pack than nine metres, whatever the hour 1061ms
+ ✓ packages/client/test/frame-log.test.ts (3 tests) 5ms
+ ✓ packages/client/test/lens-ground.test.ts (3 tests) 4ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 8ms
+ ✓ packages/client/test/ui-marks.test.ts (3 tests) 243ms
+ ✓ packages/shared/test/surface-quick.test.ts (1 test) 913ms
+   ✓ what one walks on in a market place (1)
+     ✓ is the same height whether one asks quickly or asks every corner of its rim 912ms
+ ✓ packages/client/test/front-ground.test.ts (1 test) 1778ms
+   ✓ places of theirs as ground to walk about in (1)
+     ✓ lays the next one out piece by piece while somebody plays, and the picture gets it when it is done 1776ms
+ ✓ packages/server/test/layAhead.test.ts (1 test) 6423ms
+   ✓ the strongholds are laid out before anybody comes near one, and are still known when all of them have been 6421ms
+ ✓ tests/integration/questKept.test.ts (3 tests) 44651ms
+   ✓ a quest taken 0 ms before the server is asked to stop is there when it is back 13793ms
+   ✓ a quest taken 400 ms before the server is asked to stop is there when it is back 14221ms
+   ✓ a quest taken 1500 ms before the server is asked to stop is there when it is back 15648ms
+
+ Test Files  72 passed (72)
+      Tests  657 passed (657)
+   Start at  22:03:21
+   Duration  971.23s (tests 93%, import 6%, transform 1%)
 
