@@ -1,1 +1,13 @@
-types clean
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/front-gates.test.ts (5 tests) 345591ms
+   ✓ does not lead in circles round the camp, whatever the road says 3947ms
+   ✓ nor from one trunk to the next with the camp between them 341318ms
+ ✓ packages/client/test/front-guide.test.ts (2 tests) 5ms
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  14:47:23
+   Duration  352.15s (tests 98%, transform 1%)
+
