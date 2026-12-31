@@ -10,6 +10,7 @@ import { barricadeOf } from './barricade.ts';
 import { wallsOf } from './fort.ts';
 import { DECK_M, HANDS, TOWER_M, SMALL, STRONG, type Hand } from './ours/camp.ts';
 import { yawOf } from './ours/ring.ts';
+import { floorOf } from './ours/works.ts';
 import type { OutpostDef, Side } from './types.ts';
 
 /**
@@ -80,8 +81,8 @@ function work(plan: FrontPlan, p: OutpostDef, side: Side, how: Lies): Yard {
   const round = [at(-13, 5), at(-6, 11), at(6, 11.4), at(13, 4.6)].map((q) => near(q, 0.7, 5)).filter((q): q is Pt => q !== null);
   const hands: Yard['hands'] = side === 'theirs' ? [] : HANDS.flatMap((h) => { const t = !h.strong || how.strong ? items.find((q) => q.it.kind === h.at[0]) : undefined; if (!t) return []; const { x, z, yaw: a } = t.it, q = near({ x: x + h.at[1] * cos(a) + h.at[2] * sin(a), z: z - h.at[1] * sin(a) + h.at[2] * cos(a) }, 0.45, 2); return q ? [{ look: h.look, doing: h.doing, x: cm(q.x), z: cm(q.z), yaw: atan2(x - q.x, z - q.z), from: t.from }] : []; });
   // Ours: up on the platform first, two at the fire, one on his round, and as many again at a strong point, who go wherever one is missing.
-  const high = side === 'ours' ? items.find((q) => q.it.kind === 'ours_deck')?.it : undefined; if (high) posts.push({ x: high.x, z: high.z, yaw: high.yaw, doing: 'bow', up: DECK_M, pack: 1 });
-  const top = side === 'ours' && how.strong ? items.find((q) => q.it.kind === 'ours_tower')?.it : undefined; if (top) posts.push({ x: top.x, z: top.z, yaw: top.yaw, doing: 'bow', up: TOWER_M, pack: 1 });
+  const high = side === 'ours' ? items.find((q) => q.it.kind === 'ours_deck')?.it : undefined; if (high) posts.push({ x: high.x, z: high.z, yaw: high.yaw, doing: 'bow', up: floorOf(high, DECK_M), pack: 1 });
+  const top = side === 'ours' && how.strong ? items.find((q) => q.it.kind === 'ours_tower')?.it : undefined; if (top) posts.push({ x: top.x, z: top.z, yaw: top.yaw, doing: 'bow', up: floorOf(top, TOWER_M), pack: 1 });
   sits(0); sits(1); man(near(at(2.5, 9.6)), yaw, 'watch', 1); guard(-1); if (round.length > 1) man(round[0]!, yaw, 'walk', 4, round); else guard(1); sits(2); guard(1); man(near(at(-10.5, -4)), yaw - 1.2 * flip, 'watch', 5); man(near(at(10.5, -5)), yaw + 1.2 * flip, 'watch', 5); man(near(at(-3, -10.4)), yaw + Math.PI, 'watch', 6);
   const all = [...items, ...marks], clears = [{ x: p.x, z: p.z, r: 15 }, ...(bar ? [{ x: bar.x, z: bar.z, r: 9 }] : [])];
   return { items: all, posts, clears, hands, fire: { ...fire, yaw }, r: Math.max(YARD_R, ...all.map((q) => hypot(q.it.x - p.x, q.it.z - p.z) + 4)) };
