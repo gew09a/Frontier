@@ -1,4 +1,4 @@
-import { ITEM_BASES, RARITIES, SETS, TREES, UNIQUES, usableBy, type ClassId, type DevCommand, type GearRole, type Rarity } from '@frontier/shared';
+import { AT_HOME, ITEM_BASES, RARITIES, SETS, TREES, UNIQUES, usableBy, type ClassId, type DevCommand, type GearRole, type Rarity } from '@frontier/shared';
 import { div, h } from '../dom.ts';
 import type { Ui } from '../ui.ts';
 import { button, choice, group, note, number, tick } from './dev/kit.ts';
@@ -63,29 +63,36 @@ function morePage(ui: Ui, into: HTMLElement): void {
 
 /**
  * The window "Developer". It is made only once the server has said that I may (`welcome.dev`), and becomes the desk of the one who
- * runs the game when it says that I am he (`devSelf`): that part is fetched then, and nobody else ever sees a word of it.
+ * runs the game when it says that I am he (`devSelf`): that part is fetched then, and nobody else ever sees a word of it. In the
+ * second world whoever may give dev commands has its pages as well, without those of the desk.
  */
 export function createDevTools(ui: Ui): void {
   const { state } = ui.g;
   let win: Win | null = null, panel: DeskPanel | null = null, coming = false, plain = (): void => {};
   const make = (): void => {
     if (win || !state.dev) return;
-    const w = win = ui.windows.create({ id: 'dev', title: 'Developer', onOpen: () => { if (panel) panel.draw(); else plain(); } });
+    const w = win = ui.windows.create({ id: 'dev', title: 'Developer', onOpen: () => { if (panel) panel.draw(); else if (AT_HOME) plain(); else fetchPanel(); } });
     // A number typed in here is no ability.
     w.el.dataset.keys = 'own';
     w.el.addEventListener('keydown', (e) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) e.stopPropagation();
       if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); ui.windows.toggle('dev', false); }
     });
+    // In the second world the pages are the same for everybody who may have them; which of them there are is asked when it is first opened.
+    if (!AT_HOME) return;
     const gear = div('', w.body);
     plain = gearPage(ui, gear);
     morePage(ui, div('', w.body));
+  };
+  const fetchPanel = (): void => {
+    if (panel || coming) return;
+    coming = true;
+    void import('./dev/panel.ts').then((m) => { panel = m.createDeskPanel(ui, win!, (into) => gearPage(ui, into)); }, () => { coming = false; });
   };
   ui.on('local:zone', make);
   ui.on('local:desk', () => {
     if (!state.desk || panel || coming) return;
     make();
-    coming = true;
-    void import('./dev/panel.ts').then((m) => { panel = m.createDeskPanel(ui, win!, (into) => gearPage(ui, into)); }, () => { coming = false; });
+    fetchPanel();
   });
 }

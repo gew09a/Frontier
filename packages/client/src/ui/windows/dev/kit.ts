@@ -1,4 +1,6 @@
+import { AT_HOME } from '@frontier/shared';
 import { div, h, keepFocusOut } from '../../dom.ts';
+import { shownLevel } from '../../logic/levels.ts';
 
 /** The pieces of which every page of the panel is made. */
 export const group = (page: HTMLElement, title: string): HTMLElement => { const g = div('dev', page); if (title) h('h3', 'set__h', g, { text: title }); return div('dev__row', g); };
@@ -9,6 +11,8 @@ export const button = (into: Element, text: string, fn: () => void, plain = fals
   b.addEventListener('click', () => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); fn(); });
   return b;
 };
+/** What stands for how far somebody is: his level, or in the second world the power of what he wears. */
+export const levelText = (level: number): string => `${AT_HOME ? 'level' : 'power'} ${shownLevel(level)}`;
 export const note = (into: Element, text: string): HTMLElement => div('set__note', into, text);
 export type Choice = readonly (readonly [value: string, text: string])[];
 export interface Pick { el: HTMLSelectElement; readonly value: string; fill(all: Choice, first?: string): void }
