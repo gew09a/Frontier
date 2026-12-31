@@ -1,1 +1,59 @@
-clean
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ tests/integration/saving.test.ts (12 tests) 15022ms
+   ✓ save and load (3)
+     ✓ brings back everything exactly: level, experience, gear, bag order, place, health, resource 903ms
+     ✓ puts the dead, and those whose place is gone, at the spawn 639ms
+     ✓ saves experience and position every few seconds, and nothing at all while nothing happens 2657ms
+   ✓ order (4)
+     ✓ survives a storm of changes: the database ends up with the last state, without losing or copying an item 4967ms
+     ✓ has an item in the database within a second of telling the player about it 586ms
+     ✓ refuses writes that are older, come from an earlier visit, or copy an item 530ms
+     ✓ puts someone out whose saves the database keeps refusing, instead of letting them play on 1172ms
+   ✓ one character, several connections (5)
+     ✓ the newest wins and takes over the living character, with nothing reloaded or lost 986ms
+     ✓ a storm of joins ends with one player and one connection 327ms
+     ✓ a dead character is back at the spawn after a reconnect 423ms
+     ✓ leaving and coming back at once, or asking for the list, never shows an older save 1074ms
+     ✓ a second server takes the character over, and the first one stops saving it 584ms
+ ✓ packages/server/test/nearBorder.test.ts (9 tests) 12664ms
+   ✓ without the switch (1)
+     ✓ there is the coast alone, in the frame it always had 812ms
+   ✓ Eastwood Vale behind Eastgate (8)
+     ✓ leaves the coast as it is to the bit, before its ground is there and after 2748ms
+     ✓ has no step along its whole border 452ms
+     ✓ is entered by an open gate, on a road that goes on, and only this gate is open 742ms
+     ✓ has trees where they are drawn, none on the road, and beasts of its own 2564ms
+     ✓ is theirs, far behind their lines, and the war on the coast does not know that it is there 324ms
+     ✓ comes when somebody walks up to it, is under whoever is put right into it, and whoever falls there wakes up on the coast 3668ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 5514ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 5440ms
+ ✓ packages/client/test/front-way.test.ts (3 tests) 12582ms
+   ✓ the way the arrow leads (3)
+     ✓ leads from the camp to everything a newcomer is sent for 7496ms
+     ✓ and from each heap to the next ones, from whichever side he comes 2310ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1891ms
+ ✓ packages/server/test/coastwork.test.ts (7 tests) 18607ms
+   ✓ what happens by itself on the Skerrow coast (7)
+     ✓ stands on its own ground: dry, level, in the country, and away from everything else that happens 3031ms
+     ✓ fresh: whoever goes where the arrow points brings it to a good end, whoever stands there does not, and nothing stays behind 3310ms
+     ✓ postbag: whoever goes where the arrow points brings it to a good end, whoever stands there does not, and nothing stays behind 1374ms
+     ✓ nobody: whoever goes where the arrow points brings it to a good end, whoever stands there does not, and nothing stays behind 1101ms
+     ✓ is for whoever has heard of it, and is of the level 3412ms
+     ✓ is found by whoever asks for it in the chat, which lets only letters through 5670ms
+     ✓ is over when the ship has come in 705ms
+ ✓ tests/integration/quarantine.test.ts (2 tests) 3631ms
+   ✓ rows that make no sense (2)
+     ✓ are put away when a character enters, who plays on with everything else, and so does everybody 2273ms
+     ✓ are put away at the start as well, when they belong to the world 1193ms
+ ✓ packages/client/test/near-way.test.ts (2 tests) 2918ms
+   ✓ Eastgate (2)
+     ✓ is led through in both directions, also by an arrow that was there before 1546ms
+
+ Test Files  7 passed (7)
+      Tests  43 passed (43)
+   Start at  21:34:19
+   Duration  83.02s (tests 87%, transform 8%, import 6%)
+
