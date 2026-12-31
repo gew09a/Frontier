@@ -1,29 +1,37 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
-harbour: 8995 m round
-slow_thunder: 4660 m round
-nine_oaks: 3325 m round
-longest: 3794 m round
-offering: 6294 m round
+ ❯ packages/client/test/front-ears.test.ts (13 tests | 1 failed) 19574ms
+   ❯ the war by ear (13)
+     ✓ renders every sound clean: finite, centred, at its level, without a click in front or behind 12942ms
+     ✓ has everything made that it will need, and is silent while nothing happens 15ms
+     ✓ is nearly silent far away, and never louder than it is 11ms
+     ✓ rings when a village has noticed us, in haste and then not any more 26ms
+     ✓ brings a banner up, drums before every wave from where it will come, and horns when the place is ours 57ms
+     ✓ lets one hear a wagon before one sees it, going by, and gone 655ms
+     ✓ answers a horn from the garrison that has heard it, and later than it was blown 6ms
+     ✓ drums where a war gate stands, a blow for each drum that is left, louder and lower the longer nobody comes, and says when it is down 39ms
+     ✓ is heard from the next hill, now and then, and not beyond that 50ms
+     ✓ works where wagons are loaded and walls go up, with rests, and nowhere else 16ms
+     × knows by ear whose place it is and what has become of it 35ms
+     ✓ swings a hammer at what is there: wood, stone, iron, or a bell 3ms
+     ✓ hears nothing of it all under the ground 12ms
+ ✓ packages/client/test/crags.test.ts (8 tests) 136ms
 
- ✓ packages/server/test/frontWild.test.ts (16 tests) 23228ms
-   ✓ the country (7)
-     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 6619ms
-     ✓ has others about by night, and nobody close by is seen to change 1212ms
-     ✓ sits at the edge of the firelight after dark, and looks in 397ms
-     ✓ fills up again where no army is any more, with some that are seen nowhere else 300ms
-   ✓ the great ones (3)
-     ✓ none of them stands anywhere for good 3197ms
-     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 545ms
-   ✓ a camp of one's own (3)
-     ✓ takes hides and timber, stands outside the places, and there is one for each 353ms
-   ✓ the caves (1)
-     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 3258ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- Test Files  1 passed (1)
-      Tests  16 passed (16)
-   Start at  14:29:15
-   Duration  23.45s (tests 99%)
+ FAIL  packages/client/test/front-ears.test.ts > the war by ear > knows by ear whose place it is and what has become of it
+AssertionError: expected 45 to be less than 40
+ ❯ packages/client/test/front-ears.test.ts:145:149
 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 20 passed (21)
+   Start at  14:29:19
+   Duration  22.73s (tests 88%, transform 8%, import 4%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/front-ears.test.ts,title=packages/client/test/front-ears.test.ts > the war by ear > knows by ear whose place it is and what has become of it,line=145,column=149::AssertionError: expected 45 to be less than 40%0A ❯ packages/client/test/front-ears.test.ts:145:149%0A%0A
