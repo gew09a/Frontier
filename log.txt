@@ -1,42 +1,34 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/client/test/front-way.test.ts (4 tests | 1 failed) 17274ms
-   ❯ the way the arrow leads (4)
-     ✓ leads from the camp to everything a newcomer is sent for 7346ms
-     ✓ and from each heap to the next ones, from whichever side he comes 2284ms
-     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1915ms
-     × leads round the hairpin below Eastgate, and not over the scarp between its legs, on foot and on a horse 212ms
+ ✓ packages/server/test/frontOutposts.test.ts (33 tests) 60020ms
+   ✓ where the outposts lie (3)
+     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 2297ms
+     ✓ is the same every time, and another one on another land 2581ms
+   ✓ what an outpost blocks (1)
+     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1313ms
+   ✓ the first morning (2)
+     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 654ms
+   ✓ taking an outpost (5)
+     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 360ms
+     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 623ms
+   ✓ the front (13)
+     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 3015ms
+     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 1858ms
+     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 756ms
+     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 906ms
+     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 316ms
+     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 466ms
+     ✓ never comes back to the portal 3891ms
+     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 11969ms
+     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 2756ms
+   ✓ the ring as it gets longer (2)
+     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 3186ms
+   ✓ how long it takes (4)
+     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 22236ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  33 passed (33)
+   Start at  21:48:10
+   Duration  64.24s (tests 94%, transform 5%, import 1%)
 
- FAIL  packages/client/test/front-way.test.ts > the way the arrow leads > leads round the hairpin below Eastgate, and not over the scarp between its legs, on foot and on a horse
-AssertionError: expected [ Array(2) ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "up at 1: stands at 2778, 508",
-+   "up at 1.6: stands at 2778, 508",
-+ ]
-
- ❯ packages/client/test/front-way.test.ts:55:17
-     53|       if (off > 8) bad.push(`${a === low ? 'up' : 'down'} at ${pace}: …
-     54|     }
-     55|     expect(bad).toEqual([]);
-       |                 ^
-     56|   }, 240_000);
-     57| });
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 3 passed (4)
-   Start at  21:48:17
-   Duration  17.45s (tests 100%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/client/test/front-way.test.ts,title=packages/client/test/front-way.test.ts > the way the arrow leads > leads round the hairpin below Eastgate%2C and not over the scarp between its legs%2C on foot and on a horse,line=55,column=17::AssertionError: expected [ Array(2) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "up at 1: stands at 2778, 508",%0A+   "up at 1.6: stands at 2778, 508",%0A+ ]%0A%0A ❯ packages/client/test/front-way.test.ts:55:17%0A%0A
