@@ -96,10 +96,16 @@ function skinOf(glb: Glb, file: string, e: Entry): string {
 const bundles = new Map<string, { parts: Uint8Array[]; at: number; owners: { file: string }[] }>();
 const into = (name: string, bytes: Uint8Array, owner: { file: string }): number => { let b = bundles.get(name); if (!b) bundles.set(name, (b = { parts: [], at: 0, owners: [] })); const at = b.at; b.parts.push(bytes); b.at += bytes.length; b.owners.push(owner); return at; };
 const regions = new Map<string, Corners>(), whole = new Map<string, { mesh: Corners; bones: Bones }>(), bundleOf = new Map<string, string>();
+/**
+ * Hair is the heaviest thing on a head, and it comes in four ways to lie: 25 cuts for six bodies were 34 MB. Its finest shape is left out where the next one is fine enough, and under a
+ * hat, where little of it is seen, always.
+ */
+const HAIR_TRIS = 2600, HAIR_LEAST = 800;
 const rank = (e: Entry): number => (e.kind === 'body' ? 0 : 1);
 for (const e of [...ready].sort((a, b) => rank(a) - rank(b))) {
   if (e.kind === 'animation') continue;
   try {
+    if (e.kind === 'hair' && e.files.length > 2) { const tris = (f: string): number => { const g = openGlb(join(art, f)); return (g.doc.meshes ?? []).reduce((a, m) => a + m.primitives.reduce((b, q) => b + g.read(q.indices!).length / 3, 0), 0); }; if (tris(e.files[0]!) > HAIR_TRIS && tris(e.files[1]!) >= HAIR_LEAST) e.files = e.files.slice(1); }
     const family = e.skeleton ?? 'human', body = whose(e) ?? family, b = e.kind === 'weapon' ? bonesOf(family) : buildOf(openGlb(join(art, e.files[0]!)), family, body), grip = e.kind === 'weapon' ? (e.hand === 'left' ? 'grip_l' : 'grip_r') : undefined, held = grip ? b.roles[grip] : undefined;
     if (grip && held === undefined) throw new Error(`no bone for ${grip}`);
     let pull: Piece['pull'];
@@ -120,7 +126,7 @@ for (const e of [...ready].sort((a, b) => rank(a) - rank(b))) {
     // Hair under a hat and hair over a cloak, a headband on a bald head: the same again, one piece for each way it can lie.
     if (e.kind === 'hair' || e.slot === 'head') for (const shapes of [['under_hat'], ['over_cape'], ['over_cape', 'under_hat'], ['no_hair']]) if (shapes.every((s) => e.shapes.includes(s))) {
       const form: Piece = { ...piece, levels: [] }, id = `${e.id}.${shapes.join('.')}`; delete form.forms;
-      e.files.forEach((f, i) => { const mesh = readMesh(openGlb(join(art, f)), b, held, () => {}, shapes); form.levels.push({ at: into(name, writeCorners(mesh), form), verts: mesh.uv.length / 2, tris: mesh.index.length / 3, skin: levels[i]!.skin }); });
+      const less = e.kind === 'hair' && shapes.includes('under_hat') && e.files.length > 2 ? 1 : 0; e.files.slice(less).forEach((f, i) => { const mesh = readMesh(openGlb(join(art, f)), b, held, () => {}, shapes); form.levels.push({ at: into(name, writeCorners(mesh), form), verts: mesh.uv.length / 2, tris: mesh.index.length / 3, skin: levels[i + less]!.skin }); });
       index.pieces[id] = form; (piece.forms ??= {})[shapes.length > 1 ? 'both' : ({ under_hat: 'hat', over_cape: 'cape', no_hair: 'bald' } as const)[shapes[0] as 'no_hair']] = id;
     }
   } catch (err) { refused.push(`${e.id}: ${(err as Error).message}`); }

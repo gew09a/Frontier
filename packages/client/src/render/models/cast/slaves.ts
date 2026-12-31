@@ -16,8 +16,8 @@ const REGIONS = ['torso', 'neck', 'upper_arms', 'forearms', 'hands', 'hips', 'th
 const TALL: Readonly<Record<Race, number>> = { elf_f: 1.9, elf_m: 1.96, dwarf_m: 1.5, dwarf_f: 1.44 };
 /** How their hair is worn, one for each of the three faces. */
 const HAIR: Readonly<Record<Race, readonly (readonly string[])[]>> = {
-  elf_f: [['hair_long'], ['hair_waves'], ['hair_rows']], elf_m: [['hair_ponytail'], ['hair_ponytail'], ['hair_ponytail']],
-  dwarf_m: [['hair_rows', 'beard_braids'], ['hair_shag', 'beard_full'], ['hair_tail', 'beard_braids']], dwarf_f: [['hair_crown'], ['hair_crown'], ['hair_crown']],
+  elf_f: [['hair_long'], ['hair_waves'], ['hair_rows']], elf_m: [['hair_ponytail'], ['hair_tied'], ['hair_long']],
+  dwarf_m: [['hair_rows', 'beard_braids'], ['hair_shag', 'beard_full'], ['hair_tail', 'beard_braids']], dwarf_f: [['hair_crown'], ['hair_sidebraid'], ['hair_bun']],
 };
 /** Dirt: on the skin, in the hair, and what cloth and leather come to under it. */
 const DIRTY: Readonly<Record<People, Picked>> = {

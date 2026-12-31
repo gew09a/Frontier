@@ -30,7 +30,7 @@ const HAIR = ['#3b2a22', '#54392f', '#262026', '#4a3226', '#6a4c34', '#5c3226', 
 const FACES = ['face', 'face_c', 'face', 'face_c', 'face_b'], AGED = 'face_b';
 export const faceOf = (who: number): string => pick(FACES, who, 12);
 /** How it is cut; what is there more than once is there more often. */
-export const CUTS: Readonly<Record<Human, readonly string[]>> = { human_m: ['hair_waves', 'hair_waves', 'hair_shag', 'hair_shag', 'hair_tail', 'hair_rows', 'hair_long'], human_f: ['hair_bun', 'hair_bun', 'hair_waves', 'hair_long', 'hair_long', 'hair_tail', 'hair_rows', 'hair_shag'] };
+export const CUTS: Readonly<Record<Human, readonly string[]>> = { human_m: ['hair_waves', 'hair_crop', 'hair_crop', 'hair_shag', 'hair_tied', 'hair_rows', 'hair_long', 'hair_choppy', 'hair_sweep'], human_f: ['hair_bun', 'hair_bun', 'hair_waves', 'hair_long', 'hair_tied', 'hair_tail', 'hair_bob', 'hair_sidebraid', 'hair_crown'] };
 export const SKIN: Readonly<Record<Human, readonly string[]>> = { human_m: ['#9c7059', '#ad7f62', '#80563f', '#a87a5a', '#b98a6c', '#6a4634'], human_f: ['#b18265', '#a87358', '#c0937a', '#8a5c44', '#b98a6c', '#734c38'] };
 
 /** All of a set but these, and others in their place. */

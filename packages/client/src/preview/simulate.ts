@@ -3,6 +3,9 @@ import type { CharacterAction } from '../contracts.ts';
 import { mountUp } from '../render/characters/mounted.ts';
 import { CLASSIC } from '../render/characters/outfits/dress.ts';
 import { createCharacter, type FrontierCharacter } from '../render/characters/index.ts';
+import { createCharacterView } from '../render/characters/view.ts';
+import { BEASTS } from '../render/models/cast/beasts.ts';
+import { missed, modelled, wornBy } from '../render/models/cast/index.ts';
 
 /** Deterministic pose driver: builds a unit and plays a named animation up to time `t`. */
 
@@ -11,6 +14,8 @@ export function scaleOf(unit: string): number { return ENEMIES[unit as EnemyId]?
 
 /** `front:spear(larder/2)` has that kit on (frontline/worn.ts), `warrior@mount_wyvern` sits on one, `warrior+mainhand/greatsword_plain/steel` holds something else; `drake!b04030!0.6!1.4` is tinted and scaled. */
 export function spawnUnit(unit: string, seed = 1): FrontierCharacter {
+  // Small animals of village and wood, as models: small_horse, small_deer (cast/beasts.ts). Nobody of the game asks for them by such a name.
+  const tame = unit.startsWith('small_') ? BEASTS[unit] : undefined; if (tame) { const { worn } = wornBy(tame), def = modelled(unit, tame, tame.tint); missed.set(worn.join('+'), worn); if (def) return createCharacterView(def, { kind: 'npc', def: 'villager', seed, scale: 1, level: 1 }); }
   const kit = /^(.+)\((\w+\/\d)\)$/.exec(unit); if (kit) return createCharacter({ kind: kit[1]!.startsWith('ours.') ? 'npc' : 'enemy', def: kit[1]!, seed, scale: scaleOf(kit[1]!), level: 1, gear: { kit: kit[2]! } });
   const [who, on] = unit.split('@') as [string, string | undefined];
   if (on) return mountUp(spawnUnit(who, seed), who.split('+')[0]!, spawnUnit(on, seed));
