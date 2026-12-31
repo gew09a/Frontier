@@ -1,81 +1,23 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/finds.test.ts (93 tests) 170215ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2399ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1073ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 697ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 423ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1242ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1023ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1469ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 442ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2004ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1234ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1967ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1075ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2332ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 844ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 3647ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 3290ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1317ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 714ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1509ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 636ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 807ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 662ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 3726ms
-     ✓ give at least nine tenths of the country a reason within 100 m 360ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 434ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1600ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 651ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1595ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 496ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1225ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 330ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2873ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 703ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 915ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 4425ms
-     ✓ finds and settles everything there is in hollowdown 9789ms
-     ✓ finds and settles everything there is in sallowfen 3646ms
-     ✓ finds and settles everything there is in elderwood 6298ms
-     ✓ finds and settles everything there is in skerrow 4122ms
-     ✓ finds and settles everything there is in dawnreach 11251ms
-     ✓ finds and settles everything there is in highmarch 9011ms
-     ✓ finds and settles everything there is in amberveldt 9734ms
-     ✓ finds and settles everything there is in jadewater 17741ms
-     ✓ finds and settles everything there is in sunscar 7513ms
-     ✓ finds and settles everything there is in frostmere 6519ms
-     ✓ finds and settles everything there is in gloamwood 4683ms
-     ✓ finds and settles everything there is in palewaste 4662ms
-     ✓ finds and settles everything there is in cinderlands 7406ms
-     ✓ finds and settles everything there is in stormcrown 4649ms
-     ✓ finds and settles everything there is in wyrmspine 3450ms
-     ✓ finds and settles everything there is in riven 6168ms
-     ✓ is told by whoever knew the name on a stone, once 860ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1087ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 174533ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 165973ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 7864ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 667ms
 
  Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  20:34:55
-   Duration  175.21s (tests 97%, transform 2%)
+      Tests  8 passed (8)
+   Start at  20:34:58
+   Duration  180.56s (tests 97%, transform 2%, import 1%)
 
