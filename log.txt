@@ -1,10 +1,44 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/frontSlaves.test.ts (5 tests) 35ms
-
- Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  12:59:04
-   Duration  4.47s (transform 83%, import 16%, tests 1%)
-
+it answers after 19.1 s
+the second world after 30.8 s
+at rest, 1 min   memory 729 MB = 471 (heap after a sweep 186 (most 186), most in all 485) + 258 (heap after a sweep 78 (most 78), most in all 273)
+                 first: 0 on, step 0.5 mean 1 p95 1 p99 1 max; second: 0 on, step 0.6 mean 1 p95 2 p99 348 max
+                 632 MB | usage_usec 38128875, nr_periods 908, nr_throttled 309, throttled_usec 58933578 | max 0, oom_kill 0 | workingset_refault_file 0, pgmajfault 0
+10 and 40 are there after 129.2 s
+1 min            memory 915 MB = 495 (heap after a sweep 201 (most 201), most in all 557) + 420 (heap after a sweep 105 (most 105), most in all 432)
+                 first: 10 on, step 2.5 mean 4 p95 6 p99 11 max; second: 40 on, step 8.0 mean 12 p95 17 p99 78 max
+                 822 MB | usage_usec 94144853, nr_periods 1892, nr_throttled 610, throttled_usec 125500081 | max 0, oom_kill 0 | workingset_refault_file 0, pgmajfault 0
+2 min            memory 818 MB = 399 (heap after a sweep 201 (most 201), most in all 557) + 419 (heap after a sweep 105 (most 106), most in all 432)
+                 first: 10 on, step 2.5 mean 4 p95 7 p99 73 max; second: 40 on, step 7.3 mean 11 p95 15 p99 63 max
+                 721 MB | usage_usec 116342272, nr_periods 2492, nr_throttled 627, throttled_usec 128738519 | max 0, oom_kill 0 | workingset_refault_file 0, pgmajfault 0
+3 min            memory 841 MB = 421 (heap after a sweep 202 (most 202), most in all 557) + 420 (heap after a sweep 107 (most 107), most in all 432)
+                 first: 10 on, step 2.6 mean 4 p95 7 p99 48 max; second: 40 on, step 7.7 mean 11 p95 18 p99 113 max
+                 745 MB | usage_usec 138797707, nr_periods 3092, nr_throttled 643, throttled_usec 131385849 | max 0, oom_kill 0 | workingset_refault_file 0, pgmajfault 0
+4 min            memory 842 MB = 422 (heap after a sweep 202 (most 202), most in all 557) + 420 (heap after a sweep 107 (most 107), most in all 432)
+                 first: 10 on, step 2.8 mean 4 p95 7 p99 16 max; second: 40 on, step 7.8 mean 12 p95 16 p99 80 max
+                 747 MB | usage_usec 161207862, nr_periods 3693, nr_throttled 654, throttled_usec 133391032 | max 0, oom_kill 0 | workingset_refault_file 0, pgmajfault 0
+5 min            memory 822 MB = 401 (heap after a sweep 202 (most 202), most in all 557) + 421 (heap after a sweep 109 (most 109), most in all 432)
+                 first: 10 on, step 3.4 mean 5 p95 9 p99 14 max; second: 40 on, step 9.4 mean 14 p95 23 p99 106 max
+                 726 MB | usage_usec 186861797, nr_periods 4293, nr_throttled 674, throttled_usec 137227491 | max 0, oom_kill 0 | workingset_refault_file 0, pgmajfault 0
+6 min            memory 838 MB = 417 (heap after a sweep 202 (most 202), most in all 557) + 421 (heap after a sweep 110 (most 111), most in all 432)
+                 first: 10 on, step 3.3 mean 5 p95 8 p99 87 max; second: 40 on, step 10.0 mean 14 p95 20 p99 108 max
+                 742 MB | usage_usec 213012707, nr_periods 4893, nr_throttled 695, throttled_usec 141438119 | max 0, oom_kill 0 | workingset_refault_file 0, pgmajfault 0
+  aldermark {"there":10,"falls":0,"blows":0,"kb":44600}
+  frontline {"there":13,"falls":234,"blows":1270,"kb":80256}
+  frontline {"there":13,"falls":445,"blows":2077,"kb":134752}
+  frontline {"there":14,"falls":465,"blows":2263,"kb":157167}
+all gone         memory 839 MB = 418 (heap after a sweep 202 (most 202), most in all 557) + 421 (heap after a sweep 110 (most 111), most in all 432)
+                 first: 0 on, step 2.0 mean 4 p95 8 p99 48 max; second: 0 on, step 5.8 mean 12 p95 17 p99 80 max
+                 744 MB | usage_usec 215746349, nr_periods 5193, nr_throttled 696, throttled_usec 141442797 | max 0, oom_kill 0 | workingset_refault_file 0, pgmajfault 0
+ended with 0 after 0.2 s, started again 0 times
+  [server] failed to start: error: relation "public.accounts" does not exist
+  [server] the second world has ended (exit code 1); starting it again in 3 s. The first one goes on.
+  [The Crossing] [slow] 47 times a part of a step took more than 50 ms in one go, 8 different ones: runFront in continent 119, runLife in continent 98, telling the players 89, runEnemyMotion in continent 79, runEnemyAi in continent 75, runAuras in continent 71
+  [server] [slow] 60 times a part of a step took more than 50 ms in one go, 15 different ones: runVale in briarvale 406, runRealm in continent 192, telling the players 98, runLife in continent 97, between the zones 88, runPlayerCommands in continent 85
+  [The Crossing] [slow] a step takes 17.7 ms on average, one in twenty 93, the longest 304; heap 118 of 136, buffers 56, resident 429 MB
+  [The Crossing] [slow] it is the machine: others have the processor for 71% of the time we want it, a step would be 5.1 ms without them; the same small piece of work takes 3.18 ms, one in twenty 4.24, in the best minute 1.04; kept waiting for a processor for 71% of the time we wanted one; the collect
+  [The Crossing] [slow] continent: players combat at 451/51/-1665, idle at -196/19/-820, combat at 1465/36/-785, combat at 465/51/-1687, idle at -172/19/-812, combat at 1475/36/-805, combat at 1375/49/-2272, combat at 1458/36/-802, idle at -165/19/-808, combat at 1409/49/-2259, idle at 1478/36/-786, i
+  [The Crossing] [slow] a step is made of runFront in continent 4.57 ms (36%), telling the players 2.98 ms (23%), runLife in continent 1.64 ms (13%), runEnemyMotion in continent 0.85 ms (7%), publish in continent 0.78 ms (6%), runEnemyAi in continent 0.72 ms (6%), runPlayerCommands in continent 0.31 m
+  [The Crossing] [slow] the collector swept what is young 916 times a minute, 3.2 ms each, 83 at most; a slice of everything 9 times a minute, 0.7 ms each, 2 at most; everything 9 times a minute, 7.7 ms each, 14 at most
+  [The Crossing] [slow] taken from us: 0% of the machine by others on the same iron, 1% of the time waiting for a processor, 0 ms held back by the container; 4 processors
+  [The Crossing] [slow] of one processor: 33% our own work, 3% the system's for us, 0 pages from the disk, 53 new ones, put aside 73 times; 0 MB of us put out to the disk, short of memory 0.00% of the last minute; threads: the game 24%, node 4%, node 4%, node 3%, node 2%
+  [The Crossing] [slow] 124 times a part of a step took more than 50 ms in one go, 13 different ones: runFront in continent 288 (the collector 86 of it), telling the players 95, runSpawner in continent 84, runEnemyAi in continent 80, runTelegraphs in continent 79, wakeNeighbourhoods in continent 78
