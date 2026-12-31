@@ -1,1 +1,18 @@
-types clean
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/front-gates.test.ts (5 tests) 385745ms
+   ✓ leads home through a gate from every side, and out again 434ms
+   ✓ does not lead in circles round the camp, whatever the road says 4437ms
+   ✓ nor from one trunk to the next with the camp between them 380836ms
+ ✓ packages/client/test/front-way.test.ts (3 tests) 18682ms
+   ✓ the way the arrow leads (3)
+     ✓ leads from the camp to everything a newcomer is sent for 10559ms
+     ✓ and from each heap to the next ones, from whichever side he comes 4636ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 2356ms
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  17:07:30
+   Duration  412.80s (tests 98%, transform 2%)
+
