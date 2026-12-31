@@ -1,82 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/client/test/front-way.test.ts (3 tests | 2 failed) 23459ms
-   ❯ the way the arrow leads (3)
-     × leads from the camp to everything a newcomer is sent for 12235ms
-     × and from each heap to the next ones, from whichever side he comes 4880ms
-     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1606ms
- ✓ packages/client/test/front-guide.test.ts (2 tests) 4ms
+stdout | packages/server/test/frontAssault.test.ts > a post > stands full of squads, falls quarter by quarter with its officer, and is ours after three waves
+67 5 5 5 5 5 5 5 5 5 6 5 6 5 officers Vhar Master Slinger gap 14.5
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ ✓ packages/server/test/frontAssault.test.ts (1 test) 17535ms
+   ✓ a post (1)
+     ✓ stands full of squads, falls quarter by quarter with its officer, and is ours after three waves 9202ms
 
- FAIL  packages/client/test/front-way.test.ts > the way the arrow leads > leads from the camp to everything a newcomer is sent for
-AssertionError: expected [ …(5) ] to deeply equal []
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:38:59
+   Duration  17.73s (tests 100%)
 
-- Expected
-+ Received
-
-- []
-+ [
-+   "f_strand:strand_iron_88: 637 m for 359",
-+   "f_strand:strand_iron_129: Infinity m for 362",
-+   "f_strand:strand_iron_132: Infinity m for 362",
-+   "f_longgrass:red_flax_159: Infinity m for 365",
-+   "f_longgrass:strand_iron_76: Infinity m for 416",
-+ ]
-
- ❯ packages/client/test/front-way.test.ts:27:144
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
- FAIL  packages/client/test/front-way.test.ts > the way the arrow leads > and from each heap to the next ones, from whichever side he comes
-AssertionError: expected [ …(25) ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "f_strand:strand_iron_129 to f_strand:strand_iron_88: Infinity m for 115",
-+   "f_strand:strand_iron_132 to f_strand:strand_iron_129: Infinity m for 14",
-+   "f_strand:strand_iron_135 to f_strand:strand_iron_129: Infinity m for 27",
-+   "f_strand:strand_iron_129 to f_strand:strand_iron_130: Infinity m for 17",
-+   "f_strand:strand_iron_132 to f_strand:strand_iron_130: Infinity m for 23",
-+   "f_strand:strand_iron_135 to f_strand:strand_iron_130: Infinity m for 23",
-+   "f_strand:strand_iron_134 to f_strand:strand_iron_131: Infinity m for 18",
-+   "f_strand:strand_iron_135 to f_strand:strand_iron_131: Infinity m for 33",
-+   "f_strand:strand_iron_129 to f_strand:strand_iron_131: Infinity m for 34",
-+   "f_strand:strand_iron_129 to f_strand:strand_iron_133: Infinity m for 17",
-+   "f_strand:strand_iron_132 to f_strand:strand_iron_133: Infinity m for 31",
-+   "f_strand:strand_iron_135 to f_strand:strand_iron_133: Infinity m for 42",
-+   "f_strand:strand_iron_130 to f_strand:strand_iron_134: Infinity m for 27",
-+   "f_strand:strand_iron_135 to f_strand:strand_iron_134: Infinity m for 28",
-+   "f_strand:strand_iron_132 to f_strand:strand_iron_134: Infinity m for 41",
-+   "f_strand:strand_iron_129 to f_strand:strand_iron_134: Infinity m for 42",
-+   "f_strand:strand_iron_134 to f_strand:red_flax_15: Infinity m for 139",
-+   "f_longgrass:strand_iron_75 to f_longgrass:red_flax_159: Infinity m for 203",
-+   "f_longgrass:red_flax_49 to f_longgrass:red_flax_159: Infinity m for 206",
-+   "f_longgrass:red_flax_165 to f_longgrass:red_flax_159: Infinity m for 208",
-+   "f_longgrass:red_flax_160 to f_longgrass:red_flax_159: Infinity m for 225",
-+   "f_longgrass:red_flax_157 to f_longgrass:strand_iron_76: Infinity m for 209",
-+   "f_longgrass:red_flax_172 to f_longgrass:strand_iron_76: Infinity m for 249",
-+   "f_longgrass:red_flax_169 to f_longgrass:strand_iron_76: Infinity m for 253",
-+   "f_longgrass:red_flax_171 to f_longgrass:strand_iron_76: Infinity m for 256",
-+ ]
-
- ❯ packages/client/test/front-way.test.ts:32:17
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
-
-
- Test Files  1 failed | 1 passed (2)
-      Tests  2 failed | 3 passed (5)
-   Start at  13:39:03
-   Duration  23.73s (tests 100%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/client/test/front-way.test.ts,title=packages/client/test/front-way.test.ts > the way the arrow leads > leads from the camp to everything a newcomer is sent for,line=27,column=144::AssertionError: expected [ …(5) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "f_strand:strand_iron_88: 637 m for 359",%0A+   "f_strand:strand_iron_129: Infinity m for 362",%0A+   "f_strand:strand_iron_132: Infinity m for 362",%0A+   "f_longgrass:red_flax_159: Infinity m for 365",%0A+   "f_longgrass:strand_iron_76: Infinity m for 416",%0A+ ]%0A%0A ❯ packages/client/test/front-way.test.ts:27:144%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/client/test/front-way.test.ts,title=packages/client/test/front-way.test.ts > the way the arrow leads > and from each heap to the next ones%2C from whichever side he comes,line=32,column=17::AssertionError: expected [ …(25) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "f_strand:strand_iron_129 to f_strand:strand_iron_88: Infinity m for 115",%0A+   "f_strand:strand_iron_132 to f_strand:strand_iron_129: Infinity m for 14",%0A+   "f_strand:strand_iron_135 to f_strand:strand_iron_129: Infinity m for 27",%0A+   "f_strand:strand_iron_129 to f_strand:strand_iron_130: Infinity m for 17",%0A+   "f_strand:strand_iron_132 to f_strand:strand_iron_130: Infinity m for 23",%0A+   "f_strand:strand_iron_135 to f_strand:strand_iron_130: Infinity m for 23",%0A+   "f_strand:strand_iron_134 to f_strand:strand_iron_131: Infinity m for 18",%0A+   "f_strand:strand_iron_135 to f_strand:strand_iron_131: Infinity m for 33",%0A+   "f_strand:strand_iron_129 to f_strand:strand_iron_131: Infinity m for 34",%0A+   "f_strand:strand_iron_129 to f_strand:strand_iron_133: Infinity m for 17",%0A+   "f_strand:strand_iron_132 to f_strand:strand_iron_133: Infinity m for 31",%0A+   "f_strand:strand_iron_135 to f_strand:strand_iron_133: Infinity m for 42",%0A+   "f_strand:strand_iron_130 to f_strand:strand_iron_134: Infinity m for 27",%0A+   "f_strand:strand_iron_135 to f_strand:strand_iron_134: Infinity m for 28",%0A+   "f_strand:strand_iron_132 to f_strand:strand_iron_134: Infinity m for 41",%0A+   "f_strand:strand_iron_129 to f_strand:strand_iron_134: Infinity m for 42",%0A+   "f_strand:strand_iron_134 to f_strand:red_flax_15: Infinity m for 139",%0A+   "f_longgrass:strand_iron_75 to f_longgrass:red_flax_159: Infinity m for 203",%0A+   "f_longgrass:red_flax_49 to f_longgrass:red_flax_159: Infinity m for 206",%0A+   "f_longgrass:red_flax_165 to f_longgrass:red_flax_159: Infinity m for 208",%0A+   "f_longgrass:red_flax_160 to f_longgrass:red_flax_159: Infinity m for 225",%0A+   "f_longgrass:red_flax_157 to f_longgrass:strand_iron_76: Infinity m for 209",%0A+   "f_longgrass:red_flax_172 to f_longgrass:strand_iron_76: Infinity m for 249",%0A+   "f_longgrass:red_flax_169 to f_longgrass:strand_iron_76: Infinity m for 253",%0A+   "f_longgrass:red_flax_171 to f_longgrass:strand_iron_76: Infinity m for 256",%0A+ ]%0A%0A ❯ packages/client/test/front-way.test.ts:32:17%0A%0A
