@@ -155,7 +155,10 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   };
   /** Of a modelled one: what he has ordered, until it is here. */
   let ordered: (() => ModelBody | null) | null = null;
+  // Of all bodies there are, mine is the one that is not made "later".
+  if (desc.later === false) made?.mine();
   const wearOther = (next: ModelBody): void => {
+    if (desc.later === false) next.mine();
     const back = next.hold(); letGo?.(); letGo = back; made = next; inst.recolour(next.palette); mesh.geometry = ink.geometry = next.levels[0]!; next.settle?.(anim); inst.skeleton.dirty = true;
   };
   const tailor = (now: boolean): void => {

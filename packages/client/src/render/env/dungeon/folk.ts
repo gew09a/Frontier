@@ -52,7 +52,7 @@ export function createFolk(def: DungeonDef, g: DungeonGround): Folk | null {
       // The nearest have a body: one more in each picture, so that nobody waits for a crowd to get dressed.
       order.sort((a, b) => (a.there ? a.d : 1e9) - (b.there ? b.d : 1e9)); let dressed = false; turn++;
       for (const [i, o] of order.entries()) {
-        if (o.f.look === 'none') continue; if (!o.there || o.d > BODY_M + 8 || i >= MOST + 3) strip(o);
+        if (o.f.look === 'none') continue; if (!o.there || o.d > BODY_M + 8 || i >= MOST + 3 || /* a better body has come for him (render/models) */ o.view?.awaits?.(o.d)) strip(o);
         if (!o.view) {
           if (dressed || !o.there || o.d > BODY_M || i >= MOST) continue; dressed = true; const enemy = Object.hasOwn(ENEMIES, o.f.look);
           o.view = createCharacter({ kind: enemy ? 'enemy' : 'npc', def: o.f.look, seed: Math.round(o.f.x * 13 + o.f.z * 7), scale: (enemy ? ENEMIES[o.f.look as EnemyId].scale ?? 1 : 1) * (o.f.size ?? 1), level: 1, ...(o.f.tint ? { tint: o.f.tint } : {}) }); o.view.setCombat(false); o.view.setGhost(!o.f.solid); object.add(o.view.object);
