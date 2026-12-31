@@ -1,44 +1,29 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontStreets.test.ts (12 tests | 1 failed) 16146ms
-   ✓ what stands in the streets (4)
-     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 857ms
-     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 531ms
-     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 4071ms
-     ✓ is gone when the place is ours, but for what the fight has left 116ms
-   ✓ the way through by rules alone (7)
-     ✓ goes from stage to stage: whoever is left runs to the next, and they come once for what they have lost 118ms
-     ✓ what is ours stays ours for twenty minutes without anybody, and as long as somebody is about 252ms
-     ✓ half a stage that nobody can get at does not keep everybody waiting for ever 28ms
-     ✓ nothing of it is lost at night: with nobody of ours on at all the time stands still, and nobody hangs the ward again 181ms
-     ✓ whoever leaves a camp standing before the walls has its men at his back 18ms
-     ✓ there are as many of them whoever comes, and a stage does not break as long as its officer stands 16ms
-     ✓ comes back from paper as it was 9ms
-   ❯ the way through while somebody is there (1)
-     × they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 1445ms
+stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
+harbour: 8995 m round
+slow_thunder: 4660 m round
+nine_oaks: 3325 m round
+longest: 3794 m round
+offering: 6294 m round
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ ✓ packages/server/test/frontWild.test.ts (16 tests) 23228ms
+   ✓ the country (7)
+     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 6619ms
+     ✓ has others about by night, and nobody close by is seen to change 1212ms
+     ✓ sits at the edge of the firelight after dark, and looks in 397ms
+     ✓ fills up again where no army is any more, with some that are seen nowhere else 300ms
+   ✓ the great ones (3)
+     ✓ none of them stands anywhere for good 3197ms
+     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 545ms
+   ✓ a camp of one's own (3)
+     ✓ takes hides and timber, stands outside the places, and there is one for each 353ms
+   ✓ the caves (1)
+     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 3258ms
 
- FAIL  packages/server/test/frontStreets.test.ts > the way through while somebody is there > they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls
-AssertionError: expected false to be true // Object.is equality
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  14:29:15
+   Duration  23.45s (tests 99%)
 
-- Expected
-+ Received
-
-- true
-+ false
-
- ❯ packages/server/test/frontStreets.test.ts:139:119
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 11 passed (12)
-   Start at  14:29:10
-   Duration  16.39s (tests 99%, transform 1%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontStreets.test.ts,title=packages/server/test/frontStreets.test.ts > the way through while somebody is there > they stand in what is there%2C run when it breaks%2C come back for it once%2C and with the last three the land falls,line=139,column=119::AssertionError: expected false to be true // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- true%0A+ false%0A%0A ❯ packages/server/test/frontStreets.test.ts:139:119%0A%0A
