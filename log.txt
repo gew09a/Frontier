@@ -1,110 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontTales.test.ts (25 tests) 124625ms
-   ✓ every quest there is (11)
-     ✓ leads to nothing that lies under a wall 14179ms
-     ✓ can be had, done and handed in, as written and as made for every node 36477ms
-     ✓ hangs on no board that cannot be done, and what hangs there can 29941ms
-     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 7986ms
-     ✓ puts the thief where the arrow goes, for as long as somebody is after him 5080ms
-     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 21393ms
-   ✓ the first evening (4)
-     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 778ms
-     ✓ things come for the lamp lot by lot as long as somebody stands by it, and when he has fallen they begin again 384ms
-   ✓ what one really does (5)
-     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 545ms
-stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
-harbour: 8995 m round
-slow_thunder: 5724 m round
-nine_oaks: 4206 m round
-longest: 3414 m round
-offering: 4535 m round
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 6777ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1400ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 660ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1719ms
 
- ✓ packages/server/test/frontWild.test.ts (16 tests) 26595ms
-   ✓ the country (7)
-     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 8695ms
-     ✓ has others about by night, and nobody close by is seen to change 1685ms
-     ✓ sits at the edge of the firelight after dark, and looks in 1023ms
-     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 756ms
-     ✓ fills up again where no army is any more, with some that are seen nowhere else 401ms
-     ✓ tells whoever wants hides where the next herd is, and that herd is there 309ms
-   ✓ the great ones (3)
-     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 397ms
-     ✓ none of them stands anywhere for good 5526ms
-     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 817ms
-   ✓ a camp of one's own (3)
-     ✓ takes hides and timber, stands outside the places, and there is one for each 755ms
-     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 643ms
-     ✓ by night draws something large, and says so 798ms
-   ✓ the caves (1)
-     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 3807ms
- ✓ packages/server/test/frontStreets.test.ts (12 tests) 13446ms
-   ✓ what stands in the streets (4)
-     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 600ms
-     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 375ms
-     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 4308ms
-   ✓ the way through while somebody is there (1)
-     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 6698ms
- ✓ packages/server/test/frontRules.test.ts (15 tests) 2964ms
-   ✓ a place of theirs (5)
-     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 445ms
-   ✓ what we hold (5)
-     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 479ms
-     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 592ms
- ✓ packages/server/test/frontWar.test.ts (5 tests) 14202ms
-   ✓ node 1, with flesh on it (5)
-     ✓ falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 11066ms
-     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 860ms
-     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 513ms
-     ✓ is fought over again as soon as the first of a warband stands before the banner 782ms
- ✓ packages/server/test/frontTrouble.test.ts (11 tests) 597ms
-   ✓ a war gate (4)
-     ✓ makes a place at peace a place at the front, and gives it its peace back 495ms
- ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 11288ms
-   ✓ trouble in the world (5)
-     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 8042ms
-     ✓ whoever lets go of a post has his breath back before it mends 1275ms
-     ✓ a road through the gate: they come at the banner of the place beside it out of its side 515ms
-     ✓ a den and a ruin have somebody in them, and end when he is down 472ms
- ✓ packages/server/test/frontRefuge.test.ts (9 tests) 407ms
- ✓ packages/server/test/frontQuarters.test.ts (7 tests) 5851ms
-   ✓ a place of theirs, quarter by quarter (7)
-     ✓ has as many houses as so many people need 1387ms
-     ✓ is laid out in small pieces to the same end, and is not laid out twice 742ms
-     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 1070ms
-     ✓ lets one walk from a gate to every one of them, asleep and besieged 1870ms
- ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 1384ms
-   ✓ the first land (5)
-     ✓ keeps what stands for good off the roads, and there is something by every road 468ms
-     ✓ lets nobody out over the mountains, on whichever side 761ms
- ✓ packages/server/test/frontSpots.test.ts (6 tests) 6590ms
-   ✓ what has a spot of its own on this land (6)
-     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 449ms
- ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 5470ms
-   ✓ what stands at a node (7)
-     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1489ms
-     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 3850ms
- ✓ packages/server/test/frontReign.test.ts (5 tests) 1716ms
-   ✓ whose land it is (2)
-     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1347ms
- ✓ packages/server/test/frontSlaves.test.ts (5 tests) 36ms
- ✓ packages/server/test/frontRunner.test.ts (5 tests) 22197ms
-   ✓ somebody runs for help (2)
-     ✓ whoever goes after him at once has him, and no alarm is raised 7429ms
-     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 1133ms
-   ✓ the answer (2)
-     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 12919ms
-     ✓ off with the switch, and everybody is where he was 530ms
- ✓ packages/server/test/frontSeek.test.ts (3 tests) 874ms
- ✓ packages/shared/test/frontTales.test.ts (3 tests) 31ms
- ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 1573ms
-   ✓ the second world (4)
-     ✓ clears the ground the portal stands on, the same for whoever asks 769ms
- ✓ packages/server/test/frontTrees.test.ts (3 tests) 397ms
-
- Test Files  19 passed (19)
-      Tests  151 passed (151)
-   Start at  16:43:06
-   Duration  254.55s (tests 95%, import 5%)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  16:47:07
+   Duration  14.98s (tests 46%, transform 45%, import 9%)
 
