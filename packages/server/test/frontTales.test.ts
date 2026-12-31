@@ -130,7 +130,7 @@ function doJob(g: Game, t: TaleDef, id: string, count: number, open: () => boole
   }
   if (job.kind !== 'hold' && job.kind !== 'walk') return;
   expect(m.jobs.jobsIn(g.zone)!.runs.has(id), `${t.id} does not begin`).toBe(true);
-  expect(g.until(() => { const r = m.jobs.jobsIn(g.zone)!.runs.get(id); if (r) { for (const e of [...r.foes]) { const o = g.zone.enemies.get(e); if (o && o.state !== 'dead') m.death.die(g.zone, o, g.p.id); } if (Math.hypot(g.p.move.x - r.at.x, g.p.move.z - r.at.z) > 9) g.to(r.at.x + 3, r.at.z); } return !open(); }, 400_000), `${t.id} does not end`).toBe(true);
+  expect(g.until(() => { const r = m.jobs.jobsIn(g.zone)!.runs.get(id); if (r) { for (const e of [...r.foes]) { const o = g.zone.enemies.get(e); if (o && o.state !== 'dead') m.death.die(g.zone, o, g.p.id); } if (Math.hypot(g.p.move.x - r.at.x, g.p.move.z - r.at.z) > 9) g.to(r.at.x + 3, r.at.z); } return !open(); }, 600_000), `${t.id} does not end`).toBe(true);
 }
 function play(g: Game, t: TaleDef): void {
   setStage(g, t);

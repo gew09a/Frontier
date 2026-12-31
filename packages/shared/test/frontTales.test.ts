@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SHORE } from '../src/frontline/lands/shore.ts';
+import { FRONT_ON } from '../src/frontline/outposts/switch.ts';
 import { FRONT_PLAN } from '../src/frontline/plan.ts';
 import type { LandBook } from '../src/frontline/tales/book.ts';
 import { before, castOf, chainOf } from '../src/frontline/tales/chain.ts';
@@ -27,7 +28,7 @@ describe('a land with an empty book', () => {
   it('has the whole way from theirs to ours for each of them, with nothing left to fill in and nobody missing', () => {
     for (const n of SECOND.nodes) {
       const tales = [...chainOf(BARE, PLAN, n, people, pen), ...workOf(BARE, PLAN, n, pen)];
-      expect(tales.filter((t) => !t.front!.board)).toHaveLength(7 + Number(n.ring !== 4) + Number(n.place !== 'post')); expect(tales.filter((t) => /:(camps|captain|line)_/.test(t.id)).every((t) => (t.group ?? 0) >= 5)).toBe(true); expect(tales.filter((t) => t.front!.board).length).toBeGreaterThan(5);
+      expect(tales.filter((t) => !t.front!.board)).toHaveLength(7 - /* With the front there is no line of ditches to be taken. */ Number(FRONT_ON) + Number(n.ring !== 4) + Number(n.place !== 'post')); expect(tales.filter((t) => /:(camps|captain|line)_/.test(t.id)).every((t) => (t.group ?? 0) >= 5)).toBe(true); expect(tales.filter((t) => t.front!.board).length).toBeGreaterThan(5);
       for (const t of tales) { expect(t.id).toMatch(/^tale:elsewhere:/); expect(ids.has(t.giver) && ids.has(t.ender as string), t.id).toBe(true); expect([t.name, t.text, t.wait, t.done, ...t.goals.map((g) => g.label)].join(' '), t.id).not.toMatch(/[{}]|undefined/); }
     }
   });
