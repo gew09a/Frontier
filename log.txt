@@ -1,71 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontOutposts.test.ts (32 tests | 2 failed) 146166ms
-   ✓ where the outposts lie (3)
-     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 4496ms
-     ✓ joins each of them to its neighbours by ways one can walk, and leaves nobody alone 422ms
-     ✓ is the same every time, and another one on another land 4743ms
-   ❯ what an outpost blocks (1)
-     × is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 2415ms
-   ✓ the first morning (2)
-     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 1342ms
-     ✓ is another one where the land has long been awake: earthworks and forts, each by itself 4ms
-   ✓ taking an outpost (5)
-     ✓ wants the guards gone first; then it is held and not ours, and nothing grows there 109ms
-     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 721ms
-     ✓ goes back if whoever holds it leaves 64ms
-     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 1364ms
-     ✓ works the same way for them: what they have stormed goes back to us if none of them is left before the others come 28ms
-   ❯ the front (12)
-     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 7329ms
-     ✓ builds nothing without timber 282ms
-     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 3672ms
-     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1884ms
-     ✓ goes back where theirs would only wait to be cut off: they take the camp down and are gone 390ms
-     ✓ gives whoever takes a camp a part of what stood there, and the rest burns 4ms
-     × stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 2309ms
-     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 1410ms
-     ✓ is not manned behind the front, but for a crossing or a bridge 9ms
-     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 939ms
-     ✓ never comes back to the portal 8988ms
-     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 32105ms
-   ✓ the ring as it gets longer (2)
-     ✓ is held man by man while it is short, and then by strong points on the best ground, with barricades and patrols between them 7364ms
-     ✓ closes where we have broken in: within minutes there are men behind the gap, on better ground if there is any 298ms
-   ✓ what is saved, and what others ask (3)
-     ✓ comes back as it was, and begins anew on another land 105ms
-     ✓ gives a place that was ours already the ground round it 5ms
-     ✓ says whose ground it is, where the next one of theirs sits, and who is behind their line 4ms
-   ✓ how long it takes (4)
-     ✓ answers more the more of the zone we have and the more of us are on, and hardly at all in the beginning 1ms
-     ✓ lets our men go no further than one road past the last place we have 45ms
-     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 58971ms
-     ✓ starves a town only while the ground round it is ours, and feeds it again when it is not 4337ms
+ ✓ packages/server/test/frontPace.test.ts (8 tests) 204ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  14:03:54
+   Duration  7.45s (transform 80%, import 17%, tests 3%)
 
- FAIL  packages/server/test/frontOutposts.test.ts > what an outpost blocks > is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill
-AssertionError: o731: expected 2.9348684402877754 to be less than 0.5
- ❯ packages/server/test/frontOutposts.test.ts:50:206
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
- FAIL  packages/server/test/frontOutposts.test.ts > the front > stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there
-AssertionError: expected 2 to be greater than 2
- ❯ packages/server/test/frontOutposts.test.ts:116:517
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
-
-
- Test Files  1 failed (1)
-      Tests  2 failed | 30 passed (32)
-   Start at  13:59:12
-   Duration  152.76s (tests 96%, transform 3%, import 1%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontOutposts.test.ts,title=packages/server/test/frontOutposts.test.ts > what an outpost blocks > is the road%2C the bridge or the pass beside it%2C a few steps wide%2C and nothing at all where there is only a hill,line=50,column=206::AssertionError: o731: expected 2.9348684402877754 to be less than 0.5%0A ❯ packages/server/test/frontOutposts.test.ts:50:206%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontOutposts.test.ts,title=packages/server/test/frontOutposts.test.ts > the front > stands on both sides of open country%3A new fires of theirs behind the gap%2C sent for from the places there,line=116,column=517::AssertionError: expected 2 to be greater than 2%0A ❯ packages/server/test/frontOutposts.test.ts:116:517%0A%0A
