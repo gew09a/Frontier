@@ -10,7 +10,8 @@ import { KIT_LAYER, MODELS } from './kitPage.ts';
  * pictures. They lie in the same batches as everything else and take its light, its wind and its weather; a corner says with its layer that `aTex` is a place on
  * such a sheet. `?land=new`, and only where carved parts are drawn (kitPage.ts); else no shader has a letter more than before.
  */
-export const LAND = MODELS && ART_AT !== '' && new URLSearchParams(location.search).get('land') === 'new';
+/** `&land=new` or `&land=old`; without a word it is as the start script has it (scripts/tried.mjs: on for development, off online). */
+export const LAND = MODELS && ART_AT !== '' && (new URLSearchParams(location.search).get('land') ?? import.meta.env.VITE_LAND) === 'new';
 if (typeof document !== 'undefined') { grown.on = LAND; grown.small = OPENED === 'low'; }
 /** The first of the sheets. Whatever lies below it is ours. */
 export const LAND_LAYER = KIT_LAYER + 1;

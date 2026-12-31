@@ -20,6 +20,7 @@ import { dockerState, startDocker } from './docker-postgres.mjs';
 import { embeddedState, startEmbedded } from './embedded-postgres.mjs';
 import { preflight } from './preflight.mjs';
 import { SERVER, START_SECONDS, VITE, VITE_NOISE, createSupervisor, failer, keptByNpm, needPorts, root, runNode, wholeNumber } from './run-lib.mjs';
+import { whatIsTried } from './tried.mjs';
 
 const fail = failer('dev');
 const say = (line) => console.log(`[dev] ${line}`);
@@ -35,6 +36,7 @@ if (opts.help) { console.log(USAGE); process.exit(0); }
 const wantsEmbedded = opts.embedded ?? keptByNpm('embedded') === 'true';
 // Both worlds, unless somebody has little memory to spare: npm run dev -- --one-world
 const secondWorld = opts['one-world'] || keptByNpm('one-world') !== undefined ? '0' : process.env.SECOND_WORLD || '1';
+const trying = whatIsTried();
 const clientPort = wholeNumber(opts.port ?? keptByNpm('port') ?? '5173', '--port', 65535, fail);
 const serverPort = wholeNumber(opts['server-port'] ?? keptByNpm('server-port') ?? (process.env.PORT || '8787'), '--server-port', 65535, fail);
 await needPorts([[serverPort, 'server-port', 'game server'], [clientPort, 'port', 'client']], `npm run dev${wantsEmbedded ? ':embedded' : ''}`, fail);
@@ -85,9 +87,9 @@ if (!sup.stopping) {
 }
 if (!sup.stopping) {
   const adminToken = process.env.ADMIN_TOKEN || randomBytes(24).toString('base64url');
-  sup.start('game server', SERVER, { env: { PORT: String(serverPort), DATABASE_URL: db.url, ADMIN_TOKEN: adminToken, SECOND_WORLD: secondWorld }, patient: 20_000 });
+  sup.start('game server', SERVER, { env: { PORT: String(serverPort), DATABASE_URL: db.url, ADMIN_TOKEN: adminToken, SECOND_WORLD: secondWorld, ...trying }, patient: 20_000 });
   // Keys are for the game server alone.
-  sup.start('client', VITE, { cwd: join(root, 'packages', 'client'), env: { PORT: String(serverPort), CLIENT_PORT: String(clientPort), OPENAI_API_KEY: '', ADMIN_TOKEN: '' }, mute: VITE_NOISE });
+  sup.start('client', VITE, { cwd: join(root, 'packages', 'client'), env: { ...trying, PORT: String(serverPort), CLIENT_PORT: String(clientPort), OPENAI_API_KEY: '', ADMIN_TOKEN: '' }, mute: VITE_NOISE });
   const slow = setTimeout(() => say('Still starting. The first time takes longest.'), 12_000);
   const up = (await Promise.all([sup.ready(`http://127.0.0.1:${serverPort}/api/health`), sup.ready(`http://127.0.0.1:${clientPort}/`)])).every(Boolean);
   // The second world is up a few seconds after the first. Whoever chooses it earlier sees a page that keeps knocking.
