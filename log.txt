@@ -1,12 +1,2 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ tests/integration/sameEverywhere.test.ts (1 test) 443275ms
-   ✓ what both sides work out (1)
-     ✓ is the same with other sines: all towns, the lie of the land, what grows there, and all plans 443273ms
-
- Test Files  1 passed (1)
-      Tests  1 passed (1)
-   Start at  13:03:12
-   Duration  443.44s (tests 100%)
-
+packages/client/src/render/env/continent/index.ts(4,10): error TS2300: Duplicate identifier 'AT_HOME'.
+packages/client/src/render/env/continent/index.ts(17,10): error TS2300: Duplicate identifier 'AT_HOME'.
