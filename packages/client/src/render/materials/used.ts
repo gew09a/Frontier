@@ -27,6 +27,7 @@ const ZONES = {
   coast: { ...COAST, earth: ['#7e6a55', 0.66, 0.54], leaf: ['#626245', 0.48, 0.80], wear: 0.8 },
   coast2: { ...COAST, earth: ['#786350', 0.84, 0.43], leaf: ['#5f5e44', 0.68, 0.69], wear: 1, shade: ['#ffe9d2', 0.9] },
   // The zones round the coast. What is purple, white or red in them keeps its colour: only earth and green are asked.
+  eastwood: { earth: ['#8c5c34', 0.38, 0.62], leaf: ['#75683a', 0.6, 0.78], wear: 1, shade: ['#ffd2a8', 0.9], bounce: ['#b0703a', 0.13], edge: ['#ffcb7a', 0.20], foe: 0.30 },
   moors: { earth: ['#74625a', 0.4, 0.62], leaf: ['#6a6650', 0.45, 0.8], wear: 0.9, shade: ['#e6e2f0', 0.85], bounce: ['#8a7078', 0.10], edge: ['#f2e2d0', 0.20], foe: 0.34 },
   westcape: { earth: ['#746a58', 0.55, 0.6], leaf: ['#5c654c', 0.5, 0.78], wear: 0.8, shade: ['#e8eef0', 0.85], bounce: ['#7e8468', 0.10], edge: ['#f4ecd8', 0.20], foe: 0.34 },
   southcape: { earth: ['#8c8060', 0.35, 0.72], leaf: ['#6e7046', 0.42, 0.86], wear: 0.7, shade: ['#fff0dc', 0.8], bounce: ['#c8bc98', 0.14], edge: ['#ffeac0', 0.18], foe: 0.36 },
@@ -36,7 +37,7 @@ const ZONES = {
 } as const satisfies Readonly<Record<string, ZoneLook>>;
 
 /** Whose light a zone round the coast has. Which row holds is said once for a page so far: whoever lets people walk from one zone into the next calls `setZone` as they do (it writes numbers, no shader changes). */
-const NEAR_LOOKS: Readonly<Record<NearId, keyof typeof ZONES>> = { eastwood: 'vale', moors: 'moors', westcape: 'westcape', southcape: 'southcape' };
+const NEAR_LOOKS: Readonly<Record<NearId, keyof typeof ZONES>> = { eastwood: 'eastwood', moors: 'moors', westcape: 'westcape', southcape: 'southcape' };
 const ask = (k: string): string | null => (typeof location === 'undefined' ? null : new URLSearchParams(location.search).get(k));
 const chosen = ((): ZoneLook | null => {
   const light = ask('light'); if (light === 'vale' || light === 'marsh') return ZONES[light];
