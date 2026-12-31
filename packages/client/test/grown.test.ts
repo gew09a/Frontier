@@ -82,7 +82,8 @@ describe('a model made to fit', () => {
     for (const [k, g] of Object.entries(GROWN)) if (g.fit === 'tree') { expect(g.leaves, k).toBeDefined(); expect(g.leaves![1], k).toBeLessThanOrEqual(g.leaves![0]); }
   });
   it('those numbers are what our own trees have', () => {
-    for (const [k, g] of Object.entries(GROWN)) if (g.fit === 'tree') for (const d of [0, 1] as const) {
+    // A dead tree of theirs has ivy on it, and ours has nothing worth counting.
+    for (const [k, g] of Object.entries(GROWN)) if (g.fit === 'tree' && k !== 'snag') for (const d of [0, 1] as const) {
       let area = 0; for (let v = 0; v < 3; v++) { const o = finish(shape(k as KitId, v, d)), p = o.getAttribute('position'), t = o.getAttribute('aTexN'), I = o.index!, a = new THREE.Vector3(), b = new THREE.Vector3(), e = new THREE.Vector3(); for (let i = 0; i < I.count; i += 3) if (t.getW(I.getX(i)) >= CARD_LAYER - 0.5) { a.fromBufferAttribute(p, I.getX(i)); b.fromBufferAttribute(p, I.getX(i + 1)).sub(a); e.fromBufferAttribute(p, I.getX(i + 2)).sub(a); area += b.cross(e).length() / 2; } }
       // Every leaf of ours is there twice, once for each side.
       expect(Math.abs(area / 6 - g.leaves![d]), `${k} ${d}: ${Math.round(area / 6)}`).toBeLessThanOrEqual(Math.max(10, g.leaves![d] * 0.03));
