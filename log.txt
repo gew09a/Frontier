@@ -1,3 +1,12 @@
-}
 
-Node.js v22.23.5
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 6338ms
+   ✓ the second world (4)
+     ✓ clears the ground the portal stands on, the same for whoever asks 770ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  12:58:27
+   Duration  6.49s (tests 99%, transform 1%)
+
