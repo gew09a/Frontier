@@ -53,7 +53,9 @@ export function facesOf(net: Net, runs: readonly Run[]): Map<number, number> {
 }
 export const yawOf = (face: number): number => (face / 16) * Math.PI * 2;
 /** Where the line passes an outpost. */
-export const before = (s: Spot, face: number, m: number = OURS.ahead): Spot => ({ x: s.x + sin(yawOf(face)) * m, z: s.z + cos(yawOf(face)) * m });
+export const before = (s: Spot & { readonly room?: number }, face: number, m: number = OURS.ahead + (s.room ? s.room * 0.9 : 0)): Spot => ({ x: s.x + sin(yawOf(face)) * m, z: s.z + cos(yawOf(face)) * m });
+/** The name of an outpost, or of a place (which has a dot of its own), and which way it looks. */
+export const readEnd = (t: string): { id: string; face: number } => { const i = t.lastIndexOf('.'); return { id: t.slice(0, i), face: Number(t.slice(i + 1)) }; };
 /** All stretches, by their names. */
 export function wallsOn(net: Net, runs: readonly Run[], face: (site: number) => number): WallId[] {
   const out = new Map<string, WallId>(), at = (p: Spot): string => `@${Math.round(p.x)},${Math.round(p.z)}`, name = (s: number): string => `${net.sites[s]!.id}.${face(s)}`, put = (a: string, b: string): void => { const k = a < b ? `${a}~${b}` : `${b}~${a}`; if (!out.has(k)) out.set(k, `${a}~${b}`); };
@@ -69,11 +71,11 @@ export function wallPlan(net: Net, site: (id: string) => number, id: WallId): Wa
   const w = id.split('~'), on: { id: SiteId; end: 0 | 1 }[] = [], ends: Spot[] = [], open: boolean[] = [];
   for (const [k, t] of w.slice(0, 2).entries()) {
     if (t.startsWith('@')) { const [x, z] = t.slice(1).split(',').map(Number); if (!Number.isFinite(x) || !Number.isFinite(z)) return null; ends.push({ x: x!, z: z! }); open.push(true); continue; }
-    const [name, face] = t.split('.'), i = site(name!), s = net.sites[i]; if (!s) return null; ends.push(before(s, Number(face))); open.push(false); on.push({ id: s.id, end: k as 0 | 1 });
+    const { id: name, face } = readEnd(t), s = net.sites[site(name)]; if (!s) return null; ends.push(before(s, face)); open.push(false); on.push({ id: s.id, end: k as 0 | 1 });
   }
-  if (ends.length < 2) return null; if (w[2]) { const s = net.sites[site(w[2].split('.')[0]!)]; if (!s) return null; on.push({ id: s.id, end: 0 }); } return { id, from: ends[0]!, to: ends[1]!, on, open: [open[0]!, open[1]!] };
+  if (ends.length < 2) return null; if (w[2]) { const s = net.sites[site(readEnd(w[2]).id)]; if (!s) return null; on.push({ id: s.id, end: 0 }); } return { id, from: ends[0]!, to: ends[1]!, on, open: [open[0]!, open[1]!] };
 }
 /** As the crow flies: how long it is, and so how many belong to it. */
 export const wallLength = (p: WallPlan): number => far(p.from, p.to);
-/** Men at the barricade, from each of its ends. */
-export function wallMen(p: WallPlan): { id: SiteId; men: number }[] { const n = Math.max(1, Math.round(wallLength(p) / OURS.each)), first = p.on.length > 1 ? Math.ceil(n / 2) : n; return p.on.map((q, i) => ({ id: q.id, men: i ? n - first : first })); }
+/** Men at the barricade, from each of its ends; a place has its own garrison, and the outpost at the other end sends all of them. */
+export function wallMen(p: WallPlan): { id: SiteId; men: number }[] { const l = p.on.filter((q) => /^o\d+$/.test(q.id)), n = Math.max(1, Math.round(wallLength(p) / OURS.each)), first = l.length > 1 ? Math.ceil(n / 2) : n; return l.map((q, i) => ({ id: q.id, men: i ? n - first : first })); }
