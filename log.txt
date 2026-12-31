@@ -1,3 +1,14 @@
-  39.8 LOST Saltmouth
-day 40.0: 190/1242 outposts (+201 -490), 0/13 places (+1 -1), men 63 : 755, in their places 933, answer 1.2 1.1 1.4 tier 0, hungry 1, 4259 s
-N 20 seed 1: not ours after 40 days. 9473 hours played. 1.3 took Saltmouth (village, chance 0.77); 1.5 LOST Saltmouth; 2.2 took Saltmouth (village, chance 0.65); 2.7 LOST Saltmouth; 3.2 took Saltmouth (village, chance 0.74); 3.4 LOST Saltmouth; 4.2 took Saltmouth (village, chance 0.67); 5.2 LOST Saltmouth; 6.1 took Saltmouth (village, chance 0.82); 6.4 LOST Saltmouth; 7.1 took Saltmouth (village, chance 0.83); 7.6 LOST Saltmouth; 8.0 took Saltmouth (village, chance 0.41); 8.5 LOST Saltmouth; 8.9 took Greenfield (village, chance 0.64); 9.2 took Northwatch (post, chance 0.55); 9.3 LOST Greenfield; 9.3 LOST Northwatch; 10.1 took Saltmouth (village, chance 0.65); 10.3 took Greenfield (village, chance 0.71); 10.5 LOST Saltmouth; 10.8 took Northwatch (post, chance 0.35); 10.9 LOST Greenfield; 12.3 took Greenfield (village, chance 0.70); 12.4 LOST Greenfield; 12.5 LOST Northwatch; 13.2 took Greenfield (village, chance 0.65); 13.3 LOST Greenfield; 13.3 took Northwatch (post, chance 0.35); 13.4 LOST Northwatch; 14.0 took Saltmouth (village, chance 0.69); 14.4 LOST Saltmouth; 14.9 took Saltmouth (village, chance 0.65); 16.0 took Longbridge (village, chance 0.36); 16.3 LOST Longbridge; 16.3 LOST Saltmouth; 18.1 took Saltmouth (village, chance 0.65); 18.3 LOST Saltmouth; 19.2 took Saltmouth (village, chance 0.70); 19.3 took Greenfield (village, chance 0.56); 19.9 LOST Saltmouth; 20.3 LOST Greenfield; 21.2 took Saltmouth (village, chance 0.51); 21.6 LOST Saltmouth; 21.9 took Saltmouth (village, chance 0.83); 22.4 LOST Saltmouth; 23.1 took Saltmouth (village, chance 0.82); 23.3 took Greenfield (village, chance 0.57); 23.4 LOST Saltmouth; 23.7 LOST Greenfield; 24.1 took Saltmouth (village, chance 0.80); 24.3 LOST Saltmouth; 25.1 took Saltmouth (village, chance 0.58); 25.4 took Greenfield (village, chance 0.42); 25.4 LOST Saltmouth; 26.3 took Saltmouth (village, chance 0.82); 26.3 LOST Greenfield; 26.8 LOST Saltmouth; 28.1 took Saltmouth (village, chance 0.57); 28.5 LOST Saltmouth; 29.3 took Saltmouth (village, chance 0.64); 29.3 LOST Saltmouth; 29.4 took Saltmouth (village, chance 0.55); 30.1 took Longbridge (village, chance 0.59); 30.4 LOST Longbridge; 30.5 LOST Saltmouth; 31.2 took Northwatch (post, chance 0.48); 31.6 LOST Northwatch; 32.1 took Saltmouth (village, chance 0.07); 32.7 LOST Saltmouth; 36.8 took Saltmouth (village, chance 0.61); 37.4 took Longbridge (village, chance 0.21); 37.4 LOST Saltmouth; 37.5 LOST Longbridge; 38.3 took Saltmouth (village, chance 0.81); 39.0 LOST Saltmouth; 39.3 took Saltmouth (village, chance 0.82); 39.8 LOST Saltmouth
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 6750ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1409ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 643ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1706ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  15:46:00
+   Duration  14.82s (tests 46%, transform 45%, import 9%)
+
