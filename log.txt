@@ -1,17 +1,12 @@
-/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/ours/rules.ts:85
-      if ([...want].some((k) => { const q = planOfWall(net, k); return q && near(p, q) && (line[k]!.built < OURS.stands || line[k]!.ruin !== undefined); })) continue;
-                                                                                                    ^
 
-TypeError: Cannot read properties of undefined (reading 'built')
-    at <anonymous> (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/ours/rules.ts:85:101)
-    at Array.some (<anonymous>)
-    at tendLine (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/ours/rules.ts:85:21)
-    at tendOutposts (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/step.ts:45:3)
-    at tendFront (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/war.ts:43:100)
-    at advance (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/rules.ts:49:5)
-    at <anonymous> (/home/runner/work/Frontier/Frontier/scripts/frontline/front-pace.ts:94:45)
-    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
-    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
-    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-Node.js v22.23.5
+ ✓ tests/integration/front-moving.test.ts (1 test) 42302ms
+   ✓ the front that moves (1)
+     ✓ kill -9: whose every outpost is, what stands there and who is on the road are as they were; and with another net it begins anew 42118ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  14:15:34
+   Duration  49.35s (tests 86%, transform 12%, import 2%)
+
