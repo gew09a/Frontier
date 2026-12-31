@@ -1,3 +1,0 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[warning] THREE.WARNING: Multiple instances of Three.js being imported.
-pass_west {"calls":132,"triangles":818911,"programs":23,"geometries":119,"x":1905,"y":317,"z":3157,"fetchMs":93,"createMs":4649,"helped":true,"settleMs":62,"built":0,"updateMs":0.062,"slots":129,"kinds":24,"items":1585,"vertices":89401,"near":45,"far":33,"cards":5691,"portraits":54,"home":"f_westcape"}
