@@ -1,0 +1,134 @@
+  0.4 failed at Greenfield, chance 0.12
+day 1.0: 124/1242 outposts (+482 -796), 0/13 places (+0 -0), men 42 : 206, in their places 978, answer 1.1 1.1 1.5 tier 0, hungry 0, 49 s
+  1.2 failed at Greenfield, chance 0.77
+  1.3 took Greenfield (village, chance 0.78)
+  1.6 LOST Greenfield
+day 2.0: 187/1242 outposts (+397 -852), 0/13 places (+1 -1), men 66 : 260, in their places 959, answer 1.2 1.1 1.6 tier 0, hungry 0, 104 s
+  2.2 failed at Greenfield, chance 0.18
+  2.3 took Saltmouth (village, chance 0.84)
+  2.5 LOST Saltmouth
+day 3.0: 141/1242 outposts (+205 -490), 0/13 places (+1 -1), men 48 : 401, in their places 917, answer 1.2 1.1 1.3 tier 0, hungry 0, 152 s
+  3.3 failed at Saltmouth, chance 0.24
+day 4.0: 114/1242 outposts (+233 -472), 0/13 places (+0 -0), men 25 : 438, in their places 970, answer 1.1 1.1 1.3 tier 0, hungry 0, 201 s
+  4.3 failed at Saltmouth, chance 0.37
+day 5.0: 98/1242 outposts (+173 -382), 0/13 places (+0 -0), men 29 : 538, in their places 973, answer 1.1 1.0 1.2 tier 0, hungry 0, 253 s
+  5.1 failed at Saltmouth, chance 0.14
+  5.2 took Saltmouth (village, chance 0.81)
+  5.3 LOST Saltmouth
+  5.4 failed at Saltmouth, chance 0.10
+day 6.0: 113/1242 outposts (+221 -422), 0/13 places (+1 -1), men 17 : 493, in their places 906, answer 1.1 1.1 1.3 tier 0, hungry 0, 305 s
+  6.2 failed at Saltmouth, chance 0.76
+  6.4 took Saltmouth (village, chance 0.24)
+  6.4 LOST Saltmouth
+day 7.0: 113/1242 outposts (+187 -402), 0/13 places (+1 -1), men 18 : 519, in their places 920, answer 1.1 1.1 1.3 tier 0, hungry 0, 359 s
+  8.0 failed at Saltmouth, chance 0.32
+day 8.0: 154/1242 outposts (+385 -670), 0/13 places (+0 -0), men 23 : 248, in their places 931, answer 1.2 1.1 1.6 tier 0, hungry 1, 418 s
+  8.1 took Saltmouth (village, chance 0.77)
+  8.3 LOST Saltmouth
+day 9.0: 159/1242 outposts (+367 -1154), 0/13 places (+1 -1), men 32 : 221, in their places 946, answer 1.2 1.1 1.5 tier 0, hungry 0, 475 s
+  9.2 took Greenfield (village, chance 0.71)
+  9.3 LOST Greenfield
+  9.3 failed at Northwatch, chance 0.26
+day 10.0: 151/1242 outposts (+264 -976), 0/13 places (+1 -1), men 50 : 477, in their places 873, answer 1.2 1.1 1.3 tier 0, hungry 0, 530 s
+  10.2 took Saltmouth (village, chance 0.82)
+  10.8 LOST Saltmouth
+day 11.0: 143/1242 outposts (+275 -538), 0/13 places (+1 -1), men 24 : 424, in their places 909, answer 1.2 1.1 1.3 tier 0, hungry 0, 583 s
+  11.2 took Saltmouth (village, chance 0.83)
+  11.7 LOST Saltmouth
+day 12.0: 146/1242 outposts (+218 -651), 0/13 places (+1 -1), men 70 : 627, in their places 901, answer 1.2 1.1 1.3 tier 0, hungry 0, 639 s
+  12.0 failed at Saltmouth, chance 0.25
+  12.2 failed at Saltmouth, chance 0.75
+  12.3 took Saltmouth (village, chance 0.82)
+  12.9 LOST Saltmouth
+day 13.0: 173/1242 outposts (+196 -381), 0/13 places (+1 -1), men 25 : 540, in their places 860, answer 1.2 1.1 1.3 tier 0, hungry 1, 692 s
+  13.2 took Saltmouth (village, chance 0.67)
+  13.2 LOST Saltmouth
+day 14.0: 166/1242 outposts (+175 -365), 0/13 places (+1 -1), men 41 : 756, in their places 948, answer 1.2 1.1 1.4 tier 0, hungry 1, 741 s
+  14.1 took Saltmouth (village, chance 0.55)
+  14.3 LOST Saltmouth
+  14.9 failed at Saltmouth, chance 0.32
+day 15.0: 167/1242 outposts (+348 -671), 0/13 places (+1 -1), men 9 : 367, in their places 851, answer 1.2 1.1 1.6 tier 0, hungry 0, 794 s
+  15.1 failed at Saltmouth, chance 0.39
+  15.3 took Saltmouth (village, chance 0.34)
+  15.3 LOST Saltmouth
+  15.9 took Saltmouth (village, chance 0.59)
+day 16.0: 169/1242 outposts (+272 -604), 1/13 places (+2 -1), men 19 : 421, in their places 827, answer 1.2 1.1 1.6 tier 0, hungry 0, 847 s
+  16.2 took Greenfield (village, chance 0.71)
+  16.3 LOST Saltmouth
+  16.6 LOST Greenfield
+day 17.0: 145/1242 outposts (+273 -914), 0/13 places (+1 -2), men 68 : 657, in their places 1161, answer 1.2 1.1 1.3 tier 0, hungry 2, 910 s
+  17.0 took Greenfield (village, chance 0.13)
+  17.2 took Northwatch (post, chance 0.49)
+  17.2 LOST Greenfield
+  17.8 LOST Northwatch
+day 18.0: 173/1242 outposts (+268 -869), 0/13 places (+2 -2), men 59 : 717, in their places 1024, answer 1.2 1.1 1.4 tier 0, hungry 0, 965 s
+  18.4 took Saltmouth (village, chance 0.69)
+  18.7 LOST Saltmouth
+day 19.0: 153/1242 outposts (+227 -581), 0/13 places (+1 -1), men 50 : 663, in their places 993, answer 1.2 1.1 1.3 tier 0, hungry 1, 1020 s
+  19.1 failed at Greenfield, chance 0.09
+day 20.0: 171/1242 outposts (+168 -291), 0/13 places (+0 -0), men 51 : 839, in their places 1101, answer 1.2 1.1 1.4 tier 0, hungry 1, 1071 s
+  20.0 took Saltmouth (village, chance 0.66)
+  20.3 LOST Saltmouth
+day 21.0: 166/1242 outposts (+228 -477), 0/13 places (+1 -1), men 46 : 733, in their places 978, answer 1.2 1.1 1.4 tier 0, hungry 1, 1125 s
+  21.1 took Saltmouth (village, chance 0.53)
+  21.3 LOST Saltmouth
+day 22.0: 170/1242 outposts (+398 -1496), 0/13 places (+1 -1), men 40 : 347, in their places 855, answer 1.2 1.1 1.6 tier 0, hungry 1, 1183 s
+  22.0 took Saltmouth (village, chance 0.75)
+  22.4 LOST Saltmouth
+  23.0 took Saltmouth (village, chance 0.82)
+day 23.0: 177/1242 outposts (+317 -622), 1/13 places (+2 -1), men 16 : 421, in their places 847, answer 1.2 1.1 1.6 tier 0, hungry 0, 1239 s
+  23.6 LOST Saltmouth
+day 24.0: 169/1242 outposts (+270 -595), 0/13 places (+0 -1), men 29 : 650, in their places 919, answer 1.2 1.1 1.3 tier 0, hungry 1, 1295 s
+  24.0 took Saltmouth (village, chance 0.55)
+  24.3 LOST Saltmouth
+day 25.0: 179/1242 outposts (+281 -548), 0/13 places (+1 -1), men 38 : 488, in their places 993, answer 1.2 1.1 1.4 tier 0, hungry 0, 1352 s
+  25.3 failed at Greenfield, chance 0.66
+day 26.0: 152/1242 outposts (+210 -917), 0/13 places (+0 -0), men 65 : 773, in their places 977, answer 1.2 1.1 1.3 tier 0, hungry 1, 1407 s
+  26.0 took Saltmouth (village, chance 0.46)
+  26.3 LOST Saltmouth
+day 27.0: 153/1242 outposts (+254 -627), 0/13 places (+1 -1), men 31 : 732, in their places 929, answer 1.2 1.1 1.3 tier 0, hungry 0, 1463 s
+day 28.0: 138/1242 outposts (+179 -419), 0/13 places (+0 -0), men 37 : 748, in their places 1080, answer 1.2 1.1 1.3 tier 0, hungry 1, 1515 s
+  28.0 failed at Saltmouth, chance 0.58
+  28.2 took Saltmouth (village, chance 0.71)
+  28.3 LOST Saltmouth
+  28.8 failed at Greenfield, chance 0.12
+day 29.0: 141/1242 outposts (+310 -740), 0/13 places (+1 -1), men 8 : 466, in their places 864, answer 1.2 1.1 1.5 tier 0, hungry 0, 1573 s
+  29.2 failed at Saltmouth, chance 0.07
+  29.8 failed at Saltmouth, chance 0.56
+  29.9 took Saltmouth (village, chance 0.70)
+day 30.0: 158/1242 outposts (+294 -962), 1/13 places (+1 -0), men 20 : 484, in their places 836, answer 1.2 1.1 1.5 tier 0, hungry 0, 1627 s
+  30.3 took Greenfield (village, chance 0.79)
+  30.3 LOST Saltmouth
+  30.4 LOST Greenfield
+day 31.0: 132/1242 outposts (+269 -727), 0/13 places (+1 -2), men 89 : 721, in their places 1006, answer 1.1 1.1 1.3 tier 0, hungry 0, 1684 s
+  31.2 took Greenfield (village, chance 0.64)
+  31.3 LOST Greenfield
+day 32.0: 134/1242 outposts (+265 -773), 0/13 places (+1 -1), men 35 : 655, in their places 891, answer 1.1 1.1 1.3 tier 0, hungry 1, 1736 s
+  32.2 took Saltmouth (village, chance 0.78)
+  32.3 LOST Saltmouth
+day 33.0: 137/1242 outposts (+255 -576), 0/13 places (+1 -1), men 23 : 774, in their places 978, answer 1.2 1.1 1.3 tier 0, hungry 1, 1790 s
+  33.0 took Saltmouth (village, chance 0.26)
+  33.3 LOST Saltmouth
+day 34.0: 146/1242 outposts (+234 -439), 0/13 places (+1 -1), men 26 : 647, in their places 862, answer 1.2 1.1 1.3 tier 0, hungry 1, 1840 s
+  34.2 failed at Saltmouth, chance 0.73
+  34.3 took Saltmouth (village, chance 0.73)
+  34.8 LOST Saltmouth
+day 35.0: 143/1242 outposts (+172 -395), 0/13 places (+1 -1), men 61 : 797, in their places 990, answer 1.2 1.1 1.3 tier 0, hungry 0, 1891 s
+  35.0 took Saltmouth (village, chance 0.38)
+  35.3 LOST Saltmouth
+day 36.0: 152/1242 outposts (+308 -672), 0/13 places (+1 -1), men 25 : 440, in their places 904, answer 1.2 1.1 1.5 tier 0, hungry 1, 1947 s
+  36.0 took Saltmouth (village, chance 0.44)
+  36.2 failed at Greenfield, chance 0.18
+  36.3 LOST Saltmouth
+  36.9 failed at Saltmouth, chance 0.41
+day 37.0: 162/1242 outposts (+293 -609), 0/13 places (+1 -1), men 25 : 515, in their places 898, answer 1.2 1.1 1.6 tier 0, hungry 1, 2010 s
+  37.1 failed at Saltmouth, chance 0.39
+  37.2 failed at Saltmouth, chance 0.36
+  37.3 failed at Saltmouth, chance 0.76
+day 38.0: 151/1242 outposts (+216 -570), 0/13 places (+0 -0), men 26 : 645, in their places 885, answer 1.2 1.1 1.3 tier 0, hungry 0, 2067 s
+  38.2 took Saltmouth (village, chance 0.78)
+  38.9 LOST Saltmouth
+day 39.0: 146/1242 outposts (+208 -409), 0/13 places (+1 -1), men 19 : 625, in their places 910, answer 1.2 1.1 1.3 tier 0, hungry 0, 2122 s
+  39.2 failed at Saltmouth, chance 0.40
+day 40.0: 142/1242 outposts (+199 -438), 0/13 places (+0 -0), men 39 : 717, in their places 947, answer 1.2 1.1 1.3 tier 0, hungry 1, 2180 s
+N 20 seed 2: not ours after 40 days. 9373 hours played. 1.3 took Greenfield (village, chance 0.78); 1.6 LOST Greenfield; 2.3 took Saltmouth (village, chance 0.84); 2.5 LOST Saltmouth; 5.2 took Saltmouth (village, chance 0.81); 5.3 LOST Saltmouth; 6.4 took Saltmouth (village, chance 0.24); 6.4 LOST Saltmouth; 8.1 took Saltmouth (village, chance 0.77); 8.3 LOST Saltmouth; 9.2 took Greenfield (village, chance 0.71); 9.3 LOST Greenfield; 10.2 took Saltmouth (village, chance 0.82); 10.8 LOST Saltmouth; 11.2 took Saltmouth (village, chance 0.83); 11.7 LOST Saltmouth; 12.3 took Saltmouth (village, chance 0.82); 12.9 LOST Saltmouth; 13.2 took Saltmouth (village, chance 0.67); 13.2 LOST Saltmouth; 14.1 took Saltmouth (village, chance 0.55); 14.3 LOST Saltmouth; 15.3 took Saltmouth (village, chance 0.34); 15.3 LOST Saltmouth; 15.9 took Saltmouth (village, chance 0.59); 16.2 took Greenfield (village, chance 0.71); 16.3 LOST Saltmouth; 16.6 LOST Greenfield; 17.0 took Greenfield (village, chance 0.13); 17.2 took Northwatch (post, chance 0.49); 17.2 LOST Greenfield; 17.8 LOST Northwatch; 18.4 took Saltmouth (village, chance 0.69); 18.7 LOST Saltmouth; 20.0 took Saltmouth (village, chance 0.66); 20.3 LOST Saltmouth; 21.1 took Saltmouth (village, chance 0.53); 21.3 LOST Saltmouth; 22.0 took Saltmouth (village, chance 0.75); 22.4 LOST Saltmouth; 23.0 took Saltmouth (village, chance 0.82); 23.6 LOST Saltmouth; 24.0 took Saltmouth (village, chance 0.55); 24.3 LOST Saltmouth; 26.0 took Saltmouth (village, chance 0.46); 26.3 LOST Saltmouth; 28.2 took Saltmouth (village, chance 0.71); 28.3 LOST Saltmouth; 29.9 took Saltmouth (village, chance 0.70); 30.3 took Greenfield (village, chance 0.79); 30.3 LOST Saltmouth; 30.4 LOST Greenfield; 31.2 took Greenfield (village, chance 0.64); 31.3 LOST Greenfield; 32.2 took Saltmouth (village, chance 0.78); 32.3 LOST Saltmouth; 33.0 took Saltmouth (village, chance 0.26); 33.3 LOST Saltmouth; 34.3 took Saltmouth (village, chance 0.73); 34.8 LOST Saltmouth; 35.0 took Saltmouth (village, chance 0.38); 35.3 LOST Saltmouth; 36.0 took Saltmouth (village, chance 0.44); 36.3 LOST Saltmouth; 38.2 took Saltmouth (village, chance 0.78); 38.9 LOST Saltmouth
