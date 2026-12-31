@@ -1,2 +1,8 @@
-day 1.0: 442/1242 outposts (+647 -771), 1/13 places (+1 -0), men -10 : 299, in their places 826, answer 1.5 1.4 3.0 tier 1, hungry 0, 956 s
-day 2.0: 566/1242 outposts (+420 -717), 3/13 places (+3 -1), men -34 : 109, in their places 720, answer 1.7 1.4 3.3 tier 1, hungry 0, 1981 s
+day 1.0: 432/1242 outposts (+473 -446), 1/13 places (+1 -0), men 65 : 323, in their places 891, answer 1.5 1.3 2.0 tier 1, hungry 0, 410 s
+day 2.0: 443/1242 outposts (+180 -345), 2/13 places (+1 -0), men 130 : 630, in their places 856, answer 1.5 1.4 2.0 tier 1, hungry 1, 830 s
+day 3.0: 555/1242 outposts (+268 -365), 2/13 places (+1 -1), men 251 : 806, in their places 807, answer 1.7 1.4 1.8 tier 1, hungry 0, 1175 s
+day 4.0: 543/1242 outposts (+147 -351), 1/13 places (+0 -1), men 277 : 947, in their places 1285, answer 1.6 1.4 1.8 tier 1, hungry 1, 1435 s
+day 5.0: 586/1242 outposts (+203 -367), 2/13 places (+1 -0), men 323 : 588, in their places 660, answer 1.7 1.5 1.8 tier 1, hungry 1, 1659 s
+day 6.0: 724/1242 outposts (+255 -426), 1/13 places (+1 -2), men 235 : 755, in their places 1085, answer 1.8 1.5 2.0 tier 2, hungry 3, 1897 s
+day 7.0: 719/1242 outposts (+162 -377), 1/13 places (+2 -2), men 343 : 824, in their places 1318, answer 1.8 1.5 2.0 tier 2, hungry 2, 2199 s
+day 8.0: 786/1242 outposts (+296 -551), 5/13 places (+5 -1), men 255 : 309, in their places 597, answer 1.9 1.6 2.4 tier 2, hungry 0, 2390 s
