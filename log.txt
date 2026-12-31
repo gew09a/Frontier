@@ -1,18 +1,21 @@
-day 1.0: 165/1242 outposts (+198 -157), 0/13 places (+0 -0), men 165 : 206, in their places 908, answer 1.2 1.1 1.3 tier 0, hungry 0, 206 s
-/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/ours/rules.ts:85
-      if ([...want].some((k) => { const q = planOfWall(net, k); return q && near(p, q) && (line[k]!.built < OURS.stands || line[k]!.ruin !== undefined); })) continue;
-                                                                                                    ^
-
-TypeError: Cannot read properties of undefined (reading 'built')
-    at <anonymous> (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/ours/rules.ts:85:101)
-    at Array.some (<anonymous>)
-    at tendLine (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/ours/rules.ts:85:21)
-    at tendOutposts (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/step.ts:45:3)
-    at tendFront (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/war.ts:43:100)
-    at advance (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/rules.ts:49:5)
-    at <anonymous> (/home/runner/work/Frontier/Frontier/scripts/frontline/front-pace.ts:94:45)
-    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
-    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
-    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
-
-Node.js v22.23.5
+heaps of strand_iron -514,-884 (312 m): 9; 78,-804 (289 m): 9; -1,-985 (228 m): 9
+heaps of red_flax -188,-1024 (147 m): 7; -371,-868 (169 m): 8; -208,-720 (158 m): 7
+f_strand strand_iron 34 of 30
+f_shoulder bellows_iron 61 of 61
+f_shoulder gate_iron 61 of 61
+f_shoulder seat_iron 10 of 10
+f_strand wreck_oak 30 of 30
+f_underbough bough_wood 71 of 71
+f_shoulder gale_pine 61 of 61
+f_shoulder oath_ash 10 of 10
+f_longgrass red_flax 110 of 110
+f_underbough bark_cotton 71 of 71
+f_shoulder lantern_silk 61 of 61
+f_shoulder banner_thread 10 of 10
+f_strand red_flax 26 of 15
+f_fen red_flax 15 of 15
+f_fen wreck_oak 15 of 15
+f_longgrass strand_iron 55 of 55
+f_longgrass wreck_oak 55 of 55
+f_underbough bellows_iron 35 of 35
+97386 free spots
