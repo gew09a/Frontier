@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AT_HOME, giants, REGION_IDS, ZONES, caveFloor, contHeight, onSheet, underlandOf, contSites, installLand, liftAt, showStage, doorPlace, isDungeon, siteById, theLand, cellGround, type RegionId } from '@frontier/shared';
+import { AT_HOME, NEAR_SHOWN, giants, REGION_IDS, ZONES, caveFloor, contHeight, onSheet, underlandOf, contSites, installLand, liftAt, showStage, doorPlace, isDungeon, siteById, theLand, cellGround, type RegionId } from '@frontier/shared';
 import { ensureLand } from '../net/land.ts';
 import { runSteps } from '../steps.ts';
 import { smokeEye } from '../render/env/frontier/puffs.ts';
@@ -35,6 +35,7 @@ import { simulate, spawnUnit } from './simulate.ts';
  * &set=<kind>:<right>:<ahead>[:<turned>][:<look>],…: models put down on the land for a look; see set-look.ts
  * &veins=<metres>: what can be gathered round there; see veins-look.ts
  * &art=theirs|ours|none&view=5|40|150|400|meadow|stone|crown (with &world=frontline&alone=1): trees, rocks and bushes of the art team, or ours at the same places; see world-art.ts
+ * &land=eastwood|moors|westcape|southcape (with &world=frontline): one of the zones round the Saltmouth Coast, on its own grid (shared/frontline/near/zones.ts)
  * &sheet=1: down in the cave that lies there.
  * `h` is metres over the ground, `t` the hour (0.5 noon). Asking for another view of the same page does not build anything twice.
  */
@@ -43,7 +44,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
   if (practice) installLand(PRACTICE_LAND); else await ensureLand();
   const fetched = Math.round(performance.now() - tf);
   await Promise.all([loadGrounds(), loadGiants()]);
-  if (!AT_HOME) (await import('../render/frontline/standing.ts')).showStanding();
+  if (!AT_HOME && !NEAR_SHOWN) (await import('../render/frontline/standing.ts')).showStanding();
   // &stage=<n>[,most]: Wethercross as it would be at another stage (with &alone=1, or the worker shows the other one).
   if (q.has('stage')) { const [a, b = 7] = q.get('stage')!.split(',').map(Number) as [number, number?]; showStage(q.get('hub') ?? 'hollowdown:wethercross', a as 5, b as 7); }
   let city = placeCity(q), shown = q.get('city'), hold = placeJob(q) ?? placeLine(q) ?? placeGate(q) ?? placeYard(q) ?? placeFront(q) ?? placeHold(q);

@@ -1,3 +1,4 @@
+import { alike } from '@frontier/shared';
 import { REGION_IDS, type BiomeId, type GroundSamples, type Land } from '@frontier/shared';
 
 /**
@@ -11,11 +12,11 @@ export interface ChartOrder { x0: number; z0: number; /** Metres from one pixel 
 type Ink = readonly [number, number, number];
 const hex = (h: string): Ink => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as unknown as Ink;
 /** Colours of the countries, all of them mixed with the paper they are painted on. */
-const WASH: Readonly<Record<BiomeId, string>> = {
+const WASH: Readonly<Record<BiomeId, string>> = alike({
   meadow: '#a9a864', downs: '#b9ad6a', broadleaf: '#8b9258', oldgrowth: '#74834f', marsh: '#8f8d5e', mangrove: '#78835a', beach: '#d3bf90', seacliff: '#a9a77c', heath: '#a88c84',
   alpine: '#a8ab74', conifer: '#74826a', taiga: '#a6aea0', tundra: '#b0a582', glacier: '#dfe3de', scree: '#a79b86', snowpeak: '#e9e8e0', steppe: '#cfae62', scrub: '#bfa670', savanna: '#c8a35a', dunes: '#e0c081', mesa: '#c98a5e', saltflat: '#e2d8c2', oasis: '#8f9f58', jungle: '#6f8a4c',
   gloam: '#5c5f74', blight: '#7d7478', ashland: '#7b706c', lavafield: '#5a4c4a', stormrock: '#7f838a', badlands: '#b3967a', rift: '#83739a',
-};
+});
 const PAPER = hex('#cdb98c'), INK = hex('#38241a'), LIGHT = hex('#f6e9c6'), SHOAL = hex('#8fa9a2'), DEEP = hex('#54757c'), LINE = hex('#34505a'), FIRE = hex('#d2622a');
 const WET: readonly (Ink | null)[] = [null, null, hex('#6f9296'), hex('#6f9296'), hex('#8a9672'), FIRE];
 /** What stands in for a wood: 0 nothing, 1 round crowns, 2 pointed ones, 3 bare ones. */
