@@ -1,17 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/edges.test.ts (6 tests) 37525ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17808ms
-     ✓ ranger at 0 ms round trip 14284ms
-     ✓ mage at 120 ms round trip 19497ms
-     ✓ ranger at 120 ms round trip 15182ms
-     ✓ mage at 200 ms round trip 20487ms
-     ✓ ranger at 200 ms round trip 15441ms
+ ✓ packages/server/test/aldermark.test.ts (14 tests) 99082ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 91224ms
+     ✓ remembers who was killed, also while nobody is there 1474ms
+   ✓ getting about (6)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4921ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  16:04:32
-   Duration  42.23s (tests 89%, transform 9%, import 2%)
+      Tests  14 passed (14)
+   Start at  16:03:26
+   Duration  108.06s (tests 92%, transform 7%, import 1%)
 
