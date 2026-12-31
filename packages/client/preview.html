@@ -12,7 +12,7 @@
   <body>
     <canvas id="c"></canvas>
     <!-- &world=frontline: the other world (shared/which.ts), said before the first module is loaded. -->
-    <script>window.frontierWorld = new URLSearchParams(location.search).get('world') || undefined;</script>
+    <script>window.frontierWorld = new URLSearchParams(location.search).get('world') || undefined; window.frontierLand = new URLSearchParams(location.search).get('land') || undefined;</script>
     <script type="module" src="/src/preview/main.ts"></script>
   </body>
 </html>

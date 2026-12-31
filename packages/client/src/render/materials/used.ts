@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AT_HOME } from '@frontier/shared';
+import { AT_HOME, NEAR_SHOWN, type NearId } from '@frontier/shared';
 import { PLAIN } from '../graphics.ts';
 
 /**
@@ -26,15 +26,21 @@ const ZONES = {
   // The Saltmouth Coast: brown earth, olive meadows, leaves past their best. The second row goes a step further (`&palette=2`).
   coast: { ...COAST, earth: ['#7e6a55', 0.66, 0.54], leaf: ['#626245', 0.48, 0.80], wear: 0.8 },
   coast2: { ...COAST, earth: ['#786350', 0.84, 0.43], leaf: ['#5f5e44', 0.68, 0.69], wear: 1, shade: ['#ffe9d2', 0.9] },
+  // The zones round the coast. What is purple, white or red in them keeps its colour: only earth and green are asked.
+  moors: { earth: ['#74625a', 0.4, 0.62], leaf: ['#6a6650', 0.45, 0.8], wear: 0.9, shade: ['#e6e2f0', 0.85], bounce: ['#8a7078', 0.10], edge: ['#f2e2d0', 0.20], foe: 0.34 },
+  westcape: { earth: ['#746a58', 0.55, 0.6], leaf: ['#5c654c', 0.5, 0.78], wear: 0.8, shade: ['#e8eef0', 0.85], bounce: ['#7e8468', 0.10], edge: ['#f4ecd8', 0.20], foe: 0.34 },
+  southcape: { earth: ['#8c8060', 0.35, 0.72], leaf: ['#6e7046', 0.42, 0.86], wear: 0.7, shade: ['#fff0dc', 0.8], bounce: ['#c8bc98', 0.14], edge: ['#ffeac0', 0.18], foe: 0.36 },
   // To be looked at only (`&light=`): a wood in autumn, red and gold, and a marsh. Their land keeps its own colours.
   vale: { earth: ['#a0602c', 0.3, 0.7], leaf: ['#6b6a3a', 0, 1], wear: 1, shade: ['#ffc896', 1], bounce: ['#e08a34', 0.16], edge: ['#ffc25a', 0.26], foe: 0.2 },
   marsh: { earth: ['#6e6a44', 0.3, 0.66], leaf: ['#6b6a3a', 0, 1], wear: 1, shade: ['#cfe4c0', 1], bounce: ['#7d9150', 0.14], edge: ['#dff0b8', 0.22], foe: 0.34 },
 } as const satisfies Readonly<Record<string, ZoneLook>>;
 
+/** Whose light a zone round the coast has. Which row holds is said once for a page so far: whoever lets people walk from one zone into the next calls `setZone` as they do (it writes numbers, no shader changes). */
+const NEAR_LOOKS: Readonly<Record<NearId, keyof typeof ZONES>> = { eastwood: 'vale', moors: 'moors', westcape: 'westcape', southcape: 'southcape' };
 const ask = (k: string): string | null => (typeof location === 'undefined' ? null : new URLSearchParams(location.search).get(k));
 const chosen = ((): ZoneLook | null => {
   const light = ask('light'); if (light === 'vale' || light === 'marsh') return ZONES[light];
-  if (AT_HOME) return null; const p = ask('palette'); return p === '0' ? null : p === '2' ? ZONES.coast2 : ZONES.coast;
+  if (AT_HOME) return null; if (NEAR_SHOWN) return ZONES[NEAR_LOOKS[NEAR_SHOWN]]; const p = ask('palette'); return p === '0' ? null : p === '2' ? ZONES.coast2 : ZONES.coast;
 })();
 export const ZONED = chosen !== null;
 /** The wear in the ground costs a few looks into pictures: not for very weak machines. */

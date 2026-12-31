@@ -64,7 +64,7 @@ export function canStand(land: GrowthLand, kind: ScatterKind, x: number, z: numb
 // ── Where trees gather ───────────────────────────────────────────────────────────
 
 /** Open country, where trees keep to the folds of the land and fallen rocks to the foot of what they fell from: 0 not at all … 1 nearly always. Its backs are bare, for grass and sheep and sand. */
-const FOLDED: Partial<Record<BiomeId, number>> = { meadow: 0.8, downs: 1, steppe: 0.9, heath: 0.6, alpine: 0.5, savanna: 0.5, tundra: 0.6, scrub: 0.4, dunes: 0.8, mesa: 1, badlands: 0.9, rift: 0.5 };
+const FOLDED: Partial<Record<BiomeId, number>> = { valemead: 0.8, sheepdown: 1, chalkdown: 1, moorheath: 0.6, silvergrass: 0.9, meadow: 0.8, downs: 1, steppe: 0.9, heath: 0.6, alpine: 0.5, savanna: 0.5, tundra: 0.6, scrub: 0.4, dunes: 0.8, mesa: 1, badlands: 0.9, rift: 0.5 };
 /** How many times the usual number of trees stands here: 0 in the open, about 2 in the thick of a copse. `fold`: 0 on a ridge, 1 in a hollow. */
 export function groveAt(biome: BiomeId, x: number, z: number, fold: number, region?: RegionId | null): number {
   const g = growthOf(biome, region), k = FOLDED[biome] ?? 0, p = patches(x, z, g.groveM, 11) * 0.7 + 0.3 * patches(x, z, g.groveM * 0.31, 12);
