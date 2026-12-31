@@ -4,7 +4,7 @@ import { growthDef, type ScatterKind } from '@frontier/shared';
 import { readManifest } from '../../../scripts/art/manifest.ts';
 import { packLand, type Sheets } from '../../../scripts/art/world.ts';
 import { createFoundry, shape } from '../src/render/env/continent/foundry.ts';
-import { bake, third, TRUNK } from '../src/render/env/kit/grown/bake.ts';
+import { bake, FULLER, third, TRUNK } from '../src/render/env/kit/grown/bake.ts';
 import { readLand, writeLand, type LandCorners, type LandModel } from '../src/render/env/kit/grown/format.ts';
 import { grown, grownName } from '../src/render/env/kit/grown/on.ts';
 import { formOf, GROWN, GROWN_COVER, grownLook, measure, rowOf } from '../src/render/env/kit/grown/table.ts';
@@ -12,6 +12,7 @@ import { bc1cut, cutAt, halfCut, kept, type Page } from '../src/render/env/kit/m
 import { KIT, type KitId } from '../src/render/env/kit/structures.ts';
 import { LAND, LAND_LAYER } from '../src/render/materials/landPage.ts';
 import { toonBatchMaterial } from '../src/render/materials/index.ts';
+import { CARD_LAYER } from '../src/render/materials/surfaces.ts';
 import { finish } from '../src/steps.ts';
 
 /** Trees and rocks made by hand in our land (env/kit/grown, ?land=new), without any of them being here. */
@@ -62,6 +63,31 @@ describe('a model made to fit', () => {
     const r = [...rings].sort((x, y) => x[0] - y[0]).map(([, v]) => v); for (let i = 1; i < r.length; i++) { expect(r[i]!).toBeLessThanOrEqual(r[i - 1]! + 1e-6); expect(r[i - 1]! - r[i]!).toBeLessThan(0.16); } expect(r[0]).toBeCloseTo(growthDef('beech').r * TRUNK, 2); expect(r.at(-1)).toBeCloseTo(0.54 * k, 2);
     // Six metres out at five metres' height: moved by a hand's breadth or two, never by a metre.
     const c = post(0.54, 24); c.position.set([6, 5, 0], 0); expect(bake('beech', model({ high: 24, girth: 0.54 }), c, { row: g, look: 0 }).getAttribute('position').getX(0) / k).toBeLessThan(6.35);
+  });
+  it('a crown has no more leaves than ours, loses those that lie deepest, and brings no corner nobody needs', () => {
+    // Three hundred sprays of two triangles, a metre and a half square: on three shells about the middle of the crown.
+    const wood = post(0.62, 16.7), n = wood.leaf.length, many = 300, at: number[] = [], index: number[] = [...wood.index].slice(0, -3), solid = index.length;
+    for (let i = 0; i < many; i++) { const r = 1 + (i % 3) * 2.5, a = i * 2.4, e = Math.asin(((i + 0.5) / many) * 2 - 1), x = Math.cos(a) * Math.cos(e) * r, y = 10 + Math.sin(e) * r, z = Math.sin(a) * Math.cos(e) * r, v = n + i * 4; at.push(x, y, z, x + 1.5, y, z, x + 1.5, y + 1.5, z, x, y + 1.5, z); index.push(v, v + 1, v + 2, v, v + 2, v + 3); }
+    const all = n + many * 4, c: LandCorners = { position: Float32Array.from([...wood.position, ...at]), normal: new Int8Array(all * 4).fill(60), grow: new Uint8Array(all * 4).fill(200), uv: new Float32Array(all * 2), leaf: new Uint8Array(all).fill(1, n), index: Uint16Array.from(index) }, m = model();
+    const of = (k: 'oak' | 'spruce', d: 0 | 1, leaves: readonly [number, number]): { area: number; tris: number; far: number; g: THREE.BufferGeometry } => {
+      const g = bake(k, m, c, { row: { ...rowOf(k)!, leaves }, look: 0, d }), by = measure(k, rowOf(k)!, rowOf(k)!.looks[0]!, m.high), p = g.getAttribute('position'), t = g.getAttribute('aTex'), I = g.index!; let tris = 0, far = 0;
+      for (let i = 0; i < I.count; i += 3) { const v = I.getX(i); if (t.getZ(v) !== 1) continue; tris++; far += Math.hypot(p.getX(v), p.getY(v) - 10 * by, p.getZ(v)) / by; } return { area: tris * 1.125 * by * by, tris, far: far / tris, g };
+    };
+    const whole = of('oak', 0, [1e6, 1e6]), near = of('oak', 0, [whole.area / 3 / FULLER, 1]), far = of('oak', 1, [1, whole.area / 6 / FULLER]);
+    expect(whole.tris).toBe(many * 2); expect(near.area).toBeCloseTo(whole.area / 3, -1.5); expect(far.area).toBeCloseTo(whole.area / 6, -1.5);
+    // What is left is the outer shell, and the wood is all there and comes first.
+    expect(whole.far).toBeLessThan(4.2); expect(near.far).toBeGreaterThan(5.4);
+    for (const { g, tris } of [whole, near, far]) { expect(g.index!.count).toBe(solid + tris * 3); const used = new Set(g.index!.array as Uint16Array); expect(used.size).toBe(g.getAttribute('position').count); expect(Math.max(...used)).toBe(used.size - 1); for (let i = 0; i < solid; i++) expect(g.getAttribute('aTex').getZ(g.index!.getX(i))).not.toBe(1); for (const b of Object.values(g.attributes)) expect(b.count).toBe(used.size); }
+    // Every tree in the table says how many ours has, and from afar never more than close by.
+    for (const [k, g] of Object.entries(GROWN)) if (g.fit === 'tree') { expect(g.leaves, k).toBeDefined(); expect(g.leaves![1], k).toBeLessThanOrEqual(g.leaves![0]); }
+  });
+  it('those numbers are what our own trees have', () => {
+    // A dead tree of theirs has ivy on it, and ours has nothing worth counting.
+    for (const [k, g] of Object.entries(GROWN)) if (g.fit === 'tree' && k !== 'snag') for (const d of [0, 1] as const) {
+      let area = 0; for (let v = 0; v < 3; v++) { const o = finish(shape(k as KitId, v, d)), p = o.getAttribute('position'), t = o.getAttribute('aTexN'), I = o.index!, a = new THREE.Vector3(), b = new THREE.Vector3(), e = new THREE.Vector3(); for (let i = 0; i < I.count; i += 3) if (t.getW(I.getX(i)) >= CARD_LAYER - 0.5) { a.fromBufferAttribute(p, I.getX(i)); b.fromBufferAttribute(p, I.getX(i + 1)).sub(a); e.fromBufferAttribute(p, I.getX(i + 2)).sub(a); area += b.cross(e).length() / 2; } }
+      // Every leaf of ours is there twice, once for each side.
+      expect(Math.abs(area / 6 - g.leaves![d]), `${k} ${d}: ${Math.round(area / 6)}`).toBeLessThanOrEqual(Math.max(10, g.leaves![d] * 0.03));
+    }
   });
   it('the light ring around a tree one can fell lies outside their bark', async () => {
     // Its nine corners lie at 0.97 of the collider, so the middles of its sides at 0.91 (render/crafts/models.ts).
