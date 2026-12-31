@@ -1,42 +1,31 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/client/test/front-way.test.ts (4 tests | 1 failed) 13995ms
-   ❯ the way the arrow leads (4)
-     ✓ leads from the camp to everything a newcomer is sent for 5841ms
-     ✓ and from each heap to the next ones, from whichever side he comes 1935ms
-     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1337ms
-     × leads round the hairpin below Eastgate, and not over the scarp between its legs, on foot and on a horse 171ms
+ ✓ packages/server/test/frontJobs.test.ts (17 tests) 28722ms
+   ✓ where they are (1)
+     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 4711ms
+   ✓ people let out of cages (2)
+     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 5712ms
+     ✓ once for both of a party, and not for somebody who is nobody's friend 579ms
+   ✓ things set on fire (2)
+     ✓ burn, count once, stay black for a while, and are there again 1508ms
+     ✓ and who owns the place is what it was 534ms
+   ✓ a spot that is held (5)
+     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 962ms
+     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 1312ms
+     ✓ is over even if one of them hangs behind a rock where nobody gets to him 929ms
+     ✓ is lost when nobody stands by it any more, and nothing is lost by that 694ms
+   ✓ somebody walked along a road (4)
+     ✓ goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 2129ms
+     ✓ fights a little himself, and when he falls one asks him again 963ms
+     ✓ gets back onto the road even if something stands all round him 509ms
+     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 651ms
+   ✓ tracks (2)
+     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 505ms
+     ✓ end at a chest where nobody lives 468ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  21:50:00
+   Duration  28.90s (tests 100%)
 
- FAIL  packages/client/test/front-way.test.ts > the way the arrow leads > leads round the hairpin below Eastgate, and not over the scarp between its legs, on foot and on a horse
-AssertionError: expected [ Array(2) ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "up at 1: stands at 2778, 508",
-+   "up at 1.6: stands at 2778, 508",
-+ ]
-
- ❯ packages/client/test/front-way.test.ts:55:17
-     53|       if (off > 8) bad.push(`${a === low ? 'up' : 'down'} at ${pace}: …
-     54|     }
-     55|     expect(bad).toEqual([]);
-       |                 ^
-     56|   }, 240_000);
-     57| });
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 3 passed (4)
-   Start at  21:49:57
-   Duration  14.16s (tests 100%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/client/test/front-way.test.ts,title=packages/client/test/front-way.test.ts > the way the arrow leads > leads round the hairpin below Eastgate%2C and not over the scarp between its legs%2C on foot and on a horse,line=55,column=17::AssertionError: expected [ Array(2) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "up at 1: stands at 2778, 508",%0A+   "up at 1.6: stands at 2778, 508",%0A+ ]%0A%0A ❯ packages/client/test/front-way.test.ts:55:17%0A%0A
