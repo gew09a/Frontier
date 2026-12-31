@@ -1,8 +1,8 @@
-POST ranger o340 rim seed 1: cleared, not held; empty after 3.5, banner -, end 12.5 min; 6 falls, 3 sat there, at most 5 at once; also came: wild_night_mower, wild_low_wolf, wild_grass_widow, wild_chaff_tick, wild_spark_midge, men sent for it, great_slow_thunder, a patrol
-POST ranger o941 rim seed 2: OURS; empty after 4.2, banner 4.9, end 6.9 min; 1 falls, 3 sat there, at most 2 at once; also came: wild_low_wolf, wild_spark_midge, men sent for it
-POST ranger o156 rise seed 3: not cleared; empty after -, banner -, end 20.0 min; 1 falls, 3 sat there, at most 3 at once; also came: wild_rick, great_slow_thunder, wild_grass_widow
-POST ranger o543 rise seed 4: OURS; empty after 6.9, banner 7.8, end 9.4 min; 3 falls, 3 sat there, at most 2 at once; also came: men of o711, wild_low_wolf, men sent for it
-POST ranger o1036 open seed 5: OURS; empty after 3.6, banner 4.6, end 5.8 min; 1 falls, 3 sat there, at most 4 at once; also came: men sent for it, wild_grass_widow
-POST ranger o273 rise seed 6: not cleared; empty after -, banner -, end 20.0 min; 0 falls, 3 sat there, at most 0 at once
-POST ranger o784 rim seed 7: OURS; empty after 1.7, banner 2.6, end 3.7 min; 0 falls, 3 sat there, at most 2 at once; also came: wild_grass_widow, wild_rick
-POST ranger o155 rise seed 8: not cleared; empty after -, banner -, end 20.0 min; 0 falls, 3 sat there, at most 0 at once
+POST mage o340 rim seed 1: not cleared; empty after -, banner -, end 6.9 min; 6 falls, 3 sat there, at most 5 at once; also came: wild_night_mower, wild_low_wolf, wild_grass_widow, a patrol, men sent for it
+POST mage o941 rim seed 2: OURS; empty after 5.4, banner 6.0, end 19.2 min; 3 falls, 3 sat there, at most 3 at once; also came: wild_spark_midge, wild_low_wolf, men sent for it
+POST mage o156 rise seed 3: not cleared; empty after -, banner -, end 20.0 min; 1 falls, 3 sat there, at most 2 at once; also came: wild_rick, great_slow_thunder, wild_grass_widow
+POST mage o543 rise seed 4: not cleared; empty after -, banner -, end 9.0 min; 6 falls, 3 sat there, at most 3 at once; also came: men of o711, wild_low_wolf, men sent for it
+POST mage o1036 open seed 5: OURS; empty after 6.5, banner 7.3, end 8.3 min; 3 falls, 3 sat there, at most 3 at once; also came: men sent for it
+POST mage o273 rise seed 6: not cleared; empty after -, banner -, end 20.0 min; 0 falls, 3 sat there, at most 0 at once
+POST mage o784 rim seed 7: cleared, not held; empty after 3.3, banner -, end 12.1 min; 6 falls, 3 sat there, at most 6 at once; also came: wild_grass_widow, wild_rick, men sent for it
+POST mage o155 rise seed 8: not cleared; empty after -, banner -, end 20.0 min; 0 falls, 3 sat there, at most 0 at once
