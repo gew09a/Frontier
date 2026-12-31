@@ -1,127 +1,17 @@
+/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/ours/rules.ts:85
+      if ([...want].some((k) => { const q = planOfWall(net, k); return q && near(p, q) && (line[k]!.built < OURS.stands || line[k]!.ruin !== undefined); })) continue;
+                                                                                                    ^
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+TypeError: Cannot read properties of undefined (reading 'built')
+    at <anonymous> (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/ours/rules.ts:85:101)
+    at Array.some (<anonymous>)
+    at tendLine (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/ours/rules.ts:85:21)
+    at tendOutposts (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/step.ts:45:3)
+    at tendFront (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/outposts/war.ts:43:100)
+    at advance (/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/rules.ts:49:5)
+    at <anonymous> (/home/runner/work/Frontier/Frontier/scripts/frontline/front-pace.ts:94:45)
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
 
- ✓ packages/server/test/frontOutposts.test.ts (31 tests) 61556ms
-   ✓ where the outposts lie (3)
-     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 2427ms
-     ✓ is the same every time, and another one on another land 2555ms
-   ✓ what an outpost blocks (1)
-     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1311ms
-   ✓ the first morning (2)
-     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 649ms
-   ✓ taking an outpost (5)
-     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 370ms
-     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 654ms
-   ✓ the front (12)
-     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 3236ms
-     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 1558ms
-     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 898ms
-     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1014ms
-     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 342ms
-     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 496ms
-     ✓ never comes back to the portal 4261ms
-     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 13785ms
-   ✓ the ring as it gets longer (2)
-     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 3441ms
-   ✓ how long it takes (3)
-     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 23672ms
- ✓ packages/server/test/frontRules.test.ts (15 tests) 2555ms
-   ✓ a place of theirs (5)
-     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 385ms
-   ✓ what we hold (5)
-     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 395ms
-     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 488ms
- ❯ packages/server/test/frontWar.test.ts (5 tests | 2 failed) 7044ms
-   ❯ node 1, with flesh on it (5)
-     × falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 2961ms
-     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 852ms
-     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 486ms
-     × is fought over again as soon as the first of a warband stands before the banner 384ms
-     ✓ goes on in the next land: by a word of whoever tries it out one stands before it, and what is far away is nobody's work 13ms
- ✓ packages/server/test/frontMesh.test.ts (12 tests) 20899ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 1915ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 9159ms
-   ✓ what is cut off (4)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 430ms
-     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 4799ms
-   ✓ what they do against us (2)
-     ✓ leaves us alone with nobody on but for a few 3813ms
- ❯ packages/client/test/atlas.test.ts (17 tests | 1 failed) 501ms
-   ✓ looking at the map (4)
-     ✓ leaves what lies under the pointer where it is 1ms
-     ✓ stays within the sheet and within reason 0ms
-     ✓ fills the window with the continent, whatever its shape 0ms
-     ✓ shows more the closer one comes, and one map or the other 1ms
-   ✓ names on the map (3)
-     ✓ never lie on one another 1ms
-     ✓ give way by rank, but for those that have to be there 0ms
-     ✓ keep off a road beside them, and are left out where it runs all through them 0ms
-   ❯ the painted sheets (5)
-     × show the land as it is 5ms
-     ✓ are small enough to be fetched when somebody opens the map 1ms
-     ✓ know thirty zones, each with a line of plain words 1ms
-     ✓ say of every road out where it leads 0ms
-     ✓ have the zone where the continent has it: every place of ours lies in it 0ms
-   ✓ whose ground it is (4)
-     ✓ gives every point of the zone to a place, and the owned ones to their own 149ms
-     ✓ knows on which side of the front ours are 110ms
-     ✓ has the ground before their line on the right side on the first day, when all but the portal is theirs 1ms
-     ✓ keeps the ends of a line where they are when it is smoothed 0ms
-   ✓ the ground under the round map (1)
-     ✓ has water blue, woods darker than fields, and roads on it 226ms
- ✓ packages/server/test/frontPace.test.ts (8 tests) 123ms
-
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  packages/client/test/atlas.test.ts > the painted sheets > show the land as it is
-AssertionError: expected '39516b30' to be '80aa5c21' // Object.is equality
-
-Expected: "80aa5c21"
-Received: "39516b30"
-
- ❯ packages/client/test/atlas.test.ts:59:106
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
-
- FAIL  packages/server/test/frontWar.test.ts > node 1, with flesh on it > falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll
-AssertionError: expected 'hidden' to be 'out' // Object.is equality
-
-Expected: "out"
-Received: "hidden"
-
- ❯ packages/server/test/frontWar.test.ts:52:25
-     50|       for (const e of within()) if (!chief.includes(e)) g.slay(e); if …
-     51|     }
-     52|     expect(n().captain).toBe('out');
-       |                         ^
-     53|     g.to(d.captain.x + 12, d.captain.z); const captain = () => g.alive…
-     54|     expect(g.until(() => captain() !== undefined, 20_000)).toBe(true);…
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
-
- FAIL  packages/server/test/frontWar.test.ts > node 1, with flesh on it > is fought over again as soon as the first of a warband stands before the banner
-AssertionError: expected 160.7763847354119 to be greater than 177
- ❯ packages/server/test/frontWar.test.ts:109:119
-    107|     expect(g.until(() => f.war.nodes['shore.1'].contest?.why === 'keep…
-    108|     // Whoever falls for it wakes up down our road and runs back.
-    109|     const up = m.hands.wakeAt(g.zone, d.banner.x, d.banner.z)!, far = …
-       |                                                                                                                       ^
-    110|     expect(f.war.convoys.filter((o) => o.hostile)).toEqual([]); g.step…
-    111|     const men = [...f.foes.values()].filter((r) => r.t === 'banner').l…
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
-
-
- Test Files  2 failed | 4 passed (6)
-      Tests  3 failed | 85 passed (88)
-   Start at  14:15:25
-   Duration  99.86s (tests 93%, transform 4%, import 3%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/client/test/atlas.test.ts,title=packages/client/test/atlas.test.ts > the painted sheets > show the land as it is,line=59,column=106::AssertionError: expected '39516b30' to be '80aa5c21' // Object.is equality%0A%0AExpected: "80aa5c21"%0AReceived: "39516b30"%0A%0A ❯ packages/client/test/atlas.test.ts:59:106%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontWar.test.ts,title=packages/server/test/frontWar.test.ts > node 1%2C with flesh on it > falls camp by camp%2C its captain comes out%2C a banner is planted%2C waves come up the roads%2C and wagons roll,line=52,column=25::AssertionError: expected 'hidden' to be 'out' // Object.is equality%0A%0AExpected: "out"%0AReceived: "hidden"%0A%0A ❯ packages/server/test/frontWar.test.ts:52:25%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontWar.test.ts,title=packages/server/test/frontWar.test.ts > node 1%2C with flesh on it > is fought over again as soon as the first of a warband stands before the banner,line=109,column=119::AssertionError: expected 160.7763847354119 to be greater than 177%0A ❯ packages/server/test/frontWar.test.ts:109:119%0A%0A
+Node.js v22.23.5
