@@ -74,7 +74,7 @@ const hourOf = (t: number): number => Math.floor((18 + t / HOUR) % 24), dayOf = 
 const all = net.sites.filter((s) => s.post).length, places = plan.nodes.length - 1, LINE = ONLY ? 10 * MIN : 24 * HOUR, end = ONLY ? 140 * MIN : DAYS * 24 * HOUR, t0 = performance.now(); let nextCrowd = 0, nextGift = HOUR, nextLine = LINE, done = -1, played = 0;
 function line(): void {
   const l = lay(), own = net.sites.filter((s, i) => s.post && l.side[i] === 'ours').length, held = plan.nodes.filter((n) => n.ring > 0 && isOurs(w.nodes[n.id])).length, men = (side: string): number => Math.round(net.sites.reduce((m, s, i) => m + (s.post && l.side[i] === side ? war(s.post.id).men : 0), 0)), a = Object.values(answers())[0]!;
-  if (process.env.OUT) appendFileSync(process.env.OUT, `${JSON.stringify({ n: N, seed: SEED, day: w.now / 24 / HOUR, own, all, held, places, ...day })}\n`);
+  if (process.env.PACE_OUT) appendFileSync(process.env.PACE_OUT, `${JSON.stringify({ n: N, seed: SEED, day: w.now / 24 / HOUR, own, all, held, places, ...day })}\n`);
   console.log(`${ONLY ? `${w.now / MIN} min` : `day ${days()}`}: ${own}/${all} outposts (+${day.won} -${day.lost}), ${held}/${places} places (+${day.took} -${day.gone}), men ${men('ours')} : ${men('theirs')}, in their places ${Math.round(Object.values(w.budget).reduce<number>((s, b) => s + (b ?? 0), 0))}, answer ${[a.men, a.come, a.rate].map((v) => v.toFixed(1)).join(' ')} tier ${a.tier}, hungry ${plan.nodes.filter((n) => food(n.id) < 0.15 && w.nodes[n.id].phase === 'enemy').length}, ${((performance.now() - t0) / 1000).toFixed(0)} s`);
 }
 if (ONLY) for (const n of [5, 3]) groups.push({ n, x: plan.portal.x, z: plan.portal.z, until: Infinity, do: 'think', at: null, busy: 2 * MIN, met: false });

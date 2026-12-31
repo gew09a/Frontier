@@ -1,6 +1,6 @@
 export type { Lie, Link as OutpostLink, LinkId, Net as OutpostNet, OutpostDef, OutpostId, Side as FrontSide, Site as OutpostSite, SiteId } from './types.ts';
 export { fieldOf, type Field } from './field.ts';
-export { netOf as outpostNet, siteNo, siteAt, linkNo, postOf as outpostOf, neighbours, footway } from './net.ts';
+export { netOf as outpostNet, siteNo, siteAt, linkNo, postOf as outpostOf, neighbours, footway, measureWays } from './net.ts';
 export { NET, RING, POST, STRIP, STUFF, MEN, HEAT, PRESS, CLASH, TAKE, BEGIN, type Stage as OutpostStage } from './tuning.ts';
 export { PACE as FRONT_PACE } from './tuning.ts';
 export { pressAnswer, answersFor, reachOf, ringOf, strengthOf as townStrength, fedShare, type Answer as FrontAnswer } from './pace.ts';

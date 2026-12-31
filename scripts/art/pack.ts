@@ -23,6 +23,7 @@ import { farthest, jointsOf, moved, readMesh, readSkeleton, share, stringOf, thi
 import { readGlb, type Glb } from './glb.ts';
 import { readManifest, type Entry } from './manifest.ts';
 import { groundSpeed } from './soles.ts';
+import { packIcons } from './icons.ts';
 import { packLand } from './world.ts';
 
 /** Bodies nobody in the game has. Each of them has clothes of its own, 4.5 MB of them. `--without none` takes them all along; `land` among them leaves out trees and rocks. */
@@ -178,6 +179,8 @@ const land = packLand((f) => readFileSync(join(art, f)), props, { inflate: infla
   return { base, maps };
 } }, (name, b) => put(name, 'pack', gzipSync(b, { level: 9 })), (why) => { refused.push(why); }), stands = Object.keys(land.models).length;
 if (stands > 0) index.land = land;
+const icons = packIcons(art, print, (why) => { refused.push(why); });
+for (const i of icons) { files.set(i.file, i.file); if (!old.includes(i.file)) fresh.push({ base: i.from, size: i.size, cut: true, outBase: join(work, i.file) }); }
 if (fresh.length > 0) {
   const lines = fresh.map((j) => JSON.stringify(j)).join('\n'), run = ['python3', 'python', 'py'].map((p) => ({ p, r: spawnSync(p, [join(root, 'scripts', 'art', 'pictures.py')], { input: lines, encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 26 }) })).find((x) => x.r.error === undefined && !/was not found/.test(x.r.stderr));
   if (!run || run.r.status !== 0) { console.error(`[art] the pictures need Python with Pillow (python -m pip install pillow). ${run?.r.stderr.trim().split('\n').at(-1) ?? 'There is no Python.'}`); rmSync(work, { recursive: true, force: true }); process.exit(1); }
@@ -195,5 +198,6 @@ for (const n of new Set(notes)) console.log(`[art] note: ${n}`);
 for (const r of refused) console.log(`[art] left out: ${r}`);
 const bytes = [...files.keys(), list].reduce((a, f) => a + readFileSync(join(out, f)).length, 0);
 console.log(`[art] ${Object.keys(index.pieces).length} models, ${Object.values(index.moves).reduce((a, c) => a + Object.keys(c.clips).length, 0)} clips and ${jobs.size} sets of pictures in ${files.size} files, ${(bytes / 1e6).toFixed(2)} MB; ${waiting} not ready yet. ${out}`);
+if (icons.length > 0) console.log(`[art] ${icons.length} icons`);
 if (stands > 0) console.log(`[art] for the land ${stands} models on ${land.sheets.length} sheets, ${props.filter((p) => land.models[p.id] && !p.ready).length} of them still being made: the game shows them with ?land=new only`);
 if (Object.keys(index.pieces).length === 0) process.exitCode = 1;

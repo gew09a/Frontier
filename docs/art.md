@@ -15,6 +15,12 @@ Somebody makes models, clips and pictures for us; this page says how they get in
 
 The packer (`scripts/art/`) turns every bone straight at rest, makes simpler bodies where a delivery has none, thins out keys nobody would miss, measures how fast the feet of a gait really go, and puts it all in small bundles whose name is their content.
 
+## Icons
+
+A delivery may also hold icons: `icons/abilities/<id>.png` (full square) and `icons/menu/<id>.png` (transparent), 256 x 256, the name is our id. They need no entry in the manifest; `npm run art` makes `icon.ab.<id>-….webp` and `icon.mn.<id>-….webp` of them, and the page takes such a picture in the place of our own drawing, also on what the ability leaves on people and on the talent that teaches it. What we have asked for: `feedback/icons-from-the-game.md` in their repository.
+
+Until then ours are drawn by code (`client/src/ui/icons`). In The Crossing `weathered.ts` makes every one of them darker and rougher: dull materials, light from one side, dirt, a thin edge instead of thick ink. `anew.ts` and `anewMenu.ts` are drawn for it from the start. Each is worked out once and then kept as a picture (`bake.ts`). `?icons=old` shows them as they were; the first world always does.
+
 ## A role
 
 Data, in `render/models/cast/`, described in `role.ts`. A creature is one piece: `{ worn: ['grey_wolf'], height: 1.35 }`. People are put together (`person.ts`): a body, a set of clothes for every place, a colour for each, things in their hands. No code knows a combination, so a new outfit is one line:
