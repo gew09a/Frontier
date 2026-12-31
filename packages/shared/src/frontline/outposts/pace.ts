@@ -40,11 +40,6 @@ export function reachOf(plan: FrontPlan, side: Places['side']): ReadonlySet<Node
 // ── Towns go hungry ─────────────────────────────────────────────────────────────
 /** Of the outposts in the ground of a place: so many are ours, and joined to our lines. */
 export function ringOf(net: Net, l: Pick<Lay, 'side' | 'fed'>, id: NodeId): number { let all = 0, own = 0; net.sites.forEach((s, i) => { if (s.post?.of !== id) return; all++; if (l.side[i] === 'ours' && l.fed[i]) own++; }); return all ? own / all : 1; }
-export function starve(plan: FrontPlan, net: Net, l: Pick<Lay, 'side' | 'fed'>, o: OutpostsWar, side: Places['side'], dt: number): void {
-  const food = o.food ??= {}; for (const d of plan.nodes) {
-    if (d.ring === 0) continue; if (side(d.id) !== 'theirs') { delete food[d.id]; continue; } const had = food[d.id] ?? 1, shut = ringOf(net, l, d.id) >= PACE.siege.ring, now = shut ? had - dt / (PACE.siege.days[placeOf(d)] * sizeOfZone(landOf(d.id)) * DAY) : had + dt / (PACE.siege.fills * DAY); if (now >= 1) delete food[d.id]; else food[d.id] = Math.max(0, now);
-  }
-}
 /** Of the men a place is made for so many are still there: all of them with full stores, about a third with none. What storms and sieges read (war/theirs.ts). */
 export const fedShare = (o: OutpostsWar | undefined, id: NodeId): number => (o?.food?.[id] === undefined ? 1 : strengthOf(o, id) / PACE.siege.full);
 /** So many times as many men stand in it as in one that has nothing left to eat. */

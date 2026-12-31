@@ -1,9 +1,10 @@
 import { hypot } from '../../exact.ts';
 import { contRoadDistance, contRoads, contSites } from '../../continent/index.ts';
 import { hashString } from '../../rng.ts';
-import { roomOf } from '../theatre.ts';
+import { homeOf, roomOf } from '../theatre.ts';
 import type { FrontPlan, NodeId } from '../types.ts';
 import { cellOf, FIELD_M, fieldOf, lieAt, stepCost, xOf, zOf, type Field } from './field.ts';
+import { keysOf } from './mesh/keys.ts';
 import { outpostsOf } from './sites.ts';
 import { NET } from './tuning.ts';
 import type { Link, LinkEnd, LinkId, Net, OutpostDef, OutpostId, Site, SiteId } from './types.ts';
@@ -44,7 +45,7 @@ function work(plan: FrontPlan, f: Field): Net {
     const ends = [...p.ends].map(([site, q]): LinkEnd => ({ site, x: q.x / q.n, z: q.z / q.n })); mine[a]!.push(links.length); mine[b]!.push(links.length);
     links.push({ id: `${sites[a]!.id}|${sites[b]!.id}` as LinkId, a, b, m: Math.round(p.m + room), ends, at: p.at });
   }
-  return { key: hashString(posts.map((p) => `${p.x},${p.z}`).join(';')).toString(36), grid: [f.n, f.x0, f.z0, FIELD_M], sites, links, of: mine, near: mine.map((l, i) => l.map((k) => across(links[k]!, i))), owner, back };
+  return { key: hashString(posts.map((p) => `${p.x},${p.z}`).join(';')).toString(36), grid: [f.n, f.x0, f.z0, FIELD_M], sites, links, of: mine, near: mine.map((l, i) => l.map((k) => across(links[k]!, i))), owner, back, keys: keysOf(f, sites, sites.findIndex((s) => s.id === homeOf(plan).id)) };
 }
 function fillSmall(f: Field, owner: Int16Array): void {
   const { n } = f, seen = new Uint8Array(owner.length), list: number[] = [];

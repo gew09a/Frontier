@@ -105,9 +105,11 @@ export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?:
 function sayFront(plan: FrontPlan, n: OutpostNews): { text: string; loud: Loud; bad?: true; post?: SiteId } | null {
   if (n.t === 'bandOut') {
     const to = siteName(plan, n.to as SiteId), min = Math.max(1, Math.round(n.ms / 60_000)), post = n.to as SiteId;
-    if (n.side === 'theirs') return n.job === 'take' ? { text: `${Math.round(n.men)} Vhar soldiers have left ${siteName(plan, n.from as SiteId)} to attack ${to}.`, loud: 'land', bad: true, post } : null;
+    if (n.side === 'theirs') return n.job !== 'take' ? null : n.why === 'relief' ? { text: `A Vhar column of ${Math.round(n.men)} has left ${siteName(plan, n.from as SiteId)} to break the ring at ${to}.`, loud: 'all', bad: true, post } : n.why === 'last' ? { text: `The last Vhar at ${siteName(plan, n.from as SiteId)} are attacking ${to}.`, loud: 'land', bad: true, post } : { text: `${Math.round(n.men)} Vhar soldiers have left ${siteName(plan, n.from as SiteId)} to attack ${to}.`, loud: n.why === 'push' ? 'near' : 'land', bad: true, post };
     return n.job === 'join' ? { text: `Our soldiers are on their way to ${to}. They need about ${min === 1 ? 'a minute' : `${min} minutes`}.`, loud: 'near', post } : null;
   }
+  if (n.t === 'shutIn') return n.shut ? { text: `${Cap(siteName(plan, n.node))} is cut off. No more Vhar soldiers or supplies can get in while the ring around it holds.`, loud: 'all', post: n.node } : { text: `The Vhar have a way into ${siteName(plan, n.node)} again.`, loud: 'all', bad: true, post: n.node };
+  if (n.t === 'outpostGoes') return null;
   const at = siteName(plan, n.id), post = n.id;
   switch (n.t) {
     case 'outpostTaken': return n.by === 'ours' ? { text: `We have taken ${at}. Hold it until our soldiers arrive.`, loud: 'land', post } : { text: `The Vhar have stormed ${at}. Drive them out before more of them arrive.`, loud: 'land', bad: true, post };
@@ -118,8 +120,8 @@ function sayFront(plan: FrontPlan, n: OutpostNews): { text: string; loud: Loud; 
     case 'outpost': switch (n.why) {
       case 'joined': return n.by === 'ours' ? { text: `Our soldiers have arrived. ${Cap(at)} is ours.`, loud: 'land', post } : { text: `The Vhar hold ${at} again.`, loud: 'land', bad: true, post };
       case 'back': return n.by === 'ours' ? { text: `${Cap(at)} is ours again.`, loud: 'land', post } : { text: `Nobody stayed to hold it. The Vhar are back at ${at}.`, loud: 'land', bad: true, post };
-      case 'starved': return n.was === 'ours' ? { text: `${Cap(at)} was cut off. Our soldiers have given it up.`, loud: 'land', bad: true, post } : { text: `The Vhar at ${at} were cut off and have fled.`, loud: 'land', post };
-      case 'left': return { text: `The Vhar have given up ${at}.`, loud: 'land', post };
+      case 'starved': return n.was === 'ours' ? { text: `${Cap(at)} was cut off. Our soldiers have given it up.`, loud: 'land', bad: true, post } : { text: `The Vhar at ${at} were cut off. None of them are left.`, loud: 'land', post };
+      case 'left': return { text: `The Vhar have given up ${at}.`, loud: 'near', post };
       case 'manned': return n.by === 'ours' ? { text: `Our soldiers have moved into ${at}.`, loud: 'near', post } : { text: `The Vhar have moved into ${at}.`, loud: 'near', bad: true, post };
       default: return null;
     }

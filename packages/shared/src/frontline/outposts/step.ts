@@ -1,16 +1,19 @@
 import { hypot } from '../../exact.ts';
-import { between, roll } from '../dice.ts';
 import { homeOf } from '../theatre.ts';
 import { landOf, type FrontPlan, type NodeId } from '../types.ts';
 import { layOf, wantOf, yields, type Lay } from './front.ts';
 import { grow, leaves, stir } from './grow.ts';
 import { hold, OTHER, tendHeld } from './held.ts';
-import { blows, etaMs, haul, look, patrol, setOut, sourceFor, walk, type Round } from './men.ts';
+import { blows, etaMs, haul, look, walk, type Round } from './men.ts';
+import { forget, tendCut, tendDry, tendShut } from './mesh/cut.ts';
+import { tendEmpire } from './mesh/empire.ts';
+import { pushTheirs } from './mesh/push.ts';
+import { patrolTheirs, sendTheirs } from './mesh/send.ts';
 import { netOf, siteNo } from './net.ts';
 import { isHomely, isSettled, newOutposts } from './first.ts';
 import { copyOutposts, warAt, type Band, type OutpostsWar, type OutpostWar, type Places } from './state.ts';
-import { answerAt, answersFor, atFloor, ebb, sizeOfZone, starve } from './pace.ts';
-import { CLASH, HEAT, MEN, PACE, POST, PRESS, STARVES, TAKE } from './tuning.ts';
+import { answersFor, atFloor, ebb, sizeOfZone } from './pace.ts';
+import { CLASH, HEAT, MEN, MESH, PACE, POST, PRESS, STARVES, TAKE } from './tuning.ts';
 import type { Net, OutpostId, Side } from './types.ts';
 
 /**
@@ -22,7 +25,9 @@ export type OutpostNews =
   | { t: 'outpostTaken'; id: OutpostId; by: Side; was: Side | null }
   /** It is somebody's from now on. `why`: men have come and it is joined to their ground; whoever held it was gone; its men have run off; the ground round it has fallen to them; they have taken it apart and gone; by order. */
   | { t: 'outpost'; id: OutpostId; by: Side | null; was: Side | null; why: 'joined' | 'back' | 'starved' | 'swept' | 'manned' | 'left' | 'order' }
-  | { t: 'outpostAsked'; id: OutpostId; men: number } | { t: 'outpostHeld'; id: OutpostId; by: Side } /** It has grown into its next stage; or so much of it has been taken down again. */ | { t: 'outpostGrown' | 'outpostStripped'; id: OutpostId; by: Side; stage: number } | { t: 'bandOut'; band: number; side: Side; job: Band['job']; men: number; load: number; from: string; to: string; /** How long they will need, if nobody stops them. */ ms: number };
+  /** Shut in, and at the end of their time: one of the enslaved among them walks off. A place of theirs is shut in, or not any more. */
+  | { t: 'outpostGoes'; id: OutpostId } | { t: 'shutIn'; node: NodeId; shut: boolean }
+  | { t: 'outpostAsked'; id: OutpostId; men: number } | { t: 'outpostHeld'; id: OutpostId; by: Side } /** It has grown into its next stage; or so much of it has been taken down again. */ | { t: 'outpostGrown' | 'outpostStripped'; id: OutpostId; by: Side; stage: number } | { t: 'bandOut'; band: number; side: Side; job: Band['job']; why?: Band['why']; men: number; load: number; from: string; to: string; /** How long they will need, if nobody stops them. */ ms: number };
 export interface OutpostsAround {
   /** World time; how many are playing; how seriously the land takes us, 0 to 3. */ now: number; online: number; alarm: number; dice: { dice: number };
   /** How many of us are within reach of an outpost, if anybody is. */ near?: Readonly<Partial<Record<OutpostId, number>>>;
@@ -33,29 +38,38 @@ const HOUR = 3_600_000, /** How many of us are on counts evened out over some mi
 /** The first morning, or a war that is older than this front: everybody is where he has always been. */
 export function beginOutposts(plan: FrontPlan, p: Places, now: number, alarm = 0): OutpostsWar {
   const net = netOf(plan), o = newOutposts(plan, p, now), l = layOf(net, o, p, siteNo(net, homeOf(plan).id));
-  net.sites.forEach((_, i) => { const w = warAt(net, o, i); if (!w || !l.fed[i]) return; if (l.front[i]) w.front = now - Math.max(STOOD[Math.max(0, Math.min(3, alarm)) as 0], l.side[i] === 'theirs' && isSettled(net, i) ? POST.after.calm[2] : 0); else w.rear = now; const want = wantOf(net, o, l, i, alarm, now); w.men = want.men; w.built = want.stage; }); return o;
+  net.sites.forEach((_, i) => {
+    const w = warAt(net, o, i); if (!w || !l.fed[i]) return; const long = STOOD[Math.max(0, Math.min(3, alarm)) as 0]; if (l.front[i]) w.front = now - Math.max(long, l.side[i] === 'theirs' && isSettled(net, i) ? MESH.node.after : 0); else w.rear = now;
+    if (l.camp[i]) { w.camp = now - Math.max(long, MESH.camp.stood); w.built = 2; } const want = wantOf(net, o, l, i, alarm, now); w.men = want.men; w.built = want.stage;
+  }); return o;
 }
 
 export function tendOutposts(plan: FrontPlan, o: OutpostsWar, p: Places, dt: number, a: OutpostsAround): void {
   const net = netOf(plan), home = siteNo(net, homeOf(plan).id), now = a.now, l = layOf(net, o, p, home); o.crowd = (o.crowd ?? a.online) + (a.online - (o.crowd ?? a.online)) * (1 - 0.5 ** (dt / EVENS)); const own = l.side.filter((v, i) => v === 'ours' && net.sites[i]!.post).length; ebb(o, now, own); const low = atFloor(o, own, o.bands.filter((b) => b.side === 'theirs' && b.job === 'take').length + Object.values(o.posts).filter((w) => w.fight && w.by === 'ours').length);
-  starve(plan, net, l, o, (id) => p.side(id), dt); const ans = answersFor(net, l.side, o.crowd), s: Round = { plan, net, o, p, l, now, dt, alarm: a.alarm, ans, low }; for (const id in ans) if (ans[id]!.fresh > 0) p.fresh?.(id, (ans[id]!.fresh * dt) / HOUR);
+  const ans = answersFor(net, l.side, o.crowd), s: Round = { plan, net, o, p, l, now, dt, alarm: a.alarm, ans, low };
   grow(s, (id, what, stage) => a.news.push({ t: what === 'grown' ? 'outpostGrown' : 'outpostStripped', id, by: o.posts[id]!.by!, stage }));
   walk(s, a.seen ?? NOBODY, (b, i) => arrive(s, a, b, i));
   net.sites.forEach((q, i) => { const w = warAt(net, o, i); if (w) tend(s, a, q.id as OutpostId, i, w); });
-  if (now >= o.lookAt) { o.lookAt = now + MEN.look / 2; o.turn = o.turn === 'ours' ? 'theirs' : 'ours'; const was = o.ids, fresh: Round = { ...s, l: layOf(net, o, p, home), urgent: brokenIn(net, o) }; haul(fresh, o.turn); if (o.turn === 'theirs') patrol(fresh); look(fresh, o.turn); for (const b of o.bands) if (b.id >= was) a.news.push(outOf(s.plan, b)); if (now >= o.pressAt) press(fresh, a); }
+  // They look round in four rounds, one after the other, each in a step of its own: ours; theirs, who sends whom; their wagons and patrols; and what they do against us.
+  for (let k = 0; k < 4 && now >= o.lookAt; k++) {
+    o.lookAt = Math.max(o.lookAt, now - MEN.look) + MEN.look / 4; const what = (o.phase = ((o.phase ?? 3) + 1) % 4), was = o.ids, fresh: Round = { ...s, l: layOf(net, o, p, home), urgent: brokenIn(net, o) }; o.turn = what === 0 ? 'ours' : 'theirs';
+    if (what === 0) { haul(fresh, 'ours'); look(fresh, 'ours'); } else if (what === 1) sendTheirs(fresh); else if (what === 2) { haul(fresh, 'theirs'); patrolTheirs(fresh); }
+    else { const ms = Math.min(5 * 60_000, now - (o.shutAt ?? now)); o.shutAt = now; tendShut(fresh, ms, a.online, (node, shut) => a.news.push({ t: 'shutIn', node, shut })); tendEmpire(fresh, ms, a.online); pushTheirs(fresh, a); }
+    for (const b of o.bands) if (b.id >= was) a.news.push(outOf(s.plan, b));
+  }
 }
 /** On whose ground there is fighting now: the place behind it gives what it has kept back. */
 function brokenIn(net: Net, o: OutpostsWar): ReadonlySet<NodeId> { const out = new Set<NodeId>(); for (const s of net.sites) if (s.post?.of && (o.posts[s.post.id]?.heat ?? 0) >= HEAT.hot) out.add(s.post.of); return out; }
 const NOBODY: ReadonlySet<string> = new Set();
-const outOf = (plan: FrontPlan, b: Band): OutpostNews => ({ t: 'bandOut', ms: etaMs(plan, b), band: b.id, side: b.side, job: b.job, men: b.men, load: b.load, from: b.home, to: b.via.at(-1)! });
+const outOf = (plan: FrontPlan, b: Band): OutpostNews => ({ t: 'bandOut', ms: etaMs(plan, b), band: b.id, side: b.side, job: b.job, ...(b.why ? { why: b.why } : {}), men: b.men, load: b.load, from: b.home, to: b.via.at(-1)! });
 
 /** It is somebody's from now on. */
 function change(s: Round, a: OutpostsAround, id: OutpostId, w: OutpostWar, by: Side | null, why: Extract<OutpostNews, { t: 'outpost' }>['why'], men: number): void {
-  if (why !== 'swept') leaves(w, by); const was = w.held ? w.held.was : w.by; Object.assign(w, { by, at: s.now, men, built: why === 'swept' ? w.built : Math.min(w.built, TAKE.left) } satisfies Partial<OutpostWar>); delete w.fight; delete w.idle; delete w.held; delete w.lent; a.news.push({ t: 'outpost', id, by, was, why });
+  if (why !== 'swept') leaves(w, by); const was = w.held ? w.held.was : w.by; Object.assign(w, { by, at: s.now, men, built: why === 'swept' ? w.built : Math.min(w.built, TAKE.left) } satisfies Partial<OutpostWar>); delete w.fight; delete w.idle; delete w.held; delete w.lent; forget(w); a.news.push({ t: 'outpost', id, by, was, why });
 }
 /** Thrown out: whoever has lost it hears of it, those behind him as well; and whoever has it now has to hold it. */
 function taken(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: OutpostWar, by: Side, men: number): void {
-  const was = w.held ? w.held.was : w.by; hold(s, w, by, men); /* Theirs look round at once for who is to close it. */ if (by === 'ours') { s.o.lookAt = s.now; s.o.turn = 'ours'; } stir(s, i, OTHER[by]); stir(s, i, by, 0.5); w.heat = Math.max(w.heat, 1); a.news.push({ t: 'outpostTaken', id, by, was });
+  const was = w.held ? w.held.was : w.by; hold(s, w, by, men); /* Theirs look round at once for who is to close it. */ if (by === 'ours') { s.o.lookAt = s.now; s.o.phase = 0; } stir(s, i, OTHER[by]); stir(s, i, by, 0.5); w.heat = Math.max(w.heat, 1); a.news.push({ t: 'outpostTaken', id, by, was });
 }
 function arrive(s: Round, a: OutpostsAround, b: Band, i: number): void {
   const { net, o, p } = s, q = net.sites[i]!, w = warAt(net, o, i), id = q.id as OutpostId;
@@ -92,8 +106,12 @@ function tend(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: OutpostW
   if (w.by === 'ours') tire(s, i, w);
   // Taken apart, with nobody left there: open ground, until somebody comes.
   if (w.by === 'theirs' && w.men < 0.5 && w.built <= 0 && yields(net, s.o, l, i)) { change(s, a, id, w, null, 'left', 0); return; }
-  // Cut off: nobody can bring them anything any more.
-  if (w.by && !l.fed[i] && !(s.low && w.by === 'ours')) { const n = Math.floor(now / STARVES) - Math.floor((now - dt) / STARVES); if (n > 0 && w.men > 0) w.men = Math.max(0, w.men - n); if (w.men < 0.5 && here === 0) change(s, a, id, w, null, 'starved', 0); return; }
+  if (w.by === 'theirs' && (!l.fed[i] || w.dry !== undefined)) {
+    const was = s.o.ids, fate = l.fed[i] ? tendDry(s, i, w) : tendCut(s, i, w, here); if (fate === 'goes') a.news.push({ t: 'outpostGoes', id }); else if (fate) change(s, a, id, w, null, fate, 0); for (const b of s.o.bands) if (b.id >= was) a.news.push(outOf(s.plan, b)); return;
+  }
+  if (w.by === 'theirs') { delete w.cut; delete w.gives; }
+  // Ours, cut off: nobody can bring them anything any more.
+  if (w.by === 'ours' && !l.fed[i] && !s.low) { const n = Math.floor(now / STARVES) - Math.floor((now - dt) / STARVES); if (n > 0 && w.men > 0) w.men = Math.max(0, w.men - n); if (w.men < 0.5 && here === 0) change(s, a, id, w, null, 'starved', 0); return; }
   if (w.by === null && now - w.at >= TAKE.swept && next.length > 0) { if (!next.includes('theirs') && next.includes('ours')) change(s, a, id, w, 'ours', 'swept', 0); else if (!next.includes('ours')) change(s, a, id, w, 'theirs', 'swept', 0); }
 }
 
@@ -101,23 +119,6 @@ function tend(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: OutpostW
 function tire(s: Round, i: number, w: OutpostWar): void {
   const { net, plan, p, now, dt } = s, q = net.sites[i]!; if (w.men < 1 || isHomely(plan, net, i)) return; let far = Infinity; for (const n of plan.nodes) if (p.side(n.id) === 'ours') far = Math.min(far, hypot(n.x - q.x, n.z - q.z));
   const every = PACE.tires.after / (1 + far / PACE.tires.far) / (s.l.reach[i] ? 1 : 5) / (q.post!.of ? sizeOfZone(landOf(q.post!.of)) : 1) / w.men, off = i * 977_000; if (Math.floor((now + off) / every) > Math.floor((now - dt + off) / every)) { w.men--; }
-}
-
-/** They want back what they have lost: where it is weak and worth something, with as many as it takes for whoever is there. */
-function press(s: Round, a: OutpostsAround): void {
-  const { net, o, l, plan, now, ans } = s, loud = Object.values(ans).reduce((m, q) => (q.rate > m.rate ? q : m), Object.values(ans)[0]!), alarm = Math.max(0, Math.min(3, Math.max(Math.floor(s.alarm), loud.tier))), mine = l.side.filter((v, i) => v === 'ours' && l.front[i]).length, about = o.bands.filter((b) => b.job === 'take').length + Object.values(o.posts).filter((w) => w.fight).length;
-  if (about >= PRESS.atOnce + Math.floor(mine / PRESS.more) + loud.more) return; const free = !s.low;
-  const aims: { i: number; men: number; v: number }[] = [];
-  net.sites.forEach((q, i) => {
-    const w = warAt(net, o, i); if (!w || l.side[i] !== 'ours' || !l.front[i] || w.fight || isHomely(plan, net, i) || now - w.at < PRESS.grace) return;
-    if (!net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j])) return;
-    const near = a.near?.[q.id as OutpostId] ?? 0, of = q.post!.of, walls = of !== null && s.p.side(of) === 'theirs', come = answerAt(net, ans, i).come * (walls ? PACE.walls.come : 1); if (!near && !free) return;
-    const men = Math.min(PRESS.mostMen, Math.round(near ? ((PRESS.men[near] ?? near * PRESS.each) + (alarm > 1 ? 2 : 0)) * Math.sqrt(come) : PRESS.alone[alarm as 0] * come));
-    aims.push({ i, men, v: 4 + q.post!.worth * 0.6 + w.heat * 2 - w.men * 1.2 - w.built * 1.5 + near * 1.5 + (walls ? PACE.walls.pull : 0) });
-  });
-  o.pressAt = now + PRESS.rest[alarm as 0 | 1 | 2 | 3] * between(a.dice, 0.8, 1.2) * (a.online > 0 ? 1 : PACE.night.asleep) / loud.rate; if (!aims.length) return;
-  const sum = aims.reduce((m, q) => m + Math.max(0.5, q.v), 0); let at = roll(a.dice) * sum, aim = aims[0]!; for (const q of aims) { at -= Math.max(0.5, q.v); if (at <= 0) { aim = q; break; } }
-  const from = sourceFor(s, 'theirs', aim.i, Math.ceil(aim.men * 0.7)) ?? sourceFor(s, 'theirs', aim.i, Math.min(aim.men, 4)); if (from) a.news.push(outOf(s.plan, setOut(s, 'theirs', 'take', from.from, from.next, aim.i, Math.min(aim.men, from.men))));
 }
 
 export type OutpostDeed =

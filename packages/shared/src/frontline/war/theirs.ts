@@ -1,6 +1,7 @@
 import { pow } from '../../exact.ts';
 import { plentyAt } from '../halls/gifts.ts';
 import { owedTo, replaced } from '../deep/men.ts';
+import { siegeStep, slowAt } from '../outposts/mesh/cut.ts';
 import { fedShare } from '../outposts/pace.ts';
 import { linksOf, route } from '../paths.ts';
 import { freshQuarters } from '../places/quarters.ts';
@@ -77,11 +78,11 @@ export function theirs(s: Step, id: NodeId, n: NodeWar): void {
   if (won) w.budget[id] = have * pow(0.5, dt / WAR.place.runs);
   // The ground round it is ours, and its stores run low: they are fewer from day to day (outposts/pace.ts, `starve`).
   else if (w.front && have > whole && !isAssault(n, now)) w.budget[id] = whole;
-  else if (have + owed < whole) w.budget[id] = Math.min(whole - owed, have + (whole * dt) / (land.mode === 'far' ? WAR.place.far : WAR.place.mends));
+  else if (have + owed < whole) w.budget[id] = Math.min(whole - owed, have + (whole * dt) / ((land.mode === 'far' ? WAR.place.far : WAR.place.mends) * slowAt(w.front, id)));
   const town = streetsOf(d) !== null, hot = isAssault(n, now);
   if (town && land.mode === 'war') tendStreets(stormOf(s), id, n, people);
   if (!hot && !won && land.mode === 'war') fetch(s, id, n);
-  if (hot) n.fillAt = now + WAR.place.spreadMs; else if (now >= n.fillAt) { n.fillAt = now + WAR.place.spreadMs; spread(s, id, n); }
+  if (hot) n.fillAt = now + WAR.place.spreadMs; else if (now >= n.fillAt) { /* Shut in, they come back more and more slowly, and at last not at all. */ const slow = slowAt(w.front, id); n.fillAt = now + WAR.place.spreadMs * Math.min(30, slow); if (slow < Infinity) spread(s, id, n); }
   weigh(n);
   if (n.captain === 'out' && !town && n.until !== null) { if (w.online === 0) n.until += dt; else if (now >= n.until && people === 0) { n.captain = 'hidden'; n.until = null; s.news.push({ t: 'rallied', node: id }); } }
   callOut(s, id, n);
@@ -98,7 +99,7 @@ function spread(s: Step, id: NodeId, n: NodeWar): void {
 
 /** A column for whoever is short of men: out of the nearest place deeper in the land that can spare them, for the main place out of the land ahead. One at a time, on the road, where it can be met; and not on a road that we hold. */
 function fetch(s: Step, id: NodeId, n: NodeWar): void {
-  const { w, plan, now } = s, { men } = WAR.column, land = landOf(id);
+  if (siegeStep(s.w.front, id)) return; const { w, plan, now } = s, { men } = WAR.column, land = landOf(id);
   if (menAt(w, id) + owedTo(n) > leanAt(s, id, wholeAt(plan, id)) - men * 0.5 || now < Math.max(n.sentAt, n.aboutAt + WAR.column.first)) return;
   if (w.convoys.some((c) => !c.ours && !c.hostile && c.via.at(-1) === id)) return;
   n.sentAt = now + WAR.column.again;
