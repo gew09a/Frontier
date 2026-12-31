@@ -215,10 +215,14 @@
 .mini__me { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; }
 .mini__dot { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; border: 1.500px solid var(--ink); background: #6fb9c9; }
 .mini__dot.is-foe { background: #d8402c; }
+/* The front: camps as squares in the colour of whoever has them, whoever is on the road between them as a small dot. */
+.mini__dot.is-post { border-radius: 2px; } .mini__dot.is-ours, .mini__dot.is-moving-ours { background: #4fd0d6; } .mini__dot.is-theirs, .mini__dot.is-moving-theirs { background: #ee6a49; } .mini__dot.is-hot { background: #ffc14d; } .mini__dot.is-moving-ours, .mini__dot.is-moving-theirs { border-radius: 50%; width: 6px; height: 6px; left: -3px; top: -3px; }
 .mini__dot.is-mild { background: #ecc944; }
 .mini__dot.is-low { background: #98928c; }
 .mini__dot.is-wanted { left: -5px; top: -5px; width: 10px; height: 10px; border-width: 2px; border-color: #ffd15c; outline: 1.500px solid var(--ink); }
 .mini__pin { position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; }
+.mini__pin:is(.is-runner, .is-hunt) { left: -11px; top: -11px; width: 22px; height: 22px; z-index: 2; }
+.mini__pin.is-runner { animation: np-loot .32s infinite alternate ease-in-out; }
 .mini__pin.is-trade { left: -7px; top: -7px; width: 14px; height: 14px; }
 .mini__pin.is-thing { left: -6px; top: -6px; width: 12px; height: 12px; }
 .mini__pin.is-node { left: -17px; top: -17px; width: 34px; height: 34px; }

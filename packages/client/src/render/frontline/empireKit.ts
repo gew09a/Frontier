@@ -97,7 +97,7 @@ export function greatTusk(x: number, z: number, h: number, s: number, d: Detail,
   out.push(part(join(...Array.from({ length: 7 }, (_, i) => { const a = (i / 7) * TAU, y = h * 0.075, c: V3 = [x + s * h * 0.035 + Math.sin(a) * w * 1.02, y, z + Math.cos(a) * w * 1.02]; return cone(c, [c[0] + Math.sin(a) * w * 0.8, y + w * 0.3, c[2] + Math.cos(a) * w * 0.8], w * 0.17, 4); })), IRON));
   out.push(part(join(...Array.from({ length: 6 }, (_, i) => { const a = (i / 6) * TAU + r(), q = h * (0.075 + 0.03 * r()); return xf(rock(r, h * (0.03 + 0.018 * r()), { detail: h > 9 ? 1 : 0, cuts: 5, squash: [1.3, 0.9, 1] }), { p: [x + Math.sin(a) * q, h * 0.012, z + Math.cos(a) * q], r: [0, r() * 6, 0] }); })), BLACKSTONE)); return out;
 }
-const horns = (w: number, y: number, z: number, t: number, d: Detail): Poly[] => [-1, 1].map((s) => tusk([[s * w * 0.58, y, z], [s * w * 0.74, y + t * 0.6, z + t * 0.25], [s * w * 0.84, y + t * 4.2, z + t * 0.5], [s * w * 0.74, y + t * 8.4, z]], t, d));
+export const horns = (w: number, y: number, z: number, t: number, d: Detail): Poly[] => [-1, 1].map((s) => tusk([[s * w * 0.58, y, z], [s * w * 0.74, y + t * 0.6, z + t * 0.25], [s * w * 0.84, y + t * 4.2, z + t * 0.5], [s * w * 0.74, y + t * 8.4, z]], t, d));
 
 // ── What stands about, one function for each kind ──
 /** `vhar_banner`, on a pole of its own: at the way into a village, in every camp. */

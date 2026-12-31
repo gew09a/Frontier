@@ -4,6 +4,7 @@ import type { ClientState, FrontView } from '../../contracts.ts';
 import { div } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { drawNode } from '../frontline/map.ts';
+import { bandSigns, postSigns } from '../frontline/post.ts';
 import { boardNow } from '../frontline/halls.ts';
 import { convoyAt, convoyLine, convoyName, isOurs, picketBoard } from '../frontline/words.ts';
 import { markClass, peopleOnMap, worthAMark } from '../logic/people.ts';
@@ -19,10 +20,14 @@ export const kindOf = (d: NodeDef): keyof typeof SIZE => (d.ring === 0 ? 'portal
 const said = (title: string, line: string, more = '') => (card: HTMLElement): void => { div('atlas__cardhead', card, title); if (line) div('atlas__cardline', card, line); if (more) div('atlas__cardline is-dim', card, more); };
 export const whoseLook = (f: FrontView | null, d: NodeDef): string => { const n = f?.nodes.get(d.id); return !n ? 'is-theirs' : n.fight ? 'is-hot' : n.phase === 'staging' ? 'is-ours is-young' : isOurs(n) ? 'is-ours' : 'is-theirs'; };
 
+/** So many have left there to hunt us behind their line: as long as they are away the place is weaker. Small parties nobody counts. */
+const awayFrom = (state: ClientState, id: NodeDef['id']): number => state.deep.hunts.reduce((n, h) => n + ((h.kind === 'column' || h.kind === 'army') && h.from.includes(id) ? h.men : 0), 0);
+const HUNTS = { patrol: 'Vhar patrol', hunters: 'Vhar hunting party', column: 'Vhar column', army: 'Vhar army' } as const;
 export function placeSigns(ui: Ui, f: FrontView, look: Look): Sign[] {
   return FRONT_PLAN.nodes.map((d): Sign => {
+    const away = awayFrom(ui.g.state, d.id);
     const n = f.nodes.get(d.id), kind = kindOf(d);
-    const sub = !n ? '' : n.fight ? 'Under attack' : n.phase === 'staging' ? 'Waiting for wagons' : n.phase === 'enemy' && n.cap === 'out' ? 'Captain has appeared' : n.phase === 'enemy' && n.street?.won ? `${n.street.won} of 3 streets taken` : n.siege && n.siege.built >= 1 ? 'Besieged' : '';
+    const sub = !n ? '' : n.fight ? 'Under attack' : n.phase === 'staging' ? 'Waiting for wagons' : n.phase === 'enemy' && n.cap === 'out' ? 'Captain has appeared' : n.phase === 'enemy' && n.street?.won ? `${n.street.won} of 3 streets taken` : n.siege && n.siege.built >= 1 ? 'Besieged' : away ? `${away} men away` : '';
     return { key: d.id, x: d.x, z: d.z, look: `is-place ${kind === 'town' ? 'is-town' : ''} ${whoseLook(f, d)}`, svg: glyph(kind), size: SIZE[kind], from: 0, name: d.name, ...(sub ? { sub } : {}), rank: RANK[kind], must: true, go: () => { look(d.x, d.z); },
       tip(card) { const title = div('atlas__cardhead', card), band = div('', card), blurb = div('atlas__cardline is-dim', card), list = div('atlas__cardlist', card); drawNode(ui, d.id, title, band, blurb, list); band.className = `atlas__cardband ${whoseLook(ui.g.state.front, d)}`; } };
   });
@@ -42,10 +47,11 @@ export function peopleSigns(state: ClientState, met: ReadonlySet<PersonId>, /** 
   return out;
 }
 export function roadSigns(f: FrontView, now: number): Sign[] {
-  return f.convoys.map((c): Sign => { const p = convoyAt(f, c, now); return { key: `c${c.id}`, x: p.x, z: p.z, look: `is-moving ${c.ours ? 'is-ours' : 'is-theirs'} ${c.beset ? 'is-hot' : ''}`, svg: glyph(c.ours ? 'wagon' : 'march'), size: 19, from: c.hostile || c.beset ? 0 : 1, tip: said(convoyName(c), `${convoyLine(f, c, now)}.`) }; });
+  return [...bandSigns(now), ...f.convoys.map((c): Sign => { const p = convoyAt(f, c, now); return { key: `c${c.id}`, x: p.x, z: p.z, look: `is-moving ${c.ours ? 'is-ours' : 'is-theirs'} ${c.beset ? 'is-hot' : ''}`, svg: glyph(c.ours ? 'wagon' : 'march'), size: 19, from: c.hostile || c.beset ? 0 : 1, tip: said(convoyName(c), `${convoyLine(f, c, now)}.`) }; })];
 }
 export function outpostSigns(f: FrontView): Sign[] {
   const out = FRONT_PLAN.pickets.flatMap((d): Sign[] => { const p = f.pickets.get(d.id); if (!p || p.by === 'line') return []; const name = picketName(FRONT_PLAN, d.id); return [{ key: d.id, x: d.x, z: d.z, look: `is-picket ${p.hold !== undefined ? 'is-hot' : p.by === 'ours' ? 'is-ours' : p.by === 'them' ? 'is-theirs' : 'is-none'}`, svg: glyph('picket'), size: 14, from: p.hold !== undefined ? 1 : 2, tip: said(name[0]!.toUpperCase() + name.slice(1), `${picketBoard(p).line}.`) }]; });
+  out.push(...postSigns(performance.now()));
   for (const n of f.nodes.values()) { const at = n.siege ? siegeSpot(FRONT_PLAN, n.id, n.siege.from) : null; if (at) out.push({ key: `siege ${n.id}`, x: at.x, z: at.z, look: 'is-ours', svg: glyph('siege'), size: 19, from: 1, tip: said('Siege camp', `Before ${nodeOf(FRONT_PLAN, n.id).name}.`) }); }
   return out;
 }
@@ -61,7 +67,9 @@ export function wildSigns(ui: Ui): Sign[] {
 }
 /** What is going on: the great beasts, and trouble behind the lines. */
 export function newsSigns(state: ClientState): Sign[] {
+  const me = state.me;
   return [
+    ...state.deep.hunts.filter((h) => h.kind === 'column' || h.kind === 'army' || (me !== null && Math.hypot(h.x - me.x, h.z - me.z) < 400)).map((h): Sign => ({ key: `hunt ${h.id}`, x: h.x, z: h.z, look: `is-moving is-theirs ${h.home ? '' : 'is-hot'}`, svg: glyph('march'), size: h.kind === 'army' ? 25 : 19, from: 0, tip: said(HUNTS[h.kind], h.home ? `${h.men} men, on the way back to ${nodeOf(FRONT_PLAN, h.from[0]!).name}.` : `${h.men} men from ${nodeOf(FRONT_PLAN, h.from[0]!).name}, hunting our people behind the lines.`) })),
     ...state.great.flatMap((q): Sign[] => { const d = ENEMIES[greatId({ id: q.id }) as keyof typeof ENEMIES]; return [{ key: `great ${q.id}`, x: q.x, z: q.z, look: 'is-moving is-boss', svg: glyph('boss'), size: 25, from: 0, tip: said(d?.name ?? 'World boss', 'World boss for 5 to 10 players.', q.hp < 1 ? `${Math.round(q.hp * 100)}% health left` : '') }]; }),
     ...state.trouble.map((t): Sign => { const p = troubleSpot(FRONT_PLAN, t), b = troubleBoard(t); return { key: `t${t.id}`, x: p.x, z: p.z, look: `is-threat ${t.stage > 0 ? 'is-hot' : ''}`, svg: glyph('threat'), size: 21, from: 0, name: b.name, named: 1, rank: 55, tip: said(b.name, b.line, `Near ${nodeOf(FRONT_PLAN, t.node).name}`) }; }),
   ];

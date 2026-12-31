@@ -8,7 +8,10 @@ import { ROUSE, rouse, type Rousing } from './places/alarm.ts';
 import { answer, cameToCamp } from './places/answer.ts';
 import { pusherFell, streetFell, thingDone } from './places/storm.ts';
 import type { Stage, ThingKey } from './places/streets.ts';
+import { comeHome, goOut } from './deep/men.ts';
 import { MASTER } from './master/limits.ts';
+import { frontDeed, tendFront } from './outposts/war.ts';
+import type { OutpostDeed } from './outposts/step.ts';
 import type { Will } from './master/types.ts';
 import { copyWar, freshPicket, isOurs, type ConvoyWar, type NodeWar, type War } from './state.ts';
 import { idsOf, nodeOf, placeSize } from './theatre.ts';
@@ -22,7 +25,7 @@ import { man, picketFell, tendPicket } from './war/pickets.ts';
 import { attack, launch } from './war/press.ts';
 import { arrive, march } from './war/road.ts';
 import { gone, ringOf, seatAt, send, spend, total, type Acted, type Around, type Step } from './war/step.ts';
-import { backToThem, callOut, campManFell, kindAt, less, menAt, quarterManFell, sayFell, stormOf, theirs, wholeAt, whyInside, type Why } from './war/theirs.ts';
+import { backToThem, callOut, campManFell, kindAt, less, menAt, mostAt, quarterManFell, sayFell, sendOut, stormOf, theirs, wholeAt, whyInside, type Why } from './war/theirs.ts';
 import { beginLoading, loading, moveIn, roomAt, settle, yardFor } from './war/wagons.ts';
 
 /**
@@ -43,6 +46,7 @@ export function advance(plan: FrontPlan, war: War, a: Around): After {
     const dt = Math.min(a.online === 0 && !idsOf(plan).some((id) => w.nodes[id].contest?.night) ? ASLEEP : SLICE, a.now - w.now), s: Step = { plan, w, now: w.now + dt, dt, a, news };
     w.now = s.now;
     for (const l of plan.lands) tendLand(s, l);
+    tendFront(s);
     for (const c of [...w.convoys]) march(s, c);
     if (w.now >= w.next) { w.next = w.now + 60_000; for (const l of plan.lands) attack(s, l); }
   }
@@ -104,7 +108,10 @@ export type Deed =
   /** Somebody in the place itself, and not in a camp before it, is fighting or has fallen: they ring the bell. */ | { t: 'bell'; node: NodeId }
   /** Trouble behind the lines (incidents/): so many come at a banner of ours out of a place of the wild; so much of what lies there is gone; and which places have such a door at their back. */
   | { t: 'breach'; node: NodeId; men: number; by: string } | { t: 'robbed'; node: NodeId; n: number } | { t: 'behind'; nodes: readonly NodeId[] }
+  /** Behind the lines (deep/): so many set out from there to look for people of ours, and are missing there; so many of them are back, and so many will not be. */
+  | { t: 'sent'; node: NodeId; men: number } | { t: 'back'; node: NodeId; men: number; fell: number }
   /** What the halls give them just now (halls/). */ | { t: 'gifts'; gifts: Gifts }
+  /** At an outpost, or to those on their way there (outposts/). */ | { t: 'front'; d: OutpostDeed }
   /** The game master (master/): men out of the troops there, by road, as many as there are at most; and what they want at the moment. */
   | { t: 'order'; from: NodeId; to: NodeId; men: number; lead?: string; night?: true } | { t: 'will'; will: Will }
   | { t: 'wake'; node: NodeId; to: NodeWar['ready'] } /** A column has come to the main place of a land, or so it seems. */ | { t: 'pitch'; node: NodeId }
@@ -206,8 +213,12 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
     case 'will': if (d.will.aims.length + d.will.raids.length) w.will = d.will; else delete w.will; break;
     case 'robbed': { const n = w.nodes[d.node]; spend(n.goods, Math.min(total(n.goods), d.n)); break; }
     case 'gifts': w.gifts = d.gifts; break;
+    case 'front': frontDeed(s, d.d); break;
     case 'behind': if (d.nodes.length) w.behind = [...d.nodes]; else delete w.behind; break;
     case 'pitch': { const n = w.nodes[d.node]; if (n.phase === 'enemy' && seatAt(s, d.node)) { n.answer = { nextAt: now + 60_000, column: -1 }; cameToCamp(s, d.node, -1); } break; }
+    case 'sent': if (w.nodes[d.node].phase === 'enemy') { sendOut(w, d.node, d.men); goOut(w.nodes[d.node], d.men); } break;
+    // A place that has changed hands meanwhile has nothing to do with them any more.
+    case 'back': { const n = w.nodes[d.node]; if (n.phase !== 'enemy' || !n.hunts) break; w.budget[d.node] = Math.min(Math.max(menAt(w, d.node), mostAt(plan, w, d.node)), menAt(w, d.node) + d.men); comeHome(n, d.men, d.fell); break; }
     case 'bell': { const n = w.nodes[d.node]; if (n.phase !== 'enemy') break; n.alert = Math.max(n.alert, ROUSE.warnAt); stirUp(plan, w, d.node, WAR.alert.man, now); rouse(rousing(s), d.node, n); break; }
     case 'wake': { const n = w.nodes[d.node]; if (n.phase === 'enemy') { n.ready = d.to; n.readyAt = now; n.stirredAt = now; n.column = null; n.alert = d.to ? Math.max(n.alert, ROUSE.warnAt * 2) : 0; } break; }
     case 'phase': setPhase(s, d.node, d.to); break;

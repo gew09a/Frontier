@@ -1,5 +1,6 @@
 import { nodeId, type NodeId } from '../../types.ts';
 import type { SpotRow } from '../book.ts';
+import { HUSHED } from '../../outposts/first.ts';
 
 /** The Far Shore for those who write its quests: its nodes by name, so that their ids stand here and nowhere else. */
 const at = (n: number): NodeId => nodeId('shore', n);
@@ -20,3 +21,5 @@ export const SPOTS: readonly SpotRow[] = [
 ];
 /** Where three of theirs sit and look down at us: west, north and east. Everybody gets there on foot (client/test/front-way.test.ts), and nobody else sits beside them. */
 export const COUNTERS: readonly { readonly x: number; readonly z: number }[] = [{ x: -450, z: -905 }, { x: -400, z: -1140 }, { x: 280, z: -985 }];
+// None of the front's fires sits beside these as long as nobody fights there (outposts/first.ts).
+HUSHED.push(LAMP, ...SPOTS.filter((s) => s.part === HILL), ...COUNTERS);

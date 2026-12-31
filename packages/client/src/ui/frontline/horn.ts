@@ -1,4 +1,5 @@
 import { FRONT_PLAN, cutOffBy, hornAnswers, nodeOf } from '@frontier/shared/frontline';
+import { groundHere } from './post.ts';
 import { div, flagOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -28,7 +29,7 @@ export function createHornHint(ui: Ui): Part {
       low(false);
       // Only where somebody could use them: before a place that is not ours, where one is fought over, or beside a wagon.
       const place = FRONT_PLAN.nodes.some((n) => { const w = f.nodes.get(n.id); return !!w && (!isOurs(w) || !!w.fight) && Math.hypot(n.x - me.x, n.z - me.z) < n.r + NEAR_M; }), road = !place && f.convoys.some((c) => { if (!c.beset && !c.hostile) return false; const p = convoyAt(f, c, now); return Math.hypot(p.x - me.x, p.z - me.z) < ROAD_M; });
-      const who = (place || road) && !cutOffBy(FRONT_PLAN, (id) => f.nodes.get(id), me.x, me.z) ? hornAnswers(FRONT_PLAN, (id) => { const n = f.nodes.get(id); return n && { ...n, ring: nodeOf(FRONT_PLAN, id).ring }; }, me.x, me.z) : null;
+      const who = (place || road) && !(groundHere(me.x, me.z)?.cut ?? cutOffBy(FRONT_PLAN, (id) => f.nodes.get(id), me.x, me.z)) ? hornAnswers(FRONT_PLAN, (id) => { const n = f.nodes.get(id); return n && { ...n, ring: nodeOf(FRONT_PLAN, id).ring }; }, me.x, me.z) : null;
       if (!who) { shown(false); return; }
       head(left > 0 ? `War horn ready in ${clock(left)}` : 'Blow the war horn'); sub(`Calls ${who.men} soldiers from ${nodeName(who.node)}`);
       shown(true);

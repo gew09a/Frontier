@@ -8,6 +8,7 @@ import { aldermarkGround, valeGround } from './logic/route/grounds.ts';
 import { goalFrom, leadBelow } from './logic/route/below.ts';
 import { createGuide, type Guide, type Lead } from './logic/route/guide.ts';
 import { loadPins, MOST_TRACKED, pin, savePins, settlePins, unpin } from './logic/tracked.ts';
+import { WILDER, createAvoid, type Avoid } from './frontline/avoid.ts';
 import { byGate } from './frontline/gates.ts';
 import { nextOnTheShore } from './frontline/next.ts';
 import type { Ui } from './ui.ts';
@@ -129,7 +130,13 @@ export function createTracking(ui: Ui): Tracking {
 
   /** One for every country that has roads. Made when somebody wants to be led there. */
   const guides = new Map<string, Guide>(), straight: Lead = { x: 0, z: 0, away: 0 }; let last = performance.now(), asked = 0, turn = 0;
-  const guide = (): Guide | null => { let g = guides.get(zone ?? ''); if (!g && (zone === 'continent' || zone === 'briarvale')) guides.set(zone, g = createGuide(zone === 'continent' ? aldermarkGround() : valeGround())); return g ?? null; };
+  /** In the second world: which places are theirs, for the arrow to lead round them. */
+  let avoid: Avoid | null = null;
+  const guide = (): Guide | null => {
+    let g = guides.get(zone ?? ''); if (g || (zone !== 'continent' && zone !== 'briarvale')) return g ?? null;
+    const ground = zone === 'continent' ? aldermarkGround(AT_HOME ? 0 : WILDER) : valeGround(); if (!AT_HOME && zone === 'continent') { avoid = createAvoid(ground); avoid.tell(state.front); }
+    guides.set(zone, g = createGuide(ground)); return g;
+  };
 
   const goalsOf = (x: Task): readonly Goal[] => (x.kind === 'tale' ? x.t.goals : [goalOf(x.q)]);
   /** Metres one walks to the nearest place it is about, by road and gate, as soon as that is known; until then as the crow flies. */
@@ -187,7 +194,7 @@ export function createTracking(ui: Ui): Tracking {
   ui.on('local:quests', settle);
   ui.on('local:tales', settle);
   // Who has something for me hangs on how the war goes.
-  ui.on('local:front', (ev) => { if (ev.nodes) settle(); });
+  ui.on('local:front', (ev) => { if (!ev.nodes) return; settle(); if (avoid?.tell(state.front)) guides.get('continent')?.forget(); });
   // Halls and trouble behind the lines hang on the boards as well.
   ui.on('local:halls', () => settle()); ui.on('local:trouble', () => settle());
   ui.on('local:zone', () => { prey.clear(); settle(); });

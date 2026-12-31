@@ -18,15 +18,17 @@ export interface ZoneLook {
   readonly wear: number;
   /** Of people and beasts: how far their darkest places are opened, and in which colour; what comes up from the ground, and how much of it; the edge towards the sun, and how much. */
   readonly shade: readonly [colour: string, much: number]; readonly bounce: readonly [colour: string, much: number]; readonly edge: readonly [colour: string, much: number];
+  /** And on dark ground, in a wood, whoever can be fought has a little of that edge all round him, sun or not. On light ground he is found because he is dark, and is left so. */
+  readonly foe: number;
 }
-const COAST = { shade: ['#ffe9d2', 0.75], bounce: ['#b89468', 0.09], edge: ['#ffdca8', 0.16] } as const;
+const COAST = { shade: ['#ffe9d2', 0.75], bounce: ['#b89468', 0.09], edge: ['#ffdca8', 0.16], foe: 0.34 } as const;
 const ZONES = {
   // The Saltmouth Coast: brown earth, olive meadows, leaves past their best. The second row goes a step further (`&palette=2`).
   coast: { ...COAST, earth: ['#7e6a55', 0.66, 0.54], leaf: ['#626245', 0.48, 0.80], wear: 0.8 },
   coast2: { ...COAST, earth: ['#786350', 0.84, 0.43], leaf: ['#5f5e44', 0.68, 0.69], wear: 1, shade: ['#ffe9d2', 0.9] },
   // To be looked at only (`&light=`): a wood in autumn, red and gold, and a marsh. Their land keeps its own colours.
-  vale: { earth: ['#a0602c', 0.3, 0.7], leaf: ['#6b6a3a', 0, 1], wear: 1, shade: ['#ffc896', 1], bounce: ['#e08a34', 0.16], edge: ['#ffc25a', 0.26] },
-  marsh: { earth: ['#6e6a44', 0.3, 0.66], leaf: ['#6b6a3a', 0, 1], wear: 1, shade: ['#cfe4c0', 1], bounce: ['#7d9150', 0.14], edge: ['#dff0b8', 0.22] },
+  vale: { earth: ['#a0602c', 0.3, 0.7], leaf: ['#6b6a3a', 0, 1], wear: 1, shade: ['#ffc896', 1], bounce: ['#e08a34', 0.16], edge: ['#ffc25a', 0.26], foe: 0.2 },
+  marsh: { earth: ['#6e6a44', 0.3, 0.66], leaf: ['#6b6a3a', 0, 1], wear: 1, shade: ['#cfe4c0', 1], bounce: ['#7d9150', 0.14], edge: ['#dff0b8', 0.22], foe: 0.34 },
 } as const satisfies Readonly<Record<string, ZoneLook>>;
 
 const ask = (k: string): string | null => (typeof location === 'undefined' ? null : new URLSearchParams(location.search).get(k));
@@ -40,13 +42,13 @@ export const USED = ZONED && !PLAIN;
 
 export const zoneUniforms = {
   uEarth: { value: new THREE.Vector4(1, 1, 1, 0) }, uLeafy: { value: new THREE.Vector4(1, 1, 1, 0) }, /** In the place of `uEarth` for what grows on the ground: dry grass is straw and not soil. */ uStraw: { value: new THREE.Vector4(1, 1, 1, 0) }, /** How light pale earth stays, and pale leaves. */ uLight: { value: new THREE.Vector2(1, 1) }, uUsed: { value: 0 },
-  uZoneShade: { value: new THREE.Vector4() }, uZoneBounce: { value: new THREE.Vector4() }, uZoneEdge: { value: new THREE.Vector4() },
+  uZoneShade: { value: new THREE.Vector4() }, uZoneBounce: { value: new THREE.Vector4() }, uZoneEdge: { value: new THREE.Vector4() }, uZoneFoe: { value: 0 },
 };
 const c = new THREE.Color(), grey = (r: number, g: number, b: number): number => 0.30 * r + 0.56 * g + 0.14 * b;
 export function setZone(z: ZoneLook): void {
   for (const [u, [hex, much]] of [[zoneUniforms.uEarth, z.earth], [zoneUniforms.uLeafy, z.leaf]] as const) { c.set(hex); const g = grey(c.r, c.g, c.b); u.value.set(c.r / g, c.g / g, c.b / g, much); }
   c.set('#86713f'); { const g = grey(c.r, c.g, c.b); zoneUniforms.uStraw.value.set(c.r / g, c.g / g, c.b / g, z.earth[1] * 0.85); }
-  zoneUniforms.uLight.value.set(z.earth[2], z.leaf[2]); zoneUniforms.uUsed.value = z.wear;
+  zoneUniforms.uLight.value.set(z.earth[2], z.leaf[2]); zoneUniforms.uUsed.value = z.wear; zoneUniforms.uZoneFoe.value = z.foe;
   for (const [u, [hex, much], even] of [[zoneUniforms.uZoneShade, z.shade, true], [zoneUniforms.uZoneBounce, z.bounce, false], [zoneUniforms.uZoneEdge, z.edge, false]] as const) { c.set(hex); const l = even ? grey(c.r, c.g, c.b) : 1; u.value.set(c.r / l, c.g / l, c.b / l, much); }
 }
 if (chosen) setZone(chosen);
@@ -81,14 +83,30 @@ export const ZONE_LIGHT_GLSL = /* glsl */`
 #if NUM_HEMI_LIGHTS > 0
 {
   vec3 sky_ = hemisphereLights[ 0 ].skyColor; float day_ = clamp( dot( sky_, vec3( 0.30, 0.56, 0.14 ) ) * 0.5, 0.0, 1.0 ), up_ = ( vec4( normal, 0.0 ) * viewMatrix ).y, own_ = dot( outgoingLight, vec3( 0.30, 0.56, 0.14 ) );
-  outgoingLight *= mix( vec3( 1.0 ), uZoneShade.rgb * ( 1.0 + uZoneShade.w * day_ ), ( 1.0 - smoothstep( 0.0, 0.075, own_ ) ) * min( 1.0, 0.25 + day_ ) );
+  // Drawing is for whoever stands close. Further off a wolf in a meadow is a dark spot on light grass, and has to stay one.
+  float foe_ = step( 5.0, vRim.a ) * smoothstep( 7.0, 18.0, length( vViewPosition ) ), dark_ = 1.0 - smoothstep( 0.05, 0.09, dot( uAround.rgb, vec3( 0.30, 0.56, 0.14 ) ) );
+  outgoingLight *= mix( vec3( 1.0 ), uZoneShade.rgb * ( 1.0 + uZoneShade.w * day_ ), ( 1.0 - smoothstep( 0.0, 0.075, own_ ) ) * min( 1.0, 0.25 + day_ ) * ( 1.0 - foe_ * ( 1.0 - dark_ ) ) );
+  // The zone has taken that much light from its ground: he gives as much, and stands off it as he did.
+  outgoingLight *= 1.0 - 0.24 * foe_ * ( 1.0 - dark_ ) * ( 1.0 - smoothstep( 0.10, 0.35, own_ ) );
   outgoingLight += uZoneBounce.rgb * ( uZoneBounce.w * day_ * ( 0.5 - 0.5 * up_ ) ) * ( diffuseColor.rgb + 0.03 );
   #if NUM_DIR_LIGHTS > 0
   float rim_ = 1.0 - max( dot( normal, normalize( vViewPosition ) ), 0.0 );
   outgoingLight += uZoneEdge.rgb * uZoneEdge.w * day_ * shone * smoothstep( 0.55, 1.0, rim_ ) * smoothstep( 0.0, 0.7, dot( normal, directionalLights[ 0 ].direction ) ) * ( diffuseColor.rgb + 0.06 );
   #endif
+  outgoingLight += uZoneEdge.rgb * uZoneFoe * foe_ * dark_ * ( 0.25 + 0.75 * day_ ) * shone * smoothstep( 0.45, 0.95, 1.0 - max( dot( normal, normalize( vViewPosition ) ), 0.0 ) ) * ( diffuseColor.rgb + 0.05 );
 }
 #endif
+`;
+/**
+ * What one is looking for: ore, flax, cotton, the ring on a tree that can be felled. A zone does not touch its colours, and from ten paces on whatever has a colour in it, or is
+ * white, is a little fuller and lighter than the light makes it. Stone round the ore stays as dark as it is.
+ */
+export const SOUGHT_GLSL = /* glsl */`
+{
+  float top_ = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ), full_ = 1.0 - min( diffuseColor.r, min( diffuseColor.g, diffuseColor.b ) ) / max( top_, 0.004 );
+  float seen_ = max( smoothstep( 0.45, 0.75, full_ ), smoothstep( 0.35, 0.60, top_ ) ) * mix( 0.3, 1.0, smoothstep( 8.0, 26.0, length( vViewPosition ) ) ), own_ = dot( outgoingLight, vec3( 0.30, 0.56, 0.14 ) );
+  outgoingLight = max( vec3( 0.0 ), mix( vec3( own_ ), outgoingLight, 1.0 + 0.22 * seen_ ) ) * ( 1.0 + 0.45 * seen_ * ( 1.0 - smoothstep( 0.25, 0.75, own_ ) ) );
+}
 `;
 /** Where grass has died, 0..1, from the ground's own slow pictures: `n`, `wide` as in env/continent/ground.ts, `tuft` five metres large, `near` how trodden it is close by. The ground and the blades on it (cover.ts) ask the same. */
 export const DEAD_GLSL = /* glsl */`

@@ -1,4 +1,5 @@
 import { FRONT_PLAN, bordersOf, groundsFor, landDef, lineHolder, outside, type LandId, type NodeId, type Phases } from '@frontier/shared/frontline';
+import { outposts } from '../../game/outpostGround.ts';
 
 /** Whose ground is whose and where their line runs (shared/src/frontline/line), for the map and the round one. */
 export interface Grid { n: number; lo: number; step: number }
@@ -12,7 +13,7 @@ export function groundsOf(g: Grid): Int16Array {
 export type Side = 0 | 1 | 2;
 export type Run = readonly (readonly [x: number, z: number])[];
 /** The front: every border along which they hold a line against us, over rock and water as well. */
-export function frontRuns(of: Phases): Run[] { const out = outside(FRONT_PLAN, of); return bordersOf(FRONT_PLAN).flatMap((b) => (lineHolder(out, b.a, b.b) ? b.runs : [])); }
+export function frontRuns(of: Phases): Run[] { if (outposts.there()) return [...outposts.lines()]; const out = outside(FRONT_PLAN, of); return bordersOf(FRONT_PLAN).flatMap((b) => (lineHolder(out, b.a, b.b) ? b.runs : [])); }
 /** The square round a land's nodes, for whoever wants to see all of it. */
 export function boxOf(lands: readonly LandId[]): { x: number; z: number; w: number; h: number } {
   const all = lands.flatMap((id) => landDef(FRONT_PLAN, id).nodes), xs = all.flatMap((n) => [n.x - n.r, n.x + n.r]), zs = all.flatMap((n) => [n.z - n.r, n.z + n.r]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);

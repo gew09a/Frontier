@@ -51,6 +51,10 @@ export interface ModelBody {
   readonly paints: { readonly one: { readonly paint: THREE.Material; readonly ink: THREE.Material }; readonly ranks: { readonly paint: THREE.Material; readonly ink: THREE.Material }; ghost(): THREE.Material };
   /** Just before it is drawn: what is still missing on the card. */
   deliver(gl: THREE.WebGLRenderer): void;
+  /** Is everything of it on this card? Until then there is nothing to be seen of what is missing. */
+  shows(gl: THREE.WebGLRenderer): boolean;
+  /** It is I who wears this: a window in which I stand is to show me at once. */
+  mine(): void;
   /** Somebody has it on: it stays. The answer gives it back. */
   hold(): () => void;
   animate(inst: SkeletonInstance, scale: number, seed: number): Animator;

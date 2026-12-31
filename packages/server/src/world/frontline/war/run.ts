@@ -7,6 +7,8 @@ import { setSafe } from '../../../sim/safe.ts';
 import { rouse, type SpawnSlot, type Zone } from '../../../sim/zone.ts';
 import type { FrontContext, FrontPart } from '../settle.ts';
 import type { FrontChange } from '../types.ts';
+import { aboutPosts } from '../outposts/fight.ts';
+import { errandFell, soldierLost } from '../outposts/part.ts';
 import { tendBanner } from './banner.ts';
 import { fightIn, tendBells } from './bell.ts';
 import { tendBarracks } from './barracks.ts';
@@ -70,7 +72,7 @@ export function runWarOfTheShore(zone: Zone): void {
   const dt = Math.max(0, zone.now - f.lastAt);
   f.lastAt = zone.now;
   rollOn(f, dt); tendSquads(f); goOnWorking(f);
-  runSoldiers(f, (s) => { if (s.picket !== undefined || s.job !== undefined) return; if (s.convoy !== null) act(f, { t: 'guard', convoy: s.convoy }); else if (s.node !== null && f.war.nodes[s.node].contest?.why === 'keeping') act(f, { t: 'soldier', node: s.node }); });
+  runSoldiers(f, (s) => { if (s.picket !== undefined || s.job !== undefined || s.outpost !== undefined || s.band !== undefined) return; if (s.convoy !== null) act(f, { t: 'guard', convoy: s.convoy }); else if (s.node !== null && f.war.nodes[s.node].contest?.why === 'keeping') act(f, { t: 'soldier', node: s.node }); }, (s, id) => soldierLost(f, s, id));
   if (zone.now >= f.stepAt) {
     const ms = f.stepAt === 0 ? STEP_MS : Math.min(5000, zone.now - f.stepAt + STEP_MS);
     f.stepAt = zone.now + STEP_MS;
@@ -108,7 +110,7 @@ function step(f: FrontWar, ms: number): void {
   for (const id of idsOf(plan)) { const a = tendBanner(f, id); if (a) acted[id] = a; }
   for (const id of atTheBanner(f)) act(f, { t: 'there', convoy: id });
   for (const q of f.sites.values()) if (fightIn(f, q)) act(f, { t: 'bell', node: q.id });
-  const { wagons, held } = fightsOnTheRoad(f), r = advance(plan, f.war, { now: f.war.now + ms, online, near, acted, wagons, held, round: aboutPickets(f), pickets: picketFights(f) });
+  const { wagons, held } = fightsOnTheRoad(f), posts = aboutPosts(f), r = advance(plan, f.war, { now: f.war.now + ms, online, near, acted, wagons, held, round: aboutPickets(f), pickets: picketFights(f), ...(posts ? { posts } : {}) });
   take(f, r.war, r.news);
   for (const s of f.sites.values()) if (s.layout || f.gates.has(s.id)) tendWard(f, s);
   // Whoever is out for something stays awake: after a chase he would lie down where he stands, and a wagon he has stopped would stand there for good.
@@ -139,6 +141,7 @@ export function foeFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earn
     else if (errand.t === 'push') { lendHand(f, errand.node, earners); act(f, { t: 'push', node: errand.node }); }
     else if (errand.t === 'flee') { lendHand(f, errand.node, earners); if (errand.stage !== null) act(f, { t: 'street', node: errand.node, stage: errand.stage, runs: true }); }
     else if (errand.t === 'gate') lendHand(f, errand.node, earners);
+    else if (errand.t === 'outpost' || errand.t === 'band') errandFell(f, errand, e, earners);
     else if (errand.t === 'loot') caught(f, errand, earners);
     else if (errand.t === 'raid') { lendHand(f, `convoy:${errand.convoy}`, earners); act(f, { t: 'raider', convoy: errand.convoy }); }
     else { lendHand(f, `convoy:${errand.convoy}`, earners); act(f, { t: 'marcher', convoy: errand.convoy }); }

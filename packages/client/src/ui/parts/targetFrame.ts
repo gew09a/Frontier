@@ -1,5 +1,5 @@
 import { AT_HOME, CLASSES, MELEE_RANGE, type ClassId } from '@frontier/shared';
-import { gapWords, powerOf, standsTo } from '@frontier/shared/frontline';
+import { BLOWS, deepOn, gapWords, powerOf, standsTo } from '@frontier/shared/frontline';
 import type { ClientEntity } from '../../contracts.ts';
 import { animate, div, flagOf, numberOf, oneOf, shownOf, textOf } from '../dom.ts';
 import { foeIcon, iconClass } from '../icons/index.ts';
@@ -36,6 +36,7 @@ export function createTargetFrame(ui: Ui, interrupt: InterruptWatch, framed: () 
     const his = powerOf(t.level), mine = powerOf(me.level), gap = t.hostile ? gapWords(his, mine) : '';
     tipTitle(into, `Power ${his}`); if (t.hostile) tipText(into, `${standsTo(his, mine).word}. You have ${mine}.`);
     if (gap) tipText(into, `${gap}. Better gear brings you closer.`, 'is-dim');
+    if (t.hostile && deepOn() && rankOf(t) === 'normal' && t.level - me.level >= BLOWS.from) tipText(into, 'It winds up for heavy attacks against you. Step out of them: when it misses it is off balance for a moment, stunned, and takes 30% more damage.', 'is-dim');
     return true;
   });
 

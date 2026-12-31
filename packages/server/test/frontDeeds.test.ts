@@ -5,6 +5,8 @@ import type { FrontWar } from '../src/world/frontline/war/state.ts';
 
 /** What people do in the war besides fighting: the horn, hands lent, gear and goods brought, wrecks, the ward in a gate. On the real Far Shore. */
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
+/* The great ones walk their ways by the wall clock (world/frontline/wild/great.ts): in some minutes of the day one of them comes along the road of these, and nobody here is there to fight it. */
+vi.mock('../src/world/frontline/wild/great.ts', async (real) => ({ ...await real<typeof import('../src/world/frontline/wild/great.ts')>(), runGreat: () => {} }));
 const load = async () => ({
   s: await import('@frontier/shared'), f: await import('@frontier/shared/frontline'), land: await import('../src/world/land.ts'), world: await import('../src/sim/world.ts'), tele: await import('../src/sim/teleport.ts'), death: await import('../src/sim/combat/death.ts'), ent: await import('../src/sim/entities.ts'), z: await import('../src/sim/zone.ts'), threat: await import('../src/sim/combat/threat.ts'),
   inter: await import('../src/world/interact.ts'), st: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), hands: await import('../src/world/frontline/war/hands.ts'), purse: await import('../src/world/purse.ts'), gen: await import('@frontier/shared'), chorus: await import('../src/world/frontline/gear/chorus.ts'),
@@ -40,10 +42,16 @@ describe('the war horn', () => {
     const way = g.f.plan.ways.find((w) => w.a === 'shore.0' && w.b === 'shore.1')!, at = way.points[Math.floor(way.points.length * 0.6)]!; g.to(at[0], at[1]);
     expect(g.until(() => g.mine().length === 4 && g.mine().every((e) => Math.hypot(e.move.x - g.p.move.x, e.move.z - g.p.move.z) < 9), 120_000), g.mine().map((e) => Math.round(Math.hypot(e.move.x - g.p.move.x, e.move.z - g.p.move.z))).join(' ')).toBe(true);
     g.told(); g.horn(); expect(g.told()).toEqual(['Your soldiers are returning home.']);
-    expect(g.until(() => g.mine().length === 0, 240_000)).toBe(true); g.step(1000);
+    expect(g.until(() => g.mine().length === 0, 240_000), `still out: ${g.mine().map((e) => `${Math.round(e.move.x)},${Math.round(e.move.z)} ${e.state}`).join('; ')}`).toBe(true); g.step(1000);
     expect(g.node('shore.1').garrison).toBeGreaterThan(9); expect(g.f.squads.size).toBe(0);
     g.told(); g.horn(); expect(g.told()[0]).toMatch(/^The war horn is on cooldown/);
   }, 120_000);
+  it('leave a fight when they are sent home, however long he stays in it', () => {
+    const g = game(), d = g.d('shore.1'); g.ours('shore.1'); g.to(d.yard.x, d.yard.z); g.step(3000); g.horn(); g.step(4000);
+    const e = g.foe('front:great_slow_thunder', g.p.move.x + 4, g.p.move.z); m.threat.addThreatTo(g.zone, e, g.p.id, 5);
+    expect(g.until(() => g.mine().some((s) => s.state === 'combat'), 8000)).toBe(true);
+    g.horn(); expect(g.until(() => g.mine().length === 0, 60_000)).toBe(true); expect(e.state).toBe('combat');
+  }, 60_000);
   it('is answered by nobody where nobody can be spared, or nobody is near enough', () => {
     const g = game(), d = g.d('shore.1'); g.ours('shore.1', { garrison: 2, plots: {} }); g.f.war.nodes['shore.0' as NodeId].garrison = 5; g.to(d.x, d.z); g.told(); g.horn();
     expect(g.mine()).toEqual([]); expect(g.told()).toContain('There are no soldiers available nearby.');

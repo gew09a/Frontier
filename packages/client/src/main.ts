@@ -18,6 +18,7 @@ import { createEntryScene, type Cast, type EntryScene } from './game/entryScene.
 import { createGame, type Game } from './game/Game.ts';
 import { createGraphicsChoice, offerPotato } from './game/graphicsChoice.ts';
 import { anew, reload, wayBack, WORLD_NAME } from './game/looks.ts';
+import { sameFront } from './game/worlds.ts';
 import { createRenewal, scriptOf } from './game/renewal.ts';
 import { PLAIN } from './render/graphics.ts';
 import { MODELS } from './render/materials/kitPage.ts';
@@ -197,7 +198,8 @@ async function start(): Promise<void> {
   let renewing = false;
   const ask = async (): Promise<boolean> => {
     try {
-      const { ephemeral, startZone, frames } = await api.config();
+      const { ephemeral, startZone, frames, front: moving } = await api.config();
+      if (!sameFront(moving === true)) return new Promise(() => {});
       if (frames) tellFrames();
       front = createFront(ephemeral, startZone);
       // While the player finds their password, the world gets built.

@@ -19,7 +19,7 @@ import type { FriendClientMsg, FriendServerMsg } from './protocol/friends.ts';
 import type { PartyClientMsg, PartyDevCommand, PartyServerMsg } from './protocol/party.ts';
 import type { CivicClientMsg, CivicDevCommand, CivicServerMsg } from './protocol/cities.ts';
 import type { WarDevCommand, WarServerMsg } from './protocol/war.ts';
-import type { AwayServerMsg, FrontClientMsg, FrontDevCommand, FrontServerMsg, CouncilServerMsg, HallServerMsg, TroubleServerMsg } from './protocol/front.ts';
+import type { AwayServerMsg, DeepServerMsg, FrontClientMsg, FrontDevCommand, FrontServerMsg, CouncilServerMsg, HallServerMsg, TroubleServerMsg } from './protocol/front.ts';
 import type { OwnerDevCommand, OwnerServerMsg } from './protocol/dev.ts';
 import type { WorldClientMsg, WorldDevCommand, WorldServerMsg } from './protocol/worldserver.ts';
 import type { FindClientMsg, FindDevCommand, FindEvent, FindServerMsg } from './protocol/finds.ts';
@@ -418,7 +418,7 @@ export type ServerMsg =
   | BarterServerMsg
   | WarServerMsg
   | FrontServerMsg
-  | TroubleServerMsg | CouncilServerMsg | HallServerMsg | AwayServerMsg
+  | TroubleServerMsg | CouncilServerMsg | HallServerMsg | AwayServerMsg | DeepServerMsg
   | { t: 'chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' | 'party' }
   | { t: 'notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' | /** Somebody or something says it whom one does not see. */ 'heard' }
   | { t: 'error'; code: string; message: string }

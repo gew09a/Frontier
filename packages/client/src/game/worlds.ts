@@ -1,4 +1,4 @@
-import { AT_HOME, WORLD, WORLDS, isWorldId, type WorldId } from '@frontier/shared';
+import { AT_HOME, FRONT_ON, WORLD, WORLDS, isWorldId, type WorldId } from '@frontier/shared';
 import { div, h } from '../ui/dom.ts';
 import { reload } from './looks.ts';
 
@@ -23,6 +23,13 @@ export function goTo(id: WorldId): void {
   try { if (sessionStorage.getItem(KEY) !== id) url.searchParams.set('world', id); } catch { url.searchParams.set('world', id); }
   history.replaceState(null, '', url);
   reload();
+}
+
+/** The server of this world says which front is fought here (shared frontline/outposts/switch.ts). A page laid out for the other one is loaded anew, once: true, it is on its way. Goes with that switch. */
+export function sameFront(front: boolean): boolean {
+  if (AT_HOME || front === FRONT_ON) return true;
+  try { const key = 'frontier.front'; if (sessionStorage.getItem(key) === (front ? '1' : '0')) return true; sessionStorage.setItem(key, front ? '1' : '0'); } catch { return true; }
+  const url = new URL(location.href); url.searchParams.delete('front'); history.replaceState(null, '', url); reload(); return false;
 }
 
 /** Whether there is a second world behind this server. Asked of the first one, also from a page of the second, and asked again until it answers: a page may be there before its server is. */

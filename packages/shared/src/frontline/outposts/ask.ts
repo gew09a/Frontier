@@ -1,0 +1,25 @@
+import { hypot } from '../../exact.ts';
+import { homeOf } from '../theatre.ts';
+import type { FrontPlan, NodeId } from '../types.ts';
+import { layOf, type Lay } from './front.ts';
+import { netOf, siteAt, siteNo } from './net.ts';
+import type { OutpostsWar, Places } from './state.ts';
+import type { OutpostId, Side } from './types.ts';
+
+/** What anybody else may ask of the front: whose ground a spot is, whether one is cut off there, and where the next outpost is. Whoever only asks needs nothing else of this folder. */
+export interface Front { readonly plan: FrontPlan; readonly o: OutpostsWar; readonly p: Places }
+const known = new WeakMap<OutpostsWar, Lay>();
+/** A state is replaced and never written into once it has been handed out, so this is reckoned once for each. */
+export function layNow(f: Front): Lay { let l = known.get(f.o); if (!l) { const net = netOf(f.plan); known.set(f.o, l = layOf(net, f.o, f.p, siteNo(net, homeOf(f.plan).id))); } return l; }
+/** `held`: taken, and not joined to anybody's ground yet. */
+export function groundAt(f: Front, x: number, z: number): Side | 'held' | 'nobody' { const i = siteAt(f.plan, x, z); if (i < 0) return 'nobody'; const net = netOf(f.plan), post = net.sites[i]!.post; return layNow(f).side[i] ?? (post && f.o.posts[post.id]?.held ? 'held' : 'nobody'); }
+/** Behind their line: further in than the first row of theirs, or on ground of ours, or held by us, to which no way leads from the portal but through theirs. */
+export function cutOffAt(f: Front, x: number, z: number): boolean { const i = siteAt(f.plan, x, z); return i >= 0 && layNow(f).deep[i]! > 1; }
+/** The nearest outpost or place of a side, as the crow flies; `manned`: only where somebody is. */
+export function nextSite(f: Front, x: number, z: number, side: Side, manned = false): { id: OutpostId | NodeId; x: number; z: number; far: number; men: number } | null {
+  const net = netOf(f.plan), l = layNow(f); let best: ReturnType<typeof nextSite> = null;
+  net.sites.forEach((s, i) => { if (l.side[i] !== side) return; const far = hypot(s.x - x, s.z - z); if (best && far >= best.far) return; const men = s.post ? f.o.posts[s.post.id]!.men : f.p.men(s.id as NodeId); if (manned && men < 0.5) return; best = { id: s.id, x: s.x, z: s.z, far, men }; });
+  return best;
+}
+/** How many live at a place, and how many of them it could send away. */
+export const menOf = (f: Front, place: NodeId): { all: number; spare: number } => ({ all: f.p.men(place), spare: Math.max(0, Math.floor(f.p.spare(place))) });

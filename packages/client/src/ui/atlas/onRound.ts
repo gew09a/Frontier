@@ -1,6 +1,7 @@
 import { FRONT_PLAN, groundOf } from '@frontier/shared/frontline';
 import type { FrontView } from '../../contracts.ts';
 import { isOurs } from '../frontline/words.ts';
+import { groundHere } from '../frontline/post.ts';
 import { housesOf } from './houses.ts';
 
 /** What the small round map has of the second world besides its ground: the houses of the places near by, and on whose ground one stands. */
@@ -13,4 +14,4 @@ export function frontHouses(front: () => FrontView | null): { key(at: At, size: 
   };
 }
 /** Of a place that is fought over: whoever has it so far. Nobody's: '' . */
-export function holderAt(f: FrontView | null, x: number, z: number): 'ours' | 'theirs' | '' { const id = f && groundOf(FRONT_PLAN, x, z), n = id ? f.nodes.get(id) : undefined; return !n ? '' : isOurs(n) || n.phase === 'staging' ? 'ours' : 'theirs'; }
+export function holderAt(f: FrontView | null, x: number, z: number): 'ours' | 'theirs' | '' { const here = groundHere(x, z); if (here) return here.side === 'held' || here.side === 'nobody' ? '' : here.side; const id = f && groundOf(FRONT_PLAN, x, z), n = id ? f.nodes.get(id) : undefined; return !n ? '' : isOurs(n) || n.phase === 'staging' ? 'ours' : 'theirs'; }

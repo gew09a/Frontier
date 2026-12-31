@@ -1,7 +1,8 @@
 import { enemyStats } from '@frontier/shared';
-import { PLACE_SIZE, SLIGHTLY, WAR, kindAt, lordScale, nodeOf, type NodeId } from '@frontier/shared/frontline';
+import { PLACE_SIZE, SLIGHTLY, WAR, kindAt, lordScale, nodeOf, type NodeId, type OutpostId } from '@frontier/shared/frontline';
 import { isActive } from '../../../sim/activity.ts';
 import type { EnemyEntity } from '../../../sim/entities.ts';
+import { outpostSpawn } from '../outposts/state.ts';
 import { frontSpawn } from './people.ts';
 import type { FrontWar } from './state.ts';
 
@@ -10,13 +11,18 @@ import type { FrontWar } from './state.ts';
  * fight: never below four fifths of what it is made for, never above one and a quarter. Two people do not get a village for two, and eight good ones get one.
  */
 const FIGHT_M = 75;
+/** For how many each is made, by what stands there: a fire is there for one alone, earthworks want three. */
+const AT_POST: readonly number[] = [1, 1, 2, 3, 5];
 const by = (list: readonly number[], people: number): number => { const { by: at } = WAR.men, i = at.findIndex((n) => people <= n); return list[i < 0 ? list.length - 1 : i]!; };
 export const slightly = (here: number, made: number): number => Math.max(SLIGHTLY[0], Math.min(SLIGHTLY[1], here / made));
 /** For whom the fight there is made in which he stands; null: he is none of ours to measure. */
 function madeFor(f: FrontWar, e: EnemyEntity): { people: number; what: 'man' | 'officer' | 'captain' } | null {
   const s = frontSpawn(e.slot?.spawn), r = f.foes.get(e.id), size = (id: NodeId): number => PLACE_SIZE[kindAt(f.plan, id)].people;
   if (s) return s.picket !== undefined ? { people: PLACE_SIZE.picket.people, what: 'man' } : f.war.nodes[s.front].phase !== 'enemy' ? null : { people: s.key.startsWith('guard.') || s.captain || s.officer ? size(s.front) : size(s.front), what: s.captain ? 'captain' : s.officer || s.key.startsWith('guard.') ? 'officer' : 'man' };
+  const q = outpostSpawn(e.slot?.spawn), at = (id: OutpostId): number => AT_POST[Math.min(4, Math.floor(f.war.front?.posts[id]?.built ?? 1))]!; if (q) return { people: at(q.outpost), what: 'man' };
   if (!r) return null;
+  if (r.t === 'outpost') return { people: Math.max(1, Math.min(5, Math.round((f.war.front?.posts[r.id]?.fight?.came ?? 4) / 2.4))), what: 'man' };
+  if (r.t === 'band') { const b = f.war.front?.bands.find((o) => o.id === r.band); return { people: b ? Math.max(1, Math.min(5, Math.round(b.came / 2.4))) : 2, what: 'man' }; }
   if (r.t === 'picket') return { people: PLACE_SIZE.picket.people, what: 'man' };
   if (r.t === 'raid') return { people: 3, what: 'man' };
   if (r.t === 'march') { const c = f.war.convoys.find((o) => o.id === r.convoy); return { people: c && c.count >= WAR.press.ten * 0.8 ? 10 : 5, what: 'man' }; }

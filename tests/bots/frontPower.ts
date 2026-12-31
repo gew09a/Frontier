@@ -1,7 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { CLASS_IDS, ENEMIES, TREES, enemyStats, fillTree, fullSet, hashString, mulberry32, taughtBy, treeOf, type ClassId, type EnemyId, type TreeId } from '@frontier/shared';
 import { pointsAt, school } from './school.ts';
-import { crudeKit, lordScale, powerOf, strengthFor } from '@frontier/shared/frontline';
+import { crudeKit, lordScale, powerOf, setDeep, strengthFor } from '@frontier/shared/frontline';
 import { recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { refreshBuild } from '../../packages/server/src/world/talents.ts';
@@ -16,8 +16,10 @@ import { CARELESS, GOOD, INTERRUPT, answers, dodge, gap, mine, open, ready, type
  * What somebody in gear of this power can do alone in the second world, and what he cannot: the table of DESIGN-3, section 2.
  *   WORLD=frontline npx tsx tests/bots/frontPower.ts [seeds 24] [only: crude, own, all]
  *   SKILL=new somebody on his first evenings, SKILL=good somebody who can play, left out: people as they are; RANK=n with what somebody has learned who has got that far (school.ts; left out: what he has by the time he wears that, frontline/gear/reckon.ts)
+ *   DEEP=1 with "behind the lines" on (shared frontline/deep)
  *   TRY=1.3,1.2 theirs so much tougher and so much fiercer (OF=front:breaker only he)
  */
+if (process.env.DEEP === '1') setDeep(true);
 const SOLO: Readonly<Record<ClassId, TreeId>> = { warrior: 'red_harvest', mage: 'cinderwright', ranger: 'deadeye' };
 export interface Who { power: number; rank: number }
 export function dress(s: SimPlayer, w: Who, seed: number, tree: TreeId = SOLO[s.p.classId]): void {

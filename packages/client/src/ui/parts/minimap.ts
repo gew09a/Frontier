@@ -10,6 +10,7 @@ import { spotOfPerson, strangers } from '../map/crowd.ts';
 import { createLiveSheet, type LiveSheet } from '../map/land/sheet.ts';
 import { mapPaper } from '../map/paper.ts';
 import { frontNear, runsNow } from '../frontline/behind.ts';
+import { dotsNear } from '../frontline/post.ts';
 import { frontHouses, holderAt } from '../atlas/onRound.ts';
 import { HALL_K, hallSheet } from '../map/hallPaper.ts';
 import { hallPages, pageWith } from '../map/widePaper.ts';
@@ -31,6 +32,8 @@ const FOE_M = 42;
 /** The land follows my feet on every fourth frame or so; what moves on it, less often still. */
 const LAND_MS = 60, DOTS_MS = 200;
 const DOTS = 40, PINS = 24;
+/** Whoever is out for us shows on it from so far away. */
+const HUNT_M = 320;
 /** Metres of the way there that are dotted on it, from my feet on. */
 const TRAIL_M = 130;
 
@@ -123,11 +126,17 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
       const at = s.to(e.x, e.z), pin = pins[p++]!;
       pin.look(look); pin.at(at.x * K, at.y * K); pin.shown(true);
     }
+    // Whoever runs for help, and whoever is out for us: at the rim, where he is too far away for this map.
+    const out = (x: number, z: number, look: string): void => { if (p >= PINS) return; const at = atRim(x, z), pin = pins[p++]!; pin.look(`mini__pin ${look}`); pin.at(at.x, at.y); pin.shown(true); };
+    for (const r of state.deep.runs) { const e = state.entities.get(r.id); if (e && e.state !== 'dead') out(e.x, e.z, `is-runner ${iconClass('mk', 'runner')}`); }
+    for (const q of state.deep.hunts) if (!q.home && Math.hypot(q.x - me.x, q.z - me.z) < HUNT_M) out(q.x, q.z, `is-hunt ${iconClass('mk', 'march')}`);
     // What there is to take: small, and only where it has grown.
     for (const n of nodesNear(state.zone ?? '', me.x, me.z, HALF / K + 4).filter((q) => !q.tree)) {
       if (d >= DOTS - 6 || !craftStore.grown(n.id)) continue;
       const at = s.to(n.x, n.z), dot = dots[d++]!; dot.look(`mini__dot is-stuff is-${n.material.family}`); dot.at(at.x * K, at.y * K); dot.shown(true);
     }
+    // The front near me: camps in the colour of whoever has them, and who is on the road between them.
+    if (zone === 'continent') for (const q of dotsNear(me.x, me.z, HALF / K + 6, performance.now())) { if (d >= DOTS) break; const at = s.to(q.x, q.z), dot = dots[d++]!; dot.look(`mini__dot is-post is-${q.look}`); dot.at(at.x * K, at.y * K); dot.shown(true); }
     // My party: the same mark as on the big map. Whoever is further away than this map reaches is a dot at its rim that points to him, and whoever is behind a door of this land stands at the door.
     let n = 0;
     const put = (k: ReturnType<typeof mark>, m: { classId: string; dead: boolean }, spot: { x: number; z: number; exact: boolean }, cls: string): void => {

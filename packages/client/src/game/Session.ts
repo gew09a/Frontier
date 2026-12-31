@@ -19,11 +19,12 @@ import { createDungeonCollision, type DungeonCollision } from './party/dungeonCo
 import { applyVitals, partyView, pinged } from './party/partyState.ts';
 import type { GameEntity, GameState } from './State.ts';
 import { holdGround } from './holdGround.ts';
-import { tellLines, tellOfHalls, tellOfTrouble } from '@frontier/shared/frontline';
+import { setDeep, tellLines, tellOfHalls, tellOfTrouble } from '@frontier/shared/frontline';
 import { frontGround } from './frontGround.ts';
 import { hallGround } from './hallGround.ts';
 import { warYards } from './warYards.ts';
 import { lineGround } from './lineGround.ts';
+import { outposts } from './outpostGround.ts';
 import { troubleGround } from './troubleGround.ts';
 import { craftStore } from './craftStore.ts';
 import { findStore } from './findStore.ts';
@@ -294,9 +295,11 @@ export function createSession(d: SessionDeps): Session {
       case 'places': state.seen = new Set(m.seen); bus.emit({ e: 'local:places' }); break;
       case 'towns': { const changes = state.setTowns(m); townGround.set(state.towns.all.values()); holdGround.set(state.war.holds.values(), state.towns.all.values()); bus.emit({ e: 'local:towns', changes }); break; }
       case 'war': { const changes = state.setWar(m, performance.now()); holdGround.set(state.war.holds.values(), state.towns.all.values()); bus.emit({ e: 'local:war', changes }); break; }
-      case 'front': case 'convoys': case 'share': state.setFront(m, performance.now()); if (m.t === 'front') { frontGround.set(m.nodes); warYards.set(m.nodes, m.pickets); lineGround.places((id) => state.front?.nodes.get(id)); } bus.emit({ e: 'local:front', nodes: m.t === 'front' }); break;
+      case 'front': case 'convoys': case 'share': state.setFront(m, performance.now()); if (m.t === 'front') { frontGround.set(m.nodes); warYards.set(m.nodes, m.pickets); lineGround.places((id) => state.front?.nodes.get(id)); outposts.places((id) => state.front?.nodes.get(id)); } bus.emit({ e: 'local:front', nodes: m.t === 'front' }); break;
       case 'council': state.council = { list: m.list, at: performance.now() }; break;
+      case 'outposts': outposts.take(m, performance.now()); bus.emit({ e: 'local:front', nodes: true }); break;
       case 'line': lineGround.set(m.list); tellLines(m.list); bus.emit({ e: 'local:front', nodes: true }); break;
+      case 'deep': setDeep(m.on); state.deep = { on: m.on, runs: m.runs, hunts: m.hunts }; bus.emit({ e: 'local:deep' }); break;
       case 'trouble': tellOfTrouble(m.list); state.trouble = m.list; troubleGround.set(m.list); bus.emit({ e: 'local:trouble' }); break;
       case 'own_camp': state.ownCamp = m.camp; bus.emit({ e: 'local:trouble' }); break;
       case 'great': state.great = m.list; bus.emit({ e: 'local:trouble' }); break;

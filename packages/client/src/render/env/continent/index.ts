@@ -4,7 +4,7 @@ import { createCaves } from '../caves/index.ts';
 import { cellGround, theLand, type Land, type ScatterProp, type WaterAt, type ZoneDef } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
-import { toonStructureMaterial, viewFocus, worldUniforms } from '../../materials/index.ts';
+import { toonSoughtMaterial, toonStructureMaterial, viewFocus, worldUniforms } from '../../materials/index.ts';
 import { CARD_LAYER } from '../../materials/surfaces.ts';
 import { columns } from '../frontier/columns.ts';
 import { createPuffs } from '../frontier/puffs.ts';
@@ -13,6 +13,9 @@ import { createBridges } from './bridges.ts';
 import { createBuiltView } from './built.ts';
 import { createHomes } from './homes.ts';
 import { createCells } from './cells.ts';
+import { createCrags } from './crags.ts';
+import { AT_HOME } from '@frontier/shared';
+import { crags as allCrags } from '@frontier/shared/frontline';
 import { createCloudSea } from './cloudsea.ts';
 import { expected, FINESSE, type Finesse, type FinesseLevel } from './detail.ts';
 import { structureFeed } from './feed.ts';
@@ -117,6 +120,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   const caves = createCaves(land.height), air = createAtmosphere(() => homes.inside || caves.inside), foundry = source.foundry ?? createFoundry(null), models = createModels(foundry), portraits = createPortraits(CARD_LAYER - 0.5, foundry), homes = createHomes(models, () => { last.set(1e9, 0, 0); }), built = createBuiltView(models, high, homes), puffs = createPuffs();
   air.shadows(level > 1); landUniforms.uReach.value = fine.reach; woodUniforms.uWoodEnd.value.set(fine.cards, fine.groves); woodUniforms.uWoodFrom.value = fine.trees[1]; models.finesse(fine);
   const trees = (cx: number, cz: number): readonly ScatterProp[] => { const all = source.trees(cx, cz); return all.some((p) => !built.free(p.x, p.z, p.r)) ? all.filter((p) => built.free(p.x, p.z, p.r)) : all; };
+  const crags = AT_HOME ? null : createCrags(models, allCrags);
   const cells = createCells(models, land, labour, trees, wanted, built.free, (p) => woods.since(p)), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain, trees), cover = createGroundCover(patch, foundry), feet = PAINTED && !PLAIN ? createFeetNear(trees, land.roads) : null, wear = PAINTED && !PLAIN ? createWearNear(labour) : null, weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), far = createFarLight(), dropRealm = land === theLand() ? showRealm() : null, dropFinds = land === theLand() ? showFinds() : null, signs = createFindSigns(high), streets = land === theLand() ? createStreets() : null, surveyor = land === theLand() ? createSurveyor(labour) : null, skyline = createSkyline(high), giants = land === theLand() ? createGiants((x, z) => land.height(x, z)) : null;
   const steam = [...lava.vents, ...rivers.mists], sunk = createSunk(), over = [air.sky, clouds.object, weather.object, skyline.object, puffs.mesh];
   // All that is up there, to be left out by whoever is in a cave and sees no mouth. The light is not part of it.
@@ -133,7 +137,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   // One of everything that may only turn up later, never drawn: whoever gets the shaders ready finds it here, and nobody waits for a shader at the first river.
   const samples = new THREE.Group(), speck = new THREE.BufferGeometry();
   speck.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); samples.visible = false; samples.name = 'samples';
-  for (const m of [terrain.water, toonStructureMaterial(), ...(giants ? giantMaterials() : [])]) samples.add(new THREE.Mesh(speck, m));
+  for (const m of new Set([terrain.water, toonStructureMaterial(), toonSoughtMaterial(), ...(giants ? giantMaterials() : [])])) samples.add(new THREE.Mesh(speck, m));
   object.add(samples, caves.samples);
   // Portraits need the renderer; the sky is drawn in every picture.
   // Cards have come: trees that waited for them may go over into them.
@@ -151,7 +155,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   let smoke = -1, burning = 0, rested = 0, pool: WaterAt | null = null, coming: Steps<void> | null = null, arrived = 1;
   /** Models and cards go by the same eye, in every picture: a tree is the one in so far as it is not the other. */
   const from = (dt: number): void => { lookFrom(eye, dt); woodUniforms.uWoodEye.value.copy(eye); };
-  const choose = (): void => { last.copy(eye); caves.look(eye.x, eye.z); pool = land.water(eye.x, eye.z); built.look(eye, Math.max(fine.large, FINESSE[level]!.large)); rivers.look(eye); falls.look(eye); lava.look(eye); bridges.look(eye); streets?.look(eye); giants?.look(eye); surveyor?.look(eye); cells.look(eye); probe.after?.('arrivals'); woods.look(eye, Math.max(fine.cards, FINESSE[level]!.cards), Math.max(fine.groves, FINESSE[level]!.groves)); probe.after?.('cards'); models.refresh(); signs.look(eye); probe.after?.('things'); puffs.assign(built.bright, eye.x, eye.z, columns.list.length ? [...steam, ...columns.list] : steam); burning = columns.version; if (smoke !== built.version) { ways.setLamps(lamps.light(built.bright, eye)); feet?.stale(); wear?.stale(); } smoke = built.version; };
+  const choose = (): void => { last.copy(eye); caves.look(eye.x, eye.z); pool = land.water(eye.x, eye.z); crags?.look(eye); built.look(eye, Math.max(fine.large, FINESSE[level]!.large)); rivers.look(eye); falls.look(eye); lava.look(eye); bridges.look(eye); streets?.look(eye); giants?.look(eye); surveyor?.look(eye); cells.look(eye); probe.after?.('arrivals'); woods.look(eye, Math.max(fine.cards, FINESSE[level]!.cards), Math.max(fine.groves, FINESSE[level]!.groves)); probe.after?.('cards'); models.refresh(); signs.look(eye); probe.after?.('things'); puffs.assign(built.bright, eye.x, eye.z, columns.list.length ? [...steam, ...columns.list] : steam); burning = columns.version; if (smoke !== built.version) { ways.setLamps(lamps.light(built.bright, eye)); feet?.stale(); wear?.stale(); } smoke = built.version; };
   /**
    * What cannot be handed on is done here, what is seen first comes first; the rest is ordered. `waiting`:
    * somebody looks at a loading screen, so this side lends a hand with the orders too. True while there is more to do.
@@ -242,7 +246,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       object.removeFromParent();
       if (!source.labour) labour.dispose();
       coming = null; self.setDetail!(2); finely(GLIDE_S);
-      dropRealm?.(); dropFinds?.(); smalls.dispose(); signs.dispose(); speck.dispose(); cover.dispose(); patch.dispose(); feet?.dispose(); wear?.dispose(); weather.dispose(); clouds.dispose(); lamps.dispose(); far.dispose(); giants?.dispose(); skyline.dispose(); rivers.dispose(); falls.dispose(); lava.dispose(); bridges.dispose(); homes.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); foundry.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
+      dropRealm?.(); dropFinds?.(); crags?.dispose(); smalls.dispose(); signs.dispose(); speck.dispose(); cover.dispose(); patch.dispose(); feet?.dispose(); wear?.dispose(); weather.dispose(); clouds.dispose(); lamps.dispose(); far.dispose(); giants?.dispose(); skyline.dispose(); rivers.dispose(); falls.dispose(); lava.dispose(); bridges.dispose(); homes.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); foundry.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
     },
   };
   const spawn = new THREE.Vector3(zone.spawn.x, land.height(zone.spawn.x, zone.spawn.z), zone.spawn.z), first = self.settle(spawn, spawn.clone().setY(spawn.y + 4), ROUND_M);

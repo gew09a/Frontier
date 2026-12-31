@@ -99,11 +99,11 @@ export function dress(worn: readonly string[], far = 0): Promise<Dressed | null>
     // Even to ask for two dozen files takes a few milliseconds.
     const came = <T>(x: T): T => { moved = now(); return x; }, bundles = files.map((f) => pace.work(() => bundle(f)).then(came)), placed = skins.map((id) => pace.work(() => skinReady(id, () => giveUp(expected ? arrived : Infinity), !expected)).then(came));
     if (diary.on) { diary.note(key, 'begun'); void Promise.all(bundles).then(() => diary.note(key, 'files'), () => {}); void Promise.all(placed).then(() => diary.note(key, 'placed'), () => {}); }
-    await Promise.all([...bundles, ...placed]); await pages().ready(skins); diary.note(key, 'painted');
+    await Promise.all([...bundles, ...placed]); await pages().ready(skins, far <= 0); diary.note(key, 'painted');
     const rig = rigFor(index, skeleton), levels: THREE.BufferGeometry[] = [];
     // One at a time, and only as many before the next picture as nobody feels.
     for (let l = 0; l < Math.max(...pieces.map((p) => p.levels.length)); l++) levels.push(await pace.work(() => sew(key, index, shown, rows, rig, l, (id) => pages().at(id))));
-    const d: Kept = { key, rig, skeleton, moves, levels, skins, rows, grip, pull: pieces.find((p, i) => p.pull && shown[i]!.grip !== 'back_weapon')?.pull?.map((v) => v * rig.items), files, triangles: levels[0]!.index!.count / 3, tall: tallOf(index, shown.map((x) => x.id)), users: 0, last: now(), wanted: 0 };
+    const d: Kept = { key, rig, skeleton, moves, levels, skins, rows, grip, pull: pieces.find((p, i) => p.pull && shown[i]!.grip !== 'back_weapon')?.pull?.map((v) => v * rig.items), files, triangles: levels[0]!.index!.count / 3, tall: tallOf(index, shown.map((x) => x.id)), users: 0, last: now(), wanted: -Infinity };
     made.set(key, d); moved = now(); diary.note(key, 'here'); if (made.size > SPARE) { let idle = 0; for (const k of made.values()) if (k.users === 0) idle++; if (idle > SPARE) giveUp(now() - 1000); }
     return d;
   })().catch((e: unknown) => {
@@ -131,8 +131,10 @@ export function ask(worn: readonly string[], far: number): boolean {
   return false;
 }
 function work(): void {
-  while (busy < pace.atOnce(most) && asks.size > 0) {
+  while (asks.size > 0) {
     let key = '', best: { worn: readonly string[]; far: number } | null = null; for (const [k, a] of asks) if (!best || a.far < best.far) { key = k; best = a; }
+    // I myself, and whoever stands in a window, wait for nobody.
+    if (best!.far > 0 && busy >= pace.atOnce(most)) return;
     asks.delete(key); busy++; const seen = best!.far < EXPECTED;
     void dress(best!.worn, best!.far).then((d) => { if (d && seen) (d as Kept).wanted = now(); }).finally(() => { busy--; work(); });
   }

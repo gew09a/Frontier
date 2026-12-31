@@ -1,5 +1,5 @@
 import { ENEMIES, OUT_OF_SIGHT_M, type EnemyId } from '@frontier/shared';
-import { BUSY, foeFor, holds, idsOf, landOf, levelOf, linkBetween, linksOf, nodeOf, onRound, outside, phasesOf, pointsFrom, roundsOf, tierAt, wornBy, type FoeRole, type News, type NodeId, type Round, type RoundKind, type Tier } from '@frontier/shared/frontline';
+import { BUSY, foeFor, holds, idsOf, landOf, levelOf, linkBetween, linksOf, nodeOf, onRound, outside, phasesOf, pointsFrom, roundsOf, tierAt, whose, wornBy, type FoeRole, type News, type NodeId, type Round, type RoundKind, type Tier } from '@frontier/shared/frontline';
 import { requestState } from '../../../sim/ai/types.ts';
 import { createEnemy, createNpc, type EnemyEntity } from '../../../sim/entities.ts';
 import type { CellSpawn } from '../../../sim/regions.ts';
@@ -91,7 +91,7 @@ export function tendTraffic(f: FrontWar): void {
       if (p.men) { tend(f, p); continue; }
       if (zone.now < p.backAt) continue; if (p.down.size && zone.now - p.downAt > BUSY.mended) p.down.clear();
       p.at += BUSY[r.kind].mps * dt; if (p.at > r.length * 4) p.at -= r.length * 4;
-      const q = onRound(r, p.at, spot); if (nearestTo(zone, q.x, q.z) < APPEAR_M && (zone.land?.warm(q.x, q.z, 14, 1) ?? 0) === 0) appear(f, p);
+      const q = onRound(r, p.at, spot); if (f.war.front && whose(plan, f.war, q.x, q.z) === 'ours') continue; if (nearestTo(zone, q.x, q.z) < APPEAR_M && (zone.land?.warm(q.x, q.z, 14, 1) ?? 0) === 0) appear(f, p);
     }
   }
 }

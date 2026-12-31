@@ -35,4 +35,10 @@ describe('a land that is used', () => {
     const { used } = await open('frontline', ''), u = used.zoneUniforms; used.zoneHour(1); expect(u.uEarth.value.w).toBeLessThan(one.earth * 0.6); expect(u.uLight.value.x).toBeGreaterThan(one.light); used.zoneHour(0); expect(u.uEarth.value.w).toBeCloseTo(one.earth); expect(u.uLight.value.x).toBeCloseTo(one.light);
     for (const s of [one, two]) { expect(s.shade).toBeLessThanOrEqual(1); expect(s.bounce).toBeLessThanOrEqual(0.2); }
   }, 60_000);
+  it('leaves what one looks for its own colours, and lifts beasts only where the ground is dark', async () => {
+    const p = await open('frontline', ''), m = await import('../src/render/materials/toon.ts'), of = (x: THREE.Material): Shader => { const s: Shader = { uniforms: {}, vertexShader: lit.vertexShader, fragmentShader: lit.fragmentShader }; x.onBeforeCompile(s as never, null as never); return s; };
+    expect(m.toonSoughtMaterial()).not.toBe(m.toonStructureMaterial()); expect(of(m.toonSoughtMaterial()).fragmentShader).toContain('#define SOUGHT'); expect(of(m.toonStructureMaterial()).fragmentShader).not.toContain('#define SOUGHT');
+    expect(p.model.fragmentShader).toContain('uZoneFoe * foe_ * dark_'); expect(p.model.uniforms.uZoneFoe!.value).toBeGreaterThan(0);
+    await open('frontline', '?palette=0'); const n = await import('../src/render/materials/toon.ts'); expect(n.toonSoughtMaterial()).toBe(n.toonStructureMaterial());
+  }, 60_000);
 });
