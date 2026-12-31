@@ -1,0 +1,129 @@
+
+  ############################################################
+  #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+  #  Characters, loot and progress vanish on disconnect.     #
+  ############################################################
+
+
+  ############################################################
+  #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+  #  Characters, loot and progress vanish on disconnect.     #
+  ############################################################
+
+[server] listening on http://127.0.0.1:8810 (ws at /ws), dev commands on, saving nothing
+
+  Briarvale is ready. Open this in your browser:
+
+    http://127.0.0.1:5310/
+
+  The second world, The Crossing, is chosen at the top of the start screen. Nothing is saved. Press Ctrl+C here to stop.
+
+[The Crossing] up, behind the first server (port 41951), saving nothing
+[The Crossing] Wren joined as warrior
+[The Crossing] [slow] 2 times a part of a step took more than 50 ms in one go, always the same one: runFront in continent 80
+all tabs Myself, Gear, Places, Quests, World
+all/Myself/×1: Your usual pace. | Enter
+all/Myself/×2: 2 times as fast: 13 m/s on foot. | Enter
+all/Myself/×4: 4 times as fast: 26 m/s on foot. | Enter
+all/Myself/×8: 8 times as fast: 53 m/s on foot. | Enter
+all/Myself/Heal me: Restored. | Enter
+all/Myself/Teach me everything: 9 of 9 learned. | Enter
+all/Myself/Fifteen points: That is one camp less around our target. | You earned a talent point (N)
+all/Myself/As on the first day: That is one camp less around our target. | You earned a talent point (N)
+all/Myself/Talent points back: That is one camp less around our target. | You earned a talent point (N)
+NOT CLICKED Put on a whole outfit TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for 
+all/Gear/Put on a whole outfit: All talent points are back. | Enter
+all/Gear/60 of every material: 60 of everything. | Enter
+all/Gear/All rare materials and marks: 3 of every rare material, and everything needed to add marks. | Enter
+all/Gear/Wear my gear down to that: Your gear has 20% of its durability left. Basic gear never wears out. | Enter
+all/Gear/Healing draughts: Your gear has 20% of its durability left. Basic gear never wears out. | Enter
+all/Gear/Food: Your gear has 20% of its durability left. Basic gear never wears out. | Enter
+all/Gear/Ten gold: Your gear has 20% of its durability left. Basic gear never wears out. | Enter
+all/Gear/A brute's maul before me: Here is one. | Enter
+all/Gear/Master of my weapon: You have learned the special bonus of this weapon. | You earned a talent point (N)
+NOT CLICKED Back to the camp's kit TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for 
+all/Gear/Back to the camp's kit: Interrupting a cast with Shield Bash resets the cooldown of Shield Slam. | Enter
+NOT CLICKED Go there TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for 
+all/Places/Go there: Interrupting a cast with Shield Bash resets the cooldown of Shield Slam. | Enter
+all/Places/Our strong point: moved to -393 -1063. Our strong point | Enter
+all/Places/Gate in our line: moved to -385 -1077. A gate in our line | Enter
+all/Places/Vhar post: moved to -423 -1187. The outpost on the hill southeast of Northwatch (o273, 152 m): the Vhar's, 3 men, a campfire. You stand on our ground. | Enter
+all/Places/Vhar camp: moved to -490 -1143. The camp on the road northwest of Portal Camp (o872, 97 m): the Vhar's, 9 men, a camp with a barricade. You stand on their ground. | Enter
+all/Places/Vhar patrol: moved to -204 -1274. A patrol of 3. | Enter
+all/Places/Wagon or column: moved to -209 -1282. The Vhar: 3 men on their way to the outpost on the hill southeast of Northwatch. | Enter
+all/Places/Behind their line: moved to -51 -1277. Behind the line, 40 m from a watch of Portal Camp, one of 24. | Enter
+all/Places/War gate: Behind the line, 40 m from a watch of Portal Camp, one of 24. | Enter
+NOT CLICKED Go there TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for 
+all/Places/Go there: Behind the line, 40 m from a watch of Portal Camp, one of 24. | Enter
+NOT CLICKED Call it out and go there TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for 
+all/Places/Call it out and go there: Behind the line, 40 m from a watch of Portal Camp, one of 24. | Enter
+all/Places/Inside: moved to 0 66. The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
+[The Crossing] [slow] once a part of a step took more than 50 ms in one go: between the zones 108
+NOT CLICKED Before its door TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for 
+all/Places/Before its door: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
+all/Quests/Accept: Report for Duty | Talk to Ansel Pike, the quartermaster
+all/Quests/Mark as done: Report for Duty | Talk to Ansel Pike, the quartermaster
+all/Quests/Accept: Food for the Camp | Meat from wild animals
+all/Quests/To the goal: Food for the Camp | Meat from wild animals
+all/Quests/Accept: Report for Duty | Talk to Ansel Pike, the quartermaster
+all/Quests/Mark as done: Report for Duty | Talk to Ansel Pike, the quartermaster
+all/Quests/Goals done: Food for the Camp | Done. Return to Hanna Cobb
+all/Quests/Mark as done: Food for the Camp | Done. Return to Hanna Cobb
+all/Quests/Mark as done: Food for the Camp | Done. Return to Hanna Cobb
+all/Quests/Mark as done: Food for the Camp | Done. Return to Hanna Cobb
+all/Quests/Accept: Scout the Coast | Climb the hill south of the camp
+all/Quests/To the giver: moved to -170 -845. Scout the Coast | Climb the hill south of the camp
+all/World/Ours: Portal Camp (shore.0): front, growth 1, 9 soldiers | Enter
+all/World/The Vhar's: The alarm bell is ringing at Portal Camp. | Enter
+all/World/All before it ours: Everything before Portal Camp is ours, 0 places. /node goto shore.0 | Enter
+all/World/Its camps fall: Portal Camp (shore.0): enemy, camps , captain hidden, on alert, troops 140 | Enter
+all/World/Our siege camp: Portal Camp (shore.0): enemy, camps , captain hidden, on alert, troops 140 | Enter
+all/World/Its captain falls: Captains carry rare materials for marks. | You earned a talent point (N)
+all/World/The Vhar attack it: Captains carry rare materials for marks. | You earned a talent point (N)
+all/World/Set the alert: Captains carry rare materials for marks. | You earned a talent point (N)
+[The Crossing] [slow] 2 times a part of a step took more than 50 ms in one go, always the same one: runFront in continent 75
+all/World/Ambush a wagon: Captains carry rare materials for marks. | You earned a talent point (N)
+all/World/×1: The war runs at normal speed again. | Enter
+all/World/×5: The war and the wagons run 5 times as fast. Use /war fast 1 to go back to normal. | Enter
+all/World/×10: The war and the wagons run 10 times as fast. Use /war fast 1 to go back to normal. | Enter
+all/World/×30: The war and the wagons run 30 times as fast. Use /war fast 1 to go back to normal. | Enter
+all/World/×60: The war and the wagons run 60 times as fast. Use /war fast 1 to go back to normal. | Enter
+NOT CLICKED Begin the war anew TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for 
+all/World/Begin the war anew: The war and the wagons run 60 times as fast. Use /war fast 1 to go back to normal. | Enter
+all/World/Ours: The outpost on the ridge west of Portal Camp (o737, 176 m): ours, 4 men, a camp with a barricade. You stand on nobody's ground. | Enter
+all/World/The Vhar's: The outpost on the ridge west of Portal Camp (o737, 176 m): the Vhar's, 6 men, a camp with a barricade. You stand on nobody's ground. | Enter
+all/World/Nobody's: The outpost on the ridge west of Portal Camp (o737, 176 m): nobody's, 0 men, nothing built. You stand on nobody's ground. | Enter
+all/World/One stage more: The outpost on the ridge west of Portal Camp (o737, 176 m): nobody's, 0 men, nothing built. You stand on nobody's ground. | Enter
+all/World/The Vhar attack it: The outpost on the ridge west of Portal Camp (o737, 176 m): ours, 3 men, nothing built, attacked by 6. You stand on nobody's ground. | Enter
+all/World/Shut in their nearest place: Northwatch is cut off. No more Vhar soldiers or supplies can get in while the ring around it holds. | Enter
+all/World/On: Behind the lines is on, for everybody on this server. | Enter
+all/World/Off: Behind the lines is off: the game is as it was. | Enter
+all/World/Alarm: Behind the lines is off: the game is as it was. | Enter
+all/World/The nearest runs for help: Behind the lines is off: the game is as it was. | Enter
+all/World/Open the nearest: 1: War Gate (rift, stage 0) near Portal Camp, 3 of 3 left, alone for 0 min, 503 m from here. /trouble goto | Enter
+all/World/It grows: 1: Growing War Gate (rift, stage 1) near Portal Camp, 3 of 3 left, alone for 0 min | Enter
+all/World/It ends: Removed. | Enter
+all/World/Dawn: It is 6 o'clock, for everybody. | Enter
+all/World/Noon: It is 12 o'clock, for everybody. | Enter
+all/World/Dusk: It is 20 o'clock, for everybody. | Enter
+[The Crossing] [slow] 5 times a part of a step took more than 50 ms in one go, always the same one: runFront in continent 104 (the collector 15 of it)
+all/World/Midnight: It is 0 o'clock, for everybody. | Enter
+all/World/Kill my target: 40 Vhar soldiers have left Longbridge to reinforce Greenfield. | Enter
+errors 0 []
+[The Crossing] Wren left
+[server] SIGTERM, shutting down
+[server] SIGTERM, shutting down
