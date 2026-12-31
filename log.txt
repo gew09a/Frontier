@@ -1,10 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/art-none.test.ts (2 tests) 55ms
+ ✓ packages/client/test/world-choice.test.ts (3 tests) 7134ms
+   ✓ which world (3)
+     ✓ is offered as soon as the server answers, however long that takes 6013ms
+     ✓ can always be left for the first one, also where the second is not there any more 827ms
 
  Test Files  1 passed (1)
-      Tests  2 passed (2)
-   Start at  12:22:12
-   Duration  6.53s (transform 81%, import 18%, tests 1%)
+      Tests  3 passed (3)
+   Start at  12:22:15
+   Duration  7.31s (tests 99%, transform 1%)
 
