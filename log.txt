@@ -1,47 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/landSense.test.ts (20 tests) 79838ms
-   ✓ hollowdown (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 8011ms
-   ✓ sallowfen (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3178ms
-   ✓ elderwood (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 5119ms
-   ✓ skerrow (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3524ms
-   ✓ dawnreach (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 6176ms
-   ✓ highmarch (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3568ms
-   ✓ amberveldt (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 5128ms
-   ✓ jadewater (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 5339ms
-   ✓ sunscar (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3678ms
-   ✓ frostmere (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 4247ms
-   ✓ gloamwood (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2474ms
-   ✓ palewaste (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3264ms
-   ✓ cinderlands (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 4747ms
-   ✓ stormcrown (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2386ms
-   ✓ wyrmspine (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1730ms
-   ✓ riven (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2241ms
-   ✓ hollowdown, thing by thing (1)
-     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 3964ms
-   ✓ sallowfen, thing by thing (1)
-     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 3021ms
-   ✓ knows how much ground every kind of thing covers 7162ms
+ ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 87182ms
+   ✓ settlements on the real land (6)
+     ✓ there are some forty places the land suggests, and every one has room for a town 9534ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 49989ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 6097ms
+     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 18399ms
+     ✓ is worked out in pieces that no tick feels 1185ms
+     ✓ is the same every time, on both sides 1432ms
 
  Test Files  1 passed (1)
-      Tests  20 passed (20)
+      Tests  6 passed (6)
    Start at  19:41:24
-   Duration  90.20s (tests 89%, transform 10%, import 2%)
+   Duration  93.47s (tests 93%, transform 6%, import 1%)
 
