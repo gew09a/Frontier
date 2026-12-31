@@ -103,7 +103,7 @@ export const jobs = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   // ── Northwatch ──
   quest(STAIR, 'stockade', {
-    aside: true, name: 'The Prison Camp', giver: 'shore:rook', open: ALWAYS, group: FEW, deeds: 100, goods: { potion: 4, stew: 3 },
+    aside: true, name: 'The Prison Camp', giver: 'shore:rook', open: ALWAYS, group: FRONT_ON ? TRIO : FEW, deeds: 100, goods: { potion: 4, stew: 3 },
     text: 'The Vhar have a prison camp on the road between Northwatch and Greenfield. They lock up everyone who doesn\'t deliver enough grain or stone.\n\nFree six of the prisoners.',
     wait: 'The prison camp is beside the road from Northwatch to Greenfield. The guards stand in pairs, so be careful.',
     done: 'I saw them run past me into the hills. They know the way home.',
