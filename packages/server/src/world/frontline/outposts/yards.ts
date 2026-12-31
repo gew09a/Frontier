@@ -1,13 +1,12 @@
 import { CELL_M, type EnemyId } from '@frontier/shared';
-import { SOLDIER_BODIES, builtOf, foeFor, landOf, levelOf, muster, outpostLook, thingsAt, postTier, viewKeyOf, wornBy, wornIn, yardOf, type OutpostDef, type OutpostId, type YardPost } from '@frontier/shared/frontline';
+import { builtOf, foeFor, landOf, levelOf, muster, outpostLook, thingsAt, postTier, viewKeyOf, wornBy, yardOf, type OutpostDef, type OutpostId, type YardPost } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
-import { createNpc, type EnemyEntity } from '../../../sim/entities.ts';
+import type { EnemyEntity } from '../../../sim/entities.ts';
 import { requestState } from '../../../sim/ai/types.ts';
-import { stir, type CellFigure, type CellLife, type CellSpawn, type LifeSource } from '../../../sim/regions.ts';
+import { stir, type CellLife, type CellSpawn, type LifeSource } from '../../../sim/regions.ts';
 import { rouse, type Zone } from '../../../sim/zone.ts';
-import { nameOfPerson } from '../../settlements/people.ts';
-import { freshSoldier } from '../war/soldiers.ts';
-import { giveRole, luckOf, nearestTo, type FrontWar } from '../war/state.ts';
+import { luckOf, nearestTo, type FrontWar } from '../war/state.ts';
+import { placesOf, stirOurs } from './ours/men.ts';
 import { emptyWire, frontIn, outpostSpawn, placeBy, postsOf, warOf, type Camp, type Front, type OutpostSpawn, type Spot } from './state.ts';
 
 /** What stands at the outposts and who sits there, from the yards both sides of the wire have in common (shared outposts/yard.ts). */
@@ -25,13 +24,13 @@ export function tendCamps(f: FrontWar, o: Front): void {
     c.wire = o.wires.get(d.id) ?? emptyWire(d.id); const w = warOf(f).posts[d.id]!; if (Math.abs(w.built - c.was) > 1e-4) { c.was = w.built; c.busyUntil = zone.now + BUSY_MS; }
     seat(f, o, c);
     const side = holderOf(c), life = `${side}|${c.men.join()}|${side === 'theirs' ? postTier(f.plan, f.war, placeBy(f, d)) : ''}|${works(f, c) ? 1 : 0}`;
-    if (life !== c.life) { c.life = life; stir(zone, d.x, d.z, 40); }
+    if (life !== c.life) { c.life = life; if (side === 'ours') stirOurs(zone, c); stir(zone, d.x, d.z, 40); }
   }
 }
 const works = (f: FrontWar, c: Camp): boolean => f.zone.now < c.busyUntil;
 /** As many as the rules count, the most needed places first. Who has fallen before our eyes is known already. */
 function seat(f: FrontWar, o: Front, c: Camp): void {
-  const side = holderOf(c), n = side ? yardOf(f.plan, c.d, side).posts.length : 0, want = Math.min(n, side ? Math.ceil(warOf(f).posts[c.d.id]!.men - 1e-6) : 0); while (c.men.length < n) c.men.push(0); c.men.length = Math.max(n, 0);
+  const side = holderOf(c), n = side === 'ours' ? placesOf(f, c).length : side ? yardOf(f.plan, c.d, side).posts.length : 0, want = Math.min(n, side ? Math.ceil(warOf(f).posts[c.d.id]!.men - 1e-6) : 0); while (c.men.length < n) c.men.push(0); c.men.length = Math.max(n, 0);
   let up = c.men.filter(Boolean).length; for (let i = c.men.length - 1; i >= 0 && up > want; i--) if (c.men[i]) { c.men[i] = 0; up--; } for (let i = 0; i < c.men.length && up < want; i++) if (!c.men[i]) { c.men[i] = ++o.ids; up++; }
 }
 /** Every tick, one new yard at most; what has changed goes at once. */
@@ -51,12 +50,12 @@ const HAMMERS = ['hammer', 'dig', 'chop'] as const;
 export const campLife = (f: FrontWar): LifeSource => ({
   id: 'outposts',
   cell(cx, cz): CellLife | null {
-    const o = frontIn(f.zone), spawns: CellSpawn[] = [], figures: CellFigure[] = []; if (!o) return null;
+    const o = frontIn(f.zone), spawns: CellSpawn[] = []; if (!o) return null;
     for (const d of reaching(f, cx, cz)) {
-      const c = o.camps.get(d.id), side = c && holderOf(c); if (!c || !side) continue; const y = yardOf(f.plan, d, side), busy = works(f, c);
-      c.men.forEach((no, k) => { const p = y.posts[k]; if (!no || !p || Math.floor(p.x / CELL_M) !== cx || Math.floor(p.z / CELL_M) !== cz) return; if (side === 'theirs') spawns.push(theirs(f, c, no, k, p, y.fire, busy)); else figures.push(ours(f, c, no, k, p, busy)); });
+      const c = o.camps.get(d.id), side = c && holderOf(c); if (!c || !side) continue; if (side === 'ours') continue; const y = yardOf(f.plan, d, side), busy = works(f, c);
+      c.men.forEach((no, k) => { const p = y.posts[k]; if (!no || !p || Math.floor(p.x / CELL_M) !== cx || Math.floor(p.z / CELL_M) !== cz) return; spawns.push(theirs(f, c, no, k, p, y.fire, busy)); });
     }
-    return spawns.length + figures.length ? { spawns, figures } : null;
+    return spawns.length ? { spawns } : null;
   },
   // What is hungry keeps away from where people have a fire, also while it is being fought over: nothing moves in behind the back of whoever has just thrown them out.
   owns: (x, z) => { const o = frontIn(f.zone); return o !== undefined && reaching(f, Math.floor(x / CELL_M), Math.floor(z / CELL_M)).some((d) => { const w = o.wires.get(d.id); return w !== undefined && (w.men > 0 || w.lvl > 0 || w.held !== undefined) && Math.hypot(d.x - x, d.z - z) < 52; }); },
@@ -66,15 +65,6 @@ function theirs(f: FrontWar, c: Camp, no: number, k: number, p: YardPost, fire: 
   const { plan } = f, of = placeBy(f, c.d), tier = postTier(plan, f.war, of), level = levelOf(plan, of, tier, 'scout'), role = muster(tier, Math.max(3, c.men.length), false)[k % Math.max(3, c.men.length)]!, enemy = foeFor(role, level, luckOf(`${c.d.id}.${no}`), { land: landOf(of), man: k }) as EnemyId;
   const habit = p.doing === 'walk' ? {} : busy && p.doing === 'sit' && k > 0 ? { habit: { doing: HAMMERS[k % HAMMERS.length]!, x: p.x + Math.sin(p.yaw) * -1, z: p.z + Math.cos(p.yaw) * -1 } } : { habit: { doing: p.doing === 'sit' ? ('sit' as const) : ('watch' as const), ...(p.doing === 'sit' ? { x: fire.x, z: fire.z } : { x: p.x + Math.sin(p.yaw) * 6, z: p.z + Math.cos(p.yaw) * 6 }) } };
   return { key: `${c.d.id}.${no}`, outpost: c.d.id, man: k, stage: 0, enemy, worn: wornBy(plan, landOf(of), enemy, tier), x: p.x, z: p.z, level, roam: p.doing === 'watch' ? 1.5 : 0.8, respawnMs: NEVER_MS, ...habit, ...(p.route ? { route: p.route } : {}), ...({ camp: Math.round(c.d.x * 7919 + c.d.z * 104_729) * 8 + p.pack }) };
-}
-/** Earthworks are worth something to whoever sits in them. */
-const STRONG = [1, 1.1, 1.25, 1.5, 1.8] as const;
-function ours(f: FrontWar, c: Camp, no: number, k: number, p: YardPost, busy: boolean): CellFigure {
-  const { d } = c, of = placeBy(f, d);
-  return { key: `${d.id}.${no}`, make: (zone) => {
-    const from = newcomer(c, no) ?? p, e = createNpc(zone.nextId(), 'guard', nameOfPerson(d.id, `${no}`), null, from.x, from.z, p.yaw, zone.collision, { body: SOLDIER_BODIES[no % SOLDIER_BODIES.length]! }); e.worn = wornIn('crude'); if (p.doing === 'sit') e.doing = busy && k > 0 ? HAMMERS[k % HAMMERS.length]! : 'sit';
-    f.soldiers.set(e.id, freshSoldier({ post: { x: p.x, z: p.z, yaw: p.yaw }, route: p.route ?? null, node: null, convoy: null, outpost: d.id, man: k, strong: STRONG[Math.min(4, Math.floor(warOf(f).posts[d.id]!.built)) as 0] })); return giveRole(e, { job: 'soldier', node: of, key: `${d.id}.${no}` });
-  } };
 }
 /** Every tick while somebody is expected: whoever of theirs has just been put on his place comes from where he was seen last, on foot. */
 export function walkIn(zone: Zone, o: Front): void {
@@ -88,7 +78,7 @@ export function walkIn(zone: Zone, o: Front): void {
   for (const id of o.walking) if (!zone.enemies.has(id)) o.walking.delete(id);
 }
 /** Where somebody with this number has come from, if he is one of those who have just arrived. */
-function newcomer(c: Camp, no: number): Spot | null { const i = c.come.findIndex((q) => q.after < no); return i < 0 ? null : c.come.splice(i, 1)[0]!; }
+export function newcomer(c: Camp, no: number): Spot | null { const i = c.come.findIndex((q) => q.after < no); return i < 0 ? null : c.come.splice(i, 1)[0]!; }
 export function walkTo(zone: Zone, e: EnemyEntity, path: readonly { x: number; z: number }[], run: number, tag: string, aside = 0, yard: { x: number; z: number; from: number; to: number } | null = null): void {
   e.march = { path: [{ x: e.move.x, z: e.move.z }, ...path.map((p) => ({ ...p }))], next: 1, aside, arrived: false, siege: tag, patrol: false, run, gate: 0, yard, prowlAt: 0 }; e.ai.doing = null; rouse(zone, e); e.awakeUntil = Infinity; if (e.threat.entries.size === 0) requestState(e, 'march');
 }

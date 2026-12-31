@@ -19,7 +19,7 @@ export const GROWN = { test: (kind: string): boolean => STANDS[kind as Structure
 export const isLevel = (kind: string): boolean => STANDS[kind as StructureKind] === 'level';
 /** Comes in rows and goes over anything; what somebody has set down would slide away from a steeper hill than this. */
 const ROWS_MOST = 0.9, FLAT_MOST = 0.6, SLIDES = 0.45;
-const ROW = /wall|fence|hedge|palisade|barricade|stakes|_rail|hurdle|wattle|red_thread/;
+const ROW = /wall|fence|hedge|palisade|barricade|stakes|_rail|hurdle|wattle|red_thread|ours_(bank|baskets|wagon|abatis|pale|sacks|stores|spikes)/;
 export const isRow = (kind: string): boolean => ROW.test(kind);
 /** How it stands on this land, by the one table there is (stand.ts). `stiff`: turned as a whole, not skewed. */
 export function leanOf(s: Pick<Structure, 'kind' | 'x' | 'z' | 'yaw' | 's'>, land: (x: number, z: number) => number, reach: readonly [number, number, number, number] = reachOf(s.kind)): Stand {
