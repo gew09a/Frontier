@@ -17,7 +17,7 @@ export const neighborHere = (id: string): boolean => joined?.has(id) ?? false;
 export type Touches = (x0: number, z0: number, x1: number, z1: number) => boolean;
 const heard = new Set<(touches: Touches, n: NearLand) => void>();
 /** Told when a neighbor's ground has come or gone here: whoever keeps what he has worked out from the land gives up what `touches` a square. Gives back how to stop it. */
-export function onNear(f: (touches: Touches, n: NearLand) => void): () => void { heard.add(f); return () => { heard.delete(f); }; }
+export function onNear(f: (touches: Touches, n: NearLand) => void): () => void { if (NEAR_LANDS.length === 0) return () => {}; heard.add(f); return () => { heard.delete(f); }; }
 /** The square round its area; with it a cell is told in no time, and what is forgotten without need is worked out again. */
 const touching = (n: NearLand): Touches => { const xs = n.area.map((p) => p[0]), zs = n.area.map((p) => p[1]), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...zs), d = Math.max(...zs); return (x0, z0, x1, z1) => x1 >= a && x0 <= b && z1 >= c && z0 <= d && (x1 - x0 > 256 || metersTo(n, (x0 + x1) / 2, (z0 + z1) / 2) <= (x1 - x0) * 0.75); };
 function tell(n: NearLand): void { const t = touching(n); forgetCellsIn((cx, cz) => t(cx * CELL_M, cz * CELL_M, (cx + 1) * CELL_M, (cz + 1) * CELL_M)); for (const f of heard) f(t, n); }

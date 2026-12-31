@@ -127,7 +127,8 @@ export function aldermarkGround(wilder = 0): Ground {
       const next = BOOKS.find((b) => isHere(b.id) && !done.has(b.id) && [...planOf(b.id)!.places.values()].some(({ outline: o }) => o.x > x0 - o.r && o.x < x1 + o.r && o.z > z0 - o.r && o.z < z1 + o.r)); if (!next) return null; done.add(next.id); return country(planOf(next.id)!);
     },
   });
-  onNear(() => { s.forget(); });
+  // It is sixteen megabytes: nobody is kept only because he would like to hear of it.
+  const him = new WeakRef(s), stop: () => void = onNear(() => { const q = him.deref(); if (q) q.forget(); else stop(); });
   function* ways(roads: readonly RoadLine[]): Generator<void> {
     for (const r of roads) { s.line(r.points, ROAD); yield; }
     // Deep water is dear all along its line, so that no river is lost between two squares. The bridges are roads, and written down already.
