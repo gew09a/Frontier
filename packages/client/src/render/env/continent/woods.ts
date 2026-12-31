@@ -118,6 +118,8 @@ export interface Woods {
   order(): boolean;
   /** Something has been built or felled: plant the square around a point again. */
   stir(x: number, z: number): void;
+  /** The land is another one there: every square of it is planted again. */
+  renew(there: (x0: number, z0: number, x1: number, z1: number) => boolean): void;
   /** Whether squares nearer than this are still missing. */
   wants(within: number): boolean;
   /** Since when the card of this tree is there to stand in for its model (sight.ts); Infinity as long as it is not. */
@@ -246,6 +248,7 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
       return wanted.length > 0 || labour.under('near') + labour.under('far') > 0;
     },
     stir(x, z) { const s = squares.get(keyOf(false, Math.floor(x / NEAR_M), Math.floor(z / NEAR_M))); if (s && !s.busy) { s.stale = true; wanted.push({ far: false, i: s.i, j: s.j, d: 0 }); } },
+    renew(there) { for (const s of squares.values()) { const m = s.far ? FAR_M : NEAR_M; if (!s.gone && there(s.i * m, s.j * m, (s.i + 1) * m, (s.j + 1) * m)) { s.stale = true; wanted.push({ far: s.far, i: s.i, j: s.j, d: 0 }); } } },
     dispose() { over = true; object.removeFromParent(); for (const { mat, pool } of pools) { pool.dispose(); mat.dispose(); } quad.dispose(); shade.dispose(); ready.dispose(); woodUniforms.uReady.value = null; landUniforms.uUnder.value = null; squares.clear(); portraits.onReady = null; },
   };
   return self;

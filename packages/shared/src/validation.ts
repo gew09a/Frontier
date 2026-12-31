@@ -28,8 +28,8 @@ const id = z.number().int().nonnegative().max(2 ** 31);
 const finite = z.number().refine(Number.isFinite);
 const unit = z.number().min(-1.001).max(1.001);
 const key = z.string().min(1).max(48).regex(/^[a-z0-9_:-]+$/i);
-/** The largest zone reaches 5120 m from its middle. */
-const world = z.number().min(-5120).max(5120), below = z.number().min(UNDER_M - 5120).max(2 * UNDER_M + 5120), /** The tiers of a dungeon (dungeons/ground.ts). */ above = z.number().min(TIER_SHEET * UNDER_M - 5120).max((TIER_SHEET + 24) * UNDER_M + 5120);
+/** The largest zone reaches so far from its middle: 5120 m. */
+const world = z.number().min(-LAND_HALF).max(LAND_HALF), below = z.number().min(UNDER_M - LAND_HALF).max(2 * UNDER_M + LAND_HALF), /** The tiers of a dungeon (dungeons/ground.ts). */ above = z.number().min(TIER_SHEET * UNDER_M - LAND_HALF).max((TIER_SHEET + 24) * UNDER_M + LAND_HALF);
 const NAME_RULE = 'Names are 2 to 16 letters. Spaces, hyphens and apostrophes are fine after the first letter.';
 const characterName = z.string().trim().min(2, NAME_RULE).max(16, NAME_RULE).regex(/^[\p{L}][\p{L}' -]*$/u, NAME_RULE)
   .refine((name) => !isReservedName(name), 'That name belongs to the world, or to whoever runs it. Please pick another.');

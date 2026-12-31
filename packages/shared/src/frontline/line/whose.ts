@@ -1,7 +1,8 @@
 import { hypot } from '../../exact.ts';
 import { CONTINENT_BOUNDS as B } from '../../continent/api.ts';
-import { contHeight, contSites, regionAt, theLand, waterAt } from '../../continent/index.ts';
-import { contRoadDistance } from '../../continent/index.ts';
+import { contHeight, contSites, waterAt } from '../../continent/index.ts';
+import { theCoast } from '../near/here.ts';
+import { nearAt } from '../near/lands.ts';
 import { linksOf } from '../paths.ts';
 import { homeOf } from '../theatre.ts';
 import type { FrontPlan, NodeId, Phase } from '../types.ts';
@@ -28,14 +29,14 @@ export function groundsFor(plan: FrontPlan): Ground {
 function work(plan: FrontPlan): Ground {
   const xs = plan.nodes.map((n) => n.x), zs = plan.nodes.map((n) => n.z), snap = (v: number): number => Math.floor(v / STEP) * STEP;
   const x0 = snap(Math.max(B.minX, Math.min(...xs) - MARGIN)), z0 = snap(Math.max(B.minZ, Math.min(...zs) - MARGIN)), n = Math.ceil(Math.max(Math.min(B.maxX, Math.max(...xs) + MARGIN) - x0, Math.min(B.maxZ, Math.max(...zs) + MARGIN) - z0) / STEP) + 1, N = n * n;
-  const height = new Float32Array(N), water = new Float32Array(N), l = theLand(), at = (x: number, z: number): number => Math.min(n - 1, Math.max(0, Math.round((z - z0) / STEP))) * n + Math.min(n - 1, Math.max(0, Math.round((x - x0) / STEP)));
+  const height = new Float32Array(N), water = new Float32Array(N), l = theCoast(), at = (x: number, z: number): number => Math.min(n - 1, Math.max(0, Math.round((z - z0) / STEP))) * n + Math.min(n - 1, Math.max(0, Math.round((x - x0) / STEP)));
   if (l.sampleGrid) l.sampleGrid(x0, z0, STEP, n, { height, waterLevel: water });
   else for (let i = 0; i < N; i++) { const x = x0 + (i % n) * STEP, z = z0 + Math.floor(i / n) * STEP; height[i] = contHeight(x, z); water[i] = waterAt(x, z)?.level ?? NaN; }
   // Of a cell: what a metre costs there; 0: sea, or no land at all.
   const shuts = plan.lands.flatMap((q) => q.narrows ?? []), cost = new Float32Array(N), lands = plan.lands.some((q) => q.countries.length > 0);
   for (let i = 0; i < N; i++) {
-    const x = x0 + (i % n) * STEP, z = z0 + Math.floor(i / n) * STEP; if (lands && regionAt(x, z) === null) continue;
-    const deep = water[i]! > height[i]! ? water[i]! - height[i]! : 0, road = contRoadDistance(x, z);
+    const x = x0 + (i % n) * STEP, z = z0 + Math.floor(i / n) * STEP; if (lands && l.region(x, z) === null) continue;
+    const deep = water[i]! > height[i]! ? water[i]! - height[i]! : 0, road = l.road(x, z);
     cost[i] = (road < STEP * 0.6 ? 0.75 : deep > LINE.deep ? 5 : deep > 0.3 ? 1.8 : 1);
   }
   for (const q of shuts) for (let r = Math.max(0, Math.floor((Math.min(q.a.z, q.b.z) - NARROW_M - z0) / STEP)); r < n && z0 + r * STEP < Math.max(q.a.z, q.b.z) + NARROW_M; r++) for (let c = Math.max(0, Math.floor((Math.min(q.a.x, q.b.x) - NARROW_M - x0) / STEP)); c < n && x0 + c * STEP < Math.max(q.a.x, q.b.x) + NARROW_M; c++) if (fromLine(q, x0 + c * STEP, z0 + r * STEP) < NARROW_M) cost[r * n + c]! *= 60;
@@ -70,6 +71,7 @@ function heapOf(key: Float32Array, size: number): { put(i: number): void; take()
 
 /** The place whose ground this is; null: nobody's, or the sea. Never changes while a land is what it is. */
 export function groundOf(plan: FrontPlan, x: number, z: number): NodeId | null {
+  if (nearAt(x, z)) return null;
   const g = groundsFor(plan), c = Math.round((x - g.x0) / g.step), r = Math.round((z - g.z0) / g.step); if (c < 0 || r < 0 || c >= g.n || r >= g.n) return null;
   const k = g.owner[r * g.n + c]!; return k < 0 ? null : plan.nodes[k]!.id;
 }
@@ -82,7 +84,7 @@ export const phasesOf = (w: WarLike): Phases => (id) => { const n = w.nodes[id];
 export const whoseIs = (plan: FrontPlan, of: Phases, x: number, z: number): 'ours' | 'theirs' | 'nobody' => { const id = groundOf(plan, x, z); return id === null ? 'nobody' : holds(of(id)) ? 'ours' : 'theirs'; };
 /** With the new front the outposts say whose ground is whose, and who is cut off (outposts/war.ts, which puts itself in here: it needs this file, and not the other way round). */
 export const BY_OUTPOSTS: { whose: ((plan: FrontPlan, w: object, x: number, z: number) => 'ours' | 'theirs' | 'nobody' | null) | null; cutOff: ((plan: FrontPlan, w: object, x: number, z: number) => boolean | null) | null } = { whose: null, cutOff: null };
-export const whose = (plan: FrontPlan, w: WarLike, x: number, z: number): 'ours' | 'theirs' | 'nobody' => BY_OUTPOSTS.whose?.(plan, w, x, z) ?? whoseIs(plan, phasesOf(w), x, z);
+export const whose = (plan: FrontPlan, w: WarLike, x: number, z: number): 'ours' | 'theirs' | 'nobody' => nearAt(x, z) ? 'theirs' : BY_OUTPOSTS.whose?.(plan, w, x, z) ?? whoseIs(plan, phasesOf(w), x, z);
 /** One of the exceptions: a siege camp of ours. */
 export const inFoothold = (plan: FrontPlan, of: Phases, x: number, z: number): boolean => FOOTHOLDS.some((f) => { for (const q of f(plan, of)) if (hypot(q.x - x, q.z - z) < q.r) return true; return false; });
 /**
@@ -94,5 +96,6 @@ export function outside(plan: FrontPlan, of: Phases): (id: NodeId) => boolean { 
 export const FOOTHOLDS: ((plan: FrontPlan, of: Phases) => Iterable<{ readonly x: number; readonly z: number; readonly r: number }>)[] = [];
 /** Behind their line: nobody of ours wakes up there, no wagon comes, no horn is heard. */
 export const cutOffBy = (plan: FrontPlan, of: Phases, x: number, z: number): boolean => { const id = groundOf(plan, x, z); if (id === null || outside(plan, of)(id)) return false; for (const f of FOOTHOLDS) for (const q of f(plan, of)) if (hypot(q.x - x, q.z - z) < q.r) return false; return true; };
-export const cutOff = (plan: FrontPlan, w: WarLike, x: number, z: number): boolean => { const o = BY_OUTPOSTS.cutOff?.(plan, w, x, z) ?? null; return o === null ? cutOffBy(plan, phasesOf(w), x, z) : o && !inFoothold(plan, phasesOf(w), x, z); };
+/** Beyond the coast's border everything is theirs, far behind their lines, however the war stands (near/lands.ts). */
+export const cutOff = (plan: FrontPlan, w: WarLike, x: number, z: number): boolean => { if (nearAt(x, z)) return true; const o = BY_OUTPOSTS.cutOff?.(plan, w, x, z) ?? null; return o === null ? cutOffBy(plan, phasesOf(w), x, z) : o && !inFoothold(plan, phasesOf(w), x, z); };
 export const distance = (a: { x: number; z: number }, b: { x: number; z: number }): number => hypot(a.x - b.x, a.z - b.z);

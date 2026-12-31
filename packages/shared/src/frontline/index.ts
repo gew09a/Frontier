@@ -29,6 +29,8 @@ export * from './landmarks.ts';
 export * from './views.ts';
 export * from './cragsBuilt.ts';
 export { EXITS } from './exits.ts';
+export * from './near/lands.ts';
+export * from './near/here.ts';
 export * from './horn.ts';
 export * from './lend.ts';
 export * from './ward.ts';

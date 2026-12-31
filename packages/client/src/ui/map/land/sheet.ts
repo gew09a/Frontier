@@ -1,4 +1,5 @@
 import { AT_HOME } from '@frontier/shared';
+import { onNear } from '@frontier/shared/frontline';
 import { landLabour } from '../../../render/env/continent/shared-labour.ts';
 
 /**
@@ -16,6 +17,8 @@ export function createLiveSheet(dress?: { key(at: { x: number; z: number }, size
   canvas.width = canvas.height = N;
   let asked = false, fresh = false, bare: ImageData | null = null, dressed = '';
   const paint = (): void => { const g = canvas.getContext('2d'); if (!g || !bare) return; g.setTransform(1, 0, 0, 1, 0, 0); g.putImageData(bare, 0, 0); if (dress) { dressed = dress.key(self.at, SIZE); g.setTransform(1 / STEP, 0, 0, 1 / STEP, -self.at.x / STEP, -self.at.z / STEP); dress.draw(g, self.at, SIZE); } };
+  // A neighbor's ground has come: drawn again as soon as he moves a little.
+  onNear(() => { self.at = { x: 1e7, z: 1e7 }; });
   const self: LiveSheet = {
     canvas, size: SIZE, at: { x: 1e7, z: 1e7 },
     follow(x, z) {
