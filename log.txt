@@ -1,40 +1,31 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontMaster.test.ts (14 tests | 1 failed) 13282ms
-   ✓ the desk (4)
-     ✓ a proposal changes nothing, whatever it is; neither does a no 4083ms
-     ✓ a yes is for the order the person has seen, and only if it can still be done 170ms
-     ✓ shows sums and places, and nobody's name 425ms
-     ✓ where there is a desk nobody says yes in the chat 130ms
-   ✓ what an order may do (4)
-     ✓ men come from where they are and are missing there; nobody sends more than he has 633ms
-     ✓ never at the portal, never more than people can bear, nothing harder while they die like flies 130ms
-     ✓ one of the war's orders at a time for a few people, and what he wants weighs only as long as he wants it 162ms
-     ✓ a tear by order is a tear like any other, and its end is written down 125ms
-   ❯ a night attack (3)
-     ✓ is announced at least four hours before, one in a night, and only where people have played 145ms
-     × can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone 192ms
-     ✓ without an order nobody loses anything while he sleeps 203ms
-   ✓ the plain master (3)
-     ✓ always proposes something that can be done, by how people are doing 126ms
-     ✓ pays a bounty once to everybody, also after a restart, and tells the desk nothing of whom 123ms
-     ✓ writes down what comes back from the database, and leaves out what he cannot read 118ms
+stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
+harbour: 8995 m round
+slow_thunder: 4660 m round
+nine_oaks: 3325 m round
+longest: 3794 m round
+offering: 6294 m round
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ ✓ packages/server/test/frontWild.test.ts (16 tests) 29947ms
+   ✓ the country (7)
+     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 8670ms
+     ✓ has others about by night, and nobody close by is seen to change 1531ms
+     ✓ sits at the edge of the firelight after dark, and looks in 514ms
+     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 353ms
+     ✓ fills up again where no army is any more, with some that are seen nowhere else 386ms
+   ✓ the great ones (3)
+     ✓ none of them stands anywhere for good 3928ms
+     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 580ms
+   ✓ a camp of one's own (3)
+     ✓ takes hides and timber, stands outside the places, and there is one for each 465ms
+     ✓ by night draws something large, and says so 358ms
+   ✓ the caves (1)
+     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 4224ms
 
- FAIL  packages/server/test/frontMaster.test.ts > a night attack > can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone
-AssertionError: expected 16.861838761177104 to be greater than 20
- ❯ packages/server/test/frontMaster.test.ts:112:50
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  14:47:30
+   Duration  30.21s (tests 100%)
 
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 13 passed (14)
-   Start at  14:47:43
-   Duration  13.46s (tests 99%, transform 1%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontMaster.test.ts,title=packages/server/test/frontMaster.test.ts > a night attack > can take a place while nobody is on; goods and gear in store are safe%2C walls are damaged and not gone,line=112,column=50::AssertionError: expected 16.861838761177104 to be greater than 20%0A ❯ packages/server/test/frontMaster.test.ts:112:50%0A%0A
