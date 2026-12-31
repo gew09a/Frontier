@@ -1,72 +1,57 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/client/test/front-ears.test.ts (13 tests | 1 failed) 24588ms
-   ❯ the war by ear (13)
-     ✓ renders every sound clean: finite, centred, at its level, without a click in front or behind 17141ms
-     ✓ has everything made that it will need, and is silent while nothing happens 20ms
-     ✓ is nearly silent far away, and never louder than it is 16ms
-     ✓ rings when a village has noticed us, in haste and then not any more 32ms
-     ✓ brings a banner up, drums before every wave from where it will come, and horns when the place is ours 73ms
-     ✓ lets one hear a wagon before one sees it, going by, and gone 852ms
-     ✓ answers a horn from the garrison that has heard it, and later than it was blown 5ms
-     ✓ drums where a war gate stands, a blow for each drum that is left, louder and lower the longer nobody comes, and says when it is down 84ms
-     ✓ is heard from the next hill, now and then, and not beyond that 70ms
-     ✓ works where wagons are loaded and walls go up, with rests, and nowhere else 22ms
-     × knows by ear whose place it is and what has become of it 49ms
-     ✓ swings a hammer at what is there: wood, stone, iron, or a bell 4ms
-     ✓ hears nothing of it all under the ground 16ms
- ❯ packages/client/test/atlas.test.ts (17 tests | 1 failed) 854ms
-   ✓ looking at the map (4)
-     ✓ leaves what lies under the pointer where it is 2ms
-     ✓ stays within the sheet and within reason 1ms
-     ✓ fills the window with the continent, whatever its shape 0ms
-     ✓ shows more the closer one comes, and one map or the other 1ms
-   ✓ names on the map (3)
-     ✓ never lie on one another 2ms
-     ✓ give way by rank, but for those that have to be there 0ms
-     ✓ keep off a road beside them, and are left out where it runs all through them 1ms
-   ❯ the painted sheets (5)
-     × show the land as it is 7ms
-     ✓ are small enough to be fetched when somebody opens the map 1ms
-     ✓ know thirty zones, each with a line of plain words 2ms
-     ✓ say of every road out where it leads 1ms
-     ✓ have the zone where the continent has it: every place of ours lies in it 1ms
-   ✓ whose ground it is (4)
-     ✓ gives every point of the zone to a place, and the owned ones to their own 240ms
-     ✓ knows on which side of the front ours are 179ms
-     ✓ has the ground before their line on the right side on the first day, when all but the portal is theirs 1ms
-     ✓ keeps the ends of a line where they are when it is smoothed 0ms
-   ✓ the ground under the round map (1)
-     ✓ has water blue, woods darker than fields, and roads on it 412ms
+stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
+harbour: 8995 m round
+slow_thunder: 4660 m round
+nine_oaks: 3325 m round
+longest: 3132 m round
+offering: 6294 m round
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ ❯ packages/server/test/frontWild.test.ts (16 tests | 1 failed) 23164ms
+   ✓ the list of what lives there (2)
+     ✓ has six kinds and more for every sort of country by day, others by night, and a name for everybody 8ms
+     ✓ grows stronger with the way from the portal, and beside it is weaker than whoever has just come through 1ms
+   ✓ the country (7)
+     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 7123ms
+     ✓ has others about by night, and nobody close by is seen to change 1264ms
+     ✓ sits at the edge of the firelight after dark, and looks in 421ms
+     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 232ms
+     ✓ fills up again where no army is any more, with some that are seen nowhere else 311ms
+     ✓ has meat, bones and what it is made of on it, thinly, and the stores take it 4ms
+     ✓ tells whoever wants hides where the next herd is, and that herd is there 211ms
+   ✓ the great ones (3)
+     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 156ms
+     ✓ none of them stands anywhere for good 2807ms
+     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 437ms
+   ✓ a camp of one's own (3)
+     ✓ takes hides and timber, stands outside the places, and there is one for each 357ms
+     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 235ms
+     ✓ by night draws something large, and says so 282ms
+   ❯ the caves (1)
+     × can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 3173ms
 
- FAIL  packages/client/test/atlas.test.ts > the painted sheets > show the land as it is
-AssertionError: expected '39516b30' to be 'eb16380f' // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
-Expected: "eb16380f"
-Received: "39516b30"
+ FAIL  packages/server/test/frontWild.test.ts > the caves > can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once
+AssertionError: w_cave_slag: expected '1043.9, -3501.5 on the way to 1046.9,…' to be null
 
- ❯ packages/client/test/atlas.test.ts:59:106
+- Expected:
+null
+
++ Received:
+"1043.9, -3501.5 on the way to 1046.9, -3502.9"
+
+ ❯ packages/server/test/frontWild.test.ts:172:322
 
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
- FAIL  packages/client/test/front-ears.test.ts > the war by ear > knows by ear whose place it is and what has become of it
-AssertionError: expected 45 to be less than 40
- ❯ packages/client/test/front-ears.test.ts:145:149
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+   Start at  13:39:01
+   Duration  23.37s (tests 100%)
 
 
- Test Files  2 failed (2)
-      Tests  2 failed | 28 passed (30)
-   Start at  13:38:59
-   Duration  26.89s (tests 95%, import 4%, transform 1%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/client/test/atlas.test.ts,title=packages/client/test/atlas.test.ts > the painted sheets > show the land as it is,line=59,column=106::AssertionError: expected '39516b30' to be 'eb16380f' // Object.is equality%0A%0AExpected: "eb16380f"%0AReceived: "39516b30"%0A%0A ❯ packages/client/test/atlas.test.ts:59:106%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/client/test/front-ears.test.ts,title=packages/client/test/front-ears.test.ts > the war by ear > knows by ear whose place it is and what has become of it,line=145,column=149::AssertionError: expected 45 to be less than 40%0A ❯ packages/client/test/front-ears.test.ts:145:149%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontWild.test.ts,title=packages/server/test/frontWild.test.ts > the caves > can each be walked with the keys from the grass to the end%2C everybody in them stands on ground with room round him%2C and whoever sits there leaves his hoard once,line=172,column=322::AssertionError: w_cave_slag: expected '1043.9, -3501.5 on the way to 1046.9,…' to be null%0A%0A- Expected:%0Anull%0A%0A+ Received:%0A"1043.9, -3501.5 on the way to 1046.9, -3502.9"%0A%0A ❯ packages/server/test/frontWild.test.ts:172:322%0A%0A
