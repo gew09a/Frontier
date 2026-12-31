@@ -1,12 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontGear.test.ts (32 tests) 1076ms
-   ✓ beasts (3)
-     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 312ms
+ ✓ packages/server/test/frontPlaces.test.ts (8 tests) 2614ms
+   ✓ a place of theirs (4)
+     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1280ms
+     ✓ lets a wagon through on every way in every state 408ms
+   ✓ how it wakes (3)
+     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 630ms
 
  Test Files  1 passed (1)
-      Tests  32 passed (32)
-   Start at  21:50:04
-   Duration  7.07s (transform 70%, tests 15%, import 15%)
+      Tests  8 passed (8)
+   Start at  21:50:08
+   Duration  6.79s (transform 49%, tests 39%, import 12%)
 
