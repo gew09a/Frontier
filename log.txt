@@ -1,13 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontSpots.test.ts (6 tests) 6764ms
-   ✓ what has a spot of its own on this land (6)
-     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 307ms
-     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 466ms
+ ✓ packages/client/test/front-way-ring.test.ts (3 tests) 19493ms
+   ✓ the arrow and the ring round the portal (3)
+     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 3871ms
+     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 5135ms
+     ✓ where there is no gap it leads through the weakest one, and says so 912ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  21:48:09
-   Duration  12.23s (tests 56%, transform 36%, import 8%)
+      Tests  3 passed (3)
+   Start at  21:48:04
+   Duration  19.70s (tests 100%)
 
