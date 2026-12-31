@@ -1,29 +1,11 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
-stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
-moved 3 fresh 4 stood after 11 min, gone 1
-
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
-men within 150 m 84 at this stretch of 139 m 22 all living 346 ms a step 3.54
-moved 29 hammers 8
-
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
-attack: seconds 167 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
-
- ✓ packages/server/test/frontOurLine.test.ts (10 tests) 35881ms
-   ✓ our own line, by the rules (7)
-     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 3588ms
-     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 1829ms
-     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1322ms
-     ✓ gets one man after the other through the portal, and no more 4065ms
-   ✓ our own line, where somebody stands behind it (3)
-     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 6863ms
-     ✓ holds a small attack without us, from behind it, and helps up who has gone down 8630ms
-     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1588ms
-
- Test Files  1 passed (1)
-      Tests  10 passed (10)
-   Start at  19:30:17
-   Duration  36.14s (tests 100%)
-
+RUN {"quest":"mill_hands","who":"mage","seed":1,"hour":12,"power":100,"done":true,"paid":true,"minutes":5.234166666666667,"toGiver":0.16583333333333333,"deaths":1,"wipes":1,"lost":0,"ways":131150,"metres":1519.3634583232645,"fights":109000,"rests":41950,"hands":4,"waits":26200,"arrow":[],"stuck":[],"fell":["mage with 2, 9 m off at 163,-755: hauler 11.7"],"words":[],"end":""}
+RUN {"quest":"mill_hands","who":"mage","seed":2,"hour":16,"power":100,"done":true,"paid":true,"minutes":5.049166666666666,"toGiver":0.16583333333333333,"deaths":0,"wipes":0,"lost":0,"ways":94800,"metres":1044.7520446219874,"fights":100100,"rests":88550,"hands":4,"waits":18950,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"mill_hands","who":"mage","seed":3,"hour":23,"power":100,"done":true,"paid":true,"minutes":4.54,"toGiver":0.16583333333333333,"deaths":1,"wipes":1,"lost":0,"ways":130150,"metres":1444.5028600259282,"fights":87300,"rests":31300,"hands":4,"waits":18100,"arrow":[],"stuck":[],"fell":["mage with 2, 14 m off at 167,-752: hauler 11.7"],"words":[],"end":""}
+RUN {"quest":"mill_hands","who":"mage","seed":4,"hour":8,"power":100,"done":true,"paid":true,"minutes":4.297499999999999,"toGiver":0.16583333333333333,"deaths":1,"wipes":1,"lost":0,"ways":131200,"metres":1473.0357854843787,"fights":75750,"rests":23550,"hands":4,"waits":21750,"arrow":[],"stuck":[],"fell":["mage with 2, 13 m off at 167,-753: hauler 11.7"],"words":[],"end":""}
+RUN {"quest":"grain","who":"mage","seed":1,"hour":12,"power":126,"done":true,"paid":true,"minutes":8.491666666666667,"toGiver":0.6491666666666667,"deaths":0,"wipes":0,"lost":0,"ways":293550,"metres":3397.0250334528314,"fights":146350,"rests":45150,"hands":5,"waits":24050,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"grain","who":"mage","seed":2,"hour":16,"power":126,"done":true,"paid":true,"minutes":9.7925,"toGiver":0.7383333333333333,"deaths":0,"wipes":0,"lost":0,"ways":270450,"metres":3347.6099418688045,"fights":220000,"rests":66750,"hands":11,"waits":29800,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
+RUN {"quest":"grain","who":"mage","seed":3,"hour":23,"power":126,"done":true,"paid":true,"minutes":8.345833333333335,"toGiver":0.7216666666666667,"deaths":1,"wipes":1,"lost":0,"ways":229350,"metres":2859.5472078402113,"fights":182350,"rests":57150,"hands":8,"waits":26350,"arrow":[],"stuck":[],"fell":["mage with 5, 725 m off at 161,-1741: axe 13.5, dwarf_spear 13.5"],"words":[],"end":""}
+RUN {"quest":"grain","who":"mage","seed":4,"hour":8,"power":126,"done":true,"paid":true,"minutes":8.3875,"toGiver":0.6633333333333333,"deaths":1,"wipes":1,"lost":0,"ways":267950,"metres":2928.380862860547,"fights":169800,"rests":37700,"hands":8,"waits":22300,"arrow":[],"stuck":[],"fell":["mage with 5, 725 m off at 149,-1743: axe 13.5, spear 13.5, dwarf_spear 13.5"],"words":[],"end":""}
+quest         who      wear  done    no death  deaths  lost  min          walk   fight  rest   metres  what went wrong
+mill_hands    mage     100   4/4     1/4       0.8     0.0   4.3-5.2      2.0    1.6    0.8    1370    
+grain         mage     126   4/4     2/4       0.5     0.0   8.3-9.8      4.4    3.0    0.9    3133    
