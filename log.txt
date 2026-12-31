@@ -1,1 +1,10 @@
-types clean
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontSeek.test.ts (3 tests) 5776ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  19:30:32
+   Duration  5.91s (tests 99%, transform 1%)
+
