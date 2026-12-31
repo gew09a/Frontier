@@ -113,10 +113,10 @@ export const MESH = {
   /** Patrols go out from the camps, along their small nodes and back: one for so many nodes at the front, so many men, never more than so many; the next one no sooner than after so long. */
   patrol: { per: 7, men: 3, mostMen: 6, most: 18, every: 3 * MIN, keeps: 5 },
   /**
-   * The campaign gets harder with the days on which somebody plays, slowly, and only by what arrives on the four roads: columns of so many men with a wagon of so many loads, to whichever place
+   * The campaign gets harder with the days on which somebody plays, slowly, and only by what arrives on the four roads: columns of men with a wagon of so many loads, to whichever place
    * is short of them. Whoever stops them, or holds the ground at the gate they come through, slows all of it down. Lines with one number for each of `days`; the last one is the ceiling.
    */
-  empire: { column: 10, load: 8, days: [0, 2, 5, 10, 20, 35], /** Men in an hour, on top of the answer (`PACE.answer.fresh`). */ fresh: [2, 3, 5, 8, 11, 13], /** So many times as many men in each camp. */ camp: [1, 1.1, 1.25, 1.4, 1.6, 1.75], /** So many times as many patrols. */ patrols: [1, 1.1, 1.3, 1.6, 2, 2.2], /** How well led and armed they are at least. */ tier: [0, 0, 0.6, 1, 1.7, 2.3] },
+  empire: { /** The more there are to come, the longer the column: as many as come in five minutes, but between these two. */ column: [10, 20], load: 8, days: [0, 2, 5, 10, 20, 35], /** Men in an hour, on top of the answer (`PACE.answer.fresh`). */ fresh: [2, 3, 5, 8, 11, 13], /** So many times as many men in each camp. */ camp: [1, 1.1, 1.25, 1.4, 1.6, 1.75], /** So many times as many patrols. */ patrols: [1, 1.1, 1.3, 1.6, 2, 2.2], /** How well led and armed they are at least. */ tier: [0, 0, 0.6, 1, 1.7, 2.3] },
 } as const;
 /** The first morning: nobody of theirs sits nearer to the portal than this, and they never come so far later on. */
 export const BEGIN = { quiet: 430, /** So many of a hundred of their first outposts are empty: gaps to slip through. */ gaps: 0, /** The same for those that are only open ground or the edge of a wood. */ bare: 0, /** Of a hundred on a road so many have tents and a barricade already, for they have been there longer. */ camps: 35, /** No fire so near to where the first evening is played. */ hush: 70 } as const;
