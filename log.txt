@@ -1,18 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMesh.test.ts (14 tests) 19430ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 1917ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 8970ms
-   ✓ what is cut off (4)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 413ms
-     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 3874ms
-   ✓ what they do against us (2)
-     ✓ leaves us alone with nobody on but for a few 3517ms
+ ✓ packages/client/test/route.test.ts (14 tests) 22621ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1603ms
+   ✓ the Aldermark (8)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 720ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 18282ms
+     ✓ leads out of every town by each of its gates, and never round by another one 473ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 969ms
 
  Test Files  1 passed (1)
       Tests  14 passed (14)
-   Start at  21:48:08
-   Duration  23.18s (tests 84%, transform 13%, import 3%)
+   Start at  21:48:10
+   Duration  27.39s (tests 83%, transform 14%, import 3%)
 
