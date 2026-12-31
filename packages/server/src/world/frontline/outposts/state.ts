@@ -25,14 +25,14 @@ export interface Column {
 export interface Front {
   camps: Map<OutpostId, Camp>; columns: Map<number, Column>; /** The banner of ours that is just going up, 0 to 1. */ raise: Map<OutpostId, number>;
   /** All that has to be said of anybody's outposts, as of the last step; what is not in it is theirs and empty. */ wires: Map<OutpostId, WireOutpost>;
-  told: Map<OutpostId, string>; toldBands: Set<number>; toldRoad: string; toldShut: string; bandsAt: number; stepAt: number; rolledAt: number; ids: number;
+  told: Map<OutpostId, string>; toldBands: Set<number>; toldRoad: string; toldShut: string; bandsAt: number; stepAt: number; /** When the second half of the step is due (part.ts); 0: it is done. */ halfAt: number; rolledAt: number; ids: number;
   /** Of theirs: who is on his way to his place in a yard. */ walking: Set<number>;
 }
 export interface OutpostSpawn extends CellSpawn { outpost: OutpostId; man: number; stage: 0 }
 export const outpostSpawn = (s: object | null | undefined): OutpostSpawn | null => (s && 'outpost' in s ? (s as OutpostSpawn) : null);
 
 const fronts = new WeakMap<Zone, Front>();
-export const openIn = (zone: Zone): Front => { const f: Front = { camps: new Map(), columns: new Map(), raise: new Map(), wires: new Map(), told: new Map(), toldBands: new Set(), toldRoad: '[]', toldShut: '[]', bandsAt: 0, stepAt: 0, rolledAt: zone.now, ids: 0, walking: new Set() }; fronts.set(zone, f); return f; };
+export const openIn = (zone: Zone): Front => { const f: Front = { camps: new Map(), columns: new Map(), raise: new Map(), wires: new Map(), told: new Map(), toldBands: new Set(), toldRoad: '[]', toldShut: '[]', bandsAt: 0, stepAt: 0, halfAt: 0, rolledAt: zone.now, ids: 0, walking: new Set() }; fronts.set(zone, f); return f; };
 export const frontIn = (zone: Zone): Front | undefined => fronts.get(zone);
 /** The rules' own state of it. Only where the front moves at all (`FRONT_ON`). */
 export const warOf = (f: FrontWar): OutpostsWar => f.war.front!;
