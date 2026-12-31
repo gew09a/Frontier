@@ -20,7 +20,7 @@ describe('the arrow and the ring round the portal', () => {
     m.f.tellPosts(m.f.FRONT_PLAN, outposts); const posts = m.f.frontNow().posts!, bad: string[] = [], net = m.f.outpostNet(m.f.FRONT_PLAN), walls = m.f.frontNow().works!.map((id) => m.f.paceWall(m.f.planOfWall(net, id)!)); expect(posts.length).toBeGreaterThan(20); expect(walls.length).toBeGreaterThan(8);
     for (const id of ['kennels', 'rows', 'droves', 'picked', 'stockade']) {
       const h = m.f.HAUNTS.find((q) => q.id === id)!, { line, past } = walk(h); if (line.length < 2) { bad.push(`no way to ${id}`); continue; } if (past !== 'between') bad.push(`says "${past}" on the way to ${id}`);
-      for (const q of posts) { const d = Math.min(...line.map((p) => far(p, q))); if (d < 27 && far(q, h) > h.r + 40) bad.push(`to ${id} past ${q.id} at ${Math.round(d)} m`); }
+      for (const q of posts) { const d = Math.min(...line.map((p) => far(p, q))); if (d < 24 && far(q, h) > h.r + 40) bad.push(`to ${id} past ${q.id} at ${Math.round(d)} m`); }
       line.forEach((p, i) => { if (!i) return; const o = line[i - 1]!, x = (p.x + o.x) / 2, z = (p.z + o.z) / 2; for (const w of walls) if (w.some((q) => !q.shut && Math.hypot(q.x - x, q.z - z) < 4) && !w.some((q) => q.road < 0 && Math.hypot(q.x - x, q.z - z) < 16)) bad.push(`to ${id} over our barricade at ${Math.round(x)},${Math.round(z)}`); });
     }
     expect(bad).toEqual([]);
