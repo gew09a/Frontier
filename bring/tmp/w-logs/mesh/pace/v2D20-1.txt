@@ -1,0 +1,62 @@
+  0.3 took Greenfield (village, chance 0.66)
+  0.6 failed at Northwatch, chance 0.31
+  0.7 took Northwatch (post, chance 0.36)
+  1.0 took Northwood Mill (works, chance 0.76)
+day 1.0: 479/1242 outposts (+531 -485), 3/13 places (+3 -0), men 330 : 227, in their places 778, answer 1.6 1.4 2.1 tier 1, hungry 0, 110 s
+  1.2 failed at Saltmouth, chance 0.58
+  1.3 took Longbridge (village, chance 0.72)
+  1.3 took Riverwatch (post, chance 0.74)
+  1.4 LOST Longbridge
+  1.5 LOST Greenfield
+  1.6 LOST Northwood Mill
+  1.8 took Greenfield (village, chance 0.61)
+  2.0 took Northwood Mill (works, chance 0.75)
+day 2.0: 684/1242 outposts (+405 -662), 4/13 places (+4 -3), men 391 : 451, in their places 654, answer 1.8 1.5 2.3 tier 1, hungry 0, 231 s
+  2.1 took Saltmouth (village, chance 0.55)
+  2.2 failed at Longbridge, chance 0.62
+  2.3 LOST Saltmouth
+  2.3 took Longbridge (village, chance 0.63)
+  2.8 took Highridge Mine (post, chance 0.49)
+day 3.0: 841/1242 outposts (+279 -418), 6/13 places (+3 -1), men 428 : 316, in their places 538, answer 1.9 1.6 2.1 tier 2, hungry 0, 313 s
+  3.2 took Saltmouth (village, chance 0.64)
+  3.3 LOST Saltmouth
+  3.4 failed at Eastbrook, chance 0.52
+  3.9 LOST Highridge Mine
+day 4.0: 912/1242 outposts (+172 -276), 5/13 places (+1 -2), men 339 : 297, in their places 644, answer 2.0 1.7 2.2 tier 2, hungry 3, 377 s
+  4.0 failed at Eastbrook, chance 0.50
+  4.1 failed at Highridge Mine, chance 0.66
+  4.1 took Highridge Mine (post, chance 0.66)
+  4.2 failed at Eastbrook, chance 0.65
+  4.4 took Eastbrook (village, chance 0.52)
+  4.9 LOST Eastbrook
+  5.0 LOST Longbridge
+day 5.0: 928/1242 outposts (+45 -74), 5/13 places (+2 -2), men 296 : 254, in their places 655, answer 2.0 1.7 2.2 tier 2, hungry 1, 423 s
+  5.1 took Saltmouth (village, chance 0.50)
+  5.2 failed at Eastbrook, chance 0.65
+  5.3 took Longbridge (village, chance 0.66)
+day 6.0: 930/1242 outposts (+92 -206), 7/13 places (+2 -0), men 316 : 281, in their places 621, answer 2.0 1.7 2.2 tier 2, hungry 1, 477 s
+  6.1 took Eastbrook (village, chance 0.52)
+  6.3 failed at Southwood Camp, chance 0.55
+  6.6 LOST Highridge Mine
+  6.6 LOST Eastbrook
+  6.8 failed at Highridge Mine, chance 0.49
+  6.8 took Highridge Mine (post, chance 0.46)
+day 7.0: 928/1242 outposts (+139 -340), 7/13 places (+2 -2), men 360 : 387, in their places 520, answer 2.0 1.7 2.2 tier 2, hungry 2, 541 s
+  7.1 failed at Eastbrook, chance 0.52
+  7.2 took Eastbrook (village, chance 0.65)
+  7.3 failed at Southwood Camp, chance 0.55
+  7.8 failed at Stonehill Quarry, chance 0.30
+  7.9 took Southwood Camp (works, chance 0.53)
+day 8.0: 1026/1242 outposts (+207 -309), 9/13 places (+2 -0), men 220 : 167, in their places 298, answer 2.1 1.7 2.6 tier 2, hungry 0, 609 s
+  8.2 failed at Southford, chance 0.55
+  8.3 failed at Stonehill Quarry, chance 0.51
+  8.4 took Southford (village, chance 0.56)
+  8.8 failed at Stonehill Quarry, chance 0.51
+  8.9 failed at Stonehill Quarry, chance 0.56
+  9.0 failed at Stonehill Quarry, chance 0.55
+day 9.0: 1242/1242 outposts (+167 -123), 10/13 places (+1 -0), men 406 : 0, in their places 60, answer 2.2 1.8 2.7 tier 3, hungry 2, 683 s
+  9.1 took Stonehill Quarry (works, chance 0.55)
+  9.2 took Vhar War Camp (warcamp, chance 0.56)
+  9.5 took Eastgate (town, chance 0.49)
+day 10.0: 1242/1242 outposts (+0 -0), 13/13 places (+3 -0), men 184 : 0, in their places 0, answer 2.2 1.8 2.3 tier 3, hungry 0, 724 s
+N 20 seed 1: the coast is ours after 10 days. 2718 hours played. 0.3 took Greenfield (village, chance 0.66); 0.7 took Northwatch (post, chance 0.36); 1.0 took Northwood Mill (works, chance 0.76); 1.3 took Longbridge (village, chance 0.72); 1.3 took Riverwatch (post, chance 0.74); 1.4 LOST Longbridge; 1.5 LOST Greenfield; 1.6 LOST Northwood Mill; 1.8 took Greenfield (village, chance 0.61); 2.0 took Northwood Mill (works, chance 0.75); 2.1 took Saltmouth (village, chance 0.55); 2.3 LOST Saltmouth; 2.3 took Longbridge (village, chance 0.63); 2.8 took Highridge Mine (post, chance 0.49); 3.2 took Saltmouth (village, chance 0.64); 3.3 LOST Saltmouth; 3.9 LOST Highridge Mine; 4.1 took Highridge Mine (post, chance 0.66); 4.4 took Eastbrook (village, chance 0.52); 4.9 LOST Eastbrook; 5.0 LOST Longbridge; 5.1 took Saltmouth (village, chance 0.50); 5.3 took Longbridge (village, chance 0.66); 6.1 took Eastbrook (village, chance 0.52); 6.6 LOST Highridge Mine; 6.6 LOST Eastbrook; 6.8 took Highridge Mine (post, chance 0.46); 7.2 took Eastbrook (village, chance 0.65); 7.9 took Southwood Camp (works, chance 0.53); 8.4 took Southford (village, chance 0.56); 9.1 took Stonehill Quarry (works, chance 0.55); 9.2 took Vhar War Camp (warcamp, chance 0.56); 9.5 took Eastgate (town, chance 0.49)
