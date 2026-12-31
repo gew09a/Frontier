@@ -5,6 +5,7 @@ import type { FrontPerson } from './types.ts';
 import type { Good, PlotDef } from '../types.ts';
 import type { Box } from '../../realm/boxes.ts';
 import { by, desk, far, isTown, keepAt, round, spot, type Desk, type Pt, type Ring, type View, type When } from './desk.ts';
+import { refuge } from './refuge.ts';
 import { settled } from './settled.ts';
 
 /** What the people of the crossing put up: on the first evening tents and whatever came through on the wagons, later a palisade and houses, at last stone. */
@@ -22,12 +23,12 @@ const folk = (s: Desk): string => FOLK[Math.floor(s.rng() * FOLK.length)]!;
 function hearth(s: Desk, i: number, o: Pt, tents: number, g: number): void {
   const open = atan2(s.node.banner.x - o.x, s.node.banner.z - o.z), on = from(g); s.set('campfire', o, 0, on); s.things.push({ it: { key: `hearth.${i}`, kind: 'fire', of: 'us', ...spot(o) }, when: on });
   for (let k = 0; k < tents; k++) {
-    const a = open + ((k + 1) / (tents + 1)) * TAU + s.dice(-0.12, 0.12), d = s.dice(5, 5.6); s.set('tent', round(o, a, d), a + Math.PI + s.dice(-0.2, 0.2), tentTill(g, k === Math.floor(tents / 2) ? 'cottage' : (['shed', 'cord_wood', 'veg_bed', 'pig_sty'] as const)[(i + k) % 4]!), s.dice(0.95, 1.08));
+    const a = open + ((k + 1) / (tents + 1)) * TAU + s.dice(-0.12, 0.12), d = s.dice(5, 5.6); s.set(s.node.ring === 0 ? 'refuge_tent' : 'tent', round(o, a, d), a + Math.PI + s.dice(-0.2, 0.2), tentTill(g, k === Math.floor(tents / 2) ? 'cottage' : (['shed', 'cord_wood', 'veg_bed', 'pig_sty'] as const)[(i + k) % 4]!), s.dice(0.95, 1.08));
     // Between two tents lies what did not fit into either.
     if (k + 1 < tents) { const b = a + (TAU / (tents + 1)) * 0.5; s.set((['crates', 'barrels', 'sack_heap', 'hand_cart', 'chop_block'] as const)[Math.floor(s.rng() * 5)]!, round(o, b, 5.4), s.rng() * 6, tentTill(g, null), 0.92); }
   }
   for (const k of [-1, 1]) s.set('bench', round(o, open + k * 1.25, 2.3), open + k * 1.25 + Math.PI, on);
-  const n = s.node.ring === 0 ? 3 : 2; for (let k = 0; k < n; k++) { const a = open + 2.2 + k * 0.95 + s.dice(-0.15, 0.15); person(s, `hearth.${i}.${k}`, k === 2 ? 'folk_child' : folk(s), round(o, a, 1.9), a + Math.PI, k ? 'sit' : 'warm', on); }
+  /* At the portal there is enough to do. */ const n = s.node.ring === 0 ? 3 - (i % 3) : 2; for (let k = 0; k < n; k++) { const a = open + 2.2 + k * 0.95 + s.dice(-0.15, 0.15); person(s, `hearth.${i}.${k}`, k === 2 || (s.node.ring === 0 && i % 3 === 1 && k === 1) ? 'folk_child' : folk(s), round(o, a, 1.9), a + Math.PI, k ? 'sit' : 'warm', on); }
   s.clears.push({ it: { ...o, r: 8 }, when: on }); s.yards.push({ it: { ...o, r: 6.5, grade: 0.36 }, when: on });
 }
 
@@ -59,7 +60,7 @@ const SAWYERS: Scene = [5.2, (s, o, on) => {
 /** What came through and has not been unpacked. */
 const ARRIVED: Scene = [6, (s, o, on) => {
   const key = `arrived.${Math.round(o.x)}`; s.set('front_wagon', by(o, -2.8, -0.6), o.yaw + 0.25, on); s.set('cart', by(o, 1.4, -1.4), o.yaw - 0.3, on); s.set('hand_cart', by(o, 3.8, 0.9), o.yaw + 0.9, on); s.set('crates', by(o, 0.4, 2.4), 0.8, on); s.set('sack_heap', by(o, 4.1, -2.2), 0, on);
-  person(s, `${key}.0`, 'folk_farmwife', by(o, -0.6, 1.6), o.yaw + 0.4, 'talk', on); person(s, `${key}.1`, 'folk_child', by(o, 0.6, 3.8), o.yaw + 2.9, 'play', on); person(s, `${key}.2`, 'folk_farmer', by(o, 2.4, 1.2), o.yaw, 'sit', on);
+  person(s, `${key}.0`, 'folk_farmwife', by(o, -0.6, 1.6), o.yaw + 0.4, 'talk', on); person(s, `${key}.1`, 'folk_child', by(o, 0.6, 3.8), o.yaw + 2.9, 'play', on);
 }];
 const GRAVES: Scene = [4, (s, o, on) => { [-2.2, -0.6, 1, 2.6].forEach((r, i) => s.set('gravestone', by(o, r, -1.4 + (i % 2) * 0.3), o.yaw + s.dice(-0.1, 0.1), on)); person(s, 'graves.0', 'folk_monk', by(o, 0.2, 0.9), o.yaw + Math.PI, 'stand', on); }];
 const STALLS: Scene = [5, (s, o, on) => { s.set('market', by(o, -2.3, -1), o.yaw + 0.1, on); s.set('market', by(o, 2.3, -1.2), o.yaw - 0.1, on); s.set('produce', by(o, 0, 1.9), o.yaw, on); person(s, 'stalls.0', 'folk_peddler', by(o, -2.2, -2.6), o.yaw, 'talk', on); person(s, 'stalls.1', 'folk_farmwife', by(o, 2.2, 0.8), o.yaw + 3, 'talk', on); }];
@@ -131,6 +132,6 @@ export function* ours(node: Desk['node'], ring: Ring, stands: readonly Box[] = [
   s.part('posts');
   const post = (key: string, at: Pt, yaw: number, where: 'gate' | 'banner' | 'tower' | 'fire' | 'yard' | 'round', route?: readonly Pt[]): void => { s.posts.push({ it: { key, at: where, x: at.x, z: at.z, yaw, ...(route ? { route: route.map((p) => ({ x: p.x, z: p.z })) } : {}) }, when: (v) => v.flag === 'us' }); };
   post('banner.0', by(b, 1.8, 1.2), b.yaw, 'banner'); ring.gates.forEach((g, i) => post(`gate.${i}.0`, by(g, 1.9, -2.6), g.yaw, 'gate')); post('banner.1', by(b, -1.8, 1.2), b.yaw, 'banner'); ring.gates.forEach((g, i) => post(`gate.${i}.1`, by(g, -1.9, -2.6), g.yaw, 'gate')); post('yard.0', by(node.yard, 10.4, 5), node.yard.yaw, 'yard'); if (ring.gates.length > 1) ring.gates.forEach((g, i) => { const n = ring.gates[(i + 1) % ring.gates.length]!; post(`round.${i}`, by(g, 0, -6), g.yaw, 'round', [by(g, 0, -6), by(b, 4, 4), by(n, 0, -6)]); }); for (const [i, k] of [0, 1, 2, 3].entries()) post(`banner.${i + 2}`, round(b, k * 1.57 + 0.78, 5), k * 1.57 + 0.78, 'banner');
-  yield; settled(s, ring, first);
+  yield; settled(s, ring, first); if (first) { yield; refuge(s, ring); }
   return s;
 }

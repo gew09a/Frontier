@@ -224,6 +224,24 @@ The dungeons of the second world, and what they are to the war. Inside they run 
 
 **A new hall:** a table like `lamp.ts`, a line in `pieces.ts`, an entry in `list.ts`, and a rare thing with it as its source (a test asks for one). Its door is a name and a spot in `DOORS` (`scripts/worldgen/farshore.py`): the map finds level ground there and `list.ts` takes it from `LAID_DOORS`. War boards near it send people there by themselves (`tales/work.ts`: the gifts, and `quiet` for the second life).
 
+## The people round the portal
+
+A whole people is fleeing from the end of its world, and this is where it comes out: every few minutes some more of them, and round the portal a camp that is being built while one looks. All of it is there to be seen and for nothing else. Nothing is counted, no rule asks about it, nobody of it can be talked to, and no server knows of the people in it.
+
+| | where |
+|---|---|
+| What stands there and where: houses in every state, tents half up, the kitchen, the saw, the pen, the bell, the board of names, what somebody has carried here; and who is busy at each of them (`extras`) | `shared/src/frontline/layouts/refuge.ts`, laid out last, on ground the rest of the camp has left. It is part of the layout like everything else, so one bumps into it, and the paths between the things are beaten by the same `path` as everywhere |
+| Which houses get further, by the war's clock (three hours a step), and which two never do | `shared/src/frontline/refuge/homes.ts`; the camp's age comes with its node (`age`) |
+| Who comes through the portal, when, with what, and in which order they scatter | `refuge/arrivals.ts`. It follows from the hour alone: everybody who stands there sees the same people, and nothing is sent for it. Eight kinds, all of them once before one comes again, never the same twice running |
+| How they get from here to there | `refuge/ways.ts`, a grid of steps asked only where somebody goes |
+| The models | `client/src/render/frontline/refugeKit.ts`, `refugeHouse.ts`; what people carry `refuge/loads.ts` |
+| The bodies, and who does what at which second | `client/src/render/frontline/refuge/index.ts`, `figure.ts`; `game/refuge.ts` fetches it two seconds after somebody has come, so nobody waits for it at the door. One body at a time, the most important first (`rank`): the camp is full within a minute. A machine without a graphics card gets half of them, and nobody comes when nobody is near |
+| The light and the sound of it | `portalStir` in `portal.ts`; `audio/frontline/torn.ts`, `hands.ts`, and `FLED` in `places.ts` |
+
+Rules, held by `server/test/frontRefuge.test.ts`: the way from the portal to the banner stays open, nobody with a name has anything or anybody before him, no more than about sixty figures from wherever one looks, nothing stands in anything else. Whoever wants another thing in the camp adds a kind (`kinds.ts`, then `scripts/sense/base.ts`, `cover.ts`, `reach.ts`) and a `place(...)` with who is busy at it.
+
+To look at it without waiting: `?coming=wounded` behind the address of a developer's copy lets such a group step out some ten seconds after the camp is there; `family`, `old`, `cart`, `beast`, `craft`, `wounded`, `squad`, `many`.
+
 ## What one hears
 
 `client/src/audio/frontline/`. The page is told nothing extra for it: everything is read off `state.front` and `state.trouble`, two looks one after the other (`news.ts`). Made by the program like every other sound, in the second world only, by a helper of its own (`frontline/render.worker.ts`, 22 kB): the one everybody fetches stays as it was.
