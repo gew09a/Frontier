@@ -8,6 +8,7 @@ import { homeOf } from '../theatre.ts';
 import type { FrontPlan } from '../types.ts';
 import { barricadeOf } from './barricade.ts';
 import { wallsOf } from './fort.ts';
+import { CAMP, CAMP_FIRES, CAMP_POSTS, CAMP_R, CAMP_WALLS, isCampGround } from './mesh/yard.ts';
 import { DECK_M, HANDS, TOWER_M, SMALL, STRONG, type Hand } from './ours/camp.ts';
 import { yawOf } from './ours/ring.ts';
 import { floorOf } from './ours/works.ts';
@@ -59,7 +60,7 @@ function work(plan: FrontPlan, p: OutpostDef, side: Side, how: Lies): Yard {
       if (depthAt(q.x, q.z) > 0.25 || contSlope(q.x, q.z, 2) > 0.58 || contRoadDistance(q.x, q.z) < Math.min(b.hx, b.hz) + 1 || solid.some((o) => touch(o, b, 0.35))) continue; set(kind, q, t, size, from, until); return;
     }
   };
-  const list = side === 'theirs' ? THEIRS : how.strong ? STRONG : SMALL;
+  const camp = side === 'theirs' && isCampGround(plan, p), list = side === 'theirs' ? (camp ? CAMP : THEIRS) : how.strong ? STRONG : SMALL;
   list.forEach((things, k) => things.forEach(([kind, right, ahead, turn = 0, size = 1], i) => put(kind, right, ahead, turn, size, FLAGS.has(kind) && side === 'ours' ? 0.3 : k + (i + 1) / things.length, k === 2 && ahead > 7 && side === 'theirs' ? 3.99 : 9)));
   // ── What it blocks: two halves of a barricade, one behind the other, so that one gets through on foot and with a wagon, but not at a run ──
   const bar = onLine ? null : barricadeOf(p), wood: StructureKind = side === 'theirs' ? 'field_barricade' : 'barricade', half = sizeOf(wood, 1).hx;
@@ -69,7 +70,7 @@ function work(plan: FrontPlan, p: OutpostDef, side: Side, how: Lies): Yard {
     for (const k of [-1, 1]) { const q = over(k * (bar.wide / 2 + 3.4), k * 1.4); if (lies(q, 2.4) && contRoadDistance(q.x, q.z) > 1.5) set('field_stakes', q, bar.yaw + k * 0.3, 0.9, 2.3, 9); }
   }
   // ── A fort: walls round the tents as the ground allows it ──
-  if (side === 'theirs') for (const w of wallsOf(side, { x: p.x, z: p.z, yaw }, rng)) { const steep = contSlope(w.x, w.z, 2), wet = depthAt(w.x, w.z), road = contRoadDistance(w.x, w.z); if (steep > 0.85 || wet > 0.6 || (w.kind !== 'gate' && road < 1.4)) continue; if (w.tower && !lies(w, 1.4)) continue; if (w.is === 'field_palisade') { set('field_half_palisade', w, w.yaw, w.s, 3 + Math.max(0.02, w.when - 0.2), 3 + w.when); solid.pop(); } set(w.is, w, w.yaw, w.s, 3 + w.when, 9); }
+  if (side === 'theirs') for (const w of wallsOf(side, { x: p.x, z: p.z, yaw }, rng, camp ? CAMP_WALLS : 1)) { const steep = contSlope(w.x, w.z, 2), wet = depthAt(w.x, w.z), road = contRoadDistance(w.x, w.z); if (steep > 0.85 || wet > 0.6 || (w.kind !== 'gate' && road < 1.4)) continue; if (w.tower && !lies(w, 1.4)) continue; if (w.is === 'field_palisade') { set('field_half_palisade', w, w.yaw, w.s, 3 + Math.max(0.02, w.when - 0.2), 3 + w.when); solid.pop(); } set(w.is, w, w.yaw, w.s, 3 + w.when, 9); }
   // ── And what one finds there when they have gone ──
   const marks: YardItem[] = LEFT.flatMap(([kind, right, ahead, turn = 0, size = 1]): YardItem[] => { const q = at(right, ahead); return depthAt(q.x, q.z) > 0.25 || contSlope(q.x, q.z, 2) > 0.7 || contRoadDistance(q.x, q.z) < 1.5 ? [] : [{ it: { kind, x: cm(q.x), z: cm(q.z), yaw: yaw + turn, s: size, seed: Math.floor(rng() * 1e9) }, from: -1, to: 0 }]; });
 
@@ -83,8 +84,15 @@ function work(plan: FrontPlan, p: OutpostDef, side: Side, how: Lies): Yard {
   // Ours: up on the platform first, two at the fire, one on his round, and as many again at a strong point, who go wherever one is missing.
   const high = side === 'ours' ? items.find((q) => q.it.kind === 'ours_deck')?.it : undefined; if (high) posts.push({ x: high.x, z: high.z, yaw: high.yaw, doing: 'bow', up: floorOf(high, DECK_M), pack: 1 });
   const top = side === 'ours' && how.strong ? items.find((q) => q.it.kind === 'ours_tower')?.it : undefined; if (top) posts.push({ x: top.x, z: top.z, yaw: top.yaw, doing: 'bow', up: floorOf(top, TOWER_M), pack: 1 });
-  sits(0); sits(1); man(near(at(2.5, 9.6)), yaw, 'watch', 1); guard(-1); if (round.length > 1) man(round[0]!, yaw, 'walk', 4, round); else guard(1); sits(2); guard(1); man(near(at(-10.5, -4)), yaw - 1.2 * flip, 'watch', 5); man(near(at(10.5, -5)), yaw + 1.2 * flip, 'watch', 5); man(near(at(-3, -10.4)), yaw + Math.PI, 'watch', 6);
-  const all = [...items, ...marks], clears = [{ x: p.x, z: p.z, r: 15 }, ...(bar ? [{ x: bar.x, z: bar.z, r: 9 }] : [])];
+  const face = (look: number): number => yaw + look * flip, seats = [0, 0];
+  if (camp) for (const q of CAMP_POSTS) {
+    if ('fire' in q) { const [r, a] = CAMP_FIRES[q.fire], o = at(r, a), t = yaw + 0.7 + seats[q.fire]++ * 1.6; man(near({ x: o.x + sin(t) * 2.7, z: o.z + cos(t) * 2.7 }, 0.5, 3), t + Math.PI, 'sit', q.pack); }
+    else if ('gate' in q) { if (bar) guard(q.gate); else man(near(at(q.gate * 7.5, 16.5)), yaw, 'watch', q.pack); }
+    else if ('round' in q) { const way = q.round.map(([r, a]) => near(at(r, a), 0.7, 5)).filter((v): v is Pt => v !== null); if (way.length > 1) man(way[0]!, yaw, 'walk', q.pack, way); }
+    else man(near(at(...q.at)), face(q.look), 'watch', q.pack);
+  }
+  else { sits(0); sits(1); man(near(at(2.5, 9.6)), yaw, 'watch', 1); guard(-1); if (round.length > 1) man(round[0]!, yaw, 'walk', 4, round); else guard(1); sits(2); guard(1); man(near(at(-10.5, -4)), yaw - 1.2 * flip, 'watch', 5); man(near(at(10.5, -5)), yaw + 1.2 * flip, 'watch', 5); man(near(at(-3, -10.4)), yaw + Math.PI, 'watch', 6); }
+  const all = [...items, ...marks], clears = [{ x: p.x, z: p.z, r: camp ? CAMP_R : 15 }, ...(bar ? [{ x: bar.x, z: bar.z, r: 9 }] : [])];
   return { items: all, posts, clears, hands, fire: { ...fire, yaw }, r: Math.max(YARD_R, ...all.map((q) => hypot(q.it.x - p.x, q.it.z - p.z) + 4)) };
 }
 const FLAGS: ReadonlySet<StructureKind> = new Set(['banner', 'vhar_banner', 'ours_banner']);

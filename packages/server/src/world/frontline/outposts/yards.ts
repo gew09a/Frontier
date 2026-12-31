@@ -14,11 +14,17 @@ const BUILD_M = 230, GONE_M = 420, /** So long after something has gone up or co
 /** Whose people sit there: whoever has it, or has just taken it. */
 export const holderOf = (c: Camp): 'ours' | 'theirs' | null => c.wire.by ?? c.wire.held ?? null;
 
+/** Those that may lie within `GONE_M` of somebody: by squares as wide as that, or sixty people would each be measured against more than a thousand of them every second. */
+const squares = new WeakMap<object, Map<number, OutpostDef[]>>();
+function aboutUs(f: FrontWar): ReadonlySet<OutpostDef> {
+  const all = postsOf(f), at = (v: number): number => Math.floor(v / GONE_M) + 64; let m = squares.get(all); if (!m) { squares.set(all, m = new Map()); for (const d of all) { const k = at(d.x) * 128 + at(d.z), l = m.get(k); if (l) l.push(d); else m.set(k, [d]); } }
+  const out = new Set<OutpostDef>(), seen = new Set<number>(); for (const p of f.zone.players.values()) { const cx = at(p.move.x), cz = at(p.move.z); if (seen.has(cx * 128 + cz)) continue; seen.add(cx * 128 + cz); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const d of m.get((cx + a) * 128 + cz + b) ?? []) out.add(d); } return out;
+}
 /** Once a second: which of them somebody is near, and who is there now. */
 export function tendCamps(f: FrontWar, o: Front): void {
-  const { zone } = f;
-  for (const d of postsOf(f)) {
-    let c = o.camps.get(d.id); const far = nearestTo(zone, d.x, d.z);
+  const { zone } = f, about = aboutUs(f);
+  for (const d of new Set([...about, ...[...o.camps.values()].map((c) => c.d)])) {
+    let c = o.camps.get(d.id); const far = about.has(d) ? nearestTo(zone, d.x, d.z) : Infinity;
     if (!c) { if (far > BUILD_M) continue; const w = warOf(f).posts[d.id]!; o.camps.set(d.id, c = { d, wire: o.wires.get(d.id) ?? emptyWire(d.id), built: '', men: [], life: '', come: [], foes: new Set(), was: w.built, busyUntil: 0 }); }
     else if (far > GONE_M && c.foes.size === 0) { if (c.built && zone.land) buildOn(zone, `post:${d.id}`, null); o.camps.delete(d.id); continue; }
     c.wire = o.wires.get(d.id) ?? emptyWire(d.id); const w = warOf(f).posts[d.id]!; if (Math.abs(w.built - c.was) > 1e-4) { c.was = w.built; c.busyUntil = zone.now + BUSY_MS; }

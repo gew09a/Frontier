@@ -2,7 +2,7 @@ import type { NodeId } from '../types.ts';
 import { wants, type Round } from './men.ts';
 import { stuffKind } from './first.ts';
 import { warAt, type OutpostWar } from './state.ts';
-import { HEAT, POST, STRIP, STUFF } from './tuning.ts';
+import { HEAT, MESH, POST, STRIP, STUFF } from './tuning.ts';
 import type { OutpostId, Side } from './types.ts';
 
 /** How many loads stand there, built in. */
@@ -15,7 +15,10 @@ export function grow(s: Round, says: (id: OutpostId, what: 'grown' | 'stripped',
   const { net, o, l, dt, now, plan } = s, fades = 0.5 ** (dt / HEAT.half);
   for (const n of plan.nodes) { const kind = stuffKind(n), most = STUFF.holds[kind], had = o.stock[n.id] ?? 0; if (had < most) o.stock[n.id as NodeId] = Math.min(most, had + (STUFF.gains[kind] * dt) / 3_600_000); }
   net.sites.forEach((q, i) => {
-    const w = warAt(net, o, i); if (!w) return; if (w.heat > 0) w.heat = w.heat < 0.02 ? 0 : w.heat * fades; if (w.trace && now - w.trace.at > STRIP.trace) delete w.trace;
+    const w = warAt(net, o, i); if (!w) return;
+    // Nothing is there, and nobody: most of them, all the time.
+    if (w.men === 0 && w.built === 0 && w.heat === 0 && !w.trace && !w.ruin && !l.front[i]) { if (w.by) w.rear ??= now; delete w.front; return; }
+    if (w.heat > 0) w.heat = w.heat < 0.02 ? 0 : w.heat * fades; if (w.trace && now - w.trace.at > STRIP.trace) delete w.trace;
     if (w.ruin && (w.ruin.built -= dt / STRIP.clears) <= 1) { w.trace = { was: 2, at: now }; delete w.ruin; }
     if (w.by && l.front[i]) { w.front ??= now; delete w.rear; } else if (w.by) { w.rear ??= now; delete w.front; } else { delete w.front; delete w.rear; }
     if (w.fight || w.held || !w.by) return; const was = Math.floor(w.built + 0.001), say = (): void => { const k = Math.floor(w.built + 0.001); if (k !== was) says(q.id as OutpostId, k > was ? 'grown' : 'stripped', k); };
@@ -24,7 +27,7 @@ export function grow(s: Round, says: (id: OutpostId, what: 'grown' | 'stripped',
     if (w.built > want && (!l.front[i] ? now - (w.rear ?? now) >= STRIP.after : true)) { sink(w, Math.min(w.built - want, (dt / STRIP.ms[(top + 1) as 1]) * Math.min(1.5, w.men / STRIP.hands)), STRIP.saves, now); return say(); }
     if (w.built >= want || !l.front[i] && want < 1) return;
     const step = Math.min(4, Math.floor(w.built + 0.001) + 1) as 1; if (w.men < (step > 1 ? 1.5 : 1)) return;
-    const costs = POST.loads[step], more = Math.min(want - w.built, step - w.built, (dt / POST.takes[step]) * Math.min(1.3, w.men / POST.men[w.by][step]!), step === 1 ? 1 : w.stuff / costs); if (more <= 0) return;
+    const camp = l.camp[i]!, costs = POST.loads[step], more = Math.min(want - w.built, step - w.built, (dt / (camp ? MESH.camp.takes : POST.takes)[step]) * (camp && w.heat >= HEAT.hot ? MESH.camp.hot : 1) * Math.min(1.3, w.men / (camp ? MESH.camp.men : POST.men[w.by])[step]!), step === 1 ? 1 : w.stuff / costs); if (more <= 0) return;
     w.built = step - (w.built + more) < 1e-6 ? step : w.built + more; w.stuff = Math.max(0, w.stuff - more * costs); delete w.trace; say();
   });
 }

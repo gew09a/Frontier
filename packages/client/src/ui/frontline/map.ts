@@ -6,6 +6,7 @@ import type { FrontView, NodeNow } from '../../contracts.ts';
 import { powerTag } from '../parts/rating.ts';
 import type { Ui } from '../ui.ts';
 import { boxOf, frontRuns, groundsOf, type Grid, type Side } from './theatre.ts';
+import { outposts as posts } from '../../game/outpostGround.ts';
 import { createOutposts } from './outposts.ts';
 import { PHASE_WORDS, boardOf, convoyAt, convoyLine, convoyName, isOurs, nodeName } from './words.ts';
 
@@ -147,6 +148,8 @@ export function drawNode(ui: Ui, id: NodeId, title: HTMLElement, band: HTMLEleme
   band.textContent = `${PHASE_WORDS[n.keeping ? 'contested' : n.phase]}. Produces ${d.good}`;
   if (!isOurs(n) && d.ring > 0) powerTag(list, powerOf(levelOf(FRONT_PLAN, id, n.tier)), powerOf(ui.g.state.me?.level ?? 12));
   div('mp__blurb', list, `${boardOf(f, n, performance.now()).line.replace(/^(At the front|At peace)\. /, '')}.`);
+  // Whoever has all the ground round it has shut it in.
+  if (n.phase === 'enemy') { const cut = posts.shut(id), share = Math.round(posts.share(id) * 100); if (cut) div('mp__blurb', list, 'No soldiers and no wagons get in while the ring around it holds.'); else if (share > 0) div('mp__blurb', list, `We hold ${share}% of the ground around it.`); }
   // Why there are so many of them, or why they get up again.
   const help = n.phase === 'enemy' ? helpFor(ui.g.state.halls.list, id) : null; if (help) div('mp__blurb', list, `${help}.`);
   const goods = Object.entries(n.goods); if (goods.length) div('mp__blurb', list, `In store: ${goods.map(([g, v]) => `${v} ${g}`).join(', ')}.`);

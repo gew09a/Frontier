@@ -9,14 +9,12 @@ export const NET = {
 } as const;
 
 /**
- * The ring round us (the owner, 31 December): as long as it is short every node of it is manned, men within sight of each other. The longer it gets the further apart are those they hold with
- * more men and with works, on the ground that is worth it; between them there are barricades across the ways, and patrols that walk from one to the next.
+ * The ring round us (the owner, 31 December): men within sight of each other all along it, and patrols that walk from one to the next. When it gets very long every second node is only passed by them.
  */
 export const RING = {
-  /** So many nodes at the front of a zone: up to the first all of them are held alike; from there on two strong ones have one between them at least, and from the second number on two. */ short: 40, long: 90,
-  /** At a strong one so many times as many men, and it grows so much sooner; at a barricade between them so many stand watch. */ strong: 1.3, sooner: 1.6, watch: 2,
-  /** One patrol for so many nodes between strong ones, so many men in each, over so many nodes before it turns round; at most so many in a zone. */ per: 5, men: 4, legs: 9, most: 16,
-  /** Where we have broken in they do not dig in at the very next node if there is better ground right behind it: by so much it has to be better. What a river, a ridge or the edge of a wood is worth then, on top of what the spot is worth anyway. */ better: 2, ground: { open: 0, wood: 2.5, rim: 4, rise: 3, road: 0, bend: 0, pass: 3, crossing: 1, bridge: 4 },
+  /** Up to so many nodes at the front of a zone all of them are held; from there on none is empty next to another empty one. */ short: 60,
+  /** Over so many nodes a patrol goes before it turns round. */ legs: 9,
+  /** What a river, a ridge or the edge of a wood is worth to whoever means to stay, on top of what the spot is worth anyway. */ ground: { open: 0, wood: 2.5, rim: 4, rise: 3, road: 0, bend: 0, pass: 3, crossing: 1, bridge: 4 },
 } as const;
 
 /**
@@ -56,7 +54,7 @@ export const HEAT = {
 export const PRESS = {
   /** So long between two attacks on ours, by how far the alarm has gone; so many at once, and one more for so many of ours at the front. */ rest: [16 * MIN, 12 * MIN, 8 * MIN, 6 * MIN], atOnce: 2, more: 14,
   /** What has just become ours is left alone for so long, and whoever has just come on as well. */ grace: 10 * MIN, welcome: 8 * MIN,
-  /** How many come, by how many of us are there: one, two and so on (the first is never used); and where nobody is, by how far the alarm has gone: fires fall to them then, a camp with all its men holds just so, earthworks hold. */ men: [0, 4, 6, 8, 10, 12], each: 2.2, mostMen: 26, alone: [5, 6, 8, 12],
+  /** How many come, by how many of us are there: one, two and so on (the first is never used); and where nobody is, by how far the alarm has gone: fires fall to them then, a camp with all its men holds just so, earthworks hold. */ men: [0, 4, 6, 8, 10, 12], each: 2.2, mostMen: 26, alone: [3, 5, 8, 12],
 } as const;
 export const CLASH = {
   /** What one man does to those on the other side in a second, as a share of one of them, where nobody looks on. */ blow: 0.0022,
@@ -69,11 +67,57 @@ export const TAKE = {
   /** Then it is held, and no more. Men set out for it at once, so many, from the nearest outpost or place that can lend them; it keeps `keeps` for itself. */ join: 2, keeps: 1, /** If they have not got there, others follow after so long. */ follow: 4 * MIN,
   /** Through ground of the others they go carefully: so much longer do they take for its ways when they look for the best one, more where somebody sits. */ foreign: 1.5, manned: 3,
   /** Nobody of those who hold it is there any more: it goes back after so long. */ alone: 30 * S,
-  /** The others send men to take it back: the first so long after they have lost it, then again and again. As many as it takes for whoever is there: nobody, one, two and so on. */ first: 20 * S, again: 150 * S, men: [2, 2, 4, 5, 7, 9], each: 1.8,
+  /** The others send men to take it back: the first so long after they have lost it, then again and again. As many as it takes for whoever is there: nobody, one, two and so on. */ first: 45 * S, again: 4 * MIN, /** So often for one that is held; after that they leave it to whoever looks after the whole of it (`PRESS`). */ tries: 2, men: [2, 2, 4, 5, 7, 9], each: 1.8,
   /** Nobody's, with none of the others next to it: whoever has the ground round it has it after so long; next to both, whoever sends men there first, but not sooner than `empty`. */ swept: 4 * MIN, empty: 6 * MIN,
 } as const;
 /** Cut off: no way over their own ground leads to a place of theirs. Nobody comes, nothing is built, they fight worse, and one runs off in so long. */
 export const STARVES = 100 * S;
+/**
+ * The mesh (the owner, 31 December): small nodes along the front, many of them, within sight of each other; behind them camps on the ground that matters, far fewer, who send them men and grow into
+ * fortifications; behind these the towns; and behind the towns the empire, on four roads. Everybody gets his men from the one above him and from nowhere else (mesh/). All of it is theirs; ours has
+ * its own numbers.
+ */
+export const MESH = {
+  camp: {
+    /** Two camps are never nearer to each other than this, nor to the houses of a place, nor to the portal. */ apart: 420, offPlace: 200, offHome: 480,
+    /** What makes ground worth a camp, on top of what the spot is worth (worth.ts) and stands for (`RING.ground`): a road with woods or slopes on both sides, where one is seen late; and for each tenth of the ground round it that is too steep or wet for tents so much less. */ ambush: 3, uneven: 0.7,
+    /** It is a camp as long as the front runs no further from it than this; further back it is only a good spot. */ depth: 420,
+    /** So far on foot its own small nodes may lie, those of a place, and so far the town that sends its men. */ reach: 800, place: 950, town: 1900,
+    /** Who lives there, by stage (`POST`); never more than `most`, whatever the campaign and the answer say. */ men: [0, 7, 9, 12, 16], most: 26,
+    /** With fewer than `least` it backs nobody. For its small nodes it goes down to this share of its men, to take one back down to `keeps`. */ least: 4, share: 0.55, keeps: 3, /** In one party from the town. */ party: 6,
+    /** They build from the first day on, whether anybody fights there or not: so long after it has become a camp it may grow into that, and so long the work takes with all hands. Where there is fighting `hot` times as fast. */
+    after: [0, 0, 0, 3 * HOUR, 36 * HOUR], takes: [0, 1 * MIN, 10 * MIN, 20 * HOUR, 40 * HOUR], hot: 2,
+    /** On the first morning they have been there for so long. */ stood: 2 * HOUR,
+  },
+  node: { /** At a fire; where there is fighting; at most. */ men: 3, hot: 4, most: 6, /** How far one is built: a fire and one tent, which comes after so long. */ top: 1.25, after: 40 * MIN, /** In one party from the camp. */ party: 3 },
+  /** Nobody backs it any more: so long they wait for another camp to take them over, then one goes in so long. A camp whose town is lost and that finds no other goes as a whole after `camp`, back to the next one. */
+  dry: { holds: 12 * MIN, leaves: 3 * MIN, camp: 30 * MIN },
+  /** A few men out of a small node go against the nearest of ours, once in so long in all of the zone, and once more as often for every `per` of us who are on; with nobody on not at all. The node keeps one. */
+  push: { every: 9 * MIN, per: 20, men: [2, 4], keeps: 1 },
+  /** Of all they could take back: so much more does it count if it is what a town or a camp hangs on; and for what has fallen within so long. */
+  retake: { gate: 9, fresh: 5, within: 40 * MIN },
+  /** A town strikes out by itself as soon as so much of the ground round it is ours: at first once in the first of these, with all of it ours in the second; so many men at first and at last. Shut in it goes on with what it has, a tenth of its men at most. */
+  sally: { from: 0.35, every: [45 * MIN, 12 * MIN], men: [6, 14], tenth: 0.1 },
+  /** Of a town that is shut in: the next one sends a column to break the ring, first after so long, then again in so long; so many men, more with more of us on, one for each `per`. */
+  relief: { after: 35 * MIN, again: 100 * MIN, men: 8, per: 6, most: 18 },
+  cut: {
+    /** Cut off, they go on for so long: a small node; a camp, by its stage. */ node: 10 * MIN, camp: [60 * MIN, 60 * MIN, 75 * MIN, 95 * MIN, 120 * MIN],
+    /** When so much of that has gone by they try to break out, with half of those who are left, if they are so many. */ tries: [0.3, 0.65], least: 4,
+    /** Then they give up: one in so long goes, first the enslaved, who are so many of ten; whoever is left goes at the nearest of ours, so many at once at most. */ leaves: 40 * S, slaves: 4, last: 8,
+  },
+  siege: {
+    /** What a town that is shut in has in store lasts so many hours, by kind of place, times the weight of the zone; with nobody of us on it goes down only so fast. The way open again, it is full after `fills` hours. */
+    hours: { post: 1.5, works: 2.5, village: 2.5, warcamp: 8, town: 30 }, night: 0.35, fills: 10,
+    /** What one sees of it in three steps: with more than the first of its stores left, with more than the second, with less. So many times as slowly do men come back into its streets; at the last nobody does any more. */ steps: [0.66, 0.33], slow: [2, 4, Infinity],
+  },
+  /** Patrols go out from the camps, along their small nodes and back: one for so many nodes at the front, so many men, never more than so many; the next one no sooner than after so long. */
+  patrol: { per: 7, men: 3, mostMen: 6, most: 18, every: 3 * MIN, keeps: 5 },
+  /**
+   * The campaign gets harder with the days on which somebody plays, slowly, and only by what arrives on the four roads: columns of men with a wagon of so many loads, to whichever place
+   * is short of them. Whoever stops them, or holds the ground at the gate they come through, slows all of it down. Lines with one number for each of `days`; the last one is the ceiling.
+   */
+  empire: { /** The more there are to come, the longer the column: as many as come in five minutes, but between these two. */ column: [10, 20], load: 8, days: [0, 2, 5, 10, 20, 35], /** Men in an hour, on top of the answer (`PACE.answer.fresh`). */ fresh: [2, 3, 5, 8, 11, 13], /** So many times as many men in each camp. */ camp: [1, 1.1, 1.25, 1.4, 1.6, 1.75], /** So many times as many patrols. */ patrols: [1, 1.1, 1.3, 1.6, 2, 2.2], /** How well led and armed they are at least. */ tier: [0, 0, 0.6, 1, 1.7, 2.3] },
+} as const;
 /** The first morning: nobody of theirs sits nearer to the portal than this, and they never come so far later on. */
 export const BEGIN = { quiet: 430, /** So many of a hundred of their first outposts are empty: gaps to slip through. */ gaps: 0, /** The same for those that are only open ground or the edge of a wood. */ bare: 0, /** Of a hundred on a road so many have tents and a barricade already, for they have been there longer. */ camps: 35, /** No fire so near to where the first evening is played. */ hush: 70 } as const;
 
@@ -97,14 +141,16 @@ export const PACE = {
   },
   /** With more of us on more of them come: once more as often and one more attack at once for every `per` of us, and `fresh` men more in an hour for each. A quiet server is left as it is. `ours`: one more party of our men on the road for so many. */
   crowd: { per: 40, fresh: 4, ours: 8 },
+  /**
+   * "Where the players push, more show up to solidify the new front and push back" (the owner, 31 December). A zone gives away `day` of its outposts within a day, and `first` more on the first one, before
+   * anybody further inland gets up for it. For every time as much again that we take they are so much more: men at each post, how many come and how often, how many attacks at once, how well
+   * armed, men in an hour from further inland. So how long a zone takes goes by this number, however many of us are on, and whoever is too few for it is left alone by it.
+   */
+  surge: { day: 0.05, first: 0.05, most: 4, men: 0.15, come: 0.15, often: 0.4, more: 1, tier: 0.6, fresh: 90 },
   /** In the ground of a town that is still theirs they come so many times as many, and so much sooner than elsewhere: whoever wants to keep that ground needs the town. */
   walls: { come: 1.3, pull: 4 },
-  /**
-   * A town of theirs lives on what comes in past the outposts round it. While `ring` of those in its ground are ours nothing does, and what it has in store lasts so many days, by kind of place
-   * (times the weight of the zone); with the ring open again it is full after `fills` days. With full stores `full` times as many men stand in it as with none: one can storm it at any time, but
-   * whoever has starved it first has it much easier. So a town is won by holding the ground round it, day and night.
-   */
-  siege: { ring: 0.6, days: { post: 0.2, works: 1.6, village: 2, warcamp: 3, town: 4.5 }, fills: 2.5, full: 2.8 },
+  /** A town that is shut in lives on what it has in store (`MESH.siege`). With full stores `full` times as many men stand in it as with none: one can storm it at any time, but whoever has starved it first has it much easier. */
+  siege: { full: 2.8 },
   /** One of our men at an outpost goes home after so long, and sooner the further the nearest place of ours is: after half as long at `far` metres. Somebody has to walk there in his stead. */
   tires: { after: 18 * HOUR, far: 1400 },
   /** What a night may cost: where nobody of us defends anything they never throw us back further than to where we stood a day before, and `least` outposts more. With nobody on at all they come only once in `asleep` times the pause. */

@@ -10,7 +10,10 @@ import type { Net, OutpostId } from './types.ts';
 
 /** How it is on the first morning. */
 /** Round the portal it is ours from the first morning on, and they never come so far. */
-export const isHomely = (plan: FrontPlan, net: Net, site: number): boolean => { const home = homeOf(plan), s = net.sites[site]!; return s.id === home.id || (s.post !== null && hypot(s.x - home.x, s.z - home.z) < BEGIN.quiet); };
+export const isHomely = (plan: FrontPlan, net: Net, site: number): boolean => homely(net, net.sites.findIndex((s) => s.id === homeOf(plan).id)).has(site);
+const near = new WeakMap<Net, ReadonlySet<number>>();
+/** All that is near enough and that one gets to on foot without leaving it: a rock whose only way up begins far outside is not round the portal, however near it stands. */
+export function homely(net: Net, home: number): ReadonlySet<number> { const had = near.get(net); if (had) return had; const h = net.sites[home]!, out = new Set([home]), list = [home]; for (const i of list) for (const j of net.near[i]!) { const s = net.sites[j]!; if (!out.has(j) && s.post && hypot(s.x - h.x, s.z - h.z) < BEGIN.quiet) { out.add(j); list.push(j); } } near.set(net, out); return out; }
 /** Whether this one is one of the gaps of the first days: never on a road, there somebody always sits. */
 export const isGap = (net: Net, site: number): boolean => { const p = net.sites[site]!.post; return p !== null && !p.road && hashString(`gap ${p.id}`) % 100 < (p.lie === 'open' || p.lie === 'wood' ? BEGIN.bare : BEGIN.gaps); };
 /**
@@ -19,7 +22,11 @@ export const isGap = (net: Net, site: number): boolean => { const p = net.sites[
  */
 export const HUSHED: { readonly x: number; readonly z: number }[] = [];
 const hushed = new WeakMap<Net, ReadonlySet<number>>();
-export function isHushed(net: Net, site: number): boolean { let h = hushed.get(net); if (!h) hushed.set(net, h = new Set(net.sites.flatMap((s, i) => (s.post && HUSHED.some((q) => hypot(q.x - s.x, q.z - s.z) < BEGIN.hush) ? [i] : [])))); return h.has(site); }
+export function isHushed(net: Net, site: number): boolean {
+  let h = hushed.get(net); if (h) return h.has(site); const round = near.get(net), at = round && net.sites[round.values().next().value!];
+  // And a rock right beside the portal that nobody gets up to but through them: he who sat there would be the first one a newcomer sees, and nobody of ours could ever join him.
+  h = new Set(net.sites.flatMap((s, i) => (s.post && (HUSHED.some((q) => hypot(q.x - s.x, q.z - s.z) < BEGIN.hush) || (at && hypot(at.x - s.x, at.z - s.z) < BEGIN.quiet && !round.has(i))) ? [i] : []))); if (round) hushed.set(net, h); return h.has(site);
+}
 /** Whether they have had time to pitch tents there before the first morning. */
 export const isSettled = (net: Net, site: number): boolean => { const p = net.sites[site]!.post; return p !== null && p.road && hashString(`camp ${p.id}`) % 100 < BEGIN.camps; };
 export const stuffKind = (n: NodeDef): keyof typeof STUFF.holds => (n.ring === 0 ? 'home' : placeOf(n));

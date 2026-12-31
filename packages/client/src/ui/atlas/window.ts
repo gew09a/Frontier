@@ -15,7 +15,7 @@ import type { Part, Ui } from '../ui.ts';
 import { between, closer, fromX, fromY, keepIn, near, stepOf, toX, toY, wholeContinent, wholeZone, zoneShare, type Eye, type Hole, type Level, type Step } from './camera.ts';
 import { createInk, crosses, frontOf, type Area, type Front } from './ink.ts';
 import { createHouses } from './houses.ts';
-import { LINE_M, createBoard, type Sign } from './marks.ts';
+import { LINE_M, createBoard, type Sign, type Tie } from './marks.ts';
 import { createSheets, type Sheets } from './sheets.ts';
 import { drawSide, quests } from './side.ts';
 import { exitSigns, newsSigns, outpostSigns, peopleSigns, placeSigns, roadSigns, wildSigns } from './signs.ts';
@@ -44,6 +44,7 @@ export function createAtlas(ui: Ui, mount: HTMLElement, tracking: Tracking): Par
   mount.appendChild(win.el);
   let view: HTMLElement | null = null, parts: ReturnType<typeof lay> | null = null, seen = false, broken = '';
   let hole: Hole = { w: 1200, h: 760, pad: SIDE_W }, level: Level = 'zone', eye: Eye = wholeZone(hole), goal: Eye = eye, last: Eye | null = null, flight: { from: Eye; to: Eye; at: number } | null = null;
+  let ties: readonly Tie[] = [], tied = 0;
   let stale = true, moved = true, nextSigns = 0, nextRoad = 0, areas: Area[] = [], front: Front = NOTHING, hover: string | null = null, held = false, turn = NaN, warOf: unknown = null, warAt = -1, along: (readonly [number, number])[] = [], alongFront: (readonly [number, number])[] = [], step_ = 0, inked = '', settled = '', fronts = 0, followed = tracking.followed;
   const lost = (): void => { broken = 'The map could not be loaded. Close it and open it again.'; };
   const whole = (): Hole => ({ ...hole, pad: 0 }), now_ = (): Hole => (level === 'zone' ? hole : whole());
@@ -65,7 +66,7 @@ export function createAtlas(ui: Ui, mount: HTMLElement, tracking: Tracking): Par
       ...SEAS.map((n) => ({ el: div(`atlas__area is-sea ${n.wide ? 'is-wide' : ''}`, names, n.name), x: n.x, z: n.z, on: n.on, room: 1e6, w: 0, px: n.x, pz: n.z, there: true })), ...UNCHARTED.map((n) => ({ el: div('atlas__area is-blank', names, 'Uncharted'), x: n.x, z: n.z, on: 'continent' as Level, room: 1e6, w: 0, px: n.x, pz: n.z, there: true })),
     ];
     const zones: { el: HTMLElement; x: number; z: number; name: string }[] = [], board = createBoard(signs, () => (step_ === 0 ? alongFront : along), (s, el) => { show(s, el); }); board.set('out', exitSigns());
-    const show = (s: Sign | null, el: HTMLElement | null): void => { card.replaceChildren(); card.hidden = !s?.tip; if (!s?.tip || !el) return; s.tip(card); setCard(toX(eye, now_(), s.x), toY(eye, now_(), s.z), s.size / 2 + 8); };
+    const show = (s: Sign | null, el: HTMLElement | null): void => { const had = ties.length; ties = s?.ties?.() ?? []; if (had || ties.length) { tied++; moved = true; } card.replaceChildren(); card.hidden = !s?.tip; if (!s?.tip || !el) return; s.tip(card); setCard(toX(eye, now_(), s.x), toY(eye, now_(), s.z), s.size / 2 + 8); };
     const setCard = (x: number, y: number, off: number): void => { const o = now_(), w = card.offsetWidth, hh = card.offsetHeight, right = x + off + w < o.w - o.pad - 8; card.style.transform = `translate(${Math.round(right ? x + off : Math.max(8, x - off - w))}px,${Math.round(Math.max(54, Math.min(o.h - hh - 10, y - hh / 2)))}px)`; };
     card.hidden = true;
     return { sheets, ink: createInk(canvas), names, signs, card, side, tools, key, wait, mates, mine, arrow, pointed, steps, says, zones, board, setCard, group };
@@ -119,7 +120,7 @@ export function createAtlas(ui: Ui, mount: HTMLElement, tracking: Tracking): Par
   };
   let moving = false, heldBar: HTMLElement | null = null, heldBy: HTMLElement | null = null; const houses = createHouses();
   const place = (): void => {
-    const p = parts!, o = now_(), dense = ui.scale * Math.min(2, window.devicePixelRatio || 1), step = (step_ = stepOf(eye.k, hole)) as Step, share = zoneShare(eye.k, o), key = `${eye.x}|${eye.z}|${eye.k}|${o.w}|${o.h}|${o.pad}|${dense}|${hover}|${p.sheets.continent !== null}|${areas.map((a) => a.x + a.look).join()}`; moved = false;
+    const p = parts!, o = now_(), dense = ui.scale * Math.min(2, window.devicePixelRatio || 1), step = (step_ = stepOf(eye.k, hole)) as Step, share = zoneShare(eye.k, o), key = `${eye.x}|${eye.z}|${eye.k}|${o.w}|${o.h}|${o.pad}|${dense}|${hover}|${p.sheets.continent !== null}|${areas.map((a) => a.x + a.look).join()}|${tied}`; moved = false;
     p.sheets.place(eye, o, dense, moving); const still = share > 0.98; p.signs.hidden = !still; if (still) p.board.place(eye, o, step, moving);
     // A name of a country gives way: to signs, to their names and to the front, by a few steps within its country; else it is left out.
     const anew = settled !== `${step}|${Math.round(Math.log(eye.k) * 60)}|${warOf === null}|${fronts}`; if (anew && still) settled = `${step}|${Math.round(Math.log(eye.k) * 60)}|${warOf === null}|${fronts}`;
@@ -129,7 +130,7 @@ export function createAtlas(ui: Ui, mount: HTMLElement, tracking: Tracking): Par
       if (on && n.w) { if (anew) { const at_ = step > 1 || n.room * eye.k < 21 ? undefined : TRIES.map(([a, b]) => [n.x + a * n.room, n.z + b * n.room] as const).find(([x, z]) => { const px = toX(eye, o, x), py = toY(eye, o, z); return p.board.free(eye, o, px, py, n.w + 10, 22) && p.says.every((q) => q === n || !q.w || !q.there || !placed.has(q) || Math.abs(toX(eye, o, q.px) - px) > (q.w + n.w) / 2 + 14 || Math.abs(toY(eye, o, q.pz) - py) > 26) && !crosses(front, eye, o, px, py, n.w + 8, 22); }); n.there = at_ !== undefined; placed.add(n); if (at_) [n.px, n.pz] = at_; } on = n.there; }
       n.el.hidden = !on; if (on) n.el.style.transform = `translate(${toX(eye, o, n.px).toFixed(1)}px,${toY(eye, o, n.pz).toFixed(1)}px) translate(-50%,-50%)`;
     }
-    if (key !== inked && landInstalled()) { inked = key; p.ink.draw(eye, o, dense, { step, front, areas, hover, houses: houses.all, continent: p.sheets.continent, set: `${settled}|${p.board.version}`, free: (x, y, w, hh) => p.board.free(eye, o, x, y, w, hh) && p.says.every((n) => n.el.hidden || !n.w || Math.abs(toX(eye, o, n.px) - x) > (n.w + w) / 2 || Math.abs(toY(eye, o, n.pz) - y) > (14 + hh) / 2) }); }
+    if (key !== inked && landInstalled()) { inked = key; p.ink.draw(eye, o, dense, { step, front, areas, ties, hover, houses: houses.all, continent: p.sheets.continent, set: `${settled}|${p.board.version}`, free: (x, y, w, hh) => p.board.free(eye, o, x, y, w, hh) && p.says.every((n) => n.el.hidden || !n.w || Math.abs(toX(eye, o, n.px) - x) > (n.w + w) / 2 || Math.abs(toY(eye, o, n.pz) - y) > (14 + hh) / 2) }); }
     for (const n of p.zones) { n.el.hidden = share > 0.2; const me = state.me, y = toY(eye, o, n.z), under = n.name === HOME_ZONE && me && Math.abs(toY(eye, o, me.z) - y) < 58 ? toY(eye, o, me.z) + 58 : y; if (!n.el.hidden) n.el.style.transform = `translate(${toX(eye, o, n.x).toFixed(1)}px,${under.toFixed(1)}px) translate(-50%,-50%)`; n.el.classList.toggle('is-over', n.name === hover); }
   };
 

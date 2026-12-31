@@ -146,7 +146,7 @@ const TITLES: Readonly<Partial<Record<Role['job'], string>>> = { soldier: 'Soldi
 const LINES: Readonly<Partial<Record<Role['job'], readonly string[]>>> = {
   soldier: SOLDIERS_SAY,
   yard: ['The wagons leave as soon as they are loaded.', 'Make sure everything is tied down.', 'We could use some help with the loading.'],
-  folk: ['We lost our house in the war.', 'We want to build a new home here.', 'My children are still afraid of the Vhar.', 'Thank you for protecting us.', 'There is a lot of work to do here.'],
+  folk: ['We lost our house in the war.', 'We want to build a new home here.', 'My children are still afraid of the Vhar.', 'Thank you for protecting us.', 'There is a lot of work to do here.', 'Two dwarves came by this morning, with iron rings still on their wrists.'],
 };
 /** Where somebody of ours wakes up: the nearest place that is not being fought over and has a shrine, else where we came ashore. */
 export function wakeAt(zone: Zone, x: number, z: number): { x: number; z: number; yaw: number } | null {

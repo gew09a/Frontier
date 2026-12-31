@@ -3,13 +3,14 @@ import { FRONT_PLAN, groundsFor } from '@frontier/shared/frontline';
 import type { Run } from '../frontline/theatre.ts';
 import { toX, toY, zoneShare, type Eye, type Hole, type Step } from './camera.ts';
 import type { Continent } from './sheets.ts';
+import type { Tie } from './marks.ts';
 import { HOME_ZONE } from './words.ts';
 
 /** Everything on the map that is a line or an area, drawn anew whenever one looks from somewhere else: so a road is as sharp from near as from afar. Metres in, px out. */
 export interface Area { readonly x: number; readonly z: number; readonly r: number; readonly look: 'quest' | 'followed' | 'foes' }
 /** Their line as it runs, and on which side of every run the ground before it lies: 1 to its left, -1 to its right. */
 export interface Front { readonly runs: readonly { readonly points: Run; readonly ours: 1 | -1 }[] }
-export interface Scene { readonly step: Step; readonly front: Front; readonly areas: readonly Area[]; readonly hover: string | null; readonly continent: Continent | null; /** Houses where people live, metres: only from near. */ readonly houses: readonly Path2D[]; /** Another word whenever names have to be set anew; and whether anything lies there already: signs and their names come first. */ readonly set: string; readonly free: (x: number, y: number, w: number, h: number) => boolean }
+export interface Scene { readonly step: Step; readonly front: Front; readonly areas: readonly Area[]; /** Who sends whom his men, of the one somebody points at. */ readonly ties?: readonly Tie[]; readonly hover: string | null; readonly continent: Continent | null; /** Houses where people live, metres: only from near. */ readonly houses: readonly Path2D[]; /** Another word whenever names have to be set anew; and whether anything lies there already: signs and their names come first. */ readonly set: string; readonly free: (x: number, y: number, w: number, h: number) => boolean }
 
 const DARK = 'rgb(16 20 22 / .72)', WATER = '#679aa9', BANK = 'rgb(22 42 50 / .6)', PAVED = '#f0e3c0', TRACK = '#d9c693', ROAD_RIM = 'rgb(36 27 17 / .82)', THEIRS = '#ff7a4f', GOLD = '#ffd36b';
 const TOOTH_PX = 30;
@@ -108,6 +109,7 @@ export function createInk(canvas: HTMLCanvasElement): Ink {
       world(e, o, scale); stroke(p, THEIRS, 2.8, k);
     }
     flat(scale);
+    for (const [rim, px] of [[true, 4.6], [false, 2]] as const) for (const t of s.ties ?? []) { const x = toX(e, o, t.from.x), y = toY(e, o, t.from.z), u = toX(e, o, t.to.x), v = toY(e, o, t.to.z); g.beginPath(); g.moveTo(x, y); g.lineTo(u, v); g.strokeStyle = rim ? 'rgb(20 8 5 / .7)' : t.up ? '#ffb08e' : '#ffe0c2'; g.lineWidth = px + (t.up ? 1 : 0); g.setLineDash(t.up && !rim ? [7, 4] : []); g.stroke(); g.setLineDash([]); if (!rim) { g.beginPath(); g.arc(u, v, 3.4, 0, Math.PI * 2); g.fillStyle = '#ffe0c2'; g.fill(); } }
     if (s.step > 0) {
       const size = s.step === 1 ? 11 : 12.5; g.font = `italic 500 ${size}px Inter, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
       if (setAs !== s.set) {

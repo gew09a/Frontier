@@ -13,6 +13,7 @@ import { lineLife } from './ours/men.ts';
 import { reserveLife, tendReserve } from './ours/reserve.ts';
 import { buildWalls, tellLine } from './ours/walls.ts';
 import { tendBanners, tendFights } from './fight.ts';
+import { rollGoing } from './going.ts';
 import { frontIn, openIn, outpostSpawn, warOf, type Column, type Front } from './state.ts';
 import { look, tellFront, tellNewcomer } from './tell.ts';
 import { buildCamps, campLife, leavesPlace, newcomer, tendCamps, walkIn } from './yards.ts';
@@ -30,8 +31,10 @@ export const outpostsOfTheShore: FrontPart = {
   },
   run(zone) {
     const f = warIn(zone), o = frontIn(zone); if (!f || !o || !f.war.front) return;
-    if (zone.now >= o.stepAt) { const dt = o.stepAt === 0 ? STEP_MS : Math.min(5000, zone.now - o.stepAt + STEP_MS); o.stepAt = zone.now + STEP_MS; tendBanners(f, o, dt * f.fast); look(f, o); tendBands(f, o); tendFights(f, o); tendCamps(f, o); tellFront(f, o); tellLine(f); tendOurMen(f); tendReserve(f); tendTraffic(f); }
-    buildCamps(f, o); buildWalls(f); drag(f, 0.05); rollBands(f); walkIn(zone, o); rollCarts(f); tendOurs(f);
+    if (zone.now >= o.stepAt) { const dt = o.stepAt === 0 ? STEP_MS : Math.min(5000, zone.now - o.stepAt + STEP_MS); /* A quarter of a second beside the step of the war itself, from the second time on. */ o.stepAt = zone.now + (o.stepAt === 0 ? STEP_MS * 1.25 : STEP_MS); o.halfAt = zone.now + STEP_MS / 4; tendBanners(f, o, dt * f.fast); look(f, o); tellFront(f, o); tellLine(f); tendTraffic(f); }
+    // What of it is flesh and timber, in a step of its own.
+    else if (o.halfAt > 0 && zone.now >= o.halfAt) { o.halfAt = 0; tendBands(f, o); tendFights(f, o); tendCamps(f, o); tendOurMen(f); tendReserve(f); }
+    buildCamps(f, o); buildWalls(f); drag(f, 0.05); rollBands(f); rollGoing(f); walkIn(zone, o); rollCarts(f); tendOurs(f);
   },
   arrived(zone, p) { const f = warIn(zone), o = frontIn(zone); if (f && o) tellNewcomer(f, o, p); },
   leave(zone) { const f = warIn(zone), o = frontIn(zone); if (f && o) for (const id of [...o.columns.keys()]) vanish(f, o, id); },

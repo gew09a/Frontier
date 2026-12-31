@@ -1,9 +1,10 @@
 import { hypot } from '../../exact.ts';
 import { contRoadDistance, contRoads, contSites } from '../../continent/index.ts';
 import { hashString } from '../../rng.ts';
-import { roomOf } from '../theatre.ts';
+import { homeOf, roomOf } from '../theatre.ts';
 import type { FrontPlan, NodeId } from '../types.ts';
 import { cellOf, FIELD_M, fieldOf, lieAt, stepCost, xOf, zOf, type Field } from './field.ts';
+import { keysOf } from './mesh/keys.ts';
 import { outpostsOf } from './sites.ts';
 import { NET } from './tuning.ts';
 import type { Link, LinkEnd, LinkId, Net, OutpostDef, OutpostId, Site, SiteId } from './types.ts';
@@ -44,7 +45,7 @@ function work(plan: FrontPlan, f: Field): Net {
     const ends = [...p.ends].map(([site, q]): LinkEnd => ({ site, x: q.x / q.n, z: q.z / q.n })); mine[a]!.push(links.length); mine[b]!.push(links.length);
     links.push({ id: `${sites[a]!.id}|${sites[b]!.id}` as LinkId, a, b, m: Math.round(p.m + room), ends, at: p.at });
   }
-  return { key: hashString(posts.map((p) => `${p.x},${p.z}`).join(';')).toString(36), grid: [f.n, f.x0, f.z0, FIELD_M], sites, links, of: mine, near: mine.map((l, i) => l.map((k) => across(links[k]!, i))), owner, back };
+  return { key: hashString(posts.map((p) => `${p.x},${p.z}`).join(';')).toString(36), grid: [f.n, f.x0, f.z0, FIELD_M], sites, links, of: mine, near: mine.map((l, i) => l.map((k) => across(links[k]!, i))), owner, back, keys: keysOf(f, sites, sites.findIndex((s) => s.id === homeOf(plan).id)) };
 }
 function fillSmall(f: Field, owner: Int16Array): void {
   const { n } = f, seen = new Uint8Array(owner.length), list: number[] = [];
@@ -110,8 +111,11 @@ function wayOf(plan: FrontPlan, link: number): Way {
 }
 /** Metres from the one to the other. */
 export const metresOf = (plan: FrontPlan, link: number): number => wayOf(plan, link).length;
+/** Of every link, as a list: for whoever asks for thousands of them. */
+const lengths = new WeakMap<Net, Float64Array>();
+export function metresAll(plan: FrontPlan): Float64Array { const net = netOf(plan); let l = lengths.get(net); if (!l) lengths.set(net, l = Float64Array.from(net.links, (_, k) => wayOf(plan, k).length)); return l; }
 /** All of them at once, before anybody is there: else the first time somebody is sent anywhere costs a step of the server two tenths of a second. */
-export function measureWays(plan: FrontPlan): void { netOf(plan).links.forEach((_, k) => { wayOf(plan, k); }); }
+export function measureWays(plan: FrontPlan): void { metresAll(plan); }
 export function footway(plan: FrontPlan, link: number): { readonly points: readonly (readonly [x: number, z: number])[]; readonly length: number } {
   const w = wayOf(plan, link), points = w.points ??= w.raw.map(([x, z]) => (lieAt(x, z).deep > 0.8 && contRoadDistance(x, z) > -0.5 ? bridgeAt(x, z) : [x, z] as const)); return { points, length: w.length };
 }

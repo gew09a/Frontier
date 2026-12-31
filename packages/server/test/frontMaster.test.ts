@@ -28,7 +28,7 @@ function game(people = 1) {
   return { world, zone, f, k, step, one: one!, two: two!, from, ask, record, propose, played, said: () => players[0]!.outbox.filter((o) => o.t === 'notice').map((o) => (o as { text: string }).text), yes: (id: string) => ask({ do: 'yes', id, order: record(id).order }), against: (o: Order) => m.f.objections({ plan: f.plan, war: f.war, trouble: m.tr.troubleIn(zone)!.q, council: k.c }, o) };
 }
 /** What of the war an order could change. */
-const gist = (w: War): string => JSON.stringify([Object.entries(w.nodes).map(([id, n]) => [id, n.phase, n.contest !== null]), w.convoys.filter((c) => c.hostile).length, w.will ?? null, Object.entries(w.budget).map(([id, n]) => [id, Math.round(n!)])]);
+const gist = (w: War): string => JSON.stringify([Object.entries(w.nodes).map(([id, n]) => [id, n.phase, n.contest !== null]), w.convoys.filter((c) => c.hostile).length, w.will ?? null, /* Where the front moves somebody is always on his way from a place to a camp. */ (w.front ? [] : Object.entries(w.budget)).map(([id, n]) => [id, Math.round(n!)])]);
 
 describe('the desk', () => {
   it('a proposal changes nothing, whatever it is; neither does a no', () => {

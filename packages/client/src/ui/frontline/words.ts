@@ -1,5 +1,6 @@
 import { FRONT_PLAN, INSIDE, PLACES, PLACE_SIZE, READY_WORDS, STREET, isSeat, landOf, leftToGo, linkBetween, linksOf, nodeOf, placeOf, placeSize, quartersOf, streetsOf, whereIs, type NodeId, type PlotKind, type WireConvoy, type WireNode, type WirePicket } from '@frontier/shared/frontline';
 import type { FrontView, NodeNow } from '../../contracts.ts';
+import { outposts } from '../../game/outpostGround.ts';
 
 /** The war for the Far Shore in the words of the HUD. */
 export const nodeName = (id: NodeId): string => nodeOf(FRONT_PLAN, id).name;
@@ -59,6 +60,8 @@ function wayThrough(n: NodeNow): Board | null {
 
 export interface Board { line: string; /** 0 to 1, or null: nothing to measure. */ bar: number | null; /** It matters now. */ hot: boolean }
 /** What is left to do for somebody who stands there. */
+/** How long a place that is shut in still lives on what it has. */
+export const storesOf = (q: { readonly left: number; readonly ms: number; readonly said: number }, now: number): string => { const min = Math.round((q.ms - (now - q.said)) / 60_000); return q.left <= 0 || min < 1 ? 'out of supplies' : min < 90 ? `supplies for ${min} ${min === 1 ? 'minute' : 'minutes'}` : `supplies for ${Math.round(min / 60)} hours`; };
 export function boardOf(f: FrontView, n: NodeNow, now: number): Board {
   const gone = now - n.at, fight = n.fight;
   if (fight?.planted) {
@@ -71,7 +74,7 @@ export function boardOf(f: FrontView, n: NodeNow, now: number): Board {
     if (n.load.convoy === null) return { line: `Wagons are being loaded at ${nodeName(n.load.from)}: ${clock(n.load.ms - gone)}. You can help load them`, bar: n.load.done, hot: false };
     return { line: c ? (c.beset ? 'The wagons are under attack' : `The wagons are on the road and arrive in ${clock(convoyEta(f, c, now))}`) : 'The wagons are being unloaded', bar: null, hot: c?.beset === true };
   }
-  if (n.phase === 'enemy') return theirs(f, n);
+  if (n.phase === 'enemy') { const b = theirs(f, n), q = outposts.shut(n.id); return q ? { ...b, line: `Cut off, ${storesOf(q, now)}. ${b.line}` } : b; }
   // Whoever stands in this yard could do something about it.
   if (n.yard !== undefined) { const to = [...f.nodes.values()].find((q) => q.load?.from === n.id && q.load.convoy === null); if (to) return { line: `Wagons for ${nodeName(to.id)}: ${clock(to.load!.ms - (now - to.at))}. You can help load them`, bar: n.yard, hot: true }; }
   const next = (['board', 'shrine', 'palisade', 'barracks', 'workshop'] as const).find((k) => (n.plots[k] ?? 0) < 1);

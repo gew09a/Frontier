@@ -1,5 +1,5 @@
 import type { FrontDevCommand } from '@frontier/shared';
-import { POST, groundAt, frontOf, cutOffAt, homeOf, placeOnWay, siteName, wayOfBand, metresAlong, type OutpostDef } from '@frontier/shared/frontline';
+import { POST, ringRound, isKey, outpostNet, siteNo, groundAt, frontOf, cutOffAt, homeOf, placeOnWay, siteName, wayOfBand, metresAlong, type OutpostDef } from '@frontier/shared/frontline';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
 import { setOut } from '../sim/zone.ts';
@@ -19,8 +19,13 @@ export function runPostCommand(world: World, p: PlayerEntity, cmd: Extract<Front
     return `${name[0]!.toUpperCase()}${name.slice(1)} (${d.id}, ${Math.round(far(d))} m): ${whose}, ${Math.ceil(w.men)} men, ${STAGE[Math.min(4, Math.floor(w.built + 0.001)) as 0]}${w.fight ? `, attacked by ${Math.ceil(w.fight.left)}` : ''}${w.lent ? `, ${w.lent} out searching` : ''}${cutOffAt(q, d.x, d.z) ? ', behind their line' : ''}. You stand on ${{ ours: 'our ground', theirs: 'their ground', held: 'ground that is only held', nobody: 'nobody\'s ground' }[groundAt(q, x, z)]}.`;
   };
   // From the side of the portal, with a view of it.
-  const before = (d: { x: number; z: number }): void => { const home = homeOf(f.plan), a = Math.atan2(home.x - d.x, home.z - d.z); setOut(zone, { player: p, to: zone.def.id, at: { x: d.x + Math.sin(a) * FROM_M, z: d.z + Math.cos(a) * FROM_M, yaw: a + Math.PI } }); };
+  const before = (d: { x: number; z: number }, m = FROM_M): void => { const home = homeOf(f.plan), a = Math.atan2(home.x - d.x, home.z - d.z); setOut(zone, { player: p, to: zone.def.id, at: { x: d.x + Math.sin(a) * m, z: d.z + Math.cos(a) * m, yaw: a + Math.PI } }); };
   if (cmd.do === 'goto') { const d = all.filter((q) => war(q).by === 'theirs' && war(q).men >= 1)[cmd.n ?? 0]; if (!d) return no('There is no outpost of theirs with anybody in it.'); const text = what(d); before(d); return { ok: true, text }; }
+  // The nearest of their camps, or the third after it.
+  if (cmd.do === 'camp') { const net = outpostNet(f.plan), d = all.filter((q) => war(q).by === 'theirs' && war(q).camp !== undefined && war(q).men >= 1 && isKey(net, siteNo(net, q.id)))[cmd.n ?? 0]; if (!d) return no('There is no camp of theirs near the front.'); const text = what(d); before(d, 36); return { ok: true, text }; }
+  if (cmd.do === 'patrol') { const b = f.war.front.bands.filter((q) => q.job === 'round').map((q) => ({ q, at: placeOnWay(wayOfBand(f.plan, q), metresAlong(f.plan, q) + 60) })).sort((q, r) => far(q.at) - far(r.at))[0]; if (!b) return no('No patrol is on its way just now.'); setOut(zone, { player: p, to: zone.def.id, at: { x: b.at.x + Math.cos(b.at.yaw) * 22, z: b.at.z - Math.sin(b.at.yaw) * 22, yaw: b.at.yaw - Math.PI * 0.75 } }); return { ok: true, text: `A patrol of ${Math.ceil(b.q.men)}.` }; }
+  // Everything round the nearest place of theirs is ours, and the way there from the portal: it is shut in.
+  if (cmd.do === 'ring') { const n = [...f.plan.nodes].filter((q) => q.ring > 0 && f.war.nodes[q.id].phase === 'enemy').sort((q, r) => far(q) - far(r))[0]; if (!n) return no('There is no place of theirs left.'); const net = outpostNet(f.plan), round = ringRound(net, siteNo(net, homeOf(f.plan).id), siteNo(net, n.id), 300, 570); for (const i of round) act(f, { t: 'front', d: { t: 'give', id: net.sites[i]!.post!.id, by: 'ours', men: 5, built: 2 } }); return { ok: true, text: `${n.name}: ${round.length} outposts round it are ours.` }; }
   if (cmd.do === 'wagon') {
     const on = f.war.front.bands.map((b) => ({ b, at: placeOnWay(wayOfBand(f.plan, b), metresAlong(f.plan, b) + 40) })).sort((a, b) => Number(b.b.job === 'haul') - Number(a.b.job === 'haul') || far(a.at) - far(b.at))[0]; if (!on) return no('Nobody is on the road just now.');
     setOut(zone, { player: p, to: zone.def.id, at: { x: on.at.x + Math.cos(on.at.yaw) * 14, z: on.at.z - Math.sin(on.at.yaw) * 14, yaw: on.at.yaw - Math.PI * 0.75 } }); return { ok: true, text: `${on.b.side === 'ours' ? 'Ours' : 'The Vhar'}: ${on.b.job === 'haul' ? 'a wagon with ' : ''}${Math.ceil(on.b.men)} men on their way to ${siteName(f.plan, on.b.via.at(-1)!)}.` };

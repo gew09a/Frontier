@@ -21,5 +21,6 @@ export interface Net {
   /** Another word for every other land, plan or rule. */ readonly key: string;
   readonly sites: readonly Site[]; readonly links: readonly Link[]; /** Of each site: its links, by number; and in the same order who lives at the other end. */ readonly of: readonly (readonly number[])[]; readonly near: readonly (readonly number[])[];
   /** Squares to a side, the first of them, and metres to one. */ readonly grid: readonly [n: number, x0: number, z0: number, step: number];
+  /** Of the outposts those on ground that is worth a camp (mesh/keys.ts), by number in `sites`. */ readonly keys: readonly number[];
   /** Whose ground a cell of the field is, by number of the site; -1: nobody gets there. */ readonly owner: Int16Array; /** The cell one comes from on the shortest way from its site. */ readonly back: Int32Array;
 }

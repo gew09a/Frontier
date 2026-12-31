@@ -1,13 +1,16 @@
-import { cutOffAt, groundAt, type OutpostId, type WireOutpost } from '@frontier/shared/frontline';
+import { cutOffAt, groundAt, type OutpostId, type SiteId, type WireOutpost } from '@frontier/shared/frontline';
 import { outposts, type BandNow, type OutpostNow } from '../../game/outpostGround.ts';
 import { glyph, type Glyph } from '../atlas/glyphs.ts';
-import type { Sign } from '../atlas/marks.ts';
+import type { Sign, Tie } from '../atlas/marks.ts';
 import { div } from '../dom.ts';
 import { clock, type Board } from './words.ts';
 
 /** The outposts of the front in the words of the HUD and as signs on the map (game/outpostGround.ts knows how they stand). */
 const men = (n: number): string => `${n} ${n === 1 ? 'soldier' : 'soldiers'}`, cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
-const STAGE = ['Outpost', 'Campfire', 'Camp', 'Earthworks', 'Fort'] as const, FOR = [1, 1, 2, 3, 5] as const;
+const STAGE = ['Outpost', 'Campfire', 'Camp', 'Earthworks', 'Fort'] as const;
+/** What theirs are called, and for how many: a small node of the ring, or a camp that sends the others their men. */
+const theirWord = (w: WireOutpost): string => (outposts.isCamp(w.id) ? (stageOf(w) > 3 ? 'Fort' : stageOf(w) > 2 ? 'Fortified camp' : 'Camp') : 'Watchpoint'), sizeFor = (n: number): string => (n < 5 ? '1 player' : n < 8 ? '2 players' : n < 14 ? '5 players' : '5 to 10 players');
+const hangs = (w: WireOutpost): string => { const t = outposts.ties(w.id); if (outposts.isCamp(w.id)) return t.to.length ? `. It sends its men to ${t.to.length} ${t.to.length === 1 ? 'watchpoint' : 'watchpoints'}` : ''; return w.front && !t.from ? '. No camp sends men here any more' : ''; };
 const stageOf = (w: WireOutpost): 0 | 1 | 2 | 3 | 4 => Math.min(4, Math.floor(w.lvl / 4)) as 0;
 export const postName = (id: OutpostId): string => cap(outposts.name(id).replace(/^the /, ''));
 export const isOurPost = (w: WireOutpost): boolean => w.by === 'ours' || w.held === 'ours';
@@ -19,11 +22,11 @@ export function postBoard(w: OutpostNow, now: number): Board {
   if (w.held === 'theirs') return { line: 'The Vhar have taken it. Drive them out before more arrive', bar: null, hot: true };
   const k = stageOf(w);
   if (w.by === 'ours') return { line: w.cut ? `Cut off. ${cap(men(w.men))} left, and nobody can get to them` : w.strip ? 'Our soldiers are taking it down. It is needed further ahead' : w.men < 1 ? 'Ours. Nobody is stationed here' : `${k ? STAGE[k] : 'Ours'}, held by ${men(w.men)}`, bar: null, hot: w.cut === true };
-  if (w.by === 'theirs' && w.men > 0) return { line: `${STAGE[k]} for ${FOR[k]} ${FOR[k] === 1 ? 'player' : 'players'}. ${men(w.men)}${w.strip ? '. They are taking it down' : w.cut ? '. Cut off from their lines' : ''}`, bar: null, hot: false };
+  if (w.by === 'theirs' && w.men > 0) return { line: w.cut ? `Cut off. ${cap(men(w.men))} left, and no more can come` : `${theirWord(w)} for ${sizeFor(w.men)}. ${cap(men(w.men))}${w.strip && !outposts.isCamp(w.id) ? '. They are taking it down' : hangs(w)}`, bar: null, hot: false };
   return { line: 'Nobody is here. Stand at the fire to raise our banner', bar: null, hot: false };
 }
 const JOB: Readonly<Record<BandNow['job'], string>> = { man: 'Reinforcements', join: 'Reinforcements', haul: 'Supply wagon', take: 'Attackers', round: 'Patrol', home: 'On the way back' };
-export const bandName = (b: BandNow): string => (b.side === 'ours' ? JOB[b.job] : b.job === 'haul' ? 'Vhar wagon' : b.job === 'round' ? 'Vhar patrol' : `${b.men} Vhar soldiers`);
+export const bandName = (b: BandNow): string => (b.side === 'ours' ? JOB[b.job] : b.why === 'relief' ? 'Vhar relief column' : b.job === 'haul' ? (b.men > 5 ? 'Vhar column' : 'Vhar wagon') : b.job === 'round' ? 'Vhar patrol' : `${b.men} Vhar soldiers`);
 const goal = (b: BandNow): string => (outposts.all().some((d) => d.id === b.to) ? outposts.name(b.to as OutpostId) : 'the rear');
 export const bandBoard = (b: BandNow, now: number): Board => (b.mps === 0 ? { line: 'Fighting on the road', bar: null, hot: true } : { line: `${b.side === 'ours' ? `${cap(men(b.men))}, to ${goal(b)}` : `To ${goal(b)}`}, ${clock(outposts.bandEta(b, now))}`, bar: null, hot: b.job === 'take' });
 /** The nearest of those on the road, within `m` metres. */
@@ -38,11 +41,13 @@ export const bandFace = (b: BandNow, now: number): Face => ({ key: `band:${b.id}
 
 const LOOK: readonly Glyph[] = ['picket', 'fire', 'camp', 'earthworks', 'fort'], PX = [11, 15, 17, 18, 21] as const;
 const said = (title: string, line: string) => (card: HTMLElement): void => { div('atlas__cardhead', card, title); div('atlas__cardline', card, `${line}.`); };
+/** Lines from whoever sends the men to whoever gets them, while somebody points at one of theirs. */
+export function tiesOf(d: { readonly id: SiteId; readonly x: number; readonly z: number }): Tie[] { const t = outposts.ties(d.id); return [...(t.from ? [{ from: t.from, to: d, up: true }] : []), ...t.to.map((q) => ({ from: d, to: q }))]; }
 /** Those at the front from afar, all others only from near: two hundred signs at once say nothing. */
 export function postSigns(now: number): Sign[] {
   return outposts.all().flatMap((d): Sign[] => {
-    const w = outposts.now(d.id), ours = isOurPost(w), hot = isBusy(w), k = stageOf(w), bare = w.men < 1 && !hot && k === 0; if (bare && w.by !== 'ours') return [];
-    return [{ key: `post ${d.id}`, x: d.x, z: d.z, look: `is-picket ${hot ? 'is-hot' : ours ? 'is-ours' : 'is-theirs'}`, svg: glyph(LOOK[w.men < 1 && !hot ? 0 : k]!), size: PX[bare ? 0 : k]!, from: hot ? 0 : w.front && w.men > 0 ? 1 : 2, tip: said(postName(d.id), postBoard(w, now).line) }];
+    const w = outposts.now(d.id), ours = isOurPost(w), hot = isBusy(w), k = stageOf(w), bare = w.men < 1 && !hot && k === 0, camp = !ours && outposts.isCamp(d.id) && k > 1; if (bare && w.by !== 'ours') return [];
+    return [{ key: `post ${d.id}`, x: d.x, z: d.z, look: `is-picket ${hot ? 'is-hot' : ours ? 'is-ours' : 'is-theirs'}`, svg: glyph(LOOK[w.men < 1 && !hot ? 0 : k]!), size: camp ? 23 : ours ? PX[bare ? 0 : k]! : 12, from: hot || (camp && w.men > 0) ? 0 : w.front && w.men > 0 ? 1 : 2, tip: said(postName(d.id), postBoard(w, now).line), ...(ours ? {} : { ties: () => tiesOf(d) }) }];
   });
 }
 export const bandSigns = (now: number): Sign[] => [...outposts.bands()].map((b): Sign => { const p = outposts.bandAt(b, now); return { key: `band ${b.id}`, x: p.x, z: p.z, look: `is-moving ${b.side === 'ours' ? 'is-ours' : 'is-theirs'} ${b.mps === 0 ? 'is-hot' : ''}`, svg: glyph(b.job === 'haul' ? 'wagon' : 'march'), size: 16, from: b.job === 'join' || b.job === 'take' ? 0 : 1, tip: said(bandName(b), bandBoard(b, now).line) }; });

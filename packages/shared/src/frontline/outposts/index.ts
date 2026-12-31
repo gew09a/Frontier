@@ -1,9 +1,9 @@
 export type { Lie, Link as OutpostLink, LinkId, Net as OutpostNet, OutpostDef, OutpostId, Side as FrontSide, Site as OutpostSite, SiteId } from './types.ts';
 export { fieldOf, type Field } from './field.ts';
 export { netOf as outpostNet, siteNo, siteAt, linkNo, postOf as outpostOf, neighbours, footway, measureWays } from './net.ts';
-export { NET, RING, POST, STRIP, STUFF, MEN, HEAT, PRESS, CLASH, TAKE, BEGIN, type Stage as OutpostStage } from './tuning.ts';
+export { NET, RING, MESH, POST, STRIP, STUFF, MEN, HEAT, PRESS, CLASH, TAKE, BEGIN, type Stage as OutpostStage } from './tuning.ts';
 export { PACE as FRONT_PACE } from './tuning.ts';
-export { pressAnswer, answersFor, reachOf, ringOf, strengthOf as townStrength, fedShare, type Answer as FrontAnswer } from './pace.ts';
+export { pressAnswer, surgeOf, answersFor, reachOf, ringOf, strengthOf as townStrength, fedShare, type Answer as FrontAnswer } from './pace.ts';
 export { HUSHED, isHomely, isHushed } from './first.ts';
 export { FRONT_ON } from './switch.ts';
 export { OURS } from './ours/tuning.ts';
@@ -14,6 +14,12 @@ export { DECK_M, levelOf as wallLevel, wallStands, wallWorks, type WallLevel, ty
 export { copyOutposts, sideOf as sideOfSite, warAt as outpostAt, type Band, type OutpostsWar, type OutpostWar, type Places } from './state.ts';
 export { layOf, wantOf, yields, type Lay } from './front.ts';
 export { ranksOf, type Rank } from './ring.ts';
+export { backed, backingOf, gatesOf, type Backing } from './mesh/mesh.ts';
+export { isKey } from './mesh/keys.ts';
+export { ringRound } from './mesh/spread.ts';
+export { chainOut, siegeStep, slowAt } from './mesh/cut.ts';
+export { grownBy } from './mesh/want.ts';
+export { sharesOf as groundShares } from './mesh/push.ts';
 export { loadsIn } from './grow.ts';
 export { barricadeOf, type Barricade } from './barricade.ts';
 export { etaMs, leftOf as metresLeft, legOf, paceOf } from './men.ts';
@@ -21,7 +27,7 @@ export { beginOutposts, outpostDeed, outpostsFrom, tendOutposts, type OutpostDee
 export { siteName } from './names.ts';
 export { frontOf, openFront, placesOf, postsOnRoads, postsRound, roadHeldBy, postTier, type RoadPost } from './war.ts';
 export { YARD_R, standsAt, thingsAt, viewKeyOf, yardOf, type Post as YardPost, type Yard, type YardItem, type YardView } from './yard.ts';
-export { bandKey, placeOnWay, metresAlong, outpostLook, squareOf, takeNet, wayOfBand, whereBand, wireBands, wireOurs, wireNet, wireOutposts, type WireOurs, type OutpostServerMsg, type WireBand, type WireNet, type WireOutpost } from './wire.ts';
+export { bandKey, placeOnWay, metresAlong, outpostLook, squareOf, takeNet, wayOfBand, whereBand, wireBands, wireNet, wireOurs, wireOutposts, wireShut, type WireOurs, type OutpostServerMsg, type WireShut, type WireBand, type WireNet, type WireOutpost } from './wire.ts';
 export { hasNet } from './net.ts';
 export { frontLines, pageFront, theirsAt } from './page.ts';
 export { cutOffAt, groundAt, layNow, menOf, nextSite, placeBefore, type Front } from './ask.ts';
