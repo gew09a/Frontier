@@ -1,10 +1,122 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/crags.test.ts (8 tests) 174ms
+ ❯ packages/server/test/frontlinePlan.test.ts (5 tests | 3 failed) 1108ms
+   ❯ the first land (5)
+     ✓ has its nodes in their order, land after land, and none hangs on one road alone 2ms
+     × has ways of 700 to 2200 m, and never one that is steep, under water or broken off, bridges among them 128ms
+     × builds on level ground, and nothing in anything else or in the road 15ms
+     × keeps what stands for good off the roads, and there is something by every road 319ms
+     ✓ lets nobody out over the mountains, on whichever side 643ms
 
- Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  12:59:12
-   Duration  7.35s (transform 82%, import 16%, tests 2%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/frontlinePlan.test.ts > the first land > has ways of 700 to 2200 m, and never one that is steep, under water or broken off, bridges among them
+AssertionError: expected [ 'shore.0-shore.1 climbs 0.38', …(8) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "shore.0-shore.1 climbs 0.38",
++   "shore.3-shore.5: a step of 0.5 m at 1457 -894",
++   "shore.3-shore.5: a step of 0.6 m at 1458 -894",
++   "shore.5-shore.9 is 2702 m long",
++   "shore.5-shore.4 is 2415 m long",
++   "shore.5-shore.4: a step of 0.5 m at 1263 -182",
++   "shore.6-shore.8 is 2572 m long",
++   "shore.11-shore.8: a step of 0.4 m at 2319 1143",
++   "shore.11-shore.8 climbs 0.45",
++ ]
+
+ ❯ packages/server/test/frontlinePlan.test.ts:37:17
+     35|       const wet = p.filter((q) => (land.water(...q)?.depth ?? 0) > 0.5…
+     36|     }
+     37|     expect(bad).toEqual([]);
+       |                 ^
+     38|   });
+     39|   it('builds on level ground, and nothing in anything else or in the r…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  packages/server/test/frontlinePlan.test.ts > the first land > builds on level ground, and nothing in anything else or in the road
+AssertionError: expected [ 'shore.0 yard in the road', …(18) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "shore.0 yard in the road",
++   "shore.0 barracks in the road",
++   "shore.0 board in the road",
++   "shore.2 camp 1: 4.1 m uneven",
++   "shore.2 camp 2: 3.9 m uneven",
++   "shore.5 camp 0: 3.1 m uneven",
++   "shore.5 camp 1: 3.8 m uneven",
++   "shore.7 camp 0: 4.0 m uneven",
++   "shore.8 camp 0: 3.0 m uneven",
++   "shore.8 camp 1: 4.0 m uneven",
++   "shore.8 camp 2: 3.0 m uneven",
++   "shore.9 camp 0: 3.1 m uneven",
++   "shore.9 camp 1: 3.5 m uneven",
++   "shore.10 camp 0: 3.1 m uneven",
++   "shore.11 camp 0: 6.1 m uneven",
++   "shore.11 camp 1: 3.0 m uneven",
++   "shore.12 camp 0: 3.1 m uneven",
++   "shore.12 camp 2: 3.6 m uneven",
++   "shore.13 camp 1: 3.5 m uneven",
++ ]
+
+ ❯ packages/server/test/frontlinePlan.test.ts:55:17
+     53|     }
+     54|     for (const w of FRONT_WILDS) if (!reached(w.x, w.z)) bad.push(`${w…
+     55|     expect(bad).toEqual([]);
+       |                 ^
+     56|   });
+     57|   it('keeps what stands for good off the roads, and there is something…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  packages/server/test/frontlinePlan.test.ts > the first land > keeps what stands for good off the roads, and there is something by every road
+AssertionError: expected [ 'front_drum at 274 -407', …(13) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "front_drum at 274 -407",
++   "front_drum at 273 -412",
++   "sack_heap at 672 -1792",
++   "host_wagon at 678 -1783",
++   "bone_pile at 1066 -744",
++   "crates at 1085 -723",
++   "chop_block at 1406 728",
++   "ear_stone at 1509 1332",
++   "vhar_post at 1501 1311",
++   "f_ribs at 1622 -2771",
++   "bone_pile at 1624 -2780",
++   "f_nest at 1624 -2788",
++   "f_nest at 1629 -2787",
++   "f_bones at 1620 -2777",
++ ]
+
+ ❯ packages/server/test/frontlinePlan.test.ts:61:17
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 2 passed (5)
+   Start at  12:59:09
+   Duration  9.33s (import 53%, transform 35%, tests 12%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontlinePlan.test.ts,title=packages/server/test/frontlinePlan.test.ts > the first land > has ways of 700 to 2200 m%2C and never one that is steep%2C under water or broken off%2C bridges among them,line=37,column=17::AssertionError: expected [ 'shore.0-shore.1 climbs 0.38', …(8) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "shore.0-shore.1 climbs 0.38",%0A+   "shore.3-shore.5: a step of 0.5 m at 1457 -894",%0A+   "shore.3-shore.5: a step of 0.6 m at 1458 -894",%0A+   "shore.5-shore.9 is 2702 m long",%0A+   "shore.5-shore.4 is 2415 m long",%0A+   "shore.5-shore.4: a step of 0.5 m at 1263 -182",%0A+   "shore.6-shore.8 is 2572 m long",%0A+   "shore.11-shore.8: a step of 0.4 m at 2319 1143",%0A+   "shore.11-shore.8 climbs 0.45",%0A+ ]%0A%0A ❯ packages/server/test/frontlinePlan.test.ts:37:17%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontlinePlan.test.ts,title=packages/server/test/frontlinePlan.test.ts > the first land > builds on level ground%2C and nothing in anything else or in the road,line=55,column=17::AssertionError: expected [ 'shore.0 yard in the road', …(18) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "shore.0 yard in the road",%0A+   "shore.0 barracks in the road",%0A+   "shore.0 board in the road",%0A+   "shore.2 camp 1: 4.1 m uneven",%0A+   "shore.2 camp 2: 3.9 m uneven",%0A+   "shore.5 camp 0: 3.1 m uneven",%0A+   "shore.5 camp 1: 3.8 m uneven",%0A+   "shore.7 camp 0: 4.0 m uneven",%0A+   "shore.8 camp 0: 3.0 m uneven",%0A+   "shore.8 camp 1: 4.0 m uneven",%0A+   "shore.8 camp 2: 3.0 m uneven",%0A+   "shore.9 camp 0: 3.1 m uneven",%0A+   "shore.9 camp 1: 3.5 m uneven",%0A+   "shore.10 camp 0: 3.1 m uneven",%0A+   "shore.11 camp 0: 6.1 m uneven",%0A+   "shore.11 camp 1: 3.0 m uneven",%0A+   "shore.12 camp 0: 3.1 m uneven",%0A+   "shore.12 camp 2: 3.6 m uneven",%0A+   "shore.13 camp 1: 3.5 m uneven",%0A+ ]%0A%0A ❯ packages/server/test/frontlinePlan.test.ts:55:17%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontlinePlan.test.ts,title=packages/server/test/frontlinePlan.test.ts > the first land > keeps what stands for good off the roads%2C and there is something by every road,line=61,column=17::AssertionError: expected [ 'front_drum at 274 -407', …(13) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "front_drum at 274 -407",%0A+   "front_drum at 273 -412",%0A+   "sack_heap at 672 -1792",%0A+   "host_wagon at 678 -1783",%0A+   "bone_pile at 1066 -744",%0A+   "crates at 1085 -723",%0A+   "chop_block at 1406 728",%0A+   "ear_stone at 1509 1332",%0A+   "vhar_post at 1501 1311",%0A+   "f_ribs at 1622 -2771",%0A+   "bone_pile at 1624 -2780",%0A+   "f_nest at 1624 -2788",%0A+   "f_nest at 1629 -2787",%0A+   "f_bones at 1620 -2777",%0A+ ]%0A%0A ❯ packages/server/test/frontlinePlan.test.ts:61:17%0A%0A
