@@ -1,17 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/edges.test.ts (6 tests) 37097ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17846ms
-     ✓ ranger at 0 ms round trip 14347ms
-     ✓ mage at 120 ms round trip 19505ms
-     ✓ ranger at 120 ms round trip 15233ms
-     ✓ mage at 200 ms round trip 20503ms
-     ✓ ranger at 200 ms round trip 15491ms
+ ✓ packages/client/test/front-way.test.ts (4 tests) 21960ms
+   ✓ the way the arrow leads (4)
+     ✓ leads from the camp to everything a newcomer is sent for 10114ms
+     ✓ and from each heap to the next ones, from whichever side he comes 3143ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 2476ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  22:03:12
-   Duration  41.20s (tests 90%, transform 8%, import 2%)
+      Tests  4 passed (4)
+   Start at  22:04:03
+   Duration  22.16s (tests 100%)
 
