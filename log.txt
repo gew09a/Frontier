@@ -1,2 +1,45 @@
-packages/client/src/render/env/continent/index.ts(4,10): error TS2300: Duplicate identifier 'AT_HOME'.
-packages/client/src/render/env/continent/index.ts(17,10): error TS2300: Duplicate identifier 'AT_HOME'.
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] [PLUGIN_TIMINGS] JavaScript callbacks ran for 3.9s of the 5.2s build (76%).
+[WebServer] 
+[WebServer]   total  %build  calls  avg  max  callback
+[WebServer]       -       -     20    -    -  plugin vite:asset · load
+[WebServer]       -       -     37    -    -  plugin vite:css · transform
+[WebServer]       -       -      5    -    -  plugin vite:worker-import-meta-url · transform
+[WebServer]   … and 1 more callback without a time
+[WebServer] 
+[WebServer] A "-" means calls of that hook overlapped, so their times include other work.
+[WebServer] To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+[WebServer] 
+[WebServer] Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+[WebServer] 
+
+Running 8 tests using 1 worker
+
+(node:3062) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m3-accounts.spec.ts:57:3 › M3 accounts and characters › register, create, play, leave, log in again: it is all still there @smoke (43.2s)
+  ✓  2 tests/e2e/m3-accounts.spec.ts:116:3 › M3 accounts and characters › mistakes are answered next to the field they are in (20.7s)
+  ✓  3 tests/e2e/m3-accounts.spec.ts:146:3 › M3 accounts and characters › caps lock is pointed out (1.9s)
+  ✓  4 tests/e2e/m3-accounts.spec.ts:155:3 › M3 accounts and characters › a reload in the middle of playing leads straight back into the world; a second window takes the character over (39.5s)
+  ✓  5 tests/e2e/m3-accounts.spec.ts:183:3 › M3 accounts and characters › the server crashes in the middle of play: the same character comes back @smoke (25.4s)
+  ✓  6 tests/e2e/m3-accounts.spec.ts:197:3 › M3 accounts and characters › no server: says so, keeps trying, carries on by itself (26.4s)
+  ✓  7 tests/e2e/m3-accounts.spec.ts:211:3 › M3 accounts and characters › a login that has ended leads back to the login form (4.3s)
+  ✓  8 tests/e2e/m3-accounts.spec.ts:222:3 › M3 accounts and characters › delete asks for the name, and only then deletes (23.3s)
+
+  8 passed (3.9m)
