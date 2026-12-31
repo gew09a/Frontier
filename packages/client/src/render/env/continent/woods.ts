@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Land, ScatterProp } from '@frontier/shared';
+import { LAND_HALF, type Land, type ScatterProp } from '@frontier/shared';
 import { PLAIN } from '../../graphics.ts';
 import { createWorldMaterial } from '../../materials/index.ts';
 import { SHARE_GLSL } from '../../materials/share.ts';
@@ -213,7 +213,7 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
       for (const s of [...squares.values()]) if (!s.busy && reach(s.far ? FAR_M : NEAR_M, s.i, s.j) > (s.far ? end : mid) + (s.far ? 300 : 90)) drop(s);
       wanted = [];
       for (const far of PLAIN ? [false] : [false, true]) {
-        const size = far ? FAR_M : NEAR_M, r = far ? end : mid, i0 = Math.floor((eye.x - r) / size), i1 = Math.floor((eye.x + r) / size), j0 = Math.floor((eye.z - r) / size), j1 = Math.floor((eye.z + r) / size), edge = 5120 / size;
+        const size = far ? FAR_M : NEAR_M, r = far ? end : mid, i0 = Math.floor((eye.x - r) / size), i1 = Math.floor((eye.x + r) / size), j0 = Math.floor((eye.z - r) / size), j1 = Math.floor((eye.z + r) / size), edge = LAND_HALF / size;
         for (let j = Math.max(-edge, j0); j <= Math.min(edge - 1, j1); j++) for (let i = Math.max(-edge, i0); i <= Math.min(edge - 1, i1); i++) {
           const d = reach(size, i, j), s = squares.get(keyOf(far, i, j));
           // Nothing of a square is seen that lies wholly inside the ring before.

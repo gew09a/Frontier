@@ -153,7 +153,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   built.onClear = (cx, cz) => { feet?.stale(); wear?.stale(); cells.stir(cx, cz); woods.stir((cx + 0.5) * 64, (cz + 0.5) * 64); };
 
   // A neighbor's ground has come, or gone (game/nearLand.ts): whatever has been made of the land there is made again, and until then what was there stays.
-  const deaf = onNear((there) => { terrain.renew(there); cells.renew((cx, cz) => there(cx * 64, cz * 64, cx * 64 + 64, cz * 64 + 64)); woods.renew(there); patch.stale(); feet?.stale(); wear?.stale(); last.set(1e9, 0, 0); });
+  const deaf = onNear((there) => { terrain.renew(there); cells.renew((cx, cz) => there(cx * 64, cz * 64, cx * 64 + 64, cz * 64 + 64)); woods.renew(there); falls.renew(there); patch.stale(); feet?.stale(); wear?.stale(); last.set(1e9, 0, 0); });
   const eye = new THREE.Vector3(), stood = new THREE.Vector3();
   const slices = createSlices(); let busy = false;
   let smoke = -1, burning = 0, rested = 0, pool: WaterAt | null = null, coming: Steps<void> | null = null, arrived = 1;
