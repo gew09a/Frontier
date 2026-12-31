@@ -259,7 +259,7 @@ def paths(h, rivers, lines):
         lx, lz = (np.concatenate([l[k] for l in lines if not l.get('path')]) for k in ('x', 'z'))
         free = np.array([np.hypot(lx - a, lz - b).min() for a, b in zip(x, z)]) > 5
         was = at(h, x, z).astype(float)
-        lv = H.ease(was, 3) if p.get('level') else was[0] + (was[-1] - was[0]) * s / s[-1]
+        lv = H.ease(was, 3) if p.get('level') or p.get('over') else was[0] + (was[-1] - was[0]) * s / s[-1]
         flag = np.zeros(len(x), np.uint8)
         for c in Dr.Road.crossings(dict(x=x, z=z), rivers):
             # Stones to step on, or a shallow place: nobody has built a bridge here.
