@@ -1,12 +1,1 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/grown.test.ts (20 tests) 1280ms
-   ✓ a model made to fit (10)
-     ✓ those numbers are what our own trees have 872ms
-
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  20:55:32
-   Duration  10.21s (transform 73%, import 14%, tests 13%)
-
+types clean
