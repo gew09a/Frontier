@@ -420,8 +420,9 @@ One block, `PACE` in `outposts/tuning.ts`; what it does is in `pace.ts`. The own
 | What makes it slow | Number |
 |---|---|
 | The answer: by the share of the zone's outposts we have, more men at each post, more and larger attacks, better armed, more men from inland | `answer`, `crowd` |
+| **How fast we push:** what we have gained within a day against what a zone gives away in a day (`surge.day`, a share of its outposts). For every time as much again more of them show up, come more often and are better armed. This is the number that says how long a zone takes, and it does not matter how many of us are on | `surge`, `surgeOf` |
 | Our men go one road past the last place we hold and no further: an outpost beyond that is never joined | `pace.ts`, `reachOf` |
-| A town starves only while `ring` of the outposts in its ground are ours; with full stores `full` times as many men stand in it | `siege` |
+| A town starves only while it is shut in ("The mesh"); with full stores `full` times as many men stand in it | `siege`, `MESH.siege` |
 | Our men go home after a while, sooner the further they are from a place of ours | `tires` |
 | What a night may cost | `night` |
 | A zone further in: 1.5 to 3 | `zones` |
