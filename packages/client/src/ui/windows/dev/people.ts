@@ -2,7 +2,7 @@ import { CLASSES, type DevPerson } from '@frontier/shared';
 import { div, textOf } from '../../dom.ts';
 import { iconClass } from '../../icons/index.ts';
 import type { Ui } from '../../ui.ts';
-import { button, choice, sure, tick } from './kit.ts';
+import { button, choice, levelText, sure, tick } from './kit.ts';
 
 const MINUTES = [['5', '5 minutes'], ['10', '10 minutes'], ['30', '30 minutes'], ['60', 'an hour'], ['240', 'four hours']] as const;
 /** "3 h 12 min" */
@@ -32,7 +32,7 @@ export function peoplePage(ui: Ui, page: HTMLElement): { draw(): void; /** This 
       show(p: DevPerson) {
         el.dataset.name = p.name;
         art.className = `dman__art ${iconClass('cl', p.classId)}`;
-        name(p.name); what(`${CLASSES[p.classId].name.toLowerCase()}, level ${p.level}${p.dead ? ', dead' : ''}`); at(p.at);
+        name(p.name); what(`${CLASSES[p.classId].name.toLowerCase()}, ${levelText(p.level)}${p.dead ? ', dead' : ''}`); at(p.at);
         line(`${lasted(p.since)} · ${p.ping} ms${p.muted ? ` · muted for ${p.muted} min` : ''}`);
         if ((p.muted > 0) !== muted) { muted = p.muted > 0; mute.textContent = muted ? 'Unmute' : 'Mute'; m.el.hidden = muted; }
       },

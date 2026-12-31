@@ -378,6 +378,9 @@ function placesOf(zone: Zone, p: PlayerEntity, t: TaleEntry): Place[] {
   return out.sort((a, b) => d(a) - d(b)).slice(0, PLACES_MOST);
 }
 
+/** Dev: where one is sent next for a quest that is under way, the nearest first. Null: it is not. */
+export const goalsOf = (zone: Zone, p: PlayerEntity, id: string): readonly Place[] | null => { const t = p.tales.active.find((o) => o.id === id); return t ? placesOf(zone, p, t) : null; };
+
 const told = new WeakMap<PlayerEntity, { tales: TaleLog; places: string }>();
 export const forgetTales = (p: PlayerEntity): void => { told.delete(p); };
 /** Places change as one walks and as others are faster; once a second is soon enough. */

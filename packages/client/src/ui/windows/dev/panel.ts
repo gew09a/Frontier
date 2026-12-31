@@ -1,7 +1,11 @@
 import { div, h, keepFocusOut, shownOf, textOf } from '../../dom.ts';
 import type { Win } from '../manager.ts';
 import type { Ui } from '../../ui.ts';
+import { AT_HOME } from '@frontier/shared';
 import { accountsPage } from './accounts.ts';
+import { frontKitPage } from './front/kit.ts';
+import { frontPlacesPage } from './front/places.ts';
+import { frontQuestsPage } from './front/quests.ts';
 import { button } from './kit.ts';
 import { myselfPage } from './myself.ts';
 import { peoplePage } from './people.ts';
@@ -16,6 +20,9 @@ interface Page { draw(): void }
 /**
  * The desk of the one who runs the game. This piece of the client is fetched only once the server has said that there is one
  * (`devSelf`), which it says to nobody else. What a button may do is decided there as well, every time.
+ *
+ * In the second world a server for building the game shows it too, to everybody, without the pages and buttons that only the
+ * owner's desk answers; those that move the war stand there and nowhere else, because only such a server answers them (server, dev/own.ts).
  */
 export function createDeskPanel(ui: Ui, win: Win, gear: (into: HTMLElement) => () => void): DeskPanel {
   const { state, intents } = ui.g;
@@ -23,7 +30,8 @@ export function createDeskPanel(ui: Ui, win: Win, gear: (into: HTMLElement) => (
   win.body.replaceChildren();
   const tabs = div('town__tabs', win.body);
   const pages: { id: string; el: HTMLElement; tab: HTMLButtonElement; page: Page }[] = [];
-  let open = 'people';
+  const desk = state.desk !== null;
+  let open = desk ? 'people' : 'places';
   const add = (id: string, name: string, make: (into: HTMLElement) => Page): void => {
     const el = div('dev__page', win.body), tab = h('button', 'town__tab', tabs, { type: 'button', text: name, 'data-tab': id });
     keepFocusOut(tab);
@@ -31,14 +39,14 @@ export function createDeskPanel(ui: Ui, win: Win, gear: (into: HTMLElement) => (
     pages.push({ id, el, tab, page: make(el) });
   };
   let people: ReturnType<typeof peoplePage> | null = null;
-  add('people', 'Players', (into) => (people = peoplePage(ui, into)));
+  if (desk) add('people', 'Players', (into) => (people = peoplePage(ui, into)));
   add('myself', 'Myself', (into) => myselfPage(ui, into));
-  add('gear', 'Level and gear', (into) => ({ draw: gear(into) }));
-  add('places', 'Places', (into) => placesPage(ui, into));
-  add('quests', 'Quests', (into) => questsPage(ui, into));
+  if (AT_HOME) add('gear', 'Level and gear', (into) => ({ draw: gear(into) })); else add('gear', 'Gear', (into) => frontKitPage(ui, into));
+  add('places', 'Places', (into) => (AT_HOME ? placesPage : frontPlacesPage)(ui, into));
+  add('quests', 'Quests', (into) => (AT_HOME ? questsPage : frontQuestsPage)(ui, into));
   add('world', 'World', (into) => worldPage(ui, into));
-  add('server', 'Server', (into) => serverPage(ui, into));
-  add('accounts', 'Accounts', (into) => accountsPage(ui, into, win, (id) => { open = 'people'; draw(); people?.find(id); }));
+  if (desk) add('server', 'Server', (into) => serverPage(ui, into));
+  if (desk) add('accounts', 'Accounts', (into) => accountsPage(ui, into, win, (id) => { open = 'people'; draw(); people?.find(id); }));
   const draw = (): void => {
     for (const p of pages) { p.el.hidden = p.id !== open; p.tab.classList.toggle('is-chosen', p.id === open); if (p.id === open) p.page.draw(); }
   };

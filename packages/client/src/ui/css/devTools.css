@@ -59,3 +59,11 @@
 .achar.is-on .achar__name { color: #1d5c19; } .achar.is-off { color: var(--on-parch-dim); } .achar.is-off .achar__art { filter: grayscale(1); opacity: .6; } .achar.is-off .achar__name { font-weight: 400; }
 .accts__list > .set__note { grid-column: 1 / -1; }
 .accts__foot { flex: none; display: flex; align-items: center; gap: 8px; white-space: nowrap; min-height: 20px; font-size: 13px; } .accts__foot .set__note { margin-left: auto; font-size: 12px; } .hud .accts__foot .btn { margin: 0; padding: 2px 10px; font-size: 13px; }
+/* The second world: things as squares with their picture, as in the bag, and a quest with more to do to it than fits beside its name. */
+.dcells { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 4px; } .dcells__t { flex: 1 0 100%; font-size: 12.5px; color: var(--on-parch-dim); }
+.hud .dcell { position: relative; width: 42px; height: 42px; padding: 2px; margin: 0; background: var(--parch-hi); border: 2px solid var(--parch-lo); cursor: pointer; } .hud .dcell:hover { border-color: var(--ink); }
+.dcell__art { width: 100%; height: 100%; }
+.dline--acts { grid-template-columns: minmax(0, 1fr) auto; } .dline__acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+/* Pressed, a button loses its margin (glass.css): one that stands at the right would jump away from under the hand and never be clicked. And two that were written on parchment, on dark glass. */
+.hud .win--dev .dev__row .btn:not(.btn--plain):active, .hud .win--dev .dman__acts .dman__kick:active { margin-left: auto; } .hud .win--dev .dev__steps .btn:active { margin: 0; }
+.hud .dev__warn { color: var(--ink-bad); } .hud .arow__me { color: var(--on-parch); }
