@@ -1,1 +1,10 @@
-types clean
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/art-none.test.ts (2 tests) 55ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  12:22:12
+   Duration  6.53s (transform 81%, import 18%, tests 1%)
+
