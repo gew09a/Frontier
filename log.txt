@@ -1,18 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontHalls.test.ts (19 tests) 13365ms
-   ✓ what they are inside (6)
-     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 3602ms
-   ✓ a shrine (1)
-     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 915ms
-   ✓ one of them in the land (6)
-     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 513ms
-     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 591ms
-     ✓ and whoever stands in the camp then sees them get up and go, one after the other 614ms
+ ✓ packages/server/test/frontLine.test.ts (9 tests) 1426ms
+   ✓ the line (5)
+     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 968ms
 
  Test Files  1 passed (1)
-      Tests  19 passed (19)
+      Tests  9 passed (9)
    Start at  14:46:36
-   Duration  13.56s (tests 99%, transform 1%)
+   Duration  8.30s (transform 62%, import 20%, tests 17%)
 
