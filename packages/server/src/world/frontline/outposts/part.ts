@@ -10,6 +10,7 @@ import { giveRole, lendHand, warIn, type Errand, type FrontWar, type Soldier } f
 import { rollBands, tendBands, vanish } from './bands.ts';
 import { drag, tendOurMen } from './ours/habits.ts';
 import { lineLife } from './ours/men.ts';
+import { reserveLife, tendReserve } from './ours/reserve.ts';
 import { buildWalls, tellLine } from './ours/walls.ts';
 import { tendBanners, tendFights } from './fight.ts';
 import { frontIn, openIn, outpostSpawn, warOf, type Column, type Front } from './state.ts';
@@ -25,11 +26,11 @@ export const outpostsOfTheShore: FrontPart = {
   id: 'outposts',
   settle(zone) {
     const f = warIn(zone); if (!f || !FRONT_ON) return;
-    const { line: _, ...war } = f.war; f.war = { ...war, front: openFront(f.plan, f.war, f.war.front) }; measureWays(f.plan); const o = openIn(zone); look(f, o); addLife(zone, campLife(f)); addLife(zone, lineLife(f, newcomer)); beginOurs(f);
+    const { line: _, ...war } = f.war; f.war = { ...war, front: openFront(f.plan, f.war, f.war.front) }; measureWays(f.plan); const o = openIn(zone); look(f, o); addLife(zone, campLife(f)); addLife(zone, lineLife(f, newcomer)); addLife(zone, reserveLife(f)); beginOurs(f);
   },
   run(zone) {
     const f = warIn(zone), o = frontIn(zone); if (!f || !o || !f.war.front) return;
-    if (zone.now >= o.stepAt) { const dt = o.stepAt === 0 ? STEP_MS : Math.min(5000, zone.now - o.stepAt + STEP_MS); o.stepAt = zone.now + STEP_MS; tendBanners(f, o, dt * f.fast); look(f, o); tendBands(f, o); tendFights(f, o); tendCamps(f, o); tellFront(f, o); tellLine(f); tendOurMen(f); tendTraffic(f); }
+    if (zone.now >= o.stepAt) { const dt = o.stepAt === 0 ? STEP_MS : Math.min(5000, zone.now - o.stepAt + STEP_MS); o.stepAt = zone.now + STEP_MS; tendBanners(f, o, dt * f.fast); look(f, o); tendBands(f, o); tendFights(f, o); tendCamps(f, o); tellFront(f, o); tellLine(f); tendOurMen(f); tendReserve(f); tendTraffic(f); }
     buildCamps(f, o); buildWalls(f); drag(f, 0.05); rollBands(f); walkIn(zone, o); rollCarts(f); tendOurs(f);
   },
   arrived(zone, p) { const f = warIn(zone), o = frontIn(zone); if (f && o) tellNewcomer(f, o, p); },

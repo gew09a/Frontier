@@ -23,6 +23,8 @@ interface Round { readonly x: number; readonly z: number; readonly r: number }
 export interface WallWorks { readonly plan: WallPlan; readonly items: readonly WallItem[]; /** The most needed first, for each of the outposts it hangs on. */ readonly posts: readonly WallPost[]; readonly clears: readonly Round[]; readonly yards: readonly (Round & { readonly grade: number })[]; readonly gates: readonly (Spot & { readonly yaw: number })[]; readonly mid: Round; readonly paces: readonly Pace[] }
 /** The floor of a platform. */
 export const DECK_M = 1.9;
+/** And of a tower. */
+export const TOWER_M = 4.6;
 /** What one of them puts across, a few lengths of the same one after the other: `long` metres, there from `from` on. */
 interface Sort { readonly kind: StructureKind; readonly long: number; readonly from: number; readonly often: number; readonly run: readonly [number, number]; /** On ground no steeper than this. */ readonly flat: number; readonly after: StructureKind | true }
 const SORTS: readonly Sort[] = [
@@ -68,7 +70,7 @@ function work(plan: WallPlan): WallWorks {
 
   // ── Platforms for those who shoot, a step behind it: on both sides of a gate, and everywhere in sight of the next one ──
   const decks: { a: number; p: Spot & { yaw: number } }[] = [], deck = (a: number): void => { if (a < 5 || a > long - 5 || camp(a, 13) || pace(a).shut || decks.some((q) => Math.abs(q.a - a) < 13)) return; for (const back of [-2.9, -3.3]) { const p = at(a, back); if (put('ours_deck', p, p.yaw, 0.7, 1, 'rubble', 0.5)) { decks.push({ a, p }); return; } } };
-  for (const g of holes) if (g.to - g.from > 5) { deck(g.from - 4); deck(g.to + 4); } for (let a = dice(8, 16); a < long; a += dice(24, 32)) deck(a);
+  for (const g of holes) if (g.to - g.from > 5) { deck(g.from - 4); deck(g.to + 4); } for (let a = dice(7, 13); a < long; a += dice(19, 26)) deck(a);
 
   // ── Fires behind it, with tents: whoever is relieved sits there ──
   const fires: { p: Spot; seats: Spot[] }[] = [];
@@ -84,7 +86,7 @@ function work(plan: WallPlan): WallWorks {
     // Halves of halves: whoever comes next stands where the largest gap is.
     let f = 0.5, v = 0; for (let q = k + 1; q > 0; q >>= 1, f /= 2) if (q & 1) v += f; const a = from + (to - from) * v, turn = k % 7, here = at(a, 0);
     if (turn === 4) { const r = [a - 19, a - 6, a + 7, a + 20].map((q) => (q < 3 || q > long - 3 || pace(q).shut ? null : at(q, LANE))).filter((q): q is Spot & { yaw: number } => q !== null && free(q)); if (r.length > 2) { posts.push({ of, x: cm(r[0]!.x), z: cm(r[0]!.z), yaw: here.yaw, doing: 'walk', route: r.map((q) => ({ x: cm(q.x), z: cm(q.z) })) }); return; } }
-    if (turn === 6 || turn === 3) { const way = (q: { p: Spot }): number => hypot(q.p.x - here.x, q.p.z - here.z), near = fires.filter((q) => q.seats.length).sort((p, q) => way(p) - way(q))[0]; if (near && way(near) < 45) { const s = near.seats.shift()!; posts.push({ of, x: cm(s.x), z: cm(s.z), yaw: atan2(near.p.x - s.x, near.p.z - s.z), doing: 'sit', fire: { x: cm(near.p.x), z: cm(near.p.z) } }); return; } }
+    if (turn === 6 || (turn === 3 && k > 6)) { const way = (q: { p: Spot }): number => hypot(q.p.x - here.x, q.p.z - here.z), near = fires.filter((q) => q.seats.length).sort((p, q) => way(p) - way(q))[0]; if (near && way(near) < 45) { const s = near.seats.shift()!; posts.push({ of, x: cm(s.x), z: cm(s.z), yaw: atan2(near.p.x - s.x, near.p.z - s.z), doing: 'sit', fire: { x: cm(near.p.x), z: cm(near.p.z) } }); return; } }
     const d = decks.find((q) => Math.abs(q.a - a) < 9 && !taken.includes(q.a)); if (d) { taken.push(d.a); posts.push({ of, x: cm(d.p.x), z: cm(d.p.z), yaw: d.p.yaw, doing: 'bow', up: DECK_M }); return; }
     const p = stand(a) ?? stand(a + 4) ?? stand(a - 4) ?? stand(a, LANE); if (!p) return; feet.push(p); const m = at(a + 1.4, -0.4); posts.push({ of, x: cm(p.x), z: cm(p.z), yaw: here.yaw + dice(-0.3, 0.3), doing: 'watch', mends: { x: cm(m.x), z: cm(m.z) } });
   };
@@ -95,8 +97,8 @@ function work(plan: WallPlan): WallWorks {
   for (let a = dice(3, 8), n = Math.floor(rng() * 8); a < long; a += dice(8, 13), n++) { if (camp(a, 11)) continue; const p = at(a, dice(-3.4, -2.8)); if (!put(READY[n % READY.length]!, p, p.yaw + (n % 8 === 3 ? Math.PI : dice(-0.5, 0.5)), 0.25 + rng() * 0.4, dice(0.86, 1))) { const q = at(a + 1.5, dice(-7.6, -6.2)); put(READY[(n + 3) % READY.length]!, q, q.yaw + dice(-1, 1), 0.3 + rng() * 0.4); } }
   for (const g of gates) { const s = sin(g.yaw), k = cos(g.yaw), to = (right: number, ahead: number): Spot => ({ x: g.x + k * right + s * ahead, z: g.z - s * right + k * ahead }); for (const e of [-1, 1]) { put('ours_banner', to(e * 6.3, -1.8), g.yaw, 0.5, 1, 'field_stumps'); put('ours_spikes', to(e * 5.4, 7), g.yaw + e * 0.25, 0.15, 1, true); put('ours_spikes', to(e * 6.8, 11.5), g.yaw - e * 0.2, 0.2, 1, true); } }
   const open = (a: number, m: number): boolean => ports.some((p) => Math.abs(p - a) < m) || holes.some((h) => h.to - h.from > 5 && a > h.from && a < h.to);
-  for (let a = 3 + dice(0, 3); a < long - 2; a += dice(5.4, 7.4)) { if (pace(a).shut || open(a, 3.8)) continue; const p = at(a, dice(5, 6.4)), r = rng(); if (r < 0.86) put(r < 0.42 ? 'field_stakes' : 'ours_spikes', p, p.yaw + dice(-0.16, 0.16), 0.06 + rng() * 0.2, 1, true, 0.7); }
-  for (let a = dice(2, 8); a < long - 2; a += dice(8, 12)) { if (pace(a).shut || open(a, 4.5)) continue; const p = at(a, dice(10.5, 14.5)); put(rng() < 0.62 ? 'ours_abatis' : 'ours_spikes', p, p.yaw + dice(-0.4, 0.4), 0.02 + rng() * 0.16, dice(0.9, 1.05), true, 0.8); }
+  for (let a = 3 + dice(0, 3); a < long - 2; a += dice(5.1, 6.2)) { if (pace(a).shut || open(a, 3.8)) continue; const p = at(a, dice(5, 6.4)), r = rng(); if (r < 0.93) put(r < 0.5 ? 'field_stakes' : 'ours_spikes', p, p.yaw + dice(-0.16, 0.16), 0.06 + rng() * 0.2, 1, true, 0.7); }
+  for (let a = dice(2, 8); a < long - 2; a += dice(6.2, 8.6)) { if (pace(a).shut || open(a, 4.5)) continue; const p = at(a, dice(10, 13.5)); put(rng() < 0.72 ? 'ours_abatis' : 'ours_spikes', p, p.yaw + dice(-0.4, 0.4), 0.02 + rng() * 0.16, dice(0.9, 1.05), true, 0.8); }
   for (let a = 0; a < long; a += dice(9, 17)) { const p = at(a, dice(17, 34)); if (contRoadDistance(p.x, p.z) > 2.4) put(rng() < 0.6 ? 'field_stumps' : 'felled', p, dice(0, 6), 0, dice(0.85, 1.15), true, 0.8); const q = at(a + 4, dice(-19, -8)); if (rng() < 0.4) put('field_stumps', q, dice(0, 6), 0, 1, true); }
 
   // ── The ground: a path trodden along behind it, and nothing left standing that anybody could hide behind ──

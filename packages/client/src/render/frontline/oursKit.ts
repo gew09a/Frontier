@@ -13,7 +13,7 @@ import { axe, boughs, chips, clods, EARTH, heap, log, PIT, sold, spade, stake, t
 const TAU = Math.PI * 2;
 const BOARD: Paint = { c: (f) => (f.g % 5 === 1 ? '#8b7d69' : f.g % 7 === 3 ? '#5f5142' : f.g % 3 ? '#75664f' : '#6b5b49'), v: 0.09, top: 0.12, surf: 'timber' }, DARK: Paint = { ...BOARD, c: (f) => (f.g % 5 === 2 ? '#5d4d3c' : '#4c3f32') };
 const IRON: Paint = { c: (f) => (f.g % 4 === 1 ? '#6d4a35' : '#55524e'), v: 0.08, top: 0.18, surf: 'metal' }, CORD: Paint = { c: '#9c8558', v: 0.12, surf: 'none' };
-const CANVAS: Paint = { c: (f) => (f.g % 9 === 4 ? '#8f8468' : f.g % 5 === 2 ? '#b0a486' : '#a4987b'), v: 0.05, top: 0.1, fade: [-0.1, 0.9, 0.62], surf: 'cloth' }, GREY: Paint = { ...CANVAS, c: (f) => (f.g % 7 === 3 ? '#6e7a80' : '#7d8788') };
+const CANVAS: Paint = { c: '#9c9176', v: 0.02, top: 0.1, fade: [-0.1, 0.9, 0.62], surf: 'cloth' }, GREY: Paint = { ...CANVAS, c: '#7b8384' }, OLD: Paint = { ...CANVAS, c: '#857a62' };
 const SACK: Paint = { c: (f) => (f.g % 7 === 2 ? '#7c6d50' : f.g % 5 === 1 ? '#a3916c' : '#8f7e5d'), v: 0.08, top: 0.12, surf: 'cloth', round: true }, WICKER: Paint = { c: (f) => (f.g % 4 === 1 ? '#5b4831' : f.g % 4 === 2 ? '#8d7450' : '#755e40'), v: 0.1, top: 0.08, fade: [-0.1, 0.8, 0.7], surf: 'thatch' };
 const TEAL: Paint = { c: (f) => (f.g % 11 === 5 ? '#2a5f63' : '#34777a'), v: 0.05, top: 0.06, surf: 'cloth' }, PALE: Paint = { c: '#d4ccb4', v: 0.04, surf: 'cloth' }, RED: Paint = { c: '#6d2620', v: 0.1, surf: 'cloth' }, COAL: Paint = { c: (f) => (f.g % 3 ? '#1e1a18' : '#38302a'), v: 0.1, surf: 'none' }, EMBER: Paint = { c: '#ff8a34', v: 0.2, top: 0, glow: 0.9 };
 
@@ -40,16 +40,18 @@ function crateOf(r: Rng, d: Detail, p: V3, s: number, yaw: number, out: { wood: 
 const barrel = (r: Rng, d: Detail, p: V3, out: { wood: Poly[]; iron: Poly[] }, lie = false, k = 1): void => { const c = cask(0.92 * k, 0.29 * k, 0.36 * k, d), t = lie ? { p: [p[0], p[1] + 0.35 * k, p[2]] as V3, r: [Math.PI / 2, r() * 3, 0] as V3 } : { p, r: [(r() - 0.5) * 0.06, r() * 3, (r() - 0.5) * 0.06] as V3 }; out.wood.push(xf(c.wood, t)); out.iron.push(xf(c.hoops, t)); };
 const nz = (p: Poly[]): boolean => p.some((q) => q.p.length > 0);
 const all = (...l: readonly (readonly [Poly[], Paint])[]): Prop => l.flatMap(([p, c]) => (nz(p) ? [part(join(...p.filter((q) => q.p.length)), c)] : []));
+/** A bank that goes on in the next length: the same height at both ends, lumpy in between. */
+function mound(r: Rng, d: Detail, z0: number, z1: number, rise: (t: number) => number): Poly { const m = d ? 2 : 10, n = d ? 5 : 9, at = Array.from({ length: (m + 1) * (n + 1) }, (_, k): V3 => { const i = Math.floor(k / (n + 1)), j = k % (n + 1), edge = i === 0 || i === m || j === 0 || j === n ? 0 : 1; return [-2.62 + (5.24 * i) / m + (r() - 0.5) * 0.14 * edge, rise(j / n) + (r() - 0.5) * 0.17 * edge * (d ? 0.4 : 1), z1 + ((z0 - z1) * j) / n + (r() - 0.5) * 0.1 * edge]; }); return skin(m, n, (i, j) => at[i * (n + 1) + j]!, 24); }
 /** Out in front: earth thrown out, and the wet ditch it came from. */
 const ditch = (r: Rng, d: Detail, z: number): Prop => [part(xf(block(4.9, 0.28, 1.0, { bev: 0 }), { p: [0, -0.02, z] }), PIT), part(heap(r, d, -2.5, 2.5, z + 0.45, z + 0.95, (t) => -0.1 + 0.26 * Math.sin(t * Math.PI), 0.06), EARTH)];
 
 /** Earth thrown up, held from behind by a hurdle, with stakes in its face, and on it whatever stops an arrow. */
 export function bank(v: number, d: Detail): Prop {
-  const r = mulberry32(v * 7 + 101), y = yard(), out: Prop = [part(heap(r, d, -2.5, 2.5, -0.62, 1.35, (t) => -0.12 + 1.12 * Math.sin(Math.min(1, t * 0.8 + 0.2) * Math.PI) ** 0.75, 0.1), EARTH), ...ditch(r, d, 1.72)], weave: Poly[] = [], bags: Poly[] = [], wood: Poly[] = [];
-  if (v !== 1) { for (let i = 0; i < (d ? 1 : 6); i++) weave.push(xf(block(4.95, d ? 1 : 0.14, 0.05, { bev: 0, y0: 0 }), { p: [0, 0.02 + i * 0.16, -0.62 + (i % 2) * 0.03], r: [0, 0, (r() - 0.5) * 0.012] })); if (!d) for (let i = 0; i < 8; i++) wood.push(tube([[-2.3 + i * 0.66, -0.2, -0.66], [-2.32 + i * 0.66 + (r() - 0.5) * 0.08, 1.12 + r() * 0.25, -0.68]], [0.04, 0.03], 5)); }
+  const r = mulberry32(v * 7 + 101), y = yard(), out: Prop = [part(mound(r, d, -0.62, 1.45, (t) => -0.12 + 1.34 * Math.sin(Math.min(1, t * 0.8) * Math.PI * 0.78) ** 0.8), EARTH), ...ditch(r, d, 1.72)], weave: Poly[] = [], bags: Poly[] = [], wood: Poly[] = [];
+  if (v !== 1) { for (let i = 0; i < (d ? 1 : 7); i++) weave.push(xf(block(4.95, d ? 1.15 : 0.14, 0.05, { bev: 0, y0: 0 }), { p: [0, 0.02 + i * 0.16, -0.62 + (i % 2) * 0.03], r: [0, 0, (r() - 0.5) * 0.012] })); if (!d) for (let i = 0; i < 8; i++) wood.push(tube([[-2.3 + i * 0.66, -0.2, -0.66], [-2.32 + i * 0.66 + (r() - 0.5) * 0.08, 1.12 + r() * 0.25, -0.68]], [0.04, 0.03], 5)); }
   else wood.push(...[0.15, 0.45, 0.75].map((h) => xf(block(5, 0.27, 0.06, { bev: 0.01 }), { p: [0, h, -0.64 - (h > 0.4 ? 0.02 : 0)], r: [0, 0, (r() - 0.5) * 0.02] })), ...[-1.9, 0.1, 2].map((x) => xf(block(0.12, 1.35, 0.12, { bev: 0, y0: -0.2 }), { p: [x, 0, -0.74] })));
-  for (let i = 0; i < (d ? 4 : 7); i++) { const x = -2.2 + (i * 4.4) / (d ? 3 : 6) + (r() - 0.5) * 0.3; stake(y, r, d, [x, 0.35, 0.75], [x + (r() - 0.5) * 0.4, 0.95 + r() * 0.35, 1.9 + r() * 0.35], 0.055 + r() * 0.02); }
-  if (v === 0) bags.push(...sacks(r, d, -2.4, -0.3, 0.0, 0.92, 2), ...sacks(r, d, 0.9, 2.4, 0.02, 0.92, 1)); else if (v === 1) bags.push(...sacks(r, d, -1.2, 1.9, 0, 0.92, 2)); else { log(y, r, d, [-2.45, 1.08, 0.02], [0.4, 1.12, -0.04], 0.14, { stubs: 2 }); bags.push(...sacks(r, d, 0.7, 2.4, 0, 0.92, 2)); }
+  for (let i = 0; i < (d ? 4 : 7); i++) { const x = -2.2 + (i * 4.4) / (d ? 3 : 6) + (r() - 0.5) * 0.3; stake(y, r, d, [x, 0.45, 0.8], [x + (r() - 0.5) * 0.4, 1.15 + r() * 0.35, 2.0 + r() * 0.35], 0.055 + r() * 0.02); }
+  if (v === 0) bags.push(...sacks(r, d, -2.4, -0.3, -0.12, 1.12, 2), ...sacks(r, d, 0.6, 2.4, -0.1, 1.12, 1)); else if (v === 1) bags.push(...sacks(r, d, -1.6, 2.1, -0.12, 1.12, 2)); else { log(y, r, d, [-2.45, 1.28, -0.1], [0.4, 1.32, -0.14], 0.14, { stubs: 2 }); bags.push(...sacks(r, d, 0.6, 2.4, -0.12, 1.12, 2)); }
   if (!d) { out.push(part(join(...clods(r, 9, 2.4, 2.1, 2.9), ...clods(r, 5, 2.3, -1.3, -0.8)), EARTH)); if (v === 2) spade(y, [-1.9, 0.5, -0.95], [0.3, 0.2, 0.15]); }
   return [...sold(y), ...out, ...all([weave, WICKER], [bags, SACK], [wood, BOARD])];
 }
@@ -113,18 +115,22 @@ export function spikes(v: number, d: Detail): Prop {
   for (let i = 0; i < n; i++) { const x = -1.95 + (i * 3.9) / (n - 1), k = 1.02 + r() * 0.2; stake(y, r, d, [x, 0.02, -0.55], [x + (r() - 0.5) * 0.2, 1.28 * k, 0.62], 0.045); stake(y, r, d, [x + 0.1, 0.02, 0.55], [x + 0.1 + (r() - 0.5) * 0.2, 1.24 * k, -0.6], 0.045); } if (!d) for (const x of [-1.6, 0.05, 1.55]) y.cord.push(xf(lash([0, 0, 0], 0.17), { p: [x, 0.64, 0], r: [0, 0, 1.4] })); return sold(y);
 }
 /** Four posts, a floor as high as a man's chest, boards and sacks before it, a ladder of three rungs. The floor is at `DECK_M` (shared outposts/ours/works.ts). */
-export function deck(v: number, d: Detail): Prop {
-  const r = mulberry32(v * 37 + 907), y = yard(), wood: Poly[] = [], dark: Poly[] = [], bags: Poly[] = [], cloths: Poly[] = [], H = 1.9;
-  for (const [x, z, h] of [[-1.8, -1.05, 2.9], [1.8, -1.05, 2.75], [-1.8, 1.1, 3.0], [1.8, 1.1, 3.05]] as const) trunk(y, r, d, [x, 0, z], h, 0.12, { lean: [-Math.sign(x) * 0.08, 0], tip: 'saw', stubs: 1, deep: 0.8 });
+export const deck = (v: number, d: Detail): Prop => platform(v, d, 1.9);
+/** The same, as high as two men and a half: whoever is up there sees the next one. */
+export const tower = (v: number, d: Detail): Prop => platform(v ? 1 : 4, d, 4.6);
+function platform(v: number, d: Detail, H: number): Prop {
+  const r = mulberry32(v * 37 + 907), y = yard(), wood: Poly[] = [], dark: Poly[] = [], bags: Poly[] = [], cloths: Poly[] = [], up = H - 1.9;
+  for (const [x, z, h] of [[-1.8, -1.05, 2.9], [1.8, -1.05, 2.75], [-1.8, 1.1, 3.0], [1.8, 1.1, 3.05]] as const) trunk(y, r, d, [x, 0, z], h + up, up ? 0.15 : 0.12, { lean: [-Math.sign(x) * 0.08, 0], tip: 'saw', stubs: 1, deep: 0.8 });
   for (const z of [-1.0, 1.05]) log(y, r, d, [-2.05, H - 0.16, z], [2.05, H - 0.14, z], 0.09, { stubs: 0 }); const m = d ? 2 : 9; for (let i = 0; i < m; i++) wood.push(xf(block((4 / m) * 0.95, 0.06, 2.45 + r() * 0.12, { bev: 0.008 }), { p: [-2 + (4 * (i + 0.5)) / m, H - 0.03, 0.02 + (r() - 0.5) * 0.06] }));
   // Breast high to the front, half as high at the sides.
   wood.push(...boards(r, d ? 3 : 9, -1.95, 1.95, H - 0.12, (i) => 1.05 + (i % 3 === 1 ? 0.18 : 0) + r() * 0.08, 1.2)); dark.push(xf(block(4, 0.1, 0.07, { bev: 0 }), { p: [0, H + 0.72, 1.12] })); for (const x of [-1.92, 1.92]) wood.push(...(d ? [0.45] : [0.32, 0.72]).map((h) => xf(block(0.05, 0.2, 2.2, { bev: 0 }), { p: [x, H + h, 0.02], r: [(r() - 0.5) * 0.06, 0, 0] })));
   bags.push(...sacks(r, d, -1.7, 1.7, 0.95, H, d ? 1 : 2)); if (!d) { for (const [a, b] of [[[-1.75, 0.2, 1.1], [1.7, 1.7, 1.12]], [[-1.8, 0.25, -1.05], [-1.8, 1.6, 1.0]], [[1.8, 1.6, -1.0], [1.8, 0.25, 1.05]]] as const) log(y, r, d, [...a] as V3, [...b] as V3, 0.055, { stubs: 0 }); }
-  for (const x of [-0.32, 0.32]) dark.push(tube([[x, -0.1, -2.05], [x, H + 0.45, -1.2]], [0.04, 0.035], 5)); for (let i = 0; i < (d ? 3 : 6); i++) { const t = (i + 0.8) / 7; dark.push(xf(block(0.74, 0.05, 0.05, { bev: 0 }), { p: [0, (H + 0.55) * t, -2.05 + 0.85 * t] })); }
-  if (v === 0) { trunk(y, r, d, [-1.72, H - 0.4, -1.02], 3.4, 0.05, { tip: 'saw', stubs: 0, deep: 0.1 }); cloths.push(xf(cloth({ w0: 0.62, w1: 0.12, len: 1.5, cols: 2, rows: d ? 2 : 6, thick: 0.02, pleat: 0.03, belly: 0.12 }), { r: [0, 0, Math.PI / 2 - 0.25], p: [-1.68, H + 2.62, -1.02] })); }
+  for (const x of [-0.32, 0.32]) dark.push(tube([[x, -0.1, -2.05], [x, H + 0.45, -1.2]], [0.04, 0.035], 5)); for (let i = 0, n = Math.round((d ? 1.6 : 3.2) * H); i < n; i++) { const t = (i + 0.8) / (n + 1); dark.push(xf(block(0.74, 0.05, 0.05, { bev: 0 }), { p: [0, (H + 0.55) * t, -2.05 + 0.85 * t] })); }
+  if (v === 0 || v === 4) { trunk(y, r, d, [-1.72, H - 0.4, -1.02], 3.4, 0.05, { tip: 'saw', stubs: 0, deep: 0.1 }); cloths.push(xf(cloth({ w0: 0.62, w1: 0.12, len: 1.5, cols: 2, rows: d ? 2 : 6, thick: 0.02, pleat: 0.03, belly: 0.12 }), { r: [0, 0, Math.PI / 2 - 0.25], p: [-1.68, H + 2.62, -1.02] })); }
   // Against the rain, over one half of it.
-  if (v === 1) { for (const x of [-1.8, 1.8]) dark.push(tube([[x, H + 0.6, -1.05], [x, H + 2.15, -1.1]], [0.05, 0.045], 5), tube([[x, H + 0.6, 1.05], [x, H + 1.75, 1.1]], [0.05, 0.045], 5)); }
-  return [...sold(y), ...all([wood, BOARD], [dark, DARK], [bags, SACK], [cloths, TEAL]), ...(v === 1 ? [part(sheet(r, d, 4.3, 2.7, (x, z) => [x, H + 1.95 - z * 0.16 - 0.16 * Math.sin((x / 4.3 + 0.5) * Math.PI), z]), CANVAS)] : [])];
+  if (up && !d) for (const [a, b] of [[[-1.8, H * 0.35, 1.1], [1.75, H * 0.85, 1.1]], [[1.8, H * 0.35, 1.1], [-1.75, H * 0.85, 1.1]], [[-1.8, 0.3, -1.05], [1.8, H * 0.5, -1.05]], [[-1.8, H * 0.3, -1.0], [-1.8, H * 0.8, 1.05]], [[1.8, H * 0.8, -1.0], [1.8, H * 0.3, 1.05]]] as const) log(y, r, d, [...a] as V3, [...b] as V3, 0.06, { stubs: 1 });
+  if (v === 1 || v === 4) { for (const x of [-1.8, 1.8]) dark.push(tube([[x, H + 0.6, -1.05], [x, H + 2.15, -1.1]], [0.05, 0.045], 5), tube([[x, H + 0.6, 1.05], [x, H + 1.75, 1.1]], [0.05, 0.045], 5)); }
+  return [...sold(y), ...all([wood, BOARD], [dark, DARK], [bags, SACK], [cloths, TEAL]), ...(v === 1 || v === 4 ? [part(sheet(r, d, 4.3, 2.7, (x, z) => [x, H + 1.95 - z * 0.16 - 0.16 * Math.sin((x / 4.3 + 0.5) * Math.PI), z]), CANVAS)] : [])];
 }
 /** Canvas over something, from edge to edge as `at` says, both sides of it. */
 function sheet(r: Rng, d: Detail, w: number, l: number, at: (x: number, z: number) => V3): Poly { const m = d ? 2 : 8, n = d ? 2 : 6, pts = Array.from({ length: (m + 1) * (n + 1) }, (_, k): V3 => { const p = at(-w / 2 + (w * Math.floor(k / (n + 1))) / m, l / 2 - (l * (k % (n + 1))) / n); return [p[0], p[1] + (r() - 0.5) * 0.05, p[2]]; }), f = (i: number, j: number): V3 => pts[i * (n + 1) + j]!; return join(skin(m, n, f, 50), xf(skin(m, n, f, 50, true), { p: [0, -0.03, 0] })); }
@@ -145,10 +151,10 @@ export function tent(v: number, d: Detail): Prop {
   const r = mulberry32(v * 41 + 1103), y = yard(), L = 3.6, W = 1.6, H = 1.95 + v * 0.06, dark: Poly[] = [], bed: Poly[] = [], wood: Poly[] = [], cloths: Poly[] = [], n = d ? 1 : 5, m = d ? 1 : 5;
   const side = (s: number): Poly => { const at = (i: number, j: number): V3 => { const t = j / m, sag = 0.1 * Math.sin(t * Math.PI) * (0.6 + 0.4 * Math.sin((i / n) * Math.PI)); return [s * (W * t - sag), H * (1 - t) - (t < 0.1 ? 0.05 * Math.sin((i / n) * Math.PI) : 0) - sag * 0.55 + (t > 0.95 ? 0.03 : 0), -L / 2 + (L * i) / n]; }; return join(skin(n, m, at, 50, s < 0), xf(skin(n, m, at, 50, s > 0), { p: [-s * 0.025, -0.02, 0] })); };
   cloths.push(side(-1), side(1), xf(cloth({ w0: 0.1, w1: W * 1.9, len: H * 0.98, cols: d ? 1 : 4, rows: d ? 1 : 3, thick: 0.02 }), { p: [0, H - 0.03, -L / 2 + 0.05] })); if (!d) cloths.push(xf(cloth({ w0: 0.08, w1: 0.62, len: H * 0.95, cols: 2, rows: 4, thick: 0.02, pleat: 0.04 }), { p: [v % 2 ? 0.62 : -0.62, H - 0.45, L / 2 - 0.02], r: [0, 0, v % 2 ? 0.3 : -0.3] }));
-  for (const z of [-L / 2, L / 2]) dark.push(tube([[0, -0.1, z], [0.02, H + 0.16, z]], [0.05, 0.04], 5)); dark.push(tube([[0, H + 0.02, -L / 2 - 0.12], [0, H + 0.02, L / 2 + 0.2]], [0.045, 0.045], 5)); if (d) return [...all([dark, DARK]), part(join(...cloths), v === 2 ? GREY : CANVAS)];
+  for (const z of [-L / 2, L / 2]) dark.push(tube([[0, -0.1, z], [0.02, H + 0.16, z]], [0.05, 0.04], 5)); dark.push(tube([[0, H + 0.02, -L / 2 - 0.12], [0, H + 0.02, L / 2 + 0.2]], [0.045, 0.045], 5)); if (d) return [...all([dark, DARK]), part(join(...cloths), v === 2 ? GREY : v ? OLD : CANVAS)];
   for (const s of [-1, 1]) for (const z of [-L / 2 + 0.1, 0, L / 2 - 0.1]) { y.cord.push(tube([[s * W * 0.93, 0.18, z], [s * (W + 0.45), 0.02, z + (r() - 0.5) * 0.2]], [0.014], 4)); y.cut.push(xf(block(0.04, 0.26, 0.04, { bev: 0 }), { p: [s * (W + 0.45), 0.05, z], r: [0, 0, s * -0.4] })); }
   bed.push(xf(block(0.75, 0.12, 1.95, { bev: 0.05 }), { p: [-0.62, 0.08, -0.3], r: [0, 0.06, 0] }), xf(block(0.75, 0.12, 1.95, { bev: 0.05 }), { p: [0.6, 0.08, -0.25], r: [0, -0.1, 0] })); wood.push(xf(block(0.5, 0.36, 0.36, { bev: 0.01, y0: 0 }), { p: [v % 2 ? -0.9 : 0.95, 0, L / 2 + 0.25], r: [0, 0.4, 0] }));
-  return [...sold(y), ...all([dark, DARK], [bed, GREY], [wood, BOARD]), part(join(...cloths), v === 2 ? GREY : CANVAS)];
+  return [...sold(y), ...all([dark, DARK], [bed, GREY], [wood, BOARD]), part(join(...cloths), v === 2 ? GREY : v ? OLD : CANVAS)];
 }
 /** Ours: long, narrow, grey-green blue with a pale stripe, torn at the end; one sees it from the next strong point. */
 export function flag(v: number, d: Detail): Prop {
