@@ -25,7 +25,7 @@ from native import f32, road
 from relief import blur, smooth, warp
 
 HERE, START = os.path.dirname(os.path.abspath(__file__)), time.time()
-STRIP = (60, 320)
+STRIP = (90, 360)
 G10 = np.arange(851) * 10.0 - 4250
 
 
@@ -222,7 +222,7 @@ def ways(h, Z, rivers, wet, shut):
             d = np.hypot(x[:, None] - o['x'][None], z[:, None] - o['z'][None]); k = (d.min(1) < 4.5) & ~fixed
             lv[k], fixed[k] = o['level'][d.argmin(1)[k]], True
         lines.append(dict(x=x, z=z, level=Road.limit(lv, s, 0.2, fixed, 300), half=half, flag=flag, paved=r.get('paved', False), dug=True))
-        say(f"road {no}: {s[-1]:.0f} m, highest cut or bank {np.abs(lines[-1]['level'] - was).max():.0f} m")
+        say(f"road {no}: {s[-1]:.0f} m, highest cut or bank {np.abs(lines[-1]['level'] - was).max():.0f} m at {x[int(np.abs(lines[-1]['level'] - was).argmax())]:.0f}, {z[int(np.abs(lines[-1]['level'] - was).argmax())]:.0f}")
     return lines
 
 
@@ -300,6 +300,9 @@ def make(Z):
     side = cv2.distanceTransform((mine < 0.5).astype(np.uint8), cv2.DIST_L2, 5) * CELL
     k = smooth(STRIP[1], STRIP[0], side) * c['there']
     h = (h + (c['h'] - h) * k).astype(np.float32)
+    # Where the coast's road ends the pass goes on, and does not first climb what the coast has there.
+    ex, ez = Z.PASSES[0][1][:2]; on = np.maximum(smooth(STRIP[0], STRIP[0] + 45, side), smooth(100, 150, np.hypot(xs - ex, zs - ez)) * smooth(5, 45, side))
+    h = (h + (passes(h, Z) - h) * on).astype(np.float32)
     lines = ways(h, Z, rivers, wet, np.zeros(h.shape, bool))
     m = dict(h=h, inland=inland, wall=wall, in_=in_, wet=wet, lake=lake, lakes=lakes, rivers=rivers, roads=lines, coast=c, side=side, there=c['there'])
     return m

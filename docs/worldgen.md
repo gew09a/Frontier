@@ -102,7 +102,7 @@ Eastwood Vale, Western Moors, Western Cape, Southwest Cape: `python3 nearzone.py
 | Made | `nearzone.py` (shape, water, roads), `nearout.py` (growth, files, a map with views drawn without a browser: `WORLDGEN_PICTURES`/shape-<zone>.jpg) |
 | Written | `packages/shared/assets/frontline/<zone>/land.{bin,json}`: the coast's format on a grid of its own; `at` in land.json is where its nought lies on the coast's map, whole cells of 64 m |
 
-- **The strip:** up to 60 m inside the zone the ground is the coast's to the centimetre, read from its land.bin; until 320 m it goes over into the zone's own. When the coast's land changes near its border, make the zones again. Between two of these zones nothing is shared yet.
+- **The strip:** up to 90 m inside the zone the ground is the coast's to the centimetre, read from its land.bin; until 360 m it goes over into the zone's own. When the coast's land changes near its border, make the zones again. Between two of these zones nothing is shared yet.
 - **Look:** new kinds of ground in `shared/src/continent/nearBiomes.ts` (a table without words for one takes those of the ground it is like), light in `client/src/render/frontline/moods.ts`, what the zone does to its colours and to people in `client/src/render/materials/used.ts`.
 - **To see one:** preview `?mode=continent&world=frontline&land=eastwood&x=&z=&yaw=`; `&goods=` for the raw goods.
 
