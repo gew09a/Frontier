@@ -16,65 +16,63 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+Running 31 tests using 1 worker
 
-(node:3192) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3201) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✘  1 tests/e2e/m18-dev.spec.ts:51:1 › the one who runs the game sees everybody, goes to them and helps; nobody else hears of it @smoke (10.0m)
+    ping 127 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 124 ms
+  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (16.7s)
+    moved locally after 7 ms, server confirmed after 219 ms
+  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (4.1s)
+  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (4.8s)
+  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (18.3s)
+  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (2.7s)
+  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (4.8s)
+  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (7.4s)
+  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (3.6s)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (6.3s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.8s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
+  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (3.9s)
+    roaming: {"moved":4,"frames":778,"reversals":0,"tooFast":0}
+  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (17.0s)
+    remote sprint: {"moved":1,"frames":333,"reversals":0,"tooFast":0}, drawn at 6.61 m/s
+  ✓  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (9.8s)
+  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (3.2s)
+  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (3.5s)
+  ✓  17 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (19.5s)
+within 90 m: hollowdown 1490, sallowfen 1440, elderwood 1112, skerrow 1490, dawnreach 1497, highmarch 1447, amberveldt 1365, jadewater 1379, sunscar 1379, frostmere 1212, gloamwood 1317, palewaste 1262, cinderlands 1504, stormcrown 1335, wyrmspine 1347, riven 1282, founded 873
+  ✓  18 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (3.2m)
+  ✓  19 tests/e2e/m13-feedback.spec.ts:25:1 › a player writes to the developer, and it arrives as it was written @smoke (1.0m)
+  ✓  20 tests/e2e/m14-friends.spec.ts:39:1 › two players become friends, see each other come and go, and whisper @smoke (1.5m)
+  ✓  21 tests/e2e/m15-potato.spec.ts:27:1 › a very weak machine: Potato chosen before the world, a fight with every warning in it, and back again @smoke (39.1s)
+  ✓  22 tests/e2e/m16-trade.spec.ts:34:1 › two players trade: ask, offer, change, accept, and both still have it after a new login @smoke (2.3m)
+  ✓  23 tests/e2e/m17-keys.spec.ts:28:3 › M17 keys of one's own › the wheel zooms until somebody wants it for something else (765ms)
+  ✓  24 tests/e2e/m17-keys.spec.ts:40:3 › M17 keys of one's own › a second key for jumping, caught from the wheel (2.1s)
+  ✓  25 tests/e2e/m17-keys.spec.ts:59:3 › M17 keys of one's own › the second bar on Ctrl, all twelve at once, and said so on the bar (2.6s)
+  ✓  26 tests/e2e/m17-keys.spec.ts:89:3 › M17 keys of one's own › one can run with Ctrl held (865ms)
+  ✓  27 tests/e2e/m17-keys.spec.ts:100:3 › M17 keys of one's own › a window on another key, and Esc, Delete and a refusal while choosing (959ms)
+  ✓  28 tests/e2e/m17-keys.spec.ts:125:3 › M17 keys of one's own › all of it is still there after loading the page, until one wants the standard keys (4.7s)
+  ✓  29 tests/e2e/m17-party-marks.spec.ts:10:1 › a party points at places on the map, and sees each other's waypoints (1.1m)
+  ✘  30 tests/e2e/m18-dev.spec.ts:51:1 › the one who runs the game sees everybody, goes to them and helps; nobody else hears of it @smoke (10.0m)
+(node:14362) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  31 tests/e2e/m19-frontline.spec.ts:22:1 › the second world: chosen, walked, kept, and the first one knows nothing of it @smoke (38.8s)
 
 
-  1) tests/e2e/m18-dev.spec.ts:51:1 › the one who runs the game sees everybody, goes to them and helps; nobody else hears of it @smoke › enemies, the hour for everybody, quests, and the server 
+  1) tests/e2e/m18-dev.spec.ts:51:1 › the one who runs the game sees everybody, goes to them and helps; nobody else hears of it @smoke 
 
     Test timeout of 600000ms exceeded.
 
-    Error: locator.click: Test ended.
-    Call log:
-      - waiting for locator('.win--dev').getByRole('button', { name: 'Before me' })
-        - locator resolved to <button class="btn" type="button">Before me</button>
-      - attempting click action
-        2 × waiting for element to be visible, enabled and stable
-          - element is visible, enabled and stable
-          - scrolling into view if needed
-          - done scrolling
-          - performing click action
-          - <button type="button" class="btn btn--plain">Kill my target</button> intercepts pointer events
-        - retrying click action
-        - waiting 20ms
-        2 × waiting for element to be visible, enabled and stable
-          - element is visible, enabled and stable
-          - scrolling into view if needed
-          - done scrolling
-          - performing click action
-          - <button type="button" class="btn btn--plain">Kill my target</button> intercepts pointer events
-        - retrying click action
-          - waiting 100ms
-        612 × waiting for element to be visible, enabled and stable
-            - element is visible, enabled and stable
-            - scrolling into view if needed
-            - done scrolling
-            - performing click action
-            - <button type="button" class="btn btn--plain">Kill my target</button> intercepts pointer events
-          - retrying click action
-            - waiting 500ms
-        - waiting for element to be visible, enabled and stable
-
-
-      171 |     await tab('World');
-      172 |     await panel(his).getByLabel('Name', { exact: true }).fill('wolf');
-    > 173 |     await panel(his).getByRole('button', { name: 'Before me' }).click();
-          |                                                                 ^
-      174 |     await expect(panel(his).getByRole('button', { name: 'Send away the one I called' })).toBeVisible();
-      175 |     await panel(his).getByRole('button', { name: 'Midnight' }).click();
-      176 |     await expect(panel(his).locator('.dev__sky')).toContainText('It is 00:0');
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m18-dev.spec.ts:173:65
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m18-dev.spec.ts:164:3
-
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m18-dev-the-one-who-runs-t-af2ef-lps-nobody-else-hears-of-it/test-failed-2.png
+    test-results/m18-dev-the-one-who-runs-t-af2ef-lps-nobody-else-hears-of-it/test-failed-1.png
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
     attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m18-dev-the-one-who-runs-t-af2ef-lps-nobody-else-hears-of-it/test-failed-1.png
+    test-results/m18-dev-the-one-who-runs-t-af2ef-lps-nobody-else-hears-of-it/test-failed-2.png
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
     Error Context: test-results/m18-dev-the-one-who-runs-t-af2ef-lps-nobody-else-hears-of-it/error-context.md
@@ -85,3 +83,4 @@ Running 1 test using 1 worker
   Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
   1 failed
     tests/e2e/m18-dev.spec.ts:51:1 › the one who runs the game sees everybody, goes to them and helps; nobody else hears of it @smoke 
+  30 passed (24.4m)
