@@ -11,7 +11,7 @@ export const OURS = {
   /** So long the building of a stretch takes with all its men and timber, and so long the taking down. */ takes: 13 * MIN, strips: 7 * MIN,
   /** Loads of timber for a hundred metres. Without any, only what grows there is felled and dragged across: so much of it. */ loads: 4, bare: 0.3, /** So much of it can be used again. */ saves: 0.75,
   /** The old one stays until every new stretch within so many metres has been built so far. */ near: 280, stands: 0.65, /** What is left of one that has been broken through lies there for so long. */ ruin: 40 * MIN,
-  /** Who waits at the portal on the first morning, and how long it takes until one more comes through. */ reserve: 40, fresh: 30 * MIN, /** No more than this wait there. */ most: 60,
+  /** Who waits at the portal on the first morning, and how long it takes until one more comes through. */ reserve: 40, fresh: 7 * MIN, /** No more than this wait there. */ most: 60,
   /** With its strong point gone an outpost waits so long until another one takes it over; none belongs to one further off than this. */ orphan: 20 * MIN, apart: 420,
   /** With too few for all of it the stretches between are held by fewer, down to this share. */ thin: 0.4,
   /** They try it at the line round the portal too, so many of them at most; that line never falls. */ tries: 7,
