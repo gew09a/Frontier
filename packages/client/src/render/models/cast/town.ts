@@ -107,4 +107,4 @@ export function soldier(word: string, k: number, who: number, sex: 'm' | 'f' | n
   const line: Clothes = { ...(k > 1 ? { ...suit('scale_mail'), hands: 'town_guard' } : suit('town_guard', k > 0 ? ['shoulders'] : ['shoulders', 'wrists', 'hands'])), head: hat };
   return person({ body, face, hair, beard, clothes: dyed(line, CROSSING), holds, colours: { hair: pick(HAIR, who, 7), skin: pick(SKIN[body], who, 8) } }, { ...inSteel, rim: '#dbe8ff' });
 }
-export const ARMS: Readonly<Record<string, readonly string[]>> = { sword: ['worn_sword', 'worn_shield'], spear: ['polearm_spear'], bill: ['billhook'] };
+export const ARMS: Readonly<Record<string, readonly string[]>> = { sword: ['worn_sword', 'worn_shield'], spear: ['polearm_spear'], bill: ['billhook'], bow: ['bow_war', 'quiver_leather'] };

@@ -65,7 +65,7 @@ export const cutthroat: CharacterDefinition = {
 
 const HAND_Y = 1.43 - 0.29 - 0.28;
 // Order matters: the string drive also places the bone right after it (the arrow).
-const BOW_RIG = rig([{ name: 'string', parent: 'handL', pos: [0.25, HAND_Y + 0.2, 0], drive: { k: 'string', axis: 'y', pull: 1 } }, { name: 'arrow', parent: 'handL', pos: [0.25, HAND_Y + 0.2, 0], drive: { k: 'none' } }]);
+export const BOW_RIG = rig([{ name: 'string', parent: 'handL', pos: [0.25, HAND_Y + 0.2, 0], drive: { k: 'string', axis: 'y', pull: 1 } }, { name: 'arrow', parent: 'handL', pos: [0.25, HAND_Y + 0.2, 0], drive: { k: 'none' } }]);
 const shots = bowAnims(BOW_RIG);
 export const poacher: CharacterDefinition = {
   ...FOE, rig: BOW_RIG, height: 1.98, muzzle: { bone: 'handL', at: [0, -0.1, 0] },

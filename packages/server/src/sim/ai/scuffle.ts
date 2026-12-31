@@ -15,9 +15,9 @@ const AGAIN_MS = 1500;
 
 export const isHeld = (e: EnemyEntity): boolean => e.ai.state === 'scuffle';
 /** Only whoever is one of many: those who lead them, and beasts of size, take no notice of a soldier. */
-export function holdUp(zone: Zone, e: EnemyEntity, by: NpcEntity, ms: number): boolean {
+export function holdUp(zone: Zone, e: EnemyEntity, by: NpcEntity, ms: number, /** Over something that stands between them. */ reach?: number): boolean {
   if (e.def.rank !== 'normal' || e.state === 'dead' || e.state === 'evade' || e.friend || e.casting || e.mods.stunned || isHeld(e) || zone.now < (e.duel?.until ?? -Infinity) + AGAIN_MS) return false;
-  e.duel = { by: by.id, until: zone.now + ms };
+  e.duel = { by: by.id, until: zone.now + ms, ...(reach !== undefined ? { reach } : {}) };
   requestState(e, 'scuffle');
   return true;
 }
@@ -29,7 +29,7 @@ export const scuffleState: AiState = {
     const d = o ? Math.hypot(o.move.x - move.x, o.move.z - move.z) : Infinity;
     if (!o || o.state === 'dead' || zone.now >= e.duel!.until || d > LETS_GO_M) { if (e.duel) e.duel.until = Math.min(e.duel.until, zone.now); return e.threat.entries.size > 0 ? 'chase' : e.march ? 'march' : 'idle'; }
     ai.lookYaw = Math.atan2(o.move.x - move.x, o.move.z - move.z);
-    if (d > REACH_M + e.radius) { const dir = steerToward(zone.collision, move.x, move.z, o.move.x, o.move.z, girth(zone, e), ai.side); ai.side = dir.side; ai.wishX = dir.x; ai.wishZ = dir.z; ai.wishPace = 0.8; return null; }
+    if (d > (e.duel!.reach ?? REACH_M) + e.radius) { const dir = steerToward(zone.collision, move.x, move.z, o.move.x, o.move.z, girth(zone, e), ai.side); ai.side = dir.side; ai.wishX = dir.x; ai.wishZ = dir.z; ai.wishPace = 0.8; return null; }
     stopMoving(ai);
     if (zone.now < e.nextSwingAt) return null;
     e.nextSwingAt = zone.now + e.def.auto.intervalMs * (0.95 + zone.rng() * 0.3);

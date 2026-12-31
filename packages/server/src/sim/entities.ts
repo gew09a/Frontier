@@ -212,7 +212,7 @@ export interface EnemyEntity extends EntityBase {
   /** Stands on something and stays there: how high his feet are, whatever the ground does (world/frontline/war/streets.ts). */
   perch?: number;
   /** The soldier who holds him up, or has done so last, and until when (ai/scuffle.ts). */
-  duel?: { by: number; until: number };
+  duel?: { by: number; until: number; reach?: number };
   /** Dungeons: the pack or the boss it is, or the boss who called it up (see world/instances/). */
   post: { pack?: string; boss?: string; of?: string; /** The other one of two who are one boss. */ twin?: true } | null;
 }
