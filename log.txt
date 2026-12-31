@@ -1,12 +1,1 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ tests/integration/sameEverywhere.test.ts (1 test) 363576ms
-   ✓ what both sides work out (1)
-     ✓ is the same with other sines: all towns, the lie of the land, what grows there, and all plans 363574ms
-
- Test Files  1 passed (1)
-      Tests  1 passed (1)
-   Start at  15:06:37
-   Duration  363.71s (tests 100%)
-
+N 20 seed 1: not ours after 24 days. 5700 hours played. 15.3 took Saltmouth (village, chance 0.67); 15.3 LOST Saltmouth; 21.5 took Saltmouth (village, chance 0.39); 21.5 LOST Saltmouth

@@ -1,0 +1,35 @@
+day 1.0: 112/1242 outposts (+477 -822), 0/13 places (+0 -0), men 48 : 387, in their places 1027, answer 1.1 1.1 1.5 tier 0, hungry 0, 66 s
+day 2.0: 94/1242 outposts (+360 -704), 0/13 places (+0 -0), men 49 : 382, in their places 1073, answer 1.1 1.0 1.4 tier 0, hungry 0, 132 s
+  2.4 failed at Saltmouth, chance 0.38
+day 3.0: 77/1242 outposts (+264 -573), 0/13 places (+0 -0), men 42 : 578, in their places 1122, answer 1.1 1.0 1.2 tier 0, hungry 0, 193 s
+day 4.0: 58/1242 outposts (+238 -482), 0/13 places (+0 -0), men 21 : 464, in their places 1155, answer 1.1 1.0 1.2 tier 0, hungry 0, 253 s
+day 5.0: 55/1242 outposts (+241 -505), 0/13 places (+0 -0), men 26 : 516, in their places 1110, answer 1.1 1.0 1.2 tier 0, hungry 0, 310 s
+day 6.0: 52/1242 outposts (+214 -465), 0/13 places (+0 -0), men 19 : 633, in their places 1282, answer 1.1 1.0 1.2 tier 0, hungry 0, 368 s
+day 7.0: 51/1242 outposts (+211 -439), 0/13 places (+0 -0), men 26 : 621, in their places 1072, answer 1.1 1.0 1.2 tier 0, hungry 0, 429 s
+day 8.0: 91/1242 outposts (+403 -757), 0/13 places (+0 -0), men 34 : 388, in their places 1019, answer 1.1 1.0 1.4 tier 0, hungry 0, 498 s
+day 9.0: 114/1242 outposts (+357 -688), 0/13 places (+0 -0), men 24 : 615, in their places 1078, answer 1.1 1.1 1.5 tier 0, hungry 0, 564 s
+  9.3 failed at Saltmouth, chance 0.28
+day 10.0: 110/1242 outposts (+224 -460), 0/13 places (+0 -0), men 27 : 774, in their places 1197, answer 1.1 1.1 1.3 tier 0, hungry 0, 621 s
+  10.4 failed at Saltmouth, chance 0.17
+day 11.0: 100/1242 outposts (+197 -404), 0/13 places (+0 -0), men 24 : 688, in their places 1283, answer 1.1 1.1 1.3 tier 0, hungry 0, 675 s
+day 12.0: 87/1242 outposts (+203 -444), 0/13 places (+0 -0), men 18 : 778, in their places 1199, answer 1.1 1.0 1.2 tier 0, hungry 0, 730 s
+day 13.0: 93/1242 outposts (+233 -454), 0/13 places (+0 -0), men 16 : 790, in their places 1036, answer 1.1 1.0 1.2 tier 0, hungry 0, 787 s
+day 14.0: 96/1242 outposts (+240 -469), 0/13 places (+0 -0), men 22 : 769, in their places 1188, answer 1.1 1.0 1.3 tier 0, hungry 0, 841 s
+  15.0 failed at Saltmouth, chance 0.52
+day 15.0: 90/1242 outposts (+331 -757), 0/13 places (+0 -0), men 24 : 901, in their places 1150, answer 1.1 1.0 1.4 tier 0, hungry 1, 904 s
+  15.1 failed at Saltmouth, chance 0.40
+  15.3 took Saltmouth (village, chance 0.67)
+  15.3 LOST Saltmouth
+day 16.0: 94/1242 outposts (+321 -663), 0/13 places (+1 -1), men 8 : 756, in their places 1009, answer 1.1 1.0 1.4 tier 0, hungry 0, 965 s
+day 17.0: 98/1242 outposts (+206 -408), 0/13 places (+0 -0), men 17 : 810, in their places 1294, answer 1.1 1.0 1.2 tier 0, hungry 0, 1021 s
+day 18.0: 99/1242 outposts (+225 -480), 0/13 places (+0 -0), men 19 : 859, in their places 1195, answer 1.1 1.0 1.2 tier 0, hungry 0, 1078 s
+day 19.0: 99/1242 outposts (+221 -458), 0/13 places (+0 -0), men 25 : 799, in their places 1307, answer 1.1 1.0 1.3 tier 0, hungry 0, 1135 s
+day 20.0: 102/1242 outposts (+237 -510), 0/13 places (+0 -0), men 37 : 871, in their places 1345, answer 1.1 1.1 1.3 tier 0, hungry 0, 1190 s
+day 21.0: 102/1242 outposts (+232 -488), 0/13 places (+0 -0), men 41 : 867, in their places 1272, answer 1.1 1.1 1.3 tier 0, hungry 0, 1243 s
+  21.5 took Saltmouth (village, chance 0.39)
+  21.5 LOST Saltmouth
+  21.8 failed at Saltmouth, chance 0.16
+day 22.0: 93/1242 outposts (+278 -598), 0/13 places (+1 -1), men 25 : 659, in their places 1093, answer 1.1 1.0 1.4 tier 0, hungry 0, 1305 s
+day 23.0: 104/1242 outposts (+365 -768), 0/13 places (+0 -0), men 39 : 626, in their places 1022, answer 1.1 1.1 1.4 tier 0, hungry 0, 1368 s
+day 24.0: 91/1242 outposts (+241 -552), 0/13 places (+0 -0), men 26 : 737, in their places 1216, answer 1.1 1.0 1.2 tier 0, hungry 0, 1427 s
+N 20 seed 1: not ours after 24 days. 5700 hours played. 15.3 took Saltmouth (village, chance 0.67); 15.3 LOST Saltmouth; 21.5 took Saltmouth (village, chance 0.39); 21.5 LOST Saltmouth
