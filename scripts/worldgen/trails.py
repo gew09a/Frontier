@@ -75,13 +75,18 @@ def found(h, p, shut, no):
     return x, z, limit(H.ease(was, 2.0), s, MOST, ends, 400)
 
 
-def wide(x, z, level, no):
-    """Half its width: a man's here and two men's there, wider where one turns and at the foot of steps, where people have waited for each other."""
+def wide(x, z, level, no, ledge=None):
+    """Half its width: a man's here and two men's there, wider where one turns and at the foot of steps, where people have waited for each other. ledge: (from, to, half): between the two
+    the hill falls away beside it, and it is at least so wide, for two and for a horse."""
     s = H.along(x, z)
     way = np.unwrap(np.arctan2(np.gradient(x), np.gradient(z)))
     turn, climb = np.abs(np.gradient(H.ease(way, 1), s)), np.abs(np.gradient(level, s))
     n = lambda size, k: fbm(s, np.full(len(s), 5.3 * no + k), SEED + 84 + k, size, 2)
-    return np.clip(1.02 * (1 + 0.42 * n(26, 0) + 0.3 * n(10, 1)) + 0.5 * smooth(0.05, 0.14, H.ease(turn, 1.2)) - 0.28 * smooth(0.28, 0.4, climb), 0.6, 1.75)
+    half = np.clip(1.02 * (1 + 0.42 * n(26, 0) + 0.3 * n(10, 1)) + 0.5 * smooth(0.05, 0.14, H.ease(turn, 1.2)) - 0.28 * smooth(0.28, 0.4, climb), 0.6, 1.75)
+    if ledge:
+        a, b = (s[int(np.argmin(np.hypot(x - q[0], z - q[1])))] for q in ledge[:2])
+        half = np.maximum(half, ledge[2] * smooth(-14, 0, np.minimum(s - a, b - s)))
+    return half
 
 
 def cut(h, r):

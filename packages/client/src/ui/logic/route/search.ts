@@ -30,6 +30,8 @@ export const BARRED = 255;
 const OVER_BARS = 4000;
 /** And of a road cut into a scarp: whoever slips off it stands below it, so rather a longer way that is wide. */
 const LEDGE = 12;
+/** Metres that it costs to go from one leg of a hairpin straight to the other, down or up the scarp between them: any bend is shorter, and yet no road falls in two where its squares are too coarse for it. */
+const HAIRPIN_M = 60;
 /** So many levels above mine, and I am better off going round. What that adds on wild ground, on a track, and on a road, where people are let be. */
 const TOO_STRONG = 2, THERE = [72, 56, 14] as const;
 /** Squares. Nobody waits for a longer search than this, twice. */
@@ -87,7 +89,8 @@ export function createSearch(g: Ground): Search {
       if (p >= WILD || here >= WILD || walls(i, k)) { if (sheer(i, k, d) || (Math.abs(high[k]! - y) > rise * long && !(g.sheer && g.sheer[i]! & g.sheer[k]! & FINELY))) continue; if (across && (walled(z * g.w + nx) || walled(nz * g.w + x))) continue; }
       if (g.brinks && (feet[i] === ROAD) !== (feet[k] === ROAD) && ((g.sheer![i]! | g.sheer![k]!) & 15) !== 0 && !leaves(i, k, d)) continue;
       if (strict && (built[i] || built[k]) && i !== start && k !== goal && !g.street?.(i, d) && !free(i, k)) continue;
-      const e = c + ((p + (levels[k]! >= over ? THERE[feet[k] as 0]! : 0) + dangerAt(k) + (g.brinks && feet[k] === ROAD && (g.sheer![k]! & 15) !== 0 ? LEDGE : 0)) / 8) * long; if (old && e >= cost[k]!) continue;
+      const cuts = g.brinks !== undefined && feet[i] === ROAD && feet[k] === ROAD && ((g.sheer![i]! | g.sheer![k]!) & 15) !== 0 && !leaves(i, k, d);
+      const e = c + (cuts ? HAIRPIN_M : 0) + ((p + (levels[k]! >= over ? THERE[feet[k] as 0]! : 0) + dangerAt(k) + (g.brinks && feet[k] === ROAD && (g.sheer![k]! & 15) !== 0 ? LEDGE : 0)) / 8) * long; if (old && e >= cost[k]!) continue;
       seen[k] = run; cost[k] = e; back[k] = d; push(e + left(nx, nz), k);
     }
     const r = g.rides.get(i); if (r === undefined || (seen[r] === run && c + RIDE_M >= cost[r]!)) return;

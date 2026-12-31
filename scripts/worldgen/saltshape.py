@@ -198,7 +198,7 @@ CUTS.insert(-5, dict(name='the saddle', bank=.4, shake=((5, 60),), line=[(500, -
 
 # ---------------------------------------------------------------- paths feet have worn: (x, z); they rise evenly from end to end. Each leads round a narrow, or up to something, or down to the water.
 PATHS = [
-    dict(name='up the face by the fall', line=[(-335, -1050), (-255, -1105), (-345, -1140), (-262, -1172), (-318, -1210), (-300, -1290), (-330, -1370)]),
+    dict(name='up the face by the fall', ledge=((-420, -1156), (-312, -1231), 2.4), line=[(-335, -1050), (-255, -1105), (-345, -1140), (-262, -1172), (-318, -1210), (-300, -1290), (-330, -1370)]),
     dict(name='out of the dell', line=[(560, -1290), (490, -1320), (560, -1370), (505, -1410), (540, -1480)]),
     dict(name='through the saddle', line=[(30, -600), (210, -400), (400, -190), (500, -110), (600, -170), (690, -215), (780, -270), (880, -340), (1080, -560), (1290, -700)], level=True),
     dict(name='up the middle hill', line=[(1060, 90), (990, 10), (930, 80), (890, -10), (925, -80), (850, -110), (842, -45)]),
