@@ -1,11 +1,21 @@
-RUN {"quest":"mill_hands","who":"ranger","seed":1,"hour":12,"power":100,"done":true,"paid":true,"minutes":4.3125,"toGiver":0.16583333333333333,"deaths":1,"wipes":1,"lost":0,"ways":131350,"metres":1503.913133910502,"fights":89900,"rests":9550,"hands":4,"waits":22400,"arrow":[],"stuck":[],"fell":["ranger with 1, 19 m off at 156,-736: hauler 11.7"],"words":[],"end":""}
-RUN {"quest":"mill_hands","who":"ranger","seed":2,"hour":16,"power":100,"done":true,"paid":true,"minutes":4.360833333333333,"toGiver":0.16583333333333333,"deaths":0,"wipes":0,"lost":0,"ways":92800,"metres":1173.865225467937,"fights":107450,"rests":38850,"hands":4,"waits":21900,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"mill_hands","who":"ranger","seed":3,"hour":23,"power":100,"done":true,"paid":true,"minutes":4.101666666666667,"toGiver":0.16583333333333333,"deaths":0,"wipes":0,"lost":0,"ways":92900,"metres":1143.7098655420525,"fights":110450,"rests":24100,"hands":4,"waits":18100,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"mill_hands","who":"ranger","seed":4,"hour":8,"power":100,"done":true,"paid":true,"minutes":3.875,"toGiver":0.16583333333333333,"deaths":0,"wipes":0,"lost":0,"ways":92400,"metres":1113.3240874171026,"fights":95300,"rests":24050,"hands":4,"waits":20200,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"grain","who":"ranger","seed":1,"hour":12,"power":126,"done":true,"paid":true,"minutes":8.67,"toGiver":0.6491666666666667,"deaths":0,"wipes":0,"lost":0,"ways":287200,"metres":3444.9254101449424,"fights":165500,"rests":38750,"hands":9,"waits":28300,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"grain","who":"ranger","seed":2,"hour":16,"power":126,"done":true,"paid":true,"minutes":12.5725,"toGiver":0.7383333333333333,"deaths":2,"wipes":2,"lost":0,"ways":370050,"metres":4752.722390479354,"fights":278000,"rests":67050,"hands":5,"waits":28550,"arrow":[],"stuck":[],"fell":["ranger with 0, 39 m off at 733,-1776: wild_cattle_ogre 15.2","ranger with 5, 719 m off at 145,-1737: elf_sling 13.5, spear 13.5, spear 13.5"],"words":[],"end":""}
-RUN {"quest":"grain","who":"ranger","seed":3,"hour":23,"power":126,"done":true,"paid":true,"minutes":8.374166666666667,"toGiver":0.7216666666666667,"deaths":0,"wipes":0,"lost":0,"ways":319300,"metres":3383.0713992067126,"fights":140550,"rests":17300,"hands":7,"waits":24850,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"grain","who":"ranger","seed":4,"hour":8,"power":126,"done":true,"paid":true,"minutes":8.087499999999999,"toGiver":0.6633333333333333,"deaths":1,"wipes":1,"lost":0,"ways":272750,"metres":2973.7374202514998,"fights":158250,"rests":24800,"hands":8,"waits":23800,"arrow":[],"stuck":[],"fell":["ranger with 5, 696 m off at 146,-1714: axe 13.5, spear 13.5, slinger 13.5, dwarf_spear 13.5"],"words":[],"end":""}
-quest         who      wear  done    no death  deaths  lost  min          walk   fight  rest   metres  what went wrong
-mill_hands    ranger   100   4/4     3/4       0.3     0.0   3.9-4.4      1.7    1.7    0.4    1234    
-grain         ranger   126   4/4     2/4       0.8     0.0   8.1-12.6     5.2    3.1    0.6    3639    
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontTales.test.ts (25 tests) 75253ms
+   ✓ every quest there is (11)
+     ✓ leads to nothing that lies under a wall 12326ms
+     ✓ can be had, done and handed in, as written and as made for every node 22970ms
+     ✓ hangs on no board that cannot be done, and what hangs there can 17296ms
+     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 5374ms
+     ✓ puts the thief where the arrow goes, for as long as somebody is after him 3554ms
+     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 5107ms
+   ✓ the first evening (4)
+     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 382ms
+   ✓ what one really does (5)
+     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 433ms
+
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+   Start at  19:30:22
+   Duration  75.48s (tests 100%)
+
