@@ -1,10 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontTrees.test.ts (3 tests) 406ms
+ ✓ packages/server/test/frontGear.test.ts (32 tests) 1076ms
+   ✓ beasts (3)
+     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 312ms
 
  Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  21:50:00
-   Duration  4.84s (transform 75%, import 16%, tests 9%)
+      Tests  32 passed (32)
+   Start at  21:50:04
+   Duration  7.07s (transform 70%, tests 15%, import 15%)
 
