@@ -2,8 +2,8 @@ import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { CONTINENT, CONTINENT_CLIMB, FLYING, ON_FOOT, PEOPLE, TALES, aggroReach, enderOf, goalOpen, isLastWord, isSteed, resolveCollisions, type ClassId, type TaleDef } from '@frontier/shared';
-import { FRONT_PLAN, FRONT_TALES, HAUNTS, frontNow, jobOf, landOf, linksOf, nodeOf, spotOf, standOf, type NodeId } from '@frontier/shared/frontline';
+import { CONTINENT, CONTINENT_CLIMB, FLYING, ON_FOOT, PEOPLE, TALES, aggroReach, enderOf, goalOpen, isLastWord, isSteed, regionAt, resolveCollisions, type ClassId, type TaleDef } from '@frontier/shared';
+import { FRONT_PLAN, FRONT_TALES, HAUNTS, frontNow, jobOf, landOf, linksOf, nodeOf, spotOf, standOf, trailOf, walkAt, walkLength, wildPower, handsAt, type JobDef, type NodeId } from '@frontier/shared/frontline';
 import { WILDER, createAvoid, type Avoid } from '../../packages/client/src/ui/frontline/avoid.ts';
 import { aldermarkGround } from '../../packages/client/src/ui/logic/route/grounds.ts';
 import { createGuide, type Guide, type Lead } from '../../packages/client/src/ui/logic/route/guide.ts';
@@ -46,7 +46,7 @@ const PEOPLE_ARE: readonly Skill[] = [GOOD, NEWCOMER, CARELESS], SEES_M = 100, T
 const TRACE = !!process.env.TRACE, MOST = Number(process.env.MOST ?? 60), EVERY = Number(process.env.EVERY ?? 15) * 1000;
 interface P { x: number; z: number }
 const len = (a: P, b: P): number => Math.hypot(a.x - b.x, a.z - b.z);
-export interface Played { quest: string; who: string; seed: number; hour: number; done: boolean; paid: boolean; minutes: number; toGiver: number; deaths: number; wipes: number; lost: number; ways: number; metres: number; fights: number; rests: number; hands: number; waits: number; arrow: string[]; stuck: string[]; fell: string[]; words: string[]; end: string }
+export interface Played { quest: string; who: string; seed: number; hour: number; /** Of what they wear. */ power: number; done: boolean; paid: boolean; minutes: number; toGiver: number; deaths: number; wipes: number; lost: number; ways: number; metres: number; fights: number; rests: number; hands: number; waits: number; arrow: string[]; stuck: string[]; fell: string[]; words: string[]; end: string }
 
 /** The page's clock is the server's here. It has to go on a little by itself, or whoever looks for a way until his time is up never stops. */
 let simNow = 0, page = 0; performance.now = () => (page = Math.max(page + 0.03, simNow));
@@ -59,7 +59,10 @@ function eyesFor(p: PlayerEntity): Eyes {
   return { state, t, hear(e, m) { for (const f of on.get(e) ?? []) f(m ?? {}); } };
 }
 
-const powerFor = (t: TaleDef): number => Math.max(...t.goals.flatMap((g) => { const j = g.t === 'war' && g.job ? jobOf(g.job) : undefined; return !j ? [] : j.kind === 'free' || j.kind === 'burn' ? [HAUNTS.find((h) => h.id === j.haunt)!.power] : j.kind === 'trail' ? [j.lair?.power ?? 100] : [j.power]; }), 100);
+/** Where it is, about: the first cage, the spot, the middle of the way, the end of the trail. */
+const spotOfJob = (j: JobDef): P => (j.kind === 'free' || j.kind === 'burn' ? handsAt(j)[0]! : j.kind === 'hold' ? j.spot : j.kind === 'walk' ? walkAt(j, walkLength(j) / 2) : trailOf(j).at(-1)!);
+/** What somebody wears by the time he is sent there: as good as those he is sent for, and as whatever lives in that country, or he would not get there. */
+const powerFor = (t: TaleDef): number => Math.max(...t.goals.flatMap((g) => { const j = g.t === 'war' && g.job ? jobOf(g.job) : undefined; if (!j) return []; const q = spotOfJob(j); return [Math.round(wildPower(q.x, q.z, regionAt(q.x, q.z) ?? ''))]; }), ...t.goals.flatMap((g) => { const j = g.t === 'war' && g.job ? jobOf(g.job) : undefined; return !j ? [] : j.kind === 'free' || j.kind === 'burn' ? [HAUNTS.find((h) => h.id === j.haunt)!.power] : j.kind === 'trail' ? [j.lair?.power ?? 100] : [j.power]; }), 100);
 /** What somebody has learned by the time he wears that (frontPower.ts). */
 const rankFor = (power: number): number => (power <= 110 ? 1 : power <= 125 ? 2 : power <= 135 ? 4 : power <= 145 ? 7 : 9);
 const THREES: readonly (readonly ClassId[])[] = [['warrior', 'mage', 'ranger'], ['ranger', 'warrior', 'ranger'], ['mage', 'warrior', 'mage']], FIVES: readonly (readonly ClassId[])[] = [['warrior', 'mage', 'ranger', 'mage', 'ranger'], ['warrior', 'mage', 'warrior', 'ranger', 'ranger'], ['warrior', 'mage', 'warrior', 'mage', 'ranger']];
@@ -69,14 +72,14 @@ export function play(quest: string, who: string, seed: number): Played {
   const t = TALES[`tale:shore:${quest}`]; if (!t?.front) throw new Error(`no quest ${quest}`);
   const hour = seed % 4 === 3 ? 23 : 8 + (seed % 4) * 4, dayMs = 24 * 60_000; let began = 0;
   wallClock.now = () => (hour / 24) * dayMs + simNow - began; simNow = 0; page = 0;
-  const a = createArena(CONTINENT, seed, { start: 'continent' }), { zone } = a, f = warIn(zone)!, at = nodeOf(f.plan, t.front.node), r: Played = { quest, who, seed, hour, done: false, paid: false, minutes: 0, toGiver: 0, deaths: 0, wipes: 0, lost: 0, ways: 0, metres: 0, fights: 0, rests: 0, hands: 0, waits: 0, arrow: [], stuck: [], fell: [], words: [], end: '' };
+  const a = createArena(CONTINENT, seed, { start: 'continent' }), { zone } = a, f = warIn(zone)!, at = nodeOf(f.plan, t.front.node), r: Played = { quest, who, seed, hour, power: Number(process.env.POWER ?? 0) || powerFor(t), done: false, paid: false, minutes: 0, toGiver: 0, deaths: 0, wipes: 0, lost: 0, ways: 0, metres: 0, fights: 0, rests: 0, hands: 0, waits: 0, arrow: [], stuck: [], fell: [], words: [], end: '' };
   began = a.now;
   // Whatever lies nearer to the portal is ours by the time somebody gets here, with a wall, a workshop and somewhere to wake up, and the place itself if they only ask for this once it is.
   const ours = new Set<NodeId>(f.plan.nodes.filter((n) => n.ring > 0 && landOf(n.id) === landOf(at.id) && (n.ring < at.ring || (n.id === at.id && !t.front!.open.includes('theirs')))).map((n) => n.id)), beside = [...linksOf(f.plan, at.id)].map((l) => nodeOf(f.plan, l.to));
   // A scout only waits before a place of theirs if one of ours is next to it.
   if (at.ring > 0 && !beside.some((n) => n.ring === 0 || ours.has(n.id))) ours.add(beside.sort((x, y) => x.ring - y.ring)[0]!.id);
   for (const n of f.plan.nodes) if (ours.has(n.id)) { act(f, { t: 'phase', node: n.id, to: 'front' }); Object.assign(f.war.nodes[n.id], { growth: 2, garrison: 24, plots: { board: 1, shrine: 1, palisade: 1, barracks: 1, workshop: 1 } }); }
-  const power = Number(process.env.POWER ?? 0) || powerFor(t), skill = PEOPLE_ARE[seed % 3]!, team = teamOf(who, seed).map((c, i) => { const s = a.join(c); dress(s, { power, rank: rankFor(power) }, seed * 10 + i, team5(who, i, c)); return s; }), before = new Set<string>(), first = (id: string): void => { for (const q of TALES[id as TaleDef['id']]!.after) if (!before.has(q)) { before.add(q); first(q); } };
+  const { power } = r, skill = PEOPLE_ARE[seed % 3]!, team = teamOf(who, seed).map((c, i) => { const s = a.join(c); dress(s, { power, rank: rankFor(power) }, seed * 10 + i, team5(who, i, c)); return s; }), before = new Set<string>(), first = (id: string): void => { for (const q of TALES[id as TaleDef['id']]!.after) if (!before.has(q)) { before.add(q); first(q); } };
   first(t.id); for (const s of team) s.p.tales = { ...s.p.tales, done: [...before] };
   for (const s of team.slice(1)) { partyCommand(a.world, team[0]!.p, { k: 'invite', id: s.p.id }); partyCommand(a.world, s.p, { k: 'accept' }); }
   simNow = a.now; a.run(3000, () => { simNow = a.now; });
@@ -105,12 +108,12 @@ export function play(quest: string, who: string, seed: number): Played {
     if (len(q.long, p.move) > 12) q.long = { x: p.move.x, z: p.move.z, at: a.now }; else if (a.now - q.long.at > 25_000) { const line = `${where(p.move)} on the way to ${where(to)}`; r.stuck.push(line); say(`${p.classId} STUCK at ${line}`); q.long.at = a.now; }
   };
   const onHorse = (s: SimPlayer): boolean => s.p.mount !== null && isSteed(s.p.mount), foot = (s: SimPlayer): void => { if (onHorse(s)) s.do({ t: 'useGood', id: 'horse_brown' }); };
-  const bad: P[] = [];
+  const bad: (P & { r: number })[] = [];
   /** Whoever stands in the way and would come for him he passes at a distance, as far as he sees it coming; and somebody who never steps out of anything does not do that either. */
   const round = (s: SimPlayer, to: P): P => {
     const { p } = s, l = Math.max(1, len(p.move, to)), ux = (to.x - p.move.x) / l, uz = (to.z - p.move.z) / l, ahead = Math.min(l, 30); let near: { a: number; o: number; r: number; at: P } | null = null;
     // Where he has fallen on the way he does not go through a second time.
-    for (const b of bad) { const dx = b.x - p.move.x, dz = b.z - p.move.z, a1 = dx * ux + dz * uz, o1 = dx * uz - dz * ux; if (a1 > 1 && a1 < Math.min(l, 70) + 38 && Math.abs(o1) < 38 && Math.hypot(dx, dz) > 37 && len(b, to) > 38 && (!near || a1 < near.a)) near = { a: a1, o: o1, r: 38, at: b }; }
+    for (const b of bad) { const dx = b.x - p.move.x, dz = b.z - p.move.z, a1 = dx * ux + dz * uz, o1 = dx * uz - dz * ux; if (a1 > 1 && a1 < Math.min(l, 70) + b.r && Math.abs(o1) < b.r && Math.hypot(dx, dz) > b.r - 1 && len(b, to) > b.r && (!near || a1 < near.a)) near = { a: a1, o: o1, r: b.r, at: b }; }
     if (skill !== CARELESS)
     for (const e of zone.enemies.values()) { if (!live(e) || e.friend || e.mild || e.state === 'evade') continue; const dx = e.move.x - p.move.x, dz = e.move.z - p.move.z, a1 = dx * ux + dz * uz, o1 = dx * uz - dz * ux, r1 = Math.max(e.notice ?? e.def.aggroRadius, aggroReach(e.def, e.level, p.level)) + 2.5; if (a1 > 1 && a1 < ahead + r1 && Math.abs(o1) < r1 && Math.hypot(dx, dz) > r1 - 1 && (!near || a1 < near.a)) near = { a: a1, o: o1, r: r1, at: e.move }; }
     if (!near) return to; const { at: e, o, r: r1 } = near; for (const side of [o >= 0 ? -1 : 1, o >= 0 ? 1 : -1]) { const q = { x: e.x + uz * side * (r1 + 1.5), z: e.z - ux * side * (r1 + 1.5) }; if (walkable(p.move, q) && !(zone.collision.water?.(q.x, q.z))) return q; } return to;
@@ -200,7 +203,7 @@ export function play(quest: string, who: string, seed: number): Played {
     if (TRACE && a.now - said >= EVERY) { said = a.now; const s = team[0]!, k = taskOf(s), to = k && mind.get(s)!.eyes.t.aim(k); console.log(`     ${((a.now - began) / 60_000).toFixed(2)} ${team.map((o) => `${o.p.classId[0]}${Math.round((100 * o.p.hp) / o.p.stats.maxHp)}${o.p.self.combat ? 'c' : ''}${onHorse(o) ? 'h' : ''}@${where(o.p.move)}`).join(' ')} parts ${entry(s)?.parts.join('/') ?? '-'} arrow ${to ? `${where(to)} r${to.r}, ${Math.round(len(to, s.p.move))} m` : '-'} on ${on.map((e) => `${e.def.id.slice(6)} ${Math.round((100 * e.hp) / e.stats.maxHp)}% ${Math.round(len(e.move, s.p.move))}m`).join(', ')}${prey ? ` prey ${prey.def.id.slice(6)} ${Math.round(len(prey.move, s.p.move))}m` : ''}`); }
     for (const s of team) if (s.p.state === 'dead') {
       const q = mind.get(s)!;
-      if (q.deadAt === 0) { q.deadAt = a.now; r.deaths++; const by = wereOn.filter((e) => len(e.move, s.p.move) < 30).map((e) => `${e.def.id.replace('front:', '')} ${e.level}`); const j = [...jobsIn(zone)?.runs.values() ?? []].find((q) => jobs.includes(q.job.id) && q.goneAt === null), line = `${s.p.classId} ${took < 0 ? 'on the way to the giver' : j && len(j.at, s.p.move) < 45 ? `in lot ${j.lots}` : `with ${entry(s)?.parts.join('/') ?? '-'}, ${Math.round(len(aimOf(s), s.p.move))} m off`} at ${where(s.p.move)}: ${by.join(', ')}`; r.fell.push(line); if (!j && (took < 0 || len(aimOf(s), s.p.move) > 45)) bad.push({ x: s.p.move.x, z: s.p.move.z }); say(`FALLS ${line}`); if (!up().length) r.wipes++; }
+      if (q.deadAt === 0) { q.deadAt = a.now; r.deaths++; const by = wereOn.filter((e) => len(e.move, s.p.move) < 30).map((e) => `${e.def.id.replace('front:', '')} ${e.level}`); const j = [...jobsIn(zone)?.runs.values() ?? []].find((q) => jobs.includes(q.job.id) && q.goneAt === null), line = `${s.p.classId} ${took < 0 ? 'on the way to the giver' : j && len(j.at, s.p.move) < 45 ? `in lot ${j.lots}` : `with ${entry(s)?.parts.join('/') ?? '-'}, ${Math.round(len(aimOf(s), s.p.move))} m off`} at ${where(s.p.move)}: ${by.join(', ')}`; r.fell.push(line); if (!j && (took < 0 || len(aimOf(s), s.p.move) > 45)) bad.push({ x: s.p.move.x, z: s.p.move.z, r: 38 }); say(`FALLS ${line}`); if (!up().length) r.wipes++; }
       else if (a.now - q.deadAt > 5000 && (on.length === 0 || !all.length || a.now - q.deadAt > 15_000)) { s.do({ t: 'respawn' }); s.halt(); q.deadAt = 0; q.way = []; prey = null; q.tired = false; }
     }
     if (!all.length) return false;
@@ -214,6 +217,8 @@ export function play(quest: string, who: string, seed: number): Played {
       const main = tank && all.includes(tank) ? tank : lead, target = [...on].sort((x, y) => len(x.move, main.p.move) + (x.hp / x.stats.maxHp) * 6 - (len(y.move, main.p.move) + (y.hp / y.stats.maxHp) * 6))[0]!;
       for (const s of all) {
         const mineNow = on.filter((e) => len(e.move, s.p.move) < 50); if (!mineNow.length) { stay(s); continue; }
+        // One of the great ones is no business of one or two: away from there, and round him from then on.
+        const great = team.length < 5 ? mineNow.find((e) => e.def.rank === 'boss') : undefined; if (great) { if (!bad.some((b) => len(b, great.move) < 40)) bad.push({ x: great.move.x, z: great.move.z, r: 80 }); const d = Math.max(1, gap(s, great)); if (!s.p.casting) go(s, { x: s.p.move.x + ((s.p.move.x - great.move.x) / d) * 30, z: s.p.move.z + ((s.p.move.z - great.move.z) / d) * 30 }); continue; }
         // On the horse one rides on, as long as nobody has one by the reins.
         if (onHorse(s) && !run && s.p.hp > s.p.stats.maxHp * 0.7 && mineNow.length < 4 && !mineNow.some((e) => gap(s, e) < 3.5)) { const k = took < 0 ? null : taskOf(s), far = took < 0 ? len(giver(), s.p.move) : k ? len(mind.get(s)!.eyes.t.aim(k), s.p.move) : 0; if (far > 45) { if (took < 0) meet(s, t.giver, 'accept'); else move(s); continue; } }
         const near = team.length === 1 ? [...wakeful(mineNow)].sort((x, y) => firstFor(x, s) - firstFor(y, s))[0]! : s === tank ? on.find((e) => e.target !== null && e.target !== s.p.id && len(e.move, s.p.move) < 12) ?? target : target;
@@ -282,11 +287,11 @@ const sizesOf = (quest: string): string[] => { const n = TALES[`tale:shore:${que
 const mean = (v: readonly number[]): number => (v.length ? v.reduce((x, y) => x + y, 0) / v.length : 0);
 function table(all: readonly Played[]): void {
   const by = new Map<string, Played[]>(); for (const r of all) { const k = `${r.quest}|${r.who}`; (by.get(k) ?? by.set(k, []).get(k)!).push(r); }
-  console.log(`${'quest'.padEnd(14)}${'who'.padEnd(9)}${'done'.padEnd(8)}${'no death'.padEnd(10)}${'deaths'.padEnd(8)}${'lost'.padEnd(6)}${'min'.padEnd(13)}${'walk'.padEnd(7)}${'fight'.padEnd(7)}${'rest'.padEnd(7)}${'metres'.padEnd(8)}what went wrong`);
+  console.log(`${'quest'.padEnd(14)}${'who'.padEnd(9)}${'wear'.padEnd(6)}${'done'.padEnd(8)}${'no death'.padEnd(10)}${'deaths'.padEnd(8)}${'lost'.padEnd(6)}${'min'.padEnd(13)}${'walk'.padEnd(7)}${'fight'.padEnd(7)}${'rest'.padEnd(7)}${'metres'.padEnd(8)}what went wrong`);
   for (const q of [...QUESTS]) for (const w of ['warrior', 'mage', 'ranger', 'three', 'five']) {
     const l = by.get(`${q}|${w}`); if (!l) continue; const ok = l.filter((r) => r.done), m = ok.map((r) => r.minutes).sort((x, y) => x - y), part = (k: 'ways' | 'fights' | 'rests'): string => (mean(l.map((r) => r[k])) / 60_000).toFixed(1).padEnd(7);
     const bad = [...l.filter((r) => !r.done).map((r) => `seed ${r.seed} not done: ${r.end}`), ...l.filter((r) => r.done && !r.paid).map((r) => `seed ${r.seed} not paid`), ...new Set(l.flatMap((r) => r.arrow)), ...new Set(l.flatMap((r) => r.stuck.map((x) => `stuck ${x}`)))];
-    console.log(`${q.padEnd(14)}${w.padEnd(9)}${`${ok.length}/${l.length}`.padEnd(8)}${`${l.filter((r) => r.done && r.deaths === 0 && r.lost === 0).length}/${l.length}`.padEnd(10)}${mean(l.map((r) => r.deaths)).toFixed(1).padEnd(8)}${mean(l.map((r) => r.lost)).toFixed(1).padEnd(6)}${(m.length ? `${m[0]!.toFixed(1)}-${m.at(-1)!.toFixed(1)}` : '-').padEnd(13)}${part('ways')}${part('fights')}${part('rests')}${String(Math.round(mean(l.map((r) => r.metres)))).padEnd(8)}${bad.slice(0, 4).join('; ')}${bad.length > 4 ? `; and ${bad.length - 4} more` : ''}`);
+    console.log(`${q.padEnd(14)}${w.padEnd(9)}${String(l[0]!.power ?? '').padEnd(6)}${`${ok.length}/${l.length}`.padEnd(8)}${`${l.filter((r) => r.done && r.deaths === 0 && r.lost === 0).length}/${l.length}`.padEnd(10)}${mean(l.map((r) => r.deaths)).toFixed(1).padEnd(8)}${mean(l.map((r) => r.lost)).toFixed(1).padEnd(6)}${(m.length ? `${m[0]!.toFixed(1)}-${m.at(-1)!.toFixed(1)}` : '-').padEnd(13)}${part('ways')}${part('fights')}${part('rests')}${String(Math.round(mean(l.map((r) => r.metres)))).padEnd(8)}${bad.slice(0, 4).join('; ')}${bad.length > 4 ? `; and ${bad.length - 4} more` : ''}`);
   }
 }
 
