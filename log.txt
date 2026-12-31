@@ -1,20 +1,23 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9: the map, the game clock and quests are as they were, and no time has passed
-kill -9: 9 nodes, day 2.176 (was 2.116, 3 s down), quest at 3/6, turned-in quest on cooldown for 296 s
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
 
-stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9 in the very moment a quest is turned in: player, quest and town always agree
-kill -9 while turning in a quest, 6 times: 2 stored completely, 4 not at all, 0 in between
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
 
- ✓ tests/integration/restart-world.test.ts (3 tests) 89712ms
-   ✓ restart: the living world (3)
-     ✓ kill -9: the map, the game clock and quests are as they were, and no time has passed 25324ms
-     ✓ kill -9 in the very moment a quest is turned in: player, quest and town always agree 51701ms
-     ✓ graceful: the map is stored to the last point of experience 12619ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 171556ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 163056ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 7829ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 641ms
 
  Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  23:14:33
-   Duration  96.12s (tests 93%, transform 5%, import 1%)
+      Tests  8 passed (8)
+   Start at  23:14:19
+   Duration  177.38s (tests 97%, transform 2%, import 1%)
 
