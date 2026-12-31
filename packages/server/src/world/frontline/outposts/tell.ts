@@ -1,4 +1,4 @@
-import { bandKey, outpostNet, outpostOf, tellPosts, outpostLook, viewKeyOf, wireBands, wireNet, wireOutposts, frontOf, type OutpostId, type OutpostServerMsg, type WireOutpost } from '@frontier/shared/frontline';
+import { bandKey, outpostNet, outpostOf, tellPosts, outpostLook, viewKeyOf, wireBands, wireNet, wireOutposts, wireShut, frontOf, type OutpostId, type OutpostServerMsg, type WireOutpost } from '@frontier/shared/frontline';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { FrontWar } from '../war/state.ts';
 import { fighting } from './bands.ts';
@@ -17,14 +17,16 @@ export function tellFront(f: FrontWar, o: Front): void {
   for (const [id, w] of o.wires) { const text = textOf(f, w); if (o.told.get(id) !== text) { o.told.set(id, text); list.push(w); } }
   for (const id of o.told.keys()) if (!o.wires.has(id)) { o.told.delete(id); list.push(emptyWire(id)); }
   const road = f.zone.now >= o.bandsAt || warOf(f).bands.some((b) => !o.toldBands.has(bandKey(b))) ? roadOf(f, o) : null; if (road) o.bandsAt = f.zone.now + ROAD_MS;
-  if (list.length || road) f.tell({ t: 'outposts', full: false, list, ...(road ? { bands: road } : {}) } satisfies OutpostServerMsg);
+  const shut = shutOf(f), text = JSON.stringify(shut.map((q) => [q.id, q.left])), other = text !== o.toldShut; o.toldShut = text;
+  if (list.length || road || other) f.tell({ t: 'outposts', full: false, list, ...(road ? { bands: road } : {}), ...(other ? { shut } : {}) } satisfies OutpostServerMsg);
 }
+const shutOf = (f: FrontWar): NonNullable<OutpostServerMsg['shut']> => { const q = frontOf(f.plan, f.war); return q ? wireShut(q) : []; };
 function roadOf(f: FrontWar, o: Front): NonNullable<OutpostServerMsg['bands']> | null {
   const list = wireBands(frontOf(f.plan, f.war)!, o.toldBands, (b) => { const c = o.columns.get(b.id); return c !== undefined && fighting(f, c); }); const text = JSON.stringify(list); { const told = new Set(list.map((b) => b.id)); o.toldBands = new Set(warOf(f).bands.filter((b) => told.has(b.id)).map(bandKey)); } if (text === o.toldRoad) return null; o.toldRoad = text; return list;
 }
 export function tellNewcomer(f: FrontWar, o: Front, p: PlayerEntity): void {
   const q = frontOf(f.plan, f.war); if (!q) return; if (!o.wires.size) look(f, o);
-  p.outbox.push({ t: 'outposts', full: true, net: wireNet(f.plan), list: [...o.wires.values()], bands: wireBands(q, new Set(), () => false) } satisfies OutpostServerMsg);
+  p.outbox.push({ t: 'outposts', full: true, net: wireNet(f.plan), list: [...o.wires.values()], bands: wireBands(q, new Set(), () => false), shut: shutOf(f) } satisfies OutpostServerMsg);
 }
 /** For whoever looks on from outside (tests, /front list). */
 export const looks = (o: Front, id: OutpostId): string => viewKeyOf(outpostLook(o.wires.get(id) ?? emptyWire(id)));

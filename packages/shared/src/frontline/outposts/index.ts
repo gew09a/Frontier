@@ -11,7 +11,7 @@ export { layOf, wantOf, yields, type Lay } from './front.ts';
 export { ranksOf, type Rank } from './ring.ts';
 export { backed, backingOf, gatesOf, type Backing } from './mesh/mesh.ts';
 export { isKey } from './mesh/keys.ts';
-export { siegeStep, slowAt } from './mesh/cut.ts';
+export { chainOut, siegeStep, slowAt } from './mesh/cut.ts';
 export { grownBy } from './mesh/want.ts';
 export { sharesOf as groundShares } from './mesh/push.ts';
 export { loadsIn } from './grow.ts';
@@ -21,7 +21,7 @@ export { beginOutposts, outpostDeed, outpostsFrom, tendOutposts, type OutpostDee
 export { siteName } from './names.ts';
 export { frontOf, openFront, placesOf, postsOnRoads, postsRound, roadHeldBy, postTier, type RoadPost } from './war.ts';
 export { YARD_R, standsAt, thingsAt, viewKeyOf, yardOf, type Post as YardPost, type Yard, type YardItem, type YardView } from './yard.ts';
-export { bandKey, placeOnWay, metresAlong, outpostLook, squareOf, takeNet, wayOfBand, whereBand, wireBands, wireNet, wireOutposts, type OutpostServerMsg, type WireBand, type WireNet, type WireOutpost } from './wire.ts';
+export { bandKey, placeOnWay, metresAlong, outpostLook, squareOf, takeNet, wayOfBand, whereBand, wireBands, wireNet, wireOutposts, wireShut, type OutpostServerMsg, type WireShut, type WireBand, type WireNet, type WireOutpost } from './wire.ts';
 export { hasNet } from './net.ts';
 export { frontLines, pageFront, theirsAt } from './page.ts';
 export { cutOffAt, groundAt, layNow, menOf, nextSite, placeBefore, type Front } from './ask.ts';

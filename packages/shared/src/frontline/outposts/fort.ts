@@ -11,9 +11,9 @@ const CORNERS: readonly (readonly (readonly [number, number])[])[] = [
   [[-15, 12], [2, 16], [18, 11], [19, -5], [8, -16], [-11, -15], [-19, -3]],
 ];
 const KIT: Readonly<Record<Side, { wall: StructureKind; gate: StructureKind; tower: StructureKind; open: number }>> = { theirs: { wall: 'field_palisade', gate: 'field_gate', tower: 'host_tower', open: 8.4 }, ours: { wall: 'palisade', gate: 'palisade_gate', tower: 'watchtower', open: 7.2 } };
-export function wallsOf(side: Side, at: { x: number; z: number; yaw: number }, rng: () => number): WallPiece[] {
+export function wallsOf(side: Side, at: { x: number; z: number; yaw: number }, rng: () => number, size = 1): WallPiece[] {
   const kit = KIT[side], shape = CORNERS[Math.floor(rng() * CORNERS.length)]!, flip = rng() < 0.5 ? -1 : 1, s = sin(at.yaw), c = cos(at.yaw), out: WallPiece[] = [];
-  const pts = shape.map(([r, a]) => { const right = r * flip * (0.92 + rng() * 0.16), ahead = a * (0.92 + rng() * 0.16); return { x: at.x + right * c + ahead * s, z: at.z - right * s + ahead * c, ahead: a }; }); if (flip < 0) pts.reverse();
+  const pts = shape.map(([r, a]) => { const right = r * size * flip * (0.92 + rng() * 0.16), ahead = a * size * (0.92 + rng() * 0.16); return { x: at.x + right * c + ahead * s, z: at.z - right * s + ahead * c, ahead: a }; }); if (flip < 0) pts.reverse();
   // The way in: through the side that lies furthest back.
   let back = 0, deep = Infinity; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]!, a = p.ahead + q.ahead; if (a < deep) { deep = a; back = i; } });
   const middle = { x: at.x, z: at.z }, total = pts.length;

@@ -34,7 +34,7 @@ export interface OutpostsWar {
 }
 /** A copy that may be written to. */
 export function copyOutposts(o: OutpostsWar): OutpostsWar {
-  const posts: Record<OutpostId, OutpostWar> = {}; for (const id in o.posts) { const p = o.posts[id as OutpostId]!; posts[id as OutpostId] = { ...p, ...(p.fight ? { fight: { ...p.fight } } : {}), ...(p.held ? { held: { ...p.held } } : {}), ...(p.trace ? { trace: { ...p.trace } } : {}), ...(p.ruin ? { ruin: { ...p.ruin } } : {}) }; }
+  const posts: Record<OutpostId, OutpostWar> = {}; for (const id in o.posts) { const p = { ...o.posts[id as OutpostId]! }; if (p.fight) p.fight = { ...p.fight }; if (p.held) p.held = { ...p.held }; if (p.trace) p.trace = { ...p.trace }; if (p.ruin) p.ruin = { ...p.ruin }; posts[id as OutpostId] = p; }
   return { ...o, posts, stock: { ...o.stock }, ...(o.tide ? { tide: { ...o.tide, day: [...o.tide.day] } } : {}), ...(o.food ? { food: { ...o.food } } : {}), ...(o.due ? { due: { ...o.due } } : {}), ...(o.towns ? { towns: Object.fromEntries(Object.entries(o.towns).map(([k, t]) => [k, { ...t }])) } : {}), bands: o.bands.map((b) => ({ ...b, via: [...b.via] })) };
 }
 /** What the front has to know of the places: whose each is (null: fought over), how many live there, how many of them can be spared, and somebody who comes or goes. */

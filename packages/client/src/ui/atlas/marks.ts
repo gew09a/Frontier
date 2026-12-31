@@ -2,6 +2,8 @@ import { div, h, keepFocusOut } from '../dom.ts';
 import { toX, toY, type Eye, type Hole, type Step } from './camera.ts';
 import { over as overlap, setNames, type Rect, type Side, type Spot, type Tag } from './labels.ts';
 
+/** A line between two spots of the map; `up`: to whoever stands above it. */
+export interface Tie { readonly from: { readonly x: number; readonly z: number }; readonly to: { readonly x: number; readonly z: number }; readonly up?: boolean }
 /** One sign on the map, and the name beside it. */
 export interface Sign {
   /** Its own within its group. */ readonly key: string; readonly x: number; readonly z: number;
@@ -10,7 +12,7 @@ export interface Sign {
   readonly name?: string; /** Under the name, while something is going on. */ readonly sub?: string; /** From which step on it has its name. */ readonly named?: Step; readonly rank?: number; readonly must?: boolean; /** Where its name would rather stand. */ readonly side?: Side;
   /** Px beside the spot: it hangs on something else. */ readonly dx?: number; readonly dy?: number;
   /** Gives way to another of its group that would lie under it. */ readonly shy?: boolean;
-  readonly tip?: (card: HTMLElement) => void; readonly go?: () => void;
+  /** What is drawn on the map while somebody points at it. */ readonly ties?: () => readonly Tie[]; readonly tip?: (card: HTMLElement) => void; readonly go?: () => void;
 }
 interface Held { s: Sign; said: string; el: HTMLElement; name: HTMLElement | null; spot: Spot | null; w: number; h: number; on: boolean; hid: boolean }
 export interface Board { /** All of one kind: what is new comes, what is not named any more goes. */ set(group: string, signs: readonly Sign[]): void; place(e: Eye, o: Hole, step: Step, /** On its way to another closeness: names are set again only now and then, and for good when it is there. */ moving: boolean): void; /** Whether something of this size, with its middle there, lies on no sign and no name. */ free(e: Eye, o: Hole, x: number, y: number, w: number, h: number): boolean; readonly over: Sign | null; /** Another number whenever names have been set anew. */ readonly version: number }

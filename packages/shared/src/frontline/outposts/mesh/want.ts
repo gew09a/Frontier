@@ -10,7 +10,8 @@ import { isKey } from './keys.ts';
 /** How far the campaign has come (tuning.ts, `MESH.empire`): by the days on which somebody has played. */
 export interface Grown { /** Men who arrive in an hour. */ readonly fresh: number; readonly camp: number; readonly patrols: number; readonly tier: number }
 const DAY = 24 * 3_600_000;
-export function grownBy(o: Pick<OutpostsWar, 'age'>): Grown { const q = MESH.empire, at = (ys: readonly number[]): number => curve((o.age ?? 0) / DAY, q.days, ys); return { fresh: at(q.fresh), camp: at(q.camp), patrols: at(q.patrols), tier: at(q.tier) }; }
+let last: Grown | null = null, lastAge = -1;
+export function grownBy(o: Pick<OutpostsWar, 'age'>): Grown { if (last && lastAge === (o.age ?? 0)) return last; lastAge = o.age ?? 0; const q = MESH.empire, at = (ys: readonly number[]): number => curve((o.age ?? 0) / DAY, q.days, ys); return last = { fresh: at(q.fresh), camp: at(q.camp), patrols: at(q.patrols), tier: at(q.tier) }; }
 
 /** How far theirs mean to build there, and with how many. A camp grows as long as it is one; a small node never gets beyond its fire and a tent. `much`: so many times as many (pace.ts, `Answer.men`). */
 export function theirWant(net: Net, o: OutpostsWar, l: Lay, i: number, alarm: number, now: number, much: number): { stage: number; men: number } {

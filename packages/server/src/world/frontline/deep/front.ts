@@ -1,4 +1,4 @@
-import { cutOff, footWay, idsOf, isBesieged, letsGo, menAt, nodeOf, outpostNet, outpostOf, placeBefore, siteName, wholeAt, type NodeId, type OutpostId, type Pt, type SiteId } from '@frontier/shared/frontline';
+import { cutOff, footWay, idsOf, isBesieged, isKey, siteNo, letsGo, menAt, nodeOf, outpostNet, outpostOf, placeBefore, siteName, wholeAt, type NodeId, type OutpostId, type Pt, type SiteId } from '@frontier/shared/frontline';
 import { postsOf } from '../outposts/state.ts';
 import { act } from '../war/run.ts';
 import type { FrontWar } from '../war/state.ts';
@@ -26,7 +26,7 @@ export function postsNear(f: FrontWar, x: number, z: number, most: number, least
   return out.sort((a, b) => a.d - b.d).map((q) => q.p);
 }
 /** Nearer than this it is his own fire, and there is nobody there who could help. */
-const OWN_M = 60, /** So many stay when some go out from there. */ STAY = 2;
+const OWN_M = 60, /** So many stay when some go out from there. */ STAY = 2, /** And in a camp, which has others to look after. */ CAMP_STAYS = 5;
 /** So many of theirs sit at an outpost. */
 const holds = (f: FrontWar, id: OutpostId): number => { const w = f.war.front?.posts[id]; return w?.by === 'theirs' ? w.men : 0; };
 const isPost = (id: SiteId): id is OutpostId => !id.includes('.');
@@ -34,7 +34,7 @@ const isPost = (id: SiteId): id is OutpostId => !id.includes('.');
 export const postsWithMen = (f: FrontWar, x: number, z: number, most: number): OutpostId[] => (f.war.front ? postsOf(f) : []).filter((d) => Math.hypot(d.x - x, d.z - z) < most && menOf(f, d.id).spare >= 3).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z)).map((d) => d.id);
 /** How many live at a place, and how many of them it lets go just now (shared frontline/deep/men.ts); nobody leaves a place that is attacked. The one source of men there is: `takeMen` and `giveBack` go with it. */
 export function menOf(f: FrontWar, id: SiteId): { all: number; spare: number } {
-  if (isPost(id)) { const men = holds(f, id); return { all: men, spare: f.war.front!.posts[id]!.fight ? 0 : Math.max(0, Math.floor(men) - STAY) }; }
+  if (isPost(id)) { const men = holds(f, id); return { all: men, spare: f.war.front!.posts[id]!.fight ? 0 : Math.max(0, Math.floor(men) - (isKey(outpostNet(f.plan), siteNo(outpostNet(f.plan), id)) ? CAMP_STAYS : STAY)) }; }
   const all = theirs(f, id) ? menAt(f.war, id) : 0; return { all, spare: all === 0 || isBesieged(f.war.nodes[id], f.war.now) ? 0 : letsGo(f.war.nodes[id], wholeAt(f.plan, id), all) };
 }
 /** Their places, the nearest first. */

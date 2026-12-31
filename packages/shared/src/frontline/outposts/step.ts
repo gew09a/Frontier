@@ -45,11 +45,11 @@ export function beginOutposts(plan: FrontPlan, p: Places, now: number, alarm = 0
 }
 
 export function tendOutposts(plan: FrontPlan, o: OutpostsWar, p: Places, dt: number, a: OutpostsAround): void {
-  const net = netOf(plan), home = siteNo(net, homeOf(plan).id), now = a.now, l = layOf(net, o, p, home); o.crowd = (o.crowd ?? a.online) + (a.online - (o.crowd ?? a.online)) * (1 - 0.5 ** (dt / EVENS)); const own = l.side.filter((v, i) => v === 'ours' && net.sites[i]!.post).length; ebb(o, now, own); const low = atFloor(o, own, o.bands.filter((b) => b.side === 'theirs' && b.job === 'take').length + Object.values(o.posts).filter((w) => w.fight && w.by === 'ours').length);
+  const net = netOf(plan), home = siteNo(net, homeOf(plan).id), now = a.now, l = layOf(net, o, p, home); o.crowd = (o.crowd ?? a.online) + (a.online - (o.crowd ?? a.online)) * (1 - 0.5 ** (dt / EVENS)); let own = 0, about = 0; net.sites.forEach((q, i) => { if (l.side[i] !== 'ours' || !q.post) return; own++; if (o.posts[q.post.id]!.fight) about++; }); for (const b of o.bands) if (b.side === 'theirs' && b.job === 'take') about++; ebb(o, now, own); const low = atFloor(o, own, about);
   const ans = answersFor(net, l.side, o.crowd), s: Round = { plan, net, o, p, l, now, dt, alarm: a.alarm, ans, low };
   grow(s, (id, what, stage) => a.news.push({ t: what === 'grown' ? 'outpostGrown' : 'outpostStripped', id, by: o.posts[id]!.by!, stage }));
   walk(s, a.seen ?? NOBODY, (b, i) => arrive(s, a, b, i));
-  net.sites.forEach((q, i) => { const w = warAt(net, o, i); if (w) tend(s, a, q.id as OutpostId, i, w); });
+  net.sites.forEach((q, i) => { const w = warAt(net, o, i); if (w && !(w.by === 'theirs' && w.men === 0 && w.built === 0 && !w.fight && !l.front[i] && l.fed[i] && w.dry === undefined)) tend(s, a, q.id as OutpostId, i, w); });
   // They look round in four rounds, one after the other, each in a step of its own: ours; theirs, who sends whom; their wagons and patrols; and what they do against us.
   for (let k = 0; k < 4 && now >= o.lookAt; k++) {
     o.lookAt = Math.max(o.lookAt, now - MEN.look) + MEN.look / 4; const what = (o.phase = ((o.phase ?? 3) + 1) % 4), was = o.ids, fresh: Round = { ...s, l: layOf(net, o, p, home), urgent: brokenIn(net, o) }; o.turn = what === 0 ? 'ours' : 'theirs';
@@ -90,7 +90,7 @@ function sendBack(s: Round, b: Band, men: number, load = 0): void {
   const { net, o, p } = s, j = siteNo(net, b.from), at = warAt(net, o, j); if (at?.by === b.side) { at.men += men; at.stuff += load; } else if (!at && p.side(b.from as NodeId) === b.side) { p.move(b.from as NodeId, men); o.stock[b.from as NodeId] = (o.stock[b.from as NodeId] ?? 0) + load; }
 }
 function tend(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: OutpostWar): void {
-  const { l, now, dt, net } = s, seen = a.seen?.has(id) === true, here = a.near?.[id] ?? 0, next = net.near[i]!.map((j) => l.side[j]);
+  const { l, now, dt, net } = s, seen = a.seen?.has(id) === true, here = a.near?.[id] ?? 0;
   if (w.fight) {
     const f = w.fight, k = Math.min(l.fed[i] ? 4 : 1, Math.floor(w.built + 0.05));
     if (!seen) { const them = { men: f.left }; blows(w, them, dt, CLASH.gives[k]! * (l.fed[i] ? 1 : CLASH.cut), CLASH.spares[k]!); f.left = them.men; w.hitAt = now; }
@@ -112,7 +112,7 @@ function tend(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: OutpostW
   if (w.by === 'theirs') { delete w.cut; delete w.gives; }
   // Ours, cut off: nobody can bring them anything any more.
   if (w.by === 'ours' && !l.fed[i] && !s.low) { const n = Math.floor(now / STARVES) - Math.floor((now - dt) / STARVES); if (n > 0 && w.men > 0) w.men = Math.max(0, w.men - n); if (w.men < 0.5 && here === 0) change(s, a, id, w, null, 'starved', 0); return; }
-  if (w.by === null && now - w.at >= TAKE.swept && next.length > 0) { if (!next.includes('theirs') && next.includes('ours')) change(s, a, id, w, 'ours', 'swept', 0); else if (!next.includes('ours')) change(s, a, id, w, 'theirs', 'swept', 0); }
+  const next = w.by === null && now - w.at >= TAKE.swept ? net.near[i]!.map((j) => l.side[j]) : []; if (next.length > 0) { if (!next.includes('theirs') && next.includes('ours')) change(s, a, id, w, 'ours', 'swept', 0); else if (!next.includes('ours')) change(s, a, id, w, 'theirs', 'swept', 0); }
 }
 
 /** Nobody sits out there for ever: one after the other goes home, and somebody has to walk there in his stead. The further it is from a place of ours, the more of them are on their way at any time. */

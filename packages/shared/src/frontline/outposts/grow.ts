@@ -15,7 +15,10 @@ export function grow(s: Round, says: (id: OutpostId, what: 'grown' | 'stripped',
   const { net, o, l, dt, now, plan } = s, fades = 0.5 ** (dt / HEAT.half);
   for (const n of plan.nodes) { const kind = stuffKind(n), most = STUFF.holds[kind], had = o.stock[n.id] ?? 0; if (had < most) o.stock[n.id as NodeId] = Math.min(most, had + (STUFF.gains[kind] * dt) / 3_600_000); }
   net.sites.forEach((q, i) => {
-    const w = warAt(net, o, i); if (!w) return; if (w.heat > 0) w.heat = w.heat < 0.02 ? 0 : w.heat * fades; if (w.trace && now - w.trace.at > STRIP.trace) delete w.trace;
+    const w = warAt(net, o, i); if (!w) return;
+    // Nothing is there, and nobody: most of them, all the time.
+    if (w.men === 0 && w.built === 0 && w.heat === 0 && !w.trace && !w.ruin && !l.front[i]) { if (w.by) w.rear ??= now; delete w.front; return; }
+    if (w.heat > 0) w.heat = w.heat < 0.02 ? 0 : w.heat * fades; if (w.trace && now - w.trace.at > STRIP.trace) delete w.trace;
     if (w.ruin && (w.ruin.built -= dt / STRIP.clears) <= 1) { w.trace = { was: 2, at: now }; delete w.ruin; }
     if (w.by && l.front[i]) { w.front ??= now; delete w.rear; } else if (w.by) { w.rear ??= now; delete w.front; } else { delete w.front; delete w.rear; }
     if (w.fight || w.held || !w.by) return; const was = Math.floor(w.built + 0.001), say = (): void => { const k = Math.floor(w.built + 0.001); if (k !== was) says(q.id as OutpostId, k > was ? 'grown' : 'stripped', k); };

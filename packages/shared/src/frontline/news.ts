@@ -102,13 +102,13 @@ export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?:
   }
 }
 /** The same of the front. What nobody has to act on is only said to those who are there. */
-function sayFront(plan: FrontPlan, n: OutpostNews): { text: string; loud: Loud; bad?: true; post?: SiteId } | null {
+function sayFront(plan: FrontPlan, n: OutpostNews): { text: string; loud: Loud; bad?: true; post?: SiteId; place?: NodeId } | null {
   if (n.t === 'bandOut') {
     const to = siteName(plan, n.to as SiteId), min = Math.max(1, Math.round(n.ms / 60_000)), post = n.to as SiteId;
     if (n.side === 'theirs') return n.job !== 'take' ? null : n.why === 'relief' ? { text: `A Vhar column of ${Math.round(n.men)} has left ${siteName(plan, n.from as SiteId)} to break the ring at ${to}.`, loud: 'all', bad: true, post } : n.why === 'last' ? { text: `The last Vhar at ${siteName(plan, n.from as SiteId)} are attacking ${to}.`, loud: 'land', bad: true, post } : { text: `${Math.round(n.men)} Vhar soldiers have left ${siteName(plan, n.from as SiteId)} to attack ${to}.`, loud: n.why === 'push' ? 'near' : 'land', bad: true, post };
     return n.job === 'join' ? { text: `Our soldiers are on their way to ${to}. They need about ${min === 1 ? 'a minute' : `${min} minutes`}.`, loud: 'near', post } : null;
   }
-  if (n.t === 'shutIn') return n.shut ? { text: `${Cap(siteName(plan, n.node))} is cut off. No more Vhar soldiers or supplies can get in while the ring around it holds.`, loud: 'all', post: n.node } : { text: `The Vhar have a way into ${siteName(plan, n.node)} again.`, loud: 'all', bad: true, post: n.node };
+  if (n.t === 'shutIn') return n.shut ? { text: `${Cap(siteName(plan, n.node))} is cut off. No more Vhar soldiers or supplies can get in while the ring around it holds.`, loud: 'all', place: n.node } : { text: `The Vhar have a way into ${siteName(plan, n.node)} again.`, loud: 'all', bad: true, place: n.node };
   if (n.t === 'outpostGoes') return null;
   const at = siteName(plan, n.id), post = n.id;
   switch (n.t) {

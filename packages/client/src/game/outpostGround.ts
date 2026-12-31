@@ -1,5 +1,5 @@
 import { CELL_M, type Structure } from '@frontier/shared';
-import { FRONT_PLAN, YARD_R, placeOnWay, builtOf, frontLines, hasNet, outpostLook, outpostNet, outpostOf, pageFront, siteName, takeNet, tellPosts, thingsAt, viewKeyOf, type Front, type OutpostDef, type OutpostId, type OutpostServerMsg, type Phases, type WireBand, type WireOutpost } from '@frontier/shared/frontline';
+import { FRONT_PLAN, YARD_R, backed, backingOf, groundShares, isKey, layNow, siteNo, placeOnWay, builtOf, frontLines, hasNet, outpostLook, outpostNet, outpostOf, pageFront, siteName, takeNet, tellPosts, thingsAt, viewKeyOf, type Front, type OutpostDef, type OutpostId, type OutpostServerMsg, type Phases, type NodeId, type OutpostSite, type SiteId, type WireBand, type WireOutpost, type WireShut } from '@frontier/shared/frontline';
 import { landBuilt } from './landCollision.ts';
 
 /**
@@ -10,7 +10,9 @@ export type OutpostNow = WireOutpost & { /** Client ms of the last word about it
 export type BandNow = Omit<WireBand, 'way'> & { readonly way: readonly (readonly [x: number, z: number])[]; readonly said: number; readonly long: number };
 const SIGHT_M = 230, GONE_M = 440, cellOf = (v: number): number => Math.floor(v / CELL_M);
 let posts = new Map<OutpostId, OutpostNow>(), bands = new Map<number, BandNow>(), front: Front | null = null, lines: ReturnType<typeof frontLines> | null = null, of: Phases = () => undefined, list: readonly OutpostDef[] = [];
-let burning = '';
+let burning = '', shut = new Map<NodeId, WireShut & { readonly said: number }>(), fresh: Front | null = null;
+/** Who sends whom his men is asked of how many there are, not only of who has what. */
+const meshNow = (): { f: Front; b: ReturnType<typeof backingOf> } | null => { if (!there()) return null; const f = (fresh ??= pageFront(FRONT_PLAN, of, posts)); return { f, b: backingOf(outpostNet(FRONT_PLAN), f.o, layNow(f)) }; };
 const built = new Map<OutpostId, string>(), watching = new Set<(x: number, z: number, r: number) => void>(), stoking = new Set<() => void>(), EMPTY: Omit<WireOutpost, 'id'> = { by: 'theirs', men: 0, lvl: 0 };
 const wireOf = (id: OutpostId): OutpostNow => posts.get(id) ?? { id, ...EMPTY, said: 0 }, keyOf = (id: OutpostId): string => viewKeyOf(outpostLook(wireOf(id)));
 /** Of one state of one of them: what stands there. */
@@ -25,7 +27,7 @@ function sort(): void {
   list = outpostNet(FRONT_PLAN).sites.flatMap((s) => (s.post ? [s.post] : [])); cells = new Map();
   for (const d of list) for (let cx = cellOf(d.x - REACH); cx <= cellOf(d.x + REACH); cx++) for (let cz = cellOf(d.z - REACH); cz <= cellOf(d.z + REACH); cz++) { const k = keyAt(cx, cz), l = cells.get(k); if (l) l.push(d); else cells.set(k, [d]); }
 }
-const changed = (): void => { front = null; lines = null; outposts.version++; };
+const changed = (): void => { front = null; fresh = null; lines = null; outposts.version++; };
 const there = (): boolean => list.length > 0;
 
 export const outposts = {
@@ -35,7 +37,8 @@ export const outposts = {
     if (m.net && (!hasNet(FRONT_PLAN) || outpostNet(FRONT_PLAN).key !== m.net.key || !there())) { takeNet(FRONT_PLAN, m.net); sort(); }
     if (!there()) return;
     const before = m.full ? list.map((d) => [d, keyOf(d.id)] as const) : m.list.flatMap((w) => { const d = outpostOf(outpostNet(FRONT_PLAN), w.id); return d ? [[d, keyOf(d.id)] as const] : []; }), whose = JSON.stringify(m.list.map((w) => [posts.get(w.id)?.by, posts.get(w.id)?.held]));
-    if (m.full) posts = new Map(); for (const w of m.list) posts.set(w.id, { ...w, said: now });
+    if (m.full) posts = new Map(); for (const w of m.list) posts.set(w.id, { ...w, said: now }); if (m.list.length || m.full) fresh = null;
+    if (m.shut || m.full) shut = new Map((m.shut ?? []).map((q) => [q.id, { ...q, said: now }]));
     for (const [d, was] of before) if (keyOf(d.id) !== was) { if (built.has(d.id)) build(d); for (const tell of watching) tell(d.x, d.z, YARD_R); }
     tellPosts(FRONT_PLAN, list.map((d) => ({ d, w: wireOf(d.id) })));
     if (m.bands) bands = new Map(m.bands.flatMap((b) => { const had = bands.get(b.id), way = b.way ? pairs(b.way) : had?.way; return way ? [[b.id, { ...b, way, long: b.way ? lengthOf(way) : had!.long, said: now }] as const] : []; }));
@@ -53,6 +56,14 @@ export const outposts = {
   /** Where somebody sits at a fire: its smoke is seen from far. */
   fires: (): readonly { id: OutpostId; x: number; z: number; by: 'ours' | 'theirs' }[] => list.flatMap((d) => { const w = wireOf(d.id); return w.men >= 1 && w.by ? [{ id: d.id, x: d.x, z: d.z, by: w.by }] : []; }),
   /** Said whenever another one burns, or one has gone out. */ stoked(fn: () => void): () => void { stoking.add(fn); return () => { stoking.delete(fn); }; },
+  /** A place of theirs that is shut in, and what is left in its stores; undefined: it is not. */ shut: (id: NodeId): (WireShut & { readonly said: number }) | undefined => shut.get(id),
+  /** So much of the ground round a place is ours, 0 to 1. */ share(id: NodeId): number { const m = meshNow(); return m ? groundShares({ net: outpostNet(FRONT_PLAN), l: layNow(m.f) }).get(id) ?? 0 : 0; },
+  /** On ground that is worth a camp. */ isCamp: (id: OutpostId): boolean => there() && isKey(outpostNet(FRONT_PLAN), siteNo(outpostNet(FRONT_PLAN), id)),
+  /** Who hangs on whom, of theirs: the camp or place that sends one its men, and all that get theirs from here. */
+  ties(id: SiteId): { readonly from: OutpostSite | null; readonly to: readonly OutpostSite[] } {
+    const m = meshNow(), net = outpostNet(FRONT_PLAN), i = siteNo(net, id); if (!m || i < 0) return { from: null, to: [] }; const { b } = m, l = layNow(m.f), site = (k: number): OutpostSite | null => net.sites[k] ?? null; if (l.side[i] !== 'theirs') return { from: null, to: [] };
+    const camps = net.sites[i]!.post ? [] : net.sites.filter((_, k) => l.camp[k] && b.town.from[k] === i); return { from: !net.sites[i]!.post ? null : site(l.camp[i] ? b.town.from[i]! : b.by.from[i]!), to: [...camps, ...backed(b, l, i).map((k) => net.sites[k]!).filter((q) => q.post && wireOf(q.post.id).men >= 1)] };
+  },
   bands: (): Iterable<BandNow> => bands.values(),
   /** Where they are by now: told now and then, reckoned in between. */
   bandAt(b: BandNow, now: number): { x: number; z: number; yaw: number } { return placeOnWay(b.way, metres(b, now), { x: 0, z: 0, yaw: 0 }); },

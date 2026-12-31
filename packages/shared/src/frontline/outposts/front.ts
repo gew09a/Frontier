@@ -18,8 +18,14 @@ export interface Lay {
   /** Theirs: a camp, on ground that matters and near enough to the front (mesh/mesh.ts). */ readonly camp: readonly boolean[];
   /** What theirs are for in the ring round us (ring.ts). */ readonly rank: readonly Rank[];
 }
+const last = new WeakMap<Net, { key: string; lay: Lay }[]>();
+/** All of it follows from who has what, and that seldom changes: the last few answers are kept. */
 export function layOf(net: Net, o: OutpostsWar, p: Pick<Places, 'side' | 'reach'>, home: number): Lay {
-  const n = net.sites.length, side = net.sites.map((_, i) => sideOf(net, o, p, i)), next = (i: number): readonly number[] => net.near[i]!;
+  const side = net.sites.map((_, i) => sideOf(net, o, p, i)); let key = p.reach ? `${home}r` : `${home}`; for (let i = 0; i < side.length; i++) key += side[i] === 'ours' ? '1' : side[i] === 'theirs' ? '2' : '0';
+  let had = last.get(net); if (!had) last.set(net, had = []); const same = had.find((q) => q.key === key); if (same) return same.lay; const lay = work(net, side, p, home); had.unshift({ key, lay }); if (had.length > 3) had.pop(); return lay;
+}
+function work(net: Net, side: readonly (Side | null)[], p: Pick<Places, 'side' | 'reach'>, home: number): Lay {
+  const n = net.sites.length, next = (i: number): readonly number[] => net.near[i]!;
   const touch = besides(net), front = side.map((s, i) => s !== null && (next(i).some((j) => side[j] !== s) || touch[i]!.some((j) => side[j] !== s && side[j] !== null))), fed = new Array<boolean>(n).fill(false), list: number[] = [];
   // Round the portal it is ours whatever happens, also up on a rock to which the only way leads through them.
   const at = net.sites[home]!, homely = net.sites.map((s, i) => side[i] === 'ours' && s.post !== null && hypot(s.x - at.x, s.z - at.z) < BEGIN.quiet);

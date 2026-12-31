@@ -1,9 +1,11 @@
 import { placeOf } from '../../places/types.ts';
-import { landOf, type NodeId } from '../../types.ts';
+import { landOf, type FrontPlan, type NodeId } from '../../types.ts';
 import { setOut, type Round } from '../men.ts';
+import { netOf, siteNo } from '../net.ts';
 import { sizeOfZone } from '../pace.ts';
 import type { OutpostsWar, OutpostWar } from '../state.ts';
 import { MESH } from '../tuning.ts';
+import type { OutpostId, SiteId } from '../types.ts';
 import { backingOf } from './mesh.ts';
 import { breakOut } from './push.ts';
 import { nextOf } from './send.ts';
@@ -48,3 +50,5 @@ export function tendShut(s: Round, ms: number, online: number, say: (id: NodeId,
 export function siegeStep(o: OutpostsWar | undefined, id: NodeId): 0 | 1 | 2 | 3 { if (o?.towns?.[id]?.cut === undefined) return 0; const left = o.food?.[id] ?? 1; return left > MESH.siege.steps[0] ? 1 : left > MESH.siege.steps[1] ? 2 : 3; }
 /** So many times as long does it take there until somebody who is missing comes back. */
 export const slowAt = (o: OutpostsWar | undefined, id: NodeId): number => { const k = siegeStep(o, id); return k ? MESH.siege.slow[(k - 1) as 0] : 1; };
+/** From one of theirs that is cut off to the nearest ground of ours, as sites: the way of whoever walks off. */
+export function chainOut(plan: FrontPlan, o: OutpostsWar, id: OutpostId): SiteId[] { const net = netOf(plan), i = siteNo(net, id), ours = (j: number): boolean => { const p = net.sites[j]!.post; return p !== null && o.posts[p.id]!.by === 'ours'; }, q = spread(net, [i], () => true, 900); let to = -1; q.far.forEach((m, j) => { if (ours(j) && (to < 0 || m < q.far[to]!)) to = j; }); return to < 0 ? [] : chainTo(q, to).map((j) => net.sites[j]!.id); }

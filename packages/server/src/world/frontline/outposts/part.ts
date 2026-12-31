@@ -9,6 +9,7 @@ import { ON_DEED, act } from '../war/run.ts';
 import { giveRole, lendHand, warIn, type Errand, type FrontWar, type Soldier } from '../war/state.ts';
 import { rollBands, tendBands, vanish } from './bands.ts';
 import { tendBanners, tendFights } from './fight.ts';
+import { rollGoing } from './going.ts';
 import { frontIn, openIn, outpostSpawn, warOf, type Column, type Front } from './state.ts';
 import { look, tellFront, tellNewcomer } from './tell.ts';
 import { buildCamps, campLife, leavesPlace, tendCamps, walkIn } from './yards.ts';
@@ -27,7 +28,7 @@ export const outpostsOfTheShore: FrontPart = {
   run(zone) {
     const f = warIn(zone), o = frontIn(zone); if (!f || !o || !f.war.front) return;
     if (zone.now >= o.stepAt) { const dt = o.stepAt === 0 ? STEP_MS : Math.min(5000, zone.now - o.stepAt + STEP_MS); o.stepAt = zone.now + STEP_MS; tendBanners(f, o, dt * f.fast); look(f, o); tendBands(f, o); tendFights(f, o); tendCamps(f, o); tellFront(f, o); tendTraffic(f); }
-    buildCamps(f, o); rollBands(f); walkIn(zone, o); rollCarts(f); tendOurs(f);
+    buildCamps(f, o); rollBands(f); rollGoing(f); walkIn(zone, o); rollCarts(f); tendOurs(f);
   },
   arrived(zone, p) { const f = warIn(zone), o = frontIn(zone); if (f && o) tellNewcomer(f, o, p); },
   leave(zone) { const f = warIn(zone), o = frontIn(zone); if (f && o) for (const id of [...o.columns.keys()]) vanish(f, o, id); },

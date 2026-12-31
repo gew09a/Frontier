@@ -1,7 +1,10 @@
 import { atan2 } from '../../exact.ts';
 import { contSites, theLand } from '../../continent/index.ts';
-import { roomOf } from '../theatre.ts';
-import type { FrontPlan } from '../types.ts';
+import { placeOf } from '../places/types.ts';
+import { nodeOf, roomOf } from '../theatre.ts';
+import { landOf, type FrontPlan, type NodeId } from '../types.ts';
+import { sizeOfZone } from './pace.ts';
+import { MESH } from './tuning.ts';
 import { layNow, type Front } from './ask.ts';
 import { etaMs, linkBetween, paceOf } from './men.ts';
 import { footway, giveNet, netOf } from './net.ts';
@@ -45,7 +48,10 @@ export interface WireOutpost {
 /** What one sees there: the same on both sides of the wire, so that both have the same walls. */
 export const outpostLook = (w: WireOutpost): YardView => { const side = w.by ?? w.held ?? null; return { side, level: w.lvl, gone: w.gone === true, ...(w.held ? { held: true } : {}), ...(w.ruin ? { ruin: { of: side === 'theirs' ? 'ours' : 'theirs', level: w.ruin } } : {}) }; };
 export interface WireBand { id: number; side: Side; job: Band['job']; why?: Band['why']; men: number; load: number; /** Metres along `way`, and m/s; 0: they stand and fight. */ at: number; mps: number; /** x and z of every point of it, one after the other; only the first time, and when it changes. */ way?: readonly number[]; to: SiteId }
-export type OutpostServerMsg = { t: 'outposts'; /** To whoever comes in. */ net?: WireNet; full: boolean; list: WireOutpost[]; /** All that anybody may know of. */ bands?: WireBand[] };
+export type OutpostServerMsg = { t: 'outposts'; /** To whoever comes in. */ net?: WireNet; full: boolean; list: WireOutpost[]; /** All that anybody may know of. */ bands?: WireBand[]; /** Places of theirs that are shut in, all of them, whenever that has changed. */ shut?: WireShut[] };
+/** `left`: in twentieths, what is in its stores; `ms`: so long until they are empty, if the ring holds. */
+export interface WireShut { readonly id: NodeId; readonly left: number; readonly ms: number }
+export function wireShut(f: Front): WireShut[] { return Object.entries(f.o.towns ?? {}).flatMap(([id, t]) => { if (t.cut === undefined) return []; const left = f.o.food?.[id as NodeId] ?? 1; return [{ id: id as NodeId, left: Math.ceil(left * 20) / 20, ms: Math.round((left * MESH.siege.hours[placeOf(nodeOf(f.plan, id as NodeId))] * sizeOfZone(landOf(id as NodeId)) * 3_600_000) / 60_000) * 60_000 }]; }); }
 
 export function wireOutposts(f: Front, up: ReadonlyMap<OutpostId, number>): WireOutpost[] {
   const net = netOf(f.plan), l = layNow(f), out: WireOutpost[] = [];

@@ -4,7 +4,8 @@ import type { ClientState, FrontView } from '../../contracts.ts';
 import { div } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { drawNode } from '../frontline/map.ts';
-import { bandSigns, postSigns } from '../frontline/post.ts';
+import { outposts } from '../../game/outpostGround.ts';
+import { bandSigns, postSigns, tiesOf } from '../frontline/post.ts';
 import { boardNow } from '../frontline/halls.ts';
 import { convoyAt, convoyLine, convoyName, isOurs, picketBoard } from '../frontline/words.ts';
 import { markClass, peopleOnMap, worthAMark } from '../logic/people.ts';
@@ -27,8 +28,8 @@ export function placeSigns(ui: Ui, f: FrontView, look: Look): Sign[] {
   return FRONT_PLAN.nodes.map((d): Sign => {
     const away = awayFrom(ui.g.state, d.id);
     const n = f.nodes.get(d.id), kind = kindOf(d);
-    const sub = !n ? '' : n.fight ? 'Under attack' : n.phase === 'staging' ? 'Waiting for wagons' : n.phase === 'enemy' && n.cap === 'out' ? 'Captain has appeared' : n.phase === 'enemy' && n.street?.won ? `${n.street.won} of 3 streets taken` : n.siege && n.siege.built >= 1 ? 'Besieged' : away ? `${away} men away` : '';
-    return { key: d.id, x: d.x, z: d.z, look: `is-place ${kind === 'town' ? 'is-town' : ''} ${whoseLook(f, d)}`, svg: glyph(kind), size: SIZE[kind], from: 0, name: d.name, ...(sub ? { sub } : {}), rank: RANK[kind], must: true, go: () => { look(d.x, d.z); },
+    const sub = !n ? '' : n.fight ? 'Under attack' : n.phase === 'staging' ? 'Waiting for wagons' : n.phase === 'enemy' && n.cap === 'out' ? 'Captain has appeared' : n.phase === 'enemy' && n.street?.won ? `${n.street.won} of 3 streets taken` : outposts.shut(d.id) ? 'Cut off' : n.siege && n.siege.built >= 1 ? 'Besieged' : away ? `${away} men away` : '';
+    return { key: d.id, x: d.x, z: d.z, look: `is-place ${kind === 'town' ? 'is-town' : ''} ${whoseLook(f, d)}`, svg: glyph(kind), size: SIZE[kind], from: 0, name: d.name, ...(sub ? { sub } : {}), rank: RANK[kind], must: true, go: () => { look(d.x, d.z); }, ...(whoseLook(f, d) === 'is-theirs' ? { ties: () => tiesOf(d) } : {}),
       tip(card) { const title = div('atlas__cardhead', card), band = div('', card), blurb = div('atlas__cardline is-dim', card), list = div('atlas__cardlist', card); drawNode(ui, d.id, title, band, blurb, list); band.className = `atlas__cardband ${whoseLook(ui.g.state.front, d)}`; } };
   });
 }
