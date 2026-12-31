@@ -1,6 +1,20 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[warning] THREE.WARNING: Multiple instances of Three.js being imported.
-headland {"calls":118,"triangles":774708,"programs":22,"geometries":104,"x":-375,"y":104,"z":1380,"fetchMs":263,"createMs":6780,"helped":true,"settleMs":62,"built":0,"updateMs":0.165,"slots":133,"kinds":19,"items":868,"vertices":56866,"near":45,"far":43,"cards":6344,"portraits":31,"home":"f_southcap
-beach {"calls":116,"triangles":682750,"spent":{"land":1201,"rivers":17,"bridges":13,"foliage":252,"things":28,"woods":3,"small things":4,"air":1},"drawn":{"land":48,"woods":2,"small things":1,"things":6,"foliage":21,"rest":1,"air":1,"rivers":2,"puffs":1},"x":575,"y":1,"z":1330,"fetchMs":263,"createM
-west {"calls":110,"triangles":720996,"spent":{"land":1286,"rivers":17,"bridges":13,"foliage":274,"things":21,"woods":4,"small things":1,"air":1},"drawn":{"land":52,"woods":2,"small things":1,"things":11,"foliage":15,"rest":1,"air":1,"rivers":1,"puffs":1},"x":-650,"y":104,"z":1345,"fetchMs":263,"crea
-camp {"calls":119,"triangles":686623,"spent":{"land":1216,"rivers":12,"bridges":13,"foliage":253,"things":34,"woods":6,"small things":3,"air":1},"drawn":{"land":46,"woods":2,"small things":1,"things":13,"foliage":17,"rest":5,"air":1,"rivers":3,"puffs":1,"drift":1},"x":700,"y":41,"z":560,"fetchMs":26
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9: the map, the game clock and quests are as they were, and no time has passed
+kill -9: 9 nodes, day 2.219 (was 2.131, 3 s down), quest at 3/6, turned-in quest on cooldown for 294 s
+
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9 in the very moment a quest is turned in: player, quest and town always agree
+kill -9 while turning in a quest, 6 times: 2 stored completely, 4 not at all, 0 in between
+
+ ✓ tests/integration/restart-world.test.ts (3 tests) 113884ms
+   ✓ restart: the living world (3)
+     ✓ kill -9: the map, the game clock and quests are as they were, and no time has passed 29932ms
+     ✓ kill -9 in the very moment a quest is turned in: player, quest and town always agree 66798ms
+     ✓ graceful: the map is stored to the last point of experience 17026ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  21:06:28
+   Duration  123.27s (tests 92%, transform 6%, import 1%)
+
