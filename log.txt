@@ -1,63 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontLine.test.ts (9 tests | 2 failed) 1573ms
-   ❯ whose ground a spot is (2)
-     × gives every place its own ground, and all of a road to the two at its ends, where the land can be shut 30ms
-     ✓ meets where the land can be shut 0ms
-   ❯ the line (5)
-     ✓ runs behind the places next to the portal on the first morning, and beside its own ground only where that meets one no road leads to; nobody there is cut off 3ms
-     × is dug anew before the next places when one is taken, over an hour, and lies in ruins where nobody needs it any more 2ms
-     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 1075ms
-     ✓ stays open for a camp of ours beyond it, as long as that stands and a while longer 13ms
-     ✓ is known to whoever else wants to put something there 1ms
-   ✓ the works (2)
-     ✓ has room for a party's fight in each, on ground one can stand on and in nobody's wall 239ms
-     ✓ is shut as long as it is whole: nobody walks through between the rocks 207ms
+ ✓ packages/server/test/frontRunner.test.ts (5 tests) 9491ms
+   ✓ somebody runs for help (2)
+     ✓ whoever goes after him at once has him, and no alarm is raised 4121ms
+     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 853ms
+   ✓ the answer (2)
+     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 4038ms
+     ✓ off with the switch, and everybody is where he was 329ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  13:38:56
+   Duration  14.41s (tests 66%, transform 27%, import 6%)
 
- FAIL  packages/server/test/frontLine.test.ts > whose ground a spot is > gives every place its own ground, and all of a road to the two at its ends, where the land can be shut
-AssertionError: Eastgate: expected 'shore.7' to be 'shore.8' // Object.is equality
-
-Expected: "shore.8"
-Received: "shore.7"
-
- ❯ packages/server/test/frontLine.test.ts:15:198
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
- FAIL  packages/server/test/frontLine.test.ts > the line > is dug anew before the next places when one is taken, over an hour, and lies in ruins where nobody needs it any more
-AssertionError: expected { held: 'shore.5', step: 4, …(1) } to be null
-
-- Expected:
-null
-
-+ Received:
-{
-  "held": "shore.5",
-  "look": "ruin",
-  "step": 4,
-}
-
- ❯ packages/server/test/frontLine.test.ts:33:76
-     31|     const s = first(), taken = some(s), held = s.fronts[taken.border]!…
-     32|     // Whoever goes round and has the far one first puts up something …
-     33|     expect(viewAt(tendLine(plan, ours(held), s, 1000, none), taken, 10…
-       |                                                                            ^
-     34|     expect(t.fronts[taken.border]).toBeUndefined(); expect(viewAt(t, t…
-     35|     const fresh = Object.entries(t.fronts).find(([id]) => !s.fronts[id…
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
-
-
- Test Files  1 failed (1)
-      Tests  2 failed | 7 passed (9)
-   Start at  13:39:00
-   Duration  8.12s (transform 60%, import 20%, tests 20%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontLine.test.ts,title=packages/server/test/frontLine.test.ts > whose ground a spot is > gives every place its own ground%2C and all of a road to the two at its ends%2C where the land can be shut,line=15,column=198::AssertionError: Eastgate: expected 'shore.7' to be 'shore.8' // Object.is equality%0A%0AExpected: "shore.8"%0AReceived: "shore.7"%0A%0A ❯ packages/server/test/frontLine.test.ts:15:198%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontLine.test.ts,title=packages/server/test/frontLine.test.ts > the line > is dug anew before the next places when one is taken%2C over an hour%2C and lies in ruins where nobody needs it any more,line=33,column=76::AssertionError: expected { held: 'shore.5', step: 4, …(1) } to be null%0A%0A- Expected:%0Anull%0A%0A+ Received:%0A{%0A  "held": "shore.5",%0A  "look": "ruin",%0A  "step": 4,%0A}%0A%0A ❯ packages/server/test/frontLine.test.ts:33:76%0A%0A
