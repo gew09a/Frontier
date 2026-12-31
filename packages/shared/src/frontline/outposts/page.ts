@@ -3,6 +3,7 @@ import { homeOf } from '../theatre.ts';
 import type { FrontPlan, NodeId } from '../types.ts';
 import { layNow, type Front } from './ask.ts';
 import { netOf } from './net.ts';
+import { reachOf } from './pace.ts';
 import type { OutpostsWar, OutpostWar, Places } from './state.ts';
 import type { OutpostId } from './types.ts';
 import { squareOf, type WireOutpost } from './wire.ts';
@@ -12,7 +13,7 @@ export function pageFront(plan: FrontPlan, of: Phases, wires: ReadonlyMap<Outpos
   const net = netOf(plan), home = homeOf(plan).id, posts: Record<OutpostId, OutpostWar> = {}, side: Places['side'] = (id: NodeId) => (id === home || holds(of(id)) || of(id)?.phase === 'staging' ? 'ours' : of(id)?.phase === 'contested' ? null : 'theirs');
   for (const s of net.sites) if (s.post) { const w = wires.get(s.post.id); posts[s.post.id] = { by: w ? w.by ?? null : 'theirs', at: 0, men: w?.men ?? 0, built: (w?.lvl ?? 0) / 4, stuff: 0, heat: 0, ...(w?.held ? { held: { by: w.held, was: null, at: 0, nextAt: 0 } } : {}) }; }
   const o: OutpostsWar = { key: net.key, posts, bands: [], ids: 0, stock: {}, lookAt: 0, pressAt: 0, turn: 'ours' };
-  return { plan, o, p: { side, men: () => 0, spare: () => 0, move: () => {} } };
+  return { plan, o, p: { side, men: () => 0, spare: () => 0, move: () => {}, reach: () => reachOf(plan, side) } };
 }
 /** Whether the ground of a site is theirs, for whoever draws it. What is only held is still between the two. */
 export const theirsAt = (f: Front, x: number, z: number): boolean | null => { const net = netOf(f.plan), i = squareOf(net.grid, x, z), s = i < 0 ? -1 : net.owner[i]!; return s < 0 ? null : layNow(f).side[s] === 'theirs'; };

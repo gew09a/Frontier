@@ -9,9 +9,10 @@ export interface Lay {
   /** Of every site: whose it is. */ readonly side: readonly (Side | null)[];
   /** It has a neighbour that is not its own. */ readonly front: readonly boolean[];
   /** Theirs: a way over ground of theirs leads to a place of theirs. Ours: to the portal or a place of ours. */ readonly fed: readonly boolean[];
+  /** Our men can get there to stay: no town of theirs lies in between. */ readonly reach: readonly boolean[];
   /** Behind their line, for whoever comes from the portal: 0 ours or open ground, 1 the first row of theirs, 2 and more behind it. */ readonly deep: readonly number[];
 }
-export function layOf(net: Net, o: OutpostsWar, p: Pick<Places, 'side'>, home: number): Lay {
+export function layOf(net: Net, o: OutpostsWar, p: Pick<Places, 'side' | 'reach'>, home: number): Lay {
   const n = net.sites.length, side = net.sites.map((_, i) => sideOf(net, o, p, i)), next = (i: number): readonly number[] => net.near[i]!;
   const front = side.map((s, i) => s !== null && next(i).some((j) => side[j] !== s)), fed = new Array<boolean>(n).fill(false), list: number[] = [];
   net.sites.forEach((s, i) => { if (!s.post && side[i] !== null) { fed[i] = true; list.push(i); } });
@@ -20,7 +21,8 @@ export function layOf(net: Net, o: OutpostsWar, p: Pick<Places, 'side'>, home: n
   // First all one gets to without passing one of theirs, then row after row of theirs.
   for (const i of way) for (const j of next(i)) if (deep[j] === Infinity && side[j] !== 'theirs') { deep[j] = 0; way.push(j); }
   for (let row = way; row.length;) { const then: number[] = []; for (const i of row) for (const j of next(i)) if (deep[j] === Infinity) { deep[j] = deep[i]! + 1; then.push(j); } row = then; }
-  return { side, front, fed, deep };
+  const to = p.reach?.(), reach = net.sites.map((s) => !to || !s.post || s.post.of === null || to.has(s.post.of));
+  return { side, front, fed, deep, reach };
 }
 /** Theirs, sticking out into ground that is no longer theirs, with one way back at most: they do not wait there until they are cut off, but take it apart and go. A crossing they hold. */
 export function yields(net: Net, o: OutpostsWar, l: Lay, i: number): boolean {
@@ -28,14 +30,14 @@ export function yields(net: Net, o: OutpostsWar, l: Lay, i: number): boolean {
   let own = 0, other = 0; for (const j of net.near[i]!) if (l.side[j] === 'theirs') own++; else other++; return own <= 1 && other >= 3;
 }
 
-/** How far they mean to build there, and with how many. It goes by how long it has stood at the front, and by what happens there. `alarm`: 0 to 3, how seriously the whole land takes us. */
-export function wantOf(net: Net, o: OutpostsWar, l: Lay, i: number, alarm: number, now: number): { stage: Stage; men: number } {
+/** How far they mean to build there, and with how many. It goes by how long it has stood at the front, and by what happens there. `alarm`: 0 to 3, how seriously the whole land takes us; `much`: so many times as many of theirs (pace.ts). */
+export function wantOf(net: Net, o: OutpostsWar, l: Lay, i: number, alarm: number, now: number, much = 1): { stage: Stage; men: number } {
   const w = warAt(net, o, i), post = net.sites[i]!.post, side = l.side[i]; if (!w || !post || !side) return { stage: 0, men: 0 };
   if (!l.front[i]) return post.worth < POST.watchWorth || !post.road ? { stage: 0, men: 0 } : w.built >= 3.9 ? { stage: 4, men: POST.fort } : { stage: 1, men: POST.watch };
   if (yields(net, o, l, i)) return { stage: 0, men: 0 };
   const hot = w.heat >= HEAT.hot || (side === 'theirs' && alarm >= 1), calm = w.heat < HEAT.calm && !hot, after = hot ? POST.after.hot : POST.after.calm, long = (now - (w.front ?? now)) * (hot && alarm >= 2 ? 1.6 : 1);
   if (calm && w.built < 1.5 && (isHushed(net, i) || (side === 'theirs' && isGap(net, i)))) return { stage: 0, men: 0 };
-  let stage = 1; while (stage < 4 && long >= after[stage + 1]!) stage++; stage = Math.max(stage, Math.floor(w.built + 0.01)); return { stage: stage as Stage, men: POST.men[side][stage]! };
+  let stage = 1; while (stage < 4 && long >= after[stage + 1]!) stage++; stage = Math.max(stage, Math.floor(w.built + 0.01)); return { stage: stage as Stage, men: Math.round(POST.men[side][stage]! * (side === 'theirs' ? much : 1)) };
 }
 /** How much it matters that somebody, or a wagon, is sent there: what has happened there, how many of the others look at it, how few they are; then the lie of the land, what stands there already, and what lies right behind it. */
 export function weightOf(net: Net, o: OutpostsWar, l: Lay, i: number, want: number): number {
