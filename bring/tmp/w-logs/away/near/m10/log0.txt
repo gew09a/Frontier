@@ -1,0 +1,3 @@
+[error] Failed to load resource: the server responded with a status of 404 (Not Found)
+[warning] THREE.WARNING: Multiple instances of Three.js being imported.
+from {"calls":124,"triangles":805484,"programs":23,"geometries":105,"x":-500,"y":193,"z":918,"fetchMs":93,"createMs":4024,"helped":true,"settleMs":187,"built":0,"updateMs":0.062,"slots":125,"kinds":10,"items":1061,"vertices":53685,"near":49,"far":41,"cards":9604,"portraits":15,"home":"f_moorhigh"}
