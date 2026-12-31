@@ -22,7 +22,7 @@ const SHOUTS = ['Intruders! Sound the alarm!', 'They are behind us! To the post!
 const campOf = (e: EnemyEntity): number => (e.slot?.spawn as { camp?: number } | undefined)?.camp ?? -e.id;
 const partyOf = (e: EnemyEntity): string => (e.slot?.spawn as { party?: string } | undefined)?.party ?? '';
 /** On two legs and by his own will: no dog, nobody who commands, no slave, nobody up on a wall. */
-const canRun = (e: EnemyEntity): boolean => e.def.id.startsWith('front:') && !/:(elf|dwarf|wild|pyre|altar)_?/.test(e.def.id) && kindOfBody(e.def) === 'camp' && e.def.rank === 'normal' && !e.mild && e.summoner === null && e.perch === undefined && !ran.has(e);
+export const canRun = (e: EnemyEntity): boolean => e.def.id.startsWith('front:') && !/:(elf|dwarf|wild|pyre|altar)_?/.test(e.def.id) && kindOfBody(e.def) === 'camp' && e.def.rank === 'normal' && !e.mild && e.summoner === null && e.perch === undefined && !ran.has(e);
 const ran = new WeakSet<EnemyEntity>();
 const near: Entity[] = [];
 const people = (zone: Zone, x: number, z: number, m: number): PlayerEntity[] => [...zone.players.values()].filter((p) => p.state !== 'dead' && Math.hypot(p.move.x - x, p.move.z - z) < m);

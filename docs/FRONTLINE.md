@@ -434,7 +434,7 @@ MEASURED
 | Type | What happens |
 |---|---|
 | `/deep on`, `/deep off` | For everybody on this server, at once; off, whoever is out is back home |
-| `/deep goto`, `/deep goto 3` | Behind their line, beside the way of a patrol, a watch or hunters |
+| `/deep goto`, `/deep goto 3` | Behind their line, 40 m from three or four of theirs by a fire: the nearest watch, or the third after it |
 | `/deep run` | The nearest of them runs for help now |
 | `/deep alarm`, `/deep alarm 20` | As if one had got through, with so many of us seen |
 | `/deep list` | Whether one is behind the line, the next posts, who runs, who is out for us, and what each place could send |
