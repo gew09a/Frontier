@@ -1,1 +1,29 @@
-N 20 seed 1: not ours after 30 days. 7108 hours played. 0.4 took Northwatch (post, chance 0.42); 1.6 LOST Northwatch at 8 o'clock, 4 on, ours for 29.7 h, contested keeping, 15 of theirs, wave 3 of 3, 8 soldiers, ring 0.21; 2.0 took Northwatch (post, chance 0.52); 5.3 took Greenfield (village, chance 0.64); 6.4 LOST Greenfield at 3 o'clock, 2 on, ours for 26.6 h, contested keeping, 13 of theirs, wave 3 of 3, 8 soldiers, ring 0.39; 7.8 took Greenfield (village, chance 0.57); 8.3 LOST Greenfield at 2 o'clock, 9 on, ours for 12.3 h, contested keeping, 8 of theirs, wave 2 of 3, 10 soldiers, ring 0.40; 9.1 took Greenfield (village, chance 0.71); 9.4 LOST Greenfield at 3 o'clock, 2 on, ours for 6.9 h, contested keeping, 19 of theirs, wave 3 of 3, 9 soldiers, ring 0.41; 14.4 took Saltmouth (village, chance 0.52); 15.3 LOST Saltmouth at 1 o'clock, 10 on, ours for 21.6 h, contested keeping, 23 of theirs, wave 3 of 3, 16 soldiers, ring 0.00; 16.1 took Greenfield (village, chance 0.40); 16.3 LOST Greenfield at 1 o'clock, 5 on, ours for 5.2 h, contested keeping, 34 of theirs, wave 3 of 3, 9 soldiers, ring 0.43; 18.2 took Saltmouth (village, chance 0.52); 18.8 LOST Saltmouth at 12 o'clock, 4 on, ours for 13.9 h, contested keeping, 16 of theirs, wave 3 of 3, 9 soldiers, ring 0.47; 19.3 took Saltmouth (village, chance 0.29); 19.3 LOST Saltmouth at 1 o'clock, 7 on, ours for 1.0 h, contested keeping, 9 of theirs, wave 2 of 3, 10 soldiers, ring 0.53; 21.8 took Greenfield (village, chance 0.50); 22.3 LOST Greenfield at 2 o'clock, 9 on, ours for 13.4 h, contested keeping, 10 of theirs, wave 2 of 3, 10 soldiers, ring 0.32; 23.1 took Greenfield (village, chance 0.68); 23.4 LOST Greenfield at 3 o'clock, 3 on, ours for 5.8 h, contested keeping, 16 of theirs, wave 3 of 3, 9 soldiers, ring 0.53; 24.2 took Greenfield (village, chance 0.72); 24.5 LOST Greenfield at 5 o'clock, 1 on, ours for 6.3 h, contested keeping, 16 of theirs, wave 3 of 3, 9 soldiers, ring 0.43
+
+> frontier@0.1.0 smoke:production
+> node --import tsx tests/production/smoke.ts
+
+  ok  refuses to run without a database (--ephemeral)
+  ok  refuses a database without tables, and says what to do
+  ok  npm run db:migrate prepares it
+  ok  serves the built client
+  ok  with its script, to be kept for ever
+  ok  the dashboard comes with a strict policy
+  ok  says that it saves and that there are no dev commands
+  ok  no admin API with a short token, and the log says why
+  ok  dev commands do nothing
+  ok  stops when asked, with everything saved
+  ok  with a strong token there is an admin API, for whoever has it
+  ok  the character is still there
+  ok  a new player gets from the front page into the world, in a real browser
+  ok  the dashboard opens under its policy
+  ok  neither of them has anything to complain about
+  ok  no key in the log
+  ok  two worlds, and what is tried is on in the second alone
+  ok  the link opens the second world, and its page is laid out as its server says
+      start screen: 8.1 MB
+      in the world: 11.9 MB
+  ok  name, class, play: he is in the second world
+      a minute later: 12.3 MB
+  ok  the server goes and comes, and he stands where he stood, without touching a key
+  ok  nothing broke on the page
+Production smoke: 21 checks passed
