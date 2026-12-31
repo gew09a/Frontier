@@ -1,4 +1,4 @@
-import { across, besides } from './net.ts';
+import { besides } from './net.ts';
 import { ourLay, ourWant, type OurLay } from './ours/rules.ts';
 import { homely as homelyOf } from './first.ts';
 import { campsOf } from './mesh/mesh.ts';
@@ -61,11 +61,13 @@ export function weightOf(net: Net, o: OutpostsWar, l: Lay, i: number, want: numb
 export interface Ways { readonly far: Float64Array; readonly next: Int32Array; readonly order: readonly number[] }
 /** Over one's own ground, or with `through` over that of the others too, where it takes longer. A few hundred sites: whoever is nearest is simply looked for. */
 export function waysTo(net: Net, l: Lay, side: Side, to: number, length: (link: number) => number, through?: (site: number) => number): Ways {
-  const n = net.sites.length, far = new Float64Array(n).fill(Infinity), next = new Int32Array(n).fill(-1), open: number[] = [to], order: number[] = [], shut = new Uint8Array(n); far[to] = 0;
-  while (open.length) {
-    let at = 0; for (let k = 1; k < open.length; k++) { const a = far[open[k]!]!, b = far[open[at]!]!; if (a < b || (a === b && open[k]! < open[at]!)) at = k; }
-    const i = open[at]!; open[at] = open[open.length - 1]!; open.pop(); shut[i] = 1; if (far[i]! > MEN.far) break; order.push(i);
-    for (const k of net.of[i]!) { const j = across(net.links[k]!, i), own = l.side[j] === side; if (shut[j] || (!own && !through)) continue; const e = far[i]! + length(k) * (own ? 1 : through!(j)); if (e < far[j]!) { if (far[j] === Infinity) open.push(j); far[j] = e; next[j] = i; } }
+  const n = net.sites.length, far = new Float64Array(n).fill(Infinity), next = new Int32Array(n).fill(-1), order: number[] = [], shut = new Uint8Array(n), keys: number[] = [], ids: number[] = [], less = (a: number, i: number, b: number, j: number): boolean => a < b || (a === b && i < j);
+  const put = (key: number, id: number): void => { let at = keys.length; keys.push(key); ids.push(id); while (at > 0) { const p = (at - 1) >> 1; if (!less(key, id, keys[p]!, ids[p]!)) break; keys[at] = keys[p]!; ids[at] = ids[p]!; at = p; } keys[at] = key; ids[at] = id; };
+  const drop = (): void => { const key = keys.pop()!, id = ids.pop()!, size = keys.length; if (!size) return; let at = 0; for (;;) { let k = at * 2 + 1; if (k >= size) break; if (k + 1 < size && less(keys[k + 1]!, ids[k + 1]!, keys[k]!, ids[k]!)) k++; if (!less(keys[k]!, ids[k]!, key, id)) break; keys[at] = keys[k]!; ids[at] = ids[k]!; at = k; } keys[at] = key; ids[at] = id; };
+  far[to] = 0; put(0, to);
+  while (keys.length) {
+    const m = keys[0]!, i = ids[0]!; drop(); if (shut[i] || m > far[i]!) continue; shut[i] = 1; if (m > MEN.far) break; order.push(i); const links = net.of[i]!, near = net.near[i]!;
+    for (let k = 0; k < links.length; k++) { const j = near[k]!, own = l.side[j] === side; if (shut[j] || (!own && !through)) continue; const e = m + length(links[k]!) * (own ? 1 : through!(j)); if (e < far[j]!) { far[j] = e; next[j] = i; put(e, j); } }
   }
   return { far, next, order };
 }

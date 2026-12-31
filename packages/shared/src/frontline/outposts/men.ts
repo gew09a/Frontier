@@ -1,7 +1,7 @@
 import { homeOf } from '../theatre.ts';
 import type { FrontPlan, LandId, NodeId } from '../types.ts';
 import { wantOf, waysTo, weightOf, type Lay } from './front.ts';
-import { linkNo, metresOf, netOf, siteNo } from './net.ts';
+import { linkNo, metresAll, metresOf, netOf, siteNo } from './net.ts';
 import { grownBy } from './mesh/want.ts';
 import { roundFrom } from './ring.ts';
 import { warAt, type Band, type OutpostsWar, type OutpostWar, type Places } from './state.ts';
@@ -42,7 +42,7 @@ export function setOut(s: Round, side: Side, job: Band['job'], from: number, nex
   const w = warAt(s.net, s.o, from), home = s.net.sites[from]!.id; if (w) { w.men -= men; w.stuff = Math.max(0, w.stuff - load); } else { if (fromPortal(s, side, from)) s.o.reserve = Math.max(0, s.o.reserve! - men); else s.p.move(home as NodeId, -men); s.o.stock[home as NodeId] = Math.max(0, (s.o.stock[home as NodeId] ?? 0) - load); }
   const b: Band = { id: s.o.ids++, side, job, men, came: men, load, home, from: home, via, at: 0 }; s.o.bands.push(b); return b;
 }
-export const metres = (s: Round) => (k: number): number => metresOf(s.plan, k);
+export const metres = (s: Round): ((k: number) => number) => { const all = metresAll(s.plan); return (k) => all[k]!; };
 /** What men who go somewhere to stay can carry of what lies where they set out. */
 export const packs = (s: Round, from: number, men: number): number => Math.min(men * STUFF.back, warAt(s.net, s.o, from)?.stuff ?? s.o.stock[s.net.sites[from]!.id as NodeId] ?? 0);
 /** Where some of them could come from: the nearest outpost, or place, that can spare any. `lend`: it is urgent, an outpost keeps only one or two for itself. `through`: they go over ground of the others if they have to. `than`: so much does it matter; an outpost at the front that matters a good deal less gives of its own then, down to who sits at a fire. */
@@ -60,6 +60,8 @@ export function openTo(s: Round, i: number, w: OutpostWar, side: Side): boolean 
   const { net, l, o } = s; if (l.side[i] !== null || (side === 'ours' && !l.reach[i]) || w.held || s.now - w.at < TAKE.empty || o.bands.some((b) => b.via.at(-1) === net.sites[i]!.id)) return false;
   const own = net.near[i]!.filter((j) => l.side[j] === side && l.fed[j]).length; return own >= (side === 'ours' ? 1 : 2);
 }
+/** So many for whom there is nobody, and it is looked at again the next time. */
+const FAILS = 6;
 /** Once in a while, for both sides: whoever is wanted somewhere is sent there, the most important first; whoever nobody wants goes home. */
 export function look(s: Round, side: Side): void {
   const { net, o, l } = s, list: { i: number; men: number; v: number }[] = [];
@@ -69,10 +71,10 @@ export function look(s: Round, side: Side): void {
     const lack = Math.round(want - w.men - (w.lent ?? 0) - coming(o, q.id, side)); if (lack > 0 && l.fed[i] && (side === 'theirs' || l.reach[i])) list.push({ i, men: lack, v: weightOf(net, o, l, i, want) });
   });
   list.sort((a, b) => b.v - a.v || a.i - b.i);
-  let sent = 0; const about = (): number => o.bands.filter((b) => b.side === side && b.job === 'man').length, most = MEN.about[side] + (side === 'theirs' ? s.alarm * 3 + 2 * Math.max(0, ...Object.values(s.ans).map((a) => a.more)) : Math.floor((o.crowd ?? 0) / PACE.crowd.ours));
+  let sent = 0, failed = 0; const about = (): number => o.bands.filter((b) => b.side === side && b.job === 'man').length, most = MEN.about[side] + (side === 'theirs' ? s.alarm * 3 + 2 * Math.max(0, ...Object.values(s.ans).map((a) => a.more)) : Math.floor((o.crowd ?? 0) / PACE.crowd.ours));
   for (const { i, men, v } of list) {
     if (sent >= MEN.atOnce || about() >= most) break;
-    const least = Math.min(men, MEN.least), back = side === 'ours' ? backerOf(net, l, i, warAt(net, o, i)!) : i; if (back < 0) continue; const from = (back === i ? null : fromBacker(s, i, back, least)) ?? sourceFor(s, side, i, least) ?? sourceFor(s, side, i, least, { than: v }); if (!from) continue; const n = Math.min(men, from.men, MEN.most[side]); setOut(s, side, 'man', from.from, from.next, i, n, packs(s, from.from, n)); sent++;
+    const least = Math.min(men, MEN.least), back = side === 'ours' ? backerOf(net, l, i, warAt(net, o, i)!) : i; if (back < 0) continue; const from = (back === i ? null : fromBacker(s, i, back, least)) ?? sourceFor(s, side, i, least) ?? sourceFor(s, side, i, least, { than: v }); if (!from) { if (++failed > FAILS) break; continue; } const n = Math.min(men, from.men, MEN.most[side]); setOut(s, side, 'man', from.from, from.next, i, n, packs(s, from.from, n)); sent++;
   }
   // Whoever has waited long enough and is wanted nowhere goes back to the place that is nearest, with what lies there.
   if (sent) return;

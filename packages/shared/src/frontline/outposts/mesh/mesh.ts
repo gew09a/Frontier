@@ -33,15 +33,21 @@ export interface Backing {
   /** The same from the places alone: for camps, and for whoever goes home. */ readonly town: Spread;
   readonly part: Int32Array; /** Places of theirs that are shut in: no way over their own ground leads to another one or to a road out of the zone. */ readonly shut: ReadonlySet<NodeId>;
 }
+/** What follows from who has what alone, and so is the same for a long time. */
+const firm = new WeakMap<Sides, Pick<Backing, 'town' | 'part' | 'shut'> & { readonly places: readonly number[] }>();
+function firmOf(net: Net, side: Sides): NonNullable<ReturnType<typeof firm.get>> {
+  const had = firm.get(side); if (had) return had; const places: number[] = []; net.sites.forEach((s, i) => { if (!s.post && side[i] === 'theirs') places.push(i); });
+  const part = partsOf(net, side), many = new Map<number, number>(); for (const i of places) many.set(part[i]!, (many.get(part[i]!) ?? 0) + 1); const out = new Set(gatesOf(net).map((i) => part[i]!));
+  const f = { places, part, town: spread(net, places, (j) => side[j] === 'theirs', 1e6), shut: new Set(places.flatMap((i) => (many.get(part[i]!) === 1 && !out.has(part[i]!) ? [net.sites[i]!.id as NodeId] : []))) }; firm.set(side, f); return f;
+}
 const known = new WeakMap<Lay, { o: OutpostsWar; b: Backing }>();
 export function backingOf(net: Net, o: OutpostsWar, l: Lay): Backing {
-  const had = known.get(l); if (had && had.o === o) return had.b; const own = (j: number): boolean => l.side[j] === 'theirs', places: number[] = [], from: number[] = [];
-  net.sites.forEach((s, i) => { if (l.side[i] !== 'theirs') return; if (!s.post) { places.push(i); return; } if (l.camp[i] && l.fed[i] && (warAt(net, o, i)?.men ?? 0) >= MESH.camp.least - 0.5) from.push(i); });
-  const part = partsOf(net, l.side), many = new Map<number, number>(); for (const i of places) many.set(part[i]!, (many.get(part[i]!) ?? 0) + 1); const out = new Set(gatesOf(net).map((i) => part[i]!));
-  const near = spread(net, [...from, ...places], own, Math.max(MESH.camp.reach, MESH.camp.place));
+  const had = known.get(l); if (had && had.o === o) return had.b; const { places, part, town, shut } = firmOf(net, l.side), from: number[] = [];
+  net.sites.forEach((s, i) => { if (s.post && l.camp[i] && l.fed[i] && l.side[i] === 'theirs' && (warAt(net, o, i)?.men ?? 0) >= MESH.camp.least - 0.5) from.push(i); });
+  const near = spread(net, [...from, ...places], (j) => l.side[j] === 'theirs', Math.max(MESH.camp.reach, MESH.camp.place));
   // Those of a place may lie a little further out than those of a camp.
   near.from.forEach((k, i) => { if (k >= 0 && near.far[i]! > (net.sites[k]!.post ? MESH.camp.reach : MESH.camp.place)) { near.from[i] = -1; near.next[i] = -1; near.far[i] = Infinity; } });
-  const b: Backing = { by: near, town: spread(net, places, own, 1e6), part, shut: new Set(places.flatMap((i) => (many.get(part[i]!) === 1 && !out.has(part[i]!) ? [net.sites[i]!.id as NodeId] : []))) }; known.set(l, { o, b }); return b;
+  const b: Backing = { by: near, town, part, shut }; known.set(l, { o, b }); return b;
 }
 /** Which small nodes a camp or a place backs; and who backs one: its site, or -1. */
 export const backed = (b: Backing, l: Pick<Lay, 'front' | 'side' | 'camp'>, by: number): number[] => { const out: number[] = []; b.by.from.forEach((k, i) => { if (k === by && i !== by && l.front[i] && !l.camp[i] && l.side[i] === 'theirs') out.push(i); }); return out; };
