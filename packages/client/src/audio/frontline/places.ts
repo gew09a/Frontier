@@ -32,6 +32,8 @@ const OURS: readonly Voices[] = [
   { day: [['talk', 4], ['flag', 2], ['horse_snort', 1.5], ['ox_low', 1], ['children', 1.5], ['hen', 1], ['anvil', 1.2], ['dog_far', 0.7]], night: [['talk', 3], ['flag', 1], ['dog_far', 0.8], ['owl', 1]] },
   { day: [['talk', 4], ['anvil', 2], ['children', 2], ['hen', 1.5], ['horse_snort', 1.5], ['bleat', 1], ['ox_low', 1], ['flag', 1]], night: [['talk', 3], ['dog_far', 1], ['flag', 1], ['owl', 1]], busy: 1.2 },
 ];
+/** Round the portal, at any time of the war: a people on its way, more of them every hour, and what it has driven along. */
+const FLED: Voices = { day: [['talk', 6], ['children', 2.5], ['plank', 2], ['saw', 1.2], ['bleat', 1.2], ['ox_low', 1], ['horse_snort', 1], ['hen', 0.8], ['dog_far', 0.8], ['flag', 1]], night: [['talk', 4], ['children', 0.6], ['ox_low', 0.6], ['dog_far', 1], ['bleat', 0.4], ['flag', 1]], busy: 1.3 };
 const PEACE: Voices = { day: [['children', 3], ['talk', 3], ['hen', 2], ['anvil', 1.5], ['goat_bell', 1.5], ['bleat', 1], ['ox_low', 1], ['axe', 1]], night: [['talk', 2], ['owl', 2], ['dog_far', 1]] };
 /** Nobody has it: smoke, and crows. */
 const EMPTY: Voices = { day: [['crow', 4], ['flag', 1]], night: [['owl', 1], ['flag', 1]], busy: 0.5 };
@@ -39,6 +41,7 @@ const EMPTY: Voices = { day: [['crow', 4], ['flag', 1]], night: [['owl', 1], ['f
 export function voicesOf(d: NodeDef, n: Pick<NodeNow, 'phase' | 'keeping' | 'gro' | 'rdy' | 'fight'>): Voices {
   if (n.phase === 'enemy') return (n.rdy ?? 0) > 0 ? AWAKE : ASLEEP[placeOf(d)];
   if (!isOurs(n)) return EMPTY;
+  if (d.ring === 0 && n.phase !== 'pacified') return FLED;
   return n.phase === 'pacified' ? PEACE : OURS[n.gro]!;
 }
 /** People live round the banner ground, measured over all places: hardly a house nearer than so many metres, hardly one further. */
