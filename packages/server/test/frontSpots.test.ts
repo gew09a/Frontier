@@ -11,8 +11,8 @@ let feet: ReturnType<typeof onFoot>;
 beforeAll(() => { installRealLand(); settleFrontline(); feet = onFoot({ height: contHeight, water: waterAt }); }, 120_000);
 interface P { readonly x: number; readonly z: number }
 const off = (a: P, b: P): number => Math.hypot(a.x - b.x, a.z - b.z), dry = (p: P): boolean => waterAt(p.x, p.z) === null, round = (p: P, r: number, n = 12): P[] => Array.from({ length: n }, (_, i) => ({ x: p.x + Math.sin((i * 2 * Math.PI) / n) * r, z: p.z + Math.cos((i * 2 * Math.PI) / n) * r }));
-/** Metres to the middle of the nearest road, up to 200. (contRoadDistance knows only what lies close to one.) */
-const road = (p: P): number => contRoads().reduce((m, w) => w.points.reduce((k, q) => Math.min(k, off(q, p)), m), 200);
+/** Metres to the middle of the nearest road, up to 200; a path may lead to somebody's door. (contRoadDistance knows only what lies close to one.) */
+const road = (p: P): number => contRoads().reduce((m, w) => w.path ? m : w.points.reduce((k, q) => Math.min(k, off(q, p)), m), 200);
 const lines = (): P[] => bordersOf(FRONT_PLAN).flatMap((b) => b.stretches.flatMap((s) => s.points));
 /** Fought over: no ground for anything else. */
 const fought = (p: P, r: number): string | undefined => FRONT_PLAN.nodes.find((n) => off(n, p) < n.r + r || n.camps.some((c) => off(c, p) < c.r + r + 20))?.name ?? FRONT_PLAN.pickets.find((q) => off(q, p) < q.r + r + 20)?.id;
