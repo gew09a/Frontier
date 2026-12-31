@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { contRoadDistance, contSlope, depthAt, installLand, STUB_LAND } from '@frontier/shared';
-import { BEGIN, NET, RING, advance, fedShare, openFront, wholeAt, FRONT_PACE, FRONT_PLAN as plan, pressAnswer, reachOf, ringOf, townStrength, MEN, POST, STRIP, STUFF, TAKE, barricadeOf, beginOutposts, copyOutposts, cutOffAt, etaMs, footway, groundAt, homeOf, isHomely, isTaken, layOf, loadsIn, neighbours, newWar, nextSite, outpostAt, outpostDeed, outpostNet, outpostsFrom, roomOf, siteNo, tendOutposts, type NodeId, type OutpostId, type OutpostNews, type OutpostsAround, type OutpostsWar, type Places } from '@frontier/shared/frontline';
+import { BEGIN, OURS, NET, RING, advance, fedShare, openFront, wholeAt, FRONT_PACE, FRONT_PLAN as plan, pressAnswer, reachOf, ringOf, townStrength, MEN, POST, STRIP, STUFF, TAKE, barricadeOf, beginOutposts, copyOutposts, cutOffAt, etaMs, footway, groundAt, homeOf, isHomely, isTaken, layOf, loadsIn, neighbours, newWar, nextSite, outpostAt, outpostDeed, outpostNet, outpostsFrom, roomOf, siteNo, tendOutposts, type NodeId, type OutpostId, type OutpostNews, type OutpostsAround, type OutpostsWar, type Places } from '@frontier/shared/frontline';
 import { readLand } from '../src/world/land.ts';
 import { FIELD } from './frontField.ts';
 
@@ -11,7 +11,7 @@ beforeAll(() => installLand(REAL));
 function field(o: { alarm?: number; ours?: readonly NodeId[] } = {}): { o: OutpostsWar; p: Places; a: OutpostsAround; news: OutpostNews[]; pass(min: number, near?: OutpostsAround['near'], online?: number): void; men(): number } {
   const w = newWar(plan, 0, 1), home = homeOf(plan).id, whole = { ...w.budget }, mine = (id: NodeId): boolean => id === home || (o.ours ?? []).includes(id), pool = Object.fromEntries(plan.nodes.map((n) => [n.id, mine(n.id) ? 30 : whole[n.id]!])) as Record<NodeId, number>, news: OutpostNews[] = [];
   const p: Places = { side: (id) => (mine(id) ? 'ours' : 'theirs'), men: (id) => pool[id], spare: (id) => pool[id] - (mine(id) ? MEN.keeps.ours : whole[id]! * MEN.keeps.share), move: (id, n) => { pool[id] += n; } };
-  const f = { o: beginOutposts(plan, p, 0, o.alarm), p, a: { now: 0, online: 1, alarm: o.alarm ?? 0, dice: { dice: 5 }, news } as OutpostsAround, news, pass(min: number, near?: OutpostsAround['near'], online = 1): void { for (let t = 0; t < min * MIN; t += STEP) { f.a = { ...f.a, now: f.a.now + STEP, near: near ?? {}, online }; f.o = copyOutposts(f.o); tendOutposts(plan, f.o, p, STEP, f.a); } }, men: () => Object.values(pool).reduce((a, b) => a + b, 0) + Object.values(f.o.posts).reduce((a, q) => a + q.men + (q.fight?.left ?? 0), 0) + f.o.bands.reduce((a, b) => a + b.men, 0) };
+  const f = { o: beginOutposts(plan, p, 0, o.alarm), p, a: { now: 0, online: 1, alarm: o.alarm ?? 0, dice: { dice: 5 }, news } as OutpostsAround, news, pass(min: number, near?: OutpostsAround['near'], online = 1): void { for (let t = 0; t < min * MIN; t += STEP) { f.a = { ...f.a, now: f.a.now + STEP, near: near ?? {}, online }; f.o = copyOutposts(f.o); tendOutposts(plan, f.o, p, STEP, f.a); } }, men: () => (f.o.reserve ?? 0) + Object.values(pool).reduce((a, b) => a + b, 0) + Object.values(f.o.posts).reduce((a, q) => a + q.men + (q.fight?.left ?? 0), 0) + f.o.bands.reduce((a, b) => a + b.men, 0) };
   return f;
 }
 const net = (): ReturnType<typeof outpostNet> => outpostNet(plan), lay = (f: ReturnType<typeof field>): ReturnType<typeof layOf> => layOf(net(), f.o, f.p, siteNo(net(), homeOf(plan).id));
@@ -59,7 +59,8 @@ describe('the first morning', () => {
     const round = first.map(({ s }) => ({ s, a: Math.atan2(s.x - home.x, s.z - home.z) })).sort((p, q) => p.a - q.a), gaps = round.map(({ s }, k) => { const q = round[(k + 1) % round.length]!.s; return Math.hypot(q.x - s.x, q.z - s.z); }).sort((p, q) => q - p); expect(gaps[1]).toBeLessThan(230); expect(gaps[Math.floor(gaps.length / 2)]).toBeLessThan(170);
     // No way out of our ground but past one of them.
     n.sites.forEach((_, i) => { if (l.side[i] === 'ours') for (const j of neighbours(n, i)) if (l.side[j] === 'theirs') expect(l.front[j]).toBe(true); });
-    f.pass(30); expect(f.o.bands).toHaveLength(0); expect(f.news).toHaveLength(0);
+    // A handful of them may try our barricade; nobody of ours goes out, and nothing changes hands.
+    f.pass(30); for (const b of f.o.bands) { expect(b).toMatchObject({ side: 'theirs', job: 'take' }); expect(b.men).toBeLessThanOrEqual(OURS.tries); } expect(f.news.filter((n) => n.t === 'outpost' || n.t === 'outpostTaken')).toHaveLength(0);
   });
   it('is another one where the land has long been awake: earthworks and forts, each by itself', () => { const f = field({ alarm: 3 }), l = lay(f), built = net().sites.flatMap((s, i) => (s.post && l.side[i] === 'theirs' && l.front[i] ? [at(f, s.post.id).built] : [])); expect(Math.min(...built)).toBeGreaterThanOrEqual(3); expect(Math.max(...built)).toBe(4); });
 });
@@ -100,7 +101,7 @@ describe('the front', () => {
   });
   it('builds nothing without timber', () => { const f = field(), id = rim(f)[0]!, took = push(f, [id]); for (const n of plan.nodes) f.o.stock[n.id] = 0; for (const q of Object.values(f.o.posts)) q.stuff = 0; f.o.bands = f.o.bands.map((b) => ({ ...b, load: 0 })); on(f, took, 4); for (const n of plan.nodes) f.o.stock[n.id] = 0; expect(at(f, id).built).toBeLessThan(1.4); });
   it('moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay', () => {
-    const f = field(), n = net(), took = push(f, [rim(f).find((q) => !n.sites[siteNo(n, q)]!.post!.road)!]); on(f, took, 60); const camp = n.sites.flatMap((s) => (s.post && at(f, s.post.id).by === 'ours' && at(f, s.post.id).built >= 2 && !s.post.road ? [s.post.id] : [])); expect(camp.length).toBeGreaterThan(0);
+    const f = field(), n = net(), took = push(f, [rim(f).find((q) => !n.sites[siteNo(n, q)]!.post!.road)!]); on(f, took, 60); const camp = took.filter((q) => at(f, q).by === 'ours' && at(f, q).built >= 2); expect(camp.length).toBeGreaterThan(0);
     const old = camp[0]!, i = siteNo(n, old), high = at(f, old).built; for (const j of neighbours(n, i)) { const q = n.sites[j]!.post; if (q && at(f, q.id).by !== 'ours') outpostDeed(plan, f.o, f.p, { t: 'give', id: q.id, by: 'ours', men: 4 }, f.a); } expect(lay(f).front[i]).toBe(false);
     const loads = loadsIn(high); f.news.length = 0; let wagons = 0; for (let k = 0; k < 40 * 4 && (at(f, old).built > 0 || at(f, old).stuff >= STUFF.least); k++) f.pass(0.25); for (const q of f.news) if (q.t === 'bandOut' && q.job === 'haul' && q.from === old) wagons += q.load;
     expect(at(f, old).built).toBe(0); expect(at(f, old).trace?.was).toBe(Math.round(high)); expect(wagons).toBeGreaterThan(loads * STRIP.saves * 0.6); expect(f.news.some((q) => q.t === 'outpostStripped' && q.id === old && q.stage === 0)).toBe(true); at(f, old).trace!.at -= STRIP.trace; f.pass(0.2); expect(at(f, old).trace).toBeUndefined();
@@ -116,7 +117,7 @@ describe('the front', () => {
   it('stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there', () => { const f = field(), a = rim(f)[0]!, took = push(f, [a]); push(f, [next(f, a)], took); on(f, took, 45); const n = net(), l = lay(f), behind = n.sites.flatMap((s, i) => (s.post && l.side[i] === 'theirs' && neighbours(n, i).some((j) => n.sites[j]!.id === took[1]) ? [at(f, s.post.id)] : [])); expect(behind.length).toBeGreaterThan(0); expect(behind.filter((w) => w.men >= 2 && w.built >= 1).length).toBeGreaterThan(behind.length / 2); });
   it('takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has', () => {
     const f = field(), id = rim(f)[0]!; outpostDeed(plan, f.o, f.p, { t: 'give', id, by: 'ours', men: 1 }, f.a); const all = f.men(); let least = Infinity;
-    for (let k = 0; k < 120; k++) { f.pass(0.25); if (f.news.some((n) => n.t === 'outpostAsked')) break; expect(f.men()).toBeCloseTo(all, 6); least = Math.min(least, f.p.men(homeOf(plan).id)); } expect(least).toBeLessThan(30); expect(least).toBeGreaterThanOrEqual(MEN.keeps.ours);
+    for (let k = 0; k < 120; k++) { f.pass(0.25); if (f.news.some((n) => n.t === 'outpostAsked')) break; /* One comes through the portal in half an hour. */ expect(Math.abs(f.men() - all)).toBeLessThan(1.1); least = Math.min(least, f.o.reserve!); } expect(least).toBeLessThan(OURS.reserve);
   });
   it('is not manned behind the front, but for a crossing or a bridge', () => { const f = field({ alarm: 3 }), n = net(), l = lay(f); n.sites.forEach((s, i) => { if (s.post && l.side[i] === 'theirs' && !l.front[i]) expect(at(f, s.post.id).men).toBeLessThanOrEqual(POST.watch); }); });
   it('leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then', () => {

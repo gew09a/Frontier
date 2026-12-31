@@ -6,7 +6,7 @@ import { standing } from '../ring.ts';
 import { warAt, type OutpostsWar, type OutpostWar } from '../state.ts';
 import { POST, type Stage } from '../tuning.ts';
 import type { Net, OutpostId, Side } from '../types.ts';
-import { bareOf, facesOf, runsOf, wallLength, wallMen, wallPlan, wallsOn, type Run, type WallId, type WallPlan } from './ring.ts';
+import { facesOf, runsOf, wallLength, wallMen, wallPlan, wallsOn, type Run, type WallId, type WallPlan } from './ring.ts';
 import { OURS } from './tuning.ts';
 
 /**
@@ -26,9 +26,9 @@ function trace(net: Net, side: readonly (Side | null)[]): { runs: Run[]; faces: 
 }
 /** So many sixteenths of a turn between two ways to look. */
 const apart = (a: number, b: number): number => { const d = Math.abs(a - b) % 16; return Math.min(d, 16 - d); };
-/** Where it has to run now. An outpost keeps looking where it has looked until that is plainly the wrong way: its tents are not carried round for every camp that is taken. */
+/** Where it has to run now. An outpost keeps looking where it has looked as long as a stretch hangs on it, and after that until it is plainly the wrong way: nobody carries his tents round for every camp that is taken. */
 export function lineWanted(net: Net, o: OutpostsWar, side: readonly (Side | null)[]): readonly WallId[] {
-  const t = trace(net, side); for (const [i, f] of t.faces) { const w = warAt(net, o, i); if (w && (w.face === undefined || apart(w.face, f) > 3)) w.face = f; }
+  const t = trace(net, side), hangs = new Set(Object.keys(o.line ?? {}).flatMap((k) => k.split('~').map((q) => q.split('.')[0]!))); for (const [i, f] of t.faces) { const w = warAt(net, o, i); if (w && (w.face === undefined || (apart(w.face, f) > 3 && !hangs.has(net.sites[i]!.id)))) w.face = f; }
   const look = [...t.faces.keys()].map((i) => warAt(net, o, i)?.face ?? t.faces.get(i)!).join(); if (look !== t.look) { t.look = look; t.ids = wallsOn(net, t.runs, (i) => warAt(net, o, i)?.face ?? t.faces.get(i) ?? 0); } return t.ids;
 }
 
@@ -74,7 +74,7 @@ export function tendLine(s: Round): void {
   const { net, o, l, now, dt } = s; o.reserve = Math.min(Math.max(OURS.most, o.reserve ?? 0), (o.reserve ?? OURS.reserve) + dt / OURS.fresh); if (!o.line) { beginLine(net, o, l.side, now); return; }
   const line = o.line, want = new Set(lineWanted(net, o, l.side)), war = (id: string): OutpostWar | undefined => o.posts[id as OutpostId], near = (p: WallPlan, q: WallPlan): boolean => hypot((p.from.x + p.to.x - q.from.x - q.to.x) / 2, (p.from.z + p.to.z - q.from.z - q.to.z) / 2) < OURS.near;
   backed(net, o, l.side, trace(net, l.side).runs, now);
-  for (const id of want) { if (line[id]) continue; const b = bareOf(id), old = Object.keys(line).find((k) => !want.has(k) && bareOf(k) === b); line[id] = { built: old ? line[old]!.built : 0 }; if (old) delete line[old]; }
+  for (const id of want) line[id] ??= { built: 0 };
   for (const id in line) {
     const w = line[id]!, p = planOfWall(net, id); if (!p) { delete line[id]; continue; }
     const held = p.on.every((q) => l.side[siteNo(net, q.id)] === 'ours'), fight = p.on.some((q) => war(q.id)?.fight);
