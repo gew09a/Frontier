@@ -1,5 +1,6 @@
 import type { RegionId } from './continent/api.ts';
 import { FRONT_ON } from './frontline/outposts/switch.ts';
+import { NEAR_ON } from './frontline/near/switch.ts';
 import { FRONTLINE } from './frontline/world.ts';
 import type { WorldDef, WorldId } from './frontline/world.ts';
 
@@ -14,6 +15,7 @@ import type { WorldDef, WorldId } from './frontline/world.ts';
  */
 export type { WorldDef, WorldId } from './frontline/world.ts';
 export { FRONT_ON } from './frontline/outposts/switch.ts';
+export { LAND_HALF, NEAR_ON } from './frontline/near/switch.ts';
 
 export const ALDERMARK: WorldDef = { id: 'aldermark', name: 'The Aldermark', blurb: 'Sixteen countries, and the Host in most of them. Begins in Briarvale.', land: 'The Aldermark', start: ['briarvale_gate', 'hollowdown_town'], countries: null };
 export const WORLDS: Readonly<Record<WorldId, WorldDef>> = { aldermark: ALDERMARK, frontline: FRONTLINE };
@@ -28,7 +30,7 @@ export const WORLD: WorldDef = isWorldId(told) ? WORLDS[told] : ALDERMARK;
 /** The Aldermark is played here, with everything that belongs to it. */
 export const AT_HOME = WORLD.id === 'aldermark';
 /** What a helper thread of this page has to be called, so that it plays the same world. */
-export const helperName = (name: string): string => (AT_HOME ? name : `${name} world=${WORLD.id}${FRONT_ON ? ' front=1' : ''}`);
+export const helperName = (name: string): string => (AT_HOME ? name : `${name} world=${WORLD.id}${FRONT_ON ? ' front=1' : ''}${NEAR_ON ? ' near=1' : ''}`);
 
 const mine = WORLD.countries && new Set<string>(WORLD.countries.map((c) => c.id));
 /** Is this a country of the world that is played here? What belongs to any other is left out. */

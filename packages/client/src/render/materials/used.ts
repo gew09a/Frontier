@@ -26,6 +26,8 @@ const ZONES = {
   // The Saltmouth Coast: brown earth, olive meadows, leaves past their best. The second row goes a step further (`&palette=2`).
   coast: { ...COAST, earth: ['#7e6a55', 0.66, 0.54], leaf: ['#626245', 0.48, 0.80], wear: 0.8 },
   coast2: { ...COAST, earth: ['#786350', 0.84, 0.43], leaf: ['#5f5e44', 0.68, 0.69], wear: 1, shade: ['#ffe9d2', 0.9] },
+  // Eastwood Vale, first try: darker earth, greener leaves than on the coast. Its look is still being made.
+  eastwood: { ...COAST, earth: ['#6f5a44', 0.6, 0.56], leaf: ['#566642', 0.4, 0.84], wear: 0.7 },
   // To be looked at only (`&light=`): a wood in autumn, red and gold, and a marsh. Their land keeps its own colours.
   vale: { earth: ['#a0602c', 0.3, 0.7], leaf: ['#6b6a3a', 0, 1], wear: 1, shade: ['#ffc896', 1], bounce: ['#e08a34', 0.16], edge: ['#ffc25a', 0.26], foe: 0.2 },
   marsh: { earth: ['#6e6a44', 0.3, 0.66], leaf: ['#6b6a3a', 0, 1], wear: 1, shade: ['#cfe4c0', 1], bounce: ['#7d9150', 0.14], edge: ['#dff0b8', 0.22], foe: 0.34 },
@@ -52,9 +54,23 @@ export function setZone(z: ZoneLook): void {
   for (const [u, [hex, much], even] of [[zoneUniforms.uZoneShade, z.shade, true], [zoneUniforms.uZoneBounce, z.bounce, false], [zoneUniforms.uZoneEdge, z.edge, false]] as const) { c.set(hex); const l = even ? grey(c.r, c.g, c.b) : 1; u.value.set(c.r / l, c.g / l, c.b / l, much); }
 }
 if (chosen) setZone(chosen);
+/** Which zone a country belongs to; every country without a line here is the coast's. */
+const OF_COUNTRY: Readonly<Record<string, ZoneLook>> = { f_eastwood: ZONES.eastwood };
+const GO_S = 6, A = new THREE.Color(), B = new THREE.Color();
+const mixed = (a: ZoneLook, b: ZoneLook, t: number): ZoneLook => {
+  const n = (p: number, q: number): number => p + (q - p) * t, hex = (p: string, q: string): string => `#${A.set(p).lerp(B.set(q), t).getHexString()}`, two = (p: readonly [string, number], q: readonly [string, number]) => [hex(p[0], q[0]), n(p[1], q[1])] as const, three = (p: Tone, q: Tone): Tone => [hex(p[0], q[0]), n(p[1], q[1]), n(p[2], q[2])];
+  return { earth: three(a.earth, b.earth), leaf: three(a.leaf, b.leaf), wear: n(a.wear, b.wear), shade: two(a.shade, b.shade), bounce: two(a.bounce, b.bounce), edge: two(a.edge, b.edge), foe: n(a.foe, b.foe) };
+};
+let now = chosen, from = chosen, to = chosen, gone = 1;
+/** Over a border the look goes from one zone's to the other's in some seconds, for all that is drawn at once: where he stands says which. */
+export function zoneFollows(country: string | null, dt: number): void {
+  if (!chosen || !now || !from || !to) return; const want = (country !== null && OF_COUNTRY[country]) || chosen;
+  if (want !== to) { from = now; to = want; gone = 0; } if (gone >= 1) return;
+  gone = Math.min(1, gone + dt / GO_S); now = gone === 1 ? to : mixed(from, to, gone); setZone(now);
+}
 /** In the golden quarter of an hour earth keeps more of its own: brown under a rosy sky would be violet. `gold`: 0..1 (env/continent/day.ts). */
 export function zoneHour(gold: number): void {
-  if (!chosen) return; const [, much, light] = chosen.earth, g = Math.max(0, Math.min(1, gold));
+  if (!now) return; const [, much, light] = now.earth, g = Math.max(0, Math.min(1, gold));
   zoneUniforms.uEarth.value.w = much * (1 - 0.55 * g); zoneUniforms.uLight.value.x = light + (1 - light) * 0.22 * g;
 }
 

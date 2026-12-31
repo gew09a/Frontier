@@ -20,7 +20,8 @@ export * from './growthCell.ts';
 export * from './fields.ts';
 export * from './places.ts';
 export { STUB_LAND } from './stub.ts';
-export { createLand, GROUND_CELL, WATER_KINDS, type LandMeta, type LayerMeta, type Layers } from './land/index.ts';
+export * from './joined.ts';
+export { createLand, decodeLand, guessRows, landFrom, GROUND_CELL, WATER_KINDS, type LandData, type LandMeta, type LayerMeta, type Layers } from './land/index.ts';
 
 let land: Land = STUB_LAND;
 /** Puts the real land in place of the made-up one. Once per process, before anybody asks. */

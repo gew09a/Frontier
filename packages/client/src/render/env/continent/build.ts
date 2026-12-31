@@ -1,4 +1,4 @@
-import { FARMED, newBiomeMix, type GroundSamples, type Land, type RiverLine, type WaterAt } from '@frontier/shared';
+import { FARMED, LAND_HALF, newBiomeMix, type GroundSamples, type Land, type RiverLine, type WaterAt } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { noise2, smoothstep } from '../noise.ts';
 import { CELL, FLAT, ORIGIN, QUADS, RIM, SIDE, VERTS, cellOf, columnOf, levelOf, rimVertices, rowOf, sizeOf } from './grid.ts';
@@ -56,7 +56,7 @@ const RIMS = Uint16Array.from(rimVertices());
 const DEEP_M = 14;
 
 /** Where nobody has been: the sea goes on. */
-const EDGE = 5120, outside = (v: number): boolean => v < -EDGE || v > EDGE;
+const EDGE = LAND_HALF, outside = (v: number): boolean => v < -EDGE || v > EDGE;
 /** And so far from its foot a wall throws its stones. */
 export const FOOT_M = 8;
 /** So far from the brink the ground still knows of lava, and of a river. */

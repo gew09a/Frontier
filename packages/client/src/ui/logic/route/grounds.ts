@@ -1,7 +1,8 @@
 import {
-  isHere, AREAS, BOOKS, CONTINENT_BOUNDS, CONTINENT_CLIMB, DEEP, FOOTPRINTS, SPOTS, VALE_BOUNDS, VALE_CLIMB, VALE_ROADS, WALL, wallIn, WATER_KINDS, areaAt, brookAt, contRoads, edgeAt, holdOn, lakeAt, planOf, theLand, troddenOf, valeHeight, valeLanes, valeStanding, wondersOf,
+  isHere, AREAS, BOOKS, CONTINENT_CLIMB, DEEP, FOOTPRINTS, SPOTS, VALE_BOUNDS, VALE_CLIMB, VALE_ROADS, WALL, wallIn, WATER_KINDS, areaAt, brookAt, contRoads, edgeAt, holdOn, lakeAt, planOf, theLand, troddenOf, valeHeight, valeLanes, valeStanding, wondersOf,
   type Bounds, type GroundSamples, type RegionPlan, type RoadLine, type Structure,
 } from '@frontier/shared';
+import { WALKED, onNear } from '@frontier/shared/frontline';
 import { CELLS, createPasses, type Passes } from './passes.ts';
 import { FINELY, PRICE, ROAD, SHUT, TRACK, WILD, WORST, type Ground, type Point } from './search.ts';
 
@@ -19,6 +20,7 @@ const STREET_M = 16;
 const RAYS = 64;
 
 interface Sheet extends Ground {
+  /** Every square is surveyed anew when somebody next wants it: the land has changed. What has been written down stays. */ forget(): void;
   /** What stands or flows there, as a price on top of the wild ground's. */ readonly over: Uint8Array;
   /** Here and one square round it one keeps to the middle. */ tight(x: number, z: number): void;
   tread(x: number, z: number, what: number): void; line(l: readonly Point[], what: number, street?: boolean): void; block(x: number, z: number, more: number): void; put(s: Structure): void;
@@ -97,6 +99,7 @@ function sheetOf(m: Making): Sheet {
       }
       return price[i]!;
     },
+    forget() { price.fill(0); },
     write(x0, z0, x1, z1) { if (!doing && !(doing = m.wanted(x0, z0, x1, z1))) return false; if (doing.next().done) { doing = null; price.fill(0); } return true; },
   };
   return s;
@@ -107,7 +110,7 @@ function sheetOf(m: Making): Sheet {
 export function aldermarkGround(wilder = 0): Ground {
   const rides = new Map<number, number>(), done = new Set<string>(), n = (BLOCK + 2) ** 2, seen: GroundSamples = { height: new Float32Array(n), waterKind: new Uint8Array(n), waterLevel: new Float32Array(n) }, side = (BLOCK + 2) * CELLS + 1, fine: GroundSamples = { height: new Float32Array(0), waterKind: new Uint8Array(side * side), waterLevel: new Float32Array(side * side) }; let begun = false;
   const s = sheetOf({
-    cell: 8, wilder, bounds: CONTINENT_BOUNDS, climb: CONTINENT_CLIMB * 0.9, rides,
+    cell: 8, wilder, bounds: WALKED, climb: CONTINENT_CLIMB * 0.9, rides,
     walls: {
       at: wallIn, look() { /* cell by cell, below */ },
       // A hand beside the corners of the land: on them it would keep every tile of it in mind, and forget those that feet are walking on.
@@ -124,6 +127,7 @@ export function aldermarkGround(wilder = 0): Ground {
       const next = BOOKS.find((b) => isHere(b.id) && !done.has(b.id) && [...planOf(b.id)!.places.values()].some(({ outline: o }) => o.x > x0 - o.r && o.x < x1 + o.r && o.z > z0 - o.r && o.z < z1 + o.r)); if (!next) return null; done.add(next.id); return country(planOf(next.id)!);
     },
   });
+  onNear(() => { s.forget(); });
   function* ways(roads: readonly RoadLine[]): Generator<void> {
     for (const r of roads) { s.line(r.points, ROAD); yield; }
     // Deep water is dear all along its line, so that no river is lost between two squares. The bridges are roads, and written down already.

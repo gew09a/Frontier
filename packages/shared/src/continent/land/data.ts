@@ -42,9 +42,10 @@ export interface LandData {
 /** How a layer is inflated is the reader's business: Node and browsers have different words for it. */
 export type Layers = Readonly<Record<string, Uint8Array>>;
 
-function guess16(raw: Uint8Array, n: number): Uint16Array {
-  const out = new Uint16Array(n * n), m = n * n;
-  for (let i = 0; i < m; i++) {
+/** Row by row, so that a server can do it between its steps: `out` with all rows before `from` done gets those up to `to`. */
+export function guessRows(raw: Uint8Array, n: number, out: Uint16Array, from: number, to: number): Uint16Array {
+  const m = n * n;
+  for (let i = from * n; i < to * n; i++) {
     const f = raw[i]! | (raw[m + i]! << 8), left = f & 1 ? -((f + 1) >> 1) : f >> 1, c = i % n;
     out[i] = left + (i < n ? (c ? out[i - 1]! : 0) : c ? out[i - 1]! + out[i - n]! - out[i - n - 1]! : out[i - n]!);
   }
@@ -81,7 +82,8 @@ function shapeBeds(beds: Beds, raw: Uint8Array, meta: LayerMeta, l: LineSet): Be
 /** In the map of standing water: the sea. Everything else is the number of a lake. */
 export const SEA = 255;
 
-export function decodeLand(meta: LandMeta, layers: Layers): LandData {
+/** `heights`: those of the layer `height`, where somebody has worked them out already (`guessRows`). */
+export function decodeLand(meta: LandMeta, layers: Layers, heights?: Uint16Array): LandData {
   if (meta.format !== 1) throw new Error(`land.json: format ${meta.format}, not 1`);
   const layer = (name: string): readonly [LayerMeta, Uint8Array] => {
     const m = meta.layers.find((l) => l.name === name), raw = layers[name];
@@ -94,7 +96,7 @@ export function decodeLand(meta: LandMeta, layers: Layers): LandData {
   const cell = (v: number): number => Math.min(mapN - 1, Math.max(0, Math.round(((v + 5120) / 10240) * (mapN - 1)))), lakeAt = (x: number, z: number): number => lake[cell(z) * mapN + cell(x)]!;
   const plain = plainBeds(rivers, meta, lakeAt, SEA);
   return {
-    meta, height: guess16(hraw, hm.n!), heightN: hm.n!, mapN,
+    meta, height: heights ?? guessRows(hraw, hm.n!, new Uint16Array(hm.n! * hm.n!), 0, hm.n!), heightN: hm.n!, mapN,
     biomeA: map('biomeA'), biomeB: map('biomeB'), biomeW: map('biomeW'), region: map('region'), lake, calm: map('calm'), crag: map('crag'),
     rivers, roads: linesOf(wraw, wm), dug: (wm.of ?? []).map((k, q) => [k, wm.parts?.[q]?.[0] ?? 0, wm.parts?.[q]?.[1] ?? wm.counts![k]!] as const), beds: bm ? shapeBeds(plain, layer('beds')[1], bm, rivers) : plain,
   };
