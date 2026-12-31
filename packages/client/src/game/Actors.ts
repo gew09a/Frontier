@@ -310,7 +310,7 @@ export function createActors(d: ActorsDeps): Actors {
     if (pose === 0 && animDt > 0) return;
     const rides = state.dungeon?.riders?.[e.id] !== undefined; motion.speed = rides ? 0 : e.speed;
     motion.moveAngle = !rides && e.speed > 0.2 ? angleDelta(e.yaw, Math.atan2(e.vx, e.vz)) : 0;
-    motion.grounded = e.grounded || rides;
+    /* Whoever is up there and neither rises nor falls stands on something: a platform, a wall. */ motion.grounded = e.grounded || rides || (e.kind !== 'player' && !e.mode && e.vy === 0 && e.speed === 0);
     motion.vy = e.vy;
     motion.flying = e.mode === FLYING && !e.grounded;
     motion.swim = e.mode === SWIMMING ? 1 : e.mode === DIVING ? 2 : 0;
