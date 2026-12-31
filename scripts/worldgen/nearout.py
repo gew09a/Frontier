@@ -65,7 +65,7 @@ def grown(m, Z):
     A[k[rock]] += 1.6 * wall * near_sea; A[k['scree']] += 1.6 * wall * (1 - near_sea)
     high = smooth(getattr(Z, 'SNOW', 430), getattr(Z, 'SNOW', 430) + 90, h + 40 * w.noise(410, 210, 4)); A *= 1 - high; A[k['snowpeak']] += 1.5 * high
     if inland.min() < 0:
-        sand = smooth(34, 12, inland) * smooth(6, 2.4, h); A *= 1 - sand; A[k['beach']] += 2 * sand
+        sand = smooth(34, 12, inland) * smooth(6, 2.4, h); A *= 1 - sand; A[k[getattr(Z, 'SAND', 'beach')]] += 2 * sand
     order = np.argsort(-A, 0)[:2]
     wa, wb = np.take_along_axis(A, order[:1], 0)[0], np.take_along_axis(A, order[1:], 0)[0]
     # What the coast has beyond the border it has here, too.
@@ -104,7 +104,7 @@ def write(m, Z, name):
 
     def big(q, fill):
         A = np.full((1025, 1025), fill, np.uint8); A[o // 2:o // 2 + N // 2 + 1, o // 2:o // 2 + N // 2 + 1] = q[::2, ::2]; return A
-    sand = m['biomes'].index('beach')
+    sand = m['biomes'].index(getattr(Z, 'SAND', 'beach'))
     sea = cv2.dilate(((m['inland'] < 110) & (h < np.where(m['inland'] < 45, 1.6, -0.2))).astype(np.uint8), np.ones((5, 5), np.uint8)) * (m['lake'] == 0) > 0
     maps = dict(crag=big(m['crag'], 0), biomeA=big(m['a'], sand), biomeB=big(m['b'], sand), biomeW=big(m['wa'], 255), region=big(np.where(m['inland'] > -30, m['who'], 0), 0), lake=big(np.where(sea, 255, m['lake']), 255), calm=big(np.zeros_like(h), 0))
     sites = [dict(id=f'f_bridge_{i}', kind='bridge', region=Z.COUNTRIES[0], x=round(c['x'], 1), z=round(c['z'], 1), yaw=round(c['yaw'], 3), r=round(c['reach'], 1), level=round(c['deck'], 2)) for i, c in enumerate(Z.CROSS) if c['bridge']]

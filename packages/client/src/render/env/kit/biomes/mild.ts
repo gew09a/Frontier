@@ -107,6 +107,12 @@ export const goldbirch = (v: number, l: Level): Prop => leafy({
   h: 19, girth: 0.34, from: 0.4, top: 0.86, limbs: 10, reach: 0.18, rise: [0.6, 1.5], crook: 0.4, sub: 1, cone: 0.45, leaf: v === 2 ? ['#6a4418', '#b07a2c', '#d8a848'] : ['#6b5a1c', '#ad9032', '#d8bd58'], bark: bark('#b9b4a6', '#cfcabc', '#4a463f'), card: 'bough', clump: 1.5, flat: 0.8, n: 14, size: 1.5, fill: 2, heart: 0.3, sway: 0.03,
 }, 4100 + v * 17, l);
 
-export const MILD: Readonly<Record<'redoak' | 'goldbeech' | 'goldbirch' | 'redwood' | 'mossoak' | 'chestnut' | 'fieldelm' | 'poplar' | 'hawthorn' | 'appletree' | 'rowan', WildEntry>> = {
-  redwood: three(redwood), mossoak: three(mossoak), chestnut: three(chestnut), fieldelm: three(fieldelm), poplar: three(poplar), hawthorn: three(hawthorn), appletree: three(appletree), rowan: three(rowan), redoak: three(redoak), goldbeech: three(goldbeech), goldbirch: three(goldbirch),
+/** The hawthorn of the capes, late in the year: no blossom, few berries, and leaner than the one on the downs. */
+export const windthorn = (v: number, l: Level): Prop => leafy({
+  h: 6.5, girth: 0.3, from: 0.44, top: 0.62, limbs: 8, reach: 0.36, rise: [0.3, 0.7], crook: 1, sub: 1, lean: [0.44 + v * 0.05, 0.04], cone: 0.2, flare: 0.8, leaf: v === 1 ? ['#3e4630', '#626a48', '#868a62'] : ['#383f2c', '#59614a', '#7d8260'],
+  bark: bark('#4e463e', '#6e675e'), card: 'bough', ...(v === 2 ? { bloom: ['#9a3a26', 0.3, 'berries'] as const } : {}), clump: 1.05, flat: 0.5, n: 13, size: 1.0, fill: 2, heart: 0.36, sway: 0.03,
+}, 3650 + v * 23, l);
+
+export const MILD: Readonly<Record<'windthorn' | 'redoak' | 'goldbeech' | 'goldbirch' | 'redwood' | 'mossoak' | 'chestnut' | 'fieldelm' | 'poplar' | 'hawthorn' | 'appletree' | 'rowan', WildEntry>> = {
+  redwood: three(redwood), mossoak: three(mossoak), chestnut: three(chestnut), fieldelm: three(fieldelm), poplar: three(poplar), hawthorn: three(hawthorn), appletree: three(appletree), rowan: three(rowan), redoak: three(redoak), goldbeech: three(goldbeech), goldbirch: three(goldbirch), windthorn: three(windthorn),
 };
