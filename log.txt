@@ -1,15 +1,20 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (14 tests) 93439ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 86126ms
-     ✓ remembers who was killed, also while nobody is there 1255ms
-   ✓ getting about (6)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4772ms
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9: the map, the game clock and quests are as they were, and no time has passed
+kill -9: 9 nodes, day 2.175 (was 2.109, 3 s down), quest at 3/6, turned-in quest on cooldown for 296 s
+
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9 in the very moment a quest is turned in: player, quest and town always agree
+kill -9 while turning in a quest, 6 times: 2 stored completely, 4 not at all, 0 in between
+
+ ✓ tests/integration/restart-world.test.ts (3 tests) 93993ms
+   ✓ restart: the living world (3)
+     ✓ kill -9: the map, the game clock and quests are as they were, and no time has passed 25935ms
+     ✓ kill -9 in the very moment a quest is turned in: player, quest and town always agree 54336ms
+     ✓ graceful: the map is stored to the last point of experience 13490ms
 
  Test Files  1 passed (1)
-      Tests  14 passed (14)
-   Start at  22:03:13
-   Duration  102.05s (tests 92%, transform 7%, import 1%)
+      Tests  3 passed (3)
+   Start at  22:03:19
+   Duration  101.94s (tests 92%, transform 6%, import 1%)
 
