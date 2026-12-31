@@ -1,15 +1,1 @@
-packages/shared/src/frontline/index.ts(38,1): error TS2308: Module './near/lands.ts' has already exported a member named 'wayTo'. Consider explicitly re-exporting to resolve the ambiguity.
-packages/shared/src/frontline/index.ts(40,1): error TS2308: Module './near/here.ts' has already exported a member named 'isNear'. Consider explicitly re-exporting to resolve the ambiguity.
-packages/shared/src/frontline/outposts/field.ts(44,271): error TS2304: Cannot find name 'theCoast'.
-packages/shared/src/frontline/outposts/field.ts(46,175): error TS7006: Parameter 'b' implicitly has an 'any' type.
-packages/shared/src/index.ts(69,1): error TS2308: Module './vale/layout.ts' has already exported a member named 'within'. Consider explicitly re-exporting to resolve the ambiguity.
-packages/shared/src/validation.ts(32,31): error TS2304: Cannot find name 'LAND_HALF'.
-packages/shared/src/validation.ts(32,46): error TS2304: Cannot find name 'LAND_HALF'.
-packages/shared/src/validation.ts(32,91): error TS2304: Cannot find name 'LAND_HALF'.
-packages/shared/src/validation.ts(32,120): error TS2304: Cannot find name 'LAND_HALF'.
-packages/shared/src/validation.ts(32,230): error TS2304: Cannot find name 'LAND_HALF'.
-packages/shared/src/validation.ts(32,275): error TS2304: Cannot find name 'LAND_HALF'.
-packages/shared/src/validation/dev.ts(15,123): error TS2304: Cannot find name 'LAND_HALF'.
-packages/shared/src/validation/dev.ts(15,152): error TS2304: Cannot find name 'LAND_HALF'.
-packages/shared/src/validation/dev.ts(15,183): error TS2304: Cannot find name 'LAND_HALF'.
-packages/shared/src/validation/dev.ts(15,198): error TS2304: Cannot find name 'LAND_HALF'.
+types clean
