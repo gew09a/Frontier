@@ -3,16 +3,14 @@ import { TRUNK_TURN, GATHER_BEATS, nodesNear, type CraftNode } from '@frontier/s
 import type { GameContext, GameModule } from '../../contracts.ts';
 import { craftStore } from '../../game/craftStore.ts';
 import { propGeometrySliced } from '../env/kit/prop.ts';
-import { toonStructureMaterial } from '../materials/index.ts';
-import { nodeProp, treeProp, VARIANTS } from './models.ts';
+import { toonSoughtMaterial } from '../materials/index.ts';
+import { LARGE, nodeProp, treeProp, VARIANTS } from './models.ts';
 
 /**
  * Veins, trunks and patches: drawn from the shared table, not from entities, so that one sees them long before the server speaks
  * of them. Each kind is made once, in slices, when somebody first comes near one. Whoever takes something sees it go piece by piece.
  */
 const SEEN_M = 150, GONE_M = 165, LOOK_EVERY_M = 8, GROW_S = 0.5, SLICE = 260, CARVE_MS = 2.5;
-/** Larger than life, as everything one is meant to find: a vein has to be seen from the road. */
-const LARGE: Readonly<Record<string, number>> = { metal: 1.32, timber: 1.12, fibre: 1.22, herb: 1.2 };
 interface Shown { n: CraftNode; mesh: THREE.Mesh; taken: boolean; /** 0..1: it comes up out of the ground instead of popping up. */ up: number; shake: number; at: number }
 
 /** Shared by all zones and sessions: a dozen small shapes. */
@@ -60,7 +58,7 @@ export const createCraftNodes = (ctx: GameContext): GameModule => {
       const geo = make(n, taken);
       if (!geo) continue;
       if (old) { old.mesh.geometry = geo; old.taken = taken; if (!taken) old.up = 0.4; continue; }
-      const mesh = new THREE.Mesh(geo, toonStructureMaterial()), far = (n.x - x) ** 2 + (n.z - z) ** 2 > 60 ** 2;
+      const mesh = new THREE.Mesh(geo, toonSoughtMaterial()), far = (n.x - x) ** 2 + (n.z - z) ** 2 > 60 ** 2;
       mesh.castShadow = mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.userData.node = n.id;
       const s: Shown = { n, mesh, taken, up: far ? 0 : 1, shake: 0, at: 0 };
       lie(s); shown.set(n.id, s); group.add(mesh); pose(s);

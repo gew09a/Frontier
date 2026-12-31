@@ -55,6 +55,8 @@ That is fixed (`store.ts`, `PLANS`): 48 pages, a creature takes one and a third,
 
 Nothing is loaded before somebody needs it. Whoever comes into sight is asked for, nearest first, three at a time, and more where pictures are slow (`pace.ts`: what it may take of a picture is counted by the clock); the kinds of a country come behind them, before one meets them. Until then nobody is there (`wait`, characters/index.ts): one of our own bodies takes 30 to 130 ms of the page, a new one 1 to 6, in small pieces. Only if it takes longer than two seconds, one for somebody who may strike, and four times that while others keep coming, he gets one of ours; the new one is then woven in over it, never in the middle of a blow (`game/Actors.ts`). Behind the loading screen eight at a time, and it waits for them up to four seconds.
 
+A window with a figure in it (character, trying on a reward) draws on a card of its own, and what is on the card of the world is not on that one. So the points of my own skins are kept (`dear`, `book.ts`, about 6 MB for one outfit), and whoever stands in a window is asked before everybody else. Until all of him is there one of our own bodies stands in for him, at once; in new things he keeps the old ones on for up to three seconds (`characters/outfits/figure.ts`). The start screen and the prisoners of a dungeon change over the same way.
+
 Measured on a machine with two cores and no graphics card, files on its own disk:
 
 | | |

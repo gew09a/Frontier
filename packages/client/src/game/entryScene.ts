@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { CLASS_IDS, SANDBOX, hashString, type ClassId } from '@frontier/shared';
-import type { CharacterView } from '../contracts.ts';
-import { createCharacter } from '../render/characters/index.ts';
+import { createCharacter, type FrontierCharacter } from '../render/characters/index.ts';
 import { createLookout } from '../render/env/lookout.ts';
 import { PAINTED } from '../render/materials/look.ts';
 import type { Game } from './Game.ts';
@@ -29,8 +28,14 @@ export function createEntryScene(game: Game): EntryScene {
   const look = new THREE.Vector3();
   const idle = { speed: 0, moveAngle: 0, grounded: true, vy: 0 };
   /** Everybody who has stood here, by who they are and what they wore. */
-  const views = new Map<string, CharacterView>();
-  const standing: CharacterView[] = [];
+  const views = new Map<string, FrontierCharacter>();
+  const standing: { key: string; who: Somebody; view: FrontierCharacter }[] = [];
+  const make = ({ classId, name, gear }: Somebody): FrontierCharacter => createCharacter({ kind: 'player', def: classId, seed: hashString(name), scale: 1, level: 1, gear: gear ?? null });
+  /** His own body has come (render/models): he takes the place of the one of ours who stood there for him. */
+  const change = (s: (typeof standing)[number]): void => {
+    const was = s.view, now = make(s.who); if (now.awaits) { now.dispose(); return; }
+    now.object.position.copy(was.object.position); now.object.rotation.copy(was.object.rotation); scene.remove(was.object); was.dispose(); scene.add(now.object); views.set(s.key, (s.view = now));
+  };
 
   if (lookout) game.showScene(lookout); else game.showZone(SANDBOX);
   game.setBackdrop((dt, time) => {
@@ -44,25 +49,25 @@ export function createEntryScene(game: Game): EntryScene {
     camera.lookAt(look);
     if (wide) camera.rotateY(0.3 * Math.min(1, camera.aspect / 1.78));
     camera.updateMatrixWorld();
-    for (const v of standing) v.update(dt, idle);
+    for (const s of standing) { if (s.view.awaits?.(0)) change(s); s.view.update(dt, idle); }
   });
 
   return {
     show(who) {
-      for (const v of standing) scene.remove(v.object);
+      for (const s of standing) scene.remove(s.view.object);
       standing.length = 0;
       const cast: Somebody[] = who === 'everyone' ? CLASS_IDS.map((c) => ({ classId: c, name: c })) : [typeof who === 'string' ? { classId: who, name: who } : who];
-      for (const { classId, name, gear } of cast) {
-        const key = `${classId}/${name}`;
+      for (const one of cast) {
+        const { classId, name, gear } = one, key = `${classId}/${name}`;
         let v = views.get(key);
         if (!v) {
-          try { v = createCharacter({ kind: 'player', def: classId, seed: hashString(name), scale: 1, level: 1, gear: gear ?? null }); } catch (err) { console.error(err); continue; }
+          try { v = make(one); } catch (err) { console.error(err); continue; }
           views.set(key, v);
-        } else v.setGear?.(gear ?? null);
+        } else v.setGear(gear ?? null);
         const [dx, dz, yaw] = who === 'everyone' ? PARTY[classId] : ALONE;
         v.object.position.set(at.x + dx, height(at.x + dx, at.z + dz), at.z + dz);
         v.object.rotation.y = yaw;
-        standing.push(v);
+        standing.push({ key, who: one, view: v });
         scene.add(v.object);
       }
     },

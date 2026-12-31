@@ -18,15 +18,17 @@ export interface ZoneLook {
   readonly wear: number;
   /** Of people and beasts: how far their darkest places are opened, and in which colour; what comes up from the ground, and how much of it; the edge towards the sun, and how much. */
   readonly shade: readonly [colour: string, much: number]; readonly bounce: readonly [colour: string, much: number]; readonly edge: readonly [colour: string, much: number];
+  /** And whoever can be fought has a little of that edge all round him, sun or not: where grass is dark, a dark wolf has to be found. */
+  readonly foe: number;
 }
-const COAST = { shade: ['#ffe9d2', 0.75], bounce: ['#b89468', 0.09], edge: ['#ffdca8', 0.16] } as const;
+const COAST = { shade: ['#ffe9d2', 0.75], bounce: ['#b89468', 0.09], edge: ['#ffdca8', 0.16], foe: 0.34 } as const;
 const ZONES = {
   // The Saltmouth Coast: brown earth, olive meadows, leaves past their best. The second row goes a step further (`&palette=2`).
   coast: { ...COAST, earth: ['#7e6a55', 0.66, 0.54], leaf: ['#626245', 0.48, 0.80], wear: 0.8 },
   coast2: { ...COAST, earth: ['#786350', 0.84, 0.43], leaf: ['#5f5e44', 0.68, 0.69], wear: 1, shade: ['#ffe9d2', 0.9] },
   // To be looked at only (`&light=`): a wood in autumn, red and gold, and a marsh. Their land keeps its own colours.
-  vale: { earth: ['#a0602c', 0.3, 0.7], leaf: ['#6b6a3a', 0, 1], wear: 1, shade: ['#ffc896', 1], bounce: ['#e08a34', 0.16], edge: ['#ffc25a', 0.26] },
-  marsh: { earth: ['#6e6a44', 0.3, 0.66], leaf: ['#6b6a3a', 0, 1], wear: 1, shade: ['#cfe4c0', 1], bounce: ['#7d9150', 0.14], edge: ['#dff0b8', 0.22] },
+  vale: { earth: ['#a0602c', 0.3, 0.7], leaf: ['#6b6a3a', 0, 1], wear: 1, shade: ['#ffc896', 1], bounce: ['#e08a34', 0.16], edge: ['#ffc25a', 0.26], foe: 0.2 },
+  marsh: { earth: ['#6e6a44', 0.3, 0.66], leaf: ['#6b6a3a', 0, 1], wear: 1, shade: ['#cfe4c0', 1], bounce: ['#7d9150', 0.14], edge: ['#dff0b8', 0.22], foe: 0.34 },
 } as const satisfies Readonly<Record<string, ZoneLook>>;
 
 const ask = (k: string): string | null => (typeof location === 'undefined' ? null : new URLSearchParams(location.search).get(k));
@@ -39,13 +41,14 @@ export const ZONED = chosen !== null;
 export const USED = ZONED && !PLAIN;
 
 export const zoneUniforms = {
-  uEarth: { value: new THREE.Vector4(1, 1, 1, 0) }, uLeafy: { value: new THREE.Vector4(1, 1, 1, 0) }, /** How light pale earth stays, and pale leaves. */ uLight: { value: new THREE.Vector2(1, 1) }, uUsed: { value: 0 },
-  uZoneShade: { value: new THREE.Vector4() }, uZoneBounce: { value: new THREE.Vector4() }, uZoneEdge: { value: new THREE.Vector4() },
+  uEarth: { value: new THREE.Vector4(1, 1, 1, 0) }, uLeafy: { value: new THREE.Vector4(1, 1, 1, 0) }, /** In the place of `uEarth` for what grows on the ground: dry grass is straw and not soil. */ uStraw: { value: new THREE.Vector4(1, 1, 1, 0) }, /** How light pale earth stays, and pale leaves. */ uLight: { value: new THREE.Vector2(1, 1) }, uUsed: { value: 0 },
+  uZoneShade: { value: new THREE.Vector4() }, uZoneBounce: { value: new THREE.Vector4() }, uZoneEdge: { value: new THREE.Vector4() }, uZoneFoe: { value: 0 },
 };
 const c = new THREE.Color(), grey = (r: number, g: number, b: number): number => 0.30 * r + 0.56 * g + 0.14 * b;
 export function setZone(z: ZoneLook): void {
   for (const [u, [hex, much]] of [[zoneUniforms.uEarth, z.earth], [zoneUniforms.uLeafy, z.leaf]] as const) { c.set(hex); const g = grey(c.r, c.g, c.b); u.value.set(c.r / g, c.g / g, c.b / g, much); }
-  zoneUniforms.uLight.value.set(z.earth[2], z.leaf[2]); zoneUniforms.uUsed.value = z.wear;
+  c.set('#86713f'); { const g = grey(c.r, c.g, c.b); zoneUniforms.uStraw.value.set(c.r / g, c.g / g, c.b / g, z.earth[1] * 0.85); }
+  zoneUniforms.uLight.value.set(z.earth[2], z.leaf[2]); zoneUniforms.uUsed.value = z.wear; zoneUniforms.uZoneFoe.value = z.foe;
   for (const [u, [hex, much], even] of [[zoneUniforms.uZoneShade, z.shade, true], [zoneUniforms.uZoneBounce, z.bounce, false], [zoneUniforms.uZoneEdge, z.edge, false]] as const) { c.set(hex); const l = even ? grey(c.r, c.g, c.b) : 1; u.value.set(c.r / l, c.g / l, c.b / l, much); }
 }
 if (chosen) setZone(chosen);
@@ -86,12 +89,33 @@ export const ZONE_LIGHT_GLSL = /* glsl */`
   float rim_ = 1.0 - max( dot( normal, normalize( vViewPosition ) ), 0.0 );
   outgoingLight += uZoneEdge.rgb * uZoneEdge.w * day_ * shone * smoothstep( 0.55, 1.0, rim_ ) * smoothstep( 0.0, 0.7, dot( normal, directionalLights[ 0 ].direction ) ) * ( diffuseColor.rgb + 0.06 );
   #endif
+  if ( vRim.a > 5.0 ) outgoingLight += uZoneEdge.rgb * uZoneFoe * ( 0.25 + 0.75 * day_ ) * shone * smoothstep( 0.45, 0.95, 1.0 - max( dot( normal, normalize( vViewPosition ) ), 0.0 ) ) * smoothstep( 6.0, 22.0, length( vViewPosition ) ) * ( diffuseColor.rgb + 0.05 );
 }
 #endif
+`;
+/** The same for the page's own reckoning, one colour of light: what a piece of ground looks like in this zone (contact.ts tells whoever can be fought from it). */
+export function usedTone(r: number, g: number, b: number): readonly [number, number, number] {
+  if (!chosen) return [r, g, b];
+  const step = (a: number, e: number, v: number): number => { const t = Math.max(0, Math.min(1, (v - a) / (e - a))); return t * t * (3 - 2 * t); }, mix = (a: number, e: number, t: number): number => a + (e - a) * t;
+  const [x, y, z] = [r, g, b].map((v) => Math.sqrt(Math.max(0, v))) as [number, number, number], hi = Math.max(x, y, z), d = Math.max(hi - Math.min(x, y, z), 0.001), light = grey(r, g, b), h = z >= Math.max(x, y) ? 4 : x >= y ? (y - z) / d : 2 + (z - x) / d;
+  const land = step(0.34, 0.56, h) * (1 - step(2.35, 2.8, h)) * step(0.1, 0.3, d / Math.max(hi, 0.02)), leaf = step(0.84, 1.16, h), pale = step(mix(0.11, 0.05, leaf), mix(0.22, 0.13, leaf), light);
+  const e = zoneUniforms.uEarth.value, l = zoneUniforms.uLeafy.value, down = mix(zoneUniforms.uLight.value.x, zoneUniforms.uLight.value.y, leaf), much = mix(e.w, l.w, leaf), warm = [1.06, 0.97, 0.84];
+  return [r, g, b].map((v, i) => { const to = light * mix(e.getComponent(i), l.getComponent(i), leaf); return mix(v, mix(mix(v * mix(warm[i]!, 1, leaf), to, much * mix(0.2, 0.42, leaf)), mix(v, to, much) * down, pale), land); }) as unknown as [number, number, number];
+}
+/**
+ * What one is looking for: ore, flax, cotton, the ring on a tree that can be felled. A zone does not touch its colours, and from ten paces on whatever has a colour in it, or is
+ * white, is a little fuller and lighter than the light makes it. Stone round the ore stays as dark as it is.
+ */
+export const SOUGHT_GLSL = /* glsl */`
+{
+  float top_ = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ), full_ = 1.0 - min( diffuseColor.r, min( diffuseColor.g, diffuseColor.b ) ) / max( top_, 0.004 );
+  float seen_ = max( smoothstep( 0.45, 0.75, full_ ), smoothstep( 0.35, 0.60, top_ ) ) * mix( 0.3, 1.0, smoothstep( 8.0, 26.0, length( vViewPosition ) ) ), own_ = dot( outgoingLight, vec3( 0.30, 0.56, 0.14 ) );
+  outgoingLight = max( vec3( 0.0 ), mix( vec3( own_ ), outgoingLight, 1.0 + 0.22 * seen_ ) ) * ( 1.0 + 0.45 * seen_ * ( 1.0 - smoothstep( 0.25, 0.75, own_ ) ) );
+}
 `;
 /** Where grass has died, 0..1, from the ground's own slow pictures: `n`, `wide` as in env/continent/ground.ts, `tuft` five metres large, `near` how trodden it is close by. The ground and the blades on it (cover.ts) ask the same. */
 export const DEAD_GLSL = /* glsl */`
 uniform float uUsed;
 float deadGrass( float n, float wide, float tuft, float near ) { return uUsed * smoothstep( 0.45, 0.70, n * 0.42 + wide * 0.20 + tuft * 0.38 + 0.10 * near ); }
-const vec3 STRAW = vec3( 1.30, 1.06, 0.48 );
+const vec3 STRAW = vec3( 1.17, 1.12, 0.38 );
 `;
