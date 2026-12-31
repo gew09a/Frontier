@@ -51,10 +51,10 @@ export function joinLands(first: Land, near: readonly { readonly place: NearPlac
 
   // At a line: the same corners two metres apart as everywhere, each between the two grounds, kept tile by tile.
   const mixed = new Map<number, Float32Array>(); let lastTile = -1, last: Float32Array = new Float32Array(0);
-  const corner = (x: number, z: number): number => { let h = first.height(x, z); for (const o of all) if (o.land) { const t = share(withinArea(o.place.area, x, z)); if (t > 0) h += (o.land.height(x - o.ox, z - o.oz) - h) * t; } return h; };
+  const corner = (here: readonly One[], x: number, z: number): number => { let h = first.height(x, z); for (const o of here) if (o.land) { const t = share(withinArea(o.place.area, x, z)); if (t > 0) h += (o.land.height(x - o.ox, z - o.oz) - h) * t; } return h; };
   function bake(tile: number): Float32Array {
     const g = new Float32Array(CORNERS * CORNERS), x0 = (tile % WIDE) * TILE - LAND_HALF, z0 = Math.floor(tile / WIDE) * TILE - LAND_HALF;
-    for (let r = 0; r < CORNERS; r++) for (let c = 0; c < CORNERS; c++) g[r * CORNERS + c] = corner(x0 + c * 2, z0 + r * 2);
+    const here = all.filter((o) => o.tiles[tile] !== 0); for (let r = 0; r < CORNERS; r++) for (let c = 0; c < CORNERS; c++) g[r * CORNERS + c] = corner(here, x0 + c * 2, z0 + r * 2);
     if (mixed.size >= KEPT) mixed.delete(mixed.keys().next().value!); mixed.set(tile, g); return g;
   }
   function height(x: number, z: number): number {

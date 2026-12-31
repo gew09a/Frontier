@@ -50,7 +50,7 @@ export const GROWN: Readonly<Partial<Record<ScatterKind | DressKind | CragAny, G
   // One in six has begun to turn, as ours do.
   beech: tree([...each(BEECHES, {}, { main: '#7a9a4a' }), look('beech_grown_a', 23.5, { main: '#b08a3e' })], [2370, 2090]),
   // The same trees in Eastwood Vale (biomes/mild.ts). Whatever is red there is a red oak, and one looks for it by that: the others are gold and copper.
-  redoak: tree([...each(OAKS, { main: '#8a2f20' }, { main: '#9a3a24' }), ...each(OLD, { main: '#82291e' })], [1940, 1860]), goldbeech: tree(each(BEECHES, { main: '#a87c30' }, { main: '#a86a2e' }, { main: '#96702c' }), [2650, 1830]), goldbirch: tree(each(BIRCHES, { main: '#b29436' }, { main: '#b27c30' }), [720, 590]),
+  redoak: tree([...each(OAKS, { main: '#863822' }, { main: '#964426' }), ...each(OLD, { main: '#7c301e' })], [1940, 1860]), goldbeech: tree(each(BEECHES, { main: '#a87c30' }, { main: '#a86a2e' }, { main: '#96702c' }), [2650, 1830]), goldbirch: tree(each(BIRCHES, { main: '#b29436' }, { main: '#b27c30' }), [720, 590]),
   windthorn: tree([look('hawthorn_tree_a', 5.9, { main: '#626a4a' }), look('hawthorn_tree_b', 6.9, { main: '#6d7350' })], [240, 220], { foot: 1.3, wind: 0.2 }),
   spruce: tree(each(SPRUCES, {}, { main: '#668c60' }), [560, 230], { wind: 0.2, bare: 9 }),
   larch: tree([look('larch_grown_a', 25), look('larch_grown_a', 25, { main: '#b0ac58' })], [300, 120], { wind: 0.24, bare: 8 }), fir: tree([look('fir_grown_a', 26), look('fir_grown_a', 26, { main: '#5c8462' })], [1330, 700], { wind: 0.2, bare: 9 }),

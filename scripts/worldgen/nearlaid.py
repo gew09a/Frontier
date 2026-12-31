@@ -21,7 +21,7 @@ grown = lambda m, metres: cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_
 
 _m, _maps, coast = nearout.read_all(ASSETS)
 # The sea before the coast's own shores stays the coast's, with whatever stands in it.
-dry = (take(coast, X, Z, 5120, 5.0, -34.0) > 0.5).astype(np.uint8); _n, lab, st, _c = cv2.connectedComponentsWithStats(dry); dry[st[lab, cv2.CC_STAT_AREA] * CELL**2 < 1.5e6] = 0; sea = (dry == 0) & (np.maximum(np.abs(X), np.abs(Z)) < 4900)
+dry = (take(coast, X, Z, 5120, 5.0, -34.0) > 0.5).astype(np.uint8); _n, lab, st, _c = cv2.connectedComponentsWithStats(dry); dry[st[lab, cv2.CC_STAT_AREA] * CELL**2 < 1.5e6] = 0; sea = (dry == 0) & (np.maximum(np.abs(X), np.abs(Z)) < 4080)
 got = {}
 for name in ZONES:
     meta, _maps, h = nearout.read_all(os.path.join(ASSETS, name)); ox, oz = meta['at']; T = np.load(os.path.join(HERE, 'continent', 'near', name + '.npz')); u, v = X - ox, Z - oz
@@ -53,9 +53,15 @@ for name in ZONES:
     for p in importlib.import_module('nearby.' + name).PASSES[1:]:
         k = max((q for q in range(len(p)) if p[q][2] is not None), key=lambda q: p[q][2]); inner = min((0, len(p) - 1), key=lambda q: np.hypot(p[q][0], p[q][1])); step = -1 if inner == 0 else 1; a, b = p[k], p[k + step]
         r = read_road(name); i = int(np.argmin(np.hypot(r[0] - a[0], r[1] - a[1]))); ends[name].append([round(float(r[0][i]) + ox, 1), round(float(r[1][i]) + oz, 1), round(float(np.arctan2(b[0] - a[0], b[1] - a[1])), 2)])
+# Two zones that have a pass in common share one gate, and that stands open.
+through = {n: [] for n in ZONES}
+for k, n in enumerate(ZONES):
+    for o in ZONES[:k]:
+        for e in [e for e in ends[n] if any(np.hypot(e[0] - q[0], e[1] - q[1]) < 60 for q in ends[o])]:
+            q = min(ends[o], key=lambda q: np.hypot(e[0] - q[0], e[1] - q[1])); ends[n].remove(e); ends[o].remove(q); through[o].append(q)
 num = lambda v: str(int(v)) if v == int(v) else str(v)
 with open(os.path.join(SHARED, 'src', 'frontline', 'near', 'laid.ts'), 'w') as f:
-    f.write("/** Written by scripts/worldgen/nearlaid.py: where the middle of a neighbor's file lies, the line round its ground, and the gates at its other ends: x, z, and which way is in. */\nexport const LAID_NEAR = {\n" + ''.join(f"  {n}: {{ at: [{got[n]['at'][0]}, {got[n]['at'][1]}], area: [{', '.join(f'[{num(x)}, {num(z)}]' for x, z in out[n])}], ends: {json.dumps(ends[n])} }},\n" for n in ZONES) + "} as const;\n")
+    f.write("/** Written by scripts/worldgen/nearlaid.py: where the middle of a neighbor's file lies, the line round its ground, the gates at its other ends (x, z, and which way is in), and those between it and the next zone, which stand open. */\nexport const LAID_NEAR = {\n" + ''.join(f"  {n}: {{ at: [{got[n]['at'][0]}, {got[n]['at'][1]}], area: [{', '.join(f'[{num(x)}, {num(z)}]' for x, z in out[n])}], ends: {json.dumps(ends[n])}, through: {json.dumps(through[n])} }},\n" for n in ZONES) + "} as const;\n")
 im = np.zeros((*X.shape, 3), np.uint8); im[np.maximum(np.abs(X), np.abs(Z)) < 4100] = (60, 60, 60)
 for n, c in zip(ZONES, ((60, 90, 200), (160, 70, 140), (110, 150, 90), (200, 190, 160))): im[got[n]['mine'] > 0] = im[got[n]['mine'] > 0] // 2 + np.array(c, np.uint8) // 2; im[got[n]['differs']] = (0, 0, 255); im[(np.abs(got[n]['own']) < 9)] = (0, 255, 0)
 for n in ZONES: cv2.polylines(im, [((np.array(out[n]) + EDGE) / CELL).round().astype(np.int32)], True, (255, 255, 255), 2); cv2.circle(im, tuple(int((t + EDGE) / CELL) for t in got[n]['gate']), 9, (0, 255, 255), 2)

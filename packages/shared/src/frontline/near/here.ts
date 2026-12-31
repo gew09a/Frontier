@@ -6,12 +6,14 @@ import { NEAR_LANDS, metersTo, type NearLand } from './lands.ts';
 
 /** The neighbors as this process, page or helper thread has them. */
 let joined: JoinedLand | null = null;
+/** The coast with its roads whole, as it is without neighbors. */
+let whole: Land | null = null;
 /** The coast out of its file. Its roads run on over its border for a hundred metres, down into nothing: where there is a neighbor they end where his ground has taken over (`BLEND_M`), and are his from there. */
-export const coastFrom = (data: LandData): Land => landFrom(NEAR_LANDS.length === 0 ? data : endRoads(data, (x, z) => NEAR_LANDS.some((n) => withinArea(n.area, x, z) > BLEND_M)));
+export function coastFrom(data: LandData): Land { if (NEAR_LANDS.length === 0) return landFrom(data); whole = landFrom(data); return landFrom(endRoads(data, (x, z) => NEAR_LANDS.some((n) => withinArea(n.area, x, z) > BLEND_M))); }
 /** The coast with the lines of all of its neighbors: what is installed in the place of the coast alone. */
 export function joinNeighbors(coast: Land, lines: (id: string) => NearLines): Land { return NEAR_LANDS.length === 0 ? coast : joined = joinLands(coast, NEAR_LANDS.map((place) => ({ place, lines: lines(place.id) }))); }
-/** The coast's own land, whether a neighbor's ground is here or not: whoever works out something that server and page have to agree on asks this one. */
-export const theCoast = (): Land => joined?.first ?? theLand();
+/** The coast's own land, whether a neighbor's ground is here or not: whoever works out something that server and page have to agree on asks this one, and gets what he would get without neighbors. */
+export const theCoast = (): Land => (joined && (whole ?? joined.first)) ?? theLand();
 export const neighborHere = (id: string): boolean => joined?.has(id) ?? false;
 
 export type Touches = (x0: number, z0: number, x1: number, z1: number) => boolean;

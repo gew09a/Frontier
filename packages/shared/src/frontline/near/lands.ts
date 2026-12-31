@@ -10,11 +10,12 @@ import { NEAR_ZONES, type NearId } from './zones.ts';
  * The zones round the coast that one can walk into (docs/worldgen.md, "Land by place"). A line here, a folder with its files in shared/assets/frontline, and its gate stands open. They are no
  * lands of the war yet: no place of the plan lies there, the front ends at the coast's border, and all of it is Vhar ground far behind their lines.
  */
-export interface NearLand extends NearPlace { readonly name: string; /** The way out of the coast that leads there (exits.ts). */ readonly exit: string; /** Its other ways out, each with a gate that is shut: x, z, which way is in. */ readonly ends: readonly (readonly [x: number, z: number, yaw: number])[]; readonly countries: readonly CountryDef[] }
+export interface NearLand extends NearPlace { readonly name: string; /** The way out of the coast that leads there (exits.ts). */ readonly exit: string; /** Its other ways out, each with a gate that is shut: x, z, which way is in. */ readonly ends: readonly (readonly [x: number, z: number, yaw: number])[]; /** Gates between it and another neighbor: open. */ readonly through: NearLand['ends']; readonly countries: readonly CountryDef[] }
 /** Name, countries and what is said of them stand in zones.ts; here is what a country's own beasts are worth. */
 const zone = (id: NearId, exit: string, power: readonly [number, number], more: Readonly<Record<string, readonly [number, number]>> = {}): NearLand => ({ id, name: NEAR_ZONES[id].name, exit, ...LAID_NEAR[id], countries: NEAR_ZONES[id].countries.map((c) => ({ id: c.id, name: c.name, blurb: c.blurb, power: more[c.id] ?? power })) });
 const ALL: readonly NearLand[] = [
   zone('eastwood', 'eastgate', [150, 170], { f_eastrim: [155, 175] }),
+  zone('moors', 'moor_pass', [150, 170]), zone('westcape', 'coast_road', [150, 170]), zone('southcape', 'cape_road', [150, 170]),
 ];
 export const NEAR_LANDS: readonly NearLand[] = NEAR_ON ? ALL : [];
 /** In whose ground a spot lies, whether its file is there or not; null: the coast's, or nobody's. */

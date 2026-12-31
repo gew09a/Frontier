@@ -63,7 +63,7 @@ def crest(p):
 
 def narrow(p):
     """A pass that ends at a gate goes from rock to rock there."""
-    k = crest(p); return [(*q[:3], 6, max(q[4], 1.7)) if i == k else q for i, q in enumerate(p)]
+    k = crest(p); return [(*q[:3], 3, max(q[4], 1.7)) if i == k else q for i, q in enumerate(p)]
 
 
 def pool(Z, X, Y):
@@ -260,6 +260,8 @@ def ways(h, Z, rivers, wet, shut):
             d = np.hypot(x[:, None] - o['x'][None], z[:, None] - o['z'][None]); k = (d.min(1) < 4.5) & ~fixed
             lv[k], fixed[k] = o['level'][d.argmin(1)[k]], True
         lines.append(dict(x=x, z=z, level=Road.limit(lv, s, 0.2, fixed, 300), half=half, flag=flag, paved=r.get('paved', False), dug=True))
+        o = lines[-1]; d = np.hypot(x[:, None] - x[None], z[:, None] - z[None]); far = np.abs(s[:, None] - s[None]); bad = np.flatnonzero(((d < 12) & (far > 36) & (np.abs(o['level'][:, None] - o['level'][None]) > 1.2)).any(1))
+        if len(bad): say(f"  a bend of road {no} lies on itself: {[(round(float(x[i])), round(float(z[i]))) for i in bad[::4]]}")
         say(f"road {no}: {s[-1]:.0f} m, highest cut or bank {np.abs(lines[-1]['level'] - was).max():.0f} m at {x[int(np.abs(lines[-1]['level'] - was).argmax())]:.0f}, {z[int(np.abs(lines[-1]['level'] - was).argmax())]:.0f}")
     return lines
 
