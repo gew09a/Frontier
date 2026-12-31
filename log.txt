@@ -1,86 +1,129 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realm.test.ts (52 tests) 258276ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 6706ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2780ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2641ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 18545ms
-     ✓ has something for the other two classes as well 1480ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13720ms
-     ✓ has something for the other two classes as well 2028ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11907ms
-     ✓ has something for the other two classes as well 1141ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11077ms
-     ✓ has something for the other two classes as well 1464ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 15598ms
-     ✓ has something for the other two classes as well 1984ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12468ms
-     ✓ has something for the other two classes as well 1630ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14216ms
-     ✓ has something for the other two classes as well 2417ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 21452ms
-     ✓ has something for the other two classes as well 1456ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10614ms
-     ✓ has something for the other two classes as well 1244ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14336ms
-     ✓ has something for the other two classes as well 1476ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9968ms
-     ✓ has something for the other two classes as well 1461ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9606ms
-     ✓ has something for the other two classes as well 1306ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14347ms
-     ✓ has something for the other two classes as well 1271ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9239ms
-     ✓ has something for the other two classes as well 1140ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8219ms
-     ✓ has something for the other two classes as well 907ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9638ms
-     ✓ has something for the other two classes as well 1796ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 2698ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 631ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 642ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 664ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1114ms
-     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1949ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1379ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 2088ms
-     ✓ a wave has somebody for each of those who are there 724ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 1340ms
-   ✓ the log (4)
-     ✓ has room for so many and no more 637ms
-     ✓ always has room for the next page of the thread, and for nothing beside it 528ms
-     ✓ gives nobody the quest of another class 550ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 514ms
-     ✓ a stable takes one to every stone one has touched, its own included 654ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 655ms
+ ✓ packages/server/test/frontOutposts.test.ts (33 tests) 80946ms
+   ✓ where the outposts lie (3)
+     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 3053ms
+     ✓ is the same every time, and another one on another land 3255ms
+   ✓ what an outpost blocks (1)
+     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1629ms
+   ✓ the first morning (2)
+     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 880ms
+   ✓ taking an outpost (5)
+     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 457ms
+     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 845ms
+   ✓ the front (13)
+     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 4219ms
+     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 2519ms
+     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1062ms
+     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1305ms
+     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 432ms
+     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 698ms
+     ✓ never comes back to the portal 5332ms
+     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 15989ms
+     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 3709ms
+   ✓ the ring as it gets longer (2)
+     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 4444ms
+   ✓ how long it takes (4)
+     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 30028ms
+ ✓ packages/server/test/frontJobs.test.ts (17 tests) 27024ms
+   ✓ where they are (1)
+     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 5824ms
+   ✓ people let out of cages (2)
+     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 6241ms
+     ✓ once for both of a party, and not for somebody who is nobody's friend 566ms
+   ✓ things set on fire (2)
+     ✓ burn, count once, stay black for a while, and are there again 1571ms
+     ✓ and who owns the place is what it was 549ms
+   ✓ a spot that is held (5)
+     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 952ms
+     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 1335ms
+     ✓ is over even if one of them hangs behind a rock where nobody gets to him 1033ms
+     ✓ is lost when nobody stands by it any more, and nothing is lost by that 718ms
+   ✓ somebody walked along a road (4)
+     ✓ goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 2206ms
+     ✓ fights a little himself, and when he falls one asks him again 1142ms
+     ✓ gets back onto the road even if something stands all round him 581ms
+     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 719ms
+   ✓ tracks (2)
+     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 559ms
+     ✓ end at a chest where nobody lives 492ms
+ ✓ packages/server/test/frontMarks.test.ts (21 tests) 19957ms
+   ✓ strength (3)
+     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 4925ms
+     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 5442ms
+   ✓ a share (2)
+     ✓ is put by only for whoever has done something for the place, within the week 4935ms
+     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 4316ms
+ ✓ packages/server/test/frontMaster.test.ts (14 tests) 12814ms
+   ✓ the desk (4)
+     ✓ a proposal changes nothing, whatever it is; neither does a no 5401ms
+     ✓ shows sums and places, and nobody's name 493ms
+   ✓ what an order may do (4)
+     ✓ men come from where they are and are missing there; nobody sends more than he has 839ms
+   ✓ a night attack (3)
+     ✓ can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone 1117ms
+     ✓ without an order nobody loses anything while he sleeps 2428ms
+stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
+moved 3 fresh 4 stood after 11 min, gone 1
 
- Test Files  1 passed (1)
-      Tests  52 passed (52)
-   Start at  19:41:19
-   Duration  265.46s (tests 97%, transform 2%)
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
+men within 150 m 84 at this stretch of 139 m 22 all living 346 ms a step 3.17
+moved 30 hammers 7
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
+attack: seconds 167 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
+
+ ✓ packages/server/test/frontOurLine.test.ts (10 tests) 21987ms
+   ✓ our own line, by the rules (7)
+     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 2756ms
+     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 1390ms
+     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 996ms
+     ✓ gets one man after the other through the portal, and no more 3071ms
+   ✓ our own line, where somebody stands behind it (3)
+     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 4989ms
+     ✓ holds a small attack without us, from behind it, and helps up who has gone down 6600ms
+     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1162ms
+ ✓ packages/server/test/frontMesh.test.ts (14 tests) 25741ms
+   ✓ the levels (4)
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2396ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 11933ms
+   ✓ what is cut off (4)
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 554ms
+     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 5151ms
+   ✓ what they do against us (2)
+     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 308ms
+     ✓ leaves us alone with nobody on but for a few 4791ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (9 tests) 14169ms
+   ✓ the front, where somebody stands before it (9)
+     ✓ has taken the place of the line and of the checkpoints 5014ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 2458ms
+     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 612ms
+     ✓ comes back to them if nobody stays 1192ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 757ms
+     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 324ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2071ms
+     ✓ is told in small pieces while nothing happens 587ms
+ ✓ packages/server/test/frontLearning.test.ts (12 tests) 807ms
+   ✓ what there is to learn (4)
+     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 764ms
+ ✓ packages/server/test/frontPlaces.test.ts (8 tests) 2876ms
+   ✓ a place of theirs (4)
+     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1405ms
+     ✓ lets a wagon through on every way in every state 497ms
+   ✓ how it wakes (3)
+     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 665ms
+ ✓ packages/server/test/frontLine.test.ts (9 tests) 1093ms
+   ✓ the line (5)
+     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 737ms
+ ✓ packages/server/test/frontPower.test.ts (8 tests) 2569ms
+   ✓ what gear can do and what it cannot (2)
+     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 1105ms
+     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 1440ms
+ ✓ packages/server/test/frontPace.test.ts (8 tests) 150ms
+
+ Test Files  12 passed (12)
+      Tests  163 passed (163)
+   Start at  19:42:40
+   Duration  221.79s (tests 95%, import 3%, transform 2%)
 
