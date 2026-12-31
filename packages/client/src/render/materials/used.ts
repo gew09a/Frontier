@@ -18,7 +18,7 @@ export interface ZoneLook {
   readonly wear: number;
   /** Of people and beasts: how far their darkest places are opened, and in which colour; what comes up from the ground, and how much of it; the edge towards the sun, and how much. */
   readonly shade: readonly [colour: string, much: number]; readonly bounce: readonly [colour: string, much: number]; readonly edge: readonly [colour: string, much: number];
-  /** And whoever can be fought has a little of that edge all round him, sun or not: where grass is dark, a dark wolf has to be found. */
+  /** And on dark ground, in a wood, whoever can be fought has a little of that edge all round him, sun or not. On light ground he is found because he is dark, and is left so. */
   readonly foe: number;
 }
 const COAST = { shade: ['#ffe9d2', 0.75], bounce: ['#b89468', 0.09], edge: ['#ffdca8', 0.16], foe: 0.34 } as const;
@@ -83,25 +83,20 @@ export const ZONE_LIGHT_GLSL = /* glsl */`
 #if NUM_HEMI_LIGHTS > 0
 {
   vec3 sky_ = hemisphereLights[ 0 ].skyColor; float day_ = clamp( dot( sky_, vec3( 0.30, 0.56, 0.14 ) ) * 0.5, 0.0, 1.0 ), up_ = ( vec4( normal, 0.0 ) * viewMatrix ).y, own_ = dot( outgoingLight, vec3( 0.30, 0.56, 0.14 ) );
-  outgoingLight *= mix( vec3( 1.0 ), uZoneShade.rgb * ( 1.0 + uZoneShade.w * day_ ), ( 1.0 - smoothstep( 0.0, 0.075, own_ ) ) * min( 1.0, 0.25 + day_ ) );
+  // Drawing is for whoever stands close. Further off a wolf in a meadow is a dark spot on light grass, and has to stay one.
+  float foe_ = step( 5.0, vRim.a ) * smoothstep( 7.0, 18.0, length( vViewPosition ) ), dark_ = 1.0 - smoothstep( 0.05, 0.09, dot( uAround.rgb, vec3( 0.30, 0.56, 0.14 ) ) );
+  outgoingLight *= mix( vec3( 1.0 ), uZoneShade.rgb * ( 1.0 + uZoneShade.w * day_ ), ( 1.0 - smoothstep( 0.0, 0.075, own_ ) ) * min( 1.0, 0.25 + day_ ) * ( 1.0 - foe_ * ( 1.0 - dark_ ) ) );
+  // The zone has taken that much light from its ground: he gives as much, and stands off it as he did.
+  outgoingLight *= 1.0 - 0.24 * foe_ * ( 1.0 - dark_ ) * ( 1.0 - smoothstep( 0.10, 0.35, own_ ) );
   outgoingLight += uZoneBounce.rgb * ( uZoneBounce.w * day_ * ( 0.5 - 0.5 * up_ ) ) * ( diffuseColor.rgb + 0.03 );
   #if NUM_DIR_LIGHTS > 0
   float rim_ = 1.0 - max( dot( normal, normalize( vViewPosition ) ), 0.0 );
   outgoingLight += uZoneEdge.rgb * uZoneEdge.w * day_ * shone * smoothstep( 0.55, 1.0, rim_ ) * smoothstep( 0.0, 0.7, dot( normal, directionalLights[ 0 ].direction ) ) * ( diffuseColor.rgb + 0.06 );
   #endif
-  if ( vRim.a > 5.0 ) outgoingLight += uZoneEdge.rgb * uZoneFoe * ( 0.25 + 0.75 * day_ ) * shone * smoothstep( 0.45, 0.95, 1.0 - max( dot( normal, normalize( vViewPosition ) ), 0.0 ) ) * smoothstep( 6.0, 22.0, length( vViewPosition ) ) * ( diffuseColor.rgb + 0.05 );
+  outgoingLight += uZoneEdge.rgb * uZoneFoe * foe_ * dark_ * ( 0.25 + 0.75 * day_ ) * shone * smoothstep( 0.45, 0.95, 1.0 - max( dot( normal, normalize( vViewPosition ) ), 0.0 ) ) * ( diffuseColor.rgb + 0.05 );
 }
 #endif
 `;
-/** The same for the page's own reckoning, one colour of light: what a piece of ground looks like in this zone (contact.ts tells whoever can be fought from it). */
-export function usedTone(r: number, g: number, b: number): readonly [number, number, number] {
-  if (!chosen) return [r, g, b];
-  const step = (a: number, e: number, v: number): number => { const t = Math.max(0, Math.min(1, (v - a) / (e - a))); return t * t * (3 - 2 * t); }, mix = (a: number, e: number, t: number): number => a + (e - a) * t;
-  const [x, y, z] = [r, g, b].map((v) => Math.sqrt(Math.max(0, v))) as [number, number, number], hi = Math.max(x, y, z), d = Math.max(hi - Math.min(x, y, z), 0.001), light = grey(r, g, b), h = z >= Math.max(x, y) ? 4 : x >= y ? (y - z) / d : 2 + (z - x) / d;
-  const land = step(0.34, 0.56, h) * (1 - step(2.35, 2.8, h)) * step(0.1, 0.3, d / Math.max(hi, 0.02)), leaf = step(0.84, 1.16, h), pale = step(mix(0.11, 0.05, leaf), mix(0.22, 0.13, leaf), light);
-  const e = zoneUniforms.uEarth.value, l = zoneUniforms.uLeafy.value, down = mix(zoneUniforms.uLight.value.x, zoneUniforms.uLight.value.y, leaf), much = mix(e.w, l.w, leaf), warm = [1.06, 0.97, 0.84];
-  return [r, g, b].map((v, i) => { const to = light * mix(e.getComponent(i), l.getComponent(i), leaf); return mix(v, mix(mix(v * mix(warm[i]!, 1, leaf), to, much * mix(0.2, 0.42, leaf)), mix(v, to, much) * down, pale), land); }) as unknown as [number, number, number];
-}
 /**
  * What one is looking for: ore, flax, cotton, the ring on a tree that can be felled. A zone does not touch its colours, and from ten paces on whatever has a colour in it, or is
  * white, is a little fuller and lighter than the light makes it. Stone round the ore stays as dark as it is.

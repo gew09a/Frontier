@@ -35,12 +35,10 @@ describe('a land that is used', () => {
     const { used } = await open('frontline', ''), u = used.zoneUniforms; used.zoneHour(1); expect(u.uEarth.value.w).toBeLessThan(one.earth * 0.6); expect(u.uLight.value.x).toBeGreaterThan(one.light); used.zoneHour(0); expect(u.uEarth.value.w).toBeCloseTo(one.earth); expect(u.uLight.value.x).toBeCloseTo(one.light);
     for (const s of [one, two]) { expect(s.shade).toBeLessThanOrEqual(1); expect(s.bounce).toBeLessThanOrEqual(0.2); }
   }, 60_000);
-  it('leaves what one looks for its own colours, and tells enemies from the ground as it looks now', async () => {
+  it('leaves what one looks for its own colours, and lifts beasts only where the ground is dark', async () => {
     const p = await open('frontline', ''), m = await import('../src/render/materials/toon.ts'), of = (x: THREE.Material): Shader => { const s: Shader = { uniforms: {}, vertexShader: lit.vertexShader, fragmentShader: lit.fragmentShader }; x.onBeforeCompile(s as never, null as never); return s; };
     expect(m.toonSoughtMaterial()).not.toBe(m.toonStructureMaterial()); expect(of(m.toonSoughtMaterial()).fragmentShader).toContain('#define SOUGHT'); expect(of(m.toonStructureMaterial()).fragmentShader).not.toContain('#define SOUGHT');
-    expect(p.model.fragmentShader).toContain('uZoneFoe'); expect(p.model.uniforms.uZoneFoe!.value).toBeGreaterThan(0);
-    const light = (c: readonly number[]): number => 0.3 * c[0]! + 0.56 * c[1]! + 0.14 * c[2]!, sand = p.used.usedTone(0.45, 0.33, 0.12), lime = p.used.usedTone(0.16, 0.24, 0.04), soil = p.used.usedTone(0.1, 0.08, 0.04), snow = p.used.usedTone(0.8, 0.82, 0.85), red = p.used.usedTone(0.4, 0.05, 0.04);
-    expect(light(sand)).toBeLessThan(light([0.45, 0.33, 0.12]) * 0.62); expect(light(lime)).toBeLessThan(light([0.16, 0.24, 0.04]) * 0.9); expect(light(soil)).toBeGreaterThan(light([0.1, 0.08, 0.04]) * 0.93); expect(snow).toEqual([0.8, 0.82, 0.85]); expect(red[0]).toBeCloseTo(0.4);
-    const old = await open('frontline', '?palette=0'), n = await import('../src/render/materials/toon.ts'); expect(n.toonSoughtMaterial()).toBe(n.toonStructureMaterial()); expect(old.used.usedTone(0.45, 0.33, 0.12)).toEqual([0.45, 0.33, 0.12]);
+    expect(p.model.fragmentShader).toContain('uZoneFoe * foe_ * dark_'); expect(p.model.uniforms.uZoneFoe!.value).toBeGreaterThan(0);
+    await open('frontline', '?palette=0'); const n = await import('../src/render/materials/toon.ts'); expect(n.toonSoughtMaterial()).toBe(n.toonStructureMaterial());
   }, 60_000);
 });
