@@ -1,1 +1,13 @@
-N 20 seed 1: not ours after 24 days. 5681 hours played. 0.4 took Saltmouth (village, chance 0.17); 0.5 LOST Saltmouth; 2.2 took Greenfield (village, chance 0.26); 2.3 LOST Greenfield; 22.1 took Saltmouth (village, chance 0.62); 22.3 LOST Saltmouth; 23.3 took Saltmouth (village, chance 0.72); 23.9 LOST Saltmouth
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 3922ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 443ms
+     ✓ the first enemy forgives everything, an elite does not 928ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  15:13:21
+   Duration  8.91s (transform 46%, tests 44%, import 9%)
+
