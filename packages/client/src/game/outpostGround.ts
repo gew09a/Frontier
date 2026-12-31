@@ -1,6 +1,7 @@
 import { CELL_M, type Structure } from '@frontier/shared';
 import { FRONT_PLAN, YARD_R, backed, backingOf, groundShares, isKey, layNow, siteNo, placeOnWay, builtOf, frontLines, hasNet, outpostLook, outpostNet, outpostOf, pageFront, siteName, takeNet, tellPosts, thingsAt, viewKeyOf, type Front, type OutpostDef, type OutpostId, type OutpostServerMsg, type Phases, type NodeId, type OutpostSite, type SiteId, type WireBand, type WireOutpost, type WireShut } from '@frontier/shared/frontline';
 import { landBuilt } from './landCollision.ts';
+import { oursLine } from './oursLine.ts';
 
 /**
  * The front that moves, as the page has it (shared/src/frontline/outposts): the server sends the net once and then how each outpost stands and who is on the road; what stands there follows from
@@ -35,7 +36,7 @@ export const outposts = {
   /** Whether there is such a front in this world. */ there,
   take(m: OutpostServerMsg, now: number): void {
     if (m.net && (!hasNet(FRONT_PLAN) || outpostNet(FRONT_PLAN).key !== m.net.key || !there())) { takeNet(FRONT_PLAN, m.net); sort(); }
-    if (!there()) return;
+    if (!there()) return; if (m.line) oursLine.take(m.line);
     const before = m.full ? list.map((d) => [d, keyOf(d.id)] as const) : m.list.flatMap((w) => { const d = outpostOf(outpostNet(FRONT_PLAN), w.id); return d ? [[d, keyOf(d.id)] as const] : []; }), whose = JSON.stringify(m.list.map((w) => [posts.get(w.id)?.by, posts.get(w.id)?.held]));
     if (m.full) posts = new Map(); for (const w of m.list) posts.set(w.id, { ...w, said: now }); if (m.list.length || m.full) fresh = null;
     if (m.shut || m.full) shut = new Map((m.shut ?? []).map((q) => [q.id, { ...q, said: now }]));
@@ -70,7 +71,7 @@ export const outposts = {
   /** ms until they are there, if nobody holds them up. */ bandEta: (b: BandNow, now: number): number => ((b.long - metres(b, now)) / (b.mps || 2.2)) * 1000,
   /** Once per frame: at most one of them is laid out. */
   work(x: number, z: number): void {
-    if (!there()) return;
+    if (!there()) return; oursLine.work(x, z);
     for (const d of list) if (!built.has(d.id) && Math.abs(d.x - x) < SIGHT_M && Math.abs(d.z - z) < SIGHT_M) { build(d); return; }
     if (Math.random() < 0.01) for (const id of built.keys()) { const d = outpostOf(outpostNet(FRONT_PLAN), id); if (d && Math.hypot(d.x - x, d.z - z) < GONE_M) continue; built.delete(id); landBuilt(`post:${id}`, null); }
   },

@@ -1,4 +1,4 @@
-import { bandKey, outpostNet, outpostOf, tellPosts, outpostLook, viewKeyOf, wireBands, wireNet, wireOutposts, wireShut, frontOf, type OutpostId, type OutpostServerMsg, type WireOutpost } from '@frontier/shared/frontline';
+import { bandKey, outpostNet, outpostOf, tellPosts, outpostLook, viewKeyOf, wireBands, wireNet, wireOurs, wireOutposts, wireShut, frontOf, type OutpostId, type OutpostServerMsg, type WireOutpost } from '@frontier/shared/frontline';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { FrontWar } from '../war/state.ts';
 import { fighting } from './bands.ts';
@@ -26,7 +26,7 @@ function roadOf(f: FrontWar, o: Front): NonNullable<OutpostServerMsg['bands']> |
 }
 export function tellNewcomer(f: FrontWar, o: Front, p: PlayerEntity): void {
   const q = frontOf(f.plan, f.war); if (!q) return; if (!o.wires.size) look(f, o);
-  p.outbox.push({ t: 'outposts', full: true, net: wireNet(f.plan), list: [...o.wires.values()], bands: wireBands(q, new Set(), () => false), shut: shutOf(f) } satisfies OutpostServerMsg);
+  p.outbox.push({ t: 'outposts', full: true, net: wireNet(f.plan), list: [...o.wires.values()], bands: wireBands(q, new Set(), () => false), shut: shutOf(f), line: wireOurs(warOf(f)) } satisfies OutpostServerMsg);
 }
 /** For whoever looks on from outside (tests, /front list). */
 export const looks = (o: Front, id: OutpostId): string => viewKeyOf(outpostLook(o.wires.get(id) ?? emptyWire(id)));

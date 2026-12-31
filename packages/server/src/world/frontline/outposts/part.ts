@@ -8,11 +8,15 @@ import type { FrontPart } from '../settle.ts';
 import { ON_DEED, act } from '../war/run.ts';
 import { giveRole, lendHand, warIn, type Errand, type FrontWar, type Soldier } from '../war/state.ts';
 import { rollBands, tendBands, vanish } from './bands.ts';
+import { drag, tendOurMen } from './ours/habits.ts';
+import { lineLife } from './ours/men.ts';
+import { reserveLife, tendReserve } from './ours/reserve.ts';
+import { buildWalls, tellLine } from './ours/walls.ts';
 import { tendBanners, tendFights } from './fight.ts';
 import { rollGoing } from './going.ts';
 import { frontIn, openIn, outpostSpawn, warOf, type Column, type Front } from './state.ts';
 import { look, tellFront, tellNewcomer } from './tell.ts';
-import { buildCamps, campLife, leavesPlace, tendCamps, walkIn } from './yards.ts';
+import { buildCamps, campLife, leavesPlace, newcomer, tendCamps, walkIn } from './yards.ts';
 
 /**
  * The front as a part of the second world: takes the place of the line (line/part.ts) and of the checkpoints where FRONT is on. The rules let time pass (shared outposts/step.ts, as a part of
@@ -23,12 +27,12 @@ export const outpostsOfTheShore: FrontPart = {
   id: 'outposts',
   settle(zone) {
     const f = warIn(zone); if (!f || !FRONT_ON) return;
-    const { line: _, ...war } = f.war; f.war = { ...war, front: openFront(f.plan, f.war, f.war.front) }; measureWays(f.plan); const o = openIn(zone); look(f, o); addLife(zone, campLife(f)); beginOurs(f);
+    const { line: _, ...war } = f.war; f.war = { ...war, front: openFront(f.plan, f.war, f.war.front) }; measureWays(f.plan); const o = openIn(zone); look(f, o); addLife(zone, campLife(f)); addLife(zone, lineLife(f, newcomer)); addLife(zone, reserveLife(f)); beginOurs(f);
   },
   run(zone) {
     const f = warIn(zone), o = frontIn(zone); if (!f || !o || !f.war.front) return;
-    if (zone.now >= o.stepAt) { const dt = o.stepAt === 0 ? STEP_MS : Math.min(5000, zone.now - o.stepAt + STEP_MS); o.stepAt = zone.now + STEP_MS; tendBanners(f, o, dt * f.fast); look(f, o); tendBands(f, o); tendFights(f, o); tendCamps(f, o); tellFront(f, o); tendTraffic(f); }
-    buildCamps(f, o); rollBands(f); rollGoing(f); walkIn(zone, o); rollCarts(f); tendOurs(f);
+    if (zone.now >= o.stepAt) { const dt = o.stepAt === 0 ? STEP_MS : Math.min(5000, zone.now - o.stepAt + STEP_MS); o.stepAt = zone.now + STEP_MS; tendBanners(f, o, dt * f.fast); look(f, o); tendBands(f, o); tendFights(f, o); tendCamps(f, o); tellFront(f, o); tellLine(f); tendOurMen(f); tendReserve(f); tendTraffic(f); }
+    buildCamps(f, o); buildWalls(f); drag(f, 0.05); rollBands(f); rollGoing(f); walkIn(zone, o); rollCarts(f); tendOurs(f);
   },
   arrived(zone, p) { const f = warIn(zone), o = frontIn(zone); if (f && o) tellNewcomer(f, o, p); },
   leave(zone) { const f = warIn(zone), o = frontIn(zone); if (f && o) for (const id of [...o.columns.keys()]) vanish(f, o, id); },

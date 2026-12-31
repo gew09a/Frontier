@@ -10,6 +10,8 @@ import { tendEmpire } from './mesh/empire.ts';
 import { pushTheirs } from './mesh/push.ts';
 import { patrolTheirs, sendTheirs } from './mesh/send.ts';
 import { netOf, siteNo } from './net.ts';
+import { beginLine, breakLine, tendLine } from './ours/rules.ts';
+import { OURS } from './ours/tuning.ts';
 import { isHomely, isSettled, newOutposts } from './first.ts';
 import { copyOutposts, warAt, type Band, type OutpostsWar, type OutpostWar, type Places } from './state.ts';
 import { answersFor, atFloor, ebb, sizeOfZone } from './pace.ts';
@@ -37,9 +39,9 @@ export interface OutpostsAround {
 const HOUR = 3_600_000, /** How many of us are on counts evened out over some minutes. */ EVENS = 15 * 60_000, /** So long they have sat there already, by how awake the land is. */ STOOD = [0, 1 * HOUR, 24 * HOUR, 96 * HOUR] as const;
 /** The first morning, or a war that is older than this front: everybody is where he has always been. */
 export function beginOutposts(plan: FrontPlan, p: Places, now: number, alarm = 0): OutpostsWar {
-  const net = netOf(plan), o = newOutposts(plan, p, now), l = layOf(net, o, p, siteNo(net, homeOf(plan).id));
+  const net = netOf(plan), home = siteNo(net, homeOf(plan).id), o = newOutposts(plan, p, now); beginLine(net, o, layOf(net, o, p, home).side, now); const lay = layOf(net, o, p, home), l: Lay = { ...lay, ours: { ...lay.ours, thin: 1 } };
   net.sites.forEach((_, i) => {
-    const w = warAt(net, o, i); if (!w || !l.fed[i]) return; const long = STOOD[Math.max(0, Math.min(3, alarm)) as 0]; if (l.front[i]) w.front = now - Math.max(long, l.side[i] === 'theirs' && isSettled(net, i) ? MESH.node.after : 0); else w.rear = now;
+    const w = warAt(net, o, i); if (!w || !l.fed[i]) return; const long = STOOD[Math.max(0, Math.min(3, alarm)) as 0]; if (l.front[i]) w.front = now - Math.max(long, l.side[i] === 'theirs' && isSettled(net, i) ? MESH.node.after : /* Ours have dug in since the night they came. */ l.side[i] === 'ours' ? OURS.after[3] : 0); else w.rear = now;
     if (l.camp[i]) { w.camp = now - Math.max(long, MESH.camp.stood); w.built = 2; } const want = wantOf(net, o, l, i, alarm, now); w.men = want.men; w.built = want.stage;
   }); return o;
 }
@@ -48,7 +50,7 @@ export function tendOutposts(plan: FrontPlan, o: OutpostsWar, p: Places, dt: num
   const net = netOf(plan), home = siteNo(net, homeOf(plan).id), now = a.now, l = layOf(net, o, p, home); o.crowd = (o.crowd ?? a.online) + (a.online - (o.crowd ?? a.online)) * (1 - 0.5 ** (dt / EVENS)); let own = 0, about = 0; net.sites.forEach((q, i) => { if (l.side[i] !== 'ours' || !q.post) return; own++; if (o.posts[q.post.id]!.fight) about++; }); for (const b of o.bands) if (b.side === 'theirs' && b.job === 'take') about++; ebb(o, now, own); const low = atFloor(o, own, about);
   const ans = answersFor(net, l.side, o.crowd), s: Round = { plan, net, o, p, l, now, dt, alarm: a.alarm, ans, low };
   grow(s, (id, what, stage) => a.news.push({ t: what === 'grown' ? 'outpostGrown' : 'outpostStripped', id, by: o.posts[id]!.by!, stage }));
-  walk(s, a.seen ?? NOBODY, (b, i) => arrive(s, a, b, i));
+  tendLine(s); walk(s, a.seen ?? NOBODY, (b, i) => arrive(s, a, b, i));
   net.sites.forEach((q, i) => { const w = warAt(net, o, i); if (w && !(w.by === 'theirs' && w.men === 0 && w.built === 0 && !w.fight && !l.front[i] && l.fed[i] && w.dry === undefined)) tend(s, a, q.id as OutpostId, i, w); });
   // They look round in four rounds, one after the other, each in a step of its own: ours; theirs, who sends whom; their wagons and patrols; and what they do against us.
   for (let k = 0; k < 4 && now >= o.lookAt; k++) {
@@ -73,7 +75,7 @@ function taken(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: Outpost
 }
 function arrive(s: Round, a: OutpostsAround, b: Band, i: number): void {
   const { net, o, p } = s, q = net.sites[i]!, w = warAt(net, o, i), id = q.id as OutpostId;
-  if (!w) { if (p.side(q.id as NodeId) === b.side) { p.move(q.id as NodeId, b.men); o.stock[q.id as NodeId] = (o.stock[q.id as NodeId] ?? 0) + b.load; } return; }
+  if (!w) { if (p.side(q.id as NodeId) === b.side) { if (b.side === 'ours' && q.id === homeOf(s.plan).id && o.reserve !== undefined) o.reserve += b.men; else p.move(q.id as NodeId, b.men); o.stock[q.id as NodeId] = (o.stock[q.id as NodeId] ?? 0) + b.load; } return; }
   if (w.by === b.side || w.held?.by === b.side) { w.men += b.men; w.stuff += b.load; if (w.held && b.job !== 'take') w.held.came = true; return; }
   // Nobody is there who could keep them out.
   if (w.by === null && !w.held) { change(s, a, id, w, b.side, 'manned', b.men); return; }
@@ -96,7 +98,9 @@ function tend(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: OutpostW
     if (!seen) { const them = { men: f.left }; blows(w, them, dt, CLASH.gives[k]! * (l.fed[i] ? 1 : CLASH.cut), CLASH.spares[k]!); f.left = them.men; w.hitAt = now; }
     if (f.left < 0.5) { delete w.fight; w.men = Math.round(w.men); if (w.by) stir(s, i, w.by, 0.4); w.heat = Math.min(4, w.heat + 0.5); a.news.push({ t: 'outpostHeld', id, by: w.by ?? w.held?.by ?? 'ours' }); }
     else if (w.men < 0.5 && here === 0) {
-      if (seen && now - (w.hitAt ?? f.at) < CLASH.falls) return; const men = Math.max(1, Math.round(f.left));
+      if (seen && now - (w.hitAt ?? f.at) < CLASH.falls) return;
+      // Round the portal nothing falls: they have come over the barricade there, and are thrown out again by whoever comes up from behind.
+      if (w.by === 'ours' && isHomely(s.plan, net, i)) { delete w.fight; breakLine(net, s.o, id, now); return; } const men = Math.max(1, Math.round(f.left));
       // Back in the hands of those who had it a moment ago, or a place of ours that they have to hold now in their turn.
       if (w.held && w.held.was === 'theirs') change(s, a, id, w, 'theirs', 'back', men); else taken(s, a, id, i, w, 'theirs', men);
     }
@@ -118,7 +122,7 @@ function tend(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: OutpostW
 /** Nobody sits out there for ever: one after the other goes home, and somebody has to walk there in his stead. The further it is from a place of ours, the more of them are on their way at any time. */
 function tire(s: Round, i: number, w: OutpostWar): void {
   const { net, plan, p, now, dt } = s, q = net.sites[i]!; if (w.men < 1 || isHomely(plan, net, i)) return; let far = Infinity; for (const n of plan.nodes) if (p.side(n.id) === 'ours') far = Math.min(far, hypot(n.x - q.x, n.z - q.z));
-  const every = PACE.tires.after / (1 + far / PACE.tires.far) / (s.l.reach[i] ? 1 : 5) / (q.post!.of ? sizeOfZone(landOf(q.post!.of)) : 1) / w.men, off = i * 977_000; if (Math.floor((now + off) / every) > Math.floor((now - dt + off) / every)) { w.men--; }
+  const every = PACE.tires.after / (1 + far / PACE.tires.far) / (s.l.reach[i] ? 1 : 5) / (q.post!.of ? sizeOfZone(landOf(q.post!.of)) : 1) / w.men, off = i * 977_000; if (Math.floor((now + off) / every) > Math.floor((now - dt + off) / every)) { w.men--; /* He rests at the portal, and goes out there again. */ if (s.o.reserve !== undefined) s.o.reserve++; }
 }
 
 export type OutpostDeed =

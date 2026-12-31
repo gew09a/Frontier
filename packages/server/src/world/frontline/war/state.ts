@@ -47,6 +47,8 @@ export interface Soldier {
   /** Marches with this player, by entity id (horn.ts). */ squad: number | null; /** Holds this picket. */ picket?: string; /** Sits at this outpost, in this place of it; or goes along the road with these (outposts/). */ outpost?: OutpostId; man?: number; band?: number; /** Somebody who is walked somewhere (jobs/): he fights as they do, and goes where his post goes. */ job?: string;
   /** So much better than the camp's own is what he wears: health and blows alike. */ strong: number;
   /** He is speaking (ward.ts), and fights nobody who does not hold him. */ speaks?: boolean;
+  /** Behind our own line (outposts/ours): his number for good; how high up he stands; what he does there; which way is out, and whether he has a bow. */ no?: number; up?: number | undefined; doing?: 'sit' | 'hammer' | null; cover?: { yaw: number; /** Metres to the works. */ in: number; bow?: true };
+  /** Off for a while: to where it was called from, or to mend something. */ errand?: { for: 'alarm' | 'mends'; until: number; back?: Soldier['post'] }; /** Whom he is pulling back, how far already, and when that one stands again. */ help?: { id: number; gone: number; at: number };
   foe: number | null; lookAt: number; strikeAt: number; side: number;
   /** 0 to 1, and until when he lies there. */ hurt: number; downUntil: number;
 }

@@ -1,5 +1,6 @@
 import { across, besides } from './net.ts';
-import { homely as homelyOf, isHushed } from './first.ts';
+import { ourLay, ourWant, type OurLay } from './ours/rules.ts';
+import { homely as homelyOf } from './first.ts';
 import { campsOf } from './mesh/mesh.ts';
 import { theirWant } from './mesh/want.ts';
 import { ranksOf, type Rank } from './ring.ts';
@@ -15,15 +16,16 @@ export interface Lay {
   /** Our men can get there to stay: no town of theirs lies in between. */ readonly reach: readonly boolean[];
   /** Behind their line, for whoever comes from the portal: 0 ours or open ground, 1 the first row of theirs, 2 and more behind it. */ readonly deep: readonly number[];
   /** Theirs: a camp, on ground that matters and near enough to the front (mesh/mesh.ts). */ readonly camp: readonly boolean[];
+  /** Our own line (ours/). */ readonly ours: OurLay;
   /** What theirs are for in the ring round us (ring.ts). */ readonly rank: readonly Rank[];
 }
-const last = new WeakMap<Net, { key: string; lay: Lay }[]>();
+const last = new WeakMap<Net, { key: string; lay: Omit<Lay, 'ours'> }[]>();
 /** All of it follows from who has what, and that seldom changes: the last few answers are kept. */
 export function layOf(net: Net, o: OutpostsWar, p: Pick<Places, 'side' | 'reach'>, home: number): Lay {
-  const side = net.sites.map((_, i) => sideOf(net, o, p, i)); let key = p.reach ? `${home}r` : `${home}`; for (let i = 0; i < side.length; i++) key += side[i] === 'ours' ? '1' : side[i] === 'theirs' ? '2' : '0';
-  let had = last.get(net); if (!had) last.set(net, had = []); const same = had.find((q) => q.key === key); if (same) return same.lay; const lay = work(net, side, p, home); had.unshift({ key, lay }); if (had.length > 3) had.pop(); return lay;
+  const side = net.sites.map((_, i) => sideOf(net, o, p, i)), whole = (lay: Omit<Lay, 'ours'>): Lay => ({ ...lay, ours: ourLay(net, o, side) }); let key = p.reach ? `${home}r` : `${home}`; for (let i = 0; i < side.length; i++) key += side[i] === 'ours' ? '1' : side[i] === 'theirs' ? '2' : '0';
+  let had = last.get(net); if (!had) last.set(net, had = []); const same = had.find((q) => q.key === key); if (same) return whole(same.lay); const lay = work(net, side, p, home); had.unshift({ key, lay }); if (had.length > 3) had.pop(); return whole(lay);
 }
-function work(net: Net, side: readonly (Side | null)[], p: Pick<Places, 'side' | 'reach'>, home: number): Lay {
+function work(net: Net, side: readonly (Side | null)[], p: Pick<Places, 'side' | 'reach'>, home: number): Omit<Lay, 'ours'> {
   const n = net.sites.length, next = (i: number): readonly number[] => net.near[i]!;
   const touch = besides(net), front = side.map((s, i) => s !== null && (next(i).some((j) => side[j] !== s) || touch[i]!.some((j) => side[j] !== s && side[j] !== null))), fed = new Array<boolean>(n).fill(false), list: number[] = [];
   // Round the portal it is ours whatever happens.
@@ -46,11 +48,7 @@ export function yields(net: Net, o: OutpostsWar, l: Lay, i: number): boolean {
 /** How far they mean to build there, and with how many. It goes by how long it has stood at the front, and by what happens there. `alarm`: 0 to 3, how seriously the whole land takes us; `much`: so many times as many of theirs (pace.ts). */
 export function wantOf(net: Net, o: OutpostsWar, l: Lay, i: number, alarm: number, now: number, much = 1): { stage: number; men: number } {
   const w = warAt(net, o, i), post = net.sites[i]!.post, side = l.side[i]; if (!w || !post || !side) return { stage: 0, men: 0 };
-  if (side === 'theirs') return theirWant(net, o, l, i, alarm, now, much);
-  if (!l.front[i]) return post.worth < POST.watchWorth || !post.road ? { stage: 0, men: 0 } : w.built >= 3.9 ? { stage: 4, men: POST.fort } : { stage: 1, men: POST.watch };
-  const hot = w.heat >= HEAT.hot, calm = w.heat < HEAT.calm && !hot, after = hot ? POST.after.hot : POST.after.calm, long = (now - (w.front ?? now)) * (hot && alarm >= 2 ? 1.6 : 1);
-  if (calm && w.built < 1.5 && isHushed(net, i)) return { stage: 0, men: 0 };
-  let stage = 1; while (stage < 4 && long >= after[stage + 1]!) stage++; stage = Math.max(stage, Math.floor(w.built + 0.01)); return { stage, men: POST.men.ours[stage]! };
+  return side === 'ours' ? ourWant(l, i, post.id, w, post.worth, post.road, now) : theirWant(net, o, l, i, alarm, now, much);
 }
 /** How much it matters that somebody, or a wagon, is sent there: what has happened there, how many of the others look at it, how few they are; then the lie of the land, what stands there already, and what lies right behind it. */
 export function weightOf(net: Net, o: OutpostsWar, l: Lay, i: number, want: number): number {

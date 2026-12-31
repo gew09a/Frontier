@@ -1,5 +1,8 @@
 import { mulberry32 } from '@frontier/shared';
 import { blade, block, cloth, clothCol, dome, isBladeEdge, join, loft, rock, tube, xf, type Paint, type V3 } from '../../materials/geo/index.ts';
+import { BOW_RIG } from '../../characters/bodies/bandits.ts';
+import { longbow } from '../../characters/bodies/ranger.ts';
+import { bowAnims } from '../../characters/clips/bow.ts';
 import { chain, toGrip, type Body, type CharacterDefinition } from '../../characters/body.ts';
 import { folk } from '../../characters/bodies/npcs.ts';
 import { patch } from '../../characters/bodies/costume.ts';
@@ -81,4 +84,6 @@ const bill: Kind = (k) => ({ ...base, rig: BILL, height: 2.04, muzzle: { bone: '
   grip(b, 'handR', join(blade([{ y: 0.86, l: 0.2, r: -0.06, t: 0.008, b: 0.04 }, { y: 0.94, l: 0.24, r: 0.03, t: 0.022, b: 0.06 }, { y: 1.14, l: 0.22, r: 0.04, t: 0.022, b: 0.06 }, { y: 1.22, l: 0.1, r: 0.03, t: 0.014, b: 0.04 }]), loft([{ y: 1.18, rx: 0.03, rz: 0.024 }, { y: 1.28, rx: 0.036, rz: 0.018 }, { y: 1.56, r: 0.003 }], { n: 4 }), xf(blade([{ y: 0, l: 0.03, r: 0.03, t: 0.014 }, { y: 0.17, l: 0.004, r: 0.004, t: 0.003 }]), { p: [0.03, 1.02, 0], r: [0, 0, -1.9] })), { c: (f) => (f.x < -0.16 ? C.steelLight : C.steel), v: 0.07, top: 0.18 }); grip(b, 'handR', join(...[0.7, 0.78].map((y) => loft([{ y: y - 0.025, r: 0.034 }, { y: y + 0.025, r: 0.034 }], { n: 6 }))), flat(C.white));
 } });
 const AT_GATE = withPosture(BILL, greatswordAnims(BILL), { spRx: 0, hdRx: 0.02 }, { spRx: 0.1, hdRx: -0.08, hipY: -0.05 });
-export const SOLDIERS = { spear, sword, bill } as const satisfies Readonly<Record<string, Kind>>;
+/** Whoever stands up on a platform. */
+const AT_BOW = bowAnims(BOW_RIG), bow: Kind = (k) => ({ ...base, rig: BOW_RIG, muzzle: { bone: 'handL', at: [0, -0.1, 0] }, anim: AT_BOW, build(b) { dressed(b, k); longbow(b); } });
+export const SOLDIERS = { spear, sword, bill, bow } as const satisfies Readonly<Record<string, Kind>>;

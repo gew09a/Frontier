@@ -1,3 +1,4 @@
+import { atOurLine } from '../outposts/ours/men.ts';
 import { CELL_M, ENEMIES, hashString, kindOfBody, mulberry32, regionAt, wildGround, type Doing, type EnemyId } from '@frontier/shared';
 import { hideOf } from '@frontier/shared/crafts';
 import { FRONT_PLAN, THE_GROUND, TILE_M, WILD_KINDS, whose, wildTile, type WildGroup, type WildKind } from '@frontier/shared/frontline';
@@ -72,12 +73,14 @@ const watchedCell = (zone: Zone, cx: number, cz: number): boolean => {
   for (const p of zone.players.values()) { const dx = Math.max(cx * CELL_M - p.move.x, 0, p.move.x - (cx + 1) * CELL_M), dz = Math.max(cz * CELL_M - p.move.z, 0, p.move.z - (cz + 1) * CELL_M); if (Math.hypot(dx, dz) < SEES_M) return true; }
   return false;
 };
+/** No herd grazes, and nothing hunts, so near to the barricade of an army. */
+const HERDS_OFF_M = 85;
 export function settleLife(zone: Zone): void {
   if (!zone.life) return;
   const cells = new Map<string, Look>();
   shown.set(zone, { lookAt: 0, cells });
   addLife(zone, { id: 'front-wild', cell(cx, cz) {
-    const key = `${cx},${cz}`, look = cells.get(key) ?? lookOf(zone, cx, cz), all = groupsIn(cx, cz, look);
+    const key = `${cx},${cz}`, look = cells.get(key) ?? lookOf(zone, cx, cz), f = warIn(zone), all = groupsIn(cx, cz, look).filter((g) => !f || !atOurLine(f, g.x, g.z, HERDS_OFF_M));
     if (zone.players.size > 0) cells.set(key, look);
     const sitting = look.dark ? atTheEdge().filter((s) => Math.floor(s.x / CELL_M) === cx && Math.floor(s.z / CELL_M) === cz) : [];
     return all.length + sitting.length > 0 ? { spawns: [...all.flatMap(spawnsOf), ...sitting] } : null;

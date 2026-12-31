@@ -6,6 +6,7 @@ import { siteNo } from '../net.ts';
 import { answerAt } from '../pace.ts';
 import { warAt, type Band } from '../state.ts';
 import type { OutpostsAround } from '../step.ts';
+import { OURS } from '../ours/tuning.ts';
 import { MESH, PACE, PRESS } from '../tuning.ts';
 import type { OutpostId } from '../types.ts';
 import { backingOf } from './mesh.ts';
@@ -19,8 +20,8 @@ import { chainTo, spread } from './spread.ts';
 export function pushTheirs(s: Round, a: OutpostsAround): void { small(s, a); towns(s, a); if (s.now >= s.o.pressAt) retake(s, a); }
 const go = (s: Round, why: NonNullable<Band['why']>, chain: readonly number[], men: number): void => { setOut(s, 'theirs', 'take', chain[0]!, nextOf(chain), chain.at(-1)!, men).why = why; };
 /** Of ours, or held by us, where they may come at all just now. */
-function open(s: Round, a: OutpostsAround, i: number): { near: number } | null {
-  const { net, o, l, plan } = s, w = warAt(net, o, i); if (!w || l.side[i] !== 'ours' || !l.front[i] || w.fight || isHomely(plan, net, i) || s.now - w.at < PRESS.grace) return null; const near = a.near?.[net.sites[i]!.id as OutpostId] ?? 0; return !near && s.low ? null : { near };
+function open(s: Round, a: OutpostsAround, i: number): { near: number; homely: boolean } | null {
+  const { net, o, l, plan } = s, w = warAt(net, o, i); if (!w || l.side[i] !== 'ours' || !l.front[i] || w.fight || s.now - w.at < PRESS.grace) return null; const near = a.near?.[net.sites[i]!.id as OutpostId] ?? 0; return !near && s.low ? null : { near, homely: isHomely(plan, net, i) };
 }
 function pick<T extends { readonly v: number }>(a: OutpostsAround, all: readonly T[]): T { const sum = all.reduce((m, q) => m + Math.max(0.5, q.v), 0); let at = roll(a.dice) * sum; for (const q of all) { at -= Math.max(0.5, q.v); if (at <= 0) return q; } return all[0]!; }
 
@@ -38,7 +39,8 @@ function retake(s: Round, a: OutpostsAround): void {
   const aims: { i: number; men: number; v: number }[] = []; net.sites.forEach((q, i) => {
     const here = open(s, a, i); if (!here || !net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j])) return; const w = warAt(net, o, i)!, { near } = here, of = q.post!.of, walls = of !== null && s.p.side(of) === 'theirs', come = answerAt(net, ans, i).come * (walls ? PACE.walls.come : 1);
     const men = Math.min(PRESS.mostMen, Math.round(near ? ((PRESS.men[near] ?? near * PRESS.each) + (alarm > 1 ? 2 : 0)) * Math.sqrt(come) : PRESS.alone[alarm] * come));
-    aims.push({ i, men, v: 4 + q.post!.worth * 0.6 + w.heat * 2 - w.men * 1.2 - w.built * 1.5 + near * 1.5 + (walls ? PACE.walls.pull : 0) + (gates.has(i) ? MESH.retake.gate : 0) + (now - w.at < MESH.retake.within ? MESH.retake.fresh : 0) });
+    // Round the portal a handful may try our barricade; it never falls.
+    aims.push({ i, men: here.homely ? Math.min(OURS.tries, men) : men, v: (here.homely ? 0 : 4) + q.post!.worth * 0.6 + w.heat * 2 - w.men * 1.2 - w.built * 1.5 + near * 1.5 + (walls ? PACE.walls.pull : 0) + (gates.has(i) ? MESH.retake.gate : 0) + (now - w.at < MESH.retake.within ? MESH.retake.fresh : 0) });
   });
   if (!aims.length) return; const aim = pick(a, aims), g = giverFor(s, aim.i, Math.max(3, Math.ceil(aim.men * 0.6)), true); if (g) go(s, 'retake', g.chain, Math.min(aim.men, g.can));
 }
