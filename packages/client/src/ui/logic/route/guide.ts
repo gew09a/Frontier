@@ -21,6 +21,11 @@ const AGAIN_MS = 1500, LEAD_MS = 90, FORGET_MS = 20_000;
 /** So long after somebody has asked for it a way is still wanted: longer than the longest frame of a slow machine. */
 const WANTED_MS = 4000;
 
+/** So near to a bend one has got to it. */
+const BEND_M = 2.5;
+/** Of `Ground.sheer`: a wall to one of the squares beside it. */
+const WALLS = 15;
+
 export interface Guide {
   /** From here to there, for somebody of this level. `key`: whose way it is. The answer is used again for the next question of the same key. `later`: nobody looks at it, somebody only wants to know how far it is. */
   lead(key: string, me: Point, level: number, to: Point, now: number, later?: boolean): Lead;
@@ -43,11 +48,13 @@ export function createGuide(ground: Ground): Guide {
   }
   const tightAt = (p: Point): number => {
     const i = Math.floor((p.x - ground.x) / ground.cell), k = Math.floor((p.z - ground.z) / ground.cell); if (ground.narrow[k * ground.w + i]) return 1;
-    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const x = i + a, z = k + b; if (x >= 0 && z >= 0 && x < ground.w && z < ground.h && ground.price[z * ground.w + x]! >= TIGHT) return 1; } return 0;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const x = i + a, z = k + b; if (x >= 0 && z >= 0 && x < ground.w && z < ground.h && (ground.price[z * ground.w + x]! >= TIGHT || (ground.brinks && ((ground.sheer?.[z * ground.w + x] ?? 0) & WALLS) !== 0))) return 1; } return 0;
   };
   function point(w: Way, me: Point): void {
-    const l = w.line!, o = w.lead; let to = w.at;
-    for (let j = w.at + 1; j < l.length; j++) {
+    const l = w.line!, o = w.lead, here = l[w.at]!, then = l[w.at + 1]; let to = w.at;
+    // Beside a scarp one goes to the bend first, and only then round it.
+    const bend = ground.brinks === true && then !== undefined && w.tight[w.at] === 1 && (me.x - here.x) * (then.x - here.x) + (me.z - here.z) * (then.z - here.z) < 0 && Math.hypot(me.x - here.x, me.z - here.z) > BEND_M;
+    if (!bend) for (let j = w.at + 1; j < l.length; j++) {
       const q = l[j]!, dx = q.x - me.x, dz = q.z - me.z, d = Math.hypot(dx, dz), gone = w.left[w.at]! - w.left[j]!; if (gone > AHEAD_M) break;
       let clear = true; if (d > LEAST_M || w.tight[j] || w.tight[j - 1]) for (let k = w.at + 1; k < j && clear; k++) { const p = l[k]!; clear = Math.abs((p.x - me.x) * dz - (p.z - me.z) * dx) <= (w.tight[k] ? TIGHT_M : BESIDE_M) * d; } if (clear && (j === w.at + 1 || ground.open(me.x, me.z, q.x, q.z))) to = j; else if (gone > LEAST_M) break;
     }

@@ -1,5 +1,5 @@
 import { contRoadDistance } from '@frontier/shared';
-import { FRONT_PLAN, HAUNTS, frontNow, hasNet, outpostNet, outpostOf, paceWall, planOfWall, roomOf, type NodeId, type OutpostId, type PostNow, type PostSize, type WireNode, type WirePicket } from '@frontier/shared/frontline';
+import { FRONT_PLAN, HAUNTS, frontNow, hasNet, homeOf, outpostNet, outpostOf, paceWall, planOfWall, roomOf, type NodeId, type OutpostId, type PostNow, type PostSize, type WireNode, type WirePicket } from '@frontier/shared/frontline';
 import { BARRED, type Ground, type Point } from '../logic/route/search.ts';
 
 /**
@@ -20,7 +20,7 @@ export const WILDER = 4;
 /** So many metres to each side of the middle of the road our barricade has its gate, for squares as large as these. */
 const GATE_M = 9;
 /** So near to a post of their ring one goes past it and has to look out; so far ahead one hears of it. */
-const PAST_M = 110, AHEAD_M = 900;
+const PAST_M = 110, AHEAD_M = 900, /** Whoever is on his way home needs no such word. */ OUTWARD_M = 30;
 
 /** What of theirs lies on a way: it leads through a post, or between two of their ring. */
 export type Past = 'watch' | 'post' | 'camp' | 'between';
@@ -37,8 +37,9 @@ export function createAvoid(g: Ground): Avoid {
     ...(FRONT_PLAN.pickets ?? []).map((q) => ({ x: q.x, z: q.z, r: q.r + PICKET_M, more: GARRISON, theirs: (f: Front) => { const by = f.pickets?.get(q.id)?.by; return by === 'them' || by === 'line'; } })),
     ...HAUNTS.map((h) => ({ x: h.x, z: h.z, r: h.r + HAUNT_M, more: CAMP, theirs: () => true })),
   ];
+  const home = homeOf(FRONT_PLAN), out = (p: Point): number => Math.hypot(p.x - home.x, p.z - home.z);
   const squareAt = (x: number, z: number): number => { const i = Math.floor((x - g.x) / g.cell), k = Math.floor((z - g.z) / g.cell); return i < 0 || k < 0 || i >= g.w || k >= g.h ? -1 : k * g.w + i; };
-  let more: number[] = [0];
+  let more: number[] = [0]; g.brinks = true;
   /** Where two of them reach, the worse one counts. */
   const ring = (o: Point, r: number, id: number, roads = true): void => {
     const i0 = Math.max(0, Math.floor((o.x - r - g.x) / g.cell)), i1 = Math.min(g.w - 1, Math.floor((o.x + r - g.x) / g.cell)), k0 = Math.max(0, Math.floor((o.z - r - g.z) / g.cell)), k1 = Math.min(g.h - 1, Math.floor((o.z + r - g.z) / g.cell));
@@ -65,7 +66,7 @@ export function createAvoid(g: Ground): Avoid {
       let gone = 0, found: Past | null = null; const end = line.at(-1); if (!end || !posts.length) return null;
       for (let i = Math.max(1, from); i < line.length && gone < AHEAD_M; i++) {
         const p = line[i]!; gone += Math.hypot(p.x - line[i - 1]!.x, p.z - line[i - 1]!.z);
-        for (const q of posts) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < SEEN_M[q.size] - g.cell) return q.size; if (q.front && d < PAST_M && Math.hypot(end.x - p.x, end.z - p.z) > PAST_M) found = 'between'; }
+        for (const q of posts) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < SEEN_M[q.size] - g.cell) return q.size; if (q.front && d < PAST_M && Math.hypot(end.x - p.x, end.z - p.z) > PAST_M && out(end) > out(p) + OUTWARD_M) found = 'between'; }
       }
       return found;
     },
