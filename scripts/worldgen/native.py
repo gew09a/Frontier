@@ -145,3 +145,12 @@ def basins(recv, order, area, least):
     lab = np.zeros(recv.shape, np.int32)
     call('basins', lab, L(lab.size), recv, order, L(len(order)), f32(area), F(least), ret=_I)
     return lab
+
+
+def trail(h, extra, cell, a, b, grade):
+    """The way feet find from a to b, both (col, row), as an array of (col, row); None: there is none."""
+    nz, nx = h.shape
+    out = np.empty(h.size * 2, np.int32)
+    k = call('trail', f32(h), f32(extra), I(nx), I(nz), F(cell), I(int(a[1]) * nx + int(a[0])), I(int(b[1]) * nx + int(b[0])), F(grade), out, ret=_I)
+    way = out[:k][::-1]
+    return np.stack([way % nx, way // nx], 1) if k else None

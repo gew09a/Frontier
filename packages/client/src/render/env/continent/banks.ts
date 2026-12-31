@@ -107,7 +107,7 @@ export function footCell(land: Ground & Pick<Land, 'sampleGrid' | 'water'>, cx: 
 // ── Beside roads ──
 /** Metres of one piece of wall, and how far beside the road the hill has to begin to fall for it to be the road's own. */
 const PIECE = 2.6, SHELF = 5;
-interface Way { half: number; n: number; x: Float32Array; z: Float32Array; dx: Float32Array; dz: Float32Array; /** What the hill does beside piece k: how steeply it falls, where it begins to, how far down it goes. */ brink: Map<number, readonly [falls: number, e: number, deep: number]> }
+interface Way { half: number; /** RoadLine.path. */ path: boolean; n: number; x: Float32Array; z: Float32Array; dx: Float32Array; dz: Float32Array; /** What the hill does beside piece k: how steeply it falls, where it begins to, how far down it goes. */ brink: Map<number, readonly [falls: number, e: number, deep: number]> }
 const laid = new WeakMap<readonly RoadLine[], { ways: Way[]; cells: Map<number, number[]> }>();
 /** Every road cut into pieces as long as one of wall, and which of them lie in which cell. */
 function piecesBy(roads: readonly RoadLine[]): { ways: Way[]; cells: Map<number, number[]> } {
@@ -116,7 +116,7 @@ function piecesBy(roads: readonly RoadLine[]): { ways: Way[]; cells: Map<number,
     const x: number[] = [], z: number[] = [], dx: number[] = [], dz: number[] = []; let at = PIECE / 2;
     for (let i = 0; i + 1 < r.points.length; i++) { const a = r.points[i]!, b = r.points[i + 1]!, l = Math.hypot(b.x - a.x, b.z - a.z); for (; at < l; at += PIECE) { x.push(a.x + ((b.x - a.x) * at) / l); z.push(a.z + ((b.z - a.z) * at) / l); dx.push((b.x - a.x) / l); dz.push((b.z - a.z) / l); } at -= l; }
     x.forEach((u, i) => { const seen = new Set<number>(); for (const o of [-9, 9]) for (const p of [-9, 9]) { const key = keyOf(Math.floor((u + o) / CELL_M), Math.floor((z[i]! + p) / CELL_M)); if (seen.has(key)) continue; seen.add(key); const l = cells.get(key); if (l) l.push(q * 65536 + i); else cells.set(key, [q * 65536 + i]); } });
-    return { half: r.half, n: x.length, x: Float32Array.from(x), z: Float32Array.from(z), dx: Float32Array.from(dx), dz: Float32Array.from(dz), brink: new Map() };
+    return { half: r.half, path: r.path === true, n: x.length, x: Float32Array.from(x), z: Float32Array.from(z), dx: Float32Array.from(dx), dz: Float32Array.from(dz), brink: new Map() };
   });
   laid.set(roads, (k = { ways, cells }));
   return k;
@@ -131,6 +131,8 @@ function brinkOf(land: Ground, w: Way, k: number, s: number): readonly [number, 
 }
 /** Does a wall stand here? Asked of seven pieces in a row: it runs through where the hill leans back for a pace or two, and nowhere is there a piece by itself. */
 function walled(land: Ground, w: Way, k: number, s: number): boolean {
+  // Under a path they have shored up what had begun to slide, and nothing else.
+  if (w.path && Math.sin(k * 0.19 + w.n) + Math.sin(k * 0.071 + s) < 0.35) return false;
   if (k < 0 || k >= w.n) return false;
   let steep = 0; for (let i = k - 3; i <= k + 3; i++) if (i >= 0 && i < w.n && brinkOf(land, w, i, s)[0] > 0.58) steep++;
   return steep >= 4;

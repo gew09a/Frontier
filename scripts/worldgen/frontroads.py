@@ -10,6 +10,7 @@ import drawn as Dr
 import frontplan as P
 import saltmouth as S
 import saltshape
+import trails
 import water as H
 from frontbase import CELL, SEED, X0, Z0, at, box, far_from, lobed, lying, part, w, xs, zs
 from frontplan import ALL_WILDS, HOME, LAND_OF, LANDS, LINKS, NODES, PLACE
@@ -215,7 +216,7 @@ def line_of(x, z, y0, y1, rivers, h, no, paved):
     s = H.along(x, z)
     was = at(h, x, z).astype(float)
     lv, half, flag = H.ease(was, 5), np.full(len(x), 2.9 if paved else 2.4), np.zeros(len(x), np.uint8)
-    half = half * (1 + 0.16 * fbm(s, np.full(len(s), no * 9.1), SEED + 60, 60, 2))
+    half = half * (1 + 0.2 * fbm(s, np.full(len(s), no * 9.1), SEED + 60, 60, 2) + 0.14 * fbm(s, np.full(len(s), no * 4.7), SEED + 61, 19, 2))
     fixed = np.zeros(len(x), bool)
     lv[0], lv[-1], fixed[0], fixed[-1] = y0, y1, True, True
     for c in sorted(Dr.Road.crossings(dict(x=x, z=z), rivers), key=lambda c: c['half']):
@@ -252,23 +253,31 @@ def line_of(x, z, y0, y1, rivers, h, no, paved):
     return dict(x=x, z=z, level=level, half=half, flag=flag, paved=paved, dug=True)
 
 
-def paths(h, rivers, lines):
-    """What feet have worn (PATHS in saltshape.py), as roads of a man's width: they lie where they are drawn, look for no way and carry no wagon. Where one runs in a road it is that road."""
-    for p in saltshape.PATHS:
-        x, z, s = along(p['line'], 6)
-        lx, lz = (np.concatenate([l[k] for l in lines if not l.get('path')]) for k in ('x', 'z'))
-        free = np.array([np.hypot(lx - a, lz - b).min() for a, b in zip(x, z)]) > 5
-        was = at(h, x, z).astype(float)
-        lv = H.ease(was, 3) if p.get('level') or p.get('over') else was[0] + (was[-1] - was[0]) * s / s[-1]
+def paths(h, rivers, lines, shut):
+    """What feet have worn (trails.py), as roads of a man's width that carry no wagon. Where one runs in a road it is that road."""
+    for no, p in enumerate(saltshape.PATHS):
+        x, z, lv = trails.found(h, p, shut, no)
+        lx, lz, ly = (np.concatenate([l[k] for l in lines if not l.get('path')]) for k in ('x', 'z', 'level'))
+        d = np.array([np.hypot(lx - a, lz - b).min() for a, b in zip(x, z)])
+        free = d > 5
         flag = np.zeros(len(x), np.uint8)
         for c in Dr.Road.crossings(dict(x=x, z=z), rivers):
             # Stones to step on, or a shallow place: nobody has built a bridge here.
             k = np.hypot(x - c['x'], z - c['z']) < c['half'] + 5
             lv[k], flag[k] = c['level'] - 0.3, 1
+        half = trails.wide(x, z, lv, no)
         for run in np.split(np.arange(len(x)), np.flatnonzero(np.diff(free.astype(int))) + 1):
             if free[run[0]] and len(run) > 3:
                 r = slice(max(run[0] - 1, 0), run[-1] + 2)
-                lines.append(dict(x=x[r], z=z[r], level=lv[r], half=np.full(len(x[r]), 1.05), flag=flag[r], paved=False, dug=True, path=True))
+                y = lv[r].copy()
+                for e in (0, -1):
+                    # It leaves a road as high as that one is.
+                    q = r.start if e == 0 else min(r.stop, len(x)) - 1
+                    if d[q] < 8:
+                        y[e] = ly[int(np.argmin(np.hypot(lx - x[q], lz - z[q])))]
+                lines.append(dict(x=x[r], z=z[r], level=y, half=half[r], flag=flag[r], paved=False, dug=True, path=True, kind='path'))
+        s = H.along(x, z)
+        print(f"  path {p['name']}: {s[-1]:.0f} m, {lv[0]:.0f} to {lv[-1]:.0f}, steepest {np.abs(np.diff(lv) / np.diff(s)).max():.2f}")
 
 
 def pickets(h, roads_, ways, d_road, dry, outside, marks, free):
@@ -391,13 +400,20 @@ def roads(m, say):
             extra[win] += 30 * smooth(32, 22, np.hypot(xs[win] - x, zs[win] - z))
     lines, ways = lay(h, extra, rivers)
     outs = exits(h, extra, rivers, lines, m['border'], inland) if hasattr(S, 'EXITS') else []
-    paths(h, rivers, lines)
+    shut = np.where((inland < 7) | lake, 1e7, 0).astype(np.float32)
+    for r in rivers:
+        win, d, _s, (hf,) = Dr.lie(w, r['x'], r['z'], [r['half']], 40)
+        shut[win] += np.where(d < hf + 2, 7, 0).astype(np.float32)
+    paths(h, rivers, lines, shut)
     say('roads')
     rocky = smooth(0.85, 1.2, np.hypot(*np.gradient(blur(h, 4, CELL), CELL)))
     for no, r in enumerate(lines):
+        if r.get('path'):
+            trails.cut(h, r)
+            continue
         win, d, _s, (lv, hf) = Dr.lie(w, r['x'], r['z'], [r['level'], r['half']], 60)
         diff = np.abs(h[win] - lv).clip(0, 14)
-        k = 1 - (smooth(hf + 1.4, hf + 3.5 + 0.8 * diff, d) if r.get('path') else smooth(hf + 2, hf + 13 + 1.2 * diff, d))
+        k = 1 - smooth(hf + 2, hf + 13 + 1.2 * diff, d)
         # Where it goes through a narrow the rock beside it stays as it stands.
         k *= 1 - rocky[win] * smooth(hf + 2.5, hf + 5.5, d)
         over = np.zeros(d.shape, bool)
