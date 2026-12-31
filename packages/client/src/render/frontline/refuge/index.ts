@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { hashString, resolveCollisions, depthAt, mulberry32 } from '@frontier/shared';
+import { contRoadDistance, hashString, resolveCollisions, depthAt, mulberry32 } from '@frontier/shared';
 import { COMING, beforeLight, inTheLight, FRONT_HOME, FRONT_PLAN, EVERY_MS, GONE_MS, STEP_OUT, walked, comingNow, comesAt, comingGroup, comingKind, folkAt, isLaid, layout, lengthOf, portalFeet, ringAt, waysOver, type Coming, type ComingGroup, type Comer, type Foot, type FrontExtra, type Load, type NodeLayout, type Ways } from '@frontier/shared/frontline';
 import type { GameContext, GameModule } from '../../../contracts.ts';
 import { frontGround } from '../../../game/frontGround.ts';
@@ -81,7 +81,7 @@ let n = 0; wanted = [...l.extras].sort((a, b) => a.rank - b.rank).filter((q) => 
   /** Where each party goes: behind something, and no two of them the same way. One way for each picture at most, because finding one takes a millisecond or two; false: there is more to find. */
   const scatter = (c: Crossing): boolean => {
     const p = c.ways.length; if (p >= c.g.leaves.length) return true; const w = usable(), q = c.comers.find((o) => o.party === p), a = at(q?.stop[0] ?? 0, q?.stop[1] ?? 7);
-    if (c.g.kind === 'squad') { const gates = ringAt(home).gates, g = gates[c.g.n % Math.max(1, gates.length)], out = g ? { x: g.x + Math.sin(g.yaw) * 34, z: g.z + Math.cos(g.yaw) * 34 } : at(20, 80), to = g ? w.find(a, g) : null, on = g ? w.find(g, out) : w.find(a, out); c.ways.push(to && on ? [...to, ...on.slice(1)] : to ?? on); return true; }
+    if (c.g.kind === 'squad') { /* Out by the roads, not back to where they have come from. */ const gates = ringAt(home).gates.filter((q) => contRoadDistance(q.x, q.z) < 2), g = gates[c.g.n % Math.max(1, gates.length)], out = g ? { x: g.x + Math.sin(g.yaw) * 34, z: g.z + Math.cos(g.yaw) * 34 } : at(20, 80), to = g ? w.find(a, g) : null, on = g ? w.find(g, out) : w.find(a, out); c.ways.push(to && on ? [...to, ...on.slice(1)] : to ?? on); return true; }
     c.hides ??= (plan?.structures ?? []).flatMap((o) => { const m = HIDES[o.kind], dx = o.x - P.x, dz = o.z - P.z, d = Math.hypot(dx, dz); return m === undefined || beforeLight(P, o.x, o.z) < 6 || d < 17 || d > 78 ? [] : [{ x: o.x + (dx / d) * m, z: o.z + (dz / d) * m, a: Math.atan2(dx, dz) }]; });
     const h = c.hides[Math.floor(c.dice() * c.hides.length)]; if (!h || c.tries > 14) { c.ways.push(null); c.tries = 0; return false; } c.tries++; if (c.tries < 10 && c.taken.some((t) => Math.abs(Math.atan2(Math.sin(t - h.a), Math.cos(t - h.a))) < 0.4)) return false;
     const way = w.find(a, h); if (way && lengthOf(way) >= 14) { c.taken.push(h.a); c.ways.push(way); c.tries = 0; } return false;

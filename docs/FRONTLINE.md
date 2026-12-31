@@ -238,6 +238,8 @@ A whole people is fleeing from the end of its world, and this is where it comes 
 | The bodies, and who does what at which second | `client/src/render/frontline/refuge/index.ts`, `figure.ts`; `game/refuge.ts` fetches it two seconds after somebody has come, so nobody waits for it at the door. One body at a time, the most important first (`rank`): the camp is full within a minute. A machine without a graphics card gets half of them, and nobody comes when nobody is near |
 | The light and the sound of it | `portalStir` in `portal.ts`; `audio/frontline/torn.ts`, `hands.ts`, and `FLED` in `places.ts` |
 
+No road goes to the portal, so the wall has a gate of its own where the way to the banner crosses it (`ringOf` in `layouts/desk.ts`); it is the last in the list of gates, and nobody of theirs is expected there.
+
 Rules, held by `server/test/frontRefuge.test.ts`: the way from the portal to the banner stays open, nobody with a name has anything or anybody before him, no more than about sixty figures from wherever one looks, nothing stands in anything else. Whoever wants another thing in the camp adds a kind (`kinds.ts`, then `scripts/sense/base.ts`, `cover.ts`, `reach.ts`) and a `place(...)` with who is busy at it.
 
 To look at it without waiting: `?coming=wounded` behind the address of a developer's copy lets such a group step out some ten seconds after the camp is there; `family`, `old`, `cart`, `beast`, `craft`, `wounded`, `squad`, `many`.
