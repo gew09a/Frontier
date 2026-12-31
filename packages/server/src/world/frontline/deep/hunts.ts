@@ -6,7 +6,7 @@ import type { CellSpawn } from '../../../sim/regions.ts';
 import { addEntity, createSlot, removeEntity } from '../../../sim/zone.ts';
 import { COMING } from '../line/coming.ts';
 import { luckOf, nearestTo, note, type FrontWar } from '../war/state.ts';
-import { behind, canSend, giveBack, placeAt, placesNear, takeMen, wayTo } from './front.ts';
+import { behind, menOf, giveBack, placeAt, placesNear, takeMen, wayTo } from './front.ts';
 import { deepIn, type Alarm, type Deep } from './state.ts';
 
 /**
@@ -28,7 +28,7 @@ export function send(f: FrontWar, d: Deep, a: Alarm): Hunt[] {
   const { zone } = f, want = answerFor(a.people), near = placesNear(f, a.at.x, a.at.z).slice(0, 7);
   if (new Set(d.hunts.filter((h) => h.phase !== 'home').map((h) => h.alarm)).size >= DEEP.answer.atOnce) return [];
   // How far that is on foot is a guess for now: their ways are looked for while they fall in, one at a time.
-  const list = near.flatMap((id) => { const spare = canSend(f, id), p = placeAt(f, id); return spare < 3 ? [] : [{ id, spare, far: Math.hypot(p.x - a.at.x, p.z - a.at.z) * ROUND }]; });
+  const list = near.flatMap((id) => { const spare = menOf(f, id).spare, p = placeAt(f, id); return spare < 3 ? [] : [{ id, spare, far: Math.hypot(p.x - a.at.x, p.z - a.at.z) * ROUND }]; });
   const out = sendersFor(want, list).map((s, i): Hunt => { takeMen(f, s.id, s.men); return { n: ++d.count, kind: want.kind, of: s.id, alarm: a.n, at: a.at, men: s.men, set: s.men, way: [placeAt(f, s.id), a.at], found: false, long: s.far, m: 0, movedAt: zone.now, phase: 'muster', until: zone.now + setsOutIn(s.far), flesh: null, fallen: new Set(), aside: i, noseAt: 0, since: zone.now }; });
   d.hunts.push(...out); return out;
 }

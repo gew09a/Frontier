@@ -6,7 +6,7 @@ import { fight, type Foe } from './frontPower.ts';
 import type { Skill } from './rotations.ts';
 
 /**
- * How far skill carries against power (shared frontline/deep): somebody in crude gear against one soldier, and against two, from the first pickets to the
+ * How far skill carries against power (shared frontline/deep): somebody in crude gear against one soldier, and against two, from the first scouts to the
  * far end of the land. Today's rule and the prototype's, side by side.
  *   WORLD=frontline npx tsx tests/bots/frontDeep.ts [seeds 12] [powers of theirs 115,130,145,165]
  *   MINE=100 what he wears; RANK=1 with the first four abilities, 10 with all there are

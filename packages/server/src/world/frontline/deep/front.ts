@@ -3,8 +3,9 @@ import { act } from '../war/run.ts';
 import type { FrontWar } from '../war/state.ts';
 
 /**
- * All that "behind the lines" has to know of the front, and the only file that asks for it. Today that is the fourteen places, the pickets on the roads and the
- * line between them; the net of small posts goes in here, and nothing else of the prototype has to change.
+ * All that "behind the lines" has to know of the front, and the only file that asks for it. Today the places answer, and the line between them. The net of small
+ * posts answers the same questions (shared frontline/outposts/ask.ts): `cutOffAt` for `behind`, `nextSite` for `postsNear`, `menOf` for `menOf`. When the war
+ * carries it these few bodies change, and nothing else of the prototype. The old pickets are not asked: they go away.
  */
 /** Where somebody who runs for help is safe, and whose men come out then. */
 export interface Post extends Pt { readonly id: string; readonly name: string; readonly place: NodeId }
@@ -21,12 +22,13 @@ export function postsNear(f: FrontWar, x: number, z: number, most: number, least
     if (!theirs(f, id)) continue; const n = nodeOf(f.plan, id), camps = n.camps.filter((_, i) => (f.war.nodes[id].camps[i]?.men ?? 0) >= 2), c = [...camps].sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
     add({ id, name: n.name, x: c?.x ?? n.x, z: c?.z ?? n.z, place: id });
   }
-  for (const p of f.plan.pickets) { const w = f.war.pickets[p.id]!; if (w.by === 'them' && w.men >= 3 && theirs(f, p.near)) add({ id: p.id, name: `the checkpoint near ${nodeOf(f.plan, p.near).name}`, x: p.x, z: p.z, place: p.near }); }
   return out.sort((a, b) => a.d - b.d).map((q) => q.p);
 }
-/** How many a place could send out just now, and still be held; nobody leaves a place that is attacked. */
+/** How many live at a place, and how many of them it could send out just now and still be held; nobody leaves a place that is attacked. The one source of men there is: `takeMen` and `giveBack` go with it. */
 const KEEPS = 0.45;
-export const canSend = (f: FrontWar, id: NodeId): number => (!theirs(f, id) || isBesieged(f.war.nodes[id], f.war.now) ? 0 : Math.max(0, Math.floor(menAt(f.war, id) - wholeAt(f.plan, id) * KEEPS)));
+export function menOf(f: FrontWar, id: NodeId): { all: number; spare: number } {
+  const all = theirs(f, id) ? menAt(f.war, id) : 0; return { all, spare: all === 0 || isBesieged(f.war.nodes[id], f.war.now) ? 0 : Math.max(0, Math.floor(all - wholeAt(f.plan, id) * KEEPS)) };
+}
 /** Their places, the nearest first. */
 export const placesNear = (f: FrontWar, x: number, z: number): NodeId[] => idsOf(f.plan).filter((id) => theirs(f, id)).sort((a, b) => { const p = nodeOf(f.plan, a), q = nodeOf(f.plan, b); return Math.hypot(p.x - x, p.z - z) - Math.hypot(q.x - x, q.z - z); });
 export const placeAt = (f: FrontWar, id: NodeId): Pt & { name: string } => { const n = nodeOf(f.plan, id); return { x: n.banner.x, z: n.banner.z, name: n.name }; };

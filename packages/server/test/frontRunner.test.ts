@@ -21,8 +21,9 @@ afterEach(() => { setDeep(false); });
 
 /** "Behind the lines" on the real land: somebody runs for help, is caught or is not, and what follows. tests/bots/frontRunner.ts and frontAnswer.ts print more of it. */
 describe('ways across country', () => {
-  it('lead from every checkpoint to its place, round what one does not walk up', () => {
-    for (const p of FRONT_PLAN.pickets.slice(0, 8)) { const n = FRONT_PLAN.nodes.find((q) => q.id === p.near)!, w = footWay(p, n); expect([p.id, w !== null]).toEqual([p.id, true]); expect(wayLengthOf(w!)).toBeGreaterThanOrEqual(Math.hypot(n.x - p.x, n.z - p.z) - 1); expect(wayLengthOf(w!)).toBeLessThan(180 + 3 * Math.hypot(n.x - p.x, n.z - p.z)); }
+  it('lead from every place to the next one, round what one does not walk up', () => {
+    const far = (p: { x: number; z: number }, q: { x: number; z: number }): number => Math.hypot(p.x - q.x, p.z - q.z);
+    for (const p of FRONT_PLAN.nodes) { const n = [...FRONT_PLAN.nodes].filter((q) => q !== p).sort((a, b) => far(a, p) - far(b, p))[0]!, w = footWay(p, n); expect([p.id, w !== null]).toEqual([p.id, true]); expect(wayLengthOf(w!)).toBeGreaterThanOrEqual(far(n, p) - 1); expect(wayLengthOf(w!)).toBeLessThan(200 + 3 * far(n, p)); }
   });
 });
 
