@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { preflight } from './preflight.mjs';
 import { SERVER, START_SECONDS, VITE, VITE_NOISE, createSupervisor, failer, keptByNpm, needPorts, root, wholeNumber } from './run-lib.mjs';
+import { whatIsTried } from './tried.mjs';
 
 const fail = failer('sandbox');
 preflight(fail);
@@ -32,11 +33,12 @@ const yard = opts.yard || keptByNpm('yard') !== undefined, crowd = number('crowd
 if (!['square', 'road', 'fight'].includes(place)) fail(`--place is square, road or fight, not "${place}".`);
 // Both worlds, as npm run dev has it.
 const secondWorld = opts['one-world'] || keptByNpm('one-world') !== undefined ? '0' : process.env.SECOND_WORLD || '1';
+const trying = whatIsTried();
 await needPorts([[serverPort, 'server-port', 'game server'], [clientPort, 'port', 'client']], 'npm run sandbox', fail);
 
 const sup = createSupervisor('sandbox');
-sup.start('game server', [...SERVER, '--ephemeral'], { env: { PORT: String(serverPort), SIM_LATENCY_MS: String(latency), SECOND_WORLD: secondWorld, START_ZONE: yard ? 'sandbox' : 'briarvale', ...(crowd > 0 ? { MAX_SOCKETS_PER_ADDRESS: String(crowd + 20) } : {}) } });
-sup.start('client', VITE, { cwd: join(root, 'packages', 'client'), env: { PORT: String(serverPort), CLIENT_PORT: String(clientPort), VITE_CACHE_DIR: 'node_modules/.vite-sandbox' }, mute: VITE_NOISE });
+sup.start('game server', [...SERVER, '--ephemeral'], { env: { PORT: String(serverPort), SIM_LATENCY_MS: String(latency), SECOND_WORLD: secondWorld, START_ZONE: yard ? 'sandbox' : 'briarvale', ...trying, ...(crowd > 0 ? { MAX_SOCKETS_PER_ADDRESS: String(crowd + 20) } : {}) } });
+sup.start('client', VITE, { cwd: join(root, 'packages', 'client'), env: { ...trying, PORT: String(serverPort), CLIENT_PORT: String(clientPort), VITE_CACHE_DIR: 'node_modules/.vite-sandbox' }, mute: VITE_NOISE });
 
 const up = (await Promise.all([sup.ready(`http://127.0.0.1:${serverPort}/api/health`), sup.ready(`http://127.0.0.1:${clientPort}/`)])).every(Boolean);
 if (!sup.stopping) {
