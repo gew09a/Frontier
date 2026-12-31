@@ -1,4 +1,0 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[warning] THREE.WARNING: Multiple instances of Three.js being imported.
-from {"calls":124,"triangles":806636,"programs":23,"geometries":105,"x":-500,"y":193,"z":918,"fetchMs":164,"createMs":4426,"helped":true,"settleMs":251,"built":0,"updateMs":0.115,"slots":125,"kinds":10,"items":1061,"vertices":53685,"near":49,"far":41,"cards":9702,"portraits":17,"home":"f_moorhigh"}
-camp {"calls":120,"triangles":725587,"spent":{"land":1218,"rivers":41,"bridges":34,"foliage":259,"things":25,"small things":3,"air":1},"drawn":{"land":51,"woods":2,"small things":1,"bridges":1,"things":8,"foliage":24,"rest":5,"air":1,"rivers":4,"puffs":1,"drift":1},"x":760,"y":105,"z":200,"fetchMs":164,"createMs":4426,"helped":true,"settleMs":1914,"built":64,"updateMs":0.085,"slots":176,"kinds":26,"items":1338,"vertices":297178,"near":51,"far":44,"cards":7764,"portraits":17,"home":"f_moor"}
