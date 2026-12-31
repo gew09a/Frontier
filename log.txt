@@ -1,50 +1,40 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontLine.test.ts (9 tests | 1 failed) 1243ms
-   ✓ whose ground a spot is (2)
-     ✓ gives every place its own ground, and all of a road to the two at its ends, where the land can be shut 29ms
-     ✓ meets where the land can be shut 0ms
-   ❯ the line (5)
-     ✓ runs behind the places next to the portal on the first morning, and beside its own ground only where that meets one no road leads to; nobody there is cut off 3ms
-     × is dug anew before the next places when one is taken, over an hour, and lies in ruins where nobody needs it any more 5ms
-     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 830ms
-     ✓ stays open for a camp of ours beyond it, as long as that stands and a while longer 13ms
-     ✓ is known to whoever else wants to put something there 1ms
-   ✓ the works (2)
-     ✓ has room for a party's fight in each, on ground one can stand on and in nobody's wall 182ms
-     ✓ is shut as long as it is whole: nobody walks through between the rocks 178ms
+ ❯ packages/server/test/frontMaster.test.ts (14 tests | 1 failed) 12529ms
+   ✓ the desk (4)
+     ✓ a proposal changes nothing, whatever it is; neither does a no 3816ms
+     ✓ a yes is for the order the person has seen, and only if it can still be done 153ms
+     ✓ shows sums and places, and nobody's name 446ms
+     ✓ where there is a desk nobody says yes in the chat 137ms
+   ✓ what an order may do (4)
+     ✓ men come from where they are and are missing there; nobody sends more than he has 510ms
+     ✓ never at the portal, never more than people can bear, nothing harder while they die like flies 132ms
+     ✓ one of the war's orders at a time for a few people, and what he wants weighs only as long as he wants it 144ms
+     ✓ a tear by order is a tear like any other, and its end is written down 122ms
+   ❯ a night attack (3)
+     ✓ is announced at least four hours before, one in a night, and only where people have played 140ms
+     × can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone 174ms
+     ✓ without an order nobody loses anything while he sleeps 191ms
+   ✓ the plain master (3)
+     ✓ always proposes something that can be done, by how people are doing 123ms
+     ✓ pays a bounty once to everybody, also after a restart, and tells the desk nothing of whom 120ms
+     ✓ writes down what comes back from the database, and leaves out what he cannot read 118ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/frontLine.test.ts > the line > is dug anew before the next places when one is taken, over an hour, and lies in ruins where nobody needs it any more
-AssertionError: expected { held: 'shore.5', step: 4, …(1) } to be null
+ FAIL  packages/server/test/frontMaster.test.ts > a night attack > can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone
+AssertionError: expected 17.241368413271662 to be greater than 20
+ ❯ packages/server/test/frontMaster.test.ts:112:50
 
-- Expected:
-null
-
-+ Received:
-{
-  "held": "shore.5",
-  "look": "ruin",
-  "step": 4,
-}
-
- ❯ packages/server/test/frontLine.test.ts:33:76
-     31|     const s = first(), taken = some(s), held = s.fronts[taken.border]!…
-     32|     // Whoever goes round and has the far one first puts up something …
-     33|     expect(viewAt(tendLine(plan, ours(held), s, 1000, none), taken, 10…
-       |                                                                            ^
-     34|     expect(t.fronts[taken.border]).toBeUndefined(); expect(viewAt(t, t…
-     35|     const fresh = Object.entries(t.fronts).find(([id]) => !s.fronts[id…
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 
  Test Files  1 failed (1)
-      Tests  1 failed | 8 passed (9)
-   Start at  14:29:19
-   Duration  6.38s (transform 60%, import 20%, tests 20%)
+      Tests  1 failed | 13 passed (14)
+   Start at  14:29:14
+   Duration  12.70s (tests 99%, transform 1%)
 
 
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontLine.test.ts,title=packages/server/test/frontLine.test.ts > the line > is dug anew before the next places when one is taken%2C over an hour%2C and lies in ruins where nobody needs it any more,line=33,column=76::AssertionError: expected { held: 'shore.5', step: 4, …(1) } to be null%0A%0A- Expected:%0Anull%0A%0A+ Received:%0A{%0A  "held": "shore.5",%0A  "look": "ruin",%0A  "step": 4,%0A}%0A%0A ❯ packages/server/test/frontLine.test.ts:33:76%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontMaster.test.ts,title=packages/server/test/frontMaster.test.ts > a night attack > can take a place while nobody is on; goods and gear in store are safe%2C walls are damaged and not gone,line=112,column=50::AssertionError: expected 17.241368413271662 to be greater than 20%0A ❯ packages/server/test/frontMaster.test.ts:112:50%0A%0A
