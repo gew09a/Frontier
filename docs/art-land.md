@@ -36,3 +36,39 @@ One row for each kind in `packages/client/src/render/env/kit/grown/table.ts`: it
 ## What it costs
 
 SOON
+
+## The Empire's things
+
+Banners, tents, walls, gates, towers, altar, drum, cages, braziers (`world/empire` of the delivery, 16 models on one sheet) play 25 of our kinds in The Crossing, behind the same switch. The old world keeps its own.
+
+- **Who plays what:** one row for each kind in `client/src/render/frontline/artKit.ts`, one entry for each of its looks: which models, how large, where, in which colours, what is left out, what burns. No row: ours stays. Where something stands and what one bumps into is the server's; the model is made to fit our collider.
+- **Four colours on one sheet** (hide, cloth, bone, wood; iron and stone keep theirs): every triangle lies in one area of the mask, so the packer writes the colour's number into its corners (`scripts/art/areas.ts`) and `castThing` (`kit/grown/thing.ts`) paints them.
+- **Fire is ours.** Their bowls are empty; `fires` puts a flame, a light and, on towers, the smoke there.
+- **Lots stay:** they are cast into the same batches as ours (`reignPack.ts`), three shapes each. Not one draw call more.
+- **States:** a burnt banner is theirs without its cloth, charred, with a rag; the altar turns to rubble; cold pyre and cold temple are ours.
+- **Gates** are moved apart in the middle (`spread`) and stand in the ground up to their first step, for the stones their tusks stand in are nearer to each other than the feet of our collider.
+
+**For camps that grow and are taken apart again** (steps as in `shared/src/frontline/outposts`), metres along the front:
+
+| Step | Theirs, by the art team | Still ours |
+|---|---|---|
+| fire | `vhar_post` | `campfire`, `log_pile`, `sack_heap` |
+| camp | `war_tent`, `vhar_banner`, `vhar_torch`, `field_barricade` 5.4 | `pelt_rack` |
+| works | `field_half_palisade` 5.0 (one shoots over it), `field_lookout`, `vhar_mask` | `field_stakes`, `field_stumps`, `bone_pile` |
+| fort | `field_palisade` 5.0, `field_gate` 8.4 (5 clear), `host_tower`, `vhar_cages`, `vhar_spikes` 5.0 | `vhar_mast`, `weapon_rack` |
+
+Lengths of `field_palisade`, `field_half_palisade` and `vhar_spikes` join end to end at exactly 5.0, outside is +z. Nothing is made for "half put up": a `field_half_palisade` says it for a wall, a tent is there or not. **Missing for our side:** everything (tent, banner, barricade, palisade, gate, watchtower, wagon); the art team knows. **Missing for theirs:** cloth to hang down a wall (cut out of their banner for now), tusks, streamers, shackles, pyre, temple, houses, stakes in earth, what is left after a fire.
+
+Triangles for one, near / between / far, mean of its looks (ours: near / far):
+
+| | theirs | ours |
+|---|---|---|
+| `war_tent` (266 on the coast) | 2264 / 730 / 308 | 722 / 72 |
+| `field_palisade` (225) | 1018 / 501 / 160 | 3327 / 223 |
+| `vhar_banner` (187) | 982 / 341 / 120 | 1631 / 164 |
+| `vhar_post` (169) | 990 / 274 / 103 | 1996 / 196 |
+| `ember_brazier` (149) | 1368 / 608 / 238 | 1262 / 88 |
+| `vhar_mask` (119) | 1638 / 459 / 138 | 1775 / 180 |
+| `vhar_altar` | 5242 / 2156 / 682 | 5729 / 508 |
+| `vhar_great_tusk_gate` | 8625 / 3287 / 1011 | 19112 / 802 |
+| `vhar_firetower` | 5785 / 2636 / 840 | 7018 / 414 |

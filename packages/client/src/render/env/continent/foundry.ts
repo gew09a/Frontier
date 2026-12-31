@@ -3,8 +3,11 @@ import { helperName } from '@frontier/shared';
 import { PLAIN_NAME } from '../../graphics.ts';
 import { joiner, MODELS, MODELS_NAME } from '../../materials/kitPage.ts';
 import { landArrived } from '../../materials/landPage.ts';
-import { fetchCover, fetchGrown, type LandPage } from '../kit/grown/load.ts';
+import { fetchCover, fetchGrown, fetchThing, type LandPage } from '../kit/grown/load.ts';
 import { grownName } from '../kit/grown/on.ts';
+import type { ArtThing } from '../kit/grown/thing.ts';
+import { flames } from '../../frontline/empireKit.ts';
+import { artOf } from '../../frontline/reignPack.ts';
 import type { RawPage } from '../kit/modelled/glb.ts';
 import { PAINTED } from '../../materials/look.ts';
 import { WAY_NAME } from '../../materials/way.ts';
@@ -53,11 +56,15 @@ export const PETAL = '#ff00ff';
 /** What covers the ground is asked for in the same way: a tuft of theirs, of any look below nought. */
 export type Tuft = `cover:${CoverId}`;
 const tuftOf = (kind: string): CoverId | null => (kind.startsWith('cover:') ? (kind.slice(6) as CoverId) : null);
+/** What people have put up is asked for by our own look, and theirs plays it where it has one (frontline/artKit.ts). */
+export const playedBy = (kind: KitId | Tuft, v: number): ArtThing | null => (v < 0 ? null : artOf(kind, v));
+/** Not ours, or not only: it has to be fetched. */
+export const isTheirs = (o: Pick<ToFoundry, 'kind' | 'v'>): boolean => o.v < 0 || playedBy(o.kind, o.v) !== null;
 /** One of theirs has to be fetched first. Whatever goes wrong with it, ours stands there instead. */
 export async function theirShape(o: ToFoundry, wear: (p: LandPage[]) => void, carving: boolean): Promise<Steps<THREE.BufferGeometry>> {
-  const tuft = tuftOf(o.kind);
-  try { const g = await (tuft ? fetchCover(tuft, o.d) : fetchGrown(o.kind, -1 - o.v, o.d)); if (g) { if (g.pages.length) wear(g.pages); return (function* (): Steps<THREE.BufferGeometry> { yield 0; return g.shape(); })(); } } catch (e) { console.warn('a model of the land is missing:', o.kind, e); }
-  return shape(o.kind, tuft ? 0 : (-1 - o.v) % KIT[o.kind as KitId].variants, o.d, carving);
+  const tuft = tuftOf(o.kind), thing = playedBy(o.kind, o.v);
+  try { const g = await (thing ? fetchThing(thing, o.d, (f, d, seed) => flames([...f.at], f.h, d, seed)) : tuft ? fetchCover(tuft, o.d) : fetchGrown(o.kind, -1 - o.v, o.d)); if (g) { if (g.pages.length) wear(g.pages); return (function* (): Steps<THREE.BufferGeometry> { yield 0; return g.shape(); })(); } } catch (e) { console.warn('a model of the land is missing:', o.kind, e); }
+  return shape(o.kind, tuft ? 0 : thing ? o.v : (-1 - o.v) % KIT[o.kind as KitId].variants, o.d, carving);
 }
 export const pageGoods = (l: readonly LandPage[]): ArrayBuffer[] => l.flatMap(({ p }) => [...p.base, ...p.dye, ...p.bump].map((b) => b.buffer));
 export function pack(g: THREE.BufferGeometry): Cast {
@@ -101,7 +108,7 @@ export function createFoundry(helper: ((carving: boolean) => Worker) | null = ty
         if (!job) {
           let q: Order | undefined, away = false;
           for (const o of orders.values()) if (!o.sent) {
-            if (o.o.v >= 0 || o.steps) { q = o; break; }
+            if (!isTheirs(o.o) || o.steps) { q = o; break; }
             // A helper fetches theirs himself; without one they come here first.
             away = true; if (worker || o.steps === null) continue;
             o.steps = null; void theirShape(o.o, (p) => { for (const x of p) landArrived(x); }, carving).then((s) => { o.steps = s; });

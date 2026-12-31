@@ -15,7 +15,7 @@ export interface LandModel {
 export interface LandSheet { id: string; size: number; base: string; maps: string | null; cut: boolean }
 export interface LandIndex { models: Record<string, LandModel>; sheets: LandSheet[] }
 
-/** `grow`: how much it moves in the wind, a die for every cluster of leaves, how light it is there, where snow would lie. `leaf`: 1 on the sheet of leaves. */
+/** `grow`: how much it moves in the wind, a die for every cluster of leaves, how light it is there, where snow would lie. `leaf`: 1 on the sheet of leaves; 0 not; of a set of things (scripts/art/areas.ts) twice the number of its colour, 1 to 4, and 0 for iron and stone. */
 export interface LandCorners { position: Float32Array; normal: Int8Array; grow: Uint8Array; uv: Float32Array; leaf: Uint8Array; index: Uint16Array }
 const four = (n: number): number => (n + 3) & ~3;
 const boxed = (v: Float32Array, n: number): { box: Float32Array; short: Uint16Array } => {

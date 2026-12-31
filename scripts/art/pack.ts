@@ -16,7 +16,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSy
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gzipSync } from 'node:zlib';
+import { gzipSync, inflateSync } from 'node:zlib';
 import { ART_VERSION, readTrack, writeCorners, writeTrack, type ArtIndex, type Corners, type Piece, type Skin } from '../../packages/client/src/render/models/format.ts';
 import { clipsOf } from './clips.ts';
 import { farthest, jointsOf, moved, readMesh, readSkeleton, share, stringOf, thinner, type Bones } from './meshes.ts';
@@ -170,11 +170,11 @@ for (const j of jobs.values()) {
   if (!need.every((f) => old.includes(f))) fresh.push({ ...j.job, outBase: join(work, s.base), ...(s.maps ? { outMaps: join(work, s.maps) } : {}) });
 }
 // What stands in the land wears sheets that whole families share.
-const land = packLand((f) => readFileSync(join(art, f)), props, { job(id, { cut, size, ...of }) {
+const land = packLand((f) => readFileSync(join(art, f)), props, { inflate: inflateSync, job(id, { cut, areas, size, ...of }) {
   const from = Object.fromEntries(Object.entries(of).map(([k, f]) => [k, join(art, f)])) as typeof of;
-  const key = print(Buffer.concat([Buffer.from(`${PICTURES} ${size} ${cut ? 'cut' : ''}`), ...Object.values(from).map((f) => readFileSync(f))])), base = `land_${id}-${key}.webp`, maps = from.normal || from.mask ? `land_${id}.maps-${key}.webp` : null, need = [base, ...(maps ? [maps] : [])];
+  const key = print(Buffer.concat([Buffer.from(`${PICTURES} ${size} ${cut ? 'cut' : ''}${areas ? 'areas' : ''}`), ...Object.values(from).map((f) => readFileSync(f))])), base = `land_${id}-${key}.webp`, maps = from.normal || from.mask ? `land_${id}.maps-${key}.webp` : null, need = [base, ...(maps ? [maps] : [])];
   for (const f of need) files.set(f, f);
-  if (!need.every((f) => old.includes(f))) fresh.push({ ...from, size, cut, outBase: join(work, base), ...(maps ? { outMaps: join(work, maps) } : {}) });
+  if (!need.every((f) => old.includes(f))) fresh.push({ ...from, size, cut, areas, outBase: join(work, base), ...(maps ? { outMaps: join(work, maps) } : {}) });
   return { base, maps };
 } }, (name, b) => put(name, 'pack', gzipSync(b, { level: 9 })), (why) => { refused.push(why); }), stands = Object.keys(land.models).length;
 if (stands > 0) index.land = land;

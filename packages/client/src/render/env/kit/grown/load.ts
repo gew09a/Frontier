@@ -6,6 +6,8 @@ import { bake } from './bake.ts';
 import { readLand, type LandIndex, type LandModel, type LandSheet } from './format.ts';
 import { ART_AT, grown } from './on.ts';
 import { GROWN_COVER, rowOf, type GrownRow } from './table.ts';
+import { castThing, type ArtFire, type ArtThing } from './thing.ts';
+import type { Prop } from '../prop.ts';
 
 /**
  * Fetches what the delivery has for the land, one model when somebody first wants it, and the pictures it wears. The helper who casts our shapes does it
@@ -50,4 +52,10 @@ export async function fetchCover(id: CoverId, d: 0 | 1 | 2, small = grown.small)
   const w = GROWN_COVER[id], l = w && (await landIndex()), m = l?.models[w!.model]; if (!w || !l || !m) return null;
   const b = await pack(m.file), row: GrownRow = { looks: [{ model: w.model, is: 1 }], size: [0, 9], fit: 'even', foot: 0.8, wind: w.wind };
   return { pages: await pagesOf(l, m, small), shape: () => bake(id, m, readLand(b, m.levels[Math.min(d, m.levels.length - 1)]!), { row, look: 0, size: w.size, bare: w.light }) };
+}
+/** Something people have put up (thing.ts), of as many models as it takes. Null: one of them is not there, and half a thing is none. */
+export async function fetchThing(t: ArtThing, d: 0 | 1 | 2, flames: (f: ArtFire, d: 0 | 1, seed: number) => Prop[number], small = grown.small): Promise<Grown | null> {
+  const l = await landIndex(), ms = t.parts.map((p) => l?.models[p.model]); if (!l || !ms.every((m) => m !== undefined && m.sheets[0] >= 0)) return null;
+  const all = await Promise.all((ms as LandModel[]).map(async (m) => ({ m, b: await pack(m.file) }))), pages: LandPage[] = []; for (const { m } of all) pages.push(...await pagesOf(l, m, small));
+  return { pages, shape: () => castThing(t, d === 1 ? 1 : 0, all.map(({ m, b }) => { const last = m.levels.length - 1; return { m, c: readLand(b, m.levels[d === 0 ? 0 : d === 2 ? Math.min(1, last) : last]!) }; }), flames) };
 }
