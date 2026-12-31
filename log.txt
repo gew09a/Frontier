@@ -1,16 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontRunner.test.ts (5 tests) 21572ms
-   ✓ somebody runs for help (2)
-     ✓ whoever goes after him at once has him, and no alarm is raised 7937ms
-     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 2282ms
-   ✓ the answer (2)
-     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 10437ms
-     ✓ off with the switch, and everybody is where he was 650ms
+ ✓ packages/server/test/frontAudit.test.ts (10 tests) 14938ms
+   ✓ nothing twice, nothing lost (6)
+     ✓ what somebody gives to a place, or has of it, is stored together with it 3798ms
+     ✓ a mark somebody walked away from is not put on when he makes something else 478ms
+   ✓ trust nothing (4)
+     ✓ whoever goes and comes back cannot blow the horn sooner for it 3612ms
 
  Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  18:37:50
-   Duration  31.29s (tests 69%, transform 25%, import 6%)
+      Tests  10 passed (10)
+   Start at  18:38:03
+   Duration  15.13s (tests 99%, transform 1%)
 
