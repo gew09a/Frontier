@@ -60,7 +60,7 @@ describe('the dev panel in The Crossing', () => {
   }, 120_000);
   it('goes to where a quest is given and done', () => {
     expect(gives('own', go('goal:tale:shore:muster')).to).toBeNull();
-    gives('own', { k: 'tale', id: 'tale:shore:muster', state: 'active' }); const r = gives('own', go('goal:tale:shore:muster')), who = m.s.PEOPLE['front:quartermaster']!;
+    gives('own', { k: 'tale', id: 'tale:shore:muster', state: 'active' }); const r = gives('own', go('goal:tale:shore:muster')), who = (m.s.PEOPLE as unknown as Record<string, { x: number; z: number }>)['front:quartermaster']!;
     expect(Math.hypot(r.to!.x - who.x, r.to!.z - who.z)).toBeLessThan(12);
   });
   it('moves the war on a server for building the game', () => {

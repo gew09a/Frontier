@@ -211,9 +211,9 @@ test('the one who runs the game sees everybody, goes to them and helps; nobody e
     await expect(page.locator('[data-filter=all]')).toContainText('120'); await expect(page.locator('[data-filter=now]')).toContainText('2');
     await expect(hers_).toContainText('Online now'); await expect(hers_).toContainText('Isolde'); await expect(page.locator('.arow[data-account="dev.one"]')).toContainText('you');
     await expect(page).toContainText('Time played is counted since');
-    // What is written there can be read: dark on light, whatever other windows call their parts.
-    const dark = await hers_.locator('.arow__who, .arow__cell > div:first-child, .achar__name').evaluateAll((all) => all.map((e) => { const [r, g, b] = getComputedStyle(e).color.match(/[\d.]+/g)!.map(Number); return (r! * 3 + g! * 6 + b!) / 10; }));
-    expect(dark.length).toBeGreaterThan(4); expect(Math.max(...dark)).toBeLessThan(110);
+    // What is written there can be read: light on the dark window, whatever other windows call their parts.
+    const light = await hers_.locator('.arow__who, .arow__cell > div:first-child, .achar__name').evaluateAll((all) => all.map((e) => { const [r, g, b] = getComputedStyle(e).color.match(/[\d.]+/g)!.map(Number); return (r! * 3 + g! * 6 + b!) / 10; }));
+    expect(light.length).toBeGreaterThan(4); expect(Math.min(...light)).toBeGreaterThan(130);
     await snap(his, 'm18-accounts');
     await page.getByRole('button', { name: 'Further' }).click();
     await expect(list).toHaveCount(20); await expect(page).toContainText('101 to 120 of 120');
