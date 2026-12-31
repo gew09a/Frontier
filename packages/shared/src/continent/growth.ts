@@ -125,7 +125,7 @@ export const BIOME_GROWTH: Readonly<Record<BiomeId, BiomeGrowth>> = alike({
 }, {
   // Eastwood Vale: oak, beech and birch, all of them red, copper or gold.
   copperwood: b(58, 0.22, 64, [['redoak', 0.36, 0.65, 1.1], ['goldbeech', 0.32, 0.75, 1.1], ['goldbirch', 0.14, 0.8, 1.15], ['stump', 0.03, 0.5, 0.9], ['log', 0.07, 0.7, 1.2], ['boulder', 0.08, 0.6, 1.6]]),
-  valemead: b(3, 0.88, 110, [['redoak', 0.3, 0.7, 1.05], ['goldbirch', 0.26, 0.8, 1.1], ['hawthorn', 0.2, 0.8, 1.2], ['boulder', 0.24, 0.5, 1.4]]),
+  valemead: b(3, 0.88, 110, [['redoak', 0.3, 0.7, 1.05], ['goldbirch', 0.26, 0.8, 1.1], ['rowan', 0.2, 0.8, 1.2], ['boulder', 0.24, 0.5, 1.4]]),
   larchwood: b(56, 0.35, 60, [['spruce', 0.44, 0.75, 1.25], ['larch', 0.2, 0.85, 1.1], ['goldbirch', 0.14, 0.8, 1.1], ['goldbeech', 0.08, 0.7, 0.95], ['snag', 0.04, 0.8, 1.1], ['boulder', 0.1, 0.9, 1.8]]),
   // The Western Moors: not one tree. What stands up is stone.
   moorheath: b(6, 0.75, 60, [['tor', 0.28, 0.7, 1.5], ['menhir', 0.08, 0.7, 1.15], ['boulder', 0.64, 0.5, 1.7]], [['stonering', 0.12], ['avenue', 0.05]]),
@@ -158,6 +158,8 @@ const FRONT_GROWTH: Readonly<Record<string, Partial<Record<BiomeId, BiomeGrowth>
   // Open fields with a tree here and there, and small woods that end where the field begins.
   f_longgrass: { oldgrowth: VETERANS, marsh: WATERSIDE, meadow: b(2.4, 0.92, 120, [['mossoak', 0.34, 0.7, 1.05], ['fieldelm', 0.26, 0.85, 1.2], ['hawthorn', 0.24, 0.8, 1.2], ['boulder', 0.16, 0.5, 1.1]]), broadleaf: b(58, 0.18, 60, [['mossoak', 0.38, 0.6, 1.05], ['beech', 0.36, 0.7, 1.05], ['oak', 0.1, 0.85, 1.05], ['stump', 0.04, 0.5, 0.9], ['log', 0.05, 0.7, 1.1], ['boulder', 0.07, 0.6, 1.4]]) },
   f_underbough: { oldgrowth: VETERANS, marsh: WATERSIDE, broadleaf: b(72, 0.2, 70, [['mossoak', 0.38, 0.6, 1.05], ['beech', 0.36, 0.7, 1.05], ['oak', 0.1, 0.85, 1.05], ['stump', 0.04, 0.5, 0.9], ['log', 0.05, 0.7, 1.1], ['boulder', 0.07, 0.6, 1.4]]), meadow: b(5, 0.8, 60, [['mossoak', 0.4, 0.6, 0.9], ['hawthorn', 0.34, 0.8, 1.2], ['log', 0.1, 0.7, 1.1], ['boulder', 0.16, 0.6, 1.2]]) },
+  // Birches by the water instead of willows, for their leaves are off earlier.
+  f_eastwood: { marsh: b(16, 0.7, 50, [['goldbirch', 0.5, 0.7, 1.1], ['redoak', 0.16, 0.6, 0.85], ['log', 0.18, 0.7, 1.2], ['stump', 0.06, 0.4, 0.7], ['boulder', 0.1, 0.5, 1.2]]) },
   f_falls: { conifer: b(78, 0.34, 66, [['spruce', 0.6, 0.7, 1.35], ['fir', 0.18, 0.7, 1.1], ['larch', 0.07, 0.9, 1.15], ['snag', 0.03, 0.8, 1.1], ['log', 0.05, 0.7, 1.1], ['boulder', 0.07, 0.9, 1.8]]), oldgrowth: b(52, 0.25, 60, [['mossoak', 0.4, 0.8, 1.2], ['fir', 0.36, 0.7, 1.1], ['log', 0.12, 0.9, 1.4], ['boulder', 0.12, 1, 1.7]]) },
   f_shoulder: { oldgrowth: VETERANS, marsh: WATERSIDE, conifer: b(66, 0.4, 60, [['spruce', 0.5, 0.75, 1.25], ['fir', 0.14, 0.8, 1.1], ['larch', 0.22, 0.85, 1.15], ['snag', 0.05, 0.8, 1.1], ['boulder', 0.09, 0.9, 1.8]]) },
   f_fen: { oldgrowth: VETERANS, marsh: WATERSIDE, meadow: b(4, 0.8, 70, [['mossoak', 0.7, 0.6, 0.95], ['hawthorn', 0.3, 0.7, 1]]) },
