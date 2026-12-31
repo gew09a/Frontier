@@ -1,10 +1,66 @@
+[db] applied 001_accounts_characters.sql
+[db] applied 002_living_world.sql
+[db] applied 003_sieges.sql
+[db] applied 004_dungeon_master.sql
+[db] applied 005_bank_and_stalemate.sql
+[db] applied 006_quarantine.sql
+[db] applied 007_starting_zone.sql
+[db] applied 008_talents.sql
+[db] applied 009_gear.sql
+[db] applied 010_regions.sql
+[db] applied 012_settlements.sql
+[db] applied 013_aldermark.sql
+[db] applied 014_war.sql
+[db] applied 015_finds.sql
+[db] applied 016_crafts.sql
+[db] applied 018_feedback.sql
+[db] applied 019_friends.sql
+[db] applied 020_trades.sql
+[db] applied 021_parties.sql
+[db] applied 022_played.sql
+[db] 127.0.0.1:5432/postgres is up to date
+[The Crossing] applied 001_accounts_characters.sql
+[The Crossing] applied 002_living_world.sql
+[The Crossing] applied 003_sieges.sql
+[The Crossing] applied 004_dungeon_master.sql
+[The Crossing] applied 005_bank_and_stalemate.sql
+[The Crossing] applied 006_quarantine.sql
+[The Crossing] applied 007_starting_zone.sql
+[The Crossing] applied 008_talents.sql
+[The Crossing] applied 009_gear.sql
+[The Crossing] applied 010_regions.sql
+[The Crossing] applied 012_settlements.sql
+[The Crossing] applied 013_aldermark.sql
+[The Crossing] applied 014_war.sql
+[The Crossing] applied 015_finds.sql
+[The Crossing] applied 016_crafts.sql
+[The Crossing] applied 018_feedback.sql
+[The Crossing] applied 019_friends.sql
+[The Crossing] applied 020_trades.sql
+[The Crossing] applied 021_parties.sql
+[The Crossing] applied 022_played.sql
+[The Crossing] applied 501_war.sql
+[The Crossing] applied 502_lands.sql
+[The Crossing] applied 503_trouble.sql
+[The Crossing] applied 504_halls.sql
+[The Crossing] applied 505_learning.sql
+[The Crossing] applied 506_power.sql
+[The Crossing] applied 507_front.sql
+[server] listening on http://127.0.0.1:8820 (ws at /ws), dev commands off, saving to the database
+[The Crossing] up, behind the first server (port 45649), saving to the database
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+  Frontier is ready. Open this in your browser:
 
- ✓ packages/server/test/frontRefuge.test.ts (9 tests) 640ms
+    http://127.0.0.1:5320/
 
- Test Files  1 passed (1)
-      Tests  9 passed (9)
-   Start at  17:07:32
-   Duration  7.23s (transform 73%, import 17%, tests 9%)
+  Game master dashboard (the link contains the key, so do not share it):
 
+    http://127.0.0.1:5320/admin.html#token=lQ7cWWckwz1HfRTVyiuvet9zhSe4_Fhc
+
+  Characters are saved. Press Ctrl+C here to stop everything.
+
+STOPPED TimeoutError: page.waitForFunction: Timeout 240000ms exceeded.
+errors 0 []
+[server] SIGTERM, saving and shutting down
+[server] SIGTERM, saving and shutting down
+[server] everything saved, bye
