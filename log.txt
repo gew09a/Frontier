@@ -1,15 +1,32 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontRefuge.test.ts (9 tests) 527ms
- ✓ packages/shared/test/movement.test.ts (12 tests) 159ms
- ✓ packages/client/test/sense.test.ts (9 tests) 18775ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 18756ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 355ms
+ ✓ packages/shared/test/crafts.test.ts (25 tests) 7555ms
+   ✓ what comes out (6)
+     ✓ is worth what a rare find of its level is worth, never more 4657ms
+     ✓ is the same thing every time, and looks like something the wardrobe knows 1745ms
+     ✓ does not pay for itself at a merchant's 442ms
+   ✓ a recipe somebody has found (5)
+     ✓ makes a slightly better thing than the usual pattern, always, and one that is worn from the same level 530ms
+ ✓ packages/server/test/frontDeep.test.ts (16 tests) 5480ms
+   ✓ how far skill carries (2)
+     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1422ms
+     ✓ an even fight is the same fight 354ms
+   ✓ who comes (5)
+     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 3629ms
+ ✓ packages/server/test/nearBorder.test.ts (9 tests) 12433ms
+   ✓ without the switch (1)
+     ✓ there is the coast alone, in the frame it always had 757ms
+   ✓ Eastwood Vale behind Eastgate (8)
+     ✓ leaves the coast as it is to the bit, before its ground is there and after 2587ms
+     ✓ has no step along its whole border 432ms
+     ✓ is entered by an open gate, on a road that goes on, and only this gate is open 781ms
+     ✓ has trees where they are drawn, none on the road, and beasts of its own 2578ms
+     ✓ comes when somebody walks up to it, is under whoever is put right into it, and whoever falls there wakes up on the coast 3665ms
+ ✓ packages/client/test/order.test.ts (5 tests) 7ms
 
  Test Files  4 passed (4)
-      Tests  35 passed (35)
-   Start at  21:02:39
-   Duration  34.97s (tests 57%, transform 28%, import 14%)
+      Tests  55 passed (55)
+   Start at  21:02:34
+   Duration  34.11s (tests 75%, transform 18%, import 7%)
 
