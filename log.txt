@@ -1,10 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontPace.test.ts (8 tests) 204ms
+ ✓ packages/client/test/front-outposts.test.ts (5 tests) 9104ms
 
  Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  14:03:54
-   Duration  7.45s (transform 80%, import 17%, tests 3%)
+      Tests  5 passed (5)
+   Start at  14:03:59
+   Duration  9.32s (tests 99%, transform 1%)
 
