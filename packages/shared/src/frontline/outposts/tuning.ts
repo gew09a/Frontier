@@ -2,10 +2,10 @@
 const S = 1000, MIN = 60 * S, HOUR = 60 * MIN;
 /** Where they lie. */
 export const NET = {
-  /** Two of them are never nearer than this: where the war goes by, along the roads; and out in the country. */ near: 210, wide: 285,
-  /** So far from the last house of a place, and from the portal camp's. */ offPlace: 95, offHome: 120,
-  /** What it has to have round it that is nobody else's. */ room: 16,
-  /** Neighbours are not further apart than this on foot. */ link: 640,
+  /** Men within sight of each other all the way round us (the owner, 31 December): a node about every hundred metres. Two of them are never nearer than this: where the war goes by, along the roads; and out in the country. */ near: 85, wide: 110,
+  /** So far from the last house of a place, and from the portal camp's. */ offPlace: 70, offHome: 100,
+  /** What it has to have round it that is nobody else's. */ room: 12,
+  /** Neighbours are not further apart than this on foot. */ link: 290,
 } as const;
 
 /**
@@ -14,7 +14,7 @@ export const NET = {
  */
 export type Stage = 0 | 1 | 2 | 3 | 4;
 export const POST = {
-  /** Who stands there, by stage: of theirs, and of ours. */ men: { theirs: [0, 3, 5, 7, 10], ours: [0, 3, 4, 6, 8] },
+  /** Who stands there, by stage: of theirs, and of ours. */ men: { theirs: [0, 4, 6, 8, 12], ours: [0, 3, 4, 6, 8] },
   /** So long it has to have been at the front before it may become that: where there is fighting, or the land is awake; and where nothing happens. */ after: { hot: [0, 0, 5 * MIN, 35 * MIN, 48 * HOUR], calm: [0, 0, 6 * HOUR, 48 * HOUR, Infinity] },
   /** So long the building of it takes with as many hands as are meant for it, and so many loads of timber and canvas. */ takes: [0, 1 * MIN, 8 * MIN, 22 * MIN, 5 * HOUR], loads: [0, 0.5, 3, 8, 24],
   /** A crossing or a bridge behind the front keeps its fire and two men; a fort there stays, with so many. */ watch: 2, watchWorth: 9, fort: 3,
@@ -33,7 +33,7 @@ export const STUFF = {
   /** Whoever goes somewhere to stay carries so much on his back. */ back: 0.4,
 } as const;
 export const MEN = {
-  mps: 2.3, /** They look round for who is needed where once in so long, and so many parties set out at once at most, and are on the road together. */ look: 15 * S, atOnce: 2, about: { theirs: 9, ours: 4 },
+  mps: 2.3, /** They look round for who is needed where once in so long, and so many parties set out at once at most, and are on the road together. */ look: 10 * S, atOnce: 4, about: { theirs: 28, ours: 10 },
   /** In one party. */ least: 2, most: { theirs: 6, ours: 4 },
   /** Nobody comes from further off than this. */ far: 3200, /** With nobody to spare anywhere, an outpost that matters so much less gives men to another. */ gives: 4,
   /** What a place keeps at home: of theirs, a share of what it has when it is whole; ours, so many at the portal and in any other place. */ keeps: { share: 0.62, ours: 9, place: 5 },
@@ -43,7 +43,7 @@ export const HEAT = {
   /** Below the first nobody thinks of it any more; from the second on it is where the fighting is: every spot is manned, and grows as fast as it can. */ calm: 0.3, hot: 0.8,
 } as const;
 export const PRESS = {
-  /** So long between two attacks on ours, by how far the alarm has gone; so many at once, and one more for so many of ours at the front. */ rest: [16 * MIN, 12 * MIN, 8 * MIN, 6 * MIN], atOnce: 1, more: 7,
+  /** So long between two attacks on ours, by how far the alarm has gone; so many at once, and one more for so many of ours at the front. */ rest: [16 * MIN, 12 * MIN, 8 * MIN, 6 * MIN], atOnce: 2, more: 14,
   /** What has just become ours is left alone for so long, and whoever has just come on as well. */ grace: 10 * MIN, welcome: 8 * MIN,
   /** How many come, by how many of us are there: one, two and so on (the first is never used); and where nobody is, by how far the alarm has gone: fires fall to them then, a camp with all its men holds just so, earthworks hold. */ men: [0, 4, 6, 8, 10, 12], each: 2.2, mostMen: 26, alone: [5, 6, 8, 12],
 } as const;
@@ -53,7 +53,7 @@ export const CLASH = {
   /** With nobody left to hold it, it is theirs after so long. */ falls: 45 * S,
 } as const;
 export const TAKE = {
-  /** Somebody of ours stands there and none of theirs is left: so long until our banner is up; every further hand makes it shorter, never less than `least`. */ ms: 60 * S, least: 25 * S,
+  /** Somebody of ours stands there and none of theirs is left: so long until our banner is up; every further hand makes it shorter, never less than `least`. */ ms: 25 * S, least: 10 * S,
   /** No more than a fire is left of it when it changes hands. */ left: 1,
   /** Then it is held, and no more. Men set out for it at once, so many, from the nearest outpost or place that can lend them; it keeps `keeps` for itself. */ join: 2, keeps: 1, /** If they have not got there, others follow after so long. */ follow: 4 * MIN,
   /** Through ground of the others they go carefully: so much longer do they take for its ways when they look for the best one, more where somebody sits. */ foreign: 1.5, manned: 3,
@@ -64,7 +64,7 @@ export const TAKE = {
 /** Cut off: no way over their own ground leads to a place of theirs. Nobody comes, nothing is built, they fight worse, and one runs off in so long. */
 export const STARVES = 100 * S;
 /** The first morning: nobody of theirs sits nearer to the portal than this, and they never come so far later on. */
-export const BEGIN = { quiet: 430, /** So many of a hundred of their first outposts are empty, besides those that are only open ground or the edge of a wood: gaps to slip through. */ gaps: 25, /** No fire so near to where the first evening is played. */ hush: 200 } as const;
+export const BEGIN = { quiet: 430, /** So many of a hundred of their first outposts are empty: gaps to slip through. */ gaps: 0, /** The same for those that are only open ground or the edge of a wood. */ bare: 0, /** Of a hundred on a road so many have tents and a barricade already, for they have been there longer. */ camps: 35, /** No fire so near to where the first evening is played. */ hush: 70 } as const;
 
 /**
  * How long all of it takes: the one block to turn (the owner, 30 December: "I'd hope the first main zone could take days or weeks on launch"). What `scripts/frontline/front-pace.ts` prints
