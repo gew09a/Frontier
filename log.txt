@@ -1,1 +1,23 @@
-N 60 seed 1: not ours after 24 days. 16857 hours played. 0.3 took Saltmouth (village, chance 0.21); 0.4 LOST Saltmouth; 1.1 took Northwatch (post, chance 0.22); 2.2 took Greenfield (village, chance 0.71); 2.4 LOST Greenfield; 2.4 LOST Northwatch; 3.2 took Saltmouth (village, chance 0.73); 3.2 took Northwatch (post, chance 0.50); 3.6 LOST Saltmouth; 4.5 took Greenfield (village, chance 0.56); 4.6 LOST Greenfield; 4.7 LOST Northwatch; 5.3 took Greenfield (village, chance 0.69); 5.4 took Northwatch (post, chance 0.51); 5.4 LOST Greenfield; 6.4 LOST Northwatch; 6.7 took Northwatch (post, chance 0.25); 7.3 took Greenfield (village, chance 0.65); 7.4 LOST Greenfield; 8.2 took Greenfield (village, chance 0.72); 8.4 LOST Greenfield; 9.5 LOST Northwatch; 10.1 took Northwatch (post, chance 0.75); 10.4 LOST Northwatch; 11.0 took Saltmouth (village, chance 0.68); 11.4 LOST Saltmouth; 12.1 took Saltmouth (village, chance 0.73); 12.3 LOST Saltmouth; 13.1 took Saltmouth (village, chance 0.74); 13.5 LOST Saltmouth; 14.9 took Saltmouth (village, chance 0.81); 15.4 LOST Saltmouth; 16.0 took Saltmouth (village, chance 0.58); 16.3 LOST Saltmouth; 18.1 took Saltmouth (village, chance 0.61); 18.4 LOST Saltmouth; 19.4 took Saltmouth (village, chance 0.70); 19.7 LOST Saltmouth; 20.3 took Saltmouth (village, chance 0.76); 21.5 LOST Saltmouth; 21.8 took Saltmouth (village, chance 0.76); 22.4 took Southwood Camp (works, chance 0.61); 22.5 LOST Southwood Camp; 22.5 LOST Saltmouth; 22.9 took Saltmouth (village, chance 0.75); 23.5 LOST Saltmouth
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 156739ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 149067ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 7090ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 556ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  15:19:34
+   Duration  162.44s (tests 97%, transform 2%, import 1%)
+
