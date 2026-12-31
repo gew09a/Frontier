@@ -1,15 +1,31 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/told.test.ts (4 tests) 10235ms
-   ✓ what a server has said of its world (4)
-     ✓ nothing: the page stays as it is 6587ms
-     ✓ something: the page comes once more, and then it is laid out for it 1158ms
-     ✓ is kept for each world by itself 1108ms
-     ✓ wins over the front in the address, and never goes round in circles 1381ms
+stdout | tests/integration/ownAccounts.test.ts > the accounts, for the one who runs the game > hold with twenty thousand of them
+20,000 accounts, {}: 106 ms, 24308 bytes
+
+stdout | tests/integration/ownAccounts.test.ts > the accounts, for the one who runs the game > hold with twenty thousand of them
+20,000 accounts, {"sort":"played","page":150}: 108 ms, 24953 bytes
+
+stdout | tests/integration/ownAccounts.test.ts > the accounts, for the one who runs the game > hold with twenty thousand of them
+20,000 accounts, {"q":"extra"}: 90 ms, 24321 bytes
+
+stdout | tests/integration/ownAccounts.test.ts > the accounts, for the one who runs the game > hold with twenty thousand of them
+20,000 accounts, {"q":"nobody at all"}: 60 ms, 204 bytes
+
+ ✓ tests/integration/ownAccounts.test.ts (7 tests) 23840ms
+   ✓ the accounts, for the one who runs the game (5)
+     ✓ are nobody else's: a stranger who sends the command gets no answer, no list and no notice 2986ms
+     ✓ say who is here, who was, what they play, and nothing one could log in with or be found by 2298ms
+     ✓ come a page at a time, and are found, sorted and sifted by the database 2214ms
+     ✓ hold with twenty thousand of them 2217ms
+     ✓ are not worth waiting for: with the database stuck the page is told so, and playing and saving go on 7137ms
+   ✓ time played (2)
+     ✓ is counted with the ordinary saves, goes on where it was, and is not made up for the time before 5155ms
+     ✓ does not trouble a server that knows nothing of it 358ms
 
  Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  12:22:13
-   Duration  10.43s (tests 99%)
+      Tests  7 passed (7)
+   Start at  12:22:28
+   Duration  30.62s (tests 78%, transform 18%, import 4%)
 
