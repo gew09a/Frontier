@@ -63,9 +63,9 @@ export const GROUNDS: Readonly<Record<BiomeId, Ground>> = alike({
 }, {
   copperwood: g('#7a5530', '#523820', '#77767a', 0.45, { litter: 0.85, turf: 0.15 }, { wood: 0.92, crown: '#8c4a26' }), valemead: g('#80703f', '#5c4f2c', '#77767a', 0.45, { turf: 0.9, litter: 0.1 }, { wood: 0.08, crown: '#865828' }),
   larchwood: g('#6a5934', '#463c24', '#717074', 0.5, { litter: 0.8, turf: 0.2 }, { wood: 0.9, crown: '#766830' }),
-  moorheath: g('#786258', '#554350', '#69696e', 0.35, { turf: 1 }), silvergrass: g('#99947a', '#6d6850', '#69696e', 0.4, { turf: 1 }),
-  sheepdown: g('#7c8757', '#586440', '#6b7076', 0.6, { turf: 1 }, { wood: 0.03, crown: '#566038' }), wetsand: g('#8c7f68', '#6c6352', '#5f5a50', 0.3, { sand: 1 }),
-  chalkdown: g('#949158', '#6d7243', '#d6cdb6', 0.9, { turf: 0.9, gravel: 0.1 }, { wood: 0.03, crown: '#667040' }), chalkcliff: g('#a29b6c', '#7a7950', '#d8ceb5', 1, { turf: 0.7, gravel: 0.3 }, { wood: 0.05, crown: '#5f6c40' }),
+  moorheath: g('#786258', '#554350', '#69696e', 0.35, { turf: 1 }), silvergrass: g('#a8a389', '#7d785f', '#69696e', 0.4, { turf: 1 }),
+  sheepdown: g('#868a68', '#62684e', '#6b7076', 0.6, { turf: 1 }, { wood: 0.03, crown: '#566038' }), wetsand: g('#857c6c', '#605a4f', '#5f5a50', 0.3, { sand: 1 }),
+  chalkdown: g('#949158', '#6d7243', '#e6dfce', 0.9, { turf: 0.9, gravel: 0.1 }, { wood: 0.03, crown: '#667040' }), chalkcliff: g('#a8a076', '#807d54', '#e8e1d0', 1, { turf: 0.7, gravel: 0.3 }, { wood: 0.05, crown: '#5f6c40' }),
 });
 
 /** The colour of a meadow drifts from pale to deep, over tens of metres and over hundreds. */

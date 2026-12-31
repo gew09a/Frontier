@@ -31,7 +31,7 @@ export const FAR_BARK: Readonly<Record<string, Bark>> = {
 const grows = (like: Growth['like'], stem: string, head: string, pod: string, h = 1, glow = 0.1): Growth => ({ like, stem, head, pod, h, glow });
 export const FAR_GROWTH: Readonly<Record<string, Growth>> = {
   // The zones round the Saltmouth Coast (frontline/near/goods.ts).
-  moor_silvergrass: { like: 'reed', stem: '#b4b7a4', head: '#e2e5de', pod: '#c6c9bb', h: 1.35, glow: 0.12 },
+  moor_silvergrass: { like: 'reed', stem: '#b4b7a4', head: '#eceee8', pod: '#d2d5c8', h: 1.8, glow: 0.12 },
   long_reed: grows('reed', '#8c9458', '#6b4a30', '#a5894e', 1.7), wood_silk: grows('thorn', '#4f6238', '#eef0ea', '#5c4a3a'), roof_hemp: grows('stalk', '#5f7a44', '#7f9a52', '#a99a5c', 1.45), shirt_cotton: grows('tuft', '#6f7a44', '#f4f0e6', '#8a7350'),
   clan_wool: grows('thorn', '#6b7a4a', '#a5673c', '#5a4a3c'), amber_grass: grows('stalk', '#c79a3c', '#e2bc5a', '#a87a2c', 1.35), step_ramie: grows('stalk', '#4f8a44', '#cfe0b0', '#7fa85a', 1.3), court_flax: grows('stalk', '#a8a468', '#f2ead2', '#c2a45c'),
   trail_wool: grows('thorn', '#7d8a78', '#5f4230', '#4c4038'), wick_cotton: grows('tuft', '#4a4650', '#cfc2e6', '#5c5068', 1, 0.3), rime_moss: grows('tuft', '#8fa3a6', '#c9d8d6', '#7a8c90', 0.5), fire_floss: grows('tuft', '#5a3a30', '#ffb060', '#7a3a24', 0.9, 0.5),
