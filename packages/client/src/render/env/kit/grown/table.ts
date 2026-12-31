@@ -1,4 +1,5 @@
 import { growthDef, type ScatterKind } from '@frontier/shared';
+import type { CragAny } from '@frontier/shared/frontline';
 import type { CoverId, DressKind } from '../biomes/types.ts';
 import { grown } from './on.ts';
 
@@ -38,10 +39,12 @@ const look = (model: string, is: number, dyes: Dyes = {}): Look => ({ model, is,
 const each = (shapes: readonly (readonly [string, number])[], ...dyes: Dyes[]): Look[] => dyes.flatMap((d) => shapes.map(([m, is]) => look(m, is, d)));
 const tree = (looks: readonly Look[], leaves: readonly [number, number], more: Partial<GrownRow> = {}): GrownRow => ({ looks, leaves, fit: 'tree', size: [0.65, 1.2], foot: 2.2, wind: 0.34, ...more });
 
+const crag = (m: string): GrownRow => ({ looks: [look(`${m}_a`, 1), look(`${m}_b`, 1)], fit: 'even', size: [0, 9], foot: 0 });
+
 const OAKS = [['oak_grown_a', 16.7], ['oak_grown_b', 18.4], ['oak_grown_c', 14.8], ['oak_grown_d', 19.1]] as const, OLD = [['oak_old_a', 23.7]] as const;
 const BEECHES = [['beech_grown_a', 23.5], ['beech_grown_b', 27], ['beech_grown_c', 20.1]] as const, SPRUCES = [['spruce_grown_a', 27], ['spruce_grown_b', 32], ['spruce_grown_c', 23.5]] as const, BIRCHES = [['birch_grown_a', 14.5], ['birch_grown_b', 17.1], ['birch_grown_c', 12]] as const;
 
-export const GROWN: Readonly<Partial<Record<ScatterKind | DressKind, GrownRow>>> = {
+export const GROWN: Readonly<Partial<Record<ScatterKind | DressKind | CragAny, GrownRow>>> = {
   mossoak: tree([...each(OAKS, {}, { main: '#98a552' }), ...each(OLD, {}, { main: '#728f48' })], [2090, 1900]),
   oak: tree([...each(OLD, {}, { main: '#98a552' }, { main: '#728f48' }), ...each(OAKS, {})], [1840, 1370]),
   // One in six has begun to turn, as ours do.
@@ -56,6 +59,8 @@ export const GROWN: Readonly<Partial<Record<ScatterKind | DressKind, GrownRow>>>
   boulder: { looks: [look('boulder_a', 0.99), look('boulder_b', 0.97), look('boulder_c', 0.82), look('boulder_large_a', 1.69), look('boulder_large_b', 1.99), look('boulder_a', 0.99, { main: '#85857f' }), look('boulder_large_a', 1.69, { main: '#9a958a' })], fit: 'even', size: [0.65, 1.2], foot: 0 },
   hazel: { looks: [look('hawthorn_a', 1.45), look('hawthorn_b', 1.5), look('hawthorn_a', 1.45, { main: '#83a04c' }), look('hawthorn_b', 1.5, { main: '#688c4c' })], fit: 'even', size: [0, 9], foot: 1.6, wind: 0.16, near: 0.42, mid: 1 },
   thicket: { looks: [look('bramble_a', 1.5), look('bramble_b', 1.7), look('hawthorn_a', 1.6, { main: '#5c7c40' })], fit: 'even', size: [0, 9], foot: 0.9, wind: 0.1, near: 0.42, mid: 1 },
+  // One for each look of shared/frontline/cragsBuilt.ts, in its order and as large as delivered: the walls one bumps into are theirs.
+  cliff_low: crag('cliff_4'), cliff_mid: crag('cliff_8'), cliff_high: crag('cliff_16'), sea_stack: crag('sea_stack'),
   heatherbush: { looks: [look('heather_a', 0.7), look('heather_b', 0.9)], fit: 'even', size: [0, 9], foot: 0.4, wind: 0.05 },
 };
 /**
@@ -67,7 +72,7 @@ export const GROWN_COVER: Readonly<Partial<Record<CoverId, { model: string; size
 };
 
 /** Half as broad and as high as ours is at size 1: what a model has to be made to fit. Bushes have nothing to bump into. */
-const BUSHES: Readonly<Partial<Record<string, readonly [r: number, h: number]>>> = { hazel: [1.05, 1.35], thicket: [1.35, 1.3], heatherbush: [0.7, 0.55] };
+const BUSHES: Readonly<Partial<Record<string, readonly [r: number, h: number]>>> = { hazel: [1.05, 1.35], thicket: [1.35, 1.3], heatherbush: [0.7, 0.55], cliff_low: [1, 1], cliff_mid: [1, 1], cliff_high: [1, 1], sea_stack: [1, 1] };
 export function oursOf(kind: string): { r: number; h: number } { const b = BUSHES[kind]; if (b) return { r: b[0], h: b[1] }; const d = growthDef(kind as ScatterKind); return { r: d.r, h: d.h }; }
 /** So many times as large as delivered a look stands there at size 1. `is`: what the packer has measured, if one knows it. */
 export function measure(kind: string, g: GrownRow, l: Look, is = l.is): number { const o = oursOf(kind); return (g.fit === 'tree' ? o.h : o.r) / is; }

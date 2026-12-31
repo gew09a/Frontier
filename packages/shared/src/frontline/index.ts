@@ -26,6 +26,7 @@ export * from './war/yards.ts';
 export * from './holds.ts';
 export * from './camp.ts';
 export * from './landmarks.ts';
+export * from './cragsBuilt.ts';
 export { EXITS } from './exits.ts';
 export * from './horn.ts';
 export * from './lend.ts';
