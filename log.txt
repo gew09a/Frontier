@@ -1,29 +1,35 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/abbeyDoor.test.ts > the door on the coast > is reached on foot from those who send one there, and one gets away from it again
-hollowdown:martin: 257 m straight, 266 m on foot
-hollowdown:philippa: 589 m straight, 658 m on foot
+stdout | tests/integration/world-store.test.ts > a player and the world, in one moment > are stored together: no state of the database ever shows one without the other
+265 quests turned in, the database looked at 3019 times
 
- ✓ packages/server/test/abbeyDoor.test.ts (6 tests) 6229ms
-   ✓ the door on the coast (5)
-     ✓ is reached on foot from those who send one there, and one gets away from it again 3073ms
-     ✓ nobody lies in wait on the step before it, and one stands there in peace for as long as one likes 443ms
-     ✓ says once to whoever is not up to it yet what is behind it, and lets him in all the same 411ms
-     ✓ and whoever was inside when the house was built anew stands before it 713ms
-   ✓ The Abbot's Bell (1)
-     ✓ is taken from the Sister, leads to the door, counts in the pit and is told in Wethercross 1183ms
- ✓ tests/integration/gear-migration.test.ts (2 tests) 1144ms
-   ✓ gear from the first version (2)
-     ✓ is all still there: worn, in the bag and in the bank, with every point it had 664ms
- ✓ packages/client/test/far-towns.test.ts (4 tests) 2237ms
-   ✓ towns seen from afar (4)
-     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 712ms
-     ✓ end up the same whether one has come from afar or was there from the start 917ms
- ✓ packages/server/test/placedMarks.test.ts (1 test) 7ms
+stdout | tests/integration/world-store.test.ts > a player and the world, in one moment > also when the connection breaks in the middle, over and over
+788 quests turned in, the database looked at 9719 times
+
+ ✓ tests/integration/world-store.test.ts (16 tests) 16207ms
+   ✓ the world in the database (6)
+     ✓ is created once, and continues where it stopped 625ms
+     ✓ is never patched up: a partly or completely missing map stops the server 315ms
+     ✓ never forgets a change that arrives in the very moment the last one is confirmed 304ms
+   ✓ a player and the world, in one moment (4)
+     ✓ are stored together: no state of the database ever shows one without the other 1031ms
+     ✓ also when the connection breaks in the middle, over and over 3105ms
+     ✓ a defect on one side does not take the other side down with it 435ms
+   ✓ counters (5)
+     ✓ add up over flushes, servers and outages, exactly once 1353ms
+     ✓ know who was there, for how long, and where 1664ms
+     ✓ do not hold up a shutdown for long after an outage, and are not mistaken for the map 3375ms
+ ✓ packages/server/test/dungeonShare.test.ts (11 tests) 783ms
+   ✓ a fight is measured when it begins (5)
+     ✓ for one to five, and once more when it is lost 417ms
+ ✓ packages/client/test/host.test.ts (4 tests) 490ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 469ms
+ ✓ packages/server/test/walkers.test.ts (1 test) 3ms
 
  Test Files  4 passed (4)
-      Tests  13 passed (13)
-   Start at  21:02:38
-   Duration  19.63s (tests 50%, transform 35%, import 15%)
+      Tests  32 passed (32)
+   Start at  21:02:32
+   Duration  27.68s (tests 64%, transform 24%, import 12%)
 
