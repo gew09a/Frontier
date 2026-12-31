@@ -18,5 +18,8 @@ export function spread(net: Net, starts: Iterable<number>, may: (site: number) =
 }
 /** From whoever it is to this site, in order, both included. */
 export function chainTo(s: Pick<Spread, 'from' | 'next'>, site: number): number[] { const out: number[] = []; if (s.from[site]! < 0) return out; for (let i = site; i >= 0; i = s.next[i]!) out.push(i); return out.reverse(); }
-/** The shortest way from one site to another, whoever has the ground. */
-export const chainBetween = (net: Net, a: number, b: number): number[] => chainTo(spread(net, [a], () => true, 1e6), b);
+/** Everything round a place, and whatever it takes to get there from the portal without going past it: who has all that has shut it in. */
+export function ringRound(net: Net, home: number, place: number, from: number, to: number): number[] {
+  const at = net.sites[place]!, far = (i: number): number => hypot(net.sites[i]!.x - at.x, net.sites[i]!.z - at.z), ways = spread(net, [home], (i) => net.sites[i]!.post !== null && far(i) > from, 1e6), out = new Set<number>();
+  net.sites.forEach((s, i) => { if (s.post && far(i) > from && far(i) < to) for (const j of chainTo(ways, i)) if (net.sites[j]!.post) out.add(j); }); return [...out];
+}
