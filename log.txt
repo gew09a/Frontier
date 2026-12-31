@@ -1,80 +1,44 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontOutposts.test.ts (32 tests | 3 failed) 139724ms
-   ✓ where the outposts lie (3)
-     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 4591ms
-     ✓ joins each of them to its neighbours by ways one can walk, and leaves nobody alone 410ms
-     ✓ is the same every time, and another one on another land 4568ms
-   ❯ what an outpost blocks (1)
-     × is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 2433ms
-   ✓ the first morning (2)
-     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 1242ms
-     ✓ is another one where the land has long been awake: earthworks and forts, each by itself 4ms
-   ✓ taking an outpost (5)
-     ✓ wants the guards gone first; then it is held and not ours, and nothing grows there 97ms
-     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 694ms
-     ✓ goes back if whoever holds it leaves 66ms
-     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 1344ms
-     ✓ works the same way for them: what they have stormed goes back to us if none of them is left before the others come 25ms
-   ❯ the front (12)
-     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 7049ms
-     ✓ builds nothing without timber 315ms
-     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 3494ms
-     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1826ms
-     ✓ goes back where theirs would only wait to be cut off: they take the camp down and are gone 377ms
-     ✓ gives whoever takes a camp a part of what stood there, and the rest burns 4ms
-     × stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 2189ms
-     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 1353ms
-     ✓ is not manned behind the front, but for a crossing or a bridge 12ms
-     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 923ms
-     ✓ never comes back to the portal 8503ms
-     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 30937ms
-   ✓ the ring as it gets longer (2)
-     ✓ is held man by man while it is short, and then by strong points on the best ground, with barricades and patrols between them 8149ms
-     ✓ closes where we have broken in: within minutes there are men behind the gap, on better ground if there is any 289ms
-   ✓ what is saved, and what others ask (3)
-     ✓ comes back as it was, and begins anew on another land 99ms
-     ✓ gives a place that was ours already the ground round it 3ms
-     ✓ says whose ground it is, where the next one of theirs sits, and who is behind their line 2ms
-   ❯ how long it takes (4)
-     ✓ answers more the more of the zone we have and the more of us are on, and hardly at all in the beginning 1ms
-     ✓ lets our men go no further than one road past the last place we have 45ms
-     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 57138ms
-     × starves a town only while the ground round it is ours, and feeds it again when it is not 1532ms
+ ❯ packages/client/test/front-gates.test.ts (5 tests | 1 failed) 134619ms
+   ✓ leads home through a gate from every side, and out again 282ms
+   ✓ walks round it when it lies between 28ms
+   ✓ goes straight on where no wall stands, and between two who are both within 0ms
+   × does not lead in circles round the camp, whatever the road says 19966ms
+   ✓ nor from one trunk to the next with the camp between them 114339ms
+ ✓ packages/client/test/crags.test.ts (8 tests) 185ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/frontOutposts.test.ts > what an outpost blocks > is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill
-AssertionError: o736: expected 2.9348684402877754 to be less than 0.5
- ❯ packages/server/test/frontOutposts.test.ts:50:206
+ FAIL  packages/client/test/front-gates.test.ts > does not lead in circles round the camp, whatever the road says
+AssertionError: expected [ …(8) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "-150,-856 to -260,-1190: 0 m for 351, 0 times through the wall, 351 left",
++   "-260,-1190 to -150,-856: 0 m for 351, 0 times through the wall, 351 left",
++   "-158,-813 to -260,-1190: 0 m for 391, 0 times through the wall, 391 left",
++   "-260,-1190 to -158,-813: 0 m for 391, 0 times through the wall, 391 left",
++   "-173,-846 to -260,-1190: 0 m for 355, 0 times through the wall, 355 left",
++   "-260,-1190 to -173,-846: 0 m for 355, 0 times through the wall, 355 left",
++   "-199,-833 to -260,-1190: 0 m for 362, 0 times through the wall, 362 left",
++   "-260,-1190 to -199,-833: 0 m for 362, 0 times through the wall, 362 left",
++ ]
+
+ ❯ packages/client/test/front-gates.test.ts:49:15
 
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
-
- FAIL  packages/server/test/frontOutposts.test.ts > the front > stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there
-AssertionError: expected 1 to be greater than 1
- ❯ packages/server/test/frontOutposts.test.ts:116:517
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
-
- FAIL  packages/server/test/frontOutposts.test.ts > how long it takes > starves a town only while the ground round it is ours, and feeds it again when it is not
-AssertionError: expected 0.005747126436781609 to be greater than 0.6
- ❯ packages/server/test/frontOutposts.test.ts:176:294
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 12 passed (13)
+   Start at  13:39:04
+   Duration  144.63s (tests 93%, transform 5%, import 2%)
 
 
- Test Files  1 failed (1)
-      Tests  3 failed | 29 passed (32)
-   Start at  13:38:57
-   Duration  146.00s (tests 96%, transform 3%, import 1%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontOutposts.test.ts,title=packages/server/test/frontOutposts.test.ts > what an outpost blocks > is the road%2C the bridge or the pass beside it%2C a few steps wide%2C and nothing at all where there is only a hill,line=50,column=206::AssertionError: o736: expected 2.9348684402877754 to be less than 0.5%0A ❯ packages/server/test/frontOutposts.test.ts:50:206%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontOutposts.test.ts,title=packages/server/test/frontOutposts.test.ts > the front > stands on both sides of open country%3A new fires of theirs behind the gap%2C sent for from the places there,line=116,column=517::AssertionError: expected 1 to be greater than 1%0A ❯ packages/server/test/frontOutposts.test.ts:116:517%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontOutposts.test.ts,title=packages/server/test/frontOutposts.test.ts > how long it takes > starves a town only while the ground round it is ours%2C and feeds it again when it is not,line=176,column=294::AssertionError: expected 0.005747126436781609 to be greater than 0.6%0A ❯ packages/server/test/frontOutposts.test.ts:176:294%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/front-gates.test.ts,title=packages/client/test/front-gates.test.ts > does not lead in circles round the camp%2C whatever the road says,line=49,column=15::AssertionError: expected [ …(8) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "-150,-856 to -260,-1190: 0 m for 351, 0 times through the wall, 351 left",%0A+   "-260,-1190 to -150,-856: 0 m for 351, 0 times through the wall, 351 left",%0A+   "-158,-813 to -260,-1190: 0 m for 391, 0 times through the wall, 391 left",%0A+   "-260,-1190 to -158,-813: 0 m for 391, 0 times through the wall, 391 left",%0A+   "-173,-846 to -260,-1190: 0 m for 355, 0 times through the wall, 355 left",%0A+   "-260,-1190 to -173,-846: 0 m for 355, 0 times through the wall, 355 left",%0A+   "-199,-833 to -260,-1190: 0 m for 362, 0 times through the wall, 362 left",%0A+   "-260,-1190 to -199,-833: 0 m for 362, 0 times through the wall, 362 left",%0A+ ]%0A%0A ❯ packages/client/test/front-gates.test.ts:49:15%0A%0A
