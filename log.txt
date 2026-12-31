@@ -1,15 +1,76 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/frontAssault.test.ts > a post > stands full of squads, falls quarter by quarter with its officer, and is ours after three waves
-67 5 5 5 5 5 5 5 5 5 6 5 6 5 officers Vhar Master Slinger gap 15.0
+ ❯ packages/server/test/frontTales.test.ts (25 tests | 2 failed) 80943ms
+   ❯ every quest there is (11)
+     ✓ counts no other camps in words than there are 3ms
+     ✓ leads to nothing that lies under a wall 13696ms
+     ✓ leads whoever wants something rare to the camps before a captain, and to him when they are gone 220ms
+     ✓ says what it wants, short enough to be read 7ms
+     ✓ nobody has two names, and nobody at the portal stands in anything, however far it has grown 13ms
+     ✓ gives everybody a plain job and an ordinary sentence 3ms
+     × can be had, done and handed in, as written and as made for every node 24497ms
+     ✓ hangs on no board that cannot be done, and what hangs there can 18684ms
+     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 6091ms
+     ✓ puts the thief where the arrow goes, for as long as somebody is after him 4016ms
+     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 5362ms
+   ✓ the first evening (4)
+     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 383ms
+     ✓ from the bare rise one sees the smoke of all three places, and from where they count us, us 31ms
+     ✓ leads to a herd for meat, counts what is on it, and what is in the stores no longer counts when it has gone 49ms
+     ✓ things come for the lamp lot by lot as long as somebody stands by it, and when he has fallen they begin again 157ms
+   ✓ the way of a place (5)
+     ✓ Rook gets up when the last camp has fallen: he waits before the place, not behind whoever comes from there 82ms
+     ✓ whoever comes when a place is ours already is not sent there, nor asked to break its camps 34ms
+     ✓ whoever has walked the wagons there waits for those on them to get down, and is not paid off before 86ms
+     ✓ whoever is told of somebody who lies there dead already is told that, not to kill him 50ms
+     ✓ what somebody else has done meanwhile is done 160ms
+   ❯ what one really does (5)
+     ✓ counts: goods, a hammer, spare gear, the horn 127ms
+     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 441ms
+     × leads whoever wants hides to beasts that have them on, and on to the next herd when these are gone 93ms
+     ✓ asks in every land for what that land has 1ms
+     ✓ leads to the old beast wherever it is this hour, and into its den when it has gone home 187ms
 
- ✓ packages/server/test/frontAssault.test.ts (1 test) 15473ms
-   ✓ a post (1)
-     ✓ stands full of squads, falls quarter by quarter with its officer, and is ours after three waves 7282ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
 
- Test Files  1 passed (1)
-      Tests  1 passed (1)
-   Start at  14:30:04
-   Duration  15.70s (tests 99%)
+ FAIL  packages/server/test/frontTales.test.ts > every quest there is > can be had, done and handed in, as written and as made for every node
+AssertionError: expected [ …(3) ] to deeply equal []
 
+- Expected
++ Received
+
+- []
++ [
++   "tale:shore:learn_grit: tale:shore:learn_grit: {\"x\":-1952,\"z\":-1192,\"r\":24,\"g\":0}: expected false to be true // Object.is equality",
++   "tale:shore:learn_clear_mind: tale:shore:learn_clear_mind: {\"x\":-1952,\"z\":-1192,\"r\":24,\"g\":0}: expected false to be true // Object.is equality",
++   "tale:shore:learn_field_dressing: tale:shore:learn_field_dressing: {\"x\":-1952,\"z\":-1192,\"r\":24,\"g\":0}: expected false to be true // Object.is equality",
++ ]
+
+ ❯ packages/server/test/frontTales.test.ts:211:18
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/server/test/frontTales.test.ts > what one really does > leads whoever wants hides to beasts that have them on, and on to the next herd when these are gone
+AssertionError: expected 14.0356688476182 to be greater than 40
+ ❯ packages/server/test/frontTales.test.ts:388:60
+    386|     g.to(first.x + 30, first.z); expect(g.until(() => herd().length > …
+    387|     for (const e of [...g.zone.enemies.values()]) if (Math.hypot(e.hom…
+    388|     expect(Math.hypot(at().x - first.x, at().z - first.z)).toBeGreater…
+       |                                                            ^
+    389|   }, 120_000);
+    390|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 23 passed (25)
+   Start at  14:29:12
+   Duration  81.22s (tests 100%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > every quest there is > can be had%2C done and handed in%2C as written and as made for every node,line=211,column=18::AssertionError: expected [ …(3) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "tale:shore:learn_grit: tale:shore:learn_grit: {\"x\":-1952,\"z\":-1192,\"r\":24,\"g\":0}: expected false to be true // Object.is equality",%0A+   "tale:shore:learn_clear_mind: tale:shore:learn_clear_mind: {\"x\":-1952,\"z\":-1192,\"r\":24,\"g\":0}: expected false to be true // Object.is equality",%0A+   "tale:shore:learn_field_dressing: tale:shore:learn_field_dressing: {\"x\":-1952,\"z\":-1192,\"r\":24,\"g\":0}: expected false to be true // Object.is equality",%0A+ ]%0A%0A ❯ packages/server/test/frontTales.test.ts:211:18%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > what one really does > leads whoever wants hides to beasts that have them on%2C and on to the next herd when these are gone,line=388,column=60::AssertionError: expected 14.0356688476182 to be greater than 40%0A ❯ packages/server/test/frontTales.test.ts:388:60%0A%0A
