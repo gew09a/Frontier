@@ -122,7 +122,17 @@ def river(r, k):
     lv = np.interp(s / s[-1], q[:, 0] / q[-1, 0], q[:, 1])
     # Where a road goes through (`calm`: x, z) it does not fall in steps.
     over = dict(fast=np.max([smooth(75, 35, np.hypot(x - a, z - b)) for a, b in r['calm']], 0)) if 'calm' in r else {}
-    return Dr.bed(dict(x=x, z=z, level=lv, half=np.interp(s / s[-1], [0, 1], r['half']), kind='river', name=r['name'], young=1, head='spring', mouth='sea' if lv[-1] < 0.05 else 'river', deepcut=r.get('gorge', []), **over), 40 + k, 0.8, r['falls'])
+    r = Dr.bed(dict(x=x, z=z, level=lv, half=np.interp(s / s[-1], [0, 1], r['half']), kind='river', name=r['name'], young=1, head='spring', mouth='sea' if lv[-1] < 0.05 else 'river', deepcut=r.get('gorge', []), **over), 40 + k, 0.8, r['falls'])
+    s = H.along(r['x'], r['z'])
+    for a, b in saltshape.FALLS:
+        d = np.hypot(r['x'] - a, r['z'] - b)
+        if d.min() < 30:
+            # Hardly any slope up to the lip, then all of it at once, and a pool.
+            t, near = s[int(np.argmin(d))], lambda q: float(np.interp(q, s, r['level']))
+            up, low, k = near(t - 90), near(t + 90), np.abs(s - t) < 90
+            r['level'][k] = np.interp(s[k], [t - 90, t - 4, t + 4, t + 90], [up, up - 0.9, low + 0.9, low])
+            say(f"{r['name']} falls {up - low:.0f} m at {a}, {b}")
+    return r
 
 
 def rivers_():
@@ -278,13 +288,15 @@ def outer(h, inland, calm, wet):
 
 # ---------------------------------------------------------------- what is made good again
 
-def closed(h, was):
-    """A wall gets gaps where one can walk up, so that the land is no maze. In the rock between two countries there is none: there it keeps the face it was drawn with."""
+def closed(h, was, tall=None):
+    """A wall gets gaps where one can walk up, so that the land is no maze. In the rock between two countries there is none: there it keeps the face it was drawn with. Nor in what is `tall` (0 to 1): whoever draws an edge
+    across the country says himself where it can be climbed."""
     slope = lambda a: np.hypot(*np.gradient(blur(a, 5, CELL), CELL))
     core = np.zeros(h.shape, np.float32)
     for line, _steep, _rag in P.BORDERS:
         win, d, half, high = ridge_of(line, ())
         core[win] = np.maximum(core[win], smooth(half + 26, half + 10, d) * smooth(14, 24, high))
+    core = core if tall is None else np.maximum(core, tall)
     k = blur(core * smooth(0.95, 0.7, slope(h)) * smooth(0.95, 1.2, slope(was)), 9, CELL)
     return h + (was - h) * np.clip(2.2 * k, 0, 1)
 
@@ -354,7 +366,7 @@ def ramps(h):
 
 def make():
     rivers = rivers_()
-    g, inland, core, within, who, bare = terrain()
+    g, inland, core, within, who, bare, heath = terrain()
     top, rise = g, np.maximum(120 * core, 0)
     say('the land as it is')
     # The sea: a strand where the land is low, a cliff where it is high.
@@ -417,7 +429,8 @@ def make():
     # At the rim of a very high cliff it would throw up a crest that was never there.
     round_ = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
     h = np.clip(h, cv2.erode(was, round_) - 0.5, cv2.dilate(was, round_) + 0.5)
-    h = closed(h, was)
+    disc = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
+    h = closed(h, was, smooth(18, 28, blur(cv2.dilate(was, disc) - cv2.erode(was, disc), 8, CELL)))
     h = M.crumbs(h, hold)
     h = h + (was - h) * faces
     h = filled(h, rise, wet, inland, np.maximum(keep, dug))
@@ -425,7 +438,7 @@ def make():
     # Rocks in the sea before the cliffs. Last, for they are to stay as steep as they are drawn.
     h = zoneform.stacks(zoneform.Sheet(xs, zs), h, saltshape.STACKS)
     say('walls and slopes')
-    return dict(h=h.astype(np.float32), inland=inland, calm=calm, rivers=rivers, outside=outside, yaws=yaws, wet=wet, stands=stands, rise=rise, core=core, who=who, bare=bare, border=within, lake=lake, lakes=lake_list)
+    return dict(h=h.astype(np.float32), inland=inland, calm=calm, rivers=rivers, outside=outside, yaws=yaws, wet=wet, stands=stands, rise=rise, core=core, who=who, bare=bare, heath=heath, border=within, lake=lake, lakes=lake_list)
 
 
 def main():

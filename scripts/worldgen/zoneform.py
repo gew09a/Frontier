@@ -94,9 +94,13 @@ def table(sheet, h, t, k):
     d = np.where(put > 0, d, -d)
     top = lay(sheet, win, t['pins']) + t.get('roll', 12.0) * sheet.noise(win, 5100 + k, 460, 4) + 3 * sheet.noise(win, 5130 + k, 140, 3)
     was = h[win]
+    # An edge is one all along: however low the high country happens to roll there, it stands `least` metres over the ground before it. Where the rim says grass it may come down.
+    rock = smooth(0.5, 0.66, crag)
+    front = cv2.blur(was, (2 * int(90 / sheet.cell) + 1,) * 2)
+    top = top + np.maximum(t.get('least', 0) - (top - front), 0) * rock * smooth(190, 40, d)
     drop = np.maximum(top - was, 0)
-    # How much of it is crag goes up and down along the edge, and here and there it is a slope of grass.
-    share = np.clip(crag * (1 + 1.1 * sheet.noise(win, 5160 + k, 170, 3)), 0, 0.88)
+    # How much of it is crag goes up and down along the edge, and where it is meant to be climbed it is a slope of grass.
+    share = np.clip(crag * (1 + (1.1 - 0.85 * rock) * sheet.noise(win, 5160 + k, 170, 3)), 0, 0.88)
     share = share * smooth(5, 14, share * drop)
     wall = np.maximum(share * drop / 2.7, 0.01)
     wide = wide * np.clip(0.55 + drop / 130, 0.5, 1.25) * (1 + 0.5 * sheet.noise(win, 5190 + k, 210, 2))

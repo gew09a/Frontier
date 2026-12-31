@@ -47,6 +47,12 @@ def grown(m):
             share['heath'] += 0.45 * gone * smooth(-0.15, 0.25, n1)
         above = cv2.dilate(np.where(steep > 0.95, h, -1e3).astype(np.float32), np.ones((9, 9), np.uint8))
         share['scree'] += 0.9 * smooth(3, 12, above - h) * smooth(1.0, 0.6, steep) * smooth(-0.2, 0.2, n2)
+    # A heath is open: heather, gorse and grass, and a fir where one has got through.
+    if 'heath' in m:
+        gone = 0.93 * share['conifer'] * m['heath']
+        share['conifer'] -= gone
+        share['heath'] += 0.8 * gone
+        share['meadow'] += 0.3 * gone
     # Whatever the country: walls are rock, high tops snow, the sea's edge sand, and beside standing water it is green and wet.
     wall = smooth(0.75, 1.15, steep)
     damp = smooth(30, 4, far_from((m['lake'] > 0) & np.isin(m['lake'], [i + 1 for i, l in enumerate(m['lakes']) if l['kind'] != 'lava']))) * smooth(0.5, 0.2, steep)

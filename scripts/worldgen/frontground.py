@@ -39,8 +39,8 @@ def terrain():
     h = h + (np.maximum(drawn, 1.5) - h) * S.INNER
     wall = np.where(in_ < 0, -wall, wall)
     core = np.clip(1 - np.abs(wall) / 85, 0, 1) * (inland > -20)
-    who, bare = grounds(h, inland, wall, water=far_from(q(S.ACC) > 9000))
-    return h.astype(np.float32), inland, core.astype(np.float32), wall, who, bare
+    who, bare, heath = grounds(h, inland, wall, water=far_from(q(S.ACC) > 9000))
+    return h.astype(np.float32), inland, core.astype(np.float32), wall, who, bare, heath
 
 
 def drawn_at(pins, X, Z_):
@@ -72,11 +72,12 @@ def grounds(h, inland, wall, water):
     who[wood > 0.34] = of('f_underbough')
     who[(inland < 170 + 60 * n2) & (wood < 0.6)] = of('f_strand')
     who[(drawn_at(Z.FENS, X, Z_) > 0.42) & (slope < 0.16) & (inland > 110)] = of('f_fen')
-    who[(drawn_at(Z.HEATHS, X, Z_) > 0.45) | (soft > 150 + 25 * n1) | (np.abs(wall) < 430 + 120 * n2)] = of('f_shoulder')
+    heath = drawn_at(Z.HEATHS, X, Z_)
+    who[(heath > 0.45) | (soft > 150 + 25 * n1) | (np.abs(wall) < 430 + 120 * n2)] = of('f_shoulder')
     for _k in range(3):
         votes = [blur((who == i + 1).astype(np.float32), 24, CELL) for i in range(len(P.COUNTRIES))]
         who = (np.argmax(votes, 0) + 1).astype(np.uint8)
-    return who, bare.astype(np.float32)
+    return who, bare.astype(np.float32), smooth(0.35, 0.6, heath) * smooth(0.9, 0.3, wood)
 
 
 def drawn_ways():

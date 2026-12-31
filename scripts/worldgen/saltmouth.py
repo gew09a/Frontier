@@ -28,7 +28,7 @@ SIZE_OF = dict(threshold='camp', gullstair='post', redmeadow='village', bellows=
 # Where people live off the land: how far their fields reach, metres.
 FARMS = dict(redmeadow=560, longbridge=620, coldlantern=480, stepfield=520, saltteeth=340, highseat=460)
 # About where, which way the gate looks (0 south, 90 east), how the level ground is turned.
-ABOUT = dict(threshold=(-140, -860, 80, 0), gullstair=(-740, -1390, 150, 20), redmeadow=(360, -1610, 200, 0), bellows=(1400, -2330, -80, 60), underbough=(1730, 990, -70, 0), longbridge=(1480, -830, -80, 75), windgate=(2790, -760, 270, -30), coldlantern=(2110, 60, -60, 30), highseat=(2290, 650, -90, 0), saltteeth=(300, 900, 0, 80),
+ABOUT = dict(threshold=(-140, -860, 80, 0), gullstair=(-740, -1390, 150, 20), redmeadow=(360, -1610, 200, 0), bellows=(1400, -2330, -80, 60), underbough=(1730, 990, -70, 0), longbridge=(1480, -830, -80, 75), windgate=(2790, -760, 270, -30), coldlantern=(2110, 60, -60, 30), highseat=(2245, 650, -90, 0), saltteeth=(300, 900, 0, 80),
              tanpits=(990, 1450, -30, -40), drumfield=(1880, 1620, -90, 15), stepfield=(1190, 2650, -80, -60), deafwater=(2210, -1440, 200, 0))
 
 
