@@ -1,1 +1,13 @@
-without our line: mean 0.90 ms, 95 of 100 8.35 most 14.8 ; while all of it comes to life, most 93.6 soldiers 49 living 1648
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontCache.test.ts (2 tests) 8764ms
+   ✓ an ancient cache (2)
+     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 2912ms
+     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 1009ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  14:46:35
+   Duration  8.90s (tests 99%, transform 1%)
+
