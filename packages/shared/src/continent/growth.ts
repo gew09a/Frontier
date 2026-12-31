@@ -125,7 +125,7 @@ export const BIOME_GROWTH: Readonly<Record<BiomeId, BiomeGrowth>> = alike({
 }, {
   // Eastwood Vale: oak, beech and birch, all of them red, copper or gold.
   copperwood: b(58, 0.22, 64, [['redoak', 0.36, 0.65, 1.1], ['goldbeech', 0.32, 0.75, 1.1], ['goldbirch', 0.14, 0.8, 1.15], ['stump', 0.03, 0.5, 0.9], ['log', 0.07, 0.7, 1.2], ['boulder', 0.08, 0.6, 1.6]]),
-  valemead: b(3, 0.88, 110, [['redoak', 0.3, 0.7, 1.05], ['goldbirch', 0.26, 0.8, 1.1], ['rowan', 0.2, 0.8, 1.2], ['boulder', 0.24, 0.5, 1.4]]),
+  valemead: b(3, 0.88, 110, [['redoak', 0.34, 0.7, 1.05], ['goldbirch', 0.3, 0.8, 1.1], ['windthorn', 0.12, 0.7, 1.2], ['boulder', 0.24, 0.5, 1.4]]),
   larchwood: b(56, 0.35, 60, [['spruce', 0.44, 0.75, 1.25], ['larch', 0.2, 0.85, 1.1], ['goldbirch', 0.14, 0.8, 1.1], ['goldbeech', 0.08, 0.7, 0.95], ['snag', 0.04, 0.8, 1.1], ['boulder', 0.1, 0.9, 1.8]]),
   // The Western Moors: not one tree. What stands up is stone.
   moorheath: b(5, 0.75, 60, [['tor', 0.04, 0.9, 1.4], ['crag', 0.2, 0.5, 1.3], ['menhir', 0.05, 0.7, 1.15], ['boulder', 0.71, 0.5, 1.7]], [['stonering', 0.12], ['avenue', 0.05]]),
