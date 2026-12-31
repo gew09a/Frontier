@@ -1,1 +1,1 @@
-with our line: mean 3.04 ms, 95 of 100 12.50 most 24.5 ; while all of it comes to life, most 133.1 soldiers 450 living 2077
+without our line: mean 0.90 ms, 95 of 100 8.35 most 14.8 ; while all of it comes to life, most 93.6 soldiers 49 living 1648
