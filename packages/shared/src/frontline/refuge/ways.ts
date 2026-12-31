@@ -7,6 +7,8 @@ export interface Ways { /** From here to there, both ends included; null: there 
 const CELL = 1.1, NEXT = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]] as const;
 /** What it costs to brush past something: people keep a little away from ropes and corners. */
 const BRUSH = 0.9;
+/** Whoever has looked at so many steps gives up: it is for a picture, and nobody waits for it. */
+const MOST = 6000;
 
 export function waysOver(mid: Foot, half: number, solid: (x: number, z: number) => boolean): Ways {
   const n = Math.ceil((half * 2) / CELL), x0 = mid.x - half, z0 = mid.z - half, known = new Uint8Array(n * n), cost = new Float64Array(n * n), from = new Int32Array(n * n), round = new Int32Array(n * n), done = new Int32Array(n * n); let turn = 0;
@@ -23,17 +25,17 @@ export function waysOver(mid: Foot, half: number, solid: (x: number, z: number) 
     open, near,
     find(a, b) {
       const p = near(a), q = near(b); if (!p || !q) return null; if (clear(p, q)) return [p, q];
-      const [pi, pj] = cell(p), [qi, qj] = cell(q), start = pj * n + pi, goal = qj * n + qi, guess = (k: number): number => { const dx = Math.abs((k % n) - qi), dz = Math.abs(Math.floor(k / n) - qj); return Math.max(dx, dz) + 0.414 * Math.min(dx, dz); };
-      turn++; heap.length = worth.length = 0; round[start] = turn; cost[start] = 0; from[start] = -1; push(start, guess(start)); let found = false;
+      const [pi, pj] = cell(p), [qi, qj] = cell(q), /* From there to here: a pocket nobody gets into is small, and soon known through and through. */ start = qj * n + qi, goal = pj * n + pi, guess = (k: number): number => { const dx = Math.abs((k % n) - pi), dz = Math.abs(Math.floor(k / n) - pj); return Math.max(dx, dz) + 0.414 * Math.min(dx, dz); };
+      turn++; heap.length = worth.length = 0; round[start] = turn; cost[start] = 0; from[start] = -1; push(start, guess(start)); let found = false, looked = 0;
       while (heap.length) {
-        const k = pop(); if (k === goal) { found = true; break; } if (done[k] === turn) continue; done[k] = turn; const i = k % n, j = Math.floor(k / n), c = cost[k]!;
+        const k = pop(); if (k === goal) { found = true; break; } if (done[k] === turn) continue; done[k] = turn; if (++looked > MOST) return null; const i = k % n, j = Math.floor(k / n), c = cost[k]!;
         for (const [dx, dz, l] of NEXT) {
           if (!free(i + dx, j + dz) || (dx && dz && (!free(i + dx, j) || !free(i, j + dz)))) continue;
           const t = (j + dz) * n + i + dx, tight = !free(i + dx + 1, j + dz) || !free(i + dx - 1, j + dz) || !free(i + dx, j + dz + 1) || !free(i + dx, j + dz - 1), w = c + l + (tight ? BRUSH : 0);
           if (round[t] === turn && cost[t]! <= w) continue; round[t] = turn; cost[t] = w; from[t] = k; push(t, w + guess(t));
         }
       }
-      if (!found) return null; const back: Foot[] = []; for (let k = from[goal]!; k >= 0 && k !== start; k = from[k]!) back.push(at(k)); const all = [p, ...back.reverse(), q], out: Foot[] = [p];
+      if (!found) return null; const back: Foot[] = []; for (let k = from[goal]!; k >= 0 && k !== start; k = from[k]!) back.push(at(k)); const all = [p, ...back, q], out: Foot[] = [p];
       // Straight on as far as one can see.
       for (let i = 0; i < all.length - 1;) { let j = Math.min(all.length - 1, i + 22); while (j > i + 1 && !clear(all[i]!, all[j]!)) j--; out.push(all[j]!); i = j; }
       return out;
