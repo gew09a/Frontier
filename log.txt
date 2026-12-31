@@ -1,14 +1,31 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-way.test.ts (3 tests) 16921ms
-   ✓ the way the arrow leads (3)
-     ✓ leads from the camp to everything a newcomer is sent for 7162ms
-     ✓ and from each heap to the next ones, from whichever side he comes 2843ms
-     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1891ms
+ ✓ packages/server/test/frontJobs.test.ts (17 tests) 34515ms
+   ✓ where they are (1)
+     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 8150ms
+   ✓ people let out of cages (2)
+     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 5672ms
+     ✓ once for both of a party, and not for somebody who is nobody's friend 560ms
+   ✓ things set on fire (2)
+     ✓ burn, count once, stay black for a while, and are there again 2017ms
+     ✓ and who owns the place is what it was 600ms
+   ✓ a spot that is held (5)
+     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 810ms
+     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 1013ms
+     ✓ is over even if one of them hangs behind a rock where nobody gets to him 732ms
+     ✓ is lost when nobody stands by it any more, and nothing is lost by that 836ms
+   ✓ somebody walked along a road (4)
+     ✓ goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 1640ms
+     ✓ fights a little himself, and when he falls one asks him again 934ms
+     ✓ gets back onto the road even if something stands all round him 600ms
+     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 867ms
+   ✓ tracks (2)
+     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 658ms
+     ✓ end at a chest where nobody lives 606ms
 
  Test Files  1 passed (1)
-      Tests  3 passed (3)
+      Tests  17 passed (17)
    Start at  19:30:15
-   Duration  17.08s (tests 100%)
+   Duration  34.78s (tests 100%)
 
