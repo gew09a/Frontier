@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LAND_HALF } from '../frontline/near/switch.ts';
 import { UNDER_M } from '../caves/under.ts';
 import { ACCOUNT_FILTERS, ACCOUNT_SORTS, MUTE_MAX_MIN } from '../protocol/dev.ts';
 import { MAX_LEVEL } from '../constants.ts';
@@ -12,7 +13,7 @@ export const ownerDevSchemas = [
   z.strictObject({ k: z.literal('person'), do: z.enum(['goto', 'bring', 'watch', 'heal', 'free', 'kick']), id }),
   z.strictObject({ k: z.literal('mute'), id, minutes: z.number().int().min(0).max(MUTE_MAX_MIN) }),
   z.strictObject({ k: z.literal('unwatch') }),
-  z.strictObject({ k: z.literal('toPoint'), zone: z.enum(Object.keys(ZONES) as [ZoneId, ...ZoneId[]]), x: z.number().min(-5120).max(2 * UNDER_M + 5120), z: z.number().min(-5120).max(5120) }),
+  z.strictObject({ k: z.literal('toPoint'), zone: z.enum(Object.keys(ZONES) as [ZoneId, ...ZoneId[]]), x: z.number().min(-LAND_HALF).max(2 * UNDER_M + LAND_HALF), z: z.number().min(-LAND_HALF).max(LAND_HALF) }),
   z.strictObject({ k: z.literal('untale'), id: key }),
   z.strictObject({ k: z.literal('spawn'), id: key, n: z.number().int().min(1).max(10), level: z.number().int().min(1).max(MAX_LEVEL + 10).optional() }),
   z.strictObject({ k: z.literal('remove'), id: id.optional() }),

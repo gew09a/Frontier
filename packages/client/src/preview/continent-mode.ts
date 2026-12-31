@@ -1,3 +1,5 @@
+import { NEAR_M } from '@frontier/shared/frontline';
+import { neighborsFor } from '../game/nearLand.ts';
 import * as THREE from 'three';
 import { AT_HOME, giants, REGION_IDS, ZONES, caveFloor, contHeight, onSheet, underlandOf, contSites, installLand, liftAt, showStage, doorPlace, isDungeon, siteById, theLand, cellGround, type RegionId } from '@frontier/shared';
 import { ensureLand } from '../net/land.ts';
@@ -50,8 +52,11 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
   const art = q.has('art') ? await worldArt(q) : null, wild = (cx: number, cz: number) => cellGround(cx, cz).scatter;
   const hurry = (): number => 60, t0 = performance.now(), zone = { ...ZONES.continent, spawn: spot(q) };
   placeSet(q, zone.spawn);
+  // &near=1: with the coast's neighbors. &late=1: one comes when everything stands already, as in the game.
+  if (!q.has('late')) await neighborsFor(zone.spawn, NEAR_M.page);
   const env = await runSteps(practice || q.has('alone') ? continentSteps(zone, { land: theLand(), trees: art ? art.trees(wild) : wild }) : continentSteps(zone), hurry, () => {}), created = Math.round(performance.now() - t0);
   scene.add(env.object); art?.stand(scene, env.models);
+  if (q.has('late')) await neighborsFor(zone.spawn, NEAR_M.page);
   const fog = new THREE.Fog(0, 1, 2), focus = new THREE.Vector3(), cast = new THREE.Group();
   scene.fog = fog; scene.add(cast);
   let clock = 10;

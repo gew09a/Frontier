@@ -1,4 +1,4 @@
-import { cutOffAt, groundAt, type OutpostId, type SiteId, type WireOutpost } from '@frontier/shared/frontline';
+import { cutOffAt, groundAt, nearAt, type OutpostId, type SiteId, type WireOutpost } from '@frontier/shared/frontline';
 import { outposts, type BandNow, type OutpostNow } from '../../game/outpostGround.ts';
 import { glyph, type Glyph } from '../atlas/glyphs.ts';
 import type { Sign, Tie } from '../atlas/marks.ts';
@@ -58,4 +58,4 @@ export function* dotsNear(x: number, z: number, m: number, now: number): Generat
   for (const b of outposts.bands()) { const p = outposts.bandAt(b, now); if (Math.abs(p.x - x) < m && Math.abs(p.z - z) < m) yield { x: p.x, z: p.z, look: b.side === 'ours' ? 'moving-ours' : 'moving-theirs' }; }
 }
 /** Whose ground one stands on, and whether one is cut off there; null: there is no such front here, and the line of old says it (behind.ts). */
-export function groundHere(x: number, z: number): { side: 'ours' | 'held' | 'theirs' | 'nobody'; cut: boolean } | null { const f = outposts.front(); return f && { side: groundAt(f, x, z), cut: cutOffAt(f, x, z) }; }
+export function groundHere(x: number, z: number): { side: 'ours' | 'held' | 'theirs' | 'nobody'; cut: boolean } | null { if (nearAt(x, z)) return { side: 'theirs', cut: true }; const f = outposts.front(); return f && { side: groundAt(f, x, z), cut: cutOffAt(f, x, z) }; }

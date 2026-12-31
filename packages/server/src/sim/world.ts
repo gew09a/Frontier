@@ -31,6 +31,7 @@ import { refreshBuild } from '../world/talents.ts';
 import { beginInVale } from '../world/vale/training.ts';
 import type { WorldSnapshot, WorldStore } from '../world/types.ts';
 import { isRugged, sureGround } from './footing.ts';
+import { bringUnder } from '../world/frontline/near.ts';
 import { respawnPoint, spawnPoint } from './spawnPoint.ts';
 import { teleportPlayer } from './teleport.ts';
 import { tickZone } from './tick.ts';
@@ -266,6 +267,7 @@ function savedSpot(zone: Zone, at: { x: number; z: number; yaw: number }): { x: 
     return zone.underland ? savedSpot(zone, { ...at, x }) : null;
   }
   // Where the land is worked over between two versions, he may be in a wall now, down a crack or in a river: then the nearest place he can walk away from.
+  bringUnder(zone, at.x, at.z);
   const free = isRugged(zone) ? sureGround(zone, at.x, at.z) : { ...resolveCollisions(zone.collision, at.x, at.z, 0.5) };
   if (!free) return null;
   const { x, z } = free;
