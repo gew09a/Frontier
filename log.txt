@@ -1,51 +1,56 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 5 tests using 1 worker
 
- ❯ packages/server/test/frontTales.test.ts (25 tests | 1 failed | 23 skipped) 8093ms
-   ✓ every quest there is (11)
-     ↓ counts no other camps in words than there are
-     ↓ leads to nothing that lies under a wall
-     ↓ leads whoever wants something rare to the camps before a captain, and to him when they are gone
-     ✓ says what it wants, short enough to be read 9ms
-     ↓ nobody has two names, and nobody at the portal stands in anything, however far it has grown
-     ↓ gives everybody a plain job and an ordinary sentence
-     ↓ can be had, done and handed in, as written and as made for every node
-     ↓ hangs on no board that cannot be done, and what hangs there can
-     ↓ in peace sends nobody after what does not live there, nor after more of it than there is
-     ↓ puts the thief where the arrow goes, for as long as somebody is after him
-     ↓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid
-   ↓ the first evening (4)
-     ↓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from
-     ↓ from the bare rise one sees the smoke of all three places, and from where they count us, us
-     ↓ leads to a herd for meat, counts what is on it, and what is in the stores no longer counts when it has gone
-     ↓ things come for the lamp lot by lot as long as somebody stands by it, and when he has fallen they begin again
-   ↓ the way of a place (5)
-     ↓ Rook gets up when the last camp has fallen: he waits before the place, not behind whoever comes from there
-     ↓ whoever comes when a place is ours already is not sent there, nor asked to break its camps
-     ↓ whoever has walked the wagons there waits for those on them to get down, and is not paid off before
-     ↓ whoever is told of somebody who lies there dead already is told that, not to kill him
-     ↓ what somebody else has done meanwhile is done
-   ❯ what one really does (5)
-     ↓ counts: goods, a hammer, spare gear, the horn
-     × leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 3012ms
-     ↓ leads whoever wants hides to beasts that have them on, and on to the next herd when these are gone
-     ↓ asks in every land for what that land has
-     ↓ leads to the old beast wherever it is this hour, and into its den when it has gone home
-
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  packages/server/test/frontTales.test.ts > what one really does > leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons
-AssertionError: to where our siege camp is to stand: expected 139.8070098385628 to be greater than 227
- ❯ packages/server/test/frontTales.test.ts:377:173
+(node:3060) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m7-resilience.spec.ts:31:3 › M7 when things go wrong › a browser without WebGL 2 is told so (4.0s)
+  ✘  2 tests/e2e/m7-resilience.spec.ts:45:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself (21.2s)
+(node:3468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 tests/e2e/m7-resilience.spec.ts:71:3 › M7 when things go wrong › half a minute in another tab: no backlog, no jump, keys still work (39.4s)
+  ✓  4 tests/e2e/m7-resilience.spec.ts:112:3 › M7 when things go wrong › the window changes size (4.0s)
+  ✓  5 tests/e2e/m7-resilience.spec.ts:135:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (33.2s)
 
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+  1) tests/e2e/m7-resilience.spec.ts:45:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself 
 
+    Error: expect(received).toBeGreaterThan(expected)
 
- Test Files  1 failed (1)
-      Tests  1 failed | 1 passed | 23 skipped (25)
-   Start at  13:09:51
-   Duration  8.29s (tests 99%, transform 1%)
+    Expected: > 338.5
+    Received:   66
 
+      64 |     await page.waitForTimeout(1500);
+      65 |     const after = await pictureStats(page, await withEyesOpen(page, () => page.screenshot({ path: 'tests/e2e/screenshots/m7-context-back.png' })));
+    > 66 |     expect(after.colours).toBeGreaterThan(before.colours * 0.5);
+         |                           ^
+      67 |     expect(after.spread).toBeGreaterThan(before.spread * 0.6);
+      68 |     expect(errors.filter((e) => !/context lost/i.test(e))).toEqual([]);
+      69 |   });
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m7-resilience.spec.ts:66:27
 
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > what one really does > leads whoever is to take a place on%2C once he has been told how%3A to its camps%2C its captain%2C its banner and the wagons,line=377,column=173::AssertionError: to where our siege camp is to stand: expected 139.8070098385628 to be greater than 227%0A ❯ packages/server/test/frontTales.test.ts:377:173%0A%0A
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m7-resilience-M7-when-thin-f5f06-icture-comes-back-by-itself/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m7-resilience-M7-when-thin-f5f06-icture-comes-back-by-itself/error-context.md
+
+  1 failed
+    tests/e2e/m7-resilience.spec.ts:45:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself 
+  4 passed (2.5m)
