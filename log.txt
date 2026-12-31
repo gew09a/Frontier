@@ -1,14 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/ownDev.test.ts (3 tests) 2028ms
-   ✓ dev commands of the owner alone (3)
-     ✓ give him level, gear and money, with every character of his account, and are written down 769ms
-     ✓ never reach the world the others play in 398ms
-     ✓ are nobody else's: not another account's, not for a name that looks like it, and the name cannot be had 729ms
+ ✓ packages/client/test/told.test.ts (4 tests) 10235ms
+   ✓ what a server has said of its world (4)
+     ✓ nothing: the page stays as it is 6587ms
+     ✓ something: the page comes once more, and then it is laid out for it 1158ms
+     ✓ is kept for each world by itself 1108ms
+     ✓ wins over the front in the address, and never goes round in circles 1381ms
 
  Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  12:22:19
-   Duration  7.56s (transform 60%, tests 27%, import 13%)
+      Tests  4 passed (4)
+   Start at  12:22:13
+   Duration  10.43s (tests 99%)
 
