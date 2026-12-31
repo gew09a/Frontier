@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FOOTPRINTS, contRoadDistance, installLand } from '@frontier/shared';
-import { AGE, COMING, EVERY_MS, FRONT_HOME, FRONT_PLAN, HOME_COUNT, ageOf, comesAt, comingGroup, comingKind, comingNow, folkAt, homesAt, inTheLight, layout, layoutBuilt, lengthOf, newWar, ringAt, seenOf, comerStands, walked, waysOver, wireNode, type Foot, type NodeLayout } from '@frontier/shared/frontline';
+import { AGE, COMING, EVERY_MS, FRONT_HOME, FRONT_PLAN, HOME_COUNT, ageOf, comesAt, comingGroup, comingKind, comingNow, folkAt, homesAt, inTheLight, layout, layoutBuilt, lengthOf, newWar, ringAt, seenOf, comerStands, WAR, walked, waysOver, wireNode, type Foot, type NodeLayout } from '@frontier/shared/frontline';
 import { readLand } from '../src/world/land.ts';
 
 /** The people round the portal: only there to be seen, so what is held here is that they never stand in anybody's way, never come twice the same, and that the camp grows. */
@@ -60,7 +60,7 @@ describe('the camp of those who have fled', () => {
     for (const q of l.extras) { if (q.key.startsWith('pen.')) continue; for (const p of folkAt(home.id)) expect(far(p, q), q.key).toBeGreaterThan(1.5); if (q.way) for (let i = 0; i < q.way.length; i++) { const leg = w.find(q.way[i]!, q.way[(i + 1) % q.way.length]!); expect(leg, `${q.key} ${i}`).not.toBeNull(); for (let m = 0; m < lengthOf(leg!); m += 0.8) { const s = walked(leg!, m); expect(w.near(s, 0.9), `${q.key} at ${s.x},${s.z}`).not.toBeNull(); } } }
   });
   it('is about sixty figures from wherever one looks; what is over that from the edge the browser holds back', () => {
-    const l = camp(), all = [...l.people, ...l.posts, ...folkAt(home.id), ...l.extras, ...l.extras.filter((q) => q.two)]; let worst = 0;
+    /* Of its posts the camp has only as many as it has soldiers (server war/people.ts). */ const l = camp(), all = [...l.people, ...l.posts.slice(0, Math.ceil(WAR.garrison.portal)), ...folkAt(home.id), ...l.extras, ...l.extras.filter((q) => q.two)]; let worst = 0;
     for (let x = home.x - 80; x <= home.x + 80; x += 10) for (let z = home.z - 80; z <= home.z + 60; z += 10) for (let a = 0; a < 6.28; a += 0.4) worst = Math.max(worst, all.filter((q) => { const d = Math.hypot(q.x - x, q.z - z), b = Math.atan2(q.x - x, q.z - z) - a; return d < 80 && Math.abs(Math.atan2(Math.sin(b), Math.cos(b))) < 0.8; }).length);
     expect(worst).toBeLessThanOrEqual(68);
   });

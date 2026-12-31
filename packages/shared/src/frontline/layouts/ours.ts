@@ -1,5 +1,6 @@
 import { folkAt } from '../tales/people.ts';
 import { atan2 } from '../../exact.ts';
+import { contRoadDistance } from '../../continent/index.ts';
 import type { StructureKind } from '../../frontier/layout.ts';
 import type { FrontPerson } from './types.ts';
 import type { Good, PlotDef } from '../types.ts';
@@ -28,7 +29,7 @@ function hearth(s: Desk, i: number, o: Pt, tents: number, g: number): void {
     if (k + 1 < tents) { const b = a + (TAU / (tents + 1)) * 0.5; s.set((['crates', 'barrels', 'sack_heap', 'hand_cart', 'chop_block'] as const)[Math.floor(s.rng() * 5)]!, round(o, b, 5.4), s.rng() * 6, tentTill(g, null), 0.92); }
   }
   for (const k of [-1, 1]) s.set('bench', round(o, open + k * 1.25, 2.3), open + k * 1.25 + Math.PI, on);
-  /* At the portal there is enough to do. */ const n = s.node.ring === 0 ? 3 - (i % 3) : 2; for (let k = 0; k < n; k++) { const a = open + 2.2 + k * 0.95 + s.dice(-0.15, 0.15); person(s, `hearth.${i}.${k}`, k === 2 || (s.node.ring === 0 && i % 3 === 1 && k === 1) ? 'folk_child' : folk(s), round(o, a, 1.9), a + Math.PI, k ? 'sit' : 'warm', on); }
+  /* At the portal there is enough to do. */ const n = s.node.ring === 0 ? 2 - (i % 2) : 2; for (let k = 0; k < n; k++) { const a = open + 2.2 + k * 0.95 + s.dice(-0.15, 0.15); person(s, `hearth.${i}.${k}`, k === 2 || (s.node.ring === 0 && i % 4 === 0 && k === 1) ? 'folk_child' : folk(s), round(o, a, 1.9), a + Math.PI, k ? 'sit' : 'warm', on); }
   s.clears.push({ it: { ...o, r: 8 }, when: on }); s.yards.push({ it: { ...o, r: 6.5, grade: 0.36 }, when: on });
 }
 
@@ -117,7 +118,7 @@ export function* ours(node: Desk['node'], ring: Ring, stands: readonly Box[] = [
   if (node.landmark.kind === 'portal') { const p = node.landmark, on: When = () => true; s.part('portal'); s.set('front_portal', p, p.yaw, on); s.things.push({ it: { key: 'portal', kind: 'portal', of: 'us', ...spot(by(p, 0, 5), p.yaw) }, when: on }); s.clears.push({ it: { x: p.x, z: p.z, r: 21 }, when: on }); s.yards.push({ it: { ...by(p, 0, 3), r: 11, grade: 0.4 }, when: on }); }
   s.part('banner'); s.set('banner', b, b.yaw, (v) => v.flag === 'us', 1.35).seed = 2; s.things.push({ it: { key: 'banner', kind: 'banner', of: 'us', ...b }, when: (v) => v.flag === 'us' }); s.yards.push({ it: { x: b.x, z: b.z, r: first ? 9 : 5, grade: 0.38 }, when: () => true }); s.clears.push({ it: { x: b.x, z: b.z, r: 11 }, when: () => true });
   // Thrown up in the first hour, on the sides from which they will come: carts on their side, stakes.
-  s.part('hurry'); for (const [i, g] of ring.gates.entries()) for (const k of [-1, 1]) { s.put('barricade', by(g, k * 5.4, -9), g.yaw + k * 0.3, (v) => v.flag === 'us' && !v.peace && v.wall < 3); s.put('host_stakes', by(g, k * (5.1 + i % 2), 7.5), g.yaw + k * 0.25, (v) => v.flag === 'us' && !v.peace && v.growth < 3); s.put('host_stakes', by(g, k * 9.6, 5), g.yaw + k * 0.45, (v) => v.ours && !v.peace); }
+  /* Nobody of theirs comes from where the portal is. */ const roads = ring.gates.filter((g) => node.landmark.kind !== 'portal' || contRoadDistance(g.x, g.z) < 2); s.part('hurry'); for (const [i, g] of roads.entries()) for (const k of [-1, 1]) { s.put('barricade', by(g, k * 5.4, -9), g.yaw + k * 0.3, (v) => v.flag === 'us' && !v.peace && v.wall < 3); s.put('host_stakes', by(g, k * (5.1 + i % 2), 7.5), g.yaw + k * 0.25, (v) => v.flag === 'us' && !v.peace && v.growth < 3); s.put('host_stakes', by(g, k * 9.6, 5), g.yaw + k * 0.45, (v) => v.ours && !v.peace); }
   s.part('yard'); yard(s); for (const p of node.plots) { s.part(`plot:${p.kind}`); plot(s, p); }
   s.part('wall');
   for (const q of ring.pieces) s.set('palisade', q, q.yaw, (v) => v.ours && v.growth >= 1 && q.rank < v.wall / 8 && (v.growth < 3 || 'stone_wall'), q.s);
