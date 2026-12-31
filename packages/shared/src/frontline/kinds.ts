@@ -22,7 +22,13 @@ export type ReignStructureKind = 'vhar_banner' | 'vhar_burnt_banner' | 'vhar_han
 export type OldStructureKind = 'old_wall' | 'old_tower' | 'old_watchtower' | 'old_gate' | 'old_shut_gate' | 'old_bridgehead';
 export type FieldStructureKind = 'field_palisade' | 'field_half_palisade' | 'field_gate' | 'field_lookout' | 'field_stakes' | 'field_barricade' | 'field_cart' | 'field_stumps';
 export type NativeStructureKind = 'vhar_hall' | 'vhar_mast' | 'vhar_post' | 'vhar_fence' | 'vhar_hide' | 'vhar_furnace' | 'vhar_wall' | 'vhar_gate' | 'vhar_tower' | 'vhar_seat' | 'vhar_loft' | 'vhar_row' | 'vhar_great' | 'vhar_stakes' | 'vhar_wargate' | 'vhar_wargate_high' | 'vhar_wargate_great';
-export type FrontStructureKind = 'front_wagon' | 'front_portal' | 'front_drum' | NativeStructureKind | ReignStructureKind | OldStructureKind | FieldStructureKind;
+/**
+ * `refuge_…`: what a people in flight puts up round the portal (layouts/refuge.ts, client refugeKit.ts, refugeHouse.ts); the front is +z. `_tent`, `_half_tent` one end up and its ropes in
+ * somebody's hands, `_house_1` to `_4` the same house four times, from sills to a roof, `_wall` its first yards, `_saw`, `_kitchen`, `_saved` what somebody has carried here, `_bell`,
+ * `_names` where one looks for one's own, `_pen`.
+ */
+export type RefugeStructureKind = 'refuge_tent' | 'refuge_half_tent' | 'refuge_house_1' | 'refuge_house_2' | 'refuge_house_3' | 'refuge_house_4' | 'refuge_wall' | 'refuge_saw' | 'refuge_kitchen' | 'refuge_saved' | 'refuge_bell' | 'refuge_names' | 'refuge_pen';
+export type FrontStructureKind = RefugeStructureKind | 'front_wagon' | 'front_portal' | 'front_drum' | NativeStructureKind | ReignStructureKind | OldStructureKind | FieldStructureKind;
 export const FRONT_FOOTPRINTS: Readonly<Record<FrontStructureKind, Footprint>> = { front_wagon: { k: 'box', hx: 1.2, hz: 2.3, h: 1.5 }, front_portal: { k: 'gate', open: 4.3, hx: 7.6, hz: 1.5, h: 9 }, front_drum: { k: 'circle', r: 1.35, h: 1.8 },
   vhar_hall: { k: 'box', hx: 3.5, hz: 5, h: 6.2 }, vhar_mast: { k: 'circle', r: 0.6, h: 1.5 }, vhar_post: { k: 'circle', r: 0.3, h: 1.5 }, vhar_fence: { k: 'box', hx: 2, hz: 0.16, h: 1.4 }, vhar_hide: { k: 'box', hx: 1.5, hz: 0.25, h: 1.5 }, vhar_furnace: { k: 'box', hx: 3.6, hz: 3, h: 5 },
   vhar_wall: { k: 'box', hx: 2.5, hz: 1, h: 5 }, vhar_gate: { k: 'gate', open: 3.4, hx: 5.4, hz: 1.7, h: 10 }, vhar_tower: { k: 'circle', r: 2.4, h: 12 }, vhar_seat: { k: 'box', hx: 6.5, hz: 6, h: 18 },
@@ -35,4 +41,6 @@ export const FRONT_FOOTPRINTS: Readonly<Record<FrontStructureKind, Footprint>> =
   old_wall: { k: 'box', hx: 2.5, hz: 1.2, h: 5.2 }, old_tower: { k: 'circle', r: 2.7, h: 8 }, old_watchtower: { k: 'circle', r: 2.7, h: 12 }, old_gate: { k: 'gate', open: 3, hx: 6.5, hz: 2.5, h: 9 }, old_shut_gate: { k: 'box', hx: 6.5, hz: 2.5, h: 9 }, old_bridgehead: { k: 'gate', open: 3.3, hx: 5.5, hz: 3, h: 5 },
   field_palisade: { k: 'box', hx: 2.5, hz: 0.7, h: 2.6 }, field_half_palisade: { k: 'box', hx: 2.5, hz: 0.7, h: 1.3 }, field_gate: { k: 'gate', open: 2.5, hx: 4.2, hz: 0.6, h: 4.5 }, field_lookout: { k: 'circle', r: 1.8, h: 6 },
   field_stakes: { k: 'box', hx: 2.6, hz: 0.9, h: 1.2 }, field_barricade: { k: 'box', hx: 2.7, hz: 0.9, h: 1.2 }, field_cart: { k: 'box', hx: 1, hz: 1.6, h: 1.1 }, field_stumps: { k: 'circle', r: 0.5, h: 0.5 },
+  refuge_tent: { k: 'circle', r: 1.7, h: 2.2 }, refuge_half_tent: { k: 'box', hx: 1.6, hz: 1.9, h: 1.5 }, refuge_house_1: { k: 'box', hx: 3, hz: 2.3, h: 1.5 }, refuge_house_2: { k: 'box', hx: 3, hz: 2.3, h: 3.8 }, refuge_house_3: { k: 'box', hx: 3, hz: 2.3, h: 3.8 }, refuge_house_4: { k: 'box', hx: 3, hz: 2.3, h: 3.8 },
+  refuge_wall: { k: 'box', hx: 2.5, hz: 0.45, h: 2 }, refuge_saw: { k: 'box', hx: 2, hz: 0.5, h: 1.2 }, refuge_kitchen: { k: 'box', hx: 3.1, hz: 1.75, h: 2.4 }, refuge_saved: { k: 'circle', r: 1.2, h: 1.2 }, refuge_bell: { k: 'box', hx: 1.3, hz: 0.7, h: 1.5 }, refuge_names: { k: 'box', hx: 1.95, hz: 0.3, h: 2.4 }, refuge_pen: { k: 'box', hx: 3.4, hz: 2.7, h: 1.1 },
 };
