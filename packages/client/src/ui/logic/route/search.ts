@@ -7,7 +7,7 @@ export interface Ground {
   /** From the middle of a trodden square to where the track really runs, in sixteenths of a metre. */ readonly aside: Int8Array;
   /** The least level of the place it lies in; 0: nobody's. */ readonly level: Uint8Array;
   /** Ground that one had better walk round: `at`: whose a square is, by a number of its own, 0: nobody's; `more`: by that number, what a metre costs more there, in eighths of a metre of road. It can change at any time (Guide.forget). */ danger?: { readonly at: Uint16Array; readonly more: Uint8Array };
-  /** Roads climb along scarps here: beside one of those the arrow keeps to the middle of the road, as in a gate. Or it cuts the bend, and points up a wall. */ brinks?: boolean;
+  /** Roads climb along scarps here: beside one of those the arrow keeps to the middle of the road, as in a gate. Or it cuts the bend, and points up a wall. And whether feet get straight from one point to another there. */ brinks?(ax: number, az: number, bx: number, bz: number): boolean;
   /** What a metre costs here, in eighths of a metre of road; SHUT: nobody gets through; 0: nobody has looked yet. */ readonly price: Uint8Array;
   /** 1: a gate, an arch, a bridge. Here one keeps to the middle of the way. */ readonly narrow: Uint8Array;
   /** 1: part of a house stands in it. Two streets with a row of houses between them can touch in squares of this size. */ readonly built: Uint8Array;
@@ -70,6 +70,8 @@ export function createSearch(g: Ground): Search {
   const sheer = (i: number, k: number, d: number): boolean => g.sheer !== undefined && ((d < 4 ? g.sheer[i]! >> d : g.sheer[k]! >> (d - 4)) & 1) === 1;
   /** A worn track is no stair: where the ground has been looked at closely enough to say so, a wall is one to it as well. Only what has been paved goes up it. */
   const walls = (i: number, k: number): boolean => (feet[i] !== ROAD || feet[k] !== ROAD) && g.sheer !== undefined && (g.sheer[i]! & g.sheer[k]! & FINELY) > 0;
+  /** Whether feet get off the road there, or onto it. It is cut into the slope, and seldom looked at so closely: only along a scarp, and once. */
+  const off = new Map<number, boolean>(), leaves = (i: number, k: number, d: number): boolean => { const key = d < 4 ? i * 4 + d : k * 4 + d - 4; let v = off.get(key); if (v === undefined) { const a = point(i), b = point(k); off.set(key, v = g.brinks!(a.x, a.z, b.x, b.z)); } return v; };
   /** Nobody who is sent in there is led round it. */
   const dangerAt = (k: number): number => { const d = g.danger?.at[k] ?? 0; if (d === 0 || d === sentTo) return 0; const m = g.danger!.more[d]!; return m === BARRED ? OVER_BARS : m; };
   /** One square, and what one gets to from it. */
@@ -81,6 +83,7 @@ export function createSearch(g: Ground): Search {
       const p = price[k]! || g.survey(k), across = (d & 1) === 1, long = across ? g.cell * 1.4142 : g.cell; if (p === SHUT) continue;
       // Along a road it goes up as steeply as it likes: there are steps.
       if (p >= WILD || here >= WILD || walls(i, k)) { if (sheer(i, k, d) || (Math.abs(high[k]! - y) > rise * long && !(g.sheer && g.sheer[i]! & g.sheer[k]! & FINELY))) continue; if (across && (walled(z * g.w + nx) || walled(nz * g.w + x))) continue; }
+      if (g.brinks && (feet[i] === ROAD) !== (feet[k] === ROAD) && ((g.sheer![i]! | g.sheer![k]!) & 15) !== 0 && !leaves(i, k, d)) continue;
       if (strict && (built[i] || built[k]) && i !== start && k !== goal && !g.street?.(i, d) && !free(i, k)) continue;
       const e = c + ((p + (levels[k]! >= over ? THERE[feet[k] as 0]! : 0) + dangerAt(k)) / 8) * long; if (old && e >= cost[k]!) continue;
       seen[k] = run; cost[k] = e; back[k] = d; push(e + left(nx, nz), k);

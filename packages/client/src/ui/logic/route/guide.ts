@@ -53,7 +53,7 @@ export function createGuide(ground: Ground): Guide {
   function point(w: Way, me: Point): void {
     const l = w.line!, o = w.lead, here = l[w.at]!, then = l[w.at + 1]; let to = w.at;
     // Beside a scarp one goes to the bend first, and only then round it.
-    const bend = ground.brinks === true && then !== undefined && w.tight[w.at] === 1 && (me.x - here.x) * (then.x - here.x) + (me.z - here.z) * (then.z - here.z) < 0 && Math.hypot(me.x - here.x, me.z - here.z) > BEND_M;
+    const bend = ground.brinks !== undefined && then !== undefined && w.tight[w.at] === 1 && (me.x - here.x) * (then.x - here.x) + (me.z - here.z) * (then.z - here.z) < 0 && Math.hypot(me.x - here.x, me.z - here.z) > BEND_M;
     if (!bend) for (let j = w.at + 1; j < l.length; j++) {
       const q = l[j]!, dx = q.x - me.x, dz = q.z - me.z, d = Math.hypot(dx, dz), gone = w.left[w.at]! - w.left[j]!; if (gone > AHEAD_M) break;
       let clear = true; if (d > LEAST_M || w.tight[j] || w.tight[j - 1]) for (let k = w.at + 1; k < j && clear; k++) { const p = l[k]!; clear = Math.abs((p.x - me.x) * dz - (p.z - me.z) * dx) <= (w.tight[k] ? TIGHT_M : BESIDE_M) * d; } if (clear && (j === w.at + 1 || ground.open(me.x, me.z, q.x, q.z))) to = j; else if (gone > LEAST_M) break;

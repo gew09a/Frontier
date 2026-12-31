@@ -16,11 +16,11 @@ function walk(to: P): { line: readonly P[]; past: ReturnType<ReturnType<typeof m
   for (let i = 0; i < 4000; i++) { now += 50; guide.lead('t', home, 12, to, now); guide.work(50, now); const w = guide.way('t'); if (w) return { line: w.line, past: avoid.past(w.line, 0) }; } return { line: [], past: null };
 }
 /** On his own feet, and only where the arrow points: metres; Infinity: he never gets there. */
-function follow(from: P, to: P): number {
+function follow(from: P, to: P, /** Times as fast as he runs: a horse. */ fast: number): number {
   const g = m.at.aldermarkGround(m.a.WILDER), avoid = m.a.createAvoid(g), guide = m.g.createGuide(g), world = m.s.collisionForZone(m.s.ZONES.continent), me = m.s.createMoveState(from.x, from.z, 0, world); let now = 1000, gone = 0, held = 0; avoid.tell(nodes());
-  for (let i = 0; i < 12_000; i++, now += m.s.INPUT_DT * 1000) {
-    if (far(to, me) < 30) return Math.round(gone); guide.work(50, now); const l = guide.lead('t', me as never, 12, to, now); if (!guide.way('t')) continue;
-    const dx = l.x - me.x, dz = l.z - me.z, d = Math.hypot(dx, dz) || 1, { x, z } = me; m.s.stepMovement(me, { seq: i, mx: dx / d, mz: dz / d, yaw: Math.atan2(dx, dz), jump: held > 20 && i % 20 === 0, ability: null, target: null, dtMs: 50 } as never, m.s.PLAYER_SPEED, world);
+  for (let i = 0; i < 16_000; i++, now += m.s.INPUT_DT * 1000) {
+    if (far(to, me) < 24) return Math.round(gone); guide.work(50, now); const l = guide.lead('t', me as never, 12, to, now); if (!guide.way('t')) continue;
+    const dx = l.x - me.x, dz = l.z - me.z, d = Math.hypot(dx, dz) || 1, { x, z } = me; m.s.stepMovement(me, { seq: i, mx: dx / d, mz: dz / d, yaw: Math.atan2(dx, dz), jump: held > 20 && i % 20 === 0, ability: null, target: null, dtMs: 50 } as never, m.s.PLAYER_SPEED * fast, world);
     const step = Math.hypot(me.x - x, me.z - z); gone += step; held = step < 0.05 ? held + 1 : 0;
   }
   STUCK.push(`${Math.round(me.x)},${Math.round(me.z)}`); return Infinity;
@@ -37,7 +37,7 @@ describe('the arrow and the ring round the portal', () => {
     expect(bad).toEqual([]);
   }, 240_000);
   it('and whoever only walks where it points gets there, from the portal and from a corner of our own ground', () => {
-    m.f.tellPosts(m.f.FRONT_PLAN, outposts); const all = ['kennels', 'droves', 'picked', 'stockade'].flatMap((id) => { const h = m.f.HAUNTS.find((q) => q.id === id)!; return [home, { x: 189, z: -937 }].map((from) => ({ id, from: `${Math.round(from.x)},${Math.round(from.z)}`, m: follow(from, h) })); });
+    m.f.tellPosts(m.f.FRONT_PLAN, outposts); const all = ['kennels', 'droves', 'picked', 'stockade'].flatMap((id) => { const h = m.f.HAUNTS.find((q) => q.id === id)!; return ([[home, 1], [home, 1.6], [{ x: 189, z: -937 }, 1]] as const).map(([from, fast]) => ({ id, fast, from: `${Math.round(from.x)},${Math.round(from.z)}`, m: follow(from, h, fast) })); });
     expect(all.filter((q) => q.m === Infinity), STUCK.join(' ')).toEqual([]);
   }, 400_000);
   it('where there is no gap it leads through the weakest one, and says so', () => {
