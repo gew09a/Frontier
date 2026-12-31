@@ -20,6 +20,7 @@ import { STREET, streetsOf } from '../places/streets.ts';
 
 export { mainGate, postOf } from './streets.ts';
 export { keepAt } from './desk.ts';
+export { beforeLight, inTheLight, portalFeet } from './refuge.ts';
 
 export type { FrontExtra, FrontFoe, FrontPerson, FrontPost, FrontThing, FrontThingKind, LayoutMore, NodeLayout } from './types.ts';
 

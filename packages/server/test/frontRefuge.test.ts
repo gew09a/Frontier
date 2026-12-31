@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FOOTPRINTS, contRoadDistance, installLand } from '@frontier/shared';
-import { AGE, COMING, EVERY_MS, FRONT_HOME, FRONT_PLAN, HOME_COUNT, ageOf, comesAt, comingGroup, comingKind, comingNow, folkAt, homesAt, layout, layoutBuilt, lengthOf, newWar, ringAt, seenOf, comerStands, walked, waysOver, wireNode, type Foot, type NodeLayout } from '@frontier/shared/frontline';
+import { AGE, COMING, EVERY_MS, FRONT_HOME, FRONT_PLAN, HOME_COUNT, ageOf, comesAt, comingGroup, comingKind, comingNow, folkAt, homesAt, inTheLight, layout, layoutBuilt, lengthOf, newWar, ringAt, seenOf, comerStands, walked, waysOver, wireNode, type Foot, type NodeLayout } from '@frontier/shared/frontline';
 import { readLand } from '../src/world/land.ts';
 
 /** The people round the portal: only there to be seen, so what is held here is that they never stand in anybody's way, never come twice the same, and that the camp grows. */
@@ -12,7 +12,7 @@ const camp = (o: { hours?: number; growth?: 1 | 2 | 3; wall?: number } = {}): No
 /** By what stands there, as feet meet it. */
 const waysIn = (l: NodeLayout, keep = 2.1): ReturnType<typeof waysOver> => {
   const c = layoutBuilt(l).colliders, folk = folkAt(home.id);
-  return waysOver({ x: P.x + 26, z: P.z + 12 }, 88, (x, z) => folk.some((q) => Math.hypot(q.x - x, q.z - z) < keep) || c.some((q) => { const dx = x - q.x, dz = z - q.z; if (q.k === 'circle') return Math.hypot(dx, dz) < q.r + 0.45; const a = Math.cos(q.yaw), b = Math.sin(q.yaw); return Math.abs(dx * a - dz * b) < q.hx + 0.45 && Math.abs(dx * b + dz * a) < q.hz + 0.45; }));
+  return waysOver({ x: P.x + 26, z: P.z + 12 }, 88, (x, z) => inTheLight(P, x, z) || folk.some((q) => Math.hypot(q.x - x, q.z - z) < keep) || c.some((q) => { const dx = x - q.x, dz = z - q.z; if (q.k === 'circle') return Math.hypot(dx, dz) < q.r + 0.45; const a = Math.cos(q.yaw), b = Math.sin(q.yaw); return Math.abs(dx * a - dz * b) < q.hx + 0.45 && Math.abs(dx * b + dz * a) < q.hz + 0.45; }));
 };
 
 describe('who comes through the portal', () => {
@@ -67,6 +67,6 @@ describe('the camp of those who have fled', () => {
   it('gives those who come somewhere to go: behind the tents, and out of the gate for soldiers', () => {
     const l = camp(), w = waysIn(l), stop = { x: P.x + Math.sin(P.yaw) * 8, z: P.z + Math.cos(P.yaw) * 8 }, hides = l.structures.filter((q) => q.kind === 'refuge_tent' && far(q, P) < 78 && far(q, P) > 17); expect(hides.length).toBeGreaterThan(20); let gone = 0;
     for (const q of hides) { const d = far(q, P), t = { x: q.x + ((q.x - P.x) / d) * 2.9, z: q.z + ((q.z - P.z) / d) * 2.9 }; if (w.find(stop, t)) gone++; } expect(gone / hides.length).toBeGreaterThan(0.8);
-    for (const g of ringAt(home).gates) expect(w.find(stop, g)).not.toBeNull();
+    for (const g of ringAt(home).gates) { const way = w.find(stop, g); expect(way).not.toBeNull(); for (let m = 0; m < lengthOf(way!); m += 0.5) { const s = walked(way!, m); expect(inTheLight(P, s.x, s.z), 'back through the portal').toBe(false); } }
   });
 });
