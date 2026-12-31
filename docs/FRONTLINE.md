@@ -399,6 +399,28 @@ The first zone of a continent that is drawn as a whole (docs/CONTINENT.md; `scri
 - **Quests:** a checkpoint is an outpost before that place (`placeBefore`, `picketsBy`, `isBefore` in `tales/view.ts`), those of the ring first; quests of the line are not made at all. Their words: `RING_WORDS`, `RING_NOTICES`. Our scouts stand on our side of the ring, and no outpost comes to lie on them or on a siege camp of ours (`KEPT_FREE` in `taken.ts`).
 - **To try it** (`/post`, about the nearest one): `list` what it is, `goto`, `goto 3` before the nearest of theirs with men, or the third after it, `ours`, `them`, `none`, `grow` one stage more, `attack 6` they come for it, `wagon` beside whoever is on the road. `/picket` does the same there. `/war fast 20` makes all of it faster.
 
+### Our own line
+
+`shared/src/frontline/outposts/ours/`, `server/src/world/frontline/outposts/ours/`, on the page `game/oursLine.ts` and `render/frontline/oursKit.ts`. What the owner wants (31 December): our side of the front heavily barricaded all the way along and manned at all times, because we are more than they are out here but every one of ours who falls is missing for long. Theirs have no wall opposite, only their ring of posts further out.
+
+| | where |
+|---|---|
+| Where it runs: from outpost to outpost of ours along the border of the net, at both ends down to water or rock. A stretch is called after what it hangs on (`o12.3~o40.5`), and that name is all one needs to lay it out | `ring.ts` |
+| How it lies on the land: along crests, off the steep and the wet, straight across roads | `path.ts` |
+| What stands along it and who stands where: gates on roads, gaps with a length before them, works in runs of one sort, platforms, fires, tents, stakes and felled trees in front; from which share of the building on each thing is there | `works.ts` |
+| What an outpost has behind it, small ones and strong points | `camp.ts` |
+| Building, taking apart, breaking, strong points, how many men | `rules.ts` |
+| The squads that wait at the portal | `reserve.ts` |
+| Every number | `tuning.ts` |
+| Who is flesh and blood, relief, mending, alarm, pulling back who has gone down; how one fights over a barricade | server `men.ts`, `habits.ts`, `behind.ts`, `walls.ts` |
+
+- **Men** belong to outposts, as before; half the places of a stretch belong to the outpost at each end. Every outpost belongs to a strong point (`under`), and that sends its men first. With the strong point gone nobody is relieved there for 20 minutes, then another one takes it over. New ones come through the portal, one in half an hour, and wait there (`reserve`). With too few for all places all stretches are thinner (`thin`).
+- **It moves only behind the players.** An outpost they have taken and held is joined; then the stretch before it is begun: trees and stakes at once, the rest with timber from wagons, 13 minutes with enough hands. The old one comes down when every new one near it is two thirds done, and its timber goes on the wagons.
+- **Nobody runs out.** Whoever stands behind it strikes over it or shoots from a platform. When they come, whoever sits or is on his round runs to where it is, also from the next outposts. Who goes down is pulled back eight metres and helped up; if nobody gets to him within a minute he is dead, and counted.
+- **Round the portal** they try it with at most seven, and never take anything; if nobody is left there the stretch lies in ruins until it is put up again. Further out an outpost without men falls, its stretches are ruins, and the line is dug anew behind it.
+- **Saved** with the front (`line`, `reserve`, `face` and `under` of an outpost). If they are missing the line stands complete at once, as on the first morning.
+- To try it: `/post attack 7`, `/post them` and `/post ours` beside an outpost, `/war fast 10`. Tests: `server/test/frontOurLine.test.ts`.
+
 ### How long it takes
 
 One block, `PACE` in `outposts/tuning.ts`; what it does is in `pace.ts`. The owner's measure (30 December): the first zone days or weeks on launch, the continent more than a year.

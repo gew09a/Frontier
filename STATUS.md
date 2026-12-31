@@ -1,3 +1,8 @@
+# The Crossing: our own line (2026-12-31)
+- **Our side of the front is barricaded all the way round our ground and manned at all times** (docs/FRONTLINE.md, "Our own line"; behind FRONT=1): banks, baskets of earth, wagons on their side, logs, platforms with archers, towers, gates on the roads, camps behind it, a reserve at the portal. Whoever falls is pulled back and helped up, or is missing.
+- It moves only behind the players: the new stretch is built first, then the old one is taken apart. Where nobody is left they break through.
+- Not measured: a real graphics card, and how much longer the coast takes with so few new men.
+
 # The Crossing: models by hand (2026-12-30, afternoon)
 - **People, creatures and players are models of the art team now** wherever there is one (`client/src/render/models`, the casts in `models/cast/*.ts`): players of all three classes, our soldiers and guards, the townspeople in the clothes of their trade, all 72 enemies of the front, the small animals. Who has no model yet looks as before. The model files are not in this repository; without them the game looks as it did.
 - **Loaded on demand**, nearest first, within a fixed budget; behind the loading screen everybody changes at once.
