@@ -1,7 +1,68 @@
-first {"x":-189,"z":-876,"n":63,"draws":158,"tris":540792,"near":["Wren","Barnaby Kettle","Old Harbin","Dunstan Bell","Hollis Wray","Agnes Lidd","Dorcas Penn","Kit Farrow","Silas Sorrel","Petra Bell","Field Bench","Marten Eastman","Colm Pike","Ysa Yarrow"]}
-s0-along3 {"x":203,"z":-975,"n":40,"draws":177,"tris":549080,"near":["Wren","Kester Dray","Jessa Tuck","Imke Mercer","Barnaby Weir","Gerrit Vickers","Edda Fuller","Sander Cooper","Verra Tuck","Tilda Underhill","Oswin Weir","Imke Cooper","Tilda Sallow","Petra Fuller"]}
-MEN s0-along3 ["47m 1.0 0px 171,-1010 idle","38m 1.0 0px 176,-1002 idle","39m 1.0 0px 174,-1002 idle","45m 1.0 0px 165,-1000 idle","47m 1.0 0px 162,-997 idle","37m 1.0 0px 174,-999 idle","42m 1.0 0px 166,-995 idle","33m 1.0 0px 177,-995 idle","56m 1.0 0px 156,-1006 idle","41m 1.0 0px 164,-986 idle","54m 1.0 0px 153,-998 idle","62m 1.0 20px* 251,-937 idle","52m 1.0 23px* 245,-945 idle","61m 1.0 20px* 245,-931 idle","57m 1.0 21px* 254,-950 idle","34m 1.0 0px 179,-1000 idle","10m 1.0 2127px 199,-985 idle","6m 1.0 93px* 209,-976 idle","18m 1.0 0px 194,-991 idle","10m 1.0 0px 194,-981 idle","23m 1.0 0px 189,-994 idle","30m 1.0 0px 183,-998 idle","12m 1.0 0px 196,-985 idle","14m 1.0 59px* 215,-969 idle","25m 1.0 39px* 225,-964 idle","38m 1.0 29px* 235,-955 idle","32m 1.0 33px* 230,-959 idle","60m 1.0 20px* 252,-942 idle","41m 1.0 27px* 236,-952 idle","63m 1.0 20px* 246,-929 idle","59m 1.0 20px* 253,-944 idle","59m 1.0 19px* 253,-945 idle","63m 1.0 19px* none","70m 1.0 17px* none","71m 1.0 17px* none","67m 1.0 18px* none","64m 1.0 19px* none","75m 1.0 16px* none","64m 1.0 19px* none","147m 1.0 0px none","145m 1.0 0px none","149m 1.0 0px none","146m 1.0 0px none","142m 1.0 0px none","142m 1.0 0px none","133m 1.0 0px none","120m 1.0 0px none","136m 1.0 0px none","106m 1.0 0px none","64m 1.0 0px none","76m 1.0 0px none","93m 1.0 14px* none","87m 1.0 14px* none","80m 1.0 15px* none","92m 1.0 13px* none","76m 1.0 18px* none","114m 1.0 12px* none","103m 1.0 13px* none","130m 1.0 12px* none","127m 1.0 11px* none","159m 1.0 0px none","193m 1.0 0px none","147m 1.0 11px* none"]
-s1-behind3 {"x":215,"z":-962,"n":50,"draws":133,"tris":495208,"near":["Wren","Barnaby Weir","Gerrit Vickers","Verra Tuck","Oswin Weir","Kester Dray","Ysa Tuck","Rikard Tuck","Verra Osier","Liss Underhill","Jessa Tuck","Imke Mercer","Beech","Hilde Rush"]}
-MEN s1-behind3 ["57m 1.0 0px 174,-1002 idle","55m 1.0 0px 174,-999 idle","53m 1.0 0px 179,-1000 idle","51m 1.0 0px 177,-995 idle","57m 1.0 0px 164,-986 idle","60m 1.0 0px 166,-996 idle","66m 1.0 0px 166,-1006 idle","7m 1.0 121px* 213,-968 idle","28m 1.0 206px 199,-985 idle","16m 1.0 112px 209,-977 idle","36m 1.0 295px 194,-991 idle","28m 1.0 2819px 194,-981 idle","41m 1.0 982px 189,-993 idle","48m 1.0 0px 183,-998 idle","7m 1.0 103px* 215,-969 idle","49m 1.0 34px 260,-943 idle","34m 1.0 52px 245,-945 idle","10m 1.0 70px* 225,-964 idle","21m 1.0 58px* 235,-955 idle","16m 1.0 61px* 230,-959 idle","24m 1.0 51px* 238,-954 idle","43m 1.0 65px 245,-931 idle","53m 1.0 52px 254,-926 idle","21m 1.0 85px 231,-948 idle","41m 1.0 37px* 254,-950 idle","46m 1.0 41px 255,-939 idle","54m 1.0 32px 265,-941 idle","50m 1.0 34px* 261,-943 idle","66m 1.0 28px 274,-934 idle","42m 1.0 40px 253,-944 idle","48m 1.0 35px 259,-943 idle","42m 1.0 38px* 253,-945 idle","24m 1.0 58px* 237,-951 idle","52m 1.0 50px 254,-927 idle","58m 1.0 34px 266,-934 idle","63m 1.0 0px none","64m 1.0 0px none","65m 1.0 0px none","73m 1.0 0px none","71m 1.0 0px none","74m 1.0 38px none","69m 1.0 32px none","63m 1.0 30px none","74m 1.0 34px none","96m 1.0 409px none","85m 1.0 64px none","123m 1.0 78px none","137m 1.0 64px none","113m 1.0 0px none","135m 1.0 0px none","110m 1.0 3414px none","82m 1.0 668px none","94m 1.0 404px none"]
-drawn {"draws":133,"tris":495208,"bodies":[{"id":401,"kind":"npc","def":"ours.bow","distance":57.28313975333407,"afar":false,"there":1,"dead":false,"pixels":0,"onScreen":false},{"id":404,"kind":"npc","def":"ours.bill","distance":55.44646517137049,"afar":false,"there":1,"dead":false,"pixels":0,"onScreen":false},{"id":407,"kind":"npc","def":"ours.spear","distance":52.58427523509283,"afar":false,"there":1,"dead":false,"pixels":0,"onScreen":false},{"id":408,"kind":"npc","def":"ours.bill","distance":50.56165543175978,"afar":false,"there":1,"dead":false,"pixels":0,"onScreen":false},{"id":410,"kind":"npc","def":"ours.sword","distance":56.893163912723296,"afar":false,"there":1,"dead":false,"pixels":0,"onS
-errors 0 []
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ❯ packages/server/test/frontline-layouts.test.ts (7 tests | 3 failed) 4793ms
+   ❯ what stands at a node (7)
+     ✓ is the same whoever asks, and keys are never used twice 115ms
+     ✓ has one banner at most, and foes only while it is theirs 1ms
+     ✓ leaves everything where it was when more comes 0ms
+     × keeps the road free of walls 3ms
+     × has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 666ms
+     × lets a wagon and its oxen through on every way there is, whoever has built what 4006ms
+     ✓ says another word only when something changes 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/frontline-layouts.test.ts > what stands at a node > keeps the road free of walls
+AssertionError: palisade at 669.66,1146.65: expected 0.1674234391265168 to be greater than 0.5
+ ❯ packages/server/test/frontline-layouts.test.ts:27:212
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  packages/server/test/frontline-layouts.test.ts > what stands at a node > has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near
+AssertionError: shore.7 2119.1,139.5: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/server/test/frontline-layouts.test.ts:32:194
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  packages/server/test/frontline-layouts.test.ts > what stands at a node > lets a wagon and its oxen through on every way there is, whoever has built what
+AssertionError: expected [ …(5) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "shore.0 enemy: 0.00 m to front_portal on the way shore.0-shore.1 at -202,-872",
++   "shore.0 front1: 0.00 m to front_portal on the way shore.0-shore.1 at -202,-872",
++   "shore.0 front2: 0.00 m to front_portal on the way shore.0-shore.1 at -202,-872",
++   "shore.0 pacified3: 0.00 m to front_portal on the way shore.0-shore.1 at -202,-872",
++   "shore.12 enemy: 0.45 m to field_stakes on the way shore.10-shore.12 at 1061,2497",
++ ]
+
+ ❯ packages/server/test/frontline-layouts.test.ts:47:71
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 4 passed (7)
+   Start at  14:41:52
+   Duration  9.01s (tests 54%, transform 37%, import 9%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontline-layouts.test.ts,title=packages/server/test/frontline-layouts.test.ts > what stands at a node > keeps the road free of walls,line=27,column=212::AssertionError: palisade at 669.66,1146.65: expected 0.1674234391265168 to be greater than 0.5%0A ❯ packages/server/test/frontline-layouts.test.ts:27:212%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontline-layouts.test.ts,title=packages/server/test/frontline-layouts.test.ts > what stands at a node > has walls round everybody at every real node%2C with no way in but gates%2C water%2C and roads that have no gate near,line=32,column=194::AssertionError: shore.7 2119.1,139.5: expected false to be true // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- true%0A+ false%0A%0A ❯ packages/server/test/frontline-layouts.test.ts:32:194%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontline-layouts.test.ts,title=packages/server/test/frontline-layouts.test.ts > what stands at a node > lets a wagon and its oxen through on every way there is%2C whoever has built what,line=47,column=71::AssertionError: expected [ …(5) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "shore.0 enemy: 0.00 m to front_portal on the way shore.0-shore.1 at -202,-872",%0A+   "shore.0 front1: 0.00 m to front_portal on the way shore.0-shore.1 at -202,-872",%0A+   "shore.0 front2: 0.00 m to front_portal on the way shore.0-shore.1 at -202,-872",%0A+   "shore.0 pacified3: 0.00 m to front_portal on the way shore.0-shore.1 at -202,-872",%0A+   "shore.12 enemy: 0.45 m to field_stakes on the way shore.10-shore.12 at 1061,2497",%0A+ ]%0A%0A ❯ packages/server/test/frontline-layouts.test.ts:47:71%0A%0A
