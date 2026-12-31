@@ -4,7 +4,8 @@ import { nameKey } from '@frontier/shared/validation';
 /**
  * Dev commands on a server where others play: for the owner of the game alone. Who that is stands in DEV_CHARACTERS: whoever's
  * account owns a character of one of these names has them, with all of his characters. Nobody else can come by such a name
- * (http/api.ts), so nobody comes by the commands. No name set: nobody has them.
+ * (http/api.ts), so nobody comes by the commands. No name set: nobody has them. It holds in both worlds: his name in the first one
+ * counts in the second as well (db/characters.ts, `known`), and there he may take it for himself, too.
  *
  * 'own': he. 'all': everybody, on a server that runs for building the game (DEV_COMMANDS); what belongs to the desk is not theirs.
  */
