@@ -2,7 +2,7 @@ import {
   isHere, AREAS, BOOKS, CONTINENT_CLIMB, DEEP, FOOTPRINTS, SPOTS, VALE_BOUNDS, VALE_CLIMB, VALE_ROADS, WALL, wallIn, WATER_KINDS, areaAt, brookAt, contRoads, edgeAt, holdOn, lakeAt, planOf, theLand, troddenOf, valeHeight, valeLanes, valeStanding, wondersOf,
   type Bounds, type GroundSamples, type RegionPlan, type RoadLine, type Structure,
 } from '@frontier/shared';
-import { WALKED, onNear } from '@frontier/shared/frontline';
+import { NEAR_LANDS, WALKED, onNear } from '@frontier/shared/frontline';
 import { CELLS, createPasses, type Passes } from './passes.ts';
 import { FINELY, PRICE, ROAD, SHUT, TRACK, WILD, WORST, type Ground, type Point } from './search.ts';
 
@@ -128,7 +128,7 @@ export function aldermarkGround(wilder = 0): Ground {
     },
   });
   // It is sixteen megabytes: nobody is kept only because he would like to hear of it.
-  const him = new WeakRef(s), stop: () => void = onNear(() => { const q = him.deref(); if (q) q.forget(); else stop(); });
+  if (NEAR_LANDS.length > 0) { const him = new WeakRef(s), stop = onNear(() => { const q = him.deref(); if (q) q.forget(); else stop(); }); }
   function* ways(roads: readonly RoadLine[]): Generator<void> {
     for (const r of roads) { s.line(r.points, ROAD); yield; }
     // Deep water is dear all along its line, so that no river is lost between two squares. The bridges are roads, and written down already.
