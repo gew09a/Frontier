@@ -9,7 +9,8 @@ import { QUARTERS, outline, type GroundKind, type SquadMan } from '../places/gro
 import { placeOf, type Ready } from '../places/types.ts';
 import { STEPPED, stairOf } from '../stepped.ts';
 import type { NodeDef, PlotKind, Spot } from '../types.ts';
-import type { FrontFoe, FrontPerson, FrontPost, FrontThing } from './types.ts';
+import type { HomeStage } from '../refuge/homes.ts';
+import type { FrontExtra, FrontFoe, FrontPerson, FrontPost, FrontThing } from './types.ts';
 
 /**
  * Where a node is laid out: everything it will ever have, once, each piece with the word when it is there. So a tent stands where it stood
@@ -24,6 +25,7 @@ export interface View {
   /** Parts of a war camp that have been pitched. */ readonly parts: number;
   /** While it is theirs: how awake (places/types.ts). */ readonly ready: Ready;
   /** Of a town: stages that are ours, and what there has been seen to (places/streets.ts). */ readonly won: number; readonly done: ReadonlySet<string>;
+  /** Of the camp at the portal: how far each house of those who have fled is (refuge/homes.ts); else empty. */ readonly homes: readonly HomeStage[];
 }
 /** False: not there. A kind: this stands there instead, on the same ground. */
 export type When = (v: View) => boolean | StructureKind;
@@ -34,7 +36,7 @@ export interface Pt { readonly x: number; readonly z: number }
 export interface SquadGround extends Spot { /** -1: outside, in the camp of that number. */ readonly quarter: number; readonly camp?: number; readonly n: number; readonly r: number; readonly kind: GroundKind; readonly slots: readonly SquadMan[]; readonly way?: readonly Pt[]; readonly door: Pt }
 export interface Desk {
   readonly node: NodeDef; readonly rng: () => number;
-  readonly items: Asked<Structure>[]; readonly things: Asked<FrontThing>[]; readonly people: Asked<FrontPerson>[]; readonly posts: Asked<FrontPost>[]; readonly foes: Asked<FrontFoe>[];
+  readonly items: Asked<Structure>[]; readonly things: Asked<FrontThing>[]; readonly people: Asked<FrontPerson>[]; readonly posts: Asked<FrontPost>[]; readonly foes: Asked<FrontFoe>[]; readonly extras: Asked<FrontExtra>[];
   readonly clears: Asked<{ x: number; z: number; r: number }>[]; readonly yards: Asked<{ x: number; z: number; r: number; grade: number }>[];
   /** Grounds of the squads of theirs, quarter by quarter (quarters.ts). */ readonly squads: SquadGround[];
   readonly boxes: Box[]; /** Of a town: a clear spot in each of its stages (streets.ts). */ readonly stages: Spot[];
@@ -60,7 +62,7 @@ const cm = (v: number): number => Math.round(v * 100) / 100, GOLDEN = 2.399963;
 export function desk(node: NodeDef, name: string): Desk {
   let cur = mulberry32(hashString(`${node.seed}:${name}`)); const rng = (): number => cur(), boxes: Box[] = [];
   const self: Desk = {
-    node, rng, boxes, items: [], things: [], people: [], posts: [], foes: [], clears: [], yards: [], stages: [], squads: [],
+    node, rng, boxes, items: [], things: [], people: [], posts: [], foes: [], extras: [], clears: [], yards: [], stages: [], squads: [],
     part(p) { cur = mulberry32(hashString(`${node.seed}:${name}:${p}`)); },
     dice: (a, b) => a + (b - a) * rng(),
     keep(x, z, hx, hz = hx, yaw = 0) { boxes.push({ x, z, hx, hz, yaw }); },

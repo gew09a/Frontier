@@ -6,6 +6,7 @@ import type { LandBook } from './book.ts';
 import { FRONT_PLAN } from '../plan.ts';
 import { castOf, chainOf } from './chain.ts';
 import { settleIn } from './people.ts';
+export { folkAt } from './people.ts';
 import { SHORE_BOOK } from './shore/index.ts';
 import { boardsOf, workOf } from './work.ts';
 import { penOf } from './write.ts';
