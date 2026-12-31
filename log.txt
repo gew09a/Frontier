@@ -1,1 +1,28 @@
-N 60 seed 1: the coast is ours after 16 days. 11502 hours played. 0.2 took Northwatch (post, chance 0.38); 2.0 took Greenfield (village, chance 0.57); 2.3 took Saltmouth (village, chance 0.73); 2.3 LOST Greenfield at 2 o'clock, 7 on, ours for 8.8 h, contested keeping, 11 of theirs, wave 3 of 3, 10 soldiers, ring 0.28; 3.2 took Greenfield (village, chance 0.71); 3.2 took Longbridge (village, chance 0.65); 3.5 LOST Longbridge at 5 o'clock, 3 on, ours for 6.8 h, contested keeping, 27 of theirs, wave 3 of 3, 9 soldiers, ring 0.28; 3.6 LOST Saltmouth at 7 o'clock, 4 on, ours for 30.4 h, contested keeping, 16 of theirs, wave 3 of 3, 9 soldiers, ring 0.35; 6.4 took Longbridge (village, chance 0.73); 6.4 LOST Greenfield at 3 o'clock, 4 on, ours for 77.1 h, contested keeping, 36 of theirs, wave 3 of 3, 10 soldiers, ring 0.64; 7.1 took Greenfield (village, chance 0.76); 7.3 took Northwood Mill (works, chance 0.65); 7.4 LOST Longbridge at 3 o'clock, 8 on, ours for 24.8 h, contested keeping, 7 of theirs, wave 2 of 3, 9 soldiers, ring 0.30; 8.0 took Longbridge (village, chance 0.42); 8.2 took Saltmouth (village, chance 0.31); 8.4 LOST Saltmouth at 3 o'clock, 9 on, ours for 5.6 h, contested keeping, 10 of theirs, wave 2 of 3, 10 soldiers, ring 0.35; 9.0 took Riverwatch (post, chance 0.61); 9.0 took Saltmouth (village, chance 0.57); 9.3 took Highridge Mine (post, chance 0.32); 9.4 LOST Saltmouth at 2 o'clock, 11 on, ours for 7.8 h, contested keeping, 10 of theirs, wave 3 of 3, 9 soldiers, ring 0.68; 9.6 LOST Longbridge at 9 o'clock, 6 on, ours for 38.3 h, contested keeping, 19 of theirs, wave 3 of 3, 9 soldiers, ring 0.68; 10.2 took Longbridge (village, chance 0.66); 10.2 took Saltmouth (village, chance 0.64); 10.4 took Eastbrook (village, chance 0.54); 11.3 took Stonehill Quarry (works, chance 0.60); 13.0 took Southwood Camp (works, chance 0.50); 14.3 took Vhar War Camp (warcamp, chance 0.56); 14.3 took Southford (village, chance 0.55); 15.1 took Eastgate (town, chance 0.55)
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (8 tests) 27141ms
+   ✓ the front, where somebody stands before it (8)
+     ✓ has taken the place of the line and of the checkpoints 7258ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 3353ms
+     ✓ comes back to them if nobody stays 2062ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 1085ms
+     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 397ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 3255ms
+     ✓ is told in small pieces while nothing happens 975ms
+ ✓ packages/server/test/frontRefuge.test.ts (9 tests) 626ms
+ ✓ packages/server/test/frontDoor.test.ts (6 tests) 676ms
+   ✓ the door to the second world (6)
+     ✓ does not wait for ever for one that is there and says nothing 319ms
+stdout | packages/server/test/frontAssault.test.ts > a post > stands full of squads, falls quarter by quarter with its officer, and is ours after three waves
+67 5 5 5 5 5 5 5 5 5 6 5 6 5 officers Vhar Master Slinger gap 15.0
+
+ ✓ packages/server/test/frontAssault.test.ts (1 test) 12277ms
+   ✓ a post (1)
+     ✓ stands full of squads, falls quarter by quarter with its officer, and is ours after three waves 10936ms
+
+ Test Files  4 passed (4)
+      Tests  24 passed (24)
+   Start at  16:53:19
+   Duration  42.44s (tests 97%, import 3%)
+
