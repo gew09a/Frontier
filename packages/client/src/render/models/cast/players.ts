@@ -14,7 +14,7 @@ import { armFor, cloakFor, clothFor } from './wardrobe.ts';
 const SLOTS: readonly Slot[] = ['chest', 'shoulders', 'wrists', 'waist', 'legs', 'feet', 'hands', 'head'];
 const GREY: ReadonlySet<string> = new Set(['#8d8780', '#d6cfc0']);
 /** Our cuts and beards, and which of theirs that is. A bald woman does not exist, and stubble nobody has made. */
-const CUTS: Readonly<Record<string, string>> = { crop: 'hair_waves', swept: 'hair_waves', knot: 'hair_bun', braid: 'hair_rows', tail: 'hair_tail', bob: 'hair_shag', curls: 'hair_shag', long: 'hair_long' }, BEARDS: Readonly<Record<string, string>> = { full: 'beard_full', goatee: 'beard_full', long: 'beard_braids' };
+const CUTS: Readonly<Record<string, string>> = { crop: 'hair_crop', swept: 'hair_sweep', knot: 'hair_bun', braid: 'hair_sidebraid', tail: 'hair_tail', bob: 'hair_bob', curls: 'hair_shag', long: 'hair_long' }, BEARDS: Readonly<Record<string, string>> = { full: 'beard_full', goatee: 'beard_goatee', long: 'beard_long' };
 /** Our skins and our hair are flat colours in the sun; on a painted face with light and shadow of its own they would glow. */
 const PAINTED: Readonly<Record<string, string>> = {
   '#f0bf9a': '#cfa58a', '#e3a97f': '#bd8e72', '#d99e74': '#b18265', '#c08a60': '#9c7059', '#a06a46': '#835a45', '#7a4e35': '#64432f', '#a67440': '#8a6a48', '#cfa257': '#a58a5c', '#94442a': '#7a4434', '#d6cfc0': '#a8a096',
