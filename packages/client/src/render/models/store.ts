@@ -1,3 +1,4 @@
+import { said } from '../../game/said.ts';
 import { reads } from '../env/kit/modelled/packed.ts';
 import { OPENED, PLAIN, type Graphics } from '../graphics.ts';
 import { createBook, type Book, type BookPlan } from './book.ts';
@@ -11,7 +12,7 @@ import { SMALLEST, type Flat } from './paint.ts';
 declare const __ART__: string | undefined;
 export const ART_LIST: string = typeof __ART__ === 'string' ? __ART__ : '';
 
-const off = (): boolean => typeof location !== 'undefined' && new URLSearchParams(location.search).get('models') === 'old';
+const off = (): boolean => typeof location !== 'undefined' && new URLSearchParams(location.search).get('models') === 'old' || said().old === true;
 let none = false, index: ArtIndex | null = null, asked: Promise<ArtIndex | null> | null = null, book: Book | null = null;
 const files = new Map<string, Promise<ArrayBuffer>>(), here = new Map<string, ArrayBuffer>();
 const address = (f: string): string => `${ART_LIST.slice(0, ART_LIST.lastIndexOf('/') + 1)}${f}`;
