@@ -437,7 +437,7 @@ A prototype out of the owner's notes of 30 December 2026 ("Core ethos", "Incursi
 | ordinary, all abilities | 0, 0, 20 % | 32, 0, 37 % |
 | very good against two | 0 % | 0 %; the ranger with all abilities 3 % |
 
-The runner, 24 for each line: whoever goes after him at once has him after 4 to 6 s (warrior, ranger, any group); a mage alone lets 9 to 11 of 24 through. Whoever fights the others first: alone 18 to 23 get through (a warrior against two: 2), five of us against five 9. Nobody cares: 22 to 23, after 65 to 70 s; one or two get lost on steep ground and turn round. The answer is there after 66 to 125 s and home again after 6 to 22 minutes; a place is never more than 25 % weaker for it. A step of the server with 60 people behind the line: 6.8 ms on average, 17.9 of 99 in 100, with the switch off 4.6 and 13.1, of the 50 there are. Bots only: nobody has played it.
+The runner, 24 for each line: whoever goes after him at once has him after 4 to 6 s (warrior, ranger, any group); a mage alone lets 9 to 11 of 24 through. Whoever fights the others first: alone 18 to 23 get through (a warrior against two: 2), five of us against five 9. Nobody cares: 22 to 23, after 65 to 70 s; one or two get lost on steep ground and turn round. The answer is there after 66 to 125 s and home again after 6 to 22 minutes; a place is never more than 25 % weaker for it. Whoever goes 120 m off is found by a patrol in 3 of 20 tries, by hounds in 17 of 20; 250 m off in 1 and 20 of 20; 400 m off in 3 and 4 of 18 (`tests/bots/frontGetaway.ts`). A step of the server with 60 people behind the line: 6.8 ms on average, 17.9 of 99 in 100, with the switch off 4.6 and 13.1, of the 50 there are. Bots only: nobody has played it.
 
 
 | Type | What happens |
