@@ -1,15 +1,18 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontAudit.test.ts (10 tests) 14938ms
-   ✓ nothing twice, nothing lost (6)
-     ✓ what somebody gives to a place, or has of it, is stored together with it 3798ms
-     ✓ a mark somebody walked away from is not put on when he makes something else 478ms
-   ✓ trust nothing (4)
-     ✓ whoever goes and comes back cannot blow the horn sooner for it 3612ms
+ ✓ packages/client/test/route.test.ts (14 tests) 33284ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 2452ms
+   ✓ the Aldermark (8)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 860ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 27197ms
+     ✓ leads out of every town by each of its gates, and never round by another one 717ms
+     ✓ brings somebody there who does nothing but follow the arrow 306ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 1294ms
 
  Test Files  1 passed (1)
-      Tests  10 passed (10)
-   Start at  18:38:03
-   Duration  15.13s (tests 99%, transform 1%)
+      Tests  14 passed (14)
+   Start at  18:37:52
+   Duration  39.19s (tests 85%, transform 12%, import 2%)
 
