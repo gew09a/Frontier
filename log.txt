@@ -1,15 +1,10 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/aldermark.test.ts (14 tests) 71875ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 66268ms
-     ✓ remembers who was killed, also while nobody is there 980ms
-   ✓ getting about (6)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3619ms
-
- Test Files  1 passed (1)
-      Tests  14 passed (14)
-   Start at  18:56:27
-   Duration  78.27s (tests 92%, transform 7%, import 1%)
-
+POST ranger o784 rim seed 1: OURS; empty after 2.1, banner 2.5, end 3.5 min; 0 falls, 3 sat there, at most 1 at once; also came: wild_rick
+POST ranger o273 rise seed 2: not cleared; empty after -, banner -, end 20.0 min; 0 falls, 3 sat there, at most 0 at once
+POST ranger o960 rim seed 3: OURS; empty after 2.3, banner 3.1, end 4.3 min; 0 falls, 3 sat there, at most 4 at once; also came: wild_hull_crab, wild_slipper_crab, wild_chaff_tick, men sent for it
+POST ranger o543 rise seed 4: OURS; empty after 1.8, banner 7.4, end 9.0 min; 1 falls, 3 sat there, at most 2 at once, lost again 1; also came: wild_low_wolf, men sent for it
+POST ranger o1036 open seed 5: OURS; empty after 3.1, banner 3.5, end 4.5 min; 1 falls, 3 sat there, at most 2 at once; also came: wild_rick
+POST ranger o711 road seed 6: OURS; empty after 1.0, banner 1.8, end 2.8 min; 0 falls, 3 sat there, at most 2 at once; also came: wild_tide_goat
+POST ranger o195 pass seed 7: OURS; empty after 1.8, banner 2.2, end 3.2 min; 0 falls, 3 sat there, at most 1 at once
+POST ranger o941 rim seed 8: OURS; empty after 3.2, banner 4.0, end 6.0 min; 1 falls, 3 sat there, at most 5 at once; also came: wild_low_wolf, wild_thatchback, men sent for it
+POST ranger o525 rise seed 9: nobody gets up there from our side
+POST ranger o971 rim seed 10: OURS; empty after 1.5, banner 2.3, end 3.0 min; 0 falls, 3 sat there, at most 2 at once
