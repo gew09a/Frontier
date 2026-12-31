@@ -1,15 +1,20 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 5671ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 643ms
-     ✓ mage against one of its own level: wins, and notices 346ms
-     ✓ ranger against one of its own level: wins, and notices 330ms
-     ✓ the first enemy forgives everything, an elite does not 1379ms
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9: the map, the game clock and quests are as they were, and no time has passed
+kill -9: 9 nodes, day 2.162 (was 2.102, 3 s down), quest at 3/6, turned-in quest on cooldown for 296 s
+
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9 in the very moment a quest is turned in: player, quest and town always agree
+kill -9 while turning in a quest, 6 times: 2 stored completely, 4 not at all, 0 in between
+
+ ✓ tests/integration/restart-world.test.ts (3 tests) 88496ms
+   ✓ restart: the living world (3)
+     ✓ kill -9: the map, the game clock and quests are as they were, and no time has passed 24516ms
+     ✓ kill -9 in the very moment a quest is turned in: player, quest and town always agree 51283ms
+     ✓ graceful: the map is stored to the last point of experience 12631ms
 
  Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  16:49:34
-   Duration  12.49s (tests 46%, transform 45%, import 9%)
+      Tests  3 passed (3)
+   Start at  16:48:33
+   Duration  95.15s (tests 93%, transform 6%, import 1%)
 
