@@ -1,21 +1,344 @@
-RUN {"quest":"grain","who":"mage","seed":1,"hour":12,"power":126,"done":true,"paid":true,"minutes":7.823333333333334,"toGiver":0.58,"deaths":0,"wipes":0,"lost":0,"ways":286350,"metres":3331.852125930648,"fights":145150,"rests":15800,"hands":6,"waits":21650,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"grain","who":"mage","seed":2,"hour":16,"power":126,"done":true,"paid":true,"minutes":6.484166666666667,"toGiver":0.58,"deaths":1,"wipes":1,"lost":0,"ways":218950,"metres":2336.1182027174937,"fights":105700,"rests":35100,"hands":5,"waits":23750,"arrow":[],"stuck":[],"fell":["mage with 5, 963 m off at 534,-1855: axe 13.5, dwarf_axe 13.5"],"words":[],"end":""}
-RUN {"quest":"grain","who":"mage","seed":3,"hour":23,"power":126,"done":true,"paid":true,"minutes":8.3175,"toGiver":0.58,"deaths":1,"wipes":1,"lost":0,"ways":265550,"metres":2931.949808047286,"fights":151700,"rests":50400,"hands":6,"waits":25900,"arrow":[],"stuck":[],"fell":["mage with 5, 725 m off at 160,-1741: axe 13.5, spear 13.5, dwarf_spear 13.5"],"words":[],"end":""}
-RUN {"quest":"grain","who":"mage","seed":4,"hour":8,"power":126,"done":true,"paid":true,"minutes":6.450833333333334,"toGiver":0.58,"deaths":1,"wipes":1,"lost":0,"ways":216200,"metres":2407.848421562171,"fights":103950,"rests":35950,"hands":5,"waits":25350,"arrow":[],"stuck":[],"fell":["mage with 5, 956 m off at 509,-1861: wild_low_wolf 14.2, wild_rick 14.2, axe 13.5, spear 13.5, slinger 13.5, dwarf_axe 13.5"],"words":[],"end":""}
-RUN {"quest":"nest","who":"ranger","seed":1,"hour":12,"power":109,"done":true,"paid":true,"minutes":7.1866666666666665,"toGiver":0.19916666666666666,"deaths":1,"wipes":1,"lost":0,"ways":143250,"metres":1799.597685339743,"fights":212200,"rests":44000,"hands":4,"waits":26400,"arrow":[],"stuck":[],"fell":["ranger with 4/1, 677 m off at 487,-950: wild_low_wolf 12.4, wild_low_wolf 12.5, wild_low_wolf 12.6, wild_bark_bear 12.7"],"words":[],"end":""}
-RUN {"quest":"nest","who":"ranger","seed":2,"hour":16,"power":109,"done":false,"paid":false,"minutes":44.80083333333334,"toGiver":0.19916666666666666,"deaths":16,"wipes":16,"lost":0,"ways":1798250,"metres":17509.174813839905,"fights":619350,"rests":169100,"hands":3,"waits":19550,"arrow":[],"stuck":["192,-698 on the way to 212,-684","181,-704 on the way to 188,-684","163,-694 on the way to 188,-684","188,-709 on the way to 196,-684"],"fell":["ranger with 2/0, 37 m off at 630,-963: wild_bark_bear 12.8","ranger with 2/0, 105 m off at 523,-922: wild_rick 12.5, wild_rick 12.6","ranger with 2/0, 49 m off at 565,-960: wild_low_wolf 12.6, wild_low_wolf 12.7","ranger with 3/0, 38 m off at 615,-1013: wild_bark_bear 12.8","ranger with 3/0, 114 m off at 535,-984: wild_bark_bear 12.7","ranger with 3/0, 48 m off at 593,-1016: wild_low_wolf 12.6, wild_bark_bear 12.7, wild_bark_bear 12.8","ranger with 3/0, 115 m off at 532,-987: wild_bark_bear 12.6, wild_bark_bear 12.7","ranger with 3/0, 116 m off at 533,-983: wild_bark_bear 12.6, wild_bark_bear 12.7","ranger with 3/0, 342 m off at 371,-824: axe 13.5, hound 13.5, slinger 13.5","ranger with 3/0, 274 m off at 419,-872: wild_night_mower 12.9, wild_night_mower 12.9, wild_grass_widow 13, wild_grass_widow 13","ranger with 3/0, 269 m off at 427,-870: wild_night_mower 12.9, wild_night_mower 12.9, wild_low_wolf 12, wild_grass_widow 13","ranger with 3/0, 257 m off at 435,-880: wild_night_mower 12.9, wild_night_mower 12.9, wild_grass_widow 13, wild_grass_widow 13","ranger with 3/0, 264 m off at 429,-876: wild_grass_widow 13, wild_grass_widow 13","ranger with 3/0, 265 m off at 427,-877: wild_grass_widow 13, wild_grass_widow 13","ranger with 3/0, 259 m off at 429,-884: wild_night_mower 12.9, wild_night_mower 12.9, wild_grass_widow 13, wild_grass_widow 13","ranger with 3/0, 260 m off at 425,-887: wild_low_wolf 12.1, wild_low_wolf 12.1, wild_low_wolf 12.2"],"words":[],"end":"3/0 at 592,-1025, arrow to 630,-1047, front"}
-RUN {"quest":"nest","who":"ranger","seed":3,"hour":23,"power":109,"done":false,"paid":false,"minutes":44.80083333333334,"toGiver":0.19916666666666666,"deaths":17,"wipes":17,"lost":0,"ways":1711900,"metres":18111.346308299922,"fights":734950,"rests":124750,"hands":4,"waits":29250,"arrow":[],"stuck":["176,-706 on the way to 196,-684","187,-707 on the way to 196,-684"],"fell":["ranger with 3/0, 27 m off at 614,-1025: wild_trunk_wolf 12.9, wild_bark_bear 12.8","ranger with 3/0, 279 m off at 407,-879: wild_low_wolf 12.1, wild_low_wolf 12.2","ranger with 4/0, 2 m off at 628,-1047: wild_trunk_wolf 12.9, ghoul_queen 12.7","ranger with 4/0, 39 m off at 623,-1030: wild_trunk_wolf 12.9","ranger with 4/0, 2 m off at 624,-1046: ghoul_queen 12.7","ranger with 4/0, 254 m off at 434,-885: wild_grass_widow 13, wild_grass_widow 13","ranger with 4/0, 273 m off at 430,-862: wild_night_mower 12.9, wild_night_mower 12.9, wild_grass_widow 13, wild_grass_widow 13","ranger with 4/0, 214 m off at 470,-905: wild_grass_widow 13, wild_grass_widow 13, wild_grass_widow 13.1","ranger with 4/0, 155 m off at 521,-937: wild_grass_widow 13, wild_grass_widow 13, wild_grass_widow 13.1, wild_night_mower 13.4","ranger with 4/0, 252 m off at 436,-886: wild_grass_widow 13, wild_grass_widow 13, wild_grass_widow 13.1","ranger with 4/0, 258 m off at 432,-882: wild_grass_widow 13","ranger with 4/0, 153 m off at 505,-959: wild_grass_widow 13, wild_grass_widow 13.1, wild_low_wolf 12.4, wild_low_wolf 12.5, wild_night_mower 13.4","ranger with 4/0, 362 m off at 346,-823: wild_low_wolf 12, spear 13.5, hound 13.5, slinger 13.5","ranger with 4/0, 261 m off at 434,-875: wild_low_wolf 12, wild_low_wolf 12.2","ranger with 4/0, 58 m off at 593,-1029: wild_bark_bear 12.8","ranger with 4/0, 30 m off at 619,-1042: wild_bark_bear 12.9","ranger with 4/0, 112 m off at 531,-995: wild_bark_bear 12.6, wild_bark_bear 12.7, wild_bark_bear 12.7"],"words":[],"end":"4/0 at 157,-701, arrow to 630,-1047, front"}
-RUN {"quest":"nest","who":"ranger","seed":4,"hour":8,"power":109,"done":true,"paid":true,"minutes":7.876666666666667,"toGiver":0.19916666666666666,"deaths":1,"wipes":1,"lost":0,"ways":169650,"metres":1845.5542832541228,"fights":207800,"rests":63350,"hands":4,"waits":26450,"arrow":[],"stuck":["180,-703 on the way to 188,-684"],"fell":["ranger with 4/1, 588 m off at 399,-930: wild_rick 12.3, wild_rick 12.2, wild_rick 12.2"],"words":[],"end":""}
-RUN {"quest":"fishermen","who":"ranger","seed":1,"hour":12,"power":120,"done":false,"paid":false,"minutes":44.458333333333336,"toGiver":0.5416666666666666,"deaths":12,"wipes":12,"lost":0,"ways":2045800,"metres":24152.69381196231,"fights":527100,"rests":33400,"hands":0,"waits":0,"arrow":[],"stuck":[],"fell":["ranger with 0, 622 m off at 260,434: axe 13.5, slinger 13.5","ranger with 0, 266 m off at 288,825: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 263 m off at 283,826: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 266 m off at 288,825: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 270 m off at 286,819: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 262 m off at 286,829: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 268 m off at 286,821: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 266 m off at 282,821: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 269 m off at 285,819: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 272 m off at 285,816: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 270 m off at 285,819: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 263 m off at 285,827: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5"],"words":[],"end":"0 at 124,-199, arrow to 137,1044, theirs"}
-RUN {"quest":"fishermen","who":"ranger","seed":2,"hour":16,"power":120,"done":false,"paid":false,"minutes":44.458333333333336,"toGiver":0.5416666666666666,"deaths":12,"wipes":12,"lost":0,"ways":2056200,"metres":23243.662465023288,"fights":488850,"rests":61250,"hands":0,"waits":0,"arrow":[],"stuck":[],"fell":["ranger with 0, 621 m off at 250,433: axe 13.5, hound 13.5, slinger 13.5","ranger with 0, 268 m off at 285,821: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 275 m off at 280,809: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, marrow 15.5","ranger with 0, 274 m off at 287,815: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 845 m off at 204,202: wild_chaff_tick 14, axe 13.5","ranger with 0, 274 m off at 286,815: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 285 m off at 289,803: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, marrow 15.5","ranger with 0, 278 m off at 281,806: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, marrow 15.5","ranger with 0, 280 m off at 281,804: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, marrow 15.5","ranger with 0, 272 m off at 288,818: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 270 m off at 292,824: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 271 m off at 287,818: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5"],"words":[],"end":"0 at 136,-320, arrow to 137,1044, theirs"}
-RUN {"quest":"fishermen","who":"ranger","seed":3,"hour":23,"power":120,"done":false,"paid":false,"minutes":44.458333333333336,"toGiver":0.5416666666666666,"deaths":12,"wipes":12,"lost":0,"ways":2050350,"metres":24347.604094916358,"fights":540400,"rests":15550,"hands":0,"waits":0,"arrow":[],"stuck":[],"fell":["ranger with 0, 502 m off at 275,562: wild_rick 15.2, axe 13.5, slinger 13.5","ranger with 0, 271 m off at 285,817: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 263 m off at 279,823: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 266 m off at 281,820: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 251 m off at 311,864: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","ranger with 0, 264 m off at 277,820: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 261 m off at 286,830: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 272 m off at 287,818: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 273 m off at 285,815: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 262 m off at 281,825: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 262 m off at 282,826: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 251 m off at 276,835: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5"],"words":[],"end":"0 at 124,-279, arrow to 137,1044, theirs"}
-RUN {"quest":"fishermen","who":"ranger","seed":4,"hour":8,"power":120,"done":false,"paid":false,"minutes":44.458333333333336,"toGiver":0.5416666666666666,"deaths":12,"wipes":12,"lost":0,"ways":2039500,"metres":23937.55158717273,"fights":524550,"rests":42250,"hands":0,"waits":0,"arrow":[],"stuck":[],"fell":["ranger with 0, 514 m off at 271,548: wild_rick 15.2, axe 13.5, slinger 13.5","ranger with 0, 242 m off at 278,848: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 241 m off at 280,851: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 262 m off at 281,826: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 266 m off at 279,819: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 264 m off at 281,823: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 262 m off at 281,826: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 267 m off at 283,821: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 240 m off at 282,852: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 269 m off at 285,819: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 262 m off at 286,829: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5","ranger with 0, 266 m off at 281,820: imp 15.5, slinger 15.5, spear 15.5, imp 15.5, slinger 15.5, possessed 15.5, dwarf_spear 15.5"],"words":[],"end":"0 at 87,-570, arrow to 137,1044, theirs"}
-RUN {"quest":"flax_hands","who":"mage","seed":1,"hour":12,"power":108,"done":false,"paid":false,"minutes":44.8725,"toGiver":0.1275,"deaths":22,"wipes":22,"lost":0,"ways":2192500,"metres":24160.142300662286,"fights":364550,"rests":23100,"hands":0,"waits":0,"arrow":[],"stuck":[],"fell":["mage with 0, 128 m off at 361,-1423: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 151 m off at 354,-1446: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 130 m off at 361,-1425: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 130 m off at 355,-1425: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 132 m off at 352,-1427: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 172 m off at 414,-1070: wild_rick 12.4, wild_rick 12.4, wild_grey_uncle 12.5","mage with 0, 231 m off at 329,-1522: axe 13.5, spear 13.5, slinger 13.5, dwarf_axe 13.5","mage with 0, 126 m off at 281,-1385: spear 13.5, hound 13.5, slinger 13.5","mage with 0, 132 m off at 364,-1427: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 128 m off at 365,-1423: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 130 m off at 355,-1425: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 126 m off at 360,-1421: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 131 m off at 367,-1426: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 132 m off at 368,-1427: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 153 m off at 368,-1449: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 150 m off at 374,-1445: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 131 m off at 363,-1426: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 136 m off at 371,-1432: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 136 m off at 369,-1431: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 137 m off at 358,-1431: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 146 m off at 382,-1441: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 145 m off at 358,-1440: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5"],"words":[],"end":"0 at 183,-1190, arrow to 359,-1283, front"}
-RUN {"quest":"flax_hands","who":"mage","seed":2,"hour":16,"power":108,"done":false,"paid":false,"minutes":44.8725,"toGiver":0.1275,"deaths":26,"wipes":26,"lost":0,"ways":2398750,"metres":24274.256445630424,"fights":161000,"rests":0,"hands":0,"waits":0,"arrow":[],"stuck":["151,-1153 on the way to 164,-1124","163,-1158 on the way to 237,-1283"],"fell":["mage with 0, 141 m off at 358,-1436: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 142 m off at 362,-1437: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 141 m off at 358,-1436: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 144 m off at 362,-1439: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 145 m off at 364,-1440: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 213 m off at 326,-1041: wild_rick 12.3, spear 13.5, hound 13.5, slinger 13.5","mage with 0, 143 m off at 364,-1438: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 144 m off at 362,-1440: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 142 m off at 358,-1437: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 144 m off at 364,-1439: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 144 m off at 362,-1440: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 145 m off at 362,-1440: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 143 m off at 362,-1439: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 146 m off at 364,-1441: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 166 m off at 354,-1461: axe 13.5, spear 13.5, slinger 13.5, dwarf_axe 13.5","mage with 0, 144 m off at 362,-1440: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 122 m off at 271,-1368: spear 13.5, hound 13.5, slinger 13.5","mage with 0, 144 m off at 362,-1439: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 143 m off at 362,-1438: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 142 m off at 359,-1437: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 146 m off at 364,-1442: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 142 m off at 359,-1437: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 122 m off at 270,-1367: spear 13.5, hound 13.5, slinger 13.5","mage with 0, 143 m off at 358,-1438: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 147 m off at 364,-1442: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 142 m off at 358,-1437: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5"],"words":[],"end":"0 at -144,-926, arrow to 359,-1283, front"}
-RUN {"quest":"flax_hands","who":"mage","seed":3,"hour":23,"power":108,"done":false,"paid":false,"minutes":44.8725,"toGiver":0.1275,"deaths":24,"wipes":24,"lost":0,"ways":2281900,"metres":24471.00123407471,"fights":280500,"rests":7550,"hands":0,"waits":0,"arrow":[],"stuck":["157,-1153 on the way to 164,-1124","161,-1148 on the way to 156,-1132"],"fell":["mage with 0, 123 m off at 367,-1419: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 121 m off at 364,-1416: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 128 m off at 364,-1423: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 128 m off at 363,-1423: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 225 m off at 542,-1064: wild_bark_bear 12.6, wild_bark_bear 12.7, wild_bark_bear 12.8","mage with 0, 140 m off at 364,-1435: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 128 m off at 273,-1380: spear 13.5, hound 13.5, slinger 13.5","mage with 0, 133 m off at 367,-1429: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 122 m off at 372,-1418: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 148 m off at 370,-1443: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 118 m off at 363,-1414: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 152 m off at 369,-1447: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 140 m off at 369,-1436: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 152 m off at 366,-1447: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 130 m off at 368,-1426: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 122 m off at 363,-1417: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 129 m off at 368,-1424: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 155 m off at 361,-1450: axe 15.5, hound 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 133 m off at 365,-1428: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 147 m off at 377,-1442: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 122 m off at 363,-1417: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 147 m off at 346,-1441: axe 15.5, hound 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 132 m off at 367,-1428: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 126 m off at 367,-1421: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5"],"words":[],"end":"0 at -148,-880, arrow to 387,-1245, front"}
-RUN {"quest":"flax_hands","who":"mage","seed":4,"hour":8,"power":108,"done":false,"paid":false,"minutes":44.8725,"toGiver":0.1275,"deaths":25,"wipes":25,"lost":0,"ways":2282500,"metres":24507.050744988057,"fights":274900,"rests":7450,"hands":0,"waits":0,"arrow":[],"stuck":[],"fell":["mage with 0, 135 m off at 362,-1430: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 135 m off at 364,-1430: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 277 m off at 326,-1569: hound 15.5, slinger 15.5, axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5","mage with 0, 290 m off at 349,-1585: hound 15.5, elf_sling 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, possessed 15.5","mage with 0, 296 m off at 348,-1591: slinger 15.5, axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, hound 15.5, elf_sling 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, possessed 15.5","mage with 0, 241 m off at 564,-1061: wild_bark_bear 12.6, wild_bark_bear 12.7, wild_bark_bear 12.8","mage with 0, 158 m off at 360,-1453: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 152 m off at 371,-1447: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 146 m off at 354,-1440: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 121 m off at 277,-1373: spear 13.5, hound 13.5, slinger 13.5","mage with 0, 133 m off at 362,-1428: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 135 m off at 355,-1430: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 140 m off at 359,-1435: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 138 m off at 365,-1434: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 129 m off at 368,-1424: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 134 m off at 361,-1429: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 137 m off at 355,-1431: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 128 m off at 359,-1423: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 141 m off at 380,-1436: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 134 m off at 356,-1429: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 157 m off at 370,-1452: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 141 m off at 358,-1436: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 132 m off at 363,-1428: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 128 m off at 361,-1423: axe 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, elf_sling 15.5, spear 15.5, imp 15.5, hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5","mage with 0, 147 m off at 361,-1442: hound 15.5, slinger 15.5, spear 15.5, hound 15.5, slinger 15.5, spear 15.5, axe 15.5"],"words":[],"end":"0 at 81,-1049, arrow to 372,-1266, front"}
-quest         who      wear  done    no death  deaths  lost  min          walk   fight  rest   metres  what went wrong
-flax_hands    mage     108   0/4     0/4       24.3    0.0   -            38.1   4.5    0.2    24353   seed 1 not done: 0 at 183,-1190, arrow to 359,-1283, front; seed 2 not done: 0 at -144,-926, arrow to 359,-1283, front; seed 3 not done: 0 at -148,-880, arrow to 387,-1245, front; seed 4 not done: 0 at 81,-1049, arrow to 372,-1266, front; and 4 more
-nest          ranger   109   2/4     0/4       8.8     0.0   7.2-7.9      15.9   7.4    1.7    9816    seed 2 not done: 3/0 at 592,-1025, arrow to 630,-1047, front; seed 3 not done: 4/0 at 157,-701, arrow to 630,-1047, front; stuck 192,-698 on the way to 212,-684; stuck 181,-704 on the way to 188,-684; and 5 more
-grain         mage     126   4/4     1/4       0.8     0.0   6.5-8.3      4.1    2.1    0.6    2752    
-fishermen     ranger   120   0/4     0/4       12.0    0.0   -            34.1   8.7    0.6    23920   seed 1 not done: 0 at 124,-199, arrow to 137,1044, theirs; seed 2 not done: 0 at 136,-320, arrow to 137,1044, theirs; seed 3 not done: 0 at 124,-279, arrow to 137,1044, theirs; seed 4 not done: 0 at 87,-570, arrow to 137,1044, theirs
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
+harbour: 8995 m round
+slow_thunder: 5724 m round
+nine_oaks: 4206 m round
+longest: 3414 m round
+offering: 4535 m round
+
+ ✓ packages/server/test/frontWild.test.ts (16 tests) 26597ms
+   ✓ the country (7)
+     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 6919ms
+     ✓ has others about by night, and nobody close by is seen to change 1576ms
+     ✓ sits at the edge of the firelight after dark, and looks in 889ms
+     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 455ms
+     ✓ fills up again where no army is any more, with some that are seen nowhere else 390ms
+   ✓ the great ones (3)
+     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 379ms
+     ✓ none of them stands anywhere for good 3872ms
+     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 814ms
+   ✓ a camp of one's own (3)
+     ✓ takes hides and timber, stands outside the places, and there is one for each 625ms
+     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 443ms
+     ✓ by night draws something large, and says so 490ms
+   ✓ the caves (1)
+     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 3257ms
+ ✓ packages/server/test/frontStreets.test.ts (12 tests) 10675ms
+   ✓ what stands in the streets (4)
+     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 582ms
+     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 385ms
+     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 2968ms
+   ✓ the way through while somebody is there (1)
+     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 5321ms
+ ✓ packages/server/test/server.test.ts (16 tests) 49252ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 5250ms
+     ✓ serves static files without ever leaving the folder 356ms
+   ✓ packed files (1)
+     ✓ go to whoever takes them, and only as long as they are what the file says 416ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4497ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3408ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 21403ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 785ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4779ms
+     ✓ shows other players running, jumping and stopping 1326ms
+     ✓ bounds a client that sends commands 10x too fast 4363ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 579ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 626ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 462ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 533ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 466ms
+stdout | packages/server/test/war.test.ts > what comes of it > costs next to nothing with nobody near
+war: 0.0035 ms a tick, 167 columns
+
+ ✓ packages/server/test/war.test.ts (13 tests) 11488ms
+   ✓ a hold (2)
+     ✓ stands there with soldiers in it, and falls when its captain and its fire do 2207ms
+   ✓ the Host (6)
+     ✓ comes back, and nobody has to be there for it 846ms
+     ✓ is seen marching, storms the place, and loses if somebody stands in the way 803ms
+     ✓ has patrols and wagons on its roads, only as long as both ends are its own 1578ms
+     ✓ a patrol is at most one level above the place it walks past, whoever has sent it 1465ms
+     ✓ nor does anybody on the road bring the strength of his own country over the border 704ms
+   ✓ what comes of it (5)
+     ✓ no settlement begins at a founding site before the camp there is gone; then it takes the place over 1131ms
+     ✓ does not kill whoever comes back into the middle of it before they can see anything 475ms
+     ✓ is the same world after a restart, down to who is on the road 597ms
+     ✓ costs next to nothing with nobody near 479ms
+ ✓ tests/integration/friends.test.ts (16 tests) 22927ms
+   ✓ friends (13)
+     ✓ are asked, accept, and see each other: who, what, where 1007ms
+     ✓ hear when the other comes and goes, but not of a line that was only lost for a moment 1587ms
+     ✓ are friends with every character of the other, and see the one that is played 1037ms
+     ✓ may refuse, and take back, without anybody being told 801ms
+     ✓ are friends at once when both ask in the same moment 2235ms
+     ✓ are asked while they are away, and find the request when they come, also after the server has started again 724ms
+     ✓ are not announced again when only the server has started anew 796ms
+     ✓ are taken off both lists 676ms
+     ✓ do not hear of a block, and reach nobody with it: no request, no whisper, no invitation 1137ms
+     ✓ do not hear what somebody they have blocked says to all or to the party, and he does not notice 1292ms
+     ✓ are limited: ten requests in ten minutes, whether they find anybody or not 2787ms
+     ✓ are a hundred at most 683ms
+     ✓ are never told anything about the account 980ms
+   ✓ who is in the world (1)
+     ✓ is shown to whoever looks, without those who do not want to be seen by strangers 2615ms
+   ✓ whispers (2)
+     ✓ reach one, by the longest name that fits, and say so when somebody is not here 4277ms
+ ✓ packages/server/test/party.test.ts (24 tests) 1198ms
+   ✓ parties (13)
+     ✓ hear where somebody is together with the news that they are in another land, not a moment later 409ms
+ ✓ packages/client/test/outfits.test.ts (208 tests) 5255ms
+   ✓ every look there is (170)
+     ✓ comes in all of its colours 840ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 371ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 505ms
+ ✓ packages/server/test/combat.test.ts (14 tests) 139ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (8 tests) 13970ms
+   ✓ the front, where somebody stands before it (8)
+     ✓ has taken the place of the line and of the checkpoints 5173ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 2391ms
+     ✓ comes back to them if nobody stays 1441ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 813ms
+     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 323ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2046ms
+     ✓ is told in small pieces while nothing happens 625ms
+ ✓ packages/client/test/camera.test.ts (17 tests) 1564ms
+   ✓ orbit camera (12)
+     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1433ms
+ ✓ packages/shared/test/diving.test.ts (11 tests) 2136ms
+   ✓ Stillmere's lake (3)
+     ✓ can be waded into, swum across, dived to its bed and left again, from every side 1546ms
+     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 484ms
+ ✓ packages/shared/test/barter.test.ts (24 tests) 88ms
+ ✓ packages/server/test/frontLine.test.ts (9 tests) 1087ms
+   ✓ the line (5)
+     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 744ms
+ ✓ packages/client/test/wear.test.ts (8 tests) 7643ms
+   ✓ the edge of a wood (1)
+     ✓ has something tall in it, knows how tall that is, and keeps it four metres off every way 626ms
+   ✓ the skirts of walls and houses (1)
+     ✓ are the same for everybody, keep off the roads, and never stand before a door 6709ms
+ ✓ packages/server/test/amberPieces.test.ts (9 tests) 6521ms
+   ✓ a line before nothing (3)
+     ✓ has whoever keeps his place at the front in the end 2148ms
+     ✓ has somebody get in when one leaves it, once, and then one is after her 441ms
+     ✓ closes up when one goes away altogether 328ms
+   ✓ the second stamp (2)
+     ✓ has them out for whoever does it 1632ms
+     ✓ is what people never do: whoever runs from one to the next has them all again 1117ms
+   ✓ a horse who has never won (2)
+     ✓ wins, if one lets him 501ms
+     ✓ is beaten by whoever runs 317ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 23946ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7211ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 5961ms
+     ✓ a rush at the target lands where the server says (0 ms) 3853ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3216ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4605ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5133ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7188ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6082ms
+     ✓ a rush at the target lands where the server says (140 ms) 3556ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3060ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4023ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5671ms
+stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
+slowest way: 134 ms
+
+ ✓ packages/server/test/frontDev.test.ts (4 tests) 7640ms
+   ✓ the dev panel in The Crossing (4)
+     ✓ lets the owner go anywhere online, and never move the war the others play in 1542ms
+ ✓ tests/integration/talents.test.ts (4 tests) 7028ms
+   ✓ talents and the action bar, saved (4)
+     ✓ come back as they were: the build, what it teaches, and every place of the bar 818ms
+     ✓ a full character of 50: every place worn, every point spent, and both count after the next login 3675ms
+     ✓ an old character has the usual layout, no talents and all its points 319ms
+     ✓ whatever does not add up is forgotten, its points are free again, and nobody is kept out 2167ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 8ms
+ ✓ packages/server/test/wideDungeon.test.ts (6 tests) 478ms
+ ✓ packages/client/test/far-towns.test.ts (4 tests) 2442ms
+   ✓ towns seen from afar (4)
+     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 778ms
+     ✓ end up the same whether one has come from afar or was there from the start 1024ms
+ ✓ packages/client/test/art-empire.test.ts (7 tests) 242ms
+ ✓ packages/client/test/front-gates.test.ts (5 tests) 259903ms
+   ✓ leads home through a gate from every side, and out again 302ms
+   ✓ does not lead in circles round the camp, whatever the road says 2924ms
+   ✓ nor from one trunk to the next with the camp between them 256654ms
+ ✓ tests/integration/outage.test.ts (5 tests) 32442ms
+   ✓ the database goes away while people are playing (5)
+     ✓ refuse: play goes on, nobody new gets in, and everything is saved when it returns 5976ms
+     ✓ silent: play goes on, nobody new gets in, and everything is saved when it returns 10579ms
+     ✓ a dropped connection is repaired without anybody noticing 1135ms
+     ✓ gives up after the limit: players are told, the server stops, and it says who lost something 12116ms
+     ✓ a database that answers but does not store anything counts as an outage too 2585ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
+
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
+
+ ✓ packages/server/test/refuge.test.ts (5 tests) 1920ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 969ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 792ms
+ ✓ tests/integration/world.test.ts (4 tests) 2501ms
+   ✓ the living world (4)
+     ✓ stores a real quest from the elder to the last row, and counts it 946ms
+     ✓ stores tiers and strongholds at once, and never a map that breaks its own rules 468ms
+     ✓ remembers in which zone someone was 435ms
+     ✓ has one server: when a second one starts, the first says so and stops 599ms
+ ✓ packages/server/test/planter.test.ts (4 tests) 15438ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 6828ms
+   ✓ for a handful of people (1)
+     ✓ nobody is hired; a crowd gets one, and it goes when they have gone 4087ms
+   ✓ a town nobody has been to since the server started (2)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 2380ms
+     ✓ is laid out before somebody comes in who was there when the server went down, and meanwhile the others play on 1682ms
+ ✓ packages/client/test/potato.test.ts (10 tests) 14607ms
+   ✓ a page opened for a very weak machine (10)
+     ✓ keeps in Briarvale everything one can run into, as far as the fog, and leaves out what covers the ground 6078ms
+     ✓ builds the old Frontier with colours and directions that make sense 3375ms
+     ✓ builds drowned_abbey with colours and directions that make sense 3631ms
+     ✓ builds sunken_mill with colours and directions that make sense 639ms
+     ✓ builds stormglass_light with colours and directions that make sense 561ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1652ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 706ms
+     ✓ draws the whole of it as one well-formed picture 924ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 17ms
+ ✓ packages/shared/test/named_items.test.ts (6 tests) 51ms
+ ✓ packages/server/test/openRoads.test.ts (6 tests) 85874ms
+   ✓ the roads of the continent (6)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 6694ms
+     ✓ are not the only quiet spots: whatever somebody has to hold is left to those who come for it 703ms
+     ✓ see garrisons only where a hold stands on them 1104ms
+     ✓ are crossed by the Host, and not used by it 1434ms
+     ✓ are walked from end to end, and nobody goes for the traveller 40016ms
+     ✓ are ridden as well, and nobody goes for the rider 35437ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 596ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 466ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 330ms
+ ✓ packages/server/test/marchwork.test.ts (7 tests) 14737ms
+   ✓ what happens by itself in the Highmarch (7)
+     ✓ has its own ground, dry, and apart from everything else that happens 963ms
+     ✓ duchess: whoever goes where the arrow points brings it to a good end, whoever stands there does not, and nothing stays behind 3100ms
+     ✓ yard: whoever goes where the arrow points brings it to a good end, whoever stands there does not, and nothing stays behind 1106ms
+     ✓ long_arms: whoever goes where the arrow points brings it to a good end, whoever stands there does not, and nothing stays behind 2019ms
+     ✓ two_gates: whoever goes where the arrow points brings it to a good end, whoever stands there does not, and nothing stays behind 1197ms
+     ✓ third_verse: whoever steps aside is told what was wrong with the song, and whoever stays put is told sorry 980ms
+     ✓ is for whoever has heard of it, and is of the level 5369ms
+stdout | tests/integration/restart.test.ts > restart > kill -9: level, gear and bag are intact, experience and position at most 5 s old
+kill -9: level 5, 500 xp, 2 in the bag, 1 worn, position 0.000 m off a point of the last 5 s
+
+ ✓ tests/integration/restart.test.ts (6 tests) 117509ms
+   ✓ restart (6)
+     ✓ kill -9: level, gear and bag are intact, experience and position at most 5 s old 30509ms
+     ✓ kill -9 a second after getting something, again and again: it is always there 33738ms
+     ✓ graceful, by a parent asking over IPC: nothing is lost, not even the last moment 13225ms
+     ✓ graceful, by the parent disappearing: nothing is lost, not even the last moment 13304ms
+     ✓ graceful, by SIGTERM: nothing is lost, not even the last moment 13378ms
+     ✓ graceful, by SIGINT: nothing is lost, not even the last moment 13305ms
+ ✓ packages/server/test/frontReign.test.ts (5 tests) 1692ms
+   ✓ whose land it is (2)
+     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1322ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 3935ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 3331ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 371ms
+ ✓ tests/integration/crafts.test.ts (1 test) 220ms
+ ✓ tests/integration/front-marks.test.ts (1 test) 1281ms
+   ✓ marks in the database (1)
+     ✓ stay on the thing, come off it, and what is known of them is known the next day 1268ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 46ms
+ ✓ tests/integration/aldermark.test.ts (3 tests) 11298ms
+   ✓ a character on the continent (3)
+     ✓ is back where they were after a restart, at the far end of the land, and knows the same stones 7871ms
+     ✓ who leaves in the middle of a flight stands on the ground below when they come back 2445ms
+     ✓ a character from before there was a continent knows no stones, and wakes up by the nearest fire if they die there 911ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 10281ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 5255ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1220ms
+     ✓ one gets through on the road 2875ms
+     ✓ a browser, which knows less, lays out the same 461ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 1999ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 1998ms
+ ✓ packages/server/test/frontBell.test.ts (2 tests) 6466ms
+   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 4885ms
+   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 626ms
+ ✓ packages/client/test/abbey-doors.test.ts (1 test) 8028ms
+   ✓ the doors of the abbey (1)
+     ✓ from every room into the next one goes through a doorway and not through a drawn wall 8026ms
+ ✓ packages/server/test/streets.test.ts (2 tests) 322ms
+   ✓ the ways through a town (2)
+     ✓ are the shortest there are, from everywhere, and nobody is sent where there is none 318ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 6ms
+ ✓ packages/client/test/stairs.test.ts (5 tests) 260ms
+ ✓ packages/client/test/mates.test.ts (4 tests) 33ms
+ ✓ packages/shared/test/frontTales.test.ts (3 tests) 30ms
+ ✓ packages/client/test/foundry.test.ts (4 tests) 107ms
+ ✓ packages/server/test/danger.test.ts (3 tests) 188973ms
+   ✓ the danger of a dungeon (3)
+     ✓ beats a person about every other time, and nobody who makes no mistakes 113985ms
+     ✓ beats two, three, four and five as often as one 74982ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2125ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2066ms
+ ✓ packages/client/test/dev-front.test.ts (2 tests) 209ms
+ ✓ packages/client/test/gates-storey.test.ts (4 tests) 426ms
+   ✓ gates stand where they shut (4)
+     ✓ drowned_abbey: each of them on its own storey, and there for whoever is in its room 323ms
+ ✓ packages/client/test/art-wait.test.ts (3 tests) 2320ms
+   ✓ a body that is on its way (3)
+     ✓ is waited for by nobody in particular, as tall as he will be, and nothing is made for him 1100ms
+     ✓ is not waited for too long: then he gets one of ours, and still changes over when it comes 795ms
+     ✓ is there at once for whoever may not wait, and for whoever nobody has made one for 423ms
+ ✓ packages/client/test/ui-feedback.test.ts (6 tests) 6ms
+ ✓ tests/integration/indoors.test.ts (1 test) 767ms
+   ✓ indoors both sides walk alike (1)
+     ✓ through every room, past every door, whichever stand open 766ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 258ms
+ ✓ packages/client/test/icons-weathered.test.ts (3 tests) 1512ms
+   ✓ the drawings of The Crossing (3)
+     ✓ leaves the first world its own, and shows the old ones to whoever asks 1053ms
+ ✓ packages/shared/test/validation.test.ts (2 tests) 13ms
+ ✓ packages/server/test/guestCheck.test.ts (5 tests) 6ms
+ ✓ packages/client/test/reach.test.ts (3 tests) 5ms
+ ✓ packages/server/test/abbeyFolk.test.ts (3 tests) 957ms
+   ✓ pilgrims (3)
+     ✓ are never nearer to a pack than nine metres, whatever the hour 922ms
+ ✓ packages/client/test/front-wagon.test.ts (2 tests) 209ms
+ ✓ packages/client/test/lens-ground.test.ts (3 tests) 4ms
+ ✓ packages/client/test/crests.test.ts (1 test) 312ms
+   ✓ roofs (1)
+     ✓ every country has something on every one of its houses, where the ridge is 311ms
+ ✓ packages/client/test/ui-marks.test.ts (3 tests) 207ms
+ ✓ packages/shared/test/surface-quick.test.ts (1 test) 824ms
+   ✓ what one walks on in a market place (1)
+     ✓ is the same height whether one asks quickly or asks every corner of its rim 823ms
+ ✓ packages/server/test/layAhead.test.ts (1 test) 5597ms
+   ✓ the strongholds are laid out before anybody comes near one, and are still known when all of them have been 5596ms
+ ✓ tests/integration/questKept.test.ts (3 tests) 38735ms
+   ✓ a quest taken 0 ms before the server is asked to stop is there when it is back 12442ms
+   ✓ a quest taken 400 ms before the server is asked to stop is there when it is back 12610ms
+   ✓ a quest taken 1500 ms before the server is asked to stop is there when it is back 13617ms
+
+ Test Files  72 passed (72)
+      Tests  663 passed (663)
+   Start at  17:22:30
+   Duration  1106.74s (tests 94%, import 5%, transform 1%)
+
