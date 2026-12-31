@@ -48,8 +48,8 @@ describe('the way the arrow leads', () => {
   it('leads round the hairpin below Eastgate, and not over the scarp between its legs, on foot and on a horse', async () => {
     const { createAvoid, WILDER } = await import('../src/ui/frontline/avoid.ts'), g = m.at.aldermarkGround(WILDER), world = m.s.collisionForZone(m.s.ZONES.continent), low = { x: 2750, z: 464 }, high = { x: 2822, z: 523 }, bad: string[] = []; createAvoid(g);
     for (const [a, b] of [[low, high], [high, low]] as const) for (const pace of [1, m.s.RIDE.pace]) {
-      const guide = m.g.createGuide(g), me = m.s.createMoveState(a.x, a.z, 0, world); let now = 1000, i = 0, off = Infinity;
-      for (; i < 6000 && off > 8; i++, now += 50) { guide.work(50, now); const l = guide.lead('t', me as never, 12, b, now); if (!guide.way('t')) continue; const dx = l.x - me.x, dz = l.z - me.z, d = Math.hypot(dx, dz) || 1; m.s.stepMovement(me, { seq: i, mx: dx / d, mz: dz / d, yaw: Math.atan2(dx, dz), jump: false, ability: null, target: null, dtMs: 50 } as never, m.s.PLAYER_SPEED * pace, world); off = Math.hypot(b.x - me.x, b.z - me.z); }
+      const guide = m.g.createGuide(g), me = m.s.createMoveState(a.x, a.z, 0, world); let now = 1000, i = 0, off = Infinity, held = 0;
+      for (; i < 6000 && off > 8; i++, now += m.s.INPUT_DT * 1000) { guide.work(50, now); const l = guide.lead('t', me as never, 12, b, now); if (!guide.way('t')) continue; const dx = l.x - me.x, dz = l.z - me.z, d = Math.hypot(dx, dz) || 1, { x, z } = me; m.s.stepMovement(me, { seq: i, mx: dx / d, mz: dz / d, yaw: Math.atan2(dx, dz), jump: held > 20 && i % 20 === 0, ability: null, target: null, dtMs: 50 } as never, m.s.PLAYER_SPEED * pace, world); held = Math.hypot(me.x - x, me.z - z) < 0.05 ? held + 1 : 0; off = Math.hypot(b.x - me.x, b.z - me.z); }
       if (off > 8) bad.push(`${a === low ? 'up' : 'down'} at ${pace}: stands at ${Math.round(me.x)}, ${Math.round(me.z)}`);
     }
     expect(bad).toEqual([]);
