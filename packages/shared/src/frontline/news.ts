@@ -1,4 +1,7 @@
 import { STREETS, streetsOf, type Stage, type ThingKey } from './places/streets.ts';
+import { siteName } from './outposts/names.ts';
+import type { OutpostNews } from './outposts/step.ts';
+import type { SiteId } from './outposts/types.ts';
 import { wayOf } from './pickets.ts';
 import { quartersOf } from './places/quarters.ts';
 import { aheadOf, isSeat, landDef, nodeOf } from './theatre.ts';
@@ -23,6 +26,7 @@ export type News =
   | { t: 'wardDown'; node: NodeId } | { t: 'turned'; node: NodeId; from: NodeId; men: number; convoy: number }
   | { t: 'answer'; node: NodeId } | { t: 'column'; node: NodeId; from: NodeId; men: number; convoy: number } | { t: 'camped'; node: NodeId; parts: number }
   | { t: 'bell'; node: NodeId } | { t: 'called'; node: NodeId; from: NodeId; men: number; convoy: number } | { t: 'manned'; node: NodeId; ready: number }
+  /** The front (outposts/). */ | OutpostNews
   | { t: 'won'; land: LandId } /** What a land is from now on (LandMode). */ | { t: 'land'; land: LandId; mode: LandMode; was: LandMode };
 
 /** How loud it is: for everybody in a big line, for everybody as a notice, or only for those who are there. */
@@ -32,8 +36,8 @@ const PLOT: Readonly<Record<PlotKind, string>> = { palisade: 'a palisade', barra
 /** The road a picket stands by, in words. */
 export function picketName(plan: FrontPlan, id: string): string { const w = plan.ways[wayOf(plan, id)]; return w ? `the checkpoint on the road from ${nodeOf(plan, w.a).name} to ${nodeOf(plan, w.b).name}` : 'the checkpoint'; }
 const Cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
-/** One line each. Null: nobody needs to be told. `place`: where those have to be who only hear it nearby; `picket`: the same, at one of these. */
-export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?: true; place?: NodeId; picket?: string } | null {
+/** One line each. Null: nobody needs to be told. `place`: where those have to be who only hear it nearby; `picket`, `post`: the same, at one of these. */
+export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?: true; place?: NodeId; picket?: string; post?: SiteId } | null {
   const name = (id: NodeId): string => nodeOf(plan, id).name, head = (id: NodeId): string => (isSeat(nodeOf(plan, id)) ? 'warlord' : 'captain');
   switch (n.t) {
     case 'quarter': { const at = quartersOf(nodeOf(plan, n.node)), left = at.length - 1, q = at[n.quarter]?.name ?? 'yards'; return { text: n.ran > 1 ? `We have taken the ${q}. The last ${n.ran} Vhar have fled.` : left > 0 ? `We have taken the ${q}.` : 'We have taken the last yard.', loud: 'near', place: n.node }; }
@@ -94,5 +98,30 @@ export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?:
     // That the war has come into a new one everybody has heard already, when the one before it fell.
     case 'land': return n.mode === 'far' || n.was === 'far' ? null : n.mode === 'rest' ? { text: `${landDef(plan, n.land).name} is at peace. There are no Vhar left nearby.`, loud: 'land' } : { text: `The Vhar have returned to ${landDef(plan, n.land).name}.`, loud: 'all', bad: true };
     case 'supplied': return null;
+    default: return sayFront(plan, n);
+  }
+}
+/** The same of the front. What nobody has to act on is only said to those who are there. */
+function sayFront(plan: FrontPlan, n: OutpostNews): { text: string; loud: Loud; bad?: true; post?: SiteId } | null {
+  if (n.t === 'bandOut') {
+    const to = siteName(plan, n.to as SiteId), min = Math.max(1, Math.round(n.ms / 60_000)), post = n.to as SiteId;
+    if (n.side === 'theirs') return n.job === 'take' ? { text: `${Math.round(n.men)} Vhar soldiers have left ${siteName(plan, n.from as SiteId)} to attack ${to}.`, loud: 'land', bad: true, post } : null;
+    return n.job === 'join' ? { text: `Our soldiers are on their way to ${to}. They need about ${min === 1 ? 'a minute' : `${min} minutes`}.`, loud: 'near', post } : null;
+  }
+  const at = siteName(plan, n.id), post = n.id;
+  switch (n.t) {
+    case 'outpostTaken': return n.by === 'ours' ? { text: `We have taken ${at}. Hold it until our soldiers arrive.`, loud: 'land', post } : { text: `The Vhar have stormed ${at}. Drive them out before more of them arrive.`, loud: 'land', bad: true, post };
+    case 'outpostAsked': return { text: `${n.men} Vhar soldiers are attacking ${at}.`, loud: 'land', bad: true, post };
+    case 'outpostHeld': return n.by === 'ours' ? { text: `${Cap(at)} has been defended.`, loud: 'land', post } : null;
+    case 'outpostGrown': return n.by === 'ours' && n.stage >= 2 ? { text: n.stage === 4 ? `Our soldiers have built a fort: ${at}.` : n.stage === 3 ? `Our soldiers have dug in at ${at.replace(/^the outpost /, 'their outpost ')}.` : `Our soldiers have set up a camp: ${at}.`, loud: n.stage === 4 ? 'land' : 'near', post } : null;
+    case 'outpostStripped': return n.stage === 0 ? { text: n.by === 'ours' ? `Our soldiers have taken down ${at}. They are moving to the front.` : `The Vhar have taken down ${at}.`, loud: 'near', post } : null;
+    case 'outpost': switch (n.why) {
+      case 'joined': return n.by === 'ours' ? { text: `Our soldiers have arrived. ${Cap(at)} is ours.`, loud: 'land', post } : { text: `The Vhar hold ${at} again.`, loud: 'land', bad: true, post };
+      case 'back': return n.by === 'ours' ? { text: `${Cap(at)} is ours again.`, loud: 'land', post } : { text: `Nobody stayed to hold it. The Vhar are back at ${at}.`, loud: 'land', bad: true, post };
+      case 'starved': return n.was === 'ours' ? { text: `${Cap(at)} was cut off. Our soldiers have given it up.`, loud: 'land', bad: true, post } : { text: `The Vhar at ${at} were cut off and have fled.`, loud: 'land', post };
+      case 'left': return { text: `The Vhar have given up ${at}.`, loud: 'land', post };
+      case 'manned': return n.by === 'ours' ? { text: `Our soldiers have moved into ${at}.`, loud: 'near', post } : { text: `The Vhar have moved into ${at}.`, loud: 'near', bad: true, post };
+      default: return null;
+    }
   }
 }

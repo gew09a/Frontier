@@ -3,6 +3,8 @@ import { lineNear, wayOpen } from '../line/rules.ts';
 import type { News } from '../news.ts';
 import { linkBetween, linksOf, roadsFrom } from '../paths.ts';
 import { picketsOn } from '../pickets.ts';
+import { roadHeldBy } from '../outposts/war.ts';
+import type { OutpostId } from '../outposts/types.ts';
 import { isOurs, type ConvoyWar, type NodeWar, type War } from '../state.ts';
 import { isSeat, nodeOf } from '../theatre.ts';
 import { WAR } from '../tuning.ts';
@@ -15,6 +17,7 @@ export interface Around {
   /** People at a node. */ near?: Partial<Record<NodeId, number>>; /** People at a picket. */ round?: Readonly<Record<string, number>>;
   /** Fights that are really going on, because somebody can see them. */ acted?: Partial<Record<NodeId, Acted>>; wagons?: Readonly<Record<number, Acted>>; pickets?: Readonly<Record<string, Acted>>;
   /** Convoys that stand still because somebody is fighting there. */ held?: ReadonlySet<number>;
+  /** The front (outposts/): how many of us are at an outpost, and where men of flesh fight just now, outposts by their id and parties as `band:<id>`. */ posts?: { readonly near: Readonly<Partial<Record<OutpostId, number>>>; readonly seen: ReadonlySet<string> };
 }
 export interface Step { plan: FrontPlan; w: War; now: number; dt: number; a: Around; news: News[]; /** Roads from every node to the nearest one that is not ours; reckoned when somebody asks. */ far?: Map<NodeId, number>; /** And from the portal. */ out?: Map<NodeId, number> }
 export const HOUR = 3_600_000, DAY = 24 * HOUR;
@@ -36,8 +39,8 @@ export function send(s: Pick<Step, 'plan' | 'w'>, o: Pick<ConvoyWar, 'kind' | 'o
 export function shaken(hold: number, a: Acted, sec: number): number { const at = Math.max(0, a.foes - a.friends * WAR.banner.keeps); return at > 0 ? hold - (sec / WAR.banner.downS) * Math.min(1.5, at / WAR.banner.by) : a.foes > 0 ? hold : Math.min(1, hold + sec / WAR.banner.mendS); }
 export const gone = (w: War, c: ConvoyWar): void => { w.convoys = w.convoys.filter((o) => o !== c); };
 /** A road is no road for them as long as we hold a picket on it, and one on which theirs stands is none for our pioneers. */
-export const isCut = (plan: FrontPlan, w: Pick<War, 'pickets'>, way: number): boolean => picketsOn(plan, way).some((p) => w.pickets[p.id]?.by === 'ours');
-export const isBarred = (plan: FrontPlan, w: Pick<War, 'pickets' | 'line'>, way: number): boolean => !roadOpen(plan, w, way) || picketsOn(plan, way).some((p) => w.pickets[p.id]?.by === 'them' && !inLine(plan, w, p.id));
+export const isCut = (plan: FrontPlan, w: Pick<War, 'pickets' | 'front'>, way: number): boolean => (w.front ? roadHeldBy(plan, w.front, way, 'ours') : picketsOn(plan, way).some((p) => w.pickets[p.id]?.by === 'ours'));
+export const isBarred = (plan: FrontPlan, w: Pick<War, 'pickets' | 'line' | 'front'>, way: number): boolean => (w.front ? roadHeldBy(plan, w.front, way, 'theirs') : !roadOpen(plan, w, way) || picketsOn(plan, way).some((p) => w.pickets[p.id]?.by === 'them' && !inLine(plan, w, p.id)));
 /** Their line runs across no road there, or has been broken through where it does. */
 export const roadOpen = (plan: FrontPlan, w: Pick<War, 'line'>, way: number): boolean => { const r = plan.ways[way]!; return wayOpen(plan, w.line, r.a, r.b); };
 /** Halfway along a road a picket often lies where their line runs (line/). As long as that stands it has its own people there, and no tents of anybody else. */

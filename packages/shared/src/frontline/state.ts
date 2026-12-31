@@ -2,6 +2,7 @@ import { FRESH_DICE } from './dice.ts';
 import type { Armoury } from './gear/armoury.ts';
 import type { Gifts } from './halls/gifts.ts';
 import type { LineState } from './line/types.ts';
+import { copyOutposts, type OutpostsWar } from './outposts/state.ts';
 import { linksOf } from './paths.ts';
 import type { Answer } from './places/answer.ts';
 import { freshQuarters } from './places/quarters.ts';
@@ -59,7 +60,7 @@ export interface War extends WarState {
   dice: number; ids: number;
   /** Places of ours that something comes at from behind (incidents/): the war is next door to them, whatever lies round them. Not saved: whoever knows of it says so again. */ behind?: readonly NodeId[];
   /** What the halls that stand give to whom (halls/). Not saved either. */ gifts?: Gifts;
-  /** The defensive line (line/): what has happened to it. */ line?: LineState;
+  /** The defensive line (line/): what has happened to it. */ line?: LineState; /** The new front instead of it, and of the pickets (outposts/): camps that move. */ front?: OutpostsWar;
   /** What the game master has them want (master/), until when. Not saved either. */ will?: Will;
   /** How many are on, and since when there is anybody at all, or nobody. */ online: number; onlineSince: number;
 }
@@ -97,5 +98,5 @@ export function newWar(plan: FrontPlan, now: number, seed = 1): War {
 export function copyWar(w: War): War {
   const nodes = {} as Record<NodeId, NodeWar>;
   for (const id of Object.keys(w.nodes) as NodeId[]) { const n = w.nodes[id]; nodes[id] = { ...n, goods: { ...n.goods }, plots: { ...n.plots }, camps: n.camps.map((c) => ({ ...c })), quarters: n.quarters.map((c) => ({ ...c })), ...(n.before ? { before: { ...n.before } } : {}), ...(n.hunts ? { hunts: { ...n.hunts } } : {}), ...(n.shares ? { shares: { ...n.shares } } : {}), contest: n.contest && { ...n.contest }, answer: n.answer && { ...n.answer }, ...(n.siege ? { siege: copySiege(n.siege) } : {}), loading: n.loading && { ...n.loading } }; }
-  return { ...w, nodes, lands: Object.fromEntries(Object.entries(w.lands).map(([id, l]) => [id, { ...l }])), pickets: Object.fromEntries(Object.entries(w.pickets).map(([id, p]) => [id, { ...p, ...(p.fight ? { fight: { ...p.fight } } : {}) }])), convoys: w.convoys.map((c) => ({ ...c, load: { ...c.load }, ambush: c.ambush && { ...c.ambush } })), budget: { ...w.budget } };
+  return { ...w, ...(w.front ? { front: copyOutposts(w.front) } : {}), nodes, lands: Object.fromEntries(Object.entries(w.lands).map(([id, l]) => [id, { ...l }])), pickets: Object.fromEntries(Object.entries(w.pickets).map(([id, p]) => [id, { ...p, ...(p.fight ? { fight: { ...p.fight } } : {}) }])), convoys: w.convoys.map((c) => ({ ...c, load: { ...c.load }, ambush: c.ambush && { ...c.ambush } })), budget: { ...w.budget } };
 }

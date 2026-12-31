@@ -15,7 +15,7 @@ export interface Continent {
 }
 export interface Sheets {
   place(e: Eye, o: Hole, /** Device pixels to one of the HUD's. */ dense: number, /** It is being pushed or looked at more closely just now. */ moving: boolean): void;
-  /** Whose ground is whose: `side` of the n-th place of the plan, 1 ours, 2 theirs. */ tint(side: (node: number) => 0 | 1 | 2): void;
+  /** Whose ground is whose: `side` of the n-th place of the plan, 1 ours, 2 theirs. */ tint(side: (node: number) => 0 | 1 | 2, /** Another division of the land than that among the places. */ by?: { readonly grid: readonly [n: number, x0: number, z0: number, step: number]; readonly owner: Int16Array }): void;
   /** The zone can be seen. */ readonly ready: boolean; /** The continent and its lines, once they are there. */ readonly continent: Continent | null; fetchContinent(): void;
 }
 type Rgb = readonly [number, number, number];
@@ -31,7 +31,7 @@ function reach(n: number, ask: (i: number, of: number, metres: number) => void):
   for (let i = n * n - n - 2; i > n; i--) { ask(i, i + 1, 1); ask(i, i + n, 1); ask(i, i + n + 1, 1.414); ask(i, i + n - 1, 1.414); }
 }
 /** The place each point of the grid belongs to; whatever belongs to none, a mountain or the sea, to the nearest. It fades with the way there, and the mask cuts it to the land. */
-export function spread(g: ReturnType<typeof groundsFor>): { owner: Int16Array; /** Steps to the ground of anybody. */ off: Float32Array } {
+export function spread(g: { readonly n: number; readonly x0: number; readonly z0: number; readonly step: number; readonly owner: Int8Array | Int16Array }): { owner: Int16Array; /** Steps to the ground of anybody. */ off: Float32Array } {
   const n = GRID, out = new Int16Array(n * n).fill(-1), far = new Float32Array(n * n).fill(1e6);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const c = Math.round((GRID_AT + (i + 0.5) * GRID_M - g.x0) / g.step), r = Math.round((GRID_AT + (j + 0.5) * GRID_M - g.z0) / g.step), o = c < 0 || r < 0 || c >= g.n || r >= g.n ? -1 : g.owner[r * g.n + c]!; if (o >= 0) { out[j * n + i] = o; far[j * n + i] = 0; } }
   for (let k = 0; k < 2; k++) reach(n, (i, j, w) => { const v = far[j]! + w; if (v < far[i]!) { far[i] = v; out[i] = out[j]!; } });
@@ -41,7 +41,7 @@ export function spread(g: ReturnType<typeof groundsFor>): { owner: Int16Array; /
 
 export function createSheets(view: HTMLElement, failed: () => void): Sheets {
   const land = div('atlas__sheet is-continent', view), zone = div('atlas__sheet is-zone', view), whose = h('canvas', 'atlas__whose', zone);
-  let ready = false, asked = false, moves = false, lines: Continent | null = null, shown = false; const fine: HTMLImageElement[] = []; let grounds: ReturnType<typeof spread> | null = null;
+  let ready = false, asked = false, moves = false, lines: Continent | null = null, shown = false; const fine: HTMLImageElement[] = []; let grounds: ReturnType<typeof spread> | null = null, groundsBy: Int8Array | Int16Array | null = null;
   const picture = (into: HTMLElement, name: string, box: { x: number; y: number; w: number; h: number }): HTMLImageElement => { const i = h('img', '', null, { alt: '', draggable: 'false' }); i.style.cssText = `left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px`; i.decoding = 'async'; i.src = at(name); into.insertBefore(i, into === zone ? whose : null); return i; };
   const base = picture(zone, 'zone', { x: 0, y: 0, w: (ZONE_SHEET.x1 - ZONE_SHEET.x0) / COARSE, h: (ZONE_SHEET.z1 - ZONE_SHEET.z0) / COARSE });
   // The mask of the land as well: a sheet without anybody's colour on it would say that nobody holds anything.
@@ -60,10 +60,10 @@ export function createSheets(view: HTMLElement, failed: () => void): Sheets {
       if (share > 0) put(zone, ZONE_SHEET.x0, ZONE_SHEET.z0, e.k * COARSE); if (share < 1) put(land, CONTINENT_SHEET.x0, CONTINENT_SHEET.z0, (e.k * (CONTINENT_SHEET.x1 - CONTINENT_SHEET.x0)) / 2400);
       if (!fine.length && e.k * COARSE * dense > 1.25) for (const [i, name] of ['f00', 'f01', 'f10', 'f11'].entries()) { const w = (FINE_AT.w * FINE) / COARSE, hh = (FINE_AT.h * FINE) / COARSE, img = picture(zone, name, { x: (FINE_AT.x - ZONE_SHEET.x0) / COARSE + (i % 2) * w, y: (FINE_AT.z - ZONE_SHEET.z0) / COARSE + Math.floor(i / 2) * hh, w, h: hh }); img.classList.add('is-fine'); fine.push(img); void img.decode().then(() => { img.classList.add('is-there'); }, () => { img.remove(); }); }
     },
-    tint(side) {
-      const g = groundsFor(FRONT_PLAN), N = GRID, cx = tints.getContext('2d'), to = whose.getContext('2d'); if (!cx || !to) return;
+    tint(side, by) {
+      const g = by ? { n: by.grid[0], x0: by.grid[1], z0: by.grid[2], step: by.grid[3], owner: by.owner } : groundsFor(FRONT_PLAN), N = GRID, cx = tints.getContext('2d'), to = whose.getContext('2d'); if (!cx || !to) return;
       if (tints.width !== N) { tints.width = tints.height = N; whose.width = whose.height = mask.naturalWidth || 880; const px = 1 / COARSE; whose.style.cssText = `left:${(GRID_AT - ZONE_SHEET.x0) * px}px;top:${(GRID_AT - ZONE_SHEET.z0) * px}px;width:${N * GRID_M * px}px;height:${N * GRID_M * px}px`; }
-      const { owner, off } = grounds ??= spread(g);
+      if (groundsBy !== g.owner) { groundsBy = g.owner; grounds = null; } const { owner, off } = grounds ??= spread(g);
       const of = new Uint8Array(N * N), far = new Float32Array(N * N).fill(1e6); for (let i = 0; i < of.length; i++) of[i] = side(owner[i]!);
       for (let i = N; i < of.length - N; i++) if (of[i - 1] !== of[i] || of[i + 1] !== of[i] || of[i - N] !== of[i] || of[i + N] !== of[i]) far[i] = 0;
       reach(N, (i, j, w) => { const v = far[j]! + w; if (v < far[i]!) far[i] = v; });
