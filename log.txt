@@ -1,3 +1,4 @@
+28
 [WebServer] 
 [WebServer]   ############################################################
 [WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
@@ -15,38 +16,25 @@
 [WebServer] - Using dynamic import() to code-split the application
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-[WebServer] [PLUGIN_TIMINGS] JavaScript callbacks ran for 3.0s of the 4.1s build (74%).
-[WebServer] 
-[WebServer]   total  %build  calls  avg  max  callback
-[WebServer]       -       -     20    -    -  plugin vite:asset · load
-[WebServer]       -       -     37    -    -  plugin vite:css · transform
-[WebServer]       -       -      5    -    -  plugin vite:worker-import-meta-url · transform
-[WebServer]   … and 1 more callback without a time
-[WebServer] 
-[WebServer] A "-" means calls of that hook overlapped, so their times include other work.
-[WebServer] To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
-[WebServer] 
-[WebServer] Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
-[WebServer] 
 
 Running 3 tests using 1 worker
 
-(node:3058) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3327) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✘  1 tests/e2e/m7-resilience.spec.ts:45:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself (20.7s)
-(node:3371) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+  ✘  1 tests/e2e/m7-resilience.spec.ts:45:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself (24.7s)
+(node:3718) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  2 tests/e2e/m7-resilience.spec.ts:45:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself (23.2s)
-(node:3700) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+  ✘  2 tests/e2e/m7-resilience.spec.ts:45:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself (22.8s)
+(node:4026) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  3 tests/e2e/m7-resilience.spec.ts:45:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself (23.4s)
+  ✘  3 tests/e2e/m7-resilience.spec.ts:45:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself (21.5s)
 
 
   1) tests/e2e/m7-resilience.spec.ts:45:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself 
 
     Error: expect(received).toBeGreaterThan(expected)
 
-    Expected: > 349
+    Expected: > 335
     Received:   66
 
       64 |     await page.waitForTimeout(1500);
@@ -64,6 +52,51 @@ Running 3 tests using 1 worker
 
     Error Context: test-results/m7-resilience-M7-when-thin-f5f06-icture-comes-back-by-itself/error-context.md
 
-  1 failed
+  2) tests/e2e/m7-resilience.spec.ts:45:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself 
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 337.5
+    Received:   66
+
+      64 |     await page.waitForTimeout(1500);
+      65 |     const after = await pictureStats(page, await withEyesOpen(page, () => page.screenshot({ path: 'tests/e2e/screenshots/m7-context-back.png' })));
+    > 66 |     expect(after.colours).toBeGreaterThan(before.colours * 0.5);
+         |                           ^
+      67 |     expect(after.spread).toBeGreaterThan(before.spread * 0.6);
+      68 |     expect(errors.filter((e) => !/context lost/i.test(e))).toEqual([]);
+      69 |   });
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m7-resilience.spec.ts:66:27
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m7-resilience-M7-when-thin-f5f06-icture-comes-back-by-itself-repeat1/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m7-resilience-M7-when-thin-f5f06-icture-comes-back-by-itself-repeat1/error-context.md
+
+  3) tests/e2e/m7-resilience.spec.ts:45:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself 
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 328
+    Received:   66
+
+      64 |     await page.waitForTimeout(1500);
+      65 |     const after = await pictureStats(page, await withEyesOpen(page, () => page.screenshot({ path: 'tests/e2e/screenshots/m7-context-back.png' })));
+    > 66 |     expect(after.colours).toBeGreaterThan(before.colours * 0.5);
+         |                           ^
+      67 |     expect(after.spread).toBeGreaterThan(before.spread * 0.6);
+      68 |     expect(errors.filter((e) => !/context lost/i.test(e))).toEqual([]);
+      69 |   });
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m7-resilience.spec.ts:66:27
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m7-resilience-M7-when-thin-f5f06-icture-comes-back-by-itself-repeat2/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m7-resilience-M7-when-thin-f5f06-icture-comes-back-by-itself-repeat2/error-context.md
+
+  3 failed
     tests/e2e/m7-resilience.spec.ts:45:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself 
-  2 passed (1.7m)
+    tests/e2e/m7-resilience.spec.ts:45:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself 
+    tests/e2e/m7-resilience.spec.ts:45:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself 
