@@ -7,6 +7,7 @@ export { pressAnswer, answersFor, reachOf, ringOf, strengthOf as townStrength, f
 export { HUSHED, isHomely, isHushed } from './first.ts';
 export { FRONT_ON } from './switch.ts';
 export { OURS } from './ours/tuning.ts';
+export { RESERVE, reserveMen } from './ours/reserve.ts';
 export { isStrong, planOfWall, type WallWar } from './ours/rules.ts';
 export { wallMen, type WallId, type WallPlan } from './ours/ring.ts';
 export { DECK_M, levelOf as wallLevel, wallStands, wallWorks, type WallLevel, type WallPost, type WallWorks } from './ours/works.ts';

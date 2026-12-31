@@ -1,5 +1,5 @@
 import { CELL_M } from '@frontier/shared';
-import { SOLDIER_BODIES, outpostLook, wornIn, yardOf, type OutpostId, type WallLevel } from '@frontier/shared/frontline';
+import { SOLDIER_BODIES, outpostLook, outpostNet, planOfWall, wornIn, yardOf, type OutpostId, type WallLevel } from '@frontier/shared/frontline';
 import { createNpc, type NpcEntity } from '../../../../sim/entities.ts';
 import { stir, type CellFigure, type LifeSource } from '../../../../sim/regions.ts';
 import type { Zone } from '../../../../sim/zone.ts';
@@ -7,7 +7,7 @@ import { nameOfPerson } from '../../../settlements/people.ts';
 import { freshSoldier } from '../../war/soldiers.ts';
 import { giveRole, type FrontWar, type Soldier } from '../../war/state.ts';
 import { frontIn, placeBy, warOf, type Camp } from '../state.ts';
-import { oursIn, wallsAt } from './walls.ts';
+import { wallsAt } from './walls.ts';
 
 /**
  * Who stands at our outposts and behind the line on both sides of them. As many as the rules count (shared outposts/men.ts), place by place, the most needed first; everybody has a number of
@@ -36,7 +36,7 @@ export function belongs(s: Soldier, p: Place, k: number): void {
 const STRONG = [1, 1.1, 1.25, 1.5, 1.8] as const;
 function soldier(f: FrontWar, c: Camp, no: number, k: number, p: Place, from: { x: number; z: number }): (zone: Zone) => NpcEntity {
   return (zone) => {
-    const { d } = c, e = createNpc(zone.nextId(), 'guard', nameOfPerson(d.id, `${no}`), null, from.x, from.z, p.yaw, zone.collision, { body: p.doing === 'bow' ? 'ours.bow' : SOLDIER_BODIES[no % SOLDIER_BODIES.length]! }); e.worn = wornIn('crude'); if (p.doing === 'sit') e.doing = 'sit'; if (p.up !== undefined) e.move.y += p.up;
+    const { d } = c, e = createNpc(zone.nextId(), 'guard', nameOfPerson(d.id, `${no}`), null, from.x, from.z, p.yaw, zone.collision, { body: p.doing === 'bow' ? 'ours.bow' : SOLDIER_BODIES[no % SOLDIER_BODIES.length]! }); e.worn = wornIn('crude'); if (p.doing === 'sit') e.doing = 'sit'; if (p.up !== undefined) { e.move.y += p.up; e.move.grounded = false; }
     const s = freshSoldier({ post: { x: p.x, z: p.z, yaw: p.yaw }, node: null, convoy: null, outpost: d.id, man: k, no, strong: STRONG[Math.min(4, Math.floor(warOf(f).posts[d.id]!.built)) as 0] }); belongs(s, p, k); s.leg = no % 4; f.soldiers.set(e.id, s); return giveRole(e, { job: 'soldier', node: placeBy(f, d), key: `${d.id}.${no}` });
   };
 }
@@ -46,6 +46,12 @@ export function oursInCell(f: FrontWar, c: Camp, cx: number, cz: number, came: (
   c.men.forEach((no, k) => { const p = s.list[k]; if (!no || !p) return; let cell = s.born.get(no); if (cell === undefined) s.born.set(no, cell = cellOf(p.x, p.z)); if (cell !== here) return; out.push({ key: `${c.d.id}.${no}`, make: (zone) => soldier(f, c, no, k, p, came(no) ?? p)(zone) }); });
   y.hands.forEach((h, i) => { if (h.from > v.level / 4 + 1e-6 || cellOf(h.x, h.z) !== here) return; const key = `${c.d.id}/hand.${i}.${h.look}`; out.push({ key, make: (zone) => { const e = createNpc(zone.nextId(), 'person', nameOfPerson(c.d.id, key), null, h.x, h.z, h.yaw, zone.collision, { body: h.look }); e.doing = h.doing; return giveRole(e, { job: 'folk', node: placeBy(f, c.d), key }); } }); });
   return out;
+}
+/** Nothing that eats people, and no herd, within so many metres of the barricade. */
+const KEEPS_OFF_M = 62;
+export function atOurLine(f: FrontWar, x: number, z: number, m: number): boolean {
+  if (!f.war.front?.line) return false; const net = outpostNet(f.plan);
+  for (const id in f.war.front.line) { const p = planOfWall(net, id); if (!p) continue; const dx = p.to.x - p.from.x, dz = p.to.z - p.from.z, t = Math.max(0, Math.min(1, ((x - p.from.x) * dx + (z - p.from.z) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(p.from.x + dx * t - x, p.from.z + dz * t - z) < m) return true; } return false;
 }
 /** So far from its fire somebody of an outpost may stand. */
 export const REACH_M = 150;
@@ -57,7 +63,7 @@ export const lineLife = (f: FrontWar, came: (c: Camp, no: number) => { x: number
     return figures.length ? { figures } : null;
   },
   // Where an army stands nothing hungry comes out of the grass.
-  owns: (x, z) => { for (const h of oursIn(f.zone).laid.values()) { if (h.level < 1 || Math.hypot(h.w.mid.x - x, h.w.mid.z - z) > h.w.mid.r + 50) continue; for (let i = 0; i < h.w.paces.length; i += 12) { const p = h.w.paces[i]!; if (Math.hypot(p.x - x, p.z - z) < 48) return true; } } return false; },
+  owns: (x, z) => atOurLine(f, x, z, KEEPS_OFF_M),
 });
 export const isOurs = (c: Camp): boolean => (c.wire.by ?? c.wire.held) === 'ours';
 export const stirOurs = (zone: Zone, c: Camp): void => stir(zone, c.d.x, c.d.z, REACH_M);

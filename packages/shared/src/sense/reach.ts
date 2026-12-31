@@ -463,6 +463,7 @@ export const REACH: Readonly<Partial<Record<StructureKind, readonly [left: numbe
   ours_spikes: [-2.15, 2.15, -0.61, 0.63],
   ours_stores: [-2.3, 2.5, -0.87, 1.75],
   ours_tent: [-2.12, 2.12, -1.92, 2.3],
+  ours_tower: [-2.13, 2.16, -1.99, 1.47],
   ours_wagon: [-2.56, 2.57, -1.16, 1.9],
   out_of_tune: [-3.69, 3.7, -3.7, 3.69],
   outer_stair: [-2.08, 2.08, -0.6, 0.55],

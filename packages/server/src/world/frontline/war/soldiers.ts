@@ -128,7 +128,8 @@ function fight(zone: Zone, e: NpcEntity, s: Soldier, foe: EnemyEntity): void {
 const ahead = (s: Soldier, o: Entity): number => (o.move.x - s.post.x) * Math.sin(s.cover!.yaw) + (o.move.z - s.post.z) * Math.cos(s.cover!.yaw);
 function home(zone: Zone, e: NpcEntity, s: Soldier): void {
   // Up on a platform he stays where he is.
-  if (s.up !== undefined && s.help === undefined && s.errand === undefined) { e.move.x = s.post.x; e.move.z = s.post.z; e.move.y = zone.collision.height(s.post.x, s.post.z) + s.up; e.spd = 0; turn(e, s.post.yaw, 0.06); return; }
+  if (s.up !== undefined && s.help === undefined && s.errand === undefined) { e.move.x = s.post.x; e.move.z = s.post.z; e.move.y = zone.collision.height(s.post.x, s.post.z) + s.up; e.move.grounded = false; e.spd = 0; turn(e, s.post.yaw, 0.06); return; }
+  if (s.no !== undefined && !e.move.grounded) e.move.grounded = true;
   // Beside a wagon the place moves on by itself (road.ts), and he hurries after it if he has fallen behind.
   if (s.convoy !== null || s.job !== undefined || s.band !== undefined) { const d = Math.hypot(s.post.x - e.move.x, s.post.z - e.move.z); if (d < 0.35) { e.spd = 0; turn(e, s.post.yaw, 0.1); } else walk(zone, e, s, s.post.x, s.post.z, d > 4 ? RUN : Math.min(3.2, 1.6 + d), 0.2); return; }
   if (s.route && s.route.length > 1) {

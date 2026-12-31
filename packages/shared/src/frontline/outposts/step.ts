@@ -35,7 +35,7 @@ const HOUR = 3_600_000, /** How many of us are on counts evened out over some mi
 /** The first morning, or a war that is older than this front: everybody is where he has always been. */
 export function beginOutposts(plan: FrontPlan, p: Places, now: number, alarm = 0): OutpostsWar {
   const net = netOf(plan), home = siteNo(net, homeOf(plan).id), o = newOutposts(plan, p, now); beginLine(net, o, layOf(net, o, p, home).side, now); const lay = layOf(net, o, p, home), l: Lay = { ...lay, ours: { ...lay.ours, thin: 1 } };
-  net.sites.forEach((_, i) => { const w = warAt(net, o, i); if (!w || !l.fed[i]) return; if (l.front[i]) w.front = now - Math.max(STOOD[Math.max(0, Math.min(3, alarm)) as 0], l.side[i] === 'theirs' && isSettled(net, i) ? POST.after.calm[2] : 0); else w.rear = now; const want = wantOf(net, o, l, i, alarm, now); w.men = want.men; w.built = want.stage; }); return o;
+  net.sites.forEach((_, i) => { const w = warAt(net, o, i); if (!w || !l.fed[i]) return; if (l.front[i]) w.front = now - Math.max(STOOD[Math.max(0, Math.min(3, alarm)) as 0], l.side[i] === 'theirs' && isSettled(net, i) ? POST.after.calm[2] : /* Ours have dug in since the night they came. */ l.side[i] === 'ours' ? OURS.after[3] : 0); else w.rear = now; const want = wantOf(net, o, l, i, alarm, now); w.men = want.men; w.built = want.stage; }); return o;
 }
 
 export function tendOutposts(plan: FrontPlan, o: OutpostsWar, p: Places, dt: number, a: OutpostsAround): void {

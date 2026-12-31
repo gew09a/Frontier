@@ -434,6 +434,7 @@ export const BASE: Readonly<Partial<Record<StructureKind, readonly [number, numb
   ours_spikes: [-1.99, 2.12, -0.94, 0.93],
   ours_stores: [-2.29, 2.29, -0.82, 0.82],
   ours_tent: [-2.05, 2.05, -1.85, 2.3],
+  ours_tower: [-1.93, 1.93, -2.08, 1.22],
   ours_wagon: [-2.4, 2.48, -1.14, 1.73],
   out_of_tune: [-3.87, 3.88, -3.88, 3.87],
   outer_stair: [-0.98, 0.98, -0.52, 0.28],
