@@ -1,0 +1,6 @@
+[error] Failed to load resource: the server responded with a status of 404 (Not Found)
+[warning] THREE.WARNING: Multiple instances of Three.js being imported.
+heath_on {"calls":132,"triangles":778565,"programs":23,"geometries":161,"x":2331,"y":131,"z":1226,"fetchMs":1111,"createMs":9628,"helped":true,"settleMs":579,"built":0,"updateMs":0.175,"slots":129,"kinds":88,"items":2642,"vertices":624895,"near":49,"far":38,"cards":21433,"portraits":53,"home":"f_sho
+heath_below {"calls":149,"triangles":765640,"spent":{"land":1101,"rivers":26,"bridges":36,"foliage":269,"things":77,"woods":19,"small things":3,"air":1},"drawn":{"land":34,"woods":2,"small things":1,"things":30,"foliage":22,"rest":1,"air":1,"rivers":4,"puffs":1,"drift":1},"x":2352,"y":87,"z":1108,"f
+road_edge {"calls":134,"triangles":808609,"spent":{"land":1236,"rivers":27,"bridges":36,"foliage":285,"things":74,"woods":8,"small things":3,"air":1},"drawn":{"land":60,"woods":2,"small things":1,"things":19,"foliage":18,"rest":1,"air":1,"rivers":4,"puffs":1,"drift":2},"x":-655,"y":85,"z":-1240,"fet
+tarn {"calls":129,"triangles":663717,"spent":{"land":1091,"rivers":27,"bridges":5,"foliage":276,"things":71,"woods":25,"small things":8,"air":1},"drawn":{"land":40,"woods":2,"things":21,"foliage":26,"rest":1,"air":1,"rivers":2,"falls":1,"puffs":1,"drift":2},"x":95,"y":94,"z":-2640,"fetchMs":1111,"cr
