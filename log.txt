@@ -1,17 +1,32 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
-slowest way: 195 ms
+stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
+moved 3 fresh 4 stood after 11 min, gone 1
 
- ✓ packages/server/test/frontDev.test.ts (4 tests) 18318ms
-   ✓ the dev panel in The Crossing (4)
-     ✓ lets the owner go anywhere online, and never move the war the others play in 2275ms
- ✓ packages/client/test/dev-front.test.ts (2 tests) 315ms
-   ✓ sends only what the server understands 309ms
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
+men within 150 m 84 at this stretch of 139 m 23 all living 346 ms a step 3.39
+moved 31 hammers 12
 
- Test Files  2 passed (2)
-      Tests  6 passed (6)
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
+attack: seconds 162 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.13
+
+ ✓ packages/server/test/frontOurLine.test.ts (10 tests) 31402ms
+   ✓ our own line, by the rules (7)
+     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 3192ms
+     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 1577ms
+     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1052ms
+     ✓ gets one man after the other through the portal, and no more 3457ms
+   ✓ our own line, where somebody stands behind it (3)
+     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 5866ms
+     ✓ holds a small attack without us, from behind it, and helps up who has gone down 7317ms
+     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1362ms
+ ✓ packages/client/test/dev-desk.test.ts (5 tests) 13ms
+ ✓ packages/client/test/dev-front.test.ts (2 tests) 236ms
+ ✓ packages/client/test/dev-accounts.test.ts (5 tests) 17ms
+
+ Test Files  4 passed (4)
+      Tests  22 passed (22)
    Start at  17:46:59
-   Duration  20.20s (tests 93%, import 5%, transform 1%)
+   Duration  35.58s (tests 90%, import 7%, transform 3%)
 
