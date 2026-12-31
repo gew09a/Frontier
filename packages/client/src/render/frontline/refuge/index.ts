@@ -31,7 +31,7 @@ const clamp = (v: number): number => Math.max(0, Math.min(1, v));
 /** One of those who stay. */
 interface Stayer { readonly extra: FrontExtra; readonly f: Figure[]; between: THREE.Object3D | null; way: (readonly Foot[])[] | null; leg: number; m: number; rest: number; going: boolean; leaving: boolean }
 /** Those who are coming through. */
-interface Crossing { g: ComingGroup; comers: readonly Comer[]; f: (Figure | null)[]; between: THREE.Object3D | null; ways: (readonly Foot[] | null)[]; made: number }
+interface Crossing { g: ComingGroup; comers: readonly Comer[]; f: (Figure | null)[]; between: THREE.Object3D | null; ways: (readonly Foot[] | null)[]; made: number; readonly dice: () => number; hides: { x: number; z: number; a: number }[] | null; readonly taken: number[]; tries: number }
 
 export function createRefuge(ctx: GameContext): GameModule {
   const { scene, camera, state } = ctx, home = FRONT_HOME, spot = { x: 0, z: 0, yaw: 0, done: false }, clip = new THREE.Matrix4();
@@ -77,17 +77,18 @@ let n = 0; wanted = [...l.extras].sort((a, b) => a.rank - b.rank).filter((q) => 
   const join = (m: THREE.Object3D, a: Figure, b: Figure, k: number): void => { const ya = a.y + a.height * k, yb = b.y + b.height * k, dx = a.x - b.x, dz = a.z - b.z, side = k > 0.7 ? 0.2 : 0, yaw = Math.atan2(dx, dz); m.position.set((a.x + b.x) / 2 + Math.cos(yaw) * side, (ya + yb) / 2, (a.z + b.z) / 2 - Math.sin(yaw) * side); m.rotation.set(Math.atan2(yb - ya, Math.hypot(dx, dz) || 1), yaw, 0, 'YXZ'); };
 
   // ── Those who come ──
-  const begin = (n: number): Crossing => { const g = comingGroup(n), comers = PLAIN ? g.comers.filter((c, i) => i < Math.max(4, Math.ceil(g.comers.length / 2)) || c.load === 'litter') : g.comers; return { g, comers, f: comers.map(() => null), between: null, ways: [], made: 0 }; };
-  /** Where each party goes: behind something, and no two of them the same way. */
-  const scatter = (c: Crossing): void => {
-    const w = usable(), r = mulberry32(c.g.n * 31 + 7), from = c.g.leaves.map((_, p) => { const q = c.comers.find((o) => o.party === p); return at(q?.stop[0] ?? 0, q?.stop[1] ?? 7); });
-    if (c.g.kind === 'squad') { const gates = ringAt(home).gates, g = gates[c.g.n % Math.max(1, gates.length)]; const out = g ? { x: g.x + Math.sin(g.yaw) * 34, z: g.z + Math.cos(g.yaw) * 34 } : at(20, 80), a = g ? w.find(from[0]!, g) : null, b = g ? w.find(g, out) : w.find(from[0]!, out); c.ways = [a && b ? [...a, ...b.slice(1)] : a ?? b]; return; }
-    const hides = (plan?.structures ?? []).flatMap((q) => { const m = HIDES[q.kind], dx = q.x - P.x, dz = q.z - P.z, d = Math.hypot(dx, dz); if (m === undefined || d < 17 || d > 78) return []; return [{ x: q.x + (dx / d) * m, z: q.z + (dz / d) * m, a: Math.atan2(dx, dz) }]; }), taken: number[] = [];
-    c.ways = from.map((a) => { for (let i = 0; i < 14 && hides.length; i++) { const q = hides[Math.floor(r() * hides.length)]!; if (i < 9 && taken.some((t) => Math.abs(Math.atan2(Math.sin(t - q.a), Math.cos(t - q.a))) < 0.4)) continue; const way = w.find(a, q); if (!way || lengthOf(way) < 14) continue; taken.push(q.a); return way; } return null; });
+  const begin = (n: number): Crossing => { const g = comingGroup(n), comers = PLAIN ? g.comers.filter((c, i) => i < Math.max(4, Math.ceil(g.comers.length / 2)) || c.load === 'litter') : g.comers; return { g, comers, f: comers.map(() => null), between: null, ways: [], made: 0, dice: mulberry32(n * 31 + 7), hides: null, taken: [], tries: 0 }; };
+  /** Where each party goes: behind something, and no two of them the same way. One way for each picture at most, because finding one takes a millisecond or two; false: there is more to find. */
+  const scatter = (c: Crossing): boolean => {
+    const p = c.ways.length; if (p >= c.g.leaves.length) return true; const w = usable(), q = c.comers.find((o) => o.party === p), a = at(q?.stop[0] ?? 0, q?.stop[1] ?? 7);
+    if (c.g.kind === 'squad') { const gates = ringAt(home).gates, g = gates[c.g.n % Math.max(1, gates.length)], out = g ? { x: g.x + Math.sin(g.yaw) * 34, z: g.z + Math.cos(g.yaw) * 34 } : at(20, 80), to = g ? w.find(a, g) : null, on = g ? w.find(g, out) : w.find(a, out); c.ways.push(to && on ? [...to, ...on.slice(1)] : to ?? on); return true; }
+    c.hides ??= (plan?.structures ?? []).flatMap((o) => { const m = HIDES[o.kind], dx = o.x - P.x, dz = o.z - P.z, d = Math.hypot(dx, dz); return m === undefined || d < 17 || d > 78 ? [] : [{ x: o.x + (dx / d) * m, z: o.z + (dz / d) * m, a: Math.atan2(dx, dz) }]; });
+    const h = c.hides[Math.floor(c.dice() * c.hides.length)]; if (!h || c.tries > 14) { c.ways.push(null); c.tries = 0; return false; } c.tries++; if (c.tries < 10 && c.taken.some((t) => Math.abs(Math.atan2(Math.sin(t - h.a), Math.cos(t - h.a))) < 0.4)) return false;
+    const way = w.find(a, h); if (way && lengthOf(way) >= 14) { c.taken.push(h.a); c.ways.push(way); c.tries = 0; } return false;
   };
   const come = (c: Crossing, now: number, dt: number): boolean => {
     const t = (now - c.g.at) / 1000; let left = false, stir = 0;
-    if (c.made < c.comers.length && (ahead -= Math.max(dt, 0.1)) <= 0) { ahead = AHEAD_S; const i = c.made++, q = c.comers[i]!, p = at(q.stop[0] * STEP_OUT.narrow, STEP_OUT.from); c.f[i] = createFigure(stage, { look: q.look, who: q.who, size: q.size, ...(q.load && q.load !== 'beam' && q.load !== 'litter' && q.load !== 'pack' ? { load: q.load } : {}), ...(q.soldier ? { soldier: true } : {}) }, { ...p, yaw: P.yaw }); c.f[i]!.there = 0; if (q.load === 'pack') { c.between = loadMesh('pack'); if (c.between) scene.add(c.between); } else if ((q.load === 'beam' || q.load === 'litter') && !c.between) { c.between = loadMesh(q.load); if (c.between) scene.add(c.between); } if (i === 0) scatter(c); }
+    if (c.made < c.comers.length && (ahead -= Math.max(dt, 0.1)) <= 0) { ahead = AHEAD_S; const i = c.made++, q = c.comers[i]!, p = at(q.stop[0] * STEP_OUT.narrow, STEP_OUT.from); c.f[i] = createFigure(stage, { look: q.look, who: q.who, size: q.size, ...(q.load && q.load !== 'beam' && q.load !== 'litter' && q.load !== 'pack' ? { load: q.load } : {}), ...(q.soldier ? { soldier: true } : {}) }, { ...p, yaw: P.yaw }); c.f[i]!.there = 0; if (q.load === 'pack') { c.between = loadMesh('pack'); if (c.between) scene.add(c.between); } else if ((q.load === 'beam' || q.load === 'litter') && !c.between) { c.between = loadMesh(q.load); if (c.between) scene.add(c.between); } } else scatter(c);
     c.comers.forEach((q, i) => {
       const b = c.f[i]; if (!b) return; const mine = t - q.after; if (mine < 0) { left = true; return; } stir = Math.max(stir, clamp(1 - Math.abs(mine - 0.3) / 1.3));
       const go = c.g.leaves[q.party]! + q.lag / q.pace, way = c.ways[q.party], a = at(q.stop[0] * STEP_OUT.narrow, STEP_OUT.from), z = at(q.stop[0], q.stop[1]), L = Math.hypot(z.x - a.x, z.z - a.z), m = mine * q.pace * STEP_OUT.pace;
@@ -122,7 +123,7 @@ let n = 0; wanted = [...l.extras].sort((a, b) => a.rank - b.rank).filter((q) => 
       if (asked && !moved && plan) { let k = Math.floor(wallNow() / EVERY_MS) + 1; while (comingKind(k) !== asked) k++; moved = comesAt(k) - wallNow() - READY_MS - 3000; }
       const now = wallNow() + moved, c = comingNow(now);
       if (!coming && plan) { const soon = comingGroup(Math.floor(c.next / EVERY_MS)); if (soon.at - now < READY_MS && soon.n !== last) { coming = begin(soon.n); last = soon.n; } }
-      if (coming && !come(coming, now, dt) && now > coming.g.at + 4000) { drop(coming); coming = null; portalStir.value = 0; } else if (coming && now > coming.g.at + GONE_MS * 1.6) { drop(coming); coming = null; }
+      if (coming && !come(coming, now, dt) && now > coming.g.at + 4000) { drop(coming); coming = null; portalStir.value = 0; } else if (coming && (now > coming.g.at + GONE_MS * 1.6 || /* Somebody has set the clock. */ now < coming.g.at - READY_MS * 2)) { drop(coming); coming = null; }
       // Whoever has come through himself waves on those who come now.
       const usher = stayers.get('usher'); if (usher) { const g = coming?.g, t = g ? (now - g.at) / 1000 : -1; usher.f[0]!.busy(g && t > g.leaves[0]! - 4.5 && t < g.leaves.at(-1)! + 2 ? 'beckon' : t > 0 && g && t < g.leaves[0]! ? 'talk' : null); }
       for (const s of stayers.values()) live(s, dt);
