@@ -1,49 +1,20 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontMaster.test.ts (14 tests | 2 failed) 16677ms
-   ✓ the desk (4)
-     ✓ a proposal changes nothing, whatever it is; neither does a no 5238ms
-     ✓ a yes is for the order the person has seen, and only if it can still be done 193ms
-     ✓ shows sums and places, and nobody's name 464ms
-     ✓ where there is a desk nobody says yes in the chat 151ms
-   ✓ what an order may do (4)
-     ✓ men come from where they are and are missing there; nobody sends more than he has 1046ms
-     ✓ never at the portal, never more than people can bear, nothing harder while they die like flies 152ms
-     ✓ one of the war's orders at a time for a few people, and what he wants weighs only as long as he wants it 224ms
-     ✓ a tear by order is a tear like any other, and its end is written down 133ms
-   ❯ a night attack (3)
-     ✓ is announced at least four hours before, one in a night, and only where people have played 190ms
-     × can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone 225ms
-     × without an order nobody loses anything while he sleeps 266ms
-   ✓ the plain master (3)
-     ✓ always proposes something that can be done, by how people are doing 136ms
-     ✓ pays a bounty once to everybody, also after a restart, and tells the desk nothing of whom 129ms
-     ✓ writes down what comes back from the database, and leaves out what he cannot read 123ms
+ ✓ packages/server/test/frontHalls.test.ts (19 tests) 17681ms
+   ✓ what they are inside (6)
+     ✓ each can be played from the door to the last of them, in both lives, and nobody of the old world is in it 306ms
+     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 4784ms
+   ✓ a shrine (1)
+     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1052ms
+   ✓ one of them in the land (6)
+     ✓ a door one goes through, a fight, and out again before it 345ms
+     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 650ms
+     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 733ms
+     ✓ and whoever stands in the camp then sees them get up and go, one after the other 966ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  13:59:11
+   Duration  17.93s (tests 99%, transform 1%)
 
- FAIL  packages/server/test/frontMaster.test.ts > a night attack > can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone
-AssertionError: expected 17.241368413271662 to be greater than 20
- ❯ packages/server/test/frontMaster.test.ts:112:50
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
- FAIL  packages/server/test/frontMaster.test.ts > a night attack > without an order nobody loses anything while he sleeps
-AssertionError: expected [ 'front', 'pacified' ] to include 'contested'
- ❯ packages/server/test/frontMaster.test.ts:116:35
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
-
-
- Test Files  1 failed (1)
-      Tests  2 failed | 12 passed (14)
-   Start at  13:59:10
-   Duration  16.92s (tests 99%, transform 1%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontMaster.test.ts,title=packages/server/test/frontMaster.test.ts > a night attack > can take a place while nobody is on; goods and gear in store are safe%2C walls are damaged and not gone,line=112,column=50::AssertionError: expected 17.241368413271662 to be greater than 20%0A ❯ packages/server/test/frontMaster.test.ts:112:50%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontMaster.test.ts,title=packages/server/test/frontMaster.test.ts > a night attack > without an order nobody loses anything while he sleeps,line=116,column=35::AssertionError: expected [ 'front', 'pacified' ] to include 'contested'%0A ❯ packages/server/test/frontMaster.test.ts:116:35%0A%0A
