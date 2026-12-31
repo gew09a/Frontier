@@ -1,15 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontDeep.test.ts (16 tests) 5903ms
-   ✓ how far skill carries (2)
-     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1517ms
-     ✓ an even fight is the same fight 345ms
-   ✓ who comes (5)
-     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 3963ms
+ ✓ packages/client/test/front-next.test.ts (9 tests) 4358ms
 
  Test Files  1 passed (1)
-      Tests  16 passed (16)
-   Start at  18:37:55
-   Duration  12.25s (tests 49%, transform 43%, import 9%)
+      Tests  9 passed (9)
+   Start at  18:38:08
+   Duration  4.51s (tests 98%, transform 1%)
 
