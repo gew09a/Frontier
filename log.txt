@@ -1,14 +1,44 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-way.test.ts (3 tests) 21766ms
-   ✓ the way the arrow leads (3)
-     ✓ leads from the camp to everything a newcomer is sent for 9931ms
-     ✓ and from each heap to the next ones, from whichever side he comes 3138ms
-     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 2302ms
+ ❯ packages/server/test/frontline-layouts.test.ts (7 tests | 1 failed) 7847ms
+   ❯ what stands at a node (7)
+     ✓ is the same whoever asks, and keys are never used twice 206ms
+     ✓ has one banner at most, and foes only while it is theirs 1ms
+     ✓ leaves everything where it was when more comes 0ms
+     ✓ keeps the road free of walls 1ms
+     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 2226ms
+     × lets a wagon and its oxen through on every way there is, whoever has built what 5409ms
+     ✓ says another word only when something changes 1ms
 
- Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  13:59:11
-   Duration  21.97s (tests 100%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/frontline-layouts.test.ts > what stands at a node > lets a wagon and its oxen through on every way there is, whoever has built what
+AssertionError: expected [ …(6) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "shore.11 enemy: 0.00 m to vhar_loft on the way shore.12-shore.11 at 1967,1657",
++   "shore.11 front1: 0.00 m to burnt_house on the way shore.12-shore.11 at 1965,1656",
++   "shore.11 front2: 0.00 m to townhouse on the way shore.12-shore.11 at 1965,1656",
++   "shore.11 pacified3: 0.00 m to townhouse on the way shore.12-shore.11 at 1965,1656",
++   "shore.5 enemy: 0.46 m to barricade on the way shore.5-shore.9 at 1475,-911",
++   "shore.12 enemy: 0.62 m to field_stakes on the way shore.10-shore.12 at 1061,2498",
++ ]
+
+ ❯ packages/server/test/frontline-layouts.test.ts:47:71
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  13:59:10
+   Duration  14.56s (tests 54%, transform 37%, import 9%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontline-layouts.test.ts,title=packages/server/test/frontline-layouts.test.ts > what stands at a node > lets a wagon and its oxen through on every way there is%2C whoever has built what,line=47,column=71::AssertionError: expected [ …(6) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "shore.11 enemy: 0.00 m to vhar_loft on the way shore.12-shore.11 at 1967,1657",%0A+   "shore.11 front1: 0.00 m to burnt_house on the way shore.12-shore.11 at 1965,1656",%0A+   "shore.11 front2: 0.00 m to townhouse on the way shore.12-shore.11 at 1965,1656",%0A+   "shore.11 pacified3: 0.00 m to townhouse on the way shore.12-shore.11 at 1965,1656",%0A+   "shore.5 enemy: 0.46 m to barricade on the way shore.5-shore.9 at 1475,-911",%0A+   "shore.12 enemy: 0.62 m to field_stakes on the way shore.10-shore.12 at 1061,2498",%0A+ ]%0A%0A ❯ packages/server/test/frontline-layouts.test.ts:47:71%0A%0A
