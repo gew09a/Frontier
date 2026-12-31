@@ -9,11 +9,13 @@ import numpy as np
 import drawn as Dr
 import frontplan as P
 import saltmouth as S
+import saltshape
 import water as H
-from frontbase import CELL, SEED, X0, Z0, at, box, far_from, lobed, part, w, xs, zs
+from frontbase import CELL, SEED, X0, Z0, at, box, far_from, lobed, lying, part, w, xs, zs
 from frontplan import ALL_WILDS, HOME, LAND_OF, LANDS, LINKS, NODES, PLACE
 from native import f32, fbm, road
 from relief import blur, smooth
+from zoneform import along
 
 CROSS = []
 # The lines of the roads laid so far, by their number: whoever comes to a bridge that is there goes over it and builds none beside it.
@@ -22,11 +24,37 @@ DONE = {}
 GORGE = 5.0
 
 
+def decked(h, extra):
+    """The land as whoever looks for a way sees it: over a gorge that has a bridge from rim to rim he goes level."""
+    h, extra = h.copy(), extra.copy()
+    for ax, az, bx, bz in S.BRIDGES:
+        L = float(np.hypot(bx - ax, bz - az))
+        win = box(np.array([ax, bx]), np.array([az, bz]), 40)
+        X, Z = xs[win], zs[win]
+        t, side = ((X - ax) * (bx - ax) + (Z - az) * (bz - az)) / L, np.abs((X - ax) * (bz - az) - (Z - az) * (bx - ax)) / L
+        on = (side < 6) & (t > -4) & (t < L + 4)
+        ya, yb = at(h, ax, az), at(h, bx, bz)
+        h[win] = np.where(on, ya + (yb - ya) * np.clip(t / L, 0, 1), h[win])
+        extra[win] = np.where(on, 0, np.where((side < 26) & (t > 8) & (t < L - 8), 60, extra[win]))
+    return h, extra
+
+
+def rim_to_rim(x, z):
+    """The bridge of that kind which crosses the water here: its middle, how far it reaches, which way it runs."""
+    for ax, az, bx, bz in S.BRIDGES:
+        L = float(np.hypot(bx - ax, bz - az))
+        t, side = ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / L, abs((x - ax) * (bz - az) - (z - az) * (bx - ax)) / L
+        if side < 22 and 0 < t < L:
+            return dict(x=(ax + bx) / 2, z=(az + bz) / 2, reach=L / 2 - 1, yaw=float(np.arctan2(bx - ax, bz - az)), ends=((ax, az), (bx, bz)))
+    return None
+
+
 def lay(h, extra, rivers):
     """The roads, one after the other: where one meets another it goes on in it, to the metre. So a way between two nodes is a chain of pieces, and each piece lies in the land once."""
     lines, ways, used = [], [], np.zeros(h.shape, np.uint8)
     cell = lambda x, z: (int(round((x - X0) / CELL)), int(round((z - Z0) / CELL)))
     grounds = {n[0]: lobed(n[1], n[2], n[5], 0) for n in NODES}
+    seen, extra = decked(h, extra)
     for a, b in sorted(LINKS, key=lambda l: (list(LANDS).index(LAND_OF[l[1]]), l not in P.PAVED)):
         shut = extra.copy()
         for id_, (win, d) in grounds.items():
@@ -37,7 +65,7 @@ def lay(h, extra, rivers):
             win = box(np.array([p[0], q[0]]), np.array([p[1], q[1]]), 420)
             oc, or_ = win[1].start, win[0].start
             f = lambda v: (cell(*v)[0] - oc, cell(*v)[1] - or_)
-            way = road(h[win], shut[win], used[win], CELL, f(p), f(q), 0.13, 1.2)
+            way = road(seen[win], shut[win], used[win], CELL, f(p), f(q), 0.13, 1.2)
             assert way is not None, (a, b)
             c += [(int(v[0]) + oc, int(v[1]) + or_) for v in way[1 if c else 0:]]
         # Round a point it had to pass it does not go there and back.
@@ -110,7 +138,7 @@ def lay(h, extra, rivers):
 
 def exits(h, extra, rivers, lines, border, inland):
     """The roads out of the zone: from a place to where the border is, and a little way into it. Returns (name, x, z, yaw, line) of every gate: it stands in the cut, before the edge of the cliff, and looks back into the zone."""
-    out = []
+    out, (seen, hard) = [], decked(h, extra)
     for id_, near, gx, gz in S.EXITS:
         px, pz = PLACE[near][1:3]
         # The spot of the border nearest to where the map has it, on dry land, and which way is out there.
@@ -122,12 +150,15 @@ def exits(h, extra, rivers, lines, border, inland):
         d = np.where(near_, np.hypot(xs - bx, zs - bz) + 0.02 * np.hypot(xs - px, zs - pz), 1e9)
         r1, q1 = np.unravel_index(np.argmin(d), d.shape)
         ax, az = X0 + q1 * CELL, Z0 + r1 * CELL
-        win = box(np.array([px, ax]), np.array([pz, az]), 420)
+        stops, way = [(px, pz), *getattr(S, 'EXIT_VIA', {}).get(id_, []), (ax, az)], []
+        win = box(np.array([s_[0] for s_ in stops]), np.array([s_[1] for s_ in stops]), 420)
         oc, or_ = win[1].start, win[0].start
         f = lambda x, z: (int(round((x - X0) / CELL)) - oc, int(round((z - Z0) / CELL)) - or_)
-        shut = extra[win] + np.where(border[win] < 125, 1e7, 0)
-        way = road(h[win], shut, np.zeros(shut.shape, np.uint8), CELL, f(px, pz), f(ax, az), 0.13, 1.2)
-        assert way is not None, id_
+        shut = hard[win] + np.where(border[win] < 125, 1e7, 0)
+        for p, q in zip(stops[:-1], stops[1:]):
+            leg = road(seen[win], shut, np.zeros(shut.shape, np.uint8), CELL, f(*p), f(*q), 0.13, 1.2)
+            assert leg is not None, (id_, p, q)
+            way += [tuple(v) for v in leg[1 if way else 0:]]
         x, z = np.array([(v[0] + oc) * CELL + X0 for v in way], float), np.array([(v[1] + or_) * CELL + Z0 for v in way], float)
         # What runs in or beside a road that is there is that road: from its last point on it goes alone.
         lx, lz, lf, ll = (np.concatenate([l[k] for l in lines]) for k in ('x', 'z', 'flag', 'level'))
@@ -154,6 +185,14 @@ def line_of(x, z, y0, y1, rivers, h, no, paved):
         X[[0, -1]], Z[[0, -1]] = x[[0, -1]], z[[0, -1]]
         if len(X) < 3 or np.abs(np.diff(at(h, X, Z))).max() < 3.2:
             break
+    # Over a gorge it runs dead straight, as the bridge does.
+    for ax, az, bx, bz in S.BRIDGES:
+        L = float(np.hypot(bx - ax, bz - az))
+        ux, uz = (bx - ax) / L, (bz - az) / L
+        t, side = (X - ax) * ux + (Z - az) * uz, (X - ax) * uz - (Z - az) * ux
+        k = smooth(24, 6, np.abs(t - L / 2) - L / 2) * (np.abs(side) < 26)
+        if (k > 0.9).sum() > 4:
+            X, Z = X - k * side * uz, Z + k * side * ux
     x, z = H.resample([X, Z], 6)
     shared = []
     for c in Dr.Road.crossings(dict(x=x, z=z), rivers):
@@ -190,6 +229,11 @@ def line_of(x, z, y0, y1, rivers, h, no, paved):
             reach, deck, f = c['half'] + 8, c['level'] + 2.3 + 0.05 * c['half'], 2
         else:
             reach, deck, f = c['half'] + 2.5, c['level'] - 0.17, 1
+        rim = rim_to_rim(c['x'], c['z'])
+        if rim:
+            t = float(s[int(np.argmin(np.hypot(x - rim['x'], z - rim['z'])))])
+            deck, reach, f = min(float(at(h, *e)) for e in rim['ends']) - 0.2, rim['reach'], 2
+            c = dict(c, x=rim['x'], z=rim['z'], yaw=rim['yaw'])
         same = next((e for e in shared if np.hypot(e['x'] - c['x'], e['z'] - c['z']) < 16), None)
         if same:
             deck, reach, f = same['deck'], same['reach'], 2 if same['bridge'] else 1
@@ -206,6 +250,25 @@ def line_of(x, z, y0, y1, rivers, h, no, paved):
     level = Dr.Road.limit(lv, s, 0.2, fixed, 300)
     DONE[no] = (x.copy(), z.copy(), level.copy())
     return dict(x=x, z=z, level=level, half=half, flag=flag, paved=paved, dug=True)
+
+
+def paths(h, rivers, lines):
+    """What feet have worn (PATHS in saltshape.py), as roads of a man's width: they lie where they are drawn, look for no way and carry no wagon. Where one runs in a road it is that road."""
+    for p in saltshape.PATHS:
+        x, z, s = along(p['line'], 6)
+        lx, lz = (np.concatenate([l[k] for l in lines if not l.get('path')]) for k in ('x', 'z'))
+        free = np.array([np.hypot(lx - a, lz - b).min() for a, b in zip(x, z)]) > 5
+        was = at(h, x, z).astype(float)
+        lv = H.ease(was, 3) if p.get('level') or p.get('over') else was[0] + (was[-1] - was[0]) * s / s[-1]
+        flag = np.zeros(len(x), np.uint8)
+        for c in Dr.Road.crossings(dict(x=x, z=z), rivers):
+            # Stones to step on, or a shallow place: nobody has built a bridge here.
+            k = np.hypot(x - c['x'], z - c['z']) < c['half'] + 5
+            lv[k], flag[k] = c['level'] - 0.3, 1
+        for run in np.split(np.arange(len(x)), np.flatnonzero(np.diff(free.astype(int))) + 1):
+            if free[run[0]] and len(run) > 3:
+                r = slice(max(run[0] - 1, 0), run[-1] + 2)
+                lines.append(dict(x=x[r], z=z[r], level=lv[r], half=np.full(len(x[r]), 1.05), flag=flag[r], paved=False, dug=True, path=True))
 
 
 def pickets(h, roads_, ways, d_road, dry, outside, marks, free):
@@ -292,11 +355,14 @@ def doors(h, posts, d_road, dry, outside, marks, free, lines):
     steep = blur(np.hypot(gx, gz).astype(np.float32), 13, CELL)
     px, pz = np.concatenate([l['x'] for l in lines]), np.concatenate([l['z'] for l in lines])
     for id_, (x, z) in P.DOORS.items():
-        win = box(x, z, 160)
-        X, Z = xs[win], zs[win]
-        ok = free[win] & (d_road[win] > 32) & (d_road[win] < 52) & (dry[win] > 40)
-        for a, b, r in [(q['x'], q['z'], 26) for q in posts] + [(a, b, ALL_WILDS[k][2] if k in ALL_WILDS else 14) for k, l in outside.items() for a, b in l] + [(m_[0], m_[1], P.MARKS[k][0]) for k, m_ in marks.items()] + [(n[1], n[2], P.ROOM[n[0]]) for n in NODES] + [(np.mean([n[1][0], n[2][0]]), np.mean([n[1][1], n[2][1]]), 130) for n in P.NARROWS]:
-            ok &= np.hypot(X - a, Z - b) > r + 40
+        for far in (160, 260, 380):
+            win = box(x, z, far)
+            X, Z = xs[win], zs[win]
+            ok = free[win] & (d_road[win] > 32) & (d_road[win] < 52) & (dry[win] > 40)
+            for a, b, r in [(q['x'], q['z'], 26) for q in posts] + [(a, b, ALL_WILDS[k][2] if k in ALL_WILDS else 14) for k, l in outside.items() for a, b in l] + [(m_[0], m_[1], P.MARKS[k][0]) for k, m_ in marks.items()] + [(n[1], n[2], P.ROOM[n[0]]) for n in NODES] + [(np.mean([n[1][0], n[2][0]]), np.mean([n[1][1], n[2][1]]), 130) for n in P.NARROWS]:
+                ok &= np.hypot(X - a, Z - b) > r + 40
+            if ok.any():
+                break
         assert ok.any(), id_
         cost = np.where(ok, np.hypot(X - x, Z - z) + 320 * steep[win], 1e9)
         r, c = np.unravel_index(int(np.argmin(cost)), cost.shape)
@@ -325,10 +391,15 @@ def roads(m, say):
             extra[win] += 30 * smooth(32, 22, np.hypot(xs[win] - x, zs[win] - z))
     lines, ways = lay(h, extra, rivers)
     outs = exits(h, extra, rivers, lines, m['border'], inland) if hasattr(S, 'EXITS') else []
+    paths(h, rivers, lines)
     say('roads')
+    rocky = smooth(0.85, 1.2, np.hypot(*np.gradient(blur(h, 4, CELL), CELL)))
     for no, r in enumerate(lines):
         win, d, _s, (lv, hf) = Dr.lie(w, r['x'], r['z'], [r['level'], r['half']], 60)
-        k = 1 - smooth(hf + 2, hf + 13 + 1.2 * np.abs(h[win] - lv).clip(0, 14), d)
+        diff = np.abs(h[win] - lv).clip(0, 14)
+        k = 1 - (smooth(hf + 1.4, hf + 3.5 + 0.8 * diff, d) if r.get('path') else smooth(hf + 2, hf + 13 + 1.2 * diff, d))
+        # Where it goes through a narrow the rock beside it stays as it stands.
+        k *= 1 - rocky[win] * smooth(hf + 2.5, hf + 5.5, d)
         over = np.zeros(d.shape, bool)
         for c in CROSS:
             if c['road'] == no:
@@ -344,7 +415,7 @@ def roads(m, say):
             win = box(x, z, 60)
             r = ALL_WILDS[id_][2] if id_ in ALL_WILDS else 14
             d = np.hypot(xs[win] - x, zs[win] - z) - r
-            h[win] += (float(np.median(h[win][d < 0])) - h[win]) * smooth(7 if id_.startswith('cave') else 16, 1, d) * smooth(2, 9, d_road[win])
+            h[win] += (lying(h, win, d, 0.04 if id_.startswith('cave') else 0.13) - h[win]) * smooth(7 if id_.startswith('cave') else 16, 1, d) * smooth(2, 9, d_road[win])
     dry = far_from(wet | (inland < 10))
     marks = {}
     for id_, (room, lo, hi, way) in P.MARKS.items():
@@ -365,7 +436,7 @@ def roads(m, say):
         assert cost[r, c] < 1e8, id_
         mx, mz = float(X[r, c]), float(Z[r, c])
         k = np.hypot(X - mx, Z - mz) - room
-        h[win] += (float(np.median(H_[k < 0])) - H_) * smooth(14, 0, k) * smooth(1, 6, d_road[win])
+        h[win] += (lying(h, win, k, 0.05) - H_) * smooth(14, 0, k) * smooth(1, 6, d_road[win])
         marks[id_] = (mx, mz, round(float(np.arctan2(x - mx, z - mz)), 2))
     from frontline import no_traps
     from native import reach as walk
@@ -374,7 +445,7 @@ def roads(m, say):
     for q in posts:
         win = box(q['x'], q['z'], 70)
         d = np.hypot(xs[win] - q['x'], zs[win] - q['z']) - 26
-        h[win] += (float(np.median(h[win][d < 0])) - h[win]) * smooth(18, 1, d) * smooth(2, 9, d_road[win])
+        h[win] += (lying(h, win, d, 0.11) - h[win]) * smooth(18, 1, d) * smooth(2, 9, d_road[win])
     say(len(posts), 'pickets')
     gates = doors(h, posts, d_road, np.minimum(dry, 1e3), outside, marks, feet & (calm < 0.3), lines)
     h = spine(h, m['core'], d_road, inland)

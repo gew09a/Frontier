@@ -13,10 +13,13 @@ from scipy.interpolate import RBFInterpolator
 
 import drawn as Dr
 import saltmouth as S
+import saltshape
+import zoneform
 import forms as M
 import frontplan as P
+from frontground import drawn_ways, terrain
 import water as H
-from frontbase import CELL, N, SEED, X0, Z0, at, away, box, far_from, inside, lobed, part, ridge_of, w, xs, zs
+from frontbase import CELL, N, SEED, X0, Z0, at, away, box, far_from, inside, lobed, lying, part, ridge_of, w, xs, zs
 from frontplan import ALL_WILDS, HOME, LATER, NODES, PLACE
 from native import f32, fbm
 from relief import blur, smooth, warp
@@ -119,7 +122,17 @@ def river(r, k):
     lv = np.interp(s / s[-1], q[:, 0] / q[-1, 0], q[:, 1])
     # Where a road goes through (`calm`: x, z) it does not fall in steps.
     over = dict(fast=np.max([smooth(75, 35, np.hypot(x - a, z - b)) for a, b in r['calm']], 0)) if 'calm' in r else {}
-    return Dr.bed(dict(x=x, z=z, level=lv, half=np.interp(s / s[-1], [0, 1], r['half']), kind='river', name=r['name'], young=1, head='spring', mouth='sea' if lv[-1] < 0.05 else 'river', deepcut=r.get('gorge', []), **over), 40 + k, 0.8, r['falls'])
+    r = Dr.bed(dict(x=x, z=z, level=lv, half=np.interp(s / s[-1], [0, 1], r['half']), kind='river', name=r['name'], young=1, head='spring', mouth='sea' if lv[-1] < 0.05 else 'river', deepcut=r.get('gorge', []), **over), 40 + k, 0.8, r['falls'])
+    s = H.along(r['x'], r['z'])
+    for a, b in saltshape.FALLS:
+        d = np.hypot(r['x'] - a, r['z'] - b)
+        if d.min() < 30:
+            # Hardly any slope up to the lip, then all of it at once, and a pool.
+            t, near = s[int(np.argmin(d))], lambda q: float(np.interp(q, s, r['level']))
+            up, low, k = near(t - 90), near(t + 90), np.abs(s - t) < 90
+            r['level'][k] = np.interp(s[k], [t - 90, t - 4, t + 4, t + 90], [up, up - 0.9, low + 0.9, low])
+            say(f"{r['name']} falls {up - low:.0f} m at {a}, {b}")
+    return r
 
 
 def rivers_():
@@ -127,7 +140,8 @@ def rivers_():
     # What flows into another ends where it meets it, at its height.
     for k, r in enumerate(rivers):
         if r['mouth'] == 'river':
-            o = min((o for o in rivers if o is not r and o['mouth'] == 'sea'), key=lambda o: np.hypot(o['x'] - r['x'][-1], o['z'] - r['z'][-1]).min())
+            # The nearest, and of two that are as near the greater one: a brook runs into a brook as well as into the river.
+            o = min((o for o in rivers if o is not r), key=lambda o: np.hypot(o['x'] - r['x'][-1], o['z'] - r['z'][-1]).min() - 3 * float(o['half'][-1]))
             i = int(np.argmin(np.hypot(o['x'] - r['x'][-1], o['z'] - r['z'][-1])))
             r['x'][-1], r['z'][-1] = o['x'][i], o['z'][i]
             r['level'] = np.maximum(r['level'], o['level'][i])
@@ -141,9 +155,13 @@ def valley(h, r):
     out = np.maximum(d - hf - 2, 0)
     room = (9 + 3.2 * hf) * (1 + 0.9 * p.noise(30, 150, 3))
     high = lv + 0.9 + 0.045 * out + 0.75 * np.maximum(out - room, 0) + 0.012 * np.maximum(out - room, 0) ** 2
-    if r['deepcut']:
-        k = np.max([smooth(q, 0.6 * q, np.hypot(p.xs - a, p.zs - b)) for a, b, q in r['deepcut']], 0)
-        tight = lv + 0.9 + 2.6 * np.maximum(out - (3 + 0.3 * room), 0)
+    if S.FINE is not None or r['deepcut']:
+        # Where the land has been shaped its valleys are there, gorges among them: only the bed and its banks are cut.
+        k = 1 if S.FINE is not None else np.max([smooth(q, 0.6 * q, np.hypot(p.xs - a, p.zs - b)) for a, b, q in r['deepcut']], 0)
+        # Rock stands steep beside it, earth lies as earth does.
+        rocky = (np.hypot(*np.gradient(blur(h[win].astype(np.float32), 5, CELL), CELL)) > 0.95).astype(np.float32)
+        bank = 0.6 + 2.0 * smooth(0.15, 0.6, blur(cv2.dilate(rocky, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25))), 14, CELL)) if S.FINE is not None else 2.6
+        tight = lv + 0.9 + bank * np.maximum(out - (3 + 0.3 * room), 0)
         high = high + (tight - high) * k
     was = h[win]
     least = lv + 0.55 + (was - lv - 0.55) * smooth(8, 60, out)
@@ -157,7 +175,7 @@ def lakes(h, rivers):
     """Standing water in a bed of its own, its shore a hand's breadth over it. Where a river runs through, it stands as high as the river."""
     of, wet, out = np.zeros(h.shape, np.uint8), np.zeros(h.shape, bool), []
     for q, (name, kind, level, x, z, a, b, turn) in enumerate(P.LAKES):
-        win = box(x, z, a + 90)
+        win = box(x, z, a + 170)
         X, Z = warp(xs[win], zs[win], SEED + 900 + 7 * q, 0.24 * b, 1.7 * b, 3)
         c, s = np.cos(np.radians(turn)), np.sin(np.radians(turn))
         u, v = (X - x) * s + (Z - z) * c, (X - x) * c - (Z - z) * s
@@ -167,9 +185,15 @@ def lakes(h, rivers):
             e = np.hypot(r['x'] - x, r['z'] - z)
             if e.min() < 0.8 * b:
                 level = float(r['level'][int(np.argmin(e))]) + 0.05
+        if level is None:
+            # Full to where it would run over.
+            level = round(float(np.percentile(h[win][(d > 1) & (d < 12)], 8)) - 0.3, 2)
         deep = (1.2 if kind == 'swamp' else 5.0) + 0.03 * b
         under = level - 0.25 - deep * smooth(0, -0.6 * b, d)
         shore = level + 0.35 + 0.03 * np.maximum(d, 0) + (2.4 if kind == 'lava' else 0.42) * np.maximum(d - (4 if kind == 'lava' else 16), 0)
+        if kind == 'lake':
+            # A tarn lies where rock comes down to it: that stays, a few steps from the water.
+            shore = level + 0.35 + 0.03 * np.maximum(d, 0) + 2.4 * np.maximum(d - 5, 0)
         was = h[win]
         high = np.minimum(np.maximum(was, level + 0.4), shore) if kind != 'swamp' else np.maximum(was, level + 0.35)
         new = np.where(d < 0, under, np.where(d < 14, high, np.minimum(was, shore) + (np.maximum(was, level + 0.35) - was) * smooth(40, 14, d)))
@@ -183,11 +207,11 @@ def lakes(h, rivers):
 
 # ---------------------------------------------------------------- places, camps, the wild
 
-def level(h, x, z, r, y=None, soft=24, seed=0, free=None):
-    """Even ground of a ragged round, `r` metres."""
+def level(h, x, z, r, y=None, soft=24, seed=0, free=None, most=0.0):
+    """Even ground of a ragged round, `r` metres; `most`: how far it may lean with the hill."""
     win, d = lobed(x, z, [(0, 0, r), (0.6 * r * np.sin(seed), 0.6 * r * np.cos(seed), 0.7 * r)], 700 + int(11 * seed), soft + 12)
     if y is None:
-        y = float(np.mean(h[win][d < 0]))
+        y = lying(h, win, d, most)
     h[win] += (y - h[win]) * smooth(soft, 1, d) * (1 if free is None else free[win])
     return win, d
 
@@ -263,20 +287,22 @@ def outer(h, inland, calm, wet):
                 X, Z, d = xs[win], zs[win], np.hypot(xs[win] - x, zs[win] - z)
                 up = np.maximum(h[win] - at(h, x, z) - 4, 0) * (d < 34)
                 yaws[id_] = float(np.arctan2(-(up * (X - x)).sum(), -(up * (Z - z)).sum()))
-            win, d = level(h, x, z, ALL_WILDS[id_][2] if id_ in ALL_WILDS else 14, seed=q + 2.1 * k, soft=9 if id_.startswith('cave') else 24)
+            win, d = level(h, x, z, ALL_WILDS[id_][2] if id_ in ALL_WILDS else 14, seed=q + 2.1 * k, soft=9 if id_.startswith('cave') else 24 if id_ in PLACE else 52, most=0.04 if id_.startswith('cave') else 0.13)
             calm[win] = np.maximum(calm[win], 0.9 * smooth(3, -5, d))
     return h, calm, spots, yaws
 
 
 # ---------------------------------------------------------------- what is made good again
 
-def closed(h, was):
-    """A wall gets gaps where one can walk up, so that the land is no maze. In the rock between two countries there is none: there it keeps the face it was drawn with."""
+def closed(h, was, tall=None):
+    """A wall gets gaps where one can walk up, so that the land is no maze. In the rock between two countries there is none: there it keeps the face it was drawn with. Nor in what is `tall` (0 to 1): whoever draws an edge
+    across the country says himself where it can be climbed."""
     slope = lambda a: np.hypot(*np.gradient(blur(a, 5, CELL), CELL))
     core = np.zeros(h.shape, np.float32)
     for line, _steep, _rag in P.BORDERS:
         win, d, half, high = ridge_of(line, ())
         core[win] = np.maximum(core[win], smooth(half + 26, half + 10, d) * smooth(14, 24, high))
+    core = core if tall is None else np.maximum(core, tall)
     k = blur(core * smooth(0.95, 0.7, slope(h)) * smooth(0.95, 1.2, slope(was)), 9, CELL)
     return h + (was - h) * np.clip(2.2 * k, 0, 1)
 
@@ -328,6 +354,10 @@ def strewn(h, who, inland, wet, clear):
             n.append(f"{len(some)} {s['kind']}")
         h[win] = own
         say(c, f'{area:.2f} km2:', ', '.join(n))
+    # And those that are drawn by hand.
+    for q, (kind, x, z, long, wide, turn, high) in enumerate(saltshape.BLOCKS):
+        b, up, _in = shape(w, dict(kind=kind, x=x, z=z, long=long, wide=wide, high=high, turn=np.radians(turn), bend=0.3 * (-1) ** q, seed=7919 * (q + 3), free=1))
+        h[b] += up * smooth(0, 14, clear[b] + 24)
     return h, blur(keep, 8, CELL)
 
 
@@ -344,54 +374,9 @@ def ramps(h):
 
 # ---------------------------------------------------------------- all of it
 
-def terrain():
-    """The land as it was worn out of the continent (continent/salt.py), laid into the window: heights, metres from the sea, the rock of its border, and whose ground is whose."""
-    q = lambda a: cv2.remap(f32(a), f32((xs - S.O) / S.C), f32((zs - S.O) / S.C), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-    h, land, wall, in_ = q(S.H), q(S.T['land'].astype(np.float32)), q(S.WALL), q(S.IN)
-    dry = (blur(land, 14, CELL) + 5 * w.noise(2, 90, 3) > 0).astype(np.uint8)
-    # What is no more than a crumb in the sea is none.
-    _n, lab, st, _c = cv2.connectedComponentsWithStats(dry, connectivity=4)
-    dry[st[lab, cv2.CC_STAT_AREA] < 60] = 0
-    inland = ((cv2.distanceTransform(dry, cv2.DIST_L2, 5) - cv2.distanceTransform(1 - dry, cv2.DIST_L2, 5)) * CELL).astype(np.float32)
-    # The continent was drawn in cells of thirty metres, and its water ran along them: that is smoothed away on every slope, and the land gets the crests and gullies no map of a continent has. Outside the border nobody walks, there it is all mountain.
-    lean = blur(np.hypot(*np.gradient(blur(h, 40, CELL), CELL)).astype(np.float32), 50, CELL)
-    beyond, high = smooth(20, 220, -in_), smooth(0.28, 0.7, lean) * smooth(40, 130, h)
-    wild_ = np.maximum(high, 0.75 * beyond * smooth(20, 90, h))
-    h += (blur(h, 26, CELL) - h) * smooth(0.06, 0.18, lean)
-    h += (blur(h, 60, CELL) - h) * smooth(0.0, 0.6, wild_)
-    bent = lambda k, m, o: w.noise(k, m, o, mode='ridged') - 0.42
-    # What is finer than eighty metres stands only where one comes near it: from three kilometres off the picture of it is a weave.
-    close = smooth(320, 60, -in_)
-    h += wild_ * (92 * bent(601, 520, 3) + 34 * bent(606, 210, 2) + close * (18 * bent(602, 110, 3) + 7 * w.noise(603, 44, 3))) + (1 - wild_) * smooth(0.10, 0.24, lean) * (9 * bent(604, 260, 4) + 2.2 * w.noise(605, 70, 3))
-    calm = smooth(0.5, 0.2, np.hypot(*np.gradient(blur(h, 30, CELL), CELL)))
-    h = np.maximum(h, 1.5) + (2.2 * w.noise(9, 150, 3) + 0.8 * w.noise(11, 45, 3)) * smooth(2, 16, h) * calm + 5 * w.noise(12, 38, 3, mode='ridged') * smooth(0.6, 1.1, np.hypot(*np.gradient(blur(h, 12, CELL), CELL)))
-    wall = np.where(in_ < 0, -wall, wall)
-    core = np.clip(1 - np.abs(wall) / 85, 0, 1) * (inland > -20)
-    # Five kinds of ground in one country. Wet hollows by the great water; wood where it is damp and on the slopes; the foothills under the border; the shore; and between them the fields.
-    soft, water = blur(h, 60, CELL), far_from(q(S.ACC) > 9000)
-    slope = blur(np.hypot(*np.gradient(blur(h, 12, CELL), CELL)).astype(np.float32), 70, CELL)
-    n1, n2 = w.noise(410, 620, 4), w.noise(411, 190, 3)
-    wood = 0.55 * n1 + 0.22 * n2 + 0.9 * smooth(0.10, 0.26, slope) - 0.5 * smooth(260, 90, inland)
-    for id_, x, z, _y, _a, l in NODES:
-        # Where people live the wood has gone, but for those who live off it.
-        far = {'village': 520, 'town': 420, 'camp': 260}.get(S.SIZE_OF[id_], 0)
-        if far:
-            wood -= 0.9 * np.exp(-(np.hypot(xs - x, zs - z) / far) ** 2)
-    of = lambda c: P.COUNTRIES.index(c) + 1
-    who = np.full(h.shape, of('f_longgrass'), np.uint8)
-    who[wood > 0.30] = of('f_underbough')
-    who[(inland < 190 + 60 * n2) & (soft < 45)] = of('f_strand')
-    who[(water < 170 + 90 * n2) & (soft < 34) & (slope < 0.09) & (inland > 160)] = of('f_fen')
-    who[(soft > 105 + 22 * n1) | (np.abs(wall) < 430 + 120 * n2)] = of('f_shoulder')
-    for _k in range(3):
-        votes = [blur((who == i + 1).astype(np.float32), 34, CELL) for i in range(len(P.COUNTRIES))]
-        who = (np.argmax(votes, 0) + 1).astype(np.uint8)
-    return h.astype(np.float32), inland, core.astype(np.float32), wall, who
-
-
 def make():
     rivers = rivers_()
-    g, inland, core, within, who = terrain()
+    g, inland, core, within, who, bare, heath = terrain()
     top, rise = g, np.maximum(120 * core, 0)
     say('the land as it is')
     # The sea: a strand where the land is low, a cliff where it is high.
@@ -416,6 +401,8 @@ def make():
     for x, z, r in [v for v in ALL_WILDS.values()] + [(l[3], l[4], l[5]) for l in P.LAKES]:
         win = box(x, z, r + 180)
         clear[win] = np.minimum(clear[win], np.hypot(xs[win] - x, zs[win] - z) - r - 16)
+    path_far, dug, faces = drawn_ways()
+    clear = np.minimum(clear, path_far - 12)
     narrow = np.full(h.shape, 1e3, np.float32)
     for x, z in [np.array(n[1:3], float).T for n in P.NARROWS]:
         # A line of works will stand here: the ground is even, a stone's throw before and behind it.
@@ -432,7 +419,7 @@ def make():
     # Places: level, and nobody sees where it stops.
     calm = np.zeros_like(h)
     for q, (_id, x, z, y, _yaw, lobes) in enumerate(NODES):
-        soft = 80 if q else 60
+        soft = S.SOFT.get(_id, 80 if q else 60)
         win, d = lobed(x, z, lobes, 300 + q)
         h[win] += (y + 0.4 * part(win).noise(320 + q, 60, 2) - h[win]) * smooth(soft, 2, d)
         calm[win] = np.maximum(calm[win], smooth(4, -8, d))
@@ -452,12 +439,16 @@ def make():
     # At the rim of a very high cliff it would throw up a crest that was never there.
     round_ = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
     h = np.clip(h, cv2.erode(was, round_) - 0.5, cv2.dilate(was, round_) + 0.5)
-    h = closed(h, was)
+    disc = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
+    h = closed(h, was, smooth(18, 28, blur(cv2.dilate(was, disc) - cv2.erode(was, disc), 8, CELL)))
     h = M.crumbs(h, hold)
-    h = filled(h, rise, wet, inland, keep)
+    h = h + (was - h) * faces
+    h = filled(h, rise, wet, inland, np.maximum(keep, dug))
     h = ramps(no_traps(h))
+    # Rocks in the sea before the cliffs. Last, for they are to stay as steep as they are drawn.
+    h = zoneform.stacks(zoneform.Sheet(xs, zs), h, saltshape.STACKS)
     say('walls and slopes')
-    return dict(h=h.astype(np.float32), inland=inland, calm=calm, rivers=rivers, outside=outside, yaws=yaws, wet=wet, stands=stands, rise=rise, core=core, who=who, border=within, lake=lake, lakes=lake_list)
+    return dict(h=h.astype(np.float32), inland=inland, calm=calm, rivers=rivers, outside=outside, yaws=yaws, wet=wet, stands=stands, rise=rise, core=core, who=who, bare=bare, heath=heath, border=within, lake=lake, lakes=lake_list)
 
 
 def main():

@@ -2,6 +2,7 @@
 packages/shared/src/frontline/laid.ts); and a picture of it from above."""
 import json
 import os
+import pickle
 
 import cv2
 import numpy as np
@@ -11,6 +12,7 @@ import frontplan as P
 import pack
 import water as H
 from frontbase import CELL, N, SEED, X0, Z0, at, box, far_from, lobed, w, xs, zs
+from frontground import old_wood
 from frontplan import ALL_WILDS, COUNTRIES, HOME, LANDS, MARKS, NODES
 from native import fbm
 from relief import blur, smooth
@@ -37,6 +39,26 @@ def grown(m):
                 if word in by:
                     f = f * smooth(*by[word], of)
             share[biome] += f * (smooth(1, 5, lie) if by.get('wet') else 1)
+    # Faces, rims and tops carry grass, bracken and thorns instead of a wood, and under every crag lies what has come down from it.
+    if 'bare' in m:
+        for b in ('broadleaf', 'conifer', 'oldgrowth'):
+            gone = share[b] * m['bare']
+            share[b] -= gone
+            share['meadow'] += 0.55 * gone
+            share['heath'] += 0.45 * gone * smooth(-0.15, 0.25, n1)
+        above = cv2.dilate(np.where(steep > 0.95, h, -1e3).astype(np.float32), np.ones((9, 9), np.uint8))
+        share['scree'] += 0.9 * smooth(3, 12, above - h) * smooth(1.0, 0.6, steep) * smooth(-0.2, 0.2, n2)
+    # A heath is open: heather, gorse and grass, and a fir where one has got through.
+    if 'heath' in m:
+        gone = 0.93 * share['conifer'] * m['heath']
+        share['conifer'] -= gone
+        share['heath'] += 0.8 * gone
+        share['meadow'] += 0.3 * gone
+    # A few stands of very old trees, far apart, with nothing small between them.
+    old = old_wood()
+    for b in ('broadleaf', 'meadow', 'conifer', 'heath'):
+        share[b] *= 1 - 0.9 * old
+    share['oldgrowth'] += 1.3 * old * smooth(0.6, 0.35, steep)
     # Whatever the country: walls are rock, high tops snow, the sea's edge sand, and beside standing water it is green and wet.
     wall = smooth(0.75, 1.15, steep)
     damp = smooth(30, 4, far_from((m['lake'] > 0) & np.isin(m['lake'], [i + 1 for i, l in enumerate(m['lakes']) if l['kind'] != 'lava']))) * smooth(0.5, 0.2, steep)
@@ -195,6 +217,10 @@ def write(m, say):
     write_ts(laid, m)
     feet = m['feet']
     np.savez_compressed(os.path.join(CACHE, 'frontline.npz'), h=h, who=who, a=a, steep=steep, inland=m['inland'], feet=feet, lake=m['lake'], core=m['core'])
+    with open(os.path.join(CACHE, 'rivers.pkl'), 'wb') as f:
+        pickle.dump([(r['x'], r['z'], r['half']) for r in m['rivers']], f)
+    with open(os.path.join(CACHE, 'roads.pkl'), 'wb') as f:
+        pickle.dump([(r['x'], r['z'], r['half'], bool(r.get('path'))) for r in m['roads']], f)
     for r in m['ways']:
         lv = at(h, r['x'], r['z'])
         s = np.abs(np.diff(lv)) / np.maximum(np.diff(H.along(r['x'], r['z'])), 0.1)
