@@ -48,7 +48,7 @@ def grown(m, Z):
     tall = blur(cv2.dilate(near, disc) - cv2.erode(near, disc), 20, CELL)
     face = blur((smooth(0.34, 0.58, np.hypot(*np.gradient(near, CELL))) * smooth(16, 30, tall)).astype(np.float32), 14, CELL)
     g = dict(h=h, inland=inland, steep=steep, wall=m['wall'], tall=tall, face=face, top=smooth(5, 12, near - wide) * smooth(12, 26, tall), slope=blur(steep.astype(np.float32), 60, CELL), lie=blur(h, 60, CELL) - h,
-             water=far_from(m['wet'] | (m['lake'] > 0)), n1=w.noise(410, 620, 4), n2=w.noise(411, 190, 3), n3=w.noise(413, 70, 2), n4=w.noise(414, 28, 2), smooth=smooth, road=road_far(m), wish=lambda pins: wished(pins, X, Y))
+             water=far_from(m['wet'] | (m['lake'] > 0)), n1=w.noise(410, 620, 4), n2=w.noise(411, 190, 3), n3=w.noise(413, 70, 2), n4=w.noise(414, 28, 2), smooth=smooth, road=road_far(m), wish=lambda pins: wished(pins, X, Y), lanes=lanes)
     g['bare'] = np.clip(1.25 * g['face'] + g['top'], 0, 1)
     who, share = Z.grows(g)
     for r in range(3):
@@ -61,8 +61,8 @@ def grown(m, Z):
     # Under every crag lies what has come down from it.
     above = cv2.dilate(np.where(steep > 0.95, h, -1e3).astype(np.float32), np.ones((9, 9), np.uint8))
     A[k['scree']] += getattr(Z, 'FALLEN', 0.8) * smooth(3, 12, above - h) * smooth(1.0, 0.6, steep) * smooth(-0.2, 0.2, g['n2'])
-    A *= 1 - 0.85 * wall
-    A[k[rock]] += 1.6 * wall
+    A *= 1 - 0.85 * wall; near_sea = smooth(1100, 700, inland) if rock != 'scree' else 1.0
+    A[k[rock]] += 1.6 * wall * near_sea; A[k['scree']] += 1.6 * wall * (1 - near_sea)
     high = smooth(getattr(Z, 'SNOW', 430), getattr(Z, 'SNOW', 430) + 90, h + 40 * w.noise(410, 210, 4)); A *= 1 - high; A[k['snowpeak']] += 1.5 * high
     if inland.min() < 0:
         sand = smooth(34, 12, inland) * smooth(6, 2.4, h); A *= 1 - sand; A[k['beach']] += 2 * sand
@@ -77,6 +77,16 @@ def grown(m, Z):
     m['who'] = np.where(over & (c['region'] > 0), c['region'].astype(int) + len(Z.COUNTRIES), who.astype(int) + 1).astype(np.uint8)
     m['crag'] = np.clip(255 * (0.75 * wall + 0.5 * smooth(150, 260, h) * smooth(0.3, 0.7, steep)), 0, 255)
     m['steep'], m['g'] = steep, g
+
+
+def lanes(some):
+    """0 to 1 where trees would stand in the way of something one is to see: (x, z, x, z, metres wide here, metres wide there)."""
+    out = np.zeros(xs.shape, np.float32)
+    for ax, az, bx, bz, a, b in some:
+        dx, dz = bx - ax, bz - az
+        t = np.clip(((xs - ax) * dx + (zs - az) * dz) / (dx * dx + dz * dz), 0, 1); half = 0.5 * (a + (b - a) * t) * (1 + 0.5 * w.noise(420, 90, 2))
+        out = np.maximum(out, smooth(half + 14, half - 6, np.hypot(xs - ax - t * dx, zs - az - t * dz)))
+    return out
 
 
 def road_far(m):
@@ -98,7 +108,7 @@ def write(m, Z, name):
     sea = cv2.dilate(((m['inland'] < 110) & (h < np.where(m['inland'] < 45, 1.6, -0.2))).astype(np.uint8), np.ones((5, 5), np.uint8)) * (m['lake'] == 0) > 0
     maps = dict(crag=big(m['crag'], 0), biomeA=big(m['a'], sand), biomeB=big(m['b'], sand), biomeW=big(m['wa'], 255), region=big(np.where(m['inland'] > -30, m['who'], 0), 0), lake=big(np.where(sea, 255, m['lake']), 255), calm=big(np.zeros_like(h), 0))
     sites = [dict(id=f'f_bridge_{i}', kind='bridge', region=Z.COUNTRIES[0], x=round(c['x'], 1), z=round(c['z'], 1), yaw=round(c['yaw'], 3), r=round(c['reach'], 1), level=round(c['deck'], 2)) for i, c in enumerate(Z.CROSS) if c['bridge']]
-    pack.OUT = os.path.join(HERE, '..', '..', 'packages', 'shared', 'assets', 'frontline', 'near', name)
+    pack.OUT = os.path.join(HERE, '..', '..', 'packages', 'shared', 'assets', 'frontline', name)
     pack.write(H5, maps, m['rivers'], m['roads'], sites, m['lakes'], dict(at=Z.T['at'].tolist(), biomes=m['biomes'], regions=m['regions'], firm=True))
     path = os.path.join(os.environ.get('WORLDGEN_CACHE', '/tmp'), f'near-{name}.npz'); np.savez_compressed(path, h=h, steep=m['steep'], inland=m['inland'], lake=m['lake'], who=m['who'], wall=m['wall'])
 
