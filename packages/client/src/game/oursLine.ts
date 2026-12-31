@@ -1,5 +1,5 @@
 import { CELL_M, type Structure } from '@frontier/shared';
-import { FRONT_PLAN, builtOf, hasNet, outpostNet, planOfWall, siteNo, wallStands, wallWorks, type WallId, type WallLevel, type WallWorks, type WireOurs } from '@frontier/shared/frontline';
+import { FRONT_PLAN, builtOf, hasNet, outpostNet, planOfWall, siteNo, tellWorks, wallStands, wallWorks, type WallId, type WallLevel, type WallWorks, type WireOurs } from '@frontier/shared/frontline';
 import { landBuilt } from './landCollision.ts';
 
 /** Our own line as the page has it (shared/src/frontline/outposts/ours): the server says which stretches there are and how far each of them has got; what stands there follows from their names, on both sides alike. */
@@ -11,7 +11,7 @@ function set(id: WallId, w: WallWorks, level: WallLevel): void { const things = 
 function drop(id: WallId): void { const l = laid.get(id); if (!l) return; laid.delete(id); landBuilt(`wall:${id}`, null); say(l.w); }
 const over = (cx: number, cz: number, w: WallWorks): boolean => Math.hypot((cx + 0.5) * CELL_M - w.mid.x, (cz + 0.5) * CELL_M - w.mid.z) < w.mid.r + CELL_M, cellOf = (v: number): number => Math.floor(v / CELL_M);
 export const oursLine = {
-  take(line: WireOurs): void { now = new Map(line); for (const [id, l] of laid) { const level = now.get(id); if (level === undefined) drop(id); else if (level !== l.level) set(id, l.w, level); } },
+  take(line: WireOurs): void { now = new Map(line); tellWorks(line); for (const [id, l] of laid) { const level = now.get(id); if (level === undefined) drop(id); else if (level !== l.level) set(id, l.w, level); } },
   /** Once per frame: at most one stretch is laid out. */
   work(x: number, z: number): void {
     if (!now.size || !hasNet(FRONT_PLAN)) return; const net = outpostNet(FRONT_PLAN);

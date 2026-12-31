@@ -9,6 +9,7 @@ export { FRONT_ON } from './switch.ts';
 export { OURS } from './ours/tuning.ts';
 export { RESERVE, reserveMen } from './ours/reserve.ts';
 export { isStrong, planOfWall, type WallWar } from './ours/rules.ts';
+export { pathOf as paceWall, PACE_M as WALL_PACE_M } from './ours/path.ts';
 export { wallMen, type WallId, type WallPlan } from './ours/ring.ts';
 export { DECK_M, levelOf as wallLevel, wallStands, wallWorks, type WallLevel, type WallPost, type WallWorks } from './ours/works.ts';
 export { copyOutposts, sideOf as sideOfSite, warAt as outpostAt, type Band, type OutpostsWar, type OutpostWar, type Places } from './state.ts';
