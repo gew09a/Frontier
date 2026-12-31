@@ -1,10 +1,9 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/frontTales.test.ts (3 tests) 56ms
+No test files found, exiting with code 1
 
- Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  19:30:15
-   Duration  1.78s (transform 84%, import 13%, tests 3%)
+filter: packages/client/test/quests.test.ts
+include: packages/*/test/**/*.test.ts, tests/integration/**/*.test.ts
+exclude:  **/node_modules/**, **/.git/**
 
