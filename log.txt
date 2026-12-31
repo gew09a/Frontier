@@ -1,12 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontGear.test.ts (32 tests) 1108ms
-   ✓ beasts (3)
-     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 331ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (9 tests) 20702ms
+   ✓ the front, where somebody stands before it (9)
+     ✓ has taken the place of the line and of the checkpoints 5579ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 2512ms
+     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 614ms
+     ✓ comes back to them if nobody stays 1297ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 811ms
+     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 321ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2210ms
+     ✓ is told in small pieces while nothing happens 657ms
 
  Test Files  1 passed (1)
-      Tests  32 passed (32)
-   Start at  21:48:17
-   Duration  7.14s (transform 70%, tests 16%, import 14%)
+      Tests  9 passed (9)
+   Start at  21:48:10
+   Duration  20.89s (tests 100%)
 
