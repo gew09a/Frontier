@@ -1,20 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontLearning.test.ts (12 tests) 1048ms
-   ✓ what there is to learn (4)
-     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 993ms
- ✓ packages/server/test/frontTrouble.test.ts (11 tests) 736ms
-   ✓ a war gate (4)
-     ✓ makes a place at peace a place at the front, and gives it its peace back 594ms
- ✓ packages/client/test/front-way.test.ts (3 tests) 13997ms
-   ✓ the way the arrow leads (3)
-     ✓ leads from the camp to everything a newcomer is sent for 8410ms
-     ✓ and from each heap to the next ones, from whichever side he comes 2726ms
-     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1890ms
+ ✓ packages/client/test/feel.test.ts (4 tests) 27250ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 26600ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 26809ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 27079ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 27247ms
 
- Test Files  3 passed (3)
-      Tests  26 passed (26)
-   Start at  15:54:19
-   Duration  24.27s (tests 66%, transform 27%, import 7%)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  15:54:14
+   Duration  32.48s (tests 84%, transform 13%, import 3%)
 
