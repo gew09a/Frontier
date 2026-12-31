@@ -1,7 +1,7 @@
 """The land of a zone beside the Saltmouth Coast: python3 nearzone.py eastwood [--sketch]
 
 What is drawn stands in nearby/<zone>.py, data and nothing else, in the words of saltshape.py; what the continent has given is cut out by continent/near.py. The tools are those of the coast (zoneform.py,
-forms.py, drawn.py, pack.py). Here is only the order in which they are used. Writes packages/shared/assets/frontline/near/<zone>/land.{bin,json}: the same format as the coast's, on a grid of its own;
+forms.py, drawn.py, pack.py). Here is only the order in which they are used. Writes packages/shared/assets/frontline/<zone>/land.{bin,json}: the same format as the coast's, on a grid of its own;
 `at` in land.json says where its nought lies on the map of the coast. Along the border both lands have the same ground: the coast's, up to STRIP metres inside this zone. --sketch: only the picture."""
 import importlib
 import json
