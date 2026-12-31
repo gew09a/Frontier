@@ -1,5 +1,5 @@
 import { CELL_M } from '@frontier/shared';
-import { SOLDIER_BODIES, outpostLook, outpostNet, planOfWall, wornIn, yardOf, type OutpostId, type WallLevel } from '@frontier/shared/frontline';
+import { OURS, SOLDIER_BODIES, outpostLook, outpostNet, planOfWall, wornIn, yardOf, type OutpostId, type WallLevel } from '@frontier/shared/frontline';
 import { createNpc, type NpcEntity } from '../../../../sim/entities.ts';
 import { stir, type CellFigure, type LifeSource } from '../../../../sim/regions.ts';
 import type { Zone } from '../../../../sim/zone.ts';
@@ -13,7 +13,7 @@ import { wallsAt } from './walls.ts';
  * Who stands at our outposts and behind the line on both sides of them. As many as the rules count (shared outposts/men.ts), place by place, the most needed first; everybody has a number of
  * his own, and keeps it when he is given another place. Smiths, cooks and carters come on top and count as nobody's men.
  */
-export interface Place { readonly key: string; readonly x: number; readonly z: number; readonly yaw: number; readonly doing: 'sit' | 'watch' | 'walk' | 'bow'; readonly up?: number; readonly route?: readonly { readonly x: number; readonly z: number }[]; readonly fire?: { readonly x: number; readonly z: number }; readonly mends?: { readonly x: number; readonly z: number }; /** At the barricade: which way is out. */ readonly out?: number }
+export interface Place { readonly key: string; readonly x: number; readonly z: number; readonly yaw: number; readonly doing: 'sit' | 'watch' | 'walk' | 'bow'; readonly up?: number; readonly route?: readonly { readonly x: number; readonly z: number }[]; readonly fire?: { readonly x: number; readonly z: number }; readonly mends?: { readonly x: number; readonly z: number }; /** Which way is out, and how far behind the works he is. */ readonly out: number; readonly in: number }
 /** A platform stands from this much of it on (shared outposts/ours/works.ts, yard.ts). */
 const DECK_AT = { wall: 6 as WallLevel, yard: 12 };
 interface Seats { key: string; list: readonly Place[]; /** The cell in which each of them has come into the world, by his number: there he is asked for, wherever he has gone since. */ born: Map<number, number> }
@@ -22,8 +22,8 @@ const seatsOf = (c: Camp): Seats => { let s = seats.get(c); if (!s) seats.set(c,
 /** All places there are now. When they are others, whoever has a place that is still there keeps it, and the rest go to what is free. */
 export function placesOf(f: FrontWar, c: Camp): readonly Place[] {
   const s = seatsOf(c), v = outpostLook(c.wire), walls = wallsAt(f, c.d.id), key = `${v.face ?? ''}${v.strong ? 's' : ''}${v.level >= DECK_AT.yard ? 'd' : ''}|${walls.map((h) => `${h.id}${h.level >= DECK_AT.wall ? 'd' : ''}`).join()}`; if (key === s.key) return s.list;
-  const y = yardOf(f.plan, c.d, 'ours', v), own = y.posts.map((p, i): Place => ({ key: `y${i}`, x: p.x, z: p.z, yaw: p.yaw, doing: p.doing, ...(p.up !== undefined && v.level >= DECK_AT.yard ? { up: p.up } : {}), ...(p.route ? { route: p.route } : {}), ...(p.doing === 'sit' ? { fire: y.fire } : {}), ...(p.doing === 'bow' ? { out: y.fire.yaw } : {}) }));
-  const line = walls.flatMap((h) => h.w.posts.flatMap((p, i): Place[] => { if (p.of !== c.d.id) return []; const { of: _, up, ...q } = p; return [{ ...q, key: `${h.id}/${i}`, ...(up !== undefined && h.level >= DECK_AT.wall ? { up } : {}), ...(p.doing === 'watch' || p.doing === 'bow' ? { out: p.yaw } : {}) }]; }));
+  const y = yardOf(f.plan, c.d, 'ours', v), own = y.posts.map((p, i): Place => ({ key: `y${i}`, x: p.x, z: p.z, yaw: p.yaw, doing: p.doing, ...(p.up !== undefined && v.level >= DECK_AT.yard ? { up: p.up } : {}), ...(p.route ? { route: p.route } : {}), ...(p.doing === 'sit' ? { fire: y.fire } : {}), out: y.fire.yaw, in: Math.max(1, OURS.ahead - ((p.x - y.fire.x) * Math.sin(y.fire.yaw) + (p.z - y.fire.z) * Math.cos(y.fire.yaw))) }));
+  const line = walls.flatMap((h) => h.w.posts.flatMap((p, i): Place[] => { if (p.of !== c.d.id) return []; const { of: _, up, ...q } = p; return [{ ...q, key: `${h.id}/${i}`, ...(up !== undefined && h.level >= DECK_AT.wall ? { up } : {}) }]; }));
   const was = s.list, men = c.men; s.key = key; s.list = [...own.slice(0, 3), ...line, ...own.slice(3)];
   if (was.length) { const by = new Map(was.map((p, i) => [p.key, men[i] ?? 0])), left = new Set(men.filter(Boolean)); c.men = s.list.map((p) => { const no = by.get(p.key) ?? 0; left.delete(no); return no; }); for (const no of left) { const i = c.men.indexOf(0); if (i < 0) break; c.men[i] = no; } settle(f, c); }
   return s.list;
@@ -31,7 +31,7 @@ export function placesOf(f: FrontWar, c: Camp): readonly Place[] {
 /** Everybody who is flesh and blood hears where he belongs now. */
 function settle(f: FrontWar, c: Camp): void { const { list } = seatsOf(c), at = new Map(c.men.map((no, k) => [no, k])); for (const s of f.soldiers.values()) if (s.outpost === c.d.id && s.no) { const k = at.get(s.no); if (k !== undefined) belongs(s, list[k]!, k); } }
 export function belongs(s: Soldier, p: Place, k: number): void {
-  s.man = k; s.post = { x: p.x, z: p.z, yaw: p.yaw }; s.route = p.route ?? null; s.leg = 0; s.up = p.up; s.doing = p.doing === 'sit' ? 'sit' : null; s.rest = 0; delete s.errand; if (p.out === undefined) delete s.cover; else s.cover = { yaw: p.out, ...(p.doing === 'bow' ? { bow: true as const } : {}) };
+  s.man = k; s.post = { x: p.x, z: p.z, yaw: p.yaw }; s.route = p.route ?? null; s.leg = 0; s.up = p.up; s.doing = p.doing === 'sit' ? 'sit' : null; s.rest = 0; delete s.errand; s.cover = { yaw: p.out, in: p.in, ...(p.doing === 'bow' ? { bow: true as const } : {}) };
 }
 const STRONG = [1, 1.1, 1.25, 1.5, 1.8] as const;
 function soldier(f: FrontWar, c: Camp, no: number, k: number, p: Place, from: { x: number; z: number }): (zone: Zone) => NpcEntity {
