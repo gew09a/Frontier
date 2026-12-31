@@ -1,12 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/near-way.test.ts (2 tests) 10993ms
-   ✓ Eastgate (2)
-     ✓ is led through in both directions, also by an arrow that was there before 2683ms
+ ✓ packages/client/test/front-way.test.ts (4 tests) 22287ms
+   ✓ the way the arrow leads (4)
+     ✓ leads from the camp to everything a newcomer is sent for 9718ms
+     ✓ and from each heap to the next ones, from whichever side he comes 3057ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 2594ms
 
  Test Files  1 passed (1)
-      Tests  2 passed (2)
+      Tests  4 passed (4)
    Start at  23:04:12
-   Duration  11.19s (tests 99%)
+   Duration  22.55s (tests 100%)
 
