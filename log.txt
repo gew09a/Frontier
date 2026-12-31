@@ -1,1 +1,23 @@
-N 60 seed 2: the coast is ours after 15 days. 10576 hours played. 0.2 took Northwatch (post, chance 0.28); 0.3 took Greenfield (village, chance 0.21); 0.4 LOST Greenfield at 3 o'clock, 9 on, ours for 2.1 h, contested keeping, 10 of theirs, wave 2 of 3, 10 soldiers, ring 0.34; 3.2 took Greenfield (village, chance 0.75); 3.6 LOST Greenfield at 8 o'clock, 6 on, ours for 10.4 h, contested keeping, 6 of theirs, wave 2 of 3, 11 soldiers, ring 0.55; 4.3 took Saltmouth (village, chance 0.73); 4.7 LOST Saltmouth at 10 o'clock, 9 on, ours for 8.5 h, contested keeping, 8 of theirs, wave 2 of 3, 10 soldiers, ring 0.45; 4.8 took Greenfield (village, chance 0.44); 5.7 LOST Greenfield at 9 o'clock, 8 on, ours for 21.8 h, contested keeping, 7 of theirs, wave 2 of 3, 10 soldiers, ring 0.73; 6.2 took Greenfield (village, chance 0.75); 6.3 took Saltmouth (village, chance 0.73); 6.5 LOST Saltmouth at 5 o'clock, 3 on, ours for 3.9 h, contested keeping, 16 of theirs, wave 3 of 3, 8 soldiers, ring 0.53; 6.6 LOST Greenfield at 7 o'clock, 5 on, ours for 8.3 h, contested keeping, 16 of theirs, wave 3 of 3, 8 soldiers, ring 0.82; 7.2 took Greenfield (village, chance 0.76); 7.4 took Saltmouth (village, chance 0.65); 8.0 took Longbridge (village, chance 0.54); 8.3 took Southwood Camp (works, chance 0.02); 8.4 LOST Southwood Camp at 3 o'clock, 8 on, ours for 3.1 h, contested keeping, 12 of theirs, wave 3 of 3, 10 soldiers, ring 0.00; 8.5 LOST Longbridge at 5 o'clock, 5 on, ours for 11.1 h, contested keeping, 27 of theirs, wave 3 of 3, 8 soldiers, ring 0.60; 8.8 took Northwood Mill (works, chance 0.61); 8.9 took Longbridge (village, chance 0.64); 9.2 took Stonehill Quarry (works, chance 0.51); 9.2 took Riverwatch (post, chance 0.48); 9.3 took Eastbrook (village, chance 0.30); 9.3 LOST Eastbrook at 2 o'clock, 8 on, ours for 1.6 h, contested keeping, 28 of theirs, wave 3 of 3, 10 soldiers, ring 0.54; 9.4 LOST Stonehill Quarry at 4 o'clock, 3 on, ours for 5.8 h, contested keeping, 16 of theirs, wave 3 of 3, 8 soldiers, ring 0.06; 9.5 LOST Longbridge at 6 o'clock, 3 on, ours for 14.8 h, contested keeping, 16 of theirs, wave 3 of 3, 9 soldiers, ring 0.60; 10.2 took Highridge Mine (post, chance 0.66); 10.4 took Longbridge (village, chance 0.66); 10.7 LOST Longbridge at 10 o'clock, 9 on, ours for 8.0 h, contested keeping, 8 of theirs, wave 2 of 3, 9 soldiers, ring 0.33; 10.7 LOST Riverwatch at 11 o'clock, 10 on, ours for 36.4 h, contested keeping, 23 of theirs, wave 3 of 3, 9 soldiers, ring 0.91; 10.9 took Riverwatch (post, chance 0.66); 11.3 took Longbridge (village, chance 0.66); 11.6 LOST Saltmouth at 8 o'clock, 6 on, ours for 101.5 h, contested keeping, 20 of theirs, wave 3 of 3, 11 soldiers, ring 0.70; 12.2 took Eastbrook (village, chance 0.65); 12.3 took Saltmouth (village, chance 0.58); 13.2 took Stonehill Quarry (works, chance 0.63); 13.4 took Southwood Camp (works, chance 0.55); 14.3 took Southford (village, chance 0.54); 14.5 took Vhar War Camp (warcamp, chance 0.56); 14.9 took Eastgate (town, chance 0.47)
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 172864ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 164464ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 7741ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 631ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  16:42:55
+   Duration  178.52s (tests 97%, transform 2%, import 1%)
+
