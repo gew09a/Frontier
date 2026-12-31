@@ -10,8 +10,10 @@ import { ROWS, TOP, edge } from './portalShape.ts';
  * The wound in the air. Through it one sees the world that was lost, and it is really over there: whoever walks past sees another street of it.
  * The air of this one has broken like a glaze: plates of sky hang round the hole, some still in place and some adrift, and cracks run on from it.
  */
+/** 0 to 1: somebody is coming through (refuge/index.ts): the lip flares and light runs over what is seen in it. */
+export const portalStir = { value: 0 };
 const PARS = /* glsl */`
-uniform float uTime, uNight; uniform vec3 uSkyLow, uSkyHigh;
+uniform float uTime, uNight, uStir; uniform vec3 uSkyLow, uSkyHigh;
 vec3 aired( vec3 c, float d ) { return mix( c, uSkyLow, ( 1.0 - exp( - d / 3200.0 ) ) * 0.72 ); }`;
 const END = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 const HOLE_VERT = /* glsl */`
@@ -46,7 +48,8 @@ void main() {
   // Ash. It falls over there and not here.
   for ( int i = 0; i < 3; i ++ ) { float fi = float( i ), d = 3.0 + fi * 7.0; q = at + slide * d; q += vec2( 0.5 * sin( uTime * 0.5 + q.y * 0.4 + fi ), uTime * ( 0.75 + fi * 0.2 ) ); vec2 c = floor( q * 1.4 ), f = fract( q * 1.4 ) - 0.5; vec2 o = vec2( h2( c + fi ), h2( c + 7.0 + fi ) ) - 0.5; float s = step( 0.62, h2( c + 3.0 * fi ) ) * smoothstep( 0.085, 0.03, length( f - o * 0.7 ) ); col = mix( col, h2( c + 5.0 ) > 0.86 ? vec3( 1.0, 0.55, 0.2 ) : vec3( 0.52, 0.47, 0.44 ), s * 0.8 ); }
   // The lip: white where it is thinnest, and it breathes.
-  float breath = 0.85 + 0.15 * sin( uTime * 0.9 + vAt.y * 0.35 ); col += vec3( 1.0, 0.80, 0.52 ) * ( 1.5 * exp( - vIn * 4.2 ) + 0.30 * exp( - vIn * 0.75 ) ) * breath;
+  float breath = 0.85 + 0.15 * sin( uTime * 0.9 + vAt.y * 0.35 ); col += vec3( 1.0, 0.80, 0.52 ) * ( 1.5 * exp( - vIn * 4.2 ) + ( 0.30 + 0.5 * uStir ) * exp( - vIn * 0.75 ) ) * breath * ( 1.0 + 0.7 * uStir );
+  if ( uStir > 0.0 ) { float ring = sin( length( at - vec2( 0.0, 1.6 ) ) * 1.7 - uTime * 5.0 ); col += vec3( 1.0, 0.74, 0.44 ) * uStir * ( 0.22 + 0.20 * smoothstep( 0.2, 1.0, ring ) ) * exp( - at.y * 0.16 ); }
   gl_FragColor = vec4( mix( col, uSkyLow, ( 1.0 - exp( - vFar / 4200.0 ) ) * 0.5 ), 1.0 );${END}}`;
 const PLATE_VERT = /* glsl */`
 attribute vec3 aMid; attribute vec4 aDrift; attribute float aHot; uniform float uTime; varying vec3 vN, vTo; varying float vHot, vY;
@@ -95,7 +98,7 @@ function cracks(): THREE.BufferGeometry {
 
 /** Stands at `at` on ground of height `y`, looking the way people come out of it. */
 export function createPortal(at: Spot, y: number): Marvel {
-  const object = new THREE.Group(), u = { uTime: worldUniforms.uTime, uNight: lightUniforms.uNight, uSkyLow: lightUniforms.uSkyLow, uSkyHigh: lightUniforms.uSkyHigh }, both = THREE.DoubleSide;
+  const object = new THREE.Group(), u = { uStir: portalStir, uTime: worldUniforms.uTime, uNight: lightUniforms.uNight, uSkyLow: lightUniforms.uSkyLow, uSkyHigh: lightUniforms.uSkyHigh }, both = THREE.DoubleSide;
   const m = [new THREE.Mesh(hole(), new THREE.ShaderMaterial({ uniforms: u, vertexShader: HOLE_VERT, fragmentShader: HOLE_FRAG, side: both })), new THREE.Mesh(plates(), new THREE.ShaderMaterial({ uniforms: u, vertexShader: PLATE_VERT, fragmentShader: PLATE_FRAG, side: both })), new THREE.Mesh(cracks(), new THREE.ShaderMaterial({ uniforms: u, vertexShader: CRACK_VERT, fragmentShader: CRACK_FRAG, side: both, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))];
   object.name = 'portal'; object.position.set(at.x, y, at.z); object.rotation.y = at.yaw; object.add(...m); object.updateMatrixWorld(true);
   return { id: 'portal', object, dispose() { for (const q of m) { q.geometry.dispose(); q.material.dispose(); } } };

@@ -1,4 +1,4 @@
-import { FRONT_PLAN, nodeOf, type NodeId } from '@frontier/shared/frontline';
+import { FRONT_PLAN, isLaid, layout, nodeOf, seenOf, type NodeId } from '@frontier/shared/frontline';
 import type { FrontView } from '../../contracts.ts';
 import { isOurs } from '../../ui/frontline/words.ts';
 import { dayShare, nightAt } from '@frontier/shared';
@@ -28,6 +28,8 @@ export function workIn(f: FrontView): { x: number; z: number; job: Job }[] {
     if (!isOurs(n) || n.fight) continue;
     const kind = ORDER.find((k) => (n.plots[k] ?? 0) < 1), p = kind && (n.plots[kind] ?? 0) > 0 ? d.plots.find((q) => q.kind === kind) : undefined;
     if (p) out.push({ x: p.x, z: p.z, job: 'build' });
+    // Round the portal something goes up whatever the war is like (shared layouts/refuge.ts).
+    if (d.ring === 0 && isLaid(d)) { const { state, more } = seenOf(n); for (const q of layout(d, state, more).extras) if (q.key.startsWith('home.') && q.key.endsWith('.0') || q.key === 'saw.a') out.push({ x: q.x, z: q.z, job: 'build' }); }
   }
   return out;
 }

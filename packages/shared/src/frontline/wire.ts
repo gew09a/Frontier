@@ -10,7 +10,8 @@ import { WAR } from './tuning.ts';
 import { isOurs, type SiegeCamp, type War } from './state.ts';
 import type { WireLine } from './line/types.ts';
 import type { OutpostServerMsg } from './outposts/wire.ts';
-import { idsOf } from './theatre.ts';
+import { homeOf, idsOf } from './theatre.ts';
+import { ageOf } from './refuge/homes.ts';
 import type { ConvoyKind, FrontPlan, Good, Growth, LandId, LandMode, NodeId, NodeState, Phase, PlotKind } from './types.ts';
 
 /** The war on the wire. What a node looks like is laid out from this on both sides (`seenOf`), so that they bump into the same walls: numbers are rounded here and nowhere else. */
@@ -24,6 +25,7 @@ export interface WireNode {
   /** Ours, and somebody has come for it. */ keeping?: true;
   /** Round the banner: which wave, how many of theirs are left, how firm it stands (in twentieths), and ms until the next wave. */ fight?: { planted: boolean; wave: number; of: number; men: number; hold: number; next: number };
   /** Wagons for it: where they are loaded, how far (in fiftieths), ms that will still take, and which convoy it is once they roll. */ load?: { from: NodeId; done: number; ms: number; convoy: number | null };
+  /** Of the camp at the portal: how old it is, in steps of the war's clock (refuge/homes.ts); left out: new. */ age?: number;
   /** In its own yard something is loaded for somebody else, so far. */ yard?: number;
 }
 export interface WireConvoy { id: number; kind: ConvoyKind; ours: boolean; from: NodeId; via: readonly NodeId[]; /** Metres along the present way, and m/s; 0: they stand. */ at: number; mps: number; men: number; /** Somebody has come out of the bushes. */ beset?: true; /** Theirs: they come to fight. */ hostile?: true; hurt?: number }
@@ -66,7 +68,7 @@ export function wireNode(plan: FrontPlan, w: War, id: NodeId): WireNode {
     ...(c?.why === 'keeping' ? { keeping: true as const } : {}),
     ...(c ? { fight: { planted: c.planted, wave: c.wave, of: c.of, men: Math.ceil(c.left), hold: at(c.hold, 0.05), next: Math.max(0, Math.round(c.nextAt - w.now)) } } : {}),
     ...(l ? { load: { from: l.from, done: part(l.done), ms: n.until === null ? 0 : Math.max(0, Math.round(n.until - w.now)), convoy: l.convoy } } : {}),
-    ...(yard >= 0 ? { yard } : {}),
+    ...(yard >= 0 ? { yard } : {}), ...(homeOf(plan).id === id && ageOf(w.now, n.ownSince) ? { age: ageOf(w.now, n.ownSince) } : {}),
   };
 }
 export const wireLands = (w: War): WireLand[] => Object.entries(w.lands).map(([id, l]) => ({ id, mode: l.mode, alert: Math.round(l.alert), ...(l.wonAt !== null ? { won: true as const } : {}) }));
@@ -85,6 +87,6 @@ export function seenOf(n: WireNode): { state: NodeState; more: LayoutMore } {
     state: {
       phase: n.keeping ? 'front' : n.phase, since: 0, until: n.fight?.planted ? 1 : null, weak: n.full ? Math.max(0, 1 - men / (n.full * Math.max(1, n.camps.length))) : 0, captain: n.cap, alert: n.tier * 25, ready: n.rdy ?? 0, garrison: n.gar, growth: n.gro, goods: n.goods, plots: n.plots,
     },
-    more: { fallen, ...(n.parts ? { parts: n.parts } : {}), ...(n.street ? { street: { won: n.street.won, done: n.street.done } } : {}), loading: n.yard ?? null },
+    more: { fallen, ...(n.parts ? { parts: n.parts } : {}), ...(n.street ? { street: { won: n.street.won, done: n.street.done } } : {}), ...(n.age ? { age: n.age } : {}), loading: n.yard ?? null },
   };
 }
