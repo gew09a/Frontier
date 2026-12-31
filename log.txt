@@ -1,31 +1,25 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | tests/integration/restart-siege.test.ts > restart: sieges > kill -9 in the middle of an assault: meter, stage, deeds, quests, modifiers and the clock are as they were
-kill -9: siege of stonewake in assault, meter 13.8, day 3.34, 2.9 points by this player, 1 modifier, clock at 45 days per hour
-
-stdout | tests/integration/restart-siege.test.ts > restart: sieges > kill -9 in the very moment a siege is decided: siege, map, modifiers and every reward, or nothing
-kill -9 while a siege is decided, 4 times: 2 stored completely, 2 not at all, 0 in between
-
- ✓ tests/integration/restart-siege.test.ts (3 tests) 81439ms
-   ✓ restart: sieges (3)
-     ✓ kill -9 in the middle of an assault: meter, stage, deeds, quests, modifiers and the clock are as they were 28372ms
-     ✓ kill -9 after a siege that nobody fought, with things in the bank: nobody has won or lost anything, and the bank is as it was 13638ms
-     ✓ kill -9 in the very moment a siege is decided: siege, map, modifiers and every reward, or nothing 39290ms
- ✓ packages/server/test/slowness.test.ts (10 tests) 3134ms
-   ✓ a server that cannot keep up writes down why: how slow, who is where without a name, what a step is made of, and which function eats the time 740ms
-   ✓ the profiler holds everybody up, so it is only asked where the game is at fault and a step has time to spare 451ms
-   ✓ after something that took long in one go it names the part of the step in which it happens again, in one line, and how much of it was the collector 541ms
-   ✓ the real piece of work is small, and the collector is seen 391ms
-   ✓ says how much was taken from us and which thread has worked 302ms
- ✓ packages/server/test/crowd.test.ts (5 tests) 2592ms
-   ✓ of three hundred who run at him everything but their feet is known in the same step, and of their feet it is known how old the news is 1468ms
-   ✓ whoever is after me, or is my target, is told of in every step 327ms
-   ✓ when they have gone, or stand still, everybody is where he is 420ms
- ✓ packages/client/test/front-wagon.test.ts (2 tests) 198ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2174ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1007ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1060ms
+ ✓ tests/integration/startup.test.ts (4 tests) 71253ms
+   ✓ the server refuses to start when it could not save (4)
+     ✓ without a database configured 7441ms
+     ✓ with a database that is not there, does not exist, or does not know us, without printing the password 14856ms
+     ✓ with an outdated schema in production, unless told to migrate; in development it just migrates 41543ms
+     ✓ as a sandbox, in production or where saving is the point 7332ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 2335ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 805ms
+     ✓ come out the same when they are worked out a second time 702ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 360ms
+ ✓ packages/client/test/fronts.test.ts (7 tests) 120ms
 
  Test Files  4 passed (4)
-      Tests  20 passed (20)
-   Start at  21:02:41
-   Duration  99.00s (tests 89%, transform 7%, import 4%)
+      Tests  37 passed (37)
+   Start at  21:02:44
+   Duration  85.20s (tests 89%, transform 7%, import 4%)
 
