@@ -1,85 +1,12 @@
 
-  ############################################################
-  #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-  #  Characters, loot and progress vanish on disconnect.     #
-  ############################################################
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
+ ✓ tests/integration/sameEverywhere.test.ts (1 test) 321512ms
+   ✓ what both sides work out (1)
+     ✓ is the same with other sines: all towns, the lie of the land, what grows there, and all plans 321511ms
 
-  ############################################################
-  #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-  #  Characters, loot and progress vanish on disconnect.     #
-  ############################################################
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:22:13
+   Duration  321.63s (tests 100%)
 
-[server] listening on http://127.0.0.1:8810 (ws at /ws), dev commands on, saving nothing
-
-  Briarvale is ready. Open this in your browser:
-
-    http://127.0.0.1:5310/
-
-  The second world, The Crossing, is chosen at the top of the start screen. Nothing is saved. Press Ctrl+C here to stop.
-
-[The Crossing] up, behind the first server (port 42149), saving nothing
-[The Crossing] Wren joined as warrior
-[The Crossing] [slow] 3 times a part of a step took more than 50 ms in one go, always the same one: runFront in continent 89
-all tabs Myself, Gear, Places, Quests, World
-all/Gear/Put on a whole outfit: 15 pieces put on. | Enter
-all/Gear/60 of every material: 60 of everything. | Enter
-all/Gear/All rare materials and marks: 3 of every rare material, and everything needed to add marks. | Enter
-all/Gear/Wear my gear down to that: Your gear has 20% of its durability left. Basic gear never wears out. | Enter
-all/Gear/Healing draughts: Your gear has 20% of its durability left. Basic gear never wears out. | Enter
-all/Gear/Food: Your gear has 20% of its durability left. Basic gear never wears out. | Enter
-all/Gear/Ten gold: Your gear has 20% of its durability left. Basic gear never wears out. | Enter
-all/Gear/A brute's maul before me: Here is one. | Enter
-all/Gear/Master of my weapon: You have learned the special bonus of this weapon. | You earned a talent point (N)
-all/Gear/Back to the camp's kit: You have learned the special bonus of this weapon. | You earned a talent point (N)
-all/Places/Go there: moved to -147 -877. Portal Camp (shore.0): front, growth 1, 30 soldiers | Enter
-all/Places/Our strong point: moved to -129 -603. Our strong point | Enter
-all/Places/Gate in our line: moved to -150 -580. A gate in our line | Enter
-all/Places/Vhar post: moved to -119 -344. The outpost on the hill south of Portal Camp (o525, 279 m): the Vhar's, 3 men, a campfire. You stand on our ground. | Enter
-all/Places/Vhar camp: moved to 96 -434. The camp at the crossroads southeast of Portal Camp (o6, 239 m): the Vhar's, 6 men, a camp with a barricade. You stand on their ground. | Enter
-all/Places/Vhar patrol: moved to 303 -734. A patrol of 3. | Enter
-all/Places/Wagon or column: moved to 308 -728. The Vhar: 3 men on their way to the outpost on the ridge northeast of Portal Camp. | Enter
-all/Places/Behind their line: moved to 412 -1206. Behind the line, 40 m from a watch of Greenfield, one of 24. | Enter
-all/Places/War gate: Behind the line, 40 m from a watch of Greenfield, one of 24. | Enter
-all/Places/Go there: moved to 122 -802. The Sawmill | Enter
-all/Places/Call it out and go there: moved to -522 -1264. Great Shore Crab: 34 m from here. | Enter
-[The Crossing] [slow] once a part of a step took more than 50 ms in one go: between the zones 74
-all/Places/Inside: moved to 0 66. The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/Places/Before its door: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/Ours: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/The Vhar's: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/All before it ours: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/Its camps fall: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/Our siege camp: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/Its captain falls: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/The Vhar attack it: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/Set the alert: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/Ambush a wagon: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/×1: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/×5: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/×10: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/×30: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/×60: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/Begin the war anew: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/Ours: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/The Vhar's: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/Nobody's: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/One stage more: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/The Vhar attack it: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/Shut in their nearest place: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/On: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/Off: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/Alarm: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/The nearest runs for help: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/Open the nearest: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/It grows: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/It ends: The Granary (tally), near Greenfield: Supplies Northwood Mill, Stonehill Quarry and Longbridge: more soldiers in every camp. Clear it twice to shut it down for good. Cleared 0 times, 1 about this week | Enter
-all/World/Dawn: It is 6 o'clock, for everybody. | Enter
-all/World/Noon: It is 12 o'clock, for everybody. | Enter
-all/World/Dusk: It is 20 o'clock, for everybody. | Enter
-all/World/Midnight: It is 0 o'clock, for everybody. | Enter
-all/World/Kill my target: It is 0 o'clock, for everybody. | Enter
-errors 0 []
-[The Crossing] Wren left
-[server] SIGTERM, shutting down
-[server] SIGTERM, shutting down
