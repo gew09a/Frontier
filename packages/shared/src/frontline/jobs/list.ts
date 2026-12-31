@@ -1,5 +1,6 @@
 import { BELLOWS, BOUGH, BRIDGE, LANTERN, MEADOW, STAIR, TEETH, THRESHOLD } from '../tales/shore/nodes.ts';
 import { HAUNTS } from '../haunts/list.ts';
+import { FRONT_ON } from '../outposts/switch.ts';
 import { atMark, byRoad, inFrame, off, type Frame } from './anchor.ts';
 import type { JobDef } from './types.ts';
 
@@ -23,7 +24,7 @@ export const JOBS: readonly JobDef[] = [
   { kind: 'trail', id: 'horse', node: THRESHOLD, name: 'South of Portal Camp', blurb: 'Tracks lead away from the horse pens.', from: off(THRESHOLD, 78, 128), to: off(THRESHOLD, 106, 372), look: 'tracks', marks: 4,
     says: ['The tracks of a large bear, and drag marks beside them. They lead away from the camp.', 'Horse hair on the bark of a tree. The bear passed through here.', 'The bear stopped here to eat. The tracks go on.', 'Bones lie all around. Its den must be close.'],
     lair: { name: 'The Bear\'s Den', blurb: 'A bear from the hills has made its den here.', power: 101, foes: [['front:hill_bear', 0, -5]] } },
-  { kind: 'walk', id: 'refugees', node: THRESHOLD, name: 'The North Road', blurb: 'Refugees are waiting by the road.', road: [THRESHOLD, STAIR], from: 545, to: 128, made: 1, power: 100, strong: 1.8, waves: RAIDS,
+  { kind: 'walk', id: 'refugees', node: THRESHOLD, name: 'The North Road', blurb: 'Refugees are waiting by the road.', road: [THRESHOLD, STAIR], /* With the front their nearest post stands where they used to wait: they have got past it, and as far as before our barricade. */ from: FRONT_ON ? 440 : 545, to: 128, made: 1, power: 100, strong: 1.8, waves: RAIDS,
     who: { name: 'Marta Hale', look: 'folk_farmwife', sets: 'Stay close to us, please. The children can\'t run far.', there: 'We made it. Thank you!', asked: 'We have to keep moving.' },
     with: [{ body: 'folk_child', name: 'Refugee', aside: -1.1, behind: 1.8 }, { body: 'folk_farmer', name: 'Refugee', aside: 1.2, behind: 3.2 }, { body: 'folk_grocer', name: 'Refugee', aside: -0.9, behind: 5 }] },
   { kind: 'free', id: 'scouts', node: THRESHOLD, name: 'The Kennels', blurb: 'The Vhar keep captured scouts here.', haunt: 'kennels', look: 'cage', backMs: SOON, who: ['folk_huntress', 'folk_trapper', 'folk_warden'], called: 'Captured Scout', says: ['I can walk. Thank you.', 'Tell Tamsin we\'re coming home.', 'Watch out for the hounds.'],
@@ -34,7 +35,7 @@ export const JOBS: readonly JobDef[] = [
     waves: [['front:well_dressed', 'front:well_dressed'], ['front:hired_mourner'], ['front:well_dressed', 'front:hired_mourner'], ['front:well_dressed'], ['front:well_dressed', 'front:well_dressed']] },
   { kind: 'free', id: 'flax_hands', node: THRESHOLD, name: 'The Flax Fields', blurb: 'Villagers are forced to work here.', haunt: 'rows', look: 'stake', backMs: SOON, who: VILLAGERS, called: 'Villager', says: THANKS,
     at: [[-28, 12, 0.4], [-6, 12, 0.1], [20, 12, -0.3], [32, 0, -0.9], [-31, -4, 0.8], [12, -8, -0.3], [-14, -18, 0.4], [22, -20, -0.6]] },
-  { kind: 'walk', id: 'cattle', node: THRESHOLD, name: 'The South Road', blurb: 'A farmer is driving his cattle along this road.', road: [THRESHOLD, TEETH], from: 610, to: 135, made: 1, power: 100, strong: 1.9, waves: [['front:wild_low_wolf', 'front:wild_low_wolf'], ['front:drover', 'front:drove_dog'], ['front:drover', 'front:drove_dog', 'front:drove_dog']],
+  { kind: 'walk', id: 'cattle', node: THRESHOLD, name: 'The South Road', blurb: 'A farmer is driving his cattle along this road.', road: [THRESHOLD, TEETH], from: FRONT_ON ? 520 : 610, to: 135, made: 1, power: 100, strong: 1.9, waves: [['front:wild_low_wolf', 'front:wild_low_wolf'], ['front:drover', 'front:drove_dog'], ['front:drover', 'front:drove_dog', 'front:drove_dog']],
     who: { name: 'Edda Brook', look: 'folk_farmwife', sets: 'Good, let\'s go. Keep the Vhar away from my cattle.', there: 'All of them made it. Thank you!', asked: 'Keep walking. It isn\'t far now.' },
     with: [{ body: 'front_ox', name: 'Cow', aside: -1.4, behind: 3 }, { body: 'front_ox_dark', name: 'Cow', aside: 1.3, behind: 4.4 }, { body: 'front_ox', name: 'Cow', aside: -0.6, behind: 7.2 }] },
   { kind: 'burn', id: 'drover_tents', node: THRESHOLD, name: 'The Drovers\' Camp', blurb: 'The Vhar gather stolen herds here.', haunt: 'droves', look: 'tent', backMs: BURNT, at: [[-29, 7, 0.9], [24, 13, -0.8], [30, -14, -1.1], [-24, -16, 0.8], [12, -22, -0.4], [-16, -36, 0.3]] },
