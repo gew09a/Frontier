@@ -1,1 +1,107 @@
-N 60 seed 1: the coast is ours after 24 days. 16865 hours played. 0.3 took Northwatch (post, chance 0.47); 0.5 LOST Northwatch at 7 o'clock, 8 on, ours for 5.3 h, contested keeping, 16 of theirs, wave 3 of 3, 10 soldiers, ring 0.04; 1.0 took Northwatch (post, chance 0.34); 1.6 LOST Northwatch at 7 o'clock, 9 on, ours for 14.3 h, contested keeping, 8 of theirs, wave 2 of 3, 11 soldiers, ring 0.04; 2.2 took Northwatch (post, chance 0.60); 2.3 took Greenfield (village, chance 0.71); 2.5 LOST Greenfield at 6 o'clock, 3 on, ours for 5.5 h, contested keeping, 16 of theirs, wave 3 of 3, 8 soldiers, ring 0.66; 4.3 took Greenfield (village, chance 0.41); 5.4 LOST Greenfield at 2 o'clock, 10 on, ours for 24.6 h, contested keeping, 23 of theirs, wave 3 of 3, 18 soldiers, ring 0.51; 6.3 took Saltmouth (village, chance 0.52); 6.7 LOST Saltmouth at 10 o'clock, 9 on, ours for 7.9 h, contested keeping, 9 of theirs, wave 3 of 3, 9 soldiers, ring 0.47; 7.3 took Greenfield (village, chance 0.68); 7.5 LOST Greenfield at 5 o'clock, 5 on, ours for 3.8 h, contested keeping, 26 of theirs, wave 3 of 3, 10 soldiers, ring 0.63; 8.1 took Greenfield (village, chance 0.71); 8.1 took Saltmouth (village, chance 0.44); 8.4 LOST Greenfield at 3 o'clock, 11 on, ours for 7.2 h, contested keeping, 10 of theirs, wave 3 of 3, 10 soldiers, ring 0.63; 8.5 LOST Saltmouth at 5 o'clock, 4 on, ours for 8.5 h, contested keeping, 19 of theirs, wave 3 of 3, 9 soldiers, ring 0.46; 9.1 took Saltmouth (village, chance 0.61); 9.5 LOST Saltmouth at 6 o'clock, 3 on, ours for 9.4 h, contested keeping, 16 of theirs, wave 3 of 3, 8 soldiers, ring 0.76; 10.2 took Greenfield (village, chance 0.72); 10.2 took Saltmouth (village, chance 0.74); 10.7 LOST Saltmouth at 10 o'clock, 8 on, ours for 12.3 h, contested keeping, 13 of theirs, wave 2 of 3, 9 soldiers, ring 0.49; 11.3 took Saltmouth (village, chance 0.68); 11.3 took Longbridge (village, chance 0.25); 11.5 LOST Longbridge at 5 o'clock, 3 on, ours for 3.2 h, contested keeping, 19 of theirs, wave 3 of 3, 8 soldiers, ring 0.63; 12.6 LOST Greenfield at 8 o'clock, 6 on, ours for 58.0 h, contested keeping, 22 of theirs, wave 3 of 3, 10 soldiers, ring 0.80; 13.0 took Greenfield (village, chance 0.76); 13.1 took Longbridge (village, chance 0.63); 13.3 took Northwood Mill (works, chance 0.52); 13.4 LOST Longbridge at 3 o'clock, 6 on, ours for 5.7 h, contested keeping, 11 of theirs, wave 3 of 3, 9 soldiers, ring 0.53; 13.5 LOST Saltmouth at 5 o'clock, 2 on, ours for 53.1 h, contested keeping, 15 of theirs, wave 3 of 3, 9 soldiers, ring 0.38; 14.3 took Riverwatch (post, chance 0.63); 14.3 took Longbridge (village, chance 0.59); 14.5 LOST Longbridge at 5 o'clock, 4 on, ours for 4.1 h, contested keeping, 27 of theirs, wave 3 of 3, 8 soldiers, ring 0.48; 16.1 took Longbridge (village, chance 0.28); 16.3 took Saltmouth (village, chance 0.50); 16.5 LOST Riverwatch at 4 o'clock, 3 on, ours for 51.6 h, contested keeping, 2 of theirs, wave 3 of 3, 9 soldiers, ring 0.37; 17.2 took Riverwatch (post, chance 0.61); 17.5 LOST Saltmouth at 7 o'clock, 4 on, ours for 30.4 h, contested keeping, 16 of theirs, wave 3 of 3, 9 soldiers, ring 0.45; 18.2 took Highridge Mine (post, chance 0.55); 18.5 LOST Longbridge at 5 o'clock, 3 on, ours for 57.4 h, contested keeping, 18 of theirs, wave 3 of 3, 9 soldiers, ring 0.80; 18.5 LOST Highridge Mine at 7 o'clock, 4 on, ours for 7.9 h, contested keeping, 16 of theirs, wave 3 of 3, 9 soldiers, ring 0.67; 19.0 took Longbridge (village, chance 0.62); 19.1 took Highridge Mine (post, chance 0.55); 19.2 took Saltmouth (village, chance 0.62); 19.9 took Eastbrook (village, chance 0.42); 20.2 took Stonehill Quarry (works, chance 0.60); 21.2 took Southwood Camp (works, chance 0.53); 22.0 took Vhar War Camp (warcamp, chance 0.51); 22.3 took Eastgate (town, chance 0.55); 23.1 took Southford (village, chance 0.55)
+[db] applied 001_accounts_characters.sql
+[db] applied 002_living_world.sql
+[db] applied 003_sieges.sql
+[db] applied 004_dungeon_master.sql
+[db] applied 005_bank_and_stalemate.sql
+[db] applied 006_quarantine.sql
+[db] applied 007_starting_zone.sql
+[db] applied 008_talents.sql
+[db] applied 009_gear.sql
+[db] applied 010_regions.sql
+[db] applied 012_settlements.sql
+[db] applied 013_aldermark.sql
+[db] applied 014_war.sql
+[db] applied 015_finds.sql
+[db] applied 016_crafts.sql
+[db] applied 018_feedback.sql
+[db] applied 019_friends.sql
+[db] applied 020_trades.sql
+[db] applied 021_parties.sql
+[db] applied 022_played.sql
+[db] 127.0.0.1:5432/postgres is up to date
+[The Crossing] applied 001_accounts_characters.sql
+[The Crossing] applied 002_living_world.sql
+[The Crossing] applied 003_sieges.sql
+[The Crossing] applied 004_dungeon_master.sql
+[The Crossing] applied 005_bank_and_stalemate.sql
+[The Crossing] applied 006_quarantine.sql
+[The Crossing] applied 007_starting_zone.sql
+[The Crossing] applied 008_talents.sql
+[The Crossing] applied 009_gear.sql
+[The Crossing] applied 010_regions.sql
+[The Crossing] applied 012_settlements.sql
+[The Crossing] applied 013_aldermark.sql
+[The Crossing] applied 014_war.sql
+[The Crossing] applied 015_finds.sql
+[The Crossing] applied 016_crafts.sql
+[The Crossing] applied 018_feedback.sql
+[The Crossing] applied 019_friends.sql
+[The Crossing] applied 020_trades.sql
+[The Crossing] applied 021_parties.sql
+[The Crossing] applied 022_played.sql
+[The Crossing] applied 501_war.sql
+[The Crossing] applied 502_lands.sql
+[The Crossing] applied 503_trouble.sql
+[The Crossing] applied 504_halls.sql
+[The Crossing] applied 505_learning.sql
+[The Crossing] applied 506_power.sql
+[The Crossing] applied 507_front.sql
+[server] listening on http://127.0.0.1:8820 (ws at /ws), dev commands off, saving to the database
+[The Crossing] up, behind the first server (port 41635), saving to the database
+
+  Frontier is ready. Open this in your browser:
+
+    http://127.0.0.1:5320/
+
+  Game master dashboard (the link contains the key, so do not share it):
+
+    http://127.0.0.1:5320/admin.html#token=NFqdRucbBN2kEVsbccm2MwqSSh0CRNnJ
+
+  Characters are saved. Press Ctrl+C here to stop everything.
+
+[server] SIGTERM, saving and shutting down
+[server] SIGTERM, saving and shutting down
+[server] everything saved, bye
+[server] everything saved, bye
+[db] 127.0.0.1:5432/postgres is up to date, nothing to do
+[dev] Still starting. The first time takes longest.
+[server] listening on http://127.0.0.1:8820 (ws at /ws), dev commands off, saving to the database
+[The Crossing] up, behind the first server (port 42793), saving to the database
+
+  Frontier is ready. Open this in your browser:
+
+    http://127.0.0.1:5320/
+
+  Game master dashboard (the link contains the key, so do not share it):
+
+    http://127.0.0.1:5320/admin.html#token=Ww1daUFo11bK6YqxPP7jz0Dxn6THOnmW
+
+  Characters are saved. Press Ctrl+C here to stop everything.
+
+[The Crossing] Wren joined as warrior
+own tabs Players, Myself, Gear, Places, Quests, World, Server, Accounts
+[The Crossing] [dev] Wren: health
+[The Crossing] [dev] Wren: accounts page=0 sort=last filter=all length=0
+own/World/Before me: Enter
+own/World/Kill my target: Enter
+own/World/Take my target away: Enter
+own/World/Begin it anew: Enter
+[The Crossing] [dev] Wren: sky hour=6
+own/World/Dawn: The sky is as you want it, over everybody, until you give it back or leave. | Enter
+[The Crossing] [dev] Wren: sky hour=12
+own/World/Noon: The sky is as you want it, over everybody, until you give it back or leave. | Enter
+[The Crossing] [dev] Wren: sky hour=20
+own/World/Dusk: The sky is as you want it, over everybody, until you give it back or leave. | Enter
+[The Crossing] [dev] Wren: sky hour=0
+own/World/Midnight: The sky is as you want it, over everybody, until you give it back or leave. | Enter
+[The Crossing] [dev] Wren: sky weather=own
+own/World/Over everybody: The sky is as you want it, over everybody, until you give it back or leave. | Enter
+[The Crossing] [dev] Wren: sky
+own/World/Give the sky back: The sky does what it likes again. | Enter
+[The Crossing] [slow] once a part of a step took more than 50 ms in one go: runFront in continent 105
+errors 0 []
+[The Crossing] Wren left
+[server] SIGTERM, saving and shutting down
+[server] SIGTERM, saving and shutting down
+[server] everything saved, bye
+[server] everything saved, bye
