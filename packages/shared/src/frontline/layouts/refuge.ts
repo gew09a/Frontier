@@ -49,7 +49,7 @@ export function refuge(s: Desk, ring: Ring): void {
   if (kitchen) {
     put('refuge_kitchen', kitchen, 0, 1); worn(by(kitchen, 0, 2.5), 4.6); sides.push(by(kitchen, 0, 5));
     extra(1, 'cook', 'folk_innkeeper', by(kitchen, -1.0, 0.35), kitchen.yaw + Math.PI, 'sweep'); extra(4, 'ladle', 'folk_farmwife', by(kitchen, 1.0, 0.85), kitchen.yaw, 'talk');
-    ([['folk_farmer', 0.95, 2.45], ['pilgrim_wife', 1.35, 3.35], ['folk_child', 0.75, 3.9], ['pilgrim', 1.7, 4.6], ['elder', 1.1, 5.55]] as const).forEach(([look, x, z], i) => extra([2, 3, 9, 13, 20][i]!, `queue.${i}`, look, by(kitchen, x, z), kitchen.yaw + Math.PI + s.dice(-0.35, 0.35), i % 2 ? 'stand' : 'talk'));
+    ([['folk_farmer', 0.95, 2.45], ['folk_farmwife', 1.35, 3.35], ['folk_child', 0.75, 3.9], ['pilgrim', 1.7, 4.6], ['folk_fisher', 1.1, 5.55]] as const).forEach(([look, x, z], i) => extra([2, 3, 9, 13, 20][i]!, `queue.${i}`, look, by(kitchen, x, z), kitchen.yaw + Math.PI + s.dice(-0.35, 0.35), i % 2 ? 'stand' : 'talk'));
     extra(16, 'eats.0', 'villager', by(kitchen, -2.7, 3.0), kitchen.yaw + 0.9, 'sit');
   }
   s.part('refuge:names'); const board = place(at(-8.5, 19), to + 2.2, ROOM.names, 11); if (board) { put('refuge_names', board, 0, 1); worn(by(board, 0, 1.6), 2.6); sides.push(by(board, 0, 2.6)); extra(5, 'reads.0', 'pilgrim_wife', by(board, -0.7, 1.5), board.yaw + Math.PI, 'stand'); extra(17, 'reads.1', 'elder', by(board, 0.75, 1.75), board.yaw + Math.PI + 0.2, 'stand'); }
