@@ -1,5 +1,20 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[warning] THREE.WARNING: Multiple instances of Three.js being imported.
-fall_far {"calls":131,"triangles":759806,"programs":25,"geometries":100,"x":800,"y":145,"z":-1110,"fetchMs":118,"createMs":4577,"helped":true,"settleMs":185,"built":0,"updateMs":0.077,"slots":129,"kinds":24,"items":2936,"vertices":105708,"near":50,"far":41,"cards":64963,"portraits":40,"home":"f_east
-shelf {"calls":126,"triangles":876275,"spent":{"land":1075,"rivers":18,"falls":1,"bridges":33,"foliage":269,"things":26,"woods":54,"drift":1,"small things":4,"air":1},"drawn":{"land":59,"woods":2,"small things":1,"bridges":5,"things":7,"foliage":17,"rest":1,"air":1,"rivers":5,"puffs":1,"drift":2},"x
-wood_b {"calls":151,"triangles":1131621,"spent":{"land":1072,"rivers":30,"bridges":45,"foliage":264,"things":157,"woods":57,"drift":1,"small things":3,"air":1},"drawn":{"land":60,"woods":2,"small things":1,"bridges":6,"things":17,"foliage":22,"rest":1,"air":1,"rivers":5,"puffs":1,"drift":2},"x":-650
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9: the map, the game clock and quests are as they were, and no time has passed
+kill -9: 9 nodes, day 2.220 (was 2.131, 3 s down), quest at 3/6, turned-in quest on cooldown for 294 s
+
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9 in the very moment a quest is turned in: player, quest and town always agree
+kill -9 while turning in a quest, 6 times: 3 stored completely, 3 not at all, 0 in between
+
+ ✓ tests/integration/restart-world.test.ts (3 tests) 118855ms
+   ✓ restart: the living world (3)
+     ✓ kill -9: the map, the game clock and quests are as they were, and no time has passed 29829ms
+     ✓ kill -9 in the very moment a quest is turned in: player, quest and town always agree 72059ms
+     ✓ graceful: the map is stored to the last point of experience 16842ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  20:12:14
+   Duration  127.97s (tests 93%, transform 6%, import 1%)
+
