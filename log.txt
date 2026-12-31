@@ -1,12 +1,6 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ tests/integration/sameEverywhere.test.ts (1 test) 321214ms
-   ✓ what both sides work out (1)
-     ✓ is the same with other sines: all towns, the lie of the land, what grows there, and all plans 321213ms
-
- Test Files  1 passed (1)
-      Tests  1 passed (1)
-   Start at  20:12:25
-   Duration  321.34s (tests 100%)
-
+[error] Failed to load resource: the server responded with a status of 404 (Not Found)
+[warning] THREE.WARNING: Multiple instances of Three.js being imported.
+under_the_edge {"calls":124,"triangles":767426,"programs":23,"geometries":118,"x":-640,"y":111,"z":480,"fetchMs":111,"createMs":4304,"helped":true,"settleMs":314,"built":4,"updateMs":0.082,"slots":125,"kinds":23,"items":1689,"vertices":77706,"near":50,"far":44,"cards":11205,"portraits":24,"home":"f_
+ravine {"calls":127,"triangles":778574,"spent":{"land":1254,"rivers":41,"bridges":19,"foliage":282,"things":17,"woods":10,"small things":3,"air":1},"drawn":{"land":63,"woods":2,"small things":1,"things":6,"foliage":30,"rest":1,"air":1,"rivers":2,"puffs":1},"x":-725,"y":105,"z":-385,"fetchMs":111,"cr
+camp {"calls":124,"triangles":694353,"spent":{"land":1135,"rivers":41,"bridges":29,"foliage":261,"things":34,"woods":8,"small things":3,"air":1},"drawn":{"land":42,"woods":2,"small things":1,"things":13,"foliage":29,"rest":5,"air":1,"rivers":5,"puffs":1,"drift":1},"x":720,"y":109,"z":330,"fetchMs":1
+high_moor {"calls":110,"triangles":733930,"spent":{"land":1145,"rivers":21,"bridges":5,"foliage":271,"things":35,"woods":5,"small things":5,"air":1},"drawn":{"land":57,"woods":2,"small things":1,"bridges":1,"things":5,"foliage":15,"rest":1,"air":1,"rivers":6,"falls":1,"puffs":1},"x":-420,"y":213,"z"
