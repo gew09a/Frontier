@@ -5,7 +5,7 @@ import { readLand } from '../src/world/land.ts';
 
 installLand(readLand(new URL('../../shared/assets/frontline/', import.meta.url)));
 const home = homeOf(plan).id, ours = (...ids: NodeId[]): Phases => (id) => ({ phase: id === home || ids.includes(id) ? 'front' : 'enemy' }), none = new Set<never>(), first = (): LineState => tendLine(plan, ours(), undefined, 0, none), next = linksOf(plan, home).map((l) => l.to);
-const some = (s: LineState): Stretch => { const b = bordersOf(plan).find((q) => s.fronts[q.id] && q.stretches.some((r) => r.road))!; return b.stretches.find((r) => r.road)!; };
+const some = (s: LineState): Stretch => { const b = bordersOf(plan).find((q) => s.fronts[q.id] && /* not our own ground on the first day */ !q.id.split('|').includes(home) && q.stretches.some((r) => r.road))!; return b.stretches.find((r) => r.road)!; };
 
 /** Nothing but these. */
 const wall = (list: readonly Collider[]): CollisionWorld => ({ bounds: { minX: -1e5, maxX: 1e5, minZ: -1e5, maxZ: 1e5 }, height: () => 0, query: (x: number, z: number, r: number) => list.filter((c) => Math.hypot(c.x - x, c.z - z) < r + 12) }) as unknown as CollisionWorld;

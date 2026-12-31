@@ -19,6 +19,8 @@ function work(p: OutpostDef): Barricade | null {
     // The way over water begins where it does not lie on both sides any more: there, on this side, it is shut.
     let { x, z } = at, bridge = false; const wet = (q: number, s: number): boolean => lieAt(q, s).deep > 0.7, side = (p.x - x) * at.dx + (p.z - z) * at.dz >= 0 ? 1 : -1;
     for (let k = 1; k <= 12 && !bridge; k++) { const q = x - at.dx * side * k * 4, s = z - at.dz * side * k * 4, o = at.half + 5; if (wet(q + at.dz * o, s - at.dx * o) && wet(q - at.dz * o, s + at.dx * o)) { bridge = true; x -= at.dx * side * (k - 2) * 4; z -= at.dz * side * (k - 2) * 4; } }
+    // Counted straight on, and a road may bend before its bridge: it stands in the road all the same.
+    if (bridge) { let least = 24, to = { x, z }; for (const r of contRoads()) for (let i = 1; i < r.points.length; i++) { const a = r.points[i - 1]!, b = r.points[i]!, dx = b.x - a.x, dz = b.z - a.z; if (Math.abs(a.x - x) > 40 || Math.abs(a.z - z) > 40) continue; const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1))), q = { x: a.x + dx * t, z: a.z + dz * t }, d = hypot(q.x - x, q.z - z); if (d < least) { least = d; to = q; } } ({ x, z } = to); }
     return { what: bridge ? 'bridge' : 'road', x: cm(x), z: cm(z), yaw: atan2(at.dx, at.dz), wide: Math.round(at.half * 2 + 7) };
   }
   if (p.lie !== 'pass') return null;

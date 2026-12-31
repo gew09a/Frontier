@@ -100,7 +100,7 @@ describe('a night attack', () => {
   });
   it('can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone', () => {
     const g = game(1); g.played(90); g.f.war.budget[g.from] = 40; const n = () => g.f.war.nodes[g.one.id];
-    Object.assign(n(), { garrison: 1, growth: 1, plots: { board: 1, shrine: 1 }, goods: { stone: 30 } });
+    Object.assign(n(), { garrison: 1, growth: 1, plots: { board: 1, shrine: 1 }, goods: { stone: 40 } });
     const armoury = { ...m.f.NO_ARMOURY, metal: 3 } as never; n().armoury = armoury; const id = g.propose(night(g, 12, 5)); expect(g.yes(id).ok).toBe(true);
     // Straight into the hour before it, with nobody on.
     for (const p of [...g.zone.players.values()]) { g.zone.players.delete(p.id); g.zone.entities.delete(p.id); }
