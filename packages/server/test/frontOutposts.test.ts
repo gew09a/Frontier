@@ -119,9 +119,9 @@ describe('the front', () => {
     f.pass(4); expect(at(f, id).men).toBeLessThan(5); expect(at(f, id).built).toBeLessThan(2); expect(f.o.bands.some((b) => b.side === 'theirs' && b.via.at(-1) === id)).toBe(false); f.pass(16); expect(at(f, id).by).not.toBe('theirs');
   });
   it('never comes back to the portal', () => { const f = field({ alarm: 3 }); f.pass(200); net().sites.forEach((s, i) => { if (s.post && isHomely(plan, net(), i)) expect(at(f, s.post.id).by).toBe('ours'); }); });
-  it('goes on at night with nobody on, but takes no more than about what a day has brought', () => {
+  it('goes on at night with nobody on, but never throws us back much further than to where we stood a day before', () => {
     const f = field({ alarm: 2 }), n = net(), mine = (): number => Object.values(f.o.posts).filter((q) => q.by === 'ours').length; for (let k = 0; k < 14; k++) outpostDeed(plan, f.o, f.p, { t: 'give', id: rim(f)[0]!, by: 'ours', men: 2 }, f.a);
-    f.o.tide = { won: 5, lost: 0 }; const was = mine(); f.pass(9 * 60, {}, 0); expect(mine()).toBeLessThan(was); expect(was - mine()).toBeLessThanOrEqual(5 + 3); expect(n.sites.length).toBeGreaterThan(0);
+    const was = mine(); f.o.tide = { day: [was - 5], at: f.a.now }; f.pass(9 * 60, {}, 0); expect(mine()).toBeLessThan(was); expect(was - mine()).toBeLessThanOrEqual(5 + 3); expect(n.sites.length).toBeGreaterThan(0);
   });
 });
 

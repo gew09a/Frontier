@@ -383,8 +383,26 @@ The first zone of a continent that is drawn as a whole (docs/CONTINENT.md; `scri
 - **Men and timber are finite** and on the road. Men come from the places (`budget`, `garrison`), timber from their stock and from camps that are being taken apart. Whoever stops a wagon stops what would have been built.
 - **Held:** no guards, nothing grows. Two men set out from the nearest outpost or place that can lend them; with them there, and the outpost touching our ground, it is ours. If nobody stays it goes back after half a minute. The others send men to take it back, by who is there. Theirs have to do the same with what they storm.
 - **Cut off:** nobody comes, nothing is built, one man after the other runs off.
-- **With nobody on** nobody marches and nothing falls; what is being built goes on.
-- **To see it:** `scripts/frontline/front-evening.ts` plays an evening by numbers, `front_maps.py` draws it. Tests: `server/test/frontOutposts.test.ts`.
+- **With nobody on** it goes on, but they come only a third as often, and never take more than about what the last day has brought (`PACE.night`).
+- **Behind the switch `FRONT=1`** (`switch.ts`) for the server; the page hears of it from `/api/config`. Off, everything is as it was: line and checkpoints. On, the outposts take their place (`war.ts` ties them to the war, `yard.ts` and `fort.ts` say what stands there, `wire.ts` and `page.ts` what the page knows; server `outposts/`, page `game/outpostGround.ts`, `ui/frontline/post.ts`). **Begun, not finished:** not saved (a restart begins the front anew), quests still speak of checkpoints, no `/front` commands, nobody has looked at it in a browser.
+
+### How long it takes
+
+One block, `PACE` in `outposts/tuning.ts`; what it does is in `pace.ts`. The owner's measure (30 December): the first zone days or weeks on launch, the continent more than a year.
+
+| What makes it slow | Number |
+|---|---|
+| The answer: by the share of the zone's outposts we have, more men at each post, more and larger attacks, better armed, more men from inland | `answer`, `crowd` |
+| Our men go one road past the last place we hold and no further: an outpost beyond that is never joined | `pace.ts`, `reachOf` |
+| A town starves only while `ring` of the outposts in its ground are ours; with full stores `full` times as many men stand in it | `siege` |
+| Our men go home after a while, sooner the further they are from a place of ours | `tires` |
+| What a night may cost | `night` |
+| A zone further in: 1.5 to 3 | `zones` |
+
+Two runs for each, by numbers alone (30 December, today's coast; 60 means 60 online at the peak of a weekday evening): **60 players** the whole coast after 29 days in one, not after 45 in the other (8 of 13 places on day 40); **20** after 94 days in one, not after 100 in the other, three quarters of the outposts from the third week on; **5** a third of the outposts and one place, and no more. Two groups in the first two hours and twenty minutes: from 6 outposts to about 15. The numbers were chosen after four rounds of such runs.
+
+**To try other numbers** without writing them down: `WORLD=frontline FRONT=1 N=60 DAYS=45 SEED=1 TURN='{"siege":{"ring":0.7}}' npx tsx scripts/frontline/front-pace.ts`. What people do is taken for granted there and stands in its `GUESS`. **Still to be tied in:** the sieges do not read `townStrength` yet, so in the game itself a starved town is no weaker than a full one, and the troops of the outposts do not yet follow `answer.tier`.
+- **To see it:** `scripts/frontline/front-evening.ts` plays an evening by numbers, `front_maps.py` draws it. Tests: `server/test/frontOutposts.test.ts`, in the world `frontOutpostsWorld.test.ts`, on the page `client/test/front-outposts.test.ts`.
 
 ## The line, and whose ground it is
 

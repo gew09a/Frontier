@@ -7,7 +7,7 @@ import { CLASH, HEAT, MEN, PACE, POST, STRIP, STUFF, TAKE, type Stage } from './
 import type { Net, Side, SiteId } from './types.ts';
 
 /** Who is sent where, and who is on the road. Nobody comes out of nothing: whoever stands at an outpost has come on foot from a place, or from an outpost that could spare him; and what he builds with has come on a wagon. */
-export interface Round { readonly plan: FrontPlan; readonly net: Net; readonly o: OutpostsWar; readonly p: Places; readonly l: Lay; readonly now: number; readonly dt: number; readonly alarm: number; /** How each zone answers (pace.ts). */ readonly ans: Readonly<Record<LandId, Answer>> }
+export interface Round { readonly plan: FrontPlan; readonly net: Net; readonly o: OutpostsWar; readonly p: Places; readonly l: Lay; readonly now: number; readonly dt: number; readonly alarm: number; /** How each zone answers (pace.ts). */ readonly ans: Readonly<Record<LandId, Answer>>; /** It has gone back as far as it may in a day (pace.ts, `atFloor`). */ readonly low?: boolean }
 export const linkBetween = (net: Net, a: SiteId, b: SiteId): number => { const k = linkNo(net, `${a}|${b}`); return k >= 0 ? k : linkNo(net, `${b}|${a}`); };
 export const legOf = (plan: FrontPlan, b: Pick<Band, 'from' | 'via'>): number => { const k = b.via[0] ? linkBetween(netOf(plan), b.from, b.via[0]) : -1; return k < 0 ? 0 : metresOf(plan, k); };
 /** A wagon is slower than men with nothing but their packs. */

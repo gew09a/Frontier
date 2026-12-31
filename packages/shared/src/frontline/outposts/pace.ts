@@ -49,9 +49,9 @@ export function starve(plan: FrontPlan, net: Net, l: Pick<Lay, 'side' | 'fed'>, 
 export const strengthOf = (o: OutpostsWar, id: NodeId): number => 1 + (PACE.siege.full - 1) * (o.food?.[id] ?? 1);
 
 // ── What a night may cost ───────────────────────────────────────────────────────
-/** How many we have won and lost lately; both are forgotten by and by. */
-export interface Tide { won: number; lost: number }
-export function ebb(o: OutpostsWar, dt: number): void { const t = o.tide ??= { won: 0, lost: 0 }; t.won *= 0.5 ** (dt / PACE.night.day); t.lost *= 0.5 ** (dt / PACE.night.night); }
-export function turned(o: OutpostsWar, was: Side | null, by: Side | null): void { const t = o.tide ??= { won: 0, lost: 0 }; if (by === 'ours' && was !== 'ours') t.won++; else if (was === 'ours' && by !== 'ours') t.lost++; }
-/** Whether they may go on taking what nobody of us defends: no more than about what a day has brought. */
-export const mayLose = (o: OutpostsWar): boolean => { const t = o.tide ?? { won: 0, lost: 0 }; return t.lost < Math.max(PACE.night.least, t.won * PACE.night.share); };
+/** How many outposts were ours at every full hour of the last day, the oldest first. */
+export interface Tide { day: number[]; at: number }
+const HOUR = 3_600_000;
+export function ebb(o: OutpostsWar, now: number, own: number): void { const t = o.tide ??= { day: [own], at: now }; while (now - t.at >= HOUR) { t.at += HOUR; t.day.push(own); if (t.day.length > 25) t.day.shift(); } }
+/** It has gone back as far as it may: to where we stood a day ago, and `least` further. Then nobody of theirs sets out any more for what none of us defends, and nobody of ours runs off. `about`: those that are being attacked just now, and may be lost as well. */
+export const atFloor = (o: OutpostsWar, own: number, about: number): boolean => own - about <= (o.tide?.day[0] ?? own) - PACE.night.least;
