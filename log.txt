@@ -1,20 +1,27 @@
-mage seed 2: all nine after 38.3 min, 0 deaths, power 105, lowest 23%
-   0.1 enemy
-   0.2 Report for Duty: yes
-   0.7 Report for Duty: done, power 100
-   0.8 Food for the Camp: yes
-   5.5 Food for the Camp: done, power 100
-   5.8 Clear the Sawmill: yes
-   13.0 Clear the Sawmill: done, power 100
-   13.2 A Proper Weapon: yes
-   16.4 A Proper Weapon: done, power 102.6
-   16.6 Guard the Shore Lamp: yes
-   20.1 Guard the Shore Lamp: done, power 102.6
-   20.3 Scout the Coast: yes
-   22.3 Scout the Coast: done, power 102.6
-   22.6 Set Up Camp: yes
-   23.9 Set Up Camp: done, power 102.6
-   24.1 Armor Up: yes
-   32.2 Armor Up: done, power 105
-   32.4 Vhar Lookouts: yes
-   38.2 Vhar Lookouts: done, power 105
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 1 test using 1 worker
+
+(node:3442) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m18-dev.spec.ts:51:1 › the one who runs the game sees everybody, goes to them and helps; nobody else hears of it @smoke (8.3m)
+
+  Slow test file: tests/e2e/m18-dev.spec.ts (8.3m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 passed (9.1m)
