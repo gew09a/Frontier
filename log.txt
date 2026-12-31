@@ -1,48 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/client/test/atlas.test.ts (17 tests | 1 failed) 848ms
-   ✓ looking at the map (4)
-     ✓ leaves what lies under the pointer where it is 2ms
-     ✓ stays within the sheet and within reason 1ms
-     ✓ fills the window with the continent, whatever its shape 0ms
-     ✓ shows more the closer one comes, and one map or the other 1ms
-   ✓ names on the map (3)
-     ✓ never lie on one another 2ms
-     ✓ give way by rank, but for those that have to be there 0ms
-     ✓ keep off a road beside them, and are left out where it runs all through them 1ms
-   ❯ the painted sheets (5)
-     × show the land as it is 7ms
-     ✓ are small enough to be fetched when somebody opens the map 1ms
-     ✓ know thirty zones, each with a line of plain words 2ms
-     ✓ say of every road out where it leads 1ms
-     ✓ have the zone where the continent has it: every place of ours lies in it 1ms
-   ✓ whose ground it is (4)
-     ✓ gives every point of the zone to a place, and the owned ones to their own 248ms
-     ✓ knows on which side of the front ours are 178ms
-     ✓ has the ground before their line on the right side on the first day, when all but the portal is theirs 2ms
-     ✓ keeps the ends of a line where they are when it is smoothed 0ms
-   ✓ the ground under the round map (1)
-     ✓ has water blue, woods darker than fields, and roads on it 397ms
+ ✓ packages/server/test/frontTrees.test.ts (3 tests) 383ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  12:58:23
+   Duration  4.66s (transform 75%, import 16%, tests 8%)
 
- FAIL  packages/client/test/atlas.test.ts > the painted sheets > show the land as it is
-AssertionError: expected '39516b30' to be '80aa5c21' // Object.is equality
-
-Expected: "80aa5c21"
-Received: "39516b30"
-
- ❯ packages/client/test/atlas.test.ts:59:106
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 16 passed (17)
-   Start at  12:58:18
-   Duration  7.49s (transform 72%, import 17%, tests 12%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/client/test/atlas.test.ts,title=packages/client/test/atlas.test.ts > the painted sheets > show the land as it is,line=59,column=106::AssertionError: expected '39516b30' to be '80aa5c21' // Object.is equality%0A%0AExpected: "80aa5c21"%0AReceived: "39516b30"%0A%0A ❯ packages/client/test/atlas.test.ts:59:106%0A%0A
