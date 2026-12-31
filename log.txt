@@ -1,34 +1,17 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-[WebServer] [PLUGIN_TIMINGS] JavaScript callbacks ran for 4.0s of the 5.8s build (69%).
-[WebServer] 
-[WebServer]   total  %build  calls  avg  max  callback
-[WebServer]       -       -     20    -    -  plugin vite:asset · load
-[WebServer]       -       -      5    -    -  plugin vite:worker-import-meta-url · transform
-[WebServer]       -       -      6    -    -  plugin vite:asset-import-meta-url · transform
-[WebServer]   … and 2 more callbacks without a time
-[WebServer] 
-[WebServer] A "-" means calls of that hook overlapped, so their times include other work.
-[WebServer] To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
-[WebServer] 
-[WebServer] Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
-[WebServer] 
-Error: No tests found.
-Make sure that arguments are regular expressions matching test files.
-You may need to escape symbols like "$" or "*" and quote the arguments.
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 112744ms
+   ✓ settlements on the real land (6)
+     ✓ there are some forty places the land suggests, and every one has room for a town 13029ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 64573ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 8003ms
+     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 23104ms
+     ✓ is worked out in pieces that no tick feels 1462ms
+     ✓ is the same every time, on both sides 1816ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  13:03:09
+   Duration  121.09s (tests 93%, transform 6%, import 1%)
 
