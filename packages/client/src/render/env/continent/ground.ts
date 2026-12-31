@@ -11,7 +11,7 @@ import { CELL } from './grid.ts';
 import { lightUniforms } from './light.ts';
 import { BASALT_GLSL } from './melt.ts';
 import { NEAR_M, UNDER_N } from './planting.ts';
-import { LAND_HALF } from '@frontier/shared';
+import { LAND_HALF, NEAR_ON, NEAR_SHOWN } from '@frontier/shared';
 import { WEAR_GLSL, wearUniforms } from './wearNear.ts';
 
 /**
@@ -449,6 +449,8 @@ const FRAG = /* glsl */`
   // The shore: dark and shining where water has just been.
   float damp_ = smoothstep( 0.15, 0.8, vMore.z + ( n - 0.5 ) * 0.25 );
   col *= 1.0 - 0.46 * damp_; gloss = mix( gloss, 1.0, damp_ * 0.8 );
+  ${NEAR_ON || NEAR_SHOWN ? `// Where the tide has left a whole shore of it, it lies as flat as water and shows the sky to whoever looks along it.
+  if ( damp_ > 0.05 ) mirror = 0.85 * damp_ * smoothstep( 0.992, 0.9992, vUp.y ) * smoothstep( 0.42, 0.04, ( cameraPosition.y - vWorld.y ) / max( dist, 1.0 ) + ( n - 0.5 ) * 0.10 );` : ''}
   ${PAINTED ? `// Rain stands in the hollows of ways and yards, and here and there in the grass, and only where it is flat.
   #ifndef THRIFTY
   if ( uRained.x > 0.01 ) sPuddle = puddleAt( wp, max( worn, crusty * 0.5 ), vUp.y, dist ) * ( 1.0 - snowy_ );
@@ -463,7 +465,7 @@ const FRAG = /* glsl */`
   // Over hot plains the air mirrors the sky wherever one looks along the ground: water that is never there when one comes.
   if ( uShimmer > 0.05 && vUp.y > 0.985 ) {
     float fall = ( cameraPosition.y - vWorld.y ) / max( dist, 1.0 ), wave = texture( uSurfTint, vec3( wp / vec2( 260.0, 190.0 ) + vec2( uTime * 0.012, uTime * 0.02 ), float( SURF_EARTH ) ) ).a;
-    mirror = uShimmer * smoothstep( 90.0, 260.0, dist ) * ( 1.0 - smoothstep( 900.0, 1700.0, dist ) ) * smoothstep( 0.030, 0.008, fall + ( wave - 0.5 ) * 0.022 ) * smoothstep( 0.985, 0.997, vUp.y );
+    ${NEAR_ON || NEAR_SHOWN ? 'mirror = max( mirror, ' : 'mirror = '}uShimmer * smoothstep( 90.0, 260.0, dist ) * ( 1.0 - smoothstep( 900.0, 1700.0, dist ) ) * smoothstep( 0.030, 0.008, fall + ( wave - 0.5 ) * 0.022 ) * smoothstep( 0.985, 0.997, vUp.y )${NEAR_ON || NEAR_SHOWN ? ' )' : ''};
   }
   // Pictures blur into their average far away; the bumps would only shimmer.
   diffuseColor.rgb = col * mix( vec3( 1.0 ), s.tint * s.open, 0.30 + 0.70 * near_ );

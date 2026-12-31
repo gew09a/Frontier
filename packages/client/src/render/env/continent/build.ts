@@ -3,7 +3,7 @@ import type { Steps } from '../../../steps.ts';
 import { noise2, smoothstep } from '../noise.ts';
 import { CELL, FLAT, ORIGIN, QUADS, RIM, SIDE, VERTS, cellOf, columnOf, levelOf, rimVertices, rowOf, sizeOf } from './grid.ts';
 import { falling } from './flows.ts';
-import { BEDS, CROWN, DEEP, FIELDS, GLOW, OF, PALE, ROCK, SNOW, TORN, WOOD, driftFar, driftNear, mixGround, mixGroundOf, till } from './grounds.ts';
+import { BEDS, CROWN, DEEP, FIELDS, GLOW, OF, PALE, ROCK, SNOW, TORN, WET, WOOD, driftFar, driftNear, mixGround, mixGroundOf, till } from './grounds.ts';
 
 /**
  * Works out one chunk of land from what the land says: shape, light, paint and water, as plain
@@ -340,7 +340,7 @@ function paint(out: ChunkArrays, v: number, f: Float32Array, x: number, z: numbe
   // Snow stays where it is high and not too steep, longer on the side that looks north, and in hollows nobody can see.
   // The further north, the lower it stays: at the edge of the ice it lies down to the shore.
   const line = f[SNOW]! - 175 * smoothstep(-2500, -4100, z) * (1 - f[GLOW]!) + (d0 - 0.5) * 70 + (d1 - 0.5) * 60 - nz * -46, snow = smoothstep(-26, 34, y - line) * smoothstep(0.62, 0.78, up);
-  const wetAt = out.wet && out.flow[o + 3]! >= 0 ? smoothstep(1.1, 0.05, y - out.level[v * 2]!) : 0;
+  const shore = out.wet && out.flow[o + 3]! >= 0 ? smoothstep(1.1, 0.05, y - out.level[v * 2]!) : 0, wetAt = f[WET]! > 0 ? Math.max(shore, f[WET]! * smoothstep(1.25, 0.35, y + 0.9 * (d0 - 0.5))) : shore;
   for (let k = 0; k < 3; k++) {
     const soil = (f[DEEP + k]! + (f[PALE + k]! - f[DEEP + k]!) * t) * sun;
     out.tone[o + k] = root(soil + (WHITE[k]! - soil) * snow); out.rock[o + k] = root(f[ROCK + k]! * (0.86 + 0.28 * d1)); out.crown[o + k] = root(f[CROWN + k]! * (0.72 + 0.56 * d0));

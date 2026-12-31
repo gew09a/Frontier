@@ -330,7 +330,7 @@ def make(Z):
     slope = lambda a: np.hypot(*np.gradient(blur(a, 5, CELL), CELL))
     h = h + (was - h) * np.clip(2.2 * blur(tall * smooth(0.95, 0.7, slope(h)) * smooth(0.95, 1.2, slope(was)), 9, CELL), 0, 1)
     h = M.crumbs(h, hold); h = h + (was - h) * faces
-    h = zoneform.stacks(zoneform.Sheet(xs, zs), h.astype(np.float32), Z.STACKS)
+    h = zoneform.stacks(zoneform.Sheet(xs, zs), h.astype(np.float32), Z.STACKS); h = zoneform.stacks(zoneform.Sheet(xs, zs), h, getattr(Z, 'FINS', []), True)
     say('walls and slopes')
     # The strip both lands share: the coast's own ground up to so far inside this zone.
     c = coast(Z.T['at'].tolist())
