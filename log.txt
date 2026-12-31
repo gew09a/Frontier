@@ -1,40 +1,51 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontMaster.test.ts (14 tests | 1 failed) 16967ms
-   ✓ the desk (4)
-     ✓ a proposal changes nothing, whatever it is; neither does a no 5112ms
-     ✓ a yes is for the order the person has seen, and only if it can still be done 208ms
-     ✓ shows sums and places, and nobody's name 479ms
-     ✓ where there is a desk nobody says yes in the chat 152ms
-   ✓ what an order may do (4)
-     ✓ men come from where they are and are missing there; nobody sends more than he has 1002ms
-     ✓ never at the portal, never more than people can bear, nothing harder while they die like flies 155ms
-     ✓ one of the war's orders at a time for a few people, and what he wants weighs only as long as he wants it 232ms
-     ✓ a tear by order is a tear like any other, and its end is written down 148ms
-   ❯ a night attack (3)
-     ✓ is announced at least four hours before, one in a night, and only where people have played 193ms
-     × can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone 241ms
-     ✓ without an order nobody loses anything while he sleeps 284ms
-   ✓ the plain master (3)
-     ✓ always proposes something that can be done, by how people are doing 144ms
-     ✓ pays a bounty once to everybody, also after a restart, and tells the desk nothing of whom 141ms
-     ✓ writes down what comes back from the database, and leaves out what he cannot read 139ms
+ ❯ packages/server/test/frontWar.test.ts (5 tests | 2 failed) 14911ms
+   ❯ node 1, with flesh on it (5)
+     × falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 4797ms
+     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 1072ms
+     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 612ms
+     × is fought over again as soon as the first of a warband stands before the banner 522ms
+     ✓ goes on in the next land: by a word of whoever tries it out one stands before it, and what is far away is nobody's work 19ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/frontMaster.test.ts > a night attack > can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone
-AssertionError: expected 17.469086204489283 to be greater than 20
- ❯ packages/server/test/frontMaster.test.ts:112:50
+ FAIL  packages/server/test/frontWar.test.ts > node 1, with flesh on it > falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll
+AssertionError: expected 'hidden' to be 'out' // Object.is equality
 
+Expected: "out"
+Received: "hidden"
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ ❯ packages/server/test/frontWar.test.ts:52:25
+     50|       for (const e of within()) if (!chief.includes(e)) g.slay(e); if …
+     51|     }
+     52|     expect(n().captain).toBe('out');
+       |                         ^
+     53|     g.to(d.captain.x + 12, d.captain.z); const captain = () => g.alive…
+     54|     expect(g.until(() => captain() !== undefined, 20_000)).toBe(true);…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/server/test/frontWar.test.ts > node 1, with flesh on it > is fought over again as soon as the first of a warband stands before the banner
+AssertionError: expected 160.7763847354119 to be greater than 177
+ ❯ packages/server/test/frontWar.test.ts:109:119
+    107|     expect(g.until(() => f.war.nodes['shore.1'].contest?.why === 'keep…
+    108|     // Whoever falls for it wakes up down our road and runs back.
+    109|     const up = m.hands.wakeAt(g.zone, d.banner.x, d.banner.z)!, far = …
+       |                                                                                                                       ^
+    110|     expect(f.war.convoys.filter((o) => o.hostile)).toEqual([]); g.step…
+    111|     const men = [...f.foes.values()].filter((r) => r.t === 'banner').l…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
 
 
  Test Files  1 failed (1)
-      Tests  1 failed | 13 passed (14)
-   Start at  13:38:59
-   Duration  17.26s (tests 99%, transform 1%)
+      Tests  2 failed | 3 passed (5)
+   Start at  13:39:00
+   Duration  15.13s (tests 99%, transform 1%)
 
 
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontMaster.test.ts,title=packages/server/test/frontMaster.test.ts > a night attack > can take a place while nobody is on; goods and gear in store are safe%2C walls are damaged and not gone,line=112,column=50::AssertionError: expected 17.469086204489283 to be greater than 20%0A ❯ packages/server/test/frontMaster.test.ts:112:50%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontWar.test.ts,title=packages/server/test/frontWar.test.ts > node 1%2C with flesh on it > falls camp by camp%2C its captain comes out%2C a banner is planted%2C waves come up the roads%2C and wagons roll,line=52,column=25::AssertionError: expected 'hidden' to be 'out' // Object.is equality%0A%0AExpected: "out"%0AReceived: "hidden"%0A%0A ❯ packages/server/test/frontWar.test.ts:52:25%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontWar.test.ts,title=packages/server/test/frontWar.test.ts > node 1%2C with flesh on it > is fought over again as soon as the first of a warband stands before the banner,line=109,column=119::AssertionError: expected 160.7763847354119 to be greater than 177%0A ❯ packages/server/test/frontWar.test.ts:109:119%0A%0A
