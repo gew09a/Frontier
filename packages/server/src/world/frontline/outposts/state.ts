@@ -16,6 +16,7 @@ export interface Camp {
   /** Those who have just come here on foot, where they are: the next ones to sit down here come from there and not out of the ground. `after`: they have higher numbers than this one. */ come: (Spot & { after: number; until: number })[];
   /** Who has come to take it, by entity id. */ foes: Set<number>;
   /** Something is being put up or pulled down: how much of it stood there when somebody last looked, and until when hammers go. */ was: number; busyUntil: number;
+  /** Since when one of us stands there and nobody of theirs is to be seen, though some are counted there. */ bare?: number;
 }
 /** Some of them on the road whom somebody can see. */
 export interface Column {

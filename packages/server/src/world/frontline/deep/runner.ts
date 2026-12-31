@@ -9,7 +9,7 @@ import { emitAt, removeEntity, type Zone } from '../../../sim/zone.ts';
 import { searchWay } from '../../realm/path.ts';
 import { manOf } from '../line/traffic.ts';
 import { nearestTo, warIn, type FrontWar } from '../war/state.ts';
-import { atPlace, behind, postsNear, wayTo } from './front.ts';
+import { atPlace, behind, inRing, leftPost, postsNear, wayTo } from './front.ts';
 import { raise } from './alarm.ts';
 import { deepIn, type Deep, type Run } from './state.ts';
 
@@ -32,7 +32,7 @@ export const hear = (zone: Zone, at: Pt, m: number, text: string, more: Readonly
 export function notices(zone: Zone, e: EnemyEntity, foe: PlayerEntity): boolean {
   const f = deepOn() ? warIn(zone) : undefined; if (!f || !e.def.id.startsWith('front:') || !behind(f, foe.move.x, foe.move.z) || !behind(f, e.move.x, e.move.z) || atPlace(f, e.move.x, e.move.z)) return false;
   // Whoever is on the march with orders, or out for us already, has something else to do; so has whoever belongs to a wagon or a banner.
-  if (e.slot === null || /^(hunt|run|raid):/.test(partyOf(e)) || f.foes.has(e.id)) return false;
+  if (e.slot === null || /^(hunt|run|raid):/.test(partyOf(e)) || f.foes.has(e.id) || inRing(f, e)) return false;
   const d = deepIn(zone), camp = campOf(e); if ((d.minds.get(camp) ?? 0) > zone.now) return false; d.minds.set(camp, zone.now + MIND_MS);
   if (d.runs.length >= DEEP.run.atOnce || told(d, zone.now, foe.move)) return false;
   const squad = zone.grid.query(e.move.x, e.move.z, SQUAD_M, near).filter((o): o is EnemyEntity => o.kind === 'enemy' && o.state !== 'dead' && (o === e || (campOf(o) === camp && o.threat.entries.size > 0)));
@@ -80,7 +80,7 @@ function stop(zone: Zone, d: Deep, r: Run, e: EnemyEntity): void { RUNNING.delet
 /** The switch is off: whoever runs stops where he is, and fights like the others. */
 export function endRuns(zone: Zone, d: Deep): void { for (const r of [...d.runs]) { const e = r.id === null ? undefined : zone.enemies.get(r.id); if (e) { stop(zone, d, r, e); if (e.state === 'combat') requestState(e, 'chase'); } } d.runs = []; }
 /** Among his own: nobody has to look for him any more, and he goes when nobody looks. */
-function stay(f: FrontWar, e: EnemyEntity): void { clearThreat(e.threat); e.credit.clear(); e.target = null; e.state = 'idle'; e.march = null; e.roam = 3; requestState(e, 'idle'); if (!partyOf(e)) f.stragglers.add(e.id); }
+function stay(f: FrontWar, e: EnemyEntity): void { leftPost(f, e); clearThreat(e.threat); e.credit.clear(); e.target = null; e.state = 'idle'; e.march = null; e.roam = 3; requestState(e, 'idle'); if (!partyOf(e)) f.stragglers.add(e.id); }
 /** Something stands in his way that the map does not know: a closer look for a way round it, a little every tick, and each time to a spot further on. */
 const LOOKS_MS = 5, AHEAD_M = [14, 30, 55, 90] as const;
 function again(zone: Zone, d: Deep, r: Run, e: EnemyEntity): void {
@@ -99,7 +99,7 @@ export function walkRuns(f: FrontWar, d: Deep): void {
   const { zone } = f, spot = { x: 0, z: 0, yaw: 0, next: 1 };
   for (const r of d.runs) {
     const dt = zone.now - r.movedAt; r.movedAt = zone.now;
-    if (r.id !== null) { const e = zone.enemies.get(r.id); if (!e || e.state === 'dead') continue; r.at = alongWay(r.way, e.move.x, e.move.z); r.who.hp = e.hp / e.stats.maxHp; if (nearestTo(zone, e.move.x, e.move.z) > VANISH_M) { RUNNING.delete(e); removeEntity(zone, e.id); r.id = null; r.order = null; } continue; }
+    if (r.id !== null) { const e = zone.enemies.get(r.id); if (!e || e.state === 'dead') continue; r.at = alongWay(r.way, e.move.x, e.move.z); r.who.hp = e.hp / e.stats.maxHp; if (nearestTo(zone, e.move.x, e.move.z) > VANISH_M) { RUNNING.delete(e); leftPost(f, e); removeEntity(zone, e.id); r.id = null; r.order = null; } continue; }
     r.at += (DEEP.run.mps * dt) / 1000; onWay(r.way, r.at, spot);
     if (r.at >= wayLengthOf(r.way) - 1) { drop(d, r); raise(f, d, r); continue; }
     if (nearestTo(zone, spot.x, spot.z) > APPEAR_M || (zone.land?.warm(spot.x, spot.z, 14, 1) ?? 0) > 0) continue;
