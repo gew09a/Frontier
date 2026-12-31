@@ -1,43 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontSpots.test.ts (6 tests | 1 failed) 9041ms
-   ❯ what has a spot of its own on this land (6)
-     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 424ms
-     × dens, ruins, war gates, caches and caves: one gets there, dry and level, off the roads and lines, each nearest to the place it belongs to 290ms
-     ✓ and are spread over the land: something of the wild within 1300 m of every place, nowhere a heap, and somebody can do the ones near the portal alone 2ms
-     ✓ halls: level, dry ground before the door, and one gets there 2ms
-     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 618ms
-     ✓ by every road stands the one thing one remembers it by 4ms
+ ✓ packages/server/test/frontRunner.test.ts (5 tests) 12186ms
+   ✓ somebody runs for help (2)
+     ✓ whoever goes after him at once has him, and no alarm is raised 5074ms
+     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 1063ms
+   ✓ the answer (2)
+     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 5458ms
+     ✓ off with the switch, and everybody is where he was 404ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  13:59:21
+   Duration  18.20s (tests 67%, transform 27%, import 6%)
 
- FAIL  packages/server/test/frontSpots.test.ts > what has a spot of its own on this land > dens, ruins, war gates, caches and caves: one gets there, dry and level, off the roads and lines, each nearest to the place it belongs to
-AssertionError: expected [ Array(1) ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "w_den_drums: wet or steep at 2100 2462",
-+ ]
-
- ❯ packages/server/test/frontSpots.test.ts:44:17
-     42|     }
-     43|     for (const d of theDelves()) if (d.plan.bank < 2.6 || d.plan.cover…
-     44|     expect(bad).toEqual([]);
-       |                 ^
-     45|   });
-     46|   it('and are spread over the land: something of the wild within 1300 …
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 5 passed (6)
-   Start at  13:59:11
-   Duration  15.23s (tests 60%, transform 33%, import 7%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontSpots.test.ts,title=packages/server/test/frontSpots.test.ts > what has a spot of its own on this land > dens%2C ruins%2C war gates%2C caches and caves%3A one gets there%2C dry and level%2C off the roads and lines%2C each nearest to the place it belongs to,line=44,column=17::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "w_den_drums: wet or steep at 2100 2462",%0A+ ]%0A%0A ❯ packages/server/test/frontSpots.test.ts:44:17%0A%0A
