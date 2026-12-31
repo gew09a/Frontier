@@ -1,13 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontCache.test.ts (2 tests) 8764ms
-   ✓ an ancient cache (2)
-     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 2912ms
-     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 1009ms
+ ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 2211ms
+   ✓ the first land (5)
+     ✓ keeps what stands for good off the roads, and there is something by every road 690ms
+     ✓ lets nobody out over the mountains, on whichever side 1318ms
 
  Test Files  1 passed (1)
-      Tests  2 passed (2)
-   Start at  14:46:35
-   Duration  8.90s (tests 99%, transform 1%)
+      Tests  5 passed (5)
+   Start at  14:46:30
+   Duration  15.27s (import 55%, transform 31%, tests 15%)
 
