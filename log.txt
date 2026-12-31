@@ -1,13 +1,35 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontCache.test.ts (2 tests) 9250ms
-   ✓ an ancient cache (2)
-     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 3056ms
-     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 959ms
+ ❯ packages/server/test/frontWar.test.ts (5 tests | 1 failed) 15411ms
+   ❯ node 1, with flesh on it (5)
+     × falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 4883ms
+     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 1044ms
+     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 577ms
+     ✓ is fought over again as soon as the first of a warband stands before the banner 671ms
+     ✓ goes on in the next land: by a word of whoever tries it out one stands before it, and what is far away is nobody's work 12ms
 
- Test Files  1 passed (1)
-      Tests  2 passed (2)
-   Start at  14:29:55
-   Duration  9.38s (tests 99%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/frontWar.test.ts > node 1, with flesh on it > falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll
+AssertionError: expected 2 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 2
+
+ ❯ packages/server/test/frontWar.test.ts:50:176
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  14:30:03
+   Duration  15.62s (tests 99%, transform 1%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontWar.test.ts,title=packages/server/test/frontWar.test.ts > node 1%2C with flesh on it > falls camp by camp%2C its captain comes out%2C a banner is planted%2C waves come up the roads%2C and wagons roll,line=50,column=176::AssertionError: expected 2 to be +0 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 0%0A+ 2%0A%0A ❯ packages/server/test/frontWar.test.ts:50:176%0A%0A
