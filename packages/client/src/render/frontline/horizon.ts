@@ -12,9 +12,9 @@ import { mountain } from './templeKit.ts';
  * (puffs.ts, lamps.ts); here one draw call has all there is, and the card moves it. And beyond the distance at which anything built is drawn, the temple stands there still.
  */
 export interface Pyre { readonly id: string; readonly x: number; readonly y: number; readonly z: number; readonly size: PyreSize }
-export type PyreSize = 'temple' | 'warcamp' | 'works' | 'village' | 'post';
+export type PyreSize = 'temple' | 'warcamp' | 'works' | 'village' | 'post' | 'ours';
 /** How high the smoke goes up, how wide it is where it begins, how black; how large the fire looks; from where on it is this one's smoke and no longer that of the things. */
-const LOOKS: Readonly<Record<PyreSize, { high: number; wide: number; soot: number; fire: number; from: number }>> = { temple: { high: 420, wide: 15, soot: 1, fire: 26, from: 560 }, warcamp: { high: 300, wide: 11, soot: 0.95, fire: 15, from: 240 }, works: { high: 200, wide: 7.5, soot: 0.9, fire: 8, from: 170 }, village: { high: 170, wide: 6, soot: 0.8, fire: 8, from: 150 }, post: { high: 110, wide: 4, soot: 0.7, fire: 6, from: 170 } };
+const LOOKS: Readonly<Record<PyreSize, { high: number; wide: number; soot: number; fire: number; from: number }>> = { temple: { high: 420, wide: 15, soot: 1, fire: 26, from: 560 }, warcamp: { high: 300, wide: 11, soot: 0.95, fire: 15, from: 240 }, works: { high: 200, wide: 7.5, soot: 0.9, fire: 8, from: 170 }, village: { high: 170, wide: 6, soot: 0.8, fire: 8, from: 150 }, post: { high: 150, wide: 5, soot: 0.85, fire: 8, from: 120 }, /** A campfire of our own men. */ ours: { high: 75, wide: 2.8, soot: 0.12, fire: 5, from: 120 } };
 const PUFFS = 26;
 const VERT = /* glsl */`
 attribute vec3 iAt; attribute vec4 iLook; attribute vec4 iWhat; // high, wide, soot, from | which of its column, phase, fire, seed

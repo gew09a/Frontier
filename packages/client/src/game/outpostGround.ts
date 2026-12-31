@@ -10,7 +10,8 @@ export type OutpostNow = WireOutpost & { /** Client ms of the last word about it
 export type BandNow = Omit<WireBand, 'way'> & { readonly way: readonly (readonly [x: number, z: number])[]; readonly said: number; readonly long: number };
 const SIGHT_M = 230, GONE_M = 440, cellOf = (v: number): number => Math.floor(v / CELL_M);
 let posts = new Map<OutpostId, OutpostNow>(), bands = new Map<number, BandNow>(), front: Front | null = null, lines: ReturnType<typeof frontLines> | null = null, of: Phases = () => undefined, list: readonly OutpostDef[] = [];
-const built = new Map<OutpostId, string>(), watching = new Set<(x: number, z: number, r: number) => void>(), EMPTY: Omit<WireOutpost, 'id'> = { by: 'theirs', men: 0, lvl: 0 };
+let burning = '';
+const built = new Map<OutpostId, string>(), watching = new Set<(x: number, z: number, r: number) => void>(), stoking = new Set<() => void>(), EMPTY: Omit<WireOutpost, 'id'> = { by: 'theirs', men: 0, lvl: 0 };
 const wireOf = (id: OutpostId): OutpostNow => posts.get(id) ?? { id, ...EMPTY, said: 0 }, keyOf = (id: OutpostId): string => viewKeyOf(outpostLook(wireOf(id)));
 /** Of one state of one of them: what stands there. */
 const things = new Map<string, ReturnType<typeof thingsAt>>();
@@ -38,6 +39,7 @@ export const outposts = {
     for (const [d, was] of before) if (keyOf(d.id) !== was) { if (built.has(d.id)) build(d); for (const tell of watching) tell(d.x, d.z, YARD_R); }
     if (m.bands) bands = new Map(m.bands.flatMap((b) => { const had = bands.get(b.id), way = b.way ? pairs(b.way) : had?.way; return way ? [[b.id, { ...b, way, long: b.way ? lengthOf(way) : had!.long, said: now }] as const] : []; }));
     if (m.full || JSON.stringify(m.list.map((w) => [w.by, w.held])) !== whose) changed();
+    const word = outposts.fires().map((f) => f.id + f.by).join(); if (word !== burning) { burning = word; for (const tell of stoking) tell(); }
   },
   /** Who has which place, as the server last said. */
   places(phases: Phases): void { of = phases; if (there()) changed(); },
@@ -47,6 +49,9 @@ export const outposts = {
   all: (): readonly OutpostDef[] => list, now: wireOf, name: (id: OutpostId): string => siteName(FRONT_PLAN, id),
   /** The nearest one within `m` metres. */
   near(x: number, z: number, m: number): OutpostDef | null { let best: OutpostDef | null = null, far = m; for (const d of list) { const q = Math.hypot(d.x - x, d.z - z); if (q < far) { far = q; best = d; } } return best; },
+  /** Where somebody sits at a fire: its smoke is seen from far. */
+  fires: (): readonly { id: OutpostId; x: number; z: number; by: 'ours' | 'theirs' }[] => list.flatMap((d) => { const w = wireOf(d.id); return w.men >= 1 && w.by ? [{ id: d.id, x: d.x, z: d.z, by: w.by }] : []; }),
+  /** Said whenever another one burns, or one has gone out. */ stoked(fn: () => void): () => void { stoking.add(fn); return () => { stoking.delete(fn); }; },
   bands: (): Iterable<BandNow> => bands.values(),
   /** Where they are by now: told now and then, reckoned in between. */
   bandAt(b: BandNow, now: number): { x: number; z: number; yaw: number } { return placeOnWay(b.way, metres(b, now), { x: 0, z: 0, yaw: 0 }); },

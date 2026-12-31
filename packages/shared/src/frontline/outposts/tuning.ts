@@ -14,7 +14,7 @@ export const NET = {
  */
 export type Stage = 0 | 1 | 2 | 3 | 4;
 export const POST = {
-  /** Who stands there, by stage: of theirs, and of ours. */ men: { theirs: [0, 3, 5, 7, 10], ours: [0, 3, 4, 6, 8] },
+  /** Who stands there, by stage: of theirs, and of ours. */ men: { theirs: [0, 4, 6, 8, 12], ours: [0, 3, 4, 6, 8] },
   /** So long it has to have been at the front before it may become that: where there is fighting, or the land is awake; and where nothing happens. */ after: { hot: [0, 0, 5 * MIN, 35 * MIN, 48 * HOUR], calm: [0, 0, 6 * HOUR, 48 * HOUR, Infinity] },
   /** So long the building of it takes with as many hands as are meant for it, and so many loads of timber and canvas. */ takes: [0, 1 * MIN, 8 * MIN, 22 * MIN, 5 * HOUR], loads: [0, 0.5, 3, 8, 24],
   /** A crossing or a bridge behind the front keeps its fire and two men; a fort there stays, with so many. */ watch: 2, watchWorth: 9, fort: 3,
@@ -64,7 +64,7 @@ export const TAKE = {
 /** Cut off: no way over their own ground leads to a place of theirs. Nobody comes, nothing is built, they fight worse, and one runs off in so long. */
 export const STARVES = 100 * S;
 /** The first morning: nobody of theirs sits nearer to the portal than this, and they never come so far later on. */
-export const BEGIN = { quiet: 430, /** So many of a hundred of their first outposts are empty, besides those that are only open ground or the edge of a wood: gaps to slip through. */ gaps: 25, /** No fire so near to where the first evening is played. */ hush: 200 } as const;
+export const BEGIN = { quiet: 300, /** So many of a hundred of their first outposts are empty: gaps to slip through. */ gaps: 12, /** The same for those that are only open ground or the edge of a wood. */ bare: 40, /** Of a hundred on a road so many have tents and a barricade already, for they have been there longer. */ camps: 55, /** No fire so near to where the first evening is played. */ hush: 120 } as const;
 
 /**
  * How long all of it takes: the one block to turn (the owner, 30 December: "I'd hope the first main zone could take days or weeks on launch"). What `scripts/frontline/front-pace.ts` prints
