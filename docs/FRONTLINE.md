@@ -423,13 +423,22 @@ A prototype out of the owner's notes of 30 December 2026 ("Core ethos", "Incursi
 | **The gap.** 4 % for every 10 of power instead of 11, at most 30: what the gear itself holds does most of it. No word "Impossible" (`standsTo`) | `GAP_DEEP`, `gapNow` in `gear/power.ts` |
 | **The heavy blow.** Whoever has 20 of power or more above the one he fights winds up for one every few seconds, drawn on the ground (1.2 to 1.5 s): out of it, and he is off balance, stunned for 1 to 2.2 s and hurt 30 % more. It grows with the gap (`blowWorth`, `openFor`). One for each way of fighting; whoever has a drawn blow of his own keeps to that. Never between equals, so an even fight is the same fight; never in the halls | `blows.ts`; server `deep/blows.ts`, asked by `sim/ai/abilities.ts` and `sim/combat/telegraphs.ts` |
 | **The runner.** One of a squad that finds us behind its line may run for the next post: who and how often `runner.ts` (alone one in three, of three or more three in four, patrols and watches more often); dogs, slaves, officers and whoever is out with orders do not. He blows his horn for 1.2 s, then runs 6 m/s (we: 6.6). Somebody 0.7 s at his back has him: he turns and fights, and does not run again. Slows and stuns only hold him up. Out of sight he is a number that runs on | the legs `sim/ai/runner.ts` (state `runs`), the rest server `deep/runner.ts` |
-| **The answer.** He gets through: the place wakes (`bell`), and men set out for where we were seen, there after 65 to 115 s. 1 to 3 of us seen: 4 to 6 men; 4 to 7: a hunting party of 9 to 13 with hounds, which go after us from there; 8 to 14: a column of 18 to 27; 15 and more: an army of 45 to 80 out of two to four places | `answer.ts`; server `deep/alarm.ts`, `hunts.ts` |
+| **The answer.** He gets through: the place wakes (`bell`), and men set out for where we were seen, there after one to two minutes. 1 to 3 of us seen: 4 to 6 men; 4 to 7: a hunting party of 9 to 13 with hounds, which go after us from there; 8 to 14: a column of 18 to 27; 15 and more: an army of 45 to 80 out of two to four places | `answer.ts`; server `deep/alarm.ts`, `hunts.ts` |
 | **They are missing there.** Out of the nearest places that can spare them (deeds `sent`, `back`): camps and quarters are emptier at once. They look for two and a half minutes, go home on foot and are there again; who falls is gone. Columns and armies are on everybody's map, and the place says how many are away | `war/theirs.ts` (`sendOut`), `ui/atlas/signs.ts` |
 | **Everything it asks of the front**: whose ground, the next post, the men of a place, how to take them and give them back. Today the places answer; the net of small posts (`outposts/ask.ts`) goes in there and nowhere else, and the old pickets are not asked | server `deep/front.ts` |
 | A way on foot across country, from the coarse land: 5 to 15 ms, so one in a step | `ways.ts` |
 
 **Measured** (tables: `tests/bots/frontDeep.ts`, `frontRunner.ts`, `frontAnswer.ts`, `frontDeepLoad.ts`; held by `server/test/frontDeep.test.ts`, `frontRunner.test.ts`):
-MEASURED
+| Crude gear against a soldier of 165, won of 60 (warrior, mage, ranger) | today | behind the lines |
+|---|---|---|
+| very good, the first four abilities | 0, 0, 0 % | 43, 38, 67 %, in 19 to 23 s |
+| very good, all abilities | 0, 0, 37 % | 92, 70, 100 %, in 17 to 19 s |
+| ordinary, the first four abilities | 0, 0, 0 % | 0, 0, 0 % |
+| ordinary, all abilities | 0, 0, 20 % | 32, 0, 37 % |
+| very good against two | 0 % | 0 %; the ranger with all abilities 3 % |
+
+The runner, 24 for each line: whoever goes after him at once has him after 4 to 6 s (warrior, ranger, any group); a mage alone lets 9 to 11 of 24 through. Whoever fights the others first: alone 18 to 23 get through (a warrior against two: 2), five of us against five 9. Nobody cares: 22 to 23, after 65 to 70 s; one or two get lost on steep ground and turn round. The answer is there after 66 to 125 s and home again after 6 to 22 minutes; an army of 53 leaves a post 31 % weaker, a village or a town 16 to 20. A step of the server with 60 people behind the line: 6.8 ms on average, 17.9 of 99 in 100, with the switch off 4.6 and 13.1, of the 50 there are. Bots only: nobody has played it.
+
 
 | Type | What happens |
 |---|---|

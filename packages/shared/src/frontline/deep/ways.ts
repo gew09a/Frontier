@@ -9,18 +9,17 @@ export interface Pt { readonly x: number; readonly z: number }
 /** Metres between two points of the grid; room round the two ends; and so many points at the most on a side. */
 const STEP = 8, ROOM = 120, SIDE = 260;
 /** Rise over run on which nobody keeps his feet, whichever way he goes over it, and how deep one still wades. */
-const STEEP = 0.66, WADES = 0.7, /** Where there is no other way: over what one just gets up. */ HARD = 1.05;
+const STEEP = 0.66, WADES = 0.7;
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
-/** Null: there is none, or it is too far to ask. */
-export const footWay = (a: Pt, b: Pt): Pt[] | null => search(a, b, STEEP) ?? search(a, b, HARD);
-function search(a: Pt, b: Pt, most: number): Pt[] | null {
+/** Null: there is none. Then nobody runs there, and nobody comes from there. */
+export function footWay(a: Pt, b: Pt): Pt[] | null {
   const l = theLand(); if (!l.sampleGrid) return [a, b];
   const far = Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z)), step = STEP * Math.max(1, Math.ceil((far + 2 * ROOM) / STEP / SIDE)), n = Math.ceil((far + 2 * ROOM) / step) + 1;
   const x0 = Math.floor(((a.x + b.x) / 2 - ((n - 1) * step) / 2) / step) * step, z0 = Math.floor(((a.z + b.z) / 2 - ((n - 1) * step) / 2) / step) * step, N = n * n, height = new Float32Array(N), waterLevel = new Float32Array(N);
   l.sampleGrid(x0, z0, step, n, { height, waterLevel });
   const at = (p: Pt): number => Math.min(n - 1, Math.max(0, Math.round((p.z - z0) / step))) * n + Math.min(n - 1, Math.max(0, Math.round((p.x - x0) / step)));
   const tilt = (i: number): number => { const c = i % n, r = (i - c) / n, at_ = (cc: number, rr: number): number => height[Math.min(n - 1, Math.max(0, rr)) * n + Math.min(n - 1, Math.max(0, cc))]!; return hypot(at_(c + 1, r) - at_(c - 1, r), at_(c, r + 1) - at_(c, r - 1)) / (2 * step); };
-  const road = new Float32Array(N).fill(NaN), costOf = (i: number): number => { let r = road[i]!; if (r !== r) { const x = x0 + (i % n) * step, z = z0 + Math.floor(i / n) * step; road[i] = r = contRoadDistance(x, z) < step * 0.6 ? 0.8 : 1; } const deep = waterLevel[i]! > height[i]! ? waterLevel[i]! - height[i]! : 0; const steep = r === 1 ? tilt(i) : 0; return (deep > WADES && r === 1) || steep > most ? 0 : deep > 0.25 && r === 1 ? 1.7 : r * (1 + 1.5 * steep * steep); };
+  const road = new Float32Array(N).fill(NaN), costOf = (i: number): number => { let r = road[i]!; if (r !== r) { const x = x0 + (i % n) * step, z = z0 + Math.floor(i / n) * step; road[i] = r = contRoadDistance(x, z) < step * 0.6 ? 0.8 : 1; } const deep = waterLevel[i]! > height[i]! ? waterLevel[i]! - height[i]! : 0; const steep = r === 1 ? tilt(i) : 0; return (deep > WADES && r === 1) || steep > STEEP ? 0 : deep > 0.25 && r === 1 ? 1.7 : r * (1 + 1.5 * steep * steep); };
   const from = at(a), to = at(b), g = new Float32Array(N).fill(Infinity), back = new Int32Array(N).fill(-1), shut = new Uint8Array(N), heap: number[] = [], f = new Float32Array(N);
   const guess = (i: number): number => hypot((i % n) - (to % n), Math.floor(i / n) - Math.floor(to / n)) * step * 0.8;
   const less = (p: number, q: number): boolean => f[p]! < f[q]!;
@@ -32,14 +31,14 @@ function search(a: Pt, b: Pt, most: number): Pt[] | null {
     const c = i % n, r = (i - c) / n;
     for (const [dc, dr] of DIRS) {
       const cc = c + dc, rr = r + dr; if (cc < 0 || rr < 0 || cc >= n || rr >= n) continue; const j = rr * n + cc; if (shut[j]) continue;
-      const m = (dc && dr ? 1.4142135623730951 : 1) * step, slope = Math.abs(height[j]! - height[i]!) / m, k = costOf(j); if ((slope > most || k === 0) && j !== to && i !== from) continue;
+      const m = (dc && dr ? 1.4142135623730951 : 1) * step, slope = Math.abs(height[j]! - height[i]!) / m, k = costOf(j); if ((slope > STEEP || k === 0) && j !== to && i !== from) continue;
       const e = g[i]! + m * (k || 4) * (1 + slope * 1.6); if (e >= g[j]!) continue; g[j] = e; f[j] = e + guess(j); back[j] = i; push(j);
     }
   }
   if (back[to] === -1 && to !== from) return null;
   const cells: number[] = []; for (let i = to; i !== -1; i = back[i]!) cells.push(i); cells.reverse();
   // Straight where one can go straight: the corners are kept, and nothing further apart than some steps, so that whoever walks it keeps to it.
-  const pt = (i: number): Pt => ({ x: x0 + (i % n) * step, z: z0 + Math.floor(i / n) * step }), open = (i: number, j: number): boolean => { const p = pt(i), q = pt(j), l = hypot(q.x - p.x, q.z - p.z), s = Math.max(1, Math.ceil(l / (step * 0.7))); let h = height[i]!; for (let k = 1; k <= s; k++) { const o = at({ x: p.x + ((q.x - p.x) * k) / s, z: p.z + ((q.z - p.z) * k) / s }); if (costOf(o) === 0 || Math.abs(height[o]! - h) > (most * 0.8 * l) / s + 0.4) return false; h = height[o]!; } return true; };
+  const pt = (i: number): Pt => ({ x: x0 + (i % n) * step, z: z0 + Math.floor(i / n) * step }), open = (i: number, j: number): boolean => { const p = pt(i), q = pt(j), l = hypot(q.x - p.x, q.z - p.z), s = Math.max(1, Math.ceil(l / (step * 0.7))); let h = height[i]!; for (let k = 1; k <= s; k++) { const o = at({ x: p.x + ((q.x - p.x) * k) / s, z: p.z + ((q.z - p.z) * k) / s }); if (costOf(o) === 0 || Math.abs(height[o]! - h) > (STEEP * 0.8 * l) / s + 0.4) return false; h = height[o]!; } return true; };
   const out: Pt[] = [{ x: a.x, z: a.z }]; for (let i = 0; i < cells.length - 1;) { let k = i + 1; for (let j = Math.min(cells.length - 1, i + 6); j > k; j--) if (open(cells[i]!, cells[j]!)) { k = j; break; } i = k; if (i < cells.length - 1) out.push(pt(cells[i]!)); }
   out.push({ x: b.x, z: b.z }); return out;
 }
