@@ -1,14 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-way.test.ts (4 tests) 21960ms
-   ✓ the way the arrow leads (4)
-     ✓ leads from the camp to everything a newcomer is sent for 10114ms
-     ✓ and from each heap to the next ones, from whichever side he comes 3143ms
-     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 2476ms
+ ✓ packages/server/test/frontRunner.test.ts (5 tests) 25762ms
+   ✓ somebody runs for help (2)
+     ✓ whoever goes after him at once has him, and no alarm is raised 8313ms
+     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 3422ms
+   ✓ the answer (2)
+     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 13468ms
+     ✓ off with the switch, and everybody is where he was 341ms
 
  Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  22:04:03
-   Duration  22.16s (tests 100%)
+      Tests  5 passed (5)
+   Start at  22:04:07
+   Duration  33.03s (tests 78%, transform 18%, import 4%)
 
