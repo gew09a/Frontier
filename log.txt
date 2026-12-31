@@ -1,19 +1,3 @@
-nobody there: a step 1.8 ms (p95 7.59, most 5596.48)
-60 along the front
-[slow] once a part of a step took more than 50 ms in one go: runFront in continent 65
-15 s: a step 17.79 ms (p95 35.73, p99 46.65, most 55.94) of 50; 11 kB/s each; 27 known, 15 foes; fallen 0; 0 lost
-30 s: a step 14.17 ms (p95 26.6, p99 36.97, most 38.28) of 50; 11 kB/s each; 23 known, 6 foes; fallen 0; 0 lost
-[slow] a step takes 12.3 ms on average, one in twenty 27, the longest 350; heap 222 of 254, buffers 59, resident 632 MB
-[slow] it is the game: the machine is as quick as at its best; the same small piece of work takes 0.91 ms, one in twenty 0.96, in the best minute 0.90; kept waiting for a processor for 3% of the time we wanted one; the collector held us up for 0.7% of the time, 6 ms at most
-[slow] continent: players combat at 167/12/-431, combat at 182/15/-471, combat at 168/12/-442, combat at 166/12/-423, idle at 105/13/-425, idle at 100/13/-424, combat at 55/86/-1220, idle at 59/102/-1239, idle at 59/102/-1239, combat at -621/1/-849, combat at -615/1/-852, combat at -615/1/-852, comb
-[slow] a step is made of telling the players 6.28 ms (45%), runFront in continent 4.14 ms (29%), runEnemyAi in continent 0.81 ms (6%), runEnemyMotion in continent 0.66 ms (5%), runPlayerCommands in continent 0.56 ms (4%), publish in continent 0.55 ms (4%), runLife in continent 0.26 ms (2%), runImpac
-[slow] the collector swept what is young 414 times a minute, 1.0 ms each, 6 at most; a slice of everything 4 times a minute, 0.7 ms each, 1 at most; everything 4 times a minute, 5.3 ms each, 6 at most
-[slow] taken from us: 0% of the machine by others on the same iron, 0% of the time waiting for a processor, 0 ms held back by the container; 4 processors
-[slow] of one processor: 60% our own work, 5% the system's for us, 0 pages from the disk, 4263 new ones, put aside 17 times; 0 MB of us put out to the disk, short of memory 0.00% of the last minute; threads: the game 54%, v8:ProfEvntProc 3%, node 2%, node 1%, node 1%, node 1%
-[slow] itself: 25% dispatch :0 | 3% writev :0 | 2% query sim/grid.ts:1 | 2% buildSnapshot net/snapshots.ts:1 | 2% resolveCollisions src/world.ts:1 | 2% newsFromAfar net/afar.ts:1 | 2% isClear ai/steering.ts:1 | 2% publishOne sim/tick.ts:1 | 1% (nameless) net/gateway.ts:4 | 1% query caves/index.ts:1 
-[slow] with all below: 53% (root) :0 | 25% dispatch :0 | 25% post node:inspector:118 | 25% (nameless) node:internal/util:477 | 25% fn node:internal/util:476 | 25% profile net/slowness.ts:1 | 25% runMicrotasks :0 | 25% processTicksAndRejections process/task_queues:71 | 24% (nameless) sim/loop.ts:1 | 
-45 s: a step 14.72 ms (p95 35.53, p99 65.01, most 356.7) of 50; 12 kB/s each; 31 known, 17 foes; fallen 0; 0 lost
-60 s: a step 14.26 ms (p95 26.17, p99 49.93, most 52.56) of 50; 12 kB/s each; 20 known, 2 foes; fallen 0; 0 lost
-[slow] once a part of a step took more than 50 ms in one go: runFront in continent 52
-75 s: a step 14.53 ms (p95 26.01, p99 46.74, most 55.46) of 50; 12 kB/s each; 16 known, 3 foes; fallen 0; 0 lost
-90 s: a step 13.14 ms (p95 27.83, p99 51.48, most 63.96) of 50; 12 kB/s each; 11 known, 0 foes; fallen 0; 0 lost
+day 39.0: 107/1242 outposts (+129 -268), 0/13 places (+0 -0), men 103 : 620, in their places 1142, answer 1.1 1.1 1.1 tier 0, hungry 0, 2567 s
+day 40.0: 113/1242 outposts (+106 -305), 0/13 places (+0 -0), men 111 : 645, in their places 1125, answer 1.1 1.1 1.2 tier 0, hungry 0, 2623 s
+N 5 seed 2: not ours after 40 days. 2346 hours played. 
