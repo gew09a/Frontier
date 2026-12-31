@@ -1,22 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontWar.test.ts (5 tests) 20541ms
-   ✓ node 1, with flesh on it (5)
-     ✓ falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 10512ms
-     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 937ms
-     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 466ms
-     ✓ is fought over again as soon as the first of a warband stands before the banner 748ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 7ms
- ✓ packages/client/test/art-wait.test.ts (3 tests) 5801ms
-   ✓ a body that is on its way (3)
-     ✓ is waited for by nobody in particular, as tall as he will be, and nothing is made for him 4084ms
-     ✓ is not waited for too long: then he gets one of ours, and still changes over when it comes 1147ms
-     ✓ is there at once for whoever may not wait, and for whoever nobody has made one for 568ms
- ✓ packages/shared/test/sunken_mill.test.ts (4 tests) 19ms
+ ✓ packages/server/test/frontSpots.test.ts (6 tests) 6415ms
+   ✓ what has a spot of its own on this land (6)
+     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 471ms
+ ✓ packages/client/test/art-empire.test.ts (7 tests) 268ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 38ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 7ms
 
  Test Files  4 passed (4)
       Tests  19 passed (19)
-   Start at  21:02:35
-   Duration  27.83s (tests 96%, import 3%)
+   Start at  21:02:43
+   Duration  15.74s (tests 44%, transform 35%, import 21%)
 
