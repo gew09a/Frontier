@@ -1,7 +1,7 @@
 import type { DevHealth, DevLetter } from '@frontier/shared';
 import { div, h, textOf } from '../../dom.ts';
 import type { Ui } from '../../ui.ts';
-import { button, choice, group, note } from './kit.ts';
+import { button, choice, group, levelText, note } from './kit.ts';
 import { lasted } from './people.ts';
 
 /** How the server is doing, in words. */
@@ -31,7 +31,7 @@ export function serverPage(ui: Ui, page: HTMLElement): { draw(): void } {
     list.replaceChildren();
     if (e.letters.length === 0) note(list, 'Nobody has written anything.');
     // As text and never as anything else: it is written by whoever likes to.
-    for (const l of e.letters as readonly DevLetter[]) { const el = div('letter', list), head = textOf(div('letter__head', el)); head(`${when(l.at)} · ${l.kind}${l.name ? ` · ${l.name}${l.level === null ? '' : `, level ${l.level}`}` : ''}${l.where ? ` · ${l.where}` : ''}`); div('letter__text', el, l.text); }
+    for (const l of e.letters as readonly DevLetter[]) { const el = div('letter', list), head = textOf(div('letter__head', el)); head(`${when(l.at)} · ${l.kind}${l.name ? ` · ${l.name}${l.level === null ? '' : `, ${levelText(l.level)}`}` : ''}${l.where ? ` · ${l.where}` : ''}`); div('letter__text', el, l.text); }
   });
   return { draw() { if (health.childElementCount === 0) intents.dev({ k: 'health' }); } };
 }

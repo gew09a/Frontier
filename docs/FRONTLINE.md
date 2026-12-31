@@ -320,7 +320,23 @@ Rules, held by `server/test/frontLearning.test.ts`: every ability of a class is 
 | `/kit`, `/arms` | The crude kit once more; a weapon off the battlefield lies before one |
 | `/marks 3` | Three of every rare thing, what it takes to fix them, and all there is to know of them |
 | `/war away 24` | What somebody reads who has been gone for so many hours |
+| `/goto place:shore.3`, `/goto sawmill` | To a place; to a haunt by its name. Goes only for whoever types it, so it also works for the owner online |
+| `/goto haunt:felling`, `den:`, `cache:`, `ruin:`, `rift:` with the id out of `wilds`, `exit:eastgate`, `hall:lamp`, `inside:lamp` | What stands in the country; the ends of the zone; a hall, its door or inside |
+| `/goto strong`, `gate`, `post`, `camp`, `patrol`, `wagon`, `behind`, `wargate` | The nearest of these; `post:2` the third nearest |
+| `/goto giver:<quest>`, `/goto goal:<quest>` | To whoever gives a quest; to where one in the log is done next |
+| `/great 1`, `/cave 1`, `/cave 11`, `/old 1` | A world boss, called out; before a cave, in the middle of it; an old beast |
+| `/trouble open rift`, `/trouble grow`, `/trouble end` | A war gate near by, a stage more, gone |
+| `/deep on`, `/deep off`, `/deep alarm 3`, `/deep run` | Behind the lines ("Behind the lines") |
+| `/hour 12`, `/wear 20`, `/mastery 100` | The hour for everybody; so much left of what one wears; a master of the weapon in hand |
+| `/gear 15 rare tank`, `/item sword 19 legendary` | An outfit, one piece: 12 to 19 is power 100 to 170 |
 | `/speed 3`, `/fly`, `/god on`, `/heal` | As in the old world |
+
+**The dev panel** (`client/src/ui/windows/dev/`, for this world `dev/front/`) sends the same commands. Who may is asked on the server at each of them (`server/src/dev/own.ts`), and there are two of it:
+
+| Who | How it opens | What it has |
+|---|---|---|
+| Everybody on a server for building the game (`DEV_COMMANDS`, `npm run sandbox`) | Settings, "Developer" | Myself, Gear, Places, Quests, World with the war, the front, behind the lines, war gates |
+| The owner online (`DEV_CHARACTERS`) | F10, `/dev` | The same, with Players, Server, Accounts and the sky. **Nothing that moves the war:** the server refuses `node`, `war`, `post`, `deep`, `trouble` there, because others play in it, and the page does not show them |
 
 How it goes without commands: a post's outer camps fall, then quarter by quarter, its captain comes out, he falls, F at the banner ground, three waves; then wagons are loaded in the nearest yard of ours, roll along the road, and unpack.
 
