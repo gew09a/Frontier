@@ -1,10 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-outposts.test.ts (5 tests) 5579ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (7 tests) 15073ms
+   ✓ the front, where somebody stands before it (7)
+     ✓ has taken the place of the line and of the checkpoints 4124ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 2009ms
+     ✓ comes back to them if nobody stays 1096ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 678ms
+     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 309ms
+     ✓ is told in small pieces while nothing happens 558ms
 
  Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  14:43:56
-   Duration  5.72s (tests 99%, transform 1%)
+      Tests  7 passed (7)
+   Start at  14:43:51
+   Duration  15.25s (tests 99%, transform 1%)
 
