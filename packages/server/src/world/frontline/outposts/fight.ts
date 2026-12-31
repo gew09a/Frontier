@@ -1,5 +1,5 @@
 import { ENEMIES, type EnemyId } from '@frontier/shared';
-import { TAKE, foeFor, landOf, levelOf, muster, nodeOf, outpostNet, outpostOf, tierAt, wornBy, type OutpostId } from '@frontier/shared/frontline';
+import { TAKE, foeFor, landOf, levelOf, muster, nodeOf, outpostNet, outpostOf, postTier, wornBy, type OutpostId } from '@frontier/shared/frontline';
 import { isActive } from '../../../sim/activity.ts';
 import { createEnemy, type EnemyEntity, type PlayerEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity } from '../../../sim/zone.ts';
@@ -30,7 +30,7 @@ export function tendFights(f: FrontWar, o: Front): void {
     const w = warOf(f).posts[c.d.id]!, men = upIn(f, c), far = Math.min(Infinity, ...[...zone.players.values()].map((p) => Math.hypot(p.move.x - c.d.x, p.move.z - c.d.z)));
     if (!w.fight) { if (c.foes.size) over(f, o, c, men); continue; }
     if (far > (men.length ? UNSEEN_M : SEEN_M)) { for (const e of men) if (!fights(e)) { c.foes.delete(e.id); f.foes.delete(e.id); removeEntity(zone, e.id); } continue; }
-    const net = outpostNet(plan), post = outpostOf(net, w.fight.from as OutpostId), from = post ?? nodeOf(plan, w.fight.from as never), of = post ? placeBy(f, post) : nodeOf(plan, w.fight.from as never).id, tier = tierAt(plan, f.war, of), level = levelOf(plan, of, tier, 'scout'), a = Math.atan2(from.x - c.d.x, from.z - c.d.z), want = Math.ceil(w.fight.left - 1e-6);
+    const net = outpostNet(plan), post = outpostOf(net, w.fight.from as OutpostId), from = post ?? nodeOf(plan, w.fight.from as never), of = post ? placeBy(f, post) : nodeOf(plan, w.fight.from as never).id, tier = postTier(plan, f.war, of), level = levelOf(plan, of, tier, 'scout'), a = Math.atan2(from.x - c.d.x, from.z - c.d.z), want = Math.ceil(w.fight.left - 1e-6);
     for (const e of men) if (e.march?.siege !== `outpost:${c.d.id}` && !fights(e)) at(f, c, e);
     for (let i = men.length; i < want; i++) {
       const side = ((i % 3) - 1) * 2.4, back = FROM_M + Math.floor(i / 3) * 2.6, x = c.d.x + Math.sin(a) * back + Math.cos(a) * side, z = c.d.z + Math.cos(a) * back - Math.sin(a) * side, id = foeFor(muster(tier, want, want > 4 && tier > 0)[i % want]!, level, luckOf(`${c.d.id}:${zone.tick}:${i}`), { land: landOf(of), man: i }) as EnemyId;

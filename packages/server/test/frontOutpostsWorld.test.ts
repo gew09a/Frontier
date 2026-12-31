@@ -56,5 +56,11 @@ describe('the front, where somebody stands before it', () => {
     const was = { ...g.zone.npcs.get(c.cart!)!.move }; g.step(5000); const now = g.zone.npcs.get(c.cart!)!.move; expect(Math.hypot(now.x - was.x, now.z - was.z)).toBeGreaterThan(4);
     for (const k of c.men.keys()) g.kill(g.zone.enemies.get(k)!); g.step(1500); expect(g.f.war.front!.bands.some((b) => b.id === id)).toBe(false); const wreck = [...g.f.wrecks.keys()].map((k) => g.zone.npcs.get(k)!)[0]!; expect(wreck.name).toBe('Vhar Wagon');
   }, 240_000);
+  it('is saved with the war, only what has changed, and is the same when it is read again', async () => {
+    const { changeOf, warFrom } = await import('../src/world/frontline/war/save.ts'), g = game(); g.step(3000); const was = g.f.war, one = changeOf(was, null, []), c = JSON.parse(JSON.stringify(one)) as typeof one, o = c.outposts!; expect(o.anew).toBe(true);
+    const saved = { lands: c.lands, budget: c.budget, now: c.now, next: c.next, nodes: c.nodes!, convoys: [...c.convoys!], more: c.more!, outposts: { ...o.rest, key: o.key, posts: o.posts } }, again = m.f.openFront(g.f.plan, warFrom(g.f.plan, saved), warFrom(g.f.plan, saved).front); expect(again).toEqual(JSON.parse(JSON.stringify(was.front)));
+    const other = m.f.openFront(g.f.plan, was, { ...again, key: 'another land' }); expect(other.key).toBe(again.key); expect(other.ids).toBeLessThanOrEqual(again.ids);
+    const d = g.fire(); m.run.act(g.f, { t: 'front', d: { t: 'give', id: d.id, by: 'ours', men: 4, built: 2 } }); const two = changeOf(g.f.war, was, []).outposts!; expect(two.anew).toBe(false); expect(Object.keys(two.posts)).toEqual([d.id]);
+  }, 120_000);
   it('is told in small pieces while nothing happens', () => { const g = game(), d = g.fire(); g.to(d.x + 40, d.z); g.step(8000); const n = g.said.length; g.step(30_000); const size = g.said.slice(n).reduce((s, q) => s + JSON.stringify(q).length, 0); expect(size / 30).toBeLessThan(900); }, 120_000);
 });

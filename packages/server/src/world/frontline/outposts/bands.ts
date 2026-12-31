@@ -1,5 +1,5 @@
 import { ENEMIES, OUT_OF_SIGHT_M, type EnemyId } from '@frontier/shared';
-import { SOLDIER_BODIES, placeOnWay, foeFor, landOf, levelOf, metresAlong, muster, nodeOf, outpostNet, outpostOf, tierAt, wayOfBand, wornBy, wornIn, type Band, type NodeId, type OutpostId } from '@frontier/shared/frontline';
+import { SOLDIER_BODIES, placeOnWay, foeFor, landOf, levelOf, metresAlong, muster, nodeOf, outpostNet, outpostOf, postTier, wayOfBand, wornBy, wornIn, type Band, type NodeId, type OutpostId } from '@frontier/shared/frontline';
 import { createEnemy, createNpc, type EnemyEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity } from '../../../sim/zone.ts';
 import { nameOfPerson } from '../../settlements/people.ts';
@@ -44,7 +44,7 @@ function appear(f: FrontWar, o: Front, b: Band, at: number, way: Column['way']):
   if (cart) {
     const p = placeOnWay(way, at + CART_M, { x: 0, z: 0, yaw: 0 }), e = createNpc(zone.nextId(), 'thing', b.side === 'ours' ? 'Supply Wagon' : 'Vhar Wagon', null, p.x, p.z, p.yaw, zone.collision, { body: b.side === 'ours' ? 'front_team_1' : 'front_team_3' }); e.kind = 'object'; e.wire.k = 'object'; e.awakeUntil = Infinity; addEntity(zone, e); c.cart = e.id;
   }
-  const home = homeOfBand(f, b), tier = tierAt(plan, f.war, home), level = levelOf(plan, home, tier, 'scout'), kinds = muster(tier, Math.max(3, n), b.job === 'take' && n > 4 && tier > 0);
+  const home = homeOfBand(f, b), tier = postTier(plan, f.war, home), level = levelOf(plan, home, tier, 'scout'), kinds = muster(tier, Math.max(3, n), b.job === 'take' && n > 4 && tier > 0);
   for (let i = 0; i < n; i++) {
     const [aside, behind] = place(i, n, cart), p = placeOnWay(way, at - behind, spot), x = p.x + Math.cos(p.yaw) * aside, z = p.z - Math.sin(p.yaw) * aside;
     if (b.side === 'ours') {

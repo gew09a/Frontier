@@ -16,6 +16,8 @@ export type FrontDevCommand =
   | { k: 'node'; do: 'list' | 'goto' | 'phase' | 'camps' | 'captain' | 'wake' | 'pitch' | 'street' | 'siege' | 'quarter'; id?: string; to?: Phase; /** `wake`: how awake, 0 to 3; `street`: so many stages of a town are ours; `siege`: our camp before it, from marked out (0) to standing with its rams (3); `quarter`: so many of its quarters have fallen. */ n?: number }
   /** A picket: the nearest one, or the one with this id. */
   | { k: 'picket'; do: 'goto' | 'them' | 'ours' | 'none' | 'attack'; id?: string }
+  /** The front that moves: what the nearest outpost is; `goto` the nearest of theirs with somebody in it, or number `n` after that; whose it is, without the fight; `attack`: they come for it, `n` of them; `grow`: one stage more; `wagon`: beside the nearest on the road. */
+  | { k: 'post'; do: 'list' | 'goto' | 'them' | 'ours' | 'none' | 'attack' | 'grow' | 'wagon'; n?: number }
   /** Trouble behind the lines: `id` a kind or the number of one, `n` its stage. */
   | { k: 'trouble'; do: 'list' | 'open' | 'goto' | 'grow' | 'end' | 'soon' | 'breach'; id?: string; n?: number }
   /** The game master, for whoever has no desk at hand: he proposes; `yes` and `no` to the one that waits longest, or the one with this number. */

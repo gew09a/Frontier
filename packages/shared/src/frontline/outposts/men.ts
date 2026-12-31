@@ -58,7 +58,7 @@ export function look(s: Round, side: Side): void {
   net.sites.forEach((q, i) => {
     const w = warAt(net, o, i); if (!w) return; if (l.side[i] !== side) { if (openTo(s, i, w, side)) list.push({ i, men: MEN.least, v: weightOf(net, o, l, i, 0) }); return; } const want = wants(s, i).men;
     if (w.men > want + 0.5) w.idle ??= s.now; else delete w.idle;
-    const lack = Math.round(want - w.men - coming(o, q.id, side)); if (lack > 0 && l.fed[i] && (side === 'theirs' || l.reach[i])) list.push({ i, men: lack, v: weightOf(net, o, l, i, want) });
+    const lack = Math.round(want - w.men - (w.lent ?? 0) - coming(o, q.id, side)); if (lack > 0 && l.fed[i] && (side === 'theirs' || l.reach[i])) list.push({ i, men: lack, v: weightOf(net, o, l, i, want) });
   });
   list.sort((a, b) => b.v - a.v || a.i - b.i);
   let sent = 0; const about = (): number => o.bands.filter((b) => b.side === side && b.job === 'man').length, most = MEN.about[side] + (side === 'theirs' ? s.alarm * 3 + 2 * Math.max(0, ...Object.values(s.ans).map((a) => a.more)) : Math.floor((o.crowd ?? 0) / PACE.crowd.ours));
