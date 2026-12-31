@@ -1,20 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontRules.test.ts (15 tests) 5203ms
-   ✓ a place of theirs (5)
-     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 735ms
-     ✓ is manned again after a group has given up: by the road, column by column, and not by a road we hold 384ms
-     ✓ wants a siege camp and rams if ten are meant for it, and a town wants its feeders ours or besieged 404ms
-   ✓ a picket (2)
-     ✓ has the road: theirs keep our pioneers from it, ours their columns, and burnt it is manned again 405ms
-     ✓ of ours is lost when nobody comes, and held when somebody does; never while nobody is on 407ms
-   ✓ what we hold (5)
-     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 895ms
-     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 963ms
+ ✓ packages/client/test/front-way.test.ts (3 tests) 13922ms
+   ✓ the way the arrow leads (3)
+     ✓ leads from the camp to everything a newcomer is sent for 5731ms
+     ✓ and from each heap to the next ones, from whichever side he comes 2007ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1216ms
 
  Test Files  1 passed (1)
-      Tests  15 passed (15)
-   Start at  18:37:53
-   Duration  9.82s (tests 54%, transform 39%, import 8%)
+      Tests  3 passed (3)
+   Start at  18:37:55
+   Duration  14.06s (tests 100%)
 
