@@ -1,6 +1,8 @@
 import { FRONT_PLAN, cutOffBy, groundOf, holds, nodeOf, type NodeId, type Phase, type Phases } from '@frontier/shared/frontline';
 import { animate, div, flagOf, shownOf, textOf } from '../dom.ts';
 import type { Part, Ui } from '../ui.ts';
+import { groundHere } from './post.ts';
+import { outposts } from '../../game/outpostGround.ts';
 import { frontRuns, type Run } from './theatre.ts';
 
 const LOOK_MS = 300, FULL_MS = 9000;
@@ -13,11 +15,11 @@ export function createBehind(ui: Ui, parent: HTMLElement): Part {
     update(_dt, now) {
       if (now < next) return; next = now + LOOK_MS;
       const { me, front: f } = state; if (!me || !f || state.zone !== 'continent') { if (on) show(false, now); was = null; return; }
-      const of: Phases = (id) => f.nodes.get(id), id = groundOf(FRONT_PLAN, me.x, me.z), cut = cutOffBy(FRONT_PLAN, of, me.x, me.z);
+      const of: Phases = (id) => f.nodes.get(id), id = groundOf(FRONT_PLAN, me.x, me.z), here = groundHere(me.x, me.z), cut = here ? here.cut : cutOffBy(FRONT_PLAN, of, me.x, me.z);
       // On the sea, or on a mountain nobody owns, it stays as it was.
       if (id !== null && cut !== was) {
         if (cut) { head('Behind enemy lines'); sub(`${nodeOf(FRONT_PLAN, id).name}. The war horn doesn't work here.`); back(false); show(true, now); }
-        else if (was) { const taken = id === last && holds(of(id)); head(taken ? 'Area secured' : 'You are back in friendly territory'); sub(''); back(true); show(true, now); }
+        else if (was) { const taken = here ? here.side === 'ours' && id === last : id === last && holds(of(id)); head(taken ? 'Area secured' : 'You are back in friendly territory'); sub(''); back(true); show(true, now); }
         was = cut;
       }
       if (id !== null) last = id;
@@ -31,6 +33,6 @@ export function frontNear(runs: readonly Run[], x: number, z: number, m: number)
   for (const r of runs) { let piece: (readonly [number, number])[] | null = null; r.forEach((p, i) => { const by = (q: readonly [number, number] | undefined): boolean => q !== undefined && Math.abs(q[0] - x) < m && Math.abs(q[1] - z) < m; if (by(p) || by(r[i - 1]) || by(r[i + 1])) { if (!piece) out.push(piece = []); piece.push(p); } else piece = null; }); }
   return out;
 }
-let runsOf: unknown = null, runs: Run[] = [];
+let runsOf: unknown = null, runsAt = -1, runs: Run[] = [];
 /** Of the war as it stands: worked out again only when a place has changed hands. */
-export function runsNow(nodes: ReadonlyMap<NodeId, { readonly phase: Phase; readonly keeping?: true }>): readonly Run[] { if (runsOf !== nodes) { runsOf = nodes; runs = frontRuns((id) => nodes.get(id)); } return runs; }
+export function runsNow(nodes: ReadonlyMap<NodeId, { readonly phase: Phase; readonly keeping?: true }>): readonly Run[] { if (runsOf !== nodes || runsAt !== outposts.version) { runsOf = nodes; runsAt = outposts.version; runs = frontRuns((id) => nodes.get(id)); } return runs; }
