@@ -2,7 +2,7 @@ import { between, roll } from '../dice.ts';
 import { homeOf } from '../theatre.ts';
 import type { FrontPlan, NodeId } from '../types.ts';
 import { layOf, wantOf, yields, type Lay } from './front.ts';
-import { grow, stir } from './grow.ts';
+import { grow, leaves, stir } from './grow.ts';
 import { hold, OTHER, tendHeld } from './held.ts';
 import { blows, etaMs, haul, look, setOut, sourceFor, walk, type Round } from './men.ts';
 import { netOf, siteNo } from './net.ts';
@@ -47,7 +47,7 @@ const outOf = (plan: FrontPlan, b: Band): OutpostNews => ({ t: 'bandOut', ms: et
 
 /** It is somebody's from now on. */
 function change(s: Round, a: OutpostsAround, id: OutpostId, w: OutpostWar, by: Side | null, why: Extract<OutpostNews, { t: 'outpost' }>['why'], men: number): void {
-  const was = w.held ? w.held.was : w.by; Object.assign(w, { by, at: s.now, men, built: why === 'swept' ? w.built : Math.min(w.built, TAKE.left) } satisfies Partial<OutpostWar>); delete w.fight; delete w.idle; delete w.held; a.news.push({ t: 'outpost', id, by, was, why });
+  if (why !== 'swept') leaves(w, by); const was = w.held ? w.held.was : w.by; Object.assign(w, { by, at: s.now, men, built: why === 'swept' ? w.built : Math.min(w.built, TAKE.left) } satisfies Partial<OutpostWar>); delete w.fight; delete w.idle; delete w.held; a.news.push({ t: 'outpost', id, by, was, why });
 }
 /** Thrown out: whoever has lost it hears of it, those behind him as well; and whoever has it now has to hold it. */
 function taken(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: OutpostWar, by: Side, men: number): void {

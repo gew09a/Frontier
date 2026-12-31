@@ -71,15 +71,17 @@ function remark(zone: Zone, e: NpcEntity): void {
 
 /** Somebody has helped him up. */
 export function getUp(f: FrontWar, e: NpcEntity): boolean { const s = f.soldiers.get(e.id); if (!s || e.state !== 'dead') return false; e.state = 'idle'; s.hurt = 0.35; s.downUntil = 0; return true; }
-/** Every tick. `fallen`: told when one goes down. */
-export function runSoldiers(f: FrontWar, fallen: (s: Soldier) => void): void {
+/** Whoever is at the front has not got a bed behind the next wall: nobody helps him up, and he is dead. */
+const atTheFront = (s: Soldier): boolean => s.outpost !== undefined || s.band !== undefined;
+/** Every tick. `fallen`: told when one goes down; `lost`: when it is for good. */
+export function runSoldiers(f: FrontWar, fallen: (s: Soldier) => void, lost: (s: Soldier, id: number) => void = () => {}): void {
   const { zone } = f;
   for (const [id, s] of f.soldiers) {
     const e = zone.npcs.get(id);
     if (!e) { f.soldiers.delete(id); continue; }
     if (e.state === 'dead') {
       if (zone.now < s.downUntil) continue;
-      if (s.squad !== null) { f.soldiers.delete(id); removeEntity(zone, id); } else { e.state = 'idle'; s.hurt = 0.3; }
+      if (s.squad !== null || atTheFront(s)) { f.soldiers.delete(id); removeEntity(zone, id); lost(s, id); } else { e.state = 'idle'; s.hurt = 0.3; }
       continue;
     }
     if (zone.now >= s.lookAt) {
@@ -88,7 +90,7 @@ export function runSoldiers(f: FrontWar, fallen: (s: Soldier) => void): void {
       const at = placeOf(f, s);
       if (!was || !isFoe(f, was) || Math.hypot(was.move.x - at.x, was.move.z - at.z) > at.r + 2 || (isHeld(was) && was.duel!.by !== id)) s.foe = foeFor(f, e, s)?.id ?? null;
       beaten(f, e, s, fallen);
-      if (s.foe === null && s.squad === null && s.convoy === null && s.job === undefined && e.state === 'idle') remark(zone, e);
+      if (s.foe === null && s.squad === null && s.convoy === null && s.job === undefined && s.band === undefined && e.state === 'idle') remark(zone, e);
     }
     const foe = s.foe === null ? undefined : zone.enemies.get(s.foe);
     e.target = foe?.id ?? null;
@@ -121,7 +123,7 @@ function fight(zone: Zone, e: NpcEntity, s: Soldier, foe: EnemyEntity): void {
 }
 function home(zone: Zone, e: NpcEntity, s: Soldier): void {
   // Beside a wagon the place moves on by itself (road.ts), and he hurries after it if he has fallen behind.
-  if (s.convoy !== null || s.job !== undefined) { const d = Math.hypot(s.post.x - e.move.x, s.post.z - e.move.z); if (d < 0.35) { e.spd = 0; turn(e, s.post.yaw, 0.1); } else walk(zone, e, s, s.post.x, s.post.z, d > 4 ? RUN : Math.min(3.2, 1.6 + d), 0.2); return; }
+  if (s.convoy !== null || s.job !== undefined || s.band !== undefined) { const d = Math.hypot(s.post.x - e.move.x, s.post.z - e.move.z); if (d < 0.35) { e.spd = 0; turn(e, s.post.yaw, 0.1); } else walk(zone, e, s, s.post.x, s.post.z, d > 4 ? RUN : Math.min(3.2, 1.6 + d), 0.2); return; }
   if (s.route && s.route.length > 1) {
     if (zone.now < s.rest) { e.spd = 0; return; }
     const to = s.route[s.leg % s.route.length]!;

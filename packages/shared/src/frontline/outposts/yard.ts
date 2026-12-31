@@ -23,15 +23,15 @@ export interface Yard {
   readonly items: readonly YardItem[]; readonly posts: readonly Post[]; readonly clears: readonly { x: number; z: number; r: number }[];
   /** Where the banner goes up, and which way the whole of it looks. */ readonly fire: { readonly x: number; readonly z: number; readonly yaw: number }; /** How far the farthest of it lies from there. */ readonly r: number;
 }
-/** What of it stands there. `gone`: only what somebody has left behind (`trace`). */
-export interface YardView { readonly side: Side | null; /** In quarters of a stage, 0 to 16. */ readonly level: number; readonly gone: boolean }
-export const viewKeyOf = (v: YardView): string => `${v.side ?? '-'}${v.level}${v.gone ? 'g' : ''}`;
+/** What of it stands there. `gone`: what somebody has left behind (`trace`); `held`: his banner is up at once, whoever has taken it; `ruin`: what still stands there of the others', and how much of it. */
+export interface YardView { readonly side: Side | null; /** In quarters of a stage, 0 to 16. */ readonly level: number; readonly gone: boolean; readonly held?: boolean; readonly ruin?: { readonly of: Side; readonly level: number } }
+export const viewKeyOf = (v: YardView): string => `${v.side ?? '-'}${v.level}${v.gone ? 'g' : ''}${v.held ? 'h' : ''}${v.ruin ? `${v.ruin.of[0]}${v.ruin.level}` : ''}`;
 
 const THEIRS: readonly (readonly Thing[])[] = [
   [['campfire', 0, 0], ['vhar_post', -2.9, -3.3, 0.4], ['log_pile', 3.9, -2.6, 0.5], ['sack_heap', -3.6, 1.6]],
   [['war_tent', -6.6, -4.4, 0.9], ['war_tent', 1.4, -7.8, -0.1], ['vhar_banner', -2.6, 4.6], ['pelt_rack', -7.8, 1.8, 1.1], ['war_tent', 7.6, -4.4, -1.1], ['vhar_torch', 4.2, 6.4]],
   [['field_stakes', -7.4, 13.2, 0.4], ['field_half_palisade', -1.2, 14.8, 0.06], ['field_stumps', -12, -7], ['field_half_palisade', 5.4, 13.6, -0.22], ['field_lookout', 10.4, -9.2, -0.6], ['field_stakes', 12, 9.8, -0.75], ['field_stumps', -13.4, -9, 1], ['vhar_mask', 5, 9, -0.2], ['bone_pile', -9.4, -9.6]],
-  [['vhar_cages', -10.6, -1.8, 1.4], ['war_tent', -4, -12.4, 0.3], ['vhar_mast', 3.2, -12.6], ['weapon_rack', 6, 2.4, -1.2]],
+  [['vhar_cages', -10.6, -1.8, 1.4], ['war_tent', -4, -12.4, 0.3], ['vhar_mast', 3.2, -12.6], ['weapon_rack', 6, 2.4, -1.2], ['vhar_firetower', -7.4, 6.6]],
 ];
 const OURS: readonly (readonly Thing[])[] = [
   [['campfire', 0, 0], ['crates', 3.6, -2.4, 0.3], ['log_pile', -3.8, -1.8, -0.5]],
@@ -62,7 +62,7 @@ function work(plan: FrontPlan, p: OutpostDef, side: Side): Yard {
     }
   };
   const list = side === 'theirs' ? THEIRS : OURS;
-  list.forEach((things, k) => things.forEach(([kind, right, ahead, turn = 0, size = 1], i) => put(kind, right, ahead, turn, size, k + (i + 1) / things.length, k === 2 && ahead > 7 ? 3.99 : 9)));
+  list.forEach((things, k) => things.forEach(([kind, right, ahead, turn = 0, size = 1], i) => put(kind, right, ahead, turn, size, FLAGS.has(kind) && side === 'ours' ? 0.3 : k + (i + 1) / things.length, k === 2 && ahead > 7 ? 3.99 : 9)));
   // ── What it blocks: two halves of a barricade, one behind the other, so that one gets through on foot and with a wagon, but not at a run ──
   const bar = barricadeOf(p), wood: StructureKind = side === 'theirs' ? 'field_barricade' : 'barricade', half = sizeOf(wood, 1).hx;
   if (bar) {
@@ -71,7 +71,7 @@ function work(plan: FrontPlan, p: OutpostDef, side: Side): Yard {
     for (const k of [-1, 1]) { const q = over(k * (bar.wide / 2 + 3.4), k * 1.4); if (lies(q, 2.4) && contRoadDistance(q.x, q.z) > 1.5) set('field_stakes', q, bar.yaw + k * 0.3, 0.9, 2.3, 9); }
   }
   // ── A fort: walls round the tents as the ground allows it ──
-  for (const w of wallsOf(side, { x: p.x, z: p.z, yaw }, rng)) { const steep = contSlope(w.x, w.z, 2), wet = depthAt(w.x, w.z), road = contRoadDistance(w.x, w.z); if (steep > 0.85 || wet > 0.6 || (w.kind !== 'gate' && road < 1.4)) continue; if (w.tower && !lies(w, 1.4)) continue; set(w.is, w, w.yaw, w.s, 3 + w.when, 9); }
+  for (const w of wallsOf(side, { x: p.x, z: p.z, yaw }, rng)) { const steep = contSlope(w.x, w.z, 2), wet = depthAt(w.x, w.z), road = contRoadDistance(w.x, w.z); if (steep > 0.85 || wet > 0.6 || (w.kind !== 'gate' && road < 1.4)) continue; if (w.tower && !lies(w, 1.4)) continue; if (w.is === 'field_palisade') { set('field_half_palisade', w, w.yaw, w.s, 3 + Math.max(0.02, w.when - 0.2), 3 + w.when); solid.pop(); } set(w.is, w, w.yaw, w.s, 3 + w.when, 9); }
   // ── And what one finds there when they have gone ──
   const marks: YardItem[] = LEFT.flatMap(([kind, right, ahead, turn = 0, size = 1]): YardItem[] => { const q = at(right, ahead); return depthAt(q.x, q.z) > 0.25 || contSlope(q.x, q.z, 2) > 0.7 || contRoadDistance(q.x, q.z) < 1.5 ? [] : [{ it: { kind, x: cm(q.x), z: cm(q.z), yaw: yaw + turn, s: size, seed: Math.floor(rng() * 1e9) }, from: -1, to: 0 }]; });
 
@@ -85,5 +85,15 @@ function work(plan: FrontPlan, p: OutpostDef, side: Side): Yard {
   const all = [...items, ...marks], clears = [{ x: p.x, z: p.z, r: 15 }, ...(bar ? [{ x: bar.x, z: bar.z, r: 9 }] : [])];
   return { items: all, posts, clears, fire: { ...fire, yaw }, r: Math.max(YARD_R, ...all.map((q) => hypot(q.it.x - p.x, q.it.z - p.z) + 4)) };
 }
-/** What of it stands there now. */
-export function standsAt(y: Yard, v: YardView): Structure[] { const at = v.level / 4; return y.items.flatMap(({ it, from, to }) => (from < 0 ? (v.gone && at < 1.5 ? [it] : []) : v.side && from <= at + 1e-6 && at < to ? (v.gone && at < 0.9 && it.kind === 'campfire' ? [] : [it]) : [])); }
+const FLAGS: ReadonlySet<StructureKind> = new Set(['banner', 'vhar_banner']);
+/** What of it stands there now, of one side. */
+export function standsAt(y: Yard, v: YardView): Structure[] {
+  const at = v.level / 4;
+  return y.items.flatMap(({ it, from, to }) => (from < 0 ? (v.gone && at < 1.5 && !v.ruin ? [it] : []) : v.side && ((from <= at + 1e-6 && at < to) || (v.held && FLAGS.has(it.kind))) ? [it] : []));
+}
+/** All that stands at a spot, whoever has put it there; and the ground that is trodden bare. */
+export function thingsAt(plan: FrontPlan, p: OutpostDef, v: YardView): { structures: Structure[]; clears: Yard['clears'] } {
+  if (!v.side && !v.gone && !v.ruin) return { structures: [], clears: [] };
+  const y = yardOf(plan, p, v.side ?? 'theirs'), old = v.ruin && v.ruin.of !== v.side ? yardOf(plan, p, v.ruin.of).items.filter((q) => q.from > 1 && q.from <= v.ruin!.level / 4 && v.ruin!.level / 4 < q.to).map((q) => q.it) : [], own = standsAt(y, v);
+  return { structures: [...own.filter((q) => !old.some((o) => hypot(o.x - q.x, o.z - q.z) < 1.6)), ...old], clears: y.clears };
+}

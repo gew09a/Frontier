@@ -13,6 +13,7 @@ import type { WorldDef, WorldId } from './frontline/world.ts';
  * there is another one.
  */
 export type { WorldDef, WorldId } from './frontline/world.ts';
+export { FRONT_ON } from './frontline/outposts/switch.ts';
 
 export const ALDERMARK: WorldDef = { id: 'aldermark', name: 'The Aldermark', blurb: 'Sixteen countries, and the Host in most of them. Begins in Briarvale.', land: 'The Aldermark', start: ['briarvale_gate', 'hollowdown_town'], countries: null };
 export const WORLDS: Readonly<Record<WorldId, WorldDef>> = { aldermark: ALDERMARK, frontline: FRONTLINE };

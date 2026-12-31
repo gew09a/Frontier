@@ -24,7 +24,7 @@ export const POST = {
 export const STRIP = {
   /** So long after the front has moved on, and so long a stage takes three men. */ after: 2 * MIN, ms: [0, 1 * MIN, 5 * MIN, 9 * MIN, 40 * MIN], hands: 3,
   /** So much of it can be used again; and so much of what somebody loses falls to whoever has thrown him out, the rest burns. */ saves: 0.75, loot: 0.5,
-  /** Cut off, or without a man, it only falls apart, a stage in so long. */ falls: 40 * MIN, /** Trampled ground, stumps and a few stakes are seen for so long. */ trace: 6 * HOUR,
+  /** What the others leave standing is cleared away, a stage in so long. */ clears: 70 * S, /** Cut off, or without a man, it only falls apart, a stage in so long. */ falls: 40 * MIN, /** Trampled ground, stumps and a few stakes are seen for so long. */ trace: 6 * HOUR,
 } as const;
 /** Timber, canvas and rope in loads: each side has them in its places, wagons bring them. */
 export const STUFF = {

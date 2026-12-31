@@ -9,6 +9,7 @@ import { footway, giveNet, netOf } from './net.ts';
 import type { Band } from './state.ts';
 import type { Link, LinkId, Net, OutpostId, Side, Site, SiteId } from './types.ts';
 import { LIES } from './worth.ts';
+import type { YardView } from './yard.ts';
 
 /**
  * The front on the wire. The net is worked out once, by the server when it starts, and sent to whoever comes in: a page never works it out, so nobody waits for it and nobody can have another one.
@@ -39,18 +40,20 @@ export const squareOf = ([n, x0, z0, step]: WireNet['grid'], x: number, z: numbe
 
 /** One outpost as the page has to know it. What nobody has said anything of is theirs, and empty. */
 export interface WireOutpost {
-  id: OutpostId; /** Whose; left out: nobody's. */ by?: Side; men: number; /** In quarters of a stage, 0 to 16. */ lvl: number; /** At the front; behind it, and coming down. */ front?: true; strip?: true; /** Something stood there. */ gone?: true; /** No way leads to it any more. */ cut?: true;
+  id: OutpostId; /** Whose; left out: nobody's. */ by?: Side; men: number; /** In quarters of a stage, 0 to 16. */ lvl: number; /** At the front; behind it, and coming down. */ front?: true; strip?: true; /** Something stood there. */ gone?: true; /** What still stands of the others', in quarters. */ ruin?: number; /** No way leads to it any more. */ cut?: true;
   /** Taken, and by whom it has to be held; ms until those who are to join it are there (left out: nobody is on his way), or 0: they are, and it touches no ground of theirs. */ held?: Side; due?: number; /** Somebody is at it: so many of those who have come. */ foes?: number; /** The banner goes up: in twentieths. */ up?: number;
 }
+/** What one sees there: the same on both sides of the wire, so that both have the same walls. */
+export const outpostLook = (w: WireOutpost): YardView => { const side = w.by ?? w.held ?? null; return { side, level: w.lvl, gone: w.gone === true, ...(w.held ? { held: true } : {}), ...(w.ruin ? { ruin: { of: side === 'theirs' ? 'ours' : 'theirs', level: w.ruin } } : {}) }; };
 export interface WireBand { id: number; side: Side; job: Band['job']; men: number; load: number; /** Metres along `way`, and m/s; 0: they stand and fight. */ at: number; mps: number; /** x and z of every point of it, one after the other; only the first time, and when it changes. */ way?: readonly number[]; to: SiteId }
 export type OutpostServerMsg = { t: 'outposts'; /** To whoever comes in. */ net?: WireNet; full: boolean; list: WireOutpost[]; /** All that anybody may know of. */ bands?: WireBand[] };
 
 export function wireOutposts(f: Front, up: ReadonlyMap<OutpostId, number>): WireOutpost[] {
   const net = netOf(f.plan), l = layNow(f), out: WireOutpost[] = [];
   net.sites.forEach((s, i) => {
-    if (!s.post) return; const id = s.post.id, w = f.o.posts[id]!, raise = up.get(id); if (w.by === 'theirs' && w.men < 0.5 && w.built < 0.25 && !w.fight && !w.held && !w.trace && raise === undefined && l.fed[i]) return;
+    if (!s.post) return; const id = s.post.id, w = f.o.posts[id]!, raise = up.get(id); if (w.by === 'theirs' && w.men < 0.5 && w.built < 0.25 && !w.fight && !w.held && !w.trace && !w.ruin && raise === undefined && l.fed[i]) return;
     const joins = w.held ? f.o.bands.filter((b) => b.job === 'join' && b.side === w.held!.by && b.via.at(-1) === id) : [];
-    out.push({ id, ...(w.by ? { by: w.by } : {}), men: Math.ceil(w.men - 1e-6), lvl: Math.floor(w.built * 4 + 1e-6), ...(l.front[i] ? { front: true as const } : {}), ...(!l.front[i] && w.trace && w.built > 0 ? { strip: true as const } : {}), ...(w.trace ? { gone: true as const } : {}), ...(w.by && !l.fed[i] ? { cut: true as const } : {}), ...(w.held ? { held: w.held.by, ...(joins.length ? { due: Math.round(Math.min(...joins.map((b) => etaMs(f.plan, b))) / 1000) * 1000 } : w.held.came ? { due: 0 } : {}) } : {}), ...(w.fight ? { foes: Math.ceil(w.fight.left) } : {}), ...(raise !== undefined ? { up: Math.floor(raise * 20) / 20 } : {}) });
+    out.push({ id, ...(w.by ? { by: w.by } : {}), men: Math.ceil(w.men - 1e-6), lvl: Math.floor(w.built * 4 + 1e-6), ...(l.front[i] ? { front: true as const } : {}), ...(!l.front[i] && w.trace && w.built > 0 ? { strip: true as const } : {}), ...(w.trace ? { gone: true as const } : {}), ...(w.ruin ? { ruin: Math.ceil(w.ruin.built * 4) } : {}), ...(w.by && !l.fed[i] ? { cut: true as const } : {}), ...(w.held ? { held: w.held.by, ...(joins.length ? { due: Math.round(Math.min(...joins.map((b) => etaMs(f.plan, b))) / 1000) * 1000 } : w.held.came ? { due: 0 } : {}) } : {}), ...(w.fight ? { foes: Math.ceil(w.fight.left) } : {}), ...(raise !== undefined ? { up: Math.floor(raise * 20) / 20 } : {}) });
   });
   return out;
 }

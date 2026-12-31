@@ -6,6 +6,7 @@ export interface OutpostWar {
   /** Whose it is; null: nobody's, or only held. */ by: Side | null; /** Since when. */ at: number;
   men: number; /** 0 to 4: how far it has grown (tuning.ts, `Stage`). */ built: number; /** Loads of timber and canvas that lie there and are not built in yet, or not yet on a wagon. */ stuff: number;
   /** Since when it has been at the front, and since when it is behind it. */ front?: number; rear?: number; /** What stood there and has been taken down, or is just coming down: how far it had grown, and when somebody last pulled at it. */ trace?: { was: number; at: number };
+  /** What still stands there of whoever had it before: his tents do not vanish when the banner changes, whoever has it now clears them away. */ ruin?: { of: Side; built: number };
   /** How much has happened here lately: they send more, and build higher. */ heat: number;
   /** Last time somebody fell here. */ hitAt?: number; /** Since when nobody is there, or there are more than are needed. */ idle?: number;
   /**
@@ -28,7 +29,7 @@ export interface OutpostsWar {
 }
 /** A copy that may be written to. */
 export function copyOutposts(o: OutpostsWar): OutpostsWar {
-  const posts: Record<OutpostId, OutpostWar> = {}; for (const id in o.posts) { const p = o.posts[id as OutpostId]!; posts[id as OutpostId] = { ...p, ...(p.fight ? { fight: { ...p.fight } } : {}), ...(p.held ? { held: { ...p.held } } : {}), ...(p.trace ? { trace: { ...p.trace } } : {}) }; }
+  const posts: Record<OutpostId, OutpostWar> = {}; for (const id in o.posts) { const p = o.posts[id as OutpostId]!; posts[id as OutpostId] = { ...p, ...(p.fight ? { fight: { ...p.fight } } : {}), ...(p.held ? { held: { ...p.held } } : {}), ...(p.trace ? { trace: { ...p.trace } } : {}), ...(p.ruin ? { ruin: { ...p.ruin } } : {}) }; }
   return { ...o, posts, stock: { ...o.stock }, bands: o.bands.map((b) => ({ ...b, via: [...b.via] })) };
 }
 /** What the front has to know of the places: whose each is (null: fought over), how many live there, how many of them can be spared, and somebody who comes or goes. */

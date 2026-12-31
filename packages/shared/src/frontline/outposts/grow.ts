@@ -17,6 +17,7 @@ export function grow(s: Round, says: (id: OutpostId, what: 'grown' | 'stripped',
   for (const n of plan.nodes) { const kind = stuffKind(n), most = STUFF.holds[kind], had = o.stock[n.id] ?? 0; if (had < most) o.stock[n.id as NodeId] = Math.min(most, had + (STUFF.gains[kind] * dt) / 3_600_000); }
   net.sites.forEach((q, i) => {
     const w = warAt(net, o, i); if (!w) return; if (w.heat > 0) w.heat = w.heat < 0.02 ? 0 : w.heat * fades; if (w.trace && now - w.trace.at > STRIP.trace) delete w.trace;
+    if (w.ruin && (w.ruin.built -= dt / STRIP.clears) <= 1) { w.trace = { was: 2, at: now }; delete w.ruin; }
     if (w.by && l.front[i]) { w.front ??= now; delete w.rear; } else if (w.by) { w.rear ??= now; delete w.front; } else { delete w.front; delete w.rear; }
     if (w.fight || w.held || !w.by) return; const was = Math.floor(w.built + 0.001), say = (): void => { const k = Math.floor(w.built + 0.001); if (k !== was) says(q.id as OutpostId, k > was ? 'grown' : 'stripped', k); };
     const want = wantOf(net, o, l, i, s.alarm, now).stage, top = Math.max(0, Math.ceil(w.built - 0.001) - 1);
@@ -33,6 +34,8 @@ function sink(w: OutpostWar, much: number, saves: number, now: number): void {
   const had = loadsIn(w.built); if (w.built >= 1.5 && !w.trace) w.trace = { was: Math.round(w.built), at: now }; if (w.trace) w.trace.at = now;
   w.built = Math.max(0, w.built - much); if (w.built < 1e-6) w.built = 0; w.stuff += (had - loadsIn(w.built)) * saves;
 }
+/** It changes hands: what the one before has built stays for a while as it is, and nobody of the new ones builds in between. */
+export function leaves(w: OutpostWar, by: Side | null): void { const was = w.by ?? w.held?.by; if (was && was !== by && w.built > 1.1) w.ruin = { of: was, built: w.built }; else if (w.ruin && w.ruin.of === by) delete w.ruin; }
 /** Something has happened at an outpost: whoever of that side is next to it hears of it, and those behind them. */
 export function stir(s: Round, i: number, side: Side, much = 1): void {
   const { net, o } = s, seen = new Set([i]), add = (j: number, v: number): void => { const w = warAt(net, o, j); if (w && w.by === side) w.heat = Math.min(HEAT.most, w.heat + v); };
