@@ -1,15 +1,1 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/aldermark.test.ts (14 tests) 51279ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 47247ms
-     ✓ remembers who was killed, also while nobody is there 665ms
-   ✓ getting about (6)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 2656ms
-
- Test Files  1 passed (1)
-      Tests  14 passed (14)
-   Start at  15:20:20
-   Duration  56.27s (tests 91%, transform 7%, import 1%)
-
+N 60 seed 2: not ours after 24 days. 16750 hours played. 2.1 took Saltmouth (village, chance 0.71); 2.4 LOST Saltmouth; 3.2 took Saltmouth (village, chance 0.81); 3.5 LOST Saltmouth; 5.5 took Saltmouth (village, chance 0.26); 5.5 LOST Saltmouth; 7.2 took Saltmouth (village, chance 0.62); 7.4 LOST Saltmouth; 8.2 took Saltmouth (village, chance 0.81); 8.6 LOST Saltmouth; 10.7 took Saltmouth (village, chance 0.16); 11.4 LOST Saltmouth; 14.2 took Saltmouth (village, chance 0.71); 14.4 LOST Saltmouth; 15.1 took Saltmouth (village, chance 0.82); 15.4 LOST Saltmouth; 16.1 took Saltmouth (village, chance 0.73); 16.7 LOST Saltmouth; 18.0 took Saltmouth (village, chance 0.83); 18.3 LOST Saltmouth; 19.4 took Saltmouth (village, chance 0.63); 19.5 LOST Saltmouth; 20.4 took Saltmouth (village, chance 0.83); 20.4 LOST Saltmouth; 21.2 took Saltmouth (village, chance 0.85); 21.5 LOST Saltmouth; 22.1 took Saltmouth (village, chance 0.73); 23.7 LOST Saltmouth
