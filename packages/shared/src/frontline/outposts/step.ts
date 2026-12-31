@@ -9,7 +9,7 @@ import { blows, etaMs, haul, look, setOut, sourceFor, walk, type Round } from '.
 import { netOf, siteNo } from './net.ts';
 import { isHomely, newOutposts } from './first.ts';
 import { copyOutposts, warAt, type Band, type OutpostsWar, type OutpostWar, type Places } from './state.ts';
-import { answerAt, answersFor, ebb, mayLose, sizeOfZone, starve, turned } from './pace.ts';
+import { answerAt, answersFor, atFloor, ebb, sizeOfZone, starve } from './pace.ts';
 import { CLASH, MEN, PACE, PRESS, STARVES, TAKE } from './tuning.ts';
 import type { OutpostId, Side } from './types.ts';
 
@@ -37,8 +37,8 @@ export function beginOutposts(plan: FrontPlan, p: Places, now: number, alarm = 0
 }
 
 export function tendOutposts(plan: FrontPlan, o: OutpostsWar, p: Places, dt: number, a: OutpostsAround): void {
-  const net = netOf(plan), home = siteNo(net, homeOf(plan).id), now = a.now, l = layOf(net, o, p, home); o.crowd = (o.crowd ?? a.online) + (a.online - (o.crowd ?? a.online)) * (1 - 0.5 ** (dt / EVENS)); ebb(o, dt);
-  starve(plan, net, l, o, (id) => p.side(id), dt); const ans = answersFor(net, l.side, o.crowd), s: Round = { plan, net, o, p, l, now, dt, alarm: a.alarm, ans }; for (const id in ans) if (ans[id]!.fresh > 0) p.fresh?.(id, (ans[id]!.fresh * dt) / HOUR);
+  const net = netOf(plan), home = siteNo(net, homeOf(plan).id), now = a.now, l = layOf(net, o, p, home); o.crowd = (o.crowd ?? a.online) + (a.online - (o.crowd ?? a.online)) * (1 - 0.5 ** (dt / EVENS)); const own = l.side.filter((v, i) => v === 'ours' && net.sites[i]!.post).length; ebb(o, now, own); const low = atFloor(o, own, o.bands.filter((b) => b.side === 'theirs' && b.job === 'take').length + Object.values(o.posts).filter((w) => w.fight && w.by === 'ours').length);
+  starve(plan, net, l, o, (id) => p.side(id), dt); const ans = answersFor(net, l.side, o.crowd), s: Round = { plan, net, o, p, l, now, dt, alarm: a.alarm, ans, low }; for (const id in ans) if (ans[id]!.fresh > 0) p.fresh?.(id, (ans[id]!.fresh * dt) / HOUR);
   grow(s, (id, what, stage) => a.news.push({ t: what === 'grown' ? 'outpostGrown' : 'outpostStripped', id, by: o.posts[id]!.by!, stage }));
   walk(s, a.seen ?? NOBODY, (b, i) => arrive(s, a, b, i));
   net.sites.forEach((q, i) => { const w = warAt(net, o, i); if (w) tend(s, a, q.id as OutpostId, i, w); });
@@ -49,11 +49,11 @@ const outOf = (plan: FrontPlan, b: Band): OutpostNews => ({ t: 'bandOut', ms: et
 
 /** It is somebody's from now on. */
 function change(s: Round, a: OutpostsAround, id: OutpostId, w: OutpostWar, by: Side | null, why: Extract<OutpostNews, { t: 'outpost' }>['why'], men: number): void {
-  if (why !== 'swept') leaves(w, by); const was = w.held ? w.held.was : w.by; Object.assign(w, { by, at: s.now, men, built: why === 'swept' ? w.built : Math.min(w.built, TAKE.left) } satisfies Partial<OutpostWar>); delete w.fight; delete w.idle; delete w.held; turned(s.o, was, by); a.news.push({ t: 'outpost', id, by, was, why });
+  if (why !== 'swept') leaves(w, by); const was = w.held ? w.held.was : w.by; Object.assign(w, { by, at: s.now, men, built: why === 'swept' ? w.built : Math.min(w.built, TAKE.left) } satisfies Partial<OutpostWar>); delete w.fight; delete w.idle; delete w.held; a.news.push({ t: 'outpost', id, by, was, why });
 }
 /** Thrown out: whoever has lost it hears of it, those behind him as well; and whoever has it now has to hold it. */
 function taken(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: OutpostWar, by: Side, men: number): void {
-  const was = w.held ? w.held.was : w.by; hold(s, w, by, men); stir(s, i, OTHER[by]); stir(s, i, by, 0.5); w.heat = Math.max(w.heat, 1); if (by === 'theirs') turned(s.o, was, null); a.news.push({ t: 'outpostTaken', id, by, was });
+  const was = w.held ? w.held.was : w.by; hold(s, w, by, men); stir(s, i, OTHER[by]); stir(s, i, by, 0.5); w.heat = Math.max(w.heat, 1); a.news.push({ t: 'outpostTaken', id, by, was });
 }
 function arrive(s: Round, a: OutpostsAround, b: Band, i: number): void {
   const { net, o, p } = s, q = net.sites[i]!, w = warAt(net, o, i), id = q.id as OutpostId;
@@ -91,7 +91,7 @@ function tend(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: OutpostW
   // Taken apart, with nobody left there: open ground, until somebody comes.
   if (w.by === 'theirs' && w.men < 0.5 && w.built <= 0 && yields(net, s.o, l, i)) { change(s, a, id, w, null, 'left', 0); return; }
   // Cut off: nobody can bring them anything any more.
-  if (w.by && !l.fed[i]) { const n = Math.floor(now / STARVES) - Math.floor((now - dt) / STARVES); if (n > 0 && w.men > 0) w.men = Math.max(0, w.men - n); if (w.men < 0.5 && here === 0) change(s, a, id, w, null, 'starved', 0); return; }
+  if (w.by && !l.fed[i] && !(s.low && w.by === 'ours')) { const n = Math.floor(now / STARVES) - Math.floor((now - dt) / STARVES); if (n > 0 && w.men > 0) w.men = Math.max(0, w.men - n); if (w.men < 0.5 && here === 0) change(s, a, id, w, null, 'starved', 0); return; }
   if (w.by === null && now - w.at >= TAKE.swept && next.length > 0) { if (!next.includes('theirs') && next.includes('ours')) change(s, a, id, w, 'ours', 'swept', 0); else if (!next.includes('ours')) change(s, a, id, w, 'theirs', 'swept', 0); }
 }
 
@@ -104,7 +104,7 @@ function tire(s: Round, i: number, w: OutpostWar): void {
 /** They want back what they have lost: where it is weak and worth something, with as many as it takes for whoever is there. */
 function press(s: Round, a: OutpostsAround): void {
   const { net, o, l, plan, now, ans } = s, loud = Object.values(ans).reduce((m, q) => (q.rate > m.rate ? q : m), Object.values(ans)[0]!), alarm = Math.max(0, Math.min(3, Math.max(Math.floor(s.alarm), loud.tier))), mine = l.side.filter((v, i) => v === 'ours' && l.front[i]).length, about = o.bands.filter((b) => b.job === 'take').length + Object.values(o.posts).filter((w) => w.fight).length;
-  if (about >= PRESS.atOnce + Math.floor(mine / PRESS.more) + loud.more) return; const free = mayLose(o);
+  if (about >= PRESS.atOnce + Math.floor(mine / PRESS.more) + loud.more) return; const free = !s.low;
   const aims: { i: number; men: number; v: number }[] = [];
   net.sites.forEach((q, i) => {
     const w = warAt(net, o, i); if (!w || l.side[i] !== 'ours' || !l.front[i] || w.fight || isHomely(plan, net, i) || now - w.at < PRESS.grace) return;
