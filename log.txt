@@ -1,1 +1,43 @@
-types clean
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ❯ packages/server/test/frontline-layouts.test.ts (7 tests | 1 failed) 4617ms
+   ❯ what stands at a node (7)
+     ✓ is the same whoever asks, and keys are never used twice 105ms
+     ✓ has one banner at most, and foes only while it is theirs 1ms
+     ✓ leaves everything where it was when more comes 0ms
+     ✓ keeps the road free of walls 1ms
+     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1203ms
+     × lets a wagon and its oxen through on every way there is, whoever has built what 3305ms
+     ✓ says another word only when something changes 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/frontline-layouts.test.ts > what stands at a node > lets a wagon and its oxen through on every way there is, whoever has built what
+AssertionError: expected [ …(5) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "shore.0 enemy: 0.00 m to front_portal on the way shore.0-shore.1 at -202,-872",
++   "shore.0 front1: 0.00 m to front_portal on the way shore.0-shore.1 at -202,-872",
++   "shore.0 front2: 0.00 m to front_portal on the way shore.0-shore.1 at -202,-872",
++   "shore.0 pacified3: 0.00 m to front_portal on the way shore.0-shore.1 at -202,-872",
++   "shore.12 enemy: 0.62 m to field_stakes on the way shore.10-shore.12 at 1061,2498",
++ ]
+
+ ❯ packages/server/test/frontline-layouts.test.ts:47:71
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  13:38:54
+   Duration  9.22s (tests 51%, transform 40%, import 9%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontline-layouts.test.ts,title=packages/server/test/frontline-layouts.test.ts > what stands at a node > lets a wagon and its oxen through on every way there is%2C whoever has built what,line=47,column=71::AssertionError: expected [ …(5) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "shore.0 enemy: 0.00 m to front_portal on the way shore.0-shore.1 at -202,-872",%0A+   "shore.0 front1: 0.00 m to front_portal on the way shore.0-shore.1 at -202,-872",%0A+   "shore.0 front2: 0.00 m to front_portal on the way shore.0-shore.1 at -202,-872",%0A+   "shore.0 pacified3: 0.00 m to front_portal on the way shore.0-shore.1 at -202,-872",%0A+   "shore.12 enemy: 0.62 m to field_stakes on the way shore.10-shore.12 at 1061,2498",%0A+ ]%0A%0A ❯ packages/server/test/frontline-layouts.test.ts:47:71%0A%0A
