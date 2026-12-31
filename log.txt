@@ -1,21 +1,66 @@
-RUN {"quest":"drover_tents","who":"warrior","seed":1,"hour":12,"power":109,"done":true,"paid":true,"minutes":8.106666666666667,"toGiver":0.13333333333333333,"deaths":0,"wipes":0,"lost":0,"ways":184900,"metres":2186.4443369960572,"fights":197200,"rests":87850,"hands":4,"waits":16100,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"drover_tents","who":"warrior","seed":2,"hour":16,"power":109,"done":true,"paid":true,"minutes":7.0233333333333325,"toGiver":0.13333333333333333,"deaths":2,"wipes":2,"lost":0,"ways":166650,"metres":2053.7982339293326,"fights":167200,"rests":57050,"hands":4,"waits":20000,"arrow":[],"stuck":[],"fell":["warrior with 0, 6 m off at 158,-174: drove_dog 12.2","warrior with 4, 826 m off at 278,-195: wild_rattlemane 12.9, wild_rattlemane 12.9, wild_rattlemane 13"],"words":[],"end":""}
-RUN {"quest":"drover_tents","who":"warrior","seed":3,"hour":23,"power":109,"done":true,"paid":true,"minutes":5.716666666666666,"toGiver":0.13333333333333333,"deaths":1,"wipes":1,"lost":0,"ways":108200,"metres":1278.75584221127,"fights":141500,"rests":71100,"hands":4,"waits":16850,"arrow":[],"stuck":[],"fell":["warrior with 4, 826 m off at 304,-213: wild_rick 12.8, wild_rattlemane 12.9, wild_rattlemane 12.9, wild_rattlemane 12.9, wild_rattlemane 13"],"words":[],"end":""}
-RUN {"quest":"drover_tents","who":"warrior","seed":4,"hour":8,"power":109,"done":true,"paid":true,"minutes":9.379166666666666,"toGiver":0.13333333333333333,"deaths":1,"wipes":1,"lost":0,"ways":289600,"metres":3166.7223350502536,"fights":194600,"rests":56550,"hands":4,"waits":16500,"arrow":[],"stuck":[],"fell":["warrior with 0, 5 m off at 154,-172: "],"words":[],"end":""}
-RUN {"quest":"flax_hands","who":"mage","seed":1,"hour":12,"power":108,"done":true,"paid":true,"minutes":6.1925,"toGiver":0.1275,"deaths":0,"wipes":0,"lost":0,"ways":205600,"metres":2266.4822141682325,"fights":77900,"rests":60600,"hands":10,"waits":27000,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"flax_hands","who":"mage","seed":2,"hour":16,"power":108,"done":true,"paid":true,"minutes":6.7275,"toGiver":0.1275,"deaths":0,"wipes":0,"lost":0,"ways":205450,"metres":2213.2059148264284,"fights":89350,"rests":81600,"hands":10,"waits":26800,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"flax_hands","who":"mage","seed":3,"hour":23,"power":108,"done":true,"paid":true,"minutes":6.4375,"toGiver":0.1275,"deaths":0,"wipes":0,"lost":0,"ways":205550,"metres":2253.7495534548457,"fights":91500,"rests":66500,"hands":9,"waits":22250,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"flax_hands","who":"mage","seed":4,"hour":8,"power":108,"done":true,"paid":true,"minutes":6.972499999999999,"toGiver":0.1275,"deaths":0,"wipes":0,"lost":0,"ways":194600,"metres":2363.6361042259605,"fights":132100,"rests":72800,"hands":8,"waits":18300,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"boats","who":"mage","seed":1,"hour":12,"power":120,"done":true,"paid":true,"minutes":10.880833333333333,"toGiver":0.5416666666666666,"deaths":0,"wipes":0,"lost":0,"ways":325500,"metres":3853.366115793693,"fights":226650,"rests":84900,"hands":4,"waits":15550,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"boats","who":"mage","seed":2,"hour":16,"power":120,"done":true,"paid":true,"minutes":17.320833333333333,"toGiver":0.5416666666666666,"deaths":1,"wipes":1,"lost":0,"ways":521450,"metres":5315.373624432685,"fights":326450,"rests":168250,"hands":4,"waits":17750,"arrow":[],"stuck":[],"fell":["mage with 0, 482 m off at 146,559: wild_switch_adder 14.7, wild_switch_adder 14.7"],"words":[],"end":""}
-RUN {"quest":"boats","who":"mage","seed":3,"hour":23,"power":120,"done":true,"paid":true,"minutes":8.781666666666668,"toGiver":0.5416666666666666,"deaths":1,"wipes":1,"lost":0,"ways":260600,"metres":2663.623267822642,"fights":159300,"rests":88500,"hands":5,"waits":13150,"arrow":[],"stuck":[],"fell":["mage with 4, 1368 m off at 130,680: elder 13.5, hand 13.5"],"words":[],"end":""}
-RUN {"quest":"boats","who":"mage","seed":4,"hour":8,"power":120,"done":true,"paid":true,"minutes":10.064166666666667,"toGiver":0.5416666666666666,"deaths":1,"wipes":1,"lost":0,"ways":282850,"metres":3155.959392779973,"fights":197600,"rests":102750,"hands":5,"waits":15300,"arrow":[],"stuck":[],"fell":["mage with 4, 918 m off at 142,228: wild_switch_adder 13.9, wild_low_wolf 14"],"words":[],"end":""}
-RUN {"quest":"nest","who":"three","seed":1,"hour":12,"power":109,"done":true,"paid":true,"minutes":7.105,"toGiver":0.20416666666666666,"deaths":0,"wipes":0,"lost":0,"ways":193900,"metres":2267.194861428317,"fights":164500,"rests":39350,"hands":4,"waits":28400,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"nest","who":"three","seed":2,"hour":16,"power":109,"done":true,"paid":true,"minutes":8.264999999999999,"toGiver":0.20416666666666666,"deaths":0,"wipes":0,"lost":0,"ways":195650,"metres":2200.6032555373795,"fights":203200,"rests":71850,"hands":4,"waits":24800,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-RUN {"quest":"nest","who":"three","seed":3,"hour":23,"power":109,"done":true,"paid":true,"minutes":14.2775,"toGiver":0.20416666666666666,"deaths":1,"wipes":0,"lost":0,"ways":508550,"metres":2578.0483897340573,"fights":287150,"rests":39900,"hands":4,"waits":20850,"arrow":[],"stuck":["271,-1119 on the way to 260,-1140","272,-1120 on the way to 260,-1140","271,-1119 on the way to 260,-1140","271,-1119 on the way to 260,-1140","271,-1120 on the way to 260,-1140","271,-1119 on the way to 260,-1140","264,-1123 on the way to 260,-1140","271,-1119 on the way to 260,-1140","271,-1119 on the way to 260,-1140","268,-1120 on the way to 260,-1140","271,-1119 on the way to 260,-1140","271,-1119 on the way to 260,-1140"],"fell":["mage with 4/1, 703 m off at 501,-1034: "],"words":[],"end":""}
-RUN {"quest":"nest","who":"three","seed":4,"hour":8,"power":109,"done":true,"paid":true,"minutes":7.525,"toGiver":0.20416666666666666,"deaths":0,"wipes":0,"lost":0,"ways":199300,"metres":2268.442862123144,"fights":187400,"rests":42950,"hands":4,"waits":21650,"arrow":[],"stuck":[],"fell":[],"words":[],"end":""}
-quest         who      wear  done    no death  deaths  lost  min          walk   fight  rest   metres  what went wrong
-flax_hands    mage     108   4/4     4/4       0.0     0.0   6.2-7.0      3.4    1.6    1.2    2274    
-drover_tents  warrior  109   4/4     1/4       1.0     0.0   5.7-9.4      3.1    2.9    1.1    2171    
-nest          three    109   4/4     3/4       0.3     0.0   7.1-14.3     4.6    3.5    0.8    2329    stuck 271,-1119 on the way to 260,-1140; stuck 272,-1120 on the way to 260,-1140; stuck 271,-1120 on the way to 260,-1140; stuck 264,-1123 on the way to 260,-1140; and 1 more
-boats         mage     120   4/4     1/4       0.8     0.0   8.8-17.3     5.8    3.8    1.9    3747    
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 6 tests using 1 worker
+
+(node:3439) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/m18-dev.spec.ts:51:1 › the one who runs the game sees everybody, goes to them and helps; nobody else hears of it @smoke (5.6m)
+(node:6222) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/e2e/m7-resilience.spec.ts:31:3 › M7 when things go wrong › a browser without WebGL 2 is told so (1.2s)
+  ✓  3 tests/e2e/m7-resilience.spec.ts:45:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself (20.8s)
+  ✓  4 tests/e2e/m7-resilience.spec.ts:71:3 › M7 when things go wrong › half a minute in another tab: no backlog, no jump, keys still work (37.2s)
+  ✓  5 tests/e2e/m7-resilience.spec.ts:112:3 › M7 when things go wrong › the window changes size (3.6s)
+  ✓  6 tests/e2e/m7-resilience.spec.ts:135:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (34.2s)
+
+
+  1) tests/e2e/m18-dev.spec.ts:51:1 › the one who runs the game sees everybody, goes to them and helps; nobody else hears of it @smoke › every account there is: the one she made among them, found by name, and the way from there to her 
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 110
+    Received:   234
+
+      214 |     // What is written there can be read: dark on light, whatever other windows call their parts.
+      215 |     const dark = await hers_.locator('.arow__who, .arow__cell > div:first-child, .achar__name').evaluateAll((all) => all.map((e) => { const [r, g, b] = getComputedStyle(e).color.match(/[\d.]+/g)!.map(Number); return (r! * 3 + g! * 6 + b!) / 10; }));
+    > 216 |     expect(dark.length).toBeGreaterThan(4); expect(Math.max(...dark)).toBeLessThan(110);
+          |                                                                       ^
+      217 |     await snap(his, 'm18-accounts');
+      218 |     await page.getByRole('button', { name: 'Further' }).click();
+      219 |     await expect(list).toHaveCount(20); await expect(page).toContainText('101 to 120 of 120');
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m18-dev.spec.ts:216:71
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m18-dev.spec.ts:198:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m18-dev-the-one-who-runs-t-af2ef-lps-nobody-else-hears-of-it/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m18-dev-the-one-who-runs-t-af2ef-lps-nobody-else-hears-of-it/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m18-dev-the-one-who-runs-t-af2ef-lps-nobody-else-hears-of-it/error-context.md
+
+    Error Context: test-results/m18-dev-the-one-who-runs-t-af2ef-lps-nobody-else-hears-of-it/error-context.md
+
+  Slow test file: tests/e2e/m18-dev.spec.ts (5.6m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 failed
+    tests/e2e/m18-dev.spec.ts:51:1 › the one who runs the game sees everybody, goes to them and helps; nobody else hears of it @smoke 
+  5 passed (8.2m)
