@@ -35,7 +35,11 @@ export const LAND_PARS = LAND ? PARS : '';
 export const LAND_WEAR = LAND ? /* glsl */`if ( vTexN.w > ${from} ) {
   vec3 at = vec3( vTex.xy, floor( vTexN.w - ${LAND_LAYER.toFixed(1)} + 0.5 ) ); vec4 page = landAt( at ); if ( page.a < 0.5 ) discard;
   vec3 two = vTexN.xyz / 127.0; diffuseColor.rgb = landDyed( page.rgb, at, vTex.z, diffuseColor.rgb, two * two );
-  kitBump = vec3( texture( uLandBump, at ).rg * 2.0 - 1.0, 1.0 ); grown = step( abs( vTex.z - 1.0 ), 0.5 ); sGloss = 0.10 * ( 1.0 - grown );
+  // Leaves are lit as a crown, not each by itself, so they need no slopes; and without a card every look into a picture is paid for by every pixel there is.
+  #ifndef THRIFTY
+  if ( abs( vTex.z - 1.0 ) > 0.5 ) kitBump = vec3( texture( uLandBump, at ).rg * 2.0 - 1.0, 1.0 );
+  #endif
+  grown = step( abs( vTex.z - 1.0 ), 0.5 ); sGloss = 0.10 * ( 1.0 - grown );
 } else ` : '';
 /** Theirs have one side where ours have two: of ours the wrong one is left out, for a batch in which both stand. */
 export const LAND_SIDES = LAND ? /* glsl */`if ( ! gl_FrontFacing && ( vTexN.w < ${from} || abs( vTex.z - 1.0 ) > 0.5 ) ) discard;` : '';
