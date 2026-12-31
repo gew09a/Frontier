@@ -14,6 +14,9 @@ export function netOf(plan: FrontPlan): Net {
   if (land !== contSites()) land = contSites(); else { const g = known.get(plan); if (g) return g; }
   const g = work(plan, fieldOf(plan)); known.set(plan, g); return g;
 }
+/** Somebody else has worked it out (wire.ts): this one, as long as the land is that one. */
+export function giveNet(plan: FrontPlan, of: unknown, net: Net): void { land = of; known.set(plan, net); }
+export const hasNet = (plan: FrontPlan): boolean => land === contSites() && known.has(plan);
 /** A pond or a rock no larger than this many squares belongs to whoever has the ground round it. */
 const SMALL = 40;
 function work(plan: FrontPlan, f: Field): Net {

@@ -1,0 +1,63 @@
+import { hypot } from '../../exact.ts';
+import { stirUp, tierOf } from '../alert.ts';
+import { BY_OUTPOSTS } from '../line/whose.ts';
+import { isOurs, isWon, type War } from '../state.ts';
+import { homeOf } from '../theatre.ts';
+import { WAR } from '../tuning.ts';
+import { landOf, type FrontPlan, type NodeId } from '../types.ts';
+import type { Step } from '../war/step.ts';
+import { wholeAt } from '../war/theirs.ts';
+import { cutOffAt, groundAt, type Front } from './ask.ts';
+import { netOf } from './net.ts';
+import type { OutpostsWar, Places } from './state.ts';
+import { beginOutposts, outpostDeed, outpostsFrom, tendOutposts, type OutpostDeed, type OutpostNews, type OutpostsAround } from './step.ts';
+import { MEN } from './tuning.ts';
+import type { OutpostId } from './types.ts';
+
+/** The front as a part of the war: men come out of the places and go back into them, the war's clock is its clock, and what happens at an outpost wakes the land as everything else does. */
+/** Whoever is fought over is nobody's: nobody sets out from there. `near`: people of ours at a place of theirs, which then keeps its men. */
+export const placesOf = (plan: FrontPlan, w: War, near?: Partial<Record<NodeId, number>>): Places => ({
+  side(id) { const n = w.nodes[id]; return n.phase === 'enemy' ? (isWon(w, landOf(id)) ? null : 'theirs') : isOurs(n) || n.phase === 'staging' ? 'ours' : null; },
+  men: (id) => (w.nodes[id].phase === 'enemy' ? w.budget[id] ?? 0 : w.nodes[id].garrison),
+  spare: (id) => (w.nodes[id].phase === 'enemy' ? ((near?.[id] ?? 0) > 0 && w.now - w.nodes[id].aboutAt < WAR.place.holds ? 0 : (w.budget[id] ?? 0) - wholeAt(plan, id) * MEN.keeps.share) : w.nodes[id].garrison - (id === homeOf(plan).id ? MEN.keeps.ours : MEN.keeps.place)),
+  move(id, n) { if (w.nodes[id].phase === 'enemy') w.budget[id] = Math.max(0, (w.budget[id] ?? 0) + n); else w.nodes[id].garrison = Math.max(0, w.nodes[id].garrison + n); },
+});
+/** How seriously the land takes us: that of the land in which the war is, the loudest of them. */
+const alarmOf = (w: War): number => Object.values(w.lands).reduce((m, l) => (l.mode === 'war' ? Math.max(m, tierOf(l.alert)) : m), 0);
+const around = (s: Step, news: OutpostNews[]): OutpostsAround => ({ now: s.now, online: s.w.online > 0 && s.now - s.w.onlineSince >= WELCOME_MS ? s.w.online : 0, alarm: alarmOf(s.w), dice: s.w, near: s.a.posts?.near ?? {}, seen: s.a.posts?.seen ?? new Set(), news });
+/** Whoever comes back to an empty server finds everything where it was for a moment. */
+const WELCOME_MS = 5000;
+
+/** Once a step. */
+export function tendFront(s: Step): void { if (!s.w.front) return; const news: OutpostNews[] = []; tendOutposts(s.plan, s.w.front, placesOf(s.plan, s.w, s.a.near), s.dt, around(s, news)); hear(s, news); }
+export function frontDeed(s: Step, d: OutpostDeed): void {
+  if (!s.w.front) return; const news: OutpostNews[] = []; outpostDeed(s.plan, s.w.front, placesOf(s.plan, s.w), d, { ...around(s, news), online: Math.max(1, s.w.online) }); if (d.t === 'fell' || d.t === 'foe') wake(s, d.id, WAR.alert.man * 0.5 * d.n); hear(s, news);
+}
+function hear(s: Step, news: readonly OutpostNews[]): void { for (const n of news) if (n.t === 'outpostTaken' && n.by === 'ours') wake(s, n.id, WAR.alert.camp); s.news.push(...news); }
+function wake(s: Step, id: OutpostId, much: number): void { const net = netOf(s.plan), of = net.sites.find((q) => q.id === id)?.post?.of; if (of && s.w.nodes[of].phase === 'enemy') stirUp(s.plan, s.w, of, much, s.now); }
+/** What was saved, or the first morning. A war older than this front, or on another land, begins one: ours is what lies round the portal and round every place we have. */
+export function openFront(plan: FrontPlan, w: War, saved: unknown): OutpostsWar { return outpostsFrom(plan, saved) ?? beginOutposts(plan, placesOf(plan, w), w.now, alarmOf(w)); }
+
+// ── The roads: whoever sits beside one has it ───────────────────────────────────
+export interface RoadPost { readonly id: OutpostId; /** Its number in the net, and metres along the road from its first end. */ readonly site: number; readonly at: number }
+const BESIDE_M = 75, roads = new WeakMap<object, readonly (readonly RoadPost[])[]>();
+/** Of every road between two places: the outposts beside it. */
+export function postsOnRoads(plan: FrontPlan): readonly (readonly RoadPost[])[] {
+  const net = netOf(plan), had = roads.get(net); if (had) return had;
+  const out: RoadPost[][] = plan.ways.map((w) => {
+    const list: RoadPost[] = []; net.sites.forEach((s, site) => { if (!s.post?.road) return; let best = BESIDE_M, at = -1, gone = 0; for (let i = 1; i < w.points.length; i++) { const [ax, az] = w.points[i - 1]!, [bx, bz] = w.points[i]!, dx = bx - ax, dz = bz - az, l = hypot(dx, dz) || 1, t = Math.max(0, Math.min(1, ((s.x - ax) * dx + (s.z - az) * dz) / (l * l))), d = hypot(ax + dx * t - s.x, az + dz * t - s.z); if (d < best) { best = d; at = gone + t * l; } gone += l; } if (at >= 0) list.push({ id: s.post.id, site, at }); });
+    return list.sort((a, b) => a.at - b.at);
+  });
+  roads.set(net, out); return out;
+}
+/** Those on all the roads that lead to a place. */
+export function postsRound(plan: FrontPlan, id: NodeId): readonly RoadPost[] { const seen = new Set<OutpostId>(), out: RoadPost[] = []; plan.ways.forEach((w, i) => { if (w.a === id || w.b === id) for (const p of postsOnRoads(plan)[i]!) if (!seen.has(p.id)) { seen.add(p.id); out.push(p); } }); return out; }
+const sits = (o: OutpostsWar, p: RoadPost, side: 'ours' | 'theirs'): boolean => { const w = o.posts[p.id]; return w?.by === side && w.men >= 1; };
+/** Theirs beside it: no wagon of ours gets through. Ours beside it: no column of theirs. */
+export const roadHeldBy = (plan: FrontPlan, o: OutpostsWar, way: number, side: 'ours' | 'theirs'): boolean => postsOnRoads(plan)[way]!.some((p) => sits(o, p, side));
+
+// ── Whose ground, and who is cut off ────────────────────────────────────────────
+const frontIn = (plan: FrontPlan, w: object): Front | null => { const o = (w as Partial<War>).front; return o ? { plan, o, p: placesOf(plan, w as War) } : null; };
+export const frontOf = (plan: FrontPlan, w: War): Front | null => frontIn(plan, w);
+BY_OUTPOSTS.whose = (plan, w, x, z) => { const f = frontIn(plan, w); if (!f) return null; const g = groundAt(f, x, z); return g === 'held' ? 'nobody' : g; };
+BY_OUTPOSTS.cutOff = (plan, w, x, z) => { const f = frontIn(plan, w); return f && cutOffAt(f, x, z); };

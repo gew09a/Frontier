@@ -1,5 +1,6 @@
 import { across } from './net.ts';
-import { isGap, sideOf, warAt, type OutpostsWar, type Places } from './state.ts';
+import { isGap, isHushed } from './first.ts';
+import { sideOf, warAt, type OutpostsWar, type Places } from './state.ts';
 import { HEAT, MEN, POST, type Stage } from './tuning.ts';
 import type { Net, Side } from './types.ts';
 
@@ -33,7 +34,7 @@ export function wantOf(net: Net, o: OutpostsWar, l: Lay, i: number, alarm: numbe
   if (!l.front[i]) return post.worth < POST.watchWorth || !post.road ? { stage: 0, men: 0 } : w.built >= 3.9 ? { stage: 4, men: POST.fort } : { stage: 1, men: POST.watch };
   if (yields(net, o, l, i)) return { stage: 0, men: 0 };
   const hot = w.heat >= HEAT.hot || (side === 'theirs' && alarm >= 1), calm = w.heat < HEAT.calm && !hot, after = hot ? POST.after.hot : POST.after.calm, long = (now - (w.front ?? now)) * (hot && alarm >= 2 ? 1.6 : 1);
-  if (calm && side === 'theirs' && w.built < 1.5 && isGap(net, i)) return { stage: 0, men: 0 };
+  if (calm && w.built < 1.5 && (isHushed(net, i) || (side === 'theirs' && isGap(net, i)))) return { stage: 0, men: 0 };
   let stage = 1; while (stage < 4 && long >= after[stage + 1]!) stage++; stage = Math.max(stage, Math.floor(w.built + 0.01)); return { stage: stage as Stage, men: POST.men[side][stage]! };
 }
 /** How much it matters that somebody, or a wagon, is sent there: what has happened there, how many of the others look at it, how few they are; then the lie of the land, what stands there already, and what lies right behind it. */

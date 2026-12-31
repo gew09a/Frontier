@@ -1,4 +1,5 @@
 import type { RegionId } from './continent/api.ts';
+import { FRONT_ON } from './frontline/outposts/switch.ts';
 import { FRONTLINE } from './frontline/world.ts';
 import type { WorldDef, WorldId } from './frontline/world.ts';
 
@@ -26,7 +27,7 @@ export const WORLD: WorldDef = isWorldId(told) ? WORLDS[told] : ALDERMARK;
 /** The Aldermark is played here, with everything that belongs to it. */
 export const AT_HOME = WORLD.id === 'aldermark';
 /** What a helper thread of this page has to be called, so that it plays the same world. */
-export const helperName = (name: string): string => (AT_HOME ? name : `${name} world=${WORLD.id}`);
+export const helperName = (name: string): string => (AT_HOME ? name : `${name} world=${WORLD.id}${FRONT_ON ? ' front=1' : ''}`);
 
 const mine = WORLD.countries && new Set<string>(WORLD.countries.map((c) => c.id));
 /** Is this a country of the world that is played here? What belongs to any other is left out. */

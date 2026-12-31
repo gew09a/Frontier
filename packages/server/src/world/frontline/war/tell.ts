@@ -1,4 +1,4 @@
-import { gist, nodeOf, picketOf, say, whereIs, wireConvoys, wireLands, wireNode, wirePickets, type News, type NodeId, type War, type WireNode, type WirePicket } from '@frontier/shared/frontline';
+import { gist, nodeOf, outpostOf, outpostNet, picketOf, say, whereIs, wireConvoys, wireLands, wireNode, wirePickets, type News, type NodeId, type OutpostId, type War, type WireNode, type WirePicket } from '@frontier/shared/frontline';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import { selfOf, type FrontWar } from './state.ts';
 
@@ -22,7 +22,7 @@ export function tellNews(f: FrontWar): void {
   f.toldConvoys = text; f.sendAt = f.zone.now + EVERY_MS;
   f.tell({ t: 'convoys', list });
 }
-const NEAR_M = 70;
+const NEAR_M = 70, POST_R = 30;
 /** Nearer than this to the edge of a place, or to a wagon, one is told in big letters. Whoever is further off reads it in small ones, one line in so long; what he misses stands on the map and in the book. */
 const HERE_M = 260, WAGON_M = 180, FAR_EVERY_MS = 25_000;
 export function sayNews(f: FrontWar, news: readonly News[], was: War): void {
@@ -30,7 +30,7 @@ export function sayNews(f: FrontWar, news: readonly News[], was: War): void {
   for (const n of news) {
     const s = say(plan, n);
     if (!s) continue;
-    const post = s.picket ? picketOf(plan, s.picket) : undefined, node = s.place ? nodeOf(plan, s.place) : post ? { x: post.x, z: post.z, r: post.r } : null, c = 'convoy' in n ? was.convoys.find((o) => o.id === n.convoy) ?? f.war.convoys.find((o) => o.id === n.convoy) : undefined, road = c ? whereIs(plan, c) : null, goal = 'to' in n && n.t !== 'wagonLost' && n.t !== 'ambush' ? nodeOf(plan, n.to) : null;
+    const post = s.post ? outpostOf(outpostNet(plan), s.post as OutpostId) : s.picket ? picketOf(plan, s.picket) : undefined, node = s.place ? nodeOf(plan, s.place) : post ? { x: post.x, z: post.z, r: 'r' in post ? post.r : POST_R } : null, c = 'convoy' in n ? was.convoys.find((o) => o.id === n.convoy) ?? f.war.convoys.find((o) => o.id === n.convoy) : undefined, road = c ? whereIs(plan, c) : null, goal = 'to' in n && n.t !== 'wagonLost' && n.t !== 'ambush' && n.t !== 'bandOut' ? nodeOf(plan, n.to) : null;
     for (const p of zone.players.values()) {
       const near = (at: { x: number; z: number } | null, m: number): boolean => at !== null && Math.hypot(p.move.x - at.x, p.move.z - at.z) < m;
       if (s.loud === 'near') { if (!node || near(node, node.r + NEAR_M)) p.outbox.push({ t: 'notice', kind: s.bad ? 'siege' : 'info', text: s.text }); continue; }

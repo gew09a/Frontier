@@ -9,6 +9,8 @@ import { answer, cameToCamp } from './places/answer.ts';
 import { pusherFell, streetFell, thingDone } from './places/storm.ts';
 import type { Stage, ThingKey } from './places/streets.ts';
 import { MASTER } from './master/limits.ts';
+import { frontDeed, tendFront } from './outposts/war.ts';
+import type { OutpostDeed } from './outposts/step.ts';
 import type { Will } from './master/types.ts';
 import { copyWar, freshPicket, isOurs, type ConvoyWar, type NodeWar, type War } from './state.ts';
 import { idsOf, nodeOf, placeSize } from './theatre.ts';
@@ -43,6 +45,7 @@ export function advance(plan: FrontPlan, war: War, a: Around): After {
     const dt = Math.min(a.online === 0 && !idsOf(plan).some((id) => w.nodes[id].contest?.night) ? ASLEEP : SLICE, a.now - w.now), s: Step = { plan, w, now: w.now + dt, dt, a, news };
     w.now = s.now;
     for (const l of plan.lands) tendLand(s, l);
+    tendFront(s);
     for (const c of [...w.convoys]) march(s, c);
     if (w.now >= w.next) { w.next = w.now + 60_000; for (const l of plan.lands) attack(s, l); }
   }
@@ -105,6 +108,7 @@ export type Deed =
   /** Trouble behind the lines (incidents/): so many come at a banner of ours out of a place of the wild; so much of what lies there is gone; and which places have such a door at their back. */
   | { t: 'breach'; node: NodeId; men: number; by: string } | { t: 'robbed'; node: NodeId; n: number } | { t: 'behind'; nodes: readonly NodeId[] }
   /** What the halls give them just now (halls/). */ | { t: 'gifts'; gifts: Gifts }
+  /** At an outpost, or to those on their way there (outposts/). */ | { t: 'front'; d: OutpostDeed }
   /** The game master (master/): men out of the troops there, by road, as many as there are at most; and what they want at the moment. */
   | { t: 'order'; from: NodeId; to: NodeId; men: number; lead?: string; night?: true } | { t: 'will'; will: Will }
   | { t: 'wake'; node: NodeId; to: NodeWar['ready'] } /** A column has come to the main place of a land, or so it seems. */ | { t: 'pitch'; node: NodeId }
@@ -206,6 +210,7 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
     case 'will': if (d.will.aims.length + d.will.raids.length) w.will = d.will; else delete w.will; break;
     case 'robbed': { const n = w.nodes[d.node]; spend(n.goods, Math.min(total(n.goods), d.n)); break; }
     case 'gifts': w.gifts = d.gifts; break;
+    case 'front': frontDeed(s, d.d); break;
     case 'behind': if (d.nodes.length) w.behind = [...d.nodes]; else delete w.behind; break;
     case 'pitch': { const n = w.nodes[d.node]; if (n.phase === 'enemy' && seatAt(s, d.node)) { n.answer = { nextAt: now + 60_000, column: -1 }; cameToCamp(s, d.node, -1); } break; }
     case 'bell': { const n = w.nodes[d.node]; if (n.phase !== 'enemy') break; n.alert = Math.max(n.alert, ROUSE.warnAt); stirUp(plan, w, d.node, WAR.alert.man, now); rouse(rousing(s), d.node, n); break; }

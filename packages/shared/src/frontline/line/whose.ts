@@ -80,7 +80,11 @@ export const holds = (p: { readonly phase: Phase; readonly keeping?: boolean } |
 type WarLike = { readonly nodes: Readonly<Record<NodeId, { readonly phase: Phase; readonly contest?: { readonly why: 'taking' | 'keeping' } | null; readonly before?: unknown }>> };
 export const phasesOf = (w: WarLike): Phases => (id) => { const n = w.nodes[id]; return n && { phase: n.phase, keeping: n.contest?.why === 'keeping', before: n.before }; };
 export const whoseIs = (plan: FrontPlan, of: Phases, x: number, z: number): 'ours' | 'theirs' | 'nobody' => { const id = groundOf(plan, x, z); return id === null ? 'nobody' : holds(of(id)) ? 'ours' : 'theirs'; };
-export const whose = (plan: FrontPlan, w: WarLike, x: number, z: number): 'ours' | 'theirs' | 'nobody' => whoseIs(plan, phasesOf(w), x, z);
+/** With the new front the outposts say whose ground is whose, and who is cut off (outposts/war.ts, which puts itself in here: it needs this file, and not the other way round). */
+export const BY_OUTPOSTS: { whose: ((plan: FrontPlan, w: object, x: number, z: number) => 'ours' | 'theirs' | 'nobody' | null) | null; cutOff: ((plan: FrontPlan, w: object, x: number, z: number) => boolean | null) | null } = { whose: null, cutOff: null };
+export const whose = (plan: FrontPlan, w: WarLike, x: number, z: number): 'ours' | 'theirs' | 'nobody' => BY_OUTPOSTS.whose?.(plan, w, x, z) ?? whoseIs(plan, phasesOf(w), x, z);
+/** One of the exceptions: a siege camp of ours. */
+export const inFoothold = (plan: FrontPlan, of: Phases, x: number, z: number): boolean => FOOTHOLDS.some((f) => { for (const q of f(plan, of)) if (hypot(q.x - x, q.z - z) < q.r) return true; return false; });
 /**
  * What lies before their line: all that is ours, and the places next to the portal whoever has them. Those stand in the open, and people come to them out of
  * the wild country; the first line of the Vhar runs behind them (the maker of the land, 29 December: "theirs begin one narrow further in").
@@ -90,5 +94,5 @@ export function outside(plan: FrontPlan, of: Phases): (id: NodeId) => boolean { 
 export const FOOTHOLDS: ((plan: FrontPlan, of: Phases) => Iterable<{ readonly x: number; readonly z: number; readonly r: number }>)[] = [];
 /** Behind their line: nobody of ours wakes up there, no wagon comes, no horn is heard. */
 export const cutOffBy = (plan: FrontPlan, of: Phases, x: number, z: number): boolean => { const id = groundOf(plan, x, z); if (id === null || outside(plan, of)(id)) return false; for (const f of FOOTHOLDS) for (const q of f(plan, of)) if (hypot(q.x - x, q.z - z) < q.r) return false; return true; };
-export const cutOff = (plan: FrontPlan, w: WarLike, x: number, z: number): boolean => cutOffBy(plan, phasesOf(w), x, z);
+export const cutOff = (plan: FrontPlan, w: WarLike, x: number, z: number): boolean => { const o = BY_OUTPOSTS.cutOff?.(plan, w, x, z) ?? null; return o === null ? cutOffBy(plan, phasesOf(w), x, z) : o && !inFoothold(plan, phasesOf(w), x, z); };
 export const distance = (a: { x: number; z: number }, b: { x: number; z: number }): number => hypot(a.x - b.x, a.z - b.z);

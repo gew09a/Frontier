@@ -1,7 +1,8 @@
 import type { NodeId } from '../types.ts';
 import { wantOf } from './front.ts';
 import type { Round } from './men.ts';
-import { stuffKind, warAt, type OutpostWar } from './state.ts';
+import { stuffKind } from './first.ts';
+import { warAt, type OutpostWar } from './state.ts';
 import { HEAT, POST, STRIP, STUFF } from './tuning.ts';
 import type { OutpostId, Side } from './types.ts';
 

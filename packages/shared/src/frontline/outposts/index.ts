@@ -2,10 +2,17 @@ export type { Lie, Link as OutpostLink, LinkId, Net as OutpostNet, OutpostDef, O
 export { fieldOf, type Field } from './field.ts';
 export { netOf as outpostNet, siteNo, siteAt, linkNo, postOf as outpostOf, neighbours, footway } from './net.ts';
 export { NET, POST, STRIP, STUFF, MEN, HEAT, PRESS, CLASH, TAKE, BEGIN, type Stage as OutpostStage } from './tuning.ts';
-export { copyOutposts, isHomely, sideOf as sideOfSite, warAt as outpostAt, type Band, type OutpostsWar, type OutpostWar, type Places } from './state.ts';
+export { HUSHED, isHomely, isHushed } from './first.ts';
+export { FRONT_ON } from './switch.ts';
+export { copyOutposts, sideOf as sideOfSite, warAt as outpostAt, type Band, type OutpostsWar, type OutpostWar, type Places } from './state.ts';
 export { layOf, wantOf, yields, type Lay } from './front.ts';
 export { loadsIn } from './grow.ts';
 export { barricadeOf, type Barricade } from './barricade.ts';
 export { etaMs, leftOf as metresLeft, legOf, paceOf } from './men.ts';
 export { beginOutposts, outpostDeed, outpostsFrom, tendOutposts, type OutpostDeed, type OutpostNews, type OutpostsAround } from './step.ts';
+export { siteName } from './names.ts';
+export { frontOf, openFront, placesOf, postsOnRoads, postsRound, roadHeldBy, type RoadPost } from './war.ts';
+export { YARD_R, standsAt, viewKeyOf, yardOf, type Post as YardPost, type Yard, type YardItem, type YardView } from './yard.ts';
+export { alongWay, metresAlong, squareOf, takeNet, wayOfBand, whereBand, wireBands, wireNet, wireOutposts, type OutpostServerMsg, type WireBand, type WireNet, type WireOutpost } from './wire.ts';
+export { hasNet } from './net.ts';
 export { cutOffAt, groundAt, layNow, menOf, nextSite, type Front } from './ask.ts';

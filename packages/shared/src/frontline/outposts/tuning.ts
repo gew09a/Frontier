@@ -36,7 +36,7 @@ export const MEN = {
   mps: 2.3, /** They look round for who is needed where once in so long, and so many parties set out at once at most, and are on the road together. */ look: 15 * S, atOnce: 2, about: { theirs: 9, ours: 4 },
   /** In one party. */ least: 2, most: { theirs: 6, ours: 4 },
   /** Nobody comes from further off than this. */ far: 3200, /** With nobody to spare anywhere, an outpost that matters so much less gives men to another. */ gives: 4,
-  /** What a place keeps at home: of theirs, a share of what it has when it is whole; ours, so many. */ keeps: { share: 0.62, ours: 9 },
+  /** What a place keeps at home: of theirs, a share of what it has when it is whole; ours, so many at the portal and in any other place. */ keeps: { share: 0.62, ours: 9, place: 5 },
 } as const;
 export const HEAT = {
   /** Where they have lost one, the next ones hear of it, and those behind them. */ next: 1, second: 0.45, /** One of theirs has fallen there. */ man: 0.06, most: 4, /** Half of it is forgotten in so long. */ half: 70 * MIN,
@@ -64,4 +64,4 @@ export const TAKE = {
 /** Cut off: no way over their own ground leads to a place of theirs. Nobody comes, nothing is built, they fight worse, and one runs off in so long. */
 export const STARVES = 100 * S;
 /** The first morning: nobody of theirs sits nearer to the portal than this, and they never come so far later on. */
-export const BEGIN = { quiet: 430, /** So many of a hundred of their first outposts are empty, besides those that are only open ground or the edge of a wood: gaps to slip through. */ gaps: 25 } as const;
+export const BEGIN = { quiet: 430, /** So many of a hundred of their first outposts are empty, besides those that are only open ground or the edge of a wood: gaps to slip through. */ gaps: 25, /** No fire so near to where the first evening is played. */ hush: 200 } as const;

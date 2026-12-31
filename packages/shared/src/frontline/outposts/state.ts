@@ -1,10 +1,4 @@
-import { hypot } from '../../exact.ts';
-import { hashString } from '../../rng.ts';
-import { placeOf } from '../places/types.ts';
-import { homeOf } from '../theatre.ts';
-import type { FrontPlan, NodeDef, NodeId } from '../types.ts';
-import { netOf } from './net.ts';
-import { BEGIN, PRESS, STUFF } from './tuning.ts';
+import type { NodeId } from '../types.ts';
 import type { Net, OutpostId, Side, SiteId } from './types.ts';
 
 /** One outpost in the war. Plain JSON. */
@@ -31,17 +25,6 @@ export interface OutpostsWar {
   posts: Record<OutpostId, OutpostWar>; bands: Band[]; ids: number;
   /** Loads of timber and canvas in each place, whoever has it. */ stock: Record<NodeId, number>;
   /** When they look round again who is needed where, and when the next attack may set out. */ lookAt: number; pressAt: number; /** Which of the two sides has looked last: they take turns. */ turn: Side;
-}
-/** Round the portal it is ours from the first morning on, and they never come so far. */
-export const isHomely = (plan: FrontPlan, net: Net, site: number): boolean => { const home = homeOf(plan), s = net.sites[site]!; return s.id === home.id || (s.post !== null && hypot(s.x - home.x, s.z - home.z) < BEGIN.quiet); };
-/** Whether this one is one of the gaps of the first days: never on a road, there somebody always sits. */
-export const isGap = (net: Net, site: number): boolean => { const p = net.sites[site]!.post; return p !== null && !p.road && (p.lie === 'open' || p.lie === 'wood' || hashString(`gap ${p.id}`) % 100 < BEGIN.gaps); };
-export const stuffKind = (n: NodeDef): keyof typeof STUFF.holds => (n.ring === 0 ? 'home' : placeOf(n));
-/** Ours round the portal and round every place that is ours, all the rest theirs; nobody there yet (step.ts, `beginOutposts`). */
-export function newOutposts(plan: FrontPlan, p: Pick<Places, 'side'>, now: number): OutpostsWar {
-  const net = netOf(plan), posts: Record<OutpostId, OutpostWar> = {};
-  net.sites.forEach((s, i) => { if (s.post) posts[s.post.id] = { by: isHomely(plan, net, i) || (s.post.of !== null && s.post.of !== homeOf(plan).id && p.side(s.post.of) === 'ours') ? 'ours' : 'theirs', at: now, men: 0, built: 0, stuff: 0, heat: 0 }; });
-  return { key: net.key, posts, stock: Object.fromEntries(plan.nodes.map((n) => [n.id, STUFF.holds[stuffKind(n)]])), bands: [], ids: 1, lookAt: now, pressAt: now + PRESS.welcome, turn: 'ours' };
 }
 /** A copy that may be written to. */
 export function copyOutposts(o: OutpostsWar): OutpostsWar {
