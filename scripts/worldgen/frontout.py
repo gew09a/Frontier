@@ -213,7 +213,7 @@ def write(m, say):
         if c['bridge'] and not c.get('again'):
             sites.append(dict(id=f'f_bridge_{len(sites)}', kind='bridge', region=region(c['x'], c['z']), x=round(c['x'], 1), z=round(c['z'], 1), yaw=round(c['yaw'], 3), r=round(c['reach'], 1), level=round(c['deck'], 2)))
     pack.OUT = os.path.join(OUT, 'assets', 'frontline')
-    pack.write(H5, maps, m['rivers'], m['roads'], sites, m['lakes'], dict(biomes=BIOMES, regions=COUNTRIES))
+    pack.write(H5, maps, m['rivers'], m['roads'], sites, m['lakes'], dict(biomes=BIOMES, regions=COUNTRIES, firm=True))
     write_ts(laid, m)
     feet = m['feet']
     np.savez_compressed(os.path.join(CACHE, 'frontline.npz'), h=h, who=who, a=a, steep=steep, inland=m['inland'], feet=feet, lake=m['lake'], core=m['core'])

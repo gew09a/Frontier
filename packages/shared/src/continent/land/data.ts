@@ -21,6 +21,8 @@ export interface LandMeta {
   format: number; hash: string;
   /** Height = low + step * stored. */
   low: number; step: number;
+  /** A road keeps its whole width beside a stream. Left out: the bank of the stream eats into it, as the Aldermark has always had it. */
+  firm?: boolean;
   biomes: BiomeId[]; regions: RegionId[];
   lakes: LakeDef[]; layers: LayerMeta[]; sites: Site[];
 }

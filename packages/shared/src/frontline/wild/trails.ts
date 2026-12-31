@@ -39,6 +39,8 @@ function* leg(a: P, b: P, known: Map<string, number>): Generator<void, P[] | nul
   }
   return null;
 }
+/** No further from every place than this: nobody looks for one of them behind the last hill. */
+const FAR_M = 1250;
 /** Bite by bite: call it until it says it is done. Closed: the last point leads back to the first. Null when its countries have no room for one. */
 export function* layTrail(g: GreatOne): Generator<void, readonly P[] | null> {
   const rng = mulberry32(hashString(`trail ${g.id}`)), known = new Map<string, number>(), spots: P[] = [];
@@ -46,7 +48,7 @@ export function* layTrail(g: GreatOne): Generator<void, readonly P[] | null> {
   for (const n of FRONT_PLAN.nodes) { lo = [Math.min(lo[0]!, n.x - 700), Math.min(lo[1]!, n.z - 700)]; hi = [Math.max(hi[0]!, n.x + 700), Math.max(hi[1]!, n.z + 700)]; }
   for (let k = 0; k < 9000 && spots.length < 260; k++) {
     const x = lo[0]! + rng() * (hi[0]! - lo[0]!), z = lo[1]! + rng() * (hi[1]! - lo[1]!), c = regionAt(x, z);
-    if (c !== null && g.in.includes(natureOf(c, biomeAt(x, z))) && walks(x, z)) spots.push({ x, z });
+    if (c !== null && g.in.includes(natureOf(c, biomeAt(x, z))) && walks(x, z) && FRONT_PLAN.nodes.some((n) => hypot(n.x - x, n.z - z) < FAR_M)) spots.push({ x, z });
     if (k % 12 === 11) yield;
   }
   if (spots.length < 4) return null;

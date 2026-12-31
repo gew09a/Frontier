@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { contSlope, depthAt, installLand, resolveCollisions, type Collider, type CollisionWorld } from '@frontier/shared';
+import { contHeight, contSlope, depthAt, installLand, resolveCollisions, type Collider, type CollisionWorld } from '@frontier/shared';
 import { FRONT_PLAN as plan, LINE, SQUADS, bordersOf, burn, cutOffBy, fallen, groundOf, homeOf, lineFrom, lineNear, linksOf, oursAt, roadStretch, stretchLook, stretchOf, tendLine, viewAt, wayOpen, wireLines, worksBuilt, worksOf, type LineState, type NodeId, type Phases, type Stretch } from '@frontier/shared/frontline';
 import { readLand } from '../src/world/land.ts';
 
 installLand(readLand(new URL('../../shared/assets/frontline/', import.meta.url)));
 const home = homeOf(plan).id, ours = (...ids: NodeId[]): Phases => (id) => ({ phase: id === home || ids.includes(id) ? 'front' : 'enemy' }), none = new Set<never>(), first = (): LineState => tendLine(plan, ours(), undefined, 0, none), next = linksOf(plan, home).map((l) => l.to);
-const some = (s: LineState): Stretch => { const b = bordersOf(plan).find((q) => s.fronts[q.id] && q.stretches.some((r) => r.road))!; return b.stretches.find((r) => r.road)!; };
+const some = (s: LineState): Stretch => { const b = bordersOf(plan).find((q) => s.fronts[q.id] && /* not our own ground on the first day */ !q.id.split('|').includes(home) && q.stretches.some((r) => r.road))!; return b.stretches.find((r) => r.road)!; };
 
 /** Nothing but these. */
 const wall = (list: readonly Collider[]): CollisionWorld => ({ bounds: { minX: -1e5, maxX: 1e5, minZ: -1e5, maxZ: 1e5 }, height: () => 0, query: (x: number, z: number, r: number) => list.filter((c) => Math.hypot(c.x - x, c.z - z) < r + 12) }) as unknown as CollisionWorld;
 
 describe('whose ground a spot is', () => {
   it('gives every place its own ground, and all of a road to the two at its ends, where the land can be shut', () => {
-    for (const n of plan.nodes) for (const [dx, dz] of [[0, 0], [n.r * 0.6, 0], [0, -n.r * 0.6]] as const) if (depthAt(n.x + dx, n.z + dz) < 0.2) expect(groundOf(plan, n.x + dx, n.z + dz), n.name).toBe(n.id);
+    for (const n of plan.nodes) for (const [dx, dz] of [[0, 0], [n.r * 0.6, 0], [0, -n.r * 0.6]] as const) if (depthAt(n.x + dx, n.z + dz) < 0.2 && /* under a rock on which a place stands it is not its own ground */ Math.abs(contHeight(n.x + dx, n.z + dz) - contHeight(n.x, n.z)) < 22) expect(groundOf(plan, n.x + dx, n.z + dz), n.name).toBe(n.id);
     for (const l of plan.lands) if (l.narrows) for (const w of l.ways) for (const [x, z] of w.points) expect([w.a, w.b], `${w.a} ${w.b} at ${x}, ${z}`).toContain(groundOf(plan, x, z));
     expect(groundOf(plan, 5000, 5000)).toBeNull();
   });

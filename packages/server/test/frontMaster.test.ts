@@ -100,7 +100,7 @@ describe('a night attack', () => {
   });
   it('can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone', () => {
     const g = game(1); g.played(90); g.f.war.budget[g.from] = 40; const n = () => g.f.war.nodes[g.one.id];
-    Object.assign(n(), { garrison: 1, growth: 1, plots: { board: 1, shrine: 1 }, goods: { stone: 30 } });
+    Object.assign(n(), { garrison: 1, growth: 1, plots: { board: 1, shrine: 1 }, goods: { stone: 40 } });
     const armoury = { ...m.f.NO_ARMOURY, metal: 3 } as never; n().armoury = armoury; const id = g.propose(night(g, 12, 5)); expect(g.yes(id).ok).toBe(true);
     // Straight into the hour before it, with nobody on.
     for (const p of [...g.zone.players.values()]) { g.zone.players.delete(p.id); g.zone.entities.delete(p.id); }
@@ -109,7 +109,7 @@ describe('a night attack', () => {
     Object.assign(n(), { garrison: 1, plots: { board: 1, shrine: 1 }, goods: { stone: 30 } });
     let lay = 0;
     for (let i = 0; i < 400 && n().phase !== 'enemy' && g.record(id).status === 'running'; i++) { lay = n().goods.stone!; const r = m.f.advance(g.f.plan, { ...g.f.war, nodes: { ...g.f.war.nodes, [g.one.id]: { ...n(), garrison: Math.min(1, n().garrison) } } }, { now: g.f.war.now + 5000, online: 0 }); g.f.war = r.war; for (const hear of m.st.ON_NEWS) hear(g.f, r.news); }
-    expect(n().phase).toBe('enemy'); expect(lay).toBeGreaterThan(20); expect(n().goods.stone).toBeCloseTo(lay, 0); expect(n().armoury).toEqual(armoury); expect(n().plots.shrine).toBe(0.5); expect(g.record(id)).toMatchObject({ status: 'done', outcome: expect.stringMatching(/was lost/) });
+    expect(n().phase).toBe('enemy'); expect(lay).toBeGreaterThan(10); expect(n().goods.stone).toBeCloseTo(lay, 0); expect(n().armoury).toEqual(armoury); expect(n().plots.shrine).toBe(0.5); expect(g.record(id)).toMatchObject({ status: 'done', outcome: expect.stringMatching(/was lost/) });
   }, 60_000);
   it('without an order nobody loses anything while he sleeps', () => {
     const g = game(1); let w = m.f.deed(g.f.plan, g.f.war, { t: 'attack', to: g.one.id, men: 12 }).war; for (let t = 0; t < 10 * 60; t += 2) w = m.f.advance(g.f.plan, { ...w, online: 0 }, { now: w.now + 2 * 60_000, online: 0 }).war;

@@ -147,24 +147,13 @@ def along(pts, step=6.0):
 
 
 def path(sheet, h, p, k):
-    """A path feet have worn: a shelf two men wide in the hillside, rising evenly from one end to the other. level: it only follows what is cut there already."""
-    if p.get('level'):
+    """A path along a crest that has been made for it (spine) goes up and down with it, and only its steps are taken off. All others look for their way when the land is done (trails.py)."""
+    if not p.get('over'):
         return h
-    x, z, t = along(p['line'], 10.0)
-    if p.get('over'):
-        # Along a crest that has been made for it (spine) it goes up and down with it, and only its steps are taken off.
-        c, r = [np.clip(((a - o) / sheet.cell).round().astype(int), 0, n - 1) for a, o, n in ((x, sheet.x0, h.shape[1]), (z, sheet.z0, h.shape[0]))]
-        win, d, (lv,) = sheet.lie(np.stack([x, z, gaussian_filter1d(h[r, c].astype(float), 2.0, mode='nearest')], 1), 70, 0)
-        h[win] = np.where(d < 7, lv, h[win])
-        return h
-    at = lambda a, b: float(np.median(h[max(int((b - sheet.z0) / sheet.cell) - 1, 0):, max(int((a - sheet.x0) / sheet.cell) - 1, 0):][:3, :3]))
-    y0, y1 = at(x[0], z[0]), at(x[-1], z[-1])
-    y = y0 + (y1 - y0) * t / t[-1]
-    win, d, (lv,) = sheet.lie(np.stack([x, z, y], 1), 70, 0)
-    out = np.maximum(d - 2.6, 0)
-    was = h[win]
-    # Cut into the slope above, banked up below; both as steep as earth and stones will lie.
-    h[win] = np.where(d < 60, np.clip(was, lv - 1.05 * out, lv + 1.5 * out), was)
+    x, z, _t = along(p['line'], 10.0)
+    c, r = [np.clip(((a - o) / sheet.cell).round().astype(int), 0, n - 1) for a, o, n in ((x, sheet.x0, h.shape[1]), (z, sheet.z0, h.shape[0]))]
+    win, d, (lv,) = sheet.lie(np.stack([x, z, gaussian_filter1d(h[r, c].astype(float), 2.0, mode='nearest')], 1), 70, 0)
+    h[win] = np.where(d < 7, lv, h[win])
     return h
 
 

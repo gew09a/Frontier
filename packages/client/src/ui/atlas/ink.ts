@@ -40,7 +40,7 @@ interface Letter { readonly c: string; readonly w: number; readonly x: number; r
 export interface Ink { draw(e: Eye, o: Hole, scale: number, s: Scene): void; /** The zone of the continent under a point of the land, or null. */ zoneAt(x: number, z: number, c: Continent): string | null }
 export function createInk(canvas: HTMLCanvasElement): Ink {
   const g = canvas.getContext('2d')!;
-  let water: { p: Path2D; half: number }[] | null = null, roads: { p: Path2D; paved: boolean }[] = [], names: { text: string; long: number; line: (readonly [number, number])[] }[] = [], big: { rings: { name: string; p: Path2D }[]; veil: Path2D; roads: Path2D[]; rivers: Path2D; borders: Path2D } | null = null, bigOf: Continent | null = null, letters: Letter[] = [], setAs = '';
+  let water: { p: Path2D; half: number }[] | null = null, roads: { p: Path2D; paved: boolean }[] = [], paths: Path2D[] = [], names: { text: string; long: number; line: (readonly [number, number])[] }[] = [], big: { rings: { name: string; p: Path2D }[]; veil: Path2D; roads: Path2D[]; rivers: Path2D; borders: Path2D } | null = null, bigOf: Continent | null = null, letters: Letter[] = [], setAs = '';
   const lay = (): void => {
     if (water) return;
     water = []; names = [];
@@ -51,7 +51,7 @@ export function createInk(canvas: HTMLCanvasElement): Ink {
       if (long > 1500) names.push({ text: r.name, long, line: p.filter((_, i) => i % 6 === 0).map((q) => [q.x, q.z] as const) });
     }
     names.sort((a, b) => b.long - a.long);
-    roads = contRoads().map((r) => ({ p: pathOf(smooth(r.points.map((q) => [q.x, q.z] as const), 2)), paved: r.paved })).sort((a, b) => Number(a.paved) - Number(b.paved));
+    paths = contRoads().filter((r) => r.path).map((r) => pathOf(smooth(r.points.map((q) => [q.x, q.z] as const), 2))); roads = contRoads().filter((r) => !r.path).map((r) => ({ p: pathOf(smooth(r.points.map((q) => [q.x, q.z] as const), 2)), paved: r.paved })).sort((a, b) => Number(a.paved) - Number(b.paved));
   };
   /**
    * Letters along a river, upright, where it runs straightest and nothing else lies: at the same spot however the map is pushed. Null: nowhere.
@@ -92,6 +92,8 @@ export function createInk(canvas: HTMLCanvasElement): Ink {
     const wet = (half: number): number => Math.max(0.8, Math.min(2.6, half * 0.26), half * 2 * k);
     for (const w of water!) stroke(w.p, BANK, wet(w.half) + 1.3, k);
     for (const w of water!) stroke(w.p, WATER, wet(w.half), k);
+    // What feet have worn is a dotted line, and only from near by.
+    if (k > 0.13) { g.setLineDash([3.2 / k, 3 / k]); for (const p of paths) stroke(p, DARK, 2.4, k); for (const p of paths) stroke(p, TRACK, 1.2, k); g.setLineDash([]); }
     const wide = (paved: boolean): number => (paved ? Math.max(2.1, Math.min(6, 8 * k)) : Math.max(1.15, Math.min(4, 5.5 * k)));
     for (const r of roads) stroke(r.p, ROAD_RIM, wide(r.paved) + (r.paved ? 2 : 1.5), k);
     for (const r of roads) stroke(r.p, r.paved ? PAVED : TRACK, wide(r.paved), k);

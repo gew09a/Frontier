@@ -37,7 +37,7 @@ function camp(s: Desk, i: number, o: Spot & { r: number }): void {
     s.part(`camp:${i}:${k}`); const side = (k % 2 ? 1 : -1) * half, p = s.room(by(o, side * (R + G * 0.9), -R * 0.3), G + 2, { within: 16, steep: 0.28 }); if (!p) continue; const g = { ...p, yaw: o.yaw + side * 0.35 }, own: Box[] = [], fire = by(g, 0, G * 0.2);
     s.set('campfire', fire, 0, until(gone, 'char_ring'), 0.95); own.push({ ...fire, yaw: 0, ...sizeOf('campfire', 0.95) });
     for (const e of [-1, 0, 1]) { const q = by(g, e * G * 0.86, -G * (e ? 0.62 : 0.98)), yaw = g.yaw + e * -0.7; s.set('war_tent', q, yaw, burnt, s.dice(0.9, 1.05)); own.push({ ...q, yaw, ...sizeOf('war_tent', 1.05) }); }
-    s.set(k % 2 ? 'weapon_rack' : 'sack_heap', by(g, -side * G * 0.95, G * 0.35), g.yaw + side * 1.3, only); s.set('field_stakes', by(g, side * G * 0.7, G * 1.05), g.yaw + side * 0.35, until(gone, 'field_stakes'));
+    s.set(k % 2 ? 'weapon_rack' : 'sack_heap', by(g, -side * G * 0.95, G * 0.35), g.yaw + side * 1.3, only); s.put('field_stakes', by(g, side * G * 0.7, G * 1.05), g.yaw + side * 0.35, until(gone, 'field_stakes'));
     s.squads.push({ ...g, r: G, quarter: -1, camp: i, n: k, kind: 'sleep', slots: slotsOn({ ...g, r: G, kind: 'sleep', quarter: -1, n: k }, own), door: by(g, 0, -G * 0.5) }); s.clears.push({ it: { ...p, r: G + 2.5 }, when: () => true }); s.yards.push({ it: { ...p, r: G * 0.95, grade: 0.37 }, when: () => true });
   }
 }

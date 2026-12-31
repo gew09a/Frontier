@@ -142,9 +142,9 @@ describe('the war by ear', () => {
     expect(set(asleep)).toContain('children'); expect(set(awake)).not.toContain('children'); expect(set(peace)).toContain('children');
     for (const p of m.f.FRONT_PLAN.nodes) for (const v of [node({}), node({ rdy: 2 }), node({ phase: 'staging' }), node({ phase: 'front', gro: 1 }), node({ phase: 'front', gro: 2 }), node({ phase: 'front', gro: 3 }), node({ phase: 'pacified' })]) for (const name of set(m.places.voicesOf(p, v))) expect(m.bank.soundDef(name as SoundName), name).toBeDefined();
     expect(new Set([asleep, awake, ours, peace].map((v) => JSON.stringify(v))).size).toBe(4);
-    const q = stand({ x: n.banner.x + 30, z: n.banner.z }); q.pass(120); const said = q.notes.length; expect(said).toBeGreaterThan(5); expect(said).toBeLessThan(40);
+    const q = stand({ x: n.banner.x + 30, z: n.banner.z }); q.pass(120); /* The wind over high ground never stops. */ const heard = (): number => q.notes.filter((o) => o.name !== 'pass_moan').length, said = heard(); expect(said).toBeGreaterThan(5); expect(said).toBeLessThan(40);
     // Whoever fights hears the fight.
-    q.me.state = 'combat'; q.pass(4); const then = q.notes.length; q.pass(60); expect(q.notes.length).toBe(then);
+    q.me.state = 'combat'; q.pass(4); const then = heard(); q.pass(60); expect(heard()).toBe(then);
   });
 
   it('swings a hammer at what is there: wood, stone, iron, or a bell', () => {

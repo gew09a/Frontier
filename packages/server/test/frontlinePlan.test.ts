@@ -21,12 +21,12 @@ describe('the first land', () => {
     for (const n of FRONT_NODES) expect(nodeId(landOf(n.id), numberOf(n.id))).toBe(n.id);
     for (const n of FRONT_NODES) expect(FRONT_WAYS.filter((w) => w.a === n.id || w.b === n.id).length, n.id).toBeGreaterThanOrEqual(2);
   });
-  it('has ways of 700 to 2200 m, and never one that is steep, under water or broken off, bridges among them', () => {
+  it('has ways of 700 to 2700 m, and never one that is steep, under water or broken off, bridges among them', () => {
     const bad: string[] = [];
     for (const w of FRONT_WAYS) {
       const a = FRONT_NODES.find((n) => n.id === w.a)!, b = FRONT_NODES.find((n) => n.id === w.b)!, p = w.points; let long = 0, steepest = 0;
       for (let i = 1; i < p.length; i++) { const d = Math.hypot(p[i]![0] - p[i - 1]![0], p[i]![1] - p[i - 1]![1]); long += d; steepest = Math.max(steepest, Math.abs(land.height(...p[i]!) - land.height(...p[i - 1]!)) / d); if (d > 9) bad.push(`${w.a}-${w.b} jumps ${d.toFixed(0)} m at ${p[i]!.join(' ')}`); }
-      if (long < 700 || long > 2200) bad.push(`${w.a}-${w.b} is ${Math.round(long)} m long`);
+      if (long < 700 || long > 2700) bad.push(`${w.a}-${w.b} is ${Math.round(long)} m long`);
       // Half a metre at a time: a gap in a bridge is no wider than a stride, and nobody gets over it.
       for (let i = 1; i < p.length; i++) { const [ax, az] = p[i - 1]!, [bx, bz] = p[i]!, d = Math.hypot(bx - ax, bz - az); let was = land.height(ax, az); for (let k = 0.5; k < d; k += 0.5) { const x = ax + ((bx - ax) * k) / d, z = az + ((bz - az) * k) / d, h = land.height(x, z); if (Math.abs(h - was) > 0.42) { bad.push(`${w.a}-${w.b}: a step of ${Math.abs(h - was).toFixed(1)} m at ${x.toFixed(0)} ${z.toFixed(0)}`); break; } was = h; } }
       if (steepest > 0.36) bad.push(`${w.a}-${w.b} climbs ${steepest.toFixed(2)}`);

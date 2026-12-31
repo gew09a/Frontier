@@ -20,7 +20,7 @@ function rimsBy(roads: readonly RoadLine[]): Map<number, Rim[]> {
   let k = rims.get(roads); if (k) return k; k = new Map(); let n = 0;
   for (const r of roads) for (let i = 0; i + 1 < r.points.length; i++) {
     const a = r.points[i]!, b = r.points[i + 1]!, l = Math.hypot(b.x - a.x, b.z - a.z) || 1, ux = (b.x - a.x) / l, uz = (b.z - a.z) / l;
-    for (let d = 0; d < l; d += STEP) { const x = a.x + ux * d, z = a.z + uz * d, key = keyOf(Math.floor(x / CELL_M), Math.floor(z / CELL_M)), one: Rim = { x, z, ux, uz, half: r.half, paved: r.paved, n: n++ }, at = k.get(key); if (at) at.push(one); else k.set(key, [one]); }
+    for (let d = 0; d < l; d += STEP) { const x = a.x + ux * d, z = a.z + uz * d, key = keyOf(Math.floor(x / CELL_M), Math.floor(z / CELL_M)), one: Rim = { x, z, ux, uz, half: r.path ? (a.half ?? r.half) + ((b.half ?? r.half) - (a.half ?? r.half)) * (d / l) : r.half, paved: r.paved, n: n++ }, at = k.get(key); if (at) at.push(one); else k.set(key, [one]); }
   }
   rims.set(roads, k); return k;
 }

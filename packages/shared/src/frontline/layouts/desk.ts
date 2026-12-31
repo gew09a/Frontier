@@ -70,6 +70,8 @@ export function desk(node: NodeDef, name: string): Desk {
     put(kind, at, yaw, when, s = 1) {
       const f = sizeOf(kind, s), b: Box = { x: at.x, z: at.z, yaw, ...f }, big = Math.max(f.hx, f.hz), seed = rng();
       if (depthAt(at.x, at.z) > 0.25 || contRoadDistance(at.x, at.z) < Math.min(f.hx, f.hz) + 0.5 || unevenness(at.x, at.z, Math.max(1.4, big)) > 1 + big * 0.45 || (FOOTPRINTS[kind].k !== 'none' && boxes.some((q) => close(q, at.x, at.z, big + 0.3) && touch(q, b, 0.3)))) return null;
+      // What is long may stand clear of a road with its middle and lie in it with one end.
+      if (FOOTPRINTS[kind].k !== 'none' && big > 1.5 && contRoadDistance(at.x, at.z) < big + 1.2 && [-1, 0, 1].some((e) => [-1, 1].some((k) => { const p = by(b, e * f.hx, k * f.hz); return contRoadDistance(p.x, p.z) < 0.9; }))) return null;
       const it: Structure = { kind, x: cm(at.x), z: cm(at.z), yaw, s, seed: Math.floor(seed * 1e9) }; self.items.push({ it, when }); if (FOOTPRINTS[kind].k !== 'none') boxes.push(b); return it;
     },
     room(near, r, o = {}) {

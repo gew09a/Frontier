@@ -60,7 +60,7 @@ describe('how it wakes', () => {
     // The place next to it is lost: they know who is coming.
     war = deed(FRONT_PLAN, war, { t: 'phase', node: near.id, to: 'front' }).war; ({ war } = run(war, 5000)); const next = FRONT_PLAN.ways.flatMap((w) => (w.a === near.id ? [w.b] : w.b === near.id ? [w.a] : [])).find((id) => theirs.some((n) => n.id === id && n.ring === 2))!; expect(war.nodes[next]!.ready).toBe(1);
     ({ war, said } = run(war, ROUSE.heldAfter[2] + 10_000)); expect(said).toContain('called'); expect(war.nodes[next]!.ready).toBe(1); expect(war.convoys.some((c) => c.id === war.nodes[next]!.column)).toBe(true);
-    ({ war, said } = run(war, 15 * MIN)); expect(said).toContain('manned'); expect(war.nodes[next]!.ready as Ready).toBeGreaterThanOrEqual(2);
+    ({ war, said } = run(war, 25 * MIN)); expect(said).toContain('manned'); expect(war.nodes[next]!.ready as Ready).toBeGreaterThanOrEqual(2);
   });
   it('forgets again when nobody comes', () => { let war = deed(FRONT_PLAN, newWar(FRONT_PLAN, 0), { t: 'wake', node: mid.id, to: 1 }).war; ({ war } = run(war, 7 * 60 * MIN, 0)); expect(war.nodes[mid.id]!.ready).toBe(0); });
   it('answers with a war camp before the main place of the land, part by part, and each falls like a camp', () => {

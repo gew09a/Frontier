@@ -20,7 +20,7 @@ export const JOBS: readonly JobDef[] = [
     at: [[-31, 8, 0.6], [28, 14, -0.7], [13, 25, 0.3], [-17, 23, 0.2], [34, -7, -1.2], [-34, -19, 1.1]] },
   { kind: 'burn', id: 'ladders', node: THRESHOLD, name: 'The Sawmill', blurb: 'The Vhar build siege ladders here.', haunt: 'felling', look: 'ladders', backMs: BURNT,
     at: [[-20, 1, 0.3], [9, 18, 1.2], [34, 0, 1.5], [-31, 32, 0.5], [18, -26, -0.5], [-20, -18, 0.8], [4, 45, 0.1]] },
-  { kind: 'trail', id: 'horse', node: THRESHOLD, name: 'South of Portal Camp', blurb: 'Tracks lead away from the horse pens.', from: byRoad(THRESHOLD, TEETH, 125, -16), to: off(THRESHOLD, 175, 235), look: 'tracks', marks: 4,
+  { kind: 'trail', id: 'horse', node: THRESHOLD, name: 'South of Portal Camp', blurb: 'Tracks lead away from the horse pens.', from: off(THRESHOLD, 78, 128), to: off(THRESHOLD, 106, 372), look: 'tracks', marks: 4,
     says: ['The tracks of a large bear, and drag marks beside them. They lead away from the camp.', 'Horse hair on the bark of a tree. The bear passed through here.', 'The bear stopped here to eat. The tracks go on.', 'Bones lie all around. Its den must be close.'],
     lair: { name: 'The Bear\'s Den', blurb: 'A bear from the hills has made its den here.', power: 101, foes: [['front:hill_bear', 0, -5]] } },
   { kind: 'walk', id: 'refugees', node: THRESHOLD, name: 'The North Road', blurb: 'Refugees are waiting by the road.', road: [THRESHOLD, STAIR], from: 545, to: 128, made: 1, power: 100, strong: 1.8, waves: RAIDS,
@@ -38,7 +38,7 @@ export const JOBS: readonly JobDef[] = [
     who: { name: 'Edda Brook', look: 'folk_farmwife', sets: 'Good, let\'s go. Keep the Vhar away from my cattle.', there: 'All of them made it. Thank you!', asked: 'Keep walking. It isn\'t far now.' },
     with: [{ body: 'front_ox', name: 'Cow', aside: -1.4, behind: 3 }, { body: 'front_ox_dark', name: 'Cow', aside: 1.3, behind: 4.4 }, { body: 'front_ox', name: 'Cow', aside: -0.6, behind: 7.2 }] },
   { kind: 'burn', id: 'drover_tents', node: THRESHOLD, name: 'The Drovers\' Camp', blurb: 'The Vhar gather stolen herds here.', haunt: 'droves', look: 'tent', backMs: BURNT, at: [[-29, 7, 0.9], [24, 13, -0.8], [30, -14, -1.1], [-24, -16, 0.8], [12, -22, -0.4], [-16, -36, 0.3]] },
-  { kind: 'trail', id: 'nest', node: THRESHOLD, name: 'The Old Battlefield', blurb: 'Ghouls and fallen soldiers haunt this field.', from: haunt('picked', -20, 47), to: haunt('picked', -40, 215), look: 'tracks', marks: 4,
+  { kind: 'trail', id: 'nest', node: THRESHOLD, name: 'The Old Battlefield', blurb: 'Ghouls and fallen soldiers haunt this field.', from: haunt('picked', -30, 52), to: off(BRIDGE, -890, -177), look: 'tracks', marks: 4,
     says: ['Something was dragged through the grass here. There are claw marks on both sides.', 'A torn boot. The trail goes on.', 'The smell is getting worse.', 'Gnawed bones. The nest is right ahead.'],
     lair: { name: 'The Ghoul Nest', blurb: 'Ghouls drag the dead of the battlefield here.', power: 107, foes: [['front:ghoul_queen', 0, -6], ['front:picker', -7, -2], ['front:picker', 7, -3]] } },
   // ── Northwatch ──
@@ -48,7 +48,7 @@ export const JOBS: readonly JobDef[] = [
     waves: [['front:raider', 'front:raider', 'front:raider'], ['front:raid_hound', 'front:raid_hound', 'front:raid_slinger'], ['front:raider', 'front:raider', 'front:raid_slinger'], ['front:raid_hound', 'front:raider', 'front:raid_slinger']] },
   // ── Greenfield ──
   { kind: 'burn', id: 'grain', node: MEADOW, name: 'The Grain Depot', blurb: 'The harvest of the villages is stored here for the Vhar army.', haunt: 'depot', look: 'grain', backMs: BURNT, at: [[-18, 8, 0.2], [-9, 15, 0], [10, 15, 0.4], [19, 7, 1], [-21, -6, 0.7], [21, -8, 0.1], [0, -8, 0.5]] },
-  { kind: 'hold', id: 'well', node: MEADOW, name: 'The Village Well', blurb: 'The well outside Greenfield.', spot: byRoad(MEADOW, BRIDGE, 415, 20), look: 'well', made: 2, power: 108, begins: 'The Vhar are coming for the well.', holds: 'The well is safe.', lost: 'The Vhar have driven you away from the well. Try again.',
+  { kind: 'hold', id: 'well', node: MEADOW, name: 'The Village Well', blurb: 'The well outside Greenfield.', spot: byRoad(MEADOW, BRIDGE, 472, 36), look: 'well', made: 2, power: 108, begins: 'The Vhar are coming for the well.', holds: 'The well is safe.', lost: 'The Vhar have driven you away from the well. Try again.',
     waves: [['front:raider', 'front:raider', 'front:raid_hound'], ['front:raid_slinger', 'front:raider', 'front:raider'], ['front:raid_hound', 'front:raid_hound', 'front:raider'], ['front:raider', 'front:raid_slinger', 'front:raider']] },
   // ── Saltmouth ──
   { kind: 'burn', id: 'boats', node: TEETH, name: 'The Boat Landing', blurb: 'The Vhar land supplies on this beach.', haunt: 'landing', look: 'boat', backMs: BURNT, at: [[-17, 9, 0.3], [-9, 17, 0.1], [2, 20, -0.2], [13, 16, 0.2], [20, 7, -0.4], [-22, -2, 0.5]] },
@@ -62,7 +62,7 @@ export const JOBS: readonly JobDef[] = [
   // ── Stonehill Quarry ──
   { kind: 'burn', id: 'engines', node: BOUGH, name: 'The Siege Yard', blurb: 'The Vhar build siege engines here.', haunt: 'siegeyard', look: 'engine', backMs: BURNT, at: [[-20, 12, 0.5], [0, 22, 0], [20, 12, -0.5], [-26, -8, 0.9], [26, -8, -0.9], [0, -4, 0.2], [-12, -24, 0.3]] },
   { kind: 'free', id: 'carpenters', node: BOUGH, name: 'The Siege Yard', blurb: 'The Vhar build siege engines here.', haunt: 'siegeyard', look: 'cage', backMs: SOON, who: ['folk_miner', 'folk_farmer', 'folk_carter'], called: 'Carpenter', says: THANKS, at: [[-32, 4, 1], [32, 4, -1], [12, -28, -0.3], [-24, -22, 0.6], [25, -21, -0.6], [-11, 30, 0.2]] },
-  { kind: 'trail', id: 'wolf', node: BOUGH, name: 'West of the Quarry', blurb: 'Wolf tracks cross the road here.', from: byRoad(BOUGH, LANTERN, 330, 16), to: byRoad(BOUGH, LANTERN, 420, 240), look: 'tracks', marks: 4,
+  { kind: 'trail', id: 'wolf', node: BOUGH, name: 'West of the Quarry', blurb: 'Wolf tracks cross the road here.', from: byRoad(BOUGH, LANTERN, 330, 16), to: off(BOUGH, -230, -550), look: 'tracks', marks: 4,
     says: ['The tracks of a wolf pack. One of them is much larger than the others.', 'They crossed the hill here. The tracks are fresh.', 'A killed sheep, half eaten.', 'Wolves are howling close by.'],
     lair: { name: 'The Wolf Den', blurb: 'A pack from the mountains has settled here.', power: 118, foes: [['front:gray_leader', 0, -6], ['front:wild_trunk_wolf', -6, -3], ['front:wild_trunk_wolf', 6, -4], ['front:wild_trunk_wolf', -3, -11]] } },
   // ── Longbridge ──
@@ -72,6 +72,6 @@ export const JOBS: readonly JobDef[] = [
     who: { name: 'Corin Tull', look: 'folk_carter', sets: 'I tried twice to get through alone. Let\'s go.', there: 'Thank you. My sister will be glad to see this.', asked: 'I can see the village already.' },
     with: [{ body: 'front_team_2', name: 'Flour Wagon', aside: 0, behind: 2 }] },
   // ── Eastbrook ──
-  { kind: 'hold', id: 'wounded', node: LANTERN, name: 'The River Road', blurb: 'A wounded soldier lies by this road.', spot: byRoad(LANTERN, BOUGH, 300, 20), look: 'litter', made: 2, power: 122, begins: 'The wounds are bandaged. Wolves have smelled the blood.', holds: 'He is strong enough to be moved now.', lost: 'You were driven away from the wounded soldier. Try again.',
+  { kind: 'hold', id: 'wounded', node: LANTERN, name: 'The River Road', blurb: 'A wounded soldier lies by this road.', spot: byRoad(LANTERN, BOUGH, 301, -20), look: 'litter', made: 2, power: 122, begins: 'The wounds are bandaged. Wolves have smelled the blood.', holds: 'He is strong enough to be moved now.', lost: 'You were driven away from the wounded soldier. Try again.',
     waves: [['front:wild_low_wolf', 'front:wild_low_wolf', 'front:wild_low_wolf'], ['front:raider', 'front:raid_slinger', 'front:raider'], ['front:raid_hound', 'front:raid_hound', 'front:raider'], ['front:raider', 'front:raid_slinger', 'front:raid_hound']] },
 ];

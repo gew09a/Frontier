@@ -384,6 +384,7 @@ The first zone of a continent that is drawn as a whole (docs/CONTINENT.md; `scri
 | `CountryDef.power` | grows with the way from the portal |
 | `LAID_DOORS` | level ground before the doors of the halls |
 
+- **What has a spot of its own** (haunts, dens, caves, caches, jobs, the lookout hill, the three scouts) stays where it was written down when the land moves. `WORLD=frontline npx tsx scripts/frontline/spots-report.ts` says in ten seconds which of them stand wrong and why; `scripts/frontline/cave-spots.ts` finds faces of rock into which a cave fits; `scripts/frontline/lay-materials.ts` lays ore and herbs anew (five minutes). Work that needs a place looks for one that makes sense: the iron diggings at the foot of the Edge, the burial ground on its hill, the boats on the beach below Saltmouth, the great fire on the rim of the heath, the ghoul nest in the dell with a path to it.
 - **To change it:** move something in `saltmouth.py`, then `cd scripts/worldgen; python3 frontline.py --pictures --all` (three and a half minutes). The same drawing gives the same land to the byte (the `hash` in `land.json`), so a refactoring of the generator can be checked. Everything hangs on everything: a place moved by ten metres moves the roads round it, and with them banner, yard and pickets there.
 
 ## The front: camps that move

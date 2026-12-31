@@ -136,7 +136,7 @@ export function seeTo(f: FrontWar, id: NodeId, key: ThingKey, p: PlayerEntity): 
   lendHand(f, id, [p]); act(f, { t: 'thing', node: id, key });
   if (key !== 'pitch' || !at) return;
   // It runs where they stand.
-  const a = snapshotAttacker(p); for (const e of [...f.zone.enemies.values()]) if (e.state !== 'dead' && frontSpawn(e.slot?.spawn)?.front === id && Math.hypot(e.move.x - at.x, e.move.z - at.z) < PITCH.burnsM) damage(f.zone, a, e, { base: e.stats.maxHp * PITCH.share, coeff: 0, school: 'fire', abil: 'use_front_tip', kind: 'direct', sure: true });
+  const a = snapshotAttacker(p); for (const e of [...f.zone.enemies.values()]) if (e.state !== 'dead' && frontSpawn(e.slot?.spawn)?.front === id && Math.hypot(e.move.x - at.x, e.move.z - at.z) < PITCH.burnsM * (/* down to the first barricade, however far beside it there was room for the kettle */ frontSpawn(e.slot?.spawn)?.stage === 0 ? 2 : 1)) damage(f.zone, a, e, { base: e.stats.maxHp * PITCH.share, coeff: 0, school: 'fire', abil: 'use_front_tip', kind: 'direct', sure: true });
 }
 export const thingOf = (f: FrontWar, id: NodeId, key: string): ReturnType<typeof find> => find(f, id, key.slice('street.'.length));
 const find = (f: FrontWar, id: NodeId, key: string) => streetsOf(nodeOf(f.plan, id))?.things.find((t) => t.key === key) ?? null;

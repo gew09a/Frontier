@@ -42,12 +42,12 @@ describe('node 1, with flesh on it', () => {
     for (const e of men(0)) g.slay(e);
     expect(n().camps[0]!.men).toBe(0); g.step(2000); expect(men(0)).toEqual([]);
     g.to(d.camps[1]!.x, d.camps[1]!.z + 25); expect(g.until(() => men(1).length > 0, 20_000)).toBe(true);
-    for (const e of men(1)) g.slay(e);
+    g.until(() => { for (const e of men(1)) g.slay(e); return n().camps[1]!.men === 0; }, 60_000);
     // Quarter by quarter: whoever holds the last one is a fight of his own, and as long as he stands it does not break.
     for (const [i, q] of m.f.quartersOf(d).entries()) {
       g.to(q.x + 6, q.z); const within = () => g.alive().filter((e) => m.people.frontSpawn(e.slot?.spawn)?.quarter === i && m.people.frontSpawn(e.slot?.spawn)?.front === 'shore.1'); expect(g.until(() => within().length >= Math.floor(n().quarters[i]!.men * 0.9), 20_000), `${q.name}: ${within().length} of ${n().quarters[i]!.men}`).toBe(true);
       const chief = within().filter((e) => m.people.frontSpawn(e.slot?.spawn)!.officer); expect(chief).toHaveLength(q.officer ? 1 : 0); expect(n().captain).toBe('hidden');
-      for (const e of within()) if (!chief.includes(e)) g.slay(e); if (chief.length) { expect(n().quarters[i]!.men).toBe(1); g.slay(chief[0]!); } expect(n().quarters[i]!.men).toBe(0);
+      /* One or the other comes later, from the far end of the place. */ g.until(() => { for (const e of within()) if (!chief.includes(e)) g.slay(e); return n().quarters[i]!.men <= chief.length; }, 60_000); if (chief.length) { expect(n().quarters[i]!.men).toBe(1); g.slay(chief[0]!); } expect(n().quarters[i]!.men).toBe(0);
     }
     expect(n().captain).toBe('out');
     g.to(d.captain.x + 12, d.captain.z); const captain = () => g.alive().find((e) => m.people.frontSpawn(e.slot?.spawn)?.captain);

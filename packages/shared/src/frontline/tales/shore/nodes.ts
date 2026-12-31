@@ -15,11 +15,11 @@ export const CACHE = 'w_cache', WARGATE = 'w_rift_strand';
 /** Round the portal: a hill from which one sees the smoke of all three places that lie next, and the outermost lamp of the camp (server/test/frontTales.test.ts goes and looks). */
 export const HILL = '_hill', LAMP = { x: -290, z: -680 } as const;
 export const SPOTS: readonly SpotRow[] = [
-  { node: THRESHOLD, part: HILL, name: 'Lookout Hill', blurb: 'A bare hill with a clear view of the land around the camp.', x: -140, z: -520, r: 14 },
+  { node: THRESHOLD, part: HILL, name: 'Lookout Hill', blurb: 'A bare hill with a clear view of the land around the camp.', x: -130, z: -530, r: 14 },
   { node: THRESHOLD, part: '_lamp', name: 'The Shore Lamp', blurb: 'The last lamp of the camp, down by the water.', ...LAMP, r: 10 },
   { node: THRESHOLD, part: '_round', name: 'Around Portal Camp', blurb: 'The land around Portal Camp.', x: -90, z: -930, r: 430 },
 ];
 /** Where three of theirs sit and look down at us: west, north and east. Everybody gets there on foot (client/test/front-way.test.ts), and nobody else sits beside them. */
-export const COUNTERS: readonly { readonly x: number; readonly z: number }[] = [{ x: -450, z: -905 }, { x: -400, z: -1140 }, { x: 280, z: -985 }];
+export const COUNTERS: readonly { readonly x: number; readonly z: number }[] = [{ x: -457, z: -893 }, { x: -64, z: -1119 }, { x: 118, z: -1015 }];
 // None of the front's fires sits beside these as long as nobody fights there (outposts/first.ts).
 HUSHED.push(LAMP, ...SPOTS.filter((s) => s.part === HILL), ...COUNTERS);

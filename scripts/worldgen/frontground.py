@@ -87,9 +87,11 @@ def old_wood():
 
 
 def drawn_ways():
-    """Metres to the nearest path, where a valley or a way has been cut (0 to 1), and how much of its drawn face the ground keeps (0 to 1): the shelf of every path, and the rock on both sides of a narrow. What evens out half-steep ground would open them again."""
+    """Metres to the nearest path that lies where it is drawn, where a valley or a way has been cut (0 to 1), and how much of its drawn face the ground keeps (0 to 1): the shelf of such a path, and the rock on both sides of a narrow. What evens out half-steep ground would open them again."""
     far, keep, dug = np.full(xs.shape, 1e3, np.float32), np.zeros(xs.shape, np.float32), np.zeros(xs.shape, np.float32)
     for p in Z.PATHS:
+        if not (p.get('level') or p.get('over')):
+            continue
         x, z, _t = along(p['line'], 6)
         win, d, _s, _c = Dr.lie(w, x, z, [x], 60)
         far[win] = np.minimum(far[win], d)
