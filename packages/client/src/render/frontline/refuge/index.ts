@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { hashString, resolveCollisions, depthAt, mulberry32 } from '@frontier/shared';
-import { COMING, FRONT_HOME, FRONT_PLAN, EVERY_MS, GONE_MS, STEP_OUT, walked, comingNow, comesAt, comingGroup, comingKind, folkAt, isLaid, layout, lengthOf, ringAt, waysOver, type Coming, type ComingGroup, type Comer, type Foot, type FrontExtra, type Load, type NodeLayout, type Ways } from '@frontier/shared/frontline';
+import { COMING, FRONT_HOME, FRONT_PLAN, EVERY_MS, GONE_MS, STEP_OUT, walked, comingNow, comesAt, comingGroup, comingKind, folkAt, isLaid, layout, lengthOf, portalFeet, ringAt, waysOver, type Coming, type ComingGroup, type Comer, type Foot, type FrontExtra, type Load, type NodeLayout, type Ways } from '@frontier/shared/frontline';
 import type { GameContext, GameModule } from '../../../contracts.ts';
 import { frontGround } from '../../../game/frontGround.ts';
 import { landCollision } from '../../../game/landCollision.ts';
@@ -37,15 +37,15 @@ export function createRefuge(ctx: GameContext): GameModule {
   const { scene, camera, state } = ctx, home = FRONT_HOME, spot = { x: 0, z: 0, yaw: 0, done: false }, clip = new THREE.Matrix4();
   const stage: Stage & { frame: number; frameS: number } = { scene, ground: ctx.groundHeight, eye: { x: 0, z: 0 }, frustum: new THREE.Frustum(), frame: 0, frameS: 1 / 60 };
   const stayers = new Map<string, Stayer>(); let coming: Crossing | null = null, ways: Ways | null = null, plan: NodeLayout | null = null, wanted: readonly FrontExtra[] = [], look = 0, looked = 0, next = MADE_AFTER_S, ahead = 0, last = -1, was = 0, clock = 0, moved = 0, asked: Coming | undefined;
-  const talkers = folkAt(home.id);
+  const talkers = folkAt(home.id), feet = portalFeet(P);
 
-  const usable = (): Ways => ways ??= waysOver({ x: P.x + 26, z: P.z + 12 }, WAYS_M, (x, z) => { if (depthAt(x, z) > 0.2 || talkers.some((q) => Math.hypot(q.x - x, q.z - z) < KEEP_M)) return true; const q = resolveCollisions(landCollision(), x, z, 0.45); return Math.hypot(q.x - x, q.z - z) > 0.12; });
+  const usable = (): Ways => ways ??= waysOver({ x: P.x + 26, z: P.z + 12 }, WAYS_M, (x, z) => { if (depthAt(x, z) > 0.2 || talkers.some((q) => Math.hypot(q.x - x, q.z - z) < KEEP_M) || feet.some((q) => Math.hypot(q.x - x, q.z - z) < q.r + 0.4)) return true; const q = resolveCollisions(landCollision(), x, z, 0.45); return Math.hypot(q.x - x, q.z - z) > 0.12; });
   /** What the camp is like now, and who should be there. */
   const see = (): void => {
     const now = frontGround.look(home.id); if (!now || !isLaid(home)) return; const l = layout(home, now.state, now.more); if (l === plan && looked++ % 20) return;
     if (l !== plan) { plan = l; ways = null; for (const s of stayers.values()) if (!l.extras.includes(s.extra)) s.leaving = true; }
 let n = 0; wanted = [...l.extras].sort((a, b) => a.rank - b.rank).filter((q) => (n += q.two ? 2 : 1) <= STAY);
-    expectAll([...wanted.map((q) => descOf({ look: q.look, who: hashString(q.key) })), ...comingGroup(Math.floor(comingNow(wallNow() + moved).next / EVERY_MS)).comers.map(descOf)]);
+    expectAll([...wanted.map((q) => descOf({ look: q.look, who: hashString(q.key) % 3 })), ...comingGroup(Math.floor(comingNow(wallNow() + moved).next / EVERY_MS)).comers.map(descOf)]);
   };
 
   /** So many figures are in the picture, whoever put them there; at most one is sent away or called back each time. */
@@ -56,7 +56,7 @@ let n = 0; wanted = [...l.extras].sort((a, b) => a.rank - b.rank).filter((q) => 
   };
   // ── Those who stay ──
   const settle = (q: FrontExtra): void => {
-    const who = hashString(q.key), make = (look: string, k: number, load?: Load): Figure => createFigure(stage, { look, who: who + k * 7919, ...(q.size ? { size: q.size } : {}), ...(load ? { load } : {}) }, q), f = [make(q.look, 0, q.two ? undefined : q.load)]; if (q.two) f.push(make('villager', 1));
+    /* The same three of each trade, drawn together. */ const who = hashString(q.key) % 3, make = (look: string, k: number, load?: Load): Figure => createFigure(stage, { look, who: who + k, ...(q.size ? { size: q.size } : {}), ...(load ? { load } : {}) }, q), f = [make(q.look, 0, q.two ? undefined : q.load)]; if (q.two) f.push(make('villager', 1));
     const between = q.two && q.load ? loadMesh(q.load) : null; if (between) scene.add(between); const s: Stayer = { extra: q, f, between, way: null, leg: 0, m: 0, rest: 0, going: false, leaving: false }; for (const b of f) b.there = 0;
     if (q.way) { const w = usable(), legs = q.way.map((a, i) => w.find(a, q.way![(i + 1) % q.way!.length]!)); if (legs.every((l) => l !== null)) s.way = legs as (readonly Foot[])[]; } if (q.doing !== 'stand') f[0]!.busy(q.doing); stayers.set(q.key, s);
   };

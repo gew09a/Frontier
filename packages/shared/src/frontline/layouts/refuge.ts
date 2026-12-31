@@ -19,10 +19,14 @@ type At = Pt & { yaw: number };
 /** Ground a thing wants with whoever is busy at it: half as wide, how far to the front and to the back. */
 type Room = readonly [half: number, front: number, back: number];
 const ROOM = { house: [4.5, 4.7, 2.9], half: [2.7, 5.0, 3.3], tent: [2.4, 2.7, 2.7], kitchen: [4.0, 7.2, 2.7], names: [2.3, 3.2, 1.1], saw: [2.4, 2.4, 2.4], saved: [1.7, 1.9, 1.5], bell: [1.6, 1.4, 1.0], pen: [3.7, 3.4, 3.0] } as const satisfies Record<string, Room>;
+/** What holds the portal open comes down here, and the stones its chains hang from lie here (client portalKit.ts): from its middle to the right, ahead, and metres round it. One does not bump into them, but nobody puts a tent there or walks through them. */
+const FEET: readonly (readonly [number, number, number])[] = [[-14.5, 7.5, 1.1], [15.5, 8.5, 1.1], [-16, -8.5, 1.1], [13, -7.5, 1.1], [18.5, -3.5, 1.1], [-11.5, -4, 1.1], [-21, 3.5, 1.7], [22, 4.5, 1.7], [-17.5, 13, 1.7], [19, -12, 1.7]];
+export const portalFeet = (p: At): { x: number; z: number; r: number }[] => FEET.map(([x, z, r]) => ({ ...by(p, x, z), r }));
 const ours: When = (v) => v.ours && v.growth >= 1;
 
 export function refuge(s: Desk, ring: Ring): void {
-  const n = s.node, p = n.landmark, b = n.banner, to = atan2(b.x - p.x, b.z - p.z), L = far(p, b), o: At = { x: p.x, z: p.z, yaw: to };
+  const n = s.node, p = n.landmark, b = n.banner, stones = portalFeet(p); s.boxes.push(...stones.map((q): Box => ({ x: q.x, z: q.z, yaw: p.yaw, hx: q.r + 0.3, hz: q.r + 0.3 })));
+  const to = atan2(b.x - p.x, b.z - p.z), L = far(p, b), o: At = { x: p.x, z: p.z, yaw: to };
   /** So many metres to the right of whoever comes out of the portal and goes to the banner, so many ahead of him. */
   const at = (right: number, ahead: number): Pt => by(o, right, ahead);
   const feet: Pt[] = [...s.posts.flatMap(({ it }) => [it, ...(it.route ?? [])]), ...s.people.flatMap(({ it }) => [it, ...(it.to ? [it.to] : [])]), ...s.things.map(({ it }) => it)];
@@ -52,7 +56,7 @@ export function refuge(s: Desk, ring: Ring): void {
     ([['folk_farmer', 0.95, 2.45], ['folk_farmwife', 1.35, 3.35], ['folk_child', 0.75, 3.9], ['pilgrim', 1.7, 4.6], ['folk_fisher', 1.1, 5.55]] as const).forEach(([look, x, z], i) => extra([2, 3, 9, 13, 20][i]!, `queue.${i}`, look, by(kitchen, x, z), kitchen.yaw + Math.PI + s.dice(-0.35, 0.35), i % 2 ? 'stand' : 'talk'));
     extra(16, 'eats.0', 'villager', by(kitchen, -2.7, 3.0), kitchen.yaw + 0.9, 'sit');
   }
-  s.part('refuge:names'); const board = place(at(-8.5, 19), to + 2.2, ROOM.names, 11); if (board) { put('refuge_names', board, 0, 1); worn(by(board, 0, 1.6), 2.6); sides.push(by(board, 0, 2.6)); extra(5, 'reads.0', 'pilgrim_wife', by(board, -0.7, 1.5), board.yaw + Math.PI, 'stand'); extra(17, 'reads.1', 'elder', by(board, 0.75, 1.75), board.yaw + Math.PI + 0.2, 'stand'); }
+  s.part('refuge:names'); const board = place(at(-8.5, 19), to + 2.2, ROOM.names, 17); if (board) { put('refuge_names', board, 0, 1); worn(by(board, 0, 1.6), 2.6); sides.push(by(board, 0, 2.6)); extra(5, 'reads.0', 'pilgrim_wife', by(board, -0.7, 1.5), board.yaw + Math.PI, 'stand'); extra(17, 'reads.1', 'elder', by(board, 0.75, 1.75), board.yaw + Math.PI + 0.2, 'stand'); }
   s.part('refuge:bell'); const bell = place(at(9, 33), to + 3.6, ROOM.bell, 10); if (bell) { put('refuge_bell', bell, 0, 1); worn(bell, 1.9); }
 
   // ── Houses going up ──
