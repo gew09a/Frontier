@@ -20,6 +20,8 @@ export type DressKind =
   | 'firecrack' | 'crustplates' | 'levee' | 'ropes'
   // Under roads
   | 'drystone' | 'highwall'
+  // On paths up a slope
+  | 'trailstep' | 'parapet'
   // Under walls of rock
   | 'fallen'
   // Against whatever stands there

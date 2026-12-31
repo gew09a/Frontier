@@ -20,14 +20,16 @@ const FAR_N = 2048, FAR_CELL = 10240 / FAR_N;
 const NEAR_N = 512, NEAR_CELL = 1.25, NEAR_M = NEAR_N * NEAR_CELL;
 /** The near picture is made again when the player is this far off its middle. */
 const SHIFT = 110;
+/** A path is two men wide and no road: from afar it is hardly more than a line in the grass. */
+const PATH_FAR = 1.7;
 
-function stamp(m: Uint8Array, n: number, cell: number, x0: number, z0: number, stride: number, a: { x: number; z: number }, b: { x: number; z: number }, half: number, paved: boolean): void {
+function stamp(m: Uint8Array, n: number, cell: number, x0: number, z0: number, stride: number, a: { x: number; z: number }, b: { x: number; z: number }, half: number, paved: boolean, /** And at its other end. */ end = half): void {
   // A wider road is the same picture further out: its edge has to land where the shader looks for one.
-  const wider = half - EDGE, reach = REACH + wider, dx = b.x - a.x, dz = b.z - a.z, len2 = dx * dx + dz * dz || 1;
+  const wider = half - EDGE, more = end - half, reach = REACH + Math.max(half, end) - EDGE, dx = b.x - a.x, dz = b.z - a.z, len2 = dx * dx + dz * dz || 1;
   const c0 = Math.max(0, Math.floor((Math.min(a.x, b.x) - reach - x0) / cell)), c1 = Math.min(n - 1, Math.ceil((Math.max(a.x, b.x) + reach - x0) / cell)), r0 = Math.max(0, Math.floor((Math.min(a.z, b.z) - reach - z0) / cell)), r1 = Math.min(n - 1, Math.ceil((Math.max(a.z, b.z) + reach - z0) / cell));
   for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
     const x = x0 + (c + 0.5) * cell, z = z0 + (r + 0.5) * cell, k = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / len2)), ex = x - a.x - dx * k, ez = z - a.z - dz * k;
-    const v = 255 * Math.min(1, Math.max(0, 1 - (Math.sqrt(ex * ex + ez * ez) - wider) / REACH)), i = (r * n + c) * stride;
+    const v = 255 * Math.min(1, Math.max(0, 1 - (Math.sqrt(ex * ex + ez * ez) - wider - more * k) / REACH)), i = (r * n + c) * stride;
     if (v > m[i]!) { m[i] = v; if (stride > 2 && paved) m[i + 2] = Math.max(m[i + 2]!, 178); }
   }
 }
@@ -77,9 +79,9 @@ export interface Ways {
   dispose(): void;
 }
 
-export function createWays(roads: readonly RoadLine[], sites: readonly Site[] = []): Ways {
+export function createWays(roads: readonly RoadLine[], sites: readonly Site[] = [], /** Its roads are as wide as their points say, and not all along as at their beginning. */ uneven = false): Ways {
   const far = new Uint8Array(FAR_N * FAR_N);
-  for (const r of roads) for (let i = 0; i + 1 < r.points.length; i++) stamp(far, FAR_N, FAR_CELL, -5120, -5120, 1, r.points[i]!, r.points[i + 1]!, Math.max(3.4, r.half), false);
+  for (const r of roads) for (let i = 0; i + 1 < r.points.length; i++) stamp(far, FAR_N, FAR_CELL, -5120, -5120, 1, r.points[i]!, r.points[i + 1]!, r.path ? PATH_FAR : Math.max(3.4, r.half), false);
   // Where ways meet, people have stood and carts have turned: trodden ground a little wider than the ways themselves.
   const meets: Yard[] = [];
   for (const r of roads) for (const e of [r.points[0], r.points[r.points.length - 1]]) if (e) for (const o of roads) {
@@ -116,7 +118,7 @@ export function createWays(roads: readonly RoadLine[], sites: readonly Site[] = 
     for (const r of roads) for (let i = 0; i + 1 < r.points.length; i++) {
       const a = r.points[i]!, b = r.points[i + 1]!, q = REACH + r.half;
       if (Math.max(a.x, b.x) + q < x0 || Math.min(a.x, b.x) - q > x1 || Math.max(a.z, b.z) + q < z0 || Math.min(a.z, b.z) - q > z1) continue;
-      stamp(back, NEAR_N, NEAR_CELL, x0, z0, 4, a, b, r.half, r.paved);
+      stamp(back, NEAR_N, NEAR_CELL, x0, z0, 4, a, b, uneven || r.path ? a.half ?? r.half : r.half, r.paved, uneven || r.path ? b.half ?? r.half : r.half);
       if (++n % 6 === 0) yield 0.4;
     }
     for (const y of drawnYards) {
