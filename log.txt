@@ -1,13 +1,10 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 4693ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 530ms
-     ✓ the first enemy forgives everything, an elite does not 1151ms
-
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  15:36:15
-   Duration  10.64s (transform 46%, tests 44%, import 10%)
-
+nobody there: a step 0.87 ms (p95 3.87, most 3979.95)
+60 along the front
+15 s: a step 11.25 ms (p95 17.06, p99 23.26, most 33.24) of 50; 11 kB/s each; 27 known, 15 foes; fallen 0; 0 lost
+30 s: a step 9.37 ms (p95 15.44, p99 23.36, most 53.67) of 50; 11 kB/s each; 35 known, 16 foes; fallen 0; 0 lost
+45 s: a step 8.53 ms (p95 15.12, p99 22.91, most 23.1) of 50; 12 kB/s each; 26 known, 7 foes; fallen 0; 0 lost
+60 s: a step 8.65 ms (p95 15, p99 21.99, most 49.87) of 50; 12 kB/s each; 23 known, 4 foes; fallen 0; 0 lost
+75 s: a step 8.85 ms (p95 15.4, p99 25.49, most 42.34) of 50; 13 kB/s each; 17 known, 1 foes; fallen 0; 0 lost
+90 s: a step 8.1 ms (p95 15.12, p99 20.66, most 24.81) of 50; 12 kB/s each; 11 known, 0 foes; fallen 0; 0 lost
+105 s: a step 8.45 ms (p95 14.56, p99 25.2, most 53.08) of 50; 11 kB/s each; 9 known, 0 foes; fallen 0; 0 lost
+120 s: a step 8.66 ms (p95 15.28, p99 17.88, most 19.51) of 50; 11 kB/s each; 9 known, 0 foes; fallen 0; 0 lost
