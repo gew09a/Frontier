@@ -1,24 +1,20 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-vale.test.ts (51 tests) 30288ms
-   ✓ a conversation (17)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 13034ms
-     ✓ sends nobody over the border while his own country has work for him, and goes by who stands there and not by whose book it is in 10905ms
-     ✓ leads somebody alone past a camp of the Host while there is other work, and there at once when he has company 6063ms
- ✓ tests/integration/comingBack.test.ts (4 tests) 14421ms
-   ✓ the connection between two servers (2)
-     ✓ knows a goodbye from a lost line, and goes on knocking every second at a door that is not open yet 5481ms
-     ✓ does not hammer at a server that opens and says no 2678ms
-   ✓ whoever was in the world (1)
-     ✓ gets back in by himself, also past a server that opens the door only to say no 6259ms
- ✓ packages/client/test/climb.test.ts (18 tests) 72ms
- ✓ packages/server/test/loop.test.ts (1 test) 1206ms
-   ✓ the loop after a pause (1)
-     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1204ms
+ ✓ packages/shared/test/vale.test.ts (27 tests) 2323ms
+   ✓ who and what is where (12)
+     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1354ms
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 365ms
+ ✓ packages/server/test/gates.test.ts (6 tests) 28437ms
+   ✓ the ways to a town (6)
+     ✓ reach every gate of the realm that one can get to 444ms
+     ✓ cross no water in a town that is too deep for a cart, except over boards 5294ms
+     ✓ lead away from the gates of what people found, too, over ground one can walk 22162ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 6ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 37ms
 
  Test Files  4 passed (4)
-      Tests  74 passed (74)
-   Start at  21:02:33
-   Duration  60.33s (tests 77%, transform 12%, import 11%)
+      Tests  43 passed (43)
+   Start at  21:02:54
+   Duration  40.18s (tests 77%, transform 12%, import 11%)
 
