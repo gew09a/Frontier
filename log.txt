@@ -1,15 +1,25 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/feel.test.ts (4 tests) 26982ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 26402ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 26702ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 26810ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 26979ms
+ ✓ packages/server/test/frontGear.test.ts (32 tests) 2038ms
+   ✓ what one makes (5)
+     ✓ is never less in anything than the same thing of plainer stuff 431ms
+   ✓ beasts (3)
+     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 472ms
+ ✓ packages/server/test/frontStreets.test.ts (12 tests) 15630ms
+   ✓ what stands in the streets (4)
+     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 951ms
+     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 531ms
+     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 4099ms
+   ✓ the way through while somebody is there (1)
+     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 7846ms
+ ✓ packages/client/test/front-outposts.test.ts (5 tests) 4683ms
+ ✓ tests/integration/front-moving.test.ts (1 test) 54695ms
+   ✓ the front that moves (1)
+     ✓ kill -9: whose every outpost is, what stands there and who is on the road are as they were; and with another net it begins anew 54613ms
 
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  15:37:05
-   Duration  32.18s (tests 84%, transform 13%, import 3%)
+ Test Files  4 passed (4)
+      Tests  50 passed (50)
+   Start at  15:36:39
+   Duration  88.18s (tests 88%, transform 9%, import 3%)
 
