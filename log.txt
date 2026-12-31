@@ -1,51 +1,25 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontWar.test.ts (5 tests | 2 failed) 14911ms
-   ❯ node 1, with flesh on it (5)
-     × falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 4797ms
-     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 1072ms
-     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 612ms
-     × is fought over again as soon as the first of a warband stands before the banner 522ms
-     ✓ goes on in the next land: by a word of whoever tries it out one stands before it, and what is far away is nobody's work 19ms
+ ❯ packages/server/test/frontCache.test.ts (2 tests | 1 failed) 11053ms
+   ❯ an ancient cache (2)
+     × has a way up in every land that has one, stone by stone, and no stone can be left out 3408ms
+     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 1323ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/frontWar.test.ts > node 1, with flesh on it > falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll
-AssertionError: expected 'hidden' to be 'out' // Object.is equality
+ FAIL  packages/server/test/frontCache.test.ts > an ancient cache > has a way up in every land that has one, stone by stone, and no stone can be left out
+AssertionError: w_cache_teeth front_drum 328.0,-384.0 r0.8 top 0.5 | front_drum 327.8,-388.0 r1.7 top 2.3 | front_drum 322.1,-391.1 r3.0 top 3.9 | front_drum 314.6,-386.5 r3.8 top 5.0 | front_drum 315.0,-375.0 r5.4 top 7.2: expected -Infinity to be close to 12.94796085357666, received difference is Infinity, but expected 0.5
+ ❯ packages/server/test/frontCache.test.ts:26:183
 
-Expected: "out"
-Received: "hidden"
 
- ❯ packages/server/test/frontWar.test.ts:52:25
-     50|       for (const e of within()) if (!chief.includes(e)) g.slay(e); if …
-     51|     }
-     52|     expect(n().captain).toBe('out');
-       |                         ^
-     53|     g.to(d.captain.x + 12, d.captain.z); const captain = () => g.alive…
-     54|     expect(g.until(() => captain() !== undefined, 20_000)).toBe(true);…
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
- FAIL  packages/server/test/frontWar.test.ts > node 1, with flesh on it > is fought over again as soon as the first of a warband stands before the banner
-AssertionError: expected 160.7763847354119 to be greater than 177
- ❯ packages/server/test/frontWar.test.ts:109:119
-    107|     expect(g.until(() => f.war.nodes['shore.1'].contest?.why === 'keep…
-    108|     // Whoever falls for it wakes up down our road and runs back.
-    109|     const up = m.hands.wakeAt(g.zone, d.banner.x, d.banner.z)!, far = …
-       |                                                                                                                       ^
-    110|     expect(f.war.convoys.filter((o) => o.hostile)).toEqual([]); g.step…
-    111|     const men = [...f.foes.values()].filter((r) => r.t === 'banner').l…
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 
  Test Files  1 failed (1)
-      Tests  2 failed | 3 passed (5)
-   Start at  13:39:00
-   Duration  15.13s (tests 99%, transform 1%)
+      Tests  1 failed | 1 passed (2)
+   Start at  13:39:05
+   Duration  11.22s (tests 99%, transform 1%)
 
 
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontWar.test.ts,title=packages/server/test/frontWar.test.ts > node 1%2C with flesh on it > falls camp by camp%2C its captain comes out%2C a banner is planted%2C waves come up the roads%2C and wagons roll,line=52,column=25::AssertionError: expected 'hidden' to be 'out' // Object.is equality%0A%0AExpected: "out"%0AReceived: "hidden"%0A%0A ❯ packages/server/test/frontWar.test.ts:52:25%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontWar.test.ts,title=packages/server/test/frontWar.test.ts > node 1%2C with flesh on it > is fought over again as soon as the first of a warband stands before the banner,line=109,column=119::AssertionError: expected 160.7763847354119 to be greater than 177%0A ❯ packages/server/test/frontWar.test.ts:109:119%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontCache.test.ts,title=packages/server/test/frontCache.test.ts > an ancient cache > has a way up in every land that has one%2C stone by stone%2C and no stone can be left out,line=26,column=183::AssertionError: w_cache_teeth front_drum 328.0,-384.0 r0.8 top 0.5 | front_drum 327.8,-388.0 r1.7 top 2.3 | front_drum 322.1,-391.1 r3.0 top 3.9 | front_drum 314.6,-386.5 r3.8 top 5.0 | front_drum 315.0,-375.0 r5.4 top 7.2: expected -Infinity to be close to 12.94796085357666, received difference is Infinity, but expected 0.5%0A ❯ packages/server/test/frontCache.test.ts:26:183%0A%0A
