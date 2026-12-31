@@ -1,1 +1,86 @@
-types clean
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/realm.test.ts (52 tests) 279474ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 6984ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 3230ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2844ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 19076ms
+     ✓ has something for the other two classes as well 1594ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 14333ms
+     ✓ has something for the other two classes as well 2110ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12168ms
+     ✓ has something for the other two classes as well 1266ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12325ms
+     ✓ has something for the other two classes as well 1618ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 16265ms
+     ✓ has something for the other two classes as well 2180ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13650ms
+     ✓ has something for the other two classes as well 1913ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 15271ms
+     ✓ has something for the other two classes as well 2535ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 22870ms
+     ✓ has something for the other two classes as well 1726ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11626ms
+     ✓ has something for the other two classes as well 1495ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 16259ms
+     ✓ has something for the other two classes as well 1847ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10690ms
+     ✓ has something for the other two classes as well 1672ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10718ms
+     ✓ has something for the other two classes as well 1541ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 15658ms
+     ✓ has something for the other two classes as well 1458ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10491ms
+     ✓ has something for the other two classes as well 1362ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7856ms
+     ✓ has something for the other two classes as well 1145ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10489ms
+     ✓ has something for the other two classes as well 1655ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 3298ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 720ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 781ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 807ms
+   ✓ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1247ms
+     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 2217ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1555ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 2370ms
+     ✓ a wave has somebody for each of those who are there 850ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 1497ms
+   ✓ the log (4)
+     ✓ has room for so many and no more 698ms
+     ✓ always has room for the next page of the thread, and for nothing beside it 607ms
+     ✓ gives nobody the quest of another class 634ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 587ms
+     ✓ a stable takes one to every stone one has touched, its own included 735ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 720ms
+
+ Test Files  1 passed (1)
+      Tests  52 passed (52)
+   Start at  20:12:20
+   Duration  286.65s (tests 98%, transform 2%)
+
