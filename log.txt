@@ -1,64 +1,86 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realmPieces.test.ts (42 tests) 434417ms
-   ✓ the fourth milestone (3)
-     ✓ is stopped, pushed to Ilse, defended once more, and pays 2924ms
-     ✓ waits until whoever has just got off the coach can see, and has given Ilse the list 444ms
-     ✓ ends badly when nobody lifts a hand, and leaves nothing behind 1025ms
-   ✓ four dogs short (2)
-     ✓ goes in at the gate before somebody who walks behind the flock and sees to the wolves 885ms
-     ✓ graze where they are when nobody drives them 607ms
-   ✓ the prisoner of Wethercross (2)
-     ✓ can be caught by one person on foot, tears herself away twice, and walks back in by herself 964ms
-     ✓ is let go when nobody runs 1202ms
-   ✓ the man with one boot (2)
-     ✓ gets to Wethercross when somebody gets between them and him 869ms
-     ✓ is taken back when nobody does, and nobody is hit for standing aside 1175ms
-   ✓ since tuesday (3)
-     ✓ is over when he has run into the post often enough, past somebody who steps aside 497ms
-     ✓ can be won from wherever he starts: he goes round a hurdle he has run into 308ms
-     ✓ does not get better for standing still, and nobody is hurt by it 718ms
-   ✓ those one meets on the ways of Hollowdown (5)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 17411ms
-     ✓ get to one wherever on the road one is 19235ms
-     ✓ leave alone whoever is not meant 13344ms
-   ✓ those one meets on the ways of the Elderwood (5)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 25398ms
-     ✓ get to one wherever on the road one is 26927ms
-     ✓ leave alone whoever is not meant 18415ms
-   ✓ those one meets on the ways of the Sallowfen (5)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 32311ms
-     ✓ get to one wherever on the road one is 45058ms
-     ✓ leave alone whoever is not meant 23470ms
-   ✓ those one meets on the ways of Dawnreach (5)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 31832ms
-     ✓ get to one wherever on the road one is 36289ms
-     ✓ leave alone whoever is not meant 20938ms
-   ✓ those one meets on the ways of the Amberveldt (5)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 28699ms
-     ✓ get to one wherever on the road one is 41151ms
-     ✓ leave alone whoever is not meant 19246ms
-   ✓ over a real connection (5)
-     ✓ fourth is seen by whoever is there, and throws nobody out 10288ms
-     ✓ goose is seen by whoever is there, and throws nobody out 529ms
-     ✓ hue is seen by whoever is there, and throws nobody out 8420ms
-     ✓ drove is seen by whoever is there, and throws nobody out 2433ms
-     ✓ post is seen by whoever is there, and throws nobody out 1251ms
- ✓ tests/integration/oldTowns.test.ts (2 tests) 70533ms
-   ✓ towns out of an old save (2)
-     ✓ keep everything somebody has paid for, and every building comes to live next to where it was 19628ms
-     ✓ on whatever land they were saved, have every building next to where it stood, and that once 50186ms
- ✓ packages/server/test/afar.test.ts (4 tests) 13970ms
-   ✓ somebody far away (4)
-     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9554ms
-     ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2987ms
-     ✓ comes near with everything there is to know, in the very snapshot in which he does 1041ms
-     ✓ is not given away while he hides in the ground; and big ones are seen from further off 387ms
- ✓ packages/client/test/foundry.test.ts (4 tests) 123ms
+ ✓ packages/server/test/realm.test.ts (52 tests) 297132ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 7265ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 3079ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 3000ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 20905ms
+     ✓ has something for the other two classes as well 1659ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 15154ms
+     ✓ has something for the other two classes as well 2238ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13297ms
+     ✓ has something for the other two classes as well 1292ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10509ms
+     ✓ has something for the other two classes as well 1584ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 17753ms
+     ✓ has something for the other two classes as well 2391ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 14562ms
+     ✓ has something for the other two classes as well 1987ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 16881ms
+     ✓ has something for the other two classes as well 2710ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 25039ms
+     ✓ has something for the other two classes as well 1755ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12810ms
+     ✓ has something for the other two classes as well 1644ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 17190ms
+     ✓ has something for the other two classes as well 1808ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11302ms
+     ✓ has something for the other two classes as well 1744ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11256ms
+     ✓ has something for the other two classes as well 1823ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 16387ms
+     ✓ has something for the other two classes as well 1495ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10707ms
+     ✓ has something for the other two classes as well 1402ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9645ms
+     ✓ has something for the other two classes as well 1120ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11760ms
+     ✓ has something for the other two classes as well 1813ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 3196ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 803ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 832ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 802ms
+   ✓ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1320ms
+     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 2242ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1630ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 2449ms
+     ✓ a wave has somebody for each of those who are there 850ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 1641ms
+   ✓ the log (4)
+     ✓ has room for so many and no more 751ms
+     ✓ always has room for the next page of the thread, and for nothing beside it 635ms
+     ✓ gives nobody the quest of another class 679ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 614ms
+     ✓ a stable takes one to every stone one has touched, its own included 767ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 745ms
 
- Test Files  4 passed (4)
+ Test Files  1 passed (1)
       Tests  52 passed (52)
-   Start at  21:02:37
-   Duration  531.65s (tests 98%, transform 1%, import 1%)
+   Start at  21:06:29
+   Duration  304.86s (tests 98%, transform 2%)
 
