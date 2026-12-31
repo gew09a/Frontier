@@ -1,59 +1,27 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontPlaces.test.ts (8 tests | 1 failed) 3670ms
-   ❯ a place of theirs (4)
-     ✓ is of a kind, and the lands have every kind there is 2ms
-     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1653ms
-     × lets a wagon through on every way in every state 544ms
-     ✓ shows more of itself with every step, and the children are gone after the first 3ms
-   ✓ how it wakes (3)
-     ✓ sleeps until a camp has fallen, rings a bell, and is held only when soldiers have marched there 93ms
-     ✓ forgets again when nobody comes 347ms
-     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 1024ms
-   ✓ poles (1)
-     ✓ stop feet and no shots, however large they are drawn 1ms
+ ✓ packages/server/test/frontJobs.test.ts (17 tests) 22277ms
+   ✓ where they are (1)
+     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 6262ms
+   ✓ people let out of cages (2)
+     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 3682ms
+     ✓ once for both of a party, and not for somebody who is nobody's friend 394ms
+   ✓ things set on fire (2)
+     ✓ burn, count once, stay black for a while, and are there again 973ms
+     ✓ and who owns the place is what it was 314ms
+   ✓ a spot that is held (5)
+     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 375ms
+     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 472ms
+     ✓ is over even if one of them hangs behind a rock where nobody gets to him 323ms
+     ✓ is lost when nobody stands by it any more, and nothing is lost by that 414ms
+   ✓ somebody walked along a road (4)
+     ✓ goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 1038ms
+     ✓ fights a little himself, and when he falls one asks him again 439ms
+     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 413ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  14:46:35
+   Duration  22.48s (tests 100%)
 
- FAIL  packages/server/test/frontPlaces.test.ts > a place of theirs > lets a wagon through on every way in every state
-AssertionError: expected [ …(13) ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "Longbridge, ready 0: 0.70 m to barricade",
-+   "Longbridge, ready 1: 0.70 m to barricade",
-+   "Longbridge, ready 2: 0.70 m to barricade",
-+   "Longbridge, ready 3: 0.70 m to barricade",
-+   "Longbridge, contested: 0.70 m to barricade",
-+   "Longbridge, theirs again: 0.70 m to barricade",
-+   "Southford, ready 0: 0.65 m to field_stakes",
-+   "Southford, ready 1: 0.65 m to field_stakes",
-+   "Southford, ready 2: 0.65 m to field_stakes",
-+   "Southford, ready 3: 0.65 m to field_stakes",
-+   "Southford, contested: 0.65 m to field_stakes",
-+   "Southford, staging: 0.65 m to field_stakes",
-+   "Southford, theirs again: 0.65 m to field_stakes",
-+ ]
-
- ❯ packages/server/test/frontPlaces.test.ts:41:19
-     39|       if (least < 1.2) tight.push(`${n.name}, ${name}: ${least.toFixed…
-     40|     }
-     41|     expect(tight).toEqual([]);
-       |                   ^
-     42|   }, 30_000);
-     43|   it('shows more of itself with every step, and the children are gone …
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 7 passed (8)
-   Start at  14:46:41
-   Duration  8.55s (transform 46%, tests 43%, import 11%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontPlaces.test.ts,title=packages/server/test/frontPlaces.test.ts > a place of theirs > lets a wagon through on every way in every state,line=41,column=19::AssertionError: expected [ …(13) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "Longbridge, ready 0: 0.70 m to barricade",%0A+   "Longbridge, ready 1: 0.70 m to barricade",%0A+   "Longbridge, ready 2: 0.70 m to barricade",%0A+   "Longbridge, ready 3: 0.70 m to barricade",%0A+   "Longbridge, contested: 0.70 m to barricade",%0A+   "Longbridge, theirs again: 0.70 m to barricade",%0A+   "Southford, ready 0: 0.65 m to field_stakes",%0A+   "Southford, ready 1: 0.65 m to field_stakes",%0A+   "Southford, ready 2: 0.65 m to field_stakes",%0A+   "Southford, ready 3: 0.65 m to field_stakes",%0A+   "Southford, contested: 0.65 m to field_stakes",%0A+   "Southford, staging: 0.65 m to field_stakes",%0A+   "Southford, theirs again: 0.65 m to field_stakes",%0A+ ]%0A%0A ❯ packages/server/test/frontPlaces.test.ts:41:19%0A%0A
