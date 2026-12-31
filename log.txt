@@ -1,17 +1,5 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 105434ms
-   ✓ settlements on the real land (6)
-     ✓ there are some forty places the land suggests, and every one has room for a town 11832ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 60730ms
-     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 7433ms
-     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 21411ms
-     ✓ is worked out in pieces that no tick feels 1476ms
-     ✓ is the same every time, on both sides 1874ms
-
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  20:12:13
-   Duration  113.61s (tests 93%, transform 6%, import 1%)
-
+[error] Failed to load resource: the server responded with a status of 404 (Not Found)
+[warning] THREE.WARNING: Multiple instances of Three.js being imported.
+fall_far {"calls":131,"triangles":759806,"programs":25,"geometries":100,"x":800,"y":145,"z":-1110,"fetchMs":118,"createMs":4577,"helped":true,"settleMs":185,"built":0,"updateMs":0.077,"slots":129,"kinds":24,"items":2936,"vertices":105708,"near":50,"far":41,"cards":64963,"portraits":40,"home":"f_east
+shelf {"calls":126,"triangles":876275,"spent":{"land":1075,"rivers":18,"falls":1,"bridges":33,"foliage":269,"things":26,"woods":54,"drift":1,"small things":4,"air":1},"drawn":{"land":59,"woods":2,"small things":1,"bridges":5,"things":7,"foliage":17,"rest":1,"air":1,"rivers":5,"puffs":1,"drift":2},"x
+wood_b {"calls":151,"triangles":1131621,"spent":{"land":1072,"rivers":30,"bridges":45,"foliage":264,"things":157,"woods":57,"drift":1,"small things":3,"air":1},"drawn":{"land":60,"woods":2,"small things":1,"bridges":6,"things":17,"foliage":22,"rest":1,"air":1,"rivers":5,"puffs":1,"drift":2},"x":-650
