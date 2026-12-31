@@ -1,23 +1,108 @@
-it answers after 6.0 s
-the second world after 11.8 s
-at rest, 1 min   memory 718 MB = 459 (heap after a sweep 185 (most 185), most in all 459) + 259 (heap after a sweep 78 (most 78), most in all 281)
-                 first: 0 on, step 0.3 mean 1 p95 1 p99 1 max; second: 0 on, step 0.2 mean 1 p95 1 p99 18 max
-10 and 40 are there after 92.0 s
-1 min            memory 889 MB = 471 (heap after a sweep 201 (most 201), most in all 531) + 418 (heap after a sweep 39 (most 103), most in all 461)
-                 first: 10 on, step 2.7 mean 5 p95 7 p99 13 max; second: 40 on, step 7.1 mean 11 p95 14 p99 25 max
-2 min            memory 895 MB = 472 (heap after a sweep 201 (most 201), most in all 531) + 423 (heap after a sweep 103 (most 104), most in all 461)
-                 first: 10 on, step 2.0 mean 3 p95 4 p99 9 max; second: 40 on, step 6.3 mean 9 p95 12 p99 24 max
-3 min            memory 898 MB = 473 (heap after a sweep 201 (most 201), most in all 531) + 425 (heap after a sweep 105 (most 105), most in all 461)
-                 first: 10 on, step 2.4 mean 3 p95 4 p99 10 max; second: 40 on, step 7.0 mean 9 p95 11 p99 14 max
-4 min            memory 828 MB = 401 (heap after a sweep 201 (most 201), most in all 531) + 427 (heap after a sweep 106 (most 106), most in all 461)
-                 first: 10 on, step 2.4 mean 3 p95 6 p99 9 max; second: 40 on, step 7.0 mean 10 p95 13 p99 58 max
-  aldermark {"there":10,"falls":0,"blows":0,"kb":21240}
-  frontline {"there":13,"falls":162,"blows":791,"kb":55467}
-  frontline {"there":13,"falls":301,"blows":1355,"kb":88856}
-  frontline {"there":14,"falls":331,"blows":1421,"kb":104761}
-all gone         memory 830 MB = 402 (heap after a sweep 201 (most 201), most in all 531) + 428 (heap after a sweep 106 (most 106), most in all 461)
-                 first: 0 on, step 1.5 mean 3 p95 5 p99 9 max; second: 0 on, step 4.0 mean 9 p95 12 p99 24 max
-ended with 0 after 0.2 s, started again 0 times
-  [server] failed to start: error: relation "public.accounts" does not exist
-  [server] the second world has ended (exit code 1); starting it again in 3 s. The first one goes on.
-  [The Crossing] [slow] once a part of a step took more than 50 ms in one go: runFront in continent 51
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ❯ packages/server/test/frontTales.test.ts (25 tests | 4 failed) 115190ms
+   ❯ every quest there is (11)
+     ✓ counts no other camps in words than there are 2ms
+     × leads to nothing that lies under a wall 13855ms
+     ✓ leads whoever wants something rare to the camps before a captain, and to him when they are gone 231ms
+     × says what it wants, short enough to be read 7ms
+     ✓ nobody has two names, and nobody at the portal stands in anything, however far it has grown 11ms
+     ✓ gives everybody a plain job and an ordinary sentence 4ms
+     ✓ can be had, done and handed in, as written and as made for every node 33754ms
+     ✓ hangs on no board that cannot be done, and what hangs there can 29989ms
+     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 7228ms
+     ✓ puts the thief where the arrow goes, for as long as somebody is after him 4436ms
+     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 16711ms
+   ❯ the first evening (4)
+     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 683ms
+     × from the bare rise one sees the smoke of all three places, and from where they count us, us 52ms
+     ✓ leads to a herd for meat, counts what is on it, and what is in the stores no longer counts when it has gone 83ms
+     ✓ things come for the lamp lot by lot as long as somebody stands by it, and when he has fallen they begin again 307ms
+   ✓ the way of a place (5)
+     ✓ Rook gets up when the last camp has fallen: he waits before the place, not behind whoever comes from there 120ms
+     ✓ whoever comes when a place is ours already is not sent there, nor asked to break its camps 56ms
+     ✓ whoever has walked the wagons there waits for those on them to get down, and is not paid off before 124ms
+     ✓ whoever is told of somebody who lies there dead already is told that, not to kill him 82ms
+     ✓ what somebody else has done meanwhile is done 188ms
+   ❯ what one really does (5)
+     ✓ counts: goods, a hammer, spare gear, the horn 227ms
+     × leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 205ms
+     ✓ leads whoever wants hides to beasts that have them on, and on to the next herd when these are gone 136ms
+     ✓ asks in every land for what that land has 1ms
+     ✓ leads to the old beast wherever it is this hour, and into its den when it has gone home 331ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/frontTales.test.ts > every quest there is > leads to nothing that lies under a wall
+AssertionError: expected [ …(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "f_strand:wreck_oak_58 at -1752.7, -963",
++   "f_underbough:bellows_iron_17 at -1874.7, -1765.7",
++   "f_fen:red_flax_26 at 1602.6, 2847.6",
++ ]
+
+ ❯ packages/server/test/frontTales.test.ts:160:57
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  packages/server/test/frontTales.test.ts > every quest there is > says what it wants, short enough to be read
+AssertionError: expected [ …(4) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "tale:shore:picket_3: text 50 words",
++   "tale:shore:picket_6: text 50 words",
++   "tale:shore:picket_9: text 49 words",
++   "tale:shore:picket_12: text 49 words",
++ ]
+
+ ❯ packages/server/test/frontTales.test.ts:181:17
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  packages/server/test/frontTales.test.ts > the first evening > from the bare rise one sees the smoke of all three places, and from where they count us, us
+AssertionError: expected 2 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 2
+
+ ❯ packages/server/test/frontTales.test.ts:295:124
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  packages/server/test/frontTales.test.ts > what one really does > leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons
+AssertionError: to where our siege camp is to stand: expected 139.8070098385628 to be greater than 227
+ ❯ packages/server/test/frontTales.test.ts:377:173
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 21 passed (25)
+   Start at  12:54:49
+   Duration  115.41s (tests 100%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > every quest there is > leads to nothing that lies under a wall,line=160,column=57::AssertionError: expected [ …(3) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "f_strand:wreck_oak_58 at -1752.7, -963",%0A+   "f_underbough:bellows_iron_17 at -1874.7, -1765.7",%0A+   "f_fen:red_flax_26 at 1602.6, 2847.6",%0A+ ]%0A%0A ❯ packages/server/test/frontTales.test.ts:160:57%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > every quest there is > says what it wants%2C short enough to be read,line=181,column=17::AssertionError: expected [ …(4) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "tale:shore:picket_3: text 50 words",%0A+   "tale:shore:picket_6: text 50 words",%0A+   "tale:shore:picket_9: text 49 words",%0A+   "tale:shore:picket_12: text 49 words",%0A+ ]%0A%0A ❯ packages/server/test/frontTales.test.ts:181:17%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > the first evening > from the bare rise one sees the smoke of all three places%2C and from where they count us%2C us,line=295,column=124::AssertionError: expected 2 to be 3 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 3%0A+ 2%0A%0A ❯ packages/server/test/frontTales.test.ts:295:124%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > what one really does > leads whoever is to take a place on%2C once he has been told how%3A to its camps%2C its captain%2C its banner and the wagons,line=377,column=173::AssertionError: to where our siege camp is to stand: expected 139.8070098385628 to be greater than 227%0A ❯ packages/server/test/frontTales.test.ts:377:173%0A%0A
