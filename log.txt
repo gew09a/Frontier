@@ -1,57 +1,43 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
-harbour: 8995 m round
-slow_thunder: 4660 m round
-nine_oaks: 3325 m round
-longest: 3132 m round
-offering: 6294 m round
-
- ❯ packages/server/test/frontWild.test.ts (16 tests | 1 failed) 29850ms
-   ✓ the list of what lives there (2)
-     ✓ has six kinds and more for every sort of country by day, others by night, and a name for everybody 10ms
-     ✓ grows stronger with the way from the portal, and beside it is weaker than whoever has just come through 1ms
-   ✓ the country (7)
-     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 8899ms
-     ✓ has others about by night, and nobody close by is seen to change 1640ms
-     ✓ sits at the edge of the firelight after dark, and looks in 542ms
-     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 296ms
-     ✓ fills up again where no army is any more, with some that are seen nowhere else 428ms
-     ✓ has meat, bones and what it is made of on it, thinly, and the stores take it 4ms
-     ✓ tells whoever wants hides where the next herd is, and that herd is there 218ms
-   ✓ the great ones (3)
-     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 184ms
-     ✓ none of them stands anywhere for good 3551ms
-     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 765ms
-   ✓ a camp of one's own (3)
-     ✓ takes hides and timber, stands outside the places, and there is one for each 481ms
-     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 285ms
-     ✓ by night draws something large, and says so 381ms
-   ❯ the caves (1)
-     × can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 4018ms
+ ❯ packages/server/test/frontSpots.test.ts (6 tests | 1 failed) 9041ms
+   ❯ what has a spot of its own on this land (6)
+     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 424ms
+     × dens, ruins, war gates, caches and caves: one gets there, dry and level, off the roads and lines, each nearest to the place it belongs to 290ms
+     ✓ and are spread over the land: something of the wild within 1300 m of every place, nowhere a heap, and somebody can do the ones near the portal alone 2ms
+     ✓ halls: level, dry ground before the door, and one gets there 2ms
+     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 618ms
+     ✓ by every road stands the one thing one remembers it by 4ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/frontWild.test.ts > the caves > can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once
-AssertionError: w_cave_slag: expected '1043.9, -3501.5 on the way to 1046.9,…' to be null
+ FAIL  packages/server/test/frontSpots.test.ts > what has a spot of its own on this land > dens, ruins, war gates, caches and caves: one gets there, dry and level, off the roads and lines, each nearest to the place it belongs to
+AssertionError: expected [ Array(1) ] to deeply equal []
 
-- Expected:
-null
+- Expected
++ Received
 
-+ Received:
-"1043.9, -3501.5 on the way to 1046.9, -3502.9"
+- []
++ [
++   "w_den_drums: wet or steep at 2100 2462",
++ ]
 
- ❯ packages/server/test/frontWild.test.ts:172:322
-
+ ❯ packages/server/test/frontSpots.test.ts:44:17
+     42|     }
+     43|     for (const d of theDelves()) if (d.plan.bank < 2.6 || d.plan.cover…
+     44|     expect(bad).toEqual([]);
+       |                 ^
+     45|   });
+     46|   it('and are spread over the land: something of the wild within 1300 …
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 
  Test Files  1 failed (1)
-      Tests  1 failed | 15 passed (16)
+      Tests  1 failed | 5 passed (6)
    Start at  13:59:11
-   Duration  30.11s (tests 100%)
+   Duration  15.23s (tests 60%, transform 33%, import 7%)
 
 
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontWild.test.ts,title=packages/server/test/frontWild.test.ts > the caves > can each be walked with the keys from the grass to the end%2C everybody in them stands on ground with room round him%2C and whoever sits there leaves his hoard once,line=172,column=322::AssertionError: w_cave_slag: expected '1043.9, -3501.5 on the way to 1046.9,…' to be null%0A%0A- Expected:%0Anull%0A%0A+ Received:%0A"1043.9, -3501.5 on the way to 1046.9, -3502.9"%0A%0A ❯ packages/server/test/frontWild.test.ts:172:322%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontSpots.test.ts,title=packages/server/test/frontSpots.test.ts > what has a spot of its own on this land > dens%2C ruins%2C war gates%2C caches and caves%3A one gets there%2C dry and level%2C off the roads and lines%2C each nearest to the place it belongs to,line=44,column=17::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "w_den_drums: wet or steep at 2100 2462",%0A+ ]%0A%0A ❯ packages/server/test/frontSpots.test.ts:44:17%0A%0A
