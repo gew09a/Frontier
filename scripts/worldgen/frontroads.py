@@ -66,7 +66,7 @@ def lay(h, extra, rivers):
             win = box(np.array([p[0], q[0]]), np.array([p[1], q[1]]), 420)
             oc, or_ = win[1].start, win[0].start
             f = lambda v: (cell(*v)[0] - oc, cell(*v)[1] - or_)
-            way = road(seen[win], shut[win], used[win], CELL, f(p), f(q), 0.13, 1.2)
+            way = road(seen[win], shut[win], used[win], CELL, f(p), f(q), getattr(S, 'EASY', {}).get((a, b), 0.13), 1.2)
             assert way is not None, (a, b)
             c += [(int(v[0]) + oc, int(v[1]) + or_) for v in way[1 if c else 0:]]
         # Round a point it had to pass it does not go there and back.
@@ -431,7 +431,7 @@ def roads(m, say):
             win = box(x, z, 60)
             r = ALL_WILDS[id_][2] if id_ in ALL_WILDS else 14
             d = np.hypot(xs[win] - x, zs[win] - z) - r
-            h[win] += (lying(h, win, d, 0.04 if id_.startswith('cave') else 0.13) - h[win]) * smooth(7 if id_.startswith('cave') else 16, 1, d) * smooth(2, 9, d_road[win])
+            h[win] += (lying(h, win, d, 0.04 if id_.startswith('cave') else 0.09) - h[win]) * smooth(7 if id_.startswith('cave') else 16, 1, d) * smooth(2, 9, d_road[win])
     dry = far_from(wet | (inland < 10))
     marks = {}
     for id_, (room, lo, hi, way) in P.MARKS.items():

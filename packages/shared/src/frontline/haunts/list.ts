@@ -85,7 +85,7 @@ export const HAUNTS: readonly Haunt[] = [
     ],
   },
   {
-    id: 'kennels', node: 'shore.0' as NodeId, name: 'The Kennels', blurb: 'The Vhar breed war hounds here.', x: 294, z: -558, yaw: -2.4, r: 54, power: 100,
+    id: 'kennels', node: 'shore.0' as NodeId, name: 'The Kennels', blurb: 'The Vhar breed war hounds here.', x: 282, z: -552, yaw: -2.05, r: 54, power: 100,
     clears: [[0, 0, 29], [-26, 6, 22], [26, 2, 22], [0, -30, 22], [-20, -22, 19], [22, -22, 18], [0, 30, 18]],
     things: [
       ['host_cage', -20, 2, 0.4], ['host_cage', -26, 9, 1.1], ['host_cage', 21, 4, -0.5], ['host_cage', 27, -4, -1.2], ['host_cage', -14, -18, 0.3], ['host_cage', 16, -20, -0.4], ['bone_pile', 0, 4, 0.2, 1.4], ['bone_pile', -10, 14, 0.9], ['bone_pile', 12, 10, 2], ['host_pots', -4, -8], ['campfire', 3, -14],
@@ -117,7 +117,7 @@ export const HAUNTS: readonly Haunt[] = [
     ],
   },
   {
-    id: 'droves', node: 'shore.0' as NodeId, name: 'The Drovers\' Camp', blurb: 'The Vhar gather stolen herds here.', x: 184, z: -168, yaw: -2.95, r: 54, power: 102,
+    id: 'droves', node: 'shore.0' as NodeId, name: 'The Drovers\' Camp', blurb: 'The Vhar gather stolen herds here.', x: 178, z: -168, yaw: -2.95, r: 54, power: 102,
     clears: [[0, 0, 30], [-26, 4, 22], [27, -4, 22], [0, -30, 22], [2, 30, 18]],
     things: [
       ['vhar_fence', -10, 12, 0.1], ['vhar_fence', -3, 13, 0], ['vhar_fence', 4, 12.6, -0.1], ['vhar_fence', -14, 6, 1.4], ['vhar_fence', 9, 6, 1.7], ['vhar_fence', -10, -2, 0.1], ['vhar_fence', 4, -2.4, -0.1], ['bone_pile', 20, 6, 0.4], ['vhar_hide', 26, -8, -0.7], ['vhar_hide', 30, 0, -1.2], ['vhar_hide', -28, -8, 0.8], ['host_pots', 14, -12],
@@ -132,7 +132,7 @@ export const HAUNTS: readonly Haunt[] = [
     ],
   },
   {
-    id: 'picked', node: 'shore.0' as NodeId, name: 'The Old Battlefield', blurb: 'Ghouls and fallen soldiers haunt this field.', x: 802, z: -852, yaw: -1.3, r: 60, power: 107,
+    id: 'picked', node: 'shore.0' as NodeId, name: 'The Old Battlefield', blurb: 'Ghouls and fallen soldiers haunt this field.', x: 655, z: -850, yaw: -1.3, r: 60, power: 107,
     clears: [[0, 0, 34], [-30, 10, 25], [30, 8, 25], [0, -34, 25], [0, 36, 20], [-32, -20, 19], [32, -20, 19]],
     things: [
       ['host_palisade_burnt', -12, 26, 0.2], ['host_palisade_burnt', 14, 27, -0.3], ['host_tent_burnt', -26, 8, 0.8], ['host_tent_burnt', 25, 10, -0.6], ['host_tent_burnt', 10, -10, 0.2], ['host_engine_burnt', -8, -6, 0.9], ['host_engine_burnt', 32, -14, -1], ['host_tower_burnt', -30, -20, 0.5, 0.9],

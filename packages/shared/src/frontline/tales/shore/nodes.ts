@@ -20,6 +20,6 @@ export const SPOTS: readonly SpotRow[] = [
   { node: THRESHOLD, part: '_round', name: 'Around Portal Camp', blurb: 'The land around Portal Camp.', x: -90, z: -930, r: 430 },
 ];
 /** Where three of theirs sit and look down at us: west, north and east. Everybody gets there on foot (client/test/front-way.test.ts), and nobody else sits beside them. */
-export const COUNTERS: readonly { readonly x: number; readonly z: number }[] = [{ x: -457, z: -893 }, { x: -400, z: -1140 }, { x: 280, z: -985 }];
+export const COUNTERS: readonly { readonly x: number; readonly z: number }[] = [{ x: -457, z: -893 }, { x: -64, z: -1119 }, { x: 118, z: -1015 }];
 // None of the front's fires sits beside these as long as nobody fights there (outposts/first.ts).
 HUSHED.push(LAMP, ...SPOTS.filter((s) => s.part === HILL), ...COUNTERS);
