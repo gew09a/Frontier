@@ -1,23 +1,6 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
-4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (8 tests) 152196ms
-   ✓ prediction on the continent (5)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 144976ms
-     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 6653ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 542ms
-
- Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  17:19:51
-   Duration  157.21s (tests 97%, transform 2%, import 1%)
-
+packages/client/test/route.test.ts(33,362): error TS2322: Type 'Uint8Array<ArrayBuffer>' is not assignable to type 'Uint16Array<ArrayBufferLike>'.
+  The types returned by 'filter(...).findLast' are incompatible between these types.
+    Type '{ <S extends number>(predicate: (value: number, index: number, array: Uint8Array<ArrayBuffer>) => value is S, thisArg?: any): S | undefined; (predicate: (value: number, index: number, array: Uint8Array<...>) => unknown, thisArg?: any): number | undefined; }' is not assignable to type '{ <S extends number>(predicate: (value: number, index: number, array: Uint16Array<ArrayBuffer>) => value is S, thisArg?: any): S | undefined; (predicate: (value: number, index: number, array: Uint16Array<...>) => unknown, thisArg?: any): number | undefined; }'.
+      Types of parameters 'predicate' and 'predicate' are incompatible.
+        Type '(value: number, index: number, array: Uint16Array<ArrayBuffer>) => unknown' is not assignable to type '(value: number, index: number, array: Uint8Array<ArrayBuffer>) => value is any'.
+          Signature '(value: number, index: number, array: Uint16Array<ArrayBuffer>): unknown' must be a type predicate.
