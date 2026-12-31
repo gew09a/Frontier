@@ -97,9 +97,9 @@ With `NEAR=1` (second world only, off by default) `theLand()` is several lands i
 
 | | |
 |---|---|
-| Which there are | `shared/src/frontline/near/lands.ts`: id, name, the way out of the coast that leads there (its gate then stands open), countries, `at` (where the middle of its file lies: whole cells of 64 m), `area` (a closed line; its side towards the coast follows the crest of the border) |
-| Files | `shared/assets/frontline/<id>/`: `land.bin`, `land.json` as for the coast, and `lines.json` (roads, rivers, lakes, places; 20 KB), made by `npx tsx scripts/worldgen/near-lines.ts` after every change |
-| At the line | up to the line the coast's ground, to the bit; over the next 24 m (`BLEND_M`) from the one into the other. So a neighbor's file should have the coast's heights in that strip, and its road the coast's height at the gate; it need not to the centimetre. The coast's own roads end there: what its file has further out is a gorge to nowhere |
+| Which there are | `shared/src/frontline/near/lands.ts`: id, name, the way out of the coast that leads there (its gate then stands open), countries (names in `near/zones.ts`). `near/laid.ts`, written by `python3 nearlaid.py`: `at` (where the middle of its file lies: whole cells of 64 m), `area` (a closed line: along the border, round the pass, straight through the gate), `ends` (its other ways out, each with a gate that is shut), `through` (a pass two neighbors share: open) |
+| Files | `shared/assets/frontline/<id>/`: `land.bin`, `land.json` as for the coast, and `lines.json` (roads, rivers, lakes, places; 20 KB), made by `npx tsx scripts/worldgen/near-lines.ts` after every change. In this order: `nearzone.py` for each zone, `nearlaid.py`, `near-lines.ts` |
+| At the line | up to the line the coast's ground, to the bit; over the next 24 m (`BLEND_M`) from the one into the other. A neighbor's file has the coast's heights in that strip, and its road is the coast's own for the first 30 m behind the gate (`gate` in `nearzone.py`), so there is no step. The coast's own roads end there: what its file has further out is a gorge to nowhere |
 | Lists | roads, rivers, lakes, places of all of them are there from the beginning and never change, so `contSites()` goes on saying "still the same land". Heights, water, growth only while the file is there |
 | When | the page fetches it from 1500 m on (`client/src/game/nearLand.ts`; its helper unpacks it and hands it over), the server from 900 m on (`server/src/world/frontline/near.ts`), at once under whoever is put right into it; both give it up after five minutes with nobody within 1800 m. A page without it lets nobody over the line |
 | Who keeps something | `onNear` tells when ground has come or gone, and where: collision, cells, chunks, woods, the arrow's grid, the round map |
@@ -108,7 +108,7 @@ With `NEAR=1` (second world only, off by default) `theLand()` is several lands i
 - The map is wider with it: ±8192 m, which is as far as ground is drawn; caves lie 24576 m to the east instead of 12288 (`near/switch.ts`). Nobody may walk further out than about 8000 m from the middle of the coast.
 - Beyond the line everything is theirs and one is cut off (`whose`, `cutOff`); the front, its camps and the hunts behind the lines stay on the coast. Whoever falls wakes up on the coast.
 - Two neighbors of each other: their areas overlap by 24 m or more, the later one in the list is on top.
-- `nearland.py` makes a first rough Eastwood Vale, only so that there is ground.
+- `whole` in `near/here.ts`: the coast with its roads as they are without neighbors. The front reckons with that one; the coast that is drawn has its roads cut off behind the line.
 - Tests: `server/test/nearBorder.test.ts`, `client/test/near-way.test.ts`; `WORLD=frontline NEAR=1 npx tsx tests/bots/frontBorder.ts` walks over and back against a real server, with delay. Pictures: `/preview.html?mode=continent&world=frontline&near=1&x=2952&z=625&yaw=236&h=2.2&hero=0&d=0`.
 
 ## The zones round the coast
@@ -121,7 +121,10 @@ Eastwood Vale, Western Moors, Western Cape, Southwest Cape: `python3 nearzone.py
 | Made | `nearzone.py` (shape, water, roads), `nearout.py` (growth, files, a map with views drawn without a browser: `WORLDGEN_PICTURES`/shape-<zone>.jpg) |
 | Written | `packages/shared/assets/frontline/<zone>/land.{bin,json}`: the coast's format on a grid of its own; `at` in land.json is where its nought lies on the coast's map, whole cells of 64 m |
 
-- **The strip:** up to 180 m inside the zone the ground is the coast's to the centimetre, read from its land.bin; until 450 m it goes over into the zone's own. When the coast's land changes near its border, make the zones again. Between two of these zones nothing is shared yet.
+- **The strip:** up to 180 m inside the zone the ground is the coast's to the centimetre, read from its land.bin; until 450 m it goes over into the zone's own. When the coast's land changes near its border, make the zones again. Between two of these zones nothing is shared; the moors and the vale have one pass in common, and there the roads meet at the same height.
+- **Roads:** `nearzone.py` says when a bend of a road lies on itself; there a ledge stands across it that people cannot get up. Move a point of `ROADS`.
+- **Blades of rock** out of open ground (`FINS`, the landmark of the moors) are put up after wind and rain have done their work; what is put up before (`SPINES`) ends as a hill.
+- **Wet sand:** `wet` in `grounds.ts` darkens the ground where it lies low, and with neighbors on (`NEAR_ON`) flat wet ground mirrors the sky.
 - **Look:** new kinds of ground in `shared/src/continent/nearBiomes.ts` (a table without words for one takes those of the ground it is like), light in `client/src/render/frontline/moods.ts`, what the zone does to its colours and to people in `client/src/render/materials/used.ts`.
 - **To see one:** preview `?mode=continent&world=frontline&land=eastwood&x=&z=&yaw=`; `&goods=` for the raw goods.
 

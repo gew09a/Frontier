@@ -1,7 +1,7 @@
 import type { RegionDef, RegionId } from '../../continent/api.ts';
 
 /**
- * The four zones round the Saltmouth Coast. So far they can only be looked at (preview: `&world=frontline&land=eastwood`): each has a land file of its own, in assets/frontline/<zone>, on a grid
+ * The four zones round the Saltmouth Coast: names and countries. With NEAR=1 one walks into them (lands.ts); without it they can only be looked at (preview: `&world=frontline&land=eastwood`). Each has a land file of its own, in assets/frontline/<zone>, on a grid
  * of its own; `at` in its land.json says where its nought lies on the map of the coast. Made by scripts/worldgen/nearzone.py. A leaf: imports nothing but types.
  */
 export type NearId = 'eastwood' | 'moors' | 'westcape' | 'southcape';
