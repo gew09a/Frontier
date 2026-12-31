@@ -1,15 +1,2 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ tests/integration/startup.test.ts (4 tests) 70337ms
-   ✓ the server refuses to start when it could not save (4)
-     ✓ without a database configured 7266ms
-     ✓ with a database that is not there, does not exist, or does not know us, without printing the password 14676ms
-     ✓ with an outdated schema in production, unless told to migrate; in development it just migrates 41228ms
-     ✓ as a sandbox, in production or where saving is the point 7086ms
-
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  12:22:33
-   Duration  76.57s (tests 92%, transform 7%, import 1%)
-
+packages/client/src/ui/icons/index.ts(55,47): error TS2345: Argument of type 'string' is not assignable to parameter of type '`ab-${string}` | `mn-${string}`'.
+packages/client/src/ui/icons/index.ts(55,98): error TS2345: Argument of type 'string' is not assignable to parameter of type '`ab-${string}` | `mn-${string}`'.
