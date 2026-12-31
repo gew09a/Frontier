@@ -1,4 +1,134 @@
-packages/client/src/audio/frontline/torn.ts(21,304): error TS2353: Object literal may only specify known properties, and 'after' does not exist in type 'Say'.
-packages/client/src/audio/frontline/torn.ts(21,467): error TS2353: Object literal may only specify known properties, and 'after' does not exist in type 'Say'.
-packages/client/src/render/frontline/refuge/index.ts(40,19): error TS2304: Cannot find name 'folkAt'.
-packages/client/src/render/frontline/refuge/index.ts(42,139): error TS7006: Parameter 'q' implicitly has an 'any' type.
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontDeeds.test.ts (11 tests) 18685ms
+   ✓ the war horn (4)
+     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 6030ms
+     ✓ brings men who hold an enemy, fall, are helped up, and are lost if nobody does 477ms
+   ✓ a wagon that is lost (2)
+     ✓ lies there with something in it, and those who have the rest run for home 771ms
+     ✓ does not stand there for ever because one of them has been drawn away and lain down 510ms
+   ✓ the ward in the gate of a main place (1)
+     ✓ keeps their lord inside until several voices have spoken it down 1355ms
+   ✓ a column on its way to a captain who has fallen (1)
+     ✓ turns round, is home again by the rules, and does not come on top of the waves 939ms
+   ✓ our siege camp before a place of theirs (1)
+     ✓ is marked out, fed and built by hand, gets its rams from the workshop behind it, and is where one wakes up 389ms
+ ✓ packages/server/test/frontAudit.test.ts (10 tests) 13698ms
+   ✓ nothing twice, nothing lost (6)
+     ✓ what somebody gives to a place, or has of it, is stored together with it 5477ms
+     ✓ a mark somebody walked away from is not put on when he makes something else 575ms
+   ✓ trust nothing (4)
+     ✓ whoever goes and comes back cannot blow the horn sooner for it 5993ms
+     ✓ a maul has its eight blows in a hall as well, and not one more 301ms
+ ❯ packages/server/test/frontOutpostsWorld.test.ts (7 tests | 1 failed) 12400ms
+   ❯ the front, where somebody stands before it (7)
+     ✓ has taken the place of the line and of the checkpoints 5500ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 2855ms
+     ✓ comes back to them if nobody stays 1169ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 671ms
+     × is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 327ms
+     ✓ is saved with the war, only what has changed, and is the same when it is read again 238ms
+     ✓ is told in small pieces while nothing happens 547ms
+ ✓ packages/server/test/frontDeep.test.ts (16 tests) 5502ms
+   ✓ how far skill carries (2)
+     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1708ms
+     ✓ an even fight is the same fight 397ms
+   ✓ who comes (5)
+     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 3308ms
+ ❯ packages/client/test/front-outposts.test.ts (5 tests | 1 failed) 3600ms
+   ❯ the front that moves, on the page (5)
+     ✓ says nothing before the net has come 2ms
+     ✓ knows whose ground is whose as the server does 31ms
+     ✓ draws the line between their ground and all other, and has it worked out in a moment 31ms
+     × builds the same yards as the server, and says what there is to do 28ms
+     ✓ lets those on the road walk on between two words of the server 2ms
+ ❯ packages/server/test/frontRunner.test.ts (5 tests | 2 failed) 20106ms
+   ❯ ways across country (1)
+     × lead from every place to the next one, round what one does not walk up 134ms
+   ❯ somebody runs for help (2)
+     ✓ whoever goes after him at once has him, and no alarm is raised 7972ms
+     × whoever lets him go has the alarm on his neck, and men who are missing at home 706ms
+   ✓ the answer (2)
+     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 10689ms
+     ✓ off with the switch, and everybody is where he was 604ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/client/test/front-outposts.test.ts > the front that moves, on the page > builds the same yards as the server, and says what there is to do
+AssertionError: expected 'Watchpoint for 1 player. 2 soldiers' to match /^Campfire for 1 player\. \d soldiers$/
+
+- Expected:
+/^Campfire for 1 player\. \d soldiers$/
+
++ Received:
+"Watchpoint for 1 player. 2 soldiers"
+
+ ❯ packages/client/test/front-outposts.test.ts:27:59
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  packages/server/test/frontOutpostsWorld.test.ts > the front, where somebody stands before it > is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there
+AssertionError: expected 'The alarm has been raised at the outp…' to match /A patrol of \d men is coming from the…/
+
+- Expected:
+/A patrol of \d men is coming from the outpost/
+
++ Received:
+"The alarm has been raised at the outpost at the crossroads southeast of Portal Camp. They are coming to where you were seen. A patrol of 4 men is coming from the camp at the crossroads southeast of Portal Camp."
+
+ ❯ packages/server/test/frontOutpostsWorld.test.ts:65:171
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  packages/server/test/frontRunner.test.ts > ways across country > lead from every place to the next one, round what one does not walk up
+AssertionError: expected [ 'shore.7', false ] to deeply equal [ 'shore.7', true ]
+
+- Expected
++ Received
+
+  [
+    "shore.7",
+-   true,
++   false,
+  ]
+
+ ❯ packages/server/test/frontRunner.test.ts:26:185
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  packages/server/test/frontRunner.test.ts > somebody runs for help > whoever lets him go has the alarm on his neck, and men who are missing at home
+AssertionError: expected [ false, null ] to deeply equal [ true, 'through' ]
+
+- Expected
++ Received
+
+  [
+-   true,
+-   "through",
++   false,
++   null,
+  ]
+
+ ❯ packages/server/test/frontRunner.test.ts:32:202
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  3 failed | 3 passed (6)
+      Tests  4 failed | 50 passed (54)
+   Start at  14:15:39
+   Duration  77.17s (tests 97%, import 3%, transform 1%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/front-outposts.test.ts,title=packages/client/test/front-outposts.test.ts > the front that moves%2C on the page > builds the same yards as the server%2C and says what there is to do,line=27,column=59::AssertionError: expected 'Watchpoint for 1 player. 2 soldiers' to match /^Campfire for 1 player\. \d soldiers$/%0A%0A- Expected:%0A/^Campfire for 1 player\. \d soldiers$/%0A%0A+ Received:%0A"Watchpoint for 1 player. 2 soldiers"%0A%0A ❯ packages/client/test/front-outposts.test.ts:27:59%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontOutpostsWorld.test.ts,title=packages/server/test/frontOutpostsWorld.test.ts > the front%2C where somebody stands before it > is where somebody of theirs runs for help who has found us behind their line%3A the nearest fire with men%2C and some of them come out and are missing there,line=65,column=171::AssertionError: expected 'The alarm has been raised at the outp…' to match /A patrol of \d men is coming from the…/%0A%0A- Expected:%0A/A patrol of \d men is coming from the outpost/%0A%0A+ Received:%0A"The alarm has been raised at the outpost at the crossroads southeast of Portal Camp. They are coming to where you were seen. A patrol of 4 men is coming from the camp at the crossroads southeast of Portal Camp."%0A%0A ❯ packages/server/test/frontOutpostsWorld.test.ts:65:171%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontRunner.test.ts,title=packages/server/test/frontRunner.test.ts > ways across country > lead from every place to the next one%2C round what one does not walk up,line=26,column=185::AssertionError: expected [ 'shore.7', false ] to deeply equal [ 'shore.7', true ]%0A%0A- Expected%0A+ Received%0A%0A  [%0A    "shore.7",%0A-   true,%0A+   false,%0A  ]%0A%0A ❯ packages/server/test/frontRunner.test.ts:26:185%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontRunner.test.ts,title=packages/server/test/frontRunner.test.ts > somebody runs for help > whoever lets him go has the alarm on his neck%2C and men who are missing at home,line=32,column=202::AssertionError: expected [ false, null ] to deeply equal [ true, 'through' ]%0A%0A- Expected%0A+ Received%0A%0A  [%0A-   true,%0A-   "through",%0A+   false,%0A+   null,%0A  ]%0A%0A ❯ packages/server/test/frontRunner.test.ts:32:202%0A%0A
