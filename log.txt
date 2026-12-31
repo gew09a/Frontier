@@ -1,0 +1,1 @@
+packages/server/src/db/frontline.ts(38,36): error TS2345: Argument of type '"front_outposts"' is not assignable to parameter of type '"character_items" | "character_quests" | "front_convoys" | "front_lands" | "front_nodes" | "pending_rewards" | "settlement_folk" | "settlements" | "siege_quests" | "war_holds" | "war_marches" | "world_modifiers"'.
