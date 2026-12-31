@@ -1,19 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontOutpostsWorld.test.ts (9 tests) 26292ms
-   ✓ the front, where somebody stands before it (9)
-     ✓ has taken the place of the line and of the checkpoints 6965ms
-     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 3224ms
-     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 815ms
-     ✓ comes back to them if nobody stays 1608ms
-     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 1081ms
-     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 392ms
-     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 3007ms
-     ✓ is told in small pieces while nothing happens 925ms
+ ✓ packages/server/test/frontSpots.test.ts (6 tests) 8202ms
+   ✓ what has a spot of its own on this land (6)
+     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 383ms
+     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 572ms
 
  Test Files  1 passed (1)
-      Tests  9 passed (9)
-   Start at  21:49:55
-   Duration  26.54s (tests 100%)
+      Tests  6 passed (6)
+   Start at  21:50:05
+   Duration  14.61s (tests 57%, transform 36%, import 7%)
 
