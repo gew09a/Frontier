@@ -34,7 +34,7 @@ const WELCOME_MS = 5000;
 
 /** How well led and armed whoever comes out of a place to the outposts is: as in the place itself, and never less than how the zone answers by now (tuning.ts, `PACE.answer.tier`). */
 export function postTier(plan: FrontPlan, w: War, of: NodeId): Tier {
-  const own = tierAt(plan, w, of), f = frontIn(plan, w); if (!f) return own; let all = tiers.get(f.o); if (!all) { const ans = answersFor(netOf(plan), layNow(f).side, f.o.crowd ?? w.online); tiers.set(f.o, all = Object.fromEntries(Object.entries(ans).map(([l, a]) => [l, a.tier]))); }
+  const own = tierAt(plan, w, of), f = frontIn(plan, w); if (!f) return own; let all = tiers.get(f.o); if (!all) { const ans = answersFor(netOf(plan), layNow(f).side, f.o.crowd ?? w.online, f.o); tiers.set(f.o, all = Object.fromEntries(Object.entries(ans).map(([l, a]) => [l, a.tier]))); }
   return Math.min(3, Math.max(own, all[landOf(of)] ?? 0, Math.floor(grownBy(f.o).tier + 1e-6))) as Tier;
 }
 const tiers = new WeakMap<OutpostsWar, Readonly<Record<string, number>>>();

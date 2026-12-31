@@ -48,7 +48,7 @@ export function beginOutposts(plan: FrontPlan, p: Places, now: number, alarm = 0
 
 export function tendOutposts(plan: FrontPlan, o: OutpostsWar, p: Places, dt: number, a: OutpostsAround): void {
   const net = netOf(plan), home = siteNo(net, homeOf(plan).id), now = a.now, l = layOf(net, o, p, home); o.crowd = (o.crowd ?? a.online) + (a.online - (o.crowd ?? a.online)) * (1 - 0.5 ** (dt / EVENS)); let own = 0, about = 0; net.sites.forEach((q, i) => { if (l.side[i] !== 'ours' || !q.post) return; own++; if (o.posts[q.post.id]!.fight) about++; }); for (const b of o.bands) if (b.side === 'theirs' && b.job === 'take') about++; ebb(o, now, own); const low = atFloor(o, own, about);
-  const ans = answersFor(net, l.side, o.crowd), s: Round = { plan, net, o, p, l, now, dt, alarm: a.alarm, ans, low };
+  const ans = answersFor(net, l.side, o.crowd, o), s: Round = { plan, net, o, p, l, now, dt, alarm: a.alarm, ans, low };
   grow(s, (id, what, stage) => a.news.push({ t: what === 'grown' ? 'outpostGrown' : 'outpostStripped', id, by: o.posts[id]!.by!, stage }));
   tendLine(s); walk(s, a.seen ?? NOBODY, (b, i) => arrive(s, a, b, i));
   net.sites.forEach((q, i) => { const w = warAt(net, o, i); if (w && !(w.by === 'theirs' && w.men === 0 && w.built === 0 && !w.fight && !l.front[i] && l.fed[i] && w.dry === undefined)) tend(s, a, q.id as OutpostId, i, w); });
@@ -131,7 +131,7 @@ export type OutpostDeed =
   /** So many of theirs leave to look for people of ours behind their line, and are missing there; so many of them are back. If it is not theirs any more they go on to the place behind it. */ | { t: 'lend'; id: OutpostId; n: number } | { t: 'back'; id: OutpostId; n: number; fell: number }
   /** By hand of whoever tries it out, or of the game master: whose it is; and so many come for one of ours at once. */ | { t: 'give'; id: OutpostId; by: Side | null; men?: number; built?: number } | { t: 'attack'; id: OutpostId; n: number };
 export function outpostDeed(plan: FrontPlan, o: OutpostsWar, p: Places, d: OutpostDeed, a: OutpostsAround): void {
-  const net = netOf(plan), l: Lay = layOf(net, o, p, siteNo(net, homeOf(plan).id)), s: Round = { plan, net, o, p, l, now: a.now, dt: 0, alarm: a.alarm, ans: answersFor(net, l.side, o.crowd ?? a.online) };
+  const net = netOf(plan), l: Lay = layOf(net, o, p, siteNo(net, homeOf(plan).id)), s: Round = { plan, net, o, p, l, now: a.now, dt: 0, alarm: a.alarm, ans: answersFor(net, l.side, o.crowd ?? a.online, o) };
   if (d.t === 'band') { const b = o.bands.find((q) => q.id === d.band); if (b) { b.men = Math.max(0, b.men - d.n); if (b.men < 0.5) o.bands = o.bands.filter((q) => q !== b); } return; }
   const i = siteNo(net, d.id), w = i < 0 ? null : warAt(net, o, i); if (!w) return;
   if (d.t === 'fell') { w.men = Math.max(0, w.men - d.n); w.hitAt = a.now; if (w.by) stir(s, i, w.by, 0.05 * d.n); }

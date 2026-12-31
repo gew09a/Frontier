@@ -17,14 +17,18 @@ export interface Answer {
 /** A line through a few points: between two of them straight, beyond the ends as at the ends. */
 export function curve(x: number, xs: readonly number[], ys: readonly number[]): number { if (x <= xs[0]!) return ys[0]!; for (let i = 1; i < xs.length; i++) if (x <= xs[i]!) return ys[i - 1]! + ((ys[i]! - ys[i - 1]!) * (x - xs[i - 1]!)) / (xs[i]! - xs[i - 1]!); return ys[ys.length - 1]!; }
 export const sizeOfZone = (land: LandId): number => PACE.zones[land] ?? 1;
-export function pressAnswer(land: LandId, share: number, on: number): Answer {
-  const k = sizeOfZone(land), q = PACE.answer, at = (ys: readonly number[]): number => curve(share, q.share, ys), crowd = (on / PACE.crowd.per) * at(q.crowd);
-  return { share, men: at(q.men), come: at(q.come) * Math.sqrt(k), rate: (at(q.often) + crowd) * k, more: Math.floor(crowd), tier: Math.floor(at(q.tier) + 1e-6), fresh: (at(q.fresh) + on * PACE.crowd.fresh * at(q.crowd)) * k };
+/** `surge`: how much faster we are pushing than the zone lets us (`surgeOf`). */
+export function pressAnswer(land: LandId, share: number, on: number, surge = 0): Answer {
+  const k = sizeOfZone(land), q = PACE.answer, u = PACE.surge, at = (ys: readonly number[]): number => curve(share, q.share, ys), crowd = (on / PACE.crowd.per) * at(q.crowd);
+  return { share, men: at(q.men) * (1 + surge * u.men), come: at(q.come) * Math.sqrt(k) * (1 + surge * u.come), rate: (at(q.often) + crowd) * k * (1 + surge * u.often), more: Math.floor(crowd + surge * u.more), tier: Math.min(3, Math.floor(at(q.tier) + surge * u.tier + 1e-6)), fresh: (at(q.fresh) + on * PACE.crowd.fresh * at(q.crowd) + surge * u.fresh) * k };
 }
+/** Where we push more of them show up: what we have gained within a day, against what a zone gives away in a day before anybody further inland gets up for it. 0: no more than that. */
+export function surgeOf(o: Pick<OutpostsWar, 'tide'>, own: number, all: number): number { const t = o.tide?.day; if (!t?.length) return 0; const u = PACE.surge, gained = own - t[0]! - (t.length < 25 ? u.first * all : 0); return Math.max(0, Math.min(u.most, gained / (u.day * all) - 1)); }
 /** Of every zone. `side`: whose each site is. */
-export function answersFor(net: Net, side: readonly (Side | null)[], on: number): Record<LandId, Answer> {
+export function answersFor(net: Net, side: readonly (Side | null)[], on: number, o?: Pick<OutpostsWar, 'tide'>): Record<LandId, Answer> {
   const all: Record<LandId, number> = {}, own: Record<LandId, number> = {}, out: Record<LandId, Answer> = {}; net.sites.forEach((s, i) => { const l = s.post?.of && landOf(s.post.of); if (!l) return; all[l] = (all[l] ?? 0) + 1; if (side[i] === 'ours') own[l] = (own[l] ?? 0) + 1; });
-  for (const l in all) out[l] = pressAnswer(l, (own[l] ?? 0) / all[l]!, on); return out;
+  const mine = Object.values(own).reduce((m, n) => m + n, 0), surge = o ? surgeOf(o, mine, Object.values(all).reduce((m, n) => m + n, 0)) : 0;
+  for (const l in all) out[l] = pressAnswer(l, (own[l] ?? 0) / all[l]!, on, surge); return out;
 }
 const CALM: Answer = { share: 0, men: 1, come: 1, rate: 1, more: 0, tier: 0, fresh: 0 };
 export const answerAt = (net: Net, all: Readonly<Record<LandId, Answer>>, site: number): Answer => { const s = net.sites[site]!, l = s.post ? s.post.of && landOf(s.post.of) : landOf(s.id as NodeId); return (l && all[l]) || CALM; };
