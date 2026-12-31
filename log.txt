@@ -1,24 +1,20 @@
-warrior seed 2: all nine after 44.4 min, 2 deaths, power 104.2, lowest 2%
+mage seed 2: all nine after 38.3 min, 0 deaths, power 105, lowest 23%
    0.1 enemy
    0.2 Report for Duty: yes
    0.7 Report for Duty: done, power 100
    0.8 Food for the Camp: yes
-   5.3 Food for the Camp: done, power 100
-   5.6 Clear the Sawmill: yes
-   6.9 warrior falls
-   6.9 nobody left
-   12.0 warrior falls
-   12.0 nobody left
-   12.3 Clear the Sawmill: done, power 100
-   12.4 A Proper Weapon: yes
-   16.1 A Proper Weapon: done, power 101.7
-   16.4 Guard the Shore Lamp: yes
-   20.1 Guard the Shore Lamp: done, power 101.7
-   20.4 Scout the Coast: yes
-   22.7 Scout the Coast: done, power 101.7
-   23.1 Set Up Camp: yes
-   24.0 Set Up Camp: done, power 101.7
-   24.2 Armor Up: yes
-   38.4 Armor Up: done, power 104.2
-   38.6 Vhar Lookouts: yes
-   44.2 Vhar Lookouts: done, power 104.2
+   5.5 Food for the Camp: done, power 100
+   5.8 Clear the Sawmill: yes
+   13.0 Clear the Sawmill: done, power 100
+   13.2 A Proper Weapon: yes
+   16.4 A Proper Weapon: done, power 102.6
+   16.6 Guard the Shore Lamp: yes
+   20.1 Guard the Shore Lamp: done, power 102.6
+   20.3 Scout the Coast: yes
+   22.3 Scout the Coast: done, power 102.6
+   22.6 Set Up Camp: yes
+   23.9 Set Up Camp: done, power 102.6
+   24.1 Armor Up: yes
+   32.2 Armor Up: done, power 105
+   32.4 Vhar Lookouts: yes
+   38.2 Vhar Lookouts: done, power 105
