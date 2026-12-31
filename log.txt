@@ -1,13 +1,40 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 2211ms
-   ✓ the first land (5)
-     ✓ keeps what stands for good off the roads, and there is something by every road 690ms
-     ✓ lets nobody out over the mountains, on whichever side 1318ms
+ ❯ packages/server/test/frontline-layouts.test.ts (7 tests | 1 failed) 6213ms
+   ❯ what stands at a node (7)
+     ✓ is the same whoever asks, and keys are never used twice 138ms
+     ✓ has one banner at most, and foes only while it is theirs 1ms
+     ✓ leaves everything where it was when more comes 0ms
+     ✓ keeps the road free of walls 1ms
+     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1620ms
+     × lets a wagon and its oxen through on every way there is, whoever has built what 4450ms
+     ✓ says another word only when something changes 1ms
 
- Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  14:46:30
-   Duration  15.27s (import 55%, transform 31%, tests 15%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/frontline-layouts.test.ts > what stands at a node > lets a wagon and its oxen through on every way there is, whoever has built what
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "shore.12 enemy: 0.62 m to field_stakes on the way shore.10-shore.12 at 1061,2498",
++   "shore.5 enemy: 0.64 m to barricade on the way shore.2-shore.5 at 1475,-911",
++ ]
+
+ ❯ packages/server/test/frontline-layouts.test.ts:47:71
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  14:46:36
+   Duration  11.76s (tests 53%, transform 38%, import 9%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontline-layouts.test.ts,title=packages/server/test/frontline-layouts.test.ts > what stands at a node > lets a wagon and its oxen through on every way there is%2C whoever has built what,line=47,column=71::AssertionError: expected [ …(2) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "shore.12 enemy: 0.62 m to field_stakes on the way shore.10-shore.12 at 1061,2498",%0A+   "shore.5 enemy: 0.64 m to barricade on the way shore.2-shore.5 at 1475,-911",%0A+ ]%0A%0A ❯ packages/server/test/frontline-layouts.test.ts:47:71%0A%0A
