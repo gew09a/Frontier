@@ -1,17 +1,47 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/edges.test.ts (6 tests) 39152ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17906ms
-     ✓ ranger at 0 ms round trip 14341ms
-     ✓ mage at 120 ms round trip 19569ms
-     ✓ ranger at 120 ms round trip 15186ms
-     ✓ mage at 200 ms round trip 20621ms
-     ✓ ranger at 200 ms round trip 15475ms
+ ✓ tests/integration/landSense.test.ts (20 tests) 72616ms
+   ✓ hollowdown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 7293ms
+   ✓ sallowfen (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2716ms
+   ✓ elderwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4699ms
+   ✓ skerrow (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3424ms
+   ✓ dawnreach (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 5663ms
+   ✓ highmarch (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3171ms
+   ✓ amberveldt (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4711ms
+   ✓ jadewater (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4752ms
+   ✓ sunscar (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3276ms
+   ✓ frostmere (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3856ms
+   ✓ gloamwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2182ms
+   ✓ palewaste (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3053ms
+   ✓ cinderlands (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4252ms
+   ✓ stormcrown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2068ms
+   ✓ wyrmspine (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1535ms
+   ✓ riven (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2059ms
+   ✓ hollowdown, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 3582ms
+   ✓ sallowfen, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2794ms
+   ✓ knows how much ground every kind of thing covers 6684ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  18:56:21
-   Duration  44.22s (tests 89%, transform 9%, import 2%)
+      Tests  20 passed (20)
+   Start at  18:56:24
+   Duration  81.65s (tests 89%, transform 9%, import 2%)
 
