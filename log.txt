@@ -1,21 +1,21 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontLearning.test.ts (12 tests) 955ms
-   ✓ what there is to learn (4)
-     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 906ms
- ✓ tests/integration/front-master.test.ts (1 test) 20164ms
-   ✓ the game master of the second world (1)
-     ✓ does nothing before the owner has said yes, and remembers both 19908ms
- ✓ packages/server/test/frontSlaves.test.ts (5 tests) 42ms
- ✓ packages/client/test/front-wild.test.ts (2 tests) 3225ms
-   ✓ what lives in the country (1)
-     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 2710ms
-   ✓ the caves (1)
-     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 513ms
+ ✓ packages/client/test/front-outposts.test.ts (8 tests) 7863ms
+ ✓ packages/server/test/frontRefuge.test.ts (9 tests) 399ms
+stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
+slowest way: 134 ms
+
+ ✓ packages/server/test/frontDev.test.ts (4 tests) 12712ms
+   ✓ the dev panel in The Crossing (4)
+     ✓ lets the owner go anywhere online, and never move the war the others play in 1521ms
+     ✓ moves the war on a server for building the game 3517ms
+ ✓ tests/integration/front-cache.test.ts (1 test) 4793ms
+   ✓ an ancient cache in the database (1)
+     ✓ an emptied cache is written down for whoever has emptied it, once a week, and one who is gone holds nothing up 4623ms
 
  Test Files  4 passed (4)
-      Tests  20 passed (20)
-   Start at  17:39:21
-   Duration  33.67s (tests 73%, transform 18%, import 9%)
+      Tests  22 passed (22)
+   Start at  17:39:35
+   Duration  28.41s (tests 92%, import 6%, transform 2%)
 
