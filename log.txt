@@ -1,29 +1,23 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/reach.test.ts (18 tests) 455588ms
-   ✓ where nobody climbs any more (18)
-     ✓ everything there is to do in hollowdown can be reached from its town on foot, and one gets back 23521ms
-     ✓ everything there is to do in sallowfen can be reached from its town on foot, and one gets back 13097ms
-     ✓ everything there is to do in elderwood can be reached from its town on foot, and one gets back 18389ms
-     ✓ everything there is to do in dawnreach can be reached from its town on foot, and one gets back 22191ms
-     ✓ everything there is to do in cinderlands can be reached from its town on foot, and one gets back 27128ms
-     ✓ everything there is to do in wyrmspine can be reached from its town on foot, and one gets back 18246ms
-     ✓ everything there is to do in stormcrown can be reached from its town on foot, and one gets back 25058ms
-     ✓ everything there is to do in riven can be reached from its town on foot, and one gets back 19487ms
-     ✓ everything there is to do in skerrow can be reached from its town on foot, and one gets back 19343ms
-     ✓ everything there is to do in highmarch can be reached from its town on foot, and one gets back 33943ms
-     ✓ everything there is to do in amberveldt can be reached from its town on foot, and one gets back 34282ms
-     ✓ everything there is to do in jadewater can be reached from its town on foot, and one gets back 31318ms
-     ✓ everything there is to do in sunscar can be reached from its town on foot, and one gets back 24149ms
-     ✓ everything there is to do in frostmere can be reached from its town on foot, and one gets back 22999ms
-     ✓ everything there is to do in gloamwood can be reached from its town on foot, and one gets back 13574ms
-     ✓ everything there is to do in palewaste can be reached from its town on foot, and one gets back 19891ms
-     ✓ nobody stands or walks his round where feet do not get to, on land that was made for it 30808ms
-     ✓ the arrow on the map knows a good way to every place from the settlements round it 58160ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 172035ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 163654ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 7692ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 659ms
 
  Test Files  1 passed (1)
-      Tests  18 passed (18)
-   Start at  19:01:00
-   Duration  460.17s (tests 99%, transform 1%)
+      Tests  8 passed (8)
+   Start at  19:06:09
+   Duration  177.68s (tests 97%, transform 2%, import 1%)
 
