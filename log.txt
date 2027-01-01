@@ -1,111 +1,97 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
-harbour: 8995 m round
-slow_thunder: 5724 m round
-nine_oaks: 4206 m round
-longest: 3414 m round
-offering: 4535 m round
+ ✓ packages/server/test/frontOutposts.test.ts (35 tests) 142042ms
+   ✓ where the outposts lie (3)
+     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 4347ms
+     ✓ joins each of them to its neighbours by ways one can walk, and leaves nobody alone 450ms
+     ✓ is the same every time, and another one on another land 4651ms
+   ✓ what an outpost blocks (1)
+     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 2419ms
+   ✓ the first morning (2)
+     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 1553ms
+   ✓ taking an outpost (5)
+     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 815ms
+     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 1485ms
+   ✓ the front (15)
+     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 7425ms
+     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 4190ms
+     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1931ms
+     ✓ goes back where theirs would only wait to be cut off: they take the camp down and are gone 371ms
+     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 2332ms
+     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 781ms
+     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 1186ms
+     ✓ holds out for ten minutes where the way back to us is lost, and stays if somebody opens it again 1226ms
+     ✓ never comes back to the portal 9464ms
+     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 26505ms
+     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 6420ms
+   ✓ the ring as it gets longer (2)
+     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 7891ms
+     ✓ closes where we have broken in: within minutes there are men behind the gap, or a camp is next to it 309ms
+   ✓ how long it takes (4)
+     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 55397ms
+ ✓ packages/server/test/frontLearning.test.ts (12 tests) 1079ms
+   ✓ what there is to learn (4)
+     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 1016ms
+stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
+slowest way: 203 ms
 
- ✓ packages/server/test/frontWild.test.ts (16 tests) 44373ms
-   ✓ the country (7)
-     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 12058ms
-     ✓ has others about by night, and nobody close by is seen to change 2380ms
-     ✓ sits at the edge of the firelight after dark, and looks in 1251ms
-     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 967ms
-     ✓ fills up again where no army is any more, with some that are seen nowhere else 570ms
-     ✓ tells whoever wants hides where the next herd is, and that herd is there 346ms
-   ✓ the great ones (3)
-     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 555ms
-     ✓ none of them stands anywhere for good 8253ms
-     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 1379ms
-   ✓ a camp of one's own (3)
-     ✓ takes hides and timber, stands outside the places, and there is one for each 1006ms
-     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 1062ms
-     ✓ by night draws something large, and says so 1011ms
-   ✓ the caves (1)
-     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 5457ms
- ✓ packages/server/test/frontStreets.test.ts (12 tests) 18594ms
-   ✓ what stands in the streets (4)
-     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 819ms
-     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 536ms
-     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 5911ms
-   ✓ the way through while somebody is there (1)
-     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 9201ms
- ✓ packages/server/test/frontDeeds.test.ts (11 tests) 16507ms
-   ✓ the war horn (4)
-     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 8654ms
-     ✓ brings men who hold an enemy, fall, are helped up, and are lost if nobody does 615ms
-   ✓ a wagon that is lost (2)
-     ✓ lies there with something in it, and those who have the rest run for home 1446ms
-     ✓ does not stand there for ever because one of them has been drawn away and lain down 998ms
-   ✓ the ward in the gate of a main place (1)
-     ✓ keeps their lord inside until several voices have spoken it down 1256ms
-   ✓ a column on its way to a captain who has fallen (1)
-     ✓ turns round, is home again by the rules, and does not come on top of the waves 1027ms
-   ✓ our siege camp before a place of theirs (1)
-     ✓ is marked out, fed and built by hand, gets its rams from the workshop behind it, and is where one wakes up 496ms
- ✓ packages/client/test/front-ears.test.ts (13 tests) 19783ms
-   ✓ the war by ear (13)
-     ✓ renders every sound clean: finite, centred, at its level, without a click in front or behind 16862ms
-     ✓ lets one hear a wagon before one sees it, going by, and gone 879ms
- ✓ packages/server/test/frontMesh.test.ts (16 tests) 45012ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 3380ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 21157ms
-   ✓ what is cut off (5)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 831ms
-     ✓ shuts a town in when the ring round it is closed, and not a moment before 855ms
-     ✓ lives on what it has in store: Longbridge for a night and a day, whoever is on, and no less than an evening; a town further in for days, the longer the fewer of us are about 896ms
-     ✓ wears a town down that is shut in: it strikes out, somebody from outside does, and what it has in store goes down step by step 8083ms
-   ✓ what they do against us (2)
-     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 457ms
-     ✓ leaves us alone with nobody on but for a few 7966ms
-   ✓ a place of ours behind our line (3)
-     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 617ms
- ✓ packages/server/test/frontRules.test.ts (15 tests) 5377ms
-   ✓ a place of theirs (5)
-     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 816ms
-     ✓ is manned again after a group has given up: by the road, column by column, and not by a road we hold 425ms
-     ✓ wants a siege camp and rams if ten are meant for it, and a town wants its feeders ours or besieged 405ms
-   ✓ a picket (2)
-     ✓ has the road: theirs keep our pioneers from it, ours their columns, and burnt it is manned again 426ms
-     ✓ of ours is lost when nobody comes, and held when somebody does; never while nobody is on 412ms
-   ✓ what we hold (5)
-     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 828ms
-     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 1014ms
- ✓ packages/client/test/front-wear.test.ts (8 tests) 8088ms
-   ✓ the Vhar (4)
-     ✓ are told apart by their outline alone, rank by rank 879ms
-     ✓ have more on the graver it is, and other colours in another land 529ms
-   ✓ our soldiers (2)
-     ✓ are known from every Vhar by his outline, and cold against warm 1334ms
-   ✓ everybody in his clothes (2)
-     ✓ stays within what a body may cost, and says how tall he is 791ms
-     ✓ fights, falls and lies on the ground without a broken bone 407ms
- ✓ packages/server/test/frontHolds.test.ts (7 tests) 26263ms
-   ✓ what has been dug in (2)
-     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 5105ms
-     ✓ falls to a few where nobody has dug in yet 712ms
-   ✓ the towns (4)
-     ✓ have men lying ready round them for the front, and keep those who stand in their streets 18454ms
-     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 1978ms
- ✓ packages/server/test/frontPower.test.ts (8 tests) 5006ms
-   ✓ what gear can do and what it cannot (2)
-     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 2184ms
-     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 2788ms
- ✓ packages/client/test/front-next.test.ts (9 tests) 1000ms
- ✓ tests/integration/front-master.test.ts (1 test) 28554ms
-   ✓ the game master of the second world (1)
-     ✓ does nothing before the owner has said yes, and remembers both 28263ms
- ✓ packages/server/test/frontAway.test.ts (6 tests) 10ms
- ✓ tests/integration/front-cache.test.ts (1 test) 1955ms
-   ✓ an ancient cache in the database (1)
-     ✓ an emptied cache is written down for whoever has emptied it, once a week, and one who is gone holds nothing up 1909ms
+ ✓ packages/server/test/frontDev.test.ts (4 tests) 16130ms
+   ✓ the dev panel in The Crossing (4)
+     ✓ lets the owner go anywhere online, and never move the war the others play in 2332ms
+     ✓ moves the war on a server for building the game 4846ms
+ ✓ packages/server/test/frontQuarters.test.ts (7 tests) 8275ms
+   ✓ a place of theirs, quarter by quarter (7)
+     ✓ has as many houses as so many people need 1871ms
+     ✓ is laid out in small pieces to the same end, and is not laid out twice 1053ms
+     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 1587ms
+     ✓ lets one walk from a gate to every one of them, asleep and besieged 2681ms
+ ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 8504ms
+   ✓ what stands at a node (7)
+     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 2094ms
+     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 6180ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 71602ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 9608ms
+     ✓ never disagrees with the server about a town that grows around a running player 21543ms
+     ✓ slides out from under a house that goes up right where I stand 6565ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2257ms
+     ✓ never disagrees with the server about a town that grows around a running player 23378ms
+     ✓ slides out from under a house that goes up right where I stand 8249ms
+ ❯ tests/integration/front-lands.test.ts (1 test | 1 failed) 4242ms
+   ❯ a war from before there were several lands (1)
+     × is read under the new names and begins anew, with its clock and its book, and from then on it is kept 4193ms
+ ✓ packages/server/test/frontSeek.test.ts (3 tests) 1209ms
+ ✓ tests/integration/front-power.test.ts (1 test) 1984ms
+   ✓ power in the database (1)
+     ✓ is kept to the tenth, for the start screen and for whoever sends feedback 1946ms
+ ✓ packages/server/test/frontBench.test.ts (1 test) 14227ms
+   ✓ the workshop of every place (1)
+     ✓ has a bench one gets near enough to, on foot, from the road side of the house 12872ms
+ ✓ packages/client/test/front-theatre.test.ts (4 tests) 478ms
+ ✓ packages/server/test/frontTrees.test.ts (3 tests) 561ms
+ ✓ packages/client/test/front-gain.test.ts (3 tests) 6ms
 
- Test Files  13 passed (13)
-      Tests  123 passed (123)
-   Start at  21:20:38
-   Duration  230.61s (tests 96%, import 3%, transform 1%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  tests/integration/front-lands.test.ts > a war from before there were several lands > is read under the new names and begins anew, with its clock and its book, and from then on it is kept
+AssertionError: expected 0 to be greater than 20
+ ❯ tests/integration/front-lands.test.ts:46:131
+     44|     // And it goes on from there, is saved, and is the same again.
+     45|     const taken = deed(FRONT_PLAN, war, { t: 'phase', node: 'shore.1',…
+     46|     expect(isOurs(later.nodes['shore.1'])).toBe(true); expect(Object.v…
+       |                                                                                                                                   ^
+     47|     await db.tx((q) => writeFront(q, changeOf(later, null, [])));
+     48|     const again = warFrom(FRONT_PLAN, (await db.tx((q) => readFront(q,…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 12 passed (13)
+      Tests  1 failed | 86 passed (87)
+   Start at  21:20:37
+   Duration  290.65s (tests 93%, import 4%, transform 3%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/tests/integration/front-lands.test.ts,title=tests/integration/front-lands.test.ts > a war from before there were several lands > is read under the new names and begins anew%2C with its clock and its book%2C and from then on it is kept,line=46,column=131::AssertionError: expected 0 to be greater than 20%0A ❯ tests/integration/front-lands.test.ts:46:131%0A%0A
