@@ -1,80 +1,39 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontOutposts.test.ts (35 tests) 125735ms
-   ✓ where the outposts lie (3)
-     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 4320ms
-     ✓ joins each of them to its neighbours by ways one can walk, and leaves nobody alone 434ms
-     ✓ is the same every time, and another one on another land 4551ms
-   ✓ what an outpost blocks (1)
-     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 2385ms
-   ✓ the first morning (2)
-     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 1371ms
-   ✓ taking an outpost (5)
-     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 727ms
-     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 1259ms
-   ✓ the front (15)
-     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 6403ms
-     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 3977ms
-     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1629ms
-     ✓ goes back where theirs would only wait to be cut off: they take the camp down and are gone 330ms
-     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1979ms
-     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 679ms
-     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 998ms
-     ✓ holds out for ten minutes where the way back to us is lost, and stays if somebody opens it again 1006ms
-     ✓ never comes back to the portal 8245ms
-     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 24601ms
-     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 5811ms
-   ✓ the ring as it gets longer (2)
-     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 6730ms
-     ✓ closes where we have broken in: within minutes there are men behind the gap, or a camp is next to it 316ms
-   ✓ how long it takes (4)
-     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 47259ms
- ❯ packages/server/test/frontWild.test.ts (16 tests | 16 skipped) 2103ms
-   ↓ the list of what lives there (2)
-     ↓ has six kinds and more for every sort of country by day, others by night, and a name for everybody
-     ↓ grows stronger with the way from the portal, and beside it is weaker than whoever has just come through
-   ↓ the country (7)
-     ↓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea
-     ↓ has others about by night, and nobody close by is seen to change
-     ↓ sits at the edge of the firelight after dark, and looks in
-     ↓ goes after its own: a pack beside a herd does not wait for a player to be there to eat
-     ↓ fills up again where no army is any more, with some that are seen nowhere else
-     ↓ has meat, bones and what it is made of on it, thinly, and the stores take it
-     ↓ tells whoever wants hides where the next herd is, and that herd is there
-   ↓ the great ones (3)
-     ↓ each have a way of their own over ground they can walk, a good way long, away from places and the portal
-     ↓ none of them stands anywhere for good
-     ↓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there
-   ↓ a camp of one's own (3)
-     ↓ takes hides and timber, stands outside the places, and there is one for each
-     ↓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again
-     ↓ by night draws something large, and says so
-   ↓ the caves (1)
-     ↓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once
- ❯ packages/server/test/frontAudit.test.ts (10 tests | 10 skipped) 1041ms
-   ↓ nothing twice, nothing lost (6)
-     ↓ what somebody gives to a place, or has of it, is stored together with it
-     ↓ people seen on two days, while the database is busy, are both written down
-     ↓ one part that breaks takes neither the others along nor what is saved
-     ↓ a mark somebody walked away from is not put on when he makes something else
-     ↓ a thing whose mark has come off is another thing on the trading table
-     ↓ who has made a thing is still looked at when it is read, and what a thing nobody made has been through
-   ↓ trust nothing (4)
-     ↓ whoever goes and comes back cannot blow the horn sooner for it
-     ↓ a maul has its eight blows in a hall as well, and not one more
-     ↓ nobody who comes back after a start waits while places are laid out: it has been done
-     ↓ a dev command with half of it left out changes nothing
- ✓ packages/client/test/front-outposts.test.ts (8 tests) 4713ms
- ✓ packages/server/test/frontDoor.test.ts (6 tests) 671ms
-   ✓ the door to the second world (6)
-     ✓ does not wait for ever for one that is there and says nothing 319ms
- ❯ packages/server/test/frontRunner.test.ts (0 test)
+ ❯ packages/server/test/frontMarks.test.ts (0 test)
+ ❯ packages/server/test/frontCampFight.test.ts (8 tests | 8 skipped) 1064ms
+   ↓ a camp of theirs that is attacked (8)
+     ↓ with tents only: one is hit, he shouts, and within a few seconds all of them come
+     ↓ a small node is still taken man by man: whoever sits at the fire does not hear it
+     ↓ behind earthworks: about half of them come out, the others man the works and the lookouts, and nobody sits on; with half of those outside down the rest falls back
+     ↓ a fort: whoever is up there sees one from afar, the gate is shut, a squad comes out at whoever stands off, and the gate stays open behind it until it is over
+     ↓ a fort can be entered by its gate once that is open, wherever it lies
+     ↓ has one who commands it, as tough as the group it is made for, who stays inside until hardly anybody is left; once he has fallen it has none until men come from a town
+     ↓ a small node has nobody who commands
+     ↓ over a fence one sees whoever stands on a tower, and not who stands behind it
+ ✓ packages/server/test/frontQuarters.test.ts (7 tests) 8173ms
+   ✓ a place of theirs, quarter by quarter (7)
+     ✓ has as many houses as so many people need 1890ms
+     ✓ is laid out in small pieces to the same end, and is not laid out twice 1021ms
+     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 1530ms
+     ✓ lets one walk from a gate to every one of them, asleep and besieged 2675ms
+ ✓ packages/client/test/front-gates.test.ts (5 tests) 350078ms
+   ✓ leads home through a gate from every side, and out again 406ms
+   ✓ does not lead in circles round the camp, whatever the road says 4023ms
+   ✓ nor from one trunk to the next with the camp between them 345617ms
+ ✓ packages/client/test/front-wild.test.ts (2 tests) 3941ms
+   ✓ what lives in the country (1)
+     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 3394ms
+   ✓ the caves (1)
+     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 545ms
+ ✓ packages/server/test/frontTrees.test.ts (3 tests) 572ms
+   ✓ trees that are felled where they stand (3)
+     ✓ stand in the wood round the portal, enough for everybody, at the very trunk that is drawn and bumped into 302ms
 
-⎯⎯⎯⎯⎯⎯ Failed Suites 3 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/frontAudit.test.ts [ packages/server/test/frontAudit.test.ts ]
- FAIL  packages/server/test/frontRunner.test.ts [ packages/server/test/frontRunner.test.ts ]
+ FAIL  packages/server/test/frontCampFight.test.ts [ packages/server/test/frontCampFight.test.ts ]
 Error: Transform failed with 1 error:
 
 [PARSE_ERROR] Encountered diff marker
@@ -110,7 +69,7 @@ Error: Transform failed with 1 error:
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
 
- FAIL  packages/server/test/frontWild.test.ts [ packages/server/test/frontWild.test.ts ]
+ FAIL  packages/server/test/frontMarks.test.ts [ packages/server/test/frontMarks.test.ts ]
 Error: Transform failed with 1 error:
 
 [PARSE_ERROR] Encountered diff marker
@@ -146,8 +105,8 @@ Error: Transform failed with 1 error:
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
 
 
- Test Files  3 failed | 3 passed (6)
-      Tests  49 passed | 26 skipped (75)
-   Start at  10:54:15
-   Duration  142.71s (tests 95%, transform 4%, import 1%)
+ Test Files  2 failed | 4 passed (6)
+      Tests  17 passed | 8 skipped (25)
+   Start at  10:54:21
+   Duration  374.05s (tests 99%, import 1%)
 
