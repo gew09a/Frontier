@@ -1,1057 +1,949 @@
-   0.1 Longbridge: 155 men; the smallest ring is 0 posts (), nearest to ours shore.5
+   0.1 Longbridge: 155 men; the smallest ring is 9 posts (o21 o324 o438 o645 o741 o862 o864 o1188 o1238), nearest to ours o645
    0.1 Northwatch IS SHUT IN, stores 100%
-   0.1 Longbridge IS SHUT IN, stores 100%
-   0.1 our army: 463 men on 203 posts (101 empty), 46 waiting, 0 on the road, 0 fallen and not replaced
+   0.1 our army: 358 men on 182 posts (101 empty), 46 waiting, 0 on the road, 0 fallen and not replaced
    0.1 TOLD You have asked mage b to join you.
    0.1 TOLD You have asked ranger c to join you.
    0.1 TOLD You have asked mage d to join you.
    0.1 TOLD You have asked ranger e to join you.
-   0.1 the ring is closed after 0.1 min, 0 posts taken, 0 lost again, 0 falls; 155 of 140 men inside (before it 20/20/20, within 15/15/15/15/15/20), ready 1326
-   0.1 from now on 100% in the stores; 155 of 140 men inside (before it 20/20/20, within 15/15/15/15/15/20), ready 1326
    0.1 TOLD Northwatch is cut off. No more Vhar soldiers or supplies can get in while the ring around it holds.
-   0.1 TOLD Longbridge is cut off. No more Vhar soldiers or supplies can get in while the ring around it holds.
-   0.3 (war 4) o164: nobody -> ours, 0 of ours there
-   0.3 (war 4) o214: nobody -> ours, 0 of ours there
-   1.1 (war 8) TOLD 6 Vhar soldiers have left the camp in the pass northwest of Northwood Mill to attack the outpost in the pass north of Greenfield.
-   3.3 (war 10) 15 set out (sally) from Longbridge for the outpost on the road west of Longbridge (o710), 676 m
-   3.3 (war 10) TOLD 6 Vhar soldiers have left Northwatch to attack the outpost on the hill west of Greenfield.
-   4.0 (war 11) TOLD The last Vhar at the outpost on the road southwest of Longbridge are attacking the outpost in the pass southwest of Longbridge.
-   4.1 (war 11) 2 set out (last) from the outpost in the open country southwest of Longbridge for the outpost on the hill southwest of Longbridge (o645), 121 m
-   4.1 (war 11) o411: nobody -> ours, 0 of ours there
-   4.2 (war 11) o159: theirs -> nobody
-   4.7 (war 12) TOLD 2 Vhar soldiers are attacking the outpost in the pass southwest of Longbridge.
-   5.0 (war 12) those 2: there, 2 at o645, 7.0 of ours, stage 3.0, nobody has seen them walk
-   5.4 (war 12) TOLD 2 Vhar soldiers are attacking the outpost in the open country southeast of Portal Camp.
-   6.0 (war 13) TOLD The outpost on the hill southwest of Longbridge has been defended.
-   6.5 (war 13) TOLD The outpost in the open country southeast of Portal Camp has been defended.
-   8.0 (war 15) TOLD Your stomach needs a moment.
-   8.0 (war 15) warrior falls (13 on them) at 968,-785, a blow of front:spear
-   8.1 (war 15) ranger falls (12 on them) at 950,-786, e_lunge of front:spear
-   8.1 (war 15) mage falls (12 on them) at 952,-783, a blow of front:caller
-   8.1 (war 15) TOLD About 15 Vhar soldiers are gathering at Longbridge. They will attack the outpost at the crossroads south of Longbridge in about 4 minutes.
-   8.1 (war 15) ranger falls (12 on them) at 954,-781, a blow of front:axe
-   8.2 (war 15) o159: nobody -> ours, 0 of ours there
-   8.3 (war 15) o181: nobody -> ours, 2 of ours there
-   8.4 (war 15) mage falls (0 on them) at 942,-786, e_lunge of front:spear
-   8.4 (war 15) nobody is left standing
-   8.7 (war 16) those 15: there, 10 at o710, 7.0 of ours, stage 3.0, on foot
-   8.7 (war 16) TOLD 10 Vhar soldiers are attacking the outpost on the road west of Longbridge.
-   11.2 (war 18) TOLD 3 Vhar soldiers are attacking the outpost on the hill east of Greenfield.
-   11.8 (war 19) TOLD The outpost on the hill east of Greenfield has been defended.
-   12.1 (war 19) 15 set out (sally) from Longbridge for the outpost at the crossroads south of Longbridge (o21), 428 m
-   12.5 (war 19) TOLD 6 Vhar soldiers have left the camp at the crossroads southeast of Portal Camp to attack the outpost in the open country southeast of Portal Camp.
-   12.5 (war 20) TOLD The outpost on the road west of Longbridge has been defended.
-   13.3 (war 20) TOLD The outpost in the pass south of Portal Camp has been defended.
-   14.0 (war 21) TOLD 3 Vhar soldiers are attacking the outpost in the open country southeast of Portal Camp.
-   15.0 (war 22) ranger falls (18 on them) at 1390,-504, e_sweeping_blade of front:axe
-   15.0 (war 22) ranger falls (13 on them) at 1390,-500, a blow of front:hound
-   15.0 (war 22) mage falls (13 on them) at 1390,-504, a blow of front:spear
-   15.1 (war 22) warrior falls (14 on them) at 1403,-513, h_quarrel of front:slinger
-   15.2 (war 22) mage falls (0 on them) at 1389,-502, a blow of front:hound
-   15.2 (war 22) nobody is left standing
-   15.9 (war 23) those 15: there, 9 at o21, 5.0 of ours, stage 3.0, on foot
-   15.9 (war 23) TOLD 9 Vhar soldiers are attacking the outpost at the crossroads south of Longbridge.
-   16.6 (war 24) TOLD About 9 Vhar soldiers are gathering at the camp at the bridge east of Longbridge. They will attack the outpost in the pass east of Longbridge in about 4 minutes.
-   17.5 (war 24) TOLD The outpost at the crossroads south of Longbridge has been defended.
-   17.5 (war 25) TOLD 6 Vhar soldiers have left the camp at the crossroads south of Northwood Mill to attack the outpost in the pass east of Greenfield.
-   19.9 (war 27) TOLD 2 Vhar soldiers are attacking the outpost on the hill east of Greenfield.
-   20.2 (war 28) 9 set out (retake) from the camp at the bridge east of Longbridge for the outpost in the pass east of Longbridge (o324), 147 m
-   21.1 (war 29) 9 set out (retake) from the camp on the hill north of Longbridge for the outpost on the ridge west of Riverwatch (o953), 112 m
-   21.1 (war 29) TOLD 9 Vhar soldiers have left the camp on the hill north of Longbridge to attack the outpost on the ridge west of Riverwatch.
-   21.3 (war 29) those 9: there, 9 at o324, 5.0 of ours, stage 3.0, nobody has seen them walk
-   21.6 TOLD 3 Vhar soldiers are attacking the outpost in the pass east of Greenfield.
-   21.9 those 9: there, 9 at o953, 5.0 of ours, stage 3.0, nobody has seen them walk
-   22.0 TOLD 6 Vhar soldiers have left the camp at the crossroads southeast of Portal Camp to attack the camp in the pass southeast of Portal Camp.
-   23.9 TOLD The outpost in the pass east of Greenfield has been defended.
-   24.5 TOLD About 16 Vhar soldiers are gathering at Longbridge. They will attack the outpost in the open country south of Longbridge in about 4 minutes.
-   24.9 TOLD The outpost in the pass east of Longbridge has been defended.
-   25.8 TOLD 7 Vhar soldiers are attacking the outpost at the crossroads northwest of Portal Camp.
-   26.3 TOLD 6 Vhar soldiers have left the camp at the crossroads south of Northwood Mill to attack the outpost on the hill east of Greenfield.
-   26.8 TOLD The outpost at the crossroads northwest of Portal Camp has been defended.
-   27.4 TOLD The camp in the pass southeast of Portal Camp has been defended.
-   28.5 16 set out (sally) from Longbridge for the outpost in the open country south of Longbridge (o1188), 352 m
-   28.5 TOLD 16 Vhar soldiers have left Longbridge to attack the outpost in the open country south of Longbridge.
-   30.1 our army: 1038 men on 223 posts (102 empty), 1364 waiting, 136 on the road, 7 fallen and not replaced
-   31.1 those 16: there, 16 at o1188, 5.0 of ours, stage 3.0, nobody has seen them walk
-   31.3 TOLD The outpost on the ridge west of Riverwatch has been defended.
-   33.5 TOLD About 23 Vhar soldiers are gathering at Longbridge. They will attack the outpost in the pass east of Longbridge in about 4 minutes.
-   34.0 TOLD 6 Vhar soldiers have left the camp at the crossroads southeast of Portal Camp to attack the outpost at the crossroads southeast of Portal Camp.
-   34.9 TOLD 3 Vhar soldiers are attacking the outpost at the crossroads southeast of Portal Camp.
-   35.1 o1188: ours -> held by theirs
-   35.6 TOLD The outpost at the edge of the woods north of Greenfield has been defended.
-   36.6 mage falls (21 on them) at 1061,-1448, a blow of front:hound
-   36.6 ranger falls (21 on them) at 1058,-1444, a blow of front:dwarf_spear
-   36.6 ranger falls (21 on them) at 1056,-1443, a blow of front:axe
-   36.7 mage falls (21 on them) at 1063,-1445, h_ember of front:singer
-   36.8 warrior falls (0 on them) at 1051,-1453, e_hamstring of front:hound
-   36.8 nobody is left standing
-   36.8 TOLD The outpost on the hill southeast of Portal Camp has been defended.
-   37.5 23 set out (sally) from Longbridge for the outpost in the pass east of Longbridge (o324), 543 m
-   37.5 TOLD 23 Vhar soldiers have left Longbridge to attack the outpost in the pass east of Longbridge.
-   37.9 o1188: held by theirs -> theirs
-   37.9 Longbridge is open again, stores 97%
-   37.9 1 of ours are cut off; o732 would join them again
-   38.0 TOLD The Vhar have a way into Longbridge again.
-   40.6 TOLD 3 Vhar soldiers are attacking the outpost in the open country northeast of Greenfield.
-   41.5 those 23: there, 23 at o324, 4.0 of ours, stage 3.0, nobody has seen them walk
-   41.5 TOLD 23 Vhar soldiers are attacking the outpost in the pass east of Longbridge.
-   42.2 TOLD Vhar Spearman is running for help to the outpost at the crossroads southwest of Longbridge. Stop him before he gets there.
-   42.3 TOLD 2 Vhar soldiers are attacking the outpost on the hill northeast of Greenfield.
-   42.5 TOLD The alarm has been raised at the outpost at the crossroads southwest of Longbridge. They are coming to where you were seen.
-   42.5 TOLD A hunting party of 10 men is coming from Riverwatch.
-   43.9 TOLD 7 Vhar soldiers are attacking the outpost on the hill west of Greenfield.
-   44.0 o324: ours -> held by theirs
-   44.2 o732: theirs -> held by ours
-   44.2 TOLD We have taken the outpost on the hill south of Longbridge. Hold it until our soldiers arrive.
-   44.2 TOLD Our soldiers are on their way to the outpost on the hill south of Longbridge. They need about a minute.
-   44.7 1 of ours are cut off; o1188 would join them again
-   45.1 o324: held by theirs -> theirs
-   45.1 TOLD The Vhar hold the outpost in the pass east of Longbridge again.
-   45.5 o732: held by ours -> theirs
-   45.5 TOLD Nobody stayed to hold it. The Vhar are back at the outpost on the hill south of Longbridge.
-   45.6 o1188: theirs -> held by ours
-   45.6 TOLD We have taken the outpost in the open country south of Longbridge. Hold it until our soldiers arrive.
-   45.7 15 set out (sally) from Longbridge for the outpost on the road south of Longbridge (o741), 359 m
-   45.7 TOLD 15 Vhar soldiers have left Longbridge to attack the outpost on the road south of Longbridge.
-   45.7 TOLD 3 Vhar soldiers are attacking the outpost in the open country north of Greenfield.
-   46.1 o732: theirs -> ours, 5 of ours there
-   46.4 o1188: held by ours -> theirs
-   46.4 TOLD Nobody stayed to hold it. The Vhar are back at the outpost in the open country south of Longbridge.
-   46.7 o1188: theirs -> ours, 1 of ours there
-   46.8 TOLD 3 Vhar soldiers are attacking the outpost in the open country south of Longbridge.
-   47.5 TOLD The outpost in the open country north of Greenfield has been defended.
-   48.3 ranger falls (13 on them) at 1622,-571, e_sweeping_blade of front:axe
-   48.4 warrior falls (14 on them) at 1623,-570, a blow of front:spear
-   48.5 ranger falls (13 on them) at 1624,-570, a blow of front:spear
-   48.5 mage falls (12 on them) at 1630,-559, a blow of front:hound
-   48.7 mage falls (0 on them) at 1626,-567, a blow of front:hound
-   48.7 o1188 joined, 4.1 min for it
-   49.0 those 15: there, 10 at o741, 4.0 of ours, stage 2.7, on foot
-   49.1 TOLD The outpost in the open country south of Longbridge has been defended.
-   50.0 TOLD 8 Vhar soldiers have left Riverwatch to attack the outpost on the ridge west of Riverwatch.
-   52.0 TOLD 3 Vhar soldiers are attacking the outpost on the ridge west of Riverwatch.
-   52.8 o741: ours -> held by theirs
-   52.8 TOLD The Vhar have stormed the outpost on the road south of Longbridge. Drive them out before more of them arrive.
-   53.4 TOLD 6 Vhar soldiers have left the camp in the pass west of Northwood Mill to attack the outpost on the hill northeast of Greenfield.
-   53.9 o324: theirs -> held by ours
-   53.9 Longbridge IS SHUT IN, stores 97%
-   53.9 TOLD We have taken the outpost in the pass east of Longbridge. Hold it until our soldiers arrive.
-   54.7 o324: held by ours -> theirs
-   54.7 Longbridge is open again, stores 97%
-   54.7 TOLD Nobody stayed to hold it. The Vhar are back at the outpost in the pass east of Longbridge.
-   54.9 TOLD 20 Vhar soldiers are attacking the outpost in the open country south of Longbridge.
-   55.4 o324: theirs -> held by ours
-   55.4 Longbridge IS SHUT IN, stores 97%
-   55.5 o741: held by theirs -> theirs
-   55.5 Longbridge is open again, stores 97%
-   55.5 TOLD The Vhar hold the outpost on the road south of Longbridge again.
-   56.4 TOLD The outpost on the hill northeast of Greenfield has been defended.
-   57.0 TOLD 6 Vhar soldiers have left the camp at the crossroads southeast of Portal Camp to attack the outpost on the hill southeast of Portal Camp.
-   59.6 o324: held by ours -> ours, 1 of ours there
-   59.6 TOLD Our soldiers have arrived. The outpost in the pass east of Longbridge is ours.
-   59.6 o324 joined, 10.9 min for it
-   59.7 o1188: ours -> held by theirs
-   59.7 TOLD The Vhar have stormed the outpost in the open country south of Longbridge. Drive them out before more of them arrive.
-   60.0 TOLD About 16 Vhar soldiers are gathering at Longbridge. They will attack the outpost in the open country east of Longbridge in about 4 minutes.
-   60.1 our army: 1194 men on 230 posts (106 empty), 1733 waiting, 137 on the road, 34 fallen and not replaced
-   61.1 TOLD 9 Vhar soldiers have left the camp at the edge of the woods northwest of Northwood Mill to attack the outpost at the edge of the woods north of Greenfield.
-   61.6 o1188: held by theirs -> theirs
-   61.6 TOLD The Vhar hold the outpost in the open country south of Longbridge again.
-   62.6 ranger falls (4 on them) at 1596,-663, e_ground_slam of front:breaker
-   62.7 ranger falls (2 on them) at 1596,-664, a blow of front:spear
-   62.8 mage falls (2 on them) at 1600,-671, e_ground_slam of front:breaker
-   63.0 ranger falls (0 on them) at 1329,-1019, e_sweeping_blade of front:axe
-   63.2 ranger falls (7 on them) at 1330,-1018, a blow of front:spear
-   63.3 mage falls (0 on them) at 1333,-1028, a blow of front:spear
-   63.5 ranger falls (2 on them) at 1326,-1013, a blow of front:hound
-   63.5 mage falls (3 on them) at 1609,-681, h_quarrel of front:elf_sling
-   63.6 TOLD 3 Vhar soldiers are attacking the outpost in the pass east of Longbridge.
-   63.7 warrior falls (0 on them) at 1616,-706, a blow of front:spear
-   64.0 16 set out (sally) from Longbridge for the outpost in the open country east of Longbridge (o1238), 435 m
-   64.5 TOLD 3 Vhar soldiers are attacking the outpost at the edge of the woods north of Greenfield.
-   65.8 TOLD 6 Vhar soldiers are attacking the outpost in the open country northwest of Greenfield.
-   66.6 TOLD Vhar soldiers have arrived at Longbridge.
-   66.6 TOLD 12 Vhar soldiers have arrived at Longbridge.
-   66.7 12 set out (retake) from Longbridge for the outpost on the ridge northeast of Longbridge (o862), 467 m
-   66.8 o69: theirs -> held by ours
-   66.8 Longbridge IS SHUT IN, stores 97%
-   66.8 TOLD We have taken the outpost at the bridge southeast of Longbridge. Hold it until our soldiers arrive.
-   66.8 TOLD Our soldiers are on their way to the outpost at the bridge southeast of Longbridge. They need about 3 minutes.
-   66.8 TOLD 2 Vhar soldiers are attacking the outpost in the pass east of Longbridge.
-   67.2 those 16: there, 16 at o1238, 5.0 of ours, stage 3.0, nobody has seen them walk
-   67.6 o69: held by ours -> theirs
-   67.6 Longbridge is open again, stores 97%
-   67.6 TOLD Nobody stayed to hold it. The Vhar are back at the outpost at the bridge southeast of Longbridge.
-   68.9 ranger falls (55 on them) at 1595,-669, e_sweeping_blade of front:axe
-   68.9 mage falls (55 on them) at 1598,-673, a blow of front:spear
-   69.0 ranger falls (53 on them) at 1597,-670, a blow of front:war_bear
-   69.0 warrior falls (52 on them) at 1592,-672, a blow of front:hound
-   69.2 mage falls (0 on them) at 1598,-670, e_lunge of front:spear
-   69.2 nobody is left standing
-   69.5 TOLD 9 Vhar soldiers have left the camp in the pass west of Northwood Mill to attack the outpost on the road northeast of Greenfield.
-   70.0 6 set out (last) from the camp on the hill north of Longbridge for the outpost on the ridge west of Riverwatch (o953), 112 m
-   70.0 TOLD The last Vhar at the camp on the hill north of Longbridge are attacking the outpost on the ridge west of Riverwatch.
-   70.0 o137: theirs -> nobody
-   70.0 o151: nobody -> ours, 0 of ours there
-   70.0 those 12: there, 12 at o862, 5.0 of ours, stage 3.0, nobody has seen them walk
-   70.3 o324: ours -> held by theirs
-   70.5 TOLD The outpost in the open country northwest of Greenfield has been defended.
-   70.8 those 6: there, 6 at o953, 8.0 of ours, stage 3.0, nobody has seen them walk
-   71.4 o324: held by theirs -> theirs
-   71.6 ranger falls (8 on them) at 1561,-624, a blow of front:spear
-   71.8 o1238: ours -> held by theirs
-   71.8 TOLD The Vhar have stormed the outpost in the open country east of Longbridge. Drive them out before more of them arrive.
-   72.7 TOLD 9 Vhar soldiers have left the camp in the pass northwest of Northwood Mill to attack the outpost in the pass north of Greenfield.
-   73.8 o1238: held by theirs -> theirs
-   73.8 TOLD The Vhar hold the outpost in the open country east of Longbridge again.
-   74.0 o137: nobody -> ours, 0 of ours there
-   74.6 o69: theirs -> held by ours
-   75.1 mage falls (18 on them) at 1599,-675, e_sweeping_blade of front:axe
-   75.2 TOLD 7 Vhar soldiers have left the camp at the crossroads southeast of Portal Camp to attack the outpost at the crossroads southeast of Portal Camp.
-   75.2 ranger falls (18 on them) at 1597,-665, a blow of front:spear
-   75.2 warrior falls (18 on them) at 1601,-663, h_quarrel of front:slinger
-   75.3 ranger falls (17 on them) at 1602,-676, h_quarrel of front:slinger
-   75.4 mage falls (0 on them) at 1602,-670, a blow of front:spear
-   75.4 nobody is left standing
-   75.8 o69: held by ours -> theirs
-   75.8 TOLD 16 Vhar soldiers are attacking the outpost at the bridge southeast of Longbridge.
-   76.3 o862: ours -> held by theirs
-   76.3 TOLD The Vhar have stormed the outpost on the ridge northeast of Longbridge. Drive them out before more of them arrive.
-   76.8 14 set out (sally) from Longbridge for the outpost on the hill northeast of Longbridge (o438), 433 m
-   76.8 TOLD 14 Vhar soldiers have left Longbridge to attack the outpost on the hill northeast of Longbridge.
-   77.7 ODD o69: 18 counted, 10 in flesh, seated 10, 24 m off
-   78.2 12 set out (retake) from Longbridge for the outpost on the hill northeast of Longbridge (o438), 533 m
-   78.2 TOLD 12 Vhar soldiers have left Longbridge to attack the outpost on the hill northeast of Longbridge.
-   78.3 ranger falls (19 on them) at 1593,-657, e_lunge of front:spear
-   78.4 ranger falls (18 on them) at 1595,-658, a blow of front:spear
-   78.4 warrior falls (22 on them) at 1598,-642, a blow of front:spear
-   78.5 mage falls (16 on them) at 1593,-657, a blow of front:spear
-   78.5 mage falls (0 on them) at 1600,-650, e_lunge of front:elf_spear
-   78.5 nobody is left standing
-   78.7 TOLD The outpost in the pass north of Greenfield has been defended.
-   79.7 o862: held by theirs -> theirs
-   79.7 TOLD The Vhar hold the outpost on the ridge northeast of Longbridge again.
-   80.0 those 14: there, 3 at o438, 8.0 of ours, stage 3.0, nobody has seen them walk
-   80.6 TOLD 2 Vhar soldiers are attacking the outpost on the ridge west of Riverwatch.
-   81.1 TOLD The outpost on the hill northeast of Longbridge has been defended.
-   81.5 mage falls (19 on them) at 1590,-657, searing of front:singer
-   81.5 ranger falls (19 on them) at 1588,-665, e_ground_slam of front:breaker
-   81.6 warrior falls (18 on them) at 1590,-667, h_ember of front:pyre
-   81.6 ranger falls (18 on them) at 1592,-670, a blow of front:spear
-   81.7 mage falls (0 on them) at 1591,-672, a blow of front:breaker
-   81.7 nobody is left standing
-   82.0 those 12: there, 3 at o438, 8.0 of ours, stage 3.0, nobody has seen them walk
-   82.0 TOLD 3 Vhar soldiers are attacking the outpost on the hill northeast of Longbridge.
-   82.6 TOLD 3 Vhar soldiers are attacking the outpost on the road northeast of Greenfield.
-   84.2 mage falls (1 on them) at 1604,-669, a blow of front:imp
-   84.5 ranger falls (17 on them) at 1594,-656, a blow of front:dwarf_axe
-   84.7 ranger falls (29 on them) at 1598,-671, a blow of front:dwarf_axe
-   84.7 warrior falls (25 on them) at 1599,-657, searing of front:singer
-   84.7 mage falls (0 on them) at 1592,-674, a blow of front:elf_spear
-   86.9 o862: theirs -> ours, 1 of ours there
-   87.4 TOLD 2 Vhar soldiers are attacking the outpost at the crossroads southwest of Longbridge.
-   87.8 12 set out (retake) from the camp at the bridge east of Longbridge for the camp on the road southwest of Riverwatch (o828), 525 m
-   87.8 TOLD 12 Vhar soldiers have left the camp at the bridge east of Longbridge to attack the camp on the road southwest of Riverwatch.
-   88.0 mage falls (18 on them) at 1599,-676, h_quarrel of front:slinger
-   88.0 ranger falls (18 on them) at 1598,-670, e_ground_slam of front:war_bear
-   88.0 warrior falls (18 on them) at 1599,-653, a blow of front:spear
-   88.1 mage falls (18 on them) at 1603,-679, a blow of front:spear
-   88.1 ranger falls (0 on them) at 1595,-676, a blow of front:war_bear
-   88.1 nobody is left standing
-   90.1 our army: 1220 men on 238 posts (112 empty), 1963 waiting, 156 on the road, 46 fallen and not replaced
-   90.2 TOLD 10 Vhar soldiers have left the camp in the pass west of Northwood Mill to attack the outpost on the road northeast of Greenfield.
-   91.4 ranger falls (16 on them) at 1617,-684, e_ground_slam of front:breaker
-   91.4 mage falls (16 on them) at 1620,-684, e_ground_slam of front:breaker
-   91.4 warrior falls (14 on them) at 1613,-676, a blow of front:breaker
-   91.6 ranger falls (14 on them) at 1618,-686, a blow of front:breaker
-   91.6 mage falls (0 on them) at 1626,-689, a blow of front:breaker
-   91.6 nobody is left standing
-   91.7 those 12: there, 3 at o828, 5.0 of ours, stage 3.0, nobody has seen them walk
-   91.7 TOLD 3 Vhar soldiers are attacking the camp on the road southwest of Riverwatch.
-   93.0 TOLD 7 Vhar soldiers have left Northwatch to attack the outpost in the open country northwest of Greenfield.
-   93.5 TOLD The camp on the road southwest of Riverwatch has been defended.
-   94.2 warrior falls (20 on them) at 1592,-641, e_lunge of front:elf_spear
-   94.2 ranger falls (20 on them) at 1574,-624, e_ground_slam of front:breaker
-   94.2 mage falls (19 on them) at 1568,-622, a blow of front:axe
-   94.2 ranger falls (20 on them) at 1572,-624, a blow of front:spear
-   94.2 mage falls (0 on them) at 1573,-630, a blow of front:breaker
-   94.2 nobody is left standing
-   94.4 warrior falls (0 on them) at 1365,-1018, h_quarrel of front:slinger
-   94.4 nobody is left standing
-   95.0 o910: theirs -> held by ours
-   95.0 TOLD We have taken the outpost on the road northwest of Longbridge. Our soldiers can't reach it: the Vhar still hold the posts in between.
-   95.0 TOLD Our soldiers are on their way to the outpost on the road northwest of Longbridge. They need about 3 minutes.
-   95.3 TOLD 10 Vhar soldiers have left the camp at the crossroads southeast of Portal Camp to attack the outpost in the open country southeast of Portal Camp.
-   95.6 o910: held by ours -> theirs
-   95.6 TOLD Nobody stayed to hold it. The Vhar are back at the outpost on the road northwest of Longbridge.
-   96.6 TOLD 2 Vhar soldiers are attacking the outpost on the hill south of Northwood Mill.
-   96.7 warrior falls (37 on them) at 1588,-638, a blow of front:spear
-   96.7 ranger falls (37 on them) at 1576,-630, e_sweeping_blade of front:axe
-   96.7 mage falls (9 on them) at 1570,-630, e_lunge of front:spear
-   96.8 ranger falls (4 on them) at 1572,-633, a blow of front:axe
-   96.8 mage falls (0 on them) at 1577,-625, a blow of front:spear
-   96.8 nobody is left standing
-   97.6 12 set out (retake) from the camp at the bridge east of Longbridge for the camp on the road southwest of Riverwatch (o828), 525 m
-   98.3 o910: theirs -> ours, 5 of ours there
-   98.3 1 of ours are cut off; o428 would join them again
-   99.0 1 of ours are cut off; o878 would join them again
-   99.0 o428: theirs -> held by ours
-   99.0 TOLD We have taken the outpost in the pass southwest of Longbridge. Hold it until our soldiers arrive.
-   99.0 TOLD Our soldiers are on their way to the outpost in the pass southwest of Longbridge. They need about a minute.
-   99.6 TOLD 10 Vhar soldiers have left the camp in the pass west of Northwood Mill to attack the outpost on the hill northeast of Greenfield.
-   99.6 TOLD 3 Vhar soldiers are attacking the outpost on the road northwest of Longbridge.
-   99.7 o428: held by ours -> ours, 5 of ours there
-   99.7 TOLD Our soldiers have arrived. The outpost in the pass southwest of Longbridge is ours.
-   99.7 1 of ours are cut off; o658 would join them again
-   99.7 o878: theirs -> held by ours
-   99.7 TOLD We have taken the outpost on the road west of Longbridge. Hold it until our soldiers arrive.
-   99.7 TOLD Our soldiers are on their way to the outpost on the road west of Longbridge. They need about 2 minutes.
-   100.3 TOLD The outpost on the road northwest of Longbridge has been defended.
-   100.4 o878: held by ours -> theirs
-   100.4 TOLD Nobody stayed to hold it. The Vhar are back at the outpost on the road west of Longbridge.
-   100.4 1 of ours are cut off; o878 would join them again
-   100.7 TOLD 7 Vhar soldiers are attacking the outpost in the open country northwest of Greenfield.
-   101.4 those 12: there, 3 at o828, 5.0 of ours, stage 3.0, nobody has seen them walk
-   101.5 1 of ours are cut off; o658 would join them again
-   101.5 o878: theirs -> held by ours
-   101.5 o878: held by ours -> ours, 5 of ours there
-   101.5 TOLD Our soldiers have arrived. The outpost on the road west of Longbridge is ours.
-   101.9 TOLD 3 Vhar soldiers are attacking the outpost on the hill northeast of Greenfield.
-   102.7 o658: theirs -> held by ours
-   102.7 TOLD We have taken the outpost on the hill west of Longbridge. Hold it until our soldiers arrive.
-   102.7 TOLD Our soldiers are on their way to the outpost on the hill west of Longbridge. They need about 3 minutes.
-   103.4 10 set out (retake) from Longbridge for the outpost on the hill west of Longbridge (o658), 243 m
-   103.4 TOLD 10 Vhar soldiers have left Longbridge to attack the outpost on the hill west of Longbridge.
-   104.1 TOLD 3 Vhar soldiers are attacking the outpost on the hill west of Longbridge.
-   104.3 TOLD 2 Vhar soldiers are attacking the outpost in the open country west of Riverwatch.
-   104.4 TOLD The outpost on the hill west of Longbridge has been defended.
-   104.7 TOLD 10 Vhar soldiers have left the camp in the pass northwest of Northwood Mill to attack the outpost in the open country north of Greenfield.
-   105.2 those 10: there, 10 at o658, on foot
-   105.2 TOLD 10 Vhar soldiers are attacking the outpost on the hill west of Longbridge.
-   106.5 o658: held by ours -> ours, 5 of ours there
-   106.5 TOLD Our soldiers have arrived. The outpost on the hill west of Longbridge is ours.
-   106.5 o658 joined, 5.0 min for it
-   107.4 4 set out (push) from the outpost at the bridge southeast of Longbridge for the outpost on the hill south of Longbridge (o732), 176 m
-   107.4 TOLD 4 Vhar soldiers have left the outpost at the bridge southeast of Longbridge to attack the outpost on the hill south of Longbridge.
-   108.7 those 4: there, 4 at o732, 5.0 of ours, stage 3.0, on foot
-   108.7 TOLD 4 Vhar soldiers are attacking the outpost on the hill south of Longbridge.
-   110.0 TOLD The outpost on the hill south of Longbridge has been defended.
-   110.2 o203: theirs -> nobody
-   111.2 ranger falls (1 on them) at 1600,-662, e_lunge of front:spear
-   111.4 mage falls (2 on them) at 1613,-670, a blow of front:axe
-   111.5 mage falls (3 on them) at 1613,-670, h_quarrel of front:slinger
-   111.6 ranger falls (5 on them) at 1608,-673, a blow of front:dwarf_axe
-   111.7 warrior falls (0 on them) at 1604,-659, a blow of front:elf_spear
-   112.9 4 set out (push) from the outpost on the road south of Longbridge for the outpost on the hill south of Longbridge (o732), 198 m
-   114.4 those 4: killed on the road 33 m short of it, on foot
-   114.6 TOLD 10 Vhar soldiers have left the camp at the edge of the woods northwest of Northwood Mill to attack the camp in the pass north of Greenfield.
-   114.9 warrior falls (29 on them) at 1593,-636, a blow of front:dwarf_spear
-   114.9 mage falls (12 on them) at 1575,-629, a blow of front:spear
-   114.9 ranger falls (11 on them) at 1575,-630, e_sweeping_blade of front:axe
-   115.0 ranger falls (3 on them) at 1571,-628, a blow of front:spear
-   115.1 mage falls (0 on them) at 1582,-630, h_quarrel of front:slinger
-   115.1 nobody is left standing
-   115.6 TOLD 7 Vhar soldiers are attacking the outpost at the edge of the woods northwest of Greenfield.
-   117.8 TOLD 3 Vhar soldiers are attacking the camp in the pass north of Greenfield.
-   118.4 ranger falls (4 on them) at 1605,-691, a blow of front:axe
-   118.4 TOLD The camp in the pass north of Greenfield has been defended.
-   118.6 o69: theirs -> held by ours
-   118.6 TOLD Our soldiers are on their way to the outpost at the bridge southeast of Longbridge. They need about a minute.
-   119.0 TOLD 12 Vhar soldiers have left the camp on the hill northwest of Riverwatch to attack the outpost in the open country west of Riverwatch.
-   119.3 3 set out (retake) from Longbridge for the outpost at the bridge southeast of Longbridge (o69), 212 m
-   119.3 TOLD 3 Vhar soldiers have left Longbridge to attack the outpost at the bridge southeast of Longbridge.
-   119.5 ranger falls (5 on them) at 1441,-878, a blow of front:imp
-   119.7 TOLD About 11 Vhar soldiers are gathering at the camp in the pass northwest of Eastbrook. They will attack the outpost on the hill south of Longbridge in about 3 minutes.
-   119.8 o69: held by ours -> theirs
-   119.9 o69: theirs -> ours, 4 of ours there
-   119.9 TOLD Our soldiers have moved into the outpost at the bridge southeast of Longbridge.
-   120.1 our army: 1363 men on 252 posts (113 empty), 1983 waiting, 106 on the road, 44 fallen and not replaced
-   120.2 those 3: killed on the road 124 m short of it, on foot
-   120.5 TOLD 3 Vhar soldiers are attacking the outpost in the open country west of Riverwatch.
-   120.5 ranger falls (1 on them) at 1467,-907, e_hamstring of front:imp
-   120.7 o69 joined, 14.2 min for it
-   121.5 ranger falls (1 on them) at 1463,-910, e_lunge of front:spear
-   121.6 TOLD The outpost at the edge of the woods northwest of Greenfield has been defended.
-   122.0 4 set out (push) from the outpost in the pass southwest of Longbridge for the outpost on the road southwest of Longbridge (o864), 117 m
-   122.8 ranger falls (0 on them) at 1447,-882, a blow of front:hound
-   122.8 those 4: there, 3 at o864, 10.0 of ours, stage 3.0, nobody has seen them walk
-   122.8 TOLD 3 Vhar soldiers are attacking the outpost on the road southwest of Longbridge.
-   123.7 TOLD The outpost on the road southwest of Longbridge has been defended.
-   123.8 10 set out (back) from the camp in the pass northwest of Eastbrook for the outpost on the hill south of Longbridge (o732), 573 m
-   123.8 TOLD 10 Vhar soldiers have left the camp in the pass northwest of Eastbrook to attack the outpost on the hill south of Longbridge.
-   124.7 ranger falls (0 on them) at 1417,-687, e_sweeping_blade of front:axe
-   125.6 o203: nobody -> ours, 2 of ours there
-   126.3 TOLD The outpost in the open country northeast of Greenfield has been defended.
-   128.0 those 10: there, 10 at o732, 3.0 of ours, stage 3.0, on foot
-   128.0 TOLD 10 Vhar soldiers are attacking the outpost on the hill south of Longbridge.
-   129.7 o1238: theirs -> held by ours
-   129.7 TOLD We have taken the outpost in the open country east of Longbridge. Hold it until our soldiers arrive.
-   129.7 TOLD Our soldiers are on their way to the outpost in the open country east of Longbridge. They need about 2 minutes.
-   130.1 TOLD 3 Vhar soldiers are attacking the outpost at the bridge southeast of Longbridge.
-   130.5 11 set out (retake) from the camp at the bridge east of Longbridge for the outpost in the open country east of Longbridge (o1238), 276 m
-   130.5 TOLD 11 Vhar soldiers have left the camp at the bridge east of Longbridge to attack the outpost in the open country east of Longbridge.
-   131.4 o1238: held by ours -> ours, 4 of ours there
-   131.4 TOLD Our soldiers have arrived. The outpost in the open country east of Longbridge is ours.
-   131.5 o732: ours -> held by theirs
-   131.5 TOLD The Vhar have stormed the outpost on the hill south of Longbridge. Drive them out before more of them arrive.
-   132.3 mage falls (10 on them) at 1952,-917, a blow of front:axe
-   132.4 ranger falls (9 on them) at 1956,-908, a blow of front:axe
-   132.4 ranger falls (9 on them) at 1954,-909, a blow of front:spear
-   132.4 warrior falls (9 on them) at 1955,-906, a blow of front:axe
-   132.6 mage falls (0 on them) at 1962,-914, e_hook of front:wild_rick
-   132.6 nobody is left standing
-   132.6 o1238 joined, 11.9 min for it
-   132.6 1 of ours are cut off; o1188 would join them again
-   132.8 TOLD 2 Vhar soldiers are attacking the outpost at the bridge southeast of Longbridge.
-   132.9 those 11: there, 7 at o1238, 4.0 of ours, stage 1.1, on foot
-   133.3 o732: held by theirs -> theirs
-   133.3 TOLD The Vhar hold the outpost on the hill south of Longbridge again.
-   134.0 TOLD 5 Vhar soldiers are attacking the outpost on the ridge west of Portal Camp.
-   135.1 o1188: theirs -> held by ours
-   135.1 TOLD Our soldiers are on their way to the outpost in the open country south of Longbridge. They need about a minute.
-   135.4 TOLD 1 Vhar soldier is attacking the outpost at the bridge southeast of Longbridge.
-   135.8 12 set out (retake) from Longbridge for the outpost in the open country south of Longbridge (o1188), 352 m
-   135.8 TOLD 12 Vhar soldiers have left Longbridge to attack the outpost in the open country south of Longbridge.
-   135.8 TOLD 10 Vhar soldiers have left the camp in the pass west of Northwood Mill to attack the outpost in the open country northeast of Greenfield.
-   136.3 o1188: held by ours -> ours, 5 of ours there
-   136.3 TOLD Our soldiers have arrived. The outpost in the open country south of Longbridge is ours.
-   136.9 o253: theirs -> ours, 2 of ours there
-   137.4 TOLD The outpost on the ridge west of Portal Camp has been defended.
-   137.9 o1238: ours -> held by theirs
-   138.1 TOLD The outpost at the bridge southeast of Longbridge has been defended.
-   138.2 7 set out (back) from the outpost on the hill south of Longbridge for the outpost at the bridge southeast of Longbridge (o69), 176 m
-   138.2 TOLD 7 Vhar soldiers have left the outpost on the hill south of Longbridge to attack the outpost at the bridge southeast of Longbridge.
-   138.2 ranger falls (9 on them) at 1500,-574, e_ground_slam of front:breaker
-   138.2 ranger falls (9 on them) at 1504,-573, e_ground_slam of front:breaker
-   138.3 warrior falls (8 on them) at 1503,-571, a blow of front:hound
-   138.3 mage falls (7 on them) at 1504,-576, a blow of front:axe
-   138.4 mage falls (0 on them) at 1500,-569, a blow of front:breaker
-   138.4 nobody is left standing
-   138.4 o1188 joined, 5.7 min for it
-   138.8 those 12: there, 7 at o1188, 5.0 of ours, stage 1.2, on foot
-   139.5 those 7: there, 7 at o69, 2.0 of ours, stage 2.1, on foot
-   139.5 TOLD 7 Vhar soldiers are attacking the outpost at the bridge southeast of Longbridge.
-   139.7 TOLD Our soldiers have set up a camp: the outpost on the road west of Longbridge.
-   139.7 4 set out (push) from the outpost in the pass southwest of Longbridge for the outpost on the road southwest of Longbridge (o864), 117 m
-   139.9 o1238: held by theirs -> theirs
-   140.5 those 4: there, 3 at o864, 10.0 of ours, stage 3.0, on foot
-   141.0 ranger falls (3 on them) at 1490,-571, e_ground_slam of front:breaker
-   141.0 o732: theirs -> ours, 1 of ours there
-   141.0 TOLD Our soldiers have moved into the outpost on the hill south of Longbridge.
-   141.0 ODD front:wild_chaff_tick stands still, 18 m from whom he is after, combat, at 1509,-561, wild
-   141.2 12 set out (back) from Longbridge for the outpost on the hill northeast of Longbridge (o438), 433 m
-   141.3 o732 joined, 2.9 min for it
-   142.2 ranger falls (0 on them) at 1251,-741, a blow of front:spear
-   142.7 10 set out (retake) from Longbridge for the outpost on the hill northeast of Longbridge (o438), 533 m
-   142.7 TOLD 10 Vhar soldiers have left Longbridge to attack the outpost on the hill northeast of Longbridge.
-   143.0 mage falls (1 on them) at 1607,-676, a blow of front:breaker
-   144.3 those 12: there, 12 at o438, 3.0 of ours, stage 3.0, nobody has seen them walk
-   144.3 TOLD 12 Vhar soldiers are attacking the outpost on the hill northeast of Longbridge.
-   145.6 o1115: theirs -> held by ours
-   145.6 TOLD We have taken the outpost in the open country southeast of Longbridge. Hold it until our soldiers arrive.
-   145.6 TOLD Our soldiers are on their way to the outpost in the open country southeast of Longbridge. They need about 3 minutes.
-   146.5 TOLD About 19 Vhar soldiers are gathering at the camp in the pass northwest of Eastbrook. They will attack the outpost at the bridge southeast of Longbridge in about 3 minutes.
-   146.5 TOLD 3 Vhar soldiers are attacking the outpost on the hill south of Longbridge.
-   146.6 12 set out (retake) from Longbridge for the outpost in the open country southeast of Longbridge (o1115), 275 m
-   146.6 those 10: there, 11 at o438, 1.0 of ours, stage 3.0, nobody has seen them walk
-   146.6 TOLD 12 Vhar soldiers have left Longbridge to attack the outpost in the open country southeast of Longbridge.
-   147.2 o438: ours -> held by theirs
-   148.5 4 set out (push) from the outpost on the road northeast of Longbridge for the outpost on the ridge northeast of Longbridge (o862), 252 m
-   148.5 warrior falls (8 on them) at 1732,-741, a blow of front:spear
-   148.5 mage falls (7 on them) at 1735,-742, e_ground_slam of front:breaker
-   148.5 ranger falls (7 on them) at 1734,-743, e_ground_slam of front:breaker
-   148.6 ranger falls (7 on them) at 1735,-744, a blow of front:spear
-   148.8 mage falls (0 on them) at 1736,-735, a blow of front:breaker
-   148.8 nobody is left standing
-   148.9 1 of ours are cut off; o1210 would join them again
-   149.1 those 12: came to o1115, no fight, on foot
-   149.1 o1115: held by ours -> theirs
-   149.1 TOLD 6 Vhar soldiers are attacking the outpost in the open country southeast of Longbridge.
-   150.0 7 set out (sally) from Longbridge for the outpost on the hill west of Longbridge (o658), 243 m
-   150.0 TOLD 7 Vhar soldiers have left Longbridge to attack the outpost on the hill west of Longbridge.
-   150.1 our army: 1344 men on 264 posts (129 empty), 2075 waiting, 127 on the road, 57 fallen and not replaced
-   150.3 those 4: there, 3 at o862, 7.0 of ours, stage 2.9, nobody has seen them walk
-   150.3 TOLD 3 Vhar soldiers are attacking the outpost on the ridge northeast of Longbridge.
-   150.7 16 set out (back) from the camp in the pass northwest of Eastbrook for the outpost at the bridge southeast of Longbridge (o69), 522 m
-   151.0 o438: held by theirs -> theirs
-   151.0 TOLD The Vhar hold the outpost on the hill northeast of Longbridge again.
-   151.6 TOLD 2 Vhar soldiers are attacking the outpost on the hill south of Longbridge.
-   151.8 those 7: there, 3 at o658, 5.0 of ours, stage 3.0, nobody has seen them walk
-   152.3 ODD o438: 13 counted, 10 in flesh, seated 10, 64 m off
-   152.8 TOLD The outpost on the ridge northeast of Longbridge has been defended.
-   153.5 16 set out (retake) from Longbridge for the outpost at the bridge southeast of Longbridge (o69), 212 m
-   153.5 TOLD 16 Vhar soldiers have left Longbridge to attack the outpost at the bridge southeast of Longbridge.
-   154.2 TOLD 1 Vhar soldier is attacking the outpost on the hill south of Longbridge.
-   154.4 those 16: there, 16 at o69, 8.0 of ours, stage 2.4, nobody has seen them walk
-   154.6 o1210: theirs -> held by ours
-   154.6 TOLD We have taken the outpost in the open country northeast of Longbridge. Hold it until our soldiers arrive.
-   154.6 TOLD Our soldiers are on their way to the outpost in the open country northeast of Longbridge. They need about a minute.
-   154.7 10 set out (back) from the outpost on the hill northeast of Longbridge for the camp on the road southwest of Riverwatch (o828), 96 m
-   154.7 TOLD 10 Vhar soldiers have left the outpost on the hill northeast of Longbridge to attack the camp on the road southwest of Riverwatch.
-   154.8 o732: ours -> held by theirs
-   155.1 those 16: there, 16 at o69, 7.0 of ours, stage 2.4, nobody has seen them walk
-   155.1 ranger falls (9 on them) at 1887,-1151, e_sweeping_blade of front:caller
-   155.2 warrior falls (7 on them) at 1867,-1154, h_quarrel of front:slinger
-   155.3 ranger falls (7 on them) at 1889,-1151, a blow of front:axe
-   155.3 mage falls (6 on them) at 1893,-1151, a blow of front:spear
-   155.4 2 set out (retake) from the camp at the bridge east of Longbridge for the outpost in the open country northeast of Longbridge (o1210), 403 m
-   155.4 2 set out (push) from the outpost on the hill northeast of Longbridge for the camp on the road southwest of Riverwatch (o828), 96 m
-   155.4 TOLD 2 Vhar soldiers have left the camp at the bridge east of Longbridge to attack the outpost in the open country northeast of Longbridge.
-   155.4 TOLD 2 Vhar soldiers have left the outpost on the hill northeast of Longbridge to attack the camp on the road southwest of Riverwatch.
-   155.4 o1210: held by ours -> theirs
-   155.4 TOLD Nobody stayed to hold it. The Vhar are back at the outpost in the open country northeast of Longbridge.
-   155.4 mage falls (0 on them) at 1886,-1141, a blow of front:caller
-   155.4 nobody is left standing
-   155.4 1 of ours are cut off; o438 would join them again
-   155.5 o1210: theirs -> ours, 5 of ours there
-   155.8 those 10: there, 6 at o828, 2.0 of ours, stage 3.0, on foot
-   156.1 those 2: there, 6 at o828, 1.9 of ours, stage 3.0, on foot
-   156.6 o732: held by theirs -> theirs
-   157.5 o294: theirs -> held by ours
-   157.5 TOLD Vhar Spearman is running for help to the outpost in the pass northwest of Longbridge. Stop him before he gets there.
-   157.5 TOLD We have taken the outpost in the pass north of Longbridge. Our soldiers can't reach it: the Vhar still hold the posts in between.
-   157.5 TOLD Our soldiers are on their way to the outpost in the pass north of Longbridge. They need about 3 minutes.
-   157.6 TOLD 10 Vhar soldiers have left the camp in the pass west of Northwood Mill to attack the outpost on the ridge northeast of Greenfield.
-   157.9 TOLD The alarm has been raised at the outpost in the pass northwest of Longbridge. They are coming to where you were seen.
-   158.3 3 set out (retake) from Longbridge for the outpost in the pass north of Longbridge (o294), 433 m
-   158.3 those 2: there, 2 at o1210, 5.0 of ours, stage 1.2, nobody has seen them walk
-   158.3 TOLD 2 Vhar soldiers are attacking the outpost in the open country northeast of Longbridge.
-   158.3 TOLD 3 Vhar soldiers have left Longbridge to attack the outpost in the pass north of Longbridge.
-   158.4 o294: held by ours -> theirs
-   158.4 TOLD Nobody stayed to hold it. The Vhar are back at the outpost in the pass north of Longbridge.
-   158.4 TOLD About 11 Vhar soldiers are gathering at the camp in the pass west of Longbridge. They will attack the outpost on the road northwest of Longbridge in about 3 minutes.
-   158.9 o294: theirs -> held by ours
-   159.4 o828: ours -> held by theirs
-   159.4 TOLD The Vhar have stormed the camp on the road southwest of Riverwatch. Drive them out before more of them arrive.
-   160.8 TOLD The outpost in the open country northeast of Longbridge has been defended.
-   161.3 ranger falls (15 on them) at 1409,-1222, a blow of front:caller
-   161.3 TOLD The outpost on the ridge northeast of Greenfield has been defended.
-   161.4 mage falls (14 on them) at 1405,-1223, a blow of front:hound
-   161.4 ranger falls (14 on them) at 1407,-1225, a blow of front:spear
-   161.4 warrior falls (7 on them) at 1407,-1225, a blow of front:hound
-   161.4 mage falls (0 on them) at 1410,-1223, a blow of front:caller
-   161.4 nobody is left standing
-   161.4 2 of ours are cut off; o828 would join them again
-   161.6 o69: ours -> held by theirs
-   161.7 those 3: came to o294, no fight, on foot
-   161.7 o294: held by ours -> theirs
-   161.7 TOLD 3 Vhar soldiers are attacking the outpost in the pass north of Longbridge.
-   162.1 15 set out (retake) from Longbridge for the outpost in the open country south of Longbridge (o1188), 352 m
-   162.1 TOLD 15 Vhar soldiers have left Longbridge to attack the outpost in the open country south of Longbridge.
-   162.6 9 set out (back) from the camp in the pass west of Longbridge for the outpost on the road northwest of Longbridge (o910), 84 m
-   162.6 TOLD 9 Vhar soldiers have left the camp in the pass west of Longbridge to attack the outpost on the road northwest of Longbridge.
-   163.0 mage falls (3 on them) at 1327,-1145, h_ember of front:singer
-   163.2 TOLD 2 Vhar soldiers are attacking the outpost at the crossroads east of Greenfield.
-   163.2 o69: held by theirs -> theirs
-   163.2 those 9: there, 9 at o910, 1.0 of ours, stage 3.0, on foot
-   163.2 o828: held by theirs -> theirs
-   163.2 TOLD 9 Vhar soldiers are attacking the outpost on the road northwest of Longbridge.
-   163.7 o732: theirs -> ours, 1 of ours there
-   163.9 those 15: gone 103 m short of it, nobody has seen them walk
-   163.9 10 set out (back) from the outpost at the bridge southeast of Longbridge for the outpost in the open country south of Longbridge (o1188), 170 m
-   164.4 TOLD The Vhar have taken down the outpost in the open country north of Longbridge.
-   164.8 o910: ours -> held by theirs
-   164.9 o732: ours -> held by theirs
-   166.8 o732: held by theirs -> theirs
-   166.8 o910: held by theirs -> theirs
-   168.6 o828: theirs -> held by ours
-   168.6 TOLD We have taken the camp on the road southwest of Riverwatch. Our soldiers don't come this far yet.
-   169.3 11 set out (retake) from Longbridge for the camp on the road southwest of Riverwatch (o828), 529 m
-   169.3 TOLD 11 Vhar soldiers have left Longbridge to attack the camp on the road southwest of Riverwatch.
-   170.7 TOLD 10 Vhar soldiers have left the camp at the crossroads south of Northwood Mill to attack the outpost on the hill east of Greenfield.
-   172.0 o828: held by ours -> theirs
-   172.0 TOLD Nobody stayed to hold it. The Vhar are back at the camp on the road southwest of Riverwatch.
-   172.1 TOLD 2 Vhar soldiers are attacking the camp on the hill north of Greenfield.
-   172.4 o828: theirs -> held by ours
-   172.5 those 10: gone 98 m short of it, nobody has seen them walk
-   172.9 TOLD 6 Vhar soldiers are attacking the outpost on the hill west of Greenfield.
-   173.0 ranger falls (9 on them) at 1893,-1177, e_ground_slam of front:breaker
-   173.1 ranger falls (8 on them) at 1895,-1182, a blow of front:breaker
-   173.1 14 set out (retake) from Longbridge for the outpost in the open country south of Longbridge (o1188), 381 m
-   173.2 warrior falls (7 on them) at 1895,-1173, a blow of front:hound
-   173.3 mage falls (7 on them) at 1896,-1174, a blow of front:spear
-   173.4 mage falls (0 on them) at 1904,-1176, h_ember of front:pyre
-   173.7 those 11: came to o828, no fight, on foot
-   173.7 o828: held by ours -> theirs
-   173.7 TOLD 7 Vhar soldiers are attacking the camp on the road southwest of Riverwatch.
-   174.3 ranger falls (8 on them) at 1350,-1012, e_lunge of front:spear
-   174.3 mage falls (5 on them) at 1350,-1014, a blow of front:hound
-   174.4 warrior falls (0 on them) at 1364,-1013, a blow of front:hound
-   175.5 ranger falls (8 on them) at 1345,-1014, h_quarrel of front:elf_sling
-   175.5 mage falls (8 on them) at 1351,-1008, a blow of front:hound
-   175.6 warrior falls (0 on them) at 1360,-1013, a blow of front:hound
-   175.9 those 14: there, 3 at o1188, 26.7 of ours, stage 3.0, nobody has seen them walk
-   176.5 warrior falls (8 on them) at 1362,-1016, a blow of front:hound
-   176.6 mage falls (4 on them) at 1349,-1011, a blow of front:spear
-   176.6 ranger falls (3 on them) at 1344,-1015, a blow of front:hound
-   176.8 ranger falls (3 on them) at 1174,-1305, a blow of front:war_bear
-   177.4 TOLD 10 Vhar soldiers have left the camp in the pass northwest of Northwood Mill to attack the outpost in the pass north of Greenfield.
-   177.5 o862: ours -> nobody
-   177.5 o1210: ours -> nobody
-   177.9 ranger falls (0 on them) at 1314,-1044, h_quarrel of front:slinger
-   180.1 our army: 1445 men on 276 posts (137 empty), 2255 waiting, 105 on the road, 94 fallen and not replaced
-   181.5 o862: nobody -> theirs
-   181.5 o1210: nobody -> theirs
-   182.6 o732: theirs -> ours, 2 of ours there
-   182.9 13 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the hill west of Riverwatch (o909), 205 m
-   182.9 TOLD 13 Vhar soldiers have left the camp on the hill northwest of Riverwatch to attack the outpost on the hill west of Riverwatch.
-   184.4 TOLD The Vhar have taken down the outpost on the hill northeast of Longbridge.
-   184.4 TOLD The Vhar have taken down the outpost on the road northeast of Longbridge.
-   184.4 those 13: there, 3 at o909, 4.0 of ours, stage 3.0, nobody has seen them walk
-   184.4 TOLD 3 Vhar soldiers are attacking the outpost on the hill west of Riverwatch.
-   184.6 TOLD 13 Vhar soldiers have left the camp at the crossroads northeast of Saltmouth to attack the outpost in the pass southwest of Longbridge.
-   185.6 TOLD 5 Vhar soldiers have left Northwatch to attack the outpost on the ridge west of Portal Camp.
-   186.4 o828: theirs -> held by ours
-   186.8 TOLD The outpost on the hill west of Riverwatch has been defended.
-   187.2 10 set out (retake) from the camp at the bridge east of Longbridge for the camp on the road southwest of Riverwatch (o828), 525 m
-   187.2 TOLD 10 Vhar soldiers have left the camp at the bridge east of Longbridge to attack the camp on the road southwest of Riverwatch.
-   188.1 TOLD 3 Vhar soldiers are attacking the outpost on the hill north of Greenfield.
-   188.7 TOLD The outpost in the pass southwest of Longbridge has been defended.
-   190.8 warrior falls (10 on them) at 1928,-1148, a blow of front:caller
-   191.2 ranger falls (4 on them) at 1912,-1168, h_quarrel of front:elf_sling
-   191.2 mage falls (3 on them) at 1913,-1171, h_ember of front:singer
-   191.3 ranger falls (3 on them) at 1912,-1166, h_quarrel of front:elf_sling
-   191.4 mage falls (0 on them) at 1913,-1169, h_ember of front:singer
-   191.7 those 10: came to o828, no fight, on foot
-   191.7 o828: held by ours -> theirs
-   191.7 TOLD 2 Vhar soldiers are attacking the camp on the road southwest of Riverwatch.
-   192.7 TOLD 13 Vhar soldiers have left Riverwatch to attack the outpost on the ridge west of Riverwatch.
-   195.6 o1184: theirs -> held by ours
-   195.6 TOLD We have taken the outpost in the open country northwest of Longbridge. Our soldiers can't reach it: the Vhar still hold the posts in between.
-   195.6 TOLD Our soldiers are on their way to the outpost in the open country northwest of Longbridge. They need about 3 minutes.
-   196.2 o1184: held by ours -> theirs
-   196.2 TOLD Nobody stayed to hold it. The Vhar are back at the outpost in the open country northwest of Longbridge.
-   196.4 TOLD 10 Vhar soldiers have left the camp in the pass northwest of Northwood Mill to attack the outpost on the ridge north of Greenfield.
-   198.9 TOLD The outpost in the open country west of Riverwatch has been defended.
-   199.1 ranger falls (9 on them) at 1884,-1176, e_sweeping_blade of front:axe
-   199.2 warrior falls (11 on them) at 1882,-1173, a blow of front:spear
-   199.2 ranger falls (11 on them) at 1879,-1177, a blow of front:spear
-   199.3 mage falls (11 on them) at 1878,-1172, a blow of front:hound
-   199.3 mage falls (0 on them) at 1887,-1166, a blow of front:axe
-   199.3 nobody is left standing
-   199.8 TOLD The outpost on the ridge north of Greenfield has been defended.
-   201.4 4 set out (push) from the outpost on the road south of Longbridge for the outpost in the open country south of Longbridge (o1188), 108 m
-   202.2 those 4: there, 3 at o1188, 5.0 of ours, stage 3.0, nobody has seen them walk
-   203.9 warrior falls (26 on them) at 1888,-1182, a blow of front:spear
-   203.9 mage falls (26 on them) at 1872,-1181, e_lunge of front:spear
-   203.9 ranger falls (26 on them) at 1875,-1178, e_hamstring of front:imp
-   203.9 ranger falls (26 on them) at 1873,-1183, a blow of front:hound
-   203.9 mage falls (0 on them) at 1875,-1172, a blow of front:imp
-   203.9 nobody is left standing
-   206.2 TOLD The Vhar have stormed the outpost in the open country west of Riverwatch. Drive them out before more of them arrive.
-   207.7 TOLD The Vhar hold the outpost in the open country west of Riverwatch again.
-   208.1 ranger falls (9 on them) at 1852,-1181, a blow of front:spear
-   208.2 ranger falls (8 on them) at 1852,-1178, a blow of front:spear
-   208.2 mage falls (8 on them) at 1850,-1179, e_sweeping_blade of front:axe
-   208.3 warrior falls (7 on them) at 1863,-1164, a blow of front:war_bear
-   208.6 TOLD 13 Vhar soldiers have left the camp at the crossroads northeast of Saltmouth to attack the camp at the crossroads south of Longbridge.
-   209.2 TOLD 3 Vhar soldiers are attacking the outpost on the ridge north of Greenfield.
-   209.4 mage falls (7 on them) at 1351,-1010, a blow of front:hound
-   209.4 ranger falls (7 on them) at 1347,-1014, a blow of front:spear
-   209.4 warrior falls (5 on them) at 1351,-1017, h_quarrel of front:slinger
-   209.4 ranger falls (0 on them) at 1352,-1007, d_leap of front:hound
-   209.8 2 set out (push) from the outpost in the pass west of Riverwatch for the outpost on the ridge west of Riverwatch (o953), 181 m
-   210.1 our army: 1384 men on 286 posts (158 empty), 2175 waiting, 82 on the road, 95 fallen and not replaced
-   210.4 ranger falls (8 on them) at 1348,-1013, a blow of front:spear
-   210.4 mage falls (7 on them) at 1349,-1011, e_hamstring of front:hound
-   210.4 ranger falls (7 on them) at 1349,-1011, d_heavy of front:spear
-   210.4 warrior falls (1 on them) at 1353,-1013, h_quarrel of front:elf_sling
-   210.6 mage falls (0 on them) at 1606,-1196, a blow of front:wild_low_wolf
-   210.6 nobody is left standing
-   211.1 those 2: there, 2 at o953, 9.0 of ours, stage 3.0, nobody has seen them walk
-   212.3 13 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the hill west of Riverwatch (o909), 205 m
-   212.8 TOLD The camp at the crossroads south of Longbridge has been defended.
-   213.8 those 13: there, 3 at o909, 3.0 of ours, stage 3.0, nobody has seen them walk
-   214.6 mage falls (12 on them) at 1873,-1178, a blow of front:axe
-   214.6 warrior falls (11 on them) at 1897,-1175, a blow of front:axe
-   214.6 ranger falls (11 on them) at 1879,-1175, a blow of front:spear
-   214.7 mage falls (10 on them) at 1877,-1177, h_ember of front:singer
-   214.7 ranger falls (0 on them) at 1882,-1180, a blow of front:axe
-   214.7 nobody is left standing
-   216.6 TOLD 10 Vhar soldiers have left the camp at the edge of the woods northwest of Northwood Mill to attack the outpost at the edge of the woods north of Greenfield.
-   217.3 4 set out (push) from the outpost at the bridge southeast of Longbridge for the outpost on the hill south of Longbridge (o732), 176 m
-   218.6 those 4: there, 3 at o732, 26.0 of ours, stage 3.0, nobody has seen them walk
-   219.1 ranger falls (7 on them) at 1874,-1175, e_ground_slam of front:breaker
-   219.2 warrior falls (6 on them) at 1879,-1180, a blow of front:axe
-   219.2 mage falls (5 on them) at 1873,-1179, h_ember of front:singer
-   219.3 ranger falls (5 on them) at 1874,-1179, e_ground_slam of front:breaker
-   219.3 mage falls (0 on them) at 1870,-1175, h_ember of front:singer
-   219.3 nobody is left standing
-   222.0 TOLD 3 Vhar soldiers are attacking the camp at the crossroads south of Longbridge.
-   222.1 13 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the hill west of Riverwatch (o909), 205 m
-   222.3 7 set out (sally) from Longbridge for the outpost on the hill west of Longbridge (o658), 243 m
-   223.6 those 13: there, 3 at o909, 3.0 of ours, stage 3.0, nobody has seen them walk
-   223.6 TOLD 7 Vhar soldiers have left the camp at the crossroads southeast of Portal Camp to attack the outpost in the pass south of Portal Camp.
-   224.0 mage falls (10 on them) at 1872,-1178, e_sweeping_blade of front:axe
-   224.0 ranger falls (10 on them) at 1873,-1179, e_sweeping_blade of front:axe
-   224.1 those 7: there, 3 at o658, 5.0 of ours, stage 3.0, nobody has seen them walk
-   224.1 ranger falls (9 on them) at 1874,-1175, a blow of front:spear
-   224.1 warrior falls (7 on them) at 1892,-1176, a blow of front:hound
-   224.2 mage falls (0 on them) at 1868,-1179, a blow of front:axe
-   224.2 nobody is left standing
-   225.0 TOLD 3 Vhar soldiers are attacking the outpost in the pass south of Portal Camp.
-   225.9 2 set out (push) from the outpost in the pass west of Longbridge for the outpost in the pass west of Longbridge (o225), 215 m
-   227.5 those 2: there, 2 at o225, 13.0 of ours, stage 3.0, nobody has seen them walk
-   227.9 TOLD The outpost in the pass west of Longbridge has been defended.
-   228.3 mage falls (10 on them) at 1883,-1179, h_quarrel of front:elf_sling
-   228.4 warrior falls (10 on them) at 1887,-1181, h_ember of front:singer
-   228.4 ranger falls (9 on them) at 1886,-1179, h_quarrel of front:slinger
-   228.5 mage falls (9 on them) at 1887,-1172, h_quarrel of front:slinger
-   228.5 ranger falls (0 on them) at 1879,-1185, e_lunge of front:spear
-   228.5 nobody is left standing
-   229.6 TOLD 19 Vhar soldiers have left the camp at the crossroads northeast of Saltmouth to attack the camp at the crossroads south of Longbridge.
-   232.4 15 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the hill west of Riverwatch (o909), 205 m
-   232.4 TOLD 15 Vhar soldiers have left the camp on the hill northwest of Riverwatch to attack the outpost on the hill west of Riverwatch.
-   233.2 mage falls (9 on them) at 1875,-1179, a blow of front:breaker
-   233.2 ranger falls (9 on them) at 1877,-1177, a blow of front:breaker
-   233.3 warrior falls (5 on them) at 1879,-1178, a blow of front:breaker
-   233.4 ranger falls (5 on them) at 1877,-1183, h_quarrel of front:slinger
-   233.4 mage falls (0 on them) at 1874,-1177, a blow of front:breaker
-   233.4 nobody is left standing
-   233.9 those 15: there, 3 at o909, 5.0 of ours, stage 3.0, nobody has seen them walk
-   237.8 TOLD 15 Vhar soldiers have left the camp at the edge of the woods northwest of Northwood Mill to attack the camp in the pass north of Greenfield.
-   238.1 mage falls (8 on them) at 1878,-1171, h_quarrel of front:slinger
-   238.1 warrior falls (7 on them) at 1885,-1175, a blow of front:war_bear
-   238.2 ranger falls (6 on them) at 1879,-1169, h_quarrel of front:slinger
-   238.3 ranger falls (6 on them) at 1878,-1172, a blow of front:war_bear
-   238.3 mage falls (0 on them) at 1877,-1167, searing of front:singer
-   238.3 nobody is left standing
-   239.3 4 set out (push) from the outpost at the bridge southeast of Longbridge for the outpost on the hill south of Longbridge (o732), 176 m
-   240.1 our army: 1355 men on 295 posts (167 empty), 2056 waiting, 65 on the road, 91 fallen and not replaced
-   240.6 those 4: there, 3 at o732, 27.0 of ours, stage 3.0, nobody has seen them walk
-   243.3 TOLD 19 Vhar soldiers have left Riverwatch to attack the outpost on the ridge west of Riverwatch.
-   243.8 mage falls (7 on them) at 1875,-1178, e_ground_slam of front:war_bear
-   243.8 ranger falls (7 on them) at 1880,-1175, e_ground_slam of front:war_bear
-   243.8 ranger falls (6 on them) at 1878,-1175, h_quarrel of front:slinger
-   243.9 warrior falls (6 on them) at 1880,-1172, h_quarrel of front:elf_sling
-   243.9 mage falls (0 on them) at 1876,-1172, h_quarrel of front:slinger
-   243.9 nobody is left standing
-   244.8 TOLD 15 Vhar soldiers have left the camp in the pass west of Northwood Mill to attack the outpost on the hill northeast of Greenfield.
-   247.6 TOLD 15 Vhar soldiers have left the camp at the edge of the woods northwest of Northwood Mill to attack the outpost at the edge of the woods north of Greenfield.
-   247.8 4 set out (push) from the outpost at the crossroads southwest of Longbridge for the outpost on the road west of Longbridge (o878), 195 m
-   249.1 TOLD 15 Vhar soldiers have left the camp at the crossroads northeast of Saltmouth to attack the camp at the crossroads south of Longbridge.
-   249.2 those 4: there, 3 at o878, 31.0 of ours, stage 3.0, nobody has seen them walk
-   249.3 mage falls (6 on them) at 1876,-1173, h_ember of front:pyre
-   249.4 warrior falls (5 on them) at 1880,-1171, h_quarrel of front:slinger
-   249.5 ranger falls (4 on them) at 1878,-1172, h_quarrel of front:slinger
-   249.5 mage falls (4 on them) at 1875,-1171, h_ember of front:pyre
-   249.6 ranger falls (0 on them) at 1880,-1173, h_quarrel of front:slinger
-   249.6 nobody is left standing
-   254.4 TOLD 15 Vhar soldiers have left the camp in the pass west of Northwood Mill to attack the outpost in the open country northeast of Greenfield.
-   255.9 ranger falls (5 on them) at 1876,-1169, e_ground_slam of front:war_bear
-   256.0 mage falls (6 on them) at 1866,-1167, h_ember of front:singer
-   256.2 warrior falls (4 on them) at 1875,-1167, a blow of front:dwarf_spear
-   256.3 ranger falls (4 on them) at 1881,-1174, h_ember of front:singer
-   256.3 mage falls (0 on them) at 1886,-1171, searing of front:singer
-   256.7 TOLD The outpost in the open country west of Longbridge has been defended.
-   261.5 mage falls (12 on them) at 1880,-1171, e_lunge of front:spear
-   261.5 ranger falls (12 on them) at 1882,-1170, a blow of front:spear
-   261.6 warrior falls (12 on them) at 1885,-1172, h_quarrel of front:elf_sling
-   261.6 ranger falls (12 on them) at 1881,-1173, a blow of front:spear
-   261.6 mage falls (0 on them) at 1879,-1171, a blow of front:dwarf_spear
-   261.6 nobody is left standing
-   264.3 7 set out (sally) from Longbridge for the outpost on the hill west of Longbridge (o658), 243 m
-   266.1 those 7: there, 3 at o658, 5.0 of ours, stage 3.0, nobody has seen them walk
-   266.1 TOLD 5 Vhar soldiers have left Northwatch to attack the outpost on the hill west of Greenfield.
-   266.9 TOLD 3 Vhar soldiers are attacking the outpost on the ridge northeast of Greenfield.
-   267.3 mage falls (12 on them) at 1880,-1179, h_quarrel of front:slinger
-   267.4 warrior falls (11 on them) at 1890,-1183, h_ember of front:singer
-   267.4 ranger falls (11 on them) at 1880,-1178, a blow of front:spear
-   267.5 ranger falls (11 on them) at 1881,-1182, h_quarrel of front:slinger
-   267.5 mage falls (0 on them) at 1876,-1177, h_ember of front:singer
-   267.5 nobody is left standing
-   268.4 TOLD 15 Vhar soldiers have left the camp in the pass northwest of Northwood Mill to attack the outpost in the open country north of Greenfield.
-   269.4 4 set out (push) from the outpost at the crossroads southwest of Longbridge for the outpost on the hill west of Longbridge (o658), 141 m
-   269.8 19 set out (retake) from Longbridge for the outpost at the crossroads south of Longbridge (o21), 574 m
-   269.8 TOLD 19 Vhar soldiers have left Longbridge to attack the outpost at the crossroads south of Longbridge.
-   270.1 our army: 1351 men on 300 posts (176 empty), 2022 waiting, 54 on the road, 87 fallen and not replaced
-   270.5 those 4: there, 3 at o658, 5.0 of ours, stage 3.0, nobody has seen them walk
-   271.7 TOLD 5 Vhar soldiers are attacking the outpost on the hill west of Greenfield.
-   272.3 mage falls (12 on them) at 1884,-1184, h_quarrel of front:slinger
-   272.3 ranger falls (12 on them) at 1890,-1176, a blow of front:war_bear
-   272.3 ranger falls (12 on them) at 1889,-1179, a blow of front:possessed
-   272.3 warrior falls (12 on them) at 1905,-1175, h_ember of front:singer
-   272.4 mage falls (0 on them) at 1893,-1169, a blow of front:axe
-   272.4 nobody is left standing
-   273.8 TOLD 15 Vhar soldiers have left the camp in the pass west of Northwood Mill to attack the outpost on the ridge northeast of Greenfield.
-   273.9 those 19: there, 3 at o21, 59.0 of ours, stage 3.0, nobody has seen them walk
-   275.1 warrior falls (0 on them) at 1068,-1447, h_ember of front:pyre
-   275.3 TOLD The outpost on the hill west of Greenfield has been defended.
-   277.9 warrior falls (0 on them) at 1071,-1444, a blow of front:spear
-   280.0 TOLD 3 Vhar soldiers are attacking the outpost in the open country west of Longbridge.
-   280.9 warrior falls (0 on them) at 1057,-1452, a blow of front:spear
-   280.9 19 set out (retake) from Longbridge for the outpost at the crossroads south of Longbridge (o21), 574 m
-   283.8 warrior falls (0 on them) at 1063,-1444, a blow of front:axe
-   285.1 those 19: there, 3 at o21, 57.0 of ours, stage 3.0, nobody has seen them walk
-   285.1 TOLD 3 Vhar soldiers are attacking the outpost at the crossroads south of Longbridge.
-   286.4 4 set out (push) from the outpost at the bridge southeast of Longbridge for the outpost in the open country south of Longbridge (o1188), 170 m
-   286.7 warrior falls (0 on them) at 1059,-1447, a blow of front:spear
-   287.7 those 4: there, 3 at o1188, 23.0 of ours, stage 3.0, nobody has seen them walk
-   289.5 warrior falls (0 on them) at 1064,-1450, a blow of front:axe
-   289.9 19 set out (retake) from Longbridge for the outpost on the hill west of Longbridge (o658), 243 m
-   289.9 TOLD 19 Vhar soldiers have left Longbridge to attack the outpost on the hill west of Longbridge.
-   291.7 those 19: there, 3 at o658, 5.0 of ours, stage 3.0, nobody has seen them walk
-   292.3 warrior falls (0 on them) at 1065,-1448, a blow of front:spear
-   292.5 mage falls (2 on them) at 1660,-1200, a blow of front:wild_night_mower
-   292.6 ranger falls (2 on them) at 1658,-1196, e_rend of front:wild_night_mower
-   292.7 ranger falls (2 on them) at 1655,-1202, a blow of front:wild_night_mower
-   292.9 mage falls (0 on them) at 1654,-1194, a blow of front:wild_night_mower
-   293.1 ranger falls (5 on them) at 1341,-1030, e_lunge of front:spear
-   293.2 ranger falls (0 on them) at 1339,-1030, a blow of front:spear
-   293.6 ranger falls (8 on them) at 1353,-1032, e_hamstring of front:hound
-   293.6 mage falls (3 on them) at 1351,-1009, a blow of front:spear
-   293.7 mage falls (1 on them) at 1353,-1030, h_quarrel of front:slinger
-   293.9 ranger falls (0 on them) at 1346,-1035, h_quarrel of front:elf_sling
-   295.1 warrior falls (0 on them) at 1063,-1455, a blow of front:spear
-   297.9 warrior falls (0 on them) at 1070,-1443, a blow of front:spear
-   300.1 our army: 1331 men on 312 posts (183 empty), 1961 waiting, 85 on the road, 83 fallen and not replaced
-   300.1 TOLD 20 Vhar soldiers have left Riverwatch to attack the outpost on the ridge west of Riverwatch.
-   300.6 4 set out (push) from the outpost at the bridge southeast of Longbridge for the outpost in the open country south of Longbridge (o1188), 170 m
-   300.8 warrior falls (0 on them) at 1072,-1442, a blow of front:axe
-   301.6 TOLD 15 Vhar soldiers have left the camp in the pass northwest of Northwood Mill to attack the outpost in the pass north of Greenfield.
-   301.9 those 4: there, 3 at o1188, 25.0 of ours, stage 3.0, nobody has seen them walk
-   302.1 7 set out (sally) from Longbridge for the outpost on the hill west of Longbridge (o658), 243 m
-   302.9 TOLD 15 Vhar soldiers have left the camp at the crossroads southeast of Portal Camp to attack the outpost on the hill southeast of Portal Camp.
-   303.7 warrior falls (0 on them) at 1059,-1451, a blow of front:axe
-   303.9 those 7: there, 3 at o658, 5.0 of ours, stage 3.0, nobody has seen them walk
-   304.4 TOLD The Vhar have stormed the outpost on the ridge west of Riverwatch. Drive them out before more of them arrive.
-   305.3 TOLD 3 Vhar soldiers are attacking the outpost in the pass north of Greenfield.
-   306.4 warrior falls (0 on them) at 1062,-1453, a blow of front:dwarf_spear
-   306.4 TOLD The Vhar hold the outpost on the ridge west of Riverwatch again.
-   306.9 TOLD 15 Vhar soldiers have left the camp in the pass west of Northwood Mill to attack the outpost on the road northeast of Greenfield.
-   307.8 TOLD 3 Vhar soldiers are attacking the outpost on the hill southeast of Portal Camp.
-   308.3 15 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the hill southwest of Riverwatch (o164), 338 m
-   308.3 TOLD 15 Vhar soldiers have left the camp on the road southwest of Riverwatch to attack the outpost on the hill southwest of Riverwatch.
-   309.3 warrior falls (0 on them) at 1041,-1448, a blow of front:spear
-   309.8 TOLD The outpost on the hill south of Northwood Mill has been defended.
-   310.8 those 15: there, 3 at o164, 3.0 of ours, stage 3.0, nobody has seen them walk
-   310.8 TOLD 3 Vhar soldiers are attacking the outpost on the hill southwest of Riverwatch.
-   311.8 TOLD 15 Vhar soldiers have left the camp at the crossroads northeast of Saltmouth to attack the outpost at the crossroads southwest of Longbridge.
-   312.3 warrior falls (0 on them) at 1065,-1447, a blow of front:elf_spear
-   314.1 TOLD The outpost on the hill southwest of Riverwatch has been defended.
-   315.1 warrior falls (0 on them) at 1066,-1446, a blow of front:spear
-   315.3 TOLD The outpost at the crossroads southwest of Longbridge has been defended.
-   317.3 15 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the hill southwest of Riverwatch (o164), 338 m
-   317.9 warrior falls (0 on them) at 1074,-1440, h_quarrel of front:slinger
-   319.8 those 15: there, 3 at o164, 3.0 of ours, stage 3.0, nobody has seen them walk
-   320.6 warrior falls (0 on them) at 1075,-1451, a blow of front:axe
-   322.4 TOLD 15 Vhar soldiers have left the camp at the crossroads southeast of Portal Camp to attack the outpost in the open country southeast of Portal Camp.
-   323.4 warrior falls (0 on them) at 1059,-1446, a blow of front:spear
-   326.2 warrior falls (0 on them) at 1061,-1448, a blow of front:spear
-   326.4 20 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the hill southwest of Riverwatch (o164), 338 m
-   326.4 TOLD 20 Vhar soldiers have left the camp on the road southwest of Riverwatch to attack the outpost on the hill southwest of Riverwatch.
-   328.9 those 20: there, 3 at o164, 3.0 of ours, stage 3.0, on foot
-   329.0 warrior falls (0 on them) at 1045,-1458, a blow of front:elf_spear
-   329.1 ODD o164: 3 counted against it, 20 in flesh
-   329.4 ranger falls (12 on them) at 1886,-1208, e_ground_slam of front:breaker
-   329.5 mage falls (16 on them) at 1882,-1209, h_quarrel of front:elf_sling
-   329.6 ranger falls (1 on them) at 1882,-1208, e_ground_slam of front:breaker
-   329.8 4 set out (push) from the outpost at the crossroads southwest of Longbridge for the outpost on the hill west of Longbridge (o658), 141 m
-   329.9 mage falls (0 on them) at 1837,-1203, bleeding of front:wild_night_mower
-   330.1 our army: 1300 men on 320 posts (189 empty), 2000 waiting, 75 on the road, 80 fallen and not replaced
-   330.8 those 4: there, 3 at o658, 5.0 of ours, stage 3.0, nobody has seen them walk
-   331.4 mage falls (0 on them) at 1132,-1380, a blow of front:spear
-   334.6 warrior falls (11 on them) at 1062,-1445, a blow of front:breaker
-   334.9 ODD front:slinger is not hurt by anybody, combat, at 1054,-1434, o2
-   334.9 ODD front:slings is not hurt by anybody, combat, at 1049,-1420, o2
-   334.9 ODD front:singer is not hurt by anybody, combat, at 1047,-1419, o2
-   334.9 ODD front:singer is not hurt by anybody, combat, at 1052,-1437, o2
-   334.9 ODD front:slinger is not hurt by anybody, combat, at 1055,-1432, o2
-   334.9 ODD front:slinger is not hurt by anybody, combat, at 1048,-1422, o2
-   335.1 16 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the hill southwest of Riverwatch (o164), 338 m
-   335.1 TOLD 16 Vhar soldiers have left the camp on the road southwest of Riverwatch to attack the outpost on the hill southwest of Riverwatch.
-   335.1 ranger falls (6 on them) at 1054,-1433, a blow of front:slinger
-   335.3 mage falls (6 on them) at 1061,-1431, a blow of front:dwarf_spear
-   335.3 mage falls (6 on them) at 1056,-1426, h_ember of front:singer
-   335.3 ranger falls (0 on them) at 1053,-1432, h_quarrel of front:slinger
-   337.6 those 16: there, 3 at o164, 3.0 of ours, stage 3.0, nobody has seen them walk
-   338.2 ranger falls (9 on them) at 1066,-1444, e_sweeping_blade of front:axe
-   338.4 ranger falls (7 on them) at 1068,-1445, a blow of front:breaker
-   338.8 ODD front:slinger is not hurt by anybody, combat, at 1067,-1403, o2
-   339.0 warrior falls (3 on them) at 1053,-1416, a blow of front:breaker
-   340.6 mage falls (11 on them) at 1066,-1420, h_quarrel of front:slings
-   340.9 mage falls (0 on them) at 1065,-1418, h_ember of front:singer
-   343.9 ranger falls (15 on them) at 1058,-1445, h_ember of front:singer
-   344.0 warrior falls (15 on them) at 1060,-1441, a blow of front:war_bear
-   344.0 ranger falls (17 on them) at 1061,-1447, a blow of front:possessed
-   344.3 mage falls (15 on them) at 1062,-1446, a blow of front:breaker
-   344.3 mage falls (0 on them) at 1062,-1441, a blow of front:breaker
-   345.3 20 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the hill southwest of Riverwatch (o164), 338 m
-   347.1 warrior falls (18 on them) at 1065,-1446, e_lunge of front:spear
-   347.3 ranger falls (15 on them) at 1061,-1463, e_ground_slam of front:breaker
-   347.3 ranger falls (14 on them) at 1070,-1462, a blow of front:breaker
-   347.4 mage falls (14 on them) at 1069,-1464, a blow of front:spear
-   347.4 mage falls (0 on them) at 1062,-1466, a blow of front:spear
-   347.4 nobody is left standing
-   347.8 those 20: there, 3 at o164, 3.0 of ours, stage 3.0, nobody has seen them walk
-   350.2 ranger falls (16 on them) at 1069,-1451, h_ember of front:singer
-   350.3 ranger falls (16 on them) at 1072,-1450, a blow of front:spear
-   350.7 warrior falls (10 on them) at 1066,-1445, a blow of front:spear
-   350.8 mage falls (10 on them) at 1071,-1444, e_ground_slam of front:war_bear
-   350.9 mage falls (0 on them) at 1058,-1445, a blow of front:breaker
-   354.1 warrior falls (10 on them) at 1064,-1445, a blow of front:breaker
-   354.2 mage falls (7 on them) at 1075,-1458, e_lunge of front:spear
-   354.3 7 set out (sally) from Longbridge for the outpost on the hill west of Longbridge (o658), 243 m
-   354.4 ODD front:slings is not hurt by anybody, combat, at 1050,-1420, o2
-   354.4 ODD front:singer is not hurt by anybody, combat, at 1047,-1419, o2
-   354.4 ODD front:singer is not hurt by anybody, combat, at 1052,-1437, o2
-   354.4 ODD front:slinger is not hurt by anybody, combat, at 1048,-1422, o2
-   354.4 ODD front:elf_sling is not hurt by anybody, combat, at 1034,-1431, o2
-   354.4 mage falls (9 on them) at 1066,-1462, e_sweeping_blade of front:axe
-   354.4 ranger falls (9 on them) at 1070,-1459, e_sweeping_blade of front:axe
-   354.5 ranger falls (0 on them) at 1052,-1444, h_ember of front:singer
-   356.1 those 7: there, 3 at o658, 5.0 of ours, stage 3.0, nobody has seen them walk
-   356.3 16 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the hill west of Riverwatch (o214), 338 m
-   357.5 warrior falls (14 on them) at 1059,-1443, a blow of front:spear
-   357.6 ranger falls (13 on them) at 1068,-1448, a blow of front:spear
-   357.7 mage falls (10 on them) at 1059,-1452, h_ember of front:singer
-   357.8 ranger falls (10 on them) at 1057,-1447, a blow of front:breaker
-   357.8 mage falls (0 on them) at 1052,-1444, h_quarrel of front:slinger
-   358.7 those 16: there, 3 at o214, 5.0 of ours, stage 3.0, nobody has seen them walk
-   359.8 TOLD 15 Vhar soldiers have left the camp in the pass west of Northwood Mill to attack the outpost in the pass north of Greenfield.
-   360.1 our army: 1383 men on 328 posts (194 empty), 2094 waiting, 24 on the road, 76 fallen and not replaced
-   360.7 mage falls (17 on them) at 1067,-1463, a blow of front:axe
-   360.7 warrior falls (16 on them) at 1067,-1450, a blow of front:spear
-   360.8 ranger falls (16 on them) at 1062,-1462, a blow of front:spear
-   360.8 ranger falls (16 on them) at 1063,-1464, e_ground_slam of front:breaker
-   360.8 mage falls (0 on them) at 1069,-1465, a blow of front:axe
-   360.8 nobody is left standing
-   361.1 TOLD 16 Vhar soldiers have left the camp at the crossroads northeast of Saltmouth to attack the outpost in the pass southwest of Longbridge.
-   363.8 mage falls (16 on them) at 1070,-1454, a blow of front:dwarf_spear
-   363.9 ranger falls (16 on them) at 1068,-1456, h_ember of front:singer
-   364.0 ranger falls (15 on them) at 1070,-1456, e_ground_slam of front:war_bear
-   364.0 warrior falls (15 on them) at 1072,-1450, a blow of front:dwarf_spear
-   364.1 mage falls (0 on them) at 1074,-1454, a blow of front:war_bear
-   364.1 nobody is left standing
-   365.9 16 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the hill southwest of Riverwatch (o164), 338 m
-   366.7 TOLD 5 Vhar soldiers are attacking the outpost at the edge of the woods northwest of Greenfield.
-   367.0 warrior falls (17 on them) at 1064,-1428, h_ember of front:pyre
-   367.1 mage falls (16 on them) at 1060,-1456, e_sweeping_blade of front:dwarf_axe
-   367.1 ranger falls (16 on them) at 1061,-1446, a blow of front:dwarf_axe
-   367.2 ranger falls (15 on them) at 1061,-1445, e_ground_slam of front:war_bear
-   367.2 mage falls (0 on them) at 1059,-1437, e_lunge of front:spear
-   367.2 nobody is left standing
-   368.4 those 16: there, 3 at o164, 3.0 of ours, stage 3.0, nobody has seen them walk
-   370.4 mage falls (19 on them) at 1066,-1459, h_ember of front:pyre
-   370.4 warrior falls (19 on them) at 1061,-1430, a blow of front:breaker
-   370.4 ranger falls (19 on them) at 1065,-1454, e_volley_fire of front:slings
-   370.5 ranger falls (19 on them) at 1063,-1453, a blow of front:spear
-   370.5 mage falls (0 on them) at 1073,-1440, e_lunge of front:spear
-   370.5 nobody is left standing
-   373.6 ranger falls (18 on them) at 1062,-1462, e_lunge of front:spear
-   373.6 warrior falls (18 on them) at 1064,-1455, a blow of front:axe
-   373.7 mage falls (15 on them) at 1070,-1461, e_ground_slam of front:war_bear
-   373.7 ranger falls (15 on them) at 1070,-1460, e_ground_slam of front:war_bear
-   373.8 mage falls (0 on them) at 1076,-1455, a blow of front:spear
-   373.8 nobody is left standing
-   373.9 4 set out (push) from the outpost in the pass southwest of Longbridge for the outpost on the road west of Longbridge (o878), 187 m
-   375.3 those 4: there, 3 at o878, 31.0 of ours, stage 3.0, nobody has seen them walk
-   375.3 TOLD 3 Vhar soldiers are attacking the outpost on the road west of Longbridge.
-   375.8 16 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the hill southwest of Riverwatch (o164), 338 m
-   376.8 ranger falls (14 on them) at 1060,-1450, e_ground_slam of front:breaker
-   376.9 warrior falls (14 on them) at 1052,-1444, h_ember of front:singer
-   376.9 ranger falls (13 on them) at 1056,-1451, a blow of front:spear
-   377.4 mage falls (12 on them) at 1060,-1444, h_ember of front:singer
-   377.4 mage falls (0 on them) at 1050,-1444, h_ember of front:singer
-   378.3 those 16: there, 3 at o164, 3.0 of ours, stage 3.0, nobody has seen them walk
-   380.2 warrior falls (21 on them) at 1061,-1448, a blow of front:breaker
-   380.3 ranger falls (18 on them) at 1064,-1467, a blow of front:war_bear
-   380.3 ranger falls (17 on them) at 1060,-1467, e_sweeping_blade of front:axe
-   380.4 mage falls (14 on them) at 1071,-1469, a blow of front:dwarf_spear
-   380.4 mage falls (0 on them) at 1066,-1471, a blow of front:possessed
-   380.4 nobody is left standing
-   382.9 TOLD 3 Vhar soldiers are attacking the outpost at the crossroads southwest of Longbridge.
-   383.2 warrior falls (21 on them) at 1061,-1440, e_lunge of front:dwarf_spear
-   383.3 ranger falls (20 on them) at 1061,-1454, h_quarrel of front:slinger
-   383.3 mage falls (19 on them) at 1069,-1455, e_ground_slam of front:breaker
-   383.3 mage falls (19 on them) at 1064,-1447, e_lunge of front:spear
-   383.4 ranger falls (0 on them) at 1071,-1454, a blow of front:breaker
-   383.4 nobody is left standing
-   385.3 20 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the hill southwest of Riverwatch (o164), 338 m
-   386.2 ranger falls (18 on them) at 1061,-1454, e_sweeping_blade of front:possessed
-   386.2 mage falls (18 on them) at 1069,-1455, a blow of front:axe
-   386.3 ranger falls (18 on them) at 1064,-1458, e_sweeping_blade of front:axe
-   386.3 warrior falls (18 on them) at 1065,-1454, a blow of front:breaker
-   386.3 mage falls (0 on them) at 1060,-1455, a blow of front:possessed
-   386.3 nobody is left standing
-   387.8 those 20: there, 3 at o164, 3.0 of ours, stage 3.0, nobody has seen them walk
-   389.3 ranger falls (18 on them) at 1071,-1449, a blow of front:breaker
-   389.5 mage falls (19 on them) at 1075,-1453, a blow of front:spear
-   389.5 warrior falls (18 on them) at 1079,-1424, a blow of front:spear
-   389.5 mage falls (18 on them) at 1073,-1440, a blow of front:spear
-   389.5 ranger falls (0 on them) at 1072,-1439, a blow of front:war_bear
-   389.5 nobody is left standing
-   390.1 our army: 1403 men on 336 posts (205 empty), 1895 waiting, 31 on the road, 73 fallen and not replaced
-   391.3 7 set out (sally) from Longbridge for the outpost on the hill west of Longbridge (o658), 243 m
-   392.9 ranger falls (17 on them) at 1065,-1455, h_ember of front:singer
-   392.9 mage falls (17 on them) at 1071,-1458, a blow of front:dwarf_spear
-   392.9 warrior falls (16 on them) at 1079,-1445, a blow of front:war_bear
-   392.9 mage falls (15 on them) at 1064,-1455, a blow of front:spear
-   393.1 those 7: there, 3 at o658, 5.0 of ours, stage 3.0, nobody has seen them walk
-   393.1 ranger falls (0 on them) at 1064,-1457, a blow of front:war_bear
-   393.1 nobody is left standing
-   394.8 TOLD 3 Vhar soldiers are attacking the outpost in the pass southwest of Longbridge.
-   395.8 16 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the hill west of Riverwatch (o909), 205 m
-   396.3 ranger falls (14 on them) at 1064,-1461, a blow of front:possessed
-   396.3 mage falls (14 on them) at 1069,-1461, a blow of front:axe
-   396.3 warrior falls (14 on them) at 1066,-1454, h_ember of front:singer
-   396.4 ranger falls (13 on them) at 1064,-1459, a blow of front:axe
-   396.4 mage falls (0 on them) at 1063,-1459, a blow of front:possessed
-   396.4 nobody is left standing
-   397.3 those 16: there, 3 at o909, 2.0 of ours, stage 3.0, nobody has seen them walk
-   399.4 warrior falls (14 on them) at 1060,-1452, h_quarrel of front:slinger
-   399.4 ranger falls (14 on them) at 1062,-1464, e_ground_slam of front:breaker
-   399.4 ranger falls (15 on them) at 1068,-1463, a blow of front:breaker
-   399.4 mage falls (15 on them) at 1067,-1466, a blow of front:spear
-   399.5 mage falls (0 on them) at 1066,-1466, a blow of front:spear
-   399.5 nobody is left standing
-   402.3 warrior falls (17 on them) at 1059,-1444, a blow of front:spear
-   402.4 mage falls (15 on them) at 1062,-1455, h_quarrel of front:slinger
-   402.4 ranger falls (14 on them) at 1061,-1455, e_ground_slam of front:breaker
-   402.4 ranger falls (14 on them) at 1065,-1456, a blow of front:breaker
-   402.5 mage falls (0 on them) at 1062,-1458, a blow of front:breaker
-   402.5 nobody is left standing
-   404.6 4 set out (push) from the outpost in the pass southwest of Longbridge for the outpost at the crossroads south of Longbridge (o21), 228 m
-   405.4 mage falls (14 on them) at 1067,-1457, a blow of front:axe
-   405.5 ranger falls (13 on them) at 1059,-1445, a blow of front:breaker
-   405.7 warrior falls (11 on them) at 1060,-1442, h_quarrel of front:slinger
-   405.7 mage falls (11 on them) at 1062,-1449, a blow of front:spear
-   405.8 ranger falls (0 on them) at 1065,-1458, a blow of front:spear
-   405.8 20 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the hill west of Riverwatch (o214), 338 m
-   405.8 TOLD 20 Vhar soldiers have left the camp on the hill northwest of Riverwatch to attack the outpost on the hill west of Riverwatch.
-   406.3 those 4: there, 3 at o21, 61.0 of ours, stage 3.0, nobody has seen them walk
-   408.2 those 20: there, 3 at o214, 3.0 of ours, stage 3.0, nobody has seen them walk
-   408.7 ranger falls (15 on them) at 1063,-1447, e_sweeping_blade of front:possessed
-   408.7 mage falls (15 on them) at 1067,-1449, a blow of front:spear
-   408.7 ranger falls (15 on them) at 1067,-1448, a blow of front:war_bear
-   408.8 mage falls (15 on them) at 1068,-1448, h_quarrel of front:slinger
-   408.8 warrior falls (0 on them) at 1071,-1435, a blow of front:slinger
-   408.8 nobody is left standing
-   411.8 ranger falls (20 on them) at 1059,-1453, e_ground_slam of front:breaker
-   411.8 ranger falls (20 on them) at 1061,-1454, e_ground_slam of front:breaker
-   411.8 mage falls (20 on them) at 1060,-1456, a blow of front:spear
-   411.9 warrior falls (21 on them) at 1061,-1454, a blow of front:breaker
-   411.9 mage falls (0 on them) at 1064,-1459, a blow of front:spear
-   411.9 nobody is left standing
-   415.0 ranger falls (20 on them) at 1063,-1457, e_ground_slam of front:war_bear
-   415.1 warrior falls (18 on them) at 1063,-1459, a blow of front:spear
-   415.1 ranger falls (19 on them) at 1060,-1457, e_ground_slam of front:breaker
-   415.1 mage falls (19 on them) at 1069,-1455, a blow of front:spear
-   415.1 mage falls (0 on them) at 1068,-1457, a blow of front:breaker
-   415.1 nobody is left standing
-   415.3 16 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the hill southwest of Riverwatch (o164), 338 m
-   417.8 those 16: there, 3 at o164, 3.0 of ours, stage 3.0, nobody has seen them walk
-   418.2 warrior falls (19 on them) at 1059,-1436, e_lunge of front:spear
-   418.2 mage falls (19 on them) at 1065,-1451, h_ember of front:singer
-   418.3 ranger falls (18 on them) at 1061,-1455, h_quarrel of front:slinger
-   418.3 ranger falls (18 on them) at 1068,-1456, a blow of front:spear
-   418.4 mage falls (0 on them) at 1072,-1457, a blow of front:spear
-   418.4 nobody is left standing
-   420.1 PHASE stores 100% -> 100%: 420 min of play, 7.1 h of war; 78 attacks with 816 men (13 sally, 2 last, 38 retake, 18 push, 7 back), 5 posts lost, ring open 380.5 min, 390 falls, 1551 killed, 25% of the time fighting; 147 of 140 men inside (before it 19/18/19, within 14/15/14/14/14/19), ready 1273
-siege:shore.5 by 5, power 118, seed 2: closed after 0.1 min, 7 posts taken, 5 lost, open again 4 times; 420 min in all; stores 100%, fed for 100%, 147 of 140 men inside (before it 19/18/19, within 14/15/14/14/14/19), ready 1273; our army: 1421 men on 337 posts (206 empty), 1512 waiting, 37 on the road, 69 fallen and not replaced; 78 against it: 15 sally (there, 10 at o710, 7.0 of ours, stage 3.0), 2 last (there, 2 at o645, 7.0 of ours, stage 3.0), 15 sally (there, 9 at o21, 5.0 of ours, stage 3.0), 9 retake (there, 9 at o324, 5.0 of ours, stage 3.0), 9 retake (there, 9 at o953, 5.0 of ours, stage 3.0), 16 sally (there, 16 at o1188, 5.0 of ours, stage 3.0), 23 sally (there, 23 at o324, 4.0 of ours, stage 3.0), 15 sally (there, 10 at o741, 4.0 of ours, stage 2.7), 16 sally (there, 16 at o1238, 5.0 of ours, stage 3.0), 12 retake (there, 12 at o862, 5.0 of ours, stage 3.0), 6 last (there, 6 at o953, 8.0 of ours, stage 3.0), 14 sally (there, 3 at o438, 8.0 of ours, stage 3.0), 12 retake (there, 3 at o438, 8.0 of ours, stage 3.0), 12 retake (there, 3 at o828, 5.0 of ours, stage 3.0), 12 retake (there, 3 at o828, 5.0 of ours, stage 3.0), 10 retake (there, 10 at o658), 4 push (there, 4 at o732, 5.0 of ours, stage 3.0), 4 push (killed on the road 33 m short of it), 3 retake (killed on the road 124 m short of it), 4 push (there, 3 at o864, 10.0 of ours, stage 3.0), 10 back (there, 10 at o732, 3.0 of ours, stage 3.0), 11 retake (there, 7 at o1238, 4.0 of ours, stage 1.1), 12 retake (there, 7 at o1188, 5.0 of ours, stage 1.2), 7 back (there, 7 at o69, 2.0 of ours, stage 2.1), 4 push (there, 3 at o864, 10.0 of ours, stage 3.0), 12 back (there, 12 at o438, 3.0 of ours, stage 3.0), 10 retake (there, 11 at o438, 1.0 of ours, stage 3.0), 12 retake (came to o1115, no fight), 4 push (there, 3 at o862, 7.0 of ours, stage 2.9), 7 sally (there, 3 at o658, 5.0 of ours, stage 3.0), 16 back (there, 16 at o69, 8.0 of ours, stage 2.4), 16 retake (there, 16 at o69, 7.0 of ours, stage 2.4), 10 back (there, 6 at o828, 2.0 of ours, stage 3.0), 2 retake (there, 2 at o1210, 5.0 of ours, stage 1.2), 2 push (there, 6 at o828, 1.9 of ours, stage 3.0), 3 retake (came to o294, no fight), 15 retake (gone 103 m short of it), 9 back (there, 9 at o910, 1.0 of ours, stage 3.0), 10 back (gone 98 m short of it), 11 retake (came to o828, no fight), 14 retake (there, 3 at o1188, 26.7 of ours, stage 3.0), 13 retake (there, 3 at o909, 4.0 of ours, stage 3.0), 10 retake (came to o828, no fight), 4 push (there, 3 at o1188, 5.0 of ours, stage 3.0), 2 push (there, 2 at o953, 9.0 of ours, stage 3.0), 13 retake (there, 3 at o909, 3.0 of ours, stage 3.0), 4 push (there, 3 at o732, 26.0 of ours, stage 3.0), 13 retake (there, 3 at o909, 3.0 of ours, stage 3.0), 7 sally (there, 3 at o658, 5.0 of ours, stage 3.0), 2 push (there, 2 at o225, 13.0 of ours, stage 3.0), 15 retake (there, 3 at o909, 5.0 of ours, stage 3.0), 4 push (there, 3 at o732, 27.0 of ours, stage 3.0), 4 push (there, 3 at o878, 31.0 of ours, stage 3.0), 7 sally (there, 3 at o658, 5.0 of ours, stage 3.0), 4 push (there, 3 at o658, 5.0 of ours, stage 3.0), 19 retake (there, 3 at o21, 59.0 of ours, stage 3.0), 19 retake (there, 3 at o21, 57.0 of ours, stage 3.0), 4 push (there, 3 at o1188, 23.0 of ours, stage 3.0), 19 retake (there, 3 at o658, 5.0 of ours, stage 3.0), 4 push (there, 3 at o1188, 25.0 of ours, stage 3.0), 7 sally (there, 3 at o658, 5.0 of ours, stage 3.0), 15 retake (there, 3 at o164, 3.0 of ours, stage 3.0), 15 retake (there, 3 at o164, 3.0 of ours, stage 3.0), 20 retake (there, 3 at o164, 3.0 of ours, stage 3.0), 4 push (there, 3 at o658, 5.0 of ours, stage 3.0), 16 retake (there, 3 at o164, 3.0 of ours, stage 3.0), 20 retake (there, 3 at o164, 3.0 of ours, stage 3.0), 7 sally (there, 3 at o658, 5.0 of ours, stage 3.0), 16 retake (there, 3 at o214, 5.0 of ours, stage 3.0), 16 retake (there, 3 at o164, 3.0 of ours, stage 3.0), 4 push (there, 3 at o878, 31.0 of ours, stage 3.0), 16 retake (there, 3 at o164, 3.0 of ours, stage 3.0), 20 retake (there, 3 at o164, 3.0 of ours, stage 3.0), 7 sally (there, 3 at o658, 5.0 of ours, stage 3.0), 16 retake (there, 3 at o909, 2.0 of ours, stage 3.0), 4 push (there, 3 at o21, 61.0 of ours, stage 3.0), 20 retake (there, 3 at o214, 3.0 of ours, stage 3.0), 16 retake (there, 3 at o164, 3.0 of ours, stage 3.0)
-   fight 104, breath 42, walk 240, wait 33 of 420 min; 390 falls, 50 times nobody left, 1551 fell; back after a fall: 577 m and 0.2 min on average, 9 fell on the way; quiet: 2.4 meeting whoever comes for o710; 2.9 holding the ring; 4.0 meeting whoever comes for o953; 3.2 on the way to o732; 2.1 on the way to o732; 2.2 on the way to o69; 2.5 waiting for our men at o658; 3.1 meeting whoever comes for o1188; 2.3 on the way to o1115; 3.2 on the way to o828; 2.6 on the way to o828; 2.1 on the way to o828; 2.4 on the way to o828; 2.1 on the way to o828; 2.4 on the way to o828; 2.4 on the way to o828; 2.2 on the way to o828; 2.4 on the way to o828; 2.5 on the way to o828; 2.4 on the way to o828; 2.3 on the way to o828; 2.3 on the way to o828; 2.3 on the way to o828; 2.3 on the way to o828; 2.4 meeting whoever comes for o164; 2.7 on the way to o828; 2.7 on the way to o828; 2.8 on the way to o828; 2.6 on the way to o828; 2.6 on the way to o828; 2.7 on the way to o828; 2.7 on the way to o828; 2.6 on the way to o828; 2.8 on the way to o828; 2.7 on the way to o828; 3.0 on the way to o828; 2.7 on the way to o828; 2.9 on the way to o828; 2.6 on the way to o828; 2.6 on the way to o828; 2.6 on the way to o828; 2.8 on the way to o828; 2.9 on the way to o828; 2.8 on the way to o828; 2.6 on the way to o828; 2.6 on the way to o828; 2.6 on the way to o828; 2.7 on the way to o828; 2.8 on the way to o828; 2.9 on the way to o828; 2.9 on the way to o828
-siege:shore.5 by 5 after a ring, power 118, seed 2: NOT TAKEN after 84.0 min, 224 falls, 7 times nobody left, 185 fell; at first 147 men counted, 146 standing, at the end 135 and 132; 21.3 min with nobody to fight, in lulls of 45 s and more
-   0.1 enemy | 5.5 nobody left | 6.1 nobody left | 14.0 nobody left | 31.1 nobody left | 60.1 nobody left | 63.5 nobody left | 84.0 nobody left
-   help: 14 parties with 56 men got in, 2 parties with 8 men stopped, 1 parties with 4 men on the road; 0 of them met by those on the roads
-   stood there all at once within 25 m of somebody: 0
-   struck down by: 61 h_quarrel of slinger, 50 a blow of spear, 38 a blow of hound, 13 a blow of axe, 12 a blow of dwarf_spear, 11 e_lunge of spear, 10 a blow of imp, 7 e_hamstring of hound
+   1.7 o645: theirs -> held by ours
+   1.7 TOLD We have taken the outpost on the hill southwest of Longbridge. Hold it until our soldiers arrive.
+   1.7 TOLD Our soldiers are on their way to the outpost on the hill southwest of Longbridge. They need about a minute.
+   2.4 9 set out (retake) from the camp in the pass west of Longbridge for the outpost on the hill southwest of Longbridge (o645), 428 m
+   2.4 TOLD 9 Vhar soldiers have left the camp in the pass west of Longbridge to attack the outpost on the hill southwest of Longbridge.
+   2.6 o645: held by ours -> ours, 4 of ours there
+   2.6 TOLD Our soldiers have arrived. The outpost on the hill southwest of Longbridge is ours.
+   5.4 ranger falls (6 on them) at 1025,-663, a blow of front:spear
+   5.7 TOLD Your stomach needs a moment.
+   5.8 those 9: killed on the road 48 m short of it, on foot
+   6.0 TOLD 2 Vhar soldiers are attacking the outpost on the road northeast of Greenfield.
+   6.0 o645 joined, 6.0 min for it
+   6.5 TOLD The outpost on the road northeast of Greenfield has been defended.
+   8.1 TOLD 6 Vhar soldiers have left the camp in the pass west of Northwood Mill to attack the outpost on the ridge northeast of Greenfield.
+   10.2 TOLD 6 Vhar soldiers have left Northwatch to attack the outpost on the hill west of Greenfield.
+   10.7 o864: theirs -> held by ours
+   10.7 TOLD We have taken the outpost on the road southwest of Longbridge. Hold it until our soldiers arrive.
+   10.7 TOLD Our soldiers are on their way to the outpost on the road southwest of Longbridge. They need about 2 minutes.
+   11.4 10 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road southwest of Longbridge (o864), 447 m
+   11.4 TOLD 10 Vhar soldiers have left the camp in the pass west of Longbridge to attack the outpost on the road southwest of Longbridge.
+   11.5 TOLD 3 Vhar soldiers are attacking the outpost on the ridge northeast of Greenfield.
+   11.8 warrior falls (1 on them) at 1082,-573, a blow of front:slinger
+   12.0 TOLD The outpost on the ridge northeast of Greenfield has been defended.
+   12.3 o864: held by ours -> ours, 5 of ours there
+   12.8 TOLD 2 Vhar soldiers are attacking the outpost in the open country southeast of Portal Camp.
+   13.8 TOLD The outpost in the open country southeast of Portal Camp has been defended.
+   14.4 ranger falls (9 on them) at 1120,-650, a blow of front:axe
+   14.4 ranger falls (8 on them) at 1121,-650, a blow of front:axe
+   14.5 mage falls (6 on them) at 1123,-647, a blow of front:imp
+   14.6 mage falls (0 on them) at 1123,-647, a blow of front:imp
+   14.6 o864 joined, 8.5 min for it
+   14.8 TOLD 6 Vhar soldiers have left the camp at the crossroads south of Longbridge to attack the camp in the pass southeast of Portal Camp.
+   15.0 those 10: there, 6 at o864, 5.0 of ours, stage 1.3, on foot
+   15.8 TOLD 6 Vhar soldiers are attacking the outpost on the hill west of Greenfield.
+   18.1 TOLD 2 Vhar soldiers are attacking the camp in the pass north of Greenfield.
+   18.6 TOLD The outpost on the road southwest of Longbridge has been defended.
+   19.2 TOLD The camp in the pass north of Greenfield has been defended.
+   19.4 o136: theirs -> held by ours
+   19.4 TOLD We have taken the outpost in the pass southwest of Longbridge. Hold it until our soldiers arrive.
+   19.4 TOLD Our soldiers are on their way to the outpost in the pass southwest of Longbridge. They need about 2 minutes.
+   20.0 TOLD 6 Vhar soldiers have left the camp at the crossroads south of Northwood Mill to attack the outpost on the hill east of Greenfield.
+   20.1 10 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o136), 386 m
+   20.1 TOLD 10 Vhar soldiers have left the camp in the pass west of Longbridge to attack the outpost in the pass southwest of Longbridge.
+   20.4 TOLD The Vhar have taken down the outpost in the pass southwest of Longbridge.
+   21.8 o136: held by ours -> ours, 5 of ours there
+   21.8 TOLD Our soldiers have arrived. The outpost in the pass southwest of Longbridge is ours.
+   22.8 ranger falls (7 on them) at 1228,-654, h_ember of front:singer
+   23.0 ranger falls (5 on them) at 1228,-653, a blow of front:caller
+   23.0 mage falls (4 on them) at 1227,-654, h_quarrel of front:slinger
+   23.2 warrior falls (3 on them) at 1230,-673, h_ember of front:singer
+   23.4 mage falls (0 on them) at 1230,-652, h_ember of front:singer
+   23.4 o136 joined, 8.9 min for it
+   23.7 o910: theirs -> held by ours
+   23.7 TOLD We have taken the outpost on the road northwest of Longbridge. Our soldiers can't reach it: the Vhar still hold the posts in between.
+   23.7 TOLD Our soldiers are on their way to the outpost on the road northwest of Longbridge. They need about 5 minutes.
+   23.9 those 10: killed on the road 34 m short of it, on foot
+   24.4 TOLD 3 Vhar soldiers are attacking the outpost on the hill east of Greenfield.
+   24.4 2 set out (retake) from Longbridge for the outpost on the road northwest of Longbridge (o910), 269 m
+   24.4 TOLD 2 Vhar soldiers have left Longbridge to attack the outpost on the road northwest of Longbridge.
+   24.6 o910: held by ours -> theirs
+   24.6 TOLD Nobody stayed to hold it. The Vhar are back at the outpost on the road northwest of Longbridge.
+   24.6 2 set out (push) from the outpost in the pass west of Longbridge for the outpost in the pass west of Longbridge (o225), 215 m
+   24.9 TOLD The outpost on the hill east of Greenfield has been defended.
+   26.2 those 2: there, 2 at o225, 15.0 of ours, stage 3.0, nobody has seen them walk
+   26.2 TOLD 2 Vhar soldiers are attacking the outpost in the pass west of Longbridge.
+   26.4 those 2: came to o910, no fight, nobody has seen them walk
+   26.4 9 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road southwest of Longbridge (o864), 447 m
+   26.4 o21: theirs -> held by ours
+   26.4 TOLD We have taken the outpost at the crossroads south of Longbridge. Hold it until our soldiers arrive.
+   26.4 TOLD Our soldiers are on their way to the outpost at the crossroads south of Longbridge. They need about 4 minutes.
+   27.0 TOLD 7 Vhar soldiers have left Northwatch to attack the outpost in the pass northwest of Greenfield.
+   27.2 11 set out (retake) from the camp at the crossroads south of Longbridge for the outpost at the crossroads south of Longbridge (o21), 247 m
+   27.2 TOLD 11 Vhar soldiers have left the camp at the crossroads south of Longbridge to attack the outpost at the crossroads south of Longbridge.
+   29.0 ranger falls (5 on them) at 1368,-467, h_ember of front:singer
+   29.1 ranger falls (3 on them) at 1370,-467, h_ember of front:singer
+   29.3 those 11: killed on the road 40 m short of it, on foot
+   29.7 those 9: there, 3 at o864, 5.0 of ours, stage 2.1, nobody has seen them walk
+   29.7 TOLD 3 Vhar soldiers are attacking the outpost on the road southwest of Longbridge.
+   30.1 our army: 841 men on 196 posts (102 empty), 758 waiting, 134 on the road, 4 fallen and not replaced
+   30.3 ranger falls (3 on them) at 1221,-888, a blow of front:hound
+   30.4 ranger falls (0 on them) at 1222,-887, a blow of front:hound
+   30.5 o21: held by ours -> ours, 5 of ours there
+   30.5 TOLD Our soldiers have arrived. The outpost at the crossroads south of Longbridge is ours.
+   30.5 o21 joined, 7.1 min for it
+   31.5 TOLD 6 Vhar soldiers have left the camp in the pass west of Northwood Mill to attack the outpost in the pass north of Greenfield.
+   33.7 o1188: theirs -> held by ours
+   33.7 TOLD We have taken the outpost in the open country south of Longbridge. Hold it until our soldiers arrive.
+   33.7 TOLD Our soldiers are on their way to the outpost in the open country south of Longbridge. They need about 5 minutes.
+   33.9 TOLD 7 Vhar soldiers are attacking the outpost in the pass northwest of Greenfield.
+   34.4 11 set out (retake) from Longbridge for the outpost in the open country south of Longbridge (o1188), 381 m
+   34.4 TOLD 11 Vhar soldiers have left Longbridge to attack the outpost in the open country south of Longbridge.
+   34.9 TOLD 3 Vhar soldiers are attacking the outpost on the hill southwest of Longbridge.
+   35.4 TOLD The outpost on the hill southwest of Longbridge has been defended.
+   36.1 TOLD 3 Vhar soldiers are attacking the outpost in the pass north of Greenfield.
+   36.9 TOLD About 11 Vhar soldiers are gathering at the camp in the pass west of Longbridge. They will attack the outpost in the pass southwest of Longbridge in about 3 minutes.
+   37.2 those 11: there, 11 at o1188, on foot
+   37.2 TOLD 11 Vhar soldiers are attacking the outpost in the open country south of Longbridge.
+   37.3 mage falls (10 on them) at 1509,-560, h_quarrel of front:slinger
+   37.4 warrior falls (9 on them) at 1523,-571, a blow of front:spear
+   37.4 TOLD 6 Vhar soldiers have left the camp at the crossroads southeast of Portal Camp to attack the outpost in the open country southeast of Portal Camp.
+   37.5 ranger falls (7 on them) at 1509,-561, a blow of front:hound
+   37.5 ranger falls (7 on them) at 1509,-561, h_ember of front:pyre
+   37.6 mage falls (0 on them) at 1509,-560, a blow of front:spear
+   37.6 nobody is left standing
+   38.0 o1188: held by ours -> theirs
+   38.0 TOLD The outpost in the pass north of Greenfield has been defended.
+   38.4 mage falls (3 on them) at 1339,-1013, h_quarrel of front:elf_sling
+   38.4 warrior falls (1 on them) at 1360,-1014, a blow of front:spear
+   39.0 TOLD 3 Vhar soldiers are attacking the outpost in the open country southeast of Portal Camp.
+   39.1 o428: theirs -> ours, 2 of ours there
+   39.6 4 set out (push) from the outpost at the crossroads southwest of Longbridge for the outpost in the pass southwest of Longbridge (o136), 173 m
+   41.1 11 set out (back) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o136), 386 m
+   41.1 TOLD 11 Vhar soldiers have left the camp in the pass west of Longbridge to attack the outpost in the pass southwest of Longbridge.
+   41.2 those 4: killed on the road 19 m short of it, on foot
+   42.6 TOLD 6 Vhar soldiers have left the camp in the pass west of Northwood Mill to attack the outpost in the open country northeast of Greenfield.
+   43.7 warrior falls (9 on them) at 1227,-655, a blow of front:spear
+   43.8 ranger falls (6 on them) at 1224,-657, a blow of front:spear
+   43.8 ranger falls (6 on them) at 1220,-654, h_quarrel of front:slinger
+   43.9 mage falls (4 on them) at 1223,-652, h_quarrel of front:slinger
+   44.1 mage falls (0 on them) at 1223,-649, searing of front:singer
+   44.9 those 11: there, 1 at o136, 6.0 of ours, stage 2.0, on foot
+   44.9 TOLD 1 Vhar soldier is attacking the outpost in the pass southwest of Longbridge.
+   45.3 TOLD The outpost in the pass southwest of Longbridge has been defended.
+   45.4 TOLD 3 Vhar soldiers are attacking the outpost in the open country northeast of Greenfield.
+   46.4 TOLD About 13 Vhar soldiers are gathering at the camp at the crossroads south of Longbridge. They will attack the outpost at the crossroads south of Longbridge in about 6 minutes.
+   46.6 TOLD 6 Vhar soldiers have left Northwatch to attack the outpost in the open country northwest of Greenfield.
+   46.9 o1188: theirs -> held by ours
+   47.2 TOLD The outpost in the open country northeast of Greenfield has been defended.
+   47.7 11 set out (retake) from Longbridge for the outpost in the open country south of Longbridge (o1188), 381 m
+   48.0 ranger falls (5 on them) at 1513,-557, a blow of front:spear
+   48.2 TOLD 6 Vhar soldiers have left the camp at the crossroads southeast of Portal Camp to attack the outpost at the crossroads southeast of Portal Camp.
+   48.4 mage falls (4 on them) at 1514,-552, h_quarrel of front:slinger
+   48.5 ranger falls (2 on them) at 1514,-552, h_quarrel of front:slinger
+   48.6 warrior falls (2 on them) at 1511,-552, a blow of front:hound
+   48.6 mage falls (0 on them) at 1514,-554, a blow of front:hound
+   48.9 o1188: held by ours -> theirs
+   48.9 TOLD 10 Vhar soldiers are attacking the outpost in the open country south of Longbridge.
+   48.9 TOLD Nobody stayed to hold it. The Vhar are back at the outpost in the open country south of Longbridge.
+   49.0 4 set out (push) from the outpost at the crossroads southwest of Longbridge for the outpost in the pass southwest of Longbridge (o136), 173 m
+   49.1 TOLD 3 Vhar soldiers are attacking the outpost at the crossroads southeast of Portal Camp.
+   50.4 those 4: killed on the road 17 m short of it, on foot
+   50.4 those 11: came to o1188, no fight, nobody has seen them walk
+   50.5 18 set out (back) from the outpost in the open country south of Longbridge for the outpost at the crossroads south of Longbridge (o21), 160 m
+   50.5 TOLD 18 Vhar soldiers have left the outpost in the open country south of Longbridge to attack the outpost at the crossroads south of Longbridge.
+   51.4 ranger falls (17 on them) at 1400,-493, e_lunge of front:spear
+   51.6 warrior falls (11 on them) at 1417,-495, h_quarrel of front:slinger
+   51.7 mage falls (10 on them) at 1401,-495, a blow of front:spear
+   51.7 ranger falls (9 on them) at 1395,-487, h_quarrel of front:slinger
+   51.8 ranger falls (7 on them) at 1323,-1024, h_quarrel of front:slinger
+   51.8 mage falls (0 on them) at 1399,-484, e_lunge of front:spear
+   51.8 nobody is left standing
+   52.4 TOLD 6 Vhar soldiers are attacking the outpost in the open country northwest of Greenfield.
+   53.3 17 set out (back) from the camp at the crossroads south of Longbridge for the outpost at the crossroads south of Longbridge (o21), 247 m
+   53.3 TOLD 17 Vhar soldiers have left the camp at the crossroads south of Longbridge to attack the outpost at the crossroads south of Longbridge.
+   54.3 those 18: killed on the road 66 m short of it, on foot
+   54.8 warrior falls (17 on them) at 1359,-437, h_quarrel of front:slinger
+   54.9 ranger falls (15 on them) at 1363,-457, a blow of front:spear
+   54.9 mage falls (15 on them) at 1367,-454, h_quarrel of front:slinger
+   55.0 ranger falls (15 on them) at 1374,-470, a blow of front:caller
+   55.0 mage falls (0 on them) at 1371,-463, h_quarrel of front:slinger
+   55.0 nobody is left standing
+   55.2 o1188: theirs -> ours, 4 of ours there
+   55.2 o1188 joined, 24.7 min for it
+   56.0 those 17: there, 14 at o21, 5.0 of ours, stage 2.2, on foot
+   56.0 TOLD 14 Vhar soldiers are attacking the outpost at the crossroads south of Longbridge.
+   56.2 3 set out (push) from the outpost on the road west of Longbridge for the outpost in the pass southwest of Longbridge (o428), 161 m
+   57.1 warrior falls (13 on them) at 1382,-486, a blow of front:dwarf_axe
+   57.2 ranger falls (9 on them) at 1391,-505, a blow of front:imp
+   57.2 mage falls (9 on them) at 1395,-513, h_quarrel of front:slinger
+   57.2 ranger falls (9 on them) at 1393,-502, h_quarrel of front:slinger
+   57.4 those 3: there, 3 at o428, 21.0 of ours, stage 1.6, on foot
+   57.4 TOLD 3 Vhar soldiers are attacking the outpost in the pass southwest of Longbridge.
+   57.4 mage falls (0 on them) at 1394,-502, h_quarrel of front:slinger
+   57.4 nobody is left standing
+   57.9 TOLD 3 Vhar soldiers are attacking the outpost in the open country south of Longbridge.
+   59.5 TOLD The outpost in the open country south of Longbridge has been defended.
+   60.1 our army: 1218 men on 206 posts (101 empty), 1112 waiting, 94 on the road, 7 fallen and not replaced
+   60.7 mage falls (18 on them) at 1614,-564, h_ember of front:singer
+   60.7 ranger falls (17 on them) at 1617,-565, a blow of front:spear
+   60.8 warrior falls (17 on them) at 1618,-565, a blow of front:spear
+   60.8 mage falls (17 on them) at 1614,-566, a blow of front:spear
+   60.8 ranger falls (0 on them) at 1615,-570, a blow of front:spear
+   60.8 nobody is left standing
+   61.5 TOLD The outpost at the crossroads south of Longbridge has been defended.
+   64.4 o741: theirs -> held by ours
+   64.4 TOLD We have taken the outpost on the road south of Longbridge. Hold it until our soldiers arrive.
+   64.4 TOLD Our soldiers are on their way to the outpost on the road south of Longbridge. They need about 4 minutes.
+   64.8 mage falls (19 on them) at 1640,-559, h_quarrel of front:slinger
+   64.9 warrior falls (16 on them) at 1643,-559, a blow of front:spear
+   65.0 ranger falls (16 on them) at 1643,-565, e_lunge of front:spear
+   65.0 ranger falls (15 on them) at 1637,-562, a blow of front:war_bear
+   65.1 mage falls (0 on them) at 1638,-568, h_quarrel of front:slinger
+   65.1 nobody is left standing
+   65.1 2 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   65.1 TOLD 2 Vhar soldiers have left the camp in the pass northwest of Eastbrook to attack the outpost on the road south of Longbridge.
+   65.5 o741: held by ours -> theirs
+   65.5 TOLD 15 Vhar soldiers are attacking the outpost on the road south of Longbridge.
+   65.6 12 set out (back) from the outpost on the road south of Longbridge for the outpost in the open country south of Longbridge (o1188), 108 m
+   66.4 those 12: there, 12 at o1188, 3.0 of ours, stage 1.0, nobody has seen them walk
+   66.4 TOLD 2 Vhar soldiers are attacking the outpost on the hill east of Greenfield.
+   66.4 TOLD 12 Vhar soldiers are attacking the outpost in the open country south of Longbridge.
+   67.6 warrior falls (11 on them) at 1511,-559, h_ember of front:singer
+   67.6 mage falls (7 on them) at 1487,-567, a blow of front:spear
+   67.7 ranger falls (7 on them) at 1491,-569, a blow of front:spear
+   67.8 ranger falls (5 on them) at 1498,-560, a blow of front:caller
+   67.8 those 2: came to o741, no fight, on foot
+   67.9 mage falls (0 on them) at 1491,-557, a blow of front:caller
+   67.9 nobody is left standing
+   69.3 TOLD 5 Vhar soldiers are attacking the outpost at the crossroads northwest of Portal Camp.
+   69.9 TOLD The outpost at the crossroads northwest of Portal Camp has been defended.
+   70.3 8 set out (retake) from the camp at the crossroads south of Longbridge for the outpost at the crossroads south of Longbridge (o21), 247 m
+   70.3 TOLD 8 Vhar soldiers have left the camp at the crossroads south of Longbridge to attack the outpost at the crossroads south of Longbridge.
+   70.4 3 set out (push) from the outpost in the pass west of Longbridge for the outpost in the pass west of Longbridge (o225), 215 m
+   70.8 15 set out (back) from Longbridge for the outpost at the crossroads south of Longbridge (o21), 428 m
+   70.8 TOLD 15 Vhar soldiers have left Longbridge to attack the outpost at the crossroads south of Longbridge.
+   72.0 o741: theirs -> held by ours
+   72.0 those 3: there, 3 at o225, 23.0 of ours, stage 3.0, nobody has seen them walk
+   72.0 TOLD 3 Vhar soldiers are attacking the outpost in the pass west of Longbridge.
+   72.1 those 8: there, 3 at o21, 6.0 of ours, stage 2.3, nobody has seen them walk
+   72.1 TOLD 3 Vhar soldiers are attacking the outpost at the crossroads south of Longbridge.
+   72.7 11 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   72.7 TOLD 11 Vhar soldiers have left the camp in the pass northwest of Eastbrook to attack the outpost on the road south of Longbridge.
+   73.9 those 15: there, 16 at o21, 5.6 of ours, stage 2.3, nobody has seen them walk
+   73.9 TOLD 15 Vhar soldiers are attacking the outpost at the crossroads south of Longbridge.
+   74.6 ranger falls (21 on them) at 1620,-582, a blow of front:spear
+   74.6 mage falls (9 on them) at 1627,-570, a blow of front:spear
+   74.6 ranger falls (8 on them) at 1620,-576, h_quarrel of front:slinger
+   74.7 warrior falls (18 on them) at 1638,-572, a blow of front:spear
+   74.7 mage falls (0 on them) at 1630,-574, e_lunge of front:spear
+   74.7 nobody is left standing
+   75.2 o741: held by ours -> theirs
+   75.4 those 11: killed on the road 2 m short of it, on foot
+   76.0 o732: theirs -> ours, 2 of ours there
+   76.9 mage falls (13 on them) at 1392,-513, a blow of front:spear
+   77.0 ranger falls (8 on them) at 1391,-508, a blow of front:spear
+   77.0 ranger falls (8 on them) at 1391,-508, e_hamstring of front:hound
+   77.1 warrior falls (7 on them) at 1382,-495, a blow of front:caller
+   77.1 TOLD 3 Vhar soldiers are attacking the outpost on the hill south of Longbridge.
+   77.2 13 set out (back) from the outpost on the road south of Longbridge for the outpost in the open country south of Longbridge (o1188), 108 m
+   77.2 TOLD 13 Vhar soldiers have left the outpost on the road south of Longbridge to attack the outpost in the open country south of Longbridge.
+   77.4 mage falls (0 on them) at 1392,-507, a blow of front:caller
+   77.9 o910: theirs -> held by ours
+   77.9 TOLD Our soldiers are on their way to the outpost on the road northwest of Longbridge. They need about 3 minutes.
+   78.0 those 13: there, 13 at o1188, 5.0 of ours, stage 1.3, nobody has seen them walk
+   78.5 o910: held by ours -> theirs
+   79.2 TOLD The outpost on the hill south of Longbridge has been defended.
+   79.6 warrior falls (13 on them) at 1511,-558, h_ember of front:singer
+   79.7 mage falls (9 on them) at 1500,-574, a blow of front:spear
+   79.8 ranger falls (7 on them) at 1501,-569, h_ember of front:singer
+   80.0 mage falls (2 on them) at 1501,-569, searing of front:singer
+   80.0 ranger falls (0 on them) at 1497,-568, h_ember of front:singer
+   80.4 o910: theirs -> held by ours
+   81.1 2 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road northwest of Longbridge (o910), 84 m
+   81.1 TOLD 2 Vhar soldiers have left the camp in the pass west of Longbridge to attack the outpost on the road northwest of Longbridge.
+   81.2 o910: held by ours -> theirs
+   81.8 those 2: came to o910, no fight, nobody has seen them walk
+   83.0 o741: theirs -> held by ours
+   83.0 TOLD Our soldiers are on their way to the outpost on the road south of Longbridge. They need about 2 minutes.
+   83.7 10 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   83.7 TOLD 10 Vhar soldiers have left the camp in the pass northwest of Eastbrook to attack the outpost on the road south of Longbridge.
+   84.5 9 set out (retake) from Longbridge for the outpost in the open country south of Longbridge (o1188), 381 m
+   84.5 TOLD 9 Vhar soldiers have left Longbridge to attack the outpost in the open country south of Longbridge.
+   84.9 o741: held by ours -> ours, 5 of ours there
+   84.9 TOLD Our soldiers have arrived. The outpost on the road south of Longbridge is ours.
+   86.3 warrior falls (5 on them) at 1667,-549, a blow of front:axe
+   86.4 mage falls (3 on them) at 1649,-554, h_ember of front:singer
+   86.4 ranger falls (3 on them) at 1649,-553, a blow of front:caller
+   86.5 TOLD 3 Vhar soldiers are attacking the camp in the pass southeast of Portal Camp.
+   86.5 ranger falls (3 on them) at 1650,-552, h_ember of front:singer
+   86.7 mage falls (0 on them) at 1650,-546, h_quarrel of front:slinger
+   86.7 o741 joined, 31.5 min for it
+   87.2 those 10: killed on the road 20 m short of it, on foot
+   87.3 those 9: there, 3 at o1188, 7.0 of ours, stage 1.7, on foot
+   88.2 TOLD 6 Vhar soldiers have left the camp at the edge of the woods northwest of Northwood Mill to attack the camp in the pass north of Greenfield.
+   89.5 TOLD 6 Vhar soldiers are attacking the outpost at the edge of the woods northwest of Greenfield.
+   90.1 our army: 1339 men on 222 posts (107 empty), 1263 waiting, 143 on the road, 20 fallen and not replaced
+   90.5 TOLD The outpost at the edge of the woods northwest of Greenfield has been defended.
+   91.0 ODD o69: 11 counted, 10 in flesh, seated 10, 13 m off
+   91.5 TOLD 3 Vhar soldiers are attacking the camp in the pass north of Greenfield.
+   91.7 TOLD 3 Vhar soldiers are attacking the outpost on the road south of Longbridge.
+   92.4 TOLD The outpost on the road south of Longbridge has been defended.
+   93.5 mage falls (21 on them) at 1614,-701, e_lunge of front:spear
+   93.5 warrior falls (5 on them) at 1610,-690, e_lunge of front:dwarf_spear
+   93.5 ranger falls (5 on them) at 1606,-706, a blow of front:spear
+   93.6 ranger falls (2 on them) at 1610,-701, a blow of front:spear
+   93.6 mage falls (0 on them) at 1614,-700, a blow of front:axe
+   93.6 nobody is left standing
+   95.8 ranger cannot get on at 1336,-727 towards 1358,-717: put there
+   96.0 9 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   96.0 TOLD 9 Vhar soldiers have left the camp in the pass northwest of Eastbrook to attack the outpost on the road south of Longbridge.
+   98.5 ranger falls (8 on them) at 1652,-529, h_quarrel of front:slinger
+   98.8 ranger falls (3 on them) at 1652,-528, a blow of front:spear
+   99.0 those 9: killed on the road 57 m short of it, on foot
+   99.4 TOLD 6 Vhar soldiers have left the camp in the pass northwest of Northwood Mill to attack the outpost on the hill north of Greenfield.
+   99.8 o255: theirs -> ours, 2 of ours there
+   99.8 TOLD Our soldiers have moved into the outpost in the pass south of Longbridge.
+   100.5 TOLD 3 Vhar soldiers are attacking the outpost on the hill north of Greenfield.
+   100.6 TOLD 3 Vhar soldiers are attacking the outpost in the pass south of Longbridge.
+   101.2 TOLD The outpost on the hill north of Greenfield has been defended.
+   101.5 TOLD The outpost in the pass south of Longbridge has been defended.
+   102.7 TOLD 7 Vhar soldiers have left the camp at the crossroads southeast of Portal Camp to attack the outpost at the crossroads southeast of Portal Camp.
+   103.3 o69: theirs -> held by ours
+   103.3 TOLD We have taken the outpost at the bridge southeast of Longbridge. Hold it until our soldiers arrive.
+   103.3 TOLD Our soldiers are on their way to the outpost at the bridge southeast of Longbridge. They need about a minute.
+   104.0 11 set out (retake) from Longbridge for the outpost at the bridge southeast of Longbridge (o69), 212 m
+   104.0 TOLD 11 Vhar soldiers have left Longbridge to attack the outpost at the bridge southeast of Longbridge.
+   104.2 TOLD About 10 Vhar soldiers are gathering at the camp at the crossroads south of Longbridge. They will attack the outpost in the open country south of Longbridge in about 3 minutes.
+   104.5 o69: held by ours -> ours, 5 of ours there
+   104.5 TOLD Our soldiers have arrived. The outpost at the bridge southeast of Longbridge is ours.
+   105.3 ranger falls (10 on them) at 1609,-715, a blow of front:spear
+   105.3 4 set out (push) from the outpost in the pass southeast of Longbridge for the outpost on the road south of Longbridge (o741), 177 m
+   105.6 warrior falls (3 on them) at 1609,-710, h_ember of front:singer
+   105.6 mage falls (3 on them) at 1612,-709, h_quarrel of front:slinger
+   105.7 ranger falls (1 on them) at 1611,-707, h_ember of front:singer
+   105.8 12 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   105.8 those 11: killed on the road 51 m short of it, on foot
+   105.8 TOLD 12 Vhar soldiers have left the camp in the pass northwest of Eastbrook to attack the outpost on the road south of Longbridge.
+   105.9 ranger falls (0 on them) at 1328,-990, a blow of front:spear
+   105.9 mage falls (0 on them) at 1612,-707, searing of front:singer
+   105.9 nobody is left standing
+   106.0 o69 joined, 19.3 min for it
+   106.6 those 4: there, 3 at o741, 5.0 of ours, stage 1.9, nobody has seen them walk
+   108.0 TOLD 9 Vhar soldiers have left the camp at the crossroads south of Northwood Mill to attack the outpost on the hill east of Greenfield.
+   108.3 10 set out (back) from the camp at the crossroads south of Longbridge for the outpost in the open country south of Longbridge (o1188), 400 m
+   108.6 those 12: there, 4 at o741, 4.4 of ours, stage 1.9, nobody has seen them walk
+   108.6 TOLD 2 Vhar soldiers are attacking the outpost on the road south of Longbridge.
+   110.3 o1115: theirs -> held by ours
+   110.3 TOLD We have taken the outpost in the open country southeast of Longbridge. Hold it until our soldiers arrive.
+   110.3 TOLD Our soldiers are on their way to the outpost in the open country southeast of Longbridge. They need about 3 minutes.
+   110.5 TOLD 7 Vhar soldiers are attacking the outpost in the open country northwest of Greenfield.
+   111.1 12 set out (retake) from Longbridge for the outpost in the open country southeast of Longbridge (o1115), 275 m
+   111.1 TOLD 12 Vhar soldiers have left Longbridge to attack the outpost in the open country southeast of Longbridge.
+   111.3 those 10: there, 10 at o1188, 3.0 of ours, stage 1.8, nobody has seen them walk
+   113.1 TOLD 7 Vhar soldiers have left the camp at the crossroads southeast of Portal Camp to attack the outpost in the pass south of Portal Camp.
+   113.2 ranger falls (5 on them) at 1738,-732, a blow of front:caller
+   113.3 mage falls (3 on them) at 1746,-740, h_quarrel of front:slinger
+   113.4 ranger falls (2 on them) at 1742,-746, h_quarrel of front:slinger
+   113.5 warrior falls (1 on them) at 1725,-742, h_quarrel of front:slinger
+   113.5 those 12: killed on the road 41 m short of it, on foot
+   113.8 o1115: held by ours -> ours, 5 of ours there
+   113.8 o1115 joined, 7.8 min for it
+   114.4 ranger falls (6 on them) at 1349,-1015, a blow of front:hound
+   114.4 warrior falls (6 on them) at 1366,-1019, a blow of front:hound
+   114.5 TOLD 3 Vhar soldiers are attacking the outpost in the pass south of Portal Camp.
+   114.6 ranger falls (6 on them) at 1355,-1015, a blow of front:hound
+   114.6 mage falls (1 on them) at 1350,-1009, a blow of front:spear
+   114.8 mage falls (0 on them) at 1862,-851, a blow of front:wild_low_wolf
+   114.9 TOLD The outpost in the pass south of Portal Camp has been defended.
+   116.1 TOLD 10 Vhar soldiers have left the camp at the edge of the woods northwest of Northwood Mill to attack the outpost at the edge of the woods north of Greenfield.
+   116.6 18 set out (back) from the camp in the pass northwest of Eastbrook for the outpost in the pass south of Longbridge (o255), 292 m
+   116.6 TOLD 18 Vhar soldiers have left the camp in the pass northwest of Eastbrook to attack the outpost in the pass south of Longbridge.
+   118.5 o461: theirs -> held by ours
+   118.5 TOLD We have taken the outpost on the hill east of Longbridge. Hold it until our soldiers arrive.
+   118.5 TOLD Our soldiers are on their way to the outpost on the hill east of Longbridge. They need about 3 minutes.
+   118.7 those 18: there, 18 at o255, 26.0 of ours, stage 1.8, nobody has seen them walk
+   118.7 TOLD 18 Vhar soldiers are attacking the outpost in the pass south of Longbridge.
+   119.2 12 set out (retake) from the camp at the bridge east of Longbridge for the outpost on the hill east of Longbridge (o461), 422 m
+   119.2 TOLD 12 Vhar soldiers have left the camp at the bridge east of Longbridge to attack the outpost on the hill east of Longbridge.
+   119.4 TOLD 3 Vhar soldiers are attacking the outpost at the edge of the woods north of Greenfield.
+   119.5 4 set out (push) from the outpost in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o428), 100 m
+   119.9 TOLD The outpost at the edge of the woods north of Greenfield has been defended.
+   120.1 our army: 1518 men on 237 posts (118 empty), 1459 waiting, 97 on the road, 25 fallen and not replaced
+   120.3 those 4: there, 3 at o428, 23.0 of ours, stage 3.0, nobody has seen them walk
+   121.7 TOLD About 18 Vhar soldiers are gathering at the camp in the pass west of Longbridge. They will attack the outpost at the bridge southeast of Longbridge in about 3 minutes.
+   121.9 o461: held by ours -> ours, 5 of ours there
+   121.9 TOLD Our soldiers have arrived. The outpost on the hill east of Longbridge is ours.
+   122.2 TOLD 3 Vhar soldiers are attacking the outpost at the crossroads east of Greenfield.
+   122.2 ranger falls (9 on them) at 1822,-880, a blow of front:axe
+   122.3 warrior falls (9 on them) at 1823,-883, a blow of front:caller
+   122.3 ranger falls (8 on them) at 1829,-876, h_quarrel of front:slinger
+   122.4 mage falls (7 on them) at 1811,-889, a blow of front:caller
+   122.5 mage falls (0 on them) at 1822,-873, a blow of front:breaker
+   122.5 nobody is left standing
+   122.5 o461 joined, 8.7 min for it
+   122.9 those 12: there, 5 at o461, 5.0 of ours, stage 1.0, on foot
+   122.9 TOLD 5 Vhar soldiers are attacking the outpost on the hill east of Longbridge.
+   123.4 TOLD 10 Vhar soldiers have left the camp at the crossroads southeast of Portal Camp to attack the outpost in the open country southeast of Portal Camp.
+   124.8 o662: theirs -> held by ours
+   124.8 TOLD We have taken the outpost on the road northeast of Longbridge. Hold it until our soldiers arrive.
+   124.8 TOLD Our soldiers are on their way to the outpost on the road northeast of Longbridge. They need about 5 minutes.
+   125.6 3 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the road northeast of Longbridge (o662), 313 m
+   125.6 TOLD 3 Vhar soldiers have left the camp on the road southwest of Riverwatch to attack the outpost on the road northeast of Longbridge.
+   125.8 TOLD 10 Vhar soldiers have left the camp in the pass northwest of Northwood Mill to attack the outpost on the ridge north of Greenfield.
+   126.0 mage falls (18 on them) at 1660,-1045, h_ember of front:singer
+   126.1 warrior falls (17 on them) at 1667,-1042, h_ember of front:singer
+   126.1 ranger falls (17 on them) at 1661,-1037, a blow of front:spear
+   126.1 20 set out (back) from the camp in the pass west of Longbridge for the outpost at the bridge southeast of Longbridge (o69), 566 m
+   126.1 ranger falls (17 on them) at 1661,-1046, a blow of front:spear
+   126.1 mage falls (0 on them) at 1664,-1050, a blow of front:spear
+   126.1 nobody is left standing
+   126.5 o662: held by ours -> theirs
+   126.5 TOLD 17 Vhar soldiers are attacking the outpost on the road northeast of Longbridge.
+   127.9 those 3: killed on the road 0 m short of it, on foot
+   127.9 TOLD 3 Vhar soldiers are attacking the outpost on the ridge north of Greenfield.
+   128.0 ranger falls (8 on them) at 1509,-1123, a blow of front:axe
+   128.1 mage falls (6 on them) at 1495,-1131, a blow of front:axe
+   128.2 ranger falls (4 on them) at 1509,-1119, a blow of front:axe
+   128.3 warrior falls (4 on them) at 1507,-1135, a blow of front:axe
+   128.4 mage falls (0 on them) at 1506,-1138, a blow of front:spear
+   129.1 TOLD 5 Vhar soldiers are attacking the outpost in the pass northwest of Greenfield.
+   129.1 4 set out (push) from the outpost in the pass southeast of Longbridge for the outpost on the road south of Longbridge (o741), 177 m
+   129.8 TOLD The outpost on the ridge north of Greenfield has been defended.
+   130.2 those 20: there, 20 at o69, 13.0 of ours, stage 1.6, on foot
+   130.2 TOLD 20 Vhar soldiers are attacking the outpost at the bridge southeast of Longbridge.
+   130.2 ODD o662: 20 counted, 10 in flesh, seated 10, 18 m off
+   130.4 those 4: there, 3 at o741, 11.0 of ours, stage 1.9, nobody has seen them walk
+   130.5 warrior falls (3 on them) at 1641,-1063, h_ember of front:singer
+   130.5 TOLD The outpost on the hill east of Longbridge has been defended.
+   130.9 TOLD The outpost in the pass northwest of Greenfield has been defended.
+   131.9 warrior falls (0 on them) at 1443,-1133, a blow of front:wild_switch_adder
+   132.3 ranger falls (22 on them) at 1639,-1066, a blow of front:spear
+   132.5 ranger falls (21 on them) at 1640,-1066, h_ember of front:singer
+   132.5 mage falls (15 on them) at 1639,-1069, h_ember of front:singer
+   132.6 mage falls (1 on them) at 1641,-1070, a blow of front:war_bear
+   132.9 TOLD 12 Vhar soldiers have left the camp at the crossroads south of Longbridge to attack the outpost on the hill southwest of Longbridge.
+   134.3 11 set out (back) from the camp at the bridge east of Longbridge for the outpost in the open country southeast of Longbridge (o1115), 444 m
+   134.3 TOLD 11 Vhar soldiers have left the camp at the bridge east of Longbridge to attack the outpost in the open country southeast of Longbridge.
+   135.2 warrior falls (16 on them) at 1659,-1049, a blow of front:spear
+   135.3 TOLD 10 Vhar soldiers have left the camp in the pass northwest of Northwood Mill to attack the outpost on the hill north of Greenfield.
+   135.3 mage falls (14 on them) at 1643,-1056, h_quarrel of front:slinger
+   135.3 ranger falls (14 on them) at 1650,-1053, h_ember of front:singer
+   135.4 mage falls (14 on them) at 1654,-1041, a blow of front:hound
+   135.4 ranger falls (0 on them) at 1651,-1054, searing of front:singer
+   135.4 nobody is left standing
+   135.6 4 set out (push) from the outpost at the crossroads southwest of Longbridge for the outpost in the pass southwest of Longbridge (o136), 173 m
+   136.8 those 4: there, 3 at o136, 40.0 of ours, stage 3.0, nobody has seen them walk
+   137.4 o662: theirs -> held by ours
+   137.5 those 11: there, 11 at o1115, 5.0 of ours, stage 1.8, nobody has seen them walk
+   137.5 TOLD 11 Vhar soldiers are attacking the outpost in the open country southeast of Longbridge.
+   138.1 mage falls (17 on them) at 1657,-1044, a blow of front:dwarf_axe
+   138.1 warrior falls (15 on them) at 1662,-1042, h_ember of front:singer
+   138.1 mage falls (15 on them) at 1659,-1037, a blow of front:hound
+   138.3 ranger falls (14 on them) at 1658,-1043, a blow of front:axe
+   138.3 ranger falls (0 on them) at 1658,-1036, h_ember of front:singer
+   138.3 nobody is left standing
+   138.7 o662: held by ours -> theirs
+   138.7 TOLD 14 Vhar soldiers are attacking the outpost on the road northeast of Longbridge.
+   138.7 TOLD Nobody stayed to hold it. The Vhar are back at the outpost on the road northeast of Longbridge.
+   138.7 11 set out (back) from the outpost on the road northeast of Longbridge for the outpost on the hill east of Longbridge (o461), 232 m
+   138.7 TOLD About 16 Vhar soldiers are gathering at the camp on the road southwest of Riverwatch. They will attack the outpost on the hill east of Longbridge in about 4 minutes.
+   139.5 TOLD 6 Vhar soldiers have left Northwatch to attack the outpost in the pass northwest of Greenfield.
+   140.3 TOLD 10 Vhar soldiers have left the camp at the crossroads south of Northwood Mill to attack the outpost on the hill east of Greenfield.
+   140.4 those 11: there, 11 at o461, 5.0 of ours, stage 2.2, nobody has seen them walk
+   141.1 o1115: ours -> held by theirs
+   141.1 TOLD The Vhar have stormed the outpost in the open country southeast of Longbridge. Drive them out before more of them arrive.
+   141.2 warrior falls (17 on them) at 1652,-1059, e_lunge of front:spear
+   141.2 mage falls (17 on them) at 1653,-1061, h_ember of front:pyre
+   141.3 ranger falls (15 on them) at 1655,-1062, a blow of front:breaker
+   141.4 ranger falls (14 on them) at 1651,-1065, a blow of front:axe
+   141.4 mage falls (0 on them) at 1657,-1060, h_ember of front:pyre
+   141.4 nobody is left standing
+   141.7 warrior falls (12 on them) at 1339,-1016, a blow of front:spear
+   141.7 mage falls (9 on them) at 1355,-1016, a blow of front:hound
+   141.7 ranger falls (0 on them) at 1336,-1019, a blow of front:hound
+   141.7 nobody is left standing
+   141.8 4 set out (push) from the outpost in the pass southeast of Longbridge for the outpost in the pass south of Longbridge (o255), 94 m
+   141.9 ranger falls (8 on them) at 1335,-1019, a blow of front:spear
+   142.2 ranger falls (4 on them) at 1331,-1021, a blow of front:spear
+   142.5 those 4: there, 3 at o255, 27.0 of ours, stage 2.8, nobody has seen them walk
+   142.7 1 of ours are cut off; o1115 would join them again
+   144.3 o1115: held by theirs -> theirs
+   144.5 15 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost in the pass south of Longbridge (o255), 287 m
+   144.5 TOLD 15 Vhar soldiers have left the camp in the pass northwest of Eastbrook to attack the outpost in the pass south of Longbridge.
+   146.6 those 15: there, 3 at o255, 26.0 of ours, stage 2.8, nobody has seen them walk
+   147.2 8 set out (back) from the outpost in the open country southeast of Longbridge for the outpost on the hill east of Longbridge (o461), 155 m
+   147.2 TOLD 8 Vhar soldiers have left the outpost in the open country southeast of Longbridge to attack the outpost on the hill east of Longbridge.
+   147.3 ODD o1115: 3 counted, 4 in flesh, seated 3, 3 m off
+   147.3 ranger falls (11 on them) at 1767,-757, h_ember of front:pyre
+   147.4 ranger falls (10 on them) at 1766,-750, h_quarrel of front:slinger
+   147.5 warrior falls (8 on them) at 1763,-751, a blow of front:spear
+   147.5 mage falls (7 on them) at 1766,-751, searing of front:singer
+   147.5 12 set out (back) from the camp on the road southwest of Riverwatch for the outpost on the hill east of Longbridge (o461), 356 m
+   147.5 TOLD 12 Vhar soldiers have left the camp on the road southwest of Riverwatch to attack the outpost on the hill east of Longbridge.
+   147.6 mage falls (0 on them) at 1766,-753, a blow of front:axe
+   147.6 nobody is left standing
+   147.6 TOLD 6 Vhar soldiers are attacking the outpost in the pass northwest of Greenfield.
+   148.7 those 8: there, 7 at o461, 4.0 of ours, stage 2.1, on foot
+   148.7 TOLD 7 Vhar soldiers are attacking the outpost on the hill east of Longbridge.
+   149.5 o993: theirs -> held by ours
+   149.5 TOLD We have taken the outpost in the open country north of Longbridge. Our soldiers can't reach it: the Vhar still hold the posts in between.
+   149.5 TOLD Our soldiers are on their way to the outpost in the open country north of Longbridge. They need about 4 minutes.
+   150.1 our army: 1523 men on 254 posts (137 empty), 1566 waiting, 153 on the road, 48 fallen and not replaced
+   150.1 those 12: there, 19 at o461, 2.7 of ours, stage 2.1, nobody has seen them walk
+   150.1 TOLD 12 Vhar soldiers are attacking the outpost on the hill east of Longbridge.
+   150.2 3 set out (retake) from the camp in the pass west of Longbridge for the outpost in the open country north of Longbridge (o993), 414 m
+   150.2 TOLD 3 Vhar soldiers have left the camp in the pass west of Longbridge to attack the outpost in the open country north of Longbridge.
+   150.3 o993: held by ours -> theirs
+   150.3 TOLD Nobody stayed to hold it. The Vhar are back at the outpost in the open country north of Longbridge.
+   150.4 4 set out (push) from the outpost at the bend of the road south of Longbridge for the outpost in the open country south of Longbridge (o1188), 132 m
+   151.2 TOLD 10 Vhar soldiers have left the camp in the pass west of Northwood Mill to attack the outpost on the hill northeast of Greenfield.
+   151.3 those 4: there, 3 at o1188, 36.0 of ours, stage 2.9, nobody has seen them walk
+   151.4 warrior falls (11 on them) at 1798,-906, e_hamstring of front:hound
+   151.5 mage falls (15 on them) at 1795,-913, h_quarrel of front:slinger
+   151.7 ranger falls (11 on them) at 1795,-915, a blow of front:caller
+   151.8 ranger falls (13 on them) at 1798,-913, h_ember of front:singer
+   151.9 mage falls (0 on them) at 1799,-907, h_ember of front:singer
+   152.3 o461: ours -> held by theirs
+   152.3 TOLD The Vhar have stormed the outpost on the hill east of Longbridge. Drive them out before more of them arrive.
+   152.4 those 3: killed on the road 165 m short of it, on foot
+   153.1 o993: theirs -> ours, 5 of ours there
+   153.1 TOLD Our soldiers have moved into the outpost in the open country north of Longbridge.
+   153.1 1 of ours are cut off; o189 would join them again
+   153.5 TOLD 3 Vhar soldiers are attacking the outpost on the hill northeast of Greenfield.
+   153.9 TOLD The outpost on the hill northeast of Greenfield has been defended.
+   154.8 o461: held by theirs -> theirs
+   154.8 TOLD The Vhar hold the outpost on the hill east of Longbridge again.
+   155.8 1 of ours are cut off; o165 would join them again
+   155.8 o189: theirs -> held by ours
+   155.8 TOLD We have taken the outpost in the pass west of Longbridge. Hold it until our soldiers arrive.
+   155.8 TOLD Our soldiers are on their way to the outpost in the pass west of Longbridge. They need about 2 minutes.
+   156.5 2 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass west of Longbridge (o189), 224 m
+   156.5 4 set out (push) from the outpost in the pass west of Longbridge for the outpost on the road west of Longbridge (o710), 152 m
+   156.5 TOLD 2 Vhar soldiers have left the camp in the pass west of Longbridge to attack the outpost in the pass west of Longbridge.
+   157.3 o189: held by ours -> ours, 3 of ours there
+   157.3 TOLD Our soldiers have arrived. The outpost in the pass west of Longbridge is ours.
+   157.7 those 4: there, 3 at o710, 20.0 of ours, stage 3.0, nobody has seen them walk
+   157.7 TOLD 3 Vhar soldiers are attacking the outpost on the road west of Longbridge.
+   158.1 TOLD The outpost on the road west of Longbridge has been defended.
+   158.2 those 2: there, 2 at o189, 3.0 of ours, stage 1.0, on foot
+   158.6 TOLD The camp in the pass southeast of Portal Camp has been defended.
+   159.4 TOLD The outpost in the pass west of Longbridge has been defended.
+   159.9 1 of ours are cut off; o830 would join them again
+   159.9 o165: theirs -> held by ours
+   159.9 TOLD We have taken the outpost in the pass northwest of Longbridge. Hold it until our soldiers arrive.
+   159.9 TOLD Our soldiers are on their way to the outpost in the pass northwest of Longbridge. They need about 2 minutes.
+   160.7 2 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass northwest of Longbridge (o165), 130 m
+   160.7 TOLD 2 Vhar soldiers have left the camp in the pass west of Longbridge to attack the outpost in the pass northwest of Longbridge.
+   161.6 those 2: there, 2 at o165, on foot
+   161.6 TOLD 2 Vhar soldiers are attacking the outpost in the pass northwest of Longbridge.
+   162.9 TOLD The outpost in the pass northwest of Longbridge has been defended.
+   162.9 o165: held by ours -> ours, 5 of ours there
+   162.9 TOLD Our soldiers have arrived. The outpost in the pass northwest of Longbridge is ours.
+   163.4 TOLD 6 Vhar soldiers are attacking the outpost at the bend of the road west of Greenfield.
+   163.5 13 set out (retake) from the camp at the crossroads south of Longbridge for the outpost at the crossroads south of Longbridge (o21), 247 m
+   163.7 1 of ours are cut off; o418 would join them again
+   163.8 o830: theirs -> held by ours
+   163.8 TOLD We have taken the outpost on the ridge northwest of Longbridge. Hold it until our soldiers arrive.
+   163.8 TOLD Our soldiers are on their way to the outpost on the ridge northwest of Longbridge. They need about 3 minutes.
+   164.5 2 set out (retake) from the camp in the pass west of Longbridge for the outpost on the ridge northwest of Longbridge (o830), 108 m
+   164.5 TOLD 2 Vhar soldiers have left the camp in the pass west of Longbridge to attack the outpost on the ridge northwest of Longbridge.
+   164.5 o830: held by ours -> theirs
+   164.5 TOLD The outpost at the bend of the road west of Greenfield has been defended.
+   164.5 TOLD Nobody stayed to hold it. The Vhar are back at the outpost on the ridge northwest of Longbridge.
+   165.3 those 13: there, 3 at o21, 29.0 of ours, stage 3.0, nobody has seen them walk
+   165.3 those 2: killed on the road 18 m short of it, on foot
+   165.6 1 of ours are cut off; o830 would join them again
+   165.9 1 of ours are cut off; o418 would join them again
+   165.9 o830: theirs -> held by ours
+   166.7 2 set out (retake) from the camp in the pass west of Longbridge for the outpost on the ridge northwest of Longbridge (o830), 108 m
+   166.7 o830: held by ours -> theirs
+   166.7 TOLD 2 Vhar soldiers are attacking the outpost on the ridge north of Greenfield.
+   166.7 1 of ours are cut off; o830 would join them again
+   166.8 o830: theirs -> ours, 5 of ours there
+   167.4 those 2: there, 2 at o830, 5.0 of ours, stage 0.8, on foot
+   167.4 TOLD 2 Vhar soldiers are attacking the outpost on the ridge northwest of Longbridge.
+   168.7 TOLD The outpost on the ridge northwest of Longbridge has been defended.
+   168.7 o830 joined, 2.0 min for it
+   168.7 1 of ours are cut off; o418 would join them again
+   169.7 o418: theirs -> held by ours
+   169.7 o1184: theirs -> nobody
+   169.7 TOLD Our soldiers are on their way to the outpost in the pass northwest of Longbridge. They need about 4 minutes.
+   169.8 o1184: nobody -> theirs
+   170.4 TOLD The outpost in the open country north of Longbridge has been defended.
+   170.4 10 set out (retake) from Longbridge for the outpost in the pass northwest of Longbridge (o418), 286 m
+   170.4 TOLD 10 Vhar soldiers have left Longbridge to attack the outpost in the pass northwest of Longbridge.
+   171.6 o993: ours -> nobody
+   171.6 TOLD The outpost in the open country north of Longbridge was cut off. Our soldiers have given it up.
+   172.4 ranger falls (9 on them) at 1380,-1092, a blow of front:imp
+   172.4 13 set out (retake) from Longbridge for the outpost at the bridge southeast of Longbridge (o69), 212 m
+   172.4 TOLD 13 Vhar soldiers have left Longbridge to attack the outpost at the bridge southeast of Longbridge.
+   172.5 warrior falls (8 on them) at 1389,-1095, h_ember of front:pyre
+   172.5 mage falls (8 on them) at 1382,-1100, h_ember of front:pyre
+   172.6 ranger falls (7 on them) at 1377,-1093, a blow of front:war_bear
+   172.6 mage falls (0 on them) at 1377,-1093, a blow of front:caller
+   172.6 nobody is left standing
+   172.7 2 set out (retake) from the outpost in the pass northwest of Longbridge for the outpost on the ridge northwest of Longbridge (o830), 300 m
+   172.7 2 set out (retake) from the outpost in the pass north of Longbridge for the outpost in the open country north of Longbridge (o993), 181 m
+   172.7 2 set out (retake) from the outpost on the road northwest of Longbridge for the outpost on the ridge northwest of Longbridge (o830), 135 m
+   172.7 TOLD 2 Vhar soldiers have left the outpost in the pass northwest of Longbridge to attack the outpost on the ridge northwest of Longbridge.
+   172.7 TOLD 2 Vhar soldiers have left the outpost in the pass north of Longbridge to attack the outpost in the open country north of Longbridge.
+   172.7 TOLD 2 Vhar soldiers have left the outpost on the road northwest of Longbridge to attack the outpost on the ridge northwest of Longbridge.
+   172.8 ranger falls (4 on them) at 1367,-1060, h_quarrel of front:slinger
+   173.5 those 10: killed on the road 0 m short of it, on foot
+   173.8 o253: theirs -> ours, 2 of ours there
+   173.8 o418: held by ours -> ours, 5 of ours there
+   173.8 o418 joined, 5.1 min for it
+   174.0 those 13: there, 3 at o69, 28.0 of ours, stage 3.0, nobody has seen them walk
+   174.0 TOLD 3 Vhar soldiers are attacking the outpost at the bridge southeast of Longbridge.
+   174.0 those 2: came to o993, no fight, on foot
+   174.0 o993: nobody -> theirs
+   174.2 those 2: killed on the road 6 m short of it, on foot
+   174.9 those 2: there, 2 at o830, 5.0 of ours, stage 1.0, nobody has seen them walk
+   175.2 o993: theirs -> held by ours
+   175.2 TOLD We have taken the outpost in the open country north of Longbridge. Hold it until our soldiers arrive.
+   175.2 TOLD Our soldiers are on their way to the outpost in the open country north of Longbridge. They need about 5 minutes.
+   175.8 ranger falls (10 on them) at 1535,-1089, a blow of front:spear
+   175.8 ranger falls (10 on them) at 1533,-1094, e_lunge of front:spear
+   175.9 warrior falls (9 on them) at 1536,-1078, a blow of front:spear
+   175.9 mage falls (9 on them) at 1531,-1098, e_lunge of front:spear
+   175.9 3 set out (retake) from Longbridge for the outpost in the open country north of Longbridge (o993), 253 m
+   175.9 TOLD 3 Vhar soldiers have left Longbridge to attack the outpost in the open country north of Longbridge.
+   175.9 mage falls (0 on them) at 1533,-1091, a blow of front:spear
+   175.9 nobody is left standing
+   176.2 o993: held by ours -> theirs
+   176.2 TOLD 3 Vhar soldiers are attacking the outpost in the open country north of Longbridge.
+   177.8 those 3: came to o993, no fight, on foot
+   179.1 o993: theirs -> held by ours
+   179.8 12 set out (retake) from the camp on the road southwest of Riverwatch for the outpost in the open country north of Longbridge (o993), 440 m
+   179.8 TOLD 12 Vhar soldiers have left the camp on the road southwest of Riverwatch to attack the outpost in the open country north of Longbridge.
+   180.1 our army: 1501 men on 269 posts (151 empty), 1461 waiting, 124 on the road, 51 fallen and not replaced
+   180.5 o993: held by ours -> ours, 5 of ours there
+   180.5 TOLD Our soldiers have arrived. The outpost in the open country north of Longbridge is ours.
+   180.9 o203: theirs -> nobody
+   182.1 2 set out (retake) from the outpost in the pass northwest of Longbridge for the outpost on the ridge northwest of Longbridge (o830), 300 m
+   182.1 2 set out (retake) from the outpost on the road northwest of Longbridge for the outpost on the ridge northwest of Longbridge (o830), 135 m
+   182.5 14 set out (retake) from the camp at the crossroads south of Longbridge for the outpost in the open country south of Longbridge (o1188), 400 m
+   182.8 ranger falls (10 on them) at 1567,-1118, a blow of front:imp
+   182.9 ranger falls (10 on them) at 1564,-1126, a blow of front:spear
+   183.0 warrior falls (8 on them) at 1565,-1122, a blow of front:breaker
+   183.0 mage falls (7 on them) at 1561,-1124, a blow of front:spear
+   183.0 mage falls (0 on them) at 1564,-1119, h_quarrel of front:slinger
+   183.0 nobody is left standing
+   183.4 those 12: there, 7 at o993, 5.0 of ours, stage 1.2, on foot
+   183.4 TOLD 7 Vhar soldiers are attacking the outpost in the open country north of Longbridge.
+   183.4 those 2: there, 1 at o830, 5.0 of ours, stage 1.0, on foot
+   183.4 TOLD 1 Vhar soldier is attacking the outpost on the ridge northwest of Longbridge.
+   184.0 those 2: killed on the road 50 m short of it, on foot
+   184.1 o993 joined, 10.3 min for it
+   184.8 4 set out (push) from the outpost in the open country southeast of Longbridge for the outpost at the bridge southeast of Longbridge (o69), 126 m
+   185.4 those 14: there, 3 at o1188, 28.0 of ours, stage 3.0, nobody has seen them walk
+   185.7 those 4: there, 3 at o69, 27.0 of ours, stage 3.0, nobody has seen them walk
+   186.1 TOLD The outpost at the bridge southeast of Longbridge has been defended.
+   187.7 o662: theirs -> held by ours
+   187.7 TOLD Our soldiers are on their way to the outpost on the road northeast of Longbridge. They need about 3 minutes.
+   188.4 10 set out (retake) from Longbridge for the outpost on the road northeast of Longbridge (o662), 216 m
+   188.4 TOLD 10 Vhar soldiers have left Longbridge to attack the outpost on the road northeast of Longbridge.
+   188.4 warrior falls (18 on them) at 1661,-1046, a blow of front:dwarf_spear
+   188.5 mage falls (17 on them) at 1645,-1028, a blow of front:axe
+   188.6 TOLD About 13 Vhar soldiers are gathering at Longbridge. They will attack the outpost in the pass northwest of Longbridge in about 3 minutes.
+   188.7 ranger falls (14 on them) at 1645,-1025, h_ember of front:singer
+   188.8 mage falls (14 on them) at 1646,-1025, a blow of front:hound
+   188.8 ranger falls (0 on them) at 1644,-1025, h_ember of front:pyre
+   189.0 o662: held by ours -> theirs
+   189.2 2 set out (last) from the outpost in the open country northwest of Longbridge for the outpost in the pass northwest of Longbridge (o418), 180 m
+   189.2 TOLD The last Vhar at the outpost in the open country northwest of Longbridge are attacking the outpost in the pass northwest of Longbridge.
+   189.2 o1184: theirs -> nobody
+   189.2 TOLD The Vhar at the outpost in the open country northwest of Longbridge were cut off. None of them are left.
+   189.8 2 set out (last) from the outpost on the road northwest of Longbridge for the outpost on the ridge northwest of Longbridge (o830), 135 m
+   189.8 TOLD The last Vhar at the outpost on the road northwest of Longbridge are attacking the outpost on the ridge northwest of Longbridge.
+   189.9 o881: theirs -> nobody
+   189.9 TOLD The Vhar at the outpost on the road northwest of Longbridge were cut off. None of them are left.
+   189.9 TOLD The last Vhar at the outpost in the pass northwest of Longbridge are attacking the outpost at the crossroads east of Greenfield.
+   190.0 2 set out (last) from the outpost in the pass north of Longbridge for the outpost in the pass northwest of Longbridge (o418), 115 m
+   190.0 TOLD The last Vhar at the outpost in the pass north of Longbridge are attacking the outpost in the pass northwest of Longbridge.
+   190.0 those 10: killed on the road 2 m short of it, on foot
+   190.0 o294: theirs -> nobody
+   190.0 TOLD The Vhar at the outpost in the pass north of Longbridge were cut off. None of them are left.
+   190.5 those 2: killed on the road 62 m short of it, on foot
+   190.6 23 set out (back) from the outpost on the road northeast of Longbridge for the outpost in the open country north of Longbridge (o993), 132 m
+   190.6 those 2: there, 1 at o418, 6.0 of ours, stage 2.4, on foot
+   190.6 TOLD 1 Vhar soldier is attacking the outpost in the pass northwest of Longbridge.
+   190.6 TOLD 23 Vhar soldiers have left the outpost on the road northeast of Longbridge to attack the outpost in the open country north of Longbridge.
+   191.2 those 2: killed on the road 6 m short of it, on foot
+   191.7 TOLD 2 Vhar soldiers are attacking the outpost at the crossroads east of Greenfield.
+   191.9 those 23: there, 23 at o993, 4.0 of ours, stage 1.2, on foot
+   191.9 TOLD 23 Vhar soldiers are attacking the outpost in the open country north of Longbridge.
+   192.4 mage falls (22 on them) at 1504,-1125, a blow of front:hound
+   192.5 ranger falls (22 on them) at 1508,-1115, a blow of front:spear
+   192.5 warrior falls (21 on them) at 1511,-1115, h_quarrel of front:elf_sling
+   192.5 mage falls (0 on them) at 1509,-1114, a blow of front:spear
+   192.5 nobody is left standing
+   192.5 ranger falls (0 on them) at 1506,-1128, a blow of front:caller
+   192.5 nobody is left standing
+   192.6 15 set out (retake) from Longbridge for the outpost at the bridge southeast of Longbridge (o69), 212 m
+   192.6 TOLD 15 Vhar soldiers have left Longbridge to attack the outpost at the bridge southeast of Longbridge.
+   192.9 11 set out (back) from Longbridge for the outpost on the ridge northwest of Longbridge (o830), 394 m
+   192.9 TOLD 11 Vhar soldiers have left Longbridge to attack the outpost on the ridge northwest of Longbridge.
+   193.2 o1184: nobody -> ours, 0 of ours there
+   193.9 o881: nobody -> ours, 0 of ours there
+   194.0 o294: nobody -> ours, 0 of ours there
+   194.2 those 15: there, 3 at o69, 22.0 of ours, stage 3.0, nobody has seen them walk
+   194.4 o993: ours -> held by theirs
+   194.4 18 set out (back) from the outpost in the open country north of Longbridge for the outpost in the pass northwest of Longbridge (o418), 164 m
+   194.4 TOLD 18 Vhar soldiers have left the outpost in the open country north of Longbridge to attack the outpost in the pass northwest of Longbridge.
+   195.9 mage falls (4 on them) at 1245,-1082, a blow of front:caller
+   195.9 warrior falls (3 on them) at 1251,-1080, h_ember of front:pyre
+   196.0 those 18: there, 17 at o418, 5.0 of ours, stage 2.5, on foot
+   196.0 TOLD 17 Vhar soldiers are attacking the outpost in the pass northwest of Longbridge.
+   196.1 those 11: killed on the road 44 m short of it, on foot
+   196.8 TOLD 10 Vhar soldiers have left the camp at the edge of the woods northwest of Northwood Mill to attack the camp in the pass north of Greenfield.
+   196.9 o993: held by theirs -> theirs
+   196.9 TOLD The Vhar hold the outpost in the open country north of Longbridge again.
+   196.9 mage falls (13 on them) at 1351,-1089, h_quarrel of front:slinger
+   197.0 ranger falls (13 on them) at 1348,-1085, a blow of front:breaker
+   197.0 warrior falls (13 on them) at 1363,-1097, h_quarrel of front:slinger
+   197.0 ranger falls (12 on them) at 1349,-1084, a blow of front:axe
+   197.0 mage falls (0 on them) at 1348,-1086, e_lunge of front:spear
+   197.0 nobody is left standing
+   197.9 ranger falls (5 on them) at 1366,-1092, a blow of front:hound
+   199.7 TOLD The Vhar have taken down the outpost on the road northeast of Longbridge.
+   199.7 TOLD The Vhar have taken down the outpost in the open country northeast of Longbridge.
+   200.4 mage falls (17 on them) at 1645,-1074, h_quarrel of front:slinger
+   200.4 warrior falls (16 on them) at 1643,-1069, h_quarrel of front:slinger
+   200.5 ranger falls (15 on them) at 1643,-1073, a blow of front:breaker
+   200.6 ranger falls (15 on them) at 1647,-1077, a blow of front:axe
+   200.7 mage falls (0 on them) at 1654,-1067, a blow of front:breaker
+   200.7 nobody is left standing
+   202.2 o662: theirs -> held by ours
+   202.2 TOLD We have taken the outpost on the road northeast of Longbridge. Our soldiers can't reach it: the Vhar still hold the posts in between.
+   202.2 TOLD 2 Vhar soldiers are attacking the outpost in the pass north of Greenfield.
+   202.4 14 set out (retake) from Longbridge for the outpost on the hill south of Longbridge (o732), 249 m
+   202.6 warrior falls (15 on them) at 1674,-1038, a blow of front:spear
+   202.6 mage falls (15 on them) at 1659,-1038, h_quarrel of front:slinger
+   202.7 ranger falls (13 on them) at 1659,-1045, h_ember of front:singer
+   202.7 mage falls (13 on them) at 1654,-1037, a blow of front:spear
+   202.8 ranger falls (0 on them) at 1654,-1040, a blow of front:spear
+   202.8 nobody is left standing
+   202.9 o662 hangs on nothing; o993 first
+   202.9 2 set out (retake) from Longbridge for the outpost on the road northeast of Longbridge (o662), 216 m
+   203.2 o662: held by ours -> theirs
+   203.2 TOLD 13 Vhar soldiers are attacking the outpost on the road northeast of Longbridge.
+   203.4 o203: nobody -> ours, 2 of ours there
+   203.8 mage falls (2 on them) at 1510,-1122, searing of front:singer
+   204.0 TOLD The outpost in the open country northwest of Greenfield has been defended.
+   204.2 those 14: there, 3 at o732, 33.0 of ours, stage 3.0, nobody has seen them walk
+   204.3 o993: theirs -> held by ours
+   204.5 those 2: came to o662, no fight, on foot
+   205.0 10 set out (retake) from Longbridge for the outpost in the open country north of Longbridge (o993), 253 m
+   205.0 TOLD 10 Vhar soldiers have left Longbridge to attack the outpost in the open country north of Longbridge.
+   206.8 warrior falls (7 on them) at 1535,-1079, searing of front:singer
+   206.8 ranger falls (7 on them) at 1535,-1101, h_quarrel of front:slinger
+   206.8 ranger falls (7 on them) at 1538,-1099, a blow of front:spear
+   206.9 mage falls (6 on them) at 1539,-1107, h_quarrel of front:slinger
+   207.0 mage falls (0 on them) at 1539,-1097, h_quarrel of front:slinger
+   207.0 nobody is left standing
+   207.1 o993: held by ours -> ours, 1 of ours there
+   207.1 o993 joined, 4.2 min for it
+   207.3 those 10: there, 4 at o993, 1.0 of ours, stage 1.0, on foot
+   207.3 TOLD 4 Vhar soldiers are attacking the outpost in the open country north of Longbridge.
+   207.6 TOLD 9 Vhar soldiers have left the camp in the pass northwest of Longbridge to attack the outpost at the crossroads east of Greenfield.
+   208.8 ODD o662: 14 counted, 10 in flesh, seated 10, 17 m off
+   209.0 warrior falls (4 on them) at 1643,-1049, a blow of front:singer
+   209.6 ranger falls (15 on them) at 1639,-1063, a blow of front:spear
+   209.6 TOLD Our soldiers have dug in at their outpost in the pass northwest of Longbridge.
+   209.8 mage falls (12 on them) at 1637,-1066, searing of front:singer
+   209.9 mage falls (12 on them) at 1641,-1049, h_ember of front:singer
+   209.9 ranger falls (0 on them) at 1641,-1051, e_lunge of front:spear
+   210.1 our army: 1556 men on 283 posts (154 empty), 1605 waiting, 106 on the road, 56 fallen and not replaced
+   211.7 mage falls (17 on them) at 1640,-1056, h_quarrel of front:slinger
+   211.7 warrior falls (16 on them) at 1640,-1052, a blow of front:spear
+   211.9 ranger falls (14 on them) at 1642,-1061, h_quarrel of front:slinger
+   211.9 ranger falls (13 on them) at 1635,-1055, a blow of front:hound
+   212.0 mage falls (0 on them) at 1640,-1055, h_quarrel of front:slinger
+   212.0 nobody is left standing
+   212.0 13 set out (retake) from the camp in the pass west of Longbridge for the outpost on the ridge northwest of Longbridge (o830), 108 m
+   212.0 TOLD 13 Vhar soldiers have left the camp in the pass west of Longbridge to attack the outpost on the ridge northwest of Longbridge.
+   212.8 those 13: there, 13 at o830, 6.0 of ours, stage 2.8, on foot
+   212.8 TOLD 13 Vhar soldiers are attacking the outpost on the ridge northwest of Longbridge.
+   216.6 TOLD 2 Vhar soldiers are attacking the outpost on the hill southeast of Portal Camp.
+   217.5 TOLD The outpost on the hill southeast of Portal Camp has been defended.
+   220.7 13 set out (retake) from Longbridge for the outpost in the open country north of Longbridge (o993), 253 m
+   222.5 those 13: there, 3 at o993, 6.0 of ours, stage 1.2, nobody has seen them walk
+   230.5 13 set out (retake) from Longbridge for the outpost in the open country north of Longbridge (o993), 253 m
+   232.3 those 13: there, 3 at o993, 14.0 of ours, stage 2.1, nobody has seen them walk
+   239.7 4 set out (push) from the outpost in the open country south of Longbridge for the outpost in the pass south of Longbridge (o255), 119 m
+   239.9 TOLD 3 Vhar soldiers are attacking the outpost in the open country north of Greenfield.
+   240.1 our army: 1484 men on 290 posts (168 empty), 1764 waiting, 104 on the road, 52 fallen and not replaced
+   240.6 those 4: there, 3 at o255, 25.0 of ours, stage 3.0, nobody has seen them walk
+   241.0 TOLD The outpost in the open country north of Greenfield has been defended.
+   241.7 13 set out (retake) from Longbridge for the outpost in the pass northwest of Longbridge (o418), 286 m
+   241.7 TOLD 13 Vhar soldiers have left Longbridge to attack the outpost in the pass northwest of Longbridge.
+   243.3 TOLD 10 Vhar soldiers have left the camp in the pass west of Northwood Mill to attack the outpost in the open country northeast of Greenfield.
+   244.2 those 13: there, 11 at o418, 32.0 of ours, stage 3.0, on foot
+   244.2 TOLD 11 Vhar soldiers are attacking the outpost in the pass northwest of Longbridge.
+   245.3 TOLD 5 Vhar soldiers have left Northwatch to attack the outpost in the open country northwest of Greenfield.
+   245.7 7 set out (sally) from Longbridge for the outpost in the open country north of Longbridge (o993), 253 m
+   246.1 TOLD 2 Vhar soldiers are attacking the outpost on the hill southwest of Longbridge.
+   247.5 those 7: there, 3 at o993, 34.0 of ours, stage 2.6, nobody has seen them walk
+   251.5 16 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost in the pass south of Longbridge (o255), 287 m
+   253.6 those 16: there, 3 at o255, 24.0 of ours, stage 3.0, nobody has seen them walk
+   254.5 TOLD 15 Vhar soldiers have left the camp at the crossroads southeast of Portal Camp to attack the outpost in the open country southeast of Portal Camp.
+   257.9 TOLD The last Vhar at the camp in the pass northwest of Longbridge are attacking the outpost in the pass northwest of Longbridge.
+   258.5 TOLD 3 Vhar soldiers are attacking the outpost in the pass northwest of Longbridge.
+   260.0 19 set out (retake) from the camp at the crossroads south of Longbridge for the outpost in the open country south of Longbridge (o1188), 400 m
+   260.0 TOLD 19 Vhar soldiers have left the camp at the crossroads south of Longbridge to attack the outpost in the open country south of Longbridge.
+   262.9 those 19: there, 3 at o1188, 25.0 of ours, stage 3.0, nobody has seen them walk
+   264.4 TOLD 15 Vhar soldiers have left the camp in the pass west of Northwood Mill to attack the outpost on the road northeast of Greenfield.
+   266.3 TOLD 3 Vhar soldiers are attacking the outpost on the road northeast of Greenfield.
+   267.4 TOLD 15 Vhar soldiers have left the camp in the pass northwest of Northwood Mill to attack the outpost in the pass north of Greenfield.
+   268.9 19 set out (retake) from Longbridge for the outpost on the hill south of Longbridge (o732), 249 m
+   268.9 TOLD 19 Vhar soldiers have left Longbridge to attack the outpost on the hill south of Longbridge.
+   270.1 our army: 1498 men on 300 posts (175 empty), 1954 waiting, 53 on the road, 48 fallen and not replaced
+   270.4 4 set out (push) from the outpost at the crossroads southwest of Longbridge for the outpost on the hill south of Longbridge (o732), 199 m
+   270.7 those 19: there, 3 at o732, 36.0 of ours, stage 3.0, nobody has seen them walk
+   271.8 those 4: there, 3 at o732, 36.0 of ours, stage 3.0, nobody has seen them walk
+   277.0 TOLD 15 Vhar soldiers have left the camp at the edge of the woods northwest of Northwood Mill to attack the camp in the pass north of Greenfield.
+   278.5 19 set out (retake) from the camp at the crossroads south of Longbridge for the outpost in the open country south of Longbridge (o1188), 400 m
+   281.4 those 19: there, 3 at o1188, 24.0 of ours, stage 3.0, nobody has seen them walk
+   283.0 7 set out (sally) from Longbridge for the outpost in the open country north of Longbridge (o993), 253 m
+   283.0 TOLD 7 Vhar soldiers have left Longbridge to attack the outpost in the open country north of Longbridge.
+   284.9 those 7: there, 3 at o993, 32.0 of ours, stage 3.0, nobody has seen them walk
+   288.5 20 set out (retake) from Longbridge for the outpost at the bridge southeast of Longbridge (o69), 212 m
+   290.1 those 20: there, 3 at o69, 28.0 of ours, stage 3.0, nobody has seen them walk
+   291.0 4 set out (push) from the outpost on the road northeast of Longbridge for the outpost in the open country north of Longbridge (o993), 132 m
+   292.0 those 4: there, 3 at o993, 31.0 of ours, stage 3.0, nobody has seen them walk
+   299.7 20 set out (retake) from the camp at the crossroads south of Longbridge for the outpost in the open country south of Longbridge (o1188), 400 m
+   299.7 TOLD 20 Vhar soldiers have left the camp at the crossroads south of Longbridge to attack the outpost in the open country south of Longbridge.
+   300.1 our army: 1437 men on 312 posts (184 empty), 1828 waiting, 99 on the road, 44 fallen and not replaced
+   302.3 TOLD The outpost at the crossroads southeast of Portal Camp has been defended.
+   302.6 those 20: there, 3 at o1188, 23.0 of ours, stage 3.0, nobody has seen them walk
+   305.0 4 set out (push) from the outpost in the pass southeast of Longbridge for the outpost in the pass south of Longbridge (o255), 94 m
+   305.7 those 4: there, 3 at o255, 26.0 of ours, stage 3.0, nobody has seen them walk
+   310.0 16 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost in the pass south of Longbridge (o255), 287 m
+   310.0 TOLD 16 Vhar soldiers have left the camp in the pass northwest of Eastbrook to attack the outpost in the pass south of Longbridge.
+   312.1 those 16: there, 3 at o255, 26.0 of ours, stage 3.0, nobody has seen them walk
+   314.0 TOLD 15 Vhar soldiers have left the camp in the pass west of Northwood Mill to attack the outpost in the open country northeast of Greenfield.
+   319.7 20 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o428), 360 m
+   319.7 TOLD 20 Vhar soldiers have left the camp in the pass west of Longbridge to attack the outpost in the pass southwest of Longbridge.
+   320.7 TOLD 15 Vhar soldiers have left the camp in the pass northwest of Northwood Mill to attack the outpost in the open country north of Greenfield.
+   322.3 those 20: there, 3 at o428, 20.0 of ours, stage 3.0, on foot
+   330.1 our army: 1412 men on 322 posts (192 empty), 1715 waiting, 34 on the road, 39 fallen and not replaced
+   330.7 20 set out (retake) from Longbridge for the outpost at the bridge southeast of Longbridge (o69), 212 m
+   330.7 TOLD 20 Vhar soldiers have left Longbridge to attack the outpost at the bridge southeast of Longbridge.
+   332.2 those 20: there, 3 at o69, 28.0 of ours, stage 3.0, nobody has seen them walk
+   332.4 7 set out (sally) from Longbridge for the outpost in the open country north of Longbridge (o993), 253 m
+   334.2 those 7: there, 3 at o993, 28.0 of ours, stage 3.0, nobody has seen them walk
+   336.5 TOLD 15 Vhar soldiers have left the camp in the pass west of Northwood Mill to attack the outpost on the ridge northeast of Greenfield.
+   338.2 4 set out (push) from the outpost on the road west of Longbridge for the outpost in the pass west of Longbridge (o203), 169 m
+   339.4 those 4: there, 3 at o203, 12.0 of ours, stage 3.0, nobody has seen them walk
+   340.2 16 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost in the pass south of Longbridge (o255), 287 m
+   342.3 those 16: there, 3 at o255, 28.0 of ours, stage 3.0, nobody has seen them walk
+   347.4 TOLD 5 Vhar soldiers are attacking the outpost in the pass west of Portal Camp.
+   349.5 4 set out (push) from the outpost at the bend of the road south of Longbridge for the outpost at the crossroads south of Longbridge (o21), 110 m
+   349.7 20 set out (retake) from Longbridge for the outpost on the hill south of Longbridge (o732), 249 m
+   349.7 TOLD 20 Vhar soldiers have left Longbridge to attack the outpost on the hill south of Longbridge.
+   350.3 those 4: there, 3 at o21, 33.0 of ours, stage 3.0, nobody has seen them walk
+   351.0 TOLD 15 Vhar soldiers have left the camp in the pass northwest of Northwood Mill to attack the outpost on the ridge north of Greenfield.
+   351.5 those 20: there, 3 at o732, 37.0 of ours, stage 3.0, nobody has seen them walk
+   358.5 20 set out (retake) from Longbridge for the outpost on the hill south of Longbridge (o732), 249 m
+   360.1 our army: 1431 men on 325 posts (202 empty), 1519 waiting, 46 on the road, 36 fallen and not replaced
+   360.3 those 20: there, 3 at o732, 36.0 of ours, stage 3.0, nobody has seen them walk
+   365.7 TOLD 15 Vhar soldiers have left the camp at the crossroads south of Northwood Mill to attack the outpost on the hill east of Greenfield.
+   367.8 TOLD The outpost in the open country southwest of Longbridge has been defended.
+   369.4 16 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   369.4 TOLD 16 Vhar soldiers have left the camp in the pass northwest of Eastbrook to attack the outpost on the road south of Longbridge.
+   372.1 those 16: there, 3 at o741, 25.0 of ours, stage 3.0, nobody has seen them walk
+   377.2 4 set out (push) from the outpost on the road west of Longbridge for the outpost in the pass west of Longbridge (o203), 169 m
+   378.0 20 set out (retake) from Longbridge for the outpost at the bridge southeast of Longbridge (o69), 212 m
+   378.4 those 4: there, 3 at o203, 11.0 of ours, stage 3.0, nobody has seen them walk
+   379.6 those 20: there, 3 at o69, 28.0 of ours, stage 3.0, nobody has seen them walk
+   384.5 7 set out (sally) from Longbridge for the outpost in the open country north of Longbridge (o993), 253 m
+   386.4 those 7: there, 3 at o993, 25.0 of ours, stage 3.0, nobody has seen them walk
+   387.9 20 set out (retake) from Longbridge for the outpost in the open country north of Longbridge (o993), 253 m
+   387.9 TOLD 20 Vhar soldiers have left Longbridge to attack the outpost in the open country north of Longbridge.
+   389.7 those 20: there, 3 at o993, 25.0 of ours, stage 3.0, nobody has seen them walk
+   390.1 our army: 1450 men on 331 posts (206 empty), 1294 waiting, 31 on the road, 33 fallen and not replaced
+   395.2 4 set out (push) from the outpost at the crossroads southwest of Longbridge for the outpost on the hill south of Longbridge (o732), 199 m
+   396.6 those 4: there, 3 at o732, 36.0 of ours, stage 3.0, nobody has seen them walk
+   397.2 16 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost in the pass south of Longbridge (o255), 287 m
+   399.3 those 16: there, 3 at o255, 28.0 of ours, stage 3.0, nobody has seen them walk
+   401.0 TOLD 15 Vhar soldiers have left the camp at the edge of the woods northwest of Northwood Mill to attack the outpost at the edge of the woods north of Greenfield.
+   404.5 3 set out (push) from the outpost at the crossroads south of Longbridge for the outpost at the crossroads south of Longbridge (o21), 100 m
+   405.3 those 3: there, 3 at o21, 36.0 of ours, stage 3.0, nobody has seen them walk
+   406.0 16 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost in the pass south of Longbridge (o255), 287 m
+   408.1 those 16: there, 3 at o255, 29.0 of ours, stage 3.0, nobody has seen them walk
+   415.1 TOLD 3 Vhar soldiers are attacking the outpost in the open country southwest of Longbridge.
+   416.2 19 set out (retake) from the camp at the crossroads south of Longbridge for the outpost in the open country south of Longbridge (o1188), 400 m
+   419.1 those 19: there, 3 at o1188, 30.0 of ours, stage 3.0, nobody has seen them walk
+   420.1 our army: 1492 men on 331 posts (206 empty), 1032 waiting, 40 on the road, 28 fallen and not replaced
+   420.2 7 set out (sally) from Longbridge for the outpost in the open country north of Longbridge (o993), 253 m
+   422.0 those 7: there, 3 at o993, 33.0 of ours, stage 3.0, nobody has seen them walk
+   422.9 3 set out (push) from the outpost in the pass southeast of Longbridge for the outpost in the pass south of Longbridge (o255), 94 m
+   423.5 those 3: there, 3 at o255, 29.0 of ours, stage 3.0, nobody has seen them walk
+   427.4 20 set out (retake) from Longbridge for the outpost on the hill south of Longbridge (o732), 249 m
+   429.2 those 20: there, 3 at o732, 37.0 of ours, stage 3.0, nobody has seen them walk
+   435.9 20 set out (retake) from the camp at the crossroads south of Longbridge for the outpost in the open country south of Longbridge (o1188), 400 m
+   438.8 those 20: there, 3 at o1188, 30.0 of ours, stage 3.0, nobody has seen them walk
+   446.2 16 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   448.9 those 16: there, 3 at o741, 25.0 of ours, stage 3.0, nobody has seen them walk
+   450.1 our army: 1524 men on 331 posts (206 empty), 945 waiting, 37 on the road, 24 fallen and not replaced
+   455.5 16 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   458.2 those 16: there, 3 at o741, 24.0 of ours, stage 3.0, nobody has seen them walk
+   463.5 7 set out (sally) from Longbridge for the outpost in the open country north of Longbridge (o993), 253 m
+   464.0 20 set out (retake) from Longbridge for the outpost on the hill south of Longbridge (o732), 249 m
+   465.4 those 7: there, 3 at o993, 33.0 of ours, stage 3.0, nobody has seen them walk
+   465.8 those 20: there, 3 at o732, 36.0 of ours, stage 3.0, nobody has seen them walk
+   473.4 20 set out (retake) from Longbridge for the outpost at the bridge southeast of Longbridge (o69), 212 m
+   473.5 3 set out (push) from the outpost in the pass southeast of Longbridge for the outpost on the road south of Longbridge (o741), 177 m
+   474.8 those 3: there, 3 at o741, 25.0 of ours, stage 3.0, nobody has seen them walk
+   474.9 those 20: there, 3 at o69, 27.0 of ours, stage 3.0, nobody has seen them walk
+   480.1 our army: 1537 men on 331 posts (206 empty), 913 waiting, 31 on the road, 21 fallen and not replaced
+   484.0 16 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   484.5 TOLD The outpost at the crossroads east of Greenfield has been defended.
+   486.7 those 16: there, 3 at o741, 25.0 of ours, stage 3.0, nobody has seen them walk
+   492.9 16 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   495.6 those 16: there, 3 at o741, 25.0 of ours, stage 3.0, nobody has seen them walk
+   501.5 20 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost in the pass south of Longbridge (o255), 287 m
+   501.5 TOLD 20 Vhar soldiers have left the camp in the pass northwest of Eastbrook to attack the outpost in the pass south of Longbridge.
+   503.6 those 20: there, 3 at o255, 28.0 of ours, stage 3.0, nobody has seen them walk
+   506.0 7 set out (sally) from Longbridge for the outpost in the open country north of Longbridge (o993), 253 m
+   507.9 those 7: there, 3 at o993, 34.0 of ours, stage 3.0, nobody has seen them walk
+   510.1 our army: 1583 men on 331 posts (206 empty), 868 waiting, 17 on the road, 17 fallen and not replaced
+   510.2 16 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   512.9 those 16: there, 3 at o741, 25.0 of ours, stage 3.0, nobody has seen them walk
+   520.0 16 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   522.7 those 16: there, 3 at o741, 25.0 of ours, stage 3.0, nobody has seen them walk
+   529.6 TOLD 3 Vhar soldiers are attacking the outpost in the pass east of Greenfield.
+   530.0 TOLD The outpost in the pass east of Greenfield has been defended.
+   530.4 16 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost in the pass south of Longbridge (o255), 287 m
+   531.4 TOLD 5 Vhar soldiers have left Northwatch to attack the outpost in the pass northwest of Greenfield.
+   532.4 those 16: there, 3 at o255, 29.0 of ours, stage 3.0, nobody has seen them walk
+   539.9 20 set out (retake) from Longbridge for the outpost in the open country north of Longbridge (o993), 253 m
+   540.1 our army: 1624 men on 331 posts (206 empty), 811 waiting, 25 on the road, 13 fallen and not replaced
+   541.7 those 20: there, 3 at o993, 34.0 of ours, stage 3.0, nobody has seen them walk
+   542.7 7 set out (sally) from Longbridge for the outpost in the open country north of Longbridge (o993), 253 m
+   543.4 3 set out (push) from the outpost in the pass southeast of Longbridge for the outpost in the pass south of Longbridge (o255), 94 m
+   543.7 TOLD 15 Vhar soldiers have left the camp in the pass west of Northwood Mill to attack the outpost on the hill northeast of Greenfield.
+   544.0 those 3: there, 3 at o255, 28.0 of ours, stage 3.0, nobody has seen them walk
+   544.5 those 7: there, 3 at o993, 34.0 of ours, stage 3.0, nobody has seen them walk
+   549.7 20 set out (retake) from Longbridge for the outpost in the open country north of Longbridge (o993), 253 m
+   550.4 3 set out (push) from the outpost in the pass southeast of Longbridge for the outpost in the pass south of Longbridge (o255), 94 m
+   551.0 those 3: there, 3 at o255, 29.0 of ours, stage 3.0, nobody has seen them walk
+   551.5 those 20: there, 3 at o993, 31.0 of ours, stage 3.0, nobody has seen them walk
+   560.9 16 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost in the pass south of Longbridge (o255), 287 m
+   562.9 those 16: there, 3 at o255, 29.0 of ours, stage 3.0, nobody has seen them walk
+   567.7 3 set out (push) from the outpost at the crossroads southwest of Longbridge for the outpost in the pass southwest of Longbridge (o136), 80 m
+   568.3 those 3: there, 3 at o136, 54.0 of ours, stage 3.0, nobody has seen them walk
+   570.1 our army: 1622 men on 331 posts (206 empty), 816 waiting, 19 on the road, 10 fallen and not replaced
+   571.2 20 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   571.2 TOLD 20 Vhar soldiers have left the camp in the pass northwest of Eastbrook to attack the outpost on the road south of Longbridge.
+   573.9 3 set out (push) from the outpost in the open country south of Longbridge for the outpost in the pass south of Longbridge (o255), 119 m
+   573.9 those 20: there, 3 at o741, 25.0 of ours, stage 3.0, nobody has seen them walk
+   574.7 those 3: there, 3 at o255, 28.0 of ours, stage 3.0, nobody has seen them walk
+   581.0 16 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   583.7 those 16: there, 3 at o741, 25.0 of ours, stage 3.0, nobody has seen them walk
+   590.5 16 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   593.2 those 16: there, 3 at o741, 24.0 of ours, stage 3.0, nobody has seen them walk
+   594.9 7 set out (sally) from Longbridge for the outpost in the open country north of Longbridge (o993), 253 m
+   596.7 those 7: there, 3 at o993, 34.0 of ours, stage 3.0, nobody has seen them walk
+siege:shore.5 by 5, power 118, seed 2: NOT CLOSED, 13 posts taken, 3 lost, open again 0 times; 600 min in all; stores 100%, fed for 100%, 155 of 140 men inside (before it 20/20/20, within 15/15/15/15/15/20), ready 1327; our army: 1635 men on 331 posts (206 empty), 796 waiting, 24 on the road, 6 fallen and not replaced; 138 against it: 9 retake (killed on the road 48 m short of it), 10 retake (there, 6 at o864, 5.0 of ours, stage 1.3), 10 retake (killed on the road 34 m short of it), 2 retake (came to o910, no fight), 2 push (there, 2 at o225, 15.0 of ours, stage 3.0), 9 retake (there, 3 at o864, 5.0 of ours, stage 2.1), 11 retake (killed on the road 40 m short of it), 11 retake (there, 11 at o1188), 4 push (killed on the road 19 m short of it), 11 back (there, 1 at o136, 6.0 of ours, stage 2.0), 11 retake (came to o1188, no fight), 4 push (killed on the road 17 m short of it), 18 back (killed on the road 66 m short of it), 17 back (there, 14 at o21, 5.0 of ours, stage 2.2), 3 push (there, 3 at o428, 21.0 of ours, stage 1.6), 2 retake (came to o741, no fight), 12 back (there, 12 at o1188, 3.0 of ours, stage 1.0), 8 retake (there, 3 at o21, 6.0 of ours, stage 2.3), 3 push (there, 3 at o225, 23.0 of ours, stage 3.0), 15 back (there, 16 at o21, 5.6 of ours, stage 2.3), 11 retake (killed on the road 2 m short of it), 13 back (there, 13 at o1188, 5.0 of ours, stage 1.3), 2 retake (came to o910, no fight), 10 retake (killed on the road 20 m short of it), 9 retake (there, 3 at o1188, 7.0 of ours, stage 1.7), 9 retake (killed on the road 57 m short of it), 11 retake (killed on the road 51 m short of it), 4 push (there, 3 at o741, 5.0 of ours, stage 1.9), 12 retake (there, 4 at o741, 4.4 of ours, stage 1.9), 10 back (there, 10 at o1188, 3.0 of ours, stage 1.8), 12 retake (killed on the road 41 m short of it), 18 back (there, 18 at o255, 26.0 of ours, stage 1.8), 12 retake (there, 5 at o461, 5.0 of ours, stage 1.0), 4 push (there, 3 at o428, 23.0 of ours, stage 3.0), 3 retake (killed on the road 0 m short of it), 20 back (there, 20 at o69, 13.0 of ours, stage 1.6), 4 push (there, 3 at o741, 11.0 of ours, stage 1.9), 11 back (there, 11 at o1115, 5.0 of ours, stage 1.8), 4 push (there, 3 at o136, 40.0 of ours, stage 3.0), 11 back (there, 11 at o461, 5.0 of ours, stage 2.2), 4 push (there, 3 at o255, 27.0 of ours, stage 2.8), 15 retake (there, 3 at o255, 26.0 of ours, stage 2.8), 8 back (there, 7 at o461, 4.0 of ours, stage 2.1), 12 back (there, 19 at o461, 2.7 of ours, stage 2.1), 3 retake (killed on the road 165 m short of it), 4 push (there, 3 at o1188, 36.0 of ours, stage 2.9), 2 retake (there, 2 at o189, 3.0 of ours, stage 1.0), 4 push (there, 3 at o710, 20.0 of ours, stage 3.0), 2 retake (there, 2 at o165), 13 retake (there, 3 at o21, 29.0 of ours, stage 3.0), 2 retake (killed on the road 18 m short of it), 2 retake (there, 2 at o830, 5.0 of ours, stage 0.8), 10 retake (killed on the road 0 m short of it), 13 retake (there, 3 at o69, 28.0 of ours, stage 3.0), 2 retake (there, 2 at o830, 5.0 of ours, stage 1.0), 2 retake (came to o993, no fight), 2 retake (killed on the road 6 m short of it), 3 retake (came to o993, no fight), 12 retake (there, 7 at o993, 5.0 of ours, stage 1.2), 2 retake (killed on the road 50 m short of it), 2 retake (there, 1 at o830, 5.0 of ours, stage 1.0), 14 retake (there, 3 at o1188, 28.0 of ours, stage 3.0), 4 push (there, 3 at o69, 27.0 of ours, stage 3.0), 10 retake (killed on the road 2 m short of it), 2 last (there, 1 at o418, 6.0 of ours, stage 2.4), 2 last (killed on the road 6 m short of it), 2 last (killed on the road 62 m short of it), 23 back (there, 23 at o993, 4.0 of ours, stage 1.2), 15 retake (there, 3 at o69, 22.0 of ours, stage 3.0), 11 back (killed on the road 44 m short of it), 18 back (there, 17 at o418, 5.0 of ours, stage 2.5), 14 retake (there, 3 at o732, 33.0 of ours, stage 3.0), 2 retake (came to o662, no fight), 10 retake (there, 4 at o993, 1.0 of ours, stage 1.0), 13 retake (there, 13 at o830, 6.0 of ours, stage 2.8), 13 retake (there, 3 at o993, 6.0 of ours, stage 1.2), 13 retake (there, 3 at o993, 14.0 of ours, stage 2.1), 4 push (there, 3 at o255, 25.0 of ours, stage 3.0), 13 retake (there, 11 at o418, 32.0 of ours, stage 3.0), 7 sally (there, 3 at o993, 34.0 of ours, stage 2.6), 16 retake (there, 3 at o255, 24.0 of ours, stage 3.0), 19 retake (there, 3 at o1188, 25.0 of ours, stage 3.0), 19 retake (there, 3 at o732, 36.0 of ours, stage 3.0), 4 push (there, 3 at o732, 36.0 of ours, stage 3.0), 19 retake (there, 3 at o1188, 24.0 of ours, stage 3.0), 7 sally (there, 3 at o993, 32.0 of ours, stage 3.0), 20 retake (there, 3 at o69, 28.0 of ours, stage 3.0), 4 push (there, 3 at o993, 31.0 of ours, stage 3.0), 20 retake (there, 3 at o1188, 23.0 of ours, stage 3.0), 4 push (there, 3 at o255, 26.0 of ours, stage 3.0), 16 retake (there, 3 at o255, 26.0 of ours, stage 3.0), 20 retake (there, 3 at o428, 20.0 of ours, stage 3.0), 20 retake (there, 3 at o69, 28.0 of ours, stage 3.0), 7 sally (there, 3 at o993, 28.0 of ours, stage 3.0), 4 push (there, 3 at o203, 12.0 of ours, stage 3.0), 16 retake (there, 3 at o255, 28.0 of ours, stage 3.0), 4 push (there, 3 at o21, 33.0 of ours, stage 3.0), 20 retake (there, 3 at o732, 37.0 of ours, stage 3.0), 20 retake (there, 3 at o732, 36.0 of ours, stage 3.0), 16 retake (there, 3 at o741, 25.0 of ours, stage 3.0), 4 push (there, 3 at o203, 11.0 of ours, stage 3.0), 20 retake (there, 3 at o69, 28.0 of ours, stage 3.0), 7 sally (there, 3 at o993, 25.0 of ours, stage 3.0), 20 retake (there, 3 at o993, 25.0 of ours, stage 3.0), 4 push (there, 3 at o732, 36.0 of ours, stage 3.0), 16 retake (there, 3 at o255, 28.0 of ours, stage 3.0), 3 push (there, 3 at o21, 36.0 of ours, stage 3.0), 16 retake (there, 3 at o255, 29.0 of ours, stage 3.0), 19 retake (there, 3 at o1188, 30.0 of ours, stage 3.0), 7 sally (there, 3 at o993, 33.0 of ours, stage 3.0), 3 push (there, 3 at o255, 29.0 of ours, stage 3.0), 20 retake (there, 3 at o732, 37.0 of ours, stage 3.0), 20 retake (there, 3 at o1188, 30.0 of ours, stage 3.0), 16 retake (there, 3 at o741, 25.0 of ours, stage 3.0), 16 retake (there, 3 at o741, 24.0 of ours, stage 3.0), 7 sally (there, 3 at o993, 33.0 of ours, stage 3.0), 20 retake (there, 3 at o732, 36.0 of ours, stage 3.0), 20 retake (there, 3 at o69, 27.0 of ours, stage 3.0), 3 push (there, 3 at o741, 25.0 of ours, stage 3.0), 16 retake (there, 3 at o741, 25.0 of ours, stage 3.0), 16 retake (there, 3 at o741, 25.0 of ours, stage 3.0), 20 retake (there, 3 at o255, 28.0 of ours, stage 3.0), 7 sally (there, 3 at o993, 34.0 of ours, stage 3.0), 16 retake (there, 3 at o741, 25.0 of ours, stage 3.0), 16 retake (there, 3 at o741, 25.0 of ours, stage 3.0), 16 retake (there, 3 at o255, 29.0 of ours, stage 3.0), 20 retake (there, 3 at o993, 34.0 of ours, stage 3.0), 7 sally (there, 3 at o993, 34.0 of ours, stage 3.0), 3 push (there, 3 at o255, 28.0 of ours, stage 3.0), 20 retake (there, 3 at o993, 31.0 of ours, stage 3.0), 3 push (there, 3 at o255, 29.0 of ours, stage 3.0), 16 retake (there, 3 at o255, 29.0 of ours, stage 3.0), 3 push (there, 3 at o136, 54.0 of ours, stage 3.0), 20 retake (there, 3 at o741, 25.0 of ours, stage 3.0), 3 push (there, 3 at o255, 28.0 of ours, stage 3.0), 16 retake (there, 3 at o741, 25.0 of ours, stage 3.0), 16 retake (there, 3 at o741, 24.0 of ours, stage 3.0), 7 sally (there, 3 at o993, 34.0 of ours, stage 3.0)
+   fight 65, breath 24, walk 76, wait 435 of 600 min; 216 falls, 27 times nobody left, 1150 fell; back after a fall: 367 m and 0.1 min on average, 6 fell on the way; quiet: 2.7 meeting whoever comes for o645; 3.5 waiting for our men at o1188; 2.3 meeting whoever comes for o136; 2.1 waiting for our men at o741; 2.0 waiting for our men at o741; 2.4 on the way to o69; 2.1 waiting for our men at o461; 3.3 meeting whoever comes for o189; 2.8 waiting for our men at o165; 2.7 meeting whoever comes for o993; 2.9 meeting whoever comes for o830; 387.9 meeting whoever comes for o830
