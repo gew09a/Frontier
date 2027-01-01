@@ -1,16 +1,23 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 5932ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 680ms
-     ✓ mage against one of its own level: wins, and notices 402ms
-     ✓ ranger against one of its own level: wins, and notices 363ms
-     ✓ the first enemy forgives everything, an elite does not 1476ms
-     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 311ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 217028ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 206621ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 9550ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 821ms
 
  Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  09:15:46
-   Duration  12.52s (tests 48%, transform 44%, import 8%)
+      Tests  8 passed (8)
+   Start at  09:12:20
+   Duration  224.41s (tests 97%, transform 2%, import 1%)
 
