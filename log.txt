@@ -1,27 +1,49 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontHalls.test.ts (19 tests) 15167ms
-   ✓ what they are inside (6)
-     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 4769ms
-   ✓ a shrine (1)
-     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1217ms
-   ✓ one of them in the land (6)
-     ✓ a door one goes through, a fight, and out again before it 306ms
-     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 660ms
-     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 687ms
-     ✓ and whoever stands in the camp then sees them get up and go, one after the other 1138ms
- ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 5264ms
-   ✓ what stands at a node (7)
-     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1465ms
-     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 3661ms
- ✓ packages/server/test/frontPace.test.ts (8 tests) 147ms
- ✓ packages/server/test/frontSlaves.test.ts (5 tests) 38ms
- ✓ packages/server/test/frontAway.test.ts (6 tests) 7ms
- ✓ packages/client/test/front-theatre.test.ts (4 tests) 317ms
+ ✓ packages/server/test/frontJobs.test.ts (17 tests) 37672ms
+   ✓ where they are (1)
+     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 6385ms
+   ✓ people let out of cages (2)
+     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 7355ms
+     ✓ once for both of a party, and not for somebody who is nobody's friend 645ms
+   ✓ things set on fire (2)
+     ✓ burn, count once, stay black for a while, and are there again 1905ms
+     ✓ and who owns the place is what it was 634ms
+   ✓ a spot that is held (5)
+     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 1225ms
+     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 1858ms
+     ✓ is over even if one of them hangs behind a rock where nobody gets to him 1327ms
+     ✓ is lost when nobody stands by it any more, and nothing is lost by that 971ms
+   ✓ somebody walked along a road (4)
+     ✓ goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 3055ms
+     ✓ fights a little himself, and when he falls one asks him again 1445ms
+     ✓ gets back onto the road even if something stands all round him 723ms
+     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 895ms
+   ✓ tracks (2)
+     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 710ms
+     ✓ end at a chest where nobody lives 557ms
+ ✓ packages/server/test/frontPlaces.test.ts (8 tests) 3429ms
+   ✓ a place of theirs (4)
+     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1695ms
+     ✓ lets a wagon through on every way in every state 548ms
+   ✓ how it wakes (3)
+     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 835ms
+ ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 1619ms
+   ✓ the first land (5)
+     ✓ keeps what stands for good off the roads, and there is something by every road 547ms
+     ✓ lets nobody out over the mountains, on whichever side 916ms
+ ✓ packages/server/test/frontSpots.test.ts (6 tests) 6796ms
+   ✓ what has a spot of its own on this land (6)
+     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 334ms
+     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 476ms
+ ✓ packages/server/test/frontBell.test.ts (2 tests) 9151ms
+   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 7290ms
+   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 780ms
+ ✓ packages/client/test/front-wagon.test.ts (2 tests) 225ms
 
  Test Files  6 passed (6)
-      Tests  49 passed (49)
-   Start at  08:53:14
-   Duration  24.90s (tests 86%, import 13%, transform 1%)
+      Tests  40 passed (40)
+   Start at  08:53:04
+   Duration  71.60s (tests 83%, import 13%, transform 4%)
 
