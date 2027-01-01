@@ -1,0 +1,26 @@
+0 min: ours 23 (+0 -0, 0 fell to us by themselves), 301 men out, 1720 in places, surge 0.0
+   push   small 0 with 0.0 (none 0); camps 0 with 0.0, stage 0.0 most 0.0
+   quiet  small 18 with 3.0 (none 0); camps 5 with 9.0, stage 2.0 most 2.0
+   attacks 0, with 0; large none
+60 min: ours 28 (+4 -0, 1 fell to us by themselves), 298 men out, 1584 in places, surge 0.0
+   push   small 9 with 3.6 (none 0); camps 8 with 4.0, stage 1.4 most 2.0
+   quiet  small 3 with 3.0 (none 0); camps 1 with 9.0, stage 2.0 most 2.0
+   attacks 12, with 35; large none
+120 min: ours 34 (+8 -3, 4 fell to us by themselves), 376 men out, 1457 in places, surge 0.0
+   push   small 12 with 4.2 (none 1); camps 6 with 9.8, stage 2.0 most 2.3
+   quiet  small 9 with 3.0 (none 0); camps 2 with 10.5, stage 2.1 most 2.1
+   attacks 19, with 81; large 74' retake 7:4, 92' back 10:0, 115' back 10:0, 118' retake 7:4
+   they see [{"id":222,"since":3995000,"x":665,"z":-731,"tip":"o1049","mass":3.02,"people":4,"knot":4,"force":0.22,"ahead":["o143","o0","o372"],"town":"shore.5","nextAt":7296800.499623641,"rounds":2}]
+180 min: ours 38 (+13 -5, 4 fell to us by themselves), 370 men out, 1416 in places, surge 0.0
+   push   small 14 with 4.6 (none 0); camps 7 with 7.6, stage 2.1 most 2.5
+   quiet  small 5 with 2.6 (none 0); camps 3 with 12.7, stage 2.1 most 2.1
+   attacks 16, with 61; large 153' retake 7:4
+   they see [{"id":222,"since":3995000,"x":598,"z":-671,"tip":"o1049","mass":3.35,"people":4,"knot":4,"force":0.27,"ahead":["o143","o0","o15"],"town":"shore.5","nextAt":7296800.499623641,"rounds":2}]
+240 min: ours 42 (+18 -7, 4 fell to us by themselves), 343 men out, 1279 in places, surge 0.0
+   push   small 12 with 3.8 (none 0); camps 7 with 5.3, stage 2.2 most 2.8
+   quiet  small 5 with 2.8 (none 0); camps 2 with 9.0, stage 2.2 most 2.2
+   attacks 18, with 77; large 211' back 8:4
+   they see [{"id":222,"since":3995000,"x":529,"z":-537,"tip":"o254","mass":3.33,"people":4,"knot":4,"force":0.27,"ahead":["o143","o6","o0"],"town":"shore.9","nextAt":14210000,"rounds":3}]
+gathered: 88 {"t":"gathers","from":"o372","aim":"o28","men":8,"ms":247578.28102498222}; 106 {"t":"gathers","from":"o143","aim":"o239","men":10,"ms":395813.8231217144}; 202 {"t":"gathers","from":"o6","aim":"o1054","men":13,"ms":395813.8231217135}
+the rules alone, a step of 15 s: 19.87 ms, half 16.50, 90 of 100 31.68, 99 54.01, 999 of 1000 369.43, worst 369.43
+21.22 ms a step, 20 s
