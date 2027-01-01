@@ -1,1 +1,52 @@
-N 5 seed 1: not ours after 30 days. 1798 hours played. 0.3 took Northwatch (post), 4 of us against 42 and 0 who lie ready, 62 to fell, stores 0.95, ring 0.38, chance 0.92; 6.1 took Greenfield (village), 6 of us against 81 and 1 who lie ready, 101 to fell, stores 0.14, ring 0.97, chance 0.84; 7.1 took Saltmouth (village), 6 of us against 79 and 1 who lie ready, 98 to fell, stores 0.14, ring 0.84, chance 0.88; 27.1 took Longbridge (village), 6 of us against 96 and 1 who lie ready, 113 to fell, stores 0.06, ring 0.98, chance 0.63; 28.0 took Riverwatch (post), 6 of us against 70 and 347 who lie ready, 146 to fell, stores 1.00, ring 0.84, chance 0.70; 28.2 took Northwood Mill (works), 7 of us against 34 and 0 who lie ready, 47 to fell, stores 0.06, ring 1.00, chance 0.92; 29.0 took Highridge Mine (post), 5 of us against 63 and 448 who lie ready, 130 to fell, stores 1.00, ring 0.61, chance 0.58
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
+moved 3 fresh 4 stood after 11 min, gone 1
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
+men within 150 m 84 at this stretch of 139 m 22 all living 346 ms a step 3.39
+moved 30 hammers 14
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
+attack: seconds 167 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
+
+ ✓ packages/server/test/frontOurLine.test.ts (10 tests) 32440ms
+   ✓ our own line, by the rules (7)
+     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 3078ms
+     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 1764ms
+     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1259ms
+     ✓ has an army that grows with the ground: the front is manned within the hour, however long it has become; whoever falls is missing for long 4916ms
+   ✓ our own line, where somebody stands behind it (3)
+     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 5707ms
+     ✓ holds a small attack without us, from behind it, and helps up who has gone down 7330ms
+     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1279ms
+ ✓ packages/server/test/frontRules.test.ts (15 tests) 3396ms
+   ✓ a place of theirs (5)
+     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 507ms
+     ✓ wants a siege camp and rams if ten are meant for it, and a town wants its feeders ours or besieged 309ms
+   ✓ what we hold (5)
+     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 511ms
+     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 662ms
+ ✓ packages/server/test/frontAudit.test.ts (10 tests) 13851ms
+   ✓ nothing twice, nothing lost (6)
+     ✓ what somebody gives to a place, or has of it, is stored together with it 5653ms
+     ✓ a mark somebody walked away from is not put on when he makes something else 553ms
+   ✓ trust nothing (4)
+     ✓ whoever goes and comes back cannot blow the horn sooner for it 6100ms
+ ✓ packages/server/test/frontWar.test.ts (5 tests) 15402ms
+   ✓ node 1, with flesh on it (5)
+     ✓ falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 12084ms
+     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 901ms
+     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 513ms
+     ✓ is fought over again as soon as the first of a warband stands before the banner 807ms
+ ✓ packages/client/test/front-outposts.test.ts (8 tests) 3709ms
+ ✓ packages/server/test/frontDoor.test.ts (6 tests) 632ms
+   ✓ the door to the second world (6)
+     ✓ does not wait for ever for one that is there and says nothing 316ms
+
+ Test Files  6 passed (6)
+      Tests  54 passed (54)
+   Start at  16:13:44
+   Duration  70.77s (tests 99%, import 1%)
+
