@@ -67,7 +67,7 @@ export const GROUNDS: Readonly<Record<BiomeId, Ground>> = alike({
   larchwood: g('#6a5934', '#463c24', '#717074', 0.5, { litter: 0.8, turf: 0.2 }, { wood: 0.9, crown: '#766830' }),
   moorheath: g('#786258', '#554350', '#69696e', 0.35, { turf: 1 }), silvergrass: g('#a8a389', '#7d785f', '#69696e', 0.4, { turf: 1 }),
   sheepdown: g('#868a68', '#62684e', '#6b7076', 0.6, { turf: 1 }, { wood: 0.03, crown: '#566038' }), wetsand: g('#9b9485', '#6f6a60', '#5f5a50', 0.3, { sand: 1 }, { wet: 1 }),
-  chalkdown: g('#829a4a', '#5c7c38', '#f4efe2', 0.9, { turf: 0.95, gravel: 0.05 }, { wood: 0.03, crown: '#5f7a38' }), chalkcliff: g('#8e9e56', '#688440', '#f6f1e5', 1, { turf: 0.8, gravel: 0.2 }, { wood: 0.05, crown: '#5f6c40' }),
+  chalkdown: g('#75884e', '#566e3c', '#f4efe2', 0.9, { turf: 0.95, gravel: 0.05 }, { wood: 0.03, crown: '#5f7a38' }), chalkcliff: g('#7f8e58', '#5f7642', '#f6f1e5', 1, { turf: 0.8, gravel: 0.2 }, { wood: 0.05, crown: '#5f6c40' }),
 });
 
 /** The colour of a meadow drifts from pale to deep, over tens of metres and over hundreds. */

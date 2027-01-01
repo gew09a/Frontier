@@ -10,7 +10,7 @@ export type { Detail, Paint, Poly, Prop, V3, Level };
 export const detailOf = (l: Level): Detail => (l === 0 ? 0 : 1);
 
 /** Whitewash under red tiles: the villages of the Southwest Cape. */
-export const WHITE: Style = { wall: ['#e6decd', '#d9cdb6', '#c9bda4'], wallSurf: 'plaster', thatch: ['#b4472f', '#8f3524'], thatchSurf: 'slate', roof: ['#a83a28', '#bb4a31', '#96331f'], roofSurf: 'slate', stone: ['#c9bfa8', '#a3977f'], timber: ['#6a5340', '#46362a'], cloth: ['#2f6f9c', '#b03327'] };
+export const WHITE: Style = { wall: ['#e6decd', '#d9cdb6', '#c9bda4'], wallSurf: 'plaster', thatch: ['#9c4a35', '#7f3628'], thatchSurf: 'slate', roof: ['#98412f', '#a54e38', '#873828'], roofSurf: 'slate', stone: ['#c9bfa8', '#a3977f'], timber: ['#6a5340', '#46362a'], cloth: ['#2f6f9c', '#b03327'] };
 const known = new Map<string, Prop>();
 /** A house of the kit in other clothes. Made once: a village has three of each. */
 export function house(kind: KitId, seed: number, d: Detail, style: Style): Prop { const e = KIT[kind], v = seed % e.variants, key = `${kind} ${v} ${d} ${style.wall[0]}`; let p = known.get(key); if (!p) { p = restyle(e.build(v, d), style); if (known.size > 90) known.clear(); known.set(key, p); } return p; }

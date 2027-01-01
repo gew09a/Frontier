@@ -1,7 +1,7 @@
 import { along, block, both, box, clearly, detailOf, finely, join, lantern, leaf, loft, many, part, pennants, pole, rnd, slung, tone, tube, waves, xf, type Level, type Paint, type Poly, type Prop, type V3 } from './tools.ts';
 
 /** The large things of the Southwest Cape: rope bridges with their gates, the seven lights, the mills, the arches, what hangs over the edges of the rocks. Metres; `l`: 0 close by, 1 across a bay, 2 from afar. */
-const BOARDS = tone('timber', '#8a7459', '#776249', '#9c8768'), POSTS = tone('timber', '#5f4633', '#513b2b', '#6f543e'), CABLE: Paint = { c: '#b39a68', surf: 'none', v: 0.05 }, TILES = tone('slate', '#a83a28', '#97321f', '#bb4a31'), WASH = tone('plaster', '#e9e1d0', '#ddd3bf', '#f0eadc', { top: 0.06 }), STONE = tone('brick', '#c4b99f', '#b0a58b', '#d3c9b1'), IRON: Paint = { c: '#3a3634', surf: 'metal' };
+const BOARDS = tone('timber', '#8a7459', '#776249', '#9c8768'), POSTS = tone('timber', '#5f4633', '#513b2b', '#6f543e'), CABLE: Paint = { c: '#b39a68', surf: 'none', v: 0.05 }, TILES = tone('slate', '#98412f', '#8a3928', '#a54e38'), WASH = tone('plaster', '#e9e1d0', '#ddd3bf', '#f0eadc', { top: 0.06 }), STONE = tone('brick', '#c4b99f', '#b0a58b', '#d3c9b1'), IRON: Paint = { c: '#3a3634', surf: 'metal' };
 
 // ── Bridges ──
 /** How high the cables hang over the boards: from the heads of the gates down to one's hand and up again. */

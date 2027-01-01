@@ -30,7 +30,7 @@ const ZONES = {
   eastwood: { earth: ['#8c5c34', 0.38, 0.62], leaf: ['#75683a', 0.6, 0.78], wear: 1, shade: ['#ffd2a8', 0.9], bounce: ['#b0703a', 0.13], edge: ['#ffcb7a', 0.20], foe: 0.30 },
   moors: { earth: ['#80746a', 0.4, 0.92], leaf: ['#77735e', 0.5, 0.94], wear: 0.9, shade: ['#e6e2f0', 0.85], bounce: ['#8a7078', 0.10], edge: ['#f2e2d0', 0.20], foe: 0.34 },
   westcape: { earth: ['#7d7a70', 0.6, 0.86], leaf: ['#68705e', 0.74, 0.9], wear: 0.8, shade: ['#e8eef0', 0.85], bounce: ['#7e8468', 0.10], edge: ['#f4ecd8', 0.20], foe: 0.34 },
-  southcape: { earth: ['#a4946a', 0.15, 0.96], leaf: ['#76843c', 0.38, 0.84], wear: 0.45, shade: ['#fff0dc', 0.8], bounce: ['#c8bc98', 0.14], edge: ['#ffeac0', 0.18], foe: 0.36 },
+  southcape: { earth: ['#a4946a', 0.15, 0.96], leaf: ['#70793e', 0.46, 0.82], wear: 0.55, shade: ['#fff0dc', 0.8], bounce: ['#c8bc98', 0.14], edge: ['#ffeac0', 0.18], foe: 0.36 },
   // To be looked at only (`&light=`): a wood in autumn, red and gold, and a marsh. Their land keeps its own colours.
   vale: { earth: ['#a0602c', 0.3, 0.7], leaf: ['#6b6a3a', 0, 1], wear: 1, shade: ['#ffc896', 1], bounce: ['#e08a34', 0.16], edge: ['#ffc25a', 0.26], foe: 0.2 },
   marsh: { earth: ['#6e6a44', 0.3, 0.66], leaf: ['#6b6a3a', 0, 1], wear: 1, shade: ['#cfe4c0', 1], bounce: ['#7d9150', 0.14], edge: ['#dff0b8', 0.22], foe: 0.34 },
