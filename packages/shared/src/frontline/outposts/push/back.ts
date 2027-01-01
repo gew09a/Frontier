@@ -62,7 +62,7 @@ export const partyOf = (o: OutpostsWar, p: Party): number => { const w = o.posts
 const hasFor = (s: Round, from: number): number => { const w = warAt(s.net, s.o, from); return w ? Math.floor(w.men - PUSH.back.keeps) : canGive(s, from, true); };
 /** As large as it takes for those of us who go together there, and a little by how serious it is. */
 function sizeOf(s: Round, a: OutpostsAround, p: Push, aim: number): number {
-  const q = PUSH.back, x = s.net.sites[aim]!, there = Object.entries(a.near ?? {}).reduce((m, [id, n]) => { const t = s.net.sites[siteNo(s.net, id as OutpostId)]; return t && hypot(t.x - x.x, t.z - x.z) < PUSH.hears ? m + (n ?? 0) : m; }, 0), us = Math.max(3, Math.round(Math.max(there, p.knot))), ans = answerAt(s.net, s.ans, aim);
+  const q = PUSH.back, x = s.net.sites[aim]!, there = Object.entries(a.heads ?? a.near ?? {}).reduce((m, [id, n]) => { const t = s.net.sites[siteNo(s.net, id as OutpostId)]; return t && hypot(t.x - x.x, t.z - x.z) < PUSH.hears ? m + (n ?? 0) : m; }, 0), us = Math.max(3, Math.round(Math.max(there, p.knot))), ans = answerAt(s.net, s.ans, aim);
   const large = Math.min(q.men.at(-1)!, Math.round(curve(us, q.us, q.men) * (q.share[0] + (q.share[1] - q.share[0]) * Math.min(1, p.force)) * Math.sqrt(surgeAt(ans, s.l.push?.at[aim] ?? 0, 'come')))), w = warAt(s.net, s.o, aim);
   /* A smaller one is still as large as it takes for those of ours who sit there. */ return shareOf(p) < 1 ? Math.min(large, Math.max(Math.round(large * shareOf(p)), w ? takes(w) + 1 : 0)) : large;
 }

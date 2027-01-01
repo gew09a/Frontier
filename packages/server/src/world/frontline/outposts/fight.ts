@@ -17,11 +17,11 @@ const upIn = (f: FrontWar, c: Camp): EnemyEntity[] => { const out: EnemyEntity[]
 const near = (p: PlayerEntity, d: { x: number; z: number }, m: number): boolean => Math.hypot(p.move.x - d.x, p.move.z - d.z) < m;
 
 /** For the rules (`Around.posts`): how many of us are at which of them, and where men of flesh fight it out so that numbers keep out of it. */
-export function aboutPosts(f: FrontWar): { near: Partial<Record<OutpostId, number>>; seen: Set<string> } | undefined {
-  const o = frontIn(f.zone); if (!o || !f.war.front) return undefined; const here: Partial<Record<OutpostId, number>> = {}, seen = new Set<string>();
-  for (const c of o.camps.values()) { /* Whoever holds one is there as long as he stands there, and need not touch a key for it: our men are on their way to him. Anywhere else a window that somebody has left open does not count. */ const held = warOf(f).posts[c.d.id]!.held?.by === 'ours'; let n = 0; for (const p of f.zone.players.values()) if (p.state !== 'dead' && (held || isActive(f.zone, p)) && near(p, c.d, HERE_M)) n++; if (n) here[c.d.id] = n; if (upIn(f, c).length) seen.add(c.d.id); }
+export function aboutPosts(f: FrontWar): { near: Partial<Record<OutpostId, number>>; heads: Partial<Record<OutpostId, number>>; seen: Set<string> } | undefined {
+  const o = frontIn(f.zone); if (!o || !f.war.front) return undefined; const here: Partial<Record<OutpostId, number>> = {}, heads: Partial<Record<OutpostId, number>> = {}, nearest = new Map<PlayerEntity, { id: OutpostId; m: number }>(), seen = new Set<string>();
+  for (const c of o.camps.values()) { /* Whoever holds one is there as long as he stands there, and need not touch a key for it: our men are on their way to him. Anywhere else a window that somebody has left open does not count. */ const held = warOf(f).posts[c.d.id]!.held?.by === 'ours'; let n = 0; for (const p of f.zone.players.values()) if (p.state !== 'dead' && (held || isActive(f.zone, p)) && near(p, c.d, HERE_M)) { n++; const m = Math.hypot(p.move.x - c.d.x, p.move.z - c.d.z); if (m < (nearest.get(p)?.m ?? Infinity)) nearest.set(p, { id: c.d.id, m }); } if (n) here[c.d.id] = n; if (upIn(f, c).length) seen.add(c.d.id); }
   for (const [id, c] of o.columns) if (fighting(f, c)) seen.add(`band:${id}`);
-  return { near: here, seen };
+  for (const { id } of nearest.values()) heads[id] = (heads[id] ?? 0) + 1; return { near: here, heads, seen };
 }
 
 /** Once a second: as many as the rules count have come for it. Those who have marched here before our eyes are the first of them (bands.ts). */

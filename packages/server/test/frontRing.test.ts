@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { FRONT_PLAN as plan, MESH, MEN, advance, backingOf, deed, fieldAt, frontOf, homeOf, layNow, newWar, openFront, outpostNet, siteNo, wholeAt, type Band, type News, type NodeId, type OutpostId, type War } from '@frontier/shared/frontline';
+import { FRONT_PLAN as plan, MESH, MEN, advance, backingOf, deed, fieldAt, frontOf, homeOf, layNow, mendReady, newWar, openFront, outpostNet, siteNo, wholeAt, type Band, type News, type NodeId, type OutpostId, type War } from '@frontier/shared/frontline';
 import { installLand } from '@frontier/shared';
 import { readLand } from '../src/world/land.ts';
 
@@ -67,6 +67,12 @@ describe('a ring that has been broken open', () => {
     for (const id of belt) p.give(id, 'ours', 9, 3); p.pass(3); expect(isShut(p.w)).toBe(true); expect(food()).toBeLessThanOrEqual(had);
     open(); p.pass(MESH.siege.opens / MIN + 61, { each: open }); expect(food()).toBeGreaterThan(had + 0.02); expect(food()).toBeLessThan(had + 0.08); expect(fieldAt(plan, p.w, TOWN.id)).toBeLessThan(starved + 400);
   }, 240_000);
+});
+describe('whom hunger has taken', () => {
+  it('does not lie ready again before there is something to eat for him, also when the way in is open', () => {
+    const w = play(false).w, whole = wholeAt(plan, TOWN.id) * MEN.field[TOWN.ring]!, f = w.front!; f.food = { ...f.food, [TOWN.id]: 0.2 }; (f.field ??= {})[TOWN.id] = whole * 0.1; for (let h = 0; h < 12; h++) mendReady(plan, w, TOWN.id, 60 * MIN); expect(fieldAt(plan, w, TOWN.id)).toBeGreaterThan(whole * 0.15); expect(fieldAt(plan, w, TOWN.id)).toBeLessThanOrEqual(whole * 0.2);
+    delete f.food[TOWN.id]; for (let h = 0; h < 12; h++) mendReady(plan, w, TOWN.id, 60 * MIN); expect(fieldAt(plan, w, TOWN.id)).toBeGreaterThan(whole * 0.9);
+  });
 });
 describe('those who come to help a town that is being stormed', () => {
   it('come for whoever is in it, not for those who hold the roads round it, and whoever is stopped on the road is not replaced at once', () => {

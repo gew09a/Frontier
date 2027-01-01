@@ -85,6 +85,12 @@ describe('whoever holds a post', () => {
     for (let i = 0; i < 12; i++) { const h = q().held; if (!h) break; h.sentAt = g.f.war.now + 60 * MIN; h.nextAt = g.f.war.now + 60 * MIN; g.f.war.front!.bands = g.f.war.front!.bands.filter((b) => b.via.at(-1) !== d.id); g.step(30_000, true); } expect(g.zone.now - g.p.lastInputAt).toBeGreaterThan(5.5 * MIN); expect(q().held?.by).toBe('ours');
   }, 240_000);
 });
+describe('whoever stands between two posts', () => {
+  it('is at both of them, and counts once where they add up how many of us there are', async () => {
+    const fight = await import('../src/world/frontline/outposts/fight.ts'), g = game(); g.step(1000); const all = m.f.outpostNet(g.f.plan).sites.flatMap((q) => (q.post ? [q.post] : [])), pair = all.flatMap((a) => all.flatMap((b) => { const r = Math.hypot(a.x - b.x, a.z - b.z); return a.id < b.id && r > 60 && r < 90 ? [[a, b] as const] : []; }))[0]!;
+    m.tele.teleportPlayer(g.zone, g.p, (pair[0].x + pair[1].x) / 2, (pair[0].z + pair[1].z) / 2); g.step(3000); const q = fight.aboutPosts(g.f)!, sum = (v: Partial<Record<OutpostId, number>>): number => Object.values(v).reduce((n: number, k) => n + (k ?? 0), 0); expect(sum(q.near)).toBeGreaterThan(1); expect(sum(q.heads)).toBe(1);
+  }, 240_000);
+});
 describe('a quarter that is being stormed', () => {
   it('gets its new men running, out of a door or through the gate: nobody stands beside one of us all of a sudden', async () => {
     const people = await import('../src/world/frontline/war/people.ts'), g = game(); g.step(1000); const d = g.f.plan.nodes.find((n) => n.name === 'Longbridge')!, n = (): War['nodes'][NodeId] => g.f.war.nodes[d.id], q = m.f.quartersOf(d)[1]!; m.tele.teleportPlayer(g.zone, g.p, q.x, q.z); g.step(8000);

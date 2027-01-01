@@ -17,7 +17,7 @@ export interface Around {
   /** People at a node. */ near?: Partial<Record<NodeId, number>>; /** Of these, who is in it: behind its wall, or in one of the camps before it. Left out: all of them. */ inside?: Partial<Record<NodeId, number>>; /** People at a picket. */ round?: Readonly<Record<string, number>>;
   /** Fights that are really going on, because somebody can see them. */ acted?: Partial<Record<NodeId, Acted>>; wagons?: Readonly<Record<number, Acted>>; pickets?: Readonly<Record<string, Acted>>;
   /** Convoys that stand still because somebody is fighting there. */ held?: ReadonlySet<number>;
-  /** The front (outposts/): how many of us are at an outpost, and where men of flesh fight just now, outposts by their id and parties as `band:<id>`. */ posts?: { readonly near: Readonly<Partial<Record<OutpostId, number>>>; readonly seen: ReadonlySet<string> };
+  /** The front (outposts/): how many of us are at an outpost, and where men of flesh fight just now, outposts by their id and parties as `band:<id>`. */ posts?: { readonly near: Readonly<Partial<Record<OutpostId, number>>>; /** Each of us once, at the nearest of those he is at: where people are added up. */ readonly heads?: Readonly<Partial<Record<OutpostId, number>>>; readonly seen: ReadonlySet<string> };
 }
 export interface Step { plan: FrontPlan; w: War; now: number; dt: number; a: Around; news: News[]; /** Roads from every node to the nearest one that is not ours; reckoned when somebody asks. */ far?: Map<NodeId, number>; /** And from the portal. */ out?: Map<NodeId, number> }
 export const HOUR = 3_600_000, DAY = 24 * HOUR;
