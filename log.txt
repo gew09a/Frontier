@@ -1,13 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontSpots.test.ts (6 tests) 8233ms
-   ✓ what has a spot of its own on this land (6)
-     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 389ms
-     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 563ms
+ ✓ packages/client/test/front-way.test.ts (4 tests) 23560ms
+   ✓ the way the arrow leads (4)
+     ✓ leads from the camp to everything a newcomer is sent for 9607ms
+     ✓ and from each heap to the next ones, from whichever side he comes 3986ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 2570ms
+     ✓ leads round the hairpins below Eastgate, the Moor Pass and the Coast Road gate, and not over the scarp between their legs, on foot and on a horse 1185ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  02:55:30
-   Duration  14.19s (tests 58%, transform 34%, import 7%)
+      Tests  4 passed (4)
+   Start at  02:55:25
+   Duration  23.77s (tests 100%)
 
