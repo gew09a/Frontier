@@ -1,38 +1,35 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontStreets.test.ts (12 tests) 21175ms
-   ✓ what stands in the streets (4)
-     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 786ms
-     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 483ms
-     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 3848ms
-   ✓ the way through while somebody is there (1)
-     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 7083ms
- ✓ packages/server/test/frontWar.test.ts (5 tests) 13120ms
-   ✓ node 1, with flesh on it (5)
-     ✓ falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 9604ms
-     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 918ms
-     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 489ms
-     ✓ is fought over again as soon as the first of a warband stands before the banner 746ms
- ✓ packages/server/test/frontOutpostsWorld.test.ts (9 tests) 18916ms
-   ✓ the front, where somebody stands before it (9)
-     ✓ has taken the place of the line and of the checkpoints 6654ms
-     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 3242ms
-     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 804ms
-     ✓ comes back to them if nobody stays 1620ms
-     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 1007ms
-     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 382ms
-     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2833ms
-     ✓ is told in small pieces while nothing happens 853ms
- ✓ packages/client/test/front-way-ring.test.ts (3 tests) 13240ms
-   ✓ the arrow and the ring round the portal (3)
-     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 3522ms
-     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 4713ms
-     ✓ where there is no gap it leads through the weakest one, and says so 824ms
- ✓ packages/client/test/art-beasts.test.ts (6 tests) 16ms
+ ✓ packages/server/test/frontTales.test.ts (25 tests) 84402ms
+   ✓ every quest there is (11)
+     ✓ leads to nothing that lies under a wall 14107ms
+     ✓ can be had, done and handed in, as written and as made for every node 25677ms
+     ✓ hangs on no board that cannot be done, and what hangs there can 19493ms
+     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 6155ms
+     ✓ puts the thief where the arrow goes, for as long as somebody is after him 4069ms
+     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 5561ms
+   ✓ the first evening (4)
+     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 398ms
+   ✓ what one really does (5)
+     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 469ms
+     ✓ leads to the old beast wherever it is this hour, and into its den when it has gone home 377ms
+ ✓ packages/server/test/frontReign.test.ts (5 tests) 1893ms
+   ✓ whose land it is (2)
+     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1484ms
+ ✓ packages/client/test/told.test.ts (5 tests) 4423ms
+   ✓ what a server has said of its world (5)
+     ✓ nothing: the page stays as it is 1042ms
+     ✓ something: the page comes once more, and then it is laid out for it 872ms
+     ✓ our own bodies are kept where the server says so, and nothing is asked for 492ms
+     ✓ is kept for each world by itself 855ms
+     ✓ wins over the front in the address, and never goes round in circles 1162ms
+ ✓ packages/client/test/ranges.test.ts (5 tests) 552ms
+   ✓ how far things are seen (5)
+     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 547ms
 
- Test Files  5 passed (5)
-      Tests  35 passed (35)
-   Start at  04:01:49
-   Duration  71.12s (tests 94%, transform 4%, import 2%)
+ Test Files  4 passed (4)
+      Tests  40 passed (40)
+   Start at  04:01:46
+   Duration  93.94s (tests 98%, import 2%, transform 1%)
 
