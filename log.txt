@@ -1,31 +1,5 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/frontWar.test.ts (5 tests) 14827ms
-   ✓ node 1, with flesh on it (5)
-     ✓ falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 7223ms
-     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 783ms
-     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 422ms
-     ✓ is fought over again as soon as the first of a warband stands before the banner 528ms
- ✓ packages/server/test/nearBorder.test.ts (10 tests) 25344ms
-   ✓ without the switch (1)
-     ✓ there is the coast alone, in the frame it always had 766ms
-   ✓ Eastwood Vale behind Eastgate (9)
-     ✓ leaves the coast as it is to the bit, before its ground is there and after 2998ms
-     ✓ has no step along its whole border, nor have the others 9422ms
-     ✓ is entered by an open gate, on a road that goes on, and the other neighbors have theirs 907ms
-     ✓ has trees where they are drawn, none on the road, and beasts of its own 4368ms
-     ✓ has walls of loose stone on the sheep hills of the Western Cape: one stands before them, and none is on a road 1096ms
-     ✓ comes when somebody walks up to it, is under whoever is put right into it, and whoever falls there wakes up on the coast 3412ms
- ✓ packages/client/test/cards.test.ts (3 tests) 275ms
- ✓ packages/server/test/capeBridges.test.ts (6 tests) 3578ms
-   ✓ the bridges between the rocks (3)
-     ✓ carry whoever walks there, from rim to rim and back 1234ms
-   ✓ the sand of the Western Cape (3)
-     ✓ has a hundred ships on it, each where she can be seen whole, and nobody gets caught among them 363ms
-
- Test Files  4 passed (4)
-      Tests  24 passed (24)
-   Start at  06:58:52
-   Duration  46.94s (tests 94%, transform 4%, import 2%)
-
+packages/shared/src/frontline/news.ts(105,53): error TS2366: Function lacks ending return statement and return type does not include 'undefined'.
+packages/shared/src/frontline/news.ts(113,31): error TS2339: Property 'id' does not exist on type '{ t: "outpostTaken"; id: `o${number}`; by: Side; was: Side | null; } | { t: "outpost"; id: `o${number}`; by: Side | null; was: Side | null; why: "back" | "joined" | "left" | "manned" | "order" | "starved" | "swept"; } | ... 4 more ... | ...'.
+  Property 'id' does not exist on type '{ t: "gathers"; at: SiteId; aim: `o${number}`; men: number; ms: number; }'.
+packages/shared/src/frontline/news.ts(113,45): error TS2339: Property 'id' does not exist on type '{ t: "outpostTaken"; id: `o${number}`; by: Side; was: Side | null; } | { t: "outpost"; id: `o${number}`; by: Side | null; was: Side | null; why: "back" | "joined" | "left" | "manned" | "order" | "starved" | "swept"; } | ... 4 more ... | ...'.
+  Property 'id' does not exist on type '{ t: "gathers"; at: SiteId; aim: `o${number}`; men: number; ms: number; }'.
