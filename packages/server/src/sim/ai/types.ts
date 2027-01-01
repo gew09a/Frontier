@@ -11,7 +11,7 @@ import type { Zone } from '../zone.ts';
  *   idle ⇄ march → alert
  *                    any of these → evade → idle
  */
-export type AiStateId = 'idle' | 'roam' | 'march' | 'alert' | 'chase' | 'attack' | 'cast' | 'evade' | /** After another animal, or away from one (see hunt.ts). */ 'hunt' | 'flee' | /** Has had enough, for the moment (see nerve.ts). */ 'break' | /** Somebody who is no player holds him up (see scuffle.ts). */ 'scuffle' | /** For help, the second world (see runner.ts). */ 'runs';
+export type AiStateId = 'idle' | 'roam' | 'march' | 'alert' | 'chase' | 'attack' | 'cast' | 'evade' | /** After another animal, or away from one (see hunt.ts). */ 'hunt' | 'flee' | /** Has had enough, for the moment (see nerve.ts). */ 'break' | /** Somebody who is no player holds him up (see scuffle.ts). */ 'scuffle' | /** For help, the second world (see runner.ts). */ 'runs' | /** To his place behind the works, and there he waits for somebody (see stand.ts). */ 'stand';
 
 export interface EnemyAi {
   state: AiStateId;
@@ -58,6 +58,12 @@ export interface EnemyAi {
   /** Why it is about to give up (senses.ts), for whoever sees it turn round. */
   quits: EvadeWhy | null;
 }
+
+/** A place somebody keeps to. He fights whoever comes within `r` of it; behind works, whoever is beyond them only within `over`, the length of an arm. Whoever shoots does so as far as he always does. */
+export interface Stand { readonly x: number; readonly z: number; readonly r: number; /** Which way is out. */ readonly out?: number; readonly over?: number; /** Up on a platform: so high above the ground. */ readonly up?: number }
+
+/** He stands on the other side of the works: one strikes over them, and does not go round. */
+export const isBeyond = (s: Stand, p: { x: number; z: number }): boolean => s.out !== undefined && (p.x - s.x) * Math.sin(s.out) + (p.z - s.z) * Math.cos(s.out) > 0;
 
 /** The part of a damaged town that is not safe any more: a ring around the centre. */
 export interface Yard { x: number; z: number; from: number; to: number }

@@ -302,6 +302,15 @@ function hiddenBetween(world: CollisionWorld, floors: Floors, ax: number, ya: nu
 }
 const holds = (c: { hx: number; hz: number; yaw: number }, dx: number, dz: number): boolean => { const s = Math.sin(c.yaw), co = Math.cos(c.yaw); return Math.abs(dx * co - dz * s) < c.hx && Math.abs(dx * s + dz * co) < c.hz; };
 
+/** The same where one of the two stands on a tower or a platform: what is lower than the line from eye to eye hides nobody. `ay`, `by`: how high their feet are. */
+export function hiddenFromAbove(world: CollisionWorld, ax: number, ay: number, az: number, bx: number, by: number, bz: number): boolean {
+  const len = Math.hypot(bx - ax, bz - az), steps = Math.ceil(len / 0.4), at = (c: Collider, x: number, z: number, more = 0): boolean => { if (c.k === 'circle') return (x - c.x) ** 2 + (z - c.z) ** 2 < (c.r + more) ** 2; const s = Math.sin(c.yaw), co = Math.cos(c.yaw); return Math.abs((x - c.x) * co - (z - c.z) * s) < c.hx + more && Math.abs((x - c.x) * s + (z - c.z) * co) < c.hz + more; };
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps, x = ax + (bx - ax) * t, z = az + (bz - az) * t, eye = ay + 1.5 + (by - ay) * t, land = world.height(x, z); if (land > eye) return true;
+    for (const c of world.query(x, z, 0)) if (c.h >= 1.6 && land + c.h > eye && at(c, x, z) && !at(c, ax, az, 0.3) && !at(c, bx, bz, 0.3)) return true;
+  }
+  return false;
+}
 /** True when a tall collider, or a hill in country that has them, sits between two points. Low props never block. */
 /** `ya`, `yb`: how high the feet of the two are; given only when one of them is under water, and then hills and rocks count by their height. */
 export function lineOfSightBlocked(world: CollisionWorld, ax: number, az: number, bx: number, bz: number, ya?: number, yb?: number): boolean {

@@ -4,6 +4,7 @@ import { canSee, distance, edgeDistance, livingPlayer } from '../combat/rules.ts
 import { isAloft, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
 import { inTown, nearbySafe } from '../safe.ts';
 import { around, emitAt, type Zone } from '../zone.ts';
+import { isBeyond, type Stand } from './types.ts';
 import { atWallsEnd } from './wayRound.ts';
 
 /** Close enough that a challenger pulls at the lower melee threshold. */
@@ -58,6 +59,18 @@ export function lookForPrey(zone: Zone, e: EnemyEntity): void {
     if (d < bestD && canSee(zone, e, o) && (d <= close || !besidePerson(zone, o))) { best = o; bestD = d; }
   }
   if (best) addThreatTo(zone, e, best.id, 1);
+}
+
+/** Beyond this many metres nobody throws anything from where he stands. */
+const THROWS_M = 24;
+/** Of those he knows of, whoever he can get at without leaving his place: the one he has already, or the one he is angriest with. */
+export function foeAtHand(zone: Zone, e: EnemyEntity, s: Stand): PlayerEntity | null {
+  const t = e.threat, far = e.def.preferredRange > 6 ? THROWS_M : 0, can = (p: PlayerEntity | null): p is PlayerEntity => {
+    if (!p || isAloft(p) || p.own?.unnoticed || p.aboard) return false; const dx = p.move.x - s.x, dz = p.move.z - s.z, d = Math.hypot(dx, dz);
+    return (s.up === undefined && d <= (isBeyond(s, p.move) ? s.over ?? s.r : s.r)) || (d <= far && canSee(zone, e, p));
+  };
+  let best: PlayerEntity | null = null, most = 0; for (const [id, amount] of t.entries) { const p = livingPlayer(zone, id); if (!can(p)) continue; const v = t.target === id && zone.now < t.forcedUntil ? Infinity : amount * (e.target === id ? 1.2 : 1); if (v > most) { most = v; best = p; } }
+  e.ai.usefulAt = e.ai.provokedAt = zone.now; if (best && e.target !== best.id) { e.target = t.target = best.id; emitAt(zone, { e: 'aggro', id: e.id, target: best.id }, e.move.x, e.move.z); } return best;
 }
 
 const quit = (e: EnemyEntity, why: EvadeWhy): null => { e.ai.quits = why; return null; };

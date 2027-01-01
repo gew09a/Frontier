@@ -8,10 +8,10 @@ import { girth, terrain, type Zone } from '../zone.ts';
 import { continueCast, tryAbility } from './abilities.ts';
 import { losesNerve, noticed } from './nerve.ts';
 import { NOTICES, RUNNING } from './runner.ts';
-import { currentFoe } from './senses.ts';
+import { currentFoe, foeAtHand } from './senses.ts';
 import { steerToward } from './steering.ts';
 import { atWallsEnd, roundabout } from './wayRound.ts';
-import { stopMoving, type AiState, type AiStateId } from './types.ts';
+import { isBeyond, stopMoving, type AiState, type AiStateId } from './types.ts';
 
 /** Distances beyond this make an enemy a ranged fighter. */
 const RANGED_FROM = 6;
@@ -26,7 +26,7 @@ const CROWDED = 0.45;
 const RETREAT_MS = 1100;
 const RETREAT_EVERY_MS = 7000;
 
-const isRanged = (e: EnemyEntity): boolean => e.def.preferredRange > RANGED_FROM;
+export const isRanged = (e: EnemyEntity): boolean => e.def.preferredRange > RANGED_FROM;
 const yawTo = (e: Entity, t: Entity): number => Math.atan2(xFor(e.move.x, t.move.x) - e.move.x, t.move.z - e.move.z);
 
 /** Farthest a ranged enemy stands from its target and still reaches it with its main spell. */
@@ -104,7 +104,7 @@ function waitsAt(zone: Zone, e: EnemyEntity, foe: PlayerEntity, ring: number): n
   return ai.row === 0 ? null : rowAt(ring, ai.row);
 }
 
-function walkTo(zone: Zone, e: EnemyEntity, x: number, z: number, pace: number): void {
+export function walkTo(zone: Zone, e: EnemyEntity, x: number, z: number, pace: number): void {
   const { ai, move } = e, way = zone.dungeon ? zone.dungeon.way(e, x, z) : caveWay(zone, move.x, move.z, x, z);
   // Indoors: round the corner first. In a cave as well, and through its mouth.
   if (way) { x = way.x; z = way.z; } else x = xFor(move.x, x);
@@ -135,6 +135,7 @@ export const alertState: AiState = {
   },
   tick(zone, e) {
     if (zone.front && RUNNING.get(e)?.ended === null) return 'runs';
+    if (e.stand) return 'stand';
     const foe = currentFoe(zone, e);
     if (!foe) return 'evade';
     e.ai.lookYaw = yawTo(e, foe);
@@ -184,8 +185,8 @@ function workUp(zone: Zone, e: EnemyEntity, foe: PlayerEntity, reached: boolean)
 
 /** Things both fighting states do first. Returns the state to switch to, or the foe to fight. */
 function act(zone: Zone, e: EnemyEntity): AiStateId | PlayerEntity {
-  const foe = currentFoe(zone, e);
-  if (!foe) return 'evade';
+  const foe = e.stand ? foeAtHand(zone, e, e.stand) : currentFoe(zone, e);
+  if (!foe || (e.stand?.over !== undefined && !isRanged(e) && isBeyond(e.stand, foe.move))) return e.stand ? 'stand' : 'evade';
   if (losesNerve(zone, e)) return 'break';
   // Whoever is inside a town cannot be hurt from outside either.
   if (inTown(zone, foe.move.x, foe.move.z)) return foe;

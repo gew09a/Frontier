@@ -2,6 +2,7 @@ import { bandKey, outpostNet, outpostOf, tellPosts, outpostLook, viewKeyOf, wire
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { FrontWar } from '../war/state.ts';
 import { fighting } from './bands.ts';
+import { isBarred } from './defend.ts';
 import { emptyWire, warOf, type Front } from './state.ts';
 
 /** What the page hears of the front: the net and everything on it when somebody comes in, then what has changed; and every few seconds who is on the road. In between it lets them walk on by itself. */
@@ -11,7 +12,7 @@ const LATE_MS = 8000;
 const textOf = (f: FrontWar, w: WireOutpost): string => JSON.stringify({ ...w, due: w.due === undefined ? null : w.due === 0 ? 0 : Math.round((f.war.now + w.due) / LATE_MS) });
 
 /** Once a second, after the rules: what is known of all of them now. */
-export function look(f: FrontWar, o: Front): void { const q = frontOf(f.plan, f.war); if (!q) return; const list = wireOutposts(q, o.raise), net = outpostNet(f.plan); o.wires = new Map(list.map((w) => [w.id, w])); tellPosts(f.plan, list.flatMap((w) => { const d = outpostOf(net, w.id); return d ? [{ d, w }] : []; })); }
+export function look(f: FrontWar, o: Front): void { const q = frontOf(f.plan, f.war); if (!q) return; const list = wireOutposts(q, o.raise), net = outpostNet(f.plan); for (const w of list) { const c = w.lvl >= 16 ? o.camps.get(w.id) : undefined; if (c && isBarred(f, c)) w.shut = true; } o.wires = new Map(list.map((w) => [w.id, w])); tellPosts(f.plan, list.flatMap((w) => { const d = outpostOf(net, w.id); return d ? [{ d, w }] : []; })); }
 export function tellFront(f: FrontWar, o: Front): void {
   const list: WireOutpost[] = [];
   for (const [id, w] of o.wires) { const text = textOf(f, w); if (o.told.get(id) !== text) { o.told.set(id, text); list.push(w); } }

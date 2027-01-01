@@ -12,6 +12,7 @@ import { drag, tendOurMen } from './ours/habits.ts';
 import { lineLife } from './ours/men.ts';
 import { reserveLife, tendReserve } from './ours/reserve.ts';
 import { buildWalls, tellLine } from './ours/walls.ts';
+import { defendCamps } from './defend.ts';
 import { tendBanners, tendFights } from './fight.ts';
 import { rollGoing } from './going.ts';
 import { frontIn, openIn, outpostSpawn, warOf, type Column, type Front } from './state.ts';
@@ -34,6 +35,7 @@ export const outpostsOfTheShore: FrontPart = {
     if (zone.now >= o.stepAt) { const dt = o.stepAt === 0 ? STEP_MS : Math.min(5000, zone.now - o.stepAt + STEP_MS); /* A quarter of a second beside the step of the war itself, from the second time on. */ o.stepAt = zone.now + (o.stepAt === 0 ? STEP_MS * 1.25 : STEP_MS); o.halfAt = zone.now + STEP_MS / 4; tendBanners(f, o, dt * f.fast); look(f, o); tellFront(f, o); tellLine(f); tendTraffic(f); }
     // What of it is flesh and timber, in a step of its own.
     else if (o.halfAt > 0 && zone.now >= o.halfAt) { o.halfAt = 0; tendBands(f, o); tendFights(f, o); tendCamps(f, o); tendOurMen(f); tendReserve(f); }
+    defendCamps(f, o, () => { look(f, o); for (const c of o.camps.values()) c.wire = o.wires.get(c.d.id) ?? c.wire; tellFront(f, o); });
     buildCamps(f, o); buildWalls(f); drag(f, 0.05); rollBands(f); rollGoing(f); walkIn(zone, o); rollCarts(f); tendOurs(f);
   },
   arrived(zone, p) { const f = warIn(zone), o = frontIn(zone); if (f && o) tellNewcomer(f, o, p); },
