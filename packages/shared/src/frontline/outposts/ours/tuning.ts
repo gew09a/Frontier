@@ -17,6 +17,7 @@ export const OURS = {
    * is fought over again and again bleeds all of it.
    */
   reserve: 40, place: 12, calls: 15 * MIN, fresh: 7 * MIN, heals: 12 * HOUR, /** So much timber lies ready in each of our places for what is being built further out. */ timber: 30,
+  /** They come from as far off as this on foot: a front that goes round a town of theirs is a long way from the next place of ours. */ far: 9000,
   /** In one party to the line; with many missing more parties are on the road: one more for so many, up to so many more; and one more wagon for so many loads. */ party: 8, parties: [25, 24], wagons: [20, 12],
   /** So many set out to join what one of us has taken, and hold a fresh fire against the few who come first; from nobody who cannot lend so many, unless there is nobody else. */ join: 5, lends: 3, /** And nobody sets out from where ours have been for less than this: they dig in there first. So the further one of us runs ahead of the line the longer he has to hold what he takes. */ settles: 45 * MIN,
   /** With its strong point gone an outpost waits so long until another one takes it over; none belongs to one further off than this. */ orphan: 20 * MIN, apart: 420,
