@@ -1,1 +1,15 @@
-N 20 seed 1: the coast is ours after 28 days. 6357 hours played. 0.1 took Greenfield (village), 15 of us against 140 and 202 who lie ready, 409 to fell, stores 1.00, ring 0.25, chance 0.92; 0.1 took Northwatch (post), 12 of us against 84 and 46 who lie ready, 135 to fell, stores 0.84, ring 0.29, chance 0.92; 1.2 took Saltmouth (village), 9 of us against 147 and 0 who lie ready, 172 to fell, stores 0.62, ring 0.91, chance 0.92; 2.1 took Southwood Camp (works), 11 of us against 101 and 979 who lie ready, 420 to fell, stores 1.00, ring 0.85, chance 0.48; 2.1 took Stonehill Quarry (works), 15 of us against 103 and 979 who lie ready, 526 to fell, stores 1.00, ring 0.51, chance 0.65; 4.0 took Northwood Mill (works), 8 of us against 121 and 92 who lie ready, 217 to fell, stores 0.15, ring 1.00, chance 0.92; 4.2 took Longbridge (village), 19 of us against 158 and 365 who lie ready, 528 to fell, stores 0.30, ring 1.00, chance 0.92; 6.3 took Riverwatch (post), 9 of us against 81 and 107 who lie ready, 191 to fell, stores 0.54, ring 1.00, chance 0.92; 9.2 took Eastbrook (village), 24 of us against 162 and 750 who lie ready, 916 to fell, stores 0.43, ring 1.00, chance 0.48; 10.1 took Highridge Mine (post), 13 of us against 85 and 407 who lie ready, 491 to fell, stores 0.47, ring 1.00, chance 0.50; 12.1 took Southford (village), 18 of us against 156 and 411 who lie ready, 573 to fell, stores 0.25, ring 1.00, chance 0.82; 14.3 took Vhar War Camp (warcamp), 15 of us against 192 and 131 who lie ready, 336 to fell, stores 0.14, ring 1.00, chance 0.92; 27.1 took Eastgate (town), 17 of us against 304 and 1 who lie ready, 336 to fell, stores 0.05, ring 1.00, chance 0.83
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/aldermark.test.ts (14 tests) 95360ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 87949ms
+     ✓ remembers who was killed, also while nobody is there 1348ms
+   ✓ getting about (6)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4705ms
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  16:52:52
+   Duration  103.84s (tests 92%, transform 7%, import 1%)
+
