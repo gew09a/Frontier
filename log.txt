@@ -1,19 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontOutpostsWorld.test.ts (9 tests) 25258ms
-   ✓ the front, where somebody stands before it (9)
-     ✓ has taken the place of the line and of the checkpoints 6663ms
-     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 3007ms
-     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 770ms
-     ✓ comes back to them if nobody stays 1594ms
-     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 1013ms
-     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 386ms
-     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2810ms
-     ✓ is told in small pieces while nothing happens 817ms
+ ✓ packages/server/test/frontHalls.test.ts (19 tests) 17067ms
+   ✓ what they are inside (6)
+     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 5378ms
+   ✓ a shrine (1)
+     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1314ms
+   ✓ one of them in the land (6)
+     ✓ a door one goes through, a fight, and out again before it 367ms
+     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 673ms
+     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 713ms
+     ✓ and whoever stands in the camp then sees them get up and go, one after the other 1313ms
 
  Test Files  1 passed (1)
-      Tests  9 passed (9)
-   Start at  02:55:31
-   Duration  25.47s (tests 100%)
+      Tests  19 passed (19)
+   Start at  02:55:47
+   Duration  17.26s (tests 99%)
 
