@@ -11,7 +11,7 @@ import type { CoverId, DressKind } from './types.ts';
 export type DressOdds = readonly [DressKind, number, number, number, number];
 /** Least and greatest depth of water a thing lies in; a least of 0 will do with dry ground. Left out of the list: dry ground only. */
 export const DRESS_WET: Readonly<Partial<Record<DressKind, readonly [least: number, most: number]>>> = {
-  lilypads: [0.25, 2], papyrus: [0, 0.8], knees: [0, 0.7], breathers: [0, 0.35], seaweed: [0, 0.5], kelp: [1.8, 12], shells: [0, 0.4],
+  lilypads: [0.25, 2], papyrus: [0, 0.8], knees: [0, 0.7], breathers: [0, 0.35], seaweed: [0, 0.5], wrack: [0, 0.6], kelp: [1.8, 12], shells: [0, 0.4],
 };
 
 export interface CoverPart {
@@ -114,6 +114,6 @@ export const BIOME_DRESS: Readonly<Record<BiomeId, readonly DressOdds[]>> = alik
   valemead: [['hazel', 5, 0.7, 1.2, 0.7], ['fernclump', 6, 0.7, 1.1, 0.7], ['stones', 9, 0.6, 1.6, 0.4], ['twigs', 5, 0.7, 1.2, 0]],
   copperwood: [['hazel', 9, 0.7, 1.2, 0.7], ['fernclump', 6, 0.7, 1.1, 0.6], ['mushrooms', 9, 0.8, 1.7, 0.6], ['mossstones', 12, 0.7, 1.7, 0.3], ['twigs', 14, 0.7, 1.4, 0]],
   moorheath: [['heatherbush', 46, 0.7, 1.5, 0.45], ['stones', 14, 0.7, 1.8, 0.4], ['skull', 0.5, 0.8, 1, 0]], silvergrass: [['stones', 7, 0.6, 1.6, 0.4], ['heatherbush', 8, 0.6, 1.1, 0.7], ['skull', 0.6, 0.8, 1.1, 0]],
-  sheepdown: [['stones', 8, 0.6, 1.4, 0.5], ['gorse', 3, 0.5, 0.9, 0.9]], wetsand: [['shells', 14, 0.7, 1.3, 0.6], ['driftwood', 6, 0.6, 1.4, 0.4], ['seaweed', 26, 0.6, 1.5, 0.5], ['stones', 6, 0.6, 1.3, 0.7]],
+  sheepdown: [['stones', 8, 0.6, 1.4, 0.5], ['gorse', 3, 0.5, 0.9, 0.9]], wetsand: [['shells', 14, 0.7, 1.3, 0.6], ['driftwood', 6, 0.6, 1.4, 0.4], ['wrack', 7, 0.7, 1.5, 0.6], ['stones', 6, 0.6, 1.3, 0.7]],
   chalkdown: [['stones', 9, 0.6, 1.4, 0.5], ['gorse', 3, 0.5, 0.9, 0.9]],
 });
