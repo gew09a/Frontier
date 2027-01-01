@@ -38,6 +38,10 @@ describe('a place that is shut in', () => {
   }, 120_000);
 });
 describe('a town that is open', () => {
+  it('shows nobody who has marched out of it, also right after a fight there', () => {
+    const plan = m.f.FRONT_PLAN, d = plan.nodes.find((n) => n.name === 'Longbridge')!; let w = m.f.newWar(plan, 0, 1); w = { ...w, now: 3 * 60 * MIN, front: m.f.openFront(plan, w, null) }; w = m.f.deed(plan, w, { t: 'quarter', node: d.id, quarter: 0 }).war; expect(m.f.isAssault(w.nodes[d.id], w.now)).toBe(true); w.budget[d.id]! -= 25;
+    w = m.f.advance(plan, w, { now: w.now + 1000, online: 12, near: {}, posts: { near: {}, seen: new Set() } }).war; expect(m.f.onFeet(w.nodes[d.id])).toBeLessThanOrEqual(m.f.menAt(w, d.id) + 0.5);
+  }, 120_000);
   it('gets no more help than finds room in what is still theirs: nobody waits in it whom one never sees', () => {
     const plan = m.f.FRONT_PLAN, d = plan.nodes.find((n) => n.name === 'Longbridge')!; let w = m.f.newWar(plan, 0, 1); w = { ...w, now: 3 * 60 * MIN, front: m.f.openFront(plan, w, null) };
     // Twenty-four of us have taken all of it but one camp and the quarter of the officer.

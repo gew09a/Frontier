@@ -32,7 +32,7 @@ export function strikes(s: Round, a: OutpostsAround, d: NodeDef, t: TownWar): vo
   if (t.blow) {
     if (now < t.blow.until) return; const way = wayOf(s, d, t.blow.at, siteNo(s.net, t.blow.aim)), from = siteNo(s.net, t.blow.at), town = t.blow.at === d.id, men = Math.min(t.blow.men, /* Those they wanted to meet have gone home. */ us < 1 || a.online <= 0 ? q.few[1] : Infinity, town ? liesReady(s, d) : canGive(s, from, true));
     // What they wanted is not ours any more, or is being fought over: another one, from where they stand.
-    if (!way || !open(s, a, siteNo(s.net, t.blow.aim))) { const next = aimFor(s, a, d, t, from); if (next === null || t.blow.turned) { off(); return; } t.blow = { ...t.blow, aim: s.net.sites[next]!.id as OutpostId, turned: true }; return; } if (men < q.least) { off(); return; }
+    if (!way || !open(s, a, siteNo(s.net, t.blow.aim)) || (us < 1 && tired(s, siteNo(s.net, t.blow.aim)))) { const next = aimFor(s, a, d, t, from); if (next === null || t.blow.turned) { off(); return; } t.blow = { ...t.blow, aim: s.net.sites[next]!.id as OutpostId, turned: true }; return; } if (men < q.least) { off(); return; }
     leave(s, d, t.blow, way, men); delete t.blow; t.blows = (t.blows ?? 0) + 1; t.sallyAt = now + between(a.dice, q.every[0], q.every[1]) * (a.online <= 0 ? PACE.night.asleep : us < 1 ? q.alone : 1) - q.gathers; return;
   }
   if (now < t.sallyAt) return; const storm = (s.p.stormed?.(d.id) ?? 0) > 0, size = storm || us < 1 || a.online <= 0 ? between(a.dice, q.few[0], q.few[1]) : curve(Math.max(us, PUSH.back.us[0]), PUSH.back.us, PUSH.back.men) * between(a.dice, 0.92, 1.05), outside = ((t.blows ?? 0) + 1) % q.outside === 0;

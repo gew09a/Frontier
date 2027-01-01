@@ -36,6 +36,9 @@ describe('a ring that is closed', () => {
   it('holds by itself while nobody of us is there: fewer come, less often, and posts that have been dug in stand', () => {
     const p = play(); p.pass(1); const ring = p.ring(); p.pass(240, { online: 12 }); const all = blows(p, ring); expect(all.length).toBeGreaterThan(5); expect(all.length).toBeLessThanOrEqual(16); for (const b of all) expect(b.came).toBeLessThanOrEqual(9); expect(ring.filter((id) => p.w.front!.posts[id]!.by !== 'ours' && blows(p, [id]).length)).toEqual([]); expect(isShut(p.w)).toBe(true);
   }, 240_000);
+  it('is not tried again at the post that has just been weakened while nobody of us is there', () => {
+    const p = play(); p.pass(1); const ring = p.ring(), weak = ring[0]!; p.pass(360, { online: 2, each: () => { const w = p.w.front!.posts[weak]!; if (!w.fight) w.men = 3; } }); const all = blows(p, ring); expect(all.length).toBeGreaterThan(10); expect(blows(p, [weak])).toEqual([]);
+  }, 240_000);
   it('with five men in each post that has been dug in lasts a night and a day with nobody there', () => {
     const p = play(); p.pass(1); const ring = p.ring(); for (const id of ring) p.give(id, 'ours', 5, 3); let open = 0; p.pass(18 * 60, { online: 2, each: () => { if (!isShut(p.w)) open += 0.25; } }); expect(blows(p, ring).length).toBeGreaterThan(20); expect(open).toBe(0); expect(p.w.front!.food![TOWN.id]).toBeLessThan(0.3);
   }, 240_000);
