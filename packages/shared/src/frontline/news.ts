@@ -101,6 +101,7 @@ export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?:
     default: return sayFront(plan, n);
   }
 }
+const minutes = (ms: number): string => { const m = Math.max(1, Math.round(ms / 60_000)); return m === 1 ? 'about a minute' : `about ${m} minutes`; };
 /** The same of the front. What nobody has to act on is only said to those who are there. */
 function sayFront(plan: FrontPlan, n: OutpostNews): { text: string; loud: Loud; bad?: true; post?: SiteId; place?: NodeId } | null {
   if (n.t === 'bandOut') {
@@ -109,6 +110,8 @@ function sayFront(plan: FrontPlan, n: OutpostNews): { text: string; loud: Loud; 
     return n.job === 'join' ? { text: `Our soldiers are on their way to ${to}. They need about ${min === 1 ? 'a minute' : `${min} minutes`}.`, loud: 'near', post } : null;
   }
   if (n.t === 'shutIn') return n.shut ? { text: `${Cap(siteName(plan, n.node))} is cut off. No more Vhar soldiers or supplies can get in while the ring around it holds.`, loud: 'all', place: n.node } : { text: `The Vhar have a way into ${siteName(plan, n.node)} again.`, loud: 'all', bad: true, place: n.node };
+  if (n.t === 'gathers') return { text: `About ${n.men} Vhar soldiers are gathering at ${siteName(plan, n.at)}. They will attack ${siteName(plan, n.aim)} in ${minutes(n.ms)}.`, loud: 'land', bad: true, post: n.aim };
+  if (n.t === 'gathersOff') return { text: `The Vhar at ${siteName(plan, n.at)} have called off their attack.`, loud: 'near', post: n.aim };
   if (n.t === 'outpostGoes') return null;
   const at = siteName(plan, n.id), post = n.id;
   switch (n.t) {
