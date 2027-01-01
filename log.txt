@@ -1,15 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (14 tests) 95360ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 87949ms
-     ✓ remembers who was killed, also while nobody is there 1348ms
-   ✓ getting about (6)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4705ms
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 5734ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 648ms
+     ✓ mage against one of its own level: wins, and notices 347ms
+     ✓ ranger against one of its own level: wins, and notices 328ms
+     ✓ the first enemy forgives everything, an elite does not 1399ms
+     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 314ms
 
  Test Files  1 passed (1)
-      Tests  14 passed (14)
-   Start at  16:52:52
-   Duration  103.84s (tests 92%, transform 7%, import 1%)
+      Tests  20 passed (20)
+   Start at  16:54:33
+   Duration  12.71s (transform 46%, tests 45%, import 9%)
 
