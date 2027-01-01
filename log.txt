@@ -1,1 +1,17 @@
-N 20 seed 1: the coast is ours after 22 days. 5088 hours played. 0.1 took Northwatch (post), 11 of us against 35 and 0 who lie ready, 54 to fell, stores 0.84, ring 0.33, chance 0.92; 0.2 took Greenfield (village), 14 of us against 150 and 150 who lie ready, 332 to fell, stores 1.00, ring 0.71, chance 0.74; 1.1 took Saltmouth (village), 12 of us against 151 and 117 who lie ready, 294 to fell, stores 0.82, ring 0.92, chance 0.68; 5.2 took Longbridge (village), 9 of us against 150 and 74 who lie ready, 234 to fell, stores 0.21, ring 1.00, chance 0.57; 5.3 took Riverwatch (post), 4 of us against 30 and 289 who lie ready, 87 to fell, stores 1.00, ring 0.49, chance 0.89; 6.0 took Highridge Mine (post), 7 of us against 70 and 453 who lie ready, 155 to fell, stores 1.00, ring 0.68, chance 0.86; 6.1 took Northwood Mill (works), 8 of us against 121 and 79 who lie ready, 206 to fell, stores 0.25, ring 1.00, chance 0.59; 7.1 took Southwood Camp (works), 13 of us against 124 and 109 who lie ready, 238 to fell, stores 0.31, ring 0.85, chance 0.92; 8.0 took Stonehill Quarry (works), 21 of us against 131 and 361 who lie ready, 499 to fell, stores 0.75, ring 0.97, chance 0.74; 13.1 took Eastbrook (village), 20 of us against 158 and 271 who lie ready, 437 to fell, stores 0.39, ring 1.00, chance 0.88; 14.1 took Southford (village), 18 of us against 156 and 310 who lie ready, 476 to fell, stores 0.42, ring 1.00, chance 0.54; 16.1 took Vhar War Camp (warcamp), 21 of us against 197 and 190 who lie ready, 398 to fell, stores 0.26, ring 1.00, chance 0.67; 21.2 took Eastgate (town), 20 of us against 180 and 0 who lie ready, 220 to fell, stores 0.13, ring 1.00, chance 0.92
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/edges.test.ts (6 tests) 42003ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 18002ms
+     ✓ ranger at 0 ms round trip 14385ms
+     ✓ mage at 120 ms round trip 19701ms
+     ✓ ranger at 120 ms round trip 15240ms
+     ✓ mage at 200 ms round trip 20815ms
+     ✓ ranger at 200 ms round trip 15449ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  16:09:50
+   Duration  49.14s (tests 86%, transform 12%, import 2%)
+
