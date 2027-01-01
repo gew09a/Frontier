@@ -1,20 +1,25 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontRing.test.ts (7 tests) 37224ms
-   ✓ a ring that is closed (5)
-     ✓ gets one blow in eight to ten minutes, a real one that is heard of before, mostly out of the town, where they are missing afterwards 8703ms
-     ✓ with five of us about gets about fifteen at a time 2653ms
-     ✓ holds by itself while nobody of us is there: fewer come, less often, and posts that have been dug in stand 10246ms
-     ✓ keeps half of its men for its own walls: beyond that only those go who would go hungry otherwise 6598ms
-     ✓ a large party that finds them gone home sets out as a small one 1675ms
-   ✓ a ring that has been broken open (1)
-     ✓ loses nothing for ten minutes; after that the stores fill slowly, and whoever has starved does not come back with the first man who gets through 4252ms
-   ✓ those who come to help a town that is being stormed (1)
-     ✓ come for whoever is in it, not for those who hold the roads round it, and whoever is stopped on the road is not replaced at once 3093ms
+ ✓ packages/server/test/frontPush.test.ts (13 tests) 82742ms
+   ✓ a push is seen (4)
+     ✓ where several of theirs have been taken close together by more than two of us, with what it threatens before it 6312ms
+     ✓ not where one or two take one now and then, and not where five take a few in an evening 8213ms
+     ✓ is over an hour or two after the last one, or sooner when nobody is on, and what they have built stays 10343ms
+   ✓ more of them show up there (3)
+     ✓ about twice as many at a fire before it as on quiet stretches, where there are fewer than on the first morning; and nobody comes out of nothing 1345ms
+     ✓ so a second group elsewhere finds fewer of them than without the first 2608ms
+   ✓ they dig in ahead (1)
+     ✓ a camp it threatens gets earthworks within the evening, and a good spot behind it becomes a camp; without a push that takes a day 23623ms
+   ✓ they push back (4)
+     ✓ out of a camp where they gather first, for some minutes, as many as it takes for those of us who are there 2627ms
+     ✓ whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while 3504ms
+     ✓ whoever has gathered in a camp does not march off while that camp is being attacked, and goes once it is quiet there 1523ms
+     ✓ nothing of it while nobody is on 16749ms
+   ✓ goes on with a front that was written down before any of this, and with its own 5838ms
 
  Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  20:09:47
-   Duration  41.66s (tests 90%, transform 8%, import 2%)
+      Tests  13 passed (13)
+   Start at  20:09:38
+   Duration  89.89s (tests 92%, transform 6%, import 1%)
 
