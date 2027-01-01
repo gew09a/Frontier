@@ -62,6 +62,8 @@ export function tendOutposts(plan: FrontPlan, o: OutpostsWar, p: Places, dt: num
 }
 /** On whose ground there is fighting now: the place behind it gives what it has kept back. */
 function brokenIn(net: Net, o: OutpostsWar): ReadonlySet<NodeId> { const out = new Set<NodeId>(); for (const s of net.sites) if (s.post?.of && (o.posts[s.post.id]?.heat ?? 0) >= HEAT.hot) out.add(s.post.of); return out; }
+/** So long after the last blow they are still at it. */
+const MET_MS = 5 * 60_000;
 const NOBODY: ReadonlySet<string> = new Set();
 const outOf = (plan: FrontPlan, b: Band): OutpostNews => ({ t: 'bandOut', ms: etaMs(plan, b), band: b.id, side: b.side, job: b.job, ...(b.why ? { why: b.why } : {}), men: b.men, load: b.load, from: b.home, to: b.via.at(-1)! });
 
@@ -82,7 +84,7 @@ function arrive(s: Round, a: OutpostsAround, b: Band, i: number): void {
   // Too few to do anything about it, or ours, who go for nobody without us: back to where they have just come from.
   if (b.side === 'ours' || (b.job !== 'take' && b.men < 3)) { sendBack(s, b, b.men, b.load); return; }
   // They were sent for whoever was there. If he is gone, more than are needed go back again: nobody is run over by a crowd that was meant for five of us.
-  const here = a.near?.[id] ?? 0, most = here > 0 || w.held ? Infinity : Math.max(0, PRESS.alone[Math.max(0, Math.min(3, Math.floor(s.alarm))) as 0] - (w.fight?.left ?? 0)), over = Math.floor(b.men - most);
+  const here = a.near?.[id] ?? 0, /* Whoever has just fought his way here does not turn round at the door. */ met = b.metAt !== undefined && s.now - b.metAt < MET_MS, most = here > 0 || w.held || met ? Infinity : Math.max(0, PRESS.alone[Math.max(0, Math.min(3, Math.floor(s.alarm))) as 0] - (w.fight?.left ?? 0)), over = Math.floor(b.men - most);
   if (over >= 1) { sendBack(s, b, over); b.men -= over; if (b.men < 0.5) return; }
   w.fight = { left: (w.fight?.left ?? 0) + b.men, came: (w.fight?.came ?? 0) + b.men, from: b.from, at: w.fight?.at ?? s.now }; a.news.push({ t: 'outpostAsked', id, men: Math.round(b.men) });
 }
