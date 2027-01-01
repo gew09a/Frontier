@@ -1,18 +1,28 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontGear.test.ts (32 tests) 1435ms
-   ✓ beasts (3)
-     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 358ms
- ✓ packages/client/test/front-way.test.ts (4 tests) 13288ms
-   ✓ the way the arrow leads (4)
-     ✓ leads from the camp to everything a newcomer is sent for 7302ms
-     ✓ and from each heap to the next ones, from whichever side he comes 3100ms
-     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1820ms
- ✓ packages/server/test/frontSeek.test.ts (3 tests) 941ms
+ ✓ packages/server/test/frontHalls.test.ts (19 tests) 12961ms
+   ✓ what they are inside (6)
+     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 3367ms
+   ✓ a shrine (1)
+     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 859ms
+   ✓ one of them in the land (6)
+     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 469ms
+     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 592ms
+     ✓ and whoever stands in the camp then sees them get up and go, one after the other 948ms
+ ✓ packages/client/test/front-wear.test.ts (8 tests) 5786ms
+   ✓ the Vhar (4)
+     ✓ are told apart by their outline alone, rank by rank 625ms
+     ✓ have more on the graver it is, and other colours in another land 369ms
+   ✓ our soldiers (2)
+     ✓ are known from every Vhar by his outline, and cold against warm 950ms
+   ✓ everybody in his clothes (2)
+     ✓ stays within what a body may cost, and says how tall he is 574ms
+     ✓ fights, falls and lies on the ground without a broken bone 302ms
+ ✓ packages/server/test/frontSlaves.test.ts (5 tests) 36ms
 
  Test Files  3 passed (3)
-      Tests  39 passed (39)
-   Start at  00:27:07
-   Duration  22.40s (tests 71%, transform 24%, import 5%)
+      Tests  32 passed (32)
+   Start at  00:27:22
+   Duration  19.81s (tests 96%, import 3%, transform 1%)
 
