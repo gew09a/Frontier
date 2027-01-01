@@ -1,17 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/route.test.ts (14 tests) 25538ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1764ms
-   ✓ the Aldermark (8)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 678ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 20936ms
-     ✓ leads out of every town by each of its gates, and never round by another one 543ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 1023ms
+ ✓ packages/server/test/frontRunner.test.ts (5 tests) 26244ms
+   ✓ somebody runs for help (2)
+     ✓ whoever goes after him at once has him, and no alarm is raised 8402ms
+     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 3384ms
+   ✓ the answer (2)
+     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 13905ms
+     ✓ off with the switch, and everybody is where he was 347ms
 
  Test Files  1 passed (1)
-      Tests  14 passed (14)
-   Start at  02:55:23
-   Duration  30.51s (tests 84%, transform 13%, import 3%)
+      Tests  5 passed (5)
+   Start at  02:55:22
+   Duration  33.11s (tests 79%, transform 17%, import 4%)
 
