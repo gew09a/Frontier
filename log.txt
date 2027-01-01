@@ -1,236 +1,366 @@
-   0.1 Longbridge: 154 men; the smallest ring is 9 posts (o21 o89 o645 o741 o828 o864 o881 o1116 o1188), nearest to ours o645
-   1.2 o645: theirs -> held by ours
-   2.0 8 set out (retake) from the camp in the pass west of Longbridge for the outpost on the hill southwest of Longbridge (o645), 428 m
-   2.1 o645: held by ours -> ours, 2 of ours there
-   3.5 o864: theirs -> held by ours
-   4.1 o864: held by ours -> ours, 1 of ours there
-   4.1 B: o864 joined, 2.0 min for it
-   4.6 o136: theirs -> held by ours
-   4.7 3 set out (push) from the outpost in the pass west of Longbridge for the outpost on the road west of Longbridge (o710), 152 m
-   5.0 those 8: killed on the road 48 m short of it, on foot
-   5.1 A: o645 joined, 5.0 min for it
-   5.3 9 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o136), 386 m
-   5.8 those 3: there, 3 at o710, on foot
-   7.3 o136: held by ours -> ours, 2 of ours there
-   8.0 those 9: killed on the road 48 m short of it, on foot
-   8.3 B: o136 joined, 4.1 min for it
-   9.1 o4: theirs -> held by ours
-   9.6 o4: held by ours -> ours, 1 of ours there
-   9.6 B: o4 joined, 1.4 min for it
-   9.8 o21: theirs -> held by ours
-   10.4 o732: theirs -> held by ours
-   10.5 6 set out (retake) from the camp at the crossroads south of Longbridge for the outpost at the crossroads south of Longbridge (o21), 247 m
-   12.2 those 6: killed on the road 40 m short of it, on foot
-   12.9 o21: held by ours -> ours, 2 of ours there
-   12.9 A: o21 joined, 5.7 min for it
-   13.6 o1188: theirs -> held by ours
-   13.7 o732: held by ours -> ours, 1 of ours there
-   13.7 B: o732 joined, 4.1 min for it
-   14.3 5 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost in the open country south of Longbridge (o1188), 464 m
-   14.6 o69: theirs -> held by ours
-   14.8 o1188: held by ours -> ours, 1 of ours there
-   15.3 2 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost at the bridge southeast of Longbridge (o69), 522 m
-   17.6 those 5: killed on the road 48 m short of it, on foot
-   17.6 o69: held by ours -> ours, 1 of ours there
-   17.7 A: o1188 joined, 4.8 min for it
-   18.9 those 2: killed on the road 55 m short of it, on foot
-   18.9 B: o69 joined, 5.1 min for it
-   20.9 3 set out (push) from the outpost in the pass west of Longbridge for the outpost in the pass west of Longbridge (o225), 180 m
-   21.3 o189: theirs -> held by ours
-   22.1 8 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass west of Longbridge (o189), 224 m
-   22.1 B: mage falls (17 on them) at 1603,-663, e_lunge of front:spear
-   22.2 those 3: there, 3 at o225, nobody has seen them walk
-   22.2 B: warrior falls (31 on them) at 1595,-649, a blow of front:spear
-   22.2 B: warrior falls (10 on them) at 1597,-646, a blow of front:spear
-   22.2 B: mage falls (10 on them) at 1590,-658, e_sweeping_blade of front:axe
-   22.2 B: ranger falls (15 on them) at 1588,-659, a blow of front:axe
-   22.3 B: ranger falls (0 on them) at 1590,-658, a blow of front:spear
-   22.3 B: nobody is left standing
-   22.9 o189: held by ours -> ours, 2 of ours there
-   23.7 those 8: there, 8 at o189, on foot
-   24.9 A: o189 joined, 7.2 min for it
-   27.6 3 set out (push) from the outpost on the road south of Longbridge for the outpost in the open country south of Longbridge (o1188), 108 m
-   28.3 those 3: there, 3 at o1188, nobody has seen them walk
-   29.7 o1188: ours -> held by theirs
-   30.1 B: cannot get at front:imp at 1187,-998 (idle, 39 m off)
-   32.6 ODD front:marrow is not hurt by anybody, combat, at 1213,-995, o372
-   32.6 ODD front:slinger is not hurt by anybody, combat, at 1207,-982, o372
-   32.6 ODD front:slinger is not hurt by anybody, combat, at 1227,-997, o372
-   32.6 ODD front:slinger is not hurt by anybody, combat, at 1193,-977, o372
-   32.6 o1188: held by theirs -> theirs
-   32.6 ODD front:dwarf_spear is not hurt by anybody, combat, at 1227,-999, o372
-   32.8 ODD front:hound is not hurt by anybody, combat, at 1230,-1000, o372
-   32.9 ODD o372: 6 counted, 7 in flesh, seated 6, 31 m off
-   32.9 B: mage falls (9 on them) at 1237,-1004, h_quarrel of front:slinger
-   33.0 B: ranger falls (8 on them) at 1237,-1004, a blow of front:hound
-   33.7 B: warrior falls (3 on them) at 1202,-975, h_quarrel of front:slinger
-   34.3 ODD front:slinger is not hurt by anybody, combat, at 1193,-977, o372
-   34.5 B: ranger falls (6 on them) at 1212,-1001, h_quarrel of front:slinger
-   35.5 3 set out (push) from the outpost on the road west of Longbridge for the outpost in the pass southwest of Longbridge (o136), 187 m
-   36.6 B: warrior falls (11 on them) at 1209,-1013, h_quarrel of front:slinger
-   36.7 B: mage falls (0 on them) at 1212,-1018, e_wail of front:marrow
-   36.9 those 3: there, 3 at o136, nobody has seen them walk
-   37.4 4 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost at the bridge southeast of Longbridge (o69), 522 m
-   41.2 those 4: there, 3 at o69, nobody has seen them walk
-   41.4 o165: theirs -> held by ours
-   42.0 o165: held by ours -> ours, 1 of ours there
-   42.0 B: o165 joined, 19.2 min for it
-   43.2 A: warrior falls (1 on them) at 1197,-1169, a blow of front:wild_old_stump
-   43.3 3 set out (push) from the outpost in the open country south of Longbridge for the outpost at the bridge southeast of Longbridge (o69), 170 m
-   43.9 o881: theirs -> held by ours
-   44.5 those 3: there, 3 at o69, nobody has seen them walk
-   44.6 7 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road northwest of Longbridge (o881), 242 m
-   45.4 o1115: theirs -> held by ours
-   46.7 those 7: killed on the road 3 m short of it, on foot
-   47.6 o881: held by ours -> ours, 2 of ours there
-   47.6 A: o881 joined, 5.5 min for it
-   52.2 o1115: held by ours -> ours, 1 of ours there
-   52.2 B: o1115 joined, 10.1 min for it
-   52.8 A: warrior falls (0 on them) at 894,-1545, h_quarrel of front:slinger
-   55.4 A: warrior falls (0 on them) at 1065,-1443, e_lunge of front:spear
-   56.0 o461: theirs -> held by ours
-   56.7 4 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the hill east of Longbridge (o461), 356 m
-   58.1 o881: ours -> held by theirs
-   58.2 o461: held by ours -> ours, 2 of ours there
-   59.3 those 4: killed on the road 48 m short of it, on foot
-   59.8 o993: theirs -> held by ours
-   60.0 o881: held by theirs -> theirs
-   60.2 A: warrior falls (0 on them) at 620,-1649, g_under of front:great_slow_thunder
-   60.2 A: o461 joined, 8.0 min for it
-   60.5 2 set out (retake) from the camp in the pass west of Longbridge for the outpost in the open country north of Longbridge (o993), 414 m
-   60.6 o993: held by ours -> theirs
-   60.6 A: warrior falls (0 on them) at 389,-1641, a blow of front:spear
-   60.8 o418: theirs -> held by ours
-   61.0 o662: theirs -> held by ours
-   61.4 4 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost at the bridge southeast of Longbridge (o69), 522 m
-   61.5 o418: held by ours -> theirs
-   61.7 2 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the road northeast of Longbridge (o662), 313 m
-   62.2 o881: theirs -> held by ours
-   62.9 4 set out (retake) from the camp in the pass northwest of Longbridge for the outpost on the road northwest of Longbridge (o881), 249 m
-   63.5 those 2: came to o993, no fight, on foot
-   63.7 B: mage falls (4 on them) at 1179,-1245, a blow of front:spear
-   63.8 those 2: killed on the road 37 m short of it, on foot
-   64.7 those 4: killed on the road 28 m short of it, on foot
-   64.9 o662: held by ours -> ours, 2 of ours there
-   64.9 A: o662 joined, 4.7 min for it
-   65.2 those 4: there, 3 at o69, nobody has seen them walk
-   65.6 the ring is closed after 65.6 min, 14 posts taken, 2 lost again; 59 men inside
-   65.6 o1062: theirs -> held by ours
-   65.6 Longbridge IS SHUT IN, stores 100%
-   65.8 A: warrior falls (1 on them) at 397,-1524, e_sweeping_blade of front:drums
-   66.3 2 set out (retake) from the camp at the bridge east of Longbridge for the outpost in the open country northeast of Longbridge (o1062), 718 m
-   66.5 o1062: held by ours -> theirs
-   66.5 Longbridge is open again, stores 99%
-   66.9 6 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road northwest of Longbridge (o881), 242 m
-   67.1 o1062: theirs -> held by ours
-   67.1 Longbridge IS SHUT IN, stores 99%
-   68.5 B: ranger falls (7 on them) at 1184,-1209, a blow of front:hound
-   68.6 B: ranger falls (2 on them) at 1182,-1210, h_quarrel of front:slinger
-   68.7 those 6: killed on the road 42 m short of it, on foot
-   69.4 3 set out (push) from the outpost in the pass west of Longbridge for the outpost on the road west of Longbridge (o710), 152 m
-   70.5 those 3: there, 3 at o710, on foot
-   71.4 those 2: killed on the road 39 m short of it, on foot
-   71.9 2 set out (retake) from the camp at the bridge east of Longbridge for the outpost in the open country northeast of Longbridge (o1062), 718 m
-   77.0 those 2: killed on the road 30 m short of it, on foot
-   77.2 4 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass west of Longbridge (o189), 296 m
-   78.0 o1062: held by ours -> theirs
-   78.0 Longbridge is open again, stores 92%
-   78.4 o1062: theirs -> held by ours
-   78.4 Longbridge IS SHUT IN, stores 92%
-   79.1 2 set out (retake) from the camp on the road southwest of Riverwatch for the outpost in the open country northeast of Longbridge (o1062), 307 m
-   79.1 those 4: killed on the road 52 m short of it, on foot
-   81.2 those 2: killed on the road 38 m short of it, on foot
-   81.6 6 set out (retake) from the camp on the road southwest of Riverwatch for the outpost in the open country northeast of Longbridge (o1062), 250 m
-   83.4 those 6: killed on the road 40 m short of it, on foot
-   83.5 o418: theirs -> held by ours
-   83.5 2 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass northwest of Longbridge (o418), 215 m
-   84.0 A: warrior falls (0 on them) at 1434,-1127, e_venom_bite of front:wild_switch_adder
-   84.5 o418: held by ours -> theirs
-   84.9 3 set out (push) from the outpost on the hill west of Longbridge for the outpost in the pass west of Longbridge (o189), 152 m
-   85.0 those 2: came to o418, no fight, on foot
-   85.2 o1062: held by ours -> theirs
-   85.2 Longbridge is open again, stores 86%
-   86.1 those 3: there, 1 at o189, on foot
-   86.2 o1062: theirs -> held by ours
-   86.2 Longbridge IS SHUT IN, stores 86%
-   86.6 A: ranger falls (11 on them) at 1675,-1146, a blow of front:axe
-   86.8 A: mage falls (6 on them) at 1678,-1148, h_quarrel of front:elf_sling
-   86.8 A: warrior falls (4 on them) at 1680,-1142, h_quarrel of front:elf_sling
-   87.2 2 set out (retake) from the camp on the road southwest of Riverwatch for the outpost in the open country northeast of Longbridge (o1062), 250 m
-   87.2 4 set out (retake) from the camp at the crossroads south of Longbridge for the outpost on the road southwest of Longbridge (o864), 529 m
-   88.0 o1062: held by ours -> theirs
-   88.0 Longbridge is open again, stores 84%
-   89.0 those 2: came to o1062, no fight, nobody has seen them walk
-   90.8 those 4: killed on the road 48 m short of it, on foot
-   93.9 o993: theirs -> held by ours
-   93.9 Longbridge IS SHUT IN, stores 85%
-   93.9 6 set out (retake) from the camp in the pass west of Longbridge for the outpost in the open country north of Longbridge (o993), 379 m
-   95.2 3 set out (push) from the outpost in the open country southeast of Longbridge for the outpost in the open country southeast of Longbridge (o1115), 121 m
-   96.0 those 3: came to o1115, no fight, nobody has seen them walk
-   96.0 o1115: ours -> held by theirs
-   96.5 B: ranger falls (4 on them) at 1521,-1117, a blow of front:spear
-   96.6 those 6: killed on the road 39 m short of it, on foot
-   96.7 9 set out (retake) from the camp on the road southwest of Riverwatch for the outpost in the open country north of Longbridge (o993), 382 m
-   96.7 3 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the hill east of Longbridge (o461), 322 m
-   97.5 B: mage falls (3 on them) at 1550,-1122, e_lunge of front:spear
-   97.8 o1115: held by theirs -> theirs
-   97.8 Longbridge is open again, stores 81%
-   97.8 A: 2 of ours are cut off; o1115 would join them again
-   99.0 those 3: there, 3 at o461, nobody has seen them walk
-   99.2 B: warrior falls (9 on them) at 1583,-1126, a blow of front:spear
-   99.4 B: ranger falls (5 on them) at 1573,-1134, a blow of front:hound
-   99.5 B: mage falls (1 on them) at 1570,-1136, a blow of front:spear
-   99.5 B: warrior falls (0 on them) at 1587,-1136, a blow of front:slinger
-   99.9 those 9: killed on the road 23 m short of it, on foot
-   100.3 o461: ours -> held by theirs
-   100.3 A: 1 of ours are cut off; o830 would join them again
-   101.4 o993: held by ours -> theirs
-   102.1 o830: theirs -> held by ours
-   102.8 o461: held by theirs -> theirs
-   104.9 o662: ours -> nobody
-   108.9 o662: nobody -> theirs
-   110.8 8 set out (retake) from the camp in the pass west of Longbridge for the outpost on the ridge northwest of Longbridge (o830), 108 m
-   111.6 those 8: there, 8 at o830, on foot
-   112.2 3 set out (push) from the outpost in the open country south of Longbridge for the outpost at the crossroads south of Longbridge (o21), 160 m
-   113.3 those 3: there, 3 at o21, nobody has seen them walk
-   119.3 3 set out (push) from the outpost in the pass southwest of Longbridge for the outpost on the hill southwest of Longbridge (o645), 125 m
-   120.3 those 3: there, 3 at o645, nobody has seen them walk
-   121.5 4 set out (retake) from the camp in the pass west of Longbridge for the outpost at the crossroads southwest of Longbridge (o4), 394 m
-   121.9 o645: ours -> held by theirs
-   124.4 those 4: there, 3 at o4, on foot
-   125.0 o645: held by theirs -> theirs
-   133.2 o69: ours -> nobody
-   133.2 o136: ours -> nobody
-   133.9 o4: ours -> held by theirs
-   134.9 o732: ours -> nobody
-   134.9 o864: ours -> nobody
-   136.0 4 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road west of Longbridge (o710), 447 m
-   136.8 o4: held by theirs -> theirs
-   137.2 o69: nobody -> theirs
-   138.9 o864: nobody -> theirs
-   139.3 those 4: there, 3 at o710, on foot
-   139.9 o21: ours -> nobody
-   139.9 o136: nobody -> theirs
-   139.9 o732: nobody -> theirs
-   141.6 o710: ours -> held by theirs
-   143.9 o21: nobody -> theirs
-   144.8 o710: held by theirs -> theirs
-   158.5 4 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass west of Longbridge (o225), 475 m
-   162.0 those 4: killed on the road 1 m short of it, on foot
-   162.0 o225: ours -> held by theirs
-   165.4 o225: held by theirs -> theirs
-   169.8 4 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass west of Longbridge (o189), 296 m
-   172.0 those 4: killed on the road 1 m short of it, on foot
-   172.0 o189: ours -> held by theirs
-   172.0 B: o881: our ground behind it is gone, back
-   172.5 4 set out (push) from the outpost on the hill west of Longbridge for the outpost in the pass northwest of Longbridge (o165), 183 m
-   173.7 those 4: killed on the road 49 m short of it, on foot
-   174.2 o189: held by theirs -> theirs
-   175.3 o645: theirs -> held by ours
-   176.0 9 set out (retake) from the camp in the pass west of Longbridge for the outpost on the hill southwest of Longbridge (o645), 428 m
-   179.2 those 9: killed on the road 41 m short of it, on foot
-   180.0 11 set out (retake) from the camp in the pass west of Longbridge for the outpost on the hill southwest of Longbridge (o645), 428 m
-ring:shore.5 by 12, power 118, seed 1: A: closed after 65.6 min, 14 posts taken, 13 lost; then 2.0 h of war, stores 94%, open again 5 times; 68 of 140 men inside (fed for 96%), before it 8/8/8, quarters 7/7/7/7/7/9; 43 against it: 8 retake (killed on the road 48 m short of it), 3 push (there, 3 at o710), 9 retake (killed on the road 48 m short of it), 6 retake (killed on the road 40 m short of it), 5 retake (killed on the road 48 m short of it), 2 retake (killed on the road 55 m short of it), 3 push (there, 3 at o225), 8 retake (there, 8 at o189), 3 push (there, 3 at o1188), 3 push (there, 3 at o136), 4 retake (there, 3 at o69), 3 push (there, 3 at o69), 7 retake (killed on the road 3 m short of it), 4 retake (killed on the road 48 m short of it), 2 retake (came to o993, no fight), 4 retake (there, 3 at o69), 2 retake (killed on the road 37 m short of it), 4 retake (killed on the road 28 m short of it), 2 retake (killed on the road 39 m short of it), 6 retake (killed on the road 42 m short of it), 3 push (there, 3 at o710), 2 retake (killed on the road 30 m short of it), 4 retake (killed on the road 52 m short of it), 2 retake (killed on the road 38 m short of it), 6 retake (killed on the road 40 m short of it), 2 retake (came to o418, no fight), 3 push (there, 1 at o189), 2 retake (came to o1062, no fight), 4 retake (killed on the road 48 m short of it), 6 retake (killed on the road 39 m short of it), 3 push (came to o1115, no fight), 9 retake (killed on the road 23 m short of it), 3 retake (there, 3 at o461), 8 retake (there, 8 at o830), 3 push (there, 3 at o21), 3 push (there, 3 at o645), 4 retake (there, 3 at o4), 4 retake (there, 3 at o710), 4 retake (killed on the road 1 m short of it), 4 retake (killed on the road 1 m short of it), 4 push (killed on the road 49 m short of it), 9 retake (killed on the road 41 m short of it), 11 retake (on the road); 180.1 min (fight 15.7, breath 6.1, walk 17.0, wait 141.2 of 180.0), 10 falls, 0 times nobody left, 310 fell, at most 15 on them, 7 stood by (70 s)
-   quiet: 2.6 min meeting whoever comes for o645; 2.1 min nothing left to take; 3.9 min meeting whoever comes for o1188; 21.1 min nothing left to take; 2.4 min waiting for our men at o881; 3.0 min nothing left to take; 2.7 min waiting for our men at o461; 3.0 min waiting for our men at o662; 2.3 min waiting for our men at o1062; 3.4 min waiting for our men at o1062; 3.1 min waiting for our men at o1062; 3.1 min on the way to o881; 4.1 min holding the ring; 10.0 min waiting for our men at o830; 9.4 min waiting for our men at o830; 58.7 min waiting for our men at o830
-ring:shore.5 by 12, power 118, seed 1: B: the other party; 180.1 min (fight 17.6, breath 6.6, walk 34.9, wait 121.0 of 180.0), 21 falls, 1 times nobody left, 319 fell, at most 39 on them, 7 stood by (70 s)
-   quiet: 4.4 min nothing left to take; 2.7 min waiting for our men at o136; 3.6 min waiting for our men at o69; 3.2 min nothing left to take; 3.2 min looking for the men of o165; 2.3 min on the way to o165; 13.5 min waiting for our men at o1115; 5.9 min holding the ring; 6.5 min holding the ring; 2.5 min meeting whoever comes for o864; 2.6 min waiting for our men at o993; 5.7 min on the way to o881; 4.6 min waiting for our men at o881; 4.9 min waiting for our men at o881; 5.2 min waiting for our men at o881; 5.0 min waiting for our men at o881; 4.8 min waiting for our men at o881; 4.6 min waiting for our men at o881; 5.1 min waiting for our men at o881; 4.9 min waiting for our men at o881; 4.8 min waiting for our men at o881; 5.2 min waiting for our men at o881; 4.9 min waiting for our men at o881; 4.5 min waiting for our men at o881; 4.6 min waiting for our men at o881; 2.5 min waiting for our men at o881; 2.5 min waiting for our men at o645
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/realmPieces.test.ts (42 tests) 530094ms
+   ✓ the fourth milestone (3)
+     ✓ is stopped, pushed to Ilse, defended once more, and pays 3763ms
+     ✓ waits until whoever has just got off the coach can see, and has given Ilse the list 560ms
+     ✓ ends badly when nobody lifts a hand, and leaves nothing behind 1337ms
+   ✓ four dogs short (2)
+     ✓ goes in at the gate before somebody who walks behind the flock and sees to the wolves 1152ms
+     ✓ graze where they are when nobody drives them 730ms
+   ✓ the prisoner of Wethercross (2)
+     ✓ can be caught by one person on foot, tears herself away twice, and walks back in by herself 1208ms
+     ✓ is let go when nobody runs 1494ms
+   ✓ the man with one boot (2)
+     ✓ gets to Wethercross when somebody gets between them and him 1068ms
+     ✓ is taken back when nobody does, and nobody is hit for standing aside 1430ms
+   ✓ since tuesday (3)
+     ✓ is over when he has run into the post often enough, past somebody who steps aside 653ms
+     ✓ can be won from wherever he starts: he goes round a hurdle he has run into 398ms
+     ✓ does not get better for standing still, and nobody is hurt by it 979ms
+   ✓ those one meets on the ways of Hollowdown (5)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 21754ms
+     ✓ get to one wherever on the road one is 25191ms
+     ✓ leave alone whoever is not meant 15965ms
+   ✓ those one meets on the ways of the Elderwood (5)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 32380ms
+     ✓ get to one wherever on the road one is 34779ms
+     ✓ leave alone whoever is not meant 22096ms
+   ✓ those one meets on the ways of the Sallowfen (5)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 39028ms
+     ✓ get to one wherever on the road one is 56313ms
+     ✓ leave alone whoever is not meant 28888ms
+   ✓ those one meets on the ways of Dawnreach (5)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 37538ms
+     ✓ get to one wherever on the road one is 44701ms
+     ✓ leave alone whoever is not meant 24841ms
+   ✓ those one meets on the ways of the Amberveldt (5)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 35012ms
+     ✓ get to one wherever on the road one is 50558ms
+     ✓ leave alone whoever is not meant 22712ms
+   ✓ over a real connection (5)
+     ✓ fourth is seen by whoever is there, and throws nobody out 11193ms
+     ✓ goose is seen by whoever is there, and throws nobody out 615ms
+     ✓ hue is seen by whoever is there, and throws nobody out 8476ms
+     ✓ drove is seen by whoever is there, and throws nobody out 2486ms
+     ✓ post is seen by whoever is there, and throws nobody out 605ms
+ ✓ packages/server/test/frontOutposts.test.ts (35 tests) 114181ms
+   ✓ where the outposts lie (3)
+     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 4236ms
+     ✓ joins each of them to its neighbours by ways one can walk, and leaves nobody alone 413ms
+     ✓ is the same every time, and another one on another land 4615ms
+   ✓ what an outpost blocks (1)
+     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 2416ms
+   ✓ the first morning (2)
+     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 1219ms
+   ✓ taking an outpost (5)
+     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 655ms
+     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 1165ms
+   ✓ the front (15)
+     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 5690ms
+     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 3452ms
+     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1422ms
+     ✓ goes back where theirs would only wait to be cut off: they take the camp down and are gone 319ms
+     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1765ms
+     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 608ms
+     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 926ms
+     ✓ holds out for ten minutes where the way back to us is lost, and stays if somebody opens it again 949ms
+     ✓ never comes back to the portal 7409ms
+     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 22463ms
+     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 5212ms
+   ✓ the ring as it gets longer (2)
+     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 6196ms
+   ✓ how long it takes (4)
+     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 42115ms
+ ✓ packages/shared/test/vale.test.ts (27 tests) 3307ms
+   ✓ the lie of the land (7)
+     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 418ms
+   ✓ who and what is where (12)
+     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1845ms
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 596ms
+stdout | tests/integration/world-store.test.ts > a player and the world, in one moment > are stored together: no state of the database ever shows one without the other
+289 quests turned in, the database looked at 1660 times
+
+stdout | tests/integration/world-store.test.ts > a player and the world, in one moment > also when the connection breaks in the middle, over and over
+871 quests turned in, the database looked at 5661 times
+
+ ✓ tests/integration/world-store.test.ts (16 tests) 13013ms
+   ✓ the world in the database (6)
+     ✓ is created once, and continues where it stopped 731ms
+     ✓ cannot hold an impossible node 304ms
+     ✓ belongs to one server: a second one takes it over, and the first one notices and writes nothing more 330ms
+   ✓ a player and the world, in one moment (4)
+     ✓ are stored together: no state of the database ever shows one without the other 1066ms
+     ✓ also when the connection breaks in the middle, over and over 3085ms
+     ✓ a defect on one side does not take the other side down with it 467ms
+   ✓ counters (5)
+     ✓ add up over flushes, servers and outages, exactly once 1336ms
+     ✓ know who was there, for how long, and where 1714ms
+     ✓ do not hold up a shutdown for long after an outage, and are not mistaken for the map 1598ms
+ ✓ packages/shared/test/crafts.test.ts (25 tests) 10370ms
+   ✓ what comes out (6)
+     ✓ is worth what a rare find of its level is worth, never more 6255ms
+     ✓ is the same thing every time, and looks like something the wardrobe knows 2525ms
+     ✓ does not pay for itself at a merchant's 612ms
+   ✓ a recipe somebody has found (5)
+     ✓ makes a slightly better thing than the usual pattern, always, and one that is worn from the same level 740ms
+ ✓ packages/client/test/outfits.test.ts (208 tests) 7374ms
+   ✓ every look there is (170)
+     ✓ comes in all of its colours 1225ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 548ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 723ms
+     ✓ is shared by everybody who looks the same, and thrown away in the end 381ms
+stdout | tests/integration/restart-siege.test.ts > restart: sieges > kill -9 in the middle of an assault: meter, stage, deeds, quests, modifiers and the clock are as they were
+kill -9: siege of stonewake in assault, meter 13.6, day 3.35, 2.9 points by this player, 1 modifier, clock at 45 days per hour
+
+stdout | tests/integration/restart-siege.test.ts > restart: sieges > kill -9 in the very moment a siege is decided: siege, map, modifiers and every reward, or nothing
+kill -9 while a siege is decided, 4 times: 3 stored completely, 1 not at all, 0 in between
+
+ ✓ tests/integration/restart-siege.test.ts (3 tests) 106003ms
+   ✓ restart: sieges (3)
+     ✓ kill -9 in the middle of an assault: meter, stage, deeds, quests, modifiers and the clock are as they were 33555ms
+     ✓ kill -9 after a siege that nobody fought, with things in the bank: nobody has won or lost anything, and the bank is as it was 18286ms
+     ✓ kill -9 in the very moment a siege is decided: siege, map, modifiers and every reward, or nothing 53850ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 481ms
+ ✓ packages/server/test/frontWar.test.ts (5 tests) 13587ms
+   ✓ node 1, with flesh on it (5)
+     ✓ falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 10043ms
+     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 941ms
+     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 502ms
+     ✓ is fought over again as soon as the first of a warband stands before the banner 792ms
+ ✓ packages/server/test/combat.test.ts (14 tests) 216ms
+ ✓ tests/integration/oldTowns.test.ts (2 tests) 78888ms
+   ✓ towns out of an old save (2)
+     ✓ keep everything somebody has paid for, and every building comes to live next to where it was 21059ms
+     ✓ on whatever land they were saved, have every building next to where it stood, and that once 57049ms
+ ✓ packages/server/test/frontLearning.test.ts (12 tests) 1121ms
+   ✓ what there is to learn (4)
+     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 1061ms
+ ✓ packages/server/test/frontDeep.test.ts (16 tests) 7807ms
+   ✓ how far skill carries (2)
+     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 2019ms
+     ✓ an even fight is the same fight 434ms
+   ✓ who comes (5)
+     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 5259ms
+ ✓ packages/client/test/atlas.test.ts (17 tests) 826ms
+   ✓ the ground under the round map (1)
+     ✓ has water blue, woods darker than fields, and roads on it 379ms
+ ✓ packages/server/test/landLots.test.ts (5 tests) 7488ms
+   ✓ a town that was saved on another land (5)
+     ✓ has every building next to where it stood, says so in one line, and does that once 5490ms
+     ✓ that was saved after the first countries were made anew, moves by the same rule 353ms
+     ✓ founded by charter, keeps the lots of its names, for nobody knows where they lay 949ms
+ ✓ packages/server/test/frontRefuge.test.ts (9 tests) 563ms
+ ✓ packages/server/test/slowness.test.ts (10 tests) 3206ms
+   ✓ a server that cannot keep up writes down why: how slow, who is where without a name, what a step is made of, and which function eats the time 757ms
+   ✓ the profiler holds everybody up, so it is only asked where the game is at fault and a step has time to spare 474ms
+   ✓ after something that took long in one go it names the part of the step in which it happens again, in one line, and how much of it was the collector 542ms
+   ✓ the real piece of work is small, and the collector is seen 422ms
+   ✓ says how much was taken from us and which thread has worked 302ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 161ms
+ ✓ tests/integration/gear-migration.test.ts (2 tests) 953ms
+   ✓ gear from the first version (2)
+     ✓ is all still there: worn, in the bag and in the bank, with every point it had 690ms
+ ✓ packages/client/test/wear.test.ts (8 tests) 10820ms
+   ✓ the edge of a wood (1)
+     ✓ has something tall in it, knows how tall that is, and keeps it four metres off every way 876ms
+   ✓ the skirts of walls and houses (1)
+     ✓ are the same for everybody, keep off the roads, and never stand before a door 9543ms
+ ✓ tests/integration/admin.test.ts (6 tests) 21203ms
+   ✓ getting in (3)
+     ✓ takes the right token, and nothing that merely looks like it 899ms
+     ✓ is impossible without a token, and in production with a short one 18920ms
+   ✓ changing the world (3)
+     ✓ declares, moves and ends a siege, and writes down what was before and after 675ms
+     ✓ sets the pace of time, which stays set, and skips ahead 363ms
+ ✓ packages/client/test/director.test.ts (13 tests) 10ms
+ ✓ packages/server/test/amberPieces.test.ts (9 tests) 8998ms
+   ✓ a line before nothing (3)
+     ✓ has whoever keeps his place at the front in the end 3017ms
+     ✓ has somebody get in when one leaves it, once, and then one is after her 638ms
+     ✓ closes up when one goes away altogether 463ms
+   ✓ the second stamp (2)
+     ✓ has them out for whoever does it 2142ms
+     ✓ is what people never do: whoever runs from one to the next has them all again 1483ms
+   ✓ a horse who has never won (2)
+     ✓ wins, if one lets him 769ms
+     ✓ is beaten by whoever runs 432ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 28477ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7655ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6469ms
+     ✓ a rush at the target lands where the server says (0 ms) 4176ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3603ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4706ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5675ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7692ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6478ms
+     ✓ a rush at the target lands where the server says (140 ms) 4210ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3452ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4012ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5698ms
+ ✓ packages/shared/test/hills.test.ts (13 tests) 2262ms
+   ✓ hills (8)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2228ms
+ ✓ packages/server/test/gates.test.ts (6 tests) 38777ms
+   ✓ the ways to a town (6)
+     ✓ reach every gate of the realm that one can get to 560ms
+     ✓ cross no water in a town that is too deep for a cart, except over boards 7233ms
+     ✓ lead away from the gates of what people found, too, over ground one can walk 30257ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 6969ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 6882ms
+ ✓ packages/server/test/frontSpots.test.ts (6 tests) 8698ms
+   ✓ what has a spot of its own on this land (6)
+     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 393ms
+     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 614ms
+ ✓ tests/integration/comingBack.test.ts (4 tests) 13377ms
+   ✓ the connection between two servers (2)
+     ✓ knows a goodbye from a lost line, and goes on knocking every second at a door that is not open yet 6351ms
+     ✓ does not hammer at a server that opens and says no 2781ms
+   ✓ whoever was in the world (1)
+     ✓ gets back in by himself, also past a server that opens the door only to say no 4243ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 11ms
+ ✓ packages/client/test/front-way-ring.test.ts (3 tests) 14134ms
+   ✓ the arrow and the ring round the portal (3)
+     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 3632ms
+     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 5241ms
+     ✓ where there is no gap it leads through the weakest one, and says so 911ms
+ ✓ packages/client/test/potato.test.ts (10 tests) 19818ms
+   ✓ a page opened for a very weak machine (10)
+     ✓ keeps in Briarvale everything one can run into, as far as the fog, and leaves out what covers the ground 8231ms
+     ✓ builds the Proving Field with colours and directions that make sense 318ms
+     ✓ builds the old Frontier with colours and directions that make sense 4664ms
+     ✓ builds drowned_abbey with colours and directions that make sense 4996ms
+     ✓ builds sunken_mill with colours and directions that make sense 833ms
+     ✓ builds stormglass_light with colours and directions that make sense 682ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2259ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 957ms
+     ✓ draws the whole of it as one well-formed picture 1275ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 25ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 839ms
+ ✓ packages/client/test/card-pool.test.ts (3 tests) 63ms
+ ✓ packages/client/test/barter.test.ts (5 tests) 11ms
+ ✓ packages/shared/test/feedback.test.ts (6 tests) 16ms
+ ✓ packages/server/test/openAlone.test.ts (19 tests) 17829ms
+   ✓ in the open (19)
+     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 1180ms
+     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 829ms
+     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 976ms
+     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 617ms
+     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 1221ms
+     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 1038ms
+     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 1198ms
+     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 1090ms
+     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 888ms
+     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 779ms
+     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 778ms
+     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 840ms
+     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 1111ms
+     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 727ms
+     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 498ms
+     ✓ riven: whoever attacks stands alone, or in a camp of three and more 636ms
+     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 2750ms
+ ✓ packages/client/test/crop.test.ts (4 tests) 966ms
+   ✓ what is planted round the player (4)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 937ms
+ ✓ tests/integration/quarantine.test.ts (2 tests) 3733ms
+   ✓ rows that make no sense (2)
+     ✓ are put away when a character enters, who plays on with everything else, and so does everybody 2386ms
+     ✓ are put away at the start as well, when they belong to the world 1281ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 5695ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 4647ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 701ms
+ ✓ packages/server/test/pace.test.ts (9 tests) 22832ms
+   ✓ a change of speed at 0 ms round trip (2)
+     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 2808ms
+     ✓ is not felt when it is taken back before it was due 1892ms
+   ✓ a change of speed at 120 ms round trip (2)
+     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3169ms
+     ✓ is not felt when it is taken back before it was due 2722ms
+   ✓ a change of speed at 200 ms round trip (2)
+     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3399ms
+     ✓ is not felt when it is taken back before it was due 3241ms
+   ✓ a leap (1)
+     ✓ pressed again before the first answer has come is predicted once, as the server does it once 2564ms
+   ✓ what cannot wait (2)
+     ✓ a stun inside the notice of a slow holds at once and forgets the slow 1127ms
+     ✓ a teleport inside the notice of a slow starts clean at the speed that is true there 1907ms
+ ✓ packages/server/test/frontBell.test.ts (2 tests) 8491ms
+   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 6453ms
+   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 753ms
+ ✓ packages/client/test/art-figure.test.ts (3 tests) 22ms
+ ✓ tests/integration/startup.test.ts (4 tests) 53400ms
+   ✓ the server refuses to start when it could not save (4)
+     ✓ without a database configured 3731ms
+     ✓ with a database that is not there, does not exist, or does not know us, without printing the password 7463ms
+     ✓ with an outdated schema in production, unless told to migrate; in development it just migrates 38367ms
+     ✓ as a sandbox, in production or where saving is the point 3678ms
+ ✓ packages/client/test/stairs.test.ts (5 tests) 375ms
+   ✓ the earth of a lane (1)
+     ✓ has the colour of the land it lies on, or one would see where the town begins 362ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 3226ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 1090ms
+     ✓ come out the same when they are worked out a second time 1009ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 492ms
+ ✓ packages/client/test/mates.test.ts (4 tests) 51ms
+ ✓ tests/integration/finds.test.ts (2 tests) 9550ms
+   ✓ finds of a saved character (2)
+     ✓ are there again after a restart, with what was chosen and until when 8524ms
+     ✓ are none for a character from before, and nothing but an object is taken 936ms
+ ✓ packages/server/test/danger.test.ts (3 tests) 271738ms
+   ✓ the danger of a dungeon (3)
+     ✓ beats a person about every other time, and nobody who makes no mistakes 166110ms
+     ✓ beats two, three, four and five as often as one 105620ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2164ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2082ms
+ ✓ packages/client/test/gates-storey.test.ts (4 tests) 550ms
+   ✓ gates stand where they shut (4)
+     ✓ drowned_abbey: each of them on its own storey, and there for whoever is in its room 465ms
+stdout | packages/client/test/abbey-life.test.ts > life in the valley > faces are at windows over the street, and go when one comes near or the bell rings; snails keep to the ground
+-47.2,44.1,11.5 yaw 35 from -54.7,33.4 | -61.6,32.7,12.9 yaw -19 from -57.3,20.5 | 26.9,28.5,4.2 yaw 147 from 19.7,39.4 | -26.0,61.7,7.6 yaw -13 from -23.1,49.0 | 27.8,63.6,4.4 yaw -11 from 30.2,50.8 | 7.9,52.4,5.5 yaw -23 from 13.0,40.4 | -22.7,20.7,4.1 yaw 33 from -29.8,9.8 | 28.3,16.9,3.4 yaw 24 from 23.0,5.1 | -24.6,45.5,6.9 yaw 73 from -37.1,41.7
+-82.5,103.7 -76.8,105.0 -82.2,101.9 -84.8,107.1 -84.2,101.5 -86.0,100.9 -74.0,100.8 -76.5,98.9 -82.7,113.5 -71.9,101.1 -72.0,102.4 -77.2,113.3 -79.0,95.9 -74.2,112.7 -66.3,105.2 -63.5,110.1 -70.2,108.6 -57.9,105.3 -72.0,102.4 -58.8,100.7 -61.5,112.4 -64.1,97.6 -59.1,100.2 -71.9,101.1 -64.0,96.3 -57.8,101.0 -57.6,111.6 -68.0,96.4 -46.5,104.7 -46.6,104.5 -53.3,105.0 -48.0,107.8 -50.4,99.9 -49.6,111.2 -43.3,108.7 -57.9,105.3 -57.8,101.0 -56.4,111.0 -56.0,111.3 -41.5,101.2
+
+ ✓ packages/client/test/abbey-life.test.ts (2 tests) 150ms
+ ✓ packages/server/test/whence.test.ts (3 tests) 83ms
+ ✓ packages/client/test/farLight.test.ts (4 tests) 37ms
+ ✓ packages/client/test/ui-feedback.test.ts (6 tests) 8ms
+ ✓ packages/client/test/icons-weathered.test.ts (3 tests) 2135ms
+   ✓ the drawings of The Crossing (3)
+     ✓ leaves the first world its own, and shows the old ones to whoever asks 1492ms
+     ✓ weathers every kind of drawing: whole, without the thick ink, and with every filter and colour it speaks of 346ms
+ ✓ tests/integration/front-leaving.test.ts (1 test) 8854ms
+   ✓ leaving the Far Shore (1)
+     ✓ writes down what a fight has taken from his gear, and what his hands have learned 8823ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 144ms
+ ✓ packages/client/test/reach.test.ts (3 tests) 5ms
+ ✓ packages/server/test/abbeyFolk.test.ts (3 tests) 1318ms
+   ✓ pilgrims (3)
+     ✓ are never nearer to a pack than nine metres, whatever the hour 1259ms
+ ✓ packages/client/test/frame-log.test.ts (3 tests) 6ms
+ ✓ packages/client/test/lens-ground.test.ts (3 tests) 5ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 11ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 7ms
+ ✓ packages/client/test/ui-marks.test.ts (3 tests) 279ms
+ ✓ packages/shared/test/sunken_mill.test.ts (4 tests) 26ms
+ ✓ packages/server/test/loop.test.ts (1 test) 1205ms
+   ✓ the loop after a pause (1)
+     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1203ms
+ ✓ packages/client/test/front-ground.test.ts (1 test) 2234ms
+   ✓ places of theirs as ground to walk about in (1)
+     ✓ lays the next one out piece by piece while somebody plays, and the picture gets it when it is done 2232ms
+ ✓ packages/server/test/walkers.test.ts (1 test) 5ms
+ ✓ packages/server/test/placedMarks.test.ts (1 test) 9ms
+
+ Test Files  72 passed (72)
+      Tests  753 passed (753)
+   Start at  10:20:02
+   Duration  1591.88s (tests 94%, import 5%, transform 1%)
+
