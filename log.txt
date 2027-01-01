@@ -1,24 +1,31 @@
-push:20 by 5, power 108, seed 1: HELD; at the barricade after 2.9 min, over after 4.7 min, 1.0 of it fighting; soldiers 5 -> 5; 5.2 min (fight 1.0, breath 0.0, walk 2.4, wait 1.7 of 5.1), 5 falls, 1 times nobody left, 7 fell, at most 15 on them, 0 stood by (0 s)
-   quiet: 2.4 min standing at o543
-   0.1 o543 (rise), 5 of ours there; 20 from o28, over 3 links
-   0.1 20 set out (retake) from the camp at the crossroads east of Portal Camp for the outpost on the hill east of Portal Camp (o543), 277 m
-   2.0 ranger falls (14 on them)
-   2.1 warrior falls (13 on them)
-   2.2 ranger falls (13 on them)
-   2.2 mage falls (12 on them)
-   2.2 mage falls (11 on them)
-   2.2 nobody is left standing
-   2.9 those 20: there, 3 at o543, on foot
-   5.0 ranger cannot get on at 23,-692 towards 51,-695: put there
-push seed 2: no such post
-push:20 by 5, power 108, seed 3: HELD; at the barricade after 3.8 min, over after 5.5 min, 1.6 of it fighting; soldiers 5 -> 5; 6.0 min (fight 1.6, breath 0.1, walk 1.6, wait 2.5 of 5.9), 5 falls, 1 times nobody left, 9 fell, at most 19 on them, 0 stood by (0 s)
-   quiet: 2.7 min standing at o273
-   0.1 o273 (rise), 5 of ours there; 20 from o449, over 3 links
-   0.1 20 set out (retake) from the camp on the ridge north of Portal Camp for the outpost on the hill southeast of Northwatch (o273), 417 m
-   3.0 ranger falls (17 on them)
-   3.0 mage falls (17 on them)
-   3.0 warrior falls (17 on them)
-   3.1 ranger falls (11 on them)
-   3.2 mage falls (14 on them)
-   3.2 nobody is left standing
-   3.8 those 20: there, 3 at o273, on foot
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontWar.test.ts (5 tests) 14827ms
+   ✓ node 1, with flesh on it (5)
+     ✓ falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 7223ms
+     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 783ms
+     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 422ms
+     ✓ is fought over again as soon as the first of a warband stands before the banner 528ms
+ ✓ packages/server/test/nearBorder.test.ts (10 tests) 25344ms
+   ✓ without the switch (1)
+     ✓ there is the coast alone, in the frame it always had 766ms
+   ✓ Eastwood Vale behind Eastgate (9)
+     ✓ leaves the coast as it is to the bit, before its ground is there and after 2998ms
+     ✓ has no step along its whole border, nor have the others 9422ms
+     ✓ is entered by an open gate, on a road that goes on, and the other neighbors have theirs 907ms
+     ✓ has trees where they are drawn, none on the road, and beasts of its own 4368ms
+     ✓ has walls of loose stone on the sheep hills of the Western Cape: one stands before them, and none is on a road 1096ms
+     ✓ comes when somebody walks up to it, is under whoever is put right into it, and whoever falls there wakes up on the coast 3412ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 275ms
+ ✓ packages/server/test/capeBridges.test.ts (6 tests) 3578ms
+   ✓ the bridges between the rocks (3)
+     ✓ carry whoever walks there, from rim to rim and back 1234ms
+   ✓ the sand of the Western Cape (3)
+     ✓ has a hundred ships on it, each where she can be seen whole, and nobody gets caught among them 363ms
+
+ Test Files  4 passed (4)
+      Tests  24 passed (24)
+   Start at  06:58:52
+   Duration  46.94s (tests 94%, transform 4%, import 2%)
+
