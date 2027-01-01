@@ -1,20 +1,23 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontRing.test.ts (7 tests) 45652ms
-   ✓ a ring that is closed (5)
-     ✓ gets one blow in eight to ten minutes, a real one that is heard of before, mostly out of the town, where they are missing afterwards 10505ms
-     ✓ with five of us about gets about fifteen at a time 3267ms
-     ✓ holds by itself while nobody of us is there: fewer come, less often, and posts that have been dug in stand 12679ms
-     ✓ keeps half of its men for its own walls: beyond that only those go who would go hungry otherwise 8084ms
-     ✓ a large party that finds them gone home sets out as a small one 2051ms
-   ✓ a ring that has been broken open (1)
-     ✓ loses nothing for ten minutes; after that the stores fill slowly, and whoever has starved does not come back with the first man who gets through 5252ms
-   ✓ those who come to help a town that is being stormed (1)
-     ✓ come for whoever is in it, not for those who hold the roads round it, and whoever is stopped on the road is not replaced at once 3809ms
+ ✓ packages/server/test/frontMesh.test.ts (16 tests) 31438ms
+   ✓ the levels (4)
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2331ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 14483ms
+   ✓ what is cut off (5)
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 610ms
+     ✓ shuts a town in when the ring round it is closed, and not a moment before 613ms
+     ✓ lives on what it has in store: Longbridge for a night and a day, whoever is on, and no less than an evening; a town further in for days, the longer the fewer of us are about 639ms
+     ✓ wears a town down that is shut in: it strikes out, somebody from outside does, and what it has in store goes down step by step 5906ms
+   ✓ what they do against us (2)
+     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 319ms
+     ✓ leaves us alone with nobody on but for a few 5537ms
+   ✓ a place of ours behind our line (3)
+     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 439ms
 
  Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  20:13:34
-   Duration  51.36s (tests 89%, transform 9%, import 2%)
+      Tests  16 passed (16)
+   Start at  20:13:52
+   Duration  35.96s (tests 88%, transform 10%, import 2%)
 
