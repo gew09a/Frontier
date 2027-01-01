@@ -1,0 +1,18 @@
+  0.3 took Northwatch (post, chance 0.39)
+  0.7 LOST Northwatch at 10 o'clock, 10 on, ours for 10.3 h, contested keeping, 27 of theirs, wave 3 of 3, 9 soldiers, ring 0.03
+day 1.0: 85/1248 outposts (+474 -742), 0/13 places (+1 -1), men 48 (wanted 1301, waiting 2) : 320, in their places 828, answer 1.1 1.0 1.4 tier 0, hungry 0, 117 s
+  1.3 failed at Greenfield, chance 0.08
+  1.3 failed at Northwatch, chance 0.50
+  1.3 took Northwatch (post, chance 0.50)
+  1.7 LOST Northwatch at 11 o'clock, 10 on, ours for 9.6 h, contested keeping, 10 of theirs, wave 3 of 3, 9 soldiers, ring 0.01
+day 2.0: 64/1248 outposts (+367 -812), 0/13 places (+1 -1), men 48 (wanted 904, waiting 0) : 407, in their places 894, answer 1.1 1.0 1.3 tier 0, hungry 0, 239 s
+  2.2 took Northwatch (post, chance 0.48)
+day 3.0: 87/1248 outposts (+264 -578), 1/13 places (+1 -0), men 91 (wanted 1017, waiting 1) : 651, in their places 1330, answer 1.1 1.0 1.2 tier 0, hungry 0, 366 s
+joined 2196, lost 2132: within a day 2126 (0.97 of those joined), older than six hours 432, of these not in the ring of a place 194; won again within six hours 1438
+  by age: <15min 784, <6h 481, <1h 434, <1day 427, >1day 6
+  by whom: starved 850, back 455, retake 375, push 339, passing 85, last 17, relief 6, sally 5
+  older ones by whom: starved 222, push 77, retake 69, back 61, last 2, sally 1
+  dug in 0: ; ours there 0.0, theirs 0.0
+  not dug in: ours there 0.6, line 0.2, built 0.8, theirs 2.9
+  hanging on one of ours at most 1183; with us beside it 0; with under five on 297
+N 20 seed 1: not ours after 3 days. 896 hours played. 0.3 took Northwatch (post, chance 0.39); 0.7 LOST Northwatch at 10 o'clock, 10 on, ours for 10.3 h, contested keeping, 27 of theirs, wave 3 of 3, 9 soldiers, ring 0.03; 1.3 took Northwatch (post, chance 0.50); 1.7 LOST Northwatch at 11 o'clock, 10 on, ours for 9.6 h, contested keeping, 10 of theirs, wave 3 of 3, 9 soldiers, ring 0.01; 2.2 took Northwatch (post, chance 0.48)
