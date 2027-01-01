@@ -31,7 +31,7 @@ export { siteName } from './names.ts';
 export { frontOf, openFront, openToThem, placesOf, postsOnRoads, postsRound, roadHeldBy, postTier, type RoadPost } from './war.ts';
 export { isCampGround } from './mesh/yard.ts';
 export { YARD_R, standsAt, thingsAt, viewKeyOf, yardOf, type Post as YardPost, type Yard, type YardItem, type YardView } from './yard.ts';
-export { bandKey, placeOnWay, metresAlong, outpostLook, squareOf, takeNet, wayOfBand, whereBand, wireBands, wireNet, wireOurs, wireOutposts, wireShut, type WireOurs, type OutpostServerMsg, type WireShut, type WireBand, type WireNet, type WireOutpost } from './wire.ts';
+export { bandKey, placeOnWay, metresAlong, outpostLook, squareOf, takeNet, wayOfBand, whereBand, wireBands, wireGathers, wireNet, wireOurs, wireOutposts, wireShut, type WireOurs, type OutpostServerMsg, type WireShut, type WireBand, type WireGather, type WireNet, type WireOutpost } from './wire.ts';
 export { hasNet } from './net.ts';
 export { frontLines, pageFront, theirsAt } from './page.ts';
 export { cutOffAt, groundAt, layNow, menOf, nextSite, placeBefore, type Front } from './ask.ts';

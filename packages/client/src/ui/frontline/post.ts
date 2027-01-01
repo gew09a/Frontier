@@ -1,5 +1,5 @@
 import { cutOffAt, groundAt, type OutpostId, type SiteId, type WireOutpost } from '@frontier/shared/frontline';
-import { outposts, type BandNow, type OutpostNow } from '../../game/outpostGround.ts';
+import { outposts, type BandNow, type GatherNow, type OutpostNow } from '../../game/outpostGround.ts';
 import { glyph, type Glyph } from '../atlas/glyphs.ts';
 import type { Sign, Tie } from '../atlas/marks.ts';
 import { div } from '../dom.ts';
@@ -14,6 +14,9 @@ const hangs = (w: WireOutpost): string => { const t = outposts.ties(w.id); if (o
 const stageOf = (w: WireOutpost): 0 | 1 | 2 | 3 | 4 => Math.min(4, Math.floor(w.lvl / 4)) as 0;
 export const postName = (id: OutpostId): string => cap(outposts.name(id).replace(/^the /, ''));
 export const isOurPost = (w: WireOutpost): boolean => w.by === 'ours' || w.held === 'ours';
+/** Some of theirs come together there to go for one of ours: how many, for which, and when. */
+const gatherLine = (g: GatherNow, now: number): string => { const left = g.ms - (now - g.said); return `About ${g.men} soldiers are gathering to attack ${outposts.name(g.aim)}${left > 0 ? ` in ${clock(left)}` : ' any moment now'}`; };
+const gatherAt = (id: SiteId): GatherNow | undefined => outposts.gathers().find((g) => g.at === id);
 /** What is left to do for somebody who stands there. */
 export function postBoard(w: OutpostNow, now: number): Board {
   if (w.up !== undefined) return { line: 'Our banner is going up. Stay at the fire', bar: w.up, hot: true };
@@ -22,6 +25,7 @@ export function postBoard(w: OutpostNow, now: number): Board {
   if (w.held === 'theirs') return { line: 'The Vhar have taken it. Drive them out before more arrive', bar: null, hot: true };
   const k = stageOf(w);
   if (w.by === 'ours') return { line: w.cut ? `Cut off. ${cap(men(w.men))} left, and nobody can get to them` : w.strip ? 'Our soldiers are taking it down. It is needed further ahead' : w.men < 1 ? 'Ours. Nobody is stationed here' : `${k ? STAGE[k] : 'Ours'}, held by ${men(w.men)}`, bar: null, hot: w.cut === true };
+  const meets = w.by === 'theirs' ? gatherAt(w.id) : undefined; if (meets) return { line: `${theirWord(w)} with ${men(w.men)}. ${gatherLine(meets, now)}`, bar: null, hot: true };
   if (w.by === 'theirs' && w.men > 0) return { line: w.cut ? `Cut off. ${cap(men(w.men))} left, and no more can come` : `${theirWord(w)} for ${sizeFor(w.men)}. ${cap(men(w.men))}${w.strip && !outposts.isCamp(w.id) ? '. They are taking it down' : hangs(w)}`, bar: null, hot: false };
   return { line: 'Nobody is here. Stand at the fire to raise our banner', bar: null, hot: false };
 }
@@ -50,6 +54,8 @@ export function postSigns(now: number): Sign[] {
     return [{ key: `post ${d.id}`, x: d.x, z: d.z, look: `is-picket ${hot ? 'is-hot' : ours ? 'is-ours' : 'is-theirs'}`, svg: glyph(LOOK[w.men < 1 && !hot ? 0 : k]!), size: camp ? 23 : ours ? PX[bare ? 0 : k]! : 12, from: hot || (camp && w.men > 0) ? 0 : w.front && w.men > 0 ? 1 : 2, tip: said(postName(d.id), postBoard(w, now).line), ...(ours ? {} : { ties: () => tiesOf(d) }) }];
   });
 }
+/** Where they gather: seen from afar, with a line to what they are going for. */
+export const gatherSigns = (now: number): Sign[] => outposts.gathers().flatMap((g): Sign[] => { const at = outposts.site(g.at), aim = outposts.site(g.aim); return at && aim ? [{ key: `gather ${g.at}`, x: at.x, z: at.z, dx: 15, dy: -13, look: 'is-moving is-theirs is-hot', svg: glyph('march'), size: 19, from: 0, tip: said('Vhar attack', gatherLine(g, now)), ties: () => [{ from: at, to: aim }] }] : []; });
 export const bandSigns = (now: number): Sign[] => [...outposts.bands()].map((b): Sign => { const p = outposts.bandAt(b, now); return { key: `band ${b.id}`, x: p.x, z: p.z, look: `is-moving ${b.side === 'ours' ? 'is-ours' : 'is-theirs'} ${b.mps === 0 ? 'is-hot' : ''}`, svg: glyph(b.job === 'haul' ? 'wagon' : 'march'), size: 16, from: b.job === 'join' || b.job === 'take' ? 0 : 1, tip: said(bandName(b), bandBoard(b, now).line) }; });
 
 /** For the round map: where they are, whose, and whether it is hot there. */

@@ -13,6 +13,8 @@ export function pageFront(plan: FrontPlan, of: Phases, wires: ReadonlyMap<Outpos
   const net = netOf(plan), home = homeOf(plan).id, posts: Record<OutpostId, OutpostWar> = {}, side: Places['side'] = (id: NodeId) => (id === home || holds(of(id)) || of(id)?.phase === 'staging' ? 'ours' : of(id)?.phase === 'contested' ? null : 'theirs');
   for (const s of net.sites) if (s.post) { const w = wires.get(s.post.id); posts[s.post.id] = { by: w ? w.by ?? null : 'theirs', at: 0, men: w?.men ?? 0, built: (w?.lvl ?? 0) / 4, stuff: 0, heat: 0, ...(w?.held ? { held: { by: w.held, was: null, at: 0, nextAt: 0 } } : {}) }; }
   const o: OutpostsWar = { key: net.key, posts, bands: [], ids: 0, stock: {}, lookAt: 0, pressAt: 0, turn: 'ours' };
+  // What they dig in ahead of a push is a camp here as well.
+  const ahead = [...wires.values()].flatMap((w) => (w.dug ? [w.id] : [])); if (ahead.length) o.pushes = [{ id: 0, since: 0, x: 0, z: 0, tip: ahead[0]!, mass: 0, people: 0, knot: 0, force: 0, ahead, town: null }];
   return { plan, o, p: { side, men: () => 0, spare: () => 0, move: () => {}, reach: () => reachOf(plan, side) } };
 }
 /** Whether the ground of a site is theirs, for whoever draws it. What is only held is still between the two. */
