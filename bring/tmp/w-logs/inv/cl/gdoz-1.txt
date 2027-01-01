@@ -1,0 +1,27 @@
+0 min: ours 23 (+0 -0, 0 fell to us by themselves), 301 men out, 1720 in places, surge 0.0
+   push   small 0 with 0.0 (none 0); camps 0 with 0.0, stage 0.0 most 0.0
+   quiet  small 18 with 3.0 (none 0); camps 5 with 9.0, stage 2.0 most 2.0
+   attacks 0, with 0; large none
+60 min: ours 28 (+5 -1, 1 fell to us by themselves), 386 men out, 1272 in places, surge 0.0
+   push   small 17 with 5.5 (none 4); camps 8 with 7.9, stage 1.7 most 2.2
+   quiet  small 5 with 1.6 (none 1); camps 2 with 3.5, stage 1.0 most 2.0
+   attacks 15, with 64; large 48' retake 22:12
+   they see [{"id":78,"since":2225000,"x":606,"z":-799,"tip":"o849","mass":2.5,"people":12,"knot":12,"force":0.47,"ahead":["o372","o6","o828"],"town":"shore.5","nextAt":2945000,"party":{"at":"o6","aim":"o543","men":17,"since":2945000,"until":3340813.8231217144,"told":true,"ready":3565000}}]
+120 min: ours 27 (+9 -11, 2 fell to us by themselves), 413 men out, 1354 in places, surge 0.0
+   push   small 14 with 4.5 (none 0); camps 8 with 11.1, stage 2.1 most 2.7
+   quiet  small 7 with 3.0 (none 0); camps 1 with 11.0, stage 2.0 most 2.0
+   attacks 24, with 188; large 61' back 16:0, 79' retake 8:12, 80' back 18:0, 95' back 27:12, 99' retake 11:12, 106' back 18:0, 114' back 13:0, 116' back 21:12
+   grown: o143 to 2.5, 622 m from the last one taken
+180 min: ours 27 (+11 -15, 2 fell to us by themselves), 328 men out, 1441 in places, surge 0.0
+   push   small 9 with 3.5 (none 1); camps 8 with 5.3, stage 2.0 most 2.7
+   quiet  small 5 with 3.0 (none 0); camps 2 with 12.0, stage 2.1 most 2.1
+   attacks 20, with 129; large 128' retake 22:12, 136' retake 21:12, 144' retake 22:12, 157' retake 22:12
+240 min: ours 31 (+17 -19, 2 fell to us by themselves), 352 men out, 1298 in places, surge 0.0
+   push   small 15 with 5.0 (none 3); camps 7 with 5.3, stage 2.1 most 3.0
+   quiet  small 5 with 1.6 (none 1); camps 2 with 8.5, stage 2.1 most 2.1
+   attacks 23, with 107; large 227' back 18:0, 231' retake 7:12, 236' retake 7:12, 240' back 14:0
+   they see [{"id":1116,"since":12320000,"x":627,"z":-731,"tip":"o239","mass":3.65,"people":12,"knot":12,"force":0.84,"ahead":["o143","o0","o372"],"town":"shore.5","nextAt":14756605.963987531,"rounds":2}]
+   grown: o120 to 3.0, 376 m from the last one taken
+gathered: 50 {"t":"gathers","from":"o6","aim":"o543","men":17,"ms":345813.8231217144}; 71 {"t":"gathers","from":"o143","aim":"o543","men":16,"ms":345813.8231217144}; 85 {"t":"gathers","from":"o6","aim":"o1025","men":30,"ms":345813.8231217144}; 102 {"t":"gathers","from":"o143","aim":"o849","men":17,"ms":190000}; 112 {"t":"gathers","from":"shore.5","aim":"o1025","men":22,"ms":190000}; 218 {"t":"gathers","from":"o143","aim":"o543","men":17,"ms":345813.8231217135}; 232 {"t":"gathers","from":"o6","aim":"o543","men":22,"ms":345813.8231217135}
+the rules alone, a step of 15 s: 23.30 ms, half 18.36, 90 of 100 39.26, 99 69.18, 999 of 1000 545.72, worst 545.72
+25.98 ms a step, 25 s
