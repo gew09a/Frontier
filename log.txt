@@ -1,47 +1,20 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/landSense.test.ts (20 tests) 54763ms
-   ✓ hollowdown (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 5567ms
-   ✓ sallowfen (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1977ms
-   ✓ elderwood (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3397ms
-   ✓ skerrow (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2505ms
-   ✓ dawnreach (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 4066ms
-   ✓ highmarch (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2506ms
-   ✓ amberveldt (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3568ms
-   ✓ jadewater (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3495ms
-   ✓ sunscar (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2502ms
-   ✓ frostmere (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2889ms
-   ✓ gloamwood (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1711ms
-   ✓ palewaste (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2188ms
-   ✓ cinderlands (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3175ms
-   ✓ stormcrown (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1606ms
-   ✓ wyrmspine (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1260ms
-   ✓ riven (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1548ms
-   ✓ hollowdown, thing by thing (1)
-     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2873ms
-   ✓ sallowfen, thing by thing (1)
-     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2261ms
-   ✓ knows how much ground every kind of thing covers 4960ms
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9: the map, the game clock and quests are as they were, and no time has passed
+kill -9: 9 nodes, day 2.179 (was 2.110, 3 s down), quest at 3/6, turned-in quest on cooldown for 295 s
+
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9 in the very moment a quest is turned in: player, quest and town always agree
+kill -9 while turning in a quest, 6 times: 3 stored completely, 3 not at all, 0 in between
+
+ ✓ tests/integration/restart-world.test.ts (3 tests) 102464ms
+   ✓ restart: the living world (3)
+     ✓ kill -9: the map, the game clock and quests are as they were, and no time has passed 26442ms
+     ✓ kill -9 in the very moment a quest is turned in: player, quest and town always agree 61869ms
+     ✓ graceful: the map is stored to the last point of experience 13948ms
 
  Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  06:22:11
-   Duration  61.86s (tests 89%, transform 9%, import 2%)
+      Tests  3 passed (3)
+   Start at  06:22:00
+   Duration  110.33s (tests 93%, transform 6%, import 1%)
 
