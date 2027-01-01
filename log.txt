@@ -1,40 +1,183 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/frontMarks.test.ts (21 tests) 23659ms
-   ✓ strength (3)
-     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 6271ms
-     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 6502ms
-   ✓ a share (2)
-     ✓ is put by only for whoever has done something for the place, within the week 5585ms
-     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 4891ms
- ✓ packages/server/test/frontCampFight.test.ts (8 tests) 13960ms
-   ✓ a camp of theirs that is attacked (8)
-     ✓ with tents only: one is hit, he shouts, and within a few seconds all of them come 7833ms
-     ✓ a small node is still taken man by man: whoever sits at the fire does not hear it 749ms
-     ✓ behind earthworks: about half of them come out, the others man the works and the lookouts, and nobody sits on; with half of those outside down the rest falls back 782ms
-     ✓ a fort: whoever is up there sees one from afar, the gate is shut, a squad comes out at whoever stands off, and the gate stays open behind it until it is over 1836ms
-     ✓ has one who commands it, as tough as the group it is made for, who stays inside until hardly anybody is left; once he has fallen it has none until men come from a town 940ms
-     ✓ a small node has nobody who commands 469ms
- ✓ packages/server/test/frontQuarters.test.ts (7 tests) 6661ms
-   ✓ a place of theirs, quarter by quarter (7)
-     ✓ has as many houses as so many people need 1489ms
-     ✓ is laid out in small pieces to the same end, and is not laid out twice 810ms
-     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 1259ms
-     ✓ lets one walk from a gate to every one of them, asleep and besieged 2237ms
- ✓ packages/client/test/front-gates.test.ts (5 tests) 266250ms
-   ✓ leads home through a gate from every side, and out again 344ms
-   ✓ does not lead in circles round the camp, whatever the road says 3155ms
-   ✓ nor from one trunk to the next with the camp between them 262725ms
- ✓ packages/client/test/front-wild.test.ts (2 tests) 3327ms
-   ✓ what lives in the country (1)
-     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 2906ms
-   ✓ the caves (1)
-     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 419ms
- ✓ packages/server/test/frontTrees.test.ts (3 tests) 504ms
-
- Test Files  6 passed (6)
-      Tests  46 passed (46)
-   Start at  11:02:24
-   Duration  323.33s (tests 97%, transform 2%, import 1%)
-
+   0.1 Longbridge: 154 men; the smallest ring is 10 posts (o1 o69 o418 o461 o658 o662 o732 o910 o993 o1115), nearest to ours o203
+   1.1 o203: theirs -> held by ours
+   1.8 8 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass west of Longbridge (o203), 295 m
+   2.2 o203: held by ours -> ours, 2 of ours there
+   3.9 those 8: killed on the road 53 m short of it, on foot
+   4.0 o203 joined, 3.9 min for it
+   4.6 3 set out (push) from the outpost on the hill southwest of Longbridge for the outpost on the road west of Longbridge (o710), 154 m
+   4.9 o878: theirs -> held by ours
+   5.6 8 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road west of Longbridge (o878), 199 m
+   5.8 those 3: there, 3 at o710, nobody has seen them walk
+   6.1 o878: held by ours -> ours, 1 of ours there
+   7.1 those 8: there, 8 at o878, on foot
+   8.0 4 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass west of Longbridge (o225), 439 m
+   8.3 o878 joined, 4.3 min for it
+   9.3 o1: theirs -> held by ours
+   10.0 9 set out (retake) from the camp in the pass west of Longbridge for the outpost at the crossroads southwest of Longbridge (o1), 268 m
+   11.2 those 4: there, 3 at o225, nobody has seen them walk
+   11.2 o1: held by ours -> ours, 2 of ours there
+   11.8 ranger falls (7 on them) at 1318,-793, h_quarrel of front:slinger
+   12.1 those 9: killed on the road 47 m short of it, on foot
+   12.3 o1 joined, 3.9 min for it
+   17.1 o732: theirs -> held by ours
+   17.9 9 set out (retake) from the camp at the crossroads south of Longbridge for the outpost on the hill south of Longbridge (o732), 426 m
+   18.6 o732: held by ours -> ours, 2 of ours there
+   21.0 those 9: killed on the road 52 m short of it, on foot
+   21.2 o732 joined, 8.9 min for it
+   22.4 warrior falls (37 on them) at 1598,-654, a blow of front:spear
+   22.4 ranger falls (37 on them) at 1576,-644, a blow of front:axe
+   22.4 mage falls (11 on them) at 1575,-643, e_lunge of front:spear
+   22.4 ranger falls (3 on them) at 1575,-644, e_lunge of front:dwarf_spear
+   38.2 o69: theirs -> held by ours
+   38.5 4 set out (retake) from the camp in the pass west of Longbridge for the outpost at the crossroads southwest of Longbridge (o1), 268 m
+   39.0 8 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost at the bridge southeast of Longbridge (o69), 522 m
+   39.5 o69: held by ours -> ours, 2 of ours there
+   40.4 those 4: there, 3 at o1, nobody has seen them walk
+   40.8 ranger falls (36 on them) at 1612,-687, a blow of front:spear
+   40.8 mage falls (27 on them) at 1612,-688, h_quarrel of front:slinger
+   40.8 ranger falls (27 on them) at 1612,-688, e_sweeping_blade of front:axe
+   40.8 warrior falls (1 on them) at 1604,-686, a blow of front:dwarf_spear
+   41.1 o69 joined, 19.9 min for it
+   41.8 mage falls (0 on them) at 1516,-622, a blow of front:wild_low_wolf
+   42.8 those 8: there, 3 at o69, on foot
+   50.1 o1115: theirs -> held by ours
+   50.3 4 set out (retake) from the camp at the crossroads south of Longbridge for the outpost on the hill south of Longbridge (o732), 426 m
+   51.2 o1115: held by ours -> ours, 1 of ours there
+   51.2 o1115 joined, 10.1 min for it
+   52.4 o461: theirs -> held by ours
+   53.4 those 4: there, 3 at o732, nobody has seen them walk
+   53.5 ranger falls (11 on them) at 1792,-881, e_lunge of front:spear
+   53.7 ranger falls (5 on them) at 1792,-884, h_quarrel of front:slinger
+   53.8 mage falls (5 on them) at 1792,-879, e_sweeping_blade of front:axe
+   53.9 warrior falls (1 on them) at 1789,-881, a blow of front:axe
+   54.0 mage falls (0 on them) at 1792,-878, h_quarrel of front:slinger
+   54.5 o461: held by ours -> theirs
+   57.3 3 set out (push) from the outpost on the hill southwest of Longbridge for the outpost in the pass west of Longbridge (o203), 133 m
+   58.3 those 3: there, 3 at o203, nobody has seen them walk
+   61.1 o461: theirs -> held by ours
+   61.9 6 set out (retake) from the camp at the bridge east of Longbridge for the outpost on the hill east of Longbridge (o461), 422 m
+   62.3 o461: held by ours -> ours, 2 of ours there
+   64.8 those 6: killed on the road 51 m short of it, on foot
+   65.0 o461 joined, 13.8 min for it
+   66.5 o662: theirs -> held by ours
+   67.2 4 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the road northeast of Longbridge (o662), 313 m
+   68.3 mage falls (8 on them) at 1649,-1044, h_quarrel of front:slinger
+   68.3 ranger falls (8 on them) at 1650,-1040, a blow of front:spear
+   68.3 warrior falls (7 on them) at 1652,-1043, a blow of front:spear
+   68.4 ranger falls (7 on them) at 1649,-1039, e_hamstring of front:hound
+   68.5 mage falls (0 on them) at 1650,-1043, h_quarrel of front:slinger
+   68.5 nobody is left standing
+   68.9 o662: held by ours -> ours, 1 of ours there
+   69.0 o662 joined, 4.0 min for it
+   69.5 those 4: there, 5 at o662, on foot
+   69.8 o662: ours -> held by theirs
+   74.5 o662: held by theirs -> theirs
+   74.6 ranger falls (20 on them) at 1238,-1001, e_sweeping_blade of front:axe
+   74.6 ranger falls (19 on them) at 1240,-1000, a blow of front:imp
+   74.6 mage falls (19 on them) at 1240,-999, a blow of front:hound
+   74.7 warrior falls (18 on them) at 1240,-999, a blow of front:imp
+   74.7 mage falls (0 on them) at 1241,-999, a blow of front:axe
+   74.7 nobody is left standing
+   75.0 3 set out (push) from the outpost in the pass southwest of Longbridge for the outpost on the road west of Longbridge (o878), 161 m
+   76.2 those 3: there, 3 at o878, nobody has seen them walk
+   77.3 ranger cannot get on at 23,-692 towards 50,-695: put there
+   79.7 4 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost at the bridge southeast of Longbridge (o69), 522 m
+   83.3 o993: theirs -> held by ours
+   83.5 those 4: there, 3 at o69, nobody has seen them walk
+   83.6 o993: our ground behind it is gone, back
+   84.0 2 set out (retake) from the camp in the pass west of Longbridge for the outpost in the open country north of Longbridge (o993), 414 m
+   85.0 3 set out (push) from the outpost at the crossroads southwest of Longbridge for the outpost on the road west of Longbridge (o878), 195 m
+   86.4 those 3: there, 3 at o878, nobody has seen them walk
+   86.8 those 2: killed on the road 41 m short of it, on foot
+   87.7 o993: held by ours -> theirs
+   87.9 o662: theirs -> held by ours
+   88.6 4 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the road northeast of Longbridge (o662), 313 m
+   89.6 o662: held by ours -> ours, 2 of ours there
+   89.8 3 set out (push) from the outpost on the hill west of Longbridge for the outpost on the road west of Longbridge (o878), 167 m
+   90.7 those 4: killed on the road 51 m short of it, on foot
+   90.8 o662 joined, 7.2 min for it
+   91.0 those 3: there, 3 at o878, nobody has seen them walk
+   91.4 o993: theirs -> held by ours
+   92.2 8 set out (retake) from the camp in the pass west of Longbridge for the outpost in the open country north of Longbridge (o993), 414 m
+   92.4 o993: held by ours -> ours, 2 of ours there
+   94.8 4 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the hill east of Longbridge (o461), 356 m
+   94.9 ranger falls (6 on them) at 1508,-1116, e_lunge of front:spear
+   95.2 those 8: killed on the road 53 m short of it, on foot
+   95.3 o993 joined, 4.5 min for it
+   97.4 those 4: there, 3 at o461, nobody has seen them walk
+   99.5 3 set out (push) from the outpost in the pass southwest of Longbridge for the outpost at the crossroads southwest of Longbridge (o1), 173 m
+   100.7 ranger falls (0 on them) at 1367,-1084, a blow of front:wild_rattlemane
+   100.8 those 3: there, 3 at o1, nobody has seen them walk
+   105.2 ranger falls (0 on them) at 1230,-910, e_pounce of front:wild_night_mower
+   105.9 o418: theirs -> held by ours
+   106.6 7 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass northwest of Longbridge (o418), 250 m
+   106.8 4 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the hill east of Longbridge (o461), 356 m
+   107.1 o418: held by ours -> ours, 2 of ours there
+   108.2 ranger falls (7 on them) at 1345,-1112, a blow of front:hound
+   108.4 mage falls (4 on them) at 1346,-1114, a blow of front:hound
+   108.6 warrior falls (0 on them) at 1336,-1112, h_quarrel of front:slinger
+   108.7 mage falls (0 on them) at 1337,-1077, a blow of front:wild_rattlemane
+   108.7 o418 joined, 13.3 min for it
+   109.2 those 7: there, 2 at o418, on foot
+   109.4 those 4: there, 3 at o461, nobody has seen them walk
+   114.5 3 set out (push) from the outpost on the road northeast of Longbridge for the outpost on the road northeast of Longbridge (o662), 134 m
+   115.5 those 3: there, 3 at o662, nobody has seen them walk
+   117.3 o830: theirs -> held by ours
+   117.4 mage falls (9 on them) at 1224,-1112, h_ember of front:singer
+   117.5 ranger falls (6 on them) at 1223,-1113, h_quarrel of front:slinger
+   117.5 warrior falls (6 on them) at 1225,-1115, h_quarrel of front:slinger
+   117.8 ranger falls (0 on them) at 1223,-1119, searing of front:singer
+   118.0 2 set out (retake) from the camp in the pass west of Longbridge for the outpost on the ridge northwest of Longbridge (o830), 108 m
+   118.1 mage falls (0 on them) at 1201,-1071, a blow of front:wild_rattlemane
+   118.7 o830: held by ours -> theirs
+   118.8 those 2: killed on the road 2 m short of it, on foot
+   123.0 4 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the road northeast of Longbridge (o662), 313 m
+   124.3 o830: theirs -> held by ours
+   125.0 8 set out (retake) from the camp in the pass west of Longbridge for the outpost on the ridge northwest of Longbridge (o830), 108 m
+   125.3 those 4: there, 3 at o662, nobody has seen them walk
+   125.8 those 8: there, 8 at o830, on foot
+   134.3 ODD o830: held for ten minutes and nobody of ours has come: {"by":null,"at":7458000,"men":1.98328,"built":1,"stuff":0,"heat":1.5216417820157435,"hitAt":7562000,"held":{"by":"ours","was":"theirs","at":7458000,"nextAt":7743000,"sentAt":7459000,"tries":1,"came":true},"fight":{"left":6.996832,"came":8,"from":"o372","at":7550000}}, on the way []
+   134.7 4 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost at the bridge southeast of Longbridge (o69), 522 m
+   137.7 3 set out (push) from the outpost in the open country northeast of Longbridge for the outpost on the road northeast of Longbridge (o662), 106 m
+   138.5 those 4: there, 3 at o69, nobody has seen them walk
+   138.5 those 3: there, 3 at o662, nobody has seen them walk
+   150.8 4 set out (retake) from the camp in the pass west of Longbridge for the outpost at the crossroads southwest of Longbridge (o1), 268 m
+   152.8 those 4: there, 3 at o1, on foot
+   153.8 3 set out (push) from the outpost on the road northeast of Longbridge for the outpost on the road northeast of Longbridge (o662), 134 m
+   154.8 those 3: there, 3 at o662, nobody has seen them walk
+   159.2 3 set out (push) from the outpost in the pass southwest of Longbridge for the outpost on the road west of Longbridge (o878), 161 m
+   160.4 those 3: there, 3 at o878, nobody has seen them walk
+   164.8 4 set out (retake) from Longbridge for the outpost in the open country north of Longbridge (o993), 253 m
+   166.7 those 4: there, 3 at o993, nobody has seen them walk
+   168.1 o993: ours -> held by theirs
+   169.9 o993: held by theirs -> theirs
+   177.8 4 set out (retake) from Longbridge for the outpost at the crossroads southwest of Longbridge (o1), 259 m
+   179.7 those 4: there, 3 at o1, nobody has seen them walk
+   181.6 o418: ours -> nobody
+   185.6 o418: nobody -> theirs
+   186.7 o1: ours -> held by theirs
+   188.6 o1: held by theirs -> theirs
+   192.3 4 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the hill east of Longbridge (o461), 356 m
+   193.5 3 set out (push) from the outpost at the crossroads southwest of Longbridge for the outpost on the hill south of Longbridge (o732), 199 m
+   194.9 those 4: there, 3 at o461, nobody has seen them walk
+   195.0 those 3: there, 3 at o732, nobody has seen them walk
+   196.3 o461: ours -> held by theirs
+   198.3 o662: ours -> nobody
+   198.4 o461: held by theirs -> theirs
+   199.4 o732: ours -> held by theirs
+   200.0 o1115: ours -> nobody
+   201.6 o69: ours -> nobody
+   202.3 o662: nobody -> theirs
+   202.5 o732: held by theirs -> theirs
+   204.0 o1115: nobody -> theirs
+   205.6 o69: nobody -> theirs
+   206.7 4 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road west of Longbridge (o878), 199 m
+   208.1 those 4: there, 3 at o878, on foot
+   218.3 4 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road west of Longbridge (o878), 199 m
+   219.8 those 4: there, 3 at o878, on foot
+   222.1 o878: ours -> held by theirs
+   223.6 o878: held by theirs -> theirs
+   224.7 2 set out (push) from the outpost on the hill southwest of Longbridge for the outpost on the road west of Longbridge (o710), 154 m
+   225.8 those 2: there, 2 at o710, nobody has seen them walk
+ring:shore.5 by 5, power 118, seed 1: NOT CLOSED, 11 posts taken, 10 lost; then -; 148 of 140 men inside (fed for 100%), before it 18/19/19, quarters 14/14/15/15/15/18; 39 against it: 8 retake (killed on the road 53 m short of it), 3 push (there, 3 at o710), 8 retake (there, 8 at o878), 4 retake (there, 3 at o225), 9 retake (killed on the road 47 m short of it), 9 retake (killed on the road 52 m short of it), 4 retake (there, 3 at o1), 8 retake (there, 3 at o69), 4 retake (there, 3 at o732), 3 push (there, 3 at o203), 6 retake (killed on the road 51 m short of it), 4 retake (there, 5 at o662), 3 push (there, 3 at o878), 4 retake (there, 3 at o69), 2 retake (killed on the road 41 m short of it), 3 push (there, 3 at o878), 4 retake (killed on the road 51 m short of it), 3 push (there, 3 at o878), 8 retake (killed on the road 53 m short of it), 4 retake (there, 3 at o461), 3 push (there, 3 at o1), 7 retake (there, 2 at o418), 4 retake (there, 3 at o461), 3 push (there, 3 at o662), 2 retake (killed on the road 2 m short of it), 4 retake (there, 3 at o662), 8 retake (there, 8 at o830), 4 retake (there, 3 at o69), 3 push (there, 3 at o662), 4 retake (there, 3 at o1), 3 push (there, 3 at o662), 3 push (there, 3 at o878), 4 retake (there, 3 at o993), 4 retake (there, 3 at o1), 4 retake (there, 3 at o461), 3 push (there, 3 at o732), 4 retake (there, 3 at o878), 4 retake (there, 3 at o878), 2 push (there, 2 at o710); 240.1 min (fight 19.2, breath 9.1, walk 69.1, wait 142.6 of 240.0), 37 falls, 2 times nobody left, 423 fell, at most 39 on them, 15 stood by (38 s)
+   quiet: 2.7 min waiting for our men at o1; 2.5 min on the way to o732; 3.3 min meeting whoever comes for o732; 3.8 min on the way to o69; 2.5 min on the way to o69; 3.0 min on the way to o69; 3.0 min waiting for our men at o69; 2.2 min on the way to o1115; 3.5 min on the way to o1115; 2.0 min waiting for our men at o1115; 3.1 min meeting whoever comes for o461; 4.9 min on the way to o993; 6.0 min on the way to o993; 2.6 min waiting for our men at o993; 2.8 min waiting for our men at o662; 4.1 min meeting whoever comes for o993; 4.6 min on the way to o418; 3.8 min raising the banner at o418; 6.7 min on the way to o830; 4.2 min on the way to o830; 2.4 min waiting for our men at o830; 2.4 min waiting for our men at o830; 2.3 min waiting for our men at o830; 2.8 min waiting for our men at o830; 3.3 min waiting for our men at o830; 3.3 min waiting for our men at o830; 2.8 min waiting for our men at o830; 2.6 min waiting for our men at o830; 2.5 min waiting for our men at o830; 2.5 min waiting for our men at o830; 3.3 min waiting for our men at o830; 2.9 min waiting for our men at o830; 3.2 min waiting for our men at o830; 3.7 min waiting for our men at o830; 4.3 min waiting for our men at o830; 4.3 min waiting for our men at o830; 3.8 min waiting for our men at o830; 3.8 min waiting for our men at o830; 4.1 min waiting for our men at o830; 3.9 min waiting for our men at o830; 3.9 min waiting for our men at o830; 3.8 min waiting for our men at o830; 3.4 min waiting for our men at o830; 3.0 min waiting for our men at o830
