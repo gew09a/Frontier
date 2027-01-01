@@ -1,29 +1,22 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/reach.test.ts (18 tests) 687166ms
-   ✓ where nobody climbs any more (18)
-     ✓ everything there is to do in hollowdown can be reached from its town on foot, and one gets back 35811ms
-     ✓ everything there is to do in sallowfen can be reached from its town on foot, and one gets back 19756ms
-     ✓ everything there is to do in elderwood can be reached from its town on foot, and one gets back 27711ms
-     ✓ everything there is to do in dawnreach can be reached from its town on foot, and one gets back 33150ms
-     ✓ everything there is to do in cinderlands can be reached from its town on foot, and one gets back 41125ms
-     ✓ everything there is to do in wyrmspine can be reached from its town on foot, and one gets back 27654ms
-     ✓ everything there is to do in stormcrown can be reached from its town on foot, and one gets back 38047ms
-     ✓ everything there is to do in riven can be reached from its town on foot, and one gets back 29708ms
-     ✓ everything there is to do in skerrow can be reached from its town on foot, and one gets back 29622ms
-     ✓ everything there is to do in highmarch can be reached from its town on foot, and one gets back 51826ms
-     ✓ everything there is to do in amberveldt can be reached from its town on foot, and one gets back 52277ms
-     ✓ everything there is to do in jadewater can be reached from its town on foot, and one gets back 47513ms
-     ✓ everything there is to do in sunscar can be reached from its town on foot, and one gets back 36984ms
-     ✓ everything there is to do in frostmere can be reached from its town on foot, and one gets back 34816ms
-     ✓ everything there is to do in gloamwood can be reached from its town on foot, and one gets back 20513ms
-     ✓ everything there is to do in palewaste can be reached from its town on foot, and one gets back 30687ms
-     ✓ nobody stands or walks his round where feet do not get to, on land that was made for it 45119ms
-     ✓ the arrow on the map knows a good way to every place from the settlements round it 84841ms
+ ✓ packages/server/test/frontTales.test.ts (25 tests) 119520ms
+   ✓ every quest there is (11)
+     ✓ leads to nothing that lies under a wall 12208ms
+     ✓ can be had, done and handed in, as written and as made for every node 33429ms
+     ✓ hangs on no board that cannot be done, and what hangs there can 33209ms
+     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 7216ms
+     ✓ puts the thief where the arrow goes, for as long as somebody is after him 4830ms
+     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 19156ms
+   ✓ the first evening (4)
+     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 679ms
+     ✓ things come for the lamp lot by lot as long as somebody stands by it, and when he has fallen they begin again 333ms
+   ✓ what one really does (5)
+     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 532ms
 
  Test Files  1 passed (1)
-      Tests  18 passed (18)
-   Start at  14:09:43
-   Duration  693.55s (tests 99%, transform 1%)
+      Tests  25 passed (25)
+   Start at  14:20:41
+   Duration  119.78s (tests 100%)
 
