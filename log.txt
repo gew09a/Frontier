@@ -1,26 +1,27 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontPlaces.test.ts (8 tests) 3314ms
-   ✓ a place of theirs (4)
-     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1567ms
-     ✓ lets a wagon through on every way in every state 477ms
-   ✓ how it wakes (3)
-     ✓ forgets again when nobody comes 306ms
-     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 878ms
- ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 1428ms
-   ✓ the first land (5)
-     ✓ keeps what stands for good off the roads, and there is something by every road 453ms
-     ✓ lets nobody out over the mountains, on whichever side 822ms
- ✓ packages/server/test/frontBench.test.ts (1 test) 8956ms
-   ✓ the workshop of every place (1)
-     ✓ has a bench one gets near enough to, on foot, from the road side of the house 6571ms
- ✓ packages/client/test/front-ground.test.ts (1 test) 1571ms
-   ✓ places of theirs as ground to walk about in (1)
-     ✓ lays the next one out piece by piece while somebody plays, and the picture gets it when it is done 1570ms
+ ✓ packages/server/test/frontRules.test.ts (15 tests) 5126ms
+   ✓ a place of theirs (5)
+     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 800ms
+     ✓ is manned again after a group has given up: by the road, column by column, and not by a road we hold 423ms
+     ✓ wants a siege camp and rams if ten are meant for it, and a town wants its feeders ours or besieged 438ms
+   ✓ a picket (2)
+     ✓ has the road: theirs keep our pioneers from it, ours their columns, and burnt it is manned again 398ms
+     ✓ of ours is lost when nobody comes, and held when somebody does; never while nobody is on 358ms
+   ✓ what we hold (5)
+     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 772ms
+     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 952ms
+stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
+slowest way: 212 ms
 
- Test Files  4 passed (4)
-      Tests  15 passed (15)
-   Start at  00:27:02
-   Duration  26.64s (tests 58%, import 28%, transform 14%)
+ ✓ packages/server/test/frontDev.test.ts (4 tests) 14446ms
+   ✓ the dev panel in The Crossing (4)
+     ✓ lets the owner go anywhere online, and never move the war the others play in 2320ms
+ ✓ packages/client/test/front-wagon.test.ts (2 tests) 315ms
+
+ Test Files  3 passed (3)
+      Tests  21 passed (21)
+   Start at  00:27:01
+   Duration  29.20s (tests 69%, transform 23%, import 8%)
 
