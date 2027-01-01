@@ -1,17 +1,43 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/edges.test.ts (6 tests) 39906ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17979ms
-     ✓ ranger at 0 ms round trip 14381ms
-     ✓ mage at 120 ms round trip 19627ms
-     ✓ ranger at 120 ms round trip 15265ms
-     ✓ mage at 200 ms round trip 20890ms
-     ✓ ranger at 200 ms round trip 15452ms
+ ✓ packages/server/test/frontHalls.test.ts (19 tests) 12393ms
+   ✓ what they are inside (6)
+     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 3664ms
+   ✓ a shrine (1)
+     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1001ms
+   ✓ one of them in the land (6)
+     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 589ms
+     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 583ms
+     ✓ and whoever stands in the camp then sees them get up and go, one after the other 848ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (12 tests) 14635ms
+   ✓ the front, where somebody stands before it (12)
+     ✓ has taken the place of the line and of the checkpoints 3963ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 1897ms
+     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 478ms
+     ✓ is manned by people one can see also where it lies in the ground of a place, right before its walls 858ms
+     ✓ comes back to them if nobody stays 941ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 544ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 1515ms
+     ✓ gathers at a camp to push back where we push: one hears of it, sees who and when on the map, and then they come as one body, and whoever strikes one has all of them on him 2379ms
+     ✓ has whoever gathers at a camp stand in ranks before the tents, and the same camp without a party has nobody there 338ms
+     ✓ is told in small pieces while nothing happens 464ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46307ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 507ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9606ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 933ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35130ms
+ ✓ packages/server/test/frontSeek.test.ts (3 tests) 699ms
+ ✓ packages/server/test/frontBell.test.ts (2 tests) 6859ms
+   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 5461ms
+   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 635ms
+ ✓ packages/client/test/front-wagon.test.ts (2 tests) 184ms
 
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  14:04:54
-   Duration  45.44s (tests 88%, transform 10%, import 2%)
+ Test Files  6 passed (6)
+      Tests  43 passed (43)
+   Start at  14:04:20
+   Duration  85.45s (tests 95%, transform 3%, import 2%)
 
