@@ -1,149 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/finds.test.ts (93 tests | 1 failed) 219325ms
-   ✓ what is written on finds (7)
-     ✓ reads as it should, and names only what there is 34ms
-     ✓ every set has a place for each of its parts, once 5ms
-     ✓ ids are one of a kind, and every map leads to a hole of its own 1ms
-     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 246ms
-     ✓ every basket hangs on a line with another at its end 2ms
-     ✓ whoever is told to look for a pole finds something tall 263ms
-     ✓ there is a piece of gear for every class wherever one is promised 63ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 3288ms
-     ✓ give at least nine tenths of the country a reason within 100 m 155ms
-     ✓ neither hang in the air nor sink into the hill 6ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1410ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 894ms
-     ✓ give at least nine tenths of the country a reason within 100 m 37ms
-     ✓ neither hang in the air nor sink into the hill 2ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 555ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1650ms
-     ✓ give at least nine tenths of the country a reason within 100 m 34ms
-     ✓ neither hang in the air nor sink into the hill 2ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1369ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2063ms
-     ✓ give at least nine tenths of the country a reason within 100 m 31ms
-     ✓ neither hang in the air nor sink into the hill 3ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 609ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2716ms
-     ✓ give at least nine tenths of the country a reason within 100 m 82ms
-     ✓ neither hang in the air nor sink into the hill 4ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1513ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2679ms
-     ✓ give at least nine tenths of the country a reason within 100 m 383ms
-     ✓ neither hang in the air nor sink into the hill 9ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1442ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 3269ms
-     ✓ give at least nine tenths of the country a reason within 100 m 118ms
-     ✓ neither hang in the air nor sink into the hill 5ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1123ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 4973ms
-     ✓ give at least nine tenths of the country a reason within 100 m 57ms
-     ✓ neither hang in the air nor sink into the hill 3ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 4094ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1809ms
-     ✓ give at least nine tenths of the country a reason within 100 m 135ms
-     ✓ neither hang in the air nor sink into the hill 3ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 998ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2133ms
-     ✓ give at least nine tenths of the country a reason within 100 m 35ms
-     ✓ neither hang in the air nor sink into the hill 2ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 859ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1050ms
-     ✓ give at least nine tenths of the country a reason within 100 m 24ms
-     ✓ neither hang in the air nor sink into the hill 1ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 831ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 5236ms
-     ✓ give at least nine tenths of the country a reason within 100 m 483ms
-     ✓ neither hang in the air nor sink into the hill 2ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 568ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2250ms
-     ✓ give at least nine tenths of the country a reason within 100 m 52ms
-     ✓ neither hang in the air nor sink into the hill 2ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 884ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2250ms
-     ✓ give at least nine tenths of the country a reason within 100 m 18ms
-     ✓ neither hang in the air nor sink into the hill 1ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 671ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1663ms
-     ✓ give at least nine tenths of the country a reason within 100 m 18ms
-     ✓ neither hang in the air nor sink into the hill 1ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 423ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 3773ms
-     ✓ give at least nine tenths of the country a reason within 100 m 30ms
-     ✓ neither hang in the air nor sink into the hill 3ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1016ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 1256ms
-     ✓ know the pieces as walls 5ms
-   ❯ somebody who goes to see (19)
-     × gets to the other end of the line in a basket, and back again 5922ms
-     ✓ finds and settles everything there is in hollowdown 12850ms
-     ✓ finds and settles everything there is in sallowfen 4814ms
-     ✓ finds and settles everything there is in elderwood 8064ms
-     ✓ finds and settles everything there is in skerrow 5534ms
-     ✓ finds and settles everything there is in dawnreach 14387ms
-     ✓ finds and settles everything there is in highmarch 11187ms
-     ✓ finds and settles everything there is in amberveldt 12761ms
-     ✓ finds and settles everything there is in jadewater 22551ms
-     ✓ finds and settles everything there is in sunscar 9855ms
-     ✓ finds and settles everything there is in frostmere 8391ms
-     ✓ finds and settles everything there is in gloamwood 5504ms
-     ✓ finds and settles everything there is in palewaste 5780ms
-     ✓ finds and settles everything there is in cinderlands 9030ms
-     ✓ finds and settles everything there is in stormcrown 5623ms
-     ✓ finds and settles everything there is in wyrmspine 3898ms
-     ✓ finds and settles everything there is in riven 7227ms
-     ✓ is told by whoever knew the name on a stone, once 919ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1142ms
-   ✓ saving (1)
-     ✓ drops what makes no sense and keeps the rest 0ms
+ ✓ packages/client/test/edges.test.ts (6 tests) 42039ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 18067ms
+     ✓ ranger at 0 ms round trip 14503ms
+     ✓ mage at 120 ms round trip 19744ms
+     ✓ ranger at 120 ms round trip 15264ms
+     ✓ mage at 200 ms round trip 20800ms
+     ✓ ranger at 200 ms round trip 15483ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  20:39:07
+   Duration  49.03s (tests 86%, transform 12%, import 2%)
 
- FAIL  packages/server/test/finds.test.ts > somebody who goes to see > gets to the other end of the line in a basket, and back again
-AssertionError: expected [ Array(1) ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "find:riven:rope_42: ends 55 m from find:riven:rope_41",
-+ ]
-
- ❯ packages/server/test/finds.test.ts:142:19
-    140|       if (off > 4) wrong.push(`${f.id}: ends ${off.toFixed(0)} m from …
-    141|     }
-    142|     expect(wrong).toEqual([]);
-       |                   ^
-    143|   }, 120_000);
-    144|   const seen = new Map<RegionId, Walker>();
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 92 passed (93)
-   Start at  20:36:01
-   Duration  226.30s (tests 97%, transform 3%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/finds.test.ts,title=packages/server/test/finds.test.ts > somebody who goes to see > gets to the other end of the line in a basket%2C and back again,line=142,column=19::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "find:riven:rope_42: ends 55 m from find:riven:rope_41",%0A+ ]%0A%0A ❯ packages/server/test/finds.test.ts:142:19%0A%0A
