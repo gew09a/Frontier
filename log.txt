@@ -1,49 +1,31 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontJobs.test.ts (17 tests) 33812ms
-   ✓ where they are (1)
-     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 8118ms
-   ✓ people let out of cages (2)
-     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 5612ms
-     ✓ once for both of a party, and not for somebody who is nobody's friend 569ms
-   ✓ things set on fire (2)
-     ✓ burn, count once, stay black for a while, and are there again 1844ms
-     ✓ and who owns the place is what it was 592ms
-   ✓ a spot that is held (5)
-     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 793ms
-     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 1041ms
-     ✓ is over even if one of them hangs behind a rock where nobody gets to him 724ms
-     ✓ is lost when nobody stands by it any more, and nothing is lost by that 824ms
-   ✓ somebody walked along a road (4)
-     ✓ goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 1607ms
-     ✓ fights a little himself, and when he falls one asks him again 936ms
-     ✓ gets back onto the road even if something stands all round him 618ms
-     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 924ms
-   ✓ tracks (2)
-     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 592ms
-     ✓ end at a chest where nobody lives 508ms
- ✓ packages/client/test/front-wear.test.ts (8 tests) 8489ms
-   ✓ the Vhar (4)
-     ✓ are told apart by their outline alone, rank by rank 928ms
-     ✓ have more on the graver it is, and other colours in another land 527ms
-   ✓ our soldiers (2)
-     ✓ are known from every Vhar by his outline, and cold against warm 1368ms
-   ✓ everybody in his clothes (2)
-     ✓ stays within what a body may cost, and says how tall he is 852ms
-     ✓ fights, falls and lies on the ground without a broken bone 427ms
-stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
-slowest way: 206 ms
-
- ✓ packages/server/test/frontDev.test.ts (4 tests) 11064ms
-   ✓ the dev panel in The Crossing (4)
-     ✓ lets the owner go anywhere online, and never move the war the others play in 2320ms
- ✓ packages/server/test/frontBell.test.ts (2 tests) 8524ms
-   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 6418ms
-   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 751ms
+ ✓ packages/server/test/frontHalls.test.ts (19 tests) 20125ms
+   ✓ what they are inside (6)
+     ✓ each can be played from the door to the last of them, in both lives, and nobody of the old world is in it 329ms
+     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 5423ms
+   ✓ a shrine (1)
+     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1120ms
+   ✓ one of them in the land (6)
+     ✓ a door one goes through, a fight, and out again before it 379ms
+     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 715ms
+     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 726ms
+     ✓ and whoever stands in the camp then sees them get up and go, one after the other 1748ms
+ ✓ packages/client/test/front-outposts.test.ts (6 tests) 4837ms
+ ✓ packages/client/test/told.test.ts (5 tests) 5932ms
+   ✓ what a server has said of its world (5)
+     ✓ nothing: the page stays as it is 1344ms
+     ✓ something: the page comes once more, and then it is laid out for it 1215ms
+     ✓ our own bodies are kept where the server says so, and nothing is asked for 692ms
+     ✓ is kept for each world by itself 1161ms
+     ✓ wins over the front in the address, and never goes round in circles 1517ms
+ ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 2283ms
+   ✓ the second world (4)
+     ✓ clears the ground the portal stands on, the same for whoever asks 1102ms
 
  Test Files  4 passed (4)
-      Tests  31 passed (31)
-   Start at  07:00:56
-   Duration  62.65s (tests 100%)
+      Tests  34 passed (34)
+   Start at  07:01:23
+   Duration  33.91s (tests 99%)
 
