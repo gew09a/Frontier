@@ -33,7 +33,10 @@ export function pushBack(s: Round, a: OutpostsAround): void {
     // It is said as soon as those who are to come along have set out: then it is known about how many they will be.
     if (!party.told && now - party.since >= q.tells) { const who = o.pushes![k]!; set(k, { ...who, party: { ...who.party!, told: true } }); a.news.push({ t: 'gathers', from: party.at, aim: who.party!.aim, men: partyOf(o, party), ms: Math.max(0, party.until - now) }); }
     if (now < party.until || w?.fight) return; const all = hasFor(s, from), long = now - party.until;
-    if (way && all >= Math.max(q.least, party.men * q.half)) { leave(way, aim, Math.min(all, sizeOf(s, a, p, aim))); return; }
+    if (way && all >= Math.max(q.least, party.men * q.half)) {
+      // Together, they fall in and stand for a moment before they go: whoever is near sees how many there are.
+      if (now - (party.ready ?? now) < q.stands || party.ready === undefined) { if (party.ready === undefined) { const who = o.pushes![k]!; set(k, { ...who, party: { ...who.party!, ready: now } }); } return; }
+      leave(way, aim, Math.min(all, sizeOf(s, a, p, aim))); return; }
     // Too few have come for what they wanted, and hardly anybody is still on his way: for one of ours with nobody of us beside it they may still do.
     if (long >= q.waits && all >= q.least && coming(o, party.at, 'theirs') < q.least) { const next = aimsOf(s, a, { ...p, rounds: 0 }, k, all - 1).find((i) => !(a.near?.[s.net.sites[i]!.id as OutpostId]) && wayTo(s, from, i)); if (next !== undefined) { leave(wayTo(s, from, next)!, next, Math.min(all, Math.max(q.least, takes(warAt(s.net, o, next)!) + 2))); return; } }
     if (long >= q.patience) off(pause());
