@@ -41,3 +41,8 @@ export const AT_ANCHOR: readonly (readonly [x: number, z: number, kind: string, 
   [690, 1420, 'smack', 2.2], [820, 1390, 'smack', 0.8], [1010, 1470, 'smack', 4.1], [940, 1640, 'cog', 1.9], [1180, 1690, 'smack', 5.2], [1330, 1480, 'smack', 3.4], [1380, 1620, 'cog', 0.4], [900, 1830, 'smack', 2.9], [1160, 1870, 'smack', 1.1], [1420, 1950, 'smack', 2.4], [620, 1760, 'smack', 0.2],
   [1290, 2180, 'war', 4.9], [560, 1960, 'war', 1.25], [-900, 1540, 'smack', 1.7], [-1080, 1720, 'smack', 3.1], [-680, 1660, 'cog', 5.5], [-620, 1880, 'war', 0.7], [2800, 1760, 'smack', 2.2], [2620, 1950, 'smack', 4.4], [2780, 2060, 'cog', 0.9], [3090, 2040, 'war', 5.1], [330, 1640, 'smack', 0.5], [-1700, 1900, 'cog', 1.4],
 ];
+/** Who holds the bridges now: what the Vhar have put up before them. What, x, z, which way it looks. */
+export const POSTED: readonly (readonly [kind: 'vhar_firetower' | 'vhar_banner' | 'vhar_torch' | 'vhar_cages' | 'vhar_hide' | 'vhar_altar', x: number, z: number, yaw: number])[] = [
+  ['vhar_firetower', 1116, 1322, 0], ['vhar_banner', 1127, 1306, 3.1], ['vhar_banner', 1145, 1306, 3.1], ['vhar_torch', 1131, 1336, 3.1], ['vhar_torch', 1148, 1336, 3.1], ['vhar_cages', 1160, 1322, 2.2], ['vhar_hide', 1164, 1332, 2.4],
+  ['vhar_banner', 1452, 1750, 4.4], ['vhar_banner', 1462, 1786, 4.4], ['vhar_torch', 1480, 1774, 4.4], ['vhar_firetower', -1006, 1380, 0], ['vhar_banner', -984, 1370, 3.1], ['vhar_banner', -966, 1370, 3.1], ['vhar_banner', 2694, 1530, 3.1], ['vhar_banner', 2712, 1530, 3.1], ['vhar_altar', 2730, 1540, 3.6],
+];

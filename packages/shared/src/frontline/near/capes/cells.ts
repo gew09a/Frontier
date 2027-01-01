@@ -6,7 +6,7 @@ import type { Collider } from '../../../world.ts';
 import { neighborHere, onNear } from '../here.ts';
 import { capeRails } from './boards.ts';
 import { capeTowers, capeVillages } from './villages.ts';
-import { ROCKS, SOUTH_AT } from './south.ts';
+import { POSTED, ROCKS, SOUTH_AT } from './south.ts';
 import { capePort, capeWrecks, HORN, HULKS, HULL_ROOF, WEST_AT } from './west.ts';
 
 /** What stands in one cell of the two capes: what is drawn like anything else (`structures`), what is only bumped into because the page draws it as one large thing (`solids`), and where nothing grows. */
@@ -22,6 +22,7 @@ function south(): Map<number, Filling> {
     for (const g of v.goods) { into(cell(g.x), cell(g.z)).structures.push(g); clear(g.x, g.z, 2); }
     clear(v.x, v.z, v.high ? 16 : 10);
   }
+  for (const [i, [kind, x, z, yaw]] of POSTED.entries()) { const g = { kind, x: x + SOUTH_AT[0], z: z + SOUTH_AT[1], yaw, s: 1, seed: i } as const; into(cell(g.x), cell(g.z)).structures.push(g); clear(g.x, g.z, 3); }
   for (const t of capeTowers()) { solid({ k: 'circle', ...t }); clear(t.x, t.z, t.r + 5); }
   for (const r of capeRails()) solid(r);
   return out;

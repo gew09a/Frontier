@@ -10,7 +10,7 @@ import { neighborHere, onNear } from './near/here.ts';
 import { nearAt } from './near/lands.ts';
 import { NEAR_ON } from './near/switch.ts';
 import { nearWalls } from './near/walls.ts';
-import { capeCell } from './near/capes/cells.ts';
+import { capeCell, type CapeCell } from './near/capes/cells.ts';
 import { capeFloor } from './near/capes/boards.ts';
 
 /**
@@ -48,9 +48,12 @@ function withWalls(cx: number, cz: number, had: InCell): InCell {
   if (walled.size >= KEPT) walled.delete(walled.keys().next().value!); walled.set(k, c); return c;
 }
 /** Villages, towers and wrecks of the two capes (near/capes). */
+const caped = new Map<number, { had: InCell; of: CapeCell; all: InCell }>();
 function withCape(cx: number, cz: number, had: InCell): InCell {
-  const zone = nearAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M)?.id, c = zone ? capeCell(zone, cx, cz) : null;
-  return c ? { structures: [...had.structures, ...c.structures], clears: [...had.clears, ...c.clears], solids: [...had.solids, ...c.solids] } : had;
+  const zone = nearAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M)?.id, of = zone ? capeCell(zone, cx, cz) : null; if (!of) return had;
+  const k = keyOf(cx, cz), old = caped.get(k); if (old?.had === had && old.of === of) return old.all;
+  const all = { structures: [...had.structures, ...of.structures], clears: [...had.clears, ...of.clears], solids: [...had.solids, ...of.solids] };
+  if (caped.size >= KEPT) caped.delete(caped.keys().next().value!); caped.set(k, { had, of, all }); return all;
 }
 /** What stands in one cell of 64 m, for whoever draws it. */
 export const frontCell = (cx: number, cz: number): { readonly structures: readonly Structure[]; readonly clears: readonly { x: number; z: number; r: number }[]; readonly solids: readonly Collider[] } => { const c = (sorted ??= sort()).get(keyOf(cx, cz)) ?? NOTHING; return NEAR_ON ? withCape(cx, cz, withWalls(cx, cz, c)) : c; };
