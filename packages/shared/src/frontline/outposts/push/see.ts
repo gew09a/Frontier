@@ -31,7 +31,7 @@ export function seePushes(s: Round, near: Readonly<Partial<Record<OutpostId, num
     // The same one as before, a little further on by now.
     const was = had.filter((p) => !taken.has(p.id) && hypot(p.x - x, p.z - z) < q.together).sort((a, b) => hypot(a.x - x, a.z - z) - hypot(b.x - x, b.z - z))[0]; if (!was && mass < q.from) continue; if (was) taken.add(was.id);
     const fresh = mine.filter((b) => b.v >= 0.25), now_ = here.reduce((m, p) => m + (fresh.some((b) => close(b.i, at(p.i)) < q.hears) ? p.n : 0), 0), people = Math.max(now_, (was?.people ?? 0) * 0.5 ** (dt / q.stays)), home = homeOf(plan), out_ = (b: Lately): number => close(b.i, home) * (0.7 + 0.3 * b.v);
-    const edge = fresh.filter((b) => net.near[b.i]!.some((j) => l.side[j] === 'theirs')), tip = (edge.length ? edge : mine).reduce((a, b) => (out_(b) > out_(a) ? b : a)).i, force = curve(mass, [q.ends, q.from, q.full], [0, 0.35, 1]) * curve(people, q.people, q.counts);
+    const edge = fresh.filter((b) => net.near[b.i]!.some((j) => l.side[j] === 'theirs')), tip = (edge.length ? edge : mine).reduce((a, b) => (out_(b) > out_(a) ? b : a)).i, force = curve(mass, [q.ends, q.from, q.full], [0, 0.3, 1]) * curve(people, q.people, q.counts);
     out.push({ id: was?.id ?? o.ids++, since: was?.since ?? now, x: Math.round(x), z: Math.round(z), tip: net.sites[tip]!.id as OutpostId, mass: round(mass, 100), people: round(people, 10), force: round(force, 100), ...ahead(s, (edge.length ? edge : mine).map((b) => b.i), tip, x, z) });
   }
   // What they have is the same for all of it: the larger one gets more than its share.
