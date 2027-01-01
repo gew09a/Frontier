@@ -1,29 +1,54 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/reach.test.ts (18 tests) 374488ms
-   ✓ where nobody climbs any more (18)
-     ✓ everything there is to do in hollowdown can be reached from its town on foot, and one gets back 19430ms
-     ✓ everything there is to do in sallowfen can be reached from its town on foot, and one gets back 10873ms
-     ✓ everything there is to do in elderwood can be reached from its town on foot, and one gets back 15685ms
-     ✓ everything there is to do in dawnreach can be reached from its town on foot, and one gets back 18520ms
-     ✓ everything there is to do in cinderlands can be reached from its town on foot, and one gets back 22369ms
-     ✓ everything there is to do in wyrmspine can be reached from its town on foot, and one gets back 15159ms
-     ✓ everything there is to do in stormcrown can be reached from its town on foot, and one gets back 20760ms
-     ✓ everything there is to do in riven can be reached from its town on foot, and one gets back 15531ms
-     ✓ everything there is to do in skerrow can be reached from its town on foot, and one gets back 16308ms
-     ✓ everything there is to do in highmarch can be reached from its town on foot, and one gets back 28474ms
-     ✓ everything there is to do in amberveldt can be reached from its town on foot, and one gets back 28722ms
-     ✓ everything there is to do in jadewater can be reached from its town on foot, and one gets back 26657ms
-     ✓ everything there is to do in sunscar can be reached from its town on foot, and one gets back 20191ms
-     ✓ everything there is to do in frostmere can be reached from its town on foot, and one gets back 18643ms
-     ✓ everything there is to do in gloamwood can be reached from its town on foot, and one gets back 11269ms
-     ✓ everything there is to do in palewaste can be reached from its town on foot, and one gets back 16586ms
-     ✓ nobody stands or walks his round where feet do not get to, on land that was made for it 24103ms
-     ✓ the arrow on the map knows a good way to every place from the settlements round it 45201ms
+ ✓ packages/server/test/frontGear.test.ts (32 tests) 1214ms
+   ✓ beasts (3)
+     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 343ms
+ ✓ packages/server/test/frontMarks.test.ts (21 tests) 23156ms
+   ✓ strength (3)
+     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 6091ms
+     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 6442ms
+   ✓ a share (2)
+     ✓ is put by only for whoever has done something for the place, within the week 5435ms
+     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 4790ms
+ ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 11727ms
+   ✓ trouble in the world (5)
+     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 8273ms
+     ✓ whoever lets go of a post has his breath back before it mends 1346ms
+     ✓ a road through the gate: they come at the banner of the place beside it out of its side 540ms
+     ✓ a den and a ruin have somebody in them, and end when he is down 480ms
+ ✓ packages/client/test/front-way-ring.test.ts (3 tests) 10801ms
+   ✓ the arrow and the ring round the portal (3)
+     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 2742ms
+     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 3915ms
+     ✓ where there is no gap it leads through the weakest one, and says so 668ms
+ ✓ packages/server/test/frontCache.test.ts (2 tests) 8238ms
+   ✓ an ancient cache (2)
+     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 5221ms
+     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 1973ms
+stdout | packages/server/test/frontAssault.test.ts > a post > stands full of squads, falls quarter by quarter with its officer, and is ours after three waves
+67 5 5 5 5 5 5 5 5 5 6 5 6 5 officers Vhar Master Slinger gap 15.0
 
- Test Files  1 passed (1)
-      Tests  18 passed (18)
-   Start at  23:19:03
-   Duration  378.67s (tests 99%, transform 1%)
+ ✓ packages/server/test/frontAssault.test.ts (1 test) 9378ms
+   ✓ a post (1)
+     ✓ stands full of squads, falls quarter by quarter with its officer, and is ours after three waves 8312ms
+ ✓ packages/server/test/frontPace.test.ts (8 tests) 157ms
+ ✓ packages/server/test/frontReign.test.ts (5 tests) 1836ms
+   ✓ whose land it is (2)
+     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1437ms
+ ✓ packages/server/test/frontSlaves.test.ts (5 tests) 45ms
+ ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 1675ms
+   ✓ the second world (4)
+     ✓ clears the ground the portal stands on, the same for whoever asks 800ms
+ ✓ tests/integration/front-leaving.test.ts (1 test) 11084ms
+   ✓ leaving the Far Shore (1)
+     ✓ writes down what a fight has taken from his gear, and what his hands have learned 10956ms
+ ✓ packages/client/test/front-ground.test.ts (1 test) 1715ms
+   ✓ places of theirs as ground to walk about in (1)
+     ✓ lays the next one out piece by piece while somebody plays, and the picture gets it when it is done 1714ms
+
+ Test Files  12 passed (12)
+      Tests  88 passed (88)
+   Start at  23:24:14
+   Duration  94.29s (tests 87%, transform 7%, import 6%)
 
