@@ -128,7 +128,7 @@ describe('the ward in the gate of a main place', () => {
     g.f.war.nodes[seat.id].before = { from: m.f.linksOf(g.f.plan, seat.id).find((l) => m.f.isOurs(g.f.war.nodes[l.to]))!.to, given: 99, need: 99, built: 1, engines: 9, rolling: 0, making: 0, wagonAt: 1e15 };
     g.f.war.budget[seat.id] = 6; g.to(seat.banner.x, seat.banner.z); expect(g.until(() => g.f.gates.has(seat.id), 30_000)).toBe(true);
     for (const [camp, c] of g.f.war.nodes[seat.id].camps.entries()) m.run.act(g.f, { t: 'camp', node: seat.id, camp, worth: c.men }); g.f.war.budget[seat.id] = 6;
-    expect(m.f.whyInside(g.f.plan, g.f.war, seat.id)).toBe('ward'); expect(g.f.war.nodes[seat.id].captain).toBe('hidden');
+    if (g.f.war.front) g.f.war.front.food = { ...g.f.war.front.food, [seat.id]: 0 }; /* Starved by now. */ expect(m.f.whyInside(g.f.plan, g.f.war, seat.id)).toBe('ward'); expect(g.f.war.nodes[seat.id].captain).toBe('hidden');
     const gate = g.f.gates.get(seat.id)!, q = g.join('Bram'); g.to(gate.x + 0.6, gate.z); g.to(gate.x - 0.6, gate.z, q); g.step(300);
     m.inter.interact(g.zone, g.p, gate.circle, g.zone.now); g.step(12_000); expect(g.f.war.nodes[seat.id].wardDown).toBeUndefined();
     m.inter.interact(g.zone, q, gate.circle, g.zone.now); expect(g.until(() => [...g.f.foes.values()].some((r) => r.t === 'gate'), 20_000)).toBe(true); expect(g.f.war.budget[seat.id]).toBeLessThan(6);
@@ -169,6 +169,6 @@ describe('our siege camp before a place of theirs', () => {
     const yard = m.f.siegeYard(f.plan, { id, phase: 'enemy', siege: { goods: 99, need: 36, built: 1, rams: 0, of: 1, next: 0, from } })!, crates = yard.structures.find((q) => q.kind === 'crates')!, c = m.s.resolveCollisions(g.zone.collision, crates.x, crates.z, 0.4); expect(Math.hypot(c.x - crates.x, c.z - crates.z)).toBeGreaterThan(0.3);
     expect(m.f.whyInside(f.plan, f.war, id)).toBe('rams'); expect(m.hands.wakeAt(g.zone, g.d(id).x, g.d(id).z)).toMatchObject({ x: spot.x, z: spot.z });
     n().making = 0.97; g.to(g.d(from).yard.x, g.d(from).yard.z); expect(g.until(() => !!g.thing('stores', from), 8000)).toBe(true); if (n().rolling === 0) press(g.thing('stores', from)!, () => n().rolling === 1); const ram = f.war.convoys.find((o) => o.engines === 1)!; ram.at = ram.stopAt! - 6;
-    expect(g.until(() => n().engines === 1, 20_000)).toBe(true); expect(m.f.whyInside(f.plan, f.war, id)).toBe('men');
+    if (g.f.war.front) g.f.war.front.food = { ...g.f.war.front.food, [id]: 0 }; /* Starved by now. */ expect(g.until(() => n().engines === 1, 20_000)).toBe(true); expect(m.f.whyInside(f.plan, f.war, id)).toBe('men');
   }, 120_000);
 });

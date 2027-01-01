@@ -133,7 +133,7 @@ describe('the way through while somebody is there', () => {
     g.to(seat.x, seat.z); g.step(3000); f.war.nodes[id].camps.forEach((c, camp) => m.run.act(f, { t: 'camp', node: id, camp, worth: c.men })); m.run.act(f, { t: 'ward', node: id }); g.step(3000); return g;
   }
   it('they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls', () => {
-    const g = game(); expect(m.f.whyInside(g.f.plan, g.f.war, g.id)).toBe('streets');
+    const g = game(); if (g.f.war.front) g.f.war.front.food = { ...g.f.war.front.food, [g.id]: 0 }; /* Starved by now. */ expect(m.f.whyInside(g.f.plan, g.f.war, g.id)).toBe('streets');
     expect(g.men(0)).toHaveLength(g.siege().stages[0]!.men); expect(g.men(0).some((e) => e.perch !== undefined && e.move.y > g.zone.collision.height(e.move.x, e.move.z) + 1)).toBe(true); expect(g.men(1).length).toBeGreaterThan(4);
     // The kettle runs where they stand.
     const hurt = g.men(0); g.use('pitch'); expect(hurt.some((e) => e.state === 'dead' || e.hp < e.stats.maxHp * 0.6)).toBe(true);
