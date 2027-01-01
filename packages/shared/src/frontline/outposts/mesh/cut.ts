@@ -2,6 +2,7 @@ import { placeOf } from '../../places/types.ts';
 import { landOf, type FrontPlan, type NodeId } from '../../types.ts';
 import { setOut, type Round } from '../men.ts';
 import { netOf, siteNo } from '../net.ts';
+import type { Lay } from '../front.ts';
 import { sizeOfZone } from '../pace.ts';
 import type { OutpostsWar, OutpostWar } from '../state.ts';
 import { MESH } from '../tuning.ts';
@@ -24,12 +25,14 @@ export function tendDry(s: Round, i: number, w: OutpostWar): Fate {
   if (!l.camp[i] && !every(s, q.leaves, i)) return null; const { town } = backingOf(net, o, l), men = l.camp[i] ? Math.floor(w.men) : 1, chain = chainTo(town, i).reverse(); if (men < 1 || chain.length < 2) { w.men = Math.max(0, w.men - 1); return null; }
   setOut(s, 'theirs', 'home', i, nextOf(chain), chain.at(-1)!, men, l.camp[i] ? Math.min(w.stuff, 6) : 0); return null;
 }
+/** Cut off, they go on for so long before the first one leaves: ours as well as theirs. Whoever stands behind a post that has been lost is not gone before anybody can win it back. */
+export const holdsOut = (l: Pick<Lay, 'camp'>, i: number, w: Pick<OutpostWar, 'built'>): number => (l.camp[i] ? MESH.cut.camp[Math.min(4, Math.floor(w.built + 0.01)) as 0] : MESH.cut.node);
 /** No way over their own ground leads to a place of theirs: they go on for a while, try to get out, and then it is over. The enslaved go; the Vhar do not. */
 export function tendCut(s: Round, i: number, w: OutpostWar, here: number): Fate {
   const { net, l, now, dt } = s, q = MESH.cut; delete w.dry;
   // Nobody was there: it is empty ground, and only ours if we stand beside it.
   if (w.men < 0.5 && w.built <= 0 && w.gives === undefined) return here === 0 && net.near[i]!.some((j) => l.side[j] === 'ours') ? 'left' : null;
-  w.cut ??= now; const holds = l.camp[i] ? q.camp[Math.min(4, Math.floor(w.built + 0.01)) as 0] : q.node, gone = now - w.cut;
+  w.cut ??= now; const holds = holdsOut(l, i, w), gone = now - w.cut;
   if (gone < holds) { if (w.men >= q.least && q.tries.some((t) => gone >= t * holds && gone - dt < t * holds)) breakOut(s, i, Math.floor(w.men / 2)); return w.men < 0.5 && here === 0 ? 'starved' : null; }
   if (w.men < 0.5) return here === 0 ? 'starved' : null; w.gives ??= Math.max(1, Math.round(w.men)); if (!every(s, q.leaves, i)) return null;
   if (w.men > w.gives - Math.floor((w.gives * q.slaves) / 10) + 0.01) { w.men = Math.max(0, w.men - 1); return 'goes'; }

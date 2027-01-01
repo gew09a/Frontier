@@ -70,7 +70,7 @@ export const TAKE = {
   /** The others send men to take it back: the first so long after they have lost it, then again and again. As many as it takes for whoever is there: nobody, one, two and so on. */ first: 45 * S, again: 4 * MIN, /** So often for one that is held; after that they leave it to whoever looks after the whole of it (`PRESS`). */ tries: 2, men: [2, 2, 4, 5, 7, 9], each: 1.8,
   /** Nobody's, with none of the others next to it: whoever has the ground round it has it after so long; next to both, whoever sends men there first, but not sooner than `empty`. */ swept: 4 * MIN, empty: 6 * MIN,
 } as const;
-/** Cut off: no way over their own ground leads to a place of theirs. Nobody comes, nothing is built, they fight worse, and one runs off in so long. */
+/** Cut off: no way over their own ground leads to a place of theirs. Nobody comes, nothing is built, they fight worse; when they have held out as long as theirs do (`MESH.cut`), one of ours runs off in so long. */
 export const STARVES = 100 * S;
 /**
  * The mesh (the owner, 31 December): small nodes along the front, many of them, within sight of each other; behind them camps on the ground that matters, far fewer, who send them men and grow into
