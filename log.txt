@@ -1,22 +1,34 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 8846ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 978ms
-     ✓ mage against one of its own level: wins, and notices 515ms
-     ✓ ranger against one of its own level: wins, and notices 504ms
-     ✓ the first enemy forgives everything, an elite does not 2141ms
-     ✓ greymaw can be beaten alone two levels late, and lasts longer than a moment against three 351ms
-     ✓ tallowick can be beaten alone two levels late, and lasts longer than a moment against three 409ms
-     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 468ms
-     ✓ rusk can be beaten alone two levels late, and lasts longer than a moment against three 419ms
-     ✓ grole can be beaten alone two levels late, and lasts longer than a moment against three 345ms
-     ✓ dole can be beaten alone two levels late, and lasts longer than a moment against three 405ms
-     ✓ the Hollow King falls to two who know what they are doing 423ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (12 tests) 33062ms
+   ✓ the front, where somebody stands before it (12)
+     ✓ has taken the place of the line and of the checkpoints 7431ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 3373ms
+     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 817ms
+     ✓ is manned by people one can see also where it lies in the ground of a place, right before its walls 1512ms
+     ✓ comes back to them if nobody stays 1699ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 932ms
+     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 387ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 3016ms
+     ✓ gathers at a camp to push back where we push: one hears of it, sees who and when on the map, and then they come as one body, and whoever strikes one has all of them on him 4452ms
+     ✓ has whoever gathers at a camp stand in ranks before the tents, and the same camp without a party has nobody there 450ms
+     ✓ is told in small pieces while nothing happens 849ms
+ ✓ packages/server/test/frontWar.test.ts (5 tests) 13492ms
+   ✓ node 1, with flesh on it (5)
+     ✓ falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 9971ms
+     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 928ms
+     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 467ms
+     ✓ is fought over again as soon as the first of a warband stands before the banner 748ms
+ ✓ packages/client/test/front-feed.test.ts (6 tests) 2414ms
+   ✓ nodes in the picture (6)
+     ✓ lays out the land we have a foot in, and of the others only what somebody comes near to 2064ms
+ ✓ packages/server/test/frontBench.test.ts (1 test) 10511ms
+   ✓ the workshop of every place (1)
+     ✓ has a bench one gets near enough to, on foot, from the road side of the house 9210ms
 
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  17:37:26
-   Duration  17.71s (tests 50%, transform 42%, import 8%)
+ Test Files  4 passed (4)
+      Tests  24 passed (24)
+   Start at  17:37:00
+   Duration  61.45s (tests 98%, import 2%, transform 1%)
 
