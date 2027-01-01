@@ -1,17 +1,1 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 83935ms
-   ✓ settlements on the real land (6)
-     ✓ there are some forty places the land suggests, and every one has room for a town 9676ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 47749ms
-     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 6204ms
-     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 17102ms
-     ✓ is worked out in pieces that no tick feels 1148ms
-     ✓ is the same every time, on both sides 1405ms
-
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  16:51:27
-   Duration  90.06s (tests 93%, transform 6%, import 1%)
-
+N 5 seed 1: not ours after 30 days. 1805 hours played. 1.0 took Northwatch (post), 6 of us against 77 and 20 who lie ready, 108 to fell, stores 0.79, ring 1.00, chance 0.92; 4.1 took Greenfield (village), 6 of us against 138 and 1 who lie ready, 164 to fell, stores 0.36, ring 1.00, chance 0.57; 6.2 took Saltmouth (village), 6 of us against 69 and 0 who lie ready, 89 to fell, stores 0.15, ring 0.86, chance 0.92; 18.1 took Longbridge (village), 6 of us against 125 and 1 who lie ready, 142 to fell, stores 0.05, ring 1.00, chance 0.83; 21.0 took Northwood Mill (works), 6 of us against 75 and 0 who lie ready, 87 to fell, stores 0.03, ring 1.00, chance 0.92; 29.9 took Riverwatch (post), 5 of us against 76 and 103 who lie ready, 183 to fell, stores 0.21, ring 1.00, chance 0.56
