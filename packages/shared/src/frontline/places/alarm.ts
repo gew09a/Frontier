@@ -1,5 +1,6 @@
 import type { News } from '../news.ts';
 import { linksOf, route } from '../paths.ts';
+import { maySend, sendFrom } from '../outposts/ready.ts';
 import { isOurs, type NodeWar, type War } from '../state.ts';
 import { aheadOf, depthOf, isSeat, nodeOf, placeSize } from '../theatre.ts';
 import { landOf, type FrontPlan, type NodeId } from '../types.ts';
@@ -41,12 +42,12 @@ export function rouse(s: Rousing, id: NodeId, n: NodeWar): void {
     : n.ready === 2 && w.online > 0 && now - n.readyAt >= wait && linksOf(plan, id).some((l) => nodeOf(plan, l.to).ring > 0 && isOurs(w.nodes[l.to]) && w.nodes[l.to].growth >= 2);
   if (!want) return;
   const theirs = (o: NodeId): boolean => w.nodes[o].phase === 'enemy', men = ROUSE.party[ring]!, spare = (o: NodeId): number => (w.budget[o] ?? 0) - placeSize(nodeOf(plan, o)).stands * ROUSE.keeps;
-  const deep = depthOf(plan, id), from = plan.nodes.filter((o) => { const d = depthOf(plan, o.id); return o.id !== id && (d > deep || (d === deep && ring >= 2)) && theirs(o.id) && spare(o.id) >= men; }).map((o) => ({ id: o.id, deep: depthOf(plan, o.id), way: route(plan, o.id, id, theirs, (r) => !isCut(plan, w, r)) })).filter((q) => q.way).sort((a, b) => a.way!.length - b.way!.length || b.deep - a.deep)[0];
+  const deep = depthOf(plan, id), from = plan.nodes.filter((o) => { const d = depthOf(plan, o.id); return o.id !== id && (d > deep || (d === deep && ring >= 2)) && theirs(o.id) && maySend(plan, w, o.id, men, spare(o.id) >= men); }).map((o) => ({ id: o.id, deep: depthOf(plan, o.id), way: route(plan, o.id, id, theirs, (r) => !isCut(plan, w, r)) })).filter((q) => q.way).sort((a, b) => a.way!.length - b.way!.length || b.deep - a.deep)[0];
   // Behind the last land we know of there is more of their country, and no road that leads there: they simply come.
   if (!from && isSeat(nodeOf(plan, id)) && aheadOf(plan, landOf(id)).length === 0) { n.ready++; n.readyAt = now; s.news.push({ t: 'manned', node: id, ready: n.ready }); return; }
   // Nobody to send: they stay as awake as they are.
   if (!from) { n.readyAt = now - wait + ROUSE.again; return; }
-  w.budget[from.id]! -= men; n.column = s.march(from.id, from.way!, men);
+  sendFrom(plan, w, from.id, men); n.column = s.march(from.id, from.way!, men);
   s.news.push({ t: 'called', node: id, from: from.id, men, convoy: n.column });
 }
 /** A party of theirs has come to one of their own places: true, it was one of these. */

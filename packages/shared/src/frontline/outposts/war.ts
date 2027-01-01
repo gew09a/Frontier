@@ -11,13 +11,11 @@ import { cutOffAt, groundAt, layNow, type Front } from './ask.ts';
 import { grownBy } from './mesh/want.ts';
 import { netOf } from './net.ts';
 import { answersFor, fedShare, reachOf, ringOf } from './pace.ts';
+import { fieldAt } from './ready.ts';
 import type { OutpostsWar, Places } from './state.ts';
 import { beginOutposts, outpostDeed, outpostsFrom, tendOutposts, type OutpostDeed, type OutpostNews, type OutpostsAround } from './step.ts';
 import { MEN } from './tuning.ts';
 import type { OutpostId } from './types.ts';
-
-/** So many of theirs lie ready round a place, to go to the front from there. Shut in they go hungry with the others. */
-export const fieldAt = (plan: FrontPlan, w: Pick<War, 'front' | 'nodes'>, id: NodeId): number => (w.front && w.nodes[id].phase === 'enemy' ? Math.min(w.front.field?.[id] ?? Infinity, wholeAt(plan, id) * MEN.field * (w.front.towns?.[id]?.cut === undefined ? 1 : w.front.food?.[id] ?? 1)) : 0);
 
 /** The front as a part of the war: men come out of the places and go back into them, the war's clock is its clock, and what happens at an outpost wakes the land as everything else does. */
 /** Whoever is fought over is nobody's: nobody sets out from there. `near`: people of ours at a place of theirs, which then keeps its men. */

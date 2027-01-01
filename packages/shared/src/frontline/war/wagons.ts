@@ -1,6 +1,7 @@
 import { stirUp, tierAt } from '../alert.ts';
 import { between, roll } from '../dice.ts';
 import { MASTER } from '../master/limits.ts';
+import { maySend, sendFrom } from '../outposts/ready.ts';
 import { linksOf, route } from '../paths.ts';
 import { alongFrom, picketsOn } from '../pickets.ts';
 import { STREET } from '../places/streets.ts';
@@ -93,7 +94,7 @@ export function drift(s: Step, id: NodeId, n: NodeWar): void {
 }
 /** An enemy next to this piece of road may have sent somebody ahead. Taken out of what he has there. Where a picket of theirs stands beside it nobody has to be sent. */
 export function layAmbush(s: Step, c: ConvoyWar, luck: number): void {
-  const { w, plan } = s, to = c.via[0]!, near = [c.from, to].flatMap((o) => linksOf(plan, o).map((l) => l.to)).filter((o) => w.nodes[o].phase === 'enemy' && menAt(w, o) >= 25);
+  const { w, plan } = s, to = c.via[0]!, near = [c.from, to].flatMap((o) => linksOf(plan, o).map((l) => l.to)).filter((o) => w.nodes[o].phase === 'enemy' && maySend(plan, w, o, WAR.ambush.men[3], menAt(w, o) >= 25));
   if (w.online === 0) return;
   const p = isBarred(plan, w, c.way) ? picketsOn(plan, c.way).find((q) => w.pickets[q.id]?.by === 'them' && !inLine(plan, w, q.id)) : undefined;
   if (p) { const q = w.pickets[p.id]!, men = Math.min(WAR.ambush.picket, Math.floor(q.men)); if (men >= 3) { q.men -= men; c.ambush = { at: Math.min(c.length - 20, Math.max(10, alongFrom(plan, p.id, c.from) - 30)), men, from: p.near, out: false }; return; } }
@@ -101,6 +102,6 @@ export function layAmbush(s: Step, c: ConvoyWar, luck: number): void {
   const alert = Math.max(alertIn(w, to), w.nodes[to].alert) / 100, chance = Math.max(c.kind === 'pioneers' ? WAR.ambush.pioneers : 0, WAR.ambush.least + (WAR.ambush.most - WAR.ambush.least) * alert) * luck * (w.will?.raids.some((r) => r.until > s.now && (r.node === to || r.node === c.from)) ? MASTER.robbers : 1);
   if (roll(w) >= chance) return;
   const from = near[Math.floor(roll(w) * near.length)]!, men = WAR.ambush.men[tierAt(plan, w, from)];
-  w.budget[from]! -= men;
+  sendFrom(plan, w, from, men);
   c.ambush = { at: c.length * between(w, WAR.ambush.from, WAR.ambush.to), men, from, out: false };
 }
