@@ -23,8 +23,7 @@ export function theirWant(net: Net, o: OutpostsWar, l: Lay, i: number, alarm: nu
     const meet = l.push?.gathers.get(i) ?? 0; return { stage, men: Math.min(meet ? PUSH.back.room : q.most, meet + Math.round(q.men[stage]! * much * grownBy(o).camp * (1 + PUSH.men.camp * felt) * (1 - PUSH.men.calm * calm))) };
   }
   // Behind the front: a crossing or a bridge keeps its fire, what has been built on good ground stays, with a few to look after it.
-  const holds = post.road && post.worth >= POST.watchWorth; if (!l.front[i] && felt >= PUSH.men.secondAt && net.near[i]!.some((j) => l.front[j] && l.side[j] === 'theirs')) return { stage: 1, men: PUSH.men.second };
-  if (!l.front[i]) return had >= 2 && (isKey(net, i) || (had >= 4 && holds)) ? { stage: had, men: POST.fort } : holds ? { stage: 1, men: POST.watch } : { stage: 0, men: 0 };
+  const holds = post.road && post.worth >= POST.watchWorth; if (!l.front[i]) return had >= 2 && (isKey(net, i) || (had >= 4 && holds)) ? { stage: had, men: POST.fort } : holds ? { stage: 1, men: POST.watch } : { stage: 0, men: 0 };
   if (l.rank[i] === 'between' || yields(net, o, l, i)) return { stage: 0, men: 0 };
   if (w.heat < HEAT.calm && !hot && w.built < 1.5 && (isHushed(net, i) || isGap(net, i))) return { stage: 0, men: 0 };
   const q = MESH.node, most = Math.min(felt > 0 ? PUSH.men.nodeMost : q.most, Math.round((w.heat >= HEAT.calm ? q.hot : q.men) * Math.sqrt(much) * (1 + PUSH.men.node * felt))); return { stage: hot || w.built > 1.01 || now - (w.front ?? now) >= q.after ? q.top : 1, men: calm > 0 ? Math.min(most, quietMen(post.id, post.worth, post.road)) : most };
