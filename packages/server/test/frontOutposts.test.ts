@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { contRoadDistance, contSlope, depthAt, installLand, STUB_LAND } from '@frontier/shared';
-import { BEGIN, OURS, MESH, isKey, NET, RING, advance, fedShare, openFront, wholeAt, FRONT_PACE, FRONT_PLAN as plan, pressAnswer, surgeOf, reachOf, ringOf, townStrength, MEN, POST, STRIP, STUFF, TAKE, barricadeOf, beginOutposts, copyOutposts, cutOffAt, etaMs, footway, groundAt, homeOf, isHomely, isTaken, layOf, loadsIn, neighbours, newWar, nextSite, outpostAt, outpostDeed, outpostNet, outpostsFrom, roomOf, siteNo, tendOutposts, type NodeId, type OutpostId, type OutpostNews, type OutpostsAround, type OutpostsWar, type Places } from '@frontier/shared/frontline';
+import { BEGIN, OURS, MESH, isKey, NET, RING, advance, fedShare, openFront, wholeAt, FRONT_PACE, FRONT_PLAN as plan, pressAnswer, surgeAt, surgeOf, reachOf, ringOf, townStrength, MEN, POST, STRIP, STUFF, TAKE, barricadeOf, beginOutposts, copyOutposts, cutOffAt, etaMs, footway, groundAt, homeOf, isHomely, isTaken, layOf, loadsIn, neighbours, newWar, nextSite, outpostAt, outpostDeed, outpostNet, outpostsFrom, roomOf, siteNo, tendOutposts, type NodeId, type OutpostId, type OutpostNews, type OutpostsAround, type OutpostsWar, type Places } from '@frontier/shared/frontline';
 import { readLand } from '../src/world/land.ts';
 import { FIELD } from './frontField.ts';
 
@@ -167,7 +167,7 @@ describe('how long it takes', () => {
   });
   it('answers harder the faster we push, whoever and however many we are, and not at all while we take no more than a zone gives away in a day', () => {
     const all = 1000, day = (from: number): { tide: { day: number[]; at: number } } => ({ tide: { day: Array.from({ length: 25 }, () => from), at: 0 } }), u = FRONT_PACE.surge; expect(surgeOf(day(200), 200 + all * u.day, all)).toBe(0); expect(surgeOf(day(200), 200 + all * u.day * 2, all)).toBeCloseTo(1, 6); expect(surgeOf(day(200), 100, all)).toBe(0); expect(surgeOf(day(0), all, all)).toBe(u.most);
-    const calm = pressAnswer('shore', 0.3, 20), hot = pressAnswer('shore', 0.3, 20, 2); for (const k of ['men', 'come', 'rate', 'more', 'tier', 'fresh'] as const) expect(hot[k], k).toBeGreaterThan(calm[k]);
+    const calm = pressAnswer('shore', 0.3, 20), hot = pressAnswer('shore', 0.3, 20, 2); for (const k of ['rate', 'more', 'tier', 'fresh'] as const) expect(hot[k], k).toBeGreaterThan(calm[k]); /* More men, and more who come, only where the pushes are. */ for (const k of ['men', 'come'] as const) { expect(hot[k]).toBe(calm[k]); expect(surgeAt(hot, 1, k)).toBeGreaterThan(1.4); expect(surgeAt(hot, 0, k)).toBe(1); }
   });
   it('lets our men go no further than one road past the last place we have', () => {
     const home = homeOf(plan).id, reach = reachOf(plan, (id) => (id === home ? 'ours' : 'theirs')), next = plan.ways.flatMap((w) => (w.a === home ? [w.b] : w.b === home ? [w.a] : [])); expect([...reach].sort()).toEqual([home, ...new Set(next)].sort()); expect(reachOf(plan, (id) => (id === home || next.includes(id) ? 'ours' : 'theirs')).size).toBeGreaterThan(reach.size);
