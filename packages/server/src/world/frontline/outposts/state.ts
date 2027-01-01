@@ -21,7 +21,7 @@ export interface Camp {
 /** Some of them on the road whom somebody can see. */
 export interface Column {
   readonly side: 'ours' | 'theirs'; /** By entity id: which of them. */ readonly men: Map<number, number>; /** Their wagon. */ cart: number | null; /** Metres along the whole of their way, as it is shown. */ at: number;
-  /** All of their way. */ way: readonly (readonly [number, number])[]; /** Loads on it. */ load: number; /** The site they go to, and what for. */ to: string; /** How often they had turned when it was looked at last. */ turn: number; job: Band['job'];
+  /** All of their way. */ way: readonly (readonly [number, number])[]; /** Loads on it. */ load: number; /** The site they go to, and what for. */ to: string; /** How often they had turned when it was looked at last. */ turn: number; job: Band['job']; /** They go as one: four abreast, and whoever is struck has all of them beside him (shared push/back.ts). */ body: boolean;
 }
 export interface Front {
   camps: Map<OutpostId, Camp>; columns: Map<number, Column>; /** The banner of ours that is just going up, 0 to 1. */ raise: Map<OutpostId, number>;

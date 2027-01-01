@@ -13,6 +13,7 @@ import { netOf, siteNo } from './net.ts';
 import { beginLine, breakLine, tendLine } from './ours/rules.ts';
 import { OURS } from './ours/tuning.ts';
 import { isHomely, isSettled, newOutposts } from './first.ts';
+import { tooMany } from './push/back.ts';
 import { seePushes } from './push/see.ts';
 import { PUSH } from './push/tuning.ts';
 import { copyOutposts, warAt, type Band, type OutpostsWar, type OutpostWar, type Places, type Push } from './state.ts';
@@ -84,14 +85,14 @@ function arrive(s: Round, a: OutpostsAround, b: Band, i: number): void {
   if (w.by === null && !w.held) { change(s, a, id, w, b.side, 'manned', b.men); return; }
   // Too few to do anything about it, or ours, who go for nobody without us: back to where they have just come from.
   if (b.side === 'ours' || (b.job !== 'take' && b.men < 3)) { sendBack(s, b, b.men, b.load); return; }
+  // Those who have gathered for it (push/back.ts) come as one.
+  if (b.why === 'back') { const back = tooMany(w, b, a.near?.[id] ?? 0); if (back > 0) { sendBack(s, b, back); b.men -= back; } w.fight = { left: (w.fight?.left ?? 0) + b.men, came: (w.fight?.came ?? 0) + b.men, from: b.from, at: w.fight?.at ?? s.now }; a.news.push({ t: 'outpostAsked', id, men: Math.round(b.men) }); return; }
   // They were sent for whoever was there. If he is gone, more than are needed go back again: nobody is run over by a crowd that was meant for five of us.
-  const here = a.near?.[id] ?? 0, most = here > 0 || w.held ? Infinity : b.why === 'back' ? takesIt(w) : Math.max(0, PRESS.alone[Math.max(0, Math.min(3, Math.floor(s.alarm))) as 0] - (w.fight?.left ?? 0)), over = Math.floor(b.men - most);
+  const here = a.near?.[id] ?? 0, most = here > 0 || w.held ? Infinity : Math.max(0, PRESS.alone[Math.max(0, Math.min(3, Math.floor(s.alarm))) as 0] - (w.fight?.left ?? 0)), over = Math.floor(b.men - most);
   if (over >= 1) { sendBack(s, b, over); b.men -= over; if (b.men < 0.5) return; }
   w.fight = { left: (w.fight?.left ?? 0) + b.men, came: (w.fight?.came ?? 0) + b.men, from: b.from, at: w.fight?.at ?? s.now }; a.news.push({ t: 'outpostAsked', id, men: Math.round(b.men) });
 }
 
-/** So many of them it takes for one of ours that only its own men defend. */
-function takesIt(w: OutpostWar): number { const k = Math.min(4, Math.floor(w.built + 0.05)) as 0; return Math.ceil(w.men * Math.sqrt(CLASH.gives[k] / CLASH.spares[k]) * PUSH.back.over) + 1; }
 /** The way they have come, to where they set out from. */
 function sendBack(s: Round, b: Band, men: number, load = 0): void {
   const { net, o, p } = s, j = siteNo(net, b.from), at = warAt(net, o, j); if (at?.by === b.side) { at.men += men; at.stuff += load; } else if (!at && p.side(b.from as NodeId) === b.side) { p.move(b.from as NodeId, men); o.stock[b.from as NodeId] = (o.stock[b.from as NodeId] ?? 0) + load; }
