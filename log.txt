@@ -1,37 +1,278 @@
-camp:2 by 5, power 108, seed 1: OURS, road, 9 men; empty after 0.9, banner 1.3, joined 2.4; 1 against it: 9 retake (killed on the road 42 m short of it); 4.7 min (fight 1.6, breath 0.4, walk 0.6, wait 2.0 of 4.6), 2 falls, 0 times nobody left, 30 fell, at most 9 on them, 4 stood by (3 s)
-   0.1 o872 (road), stage 2, 9 men, 145 m from o13 of ours
-   0.9 nobody of theirs is left
-   1.3 our banner is up
-   1.3 o872: theirs -> held by ours
-   2.0 9 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
-   2.4 o872: held by ours -> ours, 2 of ours there
-   4.3 ranger falls (8 on them) at -536,-1163, a blow of front:axe
-   4.5 ranger falls (2 on them) at -535,-1168, h_quarrel of front:slinger
-   4.7 those 9: killed on the road 42 m short of it, on foot
-camp:2 by 5, power 108, seed 2: OURS, crossing, 9 men; empty after 0.7, banner 1.1, joined 2.0; 1 against it: 2 retake (killed on the road 38 m short of it); 6.7 min (fight 0.4, breath 0.1, walk 0.4, wait 5.6 of 6.6), 0 falls, 0 times nobody left, 9 fell, at most 6 on them, 3 stood by (2 s)
-   quiet: 5.8 min standing at o6, which is ours
-   0.1 o6 (crossing), stage 2, 9 men, 120 m from o9 of ours
-   0.7 nobody of theirs is left
-   1.1 our banner is up
-   1.1 o6: theirs -> held by ours
-   1.8 2 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
-   2.0 o6: held by ours -> ours, 2 of ours there
-   6.7 those 2: killed on the road 38 m short of it, on foot
-camp:2 by 5, power 108, seed 3: OURS, road, 9 men; empty after 1.0, banner 1.4, joined 2.5; 1 against it: 9 retake (killed on the road 42 m short of it); 4.8 min (fight 1.5, breath 0.4, walk 0.5, wait 2.3 of 4.7), 1 falls, 0 times nobody left, 29 fell, at most 9 on them, 5 stood by (2 s)
-   0.1 o872 (road), stage 2, 9 men, 145 m from o13 of ours
-   1.0 nobody of theirs is left
-   1.4 our banner is up
-   1.4 o872: theirs -> held by ours
-   2.2 9 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
-   2.5 o872: held by ours -> ours, 2 of ours there
-   4.5 ranger falls (6 on them) at -536,-1162, a blow of front:imp
-   4.8 those 9: killed on the road 42 m short of it, on foot
-camp:2 by 5, power 108, seed 4: OURS, crossing, 9 men; empty after 0.7, banner 1.1, joined 2.0; 1 against it: 2 retake (killed on the road 38 m short of it); 6.7 min (fight 0.4, breath 0.1, walk 0.3, wait 5.8 of 6.6), 0 falls, 0 times nobody left, 9 fell, at most 7 on them, 3 stood by (2 s)
-   quiet: 5.9 min standing at o6, which is ours
-   0.1 o6 (crossing), stage 2, 9 men, 120 m from o9 of ours
-   0.7 nobody of theirs is left
-   1.1 our banner is up
-   1.1 o6: theirs -> held by ours
-   1.8 2 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
-   2.0 o6: held by ours -> ours, 2 of ours there
-   6.7 those 2: killed on the road 38 m short of it, on foot
+   0.1 o6 (crossing), stage 4, 19 men, 120 m from o9 of ours
+     7 s : w100 -34,-111 m100 -30,-118 r100 -39,-115 m100 -30,-112 r100 -35,-121; 15 men: spe100idl3 dwa100idl3 sli100idl12 hou100idl15 spe100idl17 sli100idl3 sin100idl19 spe100idl22 dwa100idl11 sli100idl19 imp100idl19 spe100idl14 spe100idl12 axe100idl16 sin100idl18 spe100idl23 hou100idl21 axe100idl18 sin100idl25
+     9 s on the way to o6: w100 -26,-120 m100 -28,-120 r100 -36,-113 m100 -32,-114 r100 -30,-122; 15 men: spe100idl3 dwa100idl3 sli100idl12 hou100idl15 spe100idl17 sli100idl3 sin100idl19 spe100idl22 dwa100idl11 sli100idl19 axe100idl16 sin100idl18 spe100idl23 hou100idl21 axe100idl18
+     11 s on the way to o6: w100 -15,-113 m100 -19,-118 r100 -28,-112 m100 -27,-120 r100 -21,-122; 15 men: spe100idl3 dwa100idl3 sli100idl12 hou100idl15 spe100idl17 sli100idl3 sin100idl19 spe100idl22 dwa100idl11 sli100idl19 axe100idl16 sin100idl18 spe100idl23 hou100idl21 axe100idl18
+     13 s on the way to o6: w100 -12,-101 m100 -11,-107 r100 -25,-113 m100 -16,-114 r100 -14,-111; 15 men: spe100idl3 dwa100idl3 sli100idl12 hou100idl15 spe100idl17 sli100idl3 sin100idl19 spe100idl22 dwa100idl11 sli100idl19 axe100idl16 sin100idl18 spe100idl23 hou100idl21 axe100idl18
+     15 s on the way to o6: w100 -10,-92 m100 -9,-97 r100 -17,-114 m100 -11,-102 r100 -11,-98; 15 men: spe100idl3 dwa100idl3 sli100idl12 hou100idl15 spe100idl17 sli100idl3 sin100idl19 spe100idl22 dwa100idl11 sli100idl19 axe100idl16 sin100idl18 spe100idl23 hou100idl21 axe100idl18
+     17 s on the way to o6: w100 -8,-79 m100 -7,-85 r100 -13,-102 m100 -8,-89 r100 -9,-86; 15 men: spe100idl3 dwa100idl3 sli100idl12 hou100idl15 spe100idl17 sli100idl3 sin100idl19 spe100idl22 dwa100idl11 sli100idl19 axe100idl16 sin100idl18 spe100idl23 hou100idl21 axe100idl18
+     19 s before the gate of o6: w100 -5,-66 m100 -4,-72 r100 -11,-89 m100 -5,-76 r100 -6,-73; 15 men: spe100idl3 dwa100idl3 sli100idl12 hou100idl15 spe100idl17 sli100idl3 sin100idl19 spe100idl22 dwa100idl11 sli100roa19 axe100idl16 sin100idl18 spe100idl23 hou100idl21 axe100idl18
+     21 s before the gate of o6: w100 -2,-53 m100 -2,-59 r100 -9,-76 m100 -3,-63 r100 -4,-60; 15 men: spe100idl3 dwa100idl3 sli100idl12 hou100idl14 spe100roa17 sli100idl3 sin100idl19 spe100idl22 dwa100idl11 sli100idl19 axe100idl16 sin100idl18 spe100idl24 hou100idl21 axe100roa18
+     23 s before the gate of o6: w100 -1,-40 m100 1,-46 r100 -7,-63 m100 0,-50 r100 -1,-47; 15 men: spe100idl2 dwa100idl2 sli100idl12 hou100hun11 spe100idl17 sli100idl3 sin100roa19 spe100idl22 dwa100roa12 sli100idl19 axe100idl15 sin100roa18 spe100idl24 hou100roa21 axe100idl18
+     25 s before the gate of o6: w100 -1,-40 m100 1,-45 r100 -4,-50 m100 1,-45 r100 -1,-45; 15 men, 1 out: spe100idl2 dwa100idl2 sli100sta13 hou100hun12 spe100sta16 sli100idl3 sin100idl18 spe100idl22 dwa100idl12 sli100cha25 axe100idl15 sin100idl18 spe100sta24 hou100idl21 axe100sta17
+     27 s before the gate of o6: w100 -1,-40 m100 1,-45 r100 -2,-45 m100 1,-45 r100 -1,-45; 15 men, 1 out: spe100sta4 dwa100sta4 sli100^sta20 hou100sta3 spe100sta8 sli100sta4 sin100sta15 spe100sta21 dwa100sta9 sli100cha23 axe100sta11 sin100sta17 spe100sta17 hou100sta16 axe100sta10
+     29 s before the gate of o6: w100 -1,-40 m100 1,-45 r100 -2,-45 m100 1,-45 r100 -1,-45; 15 men, 1 out: spe100sta4 dwa100sta3 sli100^sta20 hou100sta3 spe100sta4 sli100sta12 sin100sta8 spe100sta18 dwa100sta3 sli100cha24 axe100sta5 sin100sta13 spe100sta9 hou100sta7 axe100sta3
+     31 s before the gate of o6: w100 -1,-40 m100 1,-45 r100 -2,-45 m100 1,-45 r100 -1,-45; 15 men, 1 out: spe100sta4 dwa100sta3 sli100^sta20 hou100sta3 spe100sta4 sli100^sta17 sin100sta5 spe100sta18 dwa100sta2 sli100cha24 axe100sta5 sin100sta16 spe100sta4 hou100sta4 axe100sta3
+     33 s before the gate of o6: w100 3,-20 m100 3,-39 r100 0,-39 m100 3,-39 r100 1,-39; 14 men, 7 out, gate open: spe100sta4 dwa100mar5 sli100^sta22 hou100mar4 spe100sta4 sli100^sta15 sin100cas5 spe100mar24 dwa100mar7 axe100mar8 sin100sta22 spe100mar6 hou100mar9 axe100sta3
+     35 s before the gate of o6: w100 14,-17 m100 4,-33 r100 3,-33 m100 4,-33 r100 4,-33; 14 men, 7 out, gate open: spe100sta4 dwa100mar15 sli100^cha22 hou100mar19 spe100sta4 sli100^sta15 sin100cha5 spe100mar27 dwa100mar17 axe100mar19 sin78^cha25 spe100mar14 hou100mar20 axe100sta3
+     37 s before the gate of o6: w55 17,-15 m100 4,-33 r100 4,-30 m100 6,-29 r100 5,-30; 13 men, 7 out, gate open: spe100sta4 dwa100mar26 sli63^cas22 hou100mar27 spe100sta4 sli100^sta15 sin100cas5 spe100mar27 dwa100mar27 axe100mar26 spe100mar25 hou100mar27 axe100sta3
+     39 s before the gate of o6: w70 17,-15 m100 4,-33 r100 8,-23 m100 11,-20 r100 8,-23; 13 men, 7 out, gate open: spe100sta4 dwa100mar27 sli57^cas22 hou100mar25 spe100sta4 sli100^sta15 sin100cha7 spe100mar26 dwa100mar28 axe100mar28 spe100mar27 hou100mar28 axe100sta3
+     41 s before the gate of o6: w50 17,-15 m100 4,-33 r100 8,-22 m100 12,-19 r100 9,-21; 12 men, 7 out, gate open: spe100sta4 dwa100mar26 hou100mar27 spe100sta4 sli100^sta15 sin100cas7 spe100mar29 dwa100mar27 axe100mar25 spe100mar27 hou100mar25 axe100sta3
+     43 s before the gate of o6: w28 16,-16 m100 4,-33 r87 9,-21 m100 12,-18 r100 9,-21; 12 men, 7 out, gate open: spe100sta4 dwa100mar26 hou100cha25 spe100sta4 sli100^sta15 sin100cas7 spe100mar27 dwa100mar27 axe100mar27 spe100mar26 hou100mar27 axe100sta3
+     45 s before the gate of o6: w42 11,-18 m100 4,-33 r72 10,-17 m100 12,-14 r100 12,-18; 12 men, 7 out, gate open: spe100sta4 dwa100mar27 hou100cha30 spe100sta4 sli100^sta15 sin100att6 spe100cha26 dwa100mar28 axe100cha26 spe100mar28 hou100ale27 axe100sta3
+     47 s before the gate of o6: w83 7,-24 m100 4,-33 r69 8,-21 m100 9,-22 r100 8,-23; 12 men, 7 out, gate open: spe100sta4 dwa100mar26 hou87cha30 spe100sta4 sli100^sta15 sin100cas6 spe100cha30 dwa100mar27 axe100cha26 spe100mar27 hou100cha26 axe100sta3
+     49 s before the gate of o6: w94 8,-26 m77 4,-33 r53 8,-21 m100 9,-22 r100 8,-23; 12 men, 7 out, gate open: spe100sta4 dwa100mar29 hou19cha26 spe100sta4 sli100^sta15 sin100cas6 spe100att33 dwa100mar30 axe100cha29 spe100mar29 hou100cha29 axe100sta3
+     51 s before the gate of o6: w100 10,-27 m67 4,-33 r75 8,-21 m86 7,-23 r100 4,-23; 11 men, 6 out, gate open: spe100sta4 dwa100cha30 spe100sta4 sli100^sta15 sin100att7 spe92cha30 dwa100cha30 axe90cas30 spe100cha30 hou100att33 axe100sta3
+     53 s before the gate of o6: w79 11,-30 m39 4,-33 r84 6,-24 m54 7,-23 r100 4,-23; 11 men, 6 out, gate open: spe100sta4 dwa76cha29 spe100sta4 sli100^sta15 sin100cas7 spe2cha33 dwa53cha35 axe37cha33 spe82cha32 hou100att33 axe100sta3
+     55 s before the gate of o6: w79 12,-28 m100 4,-33 r60 6,-24 m41 7,-23 r91 4,-23; 9 men, 4 out, gate open: spe100sta4 dwa48cha27 spe100sta4 sli100^sta15 sin100cas8 dwa21cha33 spe64att25 hou100att34 axe100sta3
+     57 s before the gate of o6: w79 6,-24 m81 4,-33 r84 8,-25 m55 8,-25 r91 6,-25; 8 men, 1 out, gate open: spe100sta4 dwa39sta28 spe100sta4 sli100^sta15 sin100att8 spe61sta20 hou100att33 axe100sta3
+     59 s before the gate of o6: w79 2,-15 m71 4,-33 r69 8,-25 m55 8,-25 r91 6,-25; 8 men, 1 out, gate open: spe100cha4 dwa6sta30 spe100cha4 sli100^sta15 sin100cas8 spe13sta12 hou100att33 axe100cha4
+     61 s before the gate of o6: w46 6,-11 m47 4,-31 r66 8,-25 m55 8,-25 r91 6,-25; 7 men, 1 out, gate open: spe69cha11 dwa2sta30 spe90att10 sli100^sta15 sin66cas4 hou100att32 axe82cas3
+     63 s before the gate of o6: w36 12,-16 m15 4,-31 r63 8,-24 m55 8,-25 r91 6,-25; 6 men, 1 out, gate open: spe27sta4 spe74sta8 sli100^sta15 sin61cha3 hou100att32 axe32sta2
+     65 s before the gate of o6: w25 11,-14 m24 6,-25 r63 8,-24 m42 8,-25 r91 6,-25; 6 men, 1 out, gate open: spe24sta4 spe69sta5 sli100^sta15 sin58cas3 hou100att28 axe32sta2
+     67 s before the gate of o6: w3 4,-7 m43 6,-25 r63 8,-24 m42 8,-25 r91 6,-25; 6 men, 1 out, gate open: spe17att7 spe20cha5 sli100^cas15 sin55cas3 hou100att28 axe27att6
+   1.1 warrior falls (4 on them) at 118,-410, a blow of front:spear
+     69 s before the gate of o6: w0 4,-7 m24 6,-25 r63 8,-24 m42 8,-25 r91 6,-25; 4 men, 1 out, gate open: sli100^sta15 sin50sta5 hou89att28 axe27sta5
+   1.1 ODD front:slinger is not hurt by anybody, combat, at 98,-403, o6
+     71 s before the gate of o6: w0 4,-7 m24 6,-25 r63 8,-24 m42 8,-25 r84 6,-25; 4 men, 1 out, gate open: sli100^sta15 sin47sta5 hou13cha29 axe27sta3
+     73 s before the gate of o6: w0 4,-7 m24 6,-25 r63 8,-24 m42 7,-24 r84 6,-25; 2 men, 0 out, gate open: sli100^sta15 sin32cha7
+     75 s before the gate of o6: w0 4,-7 m24 3,-20 r63 4,-20 m42 3,-20 r84 6,-19; 1 men, 1 out, gate open: sli100cha13
+     77 s before the gate of o6: w0 4,-7 m52 3,-20 r63 3,-19 m42 3,-19 r84 5,-18; 1 men, 1 out, gate open: sli64cha12
+   1.3 nobody of theirs is left
+     79 s before the gate of o6: w0 4,-7 m38 2,-19 r63 3,-19 m42 2,-19 r84 4,-17; 0 men, 1 out, gate open: 
+     81 s before the gate of o6: w0 4,-7 m38 2,-19 r63 3,-19 m42 2,-19 r84 4,-17; 0 men, 1 out, gate open: 
+     83 s before the gate of o6: w0 4,-7 m38 2,-19 r63 3,-19 m42 2,-19 r84 4,-17; 0 men: 
+     85 s before the gate of o6: w0 4,-7 m50 2,-19 r76 3,-19 m55 2,-19 r97 4,-17; 0 men: 
+     87 s before the gate of o6: w0 4,-7 m66 2,-19 r92 3,-19 m71 2,-19 r100 4,-17; 0 men: 
+     89 s before the gate of o6: w100 -244,-443 m82 2,-19 r100 3,-19 m87 2,-19 r100 4,-17; 0 men: 
+     91 s raising the banner at o6: w100 -242,-430 m98 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     93 s raising the banner at o6: w100 -241,-416 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     95 s raising the banner at o6: w100 -238,-404 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     97 s raising the banner at o6: w100 -235,-391 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     99 s raising the banner at o6: w100 -232,-378 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     101 s raising the banner at o6: w100 -227,-366 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     103 s raising the banner at o6: w100 -221,-354 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     105 s raising the banner at o6: w100 -215,-342 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     107 s raising the banner at o6: w100 -208,-331 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     109 s raising the banner at o6: w100 -200,-320 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     111 s raising the banner at o6: w100 -192,-310 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     113 s raising the banner at o6: w100 -184,-299 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     115 s raising the banner at o6: w100 -176,-289 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     117 s raising the banner at o6: w100 -166,-280 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     119 s raising the banner at o6: w100 -155,-274 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     121 s raising the banner at o6: w100 -143,-271 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     123 s raising the banner at o6: w100 -129,-271 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     125 s raising the banner at o6: w100 -117,-273 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     127 s raising the banner at o6: w100 -105,-278 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     129 s raising the banner at o6: w100 -92,-283 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     131 s raising the banner at o6: w100 -83,-280 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     133 s raising the banner at o6: w100 -70,-278 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     135 s raising the banner at o6: w100 -60,-272 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     137 s raising the banner at o6: w100 -55,-260 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     139 s raising the banner at o6: w100 -50,-248 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     141 s raising the banner at o6: w100 -46,-235 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     143 s raising the banner at o6: w100 -42,-222 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     145 s raising the banner at o6: w100 -39,-210 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     147 s raising the banner at o6: w100 -35,-197 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     149 s raising the banner at o6: w100 -31,-185 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     151 s raising the banner at o6: w100 -28,-172 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     153 s raising the banner at o6: w100 -26,-159 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     155 s raising the banner at o6: w100 -23,-146 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     157 s raising the banner at o6: w100 -20,-133 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     159 s raising the banner at o6: w100 -17,-120 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     161 s raising the banner at o6: w100 -14,-107 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     163 s raising the banner at o6: w100 -11,-94 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     165 s raising the banner at o6: w100 -9,-81 m100 2,-19 r100 3,-19 m100 2,-19 r100 3,-18; 0 men: 
+     167 s on the way to o6: w100 -8,-77 m100 1,-28 r100 2,-28 m100 1,-28 r100 2,-27; 0 men: 
+     169 s on the way to o6: w100 -8,-77 m100 0,-41 r100 0,-41 m100 0,-41 r100 1,-40; 0 men: 
+     171 s on the way to o6: w100 -8,-77 m100 -1,-54 r100 -3,-54 m100 -1,-54 r100 -2,-53; 0 men: 
+     173 s raising the banner at o6: w100 -5,-66 m100 -3,-65 r100 -6,-65 m100 -3,-64 r100 -5,-66; 0 men: 
+     175 s raising the banner at o6: w100 -3,-53 m100 -2,-59 r100 -6,-57 m100 -1,-55 r100 -4,-60; 0 men: 
+     177 s raising the banner at o6: w100 1,-40 m100 1,-46 r100 -3,-44 m100 2,-42 r100 -1,-47; 0 men: 
+     179 s raising the banner at o6: w100 3,-27 m100 4,-33 r100 0,-31 m100 4,-30 r100 2,-34; 0 men: 
+     181 s raising the banner at o6: w100 6,-14 m100 6,-20 r100 2,-18 m100 7,-17 r100 4,-21; 0 men: 
+     183 s raising the banner at o6: w100 2,-5 m100 5,-11 r100 1,-9 m100 6,-7 r100 3,-15; 0 men: 
+     185 s raising the banner at o6: w100 2,-5 m100 5,-11 r100 1,-9 m100 6,-7 r100 3,-15; 0 men: 
+     187 s raising the banner at o6: w100 2,-5 m100 5,-11 r100 1,-9 m100 6,-7 r100 2,-12; 0 men: 
+     189 s raising the banner at o6: w100 2,-5 m100 5,-11 r100 1,-9 m100 5,-7 r100 2,-12; 0 men: 
+     191 s raising the banner at o6: w100 2,-5 m100 5,-11 r100 1,-9 m100 3,-5 r100 2,-12; 0 men: 
+   3.2 our banner is up
+   3.2 o6: theirs -> held by ours
+     193 s waiting for our men at o6: w100 2,-5 m100 5,-11 r100 0,-6 m100 3,-5 r100 2,-12; 0 men: 
+     195 s waiting for our men at o6: w100 2,-5 m100 5,-11 r100 0,-6 m100 3,-5 r100 2,-12; 0 men: 
+     197 s waiting for our men at o6: w100 2,-5 m100 3,-8 r100 0,-6 m100 3,-5 r100 2,-12; 0 men: 
+     199 s waiting for our men at o6: w100 2,-5 m100 3,-8 r100 0,-6 m100 3,-5 r100 2,-12; 0 men: 
+     201 s waiting for our men at o6: w100 0,-3 m100 3,-8 r100 0,-6 m100 3,-5 r100 2,-12; 0 men: 
+     203 s waiting for our men at o6: w100 0,-3 m100 3,-8 r100 0,-6 m100 3,-5 r100 2,-12; 0 men: 
+     205 s waiting for our men at o6: w100 0,-3 m100 3,-8 r100 0,-6 m100 3,-5 r100 2,-12; 0 men: 
+     207 s waiting for our men at o6: w100 0,-3 m100 3,-8 r100 0,-6 m100 3,-5 r100 1,-9; 0 men: 
+     209 s waiting for our men at o6: w100 0,-3 m100 3,-8 r100 0,-6 m100 3,-4 r100 1,-9; 0 men: 
+     211 s waiting for our men at o6: w100 0,-3 m100 3,-8 r100 0,-6 m100 1,-3 r100 1,-9; 0 men: 
+     213 s waiting for our men at o6: w100 0,-3 m100 3,-8 r100 -1,-3 m100 1,-3 r100 1,-9; 0 men: 
+     215 s waiting for our men at o6: w100 0,-3 m100 3,-8 r100 -1,-3 m100 1,-3 r100 1,-9; 0 men: 
+     217 s waiting for our men at o6: w100 0,-3 m100 2,-5 r100 -1,-3 m100 1,-3 r100 1,-9; 0 men: 
+     219 s waiting for our men at o6: w100 0,-3 m100 2,-5 r100 -1,-3 m100 1,-3 r100 1,-9; 0 men: 
+     221 s waiting for our men at o6: w100 -2,-1 m100 2,-5 r100 -1,-3 m100 1,-3 r100 1,-9; 0 men: 
+     223 s waiting for our men at o6: w100 -2,-1 m100 2,-5 r100 -1,-3 m100 1,-3 r100 1,-9; 0 men: 
+     225 s waiting for our men at o6: w100 -2,-1 m100 2,-5 r100 -1,-3 m100 1,-3 r100 1,-9; 0 men: 
+     227 s waiting for our men at o6: w100 -2,-1 m100 2,-5 r100 -1,-3 m100 1,-3 r100 0,-6; 0 men: 
+     229 s waiting for our men at o6: w100 -2,-1 m100 2,-5 r100 -1,-3 m100 1,-2 r100 0,-6; 0 men: 
+     231 s waiting for our men at o6: w100 -2,-1 m100 2,-5 r100 -1,-3 m100 0,-1 r100 0,-6; 0 men: 
+     233 s waiting for our men at o6: w100 -2,-1 m100 2,-5 r100 -1,0 m100 0,-1 r100 0,-6; 0 men: 
+     235 s waiting for our men at o6: w100 -2,-1 m100 2,-5 r100 -1,0 m100 0,-1 r100 0,-6; 0 men: 
+   3.9 9 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
+     237 s waiting for our men at o6: w100 -2,-1 m100 1,-2 r100 -1,0 m100 0,-1 r100 0,-6; 0 men: 
+     239 s waiting for our men at o6: w100 -2,-1 m100 1,-2 r100 -1,0 m100 0,-1 r100 0,-6; 0 men: 
+     241 s waiting for our men at o6: w100 -2,1 m100 1,-2 r100 -1,0 m100 0,-1 r100 0,-6; 0 men: 
+     243 s waiting for our men at o6: w100 -2,1 m100 1,-2 r100 -1,0 m100 0,-1 r100 0,-6; 0 men: 
+     245 s waiting for our men at o6: w100 -2,1 m100 1,-2 r100 -1,0 m100 0,-1 r100 0,-6; 0 men: 
+   4.1 o6: held by ours -> ours, 2 of ours there
+     247 s standing at o6, which is ours: w100 -2,1 m100 1,-2 r100 -1,0 m100 0,-1 r100 0,-3; 2 men: 
+     249 s standing at o6, which is ours: w100 -2,1 m100 1,-2 r100 -1,0 m100 1,-1 r100 0,-3; 2 men: 
+     251 s standing at o6, which is ours: w100 -2,1 m100 1,-2 r100 -1,0 m100 1,1 r100 0,-3; 2 men: 
+     253 s standing at o6, which is ours: w100 -2,1 m100 1,-2 r100 0,2 m100 1,1 r100 0,-3; 2 men: 
+     255 s standing at o6, which is ours: w100 -2,1 m100 1,-2 r100 -1,2 m100 1,1 r100 0,-3; 2 men: 
+     257 s standing at o6, which is ours: w100 -2,1 m100 1,1 r100 -1,2 m100 1,1 r100 0,-3; 2 men: 
+     259 s standing at o6, which is ours: w100 -2,1 m100 1,1 r100 -1,2 m100 1,1 r100 0,-3; 2 men: 
+     261 s standing at o6, which is ours: w100 -1,2 m100 1,1 r100 -1,2 m100 1,1 r100 0,-3; 2 men: 
+     263 s standing at o6, which is ours: w100 -1,2 m100 1,1 r100 -1,2 m100 1,1 r100 0,-3; 2 men: 
+     265 s standing at o6, which is ours: w100 -1,2 m100 1,1 r100 -1,2 m100 1,1 r100 0,-3; 2 men: 
+     267 s standing at o6, which is ours: w100 -1,2 m100 1,1 r100 -1,2 m100 1,1 r100 1,0; 2 men: 
+     269 s standing at o6, which is ours: w100 -1,2 m100 1,1 r100 -1,2 m100 1,1 r100 1,0; 2 men: 
+     271 s standing at o6, which is ours: w100 -1,2 m100 1,1 r100 -1,2 m100 1,2 r100 1,0; 2 men: 
+     273 s standing at o6, which is ours: w100 -1,2 m100 1,1 r100 1,2 m100 1,2 r100 1,0; 2 men: 
+     275 s standing at o6, which is ours: w100 -1,2 m100 1,1 r100 1,2 m100 1,2 r100 1,0; 2 men: 
+     277 s standing at o6, which is ours: w100 -1,2 m100 2,2 r100 1,2 m100 1,2 r100 1,0; 2 men: 
+     279 s standing at o6, which is ours: w100 -1,2 m100 2,2 r100 1,2 m100 1,2 r100 1,0; 2 men: 
+     281 s standing at o6, which is ours: w100 1,2 m100 2,2 r100 1,2 m100 1,2 r100 1,0; 2 men: 
+     283 s standing at o6, which is ours: w100 1,2 m100 2,2 r100 1,2 m100 1,2 r100 1,0; 2 men: 
+     285 s standing at o6, which is ours: w100 1,2 m100 2,2 r100 1,2 m100 1,2 r100 1,0; 2 men: 
+     287 s standing at o6, which is ours: w100 1,2 m100 2,2 r100 1,2 m100 1,2 r100 2,0; 2 men: 
+     289 s standing at o6, which is ours: w100 1,2 m100 2,2 r100 1,2 m100 1,1 r100 2,0; 2 men: 
+     291 s standing at o6, which is ours: w100 1,2 m100 2,2 r100 1,2 m100 2,1 r100 2,0; 2 men: 
+     293 s standing at o6, which is ours: w100 1,2 m100 2,2 r100 2,1 m100 2,1 r100 2,0; 2 men: 
+     295 s standing at o6, which is ours: w100 1,2 m100 2,2 r100 2,1 m100 2,1 r100 2,0; 2 men: 
+     297 s standing at o6, which is ours: w100 1,2 m100 2,1 r100 2,1 m100 2,1 r100 2,0; 2 men: 
+     299 s standing at o6, which is ours: w100 1,2 m100 2,1 r100 2,1 m100 2,1 r100 2,0; 2 men: 
+     301 s standing at o6, which is ours: w100 2,1 m100 2,1 r100 2,1 m100 2,1 r100 2,0; 2 men: 
+     303 s standing at o6, which is ours: w100 2,1 m100 2,1 r100 2,1 m100 2,1 r100 2,0; 6 men: 
+     305 s standing at o6, which is ours: w100 2,1 m100 2,1 r100 2,1 m100 2,1 r100 2,0; 6 men: 
+     307 s standing at o6, which is ours: w100 2,1 m100 2,1 r100 2,1 m100 2,1 r100 3,-1; 6 men: 
+     309 s standing at o6, which is ours: w100 2,1 m100 2,1 r100 2,1 m100 2,0 r100 3,-1; 6 men: 
+     311 s standing at o6, which is ours: w100 2,1 m100 2,1 r100 2,1 m100 3,0 r100 3,-1; 6 men: 
+     313 s standing at o6, which is ours: w100 2,1 m100 2,1 r100 3,-1 m100 3,0 r100 3,-1; 10 men: 
+     315 s standing at o6, which is ours: w100 2,1 m100 2,1 r100 3,0 m100 3,0 r100 3,-1; 10 men: 
+     317 s standing at o6, which is ours: w100 2,1 m100 3,0 r100 3,0 m100 3,0 r100 3,-1; 10 men: 
+     319 s standing at o6, which is ours: w100 2,1 m100 3,0 r100 3,0 m100 3,0 r100 3,-1; 10 men: 
+     321 s standing at o6, which is ours: w100 3,0 m100 3,0 r100 3,0 m100 3,0 r100 3,-1; 10 men: 
+     323 s standing at o6, which is ours: w100 3,0 m100 3,0 r100 3,0 m100 3,0 r100 3,-1; 10 men: 
+     325 s standing at o6, which is ours: w100 3,0 m100 3,0 r100 3,0 m100 3,0 r100 3,-1; 10 men: 
+     327 s standing at o6, which is ours: w100 3,0 m100 3,0 r100 3,0 m100 3,0 r100 2,-2; 10 men: 
+     329 s standing at o6, which is ours: w100 3,0 m100 3,0 r100 3,0 m100 2,-1 r100 2,-2; 10 men: 
+     331 s standing at o6, which is ours: w100 3,0 m100 3,0 r100 3,0 m100 2,-2 r100 2,-2; 10 men: 
+     333 s standing at o6, which is ours: w100 3,0 m100 3,0 r100 2,-2 m100 2,-2 r100 2,-2; 10 men: 
+     335 s standing at o6, which is ours: w100 3,0 m100 3,0 r100 2,-2 m100 2,-2 r100 2,-2; 10 men: 
+     337 s standing at o6, which is ours: w100 3,0 m100 2,-2 r100 2,-2 m100 2,-2 r100 2,-2; 10 men: 
+     339 s standing at o6, which is ours: w100 3,0 m100 2,-2 r100 2,-2 m100 2,-2 r100 2,-2; 10 men: 
+     341 s standing at o6, which is ours: w100 2,-2 m100 2,-2 r100 2,-2 m100 2,-2 r100 2,-2; 10 men: 
+     343 s standing at o6, which is ours: w100 2,-2 m100 2,-2 r100 2,-2 m100 2,-2 r100 2,-2; 10 men: 
+     345 s standing at o6, which is ours: w100 2,-2 m100 2,-2 r100 2,-2 m100 2,-2 r100 2,-2; 10 men: 
+     347 s standing at o6, which is ours: w100 2,-2 m100 2,-2 r100 2,-2 m100 2,-2 r100 1,-3; 10 men: 
+     349 s standing at o6, which is ours: w100 2,-2 m100 2,-2 r100 2,-2 m100 1,-2 r100 1,-3; 10 men: 
+     351 s standing at o6, which is ours: w100 2,-2 m100 2,-2 r100 2,-2 m100 1,-3 r100 1,-3; 10 men: 
+     353 s standing at o6, which is ours: w100 2,-2 m100 2,-2 r100 0,-3 m100 1,-3 r100 1,-3; 10 men: 
+     355 s standing at o6, which is ours: w100 2,-2 m100 2,-2 r100 1,-3 m100 1,-3 r100 1,-3; 10 men: 
+     357 s standing at o6, which is ours: w100 2,-2 m100 1,-3 r100 1,-3 m100 1,-3 r100 1,-3; 10 men: 
+     359 s standing at o6, which is ours: w100 13,-5 m100 13,-4 r100 13,-4 m100 13,-4 r100 11,-4; 10 men: 
+     361 s standing at o6, which is ours: w100 34,-14 m100 16,-6 r100 16,-6 m100 16,-6 r100 16,-6; 10 men: 
+     363 s standing at o6, which is ours: w100 28,-12 m100 22,-9 r100 22,-9 m100 22,-8 r100 21,-10; 10 men: 
+     365 s standing at o6, which is ours: w100 16,-7 m100 22,-10 r100 17,-8 m100 22,-7 r100 20,-11; 10 men: 
+     367 s standing at o6, which is ours: w100 5,-3 m100 11,-6 r100 8,-4 m100 11,-3 r100 14,-10; 10 men: 
+     369 s standing at o6, which is ours: w100 5,-3 m100 11,-6 r100 8,-4 m100 11,-2 r100 14,-10; 10 men: 
+     371 s standing at o6, which is ours: w100 5,-3 m100 11,-6 r100 8,-4 m100 8,-2 r100 14,-10; 10 men: 
+     373 s standing at o6, which is ours: w100 5,-3 m100 11,-6 r100 6,-3 m100 8,-2 r100 14,-10; 10 men: 
+     375 s standing at o6, which is ours: w100 5,-3 m100 11,-6 r100 5,-3 m100 8,-2 r100 14,-10; 10 men: 
+     377 s standing at o6, which is ours: w100 5,-3 m100 8,-5 r100 5,-3 m100 8,-2 r100 14,-10; 10 men: 
+     379 s standing at o6, which is ours: w100 5,-3 m100 8,-5 r100 5,-3 m100 8,-2 r100 14,-10; 10 men: 
+     381 s standing at o6, which is ours: w100 2,-2 m100 8,-5 r100 5,-3 m100 8,-2 r100 14,-10; 10 men: 
+     383 s standing at o6, which is ours: w100 2,-2 m100 8,-5 r100 5,-3 m100 8,-2 r100 14,-10; 10 men: 
+     385 s standing at o6, which is ours: w100 2,-2 m100 8,-5 r100 5,-3 m100 8,-2 r100 14,-10; 10 men: 
+     387 s standing at o6, which is ours: w100 2,-2 m100 8,-5 r100 5,-3 m100 8,-2 r100 11,-8; 10 men: 
+     389 s standing at o6, which is ours: w100 2,-2 m100 8,-5 r100 5,-3 m100 7,-2 r100 11,-8; 10 men: 
+     391 s standing at o6, which is ours: w100 2,-2 m100 8,-5 r100 5,-3 m100 5,-2 r100 11,-8; 10 men: 
+     393 s standing at o6, which is ours: w100 2,-2 m100 8,-5 r100 3,-2 m100 5,-2 r100 11,-8; 10 men: 
+     395 s standing at o6, which is ours: w100 2,-2 m100 8,-5 r100 2,-2 m100 5,-2 r100 11,-8; 10 men: 
+     397 s standing at o6, which is ours: w100 2,-2 m100 5,-4 r100 2,-2 m100 5,-2 r100 11,-8; 10 men: 
+     399 s standing at o6, which is ours: w100 2,-2 m100 5,-4 r100 2,-2 m100 5,-2 r100 11,-8; 10 men: 
+     401 s standing at o6, which is ours: w100 -1,-2 m100 5,-4 r100 2,-2 m100 5,-2 r100 11,-8; 10 men: 
+     403 s standing at o6, which is ours: w100 -1,-2 m100 5,-4 r100 2,-2 m100 5,-2 r100 11,-8; 10 men: 
+     405 s standing at o6, which is ours: w100 -1,-2 m100 5,-4 r100 2,-2 m100 5,-2 r100 11,-8; 14 men: 
+     407 s standing at o6, which is ours: w100 -1,-2 m100 5,-4 r100 2,-2 m100 5,-2 r100 8,-6; 14 men: 
+     409 s standing at o6, which is ours: w100 -1,-2 m100 5,-4 r100 2,-2 m100 4,-1 r100 8,-6; 14 men: 
+     411 s standing at o6, which is ours: w100 -1,-2 m100 5,-4 r100 2,-2 m100 2,-1 r100 8,-6; 14 men: 
+     413 s standing at o6, which is ours: w100 -1,-2 m100 5,-4 r100 1,-1 m100 2,-1 r100 8,-6; 14 men: 
+     415 s standing at o6, which is ours: w100 -1,-2 m100 5,-4 r100 1,-1 m100 2,-1 r100 8,-6; 14 men: 
+     417 s standing at o6, which is ours: w100 -1,-2 m100 3,-2 r100 1,-1 m100 2,-1 r100 8,-6; 14 men: 
+     419 s standing at o6, which is ours: w100 -1,-2 m100 3,-2 r100 1,-1 m100 2,-1 r100 8,-6; 14 men: 
+     421 s standing at o6, which is ours: w100 -2,0 m100 3,-2 r100 1,-1 m100 2,-1 r100 8,-6; 14 men: 
+     423 s standing at o6, which is ours: w100 -2,0 m100 3,-2 r100 1,-1 m100 2,-1 r100 8,-6; 14 men: 
+     425 s standing at o6, which is ours: w100 -2,0 m100 3,-2 r100 1,-1 m100 2,-1 r100 8,-6; 14 men: 
+     427 s standing at o6, which is ours: w100 -2,0 m100 3,-2 r100 1,-1 m100 2,-1 r100 6,-4; 14 men: 
+     429 s standing at o6, which is ours: w100 -2,0 m100 3,-2 r100 1,-1 m100 2,0 r100 6,-4; 14 men: 
+     431 s standing at o6, which is ours: w100 -2,0 m100 3,-2 r100 1,-1 m100 0,1 r100 6,-4; 14 men: 
+     433 s standing at o6, which is ours: w100 -2,0 m100 3,-2 r100 0,1 m100 0,1 r100 6,-4; 14 men: 
+     435 s standing at o6, which is ours: w100 -2,0 m100 3,-2 r100 0,1 m100 0,1 r100 6,-4; 14 men: 
+     437 s standing at o6, which is ours: w100 -2,0 m100 1,0 r100 0,1 m100 0,1 r100 6,-4; 14 men: 
+     439 s standing at o6, which is ours: w100 -2,0 m100 1,0 r100 0,1 m100 0,1 r100 6,-4; 14 men: 
+     441 s standing at o6, which is ours: w100 -2,1 m100 1,0 r100 0,1 m100 0,1 r100 6,-4; 14 men: 
+     443 s standing at o6, which is ours: w100 -2,1 m100 1,0 r100 0,1 m100 0,1 r100 6,-4; 14 men: 
+     445 s standing at o6, which is ours: w100 -2,1 m100 1,0 r100 0,1 m100 0,1 r100 6,-4; 14 men: 
+     447 s standing at o6, which is ours: w100 -2,1 m100 1,0 r100 0,1 m100 0,1 r100 4,-1; 14 men: 
+     449 s standing at o6, which is ours: w100 -2,1 m100 1,0 r100 0,1 m100 1,1 r100 4,-1; 14 men: 
+     451 s standing at o6, which is ours: w100 -2,1 m100 1,0 r100 0,1 m100 0,2 r100 4,-1; 14 men: 
+     453 s standing at o6, which is ours: w100 -2,1 m100 1,0 r100 0,2 m100 0,2 r100 4,-1; 14 men: 
+     455 s standing at o6, which is ours: w100 -2,1 m100 1,0 r100 0,2 m100 0,2 r100 4,-1; 14 men: 
+     457 s standing at o6, which is ours: w100 -2,1 m100 1,2 r100 0,2 m100 0,2 r100 4,-1; 14 men: 
+     459 s standing at o6, which is ours: w100 -2,1 m100 1,2 r100 0,2 m100 0,2 r100 4,-1; 14 men: 
+     461 s standing at o6, which is ours: w100 -1,3 m100 1,2 r100 0,2 m100 0,2 r100 4,-1; 14 men: 
+     463 s standing at o6, which is ours: w100 -1,3 m100 1,2 r100 0,2 m100 0,2 r100 4,-1; 14 men: 
+     465 s standing at o6, which is ours: w100 -1,3 m100 1,2 r100 0,2 m100 0,2 r100 4,-1; 14 men: 
+     467 s standing at o6, which is ours: w100 -1,3 m100 1,2 r100 0,2 m100 0,2 r100 2,1; 14 men: 
+     469 s standing at o6, which is ours: w100 -1,3 m100 1,2 r100 0,2 m100 1,2 r100 2,1; 14 men: 
+     471 s standing at o6, which is ours: w100 -1,3 m100 1,2 r100 0,2 m100 1,2 r100 2,1; 14 men: 
+     473 s standing at o6, which is ours: w100 -1,3 m100 1,2 r100 2,2 m100 1,2 r100 2,1; 14 men: 
+     475 s standing at o6, which is ours: w100 -1,3 m100 1,2 r100 1,2 m100 1,2 r100 2,1; 14 men: 
+     477 s standing at o6, which is ours: w100 -1,3 m100 1,2 r100 1,2 m100 1,2 r100 2,1; 14 men: 
+     479 s standing at o6, which is ours: w100 -1,3 m100 1,2 r100 1,2 m100 1,2 r100 2,1; 14 men: 
+     481 s standing at o6, which is ours: w100 1,3 m100 1,2 r100 1,2 m100 1,2 r100 2,1; 14 men: 
+     483 s standing at o6, which is ours: w100 1,3 m100 1,2 r100 1,2 m100 1,2 r100 2,1; 14 men: 
+     485 s standing at o6, which is ours: w100 1,3 m100 1,2 r100 1,2 m100 1,2 r100 2,1; 14 men: 
+     487 s standing at o6, which is ours: w100 1,3 m100 1,2 r100 1,2 m100 1,2 r100 3,1; 14 men: 
+     489 s standing at o6, which is ours: w100 1,3 m100 1,2 r100 1,2 m100 1,2 r100 3,1; 14 men: 
+     491 s standing at o6, which is ours: w100 1,3 m100 1,2 r100 1,2 m100 2,1 r100 3,1; 14 men: 
+     493 s standing at o6, which is ours: w100 1,3 m100 1,2 r100 2,1 m100 2,1 r100 3,1; 14 men: 
+     495 s standing at o6, which is ours: w100 1,3 m100 1,2 r100 2,1 m100 2,1 r100 3,1; 14 men: 
+     497 s standing at o6, which is ours: w100 1,3 m100 2,1 r100 2,1 m100 2,1 r100 3,1; 14 men: 
+     499 s standing at o6, which is ours: w100 1,3 m100 2,1 r100 2,1 m100 2,1 r100 3,1; 14 men: 
+     501 s standing at o6, which is ours: w100 2,2 m100 2,1 r100 2,1 m100 2,1 r100 3,1; 14 men: 
+     503 s standing at o6, which is ours: w100 2,2 m100 2,1 r100 2,1 m100 2,1 r100 3,1; 14 men: 
+     505 s standing at o6, which is ours: w100 2,2 m100 2,1 r100 2,1 m100 2,1 r100 3,1; 14 men: 
+     507 s standing at o6, which is ours: w100 2,2 m100 2,1 r100 2,1 m100 2,1 r100 3,-1; 14 men: 
+     509 s standing at o6, which is ours: w100 2,2 m100 2,1 r100 2,1 m100 2,1 r100 3,-1; 14 men: 
+     511 s standing at o6, which is ours: w100 2,2 m100 2,1 r100 2,1 m100 3,0 r100 3,-1; 14 men: 
+     513 s standing at o6, which is ours: w100 2,2 m100 2,1 r100 3,-1 m100 3,0 r100 3,-1; 14 men: 
+     515 s standing at o6, which is ours: w100 2,2 m100 2,1 r100 3,0 m100 3,0 r100 3,-1; 14 men: 
+     517 s standing at o6, which is ours: w100 2,2 m100 3,0 r100 3,0 m100 3,0 r100 3,-1; 14 men: 
+     519 s standing at o6, which is ours: w100 2,2 m100 3,0 r100 3,0 m100 3,0 r100 3,-1; 14 men: 
+     521 s standing at o6, which is ours: w100 9,-1 m100 10,-3 r100 10,-3 m100 10,-3 r100 10,-3; 14 men: 
+     523 s standing at o6, which is ours: w100 20,-6 m100 16,-6 r100 16,-6 m100 16,-6 r100 17,-5; 14 men: 
+     525 s standing at o6, which is ours: w100 35,-14 m100 17,-6 r100 17,-6 m100 17,-6 r100 18,-6; 14 men: 
+     527 s standing at o6, which is ours: w58 28,-11 m100 17,-6 r100 17,-6 m100 17,-6 r89 18,-6; 14 men: 
+     529 s standing at o6, which is ours: w69 24,-11 m100 17,-6 r73 17,-6 m100 17,-6 r89 18,-6; 14 men: 
+     531 s standing at o6, which is ours: w100 32,-15 m100 17,-6 r36 17,-6 m100 17,-6 r78 18,-6; 14 men: 
+     533 s standing at o6, which is ours: w100 34,-15 m100 17,-6 r62 17,-6 m100 17,-6 r58 18,-6; 14 men: 
+     535 s standing at o6, which is ours: w100 23,-10 m100 18,-7 r77 17,-6 m100 17,-6 r49 18,-6; 14 men: 
+     537 s standing at o6, which is ours: w100 21,-9 m100 19,-8 r36 18,-7 m67 17,-6 r66 20,-5; 14 men: 
+     539 s standing at o6, which is ours: w100 17,-10 m100 19,-8 r75 18,-7 m67 17,-6 r66 20,-5; 14 men: 
+   9.0 those 9: killed on the road 38 m short of it, on foot
+camp:4 by 5, power 128, seed 2: OURS, crossing, 19 men; empty after 1.3, banner 3.2, joined 4.1; 1 against it: 9 retake (killed on the road 38 m short of it); 9.0 min (fight 1.3, breath 0.2, walk 1.9, wait 5.5 of 8.9), 1 falls, 0 times nobody left, 29 fell, at most 15 on them, 7 stood by (17 s)
+   quiet: 4.6 min standing at o6, which is ours; 2.6 min standing at o6, which is ours
