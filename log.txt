@@ -1,29 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontRules.test.ts (15 tests) 2309ms
-   ✓ a place of theirs (5)
-     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 358ms
-   ✓ what we hold (5)
-     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 350ms
-     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 439ms
- ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 8160ms
-   ✓ trouble in the world (5)
-     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 4182ms
-     ✓ whoever lets go of a post has his breath back before it mends 445ms
-     ✓ a road through the gate: they come at the banner of the place beside it out of its side 383ms
-     ✓ a den and a ruin have somebody in them, and end when he is down 387ms
- ✓ packages/server/test/frontLine.test.ts (9 tests) 835ms
-   ✓ the line (5)
-     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 556ms
- ✓ packages/client/test/front-way.test.ts (4 tests) 9485ms
-   ✓ the way the arrow leads (4)
-     ✓ leads from the camp to everything a newcomer is sent for 5213ms
-     ✓ and from each heap to the next ones, from whichever side he comes 2069ms
-     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1339ms
+ ✓ packages/client/test/front-next.test.ts (9 tests) 5649ms
+ ✓ packages/server/test/frontCache.test.ts (2 tests) 9397ms
+   ✓ an ancient cache (2)
+     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 4785ms
+     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 1657ms
+ ✓ packages/client/test/dev-front.test.ts (2 tests) 273ms
+ ✓ packages/server/test/frontTrees.test.ts (3 tests) 510ms
 
  Test Files  4 passed (4)
-      Tests  33 passed (33)
-   Start at  04:01:41
-   Duration  24.54s (tests 86%, transform 9%, import 5%)
+      Tests  16 passed (16)
+   Start at  04:01:50
+   Duration  18.37s (tests 88%, import 10%, transform 2%)
 
