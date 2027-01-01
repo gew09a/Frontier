@@ -1,31 +1,82 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontRunner.test.ts (5 tests) 17329ms
-   ✓ somebody runs for help (2)
-     ✓ whoever goes after him at once has him, and no alarm is raised 6292ms
-     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 3784ms
-   ✓ the answer (2)
-     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 6748ms
+ ✓ packages/server/test/finds.test.ts (93 tests) 216673ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3311ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1396ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 914ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 567ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1673ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1383ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2018ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 622ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2650ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1532ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2614ms
+     ✓ give at least nine tenths of the country a reason within 100 m 368ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1451ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3247ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1114ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 5014ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 4370ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1831ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 973ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2036ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 851ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1087ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 848ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 5062ms
+     ✓ give at least nine tenths of the country a reason within 100 m 457ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 562ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2175ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 898ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2216ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 678ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1611ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 425ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3793ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 922ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 1225ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 5632ms
+     ✓ finds and settles everything there is in hollowdown 12534ms
+     ✓ finds and settles everything there is in sallowfen 4645ms
+     ✓ finds and settles everything there is in elderwood 7804ms
+     ✓ finds and settles everything there is in skerrow 5318ms
+     ✓ finds and settles everything there is in dawnreach 14100ms
+     ✓ finds and settles everything there is in highmarch 10947ms
+     ✓ finds and settles everything there is in amberveldt 12653ms
+     ✓ finds and settles everything there is in jadewater 22942ms
+     ✓ finds and settles everything there is in sunscar 9942ms
+     ✓ finds and settles everything there is in frostmere 8331ms
+     ✓ finds and settles everything there is in gloamwood 5452ms
+     ✓ finds and settles everything there is in palewaste 5641ms
+     ✓ finds and settles everything there is in cinderlands 8589ms
+     ✓ finds and settles everything there is in stormcrown 5323ms
+     ✓ finds and settles everything there is in wyrmspine 4041ms
+     ✓ finds and settles everything there is in riven 7123ms
+     ✓ is told by whoever knew the name on a stone, once 926ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1167ms
 
  Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  09:47:24
-   Duration  23.95s (tests 73%, transform 22%, import 5%)
-
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/frontRunner.test.ts (5 tests) 17254ms
-   ✓ somebody runs for help (2)
-     ✓ whoever goes after him at once has him, and no alarm is raised 6195ms
-     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 3813ms
-   ✓ the answer (2)
-     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 6744ms
-     ✓ off with the switch, and everybody is where he was 301ms
-
- Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  09:47:48
-   Duration  19.40s (tests 89%, import 6%, transform 5%)
+      Tests  93 passed (93)
+   Start at  09:46:03
+   Duration  223.04s (tests 97%, transform 2%)
 
