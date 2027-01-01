@@ -1,44 +1,51 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMesh.test.ts (16 tests) 24432ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 1960ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 11292ms
-   ✓ what is cut off (5)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 514ms
-     ✓ lives on what it has in store for days, the longer the fewer of us are about, and hardly loses any of it with nobody on 530ms
-     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 4636ms
-   ✓ what they do against us (2)
-     ✓ leaves us alone with nobody on but for a few 4297ms
-   ✓ a place of ours behind our line (3)
-     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 345ms
- ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 10792ms
-   ✓ trouble in the world (5)
-     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 6428ms
-     ✓ whoever lets go of a post has his breath back before it mends 1110ms
-     ✓ a road through the gate: they come at the banner of the place beside it out of its side 470ms
-     ✓ a den and a ruin have somebody in them, and end when he is down 452ms
-stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
-slowest way: 110 ms
+stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
+moved 3 fresh 4 stood after 11 min, gone 1
 
- ✓ packages/server/test/frontDev.test.ts (4 tests) 9321ms
-   ✓ the dev panel in The Crossing (4)
-     ✓ lets the owner go anywhere online, and never move the war the others play in 1352ms
-     ✓ moves the war on a server for building the game 2707ms
- ✓ packages/client/test/front-next.test.ts (9 tests) 649ms
-stdout | packages/server/test/frontAssault.test.ts > a post > stands full of squads, falls quarter by quarter with its officer, and is ours after three waves
-67 5 5 5 5 5 5 5 5 5 6 5 6 5 officers Vhar Master Slinger gap 15.0
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
+men within 150 m 84 at this stretch of 139 m 22 all living 346 ms a step 3.16
+moved 31 hammers 9
 
- ✓ packages/server/test/frontAssault.test.ts (1 test) 7332ms
-   ✓ a post (1)
-     ✓ stands full of squads, falls quarter by quarter with its officer, and is ours after three waves 6507ms
- ✓ packages/server/test/frontReign.test.ts (5 tests) 1390ms
-   ✓ whose land it is (2)
-     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1077ms
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
+attack: seconds 167 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
+
+ ✓ packages/server/test/frontOurLine.test.ts (10 tests) 28176ms
+   ✓ our own line, by the rules (7)
+     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 2753ms
+     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 1520ms
+     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1090ms
+     ✓ has an army that grows with the ground: the front is manned within the hour, however long it has become; whoever falls is missing for long 4029ms
+   ✓ our own line, where somebody stands behind it (3)
+     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 5078ms
+     ✓ holds a small attack without us, from behind it, and helps up who has gone down 6667ms
+     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1164ms
+ ✓ packages/server/test/frontRules.test.ts (15 tests) 2849ms
+   ✓ a place of theirs (5)
+     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 429ms
+   ✓ what we hold (5)
+     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 439ms
+     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 563ms
+ ✓ packages/server/test/frontAudit.test.ts (10 tests) 12736ms
+   ✓ nothing twice, nothing lost (6)
+     ✓ what somebody gives to a place, or has of it, is stored together with it 5103ms
+     ✓ a mark somebody walked away from is not put on when he makes something else 508ms
+   ✓ trust nothing (4)
+     ✓ whoever goes and comes back cannot blow the horn sooner for it 5747ms
+ ✓ packages/server/test/frontWar.test.ts (5 tests) 13527ms
+   ✓ node 1, with flesh on it (5)
+     ✓ falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 10557ms
+     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 839ms
+     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 476ms
+     ✓ is fought over again as soon as the first of a warband stands before the banner 708ms
+ ✓ packages/client/test/front-outposts.test.ts (8 tests) 3266ms
+ ✓ packages/server/test/frontDoor.test.ts (6 tests) 624ms
+   ✓ the door to the second world (6)
+     ✓ does not wait for ever for one that is there and says nothing 315ms
 
  Test Files  6 passed (6)
-      Tests  40 passed (40)
-   Start at  13:23:02
-   Duration  59.27s (tests 92%, transform 6%, import 2%)
+      Tests  54 passed (54)
+   Start at  13:23:20
+   Duration  62.33s (tests 99%, import 1%)
 
