@@ -1,18 +1,1 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/frontGear.test.ts (32 tests) 1762ms
-   ✓ beasts (3)
-     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 452ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 80ms
- ✓ packages/client/test/front-gates.test.ts (5 tests) 360938ms
-   ✓ leads home through a gate from every side, and out again 407ms
-   ✓ does not lead in circles round the camp, whatever the road says 4144ms
-   ✓ nor from one trunk to the next with the camp between them 356355ms
- ✓ packages/server/test/frontPace.test.ts (8 tests) 201ms
-
- Test Files  4 passed (4)
-      Tests  56 passed (56)
-   Start at  04:01:43
-   Duration  375.81s (tests 97%, transform 2%, import 1%)
-
+types clean
