@@ -141,6 +141,7 @@ export function foeFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earn
     else if (errand.t === 'push') { lendHand(f, errand.node, earners); act(f, { t: 'push', node: errand.node }); }
     else if (errand.t === 'flee') { lendHand(f, errand.node, earners); if (errand.stage !== null) act(f, { t: 'street', node: errand.node, stage: errand.stage, runs: true }); }
     else if (errand.t === 'gate') lendHand(f, errand.node, earners);
+    else if (errand.t === 'helper') { lendHand(f, errand.node, earners); act(f, { t: 'less', node: errand.node, men: 1 }); }
     else if (errand.t === 'outpost' || errand.t === 'band') errandFell(f, errand, e, earners);
     else if (errand.t === 'loot') caught(f, errand, earners);
     else if (errand.t === 'raid') { lendHand(f, `convoy:${errand.convoy}`, earners); act(f, { t: 'raider', convoy: errand.convoy }); }

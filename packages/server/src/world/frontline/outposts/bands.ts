@@ -51,7 +51,7 @@ function onward(f: FrontWar, c: Column, e: EnemyEntity, k: number, at: number): 
 }
 
 function appear(f: FrontWar, o: Front, b: Band, at: number, way: Column['way']): void {
-  const { zone, plan } = f, c: Column = { side: b.side, men: new Map(), cart: null, at, way, load: b.load, to: b.via.at(-1)!, turn: b.turn ?? 0, job: b.job, body: b.why === 'back' }, n = Math.max(1, Math.ceil(b.men - 1e-6)), cart = b.job === 'haul'; o.columns.set(b.id, c);
+  const { zone, plan } = f, c: Column = { side: b.side, men: new Map(), cart: null, at, way, load: b.load, to: b.via.at(-1)!, turn: b.turn ?? 0, job: b.job, body: b.why === 'back', helps: b.why === 'help' }, n = Math.max(1, Math.ceil(b.men - 1e-6)), cart = b.job === 'haul'; o.columns.set(b.id, c);
   if (cart) {
     const p = placeOnWay(way, at + CART_M, { x: 0, z: 0, yaw: 0 }), e = createNpc(zone.nextId(), 'thing', b.side === 'ours' ? 'Supply Wagon' : 'Vhar Wagon', null, p.x, p.z, p.yaw, zone.collision, { body: b.side === 'ours' ? 'front_team_1' : 'front_team_3' }); e.kind = 'object'; e.wire.k = 'object'; e.awakeUntil = Infinity; addEntity(zone, e); c.cart = e.id;
   }
@@ -76,8 +76,15 @@ function arrived(f: FrontWar, o: Front, id: number, c: Column): void {
     const e = c.side === 'theirs' ? zone.enemies.get(k) : zone.npcs.get(k); f.foes.delete(k); if (!isUp(e)) { if (c.side === 'ours') { f.soldiers.delete(k); if (e) removeEntity(zone, k); } continue; }
     if (c.side === 'theirs' && camp && fight && c.job === 'take') { camp.foes.add(k); f.foes.set(k, { t: 'outpost', id: camp.d.id }); continue; }
     if (camp) { camp.come.push({ x: e.move.x, z: e.move.z, after: o.ids, until: zone.now + 4000 }); f.soldiers.delete(k); removeEntity(zone, k); continue; }
+    if (c.helps && helpsIn(f, c, e as EnemyEntity)) continue;
     if (c.side === 'theirs') { if (Math.min(...[...zone.players.values()].map((p) => Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z))) < 90) leaveHim(f, e as EnemyEntity); else removeEntity(zone, k); } else { f.soldiers.delete(k); removeEntity(zone, k); }
   }
+}
+/** In the town they have come to help: with one of us in sight he goes at him; with nobody he is one of those who stand there. */
+const HELP_M = 75;
+function helpsIn(f: FrontWar, c: Column, e: EnemyEntity): boolean {
+  let who = 0, far = HELP_M; for (const p of f.zone.players.values()) { const m = Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z); if (p.hp > 0 && m < far) { far = m; who = p.id; } } if (!who) return false;
+  leaveHim(f, e); f.foes.set(e.id, { t: 'helper', node: nodeOf(f.plan, c.to as NodeId).id }); joinFight(f.zone, e, who, 90 * (e.id % 6)); return true;
 }
 export function vanish(f: FrontWar, o: Front, id: number): void { const c = o.columns.get(id); if (!c) return; o.columns.delete(id); if (c.cart !== null) removeEntity(f.zone, c.cart); for (const k of [...c.men.keys()]) drop(f, c, k); }
 
