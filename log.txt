@@ -1,1 +1,45 @@
-23.83 ms a step, 23 s
+camp:2 by ranger, power 108, seed 1: NOT TAKEN, road, 9 men; empty after -, banner -, joined -; 0 against it; 5.2 min (fight 0.6, breath 0.0, walk 4.2, wait 0.3 of 5.1), 4 falls, 4 times nobody left, 4 fell, at most 9 on them, 4 stood by (10 s)
+   0.1 o872 (road), stage 2, 9 men, 145 m from o13 of ours
+   0.6 ranger falls (0 on them) at -495,-1125, e_sweeping_blade of front:axe
+   0.6 nobody is left standing
+   2.2 ranger falls (0 on them) at -503,-1126, e_hamstring of front:hound
+   2.2 nobody is left standing
+   3.7 ranger falls (0 on them) at -500,-1127, a blow of front:imp
+   3.7 nobody is left standing
+   5.2 ranger falls (0 on them) at -501,-1128, a blow of front:hound
+   5.2 nobody is left standing
+camp:2 by ranger, power 108, seed 2: NOT TAKEN, crossing, 9 men; empty after -, banner -, joined -; 0 against it; 5.7 min (fight 0.8, breath 0.0, walk 4.5, wait 0.3 of 5.7), 4 falls, 4 times nobody left, 5 fell, at most 6 on them, 3 stood by (10 s)
+   0.1 o6 (crossing), stage 2, 9 men, 120 m from o9 of ours
+   0.5 ranger falls (0 on them) at 119,-442, a blow of front:hound
+   0.5 nobody is left standing
+   2.2 ranger falls (0 on them) at 119,-443, a blow of front:hound
+   2.2 nobody is left standing
+   3.9 ranger falls (0 on them) at 119,-443, h_quarrel of front:slinger
+   3.9 nobody is left standing
+   5.7 ranger falls (0 on them) at 122,-441, e_sweeping_blade of front:axe
+   5.7 nobody is left standing
+camp:2 by ranger, power 108, seed 3: NOT TAKEN, road, 9 men; empty after -, banner -, joined -; 0 against it; 5.2 min (fight 0.7, breath 0.0, walk 4.1, wait 0.3 of 5.1), 4 falls, 4 times nobody left, 4 fell, at most 9 on them, 5 stood by (10 s)
+   0.1 o872 (road), stage 2, 9 men, 145 m from o13 of ours
+   0.6 ranger falls (0 on them) at -486,-1129, a blow of front:hound
+   0.6 nobody is left standing
+   2.2 ranger falls (0 on them) at -491,-1118, a blow of front:hound
+   2.2 nobody is left standing
+   3.7 ranger falls (0 on them) at -492,-1125, h_quarrel of front:slinger
+   3.7 nobody is left standing
+   5.2 ranger falls (0 on them) at -500,-1127, e_hamstring of front:hound
+   5.2 nobody is left standing
+camp:2 by ranger, power 108, seed 4: OURS, crossing, 9 men; empty after 5.8, banner 6.3, joined 7.2; 1 against it: 2 retake (killed on the road 36 m short of it); 11.9 min (fight 1.5, breath 0.5, walk 4.6, wait 5.3 of 11.9), 3 falls, 3 times nobody left, 12 fell, at most 6 on them, 3 stood by (10 s)
+   quiet: 4.1 min standing at o6, which is ours
+   0.1 o6 (crossing), stage 2, 9 men, 120 m from o9 of ours
+   0.6 ranger falls (0 on them) at 122,-438, a blow of front:hound
+   0.6 nobody is left standing
+   2.3 ranger falls (0 on them) at 117,-434, a blow of front:hound
+   2.3 nobody is left standing
+   4.0 ranger falls (0 on them) at 121,-436, h_quarrel of front:slinger
+   4.0 nobody is left standing
+   5.8 nobody of theirs is left
+   6.3 our banner is up
+   6.3 o6: theirs -> held by ours
+   7.0 2 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
+   7.2 o6: held by ours -> ours, 2 of ours there
+   11.9 those 2: killed on the road 36 m short of it, on foot
