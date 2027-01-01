@@ -12,7 +12,7 @@ export { isStrong, planOfWall, type WallWar } from './ours/rules.ts';
 export { pathOf as paceWall } from './ours/path.ts';
 export { wallMen, type WallId, type WallPlan } from './ours/ring.ts';
 export { DECK_M, levelOf as wallLevel, wallStands, wallWorks, type WallLevel, type WallPost, type WallWorks } from './ours/works.ts';
-export { copyOutposts, sideOf as sideOfSite, warAt as outpostAt, type Band, type OutpostsWar, type OutpostWar, type Places, type Push } from './state.ts';
+export { copyOutposts, sideOf as sideOfSite, warAt as outpostAt, type Band, type OutpostsWar, type OutpostWar, type Party, type Places, type Push } from './state.ts';
 export { layOf, wantOf, yields, type Lay } from './front.ts';
 export { ranksOf, type Rank } from './ring.ts';
 export { backed, backingOf, gatesOf, type Backing } from './mesh/mesh.ts';

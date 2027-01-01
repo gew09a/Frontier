@@ -14,7 +14,7 @@ import { chainTo, spread } from './spread.ts';
 /** Whoever of theirs has lost his backing, and whoever is cut off. */
 const HOUR = 3_600_000, every = (s: Round, ms: number, i: number): boolean => { const off = i * 7919; return Math.floor((s.now + off) / ms) > Math.floor((s.now - s.dt + off) / ms); };
 /** What is only true of the one who has it now goes when he goes. */
-export function forget(w: OutpostWar): void { delete w.camp; delete w.cut; delete w.gives; delete w.dry; }
+export function forget(w: OutpostWar): void { delete w.camp; delete w.cut; delete w.gives; delete w.dry; delete w.short; }
 /** What has become of one of theirs in this step. `left`: nobody is there any more; `goes`: one of the enslaved has dropped his weapon and walks off. */
 export type Fate = 'left' | 'starved' | 'goes' | null;
 

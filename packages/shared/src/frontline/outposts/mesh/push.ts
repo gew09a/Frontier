@@ -10,6 +10,8 @@ import { OURS } from '../ours/tuning.ts';
 import { MESH, PACE, PRESS } from '../tuning.ts';
 import type { OutpostId } from '../types.ts';
 import { backingOf } from './mesh.ts';
+import { PUSH } from '../push/tuning.ts';
+import { pushBack } from '../push/back.ts';
 import { canGive, giverFor, nextOf } from './send.ts';
 import { chainTo, spread } from './spread.ts';
 
@@ -17,7 +19,7 @@ import { chainTo, spread } from './spread.ts';
  * What they do against us. A few men out of a small node, now and then; a camp that wants one back; a town that is being surrounded, the harder the further we are round it; a column from the next
  * town for one that is shut in. Every man of it is missing where he has come from: a camp that has just lost such a fight is weak, and that is the moment to go for it.
  */
-export function pushTheirs(s: Round, a: OutpostsAround): void { small(s, a); towns(s, a); if (s.now >= s.o.pressAt) retake(s, a); }
+export function pushTheirs(s: Round, a: OutpostsAround): void { pushBack(s, a); small(s, a); towns(s, a); if (s.now >= s.o.pressAt) retake(s, a); }
 const go = (s: Round, why: NonNullable<Band['why']>, chain: readonly number[], men: number): void => { setOut(s, 'theirs', 'take', chain[0]!, nextOf(chain), chain.at(-1)!, men).why = why; };
 /** Of ours, or held by us, where they may come at all just now. */
 function open(s: Round, a: OutpostsAround, i: number): { near: number; homely: boolean } | null {
@@ -37,7 +39,7 @@ function retake(s: Round, a: OutpostsAround): void {
   if (about >= PRESS.atOnce + Math.floor(mine / PRESS.more) + loud.more) return; o.pressAt = now + (PRESS.rest[alarm] * between(a.dice, 0.8, 1.2) * (a.online > 0 ? 1 : PACE.night.asleep)) / loud.rate;
   const gates = new Set<number>(); for (const id of backingOf(net, o, l).shut) for (const i of wayOut(s, siteNo(net, id))?.ours ?? []) gates.add(i);
   const aims: { i: number; men: number; v: number }[] = []; net.sites.forEach((q, i) => {
-    const here = open(s, a, i); if (!here || !net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j])) return; const w = warAt(net, o, i)!, { near } = here, of = q.post!.of, walls = of !== null && s.p.side(of) === 'theirs', ans_ = answerAt(net, ans, i), come = ans_.come * surgeAt(ans_, l.push?.at[i] ?? 0, 'come') * (walls ? PACE.walls.come : 1);
+    const here = open(s, a, i), k = l.push?.of[i] ?? -1; /* Where we push they gather for it (push/back.ts). */ if (k >= 0 && o.pushes?.[k] && o.pushes[k].force >= PUSH.back.from) return; if (!here || !net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j])) return; const w = warAt(net, o, i)!, { near } = here, of = q.post!.of, walls = of !== null && s.p.side(of) === 'theirs', ans_ = answerAt(net, ans, i), come = ans_.come * surgeAt(ans_, l.push?.at[i] ?? 0, 'come') * (walls ? PACE.walls.come : 1);
     const men = Math.min(PRESS.mostMen, Math.round(near ? ((PRESS.men[near] ?? near * PRESS.each) + (alarm > 1 ? 2 : 0)) * Math.sqrt(come) : PRESS.alone[alarm] * come));
     // Round the portal a handful may try our barricade; it never falls.
     aims.push({ i, men: here.homely ? Math.min(OURS.tries, men) : men, v: (here.homely ? 0 : 4) + q.post!.worth * 0.6 + w.heat * 2 - w.men * 1.2 - w.built * 1.5 + near * 1.5 + (walls ? PACE.walls.pull : 0) + (gates.has(i) ? MESH.retake.gate : 0) + (now - w.at < MESH.retake.within ? MESH.retake.fresh : 0) });

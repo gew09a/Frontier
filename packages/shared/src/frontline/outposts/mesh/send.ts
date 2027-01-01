@@ -43,6 +43,7 @@ export function sendTheirs(s: Round, online: number): void {
     const w = warAt(net, o, i); if (!w) return; if (l.side[i] !== 'theirs') { if (openTo(s, i, w, 'theirs')) list.push({ i, men: MEN.least, v: weightOf(net, o, l, i, 0) }); return; }
     if (l.camp[i]) w.camp ??= now; else if (w.built < 1) delete w.camp; const want = wants(s, i).men; if (w.men > want + 0.5) { w.idle ??= now; idle.push(i); } else delete w.idle;
     if (!l.fed[i]) return; const lost = l.camp[i] ? b.town.far[i]! > MESH.camp.town : l.front[i] && b.by.from[i]! < 0; if (lost) { w.dry ??= now; return; } delete w.dry;
+    if (w.short !== undefined) { if (now < w.short && !s.l.push?.gathers.has(i)) return; delete w.short; }
     const lack = Math.round(want - w.men - (w.lent ?? 0) - coming(o, q.id, 'theirs')); if (lack > 0) list.push({ i, men: lack, v: weightOf(net, o, l, i, want) + (l.camp[i] ? 6 : 0) + felt(i) * PUSH.help.matters });
   });
   list.sort((x, y) => y.v - x.v || x.i - y.i); let sent = 0, failed = 0, about = o.bands.filter((q) => q.side === 'theirs' && q.job === 'man').length; const most = MEN.about.theirs + s.alarm * 3 + 2 * Math.max(0, ...Object.values(s.ans).map((a) => a.more));
