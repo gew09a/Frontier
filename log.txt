@@ -1,12 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/atlas.test.ts (17 tests) 692ms
-   ✓ the ground under the round map (1)
-     ✓ has water blue, woods darker than fields, and roads on it 325ms
+ ✓ packages/server/test/frontSpots.test.ts (6 tests) 8233ms
+   ✓ what has a spot of its own on this land (6)
+     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 389ms
+     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 563ms
 
  Test Files  1 passed (1)
-      Tests  17 passed (17)
-   Start at  02:55:33
-   Duration  5.64s (transform 71%, import 16%, tests 12%)
+      Tests  6 passed (6)
+   Start at  02:55:30
+   Duration  14.19s (tests 58%, transform 34%, import 7%)
 
