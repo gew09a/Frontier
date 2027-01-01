@@ -1,30 +1,36 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMesh.test.ts (16 tests) 45902ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 3411ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 21732ms
-   ✓ what is cut off (5)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 839ms
-     ✓ lives on what it has in store for days, the longer the fewer of us are about, and hardly loses any of it with nobody on 1050ms
-     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 8359ms
-   ✓ what they do against us (2)
-     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 474ms
-     ✓ leaves us alone with nobody on but for a few 8313ms
-   ✓ a place of ours behind our line (3)
-     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 666ms
- ✓ packages/client/test/front-outposts.test.ts (8 tests) 4698ms
- ✓ packages/server/test/frontHolds.test.ts (7 tests) 26818ms
-   ✓ what has been dug in (2)
-     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 5070ms
-     ✓ falls to a few where nobody has dug in yet 766ms
-   ✓ the towns (4)
-     ✓ have men lying ready round them for the front, and keep those who stand in their streets 18944ms
-     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 2020ms
+ ✓ packages/server/test/frontOutposts.test.ts (35 tests) 110389ms
+   ✓ where the outposts lie (3)
+     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 3257ms
+     ✓ joins each of them to its neighbours by ways one can walk, and leaves nobody alone 311ms
+     ✓ is the same every time, and another one on another land 3521ms
+   ✓ what an outpost blocks (1)
+     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1857ms
+   ✓ the first morning (2)
+     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 1163ms
+   ✓ taking an outpost (5)
+     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 622ms
+     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 1184ms
+   ✓ the front (15)
+     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 5583ms
+     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 3252ms
+     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1457ms
+     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1842ms
+     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 602ms
+     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 880ms
+     ✓ holds out for ten minutes where the way back to us is lost, and stays if somebody opens it again 898ms
+     ✓ never comes back to the portal 7402ms
+     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 20744ms
+     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 5003ms
+   ✓ the ring as it gets longer (2)
+     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 6150ms
+   ✓ how long it takes (4)
+     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 43486ms
 
- Test Files  3 passed (3)
-      Tests  31 passed (31)
-   Start at  16:32:56
-   Duration  85.72s (tests 91%, transform 7%, import 3%)
+ Test Files  1 passed (1)
+      Tests  35 passed (35)
+   Start at  16:32:58
+   Duration  115.19s (tests 96%, transform 3%, import 1%)
 
