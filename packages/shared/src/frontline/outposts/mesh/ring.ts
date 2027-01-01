@@ -45,12 +45,19 @@ export function strikes(s: Round, a: OutpostsAround, d: NodeDef, t: TownWar): vo
 type Blow = Pick<Party, 'at' | 'aim' | 'men'>;
 /** One of ours they may come at just now. */
 const open = (s: Round, a: OutpostsAround, i: number): boolean => { const w = warAt(s.net, s.o, i); return w !== null && s.l.side[i] === 'ours' && !w.fight && s.now - w.at >= PRESS.grace && !(s.low && !(a.near?.[s.net.sites[i]!.id as OutpostId] ?? 0)); };
+/**
+ * With nobody of us about the ring holds by itself, as far as it has been dug in: whoever comes then tries every one of its posts, and not the one that has just been weakened again and again; that one they leave alone until it has its
+ * men back. What has not been dug in yet they take.
+ */
+export const tired = (s: Round, i: number): boolean => { const w = warAt(s.net, s.o, i)!; return w.built >= MESH.ring.dug && w.men < MESH.ring.mans; };
+/** Whether anybody of us is about a ring that is closed and to which this post belongs; null: it belongs to none. */
+export function watched(s: Pick<Round, 'net' | 'o'>, i: number): boolean | null { const id = s.net.sites[i]!.id; for (const t of Object.values(s.o.towns ?? {})) if (t.cut !== undefined && t.ring?.includes(id as OutpostId)) return (t.us ?? 0) >= 1; return null; }
 /** Over their own ground, on their side of the ring. */
 function wayOf(s: Round, d: NodeDef, at: Party['at'], aim: number): number[] | null { const { net, l } = s, { part } = backingOf(net, s.o, l), from = siteNo(net, at), me = part[from]!; if (me < 0) return null; const q = spread(net, [from], (j) => j === aim || (l.side[j] === 'theirs' && part[j] === me), at === d.id ? 2000 : MESH.ring.town); const way = chainTo(q, aim); return way.length > 1 ? way : null; }
 /** Which of the ring: where few stand and little is built, and not every time the same. */
 function aimFor(s: Round, a: OutpostsAround, d: NodeDef, t: TownWar, from: number): number | null {
   const { net, o, l } = s, { part } = backingOf(net, o, l), me = part[from]!; let best: number | null = null, most = -Infinity;
-  for (const id of t.ring ?? []) { const i = siteNo(net, id); if (!open(s, a, i) || !net.near[i]!.some((j) => part[j] === me && me >= 0)) continue; const w = warAt(net, o, i)!, v = between(a.dice, 0, 5) - w.men * 0.35 - w.built * 0.5; if (v > most && wayOf(s, d, net.sites[from]!.id, i)) { most = v; best = i; } } return best;
+  for (const id of t.ring ?? []) { const i = siteNo(net, id); if (!open(s, a, i) || !net.near[i]!.some((j) => part[j] === me && me >= 0)) continue; const w = warAt(net, o, i)!, alone = (t.us ?? 0) < 1; if (alone && tired(s, i)) continue; const v = between(a.dice, 0, 5) - (alone ? 0 : w.men * 0.35 + w.built * 0.5); if (v > most && wayOf(s, d, net.sites[from]!.id, i)) { most = v; best = i; } } return best;
 }
 /** So many could leave the town: of those who lie ready in it all but the ones it keeps for its own walls. */
 const liesReady = (s: Round, d: NodeDef): number => (s.p.ready ? Math.max(0, Math.floor(s.p.ready(d.id) - MESH.ring.keeps * (s.p.whole?.(d.id) ?? 0))) : canGive(s, siteNo(s.net, d.id), true));
@@ -59,7 +66,7 @@ function fromTown(s: Round, a: OutpostsAround, d: NodeDef, t: TownWar, size: num
 }
 /** A camp beyond the ring that has enough of them; else the next town that has; else the camp that has most. */
 function fromOutside(s: Round, a: OutpostsAround, d: NodeDef, t: TownWar, size: number): Blow | null {
-  const { net, o, l } = s, q = MESH.ring, { part } = backingOf(net, o, l), me = part[siteNo(net, d.id)]!, want = Math.round(size), aims = (t.ring ?? []).map((id) => siteNo(net, id)).filter((i) => open(s, a, i) && net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j] && part[j] !== me)); if (!aims.length) return null;
+  const { net, o, l } = s, q = MESH.ring, { part } = backingOf(net, o, l), me = part[siteNo(net, d.id)]!, want = Math.round(size), aims = (t.ring ?? []).map((id) => siteNo(net, id)).filter((i) => open(s, a, i) && !((t.us ?? 0) < 1 && tired(s, i)) && net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j] && part[j] !== me)); if (!aims.length) return null;
   const { far, from } = spread(net, aims, (j) => l.side[j] === 'theirs' && l.fed[j]! && part[j] !== me, q.town); let camp = -1, town = -1, last = -1;
   net.sites.forEach((p, k) => { if (!(far[k]! < Infinity) || l.side[k] !== 'theirs' || (p.post && !l.camp[k])) return; const can = canGive(s, k, true), full = can >= want * q.share; if (p.post) { if (far[k]! > q.camp) return; if (full && (camp < 0 || far[k]! < far[camp]!)) camp = k; if (can >= q.least && (last < 0 || can > canGive(s, last, true))) last = k; } else if (full && (town < 0 || far[k]! < far[town]!)) town = k; });
   const k = camp >= 0 ? camp : town >= 0 ? town : last; return k < 0 ? null : { at: net.sites[k]!.id, aim: net.sites[from[k]!]!.id as OutpostId, men: Math.min(want, canGive(s, k, true)) };

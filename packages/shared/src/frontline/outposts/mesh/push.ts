@@ -13,7 +13,7 @@ import type { OutpostId } from '../types.ts';
 import { backingOf } from './mesh.ts';
 import { PUSH } from '../push/tuning.ts';
 import { pushBack } from '../push/back.ts';
-import { inRing, strikes } from './ring.ts';
+import { inRing, strikes, tired, watched } from './ring.ts';
 import { canGive, giverFor, nextOf } from './send.ts';
 import { chainTo, spread } from './spread.ts';
 
@@ -57,8 +57,8 @@ export function wayOut(s: Round, from: number): { readonly ours: readonly number
 }
 /** The way from inside to the first of ours on it. */
 function outTo(s: Round, from: number, aim: number): readonly number[] | null { const q = spread(s.net, [from], (i) => i === aim || s.l.side[i] === 'theirs', 5000); return q.from[aim]! < 0 ? null : chainTo(q, aim); }
-/** Cut off and near the end: half of them go for the spot that would open the way. True: they have gone. */
-export function breakOut(s: Round, i: number, men: number): boolean { const out = wayOut(s, i), chain = out?.ours.length ? outTo(s, i, out.ours[0]!) : null; if (!chain || warAt(s.net, s.o, chain.at(-1)!)?.fight) return false; go(s, 'retake', chain, men); return true; }
+/** Cut off and near the end: half of them go for the spot that would open the way. At a ring that nobody of us watches they keep to what goes for everybody there (ring.ts). True: they have gone. */
+export function breakOut(s: Round, i: number, men: number): boolean { const out = wayOut(s, i), chain = out?.ours.length ? outTo(s, i, out.ours[0]!) : null; if (!chain || warAt(s.net, s.o, chain.at(-1)!)?.fight) return false; if (watched(s, chain.at(-1)!) === false) { if (tired(s, chain.at(-1)!)) return false; men = Math.min(men, MESH.ring.few[1]); } go(s, 'retake', chain, men); return true; }
 
 /** Places that are being surrounded, and already have a camp of theirs on its way against our ring: the town itself strikes at it (`towns`), and the camps round it one after the other, not all at once. */
 export function ringedBy(s: Pick<Round, 'net' | 'l' | 'o'>): ReadonlySet<NodeId | null> {

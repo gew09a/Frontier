@@ -8,7 +8,7 @@ import type { OutpostsWar, OutpostWar } from '../state.ts';
 import { MESH } from '../tuning.ts';
 import type { OutpostId, SiteId } from '../types.ts';
 import { backingOf } from './mesh.ts';
-import { ringOfTown } from './ring.ts';
+import { ringOfTown, tired, watched } from './ring.ts';
 import { breakOut } from './push.ts';
 import { nextOf } from './send.ts';
 import { chainTo, spread } from './spread.ts';
@@ -40,7 +40,7 @@ export function tendCut(s: Round, i: number, w: OutpostWar, here: number): Fate 
   // Those who are left do not wait for the end.
   const way = spread(net, [i], () => true, 900, (j) => (l.side[j] === 'ours' ? 1 : 1.2)); let aim = -1; way.far.forEach((m, j) => { if (l.side[j] === 'ours' && net.sites[j]!.post && (aim < 0 || m < way.far[aim]!)) aim = j; });
   const chain = aim < 0 ? [] : chainTo(way, aim), first = chain.findIndex((j) => l.side[j] === 'ours'); if (first < 1) { w.men = Math.max(0, w.men - 1); return null; }
-  const path = chain.slice(0, first + 1), men = Math.min(q.last, Math.floor(w.men)); if (men < 1) { w.men = 0; return null; } setOut(s, 'theirs', 'take', i, nextOf(path), path.at(-1)!, men).why = 'last'; return null;
+  const path = chain.slice(0, first + 1), men = Math.min(q.last, Math.floor(w.men)); if (men >= 1 && watched(s, path.at(-1)!) === false && tired(s, path.at(-1)!)) return null; if (men < 1) { w.men = 0; return null; } setOut(s, 'theirs', 'take', i, nextOf(path), path.at(-1)!, men).why = 'last'; return null;
 }
 
 // ── A town that is shut in ──────────────────────────────────────────────────────

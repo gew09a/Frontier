@@ -112,7 +112,7 @@ export const MESH = {
    * `again`. It goes by the most of us who have been there within `evens`. And such a share of all whom its stores still feed stays for its own walls: whoever has beaten off that many blows gets fewer of them, for from then on only
    * those go who would go hungry otherwise.
    */
-  ring: { every: [8 * MIN, 10 * MIN], first: 6 * MIN, gathers: 4 * MIN, outside: 3, keeps: 0.5, few: [6, 9], alone: 2, camp: 1200, town: 3200, share: 0.6, least: 5, again: 2 * MIN, evens: 10 * MIN, /** Whatever of ours at the front lies no further than that from the middle of the place belongs to the ring. */ belt: 750 },
+  ring: { every: [8 * MIN, 10 * MIN], first: 6 * MIN, gathers: 4 * MIN, outside: 3, keeps: 0.5, few: [6, 9], alone: 2, /** Dug in is a post of this stage; and one with fewer men than that is left alone while nobody of us is about. */ dug: 2.5, mans: 4.5, camp: 1200, town: 3200, share: 0.6, least: 5, again: 2 * MIN, evens: 10 * MIN, /** Whatever of ours at the front lies no further than that from the middle of the place belongs to the ring. */ belt: 750 },
   /**
    * A town that is being stormed gets help as long as a way into it over their ground is open: on foot, out of those who lie ready round it, out of the camps near it and the next towns; each of them is missing where he comes from.
    * So many are on their way at any time for each of us who is there, in parties of so many (one for so many of us), and they fill the streets again, a squad in `fills`. No more set out than find room in the camps and quarters that are still theirs. Nobody is kept from storming such a town; but whoever does not hold

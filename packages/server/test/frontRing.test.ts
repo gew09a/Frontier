@@ -36,6 +36,9 @@ describe('a ring that is closed', () => {
   it('holds by itself while nobody of us is there: fewer come, less often, and posts that have been dug in stand', () => {
     const p = play(); p.pass(1); const ring = p.ring(); p.pass(240, { online: 12 }); const all = blows(p, ring); expect(all.length).toBeGreaterThan(5); expect(all.length).toBeLessThanOrEqual(16); for (const b of all) expect(b.came).toBeLessThanOrEqual(9); expect(ring.filter((id) => p.w.front!.posts[id]!.by !== 'ours' && blows(p, [id]).length)).toEqual([]); expect(isShut(p.w)).toBe(true);
   }, 240_000);
+  it('with five men in each post that has been dug in lasts a night and a day with nobody there', () => {
+    const p = play(); p.pass(1); const ring = p.ring(); for (const id of ring) p.give(id, 'ours', 5, 3); let open = 0; p.pass(18 * 60, { online: 2, each: () => { if (!isShut(p.w)) open += 0.25; } }); expect(blows(p, ring).length).toBeGreaterThan(20); expect(open).toBe(0); expect(p.w.front!.food![TOWN.id]).toBeLessThan(0.3);
+  }, 240_000);
   it('keeps half of its men for its own walls: beyond that only those go who would go hungry otherwise', () => {
     const p = play(); p.pass(1); const ring = p.ring(), whole = wholeAt(plan, TOWN.id) * MEN.field[TOWN.ring]!, food = (): number => p.w.front!.food?.[TOWN.id] ?? 1, had = food(); (p.w.front!.field ??= {})[TOWN.id] = whole * had * MESH.ring.keeps + 30;
     p.pass(150, { near: 12, posts: 6, each: () => { for (const id of ring) if (p.w.front!.posts[id]!.by !== 'ours') p.give(id, 'ours', 9, 3); } }); const all = blows(p, ring), town = all.filter((b) => b.home === TOWN.id), sent = town.reduce((m, b) => m + b.came, 0);
