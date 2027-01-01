@@ -130,6 +130,18 @@ Eastwood Vale, Western Moors, Western Cape, Southwest Cape: `python3 nearzone.py
 - **How far out things are laid:** whatever is put up cell by cell in the page has to reach `LAND_HALF` (8192 m with neighbors, 127 cells), not the coast's old edge. Buildings (`EDGE` in `env/continent/built.ts`) ended at 90 cells: no walls, no far gates beyond 5760 m.
 - **To see one:** preview `?mode=continent&world=frontline&land=eastwood&x=&z=&yaw=`; `&goods=` for the raw goods.
 
+## Large things of the neighbor zones
+Each of them has something one knows it by from two miles off (owner, 31 December: "Retain those extreme variances"). What is too large and too crooked for the kit is sculpted:
+
+| | |
+|---|---|
+| Form | `scripts/worldgen/sculpt/clay.py`: solid is said as a distance, metre by metre, and written down as a block of bytes. `sitters.py` the seven giants (each a row in `SEVEN`: back, head, arms, crown, what is broken off), `oak.py 38` the oak bridge (`ROAD` is the road as it goes past her: read it off the land when that road moves; its second line of output is `near/oakTips.ts`). `--look <file.jpg>` shows a form in half a minute without a browser |
+| Place | `SEATS` in `sculpt/seat.py`; `python3 seat.py moors` (`eastwood`) writes `shared/src/frontline/near/sights/<zone>Laid.ts`: height and the discs one runs into, measured on the land as it is. **Always after `nearzone.py`**; `nearSights.test.ts` says when it was forgotten |
+| In the way | `shared/src/frontline/near/sights/<zone>.ts`: what of kit, walls and clearings belongs to it, for server and page alike; `near/cell.ts` hands it out cell by cell while the zone's ground is there |
+| Drawn | `client/src/render/frontline/near/<zone>.ts`, one marvel per zone, fetched when its ground has come: `skin.ts` lays a skin over a block at three degrees of fineness (`large.ts`), `stone.ts` paints rock or bark, `longFall.ts` the fall, `wildHerd.ts` horses nobody can touch, `drifting.ts` leaves in the air |
+
+A zone without a line in `SIGHTS` and `PAINTERS` has nothing of this. A bridge whose place `grownOver` names is not drawn: something else stands there.
+
 ## Moving something
 - Coast, crests, valleys, lakes, volcanoes, lagoons, delta arms, river names: `sketch.py`, in metres. Needs `grow`.
 - A country's own landforms: its paragraph in `shape.py`. Needs `shape`.
