@@ -44,6 +44,17 @@ Not to be touched, as ever: migrations and what is saved, accounts, the admin pa
 
 **Art:** the grounds can stand out of pieces that exist (`client/src/render/env/`, `client/src/render/frontline/`). If you want something of the art team for it (walls, pillars, banners, a boss's body, arena props), write in issue 49 what it is, how large, and what it is for. The keeper passes it on and brings you what comes back.
 
+## It goes online
+
+The owner, 1 January: "we'll eventually need it live to enable actual PvP." Not in the first parts, but built for it from the first line:
+
+- **People in different houses fight each other.** Everything by the server, nothing trusted from the page, and it has to feel right with 40 to 120 ms of way: `npm run sandbox -- --latency=120` is how one tries that. What one is hit by has to be seen in time.
+- **Several matches at the same time**, each in a copy of its ground (`server/src/world/instances/copies.ts` does that for halls). No state in a module, all of it at the match.
+- **Small.** The machine online has 1 GB, and the two worlds take about 780 MB of it. A third server would want some 200 to 350 more and does not fit; two more zones in the server of The Crossing cost next to nothing. So: a command of its own for working on it, but nothing in it that could not be done by that server as well.
+- **Choosing class, power, ranks and gear belongs to the mode, not to the developer's commands**, for online there are none. Who stands in the ground plays a made-up character; his own one is never changed and never saved from there. The keeper builds the part that keeps the two apart; leave one place where a player comes in and one where he goes out.
+- **Somebody leaves, loses his line, comes back:** the match says what happens then.
+- The keeper puts it online when the owner says so.
+
 ## Order of work
 
 **Little is left of your limit until about 17:00 today. So: part A only, in this order, each step committed and pushed by itself. Read nothing but this page and the files it names. Run only your own tests. No long measurements, no pictures, no polishing.** Parts B to D after the reset.
