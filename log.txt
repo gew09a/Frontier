@@ -1,9 +1,1 @@
-storm:shore.5 after a ring by 8, power 118, seed 1: TAKEN after 19.0 min, 24 falls, 0 times nobody left, 94 fell; at first 50 men counted, 53 standing, at the end 0 and 0
-   0.1 enemy | 11.7 captain out, camps down | 14.0 contested | 19.0 staging
-   0 the ring is shut | 13.9 the ring is open (o662 ours 5.0, o69 ours 5.0, o1 ours 17.0, o993 ours 4.0, o1115 ours 5.0, o658 ours 5.0, o732 ours 5.0, o910 ours 5.0, o418 ours 5.0, o461 ours 5.0; towns next to it 10)
-storm:shore.5 after a ring by 8, power 118, seed 2: TAKEN after 14.7 min, 13 falls, 0 times nobody left, 88 fell; at first 50 men counted, 53 standing, at the end 0 and 0
-   0.1 enemy | 8.5 captain out, camps down | 11.4 contested | 14.7 staging
-   0 the ring is shut | 11.3 the ring is open (o662 ours 5.0, o69 ours 5.0, o1 ours 7.0, o993 ours 4.0, o1115 ours 5.0, o658 ours 5.0, o732 ours 5.0, o910 ours 5.0, o418 ours 5.0, o461 ours 5.0; towns next to it 10)
-storm:shore.5 after a ring by 8, power 118, seed 3: TAKEN after 14.6 min, 5 falls, 0 times nobody left, 87 fell; at first 50 men counted, 53 standing, at the end 0 and 0
-   0.1 enemy | 9.4 captain out, camps down | 11.8 contested | 14.6 staging
-   0 the ring is shut | 11.8 the ring is open (o662 ours 5.0, o69 ours 5.0, o1 ours 17.0, o993 ours 4.0, o1115 ours 5.0, o658 ours 5.0, o732 ours 5.0, o910 ours 5.0, o418 ours 5.0, o461 ours 5.0; towns next to it 10)
+types clean
