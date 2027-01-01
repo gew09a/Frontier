@@ -1,1 +1,58 @@
-18.31 ms a step, 9 s
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontGear.test.ts (32 tests) 1687ms
+   ✓ beasts (3)
+     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 413ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (10 tests) 23648ms
+   ✓ the front, where somebody stands before it (10)
+     ✓ has taken the place of the line and of the checkpoints 7185ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 3275ms
+     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 851ms
+     ✓ comes back to them if nobody stays 1717ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 1056ms
+     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 385ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 3037ms
+     ✓ gathers at a camp to push back where we push: one hears of it, sees who and when on the map, and then they come as one body, and whoever strikes one has all of them on him 3654ms
+     ✓ is told in small pieces while nothing happens 916ms
+ ✓ packages/server/test/frontAudit.test.ts (10 tests) 17388ms
+   ✓ nothing twice, nothing lost (6)
+     ✓ what somebody gives to a place, or has of it, is stored together with it 7201ms
+     ✓ a mark somebody walked away from is not put on when he makes something else 626ms
+   ✓ trust nothing (4)
+     ✓ whoever goes and comes back cannot blow the horn sooner for it 7695ms
+     ✓ a maul has its eight blows in a hall as well, and not one more 352ms
+ ❯ packages/server/test/frontierWire.test.ts (5 tests | 1 failed) 46525ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 604ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9645ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 958ms
+     ✓ refuses impossible worlds in the message format already 156ms
+   ❯ a quest, played (1)
+     × a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35160ms
+ ✓ packages/client/test/front-outposts.test.ts (7 tests) 4799ms
+ ✓ packages/server/test/frontSeek.test.ts (3 tests) 1225ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/frontierWire.test.ts > a quest, played > a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid
+AssertionError: expected 0 to be greater than 0
+ ❯ packages/server/test/frontierWire.test.ts:158:47
+    156|     await a.waitFor('reward', () => a.questLog.length === 0 && a.carry…
+    157|     await a.waitFor('town growth', () => a.nodes.get('millbrook')!.xp …
+    158|     expect(a.self.xp + (a.me.lvl - 1) * 1000).toBeGreaterThan(before.x…
+       |                                               ^
+    159|   }, 120_000);
+    160| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 66 passed (67)
+   Start at  08:31:21
+   Duration  106.39s (tests 90%, transform 7%, import 3%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontierWire.test.ts,title=packages/server/test/frontierWire.test.ts > a quest%2C played > a bot takes a supply run in Dawnhold%2C carries it to Millbrook on foot and is paid,line=158,column=47::AssertionError: expected 0 to be greater than 0%0A ❯ packages/server/test/frontierWire.test.ts:158:47%0A%0A
