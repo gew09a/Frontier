@@ -1,23 +1,26 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
+ ✓ packages/server/test/frontMarks.test.ts (21 tests) 16858ms
+   ✓ strength (3)
+     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 4913ms
+     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 5377ms
+   ✓ a share (2)
+     ✓ is put by only for whoever has done something for the place, within the week 3327ms
+     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 2898ms
+ ✓ packages/server/test/frontRules.test.ts (15 tests) 2904ms
+   ✓ a place of theirs (5)
+     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 441ms
+   ✓ what we hold (5)
+     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 450ms
+     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 568ms
+ ✓ packages/server/test/frontReign.test.ts (5 tests) 1672ms
+   ✓ whose land it is (2)
+     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1301ms
+ ✓ packages/client/test/front-theatre.test.ts (4 tests) 321ms
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
-4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (8 tests) 179521ms
-   ✓ prediction on the continent (5)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 170854ms
-     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 7966ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 671ms
-
- Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  06:57:43
-   Duration  186.62s (tests 96%, transform 3%, import 1%)
+ Test Files  4 passed (4)
+      Tests  45 passed (45)
+   Start at  07:00:27
+   Duration  30.30s (tests 73%, transform 17%, import 10%)
 
