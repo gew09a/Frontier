@@ -1,1 +1,2 @@
-types clean
+storm:shore.5 at once by 24, power 118, seed 1: TAKEN after 26.2 min, 30 falls, 0 times nobody left, 267 fell; at first 155 men counted, 155 standing, at the end 0 and 0
+   0.1 enemy | 14.6 captain out, camps down | 16.6 contested | 26.2 staging
