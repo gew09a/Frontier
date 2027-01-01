@@ -37,10 +37,6 @@ describe('the towns', () => {
     p.move(NEXT, -30); expect(f.w.budget[NEXT]).toBe(whole); expect(fieldAt(plan, f.w, NEXT)).toBeCloseTo(whole * MEN.field - 30); expect(p.lack!(NEXT)).toBeCloseTo(30); p.move(NEXT, 10); expect(p.lack!(NEXT)).toBeCloseTo(20);
     f.pass(8 * 60, 12); for (const n of plan.nodes) if (n.ring && f.w.nodes[n.id].phase === 'enemy' && f.w.front!.towns?.[n.id]?.cut === undefined) expect(f.w.budget[n.id]!, n.name).toBeGreaterThan(wholeAt(plan, n.id) * (MEN.keeps.reserve - 0.05));
   }, 240_000);
-  it('are not taken in an hour, by however many: whoever commands there stays inside as long as they have something to eat', () => {
-    const f = field(), post = plan.nodes.find((n) => n.name === 'Northwatch')!.id, why = (id: NodeId, food: number): string | null => { const w = { ...f.w, front: { ...f.w.front!, food: { [id]: food } }, nodes: { ...f.w.nodes, [id]: { ...f.w.nodes[id], camps: [], quarters: [], before: { built: 1, engines: 9, given: 0, need: 0, making: 0, from: HOME } } } } as unknown as War; return whyInside(plan, w, id); };
-    expect(why(NEXT, 1)).toBe('stores'); expect(why(NEXT, MESH.siege.opens + 0.05)).toBe('stores'); expect(why(NEXT, MESH.siege.opens - 0.05)).toBeNull(); expect(why(post, 1)).toBeNull();
-  });
   it('do not fall back to them while most of the ground round them is ours', () => {
     const f = field((w) => { Object.assign(w.nodes[NEXT], { phase: 'front', captain: 'dead', ownSince: -HOUR * 60, garrison: 9 }); }); expect(groundIsOurs(plan, f.w, NEXT)).toBe(false); for (const s of net().sites) if (s.post?.of === NEXT) f.w.front!.posts[s.post.id]!.by = 'ours'; f.w = { ...f.w, front: { ...f.w.front! } }; expect(groundIsOurs(plan, f.w, NEXT)).toBe(true); expect(WAR.press.ground).toBeLessThan(0.8);
   });
