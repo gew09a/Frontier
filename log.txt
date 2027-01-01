@@ -1,1 +1,40 @@
-N 5 seed 1: not ours after 10 days. 631 hours played. 0.0 took Northwatch (post), 6 of us against 70, stores 1.00, ring 0.00, chance 0.92; 0.1 LOST Northwatch at 19 o'clock, 6 on, ours for 1.0 h, contested keeping, 14 of theirs, wave 2 of 3, 9 soldiers, ring 0.02; 0.1 took Northwatch (post), 7 of us against 53, stores 1.00, ring 0.03, chance 0.92; 2.1 took Saltmouth (village), 7 of us against 15, stores 0.00, ring 0.85, chance 0.92; 2.2 took Greenfield (village), 7 of us against 15, stores 0.00, ring 0.97, chance 0.92; 4.1 took Northwood Mill (works), 5 of us against 24, stores 0.00, ring 0.90, chance 0.80; 4.1 took Riverwatch (post), 6 of us against 70, stores 1.00, ring 0.00, chance 0.92; 4.2 took Highridge Mine (post), 5 of us against 70, stores 1.00, ring 0.00, chance 0.92; 4.2 LOST Highridge Mine at 23 o'clock, 3 on, ours for 1.7 h, contested keeping, 20 of theirs, wave 3 of 3, 8 soldiers, ring 0.00; 4.8 LOST Riverwatch at 13 o'clock, 1 on, ours for 16.6 h, contested keeping, 2 of theirs, wave 3 of 3, 23 soldiers, ring 0.37; 5.1 took Longbridge (village), 4 of us against 21, stores 0.10, ring 0.97, chance 0.92; 5.1 took Riverwatch (post), 5 of us against 68, stores 0.97, ring 0.43, chance 0.92; 5.1 took Highridge Mine (post), 5 of us against 65, stores 1.00, ring 0.00, chance 0.92; 7.1 took Eastbrook (village), 7 of us against 32, stores 0.88, ring 1.00, chance 0.92; 8.1 took Stonehill Quarry (works), 6 of us against 20, stores 0.70, ring 0.89, chance 0.92; 8.9 took Eastgate (town), 4 of us against 26, stores 0.72, ring 1.00, chance 0.84; 9.0 took Southwood Camp (works), 5 of us against 26, stores 0.63, ring 1.00, chance 0.69; 9.2 took Vhar War Camp (warcamp), 7 of us against 24, stores 0.91, ring 0.92, chance 0.92
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontMarks.test.ts (21 tests) 22856ms
+   ✓ strength (3)
+     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 5959ms
+     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 6377ms
+   ✓ a share (2)
+     ✓ is put by only for whoever has done something for the place, within the week 5319ms
+     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 4796ms
+ ✓ packages/server/test/frontCampFight.test.ts (8 tests) 13977ms
+   ✓ a camp of theirs that is attacked (8)
+     ✓ with tents only: one is hit, he shouts, and within a few seconds all of them come 7874ms
+     ✓ a small node is still taken man by man: whoever sits at the fire does not hear it 732ms
+     ✓ behind earthworks: about half of them come out, the others man the works and the lookouts, and nobody sits on; with half of those outside down the rest falls back 792ms
+     ✓ a fort: whoever is up there sees one from afar, the gate is shut, a squad comes out at whoever stands off, and the gate stays open behind it until it is over 1828ms
+     ✓ has one who commands it, as tough as the group it is made for, who stays inside until hardly anybody is left; once he has fallen it has none until men come from a town 945ms
+     ✓ a small node has nobody who commands 466ms
+ ✓ packages/server/test/frontQuarters.test.ts (7 tests) 6438ms
+   ✓ a place of theirs, quarter by quarter (7)
+     ✓ has as many houses as so many people need 1463ms
+     ✓ is laid out in small pieces to the same end, and is not laid out twice 799ms
+     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 1197ms
+     ✓ lets one walk from a gate to every one of them, asleep and besieged 2106ms
+ ✓ packages/client/test/front-gates.test.ts (5 tests) 265770ms
+   ✓ leads home through a gate from every side, and out again 322ms
+   ✓ does not lead in circles round the camp, whatever the road says 3063ms
+   ✓ nor from one trunk to the next with the camp between them 262359ms
+ ✓ packages/client/test/front-wild.test.ts (2 tests) 3366ms
+   ✓ what lives in the country (1)
+     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 2915ms
+   ✓ the caves (1)
+     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 449ms
+ ✓ packages/server/test/frontTrees.test.ts (3 tests) 441ms
+
+ Test Files  6 passed (6)
+      Tests  46 passed (46)
+   Start at  12:43:53
+   Duration  322.08s (tests 97%, transform 2%, import 1%)
+
