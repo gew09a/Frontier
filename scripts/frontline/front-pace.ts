@@ -32,7 +32,7 @@ const GUESS = {
    * that is shut in, and whoever comes to help one that is open, so many for each of us. Longbridge open: 24 took it in 41 minutes after 617 of them, twelve did not after 356; starved: eight and twelve 6 of 7, five 1 of 3.
    * Eastgate starved: twenty 2 of 2, twelve no. Twice as many as they can: never; `sure`: between always and never lies so much.
    */
-  fells: 27, rest: 0.3, helped: 26, tough: { post: 1, works: 1, village: 1, warcamp: 1.3, town: 1.6 }, sure: 0.5, even_: 1.25, /** No more than so many times as many as it is made for go at once; they try it from such a chance on, and when it cannot get any better from there. */ swarm: 2.4, tries: [0.45, 0.2], /** So many of them fall in a minute for each of us: that is how long it takes. */ pace: 0.6, /** A storm that fails leaves so many fewer in the streets for each of us, no more than such a share; and whether it fails or not such a share of those who lie ready there and next door has gone in. */ costs: 6, costsMost: 0.6, drains: 0.6,
+  fells: 27, rest: 0.3, helped: 26, tough: { post: 1, works: 1, village: 1, warcamp: 1.3, town: 1.6 }, sure: 0.5, even_: 1.25, /** No more than so many times as many as it is made for go at once; they try it from such a chance on, and when it cannot get any better from there. */ swarm: 2.4, tries: [0.45, 0.2], /** So many of them fall in a minute for each of us: that is how long it takes. */ pace: 0.6, /** A storm that fails leaves so many fewer in the streets for each of us, no more than such a share. */ costs: 6, costsMost: 0.6,
 };
 type Kind = keyof typeof GUESS.ready; if (process.env.SKILLED === '1') { GUESS.kill *= 0.7; GUESS.even *= 1.4; GUESS.camp *= 1.5; GUESS.walk *= 1.1; GUESS.idle = GUESS.idle.map((v) => v * 0.7); GUESS.walksOff = 0.08; GUESS.helps = 0.5; GUESS.fells *= 1.4; GUESS.pace *= 1.4; }
 
@@ -92,6 +92,10 @@ function foesAt(id: NodeId, n: number): number {
   const d = nodeOf(plan, id), k = placeOf(d), z = PLACE_SIZE[k], own = F.fieldAt(plan, w, id), open = w.front!.towns?.[id]?.cut === undefined, next = linksOf(plan, id).reduce((m, l) => m + (w.nodes[l.to].phase === 'enemy' ? F.fieldAt(plan, w, l.to) * 0.6 : 0), 0);
   return Math.min(z.stands, w.budget[id] ?? 0) + GUESS.rest * z.stands * F.fedShare(w.front, id) + (open ? Math.min(own + next, n * GUESS.helped * (k === 'post' ? F.MESH.help.post : 1)) : own);
 }
+/** Whoever has come to help is missing where he came from; and whoever lay ready in a town that is shut in has gone into its streets. */
+function drain(id: NodeId, n: number): void {
+  const open = w.front!.towns?.[id]?.cut === undefined, from = [id, ...(open ? linksOf(plan, id).map((l) => l.to).filter((q) => w.nodes[q].phase === 'enemy') : [])].map((q, i) => ({ q, has: F.fieldAt(plan, w, q) * (i ? 0.6 : 1) })), all = from.reduce((m, q) => m + q.has, 0), came = Math.min(all, n * (open ? GUESS.helped * (placeOf(nodeOf(plan, id)) === 'post' ? F.MESH.help.post : 1) : GUESS.fells)); if (all > 0) for (const { q, has } of from) F.sendFrom(plan, w, q, (came * has) / all);
+}
 const chance = (id: NodeId, n: number): number => { const k = placeOf(nodeOf(plan, id)), us = n * Math.min(1, n / (0.8 * PLACE_SIZE[k].people)); return clamp((GUESS.even_ - (foesAt(id, n) * GUESS.tough[k]) / (us * GUESS.fells)) / GUESS.sure, 0.02, 0.92); };
 /** Pioneers can get there from a place of ours: none of theirs sits beside the road. */
 const openRoad = (id: NodeId): boolean => linksOf(plan, id).some((l) => isOurs(w.nodes[l.to]) && !F.roadHeldBy(plan, w.front!, l.way, 'theirs'));
@@ -104,7 +108,7 @@ function raid(online: number): void {
 }
 function decide(r: Raid): void {
   const n = nodeOf(plan, r.place), men = r.groups.reduce((m, g) => m + g.n, 0), p = chance(r.place, men), left = Math.round(w.budget[r.place] ?? 0), say = `${n.name} (${placeOf(n)}), ${men} of us against ${left}, stores ${food(r.place).toFixed(2)}, ring ${ring(r.place).toFixed(2)}, chance ${p.toFixed(2)}`;
-  if (w.nodes[r.place].phase === 'enemy') { for (const q of [r.place, ...(w.front!.towns?.[r.place]?.cut === undefined ? linksOf(plan, r.place).map((l) => l.to) : [])]) if (w.nodes[q].phase === 'enemy') F.sendFrom(plan, w, q, F.fieldAt(plan, w, q) * GUESS.drains); if (rnd() < p) { act({ t: 'phase', node: r.place, to: 'front' }); day.took++; tell(`took ${say}`); } else { act({ t: 'less', node: r.place, men: Math.min(left * GUESS.costsMost, men * GUESS.costs) }); if (process.env.LOG) console.log(`  ${days()} failed at ${say}`); } } for (const g of r.groups) rest(g); raids = raids.filter((q) => q !== r);
+  if (w.nodes[r.place].phase === 'enemy') { drain(r.place, men); if (rnd() < p) { act({ t: 'phase', node: r.place, to: 'front' }); day.took++; tell(`took ${say}`); } else { act({ t: 'less', node: r.place, men: Math.min(left * GUESS.costsMost, men * GUESS.costs) }); if (process.env.LOG) console.log(`  ${days()} failed at ${say}`); } } for (const g of r.groups) rest(g); raids = raids.filter((q) => q !== r);
 }
 
 const hourOf = (t: number): number => Math.floor((18 + t / HOUR) % 24), dayOf = (t: number): number => Math.floor((18 + t / HOUR) / 24) % 7, weekend = (t: number): boolean => dayOf(t) === 1 || dayOf(t) === 2 || (dayOf(t) === 0 && hourOf(t) >= 18);

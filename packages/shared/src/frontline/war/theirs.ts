@@ -84,15 +84,15 @@ export function theirs(s: Step, id: NodeId, n: NodeWar): void {
   const town = streetsOf(d) !== null, hot = isAssault(n, now);
   if (town && land.mode === 'war') tendStreets(stormOf(s), id, n, people);
   if (!hot && !won && land.mode === 'war') fetch(s, id, n);
-  if (hot && w.front && people > 0) helped(s, id, n);
+  if (hot && w.front && people > 0) helped(s, id, n, people);
   if (hot) n.fillAt = now + WAR.place.spreadMs; else if (now >= n.fillAt) { /* Shut in, they come back more and more slowly, and at last not at all. */ const slow = slowAt(w.front, id); n.fillAt = now + WAR.place.spreadMs * Math.min(30, slow); if (slow < Infinity) spread(s, id, n); }
   weigh(n);
   if (n.captain === 'out' && !town && n.until !== null) { if (w.online === 0) n.until += dt; else if (now >= n.until && people === 0) { n.captain = 'hidden'; n.until = null; s.news.push({ t: 'rallied', node: id }); } }
   callOut(s, id, n);
 }
 /** While it is being stormed: whoever has got in from outside (outposts/mesh/help.ts), or lies ready inside a place that is shut in, goes where men have fallen, a squad at a time; not to what has been lost already. */
-function helped(s: Step, id: NodeId, n: NodeWar): void {
-  const { w, plan, now } = s; if (now < (n.helpAt ?? 0)) return; n.helpAt = now + MESH.help.fills; const d = nodeOf(plan, id), squad = placeSize(d).squad[1]; let more = Math.floor(menAt(w, id) - onFeet(n) + 1e-6);
+function helped(s: Step, id: NodeId, n: NodeWar, us: number): void {
+  const { w, plan, now } = s; if (now < (n.helpAt ?? 0)) return; n.helpAt = now + MESH.help.fills; const d = nodeOf(plan, id), squad = Math.round(placeSize(d).squad[1] * Math.max(1, us / placeSize(d).people)); let more = Math.floor(menAt(w, id) - onFeet(n) + 1e-6);
   if (more < squad && siegeStep(w.front, id)) { const k = Math.floor(Math.min(squad - Math.max(0, more), fieldAt(plan, w, id))); if (k > 0) { sendFrom(plan, w, id, k); w.budget[id] = menAt(w, id) + k; more = Math.max(0, more) + k; } }
   if (more < 1) return; const k = Math.min(more, squad), street = n.siege && n.siege.won < 3 && n.camps.slice(0, d.camps.length).every((c) => c.men <= 0) ? n.siege.stages[n.siege.won] : undefined;
   if (street) { const go = Math.min(k, Math.floor(street.full * STREET.crammed - street.men - street.due)); if (go > 0) { street.due += go; street.dueAt = Math.max(street.dueAt, now + STREET.runMs); } return; }
