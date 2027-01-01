@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { MEN, MESH, FRONT_PACE, FRONT_PLAN as plan, advance, deed, emptiesAt, fieldAt, groundIsOurs, homeOf, layOf, lineAt, newWar, openFront, outpostNet, placesOf, siteNo, wantOf, wholeAt, whyInside, type NodeId, type OutpostId, type OutpostWar, type War } from '@frontier/shared/frontline';
+import { MEN, MESH, FRONT_PACE, FRONT_PLAN as plan, advance, deed, emptiesAt, fieldAt, groundIsOurs, homeOf, layOf, lineAt, newWar, openFront, outpostNet, placesOf, siteNo, wantOf, wholeAt, type NodeId, type OutpostId, type OutpostWar, type War } from '@frontier/shared/frontline';
 import { atFloor } from '../../shared/src/frontline/outposts/pace.ts';
 import { WAR } from '../../shared/src/frontline/tuning.ts';
 import { installLand } from '@frontier/shared';
@@ -33,9 +33,20 @@ describe('the night', () => {
 });
 describe('the towns', () => {
   it('have men lying ready round them for the front, and keep those who stand in their streets', () => {
-    const f = field(), p = placesOf(plan, f.w), whole = wholeAt(plan, NEXT); expect(fieldAt(plan, f.w, NEXT)).toBeCloseTo(whole * MEN.field); expect(p.spare(NEXT, true)).toBeCloseTo(whole * (MEN.field + 1 - MEN.keeps.reserve));
+    const f = field(), p = placesOf(plan, f.w), whole = wholeAt(plan, NEXT); expect(fieldAt(plan, f.w, NEXT)).toBeCloseTo(whole * MEN.field * MEN.fieldDeep[1]); expect(p.spare(NEXT, true)).toBeCloseTo(whole * (MEN.field + 1 - MEN.keeps.reserve));
     p.move(NEXT, -30); expect(f.w.budget[NEXT]).toBe(whole); expect(fieldAt(plan, f.w, NEXT)).toBeCloseTo(whole * MEN.field - 30); expect(p.lack!(NEXT)).toBeCloseTo(30); p.move(NEXT, 10); expect(p.lack!(NEXT)).toBeCloseTo(20);
     f.pass(8 * 60, 12); for (const n of plan.nodes) if (n.ring && f.w.nodes[n.id].phase === 'enemy' && f.w.front!.towns?.[n.id]?.cut === undefined) expect(f.w.budget[n.id]!, n.name).toBeGreaterThan(wholeAt(plan, n.id) * (MEN.keeps.reserve - 0.05));
+  }, 240_000);
+  it('get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen', () => {
+    const storm = (us: number, shut: boolean): { came: number; help: number; news: number } => {
+      const f = field(), d = plan.nodes.find((n) => n.id === NEXT)!; if (shut) for (const [i, s] of net().sites.entries()) { const m = Math.hypot(s.x - d.x, s.z - d.z); if (s.post && m > 300 && m < 620) f.give(i, 14, 3); } f.pass(1); let help = 0, news = 0, fell = 0;
+      for (let t = 0; t < 24; t++) {
+        const n = f.w.nodes[NEXT], [what, k] = [...n.quarters.map((q, i) => ['quarter', i, q.men] as const), ...n.camps.map((q, i) => ['camp', i, q.men] as const)].sort((a, b) => b[2] - a[2])[0]!; fell += 2; f.w = deed(plan, f.w, what === 'camp' ? { t: 'camp', node: NEXT, camp: k, worth: 2 } : { t: 'quarter', node: NEXT, quarter: k, worth: 2 }).war;
+        const was = new Set(f.w.front!.bands.map((b) => b.id)), r = advance(plan, f.w, { now: f.w.now + MIN / 2, online: us, near: { [NEXT]: us }, posts: { near: {}, seen: new Set() } }); f.w = r.war; news += r.news.filter((q) => q.t === 'helpComes').length; for (const b of f.w.front!.bands) if (!was.has(b.id) && b.why === 'help') { help += b.men; expect(b.via.at(-1)).toBe(NEXT); }
+      }
+      return { came: f.w.budget[NEXT]! - (wholeAt(plan, NEXT) - fell), help, news };
+    }, few = storm(5, false), many = storm(24, false), ring = storm(24, true);
+    expect(few.help).toBeGreaterThan(6); expect(many.help).toBeGreaterThan(few.help * 2.2); expect(many.came).toBeGreaterThan(few.came); expect(many.news).toBe(1); expect(ring.help).toBe(0); expect(ring.came).toBeGreaterThan(0);
   }, 240_000);
   it('do not fall back to them while most of the ground round them is ours', () => {
     const f = field((w) => { Object.assign(w.nodes[NEXT], { phase: 'front', captain: 'dead', ownSince: -HOUR * 60, garrison: 9 }); }); expect(groundIsOurs(plan, f.w, NEXT)).toBe(false); for (const s of net().sites) if (s.post?.of === NEXT) f.w.front!.posts[s.post.id]!.by = 'ours'; f.w = { ...f.w, front: { ...f.w.front! } }; expect(groundIsOurs(plan, f.w, NEXT)).toBe(true); expect(WAR.press.ground).toBeLessThan(0.8);
