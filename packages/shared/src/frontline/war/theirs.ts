@@ -78,7 +78,8 @@ export function theirs(s: Step, id: NodeId, n: NodeWar): void {
   if (people > 0 && (!w.front || now - lastFell(n) < WAR.place.storms)) n.aboutAt = now;
   if (won) w.budget[id] = have * pow(0.5, dt / WAR.place.runs);
   // The ground round it is ours, and its stores run low: they are fewer from day to day (outposts/pace.ts, `starve`).
-  else if (w.front && have > whole && !isAssault(n, now)) w.budget[id] = whole;
+  // What a hall fed goes one after the other while somebody looks on (feed): those who still sit there are not missing yet.
+  else if (w.front && have > whole && !isAssault(n, now)) w.budget[id] = Math.min(have, whole + (people > 0 ? d.camps.reduce((m, _, i) => m + Math.max(0, n.camps[i]!.full - fedMen(w, d)), 0) : 0));
   else if (have + owed < whole) w.budget[id] = Math.min(whole - owed, have + (whole * dt) / ((land.mode === 'far' ? WAR.place.far : WAR.place.mends) * slowAt(w.front, id)));
   const town = streetsOf(d) !== null, hot = isAssault(n, now);
   if (town && land.mode === 'war') tendStreets(stormOf(s), id, n, hot || !w.front ? people : 0);
