@@ -1,5 +1,6 @@
-import { CONTINENT_CLIMB, contHeight, contRoadDistance } from '@frontier/shared';
+import { CONTINENT_CLIMB, contHeight, contRoadDistance, contRoads, wallIn } from '@frontier/shared';
 import { FRONT_PLAN, HAUNTS, frontNow, hasNet, homeOf, outpostNet, outpostOf, paceWall, planOfWall, roomOf, type NodeId, type OutpostId, type PostNow, type PostSize, type WireNode, type WirePicket } from '@frontier/shared/frontline';
+import { createLegs } from '../logic/route/legs.ts';
 import { BARRED, type Ground, type Point } from '../logic/route/search.ts';
 
 /**
@@ -22,9 +23,10 @@ const GATE_M = 9;
 /** So near to a post of their ring one goes past it and has to look out; so far ahead one hears of it. */
 const PAST_M = 110, AHEAD_M = 900, /** Whoever is on his way home needs no such word. */ OUTWARD_M = 30;
 
-/** From one point straight to the other, a metre at a time, it is never nearly as steep as feet can go. */
-const GENTLE = CONTINENT_CLIMB * 0.8;
-function gentle(ax: number, az: number, bx: number, bz: number): boolean { const l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l)); let h = contHeight(ax, az); for (let i = 1; i <= n; i++) { const y = contHeight(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n); if (Math.abs(y - h) > (GENTLE * l) / n) return false; h = y; } return true; }
+/** From one point straight to the other, a metre at a time, it is never nearly as steep as feet can go, and nowhere a wall: there nobody gets up at a slant either (movement.ts). */
+const GENTLE = CONTINENT_CLIMB * 0.8, ARM = 0.5;
+const sheerAt = (x: number, z: number): boolean => Math.hypot(contHeight(x + ARM, z) - contHeight(x - ARM, z), contHeight(x, z + ARM) - contHeight(x, z - ARM)) > wallIn(x, z);
+function gentle(ax: number, az: number, bx: number, bz: number): boolean { const l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l)); let h = contHeight(ax, az); for (let i = 1; i <= n; i++) { const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n, y = contHeight(x, z); if (Math.abs(y - h) > (GENTLE * l) / n || sheerAt(x, z)) return false; h = y; } return true; }
 
 /** What of theirs lies on a way: it leads through a post, or between two of their ring. */
 export type Past = 'watch' | 'post' | 'camp' | 'between';
@@ -43,7 +45,7 @@ export function createAvoid(g: Ground): Avoid {
   ];
   const home = homeOf(FRONT_PLAN), out = (p: Point): number => Math.hypot(p.x - home.x, p.z - home.z);
   const squareAt = (x: number, z: number): number => { const i = Math.floor((x - g.x) / g.cell), k = Math.floor((z - g.z) / g.cell); return i < 0 || k < 0 || i >= g.w || k >= g.h ? -1 : k * g.w + i; };
-  let more: number[] = [0]; g.brinks = gentle;
+  let more: number[] = [0]; g.brinks = gentle; g.height = contHeight; g.legs = createLegs(contRoads, { height: contHeight, wall: wallIn, straight: gentle });
   /** Where two of them reach, the worse one counts. */
   const ring = (o: Point, r: number, id: number, roads = true): void => {
     const i0 = Math.max(0, Math.floor((o.x - r - g.x) / g.cell)), i1 = Math.min(g.w - 1, Math.floor((o.x + r - g.x) / g.cell)), k0 = Math.max(0, Math.floor((o.z - r - g.z) / g.cell)), k1 = Math.min(g.h - 1, Math.floor((o.z + r - g.z) / g.cell));
