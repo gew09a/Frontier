@@ -3,7 +3,7 @@ import {
   type AuraMods, type Doing, type ClassId, type CollisionWorld, type CombatStats, type EnemyDef, type EntityFull, type EntityKind, type EntityState, type FindDef, type FixtureDef, type InteractableId, type InventoryState, type MobAffix,
   type PlaceId, type Build, type ItemInstance, type Talents, type Known, type MoveState, type PersonDef, type ThingDef, type NodeId, type SceneryId, type SelfState, type ServerMsg, type ThreatTable, type WireAura, type WireCast, type WornGear, type ZoneId, RIDE, isSteed,
 } from '@frontier/shared';
-import { createEnemyAi, type EnemyAi, type March } from './ai/types.ts';
+import { createEnemyAi, type EnemyAi, type March, type Stand } from './ai/types.ts';
 import { NEUTRAL_MODS, type ActiveAura, type EnemyCast, type PlayerCast, type QueuedCast } from './combat/model.ts';
 import { armsIn, marksWorn } from '@frontier/shared/frontline';
 import { createPlayerControl, type PlayerControl } from './control.ts';
@@ -209,6 +209,7 @@ export interface EnemyEntity extends EntityBase {
   pushX: number; pushZ: number;
   /** On its way to a besieged town (see world/siegeWaves.ts). */
   march: March | null;
+  /** He keeps to a place while there is fighting, and goes for nobody beyond it (sim/ai/stand.ts). */ stand?: Stand;
   /** Stands on something and stays there: how high his feet are, whatever the ground does (world/frontline/war/streets.ts). */
   perch?: number;
   /** The soldier who holds him up, or has done so last, and until when (ai/scuffle.ts). */

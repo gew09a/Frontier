@@ -3,6 +3,7 @@ import { FRONT_PLAN, frontNow } from '@frontier/shared/frontline';
 import { WILDER, createAvoid, type Avoid } from '../../packages/client/src/ui/frontline/avoid.ts';
 import { aldermarkGround } from '../../packages/client/src/ui/logic/route/grounds.ts';
 import { createGuide, type Guide } from '../../packages/client/src/ui/logic/route/guide.ts';
+import { canSee } from '../../packages/server/src/sim/combat/rules.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { teleportPlayer } from '../../packages/server/src/sim/teleport.ts';
 import { partyCommand } from '../../packages/server/src/world/party/parties.ts';
@@ -30,7 +31,7 @@ export interface Group {
   /** What they are at now, for the record. */ doing: string; /** Whom they go for besides whoever is on them: those who are at a post of ours. */ also: () => readonly EnemyEntity[];
   up(): SimPlayer[]; lead(): SimPlayer | undefined; on(): readonly EnemyEntity[];
   /** One step of what goes by itself: falling, fighting, resting. True: they are busy with that. */ busy(): boolean;
-  /** On to there, all of them. True: they are there. */ to(at: P, near?: number): boolean; /** At the nearest of these. False: there are none. */ hunt(men: readonly EnemyEntity[]): boolean; /** One of them alone. */ send(s: SimPlayer, at: P): void; wait(): void; end(): void; /** All of them to there at once. */ place(at: P): void;
+  /** On to there, all of them. True: they are there. */ to(at: P, near?: number): boolean; /** At the nearest of these. False: there are none. */ hunt(men: readonly EnemyEntity[]): boolean; /** One of them alone. */ send(s: SimPlayer, at: P): void; wait(): void; end(): void; /** All of them to there at once. */ place(at: P): void; /** Whom somebody can get at; left out: everybody. */ can?: (s: SimPlayer, e: EnemyEntity) => boolean;
 }
 /** The page's own arrow (client ui/frontline/avoid.ts), from whoever it is to any spot. */
 let guide: Guide | null = null, avoid: Avoid | null = null;
@@ -83,7 +84,7 @@ export function createGroup(a: Arena, who: number | readonly ClassId[], o: { pow
     if (!few && mine(s, 'arcane_mend') && open(a, s) && ready(a, s, 'arcane_mend')) { const hurt = up().filter((q) => q.p.hp < q.p.stats.maxHp * (tanks.includes(q) ? 0.76 : 0.6) && far(q.p.move, p.move) < 32).sort((x, y) => x.p.hp / x.p.stats.maxHp - y.p.hp / y.p.stats.maxHp)[0]; if (hurt) { s.halt(); s.cast('arcane_mend', hurt.p.id); return; } if (healers.includes(s) && p.self.res < p.self.mres * 0.3) { s.halt(); return; } }
     if (tanks.includes(s)) { const loose = all.find((q) => q.target !== null && q.target !== p.id && gap(s, q) < 18); if (ready(a, s, 'defensive_stance') && !p.queued && !p.activeAuras.some((x) => x.def.id === 'defensive_stance') && a.now % 500 === 0) { s.cast('defensive_stance'); return; } if (loose && ready(a, s, 'taunt') && a.now % 250 === 0) s.cast('taunt', loose.id); }
     const alone = team.length > 1 ? false : lone(a, s, e, all, skill); if (alone === true) return;
-    if (alone !== 'steps') { if (gap(s, e) > (melee ? 2.4 : 22) && !p.casting) { go(s, e.move); s.face(e.id); } else s.halt(); }
+    if (alone !== 'steps') { if ((gap(s, e) > (melee ? 2.4 : 22) || (!melee && !canSee(zone, p, e))) && !p.casting) { go(s, e.move); s.face(e.id); } else s.halt(); }
     playGreedy(a, s, e, all.filter((q) => far(q.move, e.move) < 5).length, team.length > 1 ? EVERYDAY : { ...EVERYDAY, spendMs: all.length > 1 ? 120_000 : EVERYDAY.spendMs, leaves: wouldWake(a, s, e, all), enough: true });
   };
   let now: EnemyEntity[] = [], resting = false, since = 0, calm = a.now, calmFor: Record<string, number> = {}, prey: EnemyEntity | null = null, first: SimPlayer | undefined; const slain = new Set<number>();
@@ -115,8 +116,8 @@ export function createGroup(a: Arena, who: number | readonly ClassId[], o: { pow
   const fightAll = (who: readonly SimPlayer[]): void => {
     const standing = tanks.filter((t) => t.p.state !== 'dead'), head = g.lead()!, order = (m: P) => (x: EnemyEntity, y: EnemyEntity): number => far(x.move, m) + (6 * x.hp) / x.stats.maxHp - far(y.move, m) - (6 * y.hp) / y.stats.maxHp, aim = new Map(standing.map((t, k) => [t, [...now].sort(order(t.p.move))[Math.min(k, now.length - 1)]!]));
     for (const s of who) {
-      const near = now.filter((e) => far(e.move, s.p.move) < 75); if (!near.length) { go(s, head.p.move); continue; } const own = tanks.length ? standing[Math.floor(no.get(s)! / 5) % Math.max(1, standing.length)] : undefined, his = tanks.includes(s) ? near.find((e) => e.target !== null && e.target !== s.p.id && !tanks.some((t) => t.p.id === e.target) && far(e.move, s.p.move) < 12) : undefined, e = his ?? (own ? aim.get(own) : undefined) ?? [...near].sort(order(head.p.move))[0]!;
-      strike(s, far(e.move, s.p.move) < 75 ? e : [...near].sort(order(s.p.move))[0]!, near);
+      const near = now.filter((e) => far(e.move, s.p.move) < 75 && (g.can?.(s, e) ?? true)); if (!near.length) { if (!dodge(a, s, skills[no.get(s)!]!) && far(s.p.move, head.p.move) > 6) go(s, head.p.move); continue; } const own = tanks.length ? standing[Math.floor(no.get(s)! / 5) % Math.max(1, standing.length)] : undefined, his = tanks.includes(s) ? near.find((e) => e.target !== null && e.target !== s.p.id && !tanks.some((t) => t.p.id === e.target) && far(e.move, s.p.move) < 12) : undefined, e = his ?? (own ? aim.get(own) : undefined) ?? [...near].sort(order(head.p.move))[0]!;
+      strike(s, near.includes(e) ? e : [...near].sort(order(s.p.move))[0]!, near);
     }
   };
   return g;

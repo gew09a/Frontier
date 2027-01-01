@@ -20,7 +20,7 @@ import type { OutpostDef, Side } from './types.ts';
  * somebody who wants to go on.
  */
 export type Thing = readonly [kind: StructureKind, right: number, ahead: number, yaw?: number, size?: number];
-export interface YardItem { readonly it: Structure; /** There from this much of its growth on (tuning.ts, `Stage`), and until that. */ readonly from: number; readonly to: number }
+export interface YardItem { readonly it: Structure; /** There from this much of its growth on (tuning.ts, `Stage`), and until that. */ readonly from: number; readonly to: number; /** What the gate is shut with: only there while it is. */ readonly bar?: true }
 /** Where somebody of the garrison belongs, the most needed first. `pack`: who comes together when one of them is struck. */
 export interface Post { readonly x: number; readonly z: number; readonly yaw: number; readonly doing: 'sit' | 'watch' | 'walk' | 'bow'; /** Metres above the ground, on a platform; before that stands he is on the ground. */ readonly up?: number; readonly pack: number; readonly route?: readonly { readonly x: number; readonly z: number }[] }
 export interface Yard {
@@ -28,8 +28,8 @@ export interface Yard {
   /** Where the banner goes up, and which way the whole of it looks. */ readonly fire: { readonly x: number; readonly z: number; readonly yaw: number }; /** How far the farthest of it lies from there. */ readonly r: number;
 }
 /** What of it stands there. `gone`: what somebody has left behind (`trace`); `held`: his banner is up at once, whoever has taken it; `ruin`: what still stands there of the others', and how much of it. */
-export interface YardView { readonly side: Side | null; /** In quarters of a stage, 0 to 16. */ readonly level: number; readonly gone: boolean; readonly held?: boolean; /** Of ours on the line (ours/): which way it looks, and whether it is a strong point. */ readonly face?: number; readonly strong?: boolean; readonly ruin?: { readonly of: Side; readonly level: number } }
-export const viewKeyOf = (v: YardView): string => `${v.side ?? '-'}${v.level}${v.gone ? 'g' : ''}${v.held ? 'h' : ''}${v.face !== undefined ? `.${v.face}${v.strong ? 's' : ''}` : ''}${v.ruin ? `${v.ruin.of[0]}${v.ruin.level}` : ''}`;
+export interface YardView { readonly side: Side | null; /** In quarters of a stage, 0 to 16. */ readonly level: number; readonly gone: boolean; readonly held?: boolean; /** Of ours on the line (ours/): which way it looks, and whether it is a strong point. */ readonly face?: number; readonly strong?: boolean; readonly ruin?: { readonly of: Side; readonly level: number }; /** The gate of a fort is shut. */ readonly shut?: boolean }
+export const viewKeyOf = (v: YardView): string => `${v.side ?? '-'}${v.level}${v.gone ? 'g' : ''}${v.held ? 'h' : ''}${v.face !== undefined ? `.${v.face}${v.strong ? 's' : ''}` : ''}${v.ruin ? `${v.ruin.of[0]}${v.ruin.level}` : ''}${v.shut ? '!' : ''}`;
 
 const THEIRS: readonly (readonly Thing[])[] = [
   [['campfire', 0, 0], ['vhar_post', -2.9, -3.3, 0.4], ['log_pile', 3.9, -2.6, 0.5], ['sack_heap', -3.6, 1.6]],
@@ -71,7 +71,7 @@ function work(plan: FrontPlan, p: OutpostDef, side: Side, how: Lies): Yard {
     for (const k of [-1, 1]) { const q = over(k * (bar.wide / 2 + 3.4), k * 1.4); if (lies(q, 2.4) && contRoadDistance(q.x, q.z) > 1.5) set('field_stakes', q, bar.yaw + k * 0.3, 0.9, 2.3, 9); }
   }
   // ── A fort: walls round the tents as the ground allows it ──
-  if (side === 'theirs') for (const w of wallsOf(side, { x: p.x, z: p.z, yaw }, rng, camp ? CAMP_WALLS : 1)) { const steep = contSlope(w.x, w.z, 2), wet = depthAt(w.x, w.z), road = contRoadDistance(w.x, w.z); if (steep > 0.85 || wet > 0.6 || (w.kind !== 'gate' && road < 1.4)) continue; if (w.tower && !lies(w, 1.4)) continue; if (w.is === 'field_palisade') { set('field_half_palisade', w, w.yaw, w.s, 3 + Math.max(0.02, w.when - 0.2), 3 + w.when); solid.pop(); } set(w.is, w, w.yaw, w.s, 3 + w.when, 9); }
+  if (side === 'theirs') for (const w of wallsOf(side, { x: p.x, z: p.z, yaw }, rng, camp ? CAMP_WALLS : 1)) { const steep = contSlope(w.x, w.z, 2), wet = depthAt(w.x, w.z), road = contRoadDistance(w.x, w.z); if (steep > 0.85 || wet > 0.6) continue; /* Where the road goes through them they stand open, and are shut with the gate. */ if (w.kind === 'wall' && road < 1.4) { set(w.is, w, w.yaw, w.s, 3 + w.when, 9); items[items.length - 1] = { ...items.at(-1)!, bar: true }; solid.pop(); continue; } if (w.tower && !lies(w, 1.4)) continue; if (w.is === 'field_palisade') { set('field_half_palisade', w, w.yaw, w.s, 3 + Math.max(0.02, w.when - 0.2), 3 + w.when); solid.pop(); } set(w.is, w, w.yaw, w.s, 3 + w.when, 9); if (w.kind === 'gate') { set('field_palisade', w, w.yaw, 1.02, 3 + w.when, 9); items[items.length - 1] = { ...items.at(-1)!, bar: true }; solid.pop(); } }
   // ── And what one finds there when they have gone ──
   const marks: YardItem[] = LEFT.flatMap(([kind, right, ahead, turn = 0, size = 1]): YardItem[] => { const q = at(right, ahead); return depthAt(q.x, q.z) > 0.25 || contSlope(q.x, q.z, 2) > 0.7 || contRoadDistance(q.x, q.z) < 1.5 ? [] : [{ it: { kind, x: cm(q.x), z: cm(q.z), yaw: yaw + turn, s: size, seed: Math.floor(rng() * 1e9) }, from: -1, to: 0 }]; });
 
@@ -100,11 +100,11 @@ const FLAGS: ReadonlySet<StructureKind> = new Set(['banner', 'vhar_banner', 'our
 /** What of it stands there now, of one side. */
 export function standsAt(y: Yard, v: YardView): Structure[] {
   const at = v.level / 4;
-  return y.items.flatMap(({ it, from, to }) => (from < 0 ? (v.gone && at < 1.5 && !v.ruin ? [it] : []) : v.side && ((from <= at + 1e-6 && at < to) || (v.held && FLAGS.has(it.kind))) ? [it] : []));
+  return y.items.flatMap(({ it, from, to, bar }) => (bar && !v.shut ? [] : from < 0 ? (v.gone && at < 1.5 && !v.ruin ? [it] : []) : v.side && ((from <= at + 1e-6 && at < to) || (v.held && FLAGS.has(it.kind))) ? [it] : []));
 }
 /** All that stands at a spot, whoever has put it there; and the ground that is trodden bare. */
 export function thingsAt(plan: FrontPlan, p: OutpostDef, v: YardView): { structures: Structure[]; clears: Yard['clears'] } {
   if (!v.side && !v.gone && !v.ruin) return { structures: [], clears: [] };
-  const y = yardOf(plan, p, v.side ?? 'theirs', v), old = v.ruin && v.ruin.of !== v.side ? yardOf(plan, p, v.ruin.of).items.filter((q) => q.from > 1 && q.from <= v.ruin!.level / 4 && v.ruin!.level / 4 < q.to).map((q) => q.it) : [], own = standsAt(y, v);
+  const y = yardOf(plan, p, v.side ?? 'theirs', v), old = v.ruin && v.ruin.of !== v.side ? yardOf(plan, p, v.ruin.of).items.filter((q) => !q.bar && q.from > 1 && q.from <= v.ruin!.level / 4 && v.ruin!.level / 4 < q.to).map((q) => q.it) : [], own = standsAt(y, v);
   return { structures: [...own.filter((q) => !old.some((o) => hypot(o.x - q.x, o.z - q.z) < 1.6)), ...old], clears: y.clears };
 }

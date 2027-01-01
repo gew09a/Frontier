@@ -3,7 +3,8 @@ import { CONTINENT, type ClassId } from '@frontier/shared';
 import { fedShare, homeOf, outpostNet, siteNo, strengthFor, wholeAt, type Band, type OutpostDef, type OutpostId } from '@frontier/shared/frontline';
 import { chainTo, spread } from '../../packages/shared/src/frontline/outposts/mesh/spread.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
-import { outpostSpawn, warOf } from '../../packages/server/src/world/frontline/outposts/state.ts';
+import { frontIn, outpostSpawn, warOf } from '../../packages/server/src/world/frontline/outposts/state.ts';
+import { isBarred } from '../../packages/server/src/world/frontline/outposts/defend.ts';
 import { warIn, type FrontWar } from '../../packages/server/src/world/frontline/war/state.ts';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { createArena, type Arena } from './arena.ts';
@@ -12,6 +13,7 @@ import { groupOf } from './frontPower.ts';
 import { createGroup, far, live, type Group } from './frontGroup.ts';
 import { isShut, layFor, nextOfRing, ringFor, stand, touchesUs, towards } from './frontStand.ts';
 import { createWatch, type Watch } from './frontWatch.ts';
+import { canSee } from '../../packages/server/src/sim/combat/rules.ts';
 
 /**
  * The larger fights of the front, played by a group of bots on the real land with real enemies (docs/FRONTLINE.md, "Bots at the front").
@@ -35,11 +37,13 @@ const begin = (a: Arena, f: FrontWar, seed: number, at: OutpostDef, stage: 2 | 3
 const menOf = (a: Arena, id: OutpostId): EnemyEntity[] => [...a.zone.enemies.values()].filter((e) => live(e) && outpostSpawn(e.slot?.spawn)?.outpost === id);
 /** Whoever has come for a post, or stands at it, and is near it. */
 const foesAt = ({ a, f }: Pick<Run, 'a' | 'f'>, d: { x: number; z: number }, m = 45): EnemyEntity[] => [...a.zone.enemies.values()].filter((e) => live(e) && f.foes.has(e.id) && far(e.move, d) < m);
+/** The gate of a fort is shut. */
+const barred = ({ a, f }: Pick<Run, 'a' | 'f'>, d: OutpostDef): boolean => { const c = frontIn(a.zone)?.camps.get(d.id); return c !== undefined && isBarred(f, c); };
 /** One step towards having a post: its men first, then the fire. True: it is ours, and joined. */
 function take(r: Run, d: OutpostDef): boolean {
   tell(r, d);
   const { f, g, a } = r, p = warOf(f).posts[d.id]!; if (p.by === 'ours') return true; const head = g.lead(); if (!head) return false; const men = [...menOf(a, d.id), ...foesAt(r, d)];
-  if (far(head.p.move, d) > 75) { g.doing = `on the way to ${d.id}`; g.to(d, 60); return false; } if (men.length) { g.doing = `looking for the men of ${d.id}`; if (g.hunt(men)) return false; }
+  if (far(head.p.move, d) > 75) { g.doing = `on the way to ${d.id}`; g.to(d, 60); return false; } if (men.length) { g.doing = `looking for the men of ${d.id}`; if (barred(r, d) && far(head.p.move, d) < 50) { g.doing = `before the gate of ${d.id}`; g.wait(); return false; } if (g.hunt(men)) return false; }
   g.doing = p.held?.by === 'ours' ? `waiting for our men at ${d.id}` : `raising the banner at ${d.id}`; g.to(d, 6); return false;
 }
 /** With WHERE=1 every ten seconds where everybody is. */
@@ -58,7 +62,7 @@ const nextOurs = (f: FrontWar, i: number): OutpostDef | null => { const net = ou
 function camp(seed: number, stage: 2 | 3 | 4): void {
   const a = createArena(CONTINENT, seed, { start: 'continent' }), f = warIn(a.zone)!, net = outpostNet(f.plan); a.run(1000); const days = [0, 0, 0.1, 1.2, 4][stage]!; stand(f, new Set(layFor(f).side.flatMap((v, i) => (v === 'ours' && net.sites[i]!.post ? [i] : []))), { days, alert: [0, 0, 5, 25, 45][stage] });
   const l = layFor(f), all = net.sites.flatMap((s, i) => (s.post && l.camp[i] && l.front[i] && (only ? s.id === only : net.near[i]!.some((j) => l.side[j] === 'ours' && l.fed[j])) ? [i] : [])), i = all[seed % all.length]!, d = net.sites[i]!.post!, p = warOf(f).posts[d.id]!; p.built = stage; p.men = Math.max(p.men, [0, 0, 9, 12, 16][stage]!); const first = Math.round(p.men), at = nextOurs(f, i)!;
-  const r = begin(a, f, seed, at, stage, (id) => id === d.id), { g, w } = r; w.say(`${d.id} (${d.lie}), stage ${stage}, ${first} men, ${Math.round(far(at, d))} m from ${at.id} of ours`); let clear = 0, banner = 0, mine = 0; g.also = () => (banner ? foesAt(r, d) : []);
+  const r = begin(a, f, seed, at, stage, (id) => id === d.id), { g, w } = r; w.say(`${d.id} (${d.lie}), stage ${stage}, ${first} men, ${Math.round(far(at, d))} m from ${at.id} of ours`); let clear = 0, banner = 0, mine = 0; g.also = () => (banner ? foesAt(r, d) : []); g.can = (s, e) => outpostSpawn(e.slot?.spawn)?.outpost !== d.id || !barred(r, d) || (s.p.classId !== 'warrior' && far(s.p.move, e.move) < 26 && canSee(a.zone, s.p, e));
   a.run(MOST * 60_000, () => { const q = warOf(f).posts[d.id]!; w.look(); if (!clear && q.men < 0.5) { clear = w.min(); w.say('nobody of theirs is left'); } if (!banner && q.held?.by === 'ours') { banner = w.min(); w.say('our banner is up'); } if (q.by === 'ours') mine ||= w.min(); if (g.wipes >= 4 || (mine && w.min() - mine > 1 && ((!q.fight && !w.onTheWay()) || w.min() - mine > 20))) return true; if (g.busy()) return false; if (take(r, d)) { g.doing = `standing at ${d.id}, which is ours`; g.to(d, 6); } return false; });
   g.end(); line(r, `${warOf(f).posts[d.id]!.by === 'ours' ? 'OURS' : 'NOT TAKEN'}, ${d.lie}, ${first} men; empty after ${clear ? clear.toFixed(1) : '-'}, banner ${banner ? banner.toFixed(1) : '-'}, joined ${mine ? mine.toFixed(1) : '-'}; ${attacks(w)}`);
 }

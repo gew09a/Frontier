@@ -1,4 +1,4 @@
-import { MOUTH_REACH, UNDER_M, joined, sheetOf, theMouths, trueDx, trueX, CLASSES, DIVING, INTERP_DELAY_MS, LEVEL_M, RANGE_TOLERANCE, SWIM_DEPTH, WEAK_BELOW, apart, lineOfSightBlocked, talentMods, type TargetState } from '@frontier/shared';
+import { MOUTH_REACH, UNDER_M, joined, sheetOf, theMouths, trueDx, trueX, CLASSES, DIVING, INTERP_DELAY_MS, LEVEL_M, RANGE_TOLERANCE, SWIM_DEPTH, WEAK_BELOW, apart, hiddenFromAbove, lineOfSightBlocked, talentMods, type TargetState } from '@frontier/shared';
 import { isAloft, traitsOf, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
 import { around, type Zone } from '../zone.ts';
 import { PLAIN_ATTACKER, type Attacker } from './model.ts';
@@ -40,6 +40,8 @@ export function inPlayerRange(p: PlayerEntity, target: Entity, range: number): b
 
 export function canSee(zone: Zone, a: Entity, b: Entity): boolean {
   const deep = a.move.mode === DIVING || b.move.mode === DIVING;
+  // Whoever stands on a tower sees over a fence, and is seen over it.
+  if ((a.kind === 'enemy' && (a as EnemyEntity).stand !== undefined && (a as EnemyEntity).perch !== undefined) || (b.kind === 'enemy' && (b as EnemyEntity).stand !== undefined && (b as EnemyEntity).perch !== undefined)) return !hiddenFromAbove(zone.collision, a.move.x, a.move.y, a.move.z, b.move.x, b.move.y, b.move.z);
   return a === b || !lineOfSightBlocked(zone.collision, a.move.x, a.move.z, b.move.x, b.move.z, deep ? a.move.y : undefined, deep ? b.move.y : undefined);
 }
 

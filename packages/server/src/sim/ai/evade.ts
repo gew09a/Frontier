@@ -8,6 +8,7 @@ import { cancelTelegraphs } from '../combat/telegraphs.ts';
 import type { EnemyEntity } from '../entities.ts';
 import { nearbySafe } from '../safe.ts';
 import { emitAt, girth, removeEntity, type Zone } from '../zone.ts';
+import { leavePlace } from './place.ts';
 import { steerToward } from './steering.ts';
 import { stopMoving, type AiState } from './types.ts';
 
@@ -21,6 +22,7 @@ const EVADE_TIMEOUT_MS = 10_000;
 export const evadeState: AiState = {
   enter(zone, e) {
     onEnemyGaveUp(zone, e);
+    leavePlace(zone, e);
     stopCasting(zone, e, 'cancelled');
     cancelTelegraphs(zone, e.id, true);
     clearThreat(e.threat);
