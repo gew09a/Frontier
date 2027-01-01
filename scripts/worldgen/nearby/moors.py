@@ -1,7 +1,7 @@
 """The Western Moors: heather, rust and silver grass, not one tree, and a great deal of sky. Data only, in the words of saltshape.py; nought lies at 3520, -4800 on the map of the coast.
 
 What one should be able to say of it. The road from the coast comes up through a pass onto the high moor, and that ends in the Long Edge: five kilometres of dark rock, seventy metres high, with fallen blocks below. From there one sees
-all of the low moor down to the bay in the north-west. A river falls over the Edge and has cut itself a winding ravine through the open ground; and out of the flat stand two combs of black rock one steers by for an hour."""
+all of the low moor down to the bay in the north-west. A river falls over the Edge and has cut itself a winding ravine through the open ground; and out of the heather stand seven giants of stone, buried to the waist, by which everybody finds his way."""
 import numpy as np
 
 BORDER = (120, 420)
@@ -33,10 +33,7 @@ RIDGES = [
     dict(name='the hill over the bay', line=[(-500, -1950, 16, 150), (-260, -1850, 52, 210), (-60, -1700, 18, 160)], steep=300, crag=.7),
     dict(name='the back', line=[(-2100, -600, 10, 130), (-1900, -450, 34, 170), (-1700, -480, 12, 130)], steep=20, crag=.6),
 ]
-SPINES = [
-    dict(name='the black comb', line=[(290, -470, 4, 6, .8, .8), (400, -600, 36, 6, 1.7, 1.2), (540, -680, 66, 5, 2.2, 1.4), (690, -790, 48, 6, 1.8, 1.3), (790, -920, 78, 6, 2.2, 1.5), (920, -1000, 34, 6, 1.6, 1.1), (1040, -1110, 4, 6, .8, .8)]),
-    dict(name='the lesser comb', line=[(-1620, -60, 3, 5, .8, .8), (-1500, -180, 32, 5, 1.9, 1.3), (-1370, -230, 50, 5, 2.1, 1.5), (-1260, -350, 28, 5, 1.7, 1.2), (-1160, -430, 3, 5, .8, .8)]),
-]
+SPINES = []
 CUTS = [
     dict(name='the river on the high moor', line=[(500, 2300, 246, 10, .5), (250, 1900, 224, 10, .5), (0, 1500, 208, 11, .5), (-200, 1150, 202, 9, .8), (-320, 910, 200, 7, 2.0)]),
     dict(name='the ravine', shake=((12, 110), (6, 38)), line=[(-360, 800, 122, 20, 2.6), (-440, 640, 108, 22, 1.4), (-560, 380, 94, 15, 1.5), (-370, 100, 84, 13, 2.0), (-560, -190, 74, 14, 2.2), (-820, -400, 62, 16, 2.2), (-750, -700, 49, 17, 2.1), (-1000, -970, 33, 22, 1.8), (-1050, -1300, 15, 36, 1.0), (-1160, -1560, 1.5, 70, .5)]),
@@ -44,9 +41,8 @@ CUTS = [
     dict(name='a clough in the Edge', shake=((10, 90), (4, 34)), line=[(-1500, 1050, None, 10, .5), (-1540, 860, 176, 8, 1.6), (-1520, 700, 138, 9, 2.0), (-1450, 520, 108, 16, .8), (-1380, 380, 96, 30, .4)]),
 ]
 TERRACES, PATHS, STACKS = [], [], []
-# What stands on the crest of the combs when wind and frost have done their work: single blades of rock, each as high as a church, black against the sky. (x, z, half its length, half its width, turned, how high)
-FINS = [(400, -590, 44, 13, 125, 62), (505, -668, 58, 15, 118, 104), (610, -735, 40, 12, 134, 70), (715, -830, 62, 16, 138, 128), (800, -930, 48, 13, 146, 92), (905, -1000, 40, 12, 128, 58),
-        (-1500, -175, 40, 12, 118, 52), (-1390, -232, 52, 14, 110, 84), (-1275, -330, 38, 11, 138, 58)]
+# No blades of rock here: whatever stands up out of this land is one of the seven giants (shared/src/frontline/near/sights/sitters.ts), and nothing is to be taken for one.
+FINS = []
 _H, _B, _S = dict(kind="kopje", least=50, high=(4, 13), long=(24, 70), slim=(.4, .62), turn=None, free=1), dict(kind="cuesta", least=60, high=(5, 13), long=(50, 110), slim=(.26, .4), turn=None, free=1), dict(kind="whaleback", least=60, high=(4, 10), long=(30, 80), slim=(.3, .48), turn=None, free=1)
 STANDS = [dict(_H, many=5), dict(_B, many=2), dict(_S, many=2)]
 BLOCKS = [('kopje', x, z, l, w, t, h) for x, z, l, w, t, h in ((-640, 740, 34, 20, 40, 15), (-160, 660, 28, 18, 110, 12), (140, 470, 36, 20, 80, 14), (-1000, 590, 30, 20, 10, 13), (-1240, 560, 26, 16, 60, 10), (1130, 90, 26, 16, 20, 11), (1260, -190, 32, 20, 130, 14), (470, 560, 24, 16, 10, 9), (900, 480, 28, 18, 70, 12), (330, 420, 20, 14, 30, 8))]
@@ -56,7 +52,7 @@ ROADS = [
     dict(half=2.2, by=[(150, 1150), (400, 1720), (425, 1880), (455, 2050), (500, 2200), (580, 2400), (635, 2680)]),
 ]
 COUNTRIES = ['f_moor', 'f_moorhigh']
-TINT = dict(moorheath='#6f5560', silvergrass='#a5a188', marsh='#5a5a40')
+TINT = dict(moorheath='#795069', silvergrass='#b5b1a0', marsh='#5a5a40')
 ROCK_TINT = '#5f5f64'
 SNOW = 470
 
@@ -68,5 +64,5 @@ def grows(g):
     return (g['h'] > 185 + 20 * g['n2']).astype(np.uint8), dict(moorheath=1.15 * (1 - grass) + 0.1, silvergrass=1.05 * grass + 0.1, marsh=0.75 * wet)
 
 
-VIEWS = [('1 the pass', -790, 2000, 5, 170, -3), ('2 from the Edge', -900, 960, 5, 190, -5), ('3 under the Edge', -560, 560, 4, 20, 8), ('4 comb', 200, -250, 5, 140, 5), ('5 ravine', -700, -330, 5, 215, -6), ('6 road down', 840, 860, 5, 200, -6)]
+VIEWS = [('1 the pass', -790, 2000, 5, 170, -3), ('2 from the Edge', -900, 960, 5, 190, -5), ('3 under the Edge', -560, 560, 4, 20, 8), ('4 the low moor', 200, -250, 5, 140, 5), ('5 ravine', -700, -330, 5, 215, -6), ('6 road down', 840, 860, 5, 200, -6)]
 FRAME = (-3300, 3200, -3200, 3200)

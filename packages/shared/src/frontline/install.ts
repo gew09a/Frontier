@@ -6,10 +6,8 @@ import { structureColliders, type Structure } from '../frontier/layout.ts';
 import { clearOfGiants, giantColliders, openGiants } from '../realm/giants/index.ts';
 import { restOf } from '../sense/lean.ts';
 import { FRONT_GIANTS, frontNieces } from './giants.ts';
-import { neighborHere, onNear } from './near/here.ts';
-import { nearAt } from './near/lands.ts';
+import { withNear, type InCell } from './near/cell.ts';
 import { NEAR_ON } from './near/switch.ts';
-import { nearWalls } from './near/walls.ts';
 
 /**
  * What stands on the Far Shore and never changes while the game runs: the camp's fixed things, ruins, what lies by the
@@ -19,7 +17,6 @@ import { nearWalls } from './near/walls.ts';
  */
 export interface Standing { id: string; structures: readonly Structure[]; /** Circles in which nothing grows. */ clears: readonly { x: number; z: number; r: number }[]; /** What one does not walk through and what is drawn by somebody else: a tent one can set fire to (jobs/). */ solids?: readonly Collider[] }
 const sources = new Map<string, () => Standing>();
-interface InCell { structures: Structure[]; clears: { x: number; z: number; r: number }[]; solids: Collider[] }
 let sorted: Map<number, InCell> | null = null;
 /** `make` is asked once the land is there: it may measure the ground. */
 export function standing(id: string, make: () => Omit<Standing, 'id'>): void { sources.set(id, () => ({ id, ...make() })); sorted = null; }
@@ -36,17 +33,8 @@ function sort(): NonNullable<typeof sorted> {
   }
   return out;
 }
-/** The walls of loose stone on the sheep hills of the Western Cape follow the ground: worked out cell by cell while it is here, and kept for as long. */
-const walled = new Map<number, InCell>(), KEPT = 600; let listens = false;
-function withWalls(cx: number, cz: number, had: InCell): InCell {
-  const k = keyOf(cx, cz), old = walled.get(k); if (old) return old;
-  if (!neighborHere('westcape') || nearAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M)?.id !== 'westcape') return had;
-  if (!listens) { listens = true; onNear(() => { walled.clear(); }); }
-  const walls = nearWalls(cx, cz), c = walls.length ? { ...had, structures: [...had.structures, ...walls], clears: [...had.clears, ...walls.map(({ x, z }) => ({ x, z, r: 2.2 }))] } : had;
-  if (walled.size >= KEPT) walled.delete(walled.keys().next().value!); walled.set(k, c); return c;
-}
 /** What stands in one cell of 64 m, for whoever draws it. */
-export const frontCell = (cx: number, cz: number): { readonly structures: readonly Structure[]; readonly clears: readonly { x: number; z: number; r: number }[]; readonly solids: readonly Collider[] } => { const c = (sorted ??= sort()).get(keyOf(cx, cz)) ?? NOTHING; return NEAR_ON ? withWalls(cx, cz, c) : c; };
+export const frontCell = (cx: number, cz: number): { readonly structures: readonly Structure[]; readonly clears: readonly { x: number; z: number; r: number }[]; readonly solids: readonly Collider[] } => { const c = (sorted ??= sort()).get(keyOf(cx, cz)) ?? NOTHING; return NEAR_ON ? withNear(cx, cz, c) : c; };
 /** The walls of a list of structures and the room they want: one answer for `buildOn` on the server and `landBuilt` on the page. */
 export const builtOf = (structures: readonly Structure[], clears: readonly { x: number; z: number; r: number }[] = []): Built => ({ colliders: structureColliders(structures, restOf(contHeight)), clears: clears.map(({ x, z, r }) => ({ x, z, r })) });
 

@@ -198,6 +198,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       // Grass is only worth it for somebody who is close to it.
       const up = eye.y - land.height(eye.x, eye.z), low = PLAIN ? 0 : 1 - Math.min(1, Math.max(0, (up - 26) / 22)); air.mood.viewHigh = up;
       if (low > 0) { patch.update(eye.x, eye.z); feet?.update(eye.x, eye.z); wear?.update(eye.x, eye.z); }
+      marvels.update(dt, focus.x, focus.z);
       // From a griffon nobody sees a rabbit.
       smalls.object.visible = low > 0;
       if (low > 0) smalls.update(dt, timeSec, focus.x, focus.z);
