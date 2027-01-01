@@ -1,31 +1,28 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontHalls.test.ts (19 tests) 20125ms
-   ✓ what they are inside (6)
-     ✓ each can be played from the door to the last of them, in both lives, and nobody of the old world is in it 329ms
-     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 5423ms
-   ✓ a shrine (1)
-     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1120ms
-   ✓ one of them in the land (6)
-     ✓ a door one goes through, a fight, and out again before it 379ms
-     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 715ms
-     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 726ms
-     ✓ and whoever stands in the camp then sees them get up and go, one after the other 1748ms
- ✓ packages/client/test/front-outposts.test.ts (6 tests) 4837ms
- ✓ packages/client/test/told.test.ts (5 tests) 5932ms
-   ✓ what a server has said of its world (5)
-     ✓ nothing: the page stays as it is 1344ms
-     ✓ something: the page comes once more, and then it is laid out for it 1215ms
-     ✓ our own bodies are kept where the server says so, and nothing is asked for 692ms
-     ✓ is kept for each world by itself 1161ms
-     ✓ wins over the front in the address, and never goes round in circles 1517ms
- ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 2283ms
-   ✓ the second world (4)
-     ✓ clears the ground the portal stands on, the same for whoever asks 1102ms
+ ✓ packages/client/test/grown.test.ts (20 tests) 1226ms
+   ✓ a model made to fit (10)
+     ✓ those numbers are what our own trees have 814ms
+ ✓ packages/server/test/frontDeep.test.ts (16 tests) 8151ms
+   ✓ how far skill carries (2)
+     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 2051ms
+     ✓ an even fight is the same fight 475ms
+   ✓ who comes (5)
+     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 5522ms
+ ✓ packages/server/test/frontRefuge.test.ts (9 tests) 610ms
+ ✓ packages/server/test/frontPower.test.ts (8 tests) 4261ms
+   ✓ what gear can do and what it cannot (2)
+     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 1956ms
+     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 2275ms
+ ✓ packages/client/test/world-choice.test.ts (3 tests) 2421ms
+   ✓ which world (3)
+     ✓ is offered as soon as the server answers, however long that takes 1195ms
+     ✓ is not mentioned where there is only one 330ms
+     ✓ can always be left for the first one, also where the second is not there any more 895ms
 
- Test Files  4 passed (4)
-      Tests  34 passed (34)
-   Start at  07:01:23
-   Duration  33.91s (tests 99%)
+ Test Files  5 passed (5)
+      Tests  56 passed (56)
+   Start at  07:01:31
+   Duration  32.27s (tests 53%, transform 31%, import 16%)
 
