@@ -45,7 +45,7 @@ export const MEN = {
   mps: 2.3, /** They look round for who is needed where once in so long, and so many parties set out at once at most, and are on the road together. */ look: 10 * S, atOnce: 4, about: { theirs: 28, ours: 10 },
   /** In one party. */ least: 2, most: { theirs: 6, ours: 4 },
   /** Nobody comes from further off than this. */ far: 3200, /** With nobody to spare anywhere, an outpost that matters so much less gives men to another. */ gives: 4,
-  /** What a place keeps at home: of theirs, a share of what it has when it is whole; ours, so many at the portal and in any other place. */ keeps: { share: 0.62, /** And where we have broken in on its ground: its reserve goes. */ reserve: 0.42, ours: 9, /** What is left of its soldiers may go out to the line; those who keep the walls stay (`WAR.garrison.perGrowth`). */ place: 9 },
+  /** What a place keeps at home: of theirs, a share of what it has when it is whole; ours, so many at the portal and in any other place. */ keeps: { share: 0.8, /** And where we have broken in on its ground: its reserve goes, and never those who hold the walls. */ reserve: 0.7, ours: 9, /** What is left of its soldiers may go out to the line; those who keep the walls stay (`WAR.garrison.perGrowth`). */ place: 9 },
 } as const;
 export const HEAT = {
   /** Where they have lost one, the next ones hear of it, and those behind them. */ next: 1, second: 0.45, /** One of theirs has fallen there. */ man: 0.06, most: 4, /** Half of it is forgotten in so long. */ half: 70 * MIN,
@@ -107,7 +107,7 @@ export const MESH = {
   },
   siege: {
     /** What a town that is shut in has in store lasts so many hours, by kind of place, times the weight of the zone; with nobody of us on it goes down only so fast. The way open again, it is full after `fills` hours. */
-    hours: { post: 1.5, works: 2.5, village: 2.5, warcamp: 8, town: 30 }, night: 0.35, fills: 10,
+    hours: { post: 6, works: 20, village: 20, warcamp: 36, town: 60 }, night: 0.35, fills: 10,
     /** What one sees of it in three steps: with more than the first of its stores left, with more than the second, with less. So many times as slowly do men come back into its streets; at the last nobody does any more. */ steps: [0.66, 0.33], slow: [2, 4, Infinity],
   },
   /** Patrols go out from the camps, along their small nodes and back: one for so many nodes at the front, so many men, never more than so many; the next one no sooner than after so long. */
@@ -153,6 +153,6 @@ export const PACE = {
   siege: { full: 2.8 },
   /** One of our men at an outpost goes home after so long, and sooner the further the nearest place of ours is: after half as long at `far` metres. Somebody has to walk there in his stead. */
   tires: { after: 40 * HOUR, far: 1400 },
-  /** What a night may cost: where nobody of us defends anything they never throw us back further than to where we stood a day before, and `least` outposts more. With nobody on at all they come only once in `asleep` times the pause. */
-  night: { least: 3, asleep: 3 },
+  /** What a night may cost: where nobody of us defends anything they never take more than such a share of what the last day has brought us, and `least` outposts more. With nobody on at all they come only once in `asleep` times the pause. */
+  night: { share: 0.2, least: 3, asleep: 3 },
 } as const;

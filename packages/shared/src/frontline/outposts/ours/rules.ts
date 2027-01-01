@@ -39,12 +39,12 @@ export function lineWanted(net: Net, o: OutpostsWar, side: readonly (Side | null
 }
 
 /** What follows from our line for whoever is sent somewhere (front.ts, `Lay`). */
-export interface OurLay { /** Of every site: places at the barricade to its left and right. */ readonly posts: readonly number[]; /** Which share of these can be manned, with as many as there are. */ readonly thin: number; /** So many more men there would be if nobody had fallen and all had come that the front has places for. */ readonly lacks: number }
+export interface OurLay { /** Of every site: places at the barricade to its left and right. */ readonly posts: readonly number[]; /** Which share of these can be manned, with as many as there are. */ readonly thin: number; /** So many more men there would be if nobody had fallen and all had come that the front has places for; less than nothing: there are more. */ readonly lacks: number }
 export function ourLay(net: Net, o: OutpostsWar, side: readonly (Side | null)[]): OurLay {
   const posts = new Array<number>(net.sites.length).fill(0); let need = 0, have = o.reserve ?? 0;
   for (const id in o.line) { if (o.line[id]!.ruin !== undefined) continue; const p = planOfWall(net, id); if (p) for (const { i, men } of staffOf(net, p).men) if (side[i] === 'ours') { posts[i]! += men; need += men; } }
   net.sites.forEach((s, i) => { if (!s.post || side[i] !== 'ours') return; const w = o.posts[s.post.id]!; have += w.men - (posts[i]! > 0 ? POST.men.ours[3] + (w.under === s.id ? OURS.spare : 0) : w.men); }); for (const b of o.bands) if (b.side === 'ours') have += b.men;
-  let waits = OURS.reserve; net.sites.forEach((s, i) => { if (!s.post && side[i] === 'ours') waits += OURS.place; }); return { posts, thin: need > 0 ? Math.max(OURS.thin, Math.min(1, have / need)) : 1, lacks: Math.max(0, need + waits - OURS.place - have) };
+  let waits = OURS.reserve; net.sites.forEach((s, i) => { if (!s.post && side[i] === 'ours') waits += OURS.place; }); return { posts, thin: need > 0 ? Math.max(OURS.thin, Math.min(1, have / need)) : 1, lacks: need + waits - OURS.place - have };
 }
 export const isStrong = (w: OutpostWar | undefined, id: string): boolean => w?.under === id;
 /** How far ours build there, and with how many. */
@@ -77,7 +77,7 @@ export function lineAt(net: Net, o: OutpostsWar, id: string): number { let m = 1
 export function beginLine(net: Net, o: OutpostsWar, side: readonly (Side | null)[], now: number): void { o.reserve ??= OURS.reserve; o.line = Object.fromEntries(lineWanted(net, o, side).map((id) => [id, { built: 1 }])); backed(net, o, side, trace(net, side).runs, now); }
 /** Once a step. */
 export function tendLine(s: Round): void {
-  const { net, o, l, now, dt } = s; const fell = o.fell ?? 0; if (fell > 0) o.fell = Math.max(0, fell - dt / OURS.fresh); o.reserve = (o.reserve ?? OURS.reserve) + Math.max(0, l.ours.lacks - fell) * (1 - 0.5 ** (dt / OURS.calls)); if (!o.line) { beginLine(net, o, l.side, now); return; }
+  const { net, o, l, now, dt } = s; const fell = o.fell ?? 0, short = l.ours.lacks - fell, had = o.reserve ?? OURS.reserve; if (fell > 0) o.fell = Math.max(0, fell * 0.5 ** (dt / OURS.heals) - dt / OURS.fresh); o.reserve = Math.max(Math.min(had, OURS.reserve), had + short * (1 - 0.5 ** (dt / OURS.calls))); if (!o.line) { beginLine(net, o, l.side, now); return; }
   const line = o.line, want = new Set(lineWanted(net, o, l.side)), war = (id: string): OutpostWar | undefined => o.posts[id as OutpostId], near = (p: WallPlan, q: WallPlan): boolean => hypot((p.from.x + p.to.x - q.from.x - q.to.x) / 2, (p.from.z + p.to.z - q.from.z - q.to.z) / 2) < OURS.near;
   backed(net, o, l.side, trace(net, l.side).runs, now);
   for (const id of want) line[id] ??= { built: 0 };
