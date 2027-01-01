@@ -1,2 +1,30 @@
-storm:shore.2 at once by 12, power 118, seed 1: NOT TAKEN after 50.1 min, 284 falls, 1 times nobody left, 480 fell; at first 140 men counted, 140 standing, at the end 60 and 64
-   0.1 enemy | 14.3 nobody left
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontMesh.test.ts (16 tests) 36154ms
+   ✓ the levels (4)
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2672ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 17031ms
+   ✓ what is cut off (5)
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 684ms
+     ✓ lives on what it has in store for days, the longer the fewer of us are about, and hardly loses any of it with nobody on 817ms
+     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 6670ms
+   ✓ what they do against us (2)
+     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 369ms
+     ✓ leaves us alone with nobody on but for a few 6565ms
+   ✓ a place of ours behind our line (3)
+     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 527ms
+ ✓ packages/client/test/front-outposts.test.ts (8 tests) 3649ms
+ ✓ packages/server/test/frontHolds.test.ts (7 tests) 20786ms
+   ✓ what has been dug in (2)
+     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 3951ms
+     ✓ falls to a few where nobody has dug in yet 549ms
+   ✓ the towns (4)
+     ✓ have men lying ready round them for the front, and keep those who stand in their streets 14682ms
+     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 1595ms
+
+ Test Files  3 passed (3)
+      Tests  31 passed (31)
+   Start at  15:22:12
+   Duration  67.03s (tests 91%, transform 6%, import 3%)
+
