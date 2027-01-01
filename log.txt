@@ -1,4 +1,1 @@
-packages/client/test/near-skin.test.ts(1,43): error TS2591: Cannot find name 'node:fs'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
-packages/client/test/near-skin.test.ts(2,31): error TS2591: Cannot find name 'node:url'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
-packages/client/test/near-skin.test.ts(3,29): error TS2591: Cannot find name 'node:zlib'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
-packages/client/test/near-skin.test.ts(18,129): error TS7006: Parameter 'f' implicitly has an 'any' type.
+types clean
