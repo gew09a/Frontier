@@ -1,0 +1,29 @@
+0 min: ours 23 (+0 -0, 0 fell to us by themselves), 301 men out, 1720 in places, surge 0.0
+   quiet  small 18 with 3.0 (none 0); camps 5 with 9.0, stage 2.0 most 2.0
+   attacks 0, with 0; large none
+30 min: ours 23 (+0 -0, 0 fell to us by themselves), 301 men out, 1713 in places, surge 0.0
+   quiet  small 18 with 3.0 (none 0); camps 5 with 9.0, stage 2.0 most 2.0
+   attacks 0, with 0; large none
+60 min: ours 23 (+0 -0, 0 fell to us by themselves), 301 men out, 1702 in places, surge 0.0
+   second small 0 with 0.0 (none 0); camps 0 with 0.0, stage 0.0 most 0.0
+   quiet  small 18 with 3.0 (none 0); camps 5 with 9.0, stage 2.0 most 2.0
+   attacks 0, with 0; large none
+90 min: ours 31 (+8 -4, 2 fell to us by themselves), 342 men out, 1630 in places, surge 0.0
+   second small 9 with 3.8 (none 1); camps 7 with 5.0, stage 1.1 most 2.0
+   quiet  small 8 with 3.0 (none 0); camps 3 with 11.3, stage 2.0 most 2.0
+   attacks 11, with 38; large 66' retake 7:12, 80' retake 7:12
+120 min: ours 39 (+17 -6, 2 fell to us by themselves), 340 men out, 1527 in places, surge 0.0
+   second small 18 with 2.4 (none 6); camps 11 with 3.7, stage 0.8 most 2.0
+   quiet  small 6 with 3.0 (none 0); camps 2 with 12.0, stage 2.0 most 2.0
+   attacks 12, with 34; large 103' retake 7:4
+   grown: o118 to 2.0, 186 m from the last one taken
+150 min: ours 47 (+24 -7, 3 fell to us by themselves), 328 men out, 1559 in places, surge 0.0
+   second small 9 with 3.6 (none 1); camps 9 with 3.9, stage 0.9 most 2.1
+   quiet  small 8 with 3.0 (none 0); camps 4 with 9.8, stage 1.6 most 2.1
+   attacks 11, with 27; large none
+180 min: ours 57 (+33 -9, 5 fell to us by themselves), 318 men out, 1477 in places, surge 0.0
+   second small 15 with 2.7 (none 6); camps 10 with 2.0, stage 0.8 most 2.1
+   quiet  small 8 with 3.0 (none 0); camps 3 with 8.0, stage 1.4 most 2.1
+   attacks 16, with 62; large 154' relief 9:0, 158' retake 7:8, 162' retake 7:8
+the rules alone, a step of 15 s: 12.63 ms, half 10.89, 90 of 100 20.39, 99 36.66, 999 of 1000 40.55, worst 40.55
+15.33 ms a step, 8 s

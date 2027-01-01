@@ -1,0 +1,29 @@
+0 min: ours 23 (+0 -0, 0 fell to us by themselves), 301 men out, 1720 in places, surge 0.0
+   quiet  small 18 with 3.0 (none 0); camps 5 with 9.0, stage 2.0 most 2.0
+   attacks 0, with 0; large none
+30 min: ours 23 (+0 -0, 0 fell to us by themselves), 301 men out, 1713 in places, surge 0.0
+   quiet  small 18 with 3.0 (none 0); camps 5 with 9.0, stage 2.0 most 2.0
+   attacks 0, with 0; large none
+60 min: ours 23 (+0 -0, 0 fell to us by themselves), 301 men out, 1699 in places, surge 0.0
+   second small 0 with 0.0 (none 0); camps 0 with 0.0, stage 0.0 most 0.0
+   quiet  small 18 with 3.0 (none 0); camps 5 with 9.0, stage 2.0 most 2.0
+   attacks 1, with 3; large none
+90 min: ours 34 (+8 -0, 3 fell to us by themselves), 331 men out, 1603 in places, surge 0.0
+   second small 12 with 3.3 (none 2); camps 7 with 2.9, stage 1.0 most 2.0
+   quiet  small 8 with 3.0 (none 0); camps 3 with 11.3, stage 2.0 most 2.0
+   attacks 12, with 50; large 66' retake 7:12, 77' retake 7:12, 77' retake 7:12, 84' retake 7:8
+120 min: ours 42 (+15 -2, 5 fell to us by themselves), 345 men out, 1540 in places, surge 0.0
+   second small 16 with 3.2 (none 3); camps 11 with 2.5, stage 0.7 most 2.0
+   quiet  small 8 with 2.8 (none 0); camps 3 with 11.0, stage 2.0 most 2.0
+   attacks 12, with 29; large none
+   grown: o118 to 2.0, 216 m from the last one taken
+150 min: ours 50 (+21 -4, 7 fell to us by themselves), 326 men out, 1537 in places, surge 0.0
+   second small 9 with 1.7 (none 4); camps 9 with 1.9, stage 0.7 most 2.1
+   quiet  small 13 with 3.0 (none 0); camps 3 with 13.0, stage 2.1 most 2.1
+   attacks 11, with 36; large 147' relief 9:0
+180 min: ours 56 (+27 -4, 7 fell to us by themselves), 312 men out, 1508 in places, surge 0.0
+   second small 12 with 2.1 (none 4); camps 7 with 4.4, stage 1.0 most 2.1
+   quiet  small 6 with 3.0 (none 0); camps 2 with 12.0, stage 2.1 most 2.1
+   attacks 14, with 43; large none
+the rules alone, a step of 15 s: 12.25 ms, half 9.92, 90 of 100 19.66, 99 44.08, 999 of 1000 53.31, worst 53.31
+15.17 ms a step, 8 s
