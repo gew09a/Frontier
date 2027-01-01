@@ -15,8 +15,8 @@ export interface Piece { readonly id: string; readonly x: number; readonly y: nu
 export const bit = (make: () => Prop, x = 0, y = 0, z = 0, yaw = 0, scale = 1, tilt?: readonly [number, number]): Bit => ({ make, at: { p: [x, y, z], yaw, scale, ...(tilt ? { tilt } : {}) } });
 
 interface One { readonly p: Piece; want: Level; has: [THREE.Mesh | null, THREE.Mesh | null]; shown: Level; from: number; count: number; d: number }
-/** A tenth of a picture goes into making; a piece is given up again so much further out than it is made. */
-const WORK_MS = 5, OUT = 1.25, LOOK_MS = 250;
+/** So much of every picture goes into making, and of the long pictures of a weak machine an eighth; a piece is given up again so much further out than it is made. */
+const WORK_MS = 5, MOST_MS = 200, OUT = 1.25, LOOK_MS = 250;
 /** For pictures and measurements: all that is missing for an eye here, at once. */
 const settling = new Map<string, (eye: THREE.Vector3) => void>();
 export const settleStages = (eye: THREE.Vector3): void => { for (const f of settling.values()) f(eye); };
@@ -53,7 +53,7 @@ export function createStage(zone: string, pieces: () => readonly Piece[], more?:
     const until = now + work; do { begin(); if (!job) break; const r = job.run.next(); if (r.done) { const { o, level } = job; job = null; done(o!, level, r.value); } } while (performance.now() < until);
     return job !== null;
   };
-  far.onBeforeRender = (_r, _s, camera) => { tick(camera.position, WORK_MS); };
+  let last = performance.now(); far.onBeforeRender = (_r, _s, camera) => { const now = performance.now(), long = now - last; last = now; tick(camera.position, Math.max(WORK_MS, Math.min(MOST_MS, long / 8))); };
   settling.set(zone, (eye) => { next = 0; while (tick(eye, 200)) { /* until nothing is left */ } next = 0; tick(eye, 200); });
   return { id: `capes ${zone}`, object, dispose() { settling.delete(zone); drop(); none.dispose(); } };
 }

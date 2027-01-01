@@ -16,10 +16,10 @@ export interface Hurt { readonly from: number; readonly to: number; readonly str
 export const WHOLE: Hurt = { from: 0, to: 1, strip: 0, holes: 0, rig: 1 };
 export interface Coat { readonly plank: readonly [string, string, string]; readonly band: string; readonly band2: string; readonly rib: string; readonly sail: string; readonly sail2: string; readonly foul: string }
 export const COATS: readonly Coat[] = [
-  { plank: ['#857a69', '#746957', '#94897a'], band: '#8a4a38', band2: '#a08a58', rib: '#5d5347', sail: '#b9ae97', sail2: '#8f8570', foul: '#4b5140' },
-  { plank: ['#6b5744', '#5a4838', '#7b6652'], band: '#3f6470', band2: '#8d8068', rib: '#463a30', sail: '#a99c84', sail2: '#7e7361', foul: '#3f4636' },
-  { plank: ['#4e443b', '#40372f', '#5f5348'], band: '#7d6a3c', band2: '#58402f', rib: '#342c26', sail: '#9a8f7c', sail2: '#6f6658', foul: '#353c30' },
-  { plank: ['#7e6650', '#6b5542', '#8f775f'], band: '#566b4c', band2: '#b0a383', rib: '#51443a', sail: '#8c4a3c', sail2: '#6b3a31', foul: '#464c3a' },
+  { plank: ['#8c8272', '#837969', '#958b7b'], band: '#7d4a3c', band2: '#9a8a64', rib: '#5f5548', sail: '#c4b9a2', sail2: '#9a8f79', foul: '#4d5342' },
+  { plank: ['#75624e', '#6d5b48', '#7d6a56'], band: '#48595c', band2: '#8d8068', rib: '#4b3f34', sail: '#b3a68d', sail2: '#877b68', foul: '#414838' },
+  { plank: ['#594d43', '#52473d', '#61554a'], band: '#77673f', band2: '#5c4636', rib: '#3a312a', sail: '#a49884', sail2: '#786e60', foul: '#383f33' },
+  { plank: ['#856d56', '#7d6650', '#8d755d'], band: '#58664c', band2: '#a99c7e', rib: '#55473c', sail: '#93503f', sail2: '#713f35', foul: '#484e3c' },
 ];
 export const WAR: Coat = { plank: ['#2e2826', '#241f1e', '#3a3230'], band: '#6d1f1a', band2: '#3b2a26', rib: '#1f1a19', sail: '#8f1f19', sail2: '#1e1717', foul: '#23261f' };
 export const TRADE: Coat = { plank: ['#8a6a4a', '#775939', '#9c7c5a'], band: '#a93a2a', band2: '#e4dac4', rib: '#5b4633', sail: '#e6dcc6', sail2: '#b03327', foul: '#4a5142' };
@@ -43,12 +43,12 @@ export function hull(kind: ShipKind, h: Hurt, coat: Coat, seed: number, l: Level
   for (const side of [-1, 1]) for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
     const t0 = T(i), t1 = T(i + 1), q0 = j / m, q1 = (j + 1) / m; if (gone((t0 + t1) / 2, (q0 + q1) / 2, side)) continue;
     // Plank over plank, each a finger's breadth proud of the one above it; close by one sees it.
-    const lap = l === 0 && j > 1 ? Math.min(0.14, s.D * 0.014) : 0, out_ = (p: V3): V3 => [p[0] + side * lap, p[1], p[2]], a = out_(g.at(t0, q0, side)), b = out_(g.at(t1, q0, side)), c = g.at(t1, q1, side), d = g.at(t0, q1, side), id = (((side > 0 ? 0 : n) + i) * m + j) * 3 + ((j * 5 + Math.floor((i + j * 3) / 5) * 7) % 3);
+    const lap = l === 0 && j > 1 ? Math.min(0.14, s.D * 0.014) : 0, out_ = (p: V3): V3 => [p[0] + side * lap, p[1], p[2]], a = out_(g.at(t0, q0, side)), b = out_(g.at(t1, q0, side)), c = g.at(t1, q1, side), d = g.at(t0, q1, side), id = (((side > 0 ? 0 : n) + i) * m + j) * 3 + (l === 0 ? (j * 5 + Math.floor((i + j * 4) / 9) * 7) % 3 : j % 3);
     if (side > 0) quad(skin, a, d, c, b, id); else quad(skin, a, b, c, d, id);
     if (h.holes || h.strip || h.from > 0 || h.to < 1 || l < 2) { const w = Math.min(0.3, s.D * 0.035), e = (p: V3): V3 => [p[0] - side * Math.min(w, Math.abs(p[0]) * 0.8), p[1] + 0.02, p[2]]; if (side > 0) quad(inside, e(a), e(b), e(c), e(d), id); else quad(inside, e(a), e(d), e(c), e(b), id); }
   }
   const foul = s.D * 0.3, rail = (z: number): number => g.top(Math.max(0, Math.min(1, z / s.L + 0.5))), colour = (f: { g: number; x: number; y: number; z: number }): string => { const t = rail(f.z), d = t - f.y; return f.y < foul * (0.8 + 0.3 * waves(f.z * 0.5, 0, f.x, k0)) ? coat.foul : !small && d > s.D * 0.1 && d < s.D * 0.2 ? coat.band : d < s.D * 0.1 && !small ? coat.band2 : coat.plank[f.g % 3]!; };
-  out.push(part(skin, { c: colour, surf: 'timber', v: 0.09, top: 0.08 })); if (inside.f.length) out.push(part(inside, { c: coat.rib, surf: 'timber', v: 0.08 }));
+  out.push(part(skin, { c: colour, surf: 'timber', v: 0.025, top: 0.08 })); if (inside.f.length) out.push(part(inside, { c: coat.rib, surf: 'timber', v: 0.08 }));
   // Keel, stem, stern post, wales, ribs.
   const wood: Poly[] = [], spine: V3[] = many(9, (i) => { const t = h.from + ((h.to - h.from) * i) / 8; return [0, g.low(t) - 0.02, (t - 0.5) * s.L]; }), R = s.D * 0.045; wood.push(finely('plain', () => tube(spine, spine.map(() => R * 1.3), 4)));
   if (h.to >= 1) wood.push(finely('plain', () => tube(many(6, (i): V3 => { const p = g.at(1, i / 5, 1); return [0, p[1] + (i === 5 ? s.D * 0.12 : 0), p[2] + 0.1]; }), many(6, (i) => R * (1.5 - i * 0.08)), l ? 4 : 6)));
