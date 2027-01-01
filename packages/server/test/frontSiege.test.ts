@@ -41,6 +41,7 @@ describe('a street that has been taken', () => {
   });
 });
 
+describe('what one is told', () => { it('speaks of one soldier as one', () => { const say = (n: number): string => m.f.say(m.f.FRONT_PLAN, { t: 'outpostAsked', id: m.f.outpostNet(m.f.FRONT_PLAN).sites.find((q) => q.post)!.post!.id, by: 'ours', men: n } as never)!.text; expect(say(1)).toMatch(/^1 Vhar soldier is attacking/); expect(say(3)).toMatch(/^3 Vhar soldiers are attacking/); }); });
 describe('a town whose ward is spoken down', () => {
   it('has those who run out at the speakers missing in its streets, and has them back when they come in again', () => {
     const plan = m.f.FRONT_PLAN, d = plan.nodes.find((n) => m.f.streetsOf(n))!; let w = m.f.newWar(plan, 0, 1); w = { ...w, now: 60 * MIN, front: m.f.openFront(plan, w, null) }; w.nodes[d.id].siege = m.f.newSiege(d, w.now); const had = m.f.menAt(w, d.id), up = m.f.onFeet(w.nodes[d.id]);

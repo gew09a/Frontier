@@ -36,6 +36,7 @@ const PLOT: Readonly<Record<PlotKind, string>> = { palisade: 'a palisade', barra
 /** The road a picket stands by, in words. */
 export function picketName(plan: FrontPlan, id: string): string { const w = plan.ways[wayOf(plan, id)]; return w ? `the checkpoint on the road from ${nodeOf(plan, w.a).name} to ${nodeOf(plan, w.b).name}` : 'the checkpoint'; }
 const Cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
+const vhar = (n: number): string => `${Math.round(n)} Vhar ${Math.round(n) === 1 ? 'soldier' : 'soldiers'}`;
 /** One line each. Null: nobody needs to be told. `place`: where those have to be who only hear it nearby; `picket`, `post`: the same, at one of these. */
 export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?: true; place?: NodeId; picket?: string; post?: SiteId } | null {
   const name = (id: NodeId): string => nodeOf(plan, id).name, head = (id: NodeId): string => (isSeat(nodeOf(plan, id)) ? 'warlord' : 'captain');
@@ -47,19 +48,19 @@ export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?:
     case 'campLost': return { text: `Our siege camp at ${name(n.node)} has been abandoned. It ran out of supplies.`, loud: 'land', bad: true, place: n.node };
     case 'engine': return { text: `Siege engines for ${name(n.node)} have left ${name(n.from)}. Protect them on the road.`, loud: 'land', place: n.from };
     case 'fled': return { text: `${n.men} Vhar have fled from ${name(n.node)}.`, loud: 'near', place: n.node };
-    case 'sends': return { text: `${n.men} Vhar soldiers have left ${name(n.from)} to reinforce ${name(n.node)}.`, loud: 'land', bad: true, place: n.node };
-    case 'joined': return { text: `${n.men} Vhar soldiers have arrived at ${name(n.node)}.`, loud: 'near', bad: true, place: n.node };
+    case 'sends': return { text: `${vhar(n.men)} ${n.men === 1 ? 'has' : 'have'} left ${name(n.from)} to reinforce ${name(n.node)}.`, loud: 'land', bad: true, place: n.node };
+    case 'joined': return { text: `${vhar(n.men)} ${n.men === 1 ? 'has' : 'have'} arrived at ${name(n.node)}.`, loud: 'near', bad: true, place: n.node };
     case 'hungry': return { text: `${name(n.node)} has run out of supplies. Settlers are leaving.`, loud: 'all', bad: true, place: n.node };
     case 'picket': return n.by === 'ours' ? { text: `We hold ${picketName(plan, n.picket)}. The Vhar can't send soldiers through there.`, loud: 'land', picket: n.picket } : n.by === 'none' ? { text: `${Cap(picketName(plan, n.picket))} has been cleared. The Vhar will return unless soldiers are left there.`, loud: 'near', picket: n.picket } : { text: `The Vhar have retaken ${picketName(plan, n.picket)}.`, loud: 'land', bad: true, picket: n.picket };
-    case 'picketMarch': return { text: `${n.men} Vhar soldiers have left ${name(n.from)} to attack ${picketName(plan, n.picket)}.`, loud: 'land', bad: true, picket: n.picket };
-    case 'picketAsked': return { text: `${n.men} Vhar soldiers are attacking ${picketName(plan, n.picket)}. Our guards need help.`, loud: 'land', bad: true, picket: n.picket };
+    case 'picketMarch': return { text: `${vhar(n.men)} ${n.men === 1 ? 'has' : 'have'} left ${name(n.from)} to attack ${picketName(plan, n.picket)}.`, loud: 'land', bad: true, picket: n.picket };
+    case 'picketAsked': return { text: `${vhar(n.men)} ${n.men === 1 ? 'is' : 'are'} attacking ${picketName(plan, n.picket)}. Our guards need help.`, loud: 'land', bad: true, picket: n.picket };
     case 'picketHeld': return { text: `Our guards have defended ${picketName(plan, n.picket)}.`, loud: 'land', picket: n.picket };
     case 'campFell': return { text: `A Vhar camp at ${name(n.node)} has been destroyed.`, loud: 'near', place: n.node };
     case 'captainOut': return { text: `The Vhar ${head(n.node)} of ${name(n.node)} has appeared.`, loud: 'near', place: n.node };
-    case 'turned': return { text: `${n.men} Vhar soldiers on the road to ${name(n.node)} have turned back.`, loud: 'land', place: n.node };
+    case 'turned': return { text: `${vhar(n.men)} on the road to ${name(n.node)} ${n.men === 1 ? 'has' : 'have'} turned back.`, loud: 'land', place: n.node };
     case 'street': { const st = (streetsOf(nodeOf(plan, n.node)) ?? STREETS.town!).stages[n.stage]; return { text: st.said, loud: 'land', place: n.node }; }
     case 'thing': { const t = (streetsOf(nodeOf(plan, n.node)) ?? STREETS.town!).things.find((o) => o.key === n.key); return t ? { text: t.said, loud: 'near', place: n.node } : null; }
-    case 'push': return { text: `${n.men} Vhar soldiers are trying to retake the ${(streetsOf(nodeOf(plan, n.node)) ?? STREETS.town!).stages[n.stage].name}.`, loud: 'near', bad: true, place: n.node };
+    case 'push': return { text: `${vhar(n.men)} ${n.men === 1 ? 'is' : 'are'} trying to retake the ${(streetsOf(nodeOf(plan, n.node)) ?? STREETS.town!).stages[n.stage].name}.`, loud: 'near', bad: true, place: n.node };
     case 'pushed': return { text: `We have defended the ${(streetsOf(nodeOf(plan, n.node)) ?? STREETS.town!).stages[n.stage].name}.`, loud: 'near', place: n.node };
     case 'sent': return { text: 'Vhar soldiers from a camp outside are attacking from behind.', loud: 'near', bad: true, place: n.node };
     case 'sayFell': return { text: n.left === 1 ? 'One Vhar leader left.' : `${n.left} Vhar leaders left.`, loud: 'near', place: n.node };
@@ -81,18 +82,18 @@ export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?:
     case 'ambush': return { text: `The Vhar are attacking our ${n.what === 'pioneers' ? 'settlers' : 'wagon'} between ${name(n.from)} and ${name(n.to)}.`, loud: 'land', bad: true };
     case 'saved': return { text: n.what === 'pioneers' ? 'The settlers\' wagons are moving again.' : 'The wagon is moving again.', loud: 'land' };
     case 'wagonLost': return { text: n.what === 'pioneers' ? `The settlers' wagons for ${name(n.to)} have been destroyed. New ones are being loaded.` : `The supply wagon for ${name(n.to)} has been destroyed.`, loud: 'land', bad: true };
-    case 'marching': return { text: `${n.men} Vhar soldiers have left ${name(n.from)} to attack ${name(n.to)}.`, loud: 'all', bad: true };
-    case 'waiting': return { text: `${n.men} Vhar soldiers have set up camp near ${name(n.to)}.`, loud: 'land', bad: true, place: n.to };
+    case 'marching': return { text: `${vhar(n.men)} ${n.men === 1 ? 'has' : 'have'} left ${name(n.from)} to attack ${name(n.to)}.`, loud: 'all', bad: true };
+    case 'waiting': return { text: `${vhar(n.men)} ${n.men === 1 ? 'has' : 'have'} set up camp near ${name(n.to)}.`, loud: 'land', bad: true, place: n.to };
     case 'stopped': return { text: `The Vhar soldiers on the road to ${name(n.to)} have been stopped.`, loud: 'near', place: n.to };
     case 'beaten': return { text: `The Vhar attack on ${name(n.to)} has been stopped on the road.`, loud: 'land' };
     case 'lost': return { text: `${name(n.node)} has been lost.`, loud: 'all', bad: true, place: n.node };
     case 'built': return { text: `${name(n.node)} now has ${PLOT[n.plot]}.`, loud: 'near', place: n.node };
     case 'grown': return { text: n.growth >= 3 ? `${name(n.node)} now has stone walls.` : `${name(n.node)} now has wooden walls.`, loud: 'land', place: n.node };
     case 'answer': return { text: `The Vhar are sending an army to ${name(n.node)}.`, loud: 'all', bad: true, place: n.node };
-    case 'column': return { text: `${n.men} Vhar soldiers have left ${name(n.from)} to defend ${name(n.node)}.`, loud: 'land', bad: true, place: n.node };
+    case 'column': return { text: `${vhar(n.men)} ${n.men === 1 ? 'has' : 'have'} left ${name(n.from)} to defend ${name(n.node)}.`, loud: 'land', bad: true, place: n.node };
     case 'camped': return { text: n.parts > 1 ? `The Vhar war camp at ${name(n.node)} has grown.` : `The Vhar are building a war camp at ${name(n.node)}.`, loud: 'land', bad: true, place: n.node };
     case 'bell': return { text: `The alarm bell is ringing at ${name(n.node)}.`, loud: 'near', bad: true, place: n.node };
-    case 'called': return { text: `${n.men} Vhar soldiers have left ${name(n.from)} to guard ${name(n.node)}.`, loud: 'near', bad: true, place: n.node };
+    case 'called': return { text: `${vhar(n.men)} ${n.men === 1 ? 'has' : 'have'} left ${name(n.from)} to guard ${name(n.node)}.`, loud: 'near', bad: true, place: n.node };
     case 'manned': return { text: n.ready >= 3 ? `The Vhar at ${name(n.node)} are ready for a siege.` : `Vhar soldiers have arrived at ${name(n.node)}.`, loud: 'near', bad: true, place: n.node };
     case 'won': { const next = aheadOf(plan, n.land).map((l) => l.name); return { text: `${landDef(plan, n.land).name} is ours.${next.length ? ` The road to ${next.join(' and ')} is open.` : ''}`, loud: 'all' }; }
     // That the war has come into a new one everybody has heard already, when the one before it fell.
@@ -106,18 +107,18 @@ const minutes = (ms: number): string => { const m = Math.max(1, Math.round(ms / 
 function sayFront(plan: FrontPlan, n: OutpostNews): { text: string; loud: Loud; bad?: true; post?: SiteId; place?: NodeId } | null {
   if (n.t === 'bandOut') {
     const to = siteName(plan, n.to as SiteId), min = Math.max(1, Math.round(n.ms / 60_000)), post = n.to as SiteId;
-    if (n.side === 'theirs') return n.job !== 'take' ? null : n.why === 'relief' ? { text: `A Vhar column of ${Math.round(n.men)} has left ${siteName(plan, n.from as SiteId)} to break the ring at ${to}.`, loud: 'all', bad: true, post } : n.why === 'last' ? { text: `The last Vhar at ${siteName(plan, n.from as SiteId)} are attacking ${to}.`, loud: 'land', bad: true, post } : { text: `${Math.round(n.men)} Vhar soldiers have left ${siteName(plan, n.from as SiteId)} to attack ${to}.`, loud: n.why === 'push' ? 'near' : 'land', bad: true, post };
+    if (n.side === 'theirs') return n.job !== 'take' ? null : n.why === 'relief' ? { text: `A Vhar column of ${Math.round(n.men)} has left ${siteName(plan, n.from as SiteId)} to break the ring at ${to}.`, loud: 'all', bad: true, post } : n.why === 'last' ? { text: `The last Vhar at ${siteName(plan, n.from as SiteId)} are attacking ${to}.`, loud: 'land', bad: true, post } : { text: `${vhar(n.men)} ${Math.round(n.men) === 1 ? 'has' : 'have'} left ${siteName(plan, n.from as SiteId)} to attack ${to}.`, loud: n.why === 'push' ? 'near' : 'land', bad: true, post };
     return n.job === 'join' ? { text: `Our soldiers are on their way to ${to}. They need about ${min === 1 ? 'a minute' : `${min} minutes`}.`, loud: 'near', post } : null;
   }
   if (n.t === 'shutIn') return n.shut ? { text: `${Cap(siteName(plan, n.node))} is cut off. No more Vhar soldiers or supplies can get in while the ring around it holds.`, loud: 'all', place: n.node } : { text: `The Vhar have a way into ${siteName(plan, n.node)} again.`, loud: 'all', bad: true, place: n.node };
-  if (n.t === 'gathers') return { text: `About ${n.men} Vhar soldiers are gathering at ${siteName(plan, n.from)}. They will attack ${siteName(plan, n.aim)} in ${minutes(n.ms)}.`, loud: 'land', bad: true, post: n.aim };
+  if (n.t === 'gathers') return { text: `About ${vhar(n.men)} ${n.men === 1 ? 'is' : 'are'} gathering at ${siteName(plan, n.from)}. They will attack ${siteName(plan, n.aim)} in ${minutes(n.ms)}.`, loud: 'land', bad: true, post: n.aim };
   if (n.t === 'gathersOff') return { text: `The Vhar at ${siteName(plan, n.from)} have called off their attack.`, loud: 'near', post: n.aim };
   if (n.t === 'helpComes') return { text: `More Vhar are on their way to ${siteName(plan, n.node)}. They come until the roads are ours or the ring around it is closed.`, loud: 'near', bad: true, place: n.node };
   if (n.t === 'outpostGoes') return null;
   const at = siteName(plan, n.id), post = n.id;
   switch (n.t) {
     case 'outpostTaken': return n.by === 'ours' ? { text: `We have taken ${at}. ${n.fight ? `Our soldiers can't come until the fight for ${siteName(plan, n.fight)} is over.` : n.alone ? (n.alone === 'far' ? 'Our soldiers don\'t come this far yet.' : 'Our soldiers can\'t reach it: the Vhar still hold the posts in between.') : 'Hold it until our soldiers arrive.'}`, loud: 'land', post } : { text: `The Vhar have stormed ${at}. Drive them out before more of them arrive.`, loud: 'land', bad: true, post };
-    case 'outpostAsked': return { text: `${n.men} Vhar soldiers are attacking ${at}.`, loud: 'land', bad: true, post };
+    case 'outpostAsked': return { text: `${vhar(n.men)} ${n.men === 1 ? 'is' : 'are'} attacking ${at}.`, loud: 'land', bad: true, post };
     case 'outpostHeld': return n.by === 'ours' ? { text: `${Cap(at)} has been defended.`, loud: 'land', post } : null;
     case 'outpostGrown': return n.by === 'ours' && n.stage >= 2 ? { text: n.stage === 4 ? `Our soldiers have built a fort: ${at}.` : n.stage === 3 ? `Our soldiers have dug in at ${at.replace(/^the outpost /, 'their outpost ')}.` : `Our soldiers have set up a camp: ${at}.`, loud: n.stage === 4 ? 'land' : 'near', post } : null;
     case 'outpostStripped': return n.stage === 0 ? { text: n.by === 'ours' ? `Our soldiers have taken down ${at}. They are moving to the front.` : `The Vhar have taken down ${at}.`, loud: 'near', post } : null;
