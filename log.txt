@@ -1,2 +1,14 @@
-storm:shore.5 at once by 12, power 130, seed 1: NOT TAKEN after 90.1 min, 187 falls, 0 times nobody left, 617 fell; at first 155 men counted, 155 standing, at the end 65 and 65
-   0.1 enemy | 25.6 captain out, camps down | 28.4 contested | 35.5 enemy | 47.0 captain out, camps down | 49.1 contested | 57.3 enemy | 76.7 captain out, camps down | 78.4 contested | 85.6 enemy
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ tests/integration/talents.test.ts (4 tests) 6503ms
+   ✓ talents and the action bar, saved (4)
+     ✓ come back as they were: the build, what it teaches, and every place of the bar 725ms
+     ✓ a full character of 50: every place worn, every point spent, and both count after the next login 3565ms
+     ✓ whatever does not add up is forgotten, its points are free again, and nobody is kept out 1809ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  08:40:40
+   Duration  12.05s (tests 54%, transform 38%, import 8%)
+
