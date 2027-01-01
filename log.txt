@@ -1,48 +1,38 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMesh.test.ts (14 tests) 38166ms
+ ✓ packages/server/test/frontMesh.test.ts (14 tests) 40744ms
    ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 3343ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 18110ms
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 3373ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 19928ms
    ✓ what is cut off (4)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 776ms
-     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 7481ms
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 799ms
+     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 7709ms
    ✓ what they do against us (2)
-     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 454ms
-     ✓ leaves us alone with nobody on but for a few 7088ms
- ✓ packages/server/test/frontDeep.test.ts (16 tests) 5878ms
+     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 443ms
+     ✓ leaves us alone with nobody on but for a few 7546ms
+ ✓ packages/server/test/frontDeep.test.ts (16 tests) 7732ms
    ✓ how far skill carries (2)
-     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1733ms
-     ✓ an even fight is the same fight 403ms
+     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 2499ms
+     ✓ an even fight is the same fight 574ms
    ✓ who comes (5)
-     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 3651ms
- ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 14710ms
+     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 4539ms
+ ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 15336ms
    ✓ trouble in the world (5)
-     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 10493ms
-     ✓ whoever lets go of a post has his breath back before it mends 1710ms
-     ✓ a road through the gate: they come at the banner of the place beside it out of its side 608ms
-     ✓ a den and a ruin have somebody in them, and end when he is down 579ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 70829ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 9165ms
-     ✓ never disagrees with the server about a town that grows around a running player 21477ms
-     ✓ slides out from under a house that goes up right where I stand 6521ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2208ms
-     ✓ never disagrees with the server about a town that grows around a running player 23326ms
-     ✓ slides out from under a house that goes up right where I stand 8130ms
- ✓ packages/server/test/frontReign.test.ts (5 tests) 2302ms
+     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 10883ms
+     ✓ whoever lets go of a post has his breath back before it mends 1798ms
+     ✓ a road through the gate: they come at the banner of the place beside it out of its side 619ms
+     ✓ a den and a ruin have somebody in them, and end when he is down 592ms
+ ✓ packages/server/test/frontReign.test.ts (5 tests) 2408ms
    ✓ whose land it is (2)
-     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1799ms
+     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1897ms
    ✓ a mountain of steps (3)
-     ✓ has a stair that feet get up, to the fire on top 310ms
- ✓ packages/client/test/front-ground.test.ts (1 test) 2136ms
-   ✓ places of theirs as ground to walk about in (1)
-     ✓ lays the next one out piece by piece while somebody plays, and the picture gets it when it is done 2134ms
+     ✓ has a stair that feet get up, to the fire on top 326ms
+ ✓ packages/client/test/fronts.test.ts (7 tests) 179ms
+ ✓ packages/client/test/front-guide.test.ts (2 tests) 5ms
 
  Test Files  6 passed (6)
-      Tests  47 passed (47)
-   Start at  08:53:08
-   Duration  147.21s (tests 91%, transform 5%, import 3%)
+      Tests  49 passed (49)
+   Start at  08:54:21
+   Duration  79.78s (tests 84%, transform 10%, import 6%)
 
