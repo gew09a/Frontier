@@ -1,11 +1,25 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontOutposts.test.ts (0 test)
+ ❯ packages/server/test/frontOurLine.test.ts (10 tests | 10 skipped) 5084ms
+   ↓ our own line, by the rules (7)
+     ↓ runs all the way round our ground on the first morning, with nothing left open but water and rock
+     ↓ is manned far better than theirs, and everybody at it belongs to a strong point
+     ↓ is the same for whoever knows no more than its name
+     ↓ moves only behind us: the new stretch is built first, and only then the old one is taken apart
+     ↓ bends back where nobody was left, and is dug anew behind it
+     ↓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over
+     ↓ has an army that grows with the ground: the front is manned within the hour, however long it has become; whoever falls is missing for long
+   ↓ our own line, where somebody stands behind it (3)
+     ↓ has a man every few metres, archers up on the platforms, and never more than one can look at
+     ↓ holds a small attack without us, from behind it, and helps up who has gone down
+     ↓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does
+ ❯ packages/server/test/frontPush.test.ts (0 test)
 
-⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/frontOutposts.test.ts [ packages/server/test/frontOutposts.test.ts ]
+ FAIL  packages/server/test/frontOurLine.test.ts [ packages/server/test/frontOurLine.test.ts ]
+ FAIL  packages/server/test/frontPush.test.ts [ packages/server/test/frontPush.test.ts ]
 TypeError: Cannot read properties of undefined (reading 'push')
  ❯ packages/shared/src/frontline/tales/shore/nodes.ts:26:8
      24| export const COUNTERS: readonly { readonly x: number; readonly z: numb…
@@ -20,10 +34,12 @@ TypeError: Cannot read properties of undefined (reading 'push')
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 
- Test Files  1 failed (1)
-      Tests  no tests
-   Start at  13:10:05
-   Duration  4.66s (worker 96%, environment 4%)
+ Test Files  2 failed (2)
+      Tests  10 skipped (10)
+   Start at  13:10:04
+   Duration  6.24s (tests 97%, transform 2%)
 
 
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/tales/shore/nodes.ts,title=packages/server/test/frontOutposts.test.ts,line=26,column=8::TypeError: Cannot read properties of undefined (reading 'push')%0A ❯ packages/shared/src/frontline/tales/shore/nodes.ts:26:8%0A ❯ packages/shared/src/frontline/haunts/list.ts:7:1%0A ❯ packages/shared/src/frontline/taken.ts:5:1%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/tales/shore/nodes.ts,title=packages/server/test/frontOurLine.test.ts,line=26,column=8::TypeError: Cannot read properties of undefined (reading 'push')%0A ❯ packages/shared/src/frontline/tales/shore/nodes.ts:26:8%0A ❯ packages/shared/src/frontline/haunts/list.ts:7:1%0A ❯ packages/shared/src/frontline/taken.ts:5:1%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/tales/shore/nodes.ts,title=packages/server/test/frontPush.test.ts,line=26,column=8::TypeError: Cannot read properties of undefined (reading 'push')%0A ❯ packages/shared/src/frontline/tales/shore/nodes.ts:26:8%0A ❯ packages/shared/src/frontline/haunts/list.ts:7:1%0A ❯ packages/shared/src/frontline/taken.ts:5:1%0A%0A
