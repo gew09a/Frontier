@@ -1,4 +1,4 @@
-import type { Built } from '../continent/collision.ts';
+import { setFloors, type Built } from '../continent/collision.ts';
 import type { Collider } from '../world.ts';
 import { CELL_M } from '../continent/api.ts';
 import { cellScatter, contHeight, contSites, setCellSource } from '../continent/index.ts';
@@ -10,6 +10,8 @@ import { neighborHere, onNear } from './near/here.ts';
 import { nearAt } from './near/lands.ts';
 import { NEAR_ON } from './near/switch.ts';
 import { nearWalls } from './near/walls.ts';
+import { capeCell } from './near/capes/cells.ts';
+import { capeFloor } from './near/capes/boards.ts';
 
 /**
  * What stands on the Far Shore and never changes while the game runs: the camp's fixed things, ruins, what lies by the
@@ -45,8 +47,13 @@ function withWalls(cx: number, cz: number, had: InCell): InCell {
   const walls = nearWalls(cx, cz), c = walls.length ? { ...had, structures: [...had.structures, ...walls], clears: [...had.clears, ...walls.map(({ x, z }) => ({ x, z, r: 2.2 }))] } : had;
   if (walled.size >= KEPT) walled.delete(walled.keys().next().value!); walled.set(k, c); return c;
 }
+/** Villages, towers and wrecks of the two capes (near/capes). */
+function withCape(cx: number, cz: number, had: InCell): InCell {
+  const zone = nearAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M)?.id, c = zone ? capeCell(zone, cx, cz) : null;
+  return c ? { structures: [...had.structures, ...c.structures], clears: [...had.clears, ...c.clears], solids: [...had.solids, ...c.solids] } : had;
+}
 /** What stands in one cell of 64 m, for whoever draws it. */
-export const frontCell = (cx: number, cz: number): { readonly structures: readonly Structure[]; readonly clears: readonly { x: number; z: number; r: number }[]; readonly solids: readonly Collider[] } => { const c = (sorted ??= sort()).get(keyOf(cx, cz)) ?? NOTHING; return NEAR_ON ? withWalls(cx, cz, c) : c; };
+export const frontCell = (cx: number, cz: number): { readonly structures: readonly Structure[]; readonly clears: readonly { x: number; z: number; r: number }[]; readonly solids: readonly Collider[] } => { const c = (sorted ??= sort()).get(keyOf(cx, cz)) ?? NOTHING; return NEAR_ON ? withCape(cx, cz, withWalls(cx, cz, c)) : c; };
 /** The walls of a list of structures and the room they want: one answer for `buildOn` on the server and `landBuilt` on the page. */
 export const builtOf = (structures: readonly Structure[], clears: readonly { x: number; z: number; r: number }[] = []): Built => ({ colliders: structureColliders(structures, restOf(contHeight)), clears: clears.map(({ x, z, r }) => ({ x, z, r })) });
 
@@ -54,7 +61,7 @@ let done: unknown = null;
 /** Once the land is there, before anybody sets foot on it: on the server, in the page and in every helper thread. */
 export function settleFrontline(): void {
   if (done === contSites()) return;
-  done = contSites(); sorted = null; openGiants(contHeight, [], FRONT_GIANTS, frontNieces);
+  done = contSites(); sorted = null; if (NEAR_ON) setFloors(capeFloor); openGiants(contHeight, [], FRONT_GIANTS, frontNieces);
   setCellSource((cx, cz) => {
     const trees = clearOfGiants(cellScatter(cx, cz), cx, cz), { structures, clears, solids } = frontCell(cx, cz), walls = [...structureColliders(structures, restOf(contHeight)), ...solids], legs = giantColliders(cx, cz);
     return { scatter: clears.length ? trees.filter((t) => !clears.some((c) => (c.x - t.x) ** 2 + (c.z - t.z) ** 2 < (c.r + t.r) ** 2)) : trees, colliders: legs.length ? [...walls, ...legs] : walls };
