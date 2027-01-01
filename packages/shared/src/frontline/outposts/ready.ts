@@ -7,8 +7,12 @@ import { MEN } from './tuning.ts';
 export const fieldAt = (plan: FrontPlan, w: Pick<War, 'front' | 'nodes'>, id: NodeId): number => (w.front && w.nodes[id].phase === 'enemy' ? Math.min(w.front.field?.[id] ?? Infinity, roomAt(plan, id) * (w.front.towns?.[id]?.cut === undefined ? 1 : w.front.food?.[id] ?? 1)) : 0);
 /** So many of them there are at most: the deeper in the land, the more. */
 export const roomAt = (plan: FrontPlan, id: NodeId): number => { const d = nodeOf(plan, id); return placeSize(d).stands * MEN.field[Math.min(d.ring, MEN.field.length - 1)]!; };
-/** Of these so many may be sent away from it; the others stay for the town itself. */
-export const freeAt = (plan: FrontPlan, w: Pick<War, 'front' | 'nodes'>, id: NodeId): number => { const all = roomAt(plan, id), out = placeSize(nodeOf(plan, id)).stands * MEN.front; return Math.max(0, fieldAt(plan, w, id) - Math.max(0, all - out) * (w.front?.towns?.[id]?.cut === undefined ? 1 : w.front.food?.[id] ?? 1)); };
+/** So many of them stay for the town itself; fewer when it goes hungry. */
+const ownAt = (plan: FrontPlan, w: Pick<War, 'front' | 'nodes'>, id: NodeId): number => Math.max(0, roomAt(plan, id) - placeSize(nodeOf(plan, id)).stands * MEN.front) * (w.front?.towns?.[id]?.cut === undefined ? 1 : w.front.food?.[id] ?? 1);
+/** The others may be sent away from it. */
+export const freeAt = (plan: FrontPlan, w: Pick<War, 'front' | 'nodes'>, id: NodeId): number => Math.max(0, fieldAt(plan, w, id) - ownAt(plan, w, id));
+/** Whoever has been hurt in a storm that failed is back among them after a while. Writes to `w`. */
+export function mendReady(plan: FrontPlan, w: Pick<War, 'front' | 'nodes'>, id: NodeId, ms: number): void { const own = ownAt(plan, w, id), have = fieldAt(plan, w, id); if (w.front?.field && have < own) w.front.field[id] = Math.min(own, have + (own * ms) / MEN.heals); }
 /** Whether a place of theirs can send so many away. With the front (outposts/) only those go who lie ready round it: nobody empties its streets for an ambush or a neighbour. Without it, as `else_` says. */
 export const maySend = (plan: FrontPlan, w: War, id: NodeId, men: number, else_: boolean): boolean => (w.front ? freeAt(plan, w, id) >= men : else_);
 /** They leave. Writes to `w`. */
