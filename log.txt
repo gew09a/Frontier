@@ -1,1 +1,31 @@
-27.94 ms a step, 20 s
+camp:4 by ranger, power 128, seed 1: NOT TAKEN, road, 19 men; empty after -, banner -, joined -; 0 against it; 6.7 min (fight 2.0, breath 0.0, walk 4.3, wait 0.3 of 6.6), 4 falls, 4 times nobody left, 7 fell, at most 19 on them, 10 stood by (100 s)
+   0.1 o872 (road), stage 4, 19 men, 145 m from o13 of ours
+   0.8 ranger falls (0 on them) at -484,-1126, a blow of front:spear
+   0.8 nobody is left standing
+   2.7 ranger falls (0 on them) at -500,-1176, h_quarrel of front:slinger
+   2.7 nobody is left standing
+   4.7 ranger falls (0 on them) at -501,-1177, a blow of front:spear
+   4.7 nobody is left standing
+   6.7 ranger falls (0 on them) at -500,-1168, a blow of front:spear
+   6.7 nobody is left standing
+camp:4 by ranger, power 128, seed 2: NOT TAKEN, crossing, 19 men; empty after -, banner -, joined -; 0 against it; 6.5 min (fight 1.7, breath 0.0, walk 4.4, wait 0.3 of 6.4), 4 falls, 4 times nobody left, 4 fell, at most 15 on them, 9 stood by (75 s)
+   0.1 o6 (crossing), stage 4, 19 men, 120 m from o9 of ours
+   0.8 ranger falls (0 on them) at 105,-442, e_sweeping_blade of front:dwarf_axe
+   0.8 nobody is left standing
+   2.6 ranger falls (0 on them) at 110,-437, e_sweeping_blade of front:dwarf_axe
+   2.6 nobody is left standing
+   4.5 ranger falls (0 on them) at 107,-445, a blow of front:imp
+   4.5 nobody is left standing
+   6.3 ODD o6: 8 counted, 10 in flesh, seated 8, 37 m off
+   6.5 ranger falls (0 on them) at 108,-436, a blow of front:spear
+   6.5 nobody is left standing
+camp:4 by ranger, power 128, seed 3: NOT TAKEN, road, 19 men; empty after -, banner -, joined -; 0 against it; 6.6 min (fight 1.9, breath 0.0, walk 4.3, wait 0.3 of 6.5), 4 falls, 4 times nobody left, 3 fell, at most 20 on them, 14 stood by (83 s)
+   0.1 o872 (road), stage 4, 19 men, 145 m from o13 of ours
+   0.8 ranger falls (0 on them) at -492,-1130, a blow of front:spear
+   0.8 nobody is left standing
+   2.6 ranger falls (0 on them) at -482,-1164, a blow of front:dwarf_spear
+   2.6 nobody is left standing
+   4.6 ranger falls (0 on them) at -495,-1171, a blow of front:hound
+   4.6 nobody is left standing
+   6.6 ranger falls (0 on them) at -498,-1173, a blow of front:spear
+   6.6 nobody is left standing
