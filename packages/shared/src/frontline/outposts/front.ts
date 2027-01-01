@@ -3,6 +3,7 @@ import { ourLay, ourWant, type OurLay } from './ours/rules.ts';
 import { homely as homelyOf } from './first.ts';
 import { campsOf } from './mesh/mesh.ts';
 import { theirWant } from './mesh/want.ts';
+import { campsWith, fieldOf, type PushField } from './push/field.ts';
 import { ranksOf, type Rank } from './ring.ts';
 import { sideOf, warAt, type OutpostsWar, type Places } from './state.ts';
 import { HEAT, MEN, POST } from './tuning.ts';
@@ -17,15 +18,17 @@ export interface Lay {
   /** Behind their line, for whoever comes from the portal: 0 ours or open ground, 1 the first row of theirs, 2 and more behind it. */ readonly deep: readonly number[];
   /** Theirs: a camp, on ground that matters and near enough to the front (mesh/mesh.ts). */ readonly camp: readonly boolean[];
   /** Our own line (ours/). */ readonly ours: OurLay;
+  /** Where we are pushing, and how strongly that is felt at each site (push/); null: nowhere. */ readonly push: PushField | null;
   /** What theirs are for in the ring round us (ring.ts). */ readonly rank: readonly Rank[];
 }
-const last = new WeakMap<Net, { key: string; lay: Omit<Lay, 'ours'> }[]>();
+type Still = Omit<Lay, 'ours' | 'push'>;
+const last = new WeakMap<Net, { key: string; lay: Still }[]>();
 /** All of it follows from who has what, and that seldom changes: the last few answers are kept. */
 export function layOf(net: Net, o: OutpostsWar, p: Pick<Places, 'side' | 'reach'>, home: number): Lay {
-  const side = net.sites.map((_, i) => sideOf(net, o, p, i)), whole = (lay: Omit<Lay, 'ours'>): Lay => ({ ...lay, ours: ourLay(net, o, side) }); let key = p.reach ? `${home}r` : `${home}`; for (let i = 0; i < side.length; i++) key += side[i] === 'ours' ? '1' : side[i] === 'theirs' ? '2' : '0';
+  const side = net.sites.map((_, i) => sideOf(net, o, p, i)), whole = (lay: Still): Lay => { const push = fieldOf(net, o, lay.side); return { ...lay, camp: campsWith(push, lay), ours: ourLay(net, o, side), push }; }; let key = p.reach ? `${home}r` : `${home}`; for (let i = 0; i < side.length; i++) key += side[i] === 'ours' ? '1' : side[i] === 'theirs' ? '2' : '0';
   let had = last.get(net); if (!had) last.set(net, had = []); const same = had.find((q) => q.key === key); if (same) return whole(same.lay); const lay = work(net, side, p, home); had.unshift({ key, lay }); if (had.length > 3) had.pop(); return whole(lay);
 }
-function work(net: Net, side: readonly (Side | null)[], p: Pick<Places, 'side' | 'reach'>, home: number): Omit<Lay, 'ours'> {
+function work(net: Net, side: readonly (Side | null)[], p: Pick<Places, 'side' | 'reach'>, home: number): Still {
   const n = net.sites.length, next = (i: number): readonly number[] => net.near[i]!;
   const touch = besides(net), front = side.map((s, i) => s !== null && (next(i).some((j) => side[j] !== s) || touch[i]!.some((j) => side[j] !== s && side[j] !== null))), fed = new Array<boolean>(n).fill(false), list: number[] = [];
   // Round the portal it is ours whatever happens.

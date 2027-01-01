@@ -3,6 +3,8 @@ import type { Lay } from '../front.ts';
 import { yields } from '../front.ts';
 import { curve } from '../pace.ts';
 import { warAt, type OutpostsWar } from '../state.ts';
+import { quietAt, quietMen } from '../push/field.ts';
+import { PUSH } from '../push/tuning.ts';
 import { HEAT, MESH, POST } from '../tuning.ts';
 import type { Net } from '../types.ts';
 import { isKey } from './keys.ts';
@@ -15,14 +17,14 @@ export function grownBy(o: Pick<OutpostsWar, 'age'>): Grown { if (last && lastAg
 
 /** How far theirs mean to build there, and with how many. A camp grows as long as it is one; a small node never gets beyond its fire and a tent. `much`: so many times as many (pace.ts, `Answer.men`). */
 export function theirWant(net: Net, o: OutpostsWar, l: Lay, i: number, alarm: number, now: number, much: number): { stage: number; men: number } {
-  const w = warAt(net, o, i)!, post = net.sites[i]!.post!, had = Math.min(4, Math.floor(w.built + 0.01)), hot = w.heat >= HEAT.hot || alarm >= 1;
+  const w = warAt(net, o, i)!, post = net.sites[i]!.post!, had = Math.min(4, Math.floor(w.built + 0.01)), hot = w.heat >= HEAT.hot || alarm >= 1, /* Where we push there are more of them, and elsewhere fewer meanwhile. */ felt = l.push?.at[i] ?? 0, calm = w.heat < HEAT.calm ? quietAt(l.push, i) : 0;
   if (l.camp[i]) {
     const q = MESH.camp, long = (now - (w.camp ?? now)) * (hot ? q.hot : 1); let stage = 1; while (stage < 4 && long >= q.after[stage + 1]!) stage++; stage = Math.max(stage, had);
-    return { stage, men: Math.min(q.most, Math.round(q.men[stage]! * much * grownBy(o).camp)) };
+    return { stage, men: Math.min(q.most, Math.round(q.men[stage]! * much * grownBy(o).camp * (1 + PUSH.men.camp * felt) * (1 - PUSH.men.calm * calm))) };
   }
   // Behind the front: a crossing or a bridge keeps its fire, what has been built on good ground stays, with a few to look after it.
   const holds = post.road && post.worth >= POST.watchWorth; if (!l.front[i]) return had >= 2 && (isKey(net, i) || (had >= 4 && holds)) ? { stage: had, men: POST.fort } : holds ? { stage: 1, men: POST.watch } : { stage: 0, men: 0 };
   if (l.rank[i] === 'between' || yields(net, o, l, i)) return { stage: 0, men: 0 };
   if (w.heat < HEAT.calm && !hot && w.built < 1.5 && (isHushed(net, i) || isGap(net, i))) return { stage: 0, men: 0 };
-  const q = MESH.node; return { stage: hot || w.built > 1.01 || now - (w.front ?? now) >= q.after ? q.top : 1, men: Math.min(q.most, Math.round((w.heat >= HEAT.calm ? q.hot : q.men) * Math.sqrt(much))) };
+  const q = MESH.node, most = Math.min(felt > 0 ? PUSH.men.nodeMost : q.most, Math.round((w.heat >= HEAT.calm ? q.hot : q.men) * Math.sqrt(much) * (1 + PUSH.men.node * felt))); return { stage: hot || w.built > 1.01 || now - (w.front ?? now) >= q.after ? q.top : 1, men: calm > 0 ? Math.min(most, quietMen(post.id, post.worth, post.road)) : most };
 }

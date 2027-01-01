@@ -3,7 +3,7 @@ import type { NodeId } from '../../types.ts';
 import { isHomely } from '../first.ts';
 import { setOut, type Round } from '../men.ts';
 import { siteNo } from '../net.ts';
-import { answerAt } from '../pace.ts';
+import { answerAt, surgeAt } from '../pace.ts';
 import { warAt, type Band } from '../state.ts';
 import type { OutpostsAround } from '../step.ts';
 import { OURS } from '../ours/tuning.ts';
@@ -37,7 +37,7 @@ function retake(s: Round, a: OutpostsAround): void {
   if (about >= PRESS.atOnce + Math.floor(mine / PRESS.more) + loud.more) return; o.pressAt = now + (PRESS.rest[alarm] * between(a.dice, 0.8, 1.2) * (a.online > 0 ? 1 : PACE.night.asleep)) / loud.rate;
   const gates = new Set<number>(); for (const id of backingOf(net, o, l).shut) for (const i of wayOut(s, siteNo(net, id))?.ours ?? []) gates.add(i);
   const aims: { i: number; men: number; v: number }[] = []; net.sites.forEach((q, i) => {
-    const here = open(s, a, i); if (!here || !net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j])) return; const w = warAt(net, o, i)!, { near } = here, of = q.post!.of, walls = of !== null && s.p.side(of) === 'theirs', come = answerAt(net, ans, i).come * (walls ? PACE.walls.come : 1);
+    const here = open(s, a, i); if (!here || !net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j])) return; const w = warAt(net, o, i)!, { near } = here, of = q.post!.of, walls = of !== null && s.p.side(of) === 'theirs', ans_ = answerAt(net, ans, i), come = ans_.come * surgeAt(ans_, l.push?.at[i] ?? 0, 'come') * (walls ? PACE.walls.come : 1);
     const men = Math.min(PRESS.mostMen, Math.round(near ? ((PRESS.men[near] ?? near * PRESS.each) + (alarm > 1 ? 2 : 0)) * Math.sqrt(come) : PRESS.alone[alarm] * come));
     // Round the portal a handful may try our barricade; it never falls.
     aims.push({ i, men: here.homely ? Math.min(OURS.tries, men) : men, v: (here.homely ? 0 : 4) + q.post!.worth * 0.6 + w.heat * 2 - w.men * 1.2 - w.built * 1.5 + near * 1.5 + (walls ? PACE.walls.pull : 0) + (gates.has(i) ? MESH.retake.gate : 0) + (now - w.at < MESH.retake.within ? MESH.retake.fresh : 0) });
