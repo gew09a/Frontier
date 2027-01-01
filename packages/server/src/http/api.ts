@@ -23,6 +23,8 @@ export interface ApiOptions extends FeedbackOptions {
   rateLimitScale: number;
   /** The worlds that can be reached through this server, its own first. */
   worlds: readonly string[];
+  /** The Proving Ground, a server of its own somewhere else. */
+  arenaUrl?: string | null;
   /** What a page has to know of this world before it is laid out (client game/worlds.ts): the art team's land, and our own bodies in spite of theirs. */
   newLand: boolean; oldBodies: boolean;
   /** Zone new characters start in. */
@@ -35,7 +37,7 @@ export interface ApiOptions extends FeedbackOptions {
 
 /** Accounts and characters over HTTP. What happens in the world itself goes over the socket. */
 export function addApiRoutes(router: Router, o: ApiOptions): void {
-  router.add('GET', '/api/config', ({ res }) => sendJson(res, 200, { ephemeral: o.persistence === null, dev: o.devCommands, startZone: o.startZone, ...(o.worlds.length > 1 ? { worlds: o.worlds } : {}), ...(o.frames ? { frames: true } : {}), ...(FRONT_ON ? { front: true } : {}), ...(o.newLand ? { land: true } : {}), ...(o.oldBodies ? { old: true } : {}) }));
+  router.add('GET', '/api/config', ({ res }) => sendJson(res, 200, { ephemeral: o.persistence === null, dev: o.devCommands, startZone: o.startZone, ...(o.worlds.length > 1 ? { worlds: o.worlds } : {}), ...(o.arenaUrl ? { arena: o.arenaUrl } : {}), ...(o.frames ? { frames: true } : {}), ...(FRONT_ON ? { front: true } : {}), ...(o.newLand ? { land: true } : {}), ...(o.oldBodies ? { old: true } : {}) }));
 
   const limits = {
     register: createRateLimiter({ perMinute: 2, burst: 10 }, o.rateLimitScale),

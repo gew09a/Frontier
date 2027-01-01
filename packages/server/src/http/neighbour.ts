@@ -20,6 +20,12 @@ const HERE_ONLY: ReadonlySet<string> = new Set(['connection', 'keep-alive', 'tra
 type Headers = Record<string, string | string[] | undefined>;
 const passed = (h: Headers): Headers => Object.fromEntries(Object.entries(h).filter(([k]) => !HERE_ONLY.has(k)));
 
+/** A server that plays a world behind nobody: what is asked for under that world's name is meant for it. Before anybody else looks at the address. */
+export function byItsName(http: Server, world: string): void {
+  const door = `/${world}`, strip = (req: IncomingMessage): void => { if (req.url?.startsWith(`${door}/`)) req.url = req.url.slice(door.length); };
+  http.prependListener('request', strip); http.prependListener('upgrade', strip);
+}
+
 /** Says whether it was for next door. */
 export type Forward = (req: IncomingMessage, res: ServerResponse, url: URL) => Promise<boolean>;
 /** `from`: the address of the player, as this server knows it. The other one is told to believe it (TRUST_PROXY) and listens on this machine only. */
