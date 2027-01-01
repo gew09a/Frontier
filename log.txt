@@ -1,38 +1,48 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontDeeds.test.ts (11 tests) 12729ms
-   ✓ the war horn (4)
-     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 3724ms
-   ✓ a wagon that is lost (2)
-     ✓ lies there with something in it, and those who have the rest run for home 481ms
-   ✓ the ward in the gate of a main place (1)
-     ✓ keeps their lord inside until several voices have spoken it down 783ms
-   ✓ a column on its way to a captain who has fallen (1)
-     ✓ turns round, is home again by the rules, and does not come on top of the waves 634ms
- ✓ packages/server/test/frontPush.test.ts (12 tests) 55825ms
-   ✓ a push is seen (4)
-     ✓ where several of theirs have been taken close together by more than two of us, with what it threatens before it 4521ms
-     ✓ not where one or two take one now and then, and not where five take a few in an evening 5797ms
-     ✓ is over an hour or two after the last one, or sooner when nobody is on, and what they have built stays 7066ms
-   ✓ more of them show up there (3)
-     ✓ about twice as many at a fire before it as on quiet stretches, where there are fewer than on the first morning; and nobody comes out of nothing 968ms
-     ✓ so a second group elsewhere finds fewer of them than without the first 1875ms
-   ✓ they dig in ahead (1)
-     ✓ a camp it threatens gets earthworks within the evening, and a good spot behind it becomes a camp; without a push that takes a day 16296ms
-   ✓ they push back (3)
-     ✓ out of a camp where they gather first, for some minutes, as many as it takes for those of us who are there 1800ms
-     ✓ whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while 1274ms
-     ✓ nothing of it while nobody is on 12043ms
-   ✓ goes on with a front that was written down before any of this, and with its own 4146ms
- ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 1402ms
-   ✓ the first land (5)
-     ✓ keeps what stands for good off the roads, and there is something by every road 476ms
-     ✓ lets nobody out over the mountains, on whichever side 773ms
- ✓ packages/client/test/front-guide.test.ts (2 tests) 3ms
+ ✓ packages/server/test/frontOutposts.test.ts (35 tests) 96377ms
+   ✓ where the outposts lie (3)
+     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 3008ms
+     ✓ is the same every time, and another one on another land 3273ms
+   ✓ what an outpost blocks (1)
+     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1602ms
+   ✓ the first morning (2)
+     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 1040ms
+   ✓ taking an outpost (5)
+     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 535ms
+     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 975ms
+   ✓ the front (15)
+     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 4806ms
+     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 3131ms
+     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1227ms
+     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1562ms
+     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 520ms
+     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 761ms
+     ✓ holds out for ten minutes where the way back to us is lost, and stays if somebody opens it again 786ms
+     ✓ never comes back to the portal 6318ms
+     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 18648ms
+     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 4357ms
+   ✓ the ring as it gets longer (2)
+     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 5443ms
+   ✓ how long it takes (4)
+     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 37050ms
+ ✓ packages/client/test/front-ears.test.ts (13 tests) 12557ms
+   ✓ the war by ear (13)
+     ✓ renders every sound clean: finite, centred, at its level, without a click in front or behind 10399ms
+     ✓ lets one hear a wagon before one sees it, going by, and gone 639ms
+ ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 9494ms
+   ✓ trouble in the world (5)
+     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 5317ms
+     ✓ whoever lets go of a post has his breath back before it mends 606ms
+     ✓ a road through the gate: they come at the banner of the place beside it out of its side 432ms
+     ✓ a den and a ruin have somebody in them, and end when he is down 420ms
+ ✓ packages/server/test/frontBell.test.ts (2 tests) 6532ms
+   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 4923ms
+   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 655ms
 
  Test Files  4 passed (4)
-      Tests  30 passed (30)
-   Start at  17:39:58
-   Duration  77.16s (tests 91%, import 9%)
+      Tests  55 passed (55)
+   Start at  17:39:28
+   Duration  130.41s (tests 96%, transform 3%, import 1%)
 
