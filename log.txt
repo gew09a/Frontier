@@ -1,29 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/reach.test.ts (18 tests) 455109ms
-   ✓ where nobody climbs any more (18)
-     ✓ everything there is to do in hollowdown can be reached from its town on foot, and one gets back 23687ms
-     ✓ everything there is to do in sallowfen can be reached from its town on foot, and one gets back 13367ms
-     ✓ everything there is to do in elderwood can be reached from its town on foot, and one gets back 18168ms
-     ✓ everything there is to do in dawnreach can be reached from its town on foot, and one gets back 22358ms
-     ✓ everything there is to do in cinderlands can be reached from its town on foot, and one gets back 27361ms
-     ✓ everything there is to do in wyrmspine can be reached from its town on foot, and one gets back 18007ms
-     ✓ everything there is to do in stormcrown can be reached from its town on foot, and one gets back 25007ms
-     ✓ everything there is to do in riven can be reached from its town on foot, and one gets back 19633ms
-     ✓ everything there is to do in skerrow can be reached from its town on foot, and one gets back 18704ms
-     ✓ everything there is to do in highmarch can be reached from its town on foot, and one gets back 34039ms
-     ✓ everything there is to do in amberveldt can be reached from its town on foot, and one gets back 34419ms
-     ✓ everything there is to do in jadewater can be reached from its town on foot, and one gets back 31163ms
-     ✓ everything there is to do in sunscar can be reached from its town on foot, and one gets back 24121ms
-     ✓ everything there is to do in frostmere can be reached from its town on foot, and one gets back 23386ms
-     ✓ everything there is to do in gloamwood can be reached from its town on foot, and one gets back 13288ms
-     ✓ everything there is to do in palewaste can be reached from its town on foot, and one gets back 20168ms
-     ✓ nobody stands or walks his round where feet do not get to, on land that was made for it 30186ms
-     ✓ the arrow on the map knows a good way to every place from the settlements round it 58040ms
+ ✓ tests/integration/sameEverywhere.test.ts (1 test) 450248ms
+   ✓ what both sides work out (1)
+     ✓ is the same with other sines: all towns, the lie of the land, what grows there, and all plans 450247ms
 
  Test Files  1 passed (1)
-      Tests  18 passed (18)
-   Start at  10:06:19
-   Duration  460.41s (tests 99%, transform 1%)
+      Tests  1 passed (1)
+   Start at  10:08:20
+   Duration  450.42s (tests 100%)
 
