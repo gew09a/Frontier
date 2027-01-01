@@ -46,19 +46,19 @@ export function tendCut(s: Round, i: number, w: OutpostWar, here: number): Fate 
 // ── A town that is shut in ──────────────────────────────────────────────────────
 /** Which places are shut in, and what is left in their stores. `ms`: since somebody looked last. Says whose ring has closed or opened. */
 export function tendShut(s: Round, ms: number, say: (id: NodeId, shut: boolean) => void): void {
-  const { plan, net, o, l, p, now } = s, { shut } = backingOf(net, o, l), food = (o.food ??= {}), all = (o.towns ??= {}), q = MESH.siege, goes = emptiesAt(o);
+  const { plan, net, o, l, p, now } = s, { shut } = backingOf(net, o, l), food = (o.food ??= {}), all = (o.towns ??= {}), q = MESH.siege;
   for (const d of plan.nodes) {
     if (d.ring === 0) continue; if (p.side(d.id) !== 'theirs') { delete food[d.id]; delete all[d.id]; delete o.field?.[d.id]; continue; } const t = all[d.id];
     if (shut.has(d.id)) { const w = (all[d.id] ??= { sallyAt: now }); if (w.cut === undefined) { w.cut = now; w.sallyAt = now + MESH.ring.first; say(d.id, true); } else if (w.open !== undefined) { delete w.open; say(d.id, true); } w.ring = ringOfTown(s, d.id); }
     // Broken open: everybody hears of it at once, and for a while nothing else changes. Whoever closes it again in time has lost nothing.
     else if (t?.cut !== undefined) { if (t.open === undefined) { t.open = now; say(d.id, false); } else if (now - t.open >= q.opens) all[d.id] = { sallyAt: now + MESH.sally.every[1] }; }
-    p.mend?.(d.id, ms); const had = food[d.id] ?? 1, now_ = shut.has(d.id) ? had - (ms / (storesOf(d) * HOUR)) * goes : all[d.id]?.cut !== undefined ? had : had + ms / (q.fills * HOUR); if (now_ >= 1) delete food[d.id]; else food[d.id] = Math.max(0, now_);
+    p.mend?.(d.id, ms); const had = food[d.id] ?? 1, now_ = shut.has(d.id) ? had - (ms / (storesOf(d) * HOUR)) * emptiesAt(o, d.ring) : all[d.id]?.cut !== undefined ? had : had + ms / (q.fills * HOUR); if (now_ >= 1) delete food[d.id]; else food[d.id] = Math.max(0, now_);
   }
 }
 /** So many hours does what a place has in store last with a dozen of us about. */
 export const storesOf = (d: NodeDef): number => MESH.siege.hours[placeOf(d)] * MESH.siege.deep[Math.min(d.ring, MESH.siege.deep.length - 1)]! * sizeOfZone(landOf(d.id));
-/** So many times as fast as with a dozen of us about do the stores of a town that is shut in go down just now. */
-export const emptiesAt = (o: Pick<OutpostsWar, 'crowd'>): number => curve(o.crowd ?? 0, MESH.siege.about, MESH.siege.goes);
+/** So many times as fast as with a dozen of us about do the stores of a town that is shut in go down just now; `ring`: how deep in the land it lies. */
+export const emptiesAt = (o: Pick<OutpostsWar, 'crowd'>, ring: number): number => Math.max(MESH.siege.least[Math.min(ring, MESH.siege.least.length - 1)]!, curve(o.crowd ?? 0, MESH.siege.about, MESH.siege.goes));
 /** How far it has come with a place that is shut in: 0 it is not; 1 no more columns; 2 whoever is missing there comes back more and more slowly; 3 nobody does. */
 export function siegeStep(o: OutpostsWar | undefined, id: NodeId): 0 | 1 | 2 | 3 { if (o?.towns?.[id]?.cut === undefined) return 0; const left = o.food?.[id] ?? 1; return left > MESH.siege.steps[0] ? 1 : left > MESH.siege.steps[1] ? 2 : 3; }
 /** So many times as long does it take there until somebody who is missing comes back. */
