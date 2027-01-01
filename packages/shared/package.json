@@ -14,6 +14,7 @@
     "./crafts": "./src/crafts/index.ts",
     "./town": "./src/town/index.ts",
     "./frontline": "./src/frontline/index.ts",
+    "./proving": "./src/proving/index.ts",
     "./frontline/orders": "./src/frontline/master/schema.ts"
   },
   "scripts": { "typecheck": "tsc -p tsconfig.json" },

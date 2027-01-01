@@ -63,6 +63,7 @@ import { createBreathBar } from './parts/breath.ts';
 import { createCastBar } from './parts/castBar.ts';
 import { createChat } from './parts/chat.ts';
 import { createCombatText } from './parts/combatText.ts';
+import { createProving } from './proving/index.ts';
 import { createCompass } from './parts/compass.ts';
 import { createDeath } from './parts/death.ts';
 import { createDrag as createBarDrag } from './parts/drag.ts';
@@ -216,19 +217,19 @@ export const createHud: CreateModule = (g): GameModule => {
     tracking, interrupt, createScreenEdge(ui), createVeins(ui), createNameplates(ui, interrupt, tracking, () => boss.id, createPlateSight(g.state, sight)), createCombatText(ui),
     player, calmly(createBoons(ui, player.el, calendar)), createTargetFrame(ui, interrupt, () => boss.id), hotbar, calmly(createXpBar(ui)), createCastBar(ui), createBreathBar(ui),
     createPrompt(ui), ...(AT_HOME ? [] : [createHornHint(ui), createDepotWindow(ui), createAwayWindow(ui), createFirstNews(ui, toaster), createBehind(ui, layers.dock)]), createVoice(ui), announcer, createFeats(ui, column, AT_HOME ? null : announcer), compass, boss, siege, calmly(sign), calmly(townSign), calmly(warSign), calmly(eventSign), calmly(createAreaSign(ui, signAt, stack, announcer, () => townSign.shown || warSign.shown || eventSign.shown)), calmly(createMinimap(ui, corner, tracking, openMap, sight)), calmly(createHalls(ui, corner)), calmly(createTracker(ui, questList, tracking)), calmly(createTownWork(ui, questList, town.open)), calmly(createPinned(ui, corner)), moments, chat, createGuide(ui), createPartyFrames(ui), createPartyMenu(ui, (name) => chat.begin(`/w ${name} `)), createPageWindow(ui), createRumors(ui), createPerf(ui), death,
-    createCharacterWindow(ui, drag), /* These open the bag, and it must not stand there empty for a frame. */ bank, shop, barter, createBagWindow(ui, bank, shop, barter, eating, drag, toBar, craft.stores), createLoot(ui, toaster), toaster, offers, talk, craft, trainer, ways, folk, town, meet, createFindsWindow(ui), createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), (AT_HOME ? createLandMap : createAtlas)(ui, mapSheet, tracking), createHallMap(ui, mapSheet), createLogWindow(ui, tracking, openMap), createSpellbook(ui, toBar), createTalentWindow(ui), createFriendsWindow(ui, chat), feedback, createMenu(ui, openMap, town.open, craft.toggle),
+    createCharacterWindow(ui, drag), /* These open the bag, and it must not stand there empty for a frame. */ bank, shop, barter, createBagWindow(ui, bank, shop, barter, eating, drag, toBar, craft.stores), createLoot(ui, toaster), toaster, offers, talk, craft, trainer, ways, folk, town, meet, createFindsWindow(ui), createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), (AT_HOME ? createLandMap : createAtlas)(ui, mapSheet, tracking), createHallMap(ui, mapSheet), createLogWindow(ui, tracking, openMap), createSpellbook(ui, toBar), createTalentWindow(ui), createFriendsWindow(ui, chat), ...(AT_HOME ? [] : createProving(ui, interrupt)), feedback, createMenu(ui, openMap, town.open, craft.toggle),
   ];
   createDevTools(ui);
   createSettingsWindow(ui, { rescale: resize, bindings });
   off.push(installKeys(ui, bindings, { chat, death, dialogs: { offers, talk, shop, trainer, ways, folk, meet, craft }, map: openMap, town: town.open, craft: craft.toggle, barter }));
 
-  const online = flagOf(root, 'is-offline'), calm = flagOf(root, 'is-calm'), deadFlag = flagOf(root, 'is-dead');
+  const online = flagOf(root, 'is-offline'), calm = flagOf(root, 'is-calm'), deadFlag = flagOf(root, 'is-dead'), proving = flagOf(root, 'is-proving');
   return {
     update(dt, now) {
       const { state } = g;
       online(!state.connected);
       calm(ui.calm);
-      deadFlag(state.me?.state === 'dead');
+      deadFlag(state.me?.state === 'dead'); proving(state.proving !== null);
       if (!state.me) return;
       const srv = state.serverNow();
       for (let i = 0; i < parts.length; i++) parts[i]!.update(dt, now, srv);

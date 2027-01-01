@@ -60,7 +60,7 @@ function apart(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec): number 
 
 /** The only place hit points go down. Returns what the blow did, what a ward swallowed included. */
 export function damage(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec): number {
-  if (dst.state === 'dead' || !isHostile(by, dst)) return 0;
+  if (dst.state === 'dead' || !isHostile(zone, by, dst)) return 0;
   const { x, z } = dst.move;
   const event = { e: 'dmg', src: by.id, dst: dst.id, abil: spec.abil, school: spec.school, kind: spec.kind } as const;
   if (isImmune(dst)) {
@@ -77,7 +77,7 @@ export function damage(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec):
   const blocked = !!guard && spec.school === 'physical' && guard.block > 0 && zone.rng() < guard.block;
   const rolled = rollDamage({
     base: spec.base, coeff: spec.coeff, school: spec.school,
-    attacker: { power: by.power, crit: by.crit, level: spec.sure ? dst.level : by.level, doneMult: by.done * strikeMult(zone, by, dst) * sharpened(by, dst) * apart(zone, by, dst, spec), critMult: by.critMult },
+    attacker: { power: by.power, crit: by.crit, level: spec.sure ? dst.level : by.level, doneMult: by.done * strikeMult(zone, by, dst) * sharpened(by, dst) * apart(zone, by, dst, spec) * (zone.duel && dst.kind === 'player' && by.kind !== 'enemy' ? zone.duel.worth(by.owner, dst.id) : 1), critMult: by.critMult },
     defender: {
       armor: spec.sure ? 0 : dst.stats.armor, level: dst.level,
       takenMult: ((dst.mods.taken * (1 - dst.stats.guard)) / crowdFactor(dst, 1)) * (spec.school === 'physical' ? dst.mods.takenPhysical : 1) * (dst.kind === 'player' ? hardened(dst, spec.school) : 1) * (blocked ? 1 - BLOCKED : 1) * (dst.kind === 'enemy' && dst.stand && spec.kind !== 'dot' ? coverOf(zone, by.id, dst) : 1),
@@ -145,8 +145,8 @@ export interface HealSpec { base: number; coeff: number; abil: string; kind: 'di
 
 /** The only place combat healing happens. Healing someone who is fighting draws attention. Returns what it was worth, needed or not. */
 export function heal(zone: Zone, by: Attacker, dst: Entity, spec: HealSpec): number {
-  if (dst.state === 'dead' || isHostile(by, dst)) return 0;
-  const { amount, crit } = rollHeal(spec.base * by.mending, spec.coeff * by.mending, by.power, by.crit, zone.rng, spec.kind === 'direct');
+  if (dst.state === 'dead' || isHostile(zone, by, dst)) return 0;
+  const share = zone.duel?.healing ?? 1, { amount, crit } = rollHeal(spec.base * by.mending * share, spec.coeff * by.mending * share, by.power, by.crit, zone.rng, spec.kind === 'direct');
   giveHealth(zone, by, dst, amount, spec.abil, spec.kind, crit);
   const healer = by.echo ? undefined : zone.players.get(by.id);
   if (healer && spec.kind === 'direct') {

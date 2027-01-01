@@ -55,7 +55,7 @@ export function createDeath(ui: Ui): DeathOverlay {
     get open() { return open; },
     respawn,
     update(_dt, now) {
-      const dead = state.me?.state === 'dead';
+      const dead = state.me?.state === 'dead' && /* On the Proving Ground one lies until the round is over, and sees how it goes on. */ state.proving === null;
       if (!dead) { since = 0; if (open) { open = false; shown(false); last = null; killer = ''; } return; }
       if (since === 0) since = now;
       if (!open && now - since > DELAY_MS) { open = true; cause(killer); hint(riseHint(state.dungeon)); shown(true); }

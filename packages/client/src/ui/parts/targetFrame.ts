@@ -74,7 +74,7 @@ export function createTargetFrame(ui: Ui, interrupt: InterruptWatch, framed: () 
     const me = state.me!;
     const victim = t.target === null ? undefined : state.entities.get(t.target);
     input.pct = state.self?.threat ?? 0;
-    input.engaged = t.hostile && t.state === 'combat' && t.target !== null;
+    input.engaged = t.hostile && t.kind === 'enemy' && t.state === 'combat' && t.target !== null;
     input.onMe = t.target === me.id;
     input.tank = state.classId === 'warrior';
     input.melee = Math.hypot(t.x - me.x, t.z - me.z) - (enemyDef(t)?.radius ?? 0) <= MELEE_RANGE + 0.8;

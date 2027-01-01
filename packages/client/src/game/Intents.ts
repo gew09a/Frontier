@@ -222,6 +222,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     setBar(bar) { state.layOut(bar); send({ t: 'bar', bar: [...bar] }); bus.emit({ e: 'local:bar' }); },
     learnTalents(talents) { send({ t: 'talents', talents }); },
     respec() { send({ t: 'respec' }); },
+    proving: send,
     castAbility(abil, targetOverride) {
       const def = state.ability(abil);
       if (!def || !state.connected) return;

@@ -15,6 +15,10 @@ export interface ServerConfig {
   production: boolean;
   /** Sandbox without persistence. Must be asked for explicitly. */
   ephemeral: boolean;
+  /** Nothing but the Proving Ground (world/proving/): a server of its own, online as well, that saves nothing and is given no database. */
+  proving: boolean;
+  /** Where that server is, for the start screen of this one. Null: nobody is told of it. */
+  arenaUrl: string | null;
   /** Zone new characters begin in. Null: decided by the server (see server.ts). */
   startZone: ZoneId | null;
   /** PostgreSQL connection string. Null only in the sandbox. */
@@ -141,7 +145,10 @@ export function loadEnvFile(file = fileURLToPath(new URL('../../../.env', import
 
 export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): ServerConfig {
   const production = env.NODE_ENV === 'production';
-  const ephemeral = argv.includes('--ephemeral');
+  const proving = flag(env, 'PROVING', false), ephemeral = proving || argv.includes('--ephemeral');
+  if (proving && AT_HOME) throw new ConfigError('PROVING=1 plays by the rules of the second world: set WORLD=frontline as well. npm start does that by itself.');
+  // It saves nothing. Whoever has given it a database has mixed it up with the game, and would wonder where his players are.
+  if (proving && env.DATABASE_URL) throw new ConfigError('PROVING=1 saves nothing and must not be given a database: take DATABASE_URL away from this server.');
   if (ephemeral && flag(env, 'REQUIRE_PERSISTENCE', false)) throw new ConfigError('--ephemeral is refused because REQUIRE_PERSISTENCE is on: this run is about saving.');
   const artHere = !AT_HOME || flag(env, 'FIRST_WORLD_ART', !production);
   const config: ServerConfig = {
@@ -149,8 +156,8 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): Ser
     // Dev listens on this machine only: dev commands and a password-less sandbox are not for the LAN.
     host: env.HOST || (production ? '0.0.0.0' : '127.0.0.1'),
     production,
-    ephemeral,
-    startZone: zone(env, 'START_ZONE', 'briarvale'),
+    ephemeral, proving, arenaUrl: apiAddress(env, 'ARENA_URL', '') || null,
+    startZone: proving ? 'proving_pit' : zone(env, 'START_ZONE', 'briarvale'),
     databaseUrl: ephemeral ? null : worldUrl(env.DATABASE_URL),
     autoMigrate: flag(env, 'AUTO_MIGRATE', !production),
     builtAt: typeof __BUILT_AT__ === 'number' ? __BUILT_AT__ : 0,
@@ -182,8 +189,8 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): Ser
 }
 
 /** Fail closed: also called by startServer, so no in-process caller can skip these rules. */
-export function assertRunnable(c: Pick<ServerConfig, 'production' | 'ephemeral' | 'databaseUrl' | 'simLatencyMs' | 'simJitterMs'>): void {
-  if (c.production && c.ephemeral) throw new ConfigError('--ephemeral is refused when NODE_ENV=production: nothing would be saved.');
+export function assertRunnable(c: Pick<ServerConfig, 'production' | 'ephemeral' | 'databaseUrl' | 'simLatencyMs' | 'simJitterMs'> & { proving?: boolean }): void {
+  if (c.production && c.ephemeral && !c.proving) throw new ConfigError('--ephemeral is refused when NODE_ENV=production: nothing would be saved.');
   if (c.production && (c.simLatencyMs > 0 || c.simJitterMs > 0)) throw new ConfigError('SIM_LATENCY_MS and SIM_JITTER_MS are for development only.');
   if (!c.ephemeral && !c.databaseUrl) throw new ConfigError('DATABASE_URL is not set, so nothing could be saved. Use `npm run dev`, or set it (see .env.example). For the sandbox without saving: npm run sandbox.');
 }

@@ -19,7 +19,7 @@ import { gearAction } from './combat/gear.ts';
 import { lootCorpse } from './combat/loot.ts';
 import { handleCast, handleStopCast } from './combat/playerCasts.ts';
 import { respawn } from './combat/death.ts';
-import { livingEnemy } from './combat/rules.ts';
+import { livingFoe } from './combat/rules.ts';
 import type { PendingAction } from './control.ts';
 import type { PlayerEntity } from './entities.ts';
 import type { Zone } from './zone.ts';
@@ -29,7 +29,7 @@ const HANDS: ReadonlySet<PendingAction['msg']['t']> = new Set(['cast', 'auto', '
 export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingAction): void {
   noteAction(p, msg, at);
   // On a boat, a rope or a line one looks about, and has no hand free.
-  if (p.aboard && HANDS.has(msg.t)) return;
+  if ((p.aboard || zone.duel?.watches(p.id)) && HANDS.has(msg.t)) return;
   switch (msg.t) {
     case 'cast': handleCast(zone, p, msg, at); break;
     case 'stopCast': handleStopCast(zone, p, at); break;
@@ -37,8 +37,9 @@ export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingActio
       // An unknown id is a race with something that just despawned, not an error.
       if (msg.id === null || zone.entities.has(msg.id)) p.target = msg.id;
       break;
-    case 'auto': p.self.auto = msg.on && p.state !== 'dead' && livingEnemy(zone, p.target) !== null && getOff(zone, p); break;
-    case 'respawn': respawn(zone, p); break;
+    case 'auto': p.self.auto = msg.on && p.state !== 'dead' && livingFoe(zone, p, p.target) !== null && getOff(zone, p); break;
+    // Whoever falls in a match gets up with the others, when the round is over.
+    case 'respawn': if (!zone.duel) respawn(zone, p); break;
     case 'loot': lootCorpse(zone, p, msg.id); break;
     case 'equip': case 'unequip': case 'swapWorn': case 'destroyItem': case 'moveItem': case 'sortBag': gearAction(zone, p, msg); break;
     case 'bank': moveItem(zone, p, msg.action, msg.uid); break;

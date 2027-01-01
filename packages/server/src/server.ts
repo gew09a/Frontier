@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { AddressInfo } from 'node:net';
 import { performance } from 'node:perf_hooks';
 import { AT_HOME, BRIARVALE, CONTINENT, WORLD, FRONTIER, SANDBOX, collisionForZone, forgetBroughtPlans, landInstalled, type DevHealth, type ZoneDef } from '@frontier/shared';
+import { FIELD, PIT } from '@frontier/shared/proving';
 import { addAdminRoutes } from './admin/api.ts';
 import { createWorldControl } from './admin/control.ts';
 import { DM_DEFAULTS, MAX_SOCKETS_PER_ADDRESS, assertRunnable, usableAdminToken, type DmConfig, type ServerConfig } from './config.ts';
@@ -18,7 +19,7 @@ import { addApiRoutes } from './http/api.ts';
 import { addFrameLog } from './http/frameLog.ts';
 import { ApiError, RENEWING, UNAVAILABLE } from './http/errors.ts';
 import { waitingRoom } from './http/renewal.ts';
-import { besideUs, type Neighbour } from './http/neighbour.ts';
+import { besideUs, byItsName, type Neighbour } from './http/neighbour.ts';
 import { councilAskSchema } from '@frontier/shared/frontline/orders';
 import { askCouncil, type CouncilAnswer } from './world/frontline/master/desk.ts';
 import { cabinetIn } from './world/frontline/master/state.ts';
@@ -28,6 +29,7 @@ import { WHOLE_WORLD, verdict, watchSlowness } from './net/slowness.ts';
 import { createGateway } from './net/gateway.ts';
 import { clientAddress } from './net/validate.ts';
 import { describeFault } from './sim/faults.ts';
+import { openProving } from './world/proving/mode.ts';
 import { createLoop, type LoopStats } from './sim/loop.ts';
 import { saveAll } from './world/living.ts';
 import { openDelves } from './world/instances/entrances.ts';
@@ -104,7 +106,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   const production = opts.production ?? process.env.NODE_ENV === 'production';
   const config: ServerConfig = {
     port: opts.port ?? 0, host: opts.host ?? '127.0.0.1', production,
-    startZone: opts.startZone ?? null, ephemeral: opts.ephemeral ?? false, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production, waitForWorld: opts.waitForWorld ?? production, builtAt: opts.builtAt ?? 0,
+    startZone: opts.startZone ?? null, ephemeral: opts.ephemeral ?? false, proving: opts.proving ?? false, arenaUrl: opts.arenaUrl ?? null, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production, waitForWorld: opts.waitForWorld ?? production, builtAt: opts.builtAt ?? 0,
     dbDownLimitMs: opts.dbDownLimitMs ?? 60_000, trustProxy: opts.trustProxy ?? false, rateLimitScale: opts.rateLimitScale ?? 1, maxSocketsPerAddress: opts.maxSocketsPerAddress ?? MAX_SOCKETS_PER_ADDRESS, devCommands: opts.devCommands ?? !production, devCharacters: opts.devCharacters ?? [],
     simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, dayMs: opts.dayMs ?? 3_600_000, townRaids: opts.townRaids ?? false, secondWorld: opts.secondWorld ?? false, newLand: opts.newLand ?? false, oldBodies: opts.oldBodies ?? false, frameLog: opts.frameLog ?? null, staticDir: opts.staticDir ?? null, adminToken: opts.adminToken ?? null, dm: { ...DM_DEFAULTS, ...opts.dm },
   };
@@ -138,17 +140,21 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     await (inside ? inside(req, res, url) : room(req, res, url.pathname));
   };
   const nextDoor = opts.neighbour && besideUs(http, opts.neighbour, (req) => clientAddress(req, config.trustProxy));
+  // Alone, with nobody before it who would show the way: a page of the second world asks under that world's name (http/neighbour.ts).
+  if (config.proving) byItsName(http, WORLD.id);
   const listen = (): Promise<void> => new Promise<void>((resolve, reject) => {
     http.once('error', reject);
     http.listen(config.port, config.host, () => { http.off('error', reject); resolve(); });
   });
 
-  const zones = opts.zones ?? (AT_HOME ? [SANDBOX, FRONTIER, BRIARVALE, CONTINENT] : [CONTINENT]);
+  // `npm run proving`: nothing but the two grounds on which classes are tried. Never where something is saved.
+  const proving = !AT_HOME && config.ephemeral && config.startZone === 'proving_pit';
+  const zones = opts.zones ?? (proving ? [PIT, FIELD] : AT_HOME ? [SANDBOX, FRONTIER, BRIARVALE, CONTINENT] : [CONTINENT]);
   // Everything on the continent hangs on the ground, so that comes first. And before the world is asked for: that much less do players wait.
   const onLand = zones.some((z) => z.id === 'continent');
   if (onLand && !landInstalled()) installRealLand();
   // Without anybody saying so: the frontier for real characters, the training ground where nothing is saved.
-  const start = !AT_HOME && !opts.zones ? 'continent' : config.startZone ?? (!config.ephemeral && zones.includes(FRONTIER) ? 'frontier' : undefined);
+  const start = proving ? 'proving_pit' : !AT_HOME && !opts.zones ? 'continent' : config.startZone ?? (!config.ephemeral && zones.includes(FRONTIER) ? 'frontier' : undefined);
   if (waits) {
     // What takes seconds and is the same in every world of these zones: laid out before anybody is asked to stop for it. It is remembered.
     if (onLand && AT_HOME) { surveyRealm(); forgetBroughtPlans(); }
@@ -192,13 +198,15 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     throw new ApiError('not_found', 'There is nothing here.');
   };
 
+  // Before there is a line for anybody: whoever comes in is asked for by the match.
+  { const pit = world.zones.get('proving_pit'); if (pit) openProving(world, pit); }
   const gateway = createGateway(http, world, { ...config, notOurs: opts.neighbour ? `/${opts.neighbour.world}/` : null, persistence, log, lingerMs: opts.lingerMs, friendGraceMs: opts.friendGraceMs, health: () => deskHealth() });
   const { everyDays, openAiKey: key, openAiModel: model, openAiBaseUrl: baseUrl } = config.dm;
   // It works beside the simulation and can only propose: what it wants waits until an administrator approves it.
   const dm = persistence && world.living ? createDungeonMaster({ world: world.living, persistence, providers: [createOpenAiProvider({ key, model, baseUrl }), createMockProvider()], everyDays, log }) : null;
   addApiRoutes(router, {
     persistence, devCommands: config.devCommands, devCharacters: config.devCharacters, frames: config.frameLog !== null, trustProxy: config.trustProxy, rateLimitScale: config.rateLimitScale,
-    worlds: opts.neighbour ? [WORLD.id, opts.neighbour.world] : [WORLD.id],
+    worlds: opts.neighbour ? [WORLD.id, opts.neighbour.world] : [WORLD.id], arenaUrl: config.arenaUrl,
     newLand: config.newLand, oldBodies: config.oldBodies,
     startZone: world.startZone.def.id, accepting: () => closing === undefined,
     whereabouts: (id) => whereabouts(world, id),

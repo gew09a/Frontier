@@ -1,4 +1,5 @@
-import { collisionForZone, hasWings, isUnder, onSheet, sheetOf, trueX, type CollisionWorld, type Underland, type LandCollision, type EnemySpawn, type GameEvent, type MutableCollisionWorld, type NodeSpawn, type Rng, type ZoneDef, type ZoneId } from '@frontier/shared';
+import type { Proving } from '../world/proving/mode.ts';
+import { type AuraDef, collisionForZone, hasWings, isUnder, onSheet, sheetOf, trueX, type CollisionWorld, type Underland, type LandCollision, type EnemySpawn, type GameEvent, type MutableCollisionWorld, type NodeSpawn, type Rng, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { Fault } from './faults.ts';
 import { createEntityGrid, type EntityGrid } from './grid.ts';
 import type { Field, Impact, Telegraph } from './combat/model.ts';
@@ -112,6 +113,10 @@ export interface Zone {
   war: War | null;
   /** The second world's (world/frontline/settle.ts). Null everywhere else. */
   front: { /** Who has been told how things stand. */ here: Set<number> } | null;
+  /** Players fight each other here (world/proving/). Null everywhere else: nobody ever hurts another player there. */
+  duel: Duel | null;
+  /** The match that is played in here (world/proving/). Every copy of the ground has its own, and everywhere else there is none. */
+  proving: Proving | null;
   /** What lies under it: the caves (shared/caves). Null where there are none. */
   underland: Underland | null;
   /** `collision` of such a land, which forgets what nobody is near. Null everywhere else. */
@@ -135,6 +140,20 @@ export interface Zone {
   lateMs: number;
 }
 
+/** What a zone has to know in which players fight each other. */
+export interface Duel {
+  /** Are these two players, by id, on different sides of a fight that is going on? */
+  rivals(a: number, b: number): boolean;
+  /** A fight is going on, and this one only watches: he has no hand in it. */
+  watches(id: number): boolean;
+  /** What a blow of this player (or of what he leads) is worth against that one: a factor. */
+  worth(by: number, foe: number): number;
+  /** What healing is worth while people fight each other: a factor. */
+  readonly healing: number;
+  /** How long this one really lasts on a player if a rival has put it on him, ms. 0: not at all. Called once for each that lands. */
+  lasts(p: PlayerEntity, def: AuraDef, now: number): number;
+}
+
 /** Stays awake at least this long after something has happened to it, ms. */
 const ROUSED_MS = 1000;
 /** Entities are thin on the ground in a big land, and looked up in wide circles. */
@@ -148,7 +167,7 @@ export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: nu
     // Indoors nobody scrambles anywhere: enemies take the stairs like everybody else.
     key, def, collision, scramble: def.storey !== undefined || def.floors ? collision : { ...collision, climb: Infinity }, wings: withoutWalls(collision), entities, players: new Map(), enemies, npcs: new Map(), awake: big ? new Map() : enemies, lively: big ? new Map() : entities,
     grid: createEntityGrid(def.makeCollision ? LAND_GRID : undefined), roster: null, cameAt: 0, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [], fields: [], companions: new Set(),
-    safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, dungeon: null, realm: null, finds: null, life: null, towns: null, war: null, front: null, land: def.makeCollision ? collision as LandCollision : null, underland: def.underland?.() ?? null, coach: null, delves: false, sleeps: false, departures: [], faults: [], broken: new Set(),
+    safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, dungeon: null, realm: null, finds: null, life: null, towns: null, war: null, front: null, duel: null, proving: null, land: def.makeCollision ? collision as LandCollision : null, underland: def.underland?.() ?? null, coach: null, delves: false, sleeps: false, departures: [], faults: [], broken: new Set(),
     rng, nextId, tick: 0, now, lateMs: 0,
   };
 }

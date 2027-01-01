@@ -21,7 +21,8 @@ export function consider(enemyLevel: number, myLevel: number): Con {
  */
 export type Temper = 'foe' | 'mild' | 'low';
 export function temperOf(e: Pick<ClientEntity, 'kind' | 'def' | 'level' | 'state' | 'meta'>, myLevel: number): Temper {
-  if (e.state === 'combat') return 'foe';
+  // Nobody on the other side of the pit is too weak to be looked at.
+  if (e.state === 'combat' || e.kind === 'player') return 'foe';
   const con = consider(e.level, myLevel);
   if (con === 'trivial' || con === 'grey') return 'low';
   return e.meta.mild === true || enemyDef(e)?.aggroRadius === 0 ? 'mild' : 'foe';

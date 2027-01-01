@@ -3,7 +3,7 @@ import { round2, round3 } from '../entities.ts';
 import { emitAt, type Zone } from '../zone.ts';
 import { applyEffects, launch } from './effects.ts';
 import type { Attacker, Field, Payload } from './model.ts';
-import { inCircle } from './rules.ts';
+import { gathers, inCircle } from './rules.ts';
 
 /** Ground that burns, freezes, heals, or bites whoever steps on it. */
 
@@ -34,7 +34,7 @@ export function endField(zone: Zone, f: Field, sprung: boolean): void {
 export function runFields(zone: Zone): void {
   if (zone.fields.length === 0) return;
   for (const f of [...zone.fields]) {
-    const side = f.def.for === 'allies' ? 'player' : 'enemy';
+    const side = gathers(zone, f.by, f.def.for === 'allies', f.def.for === 'allies' ? 'player' : 'enemy');
     while (f.nextAt <= zone.now && f.nextAt <= f.end) {
       f.nextAt += f.def.everyMs;
       const inside = inCircle(zone, side, f.x, f.z, f.def.r, f.def.max, f.y).filter((e) => e.state !== 'evade');

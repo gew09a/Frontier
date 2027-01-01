@@ -205,7 +205,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     p.isSmall = slim || bare;
     if (e.hostile) p.rating.against(e.level, me.level);
     p.rating.level(e.level);
-    p.aggro(e.hostile && !dead ? aggroCue(fighting && e.target !== null, e.target === me.id, state.classId === 'warrior') : 'idle');
+    p.aggro(e.hostile && e.kind === 'enemy' && !dead ? aggroCue(fighting && e.target !== null, e.target === me.id, state.classId === 'warrior') : 'idle');
     p.gauge.update(e.maxHp > 0 ? e.hp / e.maxHp : 0, dt);
     if (isTarget) p.hpText(e.hp);
     p.cast.update(dead ? null : e.cast, srv, isTarget ? interrupt.key : '', interrupt.far);

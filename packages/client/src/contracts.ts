@@ -8,10 +8,11 @@ import type { Graphics } from './render/graphics.ts';
 import type { HudId } from './input/bindings.ts';
 import type { CollisionWorld, Ability, ActionBar, Build, Talents, MobAffix, PlaceId, MoveMode, PersonId, Service, TaleAnswer, TaleOffer, VendorId, WireTale,
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, BarterCommand, WireBarter, FriendCommand, FriendServerMsg, WirePerson, PartyCommand, WireDungeon,
-  FeedbackKind, FindServerMsg, FindState, FrameTimes, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch, WireMateTale, WireSeeker,
+  FeedbackKind, ProvingClientMsg, FindServerMsg, FindState, FrameTimes, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch, WireMateTale, WireSeeker,
 } from '@frontier/shared';
 import type { NodeId as FrontNodeId, WireConvoy, WirePicket, WireLand, WireNode as WireFrontNode, WireSquad, WireHall, WireTrouble, WireWarning } from '@frontier/shared/frontline';
 import type { AccountQuestion, DevAccounts, DevHealth, DevLetter, DevPerson, OwnerServerMsg } from '@frontier/shared';
+import type { ProvingView } from './game/proving.ts';
 import type { InviteView, PartyView, PingView } from './game/party/partyState.ts';
 
 /** See ClientState.desk. */
@@ -126,6 +127,8 @@ export interface ClientState {
   serverNow(): number;
   readonly ping: number;
   readonly dev: boolean;
+  /** The match of the Proving Ground, and what came of its rounds. Null everywhere else. */
+  readonly proving: ProvingView | null;
   /** For the one who runs the game: what he has switched on, and everybody who is playing. Null: I am not he, and the server has not said a word about it. */
   readonly desk: DeskView | null;
   readonly ephemeral: boolean;
@@ -206,6 +209,8 @@ export interface Intents {
   learnTalents(talents: Talents): void;
   /** Forget all of them, at a trainer. */
   respec(): void;
+  /** Something about the match of the Proving Ground. */
+  proving(m: ProvingClientMsg): void;
   castAbility(abil: string, targetOverride?: number | null): void;
   stopCast(): void;
   setTarget(id: number | null): void;
@@ -367,6 +372,8 @@ export type ClientEvent =
   /** state.trouble has been replaced. */
   | { e: 'local:trouble' }
   | { e: 'local:deep' }
+  /** state.proving has been replaced. `report`: because a round is over and everybody's deeds have come. */
+  | { e: 'local:proving'; report: boolean }
   /** state.halls has been replaced. */
   | { e: 'local:halls' }
   /** Somebody at a node of ours takes what I have brought. */

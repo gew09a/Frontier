@@ -27,15 +27,17 @@ const HORIZON = '#94857c';
  * Lights (sun + hemisphere) and the sky are children of `object`: adding it to the scene is all the
  * renderer has to do. `mood` is there for fog, clear colour and exposure.
  */
-export const createEnvironment: CreateEnvironment = (zone: ZoneDef): EnvironmentView => {
-  const layout: Layout = sandboxLayout(zone);
+export const createEnvironment: CreateEnvironment = (zone: ZoneDef): EnvironmentView => environmentOf(zone, sandboxLayout(zone));
+
+/** Any small place made of a Layout: also the grounds of the Proving Ground (proving/index.ts). */
+export function environmentOf(zone: ZoneDef, layout: Layout): EnvironmentView {
   const object = new THREE.Group();
   object.name = `env:${zone.id}`;
   const rnd = mulberry32(2024), mat = toonWorldMaterial(), soil = yardMaterial(), owned: THREE.BufferGeometry[] = [];
   const own = <G extends THREE.BufferGeometry>(g: G): G => { owned.push(g); return g; };
   const still = (o: THREE.Object3D) => { o.matrixAutoUpdate = false; o.updateMatrix(); object.add(o); };
 
-  const terrain = new THREE.Mesh(own(buildTerrain({ bounds: zone.bounds, height: layout.height, tone: layout.tone, bare: layout.bare, cell: 0.78, grow: 1.16, extent: layout.extent, maxCell: 11 })), soil);
+  const terrain = new THREE.Mesh(own(buildTerrain({ bounds: zone.bounds, height: layout.height, tone: layout.tone, bare: layout.bare, cell: layout.cell ?? 0.78, grow: 1.16, extent: layout.extent, maxCell: 11 })), soil);
   terrain.name = 'terrain'; terrain.receiveShadow = true;
   still(terrain);
 
@@ -95,4 +97,4 @@ export const createEnvironment: CreateEnvironment = (zone: ZoneDef): Environment
       soil.dispose();
     },
   };
-};
+}

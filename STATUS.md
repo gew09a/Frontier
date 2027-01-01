@@ -1,3 +1,13 @@
+# The Proving Ground online, and sieges on foot (2027-01-01, afternoon)
+- **The Proving Ground runs as a server of its own**, online as well: `PROVING=1 npm start`, no database, nothing saved (docs/PROVING_GROUND.md, "It goes online"). With `ARENA_URL` the game's start screen leads there. Not built yet: rooms, so everybody there is in one match.
+- **Sieges** (behind FRONT=1): forts are closed beside their gate; a held post stays held as long as somebody stands there; a town that is shut in goes hungry and strikes out although players stand on the ring, and stays hungry when it is attacked. Bots play the whole of it: tests/bots/frontCampaign.ts `siege:`.
+- Still uneven: an attack every three minutes on whoever holds a closed ring. The next step makes them rarer and real.
+
+# The Proving Ground: the pit (2027-01-01)
+- **Players fight each other, one, three or five to a side**, with `npm run proving` and nowhere else (docs/guests/proving_ground.md). Best of three rounds, bots in empty places, class, talents, gear and rank to be changed at any time, and after each round what every ability did.
+- `tests/bots/proving/duels.ts` lets every tree fight every other in seconds; the numbers, and what is still uneven, in docs/guests/classes.md.
+- Not built: bosses and the field for them. Not measured: a real graphics card, and how a class feels in somebody's hands.
+
 # The Crossing: the dev panel (2026-12-31)
 - The window "Developer" has this world's own pages: gear by power, its places and front, its quests (docs/FRONTLINE.md, "Trying it out"). The rights are as they were: what moves the war is answered on a server for building the game and refused online, also to the owner.
 - Its main buttons could not be clicked in either world since the glass look: they jumped away when pressed. Mended.

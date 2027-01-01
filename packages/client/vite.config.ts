@@ -9,13 +9,16 @@ const lagPort = Number(process.env.LAG_PORT ?? 8788);
 /** Tests must not reload because someone saved a file. */
 const frozen = process.env.CLIENT_NO_HMR === '1';
 
+/** `npm run proving`: that server stands alone, with nobody before it who would show the way to it. */
+const alone = process.env.SERVER_ALONE === '1';
+
 /** The game server behind the page's own address, for the dev server and for a served bundle alike. */
 const proxy = {
   '/ws-lag': { target: `ws://127.0.0.1:${lagPort}`, ws: true, rewrite: () => '/ws' },
   '/ws': { target: `ws://127.0.0.1:${serverPort}`, ws: true },
   // The second world: a server behind the first one (server neighbour.ts).
-  '/frontline/ws': { target: `ws://127.0.0.1:${serverPort}`, ws: true },
-  '/frontline/api': { target: `http://127.0.0.1:${serverPort}` },
+  '/frontline/ws': { target: `ws://127.0.0.1:${serverPort}`, ws: true, ...(alone ? { rewrite: () => '/ws' } : {}) },
+  '/frontline/api': { target: `http://127.0.0.1:${serverPort}`, ...(alone ? { rewrite: (path: string) => path.replace('/frontline', '') } : {}) },
   '/api': { target: `http://127.0.0.1:${serverPort}` },
 };
 const port = Number(process.env.CLIENT_PORT ?? 5173);
@@ -48,7 +51,7 @@ export default defineConfig({
   // Vite allows one dev server per cache directory. Tests bring their own, so they can run next to `npm run dev`.
   cacheDir: process.env.VITE_CACHE_DIR || 'node_modules/.vite',
   server: {
-    host: '127.0.0.1',
+    host: process.env.CLIENT_HOST || '127.0.0.1',
     port,
     strictPort: true,
     hmr: frozen ? false : undefined,

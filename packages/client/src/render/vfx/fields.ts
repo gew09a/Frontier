@@ -14,7 +14,7 @@ import { FIELD_FX, type FieldFx } from './data/skills/fields.ts';
 export interface FieldMarks { update(dt: number, time: number): void; clear(): void; dispose(): void }
 
 type FieldEvent = Extract<GameEvent, { e: 'field' }>;
-interface Live { ev: FieldEvent; fx: FieldFx; y: number; mark: number; edge: number; owed: number[]; beats: number; stir: BurstSpec[]; gone: number }
+interface Live { ev: FieldEvent; fx: FieldFx; y: number; mark: number; edge: number; /** Laid by a player I am fighting: a red rim says so, whatever it is. */ theirs: boolean; owed: number[]; beats: number; stir: BurstSpec[]; gone: number }
 const GONE_MS = 260, OPEN_MS = 240;
 const FWD = new THREE.Vector3(0, 0, 1);
 
@@ -34,8 +34,8 @@ export function createFields(ctx: GameContext, stage: Stage, rng: Rng): FieldMar
     ctx.bus.on('field', (ev) => {
       const fx = FIELD_FX[ev.field];
       if (!fx) return;
-      const y = ctx.groundHeight(ev.x, ev.z);
-      live.push({ ev, fx, y, mark: patch(ev), edge: fx.edge ? patch(ev) : -1, owed: fx.stir.map(() => 0), beats: 1, stir: fx.stir.map((s) => spread(s.spec, ev.r)), gone: 0 });
+      const y = ctx.groundHeight(ev.x, ev.z), by = ctx.state.entities.get(ev.src), theirs = by?.kind === 'player' && by.hostile;
+      live.push({ ev, fx, y, theirs, mark: patch(ev), edge: fx.edge || theirs ? patch(ev) : -1, owed: fx.stir.map(() => 0), beats: 1, stir: fx.stir.map((s) => spread(s.spec, ev.r)), gone: 0 });
       stage.play(fx.open, stage.aim(ev.x, y, ev.z));
     }),
     ctx.bus.on('fieldStop', (ev) => {
@@ -101,7 +101,8 @@ export function createFields(ctx: GameContext, stage: Stage, rng: Rng): FieldMar
         if (out >= 1) { drop(i); continue; }
         const up = outBack(clamp01((now - ev.start) / OPEN_MS)) * (1 - out), open = clamp01((now - ev.start) / OPEN_MS), r = ev.r * (0.4 + 0.6 * open);
         if (f.mark >= 0) stage.decals.put(f.mark, DecalStyle[fx.mark.style], r, fx.mark.p1, now * 0.0003, RAMP_ID[fx.ramp], fx.mark.stage, 1, out, 0, fx.mark.alpha, ev.id % 97, fx.mark.add ?? 0);
-        if (f.edge >= 0 && fx.edge) stage.decals.put(f.edge, DecalStyle.bless, r, 0.03, now * 0.0003, RAMP_ID[fx.edge.ramp], fx.edge.stage, 1, out, 0, 0.75, 3, 0.1);
+        if (f.edge >= 0 && f.theirs) stage.decals.put(f.edge, DecalStyle.bless, r, 0.05, now * 0.0003, RAMP_ID.rage, 1.5, 1, out, 0, 0.95, 3, 0.1);
+        else if (f.edge >= 0 && fx.edge) stage.decals.put(f.edge, DecalStyle.bless, r, 0.03, now * 0.0003, RAMP_ID[fx.edge.ramp], fx.edge.stage, 1, out, 0, 0.75, 3, 0.1);
         if (up > 0.02) thing(f, up, time);
         if (f.gone > 0) continue;
         for (let k = 0; k < fx.stir.length; k++) {

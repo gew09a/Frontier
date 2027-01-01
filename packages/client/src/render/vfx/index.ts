@@ -23,6 +23,7 @@ import { surfaceAt } from './surface.ts';
 import { KIT_MOMENTS } from './data/skills/kits.ts';
 import { AURA_MOMENTS } from './data/skills/auras.ts';
 import { createFields } from './fields.ts';
+import { createSideRings } from './sides.ts';
 import { createStrikes } from './strikes.ts';
 import { createVolleys } from './volley.ts';
 import { createWakes } from './wakes.ts';
@@ -61,7 +62,7 @@ export const createVfx: CreateModule = (ctx) => {
   const bolts = createBolts(ctx, stage, place, director, (ev) => boltFor(ev.abil, place.entity(ev.src)?.def ?? null), rng);
   const warnings = createWarnings(ctx, stage, place, director, rng);
   const volleys = createVolleys(ctx, stage, place, rng), strikes = createStrikes(ctx, stage, place, rng), wakes = createWakes(ctx, stage, place), waters = createWaters(ctx, stage);
-  const fields = createFields(ctx, stage, rng);
+  const fields = createFields(ctx, stage, rng), sides = createSideRings(ctx, stage);
   const auras = createAuraLoops(ctx, stage, place, rng);
   const bodies = createBodies(ctx, stage, place, rng);
   const hands = createHandiwork(ctx, stage, shake, rng);
@@ -305,7 +306,7 @@ export const createVfx: CreateModule = (ctx) => {
       hazards.update(dt, time);
       volleys.update();
       strikes.update(dt, time);
-      fields.update(dt, time);
+      fields.update(dt, time); sides.update();
       wakes.update();
       waters.update(dt);
       auras.update(dt, time);

@@ -193,6 +193,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     const zone = zoneOf(world, player);
     // Someone with damaged data may not even be storable. They leave all the same. What he has fought in is worn before it is written down for the last time (second world).
     try { lastWords(world, player); persistence?.saver.detach(player); } catch (err) { opts.log(`the last state of ${player.name} could not be saved: ${err instanceof Error ? err.stack : String(err)}`); }
+    zone.proving?.leave(player);
     partWith(world, player);
     despawnPlayer(zone, player);
     zone.broken.delete(player.id);
@@ -244,6 +245,11 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     opts.log(`${player.name} ${how} as ${player.classId}`);
   };
 
+  // On the Proving Ground a class is changed by becoming somebody new: the line goes over to him, and the client begins as if it had just come in.
+  world.onBecame = (old, now) => {
+    for (const s of sessions) if (s.joined?.player === old) { friends.leave(old); desk.leave(old); enter(s, zoneOf(world, now), now, 'goes on'); }
+  };
+
   const join = (s: Session, msg: Extract<ClientMsg, { t: 'join' }>): void => {
     if (s.joined || s.joining) return send(s, { t: 'error', code: 'already_joined', message: 'You are already in the world.' });
     clearTimeout(s.joinTimer);
@@ -257,7 +263,9 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
       return;
     }
     const zone = world.startZone;
-    enter(s, zone, spawnPlayer(zone, uniqueName(world, msg.name ?? 'Wanderer'), msg.classId ?? 'warrior'), 'joined');
+    const player = spawnPlayer(zone, uniqueName(world, msg.name ?? 'Wanderer'), msg.classId ?? 'warrior');
+    zone.proving?.enter(player);
+    enter(s, zone, player, 'joined');
   };
 
   const joinSaved = async (s: Session, p: Persistence, token: string | undefined, id: string | undefined): Promise<void> => {
