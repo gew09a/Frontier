@@ -3,6 +3,7 @@ import { stirUp, tierAt, tierOf, type Tier } from '../alert.ts';
 import { BY_OUTPOSTS } from '../line/whose.ts';
 import { isOurs, isWon, type War } from '../state.ts';
 import { homeOf } from '../theatre.ts';
+import { lastFell } from '../places/storm.ts';
 import { WAR } from '../tuning.ts';
 import { landOf, type FrontPlan, type NodeId } from '../types.ts';
 import type { Step } from '../war/step.ts';
@@ -31,7 +32,7 @@ export const placesOf = (plan: FrontPlan, w: War, near?: Partial<Record<NodeId, 
   call(id, n) { sendFrom(plan, w, id, n); }, mend(id, ms) { mendReady(plan, w, id, ms); },
   ready: (id) => fieldAt(plan, w, id),
   /** Somebody of theirs has just fallen in there, and we are still about. */
-  stormed(id) { const n = w.nodes[id], last = Math.max(0, ...[...n.camps, ...n.quarters, ...(n.siege?.stages ?? [])].map((c) => c.hitAt)); return n.phase === 'enemy' && (near?.[id] ?? 0) > 0 && last > 0 && w.now - last < MESH.help.hits ? near![id]! : 0; },
+  stormed(id) { const n = w.nodes[id], last = lastFell(n); return n.phase === 'enemy' && (near?.[id] ?? 0) > 0 && last > 0 && w.now - last < MESH.help.hits ? near![id]! : 0; },
   reach() { return reachOf(plan, this.side); },
   lack: (id) => (w.nodes[id].phase === 'enemy' ? Math.max(0, wholeAt(plan, id) * fedShare(w.front, id) - (w.budget[id] ?? 0)) + Math.max(0, roomAt(plan, id) - fieldAt(plan, w, id)) : 0),
 });
