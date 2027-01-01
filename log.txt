@@ -1,2 +1,2 @@
-first {"x":-189,"z":-876,"n":56,"near":["Wren","Old Harbin","Edda Kettle","Liss Thorne","Hollis Wray","Agnes Lidd","Dorcas Penn","Kit Farrow","Silas Sorrel","Petra Bell","Sander Tuck","Field Bench","Dorrit Ashcombe","Ysa Yarrow"]}
+first {"x":-189,"z":-876,"n":56,"near":["Wren","Old Harbin","Edda Kettle","Liss Thorne","Hollis Wray","Agnes Lidd","Dorcas Penn","Kit Farrow","Silas Sorrel","Petra Bell","Sander Tuck","Field Bench","Ysa Yarrow","Quent Quill"]}
 nobody gathers
