@@ -1,21 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontSiege.test.ts (10 tests) 24765ms
-   ✓ a place that is shut in (4)
-     ✓ goes hungry and strikes out while people of ours stand on the ring: that alone is no assault 4360ms
-     ✓ with nothing left to eat shows nobody who is not counted 638ms
-     ✓ with half its stores gone is not full again as soon as somebody attacks it: whoever lies ready inside takes the place of the fallen, and no more 2581ms
-     ✓ once one of them has fallen in there it is an assault, as long as somebody is about: nobody spreads out again and nobody sets out 1844ms
-   ✓ whoever holds a post (1)
-     ✓ holds it as long as he stands there, without touching a key for six minutes 5645ms
-   ✓ a quarter that is being stormed (1)
-     ✓ gets its new men running, out of a door or through the gate: nobody stands beside one of us all of a sudden 835ms
-   ✓ a fort (1)
-     ✓ has one way in: with the gate shut nobody walks in beside it, wherever it lies 3299ms
+ ✓ packages/server/test/frontHolds.test.ts (7 tests) 27785ms
+   ✓ what has been dug in (2)
+     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 5167ms
+     ✓ falls to a few where nobody has dug in yet 771ms
+   ✓ the towns (4)
+     ✓ have men lying ready round them for the front, and keep those who stand in their streets 19701ms
+     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 2126ms
 
  Test Files  1 passed (1)
-      Tests  10 passed (10)
-   Start at  20:09:30
-   Duration  24.91s (tests 100%)
+      Tests  7 passed (7)
+   Start at  20:09:37
+   Duration  34.35s (tests 81%, transform 15%, import 4%)
 
