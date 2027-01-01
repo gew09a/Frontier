@@ -1,1 +1,47 @@
-N 60 seed 2: the coast is ours after 11 days. 7861 hours played. 0.1 took Northwatch (post), 13 of us against 87 and 58 who lie ready, 148 to fell, stores 0.93, ring 0.20, chance 0.92; 0.1 took Greenfield (village), 24 of us against 140 and 252 who lie ready, 456 to fell, stores 1.00, ring 0.20, chance 0.92; 0.7 took Saltmouth (village), 9 of us against 69 and 0 who lie ready, 87 to fell, stores 0.09, ring 0.86, chance 0.92; 1.2 took Northwood Mill (works), 24 of us against 133 and 48 who lie ready, 171 to fell, stores 0.09, ring 0.99, chance 0.92; 1.2 took Longbridge (village), 24 of us against 162 and 8 who lie ready, 169 to fell, stores 0.20, ring 1.00, chance 0.92; 2.0 took Riverwatch (post), 14 of us against 87 and 203 who lie ready, 284 to fell, stores 0.32, ring 1.00, chance 0.92; 2.2 took Southwood Camp (works), 27 of us against 135 and 110 who lie ready, 234 to fell, stores 0.15, ring 0.85, chance 0.92; 2.3 took Stonehill Quarry (works), 24 of us against 134 and 454 who lie ready, 584 to fell, stores 0.43, ring 0.91, chance 0.70; 5.0 took Eastbrook (village), 25 of us against 164 and 473 who lie ready, 635 to fell, stores 0.27, ring 1.00, chance 0.62; 5.2 took Highridge Mine (post), 14 of us against 86 and 14 who lie ready, 94 to fell, stores 0.24, ring 1.00, chance 0.92; 7.2 took Southford (village), 27 of us against 164 and 65 who lie ready, 222 to fell, stores 0.09, ring 0.99, chance 0.92; 7.9 took Vhar War Camp (warcamp), 36 of us against 173 and 0 who lie ready, 195 to fell, stores 0.09, ring 1.00, chance 0.92; 10.2 took Eastgate (town), 44 of us against 364 and 310 who lie ready, 649 to fell, stores 0.13, ring 1.00, chance 0.75
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ tests/integration/landSense.test.ts (20 tests) 77879ms
+   ✓ hollowdown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 7781ms
+   ✓ sallowfen (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2935ms
+   ✓ elderwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 5064ms
+   ✓ skerrow (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3518ms
+   ✓ dawnreach (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 6112ms
+   ✓ highmarch (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3536ms
+   ✓ amberveldt (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 5058ms
+   ✓ jadewater (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4987ms
+   ✓ sunscar (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3648ms
+   ✓ frostmere (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4394ms
+   ✓ gloamwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2281ms
+   ✓ palewaste (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3043ms
+   ✓ cinderlands (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4698ms
+   ✓ stormcrown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2328ms
+   ✓ wyrmspine (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1648ms
+   ✓ riven (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2194ms
+   ✓ hollowdown, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 3947ms
+   ✓ sallowfen, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2812ms
+   ✓ knows how much ground every kind of thing covers 6975ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  16:49:16
+   Duration  88.15s (tests 88%, transform 10%, import 2%)
+
