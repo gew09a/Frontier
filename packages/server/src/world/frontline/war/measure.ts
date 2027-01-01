@@ -19,7 +19,7 @@ export const slightly = (here: number, made: number): number => Math.max(SLIGHTL
 function madeFor(f: FrontWar, e: EnemyEntity): { people: number; what: 'man' | 'officer' | 'captain' } | null {
   const s = frontSpawn(e.slot?.spawn), r = f.foes.get(e.id), size = (id: NodeId): number => PLACE_SIZE[kindAt(f.plan, id)].people;
   if (s) return s.picket !== undefined ? { people: PLACE_SIZE.picket.people, what: 'man' } : f.war.nodes[s.front].phase !== 'enemy' ? null : { people: s.key.startsWith('guard.') || s.captain || s.officer ? size(s.front) : size(s.front), what: s.captain ? 'captain' : s.officer || s.key.startsWith('guard.') ? 'officer' : 'man' };
-  const q = outpostSpawn(e.slot?.spawn), at = (id: OutpostId): number => AT_POST[Math.min(4, Math.floor(f.war.front?.posts[id]?.built ?? 1))]!; if (q) { const c = q.chief ? chiefOf(q.outpost, Math.floor(f.war.front?.posts[q.outpost]?.built ?? 2)) : null; return c ? { people: c.people, what: c.as } : { people: at(q.outpost), what: 'man' }; }
+  const q = outpostSpawn(e.slot?.spawn), at = (id: OutpostId): number => AT_POST[Math.min(4, Math.floor(f.war.front?.posts[id]?.built ?? 1))]!; if (q) { const c = q.chief ? chiefOf(q.outpost, Math.floor(f.war.front?.posts[q.outpost]?.built ?? 2)) : null; return c ? { people: c.people, what: 'captain' } : { people: at(q.outpost), what: 'man' }; }
   if (!r) return null;
   if (r.t === 'outpost') return { people: Math.max(1, Math.min(5, Math.round((f.war.front?.posts[r.id]?.fight?.came ?? 4) / 2.4))), what: 'man' };
   if (r.t === 'band') { const b = f.war.front?.bands.find((o) => o.id === r.band); return { people: b ? Math.max(1, Math.min(5, Math.round(b.came / 2.4))) : 2, what: 'man' }; }
