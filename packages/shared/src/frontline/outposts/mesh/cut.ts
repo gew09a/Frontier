@@ -49,7 +49,7 @@ export function tendShut(s: Round, ms: number, say: (id: NodeId, shut: boolean) 
   for (const d of plan.nodes) {
     if (d.ring === 0) continue; if (p.side(d.id) !== 'theirs') { delete food[d.id]; delete all[d.id]; delete o.field?.[d.id]; continue; } const t = all[d.id];
     if (shut.has(d.id)) { if (t?.cut === undefined) { (all[d.id] ??= { sallyAt: now + MESH.sally.every[1] }).cut = now; say(d.id, true); } } else if (t?.cut !== undefined) { delete t.cut; delete t.reliefAt; say(d.id, false); }
-    const had = food[d.id] ?? 1, now_ = shut.has(d.id) ? had - (ms / (storesOf(d) * HOUR)) * goes : had + ms / (q.fills * HOUR); if (now_ >= 1) delete food[d.id]; else food[d.id] = Math.max(0, now_);
+    p.mend?.(d.id, ms); const had = food[d.id] ?? 1, now_ = shut.has(d.id) ? had - (ms / (storesOf(d) * HOUR)) * goes : had + ms / (q.fills * HOUR); if (now_ >= 1) delete food[d.id]; else food[d.id] = Math.max(0, now_);
   }
 }
 /** So many hours does what a place has in store last with a dozen of us about. */
