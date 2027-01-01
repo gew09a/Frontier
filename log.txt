@@ -1,24 +1,31 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 12135ms
-   ✓ trouble in the world (5)
-     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 4802ms
-     ✓ whoever lets go of a post has his breath back before it mends 539ms
-     ✓ a road through the gate: they come at the banner of the place beside it out of its side 447ms
-     ✓ a den and a ruin have somebody in them, and end when he is down 425ms
- ✓ packages/client/test/front-next.test.ts (9 tests) 668ms
- ✓ packages/client/test/used-land.test.ts (4 tests) 2376ms
-   ✓ a land that is used (4)
-     ✓ is never in the first world, and can be switched off 1268ms
-     ✓ goes further with the second strength, and stays gentle on people 544ms
-     ✓ leaves what one looks for its own colours, and lifts beasts only where the ground is dark 378ms
- ✓ packages/server/test/frontBench.test.ts (1 test) 6748ms
-   ✓ the workshop of every place (1)
-     ✓ has a bench one gets near enough to, on foot, from the road side of the house 5881ms
+ ✓ packages/server/test/frontStreets.test.ts (12 tests) 15688ms
+   ✓ what stands in the streets (4)
+     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 546ms
+     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 335ms
+     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 2730ms
+   ✓ the way through while somebody is there (1)
+     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 5204ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
 
- Test Files  4 passed (4)
-      Tests  19 passed (19)
-   Start at  07:00:13
-   Duration  22.37s (tests 99%)
+ ✓ packages/client/test/continent.test.ts (19 tests) 34549ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 10193ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 8414ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 13875ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 1338ms
+ ✓ packages/client/test/talents-ui.test.ts (11 tests) 47ms
+ ✓ packages/server/test/frontSeek.test.ts (3 tests) 806ms
+ ✓ packages/shared/test/frontTales.test.ts (3 tests) 30ms
+
+ Test Files  5 passed (5)
+      Tests  48 passed (48)
+   Start at  06:59:42
+   Duration  56.90s (tests 90%, transform 6%, import 3%)
 
