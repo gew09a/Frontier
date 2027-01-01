@@ -90,11 +90,11 @@ function step(g: Group, ms: number): void {
 /** How many have to fall before so many of us have it. */
 function foesAt(id: NodeId, n: number): number {
   const d = nodeOf(plan, id), k = placeOf(d), z = PLACE_SIZE[k], own = F.fieldAt(plan, w, id), open = w.front!.towns?.[id]?.cut === undefined, next = linksOf(plan, id).reduce((m, l) => m + (w.nodes[l.to].phase === 'enemy' ? F.freeAt(plan, w, l.to) : 0), 0);
-  return Math.min(z.stands, w.budget[id] ?? 0) + GUESS.rest * z.stands * F.fedShare(w.front, id) + (open ? Math.min(own + next, n * GUESS.helped * (k === 'post' ? F.MESH.help.post : 1)) : own);
+  return Math.min(z.stands, w.budget[id] ?? 0) + GUESS.rest * z.stands * F.fedShare(w.front, id) + (open ? Math.min(own + next, n * GUESS.helped * (k === 'post' && d.ring === 1 ? F.MESH.help.first : 1)) : own);
 }
 /** Whoever has come to help is missing where he came from; and whoever lay ready in a town that is shut in has gone into its streets. */
 function drain(id: NodeId, n: number): void {
-  const open = w.front!.towns?.[id]?.cut === undefined, from = [id, ...(open ? linksOf(plan, id).map((l) => l.to).filter((q) => w.nodes[q].phase === 'enemy') : [])].map((q, i) => ({ q, has: i ? F.freeAt(plan, w, q) : F.fieldAt(plan, w, q) })), all = from.reduce((m, q) => m + q.has, 0), came = Math.min(all, n * (open ? GUESS.helped * (placeOf(nodeOf(plan, id)) === 'post' ? F.MESH.help.post : 1) : GUESS.fells)); if (all > 0) for (const { q, has } of from) F.sendFrom(plan, w, q, (came * has) / all);
+  const open = w.front!.towns?.[id]?.cut === undefined, from = [id, ...(open ? linksOf(plan, id).map((l) => l.to).filter((q) => w.nodes[q].phase === 'enemy') : [])].map((q, i) => ({ q, has: i ? F.freeAt(plan, w, q) : F.fieldAt(plan, w, q) })), all = from.reduce((m, q) => m + q.has, 0), came = Math.min(all, n * (open ? GUESS.helped * (placeOf(nodeOf(plan, id)) === 'post' && nodeOf(plan, id).ring === 1 ? F.MESH.help.first : 1) : GUESS.fells)); if (all > 0) for (const { q, has } of from) F.sendFrom(plan, w, q, (came * has) / all);
 }
 const chance = (id: NodeId, n: number): number => { const k = placeOf(nodeOf(plan, id)), us = n * Math.min(1, n / (0.8 * PLACE_SIZE[k].people)); return clamp((GUESS.even_ - (foesAt(id, n) * GUESS.tough[k]) / (us * GUESS.fells)) / GUESS.sure, 0.02, 0.92); };
 /** Pioneers can get there from a place of ours: none of theirs sits beside the road. */
