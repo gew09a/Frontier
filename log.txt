@@ -1,40 +1,18 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontOutposts.test.ts (33 tests) 80238ms
-   ✓ where the outposts lie (3)
-     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 3075ms
-     ✓ is the same every time, and another one on another land 3238ms
-   ✓ what an outpost blocks (1)
-     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1650ms
-   ✓ the first morning (2)
-     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 822ms
-   ✓ taking an outpost (5)
-     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 437ms
-     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 821ms
-   ✓ the front (13)
-     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 4104ms
-     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 2545ms
-     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1018ms
-     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1262ms
-     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 426ms
-     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 629ms
-     ✓ never comes back to the portal 5222ms
-     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 15720ms
-     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 3769ms
-   ✓ the ring as it gets longer (2)
-     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 4397ms
-   ✓ how long it takes (4)
-     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 29984ms
- ✓ packages/client/test/front-ears.test.ts (13 tests) 12623ms
-   ✓ the war by ear (13)
-     ✓ renders every sound clean: finite, centred, at its level, without a click in front or behind 10614ms
-     ✓ lets one hear a wagon before one sees it, going by, and gone 586ms
- ✓ packages/server/test/frontSlaves.test.ts (5 tests) 36ms
- ✓ packages/client/test/audio-helper.test.ts (3 tests) 40ms
+ ✓ packages/server/test/frontGear.test.ts (32 tests) 1762ms
+   ✓ beasts (3)
+     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 452ms
+ ✓ packages/client/test/talents-ui.test.ts (11 tests) 80ms
+ ✓ packages/client/test/front-gates.test.ts (5 tests) 360938ms
+   ✓ leads home through a gate from every side, and out again 407ms
+   ✓ does not lead in circles round the camp, whatever the road says 4144ms
+   ✓ nor from one trunk to the next with the camp between them 356355ms
+ ✓ packages/server/test/frontPace.test.ts (8 tests) 201ms
 
  Test Files  4 passed (4)
-      Tests  54 passed (54)
-   Start at  04:02:03
-   Duration  98.50s (tests 95%, transform 4%, import 2%)
+      Tests  56 passed (56)
+   Start at  04:01:43
+   Duration  375.81s (tests 97%, transform 2%, import 1%)
 
