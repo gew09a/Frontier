@@ -1,33 +1,44 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-ears.test.ts (13 tests) 14187ms
-   ✓ the war by ear (13)
-     ✓ renders every sound clean: finite, centred, at its level, without a click in front or behind 9273ms
-     ✓ lets one hear a wagon before one sees it, going by, and gone 436ms
- ✓ packages/server/test/frontHolds.test.ts (7 tests) 12069ms
-   ✓ what has been dug in (2)
-     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 2718ms
-     ✓ falls to a few where nobody has dug in yet 370ms
-   ✓ the towns (4)
-     ✓ have men lying ready round them for the front, and keep those who stand in their streets 8971ms
- ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 4521ms
-   ✓ what stands at a node (7)
-     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1191ms
-     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 3224ms
- ✓ packages/client/test/front-way-ring.test.ts (3 tests) 7750ms
-   ✓ the arrow and the ring round the portal (3)
-     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 1881ms
-     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 2849ms
-     ✓ where there is no gap it leads through the weakest one, and says so 489ms
- ✓ packages/server/test/frontPace.test.ts (8 tests) 120ms
- ✓ packages/server/test/frontSlaves.test.ts (5 tests) 32ms
- ✓ packages/server/test/frontBench.test.ts (1 test) 9479ms
-   ✓ the workshop of every place (1)
-     ✓ has a bench one gets near enough to, on foot, from the road side of the house 7441ms
+ ✓ packages/server/test/frontMesh.test.ts (16 tests) 24432ms
+   ✓ the levels (4)
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 1960ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 11292ms
+   ✓ what is cut off (5)
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 514ms
+     ✓ lives on what it has in store for days, the longer the fewer of us are about, and hardly loses any of it with nobody on 530ms
+     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 4636ms
+   ✓ what they do against us (2)
+     ✓ leaves us alone with nobody on but for a few 4297ms
+   ✓ a place of ours behind our line (3)
+     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 345ms
+ ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 10792ms
+   ✓ trouble in the world (5)
+     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 6428ms
+     ✓ whoever lets go of a post has his breath back before it mends 1110ms
+     ✓ a road through the gate: they come at the banner of the place beside it out of its side 470ms
+     ✓ a den and a ruin have somebody in them, and end when he is down 452ms
+stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
+slowest way: 110 ms
 
- Test Files  7 passed (7)
-      Tests  44 passed (44)
+ ✓ packages/server/test/frontDev.test.ts (4 tests) 9321ms
+   ✓ the dev panel in The Crossing (4)
+     ✓ lets the owner go anywhere online, and never move the war the others play in 1352ms
+     ✓ moves the war on a server for building the game 2707ms
+ ✓ packages/client/test/front-next.test.ts (9 tests) 649ms
+stdout | packages/server/test/frontAssault.test.ts > a post > stands full of squads, falls quarter by quarter with its officer, and is ours after three waves
+67 5 5 5 5 5 5 5 5 5 6 5 6 5 officers Vhar Master Slinger gap 15.0
+
+ ✓ packages/server/test/frontAssault.test.ts (1 test) 7332ms
+   ✓ a post (1)
+     ✓ stands full of squads, falls quarter by quarter with its officer, and is ours after three waves 6507ms
+ ✓ packages/server/test/frontReign.test.ts (5 tests) 1390ms
+   ✓ whose land it is (2)
+     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1077ms
+
+ Test Files  6 passed (6)
+      Tests  40 passed (40)
    Start at  13:23:02
-   Duration  51.24s (tests 95%, import 5%)
+   Duration  59.27s (tests 92%, transform 6%, import 2%)
 
