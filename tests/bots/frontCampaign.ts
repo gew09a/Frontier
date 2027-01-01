@@ -1,0 +1,104 @@
+import { writeFileSync } from 'node:fs';
+import { CONTINENT, type ClassId } from '@frontier/shared';
+import { fedShare, homeOf, outpostNet, siteNo, wholeAt, type Band, type OutpostDef, type OutpostId } from '@frontier/shared/frontline';
+import { chainTo, spread } from '../../packages/shared/src/frontline/outposts/mesh/spread.ts';
+import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
+import { outpostSpawn, warOf } from '../../packages/server/src/world/frontline/outposts/state.ts';
+import { warIn, type FrontWar } from '../../packages/server/src/world/frontline/war/state.ts';
+import { installRealLand } from '../../packages/server/src/world/land.ts';
+import { createArena, type Arena } from './arena.ts';
+import { createGroup, far, live, type Group } from './frontGroup.ts';
+import { isShut, layFor, nextOfRing, ringFor, stand, towards } from './frontStand.ts';
+import { createWatch, type Watch } from './frontWatch.ts';
+
+/**
+ * The larger fights of the front, played by a group of bots on the real land with real enemies (docs/FRONTLINE.md, "Bots at the front").
+ *   WORLD=frontline FRONT=1 DEEP=1 npx tsx tests/bots/frontCampaign.ts <what> [people 5, or ranger, warrior+mage] [seeds 1]
+ *   camp:2 camp:3 camp:4     a camp of theirs of that stage in the ring round us, from our line until it is ours; of those our ground touches, or the one named: camp:2:o449
+ *   hold                     a small post is taken and held for 30 minutes, whatever they send
+ *   push:8 push:20           so many come on foot for a post of ours, where the group stands
+ *   ring:shore.1             from our line round a place until it is shut in, then until its stores are down. SAVE=file writes the war down for a storm (frontSolo.ts, WAR=file)
+ * POWER=120 and RANK=4 dress them otherwise than people are by then, TRACE=1 tells it as it goes, MOST=60 minutes at most, SEED=3 only that one.
+ */
+const [what = 'camp:2', who = '5', seeds = '1'] = process.argv.slice(2), [kind, part = '', only = ''] = what.split(':') as [string, string?, string?], TRACE = !!process.env.TRACE, MOST = Number(process.env.MOST ?? (kind === 'ring' ? 240 : 40)), HOUR = 3_600_000;
+const crew: number | ClassId[] = /^\d+$/.test(who) ? Number(who) : (who.split('+') as ClassId[]);
+/** What people wear by then, and what they have learned (gear/reckon.ts, `powerAfter`): the first evening; the second day; the fourth. */
+const BY_THEN = { 2: [108, 2], 3: [118, 3], 4: [128, 5] } as const;
+const dressed = (stage: 2 | 3 | 4): { power: number; rank: number } => ({ power: Number(process.env.POWER ?? BY_THEN[stage][0]), rank: Number(process.env.RANK ?? BY_THEN[stage][1]) });
+installRealLand();
+
+interface Run { a: Arena; f: FrontWar; g: Group; w: Watch }
+const begin = (a: Arena, f: FrontWar, seed: number, at: OutpostDef, stage: 2 | 3 | 4, about: (id: OutpostId) => boolean): Run => { const say = { t: (_: string): void => {} }, g = createGroup(a, crew, { ...dressed(stage), seed, at, say: (t) => say.t(t) }), w = createWatch(a, f, g, about, TRACE); say.t = w.say; a.run(4000); /* By now tents and fences stand there: not in the middle of one. */ g.place(at); a.run(1000); return { a, f, g, w }; };
+const menOf = (a: Arena, id: OutpostId): EnemyEntity[] => [...a.zone.enemies.values()].filter((e) => live(e) && outpostSpawn(e.slot?.spawn)?.outpost === id);
+/** Whoever has come for a post, or stands at it, and is near it. */
+const foesAt = ({ a, f }: Pick<Run, 'a' | 'f'>, d: { x: number; z: number }, m = 45): EnemyEntity[] => [...a.zone.enemies.values()].filter((e) => live(e) && f.foes.has(e.id) && far(e.move, d) < m);
+/** One step towards having a post: its men first, then the fire. True: it is ours, and joined. */
+function take(r: Run, d: OutpostDef): boolean {
+  tell(r, d);
+  const { f, g, a } = r, p = warOf(f).posts[d.id]!; if (p.by === 'ours') return true; const head = g.lead(); if (!head) return false; const men = [...menOf(a, d.id), ...foesAt(r, d)];
+  if (far(head.p.move, d) > 75) { g.doing = `on the way to ${d.id}`; g.to(d, 60); return false; } if (men.length) { g.doing = `looking for the men of ${d.id}`; if (g.hunt(men)) return false; }
+  g.doing = p.held?.by === 'ours' ? `waiting for our men at ${d.id}` : `raising the banner at ${d.id}`; g.to(d, 6); return false;
+}
+/** With WHERE=1 every ten seconds where everybody is. */
+let toldAt = 0; const tell = ({ g, a, f }: Run, d: OutpostDef): void => { if (!process.env.WHERE || a.now - toldAt < 10_000) return; toldAt = a.now; console.log(`     ${g.doing}: ${g.team.map((s) => `${s.p.classId[0]}${Math.round((100 * s.p.hp) / s.p.stats.maxHp)} ${Math.round(s.p.move.x)},${Math.round(s.p.move.z)}`).join(' ')}; ${Math.round(far(g.team[0]!.p.move, d))} m from ${d.id}, ${warOf(f).posts[d.id]!.men.toFixed(1)} men`); };
+const attacks = (w: Watch): string => `${w.came.length} against it${w.came.length ? `: ${w.came.map((c) => `${c.men} ${c.why} (${c.end})`).join(', ')}` : ''}`;
+const line = (r: Run, text: string): void => {
+  const { g, w } = r, m = (v: number): string => (v / 60_000).toFixed(1), all = g.spent.fight + g.spent.rest + g.spent.walk + g.spent.wait;
+  console.log(`${what} by ${who}, power ${dressed(stageOf()).power}, seed ${seedNow}: ${text}; ${w.min().toFixed(1)} min (fight ${m(g.spent.fight)}, breath ${m(g.spent.rest)}, walk ${m(g.spent.walk)}, wait ${m(g.spent.wait)} of ${m(all)}), ${g.falls} falls, ${g.wipes} times nobody left, ${g.kills} fell, at most ${g.most} on them, ${w.idle.most} stood by (${w.idle.seconds} s)${g.quiet.length ? `\n   quiet: ${g.quiet.map((q) => `${q.min.toFixed(1)} min ${q.what}`).join('; ')}` : ''}`);
+  if (!TRACE) for (const l of w.lines) console.log(`   ${l}`);
+};
+let seedNow = 1; const stageOf = (): 2 | 3 | 4 => (kind === 'camp' ? (Number(part) as 2 | 3 | 4) : kind === 'ring' && part !== 'shore.1' ? 3 : 2);
+
+/** The one of ours next to a post of theirs, from which one would go for it. */
+const nextOurs = (f: FrontWar, i: number): OutpostDef | null => { const net = outpostNet(f.plan), l = layFor(f), { far: m } = spread(net, [i], () => true, 2000); let best: OutpostDef | null = null, least = Infinity; net.sites.forEach((s, j) => { if (s.post && l.side[j] === 'ours' && m[j]! < least) { least = m[j]!; best = s.post; } }); return best; };
+
+function camp(seed: number, stage: 2 | 3 | 4): void {
+  const a = createArena(CONTINENT, seed, { start: 'continent' }), f = warIn(a.zone)!, net = outpostNet(f.plan); a.run(1000); const days = [0, 0, 0.1, 1.2, 4][stage]!; stand(f, new Set(layFor(f).side.flatMap((v, i) => (v === 'ours' && net.sites[i]!.post ? [i] : []))), { days, alert: [0, 0, 5, 25, 45][stage] });
+  const l = layFor(f), all = net.sites.flatMap((s, i) => (s.post && l.camp[i] && l.front[i] && (only ? s.id === only : net.near[i]!.some((j) => l.side[j] === 'ours' && l.fed[j])) ? [i] : [])), i = all[seed % all.length]!, d = net.sites[i]!.post!, p = warOf(f).posts[d.id]!; p.built = stage; p.men = Math.max(p.men, [0, 0, 9, 12, 16][stage]!); const first = Math.round(p.men), at = nextOurs(f, i)!;
+  const r = begin(a, f, seed, at, stage, (id) => id === d.id), { g, w } = r; w.say(`${d.id} (${d.lie}), stage ${stage}, ${first} men, ${Math.round(far(at, d))} m from ${at.id} of ours`); let clear = 0, banner = 0, mine = 0; g.also = () => (banner ? foesAt(r, d) : []);
+  a.run(MOST * 60_000, () => { const q = warOf(f).posts[d.id]!; w.look(); if (!clear && q.men < 0.5) { clear = w.min(); w.say('nobody of theirs is left'); } if (!banner && q.held?.by === 'ours') { banner = w.min(); w.say('our banner is up'); } if (q.by === 'ours') mine ||= w.min(); if (g.wipes >= 4 || (mine && w.min() - mine > 1 && ((!q.fight && !w.onTheWay()) || w.min() - mine > 20))) return true; if (g.busy()) return false; if (take(r, d)) { g.doing = `standing at ${d.id}, which is ours`; g.to(d, 6); } return false; });
+  g.end(); line(r, `${warOf(f).posts[d.id]!.by === 'ours' ? 'OURS' : 'NOT TAKEN'}, ${d.lie}, ${first} men; empty after ${clear ? clear.toFixed(1) : '-'}, banner ${banner ? banner.toFixed(1) : '-'}, joined ${mine ? mine.toFixed(1) : '-'}; ${attacks(w)}`);
+}
+
+/** A small post beside our line is taken; then they stay. */
+function hold(seed: number): void {
+  const a = createArena(CONTINENT, seed, { start: 'continent' }), f = warIn(a.zone)!, net = outpostNet(f.plan); a.run(1000); const l = layFor(f), small = net.sites.flatMap((s, i) => (s.post && l.side[i] === 'theirs' && l.front[i] && !l.camp[i] && warOf(f).posts[s.post.id]!.men >= 1 && net.near[i]!.some((j) => l.side[j] === 'ours') ? [i] : [])), i = small[(seed * 7) % small.length]!, d = net.sites[i]!.post!;
+  const r = begin(a, f, seed, nextOurs(f, i)!, 2, (id) => id === d.id), { g, w } = r; w.say(`${d.id} (${d.lie})`); g.also = () => foesAt(r, d); let joined = 0, lost = 0, had = false;
+  a.run(MOST * 60_000, () => { const q = warOf(f).posts[d.id]!, own = q.by === 'ours'; w.look(); if (own && !joined) joined = w.min(); if (had && !own && q.held?.by !== 'ours') lost++; had = own || q.held?.by === 'ours'; if (joined && w.min() - joined > 30) return true; if (g.wipes >= 4) return true; if (g.busy()) return false; if (!take(r, d)) return false; g.doing = `standing at ${d.id}, which is ours`; g.to(d, 6); return false; });
+  g.end(); line(r, `${warOf(f).posts[d.id]!.by === 'ours' ? 'HELD' : 'LOST'}, joined after ${joined ? joined.toFixed(1) : '-'}, lost ${lost} times, ${attacks(w)}`);
+}
+
+/** So many of theirs on foot from whoever would send them, against a post of ours where a group stands. */
+function push(seed: number, men: number): void {
+  const a = createArena(CONTINENT, seed, { start: 'continent' }), f = warIn(a.zone)!, net = outpostNet(f.plan); a.run(1000); const l = layFor(f), home = siteNo(net, homeOf(f.plan).id), camps = net.sites.flatMap((s, i) => (s.post && l.camp[i] && l.side[i] === 'theirs' ? [i] : [])), from = camps[seed % camps.length]!;
+  // One that has been ours for an hour, a little before our line: there they may take it.
+  const q = spread(net, [from], (i) => l.side[i] === 'theirs', 1500), aim = net.sites.flatMap((s, i) => (s.post && l.front[i] && l.side[i] === 'theirs' && !l.camp[i] && q.far[i]! > 90 && q.far[i]! < 700 && net.near[i]!.some((j) => l.side[j] === 'ours') ? [i] : [])).sort((x, y) => q.far[x]! - q.far[y]!)[0]; if (aim === undefined) { console.log(`push seed ${seed}: no such post`); return; }
+  const own = new Set(l.side.flatMap((v, i) => (v === 'ours' && net.sites[i]!.post ? [i] : []))); own.add(aim); stand(f, own, { days: men > 12 ? 1 : 0.1, alert: men > 12 ? 25 : 5 }); void home;
+  const d = net.sites[aim]!.post!, r = begin(a, f, seed, d, men > 12 ? 3 : 2, (id) => id === d.id), { g, w } = r, l2 = layFor(f), way = spread(net, [from], (i) => i === aim || l2.side[i] === 'theirs', 3000), chain = chainTo(way, aim); if (chain.length < 2) { console.log(`push seed ${seed}: no way from ${net.sites[from]!.id}`); return; }
+  w.say(`${d.id} (${d.lie}), ${Math.ceil(warOf(f).posts[d.id]!.men)} of ours there; ${men} from ${net.sites[from]!.id}, over ${chain.length - 1} links`); g.also = () => foesAt(r, d);
+  const ids = chain.map((i) => net.sites[i]!.id), o = warOf(f); o.bands.push({ id: o.ids++, side: 'theirs', job: 'take', why: 'retake', load: 0, men, came: men, home: ids[0]!, from: ids[0]!, via: ids.slice(1), at: 0 } as Band); let fought = 0, over = 0, soldiers = 0;
+  a.run(MOST * 60_000, () => { const p = warOf(f).posts[d.id]!; w.look(); if (p.fight && !fought) { fought = w.min(); soldiers = Math.ceil(p.men); } if (fought && !p.fight && !foesAt(r, d, 90).length) { over ||= w.min(); if (w.min() - over > 0.5) return true; } if (g.wipes >= 3 || (!fought && w.min() > 15 && !warOf(f).bands.some((b) => b.via.at(-1) === d.id))) return true; if (g.busy()) return false; g.doing = `standing at ${d.id}`; if (p.by !== 'ours') { take(r, d); return false; } g.to(d, 6); return false; });
+  g.end(); const p = warOf(f).posts[d.id]!; line(r, `${p.by === 'ours' ? 'HELD' : 'LOST'}; they were there after ${fought ? fought.toFixed(1) : '-'} min, beaten after ${over ? (over - fought).toFixed(1) : '-'}; soldiers ${soldiers} -> ${Math.ceil(p.men)}`);
+}
+
+/** Round a place, post by post, until it is shut in; then whoever comes is met, and for the rest the clock runs fast until its stores are down. */
+function ring(seed: number): void {
+  const a = createArena(CONTINENT, seed, { start: 'continent' }), f = warIn(a.zone)!, net = outpostNet(f.plan), n = f.plan.nodes.find((q) => q.id === part)!; a.run(1000); const first = part === 'shore.1'; if (!first) stand(f, towards(f, n.id), { days: n.ring, alert: 8 * n.ring, places: f.plan.nodes.filter((q) => q.ring > 0 && q.ring < n.ring && far(q, n) < 1800).map((q) => q.id) });
+  const sites = (ids: readonly number[]): OutpostId[] => ids.map((i) => net.sites[i]!.post!.id), begun = ringFor(f, n.id), start = nextOfRing(f, begun, homeOf(f.plan)), r = begin(a, f, seed, nextOurs(f, start)!, stageOf(), (id) => { const s = net.sites[siteNo(net, id)]!; return far(s, n) < 620; }), { g, w } = r; w.say(`${n.name}: ${Math.round(f.war.budget[n.id] ?? 0)} men; the smallest ring is ${begun.length} posts (${sites(begun).join(' ')}), nearest to ours ${net.sites[start]!.id}`);
+  let aim = -1, closed = 0, taken = 0, lost = 0, war0 = 0, opened = 0, began = a.now; const mine = new Set<string>(); g.also = () => { const h = g.lead(); return h ? foesAt(r, h.p.move, 40) : []; };
+  a.run(MOST * 60_000, () => {
+    const o = warOf(f); w.look(); if (g.wipes >= 8) return true; const shut = isShut(f, n.id), food = o.food?.[n.id] ?? 1;
+    if (shut && !closed) { closed = w.min(); war0 = f.war.now; w.say(`the ring is closed after ${closed.toFixed(1)} min, ${taken} posts taken, ${lost} lost again; ${Math.round(f.war.budget[n.id] ?? 0)} men inside`); } if (closed && !shut && aim < 0) opened++; if (closed && food <= 0.02) return true;
+    for (const id of mine) if (o.posts[id as OutpostId]!.by !== 'ours' && !o.posts[id as OutpostId]!.held) { mine.delete(id); lost++; }
+    // Somebody is on his way to one of ours here, or at it already: there.
+    const post = (id: string): OutpostDef => net.sites[siteNo(net, id)]!.post!, head = g.lead(), asked = Object.entries(o.posts).filter(([id, p]) => p.fight && (p.by === 'ours' || p.held?.by === 'ours') && far(post(id), n) < 700).map(([id]) => post(id)), coming = o.bands.filter((b) => b.side === 'theirs' && b.job === 'take' && far(post(b.via.at(-1)!), n) < 700).map((b) => post(b.via.at(-1)!)), danger = head ? [...asked, ...(closed ? coming : [])].sort((x, y) => far(x, head.p.move) - far(y, head.p.move))[0] : undefined;
+    f.fast = closed && shut && !danger && !g.on().length ? 30 : 1; if (g.busy()) return false; if (danger && (closed || far(danger, head!.p.move) < 250)) { aim = -1; g.doing = `meeting whoever comes for ${danger.id}`; if (o.posts[danger.id]!.by !== 'ours') { take(r, danger); return false; } const men = foesAt(r, danger, 60); if (men.length && far(head!.p.move, danger) < 60) { g.hunt(men); return false; } g.to(danger, 6); return false; }
+    if (shut) { aim = -1; g.doing = 'holding the ring'; g.wait(); return false; }
+    if (aim < 0 || o.posts[net.sites[aim]!.post!.id]!.by === 'ours') { if (aim >= 0) { taken++; mine.add(net.sites[aim]!.id); w.say(`${net.sites[aim]!.id} joined, ${((a.now - began) / 60_000).toFixed(1)} min for it`); } began = a.now; aim = nextOfRing(f, ringFor(f, n.id), head?.p.move ?? n); if (aim < 0) { w.say('ODD no post left to take, and the ring is open'); return true; } }
+    take(r, net.sites[aim]!.post!); return false;
+  });
+  g.end(); const o = warOf(f), q = f.war.nodes[n.id]; line(r, `${closed ? `closed after ${closed.toFixed(1)} min` : 'NOT CLOSED'}, ${taken} posts taken, ${lost} lost; then ${closed ? `${((f.war.now - war0) / HOUR).toFixed(1)} h of war, stores ${Math.round(100 * (o.food?.[n.id] ?? 1))}%, open again ${opened} times` : '-'}; ${Math.round(f.war.budget[n.id] ?? 0)} of ${wholeAt(f.plan, n.id)} men inside (fed for ${Math.round(100 * fedShare(o, n.id))}%), before it ${q.camps.map((c) => Math.round(c.men)).join('/')}, quarters ${q.quarters.map((c) => Math.round(c.men)).join('/')}; ${attacks(w)}`);
+  if (process.env.SAVE) writeFileSync(process.env.SAVE.replace('%', String(seed)), JSON.stringify(f.war));
+}
+for (let s = Number(process.env.SEED ?? 1), last = process.env.SEED ? s : Number(seeds); s <= last; s++) { seedNow = s; if (kind === 'camp') camp(s, Number(part) as 2 | 3 | 4); else if (kind === 'hold') hold(s); else if (kind === 'push') push(s, Number(part)); else if (kind === 'ring') ring(s); else throw new Error(`no ${kind}`); }
+process.exit(0);
