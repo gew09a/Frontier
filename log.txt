@@ -1,40 +1,24 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontJobs.test.ts (17 tests) 32757ms
-   ✓ where they are (1)
-     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 7635ms
-   ✓ people let out of cages (2)
-     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 5298ms
-     ✓ once for both of a party, and not for somebody who is nobody's friend 572ms
-   ✓ things set on fire (2)
-     ✓ burn, count once, stay black for a while, and are there again 1760ms
-     ✓ and who owns the place is what it was 612ms
-   ✓ a spot that is held (5)
-     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 845ms
-     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 949ms
-     ✓ is over even if one of them hangs behind a rock where nobody gets to him 714ms
-     ✓ is lost when nobody stands by it any more, and nothing is lost by that 816ms
-   ✓ somebody walked along a road (4)
-     ✓ goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 1478ms
-     ✓ fights a little himself, and when he falls one asks him again 886ms
-     ✓ gets back onto the road even if something stands all round him 590ms
-     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 875ms
-   ✓ tracks (2)
-     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 589ms
-     ✓ end at a chest where nobody lives 509ms
- ✓ packages/server/test/frontSpots.test.ts (6 tests) 8152ms
-   ✓ what has a spot of its own on this land (6)
-     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 382ms
-     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 578ms
- ✓ packages/client/test/front-wild.test.ts (2 tests) 3965ms
-   ✓ what lives in the country (1)
-     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 3405ms
-   ✓ the caves (1)
-     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 557ms
+ ✓ packages/server/test/frontMarks.test.ts (21 tests) 29414ms
+   ✓ strength (3)
+     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 9526ms
+     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 10205ms
+     ✓ a lining is worth it where that harm is, and nowhere else 378ms
+   ✓ a share (2)
+     ✓ is put by only for whoever has done something for the place, within the week 4944ms
+     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 4148ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 404ms
+ ✓ packages/client/test/near-way.test.ts (2 tests) 5520ms
+   ✓ Eastgate (2)
+     ✓ is led through in both directions, also by an arrow that was there before 2598ms
+ ✓ packages/server/test/frontTrees.test.ts (3 tests) 604ms
+   ✓ trees that are felled where they stand (3)
+     ✓ stand in the wood round the portal, enough for everybody, at the very trunk that is drawn and bumped into 316ms
 
- Test Files  3 passed (3)
-      Tests  25 passed (25)
-   Start at  00:27:02
-   Duration  46.40s (tests 97%, import 2%, transform 1%)
+ Test Files  4 passed (4)
+      Tests  29 passed (29)
+   Start at  00:27:00
+   Duration  49.64s (tests 73%, transform 19%, import 8%)
 
