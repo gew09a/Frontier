@@ -1,8 +1,16 @@
-POST warrior o784 rim seed 1: OURS; empty after 7.3, banner 8.7, end 9.8 min; 5 falls, 3 sat there, at most 6 at once; also came: wild_rick, men sent for it
-POST warrior o273 rise seed 2: not cleared; empty after -, banner -, end 4.0 min; 0 falls, 3 sat there, at most 0 at once
-POST warrior o960 rim seed 3: not cleared; empty after -, banner -, end 6.2 min; 6 falls, 3 sat there, at most 5 at once; also came: wild_hull_crab, men sent for it
-POST warrior o543 rise seed 4: OURS; empty after 1.5, banner 1.9, end 4.1 min; 1 falls, 3 sat there, at most 2 at once; also came: wild_low_wolf, wild_ember_stag, men sent for it
-POST warrior o1036 open seed 5: OURS; empty after 2.4, banner 3.4, end 4.4 min; 1 falls, 3 sat there, at most 2 at once
-POST warrior o711 road seed 6: OURS; empty after 1.0, banner 1.4, end 2.3 min; 0 falls, 3 sat there, at most 2 at once
-POST warrior o195 pass seed 7: OURS; empty after 2.2, banner 2.6, end 3.7 min; 1 falls, 3 sat there, at most 3 at once; also came: men sent for it
-POST warrior o941 rim seed 8: not cleared; empty after -, banner -, end 9.6 min; 6 falls, 3 sat there, at most 5 at once; also came: wild_low_wolf, wild_thatchback, men of o6, men sent for it
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 6369ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 776ms
+     ✓ mage against one of its own level: wins, and notices 401ms
+     ✓ ranger against one of its own level: wins, and notices 369ms
+     ✓ the first enemy forgives everything, an elite does not 1548ms
+     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 344ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  09:06:34
+   Duration  13.80s (tests 47%, transform 44%, import 9%)
+
