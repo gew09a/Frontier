@@ -1,0 +1,16 @@
+.rooms { margin: 0; padding: 0; border: 0; min-width: 0; }
+.rooms legend { padding: 0; margin-bottom: .45rem; color: var(--cream-dim); }
+.rooms__list { display: grid; gap: .3rem; margin-bottom: .3rem; max-height: 11.5rem; overflow-y: auto; }
+.rooms__one { display: flex; align-items: center; gap: .7rem; min-height: 2.5rem; box-sizing: border-box; padding: .3rem .8rem; background: rgb(255 255 255 / .06); border-left: 4px solid rgb(236 220 182 / .25); cursor: pointer; }
+.rooms__one[hidden] { display: none; }
+.rooms__one:hover { background: rgb(255 255 255 / .12); }
+.rooms__one:has(input[type=radio]:checked) { background: rgb(216 180 106 / .2); border-left-color: var(--brass); }
+.rooms__one:has(input[type=radio]:focus-visible) { outline: 2px solid var(--cream); outline-offset: 2px; }
+.rooms__one input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
+.rooms__name { color: var(--cream); font-weight: 700; white-space: nowrap; }
+.rooms__line { margin-left: auto; color: var(--cream-dim); font-size: .87rem; text-align: right; }
+.rooms__new { flex: 1; min-width: 0; padding: .35rem .6rem; font: 1rem var(--text); color: var(--cream); background: rgb(10 13 16 / .8); border: 1px solid rgb(236 220 182 / .3); border-radius: 6px; user-select: text; }
+.rooms__new::placeholder { color: rgb(185 171 141 / .8); }
+/* A third thing to choose has to fit on the same screen. */
+.entry.is-arena .class-card { padding: .4rem .8rem; } .entry.is-arena .class-card__blurb { font-size: .87rem; }
+.entry.is-arena { gap: clamp(.6rem, 1.8vh, 1.2rem); } .entry.is-arena .entry__message { min-height: 1.4em; }

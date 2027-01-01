@@ -8,11 +8,14 @@ export interface ProvingView { readonly s: ProvingState; readonly reports: reado
 
 /** The reports stay until somebody begins anew: that is when the first round counts down again. */
 export function heard(old: ProvingView | null, m: ProvingServerMsg): ProvingView | null {
-  if (m.t === 'provingReport') return old && { ...old, reports: [...old.reports, { round: m.round, end: m.end, people: m.people, reports: m.reports }] };
+  if (m.t === 'provingReport') return old && { ...old, reports: [...old.reports, { round: m.round, end: m.end, people: m.people, foes: m.foes, reports: m.reports }] };
+  if (m.t === 'provingRooms') return old;
   const anew = m.s.rounds.length === 0 && m.s.phase === 'countdown';
   return { s: m.s, reports: anew ? [] : old?.reports ?? [] };
 }
 
+/** Whoever has been in the room longest may always begin anew, everybody else when nothing is being fought. The server asks the same. */
+export const mayBegin = (s: ProvingState, me: number): boolean => s.host === me || s.phase === 'waiting' || s.phase === 'over';
 export const personOf = (v: ProvingView | null, id: number): ProvingPerson | undefined => v?.s.people.find((p) => p.id === id);
 /** The side I fight on in what is going on now. Null: I watch. */
 export const mySide = (v: ProvingView | null, me: number): Side | null => { const p = personOf(v, me); return p?.in ? p.side : null; };

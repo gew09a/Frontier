@@ -9,10 +9,10 @@ export const isAlive = (e: Entity | undefined | null): e is Entity => !!e && e.s
 
 /** Whoever does something: somebody, or what is left of him in a blow under way. A companion acts for its owner. */
 type Doer = { readonly kind: Entity['kind']; readonly id: number; readonly owner?: number };
-/** Only the other side can ever be hurt, and townsfolk by nobody. Another player only where players fight each other (Zone.duel). */
+/** Only the other side can ever be hurt, and townsfolk by nobody. Another player only where players fight each other (Zone.duel), and nobody at all who only watches there. */
 export function isHostile(zone: Zone, a: Doer, b: Entity): boolean {
   if (b.kind === 'enemy') return a.kind !== 'enemy' && !b.friend;
-  return b.kind === 'player' && (a.kind === 'enemy' || (zone.duel !== null && zone.duel.rivals(a.owner ?? a.id, b.id)));
+  return b.kind === 'player' && (a.kind === 'enemy' ? !zone.duel?.watches(b.id) : (zone.duel !== null && zone.duel.rivals(a.owner ?? a.id, b.id)));
 }
 /** Whom a circle of his gathers: those he fights, or his friends. `usual`: the kind that is everywhere else; where players fight each other it is not a question of kind. */
 export type Gathers = Entity['kind'] | ((e: Entity) => boolean);

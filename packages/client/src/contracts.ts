@@ -13,6 +13,7 @@ import type { CollisionWorld, Ability, ActionBar, Build, Talents, MobAffix, Plac
 import type { NodeId as FrontNodeId, WireConvoy, WirePicket, WireLand, WireNode as WireFrontNode, WireSquad, WireHall, WireTrouble, WireWarning } from '@frontier/shared/frontline';
 import type { AccountQuestion, DevAccounts, DevHealth, DevLetter, DevPerson, OwnerServerMsg } from '@frontier/shared';
 import type { ProvingView } from './game/proving.ts';
+import type { RoomLine } from '@frontier/shared/proving';
 import type { InviteView, PartyView, PingView } from './game/party/partyState.ts';
 
 /** See ClientState.desk. */
@@ -129,6 +130,8 @@ export interface ClientState {
   readonly dev: boolean;
   /** The match of the Proving Ground, and what came of its rounds. Null everywhere else. */
   readonly proving: ProvingView | null;
+  /** All the rooms of the Proving Ground, mine too. */
+  readonly rooms: readonly RoomLine[];
   /** For the one who runs the game: what he has switched on, and everybody who is playing. Null: I am not he, and the server has not said a word about it. */
   readonly desk: DeskView | null;
   readonly ephemeral: boolean;

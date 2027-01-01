@@ -2,6 +2,7 @@ import { AT_HOME } from '@frontier/shared';
 import { HUD_ACTIONS, isHud, isTold, type Bindings, type HudId } from '../input/bindings.ts';
 import type { Ui } from './ui.ts';
 import type { Chat } from './parts/chat.ts';
+import { mayBegin } from '../game/proving.ts';
 import type { DeathOverlay } from './parts/death.ts';
 import type { Dialog } from './windows/dialog.ts';
 
@@ -14,7 +15,7 @@ export const UI_KEYS: readonly { label: string; codes: readonly string[] }[] = [
 ];
 
 /** A key is pressed by mistake: in the middle of a round it does nothing, unless one has fallen and no other person is in it. The button always does it. */
-const mayBeginAnew = (state: Ui['g']['state']): boolean => { const s = state.proving!.s; return s.phase !== 'fighting' || (state.me?.state === 'dead' && s.people.filter((p) => p.in && !p.bot).length < 2); };
+const mayBeginAnew = (state: Ui['g']['state']): boolean => { const s = state.proving!.s; return mayBegin(s, state.me?.id ?? -1) && (s.phase !== 'fighting' || (state.me?.state === 'dead' && s.people.filter((p) => p.in && !p.bot).length < 2)); };
 
 /** With one of these in hand Esc still closes the window, and every other key does what it always does. */
 const NOT_TEXT: ReadonlySet<string> = new Set(['range', 'checkbox', 'radio']);

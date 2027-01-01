@@ -262,7 +262,9 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
       }).finally(() => { s.joining = false; });
       return;
     }
-    const zone = world.startZone;
+    const room = world.rooms?.open(msg.room ?? null);
+    if (room && !room.ok) return kick(s, 'no_room', room.why);
+    const zone = room?.ground ?? world.startZone;
     const player = spawnPlayer(zone, uniqueName(world, msg.name ?? 'Wanderer'), msg.classId ?? 'warrior');
     zone.proving?.enter(player);
     enter(s, zone, player, 'joined');
@@ -372,9 +374,11 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     }
   };
 
+  /** In one room of the Proving Ground nobody wants to hear what is said in the others. */
+  const inEarshot = (a: PlayerEntity, b: PlayerEntity): boolean => !world.rooms || a.zoneKey === b.zoneKey;
   /** To everybody but those who have blocked him. He hears his own words as ever, and is not told. */
   const broadcastChat = (from: PlayerEntity, text: string): void => {
-    for (const s of sessions) if (s.joined && !isMuted(world, from, s.joined.player)) send(s, { t: 'chat', from: from.name, text, ch: 'say' });
+    for (const s of sessions) if (s.joined && !isMuted(world, from, s.joined.player) && inEarshot(from, s.joined.player)) send(s, { t: 'chat', from: from.name, text, ch: 'say' });
   };
 
   const onConnection = (ws: WebSocket, raw: Socket, address: string): void => {

@@ -1,5 +1,6 @@
 import { CLASSES, CLASS_IDS, type ClassId } from '@frontier/shared';
 import { isCharacterName, NAME_RULE } from './account/text.ts';
+import { createRoomChoice, type RoomChoice } from './roomChoice.ts';
 import { createWorldChoice } from './worlds.ts';
 import './worlds.css';
 
@@ -16,10 +17,12 @@ export interface EntryOptions {
   root: HTMLElement;
   /** The Proving Ground: there is no other world to choose, and the class can be changed at any time. */
   proving?: boolean;
+  /** Its room that the address names. */
+  room?: string | null;
   name: string | null;
   classId: ClassId | null;
   onSelect(classId: ClassId): void;
-  onPlay(name: string, classId: ClassId): void;
+  onPlay(name: string, classId: ClassId, room?: string): void;
 }
 
 export interface EntryScreen {
@@ -74,7 +77,9 @@ export function createEntryScreen(o: EntryOptions): EntryScreen {
     <p class="entry__message" role="status" aria-live="polite"></p>
     <p class="entry__sandbox">Sandbox: nothing is saved</p>`;
   o.root.appendChild(form);
+  let rooms: RoomChoice | null = null;
   if (o.proving) {
+    form.classList.add('is-arena'); rooms = createRoomChoice(form, form.querySelector('.entry__go')!, o.room ?? null);
     form.querySelector('.entry__title')!.textContent = 'Proving Ground';
     form.querySelector('.entry__sandbox')!.textContent = 'Two sides fight each other in a pit. You can change your class, gear and talents at any time. Nothing is saved.';
   } else form.insertBefore(createWorldChoice(form), form.querySelector('.entry__classes'));
@@ -106,7 +111,9 @@ export function createEntryScreen(o: EntryOptions): EntryScreen {
       nameInput.focus();
       return;
     }
-    o.onPlay(name, classId);
+    const to = rooms?.read();
+    if (to && 'why' in to) { say(to.why, true); return; }
+    o.onPlay(name, classId, to?.room);
   });
 
   select(classId);
@@ -115,6 +122,6 @@ export function createEntryScreen(o: EntryOptions): EntryScreen {
   return {
     fail(text) { button.disabled = false; say(text, true); },
     busy(on, share = 1) { button.disabled = on; say(!on ? '' : share < 1 ? `Building the world… ${Math.floor(share * 100)}%` : 'Entering the world…'); },
-    dispose() { form.remove(); },
+    dispose() { rooms?.dispose(); form.remove(); },
   };
 }

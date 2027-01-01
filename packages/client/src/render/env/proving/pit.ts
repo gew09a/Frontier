@@ -47,7 +47,7 @@ export function pitLayout(zone: ZoneDef): Layout {
 }
 
 /** Stone that has been cut: long courses, each stone as high as a man's hip. `high`: bright along the top, so that one sees from the floor where it ends. */
-function ashlar(len: number, h: number, depth: number, seed: number, cap = true): Prop {
+export function ashlar(len: number, h: number, depth: number, seed: number, cap = true): Prop {
   const rnd = mulberry32(seed), stones: Poly[] = [], rows = Math.max(1, Math.round(h / 0.95)), rh = h / rows;
   for (let j = 0; j < rows; j++) {
     for (let x = -len / 2 - (j % 2 ? 0.7 : 0); x < len / 2 - 0.05;) {

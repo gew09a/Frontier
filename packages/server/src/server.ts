@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { AddressInfo } from 'node:net';
 import { performance } from 'node:perf_hooks';
 import { AT_HOME, BRIARVALE, CONTINENT, WORLD, FRONTIER, SANDBOX, collisionForZone, forgetBroughtPlans, landInstalled, type DevHealth, type ZoneDef } from '@frontier/shared';
-import { FIELD, PIT } from '@frontier/shared/proving';
+import { PIT } from '@frontier/shared/proving';
 import { addAdminRoutes } from './admin/api.ts';
 import { createWorldControl } from './admin/control.ts';
 import { DM_DEFAULTS, MAX_SOCKETS_PER_ADDRESS, assertRunnable, usableAdminToken, type DmConfig, type ServerConfig } from './config.ts';
@@ -29,7 +29,7 @@ import { WHOLE_WORLD, verdict, watchSlowness } from './net/slowness.ts';
 import { createGateway } from './net/gateway.ts';
 import { clientAddress } from './net/validate.ts';
 import { describeFault } from './sim/faults.ts';
-import { openProving } from './world/proving/mode.ts';
+import { openRooms } from './world/proving/rooms.ts';
 import { createLoop, type LoopStats } from './sim/loop.ts';
 import { saveAll } from './world/living.ts';
 import { openDelves } from './world/instances/entrances.ts';
@@ -147,9 +147,9 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     http.listen(config.port, config.host, () => { http.off('error', reject); resolve(); });
   });
 
-  // `npm run proving`: nothing but the two grounds on which classes are tried. Never where something is saved.
+  // `npm run proving`: nothing but the ground on which classes are tried, and a copy of it for every room. Never where something is saved.
   const proving = !AT_HOME && config.ephemeral && config.startZone === 'proving_pit';
-  const zones = opts.zones ?? (proving ? [PIT, FIELD] : AT_HOME ? [SANDBOX, FRONTIER, BRIARVALE, CONTINENT] : [CONTINENT]);
+  const zones = opts.zones ?? (proving ? [PIT] : AT_HOME ? [SANDBOX, FRONTIER, BRIARVALE, CONTINENT] : [CONTINENT]);
   // Everything on the continent hangs on the ground, so that comes first. And before the world is asked for: that much less do players wait.
   const onLand = zones.some((z) => z.id === 'continent');
   if (onLand && !landInstalled()) installRealLand();
@@ -198,8 +198,11 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     throw new ApiError('not_found', 'There is nothing here.');
   };
 
-  // Before there is a line for anybody: whoever comes in is asked for by the match.
-  { const pit = world.zones.get('proving_pit'); if (pit) openProving(world, pit); }
+  // Before there is a line for anybody: whoever comes in is asked which room he wants.
+  if (proving) {
+    const rooms = world.rooms = openRooms(world);
+    router.add('GET', '/api/rooms', ({ res }) => sendJson(res, 200, { rooms: rooms.list }));
+  }
   const gateway = createGateway(http, world, { ...config, notOurs: opts.neighbour ? `/${opts.neighbour.world}/` : null, persistence, log, lingerMs: opts.lingerMs, friendGraceMs: opts.friendGraceMs, health: () => deskHealth() });
   const { everyDays, openAiKey: key, openAiModel: model, openAiBaseUrl: baseUrl } = config.dm;
   // It works beside the simulation and can only propose: what it wants waits until an administrator approves it.
@@ -285,7 +288,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   });
 
   /** `why` is what the players' connections are closed with. In production somebody else will soon answer in our place, unless we give up. */
-  const close = (why = waits ? RENEWED : STOPPED): Promise<string[]> => closing ??= (async () => {
+  const close = (why = waits || config.proving ? RENEWED : STOPPED): Promise<string[]> => closing ??= (async () => {
     clearInterval(watchdog);
     dm?.stop();
     loop.stop();

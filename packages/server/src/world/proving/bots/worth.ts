@@ -1,7 +1,7 @@
 import { empowering, resolveAbility, resolveAura, resolveField, type Ability, type AuraDef, type Effect } from '@frontier/shared';
 import { PVP } from '@frontier/shared/proving';
 import { against, isIn } from '../../../sim/combat/rules.ts';
-import type { PlayerEntity } from '../../../sim/entities.ts';
+import type { Entity, PlayerEntity } from '../../../sim/entities.ts';
 
 /** What an ability does, counted from its own words, in points of health. It knows no ability by name: whatever is changed in a table, bots play by it at once. */
 const RESOURCE = { warrior: 0.02, mage: 0.006, ranger: 0.014 } as const;
@@ -11,13 +11,13 @@ const STAYS = 0.4;
 export const inHand = (p: PlayerEntity, id: string): Ability | null => (p.build.known[id] ? resolveAbility(id, p.build, empowering(id, p.activeAuras.map((a) => a.def.id))) : null);
 const crit = (p: PlayerEntity, def: Ability): number => 1 + Math.min(1, p.stats.crit + def.crit) * (0.5 + def.critDamage);
 
-function overTime(p: PlayerEntity, foe: PlayerEntity, def: AuraDef, skill: number, now: number): number {
+function overTime(p: PlayerEntity, foe: Entity, def: AuraDef, skill: number, now: number): number {
   if (!def.tick || def.tick.kind !== 'damage') return 0;
   const there = foe.activeAuras.find((x) => x.def.id === def.id && x.by.id === p.id), left = there ? Math.max(0, there.end - now) : 0;
   return ((def.tick.base + def.tick.coeff * p.stats.power) * skill * Math.max(0, def.durationMs - left)) / def.tick.everyMs;
 }
 /** Damage to this one, and to so many others who stand by him, less what it costs. */
-export function harm(p: PlayerEntity, foe: PlayerEntity, def: Ability, near: number, now: number): number {
+export function harm(p: PlayerEntity, foe: Entity, def: Ability, near: number, now: number, share: number = PVP.damage): number {
   const { power } = p.stats, many = def.area.k === 'single' ? 1 : Math.min(near, def.area.maxTargets), k = crit(p, def);
   let sum = 0;
   const blow = (f: Effect): number => (f.t === 'damage' ? (f.base + f.coeff * power) * def.skill * against(foe, f.vs) * (isIn(foe, 'stunned') ? f.vsStunned ?? 1 : 1) * k : 0);
@@ -39,10 +39,10 @@ export function harm(p: PlayerEntity, foe: PlayerEntity, def: Ability, near: num
   }
   // Who has plenty need not save: a full purse earns nothing.
   const plenty = p.self.res > p.self.mres * 0.85 ? 0.15 : 1;
-  return (sum * (def.repeat?.times ?? 1) - def.cost * RESOURCE[p.classId] * power * plenty) * PVP.damage;
+  return (sum * (def.repeat?.times ?? 1) - def.cost * RESOURCE[p.classId] * power * plenty) * share;
 }
 /** Healing and wards for somebody who lacks so much. What he does not lack is worth nothing; a ward is, as long as somebody is after him. */
-export function help(p: PlayerEntity, friend: PlayerEntity, def: Ability, hunted: boolean): number {
+export function help(p: PlayerEntity, friend: PlayerEntity, def: Ability, hunted: boolean, share: number = PVP.healing): number {
   const { power } = p.stats, lacks = friend.stats.maxHp - friend.hp;
   let now = 0, later = 0, ward = 0;
   for (const f of def.effects) {
@@ -54,7 +54,7 @@ export function help(p: PlayerEntity, friend: PlayerEntity, def: Ability, hunted
       if (a.absorb) ward += a.absorb.base + a.absorb.coeff * power + (a.absorb.hp ?? 0) * friend.stats.maxHp;
     }
   }
-  return (Math.min(now, lacks) + Math.min(later * 0.7, lacks)) * PVP.healing + (hunted ? ward : 0);
+  return (Math.min(now, lacks) + Math.min(later * 0.7, lacks)) * share + (hunted ? ward : 0);
 }
 /** Holds him, makes him slow, breaks off what he does. */
 export interface Hold { stun: number; slow: number; fragile: boolean; breaks: boolean }

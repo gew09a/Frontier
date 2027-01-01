@@ -17,9 +17,10 @@ import { DEEP_ABILITIES } from '../frontline/deep/blows.ts';
 import { GREAT_ABILITIES } from '../frontline/wild/abilities.ts';
 import { TROUBLE_FOES } from '../frontline/incidents/foes.ts';
 import { allOverHere } from '../frontline/worth.ts';
+import { PROVING_ABILITIES, PROVING_ENEMIES, type ProvingFoeId } from '../proving/bossFoes.ts';
 import { AT_HOME } from '../which.ts';
 
-export type EnemyId = 'skirmisher' | 'cultist' | 'brute' | 'champion' | 'cinderling' | 'commander' | 'worldboss' | ValeEnemyId | DungeonEnemyId | RealmId | HostId | FrontFoeId;
+export type EnemyId = 'skirmisher' | 'cultist' | 'brute' | 'champion' | 'cinderling' | 'commander' | 'worldboss' | ValeEnemyId | DungeonEnemyId | RealmId | HostId | FrontFoeId | ProvingFoeId;
 
 export interface EnemyDef {
   id: EnemyId;
@@ -116,7 +117,7 @@ const abilityList: EnemyAbilityDef[] = [
 
 export const ENEMY_ABILITIES: Readonly<Record<string, EnemyAbilityDef>> = Object.fromEntries([
   ...abilityList, ...VALE_ENEMY_ABILITIES, ...PIECES_BUILT.flatMap((d) => d.abilities), ...Object.entries(REALM_ABILITIES).map(([id, a]): EnemyAbilityDef => ({ ...a, id, desc: '' })), ...BOOKS.flatMap((b) => Object.values(b.abilities)),
-  ...HOST_ABILITIES, ...CALL_ABILITIES, ...(AT_HOME ? [] : [...Object.values(OFFICER_ABILITIES), ...Object.entries({ ...GREAT_ABILITIES, ...DEEP_ABILITIES }).map(([id, a]): EnemyAbilityDef => ({ ...a, id, desc: '' }))]),
+  ...HOST_ABILITIES, ...CALL_ABILITIES, ...(AT_HOME ? [] : [...PROVING_ABILITIES, ...Object.values(OFFICER_ABILITIES), ...Object.entries({ ...GREAT_ABILITIES, ...DEEP_ABILITIES }).map(([id, a]): EnemyAbilityDef => ({ ...a, id, desc: '' }))]),
 ].map((a) => [a.id, !AT_HOME && Object.hasOwn(FRONT_ABILITY_NAMES, a.id) ? { ...a, name: FRONT_ABILITY_NAMES[a.id]! } : a]));
 
 /** Enemies have a name and a rank, and nothing written under it (the owner, 30 December): what the older tables say there stays in them. */
@@ -161,6 +162,6 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDef>> = untitled({
   ...Object.assign({}, ...PIECES_BUILT.map((d) => d.enemies)) as Record<DungeonEnemyId, EnemyDef>,
   ...Object.assign({}, ...BOOKS.map((b) => b.enemies)) as Record<RealmId, EnemyDef>,
   ...HOST_ENEMIES,
-  ...FRONT_ENEMIES, ...FRONT_OUTLAWS, ...FRONT_COUNTER, ...FRONT_HAUNT_FOES, ...(AT_HOME ? {} : allOverHere(FRONT_BEASTS, true)), ...(AT_HOME ? {} : allOverHere(TROUBLE_FOES)), ...(AT_HOME ? {} : allOverHere(FRONT_OFFICERS)),
+  ...FRONT_ENEMIES, ...FRONT_OUTLAWS, ...FRONT_COUNTER, ...FRONT_HAUNT_FOES, ...(AT_HOME ? {} : allOverHere(FRONT_BEASTS, true)), ...(AT_HOME ? {} : allOverHere(TROUBLE_FOES)), ...(AT_HOME ? {} : allOverHere(FRONT_OFFICERS)), ...(AT_HOME ? {} : PROVING_ENEMIES),
   ...Object.fromEntries(FIND_ENEMIES.map((e) => [e.id, e])) as Record<RealmId, EnemyDef>,
 });

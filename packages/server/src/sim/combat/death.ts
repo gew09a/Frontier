@@ -53,6 +53,8 @@ function enemyDied(zone: Zone, e: EnemyEntity, by: number | null): void {
   e.threat.entries.clear();
   e.threat.target = null;
   e.corpseUntil = zone.now + CORPSE_MS;
+  // On the Proving Ground nothing is earned: no experience, nothing in his pockets, and no quest has heard of it.
+  if (zone.proving) return;
   // The next one is on its way; the body stays for the looters independently of that.
   const { slot } = e;
   if (e.slot) {

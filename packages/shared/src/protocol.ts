@@ -41,7 +41,7 @@ export type WireCommand = [number, number, number, number, number, number?];
 export type ClientMsg =
   | WorldClientMsg
   | CivicClientMsg
-  | { t: 'join'; token?: string; characterId?: string; /** Ephemeral sandbox only. */ name?: string; classId?: ClassId }
+  | { t: 'join'; token?: string; characterId?: string; /** Ephemeral sandbox only. */ name?: string; classId?: ClassId; /** Which room of the Proving Ground. */ room?: string }
   | { t: 'input'; c: WireCommand[] }
   | { t: 'target'; id: number | null }
   /** `seq` = last movement command issued before the key press, so dashes start on the same step on both sides. */

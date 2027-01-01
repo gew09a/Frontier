@@ -17,6 +17,7 @@ import { valeCollision } from './valeCollision.ts';
 import { createNodeCollision, type NodeCollision } from './nodeCollision.ts';
 import { createDungeonCollision, type DungeonCollision } from './party/dungeonCollision.ts';
 import { applyVitals, partyView, pinged } from './party/partyState.ts';
+import { createArenaBack, showRoom } from './arenaBack.ts';
 import { createGates, pitGates } from './proving.ts';
 import type { GameEntity, GameState } from './State.ts';
 import { holdGround } from './holdGround.ts';
@@ -34,7 +35,7 @@ import { setWall } from '../wallClock.ts';
 import { decreeWeather } from '../render/env/showers.ts';
 
 /** A character of a logged-in account, or a throwaway one where nothing is saved. */
-export type JoinRequest = { scene: SceneId | null } & ({ token: string; characterId: string } | { name: string; classId: ClassId });
+export type JoinRequest = { scene: SceneId | null } & ({ token: string; characterId: string } | { name: string; classId: ClassId; /** Of the Proving Ground. */ room?: string });
 
 /** Said to someone already playing, these end the session: joining again would only be refused, or throw out whoever took over. */
 const FINAL: ReadonlySet<string> = new Set(['replaced', 'unauthorized', 'not_found', 'sent_out']);
@@ -104,6 +105,7 @@ export function createSession(d: SessionDeps): Session {
   /** Of the pit, while I am in it. */
   let gates: ReturnType<typeof createGates> | null = null;
   let sceneSent = false;
+  const arena = createArenaBack({ shelf: () => sessionStorage, send: (m) => send(m), now: () => performance.now() });
   const confirmed = { x: 0, y: 0, z: 0, sheet: 0 };
   let nextPing = 0;
   let pings = 0;
@@ -308,8 +310,10 @@ export function createSession(d: SessionDeps): Session {
       case 'trouble': tellOfTrouble(m.list); state.trouble = m.list; troubleGround.set(m.list); bus.emit({ e: 'local:trouble' }); break;
       case 'own_camp': state.ownCamp = m.camp; bus.emit({ e: 'local:trouble' }); break;
       case 'great': state.great = m.list; bus.emit({ e: 'local:trouble' }); break;
-      case 'proving': case 'provingReport':
+      case 'proving': case 'provingReport': case 'provingRooms':
         state.setProving(m);
+        // Whoever loses his line comes back into the room in which he is now, not into the one he first came to.
+        if (m.t === 'proving') { if (who && 'name' in who && m.s.room !== '') { who = { ...who, room: m.s.room }; showRoom(m.s.room); } arena.heard(m.s, state.selfId); }
         if (m.t === 'proving') { pitGates.shut = m.s.shut; if (gates?.set(m.s.shut)) prediction.collisionChanged(); }
         bus.emit({ e: 'local:proving', report: m.t === 'provingReport' });
         break;
@@ -387,7 +391,8 @@ export function createSession(d: SessionDeps): Session {
       if (!who) return;
       state.forgetWorld();
       // Also after a dropped line: the same request brings the same character back.
-      send('token' in who ? { t: 'join', token: who.token, characterId: who.characterId } : { t: 'join', name: who.name, classId: who.classId });
+      send('token' in who ? { t: 'join', token: who.token, characterId: who.characterId } : { t: 'join', name: who.name, classId: who.classId, ...(who.room === undefined ? {} : { room: who.room }) });
+      if ('name' in who) arena.knocked(who.name);
     },
     onMessage: receive,
     onStatus(status, attempt, _wait, renewing) {

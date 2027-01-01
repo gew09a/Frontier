@@ -32,6 +32,14 @@
 .pvr__cast { grid-column: 1 / -1; height: 18px; margin-top: 3px; font: 700 max(12px, var(--least))/1 var(--sans); } .pvr__cast[hidden] { display: none; }
 .pvr__auras { position: absolute; right: calc(100% + 7px); top: 4px; display: flex; flex-direction: row-reverse; gap: 3px; } .pvr__auras .aura { width: 25px; height: 25px; }
 
+/* On the field the boss has the middle of the top for his own bar: clock and buttons stand on the right, over the enemies. */
+.pvb.is-field { left: auto; right: 74px; top: 40px; translate: none; align-items: stretch; width: 216px; } .pvb.is-field .pvb__side { display: none; } .pvb.is-field .pvb__score { grid-template-columns: 1fr; padding: 4px 8px 6px; } .pvb.is-field .pvb__round { text-align: center; } .pvb.is-field .pvb__btn { flex: 1; }
+.pvb.is-field ~ .pvr { top: 148px; }
+.pvg { position: absolute; left: 14px; top: 236px; width: 204px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.hud .pvg__one { position: relative; display: block; height: 30px; padding: 0; overflow: hidden; background: rgb(13 17 20 / .85); border: 2px solid var(--ink); }
+.pvg__hp { position: absolute; inset: 0; height: 100%; --c: var(--class); opacity: .75; } .pvg__name { position: absolute; inset: 7px 2px 0; font: 700 max(10px, var(--least))/1.1 var(--sans); color: #fff; text-align: center; white-space: nowrap; overflow: hidden; text-shadow: 0 1px 2px #000, 0 0 2px #000; }
+.hud .pvg__one.is-target { outline: 2px solid #ffd27a; } .pvg__one.is-dead { opacity: .4; filter: grayscale(1); } .pvg__one.is-far { opacity: .55; } .hud .pvg__one.is-low { border-color: #ff6a52; }
+
 /* The window. */
 .win--proving { left: 50%; top: 50%; translate: -50% -50%; width: 800px; max-height: calc(100% - 20px); display: flex; flex-direction: column; } .win--proving .win__body { overflow-y: auto; min-height: 0; }
 .pv { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; } .pv__h { margin: 10px 0 6px; font: 700 16px/1.2 var(--sans); } .pv__col > .pv__h:first-child { margin-top: 0; }
@@ -43,7 +51,8 @@
 .pv__note { margin: 4px 0; font: 500 12.5px/1.35 var(--sans); opacity: .8; }
 .pv__line { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; } .pv__line[hidden] { display: none; } .pv__team { display: flex; flex-direction: column; gap: 4px; padding-left: 7px; border-left: 4px solid #3f8f89; } .pv__team.is-east { border-color: #b5483f; } .pv__teamname { font: 700 13px/1.2 var(--sans); }
 .pv__pick { width: 100%; padding: 5px; font: 500 13px/1.2 var(--sans); color: #ece7dc; background: #1f272c; border: 2px solid rgb(127 127 127 / .5); } .pv__pick[hidden] { display: none; }
-.pv__foot { display: flex; justify-content: center; gap: 12px; margin-top: 10px; align-items: center; }
+.pv__choice.is-many { flex-wrap: wrap; } .pv__choice.is-many .pv__opt { flex: 1 1 28%; } .pv__line.is-one { grid-template-columns: 1fr; } .pv__any { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; } .pv__any[hidden], .pv__block[hidden], .pv__team[hidden] { display: none; }
+.pv__foot { position: sticky; bottom: -12px; z-index: 1; margin-bottom: -12px; padding: 8px 0 14px; background: #12171b; display: flex; justify-content: center; gap: 12px; margin-top: 10px; align-items: center; }
 
 /* The meter. */
 .win--meter { left: 50%; bottom: 16px; translate: -50% 0; width: 920px; max-width: calc(100% - 24px); max-height: calc(100% - 190px); display: flex; flex-direction: column; } .win--meter .win__body { overflow-y: auto; min-height: 0; }
@@ -52,3 +61,8 @@
 .pvm__table tbody tr { border-top: 1px solid rgb(127 127 127 / .28); } .pvm__people { margin: 7px 0 4px; } .pvm__people td:first-child { border-left: 4px solid #3f8f89; display: flex; align-items: center; gap: 6px; } .pvm__people .is-east td:first-child { border-color: #b5483f; }
 .pvm__icon { width: 18px; height: 18px; } .pvm__table .is-pick { cursor: pointer; } .pvm__table .is-pick:hover { background: rgb(127 127 127 / .16); } .pvm__table .is-on { background: rgb(215 159 69 / .3); }
 .pvm__two { display: grid; grid-template-columns: 1.35fr 1fr; gap: 0 20px; align-items: start; } .pvm__two td:nth-child(2) { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+/* Which room this is, above everything else in the window. */
+.pv__room { margin-bottom: 10px; padding-bottom: 9px; border-bottom: 1px solid rgb(127 127 127 / .35); } .pv__roomrow { display: flex; align-items: center; gap: 10px; } .pv__roomname { font: 700 17px/1.2 var(--sans); } .pv__roomrow .pv__sub { flex: 1; } .hud .pv__roomrow .btn { padding: 4px 11px 5px; font-size: 13px; }
+.pv__rooms { margin-top: 9px; } .pv__rooms[hidden], .pv__newroom[hidden], .pv__room > .pv__pick[hidden] { display: none; } .pv__roomlist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .hud .pv__roomlist .pv__opt { justify-content: space-between; } .pv__roomlist .pv__opt:disabled { opacity: .5; }
+.pv__newroom { display: flex; gap: 8px; margin-top: 7px; } .pv__newroom .pv__pick { flex: 1; } .pv__room > .pv__pick { margin-top: 8px; } .pv__room .pv__pick { user-select: text; }
+.pv__note.is-theirs { margin: 0 0 6px; opacity: 1; } .pv__note.is-theirs:empty { display: none; } .pv__col.is-locked :is(.pv__choice, .pv__slide, .pv__line, .pv__any) { opacity: .55; } .pv__col.is-locked :is(button, select, input) { cursor: default; }

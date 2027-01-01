@@ -10,6 +10,7 @@ import type { FrontierCharacter } from '../render/characters/index.ts';
 import { townRadius } from './townGround.ts';
 import { EntityTrack } from '../net/Interpolation.ts';
 import type { InviteView, PartyView, PingView } from './party/partyState.ts';
+import type { RoomLine } from '@frontier/shared/proving';
 import { areRivals, heard, type ProvingView } from './proving.ts';
 
 /** Client entity plus the bookkeeping only the game core touches. */
@@ -125,6 +126,8 @@ export class GameState implements ClientState {
   dev = false;
   desk: DeskView | null = null;
   proving: ProvingView | null = null;
+  /** All the rooms of the Proving Ground, mine too. */
+  rooms: readonly RoomLine[] = [];
   ephemeral = false;
   quests: QuestView = NO_QUESTS;
   bank: BankView | null = null;
@@ -395,6 +398,7 @@ export class GameState implements ClientState {
     return kind === 'player' && areRivals(this.proving, this.selfId, id);
   }
   setProving(m: ProvingServerMsg): void {
+    if (m.t === 'provingRooms') { this.rooms = m.rooms; return; }
     this.proving = heard(this.proving, m);
     for (const e of this.entities.values()) if (e.kind === 'player') e.hostile = this.against(e.kind, e.id, e.meta);
   }

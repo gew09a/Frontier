@@ -160,6 +160,7 @@ async function theProvingGround(): Promise<void> {
   check('answers under the name of its world too', (await (await fetch(`${HTTP}/frontline/api/config`)).json() as { startZone: string }).startZone === 'proving_pit'); check('serves the page', (await fetch(`${HTTP}/?world=frontline`).then((r) => r.text())).includes('<script'));
   const [a, b] = await Promise.all(['Anna', 'Bert'].map((name) => createBot({ url: `${HTTP.replace('http', 'ws')}/frontline/ws`, name, classId: 'warrior' })));
   a!.send({ t: 'dev', cmd: { k: 'god', on: true } }); await a!.waitFor('a no', () => a!.messages.some((m) => m.t === 'notice' && /Dev commands are disabled/.test(m.text)));
+  const open = (await (await fetch(`${HTTP}/api/rooms`)).json() as { rooms: { name: string; people: number }[] }).rooms; check('says which rooms there are', open.length === 1 && open[0]!.people === 2, open);
   a!.send({ t: 'proving', do: 'start' }); await b!.waitFor('the match', () => b!.messages.some((m) => m.t === 'proving' && m.s.phase === 'countdown')); check('two people are in one match', b!.messages.some((m) => m.t === 'proving' && m.s.people.filter((q) => ['Anna', 'Bert'].includes(q.name)).length === 2));
   await a!.close(); await b!.close(); await stop(s); check('stops when asked, and speaks of no saving', /shutting down/.test(s.output()) && !/everything saved/.test(s.output()), s.output());
 }

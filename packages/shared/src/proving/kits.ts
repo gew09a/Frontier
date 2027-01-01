@@ -26,6 +26,17 @@ export const usualKit = (classId: ClassId, tree: TreeId = DAMAGE[classId]): Kit 
 /** One who strikes, one who mends, one who shoots; then somebody who holds, and one more who burns. So three are a group, and five are one. */
 const ORDER: readonly Kit[] = [usualKit('warrior'), usualKit('mage', 'hearthkeeper'), usualKit('ranger'), usualKit('warrior', 'bulwark'), usualKit('mage')];
 export const USUAL_LINE_UP: LineUp = [ORDER, ORDER];
+/** Against a boss somebody holds him and somebody mends first of all: three of these are a group, and five. */
+export const FIELD_ORDER: readonly Kit[] = [usualKit('warrior', 'bulwark'), usualKit('mage', 'hearthkeeper'), usualKit('ranger'), usualKit('warrior'), usualKit('mage')];
+/** And who comes with them when it is ten, and twenty-five: two and three who hold, two and five who mend, and some of everybody else. */
+const RAID: readonly Kit[] = [
+  usualKit('warrior', 'bulwark'), usualKit('mage', 'hearthkeeper'), usualKit('ranger', 'briarfoot'), usualKit('warrior', 'stormblood'), usualKit('mage', 'starless'),
+  usualKit('warrior', 'bulwark'), usualKit('mage', 'hearthkeeper'), usualKit('ranger', 'packbond'), usualKit('warrior'), usualKit('mage'),
+  usualKit('mage', 'hearthkeeper'), usualKit('ranger'), usualKit('warrior', 'stormblood'), usualKit('mage', 'starless'), usualKit('ranger', 'briarfoot'),
+  usualKit('mage', 'hearthkeeper'), usualKit('ranger', 'packbond'), usualKit('warrior'), usualKit('mage'), usualKit('ranger'),
+];
+/** Everybody who stands on the field when it is so many: the first five are for choosing, the others come with them, as good as the first. */
+export const fieldLine = (first: readonly Kit[], people: number): Kit[] => [...first, ...FIELD_ORDER.slice(first.length), ...RAID.map((k) => ({ ...k, power: first[0]?.power ?? k.power, rank: first[0]?.rank ?? k.rank }))].slice(0, people);
 
 /** Who is still missing on a side of so many, when these people stand there already: each of them takes the place of whoever is most like him. */
 export function standIns(lineUp: readonly Kit[], places: number, people: readonly Kit[]): Kit[] {

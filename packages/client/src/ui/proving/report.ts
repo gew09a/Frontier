@@ -27,9 +27,9 @@ export function createReport(ui: Ui): Part {
     const list = all(), r = list[round] ?? list.at(-1); win.body.replaceChildren();
     if (!r) { div('pv__note', win.body, 'There is nothing to show before the first round is over.'); return; }
     const top = div('pvm__top', win.body), secs = Math.max(1, r.end.ms / 1000);
-    list.forEach((o, i) => { const b = h('button', `pv__opt ${o === r ? 'is-on' : ''}`, top, { type: 'button', text: `Round ${o.round}` }); keepFocusOut(b); b.addEventListener('click', () => { round = i; draw(); }); });
-    div('pvm__end', top, `${r.end.winner === 'draw' ? 'Nobody won' : `${SIDE_NAMES[r.end.winner]} won`}, ${tenths(r.end.ms)}`);
-    const names = new Map(r.people.map((p) => [p.id, p])), nameOf = (id: number): string => names.get(id)?.name ?? 'Somebody';
+    list.forEach((o, i) => { const b = h('button', `pv__opt ${o === r ? 'is-on' : ''}`, top, { type: 'button', text: o.foes.length ? 'The fight' : `Round ${o.round}` }); keepFocusOut(b); b.addEventListener('click', () => { round = i; draw(); }); });
+    div('pvm__end', top, `${r.foes.length ? (r.end.winner === 0 ? 'Won' : r.end.why === 'time' ? 'Time was up' : 'Lost') : r.end.winner === 'draw' ? 'Nobody won' : `${SIDE_NAMES[r.end.winner]} won`}, ${tenths(r.end.ms)}`);
+    const names = new Map(r.people.map((p) => [p.id, p])), foes = new Map(r.foes.map((f) => [f.id, f.name])), nameOf = (id: number): string => names.get(id)?.name ?? foes.get(id) ?? 'Somebody';
     const people = r.reports.flatMap((x) => { const p = names.get(x.id); return p ? [{ x, p }] : []; }).sort((a, b) => a.p.side - b.p.side || b.x.damage + b.x.healing - a.x.damage - a.x.healing);
     const one = people.find((o) => o.x.id === who) ?? people.find((o) => o.x.id === state.me?.id) ?? people[0]; if (!one) return;
     table(win.body, 'pvm__people', ['', 'Damage', 'per second', 'Healing', 'Taken', 'Absorbed', 'Held', 'Idle', 'Interrupts', 'Fell'], people.map(({ x, p }) => ({
@@ -44,7 +44,7 @@ export function createReport(ui: Ui): Part {
     if (x.deeds.length) table(did, '', ['', 'Used', 'Hits', 'Critical', 'Damage', 'Healing', 'Too much', 'Largest', 'Share'], x.deeds.map((d) => ({ cells: [deedName(d.abil), some(d.uses), some(d.hits), some(d.crits), some(d.damage), some(d.healing), some(d.over), some(d.largest), percent(Math.round(((d.damage + d.healing) / most) * 100) / 100)] }))); else div('pv__note', did, 'Nothing.');
     h('h3', 'pv__h', took, { text: `What ${name} was hit by` });
     const blows = blowsOf(x);
-    if (blows.length) table(took, '', ['', 'From', 'Hits', 'Damage', 'Largest'], blows.map((b) => ({ cells: [deedName(b.abil), b.from.map(nameOf).join(', '), some(b.hits), some(b.amount), some(b.largest)] }))); else div('pv__note', took, 'Nothing.');
+    if (blows.length) table(took, '', ['', 'From', 'Hits', 'Damage', 'Largest'], blows.map((b) => ({ cells: [deedName(b.abil), [...new Set(b.from.map(nameOf))].join(', '), some(b.hits), some(b.amount), some(b.largest)] }))); else div('pv__note', took, 'Nothing.');
     div('pv__note', took, [`Stunned ${tenths(x.stunnedMs)}, rooted ${tenths(x.rootedMs)}, slowed ${tenths(x.slowedMs)}.`, x.fell ? `Fell after ${tenths(x.fell.at)} to ${deedName(x.fell.abil)}${x.fell.by !== null && x.fell.by !== x.id ? ` from ${nameOf(x.fell.by)}` : ''}.` : ''].join(' ').trim());
   };
   let phase = '';

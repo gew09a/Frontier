@@ -8,6 +8,8 @@ export interface LaunchParams {
   name: string | null;
   classId: ClassId | null;
   autojoin: boolean;
+  /** Which room of the Proving Ground, by its name. */
+  room: string | null;
   /** Dev scene requested after joining. Ignored unless the server allows dev commands. */
   scene: SceneId | null;
   /** auto: scale resolution with the frame rate. low: no shadows, half resolution (tests without a GPU). high: always full (screenshots). */
@@ -25,6 +27,7 @@ export function readParams(search: string): LaunchParams {
   return {
     name: q.get('name'),
     classId: CLASS_IDS.find((c) => c === cls) ?? null,
+    room: q.get('room'),
     autojoin: q.get('autojoin') === '1',
     scene: SCENES.find((s) => s === scene) ?? null,
     quality: q.get('q') === 'low' ? 'low' : q.get('q') === 'high' ? 'high' : 'auto',

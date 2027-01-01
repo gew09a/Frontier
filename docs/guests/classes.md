@@ -118,3 +118,18 @@ Duels won of 100, by rank and power (10 rounds a pair):
 ## Not known
 - All of it is bots. People run away, wait, and fool each other; expect the classes that live by distance to do better in their hands than here.
 
+## Against bosses: what each class brings
+Groups of 25, good bots, power 140, mean of the three bosses, a second while alive (`WHAT=1 SIZES=25 npx tsx tests/bots/proving/bosses.ts 12`). Nothing was changed because of it.
+```
+               damage  healing  taken
+packbond          169        0     12
+deadeye           166        0     11
+briarfoot         164        0     15
+stormblood        135        0     16
+red_harvest       134        0     17
+cinderwright      122        0     12
+starless          116        0     12
+bulwark            94        0     36
+hearthkeeper       16       55     13
+```
+The three rangers do about a quarter more than the warriors and two fifths more than the mages, from far away and with less taken. Nobody has asked for a change; it is the first thing to look at when the classes are balanced against enemies, which also counts outside this mode.

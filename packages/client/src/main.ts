@@ -22,6 +22,7 @@ import { asTold } from './game/worlds.ts';
 import { createRenewal, scriptOf } from './game/renewal.ts';
 import { PLAIN } from './render/graphics.ts';
 import { MODELS } from './render/materials/kitPage.ts';
+import { dropTicket, readTicket } from './game/arenaBack.ts';
 import type { JoinRequest } from './game/Session.ts';
 import { readParams } from './game/params.ts';
 import { loadSettings } from './game/settings.ts';
@@ -147,16 +148,19 @@ const cast = (who: Cast): void => {
 /** A server that keeps nothing: a name, a class, and in. */
 function createSandboxFront(zone: ZoneId): Front {
   let entry: EntryScreen | null = null;
-  const play = (name: string, classId: ClassId) => {
+  const arena = zone === 'proving_pit', shelf = (): Storage => sessionStorage;
+  const play = (name: string, classId: ClassId, room?: string) => {
     entry?.busy(true);
     rememberCharacter(name, classId);
-    enter({ name, classId, scene: params.scene }, zone);
+    enter({ name, classId, scene: params.scene, ...(room === undefined ? {} : { room }) }, zone);
   };
-  const open = () => { entry ??= createEntryScreen({ root: uiRoot, proving: zone === 'proving_pit', name: params.name, classId: params.classId, onSelect: cast, onPlay: play }); };
+  const open = () => { entry ??= createEntryScreen({ root: uiRoot, proving: arena, room: params.room, name: params.name, classId: params.classId, onSelect: cast, onPlay: (...how) => { if (arena) dropTicket(shelf); play(...how); } }); };
   let first = true;
   return {
     open() {
-      if (first && params.autojoin) play(params.name ?? 'Wanderer', params.classId ?? 'warrior'); else open();
+      // Whoever was in a match when the server was renewed, or whose hand slipped to Reload, is back in his room at once.
+      const back = first && arena && wayBack.take() ? readTicket(shelf) : null;
+      if (back) play(back.name, back.kit.classId, back.room); else if (first && params.autojoin) play(params.name ?? 'Wanderer', params.classId ?? 'warrior', params.room ?? undefined); else open();
       first = false;
     },
     entered() { entry?.dispose(); entry = null; },

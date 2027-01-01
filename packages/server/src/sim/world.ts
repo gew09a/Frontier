@@ -27,6 +27,7 @@ import { beginOnTheShore } from '../world/frontline/begin.ts';
 import { openCaves } from '../world/caves.ts';
 import { moveIn, surveyRealm } from '../world/realm/settle.ts';
 import { settleVale } from '../world/vale/folk.ts';
+import type { Rooms } from '../world/proving/rooms.ts';
 import { refreshBuild } from '../world/talents.ts';
 import { beginInVale } from '../world/vale/training.ts';
 import type { WorldSnapshot, WorldStore } from '../world/types.ts';
@@ -51,6 +52,8 @@ export interface World {
   living: LivingWorld | null;
   /** On the Proving Ground somebody has changed his class, and with it he is somebody new: whoever holds the line to him has to know. */
   onBecame?: (old: PlayerEntity, now: PlayerEntity) => void;
+  /** Of the Proving Ground (world/proving/rooms.ts), and nowhere else. */
+  rooms?: Rooms;
 }
 
 export interface WorldOptions {
@@ -132,7 +135,8 @@ export function tickWorld(world: World, now: number, lateMs = 0): void {
     else if (movePlayer(world, d.player, d.to, d.at) && d.up && d.player.mount !== null) d.player.move.y += d.up;
   }
   for (const p of tendCopies(world)) leaveCopy(world, p);
-  for (const zone of world.zones.values()) zone.proving?.after();
+  for (const zone of [...world.zones.values()]) zone.proving?.after();
+  world.rooms?.tend();
   tendParties(world);
   if (failed) throw failed;
 }
@@ -339,10 +343,10 @@ export function despawnPlayer(zone: Zone, p: PlayerEntity): void {
 }
 
 /** Names double as chat identity, so two players never share one. */
-export function uniqueName(world: World, wanted: string): string {
+export function uniqueName(world: World, wanted: string, among: Iterable<Zone> = world.zones.values()): string {
   const base = wanted.normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, 16) || 'Wanderer';
   const taken = new Set<string>();
-  for (const zone of world.zones.values()) for (const p of zone.players.values()) taken.add(p.name.toLowerCase());
+  for (const zone of among) for (const p of zone.players.values()) taken.add(p.name.toLowerCase());
   let name = base;
   for (let i = 2; taken.has(name.toLowerCase()); i++) name = `${base} ${i}`;
   return name;

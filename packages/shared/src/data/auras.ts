@@ -4,6 +4,7 @@ import { PLAYER_AURAS } from './playerAuras.ts';
 import { DEEP_AURAS } from '../frontline/deep/blows.ts';
 import { KIT_AURAS } from '../frontline/gear/abilities.ts';
 import { HALL_AURAS } from '../frontline/halls/auras.ts';
+import { PROVING_AURAS } from '../proving/bossFoes.ts';
 import { AT_HOME } from '../which.ts';
 import type { AuraDef } from './types.ts';
 
@@ -42,7 +43,7 @@ const list: AuraDef[] = [
   ...CIVIC_AURAS,
 ];
 
-export const AURAS: Readonly<Record<string, AuraDef>> = Object.fromEntries([...PLAYER_AURAS, ...list, ...PIECES_BUILT.flatMap((d) => d.auras), ...(AT_HOME ? [] : [...KIT_AURAS, ...HALL_AURAS, ...DEEP_AURAS])].map((a) => [a.id, a]));
+export const AURAS: Readonly<Record<string, AuraDef>> = Object.fromEntries([...PLAYER_AURAS, ...list, ...PIECES_BUILT.flatMap((d) => d.auras), ...(AT_HOME ? [] : [...KIT_AURAS, ...HALL_AURAS, ...DEEP_AURAS, ...PROVING_AURAS])].map((a) => [a.id, a]));
 
 /** Given to players when they respawn. */
 export const RESPAWN_AURA = 'spawn_shield';

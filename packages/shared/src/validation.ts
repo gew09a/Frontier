@@ -18,7 +18,7 @@ import { craftDev, craftMsgs } from './validation/crafts.ts';
 import { findDev, findMsgs } from './validation/finds.ts';
 import { worldClientSchemas, worldDevSchemas } from './validation/worldserver.ts';
 import { gearDev, gearMsgs } from './validation/gear.ts';
-import { provingMsgSchema } from './validation/proving.ts';
+import { provingMsgSchema, roomSchema } from './validation/proving.ts';
 import { talentDevSchemas, talentMsgSchemas, usingSchema } from './validation/talents.ts';
 
 /**
@@ -77,7 +77,7 @@ const dev = z.discriminatedUnion('k', [
 export const clientMsgSchema = z.discriminatedUnion('t', [
   ...worldClientSchemas,
   ...civicClientSchemas,
-  z.strictObject({ t: z.literal('join'), token: z.string().max(200).optional(), characterId: z.string().max(64).optional(), name: characterName.optional(), classId: classId.optional() }),
+  z.strictObject({ t: z.literal('join'), token: z.string().max(200).optional(), characterId: z.string().max(64).optional(), name: characterName.optional(), classId: classId.optional(), room: roomSchema.optional() }),
   z.strictObject({ t: z.literal('input'), c: z.array(command).min(1).max(30) }),
   z.strictObject({ t: z.literal('target'), id: id.nullable() }),
   z.strictObject({ t: z.literal('cast'), req: id, abil: key, target: id.nullable(), seq: id, using: usingSchema }),

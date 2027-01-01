@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { ProvingPerson, ProvingServerMsg, ProvingState } from '@frontier/shared';
-import { COUNTDOWN_MS, USUAL_LINE_UP, usualKit, type Report, type Side } from '@frontier/shared/proving';
+import { COUNTDOWN_MS, USUAL_FOES, USUAL_LINE_UP, usualKit, type Report, type Side } from '@frontier/shared/proving';
 import { areRivals, heard, mySide, type ProvingView } from '../src/game/proving.ts';
 import { blowsOf, clock, deedName, roundWords } from '../src/ui/proving/words.ts';
 
 const person = (id: number, side: Side | null, fights = true): ProvingPerson => ({ id, name: `p${id}`, bot: false, side, kit: usualKit('mage'), in: fights });
-const state = (o: Partial<ProvingState> = {}): ProvingState => ({ mode: 'pit_1', phase: 'fighting', since: 0, until: COUNTDOWN_MS, round: 1, won: [0, 0], rounds: [], result: null, shut: false, people: [person(1, 0), person(2, 1), person(3, 0), person(4, 1, false)], fill: true, skill: 'good', lineUp: USUAL_LINE_UP, ...o });
+const state = (o: Partial<ProvingState> = {}): ProvingState => ({ room: 'mill', host: 1, mode: 'pit_1', phase: 'fighting', since: 0, until: COUNTDOWN_MS, round: 1, won: [0, 0], rounds: [], result: null, shut: false, people: [person(1, 0), person(2, 1), person(3, 0), person(4, 1, false)], fill: true, skill: 'good', lineUp: USUAL_LINE_UP, foes: USUAL_FOES, wave: null, ...o });
 const view = (o: Partial<ProvingState> = {}): ProvingView => ({ s: state(o), reports: [] });
 const over = { winner: 0, why: 'fell', ms: 20_000 } as const;
-const report: ProvingServerMsg = { t: 'provingReport', round: 1, end: over, reports: [], people: [] };
+const report: ProvingServerMsg = { t: 'provingReport', round: 1, end: over, reports: [], people: [], foes: [] };
 
 describe('what the page knows of a match', () => {
   it('takes for a rival only who fights on the other side, and nobody before or after', () => {

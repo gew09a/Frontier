@@ -1,13 +1,19 @@
+# The Proving Ground: rooms (2027-01-01, night)
+- **Up to eight groups play at the same time**, each in a room with a pit and a field of its own. One chooses it at the door, opens a new one, or follows `?room=name`. Whoever has been there longest decides what is fought (docs/guests/proving_ground.md, "rooms").
+- **After the server is renewed everybody is back in his room by himself**, as what he was, and the match begins anew.
+- Measured with bots: eight full rooms cost 4 to 5 ms a step. Not measured: many real lines at once.
+
 # The Proving Ground online, and sieges on foot (2027-01-01, afternoon)
-- **The Proving Ground runs as a server of its own**, online as well: `PROVING=1 npm start`, no database, nothing saved (docs/PROVING_GROUND.md, "It goes online"). With `ARENA_URL` the game's start screen leads there. Not built yet: rooms, so everybody there is in one match.
+- **The Proving Ground runs as a server of its own**, online as well: `PROVING=1 npm start`, no database, nothing saved (docs/PROVING_GROUND.md, "It goes online"). With `ARENA_URL` the game's start screen leads there.
 - **Sieges** (behind FRONT=1): forts are closed beside their gate; a held post stays held as long as somebody stands there; a town that is shut in goes hungry and strikes out although players stand on the ring, and stays hungry when it is attacked. Bots play the whole of it: tests/bots/frontCampaign.ts `siege:`.
 - **Attacks on a ring are rare and real**: one larger attack in eight to ten minutes round one town, heard of some minutes before, two of three out of the town itself, which is missing those men. A ring that has been dug in lasts a night with nobody there. Longbridge starves within a day whoever is on, in half a day with a dozen.
 - Not shown yet: a whole siege by bots from the first post to the storm on these rules.
 
-# The Proving Ground: the pit (2027-01-01)
-- **Players fight each other, one, three or five to a side**, with `npm run proving` and nowhere else (docs/guests/proving_ground.md). Best of three rounds, bots in empty places, class, talents, gear and rank to be changed at any time, and after each round what every ability did.
+# The Proving Ground: the pit and the field (2027-01-01)
+- **Players fight each other, one, three or five to a side**, with `npm run proving` or on its own server, and nowhere else (docs/guests/proving_ground.md). Best of three rounds, bots in empty places, class, talents, gear and rank to be changed at any time, and after each round what every ability did.
 - `tests/bots/proving/duels.ts` lets every tree fight every other in seconds; the numbers, and what is still uneven, in docs/guests/classes.md.
-- Not built: bosses and the field for them. Not measured: a real graphics card, and how a class feels in somebody's hands.
+- **Three bosses for 3, 5, 10 and 25, and one person against groups, waves or any ordinary enemy**, on a field of their own in the same mode. `tests/bots/proving/bosses.ts` and `solo.ts` measure them.
+- Not measured: a real graphics card, and how a class or a boss feels in somebody's hands.
 
 # The Crossing: the dev panel (2026-12-31)
 - The window "Developer" has this world's own pages: gear by power, its places and front, its quests (docs/FRONTLINE.md, "Trying it out"). The rights are as they were: what moves the war is answered on a server for building the game and refused online, also to the owner.
