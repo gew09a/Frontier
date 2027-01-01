@@ -1,1 +1,1 @@
-N 5 seed 1: not ours after 3 days. 225 hours played. 0.9 took Northwatch (post, chance 0.34)
+N 20 seed 2: not ours after 3 days. 919 hours played. 1.4 took Northwatch (post, chance 0.47)
