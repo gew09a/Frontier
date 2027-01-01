@@ -1,13 +1,47 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 4118ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 493ms
-     ✓ the first enemy forgives everything, an elite does not 1006ms
+ ✓ tests/integration/landSense.test.ts (20 tests) 79639ms
+   ✓ hollowdown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 7983ms
+   ✓ sallowfen (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3071ms
+   ✓ elderwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 5174ms
+   ✓ skerrow (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3525ms
+   ✓ dawnreach (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 6212ms
+   ✓ highmarch (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3584ms
+   ✓ amberveldt (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 5186ms
+   ✓ jadewater (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 5094ms
+   ✓ sunscar (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3640ms
+   ✓ frostmere (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4299ms
+   ✓ gloamwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2498ms
+   ✓ palewaste (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3240ms
+   ✓ cinderlands (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4848ms
+   ✓ stormcrown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2375ms
+   ✓ wyrmspine (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1710ms
+   ✓ riven (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2211ms
+   ✓ hollowdown, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 4043ms
+   ✓ sallowfen, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2924ms
+   ✓ knows how much ground every kind of thing covers 7168ms
 
  Test Files  1 passed (1)
       Tests  20 passed (20)
-   Start at  19:09:42
-   Duration  9.91s (transform 48%, tests 42%, import 10%)
+   Start at  19:10:03
+   Duration  89.79s (tests 89%, transform 9%, import 2%)
 
