@@ -1,39 +1,25 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMarks.test.ts (21 tests) 29844ms
-   ✓ strength (3)
-     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 7844ms
-     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 8358ms
-     ✓ a lining is worth it where that harm is, and nowhere else 323ms
-   ✓ a share (2)
-     ✓ is put by only for whoever has done something for the place, within the week 6915ms
-     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 6212ms
- ✓ packages/server/test/frontCampFight.test.ts (6 tests) 15468ms
-   ✓ a camp of theirs that is attacked (6)
-     ✓ with tents only: one is hit, he shouts, and within a few seconds all of them come 9675ms
-     ✓ a small node is still taken man by man: whoever sits at the fire does not hear it 838ms
-     ✓ behind earthworks: about half of them come out, the others man the works and the lookouts, and nobody sits on; with half of those outside down the rest falls back 968ms
-     ✓ a fort: whoever is up there sees one from afar, the gate is shut, a squad comes out at whoever stands off, and the gate stays open behind it until it is over 2338ms
- ✓ packages/server/test/frontQuarters.test.ts (7 tests) 7986ms
-   ✓ a place of theirs, quarter by quarter (7)
-     ✓ has as many houses as so many people need 1840ms
-     ✓ is laid out in small pieces to the same end, and is not laid out twice 979ms
-     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 1455ms
-     ✓ lets one walk from a gate to every one of them, asleep and besieged 2650ms
- ✓ packages/client/test/front-gates.test.ts (5 tests) 330530ms
-   ✓ leads home through a gate from every side, and out again 391ms
-   ✓ does not lead in circles round the camp, whatever the road says 3871ms
-   ✓ nor from one trunk to the next with the camp between them 326236ms
- ✓ packages/client/test/front-wild.test.ts (2 tests) 3981ms
-   ✓ what lives in the country (1)
-     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 3417ms
-   ✓ the caves (1)
-     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 562ms
- ✓ packages/server/test/frontTrees.test.ts (3 tests) 569ms
-
- Test Files  6 passed (6)
-      Tests  44 passed (44)
-   Start at  08:54:21
-   Duration  399.60s (tests 97%, transform 2%, import 1%)
-
+ ✓ packages/server/test/frontMesh.test.ts (14 tests) 28744ms
+   ✓ the levels (4)
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2448ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 13645ms
+   ✓ what is cut off (4)
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 570ms
+     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 5710ms
+   ✓ what they do against us (2)
+     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 335ms
+     ✓ leaves us alone with nobody on but for a few 5314ms
+ ✓ packages/server/test/frontDeep.test.ts (16 tests) 4768ms
+   ✓ how far skill carries (2)
+     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1368ms
+     ✓ an even fight is the same fight 336ms
+   ✓ who comes (5)
+     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 2989ms
+ ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 11644ms
+   ✓ trouble in the world (5)
+     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 8165ms
+     ✓ whoever lets go of a post has his breath back before it mends 1366ms
+     ✓ a road through the gate: they come at the banner of the place beside it out of its side 548ms
+     ✓ a den and a ruin have somebody in them, and end when he is down 499ms
