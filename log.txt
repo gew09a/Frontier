@@ -1,60 +1,211 @@
-camp:3 by 5, power 118, seed 1: OURS, road, 13 men; empty after 1.1, banner 1.3, joined 2.4; 1 against it: 9 retake (killed on the road 42 m short of it); 4.7 min (fight 1.8, breath 0.3, walk 0.5, wait 2.0 of 4.6), 0 falls, 0 times nobody left, 38 fell, at most 11 on them, 5 stood by (5 s)
-   0.1 o872 (road), stage 3, 13 men, 145 m from o13 of ours
-   1.1 nobody of theirs is left
-   1.3 our banner is up
-   1.3 o872: theirs -> held by ours
-   2.1 9 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
-   2.4 o872: held by ours -> ours, 2 of ours there
-   4.7 those 9: killed on the road 42 m short of it, on foot
-camp:3 by 5, power 118, seed 2: OURS, crossing, 13 men; empty after 0.9, banner 1.2, joined 2.1; 1 against it: 5 retake (killed on the road 38 m short of it); 6.9 min (fight 0.8, breath 0.2, walk 0.4, wait 5.4 of 6.8), 0 falls, 0 times nobody left, 18 fell, at most 10 on them, 8 stood by (3 s)
-   quiet: 4.7 min standing at o6, which is ours
-   0.1 o6 (crossing), stage 3, 13 men, 120 m from o9 of ours
-   0.7 ODD front:slinger stands still, 34 m from whom he is after, combat, at 96,-403, o6
-   0.9 nobody of theirs is left
-   1.2 our banner is up
-   1.2 o6: theirs -> held by ours
-   1.9 5 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
-   2.1 o6: held by ours -> ours, 2 of ours there
-   6.9 those 5: killed on the road 38 m short of it, on foot
-camp:3 by 5, power 118, seed 3: OURS, road, 13 men; empty after 1.3, banner 1.7, joined 2.8; 1 against it: 9 retake (killed on the road 42 m short of it); 5.1 min (fight 2.1, breath 0.4, walk 1.4, wait 1.1 of 5.0), 4 falls, 0 times nobody left, 38 fell, at most 12 on them, 7 stood by (4 s)
-   0.1 o872 (road), stage 3, 13 men, 145 m from o13 of ours
-   0.8 mage falls (7 on them) at -504,-1131, h_quarrel of front:slinger
-   0.9 ranger falls (6 on them) at -504,-1130, h_quarrel of front:slinger
-   1.3 nobody of theirs is left
-   1.7 our banner is up
-   1.7 o872: theirs -> held by ours
-   2.5 9 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
-   2.8 o872: held by ours -> ours, 2 of ours there
-   4.8 ranger falls (7 on them) at -536,-1163, h_quarrel of front:slinger
-   5.0 ranger falls (1 on them) at -537,-1162, a blow of front:spear
-   5.1 those 9: killed on the road 42 m short of it, on foot
-camp:3 by 5, power 118, seed 4: OURS, crossing, 13 men; empty after 0.9, banner 1.3, joined 2.2; 1 against it: 5 retake (killed on the road 36 m short of it); 7.0 min (fight 0.9, breath 0.1, walk 0.4, wait 5.5 of 6.9), 0 falls, 0 times nobody left, 19 fell, at most 11 on them, 8 stood by (2 s)
-   quiet: 4.6 min standing at o6, which is ours
-   0.1 o6 (crossing), stage 3, 13 men, 120 m from o9 of ours
-   0.7 ODD front:slinger stands still, 31 m from whom he is after, combat, at 96,-403, o6
-   0.9 nobody of theirs is left
-   1.3 our banner is up
-   1.3 o6: theirs -> held by ours
-   2.0 5 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
-   2.2 o6: held by ours -> ours, 2 of ours there
-   7.0 those 5: killed on the road 36 m short of it, on foot
-camp:3 by 5, power 118, seed 5: OURS, road, 13 men; empty after 1.2, banner 1.6, joined 2.7; 1 against it: 9 retake (killed on the road 47 m short of it); 4.9 min (fight 2.0, breath 0.3, walk 1.1, wait 1.4 of 4.8), 1 falls, 0 times nobody left, 38 fell, at most 12 on them, 6 stood by (4 s)
-   0.1 o872 (road), stage 3, 13 men, 145 m from o13 of ours
-   0.9 ODD front:slinger stands still, 26 m from whom he is after, combat, at -528,-1141, o872
-   1.2 nobody of theirs is left
-   1.6 our banner is up
-   1.6 o872: theirs -> held by ours
-   2.3 9 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
-   2.7 o872: held by ours -> ours, 2 of ours there
-   3.3 warrior falls (3 on them) at -556,-1166, a blow of front:spear
-   4.9 those 9: killed on the road 47 m short of it, on foot
-camp:3 by 5, power 118, seed 6: OURS, crossing, 13 men; empty after 0.9, banner 1.2, joined 2.1; 1 against it: 5 retake (there, 1 at o6); 8.4 min (fight 0.8, breath 0.3, walk 0.5, wait 6.8 of 8.3), 0 falls, 0 times nobody left, 16 fell, at most 10 on them, 8 stood by (3 s)
-   quiet: 4.7 min standing at o6, which is ours
-   0.1 o6 (crossing), stage 3, 13 men, 120 m from o9 of ours
-   0.7 ODD front:slinger stands still, 33 m from whom he is after, combat, at 96,-403, o6
-   0.9 nobody of theirs is left
-   1.2 our banner is up
-   1.3 o6: theirs -> held by ours
-   2.0 5 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
-   2.1 o6: held by ours -> ours, 2 of ours there
-   7.2 those 5: there, 1 at o6, on foot
+   0.1 o6 (crossing), stage 4, 19 men, 120 m from o9 of ours
+     on the way to o6: w100 93,-520 m100 89,-522 r100 79,-516 m100 83,-518 r100 88,-527; 119 m from o6, 15.0 men
+     looking for the men of o6: w100 109,-463 m100 110,-468 r100 103,-486 m100 109,-473 r100 108,-470; 60 m from o6, 15.0 men
+     before the gate of o6: w100 111,-452 m100 112,-458 r100 105,-475 m100 111,-459 r100 110,-457; 50 m from o6, 15.0 men
+     before the gate of o6: w100 111,-452 m100 111,-456 r100 106,-472 m100 111,-459 r100 110,-457; 50 m from o6, 15.0 men
+     before the gate of o6: w100 111,-452 m100 111,-456 r100 106,-470 m100 111,-455 r100 111,-455; 50 m from o6, 15.0 men
+     before the gate of o6: w100 111,-452 m100 111,-454 r100 107,-467 m100 111,-455 r100 111,-455; 50 m from o6, 15.0 men
+     before the gate of o6: w100 115,-452 m100 114,-456 r100 111,-458 m100 116,-453 r100 114,-455; 50 m from o6, 15.0 men
+     before the gate of o6: w100 115,-452 m100 116,-454 r100 113,-456 m100 116,-453 r100 114,-455; 50 m from o6, 15.0 men
+     before the gate of o6: w100 117,-452 m100 116,-454 r100 113,-456 m100 118,-454 r100 117,-454; 49 m from o6, 15.0 men
+     before the gate of o6: w100 117,-452 m100 118,-454 r100 116,-455 m100 118,-454 r100 117,-454; 49 m from o6, 15.0 men
+     before the gate of o6: w100 118,-452 m100 118,-454 r100 116,-455 m100 120,-455 r100 119,-455; 50 m from o6, 15.0 men
+     before the gate of o6: w100 118,-452 m100 120,-456 r100 118,-456 m100 120,-455 r100 119,-455; 50 m from o6, 15.0 men
+   2.0 cannot get at front:slinger at 115,-422 (idle, 31 m off)
+     before the gate of o6: w100 118,-452 m100 120,-456 r100 118,-455 m100 120,-457 r100 120,-457; 50 m from o6, 15.0 men
+     before the gate of o6: w100 118,-452 m100 120,-458 r100 119,-458 m100 120,-457 r100 120,-457; 50 m from o6, 15.0 men
+     before the gate of o6: w100 115,-453 m100 120,-457 r100 118,-455 m100 119,-456 r100 118,-457; 50 m from o6, 15.0 men
+     before the gate of o6: w100 115,-453 m100 119,-459 r100 117,-457 m100 119,-456 r100 118,-457; 50 m from o6, 15.0 men
+     before the gate of o6: w100 115,-453 m100 118,-458 r100 116,-456 m100 116,-456 r100 116,-458; 50 m from o6, 15.0 men
+     before the gate of o6: w100 115,-453 m100 116,-459 r100 114,-458 m100 116,-456 r100 116,-458; 50 m from o6, 15.0 men
+     before the gate of o6: w100 116,-453 m100 116,-458 r100 114,-456 m100 114,-455 r100 114,-457; 50 m from o6, 15.0 men
+     before the gate of o6: w100 116,-453 m100 113,-457 r100 112,-456 m100 114,-455 r100 114,-457; 50 m from o6, 15.0 men
+     before the gate of o6: w100 114,-452 m100 114,-457 r100 112,-456 m100 112,-454 r100 112,-456; 50 m from o6, 15.0 men
+     before the gate of o6: w100 114,-452 m100 112,-455 r100 110,-454 m100 112,-454 r100 112,-456; 50 m from o6, 15.0 men
+     before the gate of o6: w100 111,-453 m100 112,-455 r100 110,-454 m100 111,-452 r100 111,-453; 50 m from o6, 15.0 men
+     before the gate of o6: w100 111,-453 m100 111,-452 r100 110,-452 m100 111,-452 r100 111,-453; 50 m from o6, 15.0 men
+     before the gate of o6: w100 110,-451 m100 111,-452 r100 110,-452 m100 111,-450 r100 111,-451; 48 m from o6, 15.0 men
+     before the gate of o6: w100 110,-451 m100 111,-450 r100 111,-450 m100 111,-450 r100 111,-451; 48 m from o6, 15.0 men
+     before the gate of o6: w100 111,-448 m100 111,-450 r100 111,-450 m100 113,-448 r100 112,-449; 46 m from o6, 15.0 men
+     before the gate of o6: w100 111,-448 m100 113,-448 r100 113,-448 m100 113,-448 r100 112,-449; 46 m from o6, 15.0 men
+     before the gate of o6: w100 113,-447 m100 113,-448 r100 113,-448 m100 115,-448 r100 115,-448; 44 m from o6, 15.0 men
+     before the gate of o6: w100 113,-447 m100 116,-448 r100 115,-448 m100 115,-448 r100 115,-448; 44 m from o6, 15.0 men
+     before the gate of o6: w100 116,-447 m100 116,-448 r100 115,-448 m100 117,-449 r100 117,-449; 45 m from o6, 15.0 men
+     before the gate of o6: w100 116,-447 m100 118,-449 r100 117,-449 m100 117,-449 r100 117,-449; 45 m from o6, 15.0 men
+     before the gate of o6: w100 118,-449 m100 118,-449 r100 117,-449 m100 118,-450 r100 118,-450; 46 m from o6, 15.0 men
+     before the gate of o6: w100 118,-449 m100 119,-451 r100 118,-451 m100 118,-450 r100 118,-450; 46 m from o6, 15.0 men
+     before the gate of o6: w100 119,-451 m100 119,-451 r100 118,-451 m100 118,-453 r100 118,-453; 49 m from o6, 15.0 men
+     before the gate of o6: w100 119,-451 m100 118,-454 r100 118,-453 m100 118,-453 r100 118,-453; 49 m from o6, 15.0 men
+     before the gate of o6: w100 118,-452 m100 118,-454 r100 118,-453 m100 117,-454 r100 117,-454; 50 m from o6, 11.0 men
+     before the gate of o6: w100 118,-452 m100 116,-455 r100 116,-455 m100 117,-454 r100 117,-454; 50 m from o6, 11.0 men
+     before the gate of o6: w100 115,-452 m100 116,-455 r100 116,-455 m100 114,-455 r100 114,-455; 50 m from o6, 11.0 men
+     before the gate of o6: w100 115,-452 m100 114,-455 r100 113,-455 m100 114,-455 r100 114,-455; 50 m from o6, 11.0 men
+     before the gate of o6: w100 113,-452 m100 114,-455 r100 113,-455 m100 112,-454 r100 112,-454; 50 m from o6, 11.0 men
+     before the gate of o6: w100 113,-452 m100 111,-454 r100 111,-454 m100 112,-454 r100 112,-454; 50 m from o6, 11.0 men
+     before the gate of o6: w100 110,-452 m100 111,-454 r100 111,-454 m100 111,-452 r100 111,-452; 50 m from o6, 11.0 men
+     before the gate of o6: w100 110,-452 m100 110,-451 r100 110,-451 m100 111,-452 r100 111,-452; 50 m from o6, 11.0 men
+     before the gate of o6: w100 110,-450 m100 110,-451 r100 110,-451 m100 111,-449 r100 111,-450; 48 m from o6, 11.0 men
+     before the gate of o6: w100 110,-450 m100 111,-449 r100 111,-449 m100 111,-449 r100 111,-450; 48 m from o6, 11.0 men
+     before the gate of o6: w100 110,-448 m100 111,-449 r100 111,-449 m100 112,-448 r100 112,-448; 45 m from o6, 11.0 men
+     before the gate of o6: w100 110,-448 m100 112,-447 r100 112,-447 m100 112,-448 r100 112,-448; 45 m from o6, 11.0 men
+     before the gate of o6: w100 112,-446 m100 112,-447 r100 112,-447 m100 114,-447 r100 114,-447; 44 m from o6, 11.0 men
+     before the gate of o6: w100 112,-446 m100 115,-446 r100 115,-447 m100 114,-447 r100 114,-447; 44 m from o6, 11.0 men
+     before the gate of o6: w100 115,-446 m100 115,-446 r100 115,-447 m100 116,-447 r100 116,-448; 44 m from o6, 11.0 men
+     before the gate of o6: w100 115,-446 m100 117,-448 r100 117,-448 m100 116,-447 r100 116,-448; 44 m from o6, 11.0 men
+     before the gate of o6: w100 117,-448 m100 117,-448 r100 117,-448 m100 118,-449 r100 117,-449; 45 m from o6, 11.0 men
+     before the gate of o6: w100 117,-448 m100 118,-450 r100 118,-450 m100 118,-449 r100 117,-449; 45 m from o6, 11.0 men
+     before the gate of o6: w100 118,-450 m100 118,-450 r100 118,-450 m100 118,-451 r100 118,-451; 48 m from o6, 11.0 men
+     before the gate of o6: w100 118,-450 m100 118,-452 r100 118,-452 m100 118,-451 r100 118,-451; 48 m from o6, 11.0 men
+   9.3 cannot get at front:spear at 131,-418 (idle, 37 m off)
+     before the gate of o6: w100 118,-452 m100 118,-452 r100 118,-452 m100 117,-453 r100 117,-453; 50 m from o6, 11.0 men
+     before the gate of o6: w100 118,-452 m100 116,-454 r100 116,-454 m100 117,-453 r100 117,-453; 50 m from o6, 11.0 men
+     before the gate of o6: w100 117,-452 m100 116,-454 r100 116,-454 m100 114,-454 r100 115,-454; 50 m from o6, 11.0 men
+     before the gate of o6: w100 117,-452 m100 114,-455 r100 114,-454 m100 114,-454 r100 115,-454; 50 m from o6, 11.0 men
+     before the gate of o6: w100 118,-452 m100 115,-455 r100 114,-454 m100 114,-452 r100 113,-453; 50 m from o6, 11.0 men
+     before the gate of o6: w100 118,-452 m100 113,-453 r100 112,-453 m100 114,-452 r100 113,-453; 50 m from o6, 12.0 men
+     before the gate of o6: w100 115,-452 m100 113,-453 r100 112,-453 m100 112,-450 r100 112,-451; 49 m from o6, 16.0 men
+     before the gate of o6: w100 115,-452 m100 112,-451 r100 111,-450 m100 112,-450 r100 112,-451; 49 m from o6, 16.0 men
+     before the gate of o6: w100 113,-450 m100 112,-451 r100 111,-450 m100 112,-448 r100 112,-449; 47 m from o6, 16.0 men
+     before the gate of o6: w100 113,-450 m100 112,-448 r100 112,-448 m100 112,-448 r100 112,-449; 47 m from o6, 16.0 men
+     before the gate of o6: w100 113,-447 m100 112,-448 r100 112,-448 m100 114,-447 r100 113,-447; 45 m from o6, 16.0 men
+     before the gate of o6: w100 113,-447 m100 114,-446 r100 114,-446 m100 114,-447 r100 113,-447; 45 m from o6, 16.0 men
+     before the gate of o6: w100 114,-445 m100 114,-446 r100 114,-446 m100 116,-446 r100 115,-446; 43 m from o6, 16.0 men
+     before the gate of o6: w100 114,-445 m100 116,-445 r100 116,-446 m100 116,-446 r100 115,-446; 43 m from o6, 16.0 men
+     before the gate of o6: w100 117,-445 m100 116,-445 r100 116,-446 m100 118,-446 r100 118,-446; 42 m from o6, 16.0 men
+     before the gate of o6: w100 117,-445 m100 118,-447 r100 118,-447 m100 118,-446 r100 118,-446; 42 m from o6, 16.0 men
+     before the gate of o6: w100 119,-447 m100 118,-447 r100 118,-447 m100 119,-448 r100 119,-448; 45 m from o6, 16.0 men
+     before the gate of o6: w100 119,-447 m100 120,-449 r100 119,-449 m100 119,-448 r100 119,-448; 45 m from o6, 16.0 men
+     before the gate of o6: w100 120,-449 m100 120,-449 r100 119,-449 m100 119,-450 r100 119,-450; 47 m from o6, 16.0 men
+     before the gate of o6: w100 120,-449 m100 120,-451 r100 119,-451 m100 119,-450 r100 119,-450; 47 m from o6, 16.0 men
+     before the gate of o6: w100 120,-452 m100 120,-451 r100 119,-451 m100 118,-453 r100 118,-452; 49 m from o6, 16.0 men
+     before the gate of o6: w100 120,-452 m100 118,-453 r100 118,-453 m100 118,-453 r100 118,-452; 49 m from o6, 16.0 men
+     before the gate of o6: w100 118,-452 m100 118,-453 r100 118,-453 m100 116,-453 r100 116,-453; 50 m from o6, 16.0 men
+     before the gate of o6: w100 118,-452 m100 116,-454 r100 116,-454 m100 116,-453 r100 116,-453; 50 m from o6, 16.0 men
+     before the gate of o6: w100 114,-452 m100 116,-454 r100 116,-454 m100 114,-453 r100 114,-453; 50 m from o6, 16.0 men
+     before the gate of o6: w100 114,-452 m100 113,-453 r100 113,-453 m100 114,-453 r100 114,-453; 50 m from o6, 16.0 men
+     before the gate of o6: w100 112,-452 m100 113,-453 r100 113,-453 m100 112,-451 r100 112,-451; 49 m from o6, 16.0 men
+     before the gate of o6: w100 112,-452 m100 112,-451 r100 112,-451 m100 112,-451 r100 112,-451; 49 m from o6, 16.0 men
+     before the gate of o6: w100 111,-450 m100 112,-451 r100 112,-451 m100 112,-449 r100 112,-449; 47 m from o6, 16.0 men
+     before the gate of o6: w100 111,-450 m100 112,-448 r100 112,-448 m100 112,-449 r100 112,-449; 47 m from o6, 16.0 men
+     before the gate of o6: w100 111,-447 m100 112,-448 r100 112,-448 m100 113,-447 r100 113,-447; 45 m from o6, 16.0 men
+     before the gate of o6: w100 111,-447 m100 113,-446 r100 113,-446 m100 113,-447 r100 113,-447; 45 m from o6, 16.0 men
+     before the gate of o6: w100 113,-445 m100 113,-446 r100 113,-446 m100 115,-446 r100 115,-446; 43 m from o6, 16.0 men
+     before the gate of o6: w100 113,-445 m100 116,-445 r100 116,-445 m100 115,-446 r100 115,-446; 43 m from o6, 16.0 men
+     before the gate of o6: w100 116,-445 m100 116,-445 r100 116,-445 m100 117,-446 r100 117,-446; 42 m from o6, 16.0 men
+     before the gate of o6: w100 116,-445 m100 118,-446 r100 118,-446 m100 117,-446 r100 117,-446; 42 m from o6, 16.0 men
+     before the gate of o6: w100 118,-446 m100 118,-446 r100 118,-446 m100 119,-447 r100 119,-447; 43 m from o6, 16.0 men
+     before the gate of o6: w100 118,-446 m100 119,-448 r100 119,-448 m100 119,-447 r100 119,-447; 43 m from o6, 16.0 men
+     before the gate of o6: w100 119,-448 m100 119,-448 r100 119,-448 m100 119,-450 r100 119,-450; 46 m from o6, 16.0 men
+     before the gate of o6: w100 119,-448 m100 119,-451 r100 119,-450 m100 119,-450 r100 119,-450; 46 m from o6, 16.0 men
+     before the gate of o6: w100 119,-451 m100 119,-451 r100 119,-450 m100 118,-452 r100 118,-452; 48 m from o6, 16.0 men
+     before the gate of o6: w100 119,-451 m100 118,-453 r100 118,-452 m100 118,-452 r100 118,-452; 48 m from o6, 16.0 men
+     before the gate of o6: w100 118,-452 m100 118,-453 r100 118,-452 m100 116,-453 r100 116,-453; 50 m from o6, 20.0 men
+     before the gate of o6: w100 118,-452 m100 116,-453 r100 115,-453 m100 116,-453 r100 116,-453; 50 m from o6, 20.0 men
+     before the gate of o6: w100 119,-452 m100 116,-454 r100 115,-453 m100 115,-452 r100 114,-453; 50 m from o6, 20.0 men
+     before the gate of o6: w100 119,-452 m100 114,-453 r100 114,-452 m100 115,-452 r100 114,-453; 50 m from o6, 20.0 men
+     before the gate of o6: w100 116,-452 m100 114,-453 r100 114,-452 m100 113,-451 r100 113,-451; 49 m from o6, 20.0 men
+     before the gate of o6: w100 116,-452 m100 112,-451 r100 112,-450 m100 113,-451 r100 113,-451; 49 m from o6, 20.0 men
+     before the gate of o6: w100 114,-450 m100 112,-451 r100 112,-450 m100 113,-449 r100 113,-449; 47 m from o6, 20.0 men
+     before the gate of o6: w100 114,-450 m100 112,-448 r100 113,-448 m100 113,-449 r100 113,-449; 47 m from o6, 20.0 men
+     before the gate of o6: w100 113,-447 m100 112,-448 r100 113,-448 m100 114,-447 r100 114,-447; 45 m from o6, 20.0 men
+     before the gate of o6: w100 113,-447 m100 114,-446 r100 114,-446 m100 114,-447 r100 114,-447; 45 m from o6, 20.0 men
+     before the gate of o6: w100 103,-428 m100 114,-446 r100 113,-445 m100 113,-445 r100 113,-445; 28 m from o6, 20.0 men
+     before the gate of o6: w100 103,-428 m100 114,-446 r100 113,-445 m100 115,-446 r100 115,-446; 28 m from o6, 20.0 men
+     before the gate of o6: w100 105,-431 m100 116,-446 r100 116,-446 m100 115,-446 r100 115,-446; 29 m from o6, 20.0 men
+     before the gate of o6: w100 105,-431 m100 116,-446 r100 116,-446 m100 117,-447 r100 116,-447; 29 m from o6, 20.0 men
+     before the gate of o6: w100 107,-433 m100 118,-448 r100 117,-448 m100 117,-447 r100 116,-447; 31 m from o6, 20.0 men
+     before the gate of o6: w100 107,-433 m100 118,-448 r100 117,-448 m100 117,-449 r100 117,-449; 31 m from o6, 20.0 men
+     before the gate of o6: w100 108,-436 m100 118,-450 r100 117,-450 m100 117,-449 r100 117,-449; 34 m from o6, 20.0 men
+     before the gate of o6: w100 108,-436 m100 118,-450 r100 117,-450 m100 116,-451 r100 116,-451; 34 m from o6, 20.0 men
+     before the gate of o6: w100 109,-439 m100 116,-452 r100 116,-452 m100 116,-451 r100 116,-451; 37 m from o6, 20.0 men
+     before the gate of o6: w100 109,-439 m100 116,-452 r100 116,-452 m100 114,-452 r100 114,-452; 37 m from o6, 20.0 men
+     before the gate of o6: w100 116,-437 m100 114,-453 r100 116,-452 m100 114,-452 r100 114,-452; 35 m from o6, 20.0 men
+     before the gate of o6: w100 116,-437 m100 114,-453 r100 116,-452 m100 112,-452 r100 112,-452; 35 m from o6, 20.0 men
+     before the gate of o6: w100 114,-440 m100 111,-452 r100 113,-452 m100 112,-452 r100 112,-452; 38 m from o6, 20.0 men
+     before the gate of o6: w100 114,-440 m100 111,-452 r100 113,-452 m100 110,-450 r100 111,-450; 38 m from o6, 20.0 men
+     before the gate of o6: w100 113,-443 m100 110,-450 r100 111,-450 m100 110,-450 r100 111,-450; 40 m from o6, 20.0 men
+     before the gate of o6: w100 113,-443 m100 110,-450 r100 111,-450 m100 110,-448 r100 110,-448; 40 m from o6, 20.0 men
+     before the gate of o6: w100 111,-444 m100 110,-447 r100 110,-447 m100 110,-448 r100 110,-448; 42 m from o6, 20.0 men
+     before the gate of o6: w100 111,-444 m100 110,-447 r100 110,-447 m100 111,-445 r100 111,-446; 42 m from o6, 20.0 men
+     before the gate of o6: w100 112,-443 m100 111,-445 r100 112,-445 m100 111,-445 r100 111,-446; 40 m from o6, 20.0 men
+     before the gate of o6: w100 112,-443 m100 111,-445 r100 112,-445 m100 113,-444 r100 113,-444; 40 m from o6, 20.0 men
+     before the gate of o6: w100 114,-442 m100 114,-443 r100 114,-444 m100 113,-444 r100 113,-444; 40 m from o6, 20.0 men
+     before the gate of o6: w100 114,-442 m100 114,-443 r100 114,-444 m100 115,-444 r100 115,-444; 40 m from o6, 20.0 men
+     before the gate of o6: w100 117,-443 m100 116,-444 r100 116,-444 m100 115,-444 r100 115,-444; 41 m from o6, 20.0 men
+     before the gate of o6: w100 117,-443 m100 116,-444 r100 116,-444 m100 117,-445 r100 117,-445; 41 m from o6, 20.0 men
+     before the gate of o6: w100 118,-446 m100 118,-446 r100 118,-446 m100 117,-445 r100 117,-445; 43 m from o6, 20.0 men
+     before the gate of o6: w100 118,-446 m100 118,-446 r100 118,-446 m100 118,-447 r100 118,-447; 43 m from o6, 20.0 men
+     before the gate of o6: w100 118,-448 m100 118,-448 r100 118,-448 m100 118,-447 r100 118,-447; 46 m from o6, 20.0 men
+     before the gate of o6: w100 118,-448 m100 118,-448 r100 118,-448 m100 117,-450 r100 117,-450; 46 m from o6, 20.0 men
+     before the gate of o6: w100 117,-451 m100 117,-451 r100 117,-450 m100 117,-450 r100 117,-450; 48 m from o6, 20.0 men
+     before the gate of o6: w100 117,-451 m100 117,-451 r100 117,-450 m100 116,-451 r100 116,-451; 48 m from o6, 20.0 men
+     before the gate of o6: w100 115,-452 m100 115,-452 r100 115,-451 m100 116,-451 r100 116,-451; 49 m from o6, 20.0 men
+     before the gate of o6: w100 115,-452 m100 115,-452 r100 115,-451 m100 113,-451 r100 113,-451; 49 m from o6, 20.0 men
+     before the gate of o6: w100 112,-451 m100 112,-451 r100 113,-451 m100 113,-451 r100 113,-451; 49 m from o6, 20.0 men
+     before the gate of o6: w100 112,-451 m100 112,-451 r100 113,-451 m100 111,-450 r100 112,-450; 49 m from o6, 20.0 men
+     before the gate of o6: w100 110,-449 m100 111,-449 r100 111,-449 m100 111,-450 r100 112,-450; 47 m from o6, 20.0 men
+   24.6 mage falls (9 on them) at 128,-409, searing of front:singer
+   24.7 ODD o6: 6 counted, 7 in flesh, seated 6, 20 m off
+   24.8 ODD front:spear stands still, 13 m from whom he is after, combat, at 118,-406, o6
+   24.9 ODD front:hound is not hurt by anybody, combat, at 109,-406, o6
+   24.9 ODD front:slinger is not hurt by anybody, combat, at 98,-403, o6
+   24.9 warrior falls (3 on them) at 108,-383, a blow of front:singer
+   25.0 ranger falls (2 on them) at 120,-392, a blow of front:spear
+   25.2 ranger falls (1 on them) at 120,-391, a blow of front:hound
+   25.3 nobody of theirs is left
+     before the gate of o6: w100 -124,-802 m92 113,-447 r0 120,-391 m100 -91,-729 r100 -129,-819; 465 m from o6, 0.0 men
+     on the way to o6: w100 -119,-782 m100 100,-512 r100 -129,-826 m100 -112,-769 r100 -118,-783; 445 m from o6, 0.0 men
+     on the way to o6: w100 -119,-782 m100 86,-576 r100 -122,-785 m100 -115,-777 r100 -118,-783; 445 m from o6, 0.0 men
+     on the way to o6: w100 -119,-782 m100 68,-640 r100 -122,-785 m100 -115,-777 r100 -118,-783; 445 m from o6, 0.0 men
+     on the way to o6: w100 -119,-782 m100 32,-687 r100 -122,-785 m100 -115,-777 r100 -118,-783; 445 m from o6, 0.0 men
+     on the way to o6: w100 -119,-782 m100 -31,-673 r100 -122,-785 m100 -115,-777 r100 -118,-783; 445 m from o6, 0.0 men
+     on the way to o6: w100 -119,-782 m100 -80,-712 r100 -122,-785 m100 -115,-777 r100 -118,-783; 445 m from o6, 0.0 men
+     on the way to o6: w100 -115,-773 m100 -112,-770 r100 -119,-777 m100 -115,-776 r100 -117,-780; 435 m from o6, 0.0 men
+     on the way to o6: w100 -81,-717 m100 -82,-723 r100 -86,-720 m100 -81,-719 r100 -84,-724; 370 m from o6, 0.0 men
+     on the way to o6: w100 -34,-674 m100 -37,-676 r100 -40,-674 m100 -36,-673 r100 -38,-678; 308 m from o6, 0.0 men
+     on the way to o6: w100 26,-683 m100 24,-687 r100 20,-685 m100 24,-681 r100 22,-688; 294 m from o6, 0.0 men
+     on the way to o6: w100 63,-657 m100 63,-662 r100 48,-675 m100 53,-674 r100 61,-664; 259 m from o6, 0.0 men
+     on the way to o6: w100 79,-593 m100 80,-599 r100 71,-613 m100 75,-612 r100 78,-600; 193 m from o6, 0.0 men
+     on the way to o6: w100 96,-529 m100 97,-535 r100 89,-550 m100 94,-549 r100 95,-536; 128 m from o6, 0.0 men
+     raising the banner at o6: w100 109,-465 m100 109,-474 r100 103,-485 m100 107,-484 r100 108,-472; 62 m from o6, 0.0 men
+     raising the banner at o6: w100 115,-408 m100 120,-418 r100 113,-429 m100 117,-428 r100 116,-415; 6 m from o6, 0.0 men
+     raising the banner at o6: w100 115,-405 m100 119,-415 r100 113,-429 m100 117,-428 r100 116,-413; 3 m from o6, 0.0 men
+   28.1 our banner is up
+   28.1 o6: theirs -> held by ours
+     waiting for our men at o6: w100 115,-405 m100 119,-415 r100 113,-426 m100 117,-424 r100 116,-412; 3 m from o6, 0.0 men
+     waiting for our men at o6: w100 115,-402 m100 118,-411 r100 114,-425 m100 117,-424 r100 116,-410; 2 m from o6, 0.0 men
+     waiting for our men at o6: w100 115,-402 m100 118,-411 r100 114,-422 m100 117,-421 r100 116,-409; 2 m from o6, 0.0 men
+     waiting for our men at o6: w100 116,-403 m100 117,-408 r100 114,-422 m100 117,-421 r100 115,-407; 2 m from o6, 0.0 men
+   28.8 9 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
+     waiting for our men at o6: w100 116,-403 m100 117,-408 r100 114,-418 m100 116,-418 r100 116,-406; 2 m from o6, 0.0 men
+   29.0 o6: held by ours -> ours, 2 of ours there
+     standing at o6, which is ours: w100 116,-404 m100 116,-405 r100 114,-418 m100 116,-418 r100 114,-406; 3 m from o6, 2.0 men
+     standing at o6, which is ours: w100 116,-404 m100 116,-405 r100 114,-415 m100 116,-415 r100 114,-405; 3 m from o6, 2.0 men
+     standing at o6, which is ours: w100 115,-405 m100 114,-405 r100 114,-415 m100 116,-415 r100 113,-405; 3 m from o6, 2.0 men
+     standing at o6, which is ours: w100 115,-405 m100 114,-405 r100 114,-412 m100 115,-412 r100 113,-405; 3 m from o6, 2.0 men
+     standing at o6, which is ours: w100 114,-406 m100 113,-405 r100 114,-412 m100 115,-412 r100 112,-404; 3 m from o6, 2.0 men
+     standing at o6, which is ours: w100 114,-406 m100 113,-405 r100 113,-409 m100 114,-409 r100 112,-405; 3 m from o6, 2.0 men
+     standing at o6, which is ours: w100 112,-405 m100 112,-405 r100 113,-409 m100 114,-409 r100 111,-403; 3 m from o6, 2.0 men
+     standing at o6, which is ours: w100 112,-405 m100 112,-405 r100 112,-406 m100 112,-406 r100 111,-404; 3 m from o6, 2.0 men
+     standing at o6, which is ours: w100 111,-404 m100 111,-404 r100 112,-406 m100 112,-406 r100 111,-402; 3 m from o6, 2.0 men
+     standing at o6, which is ours: w100 111,-404 m100 111,-404 r100 111,-403 m100 111,-403 r100 111,-402; 3 m from o6, 2.0 men
+     standing at o6, which is ours: w94 150,-419 m100 128,-409 r100 129,-409 m100 131,-410 r100 132,-409; 40 m from o6, 2.0 men
+     standing at o6, which is ours: w100 119,-404 m100 125,-408 r100 118,-404 m100 124,-405 r100 120,-414; 6 m from o6, 2.0 men
+     standing at o6, which is ours: w100 116,-402 m100 122,-406 r100 118,-404 m100 124,-405 r100 119,-412; 3 m from o6, 2.0 men
+     standing at o6, which is ours: w100 116,-402 m100 122,-406 r100 115,-402 m100 121,-404 r100 119,-411; 3 m from o6, 2.0 men
+     standing at o6, which is ours: w100 115,-401 m100 120,-404 r100 115,-402 m100 121,-404 r100 120,-410; 2 m from o6, 2.0 men
+     standing at o6, which is ours: w100 115,-401 m100 120,-404 r100 116,-401 m100 118,-403 r100 120,-410; 2 m from o6, 2.0 men
+     standing at o6, which is ours: w100 115,-401 m100 117,-403 r100 116,-401 m100 118,-403 r100 120,-410; 3 m from o6, 2.0 men
+     standing at o6, which is ours: w100 115,-401 m100 117,-403 r100 116,-402 m100 116,-402 r100 120,-409; 3 m from o6, 2.0 men
+     standing at o6, which is ours: w100 116,-402 m100 116,-403 r100 116,-402 m100 116,-402 r100 119,-408; 3 m from o6, 2.0 men
+     standing at o6, which is ours: w100 116,-402 m100 116,-403 r100 116,-403 m100 116,-404 r100 118,-407; 3 m from o6, 2.0 men
+     standing at o6, which is ours: w100 116,-403 m100 116,-404 r100 116,-403 m100 116,-404 r100 116,-406; 3 m from o6, 2.0 men
+     standing at o6, which is ours: w100 116,-403 m100 116,-404 r100 115,-405 m100 115,-405 r100 116,-405; 3 m from o6, 2.0 men
+     standing at o6, which is ours: w100 115,-405 m100 115,-405 r100 115,-405 m100 115,-405 r100 114,-405; 3 m from o6, 6.0 men
+     standing at o6, which is ours: w100 115,-405 m100 115,-405 r100 114,-405 m100 114,-405 r100 114,-406; 3 m from o6, 6.0 men
+     standing at o6, which is ours: w100 114,-405 m100 114,-405 r100 114,-405 m100 114,-405 r100 112,-405; 3 m from o6, 6.0 men
+     standing at o6, which is ours: w100 114,-405 m100 114,-405 r100 112,-405 m100 112,-405 r100 112,-405; 3 m from o6, 6.0 men
+     standing at o6, which is ours: w100 112,-405 m100 112,-405 r100 112,-405 m100 112,-405 r100 112,-403; 3 m from o6, 6.0 men
+   33.9 those 9: killed on the road 36 m short of it, on foot
+camp:4 by 5, power 128, seed 2: OURS, crossing, 19 men; empty after 25.3, banner 28.1, joined 29.0; 1 against it: 9 retake (killed on the road 36 m short of it); 33.9 min (fight 2.0, breath 0.3, walk 3.0, wait 28.6 of 33.8), 4 falls, 0 times nobody left, 38 fell, at most 18 on them, 9 stood by (27 s)
+   quiet: 18.0 min before the gate of o6; 4.2 min before the gate of o6; 5.3 min on the way to o6; 2.9 min standing at o6, which is ours
