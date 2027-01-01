@@ -1,108 +1,55 @@
-   0.1 Longbridge: 154 men; the smallest ring is 9 posts (o21 o89 o645 o741 o828 o864 o881 o1116 o1188), nearest to ours o645
-   1.2 o645: theirs -> held by ours
-   2.0 8 set out (retake) from the camp in the pass west of Longbridge for the outpost on the hill southwest of Longbridge (o645), 428 m
-   2.1 o645: held by ours -> ours, 2 of ours there
-   3.5 o864: theirs -> held by ours
-   4.1 o864: held by ours -> ours, 1 of ours there
-   4.1 B: o864 joined, 2.0 min for it
-   4.6 o136: theirs -> held by ours
-   4.7 3 set out (push) from the outpost in the pass west of Longbridge for the outpost on the road west of Longbridge (o710), 152 m
-   5.0 those 8: killed on the road 48 m short of it, on foot
-   5.3 9 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o136), 386 m
-   5.5 those 3: killed on the road 53 m short of it, on foot
-   5.6 A: o645 joined, 5.5 min for it
-   8.2 those 9: killed on the road 36 m short of it, on foot
-   9.3 11 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o136), 386 m
-   10.1 o136: held by ours -> ours, 2 of ours there
-   11.2 3 set out (push) from the outpost in the pass west of Longbridge for the outpost in the pass west of Longbridge (o225), 180 m
-   12.1 B: ranger falls (4 on them) at 1229,-662, e_grave_grasp of front:wild_rick
-   12.2 those 11: killed on the road 48 m short of it, on foot
-   12.4 B: o136 joined, 8.3 min for it
-   12.5 those 3: there, 3 at o225, nobody has seen them walk
-   14.2 o21: theirs -> held by ours
-   14.9 9 set out (retake) from the camp at the crossroads south of Longbridge for the outpost at the crossroads south of Longbridge (o21), 247 m
-   16.6 B: warrior falls (6 on them) at 1367,-440, h_quarrel of front:slinger
-   16.8 B: ranger falls (5 on them) at 1372,-453, a blow of front:dwarf_axe
-   16.9 those 9: there, 4 at o21, on foot
-   19.2 A: cannot get at front:slinger at 1311,-763 (idle, 55 m off)
-   20.0 o4: theirs -> held by ours
-   20.6 o4: held by ours -> ours, 2 of ours there
-   20.6 A: o4 joined, 4.8 min for it
-   20.8 3 set out (push) from the outpost in the pass west of Longbridge for the outpost in the pass west of Longbridge (o225), 180 m
-   21.5 o732: theirs -> held by ours
-   22.1 those 3: there, 3 at o225, on foot
-   22.4 4 set out (retake) from the camp in the pass west of Longbridge for the outpost on the hill southwest of Longbridge (o645), 428 m
-   22.7 o732: held by ours -> ours, 1 of ours there
-   22.7 A: o732 joined, 2.1 min for it
-   23.0 B: warrior falls (1 on them) at 1287,-659, a blow of front:wild_rick
-   23.8 o69: theirs -> held by ours
-   24.6 9 set out (retake) from the camp at the crossroads south of Longbridge for the outpost at the bridge southeast of Longbridge (o69), 570 m
-   25.5 those 4: there, 3 at o645, nobody has seen them walk
-   26.2 A: mage falls (1 on them) at 1609,-697, a blow of front:elf_spear
-   26.3 A: warrior falls (5 on them) at 1601,-684, e_sweeping_blade of front:dwarf_axe
-   26.6 A: ranger falls (1 on them) at 1600,-699, h_quarrel of front:slinger
-   26.7 o69: held by ours -> ours, 2 of ours there
-   28.7 those 9: there, 9 at o69, on foot
-   29.0 A: ranger falls (6 on them) at 1601,-700, h_quarrel of front:elf_sling
-   29.1 A: mage falls (2 on them) at 1599,-700, h_quarrel of front:slinger
-   29.1 A: warrior falls (0 on them) at 1599,-696, h_quarrel of front:slinger
-   29.1 A: o69 joined, 6.4 min for it
-   32.8 o21: held by ours -> ours, 1 of ours there
-   32.8 B: o21 joined, 20.3 min for it
-   34.5 o189: theirs -> held by ours
-   35.2 10 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass west of Longbridge (o189), 224 m
-   35.4 3 set out (push) from the outpost on the road west of Longbridge for the outpost in the pass southwest of Longbridge (o136), 187 m
-   36.0 o189: held by ours -> ours, 2 of ours there
-   36.8 those 3: killed on the road 17 m short of it, on foot
-   36.9 those 10: there, 10 at o189, on foot
-   38.1 A: o189 joined, 9.0 min for it
-   38.6 B: warrior falls (0 on them) at 227,-826, a blow of front:wild_rick
-   43.1 3 set out (push) from the outpost in the pass southwest of Longbridge for the outpost in the pass southwest of Longbridge (o136), 101 m
-   43.8 those 3: there, 3 at o136, nobody has seen them walk
-   44.8 B: cannot get at front:spear at 1193,-1014 (idle, 30 m off)
-   45.8 B: warrior falls (6 on them) at 1185,-1014, h_quarrel of front:slinger
-   45.8 ODD front:marrow is not hurt by anybody, combat, at 1211,-997, o372
-   45.8 ODD front:slinger is not hurt by anybody, combat, at 1211,-1015, o372
-   46.1 ODD front:axe is not hurt by anybody, combat, at 1234,-1015, band
-   46.7 B: warrior falls (4 on them) at 1208,-997, a blow of front:marrow
-   47.0 ODD front:slinger is not hurt by anybody, combat, at 1194,-972, o372
-   47.0 ODD front:slinger is not hurt by anybody, combat, at 1185,-994, o372
-   47.1 B: mage falls (4 on them) at 1217,-997, h_quarrel of front:slinger
-   47.1 B: ranger falls (4 on them) at 1188,-988, e_cinderfall of front:marrow
-   47.2 B: mage falls (7 on them) at 1200,-998, h_quarrel of front:slinger
-   47.5 B: ranger falls (0 on them) at 1189,-989, a blow of front:hound
-   48.4 4 set out (retake) from the camp at the crossroads south of Longbridge for the outpost at the crossroads south of Longbridge (o21), 247 m
-   50.2 those 4: there, 3 at o21, nobody has seen them walk
-   51.1 3 set out (push) from the outpost on the hill west of Longbridge for the outpost in the pass west of Longbridge (o189), 152 m
-   51.6 o21: ours -> held by theirs
-   52.0 o165: theirs -> held by ours
-   52.2 those 3: there, 2 at o189, on foot
-   52.7 o165: held by ours -> ours, 1 of ours there
-   52.7 B: o165 joined, 16.7 min for it
-   53.4 o21: held by theirs -> theirs
-   53.7 o418: theirs -> held by ours
-   54.2 o881: theirs -> held by ours
-   54.4 2 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass northwest of Longbridge (o418), 250 m
-   54.9 4 set out (retake) from the camp in the pass northwest of Longbridge for the outpost on the road northwest of Longbridge (o881), 249 m
-   56.0 those 2: killed on the road 38 m short of it, on foot
-   56.7 those 4: killed on the road 26 m short of it, on foot
-   56.9 o418: held by ours -> theirs
-   57.6 o881: held by ours -> ours, 2 of ours there
-   57.6 A: o881 joined, 4.9 min for it
-   59.1 o1115: theirs -> held by ours
-   60.2 o1115: held by ours -> ours, 2 of ours there
-   60.2 B: o1115 joined, 7.5 min for it
-   61.3 4 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost at the bridge southeast of Longbridge (o69), 522 m
-   64.2 o461: theirs -> held by ours
-   64.9 4 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the hill east of Longbridge (o461), 356 m
-   65.3 o461: held by ours -> ours, 1 of ours there
-   65.6 those 4: there, 2 at o69, on foot
-   66.5 o662: theirs -> held by ours
-   67.3 2 set out (retake) from the camp on the road southwest of Riverwatch for the outpost on the road northeast of Longbridge (o662), 313 m
-   67.5 those 4: killed on the road 46 m short of it, on foot
-   67.6 A: o461 joined, 7.4 min for it
-   69.3 3 set out (push) from the outpost in the pass west of Longbridge for the outpost on the road west of Longbridge (o710), 152 m
-   69.3 those 2: killed on the road 39 m short of it, on foot
-   70.4 those 3: there, 3 at o710, nobody has seen them walk
-   71.7 o662: held by ours -> ours, 2 of ours there
-   71.7 B: o662 joined, 6.4 min for it
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
+harbour: 8995 m round
+slow_thunder: 5724 m round
+nine_oaks: 4206 m round
+longest: 3414 m round
+offering: 4535 m round
+
+ ✓ packages/server/test/frontWild.test.ts (16 tests) 42485ms
+   ✓ the country (7)
+     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 12009ms
+     ✓ has others about by night, and nobody close by is seen to change 2242ms
+     ✓ sits at the edge of the firelight after dark, and looks in 1283ms
+     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 974ms
+     ✓ fills up again where no army is any more, with some that are seen nowhere else 577ms
+     ✓ tells whoever wants hides where the next herd is, and that herd is there 339ms
+   ✓ the great ones (3)
+     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 566ms
+     ✓ none of them stands anywhere for good 7015ms
+     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 1317ms
+   ✓ a camp of one's own (3)
+     ✓ takes hides and timber, stands outside the places, and there is one for each 947ms
+     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 842ms
+     ✓ by night draws something large, and says so 989ms
+   ✓ the caves (1)
+     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 5083ms
+ ✓ packages/server/test/frontStreets.test.ts (12 tests) 18656ms
+   ✓ what stands in the streets (4)
+     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 828ms
+     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 564ms
+     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 5968ms
+   ✓ the way through while somebody is there (1)
+     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 9201ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (10 tests) 21036ms
+   ✓ the front, where somebody stands before it (10)
+     ✓ has taken the place of the line and of the checkpoints 7135ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 3430ms
+     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 780ms
+     ✓ is manned by people one can see also where it lies in the ground of a place, right before its walls 1545ms
+     ✓ comes back to them if nobody stays 1618ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 882ms
+     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 374ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2818ms
+     ✓ is told in small pieces while nothing happens 883ms
+ ✓ packages/server/test/frontLine.test.ts (9 tests) 1560ms
+   ✓ the line (5)
+     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 1032ms
+stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
+slowest way: 192 ms
+
+ ✓ packages/server/test/frontDev.test.ts (4 tests) 10945ms
+   ✓ the dev panel in The Crossing (4)
+     ✓ lets the owner go anywhere online, and never move the war the others play in 2264ms
