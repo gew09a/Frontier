@@ -1,0 +1,49 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { MEN, MESH, FRONT_PACE, FRONT_PLAN as plan, advance, deed, emptiesAt, fieldAt, groundIsOurs, homeOf, layOf, lineAt, newWar, openFront, outpostNet, placesOf, reachOf, restsAt, siteNo, wantOf, wholeAt, wireNode, type NodeId, type OutpostId, type OutpostWar, type War } from '@frontier/shared/frontline';
+import { atFloor } from '../../shared/src/frontline/outposts/pace.ts';
+import { WAR } from '../../shared/src/frontline/tuning.ts';
+import { installLand } from '@frontier/shared';
+import { readLand } from '../src/world/land.ts';
+
+/** What holds (docs/FRONTLINE.md, "What holds"): what has been dug in, the night, the places, and how far our army goes. By the rules alone. */
+const REAL = readLand(new URL('../../shared/assets/frontline/', import.meta.url)); beforeAll(() => installLand(REAL));
+const MIN = 60_000, HOUR = 60 * MIN, net = (): ReturnType<typeof outpostNet> => outpostNet(plan), HOME = homeOf(plan).id, NEXT = plan.nodes.find((n) => n.name === 'Greenfield')!.id, FAR = plan.nodes.find((n) => n.name === 'Longbridge')!.id;
+/** The war of the first morning, and whatever is ours besides. */
+function field(more: (w: War) => void = () => {}): { w: War; pass(min: number, online?: number): void; post(i: number): OutpostWar; lay(): ReturnType<typeof layOf>; give(i: number, men: number, built: number): void } {
+  let w = newWar(plan, 0, 1); w = { ...w, front: openFront(plan, w, null) }; more(w);
+  const f = { w, pass(min: number, online = 1): void { for (let t = 0; t < min; t += 0.5) f.w = advance(plan, f.w, { now: f.w.now + MIN / 2, online, near: {}, posts: { near: {}, seen: new Set() } }).war; }, post: (i: number) => f.w.front!.posts[net().sites[i]!.id as OutpostId]!, lay: () => layOf(net(), f.w.front!, placesOf(plan, f.w), siteNo(net(), HOME)),
+    give(i: number, men: number, built: number): void { f.w = deed(plan, f.w, { t: 'front', d: { t: 'give', id: net().sites[i]!.id as OutpostId, by: 'ours', men, built } }).war; } }; return f;
+}
+/** The posts of theirs within so many metres of ours, ours. */
+function push(f: ReturnType<typeof field>, n: number): number[] { const out: number[] = []; for (let k = 0; k < n; k++) { const l = f.lay(), h = net().sites[siteNo(net(), HOME)]!, i = net().sites.map((_, j) => j).filter((j) => net().sites[j]!.post && l.side[j] === 'theirs' && l.reach[j] && net().near[j]!.filter((q) => l.side[q] === 'ours').length >= 2).sort((a, b) => Math.hypot(net().sites[a]!.x - h.x, net().sites[a]!.z - h.z) - Math.hypot(net().sites[b]!.x - h.x, net().sites[b]!.z - h.z))[0]!; f.give(i, 5, 1); out.push(i); } return out; }
+
+describe('what has been dug in', () => {
+  it('is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there', () => {
+    const f = field(), mine = push(f, 14); f.pass(90, 0); const l = f.lay(), rim = mine.filter((i) => l.side[i] === 'ours' && l.front[i]); expect(rim.length).toBeGreaterThan(4);
+    const dug = rim.filter((i) => lineAt(net(), f.w.front!, net().sites[i]!.id) >= 0.95 && f.post(i).built >= 2.9 && f.post(i).men >= wantOf(net(), f.w.front!, l, i, 0, f.w.now).men * 0.7); expect(dug.length / rim.length).toBeGreaterThan(0.7);
+    for (const i of dug.slice(0, 4)) { const id = net().sites[i]!.id as OutpostId; f.w = deed(plan, f.w, { t: 'front', d: { t: 'attack', id, n: 9 } }).war; } f.pass(25, 0); for (const i of dug.slice(0, 4)) expect(f.post(i).by, net().sites[i]!.id).toBe('ours');
+  }, 120_000);
+  it('falls to a few where nobody has dug in yet', () => { const f = field(), [i] = push(f, 3); f.w.front!.posts[net().sites[i!]!.id as OutpostId]!.men = 1; f.w = deed(plan, f.w, { t: 'front', d: { t: 'attack', id: net().sites[i!]!.id as OutpostId, n: 7 } }).war; f.pass(12, 1); expect(f.post(i!).by).not.toBe('ours'); });
+});
+describe('the night', () => {
+  it('costs a share of what the last day has brought, and a few more', () => {
+    const o = (day: number[]): Parameters<typeof atFloor>[0] => ({ tide: { day, at: 0 } }) as Parameters<typeof atFloor>[0], { share, least } = FRONT_PACE.night, lowest = 100 - share * 60 - least;
+    expect(atFloor(o([40, 60, 100]), Math.ceil(lowest) + 1, 0)).toBe(false); expect(atFloor(o([40, 60, 100]), Math.floor(lowest), 0)).toBe(true); expect(atFloor(o([40, 60, 100]), 100, 100)).toBe(true); expect(share).toBeLessThan(0.35);
+  });
+});
+describe('the towns', () => {
+  it('have men lying ready round them for the front, and keep those who stand in their streets', () => {
+    const f = field(), p = placesOf(plan, f.w), whole = wholeAt(plan, NEXT); expect(fieldAt(plan, f.w, NEXT)).toBeCloseTo(whole * MEN.field); expect(p.spare(NEXT, true)).toBeCloseTo(whole * (MEN.field + 1 - MEN.keeps.reserve));
+    p.move(NEXT, -30); expect(f.w.budget[NEXT]).toBe(whole); expect(fieldAt(plan, f.w, NEXT)).toBeCloseTo(whole * MEN.field - 30); expect(p.lack!(NEXT)).toBeCloseTo(30); p.move(NEXT, 10); expect(p.lack!(NEXT)).toBeCloseTo(20);
+    f.pass(8 * 60, 12); for (const n of plan.nodes) if (n.ring && f.w.nodes[n.id].phase === 'enemy' && f.w.front!.towns?.[n.id]?.cut === undefined) expect(f.w.budget[n.id]!, n.name).toBeGreaterThan(wholeAt(plan, n.id) * (MEN.keeps.reserve - 0.05));
+  }, 240_000);
+  it('are what our army waits for: it goes on from a place only when it has dug in there', () => {
+    const took = (w: War, ago: number): void => { Object.assign(w.nodes[NEXT], { phase: 'front', captain: 'dead', ownSince: w.now - ago, garrison: 9 }); }, reach = (ago: number): ReadonlySet<NodeId> => { const f = field((w) => { w.now = 50 * HOUR; took(w, ago); }); return placesOf(plan, f.w).reach!(); }, { after } = FRONT_PACE.march;
+    expect(reach(after - HOUR).has(FAR)).toBe(false); expect(reach(after - HOUR).has(NEXT)).toBe(true); expect(reach(after + HOUR).has(FAR)).toBe(true); expect(reachOf(plan, (id) => (id === HOME || id === NEXT ? 'ours' : 'theirs')).has(FAR)).toBe(true);
+    const f = field((w) => { w.now = 50 * HOUR; took(w, HOUR); }); expect(restsAt(f.w, plan, NEXT)).toBe(after - HOUR); expect(wireNode(plan, f.w, NEXT).rests).toBe(after - HOUR); expect(wireNode(plan, f.w, HOME).rests).toBeUndefined();
+  });
+  it('do not fall back to them while most of the ground round them is ours', () => {
+    const f = field((w) => { Object.assign(w.nodes[NEXT], { phase: 'front', captain: 'dead', ownSince: -HOUR * 60, garrison: 9 }); }); expect(groundIsOurs(plan, f.w, NEXT)).toBe(false); for (const s of net().sites) if (s.post?.of === NEXT) f.w.front!.posts[s.post.id]!.by = 'ours'; f.w = { ...f.w, front: { ...f.w.front! } }; expect(groundIsOurs(plan, f.w, NEXT)).toBe(true); expect(WAR.press.ground).toBeLessThan(0.8);
+  });
+  it('live on their stores the longer the fewer of us are about', () => { expect(emptiesAt({ crowd: 30 })).toBeGreaterThan(emptiesAt({ crowd: 3 }) * 3); expect(emptiesAt({})).toBe(MESH.siege.goes[0]); });
+});

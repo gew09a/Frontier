@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installLand } from '@frontier/shared';
-import { FRONT_PLAN as plan, MESH, advance, POST, backed, backingOf, beginOutposts, copyOutposts, deed, gatesOf, grownBy, homeOf, isKey, layOf, neighbours, newWar, openFront, openToThem, outpostDeed, outpostNet, partyFor, ranksOf, siegeStep, siteNo, slowAt, tendOutposts, type NodeId, type OutpostId, type OutpostNews, type OutpostsAround, type OutpostsWar, type OutpostWar, type Places, type War } from '@frontier/shared/frontline';
+import { FRONT_PLAN as plan, MESH, advance, POST, backed, backingOf, beginOutposts, copyOutposts, deed, gatesOf, grownBy, homeOf, isKey, layOf, neighbours, newWar, openFront, openToThem, outpostDeed, outpostNet, partyFor, ranksOf, siegeStep, siteNo, slowAt, tendOutposts, type NodeId, type OutpostId, type OutpostNews, type OutpostsAround, type OutpostsWar, type OutpostWar, type Places, type War, emptiesAt } from '@frontier/shared/frontline';
 import { readLand } from '../src/world/land.ts';
 
 /** Small nodes hang on camps, camps on towns, towns on each other and on the roads out of the zone; and what happens when one of these ties is cut (shared outposts/mesh/). */
@@ -56,9 +56,13 @@ describe('what is cut off', () => {
     const seen = new Set<number>(), row = net().sites.flatMap((_, i) => (b.part[i] === me ? [i] : [])); let open: number[] = []; for (let depth = 0; depth < 8 && !open.length; depth++) { const next = new Set<number>(); for (const i of row) for (const j of neighbours(net(), i)) if (ring.includes(j) && !seen.has(j)) { seen.add(j); next.add(j); } row.push(...next); open = [...next].filter((j) => neighbours(net(), j).some((q) => b.part[q]! >= 0 && b.part[q] !== me)); }
     expect(open.length).toBeGreaterThan(0); for (const i of seen) give(f, i, 'theirs', 3, 1); expect(backs(f).shut.has(TOWN)).toBe(false); f.pass(1); expect(f.news.some((q) => q.t === 'shutIn' && !q.shut && q.node === TOWN)).toBe(true); expect(siegeStep(f.o, TOWN)).toBe(0);
   });
+  it('lives on what it has in store for days, the longer the fewer of us are about, and hardly loses any of it with nobody on', () => {
+    const left = (online: number): number => { const f = field(); shutIn(f, TOWN); f.o.crowd = online; f.pass(1, online); const was = f.o.food?.[TOWN] ?? 1; f.o.crowd = online; f.pass(4, online); return ((was - (f.o.food?.[TOWN] ?? 1)) / 4) * 60; }, none = left(0), few = left(3), many = left(30);
+    expect(none).toBeGreaterThan(0); expect(few).toBeGreaterThan(none * 1.5); expect(many).toBeGreaterThan(few * 3); expect(1 / many / 24).toBeGreaterThan(1.5); expect(1 / few / 24).toBeGreaterThan(7); expect(emptiesAt({ crowd: 0 })).toBe(MESH.siege.goes[0]);
+  });
   it('wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step', () => {
     const f = field(); shutIn(f, TOWN); const men = f.pool[TOWN]!; let relief = 0, sally = 0; const keep = (): void => { net().sites.forEach((s, i) => { const d = plan.nodes.find((n) => n.id === TOWN)!, m = Math.hypot(s.x - d.x, s.z - d.z); if (s.post && m > 300 && m < 570 && lay(f).side[i] !== 'ours') give(f, i, 'ours', 6, 2); }); };
-    const steps: number[] = []; for (let k = 0; k < 30; k++) { f.pass(5); keep(); steps.push(siegeStep(f.o, TOWN)); } for (const q of f.news) if (q.t === 'bandOut') { if (q.why === 'relief') relief++; if (q.why === 'sally') sally++; }
+    const steps: number[] = []; for (let k = 0; k < 30; k++) { /* As if each of these five minutes were a good part of a day. */ f.o.food = { ...f.o.food, [TOWN]: 1 - k / 28 }; f.pass(5); keep(); steps.push(siegeStep(f.o, TOWN)); } for (const q of f.news) if (q.t === 'bandOut') { if (q.why === 'relief') relief++; if (q.why === 'sally') sally++; }
     expect(sally).toBeGreaterThan(0); expect(relief).toBeGreaterThan(0); expect(f.pool[TOWN]).toBeLessThan(men); /* Now and then a column gets through to them for a moment. */ const shut = steps.filter((k) => k > 0); expect(shut.length).toBeGreaterThan(steps.length * 0.8); expect(shut).toEqual([...shut].sort((a, b) => a - b)); expect(steps.at(-1)).toBe(3); expect(slowAt(f.o, TOWN)).toBe(Infinity); expect(f.o.food?.[TOWN]).toBeLessThan(0.2);
   }, 60_000);
 });

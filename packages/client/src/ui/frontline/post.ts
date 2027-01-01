@@ -1,4 +1,4 @@
-import { cutOffAt, groundAt, whyAlone, type OutpostId, type SiteId, type WireOutpost } from '@frontier/shared/frontline';
+import { FRONT_PLAN, cutOffAt, groundAt, linksOf, nodeOf, outpostNet, outpostOf, whyAlone, type OutpostId, type SiteId, type WireOutpost } from '@frontier/shared/frontline';
 import { outposts, type BandNow, type GatherNow, type OutpostNow } from '../../game/outpostGround.ts';
 import { glyph, type Glyph } from '../atlas/glyphs.ts';
 import type { Sign, Tie } from '../atlas/marks.ts';
@@ -15,7 +15,15 @@ const stageOf = (w: WireOutpost): 0 | 1 | 2 | 3 | 4 => Math.min(4, Math.floor(w.
 export const postName = (id: OutpostId): string => cap(outposts.name(id).replace(/^the /, ''));
 export const isOurPost = (w: WireOutpost): boolean => w.by === 'ours' || w.held === 'ours';
 /** What keeps our soldiers from coming to one we hold; null: nothing. */
-function alongWith(id: OutpostId): string | null { const f = outposts.front(), why = f && whyAlone(f, id); return why === 'between' ? 'Our soldiers can\'t reach you here. Take the Vhar posts between here and our lines' : why === 'far' ? 'Our soldiers don\'t come this far. We need a settlement closer to here first' : null; }
+function alongWith(id: OutpostId): string | null { const f = outposts.front(), why = f && whyAlone(f, id); return why === 'between' ? 'Our soldiers can\'t reach you here. Take the Vhar posts between here and our lines' : why === 'far' ? digsIn(id) ?? 'Our soldiers don\'t come this far. We need a settlement closer to here first' : null; }
+/** A place of ours from which they will go on to there, but not yet. */
+function digsIn(id: OutpostId): string | null {
+  const at = outpostOf(outpostNet(FRONT_PLAN), id)?.of; if (!at) return null; const from = linksOf(FRONT_PLAN, at).filter((l) => outposts.rests(l.to) > 0).sort((a, b) => outposts.rests(a.to) - outposts.rests(b.to))[0];
+  return from ? `Our soldiers don't come this far yet. They are still digging in at ${nodeOf(FRONT_PLAN, from.to).name}, for about ${hoursOf(outposts.rests(from.to))}` : null;
+}
+export const hoursOf = (ms: number): string => { const h = Math.max(1, Math.round(ms / 3_600_000)); return h === 1 ? 'an hour' : `${h} hours`; };
+/** A few of ours that hang on this one are not worth a word. */
+const HANGS = 3, hangsWord = (id: OutpostId): string => { const n = outposts.hangs(id); return n < HANGS ? '' : `. If it falls, ${n} more are cut off`; };
 /** Some of theirs come together there to go for one of ours: how many, for which, and when. */
 const gatherLine = (g: GatherNow, now: number): string => { const left = g.ms - (now - g.said); return `About ${g.men} soldiers are gathering to attack ${outposts.name(g.aim)}${left > 0 ? ` in ${clock(left)}` : ' any moment now'}`; };
 const gatherAt = (id: SiteId): GatherNow | undefined => outposts.gathers().find((g) => g.at === id);
@@ -27,7 +35,7 @@ export function postBoard(w: OutpostNow, now: number): Board {
   if (w.held === 'ours') return { line: w.due === undefined ? 'Hold it. Our soldiers will set out soon' : w.due === 0 ? 'Our soldiers are here, but the way back to our lines is not open yet' : `Hold it. Our soldiers arrive in ${clock(w.due - (now - w.said))}`, bar: null, hot: true };
   if (w.held === 'theirs') return { line: 'The Vhar have taken it. Drive them out before more arrive', bar: null, hot: true };
   const k = stageOf(w);
-  if (w.by === 'ours') return { line: w.cut ? `Cut off. ${cap(men(w.men))} left, and nobody can get to them` : w.strip ? 'Our soldiers are taking it down. It is needed further ahead' : w.men < 1 ? 'Ours. Nobody is stationed here' : `${k ? STAGE[k] : 'Ours'}, held by ${men(w.men)}`, bar: null, hot: w.cut === true };
+  if (w.by === 'ours') return { line: w.cut ? `Cut off. ${cap(men(w.men))} left, and nobody can get to them` : w.strip ? 'Our soldiers are taking it down. It is needed further ahead' : w.men < 1 ? 'Ours. Nobody is stationed here' : `${k ? STAGE[k] : 'Ours'}, held by ${men(w.men)}${hangsWord(w.id)}`, bar: null, hot: w.cut === true };
   const meets = w.by === 'theirs' ? gatherAt(w.id) : undefined; if (meets) return { line: `${theirWord(w)} with ${men(w.men)}. ${gatherLine(meets, now)}`, bar: null, hot: true };
   if (w.by === 'theirs' && w.men > 0) return { line: w.cut ? `Cut off. ${cap(men(w.men))} left, and no more can come` : `${theirWord(w)} for ${sizeFor(w.men)}. ${cap(men(w.men))}${w.strip && !outposts.isCamp(w.id) ? '. They are taking it down' : hangs(w)}`, bar: null, hot: false };
   return { line: 'Nobody is here. Stand at the fire to raise our banner', bar: null, hot: false };

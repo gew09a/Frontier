@@ -1,4 +1,8 @@
 import { hypot } from '../../../exact.ts';
+import { homeOf } from '../../theatre.ts';
+import type { FrontPlan } from '../../types.ts';
+import type { Lay } from '../front.ts';
+import { siteNo } from '../net.ts';
 import type { Net } from '../types.ts';
 
 /** From several sites at once over the net: who of them is nearest to each site, how far, and which site comes next on the way to him. Metres as the crow flies from node to node, so that a page, which has no ways on foot, finds the same. */
@@ -24,4 +28,9 @@ export function chainTo(s: Pick<Spread, 'from' | 'next'>, site: number): number[
 export function ringRound(net: Net, home: number, place: number, from: number, to: number): number[] {
   const at = net.sites[place]!, far = (i: number): number => hypot(net.sites[i]!.x - at.x, net.sites[i]!.z - at.z), ways = spread(net, [home], (i) => net.sites[i]!.post !== null && far(i) > from, 1e6), out = new Set<number>();
   net.sites.forEach((s, i) => { if (s.post && far(i) > from && far(i) < to) for (const j of chainTo(ways, i)) if (net.sites[j]!.post) out.add(j); }); return [...out];
+}
+/** So many of ours have no way home any more if this one falls. */
+export function hangsOn(plan: FrontPlan, net: Net, l: Pick<Lay, 'side' | 'fed'>, i: number): number {
+  const home = siteNo(net, homeOf(plan).id), seen = new Set([i]), list: number[] = []; net.sites.forEach((t, j) => { if (j === home || (!t.post && l.side[j] === 'ours')) { seen.add(j); list.push(j); } }); for (const j of list) for (const n of net.near[j]!) if (!seen.has(n) && l.side[n] === 'ours') { seen.add(n); list.push(n); }
+  let all = 0; net.sites.forEach((t, j) => { if (t.post && l.side[j] === 'ours' && l.fed[j]) all++; }); return Math.max(0, all - [...seen].filter((j) => net.sites[j]!.post && j !== i).length - 1);
 }

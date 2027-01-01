@@ -1,10 +1,9 @@
 import { hypot } from '../../../exact.ts';
 import { between } from '../../dice.ts';
-import { homeOf } from '../../theatre.ts';
 import { isHomely } from '../first.ts';
 import { coming, setOut, type Round } from '../men.ts';
 import { canGive, nextOf } from '../mesh/send.ts';
-import { spread } from '../mesh/spread.ts';
+import { hangsOn, spread } from '../mesh/spread.ts';
 import { siteNo } from '../net.ts';
 import { answerAt, curve, surgeAt } from '../pace.ts';
 import { warAt, type OutpostsWar, type OutpostWar, type Party, type Push } from '../state.ts';
@@ -74,7 +73,7 @@ function aimsOf(s: Round, a: OutpostsAround, p: Push, k: number, men: number): n
   const { net, o, l, now } = s, q = PUSH.back, side = shareOf(p) < 1, aims: { i: number; v: number }[] = [];
   net.sites.forEach((t, i) => {
     const w = warAt(net, o, i); if (!w || l.side[i] !== 'ours' || l.push?.of[i] !== k || !l.front[i] || w.fight || now - w.at < PRESS.grace || isHomely(s.plan, net, i) || (s.low && !a.near?.[t.id as OutpostId]) || !net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j]) || /* Nobody runs at a strong point that holds out against all of them. */ takes(w) > men) return;
-    aims.push({ i, v: Math.min(q.cutsMost, hangOn(s, i)) * q.cuts * (side ? q.side.cuts : 1) + t.post!.worth * 0.25 - w.men * q.man - w.built * q.built - (a.near?.[t.id as OutpostId] ?? 0) * q.near * (side ? q.side.near : 1) + between(a.dice, 0, 1.5) });
+    aims.push({ i, v: Math.min(q.cutsMost, hangsOn(s.plan, net, l, i)) * q.cuts * (side ? q.side.cuts : 1) + t.post!.worth * 0.25 - w.men * q.man - w.built * q.built - (a.near?.[t.id as OutpostId] ?? 0) * q.near * (side ? q.side.near : 1) + between(a.dice, 0, 1.5) });
   });
   return aims.sort((b, c) => c.v - b.v || b.i - c.i).map((x) => x.i);
 }
@@ -90,8 +89,3 @@ function plan(s: Round, a: OutpostsAround, p: Push, k: number): Party | null {
   return null;
 }
 function nearestHelp(s: Round, to: number): number { const { net, l } = s, x = net.sites[to]!; let m = Infinity; net.sites.forEach((t, j) => { if (j !== to && l.side[j] === 'theirs' && (l.camp[j] || !t.post)) m = Math.min(m, hypot(t.x - x.x, t.z - x.z) * 1.3); }); return m; }
-/** So many of ours have no way home any more if this one falls. */
-function hangOn(s: Round, i: number): number {
-  const { net, l } = s, home = siteNo(net, homeOf(s.plan).id), seen = new Set([i]), list: number[] = []; net.sites.forEach((t, j) => { if (j === home || (!t.post && l.side[j] === 'ours')) { seen.add(j); list.push(j); } }); for (const j of list) for (const n of net.near[j]!) if (!seen.has(n) && l.side[n] === 'ours') { seen.add(n); list.push(n); }
-  let all = 0; net.sites.forEach((t, j) => { if (t.post && l.side[j] === 'ours' && l.fed[j]) all++; }); return Math.max(0, all - [...seen].filter((j) => net.sites[j]!.post && j !== i).length - 1);
-}

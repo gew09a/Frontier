@@ -53,7 +53,14 @@ describe('our own line, by the rules', () => {
     fewer(); g.step(6 * MIN); expect(g.o.posts[id]!.men + g.o.bands.filter((b) => b.via.at(-1) === id).reduce((n, b) => n + b.men, 0)).toBeGreaterThan(8);
     Object.assign(g.o.posts[strong]!, { by: 'theirs', men: 8, built: 1 }); fewer(); g.o.bands = []; g.step(6 * MIN); if (g.o.posts[id]!.by === 'ours') { expect(g.o.posts[id]!.under).toBe(strong); expect(g.o.posts[id]!.men).toBeLessThanOrEqual(5); expect(g.o.bands.filter((b) => b.side === 'ours' && b.via.at(-1) === id)).toHaveLength(0); g.step(25 * MIN); if (g.o.posts[id]!.by === 'ours') expect(g.o.posts[id]!.under).not.toBe(strong); }
   });
-  it('gets one man after the other through the portal, and no more', () => { const g = rules(); g.o.reserve = 0; for (const w of Object.values(g.o.posts)) if (w.by === 'ours') w.men = Math.max(0, w.men - 3); const men = (): number => g.men(g.o, 'ours') + g.o.reserve! + g.o.bands.reduce((n, b) => n + (b.side === 'ours' ? b.men : 0), 0), was = men(); g.step(120 * MIN); expect(men() - was).toBeLessThan((120 * MIN) / (7 * MIN) + 1); });
+  it('has an army that grows with the ground: the front is manned within the hour, however long it has become; whoever falls is missing for long', () => {
+    const g = rules(), under = (): number => g.men(g.o, 'ours') + g.o.reserve! + g.o.bands.reduce((n, b) => n + (b.side === 'ours' ? b.men : 0), 0), missing = (): number => g.lay().ours.lacks;
+    // So many have fallen that nobody is left at some of them: their places stay empty.
+    let fell = 0; for (const w of Object.values(g.o.posts)) if (w.by === 'ours' && w.men >= 4) { w.men -= 3; fell += 3; } g.o.fell = fell; const was = under(); g.step(60 * MIN); expect(under() - was).toBeLessThan(60 / 7 + fell * 0.08 + 3); expect(g.o.fell).toBeGreaterThan(fell * 0.7);
+    // A dozen more posts: theirs are there within the hour, and nobody is taken from those who wait for good.
+    const h = rules(), l = h.lay(), more: number[] = []; for (let k = 0; k < 12; k++) { const i = h.net.sites.findIndex((s, j) => s.post !== null && l.side[j] === 'theirs' && !more.includes(j) && h.net.near[j]!.some((q) => l.side[q] === 'ours' || more.includes(q))); more.push(i); Object.assign(h.o.posts[h.net.sites[i]!.id as OutpostId]!, { by: 'ours', men: 5, built: 1, at: 0 }); }
+    h.step(10_000); const wants = h.lay().ours.lacks; h.step(75 * MIN); expect(wants).toBeGreaterThan(20); expect(h.lay().ours.lacks).toBeLessThan(wants * 0.3); expect(h.o.reserve).toBeGreaterThan(m.f.OURS.reserve * 0.4); expect(missing()).toBeDefined();
+  });
 });
 
 function game() {

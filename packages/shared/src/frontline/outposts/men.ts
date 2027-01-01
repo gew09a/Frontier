@@ -1,5 +1,6 @@
 import { homeOf } from '../theatre.ts';
 import type { FrontPlan, LandId, NodeId } from '../types.ts';
+import { isHomely } from './first.ts';
 import { wantOf, waysTo, weightOf, type Lay } from './front.ts';
 import { linkNo, metresAll, metresOf, netOf, siteNo } from './net.ts';
 import { grownBy } from './mesh/want.ts';
@@ -51,7 +52,7 @@ export function sourceFor(s: Round, side: Side, to: number, least: number, o: { 
   const { net, l } = s, foreign = (j: number): number => ((warAt(net, s.o, j)?.men ?? 9) >= 0.5 && l.side[j] !== null ? TAKE.manned : TAKE.foreign), fire = POST.men[side][1];
   const { order, next } = waysTo(net, l, side, to, metres(s), o.through ? foreign : undefined);
   for (const i of order) {
-    if (i === to || l.side[i] !== side || !l.fed[i]) continue; const w = warAt(net, s.o, i), free = w !== null && !w.fight; if (w && o.settled && s.now - w.at < o.settled) continue; const men = Math.floor(Math.max(spareAt(s, i), o.lend && free ? w.men - TAKE.keeps : 0, o.than !== undefined && free && w.men > fire + 1 && weightOf(net, s.o, l, i, wants(s, i).men) + MEN.gives < o.than ? w.men - fire : 0));
+    if (i === to || l.side[i] !== side || !l.fed[i]) continue; const w = warAt(net, s.o, i), free = w !== null && !w.fight; if (w && o.settled && s.now - w.at < o.settled && !isHomely(s.plan, net, i)) continue; const men = Math.floor(Math.max(spareAt(s, i), o.lend && free ? w.men - TAKE.keeps : 0, o.than !== undefined && free && w.men > fire + 1 && weightOf(net, s.o, l, i, wants(s, i).men) + MEN.gives < o.than ? w.men - fire : 0));
     if (men >= least) return { from: i, men, next };
   }
   return null;
