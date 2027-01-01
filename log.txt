@@ -1,20 +1,24 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
-stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9: the map, the game clock and quests are as they were, and no time has passed
-kill -9: 9 nodes, day 2.143 (was 2.093, 3 s down), quest at 3/6, turned-in quest on cooldown for 297 s
-
-stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9 in the very moment a quest is turned in: player, quest and town always agree
-kill -9 while turning in a quest, 6 times: 3 stored completely, 3 not at all, 0 in between
-
- ✓ tests/integration/restart-world.test.ts (3 tests) 86023ms
-   ✓ restart: the living world (3)
-     ✓ kill -9: the map, the game clock and quests are as they were, and no time has passed 23172ms
-     ✓ kill -9 in the very moment a quest is turned in: player, quest and town always agree 51372ms
-     ✓ graceful: the map is stored to the last point of experience 11222ms
-
- Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  06:57:44
-   Duration  92.39s (tests 93%, transform 6%, import 1%)
-
+push:20 by 5, power 108, seed 1: HELD; at the barricade after 2.9 min, over after 4.7 min, 1.0 of it fighting; soldiers 5 -> 5; 5.2 min (fight 1.0, breath 0.0, walk 2.4, wait 1.7 of 5.1), 5 falls, 1 times nobody left, 7 fell, at most 15 on them, 0 stood by (0 s)
+   quiet: 2.4 min standing at o543
+   0.1 o543 (rise), 5 of ours there; 20 from o28, over 3 links
+   0.1 20 set out (retake) from the camp at the crossroads east of Portal Camp for the outpost on the hill east of Portal Camp (o543), 277 m
+   2.0 ranger falls (14 on them)
+   2.1 warrior falls (13 on them)
+   2.2 ranger falls (13 on them)
+   2.2 mage falls (12 on them)
+   2.2 mage falls (11 on them)
+   2.2 nobody is left standing
+   2.9 those 20: there, 3 at o543, on foot
+   5.0 ranger cannot get on at 23,-692 towards 51,-695: put there
+push seed 2: no such post
+push:20 by 5, power 108, seed 3: HELD; at the barricade after 3.8 min, over after 5.5 min, 1.6 of it fighting; soldiers 5 -> 5; 6.0 min (fight 1.6, breath 0.1, walk 1.6, wait 2.5 of 5.9), 5 falls, 1 times nobody left, 9 fell, at most 19 on them, 0 stood by (0 s)
+   quiet: 2.7 min standing at o273
+   0.1 o273 (rise), 5 of ours there; 20 from o449, over 3 links
+   0.1 20 set out (retake) from the camp on the ridge north of Portal Camp for the outpost on the hill southeast of Northwatch (o273), 417 m
+   3.0 ranger falls (17 on them)
+   3.0 mage falls (17 on them)
+   3.0 warrior falls (17 on them)
+   3.1 ranger falls (11 on them)
+   3.2 mage falls (14 on them)
+   3.2 nobody is left standing
+   3.8 those 20: there, 3 at o273, on foot
