@@ -1,28 +1,35 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/grown.test.ts (20 tests) 1226ms
-   ✓ a model made to fit (10)
-     ✓ those numbers are what our own trees have 814ms
- ✓ packages/server/test/frontDeep.test.ts (16 tests) 8151ms
-   ✓ how far skill carries (2)
-     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 2051ms
-     ✓ an even fight is the same fight 475ms
-   ✓ who comes (5)
-     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 5522ms
- ✓ packages/server/test/frontRefuge.test.ts (9 tests) 610ms
- ✓ packages/server/test/frontPower.test.ts (8 tests) 4261ms
-   ✓ what gear can do and what it cannot (2)
-     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 1956ms
-     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 2275ms
- ✓ packages/client/test/world-choice.test.ts (3 tests) 2421ms
-   ✓ which world (3)
-     ✓ is offered as soon as the server answers, however long that takes 1195ms
-     ✓ is not mentioned where there is only one 330ms
-     ✓ can always be left for the first one, also where the second is not there any more 895ms
-
- Test Files  5 passed (5)
-      Tests  56 passed (56)
-   Start at  07:01:31
-   Duration  32.27s (tests 53%, transform 31%, import 16%)
-
+camp:3 by 5, power 118, seed 1: OURS, road, 13 men; empty after 1.5, banner 1.7, joined 2.8; 1 against it: 9 retake (killed on the road 42 m short of it); 5.0 min (fight 1.8, breath 0.6, walk 0.7, wait 1.8 of 5.0), 1 falls, 0 times nobody left, 39 fell, at most 9 on them, 7 stood by (30 s)
+   0.1 o872 (road), stage 3, 13 men, 145 m from o13 of ours
+   1.5 nobody of theirs is left
+   1.7 our banner is up
+   1.7 o872: theirs -> held by ours
+   2.5 9 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
+   2.8 o872: held by ours -> ours, 2 of ours there
+   4.9 ranger falls (4 on them)
+   5.0 those 9: killed on the road 42 m short of it, on foot
+camp:3 by 5, power 118, seed 2: OURS, crossing, 13 men; empty after 1.3, banner 1.5, joined 2.4; 1 against it: 5 retake (killed on the road 38 m short of it); 7.2 min (fight 0.8, breath 0.5, walk 0.5, wait 5.4 of 7.1), 0 falls, 0 times nobody left, 17 fell, at most 6 on them, 5 stood by (18 s)
+   quiet: 4.5 min standing at o6, which is ours
+   0.1 o6 (crossing), stage 3, 13 men, 120 m from o9 of ours
+   1.3 nobody of theirs is left
+   1.5 our banner is up
+   1.5 o6: theirs -> held by ours
+   2.2 5 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
+   2.4 o6: held by ours -> ours, 2 of ours there
+   7.2 those 5: killed on the road 38 m short of it, on foot
+camp:3 by 5, power 118, seed 3: OURS, road, 13 men; empty after 1.3, banner 1.5, joined 2.6; 1 against it: 9 retake (killed on the road 42 m short of it); 4.9 min (fight 1.8, breath 0.5, walk 0.6, wait 2.0 of 4.8), 0 falls, 0 times nobody left, 38 fell, at most 9 on them, 7 stood by (23 s)
+   0.1 o872 (road), stage 3, 13 men, 145 m from o13 of ours
+   1.3 nobody of theirs is left
+   1.5 our banner is up
+   1.5 o872: theirs -> held by ours
+   2.3 9 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
+   2.6 o872: held by ours -> ours, 2 of ours there
+   4.9 those 9: killed on the road 42 m short of it, on foot
+camp:3 by 5, power 118, seed 4: OURS, crossing, 13 men; empty after 1.1, banner 1.3, joined 2.2; 1 against it: 5 retake (killed on the road 36 m short of it); 7.0 min (fight 0.7, breath 0.4, walk 0.5, wait 5.4 of 6.9), 0 falls, 0 times nobody left, 17 fell, at most 7 on them, 4 stood by (6 s)
+   quiet: 4.5 min standing at o6, which is ours
+   0.1 o6 (crossing), stage 3, 13 men, 120 m from o9 of ours
+   1.1 nobody of theirs is left
+   1.3 our banner is up
+   1.3 o6: theirs -> held by ours
+   2.0 5 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
+   2.2 o6: held by ours -> ours, 2 of ours there
+   7.0 those 5: killed on the road 36 m short of it, on foot
