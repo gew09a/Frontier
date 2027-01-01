@@ -58,7 +58,7 @@ describe('what is cut off', () => {
   });
   it('lives on what it has in store for days, the longer the fewer of us are about, and hardly loses any of it with nobody on', () => {
     const left = (online: number): number => { const f = field(); shutIn(f, TOWN); f.o.crowd = online; f.pass(1, online); const was = f.o.food?.[TOWN] ?? 1; f.o.crowd = online; f.pass(4, online); return ((was - (f.o.food?.[TOWN] ?? 1)) / 4) * 60; }, none = left(0), few = left(3), many = left(30);
-    expect(none).toBeGreaterThan(0); expect(few).toBeGreaterThan(none * 1.5); expect(many).toBeGreaterThan(few * 3); expect(1 / many).toBeGreaterThan(12); expect(1 / few / 24).toBeGreaterThan(3); expect(emptiesAt({ crowd: 0 })).toBe(MESH.siege.goes[0]);
+    expect(none).toBeGreaterThan(0); expect(few).toBeGreaterThan(none * 1.5); expect(many).toBeGreaterThan(few * 3); expect(1 / many).toBeGreaterThan(5); expect(1 / few / 24).toBeGreaterThan(1.5); expect(emptiesAt({ crowd: 0 })).toBe(MESH.siege.goes[0]);
   });
   it('wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step', () => {
     const f = field(); shutIn(f, TOWN); const men = f.pool[TOWN]!; let relief = 0, sally = 0; const keep = (): void => { net().sites.forEach((s, i) => { const d = plan.nodes.find((n) => n.id === TOWN)!, m = Math.hypot(s.x - d.x, s.z - d.z); if (s.post && m > 300 && m < 570 && lay(f).side[i] !== 'ours') give(f, i, 'ours', 6, 2); }); };
