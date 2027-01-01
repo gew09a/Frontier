@@ -1,20 +1,2 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 4564ms
-   ✓ what stands at a node (7)
-     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1224ms
-     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 3226ms
- ✓ packages/client/test/front-gates.test.ts (5 tests) 207697ms
-   ✓ does not lead in circles round the camp, whatever the road says 2368ms
-   ✓ nor from one trunk to the next with the camp between them 205090ms
- ✓ packages/server/test/frontPace.test.ts (8 tests) 116ms
- ✓ packages/server/test/frontBell.test.ts (2 tests) 6578ms
-   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 4036ms
-   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 498ms
-
- Test Files  4 passed (4)
-      Tests  22 passed (22)
-   Start at  00:27:00
-   Duration  224.70s (tests 98%, transform 2%, import 1%)
-
+packages/client/src/render/env/kit/biomes/small.ts(115,139): error TS2322: Type '"leather" | "none"' is not assignable to type 'Surface | undefined'.
+  Type '"leather"' is not assignable to type 'Surface | undefined'.
