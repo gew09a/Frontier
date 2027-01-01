@@ -1,16 +1,1 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 5734ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 648ms
-     ✓ mage against one of its own level: wins, and notices 347ms
-     ✓ ranger against one of its own level: wins, and notices 328ms
-     ✓ the first enemy forgives everything, an elite does not 1399ms
-     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 314ms
-
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  16:54:33
-   Duration  12.71s (transform 46%, tests 45%, import 9%)
-
+N 20 seed 2: not ours after 28 days. 6345 hours played. 0.1 took Northwatch (post), 10 of us against 82 and 61 who lie ready, 152 to fell, stores 0.99, ring 0.13, chance 0.92; 0.2 took Greenfield (village), 14 of us against 140 and 168 who lie ready, 350 to fell, stores 1.00, ring 0.48, chance 0.65; 1.1 took Saltmouth (village), 12 of us against 151 and 147 who lie ready, 325 to fell, stores 0.86, ring 0.74, chance 0.50; 5.2 took Longbridge (village), 10 of us against 88 and 0 who lie ready, 104 to fell, stores 0.01, ring 1.00, chance 0.92; 5.2 took Northwood Mill (works), 8 of us against 43 and 0 who lie ready, 55 to fell, stores 0.00, ring 0.99, chance 0.92; 7.1 took Southwood Camp (works), 13 of us against 124 and 206 who lie ready, 332 to fell, stores 0.20, ring 0.85, chance 0.61; 8.1 took Riverwatch (post), 10 of us against 82 and 204 who lie ready, 286 to fell, stores 0.33, ring 1.00, chance 0.38; 8.2 took Stonehill Quarry (works), 23 of us against 132 and 375 who lie ready, 505 to fell, stores 0.37, ring 0.94, chance 0.87; 14.3 took Highridge Mine (post), 13 of us against 85 and 86 who lie ready, 167 to fell, stores 0.28, ring 1.00, chance 0.92; 15.0 took Eastbrook (village), 17 of us against 156 and 351 who lie ready, 511 to fell, stores 0.21, ring 1.00, chance 0.27; 15.2 took Southford (village), 24 of us against 163 and 463 who lie ready, 625 to fell, stores 0.27, ring 1.00, chance 0.57; 21.1 took Vhar War Camp (warcamp), 22 of us against 197 and 106 who lie ready, 309 to fell, stores 0.08, ring 1.00, chance 0.92
