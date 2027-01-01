@@ -1,14 +1,24 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/hubDay.test.ts (7 tests) 5579ms
-   ✓ Wethercross (5)
-     ✓ is up and about at noon, in the streets and not in the walls 1179ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 551ms
-     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1422ms
+ ✓ packages/server/test/frontGear.test.ts (32 tests) 1559ms
+   ✓ beasts (3)
+     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 461ms
+ ✓ packages/server/test/frontRules.test.ts (15 tests) 3855ms
+   ✓ a place of theirs (5)
+     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 618ms
+   ✓ a picket (2)
+     ✓ has the road: theirs keep our pioneers from it, ours their columns, and burnt it is manned again 314ms
+   ✓ what we hold (5)
+     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 567ms
+     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 753ms
+ ✓ tests/integration/front-lands.test.ts (1 test) 3955ms
+   ✓ a war from before there were several lands (1)
+     ✓ is read under the new names and begins anew, with its clock and its book, and from then on it is kept 3816ms
+ ✓ packages/client/test/front-wagon.test.ts (2 tests) 283ms
 
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  18:56:43
-   Duration  11.74s (tests 48%, transform 43%, import 9%)
+ Test Files  4 passed (4)
+      Tests  50 passed (50)
+   Start at  18:57:15
+   Duration  23.82s (tests 41%, transform 40%, import 19%)
 
