@@ -1,1 +1,4 @@
-types clean
+storm:shore.5 after a ring by 8, power 118, seed 1: NOT TAKEN after 60.1 min, 89 falls, 0 times nobody left, 367 fell; at first 50 men counted, 53 standing, at the end 10 and 0
+   0.1 enemy | 11.0 captain out, camps down | 13.0 contested | 19.7 enemy | 36.9 captain out, camps down | 39.2 contested | 45.1 enemy | 59.3 captain out, camps down
+storm:shore.5 after a ring by 8, power 118, seed 2: TAKEN after 24.4 min, 56 falls, 1 times nobody left, 139 fell; at first 50 men counted, 53 standing, at the end 0 and 0
+   0.1 enemy | 11.2 captain out, camps down | 13.4 contested | 22.4 nobody left | 24.4 staging
