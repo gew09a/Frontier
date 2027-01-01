@@ -1,15 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-way.test.ts (4 tests) 23560ms
-   ✓ the way the arrow leads (4)
-     ✓ leads from the camp to everything a newcomer is sent for 9607ms
-     ✓ and from each heap to the next ones, from whichever side he comes 3986ms
-     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 2570ms
-     ✓ leads round the hairpins below Eastgate, the Moor Pass and the Coast Road gate, and not over the scarp between their legs, on foot and on a horse 1185ms
+ ✓ packages/client/test/route.test.ts (14 tests) 25538ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1764ms
+   ✓ the Aldermark (8)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 678ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 20936ms
+     ✓ leads out of every town by each of its gates, and never round by another one 543ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 1023ms
 
  Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  02:55:25
-   Duration  23.77s (tests 100%)
+      Tests  14 passed (14)
+   Start at  02:55:23
+   Duration  30.51s (tests 84%, transform 13%, import 3%)
 
