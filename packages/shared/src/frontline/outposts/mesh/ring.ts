@@ -37,7 +37,9 @@ export function strikes(s: Round, a: OutpostsAround, d: NodeDef, t: TownWar): vo
   }
   if (now < t.sallyAt) return; const storm = (s.p.stormed?.(d.id) ?? 0) > 0, size = storm || us < 1 || a.online <= 0 ? between(a.dice, q.few[0], q.few[1]) : curve(Math.max(us, PUSH.back.us[0]), PUSH.back.us, PUSH.back.men) * between(a.dice, 0.92, 1.05), outside = ((t.blows ?? 0) + 1) % q.outside === 0;
   // While it is being stormed nobody marches out of it.
-  const next = (outside ? fromOutside(s, a, d, t, size) : storm ? null : fromTown(s, a, d, t, size)) ?? (outside ? (storm ? null : fromTown(s, a, d, t, size)) : fromOutside(s, a, d, t, size)); if (!next) { t.sallyAt = now + q.again; return; }
+  const next = outside ? fromOutside(s, a, d, t, size) ?? (storm ? null : fromTown(s, a, d, t, size)) : storm ? fromOutside(s, a, d, t, size) : fromTown(s, a, d, t, size);
+  // The town has nobody to spare this time: its turn goes by. Nobody at all: they look again soon.
+  if (!next) { const spent = !outside && !storm; if (spent) t.blows = (t.blows ?? 0) + 1; t.sallyAt = now + (spent ? between(a.dice, q.every[0], q.every[1]) : q.again); return; }
   const told = us >= 1 && a.online > 0; t.blow = { ...next, since: now, until: now + q.gathers, ...(told ? { told: true as const } : {}) }; if (told) a.news.push({ t: 'gathers', from: next.at, aim: next.aim, men: next.men, ms: q.gathers });
 }
 type Blow = Pick<Party, 'at' | 'aim' | 'men'>;
@@ -50,10 +52,10 @@ function aimFor(s: Round, a: OutpostsAround, d: NodeDef, t: TownWar, from: numbe
   const { net, o, l } = s, { part } = backingOf(net, o, l), me = part[from]!; let best: number | null = null, most = -Infinity;
   for (const id of t.ring ?? []) { const i = siteNo(net, id); if (!open(s, a, i) || !net.near[i]!.some((j) => part[j] === me && me >= 0)) continue; const w = warAt(net, o, i)!, v = between(a.dice, 0, 5) - w.men * 0.35 - w.built * 0.5; if (v > most && wayOf(s, d, net.sites[from]!.id, i)) { most = v; best = i; } } return best;
 }
-/** So many could leave the town: all who lie ready in it. */
-const liesReady = (s: Round, d: NodeDef): number => (s.p.ready ? Math.floor(s.p.ready(d.id)) : canGive(s, siteNo(s.net, d.id), true));
+/** So many could leave the town: of those who lie ready in it all but the ones it keeps for its own walls. */
+const liesReady = (s: Round, d: NodeDef): number => (s.p.ready ? Math.max(0, Math.floor(s.p.ready(d.id) - MESH.ring.keeps * (s.p.whole?.(d.id) ?? 0))) : canGive(s, siteNo(s.net, d.id), true));
 function fromTown(s: Round, a: OutpostsAround, d: NodeDef, t: TownWar, size: number): Blow | null {
-  const men = Math.min(Math.round(size), liesReady(s, d)), from = siteNo(s.net, d.id); if (men < MESH.ring.least) return null; const aim = aimFor(s, a, d, t, from); return aim === null ? null : { at: d.id, aim: s.net.sites[aim]!.id as OutpostId, men };
+  const men = Math.min(Math.round(size), liesReady(s, d)), from = siteNo(s.net, d.id); if (men < Math.max(MESH.ring.least, size * MESH.ring.share)) return null; const aim = aimFor(s, a, d, t, from); return aim === null ? null : { at: d.id, aim: s.net.sites[aim]!.id as OutpostId, men };
 }
 /** A camp beyond the ring that has enough of them; else the next town that has; else the camp that has most. */
 function fromOutside(s: Round, a: OutpostsAround, d: NodeDef, t: TownWar, size: number): Blow | null {
