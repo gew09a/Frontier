@@ -1,20 +1,29 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9: the map, the game clock and quests are as they were, and no time has passed
-kill -9: 9 nodes, day 2.138 (was 2.091, 3 s down), quest at 3/6, turned-in quest on cooldown for 297 s
-
-stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9 in the very moment a quest is turned in: player, quest and town always agree
-kill -9 while turning in a quest, 6 times: 2 stored completely, 4 not at all, 0 in between
-
- ✓ tests/integration/restart-world.test.ts (3 tests) 79147ms
-   ✓ restart: the living world (3)
-     ✓ kill -9: the map, the game clock and quests are as they were, and no time has passed 22579ms
-     ✓ kill -9 in the very moment a quest is turned in: player, quest and town always agree 45591ms
-     ✓ graceful: the map is stored to the last point of experience 10820ms
+ ✓ tests/integration/reach.test.ts (18 tests) 462853ms
+   ✓ where nobody climbs any more (18)
+     ✓ everything there is to do in hollowdown can be reached from its town on foot, and one gets back 23754ms
+     ✓ everything there is to do in sallowfen can be reached from its town on foot, and one gets back 13271ms
+     ✓ everything there is to do in elderwood can be reached from its town on foot, and one gets back 18692ms
+     ✓ everything there is to do in dawnreach can be reached from its town on foot, and one gets back 22549ms
+     ✓ everything there is to do in cinderlands can be reached from its town on foot, and one gets back 27197ms
+     ✓ everything there is to do in wyrmspine can be reached from its town on foot, and one gets back 18104ms
+     ✓ everything there is to do in stormcrown can be reached from its town on foot, and one gets back 25198ms
+     ✓ everything there is to do in riven can be reached from its town on foot, and one gets back 19555ms
+     ✓ everything there is to do in skerrow can be reached from its town on foot, and one gets back 19533ms
+     ✓ everything there is to do in highmarch can be reached from its town on foot, and one gets back 34570ms
+     ✓ everything there is to do in amberveldt can be reached from its town on foot, and one gets back 34637ms
+     ✓ everything there is to do in jadewater can be reached from its town on foot, and one gets back 31872ms
+     ✓ everything there is to do in sunscar can be reached from its town on foot, and one gets back 24315ms
+     ✓ everything there is to do in frostmere can be reached from its town on foot, and one gets back 23227ms
+     ✓ everything there is to do in gloamwood can be reached from its town on foot, and one gets back 13803ms
+     ✓ everything there is to do in palewaste can be reached from its town on foot, and one gets back 20112ms
+     ✓ nobody stands or walks his round where feet do not get to, on land that was made for it 31986ms
+     ✓ the arrow on the map knows a good way to every place from the settlements round it 60473ms
 
  Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  14:12:11
-   Duration  85.34s (tests 93%, transform 6%, import 1%)
+      Tests  18 passed (18)
+   Start at  14:05:51
+   Duration  467.76s (tests 99%, transform 1%)
 
