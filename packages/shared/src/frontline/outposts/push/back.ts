@@ -42,11 +42,11 @@ export function pushBack(s: Round, a: OutpostsAround): void {
 function turnBack(s: Round): void { s.o.bands = s.o.bands.filter((b) => { if (b.why !== 'back') return true; const w = warAt(s.net, s.o, siteNo(s.net, b.from)); if (w ? w.by !== 'theirs' : s.p.side(b.from as NodeId) !== 'theirs') return true; if (w) w.men += b.men; else s.p.move(b.from as NodeId, b.men); return false; }); }
 /** So many of them it takes for one of ours that only its own men defend. */
 function takes(w: OutpostWar): number { const k = Math.min(4, Math.floor(w.built + 0.05)) as 0; return Math.ceil(w.men * Math.sqrt(CLASH.gives[k] / CLASH.spares[k]) * PUSH.back.over) + 1; }
-/** Whoever of theirs has just taken one back, and is more than it needs, goes on to the next of ours beside it where nobody of us stands, if they are enough for that; until somebody stops them or there are too few left. */
+/** Whoever of theirs has just taken one back, and is more than it needs, does not wait until others have come after him: he goes on to the next of ours beside it where nobody of us stands, if they are enough for that; until somebody stops them or there are too few left. */
 function goOn(s: Round, a: OutpostsAround): void {
   const { net, l, o, now } = s, q = PUSH.back;
   net.sites.forEach((t, i) => {
-    const w = warAt(net, o, i); if (!w || l.side[i] !== 'theirs' || (l.push?.of[i] ?? -1) < 0 || w.fight || now - w.at > q.on.within || w.men < q.on.stays + 2) return; let best = -1, least = Infinity;
+    const w = warAt(net, o, i); if (!w || !(l.side[i] === 'theirs' || w.held?.by === 'theirs') || (l.push?.of[i] ?? -1) < 0 || w.fight || now - w.at > q.on.within || w.men < q.on.stays + 2) return; let best = -1, least = Infinity;
     for (const j of net.near[i]!) { const x = warAt(net, o, j); if (!x || l.side[j] !== 'ours' || x.fight || isHomely(s.plan, net, j) || (a.near?.[net.sites[j]!.id as OutpostId] ?? 0) > 0 || now - x.at < PRESS.grace || o.bands.some((b) => b.job === 'take' && b.via.at(-1) === net.sites[j]!.id)) continue; const n = takes(x); if (n <= w.men - q.on.stays && n < least) { least = n; best = j; } }
     if (best >= 0) setOut(s, 'theirs', 'take', i, { [i]: best }, best, Math.floor(w.men - q.on.stays)).why = 'back';
   });
