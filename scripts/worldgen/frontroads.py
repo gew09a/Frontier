@@ -177,7 +177,7 @@ def exits(h, extra, rivers, lines, border, inland):
         ux, uz = (bx - ax) / L, (bz - az) / L
         x = np.r_[lx[j], x[first + 1:], bx + 90 * ux]
         z = np.r_[lz[j], z[first + 1:], bz + 90 * uz]
-        l = line_of(x, z, ll[j], float(at(h, ax, az)) + 6, rivers, h, len(lines), id_ == 'eastgate')
+        l = line_of(x, z, ll[j], float(at(h, ax, az)) + 6, rivers, h, len(lines), id_ == 'eastgate', getattr(S, 'BENDS', {}).get(id_, ()))
         l['exit'] = id_
         lines.append(l)
         i = int(np.argmin(np.abs(np.interp(l['x'], xs[0] if xs.ndim > 1 else xs, xs[0] if xs.ndim > 1 else xs) * 0 + np.array([float(at(border, u, v)) for u, v in zip(l['x'], l['z'])]) - 96)))
@@ -186,7 +186,36 @@ def exits(h, extra, rivers, lines, border, inland):
     return out
 
 
-def line_of(x, z, y0, y1, rivers, h, no, paved):
+def spread(x, z, spots, far=60.0):
+    """Where a road turns back on itself (spots: S.BENDS, each with a width), its legs are laid so far apart that each has its whole width and the scarp between them its room, and it turns on a round of that
+    width. The rest of the road stays where it is, to the point."""
+    for a, b, apart in spots:
+        k = np.flatnonzero(np.hypot(x - a, z - b) < far)
+        lo, hi = max(int(k[0]), 1), min(int(k[-1]), len(x) - 2)
+        p = np.c_[H.resample([x[lo:hi + 1], z[lo:hi + 1]], 2)]
+        p = p.T if p.shape[0] == 2 else p
+        for turn in range(600):
+            s = H.along(p[:, 0], p[:, 1])
+            ds = np.abs(s[:, None] - s[None])
+            v = p[:, None] - p[None]
+            d = np.hypot(v[..., 0], v[..., 1]) + 1e-6
+            short = np.where(ds > 5, np.maximum(apart * np.sin(np.minimum(ds / apart, np.pi / 2)) - d, 0), 0)
+            if turn % 20 == 19 and short.max() < 0.3:
+                break
+            push = (v / d[..., None] * (short / np.maximum((short > 0).sum(1, keepdims=True), 1))[..., None]).sum(1)
+            soft = np.zeros_like(p)
+            soft[1:-1] = (p[:-2] + p[2:]) / 2 - p[1:-1]
+            keep = np.clip(np.minimum(s, s[-1] - s) / 12, 0, 1)[:, None]
+            p = p + keep * (0.8 * push + 0.35 * soft)
+            if turn % 20 == 19:
+                p = np.array(H.resample([p[:, 0], p[:, 1]], 2)).T
+        q = np.array(H.resample([p[:, 0], p[:, 1]], 4))
+        print(f'  bend {a:.0f},{b:.0f}: {hi - lo + 1} points, now {q.shape[1]}; short by {short.max():.1f} m')
+        x, z = np.r_[x[:lo], q[0], x[hi + 1:]], np.r_[z[:lo], q[1], z[hi + 1:]]
+    return x, z
+
+
+def line_of(x, z, y0, y1, rivers, h, no, paved, bends=()):
     x, z = H.resample([x.astype(float), z.astype(float)], 8)
     for e in (5.0, 3.6, 2.4):
         X, Z = H.ease(x, e), H.ease(z, e)
@@ -201,7 +230,7 @@ def line_of(x, z, y0, y1, rivers, h, no, paved):
         k = smooth(24, 6, np.abs(t - L / 2) - L / 2) * (np.abs(side) < 26)
         if (k > 0.9).sum() > 4:
             X, Z = X - k * side * uz, Z + k * side * ux
-    x, z = H.resample([X, Z], 6)
+    x, z = spread(*H.resample([X, Z], 6), bends)
     shared = []
     for c in Dr.Road.crossings(dict(x=x, z=z), rivers):
         near = [e for e in CROSS if np.hypot(e['x'] - c['x'], e['z'] - c['z']) < 16]
@@ -224,6 +253,9 @@ def line_of(x, z, y0, y1, rivers, h, no, paved):
     was = at(h, x, z).astype(float)
     lv, half, flag = H.ease(was, 5), np.full(len(x), 2.9 if paved else 2.4), np.zeros(len(x), np.uint8)
     half = half * (1 + 0.2 * fbm(s, np.full(len(s), no * 9.1), SEED + 60, 60, 2) + 0.14 * fbm(s, np.full(len(s), no * 4.7), SEED + 61, 19, 2))
+    if bends:
+        turn = np.abs(np.gradient(np.unwrap(np.arctan2(np.gradient(x), np.gradient(z))), s))
+        half = np.maximum(half, 2.9 * smooth(0.05, 0.11, H.ease(turn, 1.5)))
     fixed = np.zeros(len(x), bool)
     lv[0], lv[-1], fixed[0], fixed[-1] = y0, y1, True, True
     for c in sorted(Dr.Road.crossings(dict(x=x, z=z), rivers), key=lambda c: c['half']):
