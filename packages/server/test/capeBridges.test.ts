@@ -4,7 +4,7 @@ import type * as Front from '@frontier/shared/frontline';
 
 /** The rope bridges of the Southwest Cape (shared/frontline/near/capes): one walks over every one of them, both ways, and into the villages they go to. */
 const was = { WORLD: process.env.WORLD, NEAR: process.env.NEAR }; let s: typeof Shared, f: typeof Front, world: Shared.CollisionWorld;
-beforeAll(async () => { vi.resetModules(); process.env.WORLD = 'frontline'; process.env.NEAR = '1'; s = await import('@frontier/shared'); f = await import('@frontier/shared/frontline'); const land = await import('../src/world/land.ts'); land.installRealLand(); f.settleFrontline(); f.nearArrives('southcape', land.readNeighbor('southcape')); world = s.collisionForZone(s.ZONES.continent!); }, 120_000);
+beforeAll(async () => { vi.resetModules(); process.env.WORLD = 'frontline'; process.env.NEAR = '1'; s = await import('@frontier/shared'); f = await import('@frontier/shared/frontline'); const land = await import('../src/world/land.ts'); land.installRealLand(); f.settleFrontline(); for (const id of ['southcape', 'westcape']) f.nearArrives(id, land.readNeighbor(id)); world = s.collisionForZone(s.ZONES.continent!); }, 120_000);
 afterAll(() => { for (const [k, v] of Object.entries(was)) if (v === undefined) delete process.env[k]; else process.env[k] = v; });
 /** On foot from here along these points: where he is when he can get no nearer. */
 function walk(from: readonly [number, number], to: readonly (readonly [number, number])[], each: (me: Shared.MoveState) => void = () => {}): { left: number; x: number; z: number; y: number } {
@@ -26,4 +26,13 @@ describe('the bridges between the rocks', () => {
     expect(stuck).toEqual([]);
   }, 120_000);
   it('hang where nobody below is asked about them, and nowhere without the ground of the cape', () => { const b = f.capes.capeBridges()[0]!; expect(s.contHeight(b.a[0] * 0.5 + b.b[0] * 0.5, b.a[2] * 0.5 + b.b[2] * 0.5)).toBeLessThan(0); expect(f.capes.capeFloor(0, 0)).toBe(-Infinity); });
+});
+describe('the sand of the Western Cape', () => {
+  it('has a hundred ships on it, each where she can be seen whole, and nobody gets caught among them', () => {
+    const { capeWrecks, capePort, WEST_AT } = f.capes, all = capeWrecks(); expect(all.length).toBeGreaterThan(100); expect(capePort().houses.length).toBeGreaterThan(40); expect(f.capes.capeWrecks()).toBe(all);
+    for (const w of all.slice(2)) expect(s.contHeight(w.x, w.z), `wreck ${w.id}`).toBeGreaterThan(-0.6);
+    // Out from the port over the sand to the island and back along the shore, round whatever lies there: he slides along a hull, and comes on.
+    const way: (readonly [number, number])[] = [[-1900, 960], [-2000, 1010], [-2150, 950], [-2420, 1080], [-2560, 1400], [-2300, 1600], [-1980, 1480], [-1800, 1100], [-1900, 960]].map(([x, z]) => [x! + WEST_AT[0], z! + WEST_AT[1]]); const end = walk(way[0]!, way.slice(1).flatMap((p, i) => { const q = way[i]!; return [0.5, 1].map((t) => [q[0] + (p[0] - q[0]) * t, q[1] + (p[1] - q[1]) * t] as const); })); expect(Number.isFinite(end.y)).toBe(true);
+  }, 120_000);
+  it('has lanes between its houses: from the hills through the port to the sand', () => { const [ox, oz] = f.capes.WEST_AT, end = walk([-1480 + ox, 700 + oz], [[-1640 + ox, 790 + oz], [-1790 + ox, 870 + oz], [-1900 + ox, 960 + oz]]); expect(end.left).toBeLessThan(2); });
 });

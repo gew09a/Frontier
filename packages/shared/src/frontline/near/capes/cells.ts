@@ -6,6 +6,7 @@ import type { Collider } from '../../../world.ts';
 import { neighborHere, onNear } from '../here.ts';
 import { capeRails } from './boards.ts';
 import { capeTowers, capeVillages } from './villages.ts';
+import { ROCKS, SOUTH_AT } from './south.ts';
 import { capePort, capeWrecks, HORN, HULKS, HULL_ROOF, WEST_AT } from './west.ts';
 
 /** What stands in one cell of the two capes: what is drawn like anything else (`structures`), what is only bumped into because the page draws it as one large thing (`solids`), and where nothing grows. */
@@ -49,4 +50,9 @@ export function capeCell(zone: string, cx: number, cz: number): CapeCell | null 
   const make = MAKE[zone]; if (!make || !neighborHere(zone)) return null;
   if (!listens) { listens = true; onNear((_t, n) => { sorted.delete(n.id); }); }
   let all = sorted.get(zone); if (!all) sorted.set(zone, all = make()); return all.get(keyOf(cx, cz)) ?? null;
+}
+/** Is somebody's house, tower or ship so near that nothing wild lies down there? In the villages on the rocks there is nothing wild at all. */
+export function capeTaken(zone: string | undefined, x: number, z: number, by: number): boolean {
+  if (!zone || !MAKE[zone]) return false; const c = capeCell(zone, cell(x), cell(z)); if (c?.clears.some((q) => (q.x - x) ** 2 + (q.z - z) ** 2 < (q.r + by) ** 2)) return true;
+  return zone === 'southcape' && (ROCKS.some((q) => (q.x + SOUTH_AT[0] - x) ** 2 + (q.z + SOUTH_AT[1] - z) ** 2 < (q.long + 10) ** 2) || capeVillages().some((v) => (v.x - x) ** 2 + (v.z - z) ** 2 < v.reach ** 2));
 }
