@@ -1,24 +1,38 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 1853ms
-   ✓ the first land (5)
-     ✓ keeps what stands for good off the roads, and there is something by every road 613ms
-     ✓ lets nobody out over the mountains, on whichever side 1041ms
- ✓ packages/server/test/frontAway.test.ts (6 tests) 9ms
- ✓ packages/client/test/front-wild.test.ts (2 tests) 3954ms
-   ✓ what lives in the country (1)
-     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 3398ms
-   ✓ the caves (1)
-     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 554ms
- ✓ packages/client/test/front-gain.test.ts (3 tests) 5ms
-
- Test Files  4 passed (4)
-      Tests  16 passed (16)
-   Start at  07:02:35
-   Duration  21.15s (import 47%, tests 28%, transform 25%)
-
-     Import  1173 modules were evaluated 2312 times · 9.67s total, 47% of tracked time
-             ~4.76s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
-             learn more: https://vitest.dev/guide/improving-performance#test-isolation
-
+camp:2 by 5, power 108, seed 1: OURS, road, 9 men; empty after 1.3, banner 1.5, joined 2.6; 1 against it: 9 retake (killed on the road 42 m short of it); 5.0 min (fight 1.5, breath 0.6, walk 0.6, wait 2.1 of 4.9), 1 falls, 0 times nobody left, 30 fell, at most 9 on them, 6 stood by (19 s)
+   0.1 o872 (road), stage 2, 9 men, 145 m from o13 of ours
+   1.3 nobody of theirs is left
+   1.5 our banner is up
+   1.6 o872: theirs -> held by ours
+   2.3 9 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
+   2.6 o872: held by ours -> ours, 2 of ours there
+   4.6 ranger falls (7 on them)
+   5.0 those 9: killed on the road 42 m short of it, on foot
+camp:2 by 5, power 108, seed 2: OURS, crossing, 9 men; empty after 0.7, banner 1.1, joined 2.0; 1 against it: 2 retake (killed on the road 36 m short of it); 6.7 min (fight 0.5, breath 0.1, walk 0.3, wait 5.7 of 6.6), 0 falls, 0 times nobody left, 9 fell, at most 4 on them, 4 stood by (15 s)
+   quiet: 5.9 min standing at o6, which is ours
+   0.1 o6 (crossing), stage 2, 9 men, 120 m from o9 of ours
+   0.7 nobody of theirs is left
+   1.1 our banner is up
+   1.1 o6: theirs -> held by ours
+   1.9 2 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
+   2.0 o6: held by ours -> ours, 2 of ours there
+   6.7 those 2: killed on the road 36 m short of it, on foot
+camp:2 by 5, power 108, seed 3: OURS, road, 9 men; empty after 0.9, banner 1.4, joined 2.5; 1 against it: 9 retake (killed on the road 44 m short of it); 5.0 min (fight 1.6, breath 0.3, walk 0.6, wait 2.3 of 4.9), 3 falls, 0 times nobody left, 29 fell, at most 9 on them, 6 stood by (10 s)
+   0.1 o872 (road), stage 2, 9 men, 145 m from o13 of ours
+   0.9 nobody of theirs is left
+   1.4 our banner is up
+   1.4 o872: theirs -> held by ours
+   2.1 9 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
+   2.5 o872: held by ours -> ours, 2 of ours there
+   4.4 ranger falls (7 on them)
+   4.4 ranger falls (7 on them)
+   4.8 warrior falls (2 on them)
+   5.0 those 9: killed on the road 44 m short of it, on foot
+camp:2 by 5, power 108, seed 4: OURS, crossing, 9 men; empty after 0.9, banner 1.1, joined 2.0; 1 against it: 2 retake (killed on the road 36 m short of it); 6.7 min (fight 0.4, breath 0.2, walk 0.4, wait 5.6 of 6.6), 0 falls, 0 times nobody left, 9 fell, at most 4 on them, 3 stood by (8 s)
+   quiet: 5.6 min standing at o6, which is ours
+   0.1 o6 (crossing), stage 2, 9 men, 120 m from o9 of ours
+   0.9 nobody of theirs is left
+   1.1 our banner is up
+   1.1 o6: theirs -> held by ours
+   1.9 2 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
+   2.0 o6: held by ours -> ours, 2 of ours there
+   6.7 those 2: killed on the road 36 m short of it, on foot
