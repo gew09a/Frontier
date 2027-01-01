@@ -1,30 +1,38 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMaster.test.ts (14 tests) 20236ms
-   ✓ the desk (4)
-     ✓ a proposal changes nothing, whatever it is; neither does a no 6158ms
-     ✓ shows sums and places, and nobody's name 506ms
-   ✓ what an order may do (4)
-     ✓ men come from where they are and are missing there; nobody sends more than he has 921ms
-   ✓ a night attack (3)
-     ✓ can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone 1419ms
-     ✓ without an order nobody loses anything while he sleeps 3317ms
- ✓ packages/server/test/frontTrouble.test.ts (11 tests) 649ms
-   ✓ a war gate (4)
-     ✓ makes a place at peace a place at the front, and gives it its peace back 534ms
- ✓ packages/server/test/frontDeep.test.ts (16 tests) 5341ms
-   ✓ how far skill carries (2)
-     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1550ms
-     ✓ an even fight is the same fight 352ms
-   ✓ who comes (5)
-     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 3360ms
- ✓ packages/server/test/frontRefuge.test.ts (9 tests) 470ms
- ✓ packages/client/test/fronts.test.ts (7 tests) 131ms
- ✓ packages/client/test/front-guide.test.ts (2 tests) 4ms
+ ✓ packages/server/test/frontStreets.test.ts (12 tests) 16064ms
+   ✓ what stands in the streets (4)
+     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 507ms
+     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 3507ms
+   ✓ the way through while somebody is there (1)
+     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 5479ms
+ ✓ packages/server/test/frontLearning.test.ts (12 tests) 650ms
+   ✓ what there is to learn (4)
+     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 612ms
+ ✓ packages/client/test/front-wear.test.ts (8 tests) 5653ms
+   ✓ the Vhar (4)
+     ✓ are told apart by their outline alone, rank by rank 573ms
+     ✓ have more on the graver it is, and other colours in another land 359ms
+   ✓ our soldiers (2)
+     ✓ are known from every Vhar by his outline, and cold against warm 897ms
+   ✓ everybody in his clothes (2)
+     ✓ stays within what a body may cost, and says how tall he is 506ms
+ ✓ packages/server/test/frontPower.test.ts (8 tests) 2282ms
+   ✓ what gear can do and what it cannot (2)
+     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 1013ms
+     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 1251ms
+ ✓ packages/server/test/frontCache.test.ts (2 tests) 6644ms
+   ✓ an ancient cache (2)
+     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 4096ms
+     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 1706ms
+ ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 1316ms
+   ✓ the second world (4)
+     ✓ clears the ground the portal stands on, the same for whoever asks 634ms
+ ✓ packages/client/test/front-gain.test.ts (3 tests) 3ms
 
- Test Files  6 passed (6)
-      Tests  59 passed (59)
-   Start at  14:04:29
-   Duration  30.91s (tests 88%, import 10%, transform 2%)
+ Test Files  7 passed (7)
+      Tests  49 passed (49)
+   Start at  14:04:28
+   Duration  35.68s (tests 93%, import 6%, transform 1%)
 
