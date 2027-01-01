@@ -4,6 +4,7 @@ import { capes, nearAt } from '@frontier/shared/frontline';
 import type { KitId } from '../../env/kit/structures.ts';
 import { createMoving, type Mover } from './moving.ts';
 import { arch, bridgeGate, bridgeLength, gull, hoist, kite, lighthouse, mill, mast, MILL_H, poleLamp, redCloth, sails, struts } from './southModels.ts';
+import { hull, rig, TRADE, WAR, WHOLE, type ShipKind } from './ships.ts';
 import { bit, createStage, type Bit, type Level, type Piece } from './stage.ts';
 import { along, block, detailOf, distant, house, join, part, pennants, pole, rnd, slung, WHITE, xf, type Prop, type V3 } from './tools.ts';
 
@@ -35,18 +36,18 @@ function bridge(b: capes.Bridge, k: number): Piece {
     id: `bridge ${b.id}`, x: mid[0], y: mid[1], z: mid[2], reach: b.length / 2 + 6, near: 80, mid: 560,
     bits(l: Level): readonly Bit[] {
       const n = l === 0 ? Math.ceil(b.length / 14) : 1, out: Bit[] = Array.from({ length: n }, (_, i) => bit(() => bridgeLength(b.length, y, i / n, (i + 1) / n, half, k * 31 + 7, l), ...from, b.yaw));
-      for (const [e, turned] of [[from, 0], [to, Math.PI]] as const) {
+      for (const [e, turned, down] of [[from, 0, b.down[0]], [to, Math.PI, b.down[1]]] as const) {
         out.push(bit(() => bridgeGate(half, k * 5 + (turned ? 1 : 2), l, CLOTH[(k + (turned ? 1 : 0)) % 4]!), ...e, b.yaw + turned));
-        if (l < 2) out.push(bit(() => landing(l), ...e, b.yaw + turned));
+        if (l < 2) out.push(bit(() => landing(l, down), ...e, b.yaw + turned));
       }
       return out;
     },
   };
 }
 /** The boards on solid ground before a bridge, on beams that reach into it, and the last of them down to the grass. */
-function landing(l: Level): Prop {
-  const w = capes.BOARD_HALF * 2 + 1.8, L = capes.LANDING_M, n = l ? 4 : 11, r = rnd(5), deck = Array.from({ length: n }, (_, i) => xf(block(w * (0.96 + r() * 0.05), 0.12, (L / n) * 0.94), { p: [0, -0.06, -((i + 0.5) * L) / n], r: [0, (r() - 0.5) * 0.02, 0] })), R = capes.RAMP_M, m = l ? 3 : 9;
-  return [part(join(...deck, ...Array.from({ length: m }, (_, i) => xf(block(w * (0.92 + r() * 0.05), 0.12, (R / m) * 0.94), { p: [0, -0.1 - ((i + 0.5) / m) * 0.34, -L - ((i + 0.5) * R) / m], r: [-0.085, 0, 0] }))), { c: (f) => (f.g % 3 ? '#8a7459' : '#776249'), surf: 'timber' }), part(join(...[-1, 1].map((s) => xf(block(0.5, 2.6, L + 1.5), { p: [s * (w / 2 - 0.5), -1.45, -L / 2 + 1.2] }))), { c: '#5f4633', surf: 'timber' })];
+function landing(l: Level, [R, drop]: readonly [number, number]): Prop {
+  const w = capes.BOARD_HALF * 2 + 1.8, L = capes.LANDING_M, n = l ? 4 : 11, r = rnd(5), deck = Array.from({ length: n }, (_, i) => xf(block(w * (0.96 + r() * 0.05), 0.12, (L / n) * 0.94), { p: [0, -0.06, -((i + 0.5) * L) / n], r: [0, (r() - 0.5) * 0.02, 0] })), m = Math.round(R * (l ? 0.7 : 2.2));
+  return [part(join(...deck, ...Array.from({ length: m }, (_, i) => xf(block(w * (0.92 + r() * 0.05), 0.12, (R / m) * 0.94), { p: [0, -0.06 - ((i + 0.5) / m) * drop, -L - ((i + 0.5) * R) / m], r: [-Math.atan2(drop, R), 0, 0] }))), { c: (f) => (f.g % 3 ? '#8a7459' : '#776249'), surf: 'timber' }), part(join(...[-1, 1].map((s) => xf(block(0.5, 2.6, L + 1.5), { p: [s * (w / 2 - 0.5), -1.45, -L / 2 + 1.2] }))), { c: '#5f4633', surf: 'timber' })];
 }
 
 function pieces(): readonly Piece[] {
@@ -63,6 +64,7 @@ function pieces(): readonly Piece[] {
     if (q.red !== undefined) { const a = (q.red * Math.PI) / 180, e = rim(x, z, a); one(`cloth ${q.id}`, e.x, e.z, e.y, 6, 200, 1000, (l) => redCloth(9, 34, l), a); }
     if (q.has === 'village') { let best = 0, far = -1; for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.2832, d = Math.min(...[...ways, ...(q.red === undefined ? [] : [(q.red * Math.PI) / 180])].map((w) => Math.abs(Math.atan2(Math.sin(a - w), Math.cos(a - w))))); if (d > far) { far = d; best = a; } } const e = rim(x, z, best); one(`hoist ${q.id}`, e.x, e.z, e.y, 5, 110, 420, (l) => hoist(e.y, l), best); }
   }
+  for (const [i, [x, z, kind, yaw]] of capes.AT_ANCHOR.entries()) { const war = kind === 'war', deep = war ? 3.2 : kind === 'smack' ? 0.7 : 1.9; out.push({ id: `ship ${i}`, x: x + OX, y: -deep, z: z + OZ, reach: war ? 26 : 10, near: war ? 130 : 70, mid: war ? 900 : 420, bits: (l) => [bit(() => hull(kind as ShipKind, WHOLE, war ? WAR : TRADE, i, l), 0, 0, 0, yaw), bit(() => rig(kind as ShipKind, WHOLE, war ? WAR : i % 2 ? TRADE : { ...TRADE, sail: TRADE.sail2, sail2: TRADE.sail }, i, l), 0, 0, 0, yaw)] }); }
   return out;
 }
 /** Where the wind blows to, as the smoke goes (horizon.ts). */
