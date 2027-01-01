@@ -1,10 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-outposts.test.ts (9 tests) 7506ms
+ ✓ packages/server/test/frontHolds.test.ts (7 tests) 19012ms
+   ✓ what has been dug in (2)
+     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 3736ms
+     ✓ falls to a few where nobody has dug in yet 610ms
+   ✓ the towns (4)
+     ✓ have men lying ready round them for the front, and keep those who stand in their streets 13207ms
+     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 1448ms
 
  Test Files  1 passed (1)
-      Tests  9 passed (9)
-   Start at  20:13:29
-   Duration  7.69s (tests 99%, transform 1%)
+      Tests  7 passed (7)
+   Start at  20:13:38
+   Duration  23.42s (tests 81%, transform 15%, import 4%)
 
