@@ -1,1 +1,1 @@
-types clean
+20.61 ms a step, 20 s
