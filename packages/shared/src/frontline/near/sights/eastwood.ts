@@ -15,6 +15,8 @@ export const OAK: Seat = EASTWOOD_SEATS[0]!;
 export const grownOver = (x: number, z: number): boolean => Math.hypot(x - OAK.x, z - OAK.z) < 6;
 /** Where the water goes over the edge (about; the page finds the edge itself), which way out of the wall is, and how high the pool lies. */
 export const LONG_FALL = { ...spot(1222, -1868), out: [-0.1, 0.995] as const, pool: 181, half: 13 } as const;
+/** The land's own painter of falls leaves this one alone (env/continent/falls.ts). */
+export const ownFall = (x: number, z: number): boolean => Math.hypot(x - LONG_FALL.x, z - LONG_FALL.z) < 60;
 /** The lodge: its middle, its gate looks east, to where the way comes up. `s`: how much larger it stands there than it is drawn, sixty metres long. */
 export const LODGE = { ...spot(500, 62), yaw: Math.PI / 2, s: 1.4 } as const;
 

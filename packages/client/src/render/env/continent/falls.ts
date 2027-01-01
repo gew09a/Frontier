@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import type { Land, RiverLine } from '@frontier/shared';
+import { NEAR_ON, type Land, type RiverLine } from '@frontier/shared';
+import { ownFall } from '@frontier/shared/frontline';
 import type { Steps } from '../../../steps.ts';
 import { smoothstep } from '../noise.ts';
 import { falling } from './flows.ts';
@@ -56,6 +57,8 @@ export function* fallSteps(land: Pick<Land, 'rivers' | 'height'>): Steps<Falls> 
   for (const r of land.rivers) if (r.kind === 'river') for (let i = 1; i < r.points.length; i++) {
     if (!falling(r.points[i - 1]!, r.points[i]!)) continue;
     const from = i - 1; while (i + 1 < r.points.length && falling(r.points[i]!, r.points[i + 1]!)) i++;
+    // One of them is four hundred metres high and has a painter of its own.
+    if (NEAR_ON && ownFall(r.points[from]!.x, r.points[from]!.z)) continue;
     const m = new THREE.Mesh(lay(r, from, i), mat); m.name = 'water'; m.renderOrder = -1; m.matrixAutoUpdate = false; m.receiveShadow = true; object.add(m); all.push({ mesh: m, at: m.geometry.boundingSphere!.center.clone(), r, from, to: i, stale: false });
     yield 0.5;
   }
