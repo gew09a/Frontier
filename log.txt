@@ -1,16 +1,1 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 5784ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 706ms
-     ✓ mage against one of its own level: wins, and notices 342ms
-     ✓ ranger against one of its own level: wins, and notices 332ms
-     ✓ the first enemy forgives everything, an elite does not 1407ms
-     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 300ms
-
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  14:10:09
-   Duration  12.19s (tests 48%, transform 44%, import 9%)
-
+N 5 seed 2: not ours after 30 days. 1778 hours played. 0.1 took Northwatch (post), 7 of us against 58, stores 1.00, ring 0.08, chance 0.92; 6.1 took Saltmouth (village), 5 of us against 21, stores 0.00, ring 0.85, chance 0.92; 6.2 took Greenfield (village), 4 of us against 14, stores 0.00, ring 0.97, chance 0.92; 21.0 took Longbridge (village), 6 of us against 44, stores 0.00, ring 0.97, chance 0.92; 21.2 took Riverwatch (post), 6 of us against 60, stores 1.00, ring 0.32, chance 0.92; 21.9 took Highridge Mine (post), 5 of us against 70, stores 1.00, ring 0.67, chance 0.37; 22.0 took Northwood Mill (works), 5 of us against 23, stores 0.17, ring 1.00, chance 0.92
