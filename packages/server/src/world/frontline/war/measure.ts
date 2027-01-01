@@ -12,7 +12,7 @@ import type { FrontWar } from './state.ts';
  */
 const FIGHT_M = 75;
 /** For how many each is made, by what stands there: a fire is there for one alone, earthworks want three. */
-const AT_POST: readonly number[] = [1, 1, 2, 3, 5];
+const AT_POST: readonly number[] = [1, 1, 5, 5, 10];
 const by = (list: readonly number[], people: number): number => { const { by: at } = WAR.men, i = at.findIndex((n) => people <= n); return list[i < 0 ? list.length - 1 : i]!; };
 export const slightly = (here: number, made: number): number => Math.max(SLIGHTLY[0], Math.min(SLIGHTLY[1], here / made));
 /** For whom the fight there is made in which he stands; null: he is none of ours to measure. */
