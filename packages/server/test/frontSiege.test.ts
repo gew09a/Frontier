@@ -41,6 +41,14 @@ describe('a street that has been taken', () => {
   });
 });
 
+describe('a town whose ward is spoken down', () => {
+  it('has those who run out at the speakers missing in its streets, and has them back when they come in again', () => {
+    const plan = m.f.FRONT_PLAN, d = plan.nodes.find((n) => m.f.streetsOf(n))!; let w = m.f.newWar(plan, 0, 1); w = { ...w, now: 60 * MIN, front: m.f.openFront(plan, w, null) }; w.nodes[d.id].siege = m.f.newSiege(d, w.now); const had = m.f.menAt(w, d.id), up = m.f.onFeet(w.nodes[d.id]);
+    for (let i = 0; i < 9; i++) w = m.f.deed(plan, w, { t: 'sally', node: d.id, men: 1 }).war; expect(m.f.menAt(w, d.id)).toBe(had - 9); expect(m.f.onFeet(w.nodes[d.id])).toBe(up - 9);
+    for (let i = 0; i < 4; i++) w = m.f.deed(plan, w, { t: 'sally', node: d.id, men: -1 }).war; expect(m.f.menAt(w, d.id)).toBe(had - 5); expect(m.f.onFeet(w.nodes[d.id])).toBe(up - 5);
+  });
+});
+
 function game() {
   const world = m.world.createWorld([m.s.CONTINENT], 3, 0, { start: 'continent' }), zone = world.startZone, p: PlayerEntity = m.world.spawnPlayer(zone, 'Orla', 'warrior'); p.god = true; let now = 0; const f = m.state.warIn(zone)!;
   return { zone, p, f, /** `still`: he touches no key. */ step(ms: number, still = false) { for (let t = 0; t < ms; t += 50) { if (!still) p.lastInputAt = now; m.world.tickWorld(world, now += 50); p.outbox.length = 0; for (const q of zone.faults.splice(0)) throw new Error(q.what, { cause: q.err }); } } };

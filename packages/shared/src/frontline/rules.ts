@@ -26,7 +26,7 @@ import { man, picketFell, tendPicket } from './war/pickets.ts';
 import { attack, launch } from './war/press.ts';
 import { arrive, march } from './war/road.ts';
 import { gone, ringOf, seatAt, send, spend, total, type Acted, type Around, type Step } from './war/step.ts';
-import { backToThem, callOut, campManFell, kindAt, less, menAt, mostAt, quarterManFell, sayFell, sendOut, stormOf, theirs, wholeAt, whyInside, type Why } from './war/theirs.ts';
+import { backToThem, callOut, campManFell, kindAt, less, menAt, mostAt, quarterManFell, runOut, sayFell, sendOut, stormOf, theirs, wholeAt, whyInside, type Why } from './war/theirs.ts';
 import { beginLoading, loading, moveIn, roomAt, settle, yardFor } from './war/wagons.ts';
 
 /**
@@ -184,7 +184,7 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
     case 'worn': { const n = w.nodes[d.node]; if (n.armoury) n.armoury = used(n.armoury, d.men, d.ms); break; }
     case 'ward': { const n = w.nodes[d.node]; if (!wardStands(plan, w, d.node)) break; n.wardDown = now; stirUp(plan, w, d.node, WAR.alert.captain, now); news.push({ t: 'wardDown', node: d.node }); callOut(s, d.node, n); break; }
     // Fewer than none: they are in again. What belongs to nobody of theirs has no troops.
-    case 'sally': if (w.nodes[d.node].phase === 'enemy') less(w, d.node, d.men); break;
+    case 'sally': if (w.nodes[d.node].phase === 'enemy') runOut(w, d.node, d.men); break;
     case 'raider': { const c = w.convoys.find((o) => o.id === d.convoy); if (c?.ambush) c.ambush.men = Math.max(0, c.ambush.men - 1); break; }
     case 'guard': { const c = w.convoys.find((o) => o.id === d.convoy); if (c) c.guard = Math.max(0, c.guard - 1); break; }
     case 'marcher': {

@@ -146,6 +146,13 @@ export function sendOut(w: War, id: NodeId, men: number): void {
   weigh(n);
 }
 
+/** Some run out of the gate at whoever speaks the ward down, or come in again (`men` below 0): out of the street or the quarter where most of them stand, and back to where fewest do. An officer stays. */
+export function runOut(w: War, id: NodeId, men: number): void {
+  const n = w.nodes[id], all: CampState[] = n.siege ? n.siege.stages.filter((_, k) => k >= n.siege!.won) : n.quarters; w.budget[id] = Math.max(0, menAt(w, id) - men);
+  for (let left = Math.abs(men); left > 0; left--) { const k = Math.min(1, left), c = men > 0 ? [...all].filter((q) => q.men >= k + (q.officer ? 1 : 0)).sort((a, b) => b.men - a.men)[0] : [...all].filter((q) => q.men > 0 && q.men < q.full).sort((a, b) => a.men / a.full - b.men / b.full)[0]; if (!c) break; c.men += men > 0 ? -k : k; }
+  weigh(n);
+}
+
 // ── One of them has fallen ──────────────────────────────────────────────────────
 
 const less = (w: War, id: NodeId, much: number): void => { w.budget[id] = Math.max(0, menAt(w, id) - much); };
