@@ -40,17 +40,20 @@ CUTS = [
     dict(name='the combe in the north', line=[(-300, -2550, 74, 12, .5), (-560, -2480, 50, 18, .5), (-800, -2560, 26, 26, .5), (-1000, -2700, 3, 50, .5)]),
 ]
 TERRACES, PATHS = [], []
-FLATS = [(-1900, 950, 430), (-2150, 1250, 380), (-1500, 1250, 330), (-1850, 1600, 300)]
+# The sea has gone a mile out: from the North Head to the southern dale nothing but sand, and on it the ships (shared/src/frontline/near/capes/west.ts).
+FLATS = [(-1900, 950, 430), (-2150, 1250, 380), (-1500, 1250, 330), (-1850, 1600, 300), (-2500, 700, 620), (-2900, 1150, 560), (-2450, 1550, 520), (-2550, 50, 480), (-2950, 400, 460), (-1750, 1950, 380), (-2250, 2050, 420), (-1250, 2050, 330), (-2450, -450, 330), (-3250, 800, 380), (-3050, 1700, 400)]
 # Broad and broken, each of another height: a slender one is a witch's hat from afar.
 STACKS = [(-2330, 1330, 120, 62, 35, 52), (-2210, 1200, 50, 30, 80, 24), (-1850, 1330, 22, 12, 30, 9), (-1960, 1050, 16, 9, 100, 6), (-2385, -1130, 52, 29, 20, 42), (-2460, -1290, 34, 22, 70, 17), (-2350, -1450, 64, 33, 122, 47), (-2100, 1560, 26, 17, 40, 10), (-2590, 940, 44, 26, 12, 24), (-650, 3430, 58, 30, 42, 38), (-770, 3320, 30, 20, 100, 15)]
 _H, _B, _S = dict(kind="kopje", least=50, high=(4, 13), long=(24, 70), slim=(.4, .62), turn=None, free=1), dict(kind="cuesta", least=60, high=(5, 13), long=(50, 110), slim=(.26, .4), turn=None, free=1), dict(kind="whaleback", least=60, high=(4, 10), long=(30, 80), slim=(.3, .48), turn=None, free=1)
 STANDS = [dict(_B, many=2.5), dict(_S, many=2.5), dict(_H, many=1.5)]
 BLOCKS = [('kopje', x, z, l, w, t, h) for x, z, l, w, t, h in ((-720, -650, 30, 18, 40, 12), (-690, -120, 26, 16, 110, 10), (-640, 200, 28, 18, 70, 11), (-1720, 1130, 26, 14, 30, 6), (-2010, 1010, 20, 12, 100, 5), (-1600, 1380, 22, 12, 60, 6))]
-SAND = 'wetsand'
+SAND, SANDBARS = 'wetsand', (0.55, 0.95, 1.5, 0.075)
 COAST = dict(strand=5, sway=12, cliff=2.6)
 ROADS = [
     dict(paved=True, half=2.8, grade=.17, by=[(1972, 3199), (1800, 3090), (1715, 2990), (1000, 2620), (420, 2580), (60, 2200), (-420, 1700), (-900, 1280), (-1260, 900), (-1330, 400), (-1250, -100), (-1000, -900), (-800, -1500), (-300, -1700), (300, -1750), (520, -1820), (790, -1864)]),
     dict(half=2.2, by=[(-800, -1500), (-900, -2100), (-620, -2700), (-300, -3100)]),
+    # Down to the port, and out on the sand.
+    dict(half=2.4, by=[(-1300, 620), (-1480, 700), (-1640, 790), (-1790, 870), (-1900, 960)]),
 ]
 # Walls of loose stone: from field to field over the backs, as people who own sheep lay them.
 COUNTRIES = ['f_westcape', 'f_westshore']
