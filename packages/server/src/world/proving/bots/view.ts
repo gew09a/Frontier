@@ -12,7 +12,7 @@ export function look(zone: Zone, p: PlayerEntity): View {
 }
 /** Fights with a blade: every warrior, and whoever has put his points into a knife. */
 export const isBlade = (p: PlayerEntity): boolean => p.classId === 'warrior' || p.build.known.long_knife !== undefined;
-export const isMender = (p: PlayerEntity): boolean => p.build.known.hearthward !== undefined;
+export const isMender = (p: PlayerEntity): boolean => p.build.known.arcane_mend !== undefined;
 /** As fast as he is now, against somebody who runs free. */
 export const pace = (p: PlayerEntity): number => (p.activeAuras.some((a) => a.def.stun) ? 0 : p.mods.speed);
 /** So long he still stands or limps, ms. */

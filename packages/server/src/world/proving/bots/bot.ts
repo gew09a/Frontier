@@ -34,7 +34,9 @@ const FAR = 17, NEAR = 6.5;
 const CHOICE_MS = 700, WAY_MS = 220, HIDE_MS = 3500, HIDE_AGAIN_MS = 12_000;
 
 export function createBot(world: World, zone: Zone, p: PlayerEntity, skill: BotSkill): Bot {
-  const h = HABITS[skill], rng = mulberry32(p.id * 7919 + 13), blade = isBlade(p), mender = isMender(p);
+  const h = HABITS[skill], rng = mulberry32(p.id * 7919 + 13);
+  // Asked anew in every round: when he is made he has learned nothing yet.
+  let blade = false, mender = false;
   let mx = 0, mz = 0, yaw = p.move.yaw, prey: PlayerEntity | null = null, choiceAt = 0, goal: Spot | null = null, next: Spot | null = null, wayAt = 0, hideUntil = 0, hideAgain = 0, pressAt = 0, req = 0, aim: Spot | null = null;
   /** Every cast of others he has seen: when he answers it, or never. */
   let heard = new Map<number, { start: number; at: number }>();
@@ -197,13 +199,15 @@ export function createBot(world: World, zone: Zone, p: PlayerEntity, skill: BotS
   };
 
   return {
-    begin() { prey = null; heard = new Map(); goal = next = aim = null; hideUntil = hideAgain = pressAt = wayAt = choiceAt = 0; halt(); yaw = p.move.yaw; },
+    begin() { blade = isBlade(p); mender = isMender(p); prey = null; heard = new Map(); goal = next = aim = null; hideUntil = hideAgain = pressAt = wayAt = choiceAt = 0; halt(); yaw = p.move.yaw; },
     think(live) {
       const { now } = world;
       if (!live || p.state === 'dead') halt(); else {
         const v = look(zone, p);
         choose(v);
         if (!prey) halt(); else {
+          // Somebody with a bow and a knife keeps off a warrior, and stays with everybody else.
+          blade = isBlade(p) && (p.classId === 'warrior' || prey.classId !== 'warrior');
           const foe = prey, runs = move(v, foe);
           // Nobody walks out of his own spell, unless the ground burns or he has to get away.
           if (p.casting && p.casting.def.castMs > 0 && !(runs && share(p) < 0.4)) halt();

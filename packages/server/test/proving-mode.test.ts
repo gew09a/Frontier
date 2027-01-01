@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
-import { TICK_MS, mulberry32, type ClassId, type ProvingClientMsg, type ServerMsg } from '@frontier/shared';
+import { TICK_MS, mulberry32, type ClassId, type ProvingClientMsg, type ServerMsg, type TreeId } from '@frontier/shared';
 import { COUNTDOWN_MS, PAUSE_MS, PIT, USUAL_LINE_UP, usualKit, type ModeId, type Side } from '@frontier/shared/proving';
 import { hurt } from './provingHelp.ts';
 import type { PlayerEntity } from '../src/sim/entities.ts';
 import { createWorld, despawnPlayer, spawnPlayer, tickWorld } from '../src/sim/world.ts';
 import { createZone } from '../src/sim/zone.ts';
+import { isBlade, isMender } from '../src/world/proving/bots/view.ts';
 import { openProving } from '../src/world/proving/mode.ts';
 
 function bench() {
@@ -104,5 +105,15 @@ describe('the match in the pit', () => {
     const b = bench(), a = b.join('warrior'); b.side(a, null); b.start(a);
     b.run(200_000, () => b.proving.match.rounds.length > 0);
     expect(b.proving.match.rounds[0]).toMatchObject({ why: 'fell' });
+  });
+  it('bots play what they have learned: a healer mends, and a ranger with a knife uses it', () => {
+    const b = bench(), a = b.join('warrior'), kit = (c: ClassId, tree: TreeId) => usualKit(c, tree); b.side(a, null); b.mode(a, 'pit_3');
+    const side = [kit('mage', 'hearthkeeper'), kit('ranger', 'briarfoot'), kit('warrior', 'red_harvest')];
+    b.ask(a, { t: 'proving', do: 'bots', fill: true, skill: 'good', lineUp: [side, side] }); b.start(a);
+    const all = [...b.zone.players.values()].filter((p) => p !== a);
+    expect(all.filter(isMender)).toHaveLength(2); expect(all.filter((p) => isBlade(p) && p.classId === 'ranger')).toHaveLength(2);
+    b.run(200_000, () => b.proving.match.rounds.length > 0);
+    const told = b.heard.get(a)!.find((m) => m.t === 'provingReport')!, deeds = told.t === 'provingReport' ? told.reports.flatMap((r) => r.deeds) : [], sum = (id: string, k: 'uses' | 'healing'): number => deeds.filter((d) => d.abil === id).reduce((t, d) => t + d[k], 0);
+    expect(sum('long_knife', 'uses')).toBeGreaterThan(0); expect(sum('arcane_mend', 'healing') + sum('banked_embers', 'healing')).toBeGreaterThan(200);
   });
 });

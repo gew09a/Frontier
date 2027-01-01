@@ -10,12 +10,12 @@ import type { Kit } from './kits.ts';
  * Measured by tests/bots/proving/duels.ts; what was found is in docs/guests/classes.md.
  */
 export const EDGE: Readonly<Record<TreeId, readonly [number, number, number, number, number]>> = {
-  bulwark: [0.92, 1, 0.94, 0.92, 0.93], red_harvest: [0.91, 0.99, 0.97, 1, 1.02], stormblood: [0.91, 0.985, 0.975, 0.99, 1.01],
-  cinderwright: [1.085, 1.04, 1.075, 1.07, 1.08], starless: [1.085, 1.05, 1.06, 0.97, 1.02], hearthkeeper: [1.11, 1.01, 1.025, 1.055, 1.04],
-  deadeye: [0.995, 0.965, 0.975, 0.96, 0.97], briarfoot: [0.995, 0.98, 0.975, 1.02, 0.99], packbond: [0.995, 0.96, 0.975, 1, 0.97],
+  bulwark: [0.91, 0.995, 0.944, 0.925, 0.927], red_harvest: [0.914, 0.99, 0.973, 1.005, 1.02], stormblood: [0.91, 0.988, 0.973, 1.003, 1.02],
+  cinderwright: [1.087, 1.025, 1.075, 1.07, 1.085], starless: [1.08, 1.035, 1.057, 0.975, 1.01], hearthkeeper: [1.125, 0.985, 0.955, 0.98, 0.955],
+  deadeye: [0.99, 0.945, 0.96, 0.942, 0.945], briarfoot: [0.994, 1.022, 1.032, 1.05, 1.025], packbond: [0.992, 0.931, 0.968, 0.981, 0.967],
 };
-/** Above 1: he hits harder and is hit harder by as much. Alone that is nearly the same; among many, whoever can take everything is worth more than he looks. */
-export const LEAN: Readonly<Partial<Record<TreeId, number>>> = { bulwark: 1.15 };
+/** Above 1: he hits harder and is hit harder by as much. Alone that is nearly the same; among many, whoever can take everything is worth more than he looks, and whoever mends and falls first is worth less. */
+export const LEAN: Readonly<Partial<Record<TreeId, number>>> = { bulwark: 1.15, hearthkeeper: 0.75 };
 const RANKS = [1, 4, 10, 13, 16] as const;
 
 type Who = Pick<Kit, 'tree' | 'rank'> | null;
