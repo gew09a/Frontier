@@ -60,7 +60,9 @@ export function sourceFor(s: Round, side: Side, to: number, least: number, o: { 
 export const following = (o: OutpostsWar): boolean => (o.crowd ?? 0) >= 0.5;
 /** Left by the others, or never anybody's, beside ground of this side: some go there when it has been empty for a while. Theirs do not go back into a corner they have just left. */
 export function openTo(s: Round, i: number, w: OutpostWar, side: Side): boolean {
-  const { net, l, o } = s; if ((side === 'ours' && !following(o)) || l.side[i] !== null || (side === 'ours' && !l.reach[i]) || w.held || s.now - w.at < TAKE.empty || o.bands.some((b) => b.via.at(-1) === net.sites[i]!.id)) return false;
+  const { net, l, o } = s; /* Beside what one of us has just taken nobody of theirs is left: a front has width, and ours go there by themselves. */
+  if (side === 'ours' && following(o) && l.side[i] === 'theirs' && l.reach[i] && !l.camp[i] && !w.fight && w.men < 0.5 && !w.lent) return s.now - (w.hitAt ?? -Infinity) >= TAKE.again && net.near[i]!.some((j) => l.side[j] === 'ours' && l.fed[j] && s.now - (warAt(net, o, j)?.won ?? -Infinity) < PUSH.part) && !o.bands.some((b) => b.via.at(-1) === net.sites[i]!.id);
+  if ((side === 'ours' && !following(o)) || l.side[i] !== null || (side === 'ours' && !l.reach[i]) || w.held || s.now - w.at < TAKE.empty || o.bands.some((b) => b.via.at(-1) === net.sites[i]!.id)) return false;
   const own = net.near[i]!.filter((j) => l.side[j] === side && l.fed[j]).length; return own >= (side === 'ours' ? 1 : 2);
 }
 /** So many for whom there is nobody, and it is looked at again the next time. */
@@ -74,10 +76,10 @@ export function look(s: Round, side: Side): void {
     const lack = Math.round(want - w.men - (w.lent ?? 0) - coming(o, q.id, side)); if (lack > 0 && l.fed[i] && (side === 'theirs' || l.reach[i])) list.push({ i, men: lack, v: weightOf(net, o, l, i, want) });
   });
   list.sort((a, b) => b.v - a.v || a.i - b.i);
-  let sent = 0, failed = 0; const about = (): number => o.bands.filter((b) => b.side === side && b.job === 'man').length, most = MEN.about[side] + (side === 'theirs' ? s.alarm * 3 + 2 * Math.max(0, ...Object.values(s.ans).map((a) => a.more)) : Math.floor((o.crowd ?? 0) / PACE.crowd.ours));
+  let sent = 0, failed = 0; const about = (): number => o.bands.filter((b) => b.side === side && b.job === 'man').length, most = MEN.about[side] + (side === 'theirs' ? s.alarm * 3 + 2 * Math.max(0, ...Object.values(s.ans).map((a) => a.more)) : Math.floor((o.crowd ?? 0) / PACE.crowd.ours) + Math.min(OURS.parties[1], Math.floor(l.ours.lacks / OURS.parties[0])));
   for (const { i, men, v } of list) {
     if (sent >= MEN.atOnce || about() >= most) break;
-    const least = Math.min(men, MEN.least), back = side === 'ours' ? backerOf(net, l, i, warAt(net, o, i)!) : i; if (back < 0) continue; const from = (back === i ? null : fromBacker(s, i, back, least)) ?? sourceFor(s, side, i, least) ?? sourceFor(s, side, i, least, { than: v }); if (!from) { if (++failed > FAILS) break; continue; } const n = Math.min(men, from.men, MEN.most[side]); setOut(s, side, 'man', from.from, from.next, i, n, packs(s, from.from, n)); sent++;
+    const least = Math.min(men, MEN.least), back = side === 'ours' ? backerOf(net, l, i, warAt(net, o, i)!) : i; if (back < 0) continue; const from = (back === i ? null : fromBacker(s, i, back, least)) ?? sourceFor(s, side, i, least) ?? sourceFor(s, side, i, least, { than: v }); if (!from) { if (++failed > FAILS) break; continue; } const n = Math.min(men, from.men, side === 'ours' ? OURS.party : MEN.most[side]); setOut(s, side, 'man', from.from, from.next, i, n, packs(s, from.from, n)); sent++;
   }
   // Whoever has waited long enough and is wanted nowhere goes back to the place that is nearest, with what lies there.
   if (sent) return;
@@ -101,12 +103,13 @@ function turnRound(s: Round, b: Band, i: number): boolean {
 const LOOKS = 5;
 /** Wagons: what lies at an outpost behind the front goes to the nearest one in front that wants to build, and only what it lacks then is fetched from a place. What nobody needs goes home. */
 export function haul(s: Round, side: Side): void {
-  const { net, o, l } = s, list: { i: number; need: number; v: number }[] = []; if (o.bands.filter((b) => b.side === side && b.job === 'haul').length >= STUFF.about) return; const needs = side === 'ours' ? lineNeeds(net, o) : null;
+  const { net, o, l } = s, list: { i: number; need: number; v: number }[] = []; const about = o.bands.filter((b) => b.side === side && b.job === 'haul').length; if (side === 'theirs' && about >= STUFF.about) return; const needs = side === 'ours' ? lineNeeds(net, o) : null;
   net.sites.forEach((q, i) => {
     const w = warAt(net, o, i); if (!w || l.side[i] !== side || !(side === 'theirs' ? l.camp[i] : l.front[i]) || !l.fed[i] || w.fight) return; const want = wants(s, i), top = Math.max(want.stage, want.stage && w.heat >= HEAT.calm ? 2 : 0); const line = needs?.get(q.id) ?? 0; if (top <= w.built && line <= w.stuff) return;
     // Where there is fighting tents and a barricade are sent for before anybody may put them up.
     let need = 0; for (let k = Math.floor(w.built + 0.001) + 1; k <= top; k++) need += POST.loads[k as 1] * Math.min(1, k - w.built); need += line - w.stuff - bringing(o, q.id, side); if (need > 0.02) list.push({ i, need: Math.max(STUFF.least, need + 0.5), v: weightOf(net, o, l, i, want.men) + (side === 'theirs' ? (l.push?.at[i] ?? 0) * PUSH.help.matters : 0) });
   });
+  if (side === 'ours') { /* Timber comes through the portal as men do: as much as is missing out there. */ const lacks = list.reduce((m, q) => m + q.need, 0), home = homeOf(s.plan).id, had = o.stock[home] ?? 0; if (had < lacks) o.stock[home] = Math.min(lacks, had + (lacks - had) * (1 - 0.5 ** (MEN.look / OURS.calls))); if (about >= STUFF.about + Math.min(OURS.wagons[1], Math.floor(lacks / OURS.wagons[0]))) return; }
   list.sort((a, b) => b.v - a.v || a.i - b.i); const crew = STUFF.crew, first = list.length > LOOKS ? (Math.floor(s.now / MEN.look) * LOOKS) % list.length : 0;
   for (const { i, need } of [...list.slice(first), ...list.slice(0, first)].slice(0, LOOKS)) {
     const { far, next, order } = waysTo(net, l, side, i, metres(s)); let from = -1, d = Infinity, load = 0, men = 0;
@@ -130,9 +133,11 @@ function cartload(s: Round, i: number, w: OutpostWar): { load: number; men: numb
 function meet(s: Round, seen: ReadonlySet<string>): Set<Band> {
   const { o, net, plan } = s, at = new Map<number, { b: Band; m: number }[]>(), stand = new Set<Band>();
   for (const b of o.bands) { const id = b.via[0]; if (!id) continue; const k = linkBetween(net, b.from, id); if (k < 0) continue; const m = net.sites[net.links[k]!.a]!.id === b.from ? b.at : metresOf(plan, k) - b.at, l = at.get(k); if (l) l.push({ b, m }); else at.set(k, [{ b, m }]); }
-  for (const l of at.values()) for (const p of l) for (const q of l) if (p.b.side === 'ours' && q.b.side === 'theirs' && p.b.men > 0 && q.b.men > 0 && Math.abs(p.m - q.m) < CLASH.meet) { stand.add(p.b); stand.add(q.b); if (!seen.has(`band:${p.b.id}`) && !seen.has(`band:${q.b.id}`)) blows(p.b, q.b, s.dt); }
+  for (const l of at.values()) for (const p of l) for (const q of l) if (p.b.side === 'ours' && q.b.side === 'theirs' && p.b.men > 0 && q.b.men > 0 && Math.abs(p.m - q.m) < CLASH.meet) { stand.add(p.b); stand.add(q.b); if (!seen.has(`band:${p.b.id}`) && !seen.has(`band:${q.b.id}`)) { const had = p.b.men; blows(p.b, q.b, s.dt); fallen(o, had - p.b.men); } }
   return stand;
 }
+/** Ours are missing for long: nobody takes the place of one who has fallen until another one has come through the portal for him (ours/rules.ts). */
+export const fallen = (o: OutpostsWar, n: number): void => { if (n > 0) o.fell = (o.fell ?? 0) + n; };
 /** So long a blow of each side's men, one on one, where numbers decide. */
 export function blows(a: { men: number }, b: { men: number }, dt: number, x = 1, y = 1): void { const n = a.men, k = (CLASH.blow * dt) / 1000; a.men = Math.max(0, a.men - b.men * k * y); b.men = Math.max(0, b.men - n * k * x); if (a.men < 0.5) a.men = 0; if (b.men < 0.5) b.men = 0; }
 /**
@@ -144,7 +149,7 @@ export function walk(s: Round, seen: ReadonlySet<string>, arrive: (b: Band, site
   for (const b of [...o.bands]) {
     if (seen.has(`band:${b.id}`)) b.metAt = s.now; if (stand.has(b) || b.men < 0.5 || seen.has(`band:${b.id}`)) continue;
     const next = siteNo(net, b.via[0] ?? ''), leg = legOf(plan, b), w = next < 0 ? null : warAt(net, o, next), foe = b.job === 'join' && b.via.length > 1 && w && w.by !== null && w.by !== b.side && w.men >= 0.5;
-    if (foe && leg - b.at < CLASH.meet) { if (!seen.has(b.via[0]!)) blows(b, w, s.dt, 1, CLASH.gives[Math.min(4, Math.floor(w.built)) as 0]); continue; }
+    if (foe && leg - b.at < CLASH.meet) { if (!seen.has(b.via[0]!)) { const had = b.men; blows(b, w, s.dt, 1, CLASH.gives[Math.min(4, Math.floor(w.built)) as 0]); if (b.side === 'ours') fallen(o, had - b.men); } continue; }
     b.at += (paceOf(b) * s.dt) / 1000;
     for (let m = leg; b.at >= m && !done.has(b); m = legOf(plan, b)) {
       const i = siteNo(net, b.via[0]!), last = b.via.length === 1; if (last && b.job === 'round' && i >= 0 && s.l.side[i] === b.side && turnRound(s, b, i)) continue; if (i < 0 || last || (s.l.side[i] !== b.side && b.job !== 'join')) { done.add(b); if (i >= 0) arrive(b, i); } else { b.at -= m; b.from = b.via.shift()!; }
