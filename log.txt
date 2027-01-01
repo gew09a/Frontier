@@ -1,105 +1,14 @@
-hold by warrior, power 108, seed 1: LOST, joined after -, lost 0 times, 0 against it; 12.5 min (fight 2.6, breath 0.4, walk 9.1, wait 0.3 of 12.5), 4 falls, 4 times nobody left, 10 fell, at most 4 on them, 2 stood by (48 s)
-   quiet: 2.1 min on the way to o784
-   0.1 o784 (rim)
-   2.3 warrior falls (0 on them) at 383,-1012, e_grave_grasp of front:wild_rick
-   2.3 nobody is left standing
-   6.5 warrior falls (0 on them) at 391,-1012, e_grave_grasp of front:wild_rick
-   6.5 nobody is left standing
-   10.0 warrior falls (0 on them) at 369,-1011, e_grave_grasp of front:wild_rick
-   10.0 nobody is left standing
-   12.5 warrior falls (0 on them) at 374,-1011, e_hamstring of front:imp
-   12.5 nobody is left standing
-hold by warrior, power 108, seed 2: LOST, joined after -, lost 0 times, 0 against it; 9.0 min (fight 1.7, breath 0.4, walk 6.5, wait 0.3 of 8.9), 4 falls, 4 times nobody left, 7 fell, at most 3 on them, 2 stood by (28 s)
-   quiet: 2.2 min on the way to o273
-   0.1 o273 (rise)
-   1.5 warrior falls (0 on them) at -439,-1225, a blow of front:slinger
-   1.5 nobody is left standing
-   4.0 warrior falls (0 on them) at -441,-1221, a blow of front:hound
-   4.0 nobody is left standing
-   6.2 warrior falls (2 on them) at -433,-1221, a blow of front:hound
-   6.2 nobody is left standing
-   9.0 warrior falls (0 on them) at -444,-1217, a blow of front:imp
-   9.0 nobody is left standing
-hold by warrior, power 108, seed 3: HELD, joined after 3.9, lost 0 times, 1 against it: 2 retake (killed on the road 35 m short of it); 33.9 min (fight 1.5, breath 1.0, walk 1.2, wait 30.2 of 33.8), 0 falls, 0 times nobody left, 13 fell, at most 3 on them, 1 stood by (14 s)
-   quiet: 29.1 min standing at o960, which is ours
-   0.1 o960 (rim)
-   2.7 o960: theirs -> held by ours
-   3.4 2 set out (retake) from the camp on the road northwest of Portal Camp for the outpost on the ridge west of Portal Camp (o960), 182 m
-   3.9 o960: held by ours -> ours, 5 of ours there
-   4.8 those 2: killed on the road 35 m short of it, on foot
-hold by warrior+mage, power 108, seed 1: HELD, joined after 4.9, lost 0 times, 2 against it: 2 retake (there, 2 at o784, 5.0 of ours, stage 1.0), 3 push (killed on the road 22 m short of it); 34.9 min (fight 3.9, breath 1.3, walk 5.5, wait 24.0 of 34.8), 2 falls, 1 times nobody left, 29 fell, at most 3 on them, 2 stood by (6 s)
-   quiet: 6.0 min standing at o784, which is ours; 15.1 min standing at o784, which is ours
-   0.1 o784 (rim)
-   3.8 o784: theirs -> held by ours
-   4.6 2 set out (retake) from the camp at the crossroads east of Portal Camp for the outpost on the ridge east of Portal Camp (o784), 410 m
-   4.9 o784: held by ours -> ours, 5 of ours there
-   5.2 warrior falls (3 on them) at 376,-974, h_quarrel of front:slinger
-   5.5 mage falls (1 on them) at 380,-987, h_quarrel of front:slinger
-   5.5 nobody is left standing
-   7.5 those 2: there, 2 at o784, 5.0 of ours, stage 1.0, nobody has seen them walk
-   9.4 warrior cannot get on at 257,-1130 towards 299,-1109: put there
-   31.6 3 set out (push) from the outpost in the open country east of Portal Camp for the outpost on the ridge east of Portal Camp (o784), 194 m
-   33.2 those 3: killed on the road 22 m short of it, on foot
-hold by warrior+mage, power 108, seed 2: HELD, joined after 11.8, lost 0 times, 3 against it: 4 retake (there, 3 at o273, 5.0 of ours, stage 1.2), 7 retake (killed on the road 10 m short of it), 3 push (killed on the road 9 m short of it); 40.1 min (fight 6.7, breath 1.2, walk 15.1, wait 17.1 of 40.0), 9 falls, 3 times nobody left, 36 fell, at most 7 on them, 2 stood by (16 s)
-   quiet: 2.5 min looking for the men of o273; 3.0 min on the way to o273; 5.2 min standing at o273, which is ours; 2.4 min standing at o273, which is ours; 2.3 min standing at o273, which is ours; 3.7 min standing at o273, which is ours
-   0.1 o273 (rise)
-   3.3 warrior falls (1 on them) at -441,-1225, e_grave_grasp of front:wild_rick
-   5.9 mage falls (6 on them) at -445,-1220, a blow of front:spear
-   6.2 warrior falls (4 on them) at -441,-1215, a blow of front:hound
-   6.2 nobody is left standing
-   10.6 o273: theirs -> held by ours
-   11.3 4 set out (retake) from Northwatch for the outpost on the hill southeast of Northwatch (o273), 346 m
-   11.8 o273: held by ours -> ours, 5 of ours there
-   12.1 mage falls (2 on them) at -431,-1218, h_quarrel of front:slinger
-   12.7 warrior falls (2 on them) at -479,-1231, a blow of front:hound
-   13.9 those 4: there, 3 at o273, 5.0 of ours, stage 1.2, on foot
-   24.5 7 set out (retake) from Northwatch for the outpost on the hill southeast of Northwatch (o273), 346 m
-   26.9 warrior falls (5 on them) at -468,-1223, a blow of front:spear
-   26.9 mage falls (5 on them) at -465,-1220, a blow of front:hound
-   26.9 nobody is left standing
-   27.7 those 7: killed on the road 10 m short of it, on foot
-   31.5 3 set out (push) from the outpost on the road east of Northwatch for the outpost on the hill southeast of Northwatch (o273), 220 m
-   33.0 mage falls (3 on them) at -455,-1232, a blow of front:hound
-   33.2 warrior falls (1 on them) at -459,-1235, h_quarrel of front:slinger
-   33.2 nobody is left standing
-   33.6 those 3: killed on the road 9 m short of it, on foot
-hold by warrior+mage, power 108, seed 3: HELD, joined after 3.4, lost 0 times, 1 against it: 3 retake (there, 1 at o960, 5.0 of ours, stage 1.0); 33.4 min (fight 1.3, breath 1.1, walk 1.3, wait 29.7 of 33.4), 0 falls, 0 times nobody left, 16 fell, at most 3 on them, 1 stood by (2 s)
-   quiet: 28.8 min standing at o960, which is ours
-   0.1 o960 (rim)
-   2.2 o960: theirs -> held by ours
-   3.0 3 set out (retake) from the camp on the road northwest of Portal Camp for the outpost on the ridge west of Portal Camp (o960), 182 m
-   3.4 o960: held by ours -> ours, 5 of ours there
-   4.5 those 3: there, 1 at o960, 5.0 of ours, stage 1.0, on foot
-hold by warrior+mage+ranger, power 108, seed 1: HELD, joined after 3.8, lost 0 times, 2 against it: 2 retake (killed on the road 39 m short of it), 3 push (there, 3 at o784, 28.0 of ours, stage 3.0); 33.8 min (fight 3.0, breath 0.7, walk 2.0, wait 27.9 of 33.7), 0 falls, 0 times nobody left, 19 fell, at most 3 on them, 2 stood by (4 s)
-   quiet: 2.1 min standing at o784, which is ours; 4.8 min standing at o784, which is ours; 2.4 min standing at o784, which is ours; 15.1 min standing at o784, which is ours
-   0.1 o784 (rim)
-   2.8 o784: theirs -> held by ours
-   3.5 2 set out (retake) from the camp at the crossroads east of Portal Camp for the outpost on the ridge east of Portal Camp (o784), 410 m
-   3.8 o784: held by ours -> ours, 5 of ours there
-   6.3 those 2: killed on the road 39 m short of it, on foot
-   31.0 3 set out (push) from the outpost in the open country east of Portal Camp for the outpost on the ridge east of Portal Camp (o784), 194 m
-   32.4 those 3: there, 3 at o784, 28.0 of ours, stage 3.0, on foot
-hold by warrior+mage+ranger, power 108, seed 2: HELD, joined after 4.4, lost 0 times, 4 against it: 5 retake (killed on the road 33 m short of it), 3 push (there, 1 at o273, 5.0 of ours, stage 2.3), 9 retake (killed on the road 8 m short of it), 3 push (killed on the road 39 m short of it); 34.4 min (fight 3.9, breath 1.3, walk 6.5, wait 22.6 of 34.3), 4 falls, 0 times nobody left, 45 fell, at most 9 on them, 2 stood by (9 s)
-   quiet: 2.1 min looking for the men of o273; 6.1 min standing at o273, which is ours; 4.8 min standing at o273, which is ours; 4.7 min standing at o273, which is ours
-   0.1 o273 (rise)
-   3.2 o273: theirs -> held by ours
-   3.9 5 set out (retake) from Northwatch for the outpost on the hill southeast of Northwatch (o273), 346 m
-   4.4 o273: held by ours -> ours, 5 of ours there
-   6.3 ranger falls (4 on them) at -458,-1224, e_sweeping_blade of front:axe
-   6.5 those 5: killed on the road 33 m short of it, on foot
-   20.3 3 set out (push) from the outpost on the hill east of Northwatch for the outpost on the hill southeast of Northwatch (o273), 142 m
-   21.4 those 3: there, 1 at o273, 5.0 of ours, stage 2.3, on foot
-   24.4 9 set out (retake) from Northwatch for the outpost on the hill southeast of Northwatch (o273), 346 m
-   26.8 ranger falls (7 on them) at -464,-1223, h_quarrel of front:slinger
-   27.1 mage falls (3 on them) at -464,-1223, h_quarrel of front:slinger
-   27.4 warrior falls (1 on them) at -484,-1235, a blow of front:wild_low_wolf
-   27.9 those 9: killed on the road 8 m short of it, on foot
-   31.1 3 set out (push) from the outpost on the road east of Northwatch for the outpost on the hill southeast of Northwatch (o273), 220 m
-   32.6 those 3: killed on the road 39 m short of it, on foot
-hold by warrior+mage+ranger, power 108, seed 3: HELD, joined after 3.1, lost 0 times, 1 against it: 3 retake (killed on the road 40 m short of it); 33.1 min (fight 0.8, breath 0.5, walk 1.2, wait 30.6 of 33.1), 0 falls, 0 times nobody left, 16 fell, at most 4 on them, 1 stood by (2 s)
-   quiet: 29.3 min standing at o960, which is ours
-   0.1 o960 (rim)
-   1.9 o960: theirs -> held by ours
-   2.6 3 set out (retake) from the camp on the road northwest of Portal Camp for the outpost on the ridge west of Portal Camp (o960), 182 m
-   3.1 o960: held by ours -> ours, 5 of ours there
-   3.9 those 3: killed on the road 40 m short of it, on foot
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 6130ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1304ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 562ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1522ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  22:57:00
+   Duration  14.63s (transform 48%, tests 42%, import 10%)
+
