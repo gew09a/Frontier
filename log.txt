@@ -1,15 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontPlaces.test.ts (8 tests) 3355ms
-   ✓ a place of theirs (4)
-     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1593ms
-     ✓ lets a wagon through on every way in every state 543ms
-   ✓ how it wakes (3)
-     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 837ms
+ ✓ packages/client/test/atlas.test.ts (17 tests) 692ms
+   ✓ the ground under the round map (1)
+     ✓ has water blue, woods darker than fields, and roads on it 325ms
 
  Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  02:55:29
-   Duration  8.47s (transform 48%, tests 40%, import 12%)
+      Tests  17 passed (17)
+   Start at  02:55:33
+   Duration  5.64s (transform 71%, import 16%, tests 12%)
 
