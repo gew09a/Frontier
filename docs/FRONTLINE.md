@@ -478,7 +478,7 @@ The first zone of a continent that is drawn as a whole (docs/CONTINENT.md; `scri
 | What they do against us, each of it paid for with men who are missing where they came from (`Band.why`): `push`, a few out of a small node, only while somebody is on; `retake`, a camp or place that wants one back; `sally`, a town of whose ground we have more than a third, at the spot that keeps its way open, or would open it; `relief`, a column from the next town for one that is shut in; `last` | `push.ts` |
 | Nobody backs it (`dry`): twelve minutes, then they go one by one; a camp without a town leaves as a whole after half an hour | `tendDry` in `cut.ts` |
 | Cut off (`cut`): a node ten minutes, a camp one to two hours. Twice they try to break out. Then the enslaved among them drop their weapons and walk off towards us (server `outposts/going.ts`; nothing is counted, nobody joins), and the Vhar go at the nearest of ours (`last`) | `tendCut` |
-| A place that is shut in: no way over their own ground to another place or to a road out of the zone. Its stores run down (`MESH.siege.hours`), slower with nobody on. In three steps: no more columns; whoever is missing comes back more and more slowly; nobody does. The way open again they fill up slowly. If its captain falls while it is shut in, no neighbour sends anybody against our banner: about a third of the usual waves come, out of the hills (`WAR.waves.cut`), and if the banner falls all the same a fifth of the men stand there again (`cutBack`), not half | `tendShut`, `siegeStep`; used in `war/theirs.ts` |
+| A place that is shut in: no way over their own ground to another place or to a road out of the zone. Its stores run down (`MESH.siege`; "How long it takes"), the more slowly the fewer of us are about. Of a works, a village, a war camp and a town whoever commands there does not come out as long as more than a third is left (`opens`, `whyInside` `stores`). In three steps: no more columns; whoever is missing comes back more and more slowly; nobody does. The way open again they fill up slowly. If its captain falls while it is shut in, no neighbour sends anybody against our banner: about a third of the usual waves come, out of the hills (`WAR.waves.cut`), and if the banner falls all the same a fifth of the men stand there again (`cutBack`), not half | `tendShut`, `siegeStep`; used in `war/theirs.ts` |
 | The empire: columns with a wagon from the gates of the zone (`LAID_EXITS`) to whichever place is short, more with the share we have, with how many of us are on, and with the days on which somebody has played (`age`), up to a ceiling. Whoever holds the ground at all the gates keeps them out | `empire.ts`, `grownBy` in `want.ts` |
 
 - **On the map** (`tiesOf` in `ui/frontline/post.ts`): camps are seen from afar. Pointing at a camp draws a line to each of its small nodes and a broken one to its town; at a place, to its camps. A place that is shut in says "Cut off" under its name and how long its supplies last; the board there says the same. Of any other it says how much of the ground round it is ours.
@@ -512,6 +512,23 @@ The first zone of a continent that is drawn as a whole (docs/CONTINENT.md; `scri
 | Eight push east; after an hour twelve go north | | north, every half hour from then on: 2.1 2.9 3.7 3.7, without the push in the east 3.2 2.7 2.5 1.9 under today's rules; the quiet front they meet is at 1.8 instead of 3.0 | | |
 - **To try it:** `/post push` says what they make of the nearest push: how serious, the tip, where they dig in, who gathers where and when they come. `/post push 12` beside outposts of ours beyond the ring: as if twelve of us had just taken them, and the large party gathers at once. `/war fast 10` for the waiting (the clock on the page runs at the usual speed meanwhile). `/post patrol 1` leads to those who are on their way to push back. Tests: `server/test/frontPush.test.ts`; in the world and on the page in `frontOutpostsWorld.test.ts` and `client/test/front-outposts.test.ts` ("gather").
 
+### What holds
+
+The owner, 31 December: "we'd fortify our position with barricades and fortifications and have them heavily manned at all times"; 1 January, the coordinator out of his words: what an evening has won has to be there tomorrow, by and large, and one has to see why something fell.
+
+| | where |
+|---|---|
+| **Dug in** is an outpost of ours that is joined, has its tents and works (stage 3), the stretches of our line on both sides of it finished, and its men: an hour to an hour and a half after ours have got there. A handful of them breaks on it, whether anybody of us is there or not. Nothing says so anywhere: it follows from how many stand there and behind what (`CLASH`). What takes it is a large party that has gathered in plain sight ("Where we push"), with nobody of us there, or hunger | `ours/` |
+| **Fresh** is everything else. It falls to three or four men, and a party that has taken one goes on over the next (`goOn`), until it comes to one that is dug in | `push/back.ts` |
+| **The weak points first:** what closes the ring round a place of theirs, and whatever hangs on one other of ours at most, gets five men before any other gets its fourth | `weakPoints` in `men.ts` |
+| **The night:** "With nobody on", above | `atFloor` in `pace.ts` |
+| **A place of ours** is not attacked while 60 of 100 of the ground round it are ours (`WAR.press.ground`): that has to fall first | `groundIsOurs` in `war.ts` |
+| **Their towns are not emptied** for it: out of a place go those who lie ready round it, to the fires, for an ambush, to a neighbour, against us; of those who keep its streets at most a fifth, and only where we have broken in | `ready.ts`, `MEN.keeps` |
+| **Against a ring:** the town itself strikes at it, of the camps round it one at a time, and nobody leaves a camp that is being attacked | `towns`, `ringedBy` in `mesh/push.ts`, `canGive` in `mesh/send.ts` |
+
+- **What one sees of it:** the board of an outpost of ours says how many stand there, and how many more are cut off if it falls. Whatever is lost is said with the reason (`news.ts`).
+- Tests: `server/test/frontHolds.test.ts`, `frontOurLine.test.ts`.
+
 ### A camp under attack
 
 Server `outposts/defend.ts`, the legs `sim/ai/stand.ts` and `sim/ai/place.ts`. A camp (ground of `Net.keys`, tents and more) fights as one; a small node has nobody to call and stays what it was. Every man is as strong as anywhere else.
@@ -531,22 +548,18 @@ Server `outposts/defend.ts`, the legs `sim/ai/stand.ts` and `sim/ai/place.ts`. A
 
 ### How long it takes
 
-One block, `PACE` in `outposts/tuning.ts`; what it does is in `pace.ts`. The owner's measure (30 December): the first zone days or weeks on launch, the continent more than a year.
+The owner's measure (30 December): the first zone days or weeks on launch, the continent more than a year; and "I kind of want to feel the pain of not having enough players online". **The towns set the pace, not what we lose.** Ground between two places goes quickly. Our men join nothing beyond the next road (`reachOf`), so the front comes to stand round the next place; and that takes a ring, hunger and a storm. Nothing else holds a crowd up: bots stormed a village with all its men with 24 in 26 minutes.
 
 | What makes it slow | Number |
 |---|---|
-| The answer: by the share of the zone's outposts we have, more men at each post, more and larger attacks, better armed, more men from inland | `answer`, `crowd` |
-| **How fast we push:** what we have gained within a day against what a zone gives away in a day (`surge.day`, a share of its outposts). For every time as much again more of them show up where we push ("Where we push"), and everywhere they come more often and are better armed. This is the number that says how long a zone takes, and it does not matter how many of us are on | `surge`, `surgeOf` |
-| Our men go one road past the last place we hold and no further: an outpost beyond that is never joined | `pace.ts`, `reachOf` |
-| A town starves only while it is shut in ("The mesh"); with full stores `full` times as many men stand in it | `siege`, `MESH.siege` |
-| Our men go home after a while, sooner the further they are from a place of ours | `tires` |
-| What a night may cost | `night` |
-| A zone further in: 1.5 to 3 | `zones` |
+| **Hunger.** So many hours lasts what a place has in store (`hours`), so many times as much by how deep in the land it lies (`deep`), and it goes down so many times as fast by how many of us have been about lately (`about`, `goes`): it takes people to keep their carriers from slipping through. Whoever commands there comes out with a third of it left (`opens`). Posts (`post`) are not meant: five can take them from the road | `MESH.siege`, `storesOf`, `emptiesAt` |
+| With full stores `full` times as many men stand in it as with none | `PACE.siege` |
+| The answer: by the share of the zone's outposts we have, more men at each post, more and larger attacks, better armed, more men from inland; and by how fast we push | `answer`, `crowd`, `surge` |
+| What a night may cost; a zone further in: 1.5 to 3, its stores too | `night`, `zones` |
 
-Two runs for each, by numbers alone (30 December, evening, today's coast; 60 means 60 online at the peak of a weekday evening): **60 players** the whole coast after 24 and 30 days; **20** after 36 and 46; **5** a third of the outposts and one place, and no more in 100 days. A third of the outposts falls on the first day already with 20 or 60; the towns are what takes the time. Two groups in the first two hours and twenty minutes: from 6 outposts to about 15. The numbers were chosen after four rounds of such runs.
-
-**To try other numbers** without writing them down: `WORLD=frontline FRONT=1 N=60 DAYS=45 SEED=1 TURN='{"siege":{"ring":0.7}}' npx tsx scripts/frontline/front-pace.ts`. What people do is taken for granted there and stands in its `GUESS`. These numbers are from before the ring (31 December) and have to be run again.
-- **To see it:** `scripts/frontline/front-evening.ts` plays an evening by numbers, `front_maps.py` draws it. Tests: `server/test/frontOutposts.test.ts`, in the world `frontOutpostsWorld.test.ts`, on the page `client/test/front-outposts.test.ts`.
+@@TABLE@@
+**To try other numbers** without writing them down: `WORLD=frontline FRONT=1 LOG=1 N=60 DAYS=30 SEED=1 TURN='{"MESH":{"siege":{"fills":12}}}' npx tsx scripts/frontline/front-pace.ts`. It says every day what has been won and lost, who came at us and which places are shut in with what left, and at the end what has fallen: how old, by whom, dug in or not. What people do is taken for granted there and stands in its `GUESS`; how storms end goes by the fights of the bots.
+- **To see it:** `scripts/frontline/front-evening.ts` plays an evening by numbers, `front_maps.py` draws it; `axis.ts` one evening in one direction. Tests: `server/test/frontOutposts.test.ts`, in the world `frontOutpostsWorld.test.ts`, on the page `client/test/front-outposts.test.ts`.
 
 ## The line, and whose ground it is
 
