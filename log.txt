@@ -1,1 +1,1 @@
-N 20 seed 1: not ours after 3 days. 909 hours played. 0.7 took Northwatch (post, chance 0.56); 0.9 took Greenfield (village, chance 0.53); 1.0 took Saltmouth (village, chance 0.37); 2.0 took Longbridge (village, chance 0.48); 2.2 took Northwood Mill (works, chance 0.55); 2.3 took Riverwatch (post, chance 0.51)
+N 20 seed 2: not ours after 3 days. 943 hours played. 0.3 took Northwatch (post, chance 0.39); 1.0 took Greenfield (village, chance 0.53); 2.1 took Longbridge (village, chance 0.60)
