@@ -1,29 +1,44 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMesh.test.ts (16 tests) 23245ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 1856ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 10910ms
-   ✓ what is cut off (5)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 472ms
-     ✓ lives on what it has in store for days, the longer the fewer of us are about, and hardly loses any of it with nobody on 546ms
-     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 4227ms
-   ✓ what they do against us (2)
-     ✓ leaves us alone with nobody on but for a few 4080ms
-   ✓ a place of ours behind our line (3)
-     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 361ms
- ✓ packages/client/test/front-outposts.test.ts (8 tests) 2703ms
- ✓ packages/server/test/frontHolds.test.ts (7 tests) 13829ms
-   ✓ what has been dug in (2)
-     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 2795ms
-     ✓ falls to a few where nobody has dug in yet 416ms
-   ✓ the towns (4)
-     ✓ have men lying ready round them for the front, and keep those who stand in their streets 9550ms
-     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 1057ms
+stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
+moved 3 fresh 4 stood after 11 min, gone 1
 
- Test Files  3 passed (3)
-      Tests  31 passed (31)
-   Start at  14:50:17
-   Duration  44.59s (tests 90%, transform 7%, import 3%)
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
+men within 150 m 84 at this stretch of 139 m 22 all living 346 ms a step 3.47
+moved 30 hammers 11
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
+attack: seconds 167 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
+
+ ✓ packages/server/test/frontOurLine.test.ts (10 tests) 33094ms
+   ✓ our own line, by the rules (7)
+     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 3250ms
+     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 1769ms
+     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1292ms
+     ✓ has an army that grows with the ground: the front is manned within the hour, however long it has become; whoever falls is missing for long 4811ms
+   ✓ our own line, where somebody stands behind it (3)
+     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 5898ms
+     ✓ holds a small attack without us, from behind it, and helps up who has gone down 8082ms
+     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1346ms
+ ✓ packages/server/test/frontPush.test.ts (12 tests) 62573ms
+   ✓ a push is seen (4)
+     ✓ where several of theirs have been taken close together by more than two of us, with what it threatens before it 4823ms
+     ✓ not where one or two take one now and then, and not where five take a few in an evening 6382ms
+     ✓ is over an hour or two after the last one, or sooner when nobody is on, and what they have built stays 7933ms
+   ✓ more of them show up there (3)
+     ✓ about twice as many at a fire before it as on quiet stretches, where there are fewer than on the first morning; and nobody comes out of nothing 1160ms
+     ✓ so a second group elsewhere finds fewer of them than without the first 2134ms
+   ✓ they dig in ahead (1)
+     ✓ a camp it threatens gets earthworks within the evening, and a good spot behind it becomes a camp; without a push that takes a day 18059ms
+   ✓ they push back (3)
+     ✓ out of a camp where they gather first, for some minutes, as many as it takes for those of us who are there 2520ms
+     ✓ whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while 1482ms
+     ✓ nothing of it while nobody is on 13319ms
+   ✓ goes on with a front that was written down before any of this, and with its own 4720ms
+
+ Test Files  2 passed (2)
+      Tests  22 passed (22)
+   Start at  14:50:20
+   Duration  96.86s (tests 99%, import 1%)
 
