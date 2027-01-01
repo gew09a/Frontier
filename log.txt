@@ -1,15 +1,1 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/feel.test.ts (4 tests) 25290ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 24663ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 24892ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 25016ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 25287ms
-
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  16:53:29
-   Duration  30.26s (tests 84%, transform 13%, import 3%)
-
+N 60 seed 1: the coast is ours after 11 days. 7861 hours played. 0.1 took Greenfield (village), 24 of us against 140 and 181 who lie ready, 410 to fell, stores 1.00, ring 0.26, chance 0.92; 0.1 took Northwatch (post), 10 of us against 82 and 44 who lie ready, 131 to fell, stores 0.73, ring 0.25, chance 0.92; 0.1 took Saltmouth (village), 26 of us against 162 and 230 who lie ready, 411 to fell, stores 0.99, ring 0.66, chance 0.92; 1.1 took Longbridge (village), 27 of us against 164 and 465 who lie ready, 629 to fell, stores 0.35, ring 0.93, chance 0.77; 1.2 took Northwood Mill (works), 25 of us against 135 and 449 who lie ready, 579 to fell, stores 0.43, ring 0.99, chance 0.78; 2.2 took Riverwatch (post), 14 of us against 88 and 253 who lie ready, 336 to fell, stores 0.39, ring 1.00, chance 0.72; 4.1 took Stonehill Quarry (works), 21 of us against 130 and 280 who lie ready, 408 to fell, stores 0.27, ring 0.91, chance 0.92; 4.1 took Southwood Camp (works), 24 of us against 133 and 437 who lie ready, 567 to fell, stores 0.42, ring 0.85, chance 0.75; 5.1 took Eastbrook (village), 24 of us against 163 and 533 who lie ready, 696 to fell, stores 0.29, ring 1.00, chance 0.35; 5.3 took Highridge Mine (post), 14 of us against 86 and 257 who lie ready, 339 to fell, stores 0.31, ring 1.00, chance 0.71; 8.2 took Southford (village), 24 of us against 162 and 190 who lie ready, 348 to fell, stores 0.13, ring 1.00, chance 0.92; 8.2 took Vhar War Camp (warcamp), 39 of us against 210 and 141 who lie ready, 344 to fell, stores 0.11, ring 1.00, chance 0.92; 10.1 took Eastgate (town), 45 of us against 364 and 403 who lie ready, 745 to fell, stores 0.17, ring 1.00, chance 0.54
