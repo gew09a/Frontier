@@ -1,57 +1,43 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
-moved 3 fresh 4 stood after 11 min, gone 1
-
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
-men within 150 m 84 at this stretch of 139 m 22 all living 346 ms a step 3.85
-moved 30 hammers 11
-
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
-attack: seconds 167 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
-
- ✓ packages/server/test/frontOurLine.test.ts (10 tests) 45121ms
-   ✓ our own line, by the rules (7)
-     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 4210ms
-     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 2536ms
-     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1925ms
-     ✓ has an army that grows with the ground: the front is manned within the hour, however long it has become; whoever falls is missing for long 7089ms
-   ✓ our own line, where somebody stands behind it (3)
-     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 7643ms
-     ✓ holds a small attack without us, from behind it, and helps up who has gone down 10939ms
-     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1773ms
- ✓ packages/server/test/frontRules.test.ts (15 tests) 5065ms
-   ✓ a place of theirs (5)
-     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 761ms
-     ✓ is manned again after a group has given up: by the road, column by column, and not by a road we hold 389ms
-     ✓ wants a siege camp and rams if ten are meant for it, and a town wants its feeders ours or besieged 385ms
-   ✓ a picket (2)
-     ✓ has the road: theirs keep our pioneers from it, ours their columns, and burnt it is manned again 386ms
-     ✓ of ours is lost when nobody comes, and held when somebody does; never while nobody is on 362ms
-   ✓ what we hold (5)
-     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 781ms
-     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 994ms
- ✓ packages/server/test/frontAudit.test.ts (10 tests) 18469ms
-   ✓ nothing twice, nothing lost (6)
-     ✓ what somebody gives to a place, or has of it, is stored together with it 7279ms
-     ✓ a mark somebody walked away from is not put on when he makes something else 665ms
-   ✓ trust nothing (4)
-     ✓ whoever goes and comes back cannot blow the horn sooner for it 8515ms
-     ✓ a maul has its eight blows in a hall as well, and not one more 376ms
- ✓ packages/server/test/frontWar.test.ts (5 tests) 20955ms
-   ✓ node 1, with flesh on it (5)
-     ✓ falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 16563ms
-     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 1157ms
-     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 626ms
-     ✓ is fought over again as soon as the first of a warband stands before the banner 1228ms
- ✓ packages/client/test/front-outposts.test.ts (8 tests) 4924ms
- ✓ packages/server/test/frontDoor.test.ts (6 tests) 680ms
-   ✓ the door to the second world (6)
-     ✓ does not wait for ever for one that is there and says nothing 323ms
+ ✓ packages/server/test/frontHalls.test.ts (19 tests) 13020ms
+   ✓ what they are inside (6)
+     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 4015ms
+   ✓ a shrine (1)
+     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1040ms
+   ✓ one of them in the land (6)
+     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 582ms
+     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 580ms
+     ✓ and whoever stands in the camp then sees them get up and go, one after the other 843ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (12 tests) 15567ms
+   ✓ the front, where somebody stands before it (12)
+     ✓ has taken the place of the line and of the checkpoints 4215ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 2046ms
+     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 518ms
+     ✓ is manned by people one can see also where it lies in the ground of a place, right before its walls 889ms
+     ✓ comes back to them if nobody stays 958ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 539ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 1610ms
+     ✓ gathers at a camp to push back where we push: one hears of it, sees who and when on the map, and then they come as one body, and whoever strikes one has all of them on him 2688ms
+     ✓ has whoever gathers at a camp stand in ranks before the tents, and the same camp without a party has nobody there 374ms
+     ✓ is told in small pieces while nothing happens 478ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46322ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 513ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9609ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 933ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35134ms
+ ✓ packages/server/test/frontSeek.test.ts (3 tests) 733ms
+ ✓ packages/server/test/frontBell.test.ts (2 tests) 6900ms
+   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 5378ms
+   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 719ms
+ ✓ packages/client/test/front-wagon.test.ts (2 tests) 165ms
 
  Test Files  6 passed (6)
-      Tests  54 passed (54)
-   Start at  14:14:58
-   Duration  96.98s (tests 99%, import 1%)
+      Tests  43 passed (43)
+   Start at  14:15:12
+   Duration  87.41s (tests 95%, transform 3%, import 2%)
 
