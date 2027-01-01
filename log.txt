@@ -1,15 +1,27 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (14 tests) 57410ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 52623ms
-     ✓ remembers who was killed, also while nobody is there 804ms
-   ✓ getting about (6)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3088ms
+ ✓ packages/server/test/frontDeeds.test.ts (11 tests) 11162ms
+   ✓ the war horn (4)
+     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 3314ms
+   ✓ a wagon that is lost (2)
+     ✓ lies there with something in it, and those who have the rest run for home 404ms
+   ✓ the ward in the gate of a main place (1)
+     ✓ keeps their lord inside until several voices have spoken it down 650ms
+   ✓ a column on its way to a captain who has fallen (1)
+     ✓ turns round, is home again by the rules, and does not come on top of the waves 514ms
+ ✓ packages/client/test/atlas.test.ts (17 tests) 518ms
+ ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 4733ms
+   ✓ what stands at a node (7)
+     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1273ms
+     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 3343ms
+ ✓ packages/server/test/frontCache.test.ts (2 tests) 5300ms
+   ✓ an ancient cache (2)
+     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 3019ms
+     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 1456ms
 
- Test Files  1 passed (1)
-      Tests  14 passed (14)
-   Start at  06:57:42
-   Duration  63.17s (tests 91%, transform 7%, import 2%)
+ Test Files  4 passed (4)
+      Tests  37 passed (37)
+   Start at  06:58:35
+   Duration  23.71s (tests 93%, import 6%, transform 1%)
 
