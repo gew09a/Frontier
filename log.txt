@@ -1,58 +1,9 @@
-  0.1 enemy
-     KILLS 0.07 enemy 0
-  0.1 ranger falls
-     DOWN stage 0 inside ward captain hidden at -92,272: possessed/- 100% 3m, spear/- 100% 2m, slinger/- 100% 8m, dwarf_axe/-* 100% 3m, hound/- 100% 2m, elf_spear/- 100% 2m, singer/- 100% 9m, spear/- 100% 3m
-      | w100 m100 r100 m100 r90 w100 m89 r93 m70 r100 w100 m93 at 2110,941, 283 m off; camps 9/9/9/6 streets 0 23/63 27/75 32/90  troops 107 captain hidden foes 0
-  0.5 warrior falls
-     DOWN stage 0 inside ward captain hidden at -15,264: possessed/c2.8 53% 13m, possessed/c2.0 92% 4m, breaker/c2.1 95% 2m, slinger/c2.2 90% 7m, axe/c2.3 92% 3m, singer/c2.4 100% 12m, shield/c2.5 90% 3m, breaker/c2.6 97% 1m, slinger/c2.7 90% 2m
-     possessed 14%,possessed 70%,breaker 88%,slinger 57%,axe 74%,singer 100%,shield 19%,breaker 89%,slinger 90% | w100 m100 r81 m81 r81 w58 m100 r66 m100 r100 w0 m100 at 2170,938, 269 m off; camps 9/9/9/6 streets 0 23/63 27/75 32/90  troops 107 captain hidden foes 0
-  0.8 ranger falls
-     DOWN stage 0 inside ward captain hidden at -26,279: breaker/c2.1 86% 2m, axe/c2.3* 69% 2m, singer/c2.4 56% 16m, shield/c2.5 1% 2m, breaker/c2.6 86% 4m, slinger/c2.7 90% 19m, possessed/c2.8 50% 14m
-      | w80 m100 r64 m81 r100 w94 m100 r100 m100 r100 w100 m100 at 2176,932, 263 m off; camps 9/9/0/6 streets 0 23+5/63 27/75 32/90  troops 103 captain hidden foes 5
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2192,911, 241 m off; camps 9/9/0/6 streets 0 28/63 27/75 32/90  troops 103 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2219,816, 149 m off; camps 9/9/0/6 streets 0 28/63 27/75 32/90  troops 103 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2219,816, 149 m off; camps 9/9/0/6 streets 0 28/63 27/75 32/90  troops 103 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2254,724, 84 m off; camps 9/9/0/6 streets 0 28/63 27/75 32/90  troops 103 captain hidden foes 0
-  2.6 warrior falls
-     DOWN stage 0 inside ward captain hidden at 98,28: slinger/s2 100% 30m, war_bear/s2 93% 3m, spear/s2* 82% 2m, war_bear/s2 100% 6m, war_bear/s2 96% 3m, slinger/s2 100% 21m, slinger/s2 100% 22m
-     war_bear 92%,spear 79%,war_bear 99%,war_bear 96%,slinger 100%,slinger 100% | w0 m100 r100 m100 r100 w52 m100 r100 m100 r100 w100 m100 at 2288,698, 102 m off; camps 9/9/0/6 streets 0 28/63 27/75 32/90  troops 103 captain hidden foes 0
-  2.7 warrior falls
-     DOWN stage 0 inside ward captain hidden at 95,27: war_bear/s2 91% 2m, spear/s2 72% 2m, war_bear/s2 97% 3m, war_bear/s2 94% 3m, slinger/s2 100% 8m, slinger/s2* 100% 10m
-     elf_sling 41% | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w65 m100 at 1891,694, 300 m off; camps 9/9/0/6 streets 0 28/63 27/75 32/90  troops 103 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 1904,756, 298 m off; camps 9/9/0/6 streets 0 27/63 27/75 32/90  troops 102 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 1965,872, 303 m off; camps 9/9/0/6 streets 0 27/63 27/75 32/90  troops 102 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2078,937, 289 m off; camps 9/9/0/6 streets 0 27/63 27/75 32/90  troops 102 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2201,899, 229 m off; camps 9/9/0/6 streets 0 27/63 27/75 32/90  troops 102 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2213,779, 111 m off; camps 9/9/0/6 streets 0 27/63 27/75 32/90  troops 102 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2246,750, 98 m off; camps 9/9/0/6 streets 0 27/63 27/75 32/90  troops 102 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2246,750, 98 m off; camps 9/9/0/6 streets 0 27/63 27/75 32/90  troops 102 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2246,750, 98 m off; camps 9/9/0/6 streets 0 27/63 27/75 32/90  troops 102 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2248,750, 99 m off; camps 9/9/0/6 streets 0 27/63 27/75 32/90  troops 102 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2250,750, 100 m off; camps 9/9/0/6 streets 0 27/63 27/75 32/90  troops 102 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2273,750, 115 m off; camps 9/9/0/6 streets 0 27/63 27/75 32/90  troops 102 captain hidden foes 0
-  7.0 warrior falls
-     DOWN stage 0 inside ward captain hidden at 100,25: slinger/s2 100% 30m, war_bear/s2 96% 5m, spear/s2 76% 4m, war_bear/s2 100% 12m, war_bear/s2 96% 1m, slinger/s2 100% 19m, slinger/s2 100% 17m
-     war_bear 94%,spear 76%,war_bear 100%,war_bear 96%,slinger 100%,slinger 100% | w75 m100 r100 m100 r100 w87 m100 r100 m100 r100 w0 m100 at 2295,695, 108 m off; camps 9/9/0/6 streets 0 27/63 27/75 32/90  troops 102 captain hidden foes 0
-     war_bear 50%,war_bear 33%,war_bear 62%,slinger 72%,slinger 16% | w67 m77 r100 m100 r49 w75 m100 r100 m100 r100 w100 m100 at 2278,692, 91 m off; camps 9/9/0/6 streets 0 27/63 27/75 31/90  troops 101 captain hidden foes 0
-  7.4 ranger falls
-     DOWN stage 0 inside ward captain hidden at 91,5: war_bear/s2 44% 10m, war_bear/s2 32% 3m, war_bear/s2 60% 3m, slinger/s2* 41% 7m
-      | w100 m77 r100 m100 r100 w65 m100 r82 m100 r100 w100 m100 at 2269,692, 82 m off; camps 9/9/0/6 streets 0 27/63 27/75 26/90  troops 96 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2329,652, 140 m off; camps 9/9/0/6 streets 0 27/63 27/75 26/90  troops 96 captain hidden foes 0
-     spear 43%,war_bear 93%,slinger 87%,shield 76%,pyre 75% | w87 m100 r100 m100 r100 w81 m100 r68 m100 r100 w100 m100 at 2289,602, 120 m off; camps 9/9/0/5 streets 0 27/63 27/75 26/90  troops 95 captain hidden foes 0
-     war_bear 65%,slinger 25%,pyre 43% | w69 m100 r100 m100 r100 w73 m100 r64 m100 r100 w100 m100 at 2284,603, 115 m off; camps 9/9/0/0 streets 0 27+4/63 27/75 26/90  troops 94 captain hidden foes 4
-      | w100 m100 r100 m100 r100 w100 m100 r98 m100 r100 w100 m100 at 2271,601, 107 m off; camps 9/9/0/0 streets 0 29/63 27/75 26/90  troops 91 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2342,541, 199 m off; camps 9/9/0/0 streets 0 29/63 27/75 26/90  troops 91 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2343,629, 158 m off; camps 9/9/0/0 streets 0 29/63 27/75 26/90  troops 91 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2279,681, 90 m off; camps 9/9/0/0 streets 0 29/63 27/75 26/90  troops 91 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2301,658, 111 m off; camps 9/9/0/0 streets 0 29/63 27/75 26/90  troops 91 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2354,558, 199 m off; camps 9/9/0/0 streets 0 29/63 27/75 26/90  troops 91 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2360,465, 267 m off; camps 9/9/0/0 streets 0 29/63 27/75 26/90  troops 91 captain hidden foes 0
-     axe 87%,war_bear 96%,slinger 100%,dwarf_axe 100%,singer 91%,spear 92%,war_bear 97%,slinger 48%,axe 93% | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2266,416, 265 m off; camps 9/9/0/0 streets 0 29/63 27/75 26/90  troops 91 captain hidden foes 0
-     war_bear 62%,slinger 100%,singer 91%,war_bear 86%,slinger 50% | w84 m72 r100 m100 r79 w87 m71 r82 m100 r42 w86 m100 at 2282,427, 260 m off; camps 9/7/0/0 streets 0 29/63 27/75 26/90  troops 89 captain hidden foes 0
-     war_bear 55% | w90 m75 r100 m76 r66 w91 m71 r92 m75 r100 w71 m100 at 2277,422, 263 m off; camps 9/0/0/0 streets 0 31/63 27/75 26/90  troops 84 captain hidden foes 2
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2241,412, 264 m off; camps 9/0/0/0 streets 0 31/63 27/75 26/90  troops 75 captain hidden foes 2
-     war_bear 66%,slinger 68%,pyre 91%,axe 44%,altar 81%,elf_sling 85%,spear 42% | w92 m100 r80 m81 r81 w82 m100 r69 m100 r100 w68 m100 at 2219,404, 268 m off; camps 7/0/0/0 streets 0 31/63 27/75 26/90  troops 73 captain hidden foes 0
-  12.9 speaking
-      | w87 m100 r59 m100 r100 w70 m100 r54 m100 r84 w65 m100 at 2216,405, 266 m off; camps 0/0/0/0 streets 0 31+5/63 27/75 26/90  troops 71 captain hidden foes 5
-  13.2 speaking
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2213,412, 259 m off; camps 0/0/0/0 streets 0 36/63 27/75 26/90  troops 71 captain hidden foes 1
+storm:shore.5 after a ring by 8, power 118, seed 1: TAKEN after 19.0 min, 24 falls, 0 times nobody left, 94 fell; at first 50 men counted, 53 standing, at the end 0 and 0
+   0.1 enemy | 11.7 captain out, camps down | 14.0 contested | 19.0 staging
+   0 the ring is shut | 13.9 the ring is open (o662 ours 5.0, o69 ours 5.0, o1 ours 17.0, o993 ours 4.0, o1115 ours 5.0, o658 ours 5.0, o732 ours 5.0, o910 ours 5.0, o418 ours 5.0, o461 ours 5.0; towns next to it 10)
+storm:shore.5 after a ring by 8, power 118, seed 2: TAKEN after 14.7 min, 13 falls, 0 times nobody left, 88 fell; at first 50 men counted, 53 standing, at the end 0 and 0
+   0.1 enemy | 8.5 captain out, camps down | 11.4 contested | 14.7 staging
+   0 the ring is shut | 11.3 the ring is open (o662 ours 5.0, o69 ours 5.0, o1 ours 7.0, o993 ours 4.0, o1115 ours 5.0, o658 ours 5.0, o732 ours 5.0, o910 ours 5.0, o418 ours 5.0, o461 ours 5.0; towns next to it 10)
+storm:shore.5 after a ring by 8, power 118, seed 3: TAKEN after 14.6 min, 5 falls, 0 times nobody left, 87 fell; at first 50 men counted, 53 standing, at the end 0 and 0
+   0.1 enemy | 9.4 captain out, camps down | 11.8 contested | 14.6 staging
+   0 the ring is shut | 11.8 the ring is open (o662 ours 5.0, o69 ours 5.0, o1 ours 17.0, o993 ours 4.0, o1115 ours 5.0, o658 ours 5.0, o732 ours 5.0, o910 ours 5.0, o418 ours 5.0, o461 ours 5.0; towns next to it 10)
