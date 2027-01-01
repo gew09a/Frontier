@@ -1,1 +1,14 @@
-N 60 seed 1: the coast is ours after 11 days. 7885 hours played. 0.1 took Greenfield (village), 26 of us against 111 and 164 who lie ready, 315 to fell, stores 0.94, ring 0.67, chance 0.92; 0.1 took Northwatch (post), 15 of us against 25 and 0 who lie ready, 33 to fell, stores 0.00, ring 0.36, chance 0.92; 0.2 took Saltmouth (village), 24 of us against 139 and 168 who lie ready, 349 to fell, stores 1.00, ring 0.39, chance 0.92; 0.7 took Longbridge (village), 9 of us against 50 and 0 who lie ready, 65 to fell, stores 0.00, ring 0.99, chance 0.92; 0.8 took Northwood Mill (works), 18 of us against 39 and 0 who lie ready, 51 to fell, stores 0.00, ring 0.99, chance 0.92; 1.0 took Riverwatch (post), 14 of us against 25 and 0 who lie ready, 33 to fell, stores 0.00, ring 1.00, chance 0.92; 1.2 took Stonehill Quarry (works), 25 of us against 39 and 0 who lie ready, 51 to fell, stores 0.00, ring 0.91, chance 0.92; 1.3 took Southwood Camp (works), 19 of us against 6 and 0 who lie ready, 18 to fell, stores 0.00, ring 0.83, chance 0.92; 4.0 took Highridge Mine (post), 15 of us against 44 and 272 who lie ready, 329 to fell, stores 0.42, ring 1.00, chance 0.88; 4.2 took Eastbrook (village), 25 of us against 31 and 0 who lie ready, 55 to fell, stores 0.33, ring 1.00, chance 0.92; 6.1 took Vhar War Camp (warcamp), 36 of us against 85 and 575 who lie ready, 691 to fell, stores 0.35, ring 0.97, chance 0.65; 6.1 took Southford (village), 25 of us against 34 and 0 who lie ready, 58 to fell, stores 0.32, ring 0.99, chance 0.92; 10.2 took Eastgate (town), 45 of us against 154 and 512 who lie ready, 712 to fell, stores 0.24, ring 1.00, chance 0.62
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 6901ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1412ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 651ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1705ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  20:25:29
+   Duration  15.25s (transform 46%, tests 46%, import 9%)
+
