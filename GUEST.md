@@ -28,6 +28,10 @@ Then read, in this order and nothing more to begin with: AGENTS.md (hard rules),
 
 **Say that it is yours:** open the pull request as a draft on the first day, `gh pr create --base source --draft`, title `guest: sunken_mill`. Look at the open ones first: `gh pr list`.
 
+## First of all: the Proving Ground
+
+Since 1 January 2027 there is one job before all others: [docs/PROVING_GROUND.md](docs/PROVING_GROUND.md), a game mode of its own for how the classes play, against each other, against bosses for 3 to 25 people, and alone. With it go the classes themselves and how a fight flows: where this page says below that the numbers of the fight and new classes are not for guests, that page counts.
+
 ## The Crossing: what guests work on now
 
 Since the end of December everything goes into the second world, The Crossing (`WORLD=frontline`, chosen at the top of the start screen). The Aldermark stays as it is; its dungeons are the quarry for the halls over there. What you need to know, in this order: `docs/FRONTLINE.md` down to "The places of the natives", then its parts "Halls", "Power", "The war, by size of group"; then `docs/DUNGEON_WORLDS.md`, which holds there as well.

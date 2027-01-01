@@ -4,8 +4,12 @@
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
+/** The Proving Ground is a game mode, not a hall (docs/PROVING_GROUND.md): folders of its own, in which the keeper has put the first files. */
+const MODES = { proving_ground: ['packages/shared/src/proving/', 'packages/server/src/world/proving/', 'packages/client/src/ui/proving/', 'packages/client/src/render/env/proving/', 'tests/bots/proving/', 'docs/guests/classes.md'] };
+const ownTest = (id) => (Object.hasOwn(MODES, id) ? [`packages/shared/test/${id.split('_')[0]}`, `packages/server/test/${id.split('_')[0]}`, `packages/client/test/${id.split('_')[0]}`] : []);
 /** Files of the piece's own. They may not have been there before, unless an earlier part of the same piece has been taken over. */
 export const OWN = (id) => [
+  ...(MODES[id] ?? []),
   `packages/shared/src/dungeons/${id}/`, `packages/shared/src/items/uniques/${id}.ts`,
   `packages/client/src/ui/icons/${id}.ts`, `packages/client/src/audio/${id}.ts`, `packages/client/src/render/vfx/data/${id}.ts`,
   `packages/client/src/render/env/dungeon/pieces/${id}.ts`, `packages/client/src/render/env/dungeon/looks/${id}.ts`, `packages/client/src/render/env/dungeon/looks/${id}/`,
@@ -39,8 +43,8 @@ export function judge(id, files, goesOn = false) {
   for (const f of files) {
     total += f.added.length;
     if (f.binary || f.size > MOST_FILE) { bad.push(`${f.path}: no binary files and none over ${MOST_FILE / 1000} KB`); continue; }
-    if (OWN(id).some((p) => (p.endsWith('/') ? f.path.startsWith(p) : f.path === p))) {
-      if (f.status !== 'A' && !goesOn) bad.push(`${f.path}: was there before this branch, so it belongs to somebody else`);
+    if (OWN(id).some((p) => (p.endsWith('/') ? f.path.startsWith(p) : f.path === p)) || ownTest(id).some((p) => f.path.startsWith(p) && f.path.endsWith('.test.ts'))) {
+      if (f.status !== 'A' && !goesOn && !Object.hasOwn(MODES, id)) bad.push(`${f.path}: was there before this branch, so it belongs to somebody else`);
       continue;
     }
     if (!LISTS.includes(f.path)) { bad.push(`${f.path}: not yours to change. Write what you need from it into docs/guests/${id}.md`); continue; }
