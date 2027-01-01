@@ -1,20 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9: the map, the game clock and quests are as they were, and no time has passed
-kill -9: 9 nodes, day 2.153 (was 2.095, 3 s down), quest at 3/6, turned-in quest on cooldown for 296 s
-
-stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9 in the very moment a quest is turned in: player, quest and town always agree
-kill -9 while turning in a quest, 6 times: 3 stored completely, 3 not at all, 0 in between
-
- ✓ tests/integration/restart-world.test.ts (3 tests) 87187ms
-   ✓ restart: the living world (3)
-     ✓ kill -9: the map, the game clock and quests are as they were, and no time has passed 23930ms
-     ✓ kill -9 in the very moment a quest is turned in: player, quest and town always agree 51924ms
-     ✓ graceful: the map is stored to the last point of experience 11167ms
+ ✓ packages/client/test/edges.test.ts (6 tests) 42276ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 18203ms
+     ✓ ranger at 0 ms round trip 14499ms
+     ✓ mage at 120 ms round trip 19770ms
+     ✓ ranger at 120 ms round trip 15333ms
+     ✓ mage at 200 ms round trip 20769ms
+     ✓ ranger at 200 ms round trip 15466ms
 
  Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  10:06:15
-   Duration  93.87s (tests 93%, transform 6%, import 1%)
+      Tests  6 passed (6)
+   Start at  10:07:02
+   Duration  50.24s (tests 84%, transform 13%, import 2%)
 
