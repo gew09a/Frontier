@@ -1,47 +1,39 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/landSense.test.ts (20 tests) 82824ms
-   ✓ hollowdown (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 8393ms
-   ✓ sallowfen (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3169ms
-   ✓ elderwood (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 5463ms
-   ✓ skerrow (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3761ms
-   ✓ dawnreach (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 6549ms
-   ✓ highmarch (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3763ms
-   ✓ amberveldt (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 5387ms
-   ✓ jadewater (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 5464ms
-   ✓ sunscar (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3797ms
-   ✓ frostmere (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 4281ms
-   ✓ gloamwood (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2497ms
-   ✓ palewaste (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3371ms
-   ✓ cinderlands (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 4791ms
-   ✓ stormcrown (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2398ms
-   ✓ wyrmspine (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1837ms
-   ✓ riven (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2299ms
-   ✓ hollowdown, thing by thing (1)
-     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 4146ms
-   ✓ sallowfen, thing by thing (1)
-     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 3193ms
-   ✓ knows how much ground every kind of thing covers 7366ms
+ ✓ packages/server/test/frontStreets.test.ts (12 tests) 16837ms
+   ✓ what stands in the streets (4)
+     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 564ms
+     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 412ms
+     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 3590ms
+   ✓ the way through while somebody is there (1)
+     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 5963ms
+ ✓ packages/server/test/frontLearning.test.ts (12 tests) 648ms
+   ✓ what there is to learn (4)
+     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 609ms
+ ✓ packages/client/test/front-wear.test.ts (8 tests) 5944ms
+   ✓ the Vhar (4)
+     ✓ are told apart by their outline alone, rank by rank 556ms
+     ✓ have more on the graver it is, and other colours in another land 369ms
+   ✓ our soldiers (2)
+     ✓ are known from every Vhar by his outline, and cold against warm 979ms
+   ✓ everybody in his clothes (2)
+     ✓ stays within what a body may cost, and says how tall he is 587ms
+ ✓ packages/server/test/frontPower.test.ts (8 tests) 2459ms
+   ✓ what gear can do and what it cannot (2)
+     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 1115ms
+     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 1325ms
+ ✓ packages/server/test/frontCache.test.ts (2 tests) 6848ms
+   ✓ an ancient cache (2)
+     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 4208ms
+     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 1798ms
+ ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 1338ms
+   ✓ the second world (4)
+     ✓ clears the ground the portal stands on, the same for whoever asks 633ms
+ ✓ packages/client/test/front-gain.test.ts (3 tests) 3ms
 
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  16:10:45
-   Duration  94.53s (tests 88%, transform 10%, import 2%)
+ Test Files  7 passed (7)
+      Tests  49 passed (49)
+   Start at  16:12:24
+   Duration  37.25s (tests 93%, import 6%, transform 1%)
 
