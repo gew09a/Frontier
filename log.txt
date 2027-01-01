@@ -1,14 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-way-ring.test.ts (3 tests) 10480ms
-   ✓ the arrow and the ring round the portal (3)
-     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 1805ms
-     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 2679ms
-     ✓ where there is no gap it leads through the weakest one, and says so 455ms
+ ✓ packages/server/test/frontPlaces.test.ts (8 tests) 3355ms
+   ✓ a place of theirs (4)
+     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1593ms
+     ✓ lets a wagon through on every way in every state 543ms
+   ✓ how it wakes (3)
+     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 837ms
 
  Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  02:55:22
-   Duration  10.61s (tests 99%)
+      Tests  8 passed (8)
+   Start at  02:55:29
+   Duration  8.47s (transform 48%, tests 40%, import 12%)
 
