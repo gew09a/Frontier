@@ -1,18 +1,10 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/frontGear.test.ts (32 tests) 951ms
- ✓ packages/server/test/frontQuarters.test.ts (7 tests) 5095ms
-   ✓ a place of theirs, quarter by quarter (7)
-     ✓ has as many houses as so many people need 1139ms
-     ✓ is laid out in small pieces to the same end, and is not laid out twice 671ms
-     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 954ms
-     ✓ lets one walk from a gate to every one of them, asleep and besieged 1653ms
- ✓ packages/client/test/art-beasts.test.ts (6 tests) 12ms
- ✓ packages/client/test/front-guide.test.ts (2 tests) 4ms
-
- Test Files  4 passed (4)
-      Tests  47 passed (47)
-   Start at  07:02:06
-   Duration  14.82s (transform 44%, tests 42%, import 14%)
-
+push:8 by 5, power 108, seed 1: HELD; met on the road, over after 2.2 min, 0.4 of it fighting; soldiers 0 -> 5; 2.7 min (fight 0.4, breath 0.1, walk 0.1, wait 2.0 of 2.6), 0 falls, 0 times nobody left, 8 fell, at most 7 on them, 0 stood by (0 s)
+   0.1 o543 (rise), 5 of ours there; 8 from o28, over 3 links
+   0.1 8 set out (retake) from the camp at the crossroads east of Portal Camp for the outpost on the hill east of Portal Camp (o543), 277 m
+   2.1 those 8: killed on the road 36 m short of it, on foot
+push seed 2: no such post
+push:8 by 5, power 108, seed 3: HELD; met on the road, over after 3.2 min, 0.5 of it fighting; soldiers 0 -> 5; 3.7 min (fight 0.5, breath 0.3, walk 0.1, wait 2.7 of 3.6), 0 falls, 0 times nobody left, 12 fell, at most 9 on them, 0 stood by (0 s)
+   quiet: 2.6 min standing at o273
+   0.1 o273 (rise), 5 of ours there; 8 from o449, over 3 links
+   0.1 8 set out (retake) from the camp on the ridge north of Portal Camp for the outpost on the hill southeast of Northwatch (o273), 417 m
+   3.2 those 8: killed on the road 38 m short of it, on foot
