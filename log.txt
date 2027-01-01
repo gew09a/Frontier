@@ -1,48 +1,29 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontMesh.test.ts (0 test)
- ❯ packages/client/test/front-outposts.test.ts (8 tests | 8 skipped) 544ms
-   ↓ the front that moves, on the page (8)
-     ↓ says nothing before the net has come
-     ↓ knows whose ground is whose as the server does
-     ↓ draws the line between their ground and all other, and has it worked out in a moment
-     ↓ marks where they gather, for which of ours and when, and takes what they dig in ahead of a push for a camp
-     ↓ builds the same yards as the server, and says what there is to do
-     ↓ says what keeps our soldiers away from one we hold that no ground of ours touches
-     ↓ lets those on the road walk on between two words of the server
-     ↓ says which camp sends its men to whom, when one points at it, and that a place is cut off
- ✓ packages/server/test/frontHolds.test.ts (7 tests) 16163ms
+ ✓ packages/server/test/frontMesh.test.ts (16 tests) 45090ms
+   ✓ the levels (4)
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 3358ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 21562ms
+   ✓ what is cut off (5)
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 871ms
+     ✓ lives on what it has in store for days, the longer the fewer of us are about, and hardly loses any of it with nobody on 962ms
+     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 8073ms
+   ✓ what they do against us (2)
+     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 473ms
+     ✓ leaves us alone with nobody on but for a few 8158ms
+   ✓ a place of ours behind our line (3)
+     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 621ms
+ ✓ packages/client/test/front-outposts.test.ts (8 tests) 4686ms
+ ✓ packages/server/test/frontHolds.test.ts (7 tests) 23069ms
    ✓ what has been dug in (2)
-     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 3615ms
-     ✓ falls to a few where nobody has dug in yet 513ms
+     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 4946ms
+     ✓ falls to a few where nobody has dug in yet 654ms
    ✓ the towns (4)
-     ✓ have men lying ready round them for the front, and keep those who stand in their streets 12016ms
+     ✓ have men lying ready round them for the front, and keep those who stand in their streets 17442ms
 
-⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  3 passed (3)
+      Tests  31 passed (31)
+   Start at  13:11:41
+   Duration  80.66s (tests 91%, transform 7%, import 3%)
 
- FAIL  packages/client/test/front-outposts.test.ts [ packages/client/test/front-outposts.test.ts ]
- FAIL  packages/server/test/frontMesh.test.ts [ packages/server/test/frontMesh.test.ts ]
-TypeError: Cannot read properties of undefined (reading 'push')
- ❯ packages/shared/src/frontline/tales/shore/nodes.ts:26:8
-     24| export const COUNTERS: readonly { readonly x: number; readonly z: numb…
-     25| // None of the front's fires sits beside these as long as nobody fight…
-     26| HUSHED.push(LAMP, ...SPOTS.filter((s) => s.part === HILL), ...COUNTERS…
-       |        ^
-     27| /** With their ring round us the flax fields lie between the camps bef…
-     28| export const FIELDS: { readonly ours?: readonly NodeId[] } = FRONT_ON …
- ❯ packages/shared/src/frontline/haunts/list.ts:7:1
- ❯ packages/shared/src/frontline/taken.ts:5:1
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  2 failed | 1 passed (3)
-      Tests  7 passed | 8 skipped (15)
-   Start at  13:10:21
-   Duration  22.14s (tests 91%, import 5%, transform 4%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/tales/shore/nodes.ts,title=packages/client/test/front-outposts.test.ts,line=26,column=8::TypeError: Cannot read properties of undefined (reading 'push')%0A ❯ packages/shared/src/frontline/tales/shore/nodes.ts:26:8%0A ❯ packages/shared/src/frontline/haunts/list.ts:7:1%0A ❯ packages/shared/src/frontline/taken.ts:5:1%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/tales/shore/nodes.ts,title=packages/server/test/frontMesh.test.ts,line=26,column=8::TypeError: Cannot read properties of undefined (reading 'push')%0A ❯ packages/shared/src/frontline/tales/shore/nodes.ts:26:8%0A ❯ packages/shared/src/frontline/haunts/list.ts:7:1%0A ❯ packages/shared/src/frontline/taken.ts:5:1%0A%0A
