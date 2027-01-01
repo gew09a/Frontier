@@ -71,6 +71,7 @@ export function createGroup(a: Arena, who: number | readonly ClassId[], o: { pow
   /** Further off as the arrow of the page leads: out through our gates, round their camps and places. */
   const go = (s: SimPlayer, to: P): void => { const { move } = s.p; if (far(move, to) < 45) { step(s, to); return; } const l = arrow(no.get(s)!, s, to); step(s, far(l, move) > 1 ? l : to); };
   const follow = (head: SimPlayer, near = 4): void => { up().forEach((s, i) => { if (s === head) return; const at = { x: head.p.move.x + Math.sin(i * 2.4) * (2 + i * 0.25), z: head.p.move.z + Math.cos(i * 2.4) * (2 + i * 0.25) }; if (far(s.p.move, at) > near) go(s, at); }); };
+  /** Whoever has woken up far away comes after them; they wait for him, not the other way round. */
   const together = (head: SimPlayer, m = 24): boolean => up().filter((s) => far(s.p.move, head.p.move) < m).length >= (team.length <= 5 ? up().length : Math.ceil(up().length * 0.8));
 
   // ── Hands ───────────────────────────────────────────────────────────────────
@@ -83,9 +84,9 @@ export function createGroup(a: Arena, who: number | readonly ClassId[], o: { pow
     if (alone !== 'steps') { if (gap(s, e) > (melee ? 2.4 : 22) && !p.casting) { go(s, e.move); s.face(e.id); } else s.halt(); }
     playGreedy(a, s, e, all.filter((q) => far(q.move, e.move) < 5).length, team.length > 1 ? EVERYDAY : { ...EVERYDAY, spendMs: all.length > 1 ? 120_000 : EVERYDAY.spendMs, leaves: wouldWake(a, s, e, all), enough: true });
   };
-  let now: EnemyEntity[] = [], resting = false, since = 0, calm = a.now, calmFor: Record<string, number> = {}, prey: EnemyEntity | null = null; const slain = new Set<number>();
+  let now: EnemyEntity[] = [], resting = false, since = 0, calm = a.now, calmFor: Record<string, number> = {}, prey: EnemyEntity | null = null, first: SimPlayer | undefined; const slain = new Set<number>();
   const g: Group = {
-    team, spent: { fight: 0, rest: 0, walk: 0, wait: 0 }, falls: 0, wipes: 0, most: 0, kills: 0, quiet: [], doing: '', also: () => [], up, lead: () => tanks.find((s) => s.p.state !== 'dead' && far(s.p.move, heart()) < 60) ?? [...up()].sort((x, y) => far(x.p.move, heart()) - far(y.p.move, heart()))[0], on: () => now,
+    team, spent: { fight: 0, rest: 0, walk: 0, wait: 0 }, falls: 0, wipes: 0, most: 0, kills: 0, quiet: [], doing: '', also: () => [], up, lead() { const c = heart(); if (first?.p.state === 'dead' || (first && far(first.p.move, c) > 60)) first = undefined; return first = tanks.find((s) => s === first) ?? tanks.find((s) => s.p.state !== 'dead' && far(s.p.move, c) < 60) ?? first ?? [...up()].sort((x, y) => far(x.p.move, c) - far(y.p.move, c))[0]; }, on: () => now,
     busy() {
       for (const e of zone.enemies.values()) if (e.state === 'dead' && !slain.has(e.id)) { slain.add(e.id); if (team.some((s) => e.credit.has(s.p.id))) g.kills++; }
       const own = [...zone.enemies.values()].filter((e) => live(e) && !e.friend && e.state !== 'evade' && team.some((s) => s.p.state !== 'dead' && e.threat.entries.has(s.p.id) && far(e.move, s.p.move) < 70)); now = [...new Set([...own, ...g.also().filter(live)])]; g.most = Math.max(g.most, own.length);
@@ -108,7 +109,7 @@ export function createGroup(a: Arena, who: number | readonly ClassId[], o: { pow
   const fidget = (at: P): void => { up().forEach((s, i) => { const t = a.now + i * 3700; if (t % 20_000 < 500) s.walkTo(at.x + Math.sin(t) * 3, at.z + Math.cos(t) * 3); }); };
   const ends = (): void => { if (a.now - calm > QUIET_MS) { const all = Object.entries(calmFor).sort((x, y) => y[1] - x[1]); g.quiet.push({ what: all[0]?.[0] ?? '', min: (a.now - calm) / 60_000 }); } calm = a.now; calmFor = {}; };
   /** Where most of them are. */
-  const heart = (): P => { const who = up(); if (!who.length) return o.at; const xs = who.map((s) => s.p.move.x).sort((x, y) => x - y), zs = who.map((s) => s.p.move.z).sort((x, y) => x - y); return { x: xs[xs.length >> 1]!, z: zs[zs.length >> 1]! }; };
+  const heart = (): P => { const who = up(); if (!who.length) return o.at; if (who.length < 3) return (who.find((s) => s === first) ?? who[0]!).p.move; const xs = who.map((s) => s.p.move.x).sort((x, y) => x - y), zs = who.map((s) => s.p.move.z).sort((x, y) => x - y); return { x: xs[xs.length >> 1]!, z: zs[zs.length >> 1]! }; };
   const fightAll = (who: readonly SimPlayer[]): void => {
     const standing = tanks.filter((t) => t.p.state !== 'dead'), head = g.lead()!, order = (m: P) => (x: EnemyEntity, y: EnemyEntity): number => far(x.move, m) + (6 * x.hp) / x.stats.maxHp - far(y.move, m) - (6 * y.hp) / y.stats.maxHp, aim = new Map(standing.map((t, k) => [t, [...now].sort(order(t.p.move))[Math.min(k, now.length - 1)]!]));
     for (const s of who) {
