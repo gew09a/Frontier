@@ -1,12 +1,14 @@
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { CONTINENT, type ClassId } from '@frontier/shared';
-import { fedShare, homeOf, outpostNet, siteNo, wholeAt, type Band, type OutpostDef, type OutpostId } from '@frontier/shared/frontline';
+import { fedShare, homeOf, outpostNet, siteNo, strengthFor, wholeAt, type Band, type OutpostDef, type OutpostId } from '@frontier/shared/frontline';
 import { chainTo, spread } from '../../packages/shared/src/frontline/outposts/mesh/spread.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { outpostSpawn, warOf } from '../../packages/server/src/world/frontline/outposts/state.ts';
 import { warIn, type FrontWar } from '../../packages/server/src/world/frontline/war/state.ts';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { createArena, type Arena } from './arena.ts';
+import { takeNode } from './front.ts';
+import { groupOf } from './frontPower.ts';
 import { createGroup, far, live, type Group } from './frontGroup.ts';
 import { isShut, layFor, nextOfRing, ringFor, stand, touchesUs, towards } from './frontStand.ts';
 import { createWatch, type Watch } from './frontWatch.ts';
@@ -17,10 +19,11 @@ import { createWatch, type Watch } from './frontWatch.ts';
  *   camp:2 camp:3 camp:4     a camp of theirs of that stage in the ring round us, from our line until it is ours; of those our ground touches, or the one named: camp:2:o449
  *   hold                     a small post is taken and held for 30 minutes, whatever they send
  *   push:8 push:20           so many come on foot for a post of ours, where the group stands
- *   ring:shore.1             from our line round a place until it is shut in, then until its stores are down. SAVE=file writes the war down for a storm (frontSolo.ts, WAR=file)
+ *   ring:shore.1             from our line round a place until it is shut in, then until its stores are down. SAVE=file writes the war down for a storm
+ *   storm:shore.1           the same place stormed at once; WAR=file: as the ring has left it
  * POWER=120 and RANK=4 dress them otherwise than people are by then, TRACE=1 tells it as it goes, MOST=60 minutes at most, SEED=3 only that one.
  */
-const [what = 'camp:2', who = '5', seeds = '1'] = process.argv.slice(2), [kind, part = '', only = ''] = what.split(':') as [string, string?, string?], TRACE = !!process.env.TRACE, MOST = Number(process.env.MOST ?? (kind === 'ring' ? 240 : 40)), HOUR = 3_600_000;
+const [what = 'camp:2', who = '5', seeds = '1'] = process.argv.slice(2), [kind, part = '', only = ''] = what.split(':') as [string, string?, string?], TRACE = !!process.env.TRACE, MOST = Number(process.env.MOST ?? (kind === 'ring' ? 240 : kind === 'storm' ? 90 : 40)), HOUR = 3_600_000;
 const crew: number | ClassId[] = /^\d+$/.test(who) ? Number(who) : (who.split('+') as ClassId[]);
 /** What people wear by then, and what they have learned (gear/reckon.ts, `powerAfter`): the first evening; the second day; the fourth. */
 const BY_THEN = { 2: [108, 2], 3: [118, 3], 4: [128, 5] } as const;
@@ -47,7 +50,7 @@ const line = (r: Run, text: string, last = true): void => {
   console.log(`${what} by ${who}, power ${dressed(stageOf()).power}, seed ${seedNow}: ${text}; ${w.min().toFixed(1)} min (fight ${m(g.spent.fight)}, breath ${m(g.spent.rest)}, walk ${m(g.spent.walk)}, wait ${m(g.spent.wait)} of ${m(all)}), ${g.falls} falls, ${g.wipes} times nobody left, ${g.kills} fell, at most ${g.most} on them, ${w.idle.most} stood by (${w.idle.seconds} s)${g.quiet.length ? `\n   quiet: ${g.quiet.map((q) => `${q.min.toFixed(1)} min ${q.what}`).join('; ')}` : ''}`);
   if (!TRACE && last) for (const l of w.lines) console.log(`   ${l}`);
 };
-let seedNow = 1; const stageOf = (): 2 | 3 | 4 => (kind === 'camp' ? (Number(part) as 2 | 3 | 4) : kind === 'ring' && part !== 'shore.1' ? 3 : 2);
+let seedNow = 1; const stageOf = (): 2 | 3 | 4 => (kind === 'camp' ? (Number(part) as 2 | 3 | 4) : part.startsWith('shore.') && part !== 'shore.1' ? 3 : 2);
 
 /** The one of ours next to a post of theirs, from which one would go for it. */
 const nextOurs = (f: FrontWar, i: number): OutpostDef | null => { const net = outpostNet(f.plan), l = layFor(f), { far: m } = spread(net, [i], () => true, 2000); let best: OutpostDef | null = null, least = Infinity; net.sites.forEach((s, j) => { if (s.post && l.side[j] === 'ours' && m[j]! < least) { least = m[j]!; best = s.post; } }); return best; };
@@ -70,10 +73,10 @@ function hold(seed: number): void {
 
 /** So many of theirs on foot from whoever would send them, against a post of ours where a group stands. */
 function push(seed: number, men: number): void {
-  const a = createArena(CONTINENT, seed, { start: 'continent' }), f = warIn(a.zone)!, net = outpostNet(f.plan); a.run(1000); const l = layFor(f), home = siteNo(net, homeOf(f.plan).id), camps = net.sites.flatMap((s, i) => (s.post && l.camp[i] && l.side[i] === 'theirs' ? [i] : [])), from = camps[seed % camps.length]!;
-  // One that has been ours for an hour, a little before our line: there they may take it.
-  const q = spread(net, [from], (i) => l.side[i] === 'theirs', 1500), aim = net.sites.flatMap((s, i) => (s.post && l.front[i] && l.side[i] === 'theirs' && !l.camp[i] && q.far[i]! > 90 && q.far[i]! < 700 && net.near[i]!.some((j) => l.side[j] === 'ours') ? [i] : [])).sort((x, y) => q.far[x]! - q.far[y]!)[0]; if (aim === undefined) { console.log(`push seed ${seed}: no such post`); return; }
-  const own = new Set(l.side.flatMap((v, i) => (v === 'ours' && net.sites[i]!.post ? [i] : []))); own.add(aim); stand(f, own, { days: men > 12 ? 1 : 0.1, alert: men > 12 ? 25 : 5 }); void home;
+  const a = createArena(CONTINENT, seed, { start: 'continent' }), f = warIn(a.zone)!, net = outpostNet(f.plan); a.run(1000); const l = layFor(f);
+  // One that has been ours for an hour, a little before our line, and a camp that would want it back: there they may take it.
+  const pairs = net.sites.flatMap((s, from) => { if (!s.post || !l.camp[from] || l.side[from] !== 'theirs') return []; const q = spread(net, [from], (i) => l.side[i] === 'theirs', 1500); return net.sites.flatMap((t, aim) => (t.post && l.front[aim] && l.side[aim] === 'theirs' && !l.camp[aim] && q.far[aim]! > 90 && q.far[aim]! < 700 && net.near[aim]!.some((j) => l.side[j] === 'ours') ? [{ from, aim }] : [])); }); if (!pairs.length) { console.log(`push seed ${seed}: no such post`); return; } const { from, aim } = pairs[(seed * 7) % pairs.length]!;
+  const own = new Set(l.side.flatMap((v, i) => (v === 'ours' && net.sites[i]!.post ? [i] : []))); own.add(aim); stand(f, own, { days: men > 12 ? 1 : 0.1, alert: men > 12 ? 25 : 5 });
   const d = net.sites[aim]!.post!, r = begin(a, f, seed, d, men > 12 ? 3 : 2, (id) => id === d.id), { g, w } = r, l2 = layFor(f), way = spread(net, [from], (i) => i === aim || l2.side[i] === 'theirs', 3000), chain = chainTo(way, aim); if (chain.length < 2) { console.log(`push seed ${seed}: no way from ${net.sites[from]!.id}`); return; }
   w.say(`${d.id} (${d.lie}), ${Math.ceil(warOf(f).posts[d.id]!.men)} of ours there; ${men} from ${net.sites[from]!.id}, over ${chain.length - 1} links`); g.also = () => foesAt(r, d);
   const ids = chain.map((i) => net.sites[i]!.id), o = warOf(f); const band = o.ids++; o.bands.push({ id: band, side: 'theirs', job: 'take', why: 'retake', load: 0, men, came: men, home: ids[0]!, from: ids[0]!, via: ids.slice(1), at: 0 } as Band); let fought = 0, over = 0, soldiers = 0; const t1 = g.spent.fight;
@@ -109,5 +112,11 @@ function ring(seed: number): void {
   parties.forEach(({ g, mark }, i) => { g.end(); line({ a, f, g, w }, i ? `${mark}the other party` : `${mark}${out}`, i === parties.length - 1); });
   if (process.env.SAVE) writeFileSync(process.env.SAVE.replace('%', String(seed)), JSON.stringify(f.war));
 }
-for (let s = Number(process.env.SEED ?? 1), last = process.env.SEED ? s : Number(seeds); s <= last; s++) { seedNow = s; if (kind === 'camp') camp(s, Number(part) as 2 | 3 | 4); else if (kind === 'hold') hold(s); else if (kind === 'push') push(s, Number(part)); else if (kind === 'ring') ring(s); else throw new Error(`no ${kind}`); }
+/** The same place stormed: at once, or as a ring has left it (WAR=file, what SAVE has written; % is the seed). Our siege camp stands before it with its rams; until the last wave before our banner is beaten. */
+function storm(seed: number): void {
+  const file = process.env.WAR?.replace('%', String(seed)); if (file && !existsSync(file)) { console.log(`${what} seed ${seed}: no ${file}`); return; } const { power, rank } = dressed(stageOf()); let begun = false, first = { men: 0, stand: 0 }; const inside = (f: FrontWar): { men: number; stand: number } => { const n = f.war.nodes[part as 'shore.1']; return { men: Math.round(f.war.budget[part as 'shore.1'] ?? 0), stand: Math.round([...n.camps, ...n.quarters, ...(n.siege?.stages ?? [])].reduce((m, c) => m + c.men, 0)) }; };
+  const t = takeNode(part, { classes: typeof crew === 'number' ? groupOf(crew) : crew, strength: strengthFor(power), rank, horns: 0, near: true, tries: 6 }, seed, { trace: TRACE, every: 20_000, until: 'staging', longestMin: MOST, onTick: (_, f) => { if (begun) return; begun = true; const n = f.plan.nodes.find((q) => q.id === part)!, { before } = f.war.nodes[n.id]; if (file) { f.war = JSON.parse(readFileSync(file, 'utf8')) as FrontWar['war']; } else if (part !== 'shore.1') stand(f, towards(f, n.id), { days: n.ring, alert: 8 * n.ring }); f.war.nodes[n.id].before = before!; first = inside(f); } }), left = inside(t.f);
+  console.log(`${what}${file ? ' after a ring' : ' at once'} by ${who}, power ${power}, seed ${seed}: ${t.ours ? 'TAKEN' : 'NOT TAKEN'} after ${t.minutes.toFixed(1)} min, ${t.deaths} falls, ${t.wipes} times nobody left, ${t.kills} fell; at first ${first.men} men counted, ${first.stand} standing, at the end ${left.men} and ${left.stand}\n   ${t.marks.filter((m) => !/falls$/.test(m)).join(' | ')}`);
+}
+for (let s = Number(process.env.SEED ?? 1), last = process.env.SEED ? s : Number(seeds); s <= last; s++) { seedNow = s; if (kind === 'camp') camp(s, Number(part) as 2 | 3 | 4); else if (kind === 'hold') hold(s); else if (kind === 'push') push(s, Number(part)); else if (kind === 'ring') ring(s); else if (kind === 'storm') storm(s); else throw new Error(`no ${kind}`); }
 process.exit(0);
