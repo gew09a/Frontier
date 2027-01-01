@@ -14,6 +14,8 @@ const EMBLEMS: Record<ClassId, string> = {
 
 export interface EntryOptions {
   root: HTMLElement;
+  /** The Proving Ground: there is no other world to choose, and the class can be changed at any time. */
+  proving?: boolean;
   name: string | null;
   classId: ClassId | null;
   onSelect(classId: ClassId): void;
@@ -72,7 +74,10 @@ export function createEntryScreen(o: EntryOptions): EntryScreen {
     <p class="entry__message" role="status" aria-live="polite"></p>
     <p class="entry__sandbox">Sandbox: nothing is saved</p>`;
   o.root.appendChild(form);
-  form.insertBefore(createWorldChoice(form), form.querySelector('.entry__classes'));
+  if (o.proving) {
+    form.querySelector('.entry__title')!.textContent = 'Proving Ground';
+    form.querySelector('.entry__sandbox')!.textContent = 'Two sides fight each other in a pit. You can change your class, gear and talents at any time. Nothing is saved.';
+  } else form.insertBefore(createWorldChoice(form), form.querySelector('.entry__classes'));
 
   const nameInput = form.querySelector<HTMLInputElement>('input[name=name]')!;
   const button = form.querySelector<HTMLButtonElement>('button')!;

@@ -18,6 +18,7 @@ import { craftDev, craftMsgs } from './validation/crafts.ts';
 import { findDev, findMsgs } from './validation/finds.ts';
 import { worldClientSchemas, worldDevSchemas } from './validation/worldserver.ts';
 import { gearDev, gearMsgs } from './validation/gear.ts';
+import { provingMsgSchema } from './validation/proving.ts';
 import { talentDevSchemas, talentMsgSchemas, usingSchema } from './validation/talents.ts';
 
 /**
@@ -105,6 +106,7 @@ export const clientMsgSchema = z.discriminatedUnion('t', [
   ...findMsgs,
   ...craftMsgs,
   ...frontMsgs,
+  provingMsgSchema,
 ]);
 
 // Compile-time proof that the schema and the protocol type agree.

@@ -3,13 +3,14 @@ import { NO_DEEP, tellFront, tellPickets, type DeepView, withKnack, withMarks, t
 import { NO_CRAFTS, type CraftState } from '@frontier/shared/crafts';
 import {
   readPoses, AFAR_EVERY_TICKS, AT_HOME, AREAS, AURAS, CLASSES, ENEMIES, HOLDS, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, startOf, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
-  ON_FOOT, TICK_MS, type Doing, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityAfar, type EntityDelta, type EntityFull, type PoseAfar, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireBarter, type WirePerson, type WireMateTale, type WireSeeker, type WireVitals, type FindState, type ZoneDef, type ZoneId,
+  ON_FOOT, TICK_MS, type Doing, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityAfar, type EntityDelta, type EntityFull, type EntityKind, type ProvingServerMsg, type PoseAfar, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireBarter, type WirePerson, type WireMateTale, type WireSeeker, type WireVitals, type FindState, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
 import type { BankView, ClientEntity, ClientState, DeskView, FriendsView, PredictedCast, QuestView, SceneView, ShopView, TaleView, TownsView, FrontView, SquadView, WarView, WorldView } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
 import { townRadius } from './townGround.ts';
 import { EntityTrack } from '../net/Interpolation.ts';
 import type { InviteView, PartyView, PingView } from './party/partyState.ts';
+import { areRivals, heard, type ProvingView } from './proving.ts';
 
 /** Client entity plus the bookkeeping only the game core touches. */
 export interface GameEntity extends ClientEntity {
@@ -123,6 +124,7 @@ export class GameState implements ClientState {
   hoverId: number | null = null;
   dev = false;
   desk: DeskView | null = null;
+  proving: ProvingView | null = null;
   ephemeral = false;
   quests: QuestView = NO_QUESTS;
   bank: BankView | null = null;
@@ -252,6 +254,7 @@ export class GameState implements ClientState {
     this.finds = new Map();
     this.towns = NO_TOWNS;
     this.war = PEACE;
+    this.proving = null;
     this.front = null; this.trouble = []; this.great = []; this.ownCamp = null; this.halls = { list: [], at: 0 }; this.council = { list: [], at: 0 };
     this.town = null;
     this.shop = null;
@@ -386,6 +389,16 @@ export class GameState implements ClientState {
     if (e.isSelf) this.me = e;
     return e;
   }
+  /** Somebody I may fight: an enemy, or on the Proving Ground whoever is on the other side. */
+  private against(kind: EntityKind, id: number, meta: EntityFull['meta']): boolean {
+    if (kind === 'enemy') return meta?.friend !== true;
+    return kind === 'player' && areRivals(this.proving, this.selfId, id);
+  }
+  setProving(m: ProvingServerMsg): void {
+    this.proving = heard(this.proving, m);
+    for (const e of this.entities.values()) if (e.kind === 'player') e.hostile = this.against(e.kind, e.id, e.meta);
+  }
+
   /** Told of a body whose place somebody else has taken. */
   onStale: ((e: GameEntity) => void) | null = null;
 
@@ -396,7 +409,7 @@ export class GameState implements ClientState {
       id: full.id, kind: full.k, def: full.d, name: full.n, level: full.lvl,
       x: trueX(full.x), y: 0, z: full.z, sheet: sheetOf(full.x), yaw: full.yaw, speed: 0, vx: 0, vz: 0, grounded: full.h <= 0.01, mode: ON_FOOT, mount: null,
       hp: full.hp, maxHp: full.mhp, state: full.st, target: full.tgt, cast: full.cast, auras: full.auras,
-      lootable: full.loot ?? false, hide: full.hide ?? false, meta: full.meta ?? {}, isSelf, hostile: full.k === 'enemy' && full.meta?.friend !== true,
+      lootable: full.loot ?? false, hide: full.hide ?? false, meta: full.meta ?? {}, isSelf, hostile: this.against(full.k, full.id, full.meta),
       net: { ...full }, view: null, seatedOn: null, unseen: false,
       track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? (isHound(full.d) ? HOUND_SCALE : isSmall(full.d) ? SMALL_SCALE : 1), vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, spent: false, shownCarry: false, shownDoing: null, shownGear: undefined, footfalls: 0, poseDebt: 0,
       strikeAt: 0, strikeAbil: null, releasedCast: null, rank: enemy?.rank ?? 'normal', flashedAt: -Infinity, knockX: 0, knockZ: 0, isAfar: false, lag: 0, beat: TICK_MS, there: 0, moved: true, placed: false,

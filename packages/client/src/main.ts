@@ -1,4 +1,4 @@
-import type { ClassId, SceneId, ZoneId } from '@frontier/shared';
+import { AT_HOME, type ClassId, type SceneId, type ZoneId } from '@frontier/shared';
 import { installGameDebug } from './debug/gameDebug.ts';
 import { createDevBar, type DevBar } from './debug/devBar.ts';
 import { browserName, reportFrames } from './debug/frameLog.ts';
@@ -152,7 +152,7 @@ function createSandboxFront(zone: ZoneId): Front {
     rememberCharacter(name, classId);
     enter({ name, classId, scene: params.scene }, zone);
   };
-  const open = () => { entry ??= createEntryScreen({ root: uiRoot, name: params.name, classId: params.classId, onSelect: cast, onPlay: play }); };
+  const open = () => { entry ??= createEntryScreen({ root: uiRoot, proving: zone === 'proving_pit', name: params.name, classId: params.classId, onSelect: cast, onPlay: play }); };
   let first = true;
   return {
     open() {
@@ -193,13 +193,19 @@ function tellFrames(): void {
   }, (r) => api.frames(r));
 }
 
+/** The Proving Ground plays by the rules of the second world. Whoever opens its page without saying so is sent on; nothing of that is remembered, or the next visit to the game would begin there. */
+function toProvingGround(zone: ZoneId): boolean {
+  if (zone !== 'proving_pit' || !AT_HOME) return false;
+  const url = new URL(location.href); url.searchParams.set('world', 'frontline'); location.replace(url); return true;
+}
+
 /** Which kind of server is this? Everything after depends on it, so keep asking until it answers. */
 async function start(): Promise<void> {
   let renewing = false;
   const ask = async (): Promise<boolean> => {
     try {
       const info = await api.config(), { ephemeral, startZone, frames } = info;
-      if (!asTold(info)) return new Promise(() => {});
+      if (!asTold(info) || toProvingGround(startZone)) return new Promise(() => {});
       if (frames) tellFrames();
       front = createFront(ephemeral, startZone);
       // While the player finds their password, the world gets built.

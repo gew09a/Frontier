@@ -7,10 +7,18 @@ import { PLAIN_ATTACKER, type Attacker } from './model.ts';
 
 export const isAlive = (e: Entity | undefined | null): e is Entity => !!e && e.state !== 'dead';
 
-/** No PvP in v1: only the other side can ever be hurt, and townsfolk by nobody. */
-export function isHostile(a: { kind: Entity['kind'] }, b: Entity): boolean {
+/** Whoever does something: somebody, or what is left of him in a blow under way. A companion acts for its owner. */
+type Doer = { readonly kind: Entity['kind']; readonly id: number; readonly owner?: number };
+/** Only the other side can ever be hurt, and townsfolk by nobody. Another player only where players fight each other (Zone.duel). */
+export function isHostile(zone: Zone, a: Doer, b: Entity): boolean {
   if (b.kind === 'enemy') return a.kind !== 'enemy' && !b.friend;
-  return b.kind === 'player' && a.kind === 'enemy';
+  return b.kind === 'player' && (a.kind === 'enemy' || (zone.duel !== null && zone.duel.rivals(a.owner ?? a.id, b.id)));
+}
+/** Whom a circle of his gathers: those he fights, or his friends. `usual`: the kind that is everywhere else; where players fight each other it is not a question of kind. */
+export type Gathers = Entity['kind'] | ((e: Entity) => boolean);
+export function gathers(zone: Zone, by: Doer, friends: boolean, usual: Entity['kind']): Gathers {
+  if (by.kind === 'enemy' || !zone.duel) return usual;
+  return friends ? (e) => e.kind === 'player' && !isHostile(zone, by, e) : (e) => isHostile(zone, by, e);
 }
 
 export const livingPlayer = (zone: Zone, id: number | null): PlayerEntity | null => {
@@ -20,6 +28,17 @@ export const livingPlayer = (zone: Zone, id: number | null): PlayerEntity | null
 export const livingEnemy = (zone: Zone, id: number | null): EnemyEntity | null => {
   const e = id === null ? undefined : zone.enemies.get(id);
   return e && e.state !== 'dead' ? e : null;
+};
+
+/** Whom this player can fight: an enemy, or a rival. */
+export const livingFoe = (zone: Zone, p: PlayerEntity, id: number | null): EnemyEntity | PlayerEntity | null => {
+  const e = livingEnemy(zone, id), r = e || !zone.duel ? null : livingPlayer(zone, id);
+  return e ?? (r && isHostile(zone, p, r) ? r : null);
+};
+/** And whom he can help. */
+export const livingFriend = (zone: Zone, p: PlayerEntity, id: number | null): PlayerEntity | null => {
+  const f = livingPlayer(zone, id);
+  return f && !isHostile(zone, p, f) ? f : null;
 };
 
 /** Over the ground, or straight through the water (shared diving.ts). */
@@ -111,9 +130,9 @@ export function offLevel(zone: Zone, e: Entity, y: number | undefined): number {
   return Math.max(0, Math.abs(e.move.y - at) - TALL);
 }
 /** Living members of `side` whose body touches the circle, nearest first, at most `max`. `y`: how high it lies, under water (`heightOf`). */
-export function inCircle(zone: Zone, side: Entity['kind'], x: number, z: number, r: number, max: number, y?: number): Entity[] {
+export function inCircle(zone: Zone, side: Gathers, x: number, z: number, r: number, max: number, y?: number): Entity[] {
   // 2 m covers the biggest body radius, which the grid (centres only) does not know about.
-  const off = zone.underland ? acrossFrom(x, z) : 0, test = (e: Entity): boolean => e.kind === side && e.state !== 'dead' && !isAloft(e) && Math.hypot(trueDx(x, e.move.x), e.move.z - z, offLevel(zone, e, y)) <= r + e.radius;
+  const off = zone.underland ? acrossFrom(x, z) : 0, test = (e: Entity): boolean => (typeof side === 'string' ? e.kind === side : side(e)) && e.state !== 'dead' && !isAloft(e) && Math.hypot(trueDx(x, e.move.x), e.move.z - z, offLevel(zone, e, y)) <= r + e.radius;
   const hits = around(zone, x, z, r + 2, found).filter(test);
   // Near the mouth of a cave a circle reaches over the line.
   if (off !== 0) for (const e of zone.grid.query(x + off, z, r + 2, found)) if (joined(x, z, e.move.x, e.move.z) && test(e)) hits.push(e);

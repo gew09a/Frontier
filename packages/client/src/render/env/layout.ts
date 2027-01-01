@@ -20,6 +20,8 @@ export interface Layout {
   /** How far past the bounds grass and pebbles are scattered. */
   fringe: number;
   extent: number;
+  /** Metres between two points of the ground; left out: 0.78. */
+  cell?: number;
   grassCount: number; flowerCount: number; pebbleCount: number;
 }
 

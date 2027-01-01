@@ -69,6 +69,7 @@ const HANDLERS: Handlers = {
   find: act,
   craft: act,
   front: act,
+  proving: ({ world, player }, msg) => zoneOf(world, player).proving?.ask(player, msg),
   skin: act,
   civic: act,
   talents: act,

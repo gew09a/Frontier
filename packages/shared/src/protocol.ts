@@ -24,6 +24,7 @@ import type { OwnerDevCommand, OwnerServerMsg } from './protocol/dev.ts';
 import type { WorldClientMsg, WorldDevCommand, WorldServerMsg } from './protocol/worldserver.ts';
 import type { FindClientMsg, FindDevCommand, FindEvent, FindServerMsg } from './protocol/finds.ts';
 import type { CraftClientMsg, CraftDevCommand, CraftEvent, CraftServerMsg } from './protocol/crafts.ts';
+import type { ProvingClientMsg, ProvingServerMsg } from './protocol/proving.ts';
 import type { TalentClientMsg, TalentDevCommand, TalentEvent, TalentSelf } from './protocol/talents.ts';
 
 /**
@@ -75,7 +76,9 @@ export type ClientMsg =
   /** Refused unless the server runs with dev commands enabled. */
   | { t: 'dev'; cmd: DevCommand }
   | ContentClientMsg | TalentClientMsg
-  | FindClientMsg | CraftClientMsg | FrontClientMsg;
+  | FindClientMsg | CraftClientMsg | FrontClientMsg
+  /** Only where the Proving Ground is (see world/proving/ of the server). */
+  | ProvingClientMsg;
 
 export type SceneId = 'briarvale' | 'combat_sandbox' | 'player_town' | 'frontier_skirmish' | 'active_siege' | 'ai_stronghold';
 
@@ -417,7 +420,7 @@ export type ServerMsg =
   | FriendServerMsg
   | BarterServerMsg
   | WarServerMsg
-  | FrontServerMsg
+  | FrontServerMsg | ProvingServerMsg
   | TroubleServerMsg | CouncilServerMsg | HallServerMsg | AwayServerMsg | DeepServerMsg
   | { t: 'chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' | 'party' }
   | { t: 'notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' | /** Somebody or something says it whom one does not see. */ 'heard' }
@@ -430,4 +433,5 @@ export * from './protocol/content.ts';
 export type * from './protocol/finds.ts';
 export * from './protocol/dev.ts';
 export type * from './protocol/crafts.ts';
+export type * from './protocol/proving.ts';
 export * from './protocol/talents.ts';

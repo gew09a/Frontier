@@ -17,6 +17,7 @@ import { valeCollision } from './valeCollision.ts';
 import { createNodeCollision, type NodeCollision } from './nodeCollision.ts';
 import { createDungeonCollision, type DungeonCollision } from './party/dungeonCollision.ts';
 import { applyVitals, partyView, pinged } from './party/partyState.ts';
+import { createGates, pitGates } from './proving.ts';
 import type { GameEntity, GameState } from './State.ts';
 import { holdGround } from './holdGround.ts';
 import { setDeep, tellLines, tellOfHalls, tellOfTrouble } from '@frontier/shared/frontline';
@@ -100,6 +101,8 @@ export function createSession(d: SessionDeps): Session {
   let nodeCollision: NodeCollision | null = null;
   /** Of the dungeon I am in. A new one for every visit, and for every jump inside. */
   let halls: DungeonCollision | null = null;
+  /** Of the pit, while I am in it. */
+  let gates: ReturnType<typeof createGates> | null = null;
   let sceneSent = false;
   const confirmed = { x: 0, y: 0, z: 0, sheet: 0 };
   let nextPing = 0;
@@ -171,6 +174,8 @@ export function createSession(d: SessionDeps): Session {
     if (!isDungeon(zone)) state.dungeon = null;
     if (!state.zoneDef) { d.onRefused(`This client does not know the zone "${zone}".`, 'unknown_zone'); return; }
     world = collisionOf(state.zoneDef);
+    gates = zone === 'proving_pit' ? createGates(world) : null;
+    gates?.set(state.proving?.s.shut ?? true);
     director.clear();
     interp.reset();
     impacts.reset();
@@ -303,6 +308,11 @@ export function createSession(d: SessionDeps): Session {
       case 'trouble': tellOfTrouble(m.list); state.trouble = m.list; troubleGround.set(m.list); bus.emit({ e: 'local:trouble' }); break;
       case 'own_camp': state.ownCamp = m.camp; bus.emit({ e: 'local:trouble' }); break;
       case 'great': state.great = m.list; bus.emit({ e: 'local:trouble' }); break;
+      case 'proving': case 'provingReport':
+        state.setProving(m);
+        if (m.t === 'proving') { pitGates.shut = m.s.shut; if (gates?.set(m.s.shut)) prediction.collisionChanged(); }
+        bus.emit({ e: 'local:proving', report: m.t === 'provingReport' });
+        break;
       case 'halls': tellOfHalls(m.list); hallGround.set(m.list); state.halls = { list: m.list, at: performance.now() }; bus.emit({ e: 'local:halls' }); break;
       case 'squad': state.squad = { squad: m.squad, again: m.again, at: performance.now() }; break;
       case 'away': bus.emit({ e: 'local:away', ms: m.ms, lines: m.lines, front: m.front }); break;

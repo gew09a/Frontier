@@ -10,7 +10,7 @@ import { dropPeacefulAuras, spendAuras } from './auras.ts';
 import { houndOf } from './companions.ts';
 import { fireAbility } from './effects.ts';
 import { gainResource } from './resources.ts';
-import { onLevel, hadInSight, inPlayerRange, livingEnemy, livingPlayer } from './rules.ts';
+import { onLevel, hadInSight, inPlayerRange, livingFoe, livingFriend } from './rules.ts';
 import { settleSwing, stopCasting } from './stopCasting.ts';
 
 /**
@@ -102,7 +102,7 @@ export function resetCasting(p: PlayerEntity): void {
 /** Friendly spells fall back to the caster, so a healer never has to deselect the enemy. */
 function resolveTarget(zone: Zone, p: PlayerEntity, def: Ability, id: number | null): number | null {
   if (def.target === 'enemy') return id;
-  if (def.target === 'ally') return livingPlayer(zone, id)?.id ?? p.id;
+  if (def.target === 'ally') return livingFriend(zone, p, id)?.id ?? p.id;
   return null;
 }
 
@@ -120,7 +120,7 @@ function check(zone: Zone, p: PlayerEntity, def: Ability, target: number | null)
 function checkTarget(zone: Zone, p: PlayerEntity, def: Ability, id: number | null): CastFailReason | null {
   if (def.target === 'self' || def.target === 'none') return null;
   if (id === null || !zone.entities.has(id)) return 'noTarget';
-  const t = def.target === 'enemy' ? livingEnemy(zone, id) : livingPlayer(zone, id);
+  const t = def.target === 'enemy' ? livingFoe(zone, p, id) : livingFriend(zone, p, id);
   if (!t) return 'badTarget';
   if (t === p) return null;
   if (!inPlayerRange(p, t, def.range) || (def.range <= CLOSE_M && !onLevel(zone, p, t))) return 'range';
@@ -168,7 +168,7 @@ function release(zone: Zone, p: PlayerEntity, def: Ability, target: number | nul
 /** Attacking someone means you are fighting them: no second button needed for auto-attack. */
 function startAutoAttack(zone: Zone, p: PlayerEntity, def: Ability, target: number | null): void {
   if (def.target !== 'enemy' || p.self.auto) return;
-  if (!livingEnemy(zone, p.target)) p.target = target;
+  if (!livingFoe(zone, p, p.target)) p.target = target;
   p.self.auto = true;
 }
 
@@ -188,7 +188,7 @@ export function advanceCasting(zone: Zone, p: PlayerEntity, now: number): void {
       if (p.casting.end > now) {
         // A dead target ends the cast at once instead of letting it run into nothing.
         const { def, target } = p.casting;
-        if (target !== null && (def.target === 'enemy' ? !livingEnemy(zone, target) : !livingPlayer(zone, target))) stopCasting(zone, p, 'invalid');
+        if (target !== null && (def.target === 'enemy' ? !livingFoe(zone, p, target) : !livingFriend(zone, p, target))) stopCasting(zone, p, 'invalid');
         else return;
         continue;
       }

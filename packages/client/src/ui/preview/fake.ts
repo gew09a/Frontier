@@ -113,6 +113,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
     useSlot(slot) { const x = state.bar[slot]; if (!x) return; if (x in ABILITIES) intents.castAbility(x); else bus.emit({ e: 'local:useGood', entry: x }); },
     setBar(bar) { state.self.bar = bar; (state as { bar: typeof bar }).bar = bar; bus.emit({ e: 'local:bar' }); },
     learnTalents(t) { setTimeout(() => { learn(t); bus.emit({ e: 'local:build' }); bus.emit({ e: 'local:bar' }); }, 60); },
+    proving() {},
     respec() { intents.learnTalents(NO_TALENTS); },
     castAbility(abil) {
       const def = state.ability(abil) ?? { ...ABILITIES[abil]! };

@@ -4,7 +4,7 @@ import { forEach } from '../faults.ts';
 import { emitAt, rouse, type Zone } from '../zone.ts';
 import { damage, heal } from './damage.ts';
 import { NEUTRAL_MODS, type ActiveAura, type Attacker } from './model.ts';
-import { heightOf, inCircle } from './rules.ts';
+import { gathers, heightOf, inCircle, isHostile } from './rules.ts';
 import { stopCasting } from './stopCasting.ts';
 
 /** Republish after any change: modifiers for the simulation, a fresh array for snapshots. */
@@ -23,9 +23,14 @@ const wardOf = (def: AuraDef, by: Attacker, e: Entity): number => (def.absorb ? 
 
 /** `ward`: how much it swallows, for wards made of something else (see the effect of that name). Those add up, up to a third of the bearer's health. */
 export function applyAura(zone: Zone, e: Entity, id: string, by: Attacker, at: number, ward?: number): void {
-  const def = resolveAura(id, by.build);
+  let def = resolveAura(id, by.build);
   // Neither stunned nor nailed down: a boss that stands still is no boss.
   if ((def.stun || def.speedMult === 0) && e.kind === 'enemy' && e.def.stunImmune) return;
+  if (zone.duel && e.kind === 'player' && by.kind !== 'enemy' && def.harmful && isHostile(zone, by, e)) {
+    const ms = zone.duel.lasts(e, def, zone.now);
+    if (ms <= 0) return;
+    if (ms !== def.durationMs) def = { ...def, durationMs: ms };
+  }
   rouse(zone, e);
   const old = e.activeAuras.find((a) => isSame(a, def, by.id));
   const every = def.tick?.everyMs ?? def.pulse?.everyMs ?? Infinity;
@@ -115,7 +120,7 @@ function tickAuras(zone: Zone, e: Entity): void {
     while (pulse && a.nextTick <= zone.now && a.nextTick <= a.end && e.state !== 'dead') {
       a.nextTick += pulse.everyMs;
       const hit = { base: pulse.base * a.by.skill, coeff: pulse.coeff * a.by.skill, abil: a.def.id, school: a.def.school, kind: 'direct' } as const;
-      for (const foe of inCircle(zone, e.kind === 'enemy' ? 'player' : 'enemy', e.move.x, e.move.z, pulse.r, pulse.max, heightOf(zone, e))) damage(zone, a.by, foe, hit);
+      for (const foe of inCircle(zone, gathers(zone, a.by, false, e.kind === 'enemy' ? 'player' : 'enemy'), e.move.x, e.move.z, pulse.r, pulse.max, heightOf(zone, e))) damage(zone, a.by, foe, hit);
     }
   }
   if (e.activeAuras.some((a) => a.end <= zone.now)) removeAuras(zone, e, (a) => a.end <= zone.now);

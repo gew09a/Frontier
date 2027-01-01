@@ -20,6 +20,7 @@ import { oursLine } from './oursLine.ts';
 import { outposts } from './outpostGround.ts';
 import { troubleGround } from './troubleGround.ts';
 import type { FrontFeed, showFront } from '../render/frontline/feed.ts';
+import { pitGates } from './proving.ts';
 import { townGround } from './townGround.ts';
 
 /**
@@ -107,6 +108,7 @@ const SCENERY: Readonly<Partial<Record<ZoneId, () => Promise<(zone: ZoneDef) => 
     return vale.valeSteps;
   },
   ...Object.fromEntries(DUNGEON_IDS.map((id) => [id, async () => { const [hall] = await Promise.all([import('../render/env/dungeon/index.ts'), MODELS ? import('../render/env/dungeon/carved.ts').then((c) => c.loadCarved()) : null]); return hall.dungeonSteps; }])),
+  proving_pit: async () => (await import('../render/env/proving/index.ts')).pitSteps(() => pitGates.shut),
   continent: async () => {
     const [land, towns, war] = await Promise.all([import('../render/env/continent/index.ts'), import('../render/env/settlements/source.ts'), import('../render/env/continent/war/feed.ts')]);
     const front = AT_HOME ? null : Promise.all([import('../render/frontline/standing.ts'), import('../render/frontline/feed.ts'), import('../render/frontline/wargates.ts'), import('../render/frontline/halls.ts'), import('../render/frontline/line.ts')]);

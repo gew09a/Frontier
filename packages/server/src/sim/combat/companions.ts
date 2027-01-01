@@ -5,7 +5,7 @@ import { forEach } from '../faults.ts';
 import { addEntity, removeEntity, type Zone, walks } from '../zone.ts';
 import { emitFire, launch } from './effects.ts';
 import type { Attacker, Payload } from './model.ts';
-import { canSee, edgeDistance, livingEnemy, onLevel, snapshotAttacker } from './rules.ts';
+import { canSee, edgeDistance, livingFoe, onLevel, snapshotAttacker } from './rules.ts';
 
 /**
  * Hounds. A companion follows its owner and bites whatever the owner is fighting, with a share of
@@ -105,9 +105,9 @@ export function sendHound(zone: Zone, p: PlayerEntity, by: Attacker, abil: strin
 }
 
 /** What the owner is fighting. Merely looking at something is no order. */
-function prey(zone: Zone, p: PlayerEntity): EnemyEntity | null {
-  const e = livingEnemy(zone, p.target);
-  return e && e.state !== 'evade' && p.state !== 'dead' && (p.self.auto || e.threat.entries.has(p.id)) ? e : null;
+function prey(zone: Zone, p: PlayerEntity): EnemyEntity | PlayerEntity | null {
+  const e = livingFoe(zone, p, p.target);
+  return e && e.state !== 'evade' && p.state !== 'dead' && (p.self.auto || (e.kind === 'enemy' && e.threat.entries.has(p.id))) ? e : null;
 }
 
 const cmd: MoveCommand = { seq: 0, mx: 0, mz: 0, yaw: 0, jump: false };
@@ -161,7 +161,7 @@ function follow(zone: Zone, e: NpcEntity): void {
   if (foe) bite(zone, p, e, foe);
 }
 
-function bite(zone: Zone, p: PlayerEntity, e: NpcEntity, foe: EnemyEntity): void {
+function bite(zone: Zone, p: PlayerEntity, e: NpcEntity, foe: EnemyEntity | PlayerEntity): void {
   if (zone.now < e.nextSwingAt || zone.now < e.pack!.busyUntil || edgeDistance(e, foe) > BITE.reach || !onLevel(zone, e, foe) || !canSee(zone, e, foe)) return;
   const hitAt = zone.now + BITE.impactMs, due = e.nextSwingAt > zone.now - TICK_MS ? e.nextSwingAt : zone.now;
   e.nextSwingAt = due + BITE.everyMs / ((1 + talentMods(p.talents).pet.haste) * p.mods.petHaste);

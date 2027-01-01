@@ -6,7 +6,7 @@ import { dropPeacefulAuras } from './auras.ts';
 import { emitFire, impactDelay, launch } from './effects.ts';
 import type { Payload } from './model.ts';
 import { gainResource } from './resources.ts';
-import { canSee, edgeDistance, inPlayerRange, snapshotAttacker, onLevel } from './rules.ts';
+import { canSee, edgeDistance, inPlayerRange, livingFoe, snapshotAttacker, onLevel } from './rules.ts';
 
 interface AutoDef { base: number; coeff: number; school: School; intervalMs: number; impactDelayMs: number; projectileSpeed?: number }
 
@@ -40,8 +40,8 @@ export const runPlayerSwings = (zone: Zone): void => forEach(zone, zone.players,
 
 function playerSwing(zone: Zone, p: PlayerEntity): void {
   if (!p.self.auto) return;
-  const target = p.target === null ? undefined : zone.enemies.get(p.target);
-  if (p.state === 'dead' || !target || target.state === 'dead') { p.self.auto = false; return; }
+  const target = livingFoe(zone, p, p.target);
+  if (p.state === 'dead' || !target) { p.self.auto = false; return; }
   if (p.casting || p.mods.stunned || target.state === 'evade' || zone.now < p.nextSwingAt) return;
   // Whoever has just been sung to sleep is not woken by one's own wand: the weapon waits until he is up, or until another one is looked at. Second world only.
   if (!AT_HOME && target.activeAuras.some((a) => a.def.fragile)) return;

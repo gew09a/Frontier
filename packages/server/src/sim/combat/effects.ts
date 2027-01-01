@@ -1,4 +1,4 @@
-import { xFor, DIVING, arrivalMs, chargeAt, insideShape, startDash, type Ability, type AbilityDef, type Effect } from '@frontier/shared';
+import { resolveAbility, xFor, DIVING, arrivalMs, chargeAt, insideShape, startDash, type Ability, type AbilityDef, type Effect } from '@frontier/shared';
 import { round2, round3, type Entity, type PlayerEntity } from '../entities.ts';
 import { takeOut } from '../faults.ts';
 import { emitAt, type Zone } from '../zone.ts';
@@ -9,7 +9,7 @@ import { placeField } from './fields.ts';
 import type { Attacker, Impact, Payload } from './model.ts';
 import { trigger } from './procs.ts';
 import { gainResource } from './resources.ts';
-import { behindDoor, heightOf, against, distance, inCircle, isAlive, isHostile, snapshotAttacker } from './rules.ts';
+import { behindDoor, gathers, heightOf, against, distance, inCircle, isAlive, isHostile, snapshotAttacker } from './rules.ts';
 import { stopCasting } from './stopCasting.ts';
 import { summon } from './summon.ts';
 import { addThreatTo, calmDown, tauntEnemy } from './threat.ts';
@@ -36,7 +36,7 @@ export function impactDelay(src: Entity, target: Entity | null, def: { projectil
 /** Cone, line and self areas are decided when the button goes off: what was in front of you gets hit. */
 function areaTargets(zone: Zone, src: Entity, def: AbilityDef, target: Entity | null): Entity[] {
   const { x, z, yaw } = src.move, y = heightOf(zone, src);
-  const foe = (src.kind === 'player') === (def.allies === true) ? 'player' : 'enemy';
+  const foe = gathers(zone, src, def.allies === true, (src.kind === 'player') === (def.allies === true) ? 'player' : 'enemy');
   switch (def.area.k) {
     case 'line': {
       const { r, width, maxTargets } = def.area, toward = target ? Math.atan2(xFor(x, target.move.x) - x, target.move.z - z) : yaw;
@@ -162,7 +162,7 @@ export function runImpacts(zone: Zone): void {
 
 function land(zone: Zone, i: Impact): void {
   if (i.zone) {
-    const foe = (i.by.kind === 'player') === (i.zone.allies === true) ? 'player' : 'enemy';
+    const foe = gathers(zone, i.by, i.zone.allies === true, (i.by.kind === 'player') === (i.zone.allies === true) ? 'player' : 'enemy');
     for (const e of inCircle(zone, foe, i.zone.x, i.zone.z, i.zone.r, i.zone.max, i.zone.y)) applyEffects(zone, i.by, i.payload, e);
     return;
   }
@@ -179,7 +179,7 @@ export function applyEffects(zone: Zone, by: Attacker, payload: Payload, dst: En
   let interrupted = false, dealt = amount;
   for (const f of payload.effects) {
     if (dst.state === 'dead' && !(f.t === 'leech' || f.t === 'kindle' || f.t === 'splash')) continue;
-    const hostile = isHostile(by, dst);
+    const hostile = isHostile(zone, by, dst);
     switch (f.t) {
       case 'damage': {
         const mult = (wasHelpless || interrupted ? f.vsStunned ?? 1 : 1) * against(dst, f.vs) * by.skill;
@@ -210,6 +210,7 @@ export function applyEffects(zone: Zone, by: Attacker, payload: Payload, dst: En
         if (hostile && dst.state !== 'evade' && dst.cast?.interruptible) {
           interrupted = stopCasting(zone, dst, 'interrupted', by.id);
           if (interrupted && dst.kind === 'enemy') dst.lockedUntil = zone.now + f.lockoutMs;
+          if (interrupted && dst.kind === 'player') lockOut(dst, zone.now + f.lockoutMs);
           const p = interrupted && !by.echo ? zone.players.get(by.id) : undefined;
           if (p) trigger(zone, p, 'interrupt', { abil: payload.abil, school: payload.school, target: dst });
         }
@@ -217,6 +218,13 @@ export function applyEffects(zone: Zone, by: Attacker, payload: Payload, dst: En
       default: break; // caster-side effects already ran in runSelfEffects
     }
   }
+}
+
+/** A player who was interrupted can walk, strike and do what goes off at once; whatever needs casting has to wait. He sees it as the cooldown it is. */
+function lockOut(p: PlayerEntity, until: number): void {
+  const cds = { ...p.self.cds };
+  for (const id in p.build.known) if ((resolveAbility(id, p.build)?.castMs ?? 0) > 0) cds[id] = Math.max(cds[id] ?? 0, Math.round(until * 10) / 10);
+  p.self.cds = cds;
 }
 
 /** Nobody drags a champion about, nor what has no feet: those only feel the pull. */
@@ -240,7 +248,7 @@ function splash(zone: Zone, by: Attacker, payload: Payload, dst: Entity, amount:
   if (amount < 1) return;
   // Already rolled, and already what this attacker does: only what the others are made of still counts.
   const plain: Attacker = { ...by, power: 0, crit: 0, done: 1, skill: 1, echo: true };
-  for (const e of inCircle(zone, dst.kind, dst.move.x, dst.move.z, r, max + 1, heightOf(zone, dst))) if (e !== dst) damage(zone, plain, e, { base: amount, coeff: 0, school: payload.school, abil: payload.abil, kind: 'direct' });
+  for (const e of inCircle(zone, gathers(zone, by, false, dst.kind), dst.move.x, dst.move.z, r, max + 1, heightOf(zone, dst))) if (e !== dst) damage(zone, plain, e, { base: amount, coeff: 0, school: payload.school, abil: payload.abil, kind: 'direct' });
 }
 
 /** Whoever has lost the largest share of their health near this player, themselves included. */
@@ -250,7 +258,7 @@ function mostHurt(zone: Zone, id: number, r: number): PlayerEntity | null {
   let best: PlayerEntity | null = null, least = 1;
   for (const p of zone.players.values()) {
     const share = p.hp / p.stats.maxHp;
-    if (p.state !== 'dead' && share < least && distance(me, p) <= r) { best = p; least = share; }
+    if (p.state !== 'dead' && share < least && !isHostile(zone, me, p) && distance(me, p) <= r) { best = p; least = share; }
   }
   return best;
 }

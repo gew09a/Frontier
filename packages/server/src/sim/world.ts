@@ -49,6 +49,8 @@ export interface World {
   startZone: Zone;
   /** The frontier's node state, or null when only a sandbox runs. */
   living: LivingWorld | null;
+  /** On the Proving Ground somebody has changed his class, and with it he is somebody new: whoever holds the line to him has to know. */
+  onBecame?: (old: PlayerEntity, now: PlayerEntity) => void;
 }
 
 export interface WorldOptions {
@@ -130,6 +132,7 @@ export function tickWorld(world: World, now: number, lateMs = 0): void {
     else if (movePlayer(world, d.player, d.to, d.at) && d.up && d.player.mount !== null) d.player.move.y += d.up;
   }
   for (const p of tendCopies(world)) leaveCopy(world, p);
+  for (const zone of world.zones.values()) zone.proving?.after();
   tendParties(world);
   if (failed) throw failed;
 }

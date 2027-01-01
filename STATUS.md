@@ -1,3 +1,8 @@
+# The Proving Ground: the pit (2027-01-01)
+- **Players fight each other, one, three or five to a side**, with `npm run proving` and nowhere else (docs/guests/proving_ground.md). Best of three rounds, bots in empty places, class, talents, gear and rank to be changed at any time, and after each round what every ability did.
+- `tests/bots/proving/duels.ts` lets every tree fight every other in seconds; the numbers, and what is still uneven, in docs/guests/classes.md.
+- Not built: bosses and the field for them. Not measured: a real graphics card, five against five, and how a class feels in somebody's hands.
+
 # The Crossing: the dev panel (2026-12-31)
 - The window "Developer" has this world's own pages: gear by power, its places and front, its quests (docs/FRONTLINE.md, "Trying it out"). The rights are as they were: what moves the war is answered on a server for building the game and refused online, also to the owner.
 - Its main buttons could not be clicked in either world since the glass look: they jumped away when pressed. Mended.

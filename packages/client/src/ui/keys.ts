@@ -13,6 +13,9 @@ export const UI_KEYS: readonly { label: string; codes: readonly string[] }[] = [
   FIXED_KEY,
 ];
 
+/** A key is pressed by mistake: in the middle of a round it does nothing, unless one has fallen and no other person is in it. The button always does it. */
+const mayBeginAnew = (state: Ui['g']['state']): boolean => { const s = state.proving!.s; return s.phase !== 'fighting' || (state.me?.state === 'dead' && s.people.filter((p) => p.in && !p.bot).length < 2); };
+
 /** With one of these in hand Esc still closes the window, and every other key does what it always does. */
 const NOT_TEXT: ReadonlySet<string> = new Set(['range', 'checkbox', 'radio']);
 const isTyping = (t: EventTarget | null): boolean =>
@@ -45,9 +48,9 @@ export function installKeys(ui: Ui, bindings: Bindings, { chat, death, dialogs, 
     if (!isTold(id, state)) return false;
     switch (id) {
       case 'chat': chat.focus(); return true;
-      case 'respawn': if (!death.open) return false; death.respawn(); return true;
+      case 'respawn': if (state.proving) { if (!mayBeginAnew(state)) return false; ui.g.intents.proving({ t: 'proving', do: 'start' }); return true; } if (!death.open) return false; death.respawn(); return true;
       case 'map': map(); return true;
-      case 'town': if (AT_HOME) town(); else ui.g.intents.horn(); return true;
+      case 'town': if (state.proving) ui.windows.toggle('proving'); else if (AT_HOME) town(); else ui.g.intents.horn(); return true;
       case 'stores': craft(); return true;
       case 'barter': if (!barter.open) return false; barter.press(); return true;
       case 'finds': if (!AT_HOME || state.zone !== 'continent') return false; ui.windows.toggle('finds'); return true;
