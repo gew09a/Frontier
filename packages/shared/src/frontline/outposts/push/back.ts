@@ -2,12 +2,12 @@ import { hypot } from '../../../exact.ts';
 import { between } from '../../dice.ts';
 import { homeOf } from '../../theatre.ts';
 import { isHomely } from '../first.ts';
-import { setOut, type Round } from '../men.ts';
+import { coming, setOut, type Round } from '../men.ts';
 import { canGive, nextOf } from '../mesh/send.ts';
 import { spread } from '../mesh/spread.ts';
 import { siteNo } from '../net.ts';
 import { answerAt, curve, surgeAt } from '../pace.ts';
-import { warAt, type OutpostWar, type Party, type Push } from '../state.ts';
+import { warAt, type OutpostsWar, type OutpostWar, type Party, type Push } from '../state.ts';
 import type { OutpostsAround } from '../step.ts';
 import { CLASH, MEN, PRESS } from '../tuning.ts';
 import type { OutpostId } from '../types.ts';
@@ -25,15 +25,17 @@ export function pushBack(s: Round, a: OutpostsAround): void {
     if (a.online <= 0) { if (party) off(q.first); return; }
     if (!party) {
       if (p.nextAt === undefined) { set(k, { ...p, nextAt: p.since + q.first }); return; } if (now < p.nextAt || p.force < q.from) return; const next = plan(s, a, p, k); if (!next) { set(k, { ...p, nextAt: now + q.waits }); return; }
-      set(k, { ...p, party: next }); a.news.push({ t: 'gathers', from: next.at, aim: next.aim, men: next.men, ms: next.until - now }); return;
+      set(k, { ...p, party: next }); return;
     }
     const from = siteNo(s.net, party.at), w = warAt(s.net, o, from); let aim = siteNo(s.net, party.aim); if (s.l.side[from] !== 'theirs' || !s.l.fed[from]) { off(pause()); return; }
     // What they wanted is not ours any more, or is being fought over, or no way of theirs leads there now: the next best. With nothing in reach they stay together for a while and wait for their chance.
     let way = wayTo(s, from, aim); if (s.l.side[aim] !== 'ours' || warAt(s.net, o, aim)?.fight || !way) { const next = aimsOf(s, a, p, k, party.men).find((i) => wayTo(s, from, i)); way = null; if (next !== undefined) { aim = next; way = wayTo(s, from, next); set(k, { ...p, party: { ...party, aim: s.net.sites[next]!.id as OutpostId } }); } }
+    // It is said as soon as those who are to come along have set out: then it is known about how many they will be.
+    if (!party.told && now - party.since >= q.tells) { const who = o.pushes![k]!; set(k, { ...who, party: { ...who.party!, told: true } }); a.news.push({ t: 'gathers', from: party.at, aim: who.party!.aim, men: partyOf(o, party), ms: Math.max(0, party.until - now) }); }
     if (now < party.until || w?.fight) return; const all = hasFor(s, from), long = now - party.until;
     if (way && all >= Math.max(q.least, party.men * q.half)) { leave(way, aim, Math.min(all, sizeOf(s, a, p, aim))); return; }
-    // Too few have come for what they wanted: for one of ours with nobody of us beside it they may still do.
-    if (long >= q.waits && all >= q.least) { const next = aimsOf(s, a, { ...p, rounds: 0 }, k, all - 1).find((i) => !(a.near?.[s.net.sites[i]!.id as OutpostId]) && wayTo(s, from, i)); if (next !== undefined) { leave(wayTo(s, from, next)!, next, Math.min(all, Math.max(q.least, takes(warAt(s.net, o, next)!) + 2))); return; } }
+    // Too few have come for what they wanted, and hardly anybody is still on his way: for one of ours with nobody of us beside it they may still do.
+    if (long >= q.waits && all >= q.least && coming(o, party.at, 'theirs') < q.least) { const next = aimsOf(s, a, { ...p, rounds: 0 }, k, all - 1).find((i) => !(a.near?.[s.net.sites[i]!.id as OutpostId]) && wayTo(s, from, i)); if (next !== undefined) { leave(wayTo(s, from, next)!, next, Math.min(all, Math.max(q.least, takes(warAt(s.net, o, next)!) + 2))); return; } }
     if (long >= q.patience) off(pause());
     function leave(chain: readonly number[], to: number, n: number): void { setOut(s, 'theirs', 'take', from, nextOf(chain), to, n).why = 'back'; if (w) w.short = now + q.short; set(k, { ...rest, nextAt: now + pause(), rounds: (p.rounds ?? 0) + 1 }); }
   });
@@ -51,6 +53,8 @@ function goOn(s: Round, a: OutpostsAround): void {
     if (best >= 0) setOut(s, 'theirs', 'take', i, { [i]: best }, best, Math.floor(w.men - q.on.stays)).why = 'back';
   });
 }
+/** So many will go with it as it looks now: who is there beside those who stay, and who is on his way there. */
+export const partyOf = (o: OutpostsWar, p: Party): number => { const w = o.posts[p.at as OutpostId]; return w ? Math.max(PUSH.back.least, Math.min(p.men, Math.round(w.men - PUSH.back.keeps + coming(o, p.at, 'theirs')))) : p.men; };
 /** So many can leave with it. */
 const hasFor = (s: Round, from: number): number => { const w = warAt(s.net, s.o, from); return w ? Math.floor(w.men - PUSH.back.keeps) : canGive(s, from, true); };
 /** As large as it takes for those of us who go together there, and a little by how serious it is. */
