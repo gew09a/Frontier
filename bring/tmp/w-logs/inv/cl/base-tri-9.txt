@@ -1,0 +1,25 @@
+0 min: ours 23 (+0 -0, 0 fell to us by themselves), 301 men out, 1720 in places, surge 0.0
+   push   small 0 with 0.0 (none 0); camps 0 with 0.0, stage 0.0 most 0.0
+   quiet  small 18 with 3.0 (none 0); camps 5 with 9.0, stage 2.0 most 2.0
+   attacks 0, with 0; large none
+60 min: ours 39 (+17 -7, 2 fell to us by themselves), 299 men out, 1408 in places, surge 0.0
+   push   small 17 with 2.6 (none 4); camps 9 with 3.7, stage 1.3 most 2.0
+   quiet  small 4 with 3.0 (none 0); camps 1 with 6.0, stage 2.0 most 2.0
+   attacks 21, with 56; large 25' retake 7:8
+120 min: ours 56 (+32 -9, 4 fell to us by themselves), 343 men out, 1471 in places, surge 0.0
+   push   small 14 with 3.1 (none 2); camps 8 with 5.0, stage 1.2 most 2.1
+   quiet  small 8 with 3.0 (none 0); camps 2 with 13.0, stage 2.1 most 2.1
+   attacks 22, with 77; large 72' retake 7:12, 101' retake 7:8
+180 min: ours 67 (+44 -12, 4 fell to us by themselves), 352 men out, 1410 in places, surge 0.0
+   push   small 14 with 2.8 (none 1); camps 7 with 4.1, stage 1.4 most 2.1
+   quiet  small 14 with 3.2 (none 0); camps 3 with 13.0, stage 2.1 most 2.1
+   attacks 23, with 69; large none
+   grown: o8 to 2.0, 213 m from the last one taken
+   grown: o15 to 2.0, 384 m from the last one taken
+240 min: ours 80 (+57 -16, 6 fell to us by themselves), 356 men out, 1322 in places, surge 0.0
+   push   small 16 with 2.9 (none 2); camps 5 with 4.6, stage 1.2 most 2.0
+   quiet  small 17 with 3.4 (none 0); camps 3 with 13.0, stage 2.2 most 2.2
+   attacks 23, with 67; large none
+   grown: o652 to 2.0, 341 m from the last one taken
+the rules alone, a step of 15 s: 12.95 ms, half 10.97, 90 of 100 20.14, 99 35.21, 999 of 1000 252.73, worst 252.73
+15.26 ms a step, 15 s
