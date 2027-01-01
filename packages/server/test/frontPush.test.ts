@@ -1,0 +1,92 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { installLand } from '@frontier/shared';
+import { FRONT_PLAN as plan, MESH, PRESS, PUSH, beginOutposts, copyOutposts, homeOf, isHomely, layOf, newWar, nodeOf, outpostDeed, outpostNet, outpostsFrom, pressAnswer, quietAt, siteNo, tendOutposts, type Lay, type NodeId, type OutpostId, type OutpostNews, type OutpostsAround, type OutpostsWar, type OutpostWar, type Places, type Push } from '@frontier/shared/frontline';
+import { readLand } from '../src/world/land.ts';
+
+/** Where we push more of them show up, they dig in ahead, and push back; elsewhere there are fewer meanwhile; and all of it ebbs away again (shared outposts/push/). */
+const REAL = readLand(new URL('../../shared/assets/frontline/', import.meta.url)), MIN = 60_000, STEP = 5000, EAST = nodeOf(plan, 'shore.5' as NodeId), NORTH = nodeOf(plan, 'shore.1' as NodeId);
+beforeAll(() => installLand(REAL));
+const net = (): ReturnType<typeof outpostNet> => outpostNet(plan), home = (): number => siteNo(net(), homeOf(plan).id);
+class Field {
+  pool: Record<NodeId, number>; whole: Record<NodeId, number>; p: Places; o: OutpostsWar; now = 0; news: OutpostNews[] = []; dice = { dice: 5 }; readonly took: number[] = []; near: Partial<Record<OutpostId, number>> = {};
+  constructor() {
+    const w = newWar(plan, 0, 1); this.pool = Object.fromEntries(plan.nodes.map((n) => [n.id, w.budget[n.id] ?? 60])) as Record<NodeId, number>; this.whole = { ...this.pool };
+    this.p = { side: (id) => (id === homeOf(plan).id ? 'ours' : 'theirs'), men: (id) => this.pool[id], spare: (id, urgent) => this.pool[id] - (id === homeOf(plan).id ? 9 : this.whole[id] * (urgent ? 0.42 : 0.62)), move: (id, n) => { this.pool[id] += n; }, lack: (id) => Math.max(0, this.whole[id] - this.pool[id]) }; this.o = beginOutposts(plan, this.p, 0);
+  }
+  a(online = 1): OutpostsAround { return { now: this.now, online, alarm: 0, dice: this.dice, near: this.near, news: this.news }; }
+  pass(min: number, online = 1, step = STEP): void { for (let t = 0; t < min * MIN; t += step) { this.now += step; this.o = copyOutposts(this.o); tendOutposts(plan, this.o, this.p, step, this.a(online)); } }
+  lay(): Lay { return layOf(net(), this.o, this.p, home()); }
+  war(i: number): OutpostWar { return this.o.posts[net().sites[i]!.id as OutpostId]!; }
+  /** Somebody throws out whoever is there and holds it: `people` of them, the next one toward `aim` every `every` minutes. */
+  press(aim: { x: number; z: number }, times: number, people: number, every = 5): void {
+    for (let k = 0; k < times; k++) {
+      const l = this.lay(), d = (i: number): number => Math.hypot(net().sites[i]!.x - aim.x, net().sites[i]!.z - aim.z), i = net().sites.map((_, j) => j).filter((j) => net().sites[j]!.post && l.side[j] !== 'ours' && !this.war(j).held && net().near[j]!.some((q) => l.side[q] === 'ours')).sort((x, y) => d(x) - d(y))[0]!, id = net().sites[i]!.id as OutpostId;
+      this.near = { [id]: people }; outpostDeed(plan, this.o, this.p, { t: 'fell', id, n: 99 }, this.a()); outpostDeed(plan, this.o, this.p, { t: 'raise', id }, this.a()); this.took.push(i); this.pass(every, people);
+    }
+  }
+  /** All of theirs: at their fires, in their places, on the road. */
+  men(): number { return net().sites.reduce((m, s, i) => m + (s.post && this.war(i).by === 'theirs' ? this.war(i).men + (this.war(i).lent ?? 0) : 0), 0) + this.o.bands.reduce((m, b) => m + (b.side === 'theirs' ? b.men : 0), 0) + plan.nodes.reduce((m, n) => m + (n.ring > 0 ? this.pool[n.id] : 0), 0); }
+  /** Men at the small nodes of their front, by whether a push is felt there; those nobody has had time to man left out. */
+  fires(felt: boolean): number { const l = this.lay(), all = net().sites.flatMap((s, i) => (s.post && l.side[i] === 'theirs' && l.front[i] && l.fed[i] && !l.camp[i] && this.now - (this.war(i).front ?? this.now) > 5 * MIN && (felt ? (l.push?.at[i] ?? 0) > 0.4 : quietAt(l.push, i) > 0) ? [this.war(i).men] : [])); return all.reduce((m, n) => m + n, 0) / Math.max(1, all.length); }
+  gathers(): Extract<OutpostNews, { t: 'gathers' }>[] { return this.news.filter((n) => n.t === 'gathers'); }
+  backs(): Extract<OutpostNews, { t: 'bandOut' }>[] { return this.news.flatMap((n) => (n.t === 'bandOut' && n.why === 'back' ? [n] : [])); }
+}
+
+describe('a push is seen', () => {
+  it('where several of theirs have been taken close together by more than two of us, with what it threatens before it', () => {
+    const f = new Field(); expect(f.o.pushes).toBeUndefined(); f.press(EAST, 7, 4); const [p, ...more] = f.o.pushes!; expect(more).toEqual([]);
+    expect(p!.force).toBeGreaterThan(0.25); expect(f.took).toContain(siteNo(net(), p!.tip)); const tip = net().sites[siteNo(net(), p!.tip)]!, at = homeOf(plan); expect(tip.x).toBeGreaterThan(at.x + 400);
+    expect(p!.ahead.length).toBeGreaterThan(1); for (const id of p!.ahead) { const i = siteNo(net(), id); expect(net().keys).toContain(i); expect(f.lay().side[i]).toBe('theirs'); expect(f.lay().camp[i]).toBe(true); } expect(p!.town).toBe(EAST.id);
+  });
+  it('not where one or two take one now and then, and not where five take a few in an evening', () => {
+    const two = new Field(); two.press(EAST, 8, 2, 12); expect(two.o.pushes ?? []).toEqual([]); const five = new Field(); five.press(EAST, 6, 5, 20); expect(five.o.pushes ?? []).toEqual([]);
+  });
+  it('counts a crowd that takes a few for more than four who do the same, and keeps two ways apart', () => {
+    const few = new Field(), many = new Field(); few.press(EAST, 6, 4); many.press(EAST, 6, 12); expect(many.o.pushes![0]!.force).toBeGreaterThan(few.o.pushes![0]!.force * 1.3);
+    many.press(NORTH, 7, 12); const [a, b] = many.o.pushes!; expect(Math.hypot(a!.x - b!.x, a!.z - b!.z)).toBeGreaterThan(500); expect(a!.force + b!.force).toBeLessThanOrEqual(PUSH.sum + 0.02);
+  });
+  it('is over an hour or two after the last one, or sooner when nobody is on, and what they have built stays', () => {
+    const f = new Field(); f.press(EAST, 8, 12); const had = f.o.pushes![0]!.force, felt = f.fires(true); f.near = {}; f.pass(50, 4); expect(f.o.pushes![0]!.force).toBeLessThan(had); const built = Math.max(...f.o.pushes![0]!.ahead.map((id) => f.war(siteNo(net(), id)).built)); f.pass(130, 4); expect(f.o.pushes).toBeUndefined();
+    f.pass(60, 4); const l = f.lay(), rim = net().sites.flatMap((s, i) => (s.post && l.side[i] === 'theirs' && l.front[i] && l.fed[i] && !l.camp[i] ? [f.war(i).men] : [])); expect(Math.max(...rim)).toBeLessThanOrEqual(MESH.node.most); expect(rim.reduce((a, b) => a + b, 0) / rim.length).toBeLessThan(felt); expect(Math.max(...net().keys.map((i) => (l.side[i] === 'theirs' ? f.war(i).built : 0)))).toBeGreaterThanOrEqual(Math.min(built, 3) - 0.05);
+  }, 60_000);
+});
+
+describe('more of them show up there', () => {
+  it('about twice as many at a fire before it as on quiet stretches, where there are fewer than on the first morning; and nobody comes out of nothing', () => {
+    const f = new Field(), first = f.fires(false) || 3; const all = f.men(); let fell = 0; for (let k = 0; k < 9; k++) { const l = f.lay(), before = f.men(); void l; f.press(EAST, 1, 12); fell += Math.max(0, before - f.men()); }
+    expect(f.fires(true)).toBeGreaterThan(f.fires(false) * 1.8); expect(f.fires(false)).toBeLessThan(first); expect(f.men()).toBeLessThanOrEqual(all); expect(fell).toBeGreaterThan(10);
+    // They have set out from camps elsewhere and from towns, on foot.
+    const from = new Set(f.news.flatMap((n) => (n.t === 'bandOut' && n.side === 'theirs' && n.job === 'man' ? [n.from] : []))); expect([...from].some((id) => id.includes('.'))).toBe(true); expect([...from].some((id) => id.startsWith('o'))).toBe(true); expect(f.news.some((n) => n.t === 'bandOut' && n.side === 'theirs' && n.job === 'home')).toBe(true);
+  });
+  it('so a second group elsewhere finds fewer of them than without the first', () => {
+    const f = new Field(), calm = new Field(); f.press(EAST, 10, 8); calm.pass(50, 8); const l = calm.lay(), there = net().sites.flatMap((s, i) => (s.post && !isHomely(plan, net(), i) && l.side[i] === 'theirs' && (l.front[i] || l.camp[i]) && Math.hypot(s.x - NORTH.x, s.z - NORTH.z) < Math.hypot(NORTH.x - homeOf(plan).x, NORTH.z - homeOf(plan).z) * 0.8 ? [i] : [])), men = (q: Field): number => there.reduce((m, i) => m + q.war(i).men, 0); expect(there.length).toBeGreaterThan(4); expect(men(f)).toBeLessThan(men(calm) * 0.8);
+  });
+  it('what shows up because of the pace of the whole zone shows up only there', () => { const a = pressAnswer('shore', 0.3, 20), b = pressAnswer('shore', 0.3, 20, 2); expect(b.men).toBe(a.men); expect(b.come).toBe(a.come); expect(b.rate).toBeGreaterThan(a.rate); expect(b.surge).toBe(2); });
+});
+
+describe('they dig in ahead', () => {
+  it('a camp it threatens gets earthworks within the evening, and a good spot behind it becomes a camp; without a push that takes a day', () => {
+    const f = new Field(), calm = new Field(); f.press(EAST, 12, 12, 7); const ahead = new Set<OutpostId>(f.o.pushes![0]!.ahead); for (let k = 0; k < 6 && f.o.pushes; k++) { f.press(EAST, 1, 12, 20); for (const id of f.o.pushes?.[0]?.ahead ?? []) ahead.add(id); } calm.pass(210, 12);
+    const top = (q: Field): number => Math.max(...[...ahead].filter((id) => q.o.posts[id]!.by === 'theirs').map((id) => q.o.posts[id]!.built)); expect(top(f)).toBeGreaterThanOrEqual(2.9); expect(top(calm)).toBeLessThan(2.3);
+  }, 60_000);
+});
+
+describe('they push back', () => {
+  it('out of a camp where they gather first, for some minutes, as many as it takes for those of us who are there', () => {
+    for (const [people, least, most] of [[4, 8, 13], [12, 16, 26]] as const) {
+      const f = new Field(); f.press(EAST, 14, people, 6); const g = f.gathers(), b = f.backs(); expect(g.length).toBeGreaterThan(0); expect(b.length).toBeGreaterThan(0); expect(g[0]!.ms).toBeGreaterThanOrEqual(PUSH.back.gathers[0]); expect(g[0]!.ms).toBeLessThanOrEqual(PUSH.back.gathers[1] + 1);
+      expect(g[0]!.men, `${people} of us`).toBeGreaterThanOrEqual(least); expect(g[0]!.men).toBeLessThanOrEqual(most); for (const q of b) { expect(q.men).toBeGreaterThanOrEqual(PUSH.back.least); expect(q.men).toBeLessThanOrEqual(PRESS.mostMen); }
+    }
+  }, 60_000);
+  it('whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while', () => {
+    const start = (): Field => { const f = new Field(); for (let k = 0; k < 20 && !f.o.pushes?.some((p) => p.party); k++) f.press(EAST, 1, 12, 3); return f; }, party = (f: Field): NonNullable<Push['party']> => f.o.pushes!.find((p) => p.party)!.party!;
+    const f = start(), at = party(f).at as OutpostId, i = siteNo(net(), at); expect(net().sites[i]!.post).not.toBeNull(); f.near = {}; for (let k = 0; k < 30 && !f.backs().length; k++) f.pass(0.5, 12); expect(f.backs().length).toBe(1); const left = f.war(i).men; expect(left).toBeLessThan(8); f.pass(6, 12); expect(f.war(i).men).toBeLessThanOrEqual(left + 1);
+    const g = start(), there = party(g).at as OutpostId; g.near = {}; for (let k = 0; k < 40 && g.o.pushes?.some((p) => p.party); k++) { outpostDeed(plan, g.o, g.p, { t: 'fell', id: there, n: 3 }, g.a()); g.pass(0.5, 12); } expect(g.backs().length).toBe(0); expect(g.news.some((n) => n.t === 'gathersOff' && n.from === there)).toBe(true);
+  }, 60_000);
+  it('nothing of it while nobody is on', () => { const f = new Field(); f.press(EAST, 9, 12); f.near = {}; f.news.length = 0; const own = f.lay().side.filter((s) => s === 'ours').length; f.pass(180, 0, 10_000); expect(f.gathers()).toEqual([]); expect(f.backs()).toEqual([]); expect(f.o.pushes).toBeUndefined(); expect(f.lay().side.filter((s) => s === 'ours').length).toBeGreaterThanOrEqual(own - 4); });
+});
+
+it('goes on with a front that was written down before any of this, and with its own', () => {
+  const f = new Field(); f.press(EAST, 8, 12); const own = outpostsFrom(plan, JSON.parse(JSON.stringify(f.o)))!; expect(own.pushes).toEqual(f.o.pushes); f.o = own; f.pass(3, 12); expect(f.o.pushes!.length).toBe(1);
+  const old = JSON.parse(JSON.stringify(new Field().o)) as OutpostsWar; delete old.pushes; delete old.sawAt; expect(old.key).toBe('asqa0j'); const g = new Field(); g.o = outpostsFrom(plan, old)!; g.press(EAST, 7, 12); expect(g.o.pushes!.length).toBe(1);
+});

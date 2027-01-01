@@ -6,8 +6,8 @@ const MIN = 60_000;
 export const PUSH = {
   /** What one of us has taken counts 1 at its spot, and half as much after so long; less than `least` of it is nothing. */ half: 40 * MIN, least: 0.06,
   /** It counts together with others within so many metres, the less the further off. */ together: 600,
-  /** So much of it in one place is a push; with less than that it is none any more; and that is as strong as it gets by what has been taken. */ from: 3, ends: 1.5, full: 6.5,
-  /** How much it counts by how many of us are there: two who take one now and then are no push. */ people: [2, 4, 8, 12, 24], counts: [0, 0.6, 0.85, 1, 1.3],
+  /** So many times as much does it count by how many of us are there: two who take one now and then are no push, and a crowd that takes a few is one. */ people: [1, 2, 4, 12, 24], counts: [0.1, 0.3, 1, 1.8, 2.6],
+  /** So much of it in one place is a push, from there on; with less than that it is none any more. And how serious that is to them, from nothing at the end of it. */ from: 3, ends: 1.5, much: [1.5, 3, 6.5, 14], force: [0, 0.3, 1, 1.3],
   /** Whoever is within so many metres of what has been taken is there; whoever has been there counts half after so long. */ hears: 450, stays: 25 * MIN,
   /** What has been taken longer ago is no part of it any more: what lies before that is not before the push. */ part: 70 * MIN,
   /** So many of them at once, and so much strength all together: with two of them they have to share out what they have. */ most: 4, sum: 1.5,
