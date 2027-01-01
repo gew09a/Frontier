@@ -1,1 +1,23 @@
-N 5 seed 2: not ours after 30 days. 1801 hours played. 0.3 took Northwatch (post), 4 of us against 76 and 13 who lie ready, 103 to fell, stores 0.92, ring 0.56, chance 0.60; 6.2 took Greenfield (village), 6 of us against 87 and 0 who lie ready, 107 to fell, stores 0.16, ring 0.97, chance 0.74; 7.0 took Saltmouth (village), 6 of us against 92 and 0 who lie ready, 112 to fell, stores 0.19, ring 0.85, chance 0.66; 21.1 took Longbridge (village), 6 of us against 43 and 0 who lie ready, 58 to fell, stores 0.00, ring 0.98, chance 0.92; 22.2 took Northwood Mill (works), 7 of us against 72 and 0 who lie ready, 85 to fell, stores 0.03, ring 1.00, chance 0.92
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 225384ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 214539ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 9994ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 812ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  16:55:27
+   Duration  233.22s (tests 97%, transform 2%, import 1%)
+
