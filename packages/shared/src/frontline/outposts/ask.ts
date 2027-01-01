@@ -20,6 +20,8 @@ export function whyAlone(f: Front, id: OutpostId): 'far' | 'between' | null {
   const net = netOf(f.plan), i = siteNo(net, id); return i < 0 ? null : aloneAt(net, layNow(f), i);
 }
 export const aloneAt = (net: Net, l: Lay, i: number): 'far' | 'between' | null => (!l.reach[i] ? 'far' : net.near[i]!.some((j) => l.side[j] === 'ours' && l.fed[j]) ? null : 'between');
+/** None of our soldiers comes as far as an outpost because there is fighting over the place of ours from which they would; that place. Null: it is not that. */
+export function fightFor(plan: FrontPlan, p: Pick<Places, 'side'>, of: NodeId | null): NodeId | null { if (of === null) return null; const next = plan.ways.flatMap((w) => (w.a === of ? [w.b] : w.b === of ? [w.a] : [])); return [of, ...next].find((id) => p.side(id) === null) ?? null; }
 /** The nearest outpost or place of a side, as the crow flies; `manned`: only where somebody is. */
 export function nextSite(f: Front, x: number, z: number, side: Side, manned = false): { id: OutpostId | NodeId; x: number; z: number; far: number; men: number } | null {
   const net = netOf(f.plan), l = layNow(f); let best: ReturnType<typeof nextSite> = null;
