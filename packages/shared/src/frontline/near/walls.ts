@@ -4,7 +4,7 @@ import type { Structure } from '../../frontier/layout.ts';
 
 /**
  * The walls of loose stone on the sheep hills of the Western Cape: from corner to corner of pastures that were laid out by foot and not by rule, over the backs and down into the dales, with a gap for the flock in each and here and there
- * a piece that has come down. Worked out cell by cell from the ground, the same every time, so nothing of it has to be sent or kept.
+ * a piece that has come down. Worked out cell by cell from the ground, the same every time, so nothing of it has to be sent (install.ts puts them up for both sides).
  */
 const LONG = 150, WIDE = 100, TURN = 0.42, PIECE = 3.9, C = Math.cos(TURN), S = Math.sin(TURN);
 const dice = (i: number, j: number, k: number): number => { let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(k, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); h ^= h >>> 16; return (h >>> 0) / 4294967296; };

@@ -50,6 +50,12 @@ describe('Eastwood Vale behind Eastgate', () => {
     let trees = 0, beasts = 0; for (let cx = 44; cx < 96; cx += 2) for (let cz = -16; cz < 30; cz += 2) { for (const p of on.s.cellGround(cx, cz).scatter) { trees++; expect(Math.floor(p.x / 64) === cx && Math.floor(p.z / 64) === cz).toBe(true); if (inside(p) && p.r > 0.4) expect(on.s.contRoadDistance(p.x, p.z)).toBeGreaterThan(0); } if (inside({ x: cx * 64 + 32, z: cz * 64 + 32 })) beasts += life.groupsIn(cx, cz, { dark: false, ours: false }).length; }
     expect(trees).toBeGreaterThan(1500); expect(beasts).toBeGreaterThan(20); expect(on.f.wildPower(3600, 700, 'f_eastwood')).toBeGreaterThanOrEqual(150);
   });
+  it('has walls of loose stone on the sheep hills of the Western Cape: one stands before them, and none is on a road', () => {
+    const cape = on.f.NEAR_LANDS.find((n) => n.id === 'westcape')!, [ox, oz] = cape.at, walls: P[] = []; let solid = 0;
+    for (let cx = Math.floor((ox - 1600) / 64); cx < (ox + 1400) / 64; cx += 2) for (let cz = Math.floor((oz - 1600) / 64); cz < (oz + 2800) / 64; cz += 2) { const here = on.f.frontCell(cx, cz).structures.filter((q) => q.kind === 'low_wall'); expect(on.f.frontCell(cx, cz)).toBe(on.f.frontCell(cx, cz)); if (here.length) { walls.push(...here); if (on.s.cellGround(cx, cz).colliders.length >= here.length) solid++; else solid = -1e9; } }
+    expect(walls.length).toBeGreaterThan(300); expect(solid).toBeGreaterThan(20); for (const w of walls) { expect(on.s.contRoadDistance(w.x, w.z)).toBeGreaterThan(2); expect(on.f.nearAt(w.x, w.z)?.id).toBe('westcape'); }
+    expect(off.f.frontCell(Math.floor(walls[0]!.x / 64), Math.floor(walls[0]!.z / 64)).structures).toHaveLength(0);
+  });
   it('is theirs, far behind their lines, and the war on the coast does not know that it is there', () => {
     const { FRONT_PLAN: plan } = on.f, war = on.f.newWar(plan, 0); expect(on.f.whose(plan, war, 3600, 700)).toBe('theirs'); expect(on.f.cutOff(plan, war, 3600, 700)).toBe(true); expect(on.f.groundOf(plan, 3600, 700)).toBeNull();
     const a = on.f.groundsFor(plan), b = off.f.groundsFor(off.f.FRONT_PLAN); expect([a.n, a.x0, a.z0]).toEqual([b.n, b.x0, b.z0]); expect(Buffer.from(a.owner.buffer).equals(Buffer.from(b.owner.buffer))).toBe(true);

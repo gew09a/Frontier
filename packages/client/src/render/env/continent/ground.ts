@@ -450,7 +450,7 @@ const FRAG = /* glsl */`
   float damp_ = smoothstep( 0.15, 0.8, vMore.z + ( n - 0.5 ) * 0.25 );
   col *= 1.0 - 0.46 * damp_; gloss = mix( gloss, 1.0, damp_ * 0.8 );
   ${NEAR_ON || NEAR_SHOWN ? `// Where the tide has left a whole shore of it, it lies as flat as water and shows the sky to whoever looks along it.
-  if ( damp_ > 0.05 ) mirror = 0.85 * damp_ * smoothstep( 0.992, 0.9992, vUp.y ) * smoothstep( 0.42, 0.04, ( cameraPosition.y - vWorld.y ) / max( dist, 1.0 ) + ( n - 0.5 ) * 0.10 );` : ''}
+  if ( damp_ > 0.05 ) mirror = 0.55 * damp_ * smoothstep( 0.992, 0.9992, vUp.y ) * smoothstep( 0.42, 0.04, ( cameraPosition.y - vWorld.y ) / max( dist, 1.0 ) + ( n - 0.5 ) * 0.10 );` : ''}
   ${PAINTED ? `// Rain stands in the hollows of ways and yards, and here and there in the grass, and only where it is flat.
   #ifndef THRIFTY
   if ( uRained.x > 0.01 ) sPuddle = puddleAt( wp, max( worn, crusty * 0.5 ), vUp.y, dist ) * ( 1.0 - snowy_ );
