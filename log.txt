@@ -1,12 +1,50 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/sameEverywhere.test.ts (1 test) 359800ms
-   ✓ what both sides work out (1)
-     ✓ is the same with other sines: all towns, the lie of the land, what grows there, and all plans 359799ms
+ ✓ packages/server/test/frontMarks.test.ts (21 tests) 26037ms
+   ✓ strength (3)
+     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 6624ms
+     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 7011ms
+   ✓ a share (2)
+     ✓ is put by only for whoever has done something for the place, within the week 6340ms
+     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 5602ms
+ ✓ packages/server/test/frontDeeds.test.ts (11 tests) 15431ms
+   ✓ the war horn (4)
+     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 8141ms
+     ✓ brings men who hold an enemy, fall, are helped up, and are lost if nobody does 577ms
+   ✓ a wagon that is lost (2)
+     ✓ lies there with something in it, and those who have the rest run for home 1375ms
+     ✓ does not stand there for ever because one of them has been drawn away and lain down 945ms
+   ✓ the ward in the gate of a main place (1)
+     ✓ keeps their lord inside until several voices have spoken it down 1139ms
+   ✓ a column on its way to a captain who has fallen (1)
+     ✓ turns round, is home again by the rules, and does not come on top of the waves 984ms
+   ✓ our siege camp before a place of theirs (1)
+     ✓ is marked out, fed and built by hand, gets its rams from the workshop behind it, and is where one wakes up 402ms
+ ✓ packages/server/test/frontQuarters.test.ts (7 tests) 7553ms
+   ✓ a place of theirs, quarter by quarter (7)
+     ✓ has as many houses as so many people need 1765ms
+     ✓ is laid out in small pieces to the same end, and is not laid out twice 967ms
+     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 1376ms
+     ✓ lets one walk from a gate to every one of them, asleep and besieged 2437ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 70643ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 8911ms
+     ✓ never disagrees with the server about a town that grows around a running player 21466ms
+     ✓ slides out from under a house that goes up right where I stand 6504ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2189ms
+     ✓ never disagrees with the server about a town that grows around a running player 23430ms
+     ✓ slides out from under a house that goes up right where I stand 8140ms
+ ✓ packages/server/test/frontTrees.test.ts (3 tests) 564ms
+   ✓ trees that are felled where they stand (3)
+     ✓ stand in the wood round the portal, enough for everybody, at the very trunk that is drawn and bumped into 304ms
+ ✓ packages/client/test/front-ground.test.ts (1 test) 2116ms
+   ✓ places of theirs as ground to walk about in (1)
+     ✓ lays the next one out piece by piece while somebody plays, and the picture gets it when it is done 2114ms
 
- Test Files  1 passed (1)
-      Tests  1 passed (1)
-   Start at  14:13:01
-   Duration  359.93s (tests 100%)
+ Test Files  6 passed (6)
+      Tests  49 passed (49)
+   Start at  14:17:13
+   Duration  134.38s (tests 91%, transform 6%, import 3%)
 
