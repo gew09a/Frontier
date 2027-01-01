@@ -1,39 +1,29 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
-harbour: 8995 m round
-slow_thunder: 5724 m round
-nine_oaks: 4206 m round
-longest: 3414 m round
-offering: 4535 m round
+ ✓ tests/integration/reach.test.ts (18 tests) 596651ms
+   ✓ where nobody climbs any more (18)
+     ✓ everything there is to do in hollowdown can be reached from its town on foot, and one gets back 30856ms
+     ✓ everything there is to do in sallowfen can be reached from its town on foot, and one gets back 17574ms
+     ✓ everything there is to do in elderwood can be reached from its town on foot, and one gets back 24482ms
+     ✓ everything there is to do in dawnreach can be reached from its town on foot, and one gets back 29128ms
+     ✓ everything there is to do in cinderlands can be reached from its town on foot, and one gets back 35732ms
+     ✓ everything there is to do in wyrmspine can be reached from its town on foot, and one gets back 23709ms
+     ✓ everything there is to do in stormcrown can be reached from its town on foot, and one gets back 32674ms
+     ✓ everything there is to do in riven can be reached from its town on foot, and one gets back 25817ms
+     ✓ everything there is to do in skerrow can be reached from its town on foot, and one gets back 25881ms
+     ✓ everything there is to do in highmarch can be reached from its town on foot, and one gets back 44910ms
+     ✓ everything there is to do in amberveldt can be reached from its town on foot, and one gets back 44969ms
+     ✓ everything there is to do in jadewater can be reached from its town on foot, and one gets back 41065ms
+     ✓ everything there is to do in sunscar can be reached from its town on foot, and one gets back 31513ms
+     ✓ everything there is to do in frostmere can be reached from its town on foot, and one gets back 29738ms
+     ✓ everything there is to do in gloamwood can be reached from its town on foot, and one gets back 17758ms
+     ✓ everything there is to do in palewaste can be reached from its town on foot, and one gets back 25890ms
+     ✓ nobody stands or walks his round where feet do not get to, on land that was made for it 39600ms
+     ✓ the arrow on the map knows a good way to every place from the settlements round it 75351ms
 
- ✓ packages/server/test/frontWild.test.ts (16 tests) 28750ms
-   ✓ the country (7)
-     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 7591ms
-     ✓ has others about by night, and nobody close by is seen to change 1676ms
-     ✓ sits at the edge of the firelight after dark, and looks in 995ms
-     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 468ms
-     ✓ fills up again where no army is any more, with some that are seen nowhere else 449ms
-   ✓ the great ones (3)
-     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 403ms
-     ✓ none of them stands anywhere for good 3931ms
-     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 907ms
-   ✓ a camp of one's own (3)
-     ✓ takes hides and timber, stands outside the places, and there is one for each 632ms
-     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 652ms
-     ✓ by night draws something large, and says so 546ms
-   ✓ the caves (1)
-     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 3687ms
- ✓ packages/client/test/front-gates.test.ts (5 tests) 268888ms
-   ✓ leads home through a gate from every side, and out again 308ms
-   ✓ does not lead in circles round the camp, whatever the road says 3119ms
-   ✓ nor from one trunk to the next with the camp between them 265436ms
- ✓ packages/server/test/frontPace.test.ts (8 tests) 152ms
- ✓ packages/client/test/crags.test.ts (8 tests) 147ms
-
- Test Files  4 passed (4)
-      Tests  37 passed (37)
-   Start at  07:02:15
-   Duration  302.73s (tests 99%, import 1%, transform 1%)
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+   Start at  06:57:47
+   Duration  603.18s (tests 99%, transform 1%)
 
