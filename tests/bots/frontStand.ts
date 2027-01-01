@@ -42,5 +42,7 @@ export function nextOfRing(f: FrontWar, all: readonly number[], from: { x: numbe
   const q = spread(net, own, (i) => net.sites[i]!.post !== null, 1e6, (i) => (l.side[i] === 'ours' ? 0.1 : 1 + (posts[net.sites[i]!.post!.id]?.men ?? 0) * 0.15)), to = [...ring].sort((a, b) => q.far[a]! - q.far[b]!)[0]; if (to === undefined) return -1; let at = to; while (q.next[at]! >= 0 && l.side[q.next[at]!] !== 'ours') at = q.next[at]!; return not.includes(at) ? -1 : at;
 }
 export const isShut = (f: FrontWar, id: NodeId): boolean => backingOf(outpostNet(f.plan), f.war.front!, layFor(f)).shut.has(id);
+/** What of ours lies right round the ground a place still has: if one of these goes, the ring may be open. */
+export function roundIt(f: FrontWar, id: NodeId): number[] { const net = outpostNet(f.plan), l = layFor(f), seen = new Set([siteNo(net, id)]), out = new Set<number>(); for (const i of seen) for (const j of net.near[i]!) if (l.side[j] === 'theirs') seen.add(j); else if (net.sites[j]!.post) out.add(j); return [...out]; }
 /** Our ground reaches it: whoever holds it there can be joined. */
 export const touchesUs = (f: FrontWar, i: number): boolean => { const l = layFor(f); return outpostNet(f.plan).near[i]!.some((j) => l.side[j] === 'ours' && l.fed[j]); };
