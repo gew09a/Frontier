@@ -40,7 +40,7 @@ export const outpostsOfTheShore: FrontPart = {
   },
   arrived(zone, p) { const f = warIn(zone), o = frontIn(zone); if (f && o) tellNewcomer(f, o, p); },
   leave(zone) { const f = warIn(zone), o = frontIn(zone); if (f && o) for (const id of [...o.columns.keys()]) vanish(f, o, id); },
-  fell(zone, e, slot, earners) { const f = warIn(zone), o = frontIn(zone); if (!f || !o) return; if (partyFell(f, slot, e, earners)) return; const q = outpostSpawn(slot?.spawn); if (!q) return; leavesPlace(f, q.outpost, q.man); lendHand(f, `post:${q.outpost}`, earners); act(f, { t: 'front', d: { t: 'fell', id: q.outpost, n: 1 } }); cleared(f, q.outpost); },
+  fell(zone, e, slot, earners) { const f = warIn(zone), o = frontIn(zone); if (!f || !o) return; if (partyFell(f, slot, e, earners)) return; const q = outpostSpawn(slot?.spawn); if (!q) return; leavesPlace(f, q.outpost, q.man); lendHand(f, `post:${q.outpost}`, earners); act(f, { t: 'front', d: { t: 'fell', id: q.outpost, n: 1, ...(q.chief ? { chief: true as const } : {}) } }); cleared(f, q.outpost); },
 };
 /** Whoever has had a hand in throwing them out hears of it as he did at a checkpoint (quests, learning, gear). */
 function cleared(f: FrontWar, id: OutpostId): void {

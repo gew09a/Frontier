@@ -8,7 +8,7 @@ export interface OutpostWar {
   men: number; /** So many of them are out after somebody behind their line (deep/), and come back if they can. */ lent?: number; /** 0 to 4: how far it has grown (tuning.ts, `Stage`). */ built: number; /** Loads of timber and canvas that lie there and are not built in yet, or not yet on a wagon. */ stuff: number;
   /** Since when it has been at the front, and since when it is behind it. */ front?: number; rear?: number; /** What stood there and has been taken down, or is just coming down: how far it had grown, and when somebody last pulled at it. */ trace?: { was: number; at: number };
   /** What still stands there of whoever had it before: his tents do not vanish when the banner changes, whoever has it now clears them away. */ ruin?: { of: Side; built: number };
-  /** Of theirs (mesh/): since when it is a camp; since when it is cut off, and how many were left when they gave up; since when nobody backs it. */ camp?: number; cut?: number; gives?: number; dry?: number;
+  /** Of theirs (mesh/): since when it is a camp; since when it is cut off, and how many were left when they gave up; since when nobody backs it. */ /** Whoever commanded there has fallen, and nobody has come to take his place (mesh/chief.ts). */ fallen?: true; camp?: number; cut?: number; gives?: number; dry?: number;
   /** Of ours (ours/): which way it looks, in sixteenths of a turn; the strong point it belongs to, itself if it is one; and since when that one is lost. */ face?: number; under?: OutpostId; lostAt?: number;
   /** How much has happened here lately: they send more, and build higher. */ heat: number;
   /** Last time somebody fell here. */ hitAt?: number; /** Since when nobody is there, or there are more than are needed. */ idle?: number;

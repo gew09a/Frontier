@@ -11,7 +11,7 @@ export interface Spot { x: number; z: number }
 export interface Camp {
   readonly d: OutpostDef; wire: WireOutpost;
   /** What is built there (outposts/yard.ts, `viewKeyOf`); empty: nothing yet. */ built: string;
-  /** Who is there, place by place in the order of the yard: a number of his own for everybody who has ever sat there, 0 for nobody. */ men: number[];
+  /** Who is there, place by place in the order of the yard: a number of his own for everybody who has ever sat there, 0 for nobody. */ men: number[]; /** Which of these numbers commands there, if anybody does (shared mesh/chief.ts). */ chief?: number;
   /** As text: when it changes its cells are asked again. */ life: string;
   /** Those who have just come here on foot, where they are: the next ones to sit down here come from there and not out of the ground. `after`: they have higher numbers than this one. */ come: (Spot & { after: number; until: number })[];
   /** Who has come to take it, by entity id. */ foes: Set<number>;
@@ -29,7 +29,7 @@ export interface Front {
   told: Map<OutpostId, string>; toldBands: Set<number>; toldRoad: string; toldShut: string; bandsAt: number; stepAt: number; /** When the second half of the step is due (part.ts); 0: it is done. */ halfAt: number; rolledAt: number; ids: number;
   /** Of theirs: who is on his way to his place in a yard. */ walking: Set<number>;
 }
-export interface OutpostSpawn extends CellSpawn { outpost: OutpostId; man: number; stage: 0 }
+export interface OutpostSpawn extends CellSpawn { outpost: OutpostId; man: number; stage: 0; /** He commands there. */ chief?: true }
 export const outpostSpawn = (s: object | null | undefined): OutpostSpawn | null => (s && 'outpost' in s ? (s as OutpostSpawn) : null);
 
 const fronts = new WeakMap<Zone, Front>();

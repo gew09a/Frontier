@@ -1,5 +1,5 @@
 import { CELL_M, type EnemyId } from '@frontier/shared';
-import { MESH, builtOf, foeFor, isCampGround, landOf, levelOf, muster, outpostLook, thingsAt, postTier, viewKeyOf, wornBy, yardOf, type OutpostDef, type OutpostId, type YardPost } from '@frontier/shared/frontline';
+import { MESH, builtOf, chiefOf, foeFor, isCampGround, landOf, levelOf, muster, outpostLook, thingsAt, postTier, viewKeyOf, wornBy, yardOf, type OutpostDef, type OutpostId, type YardPost } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
 import type { EnemyEntity } from '../../../sim/entities.ts';
 import { requestState } from '../../../sim/ai/types.ts';
@@ -10,7 +10,7 @@ import { placesOf, stirOurs } from './ours/men.ts';
 import { emptyWire, frontIn, outpostSpawn, placeBy, postsOf, warOf, type Camp, type Front, type OutpostSpawn, type Spot } from './state.ts';
 
 /** What stands at the outposts and who sits there, from the yards both sides of the wire have in common (shared outposts/yard.ts). */
-const BUILD_M = 230, GONE_M = 420, /** So long after something has gone up or come down one still hears hammers. */ BUSY_MS = 12_000, NEVER_MS = 24 * 3_600_000;
+const BUILD_M = 230, GONE_M = 420, /** So long after something has gone up or come down one still hears hammers. */ BUSY_MS = 12_000, NEVER_MS = 24 * 3_600_000, /** With nobody of us so near nobody sees one man turn into another. */ ALONE_M = 110, LORD_MORE_LEVEL = 0.5;
 /** Whose people sit there: whoever has it, or has just taken it. */
 export const holderOf = (c: Camp): 'ours' | 'theirs' | null => c.wire.by ?? c.wire.held ?? null;
 
@@ -37,7 +37,11 @@ const works = (f: FrontWar, c: Camp): boolean => f.zone.now < c.busyUntil;
 /** As many as the rules count, the most needed places first. Who has fallen before our eyes is known already. */
 function seat(f: FrontWar, o: Front, c: Camp): void {
   const side = holderOf(c), n = side === 'ours' ? placesOf(f, c).length : side ? yardOf(f.plan, c.d, side).posts.length : 0, want = Math.min(n, side ? Math.ceil(warOf(f).posts[c.d.id]!.men - 1e-6) : 0); while (c.men.length < n) c.men.push(0); c.men.length = Math.max(n, 0);
-  let up = c.men.filter(Boolean).length; for (let i = c.men.length - 1; i >= 0 && up > want; i--) if (c.men[i]) { c.men[i] = 0; up--; } for (let i = 0; i < c.men.length && up < want; i++) if (!c.men[i]) { c.men[i] = ++o.ids; up++; }
+  const led = side === 'theirs' && c.wire.lvl >= 8 && !warOf(f).posts[c.d.id]!.fallen && isCampGround(f.plan, c.d), fresh: number[] = []; if (!led) delete c.chief;
+  // Whoever commands there is the last to go.
+  let up = c.men.filter(Boolean).length; for (let i = c.men.length - 1; i >= 0 && up > want; i--) if (c.men[i] && (c.men[i] !== c.chief || up === 1)) { c.men[i] = 0; up--; } for (let i = 0; i < c.men.length && up < want; i++) if (!c.men[i]) { c.men[i] = ++o.ids; fresh.push(o.ids); up++; }
+  // He comes with the next who come, the first time as well; a camp that has only just become one has him as soon as nobody of us looks on.
+  if (led && up > 0 && !c.men.includes(c.chief ?? -1)) { if (fresh.length) c.chief = fresh[0]!; else if (nearestTo(f.zone, c.d.x, c.d.z) > ALONE_M) c.men[c.men.findIndex(Boolean)] = c.chief = ++o.ids; }
 }
 /** Every tick, one new yard at most; what has changed goes at once. */
 export function buildCamps(f: FrontWar, o: Front): void {
@@ -69,6 +73,7 @@ export const campLife = (f: FrontWar): LifeSource => ({
 /** Two at the fire are one fight, whoever stands watch another: nobody has to take all of them at once. */
 function theirs(f: FrontWar, c: Camp, no: number, k: number, p: YardPost, fire: { x: number; z: number }, busy: boolean): OutpostSpawn {
   const { plan } = f, of = placeBy(f, c.d), tier = postTier(plan, f.war, of), level = levelOf(plan, of, tier, 'scout') - (tier === 0 && !isCampGround(plan, c.d) ? MESH.node.weaker : 0), role = muster(tier, Math.max(3, c.men.length), false)[k % Math.max(3, c.men.length)]!, enemy = foeFor(role, level, luckOf(`${c.d.id}.${no}`), { land: landOf(of), man: k }) as EnemyId;
+  const chief = no === c.chief ? chiefOf(c.d.id, Math.floor(c.wire.lvl / 4)) : null; if (chief) return { key: `${c.d.id}.${no}`, outpost: c.d.id, man: k, stage: 0, chief: true, enemy: chief.enemy, worn: wornBy(plan, landOf(of), chief.enemy, tier, 2), x: p.x, z: p.z, level: level + LORD_MORE_LEVEL, roam: 0.8, respawnMs: NEVER_MS, habit: { doing: 'watch', x: p.x + (fire.x - p.x) * 2, z: p.z + (fire.z - p.z) * 2 }, ...({ camp: Math.round(c.d.x * 7919 + c.d.z * 104_729) * 8 + p.pack }) };
   const habit = p.doing === 'walk' ? {} : busy && p.doing === 'sit' && k > 0 ? { habit: { doing: HAMMERS[k % HAMMERS.length]!, x: p.x + Math.sin(p.yaw) * -1, z: p.z + Math.cos(p.yaw) * -1 } } : { habit: { doing: p.doing === 'sit' ? ('sit' as const) : ('watch' as const), ...(p.doing === 'sit' ? { x: fire.x, z: fire.z } : { x: p.x + Math.sin(p.yaw) * 6, z: p.z + Math.cos(p.yaw) * 6 }) } };
   return { key: `${c.d.id}.${no}`, outpost: c.d.id, man: k, stage: 0, enemy, worn: wornBy(plan, landOf(of), enemy, tier), x: p.x, z: p.z, level, roam: p.doing === 'watch' ? 1.5 : 0.8, respawnMs: NEVER_MS, ...habit, ...(p.route ? { route: p.route } : {}), ...({ camp: Math.round(c.d.x * 7919 + c.d.z * 104_729) * 8 + p.pack }) };
 }
