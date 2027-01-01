@@ -8,7 +8,7 @@ import { homeOf } from '../theatre.ts';
 import type { FrontPlan } from '../types.ts';
 import { barricadeOf } from './barricade.ts';
 import { wallsOf } from './fort.ts';
-import { CAMP, CAMP_FIRES, CAMP_POSTS, CAMP_R, CAMP_WALLS, isCampGround } from './mesh/yard.ts';
+import { CAMP, CAMP_FIRES, CAMP_POSTS, CAMP_R, CAMP_RANKS, CAMP_WALLS, isCampGround } from './mesh/yard.ts';
 import { DECK_M, HANDS, TOWER_M, SMALL, STRONG, type Hand } from './ours/camp.ts';
 import { yawOf } from './ours/ring.ts';
 import { floorOf } from './ours/works.ts';
@@ -22,7 +22,7 @@ import type { OutpostDef, Side } from './types.ts';
 export type Thing = readonly [kind: StructureKind, right: number, ahead: number, yaw?: number, size?: number];
 export interface YardItem { readonly it: Structure; /** There from this much of its growth on (tuning.ts, `Stage`), and until that. */ readonly from: number; readonly to: number; /** What the gate is shut with: only there while it is. */ readonly bar?: true }
 /** Where somebody of the garrison belongs, the most needed first. `pack`: who comes together when one of them is struck. */
-export interface Post { readonly x: number; readonly z: number; readonly yaw: number; readonly doing: 'sit' | 'watch' | 'walk' | 'bow'; /** Metres above the ground, on a platform; before that stands he is on the ground. */ readonly up?: number; readonly pack: number; readonly route?: readonly { readonly x: number; readonly z: number }[] }
+export interface Post { readonly x: number; readonly z: number; readonly yaw: number; readonly doing: 'sit' | 'watch' | 'walk' | 'bow'; /** Metres above the ground, on a platform; before that stands he is on the ground. */ readonly up?: number; readonly pack: number; /** Only for a party that gathers there. */ readonly rank?: true; readonly route?: readonly { readonly x: number; readonly z: number }[] }
 export interface Yard {
   readonly items: readonly YardItem[]; readonly posts: readonly Post[]; readonly clears: readonly { x: number; z: number; r: number }[]; /** Whoever works there and is no soldier; `from`: with the thing he works at. */ readonly hands: readonly { readonly look: Hand['look']; readonly doing: Hand['doing']; readonly x: number; readonly z: number; readonly yaw: number; readonly from: number }[];
   /** Where the banner goes up, and which way the whole of it looks. */ readonly fire: { readonly x: number; readonly z: number; readonly yaw: number }; /** How far the farthest of it lies from there. */ readonly r: number;
@@ -94,6 +94,7 @@ function work(plan: FrontPlan, p: OutpostDef, side: Side, how: Lies): Yard {
     else if ('round' in q) { const way = q.round.map(([r, a]) => near(at(r, a), 0.7, 5)).filter((v): v is Pt => v !== null); if (way.length > 1) man(way[0]!, yaw, 'walk', q.pack, way); }
     else man(near(at(...q.at)), face(q.look), 'watch', q.pack);
   }
+  if (camp) CAMP_RANKS.forEach(([right, ahead], k) => { const q = near(at(right, ahead), 0.5, 2.5); if (q) posts.push({ x: cm(q.x), z: cm(q.z), yaw, doing: 'watch', pack: 8 + Math.floor(k / 5), rank: true }); });
   /* The one on watch stands so far to one side that whoever takes him on does not have the two at the fire on him as well; and not further ahead, or he would stand before our barricade. */ else { sits(0); sits(1); man(near(at(...SENTRY)), yaw, 'watch', 1); guard(-1); if (round.length > 1) man(round[0]!, yaw, 'walk', 4, round); else guard(1); sits(2); guard(1); man(near(at(-10.5, -4)), yaw - 1.2 * flip, 'watch', 5); man(near(at(10.5, -5)), yaw + 1.2 * flip, 'watch', 5); man(near(at(-3, -10.4)), yaw + Math.PI, 'watch', 6); }
   const all = [...items, ...marks], clears = [{ x: p.x, z: p.z, r: camp ? CAMP_R : 15 }, ...(bar ? [{ x: bar.x, z: bar.z, r: 9 }] : [])];
   return { items: all, posts, clears, hands, fire: { ...fire, yaw }, r: Math.max(YARD_R, ...all.map((q) => hypot(q.it.x - p.x, q.it.z - p.z) + 4)) };
