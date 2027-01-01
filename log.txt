@@ -1,29 +1,26 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMaster.test.ts (14 tests) 13509ms
-   ✓ the desk (4)
-     ✓ a proposal changes nothing, whatever it is; neither does a no 3890ms
-     ✓ shows sums and places, and nobody's name 420ms
-   ✓ what an order may do (4)
-     ✓ men come from where they are and are missing there; nobody sends more than he has 791ms
- ✓ packages/server/test/frontAudit.test.ts (10 tests) 8500ms
-   ✓ nothing twice, nothing lost (6)
-     ✓ what somebody gives to a place, or has of it, is stored together with it 3620ms
-     ✓ a mark somebody walked away from is not put on when he makes something else 458ms
-   ✓ trust nothing (4)
-     ✓ whoever goes and comes back cannot blow the horn sooner for it 3010ms
- ✓ packages/server/test/frontLearning.test.ts (12 tests) 816ms
-   ✓ what there is to learn (4)
-     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 768ms
- ✓ packages/client/test/used-land.test.ts (4 tests) 2927ms
-   ✓ a land that is used (4)
-     ✓ is never in the first world, and can be switched off 1585ms
-     ✓ goes further with the second strength, and stays gentle on people 653ms
-     ✓ leaves what one looks for its own colours, and lifts beasts only where the ground is dark 460ms
+ ✓ packages/server/test/frontMarks.test.ts (21 tests) 14848ms
+   ✓ strength (3)
+     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 4430ms
+     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 4735ms
+   ✓ a share (2)
+     ✓ is put by only for whoever has done something for the place, within the week 2840ms
+     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 2536ms
+ ✓ packages/server/test/frontQuarters.test.ts (7 tests) 5177ms
+   ✓ a place of theirs, quarter by quarter (7)
+     ✓ has as many houses as so many people need 1201ms
+     ✓ is laid out in small pieces to the same end, and is not laid out twice 639ms
+     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 914ms
+     ✓ lets one walk from a gate to every one of them, asleep and besieged 1695ms
+ ✓ packages/server/test/frontBell.test.ts (2 tests) 5771ms
+   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 4333ms
+   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 569ms
+ ✓ packages/client/test/front-wagon.test.ts (2 tests) 175ms
 
  Test Files  4 passed (4)
-      Tests  40 passed (40)
-   Start at  04:01:49
-   Duration  27.26s (tests 96%, import 4%, transform 1%)
+      Tests  32 passed (32)
+   Start at  04:01:44
+   Duration  35.31s (tests 74%, transform 20%, import 6%)
 
