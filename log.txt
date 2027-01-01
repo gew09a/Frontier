@@ -1,3 +1,1 @@
-storm:shore.11 after a ring by 12, power 118, seed 1: TAKEN after 42.6 min, 179 falls, 0 times nobody left, 244 fell; at first 64 men counted, 64 standing, at the end 0 and 0
-   0.1 enemy | 5.2 speaking | 5.5 speaking | 6.1 speaking | 6.4 speaking | 7.0 speaking | 7.4 speaking | 7.7 speaking | 8.0 speaking | 8.4 speaking | 8.7 speaking | 9.1 speaking | 9.4 speaking | 9.8 speaking | 10.1 speaking | 13.3 stage 1 ours | 19.3 stage 2 ours | 28.5 captain out, camps down | 30.5 contested | 42.6 staging
-   0 the ring is shut | 30.5 the ring is open (o369 ours 7.0, o1104 ours 5.0, o282 ours 5.0, o81 ours 3.0; towns next to it 12)
+types clean
