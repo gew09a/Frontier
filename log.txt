@@ -1,1 +1,29 @@
-N 20 seed 2: the coast is ours after 8 days. 1917 hours played. 0.1 took Northwatch (post), 11 of us against 29, stores 1.00, ring 0.06, chance 0.92; 0.7 took Saltmouth (village), 7 of us against 100, stores 0.76, ring 0.69, chance 0.86; 0.9 took Greenfield (village), 7 of us against 98, stores 0.84, ring 0.96, chance 0.85; 1.6 LOST Saltmouth at 9 o'clock, 6 on, ours for 22.2 h, contested keeping, 4 of theirs, wave 3 of 3, 15 soldiers, ring 0.27; 2.0 took Saltmouth (village), 11 of us against 120, stores 0.93, ring 0.58, chance 0.92; 2.1 took Northwood Mill (works), 12 of us against 89, stores 0.94, ring 0.92, chance 0.92; 2.2 took Riverwatch (post), 11 of us against 58, stores 1.00, ring 0.61, chance 0.92; 2.3 took Longbridge (village), 7 of us against 116, stores 0.96, ring 0.97, chance 0.61; 2.8 LOST Saltmouth at 12 o'clock, 4 on, ours for 17.7 h, contested keeping, 16 of theirs, wave 3 of 3, 9 soldiers, ring 0.59; 3.1 took Saltmouth (village), 9 of us against 101, stores 0.82, ring 0.64, chance 0.92; 3.9 took Highridge Mine (post), 5 of us against 70, stores 1.00, ring 0.47, chance 0.48; 4.0 LOST Highridge Mine at 17 o'clock, 10 on, ours for 1.9 h, contested keeping, 23 of theirs, wave 3 of 3, 16 soldiers, ring 0.44; 4.2 took Highridge Mine (post), 11 of us against 59, stores 0.97, ring 0.99, chance 0.92; 5.0 took Eastbrook (village), 7 of us against 94, stores 0.95, ring 1.00, chance 0.87; 5.1 took Stonehill Quarry (works), 10 of us against 102, stores 0.97, ring 0.91, chance 0.92; 5.9 took Southwood Camp (works), 6 of us against 91, stores 0.97, ring 0.81, chance 0.48; 6.1 took Southford (village), 9 of us against 140, stores 1.00, ring 0.34, chance 0.62; 7.1 took Vhar War Camp (warcamp), 18 of us against 145, stores 0.95, ring 1.00, chance 0.92; 7.1 took Eastgate (town), 23 of us against 231, stores 0.89, ring 1.00, chance 0.88
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontMesh.test.ts (16 tests) 24919ms
+   ✓ the levels (4)
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 1920ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 11467ms
+   ✓ what is cut off (5)
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 479ms
+     ✓ lives on what it has in store for days, the longer the fewer of us are about, and hardly loses any of it with nobody on 538ms
+     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 4748ms
+   ✓ what they do against us (2)
+     ✓ leaves us alone with nobody on but for a few 4535ms
+   ✓ a place of ours behind our line (3)
+     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 350ms
+ ✓ packages/client/test/front-outposts.test.ts (8 tests) 2662ms
+ ✓ packages/server/test/frontHolds.test.ts (7 tests) 14311ms
+   ✓ what has been dug in (2)
+     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 2826ms
+     ✓ falls to a few where nobody has dug in yet 455ms
+   ✓ the towns (4)
+     ✓ have men lying ready round them for the front, and keep those who stand in their streets 9926ms
+     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 1094ms
+
+ Test Files  3 passed (3)
+      Tests  31 passed (31)
+   Start at  15:26:48
+   Duration  46.80s (tests 90%, transform 7%, import 3%)
+
