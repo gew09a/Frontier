@@ -33,8 +33,8 @@ describe('the night', () => {
 });
 describe('the towns', () => {
   it('have men lying ready round them for the front, and keep those who stand in their streets', () => {
-    const f = field(), p = placesOf(plan, f.w), whole = wholeAt(plan, NEXT); expect(fieldAt(plan, f.w, NEXT)).toBeCloseTo(whole * MEN.field * MEN.fieldDeep[1]); expect(p.spare(NEXT, true)).toBeCloseTo(whole * (MEN.field + 1 - MEN.keeps.reserve));
-    p.move(NEXT, -30); expect(f.w.budget[NEXT]).toBe(whole); expect(fieldAt(plan, f.w, NEXT)).toBeCloseTo(whole * MEN.field - 30); expect(p.lack!(NEXT)).toBeCloseTo(30); p.move(NEXT, 10); expect(p.lack!(NEXT)).toBeCloseTo(20);
+    const f = field(), p = placesOf(plan, f.w), whole = wholeAt(plan, NEXT); expect(fieldAt(plan, f.w, NEXT)).toBeCloseTo(whole * MEN.field[1]); expect(p.spare(NEXT, true)).toBeCloseTo(whole * (MEN.field[1] + 1 - MEN.keeps.reserve));
+    p.move(NEXT, -30); expect(f.w.budget[NEXT]).toBe(whole); expect(fieldAt(plan, f.w, NEXT)).toBeCloseTo(whole * MEN.field[1] - 30); expect(p.lack!(NEXT)).toBeCloseTo(30); p.move(NEXT, 10); expect(p.lack!(NEXT)).toBeCloseTo(20);
     f.pass(8 * 60, 12); for (const n of plan.nodes) if (n.ring && f.w.nodes[n.id].phase === 'enemy' && f.w.front!.towns?.[n.id]?.cut === undefined) expect(f.w.budget[n.id]!, n.name).toBeGreaterThan(wholeAt(plan, n.id) * (MEN.keeps.reserve - 0.05));
   }, 240_000);
   it('get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen', () => {
