@@ -1,47 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/landSense.test.ts (20 tests) 43160ms
-   ✓ hollowdown (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 4489ms
-   ✓ sallowfen (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1559ms
-   ✓ elderwood (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2636ms
-   ✓ skerrow (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1970ms
-   ✓ dawnreach (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3290ms
-   ✓ highmarch (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1958ms
-   ✓ amberveldt (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2715ms
-   ✓ jadewater (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2714ms
-   ✓ sunscar (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1969ms
-   ✓ frostmere (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2294ms
-   ✓ gloamwood (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1260ms
-   ✓ palewaste (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1736ms
-   ✓ cinderlands (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2592ms
-   ✓ stormcrown (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1259ms
-   ✓ wyrmspine (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 964ms
-   ✓ riven (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1197ms
-   ✓ hollowdown, thing by thing (1)
-     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2163ms
-   ✓ sallowfen, thing by thing (1)
-     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 1659ms
-   ✓ knows how much ground every kind of thing covers 4225ms
+ ✓ packages/client/test/edges.test.ts (6 tests) 38167ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17815ms
+     ✓ ranger at 0 ms round trip 14253ms
+     ✓ mage at 120 ms round trip 19428ms
+     ✓ ranger at 120 ms round trip 15114ms
+     ✓ mage at 200 ms round trip 20410ms
+     ✓ ranger at 200 ms round trip 15465ms
 
  Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  09:12:17
-   Duration  49.59s (tests 87%, transform 11%, import 2%)
+      Tests  6 passed (6)
+   Start at  09:12:31
+   Duration  42.99s (tests 89%, transform 9%, import 2%)
 
