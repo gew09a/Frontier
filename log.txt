@@ -1,17 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46514ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46649ms
    ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 603ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9641ms
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 650ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9707ms
    ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 957ms
+     ✓ put the player where the scene is, and resetZone puts the map back 973ms
    ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35156ms
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35157ms
 
  Test Files  1 passed (1)
       Tests  5 passed (5)
    Start at  08:40:45
-   Duration  56.01s (tests 83%, transform 14%, import 3%)
+   Duration  60.09s (tests 78%, transform 18%, import 4%)
 
