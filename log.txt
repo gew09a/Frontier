@@ -1,47 +1,60 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ tests/integration/landSense.test.ts (20 tests) 55123ms
-   ✓ hollowdown (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 5571ms
-   ✓ sallowfen (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2139ms
-   ✓ elderwood (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3483ms
-   ✓ skerrow (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2449ms
-   ✓ dawnreach (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 4137ms
-   ✓ highmarch (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2578ms
-   ✓ amberveldt (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3539ms
-   ✓ jadewater (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3457ms
-   ✓ sunscar (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2463ms
-   ✓ frostmere (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2901ms
-   ✓ gloamwood (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1675ms
-   ✓ palewaste (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2242ms
-   ✓ cinderlands (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3171ms
-   ✓ stormcrown (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1599ms
-   ✓ wyrmspine (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1294ms
-   ✓ riven (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1558ms
-   ✓ hollowdown, thing by thing (1)
-     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2934ms
-   ✓ sallowfen, thing by thing (1)
-     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2280ms
-   ✓ knows how much ground every kind of thing covers 5024ms
-
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  08:15:48
-   Duration  62.13s (tests 89%, transform 9%, import 2%)
-
+camp:4 by 12, power 128, seed 1: OURS, road, 24 men; empty after 3.8, banner 3.9, joined 5.0; 1 against it: 5 retake (killed on the road 44 m short of it); 7.0 min (fight 2.1, breath 0.5, walk 2.0, wait 2.3 of 6.9), 12 falls, 1 times nobody left, 50 fell, at most 24 on them, 11 stood by (51 s)
+   0.1 o872 (road), stage 4, 24 men, 145 m from o13 of ours
+   1.1 warrior falls (16 on them) at -537,-1164, a blow of front:spear
+   1.1 mage falls (15 on them) at -519,-1153, e_lunge of front:spear
+   1.2 mage falls (13 on them) at -522,-1162, a blow of front:dwarf_spear
+   1.2 ranger falls (13 on them) at -522,-1161, a blow of front:spear
+   1.2 mage falls (13 on them) at -525,-1155, a blow of front:hound
+   1.2 mage falls (12 on them) at -520,-1163, a blow of front:hound
+   1.2 ODD o872: 10 counted, 11 in flesh, seated 10, 8 m off
+   1.2 ranger falls (12 on them) at -523,-1165, e_sweeping_blade of front:axe
+   1.3 warrior falls (12 on them) at -523,-1165, e_lunge of front:spear
+   1.3 ranger falls (11 on them) at -528,-1163, a blow of front:spear
+   1.3 ODD front:slinger is not hurt by anybody, combat, at -506,-1178, o872
+   1.3 warrior falls (11 on them) at -521,-1160, a blow of front:dwarf_spear
+   1.3 ranger falls (11 on them) at -523,-1160, a blow of front:axe
+   1.3 mage falls (0 on them) at -528,-1163, a blow of front:imp
+   1.3 nobody is left standing
+   3.4 ODD front:slinger stands still, 32 m from whom he is after, combat, at -503,-1178, o872
+   3.8 nobody of theirs is left
+   3.9 our banner is up
+   4.0 o872: theirs -> held by ours
+   4.7 5 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
+   5.0 o872: held by ours -> ours, 2 of ours there
+   7.0 those 5: killed on the road 44 m short of it, on foot
+camp:4 by 12, power 128, seed 2: OURS, crossing, 24 men; empty after 1.4, banner 1.6, joined 2.5; 1 against it: 11 retake (killed on the road 38 m short of it); 7.3 min (fight 1.3, breath 0.2, walk 0.3, wait 5.3 of 7.2), 1 falls, 0 times nobody left, 36 fell, at most 20 on them, 12 stood by (20 s)
+   quiet: 4.5 min standing at o6, which is ours
+   0.1 o6 (crossing), stage 4, 24 men, 120 m from o9 of ours
+   0.8 ODD front:singer stands still, 32 m from whom he is after, combat, at 112,-390, o6
+   1.0 ranger falls (10 on them) at 124,-415, a blow of front:spear
+   1.0 ODD front:slinger stands still, 24 m from whom he is after, combat, at 98,-403, o6
+   1.1 ODD front:singer is not hurt by anybody, combat, at 116,-388, o6
+   1.4 nobody of theirs is left
+   1.6 our banner is up
+   1.6 o6: theirs -> held by ours
+   2.3 11 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
+   2.5 o6: held by ours -> ours, 2 of ours there
+   7.3 those 11: killed on the road 38 m short of it, on foot
+camp:4 by 12, power 128, seed 3: OURS, road, 24 men; empty after 1.9, banner 4.5, joined 5.6; 1 against it: 5 retake (killed on the road 42 m short of it); 7.5 min (fight 2.1, breath 0.4, walk 1.9, wait 3.0 of 7.4), 6 falls, 0 times nobody left, 55 fell, at most 24 on them, 12 stood by (54 s)
+   quiet: 2.3 min waiting for our men at o872
+   0.1 o872 (road), stage 4, 24 men, 145 m from o13 of ours
+   0.9 warrior falls (14 on them) at -520,-1159, h_ember of front:pyre
+   1.1 mage falls (13 on them) at -509,-1139, e_sweeping_blade of front:axe
+   1.1 ODD front:pyre stands still, 18 m from whom he is after, combat, at -535,-1169, o872
+   1.1 ODD front:axe stands still, 11 m from whom he is after, combat, at -515,-1169, o872
+   1.2 ODD front:slinger stands still, 24 m from whom he is after, combat, at -506,-1178, o872
+   1.2 mage falls (11 on them) at -514,-1147, h_quarrel of front:slinger
+   1.2 ODD front:hound stands still, 9 m from whom he is after, combat, at -515,-1165, o872
+   1.2 ODD o872: 11 counted, 12 in flesh, seated 11, 16 m off
+   1.2 ODD front:hound stands still, 10 m from whom he is after, combat, at -515,-1167, o872
+   1.2 ODD front:axe stands still, 10 m from whom he is after, combat, at -529,-1165, o872
+   1.3 ODD front:pyre is not hurt by anybody, combat, at -532,-1167, o872
+   1.3 warrior falls (12 on them) at -519,-1165, a blow of front:dwarf_spear
+   1.4 warrior falls (11 on them) at -519,-1157, e_lunge of front:dwarf_spear
+   1.5 ranger falls (5 on them) at -514,-1147, e_sweeping_blade of front:axe
+   1.9 nobody of theirs is left
+   4.5 our banner is up
+   4.5 o872: theirs -> held by ours
+   5.2 5 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
+   5.6 o872: held by ours -> ours, 2 of ours there
+   7.5 those 5: killed on the road 42 m short of it, on foot
