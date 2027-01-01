@@ -1,0 +1,29 @@
+0 min: ours 23 (+0 -0, 0 fell to us by themselves), 301 men out, 1720 in places, surge 0.0
+   quiet  small 18 with 3.0 (none 0); camps 5 with 9.0, stage 2.0 most 2.0
+   attacks 0, with 0; large none
+30 min: ours 23 (+0 -0, 0 fell to us by themselves), 301 men out, 1713 in places, surge 0.0
+   quiet  small 18 with 3.0 (none 0); camps 5 with 9.0, stage 2.0 most 2.0
+   attacks 0, with 0; large none
+60 min: ours 23 (+0 -0, 0 fell to us by themselves), 301 men out, 1702 in places, surge 0.0
+   second small 0 with 0.0 (none 0); camps 0 with 0.0, stage 0.0 most 0.0
+   quiet  small 18 with 3.0 (none 0); camps 5 with 9.0, stage 2.0 most 2.0
+   attacks 0, with 0; large none
+90 min: ours 32 (+7 -3, 3 fell to us by themselves), 321 men out, 1626 in places, surge 0.0
+   second small 11 with 2.6 (none 3); camps 7 with 3.0, stage 0.9 most 2.0
+   quiet  small 8 with 3.0 (none 0); camps 3 with 11.3, stage 2.0 most 2.0
+   attacks 11, with 37; large 66' retake 7:12, 80' retake 7:4
+120 min: ours 39 (+14 -4, 3 fell to us by themselves), 330 men out, 1369 in places, surge 0.0
+   second small 16 with 2.2 (none 6); camps 10 with 2.6, stage 0.7 most 2.0
+   quiet  small 8 with 3.0 (none 0); camps 3 with 10.3, stage 2.0 most 2.0
+   attacks 15, with 38; large none
+   grown: o118 to 2.0, 104 m from the last one taken
+150 min: ours 50 (+25 -5, 4 fell to us by themselves), 330 men out, 1519 in places, surge 0.0
+   second small 6 with 3.3 (none 1); camps 9 with 1.9, stage 0.7 most 2.0
+   quiet  small 13 with 3.0 (none 0); camps 3 with 13.0, stage 2.1 most 2.1
+   attacks 10, with 22; large none
+180 min: ours 57 (+32 -7, 4 fell to us by themselves), 315 men out, 1479 in places, surge 0.0
+   second small 15 with 2.3 (none 7); camps 11 with 2.4, stage 0.8 most 2.1
+   quiet  small 6 with 3.0 (none 0); camps 2 with 12.0, stage 2.1 most 2.1
+   attacks 15, with 64; large 155' relief 9:0, 157' retake 7:8
+the rules alone, a step of 15 s: 14.59 ms, half 11.63, 90 of 100 25.21, 99 47.63, 999 of 1000 59.73, worst 59.73
+17.58 ms a step, 9 s
