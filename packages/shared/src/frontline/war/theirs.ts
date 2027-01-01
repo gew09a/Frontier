@@ -3,7 +3,7 @@ import { plentyAt } from '../halls/gifts.ts';
 import { owedTo, replaced } from '../deep/men.ts';
 import { siegeStep, slowAt } from '../outposts/mesh/cut.ts';
 import { fedShare } from '../outposts/pace.ts';
-import { maySend, sendFrom } from '../outposts/ready.ts';
+import { fieldAt, maySend, sendFrom } from '../outposts/ready.ts';
 import { MESH } from '../outposts/tuning.ts';
 import { linksOf, route } from '../paths.ts';
 import { freshQuarters } from '../places/quarters.ts';
@@ -47,13 +47,12 @@ export const quartersLeft = (n: Pick<NodeWar, 'quarters'>): number => n.quarters
 export const feeders = (plan: FrontPlan, w: War, id: NodeId): NodeId[] => (isSeat(nodeOf(plan, id)) ? linksOf(plan, id).map((l) => l.to).filter((o) => landOf(o) === landOf(id) && !isOurs(w.nodes[o]) && (w.nodes[o].before?.built ?? 0) < 1) : []);
 
 /** Why whoever commands there does not come out; null: he does. */
-export type Why = 'fed' | /** With the front: it still has something to eat, for it is not shut in, or not for long enough (outposts/mesh/cut.ts). */ 'stores' | 'camp' | 'rams' | 'ward' | 'streets' | 'men';
+export type Why = 'fed' | 'camp' | 'rams' | 'ward' | 'streets' | 'men';
 export function whyInside(plan: FrontPlan, w: War, id: NodeId): Why | null {
   const n = w.nodes[id], d = nodeOf(plan, id), kind = placeOf(d);
   if (feeders(plan, w, id).length > 0) return 'fed';
   if (WAR.siege.goods[kind] > 0 && (n.before?.built ?? 0) < 1) return 'camp';
   if ((n.before?.engines ?? 0) < WAR.siege.engines[kind]) return 'rams';
-  if (w.front && kind !== 'post' && (w.front.food?.[id] ?? 1) > MESH.siege.opens) return 'stores';
   if (wardStands(plan, w, id)) return 'ward';
   return streetsOf(d) ? ((n.siege?.won ?? 0) < 3 ? 'streets' : null) : quartersLeft(n) > 0 || n.camps.some((c) => c.men > 0) ? 'men' : null;
 }
@@ -85,10 +84,19 @@ export function theirs(s: Step, id: NodeId, n: NodeWar): void {
   const town = streetsOf(d) !== null, hot = isAssault(n, now);
   if (town && land.mode === 'war') tendStreets(stormOf(s), id, n, people);
   if (!hot && !won && land.mode === 'war') fetch(s, id, n);
+  if (hot && w.front && people > 0) helped(s, id, n, people);
   if (hot) n.fillAt = now + WAR.place.spreadMs; else if (now >= n.fillAt) { /* Shut in, they come back more and more slowly, and at last not at all. */ const slow = slowAt(w.front, id); n.fillAt = now + WAR.place.spreadMs * Math.min(30, slow); if (slow < Infinity) spread(s, id, n); }
   weigh(n);
   if (n.captain === 'out' && !town && n.until !== null) { if (w.online === 0) n.until += dt; else if (now >= n.until && people === 0) { n.captain = 'hidden'; n.until = null; s.news.push({ t: 'rallied', node: id }); } }
   callOut(s, id, n);
+}
+/** While it is being stormed: whoever has got in from outside (outposts/mesh/help.ts), or lies ready inside a place that is shut in, goes where men have fallen, a squad at a time; not to what has been lost already. */
+function helped(s: Step, id: NodeId, n: NodeWar, us: number): void {
+  const { w, plan, now } = s; if (now < (n.helpAt ?? 0)) return; n.helpAt = now + MESH.help.fills; const d = nodeOf(plan, id), squad = Math.round(placeSize(d).squad[1] * Math.max(1, us / placeSize(d).people)); let more = Math.floor(menAt(w, id) - onFeet(n) + 1e-6);
+  if (more < squad && siegeStep(w.front, id)) { const k = Math.floor(Math.min(squad - Math.max(0, more), fieldAt(plan, w, id))); if (k > 0) { sendFrom(plan, w, id, k); w.budget[id] = menAt(w, id) + k; more = Math.max(0, more) + k; } }
+  if (more < 1) return; const k = Math.min(more, squad), street = n.siege && n.siege.won < 3 && n.camps.slice(0, d.camps.length).every((c) => c.men <= 0) ? n.siege.stages[n.siege.won] : undefined;
+  if (street) { const go = Math.min(k, Math.floor(street.full * STREET.crammed - street.men - street.due)); if (go > 0) { street.due += go; street.dueAt = Math.max(street.dueAt, now + STREET.runMs); } return; }
+  const c = [...n.quarters, ...n.camps.slice(0, d.camps.length)].filter((q) => q.men > 0 && q.men < q.full).sort((x, y) => x.hitAt - y.hitAt)[0]; if (c) c.men = Math.min(c.full, c.men + k);
 }
 /** After an assault: one squad more stands where fewest are left, and an officer comes back to a quarter that is nearly whole. */
 function spread(s: Step, id: NodeId, n: NodeWar): void {

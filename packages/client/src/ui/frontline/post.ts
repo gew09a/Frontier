@@ -35,7 +35,7 @@ export function postBoard(w: OutpostNow, now: number): Board {
   return { line: 'Nobody is here. Stand at the fire to raise our banner', bar: null, hot: false };
 }
 const JOB: Readonly<Record<BandNow['job'], string>> = { man: 'Reinforcements', join: 'Reinforcements', haul: 'Supply wagon', take: 'Attackers', round: 'Patrol', home: 'On the way back' };
-export const bandName = (b: BandNow): string => (b.side === 'ours' ? JOB[b.job] : b.why === 'relief' ? 'Vhar relief column' : b.job === 'haul' ? (b.men > 5 ? 'Vhar column' : 'Vhar wagon') : b.job === 'round' ? 'Vhar patrol' : `${b.men} Vhar soldiers`);
+export const bandName = (b: BandNow): string => (b.side === 'ours' ? JOB[b.job] : b.why === 'relief' ? 'Vhar relief column' : b.why === 'help' ? `${b.men} Vhar reinforcements` : b.job === 'haul' ? (b.men > 5 ? 'Vhar column' : 'Vhar wagon') : b.job === 'round' ? 'Vhar patrol' : `${b.men} Vhar soldiers`);
 const goal = (b: BandNow): string => (outposts.all().some((d) => d.id === b.to) ? outposts.name(b.to as OutpostId) : 'the rear');
 export const bandBoard = (b: BandNow, now: number): Board => (b.mps === 0 ? { line: 'Fighting on the road', bar: null, hot: true } : { line: `${b.side === 'ours' ? `${cap(men(b.men))}, to ${goal(b)}` : `To ${goal(b)}`}, ${clock(outposts.bandEta(b, now))}`, bar: null, hot: b.job === 'take' });
 /** The nearest of those on the road, within `m` metres. */

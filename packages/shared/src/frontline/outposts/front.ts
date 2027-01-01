@@ -65,13 +65,13 @@ export function weightOf(net: Net, o: OutpostsWar, l: Lay, i: number, want: numb
 export interface Ways { readonly far: Float64Array; readonly next: Int32Array; readonly order: readonly number[] }
 let keys = new Float64Array(4096), ids = new Int32Array(4096);
 /** Over one's own ground, or with `through` over that of the others too, where it takes longer. A few hundred sites: whoever is nearest is simply looked for. */
-export function waysTo(net: Net, l: Lay, side: Side, to: number, length: (link: number) => number, through?: (site: number) => number): Ways {
+export function waysTo(net: Net, l: Lay, side: Side, to: number, length: (link: number) => number, through?: (site: number) => number, most: number = MEN.far): Ways {
   const n = net.sites.length, far = new Float64Array(n).fill(Infinity), next = new Int32Array(n).fill(-1), order: number[] = [], shut = new Uint8Array(n), room = n + net.links.length * 2; if (keys.length < room) { keys = new Float64Array(room); ids = new Int32Array(room); } let size = 0;
   const put = (key: number, id: number): void => { let at = size++; while (at > 0) { const p = (at - 1) >> 1, q = keys[p]!; if (!(key < q || (key === q && id < ids[p]!))) break; keys[at] = q; ids[at] = ids[p]!; at = p; } keys[at] = key; ids[at] = id; };
   const drop = (): void => { const key = keys[--size]!, id = ids[size]!; if (!size) return; let at = 0; for (;;) { let k = at * 2 + 1; if (k >= size) break; if (k + 1 < size && (keys[k + 1]! < keys[k]! || (keys[k + 1] === keys[k] && ids[k + 1]! < ids[k]!))) k++; if (!(keys[k]! < key || (keys[k] === key && ids[k]! < id))) break; keys[at] = keys[k]!; ids[at] = ids[k]!; at = k; } keys[at] = key; ids[at] = id; };
   far[to] = 0; put(0, to);
   while (size) {
-    const m = keys[0]!, i = ids[0]!; drop(); if (shut[i] || m > far[i]!) continue; shut[i] = 1; if (m > MEN.far) break; order.push(i); const links = net.of[i]!, near = net.near[i]!;
+    const m = keys[0]!, i = ids[0]!; drop(); if (shut[i] || m > far[i]!) continue; shut[i] = 1; if (m > most) break; order.push(i); const links = net.of[i]!, near = net.near[i]!;
     for (let k = 0; k < links.length; k++) { const j = near[k]!, own = l.side[j] === side; if (shut[j] || (!own && !through)) continue; const e = m + length(links[k]!) * (own ? 1 : through!(j)); if (e < far[j]!) { far[j] = e; next[j] = i; put(e, j); } }
   }
   return { far, next, order };

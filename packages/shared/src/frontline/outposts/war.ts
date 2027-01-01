@@ -11,10 +11,10 @@ import { cutOffAt, groundAt, layNow, type Front } from './ask.ts';
 import { grownBy } from './mesh/want.ts';
 import { netOf } from './net.ts';
 import { answersFor, fedShare, reachOf, ringOf } from './pace.ts';
-import { fieldAt } from './ready.ts';
+import { fieldAt, freeAt, mendReady, roomAt, sendFrom } from './ready.ts';
 import type { OutpostsWar, Places } from './state.ts';
 import { beginOutposts, outpostDeed, outpostsFrom, tendOutposts, type OutpostDeed, type OutpostNews, type OutpostsAround } from './step.ts';
-import { MEN } from './tuning.ts';
+import { MEN, MESH } from './tuning.ts';
 import type { OutpostId } from './types.ts';
 
 /** The front as a part of the war: men come out of the places and go back into them, the war's clock is its clock, and what happens at an outpost wakes the land as everything else does. */
@@ -23,13 +23,17 @@ export const placesOf = (plan: FrontPlan, w: War, near?: Partial<Record<NodeId, 
   side(id) { const n = w.nodes[id]; return n.phase === 'enemy' ? (isWon(w, landOf(id)) ? null : 'theirs') : isOurs(n) || n.phase === 'staging' ? 'ours' : null; },
   men: (id) => (w.nodes[id].phase === 'enemy' ? w.budget[id] ?? 0 : w.nodes[id].garrison),
   // Theirs: those who lie ready round the place, and hardly any of those who keep its streets. They go first, and who comes back fills the streets first.
-  spare: (id, urgent) => (w.nodes[id].phase === 'enemy' ? ((near?.[id] ?? 0) > 0 && w.now - w.nodes[id].aboutAt < WAR.place.holds ? 0 : fieldAt(plan, w, id) + Math.max(0, (w.budget[id] ?? 0) - wholeAt(plan, id) * fedShare(w.front, id) * (urgent ? MEN.keeps.reserve : MEN.keeps.share))) : w.nodes[id].garrison - (id === homeOf(plan).id ? MEN.keeps.ours : MEN.keeps.place)),
+  spare: (id, urgent) => (w.nodes[id].phase === 'enemy' ? ((near?.[id] ?? 0) > 0 && w.now - w.nodes[id].aboutAt < WAR.place.holds ? 0 : freeAt(plan, w, id) + Math.max(0, (w.budget[id] ?? 0) - wholeAt(plan, id) * fedShare(w.front, id) * (urgent ? MEN.keeps.reserve : MEN.keeps.share))) : w.nodes[id].garrison - (id === homeOf(plan).id ? MEN.keeps.ours : MEN.keeps.place)),
   move(id, n) {
-    if (w.nodes[id].phase !== 'enemy') { w.nodes[id].garrison = Math.max(0, w.nodes[id].garrison + n); return; } const ready = fieldAt(plan, w, id), have = w.budget[id] ?? 0, home = n < 0 ? Math.min(0, n + ready) : Math.min(n, Math.max(0, wholeAt(plan, id) * fedShare(w.front, id) - have));
+    if (w.nodes[id].phase !== 'enemy') { w.nodes[id].garrison = Math.max(0, w.nodes[id].garrison + n); return; } const ready = fieldAt(plan, w, id), have = w.budget[id] ?? 0, home = n < 0 ? Math.min(0, n + freeAt(plan, w, id)) : Math.min(n, Math.max(0, wholeAt(plan, id) * fedShare(w.front, id) - have));
     w.budget[id] = Math.max(0, have + home); if (w.front && n !== home) (w.front.field ??= {})[id] = Math.max(0, ready + n - home);
   },
+  call(id, n) { sendFrom(plan, w, id, n); }, mend(id, ms) { mendReady(plan, w, id, ms); },
+  ready: (id) => fieldAt(plan, w, id),
+  /** Somebody of theirs has just fallen in there, and we are still about. */
+  stormed(id) { const n = w.nodes[id], last = Math.max(0, ...[...n.camps, ...n.quarters, ...(n.siege?.stages ?? [])].map((c) => c.hitAt)); return n.phase === 'enemy' && (near?.[id] ?? 0) > 0 && last > 0 && w.now - last < MESH.help.hits ? near![id]! : 0; },
   reach() { return reachOf(plan, this.side); },
-  lack: (id) => (w.nodes[id].phase === 'enemy' ? Math.max(0, wholeAt(plan, id) * fedShare(w.front, id) - (w.budget[id] ?? 0)) + Math.max(0, wholeAt(plan, id) * MEN.field - fieldAt(plan, w, id)) : 0),
+  lack: (id) => (w.nodes[id].phase === 'enemy' ? Math.max(0, wholeAt(plan, id) * fedShare(w.front, id) - (w.budget[id] ?? 0)) + Math.max(0, roomAt(plan, id) - fieldAt(plan, w, id)) : 0),
 });
 /** How seriously the land takes us: that of the land in which the war is, the loudest of them. */
 const alarmOf = (w: War): number => Object.values(w.lands).reduce((m, l) => (l.mode === 'war' ? Math.max(m, tierOf(l.alert)) : m), 0);

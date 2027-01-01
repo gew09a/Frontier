@@ -76,8 +76,8 @@ describe('more of them show up there', () => {
 
 describe('they dig in ahead', () => {
   it('a camp it threatens gets earthworks within the evening, and a good spot behind it becomes a camp; without a push that takes a day', () => {
-    const f = new Field(), calm = new Field(); const ahead = new Set<OutpostId>(); for (let k = 0; k < 24; k++) { f.press(EAST, 1, 12, 7); for (const id of f.o.pushes?.[0]?.ahead ?? []) ahead.add(id); } expect(ahead.size).toBeGreaterThan(2); calm.pass(210, 12);
-    const top = (q: Field): number => Math.max(...[...ahead].filter((id) => q.o.posts[id]!.by === 'theirs').map((id) => q.o.posts[id]!.built)); expect(top(f)).toBeGreaterThanOrEqual(2.9); expect(top(calm)).toBeLessThan(2.3);
+    const f = new Field(), calm = new Field(); const all = new Set<OutpostId>(); for (let k = 0; k < 24; k++) { f.press(EAST, 1, 12, 7); for (const id of f.o.pushes?.[0]?.ahead ?? []) all.add(id); } expect(all.size).toBeGreaterThan(2); /* The old works further in have stood for ever. */ const ahead = [...all].filter((id) => calm.o.posts[id]!.built < 2.9); expect(ahead.length).toBeGreaterThan(0); calm.pass(210, 12);
+    const top = (q: Field): number => Math.max(...ahead.filter((id) => q.o.posts[id]!.by === 'theirs').map((id) => q.o.posts[id]!.built)); expect(top(f)).toBeGreaterThanOrEqual(2.9); expect(top(calm)).toBeLessThan(2.3);
   }, 60_000);
 });
 
@@ -91,7 +91,7 @@ describe('they push back', () => {
   it('whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while', () => {
     const start = (): Field => { const f = new Field(); f.sweep(EAST, 8, 12); for (let k = 0; k < 60 && !f.o.pushes?.some((p) => p.party && net().sites[siteNo(net(), p.party.at)]!.post); k++) f.stay(0.5, 12); return f; }, party = (f: Field): NonNullable<Push['party']> => f.o.pushes!.find((p) => p.party)!.party!;
     const f = start(), at = party(f).at as OutpostId, i = siteNo(net(), at); expect(net().sites[i]!.post).not.toBeNull(); f.near = {}; for (let k = 0; k < 30 && !f.backs().length; k++) f.pass(0.5, 12); expect(f.backs().length).toBe(1); const left = f.war(i).men; expect(left).toBeLessThan(f.backs()[0]!.men); f.pass(6, 12); expect(f.war(i).men).toBeLessThanOrEqual(left + 4);
-    const g = start(), { at: to, since, men } = party(g), there = to as OutpostId; g.near = {}; for (let k = 0; k < 300 && g.o.pushes?.some((p) => p.party?.since === since); k++) { outpostDeed(plan, g.o, g.p, { t: 'fell', id: there, n: 9 }, g.a()); g.pass(1 / 12, 12); } expect(g.backs().reduce((m, q) => m + q.men, 0)).toBeLessThan(men * 0.5); expect(f.backs()[0]!.men).toBeGreaterThan(men * 0.5);
+    const g = start(), { at: to, since, men } = party(g), there = to as OutpostId; g.near = {}; for (let k = 0; k < 300 && g.o.pushes?.some((p) => p.party?.since === since); k++) { outpostDeed(plan, g.o, g.p, { t: 'fell', id: there, n: 9 }, g.a()); g.pass(1 / 12, 12); } /* Out of that camp; somebody else may come meanwhile. */ expect(g.backs().filter((q) => q.from === there).reduce((m, q) => m + q.men, 0)).toBeLessThan(men * 0.5); expect(f.backs()[0]!.men).toBeGreaterThan(men * 0.5);
   }, 60_000);
   it('nothing of it while nobody is on', () => { const f = new Field(); f.press(EAST, 9, 12); f.near = {}; f.news.length = 0; const own = (q: Field): number => q.lay().side.filter((s) => s === 'ours').length, g = new Field(); g.o = copyOutposts(f.o); delete g.o.pushes; for (const w of Object.values(g.o.posts)) delete w.won; g.pool = { ...f.pool }; g.now = f.now; f.pass(180, 0, 10_000); g.pass(180, 0, 10_000); expect(f.gathers()).toEqual([]); expect(f.backs()).toEqual([]); expect(f.o.pushes).toBeUndefined(); expect(own(f)).toBeGreaterThanOrEqual(own(g) - 1); });
 });

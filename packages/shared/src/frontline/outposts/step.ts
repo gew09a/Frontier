@@ -1,5 +1,5 @@
 import { hypot } from '../../exact.ts';
-import { homeOf } from '../theatre.ts';
+import { homeOf, nodeOf } from '../theatre.ts';
 import { landOf, type FrontPlan, type NodeId } from '../types.ts';
 import { aloneAt } from './ask.ts';
 import { layOf, wantOf, yields, type Lay } from './front.ts';
@@ -8,9 +8,11 @@ import { hold, OTHER, tendHeld } from './held.ts';
 import { blows, etaMs, fallen, following, haul, look, walk, type Round } from './men.ts';
 import { forget, holdsOut, tendCut, tendDry, tendShut } from './mesh/cut.ts';
 import { tendEmpire } from './mesh/empire.ts';
+import { helpTowns } from './mesh/help.ts';
 import { pushTheirs } from './mesh/push.ts';
 import { patrolTheirs, sendTheirs } from './mesh/send.ts';
 import { netOf, siteNo } from './net.ts';
+import { isKey } from './mesh/keys.ts';
 import { beginLine, breakLine, tendLine } from './ours/rules.ts';
 import { OURS } from './ours/tuning.ts';
 import { isHomely, isSettled, newOutposts } from './first.ts';
@@ -30,6 +32,7 @@ export type OutpostNews =
   | { t: 'outpostTaken'; id: OutpostId; by: Side; was: Side | null; alone?: 'far' | 'between' }
   /** It is somebody's from now on. `why`: men have come and it is joined to their ground; whoever held it was gone; its men have run off; the ground round it has fallen to them; they have taken it apart and gone; by order. */
   | { t: 'outpost'; id: OutpostId; by: Side | null; was: Side | null; why: 'joined' | 'back' | 'starved' | 'swept' | 'manned' | 'left' | 'order' }
+  /** A town of theirs that is being stormed gets help, by whatever way is open. */ | { t: 'helpComes'; node: NodeId }
   /** Shut in, and at the end of their time: one of the enslaved among them walks off. A place of theirs is shut in, or not any more. */
   | { t: 'outpostGoes'; id: OutpostId } | { t: 'shutIn'; node: NodeId; shut: boolean }
   /** Where we push so many of them gather at a camp or a place of theirs, to go for one of ours in so long; and it has come to nothing. */ | { t: 'gathers'; from: SiteId; aim: OutpostId; men: number; ms: number } | { t: 'gathersOff'; from: SiteId; aim: OutpostId }
@@ -46,6 +49,7 @@ export function beginOutposts(plan: FrontPlan, p: Places, now: number, alarm = 0
   const net = netOf(plan), home = siteNo(net, homeOf(plan).id), o = newOutposts(plan, p, now); beginLine(net, o, layOf(net, o, p, home).side, now); const lay = layOf(net, o, p, home), l: Lay = { ...lay, ours: { ...lay.ours, thin: 1 } };
   net.sites.forEach((_, i) => {
     const w = warAt(net, o, i); if (!w || !l.fed[i]) return; const long = STOOD[Math.max(0, Math.min(3, alarm)) as 0]; if (l.front[i]) w.front = now - Math.max(long, l.side[i] === 'theirs' && isSettled(net, i) ? MESH.node.after : /* Ours have dug in since the night they came. */ l.side[i] === 'ours' ? OURS.after[3] : 0); else w.rear = now;
+    const of = net.sites[i]!.post?.of, old = of && l.side[i] === 'theirs' && !l.camp[i] && !l.front[i] && isKey(net, i) ? MESH.camp.old[Math.min(4, nodeOf(plan, of).ring) as 0] : 0; if (old) { w.built = old; w.men = POST.fort; w.rear = now; return; }
     if (l.camp[i]) { w.camp = now - Math.max(long, MESH.camp.stood); w.built = 2; } const want = wantOf(net, o, l, i, alarm, now); w.men = want.men; w.built = want.stage;
   }); return o;
 }
@@ -60,7 +64,7 @@ export function tendOutposts(plan: FrontPlan, o: OutpostsWar, p: Places, dt: num
   for (let k = 0; k < 4 && now >= o.lookAt; k++) {
     o.lookAt = Math.max(o.lookAt, now - MEN.look) + MEN.look / 4; const what = (o.phase = ((o.phase ?? 3) + 1) % 4), was = o.ids, fresh: Round = { ...s, l: layOf(net, o, p, home), urgent: brokenIn(net, o) }; o.turn = what === 0 ? 'ours' : 'theirs';
     if (what === 0) { haul(fresh, 'ours'); look(fresh, 'ours'); } else if (what === 1) { seePushes(fresh, a.near, now - (o.sawAt ?? now)); o.sawAt = now; sendTheirs({ ...fresh, l: layOf(net, o, p, home) }, a.online); } else if (what === 2) { haul(fresh, 'theirs'); patrolTheirs(fresh); }
-    else { const ms = Math.min(5 * 60_000, now - (o.shutAt ?? now)); o.shutAt = now; tendShut(fresh, ms, (node, shut) => a.news.push({ t: 'shutIn', node, shut })); tendEmpire(fresh, ms, a.online); pushTheirs(fresh, a); }
+    else { const ms = Math.min(5 * 60_000, now - (o.shutAt ?? now)); o.shutAt = now; tendShut(fresh, ms, (node, shut) => a.news.push({ t: 'shutIn', node, shut })); tendEmpire(fresh, ms, a.online); pushTheirs(fresh, a); helpTowns(fresh, a); }
     for (const b of o.bands) if (b.id >= was) a.news.push(outOf(s.plan, b));
   }
 }

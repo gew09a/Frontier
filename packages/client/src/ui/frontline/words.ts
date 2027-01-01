@@ -37,7 +37,6 @@ function theirs(f: FrontView, n: NodeNow): Board {
   if (n.inside === 'camp') return { line: !n.siege ? `${kind}. Build a siege camp on the road first` : n.siege.goods < n.siege.need ? `Siege camp needs materials: ${n.siege.goods} of ${n.siege.need}${mine(f, n)}` : 'The siege camp is being built. You can help the builders', bar: n.siege ? (n.siege.goods < n.siege.need ? n.siege.goods / n.siege.need : n.siege.built) : bar, hot: n.siege !== undefined || hot };
   if (n.inside === 'rams') { const at = n.siege!, shop = (f.nodes.get(at.from)?.plots.workshop ?? 0) >= 1; return { line: shop ? `Siege engines: ${at.rams} of ${at.of}. They are built in the workshop at ${nodeName(at.from)}` : `Siege engines need a workshop, and ${nodeName(at.from)} has none yet`, bar: at.of ? (at.rams + at.next) / at.of : null, hot }; }
   if (way) return way;
-  if (n.inside === 'stores' && !hot) return { line: `${kind}. ${outposts.shut(n.id) ? 'Keep it surrounded until its supplies run low' : 'Surround it until its supplies run low'}`, bar, hot };
   if (n.inside === 'ward') return { line: INSIDE.ward, bar, hot };
   // Quarter by quarter: the first that still stands, and whoever holds it.
   const camps = n.camps.filter((m) => m > 0).length, q = quartersOf(d), at = (n.quarters ?? []).findIndex((m) => m > 0), rest = `${many(up, 'soldier', 'soldiers')} in ${many(camps + (n.quarters ?? []).filter((m) => m > 0).length, 'group', 'groups')}`;

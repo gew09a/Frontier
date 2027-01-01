@@ -12,6 +12,7 @@ import { PLACE_SIZE, FRONT_PLAN as plan, advance, deed, homeOf, isOurs, landOf, 
  * N: so many are on at the peak of a weekday evening. It begins on a Friday at six in the evening. EVENING=1: two groups for two hours and twenty minutes from the first minute on, nobody else.
  */
 const N = Number(process.env.N ?? 60), DAYS = Number(process.env.DAYS ?? 40), SEED = Number(process.env.SEED ?? 1), MIN = 60_000, HOUR = 60 * MIN, ONLY = process.env.EVENING === '1';
+/** SKILLED=1: people who are clearly better than the bots these numbers come from (the owner, 1 January: "players will likely be more capable than the bots"). */
 const GUESS = {
   /** Of those who are on at the peak, by the hour of the day; at weekends, and how many more then. */
   week: [0.3, 0.18, 0.1, 0.06, 0.04, 0.04, 0.05, 0.07, 0.09, 0.11, 0.13, 0.15, 0.18, 0.2, 0.22, 0.26, 0.34, 0.48, 0.68, 0.88, 1, 1, 0.8, 0.5], weekend: [0.5, 0.32, 0.18, 0.1, 0.06, 0.05, 0.06, 0.1, 0.16, 0.24, 0.34, 0.44, 0.52, 0.6, 0.66, 0.7, 0.74, 0.8, 0.88, 0.96, 1, 1, 0.86, 0.66], more: 1.3,
@@ -23,23 +24,24 @@ const GUESS = {
   /** Ground round the place whose ring is nearly closed is worth a longer way to them: so much shorter does it seem. */ rings: 0.5,
   /** Against a camp, which fights as one, a fight is even against fewer for each of us. */ camp: 2.6,
   /** Of all who are on so many come along when a place is to be taken; how long it takes to get ready and to fight, in minutes (bots on the real land, 1 January: a post of theirs 8 to 13, a village 13 to 25, if it goes well). */
-  joins: 0.45, /** And so many when hardly an outpost is left to take. */ idlers: 0.85, ready: { post: 12, works: 30, village: 30, warcamp: 45, town: 60 }, fight: { post: 13, works: 16, village: 16, warcamp: 45, town: 70 },
+  joins: 0.45, /** And so many when hardly an outpost is left to take. */ idlers: 0.85, ready: { post: 12, works: 30, village: 30, warcamp: 45, town: 60 },
   /** Of those who are on so many go to a place of ours that is attacked. */ saves: 0.25, /** Goods in an hour for each place, from each of those who are on. */ brings: 0.5,
   /**
-   * How a storm ends goes by how many of those the place is made for are left in it, against how many of those it is made for have come (1: all of them against as many as it is made for). Bots on the real land, 1 January:
-   * Northwatch at once by five 3 of 3; Longbridge at once by twelve 0 of 3, by eighteen no, by 24 yes; starved by twelve and eight 5 of 6, by five 1 of 3; the war camp at once by 24 no, starved by twelve yes; Eastgate starved by
-   * twenty 2 of 2, by twelve no. Up to the first number they try it, at the second they always fail, and it is sure by so much less.
+   * How a storm ends goes by how many have to fall before it is over, against how many a group gets down in the better part of an hour: so many for each of us (bots on the real land, 1 January, seven storms: 25 to 31), fewer for
+   * each if they are far fewer than it is made for. Who has to fall: whoever stands in the streets, a few who come back to them whatever one does (`rest`, a share of what the place is made for), those who lie ready inside a town
+   * that is shut in, and whoever comes to help one that is open, so many for each of us. Longbridge open: 24 took it in 41 minutes after 617 of them, twelve did not after 356; starved: eight and twelve 6 of 7, five 1 of 3.
+   * Eastgate starved: twenty 2 of 2, twelve no. Twice as many as they can: never; `sure`: between always and never lies so much.
    */
-  /** No more than so many times as many as it is made for go at once. */ swarm: 2.4, tries: { post: 1.1, other: 0.5, hungry: 0.8 }, /** The first one is easy. */ fails: { first: 1.45, post: 1.1, works: 0.81, village: 0.81, warcamp: 0.7, town: 0.6 }, sure: 0.27, /** A storm that fails costs them so many for each of us, and no more than such a share of those who are left. */ costs: 6, costsMost: 0.6,
-} as const;
-type Kind = keyof typeof GUESS.ready;
+  fells: 27, rest: 0.3, helped: 26, tough: { post: 1, works: 1, village: 1, warcamp: 1.3, town: 1.6 }, sure: 0.5, even_: 1.25, /** No more than so many times as many as it is made for go at once; they try it from such a chance on, and when it cannot get any better from there. */ swarm: 2.4, tries: [0.45, 0.2], /** So many of them fall in a minute for each of us: that is how long it takes. */ pace: 0.6, /** A storm that fails leaves so many fewer in the streets for each of us, no more than such a share. */ costs: 6, costsMost: 0.6,
+};
+type Kind = keyof typeof GUESS.ready; if (process.env.SKILLED === '1') { GUESS.kill *= 0.7; GUESS.even *= 1.4; GUESS.camp *= 1.5; GUESS.walk *= 1.1; GUESS.idle = GUESS.idle.map((v) => v * 0.7); GUESS.walksOff = 0.08; GUESS.helps = 0.5; GUESS.fells *= 1.4; GUESS.pace *= 1.4; }
 
 let x = (SEED * 2_654_435_761) >>> 0 || 1; const rnd = (): number => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4_294_967_296; }, between = (a: number, b: number): number => a + (b - a) * rnd(), clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 const turn = (to: Record<string, unknown>, by: Record<string, unknown>): void => { for (const [k, v] of Object.entries(by)) if (v !== null && typeof v === 'object' && !Array.isArray(v)) turn(to[k] as Record<string, unknown>, v as Record<string, unknown>); else to[k] = v; }; turn({ PACE: F.FRONT_PACE, MESH: F.MESH, PRESS: F.PRESS, TAKE: F.TAKE, OURS: F.OURS, PUSH: F.PUSH, MEN: F.MEN }, JSON.parse(process.env.TURN ?? '{}') as Record<string, unknown>);
 installRealLand(); F.settleFrontline(); const net = F.outpostNet(plan); let w: War = newWar(plan, 0, SEED); w = { ...w, front: F.openFront(plan, w, null) };
 interface Group { n: number; x: number; z: number; until: number; do: 'think' | 'fight' | 'raise' | 'hold' | 'raid'; at: OutpostId | null; busy: number; met: boolean }
 interface Raid { place: NodeId; groups: Group[]; until: number }
-let groups: Group[] = [], raids: Raid[] = [], day = { won: 0, lost: 0, took: 0, gone: 0 }, had = 0, worst = 0; const falls: string[] = [];
+const tried = new Map<NodeId, number>(); let groups: Group[] = [], raids: Raid[] = [], day = { won: 0, lost: 0, took: 0, gone: 0 }, had = 0, worst = 0; const falls: string[] = [];
 const war = (id: OutpostId): F.OutpostWar => w.front!.posts[id]!, days = (): string => (w.now / 24 / HOUR).toFixed(1);
 let before: War | null = null; let layOf: unknown = null, kept: F.Lay | null = null; const lay = (): F.Lay => { if (layOf !== w.front) { layOf = w.front; kept = F.layNow(F.frontOf(plan, w)!); } return kept!; }, answers = () => F.answersFor(net, lay().side, w.front!.crowd ?? 0, w.front!), tierOf = (land: string): number => answers()[land]?.tier ?? 0;
 const tell = (s: string): void => { falls.push(`${days()} ${s}`); if (process.env.LOG) console.log(`  ${days()} ${s}`); }, act = (d: Deed): void => { const r = deed(plan, w, d); w = r.war; hear(r.news); };
@@ -65,7 +67,7 @@ function hear(news: readonly F.News[]): void {
 const loses = (foes: number, n: number, tier: number, even: number = GUESS.even): boolean => rnd() < clamp(0.04 + 0.42 * ((foes * (1 + 0.15 * tier)) / (n * even) - 0.55), 0.03, 0.9);
 const ring = (id: NodeId): number => F.ringOf(net, lay(), id), food = (id: NodeId): number => w.front!.food?.[id] ?? 1;
 const walkTo = (g: Group, id: OutpostId): void => { const d = F.outpostOf(net, id)!; g.do = 'fight'; g.met = false; g.at = id; g.busy = w.now + (Math.hypot(d.x - g.x, d.z - g.z) / GUESS.walk) * 1000; g.x = d.x; g.z = d.z; };
-const rest = (g: Group, ms = between(...GUESS.idle) * 1000): void => { g.do = 'think'; g.at = null; g.busy = w.now + ms; }, beaten = (g: Group): void => { rest(g, GUESS.back * between(0.7, 1.5)); };
+const rest = (g: Group, ms = between(GUESS.idle[0]!, GUESS.idle[1]!) * 1000): void => { g.do = 'think'; g.at = null; g.busy = w.now + ms; }, beaten = (g: Group): void => { rest(g, GUESS.back * between(0.7, 1.5)); };
 
 function think(g: Group): void {
   const l = lay(), far = (s: { x: number; z: number }): number => Math.hypot(s.x - g.x, s.z - g.z);
@@ -85,20 +87,28 @@ function step(g: Group, ms: number): void {
   if (g.do === 'fight') { g.do = 'raise'; g.busy = w.now + Math.max(F.TAKE.least, F.TAKE.ms / (1 + 0.5 * (g.n - 1))) + 15_000; return; }
   act({ t: 'front', d: { t: 'raise', id } }); g.met = false; if (rnd() < GUESS.walksOff) rest(g); else { g.do = 'hold'; if (!lay().reach[F.siteNo(net, id)]) { g.do = 'raise'; rest(g, 3 * MIN); } }
 }
-/** How hard it is for so many of us to take it just now. */
-const hard = (id: NodeId, n: number): number => { const z = PLACE_SIZE[placeOf(nodeOf(plan, id))]; return (Math.min(z.stands, w.budget[id] ?? 0) / z.stands) * (z.people / Math.max(1, n)); };
+/** How many have to fall before so many of us have it. */
+function foesAt(id: NodeId, n: number): number {
+  const d = nodeOf(plan, id), k = placeOf(d), z = PLACE_SIZE[k], own = F.fieldAt(plan, w, id), open = w.front!.towns?.[id]?.cut === undefined, next = linksOf(plan, id).reduce((m, l) => m + (w.nodes[l.to].phase === 'enemy' ? F.freeAt(plan, w, l.to) : 0), 0);
+  return Math.min(z.stands, w.budget[id] ?? 0) + GUESS.rest * z.stands * F.fedShare(w.front, id) + (open ? Math.min(own + next, n * GUESS.helped * (k === 'post' && d.ring === 1 ? F.MESH.help.first : 1)) : own);
+}
+/** Whoever has come to help is missing where he came from; and whoever lay ready in a town that is shut in has gone into its streets. */
+function drain(id: NodeId, n: number): void {
+  const open = w.front!.towns?.[id]?.cut === undefined, from = [id, ...(open ? linksOf(plan, id).map((l) => l.to).filter((q) => w.nodes[q].phase === 'enemy') : [])].map((q, i) => ({ q, has: i ? F.freeAt(plan, w, q) : F.fieldAt(plan, w, q) })), all = from.reduce((m, q) => m + q.has, 0), came = Math.min(all, n * (open ? GUESS.helped * (placeOf(nodeOf(plan, id)) === 'post' && nodeOf(plan, id).ring === 1 ? F.MESH.help.first : 1) : GUESS.fells)); if (all > 0) for (const { q, has } of from) F.sendFrom(plan, w, q, (came * has) / all);
+}
+const chance = (id: NodeId, n: number): number => { const k = placeOf(nodeOf(plan, id)), us = n * Math.min(1, n / (0.8 * PLACE_SIZE[k].people)); return clamp((GUESS.even_ - (foesAt(id, n) * GUESS.tough[k]) / (us * GUESS.fells)) / GUESS.sure, 0.02, 0.92); };
 /** Pioneers can get there from a place of ours: none of theirs sits beside the road. */
 const openRoad = (id: NodeId): boolean => linksOf(plan, id).some((l) => isOurs(w.nodes[l.to]) && !F.roadHeldBy(plan, w.front!, l.way, 'theirs'));
 /** Several groups go for a place together, when enough of them are on. */
 function raid(online: number): void {
   const idle = net.sites.filter((s, i) => s.post && lay().side[i] !== 'ours').length < all * 0.1, free = (online <= 8 ? online : online * (idle ? GUESS.idlers : GUESS.joins)) - raids.reduce((m, r) => m + r.groups.reduce((a, g) => a + g.n, 0), 0), reach = F.reachOf(plan, (q) => (isOurs(w.nodes[q]) ? 'ours' : 'theirs'));
-  const aim = plan.nodes.filter((n) => w.nodes[n.id].phase === 'enemy' && reach.has(n.id) && !raids.some((r) => r.place === n.id) && openRoad(n.id) && (placeOf(n) === 'post' || food(n.id) <= F.MESH.siege.opens)).map((n) => { const size = PLACE_SIZE[placeOf(n)].people, want = Math.min(Math.floor(free), Math.round(size * GUESS.swarm)); return { n, want, r: hard(n.id, want), most: placeOf(n) === 'post' ? Math.min(GUESS.tries.post, GUESS.fails[n.ring === 1 ? 'first' : 'post'] - 0.05) : food(n.id) < 0.05 ? GUESS.tries.hungry : GUESS.tries.other }; }).filter((q) => q.want >= 4 && q.r <= q.most && rnd() < 1 / 6).sort((a, b) => a.r - b.r)[0];
+  const aim = plan.nodes.filter((n) => w.nodes[n.id].phase === 'enemy' && reach.has(n.id) && !raids.some((r) => r.place === n.id) && openRoad(n.id) && w.now >= (tried.get(n.id) ?? 0)).map((n) => { const size = PLACE_SIZE[placeOf(n)].people, want = Math.min(Math.floor(free), Math.round(size * GUESS.swarm)); return { n, want, p: chance(n.id, want) }; }).filter((q) => q.want >= 4 && q.p >= GUESS.tries[food(q.n.id) < 0.05 ? 1 : 0]! && rnd() < 1 / 6).sort((a, b) => b.p - a.p)[0];
   if (!aim) return; const come: Group[] = []; let men = 0; for (const g of groups) if (g.do !== 'raid' && men < aim.want) { come.push(g); men += g.n; } if (men < aim.want * 0.8) return;
-  const k = placeOf(aim.n) as Kind; for (const g of come) { g.do = 'raid'; g.at = null; g.x = aim.n.x; g.z = aim.n.z; } raids.push({ place: aim.n.id, groups: come, until: w.now + (GUESS.ready[k] * between(0.8, 1.5) + GUESS.fight[k] * between(0.8, 1.5)) * MIN });
+  const k = placeOf(aim.n) as Kind; for (const g of come) { g.do = 'raid'; g.at = null; g.x = aim.n.x; g.z = aim.n.z; } raids.push({ place: aim.n.id, groups: come, until: w.now + (GUESS.ready[k] * between(0.8, 1.5) + clamp((foesAt(aim.n.id, men) * GUESS.tough[k]) / (men * GUESS.pace), 10, 75)) * MIN });
 }
 function decide(r: Raid): void {
-  const n = nodeOf(plan, r.place), men = r.groups.reduce((m, g) => m + g.n, 0), h = hard(r.place, men), p = clamp((GUESS.fails[placeOf(n) === 'post' && n.ring === 1 ? 'first' : placeOf(n)] - h) / GUESS.sure, 0.02, 0.92), left = Math.round(w.budget[r.place] ?? 0), say = `${n.name} (${placeOf(n)}), ${men} of us against ${left}, stores ${food(r.place).toFixed(2)}, ring ${ring(r.place).toFixed(2)}, chance ${p.toFixed(2)}`;
-  if (w.nodes[r.place].phase === 'enemy') { if (rnd() < p) { act({ t: 'phase', node: r.place, to: 'front' }); day.took++; tell(`took ${say}`); } else { act({ t: 'less', node: r.place, men: Math.min(left * GUESS.costsMost, men * GUESS.costs) }); if (process.env.LOG) console.log(`  ${days()} failed at ${say}`); } } for (const g of r.groups) rest(g); raids = raids.filter((q) => q !== r);
+  const n = nodeOf(plan, r.place), men = r.groups.reduce((m, g) => m + g.n, 0), p = chance(r.place, men), left = Math.round(w.budget[r.place] ?? 0), say = `${n.name} (${placeOf(n)}), ${men} of us against ${left} and ${Math.round(F.fieldAt(plan, w, r.place))} who lie ready, ${Math.round(foesAt(r.place, men))} to fell, stores ${food(r.place).toFixed(2)}, ring ${ring(r.place).toFixed(2)}, chance ${p.toFixed(2)}`;
+  if (w.nodes[r.place].phase === 'enemy') { drain(r.place, men); if (rnd() < p) { act({ t: 'phase', node: r.place, to: 'front' }); day.took++; tell(`took ${say}`); } else { act({ t: 'less', node: r.place, men: Math.min(left * GUESS.costsMost, men * GUESS.costs) }); if (process.env.LOG) console.log(`  ${days()} failed at ${say}`); } } /* Nobody runs at the same place again at once. */ tried.set(r.place, w.now + between(1.5, 5) * HOUR); for (const g of r.groups) rest(g); raids = raids.filter((q) => q !== r);
 }
 
 const hourOf = (t: number): number => Math.floor((18 + t / HOUR) % 24), dayOf = (t: number): number => Math.floor((18 + t / HOUR) / 24) % 7, weekend = (t: number): boolean => dayOf(t) === 1 || dayOf(t) === 2 || (dayOf(t) === 0 && hourOf(t) >= 18);
@@ -117,7 +127,7 @@ while (w.now < end) {
     nextCrowd = w.now + 5 * MIN; const h = hourOf(w.now), want = Math.round(N * (weekend(w.now) ? GUESS.weekend[h]! * GUESS.more : GUESS.week[h]!) * between(0.85, 1.15)); let on = groups.reduce((m, g) => m + g.n, 0);
     groups = groups.filter((g) => { if (g.do === 'raid' || w.now < g.until || on <= want * 0.6) return true; on -= g.n; return false; });
     const own = net.sites.filter((s, i) => s.post && lay().front[i] && lay().side[i] === 'ours' && lay().fed[i]);
-    while (on < want) { let r = rnd(), n = 1; for (const q of GUESS.sizes) { if (r < q) break; r -= q; n++; } n = Math.min(5, n, want - on); const at = rnd() < 0.3 || !own.length ? plan.portal : own[Math.floor(rnd() * own.length)]!; groups.push({ n, x: at.x, z: at.z, until: w.now + between(...GUESS.stays) * MIN, do: 'think', at: null, busy: w.now + between(1, 6) * MIN, met: false }); on += n; }
+    while (on < want) { let r = rnd(), n = 1; for (const q of GUESS.sizes) { if (r < q) break; r -= q; n++; } n = Math.min(5, n, want - on); const at = rnd() < 0.3 || !own.length ? plan.portal : own[Math.floor(rnd() * own.length)]!; groups.push({ n, x: at.x, z: at.z, until: w.now + between(GUESS.stays[0]!, GUESS.stays[1]!) * MIN, do: 'think', at: null, busy: w.now + between(1, 6) * MIN, met: false }); on += n; }
     raid(on);
   }
   const online = groups.reduce((m, g) => m + g.n, 0), ms = online ? 30_000 : 60_000, near: Partial<Record<NodeId, number>> = {}, posts = { near: {} as Partial<Record<OutpostId, number>>, seen: new Set<string>() };
