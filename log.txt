@@ -1,1 +1,11 @@
-types clean
+/home/runner/work/Frontier/Frontier/tests/bots/frontPost.ts:30
+  const l = layNow(frontOf(f.plan, f.war)!), small = net.sites.flatMap((s, i) => (s.post && l.side[i] === 'theirs' && l.front[i] && !l.camp[i] && net.near[i]!.some((j) => l.side[j] === 'ours') && warOf(f).posts[s.post.id]!.men >= 1 ? [s.post] : [])), d = which === 'any' ? small[(seed * 7) % small.length]! : net.sites.find((s) => s.id === which)!.post!, war = () => warOf(f).posts[d.id]!;
+                                                                                                                                                                                                                                                                                                                                                         ^
+
+TypeError: Cannot read properties of undefined (reading 'post')
+    at <anonymous> (/home/runner/work/Frontier/Frontier/tests/bots/frontPost.ts:30:346)
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.23.5
