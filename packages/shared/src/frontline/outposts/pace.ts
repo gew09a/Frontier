@@ -57,5 +57,5 @@ export const strengthOf = (o: OutpostsWar, id: NodeId): number => 1 + (PACE.sieg
 export interface Tide { day: number[]; at: number }
 const HOUR = 3_600_000;
 export function ebb(o: OutpostsWar, now: number, own: number): void { const t = o.tide ??= { day: [own], at: now }; while (now - t.at >= HOUR) { t.at += HOUR; t.day.push(own); if (t.day.length > 25) t.day.shift(); } }
-/** It has gone back as far as it may: to where we stood a day ago, and `least` further. Then nobody of theirs sets out any more for what none of us defends, and nobody of ours runs off. `about`: those that are being attacked just now, and may be lost as well. */
-export const atFloor = (o: OutpostsWar, own: number, about: number): boolean => own - about <= (o.tide?.day[0] ?? own) - PACE.night.least;
+/** It has gone back as far as it may: a small share of what the last day has brought, and `least` posts more. Then nobody of theirs sets out any more for what none of us defends, and nobody of ours runs off. `about`: those that are being attacked just now, and may be lost as well. */
+export function atFloor(o: OutpostsWar, own: number, about: number): boolean { const day = o.tide?.day ?? [own], most = Math.max(own, ...day); return own - about <= most - PACE.night.share * (most - Math.min(most, day[0]!)) - PACE.night.least; }

@@ -10,7 +10,7 @@ import { wholeAt } from '../war/theirs.ts';
 import { cutOffAt, groundAt, layNow, type Front } from './ask.ts';
 import { grownBy } from './mesh/want.ts';
 import { netOf } from './net.ts';
-import { answersFor, fedShare, reachOf } from './pace.ts';
+import { answersFor, fedShare, reachOf, ringOf } from './pace.ts';
 import type { OutpostsWar, Places } from './state.ts';
 import { beginOutposts, outpostDeed, outpostsFrom, tendOutposts, type OutpostDeed, type OutpostNews, type OutpostsAround } from './step.ts';
 import { MEN } from './tuning.ts';
@@ -73,6 +73,9 @@ export function openToThem(plan: FrontPlan, w: War, id: NodeId): boolean {
   for (const i of seen) for (const j of net.near[i]!) { if (seen.has(j) || l.side[j] === 'ours') continue; if (l.side[j] === 'theirs' && l.fed[j]) return true; seen.add(j); }
   return false;
 }
+
+/** Most of the ground round a place of ours is ours, and joined to our lines: they have to take that first, and the place does not fall before it. */
+export function groundIsOurs(plan: FrontPlan, w: War, id: NodeId): boolean { const f = frontIn(plan, w); return f !== null && ringOf(netOf(plan), layNow(f), id) >= WAR.press.ground; }
 
 // ── Whose ground, and who is cut off ────────────────────────────────────────────
 const frontIn = (plan: FrontPlan, w: object): Front | null => { const o = (w as Partial<War>).front; return o ? { plan, o, p: placesOf(plan, w as War) } : null; };

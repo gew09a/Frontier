@@ -107,7 +107,7 @@ export const MESH = {
   },
   siege: {
     /** What a town that is shut in has in store lasts so many hours, by kind of place, times the weight of the zone; with nobody of us on it goes down only so fast. The way open again, it is full after `fills` hours. */
-    hours: { post: 1.5, works: 2.5, village: 2.5, warcamp: 8, town: 30 }, night: 0.35, fills: 10,
+    hours: { post: 6, works: 20, village: 20, warcamp: 36, town: 60 }, night: 0.35, fills: 10,
     /** What one sees of it in three steps: with more than the first of its stores left, with more than the second, with less. So many times as slowly do men come back into its streets; at the last nobody does any more. */ steps: [0.66, 0.33], slow: [2, 4, Infinity],
   },
   /** Patrols go out from the camps, along their small nodes and back: one for so many nodes at the front, so many men, never more than so many; the next one no sooner than after so long. */
@@ -153,6 +153,6 @@ export const PACE = {
   siege: { full: 2.8 },
   /** One of our men at an outpost goes home after so long, and sooner the further the nearest place of ours is: after half as long at `far` metres. Somebody has to walk there in his stead. */
   tires: { after: 40 * HOUR, far: 1400 },
-  /** What a night may cost: where nobody of us defends anything they never throw us back further than to where we stood a day before, and `least` outposts more. With nobody on at all they come only once in `asleep` times the pause. */
-  night: { least: 3, asleep: 3 },
+  /** What a night may cost: where nobody of us defends anything they never take more than such a share of what the last day has brought us, and `least` outposts more. With nobody on at all they come only once in `asleep` times the pause. */
+  night: { share: 0.2, least: 3, asleep: 3 },
 } as const;

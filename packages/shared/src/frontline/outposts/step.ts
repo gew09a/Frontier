@@ -82,7 +82,7 @@ function taken(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: Outpost
 }
 function arrive(s: Round, a: OutpostsAround, b: Band, i: number): void {
   const { net, o, p } = s, q = net.sites[i]!, w = warAt(net, o, i), id = q.id as OutpostId;
-  if (!w) { if (p.side(q.id as NodeId) === b.side) { if (b.side === 'ours' && q.id === homeOf(s.plan).id && o.reserve !== undefined) o.reserve += b.men; else p.move(q.id as NodeId, b.men); o.stock[q.id as NodeId] = (o.stock[q.id as NodeId] ?? 0) + b.load; } return; }
+  if (!w) { if (p.side(q.id as NodeId) === b.side) { if (b.side === 'ours' && o.reserve !== undefined) o.reserve += b.men; else p.move(q.id as NodeId, b.men); o.stock[q.id as NodeId] = (o.stock[q.id as NodeId] ?? 0) + b.load; } return; }
   if (w.by === b.side || w.held?.by === b.side) { /* With men from a town somebody comes who commands. */ if (w.fallen && b.side === 'theirs' && !net.sites[siteNo(net, b.home)]?.post) delete w.fallen; w.men += b.men; w.stuff += b.load; if (w.held && b.job !== 'take') w.held.came = true; return; }
   // Nobody is there who could keep them out.
   if (w.by === null && !w.held) { change(s, a, id, w, b.side, 'manned', b.men); return; }
