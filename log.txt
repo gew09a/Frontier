@@ -1,89 +1,82 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontTales.test.ts (25 tests | 1 failed) 130281ms
-   ✓ every quest there is (11)
-     ✓ counts no other camps in words than there are 2ms
-     ✓ leads to nothing that lies under a wall 13986ms
-     ✓ leads whoever wants something rare to the camps before a captain, and to him when they are gone 238ms
-     ✓ says what it wants, short enough to be read 5ms
-     ✓ nobody has two names, and nobody at the portal stands in anything, however far it has grown 13ms
-     ✓ gives everybody a plain job and an ordinary sentence 3ms
-     ✓ can be had, done and handed in, as written and as made for every node 37081ms
-     ✓ hangs on no board that cannot be done, and what hangs there can 34691ms
-     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 8166ms
-     ✓ puts the thief where the arrow goes, for as long as somebody is after him 5202ms
-     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 21834ms
-   ✓ the first evening (4)
-     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 807ms
-     ✓ from the bare rise one sees the smoke of all three places, and from where they count us, us 55ms
-     ✓ leads to a herd for meat, counts what is on it, and what is in the stores no longer counts when it has gone 93ms
-     ✓ things come for the lamp lot by lot as long as somebody stands by it, and when he has fallen they begin again 407ms
-   ✓ the way of a place (5)
-     ✓ Rook gets up when the last camp has fallen: he waits before the place, not behind whoever comes from there 116ms
-     ✓ whoever comes when a place is ours already is not sent there, nor asked to break its camps 63ms
-     ✓ whoever has walked the wagons there waits for those on them to get down, and is not paid off before 127ms
-     ✓ whoever is told of somebody who lies there dead already is told that, not to kill him 92ms
-     ✓ what somebody else has done meanwhile is done 188ms
-   ❯ what one really does (5)
-     ✓ counts: goods, a hammer, spare gear, the horn 242ms
-     × leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 488ms
-     ✓ leads whoever wants hides to beasts that have them on, and on to the next herd when these are gone 152ms
-     ✓ asks in every land for what that land has 1ms
-     ✓ leads to the old beast wherever it is this hour, and into its den when it has gone home 224ms
- ✓ packages/server/test/frontPush.test.ts (12 tests) 56038ms
-   ✓ a push is seen (4)
-     ✓ where several of theirs have been taken close together by more than two of us, with what it threatens before it 4434ms
-     ✓ not where one or two take one now and then, and not where five take a few in an evening 5809ms
-     ✓ is over an hour or two after the last one, or sooner when nobody is on, and what they have built stays 7228ms
-   ✓ more of them show up there (3)
-     ✓ about twice as many at a fire before it as on quiet stretches, where there are fewer than on the first morning; and nobody comes out of nothing 1005ms
-     ✓ so a second group elsewhere finds fewer of them than without the first 1907ms
-   ✓ they dig in ahead (1)
-     ✓ a camp it threatens gets earthworks within the evening, and a good spot behind it becomes a camp; without a push that takes a day 16008ms
-   ✓ they push back (3)
-     ✓ out of a camp where they gather first, for some minutes, as many as it takes for those of us who are there 2281ms
-     ✓ whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while 1341ms
-     ✓ nothing of it while nobody is on 11773ms
-   ✓ goes on with a front that was written down before any of this, and with its own 4215ms
- ✓ packages/server/test/frontCampFight.test.ts (8 tests) 12683ms
-   ✓ a camp of theirs that is attacked (8)
-     ✓ with tents only: one is hit, he shouts, and within a few seconds all of them come 7121ms
-     ✓ a small node is still taken man by man: whoever sits at the fire does not hear it 724ms
-     ✓ behind earthworks: about half of them come out, the others man the works and the lookouts, and nobody sits on; with half of those outside down the rest falls back 728ms
-     ✓ a fort: whoever is up there sees one from afar, the gate is shut, a squad comes out at whoever stands off, and the gate stays open behind it until it is over 1680ms
-     ✓ has one who commands it, as tough as the group it is made for, who stays inside until hardly anybody is left; once he has fallen it has none until men come from a town 813ms
-     ✓ a small node has nobody who commands 442ms
- ✓ packages/server/test/frontLine.test.ts (9 tests) 1103ms
-   ✓ the line (5)
-     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 756ms
- ✓ packages/client/test/front-gates.test.ts (5 tests) 255839ms
-   ✓ does not lead in circles round the camp, whatever the road says 2953ms
-   ✓ nor from one trunk to the next with the camp between them 252562ms
- ✓ packages/client/test/front-wild.test.ts (2 tests) 2831ms
-   ✓ what lives in the country (1)
-     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 2423ms
-   ✓ the caves (1)
-     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 406ms
+ ✓ packages/server/test/finds.test.ts (93 tests) 253851ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3723ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1564ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1013ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 643ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1918ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1573ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2275ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 686ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3122ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1741ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3045ms
+     ✓ give at least nine tenths of the country a reason within 100 m 446ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1607ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3758ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1282ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 5585ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 4715ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2080ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1116ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2320ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 968ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1212ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 955ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 5889ms
+     ✓ give at least nine tenths of the country a reason within 100 m 547ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 632ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2515ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1004ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2539ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 766ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1868ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 493ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 4169ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1040ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 1452ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 6637ms
+     ✓ finds and settles everything there is in hollowdown 14929ms
+     ✓ finds and settles everything there is in sallowfen 5469ms
+     ✓ finds and settles everything there is in elderwood 9360ms
+     ✓ finds and settles everything there is in skerrow 6434ms
+     ✓ finds and settles everything there is in dawnreach 16836ms
+     ✓ finds and settles everything there is in highmarch 13312ms
+     ✓ finds and settles everything there is in amberveldt 15372ms
+     ✓ finds and settles everything there is in jadewater 25739ms
+     ✓ finds and settles everything there is in sunscar 12050ms
+     ✓ finds and settles everything there is in frostmere 9990ms
+     ✓ finds and settles everything there is in gloamwood 6464ms
+     ✓ finds and settles everything there is in palewaste 6869ms
+     ✓ finds and settles everything there is in cinderlands 10462ms
+     ✓ finds and settles everything there is in stormcrown 6451ms
+     ✓ finds and settles everything there is in wyrmspine 4421ms
+     ✓ finds and settles everything there is in riven 8484ms
+     ✓ is told by whoever knew the name on a stone, once 1080ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1369ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  14:08:35
+   Duration  262.15s (tests 97%, transform 3%, import 1%)
 
- FAIL  packages/server/test/frontTales.test.ts > what one really does > leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons
-AssertionError: expected 'hidden' to be 'out' // Object.is equality
-
-Expected: "out"
-Received: "hidden"
-
- ❯ packages/server/test/frontTales.test.ts:378:401
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed | 5 passed (6)
-      Tests  1 failed | 60 passed (61)
-   Start at  14:04:40
-   Duration  462.15s (tests 99%, import 1%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > what one really does > leads whoever is to take a place on%2C once he has been told how%3A to its camps%2C its captain%2C its banner and the wagons,line=378,column=401::AssertionError: expected 'hidden' to be 'out' // Object.is equality%0A%0AExpected: "out"%0AReceived: "hidden"%0A%0A ❯ packages/server/test/frontTales.test.ts:378:401%0A%0A
