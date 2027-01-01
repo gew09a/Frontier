@@ -51,5 +51,5 @@ describe('the towns', () => {
   it('do not fall back to them while most of the ground round them is ours', () => {
     const f = field((w) => { Object.assign(w.nodes[NEXT], { phase: 'front', captain: 'dead', ownSince: -HOUR * 60, garrison: 9 }); }); expect(groundIsOurs(plan, f.w, NEXT)).toBe(false); for (const s of net().sites) if (s.post?.of === NEXT) f.w.front!.posts[s.post.id]!.by = 'ours'; f.w = { ...f.w, front: { ...f.w.front! } }; expect(groundIsOurs(plan, f.w, NEXT)).toBe(true); expect(WAR.press.ground).toBeLessThan(0.8);
   });
-  it('live on their stores the longer the fewer of us are about', () => { expect(emptiesAt({ crowd: 30 })).toBeGreaterThan(emptiesAt({ crowd: 3 }) * 3); expect(emptiesAt({})).toBe(MESH.siege.goes[0]); });
+  it('live on their stores the longer the fewer of us are about', () => { expect(emptiesAt({ crowd: 30 }, 3)).toBeGreaterThan(emptiesAt({ crowd: 3 }, 3) * 3); expect(emptiesAt({}, 3)).toBe(MESH.siege.goes[0]); /* Near the portal it goes on while nobody is on. */ expect(emptiesAt({}, 2)).toBe(MESH.siege.least[2]); });
 });
