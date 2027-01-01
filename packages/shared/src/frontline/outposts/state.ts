@@ -41,7 +41,7 @@ export interface OutpostsWar {
   posts: Record<OutpostId, OutpostWar>; bands: Band[]; ids: number;
   /** Loads of timber and canvas in each place, whoever has it. */ stock: Record<NodeId, number>;
   /** When they look round again who is needed where, and when the next attack may set out. */ lookAt: number; pressAt: number; /** Which of the two sides has looked last: they take turns; and which of the four rounds of it was the last (step.ts). */ turn: Side; phase?: number; /** When somebody last looked at who is shut in. */ shutAt?: number;
-  /** Our own line, stretch by stretch (ours/ring.ts says what they are called), and who waits at the portal to go there. Left out: not begun. */ line?: Record<string, WallWar>; reserve?: number;
+  /** Our own line, stretch by stretch (ours/ring.ts says what they are called), and who waits at the portal to go there. Left out: not begun. */ line?: Record<string, WallWar>; reserve?: number; /** So many of ours have fallen and nobody has taken their places yet. */ fell?: number;
   /** Where we are pushing just now. Left out: nowhere. */ pushes?: readonly Push[]; /** When somebody last looked. */ sawAt?: number;
   /** Of each place of theirs: how much it has left in store, 1 to 0 (pace.ts, `starve`). Left out: all of it. */ food?: Record<NodeId, number>;
   /** Of theirs (mesh/): ms on which somebody has played since the campaign began; men on their way to a gate of the zone, by zone; when the next few leave a small node, and the next patrol a camp; of a place: since when it is shut in, and when it strikes out next, and when the next one sends a column. */

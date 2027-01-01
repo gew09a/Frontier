@@ -5,7 +5,7 @@ import { aloneAt } from './ask.ts';
 import { layOf, wantOf, yields, type Lay } from './front.ts';
 import { grow, leaves, stir } from './grow.ts';
 import { hold, OTHER, tendHeld } from './held.ts';
-import { blows, etaMs, following, haul, look, walk, type Round } from './men.ts';
+import { blows, etaMs, fallen, following, haul, look, walk, type Round } from './men.ts';
 import { forget, holdsOut, tendCut, tendDry, tendShut } from './mesh/cut.ts';
 import { tendEmpire } from './mesh/empire.ts';
 import { pushTheirs } from './mesh/push.ts';
@@ -71,6 +71,7 @@ const MET_MS = 5 * 60_000;
 const NOBODY: ReadonlySet<string> = new Set();
 const outOf = (plan: FrontPlan, b: Band): OutpostNews => ({ t: 'bandOut', ms: etaMs(plan, b), band: b.id, side: b.side, job: b.job, ...(b.why ? { why: b.why } : {}), men: b.men, load: b.load, from: b.home, to: b.via.at(-1)! });
 
+const isOurs = (w: OutpostWar): boolean => w.by === 'ours' || w.held?.by === 'ours';
 /** It is somebody's from now on. */
 function change(s: Round, a: OutpostsAround, id: OutpostId, w: OutpostWar, by: Side | null, why: Extract<OutpostNews, { t: 'outpost' }>['why'], men: number): void {
   if (why !== 'swept') leaves(w, by); const was = w.held ? w.held.was : w.by; Object.assign(w, { by, at: s.now, men, built: why === 'swept' ? w.built : Math.min(w.built, TAKE.left) } satisfies Partial<OutpostWar>); delete w.fight; delete w.idle; delete w.held; delete w.lent; if (by !== 'ours') delete w.won; forget(w); a.news.push({ t: 'outpost', id, by, was, why });
@@ -85,6 +86,8 @@ function arrive(s: Round, a: OutpostsAround, b: Band, i: number): void {
   if (w.by === b.side || w.held?.by === b.side) { /* With men from a town somebody comes who commands. */ if (w.fallen && b.side === 'theirs' && !net.sites[siteNo(net, b.home)]?.post) delete w.fallen; w.men += b.men; w.stuff += b.load; if (w.held && b.job !== 'take') w.held.came = true; return; }
   // Nobody is there who could keep them out.
   if (w.by === null && !w.held) { change(s, a, id, w, b.side, 'manned', b.men); return; }
+  // Ours, beside what one of us has just taken: nobody is there any more.
+  if (b.side === 'ours' && w.by === 'theirs' && w.men < 0.5 && !w.fight) { change(s, a, id, w, 'ours', 'manned', b.men); return; }
   // Too few to do anything about it, or ours, who go for nobody without us: back to where they have just come from.
   if (b.side === 'ours' || (b.job !== 'take' && b.men < 3)) { sendBack(s, b, b.men, b.load); return; }
   // Those who have gathered for it (push/back.ts) come as one.
@@ -103,7 +106,7 @@ function tend(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: OutpostW
   const { l, now, dt, net } = s, seen = a.seen?.has(id) === true, here = a.near?.[id] ?? 0;
   if (w.fight) {
     const f = w.fight, k = Math.min(l.fed[i] ? 4 : 1, Math.floor(w.built + 0.05));
-    if (!seen) { const them = { men: f.left }; blows(w, them, dt, CLASH.gives[k]! * (l.fed[i] ? 1 : CLASH.cut), CLASH.spares[k]!); f.left = them.men; w.hitAt = now; }
+    if (!seen) { const them = { men: f.left }, had = w.men; blows(w, them, dt, CLASH.gives[k]! * (l.fed[i] ? 1 : CLASH.cut), CLASH.spares[k]!); f.left = them.men; w.hitAt = now; if (isOurs(w)) fallen(s.o, had - w.men); }
     if (f.left < 0.5) { delete w.fight; w.men = Math.round(w.men); if (w.by) stir(s, i, w.by, 0.4); w.heat = Math.min(4, w.heat + 0.5); a.news.push({ t: 'outpostHeld', id, by: w.by ?? w.held?.by ?? 'ours' }); }
     else if (w.men < 0.5 && here === 0) {
       if (seen && now - (w.hitAt ?? f.at) < CLASH.falls) return;
@@ -123,7 +126,7 @@ function tend(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: OutpostW
   }
   if (l.fed[i]) { delete w.cut; delete w.gives; }
   // Ours, cut off: nobody can bring them anything any more.
-  if (w.by === 'ours' && !l.fed[i] && !s.low) { w.cut ??= now; const n = now - w.cut < holdsOut(l, i, w) ? 0 : Math.floor(now / STARVES) - Math.floor((now - dt) / STARVES); if (n > 0 && w.men > 0) w.men = Math.max(0, w.men - n); if (w.men < 0.5 && here === 0) change(s, a, id, w, null, 'starved', 0); return; }
+  if (w.by === 'ours' && !l.fed[i] && !s.low) { w.cut ??= now; const n = now - w.cut < holdsOut(l, i, w) ? 0 : Math.floor(now / STARVES) - Math.floor((now - dt) / STARVES); if (n > 0 && w.men > 0) { const had = w.men; w.men = Math.max(0, w.men - n); fallen(s.o, had - w.men); } if (w.men < 0.5 && here === 0) change(s, a, id, w, null, 'starved', 0); return; }
   const next = w.by === null && now - w.at >= TAKE.swept ? net.near[i]!.map((j) => l.side[j]) : []; if (next.length > 0) { if (!next.includes('theirs') && next.includes('ours') && following(s.o)) change(s, a, id, w, 'ours', 'swept', 0); else if (!next.includes('ours') && net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j])) change(s, a, id, w, 'theirs', 'swept', 0); }
 }
 
@@ -141,9 +144,9 @@ export type OutpostDeed =
   /** As if so many of us had just taken whatever of ours lies round there: they see a push, and gather at once. */ | { t: 'press'; id: OutpostId; people: number };
 export function outpostDeed(plan: FrontPlan, o: OutpostsWar, p: Places, d: OutpostDeed, a: OutpostsAround): void {
   const net = netOf(plan), l: Lay = layOf(net, o, p, siteNo(net, homeOf(plan).id)), s: Round = { plan, net, o, p, l, now: a.now, dt: 0, alarm: a.alarm, ans: answersFor(net, l.side, o.crowd ?? a.online, o) };
-  if (d.t === 'band') { const b = o.bands.find((q) => q.id === d.band); if (b) { b.men = Math.max(0, b.men - d.n); if (b.men < 0.5) o.bands = o.bands.filter((q) => q !== b); } return; }
+  if (d.t === 'band') { const b = o.bands.find((q) => q.id === d.band); if (b) { if (b.side === 'ours') fallen(o, Math.min(b.men, d.n)); b.men = Math.max(0, b.men - d.n); if (b.men < 0.5) o.bands = o.bands.filter((q) => q !== b); } return; }
   const i = siteNo(net, d.id), w = i < 0 ? null : warAt(net, o, i); if (!w) return;
-  if (d.t === 'fell') { if (d.chief && w.by === 'theirs') w.fallen = true; w.men = Math.max(0, w.men - d.n); w.hitAt = a.now; if (w.by) stir(s, i, w.by, 0.05 * d.n); }
+  if (d.t === 'fell') { if (d.chief && w.by === 'theirs') w.fallen = true; if (isOurs(w)) fallen(o, Math.min(w.men, d.n)); w.men = Math.max(0, w.men - d.n); w.hitAt = a.now; if (w.by) stir(s, i, w.by, 0.05 * d.n); }
   else if (d.t === 'foe') { if (w.fight) { w.fight.left = Math.max(0, w.fight.left - d.n); w.hitAt = a.now; } }
   else if (d.t === 'raise') { if (w.by !== 'ours' && w.held?.by !== 'ours' && w.men < 0.5) { if (w.held?.was === 'ours') { change(s, a, d.id, w, 'ours', 'back', 0); w.won = a.now; } else taken(s, a, d.id, i, w, 'ours', 0); } }
   else if (d.t === 'lend') { const n = Math.min(d.n, w.men); w.men -= n; w.lent = (w.lent ?? 0) + n; }

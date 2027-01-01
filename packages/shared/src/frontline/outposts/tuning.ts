@@ -152,7 +152,7 @@ export const PACE = {
   /** A town that is shut in lives on what it has in store (`MESH.siege`). With full stores `full` times as many men stand in it as with none: one can storm it at any time, but whoever has starved it first has it much easier. */
   siege: { full: 2.8 },
   /** One of our men at an outpost goes home after so long, and sooner the further the nearest place of ours is: after half as long at `far` metres. Somebody has to walk there in his stead. */
-  tires: { after: 18 * HOUR, far: 1400 },
+  tires: { after: 40 * HOUR, far: 1400 },
   /** What a night may cost: where nobody of us defends anything they never throw us back further than to where we stood a day before, and `least` outposts more. With nobody on at all they come only once in `asleep` times the pause. */
   night: { least: 3, asleep: 3 },
 } as const;
