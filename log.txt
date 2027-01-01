@@ -1,1 +1,46 @@
-N 5 seed 1: not ours after 30 days. 1789 hours played. 0.1 took Northwatch (post), 7 of us against 79 and 68 who lie ready, 159 to fell, stores 0.97, ring 0.18, chance 0.92; 2.2 took Greenfield (village), 7 of us against 150 and 41 who lie ready, 211 to fell, stores 0.55, ring 0.97, chance 0.68; 4.2 took Saltmouth (village), 6 of us against 147 and 1 who lie ready, 166 to fell, stores 0.37, ring 0.97, chance 0.55; 23.2 took Northwood Mill (works), 7 of us against 121 and 75 who lie ready, 199 to fell, stores 0.13, ring 1.00, chance 0.78; 23.2 took Longbridge (village), 6 of us against 71 and 1 who lie ready, 87 to fell, stores 0.02, ring 1.00, chance 0.92; 24.1 took Riverwatch (post), 5 of us against 69 and 623 who lie ready, 135 to fell, stores 1.00, ring 0.48, chance 0.92; 26.1 took Southwood Camp (works), 6 of us against 120 and 29 who lie ready, 153 to fell, stores 0.09, ring 0.85, chance 0.70
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontHalls.test.ts (19 tests) 21516ms
+   ✓ what they are inside (6)
+     ✓ each can be played from the door to the last of them, in both lives, and nobody of the old world is in it 313ms
+     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 6855ms
+   ✓ a shrine (1)
+     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1527ms
+   ✓ one of them in the land (6)
+     ✓ a door one goes through, a fight, and out again before it 402ms
+     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 880ms
+     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 838ms
+     ✓ and whoever stands in the camp then sees them get up and go, one after the other 1839ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (12 tests) 26698ms
+   ✓ the front, where somebody stands before it (12)
+     ✓ has taken the place of the line and of the checkpoints 7248ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 3482ms
+     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 833ms
+     ✓ is manned by people one can see also where it lies in the ground of a place, right before its walls 1591ms
+     ✓ comes back to them if nobody stays 1755ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 907ms
+     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 371ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2983ms
+     ✓ gathers at a camp to push back where we push: one hears of it, sees who and when on the map, and then they come as one body, and whoever strikes one has all of them on him 4560ms
+     ✓ has whoever gathers at a camp stand in ranks before the tents, and the same camp without a party has nobody there 502ms
+     ✓ is told in small pieces while nothing happens 880ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46515ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 600ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9643ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 956ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35158ms
+ ✓ packages/server/test/frontSeek.test.ts (3 tests) 1214ms
+ ✓ packages/server/test/frontBell.test.ts (2 tests) 11040ms
+   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 8857ms
+   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 860ms
+ ✓ packages/client/test/front-wagon.test.ts (2 tests) 344ms
+
+ Test Files  6 passed (6)
+      Tests  43 passed (43)
+   Start at  16:15:07
+   Duration  114.66s (tests 94%, transform 3%, import 3%)
+
