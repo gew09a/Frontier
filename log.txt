@@ -1,61 +1,20 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/client/test/edges.test.ts (6 tests | 1 failed) 32343ms
-   ❯ edges (6)
-     ✓ mage at 0 ms round trip 17948ms
-     × ranger at 0 ms round trip 6905ms
-     ✓ mage at 120 ms round trip 19778ms
-     ✓ ranger at 120 ms round trip 15322ms
-     ✓ mage at 200 ms round trip 20802ms
-     ✓ ranger at 200 ms round trip 15615ms
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9: the map, the game clock and quests are as they were, and no time has passed
+kill -9: 9 nodes, day 2.166 (was 2.103, 3 s down), quest at 3/6, turned-in quest on cooldown for 296 s
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9 in the very moment a quest is turned in: player, quest and town always agree
+kill -9 while turning in a quest, 6 times: 3 stored completely, 3 not at all, 0 in between
 
- FAIL  packages/client/test/edges.test.ts > edges > ranger at 0 ms round trip
-Error: "mashing one key every 80 ms fires on every GCD and is never contradicted": expected 1 to be +0 // Object.is equality
-20166 -> {"t":"cast","req":5,"abil":"quick_shot","target":1129,"seq":258}
-20206 <- result 5 queued
-20494    {"e":"local:cast","abil":"quick_shot","target":1129,"instant":true}
-20494    {"e":"local:castFail","abil":"quick_shot","reason":"gcd"}
-20560 <- result 5 ok
-20580    {"e":"local:castFail","abil":"quick_shot","reason":"gcd"}
-20667    {"e":"local:castFail","abil":"quick_shot","reason":"gcd"}
-20762    {"e":"local:castFail","abil":"quick_shot","reason":"gcd"}
-20889    {"e":"local:castFail","abil":"quick_shot","reason":"gcd"}
-20978    {"e":"local:castFail","abil":"quick_shot","reason":"gcd"}
-21093 -> {"t":"cast","req":6,"abil":"quick_shot","target":1129,"seq":314}
-21117 <- result 6 queued
-21508    {"e":"local:cast","abil":"quick_shot","target":1129,"instant":true}
-21567 <- result 6 ok
-21583    {"e":"local:castFail","abil":"quick_shot","reason":"gcd"}
-21674    {"e":"local:castFail","abil":"quick_shot","reason":"gcd"}
- ❯ packages/client/test/edges.test.ts:176:57
-    174|     try {
-    175|       for (const [name, play] of scenarios) {
-    176|         try { await play(p, rtt); } catch (err) { throw new Error(`"${…
-       |                                                         ^
-    177|       }
-    178|     } finally { p.close(); }
+ ✓ tests/integration/restart-world.test.ts (3 tests) 94986ms
+   ✓ restart: the living world (3)
+     ✓ kill -9: the map, the game clock and quests are as they were, and no time has passed 25113ms
+     ✓ kill -9 in the very moment a quest is turned in: player, quest and town always agree 57055ms
+     ✓ graceful: the map is stored to the last point of experience 12740ms
 
-Caused by: AssertionError: expected 1 to be +0 // Object.is equality
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  17:33:02
+   Duration  101.88s (tests 93%, transform 6%, import 1%)
 
-- Expected
-+ Received
-
-- 0
-+ 1
-
- ❯ packages/client/test/edges.test.ts:117:39
- ❯ packages/client/test/edges.test.ts:176:15
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 5 passed (6)
-   Start at  17:32:54
-   Duration  38.11s (tests 85%, transform 12%, import 3%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/client/test/edges.test.ts,title=packages/client/test/edges.test.ts > edges > ranger at 0 ms round trip,line=176,column=57::Error: "mashing one key every 80 ms fires on every GCD and is never contradicted": expected 1 to be +0 // Object.is equality%0A20166 -> {"t":"cast","req":5,"abil":"quick_shot","target":1129,"seq":258}%0A20206 <- result 5 queued%0A20494    {"e":"local:cast","abil":"quick_shot","target":1129,"instant":true}%0A20494    {"e":"local:castFail","abil":"quick_shot","reason":"gcd"}%0A20560 <- result 5 ok%0A20580    {"e":"local:castFail","abil":"quick_shot","reason":"gcd"}%0A20667    {"e":"local:castFail","abil":"quick_shot","reason":"gcd"}%0A20762    {"e":"local:castFail","abil":"quick_shot","reason":"gcd"}%0A20889    {"e":"local:castFail","abil":"quick_shot","reason":"gcd"}%0A20978    {"e":"local:castFail","abil":"quick_shot","reason":"gcd"}%0A21093 -> {"t":"cast","req":6,"abil":"quick_shot","target":1129,"seq":314}%0A21117 <- result 6 queued%0A21508    {"e":"local:cast","abil":"quick_shot","target":1129,"instant":true}%0A21567 <- result 6 ok%0A21583    {"e":"local:castFail","abil":"quick_shot","reason":"gcd"}%0A21674    {"e":"local:castFail","abil":"quick_shot","reason":"gcd"}%0A ❯ packages/client/test/edges.test.ts:176:57%0A%0ACaused by: Caused by: AssertionError: expected 1 to be +0 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 0%0A+ 1%0A%0A ❯ packages/client/test/edges.test.ts:117:39%0A ❯ packages/client/test/edges.test.ts:176:15%0A%0A
