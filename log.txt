@@ -1,14 +1,1 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/hubDay.test.ts (7 tests) 7420ms
-   ✓ Wethercross (5)
-     ✓ is up and about at noon, in the streets and not in the walls 1519ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 764ms
-     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1965ms
-
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  16:54:47
-   Duration  15.57s (tests 48%, transform 44%, import 8%)
-
+N 60 seed 1: the coast is ours after 11 days. 7880 hours played. 0.1 took Northwatch (post), 15 of us against 89 and 45 who lie ready, 133 to fell, stores 0.83, ring 0.29, chance 0.92; 0.2 took Saltmouth (village), 24 of us against 161 and 231 who lie ready, 411 to fell, stores 0.95, ring 0.66, chance 0.92; 0.3 took Greenfield (village), 18 of us against 125 and 1 who lie ready, 149 to fell, stores 0.30, ring 0.99, chance 0.92; 1.2 took Longbridge (village), 27 of us against 164 and 314 who lie ready, 475 to fell, stores 0.24, ring 1.00, chance 0.92; 1.4 took Northwood Mill (works), 11 of us against 122 and 165 who lie ready, 293 to fell, stores 0.25, ring 1.00, chance 0.53; 1.8 took Southwood Camp (works), 15 of us against 126 and 267 who lie ready, 394 to fell, stores 0.26, ring 0.85, chance 0.55; 2.3 took Riverwatch (post), 12 of us against 84 and 17 who lie ready, 97 to fell, stores 0.16, ring 1.00, chance 0.92; 3.0 took Stonehill Quarry (works), 18 of us against 128 and 328 who lie ready, 457 to fell, stores 0.33, ring 0.94, chance 0.62; 4.9 took Highridge Mine (post), 14 of us against 87 and 226 who lie ready, 308 to fell, stores 0.29, ring 1.00, chance 0.87; 5.3 took Eastbrook (village), 17 of us against 155 and 137 who lie ready, 295 to fell, stores 0.12, ring 1.00, chance 0.92; 6.0 took Southford (village), 18 of us against 157 and 236 who lie ready, 396 to fell, stores 0.16, ring 1.00, chance 0.87; 7.8 took Vhar War Camp (warcamp), 25 of us against 200 and 227 who lie ready, 431 to fell, stores 0.12, ring 0.99, chance 0.84; 10.1 took Eastgate (town), 40 of us against 360 and 235 who lie ready, 575 to fell, stores 0.12, ring 1.00, chance 0.80
