@@ -15,7 +15,7 @@ vec3 about( vec3 p, vec3 k, float a ) { float c = cos( a ), s = sin( a ); return
 vec3 moved( vec3 p ) {
   if ( aHub.w < 0.5 ) return p;
   // A line as thin as that is dots in the distance: there only the kite is left.
-  if ( aHub.w > 3.5 ) { if ( length( ( modelMatrix * vec4( aHub.xyz, 1.0 ) ).xyz - cameraPosition ) > 260.0 ) return aHub.xyz; }
+  if ( aHub.w > 3.5 ) { if ( length( ( modelMatrix * vec4( aHub.xyz, 1.0 ) ).xyz - cameraPosition ) > 130.0 ) return aHub.xyz; }
   if ( aHub.w < 1.5 ) return aHub.xyz + about( p - aHub.xyz, aWay.xyz, aWay.w * uTime + aPhase );
   if ( aHub.w < 2.5 || aHub.w > 3.5 ) { float t = aWay.x * aWay.x, q = aPhase; vec3 gust = vec3( sin( uTime * 0.37 + q ) + 0.5 * sin( uTime * 0.83 + q * 2.1 ), 0.7 * sin( uTime * 0.51 + q * 1.7 ), cos( uTime * 0.31 + q * 1.3 ) + 0.4 * sin( uTime * 0.97 + q ) ); return p + gust * 5.0 * t + vec3( 0.0, 0.0, 1.0 ) * sin( uTime * 2.3 - aWay.y * 0.55 + q ) * aWay.z; }
   float a = aWay.w * uTime + aPhase; vec3 d = p - aHub.xyz; d.y += aWay.x * sin( uTime * 7.0 + aPhase * 5.0 ) * step( 0.0, sin( uTime * 0.6 + aPhase * 3.0 ) + 0.3 ) + 3.0 * sin( uTime * 0.21 + aPhase * 4.0 ); d = about( d, vec3( 0.0, 1.0, 0.0 ), a ); return aHub.xyz + d;

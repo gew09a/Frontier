@@ -9,25 +9,32 @@ import { bit, createStage, type Bit, type Level, type Piece } from './stage.ts';
 import { along, block, detailOf, distant, house, join, part, pennants, pole, rnd, slung, WHITE, xf, type Prop, type V3 } from './tools.ts';
 
 /** The Southwest Cape as one sees it: villages on the rocks in the sea, the bridges between them, seven lights, mills, kites and arches. Where all of it stands is the shared side's affair (shared/frontline/near/capes). */
-const [OX, OZ] = capes.SOUTH_AT, WALLS = ['#e9e2d2', '#dfd5c1', '#eee8da', '#d6cab2'], ROOFS = ['#a83a28', '#bb4a31', '#96331f', '#b04330'];
+const [OX, OZ] = capes.SOUTH_AT, WALLS = ['#e9e2d2', '#dfd5c1', '#eee8da', '#d6cab2'], ROOFS = ['#98412f', '#a54e38', '#873828', '#9e4835'];
 const rim = (x: number, z: number, a: number, most = 90): { x: number; y: number; z: number } => { const top = contHeight(x, z); let d = 0; while (d < most && contHeight(x + Math.sin(a) * (d + 1), z + Math.cos(a) * (d + 1)) > top - 14) d++; d = Math.max(0, d - 3); return { x: x + Math.sin(a) * d, y: contHeight(x + Math.sin(a) * d, z + Math.cos(a) * d), z: z + Math.cos(a) * d }; };
 
-function village(v: capes.Village): Piece {
-  const strings = v.houses.flatMap((a, i) => v.houses.slice(i + 1).filter((b) => { const d = Math.hypot(a.x - b.x, a.z - b.z); return d > 11 && d < 24 && (a.seed * 7 + b.seed) % 5 < 2; }).slice(0, 1).map((b): [V3, V3] => [[a.x - v.x, a.y - v.y + 6.2, a.z - v.z], [b.x - v.x, b.y - v.y + 6.2, b.z - v.z]]));
-  return {
-    id: `village ${v.id}`, x: v.x, y: v.y, z: v.z, reach: v.reach, near: 70, mid: 650,
-    bits(l: Level): readonly Bit[] {
-      const out: Bit[] = v.houses.flatMap((h, i): Bit[] => {
-        const f = FOOTPRINTS[h.kind], [hx, hz, tall] = f.k === 'box' ? [f.hx, f.hz, f.h] : [3, 3, 6], at = [h.x - v.x, h.y - v.y, h.z - v.z] as const;
-        const foot: Prop = [part(xf(block(hx * 2 + 0.7, h.foot + 0.2, hz * 2 + 0.7, l ? {} : { bev: 0.08 }), { p: [0, -h.foot / 2 + 0.02, 0] }), { c: (q) => (q.g % 2 ? '#c4b99f' : '#b3a78d'), surf: 'brick' })];
-        return [bit(() => (l === 2 ? distant(hx * 2, tall * 1.06, hz * 2, WALLS[h.seed % 4]!, ROOFS[h.seed % 4]!) : house(h.kind as KitId, h.seed, detailOf(l), WHITE)), ...at, h.yaw), ...(h.perch ? [bit(() => struts(hx, hz, 11 + (h.seed % 5), l), ...at, h.yaw)] : l < 2 || h.foot > 2.4 ? [bit(() => foot, ...at, h.yaw)] : []), ...(i % 9 === 4 && v.high && l < 2 ? [bit(() => house('dovecote' as KitId, h.seed, detailOf(l), WHITE), at[0] + Math.sin(h.yaw) * (hz + 4), at[1], at[2] + Math.cos(h.yaw) * (hz + 4), h.yaw)] : [])];
-      });
-      if (l === 2) return out;
-      for (const [x, y, z] of v.lamps) out.push(bit(() => poleLamp(l), x - v.x, y - v.y, z - v.z, (x * 7 + z) % 6));
-      for (const [i, [a, b]] of strings.entries()) out.push(bit(() => [part(along(slung(a, b, 1.5), l ? 0.05 : 0.03, 6, 3), { c: '#b39a68', surf: 'none' }), ...pennants(slung(a, b, 1.5), Math.round(Math.hypot(a[0] - b[0], a[2] - b[2]) / (l ? 2 : 1)), l ? 1 : 0.62, i)]));
-      return out;
-    },
-  };
+/** A village in lots of a few houses each: only those one stands between are there with every beam. */
+const LOT = 34;
+function village(v: capes.Village): readonly Piece[] {
+  const strings = v.houses.flatMap((a, i) => v.houses.slice(i + 1).filter((b) => { const d = Math.hypot(a.x - b.x, a.z - b.z); return d > 11 && d < 24 && (a.seed * 7 + b.seed) % 5 < 2; }).slice(0, 1).map((b): [V3, V3] => [[a.x, a.y + 6.2, a.z], [b.x, b.y + 6.2, b.z]]));
+  const key = (x: number, z: number): string => `${Math.floor((x - v.x) / LOT + 0.5)} ${Math.floor((z - v.z) / LOT + 0.5)}`, lots = new Map<string, capes.House[]>(); for (const h of v.houses) { const k = key(h.x, h.z), l = lots.get(k) ?? []; lots.set(k, l); l.push(h); }
+  const spare = [...lots.keys()][0];
+  return [...lots].map(([k, houses]): Piece => {
+    const x = houses.reduce((n, h) => n + h.x, 0) / houses.length, z = houses.reduce((n, h) => n + h.z, 0) / houses.length, y = v.y, mine = (a: number, b: number): boolean => { const q = key(a, b); return q === k || (k === spare && !lots.has(q)); }, lamps = v.lamps.filter((q) => mine(q[0], q[2])), lines = strings.filter(([a]) => mine(a[0], a[2]));
+    return {
+      id: `village ${v.id} ${k}`, x, y, z, reach: Math.max(...houses.map((h) => Math.hypot(h.x - x, h.z - z))) + 5, near: 48, mid: 620,
+      bits(l: Level): readonly Bit[] {
+        const out: Bit[] = houses.flatMap((h): Bit[] => {
+          const f = FOOTPRINTS[h.kind], [hx, hz, tall] = f.k === 'box' ? [f.hx, f.hz, f.h] : [3, 3, 6], at = [h.x - x, h.y - y, h.z - z] as const;
+          const foot: Prop = [part(xf(block(hx * 2 + 0.7, h.foot + 0.2, hz * 2 + 0.7, l ? {} : { bev: 0.08 }), { p: [0, -h.foot / 2 + 0.02, 0] }), { c: (q) => (q.g % 2 ? '#c4b99f' : '#b3a78d'), surf: 'brick' })];
+          return [bit(() => (l === 2 ? distant(hx * 2, tall * 1.06, hz * 2, WALLS[h.seed % 4]!, ROOFS[h.seed % 4]!) : house(h.kind as KitId, h.seed, detailOf(l), WHITE)), ...at, h.yaw), ...(h.perch ? [bit(() => struts(hx, hz, 11 + (h.seed % 5), l), ...at, h.yaw)] : l < 2 || h.foot > 2.4 ? [bit(() => foot, ...at, h.yaw)] : []), ...(h.seed % 9 === 4 && v.high && !h.perch && l < 2 ? [bit(() => house('dovecote' as KitId, h.seed, detailOf(l), WHITE), at[0] + Math.sin(h.yaw) * (hz + 4), at[1], at[2] + Math.cos(h.yaw) * (hz + 4), h.yaw)] : [])];
+        });
+        if (l === 2) return out;
+        for (const q of lamps) out.push(bit(() => poleLamp(l), q[0] - x, q[1] - y, q[2] - z, (q[0] * 7 + q[2]) % 6));
+        for (const [i, [p, q]] of lines.entries()) { const a: V3 = [p[0] - x, p[1] - y, p[2] - z], b: V3 = [q[0] - x, q[1] - y, q[2] - z]; out.push(bit(() => [part(along(slung(a, b, 1.5), l ? 0.05 : 0.03, 6, 3), { c: '#b39a68', surf: 'none' }), ...pennants(slung(a, b, 1.5), Math.round(Math.hypot(a[0] - b[0], a[2] - b[2]) / (l ? 2 : 1)), l ? 1 : 0.62, i)])); }
+        return out;
+      },
+    };
+  });
 }
 const CLOTH = ['#b03327', '#2c6f9e', '#d0922c', '#3d7f63'];
 function bridge(b: capes.Bridge, k: number): Piece {
@@ -51,7 +58,7 @@ function landing(l: Level, [R, drop]: readonly [number, number]): Prop {
 }
 
 function pieces(): readonly Piece[] {
-  const villages = capes.capeVillages(), bridges = capes.capeBridges(), out: Piece[] = [...villages.map((v) => village(v)), ...bridges.map(bridge)], one = (id: string, x: number, z: number, y: number, reach: number, near: number, mid: number, make: (l: Level) => Prop, yaw: number, scale = 1): void => { out.push({ id, x, y, z, reach, near, mid, bits: (l) => [bit(() => make(l), 0, 0, 0, yaw, scale)] }); };
+  const villages = capes.capeVillages(), bridges = capes.capeBridges(), out: Piece[] = [...villages.flatMap((v) => village(v)), ...bridges.map(bridge)], one = (id: string, x: number, z: number, y: number, reach: number, near: number, mid: number, make: (l: Level) => Prop, yaw: number, scale = 1): void => { out.push({ id, x, y, z, reach, near, mid, bits: (l) => [bit(() => make(l), 0, 0, 0, yaw, scale)] }); };
   capes.LIGHTS.forEach((t, i) => one(`light ${t.id}`, t.x + OX, t.z + OZ, contHeight(t.x + OX, t.z + OZ), 8, 130, 900, (l) => lighthouse(t.high, t.dark === true, i, l), t.yaw));
   capes.MILLS.forEach(([x, z, s], i) => one(`mill ${i}`, x + OX, z + OZ, contHeight(x + OX, z + OZ), 6, 90, 620, (l) => mill(i, l), WIND, s));
   capes.ARCHES.forEach(([x, z, w, h], i, all) => { const a = all[Math.max(0, i - 1)]!, b = all[Math.min(all.length - 1, i + 1)]!; one(`arch ${i}`, x + OX, z + OZ, 0, w / 2, 240, 1300, (l) => arch(w, h, 40 + i, l), Math.atan2(b[0] - a[0], b[1] - a[1]) - Math.PI / 2); });
