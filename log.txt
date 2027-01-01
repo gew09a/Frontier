@@ -1,44 +1,4 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/frontOutposts.test.ts (34 tests) 79664ms
-   ✓ where the outposts lie (3)
-     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 3053ms
-     ✓ joins each of them to its neighbours by ways one can walk, and leaves nobody alone 301ms
-     ✓ is the same every time, and another one on another land 3047ms
-   ✓ what an outpost blocks (1)
-     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1587ms
-   ✓ the first morning (2)
-     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 869ms
-   ✓ taking an outpost (5)
-     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 443ms
-     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 792ms
-   ✓ the front (14)
-     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 3927ms
-     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 2415ms
-     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1037ms
-     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1265ms
-     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 449ms
-     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 669ms
-     ✓ never comes back to the portal 5225ms
-     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 15842ms
-     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 3718ms
-   ✓ the ring as it gets longer (2)
-     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 4421ms
-   ✓ how long it takes (4)
-     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 29721ms
- ✓ packages/server/test/frontMesh.test.ts (14 tests) 25956ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2359ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 12081ms
-   ✓ what is cut off (4)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 523ms
-     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 5245ms
-   ✓ what they do against us (2)
-     ✓ leaves us alone with nobody on but for a few 4815ms
-
- Test Files  2 passed (2)
-      Tests  48 passed (48)
-   Start at  07:27:24
-   Duration  111.01s (tests 95%, transform 3%, import 1%)
-
+storm:shore.5 at once by 12, power 118, seed 1: NOT TAKEN after 90.1 min, 266 falls, 0 times nobody left, 533 fell; at first 155 men counted, 155 standing, at the end 46 and 38
+   0.1 enemy | 27.5 captain out, camps down | 30.6 contested | 35.2 enemy | 48.1 captain out, camps down | 50.2 contested | 53.9 enemy | 71.2 captain out, camps down | 73.8 contested | 80.8 enemy
+storm:shore.5 at once by 12, power 118, seed 2: NOT TAKEN after 90.1 min, 279 falls, 0 times nobody left, 539 fell; at first 155 men counted, 155 standing, at the end 0 and 0
+   0.1 enemy | 31.4 captain out, camps down | 34.8 contested | 40.9 enemy | 56.5 captain out, camps down | 60.4 contested | 68.0 enemy | 84.3 captain out, camps down | 88.0 contested
