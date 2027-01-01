@@ -20,7 +20,7 @@ export interface Giver { readonly from: number; /** From him to where they are w
 /** So many can leave a camp or a place: for a watch at a fire, or to fight. */
 export function canGive(s: Round, k: number, fight: boolean): number {
   const w = warAt(s.net, s.o, k), q = MESH.camp; if (!w) { const id = s.net.sites[k]!.id as NodeId; return Math.floor(s.p.spare(id, fight || s.urgent?.has(id))); }
-  return w.fight ? 0 : Math.floor(w.men - (fight ? q.keeps : Math.max(q.keeps, wants(s, k).men * q.share)));
+  /* Whoever has come together there to push back goes nowhere else. */ return w.fight || s.l.push?.gathers.has(k) ? 0 : Math.floor(w.men - (fight ? q.keeps : Math.max(q.keeps, wants(s, k).men * q.share)));
 }
 /** Who backs a spot, theirs or beside theirs, and can send at least so many: of two who do, the nearer one. */
 export function giverFor(s: Round, i: number, least: number, fight: boolean): Giver | null {
@@ -43,6 +43,7 @@ export function sendTheirs(s: Round, online: number): void {
     const w = warAt(net, o, i); if (!w) return; if (l.side[i] !== 'theirs') { if (openTo(s, i, w, 'theirs')) list.push({ i, men: MEN.least, v: weightOf(net, o, l, i, 0) }); return; }
     if (l.camp[i]) w.camp ??= now; else if (w.built < 1) delete w.camp; const want = wants(s, i).men; if (w.men > want + 0.5) { w.idle ??= now; idle.push(i); } else delete w.idle;
     if (!l.fed[i]) return; const lost = l.camp[i] ? b.town.far[i]! > MESH.camp.town : l.front[i] && b.by.from[i]! < 0; if (lost) { w.dry ??= now; return; } delete w.dry;
+    if (w.short !== undefined) { if (now < w.short && !s.l.push?.gathers.has(i)) return; delete w.short; }
     const lack = Math.round(want - w.men - (w.lent ?? 0) - coming(o, q.id, 'theirs')); if (lack > 0) list.push({ i, men: lack, v: weightOf(net, o, l, i, want) + (l.camp[i] ? 6 : 0) + felt(i) * PUSH.help.matters });
   });
   list.sort((x, y) => y.v - x.v || x.i - y.i); let sent = 0, failed = 0, about = o.bands.filter((q) => q.side === 'theirs' && q.job === 'man').length; const most = MEN.about.theirs + s.alarm * 3 + 2 * Math.max(0, ...Object.values(s.ans).map((a) => a.more));
