@@ -1,42 +1,49 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMesh.test.ts (16 tests) 32621ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2507ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 15183ms
-   ✓ what is cut off (5)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 618ms
-     ✓ lives on what it has in store for days, the longer the fewer of us are about, and hardly loses any of it with nobody on 733ms
-     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 6121ms
-   ✓ what they do against us (2)
-     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 344ms
-     ✓ leaves us alone with nobody on but for a few 5847ms
-   ✓ a place of ours behind our line (3)
-     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 465ms
- ✓ packages/server/test/frontTrouble.test.ts (11 tests) 615ms
-   ✓ a war gate (4)
-     ✓ makes a place at peace a place at the front, and gives it its peace back 496ms
-stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
-slowest way: 135 ms
+ ✓ packages/client/test/front-ears.test.ts (13 tests) 14212ms
+   ✓ the war by ear (13)
+     ✓ renders every sound clean: finite, centred, at its level, without a click in front or behind 9472ms
+     ✓ lets one hear a wagon before one sees it, going by, and gone 456ms
+ ✓ packages/server/test/frontSiege.test.ts (10 tests) 21470ms
+   ✓ a place that is shut in (4)
+     ✓ goes hungry and strikes out while people of ours stand on the ring: that alone is no assault 4369ms
+     ✓ with nothing left to eat shows nobody who is not counted 622ms
+     ✓ with half its stores gone is not full again as soon as somebody attacks it: whoever lies ready inside takes the place of the fallen, and no more 2586ms
+     ✓ once one of them has fallen in there it is an assault, as long as somebody is about: nobody spreads out again and nobody sets out 1810ms
+   ✓ whoever holds a post (1)
+     ✓ holds it as long as he stands there, without touching a key for six minutes 5786ms
+   ✓ a quarter that is being stormed (1)
+     ✓ gets its new men running, out of a door or through the gate: nobody stands beside one of us all of a sudden 862ms
+   ✓ a fort (1)
+     ✓ has one way in: with the gate shut nobody walks in beside it, wherever it lies 3342ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46314ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 508ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9609ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 932ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35133ms
+ ✓ packages/server/test/frontHolds.test.ts (7 tests) 13705ms
+   ✓ what has been dug in (2)
+     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 2700ms
+     ✓ falls to a few where nobody has dug in yet 432ms
+   ✓ the towns (4)
+     ✓ have men lying ready round them for the front, and keep those who stand in their streets 9490ms
+     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 1074ms
+ ✓ packages/client/test/front-way-ring.test.ts (3 tests) 7565ms
+   ✓ the arrow and the ring round the portal (3)
+     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 1853ms
+     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 2737ms
+     ✓ where there is no gap it leads through the weakest one, and says so 449ms
+ ✓ packages/server/test/frontPace.test.ts (8 tests) 119ms
+ ✓ packages/server/test/frontBench.test.ts (1 test) 7775ms
+   ✓ the workshop of every place (1)
+     ✓ has a bench one gets near enough to, on foot, from the road side of the house 7027ms
 
- ✓ packages/server/test/frontDev.test.ts (4 tests) 12817ms
-   ✓ the dev panel in The Crossing (4)
-     ✓ lets the owner go anywhere online, and never move the war the others play in 1587ms
-     ✓ moves the war on a server for building the game 3483ms
- ✓ packages/client/test/front-next.test.ts (9 tests) 741ms
-stdout | packages/server/test/frontAssault.test.ts > a post > stands full of squads, falls quarter by quarter with its officer, and is ours after three waves
-67 5 5 5 5 5 5 5 5 5 6 5 6 5 officers Vhar Master Slinger gap 15.0
-
- ✓ packages/server/test/frontAssault.test.ts (1 test) 8956ms
-   ✓ a post (1)
-     ✓ stands full of squads, falls quarter by quarter with its officer, and is ours after three waves 7993ms
- ✓ packages/server/test/frontReign.test.ts (5 tests) 1687ms
-   ✓ whose land it is (2)
-     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1310ms
-
- Test Files  6 passed (6)
-      Tests  46 passed (46)
-   Start at  21:01:03
-   Duration  63.68s (tests 91%, transform 6%, import 3%)
+ Test Files  7 passed (7)
+      Tests  47 passed (47)
+   Start at  21:00:14
+   Duration  114.35s (tests 98%, import 2%, transform 1%)
 
