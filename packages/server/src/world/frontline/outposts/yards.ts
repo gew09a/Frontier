@@ -54,7 +54,7 @@ function reaching(f: FrontWar, cx: number, cz: number): readonly OutpostDef[] {
 }
 const HAMMERS = ['hammer', 'dig', 'chop'] as const;
 export const campLife = (f: FrontWar): LifeSource => ({
-  id: 'outposts',
+  id: 'outposts', /* The nearest of them lie in the ground of a place (war/people.ts, `home`), where nobody else's people are let in: without this theirs were counted there and nobody saw them. */ anywhere: true,
   cell(cx, cz): CellLife | null {
     const o = frontIn(f.zone), spawns: CellSpawn[] = []; if (!o) return null;
     for (const d of reaching(f, cx, cz)) {
