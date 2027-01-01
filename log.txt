@@ -1,31 +1,30 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/nearBorder.test.ts (10 tests) 43384ms
-   ✓ without the switch (1)
-     ✓ there is the coast alone, in the frame it always had 1036ms
-   ✓ Eastwood Vale behind Eastgate (9)
-     ✓ leaves the coast as it is to the bit, before its ground is there and after 4157ms
-     ✓ has no step along its whole border, nor have the others 14341ms
-     ✓ is entered by an open gate, on a road that goes on, and the other neighbors have theirs 1045ms
-     ✓ has trees where they are drawn, none on the road, and beasts of its own 7421ms
-     ✓ has walls of loose stone on the sheep hills of the Western Cape: one stands before them, and none is on a road 1545ms
-     ✓ is theirs, far behind their lines, and the war on the coast does not know that it is there 392ms
-     ✓ comes when somebody walks up to it, is under whoever is put right into it, and whoever falls there wakes up on the coast 5065ms
- ✓ packages/server/test/frontQuarters.test.ts (7 tests) 8184ms
-   ✓ a place of theirs, quarter by quarter (7)
-     ✓ has as many houses as so many people need 1871ms
-     ✓ is laid out in small pieces to the same end, and is not laid out twice 1022ms
-     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 1482ms
-     ✓ lets one walk from a gate to every one of them, asleep and besieged 2711ms
- ✓ packages/client/test/front-next.test.ts (9 tests) 1050ms
- ✓ packages/server/test/frontCache.test.ts (2 tests) 7917ms
-   ✓ an ancient cache (2)
-     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 4892ms
-     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 1687ms
+ ✓ packages/server/test/frontMesh.test.ts (14 tests) 27456ms
+   ✓ the levels (4)
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2398ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 12869ms
+   ✓ what is cut off (4)
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 557ms
+     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 5517ms
+   ✓ what they do against us (2)
+     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 352ms
+     ✓ leaves us alone with nobody on but for a few 5073ms
+ ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 9436ms
+   ✓ trouble in the world (5)
+     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 5433ms
+     ✓ whoever lets go of a post has his breath back before it mends 614ms
+     ✓ a road through the gate: they come at the banner of the place beside it out of its side 446ms
+     ✓ a den and a ruin have somebody in them, and end when he is down 434ms
+ ✓ packages/client/test/far-towns.test.ts (4 tests) 2551ms
+   ✓ towns seen from afar (4)
+     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 821ms
+     ✓ end up the same whether one has come from afar or was there from the start 1050ms
+ ✓ packages/client/test/ways.test.ts (3 tests) 54ms
 
  Test Files  4 passed (4)
-      Tests  28 passed (28)
-   Start at  00:27:02
-   Duration  61.17s (tests 100%)
+      Tests  26 passed (26)
+   Start at  00:27:21
+   Duration  47.82s (tests 83%, transform 11%, import 5%)
 
