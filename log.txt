@@ -1,64 +1,64 @@
-camp:2 by 3, power 108, seed 1: NOT TAKEN, road, 9 men; empty after -, banner -, joined -; 0 against it; 8.0 min (fight 2.5, breath 0.3, walk 5.1, wait 0.0 of 7.9), 12 falls, 4 times nobody left, 15 fell, at most 9 on them, 4 stood by (10 s)
+camp:2 by warrior+mage, power 108, seed 1: NOT TAKEN, road, 9 men; empty after -, banner -, joined -; 0 against it; 6.1 min (fight 1.0, breath 0.0, walk 5.0, wait 0.0 of 6.0), 8 falls, 4 times nobody left, 7 fell, at most 9 on them, 4 stood by (11 s)
    0.1 o872 (road), stage 2, 9 men, 145 m from o13 of ours
-   0.7 ranger falls (8 on them) at -501,-1130, a blow of front:hound
-   0.8 warrior falls (7 on them) at -499,-1131, a blow of front:hound
-   0.8 mage falls (0 on them) at -498,-1129, a blow of front:hound
-   0.8 nobody is left standing
-   3.1 mage falls (2 on them) at -500,-1132, h_quarrel of front:slinger
-   3.3 warrior falls (3 on them) at -502,-1131, h_quarrel of front:slinger
-   3.3 ranger falls (0 on them) at -501,-1128, h_quarrel of front:slinger
-   3.3 nobody is left standing
-   5.7 warrior falls (7 on them) at -510,-1149, a blow of front:imp
-   5.7 mage falls (7 on them) at -500,-1136, a blow of front:dwarf_spear
-   5.7 ranger falls (0 on them) at -502,-1134, a blow of front:imp
-   5.7 nobody is left standing
-   7.9 warrior falls (4 on them) at -508,-1146, h_quarrel of front:slinger
-   7.9 mage falls (5 on them) at -500,-1132, h_quarrel of front:slinger
-   8.0 ranger falls (0 on them) at -502,-1126, h_quarrel of front:slinger
-   8.0 nobody is left standing
-camp:2 by 3, power 108, seed 2: OURS, crossing, 9 men; empty after 3.4, banner 3.7, joined 4.6; 1 against it: 2 retake (killed on the road 38 m short of it); 9.3 min (fight 1.4, breath 0.3, walk 1.9, wait 5.5 of 9.2), 3 falls, 1 times nobody left, 9 fell, at most 7 on them, 3 stood by (4 s)
-   quiet: 5.7 min standing at o6, which is ours
+   0.6 warrior falls (8 on them) at -514,-1141, a blow of front:hound
+   0.7 mage falls (0 on them) at -498,-1129, e_sweeping_blade of front:axe
+   0.7 nobody is left standing
+   2.4 warrior falls (7 on them) at -518,-1134, a blow of front:axe
+   2.5 mage falls (0 on them) at -499,-1128, a blow of front:hound
+   2.5 nobody is left standing
+   4.2 warrior falls (6 on them) at -519,-1140, a blow of front:hound
+   4.3 mage falls (0 on them) at -501,-1131, a blow of front:hound
+   4.3 nobody is left standing
+   6.0 warrior falls (6 on them) at -517,-1145, a blow of front:hound
+   6.1 mage falls (0 on them) at -502,-1133, a blow of front:hound
+   6.1 nobody is left standing
+camp:2 by warrior+mage, power 108, seed 2: OURS, crossing, 9 men; empty after 6.9, banner 7.5, joined 8.4; 1 against it: 2 retake (killed on the road 36 m short of it); 13.2 min (fight 2.3, breath 0.7, walk 7.0, wait 3.1 of 13.1), 7 falls, 3 times nobody left, 15 fell, at most 7 on them, 4 stood by (6 s)
+   quiet: 3.0 min standing at o6, which is ours
    0.1 o6 (crossing), stage 2, 9 men, 120 m from o9 of ours
-   0.9 mage falls (2 on them) at 120,-436, h_quarrel of front:slinger
-   0.9 warrior falls (2 on them) at 121,-419, e_sweeping_blade of front:caller
-   1.1 ranger falls (0 on them) at 117,-436, h_quarrel of front:slinger
-   1.1 nobody is left standing
-   3.4 nobody of theirs is left
-   3.7 our banner is up
-   3.7 o6: theirs -> held by ours
-   4.4 2 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
-   4.6 o6: held by ours -> ours, 2 of ours there
-   9.3 those 2: killed on the road 38 m short of it, on foot
-camp:2 by 3, power 108, seed 3: NOT TAKEN, road, 9 men; empty after 3.2, banner -, joined -; 0 against it; 10.5 min (fight 3.3, breath 0.5, walk 6.6, wait 0.0 of 10.4), 13 falls, 4 times nobody left, 26 fell, at most 9 on them, 6 stood by (8 s)
+   0.5 warrior falls (6 on them) at 122,-412, a blow of front:spear
+   0.6 mage falls (0 on them) at 116,-432, a blow of front:spear
+   0.6 nobody is left standing
+   2.5 warrior falls (3 on them) at 106,-418, e_sweeping_blade of front:caller
+   2.7 mage falls (0 on them) at 114,-435, a blow of front:caller
+   2.7 nobody is left standing
+   4.7 warrior falls (2 on them) at 112,-406, a blow of front:caller
+   5.0 mage falls (0 on them) at 118,-432, h_quarrel of front:slinger
+   5.0 nobody is left standing
+   6.9 nobody of theirs is left
+   7.5 our banner is up
+   7.5 o6: theirs -> held by ours
+   8.2 2 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
+   8.4 o6: held by ours -> ours, 2 of ours there
+   10.2 warrior falls (1 on them) at 96,-370, h_quarrel of front:slinger
+   13.2 those 2: killed on the road 36 m short of it, on foot
+camp:2 by warrior+mage, power 108, seed 3: NOT TAKEN, road, 9 men; empty after -, banner -, joined -; 0 against it; 6.1 min (fight 1.0, breath 0.0, walk 5.0, wait 0.0 of 6.0), 8 falls, 4 times nobody left, 7 fell, at most 9 on them, 4 stood by (10 s)
    0.1 o872 (road), stage 2, 9 men, 145 m from o13 of ours
-   0.8 mage falls (4 on them) at -500,-1129, h_quarrel of front:slinger
-   0.9 warrior falls (4 on them) at -510,-1153, h_quarrel of front:slinger
-   1.0 ranger falls (0 on them) at -507,-1134, h_quarrel of front:slinger
-   1.0 nobody is left standing
-   3.2 nobody of theirs is left
-   3.5 mage falls (6 on them) at -504,-1149, h_quarrel of front:slinger
-   3.5 ranger falls (6 on them) at -508,-1149, a blow of front:caller
-   3.6 warrior falls (0 on them) at -510,-1151, h_quarrel of front:slinger
-   3.6 nobody is left standing
-   5.7 mage falls (4 on them) at -501,-1133, h_quarrel of front:slinger
-   5.7 ranger falls (4 on them) at -501,-1129, h_quarrel of front:slinger
-   5.8 warrior falls (0 on them) at -504,-1136, a blow of front:hound
-   5.8 nobody is left standing
-   8.4 warrior falls (2 on them) at -514,-1156, h_quarrel of front:slinger
-   10.3 ranger falls (2 on them) at -524,-1154, a blow of front:hound
-   10.4 mage falls (5 on them) at -519,-1142, e_sweeping_blade of front:axe
-   10.5 warrior falls (0 on them) at -529,-1152, a blow of front:hound
-   10.5 nobody is left standing
-camp:2 by 3, power 108, seed 4: OURS, crossing, 9 men; empty after 3.5, banner 3.9, joined 4.8; 1 against it: 2 retake (killed on the road 38 m short of it); 9.5 min (fight 1.3, breath 0.2, walk 2.1, wait 5.7 of 9.4), 3 falls, 1 times nobody left, 9 fell, at most 7 on them, 2 stood by (2 s)
-   quiet: 5.9 min standing at o6, which is ours
+   0.6 warrior falls (8 on them) at -521,-1133, e_hamstring of front:hound
+   0.7 mage falls (0 on them) at -499,-1128, a blow of front:spear
+   0.7 nobody is left standing
+   2.4 warrior falls (7 on them) at -517,-1142, a blow of front:axe
+   2.5 mage falls (0 on them) at -501,-1131, h_quarrel of front:slinger
+   2.5 nobody is left standing
+   4.1 warrior falls (7 on them) at -514,-1141, a blow of front:spear
+   4.3 mage falls (0 on them) at -498,-1130, a blow of front:hound
+   4.3 nobody is left standing
+   5.9 warrior falls (6 on them) at -513,-1140, a blow of front:hound
+   6.1 mage falls (0 on them) at -496,-1129, h_quarrel of front:slinger
+   6.1 nobody is left standing
+camp:2 by warrior+mage, power 108, seed 4: OURS, crossing, 9 men; empty after 5.1, banner 7.1, joined 8.0; 1 against it: 2 retake (killed on the road 20 m short of it); 12.9 min (fight 2.3, breath 0.4, walk 6.6, wait 3.5 of 12.8), 6 falls, 2 times nobody left, 15 fell, at most 7 on them, 5 stood by (7 s)
+   quiet: 4.9 min standing at o6, which is ours
    0.1 o6 (crossing), stage 2, 9 men, 120 m from o9 of ours
-   0.9 mage falls (2 on them) at 117,-433, e_sweeping_blade of front:caller
-   0.9 ranger falls (2 on them) at 116,-430, h_quarrel of front:slinger
-   1.1 warrior falls (0 on them) at 111,-428, h_quarrel of front:slinger
-   1.1 nobody is left standing
-   3.5 nobody of theirs is left
-   3.9 our banner is up
-   3.9 o6: theirs -> held by ours
-   4.6 2 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
-   4.8 o6: held by ours -> ours, 2 of ours there
-   9.5 those 2: killed on the road 38 m short of it, on foot
+   0.5 warrior falls (5 on them) at 119,-417, a blow of front:hound
+   0.6 mage falls (0 on them) at 117,-434, h_quarrel of front:slinger
+   0.6 nobody is left standing
+   2.8 warrior falls (2 on them) at 113,-434, h_quarrel of front:slinger
+   2.9 mage falls (0 on them) at 112,-439, a blow of front:caller
+   2.9 nobody is left standing
+   4.9 warrior falls (2 on them) at 114,-405, a blow of front:caller
+   5.1 nobody of theirs is left
+   7.1 our banner is up
+   7.1 o6: theirs -> held by ours
+   7.8 2 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
+   8.0 o6: held by ours -> ours, 2 of ours there
+   10.3 warrior falls (1 on them) at 94,-374, e_hamstring of front:hound
+   12.9 those 2: killed on the road 20 m short of it, on foot
