@@ -1,20 +1,47 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 7303ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 889ms
-     ✓ mage against one of its own level: wins, and notices 477ms
-     ✓ ranger against one of its own level: wins, and notices 422ms
-     ✓ the first enemy forgives everything, an elite does not 1755ms
-     ✓ tallowick can be beaten alone two levels late, and lasts longer than a moment against three 316ms
-     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 383ms
-     ✓ rusk can be beaten alone two levels late, and lasts longer than a moment against three 329ms
-     ✓ dole can be beaten alone two levels late, and lasts longer than a moment against three 331ms
-     ✓ the Hollow King falls to two who know what they are doing 344ms
+ ✓ tests/integration/landSense.test.ts (20 tests) 63575ms
+   ✓ hollowdown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 6718ms
+   ✓ sallowfen (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2402ms
+   ✓ elderwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3947ms
+   ✓ skerrow (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2881ms
+   ✓ dawnreach (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4874ms
+   ✓ highmarch (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2846ms
+   ✓ amberveldt (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4012ms
+   ✓ jadewater (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4016ms
+   ✓ sunscar (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3016ms
+   ✓ frostmere (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3540ms
+   ✓ gloamwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1840ms
+   ✓ palewaste (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2445ms
+   ✓ cinderlands (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3797ms
+   ✓ stormcrown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1958ms
+   ✓ wyrmspine (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1362ms
+   ✓ riven (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1799ms
+   ✓ hollowdown, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 3187ms
+   ✓ sallowfen, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2385ms
+   ✓ knows how much ground every kind of thing covers 5886ms
 
  Test Files  1 passed (1)
       Tests  20 passed (20)
-   Start at  20:45:45
-   Duration  15.41s (tests 48%, transform 44%, import 9%)
+   Start at  20:45:22
+   Duration  71.40s (tests 89%, transform 9%, import 2%)
 
