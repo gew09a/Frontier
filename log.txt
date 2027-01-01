@@ -1,19 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontHalls.test.ts (19 tests) 17067ms
-   ✓ what they are inside (6)
-     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 5378ms
-   ✓ a shrine (1)
-     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1314ms
-   ✓ one of them in the land (6)
-     ✓ a door one goes through, a fight, and out again before it 367ms
-     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 673ms
-     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 713ms
-     ✓ and whoever stands in the camp then sees them get up and go, one after the other 1313ms
+ ✓ packages/server/test/frontMesh.test.ts (14 tests) 36885ms
+   ✓ the levels (4)
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 3475ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 17517ms
+   ✓ what is cut off (4)
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 748ms
+     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 7195ms
+   ✓ what they do against us (2)
+     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 412ms
+     ✓ leaves us alone with nobody on but for a few 6655ms
 
  Test Files  1 passed (1)
-      Tests  19 passed (19)
-   Start at  02:55:47
-   Duration  17.26s (tests 99%)
+      Tests  14 passed (14)
+   Start at  02:55:23
+   Duration  42.89s (tests 86%, transform 11%, import 3%)
 
