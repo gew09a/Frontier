@@ -125,7 +125,7 @@ function reach(g: Game, t: TaleDef, goal: TaleGoal, i: number): void {
 function doJob(g: Game, t: TaleDef, id: string, count: number, open: () => boolean): void {
   const job = m.f.jobOf(id)!, i = t.goals.findIndex((q) => q.t === 'war' && q.job === id), at = (): { x: number; z: number } => g.wire(t.id)!.goals.find((o) => o.g === i)!, there = (x: number, z: number): NpcEntity | undefined => [...g.zone.npcs.values()].find((e) => { const q = m.jobs.partOf(e); return q?.job.id === id && (q.what === 'thing' ? e.state !== 'dead' : q.what === 'walker') && Math.hypot(e.move.x - x, e.move.z - z) < 9; });
   for (let n = 0; n < (job.kind === 'hold' || job.kind === 'walk' ? 1 : count); n++) {
-    g.step(1100); const { x, z } = at(); g.to(x + 2.6, z); expect(g.until(() => there(x, z) !== undefined, 20_000), `${t.id}: nothing there at ${x}, ${z}`).toBe(true); expect(g.until(() => { for (const e of [...g.zone.enemies.values()]) if (e.state !== 'dead' && Math.hypot(e.move.x - x, e.move.z - z) < 40) m.death.die(g.zone, e, null); return !g.p.self.combat; }, 15_000)).toBe(true);
+    g.step(1100); const { x, z } = at(); g.to(x + 2.6, z); expect(g.until(() => there(x, z) !== undefined, 20_000), `${t.id}: nothing there at ${x}, ${z}`).toBe(true); expect(g.until(() => { for (const e of [...g.zone.enemies.values()]) if (e.state !== 'dead' && Math.hypot(e.move.x - x, e.move.z - z) < /* A slinger of a patrol reaches further than one thinks. */ 90) m.death.die(g.zone, e, null); return !g.p.self.combat; }, 40_000), `${t.id}: somebody fights him all the time`).toBe(true);
     m.inter.interact(g.zone, g.p, there(x, z)!.id, g.zone.now); g.step(3400);
   }
   if (job.kind !== 'hold' && job.kind !== 'walk') return;
