@@ -1,0 +1,74 @@
+import type * as THREE from 'three';
+import { contHeight, FOOTPRINTS } from '@frontier/shared';
+import { capes } from '@frontier/shared/frontline';
+import type { KitId } from '../../env/kit/structures.ts';
+import { createMoving, type Mover } from './moving.ts';
+import { arch, bridgeGate, bridgeLength, gull, hoist, kite, lighthouse, mill, MILL_H, poleLamp, redCloth, sails } from './southModels.ts';
+import { bit, createStage, type Bit, type Level, type Piece } from './stage.ts';
+import { along, block, detailOf, distant, house, join, part, pennants, pole, rnd, slung, WHITE, xf, type Prop, type V3 } from './tools.ts';
+
+/** The Southwest Cape as one sees it: villages on the rocks in the sea, the bridges between them, seven lights, mills, kites and arches. Where all of it stands is the shared side's affair (shared/frontline/near/capes). */
+const [OX, OZ] = capes.SOUTH_AT, WALLS = ['#e9e2d2', '#dfd5c1', '#eee8da', '#d6cab2'], ROOFS = ['#a83a28', '#bb4a31', '#96331f', '#b04330'];
+const rim = (x: number, z: number, a: number, most = 90): { x: number; y: number; z: number } => { const top = contHeight(x, z); let d = 0; while (d < most && contHeight(x + Math.sin(a) * (d + 1), z + Math.cos(a) * (d + 1)) > top - 14) d++; d = Math.max(0, d - 3); return { x: x + Math.sin(a) * d, y: contHeight(x + Math.sin(a) * d, z + Math.cos(a) * d), z: z + Math.cos(a) * d }; };
+
+function village(v: capes.Village): Piece {
+  const strings = v.houses.flatMap((a, i) => v.houses.slice(i + 1).filter((b) => { const d = Math.hypot(a.x - b.x, a.z - b.z); return d > 11 && d < 24 && (a.seed * 7 + b.seed) % 5 < 2; }).slice(0, 1).map((b): [V3, V3] => [[a.x - v.x, a.y - v.y + 6.2, a.z - v.z], [b.x - v.x, b.y - v.y + 6.2, b.z - v.z]]));
+  return {
+    id: `village ${v.id}`, x: v.x, y: v.y, z: v.z, reach: v.reach, near: 70, mid: 650,
+    bits(l: Level): readonly Bit[] {
+      const out: Bit[] = v.houses.flatMap((h, i): Bit[] => {
+        const f = FOOTPRINTS[h.kind], [hx, hz, tall] = f.k === 'box' ? [f.hx, f.hz, f.h] : [3, 3, 6], at = [h.x - v.x, h.y - v.y, h.z - v.z] as const;
+        const foot: Prop = [part(xf(block(hx * 2 + 0.7, h.foot + 0.2, hz * 2 + 0.7, l ? {} : { bev: 0.08 }), { p: [0, -h.foot / 2 + 0.02, 0] }), { c: (q) => (q.g % 2 ? '#c4b99f' : '#b3a78d'), surf: 'brick' })];
+        return [bit(() => (l === 2 ? distant(hx * 2, tall * 1.06, hz * 2, WALLS[h.seed % 4]!, ROOFS[h.seed % 4]!) : house(h.kind as KitId, h.seed, detailOf(l), WHITE)), ...at, h.yaw), ...(l < 2 || h.foot > 2.4 ? [bit(() => foot, ...at, h.yaw)] : []), ...(i % 9 === 4 && v.high && l < 2 ? [bit(() => house('dovecote' as KitId, h.seed, detailOf(l), WHITE), at[0] + Math.sin(h.yaw) * (hz + 4), at[1], at[2] + Math.cos(h.yaw) * (hz + 4), h.yaw)] : [])];
+      });
+      if (l === 2) return out;
+      for (const [x, y, z] of v.lamps) out.push(bit(() => poleLamp(l), x - v.x, y - v.y, z - v.z, (x * 7 + z) % 6));
+      for (const [i, [a, b]] of strings.entries()) out.push(bit(() => [part(along(slung(a, b, 1.5), l ? 0.05 : 0.03, 6, 3), { c: '#b39a68', surf: 'none' }), ...pennants(slung(a, b, 1.5), Math.round(Math.hypot(a[0] - b[0], a[2] - b[2]) / (l ? 2 : 1)), l ? 1 : 0.62, i)]));
+      return out;
+    },
+  };
+}
+const CLOTH = ['#b03327', '#2c6f9e', '#d0922c', '#3d7f63'];
+function bridge(b: capes.Bridge, k: number): Piece {
+  const mid: V3 = [(b.a[0] + b.b[0]) / 2, (b.a[1] + b.b[1]) / 2, (b.a[2] + b.b[2]) / 2], y = (t: number): number => capes.hangs(b, t) - b.a[1], from: V3 = [b.a[0] - mid[0], b.a[1] - mid[1], b.a[2] - mid[2]], to: V3 = [b.b[0] - mid[0], b.b[1] - mid[1], b.b[2] - mid[2]], half = capes.BOARD_HALF;
+  return {
+    id: `bridge ${b.id}`, x: mid[0], y: mid[1], z: mid[2], reach: b.length / 2 + 6, near: 80, mid: 560,
+    bits(l: Level): readonly Bit[] {
+      const n = l === 0 ? Math.ceil(b.length / 14) : 1, out: Bit[] = Array.from({ length: n }, (_, i) => bit(() => bridgeLength(b.length, y, i / n, (i + 1) / n, half, k * 31 + 7, l), ...from, b.yaw));
+      for (const [e, turned] of [[from, 0], [to, Math.PI]] as const) {
+        out.push(bit(() => bridgeGate(half, k * 5 + (turned ? 1 : 2), l, CLOTH[(k + (turned ? 1 : 0)) % 4]!), ...e, b.yaw + turned));
+        if (l < 2) out.push(bit(() => landing(l), ...e, b.yaw + turned));
+      }
+      return out;
+    },
+  };
+}
+/** The boards on solid ground before a bridge, on beams that reach into it, and the last of them down to the grass. */
+function landing(l: Level): Prop {
+  const w = capes.BOARD_HALF * 2 + 1.8, L = capes.LANDING_M, n = l ? 4 : 11, r = rnd(5), deck = Array.from({ length: n }, (_, i) => xf(block(w * (0.96 + r() * 0.05), 0.12, (L / n) * 0.94), { p: [0, -0.06, -((i + 0.5) * L) / n], r: [0, (r() - 0.5) * 0.02, 0] })), R = capes.RAMP_M, m = l ? 3 : 9;
+  return [part(join(...deck, ...Array.from({ length: m }, (_, i) => xf(block(w * (0.92 + r() * 0.05), 0.12, (R / m) * 0.94), { p: [0, -0.1 - ((i + 0.5) / m) * 0.34, -L - ((i + 0.5) * R) / m], r: [-0.085, 0, 0] }))), { c: (f) => (f.g % 3 ? '#8a7459' : '#776249'), surf: 'timber' }), part(join(...[-1, 1].map((s) => xf(block(0.5, 2.6, L + 1.5), { p: [s * (w / 2 - 0.5), -1.45, -L / 2 + 1.2] }))), { c: '#5f4633', surf: 'timber' })];
+}
+
+function pieces(): readonly Piece[] {
+  const villages = capes.capeVillages(), bridges = capes.capeBridges(), out: Piece[] = [...villages.map((v) => village(v)), ...bridges.map(bridge)], one = (id: string, x: number, z: number, y: number, reach: number, near: number, mid: number, make: (l: Level) => Prop, yaw: number, scale = 1): void => { out.push({ id, x, y, z, reach, near, mid, bits: (l) => [bit(() => make(l), 0, 0, 0, yaw, scale)] }); };
+  capes.LIGHTS.forEach((t, i) => one(`light ${t.id}`, t.x + OX, t.z + OZ, contHeight(t.x + OX, t.z + OZ), 8, 130, 900, (l) => lighthouse(t.high, t.dark === true, i, l), t.yaw));
+  capes.MILLS.forEach(([x, z, s], i) => one(`mill ${i}`, x + OX, z + OZ, contHeight(x + OX, z + OZ), 6, 90, 620, (l) => mill(i, l), WIND, s));
+  capes.ARCHES.forEach(([x, z, w, h], i, all) => { const a = all[Math.max(0, i - 1)]!, b = all[Math.min(all.length - 1, i + 1)]!; one(`arch ${i}`, x + OX, z + OZ, 0, w / 2, 240, 1300, (l) => arch(w, h, 40 + i, l), Math.atan2(b[0] - a[0], b[1] - a[1]) - Math.PI / 2); });
+  for (const q of capes.ROCKS) {
+    const x = q.x + OX, z = q.z + OZ, ways = bridges.flatMap((b) => [[b.a, b.b], [b.b, b.a]] as const).filter(([e]) => Math.hypot(e[0] - x, e[2] - z) < 95).map(([e, o]) => Math.atan2(o[0] - e[0], o[2] - e[2]));
+    if (q.red !== undefined) { const a = (q.red * Math.PI) / 180, e = rim(x, z, a); one(`cloth ${q.id}`, e.x, e.z, e.y, 6, 200, 1000, (l) => redCloth(9, 34, l), a); }
+    if (q.has === 'village') { let best = 0, far = -1; for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.2832, d = Math.min(...[...ways, ...(q.red === undefined ? [] : [(q.red * Math.PI) / 180])].map((w) => Math.abs(Math.atan2(Math.sin(a - w), Math.cos(a - w))))); if (d > far) { far = d; best = a; } } const e = rim(x, z, best); one(`hoist ${q.id}`, e.x, e.z, e.y, 5, 110, 420, (l) => hoist(e.y, l), best); }
+  }
+  return out;
+}
+/** Where the wind blows to, as the smoke goes (horizon.ts). */
+const WIND = Math.atan2(0.93, 0.36) + Math.PI;
+function moving(): THREE.Object3D {
+  const r = rnd(77), list: Mover[] = [], dx = -Math.sin(WIND), dz = -Math.cos(WIND);
+  const fly = (x: number, y: number, z: number, high: number, size: number): void => { const off = high * (0.45 + r() * 0.35), to: V3 = [x + dx * off + (r() - 0.5) * 26, y + high, z + dz * off + (r() - 0.5) * 26], phase = r() * 40, motion = { how: 'fly', from: [x, y, z], to, phase } as const, kind = Math.floor(r() * 3), yaw = Math.atan2(x - to[0], z - to[2]); list.push({ prop: kite(kind, size * (kind === 1 ? 0.8 : 1), Math.floor(r() * 5), 1), at: { p: to, yaw, tilt: [0.35, 0] }, motion }, { prop: [part(pole([0, 0, 0], [to[0] - x, to[1] - y, to[2] - z], 0.07, 0.07, 3), { c: '#cfc4a6', surf: 'none', clear: 0.3 })], at: { p: [x, y, z] }, motion }); };
+  capes.MILLS.forEach(([x, z, s], i) => { const X = x + OX, Z = z + OZ, y = contHeight(X, Z), fx = Math.sin(WIND), fz = Math.cos(WIND), hub: V3 = [X + fx * 4.35 * s, y + (MILL_H - 0.2) * s, Z + fz * 4.35 * s]; list.push({ prop: sails(11.5 * s, CLOTH[i % 3]!), at: { p: hub, yaw: WIND }, motion: { how: 'turn', at: hub, axis: [fx, 0, fz], speed: 0.55 + r() * 0.3, phase: r() * 6 } }); if (i % 2 === 0) fly(X + 14, y + 1, Z + 9, 60 + r() * 50, 8 + r() * 4); });
+  for (const v of capes.capeVillages()) for (let i = 0; i < (v.high ? 3 : 2); i++) fly(v.x + (r() - 0.5) * v.reach, v.y + (v.high ? 8 : 1), v.z + (r() - 0.5) * v.reach, 55 + r() * 75, 8 + r() * 7);
+  for (const q of [...capes.ROCKS, ...capes.ARCHES.map(([x, z]) => ({ x, z }))]) for (let i = 0; i < 4; i++) { const R = 24 + r() * 46, a = r() * 6.28, at: V3 = [q.x + OX, 45 + r() * 95, q.z + OZ], way = r() < 0.5 ? -1 : 1; list.push({ prop: gull(1.5), at: { p: [at[0] + Math.sin(a) * R, at[1], at[2] + Math.cos(a) * R], yaw: a + (way * Math.PI) / 2, tilt: [0, way * -0.35] }, motion: { how: 'wheel', at, speed: (way * (7 + r() * 4)) / R, phase: 0 } }); }
+  return createMoving(list, [OX, 0, OZ]);
+}
+export const southStage = (): ReturnType<typeof createStage> => createStage('southcape', pieces, moving);
