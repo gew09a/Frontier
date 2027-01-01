@@ -1,21 +1,28 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontLearning.test.ts (12 tests) 963ms
-   ✓ what there is to learn (4)
-     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 891ms
- ✓ tests/integration/front-master.test.ts (1 test) 20908ms
-   ✓ the game master of the second world (1)
-     ✓ does nothing before the owner has said yes, and remembers both 20644ms
- ✓ packages/server/test/frontSlaves.test.ts (5 tests) 49ms
- ✓ packages/client/test/front-wild.test.ts (2 tests) 3279ms
-   ✓ what lives in the country (1)
-     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 2813ms
-   ✓ the caves (1)
-     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 464ms
+ ✓ packages/server/test/frontCampFight.test.ts (8 tests) 15596ms
+   ✓ a camp of theirs that is attacked (8)
+     ✓ with tents only: one is hit, he shouts, and within a few seconds all of them come 6162ms
+     ✓ a small node is still taken man by man: whoever sits at the fire does not hear it 621ms
+     ✓ behind earthworks: about half of them come out, the others man the works and the lookouts, and nobody sits on; with half of those outside down the rest falls back 611ms
+     ✓ a fort: whoever is up there sees one from afar, the gate is shut, a squad comes out at whoever stands off, and the gate stays open behind it until it is over 1444ms
+     ✓ has one who commands it, as tough as the group it is made for, who stays inside until hardly anybody is left; once he has fallen it has none until men come from a town 703ms
+     ✓ a small node has nobody who commands 403ms
+ ✓ packages/server/test/frontPower.test.ts (8 tests) 2314ms
+   ✓ what gear can do and what it cannot (2)
+     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 1050ms
+     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 1246ms
+ ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 4963ms
+   ✓ what stands at a node (7)
+     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1278ms
+     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 3559ms
+ ✓ packages/client/test/front-ground.test.ts (1 test) 1422ms
+   ✓ places of theirs as ground to walk about in (1)
+     ✓ lays the next one out piece by piece while somebody plays, and the picture gets it when it is done 1420ms
 
  Test Files  4 passed (4)
-      Tests  20 passed (20)
-   Start at  18:53:07
-   Duration  34.90s (tests 73%, transform 18%, import 9%)
+      Tests  24 passed (24)
+   Start at  18:53:43
+   Duration  26.96s (tests 91%, import 8%, transform 1%)
 
