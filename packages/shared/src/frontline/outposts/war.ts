@@ -10,7 +10,7 @@ import { wholeAt } from '../war/theirs.ts';
 import { cutOffAt, groundAt, layNow, type Front } from './ask.ts';
 import { grownBy } from './mesh/want.ts';
 import { netOf } from './net.ts';
-import { answersFor, fedShare, reachOf, restsAt, ringOf } from './pace.ts';
+import { answersFor, fedShare, reachOf, ringOf } from './pace.ts';
 import type { OutpostsWar, Places } from './state.ts';
 import { beginOutposts, outpostDeed, outpostsFrom, tendOutposts, type OutpostDeed, type OutpostNews, type OutpostsAround } from './step.ts';
 import { MEN } from './tuning.ts';
@@ -30,7 +30,7 @@ export const placesOf = (plan: FrontPlan, w: War, near?: Partial<Record<NodeId, 
     if (w.nodes[id].phase !== 'enemy') { w.nodes[id].garrison = Math.max(0, w.nodes[id].garrison + n); return; } const ready = fieldAt(plan, w, id), have = w.budget[id] ?? 0, home = n < 0 ? Math.min(0, n + ready) : Math.min(n, Math.max(0, wholeAt(plan, id) * fedShare(w.front, id) - have));
     w.budget[id] = Math.max(0, have + home); if (w.front && n !== home) (w.front.field ??= {})[id] = Math.max(0, ready + n - home);
   },
-  reach() { return reachOf(plan, this.side, (id) => restsAt(w, plan, id) > 0); },
+  reach() { return reachOf(plan, this.side); },
   lack: (id) => (w.nodes[id].phase === 'enemy' ? Math.max(0, wholeAt(plan, id) * fedShare(w.front, id) - (w.budget[id] ?? 0)) + Math.max(0, wholeAt(plan, id) * MEN.field - fieldAt(plan, w, id)) : 0),
 });
 /** How seriously the land takes us: that of the land in which the war is, the loudest of them. */

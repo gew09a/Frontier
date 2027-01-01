@@ -1,4 +1,4 @@
-import { FRONT_PLAN, cutOffAt, groundAt, linksOf, nodeOf, outpostNet, outpostOf, whyAlone, type OutpostId, type SiteId, type WireOutpost } from '@frontier/shared/frontline';
+import { cutOffAt, groundAt, whyAlone, type OutpostId, type SiteId, type WireOutpost } from '@frontier/shared/frontline';
 import { outposts, type BandNow, type GatherNow, type OutpostNow } from '../../game/outpostGround.ts';
 import { glyph, type Glyph } from '../atlas/glyphs.ts';
 import type { Sign, Tie } from '../atlas/marks.ts';
@@ -15,13 +15,7 @@ const stageOf = (w: WireOutpost): 0 | 1 | 2 | 3 | 4 => Math.min(4, Math.floor(w.
 export const postName = (id: OutpostId): string => cap(outposts.name(id).replace(/^the /, ''));
 export const isOurPost = (w: WireOutpost): boolean => w.by === 'ours' || w.held === 'ours';
 /** What keeps our soldiers from coming to one we hold; null: nothing. */
-function alongWith(id: OutpostId): string | null { const f = outposts.front(), why = f && whyAlone(f, id); return why === 'between' ? 'Our soldiers can\'t reach you here. Take the Vhar posts between here and our lines' : why === 'far' ? digsIn(id) ?? 'Our soldiers don\'t come this far. We need a settlement closer to here first' : null; }
-/** A place of ours from which they will go on to there, but not yet. */
-function digsIn(id: OutpostId): string | null {
-  const at = outpostOf(outpostNet(FRONT_PLAN), id)?.of; if (!at) return null; const from = linksOf(FRONT_PLAN, at).filter((l) => outposts.rests(l.to) > 0).sort((a, b) => outposts.rests(a.to) - outposts.rests(b.to))[0];
-  return from ? `Our soldiers don't come this far yet. They are still digging in at ${nodeOf(FRONT_PLAN, from.to).name}, for about ${hoursOf(outposts.rests(from.to))}` : null;
-}
-export const hoursOf = (ms: number): string => { const h = Math.max(1, Math.round(ms / 3_600_000)); return h === 1 ? 'an hour' : `${h} hours`; };
+function alongWith(id: OutpostId): string | null { const f = outposts.front(), why = f && whyAlone(f, id); return why === 'between' ? 'Our soldiers can\'t reach you here. Take the Vhar posts between here and our lines' : why === 'far' ? 'Our soldiers don\'t come this far. We need a settlement closer to here first' : null; }
 /** A few of ours that hang on this one are not worth a word. */
 const HANGS = 3, hangsWord = (id: OutpostId): string => { const n = outposts.hangs(id); return n < HANGS ? '' : `. If it falls, ${n} more are cut off`; };
 /** Some of theirs come together there to go for one of ours: how many, for which, and when. */

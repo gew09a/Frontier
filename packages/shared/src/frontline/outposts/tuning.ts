@@ -114,7 +114,8 @@ export const MESH = {
      * What a town that is shut in has in store lasts so many hours, by kind of place, times the weight of the zone. It takes people to keep their carriers from slipping through at night: with so many of us about (`about`, as
      * they have been lately) it goes down so many times as fast, and with nobody at all hardly any more. The way open again, it is full after `fills` hours.
      */
-    hours: { post: 8, works: 84, village: 84, warcamp: 130, town: 170 }, about: [0, 2, 10, 30, 60], goes: [0.15, 0.28, 0.8, 1.5, 2], fills: 24,
+    hours: { post: 8, works: 130, village: 130, warcamp: 200, town: 260 }, about: [0, 2, 10, 30, 60], goes: [0.15, 0.25, 0.8, 1.5, 2], fills: 24,
+    /** Whoever commands there does not come out before no more than so much of it is left; so a town is not taken in an hour by a crowd either. Small posts that five can take from the road are not meant. */ opens: 0.34,
     /** What one sees of it in three steps: with more than the first of its stores left, with more than the second, with less. So many times as slowly do men come back into its streets; at the last nobody does any more. */ steps: [0.66, 0.33], slow: [2, 4, Infinity],
   },
   /** Patrols go out from the camps, along their small nodes and back: one for so many nodes at the front, so many men, never more than so many; the next one no sooner than after so long. */
@@ -154,8 +155,6 @@ export const PACE = {
    * armed, men in an hour from further inland. So how long a zone takes goes by this number, however many of us are on, and whoever is too few for it is left alone by it.
    */
   surge: { day: 0.04, first: 0.05, most: 4, /** These two only where we push (push/), all of it where that is felt so strongly. */ men: 0.25, come: 0.25, felt: 0.5, often: 0.7, more: 1, tier: 0.6, fresh: 180 },
-  /** From a place we have taken our army goes on only after so long, times the weight of the zone: that is how long it takes to dig in round it, and it is the same for a crowd as for a few. Until then nobody joins what lies beyond its own ground. */
-  march: { after: 40 * HOUR },
   /** In the ground of a town that is still theirs they come so many times as many, and so much sooner than elsewhere: whoever wants to keep that ground needs the town. */
   walls: { come: 1.3, pull: 4 },
   /** A town that is shut in lives on what it has in store (`MESH.siege`). With full stores `full` times as many men stand in it as with none: one can storm it at any time, but whoever has starved it first has it much easier. */

@@ -3,6 +3,7 @@ import { plentyAt } from '../halls/gifts.ts';
 import { owedTo, replaced } from '../deep/men.ts';
 import { siegeStep, slowAt } from '../outposts/mesh/cut.ts';
 import { fedShare } from '../outposts/pace.ts';
+import { MESH } from '../outposts/tuning.ts';
 import { linksOf, route } from '../paths.ts';
 import { freshQuarters } from '../places/quarters.ts';
 import { runForTheGate, sayFell, tendStreets, type Storm } from '../places/storm.ts';
@@ -45,12 +46,13 @@ export const quartersLeft = (n: Pick<NodeWar, 'quarters'>): number => n.quarters
 export const feeders = (plan: FrontPlan, w: War, id: NodeId): NodeId[] => (isSeat(nodeOf(plan, id)) ? linksOf(plan, id).map((l) => l.to).filter((o) => landOf(o) === landOf(id) && !isOurs(w.nodes[o]) && (w.nodes[o].before?.built ?? 0) < 1) : []);
 
 /** Why whoever commands there does not come out; null: he does. */
-export type Why = 'fed' | 'camp' | 'rams' | 'ward' | 'streets' | 'men';
+export type Why = 'fed' | /** With the front: it still has something to eat, for it is not shut in, or not for long enough (outposts/mesh/cut.ts). */ 'stores' | 'camp' | 'rams' | 'ward' | 'streets' | 'men';
 export function whyInside(plan: FrontPlan, w: War, id: NodeId): Why | null {
   const n = w.nodes[id], d = nodeOf(plan, id), kind = placeOf(d);
   if (feeders(plan, w, id).length > 0) return 'fed';
   if (WAR.siege.goods[kind] > 0 && (n.before?.built ?? 0) < 1) return 'camp';
   if ((n.before?.engines ?? 0) < WAR.siege.engines[kind]) return 'rams';
+  if (w.front && kind !== 'post' && (w.front.food?.[id] ?? 1) > MESH.siege.opens) return 'stores';
   if (wardStands(plan, w, id)) return 'ward';
   return streetsOf(d) ? ((n.siege?.won ?? 0) < 3 ? 'streets' : null) : quartersLeft(n) > 0 || n.camps.some((c) => c.men > 0) ? 'men' : null;
 }
