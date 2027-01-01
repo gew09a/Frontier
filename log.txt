@@ -1,24 +1,24 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMarks.test.ts (21 tests) 29414ms
-   ✓ strength (3)
-     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 9526ms
-     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 10205ms
-     ✓ a lining is worth it where that harm is, and nowhere else 378ms
-   ✓ a share (2)
-     ✓ is put by only for whoever has done something for the place, within the week 4944ms
-     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 4148ms
- ✓ packages/client/test/cards.test.ts (3 tests) 404ms
- ✓ packages/client/test/near-way.test.ts (2 tests) 5520ms
-   ✓ Eastgate (2)
-     ✓ is led through in both directions, also by an arrow that was there before 2598ms
- ✓ packages/server/test/frontTrees.test.ts (3 tests) 604ms
-   ✓ trees that are felled where they stand (3)
-     ✓ stand in the wood round the portal, enough for everybody, at the very trunk that is drawn and bumped into 316ms
+ ✓ packages/server/test/frontDoor.test.ts (6 tests) 666ms
+   ✓ the door to the second world (6)
+     ✓ does not wait for ever for one that is there and says nothing 320ms
+ ✓ packages/client/test/front-way-ring.test.ts (3 tests) 19167ms
+   ✓ the arrow and the ring round the portal (3)
+     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 3873ms
+     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 5122ms
+     ✓ where there is no gap it leads through the weakest one, and says so 935ms
+ ✓ packages/server/test/frontRunner.test.ts (5 tests) 22888ms
+   ✓ somebody runs for help (2)
+     ✓ whoever goes after him at once has him, and no alarm is raised 7622ms
+     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 4994ms
+   ✓ the answer (2)
+     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 9636ms
+     ✓ off with the switch, and everybody is where he was 373ms
 
- Test Files  4 passed (4)
-      Tests  29 passed (29)
-   Start at  00:27:00
-   Duration  49.64s (tests 73%, transform 19%, import 8%)
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+   Start at  00:27:02
+   Duration  46.55s (tests 92%, transform 5%, import 3%)
 
