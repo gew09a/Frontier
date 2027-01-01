@@ -1,43 +1,6 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/frontDeeds.test.ts (11 tests) 16449ms
-   ✓ the war horn (4)
-     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 5475ms
-     ✓ brings men who hold an enemy, fall, are helped up, and are lost if nobody does 415ms
-   ✓ a wagon that is lost (2)
-     ✓ lies there with something in it, and those who have the rest run for home 995ms
-     ✓ does not stand there for ever because one of them has been drawn away and lain down 665ms
-   ✓ the ward in the gate of a main place (1)
-     ✓ keeps their lord inside until several voices have spoken it down 846ms
-   ✓ a column on its way to a captain who has fallen (1)
-     ✓ turns round, is home again by the rules, and does not come on top of the waves 681ms
-   ✓ our siege camp before a place of theirs (1)
-     ✓ is marked out, fed and built by hand, gets its rams from the workshop behind it, and is where one wakes up 328ms
- ✓ packages/server/test/frontMaster.test.ts (14 tests) 12177ms
-   ✓ the desk (4)
-     ✓ a proposal changes nothing, whatever it is; neither does a no 4801ms
-     ✓ shows sums and places, and nobody's name 471ms
-   ✓ what an order may do (4)
-     ✓ men come from where they are and are missing there; nobody sends more than he has 854ms
-   ✓ a night attack (3)
-     ✓ can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone 1162ms
-     ✓ without an order nobody loses anything while he sleeps 2387ms
- ✓ packages/server/test/frontTrouble.test.ts (11 tests) 515ms
-   ✓ a war gate (4)
-     ✓ makes a place at peace a place at the front, and gives it its peace back 424ms
- ✓ packages/server/test/frontRefuge.test.ts (9 tests) 387ms
- ✓ packages/client/test/front-gates.test.ts (5 tests) 209387ms
-   ✓ does not lead in circles round the camp, whatever the road says 2546ms
-   ✓ nor from one trunk to the next with the camp between them 206578ms
- ✓ packages/client/test/front-wild.test.ts (2 tests) 3211ms
-   ✓ what lives in the country (1)
-     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 2750ms
-   ✓ the caves (1)
-     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 459ms
-
- Test Files  6 passed (6)
-      Tests  52 passed (52)
-   Start at  08:31:20
-   Duration  244.68s (tests 99%, import 1%)
-
+POST mage o784 rim seed 1: OURS; empty after 3.4, banner 3.8, end 4.8 min; 1 falls, 3 sat there, at most 2 at once; also came: wild_rick, men sent for it
+POST mage o273 rise seed 2: not cleared; empty after -, banner -, end 4.0 min; 0 falls, 3 sat there, at most 0 at once
+POST mage o960 rim seed 3: cleared, not held; empty after 4.4, banner -, end 6.9 min; 6 falls, 3 sat there, at most 3 at once; also came: wild_hull_crab, men sent for it
+POST mage o543 rise seed 4: OURS; empty after 1.5, banner 1.9, end 4.0 min; 1 falls, 3 sat there, at most 2 at once; also came: wild_low_wolf, men sent for it
+POST mage o1036 open seed 5: OURS; empty after 2.3, banner 3.1, end 4.2 min; 1 falls, 3 sat there, at most 2 at once; also came: wild_rick, men sent for it
+POST mage o711 road seed 6: OURS; empty after 1.0, banner 1.4, end 2.4 min; 0 falls, 3 sat there, at most 2 at once
