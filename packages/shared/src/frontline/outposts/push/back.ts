@@ -8,7 +8,7 @@ import { siteNo } from '../net.ts';
 import { answerAt, curve, surgeAt } from '../pace.ts';
 import { warAt, type OutpostsWar, type OutpostWar, type Party, type Push } from '../state.ts';
 import type { OutpostsAround } from '../step.ts';
-import { CLASH, MEN, PRESS } from '../tuning.ts';
+import { CLASH, MEN, MESH, PRESS } from '../tuning.ts';
 import type { OutpostId } from '../types.ts';
 import type { NodeId } from '../../types.ts';
 import { PUSH } from './tuning.ts';
@@ -31,7 +31,7 @@ export function pushBack(s: Round, a: OutpostsAround): void {
     let way = wayTo(s, from, aim); if (s.l.side[aim] !== 'ours' || warAt(s.net, o, aim)?.fight || !way) { const next = aimsOf(s, a, p, k, party.men).find((i) => wayTo(s, from, i)); way = null; if (next !== undefined) { aim = next; way = wayTo(s, from, next); set(k, { ...p, party: { ...party, aim: s.net.sites[next]!.id as OutpostId } }); } }
     // It is said as soon as those who are to come along have set out: then it is known about how many they will be.
     if (!party.told && now - party.since >= q.tells) { const who = o.pushes![k]!; set(k, { ...who, party: { ...who.party!, told: true } }); a.news.push({ t: 'gathers', from: party.at, aim: who.party!.aim, men: partyOf(o, party), ms: Math.max(0, party.until - now) }); }
-    if (now < party.until || w?.fight) return; const all = hasFor(s, from), long = now - party.until;
+    /* Nobody leaves a camp that is being attacked (mesh/send.ts, `canGive`): they would be at blows here and on the road at the same time. */ if (now < party.until || w?.fight || now - (w?.hitAt ?? -Infinity) < MESH.camp.hit) return; const all = hasFor(s, from), long = now - party.until;
     if (way && all >= Math.max(q.least, party.men * q.half)) {
       // Together, they fall in and stand for a moment before they go: whoever is near sees how many there are.
       if (now - (party.ready ?? now) < q.stands || party.ready === undefined) { if (party.ready === undefined) { const who = o.pushes![k]!; set(k, { ...who, party: { ...who.party!, ready: now } }); } return; }
