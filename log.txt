@@ -1,1 +1,1 @@
-N 20 seed 1: not ours after 3 days. 896 hours played. 0.3 took Northwatch (post, chance 0.39); 0.7 LOST Northwatch at 10 o'clock, 10 on, ours for 10.3 h, contested keeping, 27 of theirs, wave 3 of 3, 9 soldiers, ring 0.03; 1.3 took Northwatch (post, chance 0.50); 1.7 LOST Northwatch at 11 o'clock, 10 on, ours for 9.6 h, contested keeping, 10 of theirs, wave 3 of 3, 9 soldiers, ring 0.01; 2.2 took Northwatch (post, chance 0.48)
+types clean
