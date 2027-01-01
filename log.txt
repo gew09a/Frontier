@@ -1,2 +1,1 @@
-packages/client/src/render/frontline/capes/ships.ts(46,238): error TS2540: Cannot assign to '0' because it is a read-only property.
-packages/client/src/render/frontline/capes/ships.ts(46,258): error TS2540: Cannot assign to '0' because it is a read-only property.
+types clean
