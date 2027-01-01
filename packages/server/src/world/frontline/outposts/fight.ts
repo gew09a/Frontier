@@ -19,7 +19,7 @@ const near = (p: PlayerEntity, d: { x: number; z: number }, m: number): boolean 
 /** For the rules (`Around.posts`): how many of us are at which of them, and where men of flesh fight it out so that numbers keep out of it. */
 export function aboutPosts(f: FrontWar): { near: Partial<Record<OutpostId, number>>; seen: Set<string> } | undefined {
   const o = frontIn(f.zone); if (!o || !f.war.front) return undefined; const here: Partial<Record<OutpostId, number>> = {}, seen = new Set<string>();
-  for (const c of o.camps.values()) { let n = 0; for (const p of f.zone.players.values()) if (p.state !== 'dead' && isActive(f.zone, p) && near(p, c.d, HERE_M)) n++; if (n) here[c.d.id] = n; if (upIn(f, c).length) seen.add(c.d.id); }
+  for (const c of o.camps.values()) { /* Whoever holds one is there as long as he stands there, and need not touch a key for it: our men are on their way to him. Anywhere else a window that somebody has left open does not count. */ const held = warOf(f).posts[c.d.id]!.held?.by === 'ours'; let n = 0; for (const p of f.zone.players.values()) if (p.state !== 'dead' && (held || isActive(f.zone, p)) && near(p, c.d, HERE_M)) n++; if (n) here[c.d.id] = n; if (upIn(f, c).length) seen.add(c.d.id); }
   for (const [id, c] of o.columns) if (fighting(f, c)) seen.add(`band:${id}`);
   return { near: here, seen };
 }

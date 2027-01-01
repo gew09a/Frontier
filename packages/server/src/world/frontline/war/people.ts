@@ -7,7 +7,7 @@ import { nameOfPerson } from '../../settlements/people.ts';
 import { bellRings, goesHome } from './bell.ts';
 import { freshSoldier } from './soldiers.ts';
 import { inSquad, placeIn, squadSpots, type SquadSpot } from './squads.ts';
-import { giveWay, runForTheGate, stageKey, streetRoster } from './streets.ts';
+import { comesFrom, comesIn, giveWay, runForTheGate, stageKey, streetRoster } from './streets.ts';
 import { giveRole, luckOf, type FrontWar, type Role, type Site } from './state.ts';
 
 /** What stands at the nodes and who is there, out of the layouts both sides have in common (shared/src/frontline/layouts). */
@@ -42,7 +42,7 @@ const reachOf = (r: number): number => r + 60;
 function roster(f: FrontWar, s: Site): void {
   const { camps } = f.war.nodes[s.id];
   camps.forEach((c, i) => {
-    const men = Math.ceil(c.men), list = s.roster[i] ??= [];
+    const men = Math.ceil(c.men), fresh = !s.roster[i], list = s.roster[i] ??= [];
     while (list.length < c.full) list.push(false);
     let alive = list.filter(Boolean).length;
     // Whoever leaves is seen to go, if anybody is there to see it; otherwise the last of them has never been.
@@ -50,16 +50,16 @@ function roster(f: FrontWar, s: Site): void {
     // Before a town the last ones run for the gate.
     if (men === 0 && alive > 0 && f.war.nodes[s.id].siege && s.built) runForTheGate(f, s, list.flatMap((up, k) => (up ? [`c${i}.${k}`] : [])));
     for (let k = list.length - 1; k >= 0 && alive > men; k--) if (list[k]) { list[k] = false; alive--; }
-    list.length = Math.max(c.full, men, list.lastIndexOf(true) + 1); for (let k = 0; k < list.length && alive < men; k++) if (!list[k]) { list[k] = true; alive++; }
+    list.length = Math.max(c.full, men, list.lastIndexOf(true) + 1); for (let k = 0; k < list.length && alive < men; k++) if (!list[k]) { list[k] = true; alive++; if (!fresh) comesIn(f, s, `c${i}.${k}`, nodeOf(f.plan, s.id).camps[i], true); }
   });
   s.roster.length = camps.length;
   // Within, quarter by quarter: the first of each is its officer, as long as he lives.
   const { quarters } = f.war.nodes[s.id]; quarters.forEach((c, i) => {
-    const men = Math.ceil(c.men), list = s.quarters[i] ??= [], seen = s.built !== ''; while (list.length < c.full) list.push(false);
+    const men = Math.ceil(c.men), fresh = !s.quarters[i], list = s.quarters[i] ??= [], seen = s.built !== ''; while (list.length < c.full) list.push(false);
     list[0] = c.officer === true && men > 0; let alive = list.filter(Boolean).length; const gone: string[] = [];
     for (let k = list.length - 1; k > 0 && alive > men; k--) if (list[k]) { list[k] = false; alive--; gone.push(quarterKey(i, k)); }
     if (gone.length && seen && men === 0) giveWay(f, s, gone);
-    for (let k = 1; k < list.length && alive < men; k++) if (!list[k]) { list[k] = true; alive++; }
+    for (let k = 1; k < list.length && alive < men; k++) if (!list[k]) { list[k] = true; alive++; if (!fresh) comesIn(f, s, quarterKey(i, k), quartersOf(nodeOf(f.plan, s.id))[i], false); }
   });
   s.quarters.length = quarters.length;
 }
@@ -85,7 +85,8 @@ function sort(f: FrontWar, s: Site): Sorted {
   const out: Sorted = { spawns: new Map(), figures: new Map() }, l = s.layout!, d = nodeOf(f.plan, s.id), { tier } = s.wire, level = levelOf(f.plan, s.id, tier);
   const foe = (key: string, camp: number | 'captain', man: number, role: Parameters<typeof foeFor>[0], x: number, z: number, roam: number, pair = 0, more: Partial<FrontSpawn> = {}): void => {
     const captain = role === 'captain', enemy = (captain ? captainOf(d) : foeFor(role, level, luckOf(`${d.seed}${key}`), { land: landOf(s.id), man, good: d.good })) as EnemyId;
-    into(out.spawns, x, z, { key, front: s.id, camp_: camp, man, enemy, worn: wornBy(f.plan, landOf(s.id), enemy, tier, s.wire.rdy ?? 0), x, z, level: captain ? levelOf(f.plan, s.id, tier, 'lord') : level, roam, respawnMs: role === 'folk' || role === 'dog' ? FOLK_BACK_MS : camp === 'captain' && !captain ? GUARD_BACK_MS : NEVER_MS, ...more, ...({ camp: pair }), ...(captain ? { captain: true as const } : {}) });
+    const comes = more.up === undefined ? comesFrom(f, s, key, { x, z }) : undefined;
+    into(out.spawns, x, z, { key, ...(comes ? { comes } : {}), front: s.id, camp_: camp, man, enemy, worn: wornBy(f.plan, landOf(s.id), enemy, tier, s.wire.rdy ?? 0), x, z, level: captain ? levelOf(f.plan, s.id, tier, 'lord') : level, roam, respawnMs: role === 'folk' || role === 'dog' ? FOLK_BACK_MS : camp === 'captain' && !captain ? GUARD_BACK_MS : NEVER_MS, ...more, ...({ camp: pair }), ...(captain ? { captain: true as const } : {}) });
   };
   const size = placeSize(d), theirs = s.wire.phase === 'enemy', seed = hashString(d.seed);
   /**

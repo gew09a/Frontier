@@ -36,6 +36,8 @@ export interface EnemySpawn {
   night?: true;
   /** Back and forth along this, instead of round the spawn point. */
   route?: readonly { x: number; z: number }[];
+  /** He starts here and runs to his spot: somebody new in a place of the second world that is being stormed. */
+  comes?: { readonly x: number; readonly z: number };
   /** A rare one: each time at one of these. */
   haunts?: readonly { x: number; z: number }[];
   /** What this one does here most of the time, turned towards this point: guards a gate, warms his hands at an idol. */

@@ -23,11 +23,13 @@ import { CARELESS, GOOD, INTERRUPT, answers, dodge, gap, mine, open, ready, type
 export interface P { x: number; z: number }
 export const far = (a: P, b: P): number => Math.hypot(a.x - b.x, a.z - b.z);
 export const live = (e: EnemyEntity | undefined): e is EnemyEntity => e !== undefined && e.state !== 'dead' && e.hp > 0;
-const PEOPLE_ARE: readonly Skill[] = [GOOD, NEWCOMER, CARELESS], QUIET_MS = 120_000;
+/** GOODS=1: all of them know what they do. */
+const PEOPLE_ARE: readonly Skill[] = process.env.GOODS ? [GOOD] : [GOOD, NEWCOMER, CARELESS], QUIET_MS = 120_000;
 export type Spent = Record<'fight' | 'rest' | 'walk' | 'wait', number>;
 export interface Group {
   readonly team: readonly SimPlayer[]; readonly spent: Spent; falls: number; wipes: number; /** At most so many on them at once. */ most: number; kills: number;
   /** Without a fight for two minutes and longer: what they were at meanwhile. */ readonly quiet: { what: string; min: number }[];
+  /** Whoever has woken up somewhere: metres to the others then, minutes until he was with them again, and whether he fell on the way. */ readonly back: { m: number; min: number; fell: boolean }[];
   /** What they are at now, for the record. */ doing: string; /** Whom they go for besides whoever is on them: those who are at a post of ours. */ also: () => readonly EnemyEntity[];
   up(): SimPlayer[]; lead(): SimPlayer | undefined; on(): readonly EnemyEntity[];
   /** One step of what goes by itself: falling, fighting, resting. True: they are busy with that. */ busy(): boolean;
@@ -36,12 +38,12 @@ export interface Group {
 /** The page's own arrow (client ui/frontline/avoid.ts), from whoever it is to any spot. */
 let guide: Guide | null = null, avoid: Avoid | null = null;
 function arrowOf(a: Arena): (key: number, s: SimPlayer, to: P) => P {
-  if (!guide) { const g = aldermarkGround(WILDER); avoid = createAvoid(g); guide = createGuide(g); } guide.forget(); let told = -1e9; const seed = ++runs, aims = new Map<number, { to: P; at: P; until: number }>();
+  if (!guide) { const g = aldermarkGround(WILDER); avoid = createAvoid(g); guide = createGuide(g); } guide.forget(); let told = -1e9; const seed = ++runs, aims = new Map<number, { to: P; at: P; until: number }>(), /** Where the arrow knows no way to (on the ground of a place of theirs): not asked for again at once, or everybody would think for a second and a half each time. */ none = new Map<string, number>();
   return (key, s, to) => {
     if (a.now - told > 2000) { told = a.now; if (avoid!.tell({ nodes: new Map(Object.entries(frontNow().nodes)), pickets: new Map(FRONT_PLAN.pickets.map((q) => [q.id, { by: 'none' }])) } as never)) guide!.forget(); }
-    const { move } = s.p, had = aims.get(key); if (had && far(had.to, to) < 12 && far(had.at, move) > 10 && a.now < had.until) return had.at; const k = `${seed}.${key}`; for (let i = 0; i < 6; i++) { guide!.lead(k, move, s.p.level, to, a.now + i * 1600); guide!.work(300, a.now + i * 1600); if (guide!.way(k)) break; }
+    const { move } = s.p, had = aims.get(key); if (had && far(had.to, to) < 12 && far(had.at, move) > 10 && a.now < had.until) return had.at; const k = `${seed}.${key}`, spot = `${Math.round(to.x / 40)},${Math.round(to.z / 40)}`; if ((none.get(spot) ?? 0) > a.now) return to; for (let i = 0; i < 6; i++) { guide!.lead(k, move, s.p.level, to, a.now + i * 1600); guide!.work(300, a.now + i * 1600); if (guide!.way(k)) break; }
     // Forty metres along it at a time: there he looks for a way between the tents himself.
-    const line = guide!.way(k)?.line ?? []; let n = 0, m = Infinity; line.forEach((p, i) => { const l = far(p, move); if (l < m) { m = l; n = i; } }); let at: P = to; for (let i = n, gone = 0; i < line.length; i++) { if (i > n) gone += far(line[i]!, line[i - 1]!); if (gone > 40) { at = { x: line[i]!.x, z: line[i]!.z }; break; } } aims.set(key, { to: { ...to }, at, until: a.now + 20_000 }); return at;
+    const line = guide!.way(k)?.line ?? []; if (!line.length) none.set(spot, a.now + 120_000); let n = 0, m = Infinity; line.forEach((p, i) => { const l = far(p, move); if (l < m) { m = l; n = i; } }); let at: P = to; for (let i = n, gone = 0; i < line.length; i++) { if (i > n) gone += far(line[i]!, line[i - 1]!); if (gone > 40) { at = { x: line[i]!.x, z: line[i]!.z }; break; } } aims.set(key, { to: { ...to }, at, until: a.now + 20_000 }); return at;
   };
 }
 let runs = 0;
@@ -52,20 +54,20 @@ export function createGroup(a: Arena, who: number | readonly ClassId[], o: { pow
   const isTank = (i: number): boolean => !few && i % 5 === 0 && classes[i] === 'warrior', isHealer = (i: number): boolean => !few && i % 5 === 1 && classes[i] === 'mage';
   const team = classes.map((c, i) => { const s = a.join(c); dress(s, o, o.seed * 20 + i, isTank(i) ? 'bulwark' : isHealer(i) ? 'hearthkeeper' : undefined); put(s, i); return s; }), no = new Map(team.map((s, i) => [s, i]));
   for (let i = 1; i < team.length; i++) if (i % 5) { const head = team[i - (i % 5)]!.p; partyCommand(a.world, head, { k: 'invite', id: team[i]!.p.id }); partyCommand(a.world, team[i]!.p, { k: 'accept' }); }
-  const skills = team.map((_, i) => PEOPLE_ARE[(i + o.seed) % 3]!), tanks = team.filter((_, i) => isTank(i)), healers = team.filter((_, i) => isHealer(i)), up = (): SimPlayer[] => team.filter((s) => s.p.state !== 'dead');
+  const skills = team.map((_, i) => PEOPLE_ARE[(i + o.seed) % PEOPLE_ARE.length]!), tanks = team.filter((_, i) => isTank(i)), healers = team.filter((_, i) => isHealer(i)), up = (): SimPlayer[] => team.filter((s) => s.p.state !== 'dead');
 
   // ── Feet ────────────────────────────────────────────────────────────────────
-  interface Feet { way: P[]; at: number; stuck: P & { at: number }; aside: number; turn: number; lost: number; downAt: number }
-  const feet = new Map<SimPlayer, Feet>(team.map((s, i) => [s, { way: [], at: -1e9, stuck: { x: 0, z: 0, at: 0 }, aside: 0, turn: i, lost: 0, downAt: 0 }]));
+  interface Feet { way: P[]; at: number; stuck: P & { at: number }; aside: number; turn: number; lost: number; downAt: number; /** No way was found there: not looked for again before that. */ badUntil: number; wideAt: number }
+  const feet = new Map<SimPlayer, Feet>(team.map((s, i) => [s, { way: [], at: -1e9, stuck: { x: 0, z: 0, at: 0 }, aside: 0, turn: i, lost: 0, downAt: 0, badUntil: 0, wideAt: -1e9 }]));
   const walkable = (u: P, v: P): boolean => { const l = far(u, v), m = Math.max(1, l); let h = zone.collision.height(u.x, u.z); for (let k = 0.6; k <= l; k += 0.6) { const x = u.x + ((v.x - u.x) * k) / m, z = u.z + ((v.z - u.z) * k) / m, c = resolveCollisions(zone.collision, x, z, 0.4), y = zone.collision.height(x, z); if (Math.hypot(c.x - x, c.z - z) > 0.05 || y - h > 0.6 * CONTINENT_CLIMB) return false; h = y; } return true; };
   /** The search lets everybody out of the doorway he stands in, and takes a fence for one: then a few steps back first. */
-  const find = (from: P, to: P): P[] => {
-    const c = { ...resolveCollisions(zone.collision, to.x, to.z, 0.5) }, look = (at: P): readonly P[] => searchWay(zone.collision, at, c).advance(30_000) ?? [], sure = (w: readonly P[]): boolean => w.length > 1 && w.every((p, i) => i === 0 || far(w[i - 1]!, w[0]!) > 6 || walkable(w[i - 1]!, p)), way = look(from); if (sure(way)) return way.slice(1).map((p) => ({ x: p.x, z: p.z }));
-    for (const r of [3, 6, 10, 15]) { const out = Array.from({ length: 16 }, (_, i) => ({ x: from.x + Math.sin(i * 0.3927) * r, z: from.z + Math.cos(i * 0.3927) * r })).filter((q) => walkable(from, q)).map(look).filter(sure).sort((v, w) => v.length - w.length)[0]; if (out) return out.map((p) => ({ x: p.x, z: p.z })); } return way.length > 1 ? way.slice(1).map((p) => ({ x: p.x, z: p.z })) : [{ x: c.x, z: c.z }];
+  const find = (from: P, to: P, q: Feet): P[] => {
+    const c = { ...resolveCollisions(zone.collision, to.x, to.z, 0.5) }, look = (at: P): readonly P[] => searchWay(zone.collision, at, c).advance(30_000) ?? [], sure = (w: readonly P[]): boolean => w.length > 1 && w.every((p, i) => i === 0 || far(w[i - 1]!, w[0]!) > 6 || walkable(w[i - 1]!, p)), way = look(from); if (sure(way)) return way.slice(1).map((p) => ({ x: p.x, z: p.z })); q.badUntil = a.now + 4000;
+    if (a.now - q.wideAt > 15_000) for (const r of [3, 6, 10, 15]) { q.wideAt = a.now; const out = Array.from({ length: 8 }, (_, i) => ({ x: from.x + Math.sin(i * 0.7854) * r, z: from.z + Math.cos(i * 0.7854) * r })).filter((q) => walkable(from, q)).map(look).filter(sure).sort((v, w) => v.length - w.length)[0]; if (out) return out.map((p) => ({ x: p.x, z: p.z })); } return way.length > 1 ? way.slice(1).map((p) => ({ x: p.x, z: p.z })) : [{ x: c.x, z: c.z }];
   };
   const step = (s: SimPlayer, to: P): void => {
     const q = feet.get(s)!, { move } = s.p, goal = q.way.at(-1), l = far(move, to);
-    if (!q.way.length || a.now - q.at > (l < 40 ? 5000 : 20_000) || (goal && far(goal, to) > Math.max(2.5, l * 0.15) && a.now - q.at > 400)) { q.way = find({ x: move.x, z: move.z }, to); q.at = a.now; }
+    if (!q.way.length || a.now - q.at > (l < 40 ? 5000 : 20_000) || (goal && a.now > q.badUntil && far(goal, to) > Math.max(2.5, l * 0.15) && a.now - q.at > 400)) { q.way = find({ x: move.x, z: move.z }, to, q); q.at = a.now; }
     while (q.way.length > 1 && far(q.way[0]!, move) < 1.3) q.way.shift();
     if (a.now < q.aside) { s.walkTo(move.x + Math.sin(q.turn) * 5, move.z + Math.cos(q.turn) * 5); return; }
     const w = q.way[0]!; s.walkTo(w.x, w.z); s.input.yaw = Math.atan2(w.x - move.x, w.z - move.z);
@@ -87,13 +89,14 @@ export function createGroup(a: Arena, who: number | readonly ClassId[], o: { pow
     if (alone !== 'steps') { if ((gap(s, e) > (melee ? 2.4 : 22) || (!melee && !canSee(zone, p, e))) && !p.casting) { go(s, e.move); s.face(e.id); } else s.halt(); }
     playGreedy(a, s, e, all.filter((q) => far(q.move, e.move) < 5).length, team.length > 1 ? EVERYDAY : { ...EVERYDAY, spendMs: all.length > 1 ? 120_000 : EVERYDAY.spendMs, leaves: wouldWake(a, s, e, all), enough: true });
   };
-  let now: EnemyEntity[] = [], resting = false, since = 0, calm = a.now, calmFor: Record<string, number> = {}, prey: EnemyEntity | null = null, first: SimPlayer | undefined; const slain = new Set<number>();
+  let now: EnemyEntity[] = [], resting = false, since = 0, calm = a.now, calmFor: Record<string, number> = {}, prey: EnemyEntity | null = null, first: SimPlayer | undefined; const given = new Map<number, number>(), slain = new Set<number>(), ways = new Map<SimPlayer, { at: number; m: number; fell: P }>();
   const g: Group = {
-    team, spent: { fight: 0, rest: 0, walk: 0, wait: 0 }, falls: 0, wipes: 0, most: 0, kills: 0, quiet: [], doing: '', also: () => [], up, lead() { const c = heart(); if (first?.p.state === 'dead' || (first && far(first.p.move, c) > 60)) first = undefined; return first = tanks.find((s) => s === first) ?? tanks.find((s) => s.p.state !== 'dead' && far(s.p.move, c) < 60) ?? first ?? [...up()].sort((x, y) => far(x.p.move, c) - far(y.p.move, c))[0]; }, on: () => now,
+    team, spent: { fight: 0, rest: 0, walk: 0, wait: 0 }, falls: 0, wipes: 0, most: 0, kills: 0, quiet: [], back: [], doing: '', also: () => [], up, lead() { const c = heart(); if (first?.p.state === 'dead' || (first && far(first.p.move, c) > 60)) first = undefined; return first = tanks.find((s) => s === first) ?? tanks.find((s) => s.p.state !== 'dead' && far(s.p.move, c) < 60) ?? first ?? [...up()].sort((x, y) => far(x.p.move, c) - far(y.p.move, c))[0]; }, on: () => now,
     busy() {
       for (const e of zone.enemies.values()) if (e.state === 'dead' && !slain.has(e.id)) { slain.add(e.id); if (team.some((s) => e.credit.has(s.p.id))) g.kills++; }
       const own = [...zone.enemies.values()].filter((e) => live(e) && !e.friend && e.state !== 'evade' && team.some((s) => s.p.state !== 'dead' && e.threat.entries.has(s.p.id) && far(e.move, s.p.move) < 70)); now = [...new Set([...own, ...g.also().filter(live)])]; g.most = Math.max(g.most, own.length);
-      for (const s of team) if (s.p.state === 'dead') { const q = feet.get(s)!; if (!q.downAt) { q.downAt = a.now; g.falls++; o.say?.(`${s.p.classId} falls (${now.length} on them) at ${Math.round(s.p.move.x)},${Math.round(s.p.move.z)}, ${blowOf(a, s)}`); if (!up().length) { g.wipes++; o.say?.('nobody is left standing'); } } else if (a.now - q.downAt > (up().length ? 20_000 : 6000)) { q.downAt = 0; q.way = []; s.do({ t: 'respawn' }); s.halt(); } }
+      for (const s of team) if (s.p.state === 'dead') { const q = feet.get(s)!; if (!q.downAt) { q.downAt = a.now; const r = ways.get(s); if (r) { ways.delete(s); if (r.m > 0) g.back.push({ m: r.m, min: (a.now - r.at) / 60_000, fell: true }); } g.falls++; o.say?.(`${s.p.classId} falls (${now.length} on them) at ${Math.round(s.p.move.x)},${Math.round(s.p.move.z)}, ${blowOf(a, s)}`); if (!up().length) { g.wipes++; o.say?.('nobody is left standing'); } } else if (a.now - q.downAt > (up().length ? 20_000 : 6000)) { q.downAt = 0; q.way = []; s.do({ t: 'respawn' }); s.halt(); ways.set(s, { at: a.now, m: -1, fell: { x: s.p.move.x, z: s.p.move.z } }); } }
+      for (const [s, r] of ways) { if (s.p.state === 'dead') continue; const m = far(s.p.move, r.fell); if (r.m < 0) r.m = m; if (m < 50 || (up().length > team.length / 2 && far(s.p.move, heart()) < 40)) { ways.delete(s); g.back.push({ m: r.m, min: (a.now - r.at) / 60_000, fell: false }); } }
       const who = up(); if (!who.length) { g.spent.wait += 50; return true; } for (const s of who) s.halt();
       if (now.length) { ends(); g.spent.fight += 50; resting = true; prey = null; fightAll(who); return true; }
       calmFor[g.doing] = (calmFor[g.doing] ?? 0) + 50;
@@ -102,9 +105,9 @@ export function createGroup(a: Arena, who: number | readonly ClassId[], o: { pow
     },
     to(at, near = 5) { const head = g.lead(); if (!head) return false; if (far(head.p.move, at) <= near && together(head, near + 24)) { g.spent.wait += 50; fidget(at); return true; } g.spent.walk += 50; if (far(head.p.move, at) > near && together(head)) go(head, at); follow(head); return false; },
     hunt(men) {
-      const head = g.lead(); if (!head) return true; if (!live(prey ?? undefined) || !men.includes(prey!)) { prey = [...men].filter(live).sort((x, y) => far(x.move, head.p.move) - far(y.move, head.p.move))[0] ?? null; since = a.now; } if (!prey) return false; g.spent.walk += 50;
+      const head = g.lead(); if (!head) return true; if (!live(prey ?? undefined) || !men.includes(prey!)) { prey = [...men].filter((e) => live(e) && (given.get(e.id) ?? 0) < a.now).sort((x, y) => far(x.move, head.p.move) - far(y.move, head.p.move))[0] ?? null; since = a.now; } if (!prey) return false; g.spent.walk += 50;
       if (!together(head)) { since = a.now; follow(head); return true; } const melee = head.p.classId === 'warrior', reach = melee ? 3 : Math.max(4, 22 - Math.max(0, a.now - since - 9000) / 800); if (far(prey.move, head.p.move) > reach) { go(head, prey.move); follow(head); } else for (const s of up()) strike(s, prey, [prey]);
-      if (a.now - since > 90_000) { o.say?.(`cannot get at ${prey.def.id} at ${Math.round(prey.move.x)},${Math.round(prey.move.z)} (${prey.state}, ${Math.round(far(prey.move, head.p.move))} m off)`); since = a.now + 1e9; } return true;
+      if (a.now - since > 90_000) { o.say?.(`cannot get at ${prey.def.id} at ${Math.round(prey.move.x)},${Math.round(prey.move.z)} (${prey.state}, ${Math.round(far(prey.move, head.p.move))} m off)`); given.set(prey.id, a.now + 180_000); prey = null; } return true;
     },
     send(s, at) { if (far(s.p.move, at) > 4) go(s, at); }, wait() { g.spent.wait += 50; fidget(heart()); }, end: () => ends(), place(at) { team.forEach((s, i) => { const q = resolveCollisions(zone.collision, at.x + Math.sin(i * 2.4) * (4 + i * 0.5), at.z + Math.cos(i * 2.4) * (4 + i * 0.5), 0.6); teleportPlayer(zone, s.p, q.x, q.z, 0); }); },
   };

@@ -1,9 +1,9 @@
-import { cutOffAt, groundAt, whyAlone, type OutpostId, type SiteId, type WireOutpost } from '@frontier/shared/frontline';
+import { cutOffAt, fightFor, groundAt, whyAlone, type OutpostId, type SiteId, type WireOutpost } from '@frontier/shared/frontline';
 import { outposts, type BandNow, type GatherNow, type OutpostNow } from '../../game/outpostGround.ts';
 import { glyph, type Glyph } from '../atlas/glyphs.ts';
 import type { Sign, Tie } from '../atlas/marks.ts';
 import { div } from '../dom.ts';
-import { clock, type Board } from './words.ts';
+import { clock, nodeName, type Board } from './words.ts';
 
 /** The outposts of the front in the words of the HUD and as signs on the map (game/outpostGround.ts knows how they stand). */
 const men = (n: number): string => `${n} ${n === 1 ? 'soldier' : 'soldiers'}`, cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
@@ -15,7 +15,7 @@ const stageOf = (w: WireOutpost): 0 | 1 | 2 | 3 | 4 => Math.min(4, Math.floor(w.
 export const postName = (id: OutpostId): string => cap(outposts.name(id).replace(/^the /, ''));
 export const isOurPost = (w: WireOutpost): boolean => w.by === 'ours' || w.held === 'ours';
 /** What keeps our soldiers from coming to one we hold; null: nothing. */
-function alongWith(id: OutpostId): string | null { const f = outposts.front(), why = f && whyAlone(f, id); return why === 'between' ? 'Our soldiers can\'t reach you here. Take the Vhar posts between here and our lines' : why === 'far' ? 'Our soldiers don\'t come this far. We need a settlement closer to here first' : null; }
+function alongWith(id: OutpostId): string | null { const f = outposts.front(), why = f && whyAlone(f, id), over = why === 'far' ? fightFor(f!.plan, f!.p, outposts.site(id)?.post?.of ?? null) : null; return over ? `Our soldiers can't come here until the fight for ${nodeName(over)} is over` : why === 'between' ? 'Our soldiers can\'t reach you here. Take the Vhar posts between here and our lines' : why === 'far' ? 'Our soldiers don\'t come this far. We need a settlement closer to here first' : null; }
 /** A few of ours that hang on this one are not worth a word. */
 const HANGS = 3, hangsWord = (id: OutpostId): string => { const n = outposts.hangs(id); return n < HANGS ? '' : `. If it falls, ${n} more are cut off`; };
 /** Some of theirs come together there to go for one of ours: how many, for which, and when. */

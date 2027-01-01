@@ -13,7 +13,7 @@ export const WAR = {
   /** How many stand there and for what size of group it is made is in size.ts. */
   place: {
     /** Of those who stand there so many stand in the camps before it, the rest within, quarter by quarter; where there are streets (places/streets.ts) the rest stands in those. */ outside: 0.32, streets: 0.24,
-    /** What has fallen stays down as long as somebody of ours is about, and so long after: then the assault is given up. */ holds: 30 * MIN,
+    /** What has fallen stays down as long as somebody of ours is about, and so long after: then the assault is given up. */ holds: 30 * MIN, /** With the front: who is near it storms it for so long after the last of them has fallen; then he only holds the ring. */ storms: 15 * MIN,
     /** After that those who are left spread out again, a squad in so long; and who is missing comes back by himself in so long, if no column brings him (column). */ spreadMs: 40 * S, mends: 60 * HOUR,
     /** With no more than that left of it a quarter breaks as soon as its officer is down, and whoever still stands runs. */ breaks: 0.15,
     /** Once their main place is ours, whoever still sits somewhere in that land hears nothing any more, and half of them run in so long. */ runs: 2 * HOUR, /** With nobody to feed them any more one leaves each camp in so long. */ starves: 20 * S, /** Where the war has not come yet, all who are missing are back in so long. */ far: DAY,
