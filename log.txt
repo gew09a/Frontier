@@ -1,26 +1,6 @@
-push:8 by 5, power 108, seed 1: HELD; met on the road, over after 4.5 min, 0.4 of it fighting; soldiers 0 -> 5; 5.0 min (fight 0.4, breath 0.1, walk 0.1, wait 4.3 of 4.9), 0 falls, 0 times nobody left, 9 fell, at most 9 on them, 0 stood by (0 s)
-   quiet: 4.1 min standing at o58
-   0.1 o58 (crossing), 5 of ours there; 8 from o28, over 4 links
-   0.1 8 set out (retake) from the camp at the crossroads east of Portal Camp for the outpost at the crossroads southeast of Portal Camp (o58), 597 m
-   4.5 those 8: killed on the road 35 m short of it, on foot
-   4.6 2 set out (push) from the outpost in the open country southeast of Portal Camp for the outpost at the crossroads southeast of Portal Camp (o58), 114 m
-push:8 by 5, power 108, seed 2: HELD; met on the road, over after 3.2 min, 0.4 of it fighting; soldiers 0 -> 5; 3.7 min (fight 0.4, breath 0.3, walk 0.1, wait 2.8 of 3.6), 0 falls, 0 times nobody left, 12 fell, at most 8 on them, 0 stood by (0 s)
-   quiet: 2.7 min standing at o273
-   0.1 o273 (rise), 5 of ours there; 8 from o449, over 3 links
-   0.1 8 set out (retake) from the camp on the ridge north of Portal Camp for the outpost on the hill southeast of Northwatch (o273), 417 m
-   3.2 those 8: killed on the road 38 m short of it, on foot
-push:8 by 5, power 108, seed 3: HELD; at the barricade after 4.7 min, over after 5.5 min, 1.7 of it fighting; soldiers 13 -> 13; 6.0 min (fight 1.7, breath 0.1, walk 0.0, wait 4.1 of 5.9), 2 falls, 0 times nobody left, 9 fell, at most 8 on them, 0 stood by (0 s)
-   quiet: 4.2 min standing at o545
-   0.1 o545 (rise), 5 of ours there; 8 from o6, over 4 links
-   0.1 8 set out (retake) from the camp at the crossroads southeast of Portal Camp for the outpost on the hill east of Portal Camp (o545), 610 m
-   4.6 warrior falls (8 on them) at 375,-881, h_quarrel of front:slinger
-   4.6 mage falls (6 on them) at 384,-897, a blow of front:spear
-   4.7 those 8: there, 3 at o545, on foot
-   5.0 ODD o545: 3 counted against it, 6 in flesh
-   5.5 ranger cannot get on at 284,-851 towards 284,-851: put there
-   5.9 ranger cannot get on at 285,-850 towards 285,-850: put there
-push:8 by 5, power 108, seed 4: HELD; met on the road, over after 3.0 min, 0.5 of it fighting; soldiers 0 -> 5; 3.5 min (fight 0.5, breath 0.1, walk 0.1, wait 2.7 of 3.5), 0 falls, 0 times nobody left, 11 fell, at most 8 on them, 0 stood by (0 s)
-   quiet: 2.5 min standing at o711
-   0.1 o711 (road), 5 of ours there; 8 from o28, over 4 links
-   0.1 8 set out (retake) from the camp at the crossroads east of Portal Camp for the outpost on the road east of Portal Camp (o711), 377 m
-   2.9 those 8: killed on the road 39 m short of it, on foot
+storm:shore.1 at once by 12, power 108, seed 1: TAKEN after 9.3 min, 5 falls, 0 times nobody left, 101 fell; at first 70 men counted, 70 standing, at the end 0 and 0
+   0.1 enemy | 5.4 captain out, camps down | 7.3 contested | 9.3 staging
+storm:shore.1 at once by 12, power 108, seed 2: TAKEN after 8.1 min, 6 falls, 0 times nobody left, 100 fell; at first 70 men counted, 70 standing, at the end 0 and 0
+   0.1 enemy | 4.9 captain out, camps down | 6.0 contested | 8.1 staging
+storm:shore.1 at once by 12, power 108, seed 3: TAKEN after 8.2 min, 3 falls, 0 times nobody left, 101 fell; at first 70 men counted, 70 standing, at the end 0 and 0
+   0.1 enemy | 5.1 captain out, camps down | 6.3 contested | 8.2 staging
