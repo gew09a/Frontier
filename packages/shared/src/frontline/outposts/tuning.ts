@@ -115,7 +115,7 @@ export const MESH = {
      * they have been lately) it goes down so many times as fast, and with nobody at all hardly any more. The way open again, it is full after `fills` hours.
      */
     hours: { post: 8, works: 35, village: 25, warcamp: 30, town: 52 }, /** So many times as much the deeper in the land it lies (its ring): the nearer to the empire, the fuller the stores. */ deep: [1, 1, 2.5, 5, 5], about: [0, 2, 10, 30, 60], goes: [0.1, 0.15, 0.7, 1.5, 2], fills: 24,
-    /** Whoever commands there does not come out before no more than so much of it is left; so a town is not taken in an hour by a crowd either. Small posts that five can take from the road are not meant. */ opens: 0.34,
+    /** Whoever commands there comes out when no more than so much of it is left. 1: whenever his men are down, for nothing is ever shut to anybody (the owner). */ opens: 1,
     /** What one sees of it in three steps: with more than the first of its stores left, with more than the second, with less. So many times as slowly do men come back into its streets; at the last nobody does any more. */ steps: [0.66, 0.33], slow: [2, 4, Infinity],
   },
   /** Patrols go out from the camps, along their small nodes and back: one for so many nodes at the front, so many men, never more than so many; the next one no sooner than after so long. */
