@@ -1,86 +1,29 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realm.test.ts (52 tests) 272437ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 7113ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 3347ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2909ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 19532ms
-     ✓ has something for the other two classes as well 1532ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14503ms
-     ✓ has something for the other two classes as well 2083ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12211ms
-     ✓ has something for the other two classes as well 1330ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12046ms
-     ✓ has something for the other two classes as well 1505ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 16187ms
-     ✓ has something for the other two classes as well 2035ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13186ms
-     ✓ has something for the other two classes as well 1752ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 15246ms
-     ✓ has something for the other two classes as well 2434ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 22572ms
-     ✓ has something for the other two classes as well 1542ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11269ms
-     ✓ has something for the other two classes as well 1287ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14837ms
-     ✓ has something for the other two classes as well 1616ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10441ms
-     ✓ has something for the other two classes as well 1517ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10196ms
-     ✓ has something for the other two classes as well 1321ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 15042ms
-     ✓ has something for the other two classes as well 1318ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9521ms
-     ✓ has something for the other two classes as well 1192ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8314ms
-     ✓ has something for the other two classes as well 1006ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10490ms
-     ✓ has something for the other two classes as well 1878ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 2888ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 676ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 680ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 702ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1163ms
-     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 2070ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1514ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 2251ms
-     ✓ a wave has somebody for each of those who are there 754ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 1419ms
-   ✓ the log (4)
-     ✓ has room for so many and no more 653ms
-     ✓ always has room for the next page of the thread, and for nothing beside it 576ms
-     ✓ gives nobody the quest of another class 588ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 546ms
-     ✓ a stable takes one to every stone one has touched, its own included 726ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 704ms
+ ✓ tests/integration/reach.test.ts (18 tests) 455588ms
+   ✓ where nobody climbs any more (18)
+     ✓ everything there is to do in hollowdown can be reached from its town on foot, and one gets back 23521ms
+     ✓ everything there is to do in sallowfen can be reached from its town on foot, and one gets back 13097ms
+     ✓ everything there is to do in elderwood can be reached from its town on foot, and one gets back 18389ms
+     ✓ everything there is to do in dawnreach can be reached from its town on foot, and one gets back 22191ms
+     ✓ everything there is to do in cinderlands can be reached from its town on foot, and one gets back 27128ms
+     ✓ everything there is to do in wyrmspine can be reached from its town on foot, and one gets back 18246ms
+     ✓ everything there is to do in stormcrown can be reached from its town on foot, and one gets back 25058ms
+     ✓ everything there is to do in riven can be reached from its town on foot, and one gets back 19487ms
+     ✓ everything there is to do in skerrow can be reached from its town on foot, and one gets back 19343ms
+     ✓ everything there is to do in highmarch can be reached from its town on foot, and one gets back 33943ms
+     ✓ everything there is to do in amberveldt can be reached from its town on foot, and one gets back 34282ms
+     ✓ everything there is to do in jadewater can be reached from its town on foot, and one gets back 31318ms
+     ✓ everything there is to do in sunscar can be reached from its town on foot, and one gets back 24149ms
+     ✓ everything there is to do in frostmere can be reached from its town on foot, and one gets back 22999ms
+     ✓ everything there is to do in gloamwood can be reached from its town on foot, and one gets back 13574ms
+     ✓ everything there is to do in palewaste can be reached from its town on foot, and one gets back 19891ms
+     ✓ nobody stands or walks his round where feet do not get to, on land that was made for it 30808ms
+     ✓ the arrow on the map knows a good way to every place from the settlements round it 58160ms
 
  Test Files  1 passed (1)
-      Tests  52 passed (52)
-   Start at  19:02:25
-   Duration  279.93s (tests 97%, transform 2%)
+      Tests  18 passed (18)
+   Start at  19:01:00
+   Duration  460.17s (tests 99%, transform 1%)
 
