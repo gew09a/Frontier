@@ -1,25 +1,22 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontGear.test.ts (32 tests) 1373ms
-   ✓ beasts (3)
-     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 370ms
- ✓ packages/server/test/frontRules.test.ts (15 tests) 3735ms
-   ✓ a place of theirs (5)
-     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 588ms
-     ✓ is manned again after a group has given up: by the road, column by column, and not by a road we hold 302ms
-   ✓ a picket (2)
-     ✓ has the road: theirs keep our pioneers from it, ours their columns, and burnt it is manned again 317ms
-   ✓ what we hold (5)
-     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 545ms
-     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 714ms
- ✓ tests/integration/front-lands.test.ts (1 test) 3454ms
-   ✓ a war from before there were several lands (1)
-     ✓ is read under the new names and begins anew, with its clock and its book, and from then on it is kept 3324ms
- ✓ packages/client/test/front-wagon.test.ts (2 tests) 233ms
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 8846ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 978ms
+     ✓ mage against one of its own level: wins, and notices 515ms
+     ✓ ranger against one of its own level: wins, and notices 504ms
+     ✓ the first enemy forgives everything, an elite does not 2141ms
+     ✓ greymaw can be beaten alone two levels late, and lasts longer than a moment against three 351ms
+     ✓ tallowick can be beaten alone two levels late, and lasts longer than a moment against three 409ms
+     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 468ms
+     ✓ rusk can be beaten alone two levels late, and lasts longer than a moment against three 419ms
+     ✓ grole can be beaten alone two levels late, and lasts longer than a moment against three 345ms
+     ✓ dole can be beaten alone two levels late, and lasts longer than a moment against three 405ms
+     ✓ the Hollow King falls to two who know what they are doing 423ms
 
- Test Files  4 passed (4)
-      Tests  50 passed (50)
-   Start at  17:37:15
-   Duration  21.39s (tests 42%, transform 39%, import 19%)
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  17:37:26
+   Duration  17.71s (tests 50%, transform 42%, import 8%)
 
