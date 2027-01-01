@@ -24,7 +24,7 @@ export interface Contest {
   wave: number; of: number; left: number; nextAt: number;
   /** 1: the banner stands firm. 0: it is down. */ hold: number;
   /** Of ours: how many had come for it. */ came?: number;
-  /** Where they come from. */ from: readonly NodeId[]; /** Not from a node, but out of this place of the wild (incidents/). */ by?: string; /** Announced hours ago (master/): it is fought out whether anybody of ours is on or not. */ night?: true;
+  /** Where they come from. */ from: readonly NodeId[]; /** It was shut in when whoever commanded there fell (outposts/mesh/cut.ts): nobody gets in from the neighbours to take it back. */ cut?: true; /** Not from a node, but out of this place of the wild (incidents/). */ by?: string; /** Announced hours ago (master/): it is fought out whether anybody of ours is on or not. */ night?: true;
 }
 /** Wagons being loaded for a node, at the nearest one of ours. */
 export interface Loading { from: NodeId; /** 0 to 1. */ done: number; ms: number; /** Goods people have handed in, and what of it they have brought on top of what hands can do. */ given: number; own?: number; /** On their way or unpacking. */ convoy: number | null; unpackAt: number | null }

@@ -1,3 +1,4 @@
+import { siegeStep } from '../outposts/mesh/cut.ts';
 import { linksOf } from '../paths.ts';
 import { isWon, type NodeWar } from '../state.ts';
 import { WAR } from '../tuning.ts';
@@ -16,12 +17,12 @@ const wallsOf = (n: NodeWar): number => 1 + (n.plots.palisade ?? 0) * WAR.besieg
 export const hoursLeft = (n: NodeWar, men: number): number => (men < 1 ? Infinity : ((WAR.besieged.hours + WAR.besieged.perMan * n.garrison * wallsOf(n)) * WAR.besieged.against) / men);
 export function contest(s: Step, id: NodeId, n: NodeWar): void {
   const { w, now, dt } = s, c = n.contest!, seen = s.a.acted?.[id], sec = dt / 1000;
-  if (!c.planted) { if (w.online === 0) c.nextAt += dt; else if (now >= c.nextAt) { backToThem(s, id, 0.6); s.news.push({ t: 'rallied', node: id }); } return; }
+  if (!c.planted) { if (w.online === 0) c.nextAt += dt; else if (now >= c.nextAt) { backToThem(s, id, c.cut ? WAR.waves.cutBack : 0.6); s.news.push({ t: 'rallied', node: id }); } return; }
   // Nobody of ours is left in the whole land: they do not take in the night what nobody defends. They wait; but whoever has come at it from behind goes as he came.
   if (w.online === 0 && !c.night) { if (c.why === 'keeping' && c.by !== undefined) { for (const o of c.from) if (w.nodes[o].phase === 'enemy') w.budget[o] = Math.min(wholeAt(s.plan, o), menAt(w, o) + c.left / c.from.length); keep(s, n); } return; }
   if (c.why === 'taking' && c.wave < c.of && (now >= c.nextAt || (c.left < 0.5 && c.wave > 0 && now >= c.nextAt - WAR.waves.every + WAR.waves.breath))) {
     // From the neighbours who still belong to them; and a few always come out of the hills: a banner nobody shakes at would be no deed.
-    const men = WAR.waves.men[kindAt(s.plan, id)][c.wave]!, from = linksOf(s.plan, id).map((l) => l.to).filter((o) => w.nodes[o].phase === 'enemy').sort((a, b) => menAt(w, b) - menAt(w, a)).slice(0, 2);
+    const men = Math.max(1, Math.round(WAR.waves.men[kindAt(s.plan, id)][c.wave]! * (c.cut ? WAR.waves.cut : 1))), from = c.cut ? [] : linksOf(s.plan, id).map((l) => l.to).filter((o) => w.nodes[o].phase === 'enemy').sort((a, b) => menAt(w, b) - menAt(w, a)).slice(0, 2);
     for (const o of from) w.budget[o] = Math.max(0, menAt(w, o) - (men * 0.5) / from.length);
     c.wave++; c.left += men; c.from = from; c.nextAt = now + WAR.waves.every;
     s.news.push({ t: 'wave', node: id, wave: c.wave, of: c.of, men, from });
@@ -39,7 +40,7 @@ export function contest(s: Step, id: NodeId, n: NodeWar): void {
     // Fractions of a man do not go on for ever.
     if (c.left < 0.3) c.left = 0;
   } else c.hold = Math.min(1, c.hold + sec / WAR.banner.mendS);
-  if (c.hold <= 0) return c.why === 'taking' ? (backToThem(s, id, 0.5), void s.news.push({ t: 'bannerDown', node: id })) : lose(s, id, n);
+  if (c.hold <= 0) return c.why === 'taking' ? (backToThem(s, id, c.cut ? WAR.waves.cutBack : 0.5), void s.news.push({ t: 'bannerDown', node: id })) : lose(s, id, n);
   // The last ones who hang about without anybody to fight go home after a while.
   if (c.wave < c.of || (c.left >= 0.5 && (c.why === 'keeping' || now < c.nextAt - WAR.waves.every + WAR.waves.last))) return;
   s.news.push({ t: 'held', node: id, why: c.why });
@@ -63,7 +64,7 @@ function lose(s: Step, id: NodeId, n: NodeWar): void {
 }
 /** Whoever commands there is dead: some of those who still live get to the next place of theirs, the others are never seen again. */
 export function scatter(s: Step, id: NodeId): number {
-  const { w, plan } = s, left = Math.floor(menAt(w, id) * WAR.waves.flee), to = linksOf(plan, id).map((l) => l.to).filter((o) => w.nodes[o].phase === 'enemy' && landOf(o) === landOf(id) && !isWon(w, landOf(o)));
+  const { w, plan } = s, left = Math.floor(menAt(w, id) * WAR.waves.flee), to = siegeStep(w.front, id) ? [] : linksOf(plan, id).map((l) => l.to).filter((o) => w.nodes[o].phase === 'enemy' && landOf(o) === landOf(id) && !isWon(w, landOf(o)));
   w.budget[id] = 0; for (const o of to) w.budget[o] = Math.min(wholeAt(plan, o), menAt(w, o) + left / to.length);
   return to.length ? left : 0;
 }

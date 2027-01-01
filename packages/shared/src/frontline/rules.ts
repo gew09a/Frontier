@@ -10,6 +10,7 @@ import { pusherFell, streetFell, thingDone } from './places/storm.ts';
 import type { Stage, ThingKey } from './places/streets.ts';
 import { comeHome, goOut } from './deep/men.ts';
 import { MASTER } from './master/limits.ts';
+import { siegeStep } from './outposts/mesh/cut.ts';
 import { frontDeed, tendFront } from './outposts/war.ts';
 import type { OutpostDeed } from './outposts/step.ts';
 import type { Will } from './master/types.ts';
@@ -153,7 +154,7 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
       const n = w.nodes[d.node];
       if (n.phase !== 'enemy' || (d.who !== undefined && !sayFell(stormOf(s), d.node, n, d.who))) break;
       const fled = scatter(s, d.node);
-      Object.assign(n, { phase: 'contested', since: now, until: null, captain: 'dead', contest: { why: 'taking', planted: false, wave: 0, of: WAR.waves.men[kindAt(plan, d.node)].length, left: 0, nextAt: now + WAR.captain.plantWithin, hold: 1, from: [] } } satisfies Partial<NodeWar>);
+      Object.assign(n, { phase: 'contested', since: now, until: null, captain: 'dead', contest: { why: 'taking', planted: false, wave: 0, of: WAR.waves.men[kindAt(plan, d.node)].length, left: 0, nextAt: now + WAR.captain.plantWithin, hold: 1, from: [], ...(siegeStep(w.front, d.node) ? { cut: true as const } : {}) } } satisfies Partial<NodeWar>);
       if (fled) news.push({ t: 'fled', node: d.node, men: fled });
       stirUp(plan, w, d.node, WAR.alert.captain, now);
       news.push({ t: 'captainDead', node: d.node });
