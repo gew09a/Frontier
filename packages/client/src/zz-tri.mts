@@ -1,0 +1,3 @@
+import { KIT } from './render/env/kit/structures.ts';
+import { propGeometry } from './render/env/kit/prop.ts';
+for (const k of ['gable_house','high_house','merchant_house','cottage','townhouse','fine_house','windmill','chapel','round_tower','hull_house','harbour_house','inn','watch_beacon','stone_wall','great_tower'] as const) { const e = (KIT as any)[k]; if (!e) { console.log('no', k); continue; } const s = (d: 0|1) => { const g = propGeometry(e.build(0, d)); g.computeBoundingBox(); const b = g.boundingBox!; return `${g.index!.count/3} tris ${(b.max.x-b.min.x).toFixed(1)}x${(b.max.y-b.min.y).toFixed(1)}x${(b.max.z-b.min.z).toFixed(1)}`; }; console.log(k, e.variants, s(0), '|', s(1)); }

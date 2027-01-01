@@ -56,4 +56,5 @@ export * from './jobs/index.ts';
 export * from './refuge/index.ts';
 export * from './deep/index.ts';
 export { nearWalls } from './near/walls.ts';
+export * as capes from './near/capes/index.ts';
 export { NEAR_GOODS, type NearGood } from './near/goods.ts';
