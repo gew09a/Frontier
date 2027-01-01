@@ -1,1 +1,26 @@
-types clean
+first {"x":-189,"z":-876,"n":56,"near":["Wren","Old Harbin","Edda Kettle","Liss Thorne","Hollis Wray","Agnes Lidd","Dorcas Penn","Kit Farrow","Dorrit Ashcombe","Silas Sorrel","Petra Bell","Sander Tuck","Field Bench","Ysa Yarrow"]}
+gather 30 o143 686.1 -244.2 for o704 576 -768
+camp 0 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 5 with 5 soldiers
+camp 1 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 5 with 5 soldiers
+camp 2 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 4 with 5 soldiers
+camp 3 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 4 with 5 soldiers
+camp 4 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 3 with 5 soldiers
+camp 5 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 3 with 5 soldiers
+camp 6 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 2 with 5 soldiers
+camp 7 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 2 with 5 soldiers
+camp 8 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 1 with 7 soldiers
+camp 9 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 1 with 7 soldiers
+camp 10 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 0 with 7 soldiers
+camp 11 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 0 with 7 soldiers
+camp 12 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 0 with 9 soldiers
+camp 13 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 0 with 6 soldiers
+camp 14 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 0 with 6 soldiers
+camp 15 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 0 with 6 soldiers
+camp 16 They gather next in undefined
+road 0 0 {"me":[538.0751786360352,-320.84785240218827],"v":[]}
+road 1 0 {"me":[538.0751791155783,-320.84785155762637],"v":[]}
+road 2 0 {"me":[538.0751794265235,-320.84785100999574],"v":[]}
+road 3 0 {"me":[527.3269528833044,-350.4986918704956],"v":[]}
+road 4 0 {"me":[527.3269514416522,-350.4986909352478],"v":[]}
+road 5 0 {"me":[527.3269507206596,-350.49869046751587],"v":[]}
+errors 0 []
