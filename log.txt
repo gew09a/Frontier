@@ -1,25 +1,34 @@
-hold by 12, power 108, seed 1: HELD, joined after 3.2, lost 0 times, 3 against it: 2 retake (killed on the road 39 m short of it), 2 push (killed on the road 35 m short of it), 3 push (there, 3 at o784); 33.2 min (fight 1.6, breath 0.2, walk 2.2, wait 29.1 of 33.2), 0 falls, 0 times nobody left, 25 fell, at most 5 on them, 2 stood by (2 s)
-   quiet: 2.6 min standing at o784, which is ours; 3.2 min standing at o784, which is ours; 5.0 min standing at o784, which is ours; 2.2 min standing at o784, which is ours; 12.7 min standing at o784, which is ours
-   0.1 o784 (rim)
-   2.2 o784: theirs -> held by ours
-   2.9 2 set out (retake) from the camp at the crossroads east of Portal Camp for the outpost on the ridge east of Portal Camp (o784), 410 m
-   3.2 o784: held by ours -> ours, 2 of ours there
-   5.7 those 2: killed on the road 39 m short of it, on foot
-   18.3 2 set out (push) from the outpost at the edge of the woods east of Portal Camp for the outpost on the ridge east of Portal Camp (o784), 208 m
-   19.6 those 2: killed on the road 35 m short of it, on foot
-   31.1 3 set out (push) from the outpost in the open country east of Portal Camp for the outpost on the ridge east of Portal Camp (o784), 194 m
-   32.5 those 3: there, 3 at o784, on foot
-hold by 12, power 108, seed 2: HELD, joined after 4.4, lost 0 times, 1 against it: 6 retake (killed on the road 33 m short of it); 34.4 min (fight 0.8, breath 0.4, walk 3.0, wait 30.0 of 34.3), 0 falls, 0 times nobody left, 26 fell, at most 6 on them, 2 stood by (2 s)
-   quiet: 2.3 min on the way to o273; 2.1 min waiting for our men at o273; 5.0 min standing at o273, which is ours; 23.0 min standing at o273, which is ours
-   0.1 o273 (rise)
-   3.2 o273: theirs -> held by ours
-   3.9 6 set out (retake) from Northwatch for the outpost on the hill southeast of Northwatch (o273), 346 m
-   4.4 o273: held by ours -> ours, 2 of ours there
-   6.3 those 6: killed on the road 33 m short of it, on foot
-hold by 12, power 108, seed 3: HELD, joined after 2.7, lost 0 times, 1 against it: 3 retake (killed on the road 40 m short of it); 32.7 min (fight 0.4, breath 0.1, walk 1.2, wait 31.0 of 32.6), 0 falls, 0 times nobody left, 17 fell, at most 3 on them, 0 stood by (0 s)
-   quiet: 29.4 min standing at o960, which is ours
-   0.1 o960 (rim)
-   1.5 o960: theirs -> held by ours
-   2.2 3 set out (retake) from the camp on the road northwest of Portal Camp for the outpost on the ridge west of Portal Camp (o960), 182 m
-   2.7 o960: held by ours -> ours, 2 of ours there
-   3.3 those 3: killed on the road 40 m short of it, on foot
+camp:3 by 12, power 118, seed 1: OURS, road, 13 men; empty after 1.0, banner 1.2, joined 2.3; 1 against it: 15 retake (killed on the road 42 m short of it); 4.4 min (fight 1.0, breath 0.5, walk 0.7, wait 2.1 of 4.3), 0 falls, 0 times nobody left, 44 fell, at most 15 on them, 6 stood by (10 s)
+   0.1 o872 (road), stage 3, 13 men, 145 m from o13 of ours
+   1.0 nobody of theirs is left
+   1.2 our banner is up
+   1.2 o872: theirs -> held by ours
+   1.9 15 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
+   2.3 o872: held by ours -> ours, 2 of ours there
+   4.4 those 15: killed on the road 42 m short of it, on foot
+camp:3 by 12, power 118, seed 2: OURS, crossing, 13 men; empty after 0.9, banner 1.2, joined 2.1; 1 against it: 5 retake (killed on the road 38 m short of it); 6.8 min (fight 0.4, breath 0.2, walk 0.6, wait 5.5 of 6.8), 0 falls, 0 times nobody left, 17 fell, at most 9 on them, 7 stood by (11 s)
+   quiet: 4.6 min standing at o6, which is ours
+   0.1 o6 (crossing), stage 3, 13 men, 120 m from o9 of ours
+   0.9 nobody of theirs is left
+   1.2 our banner is up
+   1.2 o6: theirs -> held by ours
+   2.0 5 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
+   2.1 o6: held by ours -> ours, 2 of ours there
+   6.8 those 5: killed on the road 38 m short of it, on foot
+camp:3 by 12, power 118, seed 3: OURS, road, 13 men; empty after 1.0, banner 1.2, joined 2.3; 1 against it: 15 retake (killed on the road 42 m short of it); 4.4 min (fight 1.0, breath 0.6, walk 0.6, wait 2.2 of 4.3), 0 falls, 0 times nobody left, 45 fell, at most 15 on them, 7 stood by (16 s)
+   0.1 o872 (road), stage 3, 13 men, 145 m from o13 of ours
+   1.0 nobody of theirs is left
+   1.2 our banner is up
+   1.2 o872: theirs -> held by ours
+   1.9 15 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
+   2.3 o872: held by ours -> ours, 2 of ours there
+   4.4 those 15: killed on the road 42 m short of it, on foot
+camp:3 by 12, power 118, seed 4: OURS, crossing, 13 men; empty after 1.1, banner 1.4, joined 2.3; 1 against it: 5 retake (killed on the road 36 m short of it); 7.0 min (fight 0.4, breath 0.2, walk 0.7, wait 5.6 of 6.9), 0 falls, 0 times nobody left, 16 fell, at most 7 on them, 5 stood by (10 s)
+   quiet: 4.3 min standing at o6, which is ours
+   0.1 o6 (crossing), stage 3, 13 men, 120 m from o9 of ours
+   1.1 nobody of theirs is left
+   1.4 our banner is up
+   1.4 o6: theirs -> held by ours
+   2.1 5 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
+   2.3 o6: held by ours -> ours, 2 of ours there
+   7.0 those 5: killed on the road 36 m short of it, on foot
