@@ -20,7 +20,7 @@ export function theirWant(net: Net, o: OutpostsWar, l: Lay, i: number, alarm: nu
   const w = warAt(net, o, i)!, post = net.sites[i]!.post!, had = Math.min(4, Math.floor(w.built + 0.01)), hot = w.heat >= HEAT.hot || alarm >= 1, /* Where we push there are more of them, and elsewhere fewer meanwhile. */ felt = l.push?.at[i] ?? 0, calm = w.heat < HEAT.calm ? quietAt(l.push, i) : 0;
   if (l.camp[i]) {
     const q = MESH.camp, long = (now - (w.camp ?? now)) * (hot ? q.hot : 1); let stage = 1; while (stage < 4 && long * digsAt(l.push, i, stage + 1) >= q.after[stage + 1]!) stage++; stage = /* What has been begun is finished. */ Math.max(stage, Math.min(4, Math.ceil(w.built - 0.02)), had);
-    return { stage, men: Math.min(q.most, (l.push?.gathers.get(i) ?? 0) + Math.round(q.men[stage]! * much * grownBy(o).camp * (1 + PUSH.men.camp * felt) * (1 - PUSH.men.calm * calm))) };
+    const meet = l.push?.gathers.get(i) ?? 0; return { stage, men: Math.min(meet ? PUSH.back.room : q.most, meet + Math.round(q.men[stage]! * much * grownBy(o).camp * (1 + PUSH.men.camp * felt) * (1 - PUSH.men.calm * calm))) };
   }
   // Behind the front: a crossing or a bridge keeps its fire, what has been built on good ground stays, with a few to look after it.
   const holds = post.road && post.worth >= POST.watchWorth; if (!l.front[i] && felt >= PUSH.men.secondAt && net.near[i]!.some((j) => l.front[j] && l.side[j] === 'theirs')) return { stage: 1, men: PUSH.men.second };

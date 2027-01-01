@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installLand } from '@frontier/shared';
-import { FRONT_PLAN as plan, MESH, PRESS, PUSH, beginOutposts, copyOutposts, homeOf, isHomely, layOf, newWar, nodeOf, outpostDeed, outpostNet, outpostsFrom, pressAnswer, quietAt, siteNo, tendOutposts, type Lay, type NodeId, type OutpostId, type OutpostNews, type OutpostsAround, type OutpostsWar, type OutpostWar, type Places, type Push } from '@frontier/shared/frontline';
+import { FRONT_PLAN as plan, MESH, PUSH, beginOutposts, copyOutposts, homeOf, isHomely, layOf, newWar, nodeOf, outpostDeed, outpostNet, outpostsFrom, pressAnswer, quietAt, siteNo, tendOutposts, type Lay, type NodeId, type OutpostId, type OutpostNews, type OutpostsAround, type OutpostsWar, type OutpostWar, type Places, type Push } from '@frontier/shared/frontline';
 import { readLand } from '../src/world/land.ts';
 
 /** Where we push more of them show up, they dig in ahead, and push back; elsewhere there are fewer meanwhile; and all of it ebbs away again (shared outposts/push/). */
@@ -75,9 +75,9 @@ describe('they dig in ahead', () => {
 
 describe('they push back', () => {
   it('out of a camp where they gather first, for some minutes, as many as it takes for those of us who are there', () => {
-    for (const [people, least, most] of [[4, 8, 13], [12, 16, 26]] as const) {
+    for (const [people, least, most] of [[4, 11, 16], [12, 20, 31]] as const) {
       const f = new Field(); f.press(EAST, 18, people, 6); const g = f.gathers(), b = f.backs(); expect(g.length).toBeGreaterThan(0); expect(b.length).toBeGreaterThan(0); expect(g[0]!.ms).toBeGreaterThanOrEqual(PUSH.back.gathers[0]); expect(g[0]!.ms).toBeLessThanOrEqual(PUSH.back.gathers[1] + 1);
-      const large = Math.max(...g.map((q) => q.men)); expect(large, `${people} of us`).toBeGreaterThanOrEqual(least); expect(large).toBeLessThanOrEqual(most); /* The first is not yet the large one. */ expect(g[0]!.men).toBeLessThan(large); for (const q of b) { expect(q.men).toBeGreaterThanOrEqual(PUSH.back.least); expect(q.men).toBeLessThanOrEqual(PRESS.mostMen); }
+      const large = Math.max(...g.map((q) => q.men)); expect(large, `${people} of us`).toBeGreaterThanOrEqual(least); expect(large).toBeLessThanOrEqual(most); /* The first is not yet the large one. */ expect(g[0]!.men).toBeLessThan(large); for (const q of b) { expect(q.men).toBeGreaterThanOrEqual(PUSH.back.least); expect(q.men).toBeLessThanOrEqual(PUSH.back.men.at(-1)!); }
     }
   }, 60_000);
   it('whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while', () => {

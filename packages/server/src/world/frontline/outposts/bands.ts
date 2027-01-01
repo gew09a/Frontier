@@ -1,6 +1,7 @@
 import { ENEMIES, OUT_OF_SIGHT_M, type EnemyId } from '@frontier/shared';
 import { SOLDIER_BODIES, placeOnWay, foeFor, landOf, levelOf, metresAlong, muster, nodeOf, outpostNet, outpostOf, postTier, wayOfBand, wornBy, wornIn, type Band, type NodeId, type OutpostId } from '@frontier/shared/frontline';
 import { createEnemy, createNpc, type EnemyEntity } from '../../../sim/entities.ts';
+import { joinFight } from '../../../sim/combat/threat.ts';
 import { addEntity, removeEntity } from '../../../sim/zone.ts';
 import { nameOfPerson } from '../../settlements/people.ts';
 import { leaveHim } from '../war/road.ts';
@@ -13,7 +14,8 @@ import { walkTo } from './yards.ts';
 const APPEAR_M = OUT_OF_SIGHT_M, VANISH_M = OUT_OF_SIGHT_M + 40, /** Two and two, so far apart; the wagon goes before those who walk beside it. */ FILE_M = 2.3, CART_M = 2.5, STEP = { on: 2.3, cart: 1.9 } as const;
 const spot = { x: 0, z: 0, yaw: 0 };
 /** Where the k-th of them walks: beside the wagon, or two and two; how far to the side, and how far behind the first. */
-const place = (k: number, of: number, cart: boolean): readonly [aside: number, behind: number] => (cart ? [k % 2 ? 2.6 : -2.6, -1.2 + Math.floor(k / 2) * 3.4] : of === 1 ? [0, 0] : [(k % 2 ? 1 : -1) * (0.95 + (k % 3) * 0.12), Math.floor(k / 2) * FILE_M + (k % 2) * 0.5]);
+const ABREAST = [-0.8, 0.8, -2.4, 2.4] as const, RANK_M = 1.7;
+const place = (k: number, of: number, cart: boolean, body = false): readonly [aside: number, behind: number] => (body ? [ABREAST[k % 4]!, Math.floor(k / 4) * RANK_M] : cart ? [k % 2 ? 2.6 : -2.6, -1.2 + Math.floor(k / 2) * 3.4] : of === 1 ? [0, 0] : [(k % 2 ? 1 : -1) * (0.95 + (k % 3) * 0.12), Math.floor(k / 2) * FILE_M + (k % 2) * 0.5]);
 /** Of theirs, or a soldier of ours: whoever of them is up. */
 const upOf = (f: FrontWar, c: Column): number[] => [...c.men.keys()].filter((id) => isUp(c.side === 'theirs' ? f.zone.enemies.get(id) : f.zone.npcs.get(id)));
 export const fighting = (f: FrontWar, c: Column): boolean => [...c.men.keys()].some((id) => { if (c.side === 'theirs') { const e = f.zone.enemies.get(id); return isUp(e) && fights(e as EnemyEntity); } const e = f.zone.npcs.get(id); return isUp(e) && e.state === 'combat'; });
@@ -29,26 +31,33 @@ export function tendBands(f: FrontWar, o: Front): void {
     c.load = b.load; if (far > VANISH_M && !fighting(f, c)) { vanish(f, o, b.id); continue; }
     // Numbers have decided something where nobody was at blows here: whoever goes last has stayed behind.
     if (!fighting(f, c)) { const up = upOf(f, c); for (let n = up.length; n > Math.ceil(b.men - 1e-6) && n > 0; n--) drop(f, c, up[n - 1]!); }
+    if (c.body) together(f, c);
     // After a fight they fall in again.
     if (c.side === 'theirs') for (const [id, k] of c.men) { const e = zone.enemies.get(id); if (isUp(e) && !fights(e) && (!e.march || e.march.arrived)) onward(f, c, e, k, at); }
   }
   for (const [id, c] of o.columns) if (!known.has(id)) arrived(f, o, id, c);
 }
+/** One of them has been struck: the others do not walk past him. */
+const BESIDE_M = 32;
+function together(f: FrontWar, c: Column): void {
+  const up = [...c.men.keys()].flatMap((id) => { const e = f.zone.enemies.get(id); return isUp(e) ? [e as EnemyEntity] : []; }), hurt = up.find((e) => e.threat.entries.size > 0), who = hurt && [...hurt.threat.entries.keys()].find((id) => f.zone.players.has(id)); if (!hurt || who === undefined) return;
+  let n = 0; for (const e of up) if (!fights(e) && Math.hypot(e.move.x - hurt.move.x, e.move.z - hurt.move.z) < BESIDE_M) joinFight(f.zone, e, who, 90 * (n++ % 6));
+}
 function drop(f: FrontWar, c: Column, id: number): void { c.men.delete(id); f.soldiers.delete(id); f.foes.delete(id); removeEntity(f.zone, id); }
 function onward(f: FrontWar, c: Column, e: EnemyEntity, k: number, at: number): void {
-  const [aside] = place(k, c.men.size, c.cart !== null), rest: { x: number; z: number }[] = []; let m = 0;
+  const [aside] = place(k, c.men.size, c.cart !== null, c.body), rest: { x: number; z: number }[] = []; let m = 0;
   c.way.forEach(([x, z], i) => { if (i) m += Math.hypot(x - c.way[i - 1]![0], z - c.way[i - 1]![1]); if (m > at + 3) rest.push({ x, z }); });
   if (rest.length) walkTo(f.zone, e, rest, c.job === 'haul' ? STEP.cart : STEP.on, `band:${c.to}`, aside); else leaveHim(f, e);
 }
 
 function appear(f: FrontWar, o: Front, b: Band, at: number, way: Column['way']): void {
-  const { zone, plan } = f, c: Column = { side: b.side, men: new Map(), cart: null, at, way, load: b.load, to: b.via.at(-1)!, turn: b.turn ?? 0, job: b.job }, n = Math.max(1, Math.ceil(b.men - 1e-6)), cart = b.job === 'haul'; o.columns.set(b.id, c);
+  const { zone, plan } = f, c: Column = { side: b.side, men: new Map(), cart: null, at, way, load: b.load, to: b.via.at(-1)!, turn: b.turn ?? 0, job: b.job, body: b.why === 'back' }, n = Math.max(1, Math.ceil(b.men - 1e-6)), cart = b.job === 'haul'; o.columns.set(b.id, c);
   if (cart) {
     const p = placeOnWay(way, at + CART_M, { x: 0, z: 0, yaw: 0 }), e = createNpc(zone.nextId(), 'thing', b.side === 'ours' ? 'Supply Wagon' : 'Vhar Wagon', null, p.x, p.z, p.yaw, zone.collision, { body: b.side === 'ours' ? 'front_team_1' : 'front_team_3' }); e.kind = 'object'; e.wire.k = 'object'; e.awakeUntil = Infinity; addEntity(zone, e); c.cart = e.id;
   }
   const home = homeOfBand(f, b), tier = postTier(plan, f.war, home), level = levelOf(plan, home, tier, 'scout'), kinds = muster(tier, Math.max(3, n), b.job === 'take' && n > 4 && tier > 0);
   for (let i = 0; i < n; i++) {
-    const [aside, behind] = place(i, n, cart), p = placeOnWay(way, at - behind, spot), x = p.x + Math.cos(p.yaw) * aside, z = p.z - Math.sin(p.yaw) * aside;
+    const [aside, behind] = place(i, n, cart, c.body), p = placeOnWay(way, at - behind, spot), x = p.x + Math.cos(p.yaw) * aside, z = p.z - Math.sin(p.yaw) * aside;
     if (b.side === 'ours') {
       const e = createNpc(zone.nextId(), 'guard', nameOfPerson(`band${b.id}`, `${i}`), null, x, z, p.yaw, zone.collision, { body: SOLDIER_BODIES[(b.id + i) % SOLDIER_BODIES.length]! }); e.worn = wornIn('crude'); e.awakeUntil = Infinity; addEntity(zone, giveRole(e, { job: 'soldier', node: home, key: `band.${b.id}.${i}` }));
       f.soldiers.set(e.id, freshSoldier({ post: { x, z, yaw: p.yaw }, node: null, convoy: null, band: b.id, aside, behind })); c.men.set(e.id, i); continue;
