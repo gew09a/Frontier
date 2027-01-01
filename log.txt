@@ -1,46 +1,40 @@
-warrior seed 1: all nine after 45.4 min, 2 deaths, power 104.2, lowest 1%
+mage seed 1: all nine after 37.1 min, 0 deaths, power 105, lowest 30%
    0.1 enemy
    0.2 Report for Duty: yes
    0.7 Report for Duty: done, power 100
    0.8 Food for the Camp: yes
-   5.8 Food for the Camp: done, power 100
-   6.0 Clear the Sawmill: yes
-   11.8 warrior falls
-   11.8 nobody left
-   12.0 Clear the Sawmill: done, power 100
-   12.2 A Proper Weapon: yes
-   15.7 A Proper Weapon: done, power 101.7
-   15.9 Guard the Shore Lamp: yes
-   19.6 Guard the Shore Lamp: done, power 101.7
-   19.9 Scout the Coast: yes
-   21.9 Scout the Coast: done, power 101.7
-   22.2 Set Up Camp: yes
-   23.1 Set Up Camp: done, power 101.7
-   23.3 Armor Up: yes
-   33.6 warrior falls
-   33.6 nobody left
-   40.0 Armor Up: done, power 104.2
-   40.1 Vhar Lookouts: yes
-   45.2 Vhar Lookouts: done, power 104.2
-warrior seed 2: all nine after 45.9 min, 1 deaths, power 104.2, lowest 1%
+   4.2 Food for the Camp: done, power 100
+   4.4 Clear the Sawmill: yes
+   10.9 Clear the Sawmill: done, power 100
+   11.1 A Proper Weapon: yes
+   14.5 A Proper Weapon: done, power 102.6
+   14.7 Guard the Shore Lamp: yes
+   18.2 Guard the Shore Lamp: done, power 102.6
+   18.5 Scout the Coast: yes
+   20.4 Scout the Coast: done, power 102.6
+   20.8 Set Up Camp: yes
+   22.1 Set Up Camp: done, power 102.6
+   22.4 Armor Up: yes
+   31.0 Armor Up: done, power 105
+   31.2 Vhar Lookouts: yes
+   36.9 Vhar Lookouts: done, power 105
+mage seed 2: all nine after 36.7 min, 0 deaths, power 105, lowest 14%
    0.1 enemy
    0.2 Report for Duty: yes
    0.7 Report for Duty: done, power 100
    0.8 Food for the Camp: yes
-   4.3 Food for the Camp: done, power 100
-   4.6 Clear the Sawmill: yes
-   8.0 warrior falls
-   8.0 nobody left
-   12.7 Clear the Sawmill: done, power 100
-   12.8 A Proper Weapon: yes
-   16.5 A Proper Weapon: done, power 101.7
-   16.7 Guard the Shore Lamp: yes
-   20.3 Guard the Shore Lamp: done, power 101.7
-   20.6 Scout the Coast: yes
-   22.5 Scout the Coast: done, power 101.7
-   22.9 Set Up Camp: yes
-   24.1 Set Up Camp: done, power 101.7
-   24.3 Armor Up: yes
-   40.2 Armor Up: done, power 104.2
-   40.4 Vhar Lookouts: yes
-   45.7 Vhar Lookouts: done, power 104.2
+   3.5 Food for the Camp: done, power 100
+   3.7 Clear the Sawmill: yes
+   10.4 Clear the Sawmill: done, power 100
+   10.6 A Proper Weapon: yes
+   13.7 A Proper Weapon: done, power 102.6
+   13.9 Guard the Shore Lamp: yes
+   17.6 Guard the Shore Lamp: done, power 102.6
+   17.8 Scout the Coast: yes
+   19.9 Scout the Coast: done, power 102.6
+   20.2 Set Up Camp: yes
+   21.1 Set Up Camp: done, power 102.6
+   21.3 Armor Up: yes
+   30.9 Armor Up: done, power 105
+   31.1 Vhar Lookouts: yes
+   36.5 Vhar Lookouts: done, power 105
