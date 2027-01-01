@@ -1,1 +1,19 @@
-types clean
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontDeep.test.ts (16 tests) 4038ms
+   ✓ how far skill carries (2)
+     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1025ms
+   ✓ who comes (5)
+     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 2702ms
+ ✓ packages/server/test/frontReign.test.ts (5 tests) 1322ms
+   ✓ whose land it is (2)
+     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1028ms
+ ✓ packages/shared/test/frontTales.test.ts (3 tests) 26ms
+ ✓ packages/client/test/front-theatre.test.ts (4 tests) 253ms
+
+ Test Files  4 passed (4)
+      Tests  28 passed (28)
+   Start at  00:27:05
+   Duration  12.31s (tests 47%, transform 36%, import 17%)
+
