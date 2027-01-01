@@ -75,7 +75,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
   const angry = (): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state !== 'dead' && !e.friend && team.some((s) => e.threat.entries.has(s.p.id)));
 
   // ── Feet ────────────────────────────────────────────────────────────────────
-  interface Feet { way: readonly { x: number; z: number }[]; step: number; at: number; aside: number; turn: number; stuck: { x: number; z: number; at: number }; road: { x: number; z: number }[] | null; roadTo: NodeId | null; using: number; prey: EnemyEntity | null; seen: number; deadAt: number; lostAt: number }
+  interface Feet { way: readonly { x: number; z: number }[]; step: number; at: number; aside: number; turn: number; stuck: { x: number; z: number; at: number }; road: { x: number; z: number }[] | null; roadTo: NodeId | null; using: number; prey: EnemyEntity | null; seen: number; deadAt: number; lostAt: number; lookedAt?: number }
   const feet = new Map<SimPlayer, Feet>(team.map((s) => [s, { way: [], step: 0, at: 0, aside: 0, turn: 0, stuck: { x: 0, z: 0, at: 0 }, road: null, roadTo: null, using: 0, prey: null, seen: 0, deadAt: 0, lostAt: 0 }]));
   const walkable = (u: { x: number; z: number }, v: { x: number; z: number }): boolean => { const l = Math.min(6, between(u, v)), t = Math.max(1, between(u, v)); let h = zone.collision.height(u.x, u.z); for (let m = 0.6; m <= l; m += 0.6) { const x = u.x + ((v.x - u.x) * m) / t, z = u.z + ((v.z - u.z) * m) / t, c = resolveCollisions(zone.collision, x, z, 0.4), y = zone.collision.height(x, z); if (Math.hypot(c.x - x, c.z - z) > 0.05 || y - h > 0.6 * CONTINENT_CLIMB) return false; h = y; } return true; };
   const go = (s: SimPlayer, to: { x: number; z: number }): void => {
@@ -85,8 +85,10 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
     if (q.way.length === 0 || a.now - q.at > (l < 40 ? 6000 : 45_000) || (goal && between(goal, to) > Math.max(3, l * 0.15))) {
       const k = Math.min(1, 220 / Math.max(1, l)), near = { x: p.move.x + (to.x - p.move.x) * k, z: p.move.z + (to.z - p.move.z) * k }, here = { x: p.move.x, z: p.move.z };
       let found = searchWay(zone.collision, here, near).advance(60_000);
+      // Halfway to somebody behind walls may be a spot nobody gets to: then the whole way, and not again at once if there is none.
+      const ends = found?.at(-1); if (l > 220 && l < 420 && (!ends || between(ends, near) > 3)) found = searchWay(zone.collision, here, to).advance(60_000);
       // The search lets everybody out of the doorway he stands in, and takes a wall for one: then a few steps back first.
-      if (found && found.length > 1 && !walkable(here, found[1]!)) for (const r of [5, 9]) { const out = Array.from({ length: 12 }, (_, i) => ({ x: here.x + Math.sin(i * 0.5236) * r, z: here.z + Math.cos(i * 0.5236) * r })).filter((o) => walkable(here, o)).map((o) => searchWay(zone.collision, o, near).advance(60_000)!).filter((w) => w.length > 1 && walkable(w[0]!, w[1]!)).sort((v, w) => v.length - w.length)[0]; if (out) { found = [here, ...out]; break; } }
+      if (found && found.length > 1 && !walkable(here, found[1]!) && a.now - (q.lookedAt ?? -1e9) > 8000) for (const r of [5, 9]) { q.lookedAt = a.now; const out = Array.from({ length: 12 }, (_, i) => ({ x: here.x + Math.sin(i * 0.5236) * r, z: here.z + Math.cos(i * 0.5236) * r })).filter((o) => walkable(here, o)).map((o) => searchWay(zone.collision, o, near).advance(60_000)!).filter((w) => w.length > 1 && walkable(w[0]!, w[1]!)).sort((v, w) => v.length - w.length)[0]; if (out) { found = [here, ...out]; break; } }
       q.way = found && found.length > 1 ? found : [here, near]; q.step = 1; q.at = a.now;
     }
     while (q.step < q.way.length - 1 && between(q.way[q.step]!, p.move) < 1.2) q.step++;
