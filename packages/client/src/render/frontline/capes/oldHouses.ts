@@ -3,6 +3,7 @@ import { restyle, type Style } from '../../env/kit/city/culture.ts';
 import { part, type Prop } from '../../env/kit/prop.ts';
 import { wreck } from '../../env/kit/wreck.ts';
 import { rnd, type Detail, type Paint, type Poly, type V3 } from '../../env/kit/wonders/tools.ts';
+import { mixTone } from '../../materials/index.ts';
 import { PANE } from '../../materials/way.ts';
 
 /** The houses of the Southwest Cape: whitewash under red tiles once, and since then a hundred winters of salt wind and one of war. Walls stained from the foot up, roofs faded, mended with whatever there was, mossy where the sun does not get; some have burnt. */
@@ -15,6 +16,8 @@ export type Burnt = 0 | 2 | 3;
 export const burntOf = (seed: number, high: boolean): Burnt => (seed % (high ? 17 : 7) === 3 ? 2 : seed % (high ? 29 : 9) === 5 ? 3 : 0);
 /** Panes know the hour (way.ts): dark by day, and at night not everybody has a candle. */
 const aged = (p: Paint): Paint => (typeof p.c === 'string' && WINDOWS.has(p.c) && p.glow ? { ...p, glow: (f) => PANE + 0.08 + 0.8 * dice(Math.round(f.x) + Math.round(f.y) * 3 + Math.round(f.z) * 7) } : p.surf === 'plaster' && !p.fade ? { ...p, fade: [-0.4, 4.2, 0.66] } : p.surf === 'slate' ? { ...p, v: 0.12 } : p);
+/** It burnt last year: the rain has washed the soot off what stood in it, and it is gray now rather than black. */
+const rained = (p: Paint): Paint => { const { c } = p, by = (hex: string): string => mixTone(hex, '#857a6c', 0.34); return { ...p, c: typeof c === 'string' ? by(c) : (f) => by(c(f)) }; };
 /** What somebody has nailed over the holes of a roof, and the holes nobody has got to. */
 function mended(prop: Prop, seed: number, many: number): Prop {
   const r = rnd(seed + 9), flats: { a: V3; b: V3; c: V3; n: V3; area: number }[] = [];
@@ -29,6 +32,6 @@ function mended(prop: Prop, seed: number, many: number): Prop {
 /** A house of the kit as it has become here. Made once: a village has several of each. */
 export function house(kind: KitId, seed: number, d: Detail, burnt: Burnt = 0): Prop {
   const e = KIT[kind], v = seed % e.variants, coat = COATS[(seed >> 4) % 4]!, key = `${kind} ${v} ${d} ${(seed >> 4) % 4} ${burnt}`; let p = known.get(key); if (p) return p;
-  p = restyle(e.build(v, d), coat).map((q) => ({ poly: q.poly, paint: aged(q.paint) })); if (burnt) p = wreck(p, kind, burnt, seed % 97, d).prop.filter((q) => !(q.paint.sway && q.paint.glow)).map((q) => (q.paint.glow ? { poly: q.poly, paint: { ...q.paint, c: '#15110f', glow: 0 } } : q)); else p = [...p, ...mended(p, v * 31 + (seed >> 4) % 4, d ? 3 : 6)];
+  p = restyle(e.build(v, d), coat).map((q) => ({ poly: q.poly, paint: aged(q.paint) })); if (burnt) p = wreck(p, kind, burnt, seed % 97, d).prop.filter((q) => !(q.paint.sway && q.paint.glow)).map((q) => ({ poly: q.poly, paint: q.paint.glow ? { ...q.paint, c: '#1b1613', glow: 0 } : rained(q.paint) })); else p = [...p, ...mended(p, v * 31 + (seed >> 4) % 4, d ? 3 : 6)];
   if (known.size > 140) known.clear(); known.set(key, p); return p;
 }

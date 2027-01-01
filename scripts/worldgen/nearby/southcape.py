@@ -67,7 +67,7 @@ def grows(g):
     wood = s(0.3, 0.42, 0.7 * g['n1'] + 0.5 * g['n2']) * s(220, 420, g['inland']) * s(80, 60, g['h']) * s(36, 18, g['tall'])
     # Short grass on top of the rocks in the sea, too.
     rim = rim * (1 - s(0.7, 0.4, g['steep']) * s(45, 60, g['h']) * (g['inland'] < 0))
-    return np.zeros(g['h'].shape, np.uint8), dict(chalkdown=1.0 + 0 * rim, chalkcliff=1.3 * rim, meadow=0.8 * green, broadleaf=0.9 * wood * green)
+    return np.zeros(g['h'].shape, np.uint8), dict(chalkdown=1.0 + 0 * rim, chalkcliff=1.3 * rim, meadow=0.8 * green)
 
 
 VIEWS = [('1 cliffs east', -650, 1130, 8, 75, -6), ('2 stacks', -1500, 1150, 7, 130, -6), ('3 gorge', 610, 1000, 4, 0, 2), ('4 beach', 480, 1330, 3, 60, 8), ('5 valley', 1000, 520, 7, 290, -3), ('6 high down', -2100, 1080, 9, 60, -7)]
