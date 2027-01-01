@@ -1,12 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/sameEverywhere.test.ts (1 test) 450248ms
-   ✓ what both sides work out (1)
-     ✓ is the same with other sines: all towns, the lie of the land, what grows there, and all plans 450247ms
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 5099ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1056ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 476ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1305ms
 
  Test Files  1 passed (1)
-      Tests  1 passed (1)
-   Start at  10:08:20
-   Duration  450.42s (tests 100%)
+      Tests  7 passed (7)
+   Start at  10:15:48
+   Duration  11.75s (transform 47%, tests 44%, import 9%)
 
