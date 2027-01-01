@@ -4,6 +4,7 @@ import { createDecks, deckOf, type Deck } from '../../../settlements/decks.ts';
 import type { Collider } from '../../../world.ts';
 import { neighborHere, onNear } from '../here.ts';
 import { HEADS, ROCKS, SOUTH_AT, SPANS } from './south.ts';
+import { PIER, WEST_AT } from './west.ts';
 
 /**
  * The rope bridges of the Southwest Cape: from rim to rim, as long as the land leaves between them. Worked out from the land itself while it is here, the same on both sides, so nothing of it has to be sent. They are floors for feet like the
@@ -61,5 +62,8 @@ function lay(): Laid {
 export const capeBridges = (): readonly Bridge[] => (neighborHere('southcape') ? lay().bridges : []);
 export const capeRails = (): readonly Collider[] => (neighborHere('southcape') ? lay().rails : []);
 const LOW_X = SOUTH_AT[0] - 1400, HIGH_X = SOUTH_AT[0] + 3100, LOW_Z = SOUTH_AT[1] + 1300, HIGH_Z = SOUTH_AT[1] + 2200;
+/** The pier of the port on the Western Cape: level over the sand, and boards from the shore up to it. */
+const PX = PIER.x + WEST_AT[0], PZ = PIER.z + WEST_AT[1], PS = sin(PIER.yaw), PC = cos(PIER.yaw), RISE_M = 9;
+function pierAt(x: number, z: number): number { const dx = x - PX, dz = z - PZ, v = dx * PS + dz * PC, u = dx * PC - dz * PS; if (v < -RISE_M || v > PIER.long || Math.abs(u) > PIER.half || !neighborHere('westcape')) return -Infinity; if (v >= 0) return PIER.up; const g = contHeight(PX - PS * RISE_M, PZ - PC * RISE_M) - 0.05; return g + (PIER.up - g) * (1 + v / RISE_M); }
 /** What one walks on over the ground, for both sides: minus infinity where there is none. Asked for every step of everybody, so first of all whether he is there. */
-export const capeFloor = (x: number, z: number): number => (x < LOW_X || x > HIGH_X || z < LOW_Z || z > HIGH_Z || !neighborHere('southcape') ? -Infinity : lay().at(x, z));
+export const capeFloor = (x: number, z: number): number => (Math.abs(x - PX) < 120 && Math.abs(z - PZ) < 120 ? pierAt(x, z) : x < LOW_X || x > HIGH_X || z < LOW_Z || z > HIGH_Z || !neighborHere('southcape') ? -Infinity : lay().at(x, z));

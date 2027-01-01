@@ -18,7 +18,7 @@ export interface Wreck { readonly id: number; readonly kind: Hulk; readonly size
 /** Where she stands upright on the reef before the island: larger than any other, and hardly touched. */
 export const KING = { x: -2085, z: 1085, yaw: 0.62, size: 1.42 } as const;
 /** And one the great flood has left on a hill, seen from the whole of the shore: nobody knows how high the water stood. */
-export const HIGH_AND_DRY = { x: -985, z: 372, yaw: 2.5, size: 1.3 } as const;
+export const HIGH_AND_DRY = { x: -985, z: 372, yaw: 0.2, size: 1.55 } as const;
 export const PORT = { x: -1775, z: 815 } as const;
 /** The sand: circles in which ships lie, and how many tries each gets. */
 const SAND: readonly (readonly [x: number, z: number, r: number])[] = [[-2450, 650, 560], [-2250, 1500, 620], [-2950, 1150, 520], [-1850, 1250, 340], [-2450, -150, 430], [-1900, 1950, 420]];
@@ -40,7 +40,7 @@ function wrecks(): Wreck[] {
   };
   const [ox, oz] = WEST_AT; put('great', KING.x + ox, KING.z + oz, KING.yaw, KING.size, 0.99); put('great', HIGH_AND_DRY.x + ox, HIGH_AND_DRY.z + oz, HIGH_AND_DRY.yaw, HIGH_AND_DRY.size, 0.8);
   for (const [kind, many] of MANY) for (let n = 0, tries = 0; n < many && tries < 4000; tries++) {
-    const c = SAND[Math.floor(r() * SAND.length)]!, a = r() * 6.2832, d = Math.sqrt(r()) * c[2], x = ox + c[0] + sin(a) * d, z = oz + c[1] + cos(a) * d, yaw = r() * 6.2832, size = (kind === 'great' ? 1 : 0.9) + r() * 0.34, how = r(), L = HULKS[kind][0] * size; if (hypot(x - ox - PORT.x, z - oz - PORT.z) < 190 + L / 2) continue;
+    const c = SAND[Math.floor(r() * SAND.length)]!, a = r() * 6.2832, d = Math.sqrt(r()) * c[2], x = ox + c[0] + sin(a) * d, z = oz + c[1] + cos(a) * d, yaw = r() * 6.2832, size = (kind === 'great' ? 1 : 0.9) + r() * 0.34, how = r(), L = HULKS[kind][0] * size; if (hypot(x - ox - PORT.x, z - oz - PORT.z) < 190 + L / 2 || hypot(x - ox - PIER.x - sin(PIER.yaw) * 50, z - oz - PIER.z - cos(PIER.yaw) * 50) < 62 + L / 2) continue;
     if (out.some((w) => hypot(w.x - x, w.z - z) < (HULKS[w.kind][0] * w.size + L) * 0.47 + 4)) continue; const y = contHeight(x, z); if (y < -0.55 || y > 1.9) continue;
     // All of her on the sand, no half in a runnel.
     const e = [0.45, -0.45].map((k) => contHeight(x + sin(yaw) * L * k, z + cos(yaw) * L * k)); if (e.some((v) => v < -1.3 || v > 3)) continue; put(kind, x, z, yaw, size, how); n++;
@@ -54,13 +54,13 @@ function port(): { houses: HullHouse[]; lamps: [number, number, number][]; goods
   const r = mulberry32(77), houses: HullHouse[] = [], lamps: [number, number, number][] = [], goods: Structure[] = [], [ox, oz] = WEST_AT, road: readonly (readonly [number, number])[] = [[-1480, 700], [-1640, 790], [-1790, 870], [-1900, 960]];
   const toRoad = (x: number, z: number): number => { let d = Infinity; for (let i = 1; i < road.length; i++) { const [ax, az] = road[i - 1]!, [bx, bz] = road[i]!, dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); d = Math.min(d, hypot(x - ax - dx * t, z - az - dz * t)); } return d; };
   const LOOSE = ['fish_rack', 'barrels', 'crates', 'rowboat', 'drying_sail', 'fish_rack', 'log_pile', 'barrels', 'rowboat'] as const;
-  for (let tries = 0; tries < 900 && houses.length < 44; tries++) {
-    const u = r(), i = Math.min(2, Math.floor(u * 3)), t = u * 3 - i, [ax, az] = road[i]!, [bx, bz] = road[i + 1]!, l = hypot(bx - ax, bz - az), s = r() < 0.5 ? -1 : 1, off = (11 + Math.floor(r() * 3) * 24 + r() * 5) * s, x = ax + (bx - ax) * t - ((bz - az) / l) * off, z = az + (bz - az) * t + ((bx - ax) / l) * off, big = r() < 0.3, [L, B] = HULL_ROOF[big ? 'big' : 'small'], size = 0.9 + r() * 0.25;
+  for (let tries = 0; tries < 1500 && houses.length < 58; tries++) {
+    const u = r(), i = Math.min(2, Math.floor(u * 3)), t = u * 3 - i, [ax, az] = road[i]!, [bx, bz] = road[i + 1]!, l = hypot(bx - ax, bz - az), s = r() < 0.5 ? -1 : 1, off = (11 + Math.floor(r() * 3) * 21 + r() * 4) * s, x = ax + (bx - ax) * t - ((bz - az) / l) * off, z = az + (bz - az) * t + ((bx - ax) / l) * off, big = r() < 0.3, [L, B] = HULL_ROOF[big ? 'big' : 'small'], size = 0.9 + r() * 0.25;
     // Her stern to the lane, as a house turns its gable to the street.
-    const yaw = atan2(-((bz - az) / l) * s, ((bx - ax) / l) * s) + Math.PI + (r() - 0.5) * 0.36, mx = x, mz = z; if (toRoad(mx, mz) < (L * size) / 2 + 3.4 || houses.some((h) => hypot(h.x - mx - ox, h.z - mz - oz) < ((h.big ? 27 : 17) * h.size + L * size) * 0.36 + 3)) continue;
+    const yaw = atan2(-((bz - az) / l) * s, ((bx - ax) / l) * s) + Math.PI + (r() - 0.5) * 0.36, mx = x, mz = z; if (toRoad(mx, mz) < (L * size) / 2 + 3.4 || houses.some((h) => hypot(h.x - mx - ox, h.z - mz - oz) < ((h.big ? 27 : 17) * h.size + L * size) * 0.33 + 2)) continue;
     const c = [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([p, q]) => contHeight(mx + ox + cos(yaw) * B * p! + sin(yaw) * L * 0.42 * q!, mz + oz - sin(yaw) * B * p! + cos(yaw) * L * 0.42 * q!)), low = Math.min(...c), top = Math.max(...c); if (low < 0.9 || top - low > 4.4) continue;
     houses.push({ x: mx + ox, y: (low + top) / 2 + 0.2, z: mz + oz, yaw, size, big, seed: Math.floor(r() * 1e6), foot: top - low + 1.4 });
-    const side = r() < 0.5 ? -1 : 1, px = mx + ox - sin(yaw) * (L * size * 0.5 + 1.2) + cos(yaw) * side * (B + 0.6), pz = mz + oz - cos(yaw) * (L * size * 0.5 + 1.2) - sin(yaw) * side * (B + 0.6); if (toRoad(px - ox, pz - oz) < 3.6) continue; if (r() < 0.45) lamps.push([px, contHeight(px, pz), pz]); else goods.push({ kind: LOOSE[Math.floor(r() * LOOSE.length)]!, x: px, z: pz, yaw: yaw + r(), s: 1, seed: Math.floor(r() * 1e6) });
+    const side = r() < 0.5 ? -1 : 1, px = mx + ox - sin(yaw) * (L * size * 0.5 + 1.2) + cos(yaw) * side * (B + 0.6), pz = mz + oz - cos(yaw) * (L * size * 0.5 + 1.2) - sin(yaw) * side * (B + 0.6); if (toRoad(px - ox, pz - oz) < 3.6) continue; if (r() < 0.35) lamps.push([px, contHeight(px, pz), pz]); else goods.push({ kind: LOOSE[Math.floor(r() * LOOSE.length)]!, x: px, z: pz, yaw: yaw + r(), s: 1, seed: Math.floor(r() * 1e6) });
   }
   // Shepherds live the same way, each by himself on his hill.
   for (let tries = 0, n = 0; tries < 400 && n < 15; tries++) { const x = ox - 1950 + r() * 2300, z = oz - 2500 + r() * 5000, y = contHeight(x, z), yaw = r() * 6.28, size = 0.85 + r() * 0.2; if (y < 12 || y > 150 || hypot(x - ox - PORT.x, z - oz - PORT.z) < 420 || contRoadDistance(x, z) < 14 || hypot(x - ox - HIGH_AND_DRY.x, z - oz - HIGH_AND_DRY.z) < 90 || houses.slice(-n || houses.length).some((h) => hypot(h.x - x, h.z - z) < 260)) continue; const c = [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([p, q]) => contHeight(x + cos(yaw) * 3.5 * p! + sin(yaw) * 7 * q!, z - sin(yaw) * 3.5 * p! + cos(yaw) * 7 * q!)), low = Math.min(...c), top = Math.max(...c); if (top - low > 2.6) continue; n++; houses.push({ x, y: (low + top) / 2 + 0.2, z, yaw, size, big: false, seed: Math.floor(r() * 1e6), foot: top - low + 1.4 }); }
@@ -78,3 +78,5 @@ export const HORN = { x: -1640, z: 905, yaw: 3.9 } as const;
 export const OFF_SHORE: readonly (readonly [x: number, z: number, yaw: number])[] = [[-3720, 900, 2.1], [-3820, 1500, 0.5], [-3600, 250, 4.4]];
 /** Old masts along the roads, so many metres from one to the next. */
 export const WAY_MASTS = { apart: 105, off: 6.5, high: 15 } as const;
+/** The pier the port once had its ships at: out over the sand from its last house, as long as half of it still stands. Its boards are floor for feet (boards.ts). */
+export const PIER = { x: -1936, z: 1002, yaw: -0.92, long: 96, half: 1.9, up: 2.3 } as const;

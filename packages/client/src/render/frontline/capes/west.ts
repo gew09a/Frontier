@@ -6,7 +6,7 @@ import { COATS, drift, hull, rig, SHIPS, strewnAbout, WAR, WHOLE, type Hurt, typ
 import { gull, poleLamp } from './southModels.ts';
 import { bit, createStage, type Bit, type Level, type Piece } from './stage.ts';
 import { rnd, xf, type Prop, type V3 } from './tools.ts';
-import { flock, horn, hullHouse, wayMast } from './westModels.ts';
+import { flock, horn, hullHouse, pier, wayMast } from './westModels.ts';
 
 /** The Western Cape as one sees it: a hundred ships on the sand, a port of hulls turned over, flocks on the hills. Where all of it is, the shared side says (shared/frontline/near/capes/west.ts). */
 const [OX, OZ] = capes.WEST_AT;
@@ -28,6 +28,7 @@ function pieces(): readonly Piece[] {
   const lots = new Map<string, capes.HullHouse[]>(); for (const h of houses) { const k = `${Math.floor(h.x / 90)} ${Math.floor(h.z / 90)}`, l = lots.get(k) ?? []; lots.set(k, l); l.push(h); }
   for (const [k, l] of lots) { const x = l.reduce((n, h) => n + h.x, 0) / l.length, z = l.reduce((n, h) => n + h.z, 0) / l.length, y = contHeight(x, z), near = lamps.filter((q) => Math.floor(q[0] / 90) === Math.floor(l[0]!.x / 90) && Math.floor(q[2] / 90) === Math.floor(l[0]!.z / 90)); out.push({ id: `port ${k}`, x, y, z, reach: Math.max(...l.map((h) => Math.hypot(h.x - x, h.z - z))) + 14, near: 60, mid: 480, bits: (v) => [...l.map((h) => { const [L, B] = capes.HULL_ROOF[h.big ? 'big' : 'small']; return bit(() => hullHouse(L, B, h.seed, h.foot, v), h.x - x, h.y - y, h.z - z, h.yaw, h.size); }), ...(v === 2 ? [] : near.map((q) => bit(() => poleLamp(v), q[0] - x, q[1] - y, q[2] - z, (q[0] * 3) % 6)))] }); }
   const hx = capes.HORN.x + OX, hz = capes.HORN.z + OZ; out.push({ id: 'horn', x: hx, y: contHeight(hx, hz), z: hz, reach: 13, near: 110, mid: 700, bits: (l) => [bit(() => horn(l), 0, 0, 0, capes.HORN.yaw, 1.6)] });
+  const q = capes.PIER, px = q.x + OX, pz = q.z + OZ, land = contHeight(px - Math.sin(q.yaw) * 9, pz - Math.cos(q.yaw) * 9); out.push({ id: 'pier', x: px, y: 0, z: pz, reach: q.long / 2, near: 90, mid: 420, bits: (l) => [bit(() => pier(q.long, q.half, q.up, 9, land - 0.05, l), 0, 0, 0, q.yaw)] });
   for (const [i, [x, z, yaw]] of capes.OFF_SHORE.entries()) out.push({ id: `war ${i}`, x: x + OX, y: -3.2, z: z + OZ, reach: 30, near: 100, mid: 800, bits: (l) => [bit(() => hull('war' as ShipKind, WHOLE, WAR, i, l), 0, 0, 0, yaw, 1.3), bit(() => rig('war', WHOLE, WAR, i, l), 0, 0, 0, yaw, 1.3)] });
   for (const road of theLand().roads) { let gone = 0, side = 1; for (let i = 1; i < road.points.length; i++) { const a = road.points[i - 1]!, b = road.points[i]!, d = Math.hypot(b.x - a.x, b.z - a.z); gone += d; if (gone < capes.WAY_MASTS.apart || d < 0.1 || nearAt(b.x, b.z)?.id !== 'westcape') continue; gone = 0; side = -side; const off = capes.WAY_MASTS.off * side, x = b.x - ((b.z - a.z) / d) * off, z = b.z + ((b.x - a.x) / d) * off, y = contHeight(x, z), k = i; if (y > 290) continue; out.push({ id: `mast ${x.toFixed(0)}`, x, y, z, reach: 4, near: 45, mid: 200, bits: (l) => [bit(() => wayMast(capes.WAY_MASTS.high, k, l))] }); } }
   // Flocks on the hills.
