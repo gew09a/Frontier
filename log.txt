@@ -1,16 +1,18 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-next.test.ts (9 tests) 5649ms
- ✓ packages/server/test/frontCache.test.ts (2 tests) 9397ms
-   ✓ an ancient cache (2)
-     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 4785ms
-     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 1657ms
- ✓ packages/client/test/dev-front.test.ts (2 tests) 273ms
- ✓ packages/server/test/frontTrees.test.ts (3 tests) 510ms
+ ✓ packages/server/test/frontSpots.test.ts (6 tests) 7786ms
+   ✓ what has a spot of its own on this land (6)
+     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 359ms
+     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 535ms
+ ✓ packages/server/test/frontSeek.test.ts (3 tests) 2888ms
+ ✓ packages/client/test/near-way.test.ts (2 tests) 4901ms
+   ✓ Eastgate (2)
+     ✓ is led through in both directions, also by an arrow that was there before 2237ms
+ ✓ packages/client/test/front-theatre.test.ts (4 tests) 428ms
 
  Test Files  4 passed (4)
-      Tests  16 passed (16)
-   Start at  04:01:50
-   Duration  18.37s (tests 88%, import 10%, transform 2%)
+      Tests  15 passed (15)
+   Start at  04:01:47
+   Duration  23.31s (tests 70%, transform 21%, import 9%)
 
