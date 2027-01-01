@@ -1,76 +1,40 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
+ ✓ packages/server/test/frontOutposts.test.ts (33 tests) 80238ms
+   ✓ where the outposts lie (3)
+     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 3075ms
+     ✓ is the same every time, and another one on another land 3238ms
+   ✓ what an outpost blocks (1)
+     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1650ms
+   ✓ the first morning (2)
+     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 822ms
+   ✓ taking an outpost (5)
+     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 437ms
+     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 821ms
+   ✓ the front (13)
+     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 4104ms
+     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 2545ms
+     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1018ms
+     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1262ms
+     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 426ms
+     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 629ms
+     ✓ never comes back to the portal 5222ms
+     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 15720ms
+     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 3769ms
+   ✓ the ring as it gets longer (2)
+     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 4397ms
+   ✓ how long it takes (4)
+     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 29984ms
+ ✓ packages/client/test/front-ears.test.ts (13 tests) 12623ms
+   ✓ the war by ear (13)
+     ✓ renders every sound clean: finite, centred, at its level, without a click in front or behind 10614ms
+     ✓ lets one hear a wagon before one sees it, going by, and gone 586ms
+ ✓ packages/server/test/frontSlaves.test.ts (5 tests) 36ms
+ ✓ packages/client/test/audio-helper.test.ts (3 tests) 40ms
 
- ✓ packages/client/test/continent.test.ts (19 tests) 35827ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 10187ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 9062ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 14368ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 1408ms
-stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
-moved 3 fresh 4 stood after 11 min, gone 1
+ Test Files  4 passed (4)
+      Tests  54 passed (54)
+   Start at  04:02:03
+   Duration  98.50s (tests 95%, transform 4%, import 2%)
 
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
-men within 150 m 85 at this stretch of 139 m 22 all living 350 ms a step 3.19
-moved 30 hammers 12
-
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
-attack: seconds 168 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
-
- ✓ packages/server/test/frontOurLine.test.ts (10 tests) 23099ms
-   ✓ our own line, by the rules (7)
-     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 2739ms
-     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 1363ms
-     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 983ms
-     ✓ gets one man after the other through the portal, and no more 3073ms
-   ✓ our own line, where somebody stands behind it (3)
-     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 4939ms
-     ✓ holds a small attack without us, from behind it, and helps up who has gone down 6447ms
-     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1239ms
- ❯ packages/server/test/nearBorder.test.ts (10 tests | 1 failed) 23947ms
-   ✓ without the switch (1)
-     ✓ there is the coast alone, in the frame it always had 767ms
-   ❯ Eastwood Vale behind Eastgate (9)
-     ✓ leaves the coast as it is to the bit, before its ground is there and after 2962ms
-     ✓ has no step along its whole border, nor have the others 9230ms
-     ✓ is drawn as it is walked on: at the border and beyond it the corners of the picture are the ground 175ms
-     ✓ is entered by an open gate, on a road that goes on, and the other neighbors have theirs 898ms
-     ✓ has trees where they are drawn, none on the road, and beasts of its own 4333ms
-     × has walls of loose stone on the sheep hills of the Western Cape: one stands before them, and none is on a road 47ms
-     ✓ is theirs, far behind their lines, and the war on the coast does not know that it is there 273ms
-     ✓ goes again, and the coast is what it was 6ms
-     ✓ comes when somebody walks up to it, is under whoever is put right into it, and whoever falls there wakes up on the coast 3412ms
- ✓ packages/client/test/crags.test.ts (8 tests) 132ms
-
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  packages/server/test/nearBorder.test.ts > Eastwood Vale behind Eastgate > has walls of loose stone on the sheep hills of the Western Cape: one stands before them, and none is on a road
-AssertionError: expected { structures: [], …(2) } to be { structures: [], …(2) } // Object.is equality
-
-If it should pass with deep equality, replace "toBe" with "toStrictEqual"
-
-Expected: { structures: [], …(2) }
-Received: serializes to the same string
-
-
-Compared values have no visual difference.
-
- ❯ packages/server/test/nearBorder.test.ts:55:275
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed | 3 passed (4)
-      Tests  1 failed | 46 passed (47)
-   Start at  04:01:57
-   Duration  92.01s (tests 91%, transform 7%, import 2%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/nearBorder.test.ts,title=packages/server/test/nearBorder.test.ts > Eastwood Vale behind Eastgate > has walls of loose stone on the sheep hills of the Western Cape%3A one stands before them%2C and none is on a road,line=55,column=275::AssertionError: expected { structures: [], …(2) } to be { structures: [], …(2) } // Object.is equality%0A%0AIf it should pass with deep equality, replace "toBe" with "toStrictEqual"%0A%0AExpected: { structures: [], …(2) }%0AReceived: serializes to the same string%0A%0A%0ACompared values have no visual difference.%0A%0A ❯ packages/server/test/nearBorder.test.ts:55:275%0A%0A
