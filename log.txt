@@ -1,26 +1,32 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMarks.test.ts (21 tests) 16858ms
-   ✓ strength (3)
-     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 4913ms
-     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 5377ms
-   ✓ a share (2)
-     ✓ is put by only for whoever has done something for the place, within the week 3327ms
-     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 2898ms
- ✓ packages/server/test/frontRules.test.ts (15 tests) 2904ms
-   ✓ a place of theirs (5)
-     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 441ms
-   ✓ what we hold (5)
-     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 450ms
-     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 568ms
- ✓ packages/server/test/frontReign.test.ts (5 tests) 1672ms
-   ✓ whose land it is (2)
-     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1301ms
- ✓ packages/client/test/front-theatre.test.ts (4 tests) 321ms
+ ✓ packages/server/test/frontTrouble.test.ts (11 tests) 870ms
+   ✓ a war gate (4)
+     ✓ makes a place at peace a place at the front, and gives it its peace back 691ms
+ ✓ packages/server/test/frontPlaces.test.ts (8 tests) 4219ms
+   ✓ a place of theirs (4)
+     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1887ms
+     ✓ lets a wagon through on every way in every state 616ms
+   ✓ how it wakes (3)
+     ✓ forgets again when nobody comes 397ms
+     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 1210ms
+ ✓ packages/client/test/door-ahead.test.ts (13 tests) 3313ms
+   ✓ a place that is built ahead (8)
+     ✓ a place with nothing to build is there at once, and after one has waited for it as well 655ms
+     ✓ is given back if he turns round at the door, finished or half finished 901ms
+     ✓ waits as long as there is no time for it 601ms
+     ✓ stands back for a place somebody is waiting for 452ms
+ ✓ packages/server/test/frontSpots.test.ts (6 tests) 8130ms
+   ✓ what has a spot of its own on this land (6)
+     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 380ms
+     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 555ms
+ ✓ packages/client/test/near-way.test.ts (2 tests) 5177ms
+   ✓ Eastgate (2)
+     ✓ is led through in both directions, also by an arrow that was there before 2324ms
 
- Test Files  4 passed (4)
-      Tests  45 passed (45)
-   Start at  07:00:27
-   Duration  30.30s (tests 73%, transform 17%, import 10%)
+ Test Files  5 passed (5)
+      Tests  40 passed (40)
+   Start at  07:00:25
+   Duration  31.79s (tests 69%, transform 19%, import 12%)
 
