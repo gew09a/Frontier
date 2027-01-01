@@ -10,7 +10,7 @@ SWELL, ROLL, HUMPS = 0.5, 26.0, 15.0
 WEAR = dict(steps=12, k=0.045, m=0.42, creep=6.0, talus=2.8)
 SPRINGS = [(1500, -2600), (150, 2450), (-700, -1650), (1500, 420)]
 STILL = [(-150, 150, 180), (-1450, 470, 160)]
-POOLS = [('Fall Mere', 1142, -1668, 190, 96, -60, 181.0, 11.0), ('Long Mere', -830, 610, 400, 165, -10, 107.0, 9.0)]
+POOLS = [('Fall Mere', 1160, -1722, 158, 112, -60, 181.0, 11.0), ('Long Mere', -830, 610, 400, 165, -10, 107.0, 9.0)]
 # Where a river goes over an edge at once, and half how broad it is there.
 FALLS = [(1200, -1846, 13.0)]
 PASSES = [

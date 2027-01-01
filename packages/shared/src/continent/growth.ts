@@ -89,7 +89,7 @@ const b = (per: number, grove: number, groveM: number, kinds: readonly GrowthOdd
 export const BIOME_GROWTH: Readonly<Record<BiomeId, BiomeGrowth>> = alike({
   // ── Wet and mild ──
   meadow: b(9, 0.85, 90, [['fieldelm', 0.42, 0.85, 1.3], ['poplar', 0.2, 0.85, 1.25], ['appletree', 0.16, 0.9, 1.2], ['chestnut', 0.12, 0.85, 1.15], ['boulder', 0.1, 0.6, 1.1]]),
-  downs: b(8, 0.8, 70, [['hawthorn', 0.44, 0.8, 1.35], ['fieldelm', 0.22, 0.8, 1.15], ['beech', 0.12, 0.8, 1], ['menhir', 0.05, 0.7, 1.1], ['boulder', 0.17, 0.5, 1.2]], [['avenue', 0.16]]),
+  downs: b(8, 0.8, 70, [['hawthorn', 0.44, 0.8, 1.35], ['fieldelm', 0.22, 0.8, 1.15], ['beech', 0.12, 0.8, 1], ['menhir', 0.05, 0.7, 1.1], ['boulder', 0.17, 0.5, 1.2]], [['stonering', 0.12], ['avenue', 0.05]]),
   broadleaf: b(56, 0.35, 60, [['chestnut', 0.36, 0.9, 1.3], ['oak', 0.2, 0.92, 1.2], ['beech', 0.16, 0.92, 1.25], ['birch', 0.1, 0.9, 1.2], ['stump', 0.06, 0.5, 0.8], ['log', 0.06, 0.8, 1.2], ['boulder', 0.06, 0.8, 1.4]]),
   oldgrowth: b(40, 0.2, 60, [['redwood', 0.38, 0.8, 1.28], ['mossoak', 0.26, 0.85, 1.25], ['fir', 0.1, 0.8, 1.1], ['stump', 0.09, 0.8, 1.3], ['log', 0.1, 0.9, 1.5], ['boulder', 0.07, 1, 1.7]]),
   marsh: b(18, 0.6, 50, [['bogcypress', 0.5, 0.75, 1.2], ['willow', 0.2, 0.8, 1.05], ['snag', 0.16, 0.6, 0.95], ['log', 0.08, 0.7, 1.1], ['stump', 0.06, 0.4, 0.7]]),
@@ -128,7 +128,7 @@ export const BIOME_GROWTH: Readonly<Record<BiomeId, BiomeGrowth>> = alike({
   valemead: b(3, 0.88, 110, [['redoak', 0.34, 0.7, 1.05], ['goldbirch', 0.3, 0.8, 1.1], ['windthorn', 0.12, 0.7, 1.2], ['boulder', 0.24, 0.5, 1.4]]),
   larchwood: b(56, 0.35, 60, [['spruce', 0.44, 0.75, 1.25], ['larch', 0.2, 0.85, 1.1], ['goldbirch', 0.14, 0.8, 1.1], ['goldbeech', 0.08, 0.7, 0.95], ['snag', 0.04, 0.8, 1.1], ['boulder', 0.1, 0.9, 1.8]]),
   // The Western Moors: not one tree. What stands up is stone.
-  moorheath: b(5, 0.75, 60, [['tor', 0.04, 0.9, 1.4], ['crag', 0.2, 0.5, 1.3], ['menhir', 0.05, 0.7, 1.15], ['boulder', 0.71, 0.5, 1.7]], [['stonering', 0.12], ['avenue', 0.05]]),
+  moorheath: b(5, 0.75, 60, [['tor', 0.04, 0.9, 1.4], ['crag', 0.2, 0.5, 1.3], ['menhir', 0.05, 0.7, 1.15], ['boulder', 0.71, 0.5, 1.7]], [['avenue', 0.16]]),
   silvergrass: b(2, 0.85, 80, [['crag', 0.2, 0.5, 1.1], ['boulder', 0.72, 0.5, 1.5], ['menhir', 0.08, 0.6, 1]], [['avenue', 0.06]]),
   // The Western Cape: thorns bent by the wind, one here and one there.
   sheepdown: b(2.6, 0.85, 90, [['windthorn', 0.5, 0.6, 1.1], ['boulder', 0.5, 0.5, 1.3]]), wetsand: b(1.5, 0.7, 60, [['boulder', 0.6, 0.5, 1.3], ['log', 0.4, 0.6, 1]]),

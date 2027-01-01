@@ -32,7 +32,7 @@ def discs(m, v, g, seat, feet=(0.45, 2.7), road=None):
     for up in np.arange(feet[0], feet[1] + 0.01, 0.45): solid |= nd.map_coordinates(v.astype(np.float32), [(W - lo[2]) / st, (G + up - y0 - lo[1]) / st, (U - lo[0]) / st], order=1, cval=255) < 128
     solid = nd.binary_closing(np.pad(solid, 4), iterations=1)[4:-4, 4:-4]
     # Along her back goes a road, and under it a river: neither is in anybody's way.
-    if road: way = (np.abs(W) < 4.6) | (np.abs(U) < road - 1); solid &= ~way
+    if road: from oak import road as aside; way = (np.abs(W - aside(U)) < 4.5) | (np.abs(U) < road - 1); solid &= ~way
     room = nd.distance_transform_edt(~solid) > 1.3; lab, _ = nd.label(room); open_ = nd.binary_dilation(lab == lab[0, 0], iterations=2); solid |= ~open_ & (nd.distance_transform_edt(~solid) <= 30) & (~way if road else True)
     left, out, d0 = solid.copy(), [], nd.distance_transform_edt(solid)
     while len(out) < 260:

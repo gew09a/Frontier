@@ -11,12 +11,17 @@ from clay import Noise, block, cut, join, limb, look, packed
 from sitters import OUT, V
 
 
+# Where the middle of the road is beside her own middle line, as it comes to her and goes on: along her, aside. Read off the land (contRoads); only over the water does it run straight.
+ROAD = ((-60, -37, -25, -13, 0, 10, 16, 22, 28, 38, 49, 60), (-11.6, -6.2, -3.7, -1.4, 0, -.6, -1.8, -3.5, -6.0, -11.2, -16.8, -21.0))
+road = lambda x: np.interp(x, *ROAD).astype(np.float32)
+
+
 def oak(long, seed=4):
-    n, r = Noise(seed), np.random.default_rng(seed); foot = -long / 2 - 9.0; limbs = []
-    def way(pts, rs, k): limbs.extend((a, b, ra, rb, k) for a, b, ra, rb in zip(pts[:-1], pts[1:], rs[:-1], rs[1:]))
+    n, r = Noise(seed), np.random.default_rng(seed); foot = -long / 2 - 9.0; limbs = []; aside = float(road(foot - 2))
+    def way(pts, rs, k, off=0.0): pts = [(x, y, z + off) for x, y, z in pts]; limbs.extend((a, b, ra, rb, k) for a, b, ra, rb in zip(pts[:-1], pts[1:], rs[:-1], rs[1:]))
     # Her legs: out of the ground on both sides of the road, closing over it, and up as one trunk that leans out over the water.
-    way([(foot - 9, -7, -15), (foot - 5, 1, -11.5), (foot - 1, 11, -7), (foot + 1, 20, -2)], [6.5, 5.6, 5.6, 6.5], 4); way([(foot + 7, -8, -14), (foot + 5, 2, -11), (foot + 3, 12, -6), (foot + 2, 20, -1)], [5, 4.6, 5, 6], 4)
-    way([(foot - 9, -7, 14), (foot - 5, 1, 11.5), (foot - 2, 11, 7.5), (foot + 1, 20, 2)], [6.5, 5.6, 5.4, 6.5], 4); way([(foot + 8, -8, 14), (foot + 5, 2, 11), (foot + 3, 12, 7), (foot + 2, 20, 2)], [5, 4.4, 5, 6], 4)
+    way([(foot - 9, -7, -15), (foot - 5, 1, -11.5), (foot - 1, 11, -7), (foot + 1, 20, -2)], [6.5, 5.6, 5.6, 6.5], 4, aside); way([(foot + 7, -8, -14), (foot + 5, 2, -11), (foot + 3, 12, -6), (foot + 2, 20, -1)], [5, 4.6, 5, 6], 4, aside)
+    way([(foot - 9, -7, 14), (foot - 5, 1, 11.5), (foot - 2, 11, 7.5), (foot + 1, 20, 2)], [6.5, 5.6, 5.4, 6.5], 4, aside); way([(foot + 8, -8, 14), (foot + 5, 2, 11), (foot + 3, 12, 7), (foot + 2, 20, 2)], [5, 4.4, 5, 6], 4, aside)
     way([(foot + 1, 18, 0), (foot + 4, 28, 1), (foot + 9, 40, 0), (foot + 12, 50, -2)], [9.5, 8.6, 7.4, 5.5], 5)
     # Her back: one limb that came down on the other side long ago and has taken root there. Two lie beside each other, with a hollow worn along between them.
     way([(foot - 2, -4.5, -5), (foot + 9, -2.6, -4.4), (-long * 0.2, -4.2, -4.0), (long * 0.15, -4.0, -4.3), (long / 2 + 4, -3.6, -5.2), (long / 2 + 16, -5.2, -10), (long / 2 + 26, -10, -15)], [5.2, 4.8, 4.6, 4.3, 4.4, 3.8, 2.0], 3)
@@ -36,9 +41,9 @@ def oak(long, seed=4):
         q = p + 1.3 * np.stack([n.at(p, 13, j) for j in range(3)], -1); d = np.full(p.shape[:-1], 60, np.float32)
         for a, b, ra, rb, k in limbs: d = join(d, limb(q, a, b, ra, rb), k)
         # What goes over her keeps its height: the back is worn flat where feet and wheels have been for a thousand years.
-        deck = np.maximum(np.abs(p[..., 2]) - 3.9, p[..., 1] * -1 + 0.25); road = np.maximum(deck, p[..., 1] - 8.5 - 2 * np.cos(p[..., 2] * 0.3)); d = cut(d, np.maximum(road, np.abs(p[..., 0]) - long / 2 - 24), 0.8); d = join(d, np.maximum(np.maximum(np.abs(p[..., 2]) - 4.3, np.abs(p[..., 1] + 1.22) - 1.15), np.abs(p[..., 0]) - long / 2 - 5), 0.8)
+        beside = np.abs(p[..., 2] - road(p[..., 0])); deck = np.maximum(beside - 4.1, p[..., 1] * -1 + 0.25); free = np.maximum(deck, p[..., 1] - 8.5 - 2 * np.cos(beside * 0.3)); d = cut(d, np.maximum(free, np.abs(p[..., 0]) - long / 2 - 32), 0.8); d = join(d, np.maximum(np.maximum(beside - 4.3, np.abs(p[..., 1] + 1.22) - 1.15), np.abs(p[..., 0]) - long / 2 - 5), 0.8)
         rib = np.abs(n.at(p * V(.35, 1, 1), 3.4, 8)); up = np.abs(n.at(p * V(1, .3, 1), 3.2, 12)); w = np.clip((p[..., 1] - 8) / 8, 0, 1); f = np.where(p[..., 1] > 8, up * w + rib * (1 - w), rib)
-        return d + 0.95 * np.clip(0.30 - f, 0, 1) / 0.30 * np.clip((np.abs(p[..., 2]) - 3.6) / 1.2 + (p[..., 1] > 1.5), 0, 1) - 0.5 * n.fbm(p, 5, 2, 20)
+        return d + 0.95 * np.clip(0.30 - f, 0, 1) / 0.30 * np.clip((beside - 3.8) / 1.2 + (p[..., 1] > 1.5), 0, 1) - 0.5 * n.fbm(p, 5, 2, 20)
     return sdf, tips, foot
 
 
