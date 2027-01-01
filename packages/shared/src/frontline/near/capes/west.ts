@@ -1,0 +1,74 @@
+import { contHeight } from '../../../continent/index.ts';
+import { atan2, cos, hypot, sin } from '../../../exact.ts';
+import type { Structure } from '../../../frontier/layout.ts';
+import { mulberry32 } from '../../../rng.ts';
+import { neighborHere, onNear } from '../here.ts';
+
+/**
+ * The Western Cape when the sea has gone a mile out: more than a hundred ships on the sand, from boats for two to one with three masts, as they have lain there for a hundred years; and the port whose houses are hulls turned over. Nought of the
+ * zone lies at `WEST_AT` on the map of the coast. Where each ship lies is worked out from the ground, the same on both sides; what they look like is the page's affair (client render/frontline/capes/west.ts).
+ */
+export const WEST_AT = [-5120, -4800] as const;
+export type Hulk = 'dinghy' | 'smack' | 'cog' | 'brig' | 'great';
+/** Length, half the breadth, from keel to rail: as the page draws them (ships.ts). */
+export const HULKS: Readonly<Record<Hulk, readonly [length: number, half: number, deep: number]>> = { dinghy: [5.6, 1.05, 0.95], smack: [13, 2.3, 2.5], cog: [25, 4.4, 5.2], brig: [40, 6, 7.6], great: [66, 9.2, 12] };
+/** One ship, or one half of her: which part of her length, where the middle of that part is, how it has come to lie. */
+export interface Part { readonly from: number; readonly to: number; readonly x: number; readonly y: number; readonly z: number; readonly yaw: number; readonly heel: number; readonly pitch: number }
+export interface Wreck { readonly id: number; readonly kind: Hulk; readonly size: number; readonly x: number; readonly z: number; readonly seed: number; /** How much of her sides is gone, and of what stood on her. */ readonly strip: number; readonly holes: number; readonly rig: number; readonly parts: readonly Part[]; /** Only ribs are left: one walks through her. */ readonly bones: boolean; /** Keel to the sky. */ readonly over: boolean }
+/** Where she stands upright on the reef before the island: larger than any other, and hardly touched. */
+export const KING = { x: -2085, z: 1085, yaw: 0.62, size: 1.42 } as const;
+export const PORT = { x: -1775, z: 815 } as const;
+/** The sand: circles in which ships lie, and how many tries each gets. */
+const SAND: readonly (readonly [x: number, z: number, r: number])[] = [[-2450, 650, 560], [-2250, 1500, 620], [-2950, 1150, 520], [-1850, 1250, 340], [-2450, -150, 430], [-1900, 1950, 420]];
+const MANY: readonly (readonly [Hulk, number])[] = [['great', 15], ['brig', 27], ['cog', 31], ['smack', 27], ['dinghy', 16]];
+let here: { wrecks: readonly Wreck[]; houses: readonly HullHouse[]; lamps: readonly (readonly [number, number, number])[]; goods: readonly Structure[] } | null = null, listens = false;
+
+function wrecks(): Wreck[] {
+  const r = mulberry32(1883), out: Wreck[] = [], put = (kind: Hulk, x: number, z: number, yaw: number, size: number, how: number): void => {
+    const [L0, B0, D0] = HULKS[kind], L = L0 * size, B = B0 * size, D = D0 * size, seed = out.length * 13 + 5, side = r() < 0.5 ? -1 : 1, ground = (a: number, b: number): number => Math.min(contHeight(a, b), contHeight(a + sin(yaw) * L * 0.3, b + cos(yaw) * L * 0.3), contHeight(a - sin(yaw) * L * 0.3, b - cos(yaw) * L * 0.3)), lie = (heel: number): number => 0.1 * D - Math.max(0, B * sin(Math.abs(heel)) * 0.62 - 0.1 * D), base = { id: out.length, kind, size, x, z, seed };
+    const whole = (heel: number, pitch: number, sunk: number): Part[] => [{ from: 0, to: 1, x, y: ground(x, z) - sunk, z, yaw, heel: heel * side, pitch }];
+    if (how < 0.24 && L > 20) {
+      // Broken in two: each half has come to lie in its own way.
+      const cut = 0.42 + r() * 0.16, gap = L * (0.05 + r() * 0.07), parts = [[0, cut, -1], [cut, 1, 1]].map(([from, to, s]): Part => { const mid = ((from! + to!) / 2 - 0.5) * L + s! * gap, off = (r() - 0.5) * B * 1.2, turned = yaw + (r() - 0.5) * 0.7, heel = (s! > 0 ? 0.15 : 0.42) + r() * 0.35, px = x + sin(yaw) * mid + cos(yaw) * off, pz = z + cos(yaw) * mid - sin(yaw) * off; return { from: from!, to: to!, x: px, y: ground(px, pz) - lie(heel), z: pz, yaw: turned, heel: heel * (r() < 0.75 ? side : -side), pitch: s! * (0.03 + r() * 0.1) }; });
+      out.push({ ...base, strip: 0.12 + r() * 0.3, holes: 0.25 + r() * 0.35, rig: 0.25 + r() * 0.6, parts, bones: false, over: false });
+    } else if (how < 0.44) out.push({ ...base, strip: 0.95, holes: 0.5, rig: 0, parts: whole(r() * 0.16, (r() - 0.5) * 0.05, D * 0.16), bones: true, over: false });
+    else if (how < 0.53) out.push({ ...base, strip: 0.05 + r() * 0.2, holes: 0.3, rig: 0, parts: whole(0.1 + r() * 0.2, 0, -D * (kind === 'dinghy' ? 0.92 : 0.74)), bones: false, over: true });
+    else if (how < 0.64 && L > 12) out.push({ ...base, strip: 0.15, holes: 0.35, rig: 0.5, parts: whole(0.2 + r() * 0.3, -(0.3 + r() * 0.28), L * 0.13 + D * 0.1), bones: false, over: false });
+    else { const heel = how < 0.86 ? 0.35 + r() * 0.5 : 0.06 + r() * 0.14; out.push({ ...base, strip: r() * 0.3, holes: 0.1 + r() * 0.35, rig: 0.35 + r() * 0.75, parts: whole(heel, (r() - 0.5) * 0.06, lie(heel)), bones: false, over: false }); }
+  };
+  const [ox, oz] = WEST_AT; put('great', KING.x + ox, KING.z + oz, KING.yaw, KING.size, 0.99);
+  for (const [kind, many] of MANY) for (let n = 0, tries = 0; n < many && tries < 4000; tries++) {
+    const c = SAND[Math.floor(r() * SAND.length)]!, a = r() * 6.2832, d = Math.sqrt(r()) * c[2], x = ox + c[0] + sin(a) * d, z = oz + c[1] + cos(a) * d, yaw = r() * 6.2832, size = 0.88 + r() * 0.3, how = r(), L = HULKS[kind][0] * size, y = contHeight(x, z); if (y < -0.55 || y > 1.9 || hypot(x - ox - PORT.x, z - oz - PORT.z) < 190 + L / 2) continue;
+    if (out.some((w) => hypot(w.x - x, w.z - z) < (HULKS[w.kind][0] * w.size + L) * 0.56 + 5)) continue;
+    // All of her on the sand, no half in a runnel.
+    const e = [0.45, -0.45].map((k) => contHeight(x + sin(yaw) * L * k, z + cos(yaw) * L * k)); if (e.some((v) => v < -1.3 || v > 3)) continue; put(kind, x, z, yaw, size, how); n++;
+  }
+  return out;
+}
+/** A house whose roof is a hull: keel to the sky, on walls of stone. */
+export interface HullHouse { readonly x: number; readonly y: number; readonly z: number; readonly yaw: number; readonly size: number; readonly big: boolean; readonly seed: number; readonly foot: number }
+export const HULL_ROOF = { small: [17, 3.9], big: [27, 5.5] } as const;
+function port(): { houses: HullHouse[]; lamps: [number, number, number][]; goods: Structure[] } {
+  const r = mulberry32(77), houses: HullHouse[] = [], lamps: [number, number, number][] = [], goods: Structure[] = [], [ox, oz] = WEST_AT, road: readonly (readonly [number, number])[] = [[-1480, 700], [-1640, 790], [-1790, 870], [-1900, 960]];
+  const toRoad = (x: number, z: number): number => { let d = Infinity; for (let i = 1; i < road.length; i++) { const [ax, az] = road[i - 1]!, [bx, bz] = road[i]!, dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); d = Math.min(d, hypot(x - ax - dx * t, z - az - dz * t)); } return d; };
+  const LOOSE = ['fish_rack', 'barrels', 'crates', 'rowboat', 'drying_sail', 'fish_rack', 'log_pile', 'barrels', 'rowboat'] as const;
+  for (let tries = 0; tries < 900 && houses.length < 44; tries++) {
+    const u = r(), i = Math.min(2, Math.floor(u * 3)), t = u * 3 - i, [ax, az] = road[i]!, [bx, bz] = road[i + 1]!, l = hypot(bx - ax, bz - az), s = r() < 0.5 ? -1 : 1, off = (11 + Math.floor(r() * 3) * 24 + r() * 5) * s, x = ax + (bx - ax) * t - ((bz - az) / l) * off, z = az + (bz - az) * t + ((bx - ax) / l) * off, big = r() < 0.3, [L, B] = HULL_ROOF[big ? 'big' : 'small'], size = 0.9 + r() * 0.25;
+    // Her stern to the lane, as a house turns its gable to the street.
+    const yaw = atan2(-((bz - az) / l) * s, ((bx - ax) / l) * s) + Math.PI + (r() - 0.5) * 0.36, mx = x, mz = z; if (toRoad(mx, mz) < (L * size) / 2 + 3.4 || houses.some((h) => hypot(h.x - mx - ox, h.z - mz - oz) < ((h.big ? 27 : 17) * h.size + L * size) * 0.36 + 3)) continue;
+    const c = [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([p, q]) => contHeight(mx + ox + cos(yaw) * B * p! + sin(yaw) * L * 0.42 * q!, mz + oz - sin(yaw) * B * p! + cos(yaw) * L * 0.42 * q!)), low = Math.min(...c), top = Math.max(...c); if (low < 0.9 || top - low > 4.4) continue;
+    houses.push({ x: mx + ox, y: (low + top) / 2 + 0.2, z: mz + oz, yaw, size, big, seed: Math.floor(r() * 1e6), foot: top - low + 1.4 });
+    const side = r() < 0.5 ? -1 : 1, px = mx + ox - sin(yaw) * (L * size * 0.5 + 1.2) + cos(yaw) * side * (B + 0.6), pz = mz + oz - cos(yaw) * (L * size * 0.5 + 1.2) - sin(yaw) * side * (B + 0.6); if (toRoad(px - ox, pz - oz) < 3.6) continue; if (r() < 0.45) lamps.push([px, contHeight(px, pz), pz]); else goods.push({ kind: LOOSE[Math.floor(r() * LOOSE.length)]!, x: px, z: pz, yaw: yaw + r(), s: 1, seed: Math.floor(r() * 1e6) });
+  }
+  // Who holds it now.
+  const vhar = (kind: Structure['kind'], x: number, z: number, yaw: number): void => { goods.push({ kind, x: x + ox, z: z + oz, yaw, s: 1, seed: goods.length }); };
+  vhar('vhar_firetower', -1862, 905, 2.4); vhar('vhar_banner', -1890, 938, 2.2); vhar('vhar_banner', -1903, 922, 2.2); vhar('vhar_banner', -1502, 722, 5.2); vhar('vhar_banner', -1512, 704, 5.2); vhar('vhar_hide', -1850, 922, 2.2); vhar('vhar_cages', -1838, 912, 2.3); vhar('vhar_torch', -1896, 946, 2.2);
+  return { houses, lamps, goods };
+}
+const all = () => { if (!listens) { listens = true; onNear((_t, n) => { if (n.id === 'westcape') here = null; }); } return here ??= { wrecks: wrecks(), ...port() }; };
+/** None while the ground of the cape is not here. */
+export const capeWrecks = (): readonly Wreck[] => (neighborHere('westcape') ? all().wrecks : []);
+export const capePort = (): { readonly houses: readonly HullHouse[]; readonly lamps: readonly (readonly [number, number, number])[]; readonly goods: readonly Structure[] } => (neighborHere('westcape') ? all() : { houses: [], lamps: [], goods: [] });
+/** The horn that once called everybody off the sand, on the head beside the port; and ships of the Vhar out where the water is. x, z, which way. */
+export const HORN = { x: -1640, z: 905, yaw: 3.9 } as const;
+export const OFF_SHORE: readonly (readonly [x: number, z: number, yaw: number])[] = [[-3720, 900, 2.1], [-3820, 1500, 0.5], [-3600, 250, 4.4]];
