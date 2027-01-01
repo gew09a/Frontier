@@ -13,26 +13,44 @@ It is a test bench, not a part of the world: nothing is saved, nobody earns anyt
 | **The field**, alone | Any enemy of the game, and groups of them: one, two, a pack with a caster, hounds, a heavy one with helpers, waves that grow |
 | **For whoever works on classes** | Change class, power, ranks, talents and gear at any time; start again at once; everybody full of health; empty places filled by bots; a meter that says what each ability did |
 
-## How the work is divided
+## Who is in charge
 
-**The keeper builds the seams, this afternoon** (branch `source`, watch for "Proving Ground: the seams"). Do not build these yourself, they lie in the engine that people are playing on:
+**You are.** The second developer decides what this mode is and how it plays, and his Claude builds all of it, the parts in the engine as well. The keeper of the game gives specifications and art when asked, reads what is handed in, and merges. What this page says about the how is a suggestion; what the table above says is the order.
 
-1. `npm run proving` and a third choice on the start screen of a sandbox. A server with your two zones, nothing saved.
-2. Players who can fight each other: `zone.rivals`, asked by every ability, circle, aura, pet and by the page (red names, who can be targeted). Falling costs nothing. It reads your numbers in `shared/src/proving/pvp.ts` (damage, healing, how long stuns and slows last on players).
-3. Groups of up to 25.
-4. Messages in both directions that go to your code unread: `{ t: 'proving', ... }`, checked by your own schema.
-5. Changes of class numbers that count only in The Crossing and here, so that the first world stays as it is: `shared/src/proving/classes.ts`, a list of what is different.
-6. Five files with next to nothing in them, yours from then on: `shared/src/proving/index.ts`, `shared/src/proving/pvp.ts`, `shared/src/proving/classes.ts`, `server/src/world/proving/index.ts`, `client/src/ui/proving/index.ts`. **Do not create these five yourself**; everything else in the folders is yours from the first minute.
+**Your own folders:** `packages/shared/src/proving/`, `packages/server/src/world/proving/`, `packages/client/src/ui/proving/`, `packages/client/src/render/env/proving/`, `tests/bots/proving/`, tests called `proving*.test.ts`, `docs/guests/proving_ground.md`, `docs/guests/classes.md`. Branch `guest/proving_ground`.
 
-**You build everything else.** Yours: `packages/shared/src/proving/`, `packages/server/src/world/proving/`, `packages/client/src/ui/proving/`, `packages/client/src/render/env/proving/`, `tests/bots/proving/`, tests called `proving*.test.ts`, `docs/guests/proving_ground.md`. Branch `guest/proving_ground`, `node scripts/guest/check.mjs proving_ground`. The five rules of GUEST.md hold.
+**The engine, for this piece only:** rule 3 of GUEST.md (nothing but your own files) does not hold here. Change what the mode needs, small and in commits of their own, so that three things stay true:
+
+1. Where the mode is not switched on, everything is as before, in both worlds: the tests there are stay green unchanged.
+2. Players can fight each other only in zones of this mode.
+3. Class numbers and abilities of yours count in The Crossing and here, never in the first world, which people are playing with saved characters.
+
+Not to be touched, as ever: migrations and what is saved, accounts, the admin page, GitHub's workflows, anything about going online. `node scripts/guest/check.mjs proving_ground` lists the engine files you have changed and is red only for those.
+
+**Where the engine has to give, as far as the keeper has looked** (so that you need not search):
+
+| What | Where |
+|---|---|
+| Who can hurt whom | `isHostile` and `inCircle(zone, side, ...)` in `server/src/sim/combat/rules.ts`; both go by `kind`. Asked in `damage.ts` (63, 148), `effects.ts` (43 to 48, 166, 182, 243), `auras.ts` 118, `fields.ts` 40. A question to the zone, `zone.rivals?.(a, b)`, that no other zone has, would do |
+| Whom a player attacks by himself, and whether he is in a fight | `autoAttack.ts` 43, `resources.ts` 20 to 40: both look only among `zone.enemies` |
+| Abilities and their checks | `playerCasts.ts`; pets `companions.ts`; warned ground `telegraphs.ts`; falling `death.ts` (no loss, no loot, no credit here) |
+| On the page | whoever asks for `kind === 'enemy'` (36 places in `client/src`): targets, Tab, names and bars, marks on the ground |
+| A server with zones of its own | `createWorld(defs, seed, now, { start })` in `server/src/sim/world.ts` takes any zones; `server.ts` 151: with `zones` given WORLD=frontline does not lay out its land. `ZoneId` and `ZONES` in `shared/src/zones.ts`. A start command: copy `scripts/sandbox.mjs` |
+| A third choice on the start screen | how the second world stands beside the first: `server/src/neighbour.ts`, `shared/src/which.ts`, `shared/src/frontline/world.ts` |
+| Groups over five | `server/src/world/party/parties.ts` |
+| Messages | `shared/src/protocol.ts`, `server/src/net/gateway.ts` |
+| Class, power, ranks at a word | `server/src/dev/ready.ts`, `gearCommands.ts`; for bots `dress` in `tests/bots/frontPower.ts`, `school` in `tests/bots/school.ts` |
+| What classes are made of | `shared/src/data/classes.ts`, `data/abilities/`, `talents/trees/` |
+
+**Art:** the grounds can stand out of pieces that exist (`client/src/render/env/`, `client/src/render/frontline/`). If you want something of the art team for it (walls, pillars, banners, a boss's body, arena props), write in issue 49 what it is, how large, and what it is for. The keeper passes it on and brings you what comes back.
 
 ## Order of work
 
 **Little is left of your limit until about 17:00 today. So: part A only, in this order, each step committed and pushed by itself. Read nothing but this page and the files it names. Run only your own tests. No long measurements, no pictures, no polishing.** Parts B to D after the reset.
 
-### A. Without the seams (now)
+### A. What stands by itself (now)
 
-All of it data and pure functions, no socket, no page. `tests/bots/arena.ts` runs the real fight on a stepped clock: `createArena`, and `emptyField` in it shows how a zone is made out of `SANDBOX`. Until the seams are there your zones take the id `'sandbox'`.
+All of it data and pure functions, no socket, no page. `tests/bots/arena.ts` runs the real fight on a stepped clock: `createArena`, and `emptyField` in it shows how a zone is made out of `SANDBOX`. Until the mode has ids of its own your zones take the id `'sandbox'`.
 
 1. `shared/src/proving/grounds.ts`: the two zones as `ZoneDef` (model: `SANDBOX` in `shared/src/zones.ts`; `Collider` in `shared/src/world.ts`). What is higher than 1.6 m breaks the line of sight. Decks and ramps go into `height(x, z)`; `climb` and `cliff` say what is too steep. Where each side starts, for up to five; where a boss stands, where 25 people stand. Test: everybody can walk from his gate to every spot; no start sees another one; no spot is shut in.
 2. `shared/src/proving/modes.ts`: the seven modes as a table (id, how many, which ground, how long at most, rounds).
@@ -43,17 +61,18 @@ All of it data and pure functions, no socket, no page. `tests/bots/arena.ts` run
 
 Stop wherever the limit ends. Write into `docs/guests/proving_ground.md` in ten lines what stands and what comes next, and open the draft pull request (`gh pr create --base source --draft`, title `guest: proving_ground`).
 
-### B. With the seams: a mode one can play
+### B. A mode one can play
+First that two players can hurt each other, by every ability, in a flat pit after one command (`npm run proving`, nothing saved). Then:
 Server: match, gates, start and end, filling up with bots, everybody restored, the meter kept. Page: one window (choose mode, class, power, ranks, talents, sides; start; again), count down, score, the meter after each round. Ground and walls drawn plainly out of pieces that exist. First 1v1, then the single person, then a boss for five, then the rest.
 
 ### C. Bots that fight each other
 `tests/bots/rotations.ts` has how each class is played against enemies. Against players they need: line of sight, keeping a distance, interrupting, saving the way out, changing target. Then the table that says where the classes stand: each against each in 1v1, all line-ups in 3v3, and for bosses what each class brings.
 
 ### D. The classes
-What a class feels like in the hand comes first, the table second: is there always something to do, does every key matter, can one see what has hit one, is there an answer to everything. Findings and proposals in `docs/guests/classes.md`, for each class: what it is for, what is missing, what goes. Numbers, costs, times and ranges of what exists: change them in `shared/src/proving/classes.ts`, measured before and after. New abilities, another resource, a new class: a page first, and the second developer says yes.
+What a class feels like in the hand comes first, the table second: is there always something to do, does every key matter, can one see what has hit one, is there an answer to everything. Findings and proposals in `docs/guests/classes.md`, for each class: what it is for, what is missing, what goes. Numbers, costs, times and ranges of what exists: keep what differs in one list that is put over the tables outside the first world (say `shared/src/proving/classes.ts`), measured before and after. New abilities, another resource, a new class: a page first, and the second developer says yes.
 
 ## What it has to be
 - **Players are better than bots.** Take every number out of bots as the slow end.
 - The server decides everything; the page asks.
 - No names, pictures or maps from other games. Plain words in the windows. No names of people anywhere, the repository becomes public.
-- Nobody merges but the keeper. He reads what you hand in the same day; into the owner's version first, online only when he says so.
+- Nobody merges but the keeper. He reads what you hand in the same day; into the owner's version first, online only when he says so. Hand in often: each part as soon as it can be started.

@@ -26,3 +26,10 @@ it('knows a line that grew from one that changed', () => {
   expect(grew('const a = [...X, ...Y];', 'const a = [...X, ...Z];')).toBe(false);
 });
 it('names lists that exist', () => { for (const p of LISTS) expect(existsSync(new URL(`../../../${p}`, import.meta.url)), p).toBe(true); });
+it('leaves the engine to whoever is in charge of a mode, but not what is saved or how the game goes online', () => {
+  const engine: string[] = [], m = (path: string): ReturnType<typeof file> => file(path, { status: 'M' });
+  expect(judge('proving_ground', [file('packages/shared/src/proving/match.ts'), m('packages/shared/src/proving/index.ts'), file('packages/shared/test/provingMatch.test.ts'), file('tests/bots/proving/solo.ts'), m('packages/server/src/sim/combat/rules.ts'), m('package.json')], false, engine)).toEqual([]);
+  expect(engine).toEqual(['packages/server/src/sim/combat/rules.ts', 'package.json']);
+  for (const p of ['packages/server/migrations/030_x.sql', 'packages/server/src/db/world.ts', 'packages/server/src/admin/desk.ts', 'packages/server/src/auth/session.ts', '.github/workflows/check.yml', 'scripts/guest/check.mjs', 'scripts/start.mjs', 'GUEST.md']) expect(judge('proving_ground', [m(p)]), p).toHaveLength(1);
+  expect(judge('sunken_mill', [m('packages/server/src/sim/combat/rules.ts'), file('packages/shared/src/proving/match.ts')])).toHaveLength(2);
+});

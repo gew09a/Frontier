@@ -30,7 +30,7 @@ Then read, in this order and nothing more to begin with: AGENTS.md (hard rules),
 
 ## First of all: the Proving Ground
 
-Since 1 January 2027 there is one job before all others: [docs/PROVING_GROUND.md](docs/PROVING_GROUND.md), a game mode of its own for how the classes play, against each other, against bosses for 3 to 25 people, and alone. With it go the classes themselves and how a fight flows: where this page says below that the numbers of the fight and new classes are not for guests, that page counts.
+Since 1 January 2027 there is one job before all others: [docs/PROVING_GROUND.md](docs/PROVING_GROUND.md), a game mode of its own for how the classes play, against each other, against bosses for 3 to 25 people, and alone. **The second developer and his Claude are in charge of it**, and of the classes and how a fight flows. Where that page says something else than this one (the engine, the numbers of the fight, new classes), that page counts.
 
 ## The Crossing: what guests work on now
 
