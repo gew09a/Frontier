@@ -60,6 +60,8 @@ ROCK_TINT = '#5c6166'
 def grows(g):
     s = g['smooth']; flat = s(60, 10, g['inland']) * s(3.2, 1.2, g['h'])
     rough = s(0.15, 0.4, 0.8 * g['n1'] + 0.4 * g['n2'] + 0.5 * s(130, 210, g['h']) - 0.1)
+    # High up in the pass heath would lie under snow.
+    rough = rough * s(300, 262, g['h'])
     wet = s(26, 6, g['water']) * s(0.25, 0.1, g['steep']) * s(-0.2, 0.2, g['n2'])
     return (g['inland'] < 40).astype(np.uint8), dict(sheepdown=1.1 * (1 - 0.8 * rough) * (1 - flat), heath=0.85 * rough * (1 - flat), wetsand=3.2 * flat, marsh=0.6 * wet * (1 - flat), seacliff=0.9 * s(80, 30, g['inland']) * s(14, 30, g['h']))
 
