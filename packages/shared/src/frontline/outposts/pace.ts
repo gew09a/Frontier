@@ -36,12 +36,16 @@ const CALM: Answer = { share: 0, men: 1, come: 1, rate: 1, more: 0, tier: 0, fre
 export const surgeAt = (a: Pick<Answer, 'surge'>, felt: number, what: 'men' | 'come'): number => 1 + a.surge * PACE.surge[what] * Math.min(1, felt / PACE.surge.felt);
 export const answerAt = (net: Net, all: Readonly<Record<LandId, Answer>>, site: number): Answer => { const s = net.sites[site]!, l = s.post ? s.post.of && landOf(s.post.of) : landOf(s.id as NodeId); return (l && all[l]) || CALM; };
 
+/** Our army digs in round a place it has just taken, and goes on from there only after so long: whether a place still waits for that, and for how many ms. */
+export const restsAt = (w: { readonly now: number; readonly nodes: Readonly<Record<NodeId, { readonly ownSince: number }>> }, plan: FrontPlan, id: NodeId): number => (id === homeOf(plan).id ? 0 : Math.max(0, PACE.march.after * sizeOfZone(landOf(id)) - (w.now - w.nodes[id].ownSince)));
 /**
- * How far our men go: to outposts in the ground of a place that is ours, and of one next to such a place by road. Beyond that no wagon gets through past the towns in between: whoever takes an
+ * How far our men go: to outposts in the ground of a place that is ours, and of one next to such a place by road, once they have dug in there (`rests`). A place that
+ * somebody has stormed beyond that stands alone with its garrison. Beyond that no wagon gets through past the towns in between: whoever takes an
  * outpost there holds it alone, for as long as he likes, and nobody joins it to our lines. So the war goes from town to town, and nobody walks past one.
  */
-export function reachOf(plan: FrontPlan, side: Places['side']): ReadonlySet<NodeId> {
-  const home = homeOf(plan).id, out = new Set<NodeId>([home]), ours = (id: NodeId): boolean => id === home || side(id) === 'ours'; for (const n of plan.nodes) if (ours(n.id)) out.add(n.id); for (const w of plan.ways) { if (ours(w.a)) out.add(w.b); if (ours(w.b)) out.add(w.a); } return out;
+export function reachOf(plan: FrontPlan, side: Places['side'], rests: (id: NodeId) => boolean = () => false): ReadonlySet<NodeId> {
+  const home = homeOf(plan).id, out = new Set<NodeId>([home]), on = (id: NodeId): boolean => id === home || (side(id) === 'ours' && !rests(id));
+  for (const n of plan.nodes) if (on(n.id)) out.add(n.id); for (const w of plan.ways) { if (on(w.a)) out.add(w.b); if (on(w.b)) out.add(w.a); } return out;
 }
 
 // ── Towns go hungry ─────────────────────────────────────────────────────────────

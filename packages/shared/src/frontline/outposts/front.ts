@@ -7,6 +7,7 @@ import { campsWith, fieldOf, type PushField } from './push/field.ts';
 import { ranksOf, type Rank } from './ring.ts';
 import { sideOf, warAt, type OutpostsWar, type Places } from './state.ts';
 import { HEAT, MEN, POST } from './tuning.ts';
+import type { NodeId } from '../types.ts';
 import type { Net, Side } from './types.ts';
 
 /** What follows from who has what: who stands at the front, who can be reached by his own people, how far one builds there, and who is wanted where. Pure questions, all of the net at once. */
@@ -25,10 +26,10 @@ type Still = Omit<Lay, 'ours' | 'push'>;
 const last = new WeakMap<Net, { key: string; lay: Still }[]>();
 /** All of it follows from who has what, and that seldom changes: the last few answers are kept. */
 export function layOf(net: Net, o: OutpostsWar, p: Pick<Places, 'side' | 'reach'>, home: number): Lay {
-  const side = net.sites.map((_, i) => sideOf(net, o, p, i)), whole = (lay: Still): Lay => { const push = fieldOf(net, o, lay.side); return { ...lay, camp: campsWith(push, lay), ours: ourLay(net, o, side), push }; }; let key = p.reach ? `${home}r` : `${home}`; for (let i = 0; i < side.length; i++) key += side[i] === 'ours' ? '1' : side[i] === 'theirs' ? '2' : '0';
-  let had = last.get(net); if (!had) last.set(net, had = []); const same = had.find((q) => q.key === key); if (same) return whole(same.lay); const lay = work(net, side, p, home); had.unshift({ key, lay }); if (had.length > 3) had.pop(); return whole(lay);
+  const side = net.sites.map((_, i) => sideOf(net, o, p, i)), whole = (lay: Still): Lay => { const push = fieldOf(net, o, lay.side); return { ...lay, camp: campsWith(push, lay), ours: ourLay(net, o, side), push }; }; const to = p.reach?.(); let key = to ? `${home}r${[...to].join()} ` : `${home} `; for (let i = 0; i < side.length; i++) key += side[i] === 'ours' ? '1' : side[i] === 'theirs' ? '2' : '0';
+  let had = last.get(net); if (!had) last.set(net, had = []); const same = had.find((q) => q.key === key); if (same) return whole(same.lay); const lay = work(net, side, to, home); had.unshift({ key, lay }); if (had.length > 3) had.pop(); return whole(lay);
 }
-function work(net: Net, side: readonly (Side | null)[], p: Pick<Places, 'side' | 'reach'>, home: number): Still {
+function work(net: Net, side: readonly (Side | null)[], to: ReadonlySet<NodeId> | undefined, home: number): Still {
   const n = net.sites.length, next = (i: number): readonly number[] => net.near[i]!;
   const touch = besides(net), front = side.map((s, i) => s !== null && (next(i).some((j) => side[j] !== s) || touch[i]!.some((j) => side[j] !== s && side[j] !== null))), fed = new Array<boolean>(n).fill(false), list: number[] = [];
   // Round the portal it is ours whatever happens.
@@ -39,7 +40,7 @@ function work(net: Net, side: readonly (Side | null)[], p: Pick<Places, 'side' |
   // First all one gets to without passing one of theirs, then row after row of theirs.
   for (const i of way) for (const j of next(i)) if (deep[j] === Infinity && side[j] !== 'theirs') { deep[j] = 0; way.push(j); }
   for (let row = way; row.length;) { const then: number[] = []; for (const i of row) for (const j of next(i)) if (deep[j] === Infinity) { deep[j] = deep[i]! + 1; then.push(j); } row = then; }
-  const to = p.reach?.(), reach = net.sites.map((s) => !to || !s.post || s.post.of === null || to.has(s.post.of));
+  const reach = net.sites.map((s) => !to || !s.post || s.post.of === null || to.has(s.post.of));
   const camp = campsOf(net, side, front); return { side, front, fed, deep, reach, camp, rank: ranksOf(net, side, front, fed, camp) };
 }
 /** Theirs, sticking out into ground that is no longer theirs, with one way back at most: they do not wait there until they are cut off, but take it apart and go. A crossing they hold. */

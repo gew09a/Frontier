@@ -74,7 +74,7 @@ export function groundOf(plan: FrontPlan, x: number, z: number): NodeId | null {
   const k = g.owner[r * g.n + c]!; return k < 0 ? null : plan.nodes[k]!.id;
 }
 /** All that is asked of the war here: the server has it, and the page has it off the wire. */
-export type Phases = (id: NodeId) => { readonly phase: Phase; readonly keeping?: boolean; /** Our siege camp before it (war/yards.ts). */ readonly before?: unknown } | undefined;
+export type Phases = (id: NodeId) => { readonly phase: Phase; readonly keeping?: boolean; /** Our army does not go on from there yet, for so many ms (outposts/pace.ts). */ readonly rests?: number; /** Our siege camp before it (war/yards.ts). */ readonly before?: unknown } | undefined;
 /** For the line a place is ours as soon as wagons are on their way to it; while a banner is fought for the old line still stands. */
 export const holds = (p: { readonly phase: Phase; readonly keeping?: boolean } | undefined): boolean => p !== undefined && (p.phase === 'staging' || p.phase === 'front' || p.phase === 'pacified' || (p.phase === 'contested' && p.keeping === true));
 type WarLike = { readonly nodes: Readonly<Record<NodeId, { readonly phase: Phase; readonly contest?: { readonly why: 'taking' | 'keeping' } | null; readonly before?: unknown }>> };
