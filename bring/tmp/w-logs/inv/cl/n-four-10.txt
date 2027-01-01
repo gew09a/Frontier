@@ -1,0 +1,27 @@
+0 min: ours 23 (+0 -0, 0 fell to us by themselves), 301 men out, 1720 in places, surge 0.0
+   push   small 0 with 0.0 (none 0); camps 0 with 0.0, stage 0.0 most 0.0
+   quiet  small 18 with 3.0 (none 0); camps 5 with 9.0, stage 2.0 most 2.0
+   attacks 0, with 0; large none
+60 min: ours 28 (+5 -2, 1 fell to us by themselves), 317 men out, 1461 in places, surge 0.0
+   push   small 12 with 3.4 (none 1); camps 7 with 4.1, stage 1.4 most 2.0
+   quiet  small 5 with 3.0 (none 0); camps 2 with 9.0, stage 2.0 most 2.0
+   attacks 17, with 50; large none
+120 min: ours 32 (+10 -6, 2 fell to us by themselves), 338 men out, 1486 in places, surge 0.0
+   push   small 14 with 3.6 (none 1); camps 6 with 5.0, stage 1.4 most 2.1
+   quiet  small 6 with 3.0 (none 0); camps 2 with 13.0, stage 2.1 most 2.1
+   attacks 15, with 55; large 98' retake 7:4, 102' retake 7:4, 116' retake 7:4
+   grown: o143 to 2.0, 508 m from the last one taken
+180 min: ours 35 (+15 -10, 2 fell to us by themselves), 359 men out, 1477 in places, surge 0.0
+   push   small 19 with 3.8 (none 0); camps 9 with 6.7, stage 1.5 most 2.2
+   quiet  small 4 with 3.0 (none 0); camps 1 with 12.0, stage 2.1 most 2.1
+   attacks 15, with 49; large none
+   they see [{"id":678,"since":9635000,"x":627,"z":-791,"tip":"o1049","mass":2.83,"people":4,"knot":4,"force":0.19,"ahead":["o143","o0","o15"],"town":"shore.5","nextAt":10715000}]
+240 min: ours 41 (+20 -10, 3 fell to us by themselves), 366 men out, 1476 in places, surge 0.0
+   push   small 19 with 3.9 (none 1); camps 9 with 8.0, stage 1.8 most 2.5
+   quiet  small 3 with 3.0 (none 0); camps 1 with 10.0, stage 2.1 most 2.1
+   attacks 17, with 59; large 197' retake 7:4, 239' retake 7:4
+   they see [{"id":678,"since":9635000,"x":527,"z":-684,"tip":"o423","mass":3.08,"people":4,"knot":4,"force":0.23,"ahead":["o143","o0","o15"],"town":"shore.5","nextAt":13310000}]
+   grown: o0 to 2.3, 781 m from the last one taken
+   grown: o15 to 2.2, 720 m from the last one taken
+the rules alone, a step of 15 s: 22.30 ms, half 19.27, 90 of 100 33.42, 99 56.85, 999 of 1000 363.82, worst 363.82
+25.10 ms a step, 24 s
