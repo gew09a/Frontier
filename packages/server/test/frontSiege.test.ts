@@ -13,6 +13,14 @@ function game() {
   const world = m.world.createWorld([m.s.CONTINENT], 3, 0, { start: 'continent' }), zone = world.startZone, p: PlayerEntity = m.world.spawnPlayer(zone, 'Orla', 'warrior'); p.god = true; let now = 0; const f = m.state.warIn(zone)!;
   return { zone, p, f, /** `still`: he touches no key. */ step(ms: number, still = false) { for (let t = 0; t < ms; t += 50) { if (!still) p.lastInputAt = now; m.world.tickWorld(world, now += 50); p.outbox.length = 0; for (const q of zone.faults.splice(0)) throw new Error(q.what, { cause: q.err }); } } };
 }
+describe('whoever holds a post', () => {
+  it('holds it as long as he stands there, without touching a key for six minutes', () => {
+    const g = game(); g.step(1000); const d = m.o.postNear(g.f, g.f.plan.portal.x, g.f.plan.portal.z, (id) => { const w = g.f.war.front!.posts[id]!; return w.by === 'theirs' && w.men >= 2 && w.built < 2; })!; m.tele.teleportPlayer(g.zone, g.p, d.x + 3, d.z + 3); g.step(2000);
+    // Nobody can join it, and nobody comes for it: he waits.
+    const q = (): NonNullable<typeof g.f.war.front>['posts'][OutpostId] => g.f.war.front!.posts[d.id]!; for (const e of [...g.zone.enemies.values()]) if (m.o.outpostSpawn(e.slot?.spawn)?.outpost === d.id) { e.credit.add(g.p.id); m.death.die(g.zone, e, g.p.id); } g.step(32_000); expect(q().held?.by).toBe('ours');
+    for (let i = 0; i < 12; i++) { const h = q().held; if (!h) break; h.sentAt = g.f.war.now + 60 * MIN; h.nextAt = g.f.war.now + 60 * MIN; g.f.war.front!.bands = g.f.war.front!.bands.filter((b) => b.via.at(-1) !== d.id); g.step(30_000, true); } expect(g.zone.now - g.p.lastInputAt).toBeGreaterThan(5.5 * MIN); expect(q().held?.by).toBe('ours');
+  }, 240_000);
+});
 describe('a fort', () => {
   it('has one way in: with the gate shut nobody walks in beside it, wherever it lies', () => {
     const { zone, f } = game(), net = m.f.outpostNet(f.plan), c = zone.collision, G = 0.5, R = 44, N = (2 * R) / G + 1, open: string[] = [], free = (x: number, z: number): boolean => { const q = m.s.resolveCollisions(c, x, z, 0.45); return Math.hypot(q.x - x, q.z - z) < 0.02; }; expect(net.keys.length).toBeGreaterThan(40);
