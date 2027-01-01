@@ -1,5 +1,11 @@
-packages/shared/src/frontline/news.ts(105,53): error TS2366: Function lacks ending return statement and return type does not include 'undefined'.
-packages/shared/src/frontline/news.ts(113,31): error TS2339: Property 'id' does not exist on type '{ t: "outpostTaken"; id: `o${number}`; by: Side; was: Side | null; } | { t: "outpost"; id: `o${number}`; by: Side | null; was: Side | null; why: "back" | "joined" | "left" | "manned" | "order" | "starved" | "swept"; } | ... 4 more ... | ...'.
-  Property 'id' does not exist on type '{ t: "gathers"; at: SiteId; aim: `o${number}`; men: number; ms: number; }'.
-packages/shared/src/frontline/news.ts(113,45): error TS2339: Property 'id' does not exist on type '{ t: "outpostTaken"; id: `o${number}`; by: Side; was: Side | null; } | { t: "outpost"; id: `o${number}`; by: Side | null; was: Side | null; why: "back" | "joined" | "left" | "manned" | "order" | "starved" | "swept"; } | ... 4 more ... | ...'.
-  Property 'id' does not exist on type '{ t: "gathers"; at: SiteId; aim: `o${number}`; men: number; ms: number; }'.
+push:20 by 12, power 108, seed 1: HELD; met on the road, over after 2.3 min, 0.6 of it fighting; soldiers 0 -> 5; 2.8 min (fight 0.6, breath 0.3, walk 0.2, wait 1.7 of 2.8), 1 falls, 0 times nobody left, 23 fell, at most 17 on them, 1 stood by (9 s)
+   0.1 o543 (rise), 5 of ours there; 20 from o28, over 3 links
+   0.1 20 set out (retake) from the camp at the crossroads east of Portal Camp for the outpost on the hill east of Portal Camp (o543), 277 m
+   2.1 ranger falls (7 on them)
+   2.3 those 20: killed on the road 36 m short of it, on foot
+push seed 2: no such post
+push:20 by 12, power 108, seed 3: HELD; met on the road, over after 3.3 min, 0.6 of it fighting; soldiers 0 -> 5; 3.8 min (fight 0.6, breath 0.2, walk 0.2, wait 2.8 of 3.7), 0 falls, 0 times nobody left, 25 fell, at most 16 on them, 0 stood by (0 s)
+   quiet: 2.7 min standing at o273
+   0.1 o273 (rise), 5 of ours there; 20 from o449, over 3 links
+   0.1 20 set out (retake) from the camp on the ridge north of Portal Camp for the outpost on the hill southeast of Northwatch (o273), 417 m
+   3.2 those 20: killed on the road 38 m short of it, on foot
