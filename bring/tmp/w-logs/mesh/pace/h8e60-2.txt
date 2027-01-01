@@ -1,0 +1,33 @@
+  0.0 took Northwatch (post), 13 of us against 57, stores 1.00, ring 0.11, chance 0.92
+  0.7 took Greenfield (village), 13 of us against 66, stores 0.29, ring 1.00, chance 0.92
+  0.8 took Saltmouth (village), 15 of us against 66, stores 0.28, ring 0.99, chance 0.92
+day 1.0: 722/1248 outposts (+525 -181), 3/13 places (+3 -0), men 2056 (wanted 1990, waiting 20, fallen 726) : 581, in their places 1233, they came retake 624 push 461 back 101 last 26 relief 19 sally 23, answer 1.8 1.5 13.1 tier 3, shut in Northwood Mill 0.91 70/110 Longbridge 0.90 84/140, 142 s
+day 2.0: 722/1248 outposts (+2 -9), 3/13 places (+0 -0), men 2014 (wanted 2111, waiting 63, fallen 384) : 680, in their places 1087, they came retake 663 push 409 relief 25 sally 2 back 1, answer 1.8 1.5 3.5 tier 2, shut in Northwood Mill 0.51 24/110 Longbridge 0.34 26/140 Southwood Camp 0.62 27/110, 254 s
+  2.0 took Longbridge (village), 24 of us against 27, stores 0.31, ring 1.00, chance 0.92
+  2.1 took Riverwatch (post), 14 of us against 62, stores 1.00, ring 0.56, chance 0.92
+  2.2 took Highridge Mine (post), 16 of us against 58, stores 0.97, ring 0.52, chance 0.92
+  2.4 failed at Northwood Mill (works), 6 of us against 18, stores 0.33, ring 1.00, chance 0.92
+  2.4 took Northwood Mill (works), 5 of us against 7, stores 0.32, ring 1.00, chance 0.92
+day 3.0: 934/1248 outposts (+312 -327), 7/13 places (+4 -0), men 515 (wanted 1092, waiting 37, fallen 1414) : 408, in their places 803, they came relief 21 push 308 retake 443 back 82 sally 26 last 3, answer 2.0 1.7 8.6 tier 3, shut in Eastbrook 0.84 23/140, 396 s
+day 4.0: 984/1248 outposts (+92 -123), 7/13 places (+0 -0), men 439 (wanted 1204, waiting 696, fallen 656) : 240, in their places 557, they came back 61 push 304 retake 170 last 2 relief 35 sally 13, answer 2.1 1.7 2.7 tier 2, shut in Stonehill Quarry 0.74 21/110 Eastbrook 0.66 22/140 Eastgate 0.94 231/300 Southwood Camp 0.56 26/110, 504 s
+  4.9 took Southwood Camp (works), 6 of us against 32, stores 0.33, ring 0.85, chance 0.92
+day 5.0: 1056/1248 outposts (+69 -36), 8/13 places (+1 -0), men 669 (wanted 2817, waiting 2088, fallen 267) : 136, in their places 529, they came push 151 retake 72 relief 9 sally 5 back 20 last 6, answer 2.1 1.8 3.7 tier 3, shut in Stonehill Quarry 0.52 25/110 Eastbrook 0.47 24/140 Eastgate 0.88 224/300, 607 s
+  5.7 took Stonehill Quarry (works), 6 of us against 29, stores 0.33, ring 0.97, chance 0.92
+  5.7 took Eastbrook (village), 7 of us against 22, stores 0.33, ring 1.00, chance 0.92
+day 6.0: 1248/1248 outposts (+109 -40), 10/13 places (+2 -0), men 365 (wanted 1207, waiting 928, fallen 26) : 0, in their places 415, they came push 60 back 37 retake 6 last 5 sally 23, answer 2.2 1.8 10.5 tier 3, shut in Eastgate 0.79 209/300 Vhar War Camp 0.86 133/180 Southford 0.82 73/140, 728 s
+day 7.0: 1248/1248 outposts (+0 -0), 10/13 places (+0 -0), men 354 (wanted 1211, waiting 960, fallen 0) : 0, in their places 403, they came sally 23, answer 2.2 1.8 2.9 tier 3, shut in Eastgate 0.70 196/300 Vhar War Camp 0.70 120/180 Southford 0.63 86/140, 813 s
+day 8.0: 1248/1248 outposts (+0 -0), 10/13 places (+0 -0), men 334 (wanted 1215, waiting 981, fallen 0) : 0, in their places 343, they came sally 27, answer 2.2 1.8 3.9 tier 3, shut in Eastgate 0.57 177/300 Vhar War Camp 0.47 98/180 Southford 0.35 68/140, 897 s
+  8.1 took Southford (village), 26 of us against 68, stores 0.32, ring 1.00, chance 0.92
+  8.7 took Vhar War Camp (warcamp), 17 of us against 86, stores 0.32, ring 1.00, chance 0.92
+day 9.0: 1248/1248 outposts (+0 -0), 12/13 places (+2 -0), men 207 (wanted 613, waiting 531, fallen 0) : 0, in their places 152, they came sally 9, answer 2.2 1.8 3.9 tier 3, shut in Eastgate 0.43 152/300, 976 s
+day 10.0: 1248/1248 outposts (+0 -0), 12/13 places (+0 -0), men 209 (wanted 613, waiting 522, fallen 0) : 0, in their places 124, they came sally 4, answer 2.2 1.8 2.9 tier 3, shut in Eastgate 0.34 124/300, 1050 s
+  10.1 took Eastgate (town), 32 of us against 125, stores 0.32, ring 1.00, chance 0.92
+day 11.0: 1248/1248 outposts (+0 -0), 13/13 places (+1 -0), men 157 (wanted 210, waiting 196, fallen 0) : 0, in their places 0, they came never, answer 2.2 1.8 2.8 tier 3, shut in none, 1117 s
+worst day: 0 of 100 of our ground less than the day before. joined 1941, lost 716: within a day 662 (0.34 of those joined), older than six hours 113, of these not in the ring of a place 22; won again within six hours 653
+  by age: <15min 221, <1h 214, <6h 168, <1day 59, >1day 54
+  by whom: retake 257, back 197, starved 169, push 41, passing 40, sally 5, relief 5, last 2
+  older ones by whom: retake 65, starved 25, back 17, push 4, sally 2
+  dug in 69: retake 55, back 6, relief 3, starved 2, push 2, passing 1; ours there 4.9, theirs 20.1
+  not dug in: ours there 2.7, line 0.3, built 1.2, theirs 10.7
+  hanging on one of ours at most 361; with us beside it 1; with under five on 39
+N 60 seed 2: the coast is ours after 11 days. 7829 hours played. 0.0 took Northwatch (post), 13 of us against 57, stores 1.00, ring 0.11, chance 0.92; 0.7 took Greenfield (village), 13 of us against 66, stores 0.29, ring 1.00, chance 0.92; 0.8 took Saltmouth (village), 15 of us against 66, stores 0.28, ring 0.99, chance 0.92; 2.0 took Longbridge (village), 24 of us against 27, stores 0.31, ring 1.00, chance 0.92; 2.1 took Riverwatch (post), 14 of us against 62, stores 1.00, ring 0.56, chance 0.92; 2.2 took Highridge Mine (post), 16 of us against 58, stores 0.97, ring 0.52, chance 0.92; 2.4 took Northwood Mill (works), 5 of us against 7, stores 0.32, ring 1.00, chance 0.92; 4.9 took Southwood Camp (works), 6 of us against 32, stores 0.33, ring 0.85, chance 0.92; 5.7 took Stonehill Quarry (works), 6 of us against 29, stores 0.33, ring 0.97, chance 0.92; 5.7 took Eastbrook (village), 7 of us against 22, stores 0.33, ring 1.00, chance 0.92; 8.1 took Southford (village), 26 of us against 68, stores 0.32, ring 1.00, chance 0.92; 8.7 took Vhar War Camp (warcamp), 17 of us against 86, stores 0.32, ring 1.00, chance 0.92; 10.1 took Eastgate (town), 32 of us against 125, stores 0.32, ring 1.00, chance 0.92
