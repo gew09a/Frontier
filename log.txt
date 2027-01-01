@@ -1,40 +1,56 @@
-camp:2 by 12, power 108, seed 1: OURS, road, 9 men; empty after 1.0, banner 1.3, joined 2.4; 1 against it: 20 retake (killed on the road 47 m short of it); 4.7 min (fight 1.0, breath 0.4, walk 0.7, wait 2.4 of 4.6), 5 falls, 0 times nobody left, 41 fell, at most 20 on them, 3 stood by (11 s)
-   0.1 o872 (road), stage 2, 9 men, 145 m from o13 of ours
-   1.0 nobody of theirs is left
-   1.3 our banner is up
-   1.3 o872: theirs -> held by ours
-   2.0 20 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
-   2.4 o872: held by ours -> ours, 2 of ours there
-   4.3 mage falls (15 on them)
-   4.4 ranger falls (9 on them)
-   4.5 ranger falls (9 on them)
-   4.5 mage falls (7 on them)
-   4.6 mage falls (5 on them)
-   4.7 those 20: killed on the road 47 m short of it, on foot
-camp:2 by 12, power 108, seed 2: OURS, crossing, 9 men; empty after 0.7, banner 0.8, joined 1.8; 1 against it: 2 retake (killed on the road 38 m short of it); 6.4 min (fight 0.2, breath 0.1, walk 0.4, wait 5.6 of 6.3), 0 falls, 0 times nobody left, 9 fell, at most 4 on them, 4 stood by (6 s)
-   quiet: 5.6 min standing at o6, which is ours
-   0.1 o6 (crossing), stage 2, 9 men, 120 m from o9 of ours
-   0.7 nobody of theirs is left
-   0.8 our banner is up
-   0.8 o6: theirs -> held by ours
-   1.6 2 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
-   1.8 o6: held by ours -> ours, 2 of ours there
-   6.4 those 2: killed on the road 38 m short of it, on foot
-camp:2 by 12, power 108, seed 3: OURS, road, 9 men; empty after 1.0, banner 1.2, joined 2.3; 1 against it: 20 retake (killed on the road 47 m short of it); 4.5 min (fight 1.0, breath 0.4, walk 0.6, wait 2.4 of 4.4), 1 falls, 0 times nobody left, 41 fell, at most 20 on them, 4 stood by (12 s)
-   0.1 o872 (road), stage 2, 9 men, 145 m from o13 of ours
-   1.0 nobody of theirs is left
-   1.2 our banner is up
-   1.2 o872: theirs -> held by ours
-   1.9 20 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
-   2.3 o872: held by ours -> ours, 2 of ours there
-   4.3 ranger falls (14 on them)
-   4.5 those 20: killed on the road 47 m short of it, on foot
-camp:2 by 12, power 108, seed 4: OURS, crossing, 9 men; empty after 0.8, banner 0.9, joined 1.9; 1 against it: 2 retake (killed on the road 38 m short of it); 6.5 min (fight 0.2, breath 0.1, walk 0.4, wait 5.6 of 6.4), 0 falls, 0 times nobody left, 9 fell, at most 6 on them, 4 stood by (7 s)
-   quiet: 5.7 min standing at o6, which is ours
-   0.1 o6 (crossing), stage 2, 9 men, 120 m from o9 of ours
-   0.8 nobody of theirs is left
-   0.9 our banner is up
-   0.9 o6: theirs -> held by ours
-   1.7 2 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
-   1.9 o6: held by ours -> ours, 2 of ours there
-   6.5 those 2: killed on the road 38 m short of it, on foot
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontOutposts.test.ts (33 tests) 65315ms
+   ✓ where the outposts lie (3)
+     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 2552ms
+     ✓ is the same every time, and another one on another land 2768ms
+   ✓ what an outpost blocks (1)
+     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1416ms
+   ✓ the first morning (2)
+     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 721ms
+   ✓ taking an outpost (5)
+     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 383ms
+     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 701ms
+   ✓ the front (13)
+     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 3419ms
+     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 1930ms
+     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 835ms
+     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1038ms
+     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 371ms
+     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 526ms
+     ✓ never comes back to the portal 4274ms
+     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 12988ms
+     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 3060ms
+   ✓ the ring as it gets longer (2)
+     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 3593ms
+   ✓ how long it takes (4)
+     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 23792ms
+ ✓ packages/client/test/quick-batch.test.ts (17 tests) 349ms
+ ✓ packages/server/test/frontAudit.test.ts (10 tests) 8238ms
+   ✓ nothing twice, nothing lost (6)
+     ✓ what somebody gives to a place, or has of it, is stored together with it 2898ms
+     ✓ a mark somebody walked away from is not put on when he makes something else 394ms
+   ✓ trust nothing (4)
+     ✓ whoever goes and comes back cannot blow the horn sooner for it 2440ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (9 tests) 12344ms
+   ✓ the front, where somebody stands before it (9)
+     ✓ has taken the place of the line and of the checkpoints 4432ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 2063ms
+     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 533ms
+     ✓ comes back to them if nobody stays 1084ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 688ms
+     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 309ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 1645ms
+     ✓ is told in small pieces while nothing happens 529ms
+ ✓ packages/client/test/front-way.test.ts (4 tests) 10100ms
+   ✓ the way the arrow leads (4)
+     ✓ leads from the camp to everything a newcomer is sent for 5792ms
+     ✓ and from each heap to the next ones, from whichever side he comes 1801ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1479ms
+
+ Test Files  5 passed (5)
+      Tests  73 passed (73)
+   Start at  07:01:42
+   Duration  102.12s (tests 95%, transform 4%, import 1%)
+
