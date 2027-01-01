@@ -1,20 +1,30 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontGear.test.ts (32 tests) 973ms
- ✓ packages/server/test/frontRules.test.ts (15 tests) 2621ms
-   ✓ a place of theirs (5)
-     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 388ms
-   ✓ what we hold (5)
-     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 377ms
-     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 511ms
- ✓ tests/integration/front-lands.test.ts (1 test) 2841ms
-   ✓ a war from before there were several lands (1)
-     ✓ is read under the new names and begins anew, with its clock and its book, and from then on it is kept 2717ms
- ✓ packages/client/test/front-wagon.test.ts (2 tests) 192ms
+ ✓ packages/server/test/frontMesh.test.ts (16 tests) 44602ms
+   ✓ the levels (4)
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 3344ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 21377ms
+   ✓ what is cut off (5)
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 847ms
+     ✓ lives on what it has in store for days, the longer the fewer of us are about, and hardly loses any of it with nobody on 976ms
+     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 8057ms
+   ✓ what they do against us (2)
+     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 435ms
+     ✓ leaves us alone with nobody on but for a few 7905ms
+   ✓ a place of ours behind our line (3)
+     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 636ms
+ ✓ packages/server/test/frontAudit.test.ts (10 tests) 14159ms
+   ✓ nothing twice, nothing lost (6)
+     ✓ what somebody gives to a place, or has of it, is stored together with it 4820ms
+     ✓ a mark somebody walked away from is not put on when he makes something else 522ms
+   ✓ trust nothing (4)
+     ✓ whoever goes and comes back cannot blow the horn sooner for it 4960ms
+     ✓ a maul has its eight blows in a hall as well, and not one more 305ms
+ ✓ packages/server/test/frontTrees.test.ts (3 tests) 552ms
 
- Test Files  4 passed (4)
-      Tests  50 passed (50)
-   Start at  19:39:45
-   Duration  18.50s (transform 44%, tests 36%, import 19%)
+ Test Files  3 passed (3)
+      Tests  29 passed (29)
+   Start at  19:39:00
+   Duration  67.28s (tests 89%, transform 8%, import 3%)
 
