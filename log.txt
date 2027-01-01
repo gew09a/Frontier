@@ -1,1 +1,30 @@
-types clean
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontMaster.test.ts (14 tests) 21835ms
+   ✓ the desk (4)
+     ✓ a proposal changes nothing, whatever it is; neither does a no 6555ms
+     ✓ shows sums and places, and nobody's name 534ms
+   ✓ what an order may do (4)
+     ✓ men come from where they are and are missing there; nobody sends more than he has 967ms
+   ✓ a night attack (3)
+     ✓ can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone 1477ms
+     ✓ without an order nobody loses anything while he sleeps 3405ms
+ ✓ packages/server/test/frontTrouble.test.ts (11 tests) 697ms
+   ✓ a war gate (4)
+     ✓ makes a place at peace a place at the front, and gives it its peace back 573ms
+ ✓ packages/server/test/frontDeep.test.ts (16 tests) 5822ms
+   ✓ how far skill carries (2)
+     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1816ms
+     ✓ an even fight is the same fight 408ms
+   ✓ who comes (5)
+     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 3506ms
+ ✓ packages/server/test/frontRefuge.test.ts (9 tests) 497ms
+ ✓ packages/client/test/fronts.test.ts (7 tests) 144ms
+ ✓ packages/client/test/front-guide.test.ts (2 tests) 5ms
+
+ Test Files  6 passed (6)
+      Tests  59 passed (59)
+   Start at  13:23:01
+   Duration  33.57s (tests 88%, import 10%, transform 2%)
+
