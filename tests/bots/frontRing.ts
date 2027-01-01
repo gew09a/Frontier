@@ -1,8 +1,10 @@
 import { CONTINENT, type ClassId } from '@frontier/shared';
 import { fedShare, homeOf, linksOf, outpostNet, siteNo, wholeAt, type NodeId, type OutpostDef, type OutpostId } from '@frontier/shared/frontline';
+import { partyOf } from '../../packages/shared/src/frontline/outposts/push/back.ts';
 import { spread } from '../../packages/shared/src/frontline/outposts/mesh/spread.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { isBarred } from '../../packages/server/src/world/frontline/outposts/defend.ts';
+import { troubleIn } from '../../packages/server/src/world/frontline/incidents/state.ts';
 import { frontIn, outpostSpawn, warOf } from '../../packages/server/src/world/frontline/outposts/state.ts';
 import { warIn, type FrontWar } from '../../packages/server/src/world/frontline/war/state.ts';
 import { createArena, type Arena } from './arena.ts';
@@ -44,6 +46,8 @@ export function playRing(part: NodeId, crew: number | ClassId[], seed: number, o
   // The places behind them are ours, and so is the ground round those: nobody goes on to the next one with the last one still open at the side.
   const behind = f.plan.nodes.filter((q) => q.ring > 0 && q.ring < n.ring && far(q, n) < 1800).map((q) => q.id); if (part !== 'shore.1') { const own = towards(f, n.id); net.sites.forEach((v, i) => { if (v.post?.of && behind.includes(v.post.of) && far(v, n) > 560) own.add(i); }); stand(f, own, { days: n.ring, alert: 8 * n.ring, places: behind }); }
   const by = linksOf(f.plan, n.id).filter((l) => f.war.nodes[l.to].phase !== 'enemy').sort((x, y) => x.length - y.length)[0]; if (process.env.BEFORE !== '0' && by && part !== 'shore.1') f.war.nodes[n.id].before = { from: by.to, given: 99, need: 99, built: 1, engines: 9, rolling: 0, making: 0, wagonAt: 1e15 };
+  // A war gate behind us is for those who have stayed at home.
+  const h = troubleIn(a.zone); if (h && process.env.GATES !== '1') h.q = { ...h.q, nextAt: 1e15 };
   const post = (id: string): OutpostDef => net.sites[siteNo(net, id)]!.post!, first = ringFor(f, n.id), start = nextOfRing(f, first, homeOf(f.plan)), at = nextOurs(f, start)!, say = { t: (_: string): void => {} };
   // Ten and more go round it in two parties, one each way.
   const people = typeof crew === 'number' ? crew : crew.length, sizes = people >= 10 ? [Math.ceil(people / 2), Math.floor(people / 2)] : [people];
@@ -52,11 +56,12 @@ export function playRing(part: NodeId, crew: number | ClassId[], seed: number, o
   w.say(`${n.name}: ${Math.round(f.war.budget[n.id] ?? 0)} men; the smallest ring is ${first.length} posts (${first.map((i) => net.sites[i]!.id).join(' ')}), nearest to ours ${net.sites[start]!.id}`);
   const sum = (k: 'falls' | 'kills'): number => parties.reduce((m, { g }) => m + g[k], 0), spent = (k: 'fight' | 'all'): number => parties.reduce((m, { g, size }) => m + size * (k === 'fight' ? g.spent.fight : g.spent.fight + g.spent.rest + g.spent.walk + g.spent.wait), 0) / people, mine = new Set<string>(), sent = new Map<number, number[]>(), known = new Set<number>(), told = new Set<string>();
   const plan = (process.env.HOLD ?? '60:1,40:0.5,40:0.1').split(',').map((t) => t.split(':').map(Number)), phases: Phase[] = []; let armyAt = 0; const sides = new Map<string, string>(); let closed = 0, taken = 0, lost = 0, opened = 0, was = false, done = false, lookAt = 0;
+  const near_ = (id: string): boolean => siteNo(net, id) >= 0 && net.sites[siteNo(net, id)]!.post !== null && far(post(id), n) < ROUND_M;
   for (const { g } of parties) g.also = () => { const h = g.lead(); return h ? foesAt({ a, f }, h.p.move, 40) : []; };
   const begin = (): void => { const q = plan[phases.length]; if (!q) { done = true; return; } phases.push({ min: q[0]!, food: q[1]!, from: a.now, war: f.war.now, came: w.came.length, lost, falls: sum('falls'), kills: sum('kills'), spent: spent('all'), fight: spent('fight'), open: 0 }); const o = warOf(f); if (q[1]! < 0.999) (o.food ??= {})[n.id] = q[1]!; w.say(`from now on ${Math.round(100 * q[1]!)}% in the stores; ${men(f, n.id)}`); };
   const close = (): void => { const p = phases.at(-1); if (!p) return; const min = (a.now - p.from) / MIN, hours = (f.war.now - p.war) / HOUR, came = w.came.slice(p.came); w.say(`PHASE stores ${Math.round(100 * p.food)}% -> ${Math.round(100 * (warOf(f).food?.[n.id] ?? 1))}%: ${min.toFixed(0)} min of play, ${hours.toFixed(1)} h of war; ${came.length} attacks with ${came.reduce((m, c) => m + c.men, 0)} men (${Object.entries(came.reduce<Record<string, number>>((m, c) => ({ ...m, [c.why]: (m[c.why] ?? 0) + 1 }), {})).map(([k, v]) => `${v} ${k}`).join(', ')}), ${lost - p.lost} posts lost, ring open ${(p.open / MIN).toFixed(1)} min, ${sum('falls') - p.falls} falls, ${sum('kills') - p.kills} killed, ${Math.round((100 * (spent('fight') - p.fight)) / Math.max(1, spent('all') - p.spent))}% of the time fighting; ${men(f, n.id)}`); };
   a.run(o_.most * MIN, () => {
-    const o = warOf(f); w.look(); if (done || parties.some(({ g }) => g.wipes >= 12)) return true;
+    const o = warOf(f); w.look(); if (done || parties.some(({ g }) => g.wipes >= 60)) return true;
     if (a.now >= lookAt) {
       lookAt = a.now + 1000; if (a.log.length > 20_000) a.log.splice(0, a.log.length - 7000);
       if (a.now >= armyAt) { armyAt = a.now + 30 * MIN; w.say(`our army: ${army(f)}`); } for (const d of f.plan.nodes) { const is = f.war.nodes[d.id].phase, had = sides.get(d.id); if (had !== undefined && had !== is) w.say(`PLACE ${d.name}: ${had} -> ${is}`); sides.set(d.id, is); }
@@ -67,7 +72,7 @@ export function playRing(part: NodeId, crew: number | ClassId[], seed: number, o
     const shut = isShut(f, n.id); if (shut && !closed) { closed = w.min(); w.say(`the ring is closed after ${closed.toFixed(1)} min, ${taken} posts taken, ${lost} lost again, ${sum('falls')} falls; ${men(f, n.id)}`); close(); begin(); } if (was && !shut) opened++; was = shut; const phase = phases.at(-1); if (phase) { if (!shut) phase.open += 50; if (a.now - phase.from > phase.min * MIN && shut) { close(); begin(); if (done) return true; } }
     for (const id of mine) if (o.posts[id as OutpostId]!.by !== 'ours' && !o.posts[id as OutpostId]!.held) { mine.delete(id); lost++; }
     // Somebody is on his way to one of ours here, or at it already: whoever is near goes there; once the ring is closed, whoever is nearest.
-    const near = (id: string): boolean => siteNo(net, id) >= 0 && net.sites[siteNo(net, id)]!.post !== null && far(post(id), n) < ROUND_M, asked = [...new Set([...Object.entries(o.posts).filter(([id, p]) => p.fight && (p.by === 'ours' || p.held?.by === 'ours') && near(id)).map(([id]) => id), ...o.bands.filter((b) => b.side === 'theirs' && b.job === 'take' && near(b.via.at(-1)!)).map((b) => b.via.at(-1)! as string)])].map(post), gathers = (o.pushes ?? []).some((p) => p.party !== undefined && p.party !== null);
+    const asked = [...new Set([...Object.entries(o.posts).filter(([id, p]) => p.fight && (p.by === 'ours' || p.held?.by === 'ours') && near_(id)).map(([id]) => id), ...o.bands.filter((b) => b.side === 'theirs' && b.job === 'take' && near_(b.via.at(-1)!)).map((b) => b.via.at(-1)! as string)])].map(post), gathers = (o.pushes ?? []).some((p) => p.party !== undefined && p.party !== null);
     f.fast = closed && shut && !asked.length && !gathers && !parties.some(({ g }) => g.on().length || g.up().length < g.team.length) ? FAST : 1; if (f.fast > 1 && phase && phase.food < 0.999) o.food![n.id] = phase.food;
     for (const q of parties) lead(q, { shut, asked });
     return false;
@@ -76,6 +81,14 @@ export function playRing(part: NodeId, crew: number | ClassId[], seed: number, o
     const { g } = q, o = warOf(f), r: Run = { a, f, g, w }, head = g.lead(); if (g.busy() || !head) return; const rest = parties.filter((p) => p !== q), off = (p: Party, d: { x: number; z: number }): number => { const h = p.g.lead(); return h ? far(h.p.move, d) : Infinity; };
     // They are at the banner of a place of ours: if that falls no soldier of ours comes here any more. The party that is nearer goes, if it is not at blows over something here.
     const lostTo = f.plan.nodes.filter((v) => f.war.nodes[v.id].contest?.why === 'keeping' && !(closed && !shut)).sort((x, y) => off(q, x) - off(q, y))[0]; if (lostTo && !rest.some((p) => off(p, lostTo) < off(q, lostTo))) { const all = foesAt(r, lostTo.banner, 90); if (off(q, lostTo.banner) < 70 && all.length) { g.doing = `for the banner of ${lostTo.name}`; g.hunt(all); } else { g.doing = `on the way to ${lostTo.name}, which is attacked`; g.to(lostTo.banner, 8); } return; }
+    // As one body they are more than a party can take: both go there as soon as one hears of it, and whoever finds them there already waits for the others first.
+    const soon = (v: { until: number }): boolean => v.until - f.war.now < 2 * MIN, count = (d: OutpostDef): number => o.bands.reduce((m, b) => (b.side === 'theirs' && b.job === 'take' && b.via.at(-1) === d.id ? m + b.men : m), 0) + (o.posts[d.id]!.fight?.left ?? 0) + (o.pushes ?? []).reduce((m, v) => m + (v.party?.aim === d.id && soon(v.party) ? partyOf(o, v.party) : 0), 0) + (o.posts[d.id]!.by !== 'ours' ? menOf(a, d.id).length : 0);
+    const told_ = [...new Set([...asked, ...(o.pushes ?? []).flatMap((v) => (v.party && soon(v.party) && near_(v.party.aim) ? [post(v.party.aim)] : []))])], big = rest.length ? told_.filter((d) => count(d) > q.size * 1.4).sort((x, y) => count(y) - count(x))[0] : undefined;
+    if (big) {
+      const there = foesAt(r, big, 60).length + (o.posts[big.id]!.by === 'theirs' || o.posts[big.id]!.held?.by === 'theirs' ? menOf(a, big.id).length : 0), all = parties.every((p) => p.g.up().length >= p.g.team.length * 0.6 && off(p, big) < 170); g.doing = `both parties for ${big.id}`;
+      if (!there || all || off(q, big) < 45) { if (there && off(q, big) < 70) { g.hunt([...foesAt(r, big, 70), ...menOf(a, big.id)]); return; } g.to(big, 6); return; }
+      const camp = f.war.nodes[n.id].before ? g.team[0]! && { x: big.x + ((homeOf(f.plan).x - big.x) / far(homeOf(f.plan), big)) * 140, z: big.z + ((homeOf(f.plan).z - big.z) / far(homeOf(f.plan), big)) * 140 } : big; g.to(camp, 12); return;
+    }
     const danger = asked.filter((d) => off(q, d) < (closed ? 1e6 : 130) && !rest.some((p) => off(p, d) < off(q, d))).sort((x, y) => off(q, x) - off(q, y))[0];
     if (danger) { g.doing = `meeting whoever comes for ${danger.id}`; if (o.posts[danger.id]!.by !== 'ours') { take(r, danger); return; } const all = foesAt(r, danger, 60); if (all.length && off(q, danger) < 60) { g.hunt(all); return; } g.to(danger, 6); return; }
     const l = layFor(f), aimed = q.aim >= 0 ? net.sites[q.aim]!.post! : null, p = aimed && o.posts[aimed.id]!;
