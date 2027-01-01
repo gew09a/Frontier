@@ -35,9 +35,12 @@ export function ringFor(f: FrontWar, id: NodeId): number[] {
   return [];
 }
 /** Of these the one to go for next: where our ground is next to it, or the first step on the shortest way from our ground to the nearest of them. */
-export function nextOfRing(f: FrontWar, ring: readonly number[], from: { x: number; z: number }): number {
+export function nextOfRing(f: FrontWar, all: readonly number[], from: { x: number; z: number }, not: readonly number[] = []): number {
+  const ring = all.filter((i) => !not.includes(i));
   const net = outpostNet(f.plan), l = layFor(f), { posts } = f.war.front!, own: number[] = []; net.sites.forEach((s, i) => { if (l.side[i] === 'ours' && l.fed[i]) own.push(i); });
   const touches = ring.filter((i) => net.near[i]!.some((j) => l.side[j] === 'ours' && l.fed[j])), near = (i: number): number => Math.hypot(net.sites[i]!.x - from.x, net.sites[i]!.z - from.z); if (touches.length) return touches.sort((a, b) => near(a) - near(b))[0]!;
-  const q = spread(net, own, (i) => net.sites[i]!.post !== null, 1e6, (i) => (l.side[i] === 'ours' ? 0.1 : 1 + (posts[net.sites[i]!.post!.id]?.men ?? 0) * 0.15)), to = [...ring].sort((a, b) => q.far[a]! - q.far[b]!)[0]; if (to === undefined) return -1; let at = to; while (q.next[at]! >= 0 && l.side[q.next[at]!] !== 'ours') at = q.next[at]!; return at;
+  const q = spread(net, own, (i) => net.sites[i]!.post !== null, 1e6, (i) => (l.side[i] === 'ours' ? 0.1 : 1 + (posts[net.sites[i]!.post!.id]?.men ?? 0) * 0.15)), to = [...ring].sort((a, b) => q.far[a]! - q.far[b]!)[0]; if (to === undefined) return -1; let at = to; while (q.next[at]! >= 0 && l.side[q.next[at]!] !== 'ours') at = q.next[at]!; return not.includes(at) ? -1 : at;
 }
 export const isShut = (f: FrontWar, id: NodeId): boolean => backingOf(outpostNet(f.plan), f.war.front!, layFor(f)).shut.has(id);
+/** Our ground reaches it: whoever holds it there can be joined. */
+export const touchesUs = (f: FrontWar, i: number): boolean => { const l = layFor(f); return outpostNet(f.plan).near[i]!.some((j) => l.side[j] === 'ours' && l.fed[j]); };

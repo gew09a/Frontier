@@ -8,7 +8,7 @@ import { warIn, type FrontWar } from '../../packages/server/src/world/frontline/
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { createArena, type Arena } from './arena.ts';
 import { createGroup, far, live, type Group } from './frontGroup.ts';
-import { isShut, layFor, nextOfRing, ringFor, stand, towards } from './frontStand.ts';
+import { isShut, layFor, nextOfRing, ringFor, stand, touchesUs, towards } from './frontStand.ts';
 import { createWatch, type Watch } from './frontWatch.ts';
 
 /**
@@ -28,7 +28,7 @@ const dressed = (stage: 2 | 3 | 4): { power: number; rank: number } => ({ power:
 installRealLand();
 
 interface Run { a: Arena; f: FrontWar; g: Group; w: Watch }
-const begin = (a: Arena, f: FrontWar, seed: number, at: OutpostDef, stage: 2 | 3 | 4, about: (id: OutpostId) => boolean): Run => { const say = { t: (_: string): void => {} }, g = createGroup(a, crew, { ...dressed(stage), seed, at, say: (t) => say.t(t) }), w = createWatch(a, f, g, about, TRACE); say.t = w.say; a.run(4000); /* By now tents and fences stand there: not in the middle of one. */ g.place(at); a.run(1000); return { a, f, g, w }; };
+const begin = (a: Arena, f: FrontWar, seed: number, at: OutpostDef, stage: 2 | 3 | 4, about: (id: OutpostId) => boolean): Run => { const say = { t: (_: string): void => {} }, g = createGroup(a, crew, { ...dressed(stage), seed, at, say: (t) => say.t(t) }), w = createWatch(a, f, [g], about, TRACE); say.t = w.say; a.run(4000); /* By now tents and fences stand there: not in the middle of one. */ g.place(at); a.run(1000); return { a, f, g, w }; };
 const menOf = (a: Arena, id: OutpostId): EnemyEntity[] => [...a.zone.enemies.values()].filter((e) => live(e) && outpostSpawn(e.slot?.spawn)?.outpost === id);
 /** Whoever has come for a post, or stands at it, and is near it. */
 const foesAt = ({ a, f }: Pick<Run, 'a' | 'f'>, d: { x: number; z: number }, m = 45): EnemyEntity[] => [...a.zone.enemies.values()].filter((e) => live(e) && f.foes.has(e.id) && far(e.move, d) < m);
@@ -42,10 +42,10 @@ function take(r: Run, d: OutpostDef): boolean {
 /** With WHERE=1 every ten seconds where everybody is. */
 let toldAt = 0; const tell = ({ g, a, f }: Run, d: OutpostDef): void => { if (!process.env.WHERE || a.now - toldAt < 10_000) return; toldAt = a.now; console.log(`     ${g.doing}: ${g.team.map((s) => `${s.p.classId[0]}${Math.round((100 * s.p.hp) / s.p.stats.maxHp)} ${Math.round(s.p.move.x)},${Math.round(s.p.move.z)}`).join(' ')}; ${Math.round(far(g.team[0]!.p.move, d))} m from ${d.id}, ${warOf(f).posts[d.id]!.men.toFixed(1)} men`); };
 const attacks = (w: Watch): string => `${w.came.length} against it${w.came.length ? `: ${w.came.map((c) => `${c.men} ${c.why} (${c.end})`).join(', ')}` : ''}`;
-const line = (r: Run, text: string): void => {
+const line = (r: Run, text: string, last = true): void => {
   const { g, w } = r, m = (v: number): string => (v / 60_000).toFixed(1), all = g.spent.fight + g.spent.rest + g.spent.walk + g.spent.wait;
   console.log(`${what} by ${who}, power ${dressed(stageOf()).power}, seed ${seedNow}: ${text}; ${w.min().toFixed(1)} min (fight ${m(g.spent.fight)}, breath ${m(g.spent.rest)}, walk ${m(g.spent.walk)}, wait ${m(g.spent.wait)} of ${m(all)}), ${g.falls} falls, ${g.wipes} times nobody left, ${g.kills} fell, at most ${g.most} on them, ${w.idle.most} stood by (${w.idle.seconds} s)${g.quiet.length ? `\n   quiet: ${g.quiet.map((q) => `${q.min.toFixed(1)} min ${q.what}`).join('; ')}` : ''}`);
-  if (!TRACE) for (const l of w.lines) console.log(`   ${l}`);
+  if (!TRACE && last) for (const l of w.lines) console.log(`   ${l}`);
 };
 let seedNow = 1; const stageOf = (): 2 | 3 | 4 => (kind === 'camp' ? (Number(part) as 2 | 3 | 4) : kind === 'ring' && part !== 'shore.1' ? 3 : 2);
 
@@ -84,20 +84,29 @@ function push(seed: number, men: number): void {
 /** Round a place, post by post, until it is shut in; then whoever comes is met, and for the rest the clock runs fast until its stores are down. */
 function ring(seed: number): void {
   const a = createArena(CONTINENT, seed, { start: 'continent' }), f = warIn(a.zone)!, net = outpostNet(f.plan), n = f.plan.nodes.find((q) => q.id === part)!; a.run(1000); const first = part === 'shore.1'; if (!first) stand(f, towards(f, n.id), { days: n.ring, alert: 8 * n.ring, places: f.plan.nodes.filter((q) => q.ring > 0 && q.ring < n.ring && far(q, n) < 1800).map((q) => q.id) });
-  const sites = (ids: readonly number[]): OutpostId[] => ids.map((i) => net.sites[i]!.post!.id), begun = ringFor(f, n.id), start = nextOfRing(f, begun, homeOf(f.plan)), r = begin(a, f, seed, nextOurs(f, start)!, stageOf(), (id) => { const s = net.sites[siteNo(net, id)]!; return far(s, n) < 620; }), { g, w } = r; w.say(`${n.name}: ${Math.round(f.war.budget[n.id] ?? 0)} men; the smallest ring is ${begun.length} posts (${sites(begun).join(' ')}), nearest to ours ${net.sites[start]!.id}`);
-  let aim = -1, closed = 0, taken = 0, lost = 0, war0 = 0, opened = 0, began = a.now; const mine = new Set<string>(); g.also = () => { const h = g.lead(); return h ? foesAt(r, h.p.move, 40) : []; };
+  const sites = (ids: readonly number[]): OutpostId[] => ids.map((i) => net.sites[i]!.post!.id), post = (id: string): OutpostDef => net.sites[siteNo(net, id)]!.post!, begun = ringFor(f, n.id), start = nextOfRing(f, begun, homeOf(f.plan)), at = nextOurs(f, start)!, say = { t: (_: string): void => {} };
+  // Ten and more go round it in two parties, one each way.
+  const people = typeof crew === 'number' ? crew : crew.length, sizes = people >= 10 ? [Math.ceil(people / 2), Math.floor(people / 2)] : [people], parties = sizes.map((k, i) => ({ g: createGroup(a, typeof crew === 'number' ? k : crew, { ...dressed(stageOf()), seed: seed * 3 + i, at, say: (t) => say.t(sizes.length > 1 ? `${'AB'[i]}: ${t}` : t) }), aim: -1, began: a.now, mark: sizes.length > 1 ? `${'AB'[i]}: ` : '' }));
+  const w = createWatch(a, f, parties.map((q) => q.g), (id) => far(post(id), n) < 620, TRACE); say.t = w.say; a.run(4000); for (const q of parties) q.g.place(at); a.run(1000); w.say(`${n.name}: ${Math.round(f.war.budget[n.id] ?? 0)} men; the smallest ring is ${begun.length} posts (${sites(begun).join(' ')}), nearest to ours ${net.sites[start]!.id}`);
+  let closed = 0, taken = 0, lost = 0, war0 = 0, opened = 0, was = false; const mine = new Set<string>(); for (const { g } of parties) g.also = () => { const h = g.lead(); return h ? foesAt({ a, f }, h.p.move, 40) : []; };
   a.run(MOST * 60_000, () => {
-    const o = warOf(f); w.look(); if (g.wipes >= 8) return true; const shut = isShut(f, n.id), food = o.food?.[n.id] ?? 1;
-    if (shut && !closed) { closed = w.min(); war0 = f.war.now; w.say(`the ring is closed after ${closed.toFixed(1)} min, ${taken} posts taken, ${lost} lost again; ${Math.round(f.war.budget[n.id] ?? 0)} men inside`); } if (closed && !shut && aim < 0) opened++; if (closed && food <= 0.02) return true;
+    const o = warOf(f); w.look(); if (parties.some(({ g }) => g.wipes >= 8)) return true; const shut = isShut(f, n.id), food = o.food?.[n.id] ?? 1;
+    if (shut && !closed) { closed = w.min(); war0 = f.war.now; w.say(`the ring is closed after ${closed.toFixed(1)} min, ${taken} posts taken, ${lost} lost again; ${Math.round(f.war.budget[n.id] ?? 0)} men inside`); } if (was && !shut) opened++; was = shut; if (closed && food <= 0.02) return true;
     for (const id of mine) if (o.posts[id as OutpostId]!.by !== 'ours' && !o.posts[id as OutpostId]!.held) { mine.delete(id); lost++; }
-    // Somebody is on his way to one of ours here, or at it already: there.
-    const post = (id: string): OutpostDef => net.sites[siteNo(net, id)]!.post!, head = g.lead(), asked = Object.entries(o.posts).filter(([id, p]) => p.fight && (p.by === 'ours' || p.held?.by === 'ours') && far(post(id), n) < 700).map(([id]) => post(id)), coming = o.bands.filter((b) => b.side === 'theirs' && b.job === 'take' && far(post(b.via.at(-1)!), n) < 700).map((b) => post(b.via.at(-1)!)), danger = head ? [...asked, ...(closed ? coming : [])].sort((x, y) => far(x, head.p.move) - far(y, head.p.move))[0] : undefined;
-    f.fast = closed && shut && !danger && !g.on().length ? 30 : 1; if (g.busy()) return false; if (danger && (closed || far(danger, head!.p.move) < 250)) { aim = -1; g.doing = `meeting whoever comes for ${danger.id}`; if (o.posts[danger.id]!.by !== 'ours') { take(r, danger); return false; } const men = foesAt(r, danger, 60); if (men.length && far(head!.p.move, danger) < 60) { g.hunt(men); return false; } g.to(danger, 6); return false; }
-    if (shut) { aim = -1; g.doing = 'holding the ring'; g.wait(); return false; }
-    if (aim < 0 || o.posts[net.sites[aim]!.post!.id]!.by === 'ours') { if (aim >= 0) { taken++; mine.add(net.sites[aim]!.id); w.say(`${net.sites[aim]!.id} joined, ${((a.now - began) / 60_000).toFixed(1)} min for it`); } began = a.now; aim = nextOfRing(f, ringFor(f, n.id), head?.p.move ?? n); if (aim < 0) { w.say('ODD no post left to take, and the ring is open'); return true; } }
-    take(r, net.sites[aim]!.post!); return false;
+    // Somebody is on his way to one of ours here, or at it already: whoever is near goes there; once the ring is closed, whoever is nearest.
+    const asked = [...Object.entries(o.posts).filter(([id, p]) => p.fight && (p.by === 'ours' || p.held?.by === 'ours') && far(post(id), n) < 700).map(([id]) => post(id)), ...o.bands.filter((b) => b.side === 'theirs' && b.job === 'take' && siteNo(net, b.via.at(-1)!) >= 0 && net.sites[siteNo(net, b.via.at(-1)!)]!.post && far(post(b.via.at(-1)!), n) < 700).map((b) => post(b.via.at(-1)!))];
+    f.fast = closed && shut && !asked.length && !parties.some(({ g }) => g.on().length) ? 30 : 1;
+    for (const q of parties) {
+      const { g } = q, r: Run = { a, f, g, w }, head = g.lead(); if (g.busy() || !head) continue; const rest = parties.filter((p) => p !== q), danger = asked.filter((d) => far(d, head.p.move) < (closed ? 1e6 : 130) && !rest.some((p) => { const h = p.g.lead(); return h && far(h.p.move, d) < far(head.p.move, d); })).sort((x, y) => far(x, head.p.move) - far(y, head.p.move))[0];
+      if (danger) { g.doing = `meeting whoever comes for ${danger.id}`; if (o.posts[danger.id]!.by !== 'ours') { take(r, danger); continue; } const men = foesAt(r, danger, 60); if (men.length && far(head.p.move, danger) < 60) { g.hunt(men); continue; } g.to(danger, 6); continue; }
+      if (shut) { q.aim = -1; g.doing = 'holding the ring'; g.wait(); continue; }
+      const d = q.aim < 0 ? null : net.sites[q.aim]!.post!, p = d && o.posts[d.id]!; if (d && p!.by === 'ours') { taken++; mine.add(d.id); w.say(`${q.mark}${d.id} joined, ${((a.now - q.began) / 60_000).toFixed(1)} min for it`); q.aim = -1; } else if (d && p!.held?.by === 'ours' && a.now - p!.held.at > 20_000 && !touchesUs(f, q.aim)) { w.say(`${q.mark}${d.id}: our ground behind it is gone, back`); q.aim = -1; }
+      if (q.aim < 0) { q.began = a.now; q.aim = nextOfRing(f, ringFor(f, n.id), head.p.move, rest.map((p) => p.aim)); if (q.aim < 0) { g.doing = 'nothing left to take'; g.wait(); continue; } } take(r, net.sites[q.aim]!.post!);
+    }
+    return false;
   });
-  g.end(); const o = warOf(f), q = f.war.nodes[n.id]; line(r, `${closed ? `closed after ${closed.toFixed(1)} min` : 'NOT CLOSED'}, ${taken} posts taken, ${lost} lost; then ${closed ? `${((f.war.now - war0) / HOUR).toFixed(1)} h of war, stores ${Math.round(100 * (o.food?.[n.id] ?? 1))}%, open again ${opened} times` : '-'}; ${Math.round(f.war.budget[n.id] ?? 0)} of ${wholeAt(f.plan, n.id)} men inside (fed for ${Math.round(100 * fedShare(o, n.id))}%), before it ${q.camps.map((c) => Math.round(c.men)).join('/')}, quarters ${q.quarters.map((c) => Math.round(c.men)).join('/')}; ${attacks(w)}`);
+  const o = warOf(f), q = f.war.nodes[n.id], out = `${closed ? `closed after ${closed.toFixed(1)} min` : 'NOT CLOSED'}, ${taken} posts taken, ${lost} lost; then ${closed ? `${((f.war.now - war0) / HOUR).toFixed(1)} h of war, stores ${Math.round(100 * (o.food?.[n.id] ?? 1))}%, open again ${opened} times` : '-'}; ${Math.round(f.war.budget[n.id] ?? 0)} of ${wholeAt(f.plan, n.id)} men inside (fed for ${Math.round(100 * fedShare(o, n.id))}%), before it ${q.camps.map((c) => Math.round(c.men)).join('/')}, quarters ${q.quarters.map((c) => Math.round(c.men)).join('/')}; ${attacks(w)}`;
+  parties.forEach(({ g, mark }, i) => { g.end(); line({ a, f, g, w }, i ? `${mark}the other party` : `${mark}${out}`, i === parties.length - 1); });
   if (process.env.SAVE) writeFileSync(process.env.SAVE.replace('%', String(seed)), JSON.stringify(f.war));
 }
 for (let s = Number(process.env.SEED ?? 1), last = process.env.SEED ? s : Number(seeds); s <= last; s++) { seedNow = s; if (kind === 'camp') camp(s, Number(part) as 2 | 3 | 4); else if (kind === 'hold') hold(s); else if (kind === 'push') push(s, Number(part)); else if (kind === 'ring') ring(s); else throw new Error(`no ${kind}`); }

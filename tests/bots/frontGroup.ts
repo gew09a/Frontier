@@ -44,6 +44,8 @@ function arrowOf(a: Arena): (key: number, s: SimPlayer, to: P) => P {
   };
 }
 let runs = 0;
+/** What he was struck by last. */
+function blowOf(a: Arena, s: SimPlayer): string { for (let i = a.log.length - 1; i >= Math.max(0, a.log.length - 6000); i--) { const e = a.log[i]!; if (e.e !== 'dmg' || e.dst !== s.p.id || e.amt <= 0) continue; const by = a.zone.entities.get(e.src); return `${e.abil ?? 'a blow'} of ${by && 'def' in by ? (by as EnemyEntity).def.id : by === s.p ? 'his own' : by?.name ?? 'somebody gone'}`; } return 'by nobody knows what'; }
 export function createGroup(a: Arena, who: number | readonly ClassId[], o: { power: number; rank: number; seed: number; at: P; say?: (t: string) => void }): Group {
   const { zone } = a, arrow = arrowOf(a), classes = typeof who === 'number' ? groupOf(who) : who, few = classes.length < 3, put = (s: SimPlayer, i: number): void => { const q = resolveCollisions(zone.collision, o.at.x + (i % 4) * 1.6 - 2, o.at.z + Math.floor(i / 4) * 1.6, 0.5); teleportPlayer(zone, s.p, q.x, q.z, 0); };
   const isTank = (i: number): boolean => !few && i % 5 === 0 && classes[i] === 'warrior', isHealer = (i: number): boolean => !few && i % 5 === 1 && classes[i] === 'mage';
@@ -90,7 +92,7 @@ export function createGroup(a: Arena, who: number | readonly ClassId[], o: { pow
     busy() {
       for (const e of zone.enemies.values()) if (e.state === 'dead' && !slain.has(e.id)) { slain.add(e.id); if (team.some((s) => e.credit.has(s.p.id))) g.kills++; }
       const own = [...zone.enemies.values()].filter((e) => live(e) && !e.friend && e.state !== 'evade' && team.some((s) => s.p.state !== 'dead' && e.threat.entries.has(s.p.id) && far(e.move, s.p.move) < 70)); now = [...new Set([...own, ...g.also().filter(live)])]; g.most = Math.max(g.most, own.length);
-      for (const s of team) if (s.p.state === 'dead') { const q = feet.get(s)!; if (!q.downAt) { q.downAt = a.now; g.falls++; o.say?.(`${s.p.classId} falls (${now.length} on them)`); if (!up().length) { g.wipes++; o.say?.('nobody is left standing'); } } else if (a.now - q.downAt > (up().length ? 20_000 : 6000)) { q.downAt = 0; q.way = []; s.do({ t: 'respawn' }); s.halt(); } }
+      for (const s of team) if (s.p.state === 'dead') { const q = feet.get(s)!; if (!q.downAt) { q.downAt = a.now; g.falls++; o.say?.(`${s.p.classId} falls (${now.length} on them) at ${Math.round(s.p.move.x)},${Math.round(s.p.move.z)}, ${blowOf(a, s)}`); if (!up().length) { g.wipes++; o.say?.('nobody is left standing'); } } else if (a.now - q.downAt > (up().length ? 20_000 : 6000)) { q.downAt = 0; q.way = []; s.do({ t: 'respawn' }); s.halt(); } }
       const who = up(); if (!who.length) { g.spent.wait += 50; return true; } for (const s of who) s.halt();
       if (now.length) { ends(); g.spent.fight += 50; resting = true; prey = null; fightAll(who); return true; }
       calmFor[g.doing] = (calmFor[g.doing] ?? 0) + 50;
