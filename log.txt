@@ -1,29 +1,28 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontOutpostsWorld.test.ts (9 tests) 22450ms
-   ✓ the front, where somebody stands before it (9)
-     ✓ has taken the place of the line and of the checkpoints 5718ms
-     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 2848ms
-     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 677ms
-     ✓ comes back to them if nobody stays 1394ms
-     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 904ms
-     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 345ms
-     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2414ms
-     ✓ is told in small pieces while nothing happens 743ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46410ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 554ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9630ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 942ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35141ms
- ✓ packages/server/test/frontAway.test.ts (6 tests) 7ms
- ✓ packages/client/test/front-gain.test.ts (3 tests) 4ms
+ ✓ packages/server/test/frontStreets.test.ts (12 tests) 19417ms
+   ✓ what stands in the streets (4)
+     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 662ms
+     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 446ms
+     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 3336ms
+   ✓ the way through while somebody is there (1)
+     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 6568ms
+ ✓ packages/server/test/frontLearning.test.ts (12 tests) 991ms
+   ✓ what there is to learn (4)
+     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 940ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 69857ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 8252ms
+     ✓ never disagrees with the server about a town that grows around a running player 21499ms
+     ✓ slides out from under a house that goes up right where I stand 6487ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2187ms
+     ✓ never disagrees with the server about a town that grows around a running player 23280ms
+     ✓ slides out from under a house that goes up right where I stand 8150ms
 
- Test Files  4 passed (4)
-      Tests  23 passed (23)
-   Start at  00:27:07
-   Duration  72.50s (tests 95%, import 3%, transform 1%)
+ Test Files  3 passed (3)
+      Tests  30 passed (30)
+   Start at  00:27:02
+   Duration  93.55s (tests 97%, import 2%, transform 1%)
 
