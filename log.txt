@@ -1,23 +1,47 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
-4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (8 tests) 217599ms
-   ✓ prediction on the continent (5)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 206998ms
-     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 9732ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 833ms
+ ✓ tests/integration/landSense.test.ts (20 tests) 80535ms
+   ✓ hollowdown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 8008ms
+   ✓ sallowfen (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3036ms
+   ✓ elderwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 5071ms
+   ✓ skerrow (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3555ms
+   ✓ dawnreach (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 6174ms
+   ✓ highmarch (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3638ms
+   ✓ amberveldt (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4920ms
+   ✓ jadewater (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 5157ms
+   ✓ sunscar (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3794ms
+   ✓ frostmere (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4270ms
+   ✓ gloamwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2472ms
+   ✓ palewaste (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3392ms
+   ✓ cinderlands (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4891ms
+   ✓ stormcrown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2416ms
+   ✓ wyrmspine (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1748ms
+   ✓ riven (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2338ms
+   ✓ hollowdown, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 4234ms
+   ✓ sallowfen, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2955ms
+   ✓ knows how much ground every kind of thing covers 7508ms
 
  Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  20:36:30
-   Duration  224.43s (tests 97%, transform 2%, import 1%)
+      Tests  20 passed (20)
+   Start at  20:40:19
+   Duration  91.09s (tests 89%, transform 10%, import 2%)
 
