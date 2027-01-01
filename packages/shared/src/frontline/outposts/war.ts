@@ -37,7 +37,8 @@ export const placesOf = (plan: FrontPlan, w: War, near?: Partial<Record<NodeId, 
   stormed(id) { const n = w.nodes[id], last = lastFell(n); return n.phase === 'enemy' && (inside?.[id] ?? 0) > 0 && last > 0 && w.now - last < MESH.help.hits ? inside![id]! : 0; },
   about: (id) => near?.[id] ?? 0,
   reach() { return reachOf(plan, this.side); },
-  lack: (id) => (w.nodes[id].phase === 'enemy' ? Math.max(0, wholeAt(plan, id) * fedShare(w.front, id) - (w.budget[id] ?? 0)) + Math.max(0, roomAt(plan, id) - fieldAt(plan, w, id)) : 0),
+  // No more than its stores feed: a town that was starved and is open again does not fill up by road in an hour or two while there is hardly anything to eat in it.
+  lack: (id) => (w.nodes[id].phase === 'enemy' ? Math.max(0, wholeAt(plan, id) * fedShare(w.front, id) - (w.budget[id] ?? 0)) + Math.max(0, roomAt(plan, id) * (w.front?.food?.[id] ?? 1) - fieldAt(plan, w, id)) : 0),
 });
 /** How seriously the land takes us: that of the land in which the war is, the loudest of them. */
 const alarmOf = (w: War): number => Object.values(w.lands).reduce((m, l) => (l.mode === 'war' ? Math.max(m, tierOf(l.alert)) : m), 0);

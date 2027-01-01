@@ -6,6 +6,7 @@ import { inRing } from './mesh/ring.ts';
 import { giverFor, nextOf } from './mesh/send.ts';
 import { OURS } from './ours/tuning.ts';
 import { answerAt, surgeAt } from './pace.ts';
+import { PUSH } from './push/tuning.ts';
 import { warAt, type Band, type OutpostWar } from './state.ts';
 import { STRIP, TAKE } from './tuning.ts';
 import type { OutpostId, Side } from './types.ts';
@@ -31,7 +32,7 @@ export function tendHeld(s: Round, i: number, w: OutpostWar, here: number, out: 
   if (!h.came && !far && coming(o, id, h.by) < 0.5 && now - (h.sentAt ?? -Infinity) >= TAKE.follow) { const g = h.by === 'theirs' ? giverFor(s, i, 1, true) : null, from = h.by === 'theirs' ? g && { from: g.from, next: nextOf(g.chain), men: g.can } : sourceFor(s, h.by, i, OURS.lends, { lend: true, through: true, settled: OURS.settles }) ?? sourceFor(s, h.by, i, 1, { lend: true, through: true }); if (from) { const men = Math.min(h.by === 'ours' ? OURS.join : TAKE.join, from.men); h.sentAt = now; out(setOut(s, h.by, 'join', from.from, from.next, i, men, packs(s, from.from, men))); } }
   if (now >= h.nextAt && h.by === 'ours' && (h.tries ?? 0) < TAKE.tries && !ringedBy(s).has(net.sites[i]!.post!.of) && !inRing(net, o)(i)) {
     h.nextAt = now + TAKE.again; if (o.bands.some((b) => b.job === 'take' && b.via.at(-1) === id)) return null;
-    const a = answerAt(net, s.ans, i), men = Math.round((here ? (TAKE.men[here] ?? here * TAKE.each) : Math.max(TAKE.men[0], Math.ceil(w.men) + 1)) * Math.sqrt(a.come * surgeAt(a, l.push?.at[i] ?? 0, 'come'))), from = giverFor(s, i, Math.ceil(men * 0.6), true) ?? giverFor(s, i, Math.min(2, men), true); if (from) { h.tries = (h.tries ?? 0) + 1; const b = setOut(s, 'theirs', 'take', from.from, nextOf(from.chain), i, Math.min(men, from.can)); b.why = 'retake'; out(b); }
+    const a = answerAt(net, s.ans, i), men = Math.round((here ? (TAKE.men[here] ?? here * TAKE.each) : Math.max(TAKE.men[0], Math.ceil(w.men) + 1)) * Math.sqrt(a.come * surgeAt(a, l.push?.at[i] ?? 0, 'come'))), from = giverFor(s, i, Math.ceil(men * 0.6), true) ?? giverFor(s, i, Math.min(2, men), true); if (from) { h.tries = (h.tries ?? 0) + 1; const b = setOut(s, 'theirs', 'take', from.from, nextOf(from.chain), i, Math.min(men, from.can)); b.why = 'retake'; out(b); /* As after any other blow: the camp is missing them for a while, and that is the moment to go for it. */ const camp = warAt(net, o, from.from); if (camp) camp.short = now + PUSH.back.short; }
   }
   return null;
 }
