@@ -49,7 +49,7 @@ function turnBack(s: Round): void { s.o.bands = s.o.bands.filter((b) => { if (b.
 function takes(w: OutpostWar): number { const k = Math.min(4, Math.floor(w.built + 0.05)) as 0; return Math.ceil(w.men * Math.sqrt(CLASH.gives[k] / CLASH.spares[k]) * PUSH.back.over) + 1; }
 /** Whoever of theirs has just taken one back, and is more than it needs, does not wait until others have come after him: he goes on to the next of ours beside it where nobody of us stands, if they are enough for that; until somebody stops them or there are too few left. */
 function goOn(s: Round, a: OutpostsAround): void {
-  const { net, l, o, now } = s, q = PUSH.back;
+  const { net, l, o, now } = s, q = PUSH.back; if (s.low) return;
   net.sites.forEach((t, i) => {
     const w = warAt(net, o, i); if (!w || !(l.side[i] === 'theirs' || w.held?.by === 'theirs') || (l.push?.of[i] ?? -1) < 0 || w.fight || now - w.at > q.on.within || w.men < q.on.stays + 2) return; let best = -1, least = Infinity;
     for (const j of net.near[i]!) { const x = warAt(net, o, j); if (!x || l.side[j] !== 'ours' || x.fight || isHomely(s.plan, net, j) || (a.near?.[net.sites[j]!.id as OutpostId] ?? 0) > 0 || now - x.at < PRESS.grace || o.bands.some((b) => b.job === 'take' && b.via.at(-1) === net.sites[j]!.id)) continue; const n = takes(x); if (n <= w.men - q.on.stays && n < least) { least = n; best = j; } }
@@ -73,7 +73,7 @@ function wayTo(s: Round, from: number, aim: number): number[] | null { const { l
 function aimsOf(s: Round, a: OutpostsAround, p: Push, k: number, men: number): number[] {
   const { net, o, l, now } = s, q = PUSH.back, side = shareOf(p) < 1, aims: { i: number; v: number }[] = [];
   net.sites.forEach((t, i) => {
-    const w = warAt(net, o, i); if (!w || l.side[i] !== 'ours' || l.push?.of[i] !== k || !l.front[i] || w.fight || now - w.at < PRESS.grace || isHomely(s.plan, net, i) || !net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j]) || /* Nobody runs at a strong point that holds out against all of them. */ takes(w) > men) return;
+    const w = warAt(net, o, i); if (!w || l.side[i] !== 'ours' || l.push?.of[i] !== k || !l.front[i] || w.fight || now - w.at < PRESS.grace || isHomely(s.plan, net, i) || (s.low && !a.near?.[t.id as OutpostId]) || !net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j]) || /* Nobody runs at a strong point that holds out against all of them. */ takes(w) > men) return;
     aims.push({ i, v: Math.min(q.cutsMost, hangOn(s, i)) * q.cuts * (side ? q.side.cuts : 1) + t.post!.worth * 0.25 - w.men * q.man - w.built * q.built - (a.near?.[t.id as OutpostId] ?? 0) * q.near * (side ? q.side.near : 1) + between(a.dice, 0, 1.5) });
   });
   return aims.sort((b, c) => c.v - b.v || b.i - c.i).map((x) => x.i);

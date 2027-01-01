@@ -32,15 +32,15 @@ function wantHere(s: Round, i: number): { stage: number; men: number } { const a
 const busy = (s: Round, i: number, w: OutpostWar): boolean => !s.l.front[i] && (w.built > wants(s, i).stage + 0.01 || w.stuff >= STUFF.least);
 /** More of them there than are wanted, who may leave. */
 function spareAt(s: Round, i: number): number {
-  const w = warAt(s.net, s.o, i); if (!w) { const id = s.net.sites[i]!.id as NodeId; if (fromPortal(s, 'ours', i) && s.l.side[i] === 'ours') return s.o.reserve!; return s.p.spare(id, s.urgent?.has(id)); }
+  const w = warAt(s.net, s.o, i); if (!w) { const id = s.net.sites[i]!.id as NodeId; if (pooled(s, 'ours', i)) return s.o.reserve!; return s.p.spare(id, s.urgent?.has(id)); }
   return w.fight || w.idle === undefined || s.now - w.idle < POST.stays ? 0 : surplus(s, i);
 }
 export const surplus = (s: Round, i: number): number => { const w = warAt(s.net, s.o, i)!; return w.fight ? 0 : w.men - Math.max(wants(s, i).men, busy(s, i, w) ? STRIP.hands : 0); };
-/** Whoever waits at the portal to go to our line: not those who keep the camp (state.ts, `reserve`). */
-const fromPortal = (s: Round, side: Side, i: number): boolean => side === 'ours' && s.net.sites[i]!.id === homeOf(s.plan).id && s.o.reserve !== undefined;
+/** Whoever waits to go to our line, at the portal or in the place of ours that is nearest to where he is needed (state.ts, `reserve`): not those who keep the place, whom nobody draws on. */
+const pooled = (s: Round, side: Side, i: number): boolean => side === 'ours' && s.o.reserve !== undefined && !s.net.sites[i]!.post && s.l.side[i] === 'ours';
 export function setOut(s: Round, side: Side, job: Band['job'], from: number, next: Readonly<Record<number, number>>, to: number, men: number, load = 0): Band {
   const via: SiteId[] = []; for (let i = from; i !== to; ) { i = next[i]!; via.push(s.net.sites[i]!.id); }
-  const w = warAt(s.net, s.o, from), home = s.net.sites[from]!.id; if (w) { w.men -= men; w.stuff = Math.max(0, w.stuff - load); } else { /* With nobody waiting there any more whoever keeps the camp goes with a wagon. */ if (fromPortal(s, side, from) && s.o.reserve! >= men) s.o.reserve! -= men; else s.p.move(home as NodeId, -men); s.o.stock[home as NodeId] = Math.max(0, (s.o.stock[home as NodeId] ?? 0) - load); }
+  const w = warAt(s.net, s.o, from), home = s.net.sites[from]!.id; if (w) { w.men -= men; w.stuff = Math.max(0, w.stuff - load); } else { /* With nobody waiting there any more whoever keeps the place goes with a wagon. */ if (pooled(s, side, from) && s.o.reserve! >= men) s.o.reserve! -= men; else s.p.move(home as NodeId, -men); s.o.stock[home as NodeId] = Math.max(0, (s.o.stock[home as NodeId] ?? 0) - load); }
   const b: Band = { id: s.o.ids++, side, job, men, came: men, load, home, from: home, via, at: 0 }; s.o.bands.push(b); return b;
 }
 export const metres = (s: Round): ((k: number) => number) => { const all = metresAll(s.plan); return (k) => all[k]!; };
@@ -60,8 +60,8 @@ export function sourceFor(s: Round, side: Side, to: number, least: number, o: { 
 export const following = (o: OutpostsWar): boolean => (o.crowd ?? 0) >= 0.5;
 /** Left by the others, or never anybody's, beside ground of this side: some go there when it has been empty for a while. Theirs do not go back into a corner they have just left. */
 export function openTo(s: Round, i: number, w: OutpostWar, side: Side): boolean {
-  const { net, l, o } = s; /* Beside what one of us has just taken nobody of theirs is left: a front has width, and ours go there by themselves. */
-  if (side === 'ours' && following(o) && l.side[i] === 'theirs' && l.reach[i] && !l.camp[i] && !w.fight && w.men < 0.5 && !w.lent) return s.now - (w.hitAt ?? -Infinity) >= TAKE.again && net.near[i]!.some((j) => l.side[j] === 'ours' && l.fed[j] && s.now - (warAt(net, o, j)?.won ?? -Infinity) < PUSH.part) && !o.bands.some((b) => b.via.at(-1) === net.sites[i]!.id);
+  const { net, l, o } = s; /* Between two of ours, one of them just taken by one of us, nobody of theirs is left: a front has width, and ours go there by themselves. */
+  if (side === 'ours' && following(o) && l.side[i] === 'theirs' && l.reach[i] && !l.camp[i] && !w.fight && w.men < 0.5 && !w.lent) return s.now - (w.hitAt ?? -Infinity) >= TAKE.again && net.near[i]!.some((j) => l.side[j] === 'ours' && l.fed[j] && s.now - (warAt(net, o, j)?.won ?? -Infinity) < PUSH.part) && net.near[i]!.filter((j) => l.side[j] === 'ours' && l.fed[j]).length >= 2 && !o.bands.some((b) => b.via.at(-1) === net.sites[i]!.id);
   if ((side === 'ours' && !following(o)) || l.side[i] !== null || (side === 'ours' && !l.reach[i]) || w.held || s.now - w.at < TAKE.empty || o.bands.some((b) => b.via.at(-1) === net.sites[i]!.id)) return false;
   const own = net.near[i]!.filter((j) => l.side[j] === side && l.fed[j]).length; return own >= (side === 'ours' ? 1 : 2);
 }
@@ -76,7 +76,7 @@ export function look(s: Round, side: Side): void {
     const lack = Math.round(want - w.men - (w.lent ?? 0) - coming(o, q.id, side)); if (lack > 0 && l.fed[i] && (side === 'theirs' || l.reach[i])) list.push({ i, men: lack, v: weightOf(net, o, l, i, want) });
   });
   list.sort((a, b) => b.v - a.v || a.i - b.i);
-  let sent = 0, failed = 0; const about = (): number => o.bands.filter((b) => b.side === side && b.job === 'man').length, most = MEN.about[side] + (side === 'theirs' ? s.alarm * 3 + 2 * Math.max(0, ...Object.values(s.ans).map((a) => a.more)) : Math.floor((o.crowd ?? 0) / PACE.crowd.ours) + Math.min(OURS.parties[1], Math.floor(l.ours.lacks / OURS.parties[0])));
+  let sent = 0, failed = 0; const about = (): number => o.bands.filter((b) => b.side === side && b.job === 'man').length, most = MEN.about[side] + (side === 'theirs' ? s.alarm * 3 + 2 * Math.max(0, ...Object.values(s.ans).map((a) => a.more)) : Math.floor((o.crowd ?? 0) / PACE.crowd.ours) + Math.min(OURS.parties[1], Math.max(0, Math.floor(l.ours.lacks / OURS.parties[0]))));
   for (const { i, men, v } of list) {
     if (sent >= MEN.atOnce || about() >= most) break;
     const least = Math.min(men, MEN.least), back = side === 'ours' ? backerOf(net, l, i, warAt(net, o, i)!) : i; if (back < 0) continue; const from = (back === i ? null : fromBacker(s, i, back, least)) ?? sourceFor(s, side, i, least) ?? sourceFor(s, side, i, least, { than: v }); if (!from) { if (++failed > FAILS) break; continue; } const n = Math.min(men, from.men, side === 'ours' ? OURS.party : MEN.most[side]); setOut(s, side, 'man', from.from, from.next, i, n, packs(s, from.from, n)); sent++;
@@ -109,14 +109,14 @@ export function haul(s: Round, side: Side): void {
     // Where there is fighting tents and a barricade are sent for before anybody may put them up.
     let need = 0; for (let k = Math.floor(w.built + 0.001) + 1; k <= top; k++) need += POST.loads[k as 1] * Math.min(1, k - w.built); need += line - w.stuff - bringing(o, q.id, side); if (need > 0.02) list.push({ i, need: Math.max(STUFF.least, need + 0.5), v: weightOf(net, o, l, i, want.men) + (side === 'theirs' ? (l.push?.at[i] ?? 0) * PUSH.help.matters : 0) });
   });
-  if (side === 'ours') { /* Timber comes through the portal as men do: as much as is missing out there. */ const lacks = list.reduce((m, q) => m + q.need, 0), home = homeOf(s.plan).id, had = o.stock[home] ?? 0; if (had < lacks) o.stock[home] = Math.min(lacks, had + (lacks - had) * (1 - 0.5 ** (MEN.look / OURS.calls))); if (about >= STUFF.about + Math.min(OURS.wagons[1], Math.floor(lacks / OURS.wagons[0]))) return; }
+  if (side === 'ours') { /* Timber comes through the portal as men do: as much as is missing out there. */ const lacks = list.reduce((m, q) => m + q.need, 0), full = Math.min(lacks, OURS.timber); net.sites.forEach((q, i) => { const had = o.stock[q.id as NodeId] ?? 0; if (!q.post && l.side[i] === 'ours' && had < full) o.stock[q.id as NodeId] = had + (full - had) * (1 - 0.5 ** (MEN.look / OURS.calls)); }); if (about >= STUFF.about + Math.min(OURS.wagons[1], Math.floor(lacks / OURS.wagons[0]))) return; }
   list.sort((a, b) => b.v - a.v || a.i - b.i); const crew = STUFF.crew, first = list.length > LOOKS ? (Math.floor(s.now / MEN.look) * LOOKS) % list.length : 0;
   for (const { i, need } of [...list.slice(first), ...list.slice(0, first)].slice(0, LOOKS)) {
     const { far, next, order } = waysTo(net, l, side, i, metres(s)); let from = -1, d = Infinity, load = 0, men = 0;
     for (const j of order) {
       if (j === i || l.side[j] !== side) continue; const w = warAt(net, o, j), id = net.sites[j]!.id as NodeId, at = far[j]! + (w ? 0 : STUFF.rather); if (far[j]! >= d) break; if (at >= d) continue;
       if (w) { const c = cartload(s, j, w); if (c) { d = at; from = j; load = c.load; men = c.men; } continue; }
-      const has = o.stock[id] ?? 0; if (s.p.spare(id) < crew || has < Math.min(need, STUFF.wagon / 2)) continue; d = at; from = j; load = Math.min(has, STUFF.wagon, need); men = crew;
+      const has = o.stock[id] ?? 0; if ((s.p.spare(id) < crew && !(pooled(s, side, j) && o.reserve! >= crew)) || has < Math.min(need, STUFF.wagon / 2)) continue; d = at; from = j; load = Math.min(has, STUFF.wagon, need); men = crew;
     }
     if (from >= 0) { setOut(s, side, 'haul', from, next, i, men, load); return; }
   }

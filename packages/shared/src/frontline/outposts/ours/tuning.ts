@@ -12,10 +12,11 @@ export const OURS = {
   /** Loads of timber for a hundred metres. Without any, only what grows there is felled and dragged across: so much of it. */ loads: 4, bare: 0.3, /** So much of it can be used again. */ saves: 0.75,
   /** The old one stays until every new stretch within so many metres has been built so far. */ near: 280, stands: 0.65, /** What is left of one that has been broken through lies there for so long. */ ruin: 40 * MIN,
   /**
-   * The army grows with the ground, for what has been dug in is manned at all times: as many come through the portal as the front has places for, and so many more wait there, more with every place we have; of those
-   * who are still missing half are through within `calls`. But whoever falls is missing for long: one of them is replaced in `fresh`, and a post that is fought over again and again bleeds all of it.
+   * The army grows with the ground, for what has been dug in is manned at all times: as many come through the portal as the front has places for, and so many more wait there and in our places, more with every place
+   * we have; of those who are still missing half are through within `calls`. But whoever falls is missing for long: one of them is replaced in `fresh`, and half of all who are missing within `heals`; so a post that
+   * is fought over again and again bleeds all of it.
    */
-  reserve: 40, place: 12, calls: 15 * MIN, fresh: 7 * MIN,
+  reserve: 40, place: 12, calls: 15 * MIN, fresh: 7 * MIN, heals: 12 * HOUR, /** So much timber lies ready in each of our places for what is being built further out. */ timber: 30,
   /** In one party to the line; with many missing more parties are on the road: one more for so many, up to so many more; and one more wagon for so many loads. */ party: 8, parties: [25, 24], wagons: [20, 12],
   /** So many set out to join what one of us has taken, and hold a fresh fire against the few who come first; from nobody who cannot lend so many, unless there is nobody else. */ join: 5, lends: 3,
   /** With its strong point gone an outpost waits so long until another one takes it over; none belongs to one further off than this. */ orphan: 20 * MIN, apart: 420,
