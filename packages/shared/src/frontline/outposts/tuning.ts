@@ -123,7 +123,7 @@ export const MESH = {
      * What a town that is shut in has in store lasts so many hours, by kind of place, times the weight of the zone. It takes people to keep their carriers from slipping through at night: with so many of us about (`about`, as
      * they have been lately) it goes down so many times as fast, twice as many twice as fast, and with nobody at all hardly any more. The way open again, it is full after `fills` hours.
      */
-    hours: { post: 1, works: 1.1, village: 1, warcamp: 1.1, town: 1 }, /** Times so many, by how deep in the land it lies (its ring): the nearer to the empire, the fuller the stores. */ deep: [1, 30, 110, 220, 320], about: [0, 2, 12, 60], goes: [0.05, 0.17, 1, 5], fills: 24,
+    hours: { post: 1, works: 1.1, village: 1, warcamp: 1.1, town: 1 }, /** Times so many, by how deep in the land it lies (its ring): the nearer to the empire, the fuller the stores. */ deep: [1, 30, 75, 220, 340], about: [0, 2, 12, 60], goes: [0.05, 0.17, 1, 5], fills: 24,
     /** What one sees of it in three steps: with more than the first of its stores left, with more than the second, with less. So many times as slowly do men come back into its streets; at the last nobody does any more. */ steps: [0.66, 0.33], slow: [2, 4, Infinity],
   },
   /** Patrols go out from the camps, along their small nodes and back: one for so many nodes at the front, so many men, never more than so many; the next one no sooner than after so long. */
