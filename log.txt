@@ -1,29 +1,35 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMesh.test.ts (16 tests) 34529ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2600ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 16560ms
-   ✓ what is cut off (5)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 659ms
-     ✓ lives on what it has in store for days, the longer the fewer of us are about, and hardly loses any of it with nobody on 740ms
-     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 6284ms
-   ✓ what they do against us (2)
-     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 352ms
-     ✓ leaves us alone with nobody on but for a few 6064ms
-   ✓ a place of ours behind our line (3)
-     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 477ms
- ✓ packages/client/test/front-outposts.test.ts (8 tests) 3669ms
- ✓ packages/server/test/frontHolds.test.ts (7 tests) 18615ms
-   ✓ what has been dug in (2)
-     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 3841ms
-     ✓ falls to a few where nobody has dug in yet 554ms
-   ✓ the towns (4)
-     ✓ have men lying ready round them for the front, and keep those who stand in their streets 14205ms
+ ✓ packages/server/test/frontOutposts.test.ts (35 tests) 77952ms
+   ✓ where the outposts lie (3)
+     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 2577ms
+     ✓ is the same every time, and another one on another land 2757ms
+   ✓ what an outpost blocks (1)
+     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1410ms
+   ✓ the first morning (2)
+     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 901ms
+   ✓ taking an outpost (5)
+     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 496ms
+     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 939ms
+   ✓ the front (15)
+     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 4133ms
+     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 2631ms
+     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1024ms
+     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1372ms
+     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 433ms
+     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 643ms
+     ✓ holds out for ten minutes where the way back to us is lost, and stays if somebody opens it again 633ms
+     ✓ never comes back to the portal 5229ms
+     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 14326ms
+     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 3463ms
+   ✓ the ring as it gets longer (2)
+     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 4833ms
+   ✓ how long it takes (4)
+     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 28984ms
 
- Test Files  3 passed (3)
-      Tests  31 passed (31)
-   Start at  14:23:34
-   Duration  63.37s (tests 90%, transform 7%, import 3%)
+ Test Files  1 passed (1)
+      Tests  35 passed (35)
+   Start at  14:23:24
+   Duration  82.83s (tests 94%, transform 5%, import 1%)
 
