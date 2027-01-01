@@ -15,7 +15,7 @@ export function pageFront(plan: FrontPlan, of: Phases, wires: ReadonlyMap<Outpos
   const o: OutpostsWar = { key: net.key, posts, bands: [], ids: 0, stock: {}, lookAt: 0, pressAt: 0, turn: 'ours' };
   // What they dig in ahead of a push is a camp here as well.
   const ahead = [...wires.values()].flatMap((w) => (w.dug ? [w.id] : [])); if (ahead.length) o.pushes = [{ id: 0, since: 0, x: 0, z: 0, tip: ahead[0]!, mass: 0, people: 0, knot: 0, force: 0, ahead, town: null }];
-  return { plan, o, p: { side, men: () => 0, spare: () => 0, move: () => {}, reach: () => reachOf(plan, side) } };
+  return { plan, o, p: { side, men: () => 0, spare: () => 0, move: () => {}, reach: () => reachOf(plan, side, (id) => (of(id)?.rests ?? 0) > 0) } };
 }
 /** Whether the ground of a site is theirs, for whoever draws it. What is only held is still between the two. */
 export const theirsAt = (f: Front, x: number, z: number): boolean | null => { const net = netOf(f.plan), i = squareOf(net.grid, x, z), s = i < 0 ? -1 : net.owner[i]!; return s < 0 ? null : layNow(f).side[s] === 'theirs'; };

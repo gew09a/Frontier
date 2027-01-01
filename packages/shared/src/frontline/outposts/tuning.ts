@@ -154,6 +154,8 @@ export const PACE = {
    * armed, men in an hour from further inland. So how long a zone takes goes by this number, however many of us are on, and whoever is too few for it is left alone by it.
    */
   surge: { day: 0.04, first: 0.05, most: 4, /** These two only where we push (push/), all of it where that is felt so strongly. */ men: 0.25, come: 0.25, felt: 0.5, often: 0.7, more: 1, tier: 0.6, fresh: 180 },
+  /** From a place we have taken our army goes on only after so long, times the weight of the zone: that is how long it takes to dig in round it, and it is the same for a crowd as for a few. Until then nobody joins what lies beyond its own ground. */
+  march: { after: 40 * HOUR },
   /** In the ground of a town that is still theirs they come so many times as many, and so much sooner than elsewhere: whoever wants to keep that ground needs the town. */
   walls: { come: 1.3, pull: 4 },
   /** A town that is shut in lives on what it has in store (`MESH.siege`). With full stores `full` times as many men stand in it as with none: one can storm it at any time, but whoever has starved it first has it much easier. */
