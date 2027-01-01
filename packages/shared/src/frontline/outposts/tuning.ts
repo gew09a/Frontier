@@ -46,12 +46,12 @@ export const MEN = {
   /** In one party. */ least: 2, most: { theirs: 6, ours: 4 },
   /** Nobody comes from further off than this. */ far: 3200, /** With nobody to spare anywhere, an outpost that matters so much less gives men to another. */ gives: 4,
   /**
-   * Round each place of theirs so many men lie ready, times as many as keep its streets, by how deep in the land it lies (its ring). Out of them come those at the front, the parties and the help for a town that is stormed; new ones
+   * Round each place of theirs so many men lie ready, times as many as keep its streets, by how deep in the land it lies (its ring). Out of some of them (`front`) come those at the front and the parties, out of all of them the help when the town is stormed; new ones
    * come by road (`MESH.empire`), and with all of them out nobody is left there who could push back. When the place is shut in they are inside, go where streets have been lost, and are fewer as its stores are: a town that still
    * eats costs hundreds of them, a hungry one hardly any. Of those who keep the streets hardly anybody goes: so large a share of them stays, and where we have broken in on its ground this one. Of ours, `place` stay in any place of ours;
    * who goes to our line waits there besides (ours/).
    */
-  field: [0, 1.8, 4.5, 6, 4.5], keeps: { share: 0.95, reserve: 0.8, ours: 9, place: 9 },
+  field: [0, 1.8, 4.5, 6, 4.5], /** Of them so many, times as many as keep the streets, are for everything outside: the front, ambushes, neighbours. The others stay for the town itself. */ front: 0.6, keeps: { share: 0.95, reserve: 0.8, ours: 9, place: 9 },
 } as const;
 export const HEAT = {
   /** Where they have lost one, the next ones hear of it, and those behind them. */ next: 1, second: 0.45, /** One of theirs has fallen there. */ man: 0.06, most: 4, /** Half of it is forgotten in so long. */ half: 70 * MIN,
@@ -123,7 +123,7 @@ export const MESH = {
      * What a town that is shut in has in store lasts so many hours, by kind of place, times the weight of the zone. It takes people to keep their carriers from slipping through at night: with so many of us about (`about`, as
      * they have been lately) it goes down so many times as fast, twice as many twice as fast, and with nobody at all hardly any more. The way open again, it is full after `fills` hours.
      */
-    hours: { post: 1, works: 1.1, village: 1, warcamp: 1.1, town: 1 }, /** Times so many, by how deep in the land it lies (its ring): the nearer to the empire, the fuller the stores. */ deep: [1, 30, 80, 170, 280], about: [0, 2, 12, 60], goes: [0.05, 0.17, 1, 5], fills: 24,
+    hours: { post: 1, works: 1.1, village: 1, warcamp: 1.1, town: 1 }, /** Times so many, by how deep in the land it lies (its ring): the nearer to the empire, the fuller the stores. */ deep: [1, 30, 110, 220, 320], about: [0, 2, 12, 60], goes: [0.05, 0.17, 1, 5], fills: 24,
     /** What one sees of it in three steps: with more than the first of its stores left, with more than the second, with less. So many times as slowly do men come back into its streets; at the last nobody does any more. */ steps: [0.66, 0.33], slow: [2, 4, Infinity],
   },
   /** Patrols go out from the camps, along their small nodes and back: one for so many nodes at the front, so many men, never more than so many; the next one no sooner than after so long. */

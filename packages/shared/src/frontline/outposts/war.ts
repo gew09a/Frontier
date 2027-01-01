@@ -11,7 +11,7 @@ import { cutOffAt, groundAt, layNow, type Front } from './ask.ts';
 import { grownBy } from './mesh/want.ts';
 import { netOf } from './net.ts';
 import { answersFor, fedShare, reachOf, ringOf } from './pace.ts';
-import { fieldAt, roomAt } from './ready.ts';
+import { fieldAt, freeAt, roomAt } from './ready.ts';
 import type { OutpostsWar, Places } from './state.ts';
 import { beginOutposts, outpostDeed, outpostsFrom, tendOutposts, type OutpostDeed, type OutpostNews, type OutpostsAround } from './step.ts';
 import { MEN, MESH } from './tuning.ts';
@@ -23,7 +23,7 @@ export const placesOf = (plan: FrontPlan, w: War, near?: Partial<Record<NodeId, 
   side(id) { const n = w.nodes[id]; return n.phase === 'enemy' ? (isWon(w, landOf(id)) ? null : 'theirs') : isOurs(n) || n.phase === 'staging' ? 'ours' : null; },
   men: (id) => (w.nodes[id].phase === 'enemy' ? w.budget[id] ?? 0 : w.nodes[id].garrison),
   // Theirs: those who lie ready round the place, and hardly any of those who keep its streets. They go first, and who comes back fills the streets first.
-  spare: (id, urgent) => (w.nodes[id].phase === 'enemy' ? ((near?.[id] ?? 0) > 0 && w.now - w.nodes[id].aboutAt < WAR.place.holds ? 0 : fieldAt(plan, w, id) + Math.max(0, (w.budget[id] ?? 0) - wholeAt(plan, id) * fedShare(w.front, id) * (urgent ? MEN.keeps.reserve : MEN.keeps.share))) : w.nodes[id].garrison - (id === homeOf(plan).id ? MEN.keeps.ours : MEN.keeps.place)),
+  spare: (id, urgent) => (w.nodes[id].phase === 'enemy' ? ((near?.[id] ?? 0) > 0 && w.now - w.nodes[id].aboutAt < WAR.place.holds ? 0 : freeAt(plan, w, id) + Math.max(0, (w.budget[id] ?? 0) - wholeAt(plan, id) * fedShare(w.front, id) * (urgent ? MEN.keeps.reserve : MEN.keeps.share))) : w.nodes[id].garrison - (id === homeOf(plan).id ? MEN.keeps.ours : MEN.keeps.place)),
   move(id, n) {
     if (w.nodes[id].phase !== 'enemy') { w.nodes[id].garrison = Math.max(0, w.nodes[id].garrison + n); return; } const ready = fieldAt(plan, w, id), have = w.budget[id] ?? 0, home = n < 0 ? Math.min(0, n + ready) : Math.min(n, Math.max(0, wholeAt(plan, id) * fedShare(w.front, id) - have));
     w.budget[id] = Math.max(0, have + home); if (w.front && n !== home) (w.front.field ??= {})[id] = Math.max(0, ready + n - home);
