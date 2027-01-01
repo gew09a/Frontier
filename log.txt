@@ -1,12 +1,58 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/sameEverywhere.test.ts (1 test) 350956ms
-   ✓ what both sides work out (1)
-     ✓ is the same with other sines: all towns, the lie of the land, what grows there, and all plans 350955ms
+stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
+moved 3 fresh 4 stood after 11 min, gone 1
 
- Test Files  1 passed (1)
-      Tests  1 passed (1)
-   Start at  20:50:57
-   Duration  351.10s (tests 100%)
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
+men within 150 m 84 at this stretch of 139 m 22 all living 346 ms a step 3.66
+moved 31 hammers 13
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
+attack: seconds 167 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
+
+ ✓ packages/server/test/frontOurLine.test.ts (10 tests) 42221ms
+   ✓ our own line, by the rules (7)
+     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 4399ms
+     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 2422ms
+     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1651ms
+     ✓ has an army that grows with the ground: the front is manned within the hour, however long it has become; whoever falls is missing for long 6244ms
+   ✓ our own line, where somebody stands behind it (3)
+     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 7266ms
+     ✓ holds a small attack without us, from behind it, and helps up who has gone down 10422ms
+     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1693ms
+ ✓ packages/server/test/frontRules.test.ts (15 tests) 5259ms
+   ✓ a place of theirs (5)
+     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 792ms
+     ✓ is manned again after a group has given up: by the road, column by column, and not by a road we hold 392ms
+     ✓ wants a siege camp and rams if ten are meant for it, and a town wants its feeders ours or besieged 432ms
+   ✓ a picket (2)
+     ✓ has the road: theirs keep our pioneers from it, ours their columns, and burnt it is manned again 401ms
+     ✓ of ours is lost when nobody comes, and held when somebody does; never while nobody is on 385ms
+   ✓ what we hold (5)
+     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 810ms
+     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 1013ms
+     ✓ does not stay empty because nobody carries: the wagons set out after twenty minutes at the latest, and nobody at night 311ms
+ ✓ packages/server/test/frontAudit.test.ts (10 tests) 18260ms
+   ✓ nothing twice, nothing lost (6)
+     ✓ what somebody gives to a place, or has of it, is stored together with it 7241ms
+     ✓ a mark somebody walked away from is not put on when he makes something else 634ms
+   ✓ trust nothing (4)
+     ✓ whoever goes and comes back cannot blow the horn sooner for it 8446ms
+     ✓ a maul has its eight blows in a hall as well, and not one more 355ms
+ ✓ packages/client/test/front-outposts.test.ts (9 tests) 4712ms
+ ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 15280ms
+   ✓ trouble in the world (5)
+     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 10975ms
+     ✓ whoever lets go of a post has his breath back before it mends 1765ms
+     ✓ a road through the gate: they come at the banner of the place beside it out of its side 601ms
+     ✓ a den and a ruin have somebody in them, and end when he is down 570ms
+ ✓ packages/server/test/frontDoor.test.ts (6 tests) 670ms
+   ✓ the door to the second world (6)
+     ✓ does not wait for ever for one that is there and says nothing 321ms
+
+ Test Files  6 passed (6)
+      Tests  55 passed (55)
+   Start at  20:55:28
+   Duration  88.06s (tests 99%, import 1%)
 
