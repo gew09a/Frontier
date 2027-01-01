@@ -1,28 +1,38 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontHalls.test.ts (19 tests) 14338ms
-   ✓ what they are inside (6)
-     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 4073ms
-   ✓ a shrine (1)
-     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1115ms
-   ✓ one of them in the land (6)
-     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 565ms
-     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 640ms
-     ✓ and whoever stands in the camp then sees them get up and go, one after the other 982ms
- ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 4716ms
-   ✓ what stands at a node (7)
-     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1271ms
-     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 3329ms
- ✓ packages/server/test/frontPace.test.ts (8 tests) 129ms
- ✓ packages/server/test/frontSlaves.test.ts (5 tests) 32ms
- ✓ packages/server/test/frontBell.test.ts (2 tests) 7383ms
-   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 5870ms
-   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 677ms
- ✓ packages/client/test/front-wagon.test.ts (2 tests) 228ms
+ ✓ packages/server/test/frontMesh.test.ts (15 tests) 33133ms
+   ✓ the levels (4)
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2576ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 15824ms
+   ✓ what is cut off (4)
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 656ms
+     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 6391ms
+   ✓ what they do against us (2)
+     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 337ms
+     ✓ leaves us alone with nobody on but for a few 6048ms
+   ✓ a place of ours behind our line (3)
+     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 504ms
+ ✓ packages/server/test/frontDeep.test.ts (16 tests) 5413ms
+   ✓ how far skill carries (2)
+     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1605ms
+     ✓ an even fight is the same fight 386ms
+   ✓ who comes (5)
+     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 3335ms
+ ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 12372ms
+   ✓ trouble in the world (5)
+     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 8693ms
+     ✓ whoever lets go of a post has his breath back before it mends 1512ms
+     ✓ a road through the gate: they come at the banner of the place beside it out of its side 556ms
+     ✓ a den and a ruin have somebody in them, and end when he is down 506ms
+ ✓ packages/server/test/frontReign.test.ts (5 tests) 1909ms
+   ✓ whose land it is (2)
+     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1485ms
+ ✓ packages/client/test/fronts.test.ts (7 tests) 136ms
+ ✓ packages/client/test/front-guide.test.ts (2 tests) 4ms
 
  Test Files  6 passed (6)
-      Tests  43 passed (43)
-   Start at  11:02:21
-   Duration  32.32s (tests 84%, import 9%, transform 7%)
+      Tests  50 passed (50)
+   Start at  11:02:27
+   Duration  63.65s (tests 84%, transform 10%, import 6%)
 
