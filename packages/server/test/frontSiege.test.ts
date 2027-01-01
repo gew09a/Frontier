@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import type { PlayerEntity } from '../src/sim/entities.ts';
+import type { EnemyEntity, PlayerEntity } from '../src/sim/entities.ts';
 import type { NodeId, OutpostId, War } from '@frontier/shared/frontline';
 
 /** A place that is shut in: who is counted there and who is seen, what hunger does while people of ours stand on the ring, who holds a post, and that a fort has one way in. World and front have to be named before the first module of the game is loaded. */
@@ -51,6 +51,14 @@ describe('whoever holds a post', () => {
     // Nobody can join it, and nobody comes for it: he waits.
     const q = (): NonNullable<typeof g.f.war.front>['posts'][OutpostId] => g.f.war.front!.posts[d.id]!; for (const e of [...g.zone.enemies.values()]) if (m.o.outpostSpawn(e.slot?.spawn)?.outpost === d.id) { e.credit.add(g.p.id); m.death.die(g.zone, e, g.p.id); } g.step(32_000); expect(q().held?.by).toBe('ours');
     for (let i = 0; i < 12; i++) { const h = q().held; if (!h) break; h.sentAt = g.f.war.now + 60 * MIN; h.nextAt = g.f.war.now + 60 * MIN; g.f.war.front!.bands = g.f.war.front!.bands.filter((b) => b.via.at(-1) !== d.id); g.step(30_000, true); } expect(g.zone.now - g.p.lastInputAt).toBeGreaterThan(5.5 * MIN); expect(q().held?.by).toBe('ours');
+  }, 240_000);
+});
+describe('a quarter that is being stormed', () => {
+  it('gets its new men running, out of a door or through the gate: nobody stands beside one of us all of a sudden', async () => {
+    const people = await import('../src/world/frontline/war/people.ts'), g = game(); g.step(1000); const d = g.f.plan.nodes.find((n) => n.name === 'Longbridge')!, n = (): War['nodes'][NodeId] => g.f.war.nodes[d.id], q = m.f.quartersOf(d)[1]!; m.tele.teleportPlayer(g.zone, g.p, q.x, q.z); g.step(8000);
+    const there = (): EnemyEntity[] => [...g.zone.enemies.values()].filter((e) => { const o = people.frontSpawn(e.slot?.spawn); return e.state !== 'dead' && o?.front === d.id && o.quarter === 1; }), all = there(); expect(all.length).toBeGreaterThan(8);
+    for (const e of all.slice(0, 7)) { e.credit.add(g.p.id); m.death.die(g.zone, e, g.p.id); } g.step(3000); const was = new Set(there().map((e) => e.id)), left = n().quarters[1]!.men; expect(left).toBeLessThan(all.length); n().quarters[1]!.men = left + 6; g.f.war.budget[d.id]! += 6;
+    const first = new Map<number, number>(); for (let t = 0; t < 6000; t += 50) { g.step(50); for (const e of there()) if (!was.has(e.id) && !first.has(e.id)) first.set(e.id, Math.hypot(e.move.x - e.slot!.spawn.x, e.move.z - e.slot!.spawn.z)); } expect(first.size).toBe(6); for (const far of first.values()) expect(far).toBeGreaterThan(4);
   }, 240_000);
 });
 describe('a fort', () => {

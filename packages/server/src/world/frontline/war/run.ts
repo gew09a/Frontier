@@ -22,7 +22,7 @@ import { runSoldiers } from './soldiers.ts';
 import { tendSiegeCamps, tendYards } from './before.ts';
 import { ON_NEWS, lendHand, note, selfOf, setWar, warIn, type FrontWar, type Site } from './state.ts';
 import { changeOf, warFrom } from './save.ts';
-import { tendEngines, tendFlight, tendPitch, tendPush, tendStreetPeople } from './streets.ts';
+import { tendEngines, tendFlight, tendPitch, tendPush, tendStreetPeople, tendComers } from './streets.ts';
 import { tendWard } from './ward.ts';
 import { caught, tendWrecks, turnedBack, wreck } from './wreck.ts';
 import { picketManFell } from './pickets.ts';
@@ -79,7 +79,7 @@ export function runWarOfTheShore(zone: Zone): void {
     step(f, ms * f.fast);
   }
   tendBells(f, dt);
-  for (const s of f.sites.values()) if (f.war.nodes[s.id].siege) tendStreetPeople(f, s);
+  for (const s of f.sites.values()) { if (f.war.nodes[s.id].siege) tendStreetPeople(f, s); tendComers(f, s); }
   let laid = false;
   for (const s of f.sites.values()) if (inReach(f, s)) laid = tendSite(f, s, !laid) || laid;
   if (!laid && f.ahead.length && zone.now >= f.aheadAt) { /* Piece by piece, one with every step of the world. */ if (layPiece(nodeOf(f.plan, f.ahead[0]!))) { f.aheadAt = zone.now + AHEAD_MS; layOne(f, f.ahead.shift()!); } }

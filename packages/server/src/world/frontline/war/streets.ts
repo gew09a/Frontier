@@ -20,7 +20,7 @@ import { ON_NEWS, lendHand, nearestTo, luckOf, selfOf, type FrontWar, type Site 
  * once, and nobody is gone all at once.
  */
 interface Pt { x: number; z: number }
-interface Come { from: Pt; until: number }
+interface Come { from: Pt; /** With no door near. */ or?: Pt; until: number }
 interface Town { /** Whoever is new, by the key of his place, and where he comes from. */ comers: Map<string, Come>; /** Where the next ones for each stage come from; without one, out of the nearest door. */ from: (Come | null)[]; pitchAt: number; engineAt: number; /** They have been told what comes out of the sky. */ found: boolean; out: boolean }
 const towns = new WeakMap<Site, Town>();
 const townOf = (s: Site): Town => { let t = towns.get(s); if (!t) towns.set(s, t = { comers: new Map(), from: [null, null, null], pitchAt: 0, engineAt: 0, found: false, out: false }); return t; };
@@ -74,6 +74,24 @@ export function streetRoster(f: FrontWar, s: Site): string {
   return `${q.won}${q.down.join('')}${s.streets.map((l) => l.map(Number).join('')).join('.')}`;
 }
 
+/** Somebody new in a camp or a quarter while one of us looks on: nobody stands there all of a sudden. He runs in, out of the nearest door, or through the gate where there is none; to a camp before the walls out of the gate. */
+export function comesIn(f: FrontWar, s: Site, key: string, to: Pt | undefined, outside: boolean): void {
+  if (!to || s.layout === null || nearestTo(f.zone, to.x, to.z) > SEEN_M) return; const gate = gateOf(f, s.id, outside ? -2 : 5);
+  townOf(s).comers.set(key, { from: outside ? gate : { x: NaN, z: NaN }, or: gate, until: f.zone.now + COMING_MS });
+}
+/** Where whoever belongs there starts from, if he is one of those who are new: put there at once, or he would be seen on his spot before he runs to it. */
+export function comesFrom(f: FrontWar, s: Site, key: string, to: Pt): Pt | undefined {
+  const c = towns.get(s)?.comers.get(key); if (!c || c.until < f.zone.now || !s.layout) return undefined; const from = Number.isNaN(c.from.x) ? doorNear(f, s, to) ?? c.or : c.from; return from && Math.hypot(from.x - to.x, from.z - to.z) > 4 ? { x: from.x, z: from.z } : undefined;
+}
+/** Every tick, after the spawner: those who are new run to where they belong. */
+export function tendComers(f: FrontWar, s: Site): void {
+  const t = towns.get(s); if (!t?.comers.size) return;
+  for (const e of f.zone.enemies.values()) {
+    const p = e.state === 'dead' ? null : frontSpawn(e.slot?.spawn); if (p?.front !== s.id || !t.comers.has(p.key)) continue; t.comers.delete(p.key); if (!p.comes || e.threat.entries.size > 0) continue;
+    const from = { x: e.move.x, z: e.move.z }, way = wayTo(f, from, p); e.move.x = p.x; e.move.z = p.z; comeFrom(f, e, from, way);
+  }
+  for (const [key, c] of t.comers) if (c.until < f.zone.now) t.comers.delete(key);
+}
 /** Every tick, after the spawner: whoever is new comes from somewhere; whoever stands on a deck stands on it. */
 export function tendStreetPeople(f: FrontWar, s: Site): void {
   const q = f.war.nodes[s.id].siege, t = towns.get(s); if (!q || !t || !s.layout) return;
@@ -82,12 +100,7 @@ export function tendStreetPeople(f: FrontWar, s: Site): void {
   for (const e of f.zone.enemies.values()) {
     const p = e.state === 'dead' ? null : frontSpawn(e.slot?.spawn); if (!p || p.front !== s.id) continue;
     if (p.up !== undefined && e.perch === undefined && e.slot?.entityId === e.id) { e.perch = f.zone.collision.height(p.x, p.z) + p.up; e.move.x = e.home.x = p.x; e.move.z = e.home.z = p.z; e.move.y = e.perch; }
-    if (t.comers.size === 0) continue;
-    const c = t.comers.get(p.key); if (!c) continue; t.comers.delete(p.key);
-    if (p.up !== undefined || e.threat.entries.size > 0 || c.until < f.zone.now) continue;
-    const from = Number.isNaN(c.from.x) ? doorNear(f, s, e.move) : c.from; if (from) comeFrom(f, e, from, wayTo(f, from, e.move));
   }
-  for (const [key, c] of t.comers) if (c.until < f.zone.now) t.comers.delete(key);
 }
 
 // ── What stands there and what it does ──────────────────────────────────────────

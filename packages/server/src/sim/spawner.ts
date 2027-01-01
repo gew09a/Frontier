@@ -34,7 +34,7 @@ function fillSlot(zone: Zone, slot: SpawnSlot): void {
   const def = ENEMIES[slot.spawn.enemy];
   const p = resolveCollisions(zone.collision, slot.spawn.x, slot.spawn.z, def.radius);
   const yaw = (zone.rng() * 2 - 1) * Math.PI;
-  const id = zone.nextId(), from = slot.respawnAt === 0 || zone.dungeon || slot.spawn.role !== undefined || slot.spawn.habit ? null : whence(zone, def, p.x, p.z, slot.spawn.roam, id * 31 + zone.tick);
+  const id = zone.nextId(), from: ReturnType<typeof whence> = slot.spawn.comes ? { ...slot.spawn.comes, rises: false } : slot.respawnAt === 0 || zone.dungeon || slot.spawn.role !== undefined || slot.spawn.habit ? null : whence(zone, def, p.x, p.z, slot.spawn.roam, id * 31 + zone.tick);
   const e = createEnemy(id, def, slot.spawn.level ?? def.level, from?.x ?? p.x, from?.z ?? p.z, yaw, slot.spawn.roam, slot, zone.collision);
   if (from?.rises) rise(zone, e); else if (from) { e.ai.state = 'roam'; e.home.x = p.x; e.home.z = p.z; e.ai.lookYaw = e.move.yaw = Math.atan2(p.x - from.x, p.z - from.z); }
   slot.entityId = e.id;
