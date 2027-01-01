@@ -1,72 +1,72 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMesh.test.ts (15 tests) 40638ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 3373ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 19580ms
-   ✓ what is cut off (4)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 763ms
-     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 7580ms
-   ✓ what they do against us (2)
-     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 423ms
-     ✓ leaves us alone with nobody on but for a few 7372ms
-   ✓ a place of ours behind our line (3)
-     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 558ms
- ❯ packages/server/test/frontDeep.test.ts (0 test)
- ❯ packages/server/test/frontTroubleWorld.test.ts (5 tests | 5 skipped) 1596ms
-   ↓ trouble in the world (5)
-     ↓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid
-     ↓ whoever lets go of a post has his breath back before it mends
-     ↓ a road through the gate: they come at the banner of the place beside it out of its side
-     ↓ what stands at a gate is a wall on both sides of it and a way through the middle, grows with it, and is gone with it
-     ↓ a den and a ruin have somebody in them, and end when he is down
- ✓ packages/server/test/frontReign.test.ts (5 tests) 2362ms
-   ✓ whose land it is (2)
-     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1862ms
-   ✓ a mountain of steps (3)
-     ✓ has a stair that feet get up, to the fire on top 317ms
- ✓ packages/client/test/fronts.test.ts (7 tests) 164ms
- ✓ packages/client/test/front-guide.test.ts (2 tests) 5ms
+ ❯ packages/server/test/frontTales.test.ts (25 tests | 25 skipped) 7014ms
+   ↓ every quest there is (11)
+     ↓ counts no other camps in words than there are
+     ↓ leads to nothing that lies under a wall
+     ↓ leads whoever wants something rare to the camps before a captain, and to him when they are gone
+     ↓ says what it wants, short enough to be read
+     ↓ nobody has two names, and nobody at the portal stands in anything, however far it has grown
+     ↓ gives everybody a plain job and an ordinary sentence
+     ↓ can be had, done and handed in, as written and as made for every node
+     ↓ hangs on no board that cannot be done, and what hangs there can
+     ↓ in peace sends nobody after what does not live there, nor after more of it than there is
+     ↓ puts the thief where the arrow goes, for as long as somebody is after him
+     ↓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid
+   ↓ the first evening (4)
+     ↓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from
+     ↓ from the bare rise one sees the smoke of all three places, and from where they count us, us
+     ↓ leads to a herd for meat, counts what is on it, and what is in the stores no longer counts when it has gone
+     ↓ things come for the lamp lot by lot as long as somebody stands by it, and when he has fallen they begin again
+   ↓ the way of a place (5)
+     ↓ Rook gets up when the last camp has fallen: he waits before the place, not behind whoever comes from there
+     ↓ whoever comes when a place is ours already is not sent there, nor asked to break its camps
+     ↓ whoever has walked the wagons there waits for those on them to get down, and is not paid off before
+     ↓ whoever is told of somebody who lies there dead already is told that, not to kill him
+     ↓ what somebody else has done meanwhile is done
+   ↓ what one really does (5)
+     ↓ counts: goods, a hammer, spare gear, the horn
+     ↓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons
+     ↓ leads whoever wants hides to beasts that have them on, and on to the next herd when these are gone
+     ↓ asks in every land for what that land has
+     ↓ leads to the old beast wherever it is this hour, and into its den when it has gone home
+ ✓ packages/server/test/frontPush.test.ts (12 tests) 67922ms
+   ✓ a push is seen (4)
+     ✓ where several of theirs have been taken close together by more than two of us, with what it threatens before it 5512ms
+     ✓ not where one or two take one now and then, and not where five take a few in an evening 7540ms
+     ✓ is over an hour or two after the last one, or sooner when nobody is on, and what they have built stays 9060ms
+   ✓ more of them show up there (3)
+     ✓ about twice as many at a fire before it as on quiet stretches, where there are fewer than on the first morning; and nobody comes out of nothing 1245ms
+     ✓ so a second group elsewhere finds fewer of them than without the first 2348ms
+   ✓ they dig in ahead (1)
+     ✓ a camp it threatens gets earthworks within the evening, and a good spot behind it becomes a camp; without a push that takes a day 17316ms
+   ✓ they push back (3)
+     ✓ out of a camp where they gather first, for some minutes, as many as it takes for those of us who are there 2781ms
+     ✓ whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while 1586ms
+     ✓ nothing of it while nobody is on 15171ms
+   ✓ goes on with a front that was written down before any of this, and with its own 5297ms
+ ✓ packages/server/test/frontLine.test.ts (9 tests) 1584ms
+   ✓ the line (5)
+     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 1061ms
+ ✓ packages/client/test/front-wear.test.ts (8 tests) 8414ms
+   ✓ the Vhar (4)
+     ✓ are told apart by their outline alone, rank by rank 890ms
+     ✓ have more on the graver it is, and other colours in another land 545ms
+   ✓ our soldiers (2)
+     ✓ are known from every Vhar by his outline, and cold against warm 1344ms
+   ✓ everybody in his clothes (2)
+     ✓ stays within what a body may cost, and says how tall he is 782ms
+     ✓ fights, falls and lies on the ground without a broken bone 423ms
+ ❯ packages/server/test/frontCache.test.ts (2 tests | 2 skipped) 1036ms
+   ↓ an ancient cache (2)
+     ↓ has a way up in every land that has one, stone by stone, and no stone can be left out
+     ↓ gives once a week to whoever is up there, and nothing to whoever stands below
+ ✓ packages/client/test/front-gain.test.ts (3 tests) 5ms
 
 ⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/frontDeep.test.ts [ packages/server/test/frontDeep.test.ts ]
-Error: Transform failed with 1 error:
-
-[PARSE_ERROR] Encountered diff marker
-   ╭─[ packages/server/src/world/frontline/outposts/yards.ts:2:1 ]
-   │
- 2 │ <<<<<<< HEAD
-   │ ───┬───  
-   │    ╰───── between this marker and `=======` is the code that we're merging into
-   │ 
- 4 │ =======
-   │ ───┬───  
-   │    ╰───── between this marker and `>>>>>>>` is the incoming code
-   │ 
- 6 │ >>>>>>> n-invasion
-   │ ───┬───  
-   │    ╰───── this marker concludes the conflict region
-   │ 
-   │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
-   │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
-   │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
-   │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
-   │       If you have nested conflicts, resolve the outermost conflict first.
-───╯
-
-  Plugin: vite:oxc
-  File: /home/runner/work/Frontier/Frontier/packages/server/src/world/frontline/outposts/yards.ts
- ❯ transformWithOxc node_modules/vite/dist/node/chunks/node.js:7548:19
- ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:7623:26
- ❯ TransformPluginContext.<anonymous> node_modules/vite/dist/node/chunks/node.js:35529:27
- ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:9138:51
- ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19892:26
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
- FAIL  packages/server/test/frontTroubleWorld.test.ts [ packages/server/test/frontTroubleWorld.test.ts ]
+ FAIL  packages/server/test/frontCache.test.ts [ packages/server/test/frontCache.test.ts ]
 Error: Transform failed with 1 error:
 
 [PARSE_ERROR] Encountered diff marker
@@ -100,11 +100,46 @@ Error: Transform failed with 1 error:
  ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19892:26
  ❯ fetchModule node_modules/vite/dist/node/chunks/node.js:37626:15
 
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/server/test/frontTales.test.ts [ packages/server/test/frontTales.test.ts ]
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+   ╭─[ packages/server/src/world/frontline/outposts/yards.ts:2:1 ]
+   │
+ 2 │ <<<<<<< HEAD
+   │ ───┬───  
+   │    ╰───── between this marker and `=======` is the code that we're merging into
+   │ 
+ 4 │ =======
+   │ ───┬───  
+   │    ╰───── between this marker and `>>>>>>>` is the incoming code
+   │ 
+ 6 │ >>>>>>> n-invasion
+   │ ───┬───  
+   │    ╰───── this marker concludes the conflict region
+   │ 
+   │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+   │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+   │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+   │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+   │       If you have nested conflicts, resolve the outermost conflict first.
+───╯
+
+  Plugin: vite:oxc
+  File: /home/runner/work/Frontier/Frontier/packages/server/src/world/frontline/outposts/yards.ts
+ ❯ transformWithOxc node_modules/vite/dist/node/chunks/node.js:7548:19
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:7623:26
+ ❯ TransformPluginContext.<anonymous> node_modules/vite/dist/node/chunks/node.js:35529:27
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:9138:51
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19892:26
+
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
 
 
  Test Files  2 failed | 4 passed (6)
-      Tests  29 passed | 5 skipped (34)
-   Start at  10:54:18
-   Duration  55.66s (tests 84%, transform 10%, import 6%)
+      Tests  32 passed | 27 skipped (59)
+   Start at  10:54:20
+   Duration  90.73s (tests 95%, import 4%, transform 1%)
 
