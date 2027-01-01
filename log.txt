@@ -1,17 +1,1 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/edges.test.ts (6 tests) 38189ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17802ms
-     ✓ ranger at 0 ms round trip 14338ms
-     ✓ mage at 120 ms round trip 19484ms
-     ✓ ranger at 120 ms round trip 15225ms
-     ✓ mage at 200 ms round trip 20514ms
-     ✓ ranger at 200 ms round trip 15426ms
-
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  16:55:39
-   Duration  43.00s (tests 89%, transform 9%, import 2%)
-
+N 60 seed 2: the coast is ours after 10 days. 7336 hours played. 0.0 took Northwatch (post), 13 of us against 87 and 55 who lie ready, 146 to fell, stores 0.98, ring 0.16, chance 0.92; 0.1 took Greenfield (village), 24 of us against 140 and 252 who lie ready, 457 to fell, stores 1.00, ring 0.13, chance 0.92; 0.2 took Saltmouth (village), 25 of us against 163 and 226 who lie ready, 406 to fell, stores 0.94, ring 0.58, chance 0.92; 0.5 LOST Saltmouth at 5 o'clock, 4 on, ours for 7.5 h, contested keeping, 45 of theirs, wave 3 of 3, 27 soldiers, ring 0.42; 0.7 took Saltmouth (village), 13 of us against 152 and 138 who lie ready, 315 to fell, stores 0.80, ring 0.86, chance 0.71; 1.1 took Longbridge (village), 25 of us against 163 and 448 who lie ready, 613 to fell, stores 0.34, ring 1.00, chance 0.68; 1.3 took Northwood Mill (works), 15 of us against 33 and 0 who lie ready, 45 to fell, stores 0.00, ring 1.00, chance 0.92; 2.0 took Southwood Camp (works), 24 of us against 120 and 1 who lie ready, 123 to fell, stores 0.02, ring 0.85, chance 0.92; 2.2 took Riverwatch (post), 14 of us against 38 and 0 who lie ready, 46 to fell, stores 0.00, ring 1.00, chance 0.92; 2.3 took Stonehill Quarry (works), 24 of us against 96 and 0 who lie ready, 109 to fell, stores 0.02, ring 0.94, chance 0.92; 4.1 took Eastbrook (village), 25 of us against 163 and 531 who lie ready, 694 to fell, stores 0.30, ring 1.00, chance 0.44; 4.1 took Highridge Mine (post), 12 of us against 83 and 260 who lie ready, 341 to fell, stores 0.29, ring 1.00, chance 0.39; 6.0 took Southford (village), 23 of us against 162 and 464 who lie ready, 627 to fell, stores 0.27, ring 1.00, chance 0.48; 7.1 took Vhar War Camp (warcamp), 37 of us against 209 and 454 who lie ready, 660 to fell, stores 0.19, ring 1.00, chance 0.78; 9.2 took Eastgate (town), 48 of us against 327 and 1 who lie ready, 340 to fell, stores 0.13, ring 1.00, chance 0.92
