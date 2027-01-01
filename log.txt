@@ -1,81 +1,47 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/finds.test.ts (93 tests) 179398ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2428ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1038ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 668ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 402ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1177ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 996ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1458ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 469ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2121ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1143ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2021ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1074ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2317ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 804ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 3750ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 3266ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1394ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 758ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1570ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 658ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 826ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 655ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 3847ms
-     ✓ give at least nine tenths of the country a reason within 100 m 330ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 402ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1767ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 656ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1646ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 494ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1194ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 306ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2797ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 728ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 876ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 4623ms
-     ✓ finds and settles everything there is in hollowdown 10396ms
-     ✓ finds and settles everything there is in sallowfen 3906ms
-     ✓ finds and settles everything there is in elderwood 6624ms
-     ✓ finds and settles everything there is in skerrow 4533ms
-     ✓ finds and settles everything there is in dawnreach 12523ms
-     ✓ finds and settles everything there is in highmarch 9339ms
-     ✓ finds and settles everything there is in amberveldt 11020ms
-     ✓ finds and settles everything there is in jadewater 19785ms
-     ✓ finds and settles everything there is in sunscar 8502ms
-     ✓ finds and settles everything there is in frostmere 7208ms
-     ✓ finds and settles everything there is in gloamwood 4898ms
-     ✓ finds and settles everything there is in palewaste 4981ms
-     ✓ finds and settles everything there is in cinderlands 7809ms
-     ✓ finds and settles everything there is in stormcrown 4609ms
-     ✓ finds and settles everything there is in wyrmspine 3130ms
-     ✓ finds and settles everything there is in riven 6127ms
-     ✓ is told by whoever knew the name on a stone, once 859ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 979ms
+ ✓ tests/integration/landSense.test.ts (20 tests) 82824ms
+   ✓ hollowdown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 8393ms
+   ✓ sallowfen (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3169ms
+   ✓ elderwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 5463ms
+   ✓ skerrow (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3761ms
+   ✓ dawnreach (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 6549ms
+   ✓ highmarch (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3763ms
+   ✓ amberveldt (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 5387ms
+   ✓ jadewater (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 5464ms
+   ✓ sunscar (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3797ms
+   ✓ frostmere (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4281ms
+   ✓ gloamwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2497ms
+   ✓ palewaste (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3371ms
+   ✓ cinderlands (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4791ms
+   ✓ stormcrown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2398ms
+   ✓ wyrmspine (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1837ms
+   ✓ riven (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2299ms
+   ✓ hollowdown, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 4146ms
+   ✓ sallowfen, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 3193ms
+   ✓ knows how much ground every kind of thing covers 7366ms
 
  Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  16:09:09
-   Duration  184.66s (tests 97%, transform 2%)
+      Tests  20 passed (20)
+   Start at  16:10:45
+   Duration  94.53s (tests 88%, transform 10%, import 2%)
 
