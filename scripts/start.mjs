@@ -8,6 +8,8 @@
  *
  *   npm run build
  *   npm start
+ *
+ * PROVING=1: nothing but the Proving Ground, as a server of its own. Nothing is saved there, and it takes no database.
  */
 import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -19,7 +21,8 @@ import { SERVER, createSupervisor, failer, portState, root, wholeNumber } from '
 const fail = failer('start');
 preflight(fail);
 if (!existsSync(join(root, 'packages', 'client', 'dist', 'index.html'))) fail('The client has not been built yet. Run: npm run build');
-if (!process.env.DATABASE_URL) fail('DATABASE_URL is not set. Production uses a database that is there already and never starts one: put its address into .env (see .env.example).');
+if (['1', 'true', 'on', 'yes'].includes(process.env.PROVING ?? '')) Object.assign(process.env, { WORLD: 'frontline', SECOND_WORLD: '0' });
+else if (!process.env.DATABASE_URL) fail('DATABASE_URL is not set. Production uses a database that is there already and never starts one: put its address into .env (see .env.example).');
 
 const port = wholeNumber(process.env.PORT || '8787', 'PORT', 65535, fail);
 const state = port === 0 ? 'free' : await portState(port);
