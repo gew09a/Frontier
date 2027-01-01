@@ -15,7 +15,7 @@ export type DressKind =
   // Fungi
   | 'mushrooms' | 'gloomshrooms' | 'pustules'
   // At the water
-  | 'lilypads' | 'papyrus' | 'knees' | 'breathers' | 'seaweed' | 'kelp' | 'shells'
+  | 'lilypads' | 'papyrus' | 'knees' | 'breathers' | 'seaweed' | 'wrack' | 'kelp' | 'shells'
   // Fire
   | 'firecrack' | 'crustplates' | 'levee' | 'ropes'
   // Under roads

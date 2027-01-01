@@ -104,6 +104,16 @@ function seaweed(v: number, l: Level): Prop {
   for (let i = 0; i < (l ? 1 : 3); i++) { const a = r() * 6.28, z = 0.8 + r() * 0.4; card('kelp', polar(a + 3.14, z * 0.4, 0.03 + i * 0.02), [Math.sin(a), 0.02, Math.cos(a)], [0, 1, 0], z * 0.85, z, c); }
   return [part(c, { c: ['#4c4a24', '#6a5430', '#3e5a34'][v]!, v: 0.14, top: 0, flatUp: true })];
 }
+/** Weed the sea has thrown together on the flats: a low heap as high as a knee, straps hanging down over it and trailing off one way, as the water went. */
+function wrack(v: number, l: Level): Prop {
+  const r = mulberry32(12_175 + v), long = 0.62 + v * 0.14, high = 0.24 + r() * 0.1, out: Poly[] = [stone(r, [0, high * 0.18, 0], [long, high, long * 0.62], { detail: l ? 0 : 1 })], run = r() * 0.8;
+  if (l < 2) for (let i = 0; i < (l ? 5 : 15); i++) {
+    const a = i * 2.39996 + r() * 0.5, up = polar(a, 0.1 + r() * 0.16, high * (0.95 + r() * 0.25)), far = long * (0.95 + r() * 0.5) + (Math.cos(a - run) > 0.4 ? 0.35 + r() * 0.35 : 0), b = a + (r() - 0.5) * 0.7;
+    out.push(tube([up, polar((a + b) / 2, far * 0.52, high * (0.62 + r() * 0.2)), polar(b, far * 0.82, 0.07 + r() * 0.03), polar(b + (r() - 0.5) * 0.6, far, 0.015)], [0.035, 0.055, 0.05, 0.012], l ? 3 : 4, 0.5));
+  }
+  const [dark, mid, pale] = [['#2b2a18', '#454122', '#665a2c'], ['#33261a', '#523c22', '#74562e'], ['#26301c', '#3c4a26', '#5c6430']][v]!;
+  return [part(join(...out), { c: (f) => (f.ny < 0.15 ? dark! : f.g % 4 === 1 ? pale! : mid!), v: 0.16, top: 0.12, fade: [0, high, 0.55], surf: l === 2 ? 'none' : 'leather' })];
+}
 /** A forest, seen by a fish. */
 function kelp(v: number, l: Level): Prop {
   const r = mulberry32(12_180 + v), c = cards();
@@ -126,5 +136,5 @@ function firecrack(v: number, l: Level): Prop {
 export const SMALL = {
   stones: three(stones), mossstones: three(mossstones), redstones: three(redstones), blackstones: three(blackstones), emberstones: three(emberstones), icechips: three(icechips), saltplates: three(saltplates), crystalbuds: three(crystalbuds),
   twigs: three(twigs), driftwood: three(driftwood), bones: three(bones), skull: three(skull), mushrooms: three(mushrooms), gloomshrooms: three(gloomshrooms), pustules: three(pustules),
-  lilypads: three(lilypads), papyrus: three(papyrus), knees: three(knees), breathers: three(breathers), seaweed: three(seaweed), kelp: three(kelp), shells: three(shells), firecrack: three(firecrack),
+  lilypads: three(lilypads), papyrus: three(papyrus), knees: three(knees), breathers: three(breathers), seaweed: three(seaweed), wrack: three(wrack), kelp: three(kelp), shells: three(shells), firecrack: three(firecrack),
 } satisfies Partial<Record<DressKind, WildEntry>>;

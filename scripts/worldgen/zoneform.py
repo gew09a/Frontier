@@ -291,7 +291,10 @@ def of_zone(raw, sea, within, wall, o, c, Z):
     fine = lambda a, how=cv2.INTER_CUBIC: cv2.remap(f32(a), f32((xs - o) / c), f32((zs - o) / c), how, borderMode=cv2.BORDER_REPLICATE)
     water = fine(sea, cv2.INTER_LINEAR) > 0.5
     # How far one is inside the border of rock. The coast is no such border: the drawing holds up to the water and on under it, so that a cliff is as high as the land behind it.
-    out = fine((within < 0) & ~sea, cv2.INTER_LINEAR) > 0.5
+    # Water behind the border is no sea of this zone: there the drawing came up through every lake of the neighbor's valleys, a needle of rock three hundred metres high.
+    far = lambda m: cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_L2, 5) if m.any() else np.full(m.shape, 1e9, np.float32)
+    theirs = (within < 0) & ~sea
+    out = fine(theirs | (sea & (3 * far(theirs) < far((within >= 0) & ~sea))), cv2.INTER_LINEAR) > 0.5
     inner = smooth(*Z.BORDER, np.where(out, -1, 1) * fine(wall, cv2.INTER_LINEAR)).astype(np.float32)
     h = shaped(fine(cv2.GaussianBlur(raw, (0, 0), 2.5)), xs, zs, inner, water.astype(np.uint8), Z)
     np.savez(kept, h=h, inner=inner)
