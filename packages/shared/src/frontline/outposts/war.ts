@@ -16,15 +16,22 @@ import { beginOutposts, outpostDeed, outpostsFrom, tendOutposts, type OutpostDee
 import { MEN } from './tuning.ts';
 import type { OutpostId } from './types.ts';
 
+/** So many of theirs lie ready round a place, to go to the front from there. Shut in they go hungry with the others. */
+export const fieldAt = (plan: FrontPlan, w: Pick<War, 'front' | 'nodes'>, id: NodeId): number => (w.front && w.nodes[id].phase === 'enemy' ? Math.min(w.front.field?.[id] ?? Infinity, wholeAt(plan, id) * MEN.field * (w.front.towns?.[id]?.cut === undefined ? 1 : w.front.food?.[id] ?? 1)) : 0);
+
 /** The front as a part of the war: men come out of the places and go back into them, the war's clock is its clock, and what happens at an outpost wakes the land as everything else does. */
 /** Whoever is fought over is nobody's: nobody sets out from there. `near`: people of ours at a place of theirs, which then keeps its men. */
 export const placesOf = (plan: FrontPlan, w: War, near?: Partial<Record<NodeId, number>>): Places => ({
   side(id) { const n = w.nodes[id]; return n.phase === 'enemy' ? (isWon(w, landOf(id)) ? null : 'theirs') : isOurs(n) || n.phase === 'staging' ? 'ours' : null; },
   men: (id) => (w.nodes[id].phase === 'enemy' ? w.budget[id] ?? 0 : w.nodes[id].garrison),
-  spare: (id, urgent) => (w.nodes[id].phase === 'enemy' ? ((near?.[id] ?? 0) > 0 && w.now - w.nodes[id].aboutAt < WAR.place.holds ? 0 : (w.budget[id] ?? 0) - wholeAt(plan, id) * fedShare(w.front, id) * (urgent ? MEN.keeps.reserve : MEN.keeps.share)) : w.nodes[id].garrison - (id === homeOf(plan).id ? MEN.keeps.ours : MEN.keeps.place)),
-  move(id, n) { if (w.nodes[id].phase === 'enemy') w.budget[id] = Math.max(0, (w.budget[id] ?? 0) + n); else w.nodes[id].garrison = Math.max(0, w.nodes[id].garrison + n); },
+  // Theirs: those who lie ready round the place, and hardly any of those who keep its streets. They go first, and who comes back fills the streets first.
+  spare: (id, urgent) => (w.nodes[id].phase === 'enemy' ? ((near?.[id] ?? 0) > 0 && w.now - w.nodes[id].aboutAt < WAR.place.holds ? 0 : fieldAt(plan, w, id) + Math.max(0, (w.budget[id] ?? 0) - wholeAt(plan, id) * fedShare(w.front, id) * (urgent ? MEN.keeps.reserve : MEN.keeps.share))) : w.nodes[id].garrison - (id === homeOf(plan).id ? MEN.keeps.ours : MEN.keeps.place)),
+  move(id, n) {
+    if (w.nodes[id].phase !== 'enemy') { w.nodes[id].garrison = Math.max(0, w.nodes[id].garrison + n); return; } const ready = fieldAt(plan, w, id), have = w.budget[id] ?? 0, home = n < 0 ? Math.min(0, n + ready) : Math.min(n, Math.max(0, wholeAt(plan, id) * fedShare(w.front, id) - have));
+    w.budget[id] = Math.max(0, have + home); if (w.front && n !== home) (w.front.field ??= {})[id] = Math.max(0, ready + n - home);
+  },
   reach() { return reachOf(plan, this.side); },
-  lack: (id) => (w.nodes[id].phase === 'enemy' ? Math.max(0, wholeAt(plan, id) * fedShare(w.front, id) - (w.budget[id] ?? 0)) : 0),
+  lack: (id) => (w.nodes[id].phase === 'enemy' ? Math.max(0, wholeAt(plan, id) * fedShare(w.front, id) - (w.budget[id] ?? 0)) + Math.max(0, wholeAt(plan, id) * MEN.field - fieldAt(plan, w, id)) : 0),
 });
 /** How seriously the land takes us: that of the land in which the war is, the loudest of them. */
 const alarmOf = (w: War): number => Object.values(w.lands).reduce((m, l) => (l.mode === 'war' ? Math.max(m, tierOf(l.alert)) : m), 0);

@@ -18,7 +18,7 @@ const GUESS = {
 } as const;
 let x = (SEED * 2_654_435_761) >>> 0 || 1; const rnd = (): number => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4_294_967_296; }, between = (a: number, b: number): number => a + (b - a) * rnd(), clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 const turn = (to: Record<string, unknown>, by: Record<string, unknown>): void => { for (const [k, v] of Object.entries(by)) if (v !== null && typeof v === 'object' && !Array.isArray(v)) turn(to[k] as Record<string, unknown>, v as Record<string, unknown>); else to[k] = v; };
-const all = F as unknown as Record<string, unknown>; turn({ PACE: all.FRONT_PACE, MESH: all.MESH, PRESS: all.PRESS, TAKE: all.TAKE, OURS: all.OURS, PUSH: all.PUSH }, JSON.parse(process.env.TURN ?? '{}') as Record<string, unknown>);
+const all = F as unknown as Record<string, unknown>; turn({ PACE: all.FRONT_PACE, MESH: all.MESH, PRESS: all.PRESS, TAKE: all.TAKE, OURS: all.OURS, PUSH: all.PUSH, MEN: all.MEN }, JSON.parse(process.env.TURN ?? '{}') as Record<string, unknown>);
 installRealLand(); F.settleFrontline(); const net = F.outpostNet(plan); let w: War = newWar(plan, 0, SEED); w = { ...w, front: F.openFront(plan, w, null) };
 interface Group { n: number; axis: 0 | 1; x: number; z: number; do: 'think' | 'fight' | 'raise' | 'hold'; at: OutpostId | null; busy: number; met: boolean }
 const sizes = (s: string): number[] => s.split(',').map(Number).filter((n) => n > 0), [secondWho = '', secondWhen = ''] = (process.env.SECOND ?? '').split('@'), [secondMin = '60', secondAim = 'shore.1'] = secondWhen.split(':');

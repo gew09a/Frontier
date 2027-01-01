@@ -34,7 +34,7 @@ const GUESS = {
 type Kind = keyof typeof GUESS.ready;
 
 let x = (SEED * 2_654_435_761) >>> 0 || 1; const rnd = (): number => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4_294_967_296; }, between = (a: number, b: number): number => a + (b - a) * rnd(), clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
-const turn = (to: Record<string, unknown>, by: Record<string, unknown>): void => { for (const [k, v] of Object.entries(by)) if (v !== null && typeof v === 'object' && !Array.isArray(v)) turn(to[k] as Record<string, unknown>, v as Record<string, unknown>); else to[k] = v; }; turn({ PACE: F.FRONT_PACE, MESH: F.MESH, PRESS: F.PRESS, TAKE: F.TAKE, OURS: (F as unknown as Record<string, unknown>).OURS }, JSON.parse(process.env.TURN ?? '{}') as Record<string, unknown>);
+const turn = (to: Record<string, unknown>, by: Record<string, unknown>): void => { for (const [k, v] of Object.entries(by)) if (v !== null && typeof v === 'object' && !Array.isArray(v)) turn(to[k] as Record<string, unknown>, v as Record<string, unknown>); else to[k] = v; }; turn({ PACE: F.FRONT_PACE, MESH: F.MESH, PRESS: F.PRESS, TAKE: F.TAKE, OURS: F.OURS, PUSH: F.PUSH, MEN: F.MEN }, JSON.parse(process.env.TURN ?? '{}') as Record<string, unknown>);
 installRealLand(); F.settleFrontline(); const net = F.outpostNet(plan); let w: War = newWar(plan, 0, SEED); w = { ...w, front: F.openFront(plan, w, null) };
 interface Group { n: number; x: number; z: number; until: number; do: 'think' | 'fight' | 'raise' | 'hold' | 'raid'; at: OutpostId | null; busy: number; met: boolean }
 interface Raid { place: NodeId; groups: Group[]; until: number }
@@ -85,7 +85,7 @@ function step(g: Group, ms: number): void {
   act({ t: 'front', d: { t: 'raise', id } }); g.met = false; if (rnd() < GUESS.walksOff) rest(g); else { g.do = 'hold'; if (!lay().reach[F.siteNo(net, id)]) { g.do = 'raise'; rest(g, 3 * MIN); } }
 }
 /** How hard it is for so many of us to take it just now. */
-const hard = (id: NodeId, n: number): number => { const z = PLACE_SIZE[placeOf(nodeOf(plan, id))]; return ((w.budget[id] ?? 0) / z.stands) * (z.people / Math.max(1, n)); };
+const hard = (id: NodeId, n: number): number => { const z = PLACE_SIZE[placeOf(nodeOf(plan, id))]; return (Math.min(z.stands, w.budget[id] ?? 0) / z.stands) * (z.people / Math.max(1, n)); };
 /** Several groups go for a place together, when enough of them are on. */
 function raid(online: number): void {
   const idle = net.sites.filter((s, i) => s.post && lay().side[i] !== 'ours').length < all * 0.1, free = (online <= 8 ? online : online * (idle ? GUESS.idlers : GUESS.joins)) - raids.reduce((m, r) => m + r.groups.reduce((a, g) => a + g.n, 0), 0), reach = F.reachOf(plan, (q) => (isOurs(w.nodes[q]) ? 'ours' : 'theirs'));
