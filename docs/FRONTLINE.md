@@ -497,9 +497,16 @@ The first zone of a continent that is drawn as a whole (docs/CONTINENT.md; `scri
 | **It ebbs:** an hour or two after the last one has been taken it is over, and they go home. What they have built stays, and is taken apart by the rules there are. With nobody on nobody gathers, nobody is fetched, and whoever is on his way stays where he is | `see.ts`, `back.ts` |
 | The answer to the pace of the whole zone (`PACE.surge`): more men and more who come only where a push is felt (`surgeAt`); how often, how well armed and how many from inland as before | `pace.ts` |
 
-- **An evening by numbers** (`scripts/frontline/axis.ts`, four hours, mean of three seeds, people as in `GUESS` there): see the table below; `GROUPS`, `SECOND` (a second group another way, later), `SKILL`, `SAY=1` (every attack). `STEP=1000` says what a step costs: 2.4 ms on average, 2.2 before all this.
+- **An evening by numbers** (`scripts/frontline/axis.ts`, people as in `GUESS` there; one evening differs from the next by ten outposts, so never fewer than twelve of them): `GROUPS`, `SECOND` (a second group another way, later), `SKILL`, `SAY=1` (every attack). `STEP=1000` says what a step costs: 2.4 ms on average, 2.2 before all this.
 
-@@TABLE@@
+| Four hours, twelve evenings each; today's rules before all this in brackets | Outposts of ours: 23 at first, then | Men at a fire before the push, by the hour | On quiet stretches | They push back |
+|---|---|---|---|---|
+| Three groups of four | 74 (87) | 5.0 3.9 4.2 4.6 (2.9 2.3 2.2 3.2) | 1.8 to 2.4 (3.0) | 16 times, those included who roll on |
+| Twelve at one spot | 37 (49) | 4.3 4.3 4.6 4.6 (3.3 3.5 3.4 2.8) | 1.6 to 2.3 (3.0) | 10 times |
+| One group of four | 44 (47) | 3.3 4.6 4.5 3.6 (3.3 3.5 3.4 2.7) | 2.1 to 2.7 (3.0) | 5 times |
+| Five beginners, two hours | 36 (36) | 3.3 4.1 (3.0 3.2) | 2.7 2.2 (3.0) | once, in most evenings not at all |
+| One or two people, two hours | 26 and 33 (26 and 33) | the same | the same | never |
+| Eight push east; after an hour twelve go north | | north, every half hour from then on: 2.1 2.9 3.7 3.7, without the push in the east 3.2 2.7 2.5 1.9 under today's rules; the quiet front they meet is at 1.8 instead of 3.0 | | |
 - **To try it:** `/post push` says what they make of the nearest push: how serious, the tip, where they dig in, who gathers where and when they come. `/post push 12` beside outposts of ours beyond the ring: as if twelve of us had just taken them, and the large party gathers at once. `/war fast 10` for the waiting. Tests: `server/test/frontPush.test.ts`; in the world and on the page in `frontOutpostsWorld.test.ts` and `client/test/front-outposts.test.ts` ("gather").
 
 ### How long it takes
