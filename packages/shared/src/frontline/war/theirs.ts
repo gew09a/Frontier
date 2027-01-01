@@ -3,6 +3,7 @@ import { plentyAt } from '../halls/gifts.ts';
 import { owedTo, replaced } from '../deep/men.ts';
 import { siegeStep, slowAt } from '../outposts/mesh/cut.ts';
 import { fedShare } from '../outposts/pace.ts';
+import { maySend, sendFrom } from '../outposts/ready.ts';
 import { MESH } from '../outposts/tuning.ts';
 import { linksOf, route } from '../paths.ts';
 import { freshQuarters } from '../places/quarters.ts';
@@ -105,10 +106,10 @@ function fetch(s: Step, id: NodeId, n: NodeWar): void {
   if (menAt(w, id) + owedTo(n) > leanAt(s, id, wholeAt(plan, id)) - men * 0.5 || now < Math.max(n.sentAt, n.aboutAt + WAR.column.first)) return;
   if (w.convoys.some((c) => !c.ours && !c.hostile && c.via.at(-1) === id)) return;
   n.sentAt = now + WAR.column.again;
-  const theirs_ = (o: NodeId): boolean => w.nodes[o].phase === 'enemy' && !isWon(w, landOf(o)), open = (way: number): boolean => !isCut(plan, w, way), spare = (o: NodeId): boolean => !isBesieged(w.nodes[o], now) && menAt(w, o) - men >= wholeAt(plan, o) * WAR.column.keeps;
+  const theirs_ = (o: NodeId): boolean => w.nodes[o].phase === 'enemy' && !isWon(w, landOf(o)), open = (way: number): boolean => !isCut(plan, w, way), spare = (o: NodeId): boolean => !isBesieged(w.nodes[o], now) && maySend(plan, w, o, men, menAt(w, o) - men >= wholeAt(plan, o) * WAR.column.keeps);
   const seat = seatAt(s, id), deep = depthOf(plan, id), ahead = aheadOf(plan, land), from = (seat ? ahead.flatMap((l) => l.nodes) : landDef(plan, land).nodes).filter((o) => o.id !== id && theirs_(o.id) && spare(o.id) && (seat || depthOf(plan, o.id) >= deep));
   const best = from.map((o) => ({ id: o.id, way: route(plan, o.id, id, theirs_, open) })).filter((o) => o.way).sort((a, b) => a.way!.length - b.way!.length || menAt(w, b.id) - menAt(w, a.id))[0];
-  if (best) { w.budget[best.id]! -= men; n.sentAt = now + WAR.column.each; send(s, { kind: 'warband', ours: false, from: best.id, via: best.way!, count: men, guard: 0, load: {}, hostile: false }); s.news.push({ t: 'sends', node: id, from: best.id, men }); return; }
+  if (best) { sendFrom(plan, w, best.id, men); n.sentAt = now + WAR.column.each; send(s, { kind: 'warband', ours: false, from: best.id, via: best.way!, count: men, guard: 0, load: {}, hostile: false }); s.news.push({ t: 'sends', node: id, from: best.id, men }); return; }
   // Behind the last land we know of there is more of their country, and no road of ours leads there: they simply come.
   if (seat && ahead.length === 0) { w.budget[id] = Math.min(wholeAt(plan, id), menAt(w, id) + men); n.sentAt = now + WAR.column.each; }
 }
