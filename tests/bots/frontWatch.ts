@@ -25,7 +25,7 @@ export function createWatch(a: Arena, f: FrontWar, parties: readonly Group[], ab
     // Whoever is after one of us and neither moves nor strikes; whoever is struck at and never hurt.
     const on = parties.flatMap((g) => g.on()); for (const e of all) {
       if (!live(e) || off_to(e.move) > 60 || !e.threat.entries.size) { still.delete(e.id); continue; } const q = still.get(e.id) ?? { x: e.move.x, z: e.move.z, s: 0, hp: e.hp, hurt: 0, told: false }; still.set(e.id, q);
-      const target = e.target === null ? undefined : zone.players.get(e.target), off_ = target ? far(target.move, e.move) : 0, moved = Math.hypot(q.x - e.move.x, q.z - e.move.z) > 0.5; if (moved || e.casting || off_ < 4) { q.s = 0; q.x = e.move.x; q.z = e.move.z; } else q.s++; if (e.hp < q.hp - 1) { q.hp = e.hp; q.hurt = 0; } else if (on.includes(e)) q.hurt++;
+      const target = e.target === null ? undefined : zone.players.get(e.target), off_ = target ? far(target.move, e.move) : 0, moved = Math.hypot(q.x - e.move.x, q.z - e.move.z) > 0.5; if (moved || e.casting || e.stand || off_ < 4) { q.s = 0; q.x = e.move.x; q.z = e.move.z; } else q.s++; if (e.hp < q.hp - 1) { q.hp = e.hp; q.hurt = 0; } else if (on.includes(e)) q.hurt++;
       if (!q.told && (q.s > STUCK_S || q.hurt > HURT_S)) { q.told = true; say(`ODD ${e.def.id} ${q.s > STUCK_S ? `stands still, ${Math.round(off_)} m from whom he is after` : 'is not hurt by anybody'}, ${e.state}, at ${Math.round(e.move.x)},${Math.round(e.move.z)}, ${outpostSpawn(e.slot?.spawn)?.outpost ?? f.foes.get(e.id)?.t ?? 'wild'}`); }
     }
     // Of the same post, close by, and they sit on.

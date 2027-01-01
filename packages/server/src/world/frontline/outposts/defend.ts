@@ -54,7 +54,8 @@ export function defendCamps(f: FrontWar, o: Front, told: () => void): void {
   }
   if (turned) told();
 }
-function cry(zone: Zone, e: EnemyEntity | undefined, lines: readonly string[]): void { if (e && !/hound|imp|bear|altar|pyre/.test(e.def.id)) emitAt(zone, { e: 'say', id: e.id, text: lines[(e.id + zone.tick) % lines.length]!, aside: true }, e.move.x, e.move.z); }
+/** The first of them who can speak. */
+function cry(zone: Zone, of: readonly EnemyEntity[], lines: readonly string[]): void { const e = of.find((q) => !/hound|imp|bear|altar|pyre/.test(q.def.id)); if (e) emitAt(zone, { e: 'say', id: e.id, text: lines[(e.id + zone.tick) % lines.length]!, aside: true }, e.move.x, e.move.z); }
 
 /** Somebody up there has seen one of us. */
 function spy(f: FrontWar, c: Camp, all: readonly EnemyEntity[]): void {
@@ -73,7 +74,7 @@ function begin(f: FrontWar, c: Camp, first: EnemyEntity): void {
   const g = fort ? stands.find((t) => t.kind === 'field_gate') : undefined, gate = g ? { in: { x: g.x - Math.sin(g.yaw) * 4, z: g.z - Math.cos(g.yaw) * 4 }, out: { x: g.x + Math.sin(g.yaw) * 4, z: g.z + Math.cos(g.yaw) * 4 } } : null, inner: Stand[] = [];
   // Inside: at the gate of a fort, and round the fire.
   for (let i = 0; i < 60 && inner.length < 18; i++) { const mid = gate && i % 2 ? { x: gate.in.x + (fire.x - gate.in.x) * 0.25, z: gate.in.z + (fire.z - gate.in.z) * 0.25 } : fire, r = 2.6 + i * 0.13, a = i * 2.399963, p = { x: mid.x + Math.sin(a) * r, z: mid.z + Math.cos(a) * r }; if (free(p) && !inner.some((o) => far(o, p) < 1.5)) inner.push({ ...p, r: IN_M + 2 }); }
-  fights.set(c, { since: zone.now, at: { x: first.move.x, z: first.move.z }, high, works, inner, gate, heard: new Set(), out: new Set(), sent: 0, open: false, lastAt: zone.now, outAt: zone.now, shotAt: 0, hp: new Map(), squad: null }); cry(zone, first, CRIES);
+  fights.set(c, { since: zone.now, at: { x: first.move.x, z: first.move.z }, high, works, inner, gate, heard: new Set(), out: new Set(), sent: 0, open: false, lastAt: zone.now, outAt: zone.now, shotAt: 0, hp: new Map(), squad: null }); cry(zone, [first], CRIES);
 }
 /** True: the gate has been opened. */
 function tend(f: FrontWar, c: Camp, q: Fight, all: readonly EnemyEntity[]): boolean {
@@ -83,7 +84,7 @@ function tend(f: FrontWar, c: Camp, q: Fight, all: readonly EnemyEntity[]): bool
   // The shout goes round. Whoever runs for it takes his place, or comes out.
   const fresh: EnemyEntity[] = [];
   for (const e of all) { if (e.ai.state === 'evade') { q.heard.delete(e.id); q.out.delete(e.id); continue; } if (q.squad?.men.includes(e.id) || (e.march && !e.march.arrived && !us.some((p) => far(p.move, e.move) < 13))) continue; if (!q.heard.has(e.id)) { if (e.threat.entries.size === 0 && zone.now < q.since + HEARS_MS + far(e.move, q.at) * HEARS_M_MS) continue; q.heard.add(e.id); fresh.push(e); } know(e); }
-  const up = all.filter((e) => q.heard.has(e.id)), taken = new Set(up.map((e) => e.stand)), place = (e: EnemyEntity, lists: readonly (readonly Stand[])[]): void => { for (const l of lists) { const s = l.filter((p) => !taken.has(p)).sort((a, b) => far(a, e.move) - far(b, e.move))[0]; if (s) { taken.add(s); e.stand = s; requestState(e, 'stand'); return; } } };
+  const up = all.filter((e) => q.heard.has(e.id)), taken = new Set(up.map((e) => e.stand)), place = (e: EnemyEntity, lists: readonly (readonly Stand[])[]): void => { for (const l of lists) { const s = l.filter((p) => !taken.has(p)).sort((a, b) => far(a, e.move) - far(b, e.move))[0]; if (s) { taken.add(s); e.stand = s; requestState(e, 'stand'); return; } } /* No room left: where he is at home. */ e.stand = { x: e.home.x, z: e.home.z, r: IN_M }; requestState(e, 'stand'); };
   if (stage >= 3 && fresh.length) {
     // As many of those who strike as are to come out are the nearest to us; whoever shoots gets up on something, if there is room.
     const most = stage >= 4 ? 0 : Math.max(OUT.least, Math.round(all.length * OUT.works)); for (const e of [...fresh].sort((a, b) => far(a.move, nearest(a).move) - far(b.move, nearest(b).move))) { if (e.stand) continue; if (shoots(e)) place(e, [q.high, q.works, q.inner]); else if (q.sent < most) { q.sent++; q.out.add(e.id); } else place(e, [q.works, q.inner]); }
@@ -91,18 +92,18 @@ function tend(f: FrontWar, c: Camp, q: Fight, all: readonly EnemyEntity[]): bool
   if (stage < 3) return false; let opened = false;
   for (const id of q.out) if (!live(zone.enemies.get(id))) q.out.delete(id);
   // With half of them down whoever is still outside falls back.
-  if (!q.squad && q.out.size > 0 && q.out.size <= q.sent / 2 && up.some((e) => e.stand)) { const back = [...q.out].map((id) => zone.enemies.get(id)!).filter((e) => !e.march || e.march.arrived); cry(zone, back[0], BACK_CRIES); for (const e of back) { q.out.delete(e.id); e.march = null; place(e, [q.works, q.inner]); } if (!q.out.size) { q.sent = 0; q.outAt = zone.now; } }
+  if (!q.squad && q.out.size > 0 && q.out.size <= q.sent / 2 && up.some((e) => e.stand)) { const back = [...q.out].map((id) => zone.enemies.get(id)!).filter((e) => !e.march || e.march.arrived); cry(zone, back, BACK_CRIES); for (const e of back) { q.out.delete(e.id); e.march = null; place(e, [q.works, q.inner]); } if (!q.out.size) { q.sent = 0; q.outAt = zone.now; } }
   // Shot at by somebody he cannot get at.
   let shot = false; for (const e of up) { const had = q.hp.get(e.id) ?? e.hp; if (e.hp < had - 1 && e.stand && e.ai.state === 'stand') shot = true; q.hp.set(e.id, e.hp); } if (shot) q.shotAt ||= zone.now; else if (q.shotAt && zone.now - q.shotAt > SHOT_MS * 2.5) q.shotAt = 0;
   const waits = up.filter((e) => e.stand && !shoots(e) && e.ai.state === 'stand'), due = (stage >= 4 && !q.open && zone.now - q.since > STANDS_OFF_MS) || (q.shotAt > 0 && zone.now - q.shotAt > SHOT_MS && zone.now - q.outAt > SHOT_MS);
   if (due && !q.squad && !q.out.size && waits.length) {
-    const aim = us.reduce((a, b) => (far(b.move, d) > far(a.move, d) ? b : a)), n = Math.max(OUT.least, Math.round(waits.length * (stage >= 4 && !q.open ? OUT.fort / 0.6 : 0.5))), men = waits.sort((a, b) => far(a.move, q.gate?.in ?? aim.move) - far(b.move, q.gate?.in ?? aim.move)).slice(0, waits.length - n < 2 ? waits.length : n); q.shotAt = 0; q.outAt = zone.now; cry(zone, men[0], OUT_CRIES);
+    const aim = us.reduce((a, b) => (far(b.move, d) > far(a.move, d) ? b : a)), n = Math.max(OUT.least, Math.round(waits.length * (stage >= 4 && !q.open ? OUT.fort / 0.6 : 0.5))), men = waits.sort((a, b) => far(a.move, q.gate?.in ?? aim.move) - far(b.move, q.gate?.in ?? aim.move)).slice(0, waits.length - n < 2 ? waits.length : n); q.shotAt = 0; q.outAt = zone.now; cry(zone, men, OUT_CRIES);
     // Out of a fort there is one way; from behind works they simply come.
     if (q.gate) { q.squad = { men: men.map((e) => e.id), way: searchWay(zone.collision, q.gate.out, { x: aim.move.x, z: aim.move.z }) }; if (!q.open) opened = q.open = true; } else for (const e of men) { delete e.stand; requestState(e, 'chase'); q.out.add(e.id); } q.sent = men.length;
   }
   if (q.squad) { const way = q.squad.way.advance(4); if (way) { const { squad, gate } = q; q.squad = null; squad.men.forEach((id, i) => { const e = zone.enemies.get(id); if (!live(e)) return; leavePlace(zone, e); clearThreat(e.threat); e.target = null; e.state = 'idle'; q.out.add(id); walkTo(zone, e, [gate!.in, gate!.out, ...way.slice(1)], RUN, `camp:${d.id}`, ((i % 3) - 1) * 0.8, null); }); } }
   // Only those up on something are left: they come down.
-  if (up.length && up.every((e) => e.stand?.up !== undefined)) for (const e of up) { leavePlace(zone, e); requestState(e, 'chase'); q.out.add(e.id); }
+  if (up.length && up.length === all.length && up.every((e) => e.stand?.up !== undefined)) for (const e of up) { leavePlace(zone, e); requestState(e, 'chase'); q.out.add(e.id); }
   return opened;
 }
 /** It is over: everybody back to where he sits. */

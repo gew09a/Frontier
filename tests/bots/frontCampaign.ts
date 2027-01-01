@@ -23,7 +23,7 @@ import { canSee } from '../../packages/server/src/sim/combat/rules.ts';
  *   push:8 push:20           so many come on foot for a post of ours, where the group stands
  *   ring:shore.1             from our line round a place until it is shut in, then until its stores are down. SAVE=file writes the war down for a storm
  *   storm:shore.1           the same place stormed at once; WAR=file: as the ring has left it
- * MEN=20 in a camp, otherwise as many as there would be. POWER=120 and RANK=4 dress them otherwise than people are by then, TRACE=1 tells it as it goes, MOST=60 minutes at most, SEED=3 only that one.
+ * MEN=20 in a camp, otherwise as many as there would be. POWER=120 and RANK=4 dress them otherwise than people are by then, TRACE=1 tells it as it goes, WHERE=2 where everybody is every two seconds, STEP=1 what a step of the server costs, MOST=60 minutes at most, SEED=3 only that one.
  */
 const [what = 'camp:2', who = '5', seeds = '1'] = process.argv.slice(2), [kind, part = '', only = ''] = what.split(':') as [string, string?, string?], TRACE = !!process.env.TRACE, MOST = Number(process.env.MOST ?? (kind === 'ring' ? 240 : kind === 'storm' ? 90 : 40)), HOUR = 3_600_000;
 const crew: number | ClassId[] = /^\d+$/.test(who) ? Number(who) : (who.split('+') as ClassId[]);
@@ -32,6 +32,8 @@ const BY_THEN = { 2: [108, 2], 3: [118, 3], 4: [128, 5] } as const;
 const dressed = (stage: 2 | 3 | 4): { power: number; rank: number } => ({ power: Number(process.env.POWER ?? BY_THEN[stage][0]), rank: Number(process.env.RANK ?? BY_THEN[stage][1]) });
 installRealLand();
 
+/** What a step of the server costs while they fight, without what the bots think. */
+const steps: number[] = []; let thought = 0; const timed = (each: () => boolean | void, g: () => boolean) => (): boolean | void => { const now = performance.now(); if (thought && g()) steps.push(now - thought); const r = each(); thought = performance.now(); return r; };
 interface Run { a: Arena; f: FrontWar; g: Group; w: Watch }
 const begin = (a: Arena, f: FrontWar, seed: number, at: OutpostDef, stage: 2 | 3 | 4, about: (id: OutpostId) => boolean): Run => { const say = { t: (_: string): void => {} }, g = createGroup(a, crew, { ...dressed(stage), seed, at, say: (t) => say.t(t) }), w = createWatch(a, f, [g], about, TRACE); say.t = w.say; a.run(4000); /* By now tents and fences stand there: not in the middle of one. */ g.place(at); a.run(1000); return { a, f, g, w }; };
 const menOf = (a: Arena, id: OutpostId): EnemyEntity[] => [...a.zone.enemies.values()].filter((e) => live(e) && outpostSpawn(e.slot?.spawn)?.outpost === id);
@@ -65,7 +67,8 @@ function camp(seed: number, stage: 2 | 3 | 4): void {
   const a = createArena(CONTINENT, seed, { start: 'continent' }), f = warIn(a.zone)!, net = outpostNet(f.plan); a.run(1000); const days = [0, 0, 0.1, 1.2, 4][stage]!; stand(f, new Set(layFor(f).side.flatMap((v, i) => (v === 'ours' && net.sites[i]!.post ? [i] : []))), { days, alert: [0, 0, 5, 25, 45][stage] });
   const l = layFor(f), all = net.sites.flatMap((s, i) => (s.post && l.camp[i] && l.front[i] && (only ? s.id === only : net.near[i]!.some((j) => l.side[j] === 'ours' && l.fed[j])) ? [i] : [])), i = all[seed % all.length]!, d = net.sites[i]!.post!, p = warOf(f).posts[d.id]!; p.built = stage; p.men = Number(process.env.MEN ?? Math.max(p.men, [0, 0, 9, 12, 16][stage]!)); const first = Math.round(p.men), at = nextOurs(f, i)!;
   const r = begin(a, f, seed, at, stage, (id) => id === d.id), { g, w } = r; w.say(`${d.id} (${d.lie}), stage ${stage}, ${first} men, ${Math.round(far(at, d))} m from ${at.id} of ours`); let clear = 0, banner = 0, mine = 0; g.also = () => (banner ? foesAt(r, d) : []); g.can = (s, e) => outpostSpawn(e.slot?.spawn)?.outpost !== d.id || !barred(r, d) || (s.p.classId !== 'warrior' && far(s.p.move, e.move) < 26 && canSee(a.zone, s.p, e));
-  a.run(MOST * 60_000, () => { const q = warOf(f).posts[d.id]!; w.look(); tell(r, d); if (!clear && q.men < 0.5) { clear = w.min(); w.say('nobody of theirs is left'); } if (!banner && q.held?.by === 'ours') { banner = w.min(); w.say('our banner is up'); } if (q.by === 'ours') mine ||= w.min(); if (g.wipes >= 4 || (mine && w.min() - mine > 1 && ((!q.fight && !w.onTheWay()) || w.min() - mine > 20))) return true; if (g.busy()) return false; if (take(r, d)) { g.doing = `standing at ${d.id}, which is ours`; g.to(d, 6); } return false; });
+  steps.length = 0; thought = 0; a.run(MOST * 60_000, timed(() => { const q = warOf(f).posts[d.id]!; w.look(); tell(r, d); if (!clear && q.men < 0.5) { clear = w.min(); w.say('nobody of theirs is left'); } if (!banner && q.held?.by === 'ours') { banner = w.min(); w.say('our banner is up'); } if (q.by === 'ours') mine ||= w.min(); if (g.wipes >= 4 || (mine && w.min() - mine > 1 && ((!q.fight && !w.onTheWay()) || w.min() - mine > 20))) return true; if (g.busy()) return false; if (take(r, d)) { g.doing = `standing at ${d.id}, which is ours`; g.to(d, 6); } return false; }, () => g.on().length > 0));
+  if (process.env.STEP) { const l = [...steps].sort((x, y) => x - y); console.log(`   a step of the server in the fight: ${(l.reduce((x, y) => x + y, 0) / l.length).toFixed(2)} ms, 95 of 100 below ${l[Math.floor(l.length * 0.95)]!.toFixed(2)}, the longest ${l.at(-1)!.toFixed(1)}`); }
   g.end(); line(r, `${warOf(f).posts[d.id]!.by === 'ours' ? 'OURS' : 'NOT TAKEN'}, ${d.lie}, ${first} men; empty after ${clear ? clear.toFixed(1) : '-'}, banner ${banner ? banner.toFixed(1) : '-'}, joined ${mine ? mine.toFixed(1) : '-'}; ${attacks(w)}`);
 }
 
