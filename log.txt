@@ -1,42 +1,434 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
-stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
-harbour: 8995 m round
-slow_thunder: 5724 m round
-nine_oaks: 4206 m round
-longest: 3414 m round
-offering: 4535 m round
-
- ✓ packages/server/test/frontWild.test.ts (16 tests) 25734ms
-   ✓ the country (7)
-     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 6769ms
-     ✓ has others about by night, and nobody close by is seen to change 1525ms
-     ✓ sits at the edge of the firelight after dark, and looks in 881ms
-     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 450ms
-     ✓ fills up again where no army is any more, with some that are seen nowhere else 392ms
-   ✓ the great ones (3)
-     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 386ms
-     ✓ none of them stands anywhere for good 3489ms
-     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 701ms
-   ✓ a camp of one's own (3)
-     ✓ takes hides and timber, stands outside the places, and there is one for each 575ms
-     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 449ms
-     ✓ by night draws something large, and says so 542ms
-   ✓ the caves (1)
-     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 3272ms
- ✓ packages/server/test/frontBusy.test.ts (4 tests) 8560ms
-   ✓ the line, where somebody stands before it (2)
-     ✓ is manned, comes out when its guard is down, is open when those are down too, and can be burnt 5229ms
-     ✓ opens for a column of their own and shuts behind it 637ms
-   ✓ ground that is theirs, and ground that is ours (2)
-     ✓ has their people about, as numbers until somebody is near, and nobody sent after whoever fights there 1171ms
-     ✓ is left by all of them when the place is ours, and our own people are about instead 549ms
- ✓ packages/server/test/frontPace.test.ts (8 tests) 148ms
- ✓ packages/client/test/front-gain.test.ts (3 tests) 4ms
-
- Test Files  4 passed (4)
-      Tests  31 passed (31)
-   Start at  19:33:10
-   Duration  36.46s (tests 95%, import 4%, transform 1%)
-
+   0.1 Longbridge: 155 men; the smallest ring is 0 posts (), nearest to ours shore.5
+   0.1 Northwatch IS SHUT IN, stores 100%
+   0.1 Longbridge IS SHUT IN, stores 100%
+   0.1 our army: 463 men on 203 posts (101 empty), 46 waiting, 0 on the road, 0 fallen and not replaced
+   0.1 the ring is closed after 0.1 min, 0 posts taken, 0 lost again, 0 falls; 155 of 140 men inside (before it 20/20/20, within 15/15/15/15/15/20), ready 1326
+   0.1 from now on 100% in the stores; 155 of 140 men inside (before it 20/20/20, within 15/15/15/15/15/20), ready 1326
+   0.4 (war 4) o164: nobody -> ours, 0 of ours there
+   0.4 (war 4) o214: nobody -> ours, 0 of ours there
+   0.6 (war 11) 2 set out (last) from the outpost in the open country southwest of Longbridge for the outpost on the hill southwest of Longbridge (o645), 98 m
+   0.6 (war 11) o159: theirs -> nobody
+   0.6 (war 11) o411: nobody -> ours, 0 of ours there
+   1.3 (war 12) those 2: there, 2 at o645, nobody has seen them walk
+   1.5 (war 12) 15 set out (sally) from Longbridge for the outpost in the open country south of Longbridge (o1188), 352 m
+   2.3 (war 13) 15 set out (retake) from Longbridge for the outpost in the open country south of Longbridge (o1188), 381 m
+   3.8 (war 14) ranger falls (16 on them) at 1498,-567, h_ember of front:singer
+   3.9 (war 15) ranger falls (14 on them) at 1503,-569, h_ember of front:singer
+   3.9 (war 15) mage falls (13 on them) at 1498,-567, a blow of front:spear
+   3.9 (war 15) warrior falls (14 on them) at 1500,-572, e_lunge of front:dwarf_spear
+   4.0 (war 15) mage falls (0 on them) at 1503,-573, h_quarrel of front:slinger
+   4.0 (war 15) nobody is left standing
+   4.6 (war 15) o159: nobody -> ours, 0 of ours there
+   4.6 (war 15) o181: nobody -> ours, 2 of ours there
+   4.7 (war 15) those 15: there, 11 at o1188, on foot
+   5.1 (war 16) those 15: there, 11 at o1188, on foot
+   6.5 (war 17) ODD front:spear stands still, 13 m from whom he is after, combat, at 1508,-554, outpost
+   6.8 (war 23) 2 set out (push) from the outpost in the pass west of Longbridge for the outpost in the pass west of Longbridge (o225), 180 m
+   8.1 (war 24) those 2: there, 2 at o225, nobody has seen them walk
+   8.8 (war 26) 8 set out (retake) from the camp at the bridge east of Longbridge for the outpost in the pass east of Longbridge (o324), 90 m
+   9.5 (war 27) those 8: there, 3 at o324, nobody has seen them walk
+   11.1 (war 29) 9 set out (retake) from the camp on the hill north of Longbridge for the outpost on the ridge west of Riverwatch (o953), 112 m
+   11.9 (war 29) those 9: there, 3 at o953, nobody has seen them walk
+   16.2 (war 36) 8 set out (relief) from Eastbrook for the outpost in the open country south of Longbridge (o1188), 1004 m
+   22.9 (war 42) 15 set out (sally) from Longbridge for the outpost in the open country south of Longbridge (o1188), 352 m
+   23.5 (war 43) warrior falls (2 on them) at 1489,-518, h_quarrel of front:slinger
+   23.6 (war 43) those 8: killed on the road 45 m short of it, on foot
+   25.5 (war 45) ranger falls (8 on them) at 1502,-559, h_ember of front:singer
+   25.7 (war 45) ranger falls (7 on them) at 1486,-582, a blow of front:axe
+   25.7 (war 45) mage falls (7 on them) at 1497,-565, searing of front:singer
+   25.7 (war 45) mage falls (6 on them) at 1482,-578, a blow of front:spear
+   25.9 (war 45) warrior falls (0 on them) at 1500,-575, a blow of front:caller
+   26.3 (war 46) o910: theirs -> held by ours
+   26.5 (war 46) those 15: there, 3 at o1188, on foot
+   27.1 (war 46) 2 set out (retake) from Longbridge for the outpost on the road northwest of Longbridge (o910), 269 m
+   27.2 (war 47) o910: held by ours -> theirs
+   27.9 (war 47) o910: theirs -> held by ours
+   28.6 (war 48) 8 set out (retake) from the camp at the bridge east of Longbridge for the outpost in the pass east of Longbridge (o324), 147 m
+   29.1 (war 48) those 2: killed on the road 35 m short of it, on foot
+   29.4 (war 49) 7 set out (retake) from the camp on the hill north of Longbridge for the outpost on the ridge west of Riverwatch (o953), 112 m
+   29.7 (war 49) those 8: there, 3 at o324, nobody has seen them walk
+   30.0 (war 49) o910: held by ours -> theirs
+   30.1 (war 49) our army: 1169 men on 228 posts (104 empty), 1562 waiting, 164 on the road, 1 fallen and not replaced
+   30.3 (war 50) those 7: there, 3 at o953, nobody has seen them walk
+   36.6 (war 58) ranger falls (8 on them) at 1866,-1447, a blow of front:spear
+   40.7 (war 62) ranger falls (0 on them) at 1480,-1572, e_rend of front:wild_rattlemane
+   46.7 (war 68) 10 set out (retake) from the camp at the bridge east of Longbridge for the outpost in the open country east of Longbridge (o1238), 356 m
+   49.3 (war 71) those 10: there, 3 at o1238, nobody has seen them walk
+   51.2 (war 72) 15 set out (sally) from Longbridge for the outpost in the open country south of Longbridge (o1188), 352 m
+   51.5 (war 73) 12 set out (retake) from Longbridge for the outpost in the pass east of Longbridge (o324), 543 m
+   53.7 (war 75) those 15: there, 3 at o1188, nobody has seen them walk
+   54.5 (war 76) 12 set out (retake) from Longbridge for the outpost on the ridge northeast of Longbridge (o862), 467 m
+   55.5 (war 77) those 12: there, 3 at o324, nobody has seen them walk
+   56.8 (war 78) 8 set out (last) from the camp on the hill north of Longbridge for the outpost on the ridge west of Riverwatch (o953), 112 m
+   56.8 (war 78) o137: theirs -> nobody
+   56.8 (war 78) o151: nobody -> ours, 0 of ours there
+   57.2 (war 78) 10 set out (retake) from the camp at the bridge east of Longbridge for the outpost on the ridge northeast of Longbridge (o862), 546 m
+   57.6 (war 79) those 8: there, 3 at o953, nobody has seen them walk
+   57.9 (war 79) those 12: there, 3 at o862, nobody has seen them walk
+   59.3 (war 81) 10 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   60.1 (war 81) our army: 1416 men on 234 posts (108 empty), 1743 waiting, 137 on the road, 4 fallen and not replaced
+   60.1 (war 81) PHASE stores 100% -> 99%: 60 min of play, 1.4 h of war; 18 attacks with 168 men (2 last, 3 sally, 11 retake, 1 push, 1 relief), 0 posts lost, ring open 0.0 min, 13 falls, 178 killed, 14% of the time fighting; 114 of 140 men inside (before it 13/13/13, within 12/12/12/13/13/13), ready 1240
+   60.1 (war 81) from now on 60% in the stores; 114 of 140 men inside (before it 13/13/13, within 12/12/12/13/13/13), ready 1240
+   60.8 (war 82) o137: nobody -> ours, 0 of ours there
+   61.1 (war 82) those 10: there, 3 at o862, nobody has seen them walk
+   62.0 (war 83) those 10: there, 3 at o741, nobody has seen them walk
+   63.8 (war 85) 10 set out (retake) from the camp at the bridge east of Longbridge for the outpost in the open country east of Longbridge (o1238), 356 m
+   66.4 (war 88) those 10: there, 3 at o1238, nobody has seen them walk
+   66.8 (war 88) 12 set out (retake) from Longbridge for the outpost in the pass east of Longbridge (o324), 543 m
+   70.8 those 12: there, 3 at o324, nobody has seen them walk
+   72.0 2 set out (push) from the outpost in the pass southwest of Longbridge for the outpost at the crossroads south of Longbridge (o21), 228 m
+   73.7 those 2: there, 2 at o21, nobody has seen them walk
+   74.0 12 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   76.5 12 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the hill west of Riverwatch (o909), 205 m
+   76.7 those 12: there, 3 at o741, nobody has seen them walk
+   78.0 those 12: there, 3 at o909, on foot
+   78.2 ODD o909: 3 counted against it, 12 in flesh
+   78.8 12 set out (retake) from the camp at the bridge east of Longbridge for the outpost in the open country east of Longbridge (o1238), 356 m
+   81.0 15 set out (sally) from Longbridge for the outpost on the road south of Longbridge (o741), 359 m
+   81.2 12 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the hill west of Riverwatch (o909), 205 m
+   81.4 those 12: there, 3 at o1238, nobody has seen them walk
+   82.7 those 12: there, 3 at o909, on foot
+   82.9 ODD o909: 3 counted against it, 12 in flesh
+   83.6 those 15: there, 3 at o741, nobody has seen them walk
+   90.1 our army: 1552 men on 243 posts (115 empty), 1824 waiting, 70 on the road, 6 fallen and not replaced
+   94.7 12 set out (retake) from the camp at the bridge east of Longbridge for the camp on the road southwest of Riverwatch (o828), 548 m
+   98.7 those 12: there, 3 at o828, nobody has seen them walk
+   100.0 12 set out (retake) from Longbridge for the outpost on the ridge northeast of Longbridge (o862), 467 m
+   102.0 12 set out (retake) from the camp at the bridge east of Longbridge for the camp on the road southwest of Riverwatch (o828), 548 m
+   103.4 those 12: there, 3 at o862, nobody has seen them walk
+   104.2 12 set out (retake) from Longbridge for the outpost in the open country south of Longbridge (o1188), 381 m
+   106.0 those 12: there, 3 at o828, nobody has seen them walk
+   106.2 12 set out (retake) from Longbridge for the outpost in the pass east of Longbridge (o324), 543 m
+   106.9 those 12: there, 3 at o1188, nobody has seen them walk
+   108.3 12 set out (retake) from Longbridge for the outpost on the hill northeast of Longbridge (o438), 533 m
+   110.1 those 12: there, 3 at o324, nobody has seen them walk
+   110.3 15 set out (sally) from Longbridge for the outpost in the open country south of Longbridge (o1188), 352 m
+   112.2 those 12: there, 3 at o438, nobody has seen them walk
+   112.8 12 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the hill west of Riverwatch (o909), 205 m
+   112.9 those 15: there, 3 at o1188, nobody has seen them walk
+   114.3 those 12: there, 3 at o909, on foot
+   114.5 ODD o909: 3 counted against it, 12 in flesh
+   114.8 8 set out (relief) from Eastbrook for the outpost in the open country south of Longbridge (o1188), 1062 m
+   115.3 12 set out (retake) from Longbridge for the outpost on the ridge northeast of Longbridge (o862), 467 m
+   117.7 13 set out (retake) from Longbridge for the outpost on the hill northeast of Longbridge (o438), 533 m
+   118.7 those 12: there, 3 at o862, nobody has seen them walk
+   120.1 our army: 1626 men on 260 posts (123 empty), 1801 waiting, 169 on the road, 13 fallen and not replaced
+   120.1 PHASE stores 60% -> 59%: 60 min of play, 1.0 h of war; 19 attacks with 219 men (15 retake, 1 push, 2 sally, 1 relief), 0 posts lost, ring open 0.0 min, 0 falls, 7 killed, 0% of the time fighting; 97 of 140 men inside (before it 10/10/10, within 9/9/9/10/10/19), ready 741
+   120.1 from now on 30% in the stores; 97 of 140 men inside (before it 10/10/10, within 9/9/9/10/10/19), ready 741
+   121.5 those 13: there, 3 at o438, nobody has seen them walk
+   122.2 13 set out (retake) from Longbridge for the outpost in the open country south of Longbridge (o1188), 381 m
+   122.5 those 8: there, 3 at o1188, nobody has seen them walk
+   124.3 13 set out (retake) from the camp at the bridge east of Longbridge for the outpost in the pass east of Longbridge (o324), 147 m
+   124.9 those 13: there, 3 at o1188, nobody has seen them walk
+   125.4 those 13: there, 3 at o324, nobody has seen them walk
+   126.8 13 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   129.2 13 set out (retake) from Longbridge for the outpost on the hill northeast of Longbridge (o438), 533 m
+   129.6 those 13: there, 3 at o741, nobody has seen them walk
+   131.3 13 set out (retake) from Longbridge for the outpost on the hill northeast of Longbridge (o438), 533 m
+   133.0 those 13: there, 3 at o438, nobody has seen them walk
+   133.8 13 set out (retake) from the camp at the bridge east of Longbridge for the outpost in the pass east of Longbridge (o324), 147 m
+   134.9 those 13: there, 3 at o324, nobody has seen them walk
+   135.2 those 13: there, 4 at o438, nobody has seen them walk
+   135.8 15 set out (sally) from Longbridge for the outpost in the open country south of Longbridge (o1188), 352 m
+   138.4 those 15: there, 3 at o1188, nobody has seen them walk
+   140.8 13 set out (retake) from the camp at the bridge east of Longbridge for the outpost in the pass east of Longbridge (o324), 147 m
+   141.9 those 13: there, 3 at o324, nobody has seen them walk
+   143.0 13 set out (retake) from Longbridge for the outpost on the hill northeast of Longbridge (o438), 533 m
+   145.0 13 set out (retake) from the camp at the bridge east of Longbridge for the outpost in the pass east of Longbridge (o324), 147 m
+   146.1 those 13: there, 3 at o324, nobody has seen them walk
+   146.8 13 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the hill west of Riverwatch (o909), 205 m
+   146.9 those 13: there, 3 at o438, nobody has seen them walk
+   148.3 those 13: there, 3 at o909, on foot
+   148.5 ODD o909: 3 counted against it, 13 in flesh
+   149.8 2 set out (push) from the outpost at the crossroads south of Longbridge for the outpost at the crossroads south of Longbridge (o35), 86 m
+   150.1 our army: 1743 men on 277 posts (134 empty), 2110 waiting, 90 on the road, 18 fallen and not replaced
+   150.5 those 2: there, 2 at o35, nobody has seen them walk
+   150.8 13 set out (retake) from the camp at the bridge east of Longbridge for the outpost in the open country east of Longbridge (o1238), 356 m
+   152.7 13 set out (retake) from Longbridge for the outpost on the ridge northeast of Longbridge (o862), 467 m
+   153.4 those 13: there, 3 at o1238, nobody has seen them walk
+   156.1 those 13: there, 3 at o862, nobody has seen them walk
+   156.3 13 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the ridge west of Riverwatch (o953), 500 m
+   158.3 13 set out (retake) from Longbridge for the outpost on the hill northeast of Longbridge (o438), 533 m
+   160.0 those 13: there, 3 at o953, nobody has seen them walk
+   161.0 15 set out (sally) from Longbridge for the outpost in the open country south of Longbridge (o1188), 352 m
+   162.2 those 13: there, 3 at o438, nobody has seen them walk
+   162.5 2 set out (push) from the outpost at the crossroads southwest of Longbridge for the outpost at the crossroads south of Longbridge (o21), 178 m
+   162.7 13 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the hill west of Riverwatch (o909), 205 m
+   163.6 those 15: there, 3 at o1188, nobody has seen them walk
+   163.8 those 2: there, 2 at o21, nobody has seen them walk
+   164.2 those 13: there, 3 at o909, on foot
+   164.4 ODD o909: 3 counted against it, 13 in flesh
+   164.7 13 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road west of Longbridge (o710), 447 m
+   167.0 13 set out (retake) from Longbridge for the outpost at the crossroads south of Longbridge (o21), 428 m
+   167.9 those 13: there, 3 at o710, nobody has seen them walk
+   169.0 13 set out (retake) from the camp at the bridge east of Longbridge for the outpost on the hill northeast of Longbridge (o438), 567 m
+   169.5 2 set out (push) from the outpost at the bend of the road south of Longbridge for the outpost in the open country south of Longbridge (o1188), 132 m
+   170.1 those 13: there, 3 at o21, nobody has seen them walk
+   170.5 those 2: there, 2 at o1188, nobody has seen them walk
+   171.0 13 set out (retake) from Longbridge for the outpost on the ridge northeast of Longbridge (o862), 467 m
+   172.7 13 set out (retake) from Longbridge for the outpost on the hill northeast of Longbridge (o438), 533 m
+   173.1 those 13: there, 3 at o438, nobody has seen them walk
+   174.4 those 13: there, 3 at o862, nobody has seen them walk
+   176.3 13 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost in the open country south of Longbridge (o1188), 464 m
+   176.5 those 13: there, 4 at o438, nobody has seen them walk
+   178.1 o438: ours -> held by theirs
+   178.3 13 set out (retake) from the camp at the bridge east of Longbridge for the outpost in the open country east of Longbridge (o1238), 356 m
+   179.7 those 13: there, 3 at o1188, nobody has seen them walk
+   180.1 our army: 1626 men on 281 posts (140 empty), 2012 waiting, 100 on the road, 23 fallen and not replaced
+   180.1 PHASE stores 30% -> 29%: 60 min of play, 1.0 h of war; 27 attacks with 322 men (22 retake, 2 sally, 3 push), 0 posts lost, ring open 0.0 min, 0 falls, 14 killed, 1% of the time fighting; 68 of 140 men inside (before it 7/7/7, within 6/6/7/7/7/7), ready 367
+   180.1 from now on 3% in the stores; 68 of 140 men inside (before it 7/7/7, within 6/6/7/7/7/7), ready 367
+   180.9 those 13: there, 3 at o1238, nobody has seen them walk
+   181.9 o438: held by theirs -> theirs
+   181.9 Longbridge is open again, stores 3%
+   182.3 13 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   184.5 13 set out (retake) from Longbridge for the outpost in the open country south of Longbridge (o1188), 381 m
+   185.1 those 13: there, 3 at o741, nobody has seen them walk
+   186.3 10 set out (retake) from Longbridge for the outpost on the ridge northeast of Longbridge (o862), 467 m
+   187.0 2 set out (push) from the outpost in the pass west of Longbridge for the outpost on the hill southwest of Longbridge (o645), 133 m
+   187.3 those 13: there, 3 at o1188, nobody has seen them walk
+   188.0 those 2: there, 2 at o645, nobody has seen them walk
+   188.3 13 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost at the crossroads south of Longbridge (o35), 531 m
+   189.7 those 10: there, 3 at o862, nobody has seen them walk
+   191.8 13 set out (retake) from the camp at the bridge east of Longbridge for the outpost in the pass east of Longbridge (o324), 147 m
+   192.2 those 13: there, 3 at o35, nobody has seen them walk
+   192.9 those 13: there, 3 at o324, nobody has seen them walk
+   193.7 o1238: ours -> nobody
+   196.2 13 set out (retake) from the camp at the bridge east of Longbridge for the camp on the road southwest of Riverwatch (o828), 548 m
+   197.3 o324: ours -> held by theirs
+   198.4 o324: held by theirs -> theirs
+   200.2 those 13: there, 3 at o828, nobody has seen them walk
+   202.0 9 set out (retake) from the camp at the bridge east of Longbridge for the outpost on the ridge northeast of Longbridge (o862), 523 m
+   202.0 o862: ours -> nobody
+   202.1 o1238: nobody -> theirs
+   205.8 those 9: came to o862, no fight, nobody has seen them walk
+   205.8 o862: nobody -> theirs
+   207.1 o828: ours -> held by theirs
+   210.1 our army: 1563 men on 286 posts (144 empty), 1961 waiting, 54 on the road, 37 fallen and not replaced
+   211.0 o828: held by theirs -> theirs
+   215.5 13 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   218.2 those 13: there, 3 at o741, nobody has seen them walk
+   225.5 13 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   227.0 2 set out (push) from the outpost at the crossroads south of Longbridge for the outpost at the crossroads south of Longbridge (o35), 86 m
+   227.6 those 2: there, 2 at o35, nobody has seen them walk
+   227.7 10 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   228.2 those 13: there, 3 at o741, nobody has seen them walk
+   230.4 those 10: there, 3 at o741, nobody has seen them walk
+   233.7 13 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   236.4 those 13: there, 3 at o741, nobody has seen them walk
+   237.5 11 set out (retake) from Longbridge for the outpost in the open country south of Longbridge (o1188), 381 m
+   239.3 13 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   240.1 our army: 1537 men on 290 posts (146 empty), 1991 waiting, 59 on the road, 34 fallen and not replaced
+   240.3 those 11: there, 3 at o1188, nobody has seen them walk
+   242.1 those 13: there, 3 at o741, nobody has seen them walk
+   243.2 15 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost in the open country south of Longbridge (o1188), 464 m
+   246.5 those 15: there, 3 at o1188, nobody has seen them walk
+   247.2 19 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   248.8 19 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road southwest of Longbridge (o864), 447 m
+   249.9 those 19: there, 3 at o741, nobody has seen them walk
+   252.1 those 19: there, 3 at o864, nobody has seen them walk
+   252.8 13 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   254.2 19 set out (retake) from Eastbrook for the outpost in the open country south of Longbridge (o1188), 1001 m
+   255.6 those 13: there, 3 at o741, nobody has seen them walk
+   258.5 19 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost in the open country south of Longbridge (o1188), 464 m
+   261.3 19 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   261.4 those 19: there, 3 at o1188, nobody has seen them walk
+   261.9 those 19: there, 4 at o1188, nobody has seen them walk
+   262.7 15 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the ridge west of Riverwatch (o953), 500 m
+   264.1 those 19: there, 3 at o741, nobody has seen them walk
+   265.0 3 set out (push) from the outpost at the bend of the road south of Longbridge for the outpost at the crossroads south of Longbridge (o21), 110 m
+   265.5 12 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost in the open country south of Longbridge (o1188), 464 m
+   265.8 those 3: there, 3 at o21, nobody has seen them walk
+   266.3 those 15: there, 3 at o953, nobody has seen them walk
+   268.0 19 set out (retake) from Eastbrook for the outpost on the road south of Longbridge (o741), 911 m
+   268.9 those 12: there, 3 at o1188, nobody has seen them walk
+   270.1 our army: 1516 men on 303 posts (174 empty), 2178 waiting, 63 on the road, 43 fallen and not replaced
+   274.6 those 19: there, 3 at o741, nobody has seen them walk
+   276.3 19 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the ridge west of Riverwatch (o953), 500 m
+   280.0 those 19: there, 3 at o953, nobody has seen them walk
+   280.2 15 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   280.3 3 set out (push) from the outpost at the bend of the road south of Longbridge for the outpost at the crossroads south of Longbridge (o21), 110 m
+   281.1 those 3: there, 3 at o21, nobody has seen them walk
+   281.3 19 set out (retake) from Eastbrook for the outpost in the open country south of Longbridge (o1188), 1001 m
+   282.9 those 15: there, 3 at o741, nobody has seen them walk
+   285.3 15 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   288.0 19 set out (retake) from Eastbrook for the outpost on the road south of Longbridge (o741), 911 m
+   288.1 those 15: there, 3 at o741, nobody has seen them walk
+   288.6 those 19: there, 3 at o1188, nobody has seen them walk
+   290.8 15 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost in the open country south of Longbridge (o1188), 464 m
+   292.2 19 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the ridge west of Riverwatch (o953), 500 m
+   293.3 19 set out (retake) from Eastbrook for the outpost on the road south of Longbridge (o741), 911 m
+   294.2 those 15: there, 3 at o1188, nobody has seen them walk
+   294.6 those 19: there, 3 at o741, nobody has seen them walk
+   295.8 those 19: there, 3 at o953, nobody has seen them walk
+   298.2 12 set out (retake) from Longbridge for the outpost on the road south of Longbridge (o741), 359 m
+   299.9 those 19: there, 3 at o741, nobody has seen them walk
+   300.1 our army: 1467 men on 310 posts (188 empty), 1869 waiting, 58 on the road, 41 fallen and not replaced
+   300.8 those 12: there, 4 at o741, nobody has seen them walk
+   302.5 19 set out (retake) from Longbridge for the outpost in the open country south of Longbridge (o1188), 381 m
+   303.7 19 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   305.3 those 19: there, 3 at o1188, nobody has seen them walk
+   306.4 those 19: there, 3 at o741, nobody has seen them walk
+   307.5 17 set out (retake) from Longbridge for the outpost at the crossroads south of Longbridge (o21), 428 m
+   310.6 those 17: there, 3 at o21, nobody has seen them walk
+   311.0 15 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the ridge west of Riverwatch (o953), 500 m
+   312.0 15 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   313.3 20 set out (retake) from Eastbrook for the outpost at the crossroads south of Longbridge (o35), 1013 m
+   314.6 those 15: there, 3 at o953, nobody has seen them walk
+   314.7 those 15: there, 3 at o741, nobody has seen them walk
+   318.3 20 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the hill west of Riverwatch (o909), 205 m
+   319.8 those 20: there, 3 at o909, on foot
+   320.0 ODD o909: 3 counted against it, 20 in flesh
+   320.5 20 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the ridge west of Riverwatch (o953), 500 m
+   320.7 those 20: there, 3 at o35, nobody has seen them walk
+   323.2 20 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   324.1 those 20: there, 3 at o953, nobody has seen them walk
+   324.2 20 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass west of Longbridge (o225), 439 m
+   325.9 those 20: there, 3 at o741, nobody has seen them walk
+   327.4 those 20: there, 3 at o225, nobody has seen them walk
+   327.8 17 set out (retake) from Longbridge for the outpost in the open country south of Longbridge (o1188), 381 m
+   329.2 20 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass west of Longbridge (o225), 439 m
+   330.1 our army: 1506 men on 317 posts (193 empty), 1812 waiting, 68 on the road, 42 fallen and not replaced
+   330.5 15 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the ridge west of Riverwatch (o953), 500 m
+   330.6 those 17: there, 3 at o1188, nobody has seen them walk
+   332.4 those 20: there, 3 at o225, nobody has seen them walk
+   334.1 those 15: there, 3 at o953, nobody has seen them walk
+   334.7 17 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the hill west of Riverwatch (o909), 205 m
+   336.1 those 17: there, 3 at o909, on foot
+   336.4 ODD o909: 3 counted against it, 17 in flesh
+   338.5 20 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the ridge west of Riverwatch (o953), 500 m
+   339.8 15 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   342.1 those 20: there, 3 at o953, nobody has seen them walk
+   342.2 14 set out (retake) from Longbridge for the outpost on the road south of Longbridge (o741), 359 m
+   342.6 those 15: there, 3 at o741, nobody has seen them walk
+   343.3 20 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road southwest of Longbridge (o864), 447 m
+   344.8 those 14: there, 3 at o741, nobody has seen them walk
+   344.8 20 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the ridge west of Riverwatch (o953), 500 m
+   346.6 those 20: there, 3 at o864, nobody has seen them walk
+   347.5 15 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   348.5 those 20: there, 3 at o953, nobody has seen them walk
+   349.8 13 set out (retake) from Longbridge for the outpost in the open country south of Longbridge (o1188), 381 m
+   350.2 those 15: there, 3 at o741, nobody has seen them walk
+   352.6 those 13: there, 3 at o1188, nobody has seen them walk
+   352.7 20 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the hill west of Riverwatch (o909), 205 m
+   354.1 those 20: there, 3 at o909, on foot
+   354.4 ODD o909: 3 counted against it, 20 in flesh
+   355.5 16 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   358.2 those 16: there, 3 at o741, nobody has seen them walk
+   358.3 20 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road west of Longbridge (o710), 447 m
+   359.7 20 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the hill west of Riverwatch (o151), 423 m
+   360.1 our army: 1583 men on 323 posts (198 empty), 1843 waiting, 61 on the road, 47 fallen and not replaced
+   361.6 those 20: there, 3 at o710, nobody has seen them walk
+   362.2 17 set out (retake) from Longbridge for the outpost in the open country south of Longbridge (o1188), 381 m
+   362.7 those 20: there, 3 at o151, nobody has seen them walk
+   364.9 those 17: there, 3 at o1188, nobody has seen them walk
+   367.0 13 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost in the open country south of Longbridge (o1188), 464 m
+   369.5 16 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the ridge west of Riverwatch (o953), 466 m
+   370.4 those 13: there, 3 at o1188, nobody has seen them walk
+   372.0 16 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   372.9 those 16: there, 3 at o953, nobody has seen them walk
+   374.7 20 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the hill west of Riverwatch (o151), 423 m
+   374.7 those 16: there, 3 at o741, nobody has seen them walk
+   377.7 those 20: there, 3 at o151, nobody has seen them walk
+   378.2 16 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the ridge west of Riverwatch (o953), 466 m
+   379.3 20 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   380.7 20 set out (retake) from Longbridge for the outpost in the open country south of Longbridge (o1188), 381 m
+   381.6 those 16: there, 3 at o953, nobody has seen them walk
+   381.8 20 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass west of Longbridge (o225), 439 m
+   382.1 those 20: there, 3 at o741, nobody has seen them walk
+   383.4 those 20: there, 3 at o1188, nobody has seen them walk
+   384.0 20 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   385.0 those 20: there, 3 at o225, nobody has seen them walk
+   386.5 16 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   386.7 those 20: there, 3 at o741, nobody has seen them walk
+   389.2 those 16: there, 3 at o741, nobody has seen them walk
+   390.1 our army: 1577 men on 329 posts (201 empty), 1841 waiting, 51 on the road, 46 fallen and not replaced
+   390.3 20 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the ridge west of Riverwatch (o953), 466 m
+   393.7 those 20: there, 3 at o953, nobody has seen them walk
+   394.2 16 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   395.2 16 set out (retake) from Longbridge for the outpost on the road south of Longbridge (o741), 359 m
+   396.5 20 set out (retake) from Eastbrook for the outpost on the road south of Longbridge (o741), 911 m
+   396.9 those 16: there, 3 at o741, nobody has seen them walk
+   397.8 those 16: there, 4 at o741, nobody has seen them walk
+   399.2 16 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the hill west of Riverwatch (o151), 423 m
+   401.7 17 set out (retake) from Longbridge for the outpost in the open country south of Longbridge (o1188), 381 m
+   402.2 those 16: there, 3 at o151, nobody has seen them walk
+   403.0 20 set out (retake) from the camp at the crossroads south of Northwood Mill for the outpost on the ridge west of Riverwatch (o953), 582 m
+   403.1 those 20: there, 3 at o741, nobody has seen them walk
+   404.3 19 set out (retake) from the camp at the crossroads south of Northwood Mill for the outpost on the ridge west of Riverwatch (o953), 582 m
+   404.4 those 17: there, 3 at o1188, nobody has seen them walk
+   407.2 those 20: there, 3 at o953, nobody has seen them walk
+   407.8 3 set out (push) from the outpost at the crossroads southwest of Longbridge for the outpost at the crossroads south of Longbridge (o21), 178 m
+   408.6 those 19: there, 4 at o953, nobody has seen them walk
+   409.0 20 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost in the open country south of Longbridge (o1188), 464 m
+   409.1 those 3: there, 3 at o21, nobody has seen them walk
+   411.5 20 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the ridge west of Riverwatch (o953), 466 m
+   412.4 those 20: there, 3 at o1188, nobody has seen them walk
+   412.8 20 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost on the road south of Longbridge (o741), 374 m
+   414.9 those 20: there, 3 at o953, nobody has seen them walk
+   415.6 those 20: there, 3 at o741, nobody has seen them walk
+   416.2 13 set out (retake) from the camp in the pass northwest of Eastbrook for the outpost in the open country south of Longbridge (o1188), 464 m
+   417.3 16 set out (retake) from the camp on the hill northwest of Riverwatch for the outpost on the ridge west of Riverwatch (o953), 466 m
+   419.5 those 13: there, 3 at o1188, nobody has seen them walk
+   420.1 PHASE stores 3% -> 20%: 240 min of play, 4.0 h of war; 86 attacks with 1365 men (81 retake, 5 push), 0 posts lost, ring open 238.1 min, 0 falls, 35 killed, 1% of the time fighting; 65 of 140 men inside (before it 7/8/7, within 6/6/5/5/5/15), ready 1246
+siege:shore.5 by 5, power 118, seed 1: closed after 0.1 min, 0 posts taken, 0 lost, open again 1 times; 420 min in all; stores 20%, fed for 48%, 65 of 140 men inside (before it 7/8/7, within 6/6/5/5/5/15), ready 1246; our army: 1633 men on 336 posts (207 empty), 1495 waiting, 37 on the road, 44 fallen and not replaced; 150 against it: 2 last (there, 2 at o645), 15 sally (there, 11 at o1188), 15 retake (there, 11 at o1188), 2 push (there, 2 at o225), 8 retake (there, 3 at o324), 9 retake (there, 3 at o953), 8 relief (killed on the road 45 m short of it), 15 sally (there, 3 at o1188), 2 retake (killed on the road 35 m short of it), 8 retake (there, 3 at o324), 7 retake (there, 3 at o953), 10 retake (there, 3 at o1238), 15 sally (there, 3 at o1188), 12 retake (there, 3 at o324), 12 retake (there, 3 at o862), 8 last (there, 3 at o953), 10 retake (there, 3 at o862), 10 retake (there, 3 at o741), 10 retake (there, 3 at o1238), 12 retake (there, 3 at o324), 2 push (there, 2 at o21), 12 retake (there, 3 at o741), 12 retake (there, 3 at o909), 12 retake (there, 3 at o1238), 15 sally (there, 3 at o741), 12 retake (there, 3 at o909), 12 retake (there, 3 at o828), 12 retake (there, 3 at o862), 12 retake (there, 3 at o828), 12 retake (there, 3 at o1188), 12 retake (there, 3 at o324), 12 retake (there, 3 at o438), 15 sally (there, 3 at o1188), 12 retake (there, 3 at o909), 8 relief (there, 3 at o1188), 12 retake (there, 3 at o862), 13 retake (there, 3 at o438), 13 retake (there, 3 at o1188), 13 retake (there, 3 at o324), 13 retake (there, 3 at o741), 13 retake (there, 3 at o438), 13 retake (there, 4 at o438), 13 retake (there, 3 at o324), 15 sally (there, 3 at o1188), 13 retake (there, 3 at o324), 13 retake (there, 3 at o438), 13 retake (there, 3 at o324), 13 retake (there, 3 at o909), 2 push (there, 2 at o35), 13 retake (there, 3 at o1238), 13 retake (there, 3 at o862), 13 retake (there, 3 at o953), 13 retake (there, 3 at o438), 15 sally (there, 3 at o1188), 2 push (there, 2 at o21), 13 retake (there, 3 at o909), 13 retake (there, 3 at o710), 13 retake (there, 3 at o21), 13 retake (there, 3 at o438), 2 push (there, 2 at o1188), 13 retake (there, 3 at o862), 13 retake (there, 4 at o438), 13 retake (there, 3 at o1188), 13 retake (there, 3 at o1238), 13 retake (there, 3 at o741), 13 retake (there, 3 at o1188), 10 retake (there, 3 at o862), 2 push (there, 2 at o645), 13 retake (there, 3 at o35), 13 retake (there, 3 at o324), 13 retake (there, 3 at o828), 9 retake (came to o862, no fight), 13 retake (there, 3 at o741), 13 retake (there, 3 at o741), 2 push (there, 2 at o35), 10 retake (there, 3 at o741), 13 retake (there, 3 at o741), 11 retake (there, 3 at o1188), 13 retake (there, 3 at o741), 15 retake (there, 3 at o1188), 19 retake (there, 3 at o741), 19 retake (there, 3 at o864), 13 retake (there, 3 at o741), 19 retake (there, 3 at o1188), 19 retake (there, 4 at o1188), 19 retake (there, 3 at o741), 15 retake (there, 3 at o953), 3 push (there, 3 at o21), 12 retake (there, 3 at o1188), 19 retake (there, 3 at o741), 19 retake (there, 3 at o953), 15 retake (there, 3 at o741), 3 push (there, 3 at o21), 19 retake (there, 3 at o1188), 15 retake (there, 3 at o741), 19 retake (there, 3 at o741), 15 retake (there, 3 at o1188), 19 retake (there, 3 at o953), 19 retake (there, 3 at o741), 12 retake (there, 4 at o741), 19 retake (there, 3 at o1188), 19 retake (there, 3 at o741), 17 retake (there, 3 at o21), 15 retake (there, 3 at o953), 15 retake (there, 3 at o741), 20 retake (there, 3 at o35), 20 retake (there, 3 at o909), 20 retake (there, 3 at o953), 20 retake (there, 3 at o741), 20 retake (there, 3 at o225), 17 retake (there, 3 at o1188), 20 retake (there, 3 at o225), 15 retake (there, 3 at o953), 17 retake (there, 3 at o909), 20 retake (there, 3 at o953), 15 retake (there, 3 at o741), 14 retake (there, 3 at o741), 20 retake (there, 3 at o864), 20 retake (there, 3 at o953), 15 retake (there, 3 at o741), 13 retake (there, 3 at o1188), 20 retake (there, 3 at o909), 16 retake (there, 3 at o741), 20 retake (there, 3 at o710), 20 retake (there, 3 at o151), 17 retake (there, 3 at o1188), 13 retake (there, 3 at o1188), 16 retake (there, 3 at o953), 16 retake (there, 3 at o741), 20 retake (there, 3 at o151), 16 retake (there, 3 at o953), 20 retake (there, 3 at o741), 20 retake (there, 3 at o1188), 20 retake (there, 3 at o225), 20 retake (there, 3 at o741), 16 retake (there, 3 at o741), 20 retake (there, 3 at o953), 16 retake (there, 3 at o741), 16 retake (there, 4 at o741), 20 retake (there, 3 at o741), 16 retake (there, 3 at o151), 17 retake (there, 3 at o1188), 20 retake (there, 3 at o953), 19 retake (there, 4 at o953), 3 push (there, 3 at o21), 20 retake (there, 3 at o1188), 20 retake (there, 3 at o953), 20 retake (there, 3 at o741), 13 retake (there, 3 at o1188), 16 retake (on the road)
+   fight 10, breath 4, walk 28, wait 378 of 420 min; 13 falls, 1 times nobody left, 234 fell; back after a fall: 546 m and 0.5 min on average, 1 fell on the way; quiet: 2.8 meeting whoever comes for o225; 2.1 meeting whoever comes for o1188; 3.9 meeting whoever comes for o953; 3.5 meeting whoever comes for o1034; 3.8 meeting whoever comes for o1034; 35.8 meeting whoever comes for o1034; 43.5 meeting whoever comes for o1034; 43.5 meeting whoever comes for o1034; 43.5 meeting whoever comes for o1034; 43.5 meeting whoever comes for o1034; 43.6 meeting whoever comes for o1034; 43.5 meeting whoever comes for o1034; 43.5 meeting whoever comes for o1034; 33.0 meeting whoever comes for o1034
+siege:shore.5 by 5 after a ring, power 118, seed 1: NOT TAKEN after 54.0 min, 141 falls, 7 times nobody left, 182 fell; at first 65 men counted, 64 standing, at the end 70 and 70; 12.3 min with nobody to fight, in lulls of 45 s and more
+   0.1 enemy | 31.0 nobody left | 33.9 nobody left | 34.6 nobody left | 41.8 nobody left | 43.3 nobody left | 44.4 nobody left | 54.0 nobody left
+   help: 42 parties with 168 men got in, 7 parties with 28 men stopped, 3 parties with 12 men on the road; 0 of them met by those on the roads
+   stood there all at once within 25 m of somebody: 0
+   struck down by: 33 a blow of spear, 30 h_quarrel of slinger, 15 a blow of hound, 13 a blow of breaker, 13 a blow of war_bear, 10 a blow of imp, 5 a blow of axe, 4 a blow of dwarf_spear
+   min killed falls  on them (most)  up  nobody on them  help sent  counted/standing  ready  camps, quarters
+     0     1     1     1.6 (6)    4.9     33 s       12       64/64   1242  7/8/7 5/6/6/5/5*/15*
+     1     4     4     2.9 (9)    4.3     12 s        4       61/59   1241  7/8/7 0/6/6/5/5*/15*
+     2     6     1     1.3 (6)    4.9     40 s        0       61/61   1244  7/8/7 0/8/6/5/5*/15*
+     3     4     1     1.8 (8)    4.9     28 s        0       61/61   1246  7/8/7 0/8/6/5/5*/15*
+     4     2     5     5.6 (17)    4.4     35 s        8       68/67   1244  7/8/7 0/14/6/5/5*/15*
+     5     7     5     3.6 (7)    4.0     11 s        8       66/62   1249  2/8/7 0/14/6/5/5*/15*
+     6     4     1     1.4 (8)    4.9     34 s        0       64/63   1249  0/8/7 0/15/8/5/5*/15*
+     7     7     5     2.8 (8)    4.1     16 s        0       62/57   1249  0/2/7 0/15/8/5/5*/15*
+     8     4     5     2.6 (7)    4.4     30 s        4       58/57   1246  0/0/7 0/15/10/5/5*/15*
+     9     5     2     1.4 (5)    4.7     33 s        8       61/56   1240  0/0/7 0/15/5/9/5*/15*
+    10     4     1     1.9 (6)    4.9     24 s        4       61/61   1239  0/0/7 0/15/5/14/5*/15*
+    11     1     1     0.2 (3)    4.9     51 s        4       61/61   1237  0/0/7 0/15/5/14/5*/15*
+    12     1     3     1.9 (6)    4.7     25 s        0       63/62   1240  0/0/7 0/15/5/15/5*/15*
+    13     3     0     2.2 (4)    4.8      4 s        8       66/67   1236  0/0/7 0/15/5/15/10*/15*
+    14     5     4     3.8 (8)    4.5     18 s        8       67/66   1233  0/0/7 0/15/0/15/14*/15*
+    15     0     1     0.5 (4)    4.7     53 s        0       68/67   1235  0/0/7 0/15/0/15/15*/15*
+    16     4     3     2.1 (8)    4.6     33 s        4       68/67   1234  0/0/7 0/15/0/15/15*/15*
+    17     2     2     1.1 (6)    4.7     38 s        4       69/67   1234  0/0/7 0/15/0/15/15*/15*
+    18     4     5     2.8 (10)    4.5     33 s        8       67/64   1235  0/0/7 0/11/0/15/15*/16*
+    19     2     0     0.5 (3)    5.0     44 s        0       65/64   1238  0/0/7 0/9/0/15/15*/18*
+    20     1     1     1.1 (4)    4.9     31 s        4       68/65   1236  0/0/7 0/8/0/15/15*/20*
+    21     4     1     1.6 (5)    4.9     28 s        4       65/65   1238  0/0/7 0/8/0/15/15*/20*
+    22     1     0     1.5 (7)    5.0     38 s        8       69/68   1239  0/0/10 0/8/0/15/15*/20*
+    23     2     2     1.6 (7)    4.6     23 s        4       67/68   1238  0/0/10 0/8/0/15/15*/20*
+    24     1     0     0.9 (7)    5.0     48 s        0       66/67   1240  0/0/10 0/7/0/15/15*/20*
+    25     8     4     2.3 (7)    4.5     11 s        4       64/61   1239  0/0/11 0/0/0/15/15*/20*
+    26     0     2     0.7 (4)    4.8     44 s        4       69/64   1240  0/0/14 0/0/0/15/15*/20*
+    27     0     0     0.0 (0)    5.0     60 s        8       69/69   1239  0/0/19 0/0/0/15/15*/20*
+    28     7     3     3.0 (15)    4.7     23 s        0       63/63   1242  0/0/19 0/0/0/15/9*/20*
+    29     2     3     1.6 (10)    4.6     32 s        8       67/63   1242  0/0/19 0/0/0/15/9*/20*
+    30     4     5     2.8 (8)    4.4     28 s        4       67/67   1241  0/0/20 0/0/0/15/12*/20*
+    31     0     1     0.4 (7)    4.9     57 s        0       67/67   1243  0/0/20 0/0/0/15/12*/20*
+    32     4     6     4.2 (14)    4.1     14 s        4       67/65   1242  0/0/20 0/0/0/15/10*/20*
+    33     6     5     3.8 (13)    4.5     32 s        8       70/67   1242  0/0/20 0/0/0/15/12*/20*
+    34     7     5     4.4 (10)    4.5     25 s        0       70/69   1245  0/0/20 0/0/0/15/14*/20*
+    35     6     1     1.1 (5)    4.9     32 s        4       70/69   1255  0/0/20 0/0/0/15/14*/20*
+    36     8     5     4.1 (10)    4.6     19 s        0       70/69   1263  0/0/20 0/0/0/15/14*/20*
+    37     4     2     1.4 (7)    4.6     20 s        0       70/69   1263  0/0/20 0/0/0/15/14*/20*
+    38     0     0     0.2 (1)    5.0     46 s        0       70/69   1266  0/0/20 0/0/0/15/14*/20*
+    39     4     4     2.3 (11)    4.5     35 s       12       66/66   1262  0/0/20 0/0/0/15/11*/20*
+    40     0     0     0.0 (0)    5.0     60 s        0       66/66   1262  0/0/20 0/0/0/15/11*/20*
+    41     1     5     2.6 (8)    4.5     40 s        0       65/65   1262  0/0/20 0/0/0/15/10*/20*
+    42     4     0     1.2 (5)    5.0     34 s        8       66/68   1257  0/0/20 0/0/0/15/13*/20*
+    43     1     5     3.2 (15)    4.6     39 s        4       69/67   1253  0/0/20 0/0/0/15/12*/20*
+    44     3     5     2.0 (9)    4.5     43 s        0       66/66   1253  0/0/20 0/0/0/15/11*/20*
+    45     3     5     3.0 (10)    4.1     26 s        0       63/63   1253  0/0/20 0/0/0/15/8*/20*
+    46     6     1     1.6 (14)    4.9     34 s       12       69/69   1246  0/0/20 0/0/0/15/14*/20*
+    47     4     2     1.6 (3)    4.8     19 s        0       68/67   1246  0/0/20 0/0/0/15/12*/20*
+    48     4     6     2.7 (13)    4.3     30 s       12       71/70   1241  0/0/20 0/0/0/15/15*/20*
+    49     4     1     0.8 (8)    4.8     41 s        0       69/68   1244  0/0/20 0/0/0/15/13*/20*
+    50     0     3     2.4 (10)    4.8     38 s        0       69/68   1246  0/0/20 0/0/0/15/13*/20*
+    51     5     1     1.2 (10)    4.8     37 s        4       69/68   1242  0/0/20 0/0/0/15/13*/20*
+    52     6     2     1.6 (5)    4.7     32 s        8       71/70   1238  0/0/20 0/0/0/15/15*/20*
+    53     2     5     3.2 (15)    4.9     41 s        0       70/70   1241  0/0/20 0/0/0/15/15*/20*
