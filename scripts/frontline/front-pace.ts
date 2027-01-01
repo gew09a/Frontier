@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { appendFileSync } from 'node:fs';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import * as F from '@frontier/shared/frontline';
@@ -116,4 +117,4 @@ while (w.now < end) {
   played += (online * ms) / HOUR; if (Math.floor(w.now / MIN) !== Math.floor((w.now - ms) / MIN)) note(posts.near); const r = advance(plan, w, { now: w.now + ms, online, near, acted, posts }); before = w; w = r.war; hear(r.news); for (const g of groups) step(g, ms); for (const q of [...raids]) if (w.now >= q.until) decide(q);
   if (w.now >= nextLine) { line(); nextLine += LINE; day = { won: 0, lost: 0, took: 0, gone: 0 }; if (plan.nodes.every((n) => n.ring === 0 || isOurs(w.nodes[n.id]))) { done = w.now / 24 / HOUR; break; } }
 }
-held(); console.log(`N ${N} seed ${SEED}: ${done >= 0 ? `the coast is ours after ${done.toFixed(0)} days` : `not ours after ${DAYS} days`}. ${Math.round(played)} hours played. ${falls.join('; ')}`); process.exit(0);
+held(); console.log(`N ${N} seed ${SEED}: ${done >= 0 ? `the coast is ours after ${done.toFixed(0)} days` : `not ours after ${DAYS} days`}. ${Math.round(played)} hours played. ${falls.join('; ')}`); if (process.env.HASH) console.log(createHash('sha1').update(JSON.stringify(w)).digest('hex')); process.exit(0);

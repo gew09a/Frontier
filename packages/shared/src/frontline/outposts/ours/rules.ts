@@ -18,6 +18,12 @@ export interface WallWar { /** 0 to 1. */ built: number; /** Since when it lies 
 
 const plans = new WeakMap<Net, Map<WallId, WallPlan | null>>();
 export function planOfWall(net: Net, id: WallId): WallPlan | null { let m = plans.get(net); if (!m) plans.set(net, m = new Map()); let p = m.get(id); if (p === undefined) { if (m.size > 600) m.clear(); m.set(id, p = wallPlan(net, (s) => siteNo(net, s), id)); } return p; }
+/** Who belongs to it, as sites, and how many loads it takes: asked for every stretch in every step. */
+const staff = new WeakMap<WallPlan, { readonly men: readonly { readonly i: number; readonly men: number }[]; readonly loads: number }>();
+function staffOf(net: Net, p: WallPlan): { readonly men: readonly { readonly i: number; readonly men: number }[]; readonly loads: number } { let t = staff.get(p); if (!t) staff.set(p, t = { men: wallMen(p).map((q) => ({ i: siteNo(net, q.id), men: q.men })), loads: (wallLength(p) / 100) * OURS.loads }); return t; }
+/** What a stretch hangs on, read off its name. */
+const names = new Map<WallId, readonly (readonly [string, number])[]>();
+function endsOf(k: WallId): readonly (readonly [string, number])[] { let e = names.get(k); if (!e) { if (names.size > 4000) names.clear(); names.set(k, e = k.split('~').filter((q) => !q.startsWith('@')).map((q) => { const r = readEnd(q); return [r.id, r.face] as const; })); } return e; }
 /** Where the border runs is only looked for again when something has changed hands. */
 const traced = new WeakMap<Net, { key: string; runs: Run[]; faces: Map<number, number>; /** Where it runs with outposts that look this way. */ look: string; ids: WallId[] }>();
 function trace(net: Net, side: readonly (Side | null)[]): { runs: Run[]; faces: Map<number, number>; look: string; ids: WallId[] } {
@@ -28,7 +34,7 @@ function trace(net: Net, side: readonly (Side | null)[]): { runs: Run[]; faces: 
 const apart = (a: number, b: number): number => { const d = Math.abs(a - b) % 16; return Math.min(d, 16 - d); };
 /** Where it has to run now. An outpost keeps looking where it has looked as long as a stretch hangs on it, and after that until it is plainly the wrong way: nobody carries his tents round for every camp that is taken. */
 export function lineWanted(net: Net, o: OutpostsWar, side: readonly (Side | null)[]): readonly WallId[] {
-  const t = trace(net, side), hangs = new Map(Object.keys(o.line ?? {}).flatMap((k) => k.split('~').filter((q) => !q.startsWith('@')).map((q) => { const e = readEnd(q); return [e.id, e.face] as const; }))); for (const [i, f] of t.faces) { const w = warAt(net, o, i); if (w && (w.face === undefined || (apart(w.face, f) > 3 && !hangs.has(net.sites[i]!.id)))) w.face = f; }
+  const t = trace(net, side), hangs = new Map<string, number>(); for (const k in o.line) for (const [id, face] of endsOf(k)) hangs.set(id, face); for (const [i, f] of t.faces) { const w = warAt(net, o, i); if (w && (w.face === undefined || (apart(w.face, f) > 3 && !hangs.has(net.sites[i]!.id)))) w.face = f; }
   const face = (i: number): number => warAt(net, o, i)?.face ?? hangs.get(net.sites[i]!.id) ?? t.faces.get(i) ?? 0, look = [...t.faces.keys()].map(face).join(); if (look !== t.look) { t.look = look; t.ids = wallsOn(net, t.runs, face); } return t.ids;
 }
 
@@ -36,7 +42,7 @@ export function lineWanted(net: Net, o: OutpostsWar, side: readonly (Side | null
 export interface OurLay { /** Of every site: places at the barricade to its left and right. */ readonly posts: readonly number[]; /** Which share of these can be manned, with as many as there are. */ readonly thin: number }
 export function ourLay(net: Net, o: OutpostsWar, side: readonly (Side | null)[]): OurLay {
   const posts = new Array<number>(net.sites.length).fill(0); let need = 0, have = o.reserve ?? 0;
-  for (const id in o.line) { if (o.line[id]!.ruin !== undefined) continue; const p = planOfWall(net, id); if (p) for (const q of wallMen(p)) { const i = siteNo(net, q.id); if (side[i] === 'ours') { posts[i]! += q.men; need += q.men; } } }
+  for (const id in o.line) { if (o.line[id]!.ruin !== undefined) continue; const p = planOfWall(net, id); if (p) for (const { i, men } of staffOf(net, p).men) if (side[i] === 'ours') { posts[i]! += men; need += men; } }
   net.sites.forEach((s, i) => { if (!s.post || side[i] !== 'ours') return; const w = o.posts[s.post.id]!; have += w.men - (posts[i]! > 0 ? POST.men.ours[3] + (w.under === s.id ? OURS.spare : 0) : w.men); }); for (const b of o.bands) if (b.side === 'ours') have += b.men;
   return { posts, thin: need > 0 ? Math.max(OURS.thin, Math.min(1, have / need)) : 1 };
 }
@@ -62,11 +68,8 @@ function backed(net: Net, o: OutpostsWar, side: readonly (Side | null)[], runs: 
   }
 }
 
-/** Loads of timber for all of it. */
-const loadsOf = (p: WallPlan): number => (wallLength(p) / 100) * OURS.loads;
-/** What is still lacking there for the stretches on both sides of it, half of each. */
-export function lineNeeds(net: Net, o: OutpostsWar, id: string): number { let m = 0; for (const k in o.line) { const w = o.line[k]!; if (w.built >= 1 || w.ruin !== undefined || !k.includes(id)) continue; const p = planOfWall(net, k); if (p?.on.some((q) => q.id === id)) m += (loadsOf(p) * (1 - Math.max(OURS.bare, w.built))) / p.on.length; } return m; }
-
+/** What is still lacking at each outpost for the stretches on both sides of it, half of each. */
+export function lineNeeds(net: Net, o: OutpostsWar): ReadonlyMap<string, number> { const all = new Map<string, number>(); for (const k in o.line) { const w = o.line[k]!; if (w.built >= 1 || w.ruin !== undefined) continue; const p = planOfWall(net, k); if (!p) continue; const each = (staffOf(net, p).loads * (1 - Math.max(OURS.bare, w.built))) / p.on.length; for (const q of p.on) all.set(q.id, (all.get(q.id) ?? 0) + each); } return all; }
 /** How much of our line stands at an outpost: the worst of the stretches that hang on it; 1 if none does. */
 export function lineAt(net: Net, o: OutpostsWar, id: string): number { let m = 1; for (const k in o.line) { if (!k.includes(id)) continue; const w = o.line[k]!, p = planOfWall(net, k); if (p?.on.some((q) => q.id === id)) m = Math.min(m, w.ruin !== undefined ? 0 : w.built); } return m; }
 
@@ -86,10 +89,10 @@ export function tendLine(s: Round): void {
     if (!want.has(id)) {
       // Behind the front: it stays until there is something to stand behind further out, and then its timber goes there.
       if ([...want].some((k) => { const q = planOfWall(net, k); return q && near(p, q) && ((line[k]?.built ?? 0) < OURS.stands || line[k]?.ruin !== undefined); })) continue;
-      const much = Math.min(w.built, dt / OURS.strips), at = war(p.on[0]!.id); w.built -= much; if (at) at.stuff += loadsOf(p) * much * OURS.saves; if (w.built <= 1e-6) delete line[id]; continue;
+      const much = Math.min(w.built, dt / OURS.strips), at = war(p.on[0]!.id); w.built -= much; if (at) at.stuff += staffOf(net, p).loads * much * OURS.saves; if (w.built <= 1e-6) delete line[id]; continue;
     }
     if (w.built >= 1 || fight) continue; const men = p.on.reduce((m, q) => m + (war(q.id)?.men ?? 0), 0); if (men < 2) continue;
-    let more = Math.min(1 - w.built, (dt / OURS.takes) * Math.min(1.3, men / Math.max(4, wallMen(p).reduce((m, q) => m + q.men, 0)))); const costs = loadsOf(p);
+    let more = Math.min(1 - w.built, (dt / OURS.takes) * Math.min(1.3, men / Math.max(4, staffOf(net, p).men.reduce((m, q) => m + q.men, 0)))); const costs = staffOf(net, p).loads;
     // Trees and earth are there; all else has to be brought.
     if (w.built + more > OURS.bare) { const at = p.on.map((q) => war(q.id)).filter((q): q is OutpostWar => q !== undefined).sort((a, b) => b.stuff - a.stuff)[0], paid = Math.min(more, (at?.stuff ?? 0) / costs); if (at) at.stuff -= paid * costs; more = Math.max(paid, Math.min(more, OURS.bare - w.built)); } w.built = Math.min(1, w.built + Math.max(0, more)); if (w.built > 1 - 1e-6) w.built = 1;
   }

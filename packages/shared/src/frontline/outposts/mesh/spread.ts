@@ -5,12 +5,14 @@ import type { Net } from '../types.ts';
 export interface Spread { readonly far: Float64Array; readonly from: Int32Array; readonly next: Int32Array }
 const lengths = new WeakMap<Net, Float64Array>();
 export function lengthsOf(net: Net): Float64Array { let l = lengths.get(net); if (!l) lengths.set(net, l = Float64Array.from(net.links, (k) => { const a = net.sites[k.a]!, b = net.sites[k.b]!; return hypot(a.x - b.x, a.z - b.z); })); return l; }
+/** The heap of whoever is looking for ways just now: never two at a time, so one is enough, and nothing is thrown away. */
+let keys = new Float64Array(4096), ids = new Int32Array(4096);
 export function spread(net: Net, starts: Iterable<number>, may: (site: number) => boolean, most: number, times?: (site: number) => number): Spread {
-  const n = net.sites.length, len = lengthsOf(net), far = new Float64Array(n).fill(Infinity), from = new Int32Array(n).fill(-1), next = new Int32Array(n).fill(-1), keys: number[] = [], ids: number[] = [];
-  const put = (key: number, id: number): void => { let at = keys.length; keys.push(key); ids.push(id); while (at > 0) { const p = (at - 1) >> 1; if (keys[p]! <= key) break; keys[at] = keys[p]!; ids[at] = ids[p]!; at = p; } keys[at] = key; ids[at] = id; };
-  const drop = (): void => { const key = keys.pop()!, id = ids.pop()!, size = keys.length; if (!size) return; let at = 0; for (;;) { let k = at * 2 + 1; if (k >= size) break; if (k + 1 < size && keys[k + 1]! < keys[k]!) k++; if (keys[k]! >= key) break; keys[at] = keys[k]!; ids[at] = ids[k]!; at = k; } keys[at] = key; ids[at] = id; };
+  const n = net.sites.length, len = lengthsOf(net), far = new Float64Array(n).fill(Infinity), from = new Int32Array(n).fill(-1), next = new Int32Array(n).fill(-1), room = n * 2 + net.links.length * 2; if (keys.length < room) { keys = new Float64Array(room); ids = new Int32Array(room); } let size = 0;
+  const put = (key: number, id: number): void => { let at = size++; while (at > 0) { const p = (at - 1) >> 1; if (keys[p]! <= key) break; keys[at] = keys[p]!; ids[at] = ids[p]!; at = p; } keys[at] = key; ids[at] = id; };
+  const drop = (): void => { const key = keys[--size]!, id = ids[size]!; if (!size) return; let at = 0; for (;;) { let k = at * 2 + 1; if (k >= size) break; if (k + 1 < size && keys[k + 1]! < keys[k]!) k++; if (keys[k]! >= key) break; keys[at] = keys[k]!; ids[at] = ids[k]!; at = k; } keys[at] = key; ids[at] = id; };
   for (const i of starts) { far[i] = 0; from[i] = i; put(0, i); }
-  while (keys.length) {
+  while (size) {
     const m = keys[0]!, i = ids[0]!; drop(); if (m > far[i]!) continue;
     const links = net.of[i]!, near = net.near[i]!; for (let k = 0; k < links.length; k++) { const j = near[k]!; if (!may(j)) continue; const e = m + len[links[k]!]! * (times ? times(j) : 1); if (e > most || e >= far[j]!) continue; far[j] = e; from[j] = from[i]!; next[j] = i; put(e, j); }
   }

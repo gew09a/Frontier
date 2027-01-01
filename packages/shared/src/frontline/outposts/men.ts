@@ -101,9 +101,9 @@ function turnRound(s: Round, b: Band, i: number): boolean {
 const LOOKS = 5;
 /** Wagons: what lies at an outpost behind the front goes to the nearest one in front that wants to build, and only what it lacks then is fetched from a place. What nobody needs goes home. */
 export function haul(s: Round, side: Side): void {
-  const { net, o, l } = s, list: { i: number; need: number; v: number }[] = []; if (o.bands.filter((b) => b.side === side && b.job === 'haul').length >= STUFF.about) return;
+  const { net, o, l } = s, list: { i: number; need: number; v: number }[] = []; if (o.bands.filter((b) => b.side === side && b.job === 'haul').length >= STUFF.about) return; const needs = side === 'ours' ? lineNeeds(net, o) : null;
   net.sites.forEach((q, i) => {
-    const w = warAt(net, o, i); if (!w || l.side[i] !== side || !(side === 'theirs' ? l.camp[i] : l.front[i]) || !l.fed[i] || w.fight) return; const want = wants(s, i), top = Math.max(want.stage, want.stage && w.heat >= HEAT.calm ? 2 : 0); const line = side === 'ours' ? lineNeeds(net, o, q.id) : 0; if (top <= w.built && line <= w.stuff) return;
+    const w = warAt(net, o, i); if (!w || l.side[i] !== side || !(side === 'theirs' ? l.camp[i] : l.front[i]) || !l.fed[i] || w.fight) return; const want = wants(s, i), top = Math.max(want.stage, want.stage && w.heat >= HEAT.calm ? 2 : 0); const line = needs?.get(q.id) ?? 0; if (top <= w.built && line <= w.stuff) return;
     // Where there is fighting tents and a barricade are sent for before anybody may put them up.
     let need = 0; for (let k = Math.floor(w.built + 0.001) + 1; k <= top; k++) need += POST.loads[k as 1] * Math.min(1, k - w.built); need += line - w.stuff - bringing(o, q.id, side); if (need > 0.02) list.push({ i, need: Math.max(STUFF.least, need + 0.5), v: weightOf(net, o, l, i, want.men) + (side === 'theirs' ? (l.push?.at[i] ?? 0) * PUSH.help.matters : 0) });
   });
