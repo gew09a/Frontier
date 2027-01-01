@@ -19,7 +19,7 @@ export { backed, backingOf, gatesOf, type Backing } from './mesh/mesh.ts';
 export { isKey } from './mesh/keys.ts';
 export { chiefOf, type Chief } from './mesh/chief.ts';
 export { hangsOn, ringRound } from './mesh/spread.ts';
-export { chainOut, emptiesAt, siegeStep, slowAt } from './mesh/cut.ts';
+export { chainOut, emptiesAt, siegeStep, slowAt, storesOf } from './mesh/cut.ts';
 export { grownBy } from './mesh/want.ts';
 export { sharesOf as groundShares } from './mesh/push.ts';
 export { loadsIn } from './grow.ts';

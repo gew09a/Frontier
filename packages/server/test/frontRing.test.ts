@@ -36,6 +36,15 @@ describe('a ring that is closed', () => {
   it('holds by itself while nobody of us is there: fewer come, less often, and posts that have been dug in stand', () => {
     const p = play(); p.pass(1); const ring = p.ring(); p.pass(240, { online: 12 }); const all = blows(p, ring); expect(all.length).toBeGreaterThan(5); expect(all.length).toBeLessThanOrEqual(16); for (const b of all) expect(b.came).toBeLessThanOrEqual(9); expect(ring.filter((id) => p.w.front!.posts[id]!.by !== 'ours' && blows(p, [id]).length)).toEqual([]); expect(isShut(p.w)).toBe(true);
   }, 240_000);
+  it('keeps half of its men for its own walls: beyond that only those go who would go hungry otherwise', () => {
+    const p = play(); p.pass(1); const ring = p.ring(), whole = wholeAt(plan, TOWN.id) * MEN.field[TOWN.ring]!, food = (): number => p.w.front!.food?.[TOWN.id] ?? 1, had = food(); (p.w.front!.field ??= {})[TOWN.id] = whole * had * MESH.ring.keeps + 30;
+    p.pass(150, { near: 12, posts: 6, each: () => { for (const id of ring) if (p.w.front!.posts[id]!.by !== 'ours') p.give(id, 'ours', 9, 3); } }); const all = blows(p, ring), town = all.filter((b) => b.home === TOWN.id), sent = town.reduce((m, b) => m + b.came, 0);
+    expect(sent).toBeGreaterThan(20); expect(sent).toBeLessThanOrEqual(30 + whole * (had - food()) * MESH.ring.keeps + 1); expect(fieldAt(plan, p.w, TOWN.id)).toBeGreaterThan(whole * food() * MESH.ring.keeps - 2); expect(all.length).toBeLessThan(13); for (const b of town) expect(b.came).toBeGreaterThan(14);
+  }, 240_000);
+  it('a large party that finds them gone home sets out as a small one', () => {
+    const p = play(); p.pass(1); const ring = p.ring(), town = p.w.front!.towns![TOWN.id]!; p.pass(5.5, { near: 12, posts: 6 }); for (let i = 0; i < 40 && !p.w.front!.towns![TOWN.id]!.blow; i++) p.pass(0.25, { near: 12, posts: 6 }); const blow = p.w.front!.towns![TOWN.id]!.blow!; expect(town.cut).toBeDefined(); expect(blow.men).toBeGreaterThan(20); (blow as { until: number }).until += 12 * MIN; p.pass(18, { online: 2 });
+    const all = blows(p, ring); expect(all.length).toBe(1); expect(all[0]!.came).toBeLessThanOrEqual(MESH.ring.few[1]);
+  }, 240_000);
 });
 describe('a ring that has been broken open', () => {
   it('loses nothing for ten minutes; after that the stores fill slowly, and whoever has starved does not come back with the first man who gets through', () => {
