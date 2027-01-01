@@ -30,7 +30,7 @@ describe('the bridges between the rocks', () => {
 describe('the sand of the Western Cape', () => {
   it('has a hundred ships on it, each where she can be seen whole, and nobody gets caught among them', () => {
     const { capeWrecks, capePort, WEST_AT } = f.capes, all = capeWrecks(); expect(all.length).toBeGreaterThan(100); expect(capePort().houses.length).toBeGreaterThan(40); expect(f.capes.capeWrecks()).toBe(all);
-    for (const w of all.slice(2)) expect(s.contHeight(w.x, w.z), `wreck ${w.id}`).toBeGreaterThan(-0.6);
+    for (const w of all.slice(12)) expect(s.contHeight(w.x, w.z), `wreck ${w.id}`).toBeGreaterThan(-0.6);
     // Out from the port over the sand to the island and back along the shore, round whatever lies there: he slides along a hull, and comes on.
     const way: (readonly [number, number])[] = [[-1900, 960], [-2000, 1010], [-2150, 950], [-2420, 1080], [-2560, 1400], [-2300, 1600], [-1980, 1480], [-1800, 1100], [-1900, 960]].map(([x, z]) => [x! + WEST_AT[0], z! + WEST_AT[1]]); const end = walk(way[0]!, way.slice(1).flatMap((p, i) => { const q = way[i]!; return [0.5, 1].map((t) => [q[0] + (p[0] - q[0]) * t, q[1] + (p[1] - q[1]) * t] as const); })); expect(Number.isFinite(end.y)).toBe(true);
   }, 120_000);

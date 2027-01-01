@@ -1,7 +1,9 @@
 import { along, block, both, box, clearly, finely, join, lantern, leaf, loft, many, part, pole, rnd, slung, tone, tube, xf, type Level, type Paint, type Poly, type Prop, type V3 } from './tools.ts';
 
+import { PANE } from '../../materials/way.ts';
+
 /** What stands on the Western Cape besides the wrecks: houses under hulls, the horn, sheep. Metres; `l`: 0 close by, 1 plainer, 2 from afar. */
-const STONE = tone('brick', '#837d71', '#746e63', '#938d80', { fade: [0, 2.5, 0.85] }), BEAMS = tone('timber', '#4c4036', '#3e342c', '#5b4e42'), HULLS = [['#6e6255', '#665b4e', '#766a5d'], ['#857c6e', '#7d7466', '#8d8476'], ['#5e5147', '#574a41', '#66594e'], ['#747064', '#6c685d', '#7c786b']] as const, STRIPE = ['#83503f', '#52666b', '#93804f', '#68735a', '#b4a98f'] as const, GLASS: Paint = { c: '#ffc871', glow: 1, surf: 'none' }, IRON: Paint = { c: '#34312f', surf: 'metal' };
+const STONE = tone('brick', '#837d71', '#746e63', '#938d80', { fade: [0, 2.5, 0.85] }), BEAMS = tone('timber', '#4c4036', '#3e342c', '#5b4e42'), HULLS = [['#6e6255', '#665b4e', '#766a5d'], ['#857c6e', '#7d7466', '#8d8476'], ['#5e5147', '#574a41', '#66594e'], ['#747064', '#6c685d', '#7c786b']] as const, STRIPE = ['#83503f', '#52666b', '#93804f', '#68735a', '#b4a98f'] as const, GLASS: Paint = { c: '#ffc766', glow: (f) => { const s = Math.sin(Math.round(f.x) * 12.9 + Math.round(f.y) * 7.1 + Math.round(f.z) * 31.7) * 4371.3, d = s - Math.floor(s); return PANE + (d < 0.18 ? 0.03 : 0.08 + 0.8 * d); }, surf: 'none' }, IRON: Paint = { c: '#34312f', surf: 'metal' };
 const ease = (v: number): number => { const t = Math.max(0, Math.min(1, v)); return t * t * (3 - 2 * t); };
 /** A house whose roof is a ship, keel to the sky: `L` long, `B` half as wide, its door in her flat stern at -z. */
 export function hullHouse(L: number, B: number, seed: number, foot: number, l: Level): Prop {

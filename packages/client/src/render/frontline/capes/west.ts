@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 import { biomeAt, contHeight, theLand } from '@frontier/shared';
 import { capes, nearAt } from '@frontier/shared/frontline';
+import { mirrorMaterial } from './mirror.ts';
 import { createMoving, type Mover } from './moving.ts';
 import { COATS, drift, hull, rig, SHIPS, strewnAbout, WAR, WHOLE, type Hurt, type ShipKind } from './ships.ts';
 import { gull, poleLamp } from './southModels.ts';
@@ -39,4 +40,4 @@ function moving(): THREE.Object3D {
   const r = rnd(78), list: Mover[] = [], round = (x: number, z: number, y: number, n: number): void => { for (let i = 0; i < n; i++) { const R = 14 + r() * 46, a = r() * 6.28, at: V3 = [x, y + r() * 34, z], way = r() < 0.5 ? -1 : 1; list.push({ prop: gull(1.5), at: { p: [at[0] + Math.sin(a) * R, at[1], at[2] + Math.cos(a) * R], yaw: a + (way * Math.PI) / 2, tilt: [0, way * -0.35] }, motion: { how: 'wheel', at, speed: (way * (7 + r() * 4)) / R, phase: 0 } }); } };
   capes.capeWrecks().filter((w) => w.kind === 'great' || (w.kind === 'brig' && w.id % 3 === 0)).forEach((w) => { round(w.x, w.z, 16, 5); }); round(capes.PORT.x + OX, capes.PORT.z + OZ, 24, 12); return createMoving(list, [OX, 0, OZ]);
 }
-export const westStage = (): ReturnType<typeof createStage> => createStage('westcape', pieces, moving);
+export const westStage = (): ReturnType<typeof createStage> => createStage('westcape', pieces, moving, mirrorMaterial());

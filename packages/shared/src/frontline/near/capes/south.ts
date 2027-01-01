@@ -46,3 +46,5 @@ export const POSTED: readonly (readonly [kind: 'vhar_firetower' | 'vhar_banner' 
   ['vhar_firetower', 1116, 1322, 0], ['vhar_banner', 1127, 1306, 3.1], ['vhar_banner', 1145, 1306, 3.1], ['vhar_torch', 1131, 1336, 3.1], ['vhar_torch', 1148, 1336, 3.1], ['vhar_cages', 1160, 1322, 2.2], ['vhar_hide', 1164, 1332, 2.4],
   ['vhar_banner', 1452, 1750, 4.4], ['vhar_banner', 1462, 1786, 4.4], ['vhar_torch', 1480, 1774, 4.4], ['vhar_firetower', -1006, 1380, 0], ['vhar_banner', -984, 1370, 3.1], ['vhar_banner', -966, 1370, 3.1], ['vhar_banner', 2694, 1530, 3.1], ['vhar_banner', 2712, 1530, 3.1], ['vhar_altar', 2730, 1540, 3.6],
 ];
+/** In the middle of what is theirs a mast with their cloth. x, z, which way it looks. */
+export const STANDARDS: readonly (readonly [x: number, z: number, yaw: number])[] = [[-238, 690, 3.4], [-262, 668, 2.9], [1172, 1262, 3.1], [1905, 634, 3.6], [1098, 1582, 3.3], [1246, 1758, 4.6], [-1016, 1604, 3], [2706, 1842, 3.2]];

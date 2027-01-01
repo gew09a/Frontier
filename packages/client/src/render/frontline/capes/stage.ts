@@ -22,12 +22,12 @@ const settling = new Map<string, (eye: THREE.Vector3) => void>();
 export const settleStages = (eye: THREE.Vector3): void => { for (const f of settling.values()) f(eye); };
 function* made(p: Piece, level: Level): Generator<void, THREE.BufferGeometry, void> { const mb = createMeshBuilder(false); for (const b of p.bits(level)) { const prop = b.make(); stamp(mb, prop, b.at); yield; } return mb.build(false); }
 
-export function createStage(zone: string, pieces: () => readonly Piece[], more?: () => THREE.Object3D): Marvel {
+export function createStage(zone: string, pieces: () => readonly Piece[], more?: () => THREE.Object3D, mirror?: THREE.Material): Marvel {
   const object = new THREE.Group(); object.name = `capes ${zone}`; const material = toonStructureMaterial(), none = new THREE.BufferGeometry(); none.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3)); none.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(9), 3)); none.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(9), 3));
   // One that is always asked to be drawn, and says so: it is the clock of all this, and carries the shapes of all that is far away.
   const far = new THREE.Mesh(none, material); far.frustumCulled = false; far.name = `${zone} afar`; object.add(far);
-  let all: One[] = [], extra: THREE.Object3D | null = null, next = 0, whole: Uint16Array | Uint32Array | null = null, job: { o: One | null; level: Level; run: Generator<void, THREE.BufferGeometry, void> } | null = null, shapes: THREE.BufferGeometry[] = [], stands = false;
-  const drop = (): void => { for (const o of all) for (const m of o.has) if (m) { m.geometry.dispose(); m.removeFromParent(); } for (const g of shapes) g.dispose(); if (far.geometry !== none) far.geometry.dispose(); far.geometry = none; extra?.removeFromParent(); all = []; extra = null; whole = null; job = null; shapes = []; stands = false; };
+  let all: One[] = [], extra: THREE.Object3D | null = null, inWater: THREE.Mesh | null = null, next = 0, whole: Uint16Array | Uint32Array | null = null, job: { o: One | null; level: Level; run: Generator<void, THREE.BufferGeometry, void> } | null = null, shapes: THREE.BufferGeometry[] = [], stands = false;
+  const drop = (): void => { for (const o of all) for (const m of o.has) if (m) { m.geometry.dispose(); m.removeFromParent(); } for (const g of shapes) g.dispose(); if (inWater) { inWater.geometry.dispose(); inWater.removeFromParent(); inWater = null; } if (far.geometry !== none) far.geometry.dispose(); far.geometry = none; extra?.removeFromParent(); all = []; extra = null; whole = null; job = null; shapes = []; stands = false; };
   const choose = (): void => {
     let changed = false;
     for (const o of all) { const best: Level = o.want === 0 && o.has[0] ? 0 : o.want < 2 && o.has[1] ? 1 : o.want === 1 && o.has[0] ? 0 : 2; if (best !== o.shown) { o.shown = best; changed = true; } o.has.forEach((m, k) => { if (m) m.visible = o.shown === k; }); }
@@ -43,7 +43,7 @@ export function createStage(zone: string, pieces: () => readonly Piece[], more?:
     if (best) job = { o: best, level, run: made(best.p, level) };
   };
   const done = (o: One, level: Level, g: THREE.BufferGeometry): void => {
-    if (level === 2) { shapes.push(g); if (shapes.length === all.length) { const [geometry, from] = together(shapes, all.map((q) => q.p)); all.forEach((q, i) => { q.from = from[i]![0]; q.count = from[i]![1]; }); for (const s of shapes) s.dispose(); far.geometry = geometry; whole = geometry.index!.array.slice() as Uint32Array; stands = true; for (const q of all) q.shown = 2; if (more) object.add(extra = more()); } return; }
+    if (level === 2) { shapes.push(g); if (shapes.length === all.length) { const [geometry, from] = together(shapes, all.map((q) => q.p)); all.forEach((q, i) => { q.from = from[i]![0]; q.count = from[i]![1]; }); for (const s of shapes) s.dispose(); far.geometry = geometry; whole = geometry.index!.array.slice() as Uint32Array; stands = true; for (const q of all) q.shown = 2; if (mirror) { const g = new THREE.BufferGeometry(); for (const [name, a] of Object.entries(geometry.attributes)) g.setAttribute(name, a); g.setIndex(new THREE.BufferAttribute(whole, 1)); const m = new THREE.Mesh(g, mirror); m.name = `${zone} in the water`; m.frustumCulled = false; m.renderOrder = 2; object.add(m); inWater = m; } if (more) object.add(extra = more()); } return; }
     const m = new THREE.Mesh(g, material); m.name = `${o.p.id} ${level}`; m.position.set(o.p.x, o.p.y, o.p.z); m.castShadow = level === 0; m.receiveShadow = true; m.updateMatrixWorld(true); m.matrixAutoUpdate = false; m.visible = false; object.add(m); o.has[level] = m; choose();
   };
   const tick = (eye: THREE.Vector3, work: number): boolean => {
