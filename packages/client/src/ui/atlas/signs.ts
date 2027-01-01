@@ -5,7 +5,7 @@ import { div } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { drawNode } from '../frontline/map.ts';
 import { outposts } from '../../game/outpostGround.ts';
-import { bandSigns, postSigns, tiesOf } from '../frontline/post.ts';
+import { bandSigns, gatherSigns, postSigns, tiesOf } from '../frontline/post.ts';
 import { boardNow } from '../frontline/halls.ts';
 import { convoyAt, convoyLine, convoyName, isOurs, picketBoard } from '../frontline/words.ts';
 import { markClass, peopleOnMap, worthAMark } from '../logic/people.ts';
@@ -48,7 +48,7 @@ export function peopleSigns(state: ClientState, met: ReadonlySet<PersonId>, /** 
   return out;
 }
 export function roadSigns(f: FrontView, now: number): Sign[] {
-  return [...bandSigns(now), ...f.convoys.map((c): Sign => { const p = convoyAt(f, c, now); return { key: `c${c.id}`, x: p.x, z: p.z, look: `is-moving ${c.ours ? 'is-ours' : 'is-theirs'} ${c.beset ? 'is-hot' : ''}`, svg: glyph(c.ours ? 'wagon' : 'march'), size: 19, from: c.hostile || c.beset ? 0 : 1, tip: said(convoyName(c), `${convoyLine(f, c, now)}.`) }; })];
+  return [...gatherSigns(now), ...bandSigns(now), ...f.convoys.map((c): Sign => { const p = convoyAt(f, c, now); return { key: `c${c.id}`, x: p.x, z: p.z, look: `is-moving ${c.ours ? 'is-ours' : 'is-theirs'} ${c.beset ? 'is-hot' : ''}`, svg: glyph(c.ours ? 'wagon' : 'march'), size: 19, from: c.hostile || c.beset ? 0 : 1, tip: said(convoyName(c), `${convoyLine(f, c, now)}.`) }; })];
 }
 export function outpostSigns(f: FrontView): Sign[] {
   const out = FRONT_PLAN.pickets.flatMap((d): Sign[] => { const p = f.pickets.get(d.id); if (!p || p.by === 'line') return []; const name = picketName(FRONT_PLAN, d.id); return [{ key: d.id, x: d.x, z: d.z, look: `is-picket ${p.hold !== undefined ? 'is-hot' : p.by === 'ours' ? 'is-ours' : p.by === 'them' ? 'is-theirs' : 'is-none'}`, svg: glyph('picket'), size: 14, from: p.hold !== undefined ? 1 : 2, tip: said(name[0]!.toUpperCase() + name.slice(1), `${picketBoard(p).line}.`) }]; });

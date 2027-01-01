@@ -16,7 +16,7 @@ export const AT_PLACE: readonly (readonly [text: string, cmd: (id: string, n: nu
 /** Of the nearest outpost of the front. */
 export const AT_POST: readonly (readonly [text: string, cmd: (n: number) => War])[] = [
   ['Ours', () => ({ k: 'post', do: 'ours' })], ['The Vhar\'s', () => ({ k: 'post', do: 'them' })], ['Nobody\'s', () => ({ k: 'post', do: 'none' })], ['One stage more', () => ({ k: 'post', do: 'grow' })],
-  ['The Vhar attack it', (n) => ({ k: 'post', do: 'attack', n })], ['Shut in their nearest place', () => ({ k: 'post', do: 'ring' })],
+  ['The Vhar attack it', (n) => ({ k: 'post', do: 'attack', n })], ['Shut in their nearest place', () => ({ k: 'post', do: 'ring' })], ['They push back here', () => ({ k: 'post', do: 'push', n: 12 })], ['What they make of our push', () => ({ k: 'post', do: 'push' })],
 ];
 export const BEHIND: readonly (readonly [text: string, cmd: (n: number) => War])[] = [
   ['On', () => ({ k: 'deep', do: 'on' })], ['Off', () => ({ k: 'deep', do: 'off' })], ['Alarm', (n) => ({ k: 'deep', do: 'alarm', n })], ['The nearest runs for help', () => ({ k: 'deep', do: 'run' })],

@@ -1,5 +1,5 @@
 import { CELL_M, type Structure } from '@frontier/shared';
-import { FRONT_PLAN, YARD_R, backed, backingOf, groundShares, isKey, layNow, siteNo, placeOnWay, builtOf, frontLines, hasNet, outpostLook, outpostNet, outpostOf, pageFront, siteName, takeNet, tellPosts, thingsAt, viewKeyOf, type Front, type OutpostDef, type OutpostId, type OutpostServerMsg, type Phases, type NodeId, type OutpostSite, type SiteId, type WireBand, type WireOutpost, type WireShut } from '@frontier/shared/frontline';
+import { FRONT_PLAN, YARD_R, backed, backingOf, groundShares, isKey, layNow, siteNo, placeOnWay, builtOf, frontLines, hasNet, outpostLook, outpostNet, outpostOf, pageFront, siteName, takeNet, tellPosts, thingsAt, viewKeyOf, type Front, type OutpostDef, type OutpostId, type OutpostServerMsg, type Phases, type NodeId, type OutpostSite, type SiteId, type WireBand, type WireGather, type WireOutpost, type WireShut } from '@frontier/shared/frontline';
 import { landBuilt } from './landCollision.ts';
 import { oursLine } from './oursLine.ts';
 
@@ -9,9 +9,11 @@ import { oursLine } from './oursLine.ts';
  */
 export type OutpostNow = WireOutpost & { /** Client ms of the last word about it. */ readonly said: number };
 export type BandNow = Omit<WireBand, 'way'> & { readonly way: readonly (readonly [x: number, z: number])[]; readonly said: number; readonly long: number };
+/** Some of them come together somewhere, to go for one of ours. */
+export type GatherNow = WireGather & { readonly said: number };
 const SIGHT_M = 230, GONE_M = 440, cellOf = (v: number): number => Math.floor(v / CELL_M);
 let posts = new Map<OutpostId, OutpostNow>(), bands = new Map<number, BandNow>(), front: Front | null = null, lines: ReturnType<typeof frontLines> | null = null, of: Phases = () => undefined, list: readonly OutpostDef[] = [];
-let burning = '', shut = new Map<NodeId, WireShut & { readonly said: number }>(), fresh: Front | null = null;
+let burning = '', shut = new Map<NodeId, WireShut & { readonly said: number }>(), fresh: Front | null = null, gathers: readonly GatherNow[] = [];
 /** Who sends whom his men is asked of how many there are, not only of who has what. */
 const meshNow = (): { f: Front; b: ReturnType<typeof backingOf> } | null => { if (!there()) return null; const f = (fresh ??= pageFront(FRONT_PLAN, of, posts)); return { f, b: backingOf(outpostNet(FRONT_PLAN), f.o, layNow(f)) }; };
 const built = new Map<OutpostId, string>(), watching = new Set<(x: number, z: number, r: number) => void>(), stoking = new Set<() => void>(), EMPTY: Omit<WireOutpost, 'id'> = { by: 'theirs', men: 0, lvl: 0 };
@@ -40,6 +42,7 @@ export const outposts = {
     const before = m.full ? list.map((d) => [d, keyOf(d.id)] as const) : m.list.flatMap((w) => { const d = outpostOf(outpostNet(FRONT_PLAN), w.id); return d ? [[d, keyOf(d.id)] as const] : []; }), whose = JSON.stringify(m.list.map((w) => [posts.get(w.id)?.by, posts.get(w.id)?.held]));
     if (m.full) posts = new Map(); for (const w of m.list) posts.set(w.id, { ...w, said: now }); if (m.list.length || m.full) fresh = null;
     if (m.shut || m.full) shut = new Map((m.shut ?? []).map((q) => [q.id, { ...q, said: now }]));
+    if (m.gathers || m.full) gathers = (m.gathers ?? []).map((q) => ({ ...q, said: now }));
     for (const [d, was] of before) if (keyOf(d.id) !== was) { if (built.has(d.id)) build(d); for (const tell of watching) tell(d.x, d.z, YARD_R); }
     tellPosts(FRONT_PLAN, list.map((d) => ({ d, w: wireOf(d.id) })));
     if (m.bands) bands = new Map(m.bands.flatMap((b) => { const had = bands.get(b.id), way = b.way ? pairs(b.way) : had?.way; return way ? [[b.id, { ...b, way, long: b.way ? lengthOf(way) : had!.long, said: now }] as const] : []; }));
@@ -51,7 +54,7 @@ export const outposts = {
   /** Whose ground is whose, and who is cut off (shared outposts/ask.ts). Null: no such front here, or nobody has said anything of it yet. */
   front(): Front | null { return there() ? (front ??= pageFront(FRONT_PLAN, of, posts)) : null; },
   /** Where the line runs. */ lines(): readonly (readonly (readonly [number, number])[])[] { const f = outposts.front(); return f ? (lines ??= frontLines(f)) : []; },
-  all: (): readonly OutpostDef[] => list, now: wireOf, name: (id: OutpostId): string => siteName(FRONT_PLAN, id),
+  all: (): readonly OutpostDef[] => list, now: wireOf, name: (id: SiteId): string => siteName(FRONT_PLAN, id),
   /** The nearest one within `m` metres. */
   near(x: number, z: number, m: number): OutpostDef | null { let best: OutpostDef | null = null, far = m; for (const d of list) { const q = Math.hypot(d.x - x, d.z - z); if (q < far) { far = q; best = d; } } return best; },
   /** Where somebody sits at a fire: its smoke is seen from far. */
@@ -65,6 +68,7 @@ export const outposts = {
     const m = meshNow(), net = outpostNet(FRONT_PLAN), i = siteNo(net, id); if (!m || i < 0) return { from: null, to: [] }; const { b } = m, l = layNow(m.f), site = (k: number): OutpostSite | null => net.sites[k] ?? null; if (l.side[i] !== 'theirs') return { from: null, to: [] };
     const camps = net.sites[i]!.post ? [] : net.sites.filter((_, k) => l.camp[k] && b.town.from[k] === i); return { from: !net.sites[i]!.post ? null : site(l.camp[i] ? b.town.from[i]! : b.by.from[i]!), to: [...camps, ...backed(b, l, i).map((k) => net.sites[k]!).filter((q) => q.post && wireOf(q.post.id).men >= 1)] };
   },
+  /** Where they gather, and for what. */ gathers: (): readonly GatherNow[] => gathers, /** Where one of these sites lies. */ site: (id: SiteId): OutpostSite | null => (there() ? outpostNet(FRONT_PLAN).sites[siteNo(outpostNet(FRONT_PLAN), id)] ?? null : null),
   bands: (): Iterable<BandNow> => bands.values(),
   /** Where they are by now: told now and then, reckoned in between. */
   bandAt(b: BandNow, now: number): { x: number; z: number; yaw: number } { return placeOnWay(b.way, metres(b, now), { x: 0, z: 0, yaw: 0 }); },

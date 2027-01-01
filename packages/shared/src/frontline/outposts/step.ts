@@ -15,7 +15,7 @@ import { OURS } from './ours/tuning.ts';
 import { isHomely, isSettled, newOutposts } from './first.ts';
 import { seePushes } from './push/see.ts';
 import { PUSH } from './push/tuning.ts';
-import { copyOutposts, warAt, type Band, type OutpostsWar, type OutpostWar, type Places } from './state.ts';
+import { copyOutposts, warAt, type Band, type OutpostsWar, type OutpostWar, type Places, type Push } from './state.ts';
 import { answersFor, atFloor, ebb, sizeOfZone } from './pace.ts';
 import { CLASH, HEAT, MEN, MESH, PACE, POST, PRESS, STARVES, TAKE } from './tuning.ts';
 import type { Net, OutpostId, Side, SiteId } from './types.ts';
@@ -134,7 +134,8 @@ export type OutpostDeed =
   /** So many of whoever holds it have fallen; of those who have come for it; of a band on the road. */ | { t: 'fell'; id: OutpostId; n: number } | { t: 'foe'; id: OutpostId; n: number } | { t: 'band'; band: number; n: number }
   /** Somebody of ours has stood there long enough with none of theirs about: our banner is up, and has to be held. */ | { t: 'raise'; id: OutpostId }
   /** So many of theirs leave to look for people of ours behind their line, and are missing there; so many of them are back. If it is not theirs any more they go on to the place behind it. */ | { t: 'lend'; id: OutpostId; n: number } | { t: 'back'; id: OutpostId; n: number; fell: number }
-  /** By hand of whoever tries it out, or of the game master: whose it is; and so many come for one of ours at once. */ | { t: 'give'; id: OutpostId; by: Side | null; men?: number; built?: number } | { t: 'attack'; id: OutpostId; n: number };
+  /** By hand of whoever tries it out, or of the game master: whose it is; and so many come for one of ours at once. */ | { t: 'give'; id: OutpostId; by: Side | null; men?: number; built?: number } | { t: 'attack'; id: OutpostId; n: number }
+  /** As if so many of us had just taken whatever of ours lies round there: they see a push, and gather at once. */ | { t: 'press'; id: OutpostId; people: number };
 export function outpostDeed(plan: FrontPlan, o: OutpostsWar, p: Places, d: OutpostDeed, a: OutpostsAround): void {
   const net = netOf(plan), l: Lay = layOf(net, o, p, siteNo(net, homeOf(plan).id)), s: Round = { plan, net, o, p, l, now: a.now, dt: 0, alarm: a.alarm, ans: answersFor(net, l.side, o.crowd ?? a.online, o) };
   if (d.t === 'band') { const b = o.bands.find((q) => q.id === d.band); if (b) { b.men = Math.max(0, b.men - d.n); if (b.men < 0.5) o.bands = o.bands.filter((q) => q !== b); } return; }
@@ -145,7 +146,13 @@ export function outpostDeed(plan: FrontPlan, o: OutpostsWar, p: Places, d: Outpo
   else if (d.t === 'lend') { const n = Math.min(d.n, w.men); w.men -= n; w.lent = (w.lent ?? 0) + n; }
   else if (d.t === 'back') { if (w.lent === undefined) { const of = net.sites[i]!.post!.of; if (of && p.side(of) === 'theirs') p.move(of, d.n); return; } w.men += d.n; w.lent = Math.max(0, w.lent - d.n - d.fell); if (w.lent < 1e-6) delete w.lent; }
   else if (d.t === 'attack') { if (w.by !== 'ours' && w.held?.by !== 'ours') return; const from = net.near[i]!.find((j) => l.side[j] === 'theirs') ?? i; w.fight = { left: (w.fight?.left ?? 0) + d.n, came: (w.fight?.came ?? 0) + d.n, from: net.sites[from]!.id, at: w.fight?.at ?? a.now }; a.news.push({ t: 'outpostAsked', id: d.id, men: Math.round(w.fight.left) }); }
+  else if (d.t === 'press') pressed(s, i, d.people);
   else { change(s, a, d.id, w, d.by, 'order', d.men ?? 0); if (d.built !== undefined) w.built = d.built; }
+}
+/** By hand: everything of ours near there has just been taken by so many, and the large one of theirs is due. */
+function pressed(s: Round, i: number, people: number): void {
+  const { net, o } = s, at = net.sites[i]!; net.sites.forEach((q, j) => { const w = warAt(net, o, j); if (w && s.l.side[j] === 'ours' && hypot(q.x - at.x, q.z - at.z) < PUSH.together[0]) w.won = s.now; });
+  seePushes(s, { [at.id]: people }, 0); o.sawAt = s.now; const near = (p: Push): number => hypot(p.x - at.x, p.z - at.z), next = [...(o.pushes ?? [])].sort((a, b) => near(a) - near(b))[0]; if (next) o.pushes = o.pushes!.map((p) => (p === next && !p.party ? { ...p, nextAt: s.now, rounds: PUSH.back.rounds.length - 1 } : p));
 }
 /** Read out of a saved game; null: of another land, or nothing one can read. */
 export function outpostsFrom(plan: FrontPlan, v: unknown): OutpostsWar | null {
