@@ -1,49 +1,54 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-ears.test.ts (13 tests) 14212ms
-   ✓ the war by ear (13)
-     ✓ renders every sound clean: finite, centred, at its level, without a click in front or behind 9472ms
-     ✓ lets one hear a wagon before one sees it, going by, and gone 456ms
- ✓ packages/server/test/frontSiege.test.ts (10 tests) 21470ms
-   ✓ a place that is shut in (4)
-     ✓ goes hungry and strikes out while people of ours stand on the ring: that alone is no assault 4369ms
-     ✓ with nothing left to eat shows nobody who is not counted 622ms
-     ✓ with half its stores gone is not full again as soon as somebody attacks it: whoever lies ready inside takes the place of the fallen, and no more 2586ms
-     ✓ once one of them has fallen in there it is an assault, as long as somebody is about: nobody spreads out again and nobody sets out 1810ms
-   ✓ whoever holds a post (1)
-     ✓ holds it as long as he stands there, without touching a key for six minutes 5786ms
-   ✓ a quarter that is being stormed (1)
-     ✓ gets its new men running, out of a door or through the gate: nobody stands beside one of us all of a sudden 862ms
-   ✓ a fort (1)
-     ✓ has one way in: with the gate shut nobody walks in beside it, wherever it lies 3342ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46314ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 508ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9609ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 932ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35133ms
- ✓ packages/server/test/frontHolds.test.ts (7 tests) 13705ms
-   ✓ what has been dug in (2)
-     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 2700ms
-     ✓ falls to a few where nobody has dug in yet 432ms
-   ✓ the towns (4)
-     ✓ have men lying ready round them for the front, and keep those who stand in their streets 9490ms
-     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 1074ms
- ✓ packages/client/test/front-way-ring.test.ts (3 tests) 7565ms
-   ✓ the arrow and the ring round the portal (3)
-     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 1853ms
-     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 2737ms
-     ✓ where there is no gap it leads through the weakest one, and says so 449ms
- ✓ packages/server/test/frontPace.test.ts (8 tests) 119ms
- ✓ packages/server/test/frontBench.test.ts (1 test) 7775ms
-   ✓ the workshop of every place (1)
-     ✓ has a bench one gets near enough to, on foot, from the road side of the house 7027ms
+ ✓ packages/server/test/frontStreets.test.ts (12 tests) 19270ms
+   ✓ what stands in the streets (4)
+     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 659ms
+     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 415ms
+     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 4415ms
+   ✓ the way through while somebody is there (1)
+     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 7082ms
+ ✓ packages/server/test/frontPush.test.ts (12 tests) 57749ms
+   ✓ a push is seen (4)
+     ✓ where several of theirs have been taken close together by more than two of us, with what it threatens before it 4716ms
+     ✓ not where one or two take one now and then, and not where five take a few in an evening 6008ms
+     ✓ is over an hour or two after the last one, or sooner when nobody is on, and what they have built stays 7271ms
+   ✓ more of them show up there (3)
+     ✓ about twice as many at a fire before it as on quiet stretches, where there are fewer than on the first morning; and nobody comes out of nothing 1012ms
+     ✓ so a second group elsewhere finds fewer of them than without the first 1888ms
+   ✓ they dig in ahead (1)
+     ✓ a camp it threatens gets earthworks within the evening, and a good spot behind it becomes a camp; without a push that takes a day 16869ms
+   ✓ they push back (3)
+     ✓ out of a camp where they gather first, for some minutes, as many as it takes for those of us who are there 1883ms
+     ✓ whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while 1346ms
+     ✓ nothing of it while nobody is on 12396ms
+   ✓ goes on with a front that was written down before any of this, and with its own 4319ms
+ ✓ packages/server/test/frontCampFight.test.ts (8 tests) 13451ms
+   ✓ a camp of theirs that is attacked (8)
+     ✓ with tents only: one is hit, he shouts, and within a few seconds all of them come 7463ms
+     ✓ a small node is still taken man by man: whoever sits at the fire does not hear it 735ms
+     ✓ behind earthworks: about half of them come out, the others man the works and the lookouts, and nobody sits on; with half of those outside down the rest falls back 829ms
+     ✓ a fort: whoever is up there sees one from afar, the gate is shut, a squad comes out at whoever stands off, and the gate stays open behind it until it is over 1855ms
+     ✓ has one who commands it, as tough as the group it is made for, who stays inside until hardly anybody is left; once he has fallen it has none until men come from a town 866ms
+     ✓ a small node has nobody who commands 467ms
+ ✓ packages/server/test/frontLine.test.ts (9 tests) 1147ms
+   ✓ the line (5)
+     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 767ms
+ ✓ packages/client/test/front-gates.test.ts (5 tests) 265785ms
+   ✓ leads home through a gate from every side, and out again 320ms
+   ✓ does not lead in circles round the camp, whatever the road says 3075ms
+   ✓ nor from one trunk to the next with the camp between them 262363ms
+ ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 1618ms
+   ✓ the second world (4)
+     ✓ clears the ground the portal stands on, the same for whoever asks 776ms
+ ✓ packages/client/test/front-wild.test.ts (2 tests) 3012ms
+   ✓ what lives in the country (1)
+     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 2597ms
+   ✓ the caves (1)
+     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 413ms
 
  Test Files  7 passed (7)
-      Tests  47 passed (47)
-   Start at  21:00:14
-   Duration  114.35s (tests 98%, import 2%, transform 1%)
+      Tests  52 passed (52)
+   Start at  20:56:07
+   Duration  365.60s (tests 99%, import 1%)
 
