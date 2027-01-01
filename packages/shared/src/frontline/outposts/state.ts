@@ -35,7 +35,7 @@ export interface Push {
   /** When they mean to push back next; and who gathers for it just now (push/back.ts). */ readonly nextAt?: number; readonly party?: Party; /** How many have left so far. */ readonly rounds?: number;
 }
 /** So many of theirs gather at a camp or a place of theirs, to go for one of ours, until then. */
-export interface Party { readonly at: SiteId; readonly aim: OutpostId; readonly men: number; readonly since: number; readonly until: number; /** We have heard of it. */ readonly told?: true }
+export interface Party { readonly at: SiteId; readonly aim: OutpostId; readonly men: number; readonly since: number; readonly until: number; /** We have heard of it; since when enough of them are there. */ readonly told?: true; readonly ready?: number }
 export interface OutpostsWar {
   /** Of the net it belongs to: on another land it begins anew. */ key: string;
   posts: Record<OutpostId, OutpostWar>; bands: Band[]; ids: number;
