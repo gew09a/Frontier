@@ -51,7 +51,7 @@ export const MEN = {
    * eats costs hundreds of them, a hungry one hardly any. Of those who keep the streets hardly anybody goes: so large a share of them stays, and where we have broken in on its ground this one. Of ours, `place` stay in any place of ours;
    * who goes to our line waits there besides (ours/).
    */
-  field: [0, 1.8, 4.5, 6, 4.5], /** Of them so many, times as many as keep the streets, are for everything outside: the front, ambushes, neighbours. The others stay for the town itself. */ front: 0.6, keeps: { share: 0.95, reserve: 0.8, ours: 9, place: 9 },
+  field: [0, 1.8, 5.5, 7, 5.5], /** Of them so many, times as many as keep the streets, are for everything outside: the front, ambushes, neighbours. The others stay for the town itself. */ front: 0.6, keeps: { share: 0.95, reserve: 0.8, ours: 9, place: 9 },
 } as const;
 export const HEAT = {
   /** Where they have lost one, the next ones hear of it, and those behind them. */ next: 1, second: 0.45, /** One of theirs has fallen there. */ man: 0.06, most: 4, /** Half of it is forgotten in so long. */ half: 70 * MIN,

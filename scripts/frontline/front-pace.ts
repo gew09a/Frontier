@@ -107,7 +107,7 @@ function raid(online: number): void {
   const k = placeOf(aim.n) as Kind; for (const g of come) { g.do = 'raid'; g.at = null; g.x = aim.n.x; g.z = aim.n.z; } raids.push({ place: aim.n.id, groups: come, until: w.now + (GUESS.ready[k] * between(0.8, 1.5) + clamp((foesAt(aim.n.id, men) * GUESS.tough[k]) / (men * GUESS.pace), 10, 75)) * MIN });
 }
 function decide(r: Raid): void {
-  const n = nodeOf(plan, r.place), men = r.groups.reduce((m, g) => m + g.n, 0), p = chance(r.place, men), left = Math.round(w.budget[r.place] ?? 0), say = `${n.name} (${placeOf(n)}), ${men} of us against ${left}, stores ${food(r.place).toFixed(2)}, ring ${ring(r.place).toFixed(2)}, chance ${p.toFixed(2)}`;
+  const n = nodeOf(plan, r.place), men = r.groups.reduce((m, g) => m + g.n, 0), p = chance(r.place, men), left = Math.round(w.budget[r.place] ?? 0), say = `${n.name} (${placeOf(n)}), ${men} of us against ${left} and ${Math.round(F.fieldAt(plan, w, r.place))} who lie ready, ${Math.round(foesAt(r.place, men))} to fell, stores ${food(r.place).toFixed(2)}, ring ${ring(r.place).toFixed(2)}, chance ${p.toFixed(2)}`;
   if (w.nodes[r.place].phase === 'enemy') { drain(r.place, men); if (rnd() < p) { act({ t: 'phase', node: r.place, to: 'front' }); day.took++; tell(`took ${say}`); } else { act({ t: 'less', node: r.place, men: Math.min(left * GUESS.costsMost, men * GUESS.costs) }); if (process.env.LOG) console.log(`  ${days()} failed at ${say}`); } } for (const g of r.groups) rest(g); raids = raids.filter((q) => q !== r);
 }
 
