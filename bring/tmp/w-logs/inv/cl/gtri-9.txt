@@ -1,0 +1,31 @@
+0 min: ours 23 (+0 -0, 0 fell to us by themselves), 301 men out, 1720 in places, surge 0.0
+   push   small 0 with 0.0 (none 0); camps 0 with 0.0, stage 0.0 most 0.0
+   quiet  small 18 with 3.0 (none 0); camps 5 with 9.0, stage 2.0 most 2.0
+   attacks 0, with 0; large none
+60 min: ours 35 (+12 -4, 2 fell to us by themselves), 351 men out, 1240 in places, surge 0.0
+   push   small 18 with 4.2 (none 4); camps 9 with 5.8, stage 1.8 most 2.5
+   quiet  small 4 with 1.5 (none 1); camps 1 with 6.0, stage 2.0 most 2.0
+   attacks 23, with 93; large 25' retake 7:8, 41' retake 7:12, 46' back 8:4, 54' retake 7:8
+   they see [{"id":67,"since":845000,"x":634,"z":-761,"tip":"o1049","mass":6.88,"people":8,"knot":4,"force":1.07,"ahead":["o143","o0","o372"],"town":"shore.5","nextAt":3300000,"party":{"at":"o6","aim":"o980","men":11,"since":3305000,"until":3700813.8231217144,"told":true},"rounds":1}]
+120 min: ours 49 (+27 -8, 2 fell to us by themselves), 395 men out, 1236 in places, surge 0.0
+   push   small 20 with 4.3 (none 5); camps 9 with 7.0, stage 1.7 most 3.0
+   quiet  small 3 with 1.3 (none 1); camps 1 with 8.0, stage 2.0 most 2.0
+   attacks 26, with 144; large 67' back 14:4, 72' back 11:0, 76' retake 7:8, 94' retake 7:4, 94' retake 7:4, 94' back 14:4, 107' retake 7:12, 112' retake 7:12
+   they see [{"id":67,"since":845000,"x":522,"z":-498,"tip":"o939","mass":8.44,"people":12,"knot":4,"force":1.27,"ahead":["o6","o8","o0"],"town":"shore.9","nextAt":7290000,"rounds":3}]
+   grown: o120 to 3.0, 263 m from the last one taken
+180 min: ours 63 (+43 -12, 2 fell to us by themselves), 380 men out, 1117 in places, surge 0.0
+   push   small 12 with 4.1 (none 2); camps 8 with 8.3, stage 1.8 most 3.0
+   quiet  small 8 with 1.8 (none 1); camps 2 with 8.0, stage 2.2 most 2.4
+   attacks 27, with 120; large 134' back 14:12, 142' retake 7:8, 154' retake 7:4, 159' retake 7:4, 174' retake 7:4, 176' back 10:8
+   they see [{"id":67,"since":845000,"x":427,"z":-238,"tip":"o1109","mass":9.76,"people":12,"knot":4,"force":1.3,"ahead":["o8","o652","o0"],"town":"shore.9","nextAt":10805000,"rounds":5}]
+   grown: o8 to 2.4, 265 m from the last one taken
+240 min: ours 77 (+56 -20, 6 fell to us by themselves), 376 men out, 960 in places, surge 0.0
+   push   small 12 with 5.1 (none 3); camps 6 with 8.5, stage 2.3 most 3.0
+   quiet  small 15 with 2.1 (none 2); camps 3 with 8.0, stage 2.5 most 3.0
+   attacks 25, with 137; large 183' retake 7:12, 191' back 12:0, 199' back 13:0, 210' back 9:0, 224' retake 7:4, 227' retake 7:4, 231' back 11:0, 237' retake 7:4, 239' back 7:0
+   they see [{"id":67,"since":845000,"x":319,"z":36,"tip":"o519","mass":9.18,"people":12,"knot":4,"force":1.3,"ahead":["o8","o652","o48"],"town":"shore.9","nextAt":14068896.39500063,"party":{"at":"shore.5","aim":"o143","men":14,"since":14075000,"until":14615000,"told":true},"rounds":8}]
+   grown: o8 to 3.0, 118 m from the last one taken
+   grown: o15 to 3.0, 526 m from the last one taken
+gathered: 39 {"t":"gathers","from":"o143","aim":"o1019","men":8,"ms":345813.8231217144}; 56 {"t":"gathers","from":"o6","aim":"o980","men":11,"ms":345813.8231217144}; 87 {"t":"gathers","from":"o0","aim":"o1049","men":14,"ms":345916.76533408463}; 127 {"t":"gathers","from":"o8","aim":"o939","men":11,"ms":379083.0614349367}; 138 {"t":"gathers","from":"shore.9","aim":"o1157","men":11,"ms":379083.0614349358}; 157 {"t":"gathersOff","from":"shore.9","aim":"o1157"}; 161 {"t":"gathers","from":"o8","aim":"o1109","men":5,"ms":379083.0614349358}; 185 {"t":"gathers","from":"o15","aim":"o1049","men":14,"ms":259082.01213910803}; 195 {"t":"gathers","from":"shore.5","aim":"o143","men":13,"ms":190000}; 203 {"t":"gathers","from":"shore.5","aim":"o143","men":11,"ms":490000}; 223 {"t":"gathersOff","from":"shore.5","aim":"o849"}; 227 {"t":"gathers","from":"o15","aim":"o143","men":11,"ms":190000}; 236 {"t":"gathers","from":"shore.5","aim":"o143","men":14,"ms":490000}
+the rules alone, a step of 15 s: 21.09 ms, half 17.87, 90 of 100 34.32, 99 51.83, 999 of 1000 263.63, worst 263.63
+22.73 ms a step, 22 s
