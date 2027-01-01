@@ -1,1 +1,6 @@
-19.89 ms a step, 19 s
+POST ranger o784 rim seed 1: OURS; empty after 2.1, banner 2.5, end 3.6 min; 0 falls, 3 sat there, at most 2 at once; also came: wild_rick
+POST ranger o273 rise seed 2: not cleared; empty after -, banner -, end 4.0 min; 0 falls, 3 sat there, at most 0 at once
+POST ranger o960 rim seed 3: cleared, not held; empty after 4.1, banner -, end 20.0 min; 1 falls, 3 sat there, at most 3 at once; also came: wild_hull_crab, wild_slipper_crab, wild_chaff_tick
+POST ranger o543 rise seed 4: OURS; empty after 1.5, banner 2.3, end 3.9 min; 0 falls, 3 sat there, at most 2 at once; also came: wild_low_wolf, men sent for it
+POST ranger o1036 open seed 5: OURS; empty after 1.4, banner 3.3, end 4.3 min; 1 falls, 3 sat there, at most 3 at once; also came: men sent for it
+POST ranger o711 road seed 6: OURS; empty after 0.8, banner 1.7, end 2.7 min; 0 falls, 3 sat there, at most 2 at once
