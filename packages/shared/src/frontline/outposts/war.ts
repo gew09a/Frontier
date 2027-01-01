@@ -31,6 +31,7 @@ export const placesOf = (plan: FrontPlan, w: War, near?: Partial<Record<NodeId, 
   },
   call(id, n) { sendFrom(plan, w, id, n); }, mend(id, ms) { mendReady(plan, w, id, ms); },
   ready: (id) => fieldAt(plan, w, id),
+  whole: (id) => roomAt(plan, id) * (w.front?.towns?.[id]?.cut === undefined ? 1 : w.front.food?.[id] ?? 1),
   /** Somebody of theirs has just fallen in there, and we are still about. */
   stormed(id) { const n = w.nodes[id], last = lastFell(n); return n.phase === 'enemy' && (inside?.[id] ?? 0) > 0 && last > 0 && w.now - last < MESH.help.hits ? inside![id]! : 0; },
   about: (id) => near?.[id] ?? 0,
