@@ -1,1 +1,73 @@
-24.53 ms a step, 24 s
+   0.1 Northwatch: 70 men; the smallest ring is 6 posts (o261 o397 o460 o469 o571 o1130), nearest to ours o273
+   2.6 o273: theirs -> held by ours
+   3.4 8 set out (retake) from Northwatch for the outpost on the hill southeast of Northwatch (o273), 346 m
+   3.8 o273: held by ours -> ours, 2 of ours there
+   5.8 those 8: killed on the road 47 m short of it, on foot
+   6.0 o273 joined, 5.9 min for it
+   7.0 o762: theirs -> held by ours
+   7.8 2 set out (retake) from the camp in the pass northeast of Northwatch for the outpost on the road east of Northwatch (o762), 425 m
+   8.3 o762: held by ours -> ours, 1 of ours there
+   10.7 those 2: killed on the road 31 m short of it, on foot
+   10.8 o762 joined, 4.8 min for it
+   11.6 o1224: theirs -> held by ours
+   12.3 2 set out (retake) from the camp in the pass northeast of Northwatch for the outpost in the open country northeast of Northwatch (o1224), 390 m
+   13.7 o1224: held by ours -> ours, 2 of ours there
+   14.9 o1224 joined, 4.1 min for it
+   14.9 those 2: killed on the road 50 m short of it, on foot
+   15.4 o837: theirs -> held by ours
+   16.1 2 set out (retake) from the camp in the pass northeast of Northwatch for the outpost on the hill northeast of Northwatch (o837), 355 m
+   16.2 o837: held by ours -> ours, 1 of ours there
+   17.8 o733: theirs -> nobody
+   18.5 those 2: killed on the road 50 m short of it, on foot
+   18.6 o837 joined, 3.7 min for it
+   19.8 o655: theirs -> held by ours
+   20.5 4 set out (retake) from the camp in the pass northeast of Northwatch for the outpost on the hill north of Northwatch (o655), 366 m
+   20.9 o655: held by ours -> ours, 1 of ours there
+   23.0 those 4: killed on the road 51 m short of it, on foot
+   23.4 o655 joined, 4.8 min for it
+   24.2 o797: theirs -> held by ours
+   24.7 o733: nobody -> ours, 2 of ours there
+   24.9 2 set out (retake) from the camp in the pass northeast of Northwatch for the outpost on the road northwest of Northwatch (o797), 705 m
+   26.5 o797: held by ours -> ours, 1 of ours there
+   29.8 o797 joined, 6.4 min for it
+   29.8 those 2: killed on the road 50 m short of it, on foot
+   30.3 3 set out (push) from the outpost on the hill northeast of Northwatch for the outpost in the open country northeast of Northwatch (o1224), 130 m
+   30.9 the ring is closed after 30.9 min, 6 posts taken, 0 lost again; 31 men inside
+   30.9 o450: theirs -> held by ours
+   30.9 Northwatch IS SHUT IN, stores 100%
+   31.2 those 3: there, 3 at o1224, nobody has seen them walk
+   31.6 2 set out (retake) from the camp on the hill southwest of Northwatch for the outpost on the hill west of Northwatch (o450), 302 m
+   31.8 o450: held by ours -> theirs
+   31.8 Northwatch is open again, stores 99%
+   32.5 o450: theirs -> held by ours
+   32.5 Northwatch IS SHUT IN, stores 99%
+   33.6 o450: held by ours -> ours, 2 of ours there
+   33.7 those 2: killed on the road 39 m short of it, on foot
+   35.5 (war 60) 3 set out (retake) from the camp in the pass northeast of Northwatch for the outpost on the hill north of Northwatch (o655), 354 m
+   37.9 (war 63) those 3: killed on the road 42 m short of it, on foot
+   38.0 (war 64) 3 set out (push) from the outpost on the ridge north of Northwatch for the outpost on the hill north of Northwatch (o655), 174 m
+   39.0 (war 66) those 3: killed on the road 49 m short of it, on foot
+   39.1 (war 68) 8 set out (relief) from Greenfield for the outpost on the road northwest of Northwatch (o797), 1562 m
+   47.5 (war 76) 3 set out (push) from the outpost on the road east of Northwatch for the outpost in the open country northeast of Northwatch (o1224), 159 m
+   48.7 (war 77) those 3: there, 3 at o1224, nobody has seen them walk
+   50.2 (war 79) ranger falls (7 on them) at -860,-1542, a blow of front:imp
+   50.4 (war 79) those 8: killed on the road 53 m short of it, on foot
+   50.5 (war 83) 3 set out (push) from the outpost on the hill northwest of Northwatch for the outpost on the road northwest of Northwatch (o797), 103 m
+   51.0 (war 84) those 3: killed on the road 87 m short of it, on foot
+   51.2 (war 89) 3 set out (retake) from the camp in the pass northeast of Northwatch for the outpost on the hill west of Northwatch (o450), 904 m
+   53.4 (war 92) 3 set out (push) from the outpost in the open country northeast of Northwatch for the outpost on the hill north of Northwatch (o655), 139 m
+   53.6 (war 92) o626: theirs -> held by ours
+   54.4 (war 93) 3 set out (retake) from the camp in the pass northeast of Northwatch for the outpost on the hill northwest of Northwatch (o626), 643 m
+   54.4 (war 93) o626: held by ours -> ours, 2 of ours there
+   54.8 (war 93) those 3: killed on the road 6 m short of it, on foot
+   55.6 (war 94) those 3: killed on the road 320 m short of it, on foot
+   58.8 (war 97) those 3: killed on the road 48 m short of it, on foot
+   59.0 (war 100) 3 set out (push) from the outpost in the open country northeast of Northwatch for the outpost on the hill north of Northwatch (o655), 128 m
+   60.0 (war 101) those 3: killed on the road 6 m short of it, on foot
+   60.0 (war 103) 3 set out (retake) from the camp on the road northwest of Portal Camp for the outpost on the ridge west of Portal Camp (o577), 304 m
+   62.3 (war 105) those 3: there, 3 at o577, nobody has seen them walk
+   62.5 (war 105) 3 set out (push) from the outpost on the hill east of Northwatch for the outpost on the road east of Northwatch (o762), 204 m
+   64.0 (war 107) those 3: there, 3 at o762, nobody has seen them walk
+   64.6 (war 115) o142: theirs -> nobody
+ring:shore.1 by 5, power 108, seed 1: closed after 30.9 min, 6 posts taken, 0 lost; then 1.5 h of war, stores 2%, open again 1 times; 12 of 70 men inside (fed for 37%), before it 5/5, quarters 5/5/5/5; 19 against it: 8 retake (killed on the road 47 m short of it), 2 retake (killed on the road 31 m short of it), 2 retake (killed on the road 50 m short of it), 2 retake (killed on the road 50 m short of it), 4 retake (killed on the road 51 m short of it), 2 retake (killed on the road 50 m short of it), 3 push (there, 3 at o1224), 2 retake (killed on the road 39 m short of it), 3 retake (killed on the road 42 m short of it), 3 push (killed on the road 49 m short of it), 8 relief (killed on the road 53 m short of it), 3 push (there, 3 at o1224), 3 push (killed on the road 87 m short of it), 3 retake (killed on the road 320 m short of it), 3 push (killed on the road 6 m short of it), 3 retake (killed on the road 48 m short of it), 3 push (killed on the road 6 m short of it), 3 retake (there, 3 at o577), 3 push (there, 3 at o762); 64.8 min (fight 7.1, breath 3.6, walk 14.2, wait 39.9 of 64.7), 1 falls, 0 times nobody left, 165 fell, at most 9 on them, 2 stood by (10 s)
+   quiet: 2.1 min waiting for our men at o273; 3.6 min meeting whoever comes for o762; 3.6 min waiting for our men at o1224; 6.3 min meeting whoever comes for o797; 10.6 min meeting whoever comes for o797; 2.4 min meeting whoever comes for o626; 3.0 min meeting whoever comes for o577
