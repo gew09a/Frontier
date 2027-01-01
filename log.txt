@@ -1,31 +1,23 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontStreets.test.ts (12 tests) 15688ms
-   ✓ what stands in the streets (4)
-     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 546ms
-     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 335ms
-     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 2730ms
-   ✓ the way through while somebody is there (1)
-     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 5204ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
 
- ✓ packages/client/test/continent.test.ts (19 tests) 34549ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 10193ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 8414ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 13875ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 1338ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 47ms
- ✓ packages/server/test/frontSeek.test.ts (3 tests) 806ms
- ✓ packages/shared/test/frontTales.test.ts (3 tests) 30ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
 
- Test Files  5 passed (5)
-      Tests  48 passed (48)
-   Start at  06:59:42
-   Duration  56.90s (tests 90%, transform 6%, import 3%)
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 179521ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 170854ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 7966ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 671ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  06:57:43
+   Duration  186.62s (tests 96%, transform 3%, import 1%)
 
