@@ -1,1 +1,15 @@
-N 5 seed 1: not ours after 30 days. 1805 hours played. 1.0 took Northwatch (post), 6 of us against 77 and 20 who lie ready, 108 to fell, stores 0.79, ring 1.00, chance 0.92; 4.1 took Greenfield (village), 6 of us against 138 and 1 who lie ready, 164 to fell, stores 0.36, ring 1.00, chance 0.57; 6.2 took Saltmouth (village), 6 of us against 69 and 0 who lie ready, 89 to fell, stores 0.15, ring 0.86, chance 0.92; 18.1 took Longbridge (village), 6 of us against 125 and 1 who lie ready, 142 to fell, stores 0.05, ring 1.00, chance 0.83; 21.0 took Northwood Mill (works), 6 of us against 75 and 0 who lie ready, 87 to fell, stores 0.03, ring 1.00, chance 0.92; 29.9 took Riverwatch (post), 5 of us against 76 and 103 who lie ready, 183 to fell, stores 0.21, ring 1.00, chance 0.56
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/feel.test.ts (4 tests) 25290ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 24663ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 24892ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 25016ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 25287ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  16:53:29
+   Duration  30.26s (tests 84%, transform 13%, import 3%)
+
