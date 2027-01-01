@@ -55,6 +55,11 @@ function wrecks(): Wreck[] {
 /** A house whose roof is a hull: keel to the sky, on walls of stone. */
 export interface HullHouse { readonly x: number; readonly y: number; readonly z: number; readonly yaw: number; readonly size: number; readonly big: boolean; readonly seed: number; readonly foot: number }
 export const HULL_ROOF = { small: [17, 3.9], big: [27, 5.5] } as const;
+/** Would a hull so long and half so wide, laid here, lie against this house? Asked along the middle of both. */
+function touch(h: HullHouse, x: number, z: number, yaw: number, L: number, B: number): boolean {
+  const [l, b] = HULL_ROOF[h.big ? 'big' : 'small'], room = b * h.size + B + 1.5; if (hypot(h.x - x, h.z - z) > (l * h.size + L) / 2 + 3) return false;
+  for (let i = -2; i <= 2; i++) for (let k = -2; k <= 2; k++) { const u = i * 0.24 * L, v = k * 0.24 * l * h.size; if (hypot(x + sin(yaw) * u - h.x - sin(h.yaw) * v, z + cos(yaw) * u - h.z - cos(h.yaw) * v) < room) return true; } return false;
+}
 function port(): { houses: HullHouse[]; lamps: [number, number, number][]; goods: Structure[] } {
   const r = mulberry32(77), houses: HullHouse[] = [], lamps: [number, number, number][] = [], goods: Structure[] = [], [ox, oz] = WEST_AT, road: readonly (readonly [number, number])[] = [[-1480, 700], [-1640, 790], [-1790, 870], [-1900, 960]];
   const toRoad = (x: number, z: number): number => { let d = Infinity; for (let i = 1; i < road.length; i++) { const [ax, az] = road[i - 1]!, [bx, bz] = road[i]!, dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); d = Math.min(d, hypot(x - ax - dx * t, z - az - dz * t)); } return d; };
@@ -62,7 +67,7 @@ function port(): { houses: HullHouse[]; lamps: [number, number, number][]; goods
   for (let tries = 0; tries < 1500 && houses.length < 58; tries++) {
     const u = r(), i = Math.min(2, Math.floor(u * 3)), t = u * 3 - i, [ax, az] = road[i]!, [bx, bz] = road[i + 1]!, l = hypot(bx - ax, bz - az), s = r() < 0.5 ? -1 : 1, off = (11 + Math.floor(r() * 3) * 21 + r() * 4) * s, x = ax + (bx - ax) * t - ((bz - az) / l) * off, z = az + (bz - az) * t + ((bx - ax) / l) * off, big = r() < 0.3, [L, B] = HULL_ROOF[big ? 'big' : 'small'], size = 0.9 + r() * 0.25;
     // Her stern to the lane, as a house turns its gable to the street.
-    const yaw = atan2(-((bz - az) / l) * s, ((bx - ax) / l) * s) + Math.PI + (r() - 0.5) * 0.36, mx = x, mz = z; if (toRoad(mx, mz) < (L * size) / 2 + 3.4 || houses.some((h) => hypot(h.x - mx - ox, h.z - mz - oz) < ((h.big ? 27 : 17) * h.size + L * size) * 0.33 + 2)) continue;
+    const yaw = atan2(-((bz - az) / l) * s, ((bx - ax) / l) * s) + Math.PI + (r() - 0.5) * 0.36, mx = x, mz = z; if (toRoad(mx, mz) < (L * size) / 2 + 3.4 || houses.some((h) => touch(h, mx + ox, mz + oz, yaw, L * size, B * size))) continue;
     const c = [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([p, q]) => contHeight(mx + ox + cos(yaw) * B * p! + sin(yaw) * L * 0.42 * q!, mz + oz - sin(yaw) * B * p! + cos(yaw) * L * 0.42 * q!)), low = Math.min(...c), top = Math.max(...c); if (low < 0.9 || top - low > 4.4) continue;
     houses.push({ x: mx + ox, y: (low + top) / 2 + 0.2, z: mz + oz, yaw, size, big, seed: Math.floor(r() * 1e6), foot: top - low + 1.4 });
     const side = r() < 0.5 ? -1 : 1, px = mx + ox - sin(yaw) * (L * size * 0.5 + 1.2) + cos(yaw) * side * (B + 0.6), pz = mz + oz - cos(yaw) * (L * size * 0.5 + 1.2) - sin(yaw) * side * (B + 0.6); if (toRoad(px - ox, pz - oz) < 3.6) continue; if (r() < 0.35) lamps.push([px, contHeight(px, pz), pz]); else goods.push({ kind: LOOSE[Math.floor(r() * LOOSE.length)]!, x: px, z: pz, yaw: yaw + r(), s: 1, seed: Math.floor(r() * 1e6) });
