@@ -1,1 +1,27 @@
-types clean
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontHalls.test.ts (19 tests) 15167ms
+   ✓ what they are inside (6)
+     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 4769ms
+   ✓ a shrine (1)
+     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1217ms
+   ✓ one of them in the land (6)
+     ✓ a door one goes through, a fight, and out again before it 306ms
+     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 660ms
+     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 687ms
+     ✓ and whoever stands in the camp then sees them get up and go, one after the other 1138ms
+ ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 5264ms
+   ✓ what stands at a node (7)
+     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1465ms
+     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 3661ms
+ ✓ packages/server/test/frontPace.test.ts (8 tests) 147ms
+ ✓ packages/server/test/frontSlaves.test.ts (5 tests) 38ms
+ ✓ packages/server/test/frontAway.test.ts (6 tests) 7ms
+ ✓ packages/client/test/front-theatre.test.ts (4 tests) 317ms
+
+ Test Files  6 passed (6)
+      Tests  49 passed (49)
+   Start at  08:53:14
+   Duration  24.90s (tests 86%, import 13%, transform 1%)
+
