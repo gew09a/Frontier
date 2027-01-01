@@ -38,12 +38,12 @@ export interface Group {
 /** The page's own arrow (client ui/frontline/avoid.ts), from whoever it is to any spot. */
 let guide: Guide | null = null, avoid: Avoid | null = null;
 function arrowOf(a: Arena): (key: number, s: SimPlayer, to: P) => P {
-  if (!guide) { const g = aldermarkGround(WILDER); avoid = createAvoid(g); guide = createGuide(g); } guide.forget(); let told = -1e9; const seed = ++runs, aims = new Map<number, { to: P; at: P; until: number }>();
+  if (!guide) { const g = aldermarkGround(WILDER); avoid = createAvoid(g); guide = createGuide(g); } guide.forget(); let told = -1e9; const seed = ++runs, aims = new Map<number, { to: P; at: P; until: number }>(), /** Where the arrow knows no way to (on the ground of a place of theirs): not asked for again at once, or everybody would think for a second and a half each time. */ none = new Map<string, number>();
   return (key, s, to) => {
     if (a.now - told > 2000) { told = a.now; if (avoid!.tell({ nodes: new Map(Object.entries(frontNow().nodes)), pickets: new Map(FRONT_PLAN.pickets.map((q) => [q.id, { by: 'none' }])) } as never)) guide!.forget(); }
-    const { move } = s.p, had = aims.get(key); if (had && far(had.to, to) < 12 && far(had.at, move) > 10 && a.now < had.until) return had.at; const k = `${seed}.${key}`; for (let i = 0; i < 6; i++) { guide!.lead(k, move, s.p.level, to, a.now + i * 1600); guide!.work(300, a.now + i * 1600); if (guide!.way(k)) break; }
+    const { move } = s.p, had = aims.get(key); if (had && far(had.to, to) < 12 && far(had.at, move) > 10 && a.now < had.until) return had.at; const k = `${seed}.${key}`, spot = `${Math.round(to.x / 40)},${Math.round(to.z / 40)}`; if ((none.get(spot) ?? 0) > a.now) return to; for (let i = 0; i < 6; i++) { guide!.lead(k, move, s.p.level, to, a.now + i * 1600); guide!.work(300, a.now + i * 1600); if (guide!.way(k)) break; }
     // Forty metres along it at a time: there he looks for a way between the tents himself.
-    const line = guide!.way(k)?.line ?? []; let n = 0, m = Infinity; line.forEach((p, i) => { const l = far(p, move); if (l < m) { m = l; n = i; } }); let at: P = to; for (let i = n, gone = 0; i < line.length; i++) { if (i > n) gone += far(line[i]!, line[i - 1]!); if (gone > 40) { at = { x: line[i]!.x, z: line[i]!.z }; break; } } aims.set(key, { to: { ...to }, at, until: a.now + 20_000 }); return at;
+    const line = guide!.way(k)?.line ?? []; if (!line.length) none.set(spot, a.now + 120_000); let n = 0, m = Infinity; line.forEach((p, i) => { const l = far(p, move); if (l < m) { m = l; n = i; } }); let at: P = to; for (let i = n, gone = 0; i < line.length; i++) { if (i > n) gone += far(line[i]!, line[i - 1]!); if (gone > 40) { at = { x: line[i]!.x, z: line[i]!.z }; break; } } aims.set(key, { to: { ...to }, at, until: a.now + 20_000 }); return at;
   };
 }
 let runs = 0;
@@ -57,17 +57,17 @@ export function createGroup(a: Arena, who: number | readonly ClassId[], o: { pow
   const skills = team.map((_, i) => PEOPLE_ARE[(i + o.seed) % PEOPLE_ARE.length]!), tanks = team.filter((_, i) => isTank(i)), healers = team.filter((_, i) => isHealer(i)), up = (): SimPlayer[] => team.filter((s) => s.p.state !== 'dead');
 
   // ── Feet ────────────────────────────────────────────────────────────────────
-  interface Feet { way: P[]; at: number; stuck: P & { at: number }; aside: number; turn: number; lost: number; downAt: number }
-  const feet = new Map<SimPlayer, Feet>(team.map((s, i) => [s, { way: [], at: -1e9, stuck: { x: 0, z: 0, at: 0 }, aside: 0, turn: i, lost: 0, downAt: 0 }]));
+  interface Feet { way: P[]; at: number; stuck: P & { at: number }; aside: number; turn: number; lost: number; downAt: number; /** No way was found there: not looked for again before that. */ badUntil: number; wideAt: number }
+  const feet = new Map<SimPlayer, Feet>(team.map((s, i) => [s, { way: [], at: -1e9, stuck: { x: 0, z: 0, at: 0 }, aside: 0, turn: i, lost: 0, downAt: 0, badUntil: 0, wideAt: -1e9 }]));
   const walkable = (u: P, v: P): boolean => { const l = far(u, v), m = Math.max(1, l); let h = zone.collision.height(u.x, u.z); for (let k = 0.6; k <= l; k += 0.6) { const x = u.x + ((v.x - u.x) * k) / m, z = u.z + ((v.z - u.z) * k) / m, c = resolveCollisions(zone.collision, x, z, 0.4), y = zone.collision.height(x, z); if (Math.hypot(c.x - x, c.z - z) > 0.05 || y - h > 0.6 * CONTINENT_CLIMB) return false; h = y; } return true; };
   /** The search lets everybody out of the doorway he stands in, and takes a fence for one: then a few steps back first. */
-  const find = (from: P, to: P): P[] => {
-    const c = { ...resolveCollisions(zone.collision, to.x, to.z, 0.5) }, look = (at: P): readonly P[] => searchWay(zone.collision, at, c).advance(30_000) ?? [], sure = (w: readonly P[]): boolean => w.length > 1 && w.every((p, i) => i === 0 || far(w[i - 1]!, w[0]!) > 6 || walkable(w[i - 1]!, p)), way = look(from); if (sure(way)) return way.slice(1).map((p) => ({ x: p.x, z: p.z }));
-    for (const r of [3, 6, 10, 15]) { const out = Array.from({ length: 16 }, (_, i) => ({ x: from.x + Math.sin(i * 0.3927) * r, z: from.z + Math.cos(i * 0.3927) * r })).filter((q) => walkable(from, q)).map(look).filter(sure).sort((v, w) => v.length - w.length)[0]; if (out) return out.map((p) => ({ x: p.x, z: p.z })); } return way.length > 1 ? way.slice(1).map((p) => ({ x: p.x, z: p.z })) : [{ x: c.x, z: c.z }];
+  const find = (from: P, to: P, q: Feet): P[] => {
+    const c = { ...resolveCollisions(zone.collision, to.x, to.z, 0.5) }, look = (at: P): readonly P[] => searchWay(zone.collision, at, c).advance(30_000) ?? [], sure = (w: readonly P[]): boolean => w.length > 1 && w.every((p, i) => i === 0 || far(w[i - 1]!, w[0]!) > 6 || walkable(w[i - 1]!, p)), way = look(from); if (sure(way)) return way.slice(1).map((p) => ({ x: p.x, z: p.z })); q.badUntil = a.now + 4000;
+    if (a.now - q.wideAt > 15_000) for (const r of [3, 6, 10, 15]) { q.wideAt = a.now; const out = Array.from({ length: 8 }, (_, i) => ({ x: from.x + Math.sin(i * 0.7854) * r, z: from.z + Math.cos(i * 0.7854) * r })).filter((q) => walkable(from, q)).map(look).filter(sure).sort((v, w) => v.length - w.length)[0]; if (out) return out.map((p) => ({ x: p.x, z: p.z })); } return way.length > 1 ? way.slice(1).map((p) => ({ x: p.x, z: p.z })) : [{ x: c.x, z: c.z }];
   };
   const step = (s: SimPlayer, to: P): void => {
     const q = feet.get(s)!, { move } = s.p, goal = q.way.at(-1), l = far(move, to);
-    if (!q.way.length || a.now - q.at > (l < 40 ? 5000 : 20_000) || (goal && far(goal, to) > Math.max(2.5, l * 0.15) && a.now - q.at > 400)) { q.way = find({ x: move.x, z: move.z }, to); q.at = a.now; }
+    if (!q.way.length || a.now - q.at > (l < 40 ? 5000 : 20_000) || (goal && a.now > q.badUntil && far(goal, to) > Math.max(2.5, l * 0.15) && a.now - q.at > 400)) { q.way = find({ x: move.x, z: move.z }, to, q); q.at = a.now; }
     while (q.way.length > 1 && far(q.way[0]!, move) < 1.3) q.way.shift();
     if (a.now < q.aside) { s.walkTo(move.x + Math.sin(q.turn) * 5, move.z + Math.cos(q.turn) * 5); return; }
     const w = q.way[0]!; s.walkTo(w.x, w.z); s.input.yaw = Math.atan2(w.x - move.x, w.z - move.z);
