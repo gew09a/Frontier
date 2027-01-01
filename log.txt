@@ -1,11 +1,15 @@
-/home/runner/work/Frontier/Frontier/tests/bots/frontPost.ts:30
-  const l = layNow(frontOf(f.plan, f.war)!), small = net.sites.flatMap((s, i) => (s.post && l.side[i] === 'theirs' && l.front[i] && !l.camp[i] && net.near[i]!.some((j) => l.side[j] === 'ours') && warOf(f).posts[s.post.id]!.men >= 1 ? [s.post] : [])), d = which === 'any' ? small[(seed * 7) % small.length]! : net.sites.find((s) => s.id === which)!.post!, war = () => warOf(f).posts[d.id]!;
-                                                                                                                                                                                                                                                                                                                                                         ^
 
-TypeError: Cannot read properties of undefined (reading 'post')
-    at <anonymous> (/home/runner/work/Frontier/Frontier/tests/bots/frontPost.ts:30:346)
-    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
-    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
-    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-Node.js v22.23.5
+ ✓ packages/client/test/feel.test.ts (4 tests) 25215ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 24573ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 24740ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 25027ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 25213ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  09:43:14
+   Duration  30.29s (tests 83%, transform 14%, import 3%)
+
