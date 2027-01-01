@@ -1,4 +1,12 @@
-storm:shore.5 after a ring by 12, power 118, seed 1: NOT TAKEN after 60.1 min, 136 falls, 0 times nobody left, 335 fell; at first 50 men counted, 53 standing, at the end 48 and 17
-   0.1 enemy | 12.6 captain out, camps down | 15.9 contested | 22.8 enemy | 39.1 captain out, camps down | 41.0 contested | 45.8 enemy
-storm:shore.5 after a ring by 12, power 118, seed 2: NOT TAKEN after 60.1 min, 138 falls, 0 times nobody left, 392 fell; at first 50 men counted, 53 standing, at the end 37 and 17
-   0.1 enemy | 15.5 captain out, camps down | 17.4 contested | 24.5 enemy | 42.2 captain out, camps down | 44.9 contested | 49.7 enemy
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ tests/integration/sameEverywhere.test.ts (1 test) 428107ms
+   ✓ what both sides work out (1)
+     ✓ is the same with other sines: all towns, the lie of the land, what grows there, and all plans 428106ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  09:27:25
+   Duration  428.31s (tests 100%)
+
