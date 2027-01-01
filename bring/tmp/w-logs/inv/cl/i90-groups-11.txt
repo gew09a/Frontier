@@ -1,0 +1,32 @@
+0 min: ours 23 (+0 -0, 0 fell to us by themselves), 301 men out, 1720 in places, surge 0.0
+   push   small 0 with 0.0 (none 0); camps 0 with 0.0, stage 0.0 most 0.0
+   quiet  small 18 with 3.0 (none 0); camps 5 with 9.0, stage 2.0 most 2.0
+   attacks 0, with 0; large none
+60 min: ours 41 (+13 -0, 5 fell to us by themselves), 370 men out, 1718 in places, surge 0.0
+   push   small 17 with 4.9 (none 1); camps 10 with 6.7, stage 1.9 most 2.8
+   quiet  small 5 with 1.8 (none 1); camps 1 with 6.0, stage 2.0 most 2.0
+   attacks 24, with 99; large 24' retake 7:12, 43' retake 7:12, 52' retake 7:12, 55' retake 7:12
+   they see [{"id":15,"since":350000,"x":584,"z":-687,"tip":"o1049","mass":7.35,"people":12,"knot":8,"force":1.2,"ahead":["o143","o0","o372"],"town":"shore.5","nextAt":3610000}]
+120 min: ours 57 (+25 -0, 9 fell to us by themselves), 374 men out, 1618 in places, surge 0.0
+   push   small 13 with 3.4 (none 5); camps 6 with 8.0, stage 2.2 most 3.0
+   quiet  small 8 with 2.1 (none 1); camps 2 with 8.0, stage 2.1 most 2.1
+   attacks 22, with 101; large 67' retake 7:8, 70' retake 7:4, 78' retake 7:8, 91' retake 7:12, 99' retake 7:4, 105' retake 7:12, 114' back 8:8
+   they see [{"id":15,"since":350000,"x":480,"z":-396,"tip":"o1157","mass":8.66,"people":12,"knot":8,"force":1.28,"ahead":["o6","o8","o0"],"town":"shore.9","nextAt":7006261.393367313,"party":{"at":"o8","aim":"o941","men":18,"since":7015000,"until":7444083.061434937,"told":true},"rounds":1}]
+   grown: o0 to 3.0, 660 m from the last one taken
+   grown: o120 to 3.0, 748 m from the last one taken
+180 min: ours 76 (+38 -0, 15 fell to us by themselves), 368 men out, 1685 in places, surge 0.0
+   push   small 13 with 3.5 (none 4); camps 5 with 11.0, stage 2.2 most 3.0
+   quiet  small 13 with 1.8 (none 2); camps 3 with 8.3, stage 2.4 most 3.0
+   attacks 23, with 118; large 127' back 18:8, 138' retake 7:4, 139' back 23:4, 163' retake 7:8
+   they see [{"id":15,"since":350000,"x":391,"z":-79,"tip":"o1199","mass":8.79,"people":12,"knot":8,"force":1.29,"ahead":["o8","o342","o652"],"town":"shore.9","nextAt":10275000,"party":{"at":"o8","aim":"o780","men":14,"since":10275000,"until":10704083.061434936,"told":true},"rounds":3}]
+   grown: o15 to 3.0, 422 m from the last one taken
+240 min: ours 89 (+48 -0, 18 fell to us by themselves), 390 men out, 1645 in places, surge 0.0
+   push   small 12 with 5.3 (none 2); camps 5 with 11.6, stage 2.8 most 3.0
+   quiet  small 17 with 2.3 (none 2); camps 3 with 8.7, stage 2.4 most 3.0
+   attacks 23, with 109; large 183' retake 7:4, 202' retake 7:4, 206' retake 7:4, 213' retake 7:4, 224' retake 7:8, 232' retake 7:4, 233' back 14:4
+   they see [{"id":15,"since":350000,"x":310,"z":201,"tip":"o332","mass":8.05,"people":12,"knot":8,"force":1.25,"ahead":["o652","o48","o19"],"town":"shore.9","nextAt":14147551.292858552,"party":{"at":"o48","aim":"o1131","men":18,"since":14155000,"until":14470564.985761097,"told":true},"rounds":4}]
+   grown: o342 to 2.1, 426 m from the last one taken
+   grown: o652 to 3.0, 239 m from the last one taken
+gathered: 110 {"t":"gathers","from":"shore.9","aim":"o514","men":14,"ms":190000}; 118 {"t":"gathers","from":"o8","aim":"o941","men":16,"ms":379083.0614349367}; 131 {"t":"gathers","from":"shore.9","aim":"o1157","men":23,"ms":379083.0614349367}; 144 {"t":"gathers","from":"o8","aim":"o1109","men":14,"ms":379083.0614349358}; 162 {"t":"gathersOff","from":"o8","aim":"o1109"}; 172 {"t":"gathers","from":"o8","aim":"o780","men":14,"ms":379083.0614349358}; 184 {"t":"gathersOff","from":"o8","aim":"o780"}; 188 {"t":"gathers","from":"shore.9","aim":"o778","men":17,"ms":237682.62181377038}; 204 {"t":"gathersOff","from":"shore.9","aim":"o778"}; 209 {"t":"gathers","from":"shore.9","aim":"o234","men":19,"ms":237682.62181377038}; 225 {"t":"gathersOff","from":"shore.9","aim":"o234"}; 229 {"t":"gathers","from":"o652","aim":"o1131","men":14,"ms":190000}; 237 {"t":"gathers","from":"o48","aim":"o1131","men":11,"ms":265564.9857610967}
+the rules alone, a step of 15 s: 22.70 ms, half 20.29, 90 of 100 31.73, 99 56.55, 999 of 1000 285.97, worst 285.97
+25.82 ms a step, 25 s
