@@ -6,6 +6,8 @@ import { pathToFileURL } from 'node:url';
 
 /** The Proving Ground is a game mode, not a hall (docs/PROVING_GROUND.md): folders of its own, in which the keeper has put the first files. */
 const MODES = { proving_ground: ['packages/shared/src/proving/', 'packages/server/src/world/proving/', 'packages/client/src/ui/proving/', 'packages/client/src/render/env/proving/', 'tests/bots/proving/', 'docs/guests/classes.md'] };
+/** In charge of its own mode, the piece may change the engine as well, but not what is saved, who may come in, or how the game goes online. */
+const NEVER = [/^packages\/server\/migrations\//, /^packages\/server\/src\/(db|auth|admin)\//, /^\.github\//, /^(railway|nixpacks|Dockerfile)/, /^scripts\/(guest|online-branch|keep-copy|start|migrate)/, /^GUEST\.md$/, /^HANDOFF\.md$/, /^docs\/PROVING_GROUND\.md$/];
 const ownTest = (id) => (Object.hasOwn(MODES, id) ? [`packages/shared/test/${id.split('_')[0]}`, `packages/server/test/${id.split('_')[0]}`, `packages/client/test/${id.split('_')[0]}`] : []);
 /** Files of the piece's own. They may not have been there before, unless an earlier part of the same piece has been taken over. */
 export const OWN = (id) => [
@@ -36,7 +38,7 @@ export function grew(old, now) {
 }
 
 /** files: [{ path, status, added: string[], removed: string[], size, binary }]; goesOn: an earlier part of this piece is in already */
-export function judge(id, files, goesOn = false) {
+export function judge(id, files, goesOn = false, engine = []) {
   const bad = [];
   if (!/^[a-z][a-z0-9_]{2,30}$/.test(id) || TAKEN.has(id)) return [`"${id}" cannot be the name of a piece: small letters, digits and _, and not one that is there already`];
   let total = 0;
@@ -47,12 +49,13 @@ export function judge(id, files, goesOn = false) {
       if (f.status !== 'A' && !goesOn && !Object.hasOwn(MODES, id)) bad.push(`${f.path}: was there before this branch, so it belongs to somebody else`);
       continue;
     }
+    if (Object.hasOwn(MODES, id) && !NEVER.some((r) => r.test(f.path))) { engine.push(f.path); continue; }
     if (!LISTS.includes(f.path)) { bad.push(`${f.path}: not yours to change. Write what you need from it into docs/guests/${id}.md`); continue; }
     if (f.status !== 'M') { bad.push(`${f.path}: may only get lines more`); continue; }
     if (f.added.length > MOST_LIST_LINES) bad.push(`${f.path}: ${f.added.length} lines are too many for signing in (${MOST_LIST_LINES}); the contents belong into your own folder`);
     for (const old of f.removed) if (old.trim() && !f.added.some((now) => grew(old, now))) bad.push(`${f.path}: takes something away: ${old.trim().slice(0, 90)}`);
   }
-  if (total > MOST_LINES) bad.push(`${total} new lines in one go: hand it in in parts (at most ${MOST_LINES})`);
+  const most = Object.hasOwn(MODES, id) ? MOST_LINES * 2 : MOST_LINES; if (total > most) bad.push(`${total} new lines in one go: hand it in in parts (at most ${most})`);
   return bad;
 }
 
@@ -75,8 +78,9 @@ function read(base) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const id = (process.argv[2] ?? '').replace(/^guest\//, ''), base = process.argv[3] ?? 'origin/source', files = read(base), bad = judge(id, files, known(id, base));
+  const id = (process.argv[2] ?? '').replace(/^guest\//, ''), base = process.argv[3] ?? 'origin/source', files = read(base), engine = [], bad = judge(id, files, known(id, base), engine);
+  if (engine.length) console.log(`In the engine, for the keeper to read closely:\n${engine.map((f) => `  ${f}`).join('\n')}`);
   for (const b of bad) console.error(`✗ ${b}`);
-  console.log(bad.length ? `${bad.length} things outside of "${id}". Take them back before you hand it in.` : `✓ ${files.length} files, all of them inside "${id}".`);
+  console.log(bad.length ? `${bad.length} things outside of "${id}". Take them back before you hand it in.` : `✓ ${files.length} files, ${engine.length ? `${files.length - engine.length} of them inside "${id}", the rest in the engine, where it may go.` : `all of them inside "${id}".`}`);
   process.exit(bad.length ? 1 : 0);
 }
