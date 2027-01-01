@@ -1,0 +1,24 @@
+  0.0 took Greenfield (village), 24 of us against 140, stores 1.00, ring 0.04, chance 0.92
+  0.1 took Northwatch (post), 11 of us against 57, stores 0.93, ring 0.20, chance 0.92
+  0.2 failed at Longbridge (village), 24 of us against 140, stores 1.00, ring 0.80, chance 0.92
+  0.2 took Saltmouth (village), 15 of us against 140, stores 1.00, ring 0.70, chance 0.92
+  0.2 took Longbridge (village), 25 of us against 163, stores 1.00, ring 0.79, chance 0.92
+  0.3 took Northwood Mill (works), 20 of us against 110, stores 1.00, ring 0.85, chance 0.92
+  0.4 took Riverwatch (post), 10 of us against 70, stores 1.00, ring 0.49, chance 0.92
+  0.8 took Stonehill Quarry (works), 20 of us against 110, stores 1.00, ring 0.83, chance 0.78
+  0.8 took Eastbrook (village), 24 of us against 162, stores 0.95, ring 0.95, chance 0.92
+  0.9 took Southwood Camp (works), 24 of us against 110, stores 1.00, ring 0.64, chance 0.92
+day 1.0: 1032/1248 outposts (+789 -309), 9/13 places (+9 -0), men 1212 (wanted 1678, waiting 1, fallen 2110) : 280, in their places 681, they came retake 971 push 445 back 299 last 52 sally 31 relief 4, answer 2.1 1.7 14.8 tier 3, shut in Highridge Mine 0.91 66/70 Eastgate 0.97 295/300, 133 s
+  1.0 took Southford (village), 26 of us against 140, stores 1.00, ring 0.31, chance 0.75
+  1.0 took Highridge Mine (post), 8 of us against 53, stores 0.89, ring 1.00, chance 0.92
+  1.1 took Eastgate (town), 50 of us against 324, stores 0.92, ring 1.00, chance 0.92
+  1.2 took Vhar War Camp (warcamp), 36 of us against 202, stores 0.91, ring 1.00, chance 0.92
+day 2.0: 1247/1248 outposts (+150 -59), 13/13 places (+4 -0), men 323 (wanted 303, waiting 39, fallen 616) : 0, in their places 0, they came last 31 push 79 retake 83 sally 7 back 47 relief 2, answer 2.2 1.8 14.8 tier 3, shut in none, 197 s
+worst day: 0 of 100 of our ground less than the day before. joined 1592, lost 368: within a day 368 (0.23 of those joined), older than six hours 13, of these not in the ring of a place 8; won again within six hours 353
+  by age: <1h 143, <15min 141, <6h 71, <1day 13
+  by whom: back 190, retake 116, passing 31, starved 14, push 13, last 4
+  older ones by whom: back 12, retake 1
+  dug in 18: back 13, retake 4, last 1; ours there 5.5, theirs 22.2
+  not dug in: ours there 3.9, line 0.3, built 1.2, theirs 13.2
+  hanging on one of ours at most 102; with us beside it 0; with under five on 6
+N 60 seed 1: the coast is ours after 2 days. 2011 hours played. 0.0 took Greenfield (village), 24 of us against 140, stores 1.00, ring 0.04, chance 0.92; 0.1 took Northwatch (post), 11 of us against 57, stores 0.93, ring 0.20, chance 0.92; 0.2 took Saltmouth (village), 15 of us against 140, stores 1.00, ring 0.70, chance 0.92; 0.2 took Longbridge (village), 25 of us against 163, stores 1.00, ring 0.79, chance 0.92; 0.3 took Northwood Mill (works), 20 of us against 110, stores 1.00, ring 0.85, chance 0.92; 0.4 took Riverwatch (post), 10 of us against 70, stores 1.00, ring 0.49, chance 0.92; 0.8 took Stonehill Quarry (works), 20 of us against 110, stores 1.00, ring 0.83, chance 0.78; 0.8 took Eastbrook (village), 24 of us against 162, stores 0.95, ring 0.95, chance 0.92; 0.9 took Southwood Camp (works), 24 of us against 110, stores 1.00, ring 0.64, chance 0.92; 1.0 took Southford (village), 26 of us against 140, stores 1.00, ring 0.31, chance 0.75; 1.0 took Highridge Mine (post), 8 of us against 53, stores 0.89, ring 1.00, chance 0.92; 1.1 took Eastgate (town), 50 of us against 324, stores 0.92, ring 1.00, chance 0.92; 1.2 took Vhar War Camp (warcamp), 36 of us against 202, stores 0.91, ring 1.00, chance 0.92
