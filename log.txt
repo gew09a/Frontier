@@ -1,2 +1,117 @@
-storm:shore.5 at once by 24, power 118, seed 1: NOT TAKEN after 60.1 min, 309 falls, 0 times nobody left, 889 fell; at first 155 men counted, 155 standing, at the end 0 and 0
-   0.1 enemy | 51.5 captain out, camps down | 58.1 contested
+camp:4 by 5, power 128, seed 1: NOT TAKEN, road, 19 men; empty after -, banner -, joined -; 0 against it; 11.0 min (fight 4.1, breath 0.2, walk 6.6, wait 0.0 of 10.9), 25 falls, 4 times nobody left, 39 fell, at most 19 on them, 13 stood by (89 s)
+   0.1 o872 (road), stage 4, 19 men, 145 m from o13 of ours
+   0.8 mage falls (15 on them) at -507,-1138, e_sweeping_blade of front:axe
+   0.8 warrior falls (15 on them) at -514,-1166, h_ember of front:pyre
+   0.8 ranger falls (14 on them) at -510,-1145, a blow of front:axe
+   0.9 mage falls (14 on them) at -509,-1144, a blow of front:spear
+   0.9 ranger falls (0 on them) at -510,-1146, a blow of front:axe
+   0.9 nobody is left standing
+   3.2 warrior falls (11 on them) at -515,-1164, h_ember of front:singer
+   3.5 ODD front:gatebreaker is not hurt by anybody, combat, at -515,-1167, o872
+   3.5 ODD front:singer is not hurt by anybody, combat, at -532,-1165, o872
+   3.5 ODD front:slinger is not hurt by anybody, combat, at -503,-1178, o872
+   3.5 ODD front:singer is not hurt by anybody, combat, at -522,-1169, o872
+   3.9 ranger falls (4 on them) at -509,-1156, h_ember of front:singer
+   4.2 mage falls (3 on them) at -507,-1156, h_ember of front:singer
+   4.5 mage falls (3 on them) at -502,-1159, h_ember of front:singer
+   4.7 ranger falls (0 on them) at -495,-1166, a blow of front:gatebreaker
+   6.5 warrior falls (15 on them) at -512,-1158, h_ember of front:singer
+   6.5 mage falls (15 on them) at -507,-1140, a blow of front:spear
+   6.6 ranger falls (16 on them) at -509,-1141, a blow of front:spear
+   6.6 ranger falls (15 on them) at -511,-1144, a blow of front:dwarf_axe
+   6.7 mage falls (0 on them) at -511,-1142, h_quarrel of front:slinger
+   6.7 nobody is left standing
+   8.6 mage falls (11 on them) at -508,-1139, a blow of front:spear
+   8.7 mage falls (11 on them) at -508,-1140, a blow of front:dwarf_axe
+   8.7 warrior falls (11 on them) at -516,-1157, h_ember of front:singer
+   8.7 ranger falls (11 on them) at -508,-1141, a blow of front:spear
+   8.8 ranger falls (0 on them) at -507,-1133, a blow of front:spear
+   8.8 nobody is left standing
+   10.8 mage falls (15 on them) at -509,-1156, h_quarrel of front:slinger
+   10.9 ranger falls (13 on them) at -509,-1147, a blow of front:spear
+   10.9 warrior falls (13 on them) at -510,-1155, a blow of front:hound
+   10.9 ranger falls (12 on them) at -507,-1154, a blow of front:hound
+   11.0 mage falls (0 on them) at -495,-1168, a blow of front:hound
+   11.0 nobody is left standing
+camp:4 by 5, power 128, seed 2: OURS, crossing, 19 men; empty after 6.7, banner 8.6, joined 9.5; 1 against it: 3 retake (killed on the road 36 m short of it); 14.3 min (fight 3.9, breath 0.6, walk 6.1, wait 3.6 of 14.2), 12 falls, 1 times nobody left, 40 fell, at most 18 on them, 9 stood by (32 s)
+   quiet: 2.1 min on the way to o6; 3.1 min raising the banner at o6
+   0.1 o6 (crossing), stage 4, 19 men, 120 m from o9 of ours
+   0.8 ranger falls (18 on them) at 125,-429, a blow of front:hound
+   0.8 mage falls (17 on them) at 125,-412, h_quarrel of front:slings
+   0.8 ranger falls (16 on them) at 126,-422, a blow of front:hound
+   0.9 warrior falls (14 on them) at 125,-419, e_sweeping_blade of front:dwarf_axe
+   0.9 mage falls (0 on them) at 121,-427, a blow of front:hound
+   0.9 nobody is left standing
+   3.4 warrior falls (10 on them) at 137,-415, a blow of front:spear
+   3.5 mage falls (10 on them) at 135,-424, a blow of front:spear
+   3.7 mage falls (7 on them) at 120,-427, a blow of front:hound
+   3.7 ranger falls (7 on them) at 133,-399, a blow of front:axe
+   3.8 ODD front:slinger is not hurt by anybody, combat, at 98,-403, o6
+   3.8 ODD front:singer is not hurt by anybody, combat, at 109,-390, o6
+   4.0 ranger falls (0 on them) at 121,-404, a blow of front:spear
+   6.3 mage falls (3 on them) at 113,-416, a blow of front:axe
+   6.6 warrior falls (1 on them) at 110,-406, a blow of front:slings
+   6.7 nobody of theirs is left
+   8.6 our banner is up
+   8.6 o6: theirs -> held by ours
+   9.4 3 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
+   9.5 o6: held by ours -> ours, 5 of ours there
+   14.3 those 3: killed on the road 36 m short of it, on foot
+camp:4 by 5, power 128, seed 3: OURS, road, 19 men; empty after 21.5, banner 27.3, joined 28.4; 0 against it; 29.4 min (fight 14.2, breath 1.3, walk 12.2, wait 1.6 of 29.3), 35 falls, 2 times nobody left, 88 fell, at most 19 on them, 13 stood by (147 s)
+   quiet: 2.2 min on the way to o872
+   0.1 o872 (road), stage 4, 19 men, 145 m from o13 of ours
+   0.8 mage falls (15 on them) at -507,-1144, a blow of front:hound
+   0.8 ranger falls (15 on them) at -508,-1144, a blow of front:axe
+   0.9 ranger falls (14 on them) at -509,-1143, a blow of front:hound
+   0.9 warrior falls (14 on them) at -512,-1145, a blow of front:spear
+   0.9 mage falls (0 on them) at -508,-1147, a blow of front:spear
+   0.9 nobody is left standing
+   3.2 ranger falls (13 on them) at -510,-1157, e_sweeping_blade of front:axe
+   3.2 mage falls (13 on them) at -506,-1153, h_quarrel of front:slinger
+   3.3 warrior falls (13 on them) at -507,-1163, a blow of front:axe
+   3.3 ranger falls (5 on them) at -493,-1168, a blow of front:wild_low_wolf
+   3.5 ODD front:slinger is not hurt by anybody, combat, at -517,-1147, o872
+   3.5 mage falls (0 on them) at -493,-1168, a blow of front:spear
+   3.5 nobody is left standing
+   5.7 warrior falls (7 on them) at -517,-1164, a blow of front:spear
+   6.0 ODD front:slinger is not hurt by anybody, combat, at -503,-1178, o872
+   6.0 ODD front:singer is not hurt by anybody, combat, at -531,-1166, o872
+   6.4 ranger falls (2 on them) at -510,-1157, e_heavy_blow of front:gatebreaker
+   6.8 ranger falls (2 on them) at -507,-1145, e_ground_slam of front:gatebreaker
+   8.7 mage falls (13 on them) at -513,-1126, a blow of front:hound
+   8.9 mage falls (0 on them) at -511,-1126, h_quarrel of front:slinger
+   11.0 warrior falls (10 on them) at -519,-1156, a blow of front:spear
+   11.3 ODD front:slinger is not hurt by anybody, combat, at -503,-1178, o872
+   11.3 ODD front:singer is not hurt by anybody, combat, at -522,-1168, o872
+   11.3 ODD front:singer is not hurt by anybody, combat, at -532,-1166, o872
+   11.6 ranger falls (5 on them) at -507,-1156, e_heavy_blow of front:gatebreaker
+   11.8 ranger falls (4 on them) at -514,-1166, h_ember of front:singer
+   12.0 mage falls (3 on them) at -517,-1158, h_ember of front:singer
+   12.8 mage falls (0 on them) at -510,-1116, a blow of front:gatebreaker
+   14.9 mage falls (11 on them) at -488,-1158, e_lunge of front:spear
+   15.0 warrior falls (8 on them) at -515,-1148, searing of front:singer
+   15.1 ranger falls (8 on them) at -507,-1155, a blow of front:axe
+   15.1 ranger falls (7 on them) at -507,-1153, h_quarrel of front:slinger
+   15.3 mage falls (0 on them) at -501,-1159, h_quarrel of front:slinger
+   17.7 ODD front:singer is not hurt by anybody, combat, at -503,-1178, o872
+   17.7 mage falls (4 on them) at -502,-1153, e_ground_slam of front:gatebreaker
+   18.0 ranger falls (4 on them) at -498,-1159, e_ground_slam of front:gatebreaker
+   18.0 ranger falls (4 on them) at -509,-1145, h_quarrel of front:slinger
+   18.1 ODD front:slinger is not hurt by anybody, combat, at -520,-1147, o872
+   18.1 ODD front:dwarf_spear is not hurt by anybody, combat, at -520,-1168, o872
+   18.4 warrior falls (4 on them) at -499,-1153, e_ground_slam of front:gatebreaker
+   18.6 mage falls (0 on them) at -511,-1131, h_quarrel of front:slinger
+   21.3 ranger falls (1 on them) at -509,-1144, a blow of front:gatebreaker
+   21.5 nobody of theirs is left
+   22.8 mage falls (6 on them) at -495,-1165, searing of front:singer
+   22.8 mage falls (6 on them) at -502,-1159, a blow of front:hound
+   22.9 ODD front:spear is not hurt by anybody, combat, at -520,-1165, o872
+   23.0 ranger falls (6 on them) at -493,-1170, e_ground_slam of front:gatebreaker
+   23.0 ODD front:slinger is not hurt by anybody, combat, at -520,-1147, o872
+   23.0 ODD front:hound is not hurt by anybody, combat, at -514,-1162, o872
+   23.0 ODD front:spear is not hurt by anybody, combat, at -530,-1165, o872
+   23.3 ranger falls (5 on them) at -489,-1164, a blow of front:gatebreaker
+   26.4 ODD front:singer is not hurt by anybody, combat, at -506,-1178, o872
+   27.3 our banner is up
+   27.3 o872: theirs -> held by ours
+   28.4 o872: held by ours -> ours, 5 of ours there
