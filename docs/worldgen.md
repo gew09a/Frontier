@@ -124,8 +124,10 @@ Eastwood Vale, Western Moors, Western Cape, Southwest Cape: `python3 nearzone.py
 - **The strip:** up to 180 m inside the zone the ground is the coast's to the centimetre, read from its land.bin; until 450 m it goes over into the zone's own. When the coast's land changes near its border, make the zones again. Between two of these zones nothing is shared; the moors and the vale have one pass in common, and there the roads meet at the same height.
 - **Roads:** `nearzone.py` says when a bend of a road lies on itself; there a ledge stands across it that people cannot get up. Move a point of `ROADS`.
 - **Blades of rock** out of open ground (`FINS`, the landmark of the moors) are put up after wind and rain have done their work; what is put up before (`SPINES`) ends as a hill.
+- **Water behind the border** is no sea of the zone (`of_zone` in `zoneform.py`): where it was taken for one, the drawing came up out of every lake of the neighbor's valleys as a needle of rock 300 m high.
 - **Wet sand:** `wet` in `grounds.ts` darkens the ground where it lies low, and with neighbors on (`NEAR_ON`) flat wet ground mirrors the sky.
 - **Look:** new kinds of ground in `shared/src/continent/nearBiomes.ts` (a table without words for one takes those of the ground it is like), light in `client/src/render/frontline/moods.ts`, what the zone does to its colours and to people in `client/src/render/materials/used.ts`.
+- **How far out things are laid:** whatever is put up cell by cell in the page has to reach `LAND_HALF` (8192 m with neighbors, 127 cells), not the coast's old edge. Buildings (`EDGE` in `env/continent/built.ts`) ended at 90 cells: no walls, no far gates beyond 5760 m.
 - **To see one:** preview `?mode=continent&world=frontline&land=eastwood&x=&z=&yaw=`; `&goods=` for the raw goods.
 
 ## Moving something

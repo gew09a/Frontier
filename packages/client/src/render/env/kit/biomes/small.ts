@@ -108,8 +108,8 @@ function seaweed(v: number, l: Level): Prop {
 function wrack(v: number, l: Level): Prop {
   const r = mulberry32(12_175 + v), long = 0.62 + v * 0.14, high = 0.24 + r() * 0.1, out: Poly[] = [stone(r, [0, high * 0.18, 0], [long, high, long * 0.62], { detail: l ? 0 : 1 })], run = r() * 0.8;
   if (l < 2) for (let i = 0; i < (l ? 5 : 15); i++) {
-    const a = i * 2.39996 + r() * 0.5, up = polar(a, 0.1 + r() * 0.16, high * (0.95 + r() * 0.25)), far = long * (0.95 + r() * 0.5) + (Math.cos(a - run) > 0.4 ? 0.35 + r() * 0.35 : 0), b = a + (r() - 0.5) * 0.7;
-    out.push(tube([up, polar((a + b) / 2, far * 0.52, high * (0.62 + r() * 0.2)), polar(b, far * 0.82, 0.07 + r() * 0.03), polar(b + (r() - 0.5) * 0.6, far, 0.015)], [0.035, 0.055, 0.05, 0.012], l ? 3 : 4, 0.5));
+    const a = i * 2.39996 + r() * 0.5, up = polar(a, 0.1 + r() * 0.16, high * (0.95 + r() * 0.25)), far = long * (0.95 + r() * 0.5) + (Math.cos(a - run) > 0.4 ? 0.12 + r() * 0.22 : 0), b = a + (r() - 0.5) * 0.7;
+    out.push(tube([up, polar((a + b) / 2, far * 0.48, high * (0.72 + r() * 0.2)), polar(b, far * 0.76, 0.05 + r() * 0.03), polar(b + (r() - 0.5) * 0.6, far, 0.015)], [0.035, 0.055, 0.05, 0.012], l ? 3 : 4, 0.5));
   }
   const [dark, mid, pale] = [['#2b2a18', '#454122', '#665a2c'], ['#33261a', '#523c22', '#74562e'], ['#26301c', '#3c4a26', '#5c6430']][v]!;
   return [part(join(...out), { c: (f) => (f.ny < 0.15 ? dark! : f.g % 4 === 1 ? pale! : mid!), v: 0.16, top: 0.12, fade: [0, high, 0.55], surf: 'none' })];
