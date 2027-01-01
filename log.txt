@@ -1,71 +1,65 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontOutposts.test.ts (35 tests) 67383ms
-   ✓ where the outposts lie (3)
-     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 2519ms
-     ✓ is the same every time, and another one on another land 2628ms
-   ✓ what an outpost blocks (1)
-     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1410ms
-   ✓ the first morning (2)
-     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 752ms
-   ✓ taking an outpost (5)
-     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 461ms
-     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 803ms
-   ✓ the front (15)
-     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 3307ms
-     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 2040ms
-     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 825ms
-     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 998ms
-     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 351ms
-     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 531ms
-     ✓ holds out for ten minutes where the way back to us is lost, and stays if somebody opens it again 559ms
-     ✓ never comes back to the portal 4429ms
-     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 13468ms
-     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 3069ms
-   ✓ the ring as it gets longer (2)
-     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 3834ms
-   ✓ how long it takes (4)
-     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 24408ms
- ✓ packages/server/test/frontWar.test.ts (5 tests) 13126ms
-   ✓ node 1, with flesh on it (5)
-     ✓ falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 8927ms
-     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 781ms
-     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 443ms
-     ✓ is fought over again as soon as the first of a warband stands before the banner 641ms
- ✓ packages/server/test/frontLearning.test.ts (12 tests) 682ms
-   ✓ what there is to learn (4)
-     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 638ms
- ✓ packages/server/test/frontDeep.test.ts (16 tests) 3940ms
-   ✓ how far skill carries (2)
-     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1116ms
-   ✓ who comes (5)
-     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 2489ms
- ✓ packages/server/test/frontRefuge.test.ts (9 tests) 368ms
- ✓ packages/client/test/front-outposts.test.ts (7 tests) 2874ms
- ✓ packages/server/test/frontSpots.test.ts (6 tests) 5262ms
-   ✓ what has a spot of its own on this land (6)
-     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 399ms
- ✓ tests/integration/front-master.test.ts (1 test) 18228ms
-   ✓ the game master of the second world (1)
-     ✓ does nothing before the owner has said yes, and remembers both 17900ms
- ✓ packages/client/test/front-feed.test.ts (6 tests) 1544ms
-   ✓ nodes in the picture (6)
-     ✓ lays out the land we have a foot in, and of the others only what somebody comes near to 1311ms
- ✓ packages/server/test/frontBell.test.ts (2 tests) 7361ms
-   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 5807ms
-   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 704ms
- ✓ tests/integration/front-cache.test.ts (1 test) 1286ms
-   ✓ an ancient cache in the database (1)
-     ✓ an emptied cache is written down for whoever has emptied it, once a week, and one who is gone holds nothing up 1238ms
- ✓ packages/client/test/front-wild.test.ts (2 tests) 2602ms
-   ✓ what lives in the country (1)
-     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 2224ms
-   ✓ the caves (1)
-     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 376ms
+ ✓ packages/server/test/frontGear.test.ts (32 tests) 1563ms
+   ✓ beasts (3)
+     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 449ms
+ ✓ packages/server/test/frontMaster.test.ts (14 tests) 16863ms
+   ✓ the desk (4)
+     ✓ a proposal changes nothing, whatever it is; neither does a no 7281ms
+     ✓ shows sums and places, and nobody's name 536ms
+   ✓ what an order may do (4)
+     ✓ men come from where they are and are missing there; nobody sends more than he has 1073ms
+     ✓ one of the war's orders at a time for a few people, and what he wants weighs only as long as he wants it 310ms
+   ✓ a night attack (3)
+     ✓ can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone 1558ms
+     ✓ without an order nobody loses anything while he sleeps 3148ms
+ ✓ packages/server/test/frontPlaces.test.ts (8 tests) 3950ms
+   ✓ a place of theirs (4)
+     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1918ms
+     ✓ lets a wagon through on every way in every state 660ms
+   ✓ how it wakes (3)
+     ✓ forgets again when nobody comes 330ms
+     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 952ms
+ ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 6872ms
+   ✓ what stands at a node (7)
+     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1984ms
+     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 4690ms
+ ✓ packages/client/test/front-way-ring.test.ts (3 tests) 13304ms
+   ✓ the arrow and the ring round the portal (3)
+     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 3372ms
+     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 4821ms
+     ✓ where there is no gap it leads through the weakest one, and says so 842ms
+ ✓ packages/server/test/frontCache.test.ts (2 tests) 10048ms
+   ✓ an ancient cache (2)
+     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 6506ms
+     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 2272ms
+stdout | packages/server/test/frontAssault.test.ts > a post > stands full of squads, falls quarter by quarter with its officer, and is ours after three waves
+67 5 5 5 5 5 5 5 5 5 6 5 6 5 officers Vhar Master Slinger gap 15.0
+
+ ✓ packages/server/test/frontAssault.test.ts (1 test) 11560ms
+   ✓ a post (1)
+     ✓ stands full of squads, falls quarter by quarter with its officer, and is ours after three waves 10266ms
+ ✓ tests/integration/front-war.test.ts (1 test) 27683ms
+   ✓ the war for the Far Shore (1)
+     ✓ is as it was when the server comes back 27401ms
+ ✓ packages/server/test/frontRunner.test.ts (5 tests) 30608ms
+   ✓ somebody runs for help (2)
+     ✓ whoever goes after him at once has him, and no alarm is raised 9583ms
+     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 4125ms
+   ✓ the answer (2)
+     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 16285ms
+     ✓ off with the switch, and everybody is where he was 372ms
+ ✓ tests/integration/front-learning.test.ts (1 test) 1866ms
+   ✓ somebody from before one learned things one by one (1)
+     ✓ keeps what he knows of weapons and marks, has no deeds any more, and is still to be told how it goes 1805ms
+ ✓ packages/server/test/frontTrees.test.ts (3 tests) 550ms
+ ✓ packages/client/test/front-ground.test.ts (1 test) 2317ms
+   ✓ places of theirs as ground to walk about in (1)
+     ✓ lays the next one out piece by piece while somebody plays, and the picture gets it when it is done 2316ms
 
  Test Files  12 passed (12)
-      Tests  102 passed (102)
-   Start at  09:58:33
-   Duration  135.98s (tests 92%, import 4%, transform 3%)
+      Tests  78 passed (78)
+   Start at  09:58:54
+   Duration  145.52s (tests 88%, import 6%, transform 6%)
 
