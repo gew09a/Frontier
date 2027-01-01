@@ -1,33 +1,29 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
-
- ✓ packages/client/test/continent.test.ts (19 tests) 51063ms
-   ✓ a chunk (4)
-     ✓ near the eye is exactly the ground feet stand on 365ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 11599ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 13858ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 22320ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 2124ms
- ✓ packages/server/test/frontMaster.test.ts (14 tests) 11756ms
-   ✓ the desk (4)
-     ✓ a proposal changes nothing, whatever it is; neither does a no 5204ms
-     ✓ shows sums and places, and nobody's name 467ms
-   ✓ what an order may do (4)
-     ✓ men come from where they are and are missing there; nobody sends more than he has 970ms
- ✓ packages/server/test/frontTrouble.test.ts (11 tests) 905ms
-   ✓ a war gate (4)
-     ✓ makes a place at peace a place at the front, and gives it its peace back 746ms
- ✓ packages/client/test/waiting.test.ts (4 tests) 22ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (9 tests) 22450ms
+   ✓ the front, where somebody stands before it (9)
+     ✓ has taken the place of the line and of the checkpoints 5718ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 2848ms
+     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 677ms
+     ✓ comes back to them if nobody stays 1394ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 904ms
+     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 345ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2414ms
+     ✓ is told in small pieces while nothing happens 743ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46410ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 554ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9630ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 942ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35141ms
+ ✓ packages/server/test/frontAway.test.ts (6 tests) 7ms
+ ✓ packages/client/test/front-gain.test.ts (3 tests) 4ms
 
  Test Files  4 passed (4)
-      Tests  48 passed (48)
-   Start at  00:27:02
-   Duration  76.85s (tests 83%, transform 12%, import 4%)
+      Tests  23 passed (23)
+   Start at  00:27:07
+   Duration  72.50s (tests 95%, import 3%, transform 1%)
 
