@@ -1,86 +1,46 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/realm.test.ts (52 tests) 338395ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 9236ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 4430ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 4156ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 24384ms
-     ✓ has something for the other two classes as well 1925ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 17577ms
-     ✓ has something for the other two classes as well 2536ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14916ms
-     ✓ has something for the other two classes as well 1432ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14386ms
-     ✓ has something for the other two classes as well 1847ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 20109ms
-     ✓ has something for the other two classes as well 2555ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 16095ms
-     ✓ has something for the other two classes as well 2158ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 18978ms
-     ✓ has something for the other two classes as well 3117ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 27678ms
-     ✓ has something for the other two classes as well 1906ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14161ms
-     ✓ has something for the other two classes as well 1978ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 19320ms
-     ✓ has something for the other two classes as well 1918ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12309ms
-     ✓ has something for the other two classes as well 1765ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12970ms
-     ✓ has something for the other two classes as well 1716ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 19871ms
-     ✓ has something for the other two classes as well 1645ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12164ms
-     ✓ has something for the other two classes as well 1454ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9259ms
-     ✓ has something for the other two classes as well 1124ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12747ms
-     ✓ has something for the other two classes as well 1836ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 4006ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 847ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 828ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 879ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1434ms
-     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 2469ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1850ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 2779ms
-     ✓ a wave has somebody for each of those who are there 911ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 1807ms
-   ✓ the log (4)
-     ✓ has room for so many and no more 805ms
-     ✓ always has room for the next page of the thread, and for nothing beside it 742ms
-     ✓ gives nobody the quest of another class 746ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 714ms
-     ✓ a stable takes one to every stone one has touched, its own included 854ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 828ms
-
- Test Files  1 passed (1)
-      Tests  52 passed (52)
-   Start at  06:57:41
-   Duration  347.00s (tests 98%, transform 2%)
-
+camp:4 by 5, power 128, seed 1: OURS, road, 19 men; empty after 2.2, banner 2.5, joined 3.6; 1 against it: 7 retake (there, 5 at o872); 11.6 min (fight 9.0, breath 0.6, walk 1.5, wait 0.4 of 11.5), 5 falls, 0 times nobody left, 35 fell, at most 6 on them, 9 stood by (49 s)
+   0.1 o872 (road), stage 4, 19 men, 145 m from o13 of ours
+   2.2 nobody of theirs is left
+   2.5 our banner is up
+   2.5 o872: theirs -> held by ours
+   3.2 7 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
+   3.4 warrior falls (5 on them)
+   3.6 mage falls (5 on them)
+   3.6 o872: held by ours -> ours, 2 of ours there
+   3.7 mage falls (4 on them)
+   4.0 ranger falls (2 on them)
+   4.2 ranger falls (4 on them)
+   5.7 those 7: there, 5 at o872, on foot
+   6.1 warrior cannot get on at -425,-1064 towards -425,-1064: put there
+   6.7 ranger cannot get on at -424,-1068 towards -425,-1066: put there
+   9.9 mage cannot get on at -425,-1065 towards -425,-1067: put there
+camp:4 by 5, power 128, seed 2: OURS, crossing, 19 men; empty after 1.5, banner 1.7, joined 2.6; 1 against it: 9 retake (killed on the road 38 m short of it); 7.5 min (fight 1.3, breath 0.3, walk 0.5, wait 5.3 of 7.4), 0 falls, 0 times nobody left, 30 fell, at most 10 on them, 8 stood by (39 s)
+   quiet: 4.6 min standing at o6, which is ours
+   0.1 o6 (crossing), stage 4, 19 men, 120 m from o9 of ours
+   1.5 nobody of theirs is left
+   1.7 our banner is up
+   1.7 o6: theirs -> held by ours
+   2.4 9 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
+   2.6 o6: held by ours -> ours, 2 of ours there
+   7.5 those 9: killed on the road 38 m short of it, on foot
+camp:4 by 5, power 128, seed 3: OURS, road, 19 men; empty after 5.0, banner 5.2, joined 6.3; 1 against it: 5 retake (killed on the road 40 m short of it); 8.4 min (fight 3.2, breath 1.3, walk 1.4, wait 2.4 of 8.4), 1 falls, 0 times nobody left, 48 fell, at most 8 on them, 10 stood by (69 s)
+   quiet: 2.5 min standing at o872, which is ours
+   0.1 o872 (road), stage 4, 19 men, 145 m from o13 of ours
+   1.9 ranger falls (4 on them)
+   5.0 nobody of theirs is left
+   5.2 our banner is up
+   5.3 o872: theirs -> held by ours
+   6.0 5 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
+   6.3 o872: held by ours -> ours, 2 of ours there
+   8.4 those 5: killed on the road 40 m short of it, on foot
+camp:4 by 5, power 128, seed 4: OURS, crossing, 19 men; empty after 3.1, banner 3.3, joined 4.2; 1 against it: 9 retake (killed on the road 38 m short of it); 9.1 min (fight 1.4, breath 0.5, walk 1.8, wait 5.3 of 9.0), 2 falls, 0 times nobody left, 28 fell, at most 9 on them, 8 stood by (35 s)
+   quiet: 4.5 min standing at o6, which is ours
+   0.1 o6 (crossing), stage 4, 19 men, 120 m from o9 of ours
+   0.8 mage falls (3 on them)
+   0.8 ranger falls (3 on them)
+   3.1 nobody of theirs is left
+   3.3 our banner is up
+   3.3 o6: theirs -> held by ours
+   4.0 9 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
+   4.2 o6: held by ours -> ours, 2 of ours there
+   9.1 those 9: killed on the road 38 m short of it, on foot
