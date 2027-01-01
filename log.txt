@@ -1,2 +1,22 @@
-first {"x":-189,"z":-876,"n":56,"near":["Wren","Old Harbin","Edda Kettle","Liss Thorne","Hollis Wray","Agnes Lidd","Dorcas Penn","Kit Farrow","Silas Sorrel","Petra Bell","Sander Tuck","Field Bench","Ysa Yarrow","Quent Quill"]}
-nobody gathers
+first {"x":-189,"z":-876,"n":56,"near":["Wren","Old Harbin","Edda Kettle","Liss Thorne","Hollis Wray","Agnes Lidd","Dorcas Penn","Kit Farrow","Dorrit Ashcombe","Silas Sorrel","Petra Bell","Sander Tuck","Field Bench","Ysa Yarrow"]}
+gather 17 o143 686.1 -244.2 for o704 576 -768
+camp 0 6
+camp 11 8
+camp 22 9
+camp 37 6
+camp 44 5
+camp 47 10
+camp 49 20
+camp 50 28
+camp 51 24
+camp 61 0
+road 0 21 [[711.9,-279.5],[707.5,-279.6],[706.3,-276.3],[706.5,-242.2],[743.6,-254.7],[749.5,-252.1],[671.3,-243.4],[669.6,-244.4],[672.1,-241.6],[667.5,-245.3],[669.2,-243],[670.2,-241.6],[667.8,-243.8],[670.3,-239.9],[666,-244.5],[668.4,-241.5],[666.3,-243],[668.7,-239.9],[666.8,-241.5],[667.3,-239.7],[665.8,-240]]
+road 1 13 [[731.7,-249],[693.3,-243.3],[737.8,-245.6],[681.2,-243.2],[655.2,-243.6],[653.7,-245.6],[656.3,-241.7],[655,-242.3],[653.2,-244.2],[652.1,-245.5],[651.1,-246.7],[653,-242.7],[654.3,-240.5]]
+road 2 4 [[710.8,-283.3],[709,-279],[716.8,-245.6],[723.6,-244.3]]
+road 3 2 [[709.7,-252.8],[700.4,-245.4]]
+road 4 0 []
+road 5 1 [[697.6,-254.6]]
+road 6 1 [[709,-280]]
+road 7 0 []
+road 8 2 [[711.6,-280.8],[710.6,-283.4]]
+errors 0 []
