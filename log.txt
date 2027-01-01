@@ -1,58 +1,70 @@
   0.1 enemy
      KILLS 0.07 enemy 0
   0.1 ranger falls
-     DOWN stage 0 inside ward captain hidden at -92,272: possessed/- 100% 3m, spear/- 100% 2m, slinger/- 100% 8m, dwarf_axe/- 100% 3m, hound/- 100% 2m, elf_spear/- 100% 3m, singer/- 100% 9m, spear/- 100% 4m
-      | w100 m83 r100 m86 r100 w89 m100 r58 m85 r100 w100 m88 at 2101,940, 284 m off; camps 9/9/9/6 streets 0 23/63 27/75 32/90  troops 107 captain hidden foes 0
-     possessed 4%,possessed 93%,breaker 86%,slinger 95%,axe 92%,singer 100%,shield 96%,breaker 92%,slinger 90% | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w53 m100 at 2181,932, 262 m off; camps 9/9/9/6 streets 0 23/63 27/75 32/90  troops 107 captain hidden foes 0
-  0.8 warrior falls
-     DOWN stage 0 inside ward captain hidden at -9,268: possessed/c2.0 88% 19m, breaker/c2.1 73% 1m, slinger/c2.2 12% 2m, axe/c2.3 88% 17m, singer/c2.4 100% 4m, shield/c2.5 89% 19m, breaker/c2.6 90% 21m, slinger/c2.7 90% 12m
-  0.8 ranger falls
-     DOWN stage 0 inside ward captain hidden at -29,270: possessed/c2.0 88% 2m, breaker/c2.1 73% 19m, slinger/c2.2 6% 22m, axe/c2.3 88% 9m, singer/c2.4 100% 23m, shield/c2.5 89% 1m, breaker/c2.6 90% 3m, slinger/c2.7 90% 15m
-  0.9 ranger falls
-     DOWN stage 0 inside ward captain hidden at -25,257: possessed/c2.0 15% 11m, breaker/c2.1 63% 7m, axe/c2.3* 72% 3m, singer/c2.4 83% 19m, shield/c2.5 91% 2m, breaker/c2.6 86% 2m, slinger/c2.7* 73% 8m
-     breaker 50%,axe 66%,slinger 69% | w87 m100 r81 m100 r100 w100 m100 r0 m64 r100 w100 m100 at 2172,936, 266 m off; camps 9/9/0/6 streets 0 23+6/63 27/75 32/90  troops 104 captain hidden foes 6
-      | w99 m100 r65 m94 r100 w100 m100 r100 m100 r100 w100 m69 at 2171,932, 263 m off; camps 9/9/0/6 streets 0 28/63 27/75 32/90  troops 101 captain hidden foes 1
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2206,890, 221 m off; camps 9/9/0/6 streets 0 28/63 27/75 32/90  troops 101 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2219,813, 146 m off; camps 9/9/0/6 streets 0 28/63 27/75 32/90  troops 101 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2219,813, 146 m off; camps 9/9/0/6 streets 0 28/63 27/75 32/90  troops 101 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2217,797, 130 m off; camps 9/9/0/6 streets 0 28/63 27/75 32/90  troops 101 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2270,701, 85 m off; camps 9/9/0/6 streets 0 28/63 27/75 32/90  troops 101 captain hidden foes 0
-  3.2 warrior falls
-     DOWN stage 0 inside ward captain hidden at 95,24: war_bear/s2 96% 2m, spear/s2 70% 3m, war_bear/s2 99% 3m, war_bear/s2 98% 2m, slinger/s2 100% 7m, slinger/s2* 100% 8m
-     war_bear 84%,war_bear 84% | w0 m100 r100 m100 r100 w84 m100 r100 m100 r100 w52 m100 at 2285,694, 98 m off; camps 9/9/0/6 streets 0 28/63 27/75 31/90  troops 100 captain hidden foes 0
-  3.7 warrior falls
-     DOWN stage 0 inside ward captain hidden at 94,22: war_bear/s2 51% 7m, war_bear/s2* 100% 7m, war_bear/s2 8% 5m, slinger/s2 100% 10m, slinger/s2 100% 13m
-     war_bear 50%,war_bear 99%,war_bear 5% | w100 m100 r100 m100 r100 w0 m100 r100 m100 r100 w45 m100 at 1900,739, 298 m off; camps 9/9/0/6 streets 0 28/63 27/75 31/90  troops 100 captain hidden foes 0
-  3.7 warrior falls
-     DOWN stage 0 inside ward captain hidden at 90,22: war_bear/s2* 49% 5m, war_bear/s2 86% 4m, slinger/s2 100% 24m, slinger/s2 100% 26m
-      | w100 m100 r78 m100 r100 w100 m100 r22 m100 r100 w100 m100 at 1954,858, 302 m off; camps 9/9/0/6 streets 0 28/63 27/75 28/90  troops 97 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 1970,878, 303 m off; camps 9/9/0/6 streets 0 28/63 27/75 28/90  troops 97 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2085,938, 288 m off; camps 9/9/0/6 streets 0 28/63 27/75 28/90  troops 97 captain hidden foes 0
-     elf_sling 72% | w100 m100 r100 m100 r81 w100 m100 r100 m100 r100 w100 m100 at 2206,894, 224 m off; camps 9/9/0/6 streets 0 28/63 27/75 28/90  troops 97 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2219,817, 150 m off; camps 9/9/0/6 streets 0 27/63 27/75 28/90  troops 96 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2233,741, 83 m off; camps 9/9/0/6 streets 0 27/63 27/75 28/90  troops 96 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2318,654, 129 m off; camps 9/9/0/6 streets 0 27/63 27/75 28/90  troops 96 captain hidden foes 0
-     slinger 100%,slinger 46% | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2292,693, 104 m off; camps 9/9/0/6 streets 0 27/63 27/75 28/90  troops 96 captain hidden foes 0
-      | w82 m100 r100 m100 r100 w41 m100 r100 m100 r100 w100 m100 at 2300,674, 110 m off; camps 9/9/0/6 streets 0 27/63 27/75 26/90  troops 94 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2280,679, 90 m off; camps 9/9/0/6 streets 0 27/63 27/75 26/90  troops 94 captain hidden foes 0
-     spear 98%,war_bear 97%,slinger 93%,shield 55%,pyre 98%,dwarf_spear 91% | w91 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2296,604, 125 m off; camps 9/9/0/6 streets 0 27/63 27/75 26/90  troops 94 captain hidden foes 0
-     war_bear 29%,slinger 75%,pyre 59%,dwarf_spear 62%,spear 33% | w78 m100 r100 m100 r68 w100 m100 r69 m100 r100 w84 m100 at 2289,603, 119 m off; camps 9/9/0/5 streets 0 27/63 27/75 26/90  troops 93 captain hidden foes 0
-      | w94 m100 r100 m100 r100 w100 m100 r78 m100 r100 w78 m100 at 2288,602, 119 m off; camps 9/9/0/0 streets 0 27+1/63 27/75 26/90  troops 89 captain hidden foes 1
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2340,517, 215 m off; camps 9/9/0/0 streets 0 28/63 27/75 26/90  troops 89 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2380,436, 301 m off; camps 9/9/0/0 streets 0 28/63 27/75 26/90  troops 89 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2397,416, 328 m off; camps 9/9/0/0 streets 0 28/63 27/75 26/90  troops 89 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2399,418, 328 m off; camps 9/9/0/0 streets 0 28/63 27/75 26/90  troops 89 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w94 m100 r100 m100 r100 w100 m100 at 2429,386, 371 m off; camps 9/9/0/0 streets 0 28/63 27/75 26/90  troops 72 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2426,372, 380 m off; camps 9/9/0/0 streets 0 28/63 27/75 26/90  troops 67 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2429,370, 384 m off; camps 9/9/0/0 streets 0 28/63 27/75 26/90  troops 67 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2420,374, 375 m off; camps 9/9/0/0 streets 0 28/63 27/75 26/90  troops 67 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2417,374, 373 m off; camps 9/9/0/0 streets 0 28/63 27/75 26/90  troops 67 captain hidden foes 0
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2417,374, 373 m off; camps 9/9/0/0 streets 0 28/63 27/75 26/90  troops 67 captain hidden foes 2
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2417,374, 373 m off; camps 9/9/0/0 streets 0 28/63 27/75 26/90  troops 67 captain hidden foes 11
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2417,374, 373 m off; camps 9/9/0/0 streets 0 28/63 27/75 26/90  troops 67 captain hidden foes 13
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2417,374, 373 m off; camps 9/9/0/0 streets 0 28/63 27/75 26/90  troops 61 captain hidden foes 15
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2417,374, 372 m off; camps 9/9/0/0 streets 0 28/63 27/75 26/90  troops 61 captain hidden foes 13
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2417,374, 373 m off; camps 9/9/0/0 streets 0 28/63 27/75 26/90  troops 61 captain hidden foes 13
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2417,374, 373 m off; camps 9/9/0/0 streets 0 28/63 27/75 26/90  troops 61 captain hidden foes 2
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2417,374, 373 m off; camps 9/9/0/0 streets 0 28/63 27/75 26/90  troops 61 captain hidden foes 2
-      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 at 2417,374, 372 m off; camps 9/9/0/0 streets 0 28/63 27/75 26/90  troops 61 captain hidden foes 0
+     DOWN stage 0 inside ward captain hidden at -92,270: possessed/- 100% 2m, spear/- 100% 2m, slinger/- 100% 7m, dwarf_axe/- 100% 4m, hound/- 100% 2m, elf_spear/- 100% 3m, singer/- 100% 9m, spear/- 100% 1m
+      | w100 m100 r100 m100 r100 w100 m100 r85 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2098,942, 287 m off; camps 9/9/9/6 streets 0 23/63 27/75 32/90  troops 107 captain hidden foes 0
+     possessed 24%,possessed 56%,breaker 87%,slinger 100%,axe 94%,singer 100%,shield 10%,breaker 87%,slinger 80% | w5 m100 r45 m100 r100 w69 m100 r100 m100 r100 w90 m100 r100 m100 r100 w48 m78 r100 m100 r100 at 2178,927, 258 m off; camps 9/9/9/6 streets 0 23/63 27/75 32/90  troops 107 captain hidden foes 0
+  0.7 warrior falls
+     DOWN stage 0 inside ward captain hidden at -15,255: possessed/c2.0 56% 17m, breaker/c2.1 79% 3m, slinger/c2.2 100% 17m, axe/c2.3 54% 3m, singer/c2.4 100% 18m, shield/c2.5 0% 15m, breaker/c2.6 87% 15m, slinger/c2.7 77% 8m
+     breaker 11% | w100 m100 r83 m100 r100 w86 m100 r100 m100 r100 w82 m100 r100 m100 r80 w100 m100 r83 m100 r100 at 1890,691, 300 m off; camps 9/9/0/6 streets 0 26/63 27/75 32/90  troops 101 captain hidden foes 3
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 1900,738, 298 m off; camps 9/9/0/6 streets 0 26/63 27/75 32/90  troops 100 captain hidden foes 0
+     elf_sling 89% | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 1919,787, 295 m off; camps 9/9/0/6 streets 0 26/63 27/75 32/90  troops 100 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 1983,891, 303 m off; camps 9/9/0/6 streets 0 25/63 27/75 32/90  troops 99 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2104,939, 282 m off; camps 9/9/0/6 streets 0 25/63 27/75 32/90  troops 99 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2217,879, 211 m off; camps 9/9/0/6 streets 0 25/63 27/75 32/90  troops 99 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2213,780, 113 m off; camps 9/9/0/6 streets 0 25/63 27/75 32/90  troops 99 captain hidden foes 0
+     war_bear 100%,spear 96%,war_bear 100%,war_bear 100%,slinger 100%,slinger 100% | w61 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2286,693, 99 m off; camps 9/9/0/6 streets 0 25/63 27/75 32/90  troops 99 captain hidden foes 0
+  3.5 warrior falls
+     DOWN stage 0 inside ward captain hidden at 93,21: war_bear/s2 86% 3m, spear/s2 51% 2m, war_bear/s2 93% 3m, war_bear/s2 93% 2m, slinger/s2 100% 13m, slinger/s2 100% 9m
+  3.5 warrior falls
+     DOWN stage 0 inside ward captain hidden at 97,25: war_bear/s2 86% 2m, spear/s2 51% 3m, war_bear/s2 93% 4m, war_bear/s2 93% 6m, slinger/s2 100% 9m, slinger/s2 100% 6m
+  3.6 warrior falls
+     DOWN stage 0 inside ward captain hidden at 91,21: war_bear/s2 84% 5m, spear/s2* 45% 4m, war_bear/s2* 93% 4m, war_bear/s2 93% 2m, slinger/s2 100% 22m, slinger/s2 100% 20m
+  3.6 warrior falls
+     DOWN stage 0 inside ward captain hidden at 96,23: war_bear/s2 84% 2m, spear/s2 42% 1m, war_bear/s2 92% 2m, war_bear/s2 93% 3m, slinger/s2* 100% 20m, slinger/s2 100% 21m
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m54 r100 at 1865,631, 328 m off; camps 9/9/0/6 streets 0 25/63 27/75 31/90  troops 98 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 1899,737, 298 m off; camps 9/9/0/6 streets 0 25/63 27/75 31/90  troops 98 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 1953,857, 302 m off; camps 9/9/0/6 streets 0 25/63 27/75 31/90  troops 98 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2060,932, 292 m off; camps 9/9/0/6 streets 0 25/63 27/75 31/90  troops 98 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2185,909, 239 m off; camps 9/9/0/6 streets 0 25/63 27/75 31/90  troops 98 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2215,793, 125 m off; camps 9/9/0/6 streets 0 25/63 27/75 31/90  troops 98 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2229,743, 83 m off; camps 9/9/0/6 streets 0 25/63 27/75 31/90  troops 98 captain hidden foes 0
+     war_bear 73%,war_bear 93%,war_bear 44%,slinger 100%,slinger 100% | w78 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w52 m100 r100 m100 r100 at 2291,697, 105 m off; camps 9/9/0/6 streets 0 25/63 27/75 31/90  troops 98 captain hidden foes 0
+     war_bear 13%,slinger 59%,slinger 12% | w41 m75 r100 m100 r100 w100 m100 r100 m100 r100 w94 m100 r100 m100 r80 w72 m100 r100 m100 r100 at 2299,694, 112 m off; camps 9/9/0/6 streets 0 25/63 27/75 29/90  troops 96 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2291,669, 101 m off; camps 9/9/0/6 streets 0 25/63 27/75 26/90  troops 93 captain hidden foes 0
+     spear 94%,war_bear 100%,slinger 100%,shield 100%,pyre 100%,dwarf_spear 94% | w89 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2289,604, 119 m off; camps 9/9/0/6 streets 0 25/63 27/75 26/90  troops 93 captain hidden foes 0
+  7.2 warrior falls
+     DOWN stage 0 inside ward captain hidden at 96,-68: spear/c3.0 42% 3m, war_bear/c3.1 84% 3m, slinger/c3.2 99% 5m, shield/c3.3 86% 3m, pyre/c3.4* 99% 5m
+  7.2 warrior falls
+     DOWN stage 0 inside ward captain hidden at 96,-65: spear/c3.0* 12% 2m, war_bear/c3.1 79% 6m, slinger/c3.2* 93% 5m, shield/c3.3 76% 5m, pyre/c3.4 96% 3m
+     war_bear 76%,slinger 89%,shield 49%,pyre 83%,dwarf_spear 47% | w0 m100 r100 m100 r100 w48 m100 r100 m100 r100 w0 m100 r100 m100 r100 w47 m100 r100 m100 r100 at 2286,602, 118 m off; camps 9/9/0/5 streets 0 25/63 27/75 26/90  troops 92 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w71 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 1893,705, 299 m off; camps 9/9/0/0 streets 0 27/63 27/75 26/90  troops 87 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 1893,705, 299 m off; camps 9/9/0/0 streets 0 27/63 27/75 26/90  troops 87 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 1916,790, 299 m off; camps 9/9/0/0 streets 0 27/63 27/75 26/90  troops 87 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 1991,897, 302 m off; camps 9/9/0/0 streets 0 27/63 27/75 26/90  troops 87 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2114,938, 278 m off; camps 9/9/0/0 streets 0 27/63 27/75 26/90  troops 87 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2221,869, 201 m off; camps 9/9/0/0 streets 0 27/63 27/75 26/90  troops 87 captain hidden foes 0
+     axe 92%,singer 95% | w86 m100 r100 m100 r100 w100 m100 r100 m100 r100 w83 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2210,756, 88 m off; camps 9/9/0/0 streets 0 27/63 27/75 26/90  troops 87 captain hidden foes 0
+      | w58 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2206,755, 86 m off; camps 9/9/0/0 streets 0 25/63 27/75 26/90  troops 85 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2261,688, 74 m off; camps 9/9/0/0 streets 0 25/63 27/75 26/90  troops 85 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2336,605, 160 m off; camps 9/9/0/0 streets 0 25/63 27/75 26/90  troops 85 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2370,481, 261 m off; camps 9/9/0/0 streets 0 25/63 27/75 26/90  troops 85 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2380,435, 302 m off; camps 9/9/0/0 streets 0 25/63 27/75 26/90  troops 85 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2420,373, 376 m off; camps 9/9/0/0 streets 0 25/63 27/75 26/90  troops 85 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2331,278, 416 m off; camps 9/9/0/0 streets 0 25/63 27/75 26/90  troops 68 captain hidden foes 2
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2239,183, 489 m off; camps 9/9/0/0 streets 0 25/63 27/75 26/90  troops 62 captain hidden foes 4
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2117,198, 478 m off; camps 9/9/0/0 streets 0 25/63 27/75 26/90  troops 62 captain hidden foes 2
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2013,279, 429 m off; camps 9/9/0/0 streets 0 25/63 27/75 26/90  troops 62 captain hidden foes 2
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 1932,383, 387 m off; camps 9/9/0/0 streets 0 25/63 27/75 26/90  troops 62 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 1880,504, 351 m off; camps 9/9/0/0 streets 0 25/63 27/75 26/90  troops 62 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 1899,590, 301 m off; camps 9/9/0/0 streets 0 25/63 27/75 26/90  troops 62 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 1997,501, 257 m off; camps 9/9/0/0 streets 0 25/63 27/75 26/90  troops 62 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2105,428, 257 m off; camps 9/9/0/0 streets 0 25/63 27/75 26/90  troops 62 captain hidden foes 0
+     spear 4%,war_bear 96%,slinger 96%,possessed 60%,axe 78%,altar 94%,elf_sling 93%,spear 76% | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2202,408, 263 m off; camps 8/9/0/0 streets 0 25/63 27/75 26/90  troops 61 captain hidden foes 0
+      | w100 m100 r100 m100 r100 w92 m74 r100 m100 r100 w85 m100 r100 m100 r83 w100 m100 r100 m100 r84 at 2193,404, 266 m off; camps 0/9/0/0 streets 0 29/63 27/75 26/90  troops 55 captain hidden foes 0
+     axe 89%,war_bear 97%,slinger 99%,dwarf_axe 93%,singer 99%,spear 74%,war_bear 99%,slinger 99%,axe 93% | w61 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2260,410, 270 m off; camps 0/9/0/0 streets 0 29/63 27/75 26/90  troops 55 captain hidden foes 0
+     war_bear 54%,slinger 99%,dwarf_axe 85%,singer 62%,spear 70%,war_bear 78%,slinger 42%,axe 33% | w73 m16 r100 m100 r100 w63 m100 r100 m100 r100 w57 m100 r100 m100 r66 w44 m56 r100 m100 r100 at 2255,408, 270 m off; camps 0/8/0/0 streets 0 29/63 27/75 26/90  troops 54 captain hidden foes 0
+  16.1 speaking
+     war_bear 35% | w36 m100 r100 m100 r57 w29 m100 r100 m100 r100 w38 m52 r100 m71 r50 w51 m78 r100 m42 r100 at 2250,409, 268 m off; camps 0/0/0/0 streets 0 33/63 27/75 26/90  troops 50 captain hidden foes 4
+  16.6 speaking
+      | w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 w100 m100 r100 m100 r100 at 2269,405, 276 m off; camps 0/0/0/0 streets 0 33/63 27/75 26/90  troops 49 captain hidden foes 1
