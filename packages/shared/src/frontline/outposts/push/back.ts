@@ -21,7 +21,7 @@ import { PUSH } from './tuning.ts';
 export function pushBack(s: Round, a: OutpostsAround): void {
   const { o, now } = s, q = PUSH.back; if (a.online <= 0) turnBack(s); if (!o.pushes) return; if (a.online > 0) goOn(s, a); const set = (k: number, p: Push): void => { o.pushes = o.pushes!.map((was, j) => (j === k ? p : was)); };
   o.pushes.forEach((p, k) => {
-    const { party, ...rest } = p, off = (wait: number): void => { set(k, { ...rest, nextAt: now + wait }); if (party) a.news.push({ t: 'gathersOff', from: party.at, aim: party.aim }); }, pause = (): number => between(a.dice, q.rest[0], q.rest[1]) / Math.max(1, Math.min(q.oftener, p.people / q.few));
+    const { party, ...rest } = p, off = (wait: number): void => { set(k, { ...rest, nextAt: now + wait }); if (party) a.news.push({ t: 'gathersOff', from: party.at, aim: party.aim }); }, pause = (): number => between(a.dice, q.rest[0], q.rest[1]) / Math.max(1, Math.min(q.oftener, p.people / Math.max(q.few, p.knot * 0.75)));
     if (a.online <= 0) { if (party) off(q.first); return; }
     if (!party) {
       if (p.nextAt === undefined) { set(k, { ...p, nextAt: p.since + q.first }); return; } if (now < p.nextAt || p.force < q.from) return; const next = plan(s, a, p, k); if (!next) { set(k, { ...p, nextAt: now + q.waits }); return; }
