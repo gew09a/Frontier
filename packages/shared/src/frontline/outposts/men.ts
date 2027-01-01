@@ -142,7 +142,7 @@ export function blows(a: { men: number }, b: { men: number }, dt: number, x = 1,
 export function walk(s: Round, seen: ReadonlySet<string>, arrive: (b: Band, site: number) => void): void {
   const { o, net, plan } = s, done = new Set<Band>(), stand = meet(s, seen);
   for (const b of [...o.bands]) {
-    if (stand.has(b) || b.men < 0.5 || seen.has(`band:${b.id}`)) continue;
+    if (seen.has(`band:${b.id}`)) b.metAt = s.now; if (stand.has(b) || b.men < 0.5 || seen.has(`band:${b.id}`)) continue;
     const next = siteNo(net, b.via[0] ?? ''), leg = legOf(plan, b), w = next < 0 ? null : warAt(net, o, next), foe = b.job === 'join' && b.via.length > 1 && w && w.by !== null && w.by !== b.side && w.men >= 0.5;
     if (foe && leg - b.at < CLASH.meet) { if (!seen.has(b.via[0]!)) blows(b, w, s.dt, 1, CLASH.gives[Math.min(4, Math.floor(w.built)) as 0]); continue; }
     b.at += (paceOf(b) * s.dt) / 1000;

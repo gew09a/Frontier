@@ -2,7 +2,7 @@ import { onSheet } from '@frontier/shared';
 import { nodeById } from '@frontier/shared/crafts';
 import { HANDLES } from '@frontier/shared/frontline';
 import {
-  DIVING, DUNGEONS, FINDS, GOODS, HORSES, RIDE, STEEDS, THINGS, WORLD_ABILITIES, apart, arrivalMs, chargeAt, goodOf, isSteed, lineOfSightBlocked,
+  DIVING, DUNGEONS, FINDS, GOODS, HORSES, RIDE, STEEDS, THINGS, WORLD_ABILITIES, apart, arrivalMs, chargeAt, goodOf, isSteed, hiddenFromAbove, lineOfSightBlocked,
   type FindId, type Ability, type CastFailReason, type ClientMsg, type CollisionWorld,
 } from '@frontier/shared';
 import type { EventBus, Intents } from '../contracts.ts';
@@ -28,6 +28,8 @@ const PING_GAP_MS = 600;
 /** What the server calls the wait before a thing gives way. */
 const CHANNEL_OF: Readonly<Record<string, string>> = { supply_crate: 'use_crate', siege_engine: 'use_engine', war_standard: 'use_standard', ...Object.fromEntries(['lever', 'wheel', 'chest', 'shrine', 'bell', 'thing'].map((k) => [`fixture_${k}`, 'use_fixture'])), ...Object.fromEntries(Object.keys(THINGS).map((t) => [t, `use_${t}`])), ...Object.fromEntries(Object.values(HANDLES).map((h) => [h.body, h.work])) };
 
+/** So high above the ground somebody is up on something, and not only on a step. */
+const ON_TOWER_M = 2;
 export interface GameIntents extends Intents {
   /** The hide of a beast I have beaten. */
   skin(id: number): void;
@@ -85,6 +87,8 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     if (distanceTo(t) > def.range || !levelIn(state.zoneDef, def.range, me, t)) return 'range';
     const world = d.world();
     const deep = me.mode === DIVING || t.mode === DIVING;
+    // Whoever stands on a tower of the Vhar sees over a fence, and is seen over it (server sim/combat/rules.ts, `canSee`).
+    if (world && state.front && t.kind === 'enemy' && t.y - world.height(t.x, t.z) > ON_TOWER_M) return hiddenFromAbove(world, me.x, me.y, me.z, t.x, t.y, t.z) ? 'los' : null;
     return world && lineOfSightBlocked(world, onSheet(me.x, me.sheet), me.z, onSheet(t.x, t.sheet), t.z, deep ? me.y : undefined, deep ? t.y : undefined) ? 'los' : null;
   };
 

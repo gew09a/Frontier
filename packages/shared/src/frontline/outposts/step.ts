@@ -1,6 +1,7 @@
 import { hypot } from '../../exact.ts';
 import { homeOf } from '../theatre.ts';
 import { landOf, type FrontPlan, type NodeId } from '../types.ts';
+import { aloneAt } from './ask.ts';
 import { layOf, wantOf, yields, type Lay } from './front.ts';
 import { grow, leaves, stir } from './grow.ts';
 import { hold, OTHER, tendHeld } from './held.ts';
@@ -25,8 +26,8 @@ import type { Net, OutpostId, Side, SiteId } from './types.ts';
  * Where somebody looks on men of flesh fight it out and report; everywhere else it goes by numbers. With nobody on nobody marches and nothing falls: only hammers go on.
  */
 export type OutpostNews =
-  /** Somebody has thrown the others out of it, and has to hold it now. */
-  | { t: 'outpostTaken'; id: OutpostId; by: Side; was: Side | null }
+  /** Somebody has thrown the others out of it, and has to hold it now. `alone`: nobody can come and join it as things stand (ask.ts, `whyAlone`). */
+  | { t: 'outpostTaken'; id: OutpostId; by: Side; was: Side | null; alone?: 'far' | 'between' }
   /** It is somebody's from now on. `why`: men have come and it is joined to their ground; whoever held it was gone; its men have run off; the ground round it has fallen to them; they have taken it apart and gone; by order. */
   | { t: 'outpost'; id: OutpostId; by: Side | null; was: Side | null; why: 'joined' | 'back' | 'starved' | 'swept' | 'manned' | 'left' | 'order' }
   /** Shut in, and at the end of their time: one of the enslaved among them walks off. A place of theirs is shut in, or not any more. */
@@ -65,6 +66,8 @@ export function tendOutposts(plan: FrontPlan, o: OutpostsWar, p: Places, dt: num
 }
 /** On whose ground there is fighting now: the place behind it gives what it has kept back. */
 function brokenIn(net: Net, o: OutpostsWar): ReadonlySet<NodeId> { const out = new Set<NodeId>(); for (const s of net.sites) if (s.post?.of && (o.posts[s.post.id]?.heat ?? 0) >= HEAT.hot) out.add(s.post.of); return out; }
+/** So long after the last blow they are still at it. */
+const MET_MS = 5 * 60_000;
 const NOBODY: ReadonlySet<string> = new Set();
 const outOf = (plan: FrontPlan, b: Band): OutpostNews => ({ t: 'bandOut', ms: etaMs(plan, b), band: b.id, side: b.side, job: b.job, ...(b.why ? { why: b.why } : {}), men: b.men, load: b.load, from: b.home, to: b.via.at(-1)! });
 
@@ -74,7 +77,7 @@ function change(s: Round, a: OutpostsAround, id: OutpostId, w: OutpostWar, by: S
 }
 /** Thrown out: whoever has lost it hears of it, those behind him as well; and whoever has it now has to hold it. */
 function taken(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: OutpostWar, by: Side, men: number): void {
-  const was = w.held ? w.held.was : w.by; hold(s, w, by, men); /* Theirs look round at once for who is to close it. */ if (by === 'ours') { s.o.lookAt = s.now; s.o.phase = 0; } stir(s, i, OTHER[by]); stir(s, i, by, 0.5); w.heat = Math.max(w.heat, 1); a.news.push({ t: 'outpostTaken', id, by, was });
+  const was = w.held ? w.held.was : w.by; hold(s, w, by, men); /* Theirs look round at once for who is to close it. */ if (by === 'ours') { s.o.lookAt = s.now; s.o.phase = 0; } stir(s, i, OTHER[by]); stir(s, i, by, 0.5); w.heat = Math.max(w.heat, 1); const alone = by === 'ours' ? aloneAt(s.net, s.l, i) : null; a.news.push({ t: 'outpostTaken', id, by, was, ...(alone ? { alone } : {}) });
 }
 function arrive(s: Round, a: OutpostsAround, b: Band, i: number): void {
   const { net, o, p } = s, q = net.sites[i]!, w = warAt(net, o, i), id = q.id as OutpostId;
@@ -87,7 +90,7 @@ function arrive(s: Round, a: OutpostsAround, b: Band, i: number): void {
   // Those who have gathered for it (push/back.ts) come as one.
   if (b.why === 'back') { w.fight = { left: (w.fight?.left ?? 0) + b.men, came: (w.fight?.came ?? 0) + b.men, from: b.from, at: w.fight?.at ?? s.now }; a.news.push({ t: 'outpostAsked', id, men: Math.round(b.men) }); return; }
   // They were sent for whoever was there. If he is gone, more than are needed go back again: nobody is run over by a crowd that was meant for five of us.
-  const here = a.near?.[id] ?? 0, most = here > 0 || w.held ? Infinity : Math.max(0, PRESS.alone[Math.max(0, Math.min(3, Math.floor(s.alarm))) as 0] - (w.fight?.left ?? 0)), over = Math.floor(b.men - most);
+  const here = a.near?.[id] ?? 0, /* Whoever has just fought his way here does not turn round at the door. */ met = b.metAt !== undefined && s.now - b.metAt < MET_MS, most = here > 0 || w.held || met ? Infinity : Math.max(0, PRESS.alone[Math.max(0, Math.min(3, Math.floor(s.alarm))) as 0] - (w.fight?.left ?? 0)), over = Math.floor(b.men - most);
   if (over >= 1) { sendBack(s, b, over); b.men -= over; if (b.men < 0.5) return; }
   w.fight = { left: (w.fight?.left ?? 0) + b.men, came: (w.fight?.came ?? 0) + b.men, from: b.from, at: w.fight?.at ?? s.now }; a.news.push({ t: 'outpostAsked', id, men: Math.round(b.men) });
 }

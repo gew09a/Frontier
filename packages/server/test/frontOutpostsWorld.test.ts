@@ -49,6 +49,10 @@ describe('the front, where somebody stands before it', () => {
     // The others are gone as well, and nobody has said so.
     for (const e of g.theirs(d.id)) removeEntity(g.zone, e.id); expect(g.war(d.id).men).toBeGreaterThan(0.5); const y = m.f.yardOf(g.f.plan, d, 'theirs'); g.to(y.fire.x + 3, y.fire.z + 3); g.step(9000); expect(g.war(d.id).men).toBe(0); expect(g.o.raise.get(d.id) ?? 0).toBeGreaterThan(0);
   }, 120_000);
+  it('is manned by people one can see also where it lies in the ground of a place, right before its walls', () => {
+    const g = game(), net = m.f.outpostNet(g.f.plan), close = net.sites.flatMap((s) => (s.post && g.f.plan.nodes.some((n) => n.ring > 0 && Math.hypot(n.x - s.x, n.z - s.z) < n.r) ? [s.post] : [])); expect(close.length).toBeGreaterThan(10);
+    for (const d of [close[0]!, close[close.length >> 1]!]) { g.to(d.x + 55, d.z + 20); m.run.act(g.f, { t: 'front', d: { t: 'give', id: d.id, by: 'theirs', men: 4, built: 1 } }); g.step(8000); expect(g.war(d.id).men).toBe(4); expect(g.theirs(d.id).length, d.id).toBe(4); }
+  }, 120_000);
   it('comes back to them if nobody stays', () => {
     const g = game(), d = g.fire(); g.to(d.x + 40, d.z); g.step(3000); for (const e of g.theirs(d.id)) g.kill(e); g.to(d.x + 3, d.z + 3); g.step(27_000); expect(g.war(d.id).held?.by).toBe('ours'); const w = g.f.war.front!; w.bands = w.bands.filter((b) => b.side !== 'ours');
     g.to(d.x + 900, d.z); g.step(40_000); expect(g.war(d.id)).toMatchObject({ by: 'theirs' }); expect(g.war(d.id).held).toBeUndefined();

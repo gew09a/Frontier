@@ -510,6 +510,22 @@ The first zone of a continent that is drawn as a whole (docs/CONTINENT.md; `scri
 | Eight push east; after an hour twelve go north | | north, every half hour from then on: 2.1 2.9 3.7 3.7, without the push in the east 3.2 2.7 2.5 1.9 under today's rules; the quiet front they meet is at 1.8 instead of 3.0 | | |
 - **To try it:** `/post push` says what they make of the nearest push: how serious, the tip, where they dig in, who gathers where and when they come. `/post push 12` beside outposts of ours beyond the ring: as if twelve of us had just taken them, and the large party gathers at once. `/war fast 10` for the waiting. Tests: `server/test/frontPush.test.ts`; in the world and on the page in `frontOutpostsWorld.test.ts` and `client/test/front-outposts.test.ts` ("gather").
 
+### A camp under attack
+
+Server `outposts/defend.ts`, the legs `sim/ai/stand.ts` and `sim/ai/place.ts`. A camp (ground of `Net.keys`, tents and more) fights as one; a small node has nobody to call and stays what it was. Every man is as strong as anywhere else.
+
+- **The shout:** one of them is hit, or sees somebody; from a lookout or a tower 30 and 40 m off (`SEES_M`, the arrow of the page keeps 46 m away). Within about three seconds all of them know, and each knows all of us who are there.
+- **Tents:** everybody comes at once. **Earthworks:** the half that is nearest comes out, the others man the works and the lookouts, strike over them and shoot; with half of those outside down the rest falls back, and one has to go in. **Fort:** the gate is shut (`shut` on the wire, the piece `bar` in `yard.ts`, also across a road that goes through it), whoever shoots is up on a tower, and after seven seconds a squad comes out at whoever stands off. Behind it the gate stays open until it is over.
+- **Nobody sits still to be shot:** whoever is hit in his place by somebody he cannot get at comes out with half of those who are left, after three and a half seconds.
+- **A place** (`e.stand`) has a reach: whoever has one goes for nobody beyond it, over a fence only as far as his arm. Behind works, and up on a platform for whoever is further off than five metres, half of every blow gets to him (`coverOf`). Sight to and from a tower goes over a fence (`hiddenFromAbove`, on the page `Intents.ts`).
+- **It ends** when none of us is within 58 m for three and a half seconds: they go back to where they sat, whole again; who has fallen is missing until men come from the town.
+- **Nothing stands in the gateway:** what of the camp had its place there is taken down when the gate comes.
+- Tests: `server/test/frontCampFight.test.ts`.
+
+### Bots at the front
+
+`tests/bots/frontCampaign.ts` has a group play the larger fights on the real land: `camp:2` to `camp:4`, `hold`, `push:8`, `push:20`, `ring:shore.1` (round a place until it is shut in, then until its stores are down), `storm:shore.1` (at once, or with `WAR=` as the ring has left it). The group is `frontGroup.ts`; `frontWatch.ts` looks on and writes down whatever is odd: men who are counted and not there, who stand still, whom nobody can hurt, who sit by while the next man is killed, and who has set out against us and whether he came on foot; `frontStand.ts` sets the front up and knows the smallest ring round a place.
+
 ### How long it takes
 
 One block, `PACE` in `outposts/tuning.ts`; what it does is in `pace.ts`. The owner's measure (30 December): the first zone days or weeks on launch, the continent more than a year.

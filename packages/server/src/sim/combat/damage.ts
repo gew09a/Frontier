@@ -1,3 +1,4 @@
+import { coverOf } from '../ai/place.ts';
 import { AT_HOME, CLASSES, THREAT_PER_HEAL, WEAK_BELOW, rollDamage, rollHeal, talentMods, type School } from '@frontier/shared';
 import { DEEP_ABILITIES, blowWorth, gapMult } from '@frontier/shared/frontline';
 import { strikeMult } from '../../world/modifiers.ts';
@@ -79,7 +80,7 @@ export function damage(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec):
     attacker: { power: by.power, crit: by.crit, level: spec.sure ? dst.level : by.level, doneMult: by.done * strikeMult(zone, by, dst) * sharpened(by, dst) * apart(zone, by, dst, spec), critMult: by.critMult },
     defender: {
       armor: spec.sure ? 0 : dst.stats.armor, level: dst.level,
-      takenMult: ((dst.mods.taken * (1 - dst.stats.guard)) / crowdFactor(dst, 1)) * (spec.school === 'physical' ? dst.mods.takenPhysical : 1) * (dst.kind === 'player' ? hardened(dst, spec.school) : 1) * (blocked ? 1 - BLOCKED : 1),
+      takenMult: ((dst.mods.taken * (1 - dst.stats.guard)) / crowdFactor(dst, 1)) * (spec.school === 'physical' ? dst.mods.takenPhysical : 1) * (dst.kind === 'player' ? hardened(dst, spec.school) : 1) * (blocked ? 1 - BLOCKED : 1) * (dst.kind === 'enemy' && dst.stand && spec.kind !== 'dot' ? coverOf(zone, by.id, dst) : 1),
     },
     // Periodic damage never crits: a DoT is a promise, not a gamble.
   }, zone.rng, spec.kind !== 'dot' && !spec.sure);
