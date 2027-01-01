@@ -1,6 +1,2 @@
-storm:shore.5 after a ring by 5, power 118, seed 1: TAKEN after 36.7 min, 55 falls, 0 times nobody left, 115 fell; at first 50 men counted, 53 standing, at the end 0 and 0
-   0.1 enemy | 23.3 captain out, camps down | 28.0 contested | 36.7 staging
-   0 the ring is shut | 27.9 the ring is open (o662 ours 15.0, o69 ours 18.0, o1 ours 25.0, o993 ours 4.8, o1115 ours 14.0, o658 ours 19.0, o732 ours 16.0, o910 ours 11.0, o418 ours 17.0, o461 ours 20.0; towns next to it 10)
-storm:shore.5 after a ring by 5, power 118, seed 2: NOT TAKEN after 49.9 min, 99 falls, 7 times nobody left, 120 fell; at first 50 men counted, 53 standing, at the end 98 and 90
-   0.1 enemy | 24.1 captain out, camps down | 27.2 contested | 33.4 enemy | 38.1 nobody left | 43.9 nobody left | 44.8 nobody left | 47.2 nobody left | 48.1 nobody left | 49.0 nobody left | 49.9 nobody left
-   0 the ring is shut | 27.1 the ring is open (o662 ours 15.0, o69 ours 18.0, o1 ours 23.0, o993 ours 5.0, o1115 ours 14.0, o658 ours 19.0, o732 ours 16.0, o910 ours 11.0, o418 ours 17.0, o461 ours 20.0; towns next to it 10) | 33.3 the ring is shut
+storm:shore.5 at once by 24, power 118, seed 1: NOT TAKEN after 60.1 min, 491 falls, 0 times nobody left, 980 fell; at first 155 men counted, 155 standing, at the end 114 and 72
+   0.1 enemy
