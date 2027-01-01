@@ -50,7 +50,7 @@ describe('the ground of a place that is being surrounded', () => {
   it('gets one of the larger attacks in eight to ten minutes, however many of them the whole zone is good for', () => {
     const p = play(false), ground = (): { id: OutpostId; x: number; z: number }[] => net().sites.flatMap((q) => (q.post?.of === TOWN.id ? [{ id: q.post.id, x: q.x, z: q.z }] : [])), half = [...ground()].sort((a, b) => a.z - b.z).slice(0, Math.ceil(ground().length / 2)); for (const q of half) p.give(q.id, 'ours', 9, 3); p.pass(12, { near: 12 });
     p.bands.clear(); p.pass(90, { near: 12, each: () => { p.w.front!.pressAt = p.w.now; for (const q of half) if (p.w.front!.posts[q.id]!.by !== 'ours') p.give(q.id, 'ours', 9, 3); } }); expect(isShut(p.w)).toBe(false);
-    const at = new Set<string>(ground().map((q) => q.id)), came = [...p.bands.values()].filter((b) => b.why === 'retake' && at.has(b.via.at(-1)!) && half.some((q) => q.id === b.via.at(-1))); expect(came.length).toBeGreaterThan(3); expect(came.length).toBeLessThanOrEqual(12);
+    const came = [...p.bands.values()].filter((b) => { const q = net().sites[siteNo(net(), b.via.at(-1)!)]!; return b.why === 'retake' && b.side === 'theirs' && Math.hypot(q.x - TOWN.x, q.z - TOWN.z) < 620; }); expect(came.length).toBeGreaterThan(3); expect(came.length).toBeLessThanOrEqual(12);
   }, 240_000);
 });
 describe('a ring that has been broken open', () => {

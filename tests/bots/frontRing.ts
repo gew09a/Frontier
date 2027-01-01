@@ -102,7 +102,7 @@ export function playRing(part: NodeId, crew: number | ClassId[], seed: number, o
       if (!there || all || off(q, big) < 45) { if (there && off(q, big) < 70) { g.hunt([...foesAt(r, big, 70), ...menOf(a, big.id)]); return; } g.to(big, 6); return; }
       const camp = f.war.nodes[n.id].before ? g.team[0]! && { x: big.x + ((homeOf(f.plan).x - big.x) / far(homeOf(f.plan), big)) * 140, z: big.z + ((homeOf(f.plan).z - big.z) / far(homeOf(f.plan), big)) * 140 } : big; g.to(camp, 12); return;
     }
-    const danger = asked.filter((d) => off(q, d) < (closed ? 1e6 : 130) && !rest.some((p) => off(p, d) < off(q, d))).sort((x, y) => off(q, x) - off(q, y))[0];
+    const danger = asked.filter((d) => off(q, d) < (shut ? 1e6 : 130) && !rest.some((p) => off(p, d) < off(q, d))).sort((x, y) => off(q, x) - off(q, y))[0];
     if (danger) { g.doing = `meeting whoever comes for ${danger.id}`; if (o.posts[danger.id]!.by !== 'ours') { take(r, danger); return; } const all = foesAt(r, danger, 60); if (all.length && off(q, danger) < 60) { g.hunt(all); return; } g.to(danger, 6); return; }
     const l = layFor(f), aimed = q.aim >= 0 ? net.sites[q.aim]!.post! : null, p = aimed && o.posts[aimed.id]!;
     if (aimed && p!.by === 'ours') { taken++; mine.add(aimed.id); w.say(`${q.mark}${aimed.id} joined, ${((a.now - q.began) / MIN).toFixed(1)} min for it`); q.aim = -1; }

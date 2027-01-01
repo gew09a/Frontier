@@ -102,7 +102,7 @@ export const MESH = {
   /** A few men out of a small node go against the nearest of ours, once in so long in all of the zone, and once more as often for every `per` of us who are on; with nobody on not at all. The node keeps one. */
   push: { every: 9 * MIN, per: 20, men: [2, 4], keeps: 1 },
   /** Of all they could take back: so much more does it count if it is what a town or a camp hangs on; and for what has fallen within so long. */
-  retake: { gate: 9, fresh: 5, within: 40 * MIN, /** At the ground of one and the same place only one of them in so long, like the blows at a ring: those who hold it are to get on with it, and not to stand in one attack after the other. */ every: [8 * MIN, 10 * MIN] },
+  retake: { gate: 9, fresh: 5, within: 40 * MIN, /** Within so many metres, a ring round a town and more, only one of them in so long, like the blows at a ring that is closed: those who are at it are to get on with it, and not to stand in one attack after the other. */ near: 1200, every: [8 * MIN, 10 * MIN] },
   /** A town strikes out by itself as soon as so much of the ground round it is ours: at first once in the first of these, with all of it ours in the second; so many men at first and at last. Once it is shut in: `ring`. */
   sally: { from: 0.35, every: [45 * MIN, 12 * MIN], men: [6, 14] },
   /**
