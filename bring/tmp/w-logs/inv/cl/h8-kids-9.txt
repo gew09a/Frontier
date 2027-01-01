@@ -1,0 +1,15 @@
+0 min: ours 23 (+0 -0, 0 fell to us by themselves), 301 men out, 1720 in places, surge 0.0
+   push   small 0 with 0.0 (none 0); camps 0 with 0.0, stage 0.0 most 0.0
+   quiet  small 18 with 3.0 (none 0); camps 5 with 9.0, stage 2.0 most 2.0
+   attacks 0, with 0; large none
+60 min: ours 32 (+6 -2, 4 fell to us by themselves), 298 men out, 1720 in places, surge 0.0
+   push   small 8 with 3.5 (none 0); camps 8 with 4.5, stage 1.4 most 2.0
+   quiet  small 3 with 3.0 (none 0); camps 1 with 9.0, stage 2.0 most 2.0
+   attacks 15, with 40; large none
+120 min: ours 41 (+12 -2, 7 fell to us by themselves), 369 men out, 1720 in places, surge 0.0
+   push   small 11 with 4.4 (none 0); camps 7 with 9.0, stage 2.0 most 2.4
+   quiet  small 6 with 2.7 (none 0); camps 2 with 13.0, stage 2.1 most 2.1
+   attacks 19, with 60; large none
+   they see [{"id":344,"since":4040000,"x":587,"z":-657,"tip":"o1049","mass":5.16,"people":3,"knot":3,"force":0.27,"ahead":["o28","o143","o0"],"town":"shore.5","nextAt":4760000}]
+the rules alone, a step of 15 s: 23.85 ms, half 19.97, 90 of 100 39.70, 99 65.16, 999 of 1000 77.76, worst 77.76
+24.51 ms a step, 12 s
