@@ -1,4 +1,4 @@
-import { cutOffAt, groundAt, type OutpostId, type SiteId, type WireOutpost } from '@frontier/shared/frontline';
+import { cutOffAt, groundAt, whyAlone, type OutpostId, type SiteId, type WireOutpost } from '@frontier/shared/frontline';
 import { outposts, type BandNow, type OutpostNow } from '../../game/outpostGround.ts';
 import { glyph, type Glyph } from '../atlas/glyphs.ts';
 import type { Sign, Tie } from '../atlas/marks.ts';
@@ -14,10 +14,13 @@ const hangs = (w: WireOutpost): string => { const t = outposts.ties(w.id); if (o
 const stageOf = (w: WireOutpost): 0 | 1 | 2 | 3 | 4 => Math.min(4, Math.floor(w.lvl / 4)) as 0;
 export const postName = (id: OutpostId): string => cap(outposts.name(id).replace(/^the /, ''));
 export const isOurPost = (w: WireOutpost): boolean => w.by === 'ours' || w.held === 'ours';
+/** What keeps our soldiers from coming to one we hold; null: nothing. */
+function alongWith(id: OutpostId): string | null { const f = outposts.front(), why = f && whyAlone(f, id); return why === 'between' ? 'Our soldiers can\'t reach you here. Take the Vhar posts between here and our lines' : why === 'far' ? 'Our soldiers don\'t come this far. We need a settlement closer to here first' : null; }
 /** What is left to do for somebody who stands there. */
 export function postBoard(w: OutpostNow, now: number): Board {
   if (w.up !== undefined) return { line: 'Our banner is going up. Stay at the fire', bar: w.up, hot: true };
   if (w.foes) return { line: `The Vhar are attacking. ${cap(men(w.foes))} left`, bar: null, hot: true };
+  const alone = w.held === 'ours' ? alongWith(w.id) : null; if (alone) return { line: alone, bar: null, hot: true };
   if (w.held === 'ours') return { line: w.due === undefined ? 'Hold it. Our soldiers will set out soon' : w.due === 0 ? 'Our soldiers are here, but the way back to our lines is not open yet' : `Hold it. Our soldiers arrive in ${clock(w.due - (now - w.said))}`, bar: null, hot: true };
   if (w.held === 'theirs') return { line: 'The Vhar have taken it. Drive them out before more arrive', bar: null, hot: true };
   const k = stageOf(w);

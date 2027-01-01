@@ -112,7 +112,7 @@ function sayFront(plan: FrontPlan, n: OutpostNews): { text: string; loud: Loud; 
   if (n.t === 'outpostGoes') return null;
   const at = siteName(plan, n.id), post = n.id;
   switch (n.t) {
-    case 'outpostTaken': return n.by === 'ours' ? { text: `We have taken ${at}. Hold it until our soldiers arrive.`, loud: 'land', post } : { text: `The Vhar have stormed ${at}. Drive them out before more of them arrive.`, loud: 'land', bad: true, post };
+    case 'outpostTaken': return n.by === 'ours' ? { text: `We have taken ${at}. ${n.alone ? (n.alone === 'far' ? 'Our soldiers don\'t come this far yet.' : 'Our soldiers can\'t reach it: the Vhar still hold the posts in between.') : 'Hold it until our soldiers arrive.'}`, loud: 'land', post } : { text: `The Vhar have stormed ${at}. Drive them out before more of them arrive.`, loud: 'land', bad: true, post };
     case 'outpostAsked': return { text: `${n.men} Vhar soldiers are attacking ${at}.`, loud: 'land', bad: true, post };
     case 'outpostHeld': return n.by === 'ours' ? { text: `${Cap(at)} has been defended.`, loud: 'land', post } : null;
     case 'outpostGrown': return n.by === 'ours' && n.stage >= 2 ? { text: n.stage === 4 ? `Our soldiers have built a fort: ${at}.` : n.stage === 3 ? `Our soldiers have dug in at ${at.replace(/^the outpost /, 'their outpost ')}.` : `Our soldiers have set up a camp: ${at}.`, loud: n.stage === 4 ? 'land' : 'near', post } : null;

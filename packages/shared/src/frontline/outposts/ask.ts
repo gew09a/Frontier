@@ -4,7 +4,7 @@ import type { FrontPlan, NodeId } from '../types.ts';
 import { layOf, type Lay } from './front.ts';
 import { netOf, siteAt, siteNo } from './net.ts';
 import type { OutpostsWar, Places } from './state.ts';
-import type { OutpostDef, OutpostId, Side } from './types.ts';
+import type { Net, OutpostDef, OutpostId, Side } from './types.ts';
 
 /** What anybody else may ask of the front: whose ground a spot is, whether one is cut off there, and where the next outpost is. Whoever only asks needs nothing else of this folder. */
 export interface Front { readonly plan: FrontPlan; readonly o: OutpostsWar; readonly p: Places }
@@ -15,6 +15,11 @@ export function layNow(f: Front): Lay { let l = known.get(f.o); if (!l) { const 
 export function groundAt(f: Front, x: number, z: number): Side | 'held' | 'nobody' { const i = siteAt(f.plan, x, z); if (i < 0) return 'nobody'; const net = netOf(f.plan), post = net.sites[i]!.post; return layNow(f).side[i] ?? (post && f.o.posts[post.id]?.held ? 'held' : 'nobody'); }
 /** Behind their line: further in than the first row of theirs, or on ground of ours, or held by us, to which no way leads from the portal but through theirs. */
 export function cutOffAt(f: Front, x: number, z: number): boolean { const i = siteAt(f.plan, x, z); return i >= 0 && layNow(f).deep[i]! > 1; }
+/** Held by us, and no soldier of ours can join it: our men do not go so far before a place nearer to it is ours (`reachOf`), or theirs still sit between it and our ground. Null: nothing is in the way. */
+export function whyAlone(f: Front, id: OutpostId): 'far' | 'between' | null {
+  const net = netOf(f.plan), i = siteNo(net, id); return i < 0 ? null : aloneAt(net, layNow(f), i);
+}
+export const aloneAt = (net: Net, l: Lay, i: number): 'far' | 'between' | null => (!l.reach[i] ? 'far' : net.near[i]!.some((j) => l.side[j] === 'ours' && l.fed[j]) ? null : 'between');
 /** The nearest outpost or place of a side, as the crow flies; `manned`: only where somebody is. */
 export function nextSite(f: Front, x: number, z: number, side: Side, manned = false): { id: OutpostId | NodeId; x: number; z: number; far: number; men: number } | null {
   const net = netOf(f.plan), l = layNow(f); let best: ReturnType<typeof nextSite> = null;

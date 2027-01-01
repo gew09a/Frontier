@@ -1,6 +1,7 @@
 import { hypot } from '../../exact.ts';
 import { homeOf } from '../theatre.ts';
 import { landOf, type FrontPlan, type NodeId } from '../types.ts';
+import { aloneAt } from './ask.ts';
 import { layOf, wantOf, yields, type Lay } from './front.ts';
 import { grow, leaves, stir } from './grow.ts';
 import { hold, OTHER, tendHeld } from './held.ts';
@@ -23,8 +24,8 @@ import type { Net, OutpostId, Side } from './types.ts';
  * Where somebody looks on men of flesh fight it out and report; everywhere else it goes by numbers. With nobody on nobody marches and nothing falls: only hammers go on.
  */
 export type OutpostNews =
-  /** Somebody has thrown the others out of it, and has to hold it now. */
-  | { t: 'outpostTaken'; id: OutpostId; by: Side; was: Side | null }
+  /** Somebody has thrown the others out of it, and has to hold it now. `alone`: nobody can come and join it as things stand (ask.ts, `whyAlone`). */
+  | { t: 'outpostTaken'; id: OutpostId; by: Side; was: Side | null; alone?: 'far' | 'between' }
   /** It is somebody's from now on. `why`: men have come and it is joined to their ground; whoever held it was gone; its men have run off; the ground round it has fallen to them; they have taken it apart and gone; by order. */
   | { t: 'outpost'; id: OutpostId; by: Side | null; was: Side | null; why: 'joined' | 'back' | 'starved' | 'swept' | 'manned' | 'left' | 'order' }
   /** Shut in, and at the end of their time: one of the enslaved among them walks off. A place of theirs is shut in, or not any more. */
@@ -73,7 +74,7 @@ function change(s: Round, a: OutpostsAround, id: OutpostId, w: OutpostWar, by: S
 }
 /** Thrown out: whoever has lost it hears of it, those behind him as well; and whoever has it now has to hold it. */
 function taken(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: OutpostWar, by: Side, men: number): void {
-  const was = w.held ? w.held.was : w.by; hold(s, w, by, men); /* Theirs look round at once for who is to close it. */ if (by === 'ours') { s.o.lookAt = s.now; s.o.phase = 0; } stir(s, i, OTHER[by]); stir(s, i, by, 0.5); w.heat = Math.max(w.heat, 1); a.news.push({ t: 'outpostTaken', id, by, was });
+  const was = w.held ? w.held.was : w.by; hold(s, w, by, men); /* Theirs look round at once for who is to close it. */ if (by === 'ours') { s.o.lookAt = s.now; s.o.phase = 0; } stir(s, i, OTHER[by]); stir(s, i, by, 0.5); w.heat = Math.max(w.heat, 1); const alone = by === 'ours' ? aloneAt(s.net, s.l, i) : null; a.news.push({ t: 'outpostTaken', id, by, was, ...(alone ? { alone } : {}) });
 }
 function arrive(s: Round, a: OutpostsAround, b: Band, i: number): void {
   const { net, o, p } = s, q = net.sites[i]!, w = warAt(net, o, i), id = q.id as OutpostId;
