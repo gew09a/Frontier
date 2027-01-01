@@ -45,7 +45,11 @@ export const MEN = {
   mps: 2.3, /** They look round for who is needed where once in so long, and so many parties set out at once at most, and are on the road together. */ look: 10 * S, atOnce: 4, about: { theirs: 28, ours: 10 },
   /** In one party. */ least: 2, most: { theirs: 6, ours: 4 },
   /** Nobody comes from further off than this. */ far: 3200, /** With nobody to spare anywhere, an outpost that matters so much less gives men to another. */ gives: 4,
-  /** What a place keeps at home: of theirs, a share of what it has when it is whole; ours, so many at the portal and in any other place. */ keeps: { share: 0.8, /** And where we have broken in on its ground: its reserve goes, and never those who hold the walls. */ reserve: 0.7, ours: 9, /** What is left of its soldiers may go out to the line; those who keep the walls stay (`WAR.garrison.perGrowth`). */ place: 9 },
+  /**
+   * Round each place of theirs so many men lie ready for the front, as a share of those who keep its streets; with all of them out nobody is left there who could push back, and new ones have to come by road (`MESH.empire`).
+   * Of those who keep the streets hardly anybody goes: so large a share of them stays, and where we have broken in on its ground this one. Of ours, `place` stay in any place of ours; who goes to our line waits there besides (ours/).
+   */
+  field: 0.6, keeps: { share: 0.95, reserve: 0.8, ours: 9, place: 9 },
 } as const;
 export const HEAT = {
   /** Where they have lost one, the next ones hear of it, and those behind them. */ next: 1, second: 0.45, /** One of theirs has fallen there. */ man: 0.06, most: 4, /** Half of it is forgotten in so long. */ half: 70 * MIN,

@@ -47,7 +47,7 @@ export function tendCut(s: Round, i: number, w: OutpostWar, here: number): Fate 
 export function tendShut(s: Round, ms: number, online: number, say: (id: NodeId, shut: boolean) => void): void {
   const { plan, net, o, l, p, now } = s, { shut } = backingOf(net, o, l), food = (o.food ??= {}), all = (o.towns ??= {}), q = MESH.siege;
   for (const d of plan.nodes) {
-    if (d.ring === 0) continue; if (p.side(d.id) !== 'theirs') { delete food[d.id]; delete all[d.id]; continue; } const t = all[d.id];
+    if (d.ring === 0) continue; if (p.side(d.id) !== 'theirs') { delete food[d.id]; delete all[d.id]; delete o.field?.[d.id]; continue; } const t = all[d.id];
     if (shut.has(d.id)) { if (t?.cut === undefined) { (all[d.id] ??= { sallyAt: now + MESH.sally.every[1] }).cut = now; say(d.id, true); } } else if (t?.cut !== undefined) { delete t.cut; delete t.reliefAt; say(d.id, false); }
     const had = food[d.id] ?? 1, now_ = shut.has(d.id) ? had - (ms / (q.hours[placeOf(d)] * sizeOfZone(landOf(d.id)) * HOUR)) * (online > 0 ? 1 : q.night) : had + ms / (q.fills * HOUR); if (now_ >= 1) delete food[d.id]; else food[d.id] = Math.max(0, now_);
   }

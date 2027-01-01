@@ -85,7 +85,7 @@ function step(g: Group, ms: number): void {
   act({ t: 'front', d: { t: 'raise', id } }); g.met = false; if (rnd() < GUESS.walksOff) rest(g); else { g.do = 'hold'; if (!lay().reach[F.siteNo(net, id)]) { g.do = 'raise'; rest(g, 3 * MIN); } }
 }
 /** How hard it is for so many of us to take it just now. */
-const hard = (id: NodeId, n: number): number => { const z = PLACE_SIZE[placeOf(nodeOf(plan, id))]; return ((w.budget[id] ?? 0) / z.stands) * (z.people / Math.max(1, n)); };
+const hard = (id: NodeId, n: number): number => { const z = PLACE_SIZE[placeOf(nodeOf(plan, id))]; return (Math.min(z.stands, w.budget[id] ?? 0) / z.stands) * (z.people / Math.max(1, n)); };
 /** Several groups go for a place together, when enough of them are on. */
 function raid(online: number): void {
   const idle = net.sites.filter((s, i) => s.post && lay().side[i] !== 'ours').length < all * 0.1, free = (online <= 8 ? online : online * (idle ? GUESS.idlers : GUESS.joins)) - raids.reduce((m, r) => m + r.groups.reduce((a, g) => a + g.n, 0), 0), reach = F.reachOf(plan, (q) => (isOurs(w.nodes[q]) ? 'ours' : 'theirs'));
