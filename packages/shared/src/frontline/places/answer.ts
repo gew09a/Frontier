@@ -1,4 +1,5 @@
 import { route } from '../paths.ts';
+import { maySend, sendFrom } from '../outposts/ready.ts';
 import { alertIn, campMen, type NodeWar } from '../state.ts';
 import { aheadOf, isSeat, nodeOf } from '../theatre.ts';
 import { landOf, type FrontPlan, type NodeId } from '../types.ts';
@@ -41,9 +42,9 @@ export function answer(s: Rousing, id: NodeId, n: NodeWar): void {
   const ahead = aheadOf(plan, land), theirs = (o: NodeId): boolean => w.nodes[o].phase === 'enemy';
   // Behind the last land we know of there is more of their country, and no road of ours leads there: they simply come.
   if (ahead.length === 0) { pitch(s, id, n); return; }
-  const from = ahead.flatMap((l) => l.nodes).filter((o) => theirs(o.id) && (w.budget[o.id] ?? 0) >= ANSWER.party + ANSWER.keeps).map((o) => ({ id: o.id, way: route(plan, o.id, id, theirs, (r) => !isCut(plan, w, r)) })).filter((o) => o.way).sort((x, y) => x.way!.length - y.way!.length || w.budget[y.id]! - w.budget[x.id]!)[0];
+  const from = ahead.flatMap((l) => l.nodes).filter((o) => theirs(o.id) && maySend(plan, w, o.id, ANSWER.party, (w.budget[o.id] ?? 0) >= ANSWER.party + ANSWER.keeps)).map((o) => ({ id: o.id, way: route(plan, o.id, id, theirs, (r) => !isCut(plan, w, r)) })).filter((o) => o.way).sort((x, y) => x.way!.length - y.way!.length || w.budget[y.id]! - w.budget[x.id]!)[0];
   if (!from) return;
-  w.budget[from.id]! -= ANSWER.party; a.column = s.march(from.id, from.way!, ANSWER.party);
+  sendFrom(plan, w, from.id, ANSWER.party); a.column = s.march(from.id, from.way!, ANSWER.party);
   s.news.push({ t: 'column', node: id, from: from.id, men: ANSWER.party, convoy: a.column });
 }
 /** One more part stands, or one that has fallen stands again. */

@@ -1,4 +1,5 @@
 import { siegeStep } from '../outposts/mesh/cut.ts';
+import { sendFrom } from '../outposts/ready.ts';
 import { linksOf } from '../paths.ts';
 import { isWon, type NodeWar } from '../state.ts';
 import { WAR } from '../tuning.ts';
@@ -23,7 +24,7 @@ export function contest(s: Step, id: NodeId, n: NodeWar): void {
   if (c.why === 'taking' && c.wave < c.of && (now >= c.nextAt || (c.left < 0.5 && c.wave > 0 && now >= c.nextAt - WAR.waves.every + WAR.waves.breath))) {
     // From the neighbours who still belong to them; and a few always come out of the hills: a banner nobody shakes at would be no deed.
     const men = Math.max(1, Math.round(WAR.waves.men[kindAt(s.plan, id)][c.wave]! * (c.cut ? WAR.waves.cut : 1))), from = c.cut ? [] : linksOf(s.plan, id).map((l) => l.to).filter((o) => w.nodes[o].phase === 'enemy').sort((a, b) => menAt(w, b) - menAt(w, a)).slice(0, 2);
-    for (const o of from) w.budget[o] = Math.max(0, menAt(w, o) - (men * 0.5) / from.length);
+    for (const o of from) sendFrom(s.plan, w, o, (men * 0.5) / from.length);
     c.wave++; c.left += men; c.from = from; c.nextAt = now + WAR.waves.every;
     s.news.push({ t: 'wave', node: id, wave: c.wave, of: c.of, men, from });
   }
