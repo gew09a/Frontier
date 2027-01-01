@@ -1,51 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
-moved 3 fresh 4 stood after 11 min, gone 1
+ ✓ packages/client/test/edges.test.ts (6 tests) 39906ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17979ms
+     ✓ ranger at 0 ms round trip 14381ms
+     ✓ mage at 120 ms round trip 19627ms
+     ✓ ranger at 120 ms round trip 15265ms
+     ✓ mage at 200 ms round trip 20890ms
+     ✓ ranger at 200 ms round trip 15452ms
 
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
-men within 150 m 84 at this stretch of 139 m 22 all living 346 ms a step 3.45
-moved 31 hammers 13
-
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
-attack: seconds 167 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
-
- ✓ packages/server/test/frontOurLine.test.ts (10 tests) 32252ms
-   ✓ our own line, by the rules (7)
-     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 3067ms
-     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 1681ms
-     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1245ms
-     ✓ has an army that grows with the ground: the front is manned within the hour, however long it has become; whoever falls is missing for long 4708ms
-   ✓ our own line, where somebody stands behind it (3)
-     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 5659ms
-     ✓ holds a small attack without us, from behind it, and helps up who has gone down 7940ms
-     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1324ms
- ✓ packages/server/test/frontRules.test.ts (15 tests) 3395ms
-   ✓ a place of theirs (5)
-     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 501ms
-   ✓ what we hold (5)
-     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 532ms
-     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 665ms
- ✓ packages/server/test/frontAudit.test.ts (10 tests) 13443ms
-   ✓ nothing twice, nothing lost (6)
-     ✓ what somebody gives to a place, or has of it, is stored together with it 5486ms
-     ✓ a mark somebody walked away from is not put on when he makes something else 530ms
-   ✓ trust nothing (4)
-     ✓ whoever goes and comes back cannot blow the horn sooner for it 5907ms
- ✓ packages/server/test/frontWar.test.ts (5 tests) 14955ms
-   ✓ node 1, with flesh on it (5)
-     ✓ falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 11655ms
-     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 918ms
-     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 499ms
-     ✓ is fought over again as soon as the first of a warband stands before the banner 817ms
- ✓ packages/client/test/front-outposts.test.ts (8 tests) 3626ms
- ✓ packages/server/test/frontDoor.test.ts (6 tests) 644ms
-   ✓ the door to the second world (6)
-     ✓ does not wait for ever for one that is there and says nothing 316ms
-
- Test Files  6 passed (6)
-      Tests  54 passed (54)
-   Start at  14:04:28
-   Duration  69.66s (tests 99%, import 1%)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  14:04:54
+   Duration  45.44s (tests 88%, transform 10%, import 2%)
 
