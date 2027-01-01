@@ -1,1 +1,39 @@
-types clean
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ❯ packages/server/test/frontRing.test.ts (7 tests | 1 failed) 34933ms
+   ❯ a ring that is closed (5)
+     ✓ gets one blow in eight to ten minutes, a real one that is heard of before, mostly out of the town, where they are missing afterwards 8530ms
+     ✓ with five of us about gets about fifteen at a time 2707ms
+     ✓ holds by itself while nobody of us is there: fewer come, less often, and posts that have been dug in stand 10540ms
+     × keeps half of its men for its own walls: then only those go who would go hungry otherwise 3858ms
+     ✓ a large party that finds them gone home sets out as a small one 1728ms
+   ✓ a ring that has been broken open (1)
+     ✓ loses nothing for ten minutes; after that the stores fill slowly, and whoever has starved does not come back with the first man who gets through 4402ms
+   ✓ those who come to help a town that is being stormed (1)
+     ✓ come for whoever is in it, not for those who hold the roads round it, and whoever is stopped on the road is not replaced at once 3164ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/frontRing.test.ts > a ring that is closed > keeps half of its men for its own walls: then only those go who would go hungry otherwise
+AssertionError: expected 3 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 3
+
+ ❯ packages/server/test/frontRing.test.ts:41:62
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  20:07:55
+   Duration  39.44s (tests 89%, transform 9%, import 2%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontRing.test.ts,title=packages/server/test/frontRing.test.ts > a ring that is closed > keeps half of its men for its own walls%3A then only those go who would go hungry otherwise,line=41,column=62::AssertionError: expected 3 to be 1 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 1%0A+ 3%0A%0A ❯ packages/server/test/frontRing.test.ts:41:62%0A%0A
