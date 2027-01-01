@@ -43,17 +43,20 @@ async function hear(id: WorldId): Promise<void> {
 }
 
 /** Whether there is a second world behind this server. Asked of the first one, also from a page of the second, and asked again until it answers: a page may be there before its server is. */
-let there: Promise<boolean> | null = null;
+let there: Promise<Beside> | null = null;
 const AGAIN_MS = 2000;
-export const hasSecond = (): Promise<boolean> => (there ??= (async () => {
+/** `arena`: the Proving Ground, a server of its own under another address (server config.ts, ARENA_URL). */
+interface Beside { second: boolean; arena: string | null }
+const beside = (): Promise<Beside> => (there ??= (async () => {
   for (;;) {
     try {
       const r = await fetch('/api/config', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
-      if (r.ok) return ((await r.json()) as { worlds?: unknown[] }).worlds?.some((w) => w !== 'aldermark' && isWorldId(w)) === true;
+      if (r.ok) { const info = (await r.json()) as { worlds?: unknown[]; arena?: unknown }; return { second: info.worlds?.some((w) => w !== 'aldermark' && isWorldId(w)) === true, arena: typeof info.arena === 'string' && /^https?:\/\//.test(info.arena) ? info.arena : null }; }
     } catch { /* not there yet */ }
     await new Promise((done) => { setTimeout(done, AGAIN_MS); });
   }
 })());
+export const hasSecond = async (): Promise<boolean> => (await beside()).second;
 
 const LINE: Readonly<Record<WorldId, string>> = { aldermark: WORLDS.aldermark.blurb, frontline: WORLDS.frontline.blurb };
 /** Two clear choices, for the top of the start screen. Nothing at all where there is only one world; but a page of the second one always shows them, or whoever comes back to a server without it would never find the way home. */
@@ -65,6 +68,11 @@ export function createWorldChoice(parent: Element): HTMLElement {
     div('worlds__name', b, WORLDS[id].name); div('worlds__line', b, LINE[id]);
     b.addEventListener('click', () => { if (on) return; el.classList.add('is-going'); b.classList.add('is-on'); goTo(id); });
   }
-  void hasSecond().then((yes) => { el.hidden = !yes && AT_HOME; if (yes) for (const id of Object.keys(WORLDS) as WorldId[]) if (id !== WORLD.id) void hear(id); });
+  void beside().then(({ second, arena }) => {
+    el.hidden = !second && !arena && AT_HOME; if (second) for (const id of Object.keys(WORLDS) as WorldId[]) if (id !== WORLD.id) void hear(id);
+    if (!arena) return;
+    const b = h('a', 'worlds__one worlds__one--arena', el, { href: arena });
+    div('worlds__name', b, 'Proving Ground'); div('worlds__line', b, 'Fight other players, one, three or five to a side. Nothing is saved.');
+  });
   return el;
 }
