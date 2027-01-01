@@ -1,1 +1,12 @@
-types clean
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ tests/integration/sameEverywhere.test.ts (1 test) 443808ms
+   ✓ what both sides work out (1)
+     ✓ is the same with other sines: all towns, the lie of the land, what grows there, and all plans 443806ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  06:57:40
+   Duration  443.98s (tests 100%)
+
