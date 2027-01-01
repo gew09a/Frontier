@@ -1,20 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9: the map, the game clock and quests are as they were, and no time has passed
-kill -9: 9 nodes, day 2.222 (was 2.134, 3 s down), quest at 3/6, turned-in quest on cooldown for 294 s
-
-stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9 in the very moment a quest is turned in: player, quest and town always agree
-kill -9 while turning in a quest, 6 times: 3 stored completely, 3 not at all, 0 in between
-
- ✓ tests/integration/restart-world.test.ts (3 tests) 120344ms
-   ✓ restart: the living world (3)
-     ✓ kill -9: the map, the game clock and quests are as they were, and no time has passed 30121ms
-     ✓ kill -9 in the very moment a quest is turned in: player, quest and town always agree 72832ms
-     ✓ graceful: the map is stored to the last point of experience 17259ms
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 7075ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1502ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 704ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1788ms
 
  Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  09:27:28
-   Duration  129.48s (tests 93%, transform 6%, import 1%)
+      Tests  7 passed (7)
+   Start at  09:29:37
+   Duration  15.28s (tests 47%, transform 45%, import 9%)
 
