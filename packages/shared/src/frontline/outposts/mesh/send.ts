@@ -34,6 +34,8 @@ function townFor(s: Round, i: number, least: number): Giver | null {
   const { order, next, far } = waysTo(net, l, 'theirs', i, metres(s)); for (const j of order) { if (j === k || net.sites[j]!.post || far[j]! > MESH.camp.town * 1.3) continue; const n = canGive(s, j, false); if (n < least) continue; const chain = [j]; for (let q = j; q !== i;) { q = next[q]!; chain.push(q); } return { from: j, chain, can: n }; }
   return null;
 }
+/** So long they walk along it. */
+function walkMs(s: Round, chain: readonly number[]): number { const m = metres(s); let all = 0; for (let k = 0; k + 1 < chain.length; k++) { const i = chain[k]!, at = s.net.near[i]!.indexOf(chain[k + 1]!); if (at >= 0) all += m(s.net.of[i]![at]!); } return (all / MEN.mps) * 1000; }
 /** So many failures and nobody looks any further this time. */
 const TRIES = 10;
 /** `online`: with nobody of us on nobody is fetched from elsewhere. */
@@ -46,9 +48,11 @@ export function sendTheirs(s: Round, online: number): void {
     if (w.short !== undefined) { if (now < w.short && !s.l.push?.gathers.has(i)) return; delete w.short; }
     const lack = Math.round(want - w.men - (w.lent ?? 0) - coming(o, q.id, 'theirs')); if (lack > 0) list.push({ i, men: lack, v: weightOf(net, o, l, i, want) + (l.camp[i] ? 6 : 0) + felt(i) * PUSH.help.matters });
   });
-  list.sort((x, y) => y.v - x.v || x.i - y.i); let sent = 0, failed = 0, about = o.bands.filter((q) => q.side === 'theirs' && q.job === 'man').length; const most = MEN.about.theirs + s.alarm * 3 + 2 * Math.max(0, ...Object.values(s.ans).map((a) => a.more));
+  /* A town that lies behind the push itself keeps what it needs; the others give more. */ const behind = new Set((o.pushes ?? []).map((p) => p.town)); list.sort((x, y) => y.v - x.v || x.i - y.i); let sent = 0, failed = 0, about = o.bands.filter((q) => q.side === 'theirs' && q.job === 'man').length; const most = MEN.about.theirs + s.alarm * 3 + 2 * Math.max(0, ...Object.values(s.ans).map((a) => a.more));
   for (const { i, men } of list) {
-    if (sent >= MEN.atOnce || about >= most || failed >= TRIES) break; const least = Math.min(men, MEN.least), hard = online > 0 && felt(i) > PUSH.men.feels, near = l.camp[i] ? null : giverFor(s, i, least, false), g = near ?? (hard ? helpFor(s, i, least, (k) => canGive(s, k, false)) : null) ?? (l.camp[i] ? townFor(s, i, least) : null); if (!g) { failed++; continue; }
+    if (sent >= MEN.atOnce || about >= most || failed >= TRIES) break; const least = Math.min(men, MEN.least), hard = online > 0 && felt(i) > PUSH.men.feels, near = l.camp[i] ? null : giverFor(s, i, least, false), g = near ?? (hard ? helpFor(s, i, least, (k) => canGive(s, k, !behind.has(net.sites[k]!.id as NodeId))) : null) ?? (l.camp[i] ? townFor(s, i, least) : null); if (!g) { failed++; continue; }
+    // Whoever would not be there before the party leaves is not sent after it.
+    const party = o.pushes?.find((p) => p.party?.at === net.sites[i]!.id)?.party; if (party && now + walkMs(s, g.chain) > party.until + PUSH.back.waits) { failed++; continue; }
     const n = Math.min(men, g.can, l.camp[i] ? (hard ? PUSH.help.party : MESH.camp.party) : MESH.node.party); setOut(s, 'theirs', 'man', g.from, nextOf(g.chain), i, n, packs(s, g.from, n)); sent++; about++;
   }
   // Whoever is not needed on a quiet stretch any more goes back to his camp at once, whatever else is going on, and from there to where he is needed.

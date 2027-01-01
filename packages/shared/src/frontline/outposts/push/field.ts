@@ -20,10 +20,10 @@ export function fieldOf(net: Net, o: OutpostsWar, side: readonly (Side | null)[]
   const at = new Float64Array(net.sites.length), of = new Int8Array(net.sites.length).fill(-1), ahead = new Set<number>(), gathers = new Map<number, number>(), [full, none] = PUSH.before; let most = 0;
   // Whatever of ours has been taken within reach of the middle of a push, and not too long ago, is a part of it.
   const since = (o.sawAt ?? 0) - PUSH.part;
-  const lots = list.map((p) => net.sites.flatMap((s, i) => (side[i] !== 'theirs' && (warAt(net, o, i)?.won ?? -Infinity) >= since && hypot(s.x - p.x, s.z - p.z) < PUSH.together * 1.3 ? [s] : [])));
+  const lots = list.map((p) => net.sites.flatMap((s, i) => (side[i] !== 'theirs' && (warAt(net, o, i)?.won ?? -Infinity) >= since && hypot(s.x - p.x, s.z - p.z) < PUSH.together[1] ? [s] : [])));
   list.forEach((p, k) => {
     most = Math.max(most, p.force); const tip = net.sites[siteNo(net, p.tip)]!, lot = [...lots[k]!, tip];
-    net.sites.forEach((s, i) => { if (hypot(s.x - p.x, s.z - p.z) > PUSH.together * 1.3 + none) return; let m = Infinity; for (const t of lot) m = Math.min(m, hypot(t.x - s.x, t.z - s.z)); const v = p.force * Math.max(0, Math.min(1, (none - m) / (none - full))); if (v > at[i]!) { at[i] = v; of[i] = k; } });
+    net.sites.forEach((s, i) => { if (hypot(s.x - p.x, s.z - p.z) > PUSH.together[1] + none) return; let m = Infinity; for (const t of lot) m = Math.min(m, hypot(t.x - s.x, t.z - s.z)); const v = p.force * Math.max(0, Math.min(1, (none - m) / (none - full))); if (v > at[i]!) { at[i] = v; of[i] = k; } });
     if (p.party) gathers.set(siteNo(net, p.party.at), p.party.men);
     for (const id of p.ahead) { const i = siteNo(net, id); if (i < 0 || side[i] !== 'theirs') continue; ahead.add(i); if (p.force > at[i]!) { at[i] = p.force; of[i] = k; } }
   });

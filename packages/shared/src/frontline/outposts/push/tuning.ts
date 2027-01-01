@@ -5,10 +5,10 @@
 const MIN = 60_000;
 export const PUSH = {
   /** What one of us has taken counts 1 at its spot, and half as much after so long; less than `least` of it is nothing. */ half: 40 * MIN, least: 0.06,
-  /** It counts together with others within so many metres, the less the further off. */ together: 600,
+  /** It counts together with others: all of it within the first of these metres, nothing beyond the second. */ together: [250, 800],
   /** So many times as much does it count by how many of us are there: two who take one now and then are no push, and a crowd that takes a few is one. */ people: [1, 2, 4, 12, 24], counts: [0.1, 0.3, 1, 1.8, 2.6],
-  /** So much of it in one place is a push, from there on; with less than that it is none any more. And how serious that is to them, from nothing at the end of it. */ from: 3, ends: 1.5, much: [1.5, 3, 6.5, 14], force: [0, 0.3, 1, 1.3],
-  /** Whoever is within so many metres of what has been taken is there; whoever has been there counts half after so long. */ hears: 450, stays: 25 * MIN,
+  /** So much of it in one place is a push, from there on; with less than that it is none any more. And how serious that is to them, from nothing at the end of it. */ from: 3.5, ends: 1.7, much: [1.7, 3.5, 7.5, 16], force: [0, 0.3, 1, 1.3],
+  /** Whoever is within so many metres of what has been taken is there; whoever has been there counts half after so long. */ hears: 450, stays: 40 * MIN,
   /** What has been taken longer ago is no part of it any more: what lies before that is not before the push. */ part: 70 * MIN,
   /** So many of them at once, and so much strength all together: with two of them they have to share out what they have. */ most: 4, sum: 1.5,
   /** Before it lies whatever is so near to what has just been taken; up to there less and less. */ before: [220, 700],
@@ -18,8 +18,8 @@ export const PUSH = {
     /** On stretches where it is quiet meanwhile: a camp has so much less; of a hundred fires so many are left to the patrols; the plainer ones keep one man, the others two. */ calm: 0.35, bare: 25, plain: 5,
     /** From so much strength on anywhere they thin out elsewhere; there is quiet where less than the second of it is felt. */ thins: 0.3, feels: 0.08,
   },
-  /** Who comes to help: from camps of quiet stretches no further than that on foot, then from the town behind and the next one. So many in one party; so much more does it matter that somebody is sent there. */ help: { camp: 2200, town: 2600, party: 8, matters: 9 },
-  /** They dig in where it threatens to go: so many times as fast do earthworks get up there (`MESH.camp.takes`), and so much sooner are they begun. A fort takes its days as ever. */ dig: { fast: 14, top: 3 },
+  /** Who comes to help: from camps of quiet stretches no further than that on foot, then from the town behind and the next one. So many in one party; so much more does it matter that somebody is sent there. */ help: { camp: 2200, town: 3200, party: 8, matters: 9 },
+  /** They dig in where it threatens to go: so many times as fast do earthworks get up there (`MESH.camp.takes`), and so much sooner are they begun. A fort takes its days as ever. */ dig: { fast: 20, top: 3 },
   /**
    * And they push back: a camp or a town near it gathers a party, for everybody to see, and then it comes at the spot whose loss hurts us most. From so much strength on; the first time so long after it has
    * begun, and then again so long after the last one has left.

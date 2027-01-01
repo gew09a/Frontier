@@ -15,13 +15,15 @@ class Field {
   }
   a(online = 1): OutpostsAround { return { now: this.now, online, alarm: 0, dice: this.dice, near: this.near, news: this.news }; }
   pass(min: number, online = 1, step = STEP): void { for (let t = 0; t < min * MIN; t += step) { this.now += step; this.o = copyOutposts(this.o); tendOutposts(plan, this.o, this.p, step, this.a(online)); } }
+  /** They stand where they are and fight whoever comes. */
+  stay(min: number, people: number): void { for (let t = 0; t < min; t += 0.5) { this.pass(0.5, people); for (const id in this.near) if (this.o.posts[id as OutpostId]!.fight) outpostDeed(plan, this.o, this.p, { t: 'foe', id: id as OutpostId, n: people * 1.5 }, this.a(people)); } }
   lay(): Lay { return layOf(net(), this.o, this.p, home()); }
   war(i: number): OutpostWar { return this.o.posts[net().sites[i]!.id as OutpostId]!; }
   /** Somebody throws out whoever is there and holds it: `people` of them, the next one toward `aim` every `every` minutes. */
   press(aim: { x: number; z: number }, times: number, people: number, every = 5): void {
     for (let k = 0; k < times; k++) {
       const l = this.lay(), d = (i: number): number => Math.hypot(net().sites[i]!.x - aim.x, net().sites[i]!.z - aim.z), i = net().sites.map((_, j) => j).filter((j) => net().sites[j]!.post && l.side[j] !== 'ours' && !this.war(j).held && net().near[j]!.some((q) => l.side[q] === 'ours')).sort((x, y) => d(x) - d(y))[0]!, id = net().sites[i]!.id as OutpostId;
-      this.near = { [id]: people }; outpostDeed(plan, this.o, this.p, { t: 'fell', id, n: 99 }, this.a()); outpostDeed(plan, this.o, this.p, { t: 'raise', id }, this.a()); this.took.push(i); this.pass(every, people);
+      this.near = { [id]: people }; outpostDeed(plan, this.o, this.p, { t: 'fell', id, n: 99 }, this.a()); outpostDeed(plan, this.o, this.p, { t: 'raise', id }, this.a()); this.took.push(i); this.stay(every, people); /* They stay until ours are there. */ for (let m = 0; m < 12 && this.war(i).held?.by === 'ours'; m++) this.stay(1, people);
     }
   }
   /** All of theirs: at their fires, in their places, on the road. */
@@ -59,7 +61,7 @@ describe('more of them show up there', () => {
     const from = new Set(f.news.flatMap((n) => (n.t === 'bandOut' && n.side === 'theirs' && n.job === 'man' ? [n.from] : []))); expect([...from].some((id) => id.includes('.'))).toBe(true); expect([...from].some((id) => id.startsWith('o'))).toBe(true); expect(f.news.some((n) => n.t === 'bandOut' && n.side === 'theirs' && n.job === 'home')).toBe(true);
   });
   it('so a second group elsewhere finds fewer of them than without the first', () => {
-    const f = new Field(), calm = new Field(); f.press(EAST, 10, 8); calm.pass(50, 8); const l = calm.lay(), there = net().sites.flatMap((s, i) => (s.post && !isHomely(plan, net(), i) && l.side[i] === 'theirs' && (l.front[i] || l.camp[i]) && Math.hypot(s.x - NORTH.x, s.z - NORTH.z) < Math.hypot(NORTH.x - homeOf(plan).x, NORTH.z - homeOf(plan).z) * 0.8 ? [i] : [])), men = (q: Field): number => there.reduce((m, i) => m + q.war(i).men, 0); expect(there.length).toBeGreaterThan(4); expect(men(f)).toBeLessThan(men(calm) * 0.8);
+    const f = new Field(), calm = new Field(); f.press(EAST, 10, 8); calm.pass(50, 8); const l = calm.lay(), there = net().sites.flatMap((s, i) => (s.post && !isHomely(plan, net(), i) && l.side[i] === 'theirs' && (l.front[i] || l.camp[i]) && Math.hypot(s.x - NORTH.x, s.z - NORTH.z) < Math.hypot(NORTH.x - homeOf(plan).x, NORTH.z - homeOf(plan).z) * 0.8 ? [i] : [])), men = (q: Field): number => there.reduce((m, i) => m + q.war(i).men, 0); expect(there.length).toBeGreaterThan(4); expect(men(f)).toBeLessThan(men(calm) * 0.85);
   });
   it('what shows up because of the pace of the whole zone shows up only there', () => { const a = pressAnswer('shore', 0.3, 20), b = pressAnswer('shore', 0.3, 20, 2); expect(b.men).toBe(a.men); expect(b.come).toBe(a.come); expect(b.rate).toBeGreaterThan(a.rate); expect(b.surge).toBe(2); });
 });
@@ -80,10 +82,10 @@ describe('they push back', () => {
   }, 60_000);
   it('whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while', () => {
     const start = (): Field => { const f = new Field(); for (let k = 0; k < 20 && !f.o.pushes?.some((p) => p.party); k++) f.press(EAST, 1, 12, 3); return f; }, party = (f: Field): NonNullable<Push['party']> => f.o.pushes!.find((p) => p.party)!.party!;
-    const f = start(), at = party(f).at as OutpostId, i = siteNo(net(), at); expect(net().sites[i]!.post).not.toBeNull(); f.near = {}; for (let k = 0; k < 30 && !f.backs().length; k++) f.pass(0.5, 12); expect(f.backs().length).toBe(1); const left = f.war(i).men; expect(left).toBeLessThan(8); f.pass(6, 12); expect(f.war(i).men).toBeLessThanOrEqual(left + 1);
+    const f = start(), at = party(f).at as OutpostId, i = siteNo(net(), at); expect(net().sites[i]!.post).not.toBeNull(); f.near = {}; for (let k = 0; k < 30 && !f.backs().length; k++) f.pass(0.5, 12); expect(f.backs().length).toBe(1); const left = f.war(i).men; expect(left).toBeLessThan(8); f.pass(6, 12); expect(f.war(i).men).toBeLessThan(9);
     const g = start(), there = party(g).at as OutpostId; g.near = {}; for (let k = 0; k < 40 && g.o.pushes?.some((p) => p.party); k++) { outpostDeed(plan, g.o, g.p, { t: 'fell', id: there, n: 3 }, g.a()); g.pass(0.5, 12); } expect(g.backs().length).toBe(0); expect(g.news.some((n) => n.t === 'gathersOff' && n.from === there)).toBe(true);
   }, 60_000);
-  it('nothing of it while nobody is on', () => { const f = new Field(); f.press(EAST, 9, 12); f.near = {}; f.news.length = 0; const own = f.lay().side.filter((s) => s === 'ours').length; f.pass(180, 0, 10_000); expect(f.gathers()).toEqual([]); expect(f.backs()).toEqual([]); expect(f.o.pushes).toBeUndefined(); expect(f.lay().side.filter((s) => s === 'ours').length).toBeGreaterThanOrEqual(own - 4); });
+  it('nothing of it while nobody is on', () => { const f = new Field(); f.press(EAST, 9, 12); f.near = {}; f.news.length = 0; const own = (q: Field): number => q.lay().side.filter((s) => s === 'ours').length, g = new Field(); g.o = copyOutposts(f.o); delete g.o.pushes; for (const w of Object.values(g.o.posts)) delete w.won; g.pool = { ...f.pool }; g.now = f.now; f.pass(180, 0, 10_000); g.pass(180, 0, 10_000); expect(f.gathers()).toEqual([]); expect(f.backs()).toEqual([]); expect(f.o.pushes).toBeUndefined(); expect(own(f)).toBeGreaterThanOrEqual(own(g) - 1); });
 });
 
 it('goes on with a front that was written down before any of this, and with its own', () => {

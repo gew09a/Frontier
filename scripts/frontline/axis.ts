@@ -7,7 +7,7 @@ import { FRONT_PLAN as plan, advance, deed, landOf, newWar, nodeOf, type Deed, t
  * An evening of pushing toward one place, by numbers alone: where they answer, and with how many. The rules are the real ones; what people do is taken for granted (GUESS, the same as in front-pace.ts).
  *   WORLD=frontline FRONT=1 GROUPS=4,4,4 AIM=shore.5 HOURS=4 SEED=1 npx tsx scripts/frontline/axis.ts
  * GROUPS: who pushes toward AIM, one number for each group. SECOND='4,4@60:shore.1': from the 60th minute on two more groups go another way, and with STOP=60 the first ones go home then.
- * SKILL=0.5: half as quick with everything as people who know what they do. EVERY: minutes between two lines. TURN as in front-pace.ts. OUT=file: a line of JSON for each. SAY=1: every attack on us.
+ * SKILL=0.5: half as quick with everything as people who know what they do. EVERY: minutes between two lines. TURN as in front-pace.ts. OUT=file: a line of JSON for each. STEP=1000: as the server does it, to see what a step costs. SAY=1: every attack on us.
  */
 const MIN = 60_000, HOUR = 60 * MIN, SEED = Number(process.env.SEED ?? 1), HOURS = Number(process.env.HOURS ?? 4), EVERY = Number(process.env.EVERY ?? 30), SKILL = Number(process.env.SKILL ?? 1), STOP = Number(process.env.STOP ?? 1e9), SAY = process.env.SAY === '1';
 const GUESS = {
@@ -71,12 +71,12 @@ function line(): void {
   if (process.env.OUT) appendFileSync(process.env.OUT, `${JSON.stringify({ min: w.now / MIN, own, won, lost, before: avg(men(rim.filter((i) => far(i, 0) < BEFORE_M))), second: avg(men(rim.filter((i) => far(i, 1) < BEFORE_M))), quiet: avg(men(rim.filter((i) => far(i) > QUIET_M))), attacks })}\n`); attacks = [];
   for (const i of camps) { const id = net.sites[i]!.id, b = war(id as OutpostId).built; if (Math.floor(b) > Math.floor(grown.get(id) ?? b)) console.log(`   grown: ${id} to ${one(b)}, ${Math.round(far(i))} m from the last one taken`); grown.set(id, b); }
 }
-const t0 = performance.now(), end = HOURS * HOUR; let nextLine = 0, steps = 0;
+const STEP = Number(process.env.STEP ?? 15_000), took_: number[] = [], t0 = performance.now(), end = HOURS * HOUR; let nextLine = 0, steps = 0;
 while (w.now < end) {
   if (secondWho && w.now >= Number(secondMin) * MIN && !groups.some((g) => g.axis === 1)) comes(sizes(secondWho), 1); if (w.now >= STOP * MIN) groups = groups.filter((g) => g.axis === 1);
-  const online = groups.reduce((m, g) => m + g.n, 0), ms = online ? 15_000 : MIN, near: Partial<Record<OutpostId, number>> = {}, seen = new Set<string>(); now = {};
+  const online = groups.reduce((m, g) => m + g.n, 0), ms = online ? STEP : MIN, near: Partial<Record<OutpostId, number>> = {}, seen = new Set<string>(); now = {};
   for (const g of groups) if (g.at && w.now >= g.busy) { near[g.at] = (near[g.at] ?? 0) + g.n; if (war(g.at).fight) seen.add(g.at); }
   if (w.now >= nextLine) { line(); nextLine += EVERY * MIN; }
-  const r = advance(plan, w, { now: w.now + ms, online, near: {}, posts: { near, seen } }); steps++; w = r.war; hear(r.news); for (const g of groups) step(g, ms);
+  const begun = performance.now(), r = advance(plan, w, { now: w.now + ms, online, near: {}, posts: { near, seen } }); took_.push(performance.now() - begun); steps++; w = r.war; hear(r.news); for (const g of groups) step(g, ms);
 }
-line(); if (gathers.length) console.log(`gathered: ${gathers.join('; ')}`); console.log(`${((performance.now() - t0) / steps).toFixed(2)} ms a step, ${((performance.now() - t0) / 1000).toFixed(0)} s`); process.exit(0);
+line(); if (gathers.length) console.log(`gathered: ${gathers.join('; ')}`); const sorted = took_.slice(200).sort((a, b) => a - b), of = (q: number): string => (sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))] ?? 0).toFixed(2); console.log(`the rules alone, a step of ${STEP / 1000} s: ${avg(sorted).toFixed(2)} ms, half ${of(0.5)}, 90 of 100 ${of(0.9)}, 99 ${of(0.99)}, 999 of 1000 ${of(0.999)}, worst ${of(1)}`); console.log(`${((performance.now() - t0) / steps).toFixed(2)} ms a step, ${((performance.now() - t0) / 1000).toFixed(0)} s`); process.exit(0);

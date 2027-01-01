@@ -22,14 +22,14 @@ const round = (v: number, by: number): number => Math.round(v * by) / by;
 
 /** `near`: how many of us are at which outpost. `dt`: since somebody looked last. */
 export function seePushes(s: Round, near: Readonly<Partial<Record<OutpostId, number>>> | undefined, dt: number): void {
-  const { net, o, l, now, plan } = s, q = PUSH, had = o.pushes ?? [], lately = latelyTaken(net, o, l.side, now), at = (i: number): { readonly x: number; readonly z: number } => net.sites[i]!; if (!lately.length) { delete o.pushes; return; }
+  const { net, o, l, now, plan } = s, q = PUSH, [whole_, apart] = q.together, had = o.pushes ?? [], lately = latelyTaken(net, o, l.side, now), at = (i: number): { readonly x: number; readonly z: number } => net.sites[i]!; if (!lately.length) { delete o.pushes; return; }
   const left = new Set(lately), out: Push[] = [], taken = new Set<number>(), close = (a: number, b: { readonly x: number; readonly z: number }): number => hypot(at(a).x - b.x, at(a).z - b.z), here = Object.entries(near ?? {}).map(([id, n]) => ({ i: siteNo(net, id as OutpostId), n: n ?? 0 })).filter((p) => p.i >= 0 && p.n > 0);
   while (out.length < q.most && left.size) {
     // The spot round which most of it lies.
-    let best: Lately | null = null, mass = 0; for (const a of left) { let m = 0; for (const b of left) m += b.v * Math.max(0, 1 - close(a.i, at(b.i)) / q.together); if (m > mass) { mass = m; best = a; } } if (!best || mass * q.counts.at(-1)! < q.ends) break;
-    const mine = [...left].filter((b) => close(b.i, at(best.i)) < q.together), sum = mine.reduce((m, b) => m + b.v, 0), x = mine.reduce((m, b) => m + at(b.i).x * b.v, 0) / sum, z = mine.reduce((m, b) => m + at(b.i).z * b.v, 0) / sum; for (const b of mine) left.delete(b);
+    let best: Lately | null = null, mass = 0; for (const a of left) { let m = 0; for (const b of left) m += b.v * Math.max(0, Math.min(1, (apart - close(a.i, at(b.i))) / (apart - whole_))); if (m > mass) { mass = m; best = a; } } if (!best || mass * q.counts.at(-1)! < q.ends) break;
+    const mine = [...left].filter((b) => close(b.i, at(best.i)) < apart), sum = mine.reduce((m, b) => m + b.v, 0), x = mine.reduce((m, b) => m + at(b.i).x * b.v, 0) / sum, z = mine.reduce((m, b) => m + at(b.i).z * b.v, 0) / sum; for (const b of mine) left.delete(b);
     // The same one as before, a little further on by now.
-    const was = had.filter((p) => !taken.has(p.id) && hypot(p.x - x, p.z - z) < q.together).sort((a, b) => hypot(a.x - x, a.z - z) - hypot(b.x - x, b.z - z))[0]; if (was) taken.add(was.id);
+    const was = had.filter((p) => !taken.has(p.id) && hypot(p.x - x, p.z - z) < apart).sort((a, b) => hypot(a.x - x, a.z - z) - hypot(b.x - x, b.z - z))[0]; if (was) taken.add(was.id);
     const fresh = mine.filter((b) => b.v >= 0.25), now_ = here.reduce((m, p) => m + (fresh.some((b) => close(b.i, at(p.i)) < q.hears) ? p.n : 0), 0), fades = 0.5 ** (dt / q.stays), people = Math.max(now_, (was?.people ?? 0) * fades), knot = Math.max((was?.knot ?? 0) * fades, ...here.filter((p) => fresh.some((b) => close(b.i, at(p.i)) < q.hears)).map((p) => p.n)), home = homeOf(plan), out_ = (b: Lately): number => close(b.i, home) * (0.7 + 0.3 * b.v);
     const edge = fresh.filter((b) => net.near[b.i]!.some((j) => l.side[j] === 'theirs')), tip = (edge.length ? edge : mine).reduce((a, b) => (out_(b) > out_(a) ? b : a)).i,
       much = mass * curve(people, q.people, q.counts), force = curve(much, q.much, q.force); if (much < (was ? q.ends : q.from)) continue;

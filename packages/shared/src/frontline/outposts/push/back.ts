@@ -9,8 +9,9 @@ import { siteNo } from '../net.ts';
 import { answerAt, surgeAt } from '../pace.ts';
 import { warAt, type Party, type Push } from '../state.ts';
 import type { OutpostsAround } from '../step.ts';
-import { MEN, PRESS } from '../tuning.ts';
+import { MEN, MESH, PRESS } from '../tuning.ts';
 import type { OutpostId } from '../types.ts';
+import type { NodeId } from '../../types.ts';
 import { PUSH } from './tuning.ts';
 
 /**
@@ -18,7 +19,7 @@ import { PUSH } from './tuning.ts';
  * loss hurts most: where what lies further out would be cut off, or where hardly anybody stands. What falls of them while they gather does not come; and a camp whose party has been beaten is short of men.
  */
 export function pushBack(s: Round, a: OutpostsAround): void {
-  const { o, now } = s, q = PUSH.back; if (!o.pushes) return; const set = (k: number, p: Push): void => { o.pushes = o.pushes!.map((was, j) => (j === k ? p : was)); };
+  const { o, now } = s, q = PUSH.back; if (a.online <= 0) turnBack(s); if (!o.pushes) return; const set = (k: number, p: Push): void => { o.pushes = o.pushes!.map((was, j) => (j === k ? p : was)); };
   o.pushes.forEach((p, k) => {
     const { party, ...rest } = p, off = (wait: number): void => { set(k, { ...rest, nextAt: now + wait }); if (party) a.news.push({ t: 'gathersOff', from: party.at, aim: party.aim }); }, pause = (): number => between(a.dice, q.rest[0], q.rest[1]) / Math.max(1, Math.min(q.oftener, Math.sqrt(p.people / Math.max(4, p.knot))));
     if (a.online <= 0) { if (party) off(q.first); return; }
@@ -34,6 +35,8 @@ export function pushBack(s: Round, a: OutpostsAround): void {
     setOut(s, 'theirs', 'take', from, nextOf(chain), aim, men).why = 'back'; if (w) w.short = now + q.short; set(k, { ...rest, nextAt: now + pause() });
   });
 }
+/** With nobody of us on they do not come: whoever is on his way stays where he has got to. */
+function turnBack(s: Round): void { s.o.bands = s.o.bands.filter((b) => { if (b.why !== 'back') return true; const w = warAt(s.net, s.o, siteNo(s.net, b.from)); if (w ? w.by !== 'theirs' : s.p.side(b.from as NodeId) !== 'theirs') return true; if (w) w.men += b.men; else s.p.move(b.from as NodeId, b.men); return false; }); }
 /** So many can leave with it. */
 const hasFor = (s: Round, from: number): number => { const w = warAt(s.net, s.o, from); return w ? Math.floor(w.men - PUSH.back.keeps) : canGive(s, from, true); };
 /** As large as it takes for those of us who go together there, and a little by how serious it is. */
@@ -53,7 +56,7 @@ function plan(s: Round, a: OutpostsAround, p: Push, k: number): Party | null {
   for (const { i } of aims.sort((b, c) => c.v - b.v || b.i - c.i).slice(0, 5)) {
     const { far } = spread(net, [i], (j) => l.side[j] === 'theirs' && l.fed[j]!, q.reach); let best = -1, least = Infinity;
     net.sites.forEach((t, j) => { if (!(far[j]! < Infinity) || j === i) return; const w = warAt(net, o, j); if (w ? !l.camp[j] || w.fight || w.men < q.keeps || (w.short ?? 0) > now : s.p.side(t.id as never) !== 'theirs') return; const m = far[j]! - (w ? w.men * 25 : 0); if (m < least) { least = m; best = j; } }); if (best < 0) continue;
-    const men = sizeOf(s, a, p, i), has = hasFor(s, best), /* Whoever is to come along has to walk there. */ helps = has >= men ? 0 : nearestHelp(s, best); return { at: net.sites[best]!.id, aim: net.sites[i]!.id as OutpostId, men, since: now, until: now + Math.max(q.gathers[0], Math.min(q.gathers[1], (helps / MEN.mps) * 1000 + 60_000)) };
+    const men = Math.min(sizeOf(s, a, p, i), /* More than that find no room in a camp. */ net.sites[best]!.post ? MESH.camp.most - q.keeps : Infinity), has = hasFor(s, best), /* Whoever is to come along has to walk there. */ helps = has >= men ? 0 : nearestHelp(s, best); return { at: net.sites[best]!.id, aim: net.sites[i]!.id as OutpostId, men, since: now, until: now + Math.max(q.gathers[0], Math.min(q.gathers[1], (helps / MEN.mps) * 1000 + 60_000)) };
   }
   return null;
   function nearestHelp(r: Round, to: number): number { let m = Infinity; net.sites.forEach((t, j) => { if (j !== to && r.l.side[j] === 'theirs' && (r.l.camp[j] || !t.post)) m = Math.min(m, hypot(x(j).x - x(to).x, x(j).z - x(to).z) * 1.3); }); return m; }
