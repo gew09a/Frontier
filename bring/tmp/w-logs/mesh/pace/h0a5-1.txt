@@ -1,0 +1,13 @@
+  0.8 failed at Northwatch, chance 0.34
+  0.9 took Northwatch (post, chance 0.34)
+day 1.0: 173/1248 outposts (+194 -170), 1/13 places (+1 -0), men 203 (wanted 2452, waiting 1) : 586, in their places 1465, answer 1.2 1.1 2.0 tier 0, hungry 0, 60 s
+day 2.0: 259/1248 outposts (+207 -250), 1/13 places (+0 -0), men 220 (wanted 3426, waiting 1) : 411, in their places 985, answer 1.3 1.2 2.0 tier 1, hungry 0, 122 s
+day 3.0: 255/1248 outposts (+111 -158), 1/13 places (+0 -0), men 414 (wanted 2098, waiting 1) : 589, in their places 1308, answer 1.3 1.2 1.3 tier 1, hungry 0, 171 s
+joined 810, lost 578: within a day 550 (0.68 of those joined), older than six hours 155, of these not in the ring of a place 49; won again within six hours 376
+  by age: <15min 169, <6h 165, <1day 127, <1h 89, >1day 28
+  by whom: retake 301, push 114, starved 70, back 49, passing 18, sally 11, last 10, relief 5
+  older ones by whom: retake 64, push 56, starved 18, back 11, last 4, sally 1, relief 1
+  dug in 4: retake 3, push 1; ours there 1.8, theirs 5.8
+  not dug in: ours there 1.1, line 0.2, built 1.1, theirs 4.2
+  hanging on one of ours at most 197; with us beside it 0; with under five on 229
+N 5 seed 1: not ours after 3 days. 225 hours played. 0.9 took Northwatch (post, chance 0.34)
