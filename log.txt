@@ -1,12 +1,39 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/sameEverywhere.test.ts (1 test) 443808ms
-   ✓ what both sides work out (1)
-     ✓ is the same with other sines: all towns, the lie of the land, what grows there, and all plans 443806ms
+stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
+harbour: 8995 m round
+slow_thunder: 5724 m round
+nine_oaks: 4206 m round
+longest: 3414 m round
+offering: 4535 m round
 
- Test Files  1 passed (1)
-      Tests  1 passed (1)
-   Start at  06:57:40
-   Duration  443.98s (tests 100%)
+ ✓ packages/server/test/frontWild.test.ts (16 tests) 28750ms
+   ✓ the country (7)
+     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 7591ms
+     ✓ has others about by night, and nobody close by is seen to change 1676ms
+     ✓ sits at the edge of the firelight after dark, and looks in 995ms
+     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 468ms
+     ✓ fills up again where no army is any more, with some that are seen nowhere else 449ms
+   ✓ the great ones (3)
+     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 403ms
+     ✓ none of them stands anywhere for good 3931ms
+     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 907ms
+   ✓ a camp of one's own (3)
+     ✓ takes hides and timber, stands outside the places, and there is one for each 632ms
+     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 652ms
+     ✓ by night draws something large, and says so 546ms
+   ✓ the caves (1)
+     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 3687ms
+ ✓ packages/client/test/front-gates.test.ts (5 tests) 268888ms
+   ✓ leads home through a gate from every side, and out again 308ms
+   ✓ does not lead in circles round the camp, whatever the road says 3119ms
+   ✓ nor from one trunk to the next with the camp between them 265436ms
+ ✓ packages/server/test/frontPace.test.ts (8 tests) 152ms
+ ✓ packages/client/test/crags.test.ts (8 tests) 147ms
+
+ Test Files  4 passed (4)
+      Tests  37 passed (37)
+   Start at  07:02:15
+   Duration  302.73s (tests 99%, import 1%, transform 1%)
 
