@@ -1,30 +1,24 @@
-camp:4 by warrior+mage, power 128, seed 1: OURS, road, 19 men; empty after 37.4, banner 37.9, joined 39.0; 1 against it: 4 retake (on the road); 40.1 min (fight 3.6, breath 1.8, walk 32.8, wait 1.9 of 40.0), 8 falls, 0 times nobody left, 45 fell, at most 5 on them, 12 stood by (184 s)
-   quiet: 4.2 min on the way to o872; 4.1 min on the way to o872; 3.8 min on the way to o872; 4.0 min on the way to o872; 4.0 min on the way to o872; 4.1 min on the way to o872; 3.8 min on the way to o872; 3.9 min on the way to o872
-   0.1 o872 (road), stage 4, 19 men, 145 m from o13 of ours
-   1.1 warrior falls (1 on them)
-   5.6 warrior falls (0 on them)
-   10.1 warrior falls (0 on them)
-   14.6 warrior falls (0 on them)
-   18.9 warrior falls (1 on them)
-   23.3 warrior falls (1 on them)
-   27.6 warrior falls (0 on them)
-   32.0 warrior falls (1 on them)
-   37.4 nobody of theirs is left
-   37.9 our banner is up
-   37.9 o872: theirs -> held by ours
-   38.6 4 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
-   39.0 o872: held by ours -> ours, 2 of ours there
-camp:4 by warrior+mage, power 128, seed 2: OURS, crossing, 19 men; empty after 5.6, banner 6.0, joined 7.0; 1 against it: 4 retake (killed on the road 34 m short of it); 11.9 min (fight 2.7, breath 1.0, walk 4.1, wait 4.0 of 11.8), 5 falls, 0 times nobody left, 28 fell, at most 6 on them, 10 stood by (59 s)
-   quiet: 4.2 min standing at o6, which is ours
-   0.1 o6 (crossing), stage 4, 19 men, 120 m from o9 of ours
-   0.6 warrior falls (0 on them)
-   1.0 mage falls (0 on them)
-   3.0 warrior falls (1 on them)
-   5.6 nobody of theirs is left
-   6.0 our banner is up
-   6.0 o6: theirs -> held by ours
-   6.8 4 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
-   7.0 o6: held by ours -> ours, 2 of ours there
-   10.1 warrior falls (2 on them)
-   11.8 mage falls (2 on them)
-   11.9 those 4: killed on the road 34 m short of it, on foot
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 12135ms
+   ✓ trouble in the world (5)
+     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 4802ms
+     ✓ whoever lets go of a post has his breath back before it mends 539ms
+     ✓ a road through the gate: they come at the banner of the place beside it out of its side 447ms
+     ✓ a den and a ruin have somebody in them, and end when he is down 425ms
+ ✓ packages/client/test/front-next.test.ts (9 tests) 668ms
+ ✓ packages/client/test/used-land.test.ts (4 tests) 2376ms
+   ✓ a land that is used (4)
+     ✓ is never in the first world, and can be switched off 1268ms
+     ✓ goes further with the second strength, and stays gentle on people 544ms
+     ✓ leaves what one looks for its own colours, and lifts beasts only where the ground is dark 378ms
+ ✓ packages/server/test/frontBench.test.ts (1 test) 6748ms
+   ✓ the workshop of every place (1)
+     ✓ has a bench one gets near enough to, on foot, from the road side of the house 5881ms
+
+ Test Files  4 passed (4)
+      Tests  19 passed (19)
+   Start at  07:00:13
+   Duration  22.37s (tests 99%)
+
