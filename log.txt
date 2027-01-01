@@ -1,73 +1,76 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/grown.test.ts (20 tests) 1249ms
-   ✓ a model made to fit (10)
-     ✓ those numbers are what our own trees have 827ms
- ✓ packages/server/test/open.test.ts (68 tests) 85992ms
-   ✓ the open country of hollowdown (3)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 1022ms
-     ✓ has nobody on a ledge one does not get up to 3844ms
-   ✓ the open country of sallowfen (3)
-     ✓ has nobody on a ledge one does not get up to 1081ms
-   ✓ the open country of elderwood (3)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 427ms
-     ✓ has nobody on a ledge one does not get up to 1972ms
-   ✓ the open country of skerrow (3)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 577ms
-     ✓ has nobody on a ledge one does not get up to 2312ms
-   ✓ the open country of dawnreach (3)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 633ms
-     ✓ has nobody on a ledge one does not get up to 2992ms
-   ✓ the open country of highmarch (3)
-     ✓ has nobody on a ledge one does not get up to 3304ms
-   ✓ the open country of amberveldt (3)
-     ✓ has nobody on a ledge one does not get up to 2560ms
-   ✓ the open country of jadewater (3)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 495ms
-     ✓ has nobody on a ledge one does not get up to 2469ms
-   ✓ the open country of sunscar (3)
-     ✓ has nobody on a ledge one does not get up to 1990ms
-   ✓ the open country of frostmere (3)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 555ms
-     ✓ has nobody on a ledge one does not get up to 2217ms
-   ✓ the open country of gloamwood (3)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 306ms
-     ✓ has nobody on a ledge one does not get up to 1230ms
-   ✓ the open country of palewaste (3)
-     ✓ has nobody on a ledge one does not get up to 6483ms
-   ✓ the open country of cinderlands (3)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 558ms
-     ✓ has nobody on a ledge one does not get up to 2438ms
-   ✓ the open country of stormcrown (3)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 522ms
-     ✓ has nobody on a ledge one does not get up to 2476ms
-   ✓ the open country of wyrmspine (3)
-     ✓ has nobody on a ledge one does not get up to 1834ms
-   ✓ the open country of riven (3)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 452ms
-     ✓ has nobody on a ledge one does not get up to 1698ms
-   ✓ those who start nothing (20)
-     ✓ look on when somebody comes, and fight, alone, when they are hit 2944ms
-     ✓ put nobody into a wall, a rock or a house 3062ms
-     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 5339ms
-     ✓ leave the places of a much weaker neighbour in peace 20369ms
-     ✓ let newcomers into hollowdown: nobody strong and nobody in wait along the way in 301ms
-     ✓ let newcomers into skerrow: nobody strong and nobody in wait along the way in 378ms
-     ✓ let newcomers into highmarch: nobody strong and nobody in wait along the way in 372ms
-     ✓ let newcomers into amberveldt: nobody strong and nobody in wait along the way in 428ms
-     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 423ms
-     ✓ let newcomers into gloamwood: nobody strong and nobody in wait along the way in 317ms
-     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 412ms
- ✓ packages/client/test/atlas.test.ts (17 tests) 850ms
-   ✓ the ground under the round map (1)
-     ✓ has water blue, woods darker than fields, and roads on it 407ms
- ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 2265ms
-   ✓ the second world (4)
-     ✓ clears the ground the portal stands on, the same for whoever asks 1098ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
 
- Test Files  4 passed (4)
-      Tests  109 passed (109)
-   Start at  04:01:43
-   Duration  104.29s (tests 87%, transform 9%, import 4%)
+ ✓ packages/client/test/continent.test.ts (19 tests) 35827ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 10187ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 9062ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 14368ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 1408ms
+stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
+moved 3 fresh 4 stood after 11 min, gone 1
 
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
+men within 150 m 85 at this stretch of 139 m 22 all living 350 ms a step 3.19
+moved 30 hammers 12
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
+attack: seconds 168 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
+
+ ✓ packages/server/test/frontOurLine.test.ts (10 tests) 23099ms
+   ✓ our own line, by the rules (7)
+     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 2739ms
+     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 1363ms
+     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 983ms
+     ✓ gets one man after the other through the portal, and no more 3073ms
+   ✓ our own line, where somebody stands behind it (3)
+     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 4939ms
+     ✓ holds a small attack without us, from behind it, and helps up who has gone down 6447ms
+     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1239ms
+ ❯ packages/server/test/nearBorder.test.ts (10 tests | 1 failed) 23947ms
+   ✓ without the switch (1)
+     ✓ there is the coast alone, in the frame it always had 767ms
+   ❯ Eastwood Vale behind Eastgate (9)
+     ✓ leaves the coast as it is to the bit, before its ground is there and after 2962ms
+     ✓ has no step along its whole border, nor have the others 9230ms
+     ✓ is drawn as it is walked on: at the border and beyond it the corners of the picture are the ground 175ms
+     ✓ is entered by an open gate, on a road that goes on, and the other neighbors have theirs 898ms
+     ✓ has trees where they are drawn, none on the road, and beasts of its own 4333ms
+     × has walls of loose stone on the sheep hills of the Western Cape: one stands before them, and none is on a road 47ms
+     ✓ is theirs, far behind their lines, and the war on the coast does not know that it is there 273ms
+     ✓ goes again, and the coast is what it was 6ms
+     ✓ comes when somebody walks up to it, is under whoever is put right into it, and whoever falls there wakes up on the coast 3412ms
+ ✓ packages/client/test/crags.test.ts (8 tests) 132ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/nearBorder.test.ts > Eastwood Vale behind Eastgate > has walls of loose stone on the sheep hills of the Western Cape: one stands before them, and none is on a road
+AssertionError: expected { structures: [], …(2) } to be { structures: [], …(2) } // Object.is equality
+
+If it should pass with deep equality, replace "toBe" with "toStrictEqual"
+
+Expected: { structures: [], …(2) }
+Received: serializes to the same string
+
+
+Compared values have no visual difference.
+
+ ❯ packages/server/test/nearBorder.test.ts:55:275
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 46 passed (47)
+   Start at  04:01:57
+   Duration  92.01s (tests 91%, transform 7%, import 2%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/nearBorder.test.ts,title=packages/server/test/nearBorder.test.ts > Eastwood Vale behind Eastgate > has walls of loose stone on the sheep hills of the Western Cape%3A one stands before them%2C and none is on a road,line=55,column=275::AssertionError: expected { structures: [], …(2) } to be { structures: [], …(2) } // Object.is equality%0A%0AIf it should pass with deep equality, replace "toBe" with "toStrictEqual"%0A%0AExpected: { structures: [], …(2) }%0AReceived: serializes to the same string%0A%0A%0ACompared values have no visual difference.%0A%0A ❯ packages/server/test/nearBorder.test.ts:55:275%0A%0A
