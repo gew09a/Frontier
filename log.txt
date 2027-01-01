@@ -1,30 +1,33 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMesh.test.ts (14 tests) 27456ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2398ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 12869ms
-   ✓ what is cut off (4)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 557ms
-     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 5517ms
-   ✓ what they do against us (2)
-     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 352ms
-     ✓ leaves us alone with nobody on but for a few 5073ms
- ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 9436ms
-   ✓ trouble in the world (5)
-     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 5433ms
-     ✓ whoever lets go of a post has his breath back before it mends 614ms
-     ✓ a road through the gate: they come at the banner of the place beside it out of its side 446ms
-     ✓ a den and a ruin have somebody in them, and end when he is down 434ms
- ✓ packages/client/test/far-towns.test.ts (4 tests) 2551ms
-   ✓ towns seen from afar (4)
-     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 821ms
-     ✓ end up the same whether one has come from afar or was there from the start 1050ms
- ✓ packages/client/test/ways.test.ts (3 tests) 54ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
+
+ ✓ packages/client/test/continent.test.ts (19 tests) 51063ms
+   ✓ a chunk (4)
+     ✓ near the eye is exactly the ground feet stand on 365ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 11599ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 13858ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 22320ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 2124ms
+ ✓ packages/server/test/frontMaster.test.ts (14 tests) 11756ms
+   ✓ the desk (4)
+     ✓ a proposal changes nothing, whatever it is; neither does a no 5204ms
+     ✓ shows sums and places, and nobody's name 467ms
+   ✓ what an order may do (4)
+     ✓ men come from where they are and are missing there; nobody sends more than he has 970ms
+ ✓ packages/server/test/frontTrouble.test.ts (11 tests) 905ms
+   ✓ a war gate (4)
+     ✓ makes a place at peace a place at the front, and gives it its peace back 746ms
+ ✓ packages/client/test/waiting.test.ts (4 tests) 22ms
 
  Test Files  4 passed (4)
-      Tests  26 passed (26)
-   Start at  00:27:21
-   Duration  47.82s (tests 83%, transform 11%, import 5%)
+      Tests  48 passed (48)
+   Start at  00:27:02
+   Duration  76.85s (tests 83%, transform 12%, import 4%)
 
