@@ -1,0 +1,34 @@
+0 min: ours 23 (+0 -0, 0 fell to us by themselves), 301 men out, 1720 in places, surge 0.0
+   push   small 0 with 0.0 (none 0); camps 0 with 0.0, stage 0.0 most 0.0
+   quiet  small 18 with 3.0 (none 0); camps 5 with 9.0, stage 2.0 most 2.0
+   attacks 0, with 0; large none
+60 min: ours 40 (+10 -0, 7 fell to us by themselves), 371 men out, 1659 in places, surge 0.0
+   push   small 14 with 6.1 (none 2); camps 7 with 7.0, stage 2.0 most 2.7
+   quiet  small 5 with 1.8 (none 1); camps 2 with 7.0, stage 2.0 most 2.1
+   attacks 28, with 110; large 13' retake 7:12, 17' retake 7:12, 29' retake 7:4, 33' retake 7:8, 50' retake 7:12
+   they see [{"id":14,"since":350000,"x":598,"z":-699,"tip":"o1049","mass":6.41,"people":12,"knot":4,"force":1.14,"ahead":["o143","o6","o0"],"town":"shore.5","nextAt":3610000}]
+120 min: ours 58 (+25 -0, 10 fell to us by themselves), 334 men out, 1653 in places, surge 0.0
+   push   small 14 with 2.5 (none 7); camps 5 with 6.6, stage 1.8 most 3.0
+   quiet  small 11 with 1.8 (none 2); camps 3 with 9.0, stage 2.4 most 3.0
+   attacks 28, with 121; large 67' retake 7:4, 73' retake 7:8, 79' retake 7:12, 88' back 7:0, 89' retake 7:8, 89' retake 7:8, 111' retake 7:12
+   they see [{"id":14,"since":350000,"x":504,"z":-280,"tip":"o998","mass":10.35,"people":12,"knot":4,"force":1.3,"ahead":["o6","o8","o652"],"town":"shore.9","nextAt":7270000,"rounds":1}]
+   grown: o6 to 3.0, 120 m from the last one taken
+   grown: o120 to 3.0, 912 m from the last one taken
+180 min: ours 82 (+40 -0, 19 fell to us by themselves), 362 men out, 1676 in places, surge 0.0
+   push   small 11 with 3.2 (none 5); camps 5 with 12.0, stage 2.0 most 2.9
+   quiet  small 15 with 2.1 (none 2); camps 4 with 10.0, stage 2.3 most 3.0
+   attacks 17, with 74; large 147' back 14:12, 150' retake 7:8
+   they see [{"id":14,"since":350000,"x":415,"z":62,"tip":"o1199","mass":10.78,"people":12,"knot":8,"force":1.3,"ahead":["o652","o48","o19"],"town":"shore.9","nextAt":9915000,"party":{"at":"o652","aim":"o576","men":14,"since":9915000,"until":10224082.012139108,"told":true},"rounds":2}]
+   grown: o15 to 2.9, 526 m from the last one taken
+   grown: o652 to 2.6, 350 m from the last one taken
+240 min: ours 96 (+52 -0, 21 fell to us by themselves), 367 men out, 1536 in places, surge 0.0
+   push   small 13 with 4.8 (none 3); camps 7 with 3.7, stage 1.9 most 3.0
+   quiet  small 17 with 2.5 (none 2); camps 4 with 8.3, stage 2.3 most 3.0
+   attacks 26, with 116; large 184' retake 7:8, 200' retake 7:8, 212' retake 7:12, 217' retake 7:12, 230' retake 7:12, 236' back 19:8
+   they see [{"id":14,"since":350000,"x":662,"z":392,"tip":"o620","mass":9.82,"people":12,"knot":8,"force":1.3,"ahead":["o48","o19","o311"],"town":"shore.9","nextAt":14475000,"rounds":3}]
+   grown: o15 to 3.0, 312 m from the last one taken
+   grown: o48 to 3.0, 307 m from the last one taken
+   grown: o342 to 2.1, 661 m from the last one taken
+gathered: 80 {"t":"gathers","from":"o6","aim":"o58","men":12,"ms":345813.8231217144}; 128 {"t":"gathers","from":"o8","aim":"o1157","men":16,"ms":379083.0614349367}; 166 {"t":"gathers","from":"o652","aim":"o576","men":14,"ms":264082.01213910803}; 183 {"t":"gathersOff","from":"o652","aim":"o576"}; 209 {"t":"gathers","from":"o342","aim":"o750","men":5,"ms":237682.62181377038}; 225 {"t":"gathersOff","from":"o342","aim":"o750"}; 232 {"t":"gathers","from":"shore.4","aim":"o736","men":30,"ms":190000}
+the rules alone, a step of 15 s: 22.01 ms, half 19.91, 90 of 100 30.40, 99 63.39, 999 of 1000 261.58, worst 261.58
+25.72 ms a step, 25 s
