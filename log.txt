@@ -1,29 +1,31 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
-moved 3 fresh 4 stood after 11 min, gone 1
-
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
-men within 150 m 84 at this stretch of 139 m 22 all living 346 ms a step 3.75
-moved 32 hammers 11
-
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
-attack: seconds 167 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
-
- ✓ packages/server/test/frontOurLine.test.ts (10 tests) 39100ms
-   ✓ our own line, by the rules (7)
-     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 4079ms
-     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 1979ms
-     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1409ms
-     ✓ gets one man after the other through the portal, and no more 4377ms
-   ✓ our own line, where somebody stands behind it (3)
-     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 7223ms
-     ✓ holds a small attack without us, from behind it, and helps up who has gone down 9917ms
-     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1600ms
+ ✓ packages/server/test/frontJobs.test.ts (17 tests) 35346ms
+   ✓ where they are (1)
+     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 6403ms
+   ✓ people let out of cages (2)
+     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 7121ms
+     ✓ once for both of a party, and not for somebody who is nobody's friend 638ms
+   ✓ things set on fire (2)
+     ✓ burn, count once, stay black for a while, and are there again 1846ms
+     ✓ and who owns the place is what it was 619ms
+   ✓ a spot that is held (5)
+     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 1149ms
+     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 1578ms
+     ✓ is over even if one of them hangs behind a rock where nobody gets to him 1210ms
+     ✓ is lost when nobody stands by it any more, and nothing is lost by that 939ms
+   ✓ somebody walked along a road (4)
+     ✓ goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 2876ms
+     ✓ fights a little himself, and when he falls one asks him again 1300ms
+     ✓ gets back onto the road even if something stands all round him 671ms
+     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 810ms
+   ✓ tracks (2)
+     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 628ms
+     ✓ end at a chest where nobody lives 547ms
 
  Test Files  1 passed (1)
-      Tests  10 passed (10)
-   Start at  02:55:26
-   Duration  39.33s (tests 100%)
+      Tests  17 passed (17)
+   Start at  02:55:29
+   Duration  35.57s (tests 100%)
 
