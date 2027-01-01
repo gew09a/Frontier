@@ -1,30 +1,65 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMaster.test.ts (14 tests) 21835ms
-   ✓ the desk (4)
-     ✓ a proposal changes nothing, whatever it is; neither does a no 6555ms
-     ✓ shows sums and places, and nobody's name 534ms
-   ✓ what an order may do (4)
-     ✓ men come from where they are and are missing there; nobody sends more than he has 967ms
-   ✓ a night attack (3)
-     ✓ can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone 1477ms
-     ✓ without an order nobody loses anything while he sleeps 3405ms
- ✓ packages/server/test/frontTrouble.test.ts (11 tests) 697ms
-   ✓ a war gate (4)
-     ✓ makes a place at peace a place at the front, and gives it its peace back 573ms
- ✓ packages/server/test/frontDeep.test.ts (16 tests) 5822ms
-   ✓ how far skill carries (2)
-     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1816ms
-     ✓ an even fight is the same fight 408ms
-   ✓ who comes (5)
-     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 3506ms
- ✓ packages/server/test/frontRefuge.test.ts (9 tests) 497ms
- ✓ packages/client/test/fronts.test.ts (7 tests) 144ms
- ✓ packages/client/test/front-guide.test.ts (2 tests) 5ms
+ ❯ packages/server/test/frontStreets.test.ts (12 tests | 1 failed) 17182ms
+   ✓ what stands in the streets (4)
+     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 813ms
+     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 472ms
+     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 5618ms
+     ✓ is gone when the place is ours, but for what the fight has left 140ms
+   ✓ the way through by rules alone (7)
+     ✓ goes from stage to stage: whoever is left runs to the next, and they come once for what they have lost 98ms
+     ✓ what is ours stays ours for twenty minutes without anybody, and as long as somebody is about 191ms
+     ✓ half a stage that nobody can get at does not keep everybody waiting for ever 27ms
+     ✓ nothing of it is lost at night: with nobody of ours on at all the time stands still, and nobody hangs the ward again 128ms
+     ✓ whoever leaves a camp standing before the walls has its men at his back 18ms
+     ✓ there are as many of them whoever comes, and a stage does not break as long as its officer stands 13ms
+     ✓ comes back from paper as it was 7ms
+   ❯ the way through while somebody is there (1)
+     × they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 1278ms
+ ✓ packages/server/test/frontLearning.test.ts (12 tests) 1119ms
+   ✓ what there is to learn (4)
+     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 1062ms
+ ✓ packages/client/test/front-wear.test.ts (8 tests) 8124ms
+   ✓ the Vhar (4)
+     ✓ are told apart by their outline alone, rank by rank 892ms
+     ✓ have more on the graver it is, and other colours in another land 520ms
+   ✓ our soldiers (2)
+     ✓ are known from every Vhar by his outline, and cold against warm 1313ms
+   ✓ everybody in his clothes (2)
+     ✓ stays within what a body may cost, and says how tall he is 784ms
+     ✓ fights, falls and lies on the ground without a broken bone 392ms
+ ✓ packages/server/test/frontPower.test.ts (8 tests) 3573ms
+   ✓ what gear can do and what it cannot (2)
+     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 1497ms
+     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 2044ms
+ ✓ packages/server/test/frontCache.test.ts (2 tests) 10128ms
+   ✓ an ancient cache (2)
+     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 6595ms
+     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 2262ms
+ ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 2039ms
+   ✓ the second world (4)
+     ✓ clears the ground the portal stands on, the same for whoever asks 972ms
+ ✓ packages/client/test/front-gain.test.ts (3 tests) 5ms
 
- Test Files  6 passed (6)
-      Tests  59 passed (59)
-   Start at  13:23:01
-   Duration  33.57s (tests 88%, import 10%, transform 2%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/frontStreets.test.ts > the way through while somebody is there > they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls
+AssertionError: expected 'stores' to be 'streets' // Object.is equality
+
+Expected: "streets"
+Received: "stores"
+
+ ❯ packages/server/test/frontStreets.test.ts:136:70
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  1 failed | 48 passed (49)
+   Start at  13:23:02
+   Duration  46.72s (tests 92%, import 7%, transform 1%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontStreets.test.ts,title=packages/server/test/frontStreets.test.ts > the way through while somebody is there > they stand in what is there%2C run when it breaks%2C come back for it once%2C and with the last three the land falls,line=136,column=70::AssertionError: expected 'stores' to be 'streets' // Object.is equality%0A%0AExpected: "streets"%0AReceived: "stores"%0A%0A ❯ packages/server/test/frontStreets.test.ts:136:70%0A%0A
