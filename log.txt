@@ -1,38 +1,44 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontOutposts.test.ts (35 tests) 133835ms
-   ✓ where the outposts lie (3)
-     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 4093ms
-     ✓ joins each of them to its neighbours by ways one can walk, and leaves nobody alone 387ms
-     ✓ is the same every time, and another one on another land 4280ms
-   ✓ what an outpost blocks (1)
-     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 2211ms
-   ✓ the first morning (2)
-     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 1424ms
-   ✓ taking an outpost (5)
-     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 754ms
-     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 1435ms
-   ✓ the front (15)
-     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 6856ms
-     ✓ builds nothing without timber 307ms
-     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 4019ms
-     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1749ms
-     ✓ goes back where theirs would only wait to be cut off: they take the camp down and are gone 378ms
-     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 2185ms
-     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 730ms
-     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 1140ms
-     ✓ holds out for ten minutes where the way back to us is lost, and stays if somebody opens it again 1143ms
-     ✓ never comes back to the portal 9111ms
-     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 25327ms
-     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 6045ms
-   ✓ the ring as it gets longer (2)
-     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 7669ms
-   ✓ how long it takes (4)
-     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 51721ms
+stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
+moved 3 fresh 4 stood after 11 min, gone 1
 
- Test Files  1 passed (1)
-      Tests  35 passed (35)
-   Start at  15:56:00
-   Duration  140.79s (tests 95%, transform 4%, import 1%)
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
+men within 150 m 84 at this stretch of 139 m 22 all living 350 ms a step 3.64
+moved 32 hammers 11
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
+attack: seconds 168 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
+
+ ✓ packages/server/test/frontOurLine.test.ts (10 tests) 41767ms
+   ✓ our own line, by the rules (7)
+     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 4143ms
+     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 2272ms
+     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1709ms
+     ✓ has an army that grows with the ground: the front is manned within the hour, however long it has become; whoever falls is missing for long 6285ms
+   ✓ our own line, where somebody stands behind it (3)
+     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 7128ms
+     ✓ holds a small attack without us, from behind it, and helps up who has gone down 9994ms
+     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1736ms
+ ✓ packages/server/test/frontPush.test.ts (12 tests) 79628ms
+   ✓ a push is seen (4)
+     ✓ where several of theirs have been taken close together by more than two of us, with what it threatens before it 6379ms
+     ✓ not where one or two take one now and then, and not where five take a few in an evening 8295ms
+     ✓ is over an hour or two after the last one, or sooner when nobody is on, and what they have built stays 10140ms
+   ✓ more of them show up there (3)
+     ✓ about twice as many at a fire before it as on quiet stretches, where there are fewer than on the first morning; and nobody comes out of nothing 1354ms
+     ✓ so a second group elsewhere finds fewer of them than without the first 2605ms
+   ✓ they dig in ahead (1)
+     ✓ a camp it threatens gets earthworks within the evening, and a good spot behind it becomes a camp; without a push that takes a day 23472ms
+   ✓ they push back (3)
+     ✓ out of a camp where they gather first, for some minutes, as many as it takes for those of us who are there 2590ms
+     ✓ whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while 1852ms
+     ✓ nothing of it while nobody is on 16996ms
+   ✓ goes on with a front that was written down before any of this, and with its own 5895ms
+
+ Test Files  2 passed (2)
+      Tests  22 passed (22)
+   Start at  15:56:19
+   Duration  122.89s (tests 99%, import 1%)
 
