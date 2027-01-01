@@ -1,4 +1,36 @@
-storm:shore.5 after a ring by 12, power 118, seed 1: NOT TAKEN after 90.1 min, 203 falls, 0 times nobody left, 591 fell; at first 50 men counted, 53 standing, at the end 79 and 81
-   0.1 enemy | 8.9 captain out, camps down | 11.6 contested | 17.6 enemy | 33.8 captain out, camps down | 35.8 contested | 45.1 enemy | 59.1 captain out, camps down | 61.0 contested | 66.8 enemy | 77.2 captain out, camps down | 80.6 contested | 88.8 enemy
-storm:shore.5 after a ring by 12, power 118, seed 2: NOT TAKEN after 90.1 min, 188 falls, 0 times nobody left, 438 fell; at first 50 men counted, 53 standing, at the end 79 and 81
-   0.1 enemy | 13.8 captain out, camps down | 16.8 contested | 26.3 enemy | 43.4 captain out, camps down | 46.7 contested | 53.1 enemy | 81.5 captain out, camps down | 84.0 contested | 88.9 enemy
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontGear.test.ts (32 tests) 888ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (10 tests) 14193ms
+   ✓ the front, where somebody stands before it (10)
+     ✓ has taken the place of the line and of the checkpoints 4244ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 1976ms
+     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 500ms
+     ✓ comes back to them if nobody stays 963ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 623ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 1908ms
+     ✓ gathers at a camp to push back where we push: one hears of it, sees who and when on the map, and then they come as one body, and whoever strikes one has all of them on him 2135ms
+     ✓ is told in small pieces while nothing happens 546ms
+ ✓ packages/server/test/frontAudit.test.ts (10 tests) 10406ms
+   ✓ nothing twice, nothing lost (6)
+     ✓ what somebody gives to a place, or has of it, is stored together with it 4336ms
+     ✓ a mark somebody walked away from is not put on when he makes something else 498ms
+   ✓ trust nothing (4)
+     ✓ whoever goes and comes back cannot blow the horn sooner for it 4397ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46330ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 520ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9611ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 935ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35132ms
+ ✓ packages/client/test/front-outposts.test.ts (7 tests) 2688ms
+ ✓ packages/server/test/frontSeek.test.ts (3 tests) 736ms
+
+ Test Files  6 passed (6)
+      Tests  67 passed (67)
+   Start at  08:53:06
+   Duration  82.52s (tests 92%, transform 6%, import 2%)
+
