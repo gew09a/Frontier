@@ -4,6 +4,7 @@ import { capes, nearAt } from '@frontier/shared/frontline';
 import type { KitId } from '../../env/kit/structures.ts';
 import { createMoving, type Mover } from './moving.ts';
 import { arch, bridgeGate, bridgeLength, gull, hoist, kite, lighthouse, mill, mast, MILL_H, poleLamp, redCloth, sails, struts } from './southModels.ts';
+import { hull, rig, TRADE, WAR, WHOLE, type ShipKind } from './ships.ts';
 import { bit, createStage, type Bit, type Level, type Piece } from './stage.ts';
 import { along, block, detailOf, distant, house, join, part, pennants, pole, rnd, slung, WHITE, xf, type Prop, type V3 } from './tools.ts';
 
@@ -63,6 +64,7 @@ function pieces(): readonly Piece[] {
     if (q.red !== undefined) { const a = (q.red * Math.PI) / 180, e = rim(x, z, a); one(`cloth ${q.id}`, e.x, e.z, e.y, 6, 200, 1000, (l) => redCloth(9, 34, l), a); }
     if (q.has === 'village') { let best = 0, far = -1; for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.2832, d = Math.min(...[...ways, ...(q.red === undefined ? [] : [(q.red * Math.PI) / 180])].map((w) => Math.abs(Math.atan2(Math.sin(a - w), Math.cos(a - w))))); if (d > far) { far = d; best = a; } } const e = rim(x, z, best); one(`hoist ${q.id}`, e.x, e.z, e.y, 5, 110, 420, (l) => hoist(e.y, l), best); }
   }
+  for (const [i, [x, z, kind, yaw]] of capes.AT_ANCHOR.entries()) { const war = kind === 'war', deep = war ? 3.2 : kind === 'smack' ? 0.7 : 1.9; out.push({ id: `ship ${i}`, x: x + OX, y: -deep, z: z + OZ, reach: war ? 26 : 10, near: war ? 130 : 70, mid: war ? 900 : 420, bits: (l) => [bit(() => hull(kind as ShipKind, WHOLE, war ? WAR : TRADE, i, l), 0, 0, 0, yaw), bit(() => rig(kind as ShipKind, WHOLE, war ? WAR : i % 2 ? TRADE : { ...TRADE, sail: TRADE.sail2, sail2: TRADE.sail }, i, l), 0, 0, 0, yaw)] }); }
   return out;
 }
 /** Where the wind blows to, as the smoke goes (horizon.ts). */

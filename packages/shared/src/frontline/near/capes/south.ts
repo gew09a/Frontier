@@ -36,3 +36,8 @@ export const HAMLETS: readonly Hamlet[] = [{ id: 'millbrook', x: -235, z: 690, l
 export const ARCHES: readonly (readonly [x: number, z: number, wide: number, high: number])[] = [[-470, 1585, 96, 92], [-402, 1668, 88, 86], [-338, 1748, 104, 104], [-262, 1842, 78, 74], [-204, 1912, 84, 82], [-142, 1988, 66, 58], [-92, 2050, 58, 50], [-48, 2106, 46, 36], [-12, 2150, 36, 24]];
 /** Masts with long socks of cloth in the wind, along the roads and the edge: so many metres from one to the next, on turns of both sides. */
 export const MASTS = { apart: 78, off: 7.5, high: 13 } as const;
+/** What lies in the bays: boats of the villages under their sails, and two ships of the Vhar. x, z, what, which way it looks. */
+export const AT_ANCHOR: readonly (readonly [x: number, z: number, kind: string, yaw: number])[] = [
+  [690, 1420, 'smack', 2.2], [820, 1390, 'smack', 0.8], [1010, 1470, 'smack', 4.1], [940, 1640, 'cog', 1.9], [1180, 1690, 'smack', 5.2], [1330, 1480, 'smack', 3.4], [1380, 1620, 'cog', 0.4], [900, 1830, 'smack', 2.9], [1160, 1870, 'smack', 1.1], [1420, 1950, 'smack', 2.4], [620, 1760, 'smack', 0.2],
+  [1290, 2180, 'war', 4.9], [560, 1960, 'war', 1.25], [-900, 1540, 'smack', 1.7], [-1080, 1720, 'smack', 3.1], [-680, 1660, 'cog', 5.5], [-620, 1880, 'war', 0.7], [2800, 1760, 'smack', 2.2], [2620, 1950, 'smack', 4.4], [2780, 2060, 'cog', 0.9], [3090, 2040, 'war', 5.1], [330, 1640, 'smack', 0.5], [-1700, 1900, 'cog', 1.4],
+];

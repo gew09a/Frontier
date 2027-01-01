@@ -13,7 +13,7 @@ def holms(sheet, h, some):
         die = np.random.default_rng(1700 + k).random(6); v = v / (1 - 0.20 * np.clip(u / long, -1, 1) * (1 if die[0] > 0.5 else -1))
         e = 1 - (np.abs(u / long) ** 2.5 + np.abs(v / wide) ** 2.5) ** (1 / 2.5); d = e * wide * (1 if wide > 40 else 46 / wide)
         # Clefts from top to bottom, a few only, each leaving a pillar that stands a little before the wall.
-        way = np.arctan2(v, u); cleft = np.exp(-((np.mod(way * 2.5 / np.pi + die[1] * 5, 1.0) - 0.5) / 0.055) ** 2); d = d - 6.5 * cleft * smooth(-4, 6, d) * smooth(26, 12, d)
+        way = np.arctan2(v, u); cleft = np.exp(-((np.mod(way * 2.5 / np.pi + die[1] * 5, 1.0) - 0.5) / 0.055) ** 2); d = d - 3.2 * cleft * smooth(-4, 6, d) * smooth(26, 12, d)
         ledge = smooth(-0.1, 0.25, sheet.noise(win, 1960 + k, 70, 2)) * (0.42 + 0.2 * die[2]); low = np.clip(d / 6.0, 0, 1) ** 0.7; up = np.clip((d - 6.0 - 5.0 * (ledge > 0.05)) / 6.0, 0, 1) ** 0.8
         side = np.where(ledge > 0.05, ledge * low + (1 - ledge) * up, np.clip(d / 9.0, 0, 1) ** 0.75)
         top = rim + crown * smooth(0.22, 0.62, e) + 1.1 * sheet.noise(win, 1980 + k, 34, 2) + 2.2 * (1 if die[3] > 0.5 else -1) * u / long
