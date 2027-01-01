@@ -1,40 +1,34 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontStreets.test.ts (12 tests) 25878ms
-   ✓ what stands in the streets (4)
-     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 848ms
-     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 545ms
-     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 6188ms
-   ✓ the way through while somebody is there (1)
-     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 9537ms
- ✓ packages/server/test/frontLearning.test.ts (12 tests) 1095ms
-   ✓ what there is to learn (4)
-     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 1032ms
- ✓ packages/client/test/front-wear.test.ts (8 tests) 8385ms
-   ✓ the Vhar (4)
-     ✓ are told apart by their outline alone, rank by rank 929ms
-     ✓ have more on the graver it is, and other colours in another land 528ms
-   ✓ our soldiers (2)
-     ✓ are known from every Vhar by his outline, and cold against warm 1341ms
-   ✓ everybody in his clothes (2)
-     ✓ stays within what a body may cost, and says how tall he is 815ms
-     ✓ fights, falls and lies on the ground without a broken bone 410ms
- ✓ packages/server/test/frontPower.test.ts (8 tests) 5046ms
-   ✓ what gear can do and what it cannot (2)
-     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 2186ms
-     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 2825ms
- ✓ packages/server/test/frontCache.test.ts (2 tests) 10511ms
-   ✓ an ancient cache (2)
-     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 6879ms
-     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 2312ms
- ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 2170ms
-   ✓ the second world (4)
-     ✓ clears the ground the portal stands on, the same for whoever asks 1056ms
- ✓ packages/client/test/front-gain.test.ts (3 tests) 6ms
+ ✓ packages/client/test/front-ears.test.ts (13 tests) 18727ms
+   ✓ the war by ear (13)
+     ✓ renders every sound clean: finite, centred, at its level, without a click in front or behind 12854ms
+     ✓ lets one hear a wagon before one sees it, going by, and gone 619ms
+ ✓ packages/server/test/frontHolds.test.ts (7 tests) 20424ms
+   ✓ what has been dug in (2)
+     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 3859ms
+     ✓ falls to a few where nobody has dug in yet 586ms
+   ✓ the towns (4)
+     ✓ have men lying ready round them for the front, and keep those who stand in their streets 14418ms
+     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 1547ms
+ ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 6045ms
+   ✓ what stands at a node (7)
+     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1658ms
+     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 4247ms
+ ✓ packages/client/test/front-way-ring.test.ts (3 tests) 10736ms
+   ✓ the arrow and the ring round the portal (3)
+     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 2684ms
+     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 3956ms
+     ✓ where there is no gap it leads through the weakest one, and says so 678ms
+ ✓ packages/server/test/frontPace.test.ts (8 tests) 156ms
+ ✓ packages/server/test/frontSlaves.test.ts (5 tests) 42ms
+ ✓ packages/server/test/frontBench.test.ts (1 test) 12241ms
+   ✓ the workshop of every place (1)
+     ✓ has a bench one gets near enough to, on foot, from the road side of the house 9694ms
 
  Test Files  7 passed (7)
-      Tests  49 passed (49)
-   Start at  17:02:21
-   Duration  57.83s (tests 93%, import 6%, transform 1%)
+      Tests  44 passed (44)
+   Start at  17:02:14
+   Duration  72.31s (tests 95%, import 4%)
 
