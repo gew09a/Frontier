@@ -1,38 +1,33 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMesh.test.ts (15 tests) 33133ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2576ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 15824ms
-   ✓ what is cut off (4)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 656ms
-     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 6391ms
-   ✓ what they do against us (2)
-     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 337ms
-     ✓ leaves us alone with nobody on but for a few 6048ms
-   ✓ a place of ours behind our line (3)
-     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 504ms
- ✓ packages/server/test/frontDeep.test.ts (16 tests) 5413ms
-   ✓ how far skill carries (2)
-     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1605ms
-     ✓ an even fight is the same fight 386ms
-   ✓ who comes (5)
-     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 3335ms
- ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 12372ms
-   ✓ trouble in the world (5)
-     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 8693ms
-     ✓ whoever lets go of a post has his breath back before it mends 1512ms
-     ✓ a road through the gate: they come at the banner of the place beside it out of its side 556ms
-     ✓ a den and a ruin have somebody in them, and end when he is down 506ms
- ✓ packages/server/test/frontReign.test.ts (5 tests) 1909ms
-   ✓ whose land it is (2)
-     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1485ms
- ✓ packages/client/test/fronts.test.ts (7 tests) 136ms
- ✓ packages/client/test/front-guide.test.ts (2 tests) 4ms
+ ✓ packages/server/test/frontGear.test.ts (32 tests) 1004ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (12 tests) 15234ms
+   ✓ the front, where somebody stands before it (12)
+     ✓ has taken the place of the line and of the checkpoints 4246ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 1953ms
+     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 503ms
+     ✓ is manned by people one can see also where it lies in the ground of a place, right before its walls 924ms
+     ✓ comes back to them if nobody stays 1002ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 642ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 1633ms
+     ✓ gathers at a camp to push back where we push: one hears of it, sees who and when on the map, and then they come as one body, and whoever strikes one has all of them on him 2129ms
+     ✓ has whoever gathers at a camp stand in ranks before the tents, and the same camp without a party has nobody there 369ms
+     ✓ is told in small pieces while nothing happens 473ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46333ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 520ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9617ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 932ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35132ms
+ ✓ packages/server/test/frontAway.test.ts (6 tests) 6ms
+ ✓ packages/server/test/frontSeek.test.ts (3 tests) 714ms
+ ✓ packages/client/test/front-theatre.test.ts (4 tests) 262ms
 
  Test Files  6 passed (6)
-      Tests  50 passed (50)
-   Start at  11:02:27
-   Duration  63.65s (tests 84%, transform 10%, import 6%)
+      Tests  62 passed (62)
+   Start at  11:02:25
+   Duration  71.85s (tests 89%, transform 7%, import 4%)
 
