@@ -1,21 +1,29 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontDoor.test.ts (6 tests) 648ms
-   ✓ the door to the second world (6)
-     ✓ does not wait for ever for one that is there and says nothing 323ms
- ✓ packages/server/test/frontAway.test.ts (6 tests) 8ms
- ✓ packages/client/test/front-feed.test.ts (6 tests) 1882ms
-   ✓ nodes in the picture (6)
-     ✓ lays out the land we have a foot in, and of the others only what somebody comes near to 1584ms
- ✓ packages/client/test/front-wild.test.ts (2 tests) 3106ms
-   ✓ what lives in the country (1)
-     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 2565ms
-   ✓ the caves (1)
-     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 539ms
+ ✓ packages/server/test/frontRules.test.ts (15 tests) 2309ms
+   ✓ a place of theirs (5)
+     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 358ms
+   ✓ what we hold (5)
+     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 350ms
+     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 439ms
+ ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 8160ms
+   ✓ trouble in the world (5)
+     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 4182ms
+     ✓ whoever lets go of a post has his breath back before it mends 445ms
+     ✓ a road through the gate: they come at the banner of the place beside it out of its side 383ms
+     ✓ a den and a ruin have somebody in them, and end when he is down 387ms
+ ✓ packages/server/test/frontLine.test.ts (9 tests) 835ms
+   ✓ the line (5)
+     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 556ms
+ ✓ packages/client/test/front-way.test.ts (4 tests) 9485ms
+   ✓ the way the arrow leads (4)
+     ✓ leads from the camp to everything a newcomer is sent for 5213ms
+     ✓ and from each heap to the next ones, from whichever side he comes 2069ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1339ms
 
  Test Files  4 passed (4)
-      Tests  20 passed (20)
-   Start at  04:01:44
-   Duration  12.23s (tests 48%, transform 40%, import 13%)
+      Tests  33 passed (33)
+   Start at  04:01:41
+   Duration  24.54s (tests 86%, transform 9%, import 5%)
 
