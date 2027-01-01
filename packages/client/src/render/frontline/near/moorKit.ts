@@ -31,8 +31,8 @@ export function moorhouse(v: number): Prop {
 }
 /** A standing stone one metre high, to be made as high as it is: split from a bed of rock, broad and thin, its top broken off aslant. */
 export function rowStone(v: number): Prop {
-  const r = mulberry32(300 + v * 17), w = 0.21 + r() * 0.10, body = xf(rock(r, 1, { detail: 2, cuts: 9, depth: 0.56, rough: 0.10, squash: [w, 0.66, 0.13 + r() * 0.05], size: 4 }), { p: [0, 0.40, 0], r: [0, 0, (r() - 0.5) * 0.18] }), foot = xf(rock(r, 0.2, { detail: 1, cuts: 4, squash: [1.3, 0.6, 1] }), { p: [(r() - 0.5) * 0.4, 0, 0.12] });
-  return [part(join(body, foot), { c: (f: Facet) => (f.y < 0.08 ? '#5d5a3c' : f.ny > 0.55 ? '#77774c' : ['#8f887d', '#7c766e', '#9c9589', '#8a6a50'][Math.floor(f.g * 1.7) % 9 === 3 ? 3 : f.g % 3]!), v: 0.1, top: 0.2, surf: 'stone', fade: [0, 0.3, 0.7] })];
+  const r = mulberry32(300 + v * 17), w = 0.21 + r() * 0.10, body = xf(rock(r, 1, { detail: 2, cuts: 13, depth: 0.40, rough: 0.14, squash: [w * 1.12, 0.74, 0.16 + r() * 0.05], size: 4 }), { p: [0, 0.40, 0], r: [0, 0, (r() - 0.5) * 0.18] }), foot = xf(rock(r, 0.2, { detail: 1, cuts: 4, squash: [1.3, 0.6, 1] }), { p: [(r() - 0.5) * 0.4, 0, 0.12] });
+  return [part(join(body, foot), { c: (f: Facet) => (f.y < 0.08 ? '#5d5a3c' : f.ny > 0.55 ? '#77774c' : ['#8f887d', '#7c766e', '#9c9589', '#8a6a50'][Math.floor(f.g * 1.7) % 9 === 3 ? 3 : f.g % 3]!), v: 0.1, top: 0.2, surf: 'stone', crease: 24, fade: [0, 0.3, 0.7] })];
 }
 /** One link of the chains the Vhar have laid on the giant: 5 m long, iron as thick as a man's body. It lies along z. */
 export const chainLink = (): Prop => { const N = 14, line: V3[] = Array.from({ length: N + 1 }, (_, i) => { const a = (i / N) * Math.PI * 2; return [Math.cos(a) * 1.05, 0, Math.sin(a) * 2.35 + Math.sign(Math.sin(a)) * 0.35 * Math.abs(Math.sin(a))]; }); return [part(tube(line, line.map(() => 0.38), 6), { c: (f: Facet) => (f.g % 5 === 2 ? '#6a4a36' : '#3c3a3d'), v: 0.12, top: 0.22, surf: 'metal' })]; };
