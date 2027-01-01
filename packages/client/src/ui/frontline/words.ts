@@ -61,7 +61,7 @@ function wayThrough(n: NodeNow): Board | null {
 export interface Board { line: string; /** 0 to 1, or null: nothing to measure. */ bar: number | null; /** It matters now. */ hot: boolean }
 /** What is left to do for somebody who stands there. */
 /** How long a place that is shut in still lives on what it has. */
-export const storesOf = (q: { readonly left: number; readonly ms: number; readonly said: number }, now: number): string => { const min = Math.round((q.ms - (now - q.said)) / 60_000); return q.left <= 0 || min < 1 ? 'out of supplies' : min < 90 ? `supplies for ${min} ${min === 1 ? 'minute' : 'minutes'}` : `supplies for ${Math.round(min / 60)} hours`; };
+export const storesOf = (q: { readonly left: number; readonly ms: number; readonly said: number }, now: number): string => { const min = Math.round((q.ms - (now - q.said)) / 60_000); return q.left <= 0 || min < 1 ? 'out of supplies' : min < 90 ? `supplies for ${min} ${min === 1 ? 'minute' : 'minutes'}` : min < 2880 ? `supplies for ${Math.round(min / 60)} hours` : `supplies for ${Math.round(min / 1440)} days`; };
 export function boardOf(f: FrontView, n: NodeNow, now: number): Board {
   const gone = now - n.at, fight = n.fight;
   if (fight?.planted) {

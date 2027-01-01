@@ -3,7 +3,7 @@ import { landOf, type FrontPlan, type NodeId } from '../../types.ts';
 import { setOut, type Round } from '../men.ts';
 import { netOf, siteNo } from '../net.ts';
 import type { Lay } from '../front.ts';
-import { sizeOfZone } from '../pace.ts';
+import { curve, sizeOfZone } from '../pace.ts';
 import type { OutpostsWar, OutpostWar } from '../state.ts';
 import { MESH } from '../tuning.ts';
 import type { OutpostId, SiteId } from '../types.ts';
@@ -44,14 +44,16 @@ export function tendCut(s: Round, i: number, w: OutpostWar, here: number): Fate 
 
 // ── A town that is shut in ──────────────────────────────────────────────────────
 /** Which places are shut in, and what is left in their stores. `ms`: since somebody looked last. Says whose ring has closed or opened. */
-export function tendShut(s: Round, ms: number, online: number, say: (id: NodeId, shut: boolean) => void): void {
-  const { plan, net, o, l, p, now } = s, { shut } = backingOf(net, o, l), food = (o.food ??= {}), all = (o.towns ??= {}), q = MESH.siege;
+export function tendShut(s: Round, ms: number, say: (id: NodeId, shut: boolean) => void): void {
+  const { plan, net, o, l, p, now } = s, { shut } = backingOf(net, o, l), food = (o.food ??= {}), all = (o.towns ??= {}), q = MESH.siege, goes = emptiesAt(o);
   for (const d of plan.nodes) {
     if (d.ring === 0) continue; if (p.side(d.id) !== 'theirs') { delete food[d.id]; delete all[d.id]; delete o.field?.[d.id]; continue; } const t = all[d.id];
     if (shut.has(d.id)) { if (t?.cut === undefined) { (all[d.id] ??= { sallyAt: now + MESH.sally.every[1] }).cut = now; say(d.id, true); } } else if (t?.cut !== undefined) { delete t.cut; delete t.reliefAt; say(d.id, false); }
-    const had = food[d.id] ?? 1, now_ = shut.has(d.id) ? had - (ms / (q.hours[placeOf(d)] * sizeOfZone(landOf(d.id)) * HOUR)) * (online > 0 ? 1 : q.night) : had + ms / (q.fills * HOUR); if (now_ >= 1) delete food[d.id]; else food[d.id] = Math.max(0, now_);
+    const had = food[d.id] ?? 1, now_ = shut.has(d.id) ? had - (ms / (q.hours[placeOf(d)] * sizeOfZone(landOf(d.id)) * HOUR)) * goes : had + ms / (q.fills * HOUR); if (now_ >= 1) delete food[d.id]; else food[d.id] = Math.max(0, now_);
   }
 }
+/** So many times as fast as with a dozen of us about do the stores of a town that is shut in go down just now. */
+export const emptiesAt = (o: Pick<OutpostsWar, 'crowd'>): number => curve(o.crowd ?? 0, MESH.siege.about, MESH.siege.goes);
 /** How far it has come with a place that is shut in: 0 it is not; 1 no more columns; 2 whoever is missing there comes back more and more slowly; 3 nobody does. */
 export function siegeStep(o: OutpostsWar | undefined, id: NodeId): 0 | 1 | 2 | 3 { if (o?.towns?.[id]?.cut === undefined) return 0; const left = o.food?.[id] ?? 1; return left > MESH.siege.steps[0] ? 1 : left > MESH.siege.steps[1] ? 2 : 3; }
 /** So many times as long does it take there until somebody who is missing comes back. */

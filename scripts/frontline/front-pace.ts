@@ -26,10 +26,11 @@ const GUESS = {
   joins: 0.45, /** And so many when hardly an outpost is left to take. */ idlers: 0.85, ready: { post: 12, works: 30, village: 30, warcamp: 45, town: 60 }, fight: { post: 13, works: 20, village: 22, warcamp: 35, town: 50 },
   /** Of those who are on so many go to a place of ours that is attacked. */ saves: 0.25, /** Goods in an hour for each place, from each of those who are on. */ brings: 0.5,
   /**
-   * How a storm ends goes by how many of those the place is made for are left in it, against how many of those it is made for have come (1: all of them against as many as it is made for). Bots: five against all 70 of Northwatch
-   * 3 of 3, twelve against all 140 of Longbridge never, eight against the 50 who are left of them when they starve 6 of 8, five never. Up to the first number they try it, at the second they always fail, and it is sure by so much less.
+   * How a storm ends goes by how many of those the place is made for are left in it, against how many of those it is made for have come (1: all of them against as many as it is made for). Bots on the real land: five against all
+   * 70 of Northwatch 3 of 3, twelve against all 140 of Longbridge never; against the 50 who are left of them when they starve eight 6 of 8, five once in 36 minutes; twelve against a starved war camp in 43. Up to the first number they
+   * try it, at the second they always fail, and it is sure by so much less.
    */
-  tries: { post: 1.1, other: 0.5, hungry: 0.8 }, fails: { post: 1.45, other: 0.66 }, sure: 0.27, /** A storm that fails costs them so many for each of us, and no more than such a share of those who are left. */ costs: 6, costsMost: 0.6,
+  /** No more than so many times as many as it is made for go at once. */ swarm: 2.4, tries: { post: 1.1, other: 0.5, hungry: 0.8 }, fails: { post: 1.45, other: 0.85 }, sure: 0.27, /** A storm that fails costs them so many for each of us, and no more than such a share of those who are left. */ costs: 6, costsMost: 0.6,
 } as const;
 type Kind = keyof typeof GUESS.ready;
 
@@ -86,10 +87,12 @@ function step(g: Group, ms: number): void {
 }
 /** How hard it is for so many of us to take it just now. */
 const hard = (id: NodeId, n: number): number => { const z = PLACE_SIZE[placeOf(nodeOf(plan, id))]; return (Math.min(z.stands, w.budget[id] ?? 0) / z.stands) * (z.people / Math.max(1, n)); };
+/** Pioneers can get there from a place of ours: none of theirs sits beside the road. */
+const openRoad = (id: NodeId): boolean => linksOf(plan, id).some((l) => isOurs(w.nodes[l.to]) && !F.roadHeldBy(plan, w.front!, l.way, 'theirs'));
 /** Several groups go for a place together, when enough of them are on. */
 function raid(online: number): void {
   const idle = net.sites.filter((s, i) => s.post && lay().side[i] !== 'ours').length < all * 0.1, free = (online <= 8 ? online : online * (idle ? GUESS.idlers : GUESS.joins)) - raids.reduce((m, r) => m + r.groups.reduce((a, g) => a + g.n, 0), 0), reach = F.reachOf(plan, (q) => (isOurs(w.nodes[q]) ? 'ours' : 'theirs'));
-  const aim = plan.nodes.filter((n) => w.nodes[n.id].phase === 'enemy' && reach.has(n.id) && !raids.some((r) => r.place === n.id)).map((n) => { const size = PLACE_SIZE[placeOf(n)].people, want = Math.min(Math.floor(free), Math.round(size * 1.3)); return { n, want, r: hard(n.id, want), most: placeOf(n) === 'post' ? GUESS.tries.post : food(n.id) < 0.05 ? GUESS.tries.hungry : GUESS.tries.other }; }).filter((q) => q.want >= 4 && q.r <= q.most && rnd() < 1 / 6).sort((a, b) => a.r - b.r)[0];
+  const aim = plan.nodes.filter((n) => w.nodes[n.id].phase === 'enemy' && reach.has(n.id) && !raids.some((r) => r.place === n.id) && openRoad(n.id)).map((n) => { const size = PLACE_SIZE[placeOf(n)].people, want = Math.min(Math.floor(free), Math.round(size * GUESS.swarm)); return { n, want, r: hard(n.id, want), most: placeOf(n) === 'post' ? GUESS.tries.post : food(n.id) < 0.05 ? GUESS.tries.hungry : GUESS.tries.other }; }).filter((q) => q.want >= 4 && q.r <= q.most && rnd() < 1 / 6).sort((a, b) => a.r - b.r)[0];
   if (!aim) return; const come: Group[] = []; let men = 0; for (const g of groups) if (g.do !== 'raid' && men < aim.want) { come.push(g); men += g.n; } if (men < aim.want * 0.8) return;
   const k = placeOf(aim.n) as Kind; for (const g of come) { g.do = 'raid'; g.at = null; g.x = aim.n.x; g.z = aim.n.z; } raids.push({ place: aim.n.id, groups: come, until: w.now + (GUESS.ready[k] * between(0.8, 1.5) + GUESS.fight[k] * between(0.8, 1.5)) * MIN });
 }
