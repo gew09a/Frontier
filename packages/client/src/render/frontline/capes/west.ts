@@ -2,7 +2,7 @@ import type * as THREE from 'three';
 import { biomeAt, contHeight, theLand } from '@frontier/shared';
 import { capes, nearAt } from '@frontier/shared/frontline';
 import { createMoving, type Mover } from './moving.ts';
-import { COATS, drift, hull, rig, SHIPS, WAR, WHOLE, type Hurt, type ShipKind } from './ships.ts';
+import { COATS, drift, hull, rig, SHIPS, strewnAbout, WAR, WHOLE, type Hurt, type ShipKind } from './ships.ts';
 import { gull, poleLamp } from './southModels.ts';
 import { bit, createStage, type Bit, type Level, type Piece } from './stage.ts';
 import { rnd, xf, type Prop, type V3 } from './tools.ts';
@@ -15,7 +15,7 @@ const laid = (p: Prop, part: capes.Part, L: number, size: number, over: boolean,
 function wreck(w: capes.Wreck): Piece {
   const s = SHIPS[w.kind], L = s.L * w.size, coat = COATS[w.seed % 4]!, y = Math.min(...w.parts.map((p) => p.y)), big = L > 30;
   return { id: `wreck ${w.id}`, x: w.x, y, z: w.z, reach: L * 0.6, near: big ? 75 : 50, mid: big ? 420 : 240, bits(l: Level): readonly Bit[] {
-    return w.parts.flatMap((p, i): Bit[] => { const h: Hurt = { from: p.from, to: p.to, strip: w.strip, holes: w.holes, rig: w.rig }, at = [p.x - w.x, p.y - y, p.z - w.z, p.yaw] as const, out = [bit(() => baked(() => hull(w.kind, h, coat, w.seed, l), p, s.L, w.size, w.over, s.D), ...at)]; if (w.rig > 0 && s.masts.length) out.push(bit(() => baked(() => rig(w.kind, h, coat, w.seed + i, l), p, s.L, w.size, w.over, s.D), ...at)); if (l < 2 || big) out.push(bit(() => drift(L * (p.to - p.from), s.B * w.size, w.seed + i, l), p.x - w.x, contHeight(p.x, p.z) - y, p.z - w.z, p.yaw)); return out; });
+    return [...(l === 2 || L < 10 ? [] : [bit(() => strewnAbout(L, s.B * w.size, coat, w.seed, (a, b) => contHeight(w.x + a * Math.cos(w.parts[0]!.yaw) + b * Math.sin(w.parts[0]!.yaw), w.z - a * Math.sin(w.parts[0]!.yaw) + b * Math.cos(w.parts[0]!.yaw)) - y, l), 0, 0, 0, w.parts[0]!.yaw)]), ...w.parts.flatMap((p, i): Bit[] => { const h: Hurt = { from: p.from, to: p.to, strip: w.strip, holes: w.holes, rig: w.rig }, at = [p.x - w.x, p.y - y, p.z - w.z, p.yaw] as const, out = [bit(() => baked(() => hull(w.kind, h, coat, w.seed, l), p, s.L, w.size, w.over, s.D), ...at)]; if (w.rig > 0 && s.masts.length) out.push(bit(() => baked(() => rig(w.kind, h, coat, w.seed + i, l), p, s.L, w.size, w.over, s.D), ...at)); if (l < 2 || big) out.push(bit(() => drift(L * (p.to - p.from), s.B * w.size, w.seed + i, l), p.x - w.x, contHeight(p.x, p.z) - y, p.z - w.z, p.yaw)); return out; })];
   } };
 }
 /** Painted as she was built, and then laid down: colours go by how high a plank sits on her, not over the sand. */

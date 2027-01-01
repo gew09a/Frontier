@@ -75,8 +75,8 @@ export const PLAIN_COVER: Readonly<Record<BiomeId, readonly CoverPart[]>> = alik
   sheepdown: [lawn(0.95, '#626a4e', '#979b78', { ground: 0.4 }), c('tallgrass', 1300, [0.5, 1.1], ['#85825e', '#bcb792'], { patch: 0.45, patchM: 14 }), c('fern', 260, [0.6, 1], ['#5f4a2c', '#8f7444'], { patch: 0.75, patchM: 10 }), c('clover', 500, [0.7, 1.3], ['#4e6238', '#74864c'], { patch: 0.6, patchM: 7 }), c('pebbles', 120, [0.6, 1.6], ['#73757a', '#9ea09e'])],
   wetsand: [c('pebbles', 300, [0.5, 1.5], ['#6f675c', '#a0968a'], { patch: 0.7, patchM: 9 })],
   // Cropped short by the wind, as green as anything by the sea, and poppies in it.
-  chalkdown: [lawn(0.6, '#4f6a36', '#8a9c5c'), c('tallgrass', 160, [0.4, 0.8], ['#8f9c4a', '#c6cc78'], { patch: 0.8, patchM: 13 }), c('flowers', 900, [0.6, 1.1], ['#5f8236', '#86a648'], { bloom: ['#c8362a', '#f2ecdc'], patch: 0.55, patchM: 9 }), c('pebbles', 120, [0.5, 1.6], ['#d8d0bc', '#f0eadb'], { patch: 0.5 })],
-  chalkcliff: [lawn(0.6, '#526d38', '#8e9f60', { patch: 0.1, patchM: 9 }), c('heather', 380, [0.5, 0.9], ['#647c44', '#8a9a58'], { bloom: ['#d98ab0', '#f4ecdc'], patch: 0.65, patchM: 6 }), c('tallgrass', 140, [0.4, 0.8], ['#8f9c4a', '#c6cc78'], { patch: 0.8, patchM: 10 }), c('pebbles', 600, [0.6, 2], ['#d8d0bc', '#f2ecdd'])],
+  chalkdown: [c('lawn', 6400, [0.42, 0.85], ['#4f6a36', '#8a9c5c'], { ground: 0.5 }), c('tallgrass', 160, [0.4, 0.8], ['#8f9c4a', '#c6cc78'], { patch: 0.8, patchM: 13 }), c('flowers', 900, [0.6, 1.1], ['#5f8236', '#86a648'], { bloom: ['#c8362a', '#f2ecdc'], patch: 0.55, patchM: 9 }), c('pebbles', 120, [0.5, 1.6], ['#d8d0bc', '#f0eadb'], { patch: 0.5 })],
+  chalkcliff: [c('lawn', 5600, [0.42, 0.85], ['#526d38', '#8e9f60'], { ground: 0.5, patch: 0.1, patchM: 9 }), c('heather', 380, [0.5, 0.9], ['#647c44', '#8a9a58'], { bloom: ['#d98ab0', '#f4ecdc'], patch: 0.65, patchM: 6 }), c('tallgrass', 140, [0.4, 0.8], ['#8f9c4a', '#c6cc78'], { patch: 0.8, patchM: 10 }), c('pebbles', 600, [0.6, 2], ['#d8d0bc', '#f2ecdd'])],
 });
 
 export const BIOME_DRESS: Readonly<Record<BiomeId, readonly DressOdds[]>> = alike({
