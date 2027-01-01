@@ -1,1 +1,1 @@
-21.81 ms a step, 10 s
+N 5 seed 1: not ours after 3 days. 225 hours played. 0.8 took Northwatch (post, chance 0.23)
