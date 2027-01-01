@@ -15,7 +15,7 @@ SHARED, BLOCKS = os.path.join(HERE, '../../../packages/shared'), os.path.join(HE
 
 # x and z on the zone's own grid, which way it looks (degrees, 0 south, 90 east), metres up or down.
 SEATS = {
-    'moors': dict(watcher=(-705, 1615, -12, 0), reacher=(320, 820, 196, 0), bowed=(-460, -1260, 62, 0), sunken=(-1330, 262, 84, 1), leaner=(1640, -60, 268, 0), headless=(1650, 1620, 232, 0), listener=(860, -1630, 290, 0)),
+    'moors': dict(watcher=(-705, 1615, -12, 0), reacher=(320, 820, 196, 0), bowed=(760, 180, 203, 0), sunken=(-1330, 262, 84, 1), leaner=(1100, 620, 218, 0), headless=(1650, 1620, 232, 0), listener=(860, -1630, 290, 0)),
     # On the boards of the bridge the main road has there (f_bridge_0): its level, and across the water where the bridge goes along it.
     'eastwood': dict(oak=(-500.5, -37.9, -45.65, 110.98, 19)),
 }

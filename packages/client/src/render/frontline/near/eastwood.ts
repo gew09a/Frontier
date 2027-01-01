@@ -3,6 +3,7 @@ import { contHeight } from '@frontier/shared';
 import { LODGE, LONG_FALL, nearAt, OAK } from '@frontier/shared/frontline';
 import type { Marvel } from '../../env/continent/marvels.ts';
 import { propGeometry } from '../../env/kit/prop.ts';
+import { overhead } from '../../camera.ts';
 import { toonStructureMaterial } from '../../materials/index.ts';
 import { PLAIN } from '../../graphics.ts';
 import { createDrifting } from './drifting.ts';
@@ -30,5 +31,5 @@ export function scene(): Marvel {
   for (let v = 0; v < 3; v++) add(propGeometry(oakLeaves(v)), `leaves of the oak ${v}`, OAK.x, OAK.y, OAK.z, OAK.yaw);
   const c = Math.cos(LODGE.yaw), s = Math.sin(LODGE.yaw), y = contHeight(LODGE.x, LODGE.z); add(propGeometry(lodge((a, b) => (contHeight(LODGE.x + (c * a + s * b) * LODGE.s, LODGE.z + (c * b - s * a) * LODGE.s) - y) / LODGE.s)), 'the lodge', LODGE.x, y, LODGE.z, LODGE.yaw, LODGE.s);
   const red = hung(kit), fall = createLongFall(LONG_FALL), leaves = PLAIN ? null : createDrifting(); object.add(oak.object, ...own, ...red, fall.object); if (leaves) object.add(leaves.object);
-  return { id: 'near-eastwood', object, update(dt, x, z) { leaves?.update(dt, nearAt(x, z)?.id === 'eastwood'); }, dispose() { oak.dispose(); for (const m of own) m.geometry.dispose(); red[0]?.geometry.dispose(); fall.dispose(); leaves?.dispose(); wood.dispose(); } };
+  return { id: 'near-eastwood', object, update(dt, x, z) { const m = Math.min(Math.hypot(LONG_FALL.x - x, LONG_FALL.z - z) / 2, Math.hypot(LODGE.x - x, LODGE.z - z), Math.hypot(OAK.x - x, OAK.z - z)), here = nearAt(x, z)?.id === 'eastwood'; if (here) overhead.great = Math.min(1, Math.max(0, (260 - m) / 110)); leaves?.update(dt, here); }, dispose() { overhead.great = 0; oak.dispose(); for (const m of own) m.geometry.dispose(); red[0]?.geometry.dispose(); fall.dispose(); leaves?.dispose(); wood.dispose(); } };
 }
