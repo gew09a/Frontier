@@ -306,6 +306,7 @@ Rules, held by `server/test/frontLearning.test.ts`: every ability of a class is 
 | `/node camps`, `/node quarter 2`, `/node captain` | Its outer camps fall; so do so many of its quarters, with their officers; its captain falls |
 | `/node siege 3` | Our siege camp before it: 0 marked out, 1 all goods there, 2 it stands, 3 with its rams |
 | `/post goto`, `/post ours`, `/post attack 6`, `/post wagon` | With FRONT=1: before the nearest outpost of theirs; it is ours; they come for it; beside a wagon ("The front") |
+| `/post push`, `/post push 12` | What they make of the nearest push of ours; as if twelve of us had just taken what is ours round here, beyond the ring: they gather at once ("Where we push") |
 | `/post camp 1`, `/post patrol`, `/post ring` | Before the second nearest of their camps; beside a patrol; everything round the nearest place of theirs is ours, so it is shut in |
 | `/picket goto`, `/picket ours`, `/picket attack` | Before the nearest picket; it is `ours`, `them` or `none`; they come for it |
 | `/node phase front 1` | A node is at once `enemy`, `contested`, `staging`, `front` or `pacified` |

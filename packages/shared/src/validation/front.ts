@@ -10,7 +10,7 @@ export const frontMsgs = [z.discriminatedUnion('do', [
 export const frontDevSchemas = [
   z.strictObject({ k: z.literal('node'), do: z.enum(['list', 'goto', 'phase', 'camps', 'captain', 'wake', 'pitch', 'street', 'siege', 'quarter']), id, to: z.enum(['enemy', 'contested', 'staging', 'front', 'pacified']).optional(), n: z.number().int().min(0).max(9).optional() }),
   z.strictObject({ k: z.literal('picket'), do: z.enum(['goto', 'them', 'ours', 'none', 'attack']), id }),
-  z.strictObject({ k: z.literal('post'), do: z.enum(['list', 'goto', 'them', 'ours', 'none', 'attack', 'grow', 'wagon', 'camp', 'patrol', 'ring']), n: z.number().int().min(0).max(99).optional() }),
+  z.strictObject({ k: z.literal('post'), do: z.enum(['list', 'goto', 'them', 'ours', 'none', 'attack', 'grow', 'wagon', 'camp', 'patrol', 'ring', 'push']), n: z.number().int().min(0).max(99).optional() }),
   z.strictObject({ k: z.literal('war'), do: z.enum(['alert', 'fast', 'reset', 'raid', 'wreck', 'attack', 'goods', 'before', 'away']), id, n: z.number().min(0).max(1000).optional() }),
   z.strictObject({ k: z.literal('master'), do: z.enum(['list', 'propose', 'yes', 'no']), n: z.number().int().min(1).max(99).optional() }),
   z.strictObject({ k: z.literal('trouble'), do: z.enum(['list', 'open', 'goto', 'grow', 'end', 'soon', 'breach']), id, n: z.number().int().min(0).max(9999).optional() }),

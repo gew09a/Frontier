@@ -26,7 +26,7 @@ const go = (to: string): DevCommand => ({ k: 'goto', to });
 const WAR: DevCommand[] = [
   { k: 'node', do: 'phase', id: 'shore.1', to: 'front' }, { k: 'node', do: 'camps', id: 'shore.2' }, { k: 'node', do: 'captain', id: 'shore.2' }, { k: 'node', do: 'siege', id: 'shore.2', n: 3 },
   { k: 'war', do: 'before', id: 'shore.8' }, { k: 'war', do: 'attack', id: 'shore.1', n: 8 }, { k: 'war', do: 'alert', n: 60 }, { k: 'war', do: 'raid' }, { k: 'war', do: 'fast', n: 10 }, { k: 'war', do: 'reset' },
-  { k: 'post', do: 'ours' }, { k: 'post', do: 'them' }, { k: 'post', do: 'none' }, { k: 'post', do: 'grow' }, { k: 'post', do: 'attack', n: 6 }, { k: 'post', do: 'ring' },
+  { k: 'post', do: 'ours' }, { k: 'post', do: 'them' }, { k: 'post', do: 'none' }, { k: 'post', do: 'grow' }, { k: 'post', do: 'attack', n: 6 }, { k: 'post', do: 'ring' }, { k: 'post', do: 'push', n: 12 },
   { k: 'deep', do: 'on' }, { k: 'deep', do: 'off' }, { k: 'deep', do: 'alarm', n: 2 }, { k: 'deep', do: 'run' }, { k: 'trouble', do: 'open', id: 'rift' }, { k: 'trouble', do: 'grow' }, { k: 'trouble', do: 'end' },
 ];
 const places = (): string[] => [
@@ -63,12 +63,15 @@ describe('the dev panel in The Crossing', () => {
     gives('own', { k: 'tale', id: 'tale:shore:muster', state: 'active' }); const r = gives('own', go('goal:tale:shore:muster')), who = (m.s.PEOPLE as unknown as Record<string, { x: number; z: number }>)['front:quartermaster']!;
     expect(Math.hypot(r.to!.x - who.x, r.to!.z - who.z)).toBeLessThan(12);
   });
-  it('moves the war on a server for building the game', () => {
+  it('moves the war on a server for building the game', async () => {
     const f = war(), ours = (id: string): boolean => m.f.isOurs(f.war.nodes[id as 'shore.1']);
     gives('all', { k: 'node', do: 'phase', id: 'shore.1', to: 'front' }); expect(ours('shore.1')).toBe(true); gives('all', { k: 'node', do: 'phase', id: 'shore.1', to: 'enemy' }); expect(ours('shore.1')).toBe(false);
     gives('all', { k: 'war', do: 'before', id: 'shore.8' }); expect(ours('shore.1') && ours('shore.7') && !ours('shore.8')).toBe(true);
     gives('all', { k: 'war', do: 'alert', n: 60 }); expect(f.war.lands.shore!.alert).toBe(60); gives('all', { k: 'war', do: 'fast', n: 10 }); expect(f.fast).toBe(10);
     for (const [cmd, by] of [['ours', /ours/], ['them', /Vhar/], ['none', /nobody/]] as const) expect(gives('all', { k: 'post', do: cmd }).said[0]).toMatch(by);
+    // A push made by hand, once as it comes off the wire: what they make of it is said, and they gather.
+    { const net = m.f.outpostNet(m.f.FRONT_PLAN), d = net.sites.filter((q) => q.post && !m.f.isHomely(m.f.FRONT_PLAN, net, m.f.siteNo(net, q.id)) && f.war.front!.posts[q.post.id]!.by === 'theirs' && net.near[m.f.siteNo(net, q.id)]!.some((j) => f.war.front!.posts[net.sites[j]!.id as `o${number}`]?.by === 'ours'))[2]!, look = { k: 'post', do: 'push' } as const, make = { ...look, n: 12 } as const; expect((await import('@frontier/shared/validation')).clientMsgSchema.safeParse({ t: 'dev', cmd: make }).success).toBe(true);
+      for (const q of net.sites) if (q.post && Math.hypot(q.x - d.x, q.z - d.z) < 230) { p.move.x = q.x; p.move.z = q.z; gives('all', { k: 'post', do: 'ours' }); } p.move.x = d.x; p.move.z = d.z; expect(gives('all', make).said[0]).toMatch(/strength \d.*12 of us.*They dig in at/); gives('all', { k: 'war', do: 'fast', n: 20 }); step(40_000); expect(gives('all', look).said[0]).toMatch(/About \d+ gather at|They gather next in/); }
     gives('all', { k: 'deep', do: 'off' }); expect(m.f.deepOn()).toBe(false); gives('all', { k: 'deep', do: 'on' }); expect(m.f.deepOn()).toBe(true);
     expect(gives('all', { k: 'trouble', do: 'open', id: 'rift' }).said[0]).toMatch(/war gate/); expect(gives('all', go('wargate')).to).not.toBeNull();
     gives('all', { k: 'war', do: 'reset' }); expect(f.fast).toBe(1); expect(ours('shore.7')).toBe(false);
