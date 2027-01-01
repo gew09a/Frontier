@@ -9,6 +9,38 @@ let m: Awaited<ReturnType<typeof load>>;
 beforeAll(async () => { m = await load(); m.land.installRealLand(); }, 120_000);
 const MIN = 60_000;
 
+/** A place with a ring of ours round it, and six of us who stand on that ring all the time. */
+function ringed(name: string, food: number): { id: NodeId; w(): War; pass(min: number, us?: number): { sallies: number; strays: number } } {
+  const plan = m.f.FRONT_PLAN, net = m.f.outpostNet(plan), d = plan.nodes.find((n) => n.name === name)!; let w = m.f.newWar(plan, 0, 1); w = { ...w, now: 3 * 60 * MIN, front: m.f.openFront(plan, w, null) };
+  for (const s of net.sites) { const r = Math.hypot(s.x - d.x, s.z - d.z); if (s.post && r < 620) w = m.f.deed(plan, w, { t: 'front', d: { t: 'give', id: s.id as OutpostId, by: 'ours', men: 9, built: 3 } }).war; }
+  const fill = (): void => { w = { ...w, front: { ...w.front!, food: { ...w.front!.food, [d.id]: food } } }; };
+  return { id: d.id, w: () => w, pass(min, us = 6) {
+    let sallies = 0, strays = 0; const seen = new Set<number>();
+    for (let t = 0; t < min; t += 0.5) { fill(); w = m.f.advance(plan, w, { now: w.now + MIN / 2, online: us, near: { [d.id]: us }, posts: { near: {}, seen: new Set() } }).war; for (const b of w.front!.bands) if (b.why === 'sally' && b.home === d.id && !seen.has(b.id)) { seen.add(b.id); sallies++; } if (t > 2) strays = Math.max(strays, m.f.onFeet(w.nodes[d.id]) - m.f.menAt(w, d.id)); }
+    return { sallies, strays };
+  } };
+}
+describe('a place that is shut in', () => {
+  it('goes hungry and strikes out while people of ours stand on the ring: that alone is no assault', () => {
+    const r = ringed('Longbridge', 0.5), whole = m.f.wholeAt(m.f.FRONT_PLAN, r.id); expect(m.f.onFeet(r.w().nodes[r.id])).toBe(whole); const { sallies, strays } = r.pass(75), fed = m.f.fedShare(r.w().front!, r.id);
+    expect(r.w().front!.towns?.[r.id]?.cut).toBeDefined(); expect(fed).toBeLessThan(0.75); expect(m.f.menAt(r.w(), r.id)).toBeLessThanOrEqual(Math.round(whole * fed) + 1); expect(sallies).toBeGreaterThan(0); expect(strays).toBeLessThanOrEqual(1);
+  }, 120_000);
+  it('with nothing left to eat shows nobody who is not counted', () => { const r = ringed('Longbridge', 0), { strays } = r.pass(20), n = r.w().nodes[r.id]; expect(m.f.menAt(r.w(), r.id)).toBeLessThan(m.f.wholeAt(m.f.FRONT_PLAN, r.id) * 0.4); expect(strays).toBeLessThanOrEqual(1); expect(n.quarters.some((q) => q.officer && q.men < 1)).toBe(false); }, 120_000);
+  it('once one of them has fallen in there it is an assault, as long as somebody is about: nobody spreads out again and nobody sets out', () => {
+    const r = ringed('Longbridge', 1); let w = r.w(); const plan = m.f.FRONT_PLAN; r.pass(1); w = m.f.deed(plan, r.w(), { t: 'quarter', node: r.id, quarter: 0 }).war; expect(m.f.isAssault(w.nodes[r.id], w.now)).toBe(true);
+    for (let t = 0; t < 14; t++) w = m.f.advance(plan, w, { now: w.now + MIN, online: 6, near: { [r.id]: 6 }, posts: { near: {}, seen: new Set() } }).war; expect(w.now - w.nodes[r.id].aboutAt).toBe(0);
+    for (let t = 0; t < 50; t++) w = m.f.advance(plan, w, { now: w.now + MIN, online: 6, near: { [r.id]: 6 }, posts: { near: {}, seen: new Set() } }).war; expect(m.f.isAssault(w.nodes[r.id], w.now)).toBe(false);
+  }, 120_000);
+});
+describe('a street that has been taken', () => {
+  it('is come for by men who are counted, and each of them is missing afterwards', () => {
+    const plan = m.f.FRONT_PLAN, d = plan.nodes.find((n) => m.f.streetsOf(n))!; let w = m.f.newWar(plan, 0, 1); w = { ...w, now: 60 * MIN, front: m.f.openFront(plan, w, null) }; const n = w.nodes[d.id], siege = m.f.newSiege(d, w.now);
+    for (const c of [...n.camps, ...n.quarters]) c.men = 0; siege.won = 1; siege.stages[0]!.men = 0; siege.push = { stage: 0, men: 12, at: w.now, until: null, more: 0 }; n.siege = siege; n.aboutAt = siege.aboutAt = w.now; siege.stages[1]!.hitAt = w.now; w.budget[d.id] = siege.stages[1]!.men + siege.stages[2]!.men;
+    const had = w.budget[d.id]!; w = m.f.advance(plan, w, { now: w.now + 1000, online: 20, near: { [d.id]: 20 }, posts: { near: {}, seen: new Set() } }).war; expect(w.nodes[d.id].siege!.push!.until).not.toBeNull(); expect(m.f.menAt(w, d.id)).toBeGreaterThanOrEqual(had + 12);
+    for (let i = 0; i < 12; i++) w = m.f.deed(plan, w, { t: 'push', node: d.id }).war; expect(m.f.onFeet(w.nodes[d.id])).toBeLessThanOrEqual(m.f.menAt(w, d.id) + 0.5);
+  });
+});
+
 function game() {
   const world = m.world.createWorld([m.s.CONTINENT], 3, 0, { start: 'continent' }), zone = world.startZone, p: PlayerEntity = m.world.spawnPlayer(zone, 'Orla', 'warrior'); p.god = true; let now = 0; const f = m.state.warIn(zone)!;
   return { zone, p, f, /** `still`: he touches no key. */ step(ms: number, still = false) { for (let t = 0; t < ms; t += 50) { if (!still) p.lastInputAt = now; m.world.tickWorld(world, now += 50); p.outbox.length = 0; for (const q of zone.faults.splice(0)) throw new Error(q.what, { cause: q.err }); } } };

@@ -10,6 +10,10 @@ export interface Storm {
   /** Nothing before the streets keeps us out any more: the ward is down, and the roads that feed the place are ours. */ open(id: NodeId): boolean;
   /** The last stage is ours: whoever has the say comes out. */ out(id: NodeId, n: NodeWar): void;
 }
+/** Those who are on their feet there, wherever: in the camps, the quarters and the streets, and those who have come out for a stage we have taken. */
+export const onFeet = (n: Pick<NodeWar, 'camps' | 'quarters' | 'siege'>): number => [...n.camps, ...n.quarters].reduce((m, c) => m + c.men, 0) + (n.siege ? n.siege.stages.reduce((m, c, k) => m + (k >= n.siege!.won ? c.men + c.due : 0), 0) + (n.siege.push && n.siege.push.until !== null ? n.siege.push.men : 0) : 0);
+/** When the last of them fell in there. */
+export const lastFell = (n: Pick<NodeWar, 'camps' | 'quarters' | 'siege'>): number => Math.max(...[...n.camps, ...n.quarters, ...(n.siege?.stages ?? [])].map((c) => c.hitAt), -Infinity);
 /** Men who run and get somewhere later. */
 const send = (c: Siege['stages'][number], men: number, at: number): void => { if (men <= 0) return; c.due += men; c.dueAt = Math.max(c.dueAt, at); };
 /** Those who still stand in a camp outside when it breaks: into the street, as long as that is theirs and has room for them. The others have seen enough. */
@@ -33,7 +37,7 @@ export function tendStreets(s: Storm, id: NodeId, n: NodeWar, people: number): v
   if (q.push) {
     // Where nobody is they take nothing back this way: the streets are theirs again when we have been gone for long enough.
     if (people === 0) { if (now - q.aboutAt > STREET.fresh) delete q.push; }
-    else if (q.push.until === null) { if (now >= q.push.at) { q.push.until = now + STREET.pushFor; s.news.push({ t: 'push', node: id, stage: q.push.stage, men: q.push.men }); } }
+    else if (q.push.until === null) { if (now >= q.push.at) { q.push.until = now + STREET.pushFor; /* Whoever comes out for it has lived there until now, as whoever the beacon calls: each of them is counted, and nobody else is taken off for him when he falls. */ w.budget[id] = Math.max(w.budget[id] ?? 0, onFeet(n)); s.news.push({ t: 'push', node: id, stage: q.push.stage, men: q.push.men }); } }
     else if (q.push.men <= 0 || now >= q.push.until) beatenOff(s, id, q);
   }
   if (q.won === 3 || !s.open(id)) return;
