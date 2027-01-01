@@ -1,30 +1,29 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontPlaces.test.ts (8 tests) 4588ms
-   ✓ a place of theirs (4)
-     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 2102ms
-     ✓ lets a wagon through on every way in every state 663ms
-   ✓ how it wakes (3)
-     ✓ forgets again when nobody comes 457ms
-     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 1245ms
- ✓ packages/client/test/wonder-models.test.ts (4 tests) 3034ms
-   ✓ the large things in the middles of places (4)
-     ✓ have no broken corner, and cost no more than their like in the older countries 810ms
-     ✓ have no side without a normal: what is drawn from both sides would come out black 573ms
-     ✓ one runs into what one sees, and into nothing else 1620ms
- ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 1804ms
-   ✓ the first land (5)
-     ✓ keeps what stands for good off the roads, and there is something by every road 598ms
-     ✓ lets nobody out over the mountains, on whichever side 1023ms
- ✓ packages/server/test/capeBridges.test.ts (5 tests) 4834ms
-   ✓ the bridges between the rocks (3)
-     ✓ carry whoever walks there, from rim to rim and back 1669ms
-   ✓ the sand of the Western Cape (2)
-     ✓ has a hundred ships on it, each where she can be seen whole, and nobody gets caught among them 575ms
+ ✓ packages/server/test/frontMaster.test.ts (14 tests) 13509ms
+   ✓ the desk (4)
+     ✓ a proposal changes nothing, whatever it is; neither does a no 3890ms
+     ✓ shows sums and places, and nobody's name 420ms
+   ✓ what an order may do (4)
+     ✓ men come from where they are and are missing there; nobody sends more than he has 791ms
+ ✓ packages/server/test/frontAudit.test.ts (10 tests) 8500ms
+   ✓ nothing twice, nothing lost (6)
+     ✓ what somebody gives to a place, or has of it, is stored together with it 3620ms
+     ✓ a mark somebody walked away from is not put on when he makes something else 458ms
+   ✓ trust nothing (4)
+     ✓ whoever goes and comes back cannot blow the horn sooner for it 3010ms
+ ✓ packages/server/test/frontLearning.test.ts (12 tests) 816ms
+   ✓ what there is to learn (4)
+     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 768ms
+ ✓ packages/client/test/used-land.test.ts (4 tests) 2927ms
+   ✓ a land that is used (4)
+     ✓ is never in the first world, and can be switched off 1585ms
+     ✓ goes further with the second strength, and stays gentle on people 653ms
+     ✓ leaves what one looks for its own colours, and lifts beasts only where the ground is dark 460ms
 
  Test Files  4 passed (4)
-      Tests  22 passed (22)
-   Start at  04:01:47
-   Duration  29.93s (tests 48%, import 33%, transform 19%)
+      Tests  40 passed (40)
+   Start at  04:01:49
+   Duration  27.26s (tests 96%, import 4%, transform 1%)
 
