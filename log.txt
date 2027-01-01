@@ -1,86 +1,30 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realm.test.ts (52 tests) 331755ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 9260ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 4084ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 3903ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 23927ms
-     ✓ has something for the other two classes as well 1904ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 17932ms
-     ✓ has something for the other two classes as well 2463ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14089ms
-     ✓ has something for the other two classes as well 1475ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12898ms
-     ✓ has something for the other two classes as well 1850ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 19671ms
-     ✓ has something for the other two classes as well 2536ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 15849ms
-     ✓ has something for the other two classes as well 2111ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 18447ms
-     ✓ has something for the other two classes as well 2990ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 27435ms
-     ✓ has something for the other two classes as well 1824ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13987ms
-     ✓ has something for the other two classes as well 1668ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 18729ms
-     ✓ has something for the other two classes as well 1851ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12445ms
-     ✓ has something for the other two classes as well 1780ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12672ms
-     ✓ has something for the other two classes as well 1637ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 19004ms
-     ✓ has something for the other two classes as well 1548ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11917ms
-     ✓ has something for the other two classes as well 1462ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9778ms
-     ✓ has something for the other two classes as well 1146ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13006ms
-     ✓ has something for the other two classes as well 1878ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 3462ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 1121ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 813ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 856ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1412ms
-     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 2438ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1860ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 2770ms
-     ✓ a wave has somebody for each of those who are there 926ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 1761ms
-   ✓ the log (4)
-     ✓ has room for so many and no more 788ms
-     ✓ always has room for the next page of the thread, and for nothing beside it 1033ms
-     ✓ gives nobody the quest of another class 755ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 686ms
-     ✓ a stable takes one to every stone one has touched, its own included 857ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 825ms
+ ✓ packages/server/test/frontMaster.test.ts (14 tests) 20360ms
+   ✓ the desk (4)
+     ✓ a proposal changes nothing, whatever it is; neither does a no 5897ms
+     ✓ shows sums and places, and nobody's name 500ms
+   ✓ what an order may do (4)
+     ✓ men come from where they are and are missing there; nobody sends more than he has 905ms
+   ✓ a night attack (3)
+     ✓ can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone 1431ms
+     ✓ without an order nobody loses anything while he sleeps 3300ms
+ ✓ packages/server/test/frontTrouble.test.ts (11 tests) 651ms
+   ✓ a war gate (4)
+     ✓ makes a place at peace a place at the front, and gives it its peace back 530ms
+ ✓ packages/server/test/frontDeep.test.ts (16 tests) 5276ms
+   ✓ how far skill carries (2)
+     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1564ms
+     ✓ an even fight is the same fight 381ms
+   ✓ who comes (5)
+     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 3249ms
+ ✓ packages/server/test/frontRefuge.test.ts (9 tests) 456ms
+ ✓ packages/client/test/fronts.test.ts (7 tests) 132ms
+ ✓ packages/client/test/front-guide.test.ts (2 tests) 5ms
 
- Test Files  1 passed (1)
-      Tests  52 passed (52)
-   Start at  14:08:48
-   Duration  340.55s (tests 97%, transform 2%)
+ Test Files  6 passed (6)
+      Tests  59 passed (59)
+   Start at  14:14:24
+   Duration  30.96s (tests 88%, import 10%, transform 2%)
 
