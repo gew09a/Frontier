@@ -1,26 +1,24 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-wear.test.ts (8 tests) 14335ms
-   ✓ the Vhar (4)
-     ✓ are told apart by their outline alone, rank by rank 919ms
-     ✓ have more on the graver it is, and other colours in another land 586ms
-   ✓ our soldiers (2)
-     ✓ are known from every Vhar by his outline, and cold against warm 1425ms
-   ✓ everybody in his clothes (2)
-     ✓ stays within what a body may cost, and says how tall he is 816ms
-     ✓ fights, falls and lies on the ground without a broken bone 414ms
-stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
-slowest way: 198 ms
+ ✓ packages/client/test/quick-batch.test.ts (17 tests) 341ms
+ ✓ packages/server/test/frontHalls.test.ts (19 tests) 9942ms
+   ✓ what they are inside (6)
+     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 3458ms
+   ✓ a shrine (1)
+     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 903ms
+   ✓ one of them in the land (6)
+     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 510ms
+     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 623ms
+     ✓ and whoever stands in the camp then sees them get up and go, one after the other 1097ms
+ ✓ packages/server/test/frontRefuge.test.ts (9 tests) 376ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 251ms
+ ✓ packages/server/test/frontBench.test.ts (1 test) 7266ms
+   ✓ the workshop of every place (1)
+     ✓ has a bench one gets near enough to, on foot, from the road side of the house 6346ms
 
- ✓ packages/server/test/frontDev.test.ts (4 tests) 13220ms
-   ✓ the dev panel in The Crossing (4)
-     ✓ lets the owner go anywhere online, and never move the war the others play in 2264ms
- ✓ packages/server/test/nearLands.test.ts (7 tests) 382ms
- ✓ packages/client/test/front-guide.test.ts (2 tests) 5ms
-
- Test Files  4 passed (4)
-      Tests  21 passed (21)
-   Start at  04:01:44
-   Duration  29.65s (tests 96%, import 4%)
+ Test Files  5 passed (5)
+      Tests  49 passed (49)
+   Start at  04:01:49
+   Duration  26.13s (tests 71%, transform 20%, import 9%)
 
