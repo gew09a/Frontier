@@ -1,1 +1,29 @@
-types clean
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ❯ packages/server/test/frontOutposts.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/frontOutposts.test.ts [ packages/server/test/frontOutposts.test.ts ]
+TypeError: Cannot read properties of undefined (reading 'push')
+ ❯ packages/shared/src/frontline/tales/shore/nodes.ts:26:8
+     24| export const COUNTERS: readonly { readonly x: number; readonly z: numb…
+     25| // None of the front's fires sits beside these as long as nobody fight…
+     26| HUSHED.push(LAMP, ...SPOTS.filter((s) => s.part === HILL), ...COUNTERS…
+       |        ^
+     27| /** With their ring round us the flax fields lie between the camps bef…
+     28| export const FIELDS: { readonly ours?: readonly NodeId[] } = FRONT_ON …
+ ❯ packages/shared/src/frontline/haunts/list.ts:7:1
+ ❯ packages/shared/src/frontline/taken.ts:5:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  13:10:05
+   Duration  4.66s (worker 96%, environment 4%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/tales/shore/nodes.ts,title=packages/server/test/frontOutposts.test.ts,line=26,column=8::TypeError: Cannot read properties of undefined (reading 'push')%0A ❯ packages/shared/src/frontline/tales/shore/nodes.ts:26:8%0A ❯ packages/shared/src/frontline/haunts/list.ts:7:1%0A ❯ packages/shared/src/frontline/taken.ts:5:1%0A%0A
