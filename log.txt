@@ -1,5 +1,1 @@
-packages/shared/src/frontline/outposts/ours/rules.ts(80,63): error TS2304: Cannot find name 'short'.
-packages/shared/src/frontline/outposts/ours/rules.ts(80,92): error TS2304: Cannot find name 'had'.
-packages/shared/src/frontline/outposts/ours/rules.ts(80,242): error TS2304: Cannot find name 'had'.
-packages/shared/src/frontline/outposts/ours/rules.ts(80,262): error TS2304: Cannot find name 'had'.
-packages/shared/src/frontline/outposts/ours/rules.ts(80,268): error TS2304: Cannot find name 'short'.
+types clean
