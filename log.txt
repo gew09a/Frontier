@@ -1,1 +1,44 @@
-N 5 seed 2: not ours after 30 days. 1803 hours played. 0.1 took Northwatch (post), 6 of us against 70, stores 1.00, ring 0.06, chance 0.92; 1.1 took Greenfield (village), 7 of us against 79, stores 0.75, ring 0.84, chance 0.92; 2.1 took Saltmouth (village), 6 of us against 92, stores 0.62, ring 0.85, chance 0.47; 3.2 took Northwood Mill (works), 6 of us against 55, stores 0.96, ring 0.80, chance 0.92; 5.1 took Riverwatch (post), 4 of us against 70, stores 1.00, ring 0.62, chance 0.56; 5.2 took Longbridge (village), 6 of us against 89, stores 0.60, ring 0.98, chance 0.53; 7.0 took Highridge Mine (post), 5 of us against 54, stores 0.92, ring 0.90, chance 0.92; 8.1 took Eastbrook (village), 7 of us against 107, stores 0.90, ring 1.00, chance 0.73; 9.0 took Stonehill Quarry (works), 6 of us against 85, stores 0.92, ring 0.94, chance 0.58; 9.1 took Southwood Camp (works), 7 of us against 59, stores 1.00, ring 0.85, chance 0.92; 14.1 took Southford (village), 7 of us against 105, stores 0.84, ring 0.94, chance 0.78; 28.3 took Vhar War Camp (warcamp), 4 of us against 9, stores 0.00, ring 1.00, chance 0.47
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
+moved 3 fresh 4 stood after 11 min, gone 1
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
+men within 150 m 84 at this stretch of 139 m 22 all living 346 ms a step 3.61
+moved 31 hammers 13
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
+attack: seconds 167 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
+
+ ✓ packages/server/test/frontOurLine.test.ts (10 tests) 40405ms
+   ✓ our own line, by the rules (7)
+     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 3736ms
+     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 2134ms
+     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1573ms
+     ✓ has an army that grows with the ground: the front is manned within the hour, however long it has become; whoever falls is missing for long 5926ms
+   ✓ our own line, where somebody stands behind it (3)
+     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 7046ms
+     ✓ holds a small attack without us, from behind it, and helps up who has gone down 9464ms
+     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1687ms
+ ✓ packages/server/test/frontPush.test.ts (12 tests) 74466ms
+   ✓ a push is seen (4)
+     ✓ where several of theirs have been taken close together by more than two of us, with what it threatens before it 6028ms
+     ✓ not where one or two take one now and then, and not where five take a few in an evening 7615ms
+     ✓ is over an hour or two after the last one, or sooner when nobody is on, and what they have built stays 9448ms
+   ✓ more of them show up there (3)
+     ✓ about twice as many at a fire before it as on quiet stretches, where there are fewer than on the first morning; and nobody comes out of nothing 1264ms
+     ✓ so a second group elsewhere finds fewer of them than without the first 2430ms
+   ✓ they dig in ahead (1)
+     ✓ a camp it threatens gets earthworks within the evening, and a good spot behind it becomes a camp; without a push that takes a day 21913ms
+   ✓ they push back (3)
+     ✓ out of a camp where they gather first, for some minutes, as many as it takes for those of us who are there 2490ms
+     ✓ whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while 1719ms
+     ✓ nothing of it while nobody is on 15975ms
+   ✓ goes on with a front that was written down before any of this, and with its own 5534ms
+
+ Test Files  2 passed (2)
+      Tests  22 passed (22)
+   Start at  15:26:55
+   Duration  116.32s (tests 99%, import 1%)
+
