@@ -1,25 +1,30 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontDeep.test.ts (16 tests) 9378ms
-   ✓ how far skill carries (2)
-     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 2520ms
-     ✓ an even fight is the same fight 547ms
-   ✓ who comes (5)
-     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 6195ms
- ✓ packages/server/test/frontQuarters.test.ts (7 tests) 8497ms
-   ✓ a place of theirs, quarter by quarter (7)
-     ✓ has as many houses as so many people need 1951ms
-     ✓ is laid out in small pieces to the same end, and is not laid out twice 1021ms
-     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 1644ms
-     ✓ lets one walk from a gate to every one of them, asleep and besieged 2751ms
- ✓ packages/client/test/front-next.test.ts (9 tests) 1034ms
- ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 2187ms
-   ✓ the second world (4)
-     ✓ clears the ground the portal stands on, the same for whoever asks 1052ms
+ ✓ packages/server/test/frontPlaces.test.ts (8 tests) 2750ms
+   ✓ a place of theirs (4)
+     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1239ms
+     ✓ lets a wagon through on every way in every state 386ms
+   ✓ how it wakes (3)
+     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 776ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46315ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 511ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9608ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 932ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35131ms
+ ✓ packages/client/test/front-gates.test.ts (5 tests) 194538ms
+   ✓ does not lead in circles round the camp, whatever the road says 2266ms
+   ✓ nor from one trunk to the next with the camp between them 192036ms
+ ✓ packages/server/test/frontCache.test.ts (2 tests) 4848ms
+   ✓ an ancient cache (2)
+     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 2761ms
+     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 1298ms
 
  Test Files  4 passed (4)
-      Tests  36 passed (36)
-   Start at  18:52:29
-   Duration  30.47s (tests 70%, transform 25%, import 5%)
+      Tests  20 passed (20)
+   Start at  18:48:49
+   Duration  255.56s (tests 97%, transform 2%, import 1%)
 
