@@ -1,35 +1,73 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontTales.test.ts (25 tests) 84402ms
-   ✓ every quest there is (11)
-     ✓ leads to nothing that lies under a wall 14107ms
-     ✓ can be had, done and handed in, as written and as made for every node 25677ms
-     ✓ hangs on no board that cannot be done, and what hangs there can 19493ms
-     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 6155ms
-     ✓ puts the thief where the arrow goes, for as long as somebody is after him 4069ms
-     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 5561ms
-   ✓ the first evening (4)
-     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 398ms
-   ✓ what one really does (5)
-     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 469ms
-     ✓ leads to the old beast wherever it is this hour, and into its den when it has gone home 377ms
- ✓ packages/server/test/frontReign.test.ts (5 tests) 1893ms
-   ✓ whose land it is (2)
-     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1484ms
- ✓ packages/client/test/told.test.ts (5 tests) 4423ms
-   ✓ what a server has said of its world (5)
-     ✓ nothing: the page stays as it is 1042ms
-     ✓ something: the page comes once more, and then it is laid out for it 872ms
-     ✓ our own bodies are kept where the server says so, and nothing is asked for 492ms
-     ✓ is kept for each world by itself 855ms
-     ✓ wins over the front in the address, and never goes round in circles 1162ms
- ✓ packages/client/test/ranges.test.ts (5 tests) 552ms
-   ✓ how far things are seen (5)
-     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 547ms
+ ✓ packages/client/test/grown.test.ts (20 tests) 1249ms
+   ✓ a model made to fit (10)
+     ✓ those numbers are what our own trees have 827ms
+ ✓ packages/server/test/open.test.ts (68 tests) 85992ms
+   ✓ the open country of hollowdown (3)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 1022ms
+     ✓ has nobody on a ledge one does not get up to 3844ms
+   ✓ the open country of sallowfen (3)
+     ✓ has nobody on a ledge one does not get up to 1081ms
+   ✓ the open country of elderwood (3)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 427ms
+     ✓ has nobody on a ledge one does not get up to 1972ms
+   ✓ the open country of skerrow (3)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 577ms
+     ✓ has nobody on a ledge one does not get up to 2312ms
+   ✓ the open country of dawnreach (3)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 633ms
+     ✓ has nobody on a ledge one does not get up to 2992ms
+   ✓ the open country of highmarch (3)
+     ✓ has nobody on a ledge one does not get up to 3304ms
+   ✓ the open country of amberveldt (3)
+     ✓ has nobody on a ledge one does not get up to 2560ms
+   ✓ the open country of jadewater (3)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 495ms
+     ✓ has nobody on a ledge one does not get up to 2469ms
+   ✓ the open country of sunscar (3)
+     ✓ has nobody on a ledge one does not get up to 1990ms
+   ✓ the open country of frostmere (3)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 555ms
+     ✓ has nobody on a ledge one does not get up to 2217ms
+   ✓ the open country of gloamwood (3)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 306ms
+     ✓ has nobody on a ledge one does not get up to 1230ms
+   ✓ the open country of palewaste (3)
+     ✓ has nobody on a ledge one does not get up to 6483ms
+   ✓ the open country of cinderlands (3)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 558ms
+     ✓ has nobody on a ledge one does not get up to 2438ms
+   ✓ the open country of stormcrown (3)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 522ms
+     ✓ has nobody on a ledge one does not get up to 2476ms
+   ✓ the open country of wyrmspine (3)
+     ✓ has nobody on a ledge one does not get up to 1834ms
+   ✓ the open country of riven (3)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 452ms
+     ✓ has nobody on a ledge one does not get up to 1698ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 2944ms
+     ✓ put nobody into a wall, a rock or a house 3062ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 5339ms
+     ✓ leave the places of a much weaker neighbour in peace 20369ms
+     ✓ let newcomers into hollowdown: nobody strong and nobody in wait along the way in 301ms
+     ✓ let newcomers into skerrow: nobody strong and nobody in wait along the way in 378ms
+     ✓ let newcomers into highmarch: nobody strong and nobody in wait along the way in 372ms
+     ✓ let newcomers into amberveldt: nobody strong and nobody in wait along the way in 428ms
+     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 423ms
+     ✓ let newcomers into gloamwood: nobody strong and nobody in wait along the way in 317ms
+     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 412ms
+ ✓ packages/client/test/atlas.test.ts (17 tests) 850ms
+   ✓ the ground under the round map (1)
+     ✓ has water blue, woods darker than fields, and roads on it 407ms
+ ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 2265ms
+   ✓ the second world (4)
+     ✓ clears the ground the portal stands on, the same for whoever asks 1098ms
 
  Test Files  4 passed (4)
-      Tests  40 passed (40)
-   Start at  04:01:46
-   Duration  93.94s (tests 98%, import 2%, transform 1%)
+      Tests  109 passed (109)
+   Start at  04:01:43
+   Duration  104.29s (tests 87%, transform 9%, import 4%)
 
