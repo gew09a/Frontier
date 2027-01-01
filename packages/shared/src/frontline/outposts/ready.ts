@@ -12,7 +12,7 @@ const ownAt = (plan: FrontPlan, w: Pick<War, 'front' | 'nodes'>, id: NodeId): nu
 /** The others may be sent away from it. */
 export const freeAt = (plan: FrontPlan, w: Pick<War, 'front' | 'nodes'>, id: NodeId): number => Math.max(0, fieldAt(plan, w, id) - ownAt(plan, w, id));
 /** Whoever has been hurt in a storm that failed is back among them after a while. Writes to `w`. */
-export function mendReady(plan: FrontPlan, w: Pick<War, 'front' | 'nodes'>, id: NodeId, ms: number): void { const own = ownAt(plan, w, id), have = fieldAt(plan, w, id); if (w.front?.field && have < own) w.front.field[id] = Math.min(own, have + (own * ms) / MEN.heals); }
+export function mendReady(plan: FrontPlan, w: Pick<War, 'front' | 'nodes'>, id: NodeId, ms: number): void { const own = ownAt(plan, w, id), have = fieldAt(plan, w, id); /* Shut in nobody comes back, and whom hunger has taken is gone for good, also when the ring opens. */ if (w.front?.towns?.[id]?.cut !== undefined) { if (have < (w.front.field?.[id] ?? Infinity)) (w.front.field ??= {})[id] = have; return; } if (w.front?.field && have < own) w.front.field[id] = Math.min(own, have + (own * ms) / MEN.heals); }
 /** Whether a place of theirs can send so many away. With the front (outposts/) only those go who lie ready round it: nobody empties its streets for an ambush or a neighbour. Without it, as `else_` says. */
 export const maySend = (plan: FrontPlan, w: War, id: NodeId, men: number, else_: boolean): boolean => (w.front ? freeAt(plan, w, id) >= men : else_);
 /** They leave. Writes to `w`. */

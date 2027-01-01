@@ -20,7 +20,7 @@ import type { OutpostId } from './types.ts';
 
 /** The front as a part of the war: men come out of the places and go back into them, the war's clock is its clock, and what happens at an outpost wakes the land as everything else does. */
 /** Whoever is fought over is nobody's: nobody sets out from there. `near`: people of ours at a place of theirs, which then keeps its men. */
-export const placesOf = (plan: FrontPlan, w: War, near?: Partial<Record<NodeId, number>>): Places => ({
+export const placesOf = (plan: FrontPlan, w: War, near?: Partial<Record<NodeId, number>>, inside: Partial<Record<NodeId, number>> | undefined = near): Places => ({
   side(id) { const n = w.nodes[id]; return n.phase === 'enemy' ? (isWon(w, landOf(id)) ? null : 'theirs') : isOurs(n) || n.phase === 'staging' ? 'ours' : null; },
   men: (id) => (w.nodes[id].phase === 'enemy' ? w.budget[id] ?? 0 : w.nodes[id].garrison),
   // Theirs: those who lie ready round the place, and hardly any of those who keep its streets. They go first, and who comes back fills the streets first.
@@ -32,7 +32,8 @@ export const placesOf = (plan: FrontPlan, w: War, near?: Partial<Record<NodeId, 
   call(id, n) { sendFrom(plan, w, id, n); }, mend(id, ms) { mendReady(plan, w, id, ms); },
   ready: (id) => fieldAt(plan, w, id),
   /** Somebody of theirs has just fallen in there, and we are still about. */
-  stormed(id) { const n = w.nodes[id], last = lastFell(n); return n.phase === 'enemy' && (near?.[id] ?? 0) > 0 && last > 0 && w.now - last < MESH.help.hits ? near![id]! : 0; },
+  stormed(id) { const n = w.nodes[id], last = lastFell(n); return n.phase === 'enemy' && (inside?.[id] ?? 0) > 0 && last > 0 && w.now - last < MESH.help.hits ? inside![id]! : 0; },
+  about: (id) => near?.[id] ?? 0,
   reach() { return reachOf(plan, this.side); },
   lack: (id) => (w.nodes[id].phase === 'enemy' ? Math.max(0, wholeAt(plan, id) * fedShare(w.front, id) - (w.budget[id] ?? 0)) + Math.max(0, roomAt(plan, id) - fieldAt(plan, w, id)) : 0),
 });
@@ -50,7 +51,7 @@ export function postTier(plan: FrontPlan, w: War, of: NodeId): Tier {
 const tiers = new WeakMap<OutpostsWar, Readonly<Record<string, number>>>();
 
 /** Once a step. */
-export function tendFront(s: Step): void { if (!s.w.front) return; const news: OutpostNews[] = []; tendOutposts(s.plan, s.w.front, placesOf(s.plan, s.w, s.a.near), s.dt, around(s, news)); hear(s, news); }
+export function tendFront(s: Step): void { if (!s.w.front) return; const news: OutpostNews[] = []; tendOutposts(s.plan, s.w.front, placesOf(s.plan, s.w, s.a.near, s.a.inside), s.dt, around(s, news)); hear(s, news); }
 export function frontDeed(s: Step, d: OutpostDeed): void {
   if (!s.w.front) return; const news: OutpostNews[] = []; outpostDeed(s.plan, s.w.front, placesOf(s.plan, s.w), d, { ...around(s, news), online: Math.max(1, s.w.online) }); if (d.t === 'fell' || d.t === 'foe') wake(s, d.id, WAR.alert.man * 0.5 * d.n); hear(s, news);
 }

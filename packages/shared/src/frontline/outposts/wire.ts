@@ -5,6 +5,7 @@ import { nodeOf, roomOf } from '../theatre.ts';
 import { landOf, type FrontPlan, type NodeId } from '../types.ts';
 import { sizeOfZone } from './pace.ts';
 import { emptiesAt, storesOf } from './mesh/cut.ts';
+import { blowsOf } from './mesh/ring.ts';
 import { MESH } from './tuning.ts';
 import { layNow, type Front } from './ask.ts';
 import { etaMs, linkBetween, paceOf } from './men.ts';
@@ -64,7 +65,7 @@ export function wireShut(f: Front): WireShut[] { return Object.entries(f.o.towns
 /** Since when and until when, on the server's clock of the war, is nobody's business: `ms` is how long it still takes until they set out. */
 export interface WireGather { readonly at: SiteId; readonly aim: OutpostId; readonly men: number; readonly ms: number }
 /** `men`: who of them is there or on his way there by now, not what they would like to have. */
-export const wireGathers = (o: OutpostsWar, now: number): WireGather[] => (o.pushes ?? []).flatMap((p) => (p.party ? [{ at: p.party.at, aim: p.party.aim, men: partyOf(o, p.party), ms: Math.max(0, Math.round(p.party.until - now)) }] : []));
+export const wireGathers = (o: OutpostsWar, now: number): WireGather[] => (o.pushes ?? []).flatMap((p) => (p.party ? [{ at: p.party.at, aim: p.party.aim, men: partyOf(o, p.party), ms: Math.max(0, Math.round(p.party.until - now)) }] : [])).concat(blowsOf(o).map((b) => ({ at: b.at, aim: b.aim, men: b.men, ms: Math.max(0, Math.round(b.until - now)) })));
 
 export function wireOutposts(f: Front, up: ReadonlyMap<OutpostId, number>): WireOutpost[] {
   const net = netOf(f.plan), l = layNow(f), out: WireOutpost[] = [];

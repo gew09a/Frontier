@@ -8,6 +8,7 @@ import type { OutpostsWar, OutpostWar } from '../state.ts';
 import { MESH } from '../tuning.ts';
 import type { OutpostId, SiteId } from '../types.ts';
 import { backingOf } from './mesh.ts';
+import { ringOfTown } from './ring.ts';
 import { breakOut } from './push.ts';
 import { nextOf } from './send.ts';
 import { chainTo, spread } from './spread.ts';
@@ -48,8 +49,10 @@ export function tendShut(s: Round, ms: number, say: (id: NodeId, shut: boolean) 
   const { plan, net, o, l, p, now } = s, { shut } = backingOf(net, o, l), food = (o.food ??= {}), all = (o.towns ??= {}), q = MESH.siege, goes = emptiesAt(o);
   for (const d of plan.nodes) {
     if (d.ring === 0) continue; if (p.side(d.id) !== 'theirs') { delete food[d.id]; delete all[d.id]; delete o.field?.[d.id]; continue; } const t = all[d.id];
-    if (shut.has(d.id)) { if (t?.cut === undefined) { (all[d.id] ??= { sallyAt: now + MESH.sally.every[1] }).cut = now; say(d.id, true); } } else if (t?.cut !== undefined) { delete t.cut; delete t.reliefAt; say(d.id, false); }
-    p.mend?.(d.id, ms); const had = food[d.id] ?? 1, now_ = shut.has(d.id) ? had - (ms / (storesOf(d) * HOUR)) * goes : had + ms / (q.fills * HOUR); if (now_ >= 1) delete food[d.id]; else food[d.id] = Math.max(0, now_);
+    if (shut.has(d.id)) { const w = (all[d.id] ??= { sallyAt: now }); if (w.cut === undefined) { w.cut = now; w.sallyAt = now + MESH.ring.first; say(d.id, true); } else if (w.open !== undefined) { delete w.open; say(d.id, true); } w.ring = ringOfTown(s, d.id); }
+    // Broken open: everybody hears of it at once, and for a while nothing else changes. Whoever closes it again in time has lost nothing.
+    else if (t?.cut !== undefined) { if (t.open === undefined) { t.open = now; say(d.id, false); } else if (now - t.open >= q.opens) all[d.id] = { sallyAt: now + MESH.sally.every[1] }; }
+    p.mend?.(d.id, ms); const had = food[d.id] ?? 1, now_ = shut.has(d.id) ? had - (ms / (storesOf(d) * HOUR)) * goes : all[d.id]?.cut !== undefined ? had : had + ms / (q.fills * HOUR); if (now_ >= 1) delete food[d.id]; else food[d.id] = Math.max(0, now_);
   }
 }
 /** So many hours does what a place has in store last with a dozen of us about. */

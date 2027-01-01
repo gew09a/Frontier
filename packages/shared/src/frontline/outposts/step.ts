@@ -9,6 +9,7 @@ import { blows, etaMs, fallen, following, haul, look, walk, type Round } from '.
 import { forget, holdsOut, tendCut, tendDry, tendShut } from './mesh/cut.ts';
 import { tendEmpire } from './mesh/empire.ts';
 import { helpTowns } from './mesh/help.ts';
+import { inRing } from './mesh/ring.ts';
 import { pushTheirs } from './mesh/push.ts';
 import { patrolTheirs, sendTheirs } from './mesh/send.ts';
 import { netOf, siteNo } from './net.ts';
@@ -97,7 +98,7 @@ function arrive(s: Round, a: OutpostsAround, b: Band, i: number): void {
   // Those who have gathered for it (push/back.ts) come as one.
   if (b.why === 'back') { w.fight = { left: (w.fight?.left ?? 0) + b.men, came: (w.fight?.came ?? 0) + b.men, from: b.from, at: w.fight?.at ?? s.now }; a.news.push({ t: 'outpostAsked', id, men: Math.round(b.men) }); return; }
   // They were sent for whoever was there. If he is gone, more than are needed go back again: nobody is run over by a crowd that was meant for five of us.
-  const here = a.near?.[id] ?? 0, /* Whoever has just fought his way here does not turn round at the door. */ met = b.metAt !== undefined && s.now - b.metAt < MET_MS, most = here > 0 || w.held || met ? Infinity : Math.max(0, PRESS.alone[Math.max(0, Math.min(3, Math.floor(s.alarm))) as 0] - (w.fight?.left ?? 0)), over = Math.floor(b.men - most);
+  const here = a.near?.[id] ?? 0, /* Whoever has just fought his way here does not turn round at the door. */ met = b.metAt !== undefined && s.now - b.metAt < MET_MS, most = here > 0 || w.held || met || /* A blow at a closed ring is meant for the ring: it is as large as it has to be for those of us who are about it, and we have heard of it. */ inRing(net, s.o)(i) ? Infinity : Math.max(0, PRESS.alone[Math.max(0, Math.min(3, Math.floor(s.alarm))) as 0] - (w.fight?.left ?? 0)), over = Math.floor(b.men - most);
   if (over >= 1) { sendBack(s, b, over); b.men -= over; if (b.men < 0.5) return; }
   w.fight = { left: (w.fight?.left ?? 0) + b.men, came: (w.fight?.came ?? 0) + b.men, from: b.from, at: w.fight?.at ?? s.now }; a.news.push({ t: 'outpostAsked', id, men: Math.round(b.men) });
 }
@@ -148,7 +149,7 @@ export type OutpostDeed =
   /** As if so many of us had just taken whatever of ours lies round there: they see a push, and gather at once. */ | { t: 'press'; id: OutpostId; people: number };
 export function outpostDeed(plan: FrontPlan, o: OutpostsWar, p: Places, d: OutpostDeed, a: OutpostsAround): void {
   const net = netOf(plan), l: Lay = layOf(net, o, p, siteNo(net, homeOf(plan).id)), s: Round = { plan, net, o, p, l, now: a.now, dt: 0, alarm: a.alarm, ans: answersFor(net, l.side, o.crowd ?? a.online, o) };
-  if (d.t === 'band') { const b = o.bands.find((q) => q.id === d.band); if (b) { if (b.side === 'ours') fallen(o, Math.min(b.men, d.n)); b.men = Math.max(0, b.men - d.n); if (b.men < 0.5) o.bands = o.bands.filter((q) => q !== b); } return; }
+  if (d.t === 'band') { const b = o.bands.find((q) => q.id === d.band); if (b) { if (b.side === 'ours') fallen(o, Math.min(b.men, d.n)); /* Whoever falls on his way to a town that is being stormed is missing there for a while: nobody steps into his place at once. */ if (b.why === 'help') { const to = b.via.at(-1) as NodeId; (o.stopped ??= {})[to] = [...(o.stopped[to] ?? []).filter((h) => a.now - h.at < MESH.help.stops), { at: a.now, men: Math.min(b.men, d.n) }]; } b.men = Math.max(0, b.men - d.n); if (b.men < 0.5) o.bands = o.bands.filter((q) => q !== b); } return; }
   const i = siteNo(net, d.id), w = i < 0 ? null : warAt(net, o, i); if (!w) return;
   if (d.t === 'fell') { if (d.chief && w.by === 'theirs') w.fallen = true; if (isOurs(w)) fallen(o, Math.min(w.men, d.n)); w.men = Math.max(0, w.men - d.n); w.hitAt = a.now; if (w.by) stir(s, i, w.by, 0.05 * d.n); }
   else if (d.t === 'foe') { if (w.fight) { w.fight.left = Math.max(0, w.fight.left - d.n); w.hitAt = a.now; } }

@@ -65,6 +65,8 @@ function hear(news: readonly F.News[]): void {
   for (const n of news) if (n.t === 'outpost') { if (n.by === 'ours' && n.why === 'joined') day.won++; else if (n.was === 'ours' && n.by !== 'ours' && n.why !== 'joined') day.lost++; } else if (n.t === 'outpostTaken' && n.by === 'theirs' && n.was === 'ours') day.lost++; else if (n.t === 'lost') { day.gone++; const q = before?.nodes[n.node], c = q?.contest; tell(`LOST ${nodeOf(plan, n.node).name} at ${hourOf(w.now)} o'clock, ${groups.reduce((m, g) => m + g.n, 0)} on, ours for ${q ? ((w.now - q.ownSince) / HOUR).toFixed(1) : '?'} h, ${q?.phase}${c ? ` ${c.why}, ${Math.round(c.left)} of theirs, wave ${c.wave} of ${c.of}` : ''}, ${Math.round(q?.garrison ?? 0)} soldiers, ring ${ring(n.node).toFixed(2)}`); }
 }
 const loses = (foes: number, n: number, tier: number, even: number = GUESS.even): boolean => rnd() < clamp(0.04 + 0.42 * ((foes * (1 + 0.15 * tier)) / (n * even) - 0.55), 0.03, 0.9);
+/** A way leads into it: nobody has closed a ring round it, or it has been broken open. */
+const isOpen = (id: NodeId): boolean => { const t = w.front!.towns?.[id]; return t?.cut === undefined || t.open !== undefined; };
 const ring = (id: NodeId): number => F.ringOf(net, lay(), id), food = (id: NodeId): number => w.front!.food?.[id] ?? 1;
 const walkTo = (g: Group, id: OutpostId): void => { const d = F.outpostOf(net, id)!; g.do = 'fight'; g.met = false; g.at = id; g.busy = w.now + (Math.hypot(d.x - g.x, d.z - g.z) / GUESS.walk) * 1000; g.x = d.x; g.z = d.z; };
 const rest = (g: Group, ms = between(GUESS.idle[0]!, GUESS.idle[1]!) * 1000): void => { g.do = 'think'; g.at = null; g.busy = w.now + ms; }, beaten = (g: Group): void => { rest(g, GUESS.back * between(0.7, 1.5)); };
@@ -73,7 +75,7 @@ function think(g: Group): void {
   const l = lay(), far = (s: { x: number; z: number }): number => Math.hypot(s.x - g.x, s.z - g.z);
   if (rnd() < GUESS.helps) { const hurt = net.sites.flatMap((s) => { const q = s.post && war(s.post.id); return q?.fight && (q.by === 'ours' || q.held?.by === 'ours') && far(s) < 1300 ? [s] : []; }).sort((a, b) => far(a) - far(b))[0]; if (hurt) { walkTo(g, hurt.post!.id); return; } }
   // Most of them close the ring round the place that is next.
-  const reach = F.reachOf(plan, (q) => (isOurs(w.nodes[q]) ? 'ours' : 'theirs')), focus = plan.nodes.filter((n) => w.nodes[n.id].phase === 'enemy' && reach.has(n.id) && w.front!.towns?.[n.id]?.cut === undefined).map((n) => ({ id: n.id, r: ring(n.id) })).sort((a, b) => b.r - a.r)[0]?.id;
+  const reach = F.reachOf(plan, (q) => (isOurs(w.nodes[q]) ? 'ours' : 'theirs')), focus = plan.nodes.filter((n) => w.nodes[n.id].phase === 'enemy' && reach.has(n.id) && isOpen(n.id)).map((n) => ({ id: n.id, r: ring(n.id) })).sort((a, b) => b.r - a.r)[0]?.id;
   const strays = rnd() < GUESS.strays, best = net.sites.flatMap((s, i) => { if (!s.post || l.side[i] === 'ours' || war(s.post.id).held?.by === 'ours' || (!strays && !(l.reach[i] && net.near[i]!.some((j) => l.side[j] === 'ours')))) return []; return war(s.post.id).men / (g.n * GUESS.even) > 1.25 ? [] : [{ id: s.post.id, d: far(s) * between(0.7, 1.6) * (s.post.of === focus ? GUESS.rings : 1) }]; }).sort((a, b) => a.d - b.d)[0];
   if (best) walkTo(g, best.id); else rest(g, 5 * MIN);
 }
@@ -89,12 +91,12 @@ function step(g: Group, ms: number): void {
 }
 /** How many have to fall before so many of us have it. */
 function foesAt(id: NodeId, n: number): number {
-  const d = nodeOf(plan, id), k = placeOf(d), z = PLACE_SIZE[k], own = F.fieldAt(plan, w, id), open = w.front!.towns?.[id]?.cut === undefined, next = linksOf(plan, id).reduce((m, l) => m + (w.nodes[l.to].phase === 'enemy' ? F.freeAt(plan, w, l.to) : 0), 0);
+  const d = nodeOf(plan, id), k = placeOf(d), z = PLACE_SIZE[k], own = F.fieldAt(plan, w, id), open = isOpen(id), next = linksOf(plan, id).reduce((m, l) => m + (w.nodes[l.to].phase === 'enemy' ? F.freeAt(plan, w, l.to) : 0), 0);
   return Math.min(z.stands, w.budget[id] ?? 0) + GUESS.rest * z.stands * F.fedShare(w.front, id) + (open ? Math.min(own + next, n * GUESS.helped * (k === 'post' && d.ring === 1 ? F.MESH.help.first : 1)) : own);
 }
 /** Whoever has come to help is missing where he came from; and whoever lay ready in a town that is shut in has gone into its streets. */
 function drain(id: NodeId, n: number): void {
-  const open = w.front!.towns?.[id]?.cut === undefined, from = [id, ...(open ? linksOf(plan, id).map((l) => l.to).filter((q) => w.nodes[q].phase === 'enemy') : [])].map((q, i) => ({ q, has: i ? F.freeAt(plan, w, q) : F.fieldAt(plan, w, q) })), all = from.reduce((m, q) => m + q.has, 0), came = Math.min(all, n * (open ? GUESS.helped * (placeOf(nodeOf(plan, id)) === 'post' && nodeOf(plan, id).ring === 1 ? F.MESH.help.first : 1) : GUESS.fells)); if (all > 0) for (const { q, has } of from) F.sendFrom(plan, w, q, (came * has) / all);
+  const open = isOpen(id), from = [id, ...(open ? linksOf(plan, id).map((l) => l.to).filter((q) => w.nodes[q].phase === 'enemy') : [])].map((q, i) => ({ q, has: i ? F.freeAt(plan, w, q) : F.fieldAt(plan, w, q) })), all = from.reduce((m, q) => m + q.has, 0), came = Math.min(all, n * (open ? GUESS.helped * (placeOf(nodeOf(plan, id)) === 'post' && nodeOf(plan, id).ring === 1 ? F.MESH.help.first : 1) : GUESS.fells)); if (all > 0) for (const { q, has } of from) F.sendFrom(plan, w, q, (came * has) / all);
 }
 const chance = (id: NodeId, n: number): number => { const k = placeOf(nodeOf(plan, id)), us = n * Math.min(1, n / (0.8 * PLACE_SIZE[k].people)); return clamp((GUESS.even_ - (foesAt(id, n) * GUESS.tough[k]) / (us * GUESS.fells)) / GUESS.sure, 0.02, 0.92); };
 /** Pioneers can get there from a place of ours: none of theirs sits beside the road. */

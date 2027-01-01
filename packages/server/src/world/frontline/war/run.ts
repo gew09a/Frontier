@@ -1,4 +1,4 @@
-import { layAhead as layPiece, WAR, FRONT_PLAN, STREET, advance, aheadOf, deed, homeOf, idsOf, layout, newWar, nodeOf, say, seenOf, whereIs, wireNode, gist, type BookLine, type Deed, type FrontPlan, type LandDef, type News, type NodeDef, type NodeId, type War } from '@frontier/shared/frontline';
+import { layAhead as layPiece, WAR, FRONT_PLAN, behindWall, STREET, advance, aheadOf, deed, homeOf, idsOf, layout, newWar, nodeOf, say, seenOf, whereIs, wireNode, gist, type BookLine, type Deed, type FrontPlan, type LandDef, type News, type NodeDef, type NodeId, type War } from '@frontier/shared/frontline';
 import { isActive } from '../../../sim/activity.ts';
 import { insideOf, playing } from '../playing.ts';
 import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
@@ -94,7 +94,7 @@ const reaches = new WeakMap<NodeDef, number>();
 const reachOf = (d: NodeDef): number => { let r = reaches.get(d); if (r === undefined) reaches.set(d, r = Math.max(d.r, ...d.camps.map((c) => Math.hypot(c.x - d.x, c.z - d.z) + c.r + 25))); return r; };
 function inReach(f: FrontWar, s: Site): boolean { const d = nodeOf(f.plan, s.id); for (const p of f.zone.players.values()) if (Math.hypot(p.move.x - d.x, p.move.z - d.z) < reachOf(d) + REACH_M) return true; return false; }
 /** Whoever is within this much of a node's edge counts as being there: in our siege camp as well. */
-const THERE_M = WAR.siege.outM * 2, /** And within this of a wagon as walking with it. */ WITH_M = 32;
+const THERE_M = WAR.siege.outM * 2, /** And within this of a camp before it as being in it, as behind its wall: whoever keeps the roads round a town does not storm it. */ IN_M = 16, /** And within this of a wagon as walking with it. */ WITH_M = 32;
 /** What nobody asks for any more. A server runs for weeks. */
 const SWEEP_MS = 60_000;
 function sweep(f: FrontWar): void {
@@ -104,13 +104,13 @@ function sweep(f: FrontWar): void {
   for (const [who, until] of f.hornAt) if (until <= now) f.hornAt.delete(who);
 }
 function step(f: FrontWar, ms: number): void {
-  const { zone, plan } = f, near: Partial<Record<NodeId, number>> = {}, acted: Partial<Record<NodeId, { foes: number; friends: number }>> = {};
+  const { zone, plan } = f, near: Partial<Record<NodeId, number>> = {}, inside: Partial<Record<NodeId, number>> = {}, acted: Partial<Record<NodeId, { foes: number; friends: number }>> = {};
   let online = 0;
-  for (const q of playing(zone)) { online++; if (q.zone !== zone) continue; const { p } = q; for (const d of plan.nodes) if (Math.hypot(p.move.x - d.x, p.move.z - d.z) < Math.max(d.r + THERE_M, reachOf(d))) near[d.id] = (near[d.id] ?? 0) + 1; }
+  for (const q of playing(zone)) { online++; if (q.zone !== zone) continue; const { p } = q; for (const d of plan.nodes) if (Math.hypot(p.move.x - d.x, p.move.z - d.z) < Math.max(d.r + THERE_M, reachOf(d))) { near[d.id] = (near[d.id] ?? 0) + 1; if (p.state !== 'dead' && (behindWall(d, p.move) || d.camps.some((c) => Math.hypot(p.move.x - c.x, p.move.z - c.z) < c.r + IN_M))) inside[d.id] = (inside[d.id] ?? 0) + 1; } }
   for (const id of idsOf(plan)) { const a = tendBanner(f, id); if (a) acted[id] = a; }
   for (const id of atTheBanner(f)) act(f, { t: 'there', convoy: id });
   for (const q of f.sites.values()) if (fightIn(f, q)) act(f, { t: 'bell', node: q.id });
-  const { wagons, held } = fightsOnTheRoad(f), posts = aboutPosts(f), r = advance(plan, f.war, { now: f.war.now + ms, online, near, acted, wagons, held, round: aboutPickets(f), pickets: picketFights(f), ...(posts ? { posts } : {}) });
+  const { wagons, held } = fightsOnTheRoad(f), posts = aboutPosts(f), r = advance(plan, f.war, { now: f.war.now + ms, online, near, inside, acted, wagons, held, round: aboutPickets(f), pickets: picketFights(f), ...(posts ? { posts } : {}) });
   take(f, r.war, r.news);
   for (const s of f.sites.values()) if (s.layout || f.gates.has(s.id)) tendWard(f, s);
   // Whoever is out for something stays awake: after a chase he would lie down where he stands, and a wagon he has stopped would stand there for good.

@@ -2,6 +2,7 @@ import { hypot } from '../../../exact.ts';
 import { between } from '../../dice.ts';
 import { isHomely } from '../first.ts';
 import { coming, setOut, type Round } from '../men.ts';
+import { inRing } from '../mesh/ring.ts';
 import { canGive, nextOf } from '../mesh/send.ts';
 import { hangsOn, spread } from '../mesh/spread.ts';
 import { siteNo } from '../net.ts';
@@ -70,9 +71,9 @@ const shareOf = (p: Push): number => PUSH.back.rounds[(p.rounds ?? 0) % PUSH.bac
 function wayTo(s: Round, from: number, aim: number): number[] | null { const { l } = s, { far, next } = spread(s.net, [aim], (j) => l.side[j] === 'theirs' && l.fed[j]!, PUSH.back.reach * 1.3); if (!(far[from]! < Infinity)) return null; const out = [from]; for (let i = from; i !== aim;) { i = next[i]!; out.push(i); } return out; }
 /** What of ours `men` of them would go for, the best first. */
 function aimsOf(s: Round, a: OutpostsAround, p: Push, k: number, men: number): number[] {
-  const { net, o, l, now } = s, q = PUSH.back, side = shareOf(p) < 1, aims: { i: number; v: number }[] = [];
+  const { net, o, l, now } = s, q = PUSH.back, side = shareOf(p) < 1, /* Against a closed ring others strike (mesh/ring.ts). */ ringed = inRing(net, o), aims: { i: number; v: number }[] = [];
   net.sites.forEach((t, i) => {
-    const w = warAt(net, o, i); if (!w || l.side[i] !== 'ours' || l.push?.of[i] !== k || !l.front[i] || w.fight || now - w.at < PRESS.grace || isHomely(s.plan, net, i) || (s.low && !a.near?.[t.id as OutpostId]) || !net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j]) || /* Nobody runs at a strong point that holds out against all of them. */ takes(w) > men) return;
+    const w = warAt(net, o, i); if (!w || l.side[i] !== 'ours' || l.push?.of[i] !== k || ringed(i) || !l.front[i] || w.fight || now - w.at < PRESS.grace || isHomely(s.plan, net, i) || (s.low && !a.near?.[t.id as OutpostId]) || !net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j]) || /* Nobody runs at a strong point that holds out against all of them. */ takes(w) > men) return;
     aims.push({ i, v: Math.min(q.cutsMost, hangsOn(s.plan, net, l, i)) * q.cuts * (side ? q.side.cuts : 1) + t.post!.worth * 0.25 - w.men * q.man - w.built * q.built - (a.near?.[t.id as OutpostId] ?? 0) * q.near * (side ? q.side.near : 1) + between(a.dice, 0, 1.5) });
   });
   return aims.sort((b, c) => c.v - b.v || b.i - c.i).map((x) => x.i);

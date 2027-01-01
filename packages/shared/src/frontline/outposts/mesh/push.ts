@@ -12,12 +12,13 @@ import type { OutpostId } from '../types.ts';
 import { backingOf } from './mesh.ts';
 import { PUSH } from '../push/tuning.ts';
 import { pushBack } from '../push/back.ts';
+import { inRing, strikes } from './ring.ts';
 import { canGive, giverFor, nextOf } from './send.ts';
 import { chainTo, spread } from './spread.ts';
 
 /**
- * What they do against us. A few men out of a small node, now and then; a camp that wants one back; a town that is being surrounded, the harder the further we are round it; a column from the next
- * town for one that is shut in. Every man of it is missing where he has come from: a camp that has just lost such a fight is weak, and that is the moment to go for it.
+ * What they do against us. A few men out of a small node, now and then; a camp that wants one back; a town that is being surrounded, the harder the further we are round it, and
+ * what comes at a ring that is closed (ring.ts). Every man of it is missing where he has come from: a camp that has just lost such a fight is weak, and that is the moment to go for it.
  */
 export function pushTheirs(s: Round, a: OutpostsAround): void { pushBack(s, a); small(s, a); towns(s, a); if (s.now >= s.o.pressAt) retake(s, a); }
 const go = (s: Round, why: NonNullable<Band['why']>, chain: readonly number[], men: number): void => { setOut(s, 'theirs', 'take', chain[0]!, nextOf(chain), chain.at(-1)!, men).why = why; };
@@ -30,7 +31,7 @@ function pick<T extends { readonly v: number }>(a: OutpostsAround, all: readonly
 function small(s: Round, a: OutpostsAround): void {
   const { net, o, l, now } = s, q = MESH.push; if (a.online <= 0) { o.pushAt = now + q.every; return; } if (now < (o.pushAt ??= now + q.every * 0.5)) return;
   o.pushAt = now + (q.every * between(a.dice, 0.6, 1.4)) / (1 + (o.crowd ?? a.online) / q.per); const aims: { i: number; j: number; men: number; v: number }[] = [];
-  net.sites.forEach((_, i) => { const w = open(s, a, i); if (w) for (const j of net.near[i]!) { const from = l.side[j] === 'theirs' && l.fed[j] && !l.camp[j] ? warAt(net, o, j) : null; if (!from || from.fight || from.men - q.keeps < q.men[0]) continue; aims.push({ i, j, men: Math.min(q.men[1], Math.floor(from.men - q.keeps)), v: 1 + 4 * Math.min(3, w.near) + (warAt(net, o, i)!.men < 0.5 ? 3 : 0) }); } });
+  const ringed = inRing(net, o); net.sites.forEach((_, i) => { const w = ringed(i) ? null : open(s, a, i); if (w) for (const j of net.near[i]!) { const from = l.side[j] === 'theirs' && l.fed[j] && !l.camp[j] ? warAt(net, o, j) : null; if (!from || from.fight || from.men - q.keeps < q.men[0]) continue; aims.push({ i, j, men: Math.min(q.men[1], Math.floor(from.men - q.keeps)), v: 1 + 4 * Math.min(3, w.near) + (warAt(net, o, i)!.men < 0.5 ? 3 : 0) }); } });
   if (aims.length) { const { i, j, men } = pick(a, aims); go(s, 'push', [j, i], men); }
 }
 /** The larger ones: where we are weak and it is worth something, with as many as it takes for whoever is there; as long as whoever backs that ground has them. */
@@ -38,8 +39,8 @@ function retake(s: Round, a: OutpostsAround): void {
   const { net, o, l, now, ans } = s, loud = Object.values(ans).reduce((m, q) => (q.rate > m.rate ? q : m), Object.values(ans)[0]!), alarm = Math.max(0, Math.min(3, Math.max(Math.floor(s.alarm), loud.tier))) as 0 | 1 | 2 | 3, mine = l.side.filter((v, i) => v === 'ours' && l.front[i]).length, about = o.bands.filter((b) => b.job === 'take' && b.why !== 'push').length + Object.values(o.posts).filter((w) => w.fight).length;
   if (about >= PRESS.atOnce + Math.floor(mine / PRESS.more) + loud.more) return; o.pressAt = now + (PRESS.rest[alarm] * between(a.dice, 0.8, 1.2) * (a.online > 0 ? 1 : PACE.night.asleep)) / loud.rate;
   const gates = new Set<number>(); for (const id of backingOf(net, o, l).shut) for (const i of wayOut(s, siteNo(net, id))?.ours ?? []) gates.add(i);
-  const aims: { i: number; men: number; v: number }[] = [], ringed = ringedBy(s); net.sites.forEach((q, i) => {
-    const here = open(s, a, i), k = l.push?.of[i] ?? -1; /* Where we push they gather for it (push/back.ts). */ if (k >= 0 && o.pushes?.[k] && o.pushes[k].force >= PUSH.back.from) return; if (!here || !net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j]) || ringed.has(q.post!.of)) return; const w = warAt(net, o, i)!, { near } = here, of = q.post!.of, walls = of !== null && s.p.side(of) === 'theirs', ans_ = answerAt(net, ans, i), come = ans_.come * surgeAt(ans_, l.push?.at[i] ?? 0, 'come') * (walls ? PACE.walls.come : 1);
+  const aims: { i: number; men: number; v: number }[] = [], ringed = ringedBy(s), closed = inRing(net, o); net.sites.forEach((q, i) => {
+    const here = open(s, a, i), k = l.push?.of[i] ?? -1; /* Where we push they gather for it (push/back.ts). */ if (k >= 0 && o.pushes?.[k] && o.pushes[k].force >= PUSH.back.from) return; if (!here || !net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j]) || ringed.has(q.post!.of) || closed(i)) return; const w = warAt(net, o, i)!, { near } = here, of = q.post!.of, walls = of !== null && s.p.side(of) === 'theirs', ans_ = answerAt(net, ans, i), come = ans_.come * surgeAt(ans_, l.push?.at[i] ?? 0, 'come') * (walls ? PACE.walls.come : 1);
     const men = Math.min(PRESS.mostMen, Math.round(near ? ((PRESS.men[near] ?? near * PRESS.each) + (alarm > 1 ? 2 : 0)) * Math.sqrt(come) : PRESS.alone[alarm] * come));
     // Round the portal a handful may try our barricade; it never falls.
     aims.push({ i, men: here.homely ? Math.min(OURS.tries, men) : men, v: (here.homely ? 0 : 4) + q.post!.worth * 0.6 + w.heat * 2 - w.men * 1.2 - w.built * 1.5 + near * 1.5 + (walls ? PACE.walls.pull : 0) + (gates.has(i) ? MESH.retake.gate : 0) + (now - w.at < MESH.retake.within ? MESH.retake.fresh : 0) });
@@ -60,21 +61,17 @@ export function breakOut(s: Round, i: number, men: number): boolean { const out 
 
 /** Places that are being surrounded, and already have a camp of theirs on its way against our ring: the town itself strikes at it (`towns`), and the camps round it one after the other, not all at once. */
 export function ringedBy(s: Pick<Round, 'net' | 'l' | 'o'>): ReadonlySet<NodeId | null> {
-  const out = new Set<NodeId | null>(), { net, o } = s, busy = new Set<NodeId>(); for (const b of o.bands) if (b.why === 'retake') { const of = net.sites[siteNo(net, b.via.at(-1)!)]?.post?.of; if (of) busy.add(of); } if (busy.size) for (const [id, v] of sharesOf(s)) if (v >= MESH.sally.from && busy.has(id)) out.add(id); return out;
+  const out = new Set<NodeId | null>(Object.entries(s.o.towns ?? {}).flatMap(([id, t]) => (t.cut === undefined ? [] : [id as NodeId]))), { net, o } = s, busy = new Set<NodeId>(); for (const b of o.bands) if (b.why === 'retake') { const of = net.sites[siteNo(net, b.via.at(-1)!)]?.post?.of; if (of) busy.add(of); } if (busy.size) for (const [id, v] of sharesOf(s)) if (v >= MESH.sally.from && busy.has(id)) out.add(id); return out;
 }
 /** So much of the ground round each place is ours, and joined to our lines. */
 export function sharesOf(s: Pick<Round, 'net' | 'l'>): ReadonlyMap<NodeId, number> { const all = new Map<NodeId, number>(), own = new Map<NodeId, number>(); s.net.sites.forEach((q, i) => { const of = q.post?.of; if (!of) return; all.set(of, (all.get(of) ?? 0) + 1); if (s.l.side[i] === 'ours' && s.l.fed[i]) own.set(of, (own.get(of) ?? 0) + 1); }); return new Map([...all].map(([id, n]) => [id, (own.get(id) ?? 0) / n])); }
 function towns(s: Round, a: OutpostsAround): void {
-  const { net, o, l, now, plan, p } = s, q = MESH.sally, r = MESH.relief, shares = sharesOf(s), { shut, town } = backingOf(net, o, l), all = (o.towns ??= {}), night = a.online > 0 ? 1 : PACE.night.asleep;
+  const { net, o, now, plan, p } = s, q = MESH.sally, shares = sharesOf(s), all = (o.towns ??= {}), night = a.online > 0 ? 1 : PACE.night.asleep;
   for (const d of plan.nodes) {
-    const share = shares.get(d.id) ?? 0, lone = shut.has(d.id); if (d.ring === 0 || p.side(d.id) !== 'theirs' || (share < q.from && !lone)) { if (all[d.id]?.cut === undefined) delete all[d.id]; continue; }
-    const k = lone ? 1 : (share - q.from) / (1 - q.from), every = lone ? q.shut : q.every[0] + (q.every[1] - q.every[0]) * k, t = (all[d.id] ??= { sallyAt: now + every * between(a.dice, 0.5, 1) }), from = siteNo(net, d.id);
-    if (now >= t.sallyAt) {
-      t.sallyAt = now + every * between(a.dice, 0.8, 1.2) * night; const out = wayOut(s, from), aim = out?.ours[0] ?? nearestOurs(s, d.id), can = canGive(s, from, true), men = Math.min(can, Math.round((q.men[0] + (q.men[1] - q.men[0]) * k) * Math.sqrt(answerAt(net, s.ans, from).come)));
-      const chain = aim >= 0 && men >= 4 && open(s, a, aim) ? outTo(s, from, aim) : null; if (chain) { go(s, 'sally', chain, men); continue; }
-    }
-    if (!lone || a.online <= 0) continue; t.reliefAt ??= now + r.after; if (now < t.reliefAt) continue; const out = wayOut(s, from), aim = out?.ours.at(-1) ?? -1, by = out ? town.from[out.to]! : -1; if (!out || by < 0 || !open(s, a, aim)) continue;
-    const men = Math.min(canGive(s, by, true), r.most, r.men + Math.floor((o.crowd ?? a.online) / r.per)); if (men < 4) continue; t.reliefAt = now + r.again; go(s, 'relief', [...chainTo(town, out.to), aim], men);
+    const share = shares.get(d.id) ?? 0, had = all[d.id]; if (had?.cut !== undefined) { if (p.side(d.id) === 'theirs') strikes(s, a, d, had); continue; } if (d.ring === 0 || p.side(d.id) !== 'theirs' || share < q.from) { delete all[d.id]; continue; }
+    const k = (share - q.from) / (1 - q.from), every = q.every[0] + (q.every[1] - q.every[0]) * k, t = (all[d.id] ??= { sallyAt: now + every * between(a.dice, 0.5, 1) }), from = siteNo(net, d.id); if (now < t.sallyAt) continue;
+    t.sallyAt = now + every * between(a.dice, 0.8, 1.2) * night; const aim = wayOut(s, from)?.ours[0] ?? nearestOurs(s, d.id), men = Math.min(canGive(s, from, true), Math.round((q.men[0] + (q.men[1] - q.men[0]) * k) * Math.sqrt(answerAt(net, s.ans, from).come)));
+    const chain = aim >= 0 && men >= 4 && open(s, a, aim) ? outTo(s, from, aim) : null; if (chain) go(s, 'sally', chain, men);
   }
 }
 /** Of ours in the ground of a place, next to theirs: the one nearest to its walls. */

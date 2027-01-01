@@ -83,7 +83,7 @@ export function theirs(s: Step, id: NodeId, n: NodeWar): void {
   const town = streetsOf(d) !== null, hot = isAssault(n, now);
   if (town && land.mode === 'war') tendStreets(stormOf(s), id, n, hot || !w.front ? people : 0);
   if (!hot && !won && land.mode === 'war') fetch(s, id, n);
-  if (hot && w.front && people > 0) helped(s, id, n, people);
+  const within = s.a.inside ? s.a.inside[id] ?? 0 : people; if (hot && w.front && within > 0) helped(s, id, n, within);
   if (!hot) thinOut(n, Math.floor(menAt(w, id) + 1e-6), d.camps.length);
   if (hot) n.fillAt = now + WAR.place.spreadMs; else if (now >= n.fillAt) { /* Shut in, they come back more and more slowly, and at last not at all. */ const slow = slowAt(w.front, id); n.fillAt = now + WAR.place.spreadMs * Math.min(30, slow); if (slow < Infinity) spread(s, id, n); }
   weigh(n);
