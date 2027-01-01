@@ -1,52 +1,47 @@
-camp:4 by 12, power 128, seed 1: OURS, road, 19 men; empty after 1.7, banner 5.3, joined 6.4; 1 against it: 5 retake (killed on the road 40 m short of it); 8.3 min (fight 2.5, breath 0.4, walk 2.4, wait 3.0 of 8.2), 7 falls, 0 times nobody left, 50 fell, at most 19 on them, 12 stood by (54 s)
-   quiet: 2.1 min on the way to o872; 3.3 min standing at o872, which is ours
-   0.1 o872 (road), stage 4, 19 men, 145 m from o13 of ours
-   0.9 mage falls (12 on them) at -511,-1148, e_sweeping_blade of front:axe
-   1.0 warrior falls (11 on them) at -527,-1165, a blow of front:hound
-   1.1 ODD front:slinger stands still, 26 m from whom he is after, combat, at -503,-1178, o872
-   1.2 ranger falls (10 on them) at -524,-1163, e_lunge of front:spear
-   1.2 warrior falls (9 on them) at -525,-1165, a blow of front:spear
-   1.2 ranger falls (8 on them) at -527,-1162, a blow of front:spear
-   1.2 ODD o872: 6 counted, 7 in flesh, seated 6, 10 m off
-   1.5 mage falls (4 on them) at -509,-1157, h_quarrel of front:slinger
-   1.5 ranger falls (3 on them) at -523,-1163, h_ember of front:pyre
-   1.7 nobody of theirs is left
-   4.4 ODD o872: 9 counted, 10 in flesh, seated 9, 6 m off
-   4.4 ODD front:spear stands still, 10 m from whom he is after, combat, at -522,-1169, o872
-   4.5 ODD front:hound stands still, 14 m from whom he is after, combat, at -544,-1164, o872
-   4.7 ODD front:slinger is not hurt by anybody, combat, at -506,-1178, o872
-   5.3 our banner is up
-   5.3 o872: theirs -> held by ours
-   6.0 5 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
-   6.4 o872: held by ours -> ours, 2 of ours there
-   8.3 those 5: killed on the road 40 m short of it, on foot
-camp:4 by 12, power 128, seed 2: OURS, crossing, 19 men; empty after 1.6, banner 2.8, joined 3.8; 1 against it: 7 retake (killed on the road 38 m short of it); 8.4 min (fight 1.4, breath 0.2, walk 1.3, wait 5.6 of 8.4), 5 falls, 0 times nobody left, 29 fell, at most 15 on them, 10 stood by (19 s)
-   quiet: 4.5 min standing at o6, which is ours; 2.2 min standing at o6, which is ours
-   0.1 o6 (crossing), stage 4, 19 men, 120 m from o9 of ours
-   0.8 warrior falls (14 on them) at 136,-418, a blow of front:axe
-   0.9 ranger falls (12 on them) at 128,-430, a blow of front:spear
-   0.9 warrior falls (12 on them) at 114,-409, a blow of front:spear
-   1.0 mage falls (11 on them) at 123,-429, a blow of front:hound
-   1.1 mage falls (8 on them) at 121,-425, h_ember of front:singer
-   1.1 ODD front:slinger is not hurt by anybody, combat, at 98,-403, o6
-   1.6 nobody of theirs is left
-   2.8 our banner is up
-   2.9 o6: theirs -> held by ours
-   3.6 7 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
-   3.8 o6: held by ours -> ours, 2 of ours there
-   8.4 those 7: killed on the road 38 m short of it, on foot
-camp:4 by 12, power 128, seed 3: OURS, road, 19 men; empty after 1.6, banner 1.9, joined 3.0; 1 against it: 7 retake (killed on the road 44 m short of it); 5.0 min (fight 2.0, breath 0.4, walk 1.5, wait 1.0 of 4.9), 5 falls, 0 times nobody left, 50 fell, at most 19 on them, 12 stood by (22 s)
-   0.1 o872 (road), stage 4, 19 men, 145 m from o13 of ours
-   1.0 warrior falls (12 on them) at -528,-1165, a blow of front:axe
-   1.1 warrior falls (12 on them) at -527,-1165, h_ember of front:pyre
-   1.1 ODD front:slinger stands still, 25 m from whom he is after, combat, at -503,-1178, o872
-   1.1 mage falls (10 on them) at -529,-1160, a blow of front:axe
-   1.2 ranger falls (8 on them) at -528,-1162, searing of front:pyre
-   1.2 ODD o872: 6 counted, 7 in flesh, seated 6, 15 m off
-   1.3 ranger falls (7 on them) at -524,-1163, a blow of front:spear
-   1.6 nobody of theirs is left
-   1.9 our banner is up
-   1.9 o872: theirs -> held by ours
-   2.6 7 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
-   3.0 o872: held by ours -> ours, 2 of ours there
-   5.0 those 7: killed on the road 44 m short of it, on foot
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ tests/integration/landSense.test.ts (20 tests) 55123ms
+   ✓ hollowdown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 5571ms
+   ✓ sallowfen (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2139ms
+   ✓ elderwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3483ms
+   ✓ skerrow (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2449ms
+   ✓ dawnreach (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4137ms
+   ✓ highmarch (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2578ms
+   ✓ amberveldt (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3539ms
+   ✓ jadewater (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3457ms
+   ✓ sunscar (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2463ms
+   ✓ frostmere (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2901ms
+   ✓ gloamwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1675ms
+   ✓ palewaste (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2242ms
+   ✓ cinderlands (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3171ms
+   ✓ stormcrown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1599ms
+   ✓ wyrmspine (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1294ms
+   ✓ riven (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1558ms
+   ✓ hollowdown, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2934ms
+   ✓ sallowfen, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2280ms
+   ✓ knows how much ground every kind of thing covers 5024ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  08:15:48
+   Duration  62.13s (tests 89%, transform 9%, import 2%)
+
