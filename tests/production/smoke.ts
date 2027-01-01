@@ -152,6 +152,18 @@ async function theSecondWorld(): Promise<void> {
   } finally { await browser.close(); line.close(); await stop(s); }
 }
 
+/** The Proving Ground as a server of its own (PROVING=1): no database, the page, two people in the pit, and the way there from the game's start screen. */
+async function theProvingGround(): Promise<void> {
+  const no = start({ PROVING: '1' }); const code = await no.exited; check('does not start with a database', code !== 0 && /must not be given a database/.test(no.output()), no.output());
+  const s = start({ PROVING: '1', DATABASE_URL: '', START_ZONE: '', ADMIN_TOKEN: '' }); await up(s);
+  const info = await (await fetch(`${HTTP}/api/config`)).json() as { ephemeral: boolean; dev: boolean; startZone: string }; check('plays the pit, saves nothing, and has no dev commands', info.ephemeral && !info.dev && info.startZone === 'proving_pit', info);
+  check('answers under the name of its world too', (await (await fetch(`${HTTP}/frontline/api/config`)).json() as { startZone: string }).startZone === 'proving_pit'); check('serves the page', (await fetch(`${HTTP}/?world=frontline`).then((r) => r.text())).includes('<script'));
+  const [a, b] = await Promise.all(['Anna', 'Bert'].map((name) => createBot({ url: `${HTTP.replace('http', 'ws')}/frontline/ws`, name, classId: 'warrior' })));
+  a!.send({ t: 'dev', cmd: { k: 'god', on: true } }); await a!.waitFor('a no', () => a!.messages.some((m) => m.t === 'notice' && /Dev commands are disabled/.test(m.text)));
+  a!.send({ t: 'proving', do: 'start' }); await b!.waitFor('the match', () => b!.messages.some((m) => m.t === 'proving' && m.s.phase === 'countdown')); check('two people are in one match', b!.messages.some((m) => m.t === 'proving' && m.s.people.filter((q) => ['Anna', 'Bert'].includes(q.name)).length === 2));
+  await a!.close(); await b!.close(); await stop(s); check('stops when asked, and speaks of no saving', /shutting down/.test(s.output()) && !/everything saved/.test(s.output()), s.output());
+}
+
 async function main(): Promise<void> {
   if (!existsSync(join(root, 'packages/client/dist/admin.html'))) throw new Error('there is no built client: npm run build');
   const admin = await connect();
@@ -181,6 +193,7 @@ async function main(): Promise<void> {
     check('no key in the log', !s.output().includes(STRONG), 'the token');
     await stop(s);
     await theSecondWorld();
+    await theProvingGround();
   } finally {
     for (const r of running) { r.child.kill('SIGKILL'); await r.exited; }
     await admin.query(`drop database if exists ${DB} with (force)`).catch(() => {});

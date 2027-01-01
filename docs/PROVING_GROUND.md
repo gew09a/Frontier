@@ -46,14 +46,20 @@ Not to be touched, as ever: migrations and what is saved, accounts, the admin pa
 
 ## It goes online
 
-The owner, 1 January: "we'll eventually need it live to enable actual PvP." Not in the first parts, but built for it from the first line:
+The owner, 1 January: "Let's be sure to include the arena in the railway update tomorrow. We'll be updating that portion faster than the main game, as we'll need to be tweaking classes a lot."
 
-- **People in different houses fight each other.** Everything by the server, nothing trusted from the page, and it has to feel right with 40 to 120 ms of way: `npm run sandbox -- --latency=120` is how one tries that. What one is hit by has to be seen in time.
-- **Several matches at the same time**, each in a copy of its ground (`server/src/world/instances/copies.ts` does that for halls). No state in a module, all of it at the match.
-- **Small.** The machine online has 1 GB, and the two worlds take about 780 MB of it. A third server would want some 200 to 350 more and does not fit; two more zones in the server of The Crossing cost next to nothing. So: a command of its own for working on it, but nothing in it that could not be done by that server as well.
-- **Choosing class, power, ranks and gear belongs to the mode, not to the developer's commands**, for online there are none. Who stands in the ground plays a made-up character; his own one is never changed and never saved from there. The keeper builds the part that keeps the two apart; leave one place where a player comes in and one where he goes out.
+**It is a server of its own, beside the game and not in it:** `PROVING=1 npm start`, from the same build. It takes no database (with one it does not start), saves nothing, knows no accounts and has no developer's commands. So it can be renewed at any hour without anybody being thrown out of the war, and it cannot touch anybody's character. The game's start screen leads there (`ARENA_URL`). Starting it, the machine it runs on and that link are the keeper's (`scripts/start.mjs`, `server/src/config.ts`, `server/src/http/`).
+
+What that asks of the mode:
+
+- **Rooms.** More than one group is there at the same time: several pits at once, each a copy of its ground. Whoever comes in chooses a room or opens one; a room can have a name, so that friends find each other, and `?room=name` leads straight into it. Whoever opened it decides the mode and the bots, everybody else his own class and side. At most some eight rooms; an empty one closes. No state in a module, all of it at the match.
+- **People in different houses fight each other.** Everything by the server, nothing trusted from the page, and it has to feel right with 40 to 120 ms of way: `npm run proving -- --latency=120` is how one tries that. What one is hit by has to be seen in time.
+- **Small.** 1 GB and one or two processors for the whole of it: some 240 MB with one pit, and a step of the server stays under 20 ms with every room full.
+- **Choosing class, power, ranks and gear belongs to the mode, not to the developer's commands**, for online there are none.
+- **It is renewed often:** whoever is in a match then comes back by himself into the same room, and the match begins anew.
 - **Somebody leaves, loses his line, comes back:** the match says what happens then.
-- The keeper puts it online when the owner says so.
+
+When something of it has been merged and tested, the keeper puts it online the same day.
 
 ## Order of work
 
