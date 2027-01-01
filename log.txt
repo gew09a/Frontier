@@ -1,1 +1,1 @@
-27.15 ms a step, 26 s
+N 5 seed 1: not ours after 30 days. 1788 hours played. 0.8 took Northwatch (post), 4 of us against 32, stores 0.24, ring 0.39, chance 0.92; 19.1 took Greenfield (village), 5 of us against 46, stores 0.04, ring 1.00, chance 0.72; 20.1 took Saltmouth (village), 5 of us against 45, stores 0.04, ring 0.85, chance 0.76

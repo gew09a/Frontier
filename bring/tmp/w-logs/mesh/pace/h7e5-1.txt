@@ -1,0 +1,41 @@
+  0.8 took Northwatch (post), 4 of us against 32, stores 0.24, ring 0.39, chance 0.92
+day 1.0: 375/1248 outposts (+208 -47), 1/13 places (+1 -0), men 1228 (wanted 1451, waiting 489, fallen 123) : 634, in their places 1627, answer 1.4 1.3 5.7 tier 3, shut in none, 88 s
+day 2.0: 441/1248 outposts (+67 -20), 1/13 places (+0 -0), men 1417 (wanted 1747, waiting 150, fallen 441) : 645, in their places 1593, answer 1.5 1.4 1.9 tier 1, shut in Greenfield 0.94 110/140 Saltmouth 0.99 113/140, 164 s
+day 3.0: 441/1248 outposts (+0 -0), 1/13 places (+0 -0), men 1280 (wanted 2053, waiting 659, fallen 42) : 637, in their places 1568, answer 1.5 1.4 1.5 tier 1, shut in Greenfield 0.89 107/140 Saltmouth 0.94 110/140, 221 s
+day 4.0: 441/1248 outposts (+1 -1), 1/13 places (+0 -0), men 1046 (wanted 2057, waiting 869, fallen 45) : 649, in their places 1529, answer 1.5 1.4 1.5 tier 1, shut in Greenfield 0.84 104/140 Saltmouth 0.89 107/140, 280 s
+day 5.0: 441/1248 outposts (+0 -0), 1/13 places (+0 -0), men 1131 (wanted 2057, waiting 857, fallen 0) : 638, in their places 1565, answer 1.5 1.4 1.5 tier 1, shut in Greenfield 0.80 100/140 Saltmouth 0.84 102/140, 335 s
+day 6.0: 441/1248 outposts (+0 -1), 1/13 places (+0 -0), men 1182 (wanted 2057, waiting 800, fallen 0) : 647, in their places 1565, answer 1.5 1.4 1.5 tier 1, shut in Greenfield 0.75 97/140 Saltmouth 0.80 100/140, 391 s
+day 7.0: 441/1248 outposts (+2 -2), 1/13 places (+0 -0), men 1215 (wanted 2043, waiting 612, fallen 109) : 647, in their places 1554, answer 1.5 1.4 1.5 tier 1, shut in Greenfield 0.70 92/140 Saltmouth 0.75 97/140, 449 s
+day 8.0: 441/1248 outposts (+1 -1), 1/13 places (+0 -0), men 1015 (wanted 2057, waiting 952, fallen 6) : 638, in their places 1521, answer 1.5 1.4 1.6 tier 1, shut in Greenfield 0.64 89/140 Saltmouth 0.68 93/140, 512 s
+day 9.0: 441/1248 outposts (+3 -3), 1/13 places (+0 -0), men 980 (wanted 2057, waiting 1011, fallen 0) : 661, in their places 1542, answer 1.5 1.4 1.6 tier 1, shut in Greenfield 0.57 84/140 Saltmouth 0.62 88/140, 576 s
+day 10.0: 441/1248 outposts (+2 -3), 1/13 places (+0 -0), men 1207 (wanted 2057, waiting 769, fallen 0) : 633, in their places 1533, answer 1.5 1.4 1.5 tier 1, shut in Greenfield 0.51 81/140 Saltmouth 0.56 83/140, 635 s
+day 11.0: 441/1248 outposts (+1 -1), 1/13 places (+0 -0), men 1089 (wanted 2057, waiting 895, fallen 0) : 636, in their places 1527, answer 1.5 1.4 1.5 tier 1, shut in Greenfield 0.47 77/140 Saltmouth 0.52 80/140, 692 s
+day 12.0: 441/1248 outposts (+3 -3), 1/13 places (+0 -0), men 1106 (wanted 2057, waiting 873, fallen 0) : 632, in their places 1521, answer 1.5 1.4 1.5 tier 1, shut in Greenfield 0.42 73/140 Saltmouth 0.47 78/140, 747 s
+day 13.0: 441/1248 outposts (+1 -2), 1/13 places (+0 -0), men 1170 (wanted 2057, waiting 720, fallen 71) : 631, in their places 1492, answer 1.5 1.4 1.5 tier 1, shut in Greenfield 0.37 69/140 Saltmouth 0.42 72/140, 805 s
+day 14.0: 441/1248 outposts (+1 -3), 1/13 places (+0 -0), men 1183 (wanted 2057, waiting 797, fallen 0) : 649, in their places 1503, answer 1.5 1.4 1.5 tier 1, shut in Greenfield 0.33 65/140 Saltmouth 0.37 68/140, 863 s
+day 15.0: 441/1248 outposts (+1 -1), 1/13 places (+0 -0), men 1097 (wanted 2057, waiting 879, fallen 0) : 657, in their places 1493, answer 1.5 1.4 1.6 tier 1, shut in Greenfield 0.26 62/140 Saltmouth 0.31 64/140, 925 s
+day 16.0: 441/1248 outposts (+2 -2), 1/13 places (+0 -0), men 1044 (wanted 2057, waiting 907, fallen 18) : 637, in their places 1471, answer 1.5 1.4 1.6 tier 1, shut in Greenfield 0.19 58/140 Saltmouth 0.24 61/140, 991 s
+day 17.0: 441/1248 outposts (+0 -3), 1/13 places (+0 -0), men 1286 (wanted 2057, waiting 684, fallen 0) : 640, in their places 1459, answer 1.5 1.4 1.5 tier 1, shut in Greenfield 0.14 54/140 Saltmouth 0.19 55/140, 1051 s
+day 18.0: 441/1248 outposts (+2 -4), 1/13 places (+0 -0), men 1174 (wanted 2057, waiting 810, fallen 0) : 643, in their places 1470, answer 1.5 1.4 1.5 tier 1, shut in Greenfield 0.09 48/140 Saltmouth 0.14 52/140, 1109 s
+day 19.0: 441/1248 outposts (+2 -2), 1/13 places (+0 -0), men 1176 (wanted 2057, waiting 800, fallen 0) : 652, in their places 1465, answer 1.5 1.4 1.5 tier 1, shut in Greenfield 0.04 46/140 Saltmouth 0.09 49/140, 1165 s
+  19.1 took Greenfield (village), 5 of us against 46, stores 0.04, ring 1.00, chance 0.72
+day 20.0: 535/1248 outposts (+75 -20), 2/13 places (+1 -0), men 1293 (wanted 2222, waiting 738, fallen 29) : 780, in their places 1371, answer 1.6 1.4 2.6 tier 2, shut in Saltmouth 0.05 45/140, 1231 s
+  20.1 took Saltmouth (village), 5 of us against 45, stores 0.04, ring 0.85, chance 0.76
+day 21.0: 611/1248 outposts (+77 -63), 3/13 places (+1 -0), men 1608 (wanted 2480, waiting 627, fallen 150) : 662, in their places 1308, answer 1.7 1.5 2.5 tier 2, shut in Longbridge 0.96 113/140, 1304 s
+day 22.0: 670/1248 outposts (+58 -11), 3/13 places (+0 -0), men 1777 (wanted 1979, waiting 1, fallen 211) : 542, in their places 1303, answer 1.8 1.5 2.1 tier 2, shut in Northwood Mill 0.94 88/110 Longbridge 0.89 109/140, 1385 s
+day 23.0: 671/1248 outposts (+0 -0), 3/13 places (+0 -0), men 1561 (wanted 1773, waiting 4, fallen 316) : 461, in their places 1282, answer 1.8 1.5 1.8 tier 1, shut in Northwood Mill 0.87 85/110 Longbridge 0.82 102/140, 1460 s
+day 24.0: 671/1248 outposts (+0 -0), 3/13 places (+0 -0), men 1662 (wanted 1994, waiting 113, fallen 103) : 471, in their places 1272, answer 1.8 1.5 1.7 tier 1, shut in Northwood Mill 0.82 81/110 Longbridge 0.77 98/140, 1528 s
+day 25.0: 671/1248 outposts (+0 -0), 3/13 places (+0 -0), men 1316 (wanted 1994, waiting 503, fallen 18) : 467, in their places 1277, answer 1.8 1.5 1.7 tier 1, shut in Northwood Mill 0.77 79/110 Longbridge 0.72 95/140, 1594 s
+day 26.0: 671/1248 outposts (+0 -0), 3/13 places (+0 -0), men 1570 (wanted 1988, waiting 189, fallen 120) : 509, in their places 1276, answer 1.8 1.5 1.7 tier 1, shut in Northwood Mill 0.72 76/110 Longbridge 0.68 93/140, 1659 s
+day 27.0: 671/1248 outposts (+0 -0), 3/13 places (+0 -0), men 1659 (wanted 1994, waiting 101, fallen 103) : 495, in their places 1266, answer 1.8 1.5 1.7 tier 1, shut in Northwood Mill 0.67 73/110 Longbridge 0.63 88/140, 1725 s
+day 28.0: 671/1248 outposts (+0 -0), 3/13 places (+0 -0), men 1237 (wanted 1994, waiting 619, fallen 0) : 494, in their places 1269, answer 1.8 1.5 1.7 tier 1, shut in Northwood Mill 0.62 70/110 Longbridge 0.58 84/140, 1788 s
+day 29.0: 671/1248 outposts (+0 -0), 3/13 places (+0 -0), men 1690 (wanted 1910, waiting 14, fallen 194) : 487, in their places 1249, answer 1.8 1.5 1.8 tier 1, shut in Northwood Mill 0.56 67/110 Longbridge 0.51 78/140, 1866 s
+day 30.0: 671/1248 outposts (+0 -1), 3/13 places (+0 -0), men 1569 (wanted 1820, waiting 35, fallen 266) : 483, in their places 1243, answer 1.8 1.5 1.8 tier 1, shut in Northwood Mill 0.49 61/110 Longbridge 0.45 75/140, 1944 s
+worst day: 0 of 100 of our ground less than the day before. joined 842, lost 194: within a day 149 (0.18 of those joined), older than six hours 62, of these not in the ring of a place 22; won again within six hours 122
+  by age: <1h 56, >1day 45, <15min 41, <6h 35, <1day 17
+  by whom: retake 95, starved 39, back 24, sally 19, passing 6, last 5, push 3, relief 3
+  older ones by whom: retake 22, sally 19, starved 10, back 6, relief 3, push 1, last 1
+  dug in 47: retake 21, sally 19, back 3, relief 3, last 1; ours there 1.5, theirs 8.4
+  not dug in: ours there 1.9, line 0.5, built 1.1, theirs 8.3
+  hanging on one of ours at most 95; with us beside it 0; with under five on 134
+N 5 seed 1: not ours after 30 days. 1788 hours played. 0.8 took Northwatch (post), 4 of us against 32, stores 0.24, ring 0.39, chance 0.92; 19.1 took Greenfield (village), 5 of us against 46, stores 0.04, ring 1.00, chance 0.72; 20.1 took Saltmouth (village), 5 of us against 45, stores 0.04, ring 0.85, chance 0.76
