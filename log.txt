@@ -1,2 +1,1 @@
-packages/shared/src/frontline/outposts/mesh/want.ts(26,97): error TS2339: Property 'secondAt' does not exist on type '{ readonly node: 0.7; readonly camp: 0.5; readonly nodeMost: 7; readonly calm: 0.35; readonly bare: 25; readonly plain: 5; readonly thins: 0.3; readonly feels: 0.08; }'.
-packages/shared/src/frontline/outposts/mesh/want.ts(26,206): error TS2339: Property 'second' does not exist on type '{ readonly node: 0.7; readonly camp: 0.5; readonly nodeMost: 7; readonly calm: 0.35; readonly bare: 25; readonly plain: 5; readonly thins: 0.3; readonly feels: 0.08; }'.
+types clean
