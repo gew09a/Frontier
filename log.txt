@@ -1,29 +1,20 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/reach.test.ts (18 tests) 457538ms
-   ✓ where nobody climbs any more (18)
-     ✓ everything there is to do in hollowdown can be reached from its town on foot, and one gets back 23519ms
-     ✓ everything there is to do in sallowfen can be reached from its town on foot, and one gets back 13143ms
-     ✓ everything there is to do in elderwood can be reached from its town on foot, and one gets back 18456ms
-     ✓ everything there is to do in dawnreach can be reached from its town on foot, and one gets back 22251ms
-     ✓ everything there is to do in cinderlands can be reached from its town on foot, and one gets back 27060ms
-     ✓ everything there is to do in wyrmspine can be reached from its town on foot, and one gets back 18013ms
-     ✓ everything there is to do in stormcrown can be reached from its town on foot, and one gets back 24839ms
-     ✓ everything there is to do in riven can be reached from its town on foot, and one gets back 19282ms
-     ✓ everything there is to do in skerrow can be reached from its town on foot, and one gets back 19270ms
-     ✓ everything there is to do in highmarch can be reached from its town on foot, and one gets back 33942ms
-     ✓ everything there is to do in amberveldt can be reached from its town on foot, and one gets back 34124ms
-     ✓ everything there is to do in jadewater can be reached from its town on foot, and one gets back 31288ms
-     ✓ everything there is to do in sunscar can be reached from its town on foot, and one gets back 24142ms
-     ✓ everything there is to do in frostmere can be reached from its town on foot, and one gets back 22920ms
-     ✓ everything there is to do in gloamwood can be reached from its town on foot, and one gets back 13665ms
-     ✓ everything there is to do in palewaste can be reached from its town on foot, and one gets back 20086ms
-     ✓ nobody stands or walks his round where feet do not get to, on land that was made for it 31759ms
-     ✓ the arrow on the map knows a good way to every place from the settlements round it 59773ms
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9: the map, the game clock and quests are as they were, and no time has passed
+kill -9: 9 nodes, day 2.220 (was 2.132, 3 s down), quest at 3/6, turned-in quest on cooldown for 294 s
+
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9 in the very moment a quest is turned in: player, quest and town always agree
+kill -9 while turning in a quest, 6 times: 3 stored completely, 3 not at all, 0 in between
+
+ ✓ tests/integration/restart-world.test.ts (3 tests) 120060ms
+   ✓ restart: the living world (3)
+     ✓ kill -9: the map, the game clock and quests are as they were, and no time has passed 29886ms
+     ✓ kill -9 in the very moment a quest is turned in: player, quest and town always agree 72724ms
+     ✓ graceful: the map is stored to the last point of experience 17325ms
 
  Test Files  1 passed (1)
-      Tests  18 passed (18)
-   Start at  20:36:53
-   Duration  462.16s (tests 99%, transform 1%)
+      Tests  3 passed (3)
+   Start at  20:42:37
+   Duration  129.06s (tests 93%, transform 6%, import 1%)
 
