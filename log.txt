@@ -1,8 +1,8 @@
-POST warrior o784 rim seed 1: cleared, not held; empty after 4.8, banner -, end 8.0 min; 6 falls, 3 sat there, at most 5 at once; also came: wild_rick, men of o545, men sent for it
+POST warrior o784 rim seed 1: not cleared; empty after -, banner -, end 7.1 min; 6 falls, 3 sat there, at most 5 at once; also came: wild_rick, men of o545, wild_low_wolf, men sent for it
 POST warrior o273 rise seed 2: not cleared; empty after -, banner -, end 4.0 min; 0 falls, 3 sat there, at most 0 at once
-POST warrior o960 rim seed 3: cleared, not held; empty after 4.5, banner -, end 7.2 min; 6 falls, 3 sat there, at most 4 at once; also came: wild_hull_crab, men sent for it, wild_chaff_tick
-POST warrior o543 rise seed 4: OURS; empty after 1.4, banner 1.8, end 3.9 min; 1 falls, 3 sat there, at most 2 at once; also came: wild_low_wolf, men sent for it
-POST warrior o1036 open seed 5: OURS; empty after 1.4, banner 3.1, end 4.2 min; 1 falls, 3 sat there, at most 3 at once; also came: wild_scapegoat, men sent for it
-POST warrior o711 road seed 6: OURS; empty after 2.6, banner 4.9, end 5.9 min; 2 falls, 3 sat there, at most 3 at once; also came: men sent for it
+POST warrior o960 rim seed 3: OURS; empty after 6.2, banner 6.9, end 8.1 min; 5 falls, 3 sat there, at most 4 at once; also came: wild_hull_crab, men sent for it, wild_chaff_tick, wild_slipper_crab
+POST warrior o543 rise seed 4: OURS; empty after 2.3, banner 7.0, end 8.6 min; 3 falls, 3 sat there, at most 3 at once, lost again 1; also came: wild_low_wolf, men sent for it
+POST warrior o1036 open seed 5: OURS; empty after 2.3, banner 3.0, end 4.0 min; 1 falls, 3 sat there, at most 2 at once; also came: men sent for it
+POST warrior o711 road seed 6: OURS; empty after 1.1, banner 1.5, end 2.4 min; 0 falls, 3 sat there, at most 2 at once
 POST warrior o195 pass seed 7: OURS; empty after 3.4, banner 3.8, end 5.0 min; 2 falls, 3 sat there, at most 3 at once; also came: men sent for it
-POST warrior o941 rim seed 8: held, nobody came; empty after 6.4, banner 6.8, end 9.5 min; 6 falls, 3 sat there, at most 5 at once; also came: wild_low_wolf, men of o6, men sent for it
+POST warrior o941 rim seed 8: OURS; empty after 3.5, banner 3.9, end 5.7 min; 2 falls, 3 sat there, at most 3 at once; also came: wild_low_wolf, men sent for it
