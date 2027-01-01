@@ -22,6 +22,6 @@ describe('what the neighbor zones have of their own', () => {
   });
   it('has no rings of stones, and a wall four hundred metres high for the fall', () => {
     for (const b of ['moorheath', 'silvergrass'] as const) expect(JSON.stringify(s.BIOME_GROWTH[b])).not.toContain('stonering');
-    const { x, z, out: [dx, dz], pool } = f.LONG_FALL, high = Array.from({ length: 40 }, (_, i) => s.contHeight(x + dx * (i * 2 - 10), z + dz * (i * 2 - 10))); expect(Math.max(...high) - pool).toBeGreaterThan(390); expect(s.waterAt(x + dx * 70, z + dz * 70)).not.toBeNull();
+    const { x, z, out: [dx, dz], pool } = f.LONG_FALL, high = Array.from({ length: 40 }, (_, i) => s.contHeight(x + dx * (i * 2 - 10), z + dz * (i * 2 - 10))); expect(Math.max(...high) - pool).toBeGreaterThan(390); expect(Array.from({ length: 24 }, (_, i) => s.waterAt(x + dx * 90 + Math.sin(i) * 45, z + dz * 90 + Math.cos(i) * 45)).filter((w) => w?.kind === 'lake').length).toBeGreaterThan(8);
   });
 });
