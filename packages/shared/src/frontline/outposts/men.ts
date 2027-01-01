@@ -1,6 +1,5 @@
 import { homeOf } from '../theatre.ts';
 import type { FrontPlan, LandId, NodeId } from '../types.ts';
-import { isHomely } from './first.ts';
 import { wantOf, waysTo, weightOf, type Lay } from './front.ts';
 import { linkNo, metresAll, metresOf, netOf, siteNo } from './net.ts';
 import { grownBy } from './mesh/want.ts';
@@ -48,11 +47,11 @@ export const metres = (s: Round): ((k: number) => number) => { const all = metre
 /** What men who go somewhere to stay can carry of what lies where they set out. */
 export const packs = (s: Round, from: number, men: number): number => Math.min(men * STUFF.back, warAt(s.net, s.o, from)?.stuff ?? s.o.stock[s.net.sites[from]!.id as NodeId] ?? 0);
 /** Where some of them could come from: the nearest outpost, or place, that can spare any. `lend`: it is urgent, an outpost keeps only one or two for itself. `through`: they go over ground of the others if they have to. `than`: so much does it matter; an outpost at the front that matters a good deal less gives of its own then, down to who sits at a fire. */
-export function sourceFor(s: Round, side: Side, to: number, least: number, o: { lend?: boolean; through?: boolean; than?: number; /** Nobody from where they have been for less than this. */ settled?: number } = {}): { from: number; next: Int32Array; men: number } | null {
+export function sourceFor(s: Round, side: Side, to: number, least: number, o: { lend?: boolean; through?: boolean; than?: number; /** Nobody from where they have been for less than this and have not dug in yet. */ settled?: number } = {}): { from: number; next: Int32Array; men: number } | null {
   const { net, l } = s, foreign = (j: number): number => ((warAt(net, s.o, j)?.men ?? 9) >= 0.5 && l.side[j] !== null ? TAKE.manned : TAKE.foreign), fire = POST.men[side][1];
   const { order, next } = waysTo(net, l, side, to, metres(s), o.through ? foreign : undefined);
   for (const i of order) {
-    if (i === to || l.side[i] !== side || !l.fed[i]) continue; const w = warAt(net, s.o, i), free = w !== null && !w.fight; if (w && o.settled && s.now - w.at < o.settled && !isHomely(s.plan, net, i)) continue; const men = Math.floor(Math.max(spareAt(s, i), o.lend && free ? w.men - TAKE.keeps : 0, o.than !== undefined && free && w.men > fire + 1 && weightOf(net, s.o, l, i, wants(s, i).men) + MEN.gives < o.than ? w.men - fire : 0));
+    if (i === to || l.side[i] !== side || !l.fed[i]) continue; const w = warAt(net, s.o, i), free = w !== null && !w.fight; if (w && o.settled && s.now - w.at < o.settled && w.built < 2.9) continue; const men = Math.floor(Math.max(spareAt(s, i), o.lend && free ? w.men - TAKE.keeps : 0, o.than !== undefined && free && w.men > fire + 1 && weightOf(net, s.o, l, i, wants(s, i).men) + MEN.gives < o.than ? w.men - fire : 0));
     if (men >= least) return { from: i, men, next };
   }
   return null;
