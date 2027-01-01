@@ -1,0 +1,28 @@
+name: Tests
+on:
+  push:
+    branches: ['ci/**']
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 23
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: frontier, POSTGRES_PASSWORD: frontier, POSTGRES_DB: postgres }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22.23.5, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: bash .ci/job.sh ${{ matrix.n }}
+        env: { TOKEN: '${{ github.token }}' }
